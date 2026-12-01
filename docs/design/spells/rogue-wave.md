@@ -13,7 +13,7 @@ a hand.
 - **The cast:** hold the wave charm, look at the sea; a blue ring 24 m across marks **the focus**, where the wave
   will peak (up to 300 m off: the reach). Close the other hand.
 - **It rises far side:** a line stands up over 6 s (`riseSeconds`) on an arc 174 m beyond the focus, on the
-  side away from the caster, about 120 m long, about 3.4 m from trough to crest, foam along its top. It is one wall: the group is one wave length, 50 m, deep, so a
+  side away from the caster, about 200 m long, about 3.4 m from trough to crest, foam along its top. It is one wall: the group is one wave length, 50 m, deep, so a
   crest grows through it and dies ahead of it as it runs, and only the one in step at the focus stands its full height.
 - **A wall, not a swell** (the user, 2026-11-30, shown the first stills: "steeper wall"): each crest falls to the
   trough ahead of it over a tenth of its length (`frontShare`), 5 m, and rises again over the other 45 m, so its face
@@ -24,7 +24,9 @@ a hand.
 - **The peak:** 39 s after the cast it reaches the focus: **9 m from trough to crest** (built: its crest 4.58 m over
   the sea's level, the trough ahead of it 4.19 m under, every crest of the group in step there), twice a gale's sea.
   Its crests bend round the focus within 4 m of it (`bendRadius`), so the face stays a wall as it passes there (7 m
-  across at the focus itself, 71 degrees). Within about 50 m of the focus it is steeper than the break rule allows
+  across at the focus itself, 71 degrees). **It is a wall across the sea** (the user, 2026-11-30: "much wider, ~120 m"):
+  its crests run straight across a waist 163 m wide at the focus (`waistWidth`), so it stands its full 9 m over about
+  120 m of it, tapering to nothing over 20 m more at each end: very hard to steer round in its 39 s. Within about 50 m of the focus it is steeper than the break rule allows
   (`breaksOver` 0.4, on its height times 2 pi over its length) and its top breaks: white water pouring down its face.
 - **It spreads:** past the focus it goes on toward the caster's side as a widening ring, falling as one over the
   square root of its radius and fading by e every 60 s: 3.1 m trough to crest 100 m past, 0.8 m at 300 m; gone
@@ -178,6 +180,35 @@ and it breaks harder on the deck". Built:
   land raises none, and says so) the only sum that gives nothing at the focus is the shallows' cut (under a tenth of its
   length, 8 m then), so most likely she lay over the shelf there. Not reproduced. The tool now lays her on the deeper side and says the depth
   (28 and 100 m in these runs).
+
+### The wide wall (X23 follow-up, the user's "much wider, ~120 m", measured 2026-11-30 on the Mac)
+
+The steep wall above stood its full height over about 18 m at the aim (its waist was `focusRadius`, 24 m, tapered),
+narrower than the ship is long. The user chose "much wider, ~120 m": a true wall across the sea, very hard to steer
+round. Built:
+
+- **Its shape, in the rules' numbers:** `waistWidth` 163 (new; the sector's waist at the focus, which was
+  `focusRadius`): its crests run straight across the waist and bend round its ends beyond it (`WaveGroup.At`: the
+  ring's radius is the distance to the waist's middle line, not to the focus point, so across the waist it is a
+  plane wall; the shader the same, from `_SeaRingWays.w`). With the taper (its last 5 of 20 degrees) it stands its
+  full height over 122 m and half of it over 140 m. `focusRadius` (24) now says only how near the focus its height
+  stops growing; nothing else changed: 9.02 m from trough to crest at the aim, crest 4.58 m, the face 6.9 m across and
+  71 degrees, back 20, peak 39.4 s after the cast, 3.40 m when it rises (on an arc about 200 m long now), 3.06 m 100 m
+  past, 0.83 m 300 m past, gone 208 s after the cast. Golden `d1eaf909`.
+- **CPU and shader:** the shader's sums draw what the hulls feel to 4.2 mm (2.5 before). `RogueWaveTests`
+  `ItStandsAsAWallAbout120MetresAcross`.
+- **Cost** (the Editor on the Mac, the wall up at its peak, once each before and after): the height sum 5.3 to 5.5 us
+  a sample under the wave, unchanged (most of it the shallows' depth lookup), but the wall covers 5.8 times the sea
+  (7,298 of 90,601 samples of a 300 m square, 1,255 before): a hull in it pays the same a sample. The shader's rings
+  0.15 to 0.23 ms a 1920 by 1080 frame from 120 m off, the same as before within the noise.
+- **The ship** (`rogue.mjs`, three runs, beam-on at the aim): its face knocks her down to 84 to 89 degrees and 62 to
+  73 m3 comes over her rail as she meets it (48 to 63 before), as before; but now the wall lifts her whole length, she
+  is carried 7 m up and rolls back past 80 degrees the other way and then again, and on that third roll 60 to 110 m3
+  more pours over her rail (`Bilge.OverTheSide`, not the rogue's deck break: the breaking under her read nothing then).
+  She fills, sinks and the hull's sums blow up (the known fault, the PC's files). Easing the deck break (`deckInflow`
+  0.5, `deckReach` 1.5, `deckSurge` 0.6) changed nothing, so the rules keep 0.8, 2 and 0.9. The user, 2026-11-30:
+  "Keep 120 m, PC fixes ship". **Known failure:** `rogue.mjs` checks she stays afloat and prints it as KNOWN, not
+  counted, until the PC's ship fix (her roll and flooding, and the hull's blow-up when she sinks) lands.
 
 ## Decided (the user, 2026-11-30)
 

@@ -7,7 +7,7 @@ using NUnit.Framework;
 
 public class RogueWaveTests
 {
-    public const string RogueGolden = "2336e8f2";
+    public const string RogueGolden = "d1eaf909";
     const int Tps = 6;
 
     static StrikeRules rules;
@@ -72,8 +72,8 @@ public class RogueWaveTests
         Assert.That(w.HeightAt(0, r0, w.StartTick - 1), Is.EqualTo(0), "nothing before the cast");
         double first = Enumerable.Range(0, 80).Max(i => Math.Abs(w.HeightAt(0, r0 - 40 + i, w.StartTick + 2)));
         Assert.That(first, Is.LessThan(w.Height * 0.25), "it rises over the first seconds, not at once");
-        double edge = Math.Tan(24 * Math.PI / 180) * r0, inside = Math.Tan(10 * Math.PI / 180) * r0;
-        Assert.That(Enumerable.Range(0, 80).Max(i => Math.Abs(w.HeightAt(edge, r0 - 40 + i, risen))), Is.EqualTo(0), "nothing past 20 degrees");
+        double edge = Math.Sqrt(Math.Pow(Math.Tan(Rules().RogueSectorDegrees * Math.PI / 180) * (r0 + 40), 2) + Math.Pow(Rules().RogueWaistWidth / 2, 2)) + 3, inside = Math.Tan(10 * Math.PI / 180) * r0;
+        Assert.That(Enumerable.Range(0, 80).Max(i => Math.Abs(w.HeightAt(edge, r0 - 40 + i, risen))), Is.EqualTo(0), "nothing past its sector, 20 degrees either side widened by its waist");
         Assert.That(Enumerable.Range(0, 80).Max(i => Math.Abs(w.HeightAt(inside, r0 - 40 + i, risen))), Is.GreaterThan(w.Height * 0.8), "nearly all of it within 15");
     }
 
@@ -124,6 +124,28 @@ public class RogueWaveTests
     }
 
     [Test]
+    public void ItStandsAsAWallAbout120MetresAcross()
+    {
+        var w = Cast();
+        double atAim = TroughToCrest(w, 0, 0);
+        double Across(double share)
+        {
+            double far = 0;
+            for (double x = 0; x <= 200; x += 1)
+            {
+                if (TroughToCrest(w, x, 0) < atAim * share) break;
+                far = x;
+            }
+            return 2 * far;
+        }
+        double full = Across(0.98), half = Across(0.5);
+        TestContext.Out?.WriteLine($"at the aim {atAim:0.00} m from trough to crest: it stands within 2 percent of that {full:0} m across, half of it {half:0} m across; 30 m to one side {TroughToCrest(w, 30, 0):0.00} m, 55 m {TroughToCrest(w, 55, 0):0.00} m");
+        Assert.That(full, Is.InRange(110, 130), "the user: much wider, about 120 m, a wall across the sea");
+        Assert.That(TroughToCrest(w, 55, 0), Is.EqualTo(atAim).Within(0.05), "its whole height 55 m to one side");
+        Assert.That(half, Is.LessThan(170), "and gone not far past it");
+    }
+
+    [Test]
     public void ItBreaksOnlyNearTheAimNearItsPeak()
     {
         var w = Cast();
@@ -149,11 +171,13 @@ public class RogueWaveTests
         var rise = new RingRise(w);
         var (bx, bz) = w.WayAt(0, 200);
         var (px, pz) = w.WayAt(0, -200);
-        var (sx, sz) = w.WayAt(60, 150);
+        var (sx, sz) = w.WayAt(140, 150);
+        var (wx, wz) = w.WayAt(50, 150);
         Assert.That((bx, bz), Is.EqualTo((0.0, -1.0)).Using<(double, double)>((a, b) => Math.Abs(a.Item1 - b.Item1) < 1e-6 && Math.Abs(a.Item2 - b.Item2) < 1e-6), "in toward the aim, beyond it");
         Assert.That(pz, Is.EqualTo(-1.0).Within(1e-6), "on toward the caster past it");
         Assert.That(sx, Is.LessThan(-0.3), "in toward the aim from the arc's side");
         Assert.That(sz, Is.LessThan(-0.8));
+        Assert.That((wx, wz), Is.EqualTo((0.0, -1.0)).Using<(double, double)>((a, b) => Math.Abs(a.Item1 - b.Item1) < 1e-6 && Math.Abs(a.Item2 - b.Item2) < 1e-6), "straight in across the waist: a wall, not a ring");
         Assert.That(rise.CrestVelocity.z, Is.EqualTo(-w.PhaseSpeed).Within(1e-9), "its crests run from beyond toward the caster");
     }
 
@@ -171,7 +195,7 @@ public class RogueWaveTests
             int counted = 0;
             Assert.That(rise.Drawn(world, out var place, out var crests, out var way), Is.True);
             for (double i = -260; i <= 260; i += 3.7)
-                for (double j = -60; j <= 60; j += 7.3)
+                for (double j = -120; j <= 120; j += 7.3)
                 {
                     double x = w.X + i * way.x + j * way.z, z = w.Z + i * way.z - j * way.x;
                     double felt = rise.HeightAt(x, z, world);
@@ -180,7 +204,8 @@ public class RogueWaveTests
                     double width = Math.Sqrt(Math.Pow(Math.Abs(along) * way.tan, 2) + way.waist * way.waist);
                     double share = across / width;
                     double sector = share >= 1 ? 0 : share <= taperFrom ? 1 : 0.5 + 0.5 * Math.Cos(Math.PI * (share - taperFrom) / (1 - taperFrom));
-                    double rs = along * rr / Math.Sqrt(along * along + w.Focus.BendRadius * w.Focus.BendRadius);
+                    double past = Math.Max(0, across - way.waist);
+                    double rs = along * Math.Sqrt(along * along + past * past) / Math.Sqrt(along * along + w.Focus.BendRadius * w.Focus.BendRadius);
                     double off = rs - place.middle;
                     double u = (crests.shift - rs) * crests.perMetre / (2 * Math.PI);
                     u -= Math.Floor(u);
