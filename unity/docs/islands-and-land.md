@@ -252,7 +252,7 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   drawn nearer (`DrawnAt`, 7 km; their bounds from `BoundsShrunkFrom`, 6.5 km), each island's hand-over from itself to
   its far shape (`NearWithin`: `TallNear` 1.2 km from the forest island's middle, `LowNear` 2 km from every other's),
   building and dropping (`BuildWithin` 3.2 km, `DropBeyond` 4.6 km), and the near ground and palms' detail
-  (`GroundNear` 800 m, and with the trees' stand-ins off `PalmNear` 140 m and the coarse palms to `PalmsSimpleTo`
+  (`GroundNear` 1.6 km, `SmallLevels.RocksNearTo`, the metres the game draws it at with the LoD bias taken out, F51; and with the trees' stand-ins off `PalmNear` 140 m and the coarse palms to `PalmsSimpleTo`
   2.52 km, the coarse ground to `NearDrawnTo` 4.2 km) as shares of the screen worked out for the camera's own field of view (`Share`; `Islands`
   sets them again when the view widens or narrows by a degree, so a wider view no longer brings the coarse ground
   nearer). The quality level's LOD bias (2 on the PC's) still stretches those last ones. The near and far ground and

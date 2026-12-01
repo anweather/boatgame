@@ -1,13 +1,13 @@
 using NUnit.Framework;
 using UnityEngine;
 
-// The small things' stand-ins (F51, SmallLevels): the lines stand where the plan put them (rocks 800 m, people 45 and 150 m, a body 150 and 600 m); a loose thing's or a piece of furniture's line grows with its size between its least and most, and each size class takes its top's line, the largest none; a share moves over FadeSeconds and no faster, and a body's whole and plain bands share the screen with no gap and no overlap, also in PersonFade's sixteenths; a share of the screen turns back into the same metres for any view and LoD bias.
+// The small things' stand-ins (F51, SmallLevels): the lines stand where the plan put them (rocks 1.6 km as the game draws them, whatever the LoD bias, people 45 and 150 m, a body 150 and 600 m); a loose thing's or a piece of furniture's line grows with its size between its least and most, and each size class takes its top's line, the largest none; a share moves over FadeSeconds and no faster, and a body's whole and plain bands share the screen with no gap and no overlap, also in PersonFade's sixteenths; a share of the screen turns back into the same metres for any view and LoD bias.
 public class SmallLevelsTests
 {
     [Test]
     public void TheLinesStandWhereThePlanPutThem()
     {
-        Assert.That(SmallLevels.RocksNearTo, Is.EqualTo(800f));
+        Assert.That(SmallLevels.RocksNearTo, Is.EqualTo(1600f));
         Assert.That(SmallLevels.PeopleWholeTo, Is.EqualTo(45f));
         Assert.That(SmallLevels.PeopleShownTo, Is.EqualTo(150f));
         Assert.That(SmallLevels.BodyWholeTo, Is.EqualTo(150f));
@@ -86,7 +86,7 @@ public class SmallLevelsTests
     {
         foreach (float fov in new[] { 60f, 20f, 7f })
             foreach (float bias in new[] { 1f, 2f })
-                foreach (float metres in new[] { 45f, 150f, 600f })
+                foreach (float metres in new[] { 45f, 150f, 600f, SmallLevels.RocksNearTo })
                 {
                     float share = SmallLevels.Share(SmallLevels.FigureSize, metres, fov, bias);
                     float back = SmallLevels.FigureSize * bias / (share * 2f * Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad));

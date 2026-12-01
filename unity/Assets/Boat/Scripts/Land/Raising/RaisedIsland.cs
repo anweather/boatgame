@@ -93,11 +93,15 @@ public sealed class IslandLods
     public LODGroup group;
     public Renderer[] near, far;
     public float size, nearTo, farTo;
-    public bool sized;
+    public bool sized, nearAsSeen;
 
-    public void Set(float fieldOfView)
+    public void Set(float fieldOfView) => Set(fieldOfView, QualitySettings.lodBias);
+
+    public void Set(float fieldOfView, float bias)
     {
-        group.SetLODs(new[] { new LOD(Reach.Share(size, nearTo, fieldOfView), near), new LOD(Reach.Share(size, farTo, fieldOfView), far) });
+        float farShare = Reach.Share(size, farTo, fieldOfView);
+        float nearShare = nearAsSeen ? Mathf.Max(SmallLevels.Share(size, nearTo, fieldOfView, bias), farShare / SmallLevels.Below) : Reach.Share(size, nearTo, fieldOfView);
+        group.SetLODs(new[] { new LOD(nearShare, near), new LOD(farShare, far) });
         if (sized) group.size = size;
     }
 }

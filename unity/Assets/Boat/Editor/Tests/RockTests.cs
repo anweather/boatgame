@@ -3,7 +3,7 @@ using System.Text;
 using NUnit.Framework;
 using UnityEngine;
 
-// The rocks on the islands (B82) without Play mode: the seed's and the same every time (D2), none on a cay, clear of the village and its way to the dock, and each one sitting on the ground as drawn: its lowest point within 0.3 m of the ground under it, its top well clear of it. RockTests.Table(1) prints the counts by island kind.
+// The rocks on the islands (B82) without Play mode: the seed's and the same every time (D2), none on a cay, clear of the village and its way to the dock, and each one sitting on the ground as drawn: its lowest point within 0.3 m of the ground under it, its top well clear of it. RockTests.Table(1) prints the counts by island kind. The rocks' and the ground's near line falls at SmallLevels.RocksNearTo (1.6 km) as the game draws it, whatever the LoD bias and the view (F51).
 public class RockTests
 {
     public const float Within = 0.3f;
@@ -196,5 +196,29 @@ public class RockTests
             sb.AppendLine($"| {kv.Key} | {r.islands} | {r.rocks} | {r.kinds[0]} | {r.kinds[1]} | {r.kinds[2]} | {r.kinds[3]} | {r.kinds[4]} | {r.kinds[5]} | {r.fewest}-{r.most} | {r.far} | {r.worst:0.00} |");
         }
         return sb.ToString();
+    }
+
+    [Test]
+    public void TheGroundsNearLineIsWhereTheGameDrawsIt()
+    {
+        var go = new GameObject("Ground lods");
+        try
+        {
+            var group = go.AddComponent<LODGroup>();
+            foreach (float bias in new[] { 1f, 2f })
+                foreach (float fov in new[] { 60f, 20f, 3f })
+                {
+                    var lods = new IslandLods { group = group, near = new Renderer[0], far = new Renderer[0], size = SmallLevels.GroundGroupSize, sized = true, nearAsSeen = true, nearTo = Reach.GroundNear, farTo = Reach.NearDrawnTo };
+                    lods.Set(fov, bias);
+                    float share = group.GetLODs()[0].screenRelativeTransitionHeight;
+                    float seenAt = group.size * bias / (share * 2f * Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad));
+                    Assert.That(seenAt, Is.EqualTo(1600f).Within(1f), $"bias {bias}, {fov} degrees");
+                    Assert.That(group.GetLODs()[1].screenRelativeTransitionHeight, Is.LessThan(share));
+                }
+        }
+        finally
+        {
+            Object.DestroyImmediate(go);
+        }
     }
 }

@@ -131,7 +131,8 @@ async function rocks() {
   const info = String(await ev(`${home} var k = island.Of<RocksStep.Made>().rocks.rocks; int small = 0; foreach (var r in k) if (r.size.x < IslandRocks.FarFrom) small++;
 return (knot - middle).magnitude + "," + knot.y + "," + LineAt(UnityEngine.Camera.main.fieldOfView) + "," + UnityEngine.Camera.main.fieldOfView + "," + UnityEngine.QualitySettings.lodBias + "," + group.size + "," + k.Count + "," + small + "," + group.fadeMode;`)).split(',');
   const [off, knotY, line60, viewFov, bias, size, all, small] = info.slice(0, 8).map(Number);
-  say(`rocks: home's ${all} rocks (${small} under ${2} m, drawn near only); the knot ${off.toFixed(0)} m from the island's middle, ${knotY.toFixed(1)} m up; the line ${line60.toFixed(0)} m (a ${viewFov.toFixed(1)} degree view; SmallLevels.RocksNearTo 800 m times the LoD bias ${bias}); the group ${size} m, ${info[8]}`);
+  const rocksTo = Number(await ev('return SmallLevels.RocksNearTo;'));
+  say(`rocks: home's ${all} rocks (${small} under ${2} m, drawn near only); the knot ${off.toFixed(0)} m from the island's middle, ${knotY.toFixed(1)} m up; the line ${line60.toFixed(0)} m (a ${viewFov.toFixed(1)} degree view; SmallLevels.RocksNearTo ${rocksTo} m, the LoD bias ${bias} taken out); the group ${size} m, ${info[8]}`);
   const over = 700;
   const toEye = (d) => Math.sqrt(Math.max(1, d * d - over * over)) - off;
   const fov = 3;
