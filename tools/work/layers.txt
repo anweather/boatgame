@@ -53,6 +53,8 @@ Scripts/World/SaveFolder.cs       shared
 Scripts/Save/                    shared
 Scripts/Sound/                   shared
 Scripts/World/                   shared
+Scripts/World/SmallLevels.cs     middle
+Scripts/World/SmallStandIns.cs   middle
 Analyzers/                       shared
 
 Scripts/Sea/Air.cs               far
@@ -180,6 +182,7 @@ Shaders/Palm.shader              middle
 Shaders/PalmStand.hlsl           middle
 Shaders/PalmStand.shader         middle
 Shaders/PalmSway.hlsl            middle
+Shaders/PersonFade.shader        middle
 Shaders/Reef.shader              middle
 Shaders/Sail.shader              near middle
 Shaders/SailSeeThrough.hlsl      near

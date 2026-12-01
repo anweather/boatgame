@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 
-// The keeper of the loose things (GLOSSARY: loose thing): the raft's logs and mast while it is being built (Castaway registers them and lays them), and bundles of flax and rolled sails anywhere. It finds the one looked at, takes it in a hand (a part of the raft in both, a bundle or a rolled sail in one), carries it, and lets it go: a part falls, or is laid at the raft's frame; a bundle or a sail falls, or lies on the deck it is let go over and rides with that boat (Boat.Cargo, weighed where it lies); a bundle hangs on the village's rack; a sail let go at a mast is fitted to it (Boat.Fit), the sail it had left rolled on the deck; a torch stands in its place on the dock's head or the rack by the fire, or in the ground, or upright on a deck, and burns by Torches' rules (B83); a mould let go looking at a mound stamps a castle on it and lies beside it (B99, Sandcastles). In a session the host keeps every thing and the others follow it (Net/NetWorld: LooseShared), each machine drawing a held thing in front of its holder. Castaway ticks it each frame.
+// The keeper of the loose things (GLOSSARY: loose thing): the raft's logs and mast while it is being built (Castaway registers them and lays them), and bundles of flax and rolled sails anywhere. It finds the one looked at, takes it in a hand (a part of the raft in both, a bundle or a rolled sail in one), carries it, and lets it go: a part falls, or is laid at the raft's frame; a bundle or a sail falls, or lies on the deck it is let go over and rides with that boat (Boat.Cargo, weighed where it lies); a bundle hangs on the village's rack; a sail let go at a mast is fitted to it (Boat.Fit), the sail it had left rolled on the deck; a torch stands in its place on the dock's head or the rack by the fire, or in the ground, or upright on a deck, and burns by Torches' rules (B83); a mould let go looking at a mound stamps a castle on it and lies beside it (B99, Sandcastles). In a session the host keeps every thing and the others follow it (Net/NetWorld: LooseShared), each machine drawing a held thing in front of its holder. Castaway ticks it each frame. Each thing fades to nothing at a line set by its size (F51, SmallLevels.LineOf, SmallStandIns), aboard a boat too, apart from the boat's own stand-ins.
 public struct LooseShared : INetworkSerializeByMemcpy, System.IEquatable<LooseShared>
 {
     public int id, kind, state, who, hand, slot;
@@ -68,7 +68,25 @@ public class LooseThings : MonoBehaviour
         x.Mass = mass;
         x.Solid = t.GetComponent<Collider>();
         All.Add(x);
+        FadeBySize(t.gameObject);
         return x;
+    }
+
+    public static float SizeOf(GameObject thing)
+    {
+        var drawn = thing.GetComponentsInChildren<MeshRenderer>();
+        if (drawn.Length == 0) return 0f;
+        var b = drawn[0].bounds;
+        foreach (var r in drawn) b.Encapsulate(r.bounds);
+        return Mathf.Max(b.size.x, Mathf.Max(b.size.y, b.size.z));
+    }
+
+    static void FadeBySize(GameObject thing)
+    {
+        var drawn = thing.GetComponentsInChildren<MeshRenderer>();
+        if (drawn.Length == 0) return;
+        float size = SizeOf(thing);
+        SmallStandIns.Fade(thing, System.Array.ConvertAll<MeshRenderer, Renderer>(drawn, r => r), size, SmallLevels.LineOf(size));
     }
 
     public Loose MakeBundle(int id, Vector3 at, Quaternion turn)
@@ -572,6 +590,7 @@ public class LooseThings : MonoBehaviour
         var village = Village.Instance;
         var x = Add(go.transform, LooseKind.Torch, Torches.Mass, Torches.Thick, id);
         Torch.Make(x, village != null ? village.FlameMaterial : null, (uint)(id * 7919 + 17));
+        FadeBySize(go);
         x.Body.isKinematic = true;
         nextId = Mathf.Max(nextId, id + 1);
         return x;

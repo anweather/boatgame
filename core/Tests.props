@@ -22,6 +22,7 @@
     <BoatTest Include="$(CoreTests)SaveFolderTests.cs" Project="world" />
     <BoatTest Include="$(CoreTests)SeededTests.cs" Project="world" />
     <BoatTest Include="$(CoreTests)StandInsTests.cs" Project="world" />
+    <BoatTest Include="$(CoreTests)SmallLevelsTests.cs" Project="world" />
     <BoatTest Include="$(CoreTests)KeptDoorsTests.cs" Project="world" />
     <BoatTest Include="$(CoreTests)UnityMathTests.cs" Project="world" />
     <BoatTest Include="$(CoreTests)ChemistryTests.cs" Project="chemistry" />

@@ -6,7 +6,7 @@ public static class Reach
 {
     public const float SeaReach = 6000f, DrawnAt = 7000f, BoundsShrunkFrom = 6500f, CameraFar = 525000f;
     public const float TallNear = 1200f, LowNear = 2000f, HandOverBand = 0.25f, BuildWithin = 3200f, DropBeyond = 4600f;
-    public const float GroundNear = 800f, PalmNear = 140f, NearDrawnTo = 4200f, PalmsSimpleTo = NearDrawnTo * 0.6f;
+    public const float GroundNear = SmallLevels.RocksNearTo, PalmNear = 140f, NearDrawnTo = 4200f, PalmsSimpleTo = NearDrawnTo * 0.6f;
     public const float Faintest = 1f / 255f, TallSeenTo = 60000f, LowSeenTo = 40000f, PalmsTallest = 16f, LowTallest = 96f, LooksFrom = 25f;
 
     public static float NearWithin(IslandPlan plan) => plan.tall != null ? TallNear : LowNear;

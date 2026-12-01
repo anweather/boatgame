@@ -59,7 +59,9 @@ public sealed class GroundLookStep : RaisingStep
         var lod = island.root.AddComponent<LODGroup>();
         lod.SetLODs(new[] { new LOD(1f, near), new LOD(0.5f, far) });
         lod.RecalculateBounds();
-        island.owner.Keep(island, new IslandLods { group = lod, near = near, far = far, size = lod.size, nearTo = Reach.GroundNear, farTo = plan.tall != null ? float.MaxValue : Reach.NearDrawnTo });
+        lod.size = SmallLevels.GroundGroupSize;
+        SmallStandIns.CrossFades(lod);
+        island.owner.Keep(island, new IslandLods { group = lod, near = near, far = far, size = lod.size, sized = true, nearAsSeen = true, nearTo = Reach.GroundNear, farTo = plan.tall != null ? float.MaxValue : Reach.NearDrawnTo });
     }
 
     public static void Shade(MaterialPropertyBlock block, Made g)

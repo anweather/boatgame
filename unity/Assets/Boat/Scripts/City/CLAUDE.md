@@ -144,7 +144,10 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
 - **Nothing in a street's way or a doorway:** a piece within a street's width (and `StreetClear`) or a doorway's step
   (`InADoorway`) is slid along its way up to 8 m, else moved straight off, else left out; inside the market's square no
   street counts (the square is open ground). No colliders. Drawn in 64 m tiles (`Tile`), a mesh a look a tile
-  (`KitDrawn`), each culled under `CullUnder` of the screen's height (a `LODGroup`).
+  (`KitDrawn`), each tile split by its pieces' size (F51: a piece's longest side, in `SmallLevels.SizeClasses` to
+  1, 2 and 4 m), each class dither cross-faded to nothing at its line from the tile's middle (`SmallLevels.LineOf` of
+  the class's top: 150, 300 and 600 m; `SmallStandIns`), a larger piece (the jaw gate, the racks) culled under
+  `CullUnder` of the screen's height as before (a `LODGroup`). `-no-small-standins` draws every class as the largest.
 - Seen (Mac, seed 13): 1 jaw gate, 1 censer, 1 harpoon rack, 1 well-head, 12 stalls, 13 bollards, 29 benches, 3
   troughs, 67 lamps in 27 tiles; 26 moved, 55 left out (54 of them lamps and benches that lie within the main street's
   own width as the plan places them: the plan's question, for the core); 0 within a street's width or a doorway after.
@@ -471,7 +474,10 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   by the seed (`Person.U`, salts from `CityPeopleFace.Salt`). The city module uses talk and goals for it.
 - **Drawn** (`Scene/CityPeople`, shapes `../World/PeopleShapes`, in the world's assembly since B368 so the ship's hands are drawn by them too): instanced (`Graphics.RenderMeshInstanced`), a mesh a pose
   frame in four parts (skin; kelp cloth, two shades; baleen dark; bone), about 700 triangles near, a far shape of about
-  40 past `PeopleShapes.FarFrom` (45 m, no shadow), none past `CityPeople.Reach` (150 m); at most `CityPeople.Most`
+  40 past `PeopleShapes.FarFrom` (45 m, no shadow), none past `CityPeople.Reach` (150 m), both lines from
+  `SmallLevels` (F51): across 45 m a figure's whole and far shapes cross-fade over 0.5 s, each kept in its part of
+  `PersonFade`'s dither (the whole the band's start, `_FadeFrom` on for the far shape; `-no-small-standins` swaps them
+  in one frame as before), and past 150 m it fades out as one going (below); at most `CityPeople.Most`
   (the Debug page's "People drawn in the city" row, through `MenuRows`, kept in `PlayerPrefs`: 0, 40, 80, 120 by default,
   200, 300). The stride's frame by the metres walked, at work a two-handed motion, a child at play running with its arms
   up and hopping, sitting on a bench (within 1.2 m of one of the town's benches) or on the ground, the old stooped and
@@ -488,7 +494,7 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
 - **The follow-on (after K34 and C56):** Mawas has 454 people (K34). Keepers and buyers stand at the stalls as drawn
   under the market's arches: `CityBlocks.Market` keeps each placed stall's front and facing (`KitRecipe.placedAt`,
   `stallsDrawn`) and `CityPeople.Begin` hands them to the crowd (`ICityPeople.Prepare`), which uses them in place of the
-  plan's stall places. A figure that appears or goes fades over `FadeSeconds` (0.5 s) in `FadeSteps` (8) steps, drawn in
+  plan's stall places. A figure that appears or goes fades over `FadeSeconds` (0.5 s) in `FadeSteps` (16, F51) steps, drawn in
   `Shaders/PersonFade` (lit by the sky and sun, cut away in a screen dither; no shadow while fading; the scene keeps the
   shader, `CityScene.fade`); one that goes walks on along its heading while it fades; a jump of the world's time over
   `JumpSeconds` (the pictures' `ShiftHour`) shows and hides at once. A figure on the quay stands on its deck

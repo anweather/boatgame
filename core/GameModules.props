@@ -26,6 +26,7 @@
     <GameModuleFile Include="$(Game)World/PaceRecord.cs"                                Module="world" />
     <GameModuleFile Include="$(Game)World/SaveFolder.cs"                                Module="world" />
     <GameModuleFile Include="$(Game)World/Seeded.cs"                                    Module="world" />
+    <GameModuleFile Include="$(Game)World/SmallLevels.cs"                               Module="world" />
     <GameModuleFile Include="$(Game)World/StandIns.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/World.cs"                                     Module="world" />
     <GameModuleFile Include="$(Game)Strike/LightningStrike.cs"                          Module="strike" />

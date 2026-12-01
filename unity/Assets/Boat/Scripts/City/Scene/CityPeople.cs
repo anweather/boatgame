@@ -2,11 +2,11 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The city's people drawn in its scene (C57, from K33's crowd through CityFaces.People): once the city is laid its crowd is made on a worker; each frame the nearest out of doors within Reach of the view (at most Most, the Debug page's "People drawn" row, kept between starts) are drawn instanced from PeopleShapes, each at its place on the ground turned to its heading, sized to its person (a child small, the old stooped and white-haired), posed by what it is doing (a stride's frame by the metres walked, at work its trade's motion, sitting on a bench or the ground, a child at play hopping), its carried thing at its hand, its skin and kelp cloth one of two each; the far shape past PeopleShapes.FarFrom; a figure within Clear of the player steps aside, so none stands in the player's way (none is solid). Nothing is sent: each machine draws the same from the seed and the game's time. Every SaysEvery it logs one person's place at a fixed instant (CITY CROWD), for two machines to be compared. Destroyed with its city (C68: let go with its island in the sailing world), it destroys its meshes and materials and lets the crowd go.
+// The city's people drawn in its scene (C57, from K33's crowd through CityFaces.People): once the city is laid its crowd is made on a worker; each frame the nearest out of doors within Reach of the view (SmallLevels.PeopleShownTo, F51) (at most Most, the Debug page's "People drawn" row, kept between starts) are drawn instanced from PeopleShapes, each at its place on the ground turned to its heading, sized to its person (a child small, the old stooped and white-haired), posed by what it is doing (a stride's frame by the metres walked, at work its trade's motion, sitting on a bench or the ground, a child at play hopping), its carried thing at its hand, its skin and kelp cloth one of two each; the far shape past PeopleShapes.FarFrom, each figure's two shapes dither cross-faded across it over SmallLevels.FadeSeconds (F51: the whole keeps the start of the figure's dither band, the far shape the rest, a band in sixteenths of PersonFade's pattern); a figure within Clear of the player steps aside, so none stands in the player's way (none is solid). Nothing is sent: each machine draws the same from the seed and the game's time. Every SaysEvery it logs one person's place at a fixed instant (CITY CROWD), for two machines to be compared. Destroyed with its city (C68: let go with its island in the sailing world), it destroys its meshes and materials and lets the crowd go.
 public class CityPeople : MonoBehaviour
 {
-    public const float Reach = 150f, Clear = 0.9f, SaysEvery = 10f, Over = 0.04f, HopHigh = 0.12f, Stride = 1.35f, FadeSeconds = 0.5f, JumpSeconds = 5f;
-    public const int FadeSteps = 8;
+    public const float Reach = SmallLevels.PeopleShownTo, Clear = 0.9f, SaysEvery = 10f, Over = 0.04f, HopHigh = 0.12f, Stride = 1.35f, FadeSeconds = 0.5f, JumpSeconds = 5f;
+    public const int FadeSteps = 16, Full = FadeSteps;
     public const string MostKey = "city.people.most";
     public static readonly int[] Steps = { 0, 40, 80, 120, 200, 300 };
     public const int MostByDefault = 120;
@@ -31,6 +31,7 @@ public class CityPeople : MonoBehaviour
     Material dark, bone, darkOld;
     readonly Dictionary<(Mesh, int, int), List<Matrix4x4>> batches = new();
     readonly Dictionary<(Material, int), Material> fades = new();
+    readonly Dictionary<int, float> whole = new();
     readonly Dictionary<int, float> since = new();
     readonly Dictionary<int, (CityFigure figure, float gone)> going = new();
     readonly HashSet<int> present = new();
@@ -181,6 +182,7 @@ public class CityPeople : MonoBehaviour
             if (f.pose == CityPose.Walking || f.pose == CityPose.Carrying) f.at += f.heading.normalized * (f.pace * (time - g.gone));
             Place(f, 1f - gone, eye, player, time);
         }
+        LetGoWhole();
         Draw();
     }
 
@@ -209,13 +211,39 @@ public class CityPeople : MonoBehaviour
         foreach (var f in figures) last[f.who] = f;
     }
 
+    void LetGoWhole()
+    {
+        drop.Clear();
+        foreach (var who in whole.Keys)
+            if (!present.Contains(who) && !going.ContainsKey(who)) drop.Add(who);
+        foreach (var who in drop) whole.Remove(who);
+        drop.Clear();
+    }
+
+    float WholeOf(int who, float dist)
+    {
+        bool near = dist <= PeopleShapes.FarFrom;
+        float w = whole.TryGetValue(who, out var was) ? SmallLevels.Toward(was, near, GameClock.Step) : near ? 1f : 0f;
+        whole[who] = w;
+        return w;
+    }
+
+    static int Band(Vector2 band)
+    {
+        var steps = SmallLevels.Steps(band, FadeSteps);
+        return steps.x * (FadeSteps + 1) + steps.y;
+    }
+
+    static bool Drawn(int band) => band % (FadeSteps + 1) > band / (FadeSteps + 1);
+
     void Place(CityFigure f, float shownBy, Vector2 eye, Vector2 player, float now)
     {
-        int level = Mathf.Clamp(Mathf.CeilToInt(shownBy * FadeSteps), 1, FadeSteps);
-        if (level < FadeSteps) fading++;
         var at = Aside(f.at, player);
         float y = FootAt(at) + Over;
         float dist = (at - eye).magnitude;
+        float w = WholeOf(f.who, dist);
+        int near = Band(SmallLevels.Whole(shownBy, w)), plain = Band(SmallLevels.Plain(shownBy, w));
+        if (near != Full && plain != Full) fading++;
         var heading = f.heading.sqrMagnitude > 1e-6f ? f.heading : Vector2.up;
         var turn = Quaternion.LookRotation(new Vector3(heading.x, 0f, heading.y));
         bool old = f.age == CityAge.Old;
@@ -259,19 +287,19 @@ public class CityPeople : MonoBehaviour
         var where = scene.World(new Vector3(at.x, y + hop, at.y));
         var m = Matrix4x4.TRS(where, turn, new Vector3(s * f.broad, s, s * f.broad));
         int variant = f.skin * 2 + f.cloth + (old ? 4 : 0);
-        if (dist > PeopleShapes.FarFrom)
+        if (Drawn(plain))
         {
-            Add(farMesh, variant, level, m);
-            far++;
-            return;
+            Add(farMesh, variant, plain, m);
+            if (!Drawn(near)) this.far++;
         }
-        near++;
-        Add(MeshOf(frame, step, old), variant, level, m);
+        if (!Drawn(near)) return;
+        this.near++;
+        Add(MeshOf(frame, step, old), variant, near, m);
         var thing = f.pose == CityPose.Carrying || frame == PeopleShapes.Frame.Buy && f.pose == CityPose.Standing ? PeopleShapes.ThingOf(f.thing) : PeopleShapes.Thing.None;
         if (thing != PeopleShapes.Thing.None)
         {
             var hand = PeopleShapes.HandOf(frame, (float)step / PeopleShapes.WalkFrames, old);
-            Add(ThingOf(thing), variant, level, m * Matrix4x4.Translate(hand));
+            Add(ThingOf(thing), variant, near, m * Matrix4x4.Translate(hand));
         }
     }
 
@@ -285,22 +313,24 @@ public class CityPeople : MonoBehaviour
         return Mathf.Max(ground, CityPaving.QuayDeck(CityFaces.SeaLevel));
     }
 
-    void Add(Mesh mesh, int variant, int level, Matrix4x4 m)
+    void Add(Mesh mesh, int variant, int band, Matrix4x4 m)
     {
-        if (!batches.TryGetValue((mesh, variant, level), out var l)) batches[(mesh, variant, level)] = l = new List<Matrix4x4>();
+        if (!batches.TryGetValue((mesh, variant, band), out var l)) batches[(mesh, variant, band)] = l = new List<Matrix4x4>();
         l.Add(m);
     }
 
-    Material Faded(Material full, int level)
+    Material Faded(Material full, int band)
     {
-        if (level >= FadeSteps || full == null || scene.fade == null) return full;
-        if (fades.TryGetValue((full, level), out var m)) return m;
-        m = new Material(scene.fade) { name = full.name + " fading " + level, enableInstancing = true };
+        if (band == Full || full == null || scene.fade == null) return full;
+        if (fades.TryGetValue((full, band), out var m)) return m;
+        int from = band / (FadeSteps + 1), to = band % (FadeSteps + 1);
+        m = new Material(scene.fade) { name = full.name + " fading " + from + " to " + to, enableInstancing = true };
         m.SetColor("_BaseColor", full.GetColor("_BaseColor"));
         var look = full.GetTexture("_BaseMap");
         if (look != null) m.SetTexture("_BaseMap", look);
-        m.SetFloat("_Fade", (float)level / FadeSteps);
-        fades[(full, level)] = m;
+        m.SetFloat("_FadeFrom", (float)from / FadeSteps);
+        m.SetFloat("_Fade", (float)to / FadeSteps);
+        fades[(full, band)] = m;
         return m;
     }
 
@@ -323,13 +353,13 @@ public class CityPeople : MonoBehaviour
         {
             var list = kv.Value;
             if (list.Count == 0) continue;
-            var (mesh, variant, level) = kv.Key;
+            var (mesh, variant, band) = kv.Key;
             for (int part = 0; part < PeopleShapes.Parts; part++)
             {
                 if (mesh.GetIndexCount(part) == 0) continue;
-                var mat = Faded(MaterialOf(part, variant), level);
+                var mat = Faded(MaterialOf(part, variant), band);
                 if (mat == null) continue;
-                var rp = new RenderParams(mat) { shadowCastingMode = mesh == farMesh || level < FadeSteps ? ShadowCastingMode.Off : ShadowCastingMode.On, receiveShadows = true, layer = gameObject.layer };
+                var rp = new RenderParams(mat) { shadowCastingMode = mesh == farMesh || band != Full ? ShadowCastingMode.Off : ShadowCastingMode.On, receiveShadows = true, layer = gameObject.layer };
                 for (int from = 0; from < list.Count; from += block.Length)
                 {
                     int n = Mathf.Min(block.Length, list.Count - from);

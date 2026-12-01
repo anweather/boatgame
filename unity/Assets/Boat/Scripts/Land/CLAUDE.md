@@ -253,7 +253,10 @@ loom, woven sail.
 ### Loose things (B09)
 
 `LooseThings` (on the Castaway object, ticked by `Castaway.Update`) keeps
-every `Loose`:
+every `Loose`. Each is drawn to a line set by its size (F51: `SmallLevels.LineOf`, 150 m a metre of its longest
+side, 30 to 600 m: a mould 40 to 50 m, a torch 120 m, a rolled sail 240 m, a log or timber 600 m) and dither
+cross-faded to nothing past it (one `LODGroup` a thing, `SmallStandIns`), aboard a boat too, where the boat's own
+stand-ins leave it out; `-no-small-standins` draws them at every distance as before. The things:
 
 - the raft's logs and mast while it is built: ids 0 to 4, both hands
   (`Castaway.LayPart`, `LaysAt`; `Castaway.PartPlace` and the rest read them).

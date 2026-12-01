@@ -21,13 +21,13 @@ batching, no GPU resident drawer; the SRP batcher is on. The camera's far clip i
 
 | Kind | Built, shown, hidden | Levels today | Cost near (from the code or a study) |
 |---|---|---|---|
-| **Islands** | Made within 12 km (`MadeIslands.MakeWithin`), raised within 3.2 km, shown within 2.5 km, far shape beyond | Ground: near grid to 800 m, every fourth point to 4.2 km (`GroundLookStep.cs:59`, an `LODGroup`); far shape, one mesh an island, `Detail` 0 to 2 swapped in place; F40's fade | Ground about 180k to 220k triangles (2 to 4 m grid, reckoned; the water report says up to 350k); far ground about a sixteenth; far shape 726 (wreck) to 11,418 (forest), one draw each, 97 wanted from the dock on seed 1 |
+| **Islands** | Made within 12 km (`MadeIslands.MakeWithin`), raised within 3.2 km, shown within 2.5 km, far shape beyond | Ground: near grid to 800 m (1.6 km at the PC's LoD bias of 2), every fourth point to 4.2 km (`GroundLookStep.cs:59`, an `LODGroup`); far shape, one mesh an island, `Detail` 0 to 2 swapped in place; F40's fade | Ground about 180k to 220k triangles (2 to 4 m grid, reckoned; the water report says up to 350k); far ground about a sixteenth; far shape 726 (wreck) to 11,418 (forest), one draw each, 97 wanted from the dock on seed 1 |
 | **Great cities** | Laid by `CitiesInWorld.Lay` once its island is raised (3.2 km), a few streets a frame; drawn only while laid and its island is shown (F44, `DrawnAsItsIsland`); let go with the island at 4.6 km | Houses merged into 64 m tiles, each an `LODGroup`: near (round bones) over 0.25 of the screen (about 300 m), "far" (plain bones, no furniture but walls) to 0.004 (`CityHouses.cs:7,115`); furniture tiles cull under 0.012 (`CityFurniture.cs`); **nothing beyond 2.5 km but its smoke** | Mawas 4.77 M triangles laid (`studies/C65`), 449,718 weighed by `-city-weigh`; one mesh a look a tile a level (`KitDrawn.cs`). C36's reckoning a city type: 36k to 131k near, 3.5k to 9.3k as blocks, 606 to 852 far, against C31's bars of 150k, 20k and 2k |
 | **Towns and villages** | Towns are plans only (`TownPlans.cs`), not laid in the sailing world. The home village is built once (`Village.cs`) | One `LODGroup`, one level, culled under 0.01 of the screen; hidden with its island past 2.5 km | 6 huts of about 60 to 100 renderers each, one a kit part, none merged |
 | **Houses and huts** | With their city or village | The city's tiles (above); huts none | Thatch 3,252 to 3,968 a roof, a box 12, a post 28 (`building-kit.md`); roofs instanced, skipped past 600 m (`BuildingKit.RoofsDrawnTo`) |
 | **Walls and towers** | Kit recipes (`CityWall.cs`, `BoneWall.cs`) placed by `CityFronts.cs`, merged into the city's tiles | Kept in the tile's far level; the shrine an `LODGroup` culled at 0.006 | The coastal bone tower 6,262 to 7,450 (C55); C87's towers not on this tip |
 | **Trees and plants** | With their island | Forest: whole within 240 m, plain beyond, instanced in 64 m squares (`ForestStand.cs`); low growth to 110 m; palms an `LODGroup` each, near to 140 m, simple to 2.52 km, then the far shape's crowns; home plants to 90 or 220 m and then nothing; grass to 24 m; flax always while shown | Timber 1,248 whole, 140 plain; up to 6,000 trees and 24,000 under; 100 to 240 palms, two renderers each, not instanced |
-| **Rocks** | With their island | All an island's rocks merged into one near and one far mesh in its `LODGroup`, near to 800 m | Up to 700 rocks an island |
+| **Rocks** | With their island | All an island's rocks merged into one near and one far mesh in its `LODGroup`, near to 800 m (1.6 km at the LoD bias of 2) | Up to 700 rocks an island |
 | **Boats and ships** | Always, while they exist | None to draw; physics and sail shaping every fourth frame past 300 m (`Boat.cs:132`) | The ship about 46,000 to 48,500 triangles in eight meshes (budget 60,000); other players' boats the same |
 | **Props and loose things** | With the village or the city | Village's one cull; city furniture tiles; loose things none (`CreatePrimitive`, a draw each) | A draw a loose thing |
 | **People** | City people within the city | Instanced; about 700 triangles near, a 40-triangle shape past 45 m, none past 150 m (`PeopleShapes.cs`) | At most 120; players' bodies a skinned model, no levels |
@@ -263,12 +263,46 @@ maker's assembly, and the village is laid from the kit's parts), so no city clas
 views narrowed to a few degrees (the boats' are not). Off: `VillageLevels.Off` (`-no-village-standins`), turned at run
 time too (the parts' renderers are turned off, not destroyed).
 
+Changed after (F50, 2026-12-01): the whole level now runs to **300 m**, not 150 m (Andrew: "Keep detail to 300 m";
+`VillageLevels.WholeTo`, `VillageLevelsTests`); the plain level runs from 300 to 600 m and the rest is as above. A sharp
+narrowed drift across 300 m (1920x1080, 9 degrees, from 430 to 250 m looking down on the huts from inland and 200 m up,
+no sea in the box, the palms and the smoke hidden): the largest jump 0.16% of the picture before and 0.20% after, both
+at 283 m (the same frame in both runs, not the stand-ins), so no pop at the line. The 200 m stills, clock and weather
+held, now show the whole village before and after (the frame's draws 1,818 before, 251 after).
+
 **S6. Rocks, props, loose things and people.** Cross-fade the rocks' near and far at 800 m; loose things and city
 furniture cross-faded to nothing by their size; the city's people faded at 45 and 150 m; the players' bodies a plain
 stand-in past 150 m.
 Done when:
 - A drift film over a rocky shore and down a city street: 0 pops at those lines.
 - A walk through the village: no draw counted for loose things past their line.
+
+Built (F51, 2026-12-01): `SmallLevels` (in the core's world module, with `SmallLevelsTests`) holds the lines and
+`SmallStandIns` keeps each small thing's `LODGroup` to them (shares turned from metres for the view and the LoD bias,
+each change a dither cross-fade over 0.5 s). **Rocks:** an island's near and far ground and rocks were already one
+`LODGroup` (`GroundLookStep`); it now cross-fades (`Land.shader` takes `LOD_FADE_CROSSFADE` in all four passes) and is
+sized 2 m (`GroundGroupSize`) so its share stays under one in a narrowed view. `RocksNearTo` is 1.6 km from the island's middle, where
+the line always was at the game's view (Andrew, 2026-12-01: "Keep 1.6 km"), now said in the game's own metres: the
+ground's group turns it into a share with the LoD bias taken out (`IslandLods.nearAsSeen`, by `SmallLevels.Share`, as
+the other stand-ins do), where it was 800 m that the quality's LoD bias of 2 doubled; `RockTests` holds the line at
+1.6 km at a bias of 1 and of 2; measured again in play, the line 1,600 m in a 60 degree view, the sharp drift's largest
+jump 1.57% before (at the line) and 0.02% after (home: 173 rocks, 85 small ones drawn near only). A sharp drift at 3 degrees across it, down on a knot of small
+rocks above the beach (no sea in the box): the largest jump 1.40% of the picture before (at the line), 0.02% after.
+**Loose things:** each one an `LODGroup` of its own, its line 150 m a metre of its longest side, 30 to 600 m (a mould
+40 to 50 m, a torch 120 m, a log 600 m); aboard a boat it is left out of the boat's own stand-ins. A walk from the
+village's dock head through the fire to 170 m inland, looking at the fire, 16 stops: 66 loose things in view past
+their line, all 66 drawn before (98 renderers), none after; the 64 within their lines drawn both times. **City
+furniture:** each 64 m tile split by its pieces' size (to 1, 2 and 4 m), each class faded to nothing at 150, 300 and
+600 m from the tile's middle; larger pieces keep the old cull (Mawas: 29 tiles of the 2 m class, 20 of the 4 m, none
+of the others). **People:** across 45 m each figure's whole and far shapes cross-fade in complementary parts of
+`PersonFade`'s dither (`_FadeFrom`), in sixteenths; past 150 m they already faded out (C57). **Players' bodies:**
+another player's body (`RobotBody`, not one's own) cross-fades to the people's far shape at 150 m, its body and legs in that player's own dye (the colour of their belt and bands, so they are told apart from afar; Andrew, 2026-12-01: "Match their clothes") and only its head in the skin, and out at
+600 m (`BodyPlainTo`; nothing drew it plain before). Pictures and films in `unity/Builds/pictures/F51/` (not in git,
+`tools/measure/land/small-standins.mjs`). What the films could not tell apart: the city's people and furniture and the
+body, at 1920x1080 with a narrowed view, showed no pop at their lines before either (a figure's swap at 45 m is under the
+jump measure; the largest jumps in the people's drifts, 1.2 to 1.35%, are the view shifting in one frame in both runs,
+not the people), so their proof is the stills and the counts. Off: `SmallLevels.Off` (`-no-small-standins`), turned
+at run time too.
 
 **S7. Towns (when they are laid).** A town laid in the sailing world takes S1 and S2 as they are, from its own
 recipes; nothing new is built for it. Done when its first laying shows a skyline from 5 km with no task of its own.

@@ -1,18 +1,19 @@
 using NUnit.Framework;
 using UnityEngine;
 
-// The village's stand-ins (F50, VillageLevels): the lines stand where the plan put them (whole to 150 m, plain to 600 m, the block to 2.5 km), the frayed thatch to where the block comes in; a share moves over FadeSeconds and no faster, and the roofs' whole and plain bands share the screen; the plain keeps a wall panel, a post and a beam and leaves out a lashing, a net's cord and a footing stone; a box, a post and the clearing face outward on every side; a hut's block is its wall on its footprint, in a few dozen triangles; a plain roof is the thatch's cone, a unit wide and high, in its straw, facing up and wound as the frayed thatch is, in far fewer triangles; a share of the screen turns back into the same metres for any view.
+// The village's stand-ins (F50, VillageLevels): the lines stand where the plan put them (whole to 300 m, plain to 600 m, the block to 2.5 km), the frayed thatch to where the block comes in; a share moves over FadeSeconds and no faster, and the roofs' whole and plain bands share the screen; the plain keeps a wall panel, a post and a beam and leaves out a lashing, a net's cord and a footing stone; a box, a post and the clearing face outward on every side; a hut's block is its wall on its footprint, in a few dozen triangles; a plain roof is the thatch's cone, a unit wide and high, in its straw, facing up and wound as the frayed thatch is, in far fewer triangles; a share of the screen turns back into the same metres for any view.
 public class VillageLevelsTests
 {
     [Test]
     public void TheLinesStandWhereThePlanPutThem()
     {
-        Assert.That(VillageLevels.WholeTo, Is.EqualTo(150f));
+        Assert.That(VillageLevels.WholeTo, Is.EqualTo(300f));
         Assert.That(VillageLevels.PlainTo, Is.EqualTo(600f));
         Assert.That(VillageLevels.BlockTo, Is.EqualTo(2500f));
         Assert.That(VillageLevels.RoofsWholeTo, Is.EqualTo(VillageLevels.PlainTo));
         Assert.That(VillageLevels.At(50f), Is.EqualTo(VillageLevels.Level.Whole));
-        Assert.That(VillageLevels.At(200f), Is.EqualTo(VillageLevels.Level.Plain));
+        Assert.That(VillageLevels.At(200f), Is.EqualTo(VillageLevels.Level.Whole));
+        Assert.That(VillageLevels.At(400f), Is.EqualTo(VillageLevels.Level.Plain));
         Assert.That(VillageLevels.At(600f), Is.EqualTo(VillageLevels.Level.Block));
         Assert.That(VillageLevels.At(2000f), Is.EqualTo(VillageLevels.Level.Block));
         Assert.That(VillageLevels.At(2600f), Is.EqualTo(VillageLevels.Level.None));

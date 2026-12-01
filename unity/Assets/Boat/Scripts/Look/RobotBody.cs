@@ -14,6 +14,9 @@ using UnityEngine.Playables;
 //
 // The pieces (the figure and its three motions) are the builder's to find (RobotKit, in the scene);
 // where they are missing a plain body of limbs is drawn instead (Arms).
+// Another player's body cross-fades to a plain figure (the city's people's far shape: its body and legs in the player's
+// own dye, as the belt and bands are, so a player is told apart from afar, its head in the skin; Andrew, 2026-12-01) at
+// SmallLevels.BodyWholeTo and out at BodyPlainTo (F51, SmallStandIns).
 public class RobotBody : MonoBehaviour
 {
     readonly Vector3[] stoodAt = new Vector3[2];
@@ -49,7 +52,37 @@ public class RobotBody : MonoBehaviour
         var body = go.AddComponent<RobotBody>();
         body.Set(kit, own);
         body.Dress(kit, own, which);
+        if (!own) body.StandIn(which);
         return body;
+    }
+
+    public const float StandInTall = EyeHeight / 0.925f;
+
+    Mesh standInMesh;
+    Material standInCloth;
+
+    public MeshRenderer Plain { get; private set; }
+
+    void StandIn(int which)
+    {
+        var skinned = GetComponentInChildren<SkinnedMeshRenderer>();
+        if (skinned == null || skinned.sharedMaterial == null) return;
+        var whole = GetComponentsInChildren<Renderer>(true);
+        var go = new GameObject("Stand-in");
+        go.transform.SetParent(transform, false);
+        go.transform.localScale = Vector3.one * StandInTall;
+        standInMesh = PeopleShapes.Far("Body stand-in");
+        go.AddComponent<MeshFilter>().sharedMesh = standInMesh;
+        var r = go.AddComponent<MeshRenderer>();
+        var skin = skinned.sharedMaterial;
+        var looks = new Material[Mathf.Max(1, standInMesh.subMeshCount)];
+        standInCloth = new Material(skin) { name = "Body stand-in cloth" };
+        standInCloth.SetColor("_BaseColor", DyeOf(which));
+        for (int i = 0; i < looks.Length; i++) looks[i] = i == PeopleShapes.Cloth ? standInCloth : skin;
+        r.sharedMaterials = looks;
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        Plain = r;
+        SmallStandIns.Fade(gameObject, whole, SmallLevels.FigureSize, SmallLevels.BodyWholeTo, new Renderer[] { r }, SmallLevels.BodyPlainTo);
     }
 
     void Set(RobotKit kit, bool own)
@@ -207,6 +240,7 @@ public class RobotBody : MonoBehaviour
         var dye = DyeOf(which);
         foreach (var r in dyed)
             if (r != null) r.material.color = dye;
+        if (standInCloth != null) standInCloth.SetColor("_BaseColor", dye);
     }
 
     MeshRenderer Wear(string name, Mesh mesh, Material material, Color tint, Transform on, Vector3 at, Quaternion turn)
@@ -259,6 +293,8 @@ public class RobotBody : MonoBehaviour
     void OnDestroy()
     {
         if (graph.IsValid()) graph.Destroy();
+        if (standInMesh != null) Destroy(standInMesh);
+        if (standInCloth != null) Destroy(standInCloth);
     }
 
     // What the body is to do, set each frame before the bones are laid (LateUpdate order: whoever owns

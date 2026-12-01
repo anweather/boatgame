@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A great city's street furniture in play (C45): each thing its plan places (CityPlan.furniture: the market's stalls, well-head and troughs, the quay's bollards and the waterfront's moorings, the lamp posts and benches along the major roads) drawn as its city kit's own piece for that kind (PieceOf: for the bone city the kelp stall, the oil lamp, the jawbone bench and the bone bollard, its furniture.md's lines), or, where the kit has none (the well-head, the troughs; C61: the inn's tables, benches, lamp and fire in a city whose kit has no piece for them), a plain shape in the city's footing look (Plain, said as the guide's silence); and the guide's own street things the plan does not place, by a rule (Guided): for the bone city the jaw gate at the market's way in along the main street when the city has no wall with gates (C52: else its gates are the wall's great jaw gates, BoneWall), the ambergris censer beside it, and a harpoon rack at the quay's landward end "where the boats come in". Every piece stands on the ground at its place, its front (the recipe's street side) the way the plan faces it; gathered into tiles of Tile metres, each one KitMesh, so a tile is a mesh a look (KitDrawn) drawn to StandIns.CityPlain and faded out there by a dither as the buildings' levels are (F47, KitLevels: before, culled under 0.012 of the screen's height, past the island's own line); no colliders, so nothing stands in a street's way or a door. A piece the plan puts within a street's own width (and StreetClear) or a doorway's step (InADoorway: DoorHalf either side of the door's middle and DoorClear out from its wall; C66: the plan's doors and each laid recipe's own, which may stand off its front's middle) is slid along its way up to 8 m either side (Slides: the plan's rhythm kept), else moved straight off it, up to MovesMost times, else left out (Cleared; the jaw gate stands over its way by design; within the market's square no street's way counts, the square being open ground); counts by kind, how many were moved or left out, and how many stand within a street's width or at a door after (onWay, atDoor: none).
+// A great city's street furniture in play (C45): each thing its plan places (CityPlan.furniture: the market's stalls, well-head and troughs, the quay's bollards and the waterfront's moorings, the lamp posts and benches along the major roads) drawn as its city kit's own piece for that kind (PieceOf: for the bone city the kelp stall, the oil lamp, the jawbone bench and the bone bollard, its furniture.md's lines), or, where the kit has none (the well-head, the troughs; C61: the inn's tables, benches, lamp and fire in a city whose kit has no piece for them), a plain shape in the city's footing look (Plain, said as the guide's silence); and the guide's own street things the plan does not place, by a rule (Guided): for the bone city the jaw gate at the market's way in along the main street when the city has no wall with gates (C52: else its gates are the wall's great jaw gates, BoneWall), the ambergris censer beside it, and a harpoon rack at the quay's landward end "where the boats come in". Every piece stands on the ground at its place, its front (the recipe's street side) the way the plan faces it; gathered into tiles of Tile metres by its size (F51: SmallLevels' size classes, a piece's longest side), each one KitMesh, so a tile is a mesh a look (KitDrawn) dither cross-faded to nothing at its class's line from the tile's middle (SmallStandIns), or for the largest drawn to StandIns.CityPlain and faded out there by a dither as the buildings' levels are (F47, KitLevels); no colliders, so nothing stands in a street's way or a door. A piece the plan puts within a street's own width (and StreetClear) or a doorway's step (InADoorway: DoorHalf either side of the door's middle and DoorClear out from its wall; C66: the plan's doors and each laid recipe's own, which may stand off its front's middle) is slid along its way up to 8 m either side (Slides: the plan's rhythm kept), else moved straight off it, up to MovesMost times, else left out (Cleared; the jaw gate stands over its way by design; within the market's square no street's way counts, the square being open ground); counts by kind, how many were moved or left out, and how many stand within a street's width or at a door after (onWay, atDoor: none).
 public sealed class CityFurniture
 {
     public const float Tile = 64f, DoorClear = 1.6f, DoorHalf = 0.8f, GateBack = 2f, StreetClear = 0.15f;
@@ -23,7 +23,7 @@ public sealed class CityFurniture
 
     public readonly List<Placed> placed = new();
     public readonly Dictionary<string, int> counts = new(), blockers = new();
-    public readonly Dictionary<long, KitMesh> tiles = new();
+    public readonly Dictionary<(long tile, int size), KitMesh> tiles = new();
     public int onWay, atDoor, tilesDrawn, moved, leftOut, underBuildings, byTower;
     public const float TowerClear = 1.5f;
 
@@ -192,13 +192,14 @@ public sealed class CityFurniture
             }
             var back = new Vector3(-facing.x, 0f, -facing.y);
             var turn = Quaternion.LookRotation(back, Vector3.up);
-            var mesh = TileOf(p.at);
+            var mesh = new KitMesh();
             if (recipe != null)
             {
                 var corner = new Vector3(p.at.x, y, p.at.y) - turn * new Vector3(recipe.frontage * 0.5f, 0f, recipe.depth * 0.5f);
                 mesh.Add(recipe, corner, turn);
             }
             else if (!Plain(mesh, p.kind, new Vector3(p.at.x, y, p.at.y), turn, FootingOf(plan.theme.id))) continue;
+            Into(mesh, TileOf(p.at, SmallLevels.ClassOf(SizeOf(mesh))));
             placed.Add(p);
             counts[p.kind] = counts.TryGetValue(p.kind, out int n) ? n + 1 : 1;
             if (p.kind != "jaw gate" && OnAStreet(plan, p.at)) onWay++;
@@ -206,11 +207,42 @@ public sealed class CityFurniture
         }
     }
 
-    KitMesh TileOf(Vector2 at)
+    KitMesh TileOf(Vector2 at, int size)
     {
         long key = ((long)Mathf.FloorToInt(at.x / Tile) << 32) ^ (uint)Mathf.FloorToInt(at.y / Tile);
-        if (!tiles.TryGetValue(key, out var m)) tiles[key] = m = new KitMesh();
+        if (!tiles.TryGetValue((key, size), out var m)) tiles[(key, size)] = m = new KitMesh();
         return m;
+    }
+
+    public static Vector3 MiddleOf(long tile) => new Vector3(((int)(tile >> 32) + 0.5f) * Tile, 0f, ((int)(uint)tile + 0.5f) * Tile);
+
+    public static float SizeOf(KitMesh mesh)
+    {
+        var lo = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
+        var hi = -lo;
+        foreach (var k in mesh.skins)
+            foreach (var v in k.vertices)
+            {
+                lo = Vector3.Min(lo, v);
+                hi = Vector3.Max(hi, v);
+            }
+        if (hi.x < lo.x) return 0f;
+        var size = hi - lo;
+        return Mathf.Max(size.x, Mathf.Max(size.y, size.z));
+    }
+
+    static void Into(KitMesh from, KitMesh to)
+    {
+        to.recipes += from.recipes;
+        to.solids += from.solids;
+        foreach (var k in from.skins)
+        {
+            var into = to.Of(k.look);
+            int at = into.vertices.Count;
+            into.vertices.AddRange(k.vertices);
+            into.normals.AddRange(k.normals);
+            foreach (int i in k.triangles) into.triangles.Add(at + i);
+        }
     }
 
     static bool Plain(KitMesh mesh, string kind, Vector3 at, Quaternion turn, string look)
@@ -375,30 +407,19 @@ public sealed class CityFurniture
         return false;
     }
 
-    public void DrawTile(Transform all, KitMesh mesh)
+    public void DrawTile(Transform all, KitMesh mesh, int size)
     {
-        var t = KitDrawn.Draw(all, "Tile", mesh, false);
+        var t = KitDrawn.Draw(all, SmallLevels.Fades(size) ? "Tile, to " + SmallLevels.SizeClasses[size] + " m" : "Tile", mesh, false);
         var renderers = t.GetComponentsInChildren<Renderer>();
         if (renderers.Length == 0) return;
+        tilesDrawn++;
+        if (SmallLevels.Fades(size))
+        {
+            SmallStandIns.Fade(t.gameObject, renderers, SmallLevels.SizeClasses[size], SmallLevels.ClassLine(size));
+            return;
+        }
         var lod = t.gameObject.AddComponent<LODGroup>();
         KitLevels.Set(lod, new[] { renderers }, new[] { StandIns.CityPlain });
-        tilesDrawn++;
-    }
-
-    public Transform Draw(Transform root)
-    {
-        var all = new GameObject("Street furniture").transform;
-        all.SetParent(root, false);
-        foreach (var kv in tiles)
-        {
-            var t = KitDrawn.Draw(all, "Tile", kv.Value, false);
-            var renderers = t.GetComponentsInChildren<Renderer>();
-            if (renderers.Length == 0) continue;
-            var lod = t.gameObject.AddComponent<LODGroup>();
-            KitLevels.Set(lod, new[] { renderers }, new[] { StandIns.CityPlain });
-            tilesDrawn++;
-        }
-        return all;
     }
 
     public string Said()
