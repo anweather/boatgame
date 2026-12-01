@@ -174,7 +174,11 @@ public static class CityMajors
             runs.RemoveAll(r => Length(r) < CityPlans.LeastStreet || Covered(r));
             runs.Sort((x, y) => Length(y).CompareTo(Length(x)));
             w.Take(a);
-            for (int k = 0; k < runs.Count; k++) w.Lay(runs[k], a.kind, a.rank, k == 0 ? a.name : null);
+            for (int k = 0; k < runs.Count; k++)
+            {
+                var laid = w.Lay(runs[k], a.kind, a.rank, k == 0 ? a.name : null);
+                if (laid != null && w.joining.Contains(a)) w.joining.Add(laid);
+            }
             cut++;
         }
         return cut;

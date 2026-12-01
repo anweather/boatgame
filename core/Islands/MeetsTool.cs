@@ -1,4 +1,4 @@
-// The island tool's `meets [seed:which ...] [--png <folder> <tag>] [--at x,y ...]` (C97): lays each city and prints where its main roads meet (CityPlaces.Find): each meeting's place from the market, its arms and their bearings, the narrowest angle between two arms, whether a place holds it (the market or a named place, and its use), and the road left on the ground within AreaReach of it (a street's ribbon or a small square of the streets' own surface, not on the market or a place); with --png a picture 100 m across round each meeting (or each --at, from the market), the streets by rank, the small squares cyan, the market and the places orange, the furniture white.
+// The island tool's `meets [seed:which ...] [--png <folder> <tag>] [--at x,y ...] [--across m] [--whole]` (C97): lays each city and prints where its main roads meet (CityPlaces.Find): each meeting's place from the market, its arms and their bearings, the narrowest angle between two arms, whether a place holds it (the market or a named place, and its use), and the road left on the ground within AreaReach of it (a street's ribbon or a small square of the streets' own surface, not on the market or a place); then every place and its size, the wall's gates, the houses and poor houses, the spurs (and those laid to a road's nearest point), what is absent and the furniture in the places; with --png a picture 100 m across (or --across) round each meeting (or each --at, from the market), or with --whole the city 100 m past its radius round the market at a metre a pixel, the streets by rank, the small squares cyan, the market and the places orange, the furniture white.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -7,7 +7,7 @@ using UnityEngine;
 
 public static class MeetsTool
 {
-    public const float AreaReach = 20f, Sample = 0.5f, Across = 100f, PerPixel = 0.25f;
+    public const float AreaReach = 20f, Sample = 0.5f, Across = 100f, PerPixel = 0.25f, WholeMargin = 100f, WholePerPixel = 1f;
 
     public static readonly (int seed, string which)[] Cities = { (13, "bone"), (1, "bone") };
 
@@ -15,10 +15,14 @@ public static class MeetsTool
     {
         var chosen = new List<(int, string)>();
         string folder = null, tag = null;
+        bool whole = false;
+        float across = Across;
         var spots = new List<Vector2>();
         for (int k = 1; k < args.Length; k++)
         {
             if (args[k] == "--png") { folder = args[++k]; tag = args[++k]; continue; }
+            if (args[k] == "--whole") { whole = true; continue; }
+            if (args[k] == "--across") { across = float.Parse(args[++k], System.Globalization.CultureInfo.InvariantCulture); continue; }
             if (args[k] == "--at") { var xy = args[++k].Split(','); spots.Add(new Vector2(float.Parse(xy[0], System.Globalization.CultureInfo.InvariantCulture), float.Parse(xy[1], System.Globalization.CultureInfo.InvariantCulture))); continue; }
             chosen.Add((int.Parse(args[k].Split(':')[0]), args[k].Split(':')[1]));
         }
@@ -46,11 +50,23 @@ public static class MeetsTool
             }
             Console.WriteLine($"meetings {n}, a place {placed}, under {CityPlaces.SquareLeast:0} degrees {sharp}; road in their wedges under {CityPlaces.SquareLeast:0} degrees (between two arms, out to where their edges part) not on a place or the market: {sharpArea:0} m2");
             Console.WriteLine($"angles: {string.Join(" ", meetings.Select(m => $"{m.degrees:0}"))}");
+            var places = plan.areas.Where(CityPlaces.IsPlace).ToList();
+            if (plan.wall != null) Console.WriteLine($"gates {plan.wall.gates.Count}: {string.Join("; ", plan.wall.gates.Select(g => $"at {g.at.x - plan.market.x:0},{g.at.y - plan.market.y:0} {string.Join("/", g.streets.Select(s => $"{s.name ?? s.kind.ToString()} {s.rank}"))}"))}");
+            Console.WriteLine($"places {places.Count}: {string.Join("; ", places.Select(p => $"{p.name} ({p.use}) {p.radius:0.0} m at {p.at.x - plan.market.x:0},{p.at.y - plan.market.y:0}"))}");
+            Console.WriteLine($"houses {plan.plots.Count(p => p.type.role == BuildingRole.House)}, poor houses {plan.plots.Count(p => p.type.role == BuildingRole.PoorHouse)}, homes {plan.plots.Count(PlotsTool.Housing)} (wanted {plan.housesWanted}, poor {plan.poorWanted})");
+            Console.WriteLine($"spurs {plan.spurs}, of them to a major road's nearest point {plan.nearestSpurs}; joins laid again off a sharp meeting {plan.unforked}");
+            Console.WriteLine($"absent: {(plan.absent.Count == 0 ? "none" : string.Join("; ", plan.absent))}");
+            Console.WriteLine($"furniture in the places: {string.Join(", ", places.SelectMany(p => plan.furniture.Where(f => (f.at - p.at).magnitude <= p.radius + 0.5f)).GroupBy(f => f.kind).Select(g => $"{g.Key} {g.Count()}"))}");
             if (folder == null) continue;
             Directory.CreateDirectory(folder);
+            if (whole)
+            {
+                Draw(shape, plan, plan.market, 2f * plan.radius + WholeMargin, WholePerPixel).Save(Path.Combine(folder, $"{plan.theme.id}-seed{seed}-whole-{tag}.png"));
+                continue;
+            }
             var at = spots.Count > 0 ? spots.Select(s => plan.market + s).ToList() : meetings.Select(m => m.at).ToList();
             for (int k = 0; k < at.Count; k++)
-                Draw(shape, plan, at[k]).Save(Path.Combine(folder, $"{plan.theme.id}-seed{seed}-{k + 1}-{tag}.png"));
+                Draw(shape, plan, at[k], across, PerPixel * across / Across).Save(Path.Combine(folder, $"{plan.theme.id}-seed{seed}-{k + 1}-{tag}.png"));
         }
         return 0;
     }
@@ -108,15 +124,15 @@ public static class MeetsTool
         return area;
     }
 
-    static Picture Draw(IslandShape shape, CityPlan plan, Vector2 at)
+    static Picture Draw(IslandShape shape, CityPlan plan, Vector2 at, float across, float perPixel)
     {
-        int size = Mathf.RoundToInt(Across / PerPixel);
+        int size = Mathf.RoundToInt(across / perPixel);
         var pic = new Picture(size, size);
-        var corner = at - Vector2.one * (Across * 0.5f);
-        Vector2 World(int px, int py) => corner + new Vector2((px + 0.5f) * PerPixel, (size - py - 0.5f) * PerPixel);
-        (int, int) Pixel(Vector2 p) => (Mathf.FloorToInt((p.x - corner.x) / PerPixel), Mathf.FloorToInt(size - (p.y - corner.y) / PerPixel));
-        var near = Near(plan, at, Across);
-        var plots = plan.plots.Concat(plan.open).Where(p => (p.at - at).magnitude < Across).ToList();
+        var corner = at - Vector2.one * (across * 0.5f);
+        Vector2 World(int px, int py) => corner + new Vector2((px + 0.5f) * perPixel, (size - py - 0.5f) * perPixel);
+        (int, int) Pixel(Vector2 p) => (Mathf.FloorToInt((p.x - corner.x) / perPixel), Mathf.FloorToInt(size - (p.y - corner.y) / perPixel));
+        var near = Near(plan, at, across);
+        var plots = plan.plots.Concat(plan.open).Where(p => (p.at - at).magnitude < across).ToList();
         for (int py = 0; py < size; py++)
             for (int px = 0; px < size; px++)
             {
@@ -135,7 +151,7 @@ public static class MeetsTool
                 pic.Set(px, py, c.r, c.g, c.b);
             }
         foreach (var f in plan.furniture)
-            if ((f.at - at).magnitude < Across)
+            if ((f.at - at).magnitude < across)
             {
                 var (x, y) = Pixel(f.at);
                 pic.Dot(x, y, 3, 1f, 1f, 1f);

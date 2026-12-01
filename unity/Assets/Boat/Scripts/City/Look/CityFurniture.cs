@@ -42,6 +42,7 @@ public sealed class CityFurniture
             "stall" => "kelp stall",
             "lamp post" => "oil lamp",
             "bench" => "jawbone bench",
+            "censer" => "ambergris censer",
             "bollard" => "bone bollard",
             "inn table" => "shoulder-blade table",
             "inn bench" => "jawbone bench",

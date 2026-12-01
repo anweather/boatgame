@@ -36,7 +36,7 @@ Every piece in the kit, in its order (C33). The size is the piece's plot in the 
 | jaw gate | 3.0 x 0.6 | a jaw | a whale's jaw stood as an arch over a lane's mouth | over the lane from the beach to the rib hall and at the market's way in; the bone garden's gate | |
 | bone bollard | 0.4 x 0.4, 1.0 high | a rib post, a vertebra | a vertebra on a rib post where a boat is tied | the market; the quay | |
 | sign | 1.3 x 0.3, 2.1 high | rib, cord, bone board | a scratched bone board hung in a little jaw arch on two cords, a carved bone whale on the arch's crown | the shops and streets (below) | |
-| ambergris censer | 1.0 x 1.0 | a tripod of ribs, cord, a vertebra bowl, baleen | a vertebra bowl hung on a cord from a tripod of ribs, burning ambergris against the try-works' stink | before the rib hall's hearth and at the market's mouth downwind of the try-works (the kit's line; no recipe places it yet) | |
+| ambergris censer | 1.0 x 1.0 | a tripod of ribs, cord, a vertebra bowl, baleen | a vertebra bowl hung on a cord from a tripod of ribs, burning ambergris against the try-works' stink | before the rib hall's hearth and at the market's mouth downwind of the try-works (the kit's line); the plan stands one in the city's shrine, where main roads meet (C97, `plan.md`) | |
 | harpoon rack | 1.8 x 0.6 | a rib bar on two vertebrae, four bone-pointed harpoons | four harpoons standing in a rack: a rib bar on two vertebrae, their bone points up | by the try-works and on the beach where the boats come in (the try-works' recipe places one) | |
 
 The likeness check (C33): with the looks taken away, no piece here is within 0.65 of another city's piece of its kind.

@@ -5,9 +5,12 @@ using UnityEngine;
 public static class CityPlaces
 {
     public const string Kind = "place";
-    public const string Well = "well", Stalls = "stalls", Yard = "yard";
+    public const string Well = "well", Stalls = "stalls", Yard = "yard", Shrined = "shrine", Gate = "gate";
     public const float Gather = 24f, ArmsOut = 14f, ArmMerge = 12f, SquareLeast = 60f, Pad = 1.5f, MostRadius = 30f, LeastPart = 0.1f;
     public const float QuayWithin = 60f, GreatWithin = 45f, FurnitureOut = 0.62f;
+    public const float JoinApart = 45f, JoinEndClear = 30f, JoinStep = 4f, PlaceLean = 0.8f;
+    public const int UnforkPasses = 12, UnforkTries = 8;
+    public const float GateYard = 12f, GateLeast = 8f, GateBack = 4f, ShrineOut = 0.4f, ShrineBench = 3f;
     public const int NameSalt = 600;
 
     public sealed class Arm
@@ -134,12 +137,200 @@ public static class CityPlaces
         return Mathf.Min(r, MostRadius);
     }
 
+    public sealed class Joiner
+    {
+        readonly CityPlan plan;
+        readonly List<CityStreet> majors;
+        readonly List<List<Vector2>> lines;
+        readonly List<Meeting> meetings;
+        readonly Meeting market;
+
+        public Joiner(CityPlan plan)
+        {
+            this.plan = plan;
+            majors = Majors(plan);
+            lines = majors.ConvertAll(CityStreetSurface.Line);
+            meetings = Find(plan);
+            market = meetings.Find(m => m.atMarket);
+            if (market == null)
+            {
+                market = new Meeting { at = plan.market, atMarket = true, spread = plan.marketRadius };
+                ReadArms(market, majors, lines, plan.marketRadius + ArmsOut);
+            }
+        }
+
+        public bool FromTheMarket(Vector2 to)
+        {
+            var d = to - plan.market;
+            float bearing = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
+            return market.arms.TrueForAll(a => Mathf.Abs(Mathf.DeltaAngle(a.bearing, bearing)) >= SquareLeast);
+        }
+
+        public List<Vector2> From(Vector2 from, System.Predicate<CityStreet> among = null, int most = 12, bool toMarket = true)
+        {
+            var found = new List<(float cost, Vector2 at)>();
+            void Place(Meeting m, Vector2 edge)
+            {
+                var d = from - m.at;
+                if (d.sqrMagnitude < 1f) return;
+                float bearing = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
+                foreach (var a in m.arms)
+                {
+                    float gap = Mathf.Abs(Mathf.DeltaAngle(a.bearing, bearing));
+                    if (gap >= SquareLeast) continue;
+                    float parted = (a.street.way.halfWidth + CityLayouts.MajorHalf) / (2f * Mathf.Max(LeastPart, Mathf.Sin(gap * 0.5f * Mathf.Deg2Rad)));
+                    if (!m.atMarket || parted > plan.marketRadius) return;
+                }
+                found.Add(((from - edge).magnitude * PlaceLean, edge));
+            }
+            if (toMarket && (among == null || market.arms.Exists(a => among(a.street))))
+                Place(market, plan.market + (from - plan.market).normalized * plan.marketRadius);
+            foreach (var m in meetings)
+                if (!m.atMarket && (among == null || m.arms.Exists(a => among(a.street)))) Place(m, m.at);
+            float apart = plan.marketRadius + CityMajors.MarketReach;
+            for (int i = 0; i < majors.Count; i++)
+            {
+                if (among != null && !among(majors[i])) continue;
+                var line = lines[i];
+                foreach (bool first in new[] { true, false })
+                {
+                    var end = first ? line[0] : line[line.Count - 1];
+                    var before = first ? line[1] : line[line.Count - 2];
+                    var d = from - end;
+                    if (d.sqrMagnitude < 1f || Vector2.Dot(d.normalized, (end - before).normalized) < 0f || (end - plan.market).magnitude < apart) continue;
+                    bool dead = true;
+                    for (int j = 0; j < lines.Count && dead; j++)
+                        if (j != i && CityStreetSurface.Nearest(lines[j], end, out _, out _) <= majors[i].way.halfWidth + majors[j].way.halfWidth + CityLayouts.JoinWithin + Gather) dead = false;
+                    if (dead) found.Add((d.magnitude, end));
+                }
+                float run = 0f, length = 0f, next = JoinEndClear;
+                for (int k = 1; k < line.Count; k++) length += (line[k] - line[k - 1]).magnitude;
+                for (int k = 1; k < line.Count - 1; k++)
+                {
+                    run += (line[k] - line[k - 1]).magnitude;
+                    if (run < next || run > length - JoinEndClear) continue;
+                    next = run + JoinStep;
+                    var q = line[k];
+                    var d = from - q;
+                    if (d.sqrMagnitude < 1f) continue;
+                    var t = (line[k + 1] - line[k - 1]).normalized;
+                    if (Mathf.Abs(Vector2.Dot(d.normalized, t)) > Mathf.Cos(SquareLeast * Mathf.Deg2Rad)) continue;
+                    if ((q - plan.market).magnitude < apart || meetings.Exists(m => (m.at - q).magnitude < JoinApart + m.spread)) continue;
+                    found.Add((d.magnitude, q));
+                }
+            }
+            found.Sort((a, b) => a.cost.CompareTo(b.cost));
+            var kept = new List<Vector2>();
+            foreach (var (_, at) in found)
+            {
+                if (kept.Count >= most) break;
+                if (kept.Exists(k => (k - at).magnitude < JoinStep * 2f) || !Clear(from, at)) continue;
+                kept.Add(at);
+            }
+            return kept;
+        }
+
+        bool Clear(Vector2 from, Vector2 to)
+        {
+            var seg = new List<Vector2> { from, to };
+            foreach (var line in lines)
+                foreach (var (at, _) in CityStreetSurface.Crossings(seg, line))
+                    if ((at - to).magnitude > Gather) return false;
+            float run = (to - from).magnitude;
+            for (float t = 0f; t < run - (Gather + ArmsOut); t += JoinStep)
+            {
+                var p = from + (to - from) * (t / run);
+                for (int i = 0; i < lines.Count; i++)
+                    if (CityStreetSurface.Nearest(lines[i], p, out _, out _) < 2f * majors[i].way.halfWidth + CityLayouts.JoinWithin) return false;
+            }
+            return true;
+        }
+
+        public static bool Square(List<Vector2> line, Vector2 at, Vector2 toward)
+        {
+            CityStreetSurface.Nearest(line, at, out int seg, out _);
+            var t = (line[Mathf.Min(seg + 1, line.Count - 1)] - line[seg]).normalized;
+            var d = (toward - at).normalized;
+            return Mathf.Abs(Vector2.Dot(d, t)) <= Mathf.Cos(SquareLeast * Mathf.Deg2Rad);
+        }
+    }
+
+    public static int Sharp(List<Meeting> meetings)
+    {
+        int n = 0;
+        foreach (var m in meetings)
+            for (int k = 0; k < m.arms.Count; k++)
+                if (Mathf.Repeat(m.arms[(k + 1) % m.arms.Count].bearing - m.arms[k].bearing, 360f) < SquareLeast) n++;
+        return n;
+    }
+
+    static CityStreet SharpJoin(CityWork w, List<Meeting> meetings, HashSet<CityStreet> tried, out Vector2 far)
+    {
+        far = default;
+        foreach (var m in meetings)
+            for (int k = 0; k < m.arms.Count; k++)
+            {
+                var a = m.arms[k];
+                var b = m.arms[(k + 1) % m.arms.Count];
+                if (Mathf.Repeat(b.bearing - a.bearing, 360f) >= SquareLeast) continue;
+                foreach (var s in new[] { b.street, a.street })
+                {
+                    if (!w.joining.Contains(s) || tried.Contains(s)) continue;
+                    var first = CityLayouts.End(s, true);
+                    var last = CityLayouts.End(s, false);
+                    float reach = m.spread + ArmsOut;
+                    bool endsHere = (first - m.at).magnitude <= reach || (last - m.at).magnitude <= reach;
+                    if (!endsHere) continue;
+                    far = (first - m.at).magnitude > (last - m.at).magnitude ? first : last;
+                    return s;
+                }
+            }
+        return null;
+    }
+
+    public static int Unfork(CityWork w, System.Action<Vector2, Vector2> lay)
+    {
+        var plan = w.plan;
+        var tried = new HashSet<CityStreet>();
+        int moved = 0;
+        for (int pass = 0; pass < UnforkPasses; pass++)
+        {
+            var meetings = Find(plan);
+            int sharp = Sharp(meetings);
+            var s = SharpJoin(w, meetings, tried, out var far);
+            if (System.Environment.GetEnvironmentVariable("DBG") != null) { System.Console.WriteLine($"DBG unfork pass {pass} sharp {sharp} joining {w.joining.Count} s {(s == null ? "none" : CityLayouts.End(s, true) - plan.market + " " + (CityLayouts.End(s, false) - plan.market))}"); foreach (var m in meetings) System.Console.WriteLine($"DBG   meet {m.at - plan.market} {string.Join(",", m.arms.ConvertAll(a => $"{a.bearing:0}{(w.joining.Contains(a.street) ? "j" : "")}:{plan.streets.IndexOf(a.street)}"))}"); foreach (var st in plan.streets) if (st.rank == RoadRank.Major) System.Console.WriteLine($"DBG   major #{plan.streets.IndexOf(st)} {st.name} {CityLayouts.End(st, true) - plan.market} -> {CityLayouts.End(st, false) - plan.market} {(w.joining.Contains(st) ? "joining" : "")}"); }
+            if (s == null) break;
+            int at = plan.streets.IndexOf(s);
+            plan.streets.RemoveAt(at);
+            bool done = false;
+            foreach (var to in new Joiner(plan).From(far, null, UnforkTries))
+            {
+                int before = plan.streets.Count;
+                if ((to - far).magnitude >= CityPlans.LeastStreet) lay(to, far);
+                bool reaches = plan.streets.Exists(x => x.rank == RoadRank.Major && x.kind != CityStreetKind.Bridge && x.way.Nearest(far, out _) <= x.way.halfWidth + CityLayouts.FrontWithin);
+                if (plan.streets.Count > before && reaches && CityLayouts.MajorGroups(plan).Count <= 1 && Sharp(Find(plan)) < sharp)
+                {
+                    for (int k = before; k < plan.streets.Count; k++) w.joining.Add(plan.streets[k]);
+                    w.joining.Remove(s);
+                    moved++;
+                    done = true;
+                    break;
+                }
+                while (plan.streets.Count > before) plan.streets.RemoveAt(plan.streets.Count - 1);
+            }
+            if (done) continue;
+            plan.streets.Insert(at, s);
+            tried.Add(s);
+        }
+        return moved;
+    }
+
     public sealed class Said
     {
-        public int places, housesOff, openOff, shrunk, grown, named;
+        public int places, housesOff, openOff, shrunk, grown, named, gates;
         public readonly List<string> lines = new();
 
-        public override string ToString() => $"{places} places where the main roads meet, {housesOff} houses and {openOff} open plots taken off for them, {shrunk} shrunk for a building they may not take, {grown} grown where a meeting narrowed";
+        public override string ToString() => $"{places} places where the main roads meet, {housesOff} houses and {openOff} open plots taken off for them, {shrunk} shrunk for a building they may not take, {grown} grown where a meeting narrowed, {gates} gates' yards";
     }
 
     public static Said Lay(CityWork w, Said said = null)
@@ -225,7 +416,56 @@ public static class CityPlaces
         return Well;
     }
 
-    public static string WordOf(string use) => use == Stalls ? "Square" : use == Yard ? "Yard" : "Well";
+    public static string WordOf(string use) => use == Stalls ? "Square" : use == Yard ? "Yard" : use == Shrined ? "Shrine" : use == Gate ? "Gate" : "Well";
+
+    public static bool Hallow(CityPlan plan)
+    {
+        if (plan.theme.id != CityThemes.Bone) return false;
+        var wells = plan.areas.FindAll(a => IsPlace(a) && a.use == Well);
+        if (wells.Count < 2) return false;
+        var sacred = plan.plots.Find(p => p.type.role == BuildingRole.Sacred);
+        var toward = sacred != null ? sacred.at : plan.great != null ? plan.great.at : plan.market;
+        wells.Sort((a, b) => (a.at - toward).sqrMagnitude.CompareTo((b.at - toward).sqrMagnitude));
+        var shrine = wells[0];
+        shrine.use = Shrined;
+        shrine.name = Renamed(shrine.name, WordOf(Shrined));
+        plan.places?.lines.Add($"{shrine.name} ({Shrined}) at {shrine.at.x - plan.market.x:0},{shrine.at.y - plan.market.y:0}, {shrine.radius:0.0} m: the well nearest the {(sacred != null ? "sacred ground" : "great building")}");
+        return true;
+    }
+
+    static string Renamed(string name, string word)
+    {
+        int cut = name.LastIndexOf(' ');
+        return (cut > 0 ? name.Substring(0, cut) : name) + " " + word;
+    }
+
+    public static int GateYards(CityWork w)
+    {
+        var plan = w.plan;
+        if (plan.theme.id != CityThemes.Bone || plan.wall == null) return 0;
+        int laid = 0;
+        foreach (var g in plan.wall.gates)
+        {
+            CityStreet road = null;
+            foreach (var s in g.streets)
+                if (road == null || s.rank < road.rank) road = s;
+            if (road == null) continue;
+            float r = GateYard;
+            var inward = -g.outward.normalized;
+            var at = g.at + inward * (r + GateBack);
+            foreach (var p in plan.plots) r = Mathf.Min(r, RectOff(p.at, p.front, p.width, p.depth, at));
+            foreach (var p in plan.open) r = Mathf.Min(r, RectOff(p.at, p.front, p.width, p.depth, at));
+            foreach (var a in plan.areas)
+                r = Mathf.Min(r, a.width > 0f && a.depth > 0f ? RectOff(a.at, a.front, a.width, a.depth, at) : (a.at - at).magnitude - a.radius);
+            r = Mathf.Min(r, (plan.market - at).magnitude - plan.marketRadius);
+            if (r < GateLeast) continue;
+            var yard = new CityArea { kind = Kind, at = at, radius = r, use = Gate, name = w.Name(NameSalt + 50 + laid, WordOf(Gate)) };
+            plan.areas.Add(yard);
+            plan.places?.lines.Add($"{yard.name} ({Gate}) at {at.x - plan.market.x:0},{at.y - plan.market.y:0}, {r:0.0} m: inside the gate of {road.name ?? "a " + road.rank.ToString().ToLowerInvariant() + " road"}");
+            laid++;
+        }
+        return laid;
+    }
 
     public static float RectOff(Vector2 at, Vector2 front, float width, float depth, Vector2 p)
     {
@@ -243,6 +483,13 @@ public static class CityPlaces
         foreach (var m in Find(plan))
             if (m.place == place)
                 foreach (var a in m.arms) arms.Add(a.bearing);
+        if (arms.Count == 0)
+        {
+            var streets = plan.streets.FindAll(s => s.kind != CityStreetKind.Bridge && s.way.points.Count > 1);
+            var round = new Meeting { at = place.at, spread = place.radius };
+            ReadArms(round, streets, streets.ConvertAll(CityStreetSurface.Line), place.radius + 1f);
+            foreach (var a in round.arms) arms.Add(a.bearing);
+        }
         arms.Sort();
         var gaps = new List<(float mid, float size)>();
         for (int k = 0; k < arms.Count; k++)
@@ -254,11 +501,20 @@ public static class CityPlaces
         if (gaps.Count == 0) gaps.Add((90f, 360f));
         gaps.Sort((x, y) => y.size.CompareTo(x.size));
         Vector2 Out(float bearing, float share) => place.at + new Vector2(Mathf.Cos(bearing * Mathf.Deg2Rad), Mathf.Sin(bearing * Mathf.Deg2Rad)) * place.radius * share;
-        if (place.use == Well)
+        if (place.use == Shrined)
+        {
+            var at = Out(gaps[0].mid, ShrineOut);
+            var toward = (place.at - at).sqrMagnitude > 1e-4f ? (place.at - at).normalized : Vector2.up;
+            things.Add(("censer", at, toward));
+            var side = new Vector2(toward.y, -toward.x);
+            things.Add(("bench", at + side * ShrineBench, -side));
+            things.Add(("bench", at - side * ShrineBench, side));
+        }
+        else if (place.use == Well || place.use == Gate)
         {
             var at = Out(gaps[0].mid, FurnitureOut * 0.7f);
-            things.Add(("well-head", at, Vector2.up));
             var toward = (place.at - at).sqrMagnitude > 1e-4f ? (place.at - at).normalized : Vector2.up;
+            things.Add(place.use == Well ? ("well-head", at, Vector2.up) : ("bench", at, toward));
             things.Add(("trough", at + new Vector2(toward.y, -toward.x) * 2.4f, toward));
         }
         else

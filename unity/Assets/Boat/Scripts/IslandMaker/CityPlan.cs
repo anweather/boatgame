@@ -152,7 +152,7 @@ public sealed class CityPlan
     public readonly List<string> gave = new(), absent = new();
     public readonly List<CityEdge> waterfront = new();
     public readonly List<List<Vector2>> movedLines = new();
-    public int spurs, knits, rungs, lateRungs, raisedDoors, doorQuays, setDown, offTheBeds;
+    public int spurs, unforked, nearestSpurs, knits, rungs, lateRungs, raisedDoors, doorQuays, setDown, offTheBeds;
     public float dropped, reach = float.NegativeInfinity, moved;
 
     public int Houses => Count(BuildingRole.House) + Count(BuildingRole.PoorHouse);
@@ -288,13 +288,14 @@ public sealed class CityWork
     readonly float[] heights;
     readonly bool[] lakes, known;
     readonly Dictionary<CityPlot, List<int>> marked = new();
-    public bool wet, afloat;
+    public bool wet, afloat, nearestSpur;
     public Vector2 greatAt, headward = Vector2.up;
     public System.Func<Vector2, bool> reach;
     public System.Func<CityStreet, bool> serves = _ => true;
     public float narrow, shallow;
     public int spare;
     public readonly Dictionary<CityStreet, List<CityPlot>> formed = new();
+    public readonly HashSet<CityStreet> joining = new();
 
     public CityWork(IslandShape shape, CityPlan plan, int seed)
     {
