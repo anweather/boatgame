@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// The village's stand-ins in the open Editor (F50, VillageLevels, VillageStandIns): the home village pictured from --at metres (50, 200, 600, 2000) out to sea from its fire, at the game's view and narrowed to about 40 m high, with the clock and the weather held, without stand-ins (before: VillageLevels.Off, the parts drawn one by one as before) and with (after), and a contact sheet; at each distance the village's renderers drawn and the frame's draws and triangles; the levels weighed (parts merged, triangles and draws a level); --film an approach from 2.2 km to 40 m off its shore, before and after, counted by measure/land/survey.py; --sharp a narrowed drift across each line (150 m, 600 m) looking down on the huts from inland at 1920x1080 (the Game view set to that size, and back after), a box of them with no sea in it, the palms and the village's smoke hidden for it (their sway and drift are not the village's), the largest jump by measure/land/tree-standins-jumps.py. Takes the graphics lock.
+// The village's stand-ins in the open Editor (F50, VillageLevels, VillageStandIns): the home village pictured from --at metres (50, 200, 600, 2000) out to sea from its fire, at the game's view and narrowed to about 40 m high, with the clock and the weather held, without stand-ins (before: VillageLevels.Off, the parts drawn one by one as before) and with (after), and a contact sheet; at each distance the village's renderers drawn and the frame's draws and triangles; the levels weighed (parts merged, triangles and draws a level); --film an approach from 2.2 km to 40 m off its shore, before and after, counted by measure/land/survey.py; --sharp a narrowed drift across each line (300 m, 600 m; --lines picks) looking down on the huts from inland at 1920x1080 (the Game view set to that size, and back after), a box of them with no sea in it, the palms and the village's smoke hidden for it (their sway and drift are not the village's), the largest jump by measure/land/tree-standins-jumps.py. Takes the graphics lock.
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import * as editor from '../../lib/editor.mjs';
 import { take } from '../../lib/lock.mjs';
 
-const usage = 'node tools/measure/land/village-standins.mjs <folder> [--at 50,200,600,2000] [--film] [--seconds 24] [--sharp] [--no-pictures] [--hour 10]';
+const usage = 'node tools/measure/land/village-standins.mjs <folder> [--at 50,200,600,2000] [--film] [--seconds 24] [--sharp] [--lines 300,600] [--no-pictures] [--hour 10]';
 const args = process.argv.slice(2);
 if (!args[0] || args[0] === '--help' || args[0] === '-h') { console.log(usage); process.exit(args[0] ? 0 : 1); }
 const out = path.resolve(args[0]);
@@ -85,9 +85,9 @@ int Tris(System.Collections.Generic.IReadOnlyList<UnityEngine.Renderer> l) { int
 return "parts merged " + s.Parts + "|whole " + s.WholeTriangles + " triangles in " + s.Whole.Count + " draws|plain " + s.PlainTriangles + " triangles in " + s.Plain.Count + " draws|block " + s.BlockTriangles + " triangles in " + s.Block.Count + " draws|thatch (instanced, to 600 m) " + BuildingKit.Instance.Roofs + " roofs";`;
 
 const sharpRuns = [
-  { name: 'line150', from: 200, to: 100, over: 50, line: 150, box: 0.3, inland: 10, fov: 20 },
+  { name: 'line300', from: 380, to: 150, over: 200, line: 300, box: 0.3, inland: 4, fov: 9 },
   { name: 'line600', from: 560, to: 300, over: 420, line: 600, box: 0.3, inland: 4, fov: 7 },
-];
+].filter((r) => flag('--lines', '300,600').split(',').map(Number).includes(r.line));
 
 async function counts() {
   const rows = [];
@@ -154,8 +154,8 @@ try {
       await editor.frames(5);
       writeFileSync(path.join(out, 'sharp', `${r.name}-${mode}-drift.csv`), String(await editor.evaluate('var d = UnityEngine.Object.FindFirstObjectByType<EyeDrift>(); var r = d.Rows; UnityEngine.Object.Destroy(d.gameObject); UnityEngine.Time.captureFramerate = 0; UnityEngine.Camera.main.fieldOfView = 60f; return r;')));
     }
+    if (sharp) { await editor.evaluate(stillAround('false')); await editor.frames(5); }
   }
-  if (sharp) await editor.evaluate(stillAround('false'));
   if (viewWas !== undefined && viewWas >= 0) await editor.evaluate(`var asm = typeof(UnityEditor.Editor).Assembly; ${selectView(viewWas)}`);
   if (sharp) console.log(execFileSync('python3', [path.resolve('tools/measure/land/tree-standins-jumps.py'), path.join(out, 'sharp'), ...sharpRuns.map((r) => `${r.name}:${r.line}:${r.over}:${r.box}`)], { encoding: 'utf8' }).trim());
   await editor.evaluate('VillageLevels.Off = false; return 1;');
@@ -165,3 +165,6 @@ try {
   if (film) console.log(execFileSync('python3', [path.resolve('tools/measure/land/survey.py'), path.join(out, 'films')], { encoding: 'utf8' }).trim());
   if (pictures) console.log(execFileSync('python3', [path.resolve('tools/measure/land/village-standins-sheet.py'), out, distances.join(',')], { encoding: 'utf8' }).trim());
 } catch (e) { editor.fail(e); }
+finally {
+  await editor.evaluate('VillageLevels.Off = false; GameClock.GiveUpSource("village-standins"); return 1;').catch(() => { });
+}

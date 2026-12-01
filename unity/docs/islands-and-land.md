@@ -642,7 +642,7 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   (`Land/VillageMast`, `../Assets/Boat/Scripts/Land/CLAUDE.md`).
 - drawn by distance from its fire (F50, D53, `VillageStandIns`, `VillageLevels` in the core with `VillageLevelsTests`):
   once laid, its kit parts (about 800, each its own renderer before) are merged by look, a mesh a material, into one
-  `LODGroup`: whole to 150 m (9 draws, about 92k triangles), plain to 600 m (the parts 0.5 m long and 6 cm thick and
+  `LODGroup`: whole to 300 m (Andrew, 2026-12-01; 9 draws, about 92k triangles), plain to 600 m (the parts 0.5 m long and 6 cm thick and
   up, a round one a prism; 6 draws, about 8k), the block to 2.5 km (each hut's wall a prism, the shelter's posts, the
   dock's boards and piles, the clearing, laid by the same calls as the whole; 4 draws, about 500), each handed over by
   a dither cross-fade over 0.5 s. The thatch, drawn many at a time by the kit, is frayed to 600 m and a plain cone in

@@ -7,7 +7,7 @@ public static class VillageLevels
     public const string OffFlag = "-no-village-standins";
     public static bool Off = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), OffFlag) >= 0;
 
-    public const float WholeTo = 150f, PlainTo = 600f, BlockTo = 2500f, RoofsWholeTo = PlainTo, FadeSeconds = 0.5f;
+    public const float WholeTo = 300f, PlainTo = 600f, BlockTo = 2500f, RoofsWholeTo = PlainTo, FadeSeconds = 0.5f;
     public const float PlainLongest = 0.5f, PlainThinnest = 0.06f, WideRound = 1f, Below = 0.999f;
     public const float LeastShare = 1e-5f, MostShare = 0.99f, UnmergedLeast = 0.01f, GroupSize = 2f;
     public const int PlainSides = 6, WideSides = 16, BlockSides = 8;
