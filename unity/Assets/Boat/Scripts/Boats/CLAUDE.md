@@ -382,7 +382,9 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   another from `RackLow` 0.3 m in `RackStep` 0.12 m, blades to alternate ends, clear of her wall (`ShippedAt`,
   `ShippedPose`), moored or under sail; the station taken or her crew rowing (a calm or a foul wind, B354), they are out
   at once (no drawing-in shown yet). Before T116, unrowed alongside, her port oars passed under her pier's deck; before
-  B366 only alongside, so under full sail her 24 oars hung out of her ports into the sea (`unity/Builds/pictures/B366/`). `ShipOarsSeenTests`; `unity/Builds/t116/pier/`.
+  B366 only alongside, so under full sail her 24 oars hung out of her ports into the sea (`unity/Builds/pictures/B366/`). The rack's places are worked out once (`ShipOars.RackPlace`, read back by `ShippedAt`; T132): since B366 they
+  were worked out every frame for all 24 oars, also while she lay stowed, and `ShipLook.LateUpdate` cost 0.83 ms a frame in
+  every view (0.01 before), the looking-down view 316 fps against its 350 line. `ShipOarsSeenTests`; `unity/Builds/t116/pier/`.
 - **The ship's mooring (B282):** the Debug page's ship (`OwnRafts.LayShip`) is laid at a mooring off the dock's head:
   a pile (`The ship's mooring`, a kit post with a `Bollard` on it, made the first time she is laid) where the water is
   deeper than her draft by `ShipUnderKeel` (0.5 m) at the lowest sea (`LowestSea`, 0.5 m under the sea's level: half

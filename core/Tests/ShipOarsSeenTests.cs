@@ -65,6 +65,16 @@ public class ShipOarsSeenTests
     }
 
     [Test]
+    public void TheRackIsWorkedOutOnceAndEachFrameReadsItBack()
+    {
+        for (int i = 0; i < ShipOars.Count; i++) ShipOars.ShippedAt(i);
+        int worked = ShipOars.RackWorkedOut;
+        for (int frame = 0; frame < 100; frame++)
+            for (int i = 0; i < ShipOars.Count; i++) Assert.AreEqual(ShipOars.RackPlace(i), ShipOars.ShippedAt(i), $"oar {i}");
+        Assert.AreEqual(worked + 100 * ShipOars.Count, ShipOars.RackWorkedOut, "each frame's 24 racked oars read back, never worked out again");
+    }
+
+    [Test]
     public void ShippedEveryOarLiesInsideHerLowerDeckClearOfEveryOther()
     {
         var room = ShipPlan.LowerDeckRoom;

@@ -64,8 +64,24 @@ public static class ShipOars
 
     public static Quaternion ShippedPose(int i) => Quaternion.LookRotation(BladeForwardInRack(i) ? Vector3.forward : Vector3.back, Vector3.up);
 
+    static Vector3[] racked;
+    public static int RackWorkedOut { get; private set; }
+
     public static Vector3 ShippedAt(int i)
     {
+        var all = racked;
+        if (all == null)
+        {
+            all = new Vector3[Count];
+            for (int k = 0; k < all.Length; k++) all[k] = RackPlace(k);
+            racked = all;
+        }
+        return i >= 0 && i < all.Length ? all[i] : RackPlace(i);
+    }
+
+    public static Vector3 RackPlace(int i)
+    {
+        RackWorkedOut++;
         float y = RackHigh(i), half = (Tip + ShipPlan.OarInboard) * 0.5f, inside = float.PositiveInfinity;
         for (float z = RackMiddle - half; z <= RackMiddle + half + 1e-3f; z += 0.1f)
             foreach (float at in new[] { y - BladeWide * 0.5f, y + BladeWide * 0.5f })
