@@ -40,6 +40,7 @@ public sealed class StrikeRules
     public double RogueShallowShare { get; private set; }
     public double RogueFrontShare { get; private set; }
     public double RogueBendRadius { get; private set; }
+    public double RogueWaistWidth { get; private set; }
     public double RogueDeckInflow { get; private set; }
     public double RogueDeckReach { get; private set; }
     public double RogueDeckSurge { get; private set; }
@@ -86,6 +87,7 @@ public sealed class StrikeRules
         new Row { Path = "rogue.breaksOver", Least = 0.01, Most = 2, Put = (r, v) => r.RogueBreaksOver = v },
         new Row { Path = "rogue.shallowShare", Least = 0, Most = 1, Put = (r, v) => r.RogueShallowShare = v },
         new Row { Path = "rogue.bendRadius", Least = 0.5, Most = 1000, Put = (r, v) => r.RogueBendRadius = v },
+        new Row { Path = "rogue.waistWidth", Least = 1, Most = 2000, Put = (r, v) => r.RogueWaistWidth = v },
         new Row { Path = "rogue.frontShare", Least = 0.02, Most = 0.5, Put = (r, v) => r.RogueFrontShare = v },
         new Row { Path = "rogue.deckInflow", Least = 0, Most = 20, Put = (r, v) => r.RogueDeckInflow = v },
         new Row { Path = "rogue.deckReach", Least = 0, Most = 20, Put = (r, v) => r.RogueDeckReach = v },

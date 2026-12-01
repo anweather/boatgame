@@ -47,7 +47,7 @@ public sealed class RingRise
         double tick = TickAt(world);
         place = (Wave.X, Wave.Z, Wave.MiddleAt(tick), Wave.RingWidth / 2.0);
         crests = (CrestHeightAt(world), 2.0 * Math.PI / Wave.Length, Wave.ShiftAt(tick));
-        way = Wave.RunsIn ? (Wave.Focus.WayX, Wave.Focus.WayZ, Wave.TanOfSector, Wave.Focus.FocusRadius / 2.0) : (0.0, 0.0, 0.0, 0.0);
+        way = Wave.RunsIn ? (Wave.Focus.WayX, Wave.Focus.WayZ, Wave.TanOfSector, Wave.Focus.WaistWidth / 2.0) : (0.0, 0.0, 0.0, 0.0);
         return SecondsIn(world) >= 0.0 && !Over(world);
     }
 }

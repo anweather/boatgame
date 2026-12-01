@@ -14,7 +14,7 @@ public static class RogueWave
     public static WaveGroup Of(MeteorCast cast, StrikeRules rules, int ticksPerSecond)
     {
         var (x, z, _) = Focus(cast, rules);
-        var focusing = new WaveGroup.Focusing(x - cast.FromX, z - cast.FromZ, rules.RogueSectorDegrees, rules.RogueTaperDegrees, rules.RogueFocusRadius, rules.RogueRiseSeconds, rules.RogueBreaksOver, rules.RogueFrontShare, rules.RogueBendRadius);
+        var focusing = new WaveGroup.Focusing(x - cast.FromX, z - cast.FromZ, rules.RogueSectorDegrees, rules.RogueTaperDegrees, rules.RogueFocusRadius, rules.RogueRiseSeconds, rules.RogueBreaksOver, rules.RogueFrontShare, rules.RogueBendRadius, rules.RogueWaistWidth);
         return WaveGroup.Rogue(x, z, cast.Tick, ticksPerSecond, rules.RogueHeight, rules.RogueLength, rules.RogueStartRadius, rules.RogueRingLengths, rules.RogueFadeSeconds, rules.RogueEndsBelow, focusing);
     }
 }

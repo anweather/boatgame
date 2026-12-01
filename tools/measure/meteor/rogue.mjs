@@ -102,7 +102,7 @@ return string.Format(inv, "the ship at ({0:0}, {1:0}) heading {2:0}, the raft 60
   const views = [
     { name: 'ship-deck', fov: 70, place: 'var deck = ship.transform.TransformPoint(new UnityEngine.Vector3(-0.8f, ship.design.depth + 1.7f, -3f)); at = deck; look = UnityEngine.Quaternion.LookRotation(u + up * 0.04f, up);' },
     { name: 'raft-deck', fov: 70, place: 'var rd = raft.transform.TransformPoint(new UnityEngine.Vector3(0f, raft.design.depth + 1.6f, 0f)); at = rd; look = UnityEngine.Quaternion.LookRotation(u + up * 0.04f, up);' },
-    { name: 'abeam', fov: 60, place: 'var side = new UnityEngine.Vector3(u.z, 0f, -u.x); at = focus - u * 45f + side * 32f + up * 3f; look = UnityEngine.Quaternion.LookRotation(focus + u * 4f + up * 2.5f - at, up);' },
+    { name: 'abeam', fov: 72, place: 'var side = new UnityEngine.Vector3(u.z, 0f, -u.x); at = focus - u * 75f + side * 20f + up * 6f; look = UnityEngine.Quaternion.LookRotation(focus + u * 6f + up * 2f - at, up);' },
     { name: 'side', fov: 50, place: 'var side = new UnityEngine.Vector3(u.z, 0f, -u.x); at = focus + side * 110f + u * 20f + up * 12f; look = UnityEngine.Quaternion.LookRotation(focus + u * 40f + up * 2f - at, up);' },
   ];
   await r(`${pre} ${record('x23.rec')} return 1;`);
@@ -120,7 +120,7 @@ return string.Format(inv, "the ship at ({0:0}, {1:0}) heading {2:0}, the raft 60
   const last = rows[rows.length - 1];
   const raftTilt = Math.max(...rows.map((x) => x[8]));
   const strayed = Math.max(...rows.map((x) => Math.hypot(x[15], x[16])));
-  console.log(`     the ship strayed at most ${strayed.toFixed(1)} m from the focus while it came`);
+  check(strayed < 400, `she stays afloat and in the sea's sums (the hull's blow-up when she fills and sinks is not the wave's, but its break must stay under it): she strayed at most ${strayed.toFixed(1)} m from the focus while it came`);
   const top = rows.reduce((a, x) => (x[17] > a[17] ? x : a), rows[0]);
   console.log(`     the wave at the focus (where she lay at the cast): ${(fw1 - fw0).toFixed(2)} m from trough to crest, its crest ${fw1.toFixed(2)} m at ${top[0].toFixed(1)} s (the design: 9 m, about 39 s); under the ship as she went ${(sw1 - sw0).toFixed(2)} m; she rose and fell ${(sy1 - sy0).toFixed(2)} m`);
   check(Math.abs(fw1 - fw0 - 9) < 0.8, `the wave stands 9 m from trough to crest at the focus (${(fw1 - fw0).toFixed(2)} m)`);

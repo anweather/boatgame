@@ -1,4 +1,4 @@
-// The wave groups on rings added to the sea's surface (SeaHeightSources.Draw: D41's meteor ring, X23's rogue wave): for each its middle, the radius of its middle line and its half width, its crests' height, 2 pi over their length, how far they have run and how near a rogue's focus they bend; a rogue's way in, the tan of its sector's half angle and its waist at the focus (a full ring has none), and the depth it dies under, the steepness it breaks over, where its sector's taper starts and its front's share of a wave length (a rogue's steep face, X23: the crest falls to the trough ahead over that share and rises from it over the rest; none is a plain swell). The height added at a place, the normal tipped by its slope, and the white along a rogue's crests (a line of foam along its top, white water pouring down its front where it is steeper than it breaks over).
+// The wave groups on rings added to the sea's surface (SeaHeightSources.Draw: D41's meteor ring, X23's rogue wave): for each its middle, the radius of its middle line and its half width, its crests' height, 2 pi over their length, how far they have run and how near a rogue's focus they bend; a rogue's way in, the tan of its sector's half angle and its waist's half width at the focus (a full ring has none; its crests run straight across the waist and bend round its ends beyond it, X23's wide wall), and the depth it dies under, the steepness it breaks over, where its sector's taper starts and its front's share of a wave length (a rogue's steep face, X23: the crest falls to the trough ahead over that share and rises from it over the rest; none is a plain swell). The height added at a place, the normal tipped by its slope, and the white along a rogue's crests (a line of foam along its top, white water pouring down its front where it is steeper than it breaks over).
 #ifndef BOAT_SEA_RING_WAVES
 #define BOAT_SEA_RING_WAVES
 
@@ -29,15 +29,20 @@ float SeaRingWaves(float2 xz, float depth, inout float3 normal, out float white)
         if (way.w > 0.0)
         {
             float along = dot(out_, way.xy);
-            float across = abs(out_.x * way.y - out_.y * way.x);
+            float cross = out_.x * way.y - out_.y * way.x;
+            float across = abs(cross);
             float width = sqrt(along * along * way.z * way.z + way.w * way.w);
             float share = across / width;
             if (share >= 1.0) continue;
             sector = share <= more.z ? 1.0 : 0.5 + 0.5 * cos(3.14159265 * (share - more.z) / max(1.0 - more.z, 0.001));
             float c2 = crests.w > 0.0 ? crests.w * crests.w : 4.0 * way.w * way.w;
             float s = sqrt(along * along + c2);
-            rs = along * r / s;
-            grad = r * c2 / (s * s * s) * way.xy + along / s * grad;
+            float past = max(across - way.w, 0.0);
+            float d = sqrt(along * along + past * past);
+            rs = along * d / s;
+            float byAlong = d > 0.001 ? d / s + along * along / (d * s) - along * along * d / (s * s * s) : abs(along) / s;
+            float byPast = d > 0.001 ? along * past / (d * s) * sign(cross) : 0.0;
+            grad = byAlong * way.xy + byPast * float2(way.y, -way.x);
         }
         float off = rs - place.z;
         if (abs(off) >= place.w) continue;

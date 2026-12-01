@@ -61,7 +61,9 @@ this folder, the way the dock's bell is struck: look and close a hand.
 
 - **The sums** (`../Strike/`, plain, tested in `core/Tests/RogueWaveTests.cs`): `RogueWave.Of(cast, rules)` is a
   `WaveGroup.Rogue`: the meteor's ring made general, a sector 20 degrees either side of the line from the caster
-  through the focus (tapered over its last 5), narrowing to a waist of `focusRadius` at the focus, rising over
+  through the focus (tapered over its last 5), narrowing to a waist `waistWidth` (163 m) across at the focus, its
+  crests straight across the waist and bent round its ends beyond it (X23's wide wall: 9 m high over about 120 m;
+  `focusRadius` is only how near the focus its height stops growing), rising over
   `riseSeconds` `startRadius` (174 m) beyond the focus, running in at the group speed (4.4 m/s for its 50 m length), its crests in
   step at the focus 39.4 s after the cast (9.0 m from trough to crest), each a wall (X23's steeper wall: it falls to the
   trough ahead over `frontShare` of its length, 5 m, and rises over the rest; its crests bend round the focus within
