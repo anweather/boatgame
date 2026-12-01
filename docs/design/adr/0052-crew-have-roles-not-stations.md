@@ -38,5 +38,8 @@ have roles, not stations"). Amends D51; builds on D7 (two hands, few actions).
   place (D7). At the sail place the oars are not used: head to wind with nobody at her oar place the ship lies in irons,
   her sails aback, drifting astern, until she falls off or someone sets a stroke; B354's floor holds only for a stroke
   set at the oar place. Not in this: hiring a rowing crew for the raft.
+  The user's answers (2026-12-01): the sail stays the helm's job, nothing furls it when the oar place is taken (its hint
+  says the sail is still set); and the raft rowed alone into a fresh wind stays hard (about 1.3 knots), so she comes
+  home under sail or with the wind across her way, not rowed straight into it.
 - **Reopen if:** P7 shows a role with nothing to decide, players miss working a line by hand, or the raft's lone rower
   is found to break the rule that one person never rows a boat that has a crew.

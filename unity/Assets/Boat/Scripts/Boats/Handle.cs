@@ -33,6 +33,12 @@ public class Handle : MonoBehaviour
 
     bool SailsFrom => Boat != null && WheelOrders.SailsFrom(Boat.design);
 
+    public const float StillSetFrom = 0.05f;
+
+    public bool SailStillSet => Boat != null && Boat.Step != null && WheelOrders.MostSet(Boat.Step.Sails) > StillSetFrom;
+
+    string StillSet => SailStillSet ? "; her sail is still set: furl it at her helm (hold S there)" : "";
+
     public Vector3 Sway()
     {
         if (Boat == null || grip != Grip.Oar) return Vector3.zero;
@@ -71,7 +77,7 @@ public class Handle : MonoBehaviour
         Grip.Tiller when Wheel => "A/D steer (the wheel stays where you leave it), hold W for more sail / S for less, all the way back furls her; the oars are at her oar place; let go and her crew hold her course",
         Grip.Tiller when SailsFrom => "A/D move the tiller (it stays where you leave it), hold W for more sail / S for less, all the way back furls her; let go and she holds her course",
         Grip.Tiller => motor ? "A/D move the tiller (it stays where you leave it), W/S the motor ahead / astern" : "A/D move the tiller (it stays where you leave it)",
-        Grip.Oar => paddle ? "W/S paddle (a paddle in each hand: A/D turn)" : "W/S row (an oar in each hand: A/D turn)",
+        Grip.Oar => (paddle ? "W/S paddle (a paddle in each hand: A/D turn)" : "W/S row (an oar in each hand: A/D turn)") + StillSet,
         Grip.Sheet => "W ease out / S haul in",
         Grip.Halyard => "W raise / S lower the sail",
         Grip.Bucket => "W/S bail",
@@ -79,7 +85,7 @@ public class Handle : MonoBehaviour
         Grip.Horn => "in hand, your voice carries several times as far",
         Grip.Anchor => "W let the anchor go and its line out / S haul it in",
         Grip.Painter => "let go looking at a post on the dock to make the boat fast; take it again to cast off",
-        Grip.Rowing => "her oar place: W row ahead harder / S back water, A/D pull one side harder to turn (her crew row it where she has them); let go to leave",
+        Grip.Rowing => "her oar place: W row ahead harder / S back water, A/D pull one side harder to turn (her crew row it where she has them); let go to leave" + StillSet,
         Grip.Peg => "take it to lash the tiller: the boat holds this heading; take it again, or the tiller, to free it",
         _ => "",
     };

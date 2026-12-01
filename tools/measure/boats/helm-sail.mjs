@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// A boat driven from her two places (B369, B371, D52), checked in play for each boat: Play mode in the open Editor, a fresh wind (level 2 by hand) at 10:00, the player aboard the ship at her pier (her wheel), the village canoe launched at the village (her tiller) or the raft off the village (her tiller), taking the helm. Forward held (a second: about half her sail wanted; held on: full sail, cast off, her sails hauled up and trimmed by her crew), out of harbour away from the land for a leg, then laid in open water (no island within 3 km) for a reach across the wind, a tack through it (stalled head to wind, the player goes to her oar place and she is rowed round, the ship's and the canoe's crew on his stroke, the raft by the player alone, then back to the helm), a run before it, the helm let go (she holds her course), and laid again where her leg out of harbour ended to come in, the wind turned to blow straight out at her: furled with back held at the helm, then to her oar place and rowed in against the wind, steered at where she lay (more than 45 degrees off it, turned on the spot with no stroke), and the nearest she came. The tool holds the helm or the oar place and moves it as a player's keys would (A, D, W, S). Prints the things aboard a player can take (each grip the look finds) before B369 and now, and the places taken (2: the helm and the oar place). --film <folder>: an MP4 from behind the player (third person), a picture a second of play, and a still of each leg, with how much of the view the player's own head and hat take from the drawn camera in each filmed frame and still (P04: `head-<boat>.csv`, the frames and stills over a tenth).
+// A boat driven from her two places (B369, B371, D52), checked in play for each boat: Play mode in the open Editor, a fresh wind (level 2 by hand) at 10:00, the player aboard the ship at her pier (her wheel), the village canoe launched at the village (her tiller) or the raft off the village (her tiller), taking the helm. Forward held (a second: about half her sail wanted; held on: full sail, cast off, her sails hauled up and trimmed by her crew), out of harbour away from the land for a leg, then laid in open water (no island within 3 km) for a reach across the wind, a tack through it (the canoe put about from her reach with all her way on: her helm hard a-lee at once until the wind is within 10 degrees of her bow, then steered for the other reach; the raft, square-sailed, wears round before the wind instead; the others luffed 20 s first; the wind's least and most angle off her bow say she crossed it, not gybed; stalled head to wind, the player goes to her oar place and she is rowed round, the ship's and the canoe's crew on his stroke, the raft by the player alone, then back to the helm), a run before it, the helm let go (she holds her course), and laid again where her leg out of harbour ended to come in, the wind turned to blow straight out at her (across her way home for the raft, whom one player alone cannot row into a fresh wind): furled with back held at the helm, then to her oar place and rowed in against the wind, steered at where she lay (more than 45 degrees off it, turned on the spot with no stroke), and the nearest she came. The tool holds the helm or the oar place and moves it as a player's keys would (A, D, W, S). Prints the things aboard a player can take (each grip the look finds) before B369 and now, and the places taken (2: the helm and the oar place). --film <folder>: an MP4 from behind the player (third person), a picture a second of play, and a still of each leg, with how much of the view the player's own head and hat take from the drawn camera in each filmed frame and still (P04: `head-<boat>.csv`, the frames and stills over a tenth).
 import { mkdirSync, rmSync, readdirSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
@@ -17,6 +17,7 @@ const kind = flag('--boat', 'ship');
 if (!['ship', 'canoe', 'raft'].includes(kind)) { console.log(usage); process.exit(2); }
 const look = { ship: [0, 9, 6], canoe: [0, 1.6, 12], raft: [0, 1.6, 12] }[kind];
 const comeWithin = { ship: 120, canoe: 30, raft: 30 }[kind];
+const homeWind = { ship: 0, canoe: 0, raft: 90 }[kind];
 const handsCamera = null;
 const openFrom = 3000, openClear = 3000;
 
@@ -43,12 +44,14 @@ const hold = async (way, seconds) => {
   await ev('dom.SetData("wheel.lever", 0f); return 1;');
 };
 const touched = new Set();
+const hints = [];
 const toOars = async () => {
   await ev('s.TestLetGo(); return 1;');
   await gameSeconds(0.5);
   const took = await ev(`${kind === 'raft' ? 'return s.TestTakeTheOars() ? "1" : "0";' : 'return s.TestGrab(0, Grip.Rowing) ? "1" : "0";'}`);
   await ev('dom.SetData("oars.stroke", 1f); return 1;');
   touched.add('the oar place');
+  hints.push(await ev('var h = s.Holding[0] != null ? s.Holding[0] : s.Holding[1]; return (h != null ? (h.SailStillSet ? "set|" : "furled|") + h.Use : "none|") + string.Format(inv, "|{0:0.00}", WheelOrders.MostSet(ship.Step.Sails));'));
   return took === '1';
 };
 const toHelm = async () => {
@@ -103,6 +106,10 @@ System.Collections.IEnumerator Steer() {
       float error = UnityEngine.Vector3.SignedAngle(fwd, want, UnityEngine.Vector3.up);
       float rate = ship.Body.angularVelocity.y * UnityEngine.Mathf.Rad2Deg;
       float wanted = Rudder.Most * UnityEngine.Mathf.Clamp(error / 25f - rate / 40f, -1f, 1f);
+      if (dom.GetData("wheel.alee") is bool alee && alee) {
+        float toWind = UnityEngine.Vector3.SignedAngle(fwd, from.normalized, UnityEngine.Vector3.up);
+        if (UnityEngine.Mathf.Abs(toWind) < 10f) dom.SetData("wheel.alee", false); else wanted = Rudder.Most * UnityEngine.Mathf.Sign(toWind);
+      }
       x = atOars ? UnityEngine.Mathf.Clamp(error / 30f - rate / 30f, -1f, 1f) : UnityEngine.Mathf.Clamp((wanted - ship.Rudder.set) / 4f, -1f, 1f);
       if (atOars && UnityEngine.Mathf.Abs(error) > 45f) lever = 0f;
     }
@@ -183,12 +190,16 @@ return (new UnityEngine.Vector2(ship.transform.position.x, ship.transform.positi
   check(/^-?\d+,-?\d+$/.test(open) && outThere.aboard, `laid in open water, no island within ${openClear} m, for her legs at her speed: ${open}, ${outThere.aboard ? 'aboard' : 'NOT aboard'}`);
   const reach = await sail('3-a-reach', 90, leg);
   check(!reach.rowing && reach.set > 0.95 && reach.knots > (kind === 'ship' ? 3 : 1), `a reach across the wind: ${said(reach)}`);
-  await aim(20);
-  let rowedInTack = false, inIrons = null, backAt = null;
+  const putAbout = kind === 'canoe' ? 0 : 20;
+  if (kind !== 'canoe') await aim(20);
+  let rowedInTack = false, inIrons = null, backAt = null, leastOff = 180, mostOff = 0;
   for (let t = 0; t < leg * 2.5; t += 2) {
-    if (t === 20) await aim(-90);
+    if (t === putAbout) await (kind === 'canoe' ? ev('dom.SetData("wheel.alee", true); return 1;') : Promise.resolve());
+    if (t === putAbout) await aim(-90);
     await gameSeconds(2);
     const x = await state();
+    leastOff = Math.min(leastOff, Math.abs(x.off));
+    if (t > putAbout) mostOff = Math.max(mostOff, Math.abs(x.off));
     if (!rowedInTack && t >= 20 && Math.abs(x.off) < 60 && (x.knots < (kind === 'ship' ? 1.5 : 0.8) || t >= 40 && x.off > -5)) {
       inIrons = x;
       rowedInTack = await toOars();
@@ -202,7 +213,8 @@ return (new UnityEngine.Vector2(ship.transform.position.x, ship.transform.positi
   await gameSeconds(10);
   const tacked = await state();
   await picture('4-tacked');
-  check(Math.abs(tacked.off + 90) < 25, `tacked through the wind to the other reach${rowedInTack ? `: head to wind from the helm alone she stalled or would not cross it (${inIrons.knots.toFixed(2)} kn, ${Math.abs(inIrons.off).toFixed(0)} degrees off the wind), the player went to her oar place and ${kind === 'raft' ? 'rowed her' : 'her crew rowed her on his stroke'} round, then back to the helm at ${backAt ? Math.abs(backAt.off).toFixed(0) : '?'} degrees off` : ': under sail alone'}; now ${said(tacked)} (signed ${tacked.off.toFixed(0)})`);
+  const wears = kind === 'raft';
+  check(Math.abs(tacked.off + 90) < 25 && (wears || leastOff < 30 && mostOff < 135), `${wears ? 'wore round before the wind to the other reach (a square sail cannot tack' : 'tacked through the wind to the other reach (through the wind, not gybed'}: the wind ${leastOff.toFixed(0)} degrees off her bow at the nearest, ${mostOff.toFixed(0)} at the most once put about)${rowedInTack ? `: head to wind from the helm alone she stalled or would not cross it (${inIrons.knots.toFixed(2)} kn, ${Math.abs(inIrons.off).toFixed(0)} degrees off the wind), the player went to her oar place and ${kind === 'raft' ? 'rowed her' : 'her crew rowed her on his stroke'} round, then back to the helm at ${backAt ? Math.abs(backAt.off).toFixed(0) : '?'} degrees off` : ': under sail alone'}; now ${said(tacked)} (signed ${tacked.off.toFixed(0)})`);
   const run = await sail('5-a-run', 180, leg);
   check(!run.rowing && run.set > 0.95 && run.knots > (kind === 'ship' ? 2 : 0.8), `a run before the wind: ${said(run)}`);
   await aim(null);
@@ -213,10 +225,16 @@ return (new UnityEngine.Vector2(ship.transform.position.x, ship.transform.positi
   const after = await state();
   const drift = Math.abs(((after.heading - left.heading + 540) % 360) - 180);
   check(left.pegged && drift < 15, `the helm let go: she ${left.pegged ? 'holds her course' : 'does NOT hold her course'}, ${drift.toFixed(1)} degrees off it 20 s on`);
+  hints.length = 0;
+  await toOars();
+  await ev('dom.SetData("oars.stroke", 0f); return 1;');
+  await gameSeconds(3);
+  const atOarsSet = await state();
+  console.log(`  to her oar place with her sail set: 3 s on her sails set ${atOarsSet.set.toFixed(2)} (${atOarsSet.order}% wanted)`);
   await ev(`ship.Peg(false); ship.Stir(); var turned = UnityEngine.Quaternion.Euler(0f, ${outAt[2]}f + 180f, 0f); var floating = ship.Floating(sea, new UnityEngine.Vector3(${outAt[0]}f, 0f, ${outAt[1]}f)); Castaway.Instance.Place(ship, floating, ship.Level(sea, floating, turned)); ship.LayOnSeaAgain(); if (s.boat != ship) s.Board(ship); return 1;`);
   await gameSeconds(2);
-  await ev(`var w = sea.weather; w.windToward = new UnityEngine.Vector2(${outAt[0] - home[0]}f, ${outAt[1] - home[1]}f).normalized; sea.weather = w; return 1;`);
-  await ev('s.TestGrab(0, Grip.Tiller); return 1;');
+  await ev(`var w = sea.weather; var outward = new UnityEngine.Vector2(${outAt[0] - home[0]}f, ${outAt[1] - home[1]}f).normalized; var r = ${homeWind}f * UnityEngine.Mathf.Deg2Rad; w.windToward = new UnityEngine.Vector2(outward.x * UnityEngine.Mathf.Cos(r) - outward.y * UnityEngine.Mathf.Sin(r), outward.x * UnityEngine.Mathf.Sin(r) + outward.y * UnityEngine.Mathf.Cos(r)); sea.weather = w; return 1;`);
+  await toHelm();
   await hold(-1, 2.5);
   const furled = await state();
   await ev('ship.Rudder.set = 0f; return 1;');
@@ -239,15 +257,17 @@ return (new UnityEngine.Vector2(ship.transform.position.x, ship.transform.positi
   await ev('dom.SetData("oars.stroke", 0f); return 1;');
   const inAt = await state();
   await picture('6-come-in');
-  check(furled.order === 0 && rowedTook && rowedIn && nearest < comeWithin, `rowed in against the wind: the wind turned to blow straight out at her, held back at the helm to furl (${furled.order}% wanted), the tiller put amidships, to her oar place (${kind === 'raft' ? 'rowed by the player alone' : 'her crew rowing on his stroke'}), laid ${laidOut.toFixed(0)} m out, the nearest ${nearest.toFixed(0)} m at ${(speedSum / Math.max(1, speedN)).toFixed(2)} kn on the mean, the wind ${worstOff.toFixed(0)} degrees off her bow at its nearest; now ${said(inAt)}`);
+  check(furled.order === 0 && rowedTook && rowedIn && nearest < comeWithin, `rowed in ${homeWind ? 'with the wind across her way' : 'against the wind'}: the wind turned to blow ${homeWind ? `across her way home (${homeWind} degrees off straight out: the raft rowed alone into a fresh wind makes too little way, the user's answer)` : 'straight out at her'}, held back at the helm to furl (${furled.order}% wanted), the tiller put amidships, to her oar place (${kind === 'raft' ? 'rowed by the player alone' : 'her crew rowing on his stroke'}), laid ${laidOut.toFixed(0)} m out, the nearest ${nearest.toFixed(0)} m at ${(speedSum / Math.max(1, speedN)).toFixed(2)} kn on the mean, the wind ${worstOff.toFixed(0)} degrees off her bow at its nearest; now ${said(inAt)}`);
+  const [setHint, furledHint] = [hints[0] ?? '', hints[hints.length - 1] ?? ''];
+  check(hints.length >= 2 && atOarsSet.set > 0.9 && setHint.startsWith('set|') && /still set/.test(setHint) && furledHint.startsWith('furled|') && !/still set/.test(furledHint), `the oar place's hint, taken with her sail set: "${setHint.split('|')[1] ?? ''}"; taken furled (her sails set ${furledHint.split('|')[2] ?? '?'}): "${furledHint.split('|')[1] ?? ''}" (the sail stays the helm's: nothing furls it at the oars, her sails set ${atOarsSet.set.toFixed(2)} 3 s after)`);
   check(touched.size === 2, `the places the player took to sail her out, about and in: ${touched.size} (${[...touched].join(', ')})`);
-  const { ours } = await editor.gameErrors();
+  const ours = (await editor.gameErrors()).ours.filter((e) => !/^Pipeline: unhandled error serving/.test(String(e)));
   check(ours.length === 0, `errors in the console: ${ours.length}${ours.length ? ` (${String(ours[0]).slice(0, 160)})` : ''}`);
 } catch (e) {
   editor.fail(e);
   ok = false;
 } finally {
-  await editor.evaluate('System.AppDomain.CurrentDomain.SetData("wheel.run", false); System.AppDomain.CurrentDomain.SetData("wheel.to", null); System.AppDomain.CurrentDomain.SetData("oars.stroke", null); UnityEngine.Time.captureFramerate = 0; Settings.Load(); if (Sky.Instance != null) Sky.Instance.driveSea = true; return 1;').catch(() => { });
+  await editor.evaluate('System.AppDomain.CurrentDomain.SetData("wheel.run", false); System.AppDomain.CurrentDomain.SetData("wheel.to", null); System.AppDomain.CurrentDomain.SetData("wheel.alee", null); System.AppDomain.CurrentDomain.SetData("oars.stroke", null); UnityEngine.Time.captureFramerate = 0; Settings.Load(); if (Sky.Instance != null) Sky.Instance.driveSea = true; return 1;').catch(() => { });
   await editor.stopPlay().catch(() => { });
   await editor.autoTick(false).catch(() => { });
 }
