@@ -1,7 +1,12 @@
 // A puff of smoke (Land/Village): a soft round cloud in its particle's colour, lit by the sky and the
-// sun as they are now (so it is pale by day and all but gone at night), and hazed with distance.
+// sun as they are now (so it is pale by day and all but gone at night), and hazed with distance; with _Glow 1 its colour
+// is its own, unlit (F55: a kelp hut's smoke lit from its smoke hole at night).
 Shader "Boat/Smoke"
 {
+    Properties
+    {
+        [HideInInspector] _Glow ("", Float) = 0
+    }
     SubShader
     {
         Tags { "Queue" = "Transparent" "RenderType" = "Transparent" "RenderPipeline" = "UniversalPipeline" }
@@ -22,6 +27,7 @@ Shader "Boat/Smoke"
             struct Varyings { float4 positionCS : SV_POSITION; float4 color : COLOR; float3 uv : TEXCOORD0; };
 
             float4 _FogLook;
+            float _Glow;
 
             Varyings Vert(Attributes v)
             {
@@ -40,7 +46,7 @@ Shader "Boat/Smoke"
                 float d = length(i.uv.xy - 0.5) * 2.0;
                 float puff = saturate(1.0 - d);
                 puff = puff * puff * (3.0 - 2.0 * puff);
-                half3 lit = i.color.rgb * (SampleSH(half3(0, 1, 0)) * 1.1 + _MainLightColor.rgb * 0.45);
+                half3 lit = lerp(i.color.rgb * (SampleSH(half3(0, 1, 0)) * 1.1 + _MainLightColor.rgb * 0.45), i.color.rgb, _Glow);
                 // (Hazed only half as much as the land under it: a column of smoke stands up out of the haze
                 // that lies on the sea, which is how it is seen from further off than its island.)
                 return half4(lerp(lit, AiredBy(lit, i.uv.z), 0.5), i.color.a * puff);
