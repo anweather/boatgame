@@ -111,17 +111,17 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void Door(Vector2 city, int doorway, bool open, int under) => DoorRpc(city, doorway, open, under);
     public void DoorSwung(Vector2 city, int doorway, bool open, int under) => DoorSwungRpc(city, doorway, open, under);
 
-    public void Meteor(Vector3 from, Vector3 aim, long tick, int landedOn, ulong boat)
+    public void Charm(int kind, Vector3 from, Vector3 aim, long tick, int landedOn, ulong boat)
     {
-        if (IsServer) MeteorRpc(from, aim, tick, landedOn, boat);
-        else MeteorAskRpc(from, aim, tick, landedOn, boat);
+        if (IsServer) CharmRpc(kind, from, aim, tick, landedOn, boat);
+        else CharmAskRpc(kind, from, aim, tick, landedOn, boat);
     }
 
     [Rpc(SendTo.Server)]
-    public void MeteorAskRpc(Vector3 from, Vector3 aim, long tick, int landedOn, ulong boat) => MeteorRpc(from, aim, tick, landedOn, boat);
+    public void CharmAskRpc(int kind, Vector3 from, Vector3 aim, long tick, int landedOn, ulong boat) => CharmRpc(kind, from, aim, tick, landedOn, boat);
 
     [Rpc(SendTo.Everyone)]
-    public void MeteorRpc(Vector3 from, Vector3 aim, long tick, int landedOn, ulong boat) => Meteors.Heard(from, aim, tick, landedOn, boat);
+    public void CharmRpc(int kind, Vector3 from, Vector3 aim, long tick, int landedOn, ulong boat) => Meteors.Heard((CharmKind)kind, from, aim, tick, landedOn, boat);
 
     [Rpc(SendTo.Server)]
     public void DoorRpc(Vector2 city, int doorway, bool open, int under) => Shared.DoorAsked(city, doorway, open, under);

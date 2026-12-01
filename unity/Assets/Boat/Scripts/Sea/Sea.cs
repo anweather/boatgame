@@ -125,28 +125,30 @@ public class Sea : MonoBehaviour, ISeaSurface, IBreakingSea
     /// <summary>The surface's height (world y) at a point, and the water's velocity there.</summary>
     public (float height, Vector3 velocity) Sample(Vector3 at) => SeaSampler.One(this, at);
 
-    public bool Breaks => !flat;
-    float IBreakingSea.Reach => Breakers.ReachAt(weather.windStrength);
-    float IBreakingSea.Inflow => Breakers.InflowAt(weather.windStrength);
-    float IBreakingSea.Surge => Breakers.SurgeAt(weather.windStrength);
-    float IBreakingSea.Square => Breakers.SquareAt(weather.windStrength);
-    public Vector3 CrestVelocity => Breakers.CrestVelocity(Waves);
+    public bool Breaks => !flat || SeaHeightSources.CanBreak;
+    float BreaksAs => SeaHeightSources.CanBreak ? Mathf.Max(weather.windStrength, Breakers.GaleStrength) : weather.windStrength;
+    float IBreakingSea.Reach => Breakers.ReachAt(BreaksAs);
+    float IBreakingSea.Inflow => Breakers.InflowAt(BreaksAs);
+    float IBreakingSea.Surge => Breakers.SurgeAt(BreaksAs);
+    float IBreakingSea.Square => Breakers.SquareAt(BreaksAs);
+    public Vector3 CrestVelocity => SeaHeightSources.CanBreak ? SeaHeightSources.CrestVelocity : Breakers.CrestVelocity(Waves);
 
     public float BreakingAt(Vector3 at)
     {
-        if (flat) return 0f;
+        float added = SeaHeightSources.BreakingAt(at, GameClock.World);
+        if (flat) return added;
         var sea = Waves;
-        return Breakers.BreakingAt(sea, new Vector2((float)(at.x - originX), (float)(at.z - originZ)), weather.windStrength);
+        return Mathf.Max(added, Breakers.BreakingAt(sea, new Vector2((float)(at.x - originX), (float)(at.z - originZ)), weather.windStrength));
     }
 
     public void BreakingMany(Vector3[] at, int n, float[] into)
     {
         if (flat)
-        {
             for (int i = 0; i < n; i++) into[i] = 0f;
-            return;
-        }
-        BreakersForJobs.Many(Waves, originX, originZ, weather.windStrength, at, n, into);
+        else BreakersForJobs.Many(Waves, originX, originZ, weather.windStrength, at, n, into);
+        if (!SeaHeightSources.CanBreak) return;
+        double world = GameClock.World;
+        for (int i = 0; i < n; i++) into[i] = Mathf.Max(into[i], SeaHeightSources.BreakingAt(at[i], world));
     }
 
     public Unity.Jobs.JobHandle BreakingAhead(Vector3[] at, int n, Unity.Collections.NativeArray<Unity.Mathematics.float4> waves, Unity.Collections.NativeArray<float> phases, Unity.Collections.NativeArray<Unity.Mathematics.float2> places, Unity.Collections.NativeArray<float> result) =>

@@ -28,9 +28,10 @@
     <GameModuleFile Include="$(Game)World/Seeded.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/World.cs"                                     Module="world" />
     <GameModuleFile Include="$(Game)Strike/MeteorStrike.cs"                             Module="strike" />
-    <GameModuleFile Include="$(Game)Strike/RingWave.cs"                                 Module="strike" />
+    <GameModuleFile Include="$(Game)Strike/RogueWave.cs"                                Module="strike" />
     <GameModuleFile Include="$(Game)Strike/StrikeRules.cs"                              Module="strike" />
     <GameModuleFile Include="$(Game)Strike/StrikeTargets.cs"                            Module="strike" />
+    <GameModuleFile Include="$(Game)Strike/WaveGroup.cs"                                Module="strike" />
     <GameModuleFile Include="$(Game)Sea/BeachPlants.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)Sea/ForestTrees.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)Sea/HillPath.cs"                                    Module="landplan" />

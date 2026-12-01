@@ -1,4 +1,4 @@
-# Meteor: a meteor cast in play (D41)
+# Meteor: a meteor and a rogue wave cast in play (D41, X23)
 
 The module `meteor` (`tools/work/modules.txt`): the Unity side of the strike (`../Strike/`, plain sums, D41). It
 uses the strike, the sea, the land and the boats, and nothing uses it: nothing of it runs until the first cast
@@ -16,14 +16,16 @@ point below.
     onto it in the spell's fall (11 ticks, 1.83 s).
   - `MeteorAim`: where the look meets the sea's surface or nearer ground (D7: what a hand holds and the look decide,
     no new button).
-  - `RingRise`: a strike's `RingWave` as water added to the sea on the world's clock (tick = world seconds x 6):
-    its height, its water's motion (up as it rises, out with a crest), and the numbers the sea's shader draws it by.
+  - `RingRise`: a `WaveGroup` (a strike's ring, or a rogue wave's) as water added to the sea on the world's clock
+    (tick = world seconds x 6): its height, its water's motion (up as it rises, along the crests' way with a crest),
+    its steepness, and the numbers the sea's shader draws it by (a rogue's sector too).
   - `MeteorPlay`: casts held until their landing tick, then resolved (`MeteorStrike.Resolve`) against what lies
     there then; a boat's heat goes to an `IStrikeHeat`, `NoPatchesYet` until D38's patches.
 - **Unity, thin:** `Meteors` (the one MonoBehaviour: casts, the rocks, the landings, the blow on a hull's
-  rigidbody, `METEOR` log lines), `MeteorTargets` (`IStrikeTargets` over `Every<Boat>` and `Islands`), `RingInSea`
-  (a ring as an `ISeaHeightSource`), `MeteorLooks` (the rock, the splash column, the steam, the burst, with the
-  village's flame and smoke shaders), `MeteorCharm`, `CharmShelf` and `CharmHands` (below), `Editor/MeteorDev` (the
+  rigidbody, the rogue waves and their crests aboard, `METEOR` and `ROGUE` log lines), `MeteorTargets` (`IStrikeTargets` over `Every<Boat>` and `Islands`), `RingInSea`
+  (a wave group as an `ISeaHeightSource`, taken down in the shallows: under `shallowShare` of its length, to nothing at
+  the shore, so it never stands on land), `MeteorLooks` (the rock, the splash column, the steam, the burst, with the
+  village's flame and smoke shaders), `SpellCharm` (the meteor's and the wave's charm), `CharmShelf` and `CharmHands` (below), `Editor/MeteorDev` (the
   dev cast below).
 - **Plain C# too:** `CharmShelfPlan`, the charm shelf's kinds, size, slots, places and how long a charm let go lasts
   (`core/Tests/CharmShelfTests.cs`, in `core/Tests.Chemistry` with the module's other plain code); where the shelves
@@ -35,13 +37,13 @@ point below.
 
 ## Casting: the meteor charm
 
-A meteor is cast from the **meteor charm** (`MeteorCharm`, the user, 2026-11-29: "A held meteor charm"), a small
+A meteor is cast from the **meteor charm** (`SpellCharm` with the kind "meteor", the user, 2026-11-29: "A held meteor charm"), a small
 glowing orange stone, the one new thing a hand holds for it (D7: what a hand holds decides what it does, no new
 button). The boat's loose things have no use beyond carrying and letting go, so the charm keeps its own hold, in
 this folder, the way the dock's bell is struck: look and close a hand.
 
 - **Getting one:** off a **charm shelf** (below): look at its charm within arm's reach and close a free hand. The hand
-  gets its own copy (`MeteorCharm.InHand`); the shelf keeps its own. Each player takes hers on her own copy of the
+  gets its own copy (`SpellCharm.InHand`); the shelf keeps its own. Each player takes hers on her own copy of the
   game, so two players can each hold a meteor charm. A charm has no collider and no body, so it moves nothing in the
   world's physics, and it is never saved.
 - **Holding it:** it stays in that hand while the hand is held. Opening the hand lays it under the hand on a deck
@@ -54,6 +56,34 @@ this folder, the way the dock's bell is struck: look and close a hand.
 - **Its look:** the village's flame shader tinted orange (`MeteorLooks.CharmMaterial`), the rock's too.
 - For development, **Boat > Dev > Cast a Meteor Where the Eyes Look** in Play mode, or `Meteors.Here.Cast(from,
   aim)` / `CastAtLook(Camera.main)` from a tool, still cast without the charm; neither is in a build.
+
+## The rogue wave (X23, `docs/design/spells/rogue-wave.md`)
+
+- **The sums** (`../Strike/`, plain, tested in `core/Tests/RogueWaveTests.cs`): `RogueWave.Of(cast, rules)` is a
+  `WaveGroup.Rogue`: the meteor's ring made general, a sector 20 degrees either side of the line from the caster
+  through the focus (tapered over its last 5), narrowing to a waist of `focusRadius` at the focus, rising over
+  `riseSeconds` 220 m beyond the focus, running in at the group speed (5.6 m/s for its 80 m length), its crests in
+  step at the focus 39.4 s after the cast (9.0 m from trough to crest), out past it toward the caster, fading from the
+  focus on. The numbers are `strikes.json`'s `rogue` block. Its golden is `RogueWaveTests.RogueGolden`; the meteor's
+  ring golden is unchanged.
+- **In the sea:** a `RingInSea` like the meteor's ring; heights add where they meet. A source says how steep it stands
+  (`SteepnessAt`) and what it breaks over (`BreaksOver`, the rogue's 0.3; a meteor's ring none alone):
+  `SeaHeightSources.BreakingAt` sums the steepness and breaks past it, and `Sea.BreakingAt`/`BreakingMany` (and
+  `SeaAhead`) add it to the sea's own breaking crests, with a gale's inflow, reach and surge while a rogue is about and
+  its crests' way and speed (`Breakers`, B286, `Bilge.Broke`). The shader (`SeaRingWaves.hlsl`) draws its sector and a
+  line of white along its crests, white water where it breaks, and the shallows' cut by the depth it draws over.
+- **The patches (D38):** on the keeper, every half second, where the breaking crest stands at the ship's gunwale
+  (seven stations a side at her deck) it comes aboard: `PatchWeather.Crest` soaks her patches round it, which puts
+  out what burns there (`Meteors.CrestAboard`, `ROGUE crest aboard` lines). Green water on her deck soaks it as the sea
+  does (`PatchesShown`'s `SoakUnder`). Only the ship has patches.
+- **A resting boat's guard** (`Boat.SeaRisesAtMost`) leaves the sources' rise out of the jump it judges.
+- **Casting:** the wave charm (below), or `Meteors.Here.CastWave(from, aim)`. A focus on land raises nothing
+  (`Meteors.RogueAllowedAt`, each peer alike).
+- **Checks:** `dotnet test core/Tests.Chemistry --filter RogueWaveTests`; `node tools/measure/meteor/rogue.mjs [--film
+  <folder>]` (the ship beam-on and the raft riding it against its height, her heel and the water in her, the crest
+  aboard putting out a fire, a meteor dropped into a rogue's path, the wave charm cast; films from the ship's deck,
+  the raft's and above); `node tools/make/net.mjs <folder> 90 local rogue` (`Net/NetRogueTest`: the joiner casts a
+  rogue, the host drops a meteor into it, both copies log the same heights).
 
 ## The charm shelf (X22)
 
@@ -71,16 +101,16 @@ add more spells via charms." Where: "Home. Then boat. Raft doesn't get one. It g
   planks on two legs, a peg for each charm kind (`CharmShelfPlan.Kinds`: the meteor, the big wave, the lightning strike,
   the iceberg), and above each peg its **symbol** in plain painted shapes that read from a few metres
   (`CharmShelfPlan.Symbol`: a fireball with its tail; a curling wave with foam; a zigzag bolt; a white peak over a
-  sea line), no textures. Only the meteor's peg holds a charm now (`CharmHands.Gives`); the other three stand ready,
-  empty, and a hand closed on one gets nothing (a `CHARM ... coming` log line), until their spells are tasks of
+  sea line), no textures. The meteor's and the wave's pegs hold a charm now (`CharmHands.Gives`; X23 the wave's: `SpellCharm` with
+  the kind "wave", a blue stone, its ring the rogue's focus); the other two stand ready, empty, and a hand closed on one gets nothing (a `CHARM ... coming` log line), until their spells are tasks of
   their own.
 - **Taking:** `CharmHands` (one a session, run before the charms each frame) finds the shelf slot or lying charm
   nearest the look within arm's reach plus 0.6 m and 12 degrees, and gives a free hand that closes a copy, or the
   lying charm. A hand takes one thing a close: while a shelf or a lying charm is looked at, the other hand's close
   takes, it does not cast. `CHARM` log lines.
-- **Adding a charm:** the wave, lightning and iceberg already have their pegs and symbols; making one give a charm is
+- **Adding a charm:** the lightning and iceberg already have their pegs and symbols; making one give a charm is
   its look in `CharmHands.Stone`, its copy in `CharmHands.Copy` (a MonoBehaviour that is an `ICharm`, made in a hand,
-  as `MeteorCharm.InHand`) and its name in `CharmHands.Gives`. A fifth kind is a name in `CharmShelfPlan.Kinds` and
+  as `SpellCharm.InHand(hand, kind)`) and its name in `CharmHands.Gives`. A fifth kind is a name in `CharmShelfPlan.Kinds` and
   its marks in `CharmShelfPlan.Symbol` too (the board's pegs are spaced by the count; `CharmShelfTests` hold that they
   fit, and `CharmShelfPlaceTests` that the board still fits the cabin).
 - **What waits:** the other players' held charms are not drawn on your copy (a charm is each copy's own; only its
@@ -98,7 +128,9 @@ add more spells via charms." Where: "Home. Then boat. Raft doesn't get one. It g
 
 ## Playing together (D19)
 
-A cast goes to every peer through the network's port, `Shared.Send.Meteor(from, aim, tick, landedOn, boat)`
+A cast of any charm goes to every peer through one message, `Shared.Send.Charm(kind, from, aim, tick, landedOn,
+boat)` (`CharmKind`, X23; it replaced `Meteor(...)`). A rogue wave's is sent once and resolved by nobody: every peer
+raises the same wave from it. A meteor's
 (`ISharedWorld`; `NetWorld` forwards a crew member's to the host, which sends it to everyone), with `landedOn`
 `Meteors.CastSent` (-1): every peer draws its fall. The keeper (the host, the wave master of the domain today)
 alone resolves it at its landing tick, shows it, and sends it again with what it landed on (`StrikeOn`) and the
@@ -118,7 +150,7 @@ should resolve it; today that is the host.
 - `dotnet test core/Tests.Chemistry --filter MeteorPlayTests` (with the strike's own `MeteorStrikeTests`).
 - `node tools/measure/meteor/meteor.mjs [--pictures <folder>]`: in Play mode on a flat sea, a cast onto the raft (the
   blow drives her down, a smaller ring, her heat kept), one into the sea ahead of her (the rock in the sky, a splash,
-  the ring reaching her when `RingWave.ArrivesAt` says and her rise matching its height, about 2 cm apart), one from
+  the ring reaching her when `WaveGroup.ArrivesAt` says and her rise matching its height, about 2 cm apart), one from
   the eyes (the dev cast) and one onto the home island (the burst, no ring); then the shelves: both laid, a charm
   taken off the home shelf, aimed and cast by the other hand (once while one falls), a second copy into the other
   hand without a cast, both laid on the ground, one picked up again, one let go over the sea (sinks, gone), the

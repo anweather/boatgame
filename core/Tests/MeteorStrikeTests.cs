@@ -83,7 +83,7 @@ public class MeteorStrikeTests
     public void TheStrikeRulesLoadFromTheirFileAndAreChecked()
     {
         var r = Rules();
-        Assert.That(StrikeRules.Names.Count(), Is.EqualTo(17));
+        Assert.That(StrikeRules.Names.Count(), Is.EqualTo(31));
         Assert.That(r.CellMetres, Is.EqualTo(ChemistryTests.CellMetres));
         Assert.That(r.PatchHeatPerCoreHeat, Is.EqualTo(ChemistryTests.HeatUnit), "the patches take the core's heat 1 as 10 of theirs a second, as the materials' rows do");
         string text = File.ReadAllText(Path.Combine(ChemistryTests.RulesFolder(), StrikeRules.FileName));
@@ -286,7 +286,7 @@ public class MeteorStrikeTests
         Assert.That(blowEdge.Size, Is.LessThan(0.4 * s.Boats.Single(b => b.Boat == 1).Blow.Size));
     }
 
-    static RingWave Ring() => Strike(new Host(), -10, 0, 30, 0, 60).Wave;
+    static WaveGroup Ring() => Strike(new Host(), -10, 0, 30, 0, 60).Wave;
 
     [Test]
     public void TheRingRunsAtTheDeepWaterSpeedsForItsLength()
@@ -298,12 +298,12 @@ public class MeteorStrikeTests
         Assert.That(w.GroupSpeed, Is.EqualTo(w.PhaseSpeed / 2));
         Assert.That(w.Period, Is.EqualTo(2.77).Within(0.005));
         foreach (var turn in new[] { 0u, 1u << 28, 1u << 30, 3u << 29, 1u << 31, 0xFFFFFFFFu, 123456789u })
-            Assert.That(RingWave.Cos(turn) / (double)(1 << 30), Is.EqualTo(Math.Cos(turn / 4294967296.0 * 2 * Math.PI)).Within(1e-7), "cos in whole numbers");
+            Assert.That(WaveGroup.Cos(turn) / (double)(1 << 30), Is.EqualTo(Math.Cos(turn / 4294967296.0 * 2 * Math.PI)).Within(1e-7), "cos in whole numbers");
         foreach (var x in new[] { 0.0, 0.3, 1, 2.5, 7 })
-            Assert.That(RingWave.ExpDown((long)(x * (1 << 30))) / (double)(1 << 30), Is.EqualTo(Math.Exp(-x)).Within(1e-7), "e to the minus x in whole numbers");
+            Assert.That(WaveGroup.ExpDown((long)(x * (1 << 30))) / (double)(1 << 30), Is.EqualTo(Math.Exp(-x)).Within(1e-7), "e to the minus x in whole numbers");
     }
 
-    static (long tick, double height) Highest(RingWave w, double x, double z, long from, long to)
+    static (long tick, double height) Highest(WaveGroup w, double x, double z, long from, long to)
     {
         (long, double) best = (from, 0);
         for (long t = from; t <= to; t++)
@@ -346,7 +346,7 @@ public class MeteorStrikeTests
         Assert.That(Highest(w, 30, 40, w.StartTick, w.StartTick + 400).height, Is.EqualTo(heights.Single(p => p.d == 40).h), "round: the same 40 m north as 40 m east");
     }
 
-    static string RingHash(RingWave w)
+    static string RingHash(WaveGroup w)
     {
         uint hash = 2166136261;
         for (long t = w.StartTick; t < w.StartTick + 240; t += 7)

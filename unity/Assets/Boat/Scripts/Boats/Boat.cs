@@ -128,6 +128,7 @@ public class Boat : MonoBehaviour
 
     int rideSkipped;
     bool ridePlaced;
+    float rideAdded;
 
     public const float RidesNear = 300f;
     public const int FarRidesEvery = 4;
@@ -151,8 +152,10 @@ public class Boat : MonoBehaviour
         Rides++;
         var at = restAt;
         at.y = sea.HeightAt(at) + restAfloat;
+        float added = SeaHeightSources.HeightAt(at, GameClock.World), addedRose = added - rideAdded;
+        rideAdded = added;
         var turned = Level(sea, at, Quaternion.Euler(0f, restYaw, 0f)) * Quaternion.Euler(0f, 0f, RestHeel);
-        if (!seen || !ridePlaced || SeaJumped(Body.position, at, GameClock.PhysicsStep))
+        if (!seen || !ridePlaced || SeaJumped(Body.position + Vector3.up * addedRose, at, GameClock.PhysicsStep))
         {
             if (seen && ridePlaced) RidesJumped++;
             ridePlaced = true;

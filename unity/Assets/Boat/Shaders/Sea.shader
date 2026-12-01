@@ -344,10 +344,12 @@ Shader "Boat/Sea"
                 float jacobian;
                 float4 bed;
                 float3 p = SeaSurface(input.positionOS.xz, rest.xz, spacing, offset, n, jacobian, bed);
-                p.y += SeaRingWaves(p.xz, n);
+                float bedUnder = _SeaLevel - bed.x;
+                float ringWhite;
+                p.y += SeaRingWaves(p.xz, bedUnder, n, ringWhite);
+                jacobian -= 1.4 * ringWhite;
                 n = WorldBentNormal(n, p);
                 p = WorldBent(p);
-                float bedUnder = _SeaLevel - bed.x;
                 float seenFrom = length(p - _WorldSpaceCameraPos);
                 o.positionWS = p;
                 o.positionCS = TransformWorldToHClip(p);

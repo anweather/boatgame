@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// A meteor cast in play (D41), checked in the open Editor's Play mode on a flat sea: one cast from the raft into the sea ahead of her (the rock falling for the spell's fall, the splash, the steam, the ring wave), the raft's rise as the ring passes under her against the ring's own height there and its arrival against RingWave.ArrivesAt; one cast from the eyes where the look meets the sea (Meteors.CastAtLook, the dev cast); one onto the raft herself (the blow on her hull, a smaller ring); one onto the home island's ground (the burst, the cells' cast waiting). Then the charm shelves (X22): one at home and one in the ship's cabin; at the home shelf a meteor charm taken by looking at it and closing a hand (a copy; the shelf keeps its own), its aim ring on the sea, a cast by closing the other hand (one at a time), a second copy into the other hand without a cast, both laid on the ground, one picked up again, one let go over the sea (it sinks, gone), the shelf handing out another, and a peg whose charm is still to come giving nothing. With --pictures <folder>: the rock falling, the splash, the steam and the ring, the ring with the raft on it, the shelf, the aim ring, the charm's cast and its splash.
+// A meteor cast in play (D41), checked in the open Editor's Play mode on a flat sea: one cast from the raft into the sea ahead of her (the rock falling for the spell's fall, the splash, the steam, the ring wave), the raft's rise as the ring passes under her against the ring's own height there and its arrival against WaveGroup.ArrivesAt; one cast from the eyes where the look meets the sea (Meteors.CastAtLook, the dev cast); one onto the raft herself (the blow on her hull, a smaller ring); one onto the home island's ground (the burst, the cells' cast waiting). Then the charm shelves (X22): one at home and one in the ship's cabin; at the home shelf a meteor charm taken by looking at it and closing a hand (a copy; the shelf keeps its own), its aim ring on the sea, a cast by closing the other hand (one at a time), a second copy into the other hand without a cast, both laid on the ground, one picked up again, one let go over the sea (it sinks, gone), the shelf handing out another, and a peg whose charm is still to come (the lightning's) giving nothing. With --pictures <folder>: the rock falling, the splash, the steam and the ring, the ring with the raft on it, the shelf, the aim ring, the charm's cast and its splash.
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import * as editor from '../../lib/editor.mjs';
@@ -149,7 +149,7 @@ const taken = await charm('var c = CharmHands.Held(1); return (c != null ? c.Kin
 check(lookedAtShelf === 'True 0' && taken === 'meteor 1 True', `looked at on the shelf within reach, a closed right hand takes a copy and the shelf keeps its own (looked at ${lookedAtShelf}, taken ${taken})`);
 await charm('var p = shelf.transform.position + shelf.transform.right * 25f + shelf.transform.forward * 8f; s.TestLook(() => new UnityEngine.Vector3(p.x, 0f, p.z)); s.TestHands(false, true); return 1;');
 await wait(1500);
-const aim = numbers(await charm('var c = MeteorCharm.Last; return (c.Aiming ? 1 : 0) + " " + F(c.AimAt.x) + " " + F(c.AimAt.z) + " " + F((c.AimAt - UnityEngine.Camera.main.transform.position).magnitude);'));
+const aim = numbers(await charm('var c = SpellCharm.Last; return (c.Aiming ? 1 : 0) + " " + F(c.AimAt.x) + " " + F(c.AimAt.z) + " " + F((c.AimAt - UnityEngine.Camera.main.transform.position).magnitude);'));
 check(aim[0] === 1 && aim[3] > 15 && aim[3] < 40, `holding it, the look's point on the sea shows as the burst's ring, ${aim[3].toFixed(1)} m off`);
 await picture('7-charm-aim-ring');
 await charm('s.TestHands(true, true); return 1;');
@@ -159,10 +159,10 @@ await charm('s.TestHands(false, true); return 1;');
 await wait(300);
 await charm('s.TestHands(true, true); return 1;');
 await wait(300);
-const casts = await charm('return MeteorCharm.Last.Casts.ToString();');
+const casts = await charm('return SpellCharm.Last.Casts.ToString();');
 check(casts === '1', `closing the empty left hand casts it there, once: a second close while it falls casts nothing (${casts} cast)`);
 await landing(50);
-const charmStrike = await ev(`var s = m.LastStrike; var c = MeteorCharm.Last; double dx = s.X - c.CastAt.x, dz = s.Z - c.CastAt.z; return s.On + " " + F(System.Math.Sqrt(dx * dx + dz * dz));`);
+const charmStrike = await ev(`var s = m.LastStrike; var c = SpellCharm.Last; double dx = s.X - c.CastAt.x, dz = s.Z - c.CastAt.z; return s.On + " " + F(System.Math.Sqrt(dx * dx + dz * dz));`);
 check(charmStrike.startsWith('Sea') && Number(charmStrike.split(' ')[1]) < 0.01, `it lands in the sea where the ring showed as it was cast: ${charmStrike}`);
 await wait(1500);
 await picture('9-charm-splash');
@@ -172,7 +172,7 @@ await charm('var p = shelf.SlotAt(0); s.TestLook(() => p); s.TestHands(false, tr
 await wait(1200);
 await charm('s.TestHands(true, true); return 1;');
 await wait(600);
-const both = await charm('var l = CharmHands.Held(0); var r = CharmHands.Held(1); return (l != null && r != null && l != r) + " " + h.Copies + " " + ((MeteorCharm)l).Casts + " " + ((MeteorCharm)r).Casts;');
+const both = await charm('var l = CharmHands.Held(0); var r = CharmHands.Held(1); return (l != null && r != null && l != r) + " " + h.Copies + " " + ((SpellCharm)l).Casts + " " + ((SpellCharm)r).Casts;');
 const bothWant = 'True 2 0 1';
 check(both === bothWant, `looking at the shelf, the left hand closing takes a second copy and casts nothing with the right's (${both})`);
 await charm('s.TestLook(() => null); s.TestHands(false, false); return 1;');
@@ -189,9 +189,9 @@ await charm('var plan = IslandPlan.Home(Village.Instance.seed); for (float d = 2
 await wait(2500);
 await charm('s.TestHands(false, false); return 1;');
 await wait(500);
-const sinking = await charm('int n = 0; foreach (var c in UnityEngine.Object.FindObjectsByType<MeteorCharm>(UnityEngine.FindObjectsSortMode.None)) if (c.Sinking) n++; return n == 1 && CharmHands.Held(1) == null ? "sinking" : "not " + n;');
+const sinking = await charm('int n = 0; foreach (var c in UnityEngine.Object.FindObjectsByType<SpellCharm>(UnityEngine.FindObjectsSortMode.None)) if (c.Sinking) n++; return n == 1 && CharmHands.Held(1) == null ? "sinking" : "not " + n;');
 await wait(3000);
-const gone = await charm('int n = 0; foreach (var c in UnityEngine.Object.FindObjectsByType<MeteorCharm>(UnityEngine.FindObjectsSortMode.None)) if (c.Sinking) n++; return n.ToString();');
+const gone = await charm('int n = 0; foreach (var c in UnityEngine.Object.FindObjectsByType<SpellCharm>(UnityEngine.FindObjectsSortMode.None)) if (c.Sinking) n++; return n.ToString();');
 check(sinking === 'sinking' && gone === '0', `let go over the sea it sinks and is gone (${sinking}, ${gone} left sinking)`);
 await charm('var at = shelf.transform.TransformPoint(new UnityEngine.Vector3(0f, 0f, -1.1f)); s.Strand(at + UnityEngine.Vector3.up * 0.3f, shelf.transform.eulerAngles.y); return 1;');
 await wait(2500);
@@ -201,12 +201,12 @@ await charm('s.TestHands(false, true); return 1;');
 await wait(600);
 const another = await charm('var c = CharmHands.Held(1); return (c != null ? c.Kind : "none") + " " + h.Copies;');
 check(another === 'meteor 3', `with one lost to the sea, the shelf hands out another (${another})`);
-await charm('var p = shelf.SlotAt(1); s.TestLook(() => p); s.TestHands(false, true); return 1;');
+await charm('var p = shelf.SlotAt(2); s.TestLook(() => p); s.TestHands(false, true); return 1;');
 await wait(1200);
 await charm('s.TestHands(true, true); return 1;');
 await wait(600);
-const coming = await charm('return h.LookedSlot + " " + (CharmHands.Held(0) == null) + " " + h.Copies + " " + MeteorCharm.Last.Casts;');
-check(coming === '1 True 3 0', `the big wave's peg, its charm still to come, gives nothing and the close casts nothing (${coming})`);
+const coming = await charm('return h.LookedSlot + " " + (CharmHands.Held(0) == null) + " " + h.Copies + " " + SpellCharm.Last.Casts;');
+check(coming === '2 True 3 0', `the lightning's peg, its charm still to come, gives nothing and the close casts nothing (${coming})`);
 await picture('10-the-board-with-a-charm-in-hand');
 await charm('s.TestHands(false, false); s.TestLook(() => null); return 1;');
 

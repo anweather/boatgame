@@ -1,15 +1,16 @@
 using UnityEngine;
 
-// The meteor charm (D41, D7: what a hand holds decides what it does, no new button): a small glowing stone, a copy taken off a charm shelf into a hand (CharmHands, X22), each player her own. It stays in that hand while the hand is held; opening the hand lays it under the hand on a deck or the ground, where it can be taken again and fades after a while, or over the water lets it sink, gone (CharmShelfPlan). Holding it, the place where the look meets the sea or the ground shows as a ring of the burst's size (MeteorAim; past the reach, where it falls short); closing the other, empty hand casts the meteor there (Meteors.Cast), one at a time: the next only once the last has landed and half a second more. It has no collider and no body, so nothing in the world's physics moves for it. Not saved.
+// A spell's charm (D41, X23; D7: what a hand holds decides what it does, no new button): the meteor's or the big wave's, a small glowing stone (orange or blue), a copy taken off a charm shelf into a hand (CharmHands, X22), each player her own. It stays in that hand while the hand is held; opening the hand lays it under the hand on a deck or the ground, where it can be taken again and fades after a while, or over the water lets it sink, gone (CharmShelfPlan). Holding it, the place where the look meets the sea or the ground shows as a ring (MeteorAim; past the spell's reach, where it falls short): the meteor's the burst's size, where it will land; the wave's its focus, 24 m across, where it will stand up (grey over land, where no wave rises). Closing the other, empty hand casts it there (Meteors.Cast, Meteors.CastWave), one at a time: the next meteor once the last has landed and half a second more, the next wave once the last has peaked. It has no collider and no body, so nothing in the world's physics moves for it. Not saved.
 [DefaultExecutionOrder(1000)]
-public class MeteorCharm : MonoBehaviour, ICharm
+public class SpellCharm : MonoBehaviour, ICharm
 {
     public const float RingSteps = 48, RestSeconds = 0.5f;
 
     public static int Made { get; private set; }
-    public static MeteorCharm Last { get; private set; }
+    public static SpellCharm Last { get; private set; }
 
-    public string Kind => "meteor";
+    public string Kind { get; private set; } = "meteor";
+    public bool Wave => Kind == "wave";
     public int Hand { get; private set; } = -1;
     public bool Lies { get; private set; }
     public bool Sinking { get; private set; }
@@ -24,29 +25,36 @@ public class MeteorCharm : MonoBehaviour, ICharm
     float readyAt, laidAt, sankAt;
     Vector3 sinkFrom;
 
-    public static MeteorCharm InHand(int hand)
+    public static SpellCharm InHand(int hand, string kind = "meteor")
     {
-        var charm = new GameObject("Meteor charm").AddComponent<MeteorCharm>();
+        var charm = new GameObject(kind == "wave" ? "Wave charm" : "Meteor charm").AddComponent<SpellCharm>();
+        charm.Kind = kind;
+        charm.stone = CharmHands.Stone(kind, "Stone").transform;
+        charm.stone.SetParent(charm.transform, false);
+        charm.stoneSize = charm.stone.localScale;
+        charm.ring.sharedMaterial = kind == "wave" ? MeteorLooks.WaveCharmMaterial : MeteorLooks.CharmMaterial;
+        charm.ring.startColor = charm.ring.endColor = charm.Shown;
         charm.TakeInto(hand);
         return charm;
     }
+
+    Color Shown => Wave ? new Color(0.25f, 0.6f, 1f, 0.9f) : new Color(1f, 0.45f, 0.12f, 0.9f);
+
+    string Says => Wave ? "WAVE CHARM" : "METEOR CHARM";
+
+    public bool OnLand { get; private set; }
 
     void Awake()
     {
         Made++;
         Last = this;
-        stone = CharmHands.Stone(Kind, "Stone").transform;
-        stone.SetParent(transform, false);
-        stoneSize = stone.localScale;
         var drawn = new GameObject("Aim ring");
         drawn.transform.SetParent(transform, false);
         ring = drawn.AddComponent<LineRenderer>();
-        ring.sharedMaterial = MeteorLooks.CharmMaterial;
         ring.loop = true;
         ring.useWorldSpace = true;
         ring.positionCount = (int)RingSteps;
         ring.widthMultiplier = 0.25f;
-        ring.startColor = ring.endColor = new Color(1f, 0.45f, 0.12f, 0.9f);
         ring.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         ring.enabled = false;
     }
@@ -66,12 +74,12 @@ public class MeteorCharm : MonoBehaviour, ICharm
         CharmHands.Hold(hand, this);
         stone.localScale = stoneSize;
         transform.SetParent(null, true);
-        Debug.Log($"METEOR CHARM in the {(hand == 0 ? "left" : "right")} hand");
+        Debug.Log($"{Says} in the {(hand == 0 ? "left" : "right")} hand");
     }
 
     void LateUpdate()
     {
-        using var cost = Cost.Of("MeteorCharm.LateUpdate");
+        using var cost = Cost.Of("SpellCharm.LateUpdate");
         if (Sinking)
         {
             float t = GameClock.Time - sankAt;
@@ -112,9 +120,13 @@ public class MeteorCharm : MonoBehaviour, ICharm
         ring.enabled = Aiming;
         if (!Aiming) return;
         var meteors = Meteors.Here;
-        var (x, z, _) = MeteorStrike.Landing(new MeteorCast(from.x, from.z, p.x, p.z, 0), meteors.Play.Rules);
+        var cast = new MeteorCast(from.x, from.z, p.x, p.z, 0);
+        var (x, z, _) = Wave ? RogueWave.Focus(cast, meteors.Play.Rules) : MeteorStrike.Landing(cast, meteors.Play.Rules);
         AimAt = new Vector3((float)x, (float)Meteors.GroundYAt(x, z), (float)z);
-        float radius = (float)MeteorStrike.BurstRadiusOf(meteors.Play.Spell, 1, meteors.Play.Rules);
+        OnLand = Wave && !Meteors.RogueAllowedAt(x, z);
+        ring.startColor = ring.endColor = OnLand ? new Color(0.55f, 0.55f, 0.55f, 0.8f) : Shown;
+        ring.widthMultiplier = Mathf.Max(0.25f, Vector3.Distance(from, AimAt) * 0.004f);
+        float radius = Wave ? (float)meteors.Play.Rules.RogueFocusRadius * 0.5f : (float)MeteorStrike.BurstRadiusOf(meteors.Play.Spell, 1, meteors.Play.Rules);
         for (int i = 0; i < RingSteps; i++)
         {
             float a = i * Mathf.PI * 2f / RingSteps;
@@ -127,10 +139,19 @@ public class MeteorCharm : MonoBehaviour, ICharm
     {
         var meteors = Meteors.Here;
         CastAt = AimAt;
-        meteors.Cast(from, CastAt);
-        readyAt = GameClock.Time + meteors.Play.Spell.FallTicks / (float)meteors.Play.Spell.TicksPerSecond + RestSeconds;
+        if (Wave)
+        {
+            if (OnLand) return;
+            meteors.CastWave(from, CastAt);
+            readyAt = GameClock.Time + (float)meteors.Play.Rules.RogueStartRadius / (float)(System.Math.Sqrt(WaveGroup.Gravity * meteors.Play.Rules.RogueLength / (2.0 * System.Math.PI)) / 2.0) + RestSeconds;
+        }
+        else
+        {
+            meteors.Cast(from, CastAt);
+            readyAt = GameClock.Time + meteors.Play.Spell.FallTicks / (float)meteors.Play.Spell.TicksPerSecond + RestSeconds;
+        }
         Casts++;
-        Debug.Log($"METEOR CHARM cast at {CastAt}");
+        Debug.Log($"{Says} cast at {CastAt}");
     }
 
     void LetGo(ILandCrew s)
@@ -144,14 +165,14 @@ public class MeteorCharm : MonoBehaviour, ICharm
             Lies = true;
             laidAt = GameClock.Time;
             CharmHands.Lying.Add(this);
-            Debug.Log($"METEOR CHARM let go at {transform.position}{(transform.parent != null ? " on " + transform.parent.name : "")}");
+            Debug.Log($"{Says} let go at {transform.position}{(transform.parent != null ? " on " + transform.parent.name : "")}");
             return;
         }
         var at = transform.position;
         sinkFrom = new Vector3(at.x, Meteors.SeaAt(at.x, at.z), at.z);
         sankAt = GameClock.Time;
         Sinking = true;
-        Debug.Log($"METEOR CHARM let go over the water at {at}: it sinks");
+        Debug.Log($"{Says} let go over the water at {at}: it sinks");
     }
 
     bool LayUnder(ILandCrew s, Vector3 at)

@@ -43,17 +43,19 @@ public class CharmHands : MonoBehaviour
         r.sharedMaterial = kind switch
         {
             "meteor" => MeteorLooks.CharmMaterial,
+            "wave" => MeteorLooks.WaveCharmMaterial,
             _ => throw new System.ArgumentException("no look for the charm " + kind),
         };
         r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         return look;
     }
 
-    public static bool Gives(string kind) => kind == "meteor";
+    public static bool Gives(string kind) => kind == "meteor" || kind == "wave";
 
     static ICharm Copy(string kind, int hand) => kind switch
     {
-        "meteor" => MeteorCharm.InHand(hand),
+        "meteor" => SpellCharm.InHand(hand),
+        "wave" => SpellCharm.InHand(hand, "wave"),
         _ => null,
     };
 

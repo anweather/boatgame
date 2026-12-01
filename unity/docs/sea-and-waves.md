@@ -689,8 +689,14 @@ height and its water's motion at a place and a moment of the world's clock, and 
 adds every source's to each sample, so every hull floats on it. A source that is over leaves
 (`SeaHeightSources.DropOver`); one drawn as a ring hands the sea's shader its ring (`SeaHeightSources.Draw`,
 `Shaders/SeaRingWaves.hlsl`, at most 4, the height and the normal's tilt added in `Sea.shader`'s `Vert`; with none
-it returns at once). The first is a meteor's ring wave (`../Assets/Boat/Scripts/Meteor/CLAUDE.md`); whoever adds
-sources calls `DropOver` and `Draw` each frame.
+it returns at once; its depth, a rogue's sector and the white along a rogue's crests too, the white lowering the
+foam's Jacobian). The first is a meteor's ring wave, the second a charm's rogue wave (X23,
+`../Assets/Boat/Scripts/Meteor/CLAUDE.md`); whoever adds sources calls `DropOver` and `Draw` each frame. Where
+sources meet their heights add. A source says how steep it stands and what steepness it breaks over:
+`SeaHeightSources.BreakingAt` adds their steepness and breaks past the least of theirs, and the sea adds that to its
+own breaking crests (`Sea.BreakingAt`, `BreakingMany`, `SeaAhead`), with a gale's inflow while one that can break is
+about, so the water a rogue pours aboard is the boats' as a storm crest's is (B286). A resting boat's guard
+(`Boat.SeaRisesAtMost`) leaves the sources' rise out.
 
 ## Whirlpools (B162)
 

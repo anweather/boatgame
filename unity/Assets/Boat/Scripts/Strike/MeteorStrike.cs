@@ -143,7 +143,7 @@ public sealed class MeteorStrike
     public CellsCast Cells { get; private set; }
     public Splash Splash { get; private set; }
     public SteamPuff Steam { get; private set; }
-    public RingWave Wave { get; private set; }
+    public WaveGroup Wave { get; private set; }
     public IReadOnlyList<BoatStruck> Boats { get; private set; } = Array.Empty<BoatStruck>();
 
     public static (double x, double z, bool isShort) Landing(MeteorCast cast, StrikeRules rules)
@@ -198,8 +198,8 @@ public sealed class MeteorStrike
         Wave = Ring(spell, charge, rules, 1.0);
     }
 
-    RingWave Ring(StrikeSpell spell, int charge, StrikeRules rules, double share) =>
-        new RingWave(X, Z, LandsAt, spell.TicksPerSecond, rules.WaveHeight * charge * share, rules.WaveLength, BurstRadius, rules.WaveRingLengths, rules.WaveFadeSeconds, rules.WaveEndsBelow);
+    WaveGroup Ring(StrikeSpell spell, int charge, StrikeRules rules, double share) =>
+        new WaveGroup(X, Z, LandsAt, spell.TicksPerSecond, rules.WaveHeight * charge * share, rules.WaveLength, BurstRadius, rules.WaveRingLengths, rules.WaveFadeSeconds, rules.WaveEndsBelow);
 
     List<BoatStruck> BoatsInTheBurst(StrikeSpell spell, int charge, StrikeRules rules, IStrikeTargets targets)
     {

@@ -12,14 +12,15 @@ a hand.
 
 - **The cast:** hold the wave charm, look at the sea; a blue ring 24 m across marks **the focus**, where the wave
   will peak (up to 300 m off: the reach). Close the other hand.
-- **It rises far side:** at once a long swell line stands up on an arc 220 m beyond the focus, on the side away from
-  the caster, 150 m long, 3 m from trough to crest, foam along its top. It is three crests deep, the middle highest
+- **It rises far side:** a long swell line stands up over 6 s (`riseSeconds`) on an arc 220 m beyond the focus, on the
+  side away from the caster, 150 m long, about 3 m from trough to crest, foam along its top. It is three crests deep, the middle highest
   (a set: the group is two wave lengths, 160 m, deep).
 - **It runs in:** its crests are 80 m apart (a period of 7.2 s, crests running at 11.2 m/s); the group, where the
   water stands high, comes on at half that, **5.6 m/s (10.9 knots)**. The arc narrows as it comes, and the narrower
   it is the higher it stands (its energy on a shorter crest).
-- **The peak:** 39 s after the cast it reaches the focus: **9 m from trough to crest** (4.5 m over the sea's level and
-  4.5 m under), twice a gale's sea, a steepness of 0.11. Within about 10 m of the focus it is steeper than the
+- **The peak:** 39 s after the cast it reaches the focus: **9 m from trough to crest** (built: its crest 4.85 m over
+  the sea's level, the trough before it 4.15 m under, every crest of the group in step there), twice a gale's sea, a
+  steepness of 0.11. Within about 10 m of the focus it is steeper than the
   break rule allows and its top breaks: white water pouring down its front.
 - **It spreads:** past the focus it goes on toward the caster's side as a widening ring, falling as one over the
   square root of its radius and fading by e every 60 s: 3.3 m trough to crest 100 m past, 1 m at 300 m; under 10 cm
@@ -67,8 +68,8 @@ of its arc.
   that has the cast has the same wave; each wave master floats its own boats on it, and two masters' boats differ
   only by D19's drift, never the wave.
 - **A resting boat's guard:** `Boat.SeaRisesAtMost` (4 m/s) snaps a resting boat into place when the sea rises faster.
-  The rogue's peak rises at 3.95 m/s alone and passes it with the sea's own waves on top: the guard must leave the
-  sources' water out (or rise to 6 m/s).
+  The rogue's peak rises at 3.95 m/s alone and passes it with the sea's own waves on top: the guard leaves the
+  sources' water out (built: `Boat.Ride` takes the sources' rise since the last step off the jump it judges).
 
 ## The patches (D38)
 
@@ -81,9 +82,9 @@ the heel.
 
 - **Rows that exist:** the 5e rules' `wave` and `flood` spells (water on the chemistry cells: a wall that douses fire,
   soaks, shoves light things, fills low cells; counted, no draw).
-- **New:** a `rogue` block in the game's own `strikes.json` (`reach` 300, `length` 80, `height` 4.5, `startRadius`
-  220, `ringLengths` 2, `sectorDegrees` 20, `focusRadius` 24, `fadeSeconds` 60, `endsBelow` 0.05, `breaksOver` 0.3,
-  `shallowShare` 0.1). Nothing in the piece changes.
+- **New:** a `rogue` block in the game's own `strikes.json` (`reach` 300, `length` 80, `height` 4.85, `startRadius`
+  220, `ringLengths` 2, `sectorDegrees` 20, `taperDegrees` 5, `focusRadius` 24, `fadeSeconds` 60, `riseSeconds` 6,
+  `endsBelow` 0.05, `breaksOver` 0.3, `shallowShare` 0.1), and `wave.shallowShare` 0.1 for the meteor's ring. Nothing in the piece changes.
 - **Later, with the valley isle's cells in play:** where the rogue's crest reaches a shore of cells, the host hands
   the core the 5e `flood` at those cells, its power by the height there. Asked below.
 
@@ -117,12 +118,34 @@ sea, and is drawn on the sea's own mesh. Measured with `bench.mjs` on a build, t
    and the rogue breaking where they meet.
 5. **Two players** (`make/net.mjs ... rogue`): *Done when* both logs carry the same heights at the same ticks.
 
-## Questions for the user
+## As built (X23, measured 2026-11-30 on the Mac)
 
-1. **Where does it stand up?** It rises 220 m beyond where you aim and runs in to peak there (you see it coming, and
-   so does the target), or it rises where you aim and runs away from you? *Recommended: in to the aim,* as a real
-   rogue wave gathers.
-2. **How big?** 9 m from trough to crest at its peak (twice a gale's sea; it rises just under the speed a resting
-   boat's guard allows), or a storm's 15 m? *Recommended: 9 m* to start, tuned in `strikes.json` after it is played.
-3. **On land?** Should it run up onto an island's cells as a flood (dousing fires, shoving things, leaving water), or
-   die in the shallows? *Recommended: die in the shallows now;* the flood when the valley isle's cells are in play.
+- **The sums** (`RogueWaveTests`): crests 11.18 m/s, the group 5.59 m/s, a period of 7.16 s; it rises 3.2 m from
+  trough to crest 220 m beyond the aim, stands 9.0 m at the aim (its crest 4.85 m) 39.4 s after the cast, 3.6 m
+  100 m past and 1.1 m 300 m past, and is gone 205 s after the cast. Steepest 0.38 at the aim (it breaks there),
+  0.10 as it rises and 0.09 150 m past (it does not). The sector: nothing past 20 degrees off its line, all of it
+  within 15. The shader's sums draw what the hulls feel to 1.2 mm. The meteor's ring golden is unchanged.
+- **In play** (`tools/measure/meteor/rogue.mjs`, a 1.9 m sea, the ship beam-on at the aim, the raft 60 m beyond her):
+  the wave under her 9.05 m from trough to crest, its crest at her 39.3 s after the cast; she rose and fell 8.2 to
+  8.8 m (three runs), heeled 14 to 25 degrees and took 1.3, 5.3 and 51 m3 of water over her rail (by the roll's phase
+  when the crest came); its breaking crest came aboard three or four times, soaking 8,800 to 10,400 of her patches
+  and putting out 90 to 160 burning ones (the fire went on where the crest did not reach). The raft rose and fell
+  4.1 to 5.0 m on its 5.3 to 5.8 m there (78 to 90 percent: she lags it a little) and leaned 13 to 15 degrees.
+  A meteor dropped into its path: the heights add (to 1 mm, float sums), and it breaks where the ring meets it while
+  the rogue alone there stands 0.15 to 0.19 steep, under its 0.3.
+- **Two players** (`net.mjs ... rogue`): both copies raised the same wave from the one `Charm` message and logged the
+  same heights to the micrometre, with the meteor's ring where they meet.
+- **Not built:** the roar; the lightning's and the iceberg's charms (X24, X25). The ship's crest aboard is on the
+  keeper alone, every half second, at seven stations a side.
+
+## Decided (the user, 2026-11-30)
+
+1. **Where it stands up:** it rises beyond the aim and runs in, peaking at the aim about 40 s later (39.4 s). Its reach
+   is 300 m.
+2. **How big:** 9 m from trough to crest at the aim. Built, its crests are set to meet there in step with the group's
+   middle (as a rogue gathers), so the crest at the aim is the rules' `height` (4.85 m) over the sea and the trough
+   before it 4.15 m under: 9.0 m from trough to crest (`RogueWaveTests`).
+3. **On land:** no flood for now. It dies in the shallows (under a tenth of its length, 8 m, its height is taken down
+   with the depth, to nothing at the shore), and a focus on land raises no wave.
+4. **Another crew's boat:** all charms can hurt any crew's boat, even with D24's player-harm switch off
+   (`README.md`).

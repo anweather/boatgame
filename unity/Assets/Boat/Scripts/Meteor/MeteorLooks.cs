@@ -29,6 +29,19 @@ public static class MeteorLooks
         }
     }
 
+    public static Material WaveCharmMaterial
+    {
+        get
+        {
+            if (waveCharm != null) return waveCharm;
+            waveCharm = new Material(Flame) { name = "Wave charm", hideFlags = HideFlags.DontSave };
+            waveCharm.SetColor("_Tint", new Color(0.2f, 0.55f, 1f, 1f));
+            return waveCharm;
+        }
+    }
+
+    static Material waveCharm;
+
     static Material Smoke => smoke != null ? smoke : smoke = new Material(Named(false)) { name = "Meteor steam", hideFlags = HideFlags.DontSave };
 
     public static GameObject Rock(Transform under)

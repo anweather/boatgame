@@ -138,7 +138,7 @@ public class NetMeteorTest : MonoBehaviour
         }
         if (step == 25 && t > 38.5)
         {
-            var c = CharmHands.Held(1) as MeteorCharm;
+            var c = CharmHands.Held(1) as SpellCharm;
             Debug.Log($"NET METEOR CHARM {who} cast {(c != null ? c.Casts : -1)} from the charm");
             Picture(who + "-charm-cast.png");
             step = 26;

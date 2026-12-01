@@ -6,5 +6,6 @@
   "blow": { "perPush": 500, "edgeShare": 0.25 },
   "splash": { "height": 8, "seconds": 2.5 },
   "steam": { "level": 2, "seconds": 20 },
-  "wave": { "height": 1.2, "length": 12, "ringLengths": 1.5, "fadeSeconds": 40, "endsBelow": 0.02, "boatShare": 0.5 }
+  "wave": { "height": 1.2, "length": 12, "ringLengths": 1.5, "fadeSeconds": 40, "endsBelow": 0.02, "boatShare": 0.5, "shallowShare": 0.1 },
+  "rogue": { "reach": 300, "length": 80, "height": 4.85, "startRadius": 220, "ringLengths": 2, "sectorDegrees": 20, "taperDegrees": 5, "focusRadius": 24, "fadeSeconds": 60, "riseSeconds": 6, "endsBelow": 0.05, "breaksOver": 0.3, "shallowShare": 0.1 }
 }

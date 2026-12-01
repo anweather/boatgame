@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 
-// The numbers of a meteor's strike past the chemistry cells (D41), read from strikes.json beside the chemistry rules (StreamingAssets/Chemistry): how far a cast reaches, the burst's heat and blow on a boat's patches, the splash, the steam and the ring wave in the sea (a smaller ring from a boat struck, boatShare of a sea hit's height). Every number is the file's: one missing, one the rules do not know, or one out of its range is a fault. The meteor's own numbers (its radius, power, push and fall) are the spell's, in the chemistry rules (StrikeSpell).
+// The numbers of a meteor's strike past the chemistry cells (D41) and of the rogue wave (X23, rogue: its reach, its group's length, peak height, start, depth, sector and its tapered sides, focus, fade, rise, end, the steepness it breaks over and the depth, as a share of its length, under which the shallows take it down; wave.shallowShare the same for the meteor's ring), read from strikes.json beside the chemistry rules (StreamingAssets/Chemistry): how far a cast reaches, the burst's heat and blow on a boat's patches, the splash, the steam and the ring wave in the sea (a smaller ring from a boat struck, boatShare of a sea hit's height). Every number is the file's: one missing, one the rules do not know, or one out of its range is a fault. The meteor's own numbers (its radius, power, push and fall) are the spell's, in the chemistry rules (StrikeSpell).
 public sealed class StrikeRules
 {
     public const string FileName = "strikes.json";
@@ -24,6 +24,20 @@ public sealed class StrikeRules
     public double WaveFadeSeconds { get; private set; }
     public double WaveEndsBelow { get; private set; }
     public double WaveBoatShare { get; private set; }
+    public double WaveShallowShare { get; private set; }
+    public double RogueReach { get; private set; }
+    public double RogueLength { get; private set; }
+    public double RogueHeight { get; private set; }
+    public double RogueStartRadius { get; private set; }
+    public double RogueRingLengths { get; private set; }
+    public double RogueSectorDegrees { get; private set; }
+    public double RogueTaperDegrees { get; private set; }
+    public double RogueFocusRadius { get; private set; }
+    public double RogueFadeSeconds { get; private set; }
+    public double RogueRiseSeconds { get; private set; }
+    public double RogueEndsBelow { get; private set; }
+    public double RogueBreaksOver { get; private set; }
+    public double RogueShallowShare { get; private set; }
 
     sealed class Row
     {
@@ -51,6 +65,20 @@ public sealed class StrikeRules
         new Row { Path = "wave.fadeSeconds", Least = 0.1, Most = 36000, Put = (r, v) => r.WaveFadeSeconds = v },
         new Row { Path = "wave.endsBelow", Least = 0.000001, Most = 100, Put = (r, v) => r.WaveEndsBelow = v },
         new Row { Path = "wave.boatShare", Least = 0, Most = 1, Put = (r, v) => r.WaveBoatShare = v },
+        new Row { Path = "wave.shallowShare", Least = 0, Most = 1, Put = (r, v) => r.WaveShallowShare = v },
+        new Row { Path = "rogue.reach", Least = 1, Most = 10000, Put = (r, v) => r.RogueReach = v },
+        new Row { Path = "rogue.length", Least = 0.5, Most = 1000, Put = (r, v) => r.RogueLength = v },
+        new Row { Path = "rogue.height", Least = 0, Most = 100, Put = (r, v) => r.RogueHeight = v },
+        new Row { Path = "rogue.startRadius", Least = 1, Most = 10000, Put = (r, v) => r.RogueStartRadius = v },
+        new Row { Path = "rogue.ringLengths", Least = 0.25, Most = 20, Put = (r, v) => r.RogueRingLengths = v },
+        new Row { Path = "rogue.sectorDegrees", Least = 1, Most = 80, Put = (r, v) => r.RogueSectorDegrees = v },
+        new Row { Path = "rogue.taperDegrees", Least = 0, Most = 80, Put = (r, v) => r.RogueTaperDegrees = v },
+        new Row { Path = "rogue.focusRadius", Least = 1, Most = 1000, Put = (r, v) => r.RogueFocusRadius = v },
+        new Row { Path = "rogue.fadeSeconds", Least = 0.1, Most = 36000, Put = (r, v) => r.RogueFadeSeconds = v },
+        new Row { Path = "rogue.riseSeconds", Least = 0, Most = 600, Put = (r, v) => r.RogueRiseSeconds = v },
+        new Row { Path = "rogue.endsBelow", Least = 0.000001, Most = 100, Put = (r, v) => r.RogueEndsBelow = v },
+        new Row { Path = "rogue.breaksOver", Least = 0.01, Most = 2, Put = (r, v) => r.RogueBreaksOver = v },
+        new Row { Path = "rogue.shallowShare", Least = 0, Most = 1, Put = (r, v) => r.RogueShallowShare = v },
     };
 
     public static IEnumerable<string> Names

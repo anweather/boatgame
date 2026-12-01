@@ -38,7 +38,7 @@ public interface ISharedWorld
     void Deed(int deed, float hour, Vector2 place);
     void Door(Vector2 city, int doorway, bool open, int under);
     void DoorSwung(Vector2 city, int doorway, bool open, int under);
-    void Meteor(Vector3 from, Vector3 aim, long tick, int landedOn, ulong boat);
+    void Charm(int kind, Vector3 from, Vector3 aim, long tick, int landedOn, ulong boat);
 }
 
 public interface ISharedDoors
@@ -88,7 +88,7 @@ public sealed class Alone : ISharedWorld
     public void Deed(int deed, float hour, Vector2 place) { }
     public void Door(Vector2 city, int doorway, bool open, int under) { }
     public void DoorSwung(Vector2 city, int doorway, bool open, int under) { }
-    public void Meteor(Vector3 from, Vector3 aim, long tick, int landedOn, ulong boat) { }
+    public void Charm(int kind, Vector3 from, Vector3 aim, long tick, int landedOn, ulong boat) { }
 }
 
 public static class Shared
@@ -135,4 +135,12 @@ public static class Shared
 
     public static System.Func<int> IslandsHere;
     public static System.Action<int> IslandsFollow;
+}
+
+public enum CharmKind
+{
+    Meteor,
+    Wave,
+    Lightning,
+    Iceberg,
 }

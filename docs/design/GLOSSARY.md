@@ -1348,6 +1348,11 @@ and the sailing word follows once in brackets.
   water carries that wave's energy (half its crests' speed), lower the farther it has gone and fading, until it is
   under 2 cm. Not a wave of the **wave set**: it is added to the sea where it runs and is gone after it.
 
+**Rogue wave** (a charm's), its **focus**
+: A wave raised by the **wave charm** (X23): a **wave group** 9 m from trough to crest at its focus, where it was aimed
+  (up to 300 m off), rising on an arc 220 m beyond the focus and running in to stand up there about 40 s after the
+  cast, its top breaking, then running out past it toward the caster, lower and fading. It dies in the shallows.
+
 **River**
 : Water from an island's high ground to the sea, its bed cut a little into the ground (D35); where it falls, a
   gorge.
@@ -1780,6 +1785,11 @@ and the sailing word follows once in brackets.
   just drawn back, drying back to pale over a minute or so behind the
   water's edge (B94). For looks only.
 
+**Wave charm**
+: A small glowing blue stone a hand holds to raise a **rogue wave** (X23), held and cast as the **meteor charm** is:
+  its ring, 24 m across, shows the focus where the wave will stand up (grey over land, where none rises). Off the
+  wave's peg of a **charm shelf**.
+
 **Wave master**
 : The machine whose sums count for a domain's sea and its boats (D19): far apart, each player's own; together,
   one picked by a fixed rule (the host if among them, else the lowest player number). When two domains meet, the
@@ -1787,8 +1797,8 @@ and the sailing word follows once in brackets.
 
 **Wave group**
 : A few big waves travelling together. A rogue wave is one placed where seas
-  cross (D12; not built). Proposed (X23, `spells/rogue-wave.md`): the meteor's ring wave and a charm's **rogue wave**
-  are both a wave group on a ring, the meteor's running out from its middle, the rogue's running in to its
+  cross (D12; not built). Built in X23 (`spells/rogue-wave.md`, `WaveGroup`): the meteor's ring wave and a charm's
+  **rogue wave** are both a wave group on a ring, the meteor's running out from its middle, the rogue's running in to its
   **focus**, standing up there and running out past it; where two meet their heights add.
 
 **Wave set**
