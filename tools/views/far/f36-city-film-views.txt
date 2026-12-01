@@ -1,0 +1,35 @@
+# F36: the far view out to sea from the bone city (Mawas, seed 13), filmed at 60 frames a second of the game's time for
+# 5 s, each frame a PNG (png=1, so a faint stripe is not lost to the JPEG): from the quay (3.2 m), from 8 m over the
+# waterfront 150 m back along the quay (the wall) and from 30 m over the quay's end; at noon and at dusk, in the city's
+# own weather and in fair air; held still, turning (turn=<deg/s>) and walking (fly=1.4). Measured by
+# node tools/views/stripes.mjs <film folder>... Run in the city's scene:
+# node tools/views/views.mjs tools/views/far/f36-city-film-views.txt <folder> --game -city [--size 1920x1080]
+# name  hour  place  yaw  pitch  fov  weather  with  near
+f36-quay-noon         12    quay:-20,3.2   out      0   60   png=1,film=5                                     -   -
+f36-quay-noon-turn    12    quay:-20,3.2   out-30   0   60   png=1,film=5,turn=12                             -   -
+f36-quay-noon-walk    12    quay:-20,3.2   out      0   60   png=1,film=5,fly=1.4                             -   -
+f36-quay-noon-fair    12    quay:-20,3.2   out      0   60   fog=0,humidity=0.3,overcast=0,png=1,film=5       -   -
+f36-quay-dusk         18    quay:-20,3.2   out      0   60   png=1,film=5                                     -   -
+f36-quay-dusk-turn    18    quay:-20,3.2   out-30   0   60   png=1,film=5,turn=12                             -   -
+f36-wall-noon         12    quay:-150,8    out      0   60   png=1,film=5                                     -   -
+f36-wall-noon-turn    12    quay:-150,8    out-30   0   60   png=1,film=5,turn=12                             -   -
+f36-wall-dusk         18    quay:-150,8    out      0   60   png=1,film=5                                     -   -
+f36-high-noon         12    quay:0,30      out      -2  60   png=1,film=5                                     -   -
+f36-high-noon-turn    12    quay:0,30      out-30   -2  60   png=1,film=5,turn=12                             -   -
+f36-high-noon-fair    12    quay:0,30      out      -2  60   fog=0,humidity=0.3,overcast=0,png=1,film=5       -   -
+f36-high-dusk         18    quay:0,30      out      -2  60   png=1,film=5                                     -   -
+# Flown 30 m over the quay's end and over the wall (the user, 2026-11-30: "try flying up 30m or so to see the lines
+# more"): held still, turning slowly (turn=6) and drifting sideways (slide=<m/s>), at noon and dusk, and in a damp haze.
+f36-fly-quay-noon         12    quay:0,30      out      -1  60   as=flown,png=1,film=5                                    -   -
+f36-fly-quay-noon-turn    12    quay:0,30      out-15   -1  60   as=flown,png=1,film=5,turn=6                             -   -
+f36-fly-quay-noon-slide   12    quay:0,30      out      -1  60   as=flown,png=1,film=5,slide=5                            -   -
+f36-fly-quay-dusk         18    quay:0,30      out      -1  60   as=flown,png=1,film=5                                    -   -
+f36-fly-quay-dusk-turn    18    quay:0,30      out-15   -1  60   as=flown,png=1,film=5,turn=6                             -   -
+f36-fly-quay-dusk-slide   18    quay:0,30      out      -1  60   as=flown,png=1,film=5,slide=5                            -   -
+f36-fly-wall-noon         12    quay:-150,30   out      -1  60   as=flown,png=1,film=5                                    -   -
+f36-fly-wall-noon-slide   12    quay:-150,30   out      -1  60   as=flown,png=1,film=5,slide=5                            -   -
+f36-fly-wall-dusk         18    quay:-150,30   out      -1  60   as=flown,png=1,film=5                                    -   -
+f36-fly-quay-noon-haze    12    quay:0,30      out      -1  60   humidity=0.85,overcast=0.2,as=flown,png=1,film=5         -   -
+# The fog wall's ragged top (F36's cause), before and after: from 30 m over the quay's end and on the quay, still, 2 s.
+f36-wall-30m              12    quay:0,30      out      -1  60   as=flown,png=1,film=2                                    -   -
+f36-wall-quay             12    quay:-20,3.2   out      0   60   as=flown,png=1,film=2                                    -   -

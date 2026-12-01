@@ -196,10 +196,12 @@ public partial class Sky
             int k = i % WallWays;
             float a = k * Mathf.PI * 2f / WallWays, r = Mathf.Max(wallFarShown[k], 30f), thick = wallThickShown[k];
             var p = new Vector3(eye.x + Mathf.Sin(a) * r, level, eye.z + Mathf.Cos(a) * r);
-            float high = WallHigh * (0.6f + 0.4f * Mathf.Clamp01(thick)) * (1f + 0.18f * Mathf.Sin(a * 3f + seed) + 0.1f * Mathf.Sin(a * 7f + seed * 0.37f));
+            float rolling = WallHigh * (0.6f + 0.4f * Mathf.Clamp01(thick)) * (1f + 0.18f * Mathf.Sin(a * 3f + seed) + 0.1f * Mathf.Sin(a * 7f + seed * 0.37f));
+            float ragged = FogWallLook.Ragged(wallFarShown[k], eye.y - level, rolling);
+            float high = Mathf.Lerp(WallHigh, rolling, ragged);
             wallPoints[i * 2] = p + Vector3.up * WallLow;
             wallPoints[i * 2 + 1] = p + Vector3.up * high;
-            var c = new Color(1f, 1f, 1f, SideFaded(wallThickShown, wallFarShown, k) * (1f - FogLook));
+            var c = new Color(ragged, 1f, 1f, SideFaded(wallThickShown, wallFarShown, k) * (1f - FogLook));
             wallColors[i * 2] = c;
             wallColors[i * 2 + 1] = c;
         }

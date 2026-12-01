@@ -229,6 +229,7 @@
     <GameModuleFile Include="$(Game)Sea/PaceSettings.cs"                                Module="sky" />
     <GameModuleFile Include="$(Game)Sea/SeaWeather.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sea/SkyFigures.cs"                                  Module="sky" />
+    <GameModuleFile Include="$(Game)Sea/FogWallLook.cs"                                 Module="sky" />
     <GameModuleFile Include="$(Game)Sea/StartingWind.cs"                                Module="sky" />
     <GameModuleFile Include="$(Game)Sea/Storms.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sea/WeatherAhead.cs"                                Module="sky" />

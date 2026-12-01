@@ -1,0 +1,9 @@
+# F36: a fog bank seen from the sea (its grey wall, Sky's FogWall), before and after its ragged top was kept to walls well off the eye:
+# from the dock's raft deck and 300 m out at eye height, toward the island and away, at 11 and at dusk.
+# node tools/views/views.mjs tools/views/far/f36-fog-bank-views.txt <folder>
+# name  hour  place  yaw  pitch  fov  weather  with  near
+f36-bank-deck        11    deck           in    0   60   fog=0.6    -   -
+f36-bank-sea-in      11    sea:300,1.7    in    0   60   fog=0.6    -   -
+f36-bank-sea-out     11    sea:300,1.7    out   0   60   fog=0.3    -   -
+f36-bank-sea-dusk    17.9  sea:300,1.7    out   0   60   fog=0.3    -   -
+f36-bank-sea-30m     11    sea:300,30     in    -1  60   fog=0.6    -   -

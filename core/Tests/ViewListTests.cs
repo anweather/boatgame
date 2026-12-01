@@ -16,7 +16,7 @@ public class ViewListTests
     [Test]
     public void EveryViewsFileReads()
     {
-        foreach (var name in new[] { "check/golden-views.txt", "views/far/horizon-views.txt", "views/near/near-views.txt", "views/far/f32-film-views.txt", "views/far/f33-height-views.txt", "views/near/l13-views.txt", "views/sky/f37-flying-views.txt", "measure/land/survey-views.txt" })
+        foreach (var name in new[] { "check/golden-views.txt", "views/far/horizon-views.txt", "views/near/near-views.txt", "views/far/f32-film-views.txt", "views/far/f33-height-views.txt", "views/near/l13-views.txt", "views/sky/f37-flying-views.txt", "views/far/f36-fog-bank-views.txt", "measure/land/survey-views.txt" })
         {
             var file = Path.Combine(Repo(), "tools", name);
             if (!File.Exists(file)) continue;
@@ -112,5 +112,29 @@ public class ViewListTests
         Assert.Throws<System.FormatException>(() => ViewList.Parse("a 12 sea:300,2 out 0 60 - boat -"));
         Assert.Throws<System.FormatException>(() => ViewList.Parse("a noon sea:300,2 out 0 60 - - -"));
         Assert.Throws<System.FormatException>(() => ViewList.Parse("a 12 sea:300,2 out 0 60 storm=12 - -"));
+    }
+
+    [Test]
+    public void TheCitysFilmsReadAtItsQuay()
+    {
+        var views = ViewList.Parse(File.ReadAllText(Path.Combine(Repo(), "tools", "views", "far", "f36-city-film-views.txt")));
+        Assert.That(views, Is.Not.Empty);
+        Assert.That(views.All(v => v.place.StartsWith("quay:") && v.Films), Is.True);
+        Assert.That(views.Select(v => v.name).Distinct().Count(), Is.EqualTo(views.Count));
+    }
+
+    [Test]
+    public void AFilmTurnsAndKeepsItsFramesWhole()
+    {
+        var v = ViewList.Parse("f36-turn 12 quay:-20,3.2 out-30 0 60 png=1,film=5,turn=12 - -").Single();
+        Assert.That(v.TurnedBy(0), Is.EqualTo(0f));
+        Assert.That(v.TurnedBy(300), Is.EqualTo(60f).Within(0.001f));
+        Assert.That(v.FilmFrame(7), Is.EqualTo("f0007.png"));
+        var plain = ViewList.Parse("one 12 sea:300,2 out 0 60 film=2 - -").Single();
+        Assert.That(plain.TurnedBy(60), Is.EqualTo(0f));
+        Assert.That(plain.FilmFrame(7), Is.EqualTo("f0007.jpg"));
+        var slid = ViewList.Parse("f36-slide 12 quay:0,30 0 0 60 film=5,slide=10 - -").Single().FlownIn(60, 0f);
+        Assert.That(slid.x, Is.EqualTo(10f).Within(0.001f));
+        Assert.That(slid.z, Is.EqualTo(0f).Within(0.001f));
     }
 }

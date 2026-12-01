@@ -8,11 +8,11 @@ import { release as unlock, take as lock } from '../lib/lock.mjs';
 import { waitForEditors } from '../lib/beside.mjs';
 import { views as parseViews } from '../lib/views.mjs';
 
-const usage = `node tools/views/views.mjs <views file> <folder> [--editor] [--only a,b] [--keep] [--game <arg>]...
+const usage = `node tools/views/views.mjs <views file> <folder> [--editor] [--only a,b] [--keep] [--size WxH] [--game <arg>]...
     the build (node tools/make/build.mjs first) takes each view's picture into <folder> as <view>.png (1280x720), and
     views.txt says where each was taken from and how long it took; --editor takes them in the open Editor's Play
     mode instead, by the same code (ViewTaker); --only takes the views named; --keep leaves the folder's other files;
-    --game passes an argument to the build (--game -made-islands: the island maker's islands, I07)
+    --game passes an argument to the build (--game -made-islands: the island maker's islands, I07); --size another window, the pictures still scaled to 1280x720 (F36)
 node tools/views/views.mjs compare <folder a> <folder b> [out]
     each picture of b beside a by region (the golden views' sums, tools/check/golden.py, the horizon from pictures.json; the
     limits times the view's loose=): a line a picture, compare.json and the pictures side by side in out; exits 1 when any moved
@@ -48,7 +48,7 @@ export function notTaken(folder, asked) {
   return missingViews(asked, listed, said, (f) => existsSync(path.join(folder, f)));
 }
 
-export async function takeViews(file, folder, { editor: inEditor = false, only = null, keep = false, timeoutMinutes = 40, before = null, game = [] } = {}) {
+export async function takeViews(file, folder, { editor: inEditor = false, only = null, keep = false, timeoutMinutes = 40, before = null, game = [], size = [width, height] } = {}) {
   const out = path.resolve(folder);
   if (!keep) rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
@@ -56,13 +56,13 @@ export async function takeViews(file, folder, { editor: inEditor = false, only =
   writeFileSync(list, onlyText(readFileSync(file, 'utf8'), only));
   await lock('views.mjs');
   try {
-    return await takeLocked(list, out, { inEditor, timeoutMinutes, before, game });
+    return await takeLocked(list, out, { inEditor, timeoutMinutes, before, game, size });
   } finally {
     unlock();
   }
 }
 
-async function takeLocked(list, out, { inEditor, timeoutMinutes, before, game = [] }) {
+async function takeLocked(list, out, { inEditor, timeoutMinutes, before, game = [], size = [width, height] }) {
   const began = Date.now();
   if (inEditor) {
     const editor = await import('../lib/editor.mjs');
@@ -80,7 +80,7 @@ async function takeLocked(list, out, { inEditor, timeoutMinutes, before, game = 
   } else {
     if (!existsSync(here.game)) throw new Error('no build: node tools/make/build.mjs first');
     await waitForEditors();
-    const code = await runGame(['-screen-width', String(width), '-screen-height', String(height), '-screen-fullscreen', '0', '-aboard', '-detail', String(detailMeant), '-views', list, out, '-logFile', path.join(out, 'game.log'), ...game], { timeoutSeconds: timeoutMinutes * 60 });
+    const code = await runGame(['-screen-width', String(size[0]), '-screen-height', String(size[1]), '-screen-fullscreen', '0', '-aboard', '-detail', String(detailMeant), '-views', list, out, '-logFile', path.join(out, 'game.log'), ...game], { timeoutSeconds: timeoutMinutes * 60 });
     stopGames();
     if (code !== 0) console.log(`the game ended with ${code}`);
   }
@@ -127,7 +127,7 @@ export function filmsOf(folder) {
   const made = [];
   for (const dir of readdirSync(folder).filter((f) => f.endsWith('-film'))) {
     const mp4 = path.join(folder, `${dir}.mp4`);
-    const f = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '60', '-i', path.join(folder, dir, 'f%04d.jpg'), '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', mp4], { encoding: 'utf8' });
+    const f = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '60', '-i', path.join(folder, dir, existsSync(path.join(folder, dir, 'f0000.png')) ? 'f%04d.png' : 'f%04d.jpg'), '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', mp4], { encoding: 'utf8' });
     made.push(f.status === 0 ? `${mp4}: the film at 60 frames a second` : `${dir}: no film made (${(f.stderr || f.error?.message || '').trim()})`);
   }
   return made;
@@ -156,9 +156,9 @@ async function main() {
   }
   if (args.length < 2 || args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(args.length < 2 ? 1 : 0); }
   const flag = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : null; };
-  const plain = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--only' && args[i - 1] !== '--game');
+  const plain = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--only' && args[i - 1] !== '--game' && args[i - 1] !== '--size');
   const game = args.flatMap((a, i) => (args[i - 1] === '--game' ? [a] : []));
-  const r = await takeViews(path.resolve(plain[0]), plain[1], { editor: args.includes('--editor'), only: flag('--only')?.split(','), keep: args.includes('--keep'), game });
+  const r = await takeViews(path.resolve(plain[0]), plain[1], { editor: args.includes('--editor'), only: flag('--only')?.split(','), keep: args.includes('--keep'), game, size: flag('--size')?.split('x').map(Number) });
   process.stdout.write(r.said);
   for (const film of filmsOf(r.folder)) console.log(film);
   const missing = notTaken(r.folder, r.asked);
