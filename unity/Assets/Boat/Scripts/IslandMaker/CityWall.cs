@@ -154,6 +154,7 @@ public static class CityWalls
     public const float PastNear = 60f, PastReach = 150f, PastLongest = 400f, PastFromEnd = 8f, PastRunClear = 1.5f, PastShoreCost = 8f;
     public const int PastTakeMost = 4;
     public const float TurretShare = 1.5f;
+    public const int SuburbHomes = 4;
     public const float WatchEvery = 150f, WatchClear = 40f, WatchSearch = 30f, WatchFallMost = 2f, WatchStreetClear = 1f, WatchSample = 1f, WatchStraight = 6f, WatchBend = 10f;
     public const float CliffBack = 2f, CliffBackMost = 12f;
     public const float MainClose = 10f, OutsideClear = 1f, FitMost = 6f, CutSlack = 1.5f, MainReach = 30f, MainShare = 0.25f, BeyondReach = 20f, HugSlack = 2f, HugShare = 0.5f, GateFromEnd = 20f, GateInReach = 40f, GateOut = 30f, GatePathReach = 150f, GateTurnCost = 200f, GateSteepCost = 500f;
@@ -1411,6 +1412,35 @@ public static class CityWalls
         if (plan.shipyard != null && FromPlot(plan.shipyard, p) < WaterfrontClear) return true;
         return false;
     }
+
+    public static int Suburbs(CityWall wall, CityPlan plan)
+    {
+        if (!wall.Stands) return 0;
+        var lying = new List<CityPlot>();
+        foreach (var q in plan.plots)
+            if (!wall.outside.Contains(q) && !wall.Inside(q.at) && !NearTheLine(wall, q)) lying.Add(q);
+        foreach (var q in plan.open)
+            if (!wall.outside.Contains(q) && !wall.Inside(q.at) && !NearTheLine(wall, q)) lying.Add(q);
+        var group = new int[lying.Count];
+        for (int i = 0; i < group.Length; i++) group[i] = i;
+        int Root(int i) => group[i] == i ? i : group[i] = Root(group[i]);
+        for (int i = 0; i < lying.Count; i++)
+            for (int j = i + 1; j < lying.Count; j++)
+                if ((lying[i].at - lying[j].at).magnitude <= Close) group[Root(i)] = Root(j);
+        var homes = new Dictionary<int, int>();
+        for (int i = 0; i < lying.Count; i++)
+            if (lying[i].type.role == BuildingRole.House || lying[i].type.role == BuildingRole.PoorHouse)
+                homes[Root(i)] = (homes.TryGetValue(Root(i), out int n) ? n : 0) + 1;
+        var kept = new List<CityPlot>();
+        for (int i = 0; i < lying.Count; i++)
+            if (homes.TryGetValue(Root(i), out int n) && n >= SuburbHomes) kept.Add(lying[i]);
+        foreach (var q in kept) wall.outside.Add(q);
+        foreach (var a in plan.areas)
+            if (!wall.outsideAreas.Contains(a) && !wall.Inside(a.at) && kept.Exists(q => (q.at - a.at).magnitude <= Close + Mathf.Max(a.width, a.depth))) wall.outsideAreas.Add(a);
+        return kept.Count;
+    }
+
+    static bool NearTheLine(CityWall wall, CityPlot plot) => wall.Nearest(plot.at) <= Mathf.Max(plot.width, plot.depth) + wall.style.Inner + wall.style.clear + BeyondReach;
 
     public static bool Crowds(CityWall wall, CityPlot plot)
     {

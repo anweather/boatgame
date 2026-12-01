@@ -243,6 +243,7 @@ public static class CityLayouts
     {
         var plan = w.plan;
         if (plan.wall == null || !plan.wall.Stands) return 0;
+        plan.suburbs = CityWalls.Suburbs(plan.wall, plan);
         foreach (var q in plan.open.ToArray())
             if (CityWalls.Crowds(plan.wall, q))
             {

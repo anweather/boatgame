@@ -364,8 +364,13 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   long tests; each is mended in the plan at those widths (two tests held an old plan's number and were restated, below):
   the main road that reaches the great building keeps its end there through `CityJoins.Mend` (`ReachesTheGreat`: Mawas's
   San Street was cut back 10 m to mitre with Ril Street and its rib hall fronted no street); a dead end the mend stretched
-  past `DeadEndMost` is cut back to it at its free end (`DeadEndsHeld`, after `Mend`: Mawas's Toki Lane, 120.15 m); a play
-  green the wall leaves outside, neither inside nor outlying, goes with its homes (`OffTheWall`: Mawas's west row);
+  past `DeadEndMost` is cut back to it at its free end (`DeadEndsHeld`, after `Mend`: Mawas's Toki Lane, 120.15 m); a row of
+  homes the wall leaves outside, apart from its line and from the main ground, is a **suburb** (C99, the user: "Mawas's west row
+  STAYS OUTSIDE the wall as a suburb and keeps its play green"): `CityWalls.Suburbs`, first in `OffTheWall`, counts as outlying
+  (`wall.outside`, `outsideAreas`) every plot and open plot outside the wall and more than its room and `BeyondReach` off its
+  line, in a group (within `Close` of each other) of `SuburbHomes` (4) homes or more, and every area within `Close` of one,
+  so its homes stay where the plan laid them and its green is kept (`plan.suburbs`; Mawas's west row: greens 5 to 6, homes
+  outside 7 to 43);
   a wall's end carried to the shore takes no way whose last stretch runs along the water (`CityWalls.AlongTheShore`, the
   test's own measure: within `ShoreClear` of the water a metre must close on it by `ShoreFall`), trying the next cheapest,
   then the terraces, then a cliff top ("every way runs along the shore": Rik's south-west end, which went 62 m down four
