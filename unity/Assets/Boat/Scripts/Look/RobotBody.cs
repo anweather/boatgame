@@ -35,6 +35,7 @@ public class RobotBody : MonoBehaviour
     // leans into a stroke (degrees), and how much higher it rides stroking (m).
     const float StrokeSeconds = 1.3f, TreadSeconds = 2.2f, ReachOut = 0.55f, Sweep = 0.45f, Kick = 0.4f, Lean = 58f, Lift = 0.3f;
     readonly Transform[] upperArm = new Transform[2], lowerArm = new Transform[2], hand = new Transform[2];
+    readonly Transform[] middle = new Transform[2], index = new Transform[2], little = new Transform[2];
     readonly Transform[] upperLeg = new Transform[2], lowerLeg = new Transform[2], foot = new Transform[2];
     float pace, stride, back;
 
@@ -84,6 +85,9 @@ public class RobotBody : MonoBehaviour
             upperArm[i] = animator.GetBoneTransform(left ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm);
             lowerArm[i] = animator.GetBoneTransform(left ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm);
             hand[i] = animator.GetBoneTransform(left ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand);
+            middle[i] = animator.GetBoneTransform(left ? HumanBodyBones.LeftMiddleProximal : HumanBodyBones.RightMiddleProximal);
+            index[i] = animator.GetBoneTransform(left ? HumanBodyBones.LeftIndexProximal : HumanBodyBones.RightIndexProximal);
+            little[i] = animator.GetBoneTransform(left ? HumanBodyBones.LeftLittleProximal : HumanBodyBones.RightLittleProximal);
             upperLeg[i] = animator.GetBoneTransform(left ? HumanBodyBones.LeftUpperLeg : HumanBodyBones.RightUpperLeg);
             lowerLeg[i] = animator.GetBoneTransform(left ? HumanBodyBones.LeftLowerLeg : HumanBodyBones.RightLowerLeg);
             foot[i] = animator.GetBoneTransform(left ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot);
@@ -334,6 +338,22 @@ public class RobotBody : MonoBehaviour
         : Arms.UpperArm + Arms.Forearm;
 
     public Vector3 HandAt(int i) => hand[i] != null ? hand[i].position : transform.position;
+
+    public Vector3 PalmAt(int i, out Vector3 facing)
+    {
+        var wrist = HandAt(i);
+        if (middle[i] == null || index[i] == null || little[i] == null)
+        {
+            facing = -transform.up;
+            return wrist;
+        }
+        var along = middle[i].position - wrist;
+        var across = index[i].position - little[i].position;
+        facing = (i == 0 ? -1f : 1f) * Vector3.Cross(along, across).normalized;
+        return wrist + along * PalmAlong;
+    }
+
+    public const float PalmAlong = 0.55f;
     bool laid = true, onEdge;
     Rest.Pose resting;
 

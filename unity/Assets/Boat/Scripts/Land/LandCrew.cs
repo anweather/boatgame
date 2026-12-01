@@ -19,6 +19,7 @@ public interface ILandCrew : IHere
     bool Holds(int hand);
     bool Down(int hand);
     bool Closed(int hand);
+    Vector3 Palm(int hand, out Vector3 facing);
     void Rested();
     void Strand(Vector3 where, float facing);
     void BoardAt(Component deck, Vector3 where);

@@ -46,7 +46,8 @@ this folder, the way the dock's bell is struck: look and close a hand.
   gets its own copy (`SpellCharm.InHand`); the shelf keeps its own. Each player takes hers on her own copy of the
   game, so two players can each hold a meteor charm. A charm has no collider and no body, so it moves nothing in the
   world's physics, and it is never saved.
-- **Holding it:** it stays in that hand while the hand is held. Opening the hand lays it under the hand on a deck
+- **Holding it:** it stays in that hand while the hand is held, seated in that hand's palm (`ILandCrew.Palm`, from the
+  body's own hand bones, `RobotBody.PalmAt`), so it moves with the hand. Opening the hand lays it under the hand on a deck
   or the ground, where looking at it and closing a free hand takes it again (no copy made); left there it fades after
   `CharmShelfPlan.LaidLasts` (2 minutes). Let go over the water it sinks and is gone. Either way the shelf has
   another. A handle or loose thing looked at wins the hand, as a handle wins over a bundle.

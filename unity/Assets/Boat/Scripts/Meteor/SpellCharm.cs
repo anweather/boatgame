@@ -1,10 +1,10 @@
 using UnityEngine;
 
-// A spell's charm (D41, X23, X24; D7: what a hand holds decides what it does, no new button): the meteor's, the big wave's or the lightning's, a small glowing stone (orange, blue or pale yellow), a copy taken off a charm shelf into a hand (CharmHands, X22), each player her own. It stays in that hand while the hand is held; opening the hand lays it under the hand on a deck or the ground, where it can be taken again and fades after a while, or over the water lets it sink, gone (CharmShelfPlan). Holding it, the place where the look meets the sea or the ground shows as a ring (MeteorAim; past the spell's reach, where it falls short): the meteor's the burst's size, where it will land; the wave's its focus, 24 m across, where it will stand up (grey over land, where no wave rises); the lightning's its striking distance, 60 m across, inside which the tallest thing takes the bolt. Closing the other, empty hand casts it there (Meteors.Cast, Meteors.CastWave, Lightnings.Cast), one at a time: the next meteor once the last has landed and half a second more, the next wave once the last has peaked, the next bolt once the last has struck. It has no collider and no body, so nothing in the world's physics moves for it. Not saved.
+// A spell's charm (D41, X23, X24; D7: what a hand holds decides what it does, no new button): the meteor's, the big wave's or the lightning's, a small glowing stone (orange, blue or pale yellow), a copy taken off a charm shelf into a hand (CharmHands, X22), each player her own. It stays in that hand while the hand is held, seated in its palm under the fingers (ILandCrew.Palm: the body's own hand, so it moves as the hand does); opening the hand lays it under the hand on a deck or the ground, where it can be taken again and fades after a while, or over the water lets it sink, gone (CharmShelfPlan). Holding it, the place where the look meets the sea or the ground shows as a ring (MeteorAim; past the spell's reach, where it falls short): the meteor's the burst's size, where it will land; the wave's its focus, 24 m across, where it will stand up (grey over land, where no wave rises); the lightning's its striking distance, 60 m across, inside which the tallest thing takes the bolt. Closing the other, empty hand casts it there (Meteors.Cast, Meteors.CastWave, Lightnings.Cast), one at a time: the next meteor once the last has landed and half a second more, the next wave once the last has peaked, the next bolt once the last has struck. It has no collider and no body, so nothing in the world's physics moves for it. Not saved.
 [DefaultExecutionOrder(1000)]
 public class SpellCharm : MonoBehaviour, ICharm
 {
-    public const float RingSteps = 48, RestSeconds = 0.5f;
+    public const float RingSteps = 48, RestSeconds = 0.5f, InPalm = CharmShelfPlan.StoneSize * 0.35f;
 
     public static int Made { get; private set; }
     public static SpellCharm Last { get; private set; }
@@ -104,7 +104,8 @@ public class SpellCharm : MonoBehaviour, ICharm
             LetGo(s);
             return;
         }
-        transform.SetPositionAndRotation(eyes.position + eyes.rotation * new Vector3(Hand == 0 ? -0.22f : 0.22f, -0.28f, 0.5f), eyes.rotation);
+        var palm = s.Palm(Hand, out var facing);
+        transform.SetPositionAndRotation(palm + facing * InPalm, eyes.rotation);
         Aim(eyes);
         int other = 1 - Hand;
         if (Aiming && s.Closed(other) && CharmHands.HandFree(s, other) && !CharmHands.LookingAtOne && Ready) Cast(eyes.position);

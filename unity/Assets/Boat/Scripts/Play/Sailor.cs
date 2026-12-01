@@ -47,6 +47,14 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     Transform ILandCrew.LookedAt => LookingAt != null ? LookingAt.transform : null;
     bool[] ILandCrew.Laden => Laden;
     bool ILandCrew.Holds(int hand) => Holding[hand] != null;
+
+    public Vector3 Palm(int hand, out Vector3 facing)
+    {
+        if (robot != null) return robot.PalmAt(hand, out facing);
+        facing = Vector3.down;
+        var shown = arms != null ? arms.Hand(hand) : null;
+        return shown != null ? shown.position : transform.position;
+    }
     void ILandCrew.BoardAt(Component deck, Vector3 where) => Board(deck as Boat, where);
 
     public float ArmsReach => reach;
