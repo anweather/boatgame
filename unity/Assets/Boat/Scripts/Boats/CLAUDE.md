@@ -950,6 +950,14 @@ Charring and smoke come first (`FirstSmoke`, `SmokedAt`); a patch burnt through 
   holes (one way of leaking; what it gave the step before is taken back first, so a hole up out of the sea lets in
   nothing). Above the sea it leaks only while a crest or her heel puts it under. Full, she floats awash
   (`Bilge.Swamped`), never removed.
+- **In play (B373):** nothing in play steps `BoatFire`, so the same sums (`BoatFire.Leak`, `BoatFire.Give`) run on
+  her own: the ship's `PatchesShown`, on the keeper, every `LeaksEvery` (0.25 s) sums her broken hull patches
+  (`Patches.Broken`: an iceberg's strike, a bolt, a meteor) against the sea's height over each along the world's up
+  (`Holes`, `Leaks`, `LeakLitres`) into `Bilge.holed`, so the water aboard is the keeper's and a guest's copy shows it.
+  A patch under her waterline leaks 3.9 L/s, one over it nothing upright and its share once heeled or a crest puts it
+  under (`HullLeakTests`). The berg's strike no longer adds a capped fight's leak (`Bilge.Fought`) to a boat with
+  patches; one with none (the canoe) keeps it. Burnt-through hull patches are not yet counted in play (they harm only
+  `harmAfter` after their first smoke, which `PatchesShown` does not track).
 - **A sail:** its burnt patches' share of all its cloth (the ship's course and topsail together) is taken from its
   area (`Sail.Burn`, `Sail.Burnt`), the area the boat step pushes by (`SailLost`).
 - **A mast:** burnt through all round (every column of one row of its skin) at any height, it fails as the lightning's
