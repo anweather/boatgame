@@ -1,9 +1,11 @@
 using UnityEngine;
 
-// The building kit's thatch (B223, the user: "the layered grass roof doesn't have a solid edge and is kinda frayed like real grass"), as numbers: a roof a unit wide at its foot and a unit high, round (a hut's) or of a few sides (a shelter's), laid in courses of grass from the eaves up, each course's lower edge uneven and frayed, strands of different lengths hanging past it with gaps the light comes through, the fringe stirring in the wind (its share in uv3 as the trees' leaves, SwayPlan). Straw colours in the vertices, each course a little lighter or darker, the undersides darker. Plain arithmetic for the core; BuildingKit draws the roofs many at a time.
+// The building kit's thatch (B223, the user: "the layered grass roof doesn't have a solid edge and is kinda frayed like real grass"), as numbers: a roof a unit wide at its foot and a unit high, round (a hut's) or of a few sides (a shelter's), laid in courses of grass from the eaves up, each course's lower edge uneven and frayed, strands of different lengths hanging past it with gaps the light comes through, the fringe stirring in the wind (its share in uv3 as the trees' leaves, SwayPlan). Straw colours in the vertices, each course a little lighter or darker, the undersides darker. Plain: the same roof as a sagging cone of a few faces (PlainRound round, or its sides) in the courses' mean colours with no strands, the village's stand-in from 600 m (F50). Plain arithmetic for the core; BuildingKit draws the roofs many at a time.
 public static class ThatchShape
 {
     public const int Courses = 5, StrandsARound = 420, Streaks = 90;
+    public const int PlainRound = 12;
+    public const float PlainTone = 0.4f, PlainEaves = 0.35f;
     public const float Sag = 0.12f, Overlap = 0.05f, StrandFrom = 0.025f, StrandTo = 0.11f, StrandWide = 0.0055f, Ragged = 0.03f;
     public static readonly Color Straw = new(0.5f, 0.39f, 0.2f, 0f), StrawDark = new(0.3f, 0.22f, 0.1f, 0f), StrawPale = new(0.66f, 0.54f, 0.3f, 0f);
 
@@ -53,6 +55,31 @@ public static class ThatchShape
                 s.tris.Add(at); s.tris.Add(at + 1); s.tris.Add(at + 2);
                 s.tris.Add(at); s.tris.Add(at + 2); s.tris.Add(at + 3);
             }
+        }
+        return s;
+    }
+
+    public static ForestShapes.Shape Plain(int sides)
+    {
+        var s = new ForestShapes.Shape();
+        var high = Color.Lerp(StrawDark, StrawPale, PlainTone);
+        var low = Color.Lerp(high, StrawDark, PlainEaves);
+        int n = sides < 8 ? sides : PlainRound;
+        for (int k = 0; k < n; k++)
+        {
+            float a0 = 2f * Mathf.PI * k / n, a1 = 2f * Mathf.PI * (k + 1) / n, mid = (a0 + a1) * 0.5f;
+            int at = s.verts.Count;
+            s.verts.Add(At(sides, a0, 0f, 0f)); s.verts.Add(At(sides, a1, 0f, 0f));
+            s.verts.Add(At(sides, a0, 0.5f, 0f)); s.verts.Add(At(sides, a1, 0.5f, 0f));
+            s.verts.Add(new Vector3(0f, 1f, 0f));
+            s.normals.Add(Normal(sides, sides < 8 ? mid : a0)); s.normals.Add(Normal(sides, sides < 8 ? mid : a1));
+            s.normals.Add(Normal(sides, sides < 8 ? mid : a0)); s.normals.Add(Normal(sides, sides < 8 ? mid : a1));
+            s.normals.Add(Normal(sides, mid));
+            s.colors.Add(low); s.colors.Add(low); s.colors.Add(high); s.colors.Add(high); s.colors.Add(high);
+            for (int q = 0; q < 5; q++) s.sway.Add(Vector4.zero);
+            s.tris.Add(at); s.tris.Add(at + 2); s.tris.Add(at + 1);
+            s.tris.Add(at + 1); s.tris.Add(at + 2); s.tris.Add(at + 3);
+            s.tris.Add(at + 2); s.tris.Add(at + 4); s.tris.Add(at + 3);
         }
         return s;
     }

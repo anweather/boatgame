@@ -232,6 +232,28 @@ Done when:
 - The village from 50, 200, 600 m and 2 km, before and after; the approach film with 0 pops.
 - The village's renderers from about 500 to under 30.
 
+Built (F50, 2026-12-01): `VillageStandIns` merges the village's kit parts, once laid, by material (and shadow) with
+`Mesh.CombineMeshes` into one `LODGroup` about its fire (`VillageLevels`, in the core with its tests): whole to 150 m
+(91,798 triangles in 9 draws), plain to 600 m (the parts 0.5 m long and 6 cm thick and up, a round one a prism; 8,362
+in 6), the block to 2.5 km (each hut's wall a prism, the shelter's posts, the dock's boards and piles, the clearing,
+laid by the same calls in `Village` as the whole; 492 in 4), dither cross-faded over 0.5 s. The thatch stays the kit's
+instanced draw: frayed to 600 m and a plain cone in the same straw past it (`ThatchShape.Plain`, 36 triangles a hut's
+roof), cross-faded by the trees' dither band (F49) in each roof's place (`BuildingKit.BandRoofs`). The shrine's bowl and
+calm stone on the hill are merged apart, drawn at every distance as before; the glow, the smoke and the flames are as
+they were. The village's renderers drawn: 800 of 823 before, 26 after; the frame's draws in the Editor from the sea
+2,059 to 279 at 50 m, 1,812 to 274 at 200 m, 1,827 to 217 at 600 m. Sharp narrowed drifts (1920x1080, down on the huts
+from inland, the palms and the smoke hidden): across 600 m the largest jump 9.71% of the picture before (the old
+thatch, drawn only within 600 m of the eye, appearing in a frame at 613 m) and 0.08% after; across 150 m 0.13% before and
+0.10% after, neither at the line. The approach film from 2.2 km to 40 m: `survey.py` 0 pops before and after (as F49
+found, a film at 480 by 270 does not tell them apart). Pictures in `unity/Builds/pictures/F50/` (not in git,
+`tools/measure/land/village-standins.mjs`). What the plan had wrong: the block's roofs in the kit's thatch material
+read far darker than the frayed straw (a mean of 123, 103, 59 against 184, 156, 105 at 600 m), so the roofs took a
+plain level of their own in the straw's colours; `KitMesh` was not reused (it lays a city's `KitRecipe`s, in the island
+maker's assembly, and the village is laid from the kit's parts), so no city class is named outside the city; an
+`LODGroup`'s share cannot pass 1, so the village's group is sized 2 m (`GroupSize`), which keeps its lines in metres in
+views narrowed to a few degrees (the boats' are not). Off: `VillageLevels.Off` (`-no-village-standins`), turned at run
+time too (the parts' renderers are turned off, not destroyed).
+
 **S6. Rocks, props, loose things and people.** Cross-fade the rocks' near and far at 800 m; loose things and city
 furniture cross-faded to nothing by their size; the city's people faded at 45 and 150 m; the players' bodies a plain
 stand-in past 150 m.

@@ -10,7 +10,8 @@ using UnityEngine;
 // The torches are loose things (B83: Torches), the dock's two and four spares on a rack by the fire.
 // By day the fire is banked; day and night its smoke stands over the village and leans with the wind:
 // the sign of home from out at sea. No one lives in it yet. The hill path leaves it for the shrine at the
-// island's top (B81: HillPath, Shrine).
+// island's top (B81: HillPath, Shrine). Laid, its parts are merged by look into whole, plain and block levels by distance
+// (F50: VillageStandIns, VillageLevels), the block laid by the same calls; its glow and smoke are drawn as they were.
 public class Village : MonoBehaviour
 {
     public Material thatch, wall, wood, bark, stone, earth;
@@ -88,6 +89,7 @@ public class Village : MonoBehaviour
 
         // The clearing: trodden earth.
         var ground = Round("Clearing", earth, middle + Vector3.up * 0.02f, 16f, 0.04f, Quaternion.identity, false);
+        Block(earth)?.Disc(middle + Vector3.up * 0.02f, 8f, 0.04f, VillageLevels.WideSides);
         ground.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
         for (int i = 0; i < HutPlan.Huts; i++) Hut(HutPlan.Of(seed, middle, facing, i), i);
@@ -102,6 +104,7 @@ public class Village : MonoBehaviour
             var post = BuildingKit.Post(shelter, foot, foot + Vector3.up * 2.2f, 0.16f);
             var solid = post.gameObject.AddComponent<CapsuleCollider>();
             solid.height = 2f;
+            Block(BuildingKit.Of(KitLook.Log))?.Round(foot, foot + Vector3.up * 2.2f, 0.08f, 4);
             BuildingKit.Lashing(shelter, foot + Vector3.up * 2.05f, Vector3.up, 0.16f);
         }
         BuildingKit.Pitch(shelter, back + Vector3.up * 2.1f, new Vector3(3.6f, 1.5f, 2.5f), Quaternion.Euler(0f, facing + 45f, 0f), false);
@@ -141,15 +144,7 @@ public class Village : MonoBehaviour
 
         Spares(middle, toSea, facing);
         Dock(plan, toSea, facing);
-
-        // Not drawn from far off (the haze has it by then).
-        // (But the smoke and the fire's glow are: they are what is seen of it from far off.)
-        var group = gameObject.AddComponent<LODGroup>();
-        var near = new List<Renderer>();
-        foreach (var r in GetComponentsInChildren<Renderer>())
-            if (!(r is ParticleSystemRenderer) && (glow == null || r.transform != glow)) near.Add(r);
-        group.SetLODs(new[] { new LOD(0.01f, near.ToArray()) });
-        group.RecalculateBounds();
+        if (!Merged) Unmerged();
         NewMast(plan, toSea);
         PlaceMould(plan, toSea);
         if (LooseThings.Instance != null) LooseThings.Instance.MakeTorches();
@@ -159,6 +154,29 @@ public class Village : MonoBehaviour
         shrine = Shrine.Make(plan.path, seed);
         Switches(plan, middle, toSea);
         Loom.Make(back, Quaternion.Euler(0f, facing, 0f), smoke, seed);
+        if (!Merged) return;
+        VillageStandIns.Make(this, new[] { glow }, new[] { storm, calm }, blocks, middle);
+    }
+
+    readonly Dictionary<Material, VillageLevels.Shape> blocks = new();
+
+    VillageLevels.Shape Block(Material look)
+    {
+        if (look == null || !Merged) return null;
+        if (!blocks.TryGetValue(look, out var s)) blocks[look] = s = new VillageLevels.Shape();
+        return s;
+    }
+
+    static bool Merged => !VillageLevels.Off && BuildingKit.Instance != null;
+
+    void Unmerged()
+    {
+        var group = gameObject.AddComponent<LODGroup>();
+        var near = new List<Renderer>();
+        foreach (var r in GetComponentsInChildren<Renderer>())
+            if (!(r is ParticleSystemRenderer) && (glow == null || r.transform != glow)) near.Add(r);
+        group.SetLODs(new[] { new LOD(VillageLevels.UnmergedLeast, near.ToArray()) });
+        group.RecalculateBounds();
     }
 
     void PlaceMould(IslandPlan plan, Vector3 toSea)
@@ -255,6 +273,7 @@ public class Village : MonoBehaviour
         var underfoot = floor.gameObject.AddComponent<MeshCollider>();
         underfoot.convex = true;
         BuildingKit.Pitch(hut, h.middle + Vector3.up * h.eaves, new Vector3(h.RoofReach, h.roofHigh, h.RoofReach), Quaternion.Euler(0f, i * 37f, 0f), true);
+        if (Block(BuildingKit.Of(KitLook.Mat)) is { } walls) VillageLevels.Hut(walls, h);
         Inside(hut, h, i);
     }
 
@@ -366,7 +385,13 @@ public class Village : MonoBehaviour
         dock.SetPositionAndRotation(from, turn);
         // The walk and the head: boards, solid.
         Fend(dock, "Walk", new Vector3(0f, -0.06f, length * 0.5f), new Vector3(dockWidth, 0.12f, length));
-        Fend(dock, "Head", new Vector3(0f, -0.06f, length + 1.3f), new Vector3(OwnRaftPlan.HeadHalfWidth * 2f, 0.12f, 2.6f));
+        var head = new Vector3(OwnRaftPlan.HeadHalfWidth * 2f, 0.12f, 2.6f);
+        Fend(dock, "Head", new Vector3(0f, -0.06f, length + 1.3f), head);
+        if (Block(BuildingKit.Of(KitLook.WornPlank)) is { } boards)
+        {
+            boards.Box(dock.TransformPoint(new Vector3(0f, -0.06f, length * 0.5f)), turn, new Vector3(dockWidth, 0.12f, length));
+            boards.Box(dock.TransformPoint(new Vector3(0f, -0.06f, length + 1.3f)), turn, head);
+        }
         Deck(dock, length);
         DockHead = from + toSea * (length + 1.3f);
         // Below the boards, unseen: what a hull lies against. The boards stand a metre above the water and the
@@ -415,6 +440,7 @@ public class Village : MonoBehaviour
     }
 
     public const float GongOut = 5.5f, GongHigh = 1.55f, ShrineAside = 3.6f;
+    Transform storm, calm;
 
     void Switches(IslandPlan plan, Vector3 middle, Vector3 toSea)
     {
@@ -438,7 +464,7 @@ public class Village : MonoBehaviour
         if (plan.path == null) return;
         var top = plan.path.top;
         Vector3 Ground(Vector3 p) => new(p.x, plan.Height(new Vector2(p.x, p.z)), p.z);
-        var storm = new GameObject("Storm shrine").transform;
+        storm = new GameObject("Storm shrine").transform;
         storm.SetParent(transform, false);
         var altar = Ground(top + Vector3.right * ShrineAside);
         BuildingKit.Footing(storm, altar + Vector3.up * 0.04f, 0.55f, 7, seed * 13 + 5, size: 1.1f);
@@ -447,7 +473,7 @@ public class Village : MonoBehaviour
         BuildingKit.Tub(storm, bowl, 0.5f, 0.18f, Quaternion.identity);
         Switch(storm, WorldSwitch.Kind.Storm, bowl + Vector3.up * 0.1f);
 
-        var calm = new GameObject("Calm stone").transform;
+        calm = new GameObject("Calm stone").transform;
         calm.SetParent(transform, false);
         var stone = Ground(top - Vector3.right * ShrineAside);
         BuildingKit.Footing(calm, stone + Vector3.up * 0.25f, 0.05f, 1, seed * 17 + 3, size: 4.5f);
@@ -481,6 +507,7 @@ public class Village : MonoBehaviour
         var top = dock.TransformPoint(local);
         float bed = Mathf.Max(plan.Height(new Vector2(top.x, top.z)), -8f) - 0.5f;
         var pile = BuildingKit.Post(dock, new Vector3(top.x, bed, top.z), top + Vector3.up * above, 0.22f);
+        Block(BuildingKit.Of(KitLook.Log))?.Round(new Vector3(top.x, Mathf.Max(bed, -0.5f), top.z), top + Vector3.up * above, 0.11f, 4);
         if (above < 0.3f) BuildingKit.Lashing(pile, top + Vector3.down * (DockDeck.Thick + 0.08f), Vector3.up, 0.22f);
         return pile;
     }

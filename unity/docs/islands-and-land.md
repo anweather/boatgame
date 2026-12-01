@@ -640,6 +640,18 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
 - also by `Village`: the flax rack by the dock's foot and the loom under the
   shelter (`../Assets/Boat/Scripts/Land/CLAUDE.md`), and the new mast by the dock's landward end
   (`Land/VillageMast`, `../Assets/Boat/Scripts/Land/CLAUDE.md`).
+- drawn by distance from its fire (F50, D53, `VillageStandIns`, `VillageLevels` in the core with `VillageLevelsTests`):
+  once laid, its kit parts (about 800, each its own renderer before) are merged by look, a mesh a material, into one
+  `LODGroup`: whole to 150 m (9 draws, about 92k triangles), plain to 600 m (the parts 0.5 m long and 6 cm thick and
+  up, a round one a prism; 6 draws, about 8k), the block to 2.5 km (each hut's wall a prism, the shelter's posts, the
+  dock's boards and piles, the clearing, laid by the same calls as the whole; 4 draws, about 500), each handed over by
+  a dither cross-fade over 0.5 s. The thatch, drawn many at a time by the kit, is frayed to 600 m and a plain cone in
+  the same straw past it (`ThatchShape.Plain`), cross-faded by a dither band in each roof's place as the trees' levels
+  are (F49). The shrine's bowl and calm stone on the hill are merged apart and drawn at every distance as before; the
+  glow, the smoke, the flames and the game post's ribbons stay their own. The parts keep their objects and solids,
+  their renderers off. `-no-village-standins` (`VillageLevels.Off`) draws it as before (each part its own, one
+  `LODGroup` culled under 0.01 of the screen, the thatch to 600 m and then none). Measured by
+  `node tools/measure/land/village-standins.mjs <folder> [--film] [--sharp]`.
 
 How a game begins (the start, the starting wind, the gust, the skip points,
 washing up): `../Assets/Boat/Scripts/Land/CLAUDE.md`.
