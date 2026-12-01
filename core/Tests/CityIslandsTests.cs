@@ -161,4 +161,65 @@ public class CityIslandsTests
         CollectionAssert.AreEqual(h.uses, again.uses);
         CollectionAssert.AreEqual(h.places.Select(p => p.at), again.places.Select(p => p.at));
     }
+
+    [Test, Category("Long")]
+    public void TheBoneCitiesHinterlandsAreLaidOnTheirGround([ValueSource(nameof(BoneCities))] (int seed, string which) city)
+    {
+        var (shape, sites) = CityPlanTests.Settle(city.seed, city.which);
+        var h = shape.hinterland;
+        Assert.IsNotNull(h, "the settled island keeps its hinterland");
+        CollectionAssert.AreEqual(Hinterland.Plan(shape, sites).uses, h.uses, "the kept hinterland is the plan");
+        foreach (var f in shape.fields) Assert.AreSame(h, f.only, "every field patch is held to the hinterland's farmland");
+        int farmland = 0, fielded = 0, gardens = 0, drawn = 0, pasture = 0, rye = 0;
+        bool green = Hinterland.Green(shape.recipe.biome.mid.colour);
+        for (int j = 0; j < h.cells; j++)
+            for (int i = 0; i < h.cells; i++)
+            {
+                var p = h.At(i, j);
+                var use = h.UseNear(p);
+                if (use != h.UseAt(p) || shape.Height(p) < 3f) continue;
+                var g = shape.GroundAt(p);
+                if (use == HinterlandUse.Farmland)
+                {
+                    farmland++;
+                    if (g == IslandGround.Field) fielded++;
+                }
+                else Assert.AreNotEqual(IslandGround.Field, g, $"a field off the farmland at {p} ({use})");
+                if (use == HinterlandUse.Gardens && g is IslandGround.Low or IslandGround.Mid or IslandGround.High)
+                {
+                    gardens++;
+                    if (h.Looks(shape, g, p, out _)) drawn++;
+                }
+                if (use == HinterlandUse.Pasture && g == IslandGround.Mid)
+                {
+                    pasture++;
+                    if (h.Looks(shape, g, p, out var c) && c.Equals(Hinterland.RyePasture.colour)) rye++;
+                }
+            }
+        TestContext.Out?.WriteLine($"seed {city.seed} {sites.city.name}: {shape.fields.Count} field patches; farmland cells {farmland}, as fields {fielded}; garden cells {gardens}, drawn as beds {drawn}; pasture cells {pasture}, rye pasture {rye}");
+        if (Hinterland.Farmed(shape.recipe.biome)) Assert.GreaterOrEqual(fielded, farmland * 0.8f, "the farmland is fields");
+        else Assert.AreEqual(0, shape.fields.Count);
+        Assert.AreEqual(gardens, drawn, "every garden cell is drawn as beds");
+        Assert.AreEqual(green ? 0 : pasture, rye, "the pasture is the biome's grass where it is green, else rye pasture");
+    }
+
+    [Test, Category("Long")]
+    public void RiksWoodsAreGrownAndItsOpenGroundKeptClearOfTrees()
+    {
+        var (shape, sites) = CityPlanTests.Settle(1, "bone");
+        var h = shape.hinterland;
+        var growth = IslandGrowth.For(shape, sites, 1, Vector2.up);
+        var tall = new Dictionary<HinterlandUse, int>();
+        foreach (var t in growth.Every())
+            foreach (var tree in t.trees)
+            {
+                if (tree.height < 8f) continue;
+                var use = h.UseNear(new Vector2(tree.foot.x, tree.foot.z));
+                tall[use] = tall.TryGetValue(use, out int n) ? n + 1 : 1;
+            }
+        TestContext.Out?.WriteLine("Rik's trees over 8 m by use: " + string.Join(", ", tall.Select(kv => $"{kv.Key} {kv.Value}")) + $"; woods {h.AreaOf(HinterlandUse.Woods) / 10000f:0.0} ha");
+        int Of(HinterlandUse u) => tall.TryGetValue(u, out int n) ? n : 0;
+        Assert.Greater(Of(HinterlandUse.Woods), h.AreaOf(HinterlandUse.Woods) / 400f, "a tree to every 400 m2 of the woods at least");
+        foreach (var open in new[] { HinterlandUse.Farmland, HinterlandUse.Gardens, HinterlandUse.Pasture }) Assert.AreEqual(0, Of(open), $"no tree in the {open}");
+    }
 }

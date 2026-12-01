@@ -158,7 +158,7 @@ public sealed class IslandGrowth
     public readonly List<Growth> growths;
     public readonly Vector2 weatherFrom;
     public readonly int worldSeed, tiles;
-    public readonly float reach, canopyCell;
+    public readonly float reach, canopyCell, canopyTall;
     public readonly bool grassy;
     public GrowthTrail trail;
     readonly int seed;
@@ -180,7 +180,9 @@ public sealed class IslandGrowth
         reach = this.ground.reach;
         tiles = Mathf.CeilToInt(reach * 2f / TileSize);
         seed = unchecked(shape.recipe.seed * 31 + worldSeed * 7919);
-        canopyCell = Mathf.Clamp(biome.canopy * 0.3f, 3.5f, 8f);
+        int loneKind = growths.FindIndex(x => x.role == GrowthRole.Lone);
+        canopyTall = biome.canopy > 0f ? biome.canopy : shape.hinterland != null && shape.hinterland.AreaOf(HinterlandUse.Woods) > 0f && loneKind >= 0 ? growths[loneKind].height.y : 0f;
+        canopyCell = Mathf.Clamp(canopyTall * 0.3f, 3.5f, 8f);
         var low = biome.low.colour;
         grassy = growths.Exists(x => x.role == GrowthRole.Grass) || (low.g > low.r && low.g > low.b * 1.15f && low.g > 0.25f);
     }
@@ -264,6 +266,19 @@ public sealed class IslandGrowth
 
     public bool Wooded(IslandGround g, float slope, float rock) => biome.canopy > 0f && (g == IslandGround.Low || g == IslandGround.Mid) && slope < SteepestTree && rock < MostRock;
 
+    bool WoodedAt(Vector2 p, IslandGround g, float slope, float rock)
+    {
+        var h = shape.hinterland;
+        if (h == null) return Wooded(g, slope, rock);
+        var use = h.UseNear(p);
+        if (use == HinterlandUse.Woods) return canopyTall > 0f && Land(g) && slope < SteepestTree && rock < MostRock;
+        return use == HinterlandUse.Wild && Wooded(g, slope, rock);
+    }
+
+    bool Open(Vector2 p) => shape.hinterland != null && shape.hinterland.Open(p);
+
+    bool Tilled(Vector2 p) => shape.hinterland != null && shape.hinterland.UseNear(p) is HinterlandUse.Gardens or HinterlandUse.Farmland;
+
     float Exposure(Vector2 p, float h, float ashore)
     {
         float windward = p.sqrMagnitude > 1f ? Mathf.Clamp01(Vector2.Dot(p.normalized, weatherFrom)) : 0f;
@@ -330,6 +345,7 @@ public sealed class IslandGrowth
                 if (first < 0) first = k;
                 else if (second < 0) second = k;
             }
+        if (first < 0) return growths.FindIndex(x => x.role == GrowthRole.Lone);
         if (second < 0) return first;
         bool hard = exposure > 0.35f || h / Mathf.Max(shape.recipe.peak, 1f) > ForestTrees.RidgeFrom;
         return hard || shape.Noise(p / 70f + new Vector2(311f, 77f)) < 0f ? first : second;
@@ -345,7 +361,7 @@ public sealed class IslandGrowth
         float h = Height(p);
         if (h < 1f) return false;
         at = Read(p);
-        if (!Wooded(at.g, at.slope, at.rock) || at.ashore < 3f) return false;
+        if (!WoodedAt(p, at.g, at.slope, at.rock) || at.ashore < 3f) return false;
         float exposure = Exposure(p, at.h, at.ashore);
         growth = CanopyGrowth(p, at.h, exposure);
         if (growth < 0) return false;
@@ -356,7 +372,7 @@ public sealed class IslandGrowth
         if (Cleared(clears, p) || InAField(p)) return false;
         float grow = Mathf.Lerp(0.8f, 1.15f, R(4, ci, cj));
         float shore = kind.palm ? 1f : Mathf.Lerp(0.55f, 1f, IslandShape.Edge(0f, 40f, at.ashore));
-        height = biome.canopy * grow * (1f - 0.4f * exposure) * (1f - 0.25f * IslandShape.Edge(0.4f, 1f, at.slope)) * shore;
+        height = canopyTall * grow * (1f - 0.4f * exposure) * (1f - 0.25f * IslandShape.Edge(0.4f, 1f, at.slope)) * shore;
         if (kind.palm) height = Mathf.Clamp(height, kind.height.x, kind.height.y);
         return !BlocksTheLane(p, at.h + height);
     }
@@ -374,7 +390,7 @@ public sealed class IslandGrowth
             return t;
         var clears = ClearsNear(t.min, t.max);
         var trunks = new List<Vector3>();
-        if (biome.canopy > 0f)
+        if (canopyTall > 0f)
         {
             int ci0 = Mathf.FloorToInt((t.min.x - UnderClear * 3f) / canopyCell), ci1 = Mathf.FloorToInt((t.max.x + UnderClear * 3f) / canopyCell);
             int cj0 = Mathf.FloorToInt((t.min.y - UnderClear * 3f) / canopyCell), cj1 = Mathf.FloorToInt((t.max.y + UnderClear * 3f) / canopyCell);
@@ -396,7 +412,7 @@ public sealed class IslandGrowth
             {
                 if (R(21, ci, cj) >= LoneFill) return;
                 var at = Read(p);
-                if (!(at.g == IslandGround.Low || at.g == IslandGround.Mid) || at.slope > 0.6f || at.rock > MostRock || Cleared(clears, p) || InAField(p)) return;
+                if (!(at.g == IslandGround.Low || at.g == IslandGround.Mid) || at.slope > 0.6f || at.rock > MostRock || Cleared(clears, p) || InAField(p) || Open(p)) return;
                 var kind = growths[lone];
                 float height = Mathf.Lerp(kind.height.x, kind.height.y, R(22, ci, cj)) * (1f - 0.35f * Exposure(p, at.h, at.ashore));
                 float girth = height * Mathf.Lerp(0.09f, 0.13f, R(23, ci, cj));
@@ -417,14 +433,14 @@ public sealed class IslandGrowth
                 return;
             }
             if (!Land(at.g) || at.slope > SteepestUnder || at.rock > MostRock || at.h < 0.9f) return;
-            bool wooded = Wooded(at.g, at.slope, at.rock);
+            bool wooded = WoodedAt(p, at.g, at.slope, at.rock);
             float underChance = under < 0 ? 0f : wooded ? ForestUnder : scrub ? ScrubUnder : OpenUnder;
             float groundChance = low < 0 ? 0f : wooded ? ForestGround : OpenGround;
             int pick = roll < underChance ? under : roll < underChance + groundChance ? low : -1;
             if (pick < 0) return;
             foreach (var trunk in trunks)
                 if ((new Vector2(trunk.x, trunk.y) - p).sqrMagnitude < (UnderClear + trunk.z) * (UnderClear + trunk.z)) return;
-            if (Cleared(clears, p) || InAField(p)) return;
+            if (Cleared(clears, p) || InAField(p) || Tilled(p) || (pick == under && Open(p))) return;
             AddLow(t, pick, p, at, ci, cj);
         });
         Hedges(t, clears);
@@ -517,7 +533,8 @@ public sealed class IslandGrowth
                 var at = Read(p);
                 if (!Land(at.g) || at.slope > SteepestGrass || at.rock > MostRock || Cleared(clears, p, -1f)) continue;
                 float thick = Mathf.Lerp(0.6f, 1f, shape.Noise(p / 25f) * 0.5f + 0.5f);
-                if (Wooded(at.g, at.slope, at.rock)) thick *= 0.25f;
+                if (Tilled(p)) continue;
+                if (WoodedAt(p, at.g, at.slope, at.rock)) thick *= 0.25f;
                 t.grass[y * GrassCells + x] = (byte)Mathf.RoundToInt(255f * thick);
             }
     }
@@ -687,7 +704,7 @@ public sealed class IslandGrowth
         Walk(tr);
         trail = tr;
         tr.seaBearings = SeaInSight(tr.eye, true, null);
-        if (tr.seaBearings < LeastSeaBearings && biome.canopy > 0f)
+        if (tr.seaBearings < LeastSeaBearings && canopyTall > 0f)
         {
             Lane(tr, seen);
             tr.seaBearings = SeaInSight(tr.eye, true, null);
@@ -814,9 +831,9 @@ public sealed class IslandGrowth
 
     float Cover(Vector2 p)
     {
-        if (biome.canopy <= 0f || InLane(p, out _)) return 0f;
+        if (canopyTall <= 0f || InLane(p, out _)) return 0f;
         var at = Read(p);
-        return Wooded(at.g, at.slope, at.rock) ? biome.canopy : 0f;
+        return WoodedAt(p, at.g, at.slope, at.rock) ? canopyTall : 0f;
     }
 
     public int SeaInSight(Vector3 eye, bool trees, bool[] seenOn)

@@ -40,6 +40,8 @@ public sealed class MadeGround : IMadeGround
 
     public Color Look(MadeLook look) => shape.recipe.biome.Look(GroundOf(look)).colour;
 
+    public Color Look(MadeLook look, Vector2 local) => shape.hinterland != null && shape.hinterland.Looks(shape, GroundOf(look), local, out var c) ? c : Look(look);
+
     public Color LookAt(Vector2 local) => shape.recipe.biome.Look(shape.GroundAt(local)).colour;
 
     public Color Stone(IslandRocks.Kind kind)

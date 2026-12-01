@@ -37,10 +37,17 @@ public static class IslandMaker
 
     public static IslandSites Settle(IslandShape shape, SiteGrant grant, CityOrder order = null)
     {
+        var sites = Settled(shape, grant, order);
+        if (sites.city != null) Hinterland.Lay(shape, sites);
+        return sites;
+    }
+
+    static IslandSites Settled(IslandShape shape, SiteGrant grant, CityOrder order)
+    {
         if (shape.recipe.Grown)
         {
             var bare = new IslandShape(shape.recipe.Bare());
-            var settled = Settle(bare, grant, order);
+            var settled = Settled(bare, grant, order);
             shape.TakeWorks(bare);
             if (settled.city != null) shape.keep = CityKeep.Of(bare, settled.city);
             if (settled.city != null) CityWalls.OnTheGroundAsLaid(shape, settled.city.wall);

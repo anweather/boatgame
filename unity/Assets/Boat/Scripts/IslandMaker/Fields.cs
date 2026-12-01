@@ -8,6 +8,7 @@ public sealed class FieldPatch
     public Vector2 at;
     public float radius, plotLong = 46f, plotShort = 28f, turn, hole;
     public int seed;
+    public Hinterland only;
 
     float Ragged(Vector2 p)
     {
@@ -18,6 +19,8 @@ public sealed class FieldPatch
 
     public bool Holds(Vector2 p)
     {
+        if ((p - at).sqrMagnitude > radius * radius * 1.8f) return false;
+        if (only != null && only.UseNear(p) != HinterlandUse.Farmland) return false;
         float d = (p - at).magnitude;
         float ragged = Ragged(p);
         return d < ragged && d > hole * ragged / radius;

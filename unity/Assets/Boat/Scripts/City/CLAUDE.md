@@ -132,8 +132,17 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
 
 ## Its hinterland's farmsteads (C96, the user: "Yes, city pieces")
 
-- **Planned on the worker:** a bone city's sums (`CitySums`, given the island's `IslandShape`) plan its hinterland
-  (`Hinterland.Plan`) after the fronts, and `CityFarmsteads.Lay` lays a farmstead at each of its farmstead places: its
+- **Its land drawn round it:** the island maker lays the hinterland when it settles a great city's island
+  (`IslandMaker.Settle`, `Hinterland.Lay`: `IslandShape.hinterland`), so the island cache keeps it and a lay pays nothing
+  for it. D30's field patches are laid on its farmland only (`FieldPatch.only`), each plot its crop; its gardens are
+  drawn as holdings of beds (beach rye and sea kale on the bone city's islands), its pasture the biome's grass or, where
+  the biome's ground is not green (the whalefall), rye pasture (`Hinterland.Looks`, through `IMadeGround.Look(look,
+  local)`); its woods grown with the biome's trees (its lone tree where it has no forest) and its farmland, gardens and
+  pasture kept clear of trees, bushes and, in the tilled uses, grass (`IslandGrowth`). The wrack, the quarry and the
+  gardens' beds as things wait on the user's look. Pictures: `city.mjs <folder> --only
+  hinterland-300m,hinterland-300m-side,wall-looking-out,farm-1,farm-2,farm-3,woods`.
+- **Laid with the city:** a bone city's sums (`CitySums`, given the island's `IslandShape`) take its kept hinterland
+  (planning one only for a shape without it) after the fronts, and `CityFarmsteads.Lay` lays a farmstead at each of its farmstead places: its
   layout (`BoneFarmstead.Plan`, four) and hand from the seed of its place, its front toward its road's last bend, its
   loft rib house and kelp hut store laid as the city's plots are (`CityBlocks.Add`: entered, floored, carried down), its
   yard wall and its garden's beach rye and sea kale stood as the fronts are. The lay's log says `CITY farmsteads:` with

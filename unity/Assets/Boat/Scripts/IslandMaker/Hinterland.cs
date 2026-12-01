@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A great city's hinterland (C95, the user: "The rest of the island exists to support the city. People wouldn't build a city on an island without any supporting industry"): the island's land outside the city on a Step grid, given its uses by the city's kind (HinterlandShares) and what the island's biome can give (fields only where the biome is farmed, woods only where it grows trees), filled outward from the city by the walk over land, ragged by a broad noise (RingRag), the nearest first in the order a city needs them (Thunen's rings: gardens, then fields, pasture and woods), a quarry or a mine on the highest rough ground and the kind's own ground (the salt pans, the kelp wrack, the bird cliffs, the cap fields) where it lies; then its villages, farmsteads and fishing hamlets, spread by the farthest first, and the roads from the city's gates to them (roads to the villages, paths to the rest), each from the nearest gate or village it can be reached from, and a path to a village no road can reach. Planned only: nothing here changes the island's ground, and play does not draw it yet (C96).
+// A great city's hinterland (C95, the user: "The rest of the island exists to support the city. People wouldn't build a city on an island without any supporting industry"): the island's land outside the city on a Step grid, given its uses by the city's kind (HinterlandShares) and what the island's biome can give (fields only where the biome is farmed, woods only where it grows trees), filled outward from the city by the walk over land, ragged by a broad noise (RingRag), the nearest first in the order a city needs them (Thunen's rings: gardens, then fields, pasture and woods), a quarry or a mine on the highest rough ground and the kind's own ground (the salt pans, the kelp wrack, the bird cliffs, the cap fields) where it lies; then its villages, farmsteads and fishing hamlets, spread by the farthest first, and the roads from the city's gates to them (roads to the villages, paths to the rest), each from the nearest gate or village it can be reached from, and a path to a village no road can reach. Laid (`Lay`, C96) when the island is settled, so the island cache keeps it: its farmland is D30's field patches held to the farmland's cells, and the ground is drawn by its use (`Looks`: each field plot its crop, the gardens in holdings of beds, the pasture the biome's grass or, where the biome's ground is not green, rye pasture), the woods grown with trees and the open uses kept clear of them.
 public enum HinterlandUse
 {
     City,
@@ -373,6 +373,89 @@ public sealed class Hinterland
                 if (kind == HinterlandPlaceKind.Village) ends.Add(place.at);
             }
     }
+
+    public const float FieldRadius = 110f, FieldCover = 66f, GardenLong = 40f, GardenShort = 18f, Wobble = 7f, DugShare = 0.85f;
+
+    public static readonly GroundLook RyePasture = new("rye pasture", new Color(0.55f, 0.58f, 0.33f, 1f));
+    public static readonly GroundLook[] BoneBeds = { new("beach rye beds", new Color(0.60f, 0.60f, 0.38f, 1f)), new("sea kale beds", new Color(0.42f, 0.51f, 0.37f, 1f)), new("dug earth", new Color(0.42f, 0.35f, 0.26f, 1f)) };
+    public static readonly GroundLook[] Beds = { new("green beds", new Color(0.34f, 0.48f, 0.22f, 1f)), new("bean rows", new Color(0.42f, 0.52f, 0.26f, 1f)), new("dug earth", new Color(0.42f, 0.35f, 0.26f, 1f)) };
+
+    public static Hinterland Lay(IslandShape shape, IslandSites sites)
+    {
+        var h = Plan(shape, sites);
+        shape.hinterland = h;
+        shape.fields.Clear();
+        h.Fields(shape);
+        return h;
+    }
+
+    void Fields(IslandShape shape)
+    {
+        int seed = shape.recipe.seed;
+        for (int c = 0; c < uses.Length; c++)
+        {
+            if (uses[c] != HinterlandUse.Farmland) continue;
+            var p = At(c % cells, c / cells);
+            bool held = false;
+            foreach (var f in shape.fields)
+                if ((f.at - p).sqrMagnitude < FieldCover * FieldCover)
+                {
+                    held = true;
+                    break;
+                }
+            if (held) continue;
+            int k = shape.fields.Count;
+            shape.fields.Add(new FieldPatch { at = p, radius = FieldRadius, turn = Seeded.Plan(seed, 1300 + k) * Mathf.PI, seed = seed + 1301 + k * 7919, plotLong = Mathf.Lerp(34f, 64f, Seeded.Plan(seed, 1400 + k)), only = this });
+        }
+    }
+
+    public HinterlandUse UseNear(Vector2 p) => UseAt(p + (new Vector2(Mathf.Sin(p.y * 0.11f + 2f * Mathf.Sin(p.x * 0.07f)), Mathf.Sin(p.x * 0.13f + 2f * Mathf.Sin(p.y * 0.05f))) + 0.6f * new Vector2(Mathf.Sin(p.y * 0.37f + p.x * 0.11f), Mathf.Sin(p.x * 0.41f - p.y * 0.09f))) * (Wobble / 1.6f));
+
+    public bool Looks(IslandShape shape, IslandGround g, Vector2 p, out Color colour)
+    {
+        colour = default;
+        var biome = shape.recipe.biome;
+        if (g == IslandGround.Field)
+        {
+            if (!shape.FieldAt(p, out int crop, out _)) return false;
+            var crops = biome.Crops;
+            colour = crops[crop % crops.Length].colour;
+            return true;
+        }
+        if (g != IslandGround.Low && g != IslandGround.Mid && g != IslandGround.High) return false;
+        switch (UseNear(p))
+        {
+            case HinterlandUse.Gardens:
+            {
+                var beds = shares.kind == CityThemes.Bone ? BoneBeds : Beds;
+                float held = Garden(p, shape.recipe.seed) / 1000f;
+                colour = Color.Lerp(beds[0].colour, beds[1].colour, held / DugShare);
+                if (held > DugShare) colour = Color.Lerp(beds[1].colour, beds[2].colour, 0.6f);
+                return true;
+            }
+            case HinterlandUse.Pasture:
+                if (Green(biome.Look(g).colour)) return false;
+                colour = RyePasture.colour;
+                return true;
+        }
+        return false;
+    }
+
+    public static bool Green(Color c) => c.g > c.r && c.g > c.b * 1.15f && c.g > 0.25f;
+
+    public static int Garden(Vector2 p, int seed)
+    {
+        float turn = Seeded.Plan(seed, 1500) * Mathf.PI, cs = Mathf.Cos(turn), sn = Mathf.Sin(turn);
+        var q = new Vector2(p.x * cs + p.y * sn, -p.x * sn + p.y * cs);
+        int row = Mathf.FloorToInt(q.y / GardenShort);
+        float along = q.x + Mathf.Sin(q.y * 0.02f + row) * 3f;
+        int column = Mathf.FloorToInt(along / GardenLong);
+        return (int)(Seeded.Grain(seed + 1501, column, row) * 1000f);
+    }
+
+    public bool Treed(Vector2 p) => UseNear(p) is HinterlandUse.Woods or HinterlandUse.Wild;
+
+    public bool Open(Vector2 p) => UseNear(p) is HinterlandUse.Farmland or HinterlandUse.Gardens or HinterlandUse.Pasture or HinterlandUse.CapFields or HinterlandUse.Pans;
 
     public int Count(HinterlandPlaceKind kind)
     {

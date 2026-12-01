@@ -31,6 +31,8 @@ public interface IMadeGround
 
     Color Look(MadeLook look);
 
+    Color Look(MadeLook look, Vector2 local);
+
     Color LookAt(Vector2 local);
 
     MadeLook GroundAt(Vector2 local);
@@ -72,7 +74,7 @@ public static class MadeLooks
     {
         var look = ground.UnderAt(local, out float sand);
         water = Water(look);
-        var colour = ground.Look(look);
+        var colour = ground.Look(look, local);
         bool grained = Grained(look, colour);
         var c = grained ? Toned(colour) : colour.linear;
         c.a = look == MadeLook.Sea ? 0f : grained ? 2f : 1f;
@@ -84,7 +86,7 @@ public static class MadeLooks
     public static Color Far(IMadeGround ground, Vector2 local, float mottle = 1f)
     {
         var look = ground.GroundAt(local);
-        var colour = ground.Look(look);
+        var colour = ground.Look(look, local);
         var c = (Grained(look, colour) ? Toned(colour) : colour.linear) * (FarShade * mottle);
         c.a = 1f;
         return c;

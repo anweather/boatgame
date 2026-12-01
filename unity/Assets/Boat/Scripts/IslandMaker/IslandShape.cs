@@ -15,6 +15,7 @@ public sealed class IslandShape
     readonly IslandShape grown;
     readonly Vector2 grownAt, away;
     public CityKeep keep;
+    public Hinterland hinterland;
 
     public IslandShape(IslandRecipe recipe)
     {
