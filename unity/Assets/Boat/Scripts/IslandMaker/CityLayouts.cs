@@ -676,15 +676,10 @@ public static class CityLayouts
         Vector2 best = inland, end = plan.market;
         float longest = 0f;
         var joiner = new CityPlaces.Joiner(plan);
-        bool fromTheMarket = true;
-        foreach (bool apart in new[] { true, false })
         foreach (float turn in new[] { 60f, -60f, 100f, -100f })
         {
-            if (!apart && longest > plan.marketRadius + 30f) break;
-            fromTheMarket = apart;
             var r = Quaternion.Euler(0f, 0f, turn) * (Vector3)inland;
             var dir = new Vector2(r.x, r.y);
-            if (apart && !joiner.FromTheMarket(plan.market + dir * plan.radius)) continue;
             if (plan.great != null && Segment(plan.great.at, plan.market, plan.market + dir * plan.radius) < plan.great.depth * 0.5f + plan.great.width * 0.5f + MajorHalf) continue;
             var to = OnLand(w, plan.market, plan.market + dir, plan.radius * 1.3f);
             float run = (to - plan.market).magnitude;
@@ -695,7 +690,7 @@ public static class CityLayouts
         }
         if (longest <= plan.marketRadius + 30f) return;
         bool straight = w.theme.uncut || w.theme.layout == CityLayout.DikesAndPans;
-        if (!fromTheMarket)
+        if (!joiner.FromTheMarket(end))
         {
             int groups = MajorGroups(plan).Count;
             foreach (var at in joiner.From(end, null, QuayRoadTries))
@@ -707,7 +702,7 @@ public static class CityLayouts
                 while (plan.streets.Count > before) plan.streets.RemoveAt(plan.streets.Count - 1);
             }
         }
-        Spur(w, plan.market + best * plan.marketRadius, end, straight, "Road");
+        Spur(w, plan.market + best * plan.marketRadius, end, straight, "Road", true);
     }
 
     static float Segment(Vector2 p, Vector2 a, Vector2 b)
