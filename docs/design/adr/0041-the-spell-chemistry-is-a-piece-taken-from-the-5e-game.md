@@ -46,7 +46,12 @@ piece, its rules and their tests in the core (task branch `task/X21-the-chemistr
     strike itself is resolved by the wave master of the domain where it lands (D19), because which boat it hits is
     that master's. Not built: the Unity side (the wave bank taking the ring, the patches the heat, the hand that aims
     it); the piece's README lists it. The user (2026-11-29) kept the burst's heat, the blow and the ring as built and
-    made the reach 120 m. **The plan:** the reach and the burst's heat move onto the meteor spell in the 5e game's rules
+    made the reach 120 m. **Holes where it lands** (X26; the user, 2026-12-01, asked "Should a meteor on a ship tear holes
+    in her?": "Yes, holes where it lands"): on the boat it lands on, the patches within `strikes.json`'s `tear.radius`
+    (1.5 m) of the burst's middle on her deck, times their material's share (plank 1, tarred plank 0.8, any other
+    none), break: her deck where it lands, her side where the burst reaches over the rail; the burst is a sphere round
+    that middle and heats only the patches open to the sky, so the wood round the hole chars or catches by the patch
+    rules. The keeper tears and heats; the patches' changes go to every peer as theirs do. **The plan:** the reach and the burst's heat move onto the meteor spell in the 5e game's rules
     at a later chemistry-core tag; the sea's and the boats' numbers stay in the game's `strikes.json`.
 - **No hidden rolls (D2, D23).** `sim.json`'s `chance` is `counted` for every site: a chance adds up, place by place,
   until it happens, so the same start gives the same fire every time, on every machine and thread. The dice' stream is

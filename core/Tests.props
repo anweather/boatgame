@@ -264,6 +264,7 @@
     <BoatTest Include="$(CoreTests)RestingPlacesTests.cs" Project="player" />
     <BoatTest Include="$(CoreTests)ShipFireTests.cs" Project="boats" Why="it uses BoatFireTests" />
     <BoatTest Include="$(CoreTests)HullLeakTests.cs" Project="boats" Why="it uses BoatFireTests" />
+    <BoatTest Include="$(CoreTests)MeteorHolesTests.cs" Project="boats" Why="the meteor tearing the ship is proved on her real patches, which the boats cut" />
     <BoatTest Include="$(CoreTests)ShipInAStormTests.cs" Project="ship" />
     <BoatTest Include="$(CoreTests)ShipSinkTests.cs" Project="ship" />
   </ItemGroup>

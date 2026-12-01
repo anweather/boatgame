@@ -39,6 +39,7 @@ Scripts/City/                    middle
 Scripts/Land/                    middle
 Scripts/Life/                    middle
 Scripts/Meteor/                  middle
+Scripts/Strike/                  middle
 Scripts/Look/                    middle
 Scripts/Look/RobotBody.cs        near
 Scripts/Look/RobotKit.cs         near

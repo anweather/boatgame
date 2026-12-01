@@ -20,9 +20,13 @@ point below.
     (tick = world seconds x 6): its height, its water's motion (up as it rises, along the crests' way with a crest),
     its steepness, and the numbers the sea's shader draws it by (a rogue's sector too).
   - `MeteorPlay`: casts held until their landing tick, then resolved (`MeteorStrike.Resolve`) against what lies
-    there then; a boat's heat goes to an `IStrikeHeat`, `NoPatchesYet` until D38's patches.
+    there then; a boat's harm goes to an `IStrikePatches`: first the patches it tore, then the heat (below).
+  - `StrikePatches` (`core/Tests/MeteorHolesTests.cs` in `core/Tests.Boats`, on the ship's real patches): the keeper's
+    sink, `Patches.Break` for each torn patch and `Patches.Heat` for each heated one on the boat's own set
+    (`MeteorTargets.PatchesOf`); a boat with none only counts it (`StrikeTally`). `PatchedBoat`: a boat with patches
+    as the strike sees her (`IStruckBoat`).
 - **Unity, thin:** `Meteors` (the one MonoBehaviour: casts, the rocks, the landings, the blow on a hull's
-  rigidbody, the rogue waves and their crests aboard, `METEOR` and `ROGUE` log lines), `MeteorTargets` (`IStrikeTargets` over `Every<Boat>` and `Islands`), `RingInSea`
+  rigidbody, the rogue waves and their crests aboard, `METEOR` and `ROGUE` log lines), `MeteorTargets` (`IStrikeTargets` over `Every<Boat>` and `Islands`: the ship as her `PatchesShown` patches, any other boat as a 0.5 m grid of points), `RingInSea`
   (a wave group as an `ISeaHeightSource`, taken down in the shallows: under `shallowShare` of its length, to nothing at
   the shore, so it never stands on land), `MeteorLooks` (the rock, the splash column, the steam, the burst, with the
   village's flame and smoke shaders), `SpellCharm` (the meteor's and the wave's charm), `CharmShelf` and `CharmHands` (below), `Editor/MeteorDev` (the
@@ -182,15 +186,30 @@ add more spells via charms." Where: "Home. Then boat. Raft doesn't get one. It g
 - **What waits:** the other players' held charms are not drawn on your copy (a charm is each copy's own; only its
   cast is shared).
 
+## Holes where it lands (X26; the user, 2026-12-01: "Yes, holes where it lands")
+
+- **Where the burst stands:** on the deck where it lands (`IStruckBoat.DeckAt`: the highest floor patch open to the
+  sky within 0.35 m, her main deck amidships), else on the sea or the ground (`IStrikeTargets.SurfaceAt`). It is a
+  sphere round that middle, `BurstRadius` (6.75 m) wide: distances are in three dimensions, so her sails and tops
+  overhead and her hold below are as far as they are.
+- **The heat:** each patch in the burst open to the sky (`Sheltered`: under another skin, `PatchWeather.OpenToRain`)
+  takes `MiddleHeat` (600) down to `edgeShare` (0.15) of it at the edge, given at once in the patches' units; the
+  patch rules decide the rest (a dry plank catches over 100, so nearly the whole burst's dry deck catches; a soaked
+  one never does).
+- **The tearing** (`strikes.json` `tear`): on the boat it lands on, each patch within `tear.radius` (1.5 m) times its
+  material's share (`tear.materials`: plank 1, tarred plank 0.8; a material not named, a mast's timber or a sail,
+  never) of the burst's middle breaks (X24's broken state). Mid-deck that is about 114 planks of her deck and none of
+  her hull; 0.4 m inside her rail her side too (about 52 hull patches, the lowest 1.2 m over her waterline), which
+  leak (B373) only while a crest or her heel puts them under. B375's look draws them torn.
+- **Playing together:** the keeper alone tears and heats; the patches' changes go to every peer as theirs do (X17).
+
 ## What waits
 
-- **The patches (D38):** `NoPatchesYet` keeps the heat each boat's points take. With the patches, each
-  `PatchHeat` becomes `Patches.Heat(i, amount)` on that boat, and `MeteorTargets.StruckBoat` gives her real
-  patches (their places and whether a point is on her) in place of a 0.5 m grid over her length and beam.
 - **The cells:** a strike on land shows its burst and logs its `CellsCast`; with the piece in the project and the
   valley isle's cells in play, the host hands it to the core's `Cast(new CastCommand(...))` at its tick, and
   `MeteorTargets.GroundAt` answers with the isle's own cell.
-- **The patches** and **the cells** above are all that waits.
+- **Other boats' patches:** only the ship has them (`PatchesShown`); the raft and the canoes take the blow, and their
+  heat and tearing are counted (`StrikeTally`).
 
 ## Playing together (D19)
 
@@ -211,13 +230,20 @@ should resolve it; today that is the host.
 
 ## Checks
 
-- `node tools/make/net.mjs <folder> 80 local meteor` (`Net/NetMeteorTest`, after `node tools/make/build.mjs`): the
+- `node tools/make/net.mjs <folder> 120 local meteor` (`Net/NetMeteorTest`, after `node tools/make/build.mjs`): the
   joiner casts into the sea, the host onto the raft; then both stand at the home shelf, each takes a meteor charm
-  and casts it into the sea; both copies must log the same four strikes and ring heights, and each a charm taken
-  and cast (each copy's pictures in its `-net-film` folder: the other player seen while holding a charm, the cast).
-- `dotnet test core/Tests.Chemistry --filter MeteorPlayTests` (with the strike's own `MeteorStrikeTests`).
+  and casts it into the sea; then both board the ship, the joiner casts onto her deck amidships and the host near her
+  port rail; both copies must log the same six strikes and ring heights, each a charm taken and cast, and the same
+  patches (hash, burning, broken every 40th patch step) with some broken (each copy's pictures in its `-net-film`
+  folder: the other player seen while holding a charm, the cast).
+- `dotnet test core/Tests.Chemistry --filter MeteorPlayTests` (with the strike's own `MeteorStrikeTests`);
+  `dotnet test core/Tests.Boats --filter MeteorHolesTests` (the ship torn mid-deck and near the rail, the goldens
+  of the torn set and the patches' hash).
+- `node tools/measure/boats/hull-holes.mjs <folder> --only meteor`: the ship struck mid-deck and near her rail in
+  Play mode, what each broke, charred and lit, her leak and her bilge 25 s on, stills from her deck, alongside at 5 m
+  and at 30 m, and a contact sheet.
 - `node tools/measure/meteor/meteor.mjs [--pictures <folder>]`: in Play mode on a flat sea, a cast onto the raft (the
-  blow drives her down, a smaller ring, her heat kept), one into the sea ahead of her (the rock in the sky, a splash,
+  blow drives her down, a smaller ring, her heat counted), one into the sea ahead of her (the rock in the sky, a splash,
   the ring reaching her when `WaveGroup.ArrivesAt` says and her rise matching its height, about 2 cm apart), one from
   the eyes (the dev cast) and one onto the home island (the burst, no ring); then the shelves: both laid, a charm
   taken off the home shelf, aimed and cast by the other hand (once while one falls), a second copy into the other

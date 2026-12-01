@@ -983,6 +983,15 @@ Charring and smoke come first (`FirstSmoke`, `SmokedAt`); a patch burnt through 
   under (`HullLeakTests`). The berg's strike no longer adds a capped fight's leak (`Bilge.Fought`) to a boat with
   patches; one with none (the canoe) keeps it. Burnt-through hull patches are not yet counted in play (they harm only
   `harmAfter` after their first smoke, which `PatchesShown` does not track).
+- **Drawn (B375):** a broken hull patch is written with alpha `ThereAndBroken` (240) and the hull patches within
+  `NearAlong` columns and `NearAcross` rows of it with `NearABreak` (248), unless fire has marked them (`MarkOf`: a
+  burnt neighbour keeps its char; `HullHoleMarkTests`). `KitPatches.hlsl` draws that zone torn: the hole follows the
+  planks' grain (`KitPlankCourse`) with staggered torn ends, a rim of bare splintered wood, and the hold's dark wet
+  shadow with frames (`KitFrameEvery`) **painted** on her outer face, never cut through (so never the sea or sky);
+  `PatchesShown.Pieces` stands a few small splinters round it. **Holes are not drawn from inside her hold**, and the
+  sea coming in (`Spurt`, a white stream at the leak's rate while the sea is over the patch) is drawn only outside
+  her. Burnt-through patches keep the charred square. Pictures: `tools/measure/boats/hull-holes.mjs`; frame cost:
+  the bench's `ship-side` and `ship-holed` views (alongside at 5 m, holes off and on).
 - **A sail:** its burnt patches' share of all its cloth (the ship's course and topsail together) is taken from its
   area (`Sail.Burn`, `Sail.Burnt`), the area the boat step pushes by (`SailLost`).
 - **A mast:** burnt through all round (every column of one row of its skin) at any height, it fails as the lightning's

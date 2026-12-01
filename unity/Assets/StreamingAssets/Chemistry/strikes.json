@@ -9,5 +9,6 @@
   "wave": { "height": 1.2, "length": 12, "ringLengths": 1.5, "fadeSeconds": 40, "endsBelow": 0.02, "boatShare": 0.5, "shallowShare": 0.1 },
 "rogue": { "reach": 300, "length": 50, "height": 4.58, "startRadius": 174, "ringLengths": 1, "sectorDegrees": 20, "taperDegrees": 5, "focusRadius": 24, "fadeSeconds": 60, "riseSeconds": 6, "endsBelow": 0.05, "breaksOver": 0.4, "shallowShare": 0.1, "bendRadius": 4, "waistWidth": 163, "frontShare": 0.1, "deckInflow": 0.8, "deckReach": 2, "deckSurge": 0.9, "deckSpray": 8 },
   "lightning": { "reach": 200, "gatherTicks": 18, "strikingDistance": 30, "standsOver": 2, "knockDown": 7.5, "jolt": 25, "throwsDownOver": 2, "sideFlash": 1, "joltSeconds": 1.5 },
-  "iceberg": { "reach": 150, "length": 84, "width": 40, "top": 24, "keel": 40, "spurDepth": 1.5, "spurReach": 12, "riseSeconds": 8, "clearOf": 15, "driftShare": 0.02, "lastsSeconds": 1200, "cracksFrom": 900, "sinkSeconds": 60, "pieces": 3, "growlers": 20, "growlersWithin": 100, "ringHeight": 1, "ringLength": 30, "calveHeight": 0.8, "bounce": 0.3, "throwsDownOver": 2, "most": 3 }
+  "iceberg": { "reach": 150, "length": 84, "width": 40, "top": 24, "keel": 40, "spurDepth": 1.5, "spurReach": 12, "riseSeconds": 8, "clearOf": 15, "driftShare": 0.02, "lastsSeconds": 1200, "cracksFrom": 900, "sinkSeconds": 60, "pieces": 3, "growlers": 20, "growlersWithin": 100, "ringHeight": 1, "ringLength": 30, "calveHeight": 0.8, "bounce": 0.3, "throwsDownOver": 2, "most": 3 },
+  "tear": { "radius": 1.5, "materials": { "plank": 1, "tarred plank": 0.8 } }
 }
