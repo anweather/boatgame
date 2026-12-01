@@ -214,7 +214,10 @@ growth away at 110 m, and `PlantStand` thins an island's small plants away at 90
 out of the view taking its level at once. The palms are no longer a thing and an `LODGroup` each: `PalmStand` draws an
 island's palms from buffers with `Boat/Palm Stand` (Boat/Palm's Lit passes; each level's five shapes in one buffer,
 a palm's corners pulled by its shape, so a level is one draw for the trunks and one for the fronds), whole within
-140 m of each palm and plain past it, cross-faded the same way. Measured in the Editor at 150 m off home's shore:
+140 m of each palm and plain past it, cross-faded the same way. Changed the same day: the old palms' 140 m line was
+stretched to about 280 m by the PC quality's LoD bias of 2, so moving them to a true 140 m made palms 140 to 280 m off
+plain (lighter fronds); asked whether to keep 140 m or the old look, Andrew chose "Whole to 280 m": `PalmWholeTo` is
+280 m. Measured in the Editor at 150 m off home's shore:
 the palms' own draws 959 before, within the frame's noise after (4 calls a frame and their shadows); their
 triangles 891k to 431k (the shorter shapes padded to the longest in a level). A palm is 2,781 triangles whole and
 806 plain (the mean of its shapes); the forest's timber 1,248 and 140. Pictures and drift films (320 to 60 m) in

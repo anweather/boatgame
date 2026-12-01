@@ -52,8 +52,8 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   (`TreeLevels.Banded`, `Shaders/StandIn.hlsl`, read by `Boat/Forest Tree`), a square out of the view taking its
   level at once. The palms are no longer a thing and an `LODGroup` each: `PalmStand` draws an island's palms many at a
   time with `Boat/Palm Stand` (Boat/Palm's Lit look; its corners pulled from the five shapes of a level in one buffer,
-  so a level is one draw for the trunks and one for the fronds), whole within 140 m of each palm's middle
-  (`PalmWholeTo`) and plain past it, cross-faded the same way. Home's palms from 959 draws to 4 calls a frame and
+  so a level is one draw for the trunks and one for the fronds), whole within 280 m of each palm's middle
+  (`PalmWholeTo`; the old 140 m line as the PC quality's LoD bias of 2 stretched it, Andrew's choice) and plain past it, cross-faded the same way. Home's palms from 959 draws to 4 calls a frame and
   their shadows (in the Editor, within the frame's noise). `TreeLevels.Off` (`-no-tree-standins`) draws them as before (the palms as things, read when an island is
   raised). `TreeLevelsTests` (core); `node tools/measure/land/tree-standins.mjs <folder> [--film]` pictures and films
   home and the forest island before and after and counts the pops.

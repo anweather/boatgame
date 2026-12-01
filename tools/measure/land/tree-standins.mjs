@@ -21,7 +21,7 @@ const seconds = Number(flag('--seconds', '24'));
 const places = ['home', 'forest'].filter((p) => !only || only === p);
 mkdirSync(out, { recursive: true });
 
-const island = (name) => `
+const island = (name, inland = false) => `
 RaisedIsland Island() {
   var want = ${name === 'home' ? 'IslandPlan.Home(Islands.Instance.seed)' : 'IslandPlan.Forest(Islands.Instance.seed)'};
   foreach (var b in Islands.Instance.Raised) if (b.root != null && (b.plan.centre - want.centre).sqrMagnitude < 1f) return b;
@@ -34,7 +34,7 @@ UnityEngine.Vector3 Target() {
   if (island == null) return centre;
   var best = centre; float bd = float.MaxValue;
   ${name === 'home'
-    ? `var dock = Village.Instance != null ? Village.Instance.DockHead : centre;
+    ? `var dock = Village.Instance != null ? Village.Instance.DockHead : centre;${inland ? ' dock = centre + (dock - centre) * 0.4f; dock.y = 0f;' : ''}
   foreach (var p in island.Of<PalmsStep.Made>().palms) { var at = island.root.transform.TransformPoint(p.at); float d = (at - dock).magnitude; if (d > 30f && d < bd) { bd = d; best = at; } }`
     : `var home = IslandPlan.Home(Islands.Instance.seed).centre; var toward = new UnityEngine.Vector3(home.x, 0f, home.y);
   foreach (var t in island.Of<ForestStep.Made>().trees) { if (!ForestTrees.Standing(t.kind)) continue; ForestShapes.Stand(t, plan.centre, out var at, out _, out _); float d = (at - toward).magnitude; if (d < bd) { bd = d; best = at; } }`}
@@ -73,7 +73,7 @@ if (Sky.Instance != null) {
 }
 return 1;`;
 
-const sharpRuns = { forest: { from: 300, to: 180, line: 240 }, home: { from: 190, to: 100, line: 140 } };
+const sharpRuns = { forest: { from: 300, to: 180, line: 240, over, box: 0.15 }, home: { from: 330, to: 170, line: 280, over: 150, box: 0.3, inland: true } };
 
 const raiseAgain = (off) => `TreeLevels.Off = ${off}; typeof(Islands).GetField("rebuild", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(Islands.Instance, true); return 1;`;
 
@@ -160,19 +160,19 @@ try {
         execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '30', '-i', path.join(frames, 'f%04d.jpg'), '-pix_fmt', 'yuv420p', path.join(films, `${name}-${mode}.mp4`)]);
       }
     }
-    for (const name of sharp ? Object.keys(sharpRuns) : []) {
+    for (const name of sharp ? places : []) {
       const r = sharpRuns[name];
       const frames = path.join(out, 'sharp', `${name}-${mode}`);
       rmSync(frames, { recursive: true, force: true });
       mkdirSync(frames, { recursive: true });
       await look(name, r.from);
-      await editor.evaluate(`UnityEngine.Time.captureFramerate = 30; ${island(name)} var target = Target() + UnityEngine.Vector3.up * 6f; var way = target - centre; EyeDrift.Send(target, way, ${r.from}f, ${r.to}f, 6f, ${over}f, 20f, @"${frames}"); return 1;`);
+      await editor.evaluate(`UnityEngine.Time.captureFramerate = 30; ${island(name, r.inland)} var target = Target() + UnityEngine.Vector3.up * 6f; var way = target - centre; EyeDrift.Send(target, way, ${r.from}f, ${r.to}f, 6f, ${r.over}f, 20f, @"${frames}"); return 1;`);
       await editor.until('var d = UnityEngine.Object.FindFirstObjectByType<EyeDrift>(); return d == null || d.Done;', { seconds: 900, what: 'the sharp drift finished' });
       await editor.frames(5);
       writeFileSync(path.join(out, 'sharp', `${name}-${mode}-drift.csv`), String(await editor.evaluate('var d = UnityEngine.Object.FindFirstObjectByType<EyeDrift>(); var r = d.Rows; UnityEngine.Object.Destroy(d.gameObject); UnityEngine.Time.captureFramerate = 0; UnityEngine.Camera.main.fieldOfView = 60f; return r;')));
     }
   }
-  if (sharp) console.log(execFileSync('python3', [path.resolve('tools/measure/land/tree-standins-jumps.py'), path.join(out, 'sharp'), ...Object.entries(sharpRuns).map(([n, r]) => `${n}:${r.line}`)], { encoding: 'utf8' }).trim());
+  if (sharp) console.log(execFileSync('python3', [path.resolve('tools/measure/land/tree-standins-jumps.py'), path.join(out, 'sharp'), ...places.map((n) => `${n}:${sharpRuns[n].line}:${sharpRuns[n].over}:${sharpRuns[n].box}`)], { encoding: 'utf8' }).trim());
   const weighed = String(await editor.evaluate(weigh)).split('|').filter(Boolean);
   console.log(weighed.join('\n'));
   writeFileSync(path.join(out, 'weighed.txt'), [...weighed, ...lines].join('\n') + '\n');
