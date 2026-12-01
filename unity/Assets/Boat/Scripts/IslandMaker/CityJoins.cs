@@ -8,7 +8,7 @@ public static class CityJoins
     public const int SweepPasses = 3, EndPasses = 4;
     public const float RankSlack = 0.5f;
 
-    public static bool IsJoint(CityArea a) => a.kind == Joint || a.kind == LaneJoint;
+    public static bool IsJoint(CityArea a) => a.kind == Joint || a.kind == LaneJoint || CityPlaces.IsPlace(a);
     public const float Sample = 0.25f, StubPast = 0.5f, AcrossClear = 1f, AcrossMost = 30f, NearSquare = 30f, MitreBend = 100f, JointPad = 1.5f, JointMost = 12f, Least = 2f, BucketSize = 16f;
 
     public sealed class Said
@@ -138,7 +138,7 @@ public static class CityJoins
             }
             return true;
         }
-        bool InMarket(Vector2 p, float half) => (p - plan.market).magnitude <= plan.marketRadius + half;
+        bool InMarket(Vector2 p, float half) => (p - plan.market).magnitude <= plan.marketRadius + half || CityPlaces.PlaceAt(plan, p) != null;
 
         var first = new Dictionary<CityStreet, (float length, int order)>();
         for (int k = 0; k < plan.streets.Count; k++) first[plan.streets[k]] = (plan.streets[k].Length, k);

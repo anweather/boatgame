@@ -55,3 +55,9 @@ answer, and the city's whole manner, sit better with keepers than hunters.
 Recommended: yes: the plan's "lamp post" laid in the bone city is its oil lamp on a rib stand, its "bench" a jawbone
 bench, its "stall" a kelp stall, its "bollard" a bone bollard; and the plan lays the kit's jaw gate at the mouth of
 every rib lane and the vertebra stair where a lane climbs the skull hill. Today the plan names only the shared kinds.
+
+## What stands where the main roads meet? (C97, answered)
+
+The user (2026-11-30): a well and trough among the houses, kelp stalls by the quay and at the market's mouth, jawbone
+benches by the rib hall, a shrine with the ambergris censer, and a gate's yard where a road leaves the wall. Written in
+`plan.md`, "Where the main roads meet".

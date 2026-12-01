@@ -9,7 +9,7 @@ public static class CityClear
     public static readonly float[] Rings = { 1f, 2f, 3f, 4f, 6f, 8f };
     public const int Turns = 8;
 
-    public static bool InTheSquare(CityPlan plan, Vector2 at) => (at - plan.market).magnitude < plan.marketRadius;
+    public static bool InTheSquare(CityPlan plan, Vector2 at) => (at - plan.market).magnitude < plan.marketRadius || CityPlaces.PlaceAt(plan, at) != null;
 
     public static bool OnAWay(CityPlan plan, Vector2 at, float clear = StreetClear)
     {

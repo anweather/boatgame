@@ -23,8 +23,8 @@ public static class CityLayouts
     public const float MajorHalf = 6f, MinorHalf = 4f, LaneHalf = 2f;
     public const float FrontWithin = 10f, JoinWithin = 3f, JoinReach = 90f, DeadEndMost = 120f, MajorWalk = 260f, MarketWalk = 600f;
     public const float MarketFromQuay = 100f, MarketFromQuayLeast = 30f, MarketFromQuayMost = 250f, InnFromQuay = 160f, WaterTouch = 8f, SacredApart = 25f, QuietApart = 40f, HighShare = 0.2f;
-    public const int GreatTries = 60, YardTries = 5, QuayRoadTries = 12;
-    public const float MajorJoinReach = 80f;
+    public const int GreatTries = 60, YardTries = 5, QuayRoadTries = 12, SpurTries = 3, JoinEvery = 2;
+    public const float MajorJoinReach = 80f, SpurLead = 24f;
     public const float KnitReach = 160f, KnitApart = 6f, RungEvery = 40f, RungStep = 10f, RungApart = 35f, RungReach = 70f, RungDetour = 1.6f, RungSlack = 12f, NameLeast = 20f;
     public const int MostKnits = 24, KnitTries = 24, MostRungs = 160, RungMostHouses = 2, AroundCells = 40000;
     public const float AlongEvery = 8f, ShoreEvery = 3f, FillEvery = 30f, FillClear = 24f, SideStreetMost = 110f, BackClear = 2f;
@@ -150,14 +150,18 @@ public static class CityLayouts
         if (!theme.afloat) RoadOut(w, great);
         QuayRoad(w);
         JoinMajors(w);
+        plan.unforked = CityPlaces.Unfork(w, (from, to) => Spur(w, from, to));
         CityMajors.Apart(w);
+        CityPlaces.Reserve(w);
         JoinEnds(w);
         plan.rungs = Rungs(w, false);
         plan.knits = Knit(w, false);
         w.reach = p => (p - plan.market).magnitude <= MarketWalk && plan.streets.Exists(s => s.rank == RoadRank.Major && s.kind != CityStreetKind.Bridge && s.way.Nearest(p, out _) <= MajorWalk);
         Works(w);
         Ensure(w);
+        if (System.Environment.GetEnvironmentVariable("DBG") != null) foreach (var st in plan.streets) if (st.rank == RoadRank.Major) System.Console.WriteLine($"DBG ensured #{plan.streets.IndexOf(st)} {End(st, true) - plan.market} -> {End(st, false) - plan.market} {(w.joining.Contains(st) ? "joining" : "")}");
         CityMajors.Apart(w);
+        plan.unforked += CityPlaces.Unfork(w, (from, to) => Spur(w, from, to));
         Houses(w);
         Rank(w);
         Shops(w);
@@ -168,7 +172,12 @@ public static class CityLayouts
         CityMajors.Apart(w);
         HouseForms.Balance(w);
         NameAll(w);
+        plan.places = CityPlaces.Lay(w);
         plan.joins = CityJoins.Mend(w);
+        CityPlaces.Lay(w, plan.places);
+        CityPlaces.Hallow(plan);
+        foreach (var street in plan.streets.ToArray()) FormsAgain(w, plan.theme.Of(BuildingRole.House), street, "the places and the joins");
+        HousedAgain(w);
         plan.quayLandings.Clear();
         QuayLandings(w);
         Quarters(w);
@@ -180,12 +189,16 @@ public static class CityLayouts
         plan.doorQuays = CityYard.DoorQuays(shape, plan);
         plan.wall = CityWalls.Lay(shape, plan, line => w.Lay(line, CityStreetKind.Lane, RoadRank.Lane, null));
         CityJoins.InsideTheWall(w);
+        plan.offTheWall = OffTheWall(w);
+        plan.places.gates = CityPlaces.GateYards(w);
         GateSigns(w);
         Furnish(w);
         OffCliffsAtTheEnd(w);
         CityJoins.Unhook(w);
+        plan.offTheStreets = OffTheStreets(w);
         StreetBeds.Lay(shape, plan);
         OnTheBeds(w);
+        if (System.Environment.GetEnvironmentVariable("DBG") != null) foreach (var st in plan.streets) if (st.rank == RoadRank.Major) System.Console.WriteLine($"DBG final {st.name} {End(st, true) - plan.market} -> {End(st, false) - plan.market}");
         plan.people = CityPlans.Households(plan, seed);
         return plan;
     }
@@ -222,6 +235,89 @@ public static class CityLayouts
             plan.gave.Add($"an open plot built on again for a house a cliff took");
         }
         return off;
+    }
+
+    static int OffTheWall(CityWork w)
+    {
+        var plan = w.plan;
+        if (plan.wall == null || !plan.wall.Stands) return 0;
+        foreach (var q in plan.open.ToArray())
+            if (CityWalls.Crowds(plan.wall, q))
+            {
+                plan.open.Remove(q);
+                plan.gave.Add("an open plot taken off the wall's line");
+            }
+        return HousedElsewhere(w, p => CityWalls.Crowds(plan.wall, p), "the wall's line", q => plan.wall.Inside(q.at));
+    }
+
+    static int OffTheStreets(CityWork w) => HousedElsewhere(w, p => Across(w.plan, p), "a street", q => !Across(w.plan, q));
+
+    public static bool Across(CityPlan plan, CityPlot p)
+    {
+        foreach (var q in p.Points(CityPlans.Cell))
+            foreach (var s in plan.streets)
+                if (s.kind != CityStreetKind.Bridge && s.way.Near(q) && s.way.Nearest(q, out _) <= s.way.halfWidth - CityPlans.Cell) return true;
+        return false;
+    }
+
+    static int HousedElsewhere(CityWork w, System.Func<CityPlot, bool> off, string what, System.Func<CityPlot, bool> fits)
+    {
+        var plan = w.plan;
+        var took = new List<CityStreet>();
+        int taken = 0;
+        foreach (var p in plan.plots.ToArray())
+            if ((p.type.role == BuildingRole.House || p.type.role == BuildingRole.PoorHouse) && off(p))
+            {
+                w.Unplace(p);
+                taken++;
+                plan.gave.Add($"a {p.type.name} taken off {what}");
+                if (p.form >= 0 && p.street != null && !took.Contains(p.street)) took.Add(p.street);
+            }
+        if (taken == 0) return 0;
+        var house = plan.theme.Of(BuildingRole.House);
+        foreach (var street in took) FormsAgain(w, house, street, what);
+        foreach (var q in plan.open.ToArray())
+        {
+            if (plan.Houses >= plan.housesWanted) break;
+            if (q.type != house || q.fallback || OnACliff(w.shape, q) || !fits(q) || plan.wall != null && CityWalls.Crowds(plan.wall, q) || plan.furniture.Exists(t => Within(q, t.at)) || !FormsKept(plan, q)) continue;
+            plan.open.Remove(q);
+            plan.plots.Add(q);
+            q.use = null;
+            plan.gave.Add($"an open plot built on again for a house {what} took");
+        }
+        PoorAgain(w);
+        return taken;
+    }
+
+    static void HousedAgain(CityWork w)
+    {
+        var plan = w.plan;
+        var house = plan.theme.Of(BuildingRole.House);
+        foreach (var q in plan.open.ToArray())
+        {
+            if (plan.Houses >= plan.housesWanted) break;
+            if (q.type != house || q.fallback || OnACliff(w.shape, q) || !FormsKept(plan, q)) continue;
+            plan.open.Remove(q);
+            plan.plots.Add(q);
+            q.use = null;
+            plan.gave.Add("an open plot built on again for a house a place took");
+        }
+        PoorAgain(w);
+    }
+
+    static void PoorAgain(CityWork w)
+    {
+        var plan = w.plan;
+        var poorType = plan.theme.Of(BuildingRole.PoorHouse);
+        int wanting = plan.poorWanted - plan.Count(BuildingRole.PoorHouse);
+        if (poorType == null || wanting <= 0) return;
+        var homes = plan.plots.FindAll(p => p.type.role == BuildingRole.House && p.standing != Standing.High);
+        homes.Sort((a, b) => PoorScore(plan, a).CompareTo(PoorScore(plan, b)));
+        for (int k = 0; k < Mathf.Min(wanting, homes.Count); k++)
+        {
+            homes[k].type = poorType;
+            homes[k].standing = Standing.Low;
+        }
     }
 
     static void OnTheBeds(CityWork w)
@@ -311,20 +407,21 @@ public static class CityLayouts
         return y < lowest && lowest - y <= StreetBeds.Deepest;
     }
 
-    static void FormsAgain(CityWork w, BuildingType house, CityStreet street)
+    static void FormsAgain(CityWork w, BuildingType house, CityStreet street, string took = "a cliff")
     {
         var plan = w.plan;
         if (house?.forms == null) return;
         for (int over = OverAThird(plan, house, street); over >= 0; over = OverAThird(plan, house, street))
         {
-            var row = plan.plots.FindAll(p => p.street == street && p.form == over && p.type == house && !p.byYard);
+            var row = plan.plots.FindAll(p => p.street == street && p.form == over && (p.type == house || p.type.role == BuildingRole.PoorHouse) && !p.byYard);
             row.Sort((a, b) => (b.at - plan.market).sqrMagnitude.CompareTo((a.at - plan.market).sqrMagnitude));
             if (row.Count == 0) return;
-            if (row.Exists(p => Widen(w, house, p))) plan.gave.Add("a house laid wider for another form, as a cliff left its street with over a third of one form");
+            if (row.Exists(p => Widen(w, house, p))) plan.gave.Add($"a house laid wider for another form, as {took} left its street with over a third of one form");
             else
             {
-                CityOpen.Open(w, row[0]);
-                plan.gave.Add("a house given to the open plots, as a cliff left its street with over a third of one form");
+                var given = row.Find(p => plan.plots.Exists(q => q != p && q.street == p.street && q.side == p.side)) ?? row[0];
+                CityOpen.Open(w, given);
+                plan.gave.Add($"a house given to the open plots, as {took} left its street with over a third of one form");
             }
         }
     }
@@ -496,6 +593,56 @@ public static class CityLayouts
         return s;
     }
 
+    static void Spur(CityWork w, Vector2 at, Vector2 to, bool straight = false, string word = null, bool besideOk = false)
+    {
+        var plan = w.plan;
+        int before = plan.streets.Count;
+        var others = CityPlaces.Majors(plan);
+        float run = (to - at).magnitude;
+        if (run < 2f * SpurLead) Major(w, at, to, word, straight);
+        else
+        {
+            var lead = at + (to - at) / run * SpurLead;
+            var first = w.Street(CityWork.Line(at, lead), CityStreetKind.Main, RoadRank.Major, null, p => w.Inside(p, 1.4f));
+            if (first.Count > 0 && word != null) first[0].name = w.Name(2 + plan.streets.Count, word);
+            Major(w, lead, to, null, straight);
+        }
+        if (besideOk || !Beside(plan, before, others, at, to)) return;
+        while (plan.streets.Count > before) plan.streets.RemoveAt(plan.streets.Count - 1);
+    }
+
+    static bool Beside(CityPlan plan, int from, List<CityStreet> others, Vector2 at, Vector2 to)
+    {
+        float clear = CityPlaces.Gather + CityPlaces.ArmsOut;
+        for (int k = from; k < plan.streets.Count; k++)
+            foreach (var q in plan.streets[k].way.points)
+            {
+                var p = new Vector2(q.x, q.z);
+                if ((p - at).magnitude < clear || (p - to).magnitude < clear) continue;
+                foreach (var o in others)
+                    if (o.way.Nearest(p, out _) < o.way.halfWidth + MajorHalf + JoinWithin) return true;
+            }
+        return false;
+    }
+
+    static void ToTheGreat(CityWork w, Vector2 greatAt, bool straight)
+    {
+        var plan = w.plan;
+        var joiner = new CityPlaces.Joiner(plan);
+        if (!joiner.FromTheMarket(greatAt))
+        {
+            int groups = MajorGroups(plan).Count;
+            foreach (var at in joiner.From(greatAt, null, QuayRoadTries, false))
+            {
+                int before = plan.streets.Count;
+                Spur(w, at, greatAt, straight);
+                if (plan.streets.Count > before && MajorGroups(plan).Count <= groups && plan.streets.Exists(s => s.rank == RoadRank.Major && s.way.Nearest(greatAt, out _) <= s.way.halfWidth + FrontWithin)) return;
+                while (plan.streets.Count > before) plan.streets.RemoveAt(plan.streets.Count - 1);
+            }
+        }
+        Major(w, plan.market, greatAt, null, straight);
+    }
+
     static Vector2 OnLand(CityWork w, Vector2 from, Vector2 toward, float most)
     {
         var dir = (toward - from).sqrMagnitude > 1e-3f ? (toward - from).normalized : Vector2.up;
@@ -591,6 +738,7 @@ public static class CityLayouts
         var inland = (plan.market - plan.quay).sqrMagnitude > 1f ? (plan.market - plan.quay).normalized : -plan.seaward;
         Vector2 best = inland, end = plan.market;
         float longest = 0f;
+        var joiner = new CityPlaces.Joiner(plan);
         foreach (float turn in new[] { 60f, -60f, 100f, -100f })
         {
             var r = Quaternion.Euler(0f, 0f, turn) * (Vector3)inland;
@@ -603,7 +751,21 @@ public static class CityLayouts
             best = dir;
             end = to;
         }
-        if (longest > plan.marketRadius + 30f) Major(w, plan.market + best * plan.marketRadius, end, "Road", w.theme.uncut || w.theme.layout == CityLayout.DikesAndPans);
+        if (longest <= plan.marketRadius + 30f) return;
+        bool straight = w.theme.uncut || w.theme.layout == CityLayout.DikesAndPans;
+        if (!joiner.FromTheMarket(end))
+        {
+            int groups = MajorGroups(plan).Count;
+            foreach (var at in joiner.From(end, null, QuayRoadTries))
+            {
+                if ((at - plan.market).magnitude > (end - plan.market).magnitude) continue;
+                int before = plan.streets.Count;
+                Spur(w, at, end, straight, "Road");
+                if (plan.streets.Count > before && MajorGroups(plan).Count <= groups && plan.streets.Exists(s => s.rank == RoadRank.Major && s.way.Nearest(end, out _) <= s.way.halfWidth + FrontWithin)) return;
+                while (plan.streets.Count > before) plan.streets.RemoveAt(plan.streets.Count - 1);
+            }
+        }
+        Spur(w, plan.market + best * plan.marketRadius, end, straight, "Road", true);
     }
 
     static float Segment(Vector2 p, Vector2 a, Vector2 b)
@@ -753,7 +915,7 @@ public static class CityLayouts
         var from = giant ? plan.quay - plan.seaward * 6f : plan.market + across * Run(w, plan.market, across, plan.radius);
         var to = plan.market - across * Run(w, plan.market, -across, plan.radius);
         w.Street(CityWork.Line(from, to), giant ? CityStreetKind.Girth : CityStreetKind.Street, RoadRank.Major, w.Name(8, giant ? "Girth" : "Cross"), p => w.Inside(p, 1.05f));
-        if ((greatAt - head).magnitude > 40f) Major(w, plan.market, greatAt, null, giant);
+        if ((greatAt - head).magnitude > 40f) ToTheGreat(w, greatAt, giant);
         float every = giant ? GirthEvery : RibEvery;
         float span = (head - tail).magnitude;
         int ribs = Mathf.Min(2 * (giant ? MostGirths : MostRibs), Mathf.FloorToInt(span / every));
@@ -921,18 +1083,30 @@ public static class CityLayouts
     static void Link(CityWork w, Vector2 from, System.Func<bool> done, float off = 0f)
     {
         var plan = w.plan;
-        var targets = new List<Vector2>();
-        foreach (var s in plan.streets)
-            if (s.rank == RoadRank.Major && s.kind != CityStreetKind.Bridge)
-                for (int k = 0; k < s.way.points.Count; k += 4) targets.Add(new Vector2(s.way.points[k].x, s.way.points[k].z));
-        targets.Sort((a, b) => (a - from).sqrMagnitude.CompareTo((b - from).sqrMagnitude));
-        for (int k = 0; k < Mathf.Min(QuayRoadTries, targets.Count); k++)
+        List<Vector2> nearest = null;
+        float least = float.MaxValue;
+        bool Keep(Vector2 p) => w.Inside(p, 1.6f) && w.Land(p, CityPlans.WetLowest);
+        foreach (var to in new CityPlaces.Joiner(plan).From(from, null, QuayRoadTries))
         {
-            var to = targets[k];
+            int before = plan.streets.Count;
             var dir = (to - from).sqrMagnitude > 1f ? (to - from).normalized : -plan.seaward;
-            w.Street(CityWork.Line(from + dir * off, to), CityStreetKind.Main, RoadRank.Major, null, p => w.Inside(p, 1.6f) && w.Land(p, CityPlans.WetLowest));
-            if (done()) return;
+            var line = CityWork.Line(from + dir * off, to);
+            w.Street(line, CityStreetKind.Main, RoadRank.Major, null, Keep);
+            if (done())
+            {
+                for (int k = before; k < plan.streets.Count; k++) w.joining.Add(plan.streets[k]);
+                return;
+            }
+            for (int k = before; k < plan.streets.Count; k++)
+            {
+                float d = plan.streets[k].way.Nearest(from, out _);
+                if (d >= least) continue;
+                least = d;
+                nearest = line;
+            }
+            while (plan.streets.Count > before) plan.streets.RemoveAt(plan.streets.Count - 1);
         }
+        if (nearest != null) w.joining.UnionWith(w.Street(nearest, CityStreetKind.Main, RoadRank.Major, null, Keep));
     }
 
     static void JoinMajors(CityWork w)
@@ -941,22 +1115,29 @@ public static class CityLayouts
         var groups = MajorGroups(plan);
         for (int g = 1; g < groups.Count; g++)
         {
+            var joiner = new CityPlaces.Joiner(plan);
+            var main = groups[0];
+            bool atMarket = main.Exists(s => s.way.Nearest(plan.market, out _) <= plan.marketRadius + s.way.halfWidth + JoinWithin);
             Vector2 from = default, to = default;
             float most = float.MaxValue;
             foreach (var s in groups[g])
-                foreach (var p in s.way.points)
-                    foreach (var m in groups[0])
-                        foreach (var r in m.way.points)
-                        {
-                            float d = (new Vector2(r.x, r.z) - new Vector2(p.x, p.z)).sqrMagnitude;
-                            if (d < most)
-                            {
-                                most = d;
-                                from = new Vector2(p.x, p.z);
-                                to = new Vector2(r.x, r.z);
-                            }
-                        }
-            if (most < MajorJoinReach * MajorJoinReach) w.Street(CityWork.Line(from, to), CityStreetKind.Main, RoadRank.Major, null, p => w.Inside(p, 1.5f));
+            {
+                var line = CityStreetSurface.Line(s);
+                for (int k = 0; k < line.Count; k += JoinEvery)
+                {
+                    var p = line[k];
+                    bool end = (p - line[0]).magnitude < CityPlaces.JoinEndClear || (p - line[line.Count - 1]).magnitude < CityPlaces.JoinEndClear;
+                    foreach (var r in joiner.From(p, main.Contains, 1, atMarket))
+                    {
+                        float d = (r - p).magnitude;
+                        if (d >= most || !end && !CityPlaces.Joiner.Square(line, p, r)) continue;
+                        most = d;
+                        from = p;
+                        to = r;
+                    }
+                }
+            }
+            if (most < MajorJoinReach) w.joining.UnionWith(w.Street(CityWork.Line(from, to), CityStreetKind.Main, RoadRank.Major, null, p => w.Inside(p, 1.5f)));
         }
         groups = MajorGroups(plan);
         for (int g = 1; g < groups.Count; g++)
@@ -1251,7 +1432,7 @@ public static class CityLayouts
         var theme = w.theme;
         var smokyAt = Downwind(w, false);
         foreach (var p in plan.plots.FindAll(x => theme.Needed(x.type) && !x.type.floating || x == plan.great))
-            if (!Fronts(plan, p) && !Served(w, p) && p != plan.great)
+            if (!Fronts(plan, p) && !Nearest(w, () => Served(w, p)) && p != plan.great)
             {
                 if (p == plan.shipyard) plan.shipyard = null;
                 w.Unplace(p);
@@ -1260,7 +1441,7 @@ public static class CityLayouts
         {
             if (!theme.Needed(b) || b.floating || plan.plots.Exists(p => p.type == b)) continue;
             var put = Spot(w, b, smokyAt);
-            if (put == null && b.role == BuildingRole.Shipyard && !w.afloat) put = YardOnShore(w, b);
+            if (put == null && b.role == BuildingRole.Shipyard && !w.afloat) put = YardOnShore(w, b) ?? Nearest(w, () => YardOnShore(w, b));
             if (put == null)
             {
                 plan.absent.Add($"{b.name}: no ground in the city fits it");
@@ -1287,7 +1468,15 @@ public static class CityLayouts
         return true;
     }
 
-    static CityPlot Spot(CityWork w, BuildingType b, Vector2 smokyAt) => Spot(w, b, smokyAt, CityPlans.NearPad) ?? Spot(w, b, smokyAt, CityPlans.PlotGap);
+    static CityPlot Spot(CityWork w, BuildingType b, Vector2 smokyAt) => Spot(w, b, smokyAt, CityPlans.NearPad) ?? Spot(w, b, smokyAt, CityPlans.PlotGap) ?? Nearest(w, () => Spot(w, b, smokyAt, CityPlans.NearPad) ?? Spot(w, b, smokyAt, CityPlans.PlotGap));
+
+    static T Nearest<T>(CityWork w, System.Func<T> lay)
+    {
+        w.nearestSpur = true;
+        var laid = lay();
+        w.nearestSpur = false;
+        return laid;
+    }
 
     static CityPlot Spot(CityWork w, BuildingType b, Vector2 smokyAt, float pad)
     {
@@ -1373,16 +1562,23 @@ public static class CityLayouts
         if (near && Fronts(plan, p)) return true;
         var edge = p.at + p.front * (p.depth * 0.5f);
         var to = edge + p.front * (MajorHalf + CityPlans.StreetClear + 1f);
-        var from = NearestMajor(plan, to);
-        int before = plan.streets.Count;
-        if ((from - to).magnitude >= CityPlans.LeastStreet) Major(w, from, to, null);
-        bool served = (FrontsRank(plan, p, RoadRank.Major) || near && Fronts(plan, p)) && MajorGroups(plan).Count <= 1;
-        if (served)
-        {
-            plan.spurs += plan.streets.Count - before;
-            return true;
-        }
-        while (plan.streets.Count > before) plan.streets.RemoveAt(plan.streets.Count - 1);
+        var joins = new CityPlaces.Joiner(plan).From(to, null, SpurTries);
+        for (int tier = 0; tier < (w.nearestSpur ? 3 : 2); tier++)
+            foreach (var from in tier < 2 ? joins : new List<Vector2> { NearestMajor(plan, to) })
+            {
+                int before = plan.streets.Count;
+                bool far = (from - to).magnitude >= CityPlans.LeastStreet;
+                if (far && tier < 2) Spur(w, from, to, false, null, tier > 0);
+                if (far && tier == 2) Major(w, from, to, null);
+                if ((FrontsRank(plan, p, RoadRank.Major) || near && Fronts(plan, p)) && MajorGroups(plan).Count <= 1)
+                {
+                    plan.spurs += plan.streets.Count - before;
+                    if (tier == 2 && plan.streets.Count > before) plan.nearestSpurs++;
+                    for (int k = before; k < plan.streets.Count; k++) w.joining.Add(plan.streets[k]);
+                    return true;
+                }
+                while (plan.streets.Count > before) plan.streets.RemoveAt(plan.streets.Count - 1);
+            }
         return false;
     }
 
@@ -2405,6 +2601,8 @@ public static class CityLayouts
             var d = IslandShape.Compass(k * 120f + 60f);
             Put("trough", plan.market + d * (plan.marketRadius + 2f), Vector2.up, Perp(d));
         }
+        foreach (var place in plan.areas.FindAll(CityPlaces.IsPlace))
+            foreach (var (kind, at, facing) in CityPlaces.FurnitureOf(plan, place)) PutBy(kind, at, facing);
         for (int k = 0; k < CityPlans.Bollards; k++) Beside(plan, "bollard", Vector2.Lerp(plan.quay, plan.quayEnd, k / (float)Mathf.Max(1, CityPlans.Bollards - 1)), plan.seaward, 1f, 0f, plan.seaward);
         foreach (var l in plan.quayLandings)
         {

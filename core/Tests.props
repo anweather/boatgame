@@ -210,6 +210,7 @@
     <BoatTest Include="$(CoreTests)CityHouseFormsTests.cs" Project="islandmaker" />
     <BoatTest Include="$(CoreTests)CityMajorsTests.cs" Project="islandmaker" />
     <BoatTest Include="$(CoreTests)CityJoinsTests.cs" Project="islandmaker" Why="it uses CityPlanTests" />
+    <BoatTest Include="$(CoreTests)CityPlacesTests.cs" Project="islandmaker" Why="it uses CityPlanTests" />
     <BoatTest Include="$(CoreTests)StreetBedsTests.cs" Project="islandmaker" Why="it uses CityPlanTests" />
     <BoatTest Include="$(CoreTests)CityOpenTests.cs" Project="islandmaker" />
     <BoatTest Include="$(CoreTests)CityPlanTests.cs" Project="islandmaker" />

@@ -103,7 +103,7 @@ public sealed class CityArea
     public Vector2 at, front = Vector2.up;
     public float width, depth, radius, top = float.NegativeInfinity;
     public int plots;
-    public string quarter;
+    public string quarter, name, use;
     public readonly List<CityThing> things = new();
 }
 
@@ -148,10 +148,11 @@ public sealed class CityPlan
     public readonly List<Vector2> quayLandings = new();
     public CityWall wall;
     public CityJoins.Said joins;
+    public CityPlaces.Said places;
     public readonly List<string> gave = new(), absent = new();
     public readonly List<CityEdge> waterfront = new();
     public readonly List<List<Vector2>> movedLines = new();
-    public int spurs, knits, rungs, lateRungs, raisedDoors, doorQuays, setDown, offTheBeds;
+    public int spurs, unforked, nearestSpurs, offTheWall, offTheStreets, knits, rungs, lateRungs, raisedDoors, doorQuays, setDown, offTheBeds;
     public float dropped, reach = float.NegativeInfinity, moved;
 
     public int Houses => Count(BuildingRole.House) + Count(BuildingRole.PoorHouse);
@@ -287,13 +288,14 @@ public sealed class CityWork
     readonly float[] heights;
     readonly bool[] lakes, known;
     readonly Dictionary<CityPlot, List<int>> marked = new();
-    public bool wet, afloat;
+    public bool wet, afloat, nearestSpur;
     public Vector2 greatAt, headward = Vector2.up;
     public System.Func<Vector2, bool> reach;
     public System.Func<CityStreet, bool> serves = _ => true;
     public float narrow, shallow;
     public int spare;
     public readonly Dictionary<CityStreet, List<CityPlot>> formed = new();
+    public readonly HashSet<CityStreet> joining = new();
 
     public CityWork(IslandShape shape, CityPlan plan, int seed)
     {

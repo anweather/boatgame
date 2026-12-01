@@ -42,7 +42,7 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   (`CityJoins`, where streets meet and could not be laid to meet as one surface) is a disc of rings over the ground
   (`CityPaving.Joint`, `JointRing` 1.5 m apart, `JointSpokes` 32 round), paved or trodden (two lanes), `JointLift` 4 cm
   over the streets so their kerbs and worn strips stay under it; `CityBare` keeps the grass `Pad` round it. Not yet seen in
-  a build (`docs/design/studies/C84/`).
+  a build (`docs/design/studies/C84/`). Since C97 a place where the main roads meet (`CityArea` of kind `place`, `CityPlaces`) is drawn the same way (`CityJoins.IsJoint` takes it), paved, with its furniture from the plan (a well-head and a trough, stalls, benches); not yet seen in a build (`docs/design/studies/C97/`).
 - **The streets kept bare (`../IslandMaker/CityBare`):** the island maker gives a city island's plan a mask of its
   streets (1 m cells, each street's width and 1.5 m beside, `IslandPlan.bare`, in the island's frame) when it makes it,
   so the grass (`Look/GrassPlan.Clear`), the rocks (`IslandRocks`, a rock's middle and 2.5 m round) and the beach and

@@ -60,6 +60,26 @@ share grows the town keeps less of its city:
 Where the two nearest cities are within a fifth of each other, a town at the edge takes the plan of the nearer and the
 roof of the farther. A town's materials are always its own biome's. The home island keeps its own look.
 
+## How a city's main roads meet (C97)
+
+The user (2026-11-30): "how do main roads join together and why ... the places where they join should probably be
+places of commerce or markets ... think about why the roads are doing what they're doing." Every city's plan keeps to it
+(`CityPlaces`, `unity/Assets/Boat/Scripts/IslandMaker/CLAUDE.md`; the study `docs/design/studies/C97/`):
+
+- **What a main road is for.** It joins two places the city needs joined: the quay and the market, the market and the
+  great building, each gate and the market, a works and the roads, and the city's own shape (the bone city's spine and
+  cross). A road joined to another only because it was the nearest is not why a main road is laid.
+- **Where main roads meet.** Only at a place: the market, a square, a well, a shrine, a gate's yard, the great building's
+  yard (a gate's yard is laid inside a gate where a road leaves the wall, roads meeting there or not). Every meeting of main roads is a named place with its use, from the city's guide (its `plan.md` says which).
+- **How they meet.** A meeting under about 60 degrees is a square or a market sized to the roads, out to where the two
+  roads' edges part, never a wedge of road; where two roads leave the market that close, a square at its mouth.
+- **Minor streets and lanes** branch off the main roads as they do now (C84's joins).
+- **Not a grid, and not greedy.** The places come from what the roads join. A works road, a join between two pieces of
+  main road, the road to the great building and the road out run to a place (the market, or a place already laid) or
+  on from the dead end of another works road, or meet a main road near square, away from its ends and from the other
+  places; never to a road's nearest point only because it is nearest (the user, seeing C97's pictures: "fix the
+  cause"). So no two main roads fork under about 60 degrees and no place need be over 30 m round.
+
 ## How to add a new city
 
 1. **Copy `_template/`** to a folder named by the new city's short id (one lowercase word), and give it its name in

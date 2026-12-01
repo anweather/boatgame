@@ -337,6 +337,13 @@ and the sailing word follows once in brackets.
   surface, or where two major roads cross (C84, `CityJoins`, a `CityArea` of kind `joint`, or `lane joint` where two
   lanes meet). Not a **square** (where people gather).
 
+**Place** (where a city's main roads meet)
+: Where three or more arms of a great city's main roads meet off the market: a named open place with its use from the
+  city's guide (a well, stalls, a yard, a shrine), sized to its roads so no wedge of road is left (C97, `CityPlaces`, a
+  `CityArea` of kind `place`; paved in play as a small square is); and a gate's yard, inside a gate where a road leaves
+  the wall. Main roads meet only at a place or the market, never forking under about 60 degrees. Not a **small square**
+  (a disc where streets of any rank meet, with no use).
+
 **Street bed** (a city street's)
 : The ground under a great city's street cut level across its width at its line's height, with a bank up into the
   hill on its high side (C85, `StreetBeds`, the user: "the road should run on flat ground when they're running

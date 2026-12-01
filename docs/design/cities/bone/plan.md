@@ -288,6 +288,37 @@ The user's answers of 2026-11-26 (the table of the nine: `docs/design/studies/ci
 - **The middle walk** between two doors 1.404 before, 1.323 after (the cross lanes 35 m apart).
 - **The yard:** a new ship is ordered here (one of the seven shipbuilding cities, D34's one price); its yard mends and refits (2 sailcloth, 3 flax and 4 hours a size).
 
+## Where the main roads meet (C97)
+
+Describes: `CityPlaces` and the `meets` tool's output and pictures in `docs/design/studies/C97/`.
+
+Every meeting of main roads is a place (the rule: `../README.md`, "How a city's main roads meet"), and no main road is
+laid to another's nearest point only because it is nearest: a works road, a join between pieces of main road, the road
+to the rib hall and the road out each run to a place (the market, or a well, square, shrine or yard already there), on
+from the dead end of another works road, or meet a main road near square away from its ends and from the other places;
+so no main roads fork under about 60 degrees and no place is laid over 30 m round.
+
+**The bone city's places** (the user, 2026-11-30):
+
+- **The market**, where the spine, the cross, the main street from the quay and the roads to the rib hall meet.
+- **A well and a trough** where main roads meet among the houses (a well-head and a stone trough beside it).
+- **Kelp stalls** where main roads meet within 60 m of the quay ("where the catch comes in"), and at the market's mouth
+  where two of its roads leave it so close that their edges part past its edge (a square of kelp stalls).
+- **Jawbone benches** in a yard where main roads meet within 45 m of the rib hall.
+- **A shrine with the ambergris censer**: of a city's wells, when it has two or more, the one nearest the bone garden
+  (its sacred ground; the rib hall where there is none), the censer burning in the widest gap between its roads and a
+  jawbone bench either side of it. One shrine a city.
+- **A gate's yard** inside each gate of the rib wall where a road leaves the city, when 8 m or more round it is free
+  of every plot and place (up to 12 m): a trough for the beasts coming in and a jawbone bench.
+
+In Mawas (seed 13): 6 meetings of main roads (7 before), at 61 to 102 degrees (18 to 93 before; the road left in their
+sharp wedges 724 m2 before, none now): the market; Har Shrine (18 m, its censer) where the road to the rib hall leaves
+the main street from the quay; Nili Square (kelp stalls, 12 m) by the quay; Virith, Ninen and Petak Wells (12 to 14 m) among the houses
+west of the market; and Tanes Gate (12 m), a gate's yard inside the rib wall. In Rik (seed 1): 3 meetings (2 before):
+the market (its spine and main street 42 degrees apart, parting inside it), Samur Shrine (12 m) on the spine and Kamerar
+Well (22 m) on the road out; no gate's yard (its three gates are lanes', with no room) and no square of stalls (no main
+road meets within 60 m of its quay).
+
 ## Squares (C42)
 
 - **Squares promised:** 1: the market, the widest bay between the rib lanes (no rib is laid within its radius and half a rib more: "the market is the widest bay", above). The plan lays it as a square (`CityArea` of kind `market`, the market's radius, at the

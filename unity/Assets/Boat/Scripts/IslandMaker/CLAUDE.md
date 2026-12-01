@@ -542,6 +542,61 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   cities' plans unchanged (Perinen's Ril Road bends 96 degrees among its houses inside the wall). `CityStreetSurface` measures a plan as play draws it (each street's ribbon on a 0.5 m grid):
   street on street, slivers, gaps and the widths by rank as laid and as seen. Tool: `above [seed:which ...] [--png
   <folder> <tag>] [--at x,y ...]` (core/Islands); study `docs/design/studies/C84/`; tests `CityJoinsTests` (long).
+- **Main roads meet at a place (C97, the user: "how do main roads join together and why ... the places where they join
+  should probably be places of commerce or markets"; seeing the first pictures: "fix the cause"):** the rule. A main road
+  joins two places the city needs joined (the quay and the market, the market and the great building, a gate and the
+  market, a works and the roads, the theme's own shape); main roads meet only at a place (the market, a square, a well,
+  a shrine, a gate's yard, the great building's yard); no two fork under about `CityPlaces.SquareLeast` (60) degrees; a
+  meeting is a place sized to the roads; minor streets and lanes branch off main roads as C84 joins them; not a grid and
+  not greedy. **Where a road joins (`CityPlaces.Joiner`):** `From(p)` gives the joins for a road from `p`, cheapest
+  first: the market's edge or a meeting already made (its distance times `PlaceLean`, 0.8) where the new arm leaves
+  `SquareLeast` or more from every arm there (at the market, or where the two part inside its radius); the dead end of a
+  major road (a works road run on, `p` ahead of its end); or a point of a major road where the line from `p` meets it at
+  60 degrees or more, `JoinEndClear` (30 m) from its ends, `JoinApart` (45 m) past every meeting and clear of the market's
+  reach; each only where the straight line crosses no major road and keeps `2 * half + JoinWithin` off every one but
+  within `Gather + ArmsOut` of the join. The works spurs (`Served`), the great building's link and the quay road (`Link`,
+  each failed try taken back: before, Mawas kept all twelve of the rib hall's failed tries as a fan of main roads), the
+  joins of pieces of main road (`JoinMajors`, from a point of the piece that leaves it square or from its end), the bone
+  city's road to the great building where it would leave the market at a slant (`ToTheGreat`) and the road out where it
+  would (`RoadOut`) are laid to them by `CityLayouts.Spur`: `SpurLead` (24 m) straight from the join, then by the way
+  finder, the whole taken back where it runs beside another major road away from its two ends (`Beside`). A plot no
+  join serves tries the joins without that test, and only then, after every spot is tried, a major road's nearest point
+  as before (`CityWork.nearestSpur`, counted in `plan.nearestSpurs`: Rik's spine slip by the market, 1; Mawas none).
+  `CityPlaces.Unfork` (after `JoinMajors`, and after `Ensure`) lays again, from its far end to another join, any spur or
+  join (`CityWork.joining`, kept through `CityMajors.Apart`) that ends at a meeting where two arms part under 60 degrees,
+  kept only if the forks fall (`plan.unforked`). `CityPlaces.Find` reads every **meeting** (three or more arms of major
+  road leaving one spot: the ends and crossings gathered within `Gather` 24 m, the arms where the roads cross a circle
+  `ArmsOut` 14 m past them; its angle the narrowest between two neighbouring arms). `CityPlaces.Reserve` keeps each
+  meeting's circle from the houses once the majors are laid (after the first `CityMajors.Apart`); `CityPlaces.Lay`, once
+  the streets are named (before `CityJoins.Mend`, and again after it, growing a place whose meeting the ends' passes
+  narrowed), lays each meeting off the market as a **place** (`CityArea` of kind `CityPlaces.Kind`, with `name` and
+  `use`): at least twice the widest road's half round, out to where two arms under 60 degrees part (`RadiusFor`, to
+  `MostRadius` 30 m), shrunk for a plot that is not a house or a green, the houses and open plots in it taken off; its use
+  from the guide (`UseOf`: `Stalls` within `QuayWithin` 60 m of the quay, `Yard` within `GreatWithin` 45 m of the great
+  building, else `Well`); at the market, a square of stalls at its mouth where two arms part past its edge. In the bone
+  city (its guide, `docs/design/cities/bone/plan.md`) `Hallow` makes the well nearest the sacred ground (the great
+  building where there is none) a shrine (use `Shrined`) when the city has two wells or more, and `GateYards`, after the wall, lays a
+  `Gate` place inside each gate (`GateYard` 12 m round, down to `GateLeast` 8 m for the plots and places near it, else
+  none). Then `HousedAgain` builds on open plots again while the homes are short of those wanted and makes the poorest
+  homes poor again to the poor wanted, as after a cliff (the places take houses after `Rank`). `plan.places`
+  (`CityPlaces.Said`) says what was laid. A place is open ground as the market is (`CityJoins.Mend` leaves its ends,
+  `CityClear.InTheSquare`) and a square to the surface (`CityJoins.IsJoint` takes it, so play paves it as a small
+  square); `Furnish` stands its things in the widest gap between its roads (`FurnitureOf`: a well-head and a trough; a
+  censer with a bench either side, play's ambergris censer; a trough and a bench at a gate; stalls; benches). Tool `meets
+  [seed:which ...] [--png <folder> <tag>] [--at x,y ...] [--across m] [--whole]` (core/Islands): each meeting, its arms
+  and angle, its place, the road left in its wedges under 60 degrees, every place and its size, the gates, the houses
+  and poor houses, the spurs and those to a nearest point. Mawas (seed 13): 7 meetings to 6 (angles 18 to 93 before, 61
+  to 102 after), its major roads 1,864 to 1,642 m; Rik: 2 to 3 (the market's 31 to 42, parting inside it). Study `docs/design/studies/C97/`;
+  tests `CityPlacesTests` (long). **Its mends (C97's round 3):** once the places are laid again after `CityJoins.Mend`,
+  every street is held to the form rule (`FormsAgain`, the poor houses counted as houses: the joins give a street's
+  plots to its joined pieces, so Nelo's Nino Cross and Perinen's Nilis Rib came over a third of one form), a house
+  given to the open plots never the last of its street's front; after the wall, a house it crosses or comes within its
+  room of (`CityWalls.Crowds`, the room less `CrowdSlack`), not an outlying one, is taken off and an open plot inside
+  built on again (`OffTheWall`, `plan.offTheWall`: Nelo 1, Zel 1, the rest none); after the last `Unhook`, a house a
+  street runs across (`Across`, `CityPlanTests`' rule; a hairpin `Unhook` keeps where taking it out would climb a
+  terrace, Rik's Favapar Rib) is taken off the same way (`OffTheStreets`, `plan.offTheStreets`); and the land gate's
+  lane leaves its street square from its edge (`SquareOff`, `GateLeg` 4 m), not from its middle at a slant (Perinen's
+  0.75 m2 of street on street).
 - **Streets level across, set into the hill (C85, the user at Mawas: "the roads don't lay out sideways on the hills ...
   the road should run on flat ground when they're running horizontally"; "the hills kinda cut through the grass"):**
   `StreetBeds.Lay`, last in `CityLayouts.Lay` (taken off first by `StreetBeds.Undo`, which gives the heights and steps
@@ -666,7 +721,10 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   `CityWallTower` of `WallStyle.turret`, `turretHigh`, `turretWide`) in place of its pier; ends within
   `TurretShare` turret widths share one (`AtATurret`). `wall.seaEnds` still lists the inner ends. The bone turret's
   recipe: `BoneWall`'s "turret" (`TurretCourses(seed)`); the kind tool draws its four seeds. Study
-  `docs/design/studies/C58/`.
+  `docs/design/studies/C58/`. On C97's plans no bone city of seeds 1 to 400 carries a flank tower past outlying houses, so
+  `CityWallTests.AnEndStoppedByOutlyingHousesIsCarriedBesideThemToTheWaterAndItsTowerAndTheyStayOutside` holds the rule
+  on a made case (`MadeCityWithOutlyingHousesByItsQuay`: a flat shore, a walled grid of houses, a quay before it and a row
+  of houses along an island path beside the quay; the curator's answer), not a seeded city.
   **A cliff-top tower (C60, the owner: "a tower on the cliff top"):** an end still left inland (and joining no run) is
   looked out from on `ToTheShore`'s bearings by `OnTheCliffTop`: `SeaCliffEdge` walks up to `ShoreReach`, up a cliff and
   across the top beyond (no stream, lake, built ground or outlying room, waterfront or other run), to where the last
