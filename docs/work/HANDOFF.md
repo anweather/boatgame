@@ -290,6 +290,19 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   2c220fae7d11); body and hands guards passed, the horizon set as batch -30i's; golden views 24 held against -30j's take;
   two players agree with the guest at the wheel and the host at the navigator's place. Build
   `unity/Builds/Boat-sail-to-city-2026-11-30k.zip`.
+- **The PC's batch of 2026-11-30l (on `integrate/core-waiting-2026-11-29`):** C98: the V outside Mawas's gate was two
+  streets (Nene and Rahok) meeting at a corner the wall's run to the shore cut across; the corner is now cut inside the
+  wall and the gates laid again (corners left outside 1 to 0; the other four bone cities' plans unchanged). P04: at a
+  helm in third person the camera stands 1.2 m over the eyes and 4.5 m back (3 m on the ship's deck) and starts where it
+  belongs; the head and hat over a tenth of the view in 0 frames. B371 in progress: every boat driven from her sail
+  place (analog sail, the helm no longer rows) and her oar place (the stroke; her crew row it on the ship and the canoe,
+  the player on the raft); the ship passes every leg in play, the canoe rows in against the wind but her tack by the
+  oar place stalls with her sails full, the raft rowed alone into a fresh wind does not get home. B370 closed, F38 left.
+  Checks: the Editor's tests, the core's plain set and the long classes the batch reads passed (one island maker test
+  failed on the corner's name signs and was mended in its own commit); the scripted runs held (dcfba8136081,
+  2c220fae7d11); two players agree, the ship's test with the guest at her wheel and the host at her oar place agrees on
+  her place, heading and oars but fails the general check at the moment she is laid. Build
+  `unity/Builds/Boat-sail-to-city-2026-11-30l.zip`.
 - **Waiting to merge, on branches:** `task/F11-the-sky-from-the-sky` (the night sea no brighter than its sky: night mended,
   three views fail that passed; the user's to judge on the pictures); the world-design session's
   `origin/claude/boat-game-gameplay-loop-kdgtlr` (the loop and navigation prototypes, the economy's tasks K22 to K26 and
