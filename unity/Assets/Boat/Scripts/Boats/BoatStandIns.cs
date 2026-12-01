@@ -148,7 +148,7 @@ public class BoatStandIns : MonoBehaviour
     {
         seen.Clear();
         foreach (var r in GetComponentsInChildren<Renderer>(true))
-            if (r is not ParticleSystemRenderer && (r.transform.parent == null || r.transform.parent.name != Named)) seen.Add(r);
+            if (r is not ParticleSystemRenderer && (r.transform.parent == null || r.transform.parent.name != Named) && r.GetComponentInParent<Loose>(true) == null) seen.Add(r);
         if (seen.Count == wholeCount) return;
         wholeCount = seen.Count;
         whole.Clear();

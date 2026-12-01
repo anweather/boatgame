@@ -261,6 +261,30 @@ Done when:
 - A drift film over a rocky shore and down a city street: 0 pops at those lines.
 - A walk through the village: no draw counted for loose things past their line.
 
+Built (F51, 2026-12-01): `SmallLevels` (in the core's world module, with `SmallLevelsTests`) holds the lines and
+`SmallStandIns` keeps each small thing's `LODGroup` to them (shares turned from metres for the view and the LoD bias,
+each change a dither cross-fade over 0.5 s). **Rocks:** an island's near and far ground and rocks were already one
+`LODGroup` (`GroundLookStep`); it now cross-fades (`Land.shader` takes `LOD_FADE_CROSSFADE` in all four passes) and is
+sized 2 m (`GroundGroupSize`) so its share stays under one in a narrowed view. `RocksNearTo` is 800 m as `Reach.GroundNear`
+was, but the quality's LoD bias of 2 puts the line 1.6 km from the island's middle, where it always was at the game's
+view (home: 173 rocks, 85 small ones drawn near only). A sharp drift at 3 degrees across it, down on a knot of small
+rocks above the beach (no sea in the box): the largest jump 1.40% of the picture before (at the line), 0.02% after.
+**Loose things:** each one an `LODGroup` of its own, its line 150 m a metre of its longest side, 30 to 600 m (a mould
+40 to 50 m, a torch 120 m, a log 600 m); aboard a boat it is left out of the boat's own stand-ins. A walk from the
+village's dock head through the fire to 170 m inland, looking at the fire, 16 stops: 66 loose things in view past
+their line, all 66 drawn before (98 renderers), none after; the 64 within their lines drawn both times. **City
+furniture:** each 64 m tile split by its pieces' size (to 1, 2 and 4 m), each class faded to nothing at 150, 300 and
+600 m from the tile's middle; larger pieces keep the old cull (Mawas: 29 tiles of the 2 m class, 20 of the 4 m, none
+of the others). **People:** across 45 m each figure's whole and far shapes cross-fade in complementary parts of
+`PersonFade`'s dither (`_FadeFrom`), in sixteenths; past 150 m they already faded out (C57). **Players' bodies:**
+another player's body (`RobotBody`, not one's own) cross-fades to the people's far shape in its skin at 150 m and out at
+600 m (`BodyPlainTo`; nothing drew it plain before). Pictures and films in `unity/Builds/pictures/F51/` (not in git,
+`tools/measure/land/small-standins.mjs`). What the films could not tell apart: the city's people and furniture and the
+body, at 1920x1080 with a narrowed view, showed no pop at their lines before either (a figure's swap at 45 m is under the
+jump measure; the largest jumps in the people's drifts, 1.2 to 1.35%, are the view shifting in one frame in both runs,
+not the people), so their proof is the stills and the counts. Off: `SmallLevels.Off` (`-no-small-standins`), turned
+at run time too.
+
 **S7. Towns (when they are laid).** A town laid in the sailing world takes S1 and S2 as they are, from its own
 recipes; nothing new is built for it. Done when its first laying shows a skyline from 5 km with no task of its own.
 

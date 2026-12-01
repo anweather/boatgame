@@ -11,6 +11,7 @@
 // its cliffs jointed into basalt columns (_Columns).
 // A generated island's ground in its biome's looks (I08, _MadeLook on its ground's block): the mesh's second set of
 // coordinates holds the look's colour (a: on land), and a river or a lake (the colour's a at 0) is drawn as still water.
+// An island's near and far ground and rocks cross-fade by the LoD dither at their line (F51, SmallLevels, LOD_FADE_CROSSFADE).
 Shader "Boat/Land"
 {
     Properties
@@ -40,6 +41,7 @@ Shader "Boat/Land"
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl"
         #include "CloudShadow.hlsl"
         #include "Underwater.hlsl"
         #include "GroundLayers.hlsl"
@@ -187,6 +189,7 @@ Shader "Boat/Land"
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile _ _SAND_PATCH
             #pragma multi_compile_local _ _SAND_OVERLAY
+            #pragma multi_compile _ LOD_FADE_CROSSFADE
 
             struct Attributes
             {
@@ -232,6 +235,9 @@ Shader "Boat/Land"
 
             half4 Frag(Varyings input) : SV_Target
             {
+                #ifdef LOD_FADE_CROSSFADE
+                LODFadeCrossFade(input.positionCS);
+                #endif
                 float3 p = input.positionWS;
                 float3 n = normalize(input.normalWS);
                 float3 faceN = normalize(cross(ddy(input.fromEye), ddx(input.fromEye)));
@@ -353,6 +359,7 @@ Shader "Boat/Land"
             #pragma fragment Frag
             #pragma multi_compile _ _SAND_PATCH
             #pragma multi_compile_local _ _SAND_OVERLAY
+            #pragma multi_compile _ LOD_FADE_CROSSFADE
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
 
             float3 _LightDirection;
@@ -386,6 +393,9 @@ Shader "Boat/Land"
 
             half4 Frag(Shadowed input) : SV_Target
             {
+                #ifdef LOD_FADE_CROSSFADE
+                LODFadeCrossFade(input.positionCS);
+                #endif
                 SandCut(input.positionWS);
                 #if defined(_SAND_OVERLAY)
                 SandOverlayCut(input.positionWS.xz);
@@ -408,6 +418,7 @@ Shader "Boat/Land"
             #pragma fragment Frag
             #pragma multi_compile _ _SAND_PATCH
             #pragma multi_compile_local _ _SAND_OVERLAY
+            #pragma multi_compile _ LOD_FADE_CROSSFADE
 
             struct Deep
             {
@@ -430,6 +441,9 @@ Shader "Boat/Land"
 
             half4 Frag(Deep input) : SV_Target
             {
+                #ifdef LOD_FADE_CROSSFADE
+                LODFadeCrossFade(input.positionCS);
+                #endif
                 SandCut(input.positionWS);
                 #if defined(_SAND_OVERLAY)
                 SandOverlayCut(input.positionWS.xz);
@@ -450,6 +464,7 @@ Shader "Boat/Land"
             #pragma fragment Frag
             #pragma multi_compile _ _SAND_PATCH
             #pragma multi_compile_local _ _SAND_OVERLAY
+            #pragma multi_compile _ LOD_FADE_CROSSFADE
 
             struct Varyings
             {
@@ -473,6 +488,9 @@ Shader "Boat/Land"
 
             half4 Frag(Varyings input) : SV_Target
             {
+                #ifdef LOD_FADE_CROSSFADE
+                LODFadeCrossFade(input.positionCS);
+                #endif
                 SandCut(input.positionWS);
                 float3 n = normalize(input.normalWS);
                 #if defined(_SAND_OVERLAY)

@@ -466,8 +466,9 @@ public class CityScene : MonoBehaviour
         foreach (var kv in Furniture.tiles)
         {
             var mesh = kv.Value;
-            var at = new Vector3(((int)(kv.Key >> 32) + 0.5f) * CityFurniture.Tile, 0f, ((int)(uint)kv.Key + 0.5f) * CityFurniture.Tile);
-            Add(2, at, LayFurniture, () => Furniture.DrawTile(street, mesh));
+            var at = CityFurniture.MiddleOf(kv.Key.tile);
+            int size = kv.Key.size;
+            Add(2, at, LayFurniture, () => Furniture.DrawTile(street, mesh, size));
         }
         Add(2, Vector3.zero, LayFurniture, () =>
         {

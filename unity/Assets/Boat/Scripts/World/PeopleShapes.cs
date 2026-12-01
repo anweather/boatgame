@@ -5,7 +5,7 @@ using UnityEngine;
 public static class PeopleShapes
 {
     public const int Skin = 0, Cloth = 1, Dark = 2, Bone = 3, Parts = 4, WalkFrames = 6, WorkFrames = 2, PlayFrames = 6, Sides = 6;
-    public const float Stoop = 22f, FarFrom = 45f;
+    public const float Stoop = 22f, FarFrom = SmallLevels.PeopleWholeTo;
 
     public enum Frame
     {

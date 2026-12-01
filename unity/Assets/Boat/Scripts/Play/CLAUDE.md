@@ -149,7 +149,9 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   never under `AboveSea` (0.35 m) over the sea. `ThirdPersonView` moves the camera there just before it draws
   (`RenderPipelineManager.beginCameraRendering`) and back to the eyes after; the aim ring and the raft frame's empty
   places are put where the drawn camera sees them (`ThirdPersonView.Seen`); under water is never drawn in third person.
-  One's own head, its hat and chest band are drawn (`RobotBody.ShowsHead`). `node tools/measure/play/third-person.mjs [--film
+  One's own head, its hat and chest band are drawn (`RobotBody.ShowsHead`). Another player's body (not one's own)
+  cross-fades to a plain figure at 150 m and out at 600 m (F51: `SmallLevels.BodyWholeTo`, `BodyPlainTo`, one
+  `LODGroup` by `SmallStandIns`; the city's people's far shape in the body's skin material, `RobotBody.Plain`). `node tools/measure/play/third-person.mjs [--film
   <folder>] [--only village,rowing,sailing,swimming,hut]` checks it in play and films each scene; it puts the setting
   back as it found it. `node tools/measure/play/house-view.mjs [--film <folder>]` (P02) does the same at a house in the
   city's scene: walked into its door, the back to it, turned round at its corner and along its long wall, every sample

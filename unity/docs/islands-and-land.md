@@ -255,7 +255,11 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   (`GroundNear` 800 m, and with the trees' stand-ins off `PalmNear` 140 m and the coarse palms to `PalmsSimpleTo`
   2.52 km, the coarse ground to `NearDrawnTo` 4.2 km) as shares of the screen worked out for the camera's own field of view (`Share`; `Islands`
   sets them again when the view widens or narrows by a degree, so a wider view no longer brings the coarse ground
-  nearer). The quality level's LOD bias (2 on the PC's) still stretches those last ones. **Every island has a far
+  nearer). The quality level's LOD bias (2 on the PC's) still stretches those last ones. The near and far ground and
+  rocks cross-fade over 0.5 s at `GroundNear` (F51: `SmallLevels.RocksNearTo`, `Land.shader`'s LoD dither, the
+  island's `LODGroup` sized `SmallLevels.GroundGroupSize` 2 m so its share stays under one in a view narrowed to a few
+  degrees; with the bias of 2 the line is 1.6 km from the island's middle, where it always was at the game's view;
+  `-no-small-standins` swaps them in one frame as before). **Every island has a far
   shape** (`IslandFar.For`: the forest island's by `ForestFar`, every other's by `IslandFar`), drawn by one drawer,
   `FarShapes` (added to the Islands object when it starts): which islands want one is `Reach.Wanted`, every island
   whose top (`Tallest`: its peak and its palms) could stand over the curve of the world from 25 m above the eye
