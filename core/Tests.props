@@ -21,6 +21,7 @@
   <ItemGroup>
     <BoatTest Include="$(CoreTests)SaveFolderTests.cs" Project="world" />
     <BoatTest Include="$(CoreTests)SeededTests.cs" Project="world" />
+    <BoatTest Include="$(CoreTests)StandInsTests.cs" Project="world" />
     <BoatTest Include="$(CoreTests)KeptDoorsTests.cs" Project="world" />
     <BoatTest Include="$(CoreTests)UnityMathTests.cs" Project="world" />
     <BoatTest Include="$(CoreTests)ChemistryTests.cs" Project="chemistry" />
@@ -38,6 +39,7 @@
     <BoatTest Include="$(CoreTests)IslandRocksTests.cs" Project="landplan" />
     <BoatTest Include="$(EditorTests)IslandTests.cs" Project="landplan" />
     <BoatTest Include="$(EditorTests)MadeIslandsBackgroundTests.cs" Project="landplan" />
+    <BoatTest Include="$(CoreTests)MadeIslandsCityTests.cs" Project="landplan" />
     <BoatTest Include="$(CoreTests)MadeIslandsLetGoTests.cs" Project="landplan" />
     <BoatTest Include="$(CoreTests)MadeIslandsMemoryTests.cs" Project="landplan" />
     <BoatTest Include="$(CoreTests)MadeIslandsOutlineSeenTests.cs" Project="landplan" />
@@ -227,6 +229,7 @@
     <BoatTest Include="$(CoreTests)CityShoreTests.cs" Project="islandmaker" />
     <BoatTest Include="$(CoreTests)CityThemesTests.cs" Project="islandmaker" />
     <BoatTest Include="$(CoreTests)CityWallTests.cs" Project="islandmaker" />
+    <BoatTest Include="$(CoreTests)CitySkylineTests.cs" Project="islandmaker" Why="it uses CityPlanTests" />
     <BoatTest Include="$(CoreTests)CityYardTests.cs" Project="islandmaker" />
     <BoatTest Include="$(CoreTests)KitMeshTests.cs" Project="islandmaker" />
     <BoatTest Include="$(CoreTests)KitRoomTests.cs" Project="islandmaker" />

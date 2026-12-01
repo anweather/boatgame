@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Building kit recipes drawn (C45, for C44 too): a KitMesh (one or many recipes added, each placed and turned) made into a child under the parent a skin, one mesh a look in the kit's paint for it (KitPaints, the scene's copy of the kit's looks, by KitMesh.PaintOf) coloured so it averages the look's own colour (KitMesh.ColourOf) over the paint's texture (its colour divided by the texture's mean, in linear light: the kit's bark under the bone city's kelp drew it near black), one material a look kept for every caller; a look drawn indoors (C66) in its own colour, its renderer carrying its shade in its rendering layers (IndoorLayer) for the kit's shader to light it as its room is (KitIndoors.hlsl), the indoor globals' reaches set with the first material; solid gives each skin a mesh collider (static), else none; Post a round post from a foot to a top in a paint (T114: the city's piers, bollards and sign posts, in place of the game's kit's).
+// Building kit recipes drawn (C45, for C44 too): a KitMesh (one or many recipes added, each placed and turned) made into a child under the parent a skin, one mesh a look in the kit's paint for it (KitPaints, the scene's copy of the kit's looks, by KitMesh.PaintOf) coloured so it averages the look's own colour (KitMesh.ColourOf) over the paint's texture (its colour divided by the texture's mean, in linear light: the kit's bark under the bone city's kelp drew it near black), one material a look kept for every caller; a look drawn indoors (C66) in its own colour, its renderer carrying its shade in its rendering layers (IndoorLayer) for the kit's shader to light it as its room is (KitIndoors.hlsl), the indoor globals' reaches set with the first material; solid gives each skin a mesh collider (static), else none; Paletted (F47, a city's plain and block levels) a KitMesh as one mesh in one material, each look's corners pointing at its colour (KitMesh.ColourOf) in a palette texture a texel a look (the kit's stone with no maps, PaletteSize looks), so a tile at distance is one draw, its colours the averages the near looks are drawn to; Post a round post from a foot to a top in a paint (T114: the city's piers, bollards and sign posts, in place of the game's kit's).
 public static class KitDrawn
 {
     static readonly Dictionary<string, Material> materials = new();
@@ -81,6 +81,78 @@ public static class KitDrawn
         var mean = sum / (Side * Side);
         means[tex] = mean;
         return mean;
+    }
+
+    public const int PaletteSize = 256;
+    static Texture2D palette;
+    static Material paletted;
+    static readonly Dictionary<string, int> inPalette = new();
+
+    public static Material Paletted()
+    {
+        if (paletted != null) return paletted;
+        var from = KitPaints.Of("Stone");
+        if (from == null) return null;
+        palette = new Texture2D(PaletteSize, 1, TextureFormat.RGBA32, false) { name = "The kit's looks' colours", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+        palette.SetPixels(new Color[PaletteSize]);
+        inPalette.Clear();
+        paletted = new Material(from) { name = from.name + " (the looks' colours)" };
+        foreach (var map in new[] { "_BumpMap", "_ParallaxMap", "_OcclusionMap", "_DetailAlbedoMap", "_DetailNormalMap", "_MetallicGlossMap", "_SpecGlossMap" })
+            if (paletted.HasProperty(map)) paletted.SetTexture(map, null);
+        foreach (var word in new[] { "_NORMALMAP", "_PARALLAXMAP", "_OCCLUSIONMAP", "_DETAIL_MULX2", "_DETAIL_SCALED", "_METALLICSPECGLOSSMAP" })
+            paletted.DisableKeyword(word);
+        paletted.SetTexture("_BaseMap", palette);
+        paletted.SetColor("_BaseColor", Color.white);
+        return paletted;
+    }
+
+    public static float PaletteU(string look)
+    {
+        if (!inPalette.TryGetValue(look, out int i))
+        {
+            i = Mathf.Min(inPalette.Count, PaletteSize - 1);
+            inPalette[look] = i;
+            palette.SetPixel(i, 0, KitMesh.ColourOf(KitMesh.Outdoors(look)));
+            palette.Apply(false);
+        }
+        return (i + 0.5f) / PaletteSize;
+    }
+
+    public static MeshRenderer Paletted(Transform parent, string name, KitMesh mesh)
+    {
+        int count = 0, indices = 0;
+        foreach (var k in mesh.skins)
+        {
+            count += k.vertices.Count;
+            indices += k.triangles.Count;
+        }
+        var material = Paletted();
+        if (count == 0 || material == null) return null;
+        var vertices = new List<Vector3>(count);
+        var normals = new List<Vector3>(count);
+        var uvs = new List<Vector2>(count);
+        var triangles = new List<int>(indices);
+        foreach (var k in mesh.skins)
+        {
+            int at = vertices.Count;
+            var uv = new Vector2(PaletteU(k.look), 0.5f);
+            vertices.AddRange(k.vertices);
+            normals.AddRange(k.normals);
+            for (int i = 0; i < k.vertices.Count; i++) uvs.Add(uv);
+            foreach (int t in k.triangles) triangles.Add(at + t);
+        }
+        var go = new GameObject(name);
+        go.transform.SetParent(parent, false);
+        var m = new Mesh { name = name, indexFormat = count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
+        m.SetVertices(vertices);
+        m.SetNormals(normals);
+        m.SetUVs(0, uvs);
+        m.SetTriangles(triangles, 0);
+        m.RecalculateBounds();
+        go.AddComponent<MeshFilter>().sharedMesh = m;
+        var drawn = go.AddComponent<MeshRenderer>();
+        drawn.sharedMaterial = material;
+        return drawn;
     }
 
     public static Transform Post(Transform parent, Vector3 foot, Vector3 top, float thick, Material material)

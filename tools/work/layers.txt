@@ -31,6 +31,7 @@ Scripts/Games/                   shared
 Scripts/Talk/                    shared
 Scripts/Chart/                   shared
 Scripts/IslandMaker/             middle
+Scripts/IslandMaker/City/CitySkyline.cs far
 Scripts/MadeIslands/             middle
 Scripts/City/                    middle
 Scripts/Land/                    middle
@@ -154,6 +155,7 @@ Shaders/CloudPass.shader         sky
 Shaders/CloudShadow.hlsl         sky
 Shaders/FarCap.shader            far
 Shaders/FarIsland.shader         far
+Shaders/FarLights.shader         far
 Shaders/FarRain.shader           far
 Shaders/Fish.shader              middle
 Shaders/Flame.shader             middle

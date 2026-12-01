@@ -162,11 +162,32 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   thin tips (its call shape kept). The jaw gate, the stalls, the stool, the bollard, the houses, huts and workshop
   change with it. The colour is the guide's (`#D6D1BD`, materials.md, averaged over the paint's texture); darker in the
   hollows and at the foot is not done (the kit's paints take no vertex colour).
-- **Near and far:** the city's buildings from their recipes are drawn in 64 m tiles, each a near mesh of round bones and
-  a far one of the bones as their boxes (`KitMesh.plainBones`), handed over at a quarter of the screen's height (about
-  220 m, where a 0.3 m rib is a pixel or two). Mawas: 449,718 triangles before, 1,251,354 with round bones everywhere,
+- **Near and far (C49, replaced by F47's three levels below):** the city's buildings from their recipes were drawn in
+  64 m tiles, each a near mesh of round bones and a far one of the bones as their boxes (`KitMesh.plainBones`), handed
+  over at a quarter of the screen's height (about 220 m, where a 0.3 m rib is a pixel or two). Mawas: 449,718 triangles before, 1,251,354 with round bones everywhere,
   the near and far meshes both kept; a build at 1280x720, the main street's middle frame 19.4 ms before, 20.4 with round
   bones everywhere, 19.5 with the tiles (the market 12.4, 13.4, 12.5).
+- **Three levels, cross-faded (F47, D53 step S2):** since F47 each 64 m tile is an `LODGroup` of three levels set in
+  metres (`StandIns`: whole to 150 m, plain to 600 m, block to 3.2 km, past the island's shown line, which hides the
+  city first), turned into shares by `StandIns.Share` with the camera's field of view and the LoD bias (the PC
+  quality's bias is 2, which halved every line set by screen share before), set again when either moves
+  (`KitLevels.FollowTheView`), each hand-over a dither over 0.5 s (`LODFadeMode.CrossFade`, the kit's shader's
+  `LOD_FADE_CROSSFADE`). Plain is `KitMesh.plain` (bones as boxes, round shapes squared, parts under 0.4 m or thinner
+  than 0.12 m left out, no furniture but the walls); block is `KitMesh.AddBlock` (the recipes' `block` lists, the
+  wall's parts as their boxes). Plain and block are one mesh a tile in one material, the looks' colours in a palette
+  texture (`KitDrawn.Paletted`). The street furniture's tiles are drawn to 600 m and the street signs to 150 m, faded
+  the same way (before: every sign's four draws and the furniture to the island's line). Rik (seed 1): 79 tiles; whole
+  1,453 draws, 3.59 M triangles; plain 73 draws, 667,004 triangles; block 73 draws, 6,082 triangles, 0.4 MB
+  (`CITY WEIGHED levels`, logged with every lay). C31's block bar is 30 draws: a draw a 64 m tile is 73; meeting it
+  wants blocks merged by quarter, whose hand-over would then be measured from the quarter, not the tile. Seen (Mac
+  build, Rik from the sea toward home, 2560x1440): at 600 m draws 2,150 to 1,050 and triangles 11.3 M to 8.7 M; at
+  1.5 km 3,115 to 1,381 and 8.5 M to 6.6 M; frame times within noise (the views are bound by the graphics card, about
+  21 fps). Mawas: 81 tiles; whole 3.83 M triangles in 1,328 draws, plain 728,112 in 74, block 6,246 in 74; the main
+  street 30.6 to 29.8 ms, the market 22.5 to 21.9, the sea 300 m off 38.3 to 37.2 (`stand.mjs`). T131's arrival film
+  over Rik (local run only) counts no pop on the city at 60, 120 and 150 degrees of view (the wider ones bring the eye
+  to about 200 m over the streets): its only pops are the cut from the arrival to the drift (the eye jumps) and surf
+  at the frame's corner. The bench's city views nearer than about 1 km put the eye under the island's land, so their
+  pictures show the sea (before and after alike). Pictures `unity/Builds/pictures/F47/` (not in git).
 - **A shingle roof's facets meet:** each runs on past its upper end toward the bend or the ridge (`KitParts.ShingleRoof`:
   before, a V gap opened on the outer face at every bend and the ridge; `KitMeshTests.AShingleRoofsFacetsMeetAtEveryBendAndTheRidge`).
 - Pictures: `unity/Builds/pictures/C49/C49-sheet.png` (a rib arch, the stool, the bollard and the jaw gate before and
@@ -649,6 +670,33 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   kept), then its object goes with its streets, buildings, signs, furniture, lamps, smoke, people (`CityPeople` destroys
   its meshes and materials and ends the crowd: `ICityPeople.End`; a crowd still being made for a city let go is never
   shown), doors and rooms (`IndoorLight.None`, `Shared.Doors` cleared). One city at a time.
+- **Drawn with its island (F44):** the city is drawn only once it is laid and only while its island itself is shown
+  (`CitiesInWorld.DrawnAsItsIsland`: every renderer under the city but the smoke's kept from drawing,
+  `forceRenderingOff`, as `Islands` hides an island's own parts; looked again whenever its hierarchy grows while
+  hidden), so it comes in under the far shape fading out across the island's hand-over band (F40, 2.5 to 2.0 km for Rik)
+  and never as all its houses in one frame; the smoke still shows from far off. `Islands.Ready` waits for a shown city
+  island's city to be laid (`Islands.Unlaid`). Before, the city was drawn from far off the moment it was laid, about
+  2.7 km out on the survey's arrival (17 to 19 patches of the survey's grid in one frame, F40's view; T131's arrival
+  film at 6.2 s). Seen (Mac build, seed 1, T131's `survey.mjs --arrive` on Rik and F40's 34-degree view, both from
+  3 km): no pop of the city on either; the arrival's one pop (6 patches at 1.6 s, 2.9 km) is the far shape's look
+  coming in, not the city; the city laid 7.8 s in, at 2.44 km, under the far shape, Ready false for those 39 frames;
+  no drift frame not ready. Pictures `unity/Builds/pictures/F44/` (not in git).
+- **Its skyline from the sea (F46, D53):** from 12 km in, the nearest great city whose plan is made is drawn beside its
+  island's far shape as its skyline (`CitySkyline`, plain C# in `IslandMaker/City/`, tested in the core:
+  `CitySkylineTests`): every building a roof on its recipe's block height with two crossed walls (the largest first
+  while C31's 2,000-triangle bar lasts), the great building as its recipe's blocks, the lamp posts, inns' lamps and
+  fires and smoky works' fires as points lit by `CityLamps`' hours (`FarLights.shader`, `CitiesInWorld.LitAt`). Made on a
+  worker by `CitiesInWorld.Skyline` and handed to `FarShapes.Beside`, which draws it with the far shape's shader
+  (`_Cull` off), air and pull, shown by degrees from 12 to 10 km (`CitySkyline.Shown`) and over `BesideComesIn` s once
+  handed, and faded out over the island across the hand-over band with the far shape. The plan is there from 12 km
+  because `MadeIslands` plans a city's island with its coarse shape (`CityPlanOf`; before, only once made whole within
+  5 km). Rik: 249 buildings, 1,496 triangles, 75 lights, 3 draws at night. `-no-skyline` leaves it out (before and
+  after). `CITY SKYLINE` in the log says what was made. The near city does not light its lamp posts yet.
+  Seen (Mac release build, seed 1, Rik, 2560x1440, toward home, noon and 18.6 h): the skyline from 10 km in, its
+  lamps a dotted line at dusk, nothing at 12 km (shown 0 there by the rule); before and after the same at 2 km (the
+  laid city), so no pop; the skyline adds 2 to 3 draws, about 3,000 triangles counted (the depth pass draws it too)
+  and 0.1 MB of meshes, frame times within noise. T131's arrival film (local run with T131): 0 pops arriving and
+  drifting. Pictures `unity/Builds/pictures/F46/` (not in git).
 - **Only with the island maker's islands on** (`MadeIslandsInPlay.On`: `-made-islands` or the Debug page's row); `-no-cities`
   keeps them on without their cities (a measure before and after). A run a tool drives ignores the kept switch, so the
   scripted run, the bench and the views lay none.

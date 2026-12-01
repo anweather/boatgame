@@ -468,6 +468,7 @@ MonoBehaviour:
   fade: {fileID: 4800000, guid: 7d4f6692db8e2b4428e30a8727a73a8c, type: 3}
   doorwayDark: {fileID: 4800000, guid: 40e4fd1a1d43de34c8a76e41895e257d, type: 3}
   glow: {fileID: 2100000, guid: a8eba1f46890f45489262cfa68429738, type: 2}
+  farLights: {fileID: 4800000, guid: 6aaaad5cdd8c748d69144ac6e942bbc4, type: 3}
 --- !u!114 &1195917551900003
 MonoBehaviour:
   m_ObjectHideFlags: 0

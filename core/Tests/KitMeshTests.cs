@@ -1,4 +1,4 @@
-// A building kit recipe as mesh data (C45, KitMesh): every face of every shape faces out of it, a shape costs the kit's own triangles (but the thatch, drawn as its plain pyramid or cone), every city's every building and piece of furniture is drawn in skins of known looks with every corner within the recipe's own bounds, and a recipe placed and turned is drawn there; a bone asked plain is its box, and a vertebra asked laid along an axis is a drum along that axis.
+// A building kit recipe as mesh data (C45, KitMesh): every face of every shape faces out of it, a shape costs the kit's own triangles (but the thatch, drawn as its plain pyramid or cone), every city's every building and piece of furniture is drawn in skins of known looks with every corner within the recipe's own bounds, and a recipe placed and turned is drawn there; a bone asked plain is its box, and a vertebra asked laid along an axis is a drum along that axis; a recipe's plain level (F47) squares its round shapes and leaves its small and thin parts out, costing no more than its whole, and its block level is its block list, or its box where it has none.
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
@@ -56,6 +56,72 @@ public class KitMeshTests
         Assert.That(v.Max(p => p.y) - v.Min(p => p.y), Is.LessThanOrEqualTo(size.y + 1e-3f));
         Assert.That(v.Max(p => p.z) - v.Min(p => p.z), Is.LessThanOrEqualTo(size.z + 1e-3f));
         Assert.That(laid.Triangles, Is.LessThan(fitted.Triangles));
+    }
+
+    [Test]
+    public void AShapeAskedPlainIsSquaredAndASmallOrThinPartIsLeftOut()
+    {
+        int Drawn(SolidShape shape, Vector3 size)
+        {
+            var m = new KitMesh { plain = true };
+            m.Add(new KitSolid(shape, CityLooks.Stone, 0, Vector3.zero, size, Quaternion.identity, 0), Vector3.zero, Quaternion.identity);
+            return m.Triangles;
+        }
+        var big = new Vector3(1f, 2f, 1f);
+        Assert.AreEqual(KitCost.Of(SolidShape.Box), Drawn(SolidShape.Round, big), "a round post as its box");
+        foreach (var pointed in new[] { SolidShape.Cone, SolidShape.RoundThatch, SolidShape.Dome })
+            Assert.AreEqual(KitCost.Of(SolidShape.Pyramid), Drawn(pointed, big), pointed + " as a pyramid");
+        Assert.AreEqual(KitCost.Of(SolidShape.Prism), Drawn(SolidShape.Prism, big), "a gable kept");
+        Assert.AreEqual(0, Drawn(SolidShape.Box, new Vector3(0.3f, 0.3f, 0.3f)), "a peg left out");
+        Assert.AreEqual(0, Drawn(SolidShape.Round, new Vector3(0.05f, 3f, 0.05f)), "a rope or thin pole left out");
+        Assert.AreEqual(KitCost.Of(SolidShape.Box), Drawn(SolidShape.Box, new Vector3(3f, 2f, 0.05f)), "a thin wall kept");
+    }
+
+    [Test]
+    public void EveryRecipesPlainLevelCostsNoMoreThanItsWholeAndItsBlockIsItsBlockList()
+    {
+        long whole = 0, plain = 0, block = 0;
+        foreach (var c in KitBuildings.All)
+            foreach (var r in c.types.Select(t => KitBuildings.Make(c, t, 1)).Where(r => r != null))
+            {
+                var w = new KitMesh { leavesApart = true };
+                w.Add(r, Vector3.zero, Quaternion.identity);
+                var p = new KitMesh { plain = true, plainBones = true, leavesWithin = true, leavesApart = true };
+                p.Add(r, Vector3.zero, Quaternion.identity);
+                var b = new KitMesh { plain = true, plainBones = true, leavesWithin = true, leavesApart = true };
+                b.AddBlock(r, Vector3.zero, Quaternion.identity);
+                Assert.That(p.Triangles, Is.LessThanOrEqualTo(w.Triangles), $"{c.id} {r.type}");
+                if (r.block.Count > 0) Assert.That(b.Triangles, Is.LessThanOrEqualTo(r.block.Count * KitCost.Of(SolidShape.Box)), $"{c.id} {r.type}");
+                else Assert.AreEqual(r.near.Count > 0 ? KitCost.Of(SolidShape.Box) : 0, b.Triangles, $"{c.id} {r.type}: its box");
+                foreach (var k in b.skins) Assert.IsTrue(CityLooks.Known(KitMesh.Outdoors(k.look)), $"{c.id} {r.type}: {k.look} is no look");
+                whole += w.Triangles;
+                plain += p.Triangles;
+                block += b.Triangles;
+            }
+        TestContext.Out?.WriteLine($"every city's buildings: {whole} triangles whole, {plain} plain, {block} as blocks");
+        Assert.That(plain, Is.LessThan(whole / 2));
+        Assert.That(block, Is.LessThan(plain / 4));
+    }
+
+    [Test]
+    public void ARecipeWithNoBlockListIsItsBoxInItsLargestLook()
+    {
+        var r = BoneWall.Make(BoneWall.Parts[0].name, 6f, 1);
+        Assert.AreEqual(0, r.block.Count, "the wall's parts have no block list");
+        var b = new KitMesh { plain = true, plainBones = true, leavesWithin = true, leavesApart = true };
+        b.AddBlock(r, Vector3.zero, Quaternion.identity);
+        Assert.AreEqual(KitCost.Of(SolidShape.Box), b.Triangles);
+        var lo = Vector3.one * float.MaxValue;
+        var hi = Vector3.one * float.MinValue;
+        foreach (var s in r.near)
+        {
+            s.Bounds(out var a, out var z);
+            lo = Vector3.Min(lo, a);
+            hi = Vector3.Max(hi, z);
+        }
+        var v = b.skins.Single().vertices;
+        Assert.That((new Vector3(v.Min(p => p.x), v.Min(p => p.y), v.Min(p => p.z)) - lo).magnitude, Is.LessThan(1e-3f));
+        Assert.That((new Vector3(v.Max(p => p.x), v.Max(p => p.y), v.Max(p => p.z)) - hi).magnitude, Is.LessThan(1e-3f));
     }
 
     [Test]
