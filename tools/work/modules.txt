@@ -141,6 +141,7 @@ Scripts/Net/VoiceMeter.cs          measure
 Scripts/Play/                      player
 Scripts/Play/BenchViews.cs         measure
 Scripts/Play/BoatAway.cs           measure
+Scripts/Play/EyeDrift.cs           measure
 Scripts/Play/DebugMenu.cs          menu
 Scripts/Play/FrameMeter.cs         measure
 Scripts/Play/HelmHud.cs            menu
@@ -192,6 +193,7 @@ Scripts/Sea/Lightning.cs           sky
 Scripts/Sea/NightStars.cs          sky
 Scripts/Sea/Pace.cs                sky
 Scripts/Sea/PaceSettings.cs        sky
+Scripts/Sea/PalmStand.cs           land
 Scripts/Sea/PlantStand.cs          land
 Scripts/Sea/Reach.cs               far
 Scripts/Sea/SeaSound.cs            sound
@@ -238,6 +240,8 @@ Shaders/GroundLayers.hlsl          look
 Shaders/HullMask.shader            boats
 Shaders/Land.shader                land
 Shaders/Palm.shader                look
+Shaders/PalmStand.hlsl             look
+Shaders/PalmStand.shader           look
 Shaders/PalmSway.hlsl              look
 Shaders/Reef.shader                life
 Shaders/Sail.shader                boats
@@ -248,5 +252,6 @@ Shaders/Sky.shader                 sky
 Shaders/SkyAmbient.compute         sky
 Shaders/SkyCommon.hlsl             sky
 Shaders/Smoke.shader               land
+Shaders/StandIn.hlsl               look
 Shaders/StarField.hlsl             sky
 Shaders/Sway.hlsl                  look

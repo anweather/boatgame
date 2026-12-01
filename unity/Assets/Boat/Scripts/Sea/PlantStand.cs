@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The home island's plants in the scene (B212): BeachPlants', InlandPlants' and FallenPalms' pieces in squares of the island, each square's places worked out once, drawn many at a time with Boat/Forest Tree from a buffer of their places as the forest's trees are (ForestStand): the low ones only within Low of the eye, the bushes, screwpines and fallen palms within High, none in a square out of the view. Islands makes it with the island and draws it while the island itself is shown.
+// The home island's plants in the scene (B212): BeachPlants', InlandPlants' and FallenPalms' pieces in squares of the island, each square's places worked out once, drawn many at a time with Boat/Forest Tree from a buffer of their places as the forest's trees are (ForestStand): the low ones only within Low of the eye, the bushes, screwpines and fallen palms within High, none in a square out of the view; a square crossing Low or High thins its plants away (or in) over TreeLevels.FadeSeconds (F49) rather than stopping, each place carrying its dither band (TreeLevels.Banded), and one out of the view takes its levels at once. Islands makes it with the island and draws it while the island itself is shown.
 public sealed class PlantStand
 {
     public enum Kind { Vine, SeaGrass, Driftwood, Weed, Shells, Bush, FloweringBush, Screwpine, Fern, Thicket, FallenPalm, RottenPalm }
 
-    public const float Square = 48f, Low = 90f, High = 220f;
+    public const float Square = 48f, Low = TreeLevels.PlantsLowTo, High = TreeLevels.PlantsHighTo;
     static readonly int TreesId = Shader.PropertyToID("_Trees");
     static readonly int Kinds = System.Enum.GetValues(typeof(Kind)).Length;
 
@@ -117,13 +117,25 @@ public sealed class PlantStand
         Shapes();
         GeometryUtility.CalculateFrustumPlanes(cam, planes);
         var eye = cam.transform.position;
-        if (states.Length != patches.Count) { states = new int[patches.Count]; stale = true; }
+        if (seen.Length != patches.Count)
+        {
+            seen = new bool[patches.Count];
+            low = new float[patches.Count];
+            high = new float[patches.Count];
+            stale = true;
+        }
+        float step = GameClock.Step;
         for (int i = 0; i < patches.Count; i++)
         {
             var p = patches[i];
             float away = Vector3.Distance(eye, p.bounds.ClosestPoint(eye));
-            int state = away > High || !GeometryUtility.TestPlanesAABB(planes, p.bounds) ? 0 : 1 | (away < Low ? 2 : 0);
-            if (state != states[i]) { states[i] = state; stale = true; }
+            bool inView = GeometryUtility.TestPlanesAABB(planes, p.bounds);
+            float at = inView && seen[i] ? step : -1f;
+            float l = TreeLevels.Toward(low[i], away < Low, at), h = TreeLevels.Toward(high[i], away < High, at);
+            if (inView != seen[i] || l != low[i] || h != high[i]) stale = true;
+            seen[i] = inView;
+            low[i] = l;
+            high[i] = h;
         }
         bool upload = stale;
         if (stale)
@@ -132,15 +144,15 @@ public sealed class PlantStand
             for (int k = 0; k < Kinds; k++) near[k].Clear();
             for (int i = 0; i < patches.Count; i++)
             {
-                if (states[i] == 0) continue;
-                for (int k = 0; k < Kinds; k++)
-                    if ((states[i] & 2) != 0 || !Small((Kind)k)) near[k].AddRange(patches[i].kinds[k]);
+                if (!seen[i]) continue;
+                for (int k = 0; k < Kinds; k++) ForestStand.Add(near[k], patches[i].kinds[k], TreeLevels.Whole(Small((Kind)k) ? low[i] : high[i], 1f));
             }
         }
         for (int k = 0; k < Kinds; k++) Drawn(k, near[k], upload);
     }
 
-    int[] states = new int[0];
+    bool[] seen = new bool[0];
+    float[] low = new float[0], high = new float[0];
     bool stale = true;
 
     void Drawn(int slot, List<Matrix4x4> list, bool upload)

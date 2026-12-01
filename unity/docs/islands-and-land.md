@@ -36,14 +36,27 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   on the other thread too (`ForestStand.Lay`, T36), so the frame it lands in only hands them over. Since T86 the
   island's colliders are made a raising step a frame once their meshes are baked (`Islands.CollideNext`,
   `RaisedIsland.collided`; at once out of Play mode), the trees' and plants' places are uploaded only when the
-  squares seen change (`ForestStand`, `PlantStand`: each square's state, seen, near, low, shrub; `ForestStand.DrawnBytes`
-  and `UploadedBytes` count what is drawn and what is sent), the grass patch is built again on a worker into kept lists
+  squares seen change or one is fading (`ForestStand`, `PlantStand`: each square's seen and its shares whole, low and shrub;
+  `ForestStand.DrawnBytes` and `UploadedBytes` count what is drawn and what is sent), the grass patch is built again on a worker into kept lists
   (`GrassPlan.Builder`, `GrassShells`: only its upload on the main thread; `GrassBuilderTests`), and the footprints
   fade in their shader by each print's times (`Footprint.shader`'s second uv), their mesh built only when a print is
   laid, taken or forgotten (`Footprints.Rebuilt`). Arriving is
   measured in a build: `node tools/measure/bench.mjs 2560 1440 "" -bench-views arrive-home,arrive-wreck,arrive-forest`
   (`BenchViews.Arriving`: the view starts 5.2 km off the island, beyond where it is dropped, and comes in at 60 m/s
   to 1.4 km, the worst frame, the share of frames over 16.6 ms and the hitches over 16.6 ms in the table (T75: each hitch with the dearest part of ours in its frame, `[name:ms]`); left out of the plain bench).
+- **The trees' and plants' stand-ins** (F49, D53, `Look/TreeLevels`, plain C# in the core;
+  `../../docs/design/lod-standins.md` S4): nothing about trees, palms or plants changes level in one frame. A forest
+  square crossing 240 m (`TreeLevels.ForestWholeTo`) cross-fades its trees from whole to plain, its bushes at 24 m,
+  and its low growth thins away at 110 m; an island's small plants thin away at 90 m and its bushes, screwpines and
+  fallen palms at 220 m; each over half a second (`FadeSeconds`) by a dither band each place carries in its bottom row
+  (`TreeLevels.Banded`, `Shaders/StandIn.hlsl`, read by `Boat/Forest Tree`), a square out of the view taking its
+  level at once. The palms are no longer a thing and an `LODGroup` each: `PalmStand` draws an island's palms many at a
+  time with `Boat/Palm Stand` (Boat/Palm's Lit look; its corners pulled from the five shapes of a level in one buffer,
+  so a level is one draw for the trunks and one for the fronds), whole within 140 m of each palm's middle
+  (`PalmWholeTo`) and plain past it, cross-faded the same way. Home's palms from 959 draws to 4 calls a frame and
+  their shadows (in the Editor, within the frame's noise). `TreeLevels.Off` (`-no-tree-standins`) draws them as before (the palms as things, read when an island is
+  raised). `TreeLevelsTests` (core); `node tools/measure/land/tree-standins.mjs <folder> [--film]` pictures and films
+  home and the forest island before and after and counts the pops.
 - **Raising steps (R05, D22):** `Islands` names no land feature but the materials the scene's builder hands it. Each feature is a `RaisingStep` in its own file
   in `Scripts/Land/Raising/` (the ground, the surf's bed, the palms, the forest, the flax, the rocks, the plants, the
   hill path, the ground's look, the grass, the far shapes), found by reflection, each saying what it adds and when:
@@ -239,8 +252,8 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   drawn nearer (`DrawnAt`, 7 km; their bounds from `BoundsShrunkFrom`, 6.5 km), each island's hand-over from itself to
   its far shape (`NearWithin`: `TallNear` 1.2 km from the forest island's middle, `LowNear` 2 km from every other's),
   building and dropping (`BuildWithin` 3.2 km, `DropBeyond` 4.6 km), and the near ground and palms' detail
-  (`GroundNear` 800 m, `PalmNear` 140 m, the coarse palms to `PalmsSimpleTo` 2.52 km, the coarse ground to
-  `NearDrawnTo` 4.2 km) as shares of the screen worked out for the camera's own field of view (`Share`; `Islands`
+  (`GroundNear` 800 m, and with the trees' stand-ins off `PalmNear` 140 m and the coarse palms to `PalmsSimpleTo`
+  2.52 km, the coarse ground to `NearDrawnTo` 4.2 km) as shares of the screen worked out for the camera's own field of view (`Share`; `Islands`
   sets them again when the view widens or narrows by a degree, so a wider view no longer brings the coarse ground
   nearer). The quality level's LOD bias (2 on the PC's) still stretches those last ones. **Every island has a far
   shape** (`IslandFar.For`: the forest island's by `ForestFar`, every other's by `IslandFar`), drawn by one drawer,

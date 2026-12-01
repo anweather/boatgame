@@ -45,6 +45,7 @@ Scripts/Patches/                 shared
 Scripts/Play/                    near
 Scripts/Play/StartScene.cs       shared
 Scripts/Play/BoatAway.cs         shared
+Scripts/Play/EyeDrift.cs         shared
 Scripts/World/GameFolder.cs       shared
 Scripts/World/SaveFolder.cs       shared
 Scripts/Save/                    shared
@@ -81,6 +82,7 @@ Scripts/Sea/Islands.cs           middle
 Scripts/Sea/IWorldShape.cs       far
 Scripts/Sea/Lightning.cs         sky
 Scripts/Sea/NightStars.cs        sky
+Scripts/Sea/PalmStand.cs         middle
 Scripts/Sea/PlantStand.cs        middle
 Scripts/Sea/Reach.cs             far
 Scripts/Sea/SeaKeptOut.cs        near
@@ -169,6 +171,8 @@ Shaders/GroundLayers.hlsl        middle
 Shaders/HullMask.shader          near
 Shaders/Land.shader              middle
 Shaders/Palm.shader              middle
+Shaders/PalmStand.hlsl           middle
+Shaders/PalmStand.shader         middle
 Shaders/PalmSway.hlsl            middle
 Shaders/Reef.shader              middle
 Shaders/Sail.shader              near middle
@@ -187,6 +191,7 @@ Shaders/SkyCommon.hlsl           sky
 Shaders/SmallWaves.compute       near
 Shaders/Smoke.shader             middle
 Shaders/Spray.shader             near
+Shaders/StandIn.hlsl             middle
 Shaders/StarField.hlsl           sky
 Shaders/Sway.hlsl                middle
 Shaders/Underwater.hlsl          near

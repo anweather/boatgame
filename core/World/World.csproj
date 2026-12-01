@@ -41,6 +41,7 @@
     <Compile Include="$(Game)Sea/HillPath.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/IslandRocks.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/PalmPlan.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Look/TreeLevels.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/FrondPlan.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/PalmGroves.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/GroundLayers.cs" Link="Game/%(Filename)%(Extension)" />

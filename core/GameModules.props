@@ -252,6 +252,7 @@
     <GameModuleFile Include="$(Game)Look/PalmPlan.cs"                                   Module="look" />
     <GameModuleFile Include="$(Game)Look/PlantShapes.cs"                                Module="look" />
     <GameModuleFile Include="$(Game)Look/SwayPlan.cs"                                   Module="look" />
+    <GameModuleFile Include="$(Game)Look/TreeLevels.cs"                                 Module="look" />
     <GameModuleFile Include="$(Game)Land/BuildingPatches.cs"                            Module="land" />
     <GameModuleFile Include="$(Game)Land/CanoeBuild.cs"                                 Module="land" />
     <GameModuleFile Include="$(Game)Land/DockDeck.cs"                                   Module="land" />

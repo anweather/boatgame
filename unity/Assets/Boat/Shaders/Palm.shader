@@ -268,5 +268,5 @@ Shader "Boat/Palm"
         }
     }
 
-    FallBack "Universal Render Pipeline/Lit"
+    FallBack "Boat/Palm Stand"
 }

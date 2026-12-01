@@ -110,6 +110,7 @@
     <BoatTest Include="$(CoreTests)GroveFloorTests.cs" Project="look" />
     <BoatTest Include="$(EditorTests)PalmGroveTests.cs" Project="look" />
     <BoatTest Include="$(EditorTests)PalmPlanTests.cs" Project="look" />
+    <BoatTest Include="$(CoreTests)TreeLevelsTests.cs" Project="look" />
     <BoatTest Include="$(EditorTests)SwayPlanTests.cs" Project="look" />
     <BoatTest Include="$(EditorTests)CanoeBuildTests.cs" Project="land" />
     <BoatTest Include="$(CoreTests)DockDeckTests.cs" Project="land" />
