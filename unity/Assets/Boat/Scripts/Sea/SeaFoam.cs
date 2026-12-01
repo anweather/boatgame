@@ -118,6 +118,7 @@ public class SeaFoam : MonoBehaviour
         compute.SetTexture(step, SmallId, square != null ? square : Texture2D.blackTexture);
         compute.SetTexture(step, PrevId, now);
         compute.SetTexture(step, NextId, next);
+        WetSand.BindSeaTextures(compute, step);
         compute.Dispatch(step, size / 8, size / 8, 1);
         (now, next) = (next, now);
 
