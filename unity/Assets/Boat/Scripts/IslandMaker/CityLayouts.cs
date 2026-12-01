@@ -20,7 +20,7 @@ public sealed class CityOrder
 
 public static class CityLayouts
 {
-    public const float MajorHalf = 6f, MinorHalf = 4f, LaneHalf = 2f;
+    public const float MajorHalf = 4f, MinorHalf = 3f, LaneHalf = 1.5f;
     public const float FrontWithin = 10f, JoinWithin = 3f, JoinReach = 90f, DeadEndMost = 120f, MajorWalk = 260f, MarketWalk = 600f;
     public const float MarketFromQuay = 100f, MarketFromQuayLeast = 30f, MarketFromQuayMost = 250f, InnFromQuay = 160f, WaterTouch = 8f, SacredApart = 25f, QuietApart = 40f, HighShare = 0.2f;
     public const int GreatTries = 60, YardTries = 5, QuayRoadTries = 12, SpurTries = 3, JoinEvery = 2;
@@ -174,6 +174,7 @@ public static class CityLayouts
         NameAll(w);
         plan.places = CityPlaces.Lay(w);
         plan.joins = CityJoins.Mend(w);
+        DeadEndsHeld(w);
         CityPlaces.Lay(w, plan.places);
         CityPlaces.Hallow(plan);
         foreach (var street in plan.streets.ToArray()) FormsAgain(w, plan.theme.Of(BuildingRole.House), street, "the places and the joins");
@@ -246,6 +247,12 @@ public static class CityLayouts
             {
                 plan.open.Remove(q);
                 plan.gave.Add("an open plot taken off the wall's line");
+            }
+        foreach (var a in plan.areas.ToArray())
+            if (a.kind == CityOpen.Green && !plan.wall.outsideAreas.Contains(a) && !plan.wall.Inside(a.at))
+            {
+                plan.areas.Remove(a);
+                plan.gave.Add("a play green left outside the wall taken off");
             }
         return HousedElsewhere(w, p => CityWalls.Crowds(plan.wall, p), "the wall's line", q => plan.wall.Inside(q.at));
     }
@@ -1206,6 +1213,33 @@ public static class CityLayouts
         }
     }
 
+    static void DeadEndsHeld(CityWork w)
+    {
+        var plan = w.plan;
+        foreach (var s in plan.streets)
+        {
+            if (s.rank == RoadRank.Major || s.kind == CityStreetKind.Bridge || s.Length <= DeadEndMost) continue;
+            bool a = Joined(plan, s, End(s, true)) || EndsByDesign(w, s, End(s, true)), b = Joined(plan, s, End(s, false)) || EndsByDesign(w, s, End(s, false));
+            if (a == b) continue;
+            var pts = s.way.points;
+            if (!a) pts.Reverse();
+            float run = 0f;
+            for (int k = 1; k < pts.Count; k++)
+            {
+                float step = new Vector2(pts[k].x - pts[k - 1].x, pts[k].z - pts[k - 1].z).magnitude;
+                if (run + step > DeadEndMost)
+                {
+                    pts[k] = Vector3.Lerp(pts[k - 1], pts[k], (DeadEndMost - run) / step);
+                    pts.RemoveRange(k + 1, pts.Count - k - 1);
+                    break;
+                }
+                run += step;
+            }
+            if (!a) pts.Reverse();
+            s.way.Seal();
+        }
+    }
+
     public static Vector2 End(CityStreet s, bool first)
     {
         var p = first ? s.way.points[0] : s.way.points[s.way.points.Count - 1];
@@ -1431,7 +1465,9 @@ public static class CityLayouts
         var plan = w.plan;
         var theme = w.theme;
         var smokyAt = Downwind(w, false);
-        foreach (var p in plan.plots.FindAll(x => theme.Needed(x.type) && !x.type.floating || x == plan.great))
+        var needed = plan.plots.FindAll(x => theme.Needed(x.type) && !x.type.floating || x == plan.great);
+        if (needed.Remove(plan.shipyard)) needed.Add(plan.shipyard);
+        foreach (var p in needed)
             if (!Fronts(plan, p) && !Nearest(w, () => Served(w, p)) && p != plan.great)
             {
                 if (p == plan.shipyard) plan.shipyard = null;

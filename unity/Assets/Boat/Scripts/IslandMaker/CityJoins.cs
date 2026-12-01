@@ -55,6 +55,13 @@ public static class CityJoins
         }
     }
 
+    static bool ReachesTheGreat(CityPlan plan, CityStreet s, Vector2 end)
+    {
+        if (plan.great == null || s.rank != RoadRank.Major) return false;
+        var front = plan.great.at + plan.great.front * (plan.great.depth * 0.5f);
+        return (end - front).magnitude <= s.way.halfWidth + CityLayouts.FrontWithin;
+    }
+
     static bool Editable(CityStreet s) => s.kind != CityStreetKind.Bridge && !s.cut && !s.island && s.way.points.Count >= 2;
 
     static bool Drawn(CityStreet s) => CityStreetSurface.Drawn(s);
@@ -178,7 +185,7 @@ public static class CityJoins
                     if (la.Count < 2) break;
                     if (end == 0) la.Reverse();
                     var e = la[la.Count - 1];
-                    if (InMarket(e, a.way.halfWidth)) continue;
+                    if (InMarket(e, a.way.halfWidth) || ReachesTheGreat(plan, a, e)) continue;
                     CityStreet best = null;
                     float bestOff = float.MaxValue;
                     foreach (var b in plan.streets)

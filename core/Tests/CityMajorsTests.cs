@@ -41,7 +41,7 @@ public class CityMajorsTests
         plan.streets.Add(Road("across", new Vector2(100f, -100f), new Vector2(100f, 100f)));
         plan.streets.Add(Road("from it", new Vector2(150f, 0f), new Vector2(150f, 100f)));
         Assert.AreEqual(0f, CityMajors.Metres(plan));
-        plan.streets.Add(Road("beside", new Vector2(20f, 8f), new Vector2(80f, 8f)));
+        plan.streets.Add(Road("beside", new Vector2(20f, CityLayouts.MajorHalf), new Vector2(80f, CityLayouts.MajorHalf)));
         var inside = CityMajors.All(plan);
         Assert.IsTrue(inside.Any(x => x.road.name == "beside" && x.within.name == "along"));
         Assert.Greater(CityMajors.Metres(plan), 0f);

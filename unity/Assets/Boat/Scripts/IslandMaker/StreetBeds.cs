@@ -36,7 +36,7 @@ public sealed class StreetBeds
 {
     public const float Cell = 16f, Shoulder = 0.5f, Bank = 0.6f, Deepest = 8f, PlotRoom = 2.5f, MeetWithin = 2f, MeetMost = 3f, MeetLeast = 0.01f, RampLeast = 6f;
     public const int SmoothPasses = 8;
-    public const float StairSteepest = 0.55f, PastTheFoot = 16f;
+    public const float StairSteepest = 0.55f, PastTheFoot = 16f, LandingOn = 0.5f;
     public const float CarriedSlope = 1f, CarriedPast = 2f, DrawnUnder = 0.05f, LineUnder = 0.09f;
     public const float Reach = Shoulder + Deepest / Bank + 2f;
 
@@ -45,6 +45,7 @@ public sealed class StreetBeds
     readonly List<int> takenAt = new();
     readonly List<CitySign> signs = new();
     readonly List<Vector2> signsAt = new();
+    readonly List<(int index, Vector2 at)> landingsAt = new();
     float line = float.NegativeInfinity;
     readonly Dictionary<long, List<(StreetBed bed, int segment)>> cells = new();
 
@@ -127,6 +128,7 @@ public sealed class StreetBeds
         takenAt.Clear();
         signs.Clear();
         signsAt.Clear();
+        landingsAt.Clear();
         line = float.NegativeInfinity;
     }
 
@@ -291,6 +293,7 @@ public sealed class StreetBeds
         {
             for (int k = 0; k < shape.beds.taken.Count; k++) plan.waterfront.Insert(Mathf.Min(shape.beds.takenAt[k], plan.waterfront.Count), shape.beds.taken[k]);
             for (int k = shape.beds.signs.Count - 1; k >= 0; k--) shape.beds.signs[k].at = shape.beds.signsAt[k];
+            for (int k = shape.beds.landingsAt.Count - 1; k >= 0; k--) plan.quayLandings[shape.beds.landingsAt[k].index] = shape.beds.landingsAt[k].at;
             plan.stairs.Clear();
         }
         shape.beds.Clear();
@@ -309,7 +312,7 @@ public sealed class StreetBeds
         var kept = Kept(plan, s);
         if (n < 3) return;
         int foot = n - 1;
-        while (foot >= 1 && !(Steep(pts, foot) && (kept[foot] || kept[foot - 1]))) foot--;
+        while (foot >= 1 && !(Steep(pts, foot) && (kept[foot] || kept[foot - 1] || foot == n - 1))) foot--;
         if (foot < 1) return;
         float rest = 0f;
         for (int j = foot + 1; j < n; j++) rest += new Vector2(pts[j].x - pts[j - 1].x, pts[j].z - pts[j - 1].z).magnitude;
@@ -329,6 +332,13 @@ public sealed class StreetBeds
                 beds.signsAt.Add(g.at);
                 g.at = new Vector2(pts[cut].x, pts[cut].z);
             }
+        for (int k = 0; k < plan.quayLandings.Count; k++)
+        {
+            var l = plan.quayLandings[k];
+            if (!OnThePart(pts, cut, l) || plan.streets.Exists(o => o != s && o.kind != CityStreetKind.Bridge && o.way.Nearest(l, out _) < LandingOn)) continue;
+            beds.landingsAt.Add((k, l));
+            plan.quayLandings[k] = new Vector2(pts[cut].x, pts[cut].z);
+        }
         pts.RemoveRange(cut + 1, n - 1 - cut);
         for (int j = plan.waterfront.Count - 1; j >= 0; j--)
         {
@@ -338,6 +348,19 @@ public sealed class StreetBeds
             beds.takenAt.Insert(0, j);
             plan.waterfront.RemoveAt(j);
         }
+    }
+
+    static bool OnThePart(List<Vector3> pts, int from, Vector2 p)
+    {
+        if ((new Vector2(pts[from].x, pts[from].z) - p).magnitude < LandingOn) return false;
+        for (int j = from + 1; j < pts.Count; j++)
+        {
+            var a = new Vector2(pts[j - 1].x, pts[j - 1].z);
+            var ab = new Vector2(pts[j].x, pts[j].z) - a;
+            float t = ab.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude) : 0f;
+            if ((a + ab * t - p).magnitude < LandingOn) return true;
+        }
+        return false;
     }
 
     public static bool[] Kept(CityPlan plan, CityStreet s)

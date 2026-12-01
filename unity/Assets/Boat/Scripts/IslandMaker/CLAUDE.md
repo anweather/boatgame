@@ -347,14 +347,34 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
 
   D30's own field patches (`IslandMaker.Farmland`, one to every 12 ha of a farmed biome's land, up to seven) are still
   laid on the island as before and do not follow the hinterland's fields yet (C96 joins them).
-- **Roads in ranks** (`RoadRank`, `CityLayouts.HalfOf`, `GradeOf`): major roads 12 m wide at 1 in 12 (`WayKind.MainStreet`'s
-  grade), minor streets 8 m at 1 in 8, lanes 4 m at 1 in 5; where the ground is steeper a way climbs as steps
+- **Roads in ranks** (`RoadRank`, `CityLayouts.HalfOf`, `GradeOf`): major roads 8 m wide at 1 in 12 (`WayKind.MainStreet`'s
+  grade), minor streets 6 m at 1 in 8, lanes 3 m at 1 in 5 (C94, the user: "Narrow to 8/6/3"; 12, 8 and 4 m before; every
+  kind of city the same, no kind's guide naming a width); where the ground is steeper a way climbs as steps
   (`Way.steps`). Laid in that order: the main street from the quay to the market and on to the great building, the
   theme's own major shape, the road out; then the minor streets; then lanes, the joins at dead ends (`JoinEnds`, within
   90 m) and a footpath to any plot that fronts none. Only the main street from the landing is cut into the island's ground
   (as before); the plan's other streets are `laid`, at the heights of their graded line. Every plot fronts a street
   (within 10 m), lies within 260 m of a major road and 600 m of the market; no dead end is over 120 m but by design (a
   rib, a girth, a gallery or a boardwalk ending at the water or the cliff).
+- **The slip is served last (C94):** `Ensure` gives the works it must keep a major road in the order they were laid but
+  the shipyard last, so works no road can reach (Rik's bone store and drying racks beside its slip) give their ground
+  first and the slip's spur then finds a way through it (`Served`); at 8 m major roads Rik's spine slip was otherwise let
+  go ("no ground in the city fits it"), the shore search finding none. Its place is where `Waterfront` laid it.
+- **The plan's rules at 8, 6 and 3 m (C94, the user: "Fix the 11 at 8/6/3"):** narrowing the streets broke eleven of the
+  long tests; each is mended in the plan at those widths (two tests held an old plan's number and were restated, below):
+  the main road that reaches the great building keeps its end there through `CityJoins.Mend` (`ReachesTheGreat`: Mawas's
+  San Street was cut back 10 m to mitre with Ril Street and its rib hall fronted no street); a dead end the mend stretched
+  past `DeadEndMost` is cut back to it at its free end (`DeadEndsHeld`, after `Mend`: Mawas's Toki Lane, 120.15 m); a play
+  green the wall leaves outside, neither inside nor outlying, goes with its homes (`OffTheWall`: Mawas's west row);
+  a wall's end carried to the shore takes no way whose last stretch runs along the water (`CityWalls.AlongTheShore`, the
+  test's own measure: within `ShoreClear` of the water a metre must close on it by `ShoreFall`), trying the next cheapest,
+  then the terraces, then a cliff top ("every way runs along the shore": Rik's south-west end, which went 62 m down four
+  terraces along the shore, now ends in a cliff-top tower as it did at 12 m); a street whose very last piece drops off a
+  terrace ends at the terrace's edge with a stair as C88's waterfront ribs do (`AtTheTerraceEdge`: Woval's Zen and Vita
+  Ribs, whose ends fell 11 and 6 m in 2 m onto the street below); and a quay landing on a rib so cut moves to the stair's
+  head (`StreetBeds` keeps where it was for `Undo`; its bollards stay at the water), unless it lies on another street
+  (Rik's landing and Woval's Perus Rib). The crowd's half is the talk's (`../Talk/CLAUDE.md`, a stand on its place's side
+  of the wall).
 - **Zoning** (`CityZone` on every plot, `Standing` on every house): what needs the water touches it (`BuildingType.water`:
   the slips, the fish landing, the salting house, the try-works, within 8 m of the sea; a slip may stand into the shallows
   to 2 m); what smokes or stinks (`smoky`) is placed downwind (`plan.wind`, the weather's side) and no house of high

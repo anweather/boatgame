@@ -150,7 +150,7 @@ public static class CityWalls
     public const string Coastal = "coastal tower", Turret = "turret";
     public const float Step = 2f, ShoreClear = 10f, StreetPad = 1.5f, AmongHouses = 14f, LeaveReach = 30f, FollowMost = 20f, RidgeRise = 1f, Close = 30f, AreaShare = 0.15f;
     public const float RunLeast = 60f, LengthLeast = 200f, TownShare = 0.75f, PushStep = 0.5f, PushMost = 4f, GateApart = 4f, Hash = 8f, LandwardStep = 5f, LandwardReach = 60f, CrowdStep = 0.5f, CrowdSlack = 0.5f, GateLeg = 4f;
-    public const float ShoreReach = 120f, ShoreStep = 0.5f, ShoreTurn = 5f, ShoreTurnMost = 90f, ShoreTurnCost = 1f, ShoreBack = 10f, WaterfrontClear = 15f, CliffAcross = 15f, RockMost = 8f, CliffFoot = 2f, JoinReach = 40f, ApproachBack = 5f, ApproachMost = 20f, ObliqueCost = 12f;
+    public const float ShoreReach = 120f, ShoreStep = 0.5f, ShoreTurn = 5f, ShoreTurnMost = 90f, ShoreTurnCost = 1f, ShoreBack = 10f, WaterfrontClear = 15f, CliffAcross = 15f, RockMost = 8f, CliffFoot = 2f, JoinReach = 40f, ApproachBack = 5f, ApproachMost = 20f, ObliqueCost = 12f, ShoreFall = 0.5f;
     public const float PastNear = 60f, PastReach = 150f, PastLongest = 400f, PastFromEnd = 8f, PastRunClear = 1.5f, PastShoreCost = 8f;
     public const int PastTakeMost = 4;
     public const float TurretShare = 1.5f;
@@ -784,9 +784,7 @@ public static class CityWalls
         var end = atStart ? run.line[0] : run.line[n - 1];
         var from = atStart ? run.line[back] : run.line[n - 1 - back];
         var on = (end - from).normalized;
-        float best = float.MaxValue, bestReach = 0f;
-        Vector2 bestWay = default;
-        int bestSteps = 0;
+        var found = new List<(float cost, float reach, Vector2 way, int steps)>();
         string why = "no water within reach";
         void Search(bool terraces)
         {
@@ -801,19 +799,51 @@ public static class CityWalls
                         continue;
                     }
                     float cost = reach * (1f + ShoreTurnCost * (1f - Mathf.Cos(turn * Mathf.Deg2Rad))) + Oblique(shape, end, way, reach, sea) * ObliqueCost;
-                    if (cost < best)
-                    {
-                        best = cost;
-                        bestReach = reach;
-                        bestWay = way;
-                        bestSteps = steps;
-                    }
+                    found.Add((cost, reach, way, steps));
                 }
+        }
+        List<Vector2> Laid((float cost, float reach, Vector2 way, int steps) c, out Vector2 facing)
+        {
+            facing = c.way;
+            float approach = ApproachBack;
+            while (approach < ApproachMost && approach < c.reach - Step && FromWater(shape, end + c.way * (c.reach - approach), sea, ApproachBack + ShoreStep) < ApproachBack) approach += ShoreStep;
+            var bend = end + c.way * (c.reach - approach);
+            float toWater = NearestWater(shape, bend, sea, out var head, ApproachBack * 2f);
+            var straight = bend + head * Mathf.Max(0f, toWater - ShoreStep);
+            if (c.reach > approach + Step && toWater < ApproachBack * 2f && Clear(shape, plan, bend, straight, hash, sea))
+            {
+                facing = head;
+                return new List<Vector2> { end, bend, straight };
+            }
+            return new List<Vector2> { end, end + c.way * c.reach };
+        }
+        List<Vector2> laid = null;
+        Vector2 bestWay = default;
+        int bestSteps = 0;
+        bool Choose()
+        {
+            found.Sort((a, b) => a.cost.CompareTo(b.cost));
+            foreach (var c in found)
+            {
+                var line = Laid(c, out var facing);
+                if (AlongTheShore(shape, line, sea)) continue;
+                laid = line;
+                bestWay = facing;
+                bestSteps = c.steps;
+                return true;
+            }
+            if (found.Count > 0) why = "every way runs along the shore";
+            found.Clear();
+            return false;
         }
         Search(false);
         bool outlying = false;
-        if (best == float.MaxValue && !(outlying = NearOutlying(wall, end)) && !JoinsRun(shape, plan, wall, run, end, hash, sea)) Search(true);
-        if (best == float.MaxValue)
+        if (!Choose() && !(outlying = NearOutlying(wall, end)) && !JoinsRun(shape, plan, wall, run, end, hash, sea))
+        {
+            Search(true);
+            Choose();
+        }
+        if (laid == null)
         {
             if (outlying && PastTheOutlying(shape, plan, wall, run, end, hash, sea, out var past, out var ringed, out var ring))
             {
@@ -842,23 +872,31 @@ public static class CityWalls
             wall.inland.Add((end, why));
             return;
         }
-        var at = end + bestWay * bestReach;
-        float approach = ApproachBack;
-        while (approach < ApproachMost && approach < bestReach - Step && FromWater(shape, end + bestWay * (bestReach - approach), sea, ApproachBack + ShoreStep) < ApproachBack) approach += ShoreStep;
-        var bend = end + bestWay * (bestReach - approach);
-        float toWater = NearestWater(shape, bend, sea, out var head, ApproachBack * 2f);
-        var straight = bend + head * Mathf.Max(0f, toWater - ShoreStep);
-        if (bestReach > approach + Step && toWater < ApproachBack * 2f && Clear(shape, plan, bend, straight, hash, sea))
+        float length = 0f;
+        for (int k = 1; k < laid.Count; k++)
         {
-            Carry(shape, run, atStart, end, bend);
-            Carry(shape, run, atStart, bend, straight);
-            at = straight;
-            bestWay = head;
-            bestReach = (bend - end).magnitude + (straight - bend).magnitude;
+            Carry(shape, run, atStart, laid[k - 1], laid[k]);
+            length += (laid[k] - laid[k - 1]).magnitude;
         }
-        else Carry(shape, run, atStart, end, at);
-        AddTower(shape, wall, run, atStart, at, bestWay, bestReach, sea, false);
+        AddTower(shape, wall, run, atStart, laid[laid.Count - 1], bestWay, length, sea, false);
         wall.towers[wall.towers.Count - 1].terraces = bestSteps;
+    }
+
+    public static bool AlongTheShore(IslandShape shape, List<Vector2> line, float sea)
+    {
+        for (int k = 1; k < line.Count; k++)
+        {
+            var a = line[k - 1];
+            float len = (line[k] - a).magnitude;
+            var d = (line[k] - a) / Mathf.Max(len, 1e-3f);
+            for (float t = 0f; t < len; t += 1f)
+            {
+                var p = a + d * t;
+                if (FromWater(shape, p, sea, ShoreClear + 1f) >= ShoreClear) continue;
+                if (Mathf.Abs(FromWater(shape, p - d * 0.5f, sea, ShoreClear + 1f) - FromWater(shape, p + d * 0.5f, sea, ShoreClear + 1f)) < ShoreFall) return true;
+            }
+        }
+        return false;
     }
 
     static void AddTower(IslandShape shape, CityWall wall, CityWallRun run, bool atStart, Vector2 at, Vector2 facing, float carried, float sea, bool past)
