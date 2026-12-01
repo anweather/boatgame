@@ -196,6 +196,7 @@ public class CityIndoorsShown : MonoBehaviour, ISharedDoors
         Debug.Log("CITY INDOORS " + Said);
         TakeKept();
         Ready = true;
+        CityWindowsShown.Begin(this, city);
         nextSay = System.Math.Ceiling(GameClock.World / SaysEvery) * SaysEvery;
     }
 

@@ -13,6 +13,7 @@ public class CitiesInWorld : MonoBehaviour
     public Shader smoke;
     public Shader fade;
     public Shader doorwayDark;
+    public Shader windows;
     public Material glow;
     public Shader farLights;
 
@@ -59,6 +60,7 @@ public class CitiesInWorld : MonoBehaviour
     }
 
     public const string SkylineOffFlag = "-no-skyline";
+    static readonly int HourId = Shader.PropertyToID("_Hour"), DuskId = Shader.PropertyToID("_Dusk");
     public const float SkylineLetGoPast = CitySkyline.From + 2000f, LightsComeOn = 0.25f;
 
     public static float LitAt(float hour)
@@ -110,7 +112,7 @@ public class CitiesInWorld : MonoBehaviour
         skylineOf = plan.name;
         skylineFrom = GameClock.WorkerSeconds;
         float sea = Sea.Instance != null ? Sea.Instance.level : 0f;
-        skylineMaking = System.Threading.Tasks.Task.Run(() => CitySkyline.Of(plan, p => shape.Height(p), sea));
+        skylineMaking = System.Threading.Tasks.Task.Run(() => CitySkyline.Of(plan, p => shape.Height(p), sea, !CityWindowsShown.Off));
     }
 
     void Hand(CitySkyline s)
@@ -128,6 +130,7 @@ public class CitiesInWorld : MonoBehaviour
             var at = new System.Collections.Generic.List<Vector3>();
             var colours = new System.Collections.Generic.List<Color>();
             var corners = new System.Collections.Generic.List<Vector2>();
+            var hours = new System.Collections.Generic.List<Vector2>();
             var tris = new System.Collections.Generic.List<int>();
             for (int i = 0; i < s.lights.Count; i++)
             {
@@ -137,12 +140,14 @@ public class CitiesInWorld : MonoBehaviour
                     at.Add(s.lights[i]);
                     colours.Add(s.lightColours[i]);
                     corners.Add(c);
+                    hours.Add(s.lightHours[i]);
                 }
                 tris.AddRange(new[] { first, first + 1, first + 2, first, first + 2, first + 3 });
             }
             lights.SetVertices(at);
             lights.SetColors(colours);
             lights.SetUVs(0, corners);
+            lights.SetUVs(1, hours);
             lights.SetTriangles(tris, 0);
         }
         if (farLightsMaterial == null && farLights != null) farLightsMaterial = new Material(farLights) { name = "City lights, far", hideFlags = HideFlags.DontSave };
@@ -155,8 +160,8 @@ public class CitiesInWorld : MonoBehaviour
         }
         Skylines++;
         long bytes = (long)s.vertices.Count * (12 + 12 + 16) + s.triangles.Count * 2L + (lights != null ? lights.vertexCount * (12L + 16 + 8) + s.lights.Count * 12L : 0);
-        SkylineSaid = string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0}: {1} buildings ({2} with walls, {3} landmarks as blocks), {4} triangles, {5} lights, about {6:0.0} KB, {7} draws at night, made in {8:0} ms on a worker",
-            skylineOf, s.buildings, s.crossed, s.landmarks, s.Triangles, s.lights.Count, bytes / 1024.0, lights != null ? 2 : 1, took * 1000.0);
+        SkylineSaid = string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0}: {1} buildings ({2} with walls, {3} landmarks as blocks), {4} triangles, {5} lights ({9} of them homes' windows), about {6:0.0} KB, {7} draws at night, made in {8:0} ms on a worker",
+            skylineOf, s.buildings, s.crossed, s.landmarks, s.Triangles, s.lights.Count, bytes / 1024.0, lights != null ? 2 : 1, took * 1000.0, s.windows);
         Debug.Log("CITY SKYLINE " + SkylineSaid);
     }
 
@@ -188,6 +193,11 @@ public class CitiesInWorld : MonoBehaviour
         using var cost = Cost.Of("CitiesInWorld.Update");
         if (Laid != null) DrawnAsItsIsland(Islands.Instance);
         FarShapes.LightsLit = LitAt(CityFaces.Hour);
+        if (farLightsMaterial != null)
+        {
+            farLightsMaterial.SetFloat(HourId, CityFaces.Hour);
+            farLightsMaterial.SetFloat(DuskId, CityWindows.DuskFrom);
+        }
         Skyline();
         if (!GameClock.Reached(nextLook)) return;
         nextLook = GameClock.Next(LookEvery);
@@ -232,6 +242,8 @@ public class CitiesInWorld : MonoBehaviour
         city.smoke = smoke;
         city.fade = fade;
         city.doorwayDark = doorwayDark;
+        city.windows = windows;
+        city.farLights = farLights;
         city.glow = glow;
         city.InTheWorld(new IslandFace(made, placed, b, worldSeed));
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY plan of {0} ({1}, seed {2}, island {3}): hash {4}", made.SitesOf(worldSeed, placed.key)?.city?.name, theme, worldSeed, placed.key, PlanHash(made.SitesOf(worldSeed, placed.key)?.city)));
