@@ -500,7 +500,16 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   and angle, its place, the road left in its wedges under 60 degrees, every place and its size, the gates, the houses
   and poor houses, the spurs and those to a nearest point. Mawas (seed 13): 7 meetings to 6 (angles 18 to 93 before, 61
   to 102 after), its major roads 1,864 to 1,642 m; Rik: 2 to 3 (the market's 31 to 42, parting inside it). Study `docs/design/studies/C97/`;
-  tests `CityPlacesTests` (long).
+  tests `CityPlacesTests` (long). **Its mends (C97's round 3):** once the places are laid again after `CityJoins.Mend`,
+  every street is held to the form rule (`FormsAgain`, the poor houses counted as houses: the joins give a street's
+  plots to its joined pieces, so Nelo's Nino Cross and Perinen's Nilis Rib came over a third of one form), a house
+  given to the open plots never the last of its street's front; after the wall, a house it crosses or comes within its
+  room of (`CityWalls.Crowds`, the room less `CrowdSlack`), not an outlying one, is taken off and an open plot inside
+  built on again (`OffTheWall`, `plan.offTheWall`: Nelo 1, Zel 1, the rest none); after the last `Unhook`, a house a
+  street runs across (`Across`, `CityPlanTests`' rule; a hairpin `Unhook` keeps where taking it out would climb a
+  terrace, Rik's Favapar Rib) is taken off the same way (`OffTheStreets`, `plan.offTheStreets`); and the land gate's
+  lane leaves its street square from its edge (`SquareOff`, `GateLeg` 4 m), not from its middle at a slant (Perinen's
+  0.75 m2 of street on street).
 - **Streets level across, set into the hill (C85, the user at Mawas: "the roads don't lay out sideways on the hills ...
   the road should run on flat ground when they're running horizontally"; "the hills kinda cut through the grass"):**
   `StreetBeds.Lay`, last in `CityLayouts.Lay` (taken off first by `StreetBeds.Undo`, which gives the heights and steps

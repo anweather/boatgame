@@ -152,7 +152,7 @@ public sealed class CityPlan
     public readonly List<string> gave = new(), absent = new();
     public readonly List<CityEdge> waterfront = new();
     public readonly List<List<Vector2>> movedLines = new();
-    public int spurs, unforked, nearestSpurs, knits, rungs, lateRungs, raisedDoors, doorQuays, setDown, offTheBeds;
+    public int spurs, unforked, nearestSpurs, offTheWall, offTheStreets, knits, rungs, lateRungs, raisedDoors, doorQuays, setDown, offTheBeds;
     public float dropped, reach = float.NegativeInfinity, moved;
 
     public int Houses => Count(BuildingRole.House) + Count(BuildingRole.PoorHouse);

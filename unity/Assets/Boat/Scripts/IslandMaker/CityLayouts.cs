@@ -176,6 +176,7 @@ public static class CityLayouts
         plan.joins = CityJoins.Mend(w);
         CityPlaces.Lay(w, plan.places);
         CityPlaces.Hallow(plan);
+        foreach (var street in plan.streets.ToArray()) FormsAgain(w, plan.theme.Of(BuildingRole.House), street, "the places and the joins");
         HousedAgain(w);
         plan.quayLandings.Clear();
         QuayLandings(w);
@@ -187,11 +188,13 @@ public static class CityLayouts
         CityShore.Raise(shape, plan);
         plan.doorQuays = CityYard.DoorQuays(shape, plan);
         plan.wall = CityWalls.Lay(shape, plan, line => w.Lay(line, CityStreetKind.Lane, RoadRank.Lane, null));
+        plan.offTheWall = OffTheWall(w);
         plan.places.gates = CityPlaces.GateYards(w);
         GateSigns(w);
         Furnish(w);
         OffCliffsAtTheEnd(w);
         CityJoins.Unhook(w);
+        plan.offTheStreets = OffTheStreets(w);
         StreetBeds.Lay(shape, plan);
         OnTheBeds(w);
         if (System.Environment.GetEnvironmentVariable("DBG") != null) foreach (var st in plan.streets) if (st.rank == RoadRank.Major) System.Console.WriteLine($"DBG final {st.name} {End(st, true) - plan.market} -> {End(st, false) - plan.market}");
@@ -233,6 +236,58 @@ public static class CityLayouts
         return off;
     }
 
+    static int OffTheWall(CityWork w)
+    {
+        var plan = w.plan;
+        if (plan.wall == null || !plan.wall.Stands) return 0;
+        foreach (var q in plan.open.ToArray())
+            if (CityWalls.Crowds(plan.wall, q))
+            {
+                plan.open.Remove(q);
+                plan.gave.Add("an open plot taken off the wall's line");
+            }
+        return HousedElsewhere(w, p => CityWalls.Crowds(plan.wall, p), "the wall's line", q => plan.wall.Inside(q.at));
+    }
+
+    static int OffTheStreets(CityWork w) => HousedElsewhere(w, p => Across(w.plan, p), "a street", q => !Across(w.plan, q));
+
+    public static bool Across(CityPlan plan, CityPlot p)
+    {
+        foreach (var q in p.Points(CityPlans.Cell))
+            foreach (var s in plan.streets)
+                if (s.kind != CityStreetKind.Bridge && s.way.Near(q) && s.way.Nearest(q, out _) <= s.way.halfWidth - CityPlans.Cell) return true;
+        return false;
+    }
+
+    static int HousedElsewhere(CityWork w, System.Func<CityPlot, bool> off, string what, System.Func<CityPlot, bool> fits)
+    {
+        var plan = w.plan;
+        var took = new List<CityStreet>();
+        int taken = 0;
+        foreach (var p in plan.plots.ToArray())
+            if ((p.type.role == BuildingRole.House || p.type.role == BuildingRole.PoorHouse) && off(p))
+            {
+                w.Unplace(p);
+                taken++;
+                plan.gave.Add($"a {p.type.name} taken off {what}");
+                if (p.form >= 0 && p.street != null && !took.Contains(p.street)) took.Add(p.street);
+            }
+        if (taken == 0) return 0;
+        var house = plan.theme.Of(BuildingRole.House);
+        foreach (var street in took) FormsAgain(w, house, street, what);
+        foreach (var q in plan.open.ToArray())
+        {
+            if (plan.Houses >= plan.housesWanted) break;
+            if (q.type != house || q.fallback || OnACliff(w.shape, q) || !fits(q) || plan.wall != null && CityWalls.Crowds(plan.wall, q) || plan.furniture.Exists(t => Within(q, t.at)) || !FormsKept(plan, q)) continue;
+            plan.open.Remove(q);
+            plan.plots.Add(q);
+            q.use = null;
+            plan.gave.Add($"an open plot built on again for a house {what} took");
+        }
+        PoorAgain(w);
+        return taken;
+    }
+
     static void HousedAgain(CityWork w)
     {
         var plan = w.plan;
@@ -246,6 +301,12 @@ public static class CityLayouts
             q.use = null;
             plan.gave.Add("an open plot built on again for a house a place took");
         }
+        PoorAgain(w);
+    }
+
+    static void PoorAgain(CityWork w)
+    {
+        var plan = w.plan;
         var poorType = plan.theme.Of(BuildingRole.PoorHouse);
         int wanting = plan.poorWanted - plan.Count(BuildingRole.PoorHouse);
         if (poorType == null || wanting <= 0) return;
@@ -345,20 +406,21 @@ public static class CityLayouts
         return y < lowest && lowest - y <= StreetBeds.Deepest;
     }
 
-    static void FormsAgain(CityWork w, BuildingType house, CityStreet street)
+    static void FormsAgain(CityWork w, BuildingType house, CityStreet street, string took = "a cliff")
     {
         var plan = w.plan;
         if (house?.forms == null) return;
         for (int over = OverAThird(plan, house, street); over >= 0; over = OverAThird(plan, house, street))
         {
-            var row = plan.plots.FindAll(p => p.street == street && p.form == over && p.type == house && !p.byYard);
+            var row = plan.plots.FindAll(p => p.street == street && p.form == over && (p.type == house || p.type.role == BuildingRole.PoorHouse) && !p.byYard);
             row.Sort((a, b) => (b.at - plan.market).sqrMagnitude.CompareTo((a.at - plan.market).sqrMagnitude));
             if (row.Count == 0) return;
-            if (row.Exists(p => Widen(w, house, p))) plan.gave.Add("a house laid wider for another form, as a cliff left its street with over a third of one form");
+            if (row.Exists(p => Widen(w, house, p))) plan.gave.Add($"a house laid wider for another form, as {took} left its street with over a third of one form");
             else
             {
-                CityOpen.Open(w, row[0]);
-                plan.gave.Add("a house given to the open plots, as a cliff left its street with over a third of one form");
+                var given = row.Find(p => plan.plots.Exists(q => q != p && q.street == p.street && q.side == p.side)) ?? row[0];
+                CityOpen.Open(w, given);
+                plan.gave.Add($"a house given to the open plots, as {took} left its street with over a third of one form");
             }
         }
     }
