@@ -121,6 +121,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/ChalkKit.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CityLooks.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CitySkyline.cs"                    Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/CityWindows.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/ConeKit.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/GiantKit.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HulkKit.cs"                        Module="islandmaker" />

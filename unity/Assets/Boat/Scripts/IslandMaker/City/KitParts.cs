@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The building kit's parts as plan shapes (C31, D18), for any city: the kit's own (post, beam, lashing, plank, decking, thatch, woven panel, footing, floor, tub) and the new shared ones, a wall of coursed blocks with corner pieces, a plinth and openings, a flat roof with a parapet, a pitched roof of shingles, an arch between two feet, a stair between two levels, a bridge's span, a tower with slats or a cap, and a screen of panes in a frame. Each takes sizes and looks and lays its shapes into a recipe with the triangles they cost; none knows a city. Every number is a setting here. An arch is two ribs, one from each foot, in short segments thick at the foot and tapering to ArchTip at the crown, each running ArchCross past it so they meet and cross at their thin tips (C49), drawn as bones where their look is (KitMesh.Bones). A shingle roof's facets each run 2 RoofThick past their upper end, toward the bend or the ridge, and not past the eaves, so no gap opens at a bend or the ridge (the arch's segments run past theirs the same way).
+// The building kit's parts as plan shapes (C31, D18), for any city: the kit's own (post, beam, lashing, plank, decking, thatch, woven panel, footing, floor, tub) and the new shared ones, a wall of coursed blocks with corner pieces, a plinth and openings (each with a sill a window part, KitRecipe.Window, lit at night, F53), a flat roof with a parapet, a pitched roof of shingles, an arch between two feet, a stair between two levels, a bridge's span, a tower with slats or a cap, and a screen of panes in a frame. Each takes sizes and looks and lays its shapes into a recipe with the triangles they cost; none knows a city. Every number is a setting here. An arch is two ribs, one from each foot, in short segments thick at the foot and tapering to ArchTip at the crown, each running ArchCross past it so they meet and cross at their thin tips (C49), drawn as bones where their look is (KitMesh.Bones). A shingle roof's facets each run 2 RoofThick past their upper end, toward the bend or the ridge, and not past the eaves, so no gap opens at a bend or the ridge (the arch's segments run past theirs the same way).
 public readonly struct KitOpening
 {
     public readonly float at, wide, high, sill;
@@ -21,7 +21,7 @@ public enum TowerHead { Slats, Cap, Dome, Open, None }
 public static class KitParts
 {
     public const int WallPieceTris = 8, CornerTris = 4;
-    public const float Course = 0.3f, CornerLong = 0.6f, CornerShort = 0.35f, OpeningInset = 0.06f;
+    public const float Course = 0.3f, CornerLong = 0.6f, CornerShort = 0.35f, OpeningInset = 0.06f, WindowProud = 0.012f;
     public const float ShingleCourse = 0.35f, ShingleTab = 0.9f, RoofThick = 0.08f;
     public const int ArchSegments = 8;
     public const float ArchTip = 0.6f, ArchCross = 0.06f;
@@ -158,6 +158,7 @@ public static class KitParts
                 var l0 = At(o.at, Mathf.Max(bottom, o.IsDoor ? 0f : plinth), thick * 0.5f - OpeningInset * 0.5f);
                 var l1 = At(o.at + o.wide, bottom + o.high, thick * 0.5f + OpeningInset * 0.5f);
                 r.Box(CityLooks.Opening, Vector3.Min(l0, l1), Vector3.Max(l0, l1));
+                if (!o.IsDoor) r.Window(Vector3.Min(l0, l1) - Vector3.one * WindowProud, Vector3.Max(l0, l1) + Vector3.one * WindowProud);
                 y = Mathf.Max(bottom + o.high, plinth);
             }
             Piece(look, left, right, y, high, Course);

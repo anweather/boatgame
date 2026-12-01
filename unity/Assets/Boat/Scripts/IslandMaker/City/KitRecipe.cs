@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A building or a piece of furniture as a building kit recipe (C31, D18): the parts it is made of, each as plain shapes with their looks, in a plot's frame (x along the street from the plot's left corner, z back from the street, y up from the ground); the whole thing near, a block with its roof's shape and wall's colour for the middle distance, and for an open building its inside (floor, inner walls, what stands in it); its door leaves (C62, KitLeaf: each settled on its jamb the first time they are asked for), its rooms (C59: the floor a person stands on inside, walled or open, each reached from a door by its threshold), what is drawn of them only near (within: the floor, the hanging) and, for a kind no one enters, why (shut); its doors on the street side, where one sits or lies, and the house's seeded variety. Unity's kit draws what it lists; the recipe knows nothing of Unity.
+// A building or a piece of furniture as a building kit recipe (C31, D18): the parts it is made of, each as plain shapes with their looks, in a plot's frame (x along the street from the plot's left corner, z back from the street, y up from the ground); the whole thing near, a block with its roof's shape and wall's colour for the middle distance, and for an open building its inside (floor, inner walls, what stands in it); its door leaves (C62, KitLeaf: each settled on its jamb the first time they are asked for), its rooms (C59: the floor a person stands on inside, walled or open, each reached from a door by its threshold), what is drawn of them only near (within: the floor, the hanging) and, for a kind no one enters, why (shut); its doors on the street side, where one sits or lies, its window parts where its light shows at night (F53, windows: CityWindows), and the house's seeded variety. Unity's kit draws what it lists; the recipe knows nothing of Unity.
 public readonly struct KitDoor
 {
     public readonly Vector3 at;
@@ -150,7 +150,7 @@ public sealed class KitRecipe
     public bool Rides => waterline >= 0f;
     public readonly List<KitPart> parts = new();
     public readonly List<string> partLooks = new();
-    public readonly List<KitSolid> near = new(), block = new(), inside = new(), within = new();
+    public readonly List<KitSolid> near = new(), block = new(), inside = new(), within = new(), windows = new();
     public readonly List<KitRoom> rooms = new(), thresholds = new();
     readonly List<KitLeaf> leaves = new();
     readonly List<KitLeaf.Choice> choices = new();
@@ -257,6 +257,9 @@ public sealed class KitRecipe
 
     public void Rest(Vector3 at, float facing, RestPose pose, int takes = 1) => rests.Add(new KitRest(at, facing, pose, takes, type));
 
+    public void Window(Vector3 lo, Vector3 hi) =>
+        windows.Add(new KitSolid(SolidShape.Box, CityLooks.Window, -1, (lo + hi) * 0.5f, hi - lo, Quaternion.identity, KitCost.Of(SolidShape.Box), 0f, BoneForm.Plain));
+
     public void Door(float x, float wide, float high, float z = 0f, float y = -1f) => doors.Add(new KitDoor(new Vector3(x, y < 0f ? floor : y, z), wide, high));
 
     public void Place(KitRecipe piece, float x, float z, float turnY, float y = -1f)
@@ -287,6 +290,7 @@ public sealed class KitRecipe
         r.doorways = doorways;
         r.shut = shut;
         foreach (var s in block) r.block.Add(s.Looked(look(s.look)));
+        r.windows.AddRange(windows);
         r.doors.AddRange(doors);
         r.rests.AddRange(rests);
         r.placed.AddRange(placed);
