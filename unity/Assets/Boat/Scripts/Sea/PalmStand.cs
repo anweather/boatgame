@@ -119,7 +119,7 @@ public sealed class PalmStand
     readonly Matrix4x4[] places;
     readonly Vector3[] middles;
     readonly float[] whole;
-    readonly bool[] lifted;
+    readonly Transform[] lifted;
     readonly List<Matrix4x4>[] drawn = { new List<Matrix4x4>(), new List<Matrix4x4>() };
     readonly GraphicsBuffer[] buffers = new GraphicsBuffer[Levels];
     readonly MaterialPropertyBlock[,] blocks = new MaterialPropertyBlock[Levels, Parts];
@@ -140,7 +140,7 @@ public sealed class PalmStand
         places = new Matrix4x4[palms.Count];
         middles = new Vector3[palms.Count];
         whole = new float[palms.Count];
-        lifted = new bool[palms.Count];
+        lifted = new Transform[palms.Count];
         var toWorld = root.localToWorldMatrix;
         extent = new Bounds(root.position, Vector3.one);
         var bySquare = new Dictionary<long, Patch>();
@@ -200,7 +200,7 @@ public sealed class PalmStand
                 if (!seen[i]) continue;
                 foreach (int palm in patches[i].palms)
                 {
-                    if (lifted[palm]) continue;
+                    if (lifted[palm] != null) continue;
                     Add(drawn[0], places[palm], TreeLevels.Whole(1f, whole[palm]));
                     Add(drawn[1], places[palm], TreeLevels.Plain(1f, whole[palm]));
                 }
@@ -246,7 +246,6 @@ public sealed class PalmStand
         foreach (var s in Live)
             for (int i = 0; i < s.places.Length; i++)
             {
-                if (s.lifted[i]) continue;
                 float d = (s.places[i].MultiplyPoint3x4(Vector3.zero) - near).magnitude;
                 if (d < bd && d > beyond)
                 {
@@ -260,6 +259,7 @@ public sealed class PalmStand
 
     Transform Lifted(int palm)
     {
+        if (lifted[palm] != null) return lifted[palm];
         var place = places[palm];
         int shape = Mathf.RoundToInt(place.m32);
         place.m32 = 0f;
@@ -269,7 +269,7 @@ public sealed class PalmStand
         go.transform.localScale = Vector3.one * place.lossyScale.x / Mathf.Max(1e-6f, root.lossyScale.x);
         go.AddComponent<MeshFilter>().sharedMesh = shapes.whole[shape];
         go.AddComponent<MeshRenderer>().sharedMaterials = shapes.own;
-        lifted[palm] = true;
+        lifted[palm] = go.transform;
         stale = true;
         return go.transform;
     }
