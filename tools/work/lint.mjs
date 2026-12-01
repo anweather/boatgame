@@ -10,6 +10,7 @@ import { readRows, layerOf } from './rules/layers.mjs';
 import { blanked } from './rules/csharp.mjs';
 import { reachFindings } from './rules/modules.mjs';
 import { sealedFindings, cutFindings } from './rules/assemblies.mjs';
+import { check as chemistryFindings, piece as chemistryPiece } from '../make/chemistry.mjs';
 
 export { blanked };
 
@@ -37,7 +38,10 @@ Rules:
                the component, and it leaves every other field empty (B209); set it in Awake or OnEnable
   module       a reference from one module to another that tools/work/modules.txt does not allow (R01, D22) and that is not
                among the old ones in tools/work/modules-known.txt, or an old one used more times than its line there holds (R20):
-               an error wherever it is; one used fewer times is a note; the old ones' count is printed`;
+               an error wherever it is; one used fewer times is a note; the old ones' count is printed
+  vendored     the spell chemistry's piece (packages/com.anweather.chemistry-core, D41) is read only: its files are those
+               the last sync took from the 5e game, and the game's chemistry rules are the 5e ones with only the game's own
+               added (tools/make/chemistry.mjs check); its code is not the game's, so the other rules skip it`;
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const kinds = ['.cs', '.shader', '.hlsl', '.compute'];
@@ -271,6 +275,9 @@ function main() {
   const cut = cutFindings(new Map([...texts].filter(([p]) => /^unity\/Assets\/Boat\/(Scripts|Editor)\//.test(p))), asmdefs, readFileSync(join(root, 'tools', 'work', 'modules.txt'), 'utf8'));
   errors.push(...cut.errors);
   console.log(`the cut assemblies (tools/work/modules.txt's rows with an .asmdef, R17): ${cut.cut.length} (${cut.cut.join(', ')}), ${cut.errors.length} not as their rows say`);
+  const vendored = chemistryFindings(root);
+  errors.push(...vendored);
+  console.log(`the chemistry piece (${chemistryPiece}): ${vendored.length ? `${vendored.length} problems` : 'as synced'}`);
   const screen = screenFindings([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/')), (p) => layerOf(p, layerRows));
   errors.push(...screen.errors);
   for (const w of screen.warnings) console.log('warning: ' + w);

@@ -29,3 +29,5 @@ path core/Weather/                      own
 path core/Weather/Weather.csproj        everything
 path core/Islands/                      nothing
 path core/Sailing/                      nothing
+path packages/com.anweather.chemistry-core/ own
+path unity/Assets/StreamingAssets/Chemistry/ own

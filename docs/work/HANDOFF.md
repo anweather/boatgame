@@ -299,6 +299,16 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   (R06), the slowest frame's bar at 16.6 ms (T75), a view taken alone the same as in the set (T65), the far haze
   and the sky as one sum (F25), the afternoon storm's haze (F30), one fog law for near things (F08), far whitecaps only
   where a wave is (F09), the far sea's waves from high up (F23), the ship's water seen in her lower deck (B305).
+- **The spell chemistry's rules, a piece** (D41, 2026-11-29, `task/X21-the-chemistry-rules-a-piece`, waiting for the
+  city's merge): the 5e game's chemistry core read only in `packages/com.anweather.chemistry-core` (its README), its
+  rules in `unity/Assets/StreamingAssets/Chemistry` with every chance counted and the patches' materials as kinds of
+  their own (a fire crossing ground at the patches' metres a second), the meteor spell taken, tested in the core
+  (`core/Tests.Chemistry`); a meteor's strike past the cells (into the sea, from a boat, onto a boat from the land or
+  another boat) as plain data in the module `strike` (`Scripts/Strike/`: a splash, steam and a ring wave in the sea,
+  heat, a blow and a smaller ring on a boat struck, the cells handed to the core's cast; a 120 m reach, the user's
+  answers of 2026-11-29; the reach and the burst's heat to move onto the 5e meteor spell at a later tag). Not yet in Unity or in play; the valley
+  island, how the rules meet the patches, and the strike's Unity side (the wave bank taking the ring, the patches the
+  heat, a hand aiming it) come after.
 - **The Mac is paused** by the user (moved to another project); no Mac batch until the user says.
 
 ## Baselines not yet set

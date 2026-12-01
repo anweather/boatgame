@@ -459,6 +459,12 @@ and the sailing word follows once in brackets.
   the **collar** the one loop of the grid's own corners round the cut, at the ground's heights, and the **throat**
   the ring inside the hill each collar corner is joined to. The cave's rooms hang from the throat.
 
+**Counted** (a chance, in the chemistry rules)
+: How the chemistry rules answer "might it happen" with no roll (D41, the 5e game's D23): each chance adds up, place by
+  place, until it happens, so dry grass beside a fire catches after a set number of ticks, the same every time, its
+  place alone making the front ragged. A choice between places is dealt round by the world's seed. Not a **chance
+  moment**.
+
 **Chance moment**
 : One of the few things left to chance (D23): it shows that it may happen while
   it is undecided (St Elmo's fire on the mastheads before lightning, a fraying
@@ -468,6 +474,22 @@ and the sailing word follows once in brackets.
 **Channel** (of updates)
 : Which builds a player's copy takes (T87, D39): **stable**, the releases, or **nightly**, each night's build that
   passed its checks. Chosen in `updates.txt` beside the game.
+
+**Charm shelf** (a board with pegs)
+: A board on two legs with a peg for each charm there is and the charm's **symbol** above its peg, painted shapes
+  that read from a few metres (X22; the user, 2026-11-30: "You pull something off it and you get a copy of the charm"):
+  looked at within reach, a free hand closing on a peg takes its own copy and the peg keeps its own, so every player
+  can hold one. Four pegs: the meteor's, and the big wave's, the lightning strike's and the iceberg's, empty until
+  their spells come. One stands at home by the village's dock's foot and one in the ship's cabin; none on the raft or
+  the canoe. A charm let go fades after a while, or sinks in the sea: the shelf has more.
+
+**Chemistry rules** (the spell chemistry's), **chemistry cell** and **material kind**
+: The game's one set of rules for what fire, water, heat and the rest do to things (D41): the 5e game's spell
+  chemistry, taken as a **piece** (`packages/com.anweather.chemistry-core`) with its rules in
+  `unity/Assets/StreamingAssets/Chemistry`. They run on **chemistry cells**, squares of ground 1.5 m across in chunks
+  of 64 by 64, stepped six **ticks** a second; a chemistry cell is neither a weather cell nor a patch. A **material
+  kind** is one row of the rules' materials (raw land wood, a boat's seasoned plank, tarred plank, hut thatch beside the
+  5e thatch roof): where two things burn differently, they are two kinds, not one rule bent. Every chance in them is **counted**.
 
 **Chart**
 : A map the players make. It is a thing to carry: it can be copied, given
@@ -1119,6 +1141,18 @@ and the sailing word follows once in brackets.
 **Mill**
 : In nine men's morris, three of one player's stones in a row along a line; making one takes a stone of the
   other's.
+**Meteor charm**
+: A small glowing orange stone a hand holds to cast a meteor (D41, D7; the user, 2026-11-29): looked at and taken
+  with a closed hand, it shows where the look meets the sea or the ground as a ring the burst's size, and the other,
+  empty hand closing casts the meteor there. Taken off a **charm shelf**, a copy for each hand that takes one.
+
+**Meteor strike** (a strike), its **burst** and **blow**
+: Where a cast meteor lands and what it does there, past the chemistry cells (D41, the module `strike`): the rock falls
+  from the sky onto a point fixed in the world, and what lies there when it lands decides, a boat (the caster's own if
+  she sailed under it; a smaller ring goes out from her), the chemistry cells (the core's own meteor) or the sea (a splash, steam and a **ring wave**).
+  An aim past the reach **falls short**, at the reach. The **burst** is the circle it fills with heat, 6.75 m across
+  its middle for a meteor; every patch inside it takes heat, the most at the middle. The **blow** is the burst's push
+  on a boat, an impulse at the patch nearest the middle: down through her at the middle, outward at the edge.
 
 **Moon** and **small moon**
 : The moon goes round in a month of 8 days and shows its phase. It has a
@@ -1210,6 +1244,10 @@ and the sailing word follows once in brackets.
   twice as flammable, a tarred hull. A patch burnt through harms its boat no sooner than a set time after it first smoked
   (X16): a hole in her hull under the sea, a sail's pull gone, a mast burnt through falls; a deck burnt through opens
   onto the deck below or her hold, never the sea (X20).
+**Piece**
+: A part of the game another game can take, or one this game took from another, standing on no boat-game code (the
+  user, 2026-11-29): its own tests, read only when taken, synced from its home by a tag. The spell chemistry's core is
+  the first (D41); the sea, the sky and the far view are to become pieces.
 
 **Broken patch** (proposed, X24 and X25, `spells/README.md`)
 : A patch broken open without burning: wet wood burst by a lightning bolt, a hull stove in on an iceberg. It harms as
@@ -1304,6 +1342,11 @@ and the sailing word follows once in brackets.
   jump, the water or the air stand you up. Seen by every player; a crew
   sitting or lying low steadies a raft a little. Crouched or sitting on sand and
   looking down at it, you are **down at the sand** (B216).
+
+**Ring wave**
+: The wave a meteor sends through the sea from where it lands (D41): a ring one wave long moving out at the speed deep
+  water carries that wave's energy (half its crests' speed), lower the farther it has gone and fading, until it is
+  under 2 cm. Not a wave of the **wave set**: it is added to the sea where it runs and is gone after it.
 
 **River**
 : Water from an island's high ground to the sea, its bed cut a little into the ground (D35); where it falls, a

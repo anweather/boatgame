@@ -182,5 +182,12 @@
     <Compile Include="$(Game)City/Game/TalkTowns.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/CityIndoors.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Chart/*.cs" Link="Game/Chart/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Strike/*.cs" Link="Game/Strike/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Meteor/MeteorSpell.cs" Link="Game/Meteor/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Meteor/MeteorFall.cs" Link="Game/Meteor/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Meteor/MeteorAim.cs" Link="Game/Meteor/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Meteor/RingRise.cs" Link="Game/Meteor/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Meteor/MeteorPlay.cs" Link="Game/Meteor/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Meteor/CharmShelfPlan.cs" Link="Game/Meteor/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

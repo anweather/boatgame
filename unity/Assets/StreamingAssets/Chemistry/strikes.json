@@ -1,0 +1,10 @@
+{
+  "cellMetres": 1.5,
+  "patchHeatPerCoreHeat": 10,
+  "reach": 120,
+  "burst": { "heatSeconds": 20, "edgeShare": 0.15 },
+  "blow": { "perPush": 500, "edgeShare": 0.25 },
+  "splash": { "height": 8, "seconds": 2.5 },
+  "steam": { "level": 2, "seconds": 20 },
+  "wave": { "height": 1.2, "length": 12, "ringLengths": 1.5, "fadeSeconds": 40, "endsBelow": 0.02, "boatShare": 0.5 }
+}
