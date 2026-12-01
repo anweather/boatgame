@@ -61,6 +61,7 @@ export function pennant(hostText, clientText, since = 8, calmBelow = 0.5) {
   const kinds = { breeze: { n: 0, worst: 0, sum: 0 }, calm: { n: 0, worst: 0, sum: 0 } };
   const rafts = [raftRows(hostText), raftRows(clientText)];
   const jumps = rafts.flatMap((rows) => rows.filter((r, i) => i > 0 && jumped(rows[i - 1], r)).map((r) => r.clock));
+  const leaps = [...boatLeaps(twinRows(hostText)), ...boatLeaps(twinRows(clientText))];
   let settling = 0, joining = 0;
   const joined = client.find((c) => c.who === 'client' && c.clock > 0)?.clock ?? -Infinity;
   for (const c of client) {
@@ -72,6 +73,7 @@ export function pennant(hostText, clientText, since = 8, calmBelow = 0.5) {
     for (const [name, mine] of Object.entries(c.boats)) {
       const was = h.a.boats[name], then = h.b.boats[name];
       if (!was || !then) continue;
+      if (leaps.some((j) => j.name === name && c.clock >= j.clock - 1 && c.clock <= j.clock + PennantSettles)) { settling++; continue; }
       if (c.clock < joined + PennantJoins) { joining++; continue; }
       const turn = ((then.yaw - was.yaw + 540) % 360) - 180;
       const d = pennantApart({ yaw: was.yaw + turn * h.t, droop: was.droop + (then.droop - was.droop) * h.t }, mine);
@@ -95,6 +97,16 @@ export function lastBlade(text) {
 }
 
 export const JumpSpeed = 25;
+
+function boatLeaps(rows) {
+  const out = [];
+  for (let i = 1; i < rows.length; i++)
+    for (const [name, b] of Object.entries(rows[i].boats)) {
+      const a = rows[i - 1].boats[name];
+      if (a && flatApart(a.at, b.at) / Math.max(rows[i].clock - rows[i - 1].clock, 1e-3) > JumpSpeed) out.push({ name, clock: rows[i].clock });
+    }
+  return out;
+}
 
 function jumped(a, b) {
   if (!a || b.clock <= a.clock) return false;
@@ -178,7 +190,7 @@ export function agree(hostText, clientText, limits = Agree) {
     for (const [name, mine] of Object.entries(c.boats)) {
       const was = h.a.boats[name], then = h.b.boats[name];
       if (!was || !then) continue;
-      if (flatApart(was.at, then.at) / Math.max(h.b.clock - h.a.clock, 1e-3) > JumpSpeed) continue;
+      if (flatApart(was.at, then.at) / Math.max(h.b.clock - h.a.clock, 1e-3) > JumpSpeed || leapt(client, k, (r) => r.boats[name]?.at)) continue;
       const at = was.at.map((x, i) => x + (then.at[i] - x) * h.t);
       shared.boats++;
       note('boat', flatApart(at, mine.at), name, c.clock);

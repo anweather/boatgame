@@ -819,6 +819,9 @@ walk to the other place.
   rudder as a tiller would (it stays where it is left): the canoe's paddles alone turned her 1 to 7 degrees in 6 s. `Boat.CrewRowing` is now that stroke.
 - **The held mark** at the oar place (or both oars taken there) shows all four arrows (`Marks.Keys`, `Mark.Rowing`), and
   each place's hint names its four ways (`Handle.Use`).
+- **The sail stays the helm's (the user, 2026-12-01):** taking the oar place never furls her; with her sail still set
+  (`Handle.SailStillSet`, a sail over `StillSetFrom` 0.05) the oar place's hint, and the raft's oars', ends "her sail is
+  still set: furl it at her helm (hold S there)".
 - **In irons:** head to wind with nobody at her oar place the ship's sails go aback and she drifts astern; from the
   wheel alone she does not tack through a fresh wind (`QuickRun.ShipTacks(oarPlace: false)`: not round in 300 s). With
   a hand at her oar place setting a hard stroke while the wind is within 50 degrees of her bow she is round within 20
@@ -828,8 +831,13 @@ walk to the other place.
   15.62 against 7.01 rowed by her crew. In a calm the canoe paddled makes 1.36 knots into a 0.5 wind and the raft rowed
   alone 5.42.
 - **Checks:** `WheelOrdersTests` (core); in play `node tools/measure/boats/helm-sail.mjs --boat ship|canoe|raft [--film
-  <folder>]` (forward held to full sail, out, a reach, a tack through the wind with the oar place when she stalls, a
-  run, the helm let go, then furled at the helm and rowed in from her oar place against the wind); two players:
+  <folder>]` (forward held to full sail, out, a reach, a tack through the wind with the oar place when she stalls (the
+  canoe's helm put hard a-lee from her reach with all her way on; she still stalls 42 to 47 degrees off the wind in most
+  runs and is paddled round: in the core the bare canoe comes about from her tiller in 24 s, but with her outrigger's
+  float lashed on she does not come up from the reach at all, even with three times her rudder, which points at the
+  float (not found out; not mended)), a run, the helm let go, the oar place taken with her sail set (its hint, and her sail still set 3 s on), then
+  furled at the helm and rowed in from her oar place against the wind; the raft with the wind across her way home, as
+  one player alone rows her into a fresh wind at about 1.3 knots, which the user keeps hard); two players:
   `make/net.mjs <folder> 200 local shipwheel` (a guest at her wheel, the host at her oar place).
 
 ## The ship sized to the player (B360)
