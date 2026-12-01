@@ -6,7 +6,7 @@ import path from 'node:path';
 import * as editor from '../../lib/editor.mjs';
 import { take } from '../../lib/lock.mjs';
 
-const usage = 'node tools/measure/land/tree-standins.mjs <folder> [--only home|forest] [--at 300,150,80] [--over 15] [--film] [--seconds 24] [--no-pictures]';
+const usage = 'node tools/measure/land/tree-standins.mjs <folder> [--only home|forest] [--at 300,150,80] [--over 15] [--film] [--seconds 24] [--no-pictures] [--sharp]';
 const args = process.argv.slice(2);
 if (!args[0] || args[0] === '--help' || args[0] === '-h') { console.log(usage); process.exit(args[0] ? 0 : 1); }
 const out = path.resolve(args[0]);
@@ -15,6 +15,7 @@ const distances = flag('--at', '300,150,80').split(',').map(Number);
 const only = flag('--only', '');
 const over = Number(flag('--over', '15'));
 const film = args.includes('--film');
+const sharp = args.includes('--sharp');
 const pictures = !args.includes('--no-pictures');
 const seconds = Number(flag('--seconds', '24'));
 const places = ['home', 'forest'].filter((p) => !only || only === p);
@@ -62,8 +63,17 @@ const ready = `
 var helm = UnityEngine.Object.FindFirstObjectByType<Helm>(); if (helm != null) { helm.Aboard(false); if (helm.overview != null) helm.overview.enabled = false; }
 var fm = UnityEngine.Object.FindFirstObjectByType<FrameMeter>(); if (fm != null) fm.show = false;
 var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.show = false;
-if (Sky.Instance != null) Sky.Instance.SetHour(15.5f);
+if (Sky.Instance != null) {
+  Sky.Instance.SetHour(15.5f);
+  double held = GameClock.Now;
+  GameClock.AskSource("tree-standins", GameClock.Rank.Measurer, () => held);
+  var sky = Sky.Instance; int seed = sky.seed;
+  sky.force = new WeatherCells.Local();
+  sky.held = (at, into) => WeatherCells.Hold(seed, at, new WeatherCells.Local(), into);
+}
 return 1;`;
+
+const sharpRuns = { forest: { from: 300, to: 180, line: 240 }, home: { from: 190, to: 100, line: 140 } };
 
 const raiseAgain = (off) => `TreeLevels.Off = ${off}; typeof(Islands).GetField("rebuild", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(Islands.Instance, true); return 1;`;
 
@@ -150,7 +160,19 @@ try {
         execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '30', '-i', path.join(frames, 'f%04d.jpg'), '-pix_fmt', 'yuv420p', path.join(films, `${name}-${mode}.mp4`)]);
       }
     }
+    for (const name of sharp ? Object.keys(sharpRuns) : []) {
+      const r = sharpRuns[name];
+      const frames = path.join(out, 'sharp', `${name}-${mode}`);
+      rmSync(frames, { recursive: true, force: true });
+      mkdirSync(frames, { recursive: true });
+      await look(name, r.from);
+      await editor.evaluate(`UnityEngine.Time.captureFramerate = 30; ${island(name)} var target = Target() + UnityEngine.Vector3.up * 6f; var way = target - centre; EyeDrift.Send(target, way, ${r.from}f, ${r.to}f, 6f, ${over}f, 20f, @"${frames}"); return 1;`);
+      await editor.until('var d = UnityEngine.Object.FindFirstObjectByType<EyeDrift>(); return d == null || d.Done;', { seconds: 900, what: 'the sharp drift finished' });
+      await editor.frames(5);
+      writeFileSync(path.join(out, 'sharp', `${name}-${mode}-drift.csv`), String(await editor.evaluate('var d = UnityEngine.Object.FindFirstObjectByType<EyeDrift>(); var r = d.Rows; UnityEngine.Object.Destroy(d.gameObject); UnityEngine.Time.captureFramerate = 0; UnityEngine.Camera.main.fieldOfView = 60f; return r;')));
+    }
   }
+  if (sharp) console.log(execFileSync('python3', [path.resolve('tools/measure/land/tree-standins-jumps.py'), path.join(out, 'sharp'), ...Object.entries(sharpRuns).map(([n, r]) => `${n}:${r.line}`)], { encoding: 'utf8' }).trim());
   const weighed = String(await editor.evaluate(weigh)).split('|').filter(Boolean);
   console.log(weighed.join('\n'));
   writeFileSync(path.join(out, 'weighed.txt'), [...weighed, ...lines].join('\n') + '\n');
