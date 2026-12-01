@@ -12,6 +12,9 @@ public sealed class CitySums
     public CityPaving paving;
     public CityBlocks blocks;
     public CityFronts fronts;
+    public IslandShape shape;
+    public Hinterland hinterland;
+    public CityFarmsteads.Said farmsteads = new();
     public CityFurniture furniture;
     public CityHouses.Tiled houses;
     public List<CityHouses.SignAt> signs;
@@ -22,7 +25,7 @@ public sealed class CitySums
     public readonly List<(string part, double ms)> took = new();
     public double cobblesAlongside;
 
-    public const string Streets = "streets", Plots = "plots", Market = "market", DoorPaths = "door paths", Fronts = "fronts", Tiles = "buildings' tiles", Signs = "signs' spots", Furniture = "furniture", Cobbles = "cobbles", Cut = "the ground cut into tiles";
+    public const string Streets = "streets", Plots = "plots", Market = "market", DoorPaths = "door paths", Fronts = "fronts", Tiles = "buildings' tiles", Signs = "signs' spots", Furniture = "furniture", Cobbles = "cobbles", Cut = "the ground cut into tiles", Farmsteads = "the hinterland's farmsteads";
 
     public CitySums(CityPlan plan, System.Func<Vector2, float> ground, float line, float sea, HashSet<CityPaving.Surface> cobbledAlready)
     {
@@ -97,6 +100,13 @@ public sealed class CitySums
         fronts.Lay(plan, blocks, ground, sea, paving.paths);
         frontsSaid = fronts.Said();
         Took(Fronts);
+        Begin();
+        if (shape != null && CityFarmsteads.Lays(plan))
+        {
+            hinterland = Hinterland.Plan(shape, new IslandSites { city = plan });
+            farmsteads = CityFarmsteads.Lay(plan, hinterland.places, blocks, ground, sea);
+        }
+        Took(Farmsteads);
         Begin();
         houses = CityHouses.TilesOf(blocks);
         Took(Tiles);

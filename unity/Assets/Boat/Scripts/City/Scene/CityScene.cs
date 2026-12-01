@@ -276,7 +276,7 @@ public class CityScene : MonoBehaviour
         var already = new HashSet<CityPaving.Surface>();
         foreach (CityPaving.Surface s in System.Enum.GetValues(typeof(CityPaving.Surface)))
             if (CityGround.CobbledAlready(s)) already.Add(s);
-        var sums = new CitySums(Plan, GroundLocal, Line, CityFaces.SeaLevel, already);
+        var sums = new CitySums(Plan, GroundLocal, Line, CityFaces.SeaLevel, already) { shape = Isles?.Shape };
         float began = GameClock.RealSeconds;
         var work = System.Threading.Tasks.Task.Run(sums.Sum);
         Stepped();
@@ -303,6 +303,7 @@ public class CityScene : MonoBehaviour
         SignsLaid = sums.signs.Count;
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY sums on a worker: {0:0} ms of work ({1}) over {2} frames, {3:0.00} s", sums.Ms, sums.Said(), SumFrames, SumSeconds));
         Debug.Log("CITY fronts: " + sums.frontsSaid);
+        Debug.Log("CITY farmsteads: " + sums.farmsteads + (sums.hinterland != null ? ", of the hinterland's " + sums.hinterland.Count(HinterlandPlaceKind.Farmstead) : ", no hinterland") + "; " + string.Join(" ", sums.farmsteads.laid.ConvertAll(f => $"({f.at.x - Plan.market.x:0},{f.at.y - Plan.market.y:0}) from the market, layout {f.layout + 1}{(f.mirrored ? " mirrored" : "")}")));
         foreach (var kv in sums.cobbles) CityGround.Worked(kv.Key, kv.Value);
         int waitedToRise = 0;
         while (RaisedAt < 0f)

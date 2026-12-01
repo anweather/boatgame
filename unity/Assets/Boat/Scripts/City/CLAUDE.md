@@ -130,6 +130,18 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
 - Pictures: `unity/Builds/pictures/C45/paving-before-after.png`. Left: a thin band at the seaward edge of the main
   street on its fill where the bank shows past the kerb.
 
+## Its hinterland's farmsteads (C96, the user: "Yes, city pieces")
+
+- **Planned on the worker:** a bone city's sums (`CitySums`, given the island's `IslandShape`) plan its hinterland
+  (`Hinterland.Plan`) after the fronts, and `CityFarmsteads.Lay` lays a farmstead at each of its farmstead places: its
+  layout (`BoneFarmstead.Plan`, four) and hand from the seed of its place, its front toward its road's last bend, its
+  loft rib house and kelp hut store laid as the city's plots are (`CityBlocks.Add`: entered, floored, carried down), its
+  yard wall and its garden's beach rye and sea kale stood as the fronts are. The lay's log says `CITY farmsteads:` with
+  each one's place, layout and hand. Its roads are not drawn yet (C96's next kinds).
+- **One kind on the workbench:** `node tools/measure/city/kit.mjs <folder> bone --types farmstead --blueprints` (the
+  four layouts and their mirrors; `KitBuildings.HinterlandKind`), `core/Islands kind bone farmstead --variants
+  0,4,24,28 <folder>`; `BoneFarmsteadTests`.
+
 ## Its street furniture (C45)
 
 - **What the plan places, as the kit's own pieces** (`CityFurniture`, laid after the signs): the market's stalls, its
