@@ -39,6 +39,12 @@ public class MeteorStrikeTests
             int c = patch % Columns, r = patch / Columns;
             return (mx - Length / 2 + (c + 0.5) * Spacing, Deck, mz - Beam / 2 + (r + 0.5) * Spacing);
         }
+
+        public double DeckAt(double x, double z, long tick) => Deck;
+
+        public bool Sheltered(int patch) => false;
+
+        public string MaterialOf(int patch) => "plank";
     }
 
     sealed class Host : IStrikeTargets
@@ -46,6 +52,8 @@ public class MeteorStrikeTests
         public readonly List<IStruckBoat> boats = new List<IStruckBoat>();
 
         public IReadOnlyList<IStruckBoat> Boats => boats;
+
+        public double SurfaceAt(double x, double z) => 0;
 
         public StrikeGround GroundAt(double x, double z)
         {
@@ -83,7 +91,7 @@ public class MeteorStrikeTests
     public void TheStrikeRulesLoadFromTheirFileAndAreChecked()
     {
         var r = Rules();
-        Assert.That(StrikeRules.Names.Count(), Is.EqualTo(69), "the meteor's 18, the rogue's 20, the lightning's 9 and the iceberg's 22");
+        Assert.That(StrikeRules.Names.Count(), Is.EqualTo(70), "the meteor's 18, the rogue's 20, the lightning's 9, the iceberg's 22 and the tearing's radius");
         Assert.That(r.CellMetres, Is.EqualTo(ChemistryTests.CellMetres));
         Assert.That(r.PatchHeatPerCoreHeat, Is.EqualTo(ChemistryTests.HeatUnit), "the patches take the core's heat 1 as 10 of theirs a second, as the materials' rows do");
         string text = File.ReadAllText(Path.Combine(ChemistryTests.RulesFolder(), StrikeRules.FileName));
@@ -91,6 +99,9 @@ public class MeteorStrikeTests
         Assert.Throws<FormatException>(() => StrikeRules.FromJson(text.Replace("\"reach\": 120,", "\"reach\": 120, \"range\": 4,")), "a number the strike does not know");
         Assert.Throws<FormatException>(() => StrikeRules.FromJson(text.Replace("\"edgeShare\": 0.15", "\"edgeShare\": 1.5")), "a share past 1");
         Assert.Throws<FormatException>(() => StrikeRules.FromJson(text.Replace("\"reach\": 120,", "\"reach\": [120],")), "not a number");
+        Assert.That((r.TearRadius, r.TearRadiusOf("plank"), r.TearRadiusOf("canvas"), r.TearRadiusOf("mast timber")), Is.EqualTo((1.5, 1.5, 0.0, 0.0)), "a material the tearing does not name is never torn");
+        Assert.That(r.TearRadiusOf("tarred plank"), Is.EqualTo(1.2).Within(1e-12), "her tarred hull planks tear at 0.8 of it");
+        Assert.Throws<FormatException>(() => StrikeRules.FromJson(text.Replace("\"plank\": 1,", "\"plank\": 1.5,")), "a material's share past 1");
     }
 
     [Test]

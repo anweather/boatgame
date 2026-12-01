@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The ship holed in play (B375) in the open Editor's Play mode, by the real strikes: laid in open water deep enough for a berg's keel, run onto an iceberg's spur at 8 knots, then a bolt down her soaked main mast, then a meteor onto her deck; after each, stills of what it broke from her deck, from alongside at 5 m and from 30 m. Then a stormy sea over a hole above her waterline (one patch broken by hand, as no strike breaks one there) filmed, the sea coming in as each crest covers it; and a contact sheet.
+// The ship holed in play (B375) in the open Editor's Play mode, by the real strikes: laid in open water deep enough for a berg's keel, run onto an iceberg's spur at 8 knots, then a bolt down her soaked main mast, then a meteor onto her deck mid-deck and one near her rail (tearing her deck, and her side over the rail), each with what it broke, charred and lit, her leak and that she stays afloat; after each, stills of what it broke from her deck, from alongside at 5 m and from 30 m. Then a stormy sea over a hole above her waterline (one patch broken by hand, as no strike breaks one there) filmed, the sea coming in as each crest covers it; and a contact sheet.
 import { mkdirSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
@@ -89,16 +89,24 @@ async function bolt() {
   await stills('bolt', Number(hull) > 0 ? hullViews : highViews);
 }
 
-async function meteor() {
+async function meteor(name, x) {
   await clear();
-  await r(`${pre} var aim = ship.transform.TransformPoint(new UnityEngine.Vector3(0f, 0f, 3f)); d.SetData("b375.focus", new UnityEngine.Vector3(0f, ShipPlan.MainDeck, 3f)); d.SetData("b375.meteors", M.Strikes.Count); M.Cast(ship.transform.position - ship.transform.right * 60f, new UnityEngine.Vector3(aim.x, 0f, aim.z)); return 1;`);
+  await gameSeconds(2);
+  await r(`${pre} var local = new UnityEngine.Vector3((float)(${x}), 0f, 3f); var aim = ship.transform.TransformPoint(local); d.SetData("b375.focus", new UnityEngine.Vector3((float)(${x}), ShipPlan.MainDeck, 3f)); d.SetData("b375.meteors", M.Strikes.Count); d.SetData("b375.rideY", ship.transform.position.y); M.Cast(ship.transform.position - ship.transform.right * 60f, new UnityEngine.Vector3(aim.x, 0f, aim.z)); return 1;`);
   await editor.until('return Meteors.Instance.Strikes.Count > (int)System.AppDomain.CurrentDomain.GetData("b375.meteors");', { seconds: 180, every: 300, what: 'the meteor landing' });
+  const torn = await r(`${pre} var st = M.LastStrike; var b = st.Boats.Count > 0 ? st.Boats[0] : null; return st.On + " " + (b != null ? b.Torn.Count + " " + b.Heat.Count : "0 0");`);
   await gameSeconds(5);
-  const harm = await r(`${pre} return ps.Set.CountOf(ps.Set.Broken) + " " + ps.Burning + " " + ps.Set.CountOf(ps.Set.Scorched);`);
-  const [broken, burning, scorched] = harm.split(' ');
-  const hull = await brokenMiddle('BoatPatches.RoleOf(set.SkinOf(i)).part == BoatPatches.Part.Hull');
-  console.log(`     the meteor onto her deck: ${broken} patches broken (${hull} hull), ${burning} burning, ${scorched} scorched`);
-  await stills('meteor', Number(hull) > 0 ? hullViews : highViews);
+  const harm = await r(`${pre} var set = ps.Set; int hullBroken = 0, deckBroken = 0; for (int i = 0; i < set.Count; i++) { if (!set.Broken(i)) continue; if (BoatPatches.RoleOf(set.SkinOf(i)).part == BoatPatches.Part.Hull) hullBroken++; else deckBroken++; } return deckBroken + " " + hullBroken + " " + ps.Burning + " " + set.CountOf(set.Scorched) + " " + set.CountOf(set.Smokes) + " " + string.Format(inv, "{0:0.00} {1}", ps.LeakLitres, ps.Leaks);`);
+  const [deck, hullN, burning, scorched, smoking, leak, leaks] = harm.split(' ');
+  const hull = await brokenMiddle(Number(hullN) > 0 ? 'BoatPatches.RoleOf(set.SkinOf(i)).part == BoatPatches.Part.Hull' : 'true');
+  console.log(`     the meteor ${name} (${x === 0 ? 'on her middle line' : '0.4 m inside her rail'}): landed on ${torn.split(' ')[0]}, ${torn.split(' ')[1]} torn and ${torn.split(' ')[2]} heated by the strike; 5 s on ${deck} deck and ${hullN} hull patches broken, ${burning} burning, ${scorched} scorched, ${smoking} smoking; leaking ${leak} L/s from ${leaks} holes`);
+  check(Number(deck) > 0, `the meteor ${name} tears her deck (${deck} patches)`);
+  check(name !== 'near the rail' || Number(hullN) > 0, `near the rail it tears her side too (${hullN} hull patches)`);
+  await stills(name === 'near the rail' ? 'meteor-rail' : 'meteor-mid', Number(hullN) > 0 ? hullViews : highViews);
+  await gameSeconds(20);
+  const afloat = await r(`${pre} var b = ship.Bilge; return string.Format(inv, "{0:0.00} m3 in her bilge of {1:0.0} ({2:0}%), {3}, leaking {4:0.00} L/s; she rides {5:+0.00;-0.00} m from before", b.Water, b.Hold, b.Fill * 100f, b.Swamped ? "swamped" : "afloat", ps.LeakLitres, ship.transform.position.y - (float)d.GetData("b375.rideY"));`);
+  console.log(`     25 s after the meteor ${name}: ${afloat}`);
+  check(!afloat.includes('swamped'), `she stays afloat after the meteor ${name}`);
 }
 
 async function storm() {
@@ -130,7 +138,7 @@ function sheet() {
 import sys, os
 from PIL import Image, ImageDraw, ImageFont
 folder = sys.argv[1]
-rows = [r for r in ['iceberg-8kn', 'bolt', 'meteor'] if os.path.exists(os.path.join(folder, r + '-near.jpg'))]
+rows = [r for r in ['iceberg-8kn', 'bolt', 'meteor', 'meteor-mid', 'meteor-rail'] if os.path.exists(os.path.join(folder, r + '-near.jpg'))]
 w, h, label = 480, 270, 150
 extra = 1 if os.path.exists(os.path.join(folder, 'storm-still.jpg')) else 0
 out = Image.new('RGB', (label + 3 * w, (len(rows) + extra) * h + 30), (24, 24, 24))
@@ -173,7 +181,7 @@ try {
     await editor.seconds(4);
   }
   if (only.includes('bolt')) await bolt();
-  if (only.includes('meteor')) await meteor();
+  if (only.includes('meteor')) { await meteor('mid-deck', 0); await meteor('near the rail', 'HullPlan.HalfWidthAt(ShipPlan.Lines, 3f, ShipPlan.MainDeck) - 0.4f'); }
   if (only.includes('storm')) await storm();
   sheet();
   const errors = (await editor.gameErrors()).ours.filter((e) => /Patch|Iceberg|Lightning|Meteor|NullReference/.test(e));

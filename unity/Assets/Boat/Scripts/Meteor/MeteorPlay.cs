@@ -1,23 +1,6 @@
 using System.Collections.Generic;
 
-// The meteors cast in play (D41), as plain sums: each cast is held as a fall onto its landing point (the reach applied, MeteorStrike.Landing) until its landing tick, then resolved against what lies there at that tick (MeteorStrike.Resolve with the host's IStrikeTargets) and handed back for the host to show: a ring wave into the sea, a splash, steam, the blow on a boat. A boat's heat goes to an IStrikeHeat, the patches' when they come (D38); until then NoPatchesYet takes it and keeps the sum. Playing together (D19) the keeper alone resolves a strike and sends what it landed on; every other peer rebuilds it from that (Rebuilt, against HeardTargets: the boat named holding the point, or the ground the keeper said), which gives the same ring wave, splash and steam, as they are sums of the landing point and tick alone.
-public interface IStrikeHeat
-{
-    void Heat(int boat, int patch, double amount);
-}
-
-public sealed class NoPatchesYet : IStrikeHeat
-{
-    public double Taken { get; private set; }
-    public int Patches { get; private set; }
-
-    public void Heat(int boat, int patch, double amount)
-    {
-        Taken += amount;
-        Patches++;
-    }
-}
-
+// The meteors cast in play (D41), as plain sums: each cast is held as a fall onto its landing point (the reach applied, MeteorStrike.Landing) until its landing tick, then resolved against what lies there at that tick (MeteorStrike.Resolve with the host's IStrikeTargets) and handed back for the host to show: a ring wave into the sea, a splash, steam, the blow on a boat. A boat's harm goes to an IStrikePatches (StrikePatches): the patches the strike tore break and those its burst reached take its heat (D38), first the tearing, then the heat. Playing together (D19) the keeper alone resolves a strike and sends what it landed on; every other peer rebuilds it from that (Rebuilt, against HeardTargets: the boat named holding the point, or the ground the keeper said), which gives the same ring wave, splash and steam, as they are sums of the landing point and tick alone.
 public sealed class MeteorFlight
 {
     public readonly MeteorCast Cast;
@@ -36,14 +19,14 @@ public sealed class MeteorPlay
 {
     public readonly StrikeSpell Spell;
     public readonly StrikeRules Rules;
-    public readonly IStrikeHeat Heat;
+    public readonly IStrikePatches Patches;
     readonly List<MeteorFlight> flying = new List<MeteorFlight>();
 
-    public MeteorPlay(StrikeSpell spell, StrikeRules rules, IStrikeHeat heat)
+    public MeteorPlay(StrikeSpell spell, StrikeRules rules, IStrikePatches patches)
     {
         Spell = spell;
         Rules = rules;
-        Heat = heat;
+        Patches = patches;
     }
 
     public IReadOnlyList<MeteorFlight> Flying => flying;
@@ -88,8 +71,10 @@ public sealed class MeteorPlay
             if (flying[i].Fall.LandsAt > tick) continue;
             var strike = MeteorStrike.Resolve(flying[i].Cast, Spell, Rules, targets);
             foreach (var boat in strike.Boats)
-                foreach (var patch in boat.Heat)
-                    Heat.Heat(boat.Boat, patch.Patch, patch.Heat);
+            {
+                foreach (int patch in boat.Torn) Patches.Tear(boat.Boat, patch);
+                foreach (var patch in boat.Heat) Patches.Heat(boat.Boat, patch.Patch, patch.Heat);
+            }
             landed.Add(strike);
             LandedCasts.Add(flying[i].Cast);
             flying.RemoveAt(i);
@@ -107,6 +92,9 @@ public sealed class HeardTargets : IStrikeTargets
         public bool Holds(double x, double z, long tick) => true;
         public int PatchCount => 0;
         public (double x, double y, double z) PatchAt(int patch, long tick) => (0, 0, 0);
+        public double DeckAt(double x, double z, long tick) => 0;
+        public bool Sheltered(int patch) => false;
+        public string MaterialOf(int patch) => "";
     }
 
     readonly StrikeOn on;
@@ -119,6 +107,8 @@ public sealed class HeardTargets : IStrikeTargets
     }
 
     public IReadOnlyList<IStruckBoat> Boats => boats;
+
+    public double SurfaceAt(double x, double z) => 0;
 
     public StrikeGround GroundAt(double x, double z) => on == StrikeOn.Cells ? StrikeGround.Cells((int)System.Math.Floor(x / 1.5), (int)System.Math.Floor(z / 1.5)) : StrikeGround.Sea;
 }

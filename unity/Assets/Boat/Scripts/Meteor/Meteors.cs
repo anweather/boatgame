@@ -2,13 +2,13 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
-// The meteors and the rogue waves in play (D41, X23): made the first time one is cast (Meteors.Here), so nothing of it runs in a game where none is. A cast (Cast, or CastAtLook from the eyes, D7: where the look meets the sea or the ground) falls for the spell's fall (MeteorFall, seen: D24) and lands as MeteorPlay resolves it against what lies there now (MeteorTargets): into the sea a splash, steam and a ring wave the hulls ride (SeaHeightSources); onto a boat the blow on her hull at its point and a smaller ring; on land the burst alone, the chemistry cells' CellsCast waiting until the cells are in play. The heat goes to NoPatchesYet until D38's patches. Playing together (D19) a cast goes to every peer (Shared.Send.Charm) and each draws its fall; the keeper, the domain's wave master, alone resolves it and sends what it landed on and the boat's id, from which every other peer rebuilds the same strike (MeteorPlay.Rebuilt); the blow is the keeper's, who runs the boats. A rogue wave (CastWave, X23) is a wave group raised on the sea from the cast alone (RogueWave): every peer that hears the cast raises the same one, none raised with its focus on land; where its crest breaks at the ship's gunwale it throws spray up there on every peer (the rules' deckSpray, by how hard it breaks) and, on the keeper, comes aboard and soaks her patches round it, putting out what burns there (CrestAboard, PatchWeather.Crest). Playing together every charm's cast is one message, Shared.Send.Charm(kind, ...); a lightning charm's is Lightnings' (X24), an iceberg charm's Icebergs' (X25). METEOR and ROGUE lines in the log.
+// The meteors and the rogue waves in play (D41, X23): made the first time one is cast (Meteors.Here), so nothing of it runs in a game where none is. A cast (Cast, or CastAtLook from the eyes, D7: where the look meets the sea or the ground) falls for the spell's fall (MeteorFall, seen: D24) and lands as MeteorPlay resolves it against what lies there now (MeteorTargets): into the sea a splash, steam and a ring wave the hulls ride (SeaHeightSources); onto a boat the blow on her hull at its point and a smaller ring; on land the burst alone, the chemistry cells' CellsCast waiting until the cells are in play. On the keeper the strike's harm goes to the struck boats' patches (StrikePatches over MeteorTargets.PatchesOf): it tears the deck where it lands and her side where it reaches over the rail, and its heat chars or lights the wood round it, by the patch rules; the patches' changes go to every peer as theirs do (X17), and a broken hull patch under the sea leaks (B373). Playing together (D19) a cast goes to every peer (Shared.Send.Charm) and each draws its fall; the keeper, the domain's wave master, alone resolves it and sends what it landed on and the boat's id, from which every other peer rebuilds the same strike (MeteorPlay.Rebuilt); the blow is the keeper's, who runs the boats. A rogue wave (CastWave, X23) is a wave group raised on the sea from the cast alone (RogueWave): every peer that hears the cast raises the same one, none raised with its focus on land; where its crest breaks at the ship's gunwale it throws spray up there on every peer (the rules' deckSpray, by how hard it breaks) and, on the keeper, comes aboard and soaks her patches round it, putting out what burns there (CrestAboard, PatchWeather.Crest). Playing together every charm's cast is one message, Shared.Send.Charm(kind, ...); a lightning charm's is Lightnings' (X24), an iceberg charm's Icebergs' (X25). METEOR and ROGUE lines in the log.
 public class Meteors : MonoBehaviour
 {
     public static Meteors Instance { get; private set; }
 
     public MeteorPlay Play { get; private set; }
-    public NoPatchesYet Heat { get; private set; }
+    public StrikePatches Patches { get; private set; }
     public MeteorStrike LastStrike { get; private set; }
     public int Landed { get; private set; }
     public readonly List<MeteorStrike> Strikes = new();
@@ -43,8 +43,8 @@ public class Meteors : MonoBehaviour
         string folder = RulesFolder;
         var spell = MeteorSpell.FromRules(File.ReadAllText(Path.Combine(folder, MeteorSpell.SpellsFile)), File.ReadAllText(Path.Combine(folder, MeteorSpell.SimFile)));
         var rules = StrikeRules.FromJson(File.ReadAllText(Path.Combine(folder, StrikeRules.FileName)));
-        Heat = new NoPatchesYet();
-        Play = new MeteorPlay(spell, rules, Heat);
+        Patches = new StrikePatches(MeteorTargets.PatchesOf);
+        Play = new MeteorPlay(spell, rules, Patches);
     }
 
     void OnDestroy()
@@ -278,7 +278,7 @@ public class Meteors : MonoBehaviour
                 break;
             case StrikeOn.Boat:
                 var struck = targets.BoatOf(strike.Boat);
-                if (struck != null) at = new Vector3(at.x, struck.transform.position.y + struck.design.depth, at.z);
+                if (struck != null) at = new Vector3(at.x, struck.transform.TransformPoint(new Vector3(0f, MastLightning.DeckOf(struck.design), 0f)).y, at.z);
                 MeteorLooks.Burst(at, (float)strike.BurstRadius);
                 MeteorLooks.Splash(at, (float)strike.BurstRadius * 0.6f, (float)Play.Rules.SplashHeight * 0.4f, (float)Play.Rules.SplashSeconds);
                 break;
@@ -293,7 +293,8 @@ public class Meteors : MonoBehaviour
             var boat = targets.BoatOf(hit.Boat);
             if (boat == null || boat.Body == null) continue;
             boat.Body.AddForceAtPosition(new Vector3((float)hit.Blow.X, (float)hit.Blow.Y, (float)hit.Blow.Z), new Vector3((float)hit.Blow.AtX, (float)hit.Blow.AtY, (float)hit.Blow.AtZ), ForceMode.Impulse);
-            Debug.Log($"METEOR blow on {boat.name}: {hit.Blow.Size:0} N s at ({hit.Blow.AtX:0.0}, {hit.Blow.AtY:0.0}, {hit.Blow.AtZ:0.0}), heat on {hit.Heat.Count} of her points (no patches yet: kept, not spent)");
+            var set = MeteorTargets.PatchesOf(hit.Boat);
+            Debug.Log($"METEOR blow on {boat.name}: {hit.Blow.Size:0} N s at ({hit.Blow.AtX:0.0}, {hit.Blow.AtY:0.0}, {hit.Blow.AtZ:0.0}), heat on {hit.Heat.Count} of her {(set != null ? "patches" : "points (no patches: counted, not spent)")}{(hit.Torn.Count > 0 ? $", {hit.Torn.Count} torn" : "")}");
         }
         Debug.Log($"METEOR landed on {strike.On} at ({strike.X:0.0}, {strike.Z:0.0}) tick {strike.LandsAt}{(strike.Wave != null ? $", a ring {strike.Wave.Height:0.00} m high, {strike.Wave.Length:0} m long, out to tick {strike.Wave.EndTick}" : "")}");
     }

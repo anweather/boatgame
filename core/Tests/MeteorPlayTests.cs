@@ -1,4 +1,4 @@
-// A meteor cast in play (D41, the module meteor): its numbers read from the chemistry rules without the piece, held to the piece's own reading; the rock's fall; the aim where the look meets the sea or the ground; the ring wave as water added to the sea, its drawn numbers against its felt height; a cast held until its landing tick and resolved then, a boat's heat kept until the patches come.
+// A meteor cast in play (D41, the module meteor): its numbers read from the chemistry rules without the piece, held to the piece's own reading; the rock's fall; the aim where the look meets the sea or the ground; the ring wave as water added to the sea, its drawn numbers against its felt height; a cast held until its landing tick and resolved then, a boat's harm counted where she has no patches (StrikeTally), laid on her patches where she has them (MeteorHolesTests).
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -16,6 +16,12 @@ public class MeteorPlayTests
         public int PatchCount => 8;
 
         public (double x, double y, double z) PatchAt(int patch, long tick) => (X - 1.75 + (patch % 4) * 1.0, 0.5, Z - 0.5 + (patch / 4) * 1.0);
+
+        public double DeckAt(double x, double z, long tick) => 0.5;
+
+        public bool Sheltered(int patch) => false;
+
+        public string MaterialOf(int patch) => "plank";
     }
 
     sealed class Waters : IStrikeTargets
@@ -23,6 +29,8 @@ public class MeteorPlayTests
         public readonly List<IStruckBoat> boats = new List<IStruckBoat>();
 
         public IReadOnlyList<IStruckBoat> Boats => boats;
+
+        public double SurfaceAt(double x, double z) => 0;
 
         public StrikeGround GroundAt(double x, double z) => x < -100 ? StrikeGround.Cells((int)Math.Floor(x / 1.5), (int)Math.Floor(z / 1.5)) : StrikeGround.Sea;
     }
@@ -132,9 +140,9 @@ public class MeteorPlayTests
     }
 
     [Test]
-    public void ACastIsHeldUntilItLandsAndABoatsHeatIsKeptUntilThePatches()
+    public void ACastIsHeldUntilItLandsAndABoatsHarmIsCountedWhereSheHasNoPatches()
     {
-        var heat = new NoPatchesYet();
+        var heat = new StrikeTally();
         var play = new MeteorPlay(Spell(), Rules(), heat);
         var sea = new Waters();
         var deck = new Deck { Id = 7, X = 20, Z = 0 };
@@ -150,6 +158,7 @@ public class MeteorPlayTests
         Assert.That((landed[0].On, landed[0].Boat), Is.EqualTo((StrikeOn.Boat, 7)));
         Assert.That(landed[0].Wave.Height, Is.EqualTo(0.6).Within(1e-12), "a smaller ring from her");
         Assert.That(heat.Patches, Is.EqualTo(8));
+        Assert.That(heat.Torn, Is.EqualTo(6), "the planks within tear.radius 1.5 m of where it landed");
         Assert.That(heat.Taken, Is.GreaterThan(0));
         Assert.That(play.Flying.Count, Is.EqualTo(1));
         var far = play.Land(700, sea);
@@ -162,8 +171,8 @@ public class MeteorPlayTests
     {
         var sea = new Waters();
         sea.boats.Add(new Deck { Id = 7, X = 20, Z = 0 });
-        var keeper = new MeteorPlay(Spell(), Rules(), new NoPatchesYet());
-        var peer = new MeteorPlay(Spell(), Rules(), new NoPatchesYet());
+        var keeper = new MeteorPlay(Spell(), Rules(), new StrikeTally());
+        var peer = new MeteorPlay(Spell(), Rules(), new StrikeTally());
         foreach (var cast in new[] { new MeteorCast(0, 0, 20, 0, 600), new MeteorCast(0, 0, 50, 30, 640), new MeteorCast(-150, 0, -160, 5, 700) })
         {
             keeper.Cast(cast, (x, z) => 0.0);

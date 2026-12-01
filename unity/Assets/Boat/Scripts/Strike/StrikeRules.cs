@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 
-// The numbers of a meteor's strike past the chemistry cells (D41) and of the rogue wave (X23, rogue: its reach, its group's length, peak height, start, depth, sector and its tapered sides, focus, fade, rise, end, the steepness it breaks over and the depth, as a share of its length, under which the shallows take it down; how near the focus its crests bend from the way in to the way out; its front's share of a wave length, the steep face from its crest down to the trough ahead (X23's steeper wall: 0.5 is a plain swell); and its break on a deck: the water a metre of gunwale facing it takes in a second, how far over a gunwale it comes, its surge's share of its crests' speed and how high its spray is thrown; wave.shallowShare the same for the meteor's ring) and of the lightning (X24, lightning: its reach, the ticks it gathers, its striking distance and how far over the sea a thing must stand to take it, the water's knock-down and jolt, how high on a mast throws one down, the side flash at its foot, and how long a jolt holds the hands open) and of the iceberg (X25, iceberg: its reach, its waterline's length and width, its top over the sea and keel under it, its spur's depth and reach, its rise, how far clear of a boat or swimmer it must rise, its drift's share of the wind, how long it lasts and when it cracks, how long its pieces take to sink and how many, its growlers and how far off, its rise's ring and its calving's, how much of a boat's closing speed she comes off it with, the speed lost that throws down those standing, and how many bergs at once), read from strikes.json beside the chemistry rules (StreamingAssets/Chemistry): how far a cast reaches, the burst's heat and blow on a boat's patches, the splash, the steam and the ring wave in the sea (a smaller ring from a boat struck, boatShare of a sea hit's height). Every number is the file's: one missing, one the rules do not know, or one out of its range is a fault. The meteor's own numbers (its radius, power, push and fall) are the spell's, in the chemistry rules (StrikeSpell).
+// The numbers of a meteor's strike past the chemistry cells (D41) and of the rogue wave (X23, rogue: its reach, its group's length, peak height, start, depth, sector and its tapered sides, focus, fade, rise, end, the steepness it breaks over and the depth, as a share of its length, under which the shallows take it down; how near the focus its crests bend from the way in to the way out; its front's share of a wave length, the steep face from its crest down to the trough ahead (X23's steeper wall: 0.5 is a plain swell); and its break on a deck: the water a metre of gunwale facing it takes in a second, how far over a gunwale it comes, its surge's share of its crests' speed and how high its spray is thrown; wave.shallowShare the same for the meteor's ring) and of the lightning (X24, lightning: its reach, the ticks it gathers, its striking distance and how far over the sea a thing must stand to take it, the water's knock-down and jolt, how high on a mast throws one down, the side flash at its foot, and how long a jolt holds the hands open) and of the iceberg (X25, iceberg: its reach, its waterline's length and width, its top over the sea and keel under it, its spur's depth and reach, its rise, how far clear of a boat or swimmer it must rise, its drift's share of the wind, how long it lasts and when it cracks, how long its pieces take to sink and how many, its growlers and how far off, its rise's ring and its calving's, how much of a boat's closing speed she comes off it with, the speed lost that throws down those standing, and how many bergs at once) and of a meteor's tearing (tear: the radius round the burst's middle on the deck it lands on inside which a boat's patches break, and each material's share of it, a material it does not name never torn), read from strikes.json beside the chemistry rules (StreamingAssets/Chemistry): how far a cast reaches, the burst's heat and blow on a boat's patches, the splash, the steam and the ring wave in the sea (a smaller ring from a boat struck, boatShare of a sea hit's height). Every number is the file's: one missing, one the rules do not know, or one out of its range is a fault. The meteor's own numbers (its radius, power, push and fall) are the spell's, in the chemistry rules (StrikeSpell).
 public sealed class StrikeRules
 {
     public const string FileName = "strikes.json";
@@ -76,6 +76,14 @@ public sealed class StrikeRules
     public double IcebergBounce { get; private set; }
     public double IcebergThrowsDownOver { get; private set; }
     public double IcebergMost { get; private set; }
+    public double TearRadius { get; private set; }
+    public IReadOnlyDictionary<string, double> TearShares => tearShares;
+
+    public const string TearMaterials = "tear.materials.";
+
+    readonly Dictionary<string, double> tearShares = new Dictionary<string, double>();
+
+    public double TearRadiusOf(string material) => material != null && tearShares.TryGetValue(material, out double share) ? TearRadius * share : 0.0;
 
     sealed class Row
     {
@@ -155,6 +163,7 @@ public sealed class StrikeRules
         new Row { Path = "iceberg.bounce", Least = 0, Most = 1, Put = (r, v) => r.IcebergBounce = v },
         new Row { Path = "iceberg.throwsDownOver", Least = 0, Most = 100, Put = (r, v) => r.IcebergThrowsDownOver = v },
         new Row { Path = "iceberg.most", Least = 1, Most = 50, Put = (r, v) => r.IcebergMost = Math.Round(v) },
+        new Row { Path = "tear.radius", Least = 0, Most = 50, Put = (r, v) => r.TearRadius = v },
     };
 
     public static IEnumerable<string> Names
@@ -181,6 +190,15 @@ public sealed class StrikeRules
             if (!numbers.TryGetValue(row.Path, out double v)) throw new FormatException($"{FileName}: {row.Path} is missing");
             if (double.IsNaN(v) || v < row.Least || v > row.Most) throw new FormatException($"{FileName}: {row.Path} is {v.ToString(CultureInfo.InvariantCulture)}, not between {row.Least.ToString(CultureInfo.InvariantCulture)} and {row.Most.ToString(CultureInfo.InvariantCulture)}");
             row.Put(rules, v);
+        }
+        foreach (var pair in numbers)
+        {
+            string path = pair.Key;
+            double v = pair.Value;
+            if (!path.StartsWith(TearMaterials, StringComparison.Ordinal) || path.Length == TearMaterials.Length) continue;
+            if (double.IsNaN(v) || v < 0 || v > 1) throw new FormatException($"{FileName}: {path} is {v.ToString(CultureInfo.InvariantCulture)}, not between 0 and 1");
+            rules.tearShares[path.Substring(TearMaterials.Length)] = v;
+            known.Add(path);
         }
         foreach (var path in numbers.Keys)
             if (!known.Contains(path)) throw new FormatException($"{FileName}: {path} is not a number the strike knows");

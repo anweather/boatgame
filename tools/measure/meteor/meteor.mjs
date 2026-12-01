@@ -57,7 +57,7 @@ while (tries < 6 && !hit.startsWith('Boat')) {
   await wait(500);
   hitBefore = await ev(`var r = Raft(); var p = r.transform.position; double s = (GameClock.World - ${was[2]}) > 0.1 ? ${(fallTicks / tps).toFixed(3)} / (GameClock.World - ${was[2]}) : 0.0; var aim = new UnityEngine.Vector3(p.x + (float)((p.x - ${was[0]}) * s), 0f, p.z + (float)((p.z - ${was[1]}) * s)); m.Cast(p, aim); return F(p.y);`);
   await landing(30);
-  hit = await ev(`var r = Raft(); var s = m.LastStrike; var b = s.Boats.Count > 0 ? s.Boats[0] : null; return s.On + " " + (b != null ? F(b.Blow.Size) + " " + F(b.Blow.Y) + " " + b.Heat.Count : "0 0 0") + " " + F(r.Body.linearVelocity.y) + " " + F(r.Body.mass) + " " + (s.Wave != null ? F(s.Wave.Height) : "0") + " " + F(m.Heat.Taken);`);
+  hit = await ev(`var r = Raft(); var s = m.LastStrike; var b = s.Boats.Count > 0 ? s.Boats[0] : null; return s.On + " " + (b != null ? F(b.Blow.Size) + " " + F(b.Blow.Y) + " " + b.Heat.Count : "0 0 0") + " " + F(r.Body.linearVelocity.y) + " " + F(r.Body.mass) + " " + (s.Wave != null ? F(s.Wave.Height) : "0") + " " + F(m.Patches.Unpatched.Taken);`);
   if (!hit.startsWith('Boat')) await wait(2500);
 }
 let lowest = Infinity;
@@ -66,7 +66,7 @@ const h = hit.split(' ');
 check(h[0] === 'Boat', `a cast aimed where the raft will be lands on her (${tries} cast${tries > 1 ? 's' : ''}, the rest near misses as she turns): ${hit}`);
 check(Number(h[1]) > 0 && Number(h[2]) < 0 && lowest < Number(hitBefore) - 0.15, `the blow (${h[1]} N s, ${h[2]} of it down, on her ${h[5]} kg) drives her down: from ${hitBefore} m to ${lowest.toFixed(3)} in the second after`);
 check(Math.abs(Number(h[6]) - 0.6) < 0.01, `she sends a smaller ring, ${h[6]} m high (a sea hit's 1.2 times wave.boatShare 0.5)`);
-check(Number(h[3]) > 0 && Number(h[7]) > 0, `her points in the burst take its heat (${h[3]} of them, ${h[7]} in all), kept until the patches come`);
+check(Number(h[3]) > 0 && Number(h[7]) > 0, `her points in the burst take its heat (${h[3]} of them, ${h[7]} in all), counted: she has no patches`);
 if (pictures) {
   const [rx, rz] = numbers(await ev('var r = Raft(); return F(r.transform.position.x) + " " + F(r.transform.position.z);'));
   await view(rx, rz, 22, 7, 0);

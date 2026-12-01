@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What lies where a meteor lands, in play (IStrikeTargets, D41): every boat about (Every<Boat>) as a grid of points over her deck a half metre apart standing in for her patches until D38's come, holding a point inside her length and beam; the ground an island's where it stands over the sea's level (the chemistry cells there, a cell 1.5 m, until the valley isle's cells are in play), the sea elsewhere. The boats are where they are now, which is the landing tick, as the strike is resolved when it lands.
+// What lies where a meteor lands, in play (IStrikeTargets, D41): every boat about (Every<Boat>): one with patches (the ship's, PatchesShown) as them (PatchedBoat: the strike tears and heats her real patches), any other as a grid of points over her deck a half metre apart, heated and torn in name only, each holding a point inside her length and beam; the ground an island's where it stands over the sea's level (the chemistry cells there, a cell 1.5 m, until the valley isle's cells are in play), the sea elsewhere. The boats are where they are now, which is the landing tick, as the strike is resolved when it lands.
 public sealed class MeteorTargets : IStrikeTargets
 {
     public const float PatchSpacing = 0.5f;
@@ -20,11 +20,7 @@ public sealed class MeteorTargets : IStrikeTargets
 
         public int Id => Boat.GetInstanceID();
 
-        public bool Holds(double x, double z, long tick)
-        {
-            var local = Boat.transform.InverseTransformPoint(new Vector3((float)x, Boat.transform.position.y, (float)z));
-            return Mathf.Abs(local.z) <= Boat.design.length / 2f && Mathf.Abs(local.x) <= Boat.design.beam / 2f;
-        }
+        public bool Holds(double x, double z, long tick) => HoldsLocal(Boat, new Vector3((float)x, 0f, (float)z));
 
         public int PatchCount => columns * rows;
 
@@ -35,6 +31,57 @@ public sealed class MeteorTargets : IStrikeTargets
             var p = Boat.transform.TransformPoint(local);
             return (p.x, p.y, p.z);
         }
+
+        public double DeckAt(double x, double z, long tick) => Boat.transform.TransformPoint(new Vector3(0f, MastLightning.DeckOf(Boat.design), 0f)).y;
+
+        public bool Sheltered(int patch) => false;
+
+        public string MaterialOf(int patch) => "";
+    }
+
+    public static bool HoldsLocal(Boat boat, Vector3 world)
+    {
+        var local = boat.transform.InverseTransformPoint(new Vector3(world.x, boat.transform.position.y, world.z));
+        return Mathf.Abs(local.z) <= boat.design.length / 2f && Mathf.Abs(local.x) <= boat.design.beam / 2f;
+    }
+
+    public static IStruckBoat Of(Boat boat)
+    {
+        var shown = boat.GetComponent<PatchesShown>();
+        if (shown == null || shown.Set == null || shown.Weather == null) return new StruckBoat(boat);
+        var t = boat.transform;
+        return new Patched(boat, new PatchedBoat(boat.GetInstanceID(), shown.Set, shown.Weather, t.TransformPoint, t.InverseTransformPoint, p => HoldsLocal(boat, p), MastLightning.DeckOf(boat.design), skin => BoatPatches.RoleOf(skin).part == BoatPatches.Part.Other));
+    }
+
+    public sealed class Patched : IStruckBoat
+    {
+        public readonly Boat Boat;
+        readonly PatchedBoat patches;
+
+        public Patched(Boat boat, PatchedBoat patches)
+        {
+            Boat = boat;
+            this.patches = patches;
+        }
+
+        public int Id => patches.Id;
+        public bool Holds(double x, double z, long tick) => patches.Holds(x, z, tick);
+        public int PatchCount => patches.PatchCount;
+        public (double x, double y, double z) PatchAt(int patch, long tick) => patches.PatchAt(patch, tick);
+        public double DeckAt(double x, double z, long tick) => patches.DeckAt(x, z, tick);
+        public bool Sheltered(int patch) => patches.Sheltered(patch);
+        public string MaterialOf(int patch) => patches.MaterialOf(patch);
+    }
+
+    public static Patches PatchesOf(int id)
+    {
+        foreach (var b in Every<Boat>.All)
+        {
+            if (b == null || b.GetInstanceID() != id) continue;
+            var shown = b.GetComponent<PatchesShown>();
+            return shown != null ? shown.Set : null;
+        }
+        return null;
     }
 
     readonly List<IStruckBoat> boats = new();
@@ -45,14 +92,14 @@ public sealed class MeteorTargets : IStrikeTargets
     {
         var targets = new MeteorTargets();
         foreach (var b in Every<Boat>.All)
-            if (b != null && b.isActiveAndEnabled && !b.Stowed) targets.boats.Add(new StruckBoat(b));
+            if (b != null && b.isActiveAndEnabled && !b.Stowed) targets.boats.Add(Of(b));
         return targets;
     }
 
     public Boat BoatOf(int id)
     {
         foreach (var b in boats)
-            if (b.Id == id) return ((StruckBoat)b).Boat;
+            if (b.Id == id) return BoatOf(b);
         return null;
     }
 
@@ -60,11 +107,15 @@ public sealed class MeteorTargets : IStrikeTargets
     {
         foreach (var b in boats)
         {
-            var boat = ((StruckBoat)b).Boat;
+            var boat = BoatOf(b);
             if (boat.Shared != null && boat.Shared.Id == shared) return b.Id;
         }
         return -1;
     }
+
+    static Boat BoatOf(IStruckBoat b) => b is Patched p ? p.Boat : ((StruckBoat)b).Boat;
+
+    public double SurfaceAt(double x, double z) => OverLand(x, z, out float ground) ? ground : Sea.Instance != null ? Sea.Instance.HeightAt(new Vector3((float)x, 0f, (float)z)) : 0f;
 
     public static bool OverLand(double x, double z, out float groundY)
     {

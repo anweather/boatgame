@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-// Where a cast meteor lands and what it does there (D41; the user: "I want meteors. I also want to be able to cast a meteor into the ocean. And from a boat. And onto a boat from the land or from another boat."), as plain sums with no engine and no draw. The aim is a point fixed in the world, not on the deck: the rock falls from the sky onto it the spell's fall after the cast (the chemistry rules' meteors.fallTicks), so the caster's deck moving under it changes nothing but where the boats are when it lands, and a point past the rules' reach falls short, at the reach along the line to it. What lies there at the landing tick, asked of the host (IStrikeTargets), decides: a boat that holds the point (the caster's own, if she sailed under it; a smaller ring goes into the sea from her, the user: "Smaller ring too"), else the chemistry cells (handed to the core's own meteor cast, unchanged) or the sea (a splash, a puff of steam and a ring wave). Every boat with patches inside the burst takes its heat, in the patches' units, and a blow at the patch nearest its middle.
+// Where a cast meteor lands and what it does there (D41; the user: "I want meteors. I also want to be able to cast a meteor into the ocean. And from a boat. And onto a boat from the land or from another boat."), as plain sums with no engine and no draw. The aim is a point fixed in the world, not on the deck: the rock falls from the sky onto it the spell's fall after the cast (the chemistry rules' meteors.fallTicks), so the caster's deck moving under it changes nothing but where the boats are when it lands, and a point past the rules' reach falls short, at the reach along the line to it. What lies there at the landing tick, asked of the host (IStrikeTargets), decides: a boat that holds the point (the caster's own, if she sailed under it; a smaller ring goes into the sea from her, the user: "Smaller ring too"), else the chemistry cells (handed to the core's own meteor cast, unchanged) or the sea (a splash, a puff of steam and a ring wave). The burst stands on the deck where it lands (the boat's deck there), else on the sea or the ground. Every boat with patches inside the burst, a sphere round its middle, takes its heat on each patch open to it (none under another: a deck below, her hold), in the patches' units, and a blow at the patch nearest its middle; the boat it lands on is torn too: each patch within the tearing radius of its middle (the rules' tear, by its material's share: the deck where it lands, her side where it reaches over the rail) breaks.
 public readonly struct StrikeSpell
 {
     public readonly string Id;
@@ -122,12 +122,14 @@ public sealed class BoatStruck
     public readonly int Boat;
     public readonly IReadOnlyList<PatchHeat> Heat;
     public readonly Blow Blow;
+    public readonly IReadOnlyList<int> Torn;
 
-    public BoatStruck(int boat, IReadOnlyList<PatchHeat> heat, Blow blow)
+    public BoatStruck(int boat, IReadOnlyList<PatchHeat> heat, Blow blow, IReadOnlyList<int> torn = null)
     {
         Boat = boat;
         Heat = heat;
         Blow = blow;
+        Torn = torn ?? Array.Empty<int>();
     }
 }
 
@@ -136,6 +138,7 @@ public sealed class MeteorStrike
     public StrikeOn On { get; private set; }
     public double X { get; private set; }
     public double Z { get; private set; }
+    public double Y { get; private set; }
     public long LandsAt { get; private set; }
     public bool Short { get; private set; }
     public int Boat { get; private set; } = -1;
@@ -168,11 +171,13 @@ public sealed class MeteorStrike
             if (!boat.Holds(x, z, lands)) continue;
             strike.On = StrikeOn.Boat;
             strike.Boat = boat.Id;
+            strike.Y = boat.DeckAt(x, z, lands);
             strike.Wave = strike.Ring(spell, cast.Charge, rules, rules.WaveBoatShare);
             break;
         }
         if (strike.On != StrikeOn.Boat)
         {
+            strike.Y = targets.SurfaceAt(x, z);
             var ground = targets.GroundAt(x, z);
             if (ground.Kind == StrikeGroundKind.Cells)
             {
@@ -209,15 +214,17 @@ public sealed class MeteorStrike
         foreach (var boat in targets.Boats)
         {
             var heat = new List<PatchHeat>();
+            var torn = new List<int>();
+            bool landedOn = On == StrikeOn.Boat && boat.Id == Boat;
             int nearest = -1;
             double nearestD = double.MaxValue;
             (double x, double y, double z) nearestAt = default;
             for (int i = 0; i < boat.PatchCount; i++)
             {
                 var p = boat.PatchAt(i, LandsAt);
-                double dx = p.x - X, dz = p.z - Z;
-                double d = Math.Sqrt(dx * dx + dz * dz);
-                if (d > BurstRadius) continue;
+                double d = DistanceTo(p);
+                if (landedOn && d <= rules.TearRadiusOf(boat.MaterialOf(i))) torn.Add(i);
+                if (d > BurstRadius || boat.Sheltered(i)) continue;
                 heat.Add(new PatchHeat(i, middle * Share(d, rules.BurstEdgeShare), d));
                 if (d < nearestD)
                 {
@@ -227,9 +234,15 @@ public sealed class MeteorStrike
                 }
             }
             if (nearest < 0) continue;
-            struck.Add(new BoatStruck(boat.Id, heat, new Blow(nearestAt, BlowAt(nearestAt, nearestD, blowMiddle * Share(nearestD, rules.BlowEdgeShare)))));
+            struck.Add(new BoatStruck(boat.Id, heat, new Blow(nearestAt, BlowAt(nearestAt, nearestD, blowMiddle * Share(nearestD, rules.BlowEdgeShare))), torn));
         }
         return struck;
+    }
+
+    public double DistanceTo((double x, double y, double z) p)
+    {
+        double dx = p.x - X, dy = p.y - Y, dz = p.z - Z;
+        return Math.Sqrt(dx * dx + dy * dy + dz * dz);
     }
 
     double Share(double d, double edgeShare) => 1.0 - (1.0 - edgeShare) * d / BurstRadius;
