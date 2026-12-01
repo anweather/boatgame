@@ -1419,8 +1419,6 @@ public static class CityWalls
         var lying = new List<CityPlot>();
         foreach (var q in plan.plots)
             if (!wall.outside.Contains(q) && !wall.Inside(q.at) && !NearTheLine(wall, q)) lying.Add(q);
-        foreach (var q in plan.open)
-            if (!wall.outside.Contains(q) && !wall.Inside(q.at) && !NearTheLine(wall, q)) lying.Add(q);
         var group = new int[lying.Count];
         for (int i = 0; i < group.Length; i++) group[i] = i;
         int Root(int i) => group[i] == i ? i : group[i] = Root(group[i]);

@@ -200,6 +200,7 @@ public static class CityLayouts
         StreetBeds.Lay(shape, plan);
         OnTheBeds(w);
         CityWalls.OnTheGroundAsLaid(shape, plan.wall);
+        NoFrontWhollyOpen(w);
         if (System.Environment.GetEnvironmentVariable("DBG") != null) foreach (var st in plan.streets) if (st.rank == RoadRank.Major) System.Console.WriteLine($"DBG final {st.name} {End(st, true) - plan.market} -> {End(st, false) - plan.market}");
         plan.people = CityPlans.Households(plan, seed);
         return plan;
@@ -370,6 +371,32 @@ public static class CityLayouts
         FrontsBuiltAgain(w, was);
         foreach (var p in plan.plots)
             if (!p.type.floating) p.floor = Mathf.Max(p.floor, line);
+    }
+
+    static void NoFrontWhollyOpen(CityWork w)
+    {
+        var plan = w.plan;
+        var house = plan.theme.Of(BuildingRole.House);
+        foreach (var q in plan.open.ToArray())
+        {
+            if (q.street == null || q.fallback || !plan.open.Contains(q) || plan.plots.Exists(p => p.street == q.street && p.side == q.side)) continue;
+            bool outside = plan.wall != null && plan.wall.Stands && !plan.wall.Inside(q.at);
+            if (!outside && q.type == house && !OnACliff(w.shape, q) && !plan.furniture.Exists(t => Within(q, t.at)) && FormsKept(plan, q))
+            {
+                plan.open.Remove(q);
+                plan.plots.Add(q);
+                q.use = null;
+                plan.gave.Add("an open plot built on again, the last of its street's front");
+                continue;
+            }
+            foreach (var r in plan.open.ToArray())
+                if (r.street == q.street && r.side == q.side && !r.fallback)
+                {
+                    plan.open.Remove(r);
+                    plan.wall?.outside.Remove(r);
+                    plan.gave.Add("an open plot taken off, the whole of its street's front open outside the wall");
+                }
+        }
     }
 
     static void FrontsBuiltAgain(CityWork w, List<CityPlot> was)
