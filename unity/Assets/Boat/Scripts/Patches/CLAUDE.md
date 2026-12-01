@@ -82,6 +82,16 @@ The study behind it: `docs/design/studies/5e-effects-engine.md`; the user's answ
   `LightCookingFire(at)` then `Roll(degrees)` each step (it spills its embers past `spillRoll`, `PutOut` to douse it);
   `SpillPitch(at, alight)` coats the patches round it (`Patches.Pitch`: a pitched patch burns soaked, with the
   `pitch` material's numbers, and takes `pitchDouses` buckets).
+- **A bolt down a mast (X24, the lightning charm):** `Bolt(mast, head, toward, downTo)` (through `MastLightning.Hit`):
+  each patch on its path, `pathWidth` (3) patches wide on the side toward `toward`, from the head down to `downTo` (the
+  main deck), that is `burstsFrom` (1, damp) or wetter and not pitched is **broken** (`Patches.Break`); a dry or pitched
+  one takes `pathHeat` (60: it smokes, darkens; pitch catches); a soaked head breaks its top `topBursts` (1 m) all
+  round (the masthead blown off); then `Strike(head)`. It returns a `BoltMark` (broken, warmed, of the top, heated,
+  soaked). `BoatFireTests`: dry, damp and soaked masts struck.
+- **Broken** (`Patches.Break`, `Broken`, `Open`: burnt through or broken): open at once, takes no heat, never burns,
+  smokes or glows; harms as a burnt-through patch does with no wait (`BoatFire.Harms`). In the hash (bit 13 of the
+  flags), the state (`PatchState.broken`) and the pack (bit 4 of the second byte, so a pack with none broken is as
+  before; `PatchPackTests.ABrokenPatchGoesInTheChangesTheWholeSetAndTheSave`).
 - **Putting out:** `weather.Bucket(at)`, `weather.Crest(at, reach)`, and rain: a burning patch open to the sky goes
   out after `rainDouses` s of full rain.
 - **The signs** before a fire spreads: `SignOf(i)`: smoke, then glow (`Patches.Glows`: warmed to its scorch), then

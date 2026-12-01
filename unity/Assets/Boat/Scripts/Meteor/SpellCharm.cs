@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// A spell's charm (D41, X23; D7: what a hand holds decides what it does, no new button): the meteor's or the big wave's, a small glowing stone (orange or blue), a copy taken off a charm shelf into a hand (CharmHands, X22), each player her own. It stays in that hand while the hand is held; opening the hand lays it under the hand on a deck or the ground, where it can be taken again and fades after a while, or over the water lets it sink, gone (CharmShelfPlan). Holding it, the place where the look meets the sea or the ground shows as a ring (MeteorAim; past the spell's reach, where it falls short): the meteor's the burst's size, where it will land; the wave's its focus, 24 m across, where it will stand up (grey over land, where no wave rises). Closing the other, empty hand casts it there (Meteors.Cast, Meteors.CastWave), one at a time: the next meteor once the last has landed and half a second more, the next wave once the last has peaked. It has no collider and no body, so nothing in the world's physics moves for it. Not saved.
+// A spell's charm (D41, X23, X24; D7: what a hand holds decides what it does, no new button): the meteor's, the big wave's or the lightning's, a small glowing stone (orange, blue or pale yellow), a copy taken off a charm shelf into a hand (CharmHands, X22), each player her own. It stays in that hand while the hand is held; opening the hand lays it under the hand on a deck or the ground, where it can be taken again and fades after a while, or over the water lets it sink, gone (CharmShelfPlan). Holding it, the place where the look meets the sea or the ground shows as a ring (MeteorAim; past the spell's reach, where it falls short): the meteor's the burst's size, where it will land; the wave's its focus, 24 m across, where it will stand up (grey over land, where no wave rises); the lightning's its striking distance, 60 m across, inside which the tallest thing takes the bolt. Closing the other, empty hand casts it there (Meteors.Cast, Meteors.CastWave, Lightnings.Cast), one at a time: the next meteor once the last has landed and half a second more, the next wave once the last has peaked, the next bolt once the last has struck. It has no collider and no body, so nothing in the world's physics moves for it. Not saved.
 [DefaultExecutionOrder(1000)]
 public class SpellCharm : MonoBehaviour, ICharm
 {
@@ -11,6 +11,7 @@ public class SpellCharm : MonoBehaviour, ICharm
 
     public string Kind { get; private set; } = "meteor";
     public bool Wave => Kind == "wave";
+    public bool Bolt => Kind == "lightning";
     public int Hand { get; private set; } = -1;
     public bool Lies { get; private set; }
     public bool Sinking { get; private set; }
@@ -27,20 +28,20 @@ public class SpellCharm : MonoBehaviour, ICharm
 
     public static SpellCharm InHand(int hand, string kind = "meteor")
     {
-        var charm = new GameObject(kind == "wave" ? "Wave charm" : "Meteor charm").AddComponent<SpellCharm>();
+        var charm = new GameObject(kind == "wave" ? "Wave charm" : kind == "lightning" ? "Lightning charm" : "Meteor charm").AddComponent<SpellCharm>();
         charm.Kind = kind;
         charm.stone = CharmHands.Stone(kind, "Stone").transform;
         charm.stone.SetParent(charm.transform, false);
         charm.stoneSize = charm.stone.localScale;
-        charm.ring.sharedMaterial = kind == "wave" ? MeteorLooks.WaveCharmMaterial : MeteorLooks.CharmMaterial;
+        charm.ring.sharedMaterial = kind == "wave" ? MeteorLooks.WaveCharmMaterial : kind == "lightning" ? MeteorLooks.BoltCharmMaterial : MeteorLooks.CharmMaterial;
         charm.ring.startColor = charm.ring.endColor = charm.Shown;
         charm.TakeInto(hand);
         return charm;
     }
 
-    Color Shown => Wave ? new Color(0.25f, 0.6f, 1f, 0.9f) : new Color(1f, 0.45f, 0.12f, 0.9f);
+    Color Shown => Wave ? new Color(0.25f, 0.6f, 1f, 0.9f) : Bolt ? new Color(1f, 0.95f, 0.55f, 0.9f) : new Color(1f, 0.45f, 0.12f, 0.9f);
 
-    string Says => Wave ? "WAVE CHARM" : "METEOR CHARM";
+    string Says => Wave ? "WAVE CHARM" : Bolt ? "LIGHTNING CHARM" : "METEOR CHARM";
 
     public bool OnLand { get; private set; }
 
@@ -121,12 +122,12 @@ public class SpellCharm : MonoBehaviour, ICharm
         if (!Aiming) return;
         var meteors = Meteors.Here;
         var cast = new MeteorCast(from.x, from.z, p.x, p.z, 0);
-        var (x, z, _) = Wave ? RogueWave.Focus(cast, meteors.Play.Rules) : MeteorStrike.Landing(cast, meteors.Play.Rules);
+        var (x, z, _) = Wave ? RogueWave.Focus(cast, meteors.Play.Rules) : Bolt ? LightningStrike.Aim(cast, meteors.Play.Rules) : MeteorStrike.Landing(cast, meteors.Play.Rules);
         AimAt = new Vector3((float)x, (float)Meteors.GroundYAt(x, z), (float)z);
         OnLand = Wave && !Meteors.RogueAllowedAt(x, z);
         ring.startColor = ring.endColor = OnLand ? new Color(0.55f, 0.55f, 0.55f, 0.8f) : Shown;
         ring.widthMultiplier = Mathf.Max(0.25f, Vector3.Distance(from, AimAt) * 0.004f);
-        float radius = Wave ? (float)meteors.Play.Rules.RogueFocusRadius * 0.5f : (float)MeteorStrike.BurstRadiusOf(meteors.Play.Spell, 1, meteors.Play.Rules);
+        float radius = Wave ? (float)meteors.Play.Rules.RogueFocusRadius * 0.5f : Bolt ? (float)meteors.Play.Rules.LightningStrikingDistance : (float)MeteorStrike.BurstRadiusOf(meteors.Play.Spell, 1, meteors.Play.Rules);
         for (int i = 0; i < RingSteps; i++)
         {
             float a = i * Mathf.PI * 2f / RingSteps;
@@ -144,6 +145,12 @@ public class SpellCharm : MonoBehaviour, ICharm
             if (OnLand) return;
             meteors.CastWave(from, CastAt);
             readyAt = GameClock.Time + (float)meteors.Play.Rules.RogueStartRadius / (float)(System.Math.Sqrt(WaveGroup.Gravity * meteors.Play.Rules.RogueLength / (2.0 * System.Math.PI)) / 2.0) + RestSeconds;
+        }
+        else if (Bolt)
+        {
+            var bolts = Lightnings.Here;
+            bolts.Cast(from, CastAt);
+            readyAt = GameClock.Time + bolts.GatherSeconds + RestSeconds;
         }
         else
         {

@@ -1,4 +1,4 @@
-# Meteor: a meteor and a rogue wave cast in play (D41, X23)
+# Meteor: a meteor, a rogue wave and a lightning bolt cast in play (D41, X23, X24)
 
 The module `meteor` (`tools/work/modules.txt`): the Unity side of the strike (`../Strike/`, plain sums, D41). It
 uses the strike, the sea, the land and the boats, and nothing uses it: nothing of it runs until the first cast
@@ -85,6 +85,33 @@ this folder, the way the dock's bell is struck: look and close a hand.
   the raft's and above); `node tools/make/net.mjs <folder> 90 local rogue` (`Net/NetRogueTest`: the joiner casts a
   rogue, the host drops a meteor into it, both copies log the same heights).
 
+## The lightning (X24, `docs/design/spells/lightning.md`)
+
+- **The sums** (`../Strike/LightningStrike.cs`, plain, `core/Tests/LightningStrikeTests.cs` in `core/Tests.Chemistry`):
+  `Aim` (reach 200 m), `StrikeTick` (the cast's tick plus `gatherTicks`, 18: 3 s), `Resolve` against `TallThing`s (the
+  tallest 2 m or more over the sea within 30 m of the aim, ties to the centimetre to the nearer, then the lower kind,
+  id and part; else the ground over land, else the water), `InWater` (knocked down within 7.5 m, jolted to 25 m),
+  `ThrowsDown`, `SideFlash`, `ThunderSeconds`. `LightningBolt.Code` is what it struck as one number (the kind and the
+  mast). Numbers: `strikes.json`'s `lightning` block.
+- **Unity:** `Lightnings` (the one MonoBehaviour, made at the first cast: the gathering, the strike, the harm, the white
+  flash; `LIGHTNING` log lines) and `LightningTargets` (every boat's whole masts at their heads, every sailor standing
+  out of the water at the top of the head, each with its height over the sea there now). The bolt itself is the sky's
+  (`Sea/Lightning.Call`: its path from the cloud, three strokes, the flash, thunder at 343 m/s). The cloud, the glow
+  (St Elmo's fire, or a blue shimmer on the water) and the splinters are `MeteorLooks`'.
+- **What it does:** on the water, each peer's own player in it (swimming or hanging on) is knocked down within 7.5 m
+  (limp 30 s, `Land/Shocked`; no boat within 60 m: washes up at once, `WashUp.Lose`) or jolted to 25 m (both hands open
+  for `joltSeconds`, what they held let go); on a mast its sail splits (`Sail.SplitMast`), on the keeper the bolt runs
+  down the ship's patches (`MastLightning.Hit`, `PatchFire.Bolt`: dry burns at the head, wet bursts, a soaked head blown
+  off), and a sailor aloft over 2 m or within 1 m of its foot is knocked down; a player struck standing is knocked
+  down. On land the cells wait, as the meteor's do.
+- **Casting:** the lightning charm (below), or `Lightnings.Here.Cast(from, aim)`.
+- **Checks:** `dotnet test core/Tests.Chemistry --filter LightningStrikeTests`; `dotnet test core/Tests.Boats --filter
+  Struck` (the masts); `node tools/measure/meteor/lightning.mjs [--film <folder>]` (the ship's main mast struck dry and
+  soaked, a swimmer 5, 15 and 30 m from a bolt on the water, a bolt aimed 20 m off the raft finding her mast, the charm
+  off the home shelf); `node tools/make/net.mjs <folder> 120 local lightning` (`Net/NetLightningTest`: on the ship the
+  joiner's bolt takes her main mast, the host's her soaked fore mast, the joiner's the water; both copies log the same
+  bolts and patches).
+
 ## The charm shelf (X22)
 
 The user, 2026-11-30: "Let's just create a charm shelf. You pull something off it and you get a copy of the charm.
@@ -101,14 +128,15 @@ add more spells via charms." Where: "Home. Then boat. Raft doesn't get one. It g
   planks on two legs, a peg for each charm kind (`CharmShelfPlan.Kinds`: the meteor, the big wave, the lightning strike,
   the iceberg), and above each peg its **symbol** in plain painted shapes that read from a few metres
   (`CharmShelfPlan.Symbol`: a fireball with its tail; a curling wave with foam; a zigzag bolt; a white peak over a
-  sea line), no textures. The meteor's and the wave's pegs hold a charm now (`CharmHands.Gives`; X23 the wave's: `SpellCharm` with
-  the kind "wave", a blue stone, its ring the rogue's focus); the other two stand ready, empty, and a hand closed on one gets nothing (a `CHARM ... coming` log line), until their spells are tasks of
-  their own.
+  sea line), no textures. The meteor's, the wave's and the lightning's pegs hold a charm now (`CharmHands.Gives`; X23 the wave's:
+  `SpellCharm` with the kind "wave", a blue stone, its ring the rogue's focus; X24 the lightning's, "lightning", a pale
+  yellow stone, its ring the striking distance); the iceberg's stands ready, empty, and a hand closed on it gets nothing
+  (a `CHARM ... coming` log line), until its spell is a task of its own.
 - **Taking:** `CharmHands` (one a session, run before the charms each frame) finds the shelf slot or lying charm
   nearest the look within arm's reach plus 0.6 m and 12 degrees, and gives a free hand that closes a copy, or the
   lying charm. A hand takes one thing a close: while a shelf or a lying charm is looked at, the other hand's close
   takes, it does not cast. `CHARM` log lines.
-- **Adding a charm:** the lightning and iceberg already have their pegs and symbols; making one give a charm is
+- **Adding a charm:** the iceberg already has its peg and symbols; making one give a charm is
   its look in `CharmHands.Stone`, its copy in `CharmHands.Copy` (a MonoBehaviour that is an `ICharm`, made in a hand,
   as `SpellCharm.InHand(hand, kind)`) and its name in `CharmHands.Gives`. A fifth kind is a name in `CharmShelfPlan.Kinds` and
   its marks in `CharmShelfPlan.Symbol` too (the board's pegs are spaced by the count; `CharmShelfTests` hold that they
@@ -129,7 +157,9 @@ add more spells via charms." Where: "Home. Then boat. Raft doesn't get one. It g
 ## Playing together (D19)
 
 A cast of any charm goes to every peer through one message, `Shared.Send.Charm(kind, from, aim, tick, landedOn,
-boat)` (`CharmKind`, X23; it replaced `Meteor(...)`). A rogue wave's is sent once and resolved by nobody: every peer
+boat)` (`CharmKind`, X23; it replaced `Meteor(...)`). A lightning bolt's (X24) is sent as the meteor's: every peer gathers
+from the cast, the keeper resolves it at its strike tick and sends what it struck (`LightningBolt.Code`, the struck
+boat's or player's id, the struck point as its `from`). A rogue wave's is sent once and resolved by nobody: every peer
 raises the same wave from it. A meteor's
 (`ISharedWorld`; `NetWorld` forwards a crew member's to the host, which sends it to everyone), with `landedOn`
 `Meteors.CastSent` (-1): every peer draws its fall. The keeper (the host, the wave master of the domain today)

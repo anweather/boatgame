@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 
-// The numbers of a meteor's strike past the chemistry cells (D41) and of the rogue wave (X23, rogue: its reach, its group's length, peak height, start, depth, sector and its tapered sides, focus, fade, rise, end, the steepness it breaks over and the depth, as a share of its length, under which the shallows take it down; wave.shallowShare the same for the meteor's ring), read from strikes.json beside the chemistry rules (StreamingAssets/Chemistry): how far a cast reaches, the burst's heat and blow on a boat's patches, the splash, the steam and the ring wave in the sea (a smaller ring from a boat struck, boatShare of a sea hit's height). Every number is the file's: one missing, one the rules do not know, or one out of its range is a fault. The meteor's own numbers (its radius, power, push and fall) are the spell's, in the chemistry rules (StrikeSpell).
+// The numbers of a meteor's strike past the chemistry cells (D41) and of the rogue wave (X23, rogue: its reach, its group's length, peak height, start, depth, sector and its tapered sides, focus, fade, rise, end, the steepness it breaks over and the depth, as a share of its length, under which the shallows take it down; wave.shallowShare the same for the meteor's ring) and of the lightning (X24, lightning: its reach, the ticks it gathers, its striking distance and how far over the sea a thing must stand to take it, the water's knock-down and jolt, how high on a mast throws one down, the side flash at its foot, and how long a jolt holds the hands open), read from strikes.json beside the chemistry rules (StreamingAssets/Chemistry): how far a cast reaches, the burst's heat and blow on a boat's patches, the splash, the steam and the ring wave in the sea (a smaller ring from a boat struck, boatShare of a sea hit's height). Every number is the file's: one missing, one the rules do not know, or one out of its range is a fault. The meteor's own numbers (its radius, power, push and fall) are the spell's, in the chemistry rules (StrikeSpell).
 public sealed class StrikeRules
 {
     public const string FileName = "strikes.json";
@@ -38,6 +38,15 @@ public sealed class StrikeRules
     public double RogueEndsBelow { get; private set; }
     public double RogueBreaksOver { get; private set; }
     public double RogueShallowShare { get; private set; }
+    public double LightningReach { get; private set; }
+    public double LightningGatherTicks { get; private set; }
+    public double LightningStrikingDistance { get; private set; }
+    public double LightningStandsOver { get; private set; }
+    public double LightningKnockDown { get; private set; }
+    public double LightningJolt { get; private set; }
+    public double LightningThrowsDownOver { get; private set; }
+    public double LightningSideFlash { get; private set; }
+    public double LightningJoltSeconds { get; private set; }
 
     sealed class Row
     {
@@ -79,6 +88,15 @@ public sealed class StrikeRules
         new Row { Path = "rogue.endsBelow", Least = 0.000001, Most = 100, Put = (r, v) => r.RogueEndsBelow = v },
         new Row { Path = "rogue.breaksOver", Least = 0.01, Most = 2, Put = (r, v) => r.RogueBreaksOver = v },
         new Row { Path = "rogue.shallowShare", Least = 0, Most = 1, Put = (r, v) => r.RogueShallowShare = v },
+        new Row { Path = "lightning.reach", Least = 1, Most = 10000, Put = (r, v) => r.LightningReach = v },
+        new Row { Path = "lightning.gatherTicks", Least = 1, Most = 3600, Put = (r, v) => r.LightningGatherTicks = Math.Round(v) },
+        new Row { Path = "lightning.strikingDistance", Least = 0, Most = 1000, Put = (r, v) => r.LightningStrikingDistance = v },
+        new Row { Path = "lightning.standsOver", Least = 0, Most = 1000, Put = (r, v) => r.LightningStandsOver = v },
+        new Row { Path = "lightning.knockDown", Least = 0, Most = 1000, Put = (r, v) => r.LightningKnockDown = v },
+        new Row { Path = "lightning.jolt", Least = 0, Most = 1000, Put = (r, v) => r.LightningJolt = v },
+        new Row { Path = "lightning.throwsDownOver", Least = 0, Most = 100, Put = (r, v) => r.LightningThrowsDownOver = v },
+        new Row { Path = "lightning.sideFlash", Least = 0, Most = 100, Put = (r, v) => r.LightningSideFlash = v },
+        new Row { Path = "lightning.joltSeconds", Least = 0, Most = 60, Put = (r, v) => r.LightningJoltSeconds = v },
     };
 
     public static IEnumerable<string> Names

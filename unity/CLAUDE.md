@@ -41,7 +41,7 @@ detail is in `docs/` beside this file until it is split into subfolders
 | `Scripts/Sound/` | every sound, made from numbers; the sound meter | `Assets/Boat/Scripts/Sound/CLAUDE.md` |
 | `Scripts/Net/` | playing together, the voices | `Assets/Boat/Scripts/Net/CLAUDE.md` |
 | `Analyzers/` | the game's own Roslyn analyzers (R17): `Boat.Checks.dll`, built from `../tools/analyzers/`, checking the `Boat.*` assemblies, each of which references `Boat.Analyzers` | `../tools/CLAUDE.md`, "The analyzers" |
-| `Scripts/Meteor/` | a meteor cast in play: its aim, fall, splash, steam, ring wave and blow (D41), over `Scripts/Strike/`; the charms and the charm shelves, boards with pegs (X22) | `Assets/Boat/Scripts/Meteor/CLAUDE.md` |
+| `Scripts/Meteor/` | a meteor cast in play: its aim, fall, splash, steam, ring wave and blow (D41), over `Scripts/Strike/`; the rogue wave (X23) and the lightning bolt (X24); the charms and the charm shelves, boards with pegs (X22) | `Assets/Boat/Scripts/Meteor/CLAUDE.md` |
 | `Shaders/` | each shader is listed in its area's file | |
 | `Editor/` | `SailingTestBuilder` (**Boat > Build Sailing Test**), which lays the scene parts each module keeps in its own `Editor` folder (R02), and the tests | `docs/editor-driving.md` |
 

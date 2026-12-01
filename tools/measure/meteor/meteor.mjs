@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// A meteor cast in play (D41), checked in the open Editor's Play mode on a flat sea: one cast from the raft into the sea ahead of her (the rock falling for the spell's fall, the splash, the steam, the ring wave), the raft's rise as the ring passes under her against the ring's own height there and its arrival against WaveGroup.ArrivesAt; one cast from the eyes where the look meets the sea (Meteors.CastAtLook, the dev cast); one onto the raft herself (the blow on her hull, a smaller ring); one onto the home island's ground (the burst, the cells' cast waiting). Then the charm shelves (X22): one at home and one in the ship's cabin; at the home shelf a meteor charm taken by looking at it and closing a hand (a copy; the shelf keeps its own), its aim ring on the sea, a cast by closing the other hand (one at a time), a second copy into the other hand without a cast, both laid on the ground, one picked up again, one let go over the sea (it sinks, gone), the shelf handing out another, and a peg whose charm is still to come (the lightning's) giving nothing. With --pictures <folder>: the rock falling, the splash, the steam and the ring, the ring with the raft on it, the shelf, the aim ring, the charm's cast and its splash.
+// A meteor cast in play (D41), checked in the open Editor's Play mode on a flat sea: one cast from the raft into the sea ahead of her (the rock falling for the spell's fall, the splash, the steam, the ring wave), the raft's rise as the ring passes under her against the ring's own height there and its arrival against WaveGroup.ArrivesAt; one cast from the eyes where the look meets the sea (Meteors.CastAtLook, the dev cast); one onto the raft herself (the blow on her hull, a smaller ring); one onto the home island's ground (the burst, the cells' cast waiting). Then the charm shelves (X22): one at home and one in the ship's cabin; at the home shelf a meteor charm taken by looking at it and closing a hand (a copy; the shelf keeps its own), its aim ring on the sea, a cast by closing the other hand (one at a time), a second copy into the other hand without a cast, both laid on the ground, one picked up again, one let go over the sea (it sinks, gone), the shelf handing out another, and a peg whose charm is still to come (the iceberg's; the lightning's gives one since X24) giving nothing. With --pictures <folder>: the rock falling, the splash, the steam and the ring, the ring with the raft on it, the shelf, the aim ring, the charm's cast and its splash.
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import * as editor from '../../lib/editor.mjs';
@@ -201,12 +201,12 @@ await charm('s.TestHands(false, true); return 1;');
 await wait(600);
 const another = await charm('var c = CharmHands.Held(1); return (c != null ? c.Kind : "none") + " " + h.Copies;');
 check(another === 'meteor 3', `with one lost to the sea, the shelf hands out another (${another})`);
-await charm('var p = shelf.SlotAt(2); s.TestLook(() => p); s.TestHands(false, true); return 1;');
+await charm('var p = shelf.SlotAt(3); s.TestLook(() => p); s.TestHands(false, true); return 1;');
 await wait(1200);
 await charm('s.TestHands(true, true); return 1;');
 await wait(600);
 const coming = await charm('return h.LookedSlot + " " + (CharmHands.Held(0) == null) + " " + h.Copies + " " + SpellCharm.Last.Casts;');
-check(coming === '2 True 3 0', `the lightning's peg, its charm still to come, gives nothing and the close casts nothing (${coming})`);
+check(coming === '3 True 3 0', `the iceberg's peg, its charm still to come, gives nothing and the close casts nothing (${coming})`);
 await picture('10-the-board-with-a-charm-in-hand');
 await charm('s.TestHands(false, false); s.TestLook(() => null); return 1;');
 

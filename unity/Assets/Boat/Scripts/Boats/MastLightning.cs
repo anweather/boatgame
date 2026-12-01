@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Lightning on the mast (D23, B290): in a storm with lightning (Storms' sites and the fronts' storm cells, their flash), a boat's masts gather a charge, the higher and the nearer the storm's heart the more (Charge: 1 at the ship's main mast where a great storm flashes half its most, up to 2); over GlowFrom, St Elmo's fire glows on the mastheads in the spells of the clock the seed lights (about GlowsShare of them), and the glow is the sign of a chance moment (ChanceBook, about 1 in 6 a minute of glow at a charge of 1, up to 1 in 3); the glow gone, it passes. While it glows a mast with its sail taken in is struck less often, FurledOdds (a half) of the odds furled, rising to the whole set (TakenIn; the user, 2026-11-24: "taking sail in lowers the odds"), the glow dimmer with it. Struck, the tallest whole mast splits and its sail comes down (Sail.SplitMast) until mended at the village, the boat sailing on the others, and anyone on it higher than AloftFrom over the deck is thrown down; given the boat's patches' fire (PatchFire, X14), the bolt heats them where it lands, the struck mast's head. Plain C#, built in the core.
+// Lightning on the mast (D23, B290): in a storm with lightning (Storms' sites and the fronts' storm cells, their flash), a boat's masts gather a charge, the higher and the nearer the storm's heart the more (Charge: 1 at the ship's main mast where a great storm flashes half its most, up to 2); over GlowFrom, St Elmo's fire glows on the mastheads in the spells of the clock the seed lights (about GlowsShare of them), and the glow is the sign of a chance moment (ChanceBook, about 1 in 6 a minute of glow at a charge of 1, up to 1 in 3); the glow gone, it passes. While it glows a mast with its sail taken in is struck less often, FurledOdds (a half) of the odds furled, rising to the whole set (TakenIn; the user, 2026-11-24: "taking sail in lowers the odds"), the glow dimmer with it. Struck, the tallest whole mast splits and its sail comes down (Sail.SplitMast) until mended at the village, the boat sailing on the others, and anyone on it higher than AloftFrom over the deck is thrown down; given the boat's patches' fire (PatchFire, X14), the bolt heats them where it lands, the struck mast's head; a charm's bolt (X24, Hit) runs down the mast's patches too (PatchFire.Bolt): dry wood burns at the head, wet wood bursts. Plain C#, built in the core.
 public sealed class MastLightning
 {
     public const float GlowFrom = 0.25f;
@@ -116,6 +116,25 @@ public sealed class MastLightning
         Strikes++;
         fire?.Strike(Head(d, m));
         return end;
+    }
+
+    public static Patches.Skin MastSkin(Patches set, int mast)
+    {
+        foreach (var skin in set.Skins)
+        {
+            var (part, m) = BoatPatches.RoleOf(skin);
+            if (part == BoatPatches.Part.Mast && m == mast) return skin;
+        }
+        return null;
+    }
+
+    public static float DeckOf(BoatDesign d) => ShipWalk.Walks(d) ? ShipPlan.MainDeck : d.depth;
+
+    public static PatchFire.BoltMark Hit(PatchFire fire, BoatDesign d, int mast, Vector3 toward)
+    {
+        var skin = MastSkin(fire.set, mast);
+        var head = Head(d, mast);
+        return skin != null ? fire.Bolt(skin, head, toward, DeckOf(d)) : new PatchFire.BoltMark(0, 0, 0, fire.Strike(head), false);
     }
 
     public static float TakenIn(float set) => Mathf.Lerp(FurledOdds, 1f, set);

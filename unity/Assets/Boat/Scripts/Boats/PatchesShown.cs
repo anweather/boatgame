@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The ship's patches seen (X15, D38; the user: "the boat surfaces, the meshes, the material"; "our own material for built things"): her cut (BoatPatches.Ship) stepped on the host or a lone player every patch step of the game clock by the weather here (rain, sun, wind) and the sea round her hull (every SoaksEvery, her waterline from the sea's height at her bow, middle and stern), with PatchFire for what starts a fire; written into a 3D texture in her own frame on the graphics card, a cell a patch (CellSize) and each patch owning the empty cells round it (worked out once), only the cells whose patch changed sent (KitPatches.Scatter), which the building kit's material reads (Kit.shader, KitPatches.hlsl: wet darker and glossier, scorched brown, charred black, burning aglow, burnt through a dark charred void, cut away where something drawn lies past it: a deck above her lower deck opens onto the deck or room below, and a sail; never her lower deck, over the hold, or her hull, which are not drawn from inside, so never the sea or its bed (the glossary's patch, X20; Openings, alpha ThereAndOpens); flames, smoke and steam drawn at the burning, smoking and steaming patches a few at a time, with one light at the fire's middle. The debug page lights a fire, wets the deck and puts it out (Light, WetDeck, Douse); the bench's ship-fire view lights 500 across her decks and holds the fire still (LightAcrossDeck, Held). Shared (X17): the host (or a lone player) steps her patches and sends what changed four times a second (HostPatchShare, IPatchShare, so lockstep may take its place), a guest steps nothing, takes what comes and asks once for the whole set (PatchesAsk), and a guest's deed (light, wet, douse) goes to the host (Deed). Only the ship for now: the shader takes one thing's patches.
+// The ship's patches seen (X15, D38; the user: "the boat surfaces, the meshes, the material"; "our own material for built things"): her cut (BoatPatches.Ship) stepped on the host or a lone player every patch step of the game clock by the weather here (rain, sun, wind) and the sea round her hull (every SoaksEvery, her waterline from the sea's height at her bow, middle and stern), with PatchFire for what starts a fire; written into a 3D texture in her own frame on the graphics card, a cell a patch (CellSize) and each patch owning the empty cells round it (worked out once), only the cells whose patch changed sent (KitPatches.Scatter), which the building kit's material reads (Kit.shader, KitPatches.hlsl: wet darker and glossier, scorched brown, charred black, burning aglow, burnt through or broken a dark charred void (a row broken all round, a masthead blown off, cut away), cut away where something drawn lies past it: a deck above her lower deck opens onto the deck or room below, and a sail; never her lower deck, over the hold, or her hull, which are not drawn from inside, so never the sea or its bed (the glossary's patch, X20; Openings, alpha ThereAndOpens); flames, smoke and steam drawn at the burning, smoking and steaming patches a few at a time, with one light at the fire's middle. The debug page lights a fire, wets the deck and puts it out (Light, WetDeck, Douse); the bench's ship-fire view lights 500 across her decks and holds the fire still (LightAcrossDeck, Held). Shared (X17): the host (or a lone player) steps her patches and sends what changed four times a second (HostPatchShare, IPatchShare, so lockstep may take its place), a guest steps nothing, takes what comes and asks once for the whole set (PatchesAsk), and a guest's deed (light, wet, douse) goes to the host (Deed). Only the ship for now: the shader takes one thing's patches.
 public class PatchesShown : MonoBehaviour
 {
     public const float CellSize = 0.25f, WritesEvery = 0.25f, EmitsEvery = 0.1f, FlamesAtOnce = 90, SmokesAtOnce = 14, SoaksEvery = 2f;
@@ -328,9 +328,21 @@ public class PatchesShown : MonoBehaviour
     Color32 Of(int i)
     {
         byte wet = Set.WetnessOf(i) switch { Wetness.Soaked => 255, Wetness.Damp => 128, _ => 0 };
-        byte burnt = (byte)(Set.BurntThrough(i) ? 255 : Set.Caught(i) ? 128 + Mathf.RoundToInt(Set.BurntShare(i) * 110f) : Set.Scorched(i) ? 110 : Set.Glows(i) ? 60 : 0);
+        byte burnt = (byte)(Set.Open(i) ? 255 : Set.Caught(i) ? 128 + Mathf.RoundToInt(Set.BurntShare(i) * 110f) : Set.Scorched(i) ? 110 : Set.Glows(i) ? 60 : 0);
         byte burning = (byte)(Set.Burning(i) ? 255 : Set.Glows(i) ? 90 : 0);
-        return new Color32(wet, burnt, burning, OpensOnto(i) ? ThereAndOpens : There);
+        return new Color32(wet, burnt, burning, OpensOnto(i) || Set.Broken(i) && RowGone(i) ? ThereAndOpens : There);
+    }
+
+    bool RowGone(int i)
+    {
+        var skin = Set.SkinOf(i);
+        int row = Set.SpotOf(i).row;
+        for (int c = 0; c < skin.cols; c++)
+        {
+            int j = skin.At(c, row);
+            if (j >= 0 && !Set.Broken(j)) return false;
+        }
+        return true;
     }
 
     void Emit()

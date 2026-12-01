@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A thing's patches (D38, X11): small squares of one material each, laid in skins (a deck, a side of the hull, a mast, a sail, a roof), each patch with its neighbours in its skin and links to the patches of other skins it touches. Every number is data (X19): Rules (the file's, PatchRules) and the dials on the thing and on each skin (PatchDials: how readily it catches, how fast it spreads, how fast it dries; a curse, a tarred hull, a blessing) are worked into whole numbers a step for each skin whenever one changes, so a change acts from the next step and the past stays as it was. Each step (StepSeconds) wets and dries a step at a time, passes heat from every burning patch to its neighbours at its material's rate (twice as much upward, half as much downward), cools every patch a little, lights a patch whose heat reaches its catch (a damp patch is held there smoking while the heat drives the damp off, a soaked one never catches), burns it for its time and leaves it burnt through. No roll anywhere: whole-number sums in a fixed order, so the same start gives the same fire on any machine and any thread (Hash). Knows nothing of boats or huts: BoatPatches and BuildingPatches cut them, in the shapes PatchShapes gives; ShapeHash is a cut's own hash. Plain C#, built in the core.
+// A thing's patches (D38, X11): small squares of one material each, laid in skins (a deck, a side of the hull, a mast, a sail, a roof), each patch with its neighbours in its skin and links to the patches of other skins it touches. Every number is data (X19): Rules (the file's, PatchRules) and the dials on the thing and on each skin (PatchDials: how readily it catches, how fast it spreads, how fast it dries; a curse, a tarred hull, a blessing) are worked into whole numbers a step for each skin whenever one changes, so a change acts from the next step and the past stays as it was. Each step (StepSeconds) wets and dries a step at a time, passes heat from every burning patch to its neighbours at its material's rate (twice as much upward, half as much downward), cools every patch a little, lights a patch whose heat reaches its catch (a damp patch is held there smoking while the heat drives the damp off, a soaked one never catches), burns it for its time and leaves it burnt through; a patch broken (Break: burst by lightning through wet wood, stoved in) is open at once, takes no heat and never burns, and harms as one burnt through does. No roll anywhere: whole-number sums in a fixed order, so the same start gives the same fire on any machine and any thread (Hash). Knows nothing of boats or huts: BoatPatches and BuildingPatches cut them, in the shapes PatchShapes gives; ShapeHash is a cut's own hash. Plain C#, built in the core.
 public sealed class Patches
 {
     public const int JitterOne = 32, ShareOne = 16;
@@ -52,7 +52,7 @@ public sealed class Patches
     int[] linkStart = new int[1], linkTo = new int[0], linkWeight = new int[0];
     int[] heat = new int[0], inflow = new int[0], burnStep = new int[0], dryMs = new int[0], catchShare = new int[0], sk = new int[0];
     byte[] wet = new byte[0], pitch = new byte[0];
-    bool[] burning = new bool[0], burnt = new bool[0], scorched = new bool[0];
+    bool[] burning = new bool[0], burnt = new bool[0], scorched = new bool[0], broken = new bool[0];
     Tuned[] tuned = new Tuned[0];
     readonly List<PatchDials> skinDials = new();
     readonly List<int> burningNow = new();
@@ -213,6 +213,7 @@ public sealed class Patches
         burning = new bool[n];
         burnt = new bool[n];
         scorched = new bool[n];
+        broken = new bool[n];
         tuned = new Tuned[skins.Count + 1];
         burningNow.Clear();
         finished = true;
@@ -281,7 +282,7 @@ public sealed class Patches
             for (int k = linkStart[p]; k < linkStart[p + 1]; k++)
             {
                 int q = linkTo[k];
-                if (!burning[q] && !burnt[q]) inflow[q] += give * linkWeight[k] / PatchMaterial.WeightOne;
+                if (!burning[q] && !burnt[q] && !broken[q]) inflow[q] += give * linkWeight[k] / PatchMaterial.WeightOne;
             }
         }
         burningNow.Clear();
@@ -304,7 +305,7 @@ public sealed class Patches
                 else burningNow.Add(i);
                 continue;
             }
-            if (burnt[i]) continue;
+            if (burnt[i] || broken[i]) continue;
             if (h >= m.scorchAt) scorched[i] = true;
             if (h >= CatchOf(i, w))
             {
@@ -337,13 +338,26 @@ public sealed class Patches
 
     public bool Light(int i)
     {
-        if (burning[i] || burnt[i] || (Wetness)wet[i] != Wetness.Dry && pitch[i] == 0) return false;
+        if (burning[i] || burnt[i] || broken[i] || (Wetness)wet[i] != Wetness.Dry && pitch[i] == 0) return false;
         Catch(i);
         BurningCount = burningNow.Count;
         return true;
     }
 
     public void Heat(int i, float amount) => heat[i] += Mathf.RoundToInt(amount * PatchMaterial.HeatScale);
+
+    public bool Break(int i)
+    {
+        if (broken[i]) return false;
+        if (burning[i])
+        {
+            burning[i] = false;
+            burningNow.Remove(i);
+            BurningCount = burningNow.Count;
+        }
+        broken[i] = true;
+        return true;
+    }
 
     public void Wet(int i, Wetness to)
     {
@@ -396,12 +410,14 @@ public sealed class Patches
     public bool Burning(int i) => burning[i];
     public bool BurntThrough(int i) => burnt[i];
     public bool Caught(int i) => burning[i] || burnt[i];
+    public bool Broken(int i) => broken[i];
+    public bool Open(int i) => burnt[i] || broken[i];
     public float BurntShare(int i) => burnt[i] ? 1f : Mathf.Min(1f, burnStep[i] / (float)tuned[sk[i]].burnSteps);
     public bool Scorched(int i) => scorched[i];
-    public bool Smokes(int i) => !burnt[i] && (burning[i] || ((Wetness)wet[i] != Wetness.Soaked || pitch[i] > 0) && heat[i] >= tuned[sk[i]].smokeAt);
-    public bool Glows(int i) => !burnt[i] && !burning[i] && heat[i] >= tuned[sk[i]].scorchAt;
+    public bool Smokes(int i) => !burnt[i] && !broken[i] && (burning[i] || ((Wetness)wet[i] != Wetness.Soaked || pitch[i] > 0) && heat[i] >= tuned[sk[i]].smokeAt);
+    public bool Glows(int i) => !burnt[i] && !broken[i] && !burning[i] && heat[i] >= tuned[sk[i]].scorchAt;
     public bool Steams(int i) => (Wetness)wet[i] == Wetness.Soaked && heat[i] >= tuned[sk[i]].steamAt;
-    public bool CouldCatch(int i) => !burning[i] && !burnt[i] && ((Wetness)wet[i] != Wetness.Soaked || pitch[i] > 0);
+    public bool CouldCatch(int i) => !burning[i] && !burnt[i] && !broken[i] && ((Wetness)wet[i] != Wetness.Soaked || pitch[i] > 0);
     public PatchMaterial MaterialOf(int i) => rules.Of(skins[skinOf[i]].material);
     public Skin SkinOf(int i) => skins[skinOf[i]];
     public Vector3 PlaceOf(int i) => placeOf[i];
@@ -422,7 +438,7 @@ public sealed class Patches
         return c;
     }
 
-    public PatchState StateOf(int i) => new(heat[i], (Wetness)wet[i], burning[i], burnt[i], scorched[i], pitch[i], burnStep[i], dryMs[i]);
+    public PatchState StateOf(int i) => new(heat[i], (Wetness)wet[i], burning[i], burnt[i], scorched[i], pitch[i], burnStep[i], dryMs[i], broken[i]);
 
     public void Put(int i, in PatchState s)
     {
@@ -434,6 +450,7 @@ public sealed class Patches
         pitch[i] = s.pitch;
         burnStep[i] = s.burnStep;
         dryMs[i] = s.dryMs;
+        broken[i] = s.broken;
         inflow[i] = 0;
         sk[i] = s.pitch > 0 ? skins.Count : skinOf[i];
     }
@@ -535,7 +552,7 @@ public sealed class Patches
         for (int i = 0; i < Count; i++)
         {
             Mix(heat[i]);
-            Mix(wet[i] | (burning[i] ? 4 : 0) | (burnt[i] ? 8 : 0) | (scorched[i] ? 16 : 0) | (pitch[i] << 5));
+            Mix(wet[i] | (burning[i] ? 4 : 0) | (burnt[i] ? 8 : 0) | (scorched[i] ? 16 : 0) | (pitch[i] << 5) | (broken[i] ? 1 << 13 : 0));
             Mix(burnStep[i]);
             Mix(dryMs[i]);
         }
@@ -549,11 +566,12 @@ public readonly struct PatchState : System.IEquatable<PatchState>
 {
     public readonly int heat, burnStep, dryMs;
     public readonly Wetness wet;
-    public readonly bool burning, burnt, scorched;
+    public readonly bool burning, burnt, scorched, broken;
     public readonly byte pitch;
 
-    public PatchState(int heat, Wetness wet, bool burning, bool burnt, bool scorched, byte pitch, int burnStep, int dryMs)
+    public PatchState(int heat, Wetness wet, bool burning, bool burnt, bool scorched, byte pitch, int burnStep, int dryMs, bool broken = false)
     {
+        this.broken = broken;
         this.heat = heat;
         this.wet = wet;
         this.burning = burning;
@@ -564,15 +582,15 @@ public readonly struct PatchState : System.IEquatable<PatchState>
         this.dryMs = dryMs;
     }
 
-    public PatchState DriedBy(int ms) => new(heat, wet, burning, burnt, scorched, pitch, burnStep, dryMs + ms);
+    public PatchState DriedBy(int ms) => new(heat, wet, burning, burnt, scorched, pitch, burnStep, dryMs + ms, broken);
 
-    public bool Untouched => heat == 0 && wet == Wetness.Dry && !burning && !burnt && !scorched && pitch == 0 && burnStep == 0 && dryMs == 0;
+    public bool Untouched => heat == 0 && wet == Wetness.Dry && !burning && !burnt && !scorched && !broken && pitch == 0 && burnStep == 0 && dryMs == 0;
 
-    public bool Equals(PatchState o) => heat == o.heat && wet == o.wet && burning == o.burning && burnt == o.burnt && scorched == o.scorched && pitch == o.pitch && burnStep == o.burnStep && dryMs == o.dryMs;
+    public bool Equals(PatchState o) => heat == o.heat && wet == o.wet && burning == o.burning && burnt == o.burnt && scorched == o.scorched && broken == o.broken && pitch == o.pitch && burnStep == o.burnStep && dryMs == o.dryMs;
 
     public override bool Equals(object o) => o is PatchState s && Equals(s);
 
-    public override int GetHashCode() => System.HashCode.Combine(heat, wet, burning, burnt, scorched, pitch, burnStep, dryMs);
+    public override int GetHashCode() => System.HashCode.Combine(heat, wet, burning, burnt, scorched, broken, pitch, System.HashCode.Combine(burnStep, dryMs));
 }
 
 [System.Serializable]

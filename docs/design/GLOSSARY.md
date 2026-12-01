@@ -1086,6 +1086,11 @@ and the sailing word follows once in brackets.
 : Every storm flashes, in the cloud or down to the sea. The thunder comes
   three seconds later for every kilometre, so the gap says how far off the
   storm is (D11).
+  A **lightning charm** (X24) calls one bolt: a small black cloud gathers over
+  the aim for 3 s while what it will take glows, then the bolt takes the
+  tallest thing standing within 30 m of the aim, or the water. A sailor in
+  the water near it is **knocked down** (within 7.5 m) or **jolted** (to
+  25 m: a white flash, both hands open).
 
 **Launcher**, **update**, **staying on a version** and **going back**
 : The launcher (`BoatLauncher.exe`, T87, D39) is what a player starts: it takes an **update** at start, in small steps
@@ -1249,9 +1254,10 @@ and the sailing word follows once in brackets.
   user, 2026-11-29): its own tests, read only when taken, synced from its home by a tag. The spell chemistry's core is
   the first (D41); the sea, the sky and the far view are to become pieces.
 
-**Broken patch** (proposed, X24 and X25, `spells/README.md`)
+**Broken patch** (X24, `spells/README.md`; the iceberg's stove-in hull, X25, to come)
 : A patch broken open without burning: wet wood burst by a lightning bolt, a hull stove in on an iceberg. It harms as
-  a burnt-through patch does, with no smoke first; the spell's own sign is its warning.
+  a burnt-through patch does, at once, with no smoke first; the spell's own sign is its warning. It takes no heat and
+  never burns, and is drawn as a charred split; a mast's row broken all round is cut away (a masthead blown off).
 
 **Picked set** (of the core's tests)
 : The core's test projects a change runs, and only those (T97, T105, `tools/check/picked.mjs`): every **test

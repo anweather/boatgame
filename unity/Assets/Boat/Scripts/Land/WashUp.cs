@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Washing up (GLOSSARY: lost, wash up; B11): this machine's player, swimming with no boat near and no shallows near, is lost after LostAfter seconds of it; the view darkens at its edges and the strokes slow from SignFrom; then the screen goes dark, the player goes under, and comes to on the nearest island's beach, some hours later, with half of what they held strewn along it (Strewn) and empty hands. The boat stays where it was.
+// Washing up (GLOSSARY: lost, wash up; B11): this machine's player, swimming with no boat near and no shallows near, is lost after LostAfter seconds of it; the view darkens at its edges and the strokes slow from SignFrom; then the screen goes dark, the player goes under, and comes to on the nearest island's beach, some hours later, with half of what they held strewn along it (Strewn) and empty hands. The boat stays where it was. Knocked down in the water with no boat near (a lightning charm's charge, X24, Lose), they wash up at once.
 public class WashUp : MonoBehaviour
 {
     public const float LostAfter = 90f, SignFrom = 45f, BoatWithin = 60f, ShallowWithin = 150f, ShallowDepth = 1.5f;
@@ -142,6 +142,14 @@ public class WashUp : MonoBehaviour
         Adrift = Tick(Adrift, open, farFromAll, GameClock.Step);
         s.Weary = Weariness(Adrift);
         if (IsLost(Adrift)) StartCoroutine(Wash(s));
+    }
+
+    public bool Lose()
+    {
+        var s = LandCrew.Mine;
+        if (s == null || Washing) return false;
+        StartCoroutine(Wash(s));
+        return true;
     }
 
     IEnumerator Wash(ILandCrew s)

@@ -129,6 +129,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     public float Breath { get; private set; } = 1f;
     public float Weary { get; set; }
     public bool Sinking { get; set; }
+    public Shocked Shock { get; } = new();
     public void Rested() => Breath = 1f;
     /// <summary>The player's own sailor, for what goes by where its head is (the water's look from below, the sound).</summary>
     static Sailor mine;
@@ -487,6 +488,8 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
             pitch = -Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg;
         }
         intent = MenuGate.Gate(intent, PauseMenu.Open);
+        Shock.Step(GameClock.Step);
+        intent = KnockedDown.Gate(intent, Shock);
         var move = Vector2.ClampMagnitude(intent.move, 1f);
         var look = intent.look;
         var hand = handNow;

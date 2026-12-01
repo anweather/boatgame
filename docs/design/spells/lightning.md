@@ -124,3 +124,47 @@ is all within 30 m.
 3. **Where it lands:** on the tallest thing within 30 m of the aim, which glows for 3 s first, or exactly where you
    aim? *Recommended: the tallest within 30 m,* as real lightning does; it is what makes "hit the mast" happen, and
    the glow shows it.
+
+## Decided (the user, 2026-11-30)
+
+1. **"The wood explodes":** yes. On a mast, dry wood catches fire at the head; wet wood bursts: the top metre blown
+   off, splinters and steam, no flame (soaked); damp wood bursts along the bolt's path and its head catches once the
+   heat has driven the damp off (about 10 s, mast timber's `dampHolds`).
+2. **How far through the water:** swimmers within 7.5 m are knocked down; out to 25 m they are jolted and their hands
+   open (what they held falls).
+3. **Where it lands:** on the tallest thing within 30 m of the aim, which glows for 3 s first; otherwise the water.
+4. **Other crews:** all charms can hurt any crew, even with D24's player-harm switch off (`README.md`). So the
+   lightning has **no** 30 m keep-away from other crews and no grey ring near them.
+
+## As built (X24)
+
+- **The sums** (`Scripts/Strike/LightningStrike.cs`, `core/Tests/LightningStrikeTests.cs`): `Aim` (the reach, 200 m),
+  `Resolve` (the tallest thing 2 m or more over the sea within 30 m, ties to the centimetre going to the nearer, then
+  the lower kind, id and part; else the ground over land, else the water at the aim), `InWater` (7.5 m and 25 m),
+  `ThrowsDown`, `SideFlash`, `ThunderSeconds`. The knock-down's 7.5 m is held to the chemistry core's own conduct flood
+  (`conductLimit` 80 cells of 1.5 m: 7.57 m). Numbers: `strikes.json`'s `lightning` block, with `joltSeconds` (1.5 s,
+  how long a jolt holds the hands open) added.
+- **The broken patch** (`Patches.Break`, `Broken`, `Open`): it takes no heat and never burns, is in the hash, the
+  changes sent (X17) and the save (`PatchPack`: a bit in the byte the drying clock and pitch ride in, so a pack with
+  none broken is as before), and harms at once (`BoatFire.Harms`); `PatchesShown` draws it as a charred split and cuts
+  away a mast's row broken all round. **The burst path** (`PatchFire.Bolt`, through `MastLightning.Hit`): three patches
+  wide on the side toward the aim, from the head down to the main deck (not the mast below it); `patches.json`'s
+  `pathHeat` 60, `pathWidth` 3, `burstsFrom` 1 (damp), `topBursts` 1 m. `BoatFireTests`: dry, the head burns at once
+  (16 patches), the path only warmed; damp, 252 patches burst on the path, the head held smoking and catching at 10 s;
+  soaked, the path and the top metre all round burst (272), the mast down and its sail split a step later, no flame.
+- **In play** (`Scripts/Meteor/Lightnings.cs`, `LightningTargets.cs`): the charm's pale yellow ring is the striking
+  distance (30 m round the aim); the gathering is a black cloud of a few dozen cards 110 m over the aim with a hum, and
+  St Elmo's fire (or a blue shimmer on the water) on what it would take now; the bolt is the sky's own
+  (`Lightning.Call`: three strokes, its flash, its thunder at 343 m/s). On a mast its sail splits, the keeper runs the
+  bolt down the ship's patches (only the ship has patches), and a sailor aloft over 2 m or within 1 m of the foot is
+  knocked down. A sailor knocked down (`Shocked` on the sailor, gating the frame's intent as B296's `KnockedDown`
+  does) lies limp for 30 s; in the water with no boat within 60 m they wash up at once. A jolt opens both hands for
+  1.5 s, and the view flashes white.
+- **Playing together:** one `Shared.Send.Charm(Lightning, ...)` for the cast (every peer gathers) and one from the
+  keeper with what it struck (`LightningBolt.Code`: what and which mast; `boat`: her network id or the player's), the
+  struck point as its `from`. Each peer judges its own player against that point.
+- **Not built yet:** fish stunned; the yard, truck and pennant falling to the deck (the patches burst and the mast fails,
+  but the drawn yard stays); the lying pose while knocked down (the sailor is held still, not laid down); a crewmate's
+  hand helping one up (they come to after 30 s); a sting sound; a pitched or oiled patch is warmed and catches, but no
+  test holds it.
+

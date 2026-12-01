@@ -27,6 +27,7 @@
     <GameModuleFile Include="$(Game)World/SaveFolder.cs"                                Module="world" />
     <GameModuleFile Include="$(Game)World/Seeded.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/World.cs"                                     Module="world" />
+    <GameModuleFile Include="$(Game)Strike/LightningStrike.cs"                          Module="strike" />
     <GameModuleFile Include="$(Game)Strike/MeteorStrike.cs"                             Module="strike" />
     <GameModuleFile Include="$(Game)Strike/RogueWave.cs"                                Module="strike" />
     <GameModuleFile Include="$(Game)Strike/StrikeRules.cs"                              Module="strike" />
@@ -267,6 +268,7 @@
     <GameModuleFile Include="$(Game)Land/SandHands.cs"                                  Module="land" />
     <GameModuleFile Include="$(Game)Land/SandPatchPlan.cs"                              Module="land" />
     <GameModuleFile Include="$(Game)Land/SandcastleBook.cs"                             Module="land" />
+    <GameModuleFile Include="$(Game)Land/Shocked.cs"                                    Module="land" />
     <GameModuleFile Include="$(Game)Land/Strewn.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/SwitchPlan.cs"                                 Module="land" />
     <GameModuleFile Include="$(Game)Land/ThatchShape.cs"                                Module="land" />

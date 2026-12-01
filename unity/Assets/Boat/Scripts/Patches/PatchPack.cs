@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 
-// A thing's patches packed small (X17, D38), to send and to save: what changed since a moment (PatchPack.Changes against a Snapshot), skin by skin in runs of the patches that differ (each number as its change from the moment's, and a run of patches whose drying clocks alone moved, all by the same, as that one number), or the whole of them for one who joins and for the save (Whole); with the rules' numbers that differ from the built-in ones (PatchRules) and the dials (Patches.DialsRecord) when asked. Take puts what was packed into a thing cut the same way, so its Hash is the host's; a pack for another cut (CutOf: its skins by name, material, size and place in the list) or another version is refused. SaveText and Load are the whole of it as the save's text; a save with none loads as all dry and unburnt. Plain C#, built in the core.
+// A thing's patches packed small (X17, D38), to send and to save: what changed since a moment (PatchPack.Changes against a Snapshot), skin by skin in runs of the patches that differ (each number as its change from the moment's, and a run of patches whose drying clocks alone moved, all by the same, as that one number), or the whole of them for one who joins and for the save (Whole); with the rules' numbers that differ from the built-in ones (PatchRules) and the dials (Patches.DialsRecord) when asked. A broken patch rides in the byte the drying clock and pitch do, so a pack with none broken is as before. Take puts what was packed into a thing cut the same way, so its Hash is the host's; a pack for another cut (CutOf: its skins by name, material, size and place in the list) or another version is refused. SaveText and Load are the whole of it as the save's text; a save with none loads as all dry and unburnt. Plain C#, built in the core.
 public static class PatchPack
 {
     public const byte Version = 1;
@@ -126,9 +126,9 @@ public static class PatchPack
     static void State(Writer w, in PatchState s, in PatchState was)
     {
         int heat = s.heat - was.heat, burnStep = s.burnStep - was.burnStep, dryMs = s.dryMs - was.dryMs;
-        bool more = dryMs != 0 || s.pitch != was.pitch;
+        bool more = dryMs != 0 || s.pitch != was.pitch || s.broken != was.broken;
         w.Byte((byte)((int)s.wet | (s.burning ? 4 : 0) | (s.burnt ? 8 : 0) | (s.scorched ? 16 : 0) | (heat != 0 ? 32 : 0) | (burnStep != 0 ? 64 : 0) | (more ? 128 : 0)));
-        if (more) w.Byte((byte)((dryMs != 0 ? 1 : 0) | (s.pitch != was.pitch ? 2 : 0)));
+        if (more) w.Byte((byte)((dryMs != 0 ? 1 : 0) | (s.pitch != was.pitch ? 2 : 0) | (s.broken ? 4 : 0)));
         if (heat != 0) w.Var(Zig(heat));
         if (burnStep != 0) w.Var(Zig(burnStep));
         if (dryMs != 0) w.Var(Zig(dryMs));
@@ -143,7 +143,8 @@ public static class PatchPack
         int dryMs = was.dryMs + ((b & 1) != 0 ? Unzig(r.Var()) : 0);
         byte pitch = (b & 2) != 0 ? r.Byte() : was.pitch;
         if ((a & 3) > (int)Wetness.Soaked) throw new System.FormatException("a patch's wetness is past soaked");
-        return new PatchState(heat, (Wetness)(a & 3), (a & 4) != 0, (a & 8) != 0, (a & 16) != 0, pitch, burnStep, dryMs);
+        bool broken = (a & 128) != 0 ? (b & 4) != 0 : was.broken;
+        return new PatchState(heat, (Wetness)(a & 3), (a & 4) != 0, (a & 8) != 0, (a & 16) != 0, pitch, burnStep, dryMs, broken);
     }
 
     public static Taken Take(Patches set, byte[] bytes)

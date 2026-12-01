@@ -14,6 +14,7 @@ public interface ILandCrew : IHere
     float Yaw { get; }
     float Weary { get; set; }
     bool Sinking { get; set; }
+    Shocked Shock { get; }
     float Hauls { get; set; }
     bool Holds(int hand);
     bool Down(int hand);

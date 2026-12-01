@@ -28,6 +28,7 @@
     <BoatTest Include="$(CoreTests)MeteorPlayTests.cs" Project="chemistry" Why="a meteor cast in play is proved on the piece's own meteor: its numbers read from the rules without the piece held to the piece's reading" />
     <BoatTest Include="$(CoreTests)CharmShelfTests.cs" Project="chemistry" Why="the charm shelf is the meteor module's, whose plain code the chemistry project compiles" />
     <BoatTest Include="$(CoreTests)RogueWaveTests.cs" Project="chemistry" Why="the rogue wave is the strike module's wave group, read from the strike rules beside the meteor's" />
+    <BoatTest Include="$(CoreTests)LightningStrikeTests.cs" Project="chemistry" Why="the lightning charm's bolt is the strike module's, read from the strike rules beside the meteor's, its knock-down held to the chemistry core's conduct flood" />
     <BoatTest Include="$(EditorTests)BeachPlantTests.cs" Project="landplan" />
     <BoatTest Include="$(EditorTests)ForestIslandTests.cs" Project="landplan" />
     <BoatTest Include="$(CoreTests)ForestKindsTests.cs" Project="landplan" />
