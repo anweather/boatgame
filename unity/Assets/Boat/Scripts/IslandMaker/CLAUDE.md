@@ -107,6 +107,14 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   from the island's middle: `views/views.mjs tools/views/far/made-island-handover.txt <folder> --game -made-islands`, then
   `python tools/views/handover.py <folder>` sets the land's colour either side against each other). Pictures: `views.mjs tools/views/far/made-island-looks.txt
   <folder> --game -made-islands`; https://github.com/anweather/boatgame/tree/56cbb66d/docs/backlog/pictures/I08/.
+- **Toned to the hand-made islands (F42, the user's look 3):** a land look is drawn at half its light and three quarters
+  of its colour (`MadeLooks.Toned`), in the ground's mesh (`Drawn`, its a at 2 for a toned look), the far shape (`Far`)
+  and the blades (`GrassPlan`'s patch carries `Drawn` in its second coordinates; the palette's grass is toned too), and
+  grained by the island's layer map as the home island's turf is (`GroundLayers.hlsl`'s `MadeTurf`: lush hollows, dry
+  ridges, worn earth, its tone, a quarter of the wind's pale bands) in `Boat/Land` and `Boat/Grass` alike. The beach,
+  the water and a white look (`MadeLooks.Pale`: chalk, snow, salt, bone) are kept as they are, and so are the rocks.
+  `MadeLookTests.TheDownsGrassIsTonedAndItsChalkKeptWhite`, `TheBladesTakeTheGroundsLook`; pictures in
+  `docs/design/studies/F42/`.
 - **Its rocks and its worked banks (F39):** a made island's rocks are each drawn in a stone of its biome
   (`IMadeGround.Stone(kind)`, `MadeGround.RockOf` over `Nature.StoneLike`: an outcrop the stone of its high ground, a
   boulder its boulders, scree its scree, a beach stone its shingle, a column or block its cliff's stone; never sand, mud

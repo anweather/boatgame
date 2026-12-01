@@ -4,7 +4,8 @@ using UnityEngine;
 // and the forest island's black volcanic sand, deep moss, fern, dark humus and dark wet basalt; how wet the ground
 // is (glossy rock, darker earth under the trees, puddles in the hollows), how short and sparse the shell grass, and
 // whether its cliffs show the joints of basalt columns; and under a forest's canopy a litter of fallen leaves (L14: the
-// forest island's floor, where it was dark wet moss sending back about 4% of the light).
+// forest island's floor, where it was dark wet moss sending back about 4% of the light). A generated island's grass in
+// its looks toned as its ground is (F42).
 public sealed class GroundPalette
 {
     public readonly Color sand, grass, lush, dry, earth, rock, worn;
@@ -42,8 +43,10 @@ public sealed class GroundPalette
     public static GroundPalette For(IslandKind kind) => kind == IslandKind.Tall ? Forest : Home;
 
     public static GroundPalette Of(IMadeGround made) => new(
-        made.Look(MadeLook.Beach), made.Look(MadeLook.Low), made.Look(MadeLook.Mid), made.Look(MadeLook.High),
-        made.Look(MadeLook.Road), made.Look(MadeLook.Cliff), made.Look(MadeLook.Road), 0f, 1f, 1f, 0f);
+        made.Look(MadeLook.Beach), Toned(made, MadeLook.Low), Toned(made, MadeLook.Mid), Toned(made, MadeLook.High),
+        Toned(made, MadeLook.Road), made.Look(MadeLook.Cliff), made.Look(MadeLook.Road), 0f, 1f, 1f, 0f);
+
+    static Color Toned(IMadeGround made, MadeLook look) => MadeLooks.Toned(made.Look(look)).gamma;
 
     public static bool OwnColours(IslandKind kind) => For(kind) != Home;
 

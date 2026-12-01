@@ -11,6 +11,7 @@
 // its cliffs jointed into basalt columns (_Columns).
 // A generated island's ground in its biome's looks (I08, _MadeLook on its ground's block): the mesh's second set of
 // coordinates holds the look's colour (a: on land), and a river or a lake (the colour's a at 0) is drawn as still water.
+// Its green looks toned to the home island's and grained by its layers (F42, a over 1: MadeLooks.Toned, MadeTurf).
 Shader "Boat/Land"
 {
     Properties
@@ -280,6 +281,8 @@ Shader "Boat/Land"
                 half3 turf = GroundTurf(layer, _Grass.rgb, _Lush.rgb, _Dry.rgb, _Earth.rgb, rough);
                 turf = lerp(turf, _Lush.rgb * half3(0.8, 0.85, 0.8), smoothstep(0.58, 0.72, Noise(q * 0.16)) * 0.55 * (1.0 - layer.dry) * (1.0 - layer.earth));
                 turf = GrassBent(turf, input.bend);
+                half3 grained = MadeTurf(input.made.rgb, layer, rough);
+                input.made.rgb = lerp(input.made.rgb, lerp(grained, GrassBent(grained, input.bend), 0.25), saturate(input.made.a - 1.0));
                 color = lerp(color, turf, green);
                 float litter = _LitterShare * (1.0 - layer.dry);
                 half3 leaves = _Litter.rgb * (0.8 + 0.4 * rough) * lerp(half3(0.85, 0.9, 1.0), half3(1.1, 1.0, 0.85), Noise(q * 1.7));
