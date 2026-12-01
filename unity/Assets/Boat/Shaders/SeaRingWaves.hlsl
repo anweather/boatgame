@@ -1,4 +1,4 @@
-// The wave groups on rings added to the sea's surface (SeaHeightSources.Draw: D41's meteor ring, X23's rogue wave): for each its middle, the radius of its middle line and its half width, its crests' height, 2 pi over their length and how far they have run; a rogue's way in, the tan of its sector's half angle and its waist at the focus (a full ring has none), and the depth it dies under, the steepness it breaks over and where its sector's taper starts. The height added at a place, the normal tipped by its slope, and the white along a rogue's crests (a line of foam along its top, white water pouring down its front where it is steeper than it breaks over).
+// The wave groups on rings added to the sea's surface (SeaHeightSources.Draw: D41's meteor ring, X23's rogue wave): for each its middle, the radius of its middle line and its half width, its crests' height, 2 pi over their length, how far they have run and how near a rogue's focus they bend; a rogue's way in, the tan of its sector's half angle and its waist at the focus (a full ring has none), and the depth it dies under, the steepness it breaks over, where its sector's taper starts and its front's share of a wave length (a rogue's steep face, X23: the crest falls to the trough ahead over that share and rises from it over the rest; none is a plain swell). The height added at a place, the normal tipped by its slope, and the white along a rogue's crests (a line of foam along its top, white water pouring down its front where it is steeper than it breaks over).
 #ifndef BOAT_SEA_RING_WAVES
 #define BOAT_SEA_RING_WAVES
 
@@ -34,7 +34,7 @@ float SeaRingWaves(float2 xz, float depth, inout float3 normal, out float white)
             float share = across / width;
             if (share >= 1.0) continue;
             sector = share <= more.z ? 1.0 : 0.5 + 0.5 * cos(3.14159265 * (share - more.z) / max(1.0 - more.z, 0.001));
-            float c2 = 4.0 * way.w * way.w;
+            float c2 = crests.w > 0.0 ? crests.w * crests.w : 4.0 * way.w * way.w;
             float s = sqrt(along * along + c2);
             rs = along * r / s;
             grad = r * c2 / (s * s * s) * way.xy + along / s * grad;
@@ -48,6 +48,14 @@ float SeaRingWaves(float2 xz, float depth, inout float3 normal, out float white)
         float phase = crests.y * (rs - crests.z);
         float crest = cos(phase);
         float crestSlope = -crests.y * sin(phase);
+        if (more.w > 0.0)
+        {
+            float u = frac(-phase / 6.28318531);
+            float front = u < more.w;
+            float turn = front ? 3.14159265 * u / more.w : 3.14159265 * (1.0 - u) / (1.0 - more.w);
+            crest = cos(turn);
+            crestSlope = (front ? 1.0 / more.w : -1.0 / (1.0 - more.w)) * 0.5 * crests.y * sin(turn);
+        }
         float a = crests.x * sector * shallow;
         height += a * ring * crest;
         slope += a * (ringSlope * crest + ring * crestSlope) * grad;

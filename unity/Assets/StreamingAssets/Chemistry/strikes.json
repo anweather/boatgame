@@ -7,6 +7,6 @@
   "splash": { "height": 8, "seconds": 2.5 },
   "steam": { "level": 2, "seconds": 20 },
   "wave": { "height": 1.2, "length": 12, "ringLengths": 1.5, "fadeSeconds": 40, "endsBelow": 0.02, "boatShare": 0.5, "shallowShare": 0.1 },
-  "rogue": { "reach": 300, "length": 80, "height": 4.85, "startRadius": 220, "ringLengths": 2, "sectorDegrees": 20, "taperDegrees": 5, "focusRadius": 24, "fadeSeconds": 60, "riseSeconds": 6, "endsBelow": 0.05, "breaksOver": 0.3, "shallowShare": 0.1 },
+  "rogue": { "reach": 300, "length": 50, "height": 4.58, "startRadius": 174, "ringLengths": 1, "sectorDegrees": 20, "taperDegrees": 5, "focusRadius": 24, "fadeSeconds": 60, "riseSeconds": 6, "endsBelow": 0.05, "breaksOver": 0.4, "shallowShare": 0.1, "bendRadius": 4, "frontShare": 0.1, "deckInflow": 0.8, "deckReach": 2, "deckSurge": 0.9, "deckSpray": 8 },
   "lightning": { "reach": 200, "gatherTicks": 18, "strikingDistance": 30, "standsOver": 2, "knockDown": 7.5, "jolt": 25, "throwsDownOver": 2, "sideFlash": 1, "joltSeconds": 1.5 }
 }

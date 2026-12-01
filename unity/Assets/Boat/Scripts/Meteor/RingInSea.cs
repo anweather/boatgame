@@ -1,16 +1,19 @@
 using UnityEngine;
 
-// A wave group on a ring put into the sea (SeaHeightSources: a meteor's ring, D41, or a rogue wave, X23): the hulls float on its RingRise and the sea's shader draws it. Where the water is shallower than ShallowShare of its length the group's height is taken down with the depth, to nothing on the shore, so it dies in the shallows and never stands on dry land (the user, 2026-11-30: no flood on land for now); the shader does the same by the depth it draws over. A rogue says how steep it stands and the steepness it breaks over (BreaksOver), and its crests' speed and way, so its white water is the boat's as a storm crest's is (Breakers, B286); a meteor's ring breaks nothing alone.
+// A wave group on a ring put into the sea (SeaHeightSources: a meteor's ring, D41, or a rogue wave, X23): the hulls float on its RingRise and the sea's shader draws it. Where the water is shallower than ShallowShare of its length the group's height is taken down with the depth, to nothing on the shore, so it dies in the shallows and never stands on dry land (the user, 2026-11-30: no flood on land for now); the shader does the same by the depth it draws over. A rogue says how steep it stands and the steepness it breaks over (BreaksOver), and its crests' speed and way, so its white water is the boat's as a storm crest's is (Breakers, B286); a meteor's ring breaks nothing alone. A rogue's break comes aboard a deck as its DeckBreak says (X23's steeper wall).
 public sealed class RingInSea : ISeaHeightSource
 {
     public readonly RingRise Rise;
     public readonly float ShallowShare;
 
-    public RingInSea(RingRise rise, double shallowShare)
+    public RingInSea(RingRise rise, double shallowShare, DeckBreak deck = default)
     {
         Rise = rise;
         ShallowShare = (float)shallowShare;
+        Deck = deck;
     }
+
+    public DeckBreak Deck { get; }
 
     public float ShallowDepth => ShallowShare * (float)Rise.Wave.Length;
 
@@ -60,11 +63,11 @@ public sealed class RingInSea : ISeaHeightSource
     {
         bool drawn = Rise.Drawn(world, out var p, out var c, out var w);
         place = new Vector4((float)p.x, (float)p.z, (float)p.middle, (float)p.halfWidth);
-        crest = new Vector4((float)c.height, (float)c.perMetre, (float)c.shift, 0f);
+        crest = new Vector4((float)c.height, (float)c.perMetre, (float)c.shift, Rise.Wave.RunsIn ? (float)Rise.Wave.Focus.BendRadius : 0f);
         way = new Vector4((float)w.x, (float)w.z, (float)w.tan, (float)w.waist);
         var f = Rise.Wave.Focus;
         float taperFrom = Rise.Wave.RunsIn ? Mathf.Tan((float)((f.SectorDegrees - f.TaperDegrees) * System.Math.PI / 180.0)) / Mathf.Max(1e-6f, (float)w.tan) : 0f;
-        more = new Vector4(ShallowDepth, BreaksOver, taperFrom, 0f);
+        more = new Vector4(ShallowDepth, BreaksOver, taperFrom, Rise.Wave.FrontShare < 0.5 ? (float)Rise.Wave.FrontShare : 0f);
         return drawn;
     }
 }

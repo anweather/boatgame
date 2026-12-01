@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Water added to the sea for a while by something that is not a wave of the wave set (D41's ring wave, X23's rogue wave): each source gives its height and its water's motion at a place and a moment of the world's clock, the sea's samples (SeaSampler, so every hull floats on it) add them to the waves', and a source that is over leaves by itself; where two meet their heights add. A source drawn as a ring hands the sea's shader its ring (SeaRingWaves.hlsl, at most MostDrawn at once: its middle, crests, a rogue's sector, the depth it dies under and the steepness it breaks over); the rest is felt but not drawn. The breaking: the sources' steepness at a place adds as their heights do, and where a source that can break (BreaksOver over 0, the rogue) stands there, the sum past its BreaksOver breaks, harder the steeper (BreakingAt, which the sea adds to its own breaking crests, B286); a source that cannot break alone (a meteor's ring) still steepens one that can. Rise leaves the sources out: the height they add at a place, for a resting boat's guard (Boat.SeaRisesAtMost).
+// Water added to the sea for a while by something that is not a wave of the wave set (D41's ring wave, X23's rogue wave): each source gives its height and its water's motion at a place and a moment of the world's clock, the sea's samples (SeaSampler, so every hull floats on it) add them to the waves', and a source that is over leaves by itself; where two meet their heights add. A source drawn as a ring hands the sea's shader its ring (SeaRingWaves.hlsl, at most MostDrawn at once: its middle, crests, a rogue's sector, the depth it dies under and the steepness it breaks over); the rest is felt but not drawn. The breaking: the sources' steepness at a place adds as their heights do, and where a source that can break (BreaksOver over 0, the rogue) stands there, the sum past its BreaksOver breaks, harder the steeper (BreakingAt, which the sea adds to its own breaking crests, B286); a source that cannot break alone (a meteor's ring) still steepens one that can. How a source's break comes aboard a deck (DeckBreak, X23's steeper wall: the rogue's numbers in strikes.json): the water a metre of gunwale facing it takes in a second, how far over a gunwale it reaches, its surge's share of its crests' speed and how high its spray is thrown; the sea takes the heavier of that and its own crests' while one that can break is in it. Rise leaves the sources out: the height they add at a place, for a resting boat's guard (Boat.SeaRisesAtMost).
 public interface ISeaHeightSource
 {
     bool Over(double world);
@@ -11,6 +11,20 @@ public interface ISeaHeightSource
     float SteepnessAt(Vector3 at, double world);
     float BreaksOver { get; }
     Vector3 CrestVelocity { get; }
+    DeckBreak Deck { get; }
+}
+
+public readonly struct DeckBreak
+{
+    public readonly float Inflow, Reach, Surge, Spray;
+
+    public DeckBreak(float inflow, float reach, float surge, float spray)
+    {
+        Inflow = inflow;
+        Reach = reach;
+        Surge = surge;
+        Spray = spray;
+    }
 }
 
 public static class SeaHeightSources
@@ -91,6 +105,17 @@ public static class SeaHeightSources
             for (int i = 0; i < now.Count; i++)
                 if (now[i].BreaksOver > 0f) return now[i].CrestVelocity;
             return Vector3.zero;
+        }
+    }
+
+    public static DeckBreak Deck
+    {
+        get
+        {
+            var now = sources;
+            for (int i = 0; i < now.Count; i++)
+                if (now[i].BreaksOver > 0f) return now[i].Deck;
+            return default;
         }
     }
 

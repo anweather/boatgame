@@ -62,19 +62,23 @@ this folder, the way the dock's bell is struck: look and close a hand.
 - **The sums** (`../Strike/`, plain, tested in `core/Tests/RogueWaveTests.cs`): `RogueWave.Of(cast, rules)` is a
   `WaveGroup.Rogue`: the meteor's ring made general, a sector 20 degrees either side of the line from the caster
   through the focus (tapered over its last 5), narrowing to a waist of `focusRadius` at the focus, rising over
-  `riseSeconds` 220 m beyond the focus, running in at the group speed (5.6 m/s for its 80 m length), its crests in
-  step at the focus 39.4 s after the cast (9.0 m from trough to crest), out past it toward the caster, fading from the
+  `riseSeconds` `startRadius` (174 m) beyond the focus, running in at the group speed (4.4 m/s for its 50 m length), its crests in
+  step at the focus 39.4 s after the cast (9.0 m from trough to crest), each a wall (X23's steeper wall: it falls to the
+  trough ahead over `frontShare` of its length, 5 m, and rises over the rest; its crests bend round the focus within
+  `bendRadius`, so the face stays a wall there; the shader draws the same profile from `_SeaRingMore.w` and the bend
+  from `_SeaRingCrests.w`), out past it toward the caster, fading from the
   focus on. The numbers are `strikes.json`'s `rogue` block. Its golden is `RogueWaveTests.RogueGolden`; the meteor's
   ring golden is unchanged.
 - **In the sea:** a `RingInSea` like the meteor's ring; heights add where they meet. A source says how steep it stands
-  (`SteepnessAt`) and what it breaks over (`BreaksOver`, the rogue's 0.3; a meteor's ring none alone):
+  (`SteepnessAt`) and what it breaks over (`BreaksOver`, the rogue's 0.4; a meteor's ring none alone):
   `SeaHeightSources.BreakingAt` sums the steepness and breaks past it, and `Sea.BreakingAt`/`BreakingMany` (and
-  `SeaAhead`) add it to the sea's own breaking crests, with a gale's inflow, reach and surge while a rogue is about and
-  its crests' way and speed (`Breakers`, B286, `Bilge.Broke`). The shader (`SeaRingWaves.hlsl`) draws its sector and a
+  `SeaAhead`) add it to the sea's own breaking crests, with a gale's inflow, reach and surge or the rogue's own break on a deck (`DeckBreak`, the rules' `deckInflow`,
+  `deckReach`, `deckSurge`), the heavier, while a rogue is about, and its crests' way and speed (`Breakers`, B286, `Bilge.Broke`). The shader (`SeaRingWaves.hlsl`) draws its sector and a
   line of white along its crests, white water where it breaks, and the shallows' cut by the depth it draws over.
 - **The patches (D38):** on the keeper, every half second, where the breaking crest stands at the ship's gunwale
   (seven stations a side at her deck) it comes aboard: `PatchWeather.Crest` soaks her patches round it, which puts
-  out what burns there (`Meteors.CrestAboard`, `ROGUE crest aboard` lines). Green water on her deck soaks it as the sea
+  out what burns there (`Meteors.CrestAboard`, `ROGUE crest aboard` lines). On every peer the break there throws
+  spray up at the gunwale where it breaks hardest (`MeteorLooks.Splash`, the rules' `deckSpray` by how hard; `Sprays`). Green water on her deck soaks it as the sea
   does (`PatchesShown`'s `SoakUnder`). Only the ship has patches.
 - **A resting boat's guard** (`Boat.SeaRisesAtMost`) leaves the sources' rise out of the jump it judges.
 - **Casting:** the wave charm (below), or `Meteors.Here.CastWave(from, aim)`. A focus on land raises nothing
