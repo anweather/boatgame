@@ -194,8 +194,9 @@ Editor: the ship whole 51,132 triangles in 86 draws, plain 814 in 1, block 140 i
 30, plain 756 in 1, block 152 in 1. The film of the ship sent from her pier to 5 km (Editor, about 10 frames a
 second, the view narrowed to keep her a third of the picture high): her levels change at 150, 600 and 2,500 m and
 `survey.py` counts no pop on her (two one-patch pops in the sea's foam). Two players (`make/net.mjs ... standins`): at
-400 m and 1.5 km both copies draw the host's ship alike, the same triangles and her block's corners within 0.2% (the
-booms' swing a few degrees apart). Pictures in `unity/Builds/pictures/F48/` (not in git). An `LODGroup`'s share cannot
+400 m, 1.5 and 4 km both copies draw the host's ship alike (plain, block, far), the same triangles and her block's
+corners within 0.2% (the booms' swing a few degrees apart); the test first pictured each look from the next one's eye
+(a picture is taken at the frame's end) and now holds each eye a second past its picture. Pictures in `unity/Builds/pictures/F48/` (not in git). An `LODGroup`'s share cannot
 pass 1, so with a view narrowed so far that a boat 150 m off would fill the screen her whole level shows past its line;
 at the game's own field of view it never does. The steadier parts of the plan stand: the boats' table is `BoatLevels` until
 `StandIns` (F47) lands, when its lines can move there.

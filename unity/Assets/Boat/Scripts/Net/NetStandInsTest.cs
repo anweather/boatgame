@@ -3,15 +3,15 @@ using System.Text;
 using Unity.Netcode;
 using UnityEngine;
 
-// The other player's ship's stand-ins seen from both copies (F48; tools/make/net.mjs <folder> 120 local standins, -net-test-standins on both): once the joiner is in, the host lays the ship at her pier as the Debug page does, sets every sail and casts her off; each copy, once it has had her laid for Settled seconds, holds its own eye 3 m over the sea at each of Looks metres out to sea from her (the way from the home island's middle through her), its view narrowed so she stands half the picture high, for Held seconds, saves a picture (<who>-<metres>m.png in -net-film) and logs a NET STANDINS line: the metres, the level her lines give there, her plain's and block's triangles, a sum of her block's corners (so two copies drawing her block alike say the same number), each mast's sail set and its boom's swing as this copy has them.
+// The other player's ship's stand-ins seen from both copies (F48; tools/make/net.mjs <folder> 120 local standins, -net-test-standins on both): once the joiner is in, the host lays the ship at her pier as the Debug page does, sets every sail and casts her off; each copy, once it has had her laid for Settled seconds, holds its own eye 3 m over the sea at each of Looks metres out to sea from her (the way from the home island's middle through her), its view narrowed so she stands half the picture high, for Held seconds, saves a picture (<who>-<metres>m.png in -net-film), holding the eye Kept seconds more so the picture is taken from it (a picture is taken at the frame's end), and logs a NET STANDINS line: the metres, the level her lines give there, her plain's and block's triangles, a sum of her block's corners (so two copies drawing her block alike say the same number), each mast's sail set and its boom's swing as this copy has them.
 [DefaultExecutionOrder(32000)]
 public class NetStandInsTest : MonoBehaviour
 {
     public const string Flag = "-net-test-standins";
     public static readonly float[] Looks = { 400f, 1500f, 4000f };
-    public const float LaysAt = 14f, Settled = 20f, Held = 4f, Tall = 30f, Keep = 0.5f;
+    public const float LaysAt = 14f, Settled = 20f, Held = 4f, Kept = 1f, Tall = 30f, Keep = 0.5f;
 
-    bool laid;
+    bool laid, said;
     float seenSince = -1f, lookFrom;
     int look = -1;
     Vector3 eye, aim;
@@ -49,7 +49,14 @@ public class NetStandInsTest : MonoBehaviour
         if (seenSince < 0f) seenSince = GameClock.Time;
         if (look < 0 && GameClock.Time - seenSince > Settled) Begin(0, ship);
         if (look < 0 || look >= Looks.Length || GameClock.Time - lookFrom < Held) return;
-        Said(ship);
+        if (!said)
+        {
+            said = true;
+            Said(ship);
+            return;
+        }
+        if (GameClock.Time - lookFrom < Held + Kept) return;
+        said = false;
         if (look + 1 < Looks.Length) Begin(look + 1, ship);
         else look = Looks.Length;
     }
@@ -97,5 +104,9 @@ public class NetStandInsTest : MonoBehaviour
         }
         string level = metres < BoatLevels.WholeTo ? "whole" : metres < BoatLevels.PlainTo ? "plain" : metres < BoatLevels.BlockTo ? "block" : "far";
         Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET STANDINS {0} metres={1:0} level={2} plain={3} block={4} blocksum={5:0.0} sails={6}", host ? "host" : "joiner", metres, level, s != null ? s.PlainTriangles : -1, s != null ? s.BlockTriangles : -1, s != null ? s.BlockSum : 0f, sails));
+        var cam = Camera.main;
+        var under = FindFirstObjectByType<Underwater>();
+        var sea = Sea.Instance;
+        Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET STANDINS SEEN {0} eye=({1:0.0},{2:0.0},{3:0.0}) off={4:0.0} sea={5:0.00} under={6} far={7} fov={8:0.00}", host ? "host" : "joiner", cam.transform.position.x, cam.transform.position.y, cam.transform.position.z, (cam.transform.position - ship.transform.position).magnitude, sea != null ? sea.HeightAt(cam.transform.position) : 0f, under != null && under.Showing, FarShapes.Instance != null ? FarShapes.Instance.DrawnThings : -1, cam.fieldOfView));
     }
 }
