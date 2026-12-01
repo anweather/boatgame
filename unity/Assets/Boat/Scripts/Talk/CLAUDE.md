@@ -289,6 +289,11 @@ half of drawing them: what a scene needs each moment, from their days.
 - **The walk grid**: a cell is free when its middle is dry, `bodyMetres` and half a cell's diagonal off every
   building's footprint and the wall's `outer` room (but in a gate's opening), and joined to the streets (a courtyard
   shut in by buildings is not stood in).
+  **A stand stays on its place's side of the wall (C94):** a person's place spread round a spot (`spotSpreadMetres`) that
+  falls across the wall from the spot is taken at the spot itself, and a stand is never claimed across the wall from where
+  it is wanted (`CityCrowd.AcrossTheWall`, but through a gate; looked at only where the wall is within the stand search):
+  at 8 m streets Mawas's Kath Street ends 4.5 m inside its wall, and a field hand's place 5 m past that end, outside, had
+  no way round within the search (4 walks stuck).
 - **Who is near** is found from an index of `indexMetres` (32) squares a `bucketHours` (a quarter hour) slot.
 - What the Unity half must call and draw, and the bone and chalk cities' day strips: `docs/design/studies/K33/`; the same
   with fewer people (K34): `docs/design/studies/K34/`.

@@ -284,17 +284,51 @@ public sealed class CityCrowd
         return false;
     }
 
+    bool ByTheWall(Vector2 p)
+    {
+        var g = town.ground;
+        if (g == null) return false;
+        foreach (var w in g.walls)
+            if (w.Distance(p) <= settings.standSearchMetres + settings.cellMetres) return true;
+        return false;
+    }
+
+    bool AcrossTheWall(Vector2 a, Vector2 b)
+    {
+        var g = town.ground;
+        if (g == null) return false;
+        foreach (var w in g.walls)
+            foreach (var (p, q) in w.Segments())
+                if (Crossing(a, b, p, q, out var x) && !g.gates.Exists(gate => (gate.at - x).magnitude <= gate.width)) return true;
+        return false;
+    }
+
+    static bool Crossing(Vector2 a, Vector2 b, Vector2 p, Vector2 q, out Vector2 at)
+    {
+        at = default;
+        var r = b - a;
+        var s = q - p;
+        float d = r.x * s.y - r.y * s.x;
+        if (Mathf.Abs(d) < 1e-9f) return false;
+        var ap = p - a;
+        float t = (ap.x * s.y - ap.y * s.x) / d, u = (ap.x * r.y - ap.y * r.x) / d;
+        if (t < 0f || t > 1f || u < 0f || u > 1f) return false;
+        at = a + r * t;
+        return true;
+    }
+
     Vector2 Claim(Vector2 want, float from, float to)
     {
         int c0 = Cell(want);
         if (c0 < 0) return want;
         int i0 = c0 % across, j0 = c0 / across;
+        bool byTheWall = ByTheWall(want);
         foreach (var (di, dj) in spiral)
         {
             int i = i0 + di, j = j0 + dj;
             if (i < 0 || j < 0 || i >= across || j >= up) continue;
             int c = j * across + i;
-            if (!free[c]) continue;
+            if (!free[c] || byTheWall && AcrossTheWall(want, Centre(c))) continue;
             if (claims.TryGetValue(c, out var l) && Overlaps(l, from, to)) continue;
             if (l == null) claims[c] = l = new List<(float, float)>();
             l.Add((from, to));
@@ -652,6 +686,7 @@ public sealed class CityCrowd
             piece.toward = seat + facing;
             return piece;
         }
+        if (part.spot != null && AcrossTheWall(part.spot.at, want)) want = part.spot.at;
         piece.stand = Claim(want, part.from, until);
         piece.toward = toward;
         var look = toward - piece.stand;

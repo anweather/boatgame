@@ -174,6 +174,7 @@ public static class CityLayouts
         NameAll(w);
         plan.places = CityPlaces.Lay(w);
         plan.joins = CityJoins.Mend(w);
+        DeadEndsHeld(w);
         CityPlaces.Lay(w, plan.places);
         CityPlaces.Hallow(plan);
         foreach (var street in plan.streets.ToArray()) FormsAgain(w, plan.theme.Of(BuildingRole.House), street, "the places and the joins");
@@ -246,6 +247,12 @@ public static class CityLayouts
             {
                 plan.open.Remove(q);
                 plan.gave.Add("an open plot taken off the wall's line");
+            }
+        foreach (var a in plan.areas.ToArray())
+            if (a.kind == CityOpen.Green && !plan.wall.outsideAreas.Contains(a) && !plan.wall.Inside(a.at))
+            {
+                plan.areas.Remove(a);
+                plan.gave.Add("a play green left outside the wall taken off");
             }
         return HousedElsewhere(w, p => CityWalls.Crowds(plan.wall, p), "the wall's line", q => plan.wall.Inside(q.at));
     }
@@ -1202,6 +1209,33 @@ public static class CityLayouts
                 }
             }
             pts.RemoveRange(keep, pts.Count - keep);
+            s.way.Seal();
+        }
+    }
+
+    static void DeadEndsHeld(CityWork w)
+    {
+        var plan = w.plan;
+        foreach (var s in plan.streets)
+        {
+            if (s.rank == RoadRank.Major || s.kind == CityStreetKind.Bridge || s.Length <= DeadEndMost) continue;
+            bool a = Joined(plan, s, End(s, true)) || EndsByDesign(w, s, End(s, true)), b = Joined(plan, s, End(s, false)) || EndsByDesign(w, s, End(s, false));
+            if (a == b) continue;
+            var pts = s.way.points;
+            if (!a) pts.Reverse();
+            float run = 0f;
+            for (int k = 1; k < pts.Count; k++)
+            {
+                float step = new Vector2(pts[k].x - pts[k - 1].x, pts[k].z - pts[k - 1].z).magnitude;
+                if (run + step > DeadEndMost)
+                {
+                    pts[k] = Vector3.Lerp(pts[k - 1], pts[k], (DeadEndMost - run) / step);
+                    pts.RemoveRange(k + 1, pts.Count - k - 1);
+                    break;
+                }
+                run += step;
+            }
+            if (!a) pts.Reverse();
             s.way.Seal();
         }
     }
