@@ -322,6 +322,15 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   ship laid at her pier at 13.7 s); the canoe still stalls 38 to 47 degrees off the wind from her helm in 5 of 7 runs
   and is paddled round (her outrigger's float the likely cause; the user's question). Two players with a berg: the berg
   agrees; the ship's pennant differs once after she is laid. Build `unity/Builds/Boat-sail-to-city-2026-12-01a.zip`.
+- **The PC's batch of 2026-12-01d (on `integrate/core-waiting-2026-11-29`):** merged the Mac's X26 (a meteor that lands
+  on a ship tears holes and chars the wood round them) with B375 (a broken hull patch drawn as a torn hole, the user's
+  look 4); C99 (Mawas's west row stays outside the wall as a suburb with its play green: greens 5 to 6, homes outside 7
+  to 30, no other bone city changed; a street front left wholly open gets a house again inside or loses its open plots
+  outside); T132 (the looking-down view back over its line: since B366 the ship's shipped oars' rack was worked out every
+  frame, 0.83 ms; now once: 316 to 387 fps against 350); C96's first kind, the farmstead of the city's own pieces (a loft
+  rib house, a kelp hut store, a yard wall, a garden of beach rye and sea kale, four layouts either hand), laid at the
+  hinterland's farmsteads in Mawas's scene (7 of 7, kept off the ways drawn; the hinterland's plan 4.6 s on the worker);
+  C96 waits on the user's word on the fishing hamlet. Build `unity/Builds/Boat-sail-to-city-2026-12-01d.zip`.
 - **Waiting to merge, on branches:** `task/F11-the-sky-from-the-sky` (the night sea no brighter than its sky: night mended,
   three views fail that passed; the user's to judge on the pictures); the world-design session's
   `origin/claude/boat-game-gameplay-loop-kdgtlr` (the loop and navigation prototypes, the economy's tasks K22 to K26 and
