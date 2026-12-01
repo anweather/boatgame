@@ -321,8 +321,13 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   0.12, birds (Fan) 0.15 to 0.08; the hulks (Magoth) 0.19, not grown.
 - **The hinterland (C95):** `Hinterland.Plan(shape, sites)` plans a city island's land outside the city on an 8 m grid
   (`HinterlandUse` a cell, `areas` by use, `places`: `HinterlandPlace` villages, farmsteads and fishing hamlets, each
-  with its `road`, a `Way` from the nearest gate or village, `WayFinder.Find`). It is a plan only: called on demand (not
-  by `Settle`, not kept in the island cache), it changes no ground and play does not draw it yet (C96). The land is
+  with its `road`, a `Way` from the nearest gate or village, `WayFinder.Find`). Since C96 `Settle` lays it on a city's
+  island (`Hinterland.Lay`: `IslandShape.hinterland`, so the island cache keeps it) and play draws its land: D30's field
+  patches on its farmland only (`FieldPatch.only`), each plot its crop; gardens as holdings of beds, pasture the biome's
+  grass or rye pasture where the biome's ground is not green (`Hinterland.Looks`, through `IMadeGround.Look(look,
+  local)`); woods grown with trees (the biome's lone tree where it has no forest) and no tree in the farmland, gardens or
+  pasture (`IslandGrowth`). `CityIslandsTests.TheBoneCitiesHinterlandsAreLaidOnTheirGround`,
+  `RiksWoodsAreGrownAndItsOpenGroundKeptClearOfTrees` (long). The land is
   filled outward from the city by the walk over land, ragged by a broad noise: a quarry and a mine first on the highest
   rough ground 150 m or more out, then the kind's own ground (bird cliffs on cliffs, salt pans on low flat ground, kelp
   wrack within 60 m of the sea), then gardens and fields (no steeper than 3 in 10), cap fields and pasture (1 in 2),
@@ -345,8 +350,8 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   | stilt | 15% | | | 35% | | | |
   | caps | 10% | | | 20% | | | cap fields 30% |
 
-  D30's own field patches (`IslandMaker.Farmland`, one to every 12 ha of a farmed biome's land, up to seven) are still
-  laid on the island as before and do not follow the hinterland's fields yet (C96 joins them).
+  D30's own field patches (`IslandMaker.Farmland`) are laid by `Shape` as before and replaced on a city's island by
+  `Hinterland.Lay`'s, which follow the hinterland's farmland (C96).
 - **Roads in ranks** (`RoadRank`, `CityLayouts.HalfOf`, `GradeOf`): major roads 8 m wide at 1 in 12 (`WayKind.MainStreet`'s
   grade), minor streets 6 m at 1 in 8, lanes 3 m at 1 in 5 (C94, the user: "Narrow to 8/6/3"; 12, 8 and 4 m before; every
   kind of city the same, no kind's guide naming a width); where the ground is steeper a way climbs as steps
