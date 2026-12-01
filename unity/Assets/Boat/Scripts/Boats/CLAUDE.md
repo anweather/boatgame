@@ -181,6 +181,23 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   every frame within `Boat.SailsNear` (300 m) of the view and every `FarSailsEvery` (4th) frame beyond, with the time
   owed since (`sailOwed`, so its fill eases the same); the other masts' cloths with it (`FollowRigs`, `ShapeOther`),
   their rig and pennant every frame. `Boat.SailsShaped`, `SailsSkipped` count them.
+- **Stand-ins by distance (F48, D53, `docs/design/lod-standins.md` S3):** every boat not lashed under another gets
+  `BoatStandIns` when a scene loads (so the other players' boats too): one `LODGroup`, whole to 150 m, plain to 600 m,
+  block to 2.5 km (`BoatLevels`' lines, metres turned into shares for the view's field of view and the LoD bias), each
+  handed over by a 0.5 s dither cross-fade; past that the far field draws the same block in the same shader
+  (`FarShapes.Thing`) to the horizon or the haze. The plain is one mesh in the kit's stone with a palette of the boat's
+  own looks (one draw); the block one mesh in the far islands' shader (bent and hazed as the far field). Both come from
+  the boat's own parts: the hull from `HullPlan.Shell` (the ship's raised to `ShipParts.SideTop`, her decks set inside),
+  the ship's masts, yards, furled sails, bowsprit, nest, flags and walls from `ShipParts.All` as boxes, each sail from
+  its mast's sail as set and swung (`BoatLevels.SailHigh` times `set`; the cloth is not shaped while unseen, T86), and a
+  box for every other drawn part 0.5 m or more. Made again when a sail is set, furled or swings 4 degrees, or a part
+  comes or goes. Seen (Editor, 2026-12-01): the ship whole 51,132 triangles in 86 draws, plain 814 in 1, block 140 in 1;
+  the village canoe whole 4,166 in 30, plain 756 in 1, block 152 in 1 (`BoatLevelsTests` hold the ship's plain under
+  3,000 and her block under 200). `node tools/measure/boats/standins.mjs <folder>` pictures the ship and the canoe from
+  100 m to 15 km before (`BoatStandIns.Off`, `-no-boat-standins`) and after, with a contact sheet, and weighs them;
+  `--film` sends the ship from her pier to 5 km (`Play/BoatAway`) and counts the pops (`measure/land/survey.py`).
+  `make/net.mjs <folder> 120 local standins` (`Net/NetStandInsTest`): the host's ship seen by both from 400 m, 1.5 and
+  4 km. The sail's shader takes the dither (`Sail.shader`, one line); the crew's figures have no stand-in (B368).
 - **The pennant (B87):** at the masthead it streams with the apparent wind,
   and droops toward hanging (80 degrees below level) as that falls from 2 m/s
   to 0.2 m/s (`Boat.PennantHangs`, `PennantLimpBelow`, `PennantStreamsFrom`):

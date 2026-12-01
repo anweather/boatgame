@@ -140,6 +140,7 @@ Scripts/Net/Net*Test.cs            measure
 Scripts/Net/VoiceMeter.cs          measure
 Scripts/Play/                      player
 Scripts/Play/BenchViews.cs         measure
+Scripts/Play/BoatAway.cs           measure
 Scripts/Play/DebugMenu.cs          menu
 Scripts/Play/FrameMeter.cs         measure
 Scripts/Play/HelmHud.cs            menu

@@ -286,6 +286,7 @@
     <GameModuleFile Include="$(Game)Boats/Bilge.cs"                                     Module="boats" />
     <GameModuleFile Include="$(Game)Boats/BoatDesign.cs"                                Module="boats" />
     <GameModuleFile Include="$(Game)Boats/BoatFire.cs"                                  Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/BoatLevels.cs"                                Module="boats" />
     <GameModuleFile Include="$(Game)Boats/BoatPatches.cs"                               Module="boats" />
     <GameModuleFile Include="$(Game)Boats/BoatSane.cs"                                  Module="boats" />
     <GameModuleFile Include="$(Game)Boats/BoatStep.cs"                                  Module="boats" />

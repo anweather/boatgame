@@ -25,6 +25,8 @@ Prefabs/                         shared
 Textures/                        shared
 
 Scripts/Boats/                   near
+Scripts/Boats/BoatLevels.cs      middle
+Scripts/Boats/BoatStandIns.cs    middle far
 Scripts/Goals/                   shared
 Scripts/Games/                   shared
 Scripts/Talk/                    shared
@@ -42,6 +44,7 @@ Scripts/Net/                     shared
 Scripts/Patches/                 shared
 Scripts/Play/                    near
 Scripts/Play/StartScene.cs       shared
+Scripts/Play/BoatAway.cs         shared
 Scripts/World/GameFolder.cs       shared
 Scripts/World/SaveFolder.cs       shared
 Scripts/Save/                    shared
@@ -151,7 +154,7 @@ Shaders/Bolt.shader              sky
 Shaders/CloudPass.shader         sky
 Shaders/CloudShadow.hlsl         sky
 Shaders/FarCap.shader            far
-Shaders/FarIsland.shader         far
+Shaders/FarIsland.shader         far middle
 Shaders/FarLights.shader         far
 Shaders/FarRain.shader           far
 Shaders/Fish.shader              middle
@@ -168,7 +171,7 @@ Shaders/Land.shader              middle
 Shaders/Palm.shader              middle
 Shaders/PalmSway.hlsl            middle
 Shaders/Reef.shader              middle
-Shaders/Sail.shader              near
+Shaders/Sail.shader              near middle
 Shaders/SailSeeThrough.hlsl      near
 Shaders/SandPatch.compute        middle
 Shaders/SandPatch.hlsl           middle

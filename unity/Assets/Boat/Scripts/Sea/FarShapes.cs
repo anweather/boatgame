@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// Every island seen from far off (B148, B164, B168): the one drawer of the islands' far shapes. Which islands want one, and how far each is seen, is Reach's (over the curve of the world from the eye, and the air not yet hiding it); which islands are wanted is worked out on a worker after the first look (T80: on the main thread it took 16 ms in a frame arriving at the gorge island), each shape is made on a worker from its plan (IslandFar.For), nearest first, and drawn where the island itself is not (Islands shows it within its hand-over, once it is built), with what another module hands it to draw beside an island (Beside: a great city's skyline and its lights, F46, D53) in the same air and pull, fading in by its own distance and over BesideComesIn seconds once handed, and across the hand-over's band over the island itself, pulled a little toward the eye and fading out (F40: handingOver, Reach.FarLeft), a great city laid there drawn under it as the island itself is (CitiesInWorld, F44), in the air (Air.hlsl), sunk by the curve of the world and drawn nearer and smaller past Reach.DrawnAt. ForestBeacon draws the forest island's rain and cloud cap.
+// Every island seen from far off (B148, B164, B168): the one drawer of the islands' far shapes. Which islands want one, and how far each is seen, is Reach's (over the curve of the world from the eye, and the air not yet hiding it); which islands are wanted is worked out on a worker after the first look (T80: on the main thread it took 16 ms in a frame arriving at the gorge island), each shape is made on a worker from its plan (IslandFar.For), nearest first, and drawn where the island itself is not (Islands shows it within its hand-over, once it is built), with what another module hands it to draw beside an island (Beside: a great city's skyline and its lights, F46, D53) in the same air and pull, fading in by its own distance and over BesideComesIn seconds once handed, and across the hand-over's band over the island itself, pulled a little toward the eye and fading out (F40: handingOver, Reach.FarLeft), a great city laid there drawn under it as the island itself is (CitiesInWorld, F44), and the things handed it to draw at their own place and turn (Thing: a boat's block past its LODGroup's last line, F48, drawn there in the same shader, so the two are one picture where they meet), from their own distance on while over the horizon and not hidden by the air; all in the air (Air.hlsl), sunk by the curve of the world and drawn nearer and smaller past Reach.DrawnAt. ForestBeacon draws the forest island's rain and cloud cap.
 [ExecuteAlways]
 [DefaultExecutionOrder(100)]
 public class FarShapes : MonoBehaviour
@@ -41,6 +41,33 @@ public class FarShapes : MonoBehaviour
     public const float BesideComesIn = 2f;
 
     public static float LightsLit;
+
+    sealed class FarThing
+    {
+        public Transform at;
+        public Mesh shape;
+        public float from;
+    }
+
+    readonly List<FarThing> things = new();
+
+    public int DrawnThings { get; private set; }
+
+    public static bool Thing(Transform at, Mesh shape, float from)
+    {
+        if (Instance == null || at == null) return false;
+        foreach (var t in Instance.things)
+            if (t.at == at)
+            {
+                t.shape = shape;
+                t.from = from;
+                return true;
+            }
+        Instance.things.Add(new FarThing { at = at, shape = shape, from = from });
+        return true;
+    }
+
+    public static void LetGoThing(Transform at) => Instance?.things.RemoveAll(t => t.at == at);
 
     public int DrawnBeside { get; private set; }
     readonly List<IslandPlan> near = new(), wanted = new();
@@ -195,6 +222,7 @@ public class FarShapes : MonoBehaviour
         using var cost = Cost.Of("FarShapes.Update");
         Drawn = 0;
         DrawnBeside = 0;
+        DrawnThings = 0;
         round++;
         var islands = Islands.Instance;
         int seed = islands != null ? islands.seed : 1;
@@ -233,6 +261,26 @@ public class FarShapes : MonoBehaviour
             f.drawnAt = round;
             Drawn++;
             if (besides.TryGetValue(Key(f.plan), out var b)) DrawBeside(b, at, away, handing, left, cam.transform.position, f.plan.half, Mathf.Max(f.highest, b.highest));
+        }
+        DrawThings(cam.transform.position, air);
+    }
+
+    void DrawThings(Vector3 eye, Air air)
+    {
+        things.RemoveAll(t => t.at == null);
+        float airTo = Reach.AirSeenTo(air);
+        foreach (var t in things)
+        {
+            if (t.shape == null || !t.at.gameObject.activeInHierarchy) continue;
+            var shape = t.shape.bounds;
+            var middle = t.at.TransformPoint(shape.center);
+            float away = (middle - eye).magnitude;
+            if (away < t.from) continue;
+            float half = shape.extents.magnitude, top = middle.y + shape.extents.y, bottom = middle.y - shape.extents.y;
+            if (away - half > Mathf.Min(Reach.OverHorizon(eye.y, top), airTo)) continue;
+            var rp = new RenderParams(island) { worldBounds = Bounds(eye, new Vector3(middle.x, bottom, middle.z), half, top - bottom), shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = false };
+            Graphics.RenderMesh(rp, t.shape, 0, t.at.localToWorldMatrix);
+            DrawnThings++;
         }
     }
 
