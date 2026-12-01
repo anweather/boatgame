@@ -1,4 +1,4 @@
-// The forest island seen from far off (B148, ForestBeacon): its coarse shape with the canopy on it, coloured by what it is (the dark forest, grey rock, black sand), lit by the sun and the sky, shaded by the clouds, sunk by the curve of the world and thinned by the air (Air.hlsl); past the camera's reach it is drawn nearer and smaller, so it looks the same from tens of kilometres. Across an island's hand-over (F40, FarShapes' handing-over material) it is drawn after the sea, blended, pulled toward the eye by _Pull of its distance so it lies over the island itself, its part under the sea left out, and faded by _FarLeft, over a great city laid there as over the rest of the island (F44). A great city's skyline beside it (FarShapes.Beside, F46) is drawn with it, from both sides (_Cull off: its crossed walls are single quads), and faded in by _FarLeft too, unpulled.
+// The forest island seen from far off (B148, ForestBeacon): its coarse shape with the canopy on it, coloured by what it is (the dark forest, grey rock, black sand), lit by the sun and the sky, shaded by the clouds, sunk by the curve of the world and thinned by the air (Air.hlsl); past the camera's reach it is drawn nearer and smaller, so it looks the same from tens of kilometres. Across an island's hand-over (F40, FarShapes' handing-over material) it is drawn after the sea, blended, pulled toward the eye by _Pull of its distance so it lies over the island itself, its part under the sea left out, and faded by _FarLeft, over a great city laid there as over the rest of the island (F44). A great city's skyline beside it (FarShapes.Beside, F46) is drawn with it, from both sides (_Cull off: its crossed walls are single quads), and faded in by _FarLeft too, unpulled. A boat's block (BoatStandIns, F48) is drawn in it from 600 m in its LODGroup, cross-faded by the LoD dither (LOD_FADE_CROSSFADE), and past its LODGroup's last line by FarShapes as a far thing.
 Shader "Boat/Far Island"
 {
     Properties
@@ -19,6 +19,7 @@ Shader "Boat/Far Island"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "CloudShadow.hlsl"
         #include "Air.hlsl"
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl"
 
         float _SeaLevel;
         float _Pull, _FarLeft;
@@ -52,6 +53,7 @@ Shader "Boat/Far Island"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile _ LOD_FADE_CROSSFADE
 
             struct Attributes
             {
@@ -82,6 +84,9 @@ Shader "Boat/Far Island"
             half4 Frag(Varyings input) : SV_Target
             {
                 ClipBehindTheSea(input.trueWS);
+                #ifdef LOD_FADE_CROSSFADE
+                LODFadeCrossFade(input.positionCS);
+                #endif
                 if (_Pull > 0.0) clip(input.trueWS.y - _SeaLevel);
                 float3 n = normalize(input.normalWS);
                 Light light = GetMainLight();
@@ -103,6 +108,7 @@ Shader "Boat/Far Island"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile _ LOD_FADE_CROSSFADE
 
             struct DepthVaryings
             {
@@ -119,6 +125,9 @@ Shader "Boat/Far Island"
             half4 Frag(DepthVaryings input) : SV_Target
             {
                 ClipBehindTheSea(input.trueWS);
+                #ifdef LOD_FADE_CROSSFADE
+                LODFadeCrossFade(input.positionCS);
+                #endif
                 return 0;
             }
             ENDHLSL
@@ -134,6 +143,7 @@ Shader "Boat/Far Island"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile _ LOD_FADE_CROSSFADE
 
             struct Varyings
             {
@@ -154,6 +164,9 @@ Shader "Boat/Far Island"
             half4 Frag(Varyings input) : SV_Target
             {
                 ClipBehindTheSea(input.trueWS);
+                #ifdef LOD_FADE_CROSSFADE
+                LODFadeCrossFade(input.positionCS);
+                #endif
                 return half4(normalize(input.normalWS), 0.0);
             }
             ENDHLSL

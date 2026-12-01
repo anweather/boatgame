@@ -267,6 +267,7 @@
     <GameModuleFile Include="$(Game)Look/PalmPlan.cs"                                   Module="look" />
     <GameModuleFile Include="$(Game)Look/PlantShapes.cs"                                Module="look" />
     <GameModuleFile Include="$(Game)Look/SwayPlan.cs"                                   Module="look" />
+    <GameModuleFile Include="$(Game)Look/TreeLevels.cs"                                 Module="look" />
     <GameModuleFile Include="$(Game)Land/BuildingPatches.cs"                            Module="land" />
     <GameModuleFile Include="$(Game)Land/CanoeBuild.cs"                                 Module="land" />
     <GameModuleFile Include="$(Game)Land/DockDeck.cs"                                   Module="land" />
@@ -284,6 +285,7 @@
     <GameModuleFile Include="$(Game)Land/ThatchShape.cs"                                Module="land" />
     <GameModuleFile Include="$(Game)Land/TubShape.cs"                                   Module="land" />
     <GameModuleFile Include="$(Game)Land/VillageLayout.cs"                              Module="land" />
+    <GameModuleFile Include="$(Game)Land/VillageLevels.cs"                              Module="land" />
     <GameModuleFile Include="$(Game)Life/BirdKind.cs"                                   Module="life" />
     <GameModuleFile Include="$(Game)Life/CaughtFish.cs"                                 Module="life" />
     <GameModuleFile Include="$(Game)Life/Colony.cs"                                     Module="life" />
@@ -302,6 +304,7 @@
     <GameModuleFile Include="$(Game)Boats/Bilge.cs"                                     Module="boats" />
     <GameModuleFile Include="$(Game)Boats/BoatDesign.cs"                                Module="boats" />
     <GameModuleFile Include="$(Game)Boats/BoatFire.cs"                                  Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/BoatLevels.cs"                                Module="boats" />
     <GameModuleFile Include="$(Game)Boats/BoatPatches.cs"                               Module="boats" />
     <GameModuleFile Include="$(Game)Boats/BoatSane.cs"                                  Module="boats" />
     <GameModuleFile Include="$(Game)Boats/BoatStep.cs"                                  Module="boats" />

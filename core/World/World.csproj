@@ -42,6 +42,7 @@
     <Compile Include="$(Game)Sea/HillPath.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/IslandRocks.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/PalmPlan.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Look/TreeLevels.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/FrondPlan.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/PalmGroves.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/GroundLayers.cs" Link="Game/%(Filename)%(Extension)" />
@@ -124,6 +125,7 @@
     <Compile Include="$(Game)Boats/ShipWalk.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/ShipClimb.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/ShipMesh.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/BoatLevels.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/LashPlan.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/ICrew.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/CrewSums.cs" Link="Game/%(Filename)%(Extension)" />
@@ -141,6 +143,7 @@
     <Compile Include="$(Game)Boats/BoatPatches.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/BoatFire.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/VillageLayout.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/VillageLevels.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/LooseGrips.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Strewn.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Haul.cs" Link="Game/%(Filename)%(Extension)" />

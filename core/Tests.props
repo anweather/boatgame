@@ -121,11 +121,13 @@
     <BoatTest Include="$(CoreTests)GroveFloorTests.cs" Project="look" />
     <BoatTest Include="$(EditorTests)PalmGroveTests.cs" Project="look" />
     <BoatTest Include="$(EditorTests)PalmPlanTests.cs" Project="look" />
+    <BoatTest Include="$(CoreTests)TreeLevelsTests.cs" Project="look" />
     <BoatTest Include="$(EditorTests)SwayPlanTests.cs" Project="look" />
     <BoatTest Include="$(EditorTests)CanoeBuildTests.cs" Project="land" />
     <BoatTest Include="$(CoreTests)DockDeckTests.cs" Project="land" />
     <BoatTest Include="$(EditorTests)HaulTests.cs" Project="land" />
     <BoatTest Include="$(CoreTests)HutTests.cs" Project="land" />
+    <BoatTest Include="$(CoreTests)VillageLevelsTests.cs" Project="land" />
     <BoatTest Include="$(CoreTests)KitTests.cs" Project="land" />
     <BoatTest Include="$(EditorTests)LooseGripsTests.cs" Project="land" />
     <BoatTest Include="$(CoreTests)SandHandsTests.cs" Project="land" />
@@ -156,6 +158,7 @@
     <BoatTest Include="$(CoreTests)ShipBilgeCopyTests.cs" Project="boats" />
     <BoatTest Include="$(CoreTests)ShipFloodTests.cs" Project="boats" />
     <BoatTest Include="$(CoreTests)ShipMeshTests.cs" Project="boats" />
+    <BoatTest Include="$(CoreTests)BoatLevelsTests.cs" Project="boats" />
     <BoatTest Include="$(CoreTests)ShipOarsTests.cs" Project="boats" />
     <BoatTest Include="$(CoreTests)ShipPartsTests.cs" Project="boats" />
     <BoatTest Include="$(CoreTests)ShipPlanTests.cs" Project="boats" />

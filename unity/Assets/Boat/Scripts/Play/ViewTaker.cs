@@ -373,12 +373,12 @@ public class ViewTaker : MonoBehaviour
                 }
             case "palm":
                 {
-                    Transform best = null;
+                    Transform best = PalmStand.Lift(village.DockHead, 30f);
                     float bd = float.MaxValue;
                     foreach (var lg in Resources.FindObjectsOfTypeAll<LODGroup>())
                     {
                         var t = lg.transform;
-                        if (t.name != "Palm" || !t.gameObject.scene.IsValid()) continue;
+                        if (best != null || t.name != "Palm" || !t.gameObject.scene.IsValid()) continue;
                         float d = (t.position - village.DockHead).magnitude;
                         if (d < bd && d > 30f) { bd = d; best = t; }
                     }

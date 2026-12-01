@@ -192,17 +192,76 @@ Done when:
 - The ship plain at most 3,000 triangles and one draw a look, its block at most 200.
 - `make/net.mjs`: the other player's ship the same from both machines.
 
+Built (F48, 2026-12-01): `BoatStandIns` gives every boat not lashed under another (the other players' too) one
+`LODGroup`: whole to 150 m, plain to 600 m, block to 2.5 km (`BoatLevels`, metres turned into shares for the field of
+view and the LoD bias), dither cross-faded over 0.5 s; past that `FarShapes.Thing` draws the same block in the same
+shader to the horizon or the haze. What the plan had wrong: a block drawn in the kit's shader and handed to the far
+field across a fading band was seen to change colour and go see-through across the band; the block is instead drawn in
+the far islands' shader from 600 m (which now takes the LoD dither), so the far field's copy beyond 2.5 km is the same
+picture and needs no band. The plain is one mesh in the kit's stone with a palette of the boat's own looks. Seen in the
+Editor: the ship whole 51,132 triangles in 86 draws, plain 814 in 1, block 140 in 1; the village canoe whole 4,166 in
+30, plain 756 in 1, block 152 in 1. The film of the ship sent from her pier to 5 km (Editor, about 10 frames a
+second, the view narrowed to keep her a third of the picture high): her levels change at 150, 600 and 2,500 m and
+`survey.py` counts no pop on her (two one-patch pops in the sea's foam). Two players (`make/net.mjs ... standins`): at
+400 m, 1.5 and 4 km both copies draw the host's ship alike (plain, block, far), the same triangles and her block's
+corners within 0.2% (the booms' swing a few degrees apart); the test first pictured each look from the next one's eye
+(a picture is taken at the frame's end) and now holds each eye a second past its picture. Pictures in `unity/Builds/pictures/F48/` (not in git). An `LODGroup`'s share cannot
+pass 1, so with a view narrowed so far that a boat 150 m off would fill the screen her whole level shows past its line;
+at the game's own field of view it never does. The steadier parts of the plan stand: the boats' table is `BoatLevels` until
+`StandIns` (F47) lands, when its lines can move there.
+
 **S4. Trees and plants.** Cross-fade the forest's whole to plain (240 m) and the palms' (140 m); palms instanced as the
 forest is; the home plants and the low growth fade out rather than stop.
 Done when:
 - The forest island and home from 300, 150 and 80 m, a drift film over each: 0 pops at those lines.
 - Palms' draws on home: from about 480 to under 10 (the counters).
 
+Built (F49, 2026-12-01): `TreeLevels` (in the core with its tests) holds the lines and the half-second fade; every
+place drawn from a buffer carries a dither band in its bottom row (`TreeLevels.Banded`, `Shaders/StandIn.hlsl`), so
+`ForestStand` cross-fades a forest square's trees from whole to plain at 240 m (its bushes at 24 m) and thins its low
+growth away at 110 m, and `PlantStand` thins an island's small plants away at 90 m and the rest at 220 m, a square
+out of the view taking its level at once. The palms are no longer a thing and an `LODGroup` each: `PalmStand` draws an
+island's palms from buffers with `Boat/Palm Stand` (Boat/Palm's Lit passes; each level's five shapes in one buffer,
+a palm's corners pulled by its shape, so a level is one draw for the trunks and one for the fronds), whole within
+140 m of each palm and plain past it, cross-faded the same way. Changed the same day: the old palms' 140 m line was
+stretched to about 280 m by the PC quality's LoD bias of 2, so moving them to a true 140 m made palms 140 to 280 m off
+plain (lighter fronds); asked whether to keep 140 m or the old look, Andrew chose "Whole to 280 m": `PalmWholeTo` is
+280 m. Measured in the Editor at 150 m off home's shore:
+the palms' own draws 959 before, within the frame's noise after (4 calls a frame and their shadows); their
+triangles 891k to 431k (the shorter shapes padded to the longest in a level). A palm is 2,781 triangles whole and
+806 plain (the mean of its shapes); the forest's timber 1,248 and 140. Pictures and drift films (320 to 60 m) in
+`unity/Builds/pictures/F49/` (not in git, `tools/measure/land/tree-standins.mjs`): `survey.py` counts 0 pops on
+home and the forest island after, and also 0 before: at the film's 480 by 270 a tree's swap is under its patch's
+bar, so the films do not tell the two apart. What the plan had wrong: a palm's draws were 2 a palm (about 960 on
+home), not 480. Off: `TreeLevels.Off` (`-no-tree-standins`).
+
 **S5. The village and its huts.** The village's kit parts merged by look (as `KitMesh` does a city's), with plain and
 block levels from the same calls; its glow and smoke as today.
 Done when:
 - The village from 50, 200, 600 m and 2 km, before and after; the approach film with 0 pops.
 - The village's renderers from about 500 to under 30.
+
+Built (F50, 2026-12-01): `VillageStandIns` merges the village's kit parts, once laid, by material (and shadow) with
+`Mesh.CombineMeshes` into one `LODGroup` about its fire (`VillageLevels`, in the core with its tests): whole to 150 m
+(91,798 triangles in 9 draws), plain to 600 m (the parts 0.5 m long and 6 cm thick and up, a round one a prism; 8,362
+in 6), the block to 2.5 km (each hut's wall a prism, the shelter's posts, the dock's boards and piles, the clearing,
+laid by the same calls in `Village` as the whole; 492 in 4), dither cross-faded over 0.5 s. The thatch stays the kit's
+instanced draw: frayed to 600 m and a plain cone in the same straw past it (`ThatchShape.Plain`, 36 triangles a hut's
+roof), cross-faded by the trees' dither band (F49) in each roof's place (`BuildingKit.BandRoofs`). The shrine's bowl and
+calm stone on the hill are merged apart, drawn at every distance as before; the glow, the smoke and the flames are as
+they were. The village's renderers drawn: 800 of 823 before, 26 after; the frame's draws in the Editor from the sea
+2,059 to 279 at 50 m, 1,812 to 274 at 200 m, 1,827 to 217 at 600 m. Sharp narrowed drifts (1920x1080, down on the huts
+from inland, the palms and the smoke hidden): across 600 m the largest jump 9.71% of the picture before (the old
+thatch, drawn only within 600 m of the eye, appearing in a frame at 613 m) and 0.08% after; across 150 m 0.13% before and
+0.10% after, neither at the line. The approach film from 2.2 km to 40 m: `survey.py` 0 pops before and after (as F49
+found, a film at 480 by 270 does not tell them apart). Pictures in `unity/Builds/pictures/F50/` (not in git,
+`tools/measure/land/village-standins.mjs`). What the plan had wrong: the block's roofs in the kit's thatch material
+read far darker than the frayed straw (a mean of 123, 103, 59 against 184, 156, 105 at 600 m), so the roofs took a
+plain level of their own in the straw's colours; `KitMesh` was not reused (it lays a city's `KitRecipe`s, in the island
+maker's assembly, and the village is laid from the kit's parts), so no city class is named outside the city; an
+`LODGroup`'s share cannot pass 1, so the village's group is sized 2 m (`GroupSize`), which keeps its lines in metres in
+views narrowed to a few degrees (the boats' are not). Off: `VillageLevels.Off` (`-no-village-standins`), turned at run
+time too (the parts' renderers are turned off, not destroyed).
 
 **S6. Rocks, props, loose things and people.** Cross-fade the rocks' near and far at 800 m; loose things and city
 furniture cross-faded to nothing by their size; the city's people faded at 45 and 150 m; the players' bodies a plain

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The building kit (B223; GLOSSARY: building kit; unity/docs/building-kit.md): the one set of materials and parts every built thing in the world is put together from. Its looks (KitLook) are the scene's painted materials, one each, made by the builder; a theme (KitPalette) tints them for an island's people and the tide line darkens them, each kept once (Made). The parts: a post (wet below the tide line), a beam or bearer, a lashing where two pieces cross, a plank, a decking of planks with gaps (DockDeck), a thatched pitch (layered grass with a frayed fringe, ThatchShape, drawn many at a time and stirring in the wind), a woven wall panel, a stone footing, a floor and a carved tub (TubShape). A structure is a recipe of parts, and the kit knows each part it made (IsPart), so a bare shape in a structure is found (tools/measure/land/kit.mjs).
+// The building kit (B223; GLOSSARY: building kit; unity/docs/building-kit.md): the one set of materials and parts every built thing in the world is put together from. Its looks (KitLook) are the scene's painted materials, one each, made by the builder; a theme (KitPalette) tints them for an island's people and the tide line darkens them, each kept once (Made). The parts: a post (wet below the tide line), a beam or bearer, a lashing where two pieces cross, a plank, a decking of planks with gaps (DockDeck), a thatched pitch (layered grass with a frayed fringe, ThatchShape, drawn many at a time and stirring in the wind), a woven wall panel, a stone footing, a floor and a carved tub (TubShape). A structure is a recipe of parts, and the kit knows each part it made (IsPart), so a bare shape in a structure is found (tools/measure/land/kit.mjs). The thatch is drawn to RoofsDrawnTo, or, once the village's stand-ins band it (BandRoofs, F50), whole and plain (ThatchShape.Plain) as far as each one's dither band keeps it.
 public class BuildingKit : MonoBehaviour
 {
     public Material[] looks = new Material[0];
@@ -12,14 +12,16 @@ public class BuildingKit : MonoBehaviour
 
     readonly Dictionary<(KitLook, KitTheme, bool), Material> made = new();
     readonly HashSet<Transform> parts = new();
-    static Mesh roundRoof, squareRoof;
+    static Mesh roundRoof, squareRoof, roundRoofPlain, squareRoofPlain;
     static readonly int TreesId = Shader.PropertyToID("_Trees");
     readonly List<Matrix4x4>[] roofs = { new(), new() };
-    readonly GraphicsBuffer[] roofBuffers = new GraphicsBuffer[2];
-    readonly MaterialPropertyBlock[] roofBlocks = new MaterialPropertyBlock[2];
-    readonly bool[] roofsChanged = new bool[2];
+    readonly GraphicsBuffer[] roofBuffers = new GraphicsBuffer[4];
+    readonly MaterialPropertyBlock[] roofBlocks = new MaterialPropertyBlock[4];
+    readonly bool[] roofsChanged = new bool[4];
     Material straw;
     Bounds roofBounds;
+    readonly Vector2[] roofBands = { new Vector2(0f, 1f), Vector2.zero };
+    bool roofsBanded;
     public const float RoofsDrawnTo = 600f;
 
     public int Roofs => roofs[0].Count + roofs[1].Count;
@@ -51,25 +53,62 @@ public class BuildingKit : MonoBehaviour
         var cam = Camera.main;
         if (cam == null || Roofs == 0) return;
         if (straw == null && Shader.Find(Islands.ForestTreeShader) is { } shader) straw = new Material(shader) { name = "Thatch, frayed", hideFlags = HideFlags.DontSave };
-        if (straw == null || (roofBounds.ClosestPoint(cam.transform.position) - cam.transform.position).magnitude > RoofsDrawnTo) return;
+        if (straw == null) return;
+        if (!roofsBanded && (roofBounds.ClosestPoint(cam.transform.position) - cam.transform.position).magnitude > RoofsDrawnTo) return;
         roundRoof ??= RoofMesh(ThatchShape.Build(20, 1), "Thatch, round");
         squareRoof ??= RoofMesh(ThatchShape.Build(4, 2), "Thatch, four sides");
-        for (int k = 0; k < 2; k++)
+        roundRoofPlain ??= RoofMesh(ThatchShape.Plain(20), "Thatch, round, plain");
+        squareRoofPlain ??= RoofMesh(ThatchShape.Plain(4), "Thatch, four sides, plain");
+        for (int level = 0; level < (roofsBanded ? 2 : 1); level++)
         {
-            var list = roofs[k];
-            if (list.Count == 0) continue;
-            if (roofBuffers[k] == null || roofsChanged[k])
+            if (roofsBanded && !TreeLevels.Drawn(roofBands[level])) continue;
+            for (int k = 0; k < 2; k++)
             {
-                roofBuffers[k]?.Release();
-                roofBuffers[k] = new GraphicsBuffer(GraphicsBuffer.Target.Structured, list.Count, 64);
-                roofBuffers[k].SetData(list);
-                roofsChanged[k] = false;
+                var list = roofs[k];
+                if (list.Count == 0) continue;
+                int i = level * 2 + k;
+                if (roofBuffers[i] == null || roofsChanged[i])
+                {
+                    if (roofBuffers[i] == null || roofBuffers[i].count != list.Count)
+                    {
+                        roofBuffers[i]?.Release();
+                        roofBuffers[i] = new GraphicsBuffer(GraphicsBuffer.Target.Structured, list.Count, 64);
+                    }
+                    roofBuffers[i].SetData(roofsBanded ? Banded(list, roofBands[level]) : list);
+                    roofsChanged[i] = false;
+                }
+                var block = roofBlocks[i] ??= new MaterialPropertyBlock();
+                block.SetBuffer(TreesId, roofBuffers[i]);
+                var shadows = level == 0 ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+                var rp = new RenderParams(straw) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = roofBounds, matProps = block };
+                Graphics.RenderMeshPrimitives(rp, level == 0 ? k == 0 ? roundRoof : squareRoof : k == 0 ? roundRoofPlain : squareRoofPlain, 0, list.Count);
             }
-            var block = roofBlocks[k] ??= new MaterialPropertyBlock();
-            block.SetBuffer(TreesId, roofBuffers[k]);
-            var rp = new RenderParams(straw) { shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On, receiveShadows = true, worldBounds = roofBounds, matProps = block };
-            Graphics.RenderMeshPrimitives(rp, k == 0 ? roundRoof : squareRoof, 0, list.Count);
         }
+    }
+
+    public void BandRoofs(Vector2 whole, Vector2 plain)
+    {
+        if (roofsBanded && whole == roofBands[0] && plain == roofBands[1]) return;
+        roofsBanded = true;
+        if (whole != roofBands[0]) roofsChanged[0] = roofsChanged[1] = true;
+        if (plain != roofBands[1]) roofsChanged[2] = roofsChanged[3] = true;
+        roofBands[0] = whole;
+        roofBands[1] = plain;
+    }
+
+    public void UnbandRoofs()
+    {
+        roofsBanded = false;
+        roofBands[0] = new Vector2(0f, 1f);
+        roofBands[1] = Vector2.zero;
+        for (int i = 0; i < roofsChanged.Length; i++) roofsChanged[i] = true;
+    }
+
+    static List<Matrix4x4> Banded(List<Matrix4x4> list, Vector2 band)
+    {
+        var banded = new List<Matrix4x4>(list.Count);
+        foreach (var m in list) banded.Add(TreeLevels.Banded(m, band));
+        return banded;
     }
 
     static Mesh RoofMesh(ForestShapes.Shape s, string name)
@@ -92,7 +131,7 @@ public class BuildingKit : MonoBehaviour
         if (Roofs == 0) roofBounds = b;
         else roofBounds.Encapsulate(b);
         roofs[k].Add(at);
-        roofsChanged[k] = true;
+        roofsChanged[k] = roofsChanged[k + 2] = true;
     }
 
     public Material For(KitLook look, KitTheme theme = KitTheme.Home, bool wet = false)

@@ -53,7 +53,7 @@ vectors pass off as URP's Lit editor does; the kit carries the cells' compute sh
 | `Lashing(parent, at, along, round, theme)` | a band of coir rope round a piece where another crosses it |
 | `Plank(parent, at, turn, length, wide, thick, strip, theme)` | one plank (WornPlank), its strip of the painted planks |
 | `Decking(parent, walkWidth, walkLength, headWidth, headDepth, seed, theme)` | a dock's deck: the walk's planks across it, the head's along it |
-| `Pitch(parent, at, size, turn, round, theme)` | a thatched roof, round (a hut's) or four-sided (a shelter's): five courses of grass, each course's lower edge uneven, strands of different lengths hanging past it with gaps between (`ThatchShape`, core), the fringe stirring in the wind; every roof drawn at once by the kit with the forest trees' shader (`BuildingKit.LateUpdate`, within 600 m) |
+| `Pitch(parent, at, size, turn, round, theme)` | a thatched roof, round (a hut's) or four-sided (a shelter's): five courses of grass, each course's lower edge uneven, strands of different lengths hanging past it with gaps between (`ThatchShape`, core), the fringe stirring in the wind; every roof drawn at once by the kit with the forest trees' shader (`BuildingKit.LateUpdate`, within 600 m; with the village's stand-ins, F50, frayed to 600 m and a plain cone, `ThatchShape.Plain`, to 2.5 km, cross-faded by a dither band given by `BandRoofs`) |
 | `Panel(parent, at, size, turn, theme, look)` | a woven wall panel (Mat) |
 | `Footing(parent, at, reach, stones, seed, theme, size)` | a ring of stones a post stands in, or a hearth's ring (`size` times a footing's stone) |
 | `Floor(parent, at, reach, high, theme, look)` | a round floor (trodden Earth), a hut's, a step up |
