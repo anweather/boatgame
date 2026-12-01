@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 
-// A list of views for the game to take pictures of (T52, tools/views/views.mjs; the golden views' syntax, tools/check/golden-views.txt): a line a view, name hour place yaw pitch fov weather with near, the weather a list of key=value read here into what the view holds (the sky's fields, a storm in sight, a flash, fog, the wind, the world's radius, the detail, a rocking camera, a layer, the player flown there or the camera set, a view over 500 m marked high, a film of so many seconds, flown level along its yaw at so many metres a second, turned at so many degrees a second, slid sideways at so many metres a second, its frames lossless, a survey's drift over its island) and the pictures it makes.
+// A list of views for the game to take pictures of (T52, tools/views/views.mjs; the golden views' syntax, tools/check/golden-views.txt): a line a view, name hour place yaw pitch fov weather with near, the weather a list of key=value read here into what the view holds (the sky's fields, a storm in sight, a flash, fog, the wind, the world's radius, the detail, a rocking camera, a layer, the player flown there or the camera set, a view over 500 m marked high, a film of so many seconds, flown level along its yaw at so many metres a second, turned at so many degrees a second, slid sideways at so many metres a second, its frames lossless, a survey's drift over its island and its arrival before it) and the pictures it makes.
 public sealed class ViewSpec
 {
     public string name, place, yaw, with, near;
@@ -12,7 +12,7 @@ public sealed class ViewSpec
     public float stormKm, stormBearing, stormSize;
     public bool flash, bolt, flashOff;
     public float flashKm, flashBearing;
-    public float? fog, wind, worldKm, rock, aboard, film, fly, turn, slide;
+    public float? fog, wind, worldKm, rock, aboard, film, fly, turn, slide, arrive;
     public int? detail;
     public float loose = 1f;
     public string layer = "all";
@@ -47,6 +47,8 @@ public sealed class ViewSpec
     public bool Films => film is > 0f;
 
     public int FilmFrames => Films ? (int)System.Math.Round(film.Value * FilmRate) : 0;
+
+    public int ArriveFrames => Films && drift && arrive is > 0f ? (int)System.Math.Round(arrive.Value * FilmRate) : 0;
 
     public string FilmFolder => name + "-film";
 
@@ -150,6 +152,7 @@ public static class ViewList
                 case "slide": v.slide = Number(value, v.name); break;
                 case "png": v.lossless = value != "0"; break;
                 case "drift": v.drift = value != "0"; break;
+                case "arrive": v.arrive = Number(value, v.name); break;
                 case "layer":
                     if (System.Array.IndexOf(Layers, value) < 0) throw new System.FormatException($"{v.name}: no such layer: {value}");
                     v.layer = value;

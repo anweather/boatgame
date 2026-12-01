@@ -2,16 +2,16 @@ using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 
-// What a survey's island is drawn as at a frame of its film (T130, IslandSurvey, ViewTaker): whether it is raised and built, which of its ground's two steps of detail shows, whether its ground carries its layers and, for a generated island, its own look, whether its far shape is drawn, and the plan's step of detail when it is not raised; a line of state.csv a frame.
+// What a survey's island is drawn as at a frame of its film (T130, IslandSurvey, ViewTaker): whether it is raised and built, which of its ground's two steps of detail shows, whether its ground carries its layers and, for a generated island, its own look, whether its far shape is drawn, and the plan's step of detail when it is not raised, whether the eye is still arriving (T131) and whether every island near is built (Islands.Ready); a line of state.csv a frame.
 public static class SurveyLook
 {
-    public const string Head = "frame,raised,built,shown,near,far,layers,madeLook,farShape,detail,raisedNear,notBuilt";
+    public const string Head = "frame,raised,built,shown,near,far,layers,madeLook,farShape,detail,raisedNear,notBuilt,arriving,ready";
 
     static readonly int MadeLookId = Shader.PropertyToID("_MadeLook"), LayersId = Shader.PropertyToID("_GroundLayers");
     static readonly MaterialPropertyBlock block = new();
     static readonly List<IslandPlan> plans = new();
 
-    public static string Line(int frame, SurveyStop stop, int worldSeed, Vector3 eye)
+    public static string Line(int frame, bool arriving, SurveyStop stop, int worldSeed, Vector3 eye)
     {
         var islands = Islands.Instance;
         RaisedIsland mine = null;
@@ -44,7 +44,7 @@ public static class SurveyLook
         bool drawnFar = plan != null && FarShapes.DrewLast(plan, out _);
         string B(bool b) => b ? "1" : "0";
         return string.Join(",", frame.ToString(CultureInfo.InvariantCulture), B(mine != null), B(built), B(shown), B(Visible(mine?.near)), B(Visible(mine?.far)), B(layers), B(madeLook), B(drawnFar),
-            plan == null ? "-1" : plan.Detail.ToString(CultureInfo.InvariantCulture), raisedNear.ToString(CultureInfo.InvariantCulture), notBuilt.ToString(CultureInfo.InvariantCulture));
+            plan == null ? "-1" : plan.Detail.ToString(CultureInfo.InvariantCulture), raisedNear.ToString(CultureInfo.InvariantCulture), notBuilt.ToString(CultureInfo.InvariantCulture), B(arriving), B(islands == null || islands.Ready));
     }
 
     static bool Visible(List<Renderer> parts)

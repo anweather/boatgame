@@ -105,6 +105,14 @@ public class ViewListTests
     }
 
     [Test]
+    public void ASurveysArrivalComesBeforeItsDrift()
+    {
+        Assert.That(ViewList.Parse("a 12 survey:5 survey -45 60 film=20,drift=1,arrive=20 - -").Single().ArriveFrames, Is.EqualTo(1200));
+        Assert.That(ViewList.Parse("a 12 survey:5 survey -45 60 film=20,arrive=20 - -").Single().ArriveFrames, Is.EqualTo(0));
+        Assert.That(ViewList.Parse("a 12 survey:5 survey -45 60 film=20,drift=1 - -").Single().ArriveFrames, Is.EqualTo(0));
+    }
+
+    [Test]
     public void AMistakeIsSaid()
     {
         Assert.Throws<System.FormatException>(() => ViewList.Parse("a 12 sea:300,2 out 0 60 humdity=0.4 - -"));
