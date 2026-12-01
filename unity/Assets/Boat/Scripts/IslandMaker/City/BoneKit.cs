@@ -144,6 +144,7 @@ public static class BoneKit
     {
         float sill = rise * LoftSill, top = sill + 1f;
         KitBuildings.Slab(r, KitPart.Wall, CityLooks.Opening, new Vector3(mid - 0.4f, sill, z - 0.1f), new Vector3(mid + 0.4f, top, z - 0.06f));
+        r.Window(new Vector3(mid - 0.4f, sill, z - 0.1f - KitParts.WindowProud), new Vector3(mid + 0.4f, top, z - 0.1f));
         KitBuildings.Slab(r, KitPart.Beam, Rib, new Vector3(mid - 0.6f, sill - 0.15f, z - 0.25f), new Vector3(mid + 0.6f, sill, z - 0.06f));
         KitBuildings.Slab(r, KitPart.Beam, Rib, new Vector3(mid - 0.6f, top, z - 0.2f), new Vector3(mid + 0.6f, top + 0.12f, z - 0.06f));
         for (int s = -1; s <= 1; s += 2)
@@ -358,6 +359,7 @@ public static class BoneKit
                 if (top > over + 0.05f) r.Box(Rye, new Vector3(Mathf.Max(a, door - doorHalf), over, matLo), new Vector3(Mathf.Min(b, door + doorHalf), top, matLo + 0.04f));
             }
         }
+        if (roofRise > 0f) StripsLit(r, mid, half, z - outward * StripsIn, spring, crown, float.IsNaN(door) ? float.NaN : door, doorHalf);
         float railHalf = half * Mathf.Sqrt(Mathf.Max(0f, 1f - Mathf.Pow((RailHigh - spring) / crown, 2f)));
         r.Begin(KitPart.Beam, Rib);
         if (float.IsNaN(door)) r.Box(Rib, new Vector3(mid - railHalf, RailHigh, railLo), new Vector3(mid + railHalf, RailHigh + 0.09f, railLo + 0.07f));
@@ -367,6 +369,31 @@ public static class BoneKit
             r.Box(Rib, new Vector3(door + doorHalf, RailHigh, railLo), new Vector3(mid + railHalf, RailHigh + 0.09f, railLo + 0.07f));
         }
     }
+
+    static void StripsLit(KitRecipe r, float mid, float half, float z, float spring, float crown, float door, float doorHalf)
+    {
+        float from = mid - half * StripsAcross, to = mid + half * StripsAcross;
+        int n = Mathf.Max(1, Mathf.CeilToInt((to - from) / StripsPane));
+        float each = (to - from) / n;
+        for (int i = 0; i < n; i++)
+        {
+            float a = from + i * each, b = a + each;
+            if (!float.IsNaN(door))
+            {
+                if (b > door - doorHalf && a < door + doorHalf)
+                {
+                    if (a < door - doorHalf) b = door - doorHalf;
+                    else if (b > door + doorHalf) a = door + doorHalf;
+                    else continue;
+                }
+            }
+            float top = Mathf.Min(StripsTop, Mathf.Min(ArchHigh(mid, half, spring, crown, a), ArchHigh(mid, half, spring, crown, b)) - StripsUnderArch);
+            if (top - StripsLow < StripsLeast || b - a < StripsLeast) continue;
+            r.Window(new Vector3(a, StripsLow, z - StripsThick * 0.5f), new Vector3(b, top, z + StripsThick * 0.5f));
+        }
+    }
+
+    const float StripsIn = 0.12f, StripsAcross = 0.86f, StripsPane = 0.6f, StripsLow = 0.45f, StripsTop = 2f, StripsUnderArch = 0.15f, StripsThick = 0.02f, StripsLeast = 0.2f;
 
     public const float UnderArchLeast = 0.3f, FloorTop = 0.02f, SillHigh = 0.07f, FootHalf = 0.3f;
 

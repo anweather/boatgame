@@ -29,6 +29,8 @@ public class CityScene : MonoBehaviour
     public Shader smoke;
     public Shader fade;
     public Shader doorwayDark;
+    public Shader windows;
+    public Shader farLights;
     public Material glow;
 
     public CityPlan Plan { get; private set; }

@@ -160,6 +160,7 @@ Shaders/ChartSheet.shader        near
 Shaders/Kit.shader               middle
 Shaders/KitPatches.hlsl          middle
 Shaders/KitIndoors.hlsl          middle
+Shaders/CityWindows.shader       middle
 Shaders/PatchCells.compute       middle
 Shaders/Bolt.shader              sky
 Shaders/CloudPass.shader         sky

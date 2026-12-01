@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { startGame, stopGames } from '../../lib/machine.mjs';
 import { take } from '../../lib/lock.mjs';
 
-const usage = 'node tools/measure/city/visit.mjs <folder> [--size 2560x1440] [--minutes 60] [--at <theme>:<seed>] [--sail-in <theme>:<seed> [--ship] [--film] [--hurry]]';
+const usage = 'node tools/measure/city/visit.mjs <folder> [--size 2560x1440] [--minutes 60] [--at <theme>:<seed>] [--sail-in <theme>:<seed> [--ship] [--film] [--hurry]] [--night <h>] [--no-windows]';
 const args = process.argv.slice(2);
 if (!args[0] || args.includes('--help')) { console.log(usage); process.exit(args[0] ? 0 : 1); }
 const flag = (n, d) => { const i = args.indexOf(n); return i >= 0 && args[i + 1] ? args[i + 1] : d; };
@@ -22,7 +22,7 @@ const hurry = args.includes('--hurry');
 mkdirSync(folder, { recursive: true });
 rmSync(log, { force: true });
 await take('visit.mjs');
-const asked = sailIn ? ['-sail-in', sailIn, '-sail-in-measure', folder, ...(ship ? ['-sail-in-ship'] : []), ...(film ? ['-sail-in-film'] : []), ...(hurry ? ['-sail-in-hurry'] : [])] : ['-city-visit', folder, '-city-weigh', ...(at ? ['-city-visit-at', at] : [])];
+const asked = sailIn ? ['-sail-in', sailIn, '-sail-in-measure', folder, ...(ship ? ['-sail-in-ship'] : []), ...(film ? ['-sail-in-film'] : []), ...(hurry ? ['-sail-in-hurry'] : [])] : ['-city-visit', folder, '-city-weigh', ...(at ? ['-city-visit-at', at] : []), ...(flag('--night', '') ? ['-city-visit-night', flag('--night', '')] : []), ...(args.includes('--no-windows') ? ['-no-windows'] : [])];
 const child = startGame(['-made-islands', '-aboard', ...asked, '-logFile', log, '-screen-width', width, '-screen-height', height, '-screen-fullscreen', '0'], { saves: 'visit' });
 const began = Date.now();
 let text = '';

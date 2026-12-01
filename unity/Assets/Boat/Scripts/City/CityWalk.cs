@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A scripted walk through the city in its own scene (C38; tools/measure/city/city.mjs --walk): the player walks a list of points on the ground (the core's route, CityNetwork.Route), looking at the next and moving ahead until within Reached of it; counts the metres walked over the ground, the samples off the streets (not on the city's bare ground, IslandPlan.bare: CityBare) and in the water (swimming), and stops as stuck when it has moved under StuckUnder in StuckFor seconds. A game started with -city-walk walks the city's route (RouteOf: from the quay by the core's route to the place farthest from the market and on to the place farthest from that) once it has arrived, and logs the end with the slowest frame since arriving (CITY WALK). One started with -city-stand instead stands (flown), at noon (StandHour) once the city's people are made, on the main street's middle, 300 m off the quay's end and in the market, StandFor seconds each after StandSettle, and logs each one's frames and its people in view (CITY STAND); one started with -city-walk-street walks the route's first StreetMetres to a street and then says every SaysEvery where it stands and where it sees each other player (CITY STREET; tools/make/net.mjs's citywalk, two players walking to the same street); WalkInto (C59; city.mjs --walk-in) walks into one of each kind made to be entered nearest the market (a rib house by each form; C64: its door not locked, one shut first, opened by a hand, PushByHand) from OutsideBy before its door, through the door to its room's middle (C64: a place in it clear of its solid pieces and reached straight from the door, then into its nearest solid piece), against its back and side walls for PushFor each and out again, as a player's own feet go, and logs each (CITY WALK IN): stuck before a mark, or through a wall (the feet more than PastMost outside its rooms and thresholds); one started with -city-sail carries the raft, the player aboard, once round the island SailOff past its ground at SailSpeed, looking at the city, and logs the frames (CITY SAIL).
+// A scripted walk through the city in its own scene (C38; tools/measure/city/city.mjs --walk): the player walks a list of points on the ground (the core's route, CityNetwork.Route), looking at the next and moving ahead until within Reached of it; counts the metres walked over the ground, the samples off the streets (not on the city's bare ground, IslandPlan.bare: CityBare) and in the water (swimming), and stops as stuck when it has moved under StuckUnder in StuckFor seconds. A game started with -city-walk walks the city's route (RouteOf: from the quay by the core's route to the place farthest from the market and on to the place farthest from that) once it has arrived, and logs the end with the slowest frame since arriving (CITY WALK). One started with -city-stand instead stands (flown), at noon (StandHour; -city-stand-hour another, F53) once the city's people are made, on the main street's middle, 300 m off the quay's end and in the market, StandFor seconds each after StandSettle, and logs each one's frames and its people in view (CITY STAND); one started with -city-walk-street walks the route's first StreetMetres to a street and then says every SaysEvery where it stands and where it sees each other player (CITY STREET; tools/make/net.mjs's citywalk, two players walking to the same street); WalkInto (C59; city.mjs --walk-in) walks into one of each kind made to be entered nearest the market (a rib house by each form; C64: its door not locked, one shut first, opened by a hand, PushByHand) from OutsideBy before its door, through the door to its room's middle (C64: a place in it clear of its solid pieces and reached straight from the door, then into its nearest solid piece), against its back and side walls for PushFor each and out again, as a player's own feet go, and logs each (CITY WALK IN): stuck before a mark, or through a wall (the feet more than PastMost outside its rooms and thresholds); one started with -city-sail carries the raft, the player aboard, once round the island SailOff past its ground at SailSpeed, looking at the city, and logs the frames (CITY SAIL).
 public class CityWalk : MonoBehaviour
 {
     public const float Reached = 1.6f, StuckFor = 6f, StuckUnder = 0.5f, SampleEvery = 0.5f;
@@ -31,8 +31,18 @@ public class CityWalk : MonoBehaviour
         CityScene.Ready += OnReady;
     }
 
-    public const string StandFlag = "-city-stand";
+    public const string StandFlag = "-city-stand", StandHourFlag = "-city-stand-hour";
     public const float StandHour = 12f;
+
+    public static float StandHourAsked
+    {
+        get
+        {
+            var args = System.Environment.GetCommandLineArgs();
+            int i = System.Array.IndexOf(args, StandHourFlag);
+            return i >= 0 && i + 1 < args.Length && float.TryParse(args[i + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float h) ? h : StandHour;
+        }
+    }
     public const float StandFor = 20f, StandSettle = 5f, SailOff = 200f, SailSpeed = 12f;
     public const string SailFlag = "-city-sail";
     public const string AboveFlag = "-city-above";
@@ -241,7 +251,7 @@ public class CityWalk : MonoBehaviour
     {
         var p = c.Plan;
         float sea = Sea.Instance != null ? Sea.Instance.level : 0f;
-        if (Sky.Instance != null) Sky.Instance.ShiftHour(Mathf.Repeat(StandHour - Sky.Instance.hour, 24f));
+        if (Sky.Instance != null) Sky.Instance.ShiftHour(Mathf.Repeat(StandHourAsked - Sky.Instance.hour, 24f));
         float waitPeople = GameClock.Time + 120f;
         while (GameClock.Time < waitPeople && (CityFaces.People == null || !CityFaces.People.Ready)) yield return null;
         while (GameClock.Time < waitPeople && (CityIndoorsShown.Instance == null || !CityIndoorsShown.Instance.Ready)) yield return null;

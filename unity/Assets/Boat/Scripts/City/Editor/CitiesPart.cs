@@ -19,6 +19,7 @@ public class CitiesPart : ScenePart
         cities.doorwayDark = Shader.Find("Boat/DoorwayDark");
         cities.glow = SceneKit.Mat("City lamp glow", Shader.Find("Universal Render Pipeline/Unlit"), CityLamps.Flame);
         cities.farLights = Shader.Find("Boat/Far Lights");
+        cities.windows = Shader.Find("Boat/City Windows");
         WorkbenchPart.Paints(cities.gameObject);
     }
 }

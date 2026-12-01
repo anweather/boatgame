@@ -911,6 +911,38 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
     the city laid 7 and 8 (17 and 18 before). Pictures from the quay before and after,
     `unity/Builds/C79/quay-before-after.jpg` (not in git): the city the same.
 
+## Its lit windows (F53; the user, 2026-11-30: "Lamps and lit windows")
+
+- **The window parts** (`KitRecipe.windows`, `r.Window`): every wall opening with a sill (`KitParts.Wall`: the baleen
+  maker's slits, the bone store's windows, every other city's windows), the bone city's loft door
+  (`BoneKit.LoftDoor`) and, for a lived-in house or hump (`EndPlates` with its roof's rise), panes behind the baleen
+  plates of both its ends (`StripsLit`: between the plates and the rye mat, 0.45 to 2 m up, never across the doorway),
+  so the guide's "light coming through in strips" shows. Not drawn by `KitMesh`; the kelp hut has none (the guide gives
+  it none: its light is its door lamp).
+- **When a window is lit** (`CityWindows`, core): after dark (17.6 to 6.4, as `CityLamps`), each house from its own
+  time over the first 0.8 h (`LightsFrom`, by its seed). Near, by who is in, read from its first doorway as the
+  room's hearth is (`CityIndoorsShown.Burning`): someone awake, lit; asleep, the embers of about one house in three
+  (`EmbersSeen`, `AsleepGlow`); nobody in, dark. So at dusk the households at the rib hall leave their houses dark. A
+  building with windows and no doorway takes the far rule.
+- **Drawn** (`City/Game/CityWindowsShown`, begun by `CityIndoorsShown` once its doors are made): every pane in one mesh
+  (`Boat/City Windows`: added warm over what is behind, faded out from 300 to 500 m) and a point a building at its
+  front window (`Boat/Far Lights`, fading in over the same 300 to 500 m), each building's colour set every 0.5 s of the
+  game's clock and sent only when one changed. Mawas: 203 buildings with window parts, 2,000 panes, 24,406 triangles
+  in two draws.
+- **On the skyline** (`CitySkyline.Windows`): the homes gathered a point a 16 m square, each lit from its seed's
+  `FarFrom` to its bedtime (`FarUntil`: 21 to 23.6 h, about one in twelve all night) by the material's `_Hour`
+  (`FarLights.shader`'s hours in `TEXCOORD1`; a lamp carries none). They take the far bar's triangles before the walls
+  while 0.6 of the plain buildings keep theirs (`WallsKept`). Rik: 198 window points beside its 75 lamps, 237 buildings
+  with walls (248 before).
+- `-no-windows` leaves the layer out near and on the skyline (before and after). `stand.mjs --hour <h> [--no-windows]`
+  times it at night (`-city-stand-hour`); `visit.mjs --at bone:13 --night <h>` takes Mawas from the sea at 1, 5 and
+  10 km at that hour, the sky held fair (`-city-visit-night`).
+- Seen (Mac, Editor and release build): Mawas at 19:30 has 97 of its 203 lit (half its households at the rib hall),
+  at 21:00 121, at midnight 70 (most of those embers); from the sea the laid city's houses a row of warm dots at
+  1 km, the skyline a band of lights at 5 and 10 km (196 window points beside its lamps). A build at 2560x1440 at
+  21:00 (`stand.mjs --hour 21`, one run each), off and on: the main street 31.2 and 31.1 ms, the sea 300 m off 36.6
+  and 36.6, the market 22.3 and 22.2. Pictures `unity/Builds/pictures/F53/` (not in git).
+
 ## Its frames and two players (C40, Mac builds)
 
 - **Measured by the build itself** (`CityWalk`, a measurer): `-city -city-stand` stands on the main street and 300 m off

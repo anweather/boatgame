@@ -3,10 +3,12 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
-// A visit to the nearest great city in the sailing world (C68, a measurer; tools/measure/city/visit.mjs): a game started with the island maker's islands on, aboard, and -city-visit <folder> carries the raft, the player aboard, to FarOff past the reach of the great city nearest home (NearestCity; or -city-visit-at <theme>:<seed>, the world's islands and sky put on that seed first, as the city's own scene does, so a city of another seed is laid in the sailing world: Mawas, bone:13), waits for its island to be made whole and weighs the game's memory there (CityWeighed.Memory); carries it to OffQuay off the quay's end, waits for the island to be raised and the city laid round it (CitiesInWorld), its people and its doors and furnished rooms made, says how long after its island was raised it was laid and weighs the city's meshes and the memory again; takes pictures from the sea 1 km and 300 m off the quay's end and from the quay (<folder>/*.png); in the second round stands the player on the quay and walks the city's route (CityWalk.RouteOf, as the city's own scene walks it); carries the raft back to FarOff, waits for the city to be let go with its island and weighs again, after a collection and the unused assets let go; three rounds (Rounds), the pictures and the walk only in the second (WalkedIn), so the first and third weigh a lay and a letting go alone and each return lays the city again. Each step a CITY VISIT line; the lay's long frames are the city's own CITY HITCH lines. Then the game quits. A game started with -sail-in <theme>:<seed> and -sail-in-measure <folder> (the Debug page's sailing in, CitiesInWorld) instead sails the boat the jump brought (CitiesInWorld.SailInBoat) in from where it was put, its helm put over so the way it makes over the water (its bow while slower than SailInTracks) points at the quay's end, its leeway allowed for (C71: steering the bow, the raft slid onto the beach beside the quay), and its sheet trimmed by the Autopilot, and says each SailInSays the metres left and the speed, and at the end the minutes of the game's clock to within SailInArrived of the quay's end, the slowest frame on the way and how the city was laid (CITY VISIT SAIL IN); pictures sail-in-start and sail-in-arrived; arrived, the boat laid alongside the quay (CityBoats.LayAtQuay: the last AshoreWithin metres or so are not sailed) and the player walked and jumped from it onto the quay's deck (sail-in-ashore, SAIL IN stepped onto the quay); with -sail-in-film a picture every SailInFilmEvery of the game's clock from the jump to the quay (<folder>/film/), for a film.
+// A visit to the nearest great city in the sailing world (C68, a measurer; tools/measure/city/visit.mjs): a game started with the island maker's islands on, aboard, and -city-visit <folder> carries the raft, the player aboard, to FarOff past the reach of the great city nearest home (NearestCity; or -city-visit-at <theme>:<seed>, the world's islands and sky put on that seed first, as the city's own scene does, so a city of another seed is laid in the sailing world: Mawas, bone:13), waits for its island to be made whole and weighs the game's memory there (CityWeighed.Memory); carries it to OffQuay off the quay's end, waits for the island to be raised and the city laid round it (CitiesInWorld), its people and its doors and furnished rooms made, says how long after its island was raised it was laid and weighs the city's meshes and the memory again; takes pictures from the sea 1 km and 300 m off the quay's end and from the quay (<folder>/*.png); in the second round stands the player on the quay and walks the city's route (CityWalk.RouteOf, as the city's own scene walks it); carries the raft back to FarOff, waits for the city to be let go with its island and weighs again, after a collection and the unused assets let go; three rounds (Rounds), the pictures and the walk only in the second (WalkedIn), so the first and third weigh a lay and a letting go alone and each return lays the city again. Each step a CITY VISIT line; the lay's long frames are the city's own CITY HITCH lines. Then the game quits. A game started with -sail-in <theme>:<seed> and -sail-in-measure <folder> (the Debug page's sailing in, CitiesInWorld) instead sails the boat the jump brought (CitiesInWorld.SailInBoat) in from where it was put, its helm put over so the way it makes over the water (its bow while slower than SailInTracks) points at the quay's end, its leeway allowed for (C71: steering the bow, the raft slid onto the beach beside the quay), and its sheet trimmed by the Autopilot, and says each SailInSays the metres left and the speed, and at the end the minutes of the game's clock to within SailInArrived of the quay's end, the slowest frame on the way and how the city was laid (CITY VISIT SAIL IN); pictures sail-in-start and sail-in-arrived; arrived, the boat laid alongside the quay (CityBoats.LayAtQuay: the last AshoreWithin metres or so are not sailed) and the player walked and jumped from it onto the quay's deck (sail-in-ashore, SAIL IN stepped onto the quay); with -sail-in-film a picture every SailInFilmEvery of the game's clock from the jump to the quay (<folder>/film/), for a film. With -city-visit-night <hour> (F53) the first round, once laid, holds the sky fair and takes the city from the sea at NightFrom (1, 5 and 10 km off its quay's end) at that hour, its windows and skyline said, and ends.
 public class CityVisit : MonoBehaviour
 {
-    public const string Flag = "-city-visit", AtFlag = "-city-visit-at";
+    public const string Flag = "-city-visit", AtFlag = "-city-visit-at", NightFlag = "-city-visit-night";
+    public const float FarSettle = 14f;
+    public static readonly float[] NightFrom = { 1000f, 5000f, 10000f };
     public const int Rounds = 3, WalkedIn = 2;
     public const float FarOff = 5000f, OffQuay = 150f, Settle = 6f, LayWithin = 180f, ReadyWithin = 240f, WalkWithin = 1500f, LetGoWithin = 90f, Eye = 4f;
 
@@ -323,6 +325,13 @@ public class CityVisit : MonoBehaviour
             var weight = CityWeighed.Of(city.transform);
             long laid = CityWeighed.Allocated;
             Say(string.Format(System.Globalization.CultureInfo.InvariantCulture, "round {0}, laid with its people ({1}) and its doors and rooms ({2}): its meshes {3}; {4}", round, CityFaces.People != null ? CityFaces.People.Said : "none", CityIndoorsShown.Instance != null ? CityIndoorsShown.Instance.Said : "none", weight, CityWeighed.Memory()));
+            if (Night(out float hour))
+            {
+                yield return NightPictures(city, seaward, hour);
+                Say("done");
+                Quit();
+                yield break;
+            }
             if (round == WalkedIn)
             {
                 yield return Pictures(city, seaward);
@@ -383,6 +392,49 @@ public class CityVisit : MonoBehaviour
             yield return Wait(1f);
             Say("picture " + name + ": " + file);
         }
+        s.TestLook(() => null);
+        s.Fly(false);
+    }
+
+    static bool Night(out float hour)
+    {
+        hour = 0f;
+        var args = System.Environment.GetCommandLineArgs();
+        int i = System.Array.IndexOf(args, NightFlag);
+        return i >= 0 && i + 1 < args.Length && float.TryParse(args[i + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out hour);
+    }
+
+    IEnumerator NightPictures(CityScene city, Vector3 seaward, float hour)
+    {
+        var s = Sailor.Mine;
+        var sky = Sky.Instance;
+        if (s == null || sky == null) yield break;
+        var fair = ViewWeather.Fair(2f, 0.2f);
+        var heldBefore = sky.held;
+        sky.held = (at, into) => fair.Hold(sky.seed, at, into);
+        float sea = Sea.Instance != null ? Sea.Instance.level : 0f;
+        var p = city.Plan;
+        var quayEnd = city.World(new Vector3(p.quayEnd.x, 0f, p.quayEnd.y));
+        var middle = city.World(new Vector3(p.centre.x, 0f, p.centre.y));
+        foreach (float off in NightFrom)
+        {
+            var eye = quayEnd + seaward * off + Vector3.up * (sea + Eye);
+            var at = middle + Vector3.up * (sea + 10f);
+            s.Fly(true);
+            var look = at - eye;
+            s.Strand(eye - Vector3.up * s.standHeight, Mathf.Atan2(look.x, look.z) * Mathf.Rad2Deg);
+            s.TestLook(() => at);
+            sky.ShiftHour(Mathf.Repeat(hour - sky.hour, 24f));
+            yield return Wait(off > 2500f ? FarSettle : Settle);
+            sky.ShiftHour(Mathf.Repeat(hour - sky.hour, 24f));
+            yield return Wait(0.5f);
+            string name = "night-" + (off / 1000f).ToString("0", System.Globalization.CultureInfo.InvariantCulture) + "km";
+            string file = Path.Combine(folder, name + ".png");
+            ScreenCapture.CaptureScreenshot(file);
+            yield return Wait(1f);
+            Say(string.Format(System.Globalization.CultureInfo.InvariantCulture, "picture {0} at {1:0.00} h: {2}; windows {3}; skyline {4}", name, sky.hour, file, CityWindowsShown.Instance != null ? CityWindowsShown.Instance.LitNow + " lit of " + CityWindowsShown.Instance.Buildings : "none", CitiesInWorld.Instance != null ? CitiesInWorld.Instance.SkylineSaid : "none"));
+        }
+        sky.held = heldBefore;
         s.TestLook(() => null);
         s.Fly(false);
     }
