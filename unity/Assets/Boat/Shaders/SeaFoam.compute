@@ -1,6 +1,7 @@
 // Foam that stays (SeaFoam.cs, D12): a square of sea round the view that remembers where crests have
 // broken. Each frame, foam is laid wherever the surface folds over itself now (the wave bank's
-// Jacobian, as the sea's shader works it out from the waves its mesh draws there, sharpened by the small waves' squeeze), and what was
+// Jacobian, as the sea's shader works it out from the waves its mesh draws there (SeaDisplace's sum, each wave's share in the
+// islands' lee worked out once a texel, and the waves the mesh does not draw there skipped), sharpened by the small waves' squeeze), and what was
 // there fades. So a whitecap leaves a patch that thins into lace behind the crest that made it.
 //
 // The square is in the water's resting places, not where the waves have carried it: foam rides the
@@ -27,14 +28,44 @@ float4 _SeaStreakB;
 float4 _Streaking;
 float4 _Drift;
 
+float FoldOf(float2 x0, float spacing)
+{
+    float2 world = x0 + _SeaOrigin.xy;
+    float shares[14];
+    shares[0] = 1.0;
+    shares[1] = SeaBendLee(0, world) * SeaBendLee(1, world) * SeaBendLee(2, world);
+    [unroll] for (int b = 0; b < 6; b++) shares[2 + b] = SeaBendBent(b / 2, (b & 1) == 0 ? 1.0 : -1.0, world);
+    [unroll] for (int t = 0; t < 3; t++) { float lee = SeaStormLee(t, world); shares[8 + 2 * t] = lee; shares[9 + 2 * t] = lee; }
+    float other = SeaSeamOther(world);
+    float jxx = 1, jzz = 1, jxz = 0;
+    for (int i = 0; i < _SeaWaveCount; i++)
+    {
+        float4 A = _SeaWaveSetA[i];
+        float fade = saturate((6.2831853 / A.z / spacing - 2.0) * 0.5);
+        if (fade <= 0.0) continue;
+        float4 B = _SeaWaveSetB[i];
+        float f = A.z * dot(A.xy, x0) - B.y;
+        float s = sin(f);
+        if (other > 0.0) { float c = cos(f); SeaSeamTurn(i, other, c, s); }
+        float qaks = B.x * A.w * fade * shares[min((int)(B.w + 0.5), 13)] * A.z * s;
+        jxx -= qaks * A.x * A.x;
+        jzz -= qaks * A.y * A.y;
+        jxz -= qaks * A.x * A.y;
+    }
+    float rough = SeaRough(world);
+    if (_SeaSurf.w > 0.5) rough *= lerp(1.0, SurfCalm(SeaBedAt(world), SurfHeight0(rough) * SurfLee(SeaShoreWayAt(world)) * SeaShelterAt(world)) * SeaShelterAt(world), _SeaBedShown);
+    jxx = 1.0 - rough * (1.0 - jxx);
+    jzz = 1.0 - rough * (1.0 - jzz);
+    jxz *= rough;
+    return jxx * jzz - jxz * jxz;
+}
+
 [numthreads(8, 8, 1)]
 void Step(uint3 id : SV_DispatchThreadID)
 {
     float2 x0 = _Window.xy + (id.xy + 0.5) * _Window.z;
     float spacing = max(_Window.z, SeaSpacing(x0));
-    float3 offset, normal;
-    float jacobian;
-    SeaDisplace(x0, spacing, offset, normal, jacobian);
+    float jacobian = FoldOf(x0, spacing);
     jacobian -= _Small.SampleLevel(sampler_LinearRepeat, x0 * _SmallAt.x + _SmallAt.yz, 1.5).a * _SmallAt.w * saturate(3.5 / spacing - 1.0);
     float fold = saturate((_Foaming.x - jacobian) / _Foaming.y);
 
