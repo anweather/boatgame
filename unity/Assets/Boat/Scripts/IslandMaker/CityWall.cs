@@ -14,8 +14,8 @@ public enum WallKind
 public sealed class WallStyle
 {
     public WallKind kind;
-    public string name, gate, pier, tower, turret;
-    public float high, thick, outer, outerDeep, clear, gateHigh, pierWide, postEvery, towerHigh, towerWide, turretHigh, turretWide;
+    public string name, gate, pier, tower, turret, watchtower;
+    public float high, thick, outer, outerDeep, clear, gateHigh, pierWide, postEvery, towerHigh, towerWide, turretHigh, turretWide, watchHigh, watchWide;
 
     public float Inner => thick * 0.5f;
 
@@ -92,6 +92,7 @@ public sealed class CityWall
     public readonly List<Vector2> piers = new();
     public readonly List<CityWallTower> towers = new();
     public readonly List<CityWallTower> turrets = new();
+    public readonly List<CityWallTower> watchtowers = new();
     public readonly List<(Vector2 at, string why)> inland = new();
     public readonly List<CityPlot> outside = new();
     public readonly List<CityArea> outsideAreas = new();
@@ -153,6 +154,7 @@ public static class CityWalls
     public const float PastNear = 60f, PastReach = 150f, PastLongest = 400f, PastFromEnd = 8f, PastRunClear = 1.5f, PastShoreCost = 8f;
     public const int PastTakeMost = 4;
     public const float TurretShare = 1.5f;
+    public const float WatchEvery = 150f, WatchClear = 40f, WatchSearch = 30f, WatchFallMost = 2f, WatchStreetClear = 1f, WatchSample = 1f, WatchStraight = 6f, WatchBend = 10f;
     public const float CliffBack = 2f, CliffBackMost = 12f;
     public const float MainClose = 10f, OutsideClear = 1f, FitMost = 6f, CutSlack = 1.5f, MainReach = 30f, MainShare = 0.25f, BeyondReach = 20f, HugSlack = 2f, HugShare = 0.5f, GateFromEnd = 20f, GateInReach = 40f, GateOut = 30f, GatePathReach = 150f, GateTurnCost = 200f, GateSteepCost = 500f;
     static readonly float[] LandwardTurns = { 0f, 30f, -30f };
@@ -163,6 +165,7 @@ public static class CityWalls
         high = BoneWall.RibTop, thick = BoneWall.Deep, clear = 4f, gateHigh = BoneWall.JawRise, pierWide = BoneWall.PierWide, postEvery = BoneWall.RibEvery,
         tower = BoneWall.TowerName, towerHigh = BoneWall.TowerHigh, towerWide = BoneWall.TowerWide,
         turret = BoneWall.TurretName, turretHigh = BoneWall.TurretHigh, turretWide = BoneWall.TurretWide,
+        watchtower = BoneWall.WatchtowerName, watchHigh = BoneWall.WatchHigh, watchWide = BoneWall.WatchWide,
     };
 
     public static readonly WallStyle Chalk = new WallStyle
@@ -254,7 +257,108 @@ public static class CityWalls
                 if (!wall.towers.Exists(t => t.run == run && t.atStart && !t.cliffTop) && !AtATurret(wall, run.line[0])) wall.piers.Add(run.line[0]);
                 if (!wall.towers.Exists(t => t.run == run && !t.atStart && !t.cliffTop) && !AtATurret(wall, run.line[run.line.Count - 1])) wall.piers.Add(run.line[run.line.Count - 1]);
             }
+        Watchtowers(shape, plan, wall);
         return wall;
+    }
+
+    static void Watchtowers(IslandShape shape, CityPlan plan, CityWall wall)
+    {
+        var style = wall.style;
+        if (style.watchtower == null) return;
+        float half = style.watchWide * 0.5f;
+        foreach (var run in wall.runs)
+        {
+            var at = new List<Vector2>();
+            var along = new List<float>();
+            var dir = new List<Vector2>();
+            var landward = new List<bool>();
+            int seg = 0;
+            float t0 = 0f;
+            foreach (var (a, b) in run.Segments())
+            {
+                float len = (b - a).magnitude;
+                bool land = !run.ToTheShore(seg++);
+                if (len < 1e-4f) continue;
+                int n = Mathf.Max(1, Mathf.CeilToInt(len / WatchSample));
+                for (int k = 0; k < n; k++)
+                {
+                    at.Add(Vector2.Lerp(a, b, (k + 0.5f) / n));
+                    along.Add(t0 + len * (k + 0.5f) / n);
+                    dir.Add((b - a) / len);
+                    landward.Add(land);
+                }
+                t0 += len;
+            }
+            float length = t0;
+            bool Strong(int i)
+            {
+                var p = at[i];
+                if (!run.closed && (along[i] < WatchClear + half || along[i] > length - WatchClear - half)) return true;
+                foreach (var g in wall.gates)
+                    if ((p - g.at).magnitude < g.width * 0.5f + style.pierWide + WatchClear + half) return true;
+                foreach (var t in wall.towers)
+                    if ((p - t.at).magnitude < t.wide * 0.5f + WatchClear + half) return true;
+                foreach (var t in wall.turrets)
+                    if ((p - t.at).magnitude < t.wide * 0.5f + WatchClear + half) return true;
+                return false;
+            }
+            bool Clear(int i)
+            {
+                if (!landward[i]) return false;
+                if (CityClear.OnAWay(plan, at[i], half + WatchStreetClear)) return false;
+                for (int j = i - 1; j >= 0 && along[i] - along[j] <= WatchStraight; j--)
+                    if (Vector2.Angle(dir[i], dir[j]) > WatchBend || !landward[j]) return false;
+                for (int j = i + 1; j < at.Count && along[j] - along[i] <= WatchStraight; j++)
+                    if (Vector2.Angle(dir[i], dir[j]) > WatchBend || !landward[j]) return false;
+                if (along[i] < WatchStraight && !run.closed || along[i] > length - WatchStraight && !run.closed) return false;
+                float lo = float.MaxValue, hi = float.MinValue;
+                for (int k = 0; k < 8; k++)
+                {
+                    float h = shape.Height(at[i] + IslandShape.Compass(k * 45f) * (half * 1.41f));
+                    lo = Mathf.Min(lo, h);
+                    hi = Mathf.Max(hi, h);
+                }
+                return hi - lo <= WatchFallMost;
+            }
+            var strong = new bool[at.Count];
+            for (int i = 0; i < at.Count; i++) strong[i] = Strong(i);
+            for (int a = 0; a < at.Count;)
+            {
+                if (strong[a]) { a++; continue; }
+                int b = a;
+                while (b < at.Count && !strong[b]) b++;
+                float from = along[a], to = along[b - 1], free = to - from;
+                int count = Mathf.Max(0, Mathf.RoundToInt((free + (WatchClear + half) * 2f) / WatchEvery) - 1);
+                for (int k = 1; k <= count; k++)
+                {
+                    float want = from + free * k / (count + 1);
+                    int best = -1;
+                    float bestOff = float.MaxValue;
+                    for (int i = a; i < b; i++)
+                    {
+                        float off = Mathf.Abs(along[i] - want);
+                        if (off <= WatchSearch && off < bestOff && Clear(i) && !wall.watchtowers.Exists(w => (w.at - at[i]).magnitude < WatchEvery * 0.5f))
+                        {
+                            bestOff = off;
+                            best = i;
+                        }
+                    }
+                    if (best < 0) continue;
+                    var p = at[best];
+                    float foot = shape.Height(p);
+                    for (int q = 0; q < 16; q++) foot = Mathf.Min(foot, shape.Height(p + IslandShape.Compass(q * 22.5f) * half));
+                    var n = new Vector2(dir[best].y, -dir[best].x);
+                    bool outIn = wall.Inside(p + n * 3f), inIn = wall.Inside(p - n * 3f);
+                    if (outIn != inIn ? outIn : Vector2.Dot(n, p - plan.market) < 0f) n = -n;
+                    wall.watchtowers.Add(new CityWallTower
+                    {
+                        at = p, facing = n, high = style.watchHigh, wide = style.watchWide, foot = foot, ground = shape.Height(p),
+                        stands = shape.GroundAt(p), run = run, fromEnd = run.closed ? -1f : Mathf.Min(along[best], length - along[best]),
+                    });
+                }
+                a = b;
+            }
+        }
     }
 
     static Dictionary<long, List<Built>> Line(IslandShape shape, CityPlan plan, CityWall wall, HashSet<object> beyond, float sea, out WallGrid grid, System.Func<Vector2, bool> outer = null)

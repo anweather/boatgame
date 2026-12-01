@@ -177,8 +177,8 @@ public static class WallTool
         var kept = CityThemes.All.ToDictionary(t => t.id, t => t.wall);
         if (before)
             foreach (var t in CityThemes.All) t.wall = null;
-        Console.WriteLine("| city | kind | homes | wall m | runs | gates | gates' widths (the roads through) | gates on the land side | the land gate's lane m | homes outside (plots, greens) | piers | towers | turrets (each: m from the water, carried m, where) | towers carried past outlying houses | outlying plots taken back in at their root | each tower: m from the water, carried m, its ground | towers on a cliff top (each: m over the sea, m back from the edge, m from the wall's end) | ends inland, why | m of wall along the waterfront, the quay or the yard | m of the landward part within 10 m of the water (the sea, its reach) | plots crossed | plots within its clear room | nearest plot m | crossings not at a gate | plots and greens outside | stubs enclosed | bearings on a ridge, a cliff | plan ms (settle), the wall's own (least of 3) | none because |");
-        Console.WriteLine("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|");
+        Console.WriteLine("| city | kind | homes | wall m | runs | gates | gates' widths (the roads through) | gates on the land side | the land gate's lane m | homes outside (plots, greens) | piers | towers | turrets (each: m from the water, carried m, where) | watchtowers (C87) | towers carried past outlying houses | outlying plots taken back in at their root | each tower: m from the water, carried m, its ground | towers on a cliff top (each: m over the sea, m back from the edge, m from the wall's end) | ends inland, why | m of wall along the waterfront, the quay or the yard | m of the landward part within 10 m of the water (the sea, its reach) | plots crossed | plots within its clear room | nearest plot m | crossings not at a gate | plots and greens outside | stubs enclosed | bearings on a ridge, a cliff | plan ms (settle), the wall's own (least of 3) | none because |");
+        Console.WriteLine("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|");
         foreach (var (seed, which) in chosen)
         {
             var clock = System.Diagnostics.Stopwatch.StartNew();
@@ -194,19 +194,39 @@ public static class WallTool
                 wallMs = Math.Min(wallMs, clock.Elapsed.TotalMilliseconds);
             }
             if (w == null || !w.Stands)
-                Console.WriteLine($"| {seed} {plan.theme.id} {plan.name} | {CityWalls.Of(plan.theme).name} | {plan.Houses} | 0 | 0 | 0 | | 0 | | 0 | 0 | 0 | 0 | | | 0 | | 0 | 0 | 0 | | 0 | 0 | 0 | | {ms:0}, the wall {wallMs:0} | {w?.none ?? "laid before C52"} |");
+                Console.WriteLine($"| {seed} {plan.theme.id} {plan.name} | {CityWalls.Of(plan.theme).name} | {plan.Houses} | 0 | 0 | 0 | | 0 | | 0 | 0 | 0 | 0 | 0 | | | 0 | | 0 | 0 | 0 | | 0 | 0 | 0 | | {ms:0}, the wall {wallMs:0} | {w?.none ?? "laid before C52"} |");
             else
             {
                 var (crossed, near, nearest) = Plots(plan);
                 float sea = CityShore.Line(shape, plan);
                 string towers = string.Join("; ", w.towers.Select(t => $"{t.fromWater:0.0}, {t.carried:0}, {t.stands.ToString().ToLowerInvariant()}{(t.terraces > 0 ? $", down {t.terraces} terraces" : "")}"));
                 string inland = string.Join("; ", w.inland.Select(i => i.why));
-                Console.WriteLine($"| {seed} {plan.theme.id} {plan.name} | {w.style.name} | {plan.Houses} | {w.Length:0} | {w.runs.Count} | {w.gates.Count} | {Gates(plan)} | {w.gates.Count(g => CityWalls.OnTheLandSide(w, g.at))} | {(w.landGate != null ? $"{w.landGate.Length:0}" : "-")} | {w.outside.Count(PlotsTool.Housing)} ({w.outside.Count}, {w.outsideAreas.Count}) | {w.piers.Count} | {w.towers.Count} | {w.turrets.Count}{string.Concat(w.turrets.Select(t => $"; {t.fromWater:0.0}, {t.carried:0}, ({t.at.x:0}, {t.at.y:0})"))} | {w.towers.Count(t => t.past) + w.turrets.Count(t => t.past)} | {w.backIn.Count} | {towers} | {(w.towers.Any(t => t.cliffTop) ? string.Join("; ", w.towers.Where(t => t.cliffTop).Select(t => $"{t.overSea:0}, {t.fromEdge:0.0}, {t.fromEnd:0}")) : "-")} | {(w.inland.Count == 0 ? "0" : $"{w.inland.Count}: {inland}")} | {AlongTheWaterfront(shape, plan, sea):0} | {LandwardShoreMetres(shape, w, 0f):0}, {LandwardShoreMetres(shape, w, sea):0} | {crossed} | {near} | {nearest:0.0} | {StrayCrossings(plan)} | {Outside(plan)} | {w.stubs} | {w.ridges}, {w.cliffs} | {ms:0}, the wall {wallMs:0} | |");
+                Console.WriteLine($"| {seed} {plan.theme.id} {plan.name} | {w.style.name} | {plan.Houses} | {w.Length:0} | {w.runs.Count} | {w.gates.Count} | {Gates(plan)} | {w.gates.Count(g => CityWalls.OnTheLandSide(w, g.at))} | {(w.landGate != null ? $"{w.landGate.Length:0}" : "-")} | {w.outside.Count(PlotsTool.Housing)} ({w.outside.Count}, {w.outsideAreas.Count}) | {w.piers.Count} | {w.towers.Count} | {w.turrets.Count}{string.Concat(w.turrets.Select(t => $"; {t.fromWater:0.0}, {t.carried:0}, ({t.at.x:0}, {t.at.y:0})"))} | {w.watchtowers.Count}{(w.watchtowers.Count > 0 ? $" (nearest a strong point's side or end {NearestStrong(w):0} m, apart {Apart(w)})" : "")} | {w.towers.Count(t => t.past) + w.turrets.Count(t => t.past)} | {w.backIn.Count} | {towers} | {(w.towers.Any(t => t.cliffTop) ? string.Join("; ", w.towers.Where(t => t.cliffTop).Select(t => $"{t.overSea:0}, {t.fromEdge:0.0}, {t.fromEnd:0}")) : "-")} | {(w.inland.Count == 0 ? "0" : $"{w.inland.Count}: {inland}")} | {AlongTheWaterfront(shape, plan, sea):0} | {LandwardShoreMetres(shape, w, 0f):0}, {LandwardShoreMetres(shape, w, sea):0} | {crossed} | {near} | {nearest:0.0} | {StrayCrossings(plan)} | {Outside(plan)} | {w.stubs} | {w.ridges}, {w.cliffs} | {ms:0}, the wall {wallMs:0} | |");
             }
             if (folder != null) Draw(shape, plan, Path.Combine(folder, $"{plan.theme.id}-seed{seed}-{tag}.png"));
         }
         foreach (var t in CityThemes.All) t.wall = kept[t.id];
         return 0;
+    }
+
+    public static float NearestStrong(CityWall w)
+    {
+        float best = float.MaxValue;
+        foreach (var t in w.watchtowers)
+        {
+            float half = t.wide * 0.5f;
+            if (t.fromEnd >= 0f) best = Mathf.Min(best, t.fromEnd - half);
+            foreach (var g in w.gates) best = Mathf.Min(best, (t.at - g.at).magnitude - g.width * 0.5f - w.style.pierWide - half);
+            foreach (var u in w.towers.Concat(w.turrets)) best = Mathf.Min(best, (t.at - u.at).magnitude - u.wide * 0.5f - half);
+        }
+        return best;
+    }
+
+    public static string Apart(CityWall w)
+    {
+        if (w.watchtowers.Count < 2) return "-";
+        var d = w.watchtowers.Select(t => w.watchtowers.Where(u => u != t).Min(u => (u.at - t.at).magnitude)).ToList();
+        return $"{d.Min():0} to {d.Max():0} m";
     }
 
     static int Kinds()
@@ -273,6 +293,11 @@ public static class WallTool
             foreach (var t in w.turrets)
             {
                 pic.Ring(t.at, t.wide * 0.5f + 5f, 1f, 0.55f, 0.05f);
+                pic.Spot(t.at, Mathf.CeilToInt(t.wide * 0.5f), 0.1f, 0.1f, 0.1f);
+            }
+            foreach (var t in w.watchtowers)
+            {
+                pic.Ring(t.at, t.wide * 0.5f + 4f, 0.1f, 0.75f, 1f);
                 pic.Spot(t.at, Mathf.CeilToInt(t.wide * 0.5f), 0.1f, 0.1f, 0.1f);
             }
             foreach (var (at, _) in w.inland) pic.Ring(at, 6f, 0.1f, 0.9f, 0.95f);

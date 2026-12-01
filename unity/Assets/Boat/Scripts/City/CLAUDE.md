@@ -480,6 +480,9 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   `BoneWall`'s "turret" at its `foot`, facing the land, the run stopping at its face (`CityFronts`, `TurretOf`); none
   in Mawas (Zel, Sagorith). Mawas's west run carried to the water past its outlying houses is drawn by the run, gate and
   tower already laid.
+- **Watchtowers (C87):** each of `plan.wall.watchtowers` is `BoneWall`'s "watchtower" at its
+  `foot`, its ladder side inward, the wall's stretches stopping at its pier's faces (`AtAWatchtower`); counted in
+  `Said()` with the towers and turrets.
 
 ## Made to be entered (C59, the user: "let's do that now before we get too far on chalk buildings")
 
