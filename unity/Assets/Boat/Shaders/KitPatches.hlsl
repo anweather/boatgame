@@ -1,4 +1,4 @@
-// The patches on the building kit's surfaces (X15): one thing's patches as a 3D texture in its own frame, a cell each 25 cm (Boats/PatchesShown writes it: r wetness, g scorched to charred to burnt through at its top, b burning, a a patch is there), looked up where the pixel lies: whether a patch is there from its own cell, its wetness, scorching, burning and burning through blended between cells and edged by a noise, so a char line runs ragged across a cell; a hole burnt through is cut away where its cell says something drawn lies past it (a = 160: a deck over a deck or room, a sail) and is otherwise a dark charred void (her lower deck over the hold, her hull, which are not drawn from inside, so never the sea or its bed); outside the box, or in a cell with no patch, the surface is as Lit made it. KitPassFragment is LitForwardPass.hlsl's LitPassFragment with ApplyKitPatches before the lighting, and a face drawn indoors lit as its room is (KitIndoors.hlsl, C66).
+// The patches on the building kit's surfaces (X15): one thing's patches as a 3D texture in its own frame, a cell each 25 cm (Boats/PatchesShown writes it: r wetness, g scorched to charred to burnt through at its top, b burning, a a patch is there), looked up where the pixel lies: whether a patch is there from its own cell, its wetness, scorching, burning and burning through blended between cells and edged by a noise, so a char line runs ragged across a cell; a broken hull patch (a = 240) is drawn, by the look _HoleLook picks (B375; 0 as before), as a jagged hole along the planks' grain with torn plank ends, its rim of fresh splintered wood and, seen through it, the plank's torn thickness and her dark wet hold (KitHole, drawn over the lit colour), never the sea; a hole burnt through is cut away where its cell says something drawn lies past it (a = 160: a deck over a deck or room, a sail) and is otherwise a dark charred void (her lower deck over the hold, her hull, which are not drawn from inside, so never the sea or its bed); outside the box, or in a cell with no patch, the surface is as Lit made it. KitPassFragment is LitForwardPass.hlsl's LitPassFragment with ApplyKitPatches before the lighting, and a face drawn indoors lit as its room is (KitIndoors.hlsl, C66).
 #ifndef BOAT_KIT_PATCHES_INCLUDED
 #define BOAT_KIT_PATCHES_INCLUDED
 
@@ -10,10 +10,25 @@ SAMPLER(sampler_linear_clamp);
 float4x4 _PatchWorldToBox;
 float _PatchOn;
 float _PatchFlicker;
+float4 _PatchCells;
+float _HoleLook;
 
 static const half3 KitScorched = half3(0.22, 0.13, 0.07);
 static const half3 KitCharred = half3(0.035, 0.03, 0.025);
 static const half3 KitFlame = half3(1.0, 0.36, 0.08);
+static const half3 KitTornWood = half3(0.62, 0.47, 0.3);
+static const half3 KitHoldWood = half3(0.16, 0.11, 0.07);
+
+struct KitHole
+{
+    half inside;
+    half3 color;
+};
+
+struct KitHoleShape
+{
+    float stagger, teeth, ragged, toSeams, rim, ribs, wet, deep;
+};
 
 float KitNoise(float3 p)
 {
@@ -21,7 +36,91 @@ float KitNoise(float3 p)
         + 0.25 * sin(dot(p, float3(-7.9, 6.1, 8.3)) + 2.0 * sin(dot(p, float3(3.1, 1.3, -2.9))));
 }
 
-void ApplyKitPatches(float3 positionWS, inout SurfaceData surface)
+float KitHash(float n)
+{
+    return frac(sin(n * 12.9898 + 4.1414) * 43758.5453);
+}
+
+KitHoleShape KitHoleShapeOf(float look)
+{
+    KitHoleShape k;
+    k.stagger = 1.1; k.teeth = 0.45; k.ragged = 0.08; k.toSeams = 0.75; k.rim = 0.45; k.ribs = 1.0; k.wet = 0.6; k.deep = 1.0;
+    if (look > 1.5 && look < 2.5)
+    {
+        k.stagger = 0.0; k.teeth = 0.0; k.ragged = 0.32; k.toSeams = 0.0; k.rim = 0.12; k.ribs = 0.0; k.wet = 0.25; k.deep = 0.0;
+    }
+    else if (look > 2.5 && look < 3.5)
+    {
+        k.stagger = 2.4; k.teeth = 0.9; k.ragged = 0.05; k.toSeams = 0.9; k.rim = 0.3; k.ribs = 0.0; k.wet = 1.0; k.deep = 1.0;
+    }
+    else if (look > 3.5)
+    {
+        k.stagger = 0.8; k.teeth = 0.25; k.ragged = 0.1; k.toSeams = 0.6; k.rim = 0.3; k.ribs = 1.0; k.wet = 0.6; k.deep = 1.0;
+    }
+    return k;
+}
+
+float3 KitCellAt(float3 positionWS)
+{
+    return mul(_PatchWorldToBox, float4(positionWS, 1.0)).xyz * _PatchCells.xyz;
+}
+
+float KitBrokenAt(float3 cell)
+{
+    return SAMPLE_TEXTURE3D_LOD(_PatchTex, sampler_linear_clamp, cell / _PatchCells.xyz, 0).g;
+}
+
+float KitHoleIn(float3 cell, KitHoleShape k)
+{
+    float course = 1.2;
+    float row = floor(cell.y / course);
+    float fibre = floor(cell.y / course * 5.0);
+    float fore = KitHash(row * 1.37) * k.stagger + KitHash(fibre * 3.11 + 0.7) * k.teeth;
+    float aft = KitHash(row * 2.71 + 0.3) * k.stagger + KitHash(fibre * 1.93 + 0.2) * k.teeth;
+    float y = lerp(cell.y, (row + 0.5) * course, k.toSeams);
+    float3 at = float3(cell.x, y, cell.z);
+    float broken = KitBrokenAt(at);
+    [unroll] for (int s = 1; s <= 3; s++)
+    {
+        broken = max(broken, KitBrokenAt(at + float3(0, 0, min((float)s, fore))));
+        broken = max(broken, KitBrokenAt(at - float3(0, 0, min((float)s, aft))));
+    }
+    return broken - 0.5 - (KitNoise(cell * 1.7) - 0.5) * k.ragged;
+}
+
+bool KitTornNear(float3 cell)
+{
+    half a = SAMPLE_TEXTURE3D_LOD(_PatchTex, sampler_point_clamp, cell / _PatchCells.xyz, 0).a * 255.0;
+    return a > 236.0 && a < 252.0;
+}
+
+void KitTornHole(float3 positionWS, float3 normalWS, float3 cell, inout SurfaceData surface, inout KitHole hole)
+{
+    KitHoleShape k = KitHoleShapeOf(_HoleLook);
+    float m = KitHoleIn(cell, k);
+    float soft = 0.05;
+    float reach = min(k.rim * (0.25 + 1.1 * KitNoise(cell * float3(0.9, 1.7, 0.45))), 0.4);
+    float rim = smoothstep(-reach, -reach * 0.5, m) * (1.0 - smoothstep(-soft, soft, m));
+    float fibres = 0.5 + 0.5 * sin(cell.y * 31.0 + 7.0 * KitNoise(cell * float3(1.0, 2.3, 0.6)));
+    float splinters = smoothstep(0.3, 0.8, fibres);
+    surface.albedo = lerp(surface.albedo, KitTornWood * (0.7 + 0.4 * fibres), rim * (0.05 + 0.8 * splinters));
+    surface.smoothness *= 1.0 - rim;
+    float open = smoothstep(-soft, soft, m - (splinters - 0.5) * 0.12 * k.teeth);
+    if (open <= 0.0) return;
+    float3 toEye = normalize(positionWS - _WorldSpaceCameraPos);
+    float facing = max(dot(toEye, -normalWS), 0.2);
+    float wall = (1.0 - smoothstep(0.0, 0.12, m)) * step(0.5, k.deep);
+    float3 deepCell = KitCellAt(positionWS + toEye * (0.32 / facing));
+    float rib = k.ribs * step(frac(deepCell.z / 3.4), 0.3);
+    float glint = pow(saturate(KitNoise(float3(cell.x, cell.y * 0.6, cell.z * 1.4) + _PatchFlicker * 0.25)), 6.0) * k.wet;
+    float spill = saturate(1.0 - m * 2.5);
+    half3 inside = KitHoldWood * lerp(0.06, 0.3, rib) * (0.6 + spill) + glint * 0.05;
+    half3 torn = KitTornWood * half3(0.42, 0.3, 0.22) * (0.6 + 0.5 * fibres);
+    hole.color = lerp(inside, torn, wall * k.deep);
+    hole.inside = open;
+}
+
+void ApplyKitPatches(float3 positionWS, float3 normalWS, inout SurfaceData surface, inout KitHole opening)
 {
     if (_PatchOn < 0.5) return;
     float3 uvw = mul(_PatchWorldToBox, float4(positionWS, 1.0)).xyz;
@@ -31,6 +130,13 @@ void ApplyKitPatches(float3 positionWS, inout SurfaceData surface)
     bool opens = there < 0.85;
     half3 soft = SAMPLE_TEXTURE3D_LOD(_PatchTex, sampler_linear_clamp, uvw, 0).rgb;
     half wet = soft.r, burnt = soft.g, burning = soft.b;
+    if (_HoleLook > 0.5 && KitTornNear(uvw * _PatchCells.xyz))
+    {
+        surface.albedo *= lerp(1.0, 0.36, wet);
+        surface.smoothness = lerp(surface.smoothness, 0.78, wet * 0.9);
+        KitTornHole(positionWS, normalize(normalWS), uvw * _PatchCells.xyz, surface, opening);
+        return;
+    }
     half grainOfWood = dot(surface.albedo, half3(0.3, 0.59, 0.11));
     float edge = KitNoise(positionWS * 4.0) * 0.6 + KitNoise(positionWS * 11.0) * 0.4;
     float hole = smoothstep(0.02, 0.0, 0.96 - burnt + (edge - 0.5) * 0.12);
@@ -76,7 +182,8 @@ void KitPassFragment(
 
     SurfaceData surfaceData;
     InitializeStandardLitSurfaceData(input.uv, surfaceData);
-    ApplyKitPatches(input.positionWS, surfaceData);
+    KitHole hole = (KitHole)0;
+    ApplyKitPatches(input.positionWS, input.normalWS, surfaceData, hole);
 
 #ifdef LOD_FADE_CROSSFADE
     LODFadeCrossFade(input.positionCS);
@@ -98,6 +205,7 @@ void KitPassFragment(
 
     half4 color = UniversalFragmentPBR(inputData, surfaceData);
     color.rgb += surfaceData.albedo * indoorLit;
+    color.rgb = lerp(color.rgb, hole.color * max(dot(SampleSH(inputData.normalWS), half3(0.3, 0.59, 0.11)), 0.02), hole.inside);
     color.rgb = MixFog(color.rgb, inputData.fogCoord);
     color.a = OutputAlpha(color.a, IsSurfaceTypeTransparent(_Surface));
 
