@@ -1,4 +1,4 @@
-# Meteor: a meteor, a rogue wave and a lightning bolt cast in play (D41, X23, X24)
+# Meteor: a meteor, a rogue wave, a lightning bolt and an iceberg cast in play (D41, X23, X24, X25)
 
 The module `meteor` (`tools/work/modules.txt`): the Unity side of the strike (`../Strike/`, plain sums, D41). It
 uses the strike, the sea, the land and the boats, and nothing uses it: nothing of it runs until the first cast
@@ -119,6 +119,37 @@ this folder, the way the dock's bell is struck: look and close a hand.
   joiner's bolt takes her main mast, the host's her soaked fore mast, the joiner's the water; both copies log the same
   bolts and patches).
 
+## The iceberg (X25, `docs/design/spells/iceberg.md`)
+
+- **The sums** (`Iceberg.cs`, plain, in this module since it takes its shape from `Seeded`, which the strike module may
+  not use; `core/Tests/IcebergTests.cs` in `core/Tests.Chemistry`): `Iceberg.Of(cast, rules, tps)`: where it rises (the
+  aim, up to `reach` 150 m), its long way, its 5 to 7 lumps (`BergLump`: place, half length and width, top, keel,
+  which of the 3 pieces) and its spur's side, all from `Seeded.Berg` on the aim to the metre (so the outline a caster
+  sees is the berg that rises); `Outline`, `Covers`, `ClearOfAll`, `OnLand` (refused within `clearOf` 15 m of a boat or
+  swimmer, or on land); its drift (`Blow` a leg of wind from a tick, to the millimetre a second; `At(tick, depth)`:
+  steps of `DriftStepTicks` (10 s), each at `driftShare` of the last leg's wind, to the millimetre; aground for good where
+  its middle or waterline has less water than its keel; a leg heard late redoes the steps after it); its life
+  (`RiseShare`, `Cracking`, `Calved`, `SinkShare`, `Gone`, `CalveAt` for the fourth at once); `BrokenPatches` (a strike's
+  leak over one broken patch's, rounded, none under half); `ThrowsDown`. Numbers: `strikes.json`'s `iceberg` block.
+- **Unity:** `Icebergs` (the one MonoBehaviour: casts, the refusal, the keeper's check and wind legs, the rise's glow,
+  groan, splashes and ring, the cracking and calving rings, the strike's harm and the thrown check; `ICEBERG` log
+  lines), `IcebergBody` (one berg: its pieces, levels, colliders on a kinematic body moved each physics step, heave
+  and tilt from nine sea heights, the calving's parting and sinking, the growlers), `IcebergShape` (the meshes: whole
+  within 300 m, plain to 600 m, a box a lump past that; the convex hulls; the ice's three paints, the cracks darkening
+  from `cracksFrom`).
+- **Striking it** (on the keeper, `Icebergs.Struck` from the body's collision): the closing speed along the contact's
+  normal, `Bilge.HoledBy` of it, laid on the ship's hull patches nearest the contact as broken ones (X24's state, which
+  `BoatFire` turns into the leak); a boat with no patches counts it with a fight's holes (`Bilge.Fought`, capped). The
+  ice's physics material bounces at `bounce` 0.3. Each peer's own player standing on a deck that loses `throwsDownOver`
+  (2 m/s) of its speed within half a second near a berg is thrown down for 4 s (`Shocked.Knock`).
+- **Casting:** the iceberg charm (a white stone; its outline the berg's waterline, grey and refused near a boat, a
+  swimmer or land), or `Icebergs.Here.Cast(from, aim)`. Playing together: the caster sends `Charm(Iceberg, ...,
+  CastSent)`, the keeper checks and sends it `Risen` or `Refused`, then a `Leg` a minute (the wind in `from`, the berg's
+  cast tick in the boat id). Not saved; one who joins later does not get the live bergs yet.
+- **Checks:** `dotnet test core/Tests.Chemistry --filter IcebergTests`; `node tools/measure/meteor/iceberg.mjs [--film
+  <folder>]` (the rise, its size against the ship's, its levels and drift, the ship onto its spur at 3 and 8 knots, the
+  charm, the calving); `node tools/make/net.mjs <folder> 150 local iceberg` (`Net/NetIcebergTest`).
+
 ## The charm shelf (X22)
 
 The user, 2026-11-30: "Let's just create a charm shelf. You pull something off it and you get a copy of the charm.
@@ -135,15 +166,15 @@ add more spells via charms." Where: "Home. Then boat. Raft doesn't get one. It g
   planks on two legs, a peg for each charm kind (`CharmShelfPlan.Kinds`: the meteor, the big wave, the lightning strike,
   the iceberg), and above each peg its **symbol** in plain painted shapes that read from a few metres
   (`CharmShelfPlan.Symbol`: a fireball with its tail; a curling wave with foam; a zigzag bolt; a white peak over a
-  sea line), no textures. The meteor's, the wave's and the lightning's pegs hold a charm now (`CharmHands.Gives`; X23 the wave's:
+  sea line), no textures. All four pegs hold a charm now (`CharmHands.Gives`; X23 the wave's:
   `SpellCharm` with the kind "wave", a blue stone, its ring the rogue's focus; X24 the lightning's, "lightning", a pale
-  yellow stone, its ring the striking distance); the iceberg's stands ready, empty, and a hand closed on it gets nothing
-  (a `CHARM ... coming` log line), until its spell is a task of its own.
+  yellow stone, its ring the striking distance; X25 the iceberg's, "iceberg", a white stone, its ring the berg's waterline). A kind
+  with no copy would get nothing (a `CHARM ... coming` log line).
 - **Taking:** `CharmHands` (one a session, run before the charms each frame) finds the shelf slot or lying charm
   nearest the look within arm's reach plus 0.6 m and 12 degrees, and gives a free hand that closes a copy, or the
   lying charm. A hand takes one thing a close: while a shelf or a lying charm is looked at, the other hand's close
   takes, it does not cast. `CHARM` log lines.
-- **Adding a charm:** the iceberg already has its peg and symbols; making one give a charm is
+- **Adding a charm:** making a peg give a charm is
   its look in `CharmHands.Stone`, its copy in `CharmHands.Copy` (a MonoBehaviour that is an `ICharm`, made in a hand,
   as `SpellCharm.InHand(hand, kind)`) and its name in `CharmHands.Gives`. A fifth kind is a name in `CharmShelfPlan.Kinds` and
   its marks in `CharmShelfPlan.Symbol` too (the board's pegs are spaced by the count; `CharmShelfTests` hold that they

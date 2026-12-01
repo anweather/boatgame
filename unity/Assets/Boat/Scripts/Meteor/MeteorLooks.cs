@@ -53,7 +53,18 @@ public static class MeteorLooks
         }
     }
 
-    static Material boltCharm, darkCloud, elmo;
+    static Material boltCharm, bergCharm, darkCloud, elmo;
+
+    public static Material BergCharmMaterial
+    {
+        get
+        {
+            if (bergCharm != null) return bergCharm;
+            bergCharm = new Material(Flame) { name = "Iceberg charm", hideFlags = HideFlags.DontSave };
+            bergCharm.SetColor("_Tint", new Color(0.8f, 0.95f, 1f, 1f));
+            return bergCharm;
+        }
+    }
 
     static Material DarkCloud
     {

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
-// The meteors and the rogue waves in play (D41, X23): made the first time one is cast (Meteors.Here), so nothing of it runs in a game where none is. A cast (Cast, or CastAtLook from the eyes, D7: where the look meets the sea or the ground) falls for the spell's fall (MeteorFall, seen: D24) and lands as MeteorPlay resolves it against what lies there now (MeteorTargets): into the sea a splash, steam and a ring wave the hulls ride (SeaHeightSources); onto a boat the blow on her hull at its point and a smaller ring; on land the burst alone, the chemistry cells' CellsCast waiting until the cells are in play. The heat goes to NoPatchesYet until D38's patches. Playing together (D19) a cast goes to every peer (Shared.Send.Charm) and each draws its fall; the keeper, the domain's wave master, alone resolves it and sends what it landed on and the boat's id, from which every other peer rebuilds the same strike (MeteorPlay.Rebuilt); the blow is the keeper's, who runs the boats. A rogue wave (CastWave, X23) is a wave group raised on the sea from the cast alone (RogueWave): every peer that hears the cast raises the same one, none raised with its focus on land; where its crest breaks at the ship's gunwale it throws spray up there on every peer (the rules' deckSpray, by how hard it breaks) and, on the keeper, comes aboard and soaks her patches round it, putting out what burns there (CrestAboard, PatchWeather.Crest). Playing together every charm's cast is one message, Shared.Send.Charm(kind, ...); a lightning charm's is Lightnings' (X24). METEOR and ROGUE lines in the log.
+// The meteors and the rogue waves in play (D41, X23): made the first time one is cast (Meteors.Here), so nothing of it runs in a game where none is. A cast (Cast, or CastAtLook from the eyes, D7: where the look meets the sea or the ground) falls for the spell's fall (MeteorFall, seen: D24) and lands as MeteorPlay resolves it against what lies there now (MeteorTargets): into the sea a splash, steam and a ring wave the hulls ride (SeaHeightSources); onto a boat the blow on her hull at its point and a smaller ring; on land the burst alone, the chemistry cells' CellsCast waiting until the cells are in play. The heat goes to NoPatchesYet until D38's patches. Playing together (D19) a cast goes to every peer (Shared.Send.Charm) and each draws its fall; the keeper, the domain's wave master, alone resolves it and sends what it landed on and the boat's id, from which every other peer rebuilds the same strike (MeteorPlay.Rebuilt); the blow is the keeper's, who runs the boats. A rogue wave (CastWave, X23) is a wave group raised on the sea from the cast alone (RogueWave): every peer that hears the cast raises the same one, none raised with its focus on land; where its crest breaks at the ship's gunwale it throws spray up there on every peer (the rules' deckSpray, by how hard it breaks) and, on the keeper, comes aboard and soaks her patches round it, putting out what burns there (CrestAboard, PatchWeather.Crest). Playing together every charm's cast is one message, Shared.Send.Charm(kind, ...); a lightning charm's is Lightnings' (X24), an iceberg charm's Icebergs' (X25). METEOR and ROGUE lines in the log.
 public class Meteors : MonoBehaviour
 {
     public static Meteors Instance { get; private set; }
@@ -94,6 +94,11 @@ public class Meteors : MonoBehaviour
         if (kind == CharmKind.Lightning)
         {
             Lightnings.Heard(from, aim, tick, on, boat);
+            return;
+        }
+        if (kind == CharmKind.Iceberg)
+        {
+            Icebergs.Heard(from, aim, tick, on, boat);
             return;
         }
         if (kind != CharmKind.Meteor) return;

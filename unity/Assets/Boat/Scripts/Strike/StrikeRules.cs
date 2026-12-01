@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 
-// The numbers of a meteor's strike past the chemistry cells (D41) and of the rogue wave (X23, rogue: its reach, its group's length, peak height, start, depth, sector and its tapered sides, focus, fade, rise, end, the steepness it breaks over and the depth, as a share of its length, under which the shallows take it down; how near the focus its crests bend from the way in to the way out; its front's share of a wave length, the steep face from its crest down to the trough ahead (X23's steeper wall: 0.5 is a plain swell); and its break on a deck: the water a metre of gunwale facing it takes in a second, how far over a gunwale it comes, its surge's share of its crests' speed and how high its spray is thrown; wave.shallowShare the same for the meteor's ring) and of the lightning (X24, lightning: its reach, the ticks it gathers, its striking distance and how far over the sea a thing must stand to take it, the water's knock-down and jolt, how high on a mast throws one down, the side flash at its foot, and how long a jolt holds the hands open), read from strikes.json beside the chemistry rules (StreamingAssets/Chemistry): how far a cast reaches, the burst's heat and blow on a boat's patches, the splash, the steam and the ring wave in the sea (a smaller ring from a boat struck, boatShare of a sea hit's height). Every number is the file's: one missing, one the rules do not know, or one out of its range is a fault. The meteor's own numbers (its radius, power, push and fall) are the spell's, in the chemistry rules (StrikeSpell).
+// The numbers of a meteor's strike past the chemistry cells (D41) and of the rogue wave (X23, rogue: its reach, its group's length, peak height, start, depth, sector and its tapered sides, focus, fade, rise, end, the steepness it breaks over and the depth, as a share of its length, under which the shallows take it down; how near the focus its crests bend from the way in to the way out; its front's share of a wave length, the steep face from its crest down to the trough ahead (X23's steeper wall: 0.5 is a plain swell); and its break on a deck: the water a metre of gunwale facing it takes in a second, how far over a gunwale it comes, its surge's share of its crests' speed and how high its spray is thrown; wave.shallowShare the same for the meteor's ring) and of the lightning (X24, lightning: its reach, the ticks it gathers, its striking distance and how far over the sea a thing must stand to take it, the water's knock-down and jolt, how high on a mast throws one down, the side flash at its foot, and how long a jolt holds the hands open) and of the iceberg (X25, iceberg: its reach, its waterline's length and width, its top over the sea and keel under it, its spur's depth and reach, its rise, how far clear of a boat or swimmer it must rise, its drift's share of the wind, how long it lasts and when it cracks, how long its pieces take to sink and how many, its growlers and how far off, its rise's ring and its calving's, how much of a boat's closing speed she comes off it with, the speed lost that throws down those standing, and how many bergs at once), read from strikes.json beside the chemistry rules (StreamingAssets/Chemistry): how far a cast reaches, the burst's heat and blow on a boat's patches, the splash, the steam and the ring wave in the sea (a smaller ring from a boat struck, boatShare of a sea hit's height). Every number is the file's: one missing, one the rules do not know, or one out of its range is a fault. The meteor's own numbers (its radius, power, push and fall) are the spell's, in the chemistry rules (StrikeSpell).
 public sealed class StrikeRules
 {
     public const string FileName = "strikes.json";
@@ -54,6 +54,28 @@ public sealed class StrikeRules
     public double LightningThrowsDownOver { get; private set; }
     public double LightningSideFlash { get; private set; }
     public double LightningJoltSeconds { get; private set; }
+    public double IcebergReach { get; private set; }
+    public double IcebergLength { get; private set; }
+    public double IcebergWidth { get; private set; }
+    public double IcebergTop { get; private set; }
+    public double IcebergKeel { get; private set; }
+    public double IcebergSpurDepth { get; private set; }
+    public double IcebergSpurReach { get; private set; }
+    public double IcebergRiseSeconds { get; private set; }
+    public double IcebergClearOf { get; private set; }
+    public double IcebergDriftShare { get; private set; }
+    public double IcebergLastsSeconds { get; private set; }
+    public double IcebergCracksFrom { get; private set; }
+    public double IcebergSinkSeconds { get; private set; }
+    public double IcebergPieces { get; private set; }
+    public double IcebergGrowlers { get; private set; }
+    public double IcebergGrowlersWithin { get; private set; }
+    public double IcebergRingHeight { get; private set; }
+    public double IcebergRingLength { get; private set; }
+    public double IcebergCalveHeight { get; private set; }
+    public double IcebergBounce { get; private set; }
+    public double IcebergThrowsDownOver { get; private set; }
+    public double IcebergMost { get; private set; }
 
     sealed class Row
     {
@@ -111,6 +133,28 @@ public sealed class StrikeRules
         new Row { Path = "lightning.throwsDownOver", Least = 0, Most = 100, Put = (r, v) => r.LightningThrowsDownOver = v },
         new Row { Path = "lightning.sideFlash", Least = 0, Most = 100, Put = (r, v) => r.LightningSideFlash = v },
         new Row { Path = "lightning.joltSeconds", Least = 0, Most = 60, Put = (r, v) => r.LightningJoltSeconds = v },
+        new Row { Path = "iceberg.reach", Least = 1, Most = 10000, Put = (r, v) => r.IcebergReach = v },
+        new Row { Path = "iceberg.length", Least = 1, Most = 2000, Put = (r, v) => r.IcebergLength = v },
+        new Row { Path = "iceberg.width", Least = 1, Most = 2000, Put = (r, v) => r.IcebergWidth = v },
+        new Row { Path = "iceberg.top", Least = 0.5, Most = 500, Put = (r, v) => r.IcebergTop = v },
+        new Row { Path = "iceberg.keel", Least = 0.5, Most = 1000, Put = (r, v) => r.IcebergKeel = v },
+        new Row { Path = "iceberg.spurDepth", Least = 0, Most = 50, Put = (r, v) => r.IcebergSpurDepth = v },
+        new Row { Path = "iceberg.spurReach", Least = 0, Most = 200, Put = (r, v) => r.IcebergSpurReach = v },
+        new Row { Path = "iceberg.riseSeconds", Least = 0, Most = 600, Put = (r, v) => r.IcebergRiseSeconds = v },
+        new Row { Path = "iceberg.clearOf", Least = 0, Most = 1000, Put = (r, v) => r.IcebergClearOf = v },
+        new Row { Path = "iceberg.driftShare", Least = 0, Most = 1, Put = (r, v) => r.IcebergDriftShare = v },
+        new Row { Path = "iceberg.lastsSeconds", Least = 1, Most = 36000, Put = (r, v) => r.IcebergLastsSeconds = v },
+        new Row { Path = "iceberg.cracksFrom", Least = 0, Most = 36000, Put = (r, v) => r.IcebergCracksFrom = v },
+        new Row { Path = "iceberg.sinkSeconds", Least = 0.1, Most = 3600, Put = (r, v) => r.IcebergSinkSeconds = v },
+        new Row { Path = "iceberg.pieces", Least = 1, Most = 12, Put = (r, v) => r.IcebergPieces = Math.Round(v) },
+        new Row { Path = "iceberg.growlers", Least = 0, Most = 200, Put = (r, v) => r.IcebergGrowlers = Math.Round(v) },
+        new Row { Path = "iceberg.growlersWithin", Least = 0, Most = 2000, Put = (r, v) => r.IcebergGrowlersWithin = v },
+        new Row { Path = "iceberg.ringHeight", Least = 0, Most = 100, Put = (r, v) => r.IcebergRingHeight = v },
+        new Row { Path = "iceberg.ringLength", Least = 0.5, Most = 1000, Put = (r, v) => r.IcebergRingLength = v },
+        new Row { Path = "iceberg.calveHeight", Least = 0, Most = 100, Put = (r, v) => r.IcebergCalveHeight = v },
+        new Row { Path = "iceberg.bounce", Least = 0, Most = 1, Put = (r, v) => r.IcebergBounce = v },
+        new Row { Path = "iceberg.throwsDownOver", Least = 0, Most = 100, Put = (r, v) => r.IcebergThrowsDownOver = v },
+        new Row { Path = "iceberg.most", Least = 1, Most = 50, Put = (r, v) => r.IcebergMost = Math.Round(v) },
     };
 
     public static IEnumerable<string> Names

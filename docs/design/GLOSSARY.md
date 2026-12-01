@@ -479,8 +479,8 @@ and the sailing word follows once in brackets.
 : A board on two legs with a peg for each charm there is and the charm's **symbol** above its peg, painted shapes
   that read from a few metres (X22; the user, 2026-11-30: "You pull something off it and you get a copy of the charm"):
   looked at within reach, a free hand closing on a peg takes its own copy and the peg keeps its own, so every player
-  can hold one. Four pegs: the meteor's, and the big wave's, the lightning strike's and the iceberg's, empty until
-  their spells come. One stands at home by the village's dock's foot and one in the ship's cabin; none on the raft or
+  can hold one. Four pegs: the meteor's, the big wave's, the lightning strike's and the iceberg's, each giving its
+  charm. One stands at home by the village's dock's foot and one in the ship's cabin; none on the raft or
   the canoe. A charm let go fades after a while, or sinks in the sea: the shelf has more.
 
 **Chemistry rules** (the spell chemistry's), **chemistry cell** and **material kind**
@@ -1013,10 +1013,12 @@ and the sailing word follows once in brackets.
 : The speed at which a hull starts climbing its own bow wave and the drag
   soars. A longer hull has a higher one.
 
-**Iceberg**, its **spur** and **growlers** (proposed, X25, `spells/iceberg.md`)
-: A berg of ice raised by a charm: three times the ship's length, drifting down the wind, struck as rock. Its **spur**
-  is a shelf of ice just under the surface on one side, which the ship strikes and small boats float over; its
-  **growlers** are lumps of ice round it that knock on a hull and harm nothing.
+**Iceberg**, its **spur** and **growlers** (X25, `spells/iceberg.md`)
+: A berg of ice raised by the **iceberg charm**: 84 m long and 40 m across at its waterline (three times the ship's
+  length), 24 m over the sea and 40 m under it, rising in 8 s where its white outline lay, drifting down the wind at a
+  fiftieth of its speed, struck as rock (a hull holed by the speed it strikes at), cracking at 15 minutes and calving
+  and sinking at 20. Its **spur** is a shelf of ice 1.5 m under the surface on one side, which the ship strikes and
+  small boats float over; its **growlers** are lumps of ice 1 to 3 m round it, downwind, which harm nothing.
 
 **Island cache**
 : Made islands kept on disk (T124, `IslandsKept`): an island shaped and settled, with its city's plan, is fixed by its

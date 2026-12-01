@@ -29,6 +29,7 @@
     <BoatTest Include="$(CoreTests)CharmShelfTests.cs" Project="chemistry" Why="the charm shelf is the meteor module's, whose plain code the chemistry project compiles" />
     <BoatTest Include="$(CoreTests)RogueWaveTests.cs" Project="chemistry" Why="the rogue wave is the strike module's wave group, read from the strike rules beside the meteor's" />
     <BoatTest Include="$(CoreTests)LightningStrikeTests.cs" Project="chemistry" Why="the lightning charm's bolt is the strike module's, read from the strike rules beside the meteor's, its knock-down held to the chemistry core's conduct flood" />
+    <BoatTest Include="$(CoreTests)IcebergTests.cs" Project="chemistry" Why="the iceberg charm's berg is the meteor module's plain sums, read from the strike rules beside the meteor's and the lightning's" />
     <BoatTest Include="$(EditorTests)BeachPlantTests.cs" Project="landplan" />
     <BoatTest Include="$(EditorTests)ForestIslandTests.cs" Project="landplan" />
     <BoatTest Include="$(CoreTests)ForestKindsTests.cs" Project="landplan" />

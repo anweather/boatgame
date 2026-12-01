@@ -1,7 +1,7 @@
 # Big spells from charms: the rogue wave, the lightning and the iceberg (X23, X24, X25)
 
 The user, 2026-11-30 (dictated): "really big spells that we can play with the charms" (`docs/work/RULINGS.md`, "Three
-big spell charms, each a design first"). Three designs, each shown to the user before it is built (the rogue wave's answers are in `rogue-wave.md`, "Decided"; X23 built it; the lightning's in `lightning.md`, "Decided"; X24 built it):
+big spell charms, each a design first"). Three designs, each shown to the user before it is built (the rogue wave's answers are in `rogue-wave.md`, "Decided"; X23 built it; the lightning's in `lightning.md`, "Decided"; X24 built it; the iceberg's in `iceberg.md`, "Decided"; X25 built it):
 
 | Spell | Task | Design | In a line |
 |---|---|---|---|

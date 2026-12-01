@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// A spell's charm (D41, X23, X24; D7: what a hand holds decides what it does, no new button): the meteor's, the big wave's or the lightning's, a small glowing stone (orange, blue or pale yellow), a copy taken off a charm shelf into a hand (CharmHands, X22), each player her own. It stays in that hand while the hand is held, seated in its palm under the fingers (ILandCrew.Palm: the body's own hand, so it moves as the hand does); opening the hand lays it under the hand on a deck or the ground, where it can be taken again and fades after a while, or over the water lets it sink, gone (CharmShelfPlan). Holding it, the place where the look meets the sea or the ground shows as a ring (MeteorAim; past the spell's reach, where it falls short): the meteor's the burst's size, where it will land; the wave's its focus, 24 m across, where it will stand up (grey over land, where no wave rises); the lightning's its striking distance, 60 m across, inside which the tallest thing takes the bolt. Closing the other, empty hand casts it there (Meteors.Cast, Meteors.CastWave, Lightnings.Cast), one at a time: the next meteor once the last has landed and half a second more, the next wave once the last has peaked, the next bolt once the last has struck. It has no collider and no body, so nothing in the world's physics moves for it. Not saved.
+// A spell's charm (D41, X23, X24, X25; D7: what a hand holds decides what it does, no new button): the meteor's, the big wave's, the lightning's or the iceberg's, a small glowing stone (orange, blue, pale yellow or white), a copy taken off a charm shelf into a hand (CharmHands, X22), each player her own. It stays in that hand while the hand is held, seated in its palm under the fingers (ILandCrew.Palm: the body's own hand, so it moves as the hand does); opening the hand lays it under the hand on a deck or the ground, where it can be taken again and fades after a while, or over the water lets it sink, gone (CharmShelfPlan). Holding it, the place where the look meets the sea or the ground shows as a ring (MeteorAim; past the spell's reach, where it falls short): the meteor's the burst's size, where it will land; the wave's its focus, 24 m across, where it will stand up (grey over land, where no wave rises); the lightning's its striking distance, 60 m across, inside which the tallest thing takes the bolt; the iceberg's the berg's own waterline, 84 by 40 m, where it will rise, grey and refused where a boat or a swimmer is within 15 m of it or any of it is on land (Icebergs.Refusal). Closing the other, empty hand casts it there (Meteors.Cast, Meteors.CastWave, Lightnings.Cast, Icebergs.Cast), one at a time: the next meteor once the last has landed and half a second more, the next wave once the last has peaked, the next bolt once the last has struck, the next berg once the last has risen. It has no collider and no body, so nothing in the world's physics moves for it. Not saved.
 [DefaultExecutionOrder(1000)]
 public class SpellCharm : MonoBehaviour, ICharm
 {
@@ -12,6 +12,8 @@ public class SpellCharm : MonoBehaviour, ICharm
     public string Kind { get; private set; } = "meteor";
     public bool Wave => Kind == "wave";
     public bool Bolt => Kind == "lightning";
+    public bool Berg => Kind == "iceberg";
+    public string Refused { get; private set; }
     public int Hand { get; private set; } = -1;
     public bool Lies { get; private set; }
     public bool Sinking { get; private set; }
@@ -28,20 +30,20 @@ public class SpellCharm : MonoBehaviour, ICharm
 
     public static SpellCharm InHand(int hand, string kind = "meteor")
     {
-        var charm = new GameObject(kind == "wave" ? "Wave charm" : kind == "lightning" ? "Lightning charm" : "Meteor charm").AddComponent<SpellCharm>();
+        var charm = new GameObject(kind == "wave" ? "Wave charm" : kind == "lightning" ? "Lightning charm" : kind == "iceberg" ? "Iceberg charm" : "Meteor charm").AddComponent<SpellCharm>();
         charm.Kind = kind;
         charm.stone = CharmHands.Stone(kind, "Stone").transform;
         charm.stone.SetParent(charm.transform, false);
         charm.stoneSize = charm.stone.localScale;
-        charm.ring.sharedMaterial = kind == "wave" ? MeteorLooks.WaveCharmMaterial : kind == "lightning" ? MeteorLooks.BoltCharmMaterial : MeteorLooks.CharmMaterial;
+        charm.ring.sharedMaterial = kind == "wave" ? MeteorLooks.WaveCharmMaterial : kind == "lightning" ? MeteorLooks.BoltCharmMaterial : kind == "iceberg" ? MeteorLooks.BergCharmMaterial : MeteorLooks.CharmMaterial;
         charm.ring.startColor = charm.ring.endColor = charm.Shown;
         charm.TakeInto(hand);
         return charm;
     }
 
-    Color Shown => Wave ? new Color(0.25f, 0.6f, 1f, 0.9f) : Bolt ? new Color(1f, 0.95f, 0.55f, 0.9f) : new Color(1f, 0.45f, 0.12f, 0.9f);
+    Color Shown => Wave ? new Color(0.25f, 0.6f, 1f, 0.9f) : Bolt ? new Color(1f, 0.95f, 0.55f, 0.9f) : Berg ? new Color(0.9f, 0.97f, 1f, 0.95f) : new Color(1f, 0.45f, 0.12f, 0.9f);
 
-    string Says => Wave ? "WAVE CHARM" : Bolt ? "LIGHTNING CHARM" : "METEOR CHARM";
+    string Says => Wave ? "WAVE CHARM" : Bolt ? "LIGHTNING CHARM" : Berg ? "ICEBERG CHARM" : "METEOR CHARM";
 
     public bool OnLand { get; private set; }
 
@@ -122,6 +124,11 @@ public class SpellCharm : MonoBehaviour, ICharm
         ring.enabled = Aiming;
         if (!Aiming) return;
         var meteors = Meteors.Here;
+        if (Berg)
+        {
+            AimBerg(from, new Vector3((float)p.x, 0f, (float)p.z));
+            return;
+        }
         var cast = new MeteorCast(from.x, from.z, p.x, p.z, 0);
         var (x, z, _) = Wave ? RogueWave.Focus(cast, meteors.Play.Rules) : Bolt ? LightningStrike.Aim(cast, meteors.Play.Rules) : MeteorStrike.Landing(cast, meteors.Play.Rules);
         AimAt = new Vector3((float)x, (float)Meteors.GroundYAt(x, z), (float)z);
@@ -137,6 +144,17 @@ public class SpellCharm : MonoBehaviour, ICharm
         }
     }
 
+    void AimBerg(Vector3 from, Vector3 aim)
+    {
+        var plan = Icebergs.Planned(from, aim);
+        AimAt = new Vector3((float)plan.X, (float)Meteors.GroundYAt(plan.X, plan.Z), (float)plan.Z);
+        Refused = Icebergs.Refusal(plan);
+        ring.startColor = ring.endColor = Refused != null ? new Color(0.55f, 0.55f, 0.55f, 0.8f) : Shown;
+        ring.widthMultiplier = Mathf.Max(0.3f, Vector3.Distance(from, AimAt) * 0.004f);
+        int i = 0;
+        foreach (var (x, z) in plan.Outline(plan.X, plan.Z, 0.0, (int)RingSteps)) ring.SetPosition(i++, new Vector3((float)x, (float)Meteors.GroundYAt(x, z) + 0.15f, (float)z));
+    }
+
     void Cast(Vector3 from)
     {
         var meteors = Meteors.Here;
@@ -146,6 +164,12 @@ public class SpellCharm : MonoBehaviour, ICharm
             if (OnLand) return;
             meteors.CastWave(from, CastAt);
             readyAt = GameClock.Time + (float)meteors.Play.Rules.RogueStartRadius / (float)(System.Math.Sqrt(WaveGroup.Gravity * meteors.Play.Rules.RogueLength / (2.0 * System.Math.PI)) / 2.0) + RestSeconds;
+        }
+        else if (Berg)
+        {
+            if (Refused != null) return;
+            Icebergs.Here.Cast(from, CastAt);
+            readyAt = GameClock.Time + (float)meteors.Play.Rules.IcebergRiseSeconds + RestSeconds;
         }
         else if (Bolt)
         {

@@ -83,7 +83,7 @@ public class MeteorStrikeTests
     public void TheStrikeRulesLoadFromTheirFileAndAreChecked()
     {
         var r = Rules();
-        Assert.That(StrikeRules.Names.Count(), Is.EqualTo(47), "the meteor's 18, the rogue's 20 and the lightning's 9");
+        Assert.That(StrikeRules.Names.Count(), Is.EqualTo(69), "the meteor's 18, the rogue's 20, the lightning's 9 and the iceberg's 22");
         Assert.That(r.CellMetres, Is.EqualTo(ChemistryTests.CellMetres));
         Assert.That(r.PatchHeatPerCoreHeat, Is.EqualTo(ChemistryTests.HeatUnit), "the patches take the core's heat 1 as 10 of theirs a second, as the materials' rows do");
         string text = File.ReadAllText(Path.Combine(ChemistryTests.RulesFolder(), StrikeRules.FileName));

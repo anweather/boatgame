@@ -121,6 +121,11 @@ public static class Seeded
         }
     }
 
+    public static float Berg(long place, int salt)
+    {
+        unchecked { return Wide((ulong)place * 0xA0761D6478BD642FUL ^ (ulong)(salt + 1) * 0xE7037ED1A0B428DBUL ^ 0x8EBC6AF09C88C6E3UL); }
+    }
+
     public static float Sine(int n) => Mathf.Abs(Mathf.Sin(n * 12.9898f) * 43758.547f) % 1f;
 
     static float Finish(uint h)

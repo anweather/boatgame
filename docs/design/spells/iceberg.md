@@ -118,3 +118,36 @@ once (a fourth calves the oldest). Measured with `bench.mjs` with a berg in view
    to sail round and play with, short enough that the sea clears.
 3. **Raised where a boat is:** refused (the outline goes grey within 15 m of a boat or swimmer), or it rises and
    shoves her aside? *Recommended: refused;* a berg rising under a ship gives no warning a crew could act on.
+
+## Decided (the user, 2026-11-30)
+
+1. **Its size:** yes: 84 m long and 40 m across at its waterline (about three times the ship), its top 24 m over the
+   sea, 40 m deep, with the hidden spur under the waterline on one side.
+2. **How long it lasts:** 20 minutes, cracking from 15, then it calves and sinks.
+3. **Raised where a boat is:** refused: the outline goes grey and the cast does nothing within 15 m of any boat (and of a
+   swimmer, and on land).
+4. **Other crews:** all charms can harm any crew's boat (`README.md`): the berg meets every boat alike.
+
+## As built (X25)
+
+- **The sums** (`Scripts/Meteor/Iceberg.cs`, `core/Tests/IcebergTests.cs`): in the meteor module, not the strike's,
+  since its shape comes from `Seeded` (`Seeded.Berg`, on the aim to the metre), which the strike module may not use.
+  5 to 7 lumps along its long way, one of them its 24 m top, in 3 pieces; its waterline measured in play 86 to 90 m by
+  35 to 40 m. The drift is steps of 10 s at 2% of the last wind leg, to the millimetre; aground for good where its
+  middle or waterline has less water than its 40 m keel. A fresh breeze of 9 m/s moves it 216 m in its 20 minutes.
+  Numbers: `strikes.json`'s `iceberg` block (22 rows, with `sinkSeconds` 60, `growlersWithin` 100, `ringHeight` 1 and
+  `ringLength` 30, `calveHeight` 0.8, `bounce` 0.3, `throwsDownOver` 2 m/s and `most` 3 added).
+- **In play** (`Icebergs`, `IcebergBody`, `IcebergShape`): drawn whole within 300 m (about 1,300 triangles, not the
+  6,000 guessed), plain to 600 m, a box a lump past that; one convex collider a lump and one for the spur on a
+  kinematic body. Its heave and tilt are the sea's height at nine points over its waterline (under a degree).
+- **Striking it:** on the keeper, `Bilge.HoledBy` of the closing speed toward its middle from the contact; that many patches
+  broken nearest the contact (X24's broken state) and the leak let in as a fight's holes (`Bilge.Fought`, capped).
+  Broken hull patches do not leak by themselves in play yet (`BoatFire` is not stepped by `PatchesShown`), so the leak
+  is the bilge's, the patches its mark. Faster than the hull holds (1.2 m/s) she stops dead and comes off at 0.3 of her
+  closing speed (a set velocity, not PhysX's bounce). Those standing on her deck are thrown down for 4 s where it loses
+  2 m/s in half a second near a berg, each peer for its own player.
+- **Not built:** the far stand-in in `FarShapes` (D53's doc is not on this branch; past 600 m it is boxes, drawn to the
+  far clip), the see-through bulk (the sea does not show it), its fog, its own foam collar (`Wake` only splashes at the
+  rise and the strikes), the growlers' knock on a hull (they have no colliders), a meteor's crater and a bolt's crack
+  on it, the join snapshot (one who joins later does not see a live berg), and the sounds' own design (the groan is
+  the gong pitched down, the strike a peg's knock).
