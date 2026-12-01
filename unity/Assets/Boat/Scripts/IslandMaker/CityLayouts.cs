@@ -20,7 +20,7 @@ public sealed class CityOrder
 
 public static class CityLayouts
 {
-    public const float MajorHalf = 6f, MinorHalf = 4f, LaneHalf = 2f;
+    public const float MajorHalf = 4f, MinorHalf = 3f, LaneHalf = 1.5f;
     public const float FrontWithin = 10f, JoinWithin = 3f, JoinReach = 90f, DeadEndMost = 120f, MajorWalk = 260f, MarketWalk = 600f;
     public const float MarketFromQuay = 100f, MarketFromQuayLeast = 30f, MarketFromQuayMost = 250f, InnFromQuay = 160f, WaterTouch = 8f, SacredApart = 25f, QuietApart = 40f, HighShare = 0.2f;
     public const int GreatTries = 60, YardTries = 5, QuayRoadTries = 12, SpurTries = 3, JoinEvery = 2;
@@ -1431,7 +1431,9 @@ public static class CityLayouts
         var plan = w.plan;
         var theme = w.theme;
         var smokyAt = Downwind(w, false);
-        foreach (var p in plan.plots.FindAll(x => theme.Needed(x.type) && !x.type.floating || x == plan.great))
+        var needed = plan.plots.FindAll(x => theme.Needed(x.type) && !x.type.floating || x == plan.great);
+        if (needed.Remove(plan.shipyard)) needed.Add(plan.shipyard);
+        foreach (var p in needed)
             if (!Fronts(plan, p) && !Nearest(w, () => Served(w, p)) && p != plan.great)
             {
                 if (p == plan.shipyard) plan.shipyard = null;

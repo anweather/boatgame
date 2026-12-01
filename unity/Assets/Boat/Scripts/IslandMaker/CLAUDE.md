@@ -339,14 +339,19 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
 
   D30's own field patches (`IslandMaker.Farmland`, one to every 12 ha of a farmed biome's land, up to seven) are still
   laid on the island as before and do not follow the hinterland's fields yet (C96 joins them).
-- **Roads in ranks** (`RoadRank`, `CityLayouts.HalfOf`, `GradeOf`): major roads 12 m wide at 1 in 12 (`WayKind.MainStreet`'s
-  grade), minor streets 8 m at 1 in 8, lanes 4 m at 1 in 5; where the ground is steeper a way climbs as steps
+- **Roads in ranks** (`RoadRank`, `CityLayouts.HalfOf`, `GradeOf`): major roads 8 m wide at 1 in 12 (`WayKind.MainStreet`'s
+  grade), minor streets 6 m at 1 in 8, lanes 3 m at 1 in 5 (C94, the user: "Narrow to 8/6/3"; 12, 8 and 4 m before; every
+  kind of city the same, no kind's guide naming a width); where the ground is steeper a way climbs as steps
   (`Way.steps`). Laid in that order: the main street from the quay to the market and on to the great building, the
   theme's own major shape, the road out; then the minor streets; then lanes, the joins at dead ends (`JoinEnds`, within
   90 m) and a footpath to any plot that fronts none. Only the main street from the landing is cut into the island's ground
   (as before); the plan's other streets are `laid`, at the heights of their graded line. Every plot fronts a street
   (within 10 m), lies within 260 m of a major road and 600 m of the market; no dead end is over 120 m but by design (a
   rib, a girth, a gallery or a boardwalk ending at the water or the cliff).
+- **The slip is served last (C94):** `Ensure` gives the works it must keep a major road in the order they were laid but
+  the shipyard last, so works no road can reach (Rik's bone store and drying racks beside its slip) give their ground
+  first and the slip's spur then finds a way through it (`Served`); at 8 m major roads Rik's spine slip was otherwise let
+  go ("no ground in the city fits it"), the shore search finding none. Its place is where `Waterfront` laid it.
 - **Zoning** (`CityZone` on every plot, `Standing` on every house): what needs the water touches it (`BuildingType.water`:
   the slips, the fish landing, the salting house, the try-works, within 8 m of the sea; a slip may stand into the shallows
   to 2 m); what smokes or stinks (`smoky`) is placed downwind (`plan.wind`, the weather's side) and no house of high
