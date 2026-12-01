@@ -97,11 +97,14 @@ Scripts/Sea/Sky.cs               sky
 Scripts/Sea/SkyAmbient.cs        sky
 Scripts/Sea/SkyFigures.cs        sky
 Scripts/Sea/SkyFog.cs            far
+Scripts/Sea/FogWallLook.cs       far
 Scripts/Sea/SkyForestCap.cs      far
 Scripts/Sea/SmallWaves.cs        near
 Scripts/Sea/SphereWorld.cs       far
 Scripts/Sea/Spray.cs             near
 Scripts/Sea/Surf.cs              middle
+Scripts/Sea/SurfDrawn.cs         middle
+Scripts/Sea/SurfShown.cs         middle
 Scripts/Sea/Underwater.cs        near
 Scripts/Sea/Wake.cs              near
 Scripts/Sea/WetSand.cs           middle
