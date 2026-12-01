@@ -1,6 +1,6 @@
 using System;
 
-// A wave group on a ring (D41, X23): crests one wave long by deep-water physics, the group moving at the group speed (half the crests' speed, the speed a wave's energy travels at) and its crests through it at the phase speed, sqrt(g L / 2 pi) for a length L. A meteor's ring runs out from where it landed on a full circle: it starts at the burst's edge, falls as one over the square root of how far it has gone (its energy spread round a wider ring) and fades by e every FadeSeconds. A rogue wave's runs in (Rogue, with its Focusing): it rises over RiseSeconds on an arc StartRadius beyond its focus on the side away from the caster, a sector of the circle round the focus tapered at its sides and narrowing to a waist of FocusRadius at the focus, runs in to the focus standing higher as its arc grows shorter, its crests set to meet there as the group's middle does (as a rogue wave gathers: every crest of it in step at that place and time) (the same square root, of StartRadius over the arc's radius, no nearer than FocusRadius), and runs out past it on the caster's side, fading from the focus on. Where two groups meet their heights add (the sea's sum, SeaHeightSources). It ends when its crest would be under the rules' endsBelow. HeightAt is whole-number sums (millimetres, micrometres, turns and shares in 2^30ths), so the same cast gives the same heights to the micrometre on every machine and thread; only the start is worked out in double, from + - * / and sqrt, which every machine rounds alike.
+// A wave group on a ring (D41, X23): crests one wave long by deep-water physics, the group moving at the group speed (half the crests' speed, the speed a wave's energy travels at) and its crests through it at the phase speed, sqrt(g L / 2 pi) for a length L. A meteor's ring runs out from where it landed on a full circle: it starts at the burst's edge, falls as one over the square root of how far it has gone (its energy spread round a wider ring) and fades by e every FadeSeconds. A rogue wave's runs in (Rogue, with its Focusing): it rises over RiseSeconds on an arc StartRadius beyond its focus on the side away from the caster, a sector of the circle round the focus tapered at its sides and narrowing to a waist of FocusRadius at the focus, runs in to the focus standing higher as its arc grows shorter, its crests set to meet there as the group's middle does (as a rogue wave gathers: every crest of it in step at that place and time) (the same square root, of StartRadius over the arc's radius, no nearer than FocusRadius), and runs out past it on the caster's side, fading from the focus on. A rogue's crests are not a plain swell but a wall (X23, the user: "steeper wall"): each falls from its crest to the trough ahead of it over FrontShare of a wave length, a cosine's half turn squeezed into that, and rises again from that trough to the next crest over the rest, so its face stands steep (FrontShare 0.1 of 50 m: 5 m for its whole height, 70 degrees at its steepest) and its back is long and low; its crests bend round the focus within BendRadius of it (the arc's way in turning to the way out), so short a bend that the face stays a wall as it passes the focus; a meteor's ring is a plain swell. Where two groups meet their heights add (the sea's sum, SeaHeightSources). It ends when its crest would be under the rules' endsBelow. HeightAt is whole-number sums (millimetres, micrometres, turns and shares in 2^30ths), so the same cast gives the same heights to the micrometre on every machine and thread; only the start is worked out in double, from + - * / and sqrt, which every machine rounds alike.
 public sealed class WaveGroup
 {
     public const double Gravity = 9.81;
@@ -11,9 +11,9 @@ public sealed class WaveGroup
 
     public readonly struct Focusing
     {
-        public readonly double WayX, WayZ, SectorDegrees, TaperDegrees, FocusRadius, RiseSeconds, BreaksOver;
+        public readonly double WayX, WayZ, SectorDegrees, TaperDegrees, FocusRadius, RiseSeconds, BreaksOver, FrontShare, BendRadius;
 
-        public Focusing(double wayX, double wayZ, double sectorDegrees, double taperDegrees, double focusRadius, double riseSeconds, double breaksOver)
+        public Focusing(double wayX, double wayZ, double sectorDegrees, double taperDegrees, double focusRadius, double riseSeconds, double breaksOver, double frontShare = 0.5, double bendRadius = 0.0)
         {
             double length = Math.Sqrt(wayX * wayX + wayZ * wayZ);
             WayX = length > 1e-9 ? wayX / length : 0.0;
@@ -23,6 +23,8 @@ public sealed class WaveGroup
             FocusRadius = focusRadius;
             RiseSeconds = riseSeconds;
             BreaksOver = breaksOver;
+            FrontShare = Math.Max(0.02, Math.Min(frontShare, 0.5));
+            BendRadius = bendRadius > 0.0 ? bendRadius : focusRadius;
         }
     }
 
@@ -36,7 +38,7 @@ public sealed class WaveGroup
     public readonly Focusing Focus;
 
     readonly long heightUm, lengthUm, startMm, halfWidthMm, phaseNmPerMilliTick, groupNmPerMilliTick, fadeMilliTicks, reachMm;
-    readonly long floorMm, fadeFromMilliTicks, riseMilliTicks, peakPhaseUm, wayXQ, wayZQ, tanQ, taperFromQ, waistMm, bendMm;
+    readonly long floorMm, fadeFromMilliTicks, riseMilliTicks, peakPhaseUm, wayXQ, wayZQ, tanQ, taperFromQ, waistMm, bendMm, frontUm;
 
     public WaveGroup(double x, double z, long startTick, int ticksPerSecond, double height, double length, double startRadius, double ringLengths, double fadeSeconds, double endsBelow)
         : this(x, z, startTick, ticksPerSecond, height, length, startRadius, ringLengths, fadeSeconds, endsBelow, false, default)
@@ -84,7 +86,8 @@ public sealed class WaveGroup
             tanQ = TanQ(focus.SectorDegrees);
             taperFromQ = (TanQ(focus.SectorDegrees - focus.TaperDegrees) << Q) / Math.Max(1L, tanQ);
             waistMm = Math.Max(1L, floorMm / 2);
-            bendMm = floorMm;
+            bendMm = Math.Max(1L, (long)Math.Round(focus.BendRadius * 1e3));
+            if (focus.FrontShare < 0.5) frontUm = Math.Max(1L, Math.Min(lengthUm - 1, (long)Math.Round(focus.FrontShare * lengthUm)));
         }
         long endsUm = Math.Max(1L, (long)Math.Round(endsBelow * 1e6));
         long ticks = riseMilliTicks / 1000;
@@ -186,11 +189,20 @@ public sealed class WaveGroup
         if (off <= -halfWidthMm || off >= halfWidthMm) return false;
         long ring = (One + Cos((uint)((off << 31) / halfWidthMm))) >> 1;
         long within = Within(a * 1000 - phaseNmPerMilliTick * t / 1000 - peakPhaseUm);
-        crest = Cos((uint)((within << 32) / lengthUm));
+        crest = Cos(CrestTurns(within));
         amplitude = CrestUm(t) * ring >> Q;
         if (RunsIn) amplitude = amplitude * sector >> Q;
         return true;
     }
+
+    uint CrestTurns(long within)
+    {
+        if (frontUm == 0) return (uint)((within << 32) / lengthUm);
+        if (within < frontUm) return (uint)((within << 31) / frontUm);
+        return (uint)(((lengthUm - within) << 31) / (lengthUm - frontUm));
+    }
+
+    public double FrontShare => frontUm == 0 ? 0.5 : frontUm / (double)lengthUm;
 
     long Within(long um)
     {

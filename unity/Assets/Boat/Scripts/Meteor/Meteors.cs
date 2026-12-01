@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
-// The meteors and the rogue waves in play (D41, X23): made the first time one is cast (Meteors.Here), so nothing of it runs in a game where none is. A cast (Cast, or CastAtLook from the eyes, D7: where the look meets the sea or the ground) falls for the spell's fall (MeteorFall, seen: D24) and lands as MeteorPlay resolves it against what lies there now (MeteorTargets): into the sea a splash, steam and a ring wave the hulls ride (SeaHeightSources); onto a boat the blow on her hull at its point and a smaller ring; on land the burst alone, the chemistry cells' CellsCast waiting until the cells are in play. The heat goes to NoPatchesYet until D38's patches. Playing together (D19) a cast goes to every peer (Shared.Send.Charm) and each draws its fall; the keeper, the domain's wave master, alone resolves it and sends what it landed on and the boat's id, from which every other peer rebuilds the same strike (MeteorPlay.Rebuilt); the blow is the keeper's, who runs the boats. A rogue wave (CastWave, X23) is a wave group raised on the sea from the cast alone (RogueWave): every peer that hears the cast raises the same one, none raised with its focus on land; on the keeper, where its crest breaks at the ship's gunwale it comes aboard and soaks her patches round it, putting out what burns there (CrestAboard, PatchWeather.Crest). Playing together every charm's cast is one message, Shared.Send.Charm(kind, ...). METEOR and ROGUE lines in the log.
+// The meteors and the rogue waves in play (D41, X23): made the first time one is cast (Meteors.Here), so nothing of it runs in a game where none is. A cast (Cast, or CastAtLook from the eyes, D7: where the look meets the sea or the ground) falls for the spell's fall (MeteorFall, seen: D24) and lands as MeteorPlay resolves it against what lies there now (MeteorTargets): into the sea a splash, steam and a ring wave the hulls ride (SeaHeightSources); onto a boat the blow on her hull at its point and a smaller ring; on land the burst alone, the chemistry cells' CellsCast waiting until the cells are in play. The heat goes to NoPatchesYet until D38's patches. Playing together (D19) a cast goes to every peer (Shared.Send.Charm) and each draws its fall; the keeper, the domain's wave master, alone resolves it and sends what it landed on and the boat's id, from which every other peer rebuilds the same strike (MeteorPlay.Rebuilt); the blow is the keeper's, who runs the boats. A rogue wave (CastWave, X23) is a wave group raised on the sea from the cast alone (RogueWave): every peer that hears the cast raises the same one, none raised with its focus on land; where its crest breaks at the ship's gunwale it throws spray up there on every peer (the rules' deckSpray, by how hard it breaks) and, on the keeper, comes aboard and soaks her patches round it, putting out what burns there (CrestAboard, PatchWeather.Crest). Playing together every charm's cast is one message, Shared.Send.Charm(kind, ...). METEOR and ROGUE lines in the log.
 public class Meteors : MonoBehaviour
 {
     public static Meteors Instance { get; private set; }
@@ -16,6 +16,7 @@ public class Meteors : MonoBehaviour
     public int CrestsAboard { get; private set; }
     public int SoakedByCrests { get; private set; }
     public int FiresOutByCrests { get; private set; }
+    public int Sprays { get; private set; }
 
     public const float CrestEvery = 0.5f, CrestReach = 2.5f, CrestBreaks = 0.05f;
     public const int CrestStations = 7;
@@ -117,7 +118,8 @@ public class Meteors : MonoBehaviour
             return null;
         }
         var wave = RogueWave.Of(cast, Play.Rules, Play.Spell.TicksPerSecond);
-        SeaHeightSources.Add(new RingInSea(new RingRise(wave), Play.Rules.RogueShallowShare));
+        var r = Play.Rules;
+        SeaHeightSources.Add(new RingInSea(new RingRise(wave), r.RogueShallowShare, new DeckBreak((float)r.RogueDeckInflow, (float)r.RogueDeckReach, (float)r.RogueDeckSurge, (float)r.RogueDeckSpray)));
         Rogues.Add(wave);
         Debug.Log($"ROGUE raised at tick {cast.Tick} from ({cast.FromX:0.0}, {cast.FromZ:0.0}): its focus ({wave.X:0.0}, {wave.Z:0.0}){(isShort ? ", short" : "")}, rising {wave.StartRadius:0} m beyond it {wave.Height * 2:0.00} m trough to crest, peaking at tick {wave.PeakTick:0} ({wave.PeakSeconds:0.0} s), over at tick {wave.EndTick}");
         return wave;
@@ -130,8 +132,10 @@ public class Meteors : MonoBehaviour
         var ship = shown.GetComponent<Boat>();
         if (ship == null || ship.Stowed) return;
         var d = ship.design;
+        bool keeper = Shared.Keeper;
         int soaked = 0, burning = shown.Burning, came = 0;
         float hardest = 0f;
+        var hardestAt = Vector3.zero;
         for (int s = 0; s < CrestStations; s++)
             for (int side = -1; side <= 1; side += 2)
             {
@@ -140,10 +144,18 @@ public class Meteors : MonoBehaviour
                 float breaking = SeaHeightSources.BreakingAt(at, world);
                 if (breaking < CrestBreaks) continue;
                 came++;
-                hardest = Mathf.Max(hardest, breaking);
-                soaked += shown.Weather.Crest(local, CrestReach * (1f + breaking));
+                if (breaking > hardest)
+                {
+                    hardest = breaking;
+                    hardestAt = at;
+                }
+                if (keeper) soaked += shown.Weather.Crest(local, CrestReach * (1f + breaking));
             }
         if (came == 0) return;
+        float spray = SeaHeightSources.Deck.Spray * hardest;
+        if (spray > 0.5f) MeteorLooks.Splash(hardestAt, d.beam * 0.5f, spray, CrestEvery * 3f);
+        Sprays++;
+        if (!keeper) return;
         CrestsAboard++;
         SoakedByCrests += soaked;
         int outed = Mathf.Max(0, burning - shown.Burning);
@@ -224,7 +236,7 @@ public class Meteors : MonoBehaviour
                 if (rocks[gone] != null) Destroy(rocks[gone]);
                 rocks.Remove(gone);
             }
-        if (Shared.Keeper && GameClock.Reached(nextCrest))
+        if (GameClock.Reached(nextCrest))
         {
             nextCrest = GameClock.Next(CrestEvery);
             CrestAboard(world);

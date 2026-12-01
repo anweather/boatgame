@@ -7,7 +7,7 @@ using NUnit.Framework;
 
 public class RogueWaveTests
 {
-    public const string RogueGolden = "ba0a2b27";
+    public const string RogueGolden = "2336e8f2";
     const int Tps = 6;
 
     static StrikeRules rules;
@@ -47,10 +47,10 @@ public class RogueWaveTests
         TestContext.Out?.WriteLine($"crests {w.PhaseSpeed:0.00} m/s, the group {w.GroupSpeed:0.00} m/s ({w.GroupSpeed * 3.6 / 1.852:0.0} knots), a period of {w.Period:0.00} s; it starts {w.Height * 2:0.00} m trough to crest, peaks {w.PeakSeconds:0.0} s after the cast, ends {(w.EndTick - w.StartTick) / (double)Tps:0} s after it");
         Assert.That(w.RunsIn, Is.True);
         Assert.That((w.X, w.Z), Is.EqualTo((0.0, 0.0)), "the focus is the aim within the reach");
-        Assert.That(w.PhaseSpeed, Is.EqualTo(11.18).Within(0.01));
-        Assert.That(w.GroupSpeed, Is.EqualTo(5.59).Within(0.01));
-        Assert.That(w.Period, Is.EqualTo(7.16).Within(0.01));
-        Assert.That(w.Height * 2, Is.EqualTo(3.2).Within(0.05), "about 3 m from trough to crest when it rises");
+        Assert.That(w.PhaseSpeed, Is.EqualTo(8.84).Within(0.01));
+        Assert.That(w.GroupSpeed, Is.EqualTo(4.42).Within(0.01));
+        Assert.That(w.Period, Is.EqualTo(5.66).Within(0.01));
+        Assert.That(w.Height * 2, Is.EqualTo(3.36).Within(0.05), "about 3 m from trough to crest when it rises");
         Assert.That(w.PeakSeconds, Is.EqualTo(39.4).Within(0.2), "the user: peaking at the aim about 40 s later");
         var far = RogueWave.Of(new MeteorCast(0, 0, 0, 500, 0), Rules(), Tps);
         Assert.That((far.X, far.Z), Is.EqualTo((0.0, 300.0)), "past the reach it stands up at 300 m");
@@ -61,19 +61,20 @@ public class RogueWaveTests
     {
         var w = Cast();
         long risen = w.StartTick + 6 * Tps;
-        double beyond = Enumerable.Range(0, 80).Max(i => Math.Abs(w.HeightAt(0, 220 - 40 + i, risen)));
-        double near = Enumerable.Range(0, 80).Max(i => Math.Abs(w.HeightAt(0, -220 - 40 + i, risen)));
-        double aside = Enumerable.Range(0, 80).Max(i => Math.Abs(w.HeightAt(220 - 40 + i, 0, risen)));
+        double r0 = Rules().RogueStartRadius;
+        double beyond = Enumerable.Range(0, 80).Max(i => Math.Abs(w.HeightAt(0, r0 - 40 + i, risen)));
+        double near = Enumerable.Range(0, 80).Max(i => Math.Abs(w.HeightAt(0, -r0 - 40 + i, risen)));
+        double aside = Enumerable.Range(0, 80).Max(i => Math.Abs(w.HeightAt(r0 - 40 + i, 0, risen)));
         TestContext.Out?.WriteLine($"risen: {beyond:0.00} m beyond the aim, {near:0.00} on the caster's side, {aside:0.00} to one side");
-        Assert.That(beyond, Is.EqualTo(w.Height).Within(0.15), "its whole start height 220 m beyond, a little higher as it has come in");
+        Assert.That(beyond, Is.EqualTo(w.Height).Within(0.15), "its whole start height its start radius beyond, a little higher as it has come in");
         Assert.That(near, Is.EqualTo(0));
         Assert.That(aside, Is.EqualTo(0), "only a sector, 20 degrees either side");
-        Assert.That(w.HeightAt(0, 220, w.StartTick - 1), Is.EqualTo(0), "nothing before the cast");
-        double first = Enumerable.Range(0, 80).Max(i => Math.Abs(w.HeightAt(0, 180 + i, w.StartTick + 2)));
+        Assert.That(w.HeightAt(0, r0, w.StartTick - 1), Is.EqualTo(0), "nothing before the cast");
+        double first = Enumerable.Range(0, 80).Max(i => Math.Abs(w.HeightAt(0, r0 - 40 + i, w.StartTick + 2)));
         Assert.That(first, Is.LessThan(w.Height * 0.25), "it rises over the first seconds, not at once");
-        double edge = Math.Tan(24 * Math.PI / 180) * 220, inside = Math.Tan(10 * Math.PI / 180) * 220;
-        Assert.That(Enumerable.Range(0, 80).Max(i => Math.Abs(w.HeightAt(edge, 180 + i, risen))), Is.EqualTo(0), "nothing past 20 degrees");
-        Assert.That(Enumerable.Range(0, 80).Max(i => Math.Abs(w.HeightAt(inside, 180 + i, risen))), Is.GreaterThan(w.Height * 0.8), "nearly all of it within 15");
+        double edge = Math.Tan(24 * Math.PI / 180) * r0, inside = Math.Tan(10 * Math.PI / 180) * r0;
+        Assert.That(Enumerable.Range(0, 80).Max(i => Math.Abs(w.HeightAt(edge, r0 - 40 + i, risen))), Is.EqualTo(0), "nothing past 20 degrees");
+        Assert.That(Enumerable.Range(0, 80).Max(i => Math.Abs(w.HeightAt(inside, r0 - 40 + i, risen))), Is.GreaterThan(w.Height * 0.8), "nearly all of it within 15");
     }
 
     [Test]
@@ -82,16 +83,44 @@ public class RogueWaveTests
         var w = Cast();
         var (peakTick, peak) = Highest(w, 0, 0);
         double peakSeconds = (peakTick - w.StartTick) / (double)Tps;
-        var table = new[] { -220.0, -100, -50, -20, 0, 20, 50, 100, 200, 300 }.Select(d => (d, h: TroughToCrest(w, 0, -d))).ToArray();
+        var table = new[] { -174.0, -100, -50, -20, 0, 20, 50, 100, 200, 300 }.Select(d => (d, h: TroughToCrest(w, 0, -d))).ToArray();
         TestContext.Out?.WriteLine("trough to crest by distance past the aim (toward the caster; less is beyond): " + string.Join(", ", table.Select(p => $"{p.d} m {p.h:0.00} m")));
         TestContext.Out?.WriteLine($"its highest at the aim {peak:0.00} m over the sea at {peakSeconds:0.0} s");
         Assert.That(TroughToCrest(w, 0, 0), Is.EqualTo(9.0).Within(0.4), "the user: 9 m from trough to crest");
         Assert.That(peak, Is.EqualTo(Rules().RogueHeight).Within(0.05), "its crest the rules' height, every crest of it in step at the aim");
         Assert.That(peakSeconds, Is.EqualTo(39.4).Within(4.0), "the crest at the aim within half a period of the group's middle");
-        Assert.That(table.Single(p => p.d == 100).h, Is.EqualTo(3.5).Within(0.3), "about 3.5 m 100 m past");
-        Assert.That(table.Single(p => p.d == 300).h, Is.EqualTo(1.0).Within(0.15), "about a metre 300 m past, where the caster stands");
+        Assert.That(table.Single(p => p.d == 100).h, Is.EqualTo(3.1).Within(0.3), "about 3 m 100 m past");
+        Assert.That(table.Single(p => p.d == 300).h, Is.EqualTo(0.85).Within(0.15), "under a metre 300 m past, where the caster stands");
         Assert.That(table.Single(p => p.d == -100).h, Is.LessThan(table.Single(p => p.d == 0).h), "lower on its way in");
-        Assert.That(table.Single(p => p.d == -100).h, Is.GreaterThan(table.Single(p => p.d == -220).h), "and higher the nearer the aim");
+        Assert.That(table.Single(p => p.d == -100).h, Is.GreaterThan(table.Single(p => p.d == -174).h), "and higher the nearer the aim");
+    }
+
+    [Test]
+    public void ItsFaceStandsAsAWallAndItsBackIsLong()
+    {
+        var w = Cast();
+        long peak = (long)Math.Round(w.PeakTick);
+        double steepFront = 0, steepBack = 0, crestAt = 0, troughAt = 0, high = double.MinValue, low = double.MaxValue;
+        for (double z = 30; z >= -30; z -= 0.1)
+        {
+            double h = w.HeightAt(0, z, peak);
+            if (h > high) (high, crestAt) = (h, z);
+        }
+        for (double z = crestAt; z >= crestAt - 15; z -= 0.1)
+        {
+            double h = w.HeightAt(0, z, peak);
+            if (h < low) (low, troughAt) = (h, z);
+        }
+        for (double z = crestAt + 30; z >= troughAt; z -= 0.1)
+        {
+            double slope = (w.HeightAt(0, z, peak) - w.HeightAt(0, z - 0.1, peak)) / 0.1;
+            if (z < crestAt) steepFront = Math.Max(steepFront, slope);
+            else steepBack = Math.Max(steepBack, -slope);
+        }
+        TestContext.Out?.WriteLine($"at its peak: its crest {high:0.00} m at {crestAt:0.0} m, the trough ahead {low:0.00} m at {troughAt:0.0} m: the face {crestAt - troughAt:0.0} m across, {Math.Atan(steepFront) * 180 / Math.PI:0} degrees at its steepest; its back {Math.Atan(steepBack) * 180 / Math.PI:0} degrees at most");
+        Assert.That(crestAt - troughAt, Is.InRange(Rules().RogueFrontShare * Rules().RogueLength, Rules().RogueFrontShare * Rules().RogueLength + 2.5), "the face the rules' front share of a wave length across, a little more where its crests bend at the focus");
+        Assert.That(Math.Atan(steepFront) * 180 / Math.PI, Is.GreaterThan(65), "the user: a steeper wall, its face a cliff of water");
+        Assert.That(Math.Atan(steepBack) * 180 / Math.PI, Is.LessThan(25), "its back long and low");
     }
 
     [Test]
@@ -106,7 +135,7 @@ public class RogueWaveTests
             return s;
         }
         long peak = (long)Math.Round(w.PeakTick);
-        double atPeak = Steepest(0, peak - 30, peak + 30), atStart = Steepest(220, w.StartTick, w.StartTick + 60), past = Steepest(-150, peak, w.EndTick);
+        double atPeak = Steepest(0, peak - 30, peak + 30), atStart = Steepest(Rules().RogueStartRadius, w.StartTick, w.StartTick + 60), past = Steepest(-150, peak, w.EndTick);
         TestContext.Out?.WriteLine($"steepest: {atStart:0.000} as it rises, {atPeak:0.000} at the aim, {past:0.000} 150 m past (breaks over {Rules().RogueBreaksOver})");
         Assert.That(atPeak, Is.GreaterThan(Rules().RogueBreaksOver), "steeper than the break rule at its peak: it breaks");
         Assert.That(atStart, Is.LessThan(Rules().RogueBreaksOver));
@@ -135,6 +164,7 @@ public class RogueWaveTests
         var rise = new RingRise(w);
         var r = Rules();
         double taperFrom = Math.Tan((r.RogueSectorDegrees - r.RogueTaperDegrees) * Math.PI / 180) / Math.Tan(r.RogueSectorDegrees * Math.PI / 180);
+        double front = w.FrontShare;
         foreach (double seconds in new[] { 8.0, 30, 39, 45, 80 })
         {
             double world = w.StartTick / (double)Tps + seconds, worst = 0;
@@ -150,9 +180,12 @@ public class RogueWaveTests
                     double width = Math.Sqrt(Math.Pow(Math.Abs(along) * way.tan, 2) + way.waist * way.waist);
                     double share = across / width;
                     double sector = share >= 1 ? 0 : share <= taperFrom ? 1 : 0.5 + 0.5 * Math.Cos(Math.PI * (share - taperFrom) / (1 - taperFrom));
-                    double rs = along * rr / Math.Sqrt(along * along + 4 * way.waist * way.waist);
+                    double rs = along * rr / Math.Sqrt(along * along + w.Focus.BendRadius * w.Focus.BendRadius);
                     double off = rs - place.middle;
-                    double drawn = Math.Abs(off) >= place.halfWidth ? 0 : crests.height * sector * (0.5 + 0.5 * Math.Cos(Math.PI * off / place.halfWidth)) * Math.Cos(crests.perMetre * (rs - crests.shift));
+                    double u = (crests.shift - rs) * crests.perMetre / (2 * Math.PI);
+                    u -= Math.Floor(u);
+                    double crest = u < front ? Math.Cos(Math.PI * u / front) : Math.Cos(Math.PI * (1 - u) / (1 - front));
+                    double drawn = Math.Abs(off) >= place.halfWidth ? 0 : crests.height * sector * (0.5 + 0.5 * Math.Cos(Math.PI * off / place.halfWidth)) * crest;
                     worst = Math.Max(worst, Math.Abs(drawn - felt));
                     if (Math.Abs(felt) > 0.1) counted++;
                 }

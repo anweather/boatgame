@@ -12,20 +12,25 @@ a hand.
 
 - **The cast:** hold the wave charm, look at the sea; a blue ring 24 m across marks **the focus**, where the wave
   will peak (up to 300 m off: the reach). Close the other hand.
-- **It rises far side:** a long swell line stands up over 6 s (`riseSeconds`) on an arc 220 m beyond the focus, on the
-  side away from the caster, 150 m long, about 3 m from trough to crest, foam along its top. It is three crests deep, the middle highest
-  (a set: the group is two wave lengths, 160 m, deep).
-- **It runs in:** its crests are 80 m apart (a period of 7.2 s, crests running at 11.2 m/s); the group, where the
-  water stands high, comes on at half that, **5.6 m/s (10.9 knots)**. The arc narrows as it comes, and the narrower
+- **It rises far side:** a line stands up over 6 s (`riseSeconds`) on an arc 174 m beyond the focus, on the
+  side away from the caster, about 120 m long, about 3.4 m from trough to crest, foam along its top. It is one wall: the group is one wave length, 50 m, deep, so a
+  crest grows through it and dies ahead of it as it runs, and only the one in step at the focus stands its full height.
+- **A wall, not a swell** (the user, 2026-11-30, shown the first stills: "steeper wall"): each crest falls to the
+  trough ahead of it over a tenth of its length (`frontShare`), 5 m, and rises again over the other 45 m, so its face
+  stands like a cliff of water (70 degrees at its steepest at the peak) and its back is a long low slope.
+- **It runs in:** its crests are 50 m apart (a period of 5.7 s, crests running at 8.8 m/s); the group, where the
+  water stands high, comes on at half that, **4.4 m/s (8.6 knots)**. The arc narrows as it comes, and the narrower
   it is the higher it stands (its energy on a shorter crest).
-- **The peak:** 39 s after the cast it reaches the focus: **9 m from trough to crest** (built: its crest 4.85 m over
-  the sea's level, the trough before it 4.15 m under, every crest of the group in step there), twice a gale's sea, a
-  steepness of 0.11. Within about 10 m of the focus it is steeper than the
-  break rule allows and its top breaks: white water pouring down its front.
+- **The peak:** 39 s after the cast it reaches the focus: **9 m from trough to crest** (built: its crest 4.58 m over
+  the sea's level, the trough ahead of it 4.19 m under, every crest of the group in step there), twice a gale's sea.
+  Its crests bend round the focus within 4 m of it (`bendRadius`), so the face stays a wall as it passes there (7 m
+  across at the focus itself, 71 degrees). Within about 50 m of the focus it is steeper than the break rule allows
+  (`breaksOver` 0.4, on its height times 2 pi over its length) and its top breaks: white water pouring down its face.
 - **It spreads:** past the focus it goes on toward the caster's side as a widening ring, falling as one over the
-  square root of its radius and fading by e every 60 s: 3.3 m trough to crest 100 m past, 1 m at 300 m; under 10 cm
-  about 900 m on, 3.5 minutes after its peak. A caster who aims at a ship 300 m off takes about a metre of it.
-- **The ship** (28 m long, 143 t, `ShipPlan`): shorter than the wave, she rides it. Bow on she pitches to about 19
+  square root of its radius and fading by e every 60 s: 3.1 m trough to crest 100 m past, 0.8 m at 300 m; gone
+  about 208 s after the cast. A caster who aims at a ship 300 m off takes under a metre of it.
+- **The ship** (28 m long, 143 t, `ShipPlan`): the first build's guess, for an 80 m swell; the steeper wall knocks
+  her down (as built, below). Bow on she pitches to about 19
   degrees (the wave's steepest slope, k times its height: 0.35) and her bow buries in the broken top: green water on
   the fore deck. Abeam she heels with the face, 19 degrees and the roll on top of it, toward the 40 she comes back
   from; met breaking abeam she ships several cubic metres over her rail (`Bilge.Broke`, 0.3 m3 a second a metre of
@@ -82,9 +87,11 @@ the heel.
 
 - **Rows that exist:** the 5e rules' `wave` and `flood` spells (water on the chemistry cells: a wall that douses fire,
   soaks, shoves light things, fills low cells; counted, no draw).
-- **New:** a `rogue` block in the game's own `strikes.json` (`reach` 300, `length` 80, `height` 4.85, `startRadius`
-  220, `ringLengths` 2, `sectorDegrees` 20, `taperDegrees` 5, `focusRadius` 24, `fadeSeconds` 60, `riseSeconds` 6,
-  `endsBelow` 0.05, `breaksOver` 0.3, `shallowShare` 0.1), and `wave.shallowShare` 0.1 for the meteor's ring. Nothing in the piece changes.
+- **New:** a `rogue` block in the game's own `strikes.json` (`reach` 300, `length` 50, `height` 4.58, `startRadius`
+  174, `ringLengths` 1, `sectorDegrees` 20, `taperDegrees` 5, `focusRadius` 24, `fadeSeconds` 60, `riseSeconds` 6,
+  `endsBelow` 0.05, `breaksOver` 0.4, `shallowShare` 0.1, `bendRadius` 4, `frontShare` 0.1; its break on a deck:
+  `deckInflow` 0.8 m3 a second a metre of gunwale facing it, `deckReach` 2 m over a gunwale, `deckSurge` 0.9 of its
+  crests' speed, `deckSpray` 8 m), and `wave.shallowShare` 0.1 for the meteor's ring. Nothing in the piece changes.
 - **Later, with the valley isle's cells in play:** where the rogue's crest reaches a shore of cells, the host hands
   the core the 5e `flood` at those cells, its power by the height there. Asked below.
 
@@ -137,6 +144,40 @@ sea, and is drawn on the sea's own mesh. Measured with `bench.mjs` on a build, t
   same heights to the micrometre, with the meteor's ring where they meet.
 - **Not built:** the roar; the lightning's and the iceberg's charms (X24, X25). The ship's crest aboard is on the
   keeper alone, every half second, at seven stations a side.
+
+### The steeper wall (X23 follow-up, the user's "steeper wall", measured 2026-11-30 on the Mac)
+
+The numbers above were the first build (an 80 m swell, 11.2 m/s crests, a 160 m group, its crest 4.85 m). Shown its
+stills the user chose "steeper wall: shorten the wave so its face stands steep, like a cliff of water; more dramatic,
+and it breaks harder on the deck". Built:
+
+- **Its shape, in the rules' numbers** (`strikes.json`, `rogue`): `length` 50 (crests 8.84 m/s, the group 4.42 m/s,
+  8.6 knots, a period of 5.66 s), `startRadius` 174 (so it still peaks at the aim 39.4 s after the cast), `ringLengths`
+  1 (one wall, not a set of three), `height` 4.58, `frontShare` 0.1 (each crest falls to the trough ahead over 5 m and
+  rises over the other 45 m: `WaveGroup.CrestTurns`, the shader's the same from `_SeaRingMore.w`), `bendRadius` 4 (its
+  crests bend round the focus within 4 m, not 24, so the face stays a wall through it: `_SeaRingCrests.w`),
+  `breaksOver` 0.4. It cannot lean over its foot: the sea is one height a place, and the hulls ride what is drawn.
+- **The sums** (`RogueWaveTests`): it rises 3.4 m from trough to crest 174 m beyond the aim and stands 9.0 m at the aim
+  (its crest 4.58 m, the trough ahead 4.19 m under), 7.0 m 20 m before it, 5.7 m 20 m past, 3.1 m 100 m past, 0.8 m
+  300 m past; gone 208 s after the cast. At its peak its face is 6.9 m across and 71 degrees at its steepest, its back
+  20 degrees at most. It breaks within about 50 m of the aim (0.57 there; 0.10 as it rises, 0.13 150 m past). The
+  shader's sums draw what the hulls feel to 2.5 mm. The meteor's ring golden is unchanged.
+- **Its break on a deck** (`DeckBreak`, the rules' `deckInflow` 0.8 m3 a second a metre of gunwale facing it, 2.7 times
+  a gale's; `deckReach` 2 m over a gunwale, 5 times; `deckSurge` 0.9 of its crests' speed, 1.5 times; `deckSpray` 8 m):
+  the sea takes the heavier of that and its own crests' while the rogue is in it. Spray is thrown up at the gunwale
+  where it breaks hardest, on every peer (`Meteors.CrestAboard`, `MeteorLooks.Splash`); the soaking stays the keeper's.
+- **In play** (`rogue.mjs`, a 1.9 m sea, the ship beam-on at the aim, two runs on these numbers): the wave at the focus
+  9.04 m from trough to crest, its crest there 39.4 s after the cast; its face struck her and knocked her down to 85
+  and 87 degrees, she shipped 48 and 63 m3 and was carried 78 to 80 m on with it, and came back up; its crest came
+  aboard 1 and 5 times, soaking 392 and 2,116 patches, spray thrown each time. The raft 60 m beyond her was thrown over
+  (she floats). An earlier run with a heavier break (`deckInflow` 1.2, `deckReach` 2.5, `deckSurge` 1.2) laid her on
+  her side long enough to fill (300 m3), and as she went down the hull's physics blew up (her place 10^14 m off):
+  a fault in the hull's sums when a ship sinks, not the wave's, not fixed here.
+- **The no-wave run** (the first build's "one run read no wave at the ship"): `rogue.mjs` laid the ship 150 m off the
+  raft on whichever side the raft's heading gave, and printed nothing of the run's depth; with the wave raised (a focus on
+  land raises none, and says so) the only sum that gives nothing at the focus is the shallows' cut (under a tenth of its
+  length, 8 m then), so most likely she lay over the shelf there. Not reproduced. The tool now lays her on the deeper side and says the depth
+  (28 and 100 m in these runs).
 
 ## Decided (the user, 2026-11-30)
 
