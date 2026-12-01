@@ -1,22 +1,23 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A bone city's farmsteads laid on its hinterland (C96): at each of the hinterland's farmsteads (Hinterland.Plan's places) the farmstead of the city's own pieces (BoneFarmstead): its layout and hand from the seed of its place, its front to its road, its loft rib house and its kelp hut store laid as the city's own plots are (CityBlocks.Add: entered, floored, carried down), its yard wall and its garden's rye and sea kale stood as the city's front pieces are, each on the ground at its middle and carried down.
+// A bone city's farmsteads laid on its hinterland (C96): at each of the hinterland's farmsteads (Hinterland.Plan's places) the farmstead of the city's own pieces (BoneFarmstead): its layout and hand from the seed of its place, its front to the nearest way drawn within WayReach (an island path or a city street) and set back WayClear off its edge, else to its own road, and none of its pieces on a way, its loft rib house and its kelp hut store laid as the city's own plots are (CityBlocks.Add: entered, floored, carried down), its yard wall and its garden's rye and sea kale stood as the city's front pieces are, each on the ground at its middle and carried down.
 public static class CityFarmsteads
 {
     public const int SeedFrom = 9300, HouseForm = 1;
+    public const float WayReach = 80f, WayClear = 3f;
 
     public static bool Lays(CityPlan plan) => plan != null && plan.theme != null && plan.theme.id == BoneFarmstead.City;
 
     public sealed class Said
     {
-        public int farmsteads, houses, stores, walls, plants;
+        public int farmsteads, houses, stores, walls, plants, turned, offWays;
         public readonly List<(Vector2 at, int layout, bool mirrored)> laid = new();
 
-        public override string ToString() => $"{farmsteads} farmsteads ({houses} houses, {stores} stores, {walls} pieces of yard wall, {plants} plants in their gardens)";
+        public override string ToString() => $"{farmsteads} farmsteads ({houses} houses, {stores} stores, {walls} pieces of yard wall, {plants} plants in their gardens; {turned} turned to a way drawn near, {offWays} pieces left off a way)";
     }
 
-    public static Said Lay(CityPlan plan, IEnumerable<HinterlandPlace> places, CityBlocks blocks, System.Func<Vector2, float> ground, float sea)
+    public static Said Lay(CityPlan plan, IEnumerable<HinterlandPlace> places, CityBlocks blocks, System.Func<Vector2, float> ground, float sea, IReadOnlyList<Way> drawn = null)
     {
         var said = new Said();
         if (!Lays(plan)) return said;
@@ -25,17 +26,33 @@ public static class CityFarmsteads
         foreach (var place in places)
         {
             if (place.kind != HinterlandPlaceKind.Farmstead) continue;
+            var ways = new List<Way>();
+            if (drawn != null) ways.AddRange(drawn);
+            foreach (var st in plan.streets) if (st.way != null) ways.Add(st.way);
+            var middle = place.at;
             var front = Front(place);
+            if (Nearest(ways, middle, WayReach, out var on, out float half))
+            {
+                front = (on - middle).normalized;
+                float back = BoneFarmstead.Deep * 0.5f + half + WayClear;
+                if ((on - middle).magnitude < back) middle = on - front * back;
+                said.turned++;
+            }
             var side = new Vector2(front.y, -front.x);
             int seed = Mathf.FloorToInt(Seeded.Unit(SeedFrom, Mathf.RoundToInt(place.at.x * 4f), Mathf.RoundToInt(place.at.y * 4f)) * 1e6f);
             int layout = Mathf.FloorToInt(Seeded.Unit(seed, 1) * BoneFarmstead.Layouts) % BoneFarmstead.Layouts;
             bool mirrored = Seeded.Unit(seed, 2) < 0.5f;
-            Vector2 World(Vector2 local) => place.at + side * ((mirrored ? BoneFarmstead.Wide - local.x : local.x) - BoneFarmstead.Wide * 0.5f) - front * (local.y - BoneFarmstead.Deep * 0.5f);
+            Vector2 World(Vector2 local) => middle + side * ((mirrored ? BoneFarmstead.Wide - local.x : local.x) - BoneFarmstead.Wide * 0.5f) - front * (local.y - BoneFarmstead.Deep * 0.5f);
             Vector2 Facing(Vector2 local) => (side * (mirrored ? -local.x : local.x) - front * local.y).normalized;
             foreach (var part in BoneFarmstead.Plan(layout, seed))
             {
                 var at = World(part.at);
                 var facing = Facing(part.Facing);
+                if (Nearest(ways, at, Mathf.Max(part.frontage, part.depth) * 0.5f + 8f, out var wayAt, out float wayHalf) && (wayAt - at).magnitude < wayHalf + Mathf.Max(part.frontage, part.depth) * 0.5f + 0.5f)
+                {
+                    said.offWays++;
+                    continue;
+                }
                 switch (part.piece)
                 {
                     case FarmPiece.House:
@@ -65,6 +82,35 @@ public static class CityFarmsteads
             said.laid.Add((place.at, layout, mirrored));
         }
         return said;
+    }
+
+    static bool Nearest(List<Way> ways, Vector2 p, float within, out Vector2 at, out float half)
+    {
+        at = p;
+        half = 0f;
+        float best = within;
+        bool found = false;
+        foreach (var w in ways)
+        {
+            var pts = w.points;
+            for (int i = 1; i < pts.Count; i++)
+            {
+                var a = new Vector2(pts[i - 1].x, pts[i - 1].z);
+                var b = new Vector2(pts[i].x, pts[i].z);
+                var ab = b - a;
+                float t = ab.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude) : 0f;
+                var q = a + ab * t;
+                float d = (q - p).magnitude - w.halfWidth;
+                if (d < best)
+                {
+                    best = d;
+                    at = q;
+                    half = w.halfWidth;
+                    found = true;
+                }
+            }
+        }
+        return found;
     }
 
     static Vector2 Front(HinterlandPlace place)

@@ -104,7 +104,7 @@ public sealed class CitySums
         if (shape != null && CityFarmsteads.Lays(plan))
         {
             hinterland = Hinterland.Plan(shape, new IslandSites { city = plan });
-            farmsteads = CityFarmsteads.Lay(plan, hinterland.places, blocks, ground, sea);
+            farmsteads = CityFarmsteads.Lay(plan, hinterland.places, blocks, ground, sea, shape.ways);
         }
         Took(Farmsteads);
         Begin();
