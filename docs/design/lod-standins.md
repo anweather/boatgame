@@ -254,6 +254,13 @@ maker's assembly, and the village is laid from the kit's parts), so no city clas
 views narrowed to a few degrees (the boats' are not). Off: `VillageLevels.Off` (`-no-village-standins`), turned at run
 time too (the parts' renderers are turned off, not destroyed).
 
+Changed after (F50, 2026-12-01): the whole level now runs to **300 m**, not 150 m (Andrew: "Keep detail to 300 m";
+`VillageLevels.WholeTo`, `VillageLevelsTests`); the plain level runs from 300 to 600 m and the rest is as above. A sharp
+narrowed drift across 300 m (1920x1080, 9 degrees, from 430 to 250 m looking down on the huts from inland and 200 m up,
+no sea in the box, the palms and the smoke hidden): the largest jump 0.16% of the picture before and 0.20% after, both
+at 283 m (the same frame in both runs, not the stand-ins), so no pop at the line. The 200 m stills, clock and weather
+held, now show the whole village before and after (the frame's draws 1,818 before, 251 after).
+
 **S6. Rocks, props, loose things and people.** Cross-fade the rocks' near and far at 800 m; loose things and city
 furniture cross-faded to nothing by their size; the city's people faded at 45 and 150 m; the players' bodies a plain
 stand-in past 150 m.
