@@ -18,6 +18,7 @@ float _SeaHs; // the sea's significant height (m)
 TEXTURE2D(_SeaBed);
 SAMPLER(sampler_SeaBed);
 float4 _SeaBedRect; // corner x, z, 1 / side, 1 when there is a bed
+float _SeaBedShown;
 
 // The sea is rougher under a storm and calmer away from one (Sea.Rough, the same maths): the waves
 // at a place are this many times as high as where the view is. From the weather's storms (Sky's
@@ -322,7 +323,7 @@ void SeaDisplace(float2 x0, float spacing, out float3 offset, out float3 normal,
     }
     // Rougher or calmer here than where the view is: every wave that many times as high.
     float rough = SeaRough(x0 + _SeaOrigin.xy);
-    if (_SeaSurf.w > 0.5) rough *= SurfCalm(SeaBedAt(x0 + _SeaOrigin.xy), SurfHeight0(rough) * SurfLee(SeaShoreWayAt(x0 + _SeaOrigin.xy)) * SeaShelterAt(x0 + _SeaOrigin.xy)) * SeaShelterAt(x0 + _SeaOrigin.xy);
+    if (_SeaSurf.w > 0.5) rough *= lerp(1.0, SurfCalm(SeaBedAt(x0 + _SeaOrigin.xy), SurfHeight0(rough) * SurfLee(SeaShoreWayAt(x0 + _SeaOrigin.xy)) * SeaShelterAt(x0 + _SeaOrigin.xy)) * SeaShelterAt(x0 + _SeaOrigin.xy), _SeaBedShown);
     offset *= rough;
     slope *= rough;
     jxx = 1.0 - rough * (1.0 - jxx);
@@ -366,7 +367,7 @@ float3 SeaSurface(float2 local, float2 restWorld, float spacing, out float3 offs
     float h0 = SurfHeight0(SeaRough(p.xz)) * SurfLee(SeaShoreWayAt(p.xz)) * SeaShelterAt(p.xz);
     float wavelength = lerp(_SeaSurf.x, _SeaSurf.y, _SeaSurf.z) * sqrt(9.81 * clamp(_SeaLevel - bed.x, 0.4, 14.0));
     float fade = saturate((wavelength / spacing - 3.0) * 0.5);
-    p.y = _SeaLevel + max(offset.y + SurfRoller(bed, p.xz, h0) * fade, SurfSheet(bed, p.xz, h0) - 10.0 * (1.0 - fade));
+    p.y = _SeaLevel + lerp(offset.y, max(offset.y + SurfRoller(bed, p.xz, h0) * fade, SurfSheet(bed, p.xz, h0) - 10.0 * (1.0 - fade)), _SeaBedShown);
     return p;
 }
 

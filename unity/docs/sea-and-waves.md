@@ -624,6 +624,18 @@ From those, the breaking waves:
 - the open sea's own waves a fifth as high in the surf;
 - the broken waves carry things toward the shore.
 
+### One island's surf drawn, coming in by degrees (F45)
+
+The sea's shaders hold one island's bed at a time (`_SeaBed`, `_SeaShoreWay`, `_SeaBedRect`, set by `SurfStep`);
+the floated-on sea (`Sea.Sample`) reads every built island's. The drawn surf (its rollers, the calm in it, the wash,
+its foam, the wet edge) is drawn by a share, `_SeaBedShown` (`SurfShown`, written only by `SurfDrawn`): the
+island's hand-over from its far shape (`1 - Reach.FarLeft`, F40: none past `ShownFrom`, all of it within
+`NearWithin`), reached at most `FadeSeconds` (1 s) from none to all. A nearer island takes the shaders' bed only
+when it is `NearerBy` (25 m) nearer than the drawn one, and only once the drawn surf has gone out, so a shore's
+surf never switches on or off in a frame (T131's arrival films showed it at the wreck, Nes and Ponol: the bed
+handed from the island behind to the one ahead at once). Out of Play mode the nearest island's is drawn whole.
+`SurfShownTests`; `survey.mjs --arrive` counts the pops.
+
 ### The wash up the sand (B179)
 
 The user, playtesting: the water met the sand in a clean cut line. Now, for looks only (the floated-on sea,
