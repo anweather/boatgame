@@ -183,6 +183,23 @@ Done when:
 - The ship plain at most 3,000 triangles and one draw a look, its block at most 200.
 - `make/net.mjs`: the other player's ship the same from both machines.
 
+Built (F48, 2026-12-01): `BoatStandIns` gives every boat not lashed under another (the other players' too) one
+`LODGroup`: whole to 150 m, plain to 600 m, block to 2.5 km (`BoatLevels`, metres turned into shares for the field of
+view and the LoD bias), dither cross-faded over 0.5 s; past that `FarShapes.Thing` draws the same block in the same
+shader to the horizon or the haze. What the plan had wrong: a block drawn in the kit's shader and handed to the far
+field across a fading band was seen to change colour and go see-through across the band; the block is instead drawn in
+the far islands' shader from 600 m (which now takes the LoD dither), so the far field's copy beyond 2.5 km is the same
+picture and needs no band. The plain is one mesh in the kit's stone with a palette of the boat's own looks. Seen in the
+Editor: the ship whole 51,132 triangles in 86 draws, plain 814 in 1, block 140 in 1; the village canoe whole 4,166 in
+30, plain 756 in 1, block 152 in 1. The film of the ship sent from her pier to 5 km (Editor, about 10 frames a
+second, the view narrowed to keep her a third of the picture high): her levels change at 150, 600 and 2,500 m and
+`survey.py` counts no pop on her (two one-patch pops in the sea's foam). Two players (`make/net.mjs ... standins`): at
+400 m and 1.5 km both copies draw the host's ship alike, the same triangles and her block's corners within 0.2% (the
+booms' swing a few degrees apart). Pictures in `unity/Builds/pictures/F48/` (not in git). An `LODGroup`'s share cannot
+pass 1, so with a view narrowed so far that a boat 150 m off would fill the screen her whole level shows past its line;
+at the game's own field of view it never does. The steadier parts of the plan stand: the boats' table is `BoatLevels` until
+`StandIns` (F47) lands, when its lines can move there.
+
 **S4. Trees and plants.** Cross-fade the forest's whole to plain (240 m) and the palms' (140 m); palms instanced as the
 forest is; the home plants and the low growth fade out rather than stop.
 Done when:
