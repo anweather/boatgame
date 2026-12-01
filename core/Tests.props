@@ -255,6 +255,7 @@
     <BoatTest Include="$(CoreTests)RestingPlacesTests.cs" Project="player" />
     <BoatTest Include="$(CoreTests)ShipFireTests.cs" Project="boats" Why="it uses BoatFireTests" />
     <BoatTest Include="$(CoreTests)ShipInAStormTests.cs" Project="ship" />
+    <BoatTest Include="$(CoreTests)ShipSinkTests.cs" Project="ship" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1507,6 +1507,32 @@ public static partial class QuickRun
         return new Flooded { water = b.Water, lower = dry - at, trim = (float)(trim / n), roll = (float)(roll / n), overFloor = surface, deepestOverFloor = deepest, freeboard = edge.y };
     }
 
+    public struct Sinking { public float water, hold, farthest, deepest, fastest, heel; public string line; }
+
+    public static Sinking ShipSinks(BoatDesign d, float m3, float seconds = 120f)
+    {
+        var ship = ShipAfloat(d, new OpenSea(new SeaWaves()), 0f);
+        ship.crew.Clear();
+        Run(ship, 20f);
+        var b = ship.step.Bilge;
+        var at = ship.body.position;
+        b.Pour(m3 < 0f ? b.Hold : m3);
+        var s = new Sinking { hold = b.Hold };
+        Run(ship, seconds, () =>
+        {
+            var p = ship.body.position;
+            var flat = new Vector2(p.x - at.x, p.z - at.z).magnitude;
+            s.farthest = float.IsFinite(flat) && float.IsFinite(s.farthest) ? Mathf.Max(s.farthest, flat) : float.NaN;
+            s.deepest = float.IsFinite(p.y) && float.IsFinite(s.deepest) ? Mathf.Min(s.deepest, p.y - at.y) : float.NaN;
+            s.fastest = float.IsFinite(ship.body.velocity.magnitude) ? Mathf.Max(s.fastest, ship.body.velocity.magnitude) : float.PositiveInfinity;
+            s.heel = Mathf.Max(s.heel, Vector3.Angle(ship.body.Up, Vector3.up));
+        });
+        s.water = b.Water;
+        s.line = string.Format(Inv, "B372 {0} with {1:0} m3 poured in (she holds {2:0}): after {3:0} s {4:0} m3 in her, {5:0.0} m at most from where she filled, {6:0.0} m down at most, {7:0.0} m/s at most, heeled {8:0} degrees at most",
+            d.name, m3 < 0f ? s.hold : m3, s.hold, seconds, s.water, s.farthest, -s.deepest, s.fastest, s.heel);
+        return s;
+    }
+
     static float ShipRightingArm(BoatDesign d, float heel)
     {
         var ship = ShipAfloat(d, new OpenSea(new SeaWaves()), 0f);

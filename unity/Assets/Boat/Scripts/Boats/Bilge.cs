@@ -11,7 +11,7 @@ using UnityEngine;
 public class Bilge
 {
     const float WaterDensity = 1025f, Gravity = 9.81f;
-    public const float HullHolds = 1.2f, FoughtShare = 0.75f;
+    public const float HullHolds = 1.2f, FoughtShare = 0.75f, DeckedShare = 0.25f;
 
     // Over a gunwale under the water by h, a side of length b passes Q = Cd (2/3) sqrt(2g) b h^1.5
     // (a sharp-crested weir, Cd about 0.62).
@@ -48,6 +48,7 @@ public class Bilge
     public float Depth => floored ? Water / (floorWidth * floorLength) : Water / tankArea;
 
     public bool Floored => floored;
+    public float DownTheHatch { get; } = 1f;
 
     public float sloshes = Sloshes;
     public const float Sloshes = 0.8f;
@@ -140,6 +141,7 @@ public class Bilge
             for (int k = 0; k < n; k++) sum += 2f * (HullPlan.HalfWidthAt(ShipPlan.Lines, Mathf.Lerp(ShipPlan.LowerAft, ShipPlan.LowerFore, (k + 0.5f) / n), floorY) - ShipPlan.Wall);
             floorWidth = sum / n;
             bottom = floorY;
+            DownTheHatch = DeckedShare;
         }
         Centre = new Vector3(0f, bottom, floored ? floorMiddle : 0f);
     }
@@ -154,7 +156,7 @@ public class Bilge
         Broke = 0f;
         if (launching <= 0f && Vector3.Dot(body.Up, Vector3.up) > 0f)
         {
-            q += OverTheSide(hull, port) + OverTheSide(hull, starboard);
+            q += (OverTheSide(hull, port) + OverTheSide(hull, starboard)) * DownTheHatch;
             if (hull.Breaking)
             {
                 var outward = body.TransformDirection(Vector3.right);
@@ -308,7 +310,7 @@ public class Bilge
         var (_, yz, wetZ) = Pool(Water, floorLength, floorWidth, sz);
         shift.x = Mathf.Clamp(shift.x, -floorWidth * 0.5f, floorWidth * 0.5f);
         shift.y = Mathf.Clamp(shift.y, -floorLength * 0.5f, floorLength * 0.5f);
-        Centre = new Vector3(shift.x * sloshes, floorY + Mathf.Max(yx, yz), floorMiddle + shift.y * sloshes);
+        Centre = new Vector3(shift.x * sloshes, floorY + Mathf.Min(Mathf.Max(yx, yz), -floorY), floorMiddle + shift.y * sloshes);
         FloorWetAt = new Vector3(wetX, floorY, floorMiddle + wetZ);
         bool fullAcross = wetX == 0f, fullAlong = wetZ == 0f;
         SurfacePoint = fullAcross && fullAlong ? new Vector3(0f, floorY + Depth, floorMiddle)
