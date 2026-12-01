@@ -303,6 +303,25 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   2c220fae7d11); two players agree, the ship's test with the guest at her wheel and the host at her oar place agrees on
   her place, heading and oars but fails the general check at the moment she is laid. Build
   `unity/Builds/Boat-sail-to-city-2026-11-30l.zip`.
+- **The PC's batch of 2026-12-01 (on `integrate/core-waiting-2026-11-29`):** merged C95 (a city's island grown round the
+  city), C97 (main roads meet at named places) and the Mac's spells X21 to X25 (meteor, charm board, rogue wave,
+  lightning, iceberg); one conflict in the city's plan (C98's corner cut kept before C97's plots off the wall and gate
+  yards) and one in `net.mjs`'s modes line. The X branches' two fixes were already in (Meteor/Charm in `ISharedWorld`,
+  the Chemistry, Strike and Meteor rows). Checks on the batch: lint, the Editor's tests, the tools' 313, `dotnet test
+  core` 22 projects, the whole long set (70 classes) passed; the quick run held (dcfba8136081); two players agree; body
+  and hands passed; the horizon set as the base (black 2, flat 29, haze 5); golden views none approved; the sea views'
+  frame rate, one round with the Editor shut, every view 18 to 67% over its line. Then B372: a ship that fills and
+  sinks no longer blows up (the water's weight on her floor rises no higher than her gunwale), and a quarter of the sea
+  over a decked boat's rail goes below (`Bilge.DeckedShare`): on X23's wall she heels to 89 degrees, takes 27 to 95 m3
+  and stays afloat (4 of 4), still lost left beam-on in a great storm in 16 of 24. B373: the ship's broken hull patches
+  leak by themselves in play (3.92 L/s a patch under the sea, none over it until heeled under), the berg's capped
+  stand-in gone for her. C94 blocked on `task/C94-narrow-streets`: at 8/6/3 m Rik keeps its slip (served last) and
+  Perinen lays 292 homes, but 11 of the island maker's long tests fail; the user's to choose. B371 blocked on one
+  thing: the sail stays the helm's (the oar place's hint says when it is still set), the raft comes home rowed with the
+  wind across her way (4 m off) and wears rather than tacks, the two-player checks leave out each boat's own leap (the
+  ship laid at her pier at 13.7 s); the canoe still stalls 38 to 47 degrees off the wind from her helm in 5 of 7 runs
+  and is paddled round (her outrigger's float the likely cause; the user's question). Two players with a berg: the berg
+  agrees; the ship's pennant differs once after she is laid. Build `unity/Builds/Boat-sail-to-city-2026-12-01a.zip`.
 - **Waiting to merge, on branches:** `task/F11-the-sky-from-the-sky` (the night sea no brighter than its sky: night mended,
   three views fail that passed; the user's to judge on the pictures); the world-design session's
   `origin/claude/boat-game-gameplay-loop-kdgtlr` (the loop and navigation prototypes, the economy's tasks K22 to K26 and
