@@ -634,7 +634,10 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   `CityWallTower` of `WallStyle.turret`, `turretHigh`, `turretWide`) in place of its pier; ends within
   `TurretShare` turret widths share one (`AtATurret`). `wall.seaEnds` still lists the inner ends. The bone turret's
   recipe: `BoneWall`'s "turret" (`TurretCourses(seed)`); the kind tool draws its four seeds. Study
-  `docs/design/studies/C58/`.
+  `docs/design/studies/C58/`. On C97's plans no bone city of seeds 1 to 400 carries a flank tower past outlying houses, so
+  `CityWallTests.AnEndStoppedByOutlyingHousesIsCarriedBesideThemToTheWaterAndItsTowerAndTheyStayOutside` holds the rule
+  on a made case (`MadeCityWithOutlyingHousesByItsQuay`: a flat shore, a walled grid of houses, a quay before it and a row
+  of houses along an island path beside the quay; the curator's answer), not a seeded city.
   **A cliff-top tower (C60, the owner: "a tower on the cliff top"):** an end still left inland (and joining no run) is
   looked out from on `ToTheShore`'s bearings by `OnTheCliffTop`: `SeaCliffEdge` walks up to `ShoreReach`, up a cliff and
   across the top beyond (no stream, lake, built ground or outlying room, waterfront or other run), to where the last

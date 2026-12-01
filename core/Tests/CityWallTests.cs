@@ -330,48 +330,99 @@ public class CityWallTests
             Assert.IsFalse(plan.wall.towers.Any(t => t.terraces > 0), $"{what}: a tower down terraces");
     }
 
-    [Test, Category("Long")]
+    const float MadeShore = 5000f;
+
+    static Vector2 OnTheMadeShore(float x, float up) => new Vector2(x, up - MadeShore);
+
+    static (IslandShape shape, CityPlan plan) MadeCityWithOutlyingHousesByItsQuay()
+    {
+        var recipe = new IslandRecipe { seed = 1, biome = Biomes.All.First(b => b.id == "whalefall"), form = Landform.Dome, radius = MadeShore, stretch = 1f, rough = 0f, peak = 10f, cliffs = 0f };
+        var shape = new IslandShape(recipe);
+        var bone = CityThemes.All.First(t => t.id == "bone");
+        var house = bone.Of(BuildingRole.House);
+        var market = OnTheMadeShore(0f, 110f);
+        var plan = new CityPlan { theme = bone, name = "made", radius = CityPlans.Radius, marketRadius = CityPlans.MarketRadius, market = market, centre = market, quay = OnTheMadeShore(0f, 4f), seaward = Vector2.down, reach = -0.2f };
+        CityStreet Street(CityStreetKind kind, RoadRank rank, bool island, Vector2 from, Vector2 to)
+        {
+            var way = new Way { kind = island ? WayKind.Path : rank == RoadRank.Major ? WayKind.MainStreet : WayKind.Street, halfWidth = island ? Way.HalfWidthOf(WayKind.Path) : CityLayouts.HalfOf(rank) };
+            float length = (to - from).magnitude;
+            for (float t = 0f; t <= length; t += 2f)
+            {
+                var p = Vector2.Lerp(from, to, t / length);
+                way.points.Add(new Vector3(p.x, shape.Height(p), p.y));
+            }
+            var street = new CityStreet { kind = kind, rank = rank, island = island, way = way };
+            plan.streets.Add(street);
+            return street;
+        }
+        void House(CityStreet street, float x, float up, Vector2 front) => plan.plots.Add(new CityPlot { type = house, at = OnTheMadeShore(x, up), front = front, width = 7f, depth = 9f, street = street });
+        Street(CityStreetKind.Main, RoadRank.Major, false, OnTheMadeShore(0f, 8f), OnTheMadeShore(0f, 230f));
+        for (float up = 50f; up <= 200f; up += 30f)
+        {
+            var street = Street(CityStreetKind.Street, RoadRank.Minor, false, OnTheMadeShore(-200f, up), OnTheMadeShore(100f, up));
+            for (float x = -195f; x <= 95f; x += 8f)
+                if (Mathf.Abs(x) >= 12f)
+                {
+                    House(street, x, up - 9.5f, Vector2.up);
+                    House(street, x, up + 9.5f, Vector2.down);
+                }
+        }
+        var quay = new CityEdge { kind = CityEdgeKind.Quay };
+        for (float x = -200f; x <= 125f; x += 2f) quay.line.Add(OnTheMadeShore(x, 3f));
+        plan.waterfront.Add(quay);
+        const float pathUp = 24f, off = 6.2f;
+        var path = Street(CityStreetKind.Street, RoadRank.Lane, true, OnTheMadeShore(0f, pathUp), OnTheMadeShore(340f, pathUp));
+        for (float x = 126f; x <= 300f; x += 8f)
+        {
+            House(path, x, pathUp + off, Vector2.down);
+            if (x >= 158f) House(path, x, pathUp - off, Vector2.up);
+        }
+        plan.wall = CityWalls.Lay(shape, plan);
+        return (shape, plan);
+    }
+
+    [Test]
     public void AnEndStoppedByOutlyingHousesIsCarriedBesideThemToTheWaterAndItsTowerAndTheyStayOutside()
     {
-        foreach (var (what, shape, plan) in Some(new[] { (13, "bone") }))
+        var (shape, plan) = MadeCityWithOutlyingHousesByItsQuay();
+        const string what = "a made city with outlying houses beside its quay";
+        var w = plan.wall;
+        Assert.IsTrue(w.Stands, $"{what}: {w.none}");
+        float sea = CityShore.Line(shape, plan);
+        Assert.AreEqual(2, w.towers.Count, $"{what}: a tower at both flanks");
+        Assert.IsEmpty(w.inland, $"{what}: an end left inland");
+        var past = w.towers.SingleOrDefault(t => t.past);
+        Assert.IsNotNull(past, $"{what}: no tower carried past its outlying houses");
+        var run = past.run;
+        int n = past.atStart ? run.shoreStart : run.shoreEnd;
+        var carried = past.atStart ? run.line.Take(n + 1).Reverse().ToList() : run.line.Skip(run.line.Count - 1 - n).ToList();
+        Assert.Less(CityWalls.FromWater(shape, past.at, sea, 5f), 3f, $"{what}: the tower at {past.at} away from the water");
+        var near = w.outside.Where(q => (q.at - carried[0]).magnitude < CityWalls.PastNear).ToList();
+        Assert.IsNotEmpty(near, $"{what}: no outlying houses by the end carried past them");
+        var ring = new List<Vector2>(carried);
+        foreach (var q in w.outside)
         {
-            var w = plan.wall;
-            float sea = CityShore.Line(shape, plan);
-            Assert.AreEqual(2, w.towers.Count, $"{what}: a tower at both flanks");
-            Assert.IsEmpty(w.inland, $"{what}: an end left inland");
-            var past = w.towers.SingleOrDefault(t => t.past);
-            Assert.IsNotNull(past, $"{what}: no tower carried past its outlying houses");
-            var run = past.run;
-            int n = past.atStart ? run.shoreStart : run.shoreEnd;
-            var carried = past.atStart ? run.line.Take(n + 1).Reverse().ToList() : run.line.Skip(run.line.Count - 1 - n).ToList();
-            Assert.Less(CityWalls.FromWater(shape, past.at, sea, 5f), 3f, $"{what}: the tower at {past.at} away from the water");
-            var near = w.outside.Where(q => (q.at - carried[0]).magnitude < CityWalls.PastNear).ToList();
-            Assert.IsNotEmpty(near, $"{what}: no outlying houses by the end carried past them");
-            var ring = new List<Vector2>(carried);
-            foreach (var q in w.outside)
-            {
-                bool odd = false;
-                for (int i = 0, j = ring.Count - 1; i < ring.Count; j = i++)
-                    if ((ring[i].y > q.at.y) != (ring[j].y > q.at.y) && q.at.x < (ring[j].x - ring[i].x) * (q.at.y - ring[i].y) / (ring[j].y - ring[i].y) + ring[i].x) odd = !odd;
-                Assert.IsFalse(odd, $"{what}: the outlying {q.type.name} at {q.at} is wrapped in by the way to the water");
-                Assert.IsFalse(w.Inside(q.at), $"{what}: the outlying {q.type.name} at {q.at} inside");
-            }
-            Assert.LessOrEqual(w.backIn.Count, CityWalls.PastTakeMost, $"{what}: {w.backIn.Count} outlying plots taken back in");
-            foreach (var t in w.backIn) Assert.IsTrue(w.Inside(t is CityPlot q ? q.at : ((CityArea)t).at), $"{what}: a plot taken back in stands outside");
-            int roads = 0;
-            for (int k = 1; k < carried.Count; k++)
-                foreach (var s in plan.streets)
-                    for (int m = 1; m < s.way.points.Count; m++)
-                    {
-                        var a = new Vector2(s.way.points[m - 1].x, s.way.points[m - 1].z);
-                        var b = new Vector2(s.way.points[m].x, s.way.points[m].z);
-                        if (!CityWalls.Cross(carried[k - 1], carried[k], a, b, out var x)) continue;
-                        roads++;
-                        Assert.IsTrue(w.gates.Any(g => g.streets.Contains(s) && Mathf.Abs(Vector2.Dot(x - g.at, g.along)) <= g.width * 0.5f + 0.5f), $"{what}: the outlying houses' road crosses the carried wall at {x} with no gate");
-                    }
-            Assert.Greater(roads, 0, $"{what}: the way past the outlying houses crosses no road of theirs");
-            TestContext.Out?.WriteLine($"{what}: carried {past.carried:0} m past {near.Count} outlying plots to a tower {past.fromWater:0.0} m off the water, through {roads} road crossings at a gate, {w.backIn.Count} plots at the root taken back in; {w.outside.Count} still outside");
+            bool odd = false;
+            for (int i = 0, j = ring.Count - 1; i < ring.Count; j = i++)
+                if ((ring[i].y > q.at.y) != (ring[j].y > q.at.y) && q.at.x < (ring[j].x - ring[i].x) * (q.at.y - ring[i].y) / (ring[j].y - ring[i].y) + ring[i].x) odd = !odd;
+            Assert.IsFalse(odd, $"{what}: the outlying {q.type.name} at {q.at} is wrapped in by the way to the water");
+            Assert.IsFalse(w.Inside(q.at), $"{what}: the outlying {q.type.name} at {q.at} inside");
         }
+        Assert.LessOrEqual(w.backIn.Count, CityWalls.PastTakeMost, $"{what}: {w.backIn.Count} outlying plots taken back in");
+        foreach (var t in w.backIn) Assert.IsTrue(w.Inside(t is CityPlot q ? q.at : ((CityArea)t).at), $"{what}: a plot taken back in stands outside");
+        int roads = 0;
+        for (int k = 1; k < carried.Count; k++)
+            foreach (var s in plan.streets)
+                for (int m = 1; m < s.way.points.Count; m++)
+                {
+                    var a = new Vector2(s.way.points[m - 1].x, s.way.points[m - 1].z);
+                    var b = new Vector2(s.way.points[m].x, s.way.points[m].z);
+                    if (!CityWalls.Cross(carried[k - 1], carried[k], a, b, out var x)) continue;
+                    roads++;
+                    Assert.IsTrue(w.gates.Any(g => g.streets.Contains(s) && Mathf.Abs(Vector2.Dot(x - g.at, g.along)) <= g.width * 0.5f + 0.5f), $"{what}: the outlying houses' road crosses the carried wall at {x} with no gate");
+                }
+        Assert.Greater(roads, 0, $"{what}: the way past the outlying houses crosses no road of theirs");
+        TestContext.Out?.WriteLine($"{what}: carried {past.carried:0} m past {near.Count} outlying plots to a tower {past.fromWater:0.0} m off the water, through {roads} road crossings at a gate, {w.backIn.Count} plots at the root taken back in; {w.outside.Count} still outside");
     }
 
     [Test]
