@@ -206,8 +206,9 @@ round. Built:
   is carried 7 m up and rolls back past 80 degrees the other way and then again, and on that third roll 60 to 110 m3
   more pours over her rail (`Bilge.OverTheSide`, not the rogue's deck break: the breaking under her read nothing then).
   She fills, sinks and the hull's sums blow up (the known fault, the PC's files). Easing the deck break (`deckInflow`
-  0.5, `deckReach` 1.5, `deckSurge` 0.6) changed nothing, so the rules keep 0.8, 2 and 0.9. Not settled: see the
-  report.
+  0.5, `deckReach` 1.5, `deckSurge` 0.6) changed nothing, so the rules keep 0.8, 2 and 0.9. The user, 2026-11-30:
+  "Keep 120 m, PC fixes ship". **Known failure:** `rogue.mjs` checks she stays afloat and prints it as KNOWN, not
+  counted, until the PC's ship fix (her roll and flooding, and the hull's blow-up when she sinks) lands.
 
 ## Decided (the user, 2026-11-30)
 
