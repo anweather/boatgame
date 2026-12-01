@@ -806,6 +806,7 @@ public static class BoneKit
         KitType.Piece("kerb", "quay kerb", 4f, 0.45f, QuayKerb, "a single course of whole vertebrae laid end to end along a quay's or a fill's edge by the water, one now and then gone"),
         KitType.Piece("plant", "rye tuft", 0.6f, 0.6f, RyeTuft, "beach rye, the island's own grass (Natures: whalefall), a tuft of thin straw blades knee to waist high, planted by a door"),
         KitType.Piece("plant", "rye pot", 0.6f, 0.6f, RyePot, "beach rye growing from the hollow of a vertebra stood on end, by a door"),
+        KitType.Piece("plant", "sea kale", 0.9f, 0.9f, SeaKale, "sea kale, the island's own greens (Natures: whalefall), a low clump of broad leaves knee high, grown in rows in a farmstead's garden patch beside the beach rye"),
         KitType.Piece("rack", "kelp rack", 5.6f, 1.6f, KelpRack, "a short trestle of rib arches with a rib ridge and rails, hung with kelp: kelp racks hang everywhere"),
     };
 
@@ -854,6 +855,22 @@ public static class BoneKit
         foreach (var sp in spines)
             r.Add(SolidShape.Pyramid, Vertebra, new Vector3(sp.x, sp.y + sp.z * 0.2f - 0.02f, mid), new Vector3(sp.z * 0.22f, sp.z * 0.45f, r.depth * 0.5f), Quaternion.Euler(0f, 0f, (sp.x * 37f % 1f - 0.5f) * 30f));
         r.Bones = BoneForm.Fitted;
+    }
+
+    static void SeaKale(KitRecipe r)
+    {
+        r.Begin(KitPart.Panel, Kelp);
+        int n = 5 + Mathf.FloorToInt(Seeded.Unit(r.seed, FrontGrowth + 160) * 4f);
+        float high = Mathf.Lerp(0.35f, 0.55f, Seeded.Unit(r.seed, FrontGrowth + 161));
+        var foot = new Vector3(r.frontage * 0.5f, 0f, r.depth * 0.5f);
+        for (int i = 0; i < n; i++)
+        {
+            float a = (i + Seeded.Unit(r.seed, FrontGrowth + 170 + i) * 0.6f) * 360f / n, lean = Mathf.Lerp(35f, 60f, Seeded.Unit(r.seed, FrontGrowth + 190 + i));
+            float leaf = Mathf.Lerp(0.28f, 0.42f, Seeded.Unit(r.seed, FrontGrowth + 210 + i));
+            var turn = Quaternion.Euler(0f, a, 0f) * Quaternion.Euler(lean, 0f, 0f);
+            r.Add(SolidShape.Box, Kelp, foot + turn * new Vector3(0f, leaf * 0.5f, 0f), new Vector3(leaf * 0.7f, leaf, 0.02f), turn);
+        }
+        r.Add(SolidShape.Box, Kelp, foot + new Vector3(0f, high * 0.5f, 0f), new Vector3(0.12f, high, 0.12f), Quaternion.identity);
     }
 
     static void RyeTuft(KitRecipe r) => RyeBlades(r, 0f, Mathf.Lerp(0.4f, 0.9f, Seeded.Unit(r.seed, FrontGrowth + 90)));

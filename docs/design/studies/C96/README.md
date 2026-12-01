@@ -57,3 +57,33 @@ bone city's plan, house and roof (`region.md`). So each new kind below is propos
    a kelp hut store, a yard wall, a garden patch), four layouts each either hand? Recommended: yes. Its pictures in the
    skill's way follow the answer, then the next kind.
 2. Then the fishing hamlet, the village, the gardens, the wrack and the quarry, each in turn with its pictures.
+
+## The farmstead (the user: "Yes, city pieces")
+
+Built as proposed: `BoneFarmstead` (the island maker's kit) lays a loft rib house (`BoneKit.Loft`, 5 x 9 m), a single kelp
+hut as its store (4 x 6 m), a yard wall of whole vertebrae round its yard with a 3 m gate to the road, and a garden patch
+of beach rye with every third row sea kale (a new front piece, `sea kale`: broad leaves knee high in the kelp's look, the
+guide giving the kale no look of its own), on a 26 x 28 m holding, in four layouts, each laid either hand:
+
+1. the house and the store side by side behind the yard, the garden beside it;
+2. the house end-on to the yard's side, the store at its back, the garden behind the house;
+3. a walled court, the house at its back, the store by the gate, the garden off its corner;
+4. the garden by the road either side of the way in, the yard behind it, the house end-on to it, the store at its back.
+
+The guide's lines it keeps: bone, kelp and rye only, no wood (`materials.md`); the rib house and the kelp hut as the
+city's own (`architecture.md`); the yard wall as the city's fronts. Where the guide is silent (how a holding is laid out,
+what a garden's kale looks like) the recipe chooses. In play (`CityFarmsteads`) each of the hinterland's farmsteads gets
+a layout and hand from the seed of its place, its front to its road; its house and store are the city's plots (entered),
+its wall and garden the city's front pieces. Mawas: 7 of 7 laid (7 houses, 7 stores, 91 pieces of wall, 606 plants), the
+hinterland's plan 4.6 s of the city's 10.5 s of sums on the worker. Its roads are not drawn yet.
+
+Pictures: `farmstead-core.jpg` (the core's sheet of the four layouts); the workbench's in
+`unity/Builds/pictures/C96/farmstead/after/` (`sheet.png`, `bone-farmstead-blueprints.png`, a street of twenty).
+
+## The fishing hamlet, next (waiting on the user)
+
+Proposed from the city's own pieces: three to five kelp huts above its beach, a fish landing walked out over the sand, a
+row of kelp drying racks and a drying line, a harpoon rack and a baleen chest, and a boat hauled up on the sand. The
+guide gives the city no boat of its own, and the city's open plots' "boat hauled up" is drawn today with no boat (a
+drying line, a chest and a harpoon rack): the question asks what boat lies there. Its parts' pictures:
+`unity/Builds/pictures/C96/hamlet/`.

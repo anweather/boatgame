@@ -934,6 +934,13 @@ and the sailing word follows once in brackets.
   them (`CityExtent`); a city's island is grown until that is about a tenth of its land (`CityIslands`), but a **trade
   city**, one that lives by trade alone (the hulks, the user's answer), may fill its island.
 
+**Farmstead** (a hinterland's)
+: A holding on a great city's hinterland, one to every 15 ha of its gardens, fields and pasture (`Hinterland`). The bone
+  city's is made of the city's own pieces (C96, the user: "Yes, city pieces"): a loft rib house, a kelp hut for its
+  store, a yard wall of whole vertebrae round a yard with its gate to the road, and a garden patch of beach rye and sea
+  kale in rows, in four layouts each laid either hand (`BoneFarmstead`, `CityFarmsteads`). Not a village (several houses
+  round a green) nor a fishing hamlet (kelp huts above a beach).
+
 **Grown land**
 : The land added round a great city's island so the city is about a tenth of it (C95, the user: "the island grows
   outward around the city" as one island): a broad rolling island of the same biome (on the giant, a bigger giant)

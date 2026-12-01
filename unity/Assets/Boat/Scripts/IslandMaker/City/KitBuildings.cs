@@ -101,7 +101,7 @@ public static class KitBuildings
     public static KitRecipe Make(string city, string type, float frontage, float depth, int seed, int variant = -1)
     {
         var c = City(city);
-        var t = c?.Type(type);
+        var t = c?.Type(type) ?? HinterlandKind(city, type);
         if (t == null) return null;
         var v = new KitVariant(variant >= 0 ? variant : Mathf.FloorToInt(Seeded.Unit(seed, 71) * KitVariant.Count));
         var r = new KitRecipe(c.id, t.name, t.role, t.open, frontage, depth, seed, v);
@@ -120,6 +120,8 @@ public static class KitBuildings
         t.make(r);
         return r;
     }
+
+    public static KitType HinterlandKind(string city, string type) => City(city) == BoneKit.City && type == BoneFarmstead.Name ? BoneFarmstead.Kind : null;
 
     public static KitType[] Fronts(string city) => City(city) == BoneKit.City ? BoneKit.Fronts : System.Array.Empty<KitType>();
 

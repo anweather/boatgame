@@ -179,7 +179,7 @@ try {
   }
   for (const k of kinds) {
     const started = Date.now();
-    const kt = `System.Array.Find(kc.types, t => t.name == "${q(k.name)}")`;
+    const kt = `(System.Array.Find(kc.types, t => t.name == "${q(k.name)}") ?? KitBuildings.HinterlandKind(kc.id, "${q(k.name)}"))`;
     const blueprinted = !k.furniture && (await ev(`return KitBlueprints.Has("${q(k.name)}") ? "yes" : "no";`)) === 'yes';
     const plotOf = (b) => `KitBlueprints.PlotFor("${q(k.name)}", ${b}, ${kt}.frontage, ${kt}.depth)`;
     const make = k.furniture

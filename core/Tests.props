@@ -242,6 +242,7 @@
     <BoatTest Include="$(CoreTests)KitFurnishTests.cs" Project="islandmaker" />
     <BoatTest Include="$(CoreTests)CityIndoorsTests.cs" Project="islandmaker" Why="it uses CityIndoors.cs, of the city" />
     <BoatTest Include="$(CoreTests)KindPictureTests.cs" Project="islandmaker" />
+    <BoatTest Include="$(CoreTests)BoneFarmsteadTests.cs" Project="islandmaker" />
     <BoatTest Include="$(EditorTests)IslandGrowthTests.cs" Project="islandmaker" />
     <BoatTest Include="$(CoreTests)EconomyTests.cs" Project="goals" />
     <BoatTest Include="$(CoreTests)LoopPaceTests.cs" Project="goals" />

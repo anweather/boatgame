@@ -96,7 +96,7 @@ public static class KindPicture
     public static List<KitRecipe> Laid(KitCity city, string type, int[] variants = null)
     {
         var list = new List<KitRecipe>();
-        var t = Array.Find(city.types, k => k.name == type);
+        var t = Array.Find(city.types, k => k.name == type) ?? KitBuildings.HinterlandKind(city.id, type);
         if (t == null) return list;
         for (int v = 0; v < Variations; v++)
             list.Add(KitBuildings.Make(city, t, 1 + v, variants != null && v < variants.Length ? variants[v] : v));
