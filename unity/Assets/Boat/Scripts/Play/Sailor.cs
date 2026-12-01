@@ -475,7 +475,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
             Handle want = null;
             foreach (var h in boat.Handles)
                 if (h.grip == intent.take.Value && h.HeldBy == null) { want = h; break; }
-            if (want != null && want.grip == Grip.Rowing) TakeTheOars(0);
+            if (want != null && want.grip == Grip.Rowing && !boat.design.crewedOars) TakeTheOars(0);
             else if (want != null) Grab(0, want);
         }
         intent = scripted.Hands(intent, Holding[0] != null);

@@ -44,6 +44,11 @@ public partial class Sailor
                     if (h.side < 0) portOar = true; else starboardOar = true;
                     anchored = true;
                     break;
+                case Grip.Rowing:
+                    OarPort = Mathf.Clamp(move.y + move.x, -1f, 1f);
+                    OarStarboard = Mathf.Clamp(move.y - move.x, -1f, 1f);
+                    anchored = true;
+                    break;
                 case Grip.Sheet:
                 {
                     var own = boat.SailOf(h.side);

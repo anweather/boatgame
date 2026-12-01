@@ -1126,12 +1126,12 @@ export function shipRow(logs) {
 }
 
 export function shipWheel(logs) {
-  const re = /NET SHIPWHEEL clock=([\d.]+) (\w+) ship=(\w+) x=([-\d.]+) z=([-\d.]+) heading=([-\d.]+) sets=([\d.,]+) order=(-?\d+) tied=(\d) held=(\d)(?: nav=([-\d.]+) chart=(\d))?/;
-  const rowsOf = (text) => new Map(linesOf(text).map((l) => re.exec(l)).filter(Boolean).map((m) => [m[1], { laid: m[3] === 'laid', x: +m[4], z: +m[5], heading: +m[6], sets: m[7].split(',').map(Number), order: +m[8], tied: m[9] === '1', held: m[10] === '1', nav: m[11] === undefined ? -1 : +m[11], chart: m[12] === '1' }]));
+  const re = /NET SHIPWHEEL clock=([\d.]+) (\w+) ship=(\w+) x=([-\d.]+) z=([-\d.]+) heading=([-\d.]+) sets=([\d.,]+) order=(-?\d+) tied=(\d) held=(\d)(?: nav=([-\d.]+) chart=(\d))?(?: oars=([-\d.]+),([-\d.]+) knots=([\d.]+))?/;
+  const rowsOf = (text) => new Map(linesOf(text).map((l) => re.exec(l)).filter(Boolean).map((m) => [m[1], { laid: m[3] === 'laid', x: +m[4], z: +m[5], heading: +m[6], sets: m[7].split(',').map(Number), order: +m[8], tied: m[9] === '1', held: m[10] === '1', nav: m[11] === undefined ? -1 : +m[11], chart: m[12] === '1', oars: m[13] === undefined ? null : [+m[13], +m[14]], knots: m[15] === undefined ? null : +m[15] }]));
   const onHost = rowsOf(logs.host), onJoiner = rowsOf(logs.client);
   if (!onHost.size || !onJoiner.size) return ['shipwheel: no NET SHIPWHEEL lines'];
   const did = linesOf(logs.client).filter((l) => /NET SHIPWHEEL joiner /.test(l)).map((l) => /NET SHIPWHEEL joiner (.*)$/.exec(l)[1]);
-  let both = 0, placeApart = 0, headingApart = 0, setApart = 0, ordersApart = 0, mostSet = 0, castOff = false, navBoth = 0, navMost = 0, chartBoth = 0;
+  let both = 0, placeApart = 0, headingApart = 0, setApart = 0, ordersApart = 0, mostSet = 0, castOff = false, navBoth = 0, navMost = 0, chartBoth = 0, rowedBoth = 0, oarsApart = 0, rowedKnots = 0;
   const orders = [];
   for (const [clock, j] of onJoiner) {
     const h = onHost.get(clock);
@@ -1145,13 +1145,15 @@ export function shipWheel(logs) {
     if (!h.tied) castOff = true;
     if (orders.at(-1) !== h.order) orders.push(h.order);
     if (h.nav >= 0 && j.nav >= 0 && h.nav < 1.5) { navBoth++; navMost = Math.max(navMost, j.nav); if (h.chart && j.chart) chartBoth++; }
+    if (h.oars && j.oars && h.oars[0] + h.oars[1] > 0.5) { rowedBoth++; oarsApart = Math.max(oarsApart, Math.abs(h.oars[0] - j.oars[0]), Math.abs(h.oars[1] - j.oars[1])); rowedKnots = Math.max(rowedKnots, h.knots ?? 0); }
   }
-  const said = (o) => ['furled', 'half sail', 'full sail'][o] ?? 'no order';
+  const said = (o) => o < 0 ? 'no order' : `${o}%`;
   return [
     `shipwheel: the joiner ${did.join('; ')}`,
     `shipwheel: at ${both} moments of the shared clock on both machines: her place ${f(placeApart, 2)} m apart at most, her heading ${f(headingApart, 1)} degrees, her sails' set ${f(setApart, 2)}; the order apart at ${ordersApart} of them`,
     `shipwheel: the host's orders in turn: ${orders.map(said).join(', ')}; ${castOff ? 'cast off' : 'never cast off'}; her sails set ${f(mostSet, 2)} at the most`,
     `shipwheel: the host at the navigator's place (within 1.5 m) at ${navBoth} of them, the joiner seeing it there within ${f(navMost, 2)} m; both seeing it hold the chart at ${chartBoth}`,
+    `shipwheel: her oars rowed on the host's stroke at the oar place (B371) at ${rowedBoth} of them, the two machines' efforts ${f(oarsApart, 2)} apart at most, her speed up to ${f(rowedKnots, 2)} knots; the host ${linesOf(logs.host).filter((l) => /NET SHIPWHEEL host /.test(l)).map((l) => /NET SHIPWHEEL host (.*)$/.exec(l)[1]).join('; ')}`,
   ];
 }
 

@@ -751,7 +751,8 @@ takes its place and it is not drawn. `ShipLineHandsTests`.
 
 The user (2026-11-30): "I could never get the sails up". `docs/design/adr/0052-crew-have-roles-not-stations.md`.
 
-- **The helm sails each boat alone:** every design with a sail and no motor (`WheelOrders.SailsFrom`: the ship, the
+- **The helm sails each boat alone** (since B371 the helm is her sail place and the oars are her oar place's, below):
+  every design with a sail and no motor (`WheelOrders.SailsFrom`: the ship, the
   canoe, the raft, the longship) runs `WheelOrders` from its helm, the wheel or the tiller (`Boat.WorkTheWheel`,
   `BoatStep.Step`, `CoreBoat.Tick`): A and D steer, W and S order furled, half or full sail (`Sailor.Work` sends the
   tiller's forward and back as `Throttle`), her sails are hauled and trimmed by themselves, ordering sail casts her
@@ -782,6 +783,43 @@ The user (2026-11-30): "I could never get the sails up". `docs/design/adr/0052-c
   In play: `node tools/measure/boats/helm-sail.mjs --boat ship|canoe|raft [--film <folder>] [--leg 60]`: from her
   start, the helm taken and nothing else, full sail, out of harbour away from the land, then in open water a reach, a
   tack, a run, the helm let go, and laid where she left harbour to come in: steered at where she lay and furled near it.
+
+## Two places drive every boat: the sail and the oars (B371, D52 amended)
+
+The user (2026-11-30): a raft built from the wreck has no crew, so a rowing crew can't always be there, but one control
+scheme serves every boat; the stick's left and right steer and its forward and back set the power. No mode button: you
+walk to the other place.
+
+- **The sail place** (her helm: the wheel, the tiller): A and D steer as before; W and S move how much sail is wanted
+  (`WheelOrders.Wanted`, 0 to 1) at `SetRate` (0.5 a second at full deflection, so 2 s from furled to full; a stick
+  past `Dead` 0.15 moves it in proportion), and it stays where it is let go. Her sails are hauled to it and trimmed
+  by themselves (`WheelOrders.Work`). `Order` (furled, half, full) is only its band (`HalfFrom` 0.25, `FullFrom` 0.75),
+  for the news. The helm no longer rows her: before, with sail ordered in a calm or a foul wind her crew took her sails
+  in and rowed (`RowsIn`, `FoulWithin`, `FairPast`, gone). Shared as a percent (`NetBoat`'s `orders`,
+  `Boat.SailOrdered`; -1 none), and `Boat.SailWanted`.
+- **The oar place** (her rowing place, `Grip.Rowing`, now a player's on every boat: `WheelOrders.PlayersTake`; a crewed
+  boat's single oars still are not): W and S set the stroke (ahead to backing water) and A and D pull one side harder
+  (`Sailor.Work`: the hands' `OarPort` and `OarStarboard` are the stroke plus and minus the turn). On the raft one hand
+  on it takes both oars and the player rows as before (B318). On a boat with a rowing crew (`BoatDesign.crewedOars`: the
+  ship, the canoe) the hand holds the place itself and its stroke goes to the crew: `BoatStep` reads the hands' efforts
+  on her oars as the crew's stroke (`CrewStroke`, the mean of the two sides; the difference turns her), and her oars
+  are rowed at her crew's strength (the ship's station's whole power, the canoe's paddlers), B354's floor and B343's
+  wheel on the oars holding as they did for the helm's crew; with nobody at her helm, left and right there also move her
+  rudder as a tiller would (it stays where it is left): the canoe's paddles alone turned her 1 to 7 degrees in 6 s. `Boat.CrewRowing` is now that stroke.
+- **The held mark** at the oar place (or both oars taken there) shows all four arrows (`Marks.Keys`, `Mark.Rowing`), and
+  each place's hint names its four ways (`Handle.Use`).
+- **In irons:** head to wind with nobody at her oar place the ship's sails go aback and she drifts astern; from the
+  wheel alone she does not tack through a fresh wind (`QuickRun.ShipTacks(oarPlace: false)`: not round in 300 s). With
+  a hand at her oar place setting a hard stroke while the wind is within 50 degrees of her bow she is round within 20
+  degrees of the other reach in 41 s, at 3.34 knots at the least (`SheTacksThroughTheWindHerCrewRowingOnTheOarPlacesStroke`).
+- **Speeds (core, a fresh wind 90 degrees off, `WheelOrdersTests.SailingAReachIsFasterThanRowing`):** the raft 7.60
+  knots at full sail against 5.65 rowed by her player alone; the canoe 4.33 against 3.04 paddled by her crew; the ship
+  15.62 against 7.01 rowed by her crew. In a calm the canoe paddled makes 1.36 knots into a 0.5 wind and the raft rowed
+  alone 5.42.
+- **Checks:** `WheelOrdersTests` (core); in play `node tools/measure/boats/helm-sail.mjs --boat ship|canoe|raft [--film
+  <folder>]` (forward held to full sail, out, a reach, a tack through the wind with the oar place when she stalls, a
+  run, the helm let go, then furled at the helm and rowed in from her oar place against the wind); two players:
+  `make/net.mjs <folder> 200 local shipwheel` (a guest at her wheel, the host at her oar place).
 
 ## The ship sized to the player (B360)
 

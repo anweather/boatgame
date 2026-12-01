@@ -22,13 +22,13 @@ public partial class Sailor
         {
             if (hand[i] && Holding[i] == null && !Laden[i] && !Reaching && LookingAt != null && LookingAt.HeldBy == null)
             {
-                if (LookingAt.grip == Grip.Rowing) TakeTheOars(i);
+                if (LookingAt.grip == Grip.Rowing && !boat.design.crewedOars) TakeTheOars(i);
                 else Grab(i, LookingAt);
             }
             else if (!hand[i] && Holding[i] != null && !(AtTheOars && hand[OarsTakenBy])) LetGo(i);
         }
 
-        bool fixedHand = System.Array.Exists(Holding, h => h != null && h.grip is Grip.Tiller or Grip.Oar or Grip.Sheet or Grip.Halyard or Grip.Anchor);
+        bool fixedHand = System.Array.Exists(Holding, h => h != null && h.grip is Grip.Tiller or Grip.Oar or Grip.Rowing or Grip.Sheet or Grip.Halyard or Grip.Anchor);
         bool bails = System.Array.Exists(Holding, h => h != null && h.grip == Grip.Bucket) && Mathf.Abs(move.y) > 0.3f;
         Settle(rest, move.magnitude > 0.2f && !fixedHand && !bails, true, sitAboard ??= SitAboard, lieAboard ??= LieAboard);
         if (GustThrows()) return;

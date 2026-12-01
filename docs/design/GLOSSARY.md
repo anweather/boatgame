@@ -226,9 +226,13 @@ and the sailing word follows once in brackets.
 : A peg by the tiller (B253): take it and it lashes the tiller, and the boat holds the heading it had, trimming its
   sail; take it again, or the tiller, and it lets go. It lets go by itself within about 100 m of land.
 
-**Helm**
-: The one place a boat is sailed from (D52): the ship's wheel, the canoe's and the raft's tiller. A hand on it steers
-  and orders the sail (furled, half, full); the trim and the rowing are the crew's.
+**Helm**, **sail place** and **oar place**
+: Every boat is driven from two places, the stick the same at both (D52 as amended by B371): left and right steer,
+  forward and back set the power. The **sail place** is her helm (the ship's wheel, the canoe's and the raft's tiller):
+  it steers and sets how much sail, from furled (all the way back) to full (all the way forward), held where it is let
+  go; the trim is the crew's. The **oar place** is her rowing place (the raft's oars, the canoe's paddles, the ship's
+  stroke on her lower deck): it sets the stroke, from backing water to a hard stroke, left and right pulling one side
+  harder; her crew row it where she has one, else the player rows. No mode button: a player walks to the other place.
 
 **Role** (aboard) and **navigator**
 : A job a player takes by standing at its place aboard, one job each (D52), in place of the old stations (a sheet, a
@@ -862,7 +866,7 @@ and the sailing word follows once in brackets.
 : The ladders of rope from the ship's rails up each mast (D21), climbed hand over hand.
 
 **Rowing place**
-: Where a player takes the ship's two oar handles (D21); the ship's **rowing station**. Since B349 it commands every oar
+: A boat's **oar place** (B371). Where a player takes the ship's two oar handles (D21); the ship's **rowing station**. Since B349 it commands every oar
   she has, manned whether or not a player sits at each: one player there rows her with her whole complement, and a
   second adds nothing. Since B354 the canoe's paddles are manned by her crew the same way (`BoatDesign.crewedOars`):
   one player paddles her with her whole crew and a second takes a crew member's place, adding nothing. On the raft

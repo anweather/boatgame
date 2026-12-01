@@ -44,6 +44,7 @@ public static class Marks
     public static Mark Held(Sailor s)
     {
         if (s == null) return Mark.None;
+        if (s.AtTheOars) return Mark.Rowing;
         Handle any = null;
         foreach (var h in s.Holding)
         {
@@ -58,7 +59,8 @@ public static class Marks
     public static int Keys(Mark m) => m switch
     {
         Mark.Tiller => 2,
-        Mark.Oar or Mark.Rowing or Mark.Halyard or Mark.Sheet or Mark.Anchor or Mark.Bucket => 1,
+        Mark.Rowing => 3,
+        Mark.Oar or Mark.Halyard or Mark.Sheet or Mark.Anchor or Mark.Bucket => 1,
         _ => 0,
     };
 

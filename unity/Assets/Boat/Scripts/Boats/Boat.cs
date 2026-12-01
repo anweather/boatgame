@@ -1909,8 +1909,9 @@ public class Boat : MonoBehaviour
     readonly float[] trimmedByHandAt = { -100f, -100f, -100f };
     public const float HandTrimHolds = 1f;
 
-    public int SailOrdered => Step != null && Step.Orders.Given ? (int)Step.Orders.Order : -1;
-    public bool CrewRowing => Step != null && Step.Orders.Rowing;
+    public int SailOrdered => Step != null && Step.Orders.Given ? Mathf.RoundToInt(Step.Orders.Wanted * 100f) : -1;
+    public float SailWanted => Step != null && Step.Orders.Given ? Step.Orders.Wanted : -1f;
+    public bool CrewRowing => Step != null && Step.CrewRowing;
     int orderShown = -1;
 
     public void TrimmedByHand(int mast) => trimmedByHandAt[Mathf.Clamp(mast, 0, trimmedByHandAt.Length - 1)] = GameClock.Time;
@@ -1918,8 +1919,9 @@ public class Boat : MonoBehaviour
     public void ShowOrder(int order)
     {
         if (order == orderShown) return;
-        if (order >= 0 && Step != null) Step.Orders.Set((SailOrder)order);
-        if (order >= 0) Tell(WheelOrders.Said((SailOrder)order));
+        var was = orderShown >= 0 ? WheelOrders.BandOf(orderShown / 100f) : (SailOrder)(-1);
+        if (order >= 0 && Step != null) Step.Orders.Set(order / 100f);
+        if (order >= 0 && WheelOrders.BandOf(order / 100f) != was) Tell(WheelOrders.Said(WheelOrders.BandOf(order / 100f)));
         orderShown = order;
     }
 

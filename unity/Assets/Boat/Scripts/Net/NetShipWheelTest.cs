@@ -2,10 +2,13 @@ using System.Globalization;
 using Unity.Netcode;
 using UnityEngine;
 
-// A test of the ship sailed from her wheel by a guest (B359, D51; tools/make/net.mjs <folder> 150 local shipwheel), on both copies (-net-test-ship-wheel; it adds itself once the scene is loaded). Once the joiner is in, the host lays the ship alongside her pier as the Debug page does, boards her, furls her sails and stands aboard. The joiner boards her, takes her wheel and nothing else, presses forward twice (half sail, full sail: her painter cast off on the host), steers her by A and D to OffWind degrees off the wind for Sails seconds, presses back twice (furled) and lets the wheel go. The host meanwhile stands at the navigator's place by her chart table (B369, D52: a role a second player takes) and takes up the chart. Twice a second of the shared clock each copy logs a NET SHIPWHEEL line: where she is, her heading, each mast's sail as set, the order, whether she is tied and whether her crew hold her course, and how far the host stands from the navigator's place and whether it holds the chart, as this copy has them.
+// A test of the ship driven from her two places by two players (B359, D51; B371: the sail place and the oar place; tools/make/net.mjs <folder> 190 local shipwheel), on both copies (-net-test-ship-wheel; it adds itself once the scene is loaded). Once the joiner is in, the host lays the ship alongside her pier as the Debug page does, boards her, furls her sails and stands aboard. The joiner boards her, takes her wheel (her sail place), holds forward until full sail is wanted (her painter cast off on the host), steers her by A and D to OffWind degrees off the wind for Sails seconds, holds back until she is furled and keeps the wheel. The host meanwhile stands at the navigator's place by her chart table (B369, D52: a role a second player takes) and takes up the chart; once she is furled it puts the chart down, goes to her oar place and sets a hard stroke for RowFor seconds, her crew rowing it, while the joiner steers. Twice a second of the shared clock each copy logs a NET SHIPWHEEL line: where she is, her heading, each mast's sail as set, the sail wanted, whether she is tied and whether her crew hold her course, how far the host stands from the navigator's place and whether it holds the chart, her oars' efforts and her speed, as this copy has them.
 public class NetShipWheelTest : MonoBehaviour
 {
-    public const float OffWind = 100f, Sails = 70f, Furls = 20f, Press = 0.4f;
+    public const float OffWind = 100f, Sails = 70f, Furls = 20f, Hold = 2.4f, RowFor = 40f;
+
+    bool sawSail;
+    float until;
 
     double nextLog;
     float stepAt;
@@ -61,8 +64,10 @@ public class NetShipWheelTest : MonoBehaviour
             var off = navigator.Value - ShipPlan.Navigator;
             nav = new Vector2(off.x, off.z).magnitude;
         }
-        Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET SHIPWHEEL clock={0:0.0} {1} ship={2} x={3:0.00} z={4:0.00} heading={5:0.0} sets={6} order={7} tied={8} held={9} nav={10:0.00} chart={11}",
-            System.Math.Round(GameClock.Now * 2.0) / 2.0, host ? "host" : "joiner", ship.Stowed ? "stowed" : "laid", at.x, at.z, PegPlan.Heading(ship.transform.forward), sets, ship.SailOrdered, ship.TiedTo != null ? 1 : 0, ship.Pegged ? 1 : 0, nav, chart ? 1 : 0));
+        var v = ship.Body != null ? ship.Body.linearVelocity : Vector3.zero;
+        float port = ship.Oars != null ? ship.Oars.port : 0f, starboard = ship.Oars != null ? ship.Oars.starboard : 0f;
+        Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET SHIPWHEEL clock={0:0.0} {1} ship={2} x={3:0.00} z={4:0.00} heading={5:0.0} sets={6} order={7} tied={8} held={9} nav={10:0.00} chart={11} oars={12:0.00},{13:0.00} knots={14:0.00}",
+            System.Math.Round(GameClock.Now * 2.0) / 2.0, host ? "host" : "joiner", ship.Stowed ? "stowed" : "laid", at.x, at.z, PegPlan.Heading(ship.transform.forward), sets, ship.SailOrdered, ship.TiedTo != null ? 1 : 0, ship.Pegged ? 1 : 0, nav, chart ? 1 : 0, port, starboard, new Vector2(v.x, v.z).magnitude * 1.94384f));
     }
 
     void Host(Sailor s, Boat ship, OwnRafts berth)
@@ -89,6 +94,26 @@ public class NetShipWheelTest : MonoBehaviour
                 step = 3;
                 Debug.Log("NET SHIPWHEEL host takes up the chart: " + (s.ChartUp ? "held" : "not held"));
                 return;
+            case 3:
+                if (ship.SailOrdered >= 99) sawSail = true;
+                if (!sawSail || ship.SailOrdered != 0) return;
+                if (ChartSheet.Instance != null) ChartSheet.Instance.Hold(false);
+                step = 4;
+                stepAt = GameClock.Time + 1f;
+                Debug.Log("NET SHIPWHEEL host sees her furled and puts the chart down");
+                return;
+            case 4:
+                step = 5;
+                stepAt = GameClock.Time + RowFor;
+                Debug.Log("NET SHIPWHEEL host " + (s.TestGrab(0, Grip.Rowing) ? "takes her oar place and sets a hard stroke" : "found her oar place taken"));
+                s.TestMove(new Vector2(0f, 1f));
+                return;
+            case 5:
+                s.TestMove(Vector2.zero);
+                s.TestLetGo();
+                step = 6;
+                Debug.Log("NET SHIPWHEEL host stops the stroke and leaves her oar place: done");
+                return;
         }
     }
 
@@ -110,14 +135,15 @@ public class NetShipWheelTest : MonoBehaviour
                 Next(1f, s.TestGrab(0, Grip.Tiller) ? "takes her wheel" : "found her wheel taken");
                 return;
             case 3:
-            case 5:
                 s.TestMove(new Vector2(0f, 1f));
-                Next(Press, "presses forward");
+                Next(Hold, "holds forward");
                 return;
             case 4:
+            case 5:
             case 6:
                 s.TestMove(Vector2.zero);
-                Next(Press, "lets forward go");
+                step = 6;
+                Next(0f, "lets forward go: " + ship.SailOrdered + "% wanted");
                 return;
             case 7:
                 stepAt = GameClock.Time + Sails;
@@ -129,19 +155,26 @@ public class NetShipWheelTest : MonoBehaviour
                 if (GameClock.Time >= stepAt) Next(0f, "has sailed her");
                 return;
             case 9:
-            case 11:
                 s.TestMove(new Vector2(0f, -1f));
-                Next(Press, "presses back");
+                Next(Hold, "holds back");
                 return;
             case 10:
+            case 11:
             case 12:
                 s.TestMove(Vector2.zero);
-                Next(Press, "lets back go");
+                step = 12;
+                Next(0f, "lets back go: " + ship.SailOrdered + "% wanted");
                 return;
             case 13:
-                Next(Furls, "waits while her crew furl her");
+                step = 14;
+                until = GameClock.Time + Furls + RowFor + 6f;
+                Debug.Log("NET SHIPWHEEL joiner keeps her wheel and steers while she is furled and rowed");
                 return;
             case 14:
+                Steer(s, ship);
+                if (GameClock.Time >= until) Next(0f, "has steered her rowed");
+                return;
+            case 15:
                 s.TestLetGo();
                 Next(1f, "lets the wheel go: done");
                 return;

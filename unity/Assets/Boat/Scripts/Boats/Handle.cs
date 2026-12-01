@@ -68,8 +68,8 @@ public class Handle : MonoBehaviour
     /// <summary>What the controls do while it's held.</summary>
     public string Use => grip switch
     {
-        Grip.Tiller when Wheel => "A/D steer (the wheel stays where you leave it), W more sail / S less (furled, half, full; her crew row in a calm or a foul wind); let go and her crew hold her course",
-        Grip.Tiller when SailsFrom => "A/D move the tiller (it stays where you leave it), W more sail / S less (furled, half, full); let go and she holds her course",
+        Grip.Tiller when Wheel => "A/D steer (the wheel stays where you leave it), hold W for more sail / S for less, all the way back furls her; the oars are at her oar place; let go and her crew hold her course",
+        Grip.Tiller when SailsFrom => "A/D move the tiller (it stays where you leave it), hold W for more sail / S for less, all the way back furls her; let go and she holds her course",
         Grip.Tiller => motor ? "A/D move the tiller (it stays where you leave it), W/S the motor ahead / astern" : "A/D move the tiller (it stays where you leave it)",
         Grip.Oar => paddle ? "W/S paddle (a paddle in each hand: A/D turn)" : "W/S row (an oar in each hand: A/D turn)",
         Grip.Sheet => "W ease out / S haul in",
@@ -79,7 +79,7 @@ public class Handle : MonoBehaviour
         Grip.Horn => "in hand, your voice carries several times as far",
         Grip.Anchor => "W let the anchor go and its line out / S haul it in",
         Grip.Painter => "let go looking at a post on the dock to make the boat fast; take it again to cast off",
-        Grip.Rowing => "take it with one hand: both hands on the oars, W/S row, A/D turn; let go to leave",
+        Grip.Rowing => "her oar place: W row ahead harder / S back water, A/D pull one side harder to turn (her crew row it where she has them); let go to leave",
         Grip.Peg => "take it to lash the tiller: the boat holds this heading; take it again, or the tiller, to free it",
         _ => "",
     };

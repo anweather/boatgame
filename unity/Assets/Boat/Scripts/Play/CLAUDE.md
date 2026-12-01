@@ -34,8 +34,9 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   hull, unless a hand is on something fixed; it steps aside from crew nearer
   than 0.45 m (`KeepRoom`). It kneels aboard (`eyeHeight`, 1.0 m) but on the ship, where it stands (`EyesAboard`:
   `standHeight`, B360). On the ship a jump goes over only past her side or ends (`ShipWalk.OverHerSide`); elsewhere on
-  her decks it is a hop on the spot (`Hops`, B361). At any boat's helm (the ship's wheel, a tiller) forward and back give a sail order (B359,
-  B369, `../Boats/CLAUDE.md`); the sheets, halyards and a crewed boat's oars are not a player's to take.
+  her decks it is a hop on the spot (`Hops`, B361). At any boat's helm (the ship's wheel, a tiller: her sail place) forward and back set how much
+  sail, and at her rowing place (her oar place) the stroke, left and right steering at both (B359, B369, B371,
+  `../Boats/CLAUDE.md`); the sheets, halyards and a crewed boat's single oars are not a player's to take.
 - **Ashore:** walking, running, a jump. Running with a loose thing in hand (a log,
   the mast, flax: `CarriesLoose`) is `carriedRuns` (0.8) of running empty-handed
   (`RunsBy`, ashore and on a deck; B76); a log or the mast gets no hard stroke in

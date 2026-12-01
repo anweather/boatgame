@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// A boat sailed from her helm alone (B369, D52), checked in play for each boat: Play mode in the open Editor, a fresh wind (level 2 by hand) at 10:00, the player aboard the ship at her pier (her wheel), the village canoe launched at the village (her tiller) or the raft off the village (her tiller), taking the helm and nothing else. Forward twice (full sail: cast off, her sails hauled up and trimmed by her crew), out of harbour away from the land for a leg, then laid in open water (no island within 3 km) for a reach across the wind, a tack through it (the ship's and the canoe's crew row her through it; the raft, with no crew, goes about as she can), a run before it, the helm let go (she holds her course), and laid again where her leg out of harbour ended to come in: steered at where she lay, furled with back twice near it, and the nearest she came. The tool only holds the helm and moves it as a player's keys would (A, D, W, S). Prints the things aboard a player can take (each grip the look finds) before B369 and now, and the things touched (1: the helm). --film <folder>: an MP4 from behind the player (third person), a picture a second of play, and a still of each leg, with how much of the view the player's own head and hat take from the drawn camera in each filmed frame and still (P04: `head-<boat>.csv`, the frames and stills over a tenth).
+// A boat driven from her two places (B369, B371, D52), checked in play for each boat: Play mode in the open Editor, a fresh wind (level 2 by hand) at 10:00, the player aboard the ship at her pier (her wheel), the village canoe launched at the village (her tiller) or the raft off the village (her tiller), taking the helm. Forward held (a second: about half her sail wanted; held on: full sail, cast off, her sails hauled up and trimmed by her crew), out of harbour away from the land for a leg, then laid in open water (no island within 3 km) for a reach across the wind, a tack through it (stalled head to wind, the player goes to her oar place and she is rowed round, the ship's and the canoe's crew on his stroke, the raft by the player alone, then back to the helm), a run before it, the helm let go (she holds her course), and laid again where her leg out of harbour ended to come in, the wind turned to blow straight out at her: furled with back held at the helm, then to her oar place and rowed in against the wind, steered at where she lay (more than 45 degrees off it, turned on the spot with no stroke), and the nearest she came. The tool holds the helm or the oar place and moves it as a player's keys would (A, D, W, S). Prints the things aboard a player can take (each grip the look finds) before B369 and now, and the places taken (2: the helm and the oar place). --film <folder>: an MP4 from behind the player (third person), a picture a second of play, and a still of each leg, with how much of the view the player's own head and hat take from the drawn camera in each filmed frame and still (P04: `head-<boat>.csv`, the frames and stills over a tenth).
 import { mkdirSync, rmSync, readdirSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
@@ -37,21 +37,34 @@ const picture = async (name) => {
   console.log(`  still ${name}: the head and hat ${(share * 100).toFixed(1)}% of the view`);
 };
 const aim = (off) => ev(`dom.SetData("wheel.off", ${off === null ? 'float.NaN' : `${off}f`}); return 1;`);
-const press = async (way, times = 1) => {
-  for (let i = 0; i < times; i++) {
-    await ev(`dom.SetData("wheel.lever", ${way}f); return 1;`);
-    await gameSeconds(0.3);
-    await ev('dom.SetData("wheel.lever", 0f); return 1;');
-    await gameSeconds(0.4);
-  }
+const hold = async (way, seconds) => {
+  await ev(`dom.SetData("wheel.lever", ${way}f); return 1;`);
+  await gameSeconds(seconds);
+  await ev('dom.SetData("wheel.lever", 0f); return 1;');
+};
+const touched = new Set();
+const toOars = async () => {
+  await ev('s.TestLetGo(); return 1;');
+  await gameSeconds(0.5);
+  const took = await ev(`${kind === 'raft' ? 'return s.TestTakeTheOars() ? "1" : "0";' : 'return s.TestGrab(0, Grip.Rowing) ? "1" : "0";'}`);
+  await ev('dom.SetData("oars.stroke", 1f); return 1;');
+  touched.add('the oar place');
+  return took === '1';
+};
+const toHelm = async () => {
+  await ev('s.TestLetGo(); return 1;');
+  await gameSeconds(0.5);
+  const took = await ev('return s.TestGrab(0, Grip.Tiller) ? "1" : "0";');
+  touched.add(kind === 'ship' ? 'the wheel' : 'the tiller');
+  return took === '1';
 };
 const state = async () => {
   const r = (await ev(`var v = ship.Body.linearVelocity; v.y = 0f; var wd = sea.weather.Wind; var from = -new UnityEngine.Vector3(wd.x, 0f, wd.z).normalized; var fwd = UnityEngine.Vector3.ProjectOnPlane(ship.transform.forward, UnityEngine.Vector3.up).normalized;
 float set = 0f, sheet = 0f; for (int m = 0; m < ship.MastCount; m++) { set += ship.SailOf(m).set / ship.MastCount; sheet += ship.SailOf(m).sheet / ship.MastCount; }
-return string.Format(inv, "{0}|{1}|{2}|{3}|{4}|{5}|{6}|{7}|{8}|{9}", v.magnitude * 1.94384f, UnityEngine.Vector3.SignedAngle(from, fwd, UnityEngine.Vector3.up), set, sheet, ship.CrewRowing, ship.SailOrdered, ship.TiedTo != null, ship.Pegged, PegPlan.Heading(ship.transform.forward), s.boat == ship);`)).split('|');
-  return { knots: Number(r[0]), off: Number(r[1]), set: Number(r[2]), sheet: Number(r[3]), rowing: r[4] === 'True', order: Number(r[5]), tied: r[6] === 'True', pegged: r[7] === 'True', heading: Number(r[8]), aboard: r[9] === 'True' };
+return string.Format(inv, "{0}|{1}|{2}|{3}|{4}|{5}|{6}|{7}|{8}|{9}|{10}", v.magnitude * 1.94384f, UnityEngine.Vector3.SignedAngle(from, fwd, UnityEngine.Vector3.up), set, sheet, ship.CrewRowing, ship.SailOrdered, ship.TiedTo != null, ship.Pegged, PegPlan.Heading(ship.transform.forward), s.boat == ship, s.AtTheOars || s.Holding[0] != null && s.Holding[0].grip == Grip.Rowing);`)).split('|');
+  return { knots: Number(r[0]), off: Number(r[1]), set: Number(r[2]), sheet: Number(r[3]), rowing: r[4] === 'True', order: Number(r[5]), tied: r[6] === 'True', pegged: r[7] === 'True', heading: Number(r[8]), aboard: r[9] === 'True', atOars: r[10] === 'True' };
 };
-const said = (x) => `${x.knots.toFixed(2)} kn, ${Math.abs(x.off).toFixed(0)} degrees off the wind, her sails set ${x.set.toFixed(2)} (sheets ${x.sheet.toFixed(0)} degrees), ${x.rowing ? 'her crew rowing' : 'not rowed'}`;
+const said = (x) => `${x.knots.toFixed(2)} kn, ${Math.abs(x.off).toFixed(0)} degrees off the wind, her sails set ${x.set.toFixed(2)} (sheets ${x.sheet.toFixed(0)} degrees, ${x.order}% wanted), ${x.rowing ? 'her crew rowing' : x.atOars ? 'rowed by the player' : 'not rowed'}`;
 const sail = async (name, off, seconds) => {
   await aim(off);
   let sum = 0, n = 0, last = null;
@@ -78,7 +91,9 @@ System.Collections.IEnumerator Steer() {
     float off = dom.GetData("wheel.off") is float o ? o : float.NaN;
     if (dom.GetData("wheel.to") is UnityEngine.Vector2 to) { var wd0 = sea.weather.Wind; var from0 = -new UnityEngine.Vector3(wd0.x, 0f, wd0.z); var toward = new UnityEngine.Vector3(to.x - ship.transform.position.x, 0f, to.y - ship.transform.position.z); off = UnityEngine.Vector3.SignedAngle(from0, toward, UnityEngine.Vector3.up); }
     bool atWheel = me.Holding[0] != null && me.Holding[0].grip == Grip.Tiller;
-    if (!atWheel) continue;
+    bool atOars = me.AtTheOars || me.Holding[0] != null && me.Holding[0].grip == Grip.Rowing;
+    if (!atWheel && !atOars) continue;
+    if (atOars) lever = dom.GetData("oars.stroke") is float st ? st : 1f;
     float x = 0f;
     if (!float.IsNaN(off)) {
       var wd = sea.weather.Wind; var from = -new UnityEngine.Vector3(wd.x, 0f, wd.z);
@@ -88,7 +103,8 @@ System.Collections.IEnumerator Steer() {
       float error = UnityEngine.Vector3.SignedAngle(fwd, want, UnityEngine.Vector3.up);
       float rate = ship.Body.angularVelocity.y * UnityEngine.Mathf.Rad2Deg;
       float wanted = Rudder.Most * UnityEngine.Mathf.Clamp(error / 25f - rate / 40f, -1f, 1f);
-      x = UnityEngine.Mathf.Clamp((wanted - ship.Rudder.set) / 4f, -1f, 1f);
+      x = atOars ? UnityEngine.Mathf.Clamp(error / 30f - rate / 30f, -1f, 1f) : UnityEngine.Mathf.Clamp((wanted - ship.Rudder.set) / 4f, -1f, 1f);
+      if (atOars && UnityEngine.Mathf.Abs(error) > 45f) lever = 0f;
     }
     me.TestMove(new UnityEngine.Vector2(x, lever));
   }
@@ -114,13 +130,12 @@ try {
   const takes = (await ev('var all = new System.Collections.Generic.List<string>(); var mine = new System.Collections.Generic.List<string>(); foreach (var h in ship.Handles) { var n = h.Label + (h.side > 0 && (h.grip == Grip.Sheet || h.grip == Grip.Halyard) ? " " + h.side : ""); all.Add(n); if (WheelOrders.PlayersTake(ship.design, h.grip)) mine.Add(n); } return string.Join(", ", all) + "|" + string.Join(", ", mine) + "|" + ship.name;')).split('|');
   console.log(`  ${takes[2]}: before B369 a player could take ${takes[0]}`);
   console.log(`  ${takes[2]}: now a player can take ${takes[1]}`);
-  check(!/sheet|halyard/.test(takes[1]) && (kind === 'raft' || !/oar|paddle|rowing|paddling/.test(takes[1])), `no sheet or halyard${kind === 'raft' ? '' : ', oar, paddle or rowing place'} is a player's place`);
+  check(!/sheet|halyard/.test(takes[1]) && /rowing|paddling/.test(takes[1]) && (kind === 'raft' || !/(port|starboard) (oar|paddle)/.test(takes[1])), `no sheet or halyard${kind === 'raft' ? '' : ' or single oar'} is a player's place, and her oar place is (B371)`);
   const home = (await ev('return string.Format(inv, "{0}|{1}", ship.transform.position.x, ship.transform.position.z);')).split('|').map(Number);
   await ev(`s.TestLook(() => ship.transform.TransformPoint(new UnityEngine.Vector3(${look[0]}f, ${look[1]}f, ${look[2]}f))); return 1;`);
   await gameSeconds(1);
-  const touched = [];
   const took = await ev('return s.TestGrab(0, Grip.Tiller) ? "1" : "0";');
-  touched.push(kind === 'ship' ? 'the wheel' : 'the tiller');
+  touched.add(kind === 'ship' ? 'the wheel' : 'the tiller');
   check(took === '1', `aboard, the ${kind === 'ship' ? 'wheel' : 'tiller'} taken`);
   const start = await state();
   console.log(`  at the start: ${start.tied ? 'tied' : 'free'}, ${said(start)}`);
@@ -138,10 +153,14 @@ fm.StartCoroutine(Run()); return 1;`);
     filming = true;
   }
   await picture('1-at-the-wheel');
-  await press(1, 2);
+  const heldFrom = Number(await ev('dom.SetData("wheel.lever", 1f); return GameClock.Time.ToString(inv);'));
+  await editor.until(`return GameClock.Time >= ${heldFrom + 0.6}f;`, { seconds: 60, every: 50, what: 'forward held' });
+  const [heldTo, wantedThen] = (await ev('return string.Format(inv, "{0}|{1}", GameClock.Time, ship.SailWanted);')).split('|').map(Number);
+  const rate = wantedThen / (heldTo - heldFrom);
+  await hold(1, 2.5);
   await gameSeconds(4);
   const made = await state();
-  check(made.order === 2 && !made.tied, `forward twice: ${['furled', 'half sail', 'full sail'][made.order] ?? 'no order'}, ${made.tied ? 'still tied' : 'free'}; four seconds on her sails set ${made.set.toFixed(2)}`);
+  check(made.order >= 99 && !made.tied && rate > 0.3 && rate < 0.7, `forward held: ${(wantedThen * 100).toFixed(0)}% of her sail wanted after ${(heldTo - heldFrom).toFixed(2)} s, ${rate.toFixed(2)} a second; held on, full (${made.order}%), ${made.tied ? 'still tied' : 'free'}; four seconds on her sails set ${made.set.toFixed(2)}`);
   await picture('2-sail-made');
   const outOf = await sail('2b-out-of-harbour', awayFromLand, leg);
   const fromHome = Number(await ev(`return new UnityEngine.Vector2(ship.transform.position.x - ${home[0]}f, ship.transform.position.z - ${home[1]}f).magnitude.ToString(inv);`));
@@ -165,16 +184,25 @@ return (new UnityEngine.Vector2(ship.transform.position.x, ship.transform.positi
   const reach = await sail('3-a-reach', 90, leg);
   check(!reach.rowing && reach.set > 0.95 && reach.knots > (kind === 'ship' ? 3 : 1), `a reach across the wind: ${said(reach)}`);
   await aim(20);
-  let rowedInTack = false, tackSet = 1;
+  let rowedInTack = false, inIrons = null, backAt = null;
   for (let t = 0; t < leg * 2.5; t += 2) {
     if (t === 20) await aim(-90);
     await gameSeconds(2);
     const x = await state();
-    if (x.rowing) { rowedInTack = true; tackSet = Math.min(tackSet, x.set); }
+    if (!rowedInTack && t >= 20 && Math.abs(x.off) < 60 && (x.knots < (kind === 'ship' ? 1.5 : 0.8) || t >= 40 && x.off > -5)) {
+      inIrons = x;
+      rowedInTack = await toOars();
+    } else if (rowedInTack && backAt === null && x.off < -60) {
+      backAt = x;
+      await toHelm();
+    }
+    if (backAt !== null && Math.abs(x.off + 90) < 20) break;
   }
+  if (rowedInTack && backAt === null) await toHelm();
+  await gameSeconds(10);
   const tacked = await state();
   await picture('4-tacked');
-  check((rowedInTack || kind === 'raft') && Math.abs(tacked.off + 90) < 25, `tacked through the wind to the other reach: her crew rowed through the wind (her sails in to ${tackSet.toFixed(2)}); now ${said(tacked)} (signed ${tacked.off.toFixed(0)})`);
+  check(Math.abs(tacked.off + 90) < 25, `tacked through the wind to the other reach${rowedInTack ? `: head to wind from the helm alone she stalled or would not cross it (${inIrons.knots.toFixed(2)} kn, ${Math.abs(inIrons.off).toFixed(0)} degrees off the wind), the player went to her oar place and ${kind === 'raft' ? 'rowed her' : 'her crew rowed her on his stroke'} round, then back to the helm at ${backAt ? Math.abs(backAt.off).toFixed(0) : '?'} degrees off` : ': under sail alone'}; now ${said(tacked)} (signed ${tacked.off.toFixed(0)})`);
   const run = await sail('5-a-run', 180, leg);
   check(!run.rowing && run.set > 0.95 && run.knots > (kind === 'ship' ? 2 : 0.8), `a run before the wind: ${said(run)}`);
   await aim(null);
@@ -187,31 +215,39 @@ return (new UnityEngine.Vector2(ship.transform.position.x, ship.transform.positi
   check(left.pegged && drift < 15, `the helm let go: she ${left.pegged ? 'holds her course' : 'does NOT hold her course'}, ${drift.toFixed(1)} degrees off it 20 s on`);
   await ev(`ship.Peg(false); ship.Stir(); var turned = UnityEngine.Quaternion.Euler(0f, ${outAt[2]}f + 180f, 0f); var floating = ship.Floating(sea, new UnityEngine.Vector3(${outAt[0]}f, 0f, ${outAt[1]}f)); Castaway.Instance.Place(ship, floating, ship.Level(sea, floating, turned)); ship.LayOnSeaAgain(); if (s.boat != ship) s.Board(ship); return 1;`);
   await gameSeconds(2);
+  await ev(`var w = sea.weather; w.windToward = new UnityEngine.Vector2(${outAt[0] - home[0]}f, ${outAt[1] - home[1]}f).normalized; sea.weather = w; return 1;`);
   await ev('s.TestGrab(0, Grip.Tiller); return 1;');
+  await hold(-1, 2.5);
+  const furled = await state();
+  await ev('ship.Rudder.set = 0f; return 1;');
+  await gameSeconds(3);
+  const rowedTook = await toOars();
   await ev(`dom.SetData("wheel.to", new UnityEngine.Vector2(${home[0]}f, ${home[1]}f)); return 1;`);
   const dist = async () => Number(await ev(`return new UnityEngine.Vector2(ship.transform.position.x - ${home[0]}f, ship.transform.position.z - ${home[1]}f).magnitude.ToString(inv);`));
-  let nearest = await dist(), furledAt = null, rowedIn = false;
+  let nearest = await dist(), rowedIn = false, worstOff = 180, speedSum = 0, speedN = 0;
   const laidOut = nearest;
-  for (let t = 0; t < leg * 4 && nearest > 12; t += 2) {
+  for (let t = 0; t < leg * 8 && nearest > 12; t += 2) {
     await gameSeconds(2);
     const d = await dist();
     nearest = Math.min(nearest, d);
     const x = await state();
-    rowedIn ||= x.rowing;
-    if (furledAt === null && d < comeWithin) { furledAt = d; await press(-1, 2); }
-    if (furledAt !== null && x.knots < 0.3) break;
+    rowedIn ||= x.rowing || x.atOars;
+    worstOff = Math.min(worstOff, Math.abs(x.off));
+    speedSum += x.knots;
+    speedN++;
   }
+  await ev('dom.SetData("oars.stroke", 0f); return 1;');
   const inAt = await state();
   await picture('6-come-in');
-  check(furledAt !== null && nearest < comeWithin, `come in: laid ${laidOut.toFixed(0)} m out where she left, steered at where she lay, furled at ${furledAt?.toFixed(0) ?? 'never'} m${rowedIn ? ' (her crew rowed her while the wind was foul)' : ''}, the nearest ${nearest.toFixed(0)} m, now ${said(inAt)}`);
-  check(touched.length === 1, `the things the player touched to sail her out, about and in: ${touched.length} (${touched.join(', ')})`);
+  check(furled.order === 0 && rowedTook && rowedIn && nearest < comeWithin, `rowed in against the wind: the wind turned to blow straight out at her, held back at the helm to furl (${furled.order}% wanted), the tiller put amidships, to her oar place (${kind === 'raft' ? 'rowed by the player alone' : 'her crew rowing on his stroke'}), laid ${laidOut.toFixed(0)} m out, the nearest ${nearest.toFixed(0)} m at ${(speedSum / Math.max(1, speedN)).toFixed(2)} kn on the mean, the wind ${worstOff.toFixed(0)} degrees off her bow at its nearest; now ${said(inAt)}`);
+  check(touched.size === 2, `the places the player took to sail her out, about and in: ${touched.size} (${[...touched].join(', ')})`);
   const { ours } = await editor.gameErrors();
   check(ours.length === 0, `errors in the console: ${ours.length}${ours.length ? ` (${String(ours[0]).slice(0, 160)})` : ''}`);
 } catch (e) {
   editor.fail(e);
   ok = false;
 } finally {
-  await editor.evaluate('System.AppDomain.CurrentDomain.SetData("wheel.run", false); System.AppDomain.CurrentDomain.SetData("wheel.to", null); UnityEngine.Time.captureFramerate = 0; Settings.Load(); if (Sky.Instance != null) Sky.Instance.driveSea = true; return 1;').catch(() => { });
+  await editor.evaluate('System.AppDomain.CurrentDomain.SetData("wheel.run", false); System.AppDomain.CurrentDomain.SetData("wheel.to", null); System.AppDomain.CurrentDomain.SetData("oars.stroke", null); UnityEngine.Time.captureFramerate = 0; Settings.Load(); if (Sky.Instance != null) Sky.Instance.driveSea = true; return 1;').catch(() => { });
   await editor.stopPlay().catch(() => { });
   await editor.autoTick(false).catch(() => { });
 }

@@ -16,7 +16,7 @@ have roles, not stations"). Amends D51; builds on D7 (two hands, few actions).
   them, so no aim ring shows on them). The crew still do that work where it is seen (the ship's hands at her lines,
   B363; her rowers, B349). The anchor, the painter, the bucket, the pumps, the peg, the spar and the horn are as they
   were.
-- **The raft is the one boat a player still rows:** she has no crew (`docs/work/RULINGS.md`, "Small crews": "Canoe yes,
+- **The raft is the one boat a player still rows:** (B371 keeps it, and adds an oar place to every boat, above) she has no crew (`docs/work/RULINGS.md`, "Small crews": "Canoe yes,
   raft no"), so her rowing place stays a player's; her sail is ordered from her tiller like every other boat's.
 - **The other places aboard are roles, one job each:** for now **the navigator's place** on the ship's wheel deck
   (`ShipPlan.Navigator`, beside the chart table, `ShipPlan.ChartTable`): the crew's chart, with the way she is going
@@ -26,5 +26,17 @@ have roles, not stations"). Amends D51; builds on D7 (two hands, few actions).
 - **Why:** sailing by stations (three halyards, three sheets, the oars, the wheel) asked a player to run between jobs
   before the boat moved, and the wheel's sail orders were not seen (the held mark showed only left and right): the user
   never got her sails up. Now the held mark at a helm that orders sail shows all four arrows.
+- **Amended (B371, the user, 2026-11-30, `docs/work/RULINGS.md`, "Two places drive every boat: the sail and the oars"):**
+  a raft built from the wreck has no crew, so the helm no longer orders the oars. Every boat is driven from **two
+  places**, the stick the same at both: left and right steer, forward and back set the power. At the **sail place** (the
+  helm above) forward and back set how much sail, analog from furled (all the way back) to full (all the way forward),
+  held where it is let go, and trimmed by itself (`WheelOrders.Wanted`, `SetRate`). At the **oar place** (her rowing
+  place: the raft's oars, the canoe's paddles, the ship's stroke on her lower deck) they set the stroke, from backing
+  water to a hard stroke, and left and right pull one side harder. Alone a player rows the raft at hers; where she has a
+  crew (the ship, the canoe) they row while the player there sets the stroke and steers by it (`BoatStep.CrewStroke`).
+  A second player can hold one place while the first holds the other. No mode button: the player walks to the other
+  place (D7). At the sail place the oars are not used: head to wind with nobody at her oar place the ship lies in irons,
+  her sails aback, drifting astern, until she falls off or someone sets a stroke; B354's floor holds only for a stroke
+  set at the oar place. Not in this: hiring a rowing crew for the raft.
 - **Reopen if:** P7 shows a role with nothing to decide, players miss working a line by hand, or the raft's lone rower
   is found to break the rule that one person never rows a boat that has a crew.

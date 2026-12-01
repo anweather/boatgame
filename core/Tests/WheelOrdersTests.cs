@@ -1,4 +1,4 @@
-// The ship sailed from her wheel (B359): forward and back at the wheel step her order between furled, half and full sail, one step a press and another each RepeatAfter held; sail ordered casts her off; her crew row in a calm and a foul wind and take her sails in, and set them again once it is fair; a sail whose line a player holds is left to that player; and from the wheel she makes her plan's speeds across, broad and running within a tenth.
+// Every boat driven from two places (B359, B369, B371): forward and back at her sail place (the wheel or the tiller) move how much sail is wanted, from furled to full, and it stays where it is let go; sail wanted casts her off; the helm never rows her, whatever the wind; a sail whose line a player holds is left to that player; from the wheel she makes her plan's speeds across, broad and running within a tenth; at her oar place the stroke is set, her crew rowing it (the ship, the canoe) or the player alone (the raft), and sailing a reach is faster than rowing.
 using NUnit.Framework;
 using UnityEngine;
 
@@ -12,25 +12,31 @@ public class WheelOrdersTests
         return sails;
     }
 
+    static void Hold(WheelOrders o, Sail[] sails, float lever, float seconds)
+    {
+        for (float t = 0f; t < seconds - 1e-4f; t += 0.0125f) o.Hear(lever, sails, 0.0125f);
+    }
+
     [Test]
-    public void APressStepsTheOrderAndHoldingItStepsAgain()
+    public void ForwardAndBackMoveHowMuchSailIsWantedAndItStaysWhereItIsLetGo()
     {
         var o = new WheelOrders();
         var sails = Sails();
-        Assert.IsTrue(o.Hear(1f, sails, 0.0125f));
+        Assert.IsFalse(o.Hear(WheelOrders.Dead * 0.5f, sails, 0.0125f));
+        Assert.IsFalse(o.Given, "a stick at rest wants nothing");
+        Hold(o, sails, 1f, 1f);
+        Assert.AreEqual(WheelOrders.SetRate, o.Wanted, 0.01f, "a second forward");
         Assert.AreEqual(SailOrder.Half, o.Order);
         Assert.IsTrue(o.CastOffAsked);
-        for (int i = 0; i < 40; i++) o.Hear(1f, sails, 0.0125f);
-        Assert.AreEqual(SailOrder.Half, o.Order, "held under RepeatAfter");
-        for (int i = 0; i < 40; i++) o.Hear(1f, sails, 0.0125f);
+        Hold(o, sails, 0f, 2f);
+        Assert.AreEqual(WheelOrders.SetRate, o.Wanted, 0.01f, "let go: held");
+        Hold(o, sails, 0.5f, 1f);
+        Assert.AreEqual(WheelOrders.SetRate * 1.5f, o.Wanted, 0.01f, "half forward, half as fast");
+        Hold(o, sails, 1f, 3f);
+        Assert.AreEqual(1f, o.Wanted, 1e-4f, "no more than full");
         Assert.AreEqual(SailOrder.Full, o.Order);
-        o.Hear(0f, sails, 0.0125f);
-        o.Hear(1f, sails, 0.0125f);
-        Assert.AreEqual(SailOrder.Full, o.Order, "no more than full");
-        o.Hear(0f, sails, 0.0125f);
-        o.Hear(-1f, sails, 0.0125f);
-        o.Hear(0f, sails, 0.0125f);
-        o.Hear(-1f, sails, 0.0125f);
+        Hold(o, sails, -1f, 3f);
+        Assert.AreEqual(0f, o.Wanted, 1e-4f, "all the way back: furled");
         Assert.AreEqual(SailOrder.Furled, o.Order);
     }
 
@@ -41,24 +47,7 @@ public class WheelOrdersTests
         var sails = Sails();
         foreach (var s in sails) s.set = 1f;
         o.Hear(-1f, sails, 0.0125f);
-        Assert.AreEqual(SailOrder.Half, o.Order);
-    }
-
-    [Test]
-    public void HerCrewRowInACalmAndAFoulWindAndSailOnceItIsFair()
-    {
-        var o = new WheelOrders();
-        var sails = Sails();
-        o.Set(SailOrder.Full);
-        Assert.AreEqual(1f, o.Work(sails, null, new Vector3(0f, 0f, -0.5f), 0.0125f), "a calm");
-        Assert.AreEqual(1f, o.Work(sails, null, new Vector3(0f, 0f, -8f), 0.0125f), "head to wind");
-        var off55 = Quaternion.Euler(0f, 55f, 0f) * new Vector3(0f, 0f, -8f);
-        Assert.AreEqual(1f, o.Work(sails, null, off55, 0.0125f), "55 degrees off, rowing: held till 60");
-        var abeam = new Vector3(-8f, 0f, 0f);
-        Assert.AreEqual(0f, o.Work(sails, null, abeam, 0.0125f), "abeam: sailed");
-        Assert.AreEqual(0f, o.Work(sails, null, off55, 0.0125f), "55 off, sailing: held till 50");
-        o.Set(SailOrder.Furled);
-        Assert.AreEqual(0f, o.Work(sails, null, new Vector3(0f, 0f, -0.5f), 0.0125f), "furled: nobody rows");
+        Assert.AreEqual(1f - WheelOrders.SetRate * 0.0125f, o.Wanted, 1e-4f);
     }
 
     [Test]
@@ -68,22 +57,27 @@ public class WheelOrdersTests
         var sails = Sails();
         o.Set(SailOrder.Full);
         var held = new[] { false, true, false };
-        var abeam = new Vector3(-8f, 0f, 0f);
-        for (int i = 0; i < 80; i++) o.Work(sails, held, abeam, 0.0125f);
+        for (int i = 0; i < 80; i++) o.Work(sails, held, 0.0125f);
         Assert.AreEqual(WheelOrders.HaulRate, sails[0].set, 0.01f, "a second's haul");
         Assert.AreEqual(0f, sails[1].set, "held by a player");
-        for (int i = 0; i < 400; i++) o.Work(sails, held, abeam, 0.0125f);
+        for (int i = 0; i < 400; i++) o.Work(sails, held, 0.0125f);
         Assert.AreEqual(1f, sails[2].set, 1e-4f);
+        o.Set(0.4f);
+        for (int i = 0; i < 400; i++) o.Work(sails, held, 0.0125f);
+        Assert.AreEqual(0.4f, sails[0].set, 1e-4f, "any set between furled and full");
     }
 
     [Test]
-    public void SheRowsWhereTheWindIsFoul()
+    public void TheHelmNeverRowsHerHerOarPlaceDoes()
     {
-        var r = QuickRun.ShipFromTheWheel(0f, 2f, SailOrder.Full, 120f, 60f);
-        TestContext.Progress.WriteLine(r.line);
-        Assert.IsTrue(r.rowing);
-        Assert.AreEqual(0f, r.set, 0.01f);
-        Assert.Greater(r.knots, 1.5f);
+        var alone = QuickRun.ShipFromTheWheel(0f, 2f, SailOrder.Full, 120f, 60f);
+        TestContext.Progress.WriteLine(alone.line);
+        Assert.IsFalse(alone.rowing, "head to wind, nobody at her oar place");
+        Assert.Greater(alone.set, 0.95f, "her sails stay as wanted");
+        var rowed = QuickRun.ShipFromTheWheel(0f, 2f, SailOrder.Furled, 120f, 60f, 1f);
+        TestContext.Progress.WriteLine(rowed.line);
+        Assert.IsTrue(rowed.rowing);
+        Assert.Greater(rowed.knots, 1.5f);
     }
 
     [Test, Category("Long")]
@@ -106,28 +100,30 @@ public class WheelOrdersTests
     }
 
     [Test, Category("Long")]
-    public void FromTheWheelSheTacksThroughTheWindHerCrewRowingHerRound()
+    public void SheTacksThroughTheWindHerCrewRowingOnTheOarPlacesStroke()
     {
         var r = QuickRun.ShipTacks();
         TestContext.Progress.WriteLine(r.line);
         Assert.IsTrue(r.rowed);
         Assert.GreaterOrEqual(r.seconds, 0f, "round to the other reach");
+        TestContext.Progress.WriteLine(QuickRun.ShipTacks(oarPlace: false).line);
     }
 
     [Test]
-    public void OnlyTheHelmSailsHerTheLinesAndTheCrewedOarsAreNoPlayersPlace()
+    public void OnlyTheHelmSailsHerTheLinesAreNoPlayersPlaceAndEveryBoatHasAnOarPlace()
     {
         foreach (var d in new[] { BoatDesign.Ship, BoatDesign.Canoe, BoatDesign.Raft })
         {
             Assert.IsTrue(WheelOrders.SailsFrom(d), d.name);
             Assert.IsTrue(WheelOrders.PlayersTake(d, Grip.Tiller), d.name);
+            Assert.IsTrue(WheelOrders.PlayersTake(d, Grip.Rowing), d.name + ": her oar place");
             Assert.IsFalse(WheelOrders.PlayersTake(d, Grip.Sheet), d.name);
             Assert.IsFalse(WheelOrders.PlayersTake(d, Grip.Halyard), d.name);
             Assert.IsTrue(WheelOrders.PlayersTake(d, Grip.Anchor), d.name);
         }
-        Assert.IsFalse(WheelOrders.PlayersTake(BoatDesign.Ship, Grip.Rowing));
+        Assert.IsFalse(WheelOrders.PlayersTake(BoatDesign.Ship, Grip.Oar));
         Assert.IsFalse(WheelOrders.PlayersTake(BoatDesign.Canoe, Grip.Oar));
-        Assert.IsTrue(WheelOrders.PlayersTake(BoatDesign.Raft, Grip.Rowing), "the raft has no crew: her players row her");
+        Assert.IsTrue(WheelOrders.PlayersTake(BoatDesign.Raft, Grip.Oar), "the raft has no crew: her player rows her");
         Assert.IsFalse(WheelOrders.SailsFrom(BoatDesign.MotorCanoe));
     }
 
@@ -145,15 +141,33 @@ public class WheelOrdersTests
     }
 
     [Test]
-    public void TheCanoesCrewPaddleHerInACalmButNobodyRowsTheRaft()
+    public void AtHerOarPlaceTheCanoesCrewPaddleHerAndTheRaftsPlayerRowsHerAlone()
     {
         var canoe = QuickRun.FromTheTiller(BoatDesign.Canoe, 0f, 0.5f, SailOrder.Full, 60f, 60f);
         TestContext.Progress.WriteLine(canoe.line);
-        Assert.IsTrue(canoe.rowing);
-        Assert.Greater(canoe.knots, 1f);
-        var raft = QuickRun.FromTheTiller(BoatDesign.Raft, 0f, 0.5f, SailOrder.Full, 60f, 60f);
+        Assert.IsFalse(canoe.rowing, "nobody at her oar place");
+        var paddled = QuickRun.FromTheTiller(BoatDesign.Canoe, 0f, 0.5f, SailOrder.Furled, 60f, 60f, 1f);
+        TestContext.Progress.WriteLine(paddled.line);
+        Assert.IsTrue(paddled.rowing);
+        Assert.Greater(paddled.knots, 0.5f, "head to the wind, her helm turning her as her crew paddle");
+        var raft = QuickRun.FromTheTiller(BoatDesign.Raft, 0f, 0.5f, SailOrder.Furled, 60f, 60f, 1f);
         TestContext.Progress.WriteLine(raft.line);
-        Assert.IsFalse(raft.rowing);
-        Assert.Greater(raft.set, 0.95f);
+        Assert.IsTrue(raft.rowing);
+        Assert.Greater(raft.knots, 0.5f);
+    }
+
+    [Test, Category("Long")]
+    public void SailingAReachIsFasterThanRowing()
+    {
+        var lines = new System.Collections.Generic.List<string>();
+        foreach (var d in new[] { BoatDesign.Raft, BoatDesign.Canoe, BoatDesign.Ship })
+        {
+            var sailed = d.wheel ? QuickRun.ShipFromTheWheel(90f, 2f, SailOrder.Full, 300f, 120f) : QuickRun.FromTheTiller(d, 90f, 2f, SailOrder.Full, 120f, 120f);
+            var rowed = d.wheel ? QuickRun.ShipFromTheWheel(90f, 2f, SailOrder.Furled, 300f, 120f, 1f) : QuickRun.FromTheTiller(d, 90f, 2f, SailOrder.Furled, 120f, 120f, 1f);
+            TestContext.Progress.WriteLine(sailed.line);
+            TestContext.Progress.WriteLine(rowed.line);
+            Assert.IsTrue(rowed.rowing, d.name);
+            Assert.Greater(sailed.knots, rowed.knots, d.name + ": sailing is faster than rowing");
+        }
     }
 }
