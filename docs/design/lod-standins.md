@@ -207,6 +207,22 @@ Done when:
 - The forest island and home from 300, 150 and 80 m, a drift film over each: 0 pops at those lines.
 - Palms' draws on home: from about 480 to under 10 (the counters).
 
+Built (F49, 2026-12-01): `TreeLevels` (in the core with its tests) holds the lines and the half-second fade; every
+place drawn from a buffer carries a dither band in its bottom row (`TreeLevels.Banded`, `Shaders/StandIn.hlsl`), so
+`ForestStand` cross-fades a forest square's trees from whole to plain at 240 m (its bushes at 24 m) and thins its low
+growth away at 110 m, and `PlantStand` thins an island's small plants away at 90 m and the rest at 220 m, a square
+out of the view taking its level at once. The palms are no longer a thing and an `LODGroup` each: `PalmStand` draws an
+island's palms from buffers with `Boat/Palm Stand` (Boat/Palm's Lit passes; each level's five shapes in one buffer,
+a palm's corners pulled by its shape, so a level is one draw for the trunks and one for the fronds), whole within
+140 m of each palm and plain past it, cross-faded the same way. Measured in the Editor at 150 m off home's shore:
+the palms' own draws 959 before, within the frame's noise after (4 calls a frame and their shadows); their
+triangles 891k to 431k (the shorter shapes padded to the longest in a level). A palm is 2,781 triangles whole and
+806 plain (the mean of its shapes); the forest's timber 1,248 and 140. Pictures and drift films (320 to 60 m) in
+`unity/Builds/pictures/F49/` (not in git, `tools/measure/land/tree-standins.mjs`): `survey.py` counts 0 pops on
+home and the forest island after, and also 0 before: at the film's 480 by 270 a tree's swap is under its patch's
+bar, so the films do not tell the two apart. What the plan had wrong: a palm's draws were 2 a palm (about 960 on
+home), not 480. Off: `TreeLevels.Off` (`-no-tree-standins`).
+
 **S5. The village and its huts.** The village's kit parts merged by look (as `KitMesh` does a city's), with plain and
 block levels from the same calls; its glow and smoke as today.
 Done when:
