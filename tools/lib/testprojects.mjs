@@ -1,6 +1,6 @@
 // The core's test projects by module (T104): which module each file the tests build on is in (core/GameModules.props, made from tools/work/modules.txt and the files core/World compiles), which test project each test file runs in (core/Tests.props), which modules each project compiles and why (its csproj's BoatModule rows), and the check that holds them together.
 import { boat, moduleOf, allowed } from '../work/rules/modules.mjs';
-import { closure, compiled, linksOnly, isCode, pathRow } from './picked.mjs';
+import { closure, compiled, linksOnly, isCode, pathRow, projectRefs } from './picked.mjs';
 
 export const propsPath = 'core/GameModules.props';
 export const testsProps = 'core/Tests.props';
@@ -47,11 +47,15 @@ export function readTests(text) {
   return out;
 }
 
-export function readProject(text, at = 'core/Tests.X/Tests.X.csproj') {
+export function readProject(text, at = 'core/Tests.X/Tests.X.csproj', tracked = null, read = null) {
   const modules = [];
   for (const t of items(text, 'BoatModule')) for (const m of attr(t, 'Include').split(';').filter(Boolean)) modules.push({ module: m, why: attr(t, 'Why') ?? null });
   const dir = at.split('/').slice(0, -1).join('/');
   const helpers = items(text, 'Compile').map((t) => attr(t, 'Include')).filter(Boolean).map((i) => toRepo(i.startsWith('$(') ? i : `${dir}/${i}`));
+  if (tracked && read) {
+    const refs = closure(projectRefs(at, text), { get: (p) => projectRefs(p, read(p) ?? '') });
+    for (const ref of [...refs].sort()) for (const f of compiled(ref, read(ref) ?? '', tracked)) if (!helpers.includes(f)) helpers.push(f);
+  }
   return { module: (text.match(/<TestModule>([^<]+)</) ?? [])[1] ?? null, modules, helpers };
 }
 
@@ -147,7 +151,7 @@ export function check({ s, map, tracked, read, exists }) {
   const tests = readTests(read(testsProps));
   const rest = new Set(compiled(restProject, read(restProject), tracked).filter((f) => s.units.get(f)?.classes.length));
   const seen = new Map();
-  const projects = new Map(tracked.filter(isModuleProject).map((p) => [p, readProject(read(p), p)]));
+  const projects = new Map(tracked.filter(isModuleProject).map((p) => [p, readProject(read(p), p, tracked, read)]));
   const byModule = new Map([...projects].map(([p, r]) => [r.module, p]));
   for (const t of tests) {
     if (seen.has(t.file)) problems.push(`${t.file} is listed for ${seen.get(t.file)} and ${t.project} in ${testsProps}: a test file runs in one project`);
@@ -178,7 +182,7 @@ export function extras({ s, map, tracked, read }) {
   const tests = readTests(read(testsProps));
   const out = [];
   for (const p of tracked.filter(isModuleProject).sort()) {
-    const r = readProject(read(p), p);
+    const r = readProject(read(p), p, tracked, read);
     const files = [...tests.filter((t) => t.project === r.module).map((t) => t.file), ...r.helpers];
     const need = needs(files, s, map, gm);
     out.push({ project: p, module: r.module, files: files.length, modules: r.modules, extra: r.modules.filter((m) => !allowed(map, r.module, m.module)), need, moved: tests.filter((t) => t.project === r.module && t.why) });
@@ -192,7 +196,7 @@ export function layout({ s, map, tracked, read }) {
   const gm = gameModules({ s, map, tracked, read });
   const committed = read(propsPath) == null ? [] : readGameModules(read(propsPath));
   const tests = readTests(read(testsProps));
-  const projects = new Map(tracked.filter(isModuleProject).sort().map((p) => [p, readProject(read(p), p)]));
+  const projects = new Map(tracked.filter(isModuleProject).sort().map((p) => [p, readProject(read(p), p, tracked, read)]));
   const restFiles = compiled(restProject, read(restProject), tracked);
   const listed = new Map(tests.map((t) => [t.file, projectPath(t.project)]));
   const restTests = restFiles.filter((f) => s.units.get(f)?.classes.length && !listed.has(f));

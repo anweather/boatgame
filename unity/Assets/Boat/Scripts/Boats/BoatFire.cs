@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What fire does to a boat (X16, D24, D38; the user: real harm, after warning): her patches (BoatPatches) owned beside her step, stepped at the patches' own pace (PatchFire, PatchWeather), the sea soaking her hull under it and the bilge her lower deck; charring and smoke first, then each patch burnt through harms her no sooner than harmAfter (patches.json) after it first smoked: a hull patch at or under the sea is a hole the bilge takes water by (Bilge.holed, as a blow of HoleIsABlowOf holes: Bilge.HoledBy, times the share of the patch under the sea), one above it only while a crest or her heel puts it under; a sail's burnt patches take their share of its area (Sail.Burn); a mast burnt through all round at any height fails as the lightning's split mast does (Sail.SplitMast); a floor burnt through opens onto the deck below or her hold, never the sea (Beneath), and what is wider than its hole stays on it (Drops). She is left crippled or sinking, awash when her bilge is full (Bilge.Swamped), never removed. Plain C#, built in the core.
+// What fire does to a boat (X16, D24, D38; the user: real harm, after warning): her patches (BoatPatches) owned beside her step, stepped at the patches' own pace (PatchFire, PatchWeather), the sea soaking her hull under it and the bilge her lower deck; charring and smoke first, then each patch burnt through harms her no sooner than harmAfter (patches.json) after it first smoked: a hull patch at or under the sea is a hole the bilge takes water by (Bilge.holed, as a blow of HoleIsABlowOf holes: Bilge.HoledBy, times the share of the patch under the sea), one above it only while a crest or her heel puts it under; a sail's burnt patches take their share of its area (Sail.Burn); a mast burnt through all round at any height fails as the lightning's split mast does (Sail.SplitMast); a floor burnt through opens onto the deck below or her hold, never the sea (Beneath), and what is wider than its hole stays on it (Drops). A patch broken (a bolt through wet wood, X24) harms at once, as one burnt through does, its warning the spell's own. She is left crippled or sinking, awash when her bilge is full (Bilge.Swamped), never removed. Plain C#, built in the core.
 public sealed class BoatFire
 {
     public const float HoleIsABlowOf = 4f;
@@ -87,7 +87,7 @@ public sealed class BoatFire
 
     public float SmokedAt(int i) => smokedAt[i];
 
-    public bool Harms(int i) => set.BurntThrough(i) && smokedAt[i] >= 0f && Seconds - smokedAt[i] >= HarmAfter;
+    public bool Harms(int i) => set.Broken(i) || set.BurntThrough(i) && smokedAt[i] >= 0f && Seconds - smokedAt[i] >= HarmAfter;
 
     public void Harm(System.Func<Vector3, float> seaAt)
     {

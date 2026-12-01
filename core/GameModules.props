@@ -27,6 +27,12 @@
     <GameModuleFile Include="$(Game)World/SaveFolder.cs"                                Module="world" />
     <GameModuleFile Include="$(Game)World/Seeded.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/World.cs"                                     Module="world" />
+    <GameModuleFile Include="$(Game)Strike/LightningStrike.cs"                          Module="strike" />
+    <GameModuleFile Include="$(Game)Strike/MeteorStrike.cs"                             Module="strike" />
+    <GameModuleFile Include="$(Game)Strike/RogueWave.cs"                                Module="strike" />
+    <GameModuleFile Include="$(Game)Strike/StrikeRules.cs"                              Module="strike" />
+    <GameModuleFile Include="$(Game)Strike/StrikeTargets.cs"                            Module="strike" />
+    <GameModuleFile Include="$(Game)Strike/WaveGroup.cs"                                Module="strike" />
     <GameModuleFile Include="$(Game)Sea/BeachPlants.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)Sea/ForestTrees.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)Sea/HillPath.cs"                                    Module="landplan" />
@@ -268,6 +274,7 @@
     <GameModuleFile Include="$(Game)Land/SandHands.cs"                                  Module="land" />
     <GameModuleFile Include="$(Game)Land/SandPatchPlan.cs"                              Module="land" />
     <GameModuleFile Include="$(Game)Land/SandcastleBook.cs"                             Module="land" />
+    <GameModuleFile Include="$(Game)Land/Shocked.cs"                                    Module="land" />
     <GameModuleFile Include="$(Game)Land/Strewn.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/SwitchPlan.cs"                                 Module="land" />
     <GameModuleFile Include="$(Game)Land/ThatchShape.cs"                                Module="land" />
@@ -324,6 +331,13 @@
     <GameModuleFile Include="$(Game)Boats/ShipWalk.cs"                                  Module="boats" />
     <GameModuleFile Include="$(Game)Boats/WheelOrders.cs"                               Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipClimb.cs"                                 Module="ship" />
+    <GameModuleFile Include="$(Game)Meteor/CharmShelfPlan.cs"                           Module="meteor" />
+    <GameModuleFile Include="$(Game)Meteor/Iceberg.cs"                                  Module="meteor" />
+    <GameModuleFile Include="$(Game)Meteor/MeteorAim.cs"                                Module="meteor" />
+    <GameModuleFile Include="$(Game)Meteor/MeteorFall.cs"                               Module="meteor" />
+    <GameModuleFile Include="$(Game)Meteor/MeteorPlay.cs"                               Module="meteor" />
+    <GameModuleFile Include="$(Game)Meteor/MeteorSpell.cs"                              Module="meteor" />
+    <GameModuleFile Include="$(Game)Meteor/RingRise.cs"                                 Module="meteor" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/TalkWeather.cs"           Module="city" />
     <GameModuleFile Include="$(Game)City/Game/CityIndoors.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Game/TalkTowns.cs"                             Module="city" />

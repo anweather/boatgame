@@ -121,6 +121,35 @@ public class PatchPackTests
     }
 
     [Test]
+    public void ABrokenPatchGoesInTheChangesTheWholeSetAndTheSave()
+    {
+        var host = BoatPatches.Ship();
+        var guest = BoatPatches.Ship();
+        var before = host.Hash();
+        var since = PatchPack.Snapshot(host);
+        var mast = MastLightning.MastSkin(host, 0);
+        for (int i = mast.End - 12; i < mast.End; i++)
+        {
+            host.Wet(i, Wetness.Soaked);
+            host.Break(i);
+        }
+        Assert.AreNotEqual(before, host.Hash(), "broken is in the hash");
+        PatchPack.Take(guest, PatchPack.Changes(host, since));
+        Assert.AreEqual(host.Hash(), guest.Hash(), "the changes carry it");
+        Assert.IsTrue(guest.Broken(mast.End - 1));
+        Assert.IsFalse(guest.Broken(mast.End - 13));
+        var joiner = BoatPatches.Ship();
+        PatchPack.Take(joiner, PatchPack.Whole(host));
+        Assert.AreEqual(host.Hash(), joiner.Hash(), "the whole set carries it");
+        var loaded = BoatPatches.Ship();
+        Assert.IsNull(PatchPack.Load(loaded, PatchPack.SaveText(host)));
+        Assert.AreEqual(host.Hash(), loaded.Hash(), "the save carries it");
+        var mended = PatchPack.Snapshot(guest);
+        Assert.IsFalse(guest.Light(mast.End - 1), "a broken patch never lights");
+        Assert.IsFalse(PatchPack.AnyChange(guest, mended));
+    }
+
+    [Test]
     public void APackForAnotherCutOrBrokenIsRefused()
     {
         var raft = BoatPatches.Raft();

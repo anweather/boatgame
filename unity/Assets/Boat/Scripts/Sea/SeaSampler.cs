@@ -124,7 +124,7 @@ public static class SeaSampler
         float4 r = Point(a, b, waves.count, 4, new float2((float)(place.x - ox), (float)(place.z - oz)), sea.Rough(place), new float2((float)ox, (float)oz), BedAt(place), waves.SurfNow(sea.level));
         double world = GameClock.World;
         sea.whirlpools.Around(sea.seed, new Vector2(place.x, place.z));
-        return (sea.level + r.w + sea.whirlpools.Dip(place, world), new Vector3(r.x, r.y, r.z) + sea.whirlpools.Flow(place, world));
+        return (sea.level + r.w + sea.whirlpools.Dip(place, world) + SeaHeightSources.HeightAt(place, world), new Vector3(r.x, r.y, r.z) + sea.whirlpools.Flow(place, world) + SeaHeightSources.FlowAt(place, world));
     }
 
     public static void Sample(Sea sea, Vector3[] places, int n, float[] height, Vector3[] velocity)
@@ -159,8 +159,8 @@ public static class SeaSampler
         for (int i = 0; i < n; i++)
         {
             float4 r = result[i];
-            height[i] = level + r.w + pools.Dip(places[i], world);
-            velocity[i] = new Vector3(r.x, r.y, r.z) + pools.Flow(places[i], world);
+            height[i] = level + r.w + pools.Dip(places[i], world) + SeaHeightSources.HeightAt(places[i], world);
+            velocity[i] = new Vector3(r.x, r.y, r.z) + pools.Flow(places[i], world) + SeaHeightSources.FlowAt(places[i], world);
         }
     }
 }

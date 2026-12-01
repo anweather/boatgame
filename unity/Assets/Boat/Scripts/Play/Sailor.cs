@@ -47,6 +47,14 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     Transform ILandCrew.LookedAt => LookingAt != null ? LookingAt.transform : null;
     bool[] ILandCrew.Laden => Laden;
     bool ILandCrew.Holds(int hand) => Holding[hand] != null;
+
+    public Vector3 Palm(int hand, out Vector3 facing)
+    {
+        if (robot != null) return robot.PalmAt(hand, out facing);
+        facing = Vector3.down;
+        var shown = arms != null ? arms.Hand(hand) : null;
+        return shown != null ? shown.position : transform.position;
+    }
     void ILandCrew.BoardAt(Component deck, Vector3 where) => Board(deck as Boat, where);
 
     public float ArmsReach => reach;
@@ -129,6 +137,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     public float Breath { get; private set; } = 1f;
     public float Weary { get; set; }
     public bool Sinking { get; set; }
+    public Shocked Shock { get; } = new();
     public void Rested() => Breath = 1f;
     /// <summary>The player's own sailor, for what goes by where its head is (the water's look from below, the sound).</summary>
     static Sailor mine;
@@ -487,6 +496,8 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
             pitch = -Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg;
         }
         intent = MenuGate.Gate(intent, PauseMenu.Open);
+        Shock.Step(GameClock.Step);
+        intent = KnockedDown.Gate(intent, Shock);
         var move = Vector2.ClampMagnitude(intent.move, 1f);
         var look = intent.look;
         var hand = handNow;

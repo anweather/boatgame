@@ -292,6 +292,89 @@ public class BoatFireTests
             }
     }
 
+    static (Afloat a, Patches set, Patches.Skin mast) StruckShip(Wetness mastIs)
+    {
+        var set = BoatPatches.Ship();
+        var a = new Afloat(BoatDesign.Ship, set);
+        var mast = MastLightning.MastSkin(set, 0);
+        if (mastIs != Wetness.Dry)
+            for (int i = mast.first; i < mast.End; i++) set.Wet(i, mastIs);
+        return (a, set, mast);
+    }
+
+    static void StepFor(Afloat a, float seconds)
+    {
+        var calm = BoatFire.StillSea(a.Level, 0f);
+        for (int s = 0; s < Mathf.RoundToInt(seconds * 4f); s++) a.harm.Step(0f, Sun, Wind, 0f, calm, 0f);
+    }
+
+    static int AboveTheDeck(Patches set, Patches.Skin mast) => Enumerable.Range(0, mast.rows).Count(r => set.PlaceOf(mast.At(0, r)).y >= ShipPlan.MainDeck);
+
+    static IEnumerable<int> TopRows(Patches.Skin mast, int rows) => Enumerable.Range(0, mast.cols).SelectMany(c => Enumerable.Range(mast.rows - rows, rows).Select(r => mast.At(c, r))).Where(i => i >= 0);
+
+    [Test]
+    public void ADryMastStruckBurnsAtItsHead()
+    {
+        var (a, set, mast) = StruckShip(Wetness.Dry);
+        var mark = MastLightning.Hit(a.harm.fire, BoatDesign.Ship, 0, Vector3.right);
+        StepFor(a, 1f);
+        int burning = set.CountOf(set.Burning, mast), head = TopRows(mast, 2).Count(set.Burning);
+        TestContext.Out?.WriteLine($"the main mast dry, {mast.cols} patches round and {mast.rows} up: {mark.warmed} warmed on the path, {mark.heated} heated at the head, {mark.broken} burst; after 1 s {burning} burning, {head} of them in her top two rows");
+        Assert.AreEqual(0, mark.broken, "dry wood does not burst");
+        Assert.AreEqual(3 * AboveTheDeck(set, mast), mark.warmed, "its path three patches wide from the head to the deck, warmed");
+        Assert.Greater(head, 0, "flame at the head at once");
+        Assert.AreEqual(burning, head, "and only there: the path below is warmed, not caught");
+        StepFor(a, 29f);
+        TestContext.Out?.WriteLine($"after 30 s: {set.CountOf(set.Burning, mast)} burning, {set.CountOf(set.Smokes, mast)} smoking on the mast; {set.CountOf(set.Caught)} caught on the ship");
+        Assert.IsFalse(a.harm.MastDown(0), "not yet down: a mast burns 8 minutes a patch");
+    }
+
+    [Test]
+    public void ADampMastStruckSmokesThenBurstsAlongItsPathAndBurns()
+    {
+        var (a, set, mast) = StruckShip(Wetness.Damp);
+        var mark = MastLightning.Hit(a.harm.fire, BoatDesign.Ship, 0, Vector3.right);
+        TestContext.Out?.WriteLine($"the main mast damp: {mark.broken} patches burst on the path, {mark.topBroken} of the head all round, {mark.heated} heated at the head");
+        Assert.AreEqual(3 * AboveTheDeck(set, mast), mark.broken, "every damp patch on its path to the deck bursts");
+        Assert.AreEqual(0, mark.topBroken, "damp: the head stays on");
+        Assert.IsFalse(mark.soaked);
+        StepFor(a, 5f);
+        int smoking = set.CountOf(set.Smokes, mast), burning = set.CountOf(set.Burning, mast);
+        TestContext.Out?.WriteLine($"after 5 s {smoking} smoking, {burning} burning");
+        Assert.AreEqual(0, burning, "held smoking while the heat drives the damp off");
+        Assert.Greater(smoking, 0);
+        float caught = float.NaN;
+        for (int s = 0; s < 4 * 30 && float.IsNaN(caught); s++)
+        {
+            StepFor(a, 0.25f);
+            if (set.CountOf(set.Burning, mast) > 0) caught = 5f + (s + 1) * 0.25f;
+        }
+        TestContext.Out?.WriteLine($"the head caught at {caught:0.00} s (mast timber's dampHolds {set.Rules.Of(PatchMaterial.MastTimber).dampHolds} s)");
+        Assert.That(caught, Is.InRange(8f, 14f), "about mast timber's dampHolds after the strike");
+        Assert.IsTrue(TopRows(mast, 2).Any(set.Burning), "at the head");
+        Assert.IsFalse(Enumerable.Range(mast.first, mast.Count).Any(i => set.Broken(i) && set.Burning(i)), "a burst patch never burns");
+    }
+
+    [Test]
+    public void ASoakedMastStruckBurstsWithNoFlameAndLosesItsTop()
+    {
+        var (a, set, mast) = StruckShip(Wetness.Soaked);
+        var mark = MastLightning.Hit(a.harm.fire, BoatDesign.Ship, 0, Vector3.right);
+        var top = TopRows(mast, 4).ToList();
+        TestContext.Out?.WriteLine($"the main mast soaked: {mark.broken} patches burst, {mark.topBroken} of them in its top metre all round beside the path's");
+        Assert.IsTrue(mark.soaked);
+        Assert.IsTrue(top.All(set.Broken), "the top metre burst all round: the masthead blown off");
+        Assert.AreEqual(4 * mast.cols, top.Count, "a metre of 25 cm rows");
+        Assert.AreEqual(3 * AboveTheDeck(set, mast) + 4 * (mast.cols - 3), mark.broken, "the path to the deck, and the head all round");
+        StepFor(a, 0.25f);
+        TestContext.Out?.WriteLine($"a step on: the mast down {a.harm.MastDown(0)}, her main sail split {a.step.Sails[0].Split}");
+        Assert.IsTrue(a.harm.MastDown(0), "a row broken all round fails it at once, as one burnt through");
+        Assert.IsTrue(a.step.Sails[0].Split);
+        StepFor(a, 120f);
+        Assert.AreEqual(0, set.CountOf(set.Burning), "no flame: soaked wood never catches, it bursts");
+        Assert.AreEqual(0, set.CountOf(set.BurntThrough));
+    }
+
     [Test, Category("Long")]
     public void AFireAtTheFootOfTheShipsMainMastLeftAloneAndFoughtByTwo()
     {

@@ -31,6 +31,9 @@ threads (below).
   (`tools/lib/picked.mjs`, `foundByReflection`). Sky's `HomeLane` finds the nearest great city so (`INearestCity`, the
   island maker's `NearestCity`): a project without the island maker built with no lane, and `StormTests` counted 303
   storms where the game makes 255. Every project that compiles `HomeLane` now compiles the island maker.
+- **A piece's project** (D41, `chemistry`): `core/Tests.Chemistry` compiles `world` as every project does and references the
+  piece's own projects (`core/Chemistry`, `core/ChemLand`, which build `packages/com.anweather.chemistry-core`); the
+  files those compile count as the test project's helpers (`readProject`), so a change to the piece runs it.
 
 A new test file: give it a `BoatTest` row in `core/Tests.props` (an Editor test file is also named in
 `core/Tests/Tests.csproj`, as before); run `--check`, which says what `BoatModule` rows its project needs. A new game
@@ -45,6 +48,7 @@ each other in a ring, so a project for any of them, or for one that uses any of 
 | Project | Files | Compiles | Beyond the map, and why |
 |---|---|---|---|
 | World | 3 | world | none |
+| Chemistry | 3 | world strike meteor, and the piece's own projects | world: every project builds on it; the piece uses none; strike: `MeteorStrikeTests`, the meteor's strike proved beside the piece's own cast; meteor: `MeteorPlayTests`, its numbers read without the piece held to the piece's reading |
 | Goals | 1 | goals world | none |
 | Sound | 2 | sound world | none |
 | Net | 1 | net world | none |

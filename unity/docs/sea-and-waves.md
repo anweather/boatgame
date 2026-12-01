@@ -682,6 +682,22 @@ unchanged.
 `Surf.cs` stands beside `SurfPeriods.cs` (the part that builds without Unity).
 The surf's sound: `../Assets/Boat/Scripts/Sound/CLAUDE.md`.
 
+## Water added for a while (`SeaHeightSources`, D41)
+
+Something that is not a wave of the wave set can add water to the sea for a while: an `ISeaHeightSource` gives its
+height and its water's motion at a place and a moment of the world's clock, and `SeaSampler` (`One` and `Finish`)
+adds every source's to each sample, so every hull floats on it. A source that is over leaves
+(`SeaHeightSources.DropOver`); one drawn as a ring hands the sea's shader its ring (`SeaHeightSources.Draw`,
+`Shaders/SeaRingWaves.hlsl`, at most 4, the height and the normal's tilt added in `Sea.shader`'s `Vert`; with none
+it returns at once; its depth, a rogue's sector and the white along a rogue's crests too, the white lowering the
+foam's Jacobian). The first is a meteor's ring wave, the second a charm's rogue wave (X23,
+`../Assets/Boat/Scripts/Meteor/CLAUDE.md`); whoever adds sources calls `DropOver` and `Draw` each frame. Where
+sources meet their heights add. A source says how steep it stands and what steepness it breaks over:
+`SeaHeightSources.BreakingAt` adds their steepness and breaks past the least of theirs, and the sea adds that to its
+own breaking crests (`Sea.BreakingAt`, `BreakingMany`, `SeaAhead`), with a gale's inflow while one that can break is
+about, so the water a rogue pours aboard is the boats' as a storm crest's is (B286). A resting boat's guard
+(`Boat.SeaRisesAtMost`) leaves the sources' rise out.
+
 ## Whirlpools (B162)
 
 A danger between islands, read by its foam (the user, 2026-11-19): escaped,

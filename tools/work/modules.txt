@@ -7,6 +7,12 @@
 #
 #   world    the clock, the world's size and seed, the world's syllables for names, the cost lines, the player's settings, the sounds asked for by name, the crew's face (who is here, who is shared): what every module may use
 #   patches  the patches' rules (D38): wet, heat and fire on a thing's surface in small squares of a material, knowing nothing of what they cover
+#   chemistry the spell chemistry's rules (D41): the 5e game's chemistry core, a piece vendored read only at
+#            packages/com.anweather.chemistry-core, using no game code; none of the game's files is in it yet
+#   strike   a meteor's strike past the chemistry cells (D41): where a cast lands, its splash, steam and ring wave in the
+#            sea, its heat and blow on a boat's patches, as plain sums using no other module
+#   meteor   a meteor cast in play (D41): its aim, its fall, the strike's ring in the sea, its splash, steam, burst and
+#            blow on a boat, over the strike's sums and the sea's added heights
 #   goals    the gameplay loop's rules (D25): deeds, asks and their kinds, the board, rewards, cowries and where they are kept, stalls, hirelings
 #   games    the games played with friends: the game post's round and each game's rules
 #   talk     people speaking (D50): who speaks, how talk starts and ends with no button, what they say in their city's voice, asks said aloud, the way; their households, trades and days, and the asks their needs make (K31)
@@ -33,6 +39,8 @@
 #   tests    the Editor's tests
 
 module world    uses
+module chemistry uses
+module strike   uses
 module landplan uses world
 module patches  uses world
 module goals    uses world
@@ -49,10 +57,11 @@ module land     uses world landplan save sky far sea look patches games
 module life     uses world landplan sky far sea look land patches
 module boats    uses world landplan save sky far sea look land patches
 module ship     uses world landplan save sky far sea look land boats patches
+module meteor   uses world landplan save sky far sea look land boats patches strike
 module city     uses world landplan save sky far sea look land islandmaker boats talk goals
 module player   uses world landplan save sky far sea look land life boats ship patches chart
 module sound    uses world landplan sky far sea land life boats ship player patches
-module net      uses world landplan save sky far sea look land life boats ship player sound patches chart
+module net      uses world landplan save sky far sea look land life boats ship player sound patches chart meteor
 module menu     uses world landplan save sky far sea look land life boats ship player sound net patches chart city
 module measure  uses *
 module editor   uses *
@@ -64,6 +73,8 @@ module tests    uses *
 # tools/work/rules/assemblies.mjs holds its .asmdef to the row (no reference beyond it, no package, Boat.Analyzers listed) and
 # every file of it in its folder. node tools/work/modules.mjs --assemblies reports them.
 assembly Boat.World       Scripts/World/        world
+assembly Boat.Chemistry   -                     chemistry
+assembly Boat.Strike      Scripts/Strike/       strike
 assembly Boat.Games       Scripts/Games/        games
 assembly Boat.Goals       Scripts/Goals/        goals
 assembly Boat.Patches     Scripts/Patches/      patches
@@ -82,6 +93,7 @@ assembly Boat.CityLook    Scripts/City/Look/    +Boat.World +Boat.IslandMaker
 assembly Boat.CityFaces   Scripts/City/Faces/   +Boat.World +Boat.IslandMaker
 assembly Boat.CityScene   Scripts/City/Scene/   +Boat.World +Boat.IslandMaker +Boat.CityLook +Boat.CityFaces
 assembly Boat.City        Scripts/City/Game/    city +Boat.CityLook +Boat.CityFaces +Boat.CityScene +Boat.MadeIslands
+assembly Boat.Meteor      Scripts/Meteor/       meteor
 assembly Boat.Player      Scripts/Play/         player
 assembly Boat.Sound       Scripts/Sound/        sound
 assembly Boat.Menu        Scripts/Menu/         menu -Boat.Net
@@ -110,6 +122,8 @@ Scripts/Chart/                     chart
 Scripts/Patches/                   patches
 Scripts/Games/                     games
 Scripts/Talk/                      talk
+Scripts/Strike/                    strike
+Scripts/Meteor/                    meteor
 Scripts/IslandMaker/               islandmaker
 Scripts/MadeIslands/               islandmaker
 Scripts/World/                     world

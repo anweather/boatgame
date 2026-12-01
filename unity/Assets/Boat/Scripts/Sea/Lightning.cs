@@ -9,7 +9,8 @@ using UnityEngine;
 // second: the first of each stretch of the clock, the same for everyone hurried alike. Thunder
 // follows by the time sound takes to come: three seconds a kilometre, so the gap tells how far the
 // storm is (a sign). The thunder is made from numbers here: a rumble for any strike, a crack on top
-// for a near one.
+// for a near one. A lightning charm's bolt (X24) is called here too (Call): its own path from its
+// cloud to what it struck, its three strokes, its flash and its thunder by the same rule.
 public class Lightning : MonoBehaviour
 {
     public Shader boltShader;
@@ -42,6 +43,23 @@ public class Lightning : MonoBehaviour
     public static (Vector3 place, bool strike, float strength)? Held;
 
     readonly List<Thunder> coming = new();
+
+    struct Called
+    {
+        public double at;
+        public Vector3 foot, head;
+        public bool heard;
+    }
+
+    static readonly List<Called> called = new();
+    public static int Calls { get; private set; }
+    public static Vector3 CalledFoot { get; private set; }
+
+    public static void Call(Vector3 foot, Vector3 head, double at)
+    {
+        called.Add(new Called { at = at, foot = foot, head = head });
+        Calls++;
+    }
     readonly HashSet<long> seen = new();
     readonly Vector3[] path = new Vector3[18];
 
@@ -148,6 +166,39 @@ public class Lightning : MonoBehaviour
                 strikeSpell = n;
             }
 
+        int charmBolt = -1;
+        for (int c = called.Count - 1; c >= 0; c--)
+        {
+            var k = called[c];
+            double since = now - k.at;
+            if (since < 0.0) continue;
+            float distance = Vector3.Distance(k.foot, eye);
+            if (!k.heard)
+            {
+                coming.Add(new Thunder { at = k.at + distance / 343.0, distance = distance });
+                k.heard = true;
+                called[c] = k;
+            }
+            if (since > 0.6)
+            {
+                called.RemoveAt(c);
+                if (charmBolt > c) charmBolt--;
+                continue;
+            }
+            float s = (float)since, f = Mathf.Exp(-s / 0.04f);
+            if (s > 0.08f) f += 0.8f * Mathf.Exp(-(s - 0.08f) / 0.04f);
+            if (s > 0.17f) f += 0.6f * Mathf.Exp(-(s - 0.17f) / 0.05f);
+            f = Mathf.Min(f, 1f);
+            float here = f / (1f + distance * distance / (reach * reach));
+            if (here <= bright) continue;
+            bright = here;
+            atFlash = f;
+            flicker = f;
+            place = k.head;
+            strike = true;
+            charmBolt = c;
+        }
+
         if (Held is { } held)
         {
             float d = Vector3.Distance(held.place, eye);
@@ -183,7 +234,21 @@ public class Lightning : MonoBehaviour
         if (bolt != null)
         {
             bolt.enabled = strike && flicker > 0.04f;
-            if (bolt.enabled)
+            if (bolt.enabled && charmBolt >= 0 && charmBolt < called.Count)
+            {
+                var k = called[charmBolt];
+                long key = (long)System.Math.Floor(k.at * 60.0);
+                for (int i = 0; i < path.Length; i++)
+                {
+                    float t = i / (path.Length - 1f), wander = Mathf.Sin(t * Mathf.PI) * (k.head.y - k.foot.y) * 0.12f;
+                    path[i] = Vector3.Lerp(k.head, k.foot, t) + new Vector3(Unit(sky.seed, -7, key, 10 + i) - 0.5f, 0f, Unit(sky.seed, -7, key, 40 + i) - 0.5f) * wander;
+                }
+                bolt.SetPositions(path);
+                bolt.widthMultiplier = Mathf.Max(0.8f, Vector3.Distance(k.foot, eye) * 0.006f);
+                bolt.startColor = bolt.endColor = new Color(1f, 1f, 1f, flicker);
+                CalledFoot = k.foot;
+            }
+            else if (bolt.enabled)
             {
                 // A crooked path from the cloud's base to the sea, the same for every stroke of the flash.
                 var foot = StrikeFoot(sky, strikeKey, strikeSpell, place);

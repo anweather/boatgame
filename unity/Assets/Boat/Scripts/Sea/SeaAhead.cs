@@ -103,6 +103,9 @@ public sealed class SeaAhead : ISeaSurface, IBreakingSea, System.IDisposable
         {
             breaking = false;
             for (int i = 0; i < n; i++) into[i] = broke[i];
+            if (!SeaHeightSources.CanBreak) return;
+            double world = GameClock.World;
+            for (int i = 0; i < n; i++) into[i] = Mathf.Max(into[i], SeaHeightSources.BreakingAt(asked[i], world));
             return;
         }
         breaking = false;

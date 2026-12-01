@@ -44,3 +44,4 @@
 | D40 | [Chance in games the players choose, shuffled by hand in full view](adr/0040-chance-in-games-the-players-choose.md) | Accepted |
 | D51 | [The ship is sailed from her wheel; her stations are for finer handling](adr/0051-the-ship-is-sailed-from-her-wheel.md) | Amended by D52 |
 | D52 | [A boat's crew have roles, not stations: the helm sails her alone](adr/0052-crew-have-roles-not-stations.md) | Accepted |
+| D41 | [The spell chemistry's rules are the game's, taken from the 5e game as a read-only piece, every chance counted](adr/0041-the-spell-chemistry-is-a-piece-taken-from-the-5e-game.md) | Accepted |

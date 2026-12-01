@@ -49,6 +49,10 @@ public sealed class PatchRule
     public static readonly PatchRule PitchDouses = new("pitchDouses", 2f, "how many buckets a burning pitched patch takes to put out");
     public static readonly PatchRule StrikeHeat = new("strikeHeat", 400f, "the heat a lightning strike gives the patches round where it lands, at once");
     public static readonly PatchRule StrikeReach = new("strikeReach", 0.5f, "how far round where it lands a strike heats (m)");
+    public static readonly PatchRule PathHeat = new("pathHeat", 60f, "the heat a bolt gives each dry patch on its path down a mast, at once");
+    public static readonly PatchRule PathWidth = new("pathWidth", 3f, "how many patches across a bolt's path down a mast is, on the side toward where it was aimed");
+    public static readonly PatchRule BurstsFrom = new("burstsFrom", 1f, "the wetness a patch on a bolt's path bursts from (1 damp, 2 soaked)");
+    public static readonly PatchRule TopBursts = new("topBursts", 1f, "how far down from its head a soaked mast struck bursts all round (m)");
     public static readonly PatchRule SpillRoll = new("spillRoll", 25f, "the roll in degrees past which a cooking fire left burning spills its embers");
     public static readonly PatchRule CookReach = new("cookReach", 0.4f, "how far its embers spill (m)");
     public static readonly PatchRule CookHeat = new("cookHeat", 55f, "the heat the spilt embers give at once");

@@ -65,6 +65,7 @@ Shader "Boat/Sea"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "SeaWaves.hlsl"
+            #include "SeaRingWaves.hlsl"
             #include "CloudShadow.hlsl"
             #include "Underwater.hlsl"
             #include "StarField.hlsl"
@@ -343,9 +344,12 @@ Shader "Boat/Sea"
                 float jacobian;
                 float4 bed;
                 float3 p = SeaSurface(input.positionOS.xz, rest.xz, spacing, offset, n, jacobian, bed);
+                float bedUnder = _SeaLevel - bed.x;
+                float ringWhite;
+                p.y += SeaRingWaves(p.xz, bedUnder, n, ringWhite);
+                jacobian -= 1.4 * ringWhite;
                 n = WorldBentNormal(n, p);
                 p = WorldBent(p);
-                float bedUnder = _SeaLevel - bed.x;
                 float seenFrom = length(p - _WorldSpaceCameraPos);
                 o.positionWS = p;
                 o.positionCS = TransformWorldToHClip(p);

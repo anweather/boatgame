@@ -14,6 +14,7 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `design/adr/` | One file a decision (ADR), numbered |
 | `design/MODULES.md` | The modular approach on one page (D22), and where it stands |
 | `design/cities/` | The city compendium: one folder a great city (its region, materials, architecture, furniture, plan, people, goods and voice), how a new city is added; written first, the code follows it |
+| `design/spells/` | The big spells cast from charms, a design each before it is built: the rogue wave, the lightning, the iceberg (X23 to X25), and what they share |
 | `design/PROTOTYPES.md` | What to prototype, in what order, and what each answers |
 | `design/paper/` | The paper prototypes' rules and their boats |
 | `design/studies/` | Studies and reviews: the audit of 2026-11-22, the modules, the gameplay loop, the storm sea, the boat in water and weather, the winds and the currents (W14, W15), the belts in play measured again (W16), people who speak (`talk-D50/`), people with days (`people-K31/`), their evening, greens and day's end (`K36/`), the cities' signs, workplaces and yards as the user answered (`cities-C37/`), the crew's chart drawn (`chart-H10/`), sailing to the city: the plan and the estimate (`C65/`) |
