@@ -1485,6 +1485,12 @@ and the sailing word follows once in brackets.
 : Oars drawn in and stowed rather than out through their ports (T116): the ship's, moored at her pier with nobody at
   her rowing station, lie in a rack along each side of her lower deck.
 
+**Shunt** (a canoe's)
+: How the outrigger canoe goes the other way (B374, the user: "Sail both ways"): she never turns her bow through the
+  wind; she stops beam-on, her sail's foot is carried to her other end and her steering paddle shifted, and she sails
+  off with her old stern as her bow, her float kept on the same side of the wind, as a Pacific proa. The design:
+  `docs/design/canoe-shunt.md`.
+
 **Shuffle** and **cut**
 : The shuffle: the shuffler's hands riffling the tallies in full view at the board (D40), the order a pure sum
   of the world's seed, the shared clock's moment the hands let go and the cut. The cut: how deep into the deck

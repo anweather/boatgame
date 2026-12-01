@@ -15,6 +15,7 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `design/MODULES.md` | The modular approach on one page (D22), and where it stands |
 | `design/cities/` | The city compendium: one folder a great city (its region, materials, architecture, furniture, plan, people, goods and voice), how a new city is added; written first, the code follows it |
 | `design/spells/` | The big spells cast from charms, a design each before it is built: the rogue wave, the lightning, the iceberg (X23 to X25), and what they share |
+| `design/canoe-shunt.md` | The canoe sails both ways like a proa: the shunt ordered from her helm, the design and its questions (B374) |
 | `design/lod-standins.md` | Stand-ins at distance (F46, D53): what is drawn at each distance today, the levels, the order of work, the questions |
 | `design/PROTOTYPES.md` | What to prototype, in what order, and what each answers |
 | `design/paper/` | The paper prototypes' rules and their boats |
