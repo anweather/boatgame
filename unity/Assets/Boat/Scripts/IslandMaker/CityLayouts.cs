@@ -199,6 +199,7 @@ public static class CityLayouts
         plan.offTheStreets = OffTheStreets(w);
         StreetBeds.Lay(shape, plan);
         OnTheBeds(w);
+        CityWalls.OnTheGroundAsLaid(shape, plan.wall);
         if (System.Environment.GetEnvironmentVariable("DBG") != null) foreach (var st in plan.streets) if (st.rank == RoadRank.Major) System.Console.WriteLine($"DBG final {st.name} {End(st, true) - plan.market} -> {End(st, false) - plan.market}");
         plan.people = CityPlans.Households(plan, seed);
         return plan;

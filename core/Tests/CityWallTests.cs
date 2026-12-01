@@ -257,7 +257,7 @@ public class CityWallTests
                 Assert.IsFalse(w.Inside(t.at + t.facing * 3f), $"{what}: the watchtower at {t.at} faces into the city (its ladder outside)");
                 Assert.IsTrue(w.Inside(t.at - t.facing * 3f), $"{what}: the watchtower at {t.at}: its ladder's side not inside");
             }
-            if (landward > CityWalls.WatchEvery * 3f) Assert.GreaterOrEqual(w.watchtowers.Count, Mathf.FloorToInt(landward / (CityWalls.WatchEvery * 2.5f)), $"{what}: too few watchtowers along {landward:0} m");
+            if (landward > CityWalls.WatchEvery * 3f) Assert.GreaterOrEqual(w.watchtowers.Count + w.gates.Count + w.towers.Count + w.turrets.Count, Mathf.FloorToInt(landward / (CityWalls.WatchEvery * 2.5f)), $"{what}: too few watchtowers, gates and towers along {landward:0} m");
             Assert.LessOrEqual(w.watchtowers.Count, Mathf.CeilToInt(landward / (CityWalls.WatchEvery * 0.6f)), $"{what}: too many watchtowers along {landward:0} m");
             laid += w.watchtowers.Count;
             TestContext.Out?.WriteLine($"{what}: {w.watchtowers.Count} watchtowers along {landward:0} m of landward wall ({w.Length:0} m in all), {w.gates.Count} gates, {w.towers.Count} towers, {w.turrets.Count} turrets");

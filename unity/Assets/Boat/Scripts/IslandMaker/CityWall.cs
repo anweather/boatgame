@@ -261,6 +261,23 @@ public static class CityWalls
         return wall;
     }
 
+    static float LowestRound(IslandShape shape, Vector2 p, float half)
+    {
+        float foot = shape.Height(p);
+        for (int q = 0; q < 16; q++) foot = Mathf.Min(foot, shape.Height(p + IslandShape.Compass(q * 22.5f) * half));
+        return foot;
+    }
+
+    public static void OnTheGroundAsLaid(IslandShape shape, CityWall wall)
+    {
+        if (wall?.style.watchtower == null) return;
+        foreach (var t in wall.watchtowers)
+        {
+            t.foot = Mathf.Min(t.foot, LowestRound(shape, t.at, wall.style.watchWide * 0.5f));
+            t.ground = shape.Height(t.at);
+        }
+    }
+
     static void Watchtowers(IslandShape shape, CityPlan plan, CityWall wall)
     {
         var style = wall.style;
@@ -345,8 +362,7 @@ public static class CityWalls
                     }
                     if (best < 0) continue;
                     var p = at[best];
-                    float foot = shape.Height(p);
-                    for (int q = 0; q < 16; q++) foot = Mathf.Min(foot, shape.Height(p + IslandShape.Compass(q * 22.5f) * half));
+                    float foot = LowestRound(shape, p, half);
                     var n = new Vector2(dir[best].y, -dir[best].x);
                     bool outIn = wall.Inside(p + n * 3f), inIn = wall.Inside(p - n * 3f);
                     if (outIn != inIn ? outIn : Vector2.Dot(n, p - plan.market) < 0f) n = -n;

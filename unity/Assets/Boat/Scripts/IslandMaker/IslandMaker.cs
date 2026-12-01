@@ -43,6 +43,7 @@ public static class IslandMaker
             var settled = Settle(bare, grant, order);
             shape.TakeWorks(bare);
             if (settled.city != null) shape.keep = CityKeep.Of(bare, settled.city);
+            if (settled.city != null) CityWalls.OnTheGroundAsLaid(shape, settled.city.wall);
             return settled;
         }
         var plan = SitePlanner.Plan(shape, grant);
