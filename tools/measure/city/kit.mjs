@@ -4,13 +4,14 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import * as editor from '../../lib/editor.mjs';
 
-const usage = 'node tools/measure/city/kit.mjs <folder> <city> [--types a,b | --no-types] [--furniture [a,b]] [--variations 4] [--seed 13] [--mirrored] [--blueprints] [--inside] [--candidates [--street-of 0,3,2,4]] [--bones] [--mixed [a,b,c]] [--no-close]';
+const usage = 'node tools/measure/city/kit.mjs <folder> <city> [--types a,b | --no-types] [--furniture [a,b]] [--variations 4 | --variants a,b,c] [--seed 13] [--mirrored] [--blueprints] [--inside] [--candidates [--street-of 0,3,2,4]] [--bones] [--mixed [a,b,c]] [--no-close]';
 const args = process.argv.slice(2);
 if (args.length < 2 || args.includes('--help')) { console.log(usage); process.exit(args.length < 2 && !args.includes('--help') ? 1 : 0); }
 const flag = (n, d) => { const i = args.indexOf(n); return i >= 0 && args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : d; };
 const folder = path.resolve(args[0]);
 const cityId = args[1];
-const variations = Number(flag('--variations', 4));
+const variants = flag('--variants', null)?.split(',').map(Number);
+const variations = variants ? variants.length : Number(flag('--variations', 4));
 const seed = Number(flag('--seed', 13));
 const mirrored = args.includes('--mirrored');
 const inside = args.includes('--inside');
@@ -26,7 +27,7 @@ const t0 = Date.now();
 
 const lay = (make, count, gap = 3) => `var old = UnityEngine.GameObject.Find("Kit"); if (old != null) UnityEngine.Object.DestroyImmediate(old);
   var root = new UnityEngine.GameObject("Kit"); root.hideFlags = UnityEngine.HideFlags.DontSave;
-  var mesh = new KitMesh(); float x = 0f, deep = 0f; var made = new System.Collections.Generic.List<KitRecipe>(); var vs = KitBuildings.Variants(${seed}, ${count}); var near = new System.Collections.Generic.List<int>(); var hands = new System.Collections.Generic.List<bool>(); var xs = new System.Collections.Generic.List<string>(); var ins = new System.Collections.Generic.List<string>(); var shells = new System.Collections.Generic.List<(KitShell.Box b, float x, float f, bool mir)>();
+  var mesh = new KitMesh(); float x = 0f, deep = 0f; var made = new System.Collections.Generic.List<KitRecipe>(); var vs = ${variants ? `new[] { ${variants.join(', ')} }` : `KitBuildings.Variants(${seed}, ${count})`}; var near = new System.Collections.Generic.List<int>(); var hands = new System.Collections.Generic.List<bool>(); var xs = new System.Collections.Generic.List<string>(); var ins = new System.Collections.Generic.List<string>(); var shells = new System.Collections.Generic.List<(KitShell.Box b, float x, float f, bool mir)>();
   for (int v = 0; v < ${count}; v++) { var r = ${make}; if (r == null) continue; bool hand = hands.Count > made.Count && hands[made.Count]; made.Add(r); for (int m = 0; m < ${mirrored ? 2 : 1}; m++) { mesh.Add(r, new UnityEngine.Vector3(x, 0f, 0f), UnityEngine.Quaternion.identity, hand != (m == 1));
     bool mir = hand != (m == 1); float fr = r.frontage; System.Func<float, float> F = q => mir ? fr - q : q;
     if (r.Entered && r.thresholds.Count > 0) { var th = r.thresholds[0]; float lz = float.MaxValue, hz = float.MinValue; var rr = new System.Collections.Generic.List<string>(); foreach (var q in r.rooms) { lz = UnityEngine.Mathf.Min(lz, q.lo.z); hz = UnityEngine.Mathf.Max(hz, q.hi.z); rr.Add(string.Format(inv, "{0:0.###},{1:0.###},{2:0.###},{3:0.###}", x + UnityEngine.Mathf.Min(F(q.lo.x), F(q.hi.x)), q.lo.z, x + UnityEngine.Mathf.Max(F(q.lo.x), F(q.hi.x)), q.hi.z)); } foreach (var q in r.thresholds) rr.Add(string.Format(inv, "{0:0.###},{1:0.###},{2:0.###},{3:0.###}", x + UnityEngine.Mathf.Min(F(q.lo.x), F(q.hi.x)), q.lo.z, x + UnityEngine.Mathf.Max(F(q.lo.x), F(q.hi.x)), q.hi.z)); var big = r.rooms[0]; foreach (var q in r.rooms) if ((q.hi.x - q.lo.x) * (q.hi.z - q.lo.z) > (big.hi.x - big.lo.x) * (big.hi.z - big.lo.z)) big = q; ins.Add(string.Format(inv, "{0:0.###}:{1:0.###}:{2:0.###}:{3:0.###}:{4:0.###}:{5:0.###}:{6}:{7}", x + F((th.lo.x + th.hi.x) * 0.5f), th.lo.z, x + F(big.Middle.x), lz, hz, big.lo.y, r.Walled ? 1 : 0, string.Join(";", rr))); if (${inside ? 'true' : 'false'}) foreach (var b in KitShell.Of(r)) shells.Add((b, x, fr, mir)); }
