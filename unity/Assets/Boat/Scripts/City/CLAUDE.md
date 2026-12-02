@@ -147,6 +147,13 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   loft rib house and kelp hut store laid as the city's plots are (`CityBlocks.Add`: entered, floored, carried down), its
   yard wall and its garden's beach rye and sea kale stood as the fronts are. The lay's log says `CITY farmsteads:` with
   each one's place, layout and hand. Its roads are not drawn yet (C96's next kinds).
+- **Its fishing hamlets (the user: "Yes, with a dugout"):** `CityHamlets.Lay`, after the farmsteads, lays one at each of
+  the hinterland's hamlet places: its layout (`BoneHamlet.Plan`, four) and hand from the seed of its place, its sea side
+  to the lowest ground round it (`Seaward`), its water's edge where the ground meets the sea (`WaterAlong`), moved inland
+  while its landing's end would stand deeper than `LandingWades` (else `CityBlocks` draws the landing as a roof on posts);
+  its kelp huts and fish landing as the city's plots, its racks, drying line, harpoon rack, baleen chest and dugout canoe
+  (`BoneHamlet.DugoutKind`) as its fronts. `CITY hamlets:` in the lay's log; views `hamlet-1` to `hamlet-3`,
+  `hamlet-1-near`. Mawas: 3 of 3 (10 huts, 3 landings, 18 pieces).
 - **One kind on the workbench:** `node tools/measure/city/kit.mjs <folder> bone --types farmstead --blueprints` (the
   four layouts and their mirrors; `KitBuildings.HinterlandKind`), `core/Islands kind bone farmstead --variants
   0,4,24,28 <folder>`; `BoneFarmsteadTests`.

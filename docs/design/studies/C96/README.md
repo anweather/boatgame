@@ -80,10 +80,44 @@ hinterland's plan 4.6 s of the city's 10.5 s of sums on the worker. Its roads ar
 Pictures: `farmstead-core.jpg` (the core's sheet of the four layouts); the workbench's in
 `unity/Builds/pictures/C96/farmstead/after/` (`sheet.png`, `bone-farmstead-blueprints.png`, a street of twenty).
 
-## The fishing hamlet, next (waiting on the user)
+## The land round them (the curator: "the farmsteads stand on bare grey ground")
 
-Proposed from the city's own pieces: three to five kelp huts above its beach, a fish landing walked out over the sand, a
-row of kelp drying racks and a drying line, a harpoon rack and a baleen chest, and a boat hauled up on the sand. The
-guide gives the city no boat of its own, and the city's open plots' "boat hauled up" is drawn today with no boat (a
-drying line, a chest and a harpoon rack): the question asks what boat lies there. Its parts' pictures:
-`unity/Builds/pictures/C96/hamlet/`.
+The island maker now lays the hinterland when it settles a great city's island (`Hinterland.Lay`), so the island cache
+keeps it and the city's lay no longer plans it (the farmsteads' share of the city's sums 4.9 s to 0.45 s, the sums 10.7 s
+to 6.5 s on Mawas). Drawn by what play has: D30's field patches on the farmland only, each plot its crop (Rik 120
+patches); the gardens as holdings of beds in two close tones (beach rye and sea kale on a bone island) with now and then
+one dug; the pasture the biome's grass, or rye pasture where the biome's ground is not green (Mawas); the woods grown
+with the biome's trees, its lone tree where it has no forest (Rik: 3,774 trees over 8 m in its 16.8 ha), and no tree,
+bush or (in the tilled uses) grass in the farmland, gardens or pasture. The wrack, the quarry and the gardens' beds as
+things are still the user's to see. Pictures before and after: `unity/Builds/pictures/C96/uses/` (`before-mawas`,
+`after-mawas`, `before-rik`, `after-rik`: from 300 m up landward and from the side, from 7 m over the landward gate,
+over three farmsteads; `after-rik/woods`).
+
+## The fishing hamlet (the user: "Yes, with a dugout")
+
+Built as proposed: `BoneHamlet` lays three to five kelp huts (by the seed) above its beach facing the sea, the fish
+landing walked out over the sand from the top of the beach, kelp racks and a drying line, a harpoon rack and a baleen
+chest by the landing's head, and the village's dugout canoe hauled up on two vertebra rollers with its outrigger's float
+on two booms (`BoneHamlet.DugoutKind`, in the kit's tarred look: the guide gives the bone city no boat and no wood, so
+the canoe is the village's, as the user said), on a 40 x 34 m beach front, in four layouts each laid either hand:
+
+1. the huts in a row along the top of the beach, the landing below their middle;
+2. the huts in a ring round the landing's head;
+3. the huts either side of a lane up from the landing, the racks beside them;
+4. the huts stepped up the slope, the landing at one end and the racks at the other.
+
+The guide's lines it keeps: bone, kelp, baleen and rye only (`materials.md`), the kelp hut and the fish landing as the
+city's own (`architecture.md`), the racks and the drying line as its fronts, the harpoon rack "on the beach where the
+boats come in" (`furniture.md`). Where the guide is silent (how a hamlet is laid out, what boat lies on its beach) the
+recipe and the user's answer choose. In play (`CityHamlets`) each hamlet is turned to the lowest ground round its place,
+its water's edge laid where the ground meets the sea and moved inland while its landing's end would stand deeper than
+1.2 m; its huts and landing are the city's plots (entered), the rest its front pieces. Mawas: 3 of 3 laid (10 huts, 3
+landings, 18 pieces). Pictures: `hamlet-core.jpg` (the core's sheet of the four layouts), the core's `unity/Builds/pictures/C96/hamlet/core/`, the workbench's
+`unity/Builds/pictures/C96/hamlet/after/`, in play `unity/Builds/pictures/C96/uses/hamlet-before-mawas/` and
+`hamlet-after-mawas/`.
+
+## The village, next (waiting on the user)
+
+Proposed from the city's own pieces and plan: eight to fifteen houses, rib houses and kelp huts, along a short spine
+with rib lanes off it as the city's own plan, round a small play green, a midden downwind and kelp racks; its road
+from the city.
