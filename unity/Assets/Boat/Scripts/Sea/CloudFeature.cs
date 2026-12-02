@@ -28,6 +28,7 @@ public class CloudFeature : ScriptableRendererFeature
     public static bool Still;
     const int TracesInEditor = 32;
     const float MovedTooFar = 2000f;
+    const int LinePass = 3;
     public Shader shader;
 
     Material material;
@@ -75,6 +76,7 @@ public class CloudFeature : ScriptableRendererFeature
         PrevForwardId = Shader.PropertyToID("_PrevViewForward"), PrevTanId = Shader.PropertyToID("_PrevViewTan"),
         StepScaleId = Shader.PropertyToID("_CloudStepScale"),
         RaysId = Shader.PropertyToID("_CloudRaysTex"), RaysTracedId = Shader.PropertyToID("_CloudRaysTraced"),
+        HazeLineId = Shader.PropertyToID("_HazeLine"),
         RaysHistoryId = Shader.PropertyToID("_CloudRaysHistory"), RaysBlendId = Shader.PropertyToID("_CloudRaysBlend"), MovedId = Shader.PropertyToID("_CloudMoved");
 
     // The camera's axes and half-field-of-view tangents: how a direction maps into the pass's texture.
@@ -141,6 +143,7 @@ public class CloudFeature : ScriptableRendererFeature
             if (w != width || h != height) valid = false;
             width = w;
             height = h;
+            HazeLine(renderGraph);
 
             if (Still && valid)
             {
@@ -242,6 +245,57 @@ public class CloudFeature : ScriptableRendererFeature
             }
         }
 
+        class LineData
+        {
+            public Material material;
+            public Vector4 line;
+        }
+
+        class ReadData
+        {
+            public RTHandle line;
+        }
+
+        RTHandle line;
+        readonly Vector4[] lineRead = new Vector4[FarHaze.Ways];
+        System.Action<AsyncGPUReadbackRequest> readDone;
+
+        void HazeLine(RenderGraph renderGraph)
+        {
+            RenderingUtils.ReAllocateHandleIfNeeded(ref line, new RenderTextureDescriptor(FarHaze.Ways, 1, GraphicsFormat.R32G32B32A32_SFloat, GraphicsFormat.None), FilterMode.Point, TextureWrapMode.Repeat, name: "Far haze");
+            var drawn = renderGraph.ImportTexture(line);
+            using (var builder = renderGraph.AddRasterRenderPass<LineData>("Far haze: the sky over the line", out var data))
+            {
+                data.material = material;
+                data.line = new Vector4(FarHaze.Ways, FarHaze.OverTheLine, FarHaze.CloudLooks, 0f);
+                builder.SetRenderAttachment(drawn, 0, AccessFlags.Write);
+                builder.AllowGlobalStateModification(true);
+                builder.AllowPassCulling(false);
+                builder.SetRenderFunc((LineData d, RasterGraphContext ctx) =>
+                {
+                    ctx.cmd.SetGlobalFloat(StepScaleId, 1f);
+                    ctx.cmd.SetGlobalVector(HazeLineId, d.line);
+                    ctx.cmd.DrawProcedural(Matrix4x4.identity, d.material, LinePass, MeshTopology.Triangles, 3);
+                });
+            }
+            using (var builder = renderGraph.AddUnsafePass<ReadData>("Far haze: read back", out var data))
+            {
+                data.line = line;
+                builder.UseTexture(drawn, AccessFlags.Read);
+                builder.AllowPassCulling(false);
+                readDone ??= Read;
+                var done = readDone;
+                builder.SetRenderFunc((ReadData d, UnsafeGraphContext ctx) => CommandBufferHelpers.GetNativeCommandBuffer(ctx.cmd).RequestAsyncReadback(d.line.rt, done));
+            }
+        }
+
+        void Read(AsyncGPUReadbackRequest r)
+        {
+            if (r.hasError || Sky.Instance == null) return;
+            r.GetData<Vector4>().CopyTo(lineRead);
+            Sky.Instance.Far.Drawn(lineRead);
+        }
+
         class HeldData { }
 
         void Hold(RenderGraph renderGraph)
@@ -264,6 +318,8 @@ public class CloudFeature : ScriptableRendererFeature
 
         public void Release()
         {
+            line?.Release();
+            line = null;
             for (int i = 0; i < 2; i++)
             {
                 history[i]?.Release();

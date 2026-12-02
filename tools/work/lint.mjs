@@ -5,7 +5,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { writers as globalWriters, findings as globalFindings, list as globalList } from './rules/globals.mjs';
 import { dipFindings } from '../lib/dips.mjs';
-import { farFindings, bendFindings, screenFindings, MostFarPixelReads } from './rules/far.mjs';
+import { farFindings, bendFindings, screenFindings, twiceFindings, MostFarPixelReads } from './rules/far.mjs';
 import { readRows, layerOf } from './rules/layers.mjs';
 import { blanked } from './rules/csharp.mjs';
 import { reachFindings } from './rules/modules.mjs';
@@ -278,6 +278,9 @@ function main() {
   const vendored = chemistryFindings(root);
   errors.push(...vendored);
   console.log(`the chemistry piece (${chemistryPiece}): ${vendored.length ? `${vendored.length} problems` : 'as synced'}`);
+  const twice = twiceFindings([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/')));
+  errors.push(...twice.errors);
+  console.log(`the numbers typed in both the far haze and the sky's shaders (F25): ${twice.twice.length}`);
   const screen = screenFindings([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/')), (p) => layerOf(p, layerRows));
   errors.push(...screen.errors);
   for (const w of screen.warnings) console.log('warning: ' + w);

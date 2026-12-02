@@ -495,25 +495,39 @@ shape as the scene's fog did (within 0.04 of it, `AirTests`); the sky's own murk
 far things are drawn"), drawn until the air leaves less than 1/255 of it (`Reach.AirSeenTo`); B167's fade-out of the
 islands with none is gone.
 
-## The far haze (F02, D20)
+## The far haze (F02, F25, D20)
 
-**One colour for the far distance on each bearing.** `FarHaze` (`Scripts/Sea/FarHaze.cs`, plain C#, in the core;
-`FarHazeTests`) is the sky's own colour at the horizon without its clouds, sun disc, moon or stars, on a ring of
-`FarHaze.Ways` (128) bearings: the air marched toward the sun (`Atmosphere.Sky`, in the core since F02, its textures in
-`AtmosphereTables.cs`), the low sun's warmth, the night's glow, the gloom where the eye is, the cloud deck along the
-bearing (`FarHaze.Along`: the sky shader's `DeckAlong`, sampled from the weather where it is, `Sky.DeckAt`) and the haze
-under it, the storm's murk and the fog's greying toward the weather's grey (the old fog colour's sum, greyed by the
-fog's look). `Sky.FarHazeLit` marches the air and the deck every half second with the sky's other air (`Sky.Air`);
-`Sky.FarHazeNow` fills the ring each frame. `AirInPlay` writes it with the rest of the air as `_FarHaze` (under the
-water every bearing is the water's colour), and the ring's mean is the scene's fog colour (`Air.Hazed`,
-`RenderSettings.fogColor`, so `unity_FogColor` is `FarHaze.Mean`): the one colour URP's Lit things and `Aired` haze
-toward. `Air.hlsl`'s `FarHaze(direction)` reads the ring as `FarHaze.At` does (`FarHazeShaderTests`, the shaders against
-the core at 256 bearings), and `AiredToward(colour, place)` hazes toward it. Since F02 the far islands and their cap,
-the forest's far rain and the fog wall (its grey from the haze behind it, `_FogWallBright`) ask it. `FarHazeTests`: the
-ring, between its bearings, is the sky's own sum 0.06 degrees over the horizon within 2 of 255 a channel at 16
-bearings and 8 hours in fair, grey and storm-edge weather (64 bearings left 5 of 255 by the setting sun). Lint
-(`tools/work/rules/far.mjs`): `unity_FogColor` is read only in `Air.hlsl`; `Sea.shader` (until F06) is
-a warning.
+**One colour for the far distance on each bearing, and it is the sky's own (F25).** The sky over the line and the
+far haze under it are one sum, `SkyOver.hlsl`: the air on a bearing (`Atmosphere`), the cloud deck along it and the
+haze under it (`DeckAlong`, `HazeUnderDeck`), the gloom where the eye is, the clouds and the rain laid in, the sun
+breaking through, and a fog's and a storm's murk (`SkyAirAt`, `SkySeen`). The skybox (`Sky.shader`) draws every pixel
+over the line with it; the cloud pass (`CloudFeature`, `CloudPass.shader`'s `Line` pass) draws it each frame on a ring of
+`FarHaze.Ways` (256) bearings `FarHaze.OverTheLine` (0.003 rad) over the line (`JustOverTheLine`), the clouds marched
+`FarHaze.CloudLooks` (4) times at fixed starts and averaged, with no sun disc, moon or stars, and the fog and the murk
+greying toward the weather's grey (`_HazeGrey`, `Sky.FarHazeNow`: the old fog colour's sum, greyed by the fog's look)
+where the skybox greys toward the haze itself. The ring is read back (`AsyncGPUReadback`, a frame or two late) into
+`FarHaze` (`Scripts/Sea/FarHaze.cs`, plain C#, in the core; `FarHaze.Drawn`, which takes only a whole ring of colours);
+until it is first drawn it is the horizon's light all round. So the far clouds that stand on the line (F24) are in the
+haze on their bearing, and the sea, the far islands and the fog wall under them meet the sky over them. The gloom and
+the wet where the eye is are the sky's (`Sky.Gloom`, handed to the shaders as `_SkyHere`), not worked out again in
+the shader.
+
+`AirInPlay` writes the ring with the rest of the air as `_FarHaze` (under the water every bearing is the water's
+colour), and the ring's mean is the scene's fog colour (`Air.Hazed`, `RenderSettings.fogColor`, so `unity_FogColor` is
+`FarHaze.Mean`): the one colour URP's Lit things haze toward. `Air.hlsl`'s `FarHaze(direction)` reads the ring as
+`FarHaze.At` does (`FarHazeShaderTests`, the shaders against the core), `AiredToward(colour, place)` hazes toward it, and
+since F25 `Aired` is `AiredToward`: near land (the ground, grass, the reef, the forest's trees, a fading person) greys
+toward the haze on its own bearing, not the ring's mean. Since F02 the far islands and their cap, the forest's far rain
+and the fog wall (its grey from the haze behind it, `_FogWallBright`) ask it. The sky's rain does not: the ring is drawn
+from the sky's rain, so the rain asking it would feed the ring into itself.
+
+The picture check (F25): `node tools/views/views.mjs tools/views/far/sky-haze-views.txt <folder>` (the sea not drawn, so
+under the line the sky draws the haze; 8 yaws by 4 hours by 3 weathers from 300 m off the dock), then `python
+tools/views/far/sky_haze.py <folder>`: the sky 2 to 4 pixels over the line against the haze 2 to 4 under it at two
+bearings a picture, the worst by weather, limit 6 of 255. `FarHazeTests`: the ring taken whole, a half-made or broken
+one refused, the curve between bearings, the mean, under the water. Lint (`tools/work/rules/far.mjs`): `unity_FogColor`
+is read only in `Air.hlsl`; a number (not a whole count under 1,000) typed in both `FarHaze.cs` and the sky's shaders
+fails (`twiceFindings`).
 
 ## Fog as it looks (B66)
 

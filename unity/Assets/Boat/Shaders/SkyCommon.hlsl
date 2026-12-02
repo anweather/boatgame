@@ -69,6 +69,11 @@ float3 OverTheHorizon(float3 d)
     float up = dip > 0.0 ? d.y + dip * saturate(1.0 - d.y / (2.0 * dip)) : d.y;
     return normalize(float3(d.x, max(up, 0.0), d.z));
 }
+
+float3 JustOverTheLine(float way, float rise)
+{
+    return normalize(float3(cos(way), rise - HorizonDip(EyeOver(_SeaLevel)), sin(way)));
+}
 static const float LowSunBody = 0.35;
 static const float SunWayFarthest = 60000.0;
 static const int EmptyBeforeStriding = 4;

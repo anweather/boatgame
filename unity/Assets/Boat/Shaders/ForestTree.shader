@@ -95,7 +95,7 @@ Shader "Boat/Forest Tree"
                 half3 sun = light.color * light.shadowAttenuation * sunHere;
                 half3 lit = sun * saturate(dot(n, light.direction)) + SampleSH(n) * lerp(_FootLight, 1.0, input.under);
                 half3 glint = sun * pow(saturate(dot(n, normalize(light.direction + view))), 40.0) * input.color.a * 1.5;
-                return half4(AiredBy(input.color.rgb * lit + glint, length(p - _WorldSpaceCameraPos)), 1.0);
+                return half4(Aired(input.color.rgb * lit + glint, p), 1.0);
             }
             ENDHLSL
         }

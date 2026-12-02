@@ -195,6 +195,7 @@ Shaders/SeaRingWaves.hlsl        shared
 Shaders/Sky.shader               sky
 Shaders/SkyAmbient.compute       sky
 Shaders/SkyCommon.hlsl           sky
+Shaders/SkyOver.hlsl             sky
 Shaders/SmallWaves.compute       near
 Shaders/Smoke.shader             middle
 Shaders/Spray.shader             near

@@ -224,7 +224,6 @@ public partial class Sky : MonoBehaviour
     float nextAir = -1f, airHour = float.NaN;
     Vector3 horizonLight, ambientTopLight, ambientBottomLight;
     [System.NonSerialized] FarHaze far;
-    [System.NonSerialized] bool regionMade;
 
     public FarHaze Far => far ??= new FarHaze();
     float adapt = 1f;
@@ -577,7 +576,7 @@ public partial class Sky : MonoBehaviour
         using (Cost.Of("Sky.Region")) if (bakeRow >= 0) Region(Application.isPlaying && region != null ? GameClock.Scripted ? ScriptedRowsAFrame : RowsAFrame : RegionTexels);
         ShowWeatherMaps();
         var hereWanted = new Vector4(force != null ? 0.45f : Mathf.Lerp(0.3f, 0.85f, Here.cirrus), Veiled(Here),
-            Mathf.Max(Mathf.Max(Here.Dark, Here.overcast * 0.6f), Mathf.Max(Here.rainSheet * 0.9f, Here.stratus * 0.8f)), Murk(Here));
+            Gloom(Here), Murk(Here));
         hereLook = hereLookKnown && bakeSmooth ? Vector4.Lerp(hereLook, hereWanted, 1f - Mathf.Exp(-GameClock.Step / HereFollows)) : hereWanted;
         hereLookKnown = true;
         SetF(CirrusId, hereLook.x);
@@ -612,7 +611,7 @@ public partial class Sky : MonoBehaviour
         if (hereLook.w > 0f && flash.x > 0f)
             fogColor = (fogColor.linear + new Color(flash.x, flash.y, flash.z) * (MurkFlash * hereLook.w)).gamma;
         ShowFog(dir, fogColor);
-        FarHazeNow(dir, sunLight, fogColor);
+        FarHazeNow(fogColor);
         if (Application.isPlaying && sun != null)
         {
             // The scene's sun is the sun through the air at sea level: white at noon, gold and dim at dusk.
@@ -663,57 +662,19 @@ public partial class Sky : MonoBehaviour
         ambientTopLight = Scale(topSum / 24f * exposure * 1.6f, s) + new Vector3(glow.x, glow.y, glow.z) * 0.8f;
         var sea = Atmosphere.Transmittance(Atmosphere.Ground + 0.001f, dir.y) * Mathf.Max(dir.y, 0f) * 0.06f;
         ambientBottomLight = ambientTopLight * 0.4f + Scale(sea, s);
-        FarHazeLit(dir);
     }
 
-    void FarHazeLit(Vector3 dir)
+    public static float Gloom(WeatherCells.Local l) => Mathf.Max(Mathf.Max(l.Dark, l.overcast * GloomOvercast), Mathf.Max(l.rainSheet * GloomRainSheet, l.stratus * GloomStratus));
+
+    const float GloomOvercast = 0.6f, GloomRainSheet = 0.8f, GloomStratus = 0.7f, WetDeckHazeFull = 0.3f;
+    static readonly int HazeGreyId = Shader.PropertyToID("_HazeGrey"), SkyHereId = Shader.PropertyToID("_SkyHere");
+
+    void FarHazeNow(Color weatherGrey)
     {
-        var cam = Camera.main;
-        var eye = cam != null ? cam.transform.position : Vector3.zero;
-        float over = eye.y - (Sea.Instance != null ? Sea.Instance.level : 0f);
-        Far.Lit(dir, eye.y * 0.001f);
-        hazeShape = WorldShapes.Now;
-        hazeEye = new Vector2(eye.x, eye.z);
-        hazeOver = over;
-        deckAt ??= DeckAt;
-        deckAlong ??= DeckAlong;
-        Far.Decked(deckAlong);
-    }
-
-    IWorldShape hazeShape;
-    Vector2 hazeEye;
-    float hazeOver;
-    System.Func<Vector2, float> deckAt;
-    System.Func<int, FarHaze.Deck> deckAlong;
-
-    FarHaze.Deck DeckAlong(int i) => regionMade ? FarHaze.Along(FarHaze.Way(i), hazeEye, hazeOver, cloudBase, hazeShape, deckAt) : default;
-
-    float DeckAt(Vector2 xz)
-    {
-        var l = force is { } forced ? ForcedAt(forced, xz, seed) : WeatherCells.At(seed, xz, bakeDrift, systems);
-        return FarHaze.DeckOf(l.Dark, l.overcast, l.rainSheet, l.stratus);
-    }
-
-    void FarHazeNow(Vector3 dir, Vector4 sunLight, Color weatherGrey)
-    {
-        var cam = Camera.main;
-        var glow = (Vector4)(NightGlow * (1f + 2f * MoonLit * Mathf.Clamp01(MoonDirection.y * 3f)));
         var grey = Color.Lerp(weatherGrey, global::Air.Grey(weatherGrey), FogLook).linear;
-        Far.Fill(new FarHaze.Sky
-        {
-            sun = dir.normalized,
-            sunColor = sunLight,
-            exposure = exposure * adapt,
-            eyeKm = cam != null ? cam.transform.position.y * 0.001f : 0.001f,
-            nightGlow = glow,
-            night = Night,
-            horizon = horizonLight,
-            grey = new Vector3(grey.r, grey.g, grey.b),
-            gloom = hereLook.z,
-            wet = Mathf.Clamp01(Mathf.Max(Here.Dark, Here.rainSheet) / FarHaze.WetDeckHazeFull),
-            murk = hereLook.w,
-            fogDepth = AirHere.depth,
-        });
+        Shader.SetGlobalVector(HazeGreyId, new Vector4(grey.r, grey.g, grey.b, 1f));
+        SetV(SkyHereId, new Vector4(hereLook.z, Mathf.Clamp01(Mathf.Max(Here.Dark, Here.rainSheet) / WetDeckHazeFull), 0f, 0f));
+        if (!Far.IsDrawn) Far.Fill(horizonLight);
         var mean = Far.Mean;
         AirHere = AirHere.Hazed(new Color(mean.x, mean.y, mean.z).gamma, Far);
     }
@@ -1113,7 +1074,6 @@ public partial class Sky : MonoBehaviour
         bakeRow = end;
         if (bakeRow < RegionTexels) return;
         bakeRow = -1;
-        regionMade = true;
         region.SetPixels32(px);
         region.Apply(false, false);
         mapBlend ??= new WeatherMapBlend(RegionTexels, BakesBlendOver);

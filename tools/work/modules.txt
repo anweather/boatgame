@@ -260,6 +260,7 @@ Shaders/SandPatch.hlsl             land
 Shaders/Sky.shader                 sky
 Shaders/SkyAmbient.compute         sky
 Shaders/SkyCommon.hlsl             sky
+Shaders/SkyOver.hlsl               sky
 Shaders/Smoke.shader               land
 Shaders/StandIn.hlsl               look
 Shaders/StarField.hlsl             sky

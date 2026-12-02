@@ -191,5 +191,33 @@ Shader "Hidden/Boat/Cloud Pass"
             }
             ENDHLSL
         }
+
+        Pass
+        {
+            Name "Line"
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Line
+            #include "SkyOver.hlsl"
+
+            float4 _HazeGrey;
+            float4 _HazeLine;
+
+            float4 Line(Varyings i) : SV_Target
+            {
+                float way = floor(i.uv.x * _HazeLine.x) * (2.0 * PI / _HazeLine.x);
+                float3 d = JustOverTheLine(way, _HazeLine.y);
+                float3 sun = normalize(_SunDirection);
+                SkyAir a = SkyAirAt(d, sun, 0.0);
+                float3 night = a.air + (_Night.x > 0.001 ? NightGlowAt(d) : 0.0);
+                float4 c = 0.0;
+                int looks = (int)_HazeLine.z;
+                for (int k = 0; k < looks; k++)
+                    c += CloudsAndRain(d, sun, float2(i.positionCS.x, k), (k + 0.5) / looks, a.air);
+                c /= looks;
+                return float4(SkySeen(a, d, sun, night, c, 1.0, (half3)_HazeGrey.rgb), 1.0);
+            }
+            ENDHLSL
+        }
     }
 }

@@ -1,115 +1,65 @@
-// The far haze on every bearing (F02, FarHaze, Air.hlsl's FarHaze): the ring filled once from the sky's own sums gives, between its bearings, the sky's own colour just over the horizon within 2 of 255 a channel, at 16 bearings and 8 hours in fair, grey and storm-edge weather; its mean is the scene's fog colour; and under the water every bearing is the water's colour.
-using System;
+// The far haze on every bearing (F02, F25, FarHaze, Air.hlsl's FarHaze): the ring as the sky drew it is taken whole, a bearing between two ways follows a smooth curve through four, its mean is the scene's fog colour, a ring read back half made or with a broken colour is not taken, and under the water every bearing is the water's colour. Whether the ring is the sky over the line is judged on the build's own pictures (tools/views/far/sky_haze.py).
 using NUnit.Framework;
 using UnityEngine;
 
 public class FarHazeTests
 {
-    static readonly float[] Hours = { 0f, 5.5f, 6.3f, 10f, 12f, 16f, 17.9f, 20f };
-    const float Latitude = 15f, CloudBase = 1100f, EyeHeight = 2f, JustOver = 0.001f;
-
-    static Vector3 SunAt(float hour)
+    static Vector4[] Line()
     {
-        float turn = (hour - 12f) * 15f * Mathf.Deg2Rad, lat = Latitude * Mathf.Deg2Rad;
-        float up = Mathf.Cos(turn) * Mathf.Cos(lat);
-        var east = new Vector3(-Mathf.Sin(turn), 0f, 0f);
-        var south = new Vector3(0f, 0f, -Mathf.Cos(turn) * Mathf.Sin(lat));
-        return (east + south + new Vector3(0f, up, 0f)).normalized;
+        var line = new Vector4[FarHaze.Ways];
+        for (int i = 0; i < FarHaze.Ways; i++)
+        {
+            float a = i * 2f * Mathf.PI / FarHaze.Ways;
+            line[i] = new Vector4(0.4f + 0.2f * Mathf.Cos(a), 0.5f + 0.1f * Mathf.Sin(3f * a), 0.7f + 0.05f * Mathf.Cos(5f * a), 1f);
+        }
+        return line;
     }
 
-    static FarHaze.Sky SkyAt(float hour, string weather)
-    {
-        var sun = SunAt(hour);
-        float day = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.1f, 0.1f, sun.y));
-        float night = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.04f, -0.2f, sun.y));
-        var light = Vector3.Lerp(new Vector3(0.02f, 0.025f, 0.035f), new Vector3(1f, 0.98f, 0.95f), day);
-        var horizon = Vector3.Lerp(new Vector3(0.01f, 0.012f, 0.02f), new Vector3(0.7f, 0.8f, 0.9f), day);
-        return new FarHaze.Sky
-        {
-            sun = sun,
-            sunColor = light,
-            exposure = 14f,
-            eyeKm = EyeHeight * 0.001f,
-            nightGlow = new Vector3(0.010f, 0.014f, 0.026f) * night,
-            night = night,
-            horizon = horizon,
-            grey = horizon * 0.6f,
-            gloom = weather == "grey" ? 0.6f : 0f,
-            wet = weather == "grey" ? 0.3f : 0f,
-        };
-    }
-
-    static Func<Vector2, float> DeckIn(string weather) => weather switch
-    {
-        "grey" => _ => 0.8f,
-        "storm" => xz =>
-        {
-            float bearing = Mathf.Atan2(xz.y, xz.x) * Mathf.Rad2Deg;
-            float off = Mathf.Abs(Mathf.DeltaAngle(bearing, 90f));
-            float edge = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(60f, 20f, off));
-            return edge * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(6000f, 12000f, xz.magnitude));
-        },
-        _ => _ => 0f,
-    };
-
-    static FarHaze Filled(FarHaze.Sky s, string weather)
+    static FarHaze Drawn()
     {
         var haze = new FarHaze();
-        var shape = WorldShapes.Of(2000f);
-        haze.Lit(s.sun, s.eyeKm);
-        haze.Decked(i => FarHaze.Along(FarHaze.Way(i), Vector2.zero, EyeHeight, CloudBase, shape, DeckIn(weather)));
-        haze.Fill(s);
+        haze.Drawn(Line());
         return haze;
     }
 
-    static int Byte(float linear) => Mathf.RoundToInt(255f * Mathf.LinearToGammaSpace(Mathf.Clamp01(linear)));
-
-    [TestCase("fair")]
-    [TestCase("grey")]
-    [TestCase("storm")]
-    public void TheRingIsTheSkyJustOverTheHorizon(string weather)
+    [Test]
+    public void TheRingIsTakenAsTheSkyDrewIt()
     {
-        var shape = WorldShapes.Of(2000f);
-        int worst = 0;
-        string where = "";
-        foreach (float hour in Hours)
-        {
-            var s = SkyAt(hour, weather);
-            var haze = Filled(s, weather);
-            for (int b = 0; b < 16; b++)
-            {
-                float a = (b * 22.5f + 180f / FarHaze.Ways) * Mathf.Deg2Rad;
-                var level = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
-                var over = new Vector3(level.x, JustOver, level.z).normalized;
-                var deck = FarHaze.Along(level, Vector2.zero, EyeHeight, CloudBase, shape, DeckIn(weather));
-                var sky = FarHaze.Seen(Atmosphere.Sky(over, s.sun, s.eyeKm, FarHaze.AirSteps), level, s, deck);
-                var ring = haze.At(level);
-                int off = Mathf.Max(Mathf.Max(Mathf.Abs(Byte(ring.x) - Byte(sky.x)), Mathf.Abs(Byte(ring.y) - Byte(sky.y))), Mathf.Abs(Byte(ring.z) - Byte(sky.z)));
-                if (off > worst)
-                {
-                    worst = off;
-                    where = $"{hour} h, {b * 22.5f:0.0} degrees: ring {Byte(ring.x)},{Byte(ring.y)},{Byte(ring.z)} sky {Byte(sky.x)},{Byte(sky.y)},{Byte(sky.z)}";
-                }
-            }
-        }
-        TestContext.Out?.WriteLine($"{weather}: the worst {worst} of 255 ({where})");
-        Assert.That(worst, Is.LessThanOrEqualTo(2), where);
+        var haze = Drawn();
+        var line = Line();
+        Assert.That(haze.IsDrawn, Is.True);
+        for (int i = 0; i < FarHaze.Ways; i++)
+            Assert.That(Mathf.Abs(haze.ring[i].x - line[i].x) + Mathf.Abs(haze.ring[i].y - line[i].y) + Mathf.Abs(haze.ring[i].z - line[i].z), Is.LessThan(1e-6f), $"way {i}");
+    }
+
+    [Test]
+    public void ARingHalfMadeOrBrokenIsNotTaken()
+    {
+        var haze = new FarHaze();
+        haze.Fill(new Vector3(0.1f, 0.2f, 0.3f));
+        haze.Drawn(new Vector4[FarHaze.Ways / 2]);
+        var broken = Line();
+        broken[7] = new Vector4(float.NaN, 0f, 0f, 1f);
+        haze.Drawn(broken);
+        broken[7] = new Vector4(-1f, 0f, 0f, 1f);
+        haze.Drawn(broken);
+        Assert.That(haze.IsDrawn, Is.False);
+        Assert.That((haze.Mean - new Vector3(0.1f, 0.2f, 0.3f)).magnitude, Is.LessThan(1e-6f));
     }
 
     [Test]
     public void TheMeanIsTheRingsMean()
     {
-        var haze = Filled(SkyAt(17.9f, "fair"), "fair");
+        var haze = Drawn();
         Vector3 sum = Vector3.zero;
         for (int i = 0; i < FarHaze.Ways; i++) sum += haze.At(FarHaze.Way(i));
-        var mean = haze.Mean;
-        Assert.That((sum / FarHaze.Ways - mean).magnitude, Is.LessThan(1e-5f));
+        Assert.That((sum / FarHaze.Ways - haze.Mean).magnitude, Is.LessThan(1e-5f));
     }
 
     [Test]
     public void ABearingBetweenTwoWaysFollowsASmoothCurveThroughFour()
     {
-        var haze = Filled(SkyAt(17.9f, "fair"), "fair");
+        var haze = Drawn();
         for (int i = 0; i < FarHaze.Ways; i++)
         {
             Vector3 Ring(int k) { var c = haze.ring[(k + FarHaze.Ways) % FarHaze.Ways]; return new Vector3(c.x, c.y, c.z); }

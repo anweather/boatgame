@@ -61,3 +61,14 @@ test('the screen reads on far pixels may only fall: one more than kept fails, fe
   assert.match(screenFindings(reads(1), layer).errors[0], /the screen read on far pixels: 1 lines, at most 0/);
   assert.deepEqual(screenFindings([['unity/Assets/Boat/Shaders/Land.shader', 'half4 F()\n{\n  SampleSceneDepth(uv);\n}']], layer).farPixels, [], 'a near-only shader is not counted');
 });
+
+test('a number typed in both the far haze and the sky shaders fails; plain small numbers do not (F25)', async () => {
+  const { twiceFindings, numbersIn } = await import('./far.mjs');
+  const haze = 'unity/Assets/Boat/Scripts/Sea/FarHaze.cs', sky = 'unity/Assets/Boat/Shaders/Sky.shader', over = 'unity/Assets/Boat/Shaders/SkyOver.hlsl';
+  const typed = twiceFindings([[haze, 'float g = Mathf.Max(a * 0.6f, b * 2f) / 0.3f;'], [sky, 'float gloom = max(a * 0.6, b);'], [over, 'static const float DeckFull = 0.3;']]);
+  assert.deepEqual(typed.twice.sort(), [0.3, 0.6]);
+  assert.match(typed.errors[0], /FarHaze\.cs:1: the number 0\.6 is typed in the far haze and in the sky's shaders too \(Sky\.shader:1\)/);
+  const once = twiceFindings([[haze, 'public const int Ways = 256; float t = 2f * 0.5f;'], [over, 'float x = 0.3;']]);
+  assert.deepEqual(once.errors, []);
+  assert.deepEqual([...numbersIn('x = 1e-6f + 2f + 25000f; // 0.7').keys()], [0.000001, 25000]);
+});
