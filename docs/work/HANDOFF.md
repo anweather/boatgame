@@ -331,6 +331,14 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   rib house, a kelp hut store, a yard wall, a garden of beach rye and sea kale, four layouts either hand), laid at the
   hinterland's farmsteads in Mawas's scene (7 of 7, kept off the ways drawn; the hinterland's plan 4.6 s on the worker);
   C96 waits on the user's word on the fishing hamlet. Build `unity/Builds/Boat-sail-to-city-2026-12-01d.zip`.
+- **The PC's batch of 2026-12-01e (on `integrate/core-waiting-2026-11-29`):** merged the Mac's F53 (a great city's
+  windows lit at night by who is in, near and on its skyline from the sea); C96's land round the farmsteads (the
+  hinterland laid when a city's island is settled and kept in the island cache, the city's lay 4.9 s of it to 0.45 s;
+  D30's fields on its farmland, each plot its crop; gardens as holdings of beds; rye pasture on the whalefall; woods
+  grown and no tree in the open uses) and its second kind, the fishing hamlet of the city's own pieces (three to five
+  kelp huts, the fish landing, racks, a drying line, a harpoon rack, a baleen chest and the village's dugout hauled up,
+  four layouts either hand), laid at Mawas's three hamlet places. C96 waits on the user's word on the village. F54 not
+  taken (its report says part done). Build `unity/Builds/Boat-sail-to-city-2026-12-01e.zip`.
 - **Waiting to merge, on branches:** `task/F11-the-sky-from-the-sky` (the night sea no brighter than its sky: night mended,
   three views fail that passed; the user's to judge on the pictures); the world-design session's
   `origin/claude/boat-game-gameplay-loop-kdgtlr` (the loop and navigation prototypes, the economy's tasks K22 to K26 and
