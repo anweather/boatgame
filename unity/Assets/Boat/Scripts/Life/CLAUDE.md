@@ -21,7 +21,7 @@ from its needs and is fixed by the seed, the hour and the clock.
     `nestHours`);
   - with the day running, each bird flies out once after its own hour of
     leaving, keeps its round, and flies home once from wherever its round has
-    it (`StreamHours`); with the hour held (`Colony.hourStandsStill`) the
+    it (`StreamHours`); with the hour held (`Colony.hourStandsStill`, which `Birds` takes from the sky's weather here and now each frame, R04) the
     streams go to and fro;
   - the fishing grounds glide from one day's place to the next, and a
     frigatebird robs the nearest colony whose fishing is in its reach.

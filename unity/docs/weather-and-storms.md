@@ -36,6 +36,16 @@ This file says where things are and how to set and check them.
   stills the belt). Every reader of the wind takes it: the wind ahead, the sky's wind here, the sea's memory of the
   wind, the breezes on top. A bench view's held weather has none. Seed 1's home lies in a return belt. `WindBeltsTests`
   (core): two machines get the same wind to the bit. The passages with it: `docs/design/studies/W16/README.md`.
+- **The weather here and now** (R04, `WeatherHereNow`, `Sky.Now`): the sky makes it and reaches into no one. Each
+  half second, when it has worked out the weather here, it raises `Sky.Felt`; each frame, after the first trip's gust
+  (`_SeaSquall`, `_SeaSquallWay`, its own globals), `Sky.Framed`. The sea takes its wind and its sea from them
+  (`SeaWeatherFelt.cs`: `WeatherHere.Felt` and the first breeze on `Felt`, the gust and its memory of the wind,
+  `Sky.PastAt`, on `Framed`, and the first breeze's `BREEZE` lines in the log); the birds take whether the hour is
+  held (`Colony.hourStandsStill`). The rain's fall in the wind at the eye is asked of the sea through a face the sea
+  fills (`Sky.RainFallHere`), and the sky puts it in `_RainFall`; the thunder is asked for by name (`Sounds.Once`,
+  `Lightning.ThunderRumble`, `ThunderCrack`, made by the sound module's `AskedSounds`); the islands' seed for the
+  clouds over land and the sea breezes is `IslandPlan.FocusSeed`. A new reader of the weather reads `Sky.Now` or
+  takes one of the two events; nothing is added to `Sky` for it.
 - Taking the wind over by hand, in play: `[` `]` `,` `.`; `\` gives it back.
 - The starting wind and the first trip's gust replace the weather's wind for a
   while: `../Assets/Boat/Scripts/Land/CLAUDE.md`.

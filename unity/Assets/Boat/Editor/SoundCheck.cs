@@ -78,8 +78,8 @@ public static class SoundCheck
             ("Motor", "the motor canoe's motor, by its throttle", 0.7f * own),
             ("Creak", "the mast creaking, strained or in the gust's warning", 0.5f * own),
             ("Landing", "a hull landing off a crest or striking the ground", 0.8f * own),
-            ("Thunder rumble", "thunder, a strike 2.2 km off or nearer, by the time sound takes", Lightning.ThunderLevel),
-            ("Thunder crack", "a near strike's crack, within 700 m", Lightning.ThunderLevel),
+            (Lightning.ThunderRumble, "thunder, a strike 2.2 km off or nearer, by the time sound takes", Lightning.ThunderLevel),
+            (Lightning.ThunderCrack, "a near strike's crack, within 700 m", Lightning.ThunderLevel),
             ("Fire", "the village's fire, lit at night (by day a third)", WorldSound.FireLevel),
             ("Surf", "the surf at the nearest shore, a 2.5 m breaker crashing", WorldSound.SurfLevel),
             ("Cry: tern", "a tern's cry, near a colony", WorldSound.CryLevel),
@@ -105,6 +105,8 @@ public static class SoundCheck
             ("Log: knock", "a log landing on another", DeedSound.LogLevel),
             ("Log: splash", "a log falling into the water", DeedSound.LogLevel),
         };
+        AskedSounds.Clip(Lightning.ThunderRumble);
+        AskedSounds.Clip(Lightning.ThunderCrack);
         var clips = Resources.FindObjectsOfTypeAll<AudioClip>();
         var lines = new System.Text.StringBuilder();
         foreach (var (name, what, volume) in loudest)

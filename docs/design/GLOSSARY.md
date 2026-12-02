@@ -1904,9 +1904,9 @@ and the sailing word follows once in brackets.
 
 **Weather here and now**
 : Everything the weather is where the eye is at one moment, as one plain value made once a frame (R09, D22,
-  `WeatherHereNow`, in the core): the wind felt and its gusts, the sea it raises, the first breeze and the first
+  `WeatherHereNow`, beside the sky, `Sky.Now`): the wind felt and its gusts, the sea it raises, the first breeze and the first
   trip's gust, the cloud's parts, rain, fog and how far you see, the storm overhead and the nearest, the light and the
-  air. The sea, the sound, the boats, life, the far field and the shaders read it (R04) instead of the sky pushing
+  air. The sea, life and the gust's shader globals read it (R04: `Sky.Felt`, `Sky.Framed`) instead of the sky pushing
   each its share. Not the **weather ahead** (from now on), nor `WeatherHere` (the sums it is made with).
 
 **Weather cell**

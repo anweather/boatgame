@@ -38,20 +38,17 @@ public partial class Sky : MonoBehaviour
     public double gustStrikes = double.NaN;
     public Vector2 gustPlace;
     public float gustStrength, gustLeaves = 1f;
-    public const float GustWarns = StartingWind.Warns, GustHolds = StartingWind.Holds, GustRises = StartingWind.Rises, GustRuns = 14f, GustWide = 70f;
+    public const float GustWarns = StartingWind.Warns, GustHolds = StartingWind.Holds, GustRises = StartingWind.Rises, GustRuns = WeatherHereNow.GustRuns, GustWide = WeatherHereNow.GustWide;
 
-    public float GustComing
-    {
-        get
-        {
-            if (double.IsNaN(gustStrikes)) return 0f;
-            double t = GameClock.World - gustStrikes;
-            if (t < -GustWarns) return 0f;
-            if (t < 0.0) return (float)((t + GustWarns) / GustWarns);
-            if (t < GustHolds) return 1f;
-            return Mathf.Clamp01(1f - (float)(t - GustHolds) / GustRises);
-        }
-    }
+    public float GustComing => WeatherHereNow.GustComing(GameClock.World, gustStrikes);
+
+    public WeatherHereNow Now => now;
+
+    public static event System.Action<WeatherHereNow> Felt, Framed;
+
+    public static System.Func<Vector3> RainFallHere;
+
+    WeatherHereNow now;
 
     public bool GustWarning => !double.IsNaN(gustStrikes) && GameClock.World >= gustStrikes - GustWarns && GameClock.World < gustStrikes;
 
@@ -216,7 +213,6 @@ public partial class Sky : MonoBehaviour
     public WeatherCells.Local WeatherAt(Vector2 xz) => force ?? WeatherCells.At(seed, xz, driftNow, systems);
 
     readonly WeatherCells.Systems pastSystems = new();
-    System.Func<double, SeaWeather> pastWeather;
     // The bake under way: the next row to do (-1 none), its corner and the clouds' drift.
     int bakeRow = -1;
     float bakeX0, bakeZ0;
@@ -505,7 +501,6 @@ public partial class Sky : MonoBehaviour
     // and the weather where the player is into the sea, the light and the haze.
     void Apply()
     {
-        var sea = Sea.Instance;
         // The clouds drift the steering way (the way the pressure systems go, fixed by the seed) at a
         // steady fresh breeze, so neither a change of wind strength nor a turn of the wind where you are
         // shifts the whole sky.
@@ -526,7 +521,7 @@ public partial class Sky : MonoBehaviour
         var at = cam != null ? new Vector2(cam.transform.position.x, cam.transform.position.z) : Vector2.zero;
         placeHere = at;
         LandCloudsNow(at);
-        var fall = sea != null && cam != null ? Spray.RainFall(sea.WindAt(cam.transform.position), sea.weather.windStrength) : Vector3.down * 8f;
+        var fall = RainFallHere != null ? RainFallHere() : Vector3.down * 8f;
         SetV(RainFallId, new Vector4(fall.x, fall.y, fall.z, (float)(GameClock.World % 1e5)));
         if (Application.isPlaying && cam != null && GameClock.Time > 2f && GameClock.SourceKind != GameClock.Kind.Host && Pace.StormInAsked(out float stormIn))
         {
@@ -543,8 +538,6 @@ public partial class Sky : MonoBehaviour
             WeatherAhead.FogIn(seed, at, fogIn);
             now = Pace.WeatherNow;
         }
-        // The sea remembers the wind through the weather, while the weather drives it.
-        if (sea != null) sea.past = driveSea ? pastWeather ??= Past : null;
         if (bakeRow < 0 && GameClock.Reached(nextRegion))
         {
             // The regional weather round the camera, a kilometre a texel: it changes over minutes.
@@ -577,7 +570,8 @@ public partial class Sky : MonoBehaviour
             BankHere = bank;
             FogHere = bank.fog;
             SeeHere = Fog.SeeFar(bank, Pace.Settings);
-            if (Application.isPlaying) using (Cost.Of("Sky.Feel")) Feel(sea);
+            HereNow(at, unwrapped, bank);
+            if (Application.isPlaying) using (Cost.Of("Sky.Feel")) Feel();
         }
         using (Cost.Of("Sky.Region")) if (bakeRow >= 0) Region(Application.isPlaying && region != null ? GameClock.Scripted ? ScriptedRowsAFrame : RowsAFrame : RegionTexels);
         ShowWeatherMaps();
@@ -590,7 +584,7 @@ public partial class Sky : MonoBehaviour
         // The sun: where the time of day puts it, its light as it is above the air (the sky shader
         // takes the air's colour off it for each cloud's height).
         if (dayByClock && Application.isPlaying) hour = (float)(Days % 1.0 * 24.0);
-        Colony.hourStandsStill = !(dayByClock && Application.isPlaying);
+        this.now.hourByHand = !(dayByClock && Application.isPlaying);
         float baseIntensity = sun != null ? (sunIntensity >= 0f ? sunIntensity : sun.intensity) : 1f;
         var dir = NightSky(SunDirection(hour, latitude), baseIntensity, out var lightNow);
         if (Mathf.Abs(Mathf.DeltaAngle(hour * 15f, airHour * 15f)) > 0.75f || float.IsNaN(airHour))
@@ -768,7 +762,27 @@ public partial class Sky : MonoBehaviour
 
     // The weather where the player is, felt: the wind and the sea, the sun dimmed under cloud, the haze
     // thick in rain.
-    void Feel(Sea sea)
+    void HereNow(Vector2 at, Vector2 drifted, Fog.Amounts bank)
+    {
+        now.at = at;
+        now.seed = seed;
+        now.weather = Pace.WeatherNow;
+        now.drift = drifted;
+        now.systems = systems;
+        now.forced = force != null;
+        now.sky = Here;
+        now.rain = Mathf.Max(Here.Rain, Here.rainSheet);
+        now.ownWind = OwnWindHere;
+        now.wind = windHere;
+        now.breeze = BreezeHere;
+        now.calm = CalmHere;
+        now.still = StillHere;
+        now.stormOverhead = Here.storm;
+        now.fog.bank = bank;
+        now.fog.see = SeeHere;
+    }
+
+    void Feel()
     {
         var h = Here;
         if (sun != null)
@@ -777,73 +791,30 @@ public partial class Sky : MonoBehaviour
             sunFelt = sunIntensity * adapt * Mathf.Lerp(1f, 0.3f, h.Dark) * Mathf.Lerp(1f, 0.7f, h.overcast)
                 * Veiled(h) * Mathf.Lerp(1f, 0.4f, h.stratus);
         }
-        if (sea != null && !driveSea && sea.weather.seaBelow != 0f)
-        {
-            var byHand = sea.weather;
-            byHand.seaBelow = 0f;
-            sea.weather = byHand;
-        }
-        if (!driveSea || sea == null) return;
-        // The wind as it is now, for the sails; the waves follow the wind's last minutes (D12).
-        var own = WeatherHere.Felt(sea.weather, windHere, h, StillHere, seed, Pace.WeatherNow, Pace.Settings);
-        ownHere = own;
-        sea.weather = WeatherHere.Breeze(own, GameClock.World, FirstBreezeNow);
-        SayBreeze(own, sea.weather, GameClock.World);
+        now.world = GameClock.World;
+        now.drivesSea = driveSea;
+        now.firstBreeze = FirstBreezeNow;
+        Felt?.Invoke(now);
     }
 
-    SeaWeather ownHere;
     static readonly int SquallId = Shader.PropertyToID("_SeaSquall"), SquallWayId = Shader.PropertyToID("_SeaSquallWay");
 
     void Gust()
     {
-        double t = double.IsNaN(gustStrikes) ? double.NegativeInfinity : GameClock.World - gustStrikes;
-        float shown = double.IsInfinity(t) ? 0f : Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-GustWarns, -GustWarns + 2f, (float)t)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(GustHolds, GustHolds + 20f, (float)t)));
-        var way = breezeToward.sqrMagnitude > 0.01f ? breezeToward.normalized : Vector2.up;
-        Shader.SetGlobalVector(SquallId, shown > 0f ? new Vector4(gustPlace.x, gustPlace.y, (float)(-t * GustRuns), shown) : Vector4.zero);
-        Shader.SetGlobalVector(SquallWayId, new Vector4(way.x, way.y, GustWide, GustRuns * GustHolds));
-        var sea = Sea.Instance;
-        if (!Application.isPlaying || !driveSea || sea == null || t < -0.1 || t > GustHolds + GustRises + 1.0) return;
-        var w = sea.weather;
-        var felt = WeatherHere.Breeze(ownHere, GameClock.World, FirstBreezeNow);
-        w.windStrength = felt.windStrength;
-        w.windToward = felt.windToward;
-        w.gusts = felt.gusts;
-        w.still = felt.still;
-        w.seaBelow = felt.seaBelow;
-        sea.weather = w;
+        now.world = GameClock.World;
+        now.hour = hour;
+        now.drivesSea = driveSea;
+        now.firstBreeze = FirstBreezeNow;
+        now.gustComing = GustComing;
+        now.gustWarning = GustWarning;
+        now.squall = WeatherHereNow.SquallOf(now.world, now.firstBreeze, gustPlace);
+        Shader.SetGlobalVector(SquallId, now.squall.at);
+        Shader.SetGlobalVector(SquallWayId, now.squall.way);
+        Framed?.Invoke(now);
     }
 
-    // The first breeze in the log (B35's proofs): a line a minute while it blows, and once let go, at 0, 30, 60, 90
-    // and 100 s after, each the wind felt beside the weather's own.
-    double breezeSaidFor = double.NaN;
-    int breezeSaid;
-    double breezeNext;
-    static readonly float[] BreezeSayAt = { 0f, 30f, 60f, 90f, 100f };
-
-    void SayBreeze(SeaWeather own, SeaWeather felt, double now)
-    {
-        if (breezeStrength <= 0f || double.IsNegativeInfinity(breezeUntil)) return;
-        if (!breezeUntil.Equals(breezeSaidFor)) { breezeSaidFor = breezeUntil; breezeSaid = 0; breezeNext = now; }
-        string what;
-        if (double.IsPositiveInfinity(breezeUntil))
-        {
-            if (now < breezeNext) return;
-            breezeNext = now + 60.0;
-            what = "blowing";
-        }
-        else
-        {
-            if (breezeSaid >= BreezeSayAt.Length || now - breezeUntil < BreezeSayAt[breezeSaid]) return;
-            what = string.Format(System.Globalization.CultureInfo.InvariantCulture, "+{0:0} s after let go", BreezeSayAt[breezeSaid++]);
-        }
-        Debug.Log(WeatherHere.BreezeLine(what, now, own, felt));
-    }
-
-    SeaWeather Past(double time)
-    {
-        var sea = Sea.Instance;
-        return WeatherHere.Past(sea != null ? sea.weather : default, time, seed, placeHere, drift, force, held, pastSystems, Pace.Settings, FirstBreezeNow);
-    }
+    public SeaWeather PastAt(SeaWeather seaNow, double time) =>
+        WeatherHere.Past(seaNow, time, seed, placeHere, drift, force, held, pastSystems, Pace.Settings, FirstBreezeNow);
 
     public float HourAt(double world) => dayByClock && Application.isPlaying ? Pace.Settings.HourAt(world, Shift) : hour;
 
@@ -878,10 +849,10 @@ public partial class Sky : MonoBehaviour
     // (Not through the regional weather's picture: the clouds read that pushed about by kilometres.)
     void LandClouds(Vector2 at)
     {
-        var islands = FindFirstObjectByType<Islands>();
+        int islands = IslandPlan.FocusSeed;
         var pace = Pace.Settings;
         landDay = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(pace[LandAndSeaBreeze.SeaBreezeFrom] - 1.5f, pace[LandAndSeaBreeze.SeaBreezeFrom] + 2f, hour)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(pace[LandAndSeaBreeze.SeaBreezeTo] - 2.5f, pace[LandAndSeaBreeze.SeaBreezeTo] - 0.5f, hour))) * LandAndSeaBreeze.Stilled(Here.storm);
-        if (islands != null && force == null && landCloudTops > 0f && landDay > 0f) IslandPlan.Near(islands.seed, at, LandCloudsGather + LandCloudsMargin, lands);
+        if (islands != IslandPlan.AnySeed && force == null && landCloudTops > 0f && landDay > 0f) IslandPlan.Near(islands, at, LandCloudsGather + LandCloudsMargin, lands);
         else lands.Clear();
         LandCloudsNow(at);
     }
@@ -941,9 +912,9 @@ public partial class Sky : MonoBehaviour
 
     void BreezingNear(Vector2 at)
     {
-        var islands = FindFirstObjectByType<Islands>();
-        if (islands == null) { breezing.Clear(); return; }
-        IslandPlan.Near(islands.seed, at, 9000f, breezing);
+        int islands = IslandPlan.FocusSeed;
+        if (islands == IslandPlan.AnySeed) { breezing.Clear(); return; }
+        IslandPlan.Near(islands, at, 9000f, breezing);
         breezing.Sort((a, b) => (a.centre - at).sqrMagnitude.CompareTo((b.centre - at).sqrMagnitude));
     }
 

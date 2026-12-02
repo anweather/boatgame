@@ -8,7 +8,7 @@ using UnityEngine.Rendering;
 // fine near the view and coarser out to the horizon, snapped to its fine step so it doesn't swim. The
 // mesh's place is also the origin the waves are measured from, on the CPU and in the shader.
 //
-// The sea remembers the wind (D12): with the weather driving it (`past`, set by Sky) each wave's energy
+// The sea remembers the wind (D12): with the weather driving it (`past`, from the weather here and now the sky makes, SeaWeatherFelt.cs) each wave's energy
 // is a mix of what the wind of the last minutes would raise, so the sea is still a pure function of the
 // seed, the clock and the place. With the wind set by hand it eases to the new sea over a few seconds.
 //
@@ -19,7 +19,7 @@ using UnityEngine.Rendering;
 // and everything that lays itself by that place the same frame must see it moved. The small waves
 // once read it a frame late, and the whole sea flickered for one frame at every step of the mesh.)
 [DefaultExecutionOrder(-100)]
-public class Sea : MonoBehaviour, ISeaSurface, IBreakingSea
+public partial class Sea : MonoBehaviour, ISeaSurface, IBreakingSea
 {
     public Material material;
     [Tooltip("The world's seed: it fixes the waves' directions and phases (D2).")]
@@ -321,11 +321,16 @@ public class Sea : MonoBehaviour, ISeaSurface, IBreakingSea
         Instance = this;
         BuildMesh();
         if (!Application.isPlaying) RenderPipelineManager.beginCameraRendering += DrawnFor;
+        Sky.Felt += FeelWeather;
+        Sky.Framed += FollowWeather;
+        Sky.RainFallHere = RainFallAtEye;
     }
 
     void OnDisable()
     {
         RenderPipelineManager.beginCameraRendering -= DrawnFor;
+        Sky.Felt -= FeelWeather;
+        Sky.Framed -= FollowWeather;
         if (Instance == this) Instance = null;
         SeaSampler.Release();
         if (detail != null)

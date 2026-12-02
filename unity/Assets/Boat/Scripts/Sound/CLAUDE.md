@@ -16,7 +16,7 @@ Nobody has listened to it yet: the levels are sane by number only.
 - **Nothing ducks** (B64, the user: hard hearing in a storm is the point):
   the wind, wash, hull, rain, surf, thunder and sail are as loud whoever is
   speaking. A crew mate is heard by distance alone (`../Net/CLAUDE.md`).
-- Thunder (`Lightning`) and `SeaSound` play through `Voices` too.
+- Thunder (`Lightning`, asked by name, below) and `SeaSound` play through `Voices` too.
 
 ## A sound asked for by name (`Sounds`, R12, D22)
 
@@ -29,7 +29,8 @@ Nobody has listened to it yet: the levels are sane by number only.
   and `Calm stone`, the peg's `Peg: knock`, the hurry's told `Hurry: sign`, `Hurry: light` and `Hurry: wind`, C72), the clip made once on the first ask.
   A name it does not know is a warning, not a sound. A new one-shot is a recipe
   in `AskedSounds` and a call where it happens. `AskedSoundsTests`.
-- Thunder (`Lightning`, the sky's) still plays its own through `Voices`.
+- Thunder (`Lightning`, the sky's) is asked for by name too (R04): `Thunder: rumble` and `Thunder: crack`, their
+  recipes `Lightning.Rumble` and `Lightning.Crack`, in the `Thunder` group.
 
 ## What plays
 

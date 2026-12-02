@@ -74,14 +74,10 @@ Scripts/Sea/IslandFar.cs type:PalmGroves  3  far>look
 Scripts/Sea/IslandPlan.cs type:WeatherCells  1  landplan>sky
 Scripts/Sea/LandAndSeaBreeze.cs type:SeaWeather  1  sky>sea
 Scripts/Sea/Lightning.cs type:Sea  2  sky>sea
-Scripts/Sea/Lightning.cs type:Voices  2  sky>sound
 Scripts/Sea/Sea.cs type:Islands  1  sea>land
 Scripts/Sea/SeaSampler.cs type:Islands  1  sea>land
 Scripts/Sea/SeaSound.cs type:SoundMeter  2  sound>measure
-Scripts/Sea/Sky.cs type:Colony  1  sky>life
-Scripts/Sea/Sky.cs type:Islands  2  sky>land
-Scripts/Sea/Sky.cs type:Sea  6  sky>sea
-Scripts/Sea/Sky.cs type:Spray  1  sky>sea
+Scripts/Sea/Sky.cs type:Sea  2  sky>sea
 Scripts/Sea/SkyFog.cs type:Sea  2  sky>sea
 Scripts/Sea/Spray.cs type:Boat  2  sea>boats
 Scripts/Sea/Spray.cs type:Hull  9  sea>boats

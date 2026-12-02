@@ -59,6 +59,7 @@ public class Birds : MonoBehaviour
     {
         Instance = this;
         block = new MaterialPropertyBlock();
+        Sky.Framed += KeepHour;
         if (shader == null) return;
         foreach (var kind in BirdKind.All)
         {
@@ -72,6 +73,8 @@ public class Birds : MonoBehaviour
 
     void OnDisable()
     {
+        Sky.Framed -= KeepHour;
+        Colony.hourStandsStill = true;
         if (Instance == this) Instance = null;
         foreach (var m in meshes.Values) Destroy(m);
         foreach (var m in materials.Values) Destroy(m);
@@ -79,6 +82,8 @@ public class Birds : MonoBehaviour
         materials.Clear();
         flocks.Clear();
     }
+
+    static void KeepHour(WeatherHereNow now) => Colony.hourStandsStill = now.hourByHand;
 
     /// <summary>The hour of the day the birds keep (the sky's).</summary>
     public static float Hour => Sky.Instance != null ? Sky.Instance.hour : 12f;

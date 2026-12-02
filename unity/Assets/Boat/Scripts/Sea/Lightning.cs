@@ -25,7 +25,7 @@ public class Lightning : MonoBehaviour
     LineRenderer bolt;
     Material boltMaterial;
     public const float ThunderLevel = 0.5f;
-    AudioClip rumble, crack;
+    public const string ThunderRumble = "Thunder: rumble", ThunderCrack = "Thunder: crack";
 
     struct Thunder
     {
@@ -94,9 +94,6 @@ public class Lightning : MonoBehaviour
             bolt.textureMode = LineTextureMode.Stretch;
             bolt.enabled = false;
         }
-
-        rumble = Rumble();
-        crack = Crack();
     }
 
     void OnDisable()
@@ -105,7 +102,7 @@ public class Lightning : MonoBehaviour
         Shader.SetGlobalVector(SeaFlashId, Vector4.zero);
         Shader.SetGlobalVector(SeaFlashAtId, Vector4.zero);
         Shader.SetGlobalVector(SeaFarFlashId, Vector4.zero);
-        foreach (var o in new Object[] { lamp != null ? lamp.gameObject : null, bolt != null ? bolt.gameObject : null, boltMaterial, rumble, crack })
+        foreach (var o in new Object[] { lamp != null ? lamp.gameObject : null, bolt != null ? bolt.gameObject : null, boltMaterial })
             if (o != null)
             {
                 if (Application.isPlaying) Destroy(o);
@@ -272,8 +269,8 @@ public class Lightning : MonoBehaviour
             if (now - coming[i].at < 1.0)
             {
                 float d = coming[i].distance;
-                Voices.Play("Thunder", rumble, null, Mathf.Clamp01(2200f / d) * ThunderLevel);
-                if (d < 2500f) Voices.Play("Thunder", crack, null, Mathf.Clamp01(700f / d) * ThunderLevel);
+                Sounds.Once(ThunderRumble, null, Mathf.Clamp01(2200f / d) * ThunderLevel);
+                if (d < 2500f) Sounds.Once(ThunderCrack, null, Mathf.Clamp01(700f / d) * ThunderLevel);
             }
             coming.RemoveAt(i);
         }
@@ -436,7 +433,7 @@ public class Lightning : MonoBehaviour
     }
 
     // Thunder's rumble: deep noise that swells at once and rolls away over seconds, in lumps.
-    static AudioClip Rumble()
+    public static AudioClip Rumble()
     {
         const int rate = 22050;
         var data = new float[rate * 8];
@@ -453,14 +450,14 @@ public class Lightning : MonoBehaviour
             peak = Mathf.Max(peak, Mathf.Abs(data[i]));
         }
         for (int i = 0; i < data.Length; i++) data[i] *= 0.9f / peak;
-        var clip = AudioClip.Create("Thunder rumble", data.Length, 1, rate, false);
+        var clip = AudioClip.Create(ThunderRumble, data.Length, 1, rate, false);
         clip.hideFlags = HideFlags.DontSave;
         clip.SetData(data, 0);
         return clip;
     }
 
     // A near strike's crack: a sharp tearing burst.
-    static AudioClip Crack()
+    public static AudioClip Crack()
     {
         const int rate = 22050;
         var data = new float[rate];
@@ -474,7 +471,7 @@ public class Lightning : MonoBehaviour
             peak = Mathf.Max(peak, Mathf.Abs(data[i]));
         }
         for (int i = 0; i < data.Length; i++) data[i] *= 0.9f / peak;
-        var clip = AudioClip.Create("Thunder crack", data.Length, 1, rate, false);
+        var clip = AudioClip.Create(ThunderCrack, data.Length, 1, rate, false);
         clip.hideFlags = HideFlags.DontSave;
         clip.SetData(data, 0);
         return clip;

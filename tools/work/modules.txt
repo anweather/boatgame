@@ -218,6 +218,7 @@ Scripts/Sea/WeatherAhead.cs        sky
 Scripts/Sea/WeatherAheadInPlay.cs  sky
 Scripts/Sea/WeatherCells.cs        sky
 Scripts/Sea/WeatherHere.cs         sky
+Scripts/Sea/WeatherHereNow.cs      sky
 Scripts/Sea/WeatherKind.cs         sky
 Scripts/Sea/WeatherMapBlend.cs     sky
 Scripts/Sea/WindGusts.cs           sky

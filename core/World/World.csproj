@@ -92,6 +92,7 @@
     <Compile Include="$(Game)Sea/SkyFigures.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/FogWallLook.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/WeatherHere.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sea/WeatherHereNow.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/CloudNoise.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/NightStars.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/SurfPeriods.cs" Link="Game/%(Filename)%(Extension)" />
