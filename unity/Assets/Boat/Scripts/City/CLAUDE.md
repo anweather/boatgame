@@ -935,16 +935,17 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   kelp sides (`BoneKit.SidesLit`: thin panes just outside the lowest courses of its kelp, both sides, `SidesLow` 0.45
   to `SidesTop` 2 m, clear of a side-on house's doors) at `CityWindows.SidesBright` of a window at their foot, fading up
   them (`CityWindowsShown.SideWeight`); a kelp hut's smoke hole, a small cone over its point, at `HoleBright`. Lit by
-  `CityWindows.Glow`: someone awake, full; all asleep, `GlowAsleep` (every house, the bright strips kept at the baleen
-  ends); nobody, dark. While someone is awake in a hut within `WispsWithin` (150 m) a lit wisp rises from its smoke
+  `CityWindows.Glow`: someone awake, full; all asleep, `GlowAsleep` only in the third of houses whose windows keep
+  their embers (`EmbersKept`; the user, 2026-12-01: "One in three for all"), the rest dark, windows, sides and smoke
+  hole; nobody, dark. The side glow is `SidesBright` 0.07 (the user: "Softer"). While someone is awake in a hut within `WispsWithin` (150 m) a lit wisp rises from its smoke
   hole: one particle system for the city, emitted by hand, `Boat/Smoke` with `_Glow` 1 (its colour unlit), warm at the
   hole, dark above. Mawas: 319 buildings with windows or glows, 74 smoke holes, 20,980 triangles of glows.
 - `-no-night-lights` (`CityLamps.NightShown`, settable in play for pictures) leaves the posts dark and the glows and
   wisps out; the windows stay (`-no-windows`).
 - Seen (Mac Editor, Mawas, the sky held fair and the hour held; `unity/Builds/pictures/F55/`, not in git, `sheet.png`):
   the main street at 21:00 with its posts lit (2 of the 4 real lights in use there), a rib house side-on at 19:30
-  glowing up its kelp sides, a kelp hut at 19:30 (its point lit, its wisp rising) and at midnight (a faint ember, no
-  wisp), and Mawas from the sea 1 km at 21:00 (the waterfront's posts a line of points), each with
+  glowing softly up its kelp sides, a kelp hut at 19:30 (its point lit, its wisp rising) and at midnight (one of the two keeps a faint ember, the other dark; Mawas 113 buildings glowing at midnight,
+  295 before the one-in-three rule), and Mawas from the sea 1 km at 21:00 (the waterfront's posts a line of points), each with
   `CityLamps.NightShown` on and off. Frame times in a build at 2560x1440, 21:00 (`stand.mjs --hour 21
   [--no-night-lights]`, one run each), off and on: the main street 32.2 and 32.6 ms, the sea 300 m off 37.1 and 37.2.
 

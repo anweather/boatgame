@@ -1,4 +1,4 @@
-// A great city's lit windows (F53): the kit's window parts are where a house's light shows (a wall's sill openings, the bone city's loft door and the strips through a lived-in house's baleen ends, never in its doorway); near, a window lights after dark by who is in, each house at its own time; far, the skyline's homes are lit from dusk to their bedtime, gathered into points within the far bar. A house's glows (F55): a lived-in rib house's light through both its kelp sides, never over a door, and a kelp hut's at its smoke hole on its point, lit while someone is awake and fainter while all sleep.
+// A great city's lit windows (F53): the kit's window parts are where a house's light shows (a wall's sill openings, the bone city's loft door and the strips through a lived-in house's baleen ends, never in its doorway); near, a window lights after dark by who is in, each house at its own time; far, the skyline's homes are lit from dusk to their bedtime, gathered into points within the far bar. A house's glows (F55): a lived-in rib house's light through both its kelp sides, never over a door, and a kelp hut's at its smoke hole on its point, lit while someone is awake and, while all sleep, an ember only in the third of houses whose windows keep theirs.
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
@@ -82,13 +82,14 @@ public class CityWindowsTests
     }
 
     [Test]
-    public void TheGlowsLightWhileSomeoneIsAwakeAndEmberWhileAllSleep()
+    public void TheGlowsLightWhileSomeoneIsAwakeAndEmberInTheSameThirdAsTheWindowsWhileAllSleep()
     {
         float late = CityWindows.DuskFrom + CityWindows.ComeOnOver + 0.1f;
         var seeds = Enumerable.Range(0, 200).ToList();
         Assert.That(seeds.All(s => CityWindows.Glow(s, 12f, WindowIn.Awake) == 0f), "by day");
         Assert.That(seeds.All(s => CityWindows.Glow(s, late, WindowIn.Awake) == 1f));
-        Assert.That(seeds.All(s => CityWindows.Glow(s, 1f, WindowIn.Asleep) == CityWindows.GlowAsleep), "every sleeping house keeps its embers");
+        Assert.That(seeds.All(s => CityWindows.Glow(s, 1f, WindowIn.Asleep) == (CityWindows.Near(s, 1f, WindowIn.Asleep) > 0f ? CityWindows.GlowAsleep : 0f)), "the same sleeping houses keep their glows' embers as their windows'");
+        Assert.That(seeds.Count(s => CityWindows.Glow(s, 1f, WindowIn.Asleep) > 0f) / (float)seeds.Count, Is.EqualTo(CityWindows.EmbersSeen).Within(0.1f), "about one in three");
         Assert.That(seeds.All(s => CityWindows.Glow(s, late, WindowIn.Nobody) == 0f));
         Assert.That(seeds.All(s => CityWindows.Smokes(s, late, WindowIn.Awake) && !CityWindows.Smokes(s, 1f, WindowIn.Asleep)), "the lit wisp only while someone is up");
     }
