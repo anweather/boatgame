@@ -33,6 +33,7 @@ public static class CityLayouts
     static readonly float[] ShoreSteps = { -2f, 0f, 2f, 4f, 7f, 10f, 14f, 18f, 24f };
     static readonly float[] YardTurns = { 0f, 20f, -20f, 40f, -40f };
     public const int SpotTries = 900, NearTries = 80, InfillRounds = 3, SetDownRounds = 4, MostSideStreets = 60;
+    public const float AtTheWater = 1f;
     public const float LandingApart = 70f, LandingWater = 12f, LandingFromQuayMost = 420f, WorkshopApart = 45f, WorkshopAmong = 40f;
     public const float PontoonOff = 2f;
     public static readonly float[] RowSlack = { 0f, 0.5f, 1f, 1.5f, 2f, 3f, 4f };
@@ -333,11 +334,102 @@ public static class CityLayouts
 
     static void StairsOnTheGroundAsLaid(CityWork w)
     {
-        foreach (var t in TerraceStairFit.Unfit(w.plan, w.shape.Height))
+        var plan = w.plan;
+        foreach (var t in plan.stairs) t.top = new Vector3(t.top.x, t.street.way.points[t.street.way.points.Count - 1].y, t.top.z);
+        foreach (var t in TerraceStairFit.Unfit(plan, w.shape.Height))
         {
-            w.plan.stairs.Remove(t);
-            w.plan.cutBack.Add(t);
+            plan.stairs.Remove(t);
+            var c = TerraceAlong.Search(plan, t, w.shape.Height, out _);
+            if (c != null && CarriedAlong(w, t, c)) plan.stairs.Add(c.stair);
+            else plan.cutBack.Add(t);
         }
+        foreach (var t in plan.cutBack) LandingToTheQuay(w, t);
+    }
+
+    static bool CarriedAlong(CityWork w, CityStair t, TerraceAlong.Carried c)
+    {
+        var plan = w.plan;
+        var s = t.street;
+        var bed = w.shape.beds.Carry(s, c.line);
+        if (!TerraceStairFit.Fits(plan, c.stair, w.shape.Height))
+        {
+            w.shape.beds.Uncarry(bed);
+            return false;
+        }
+        var end = new Vector2(t.top.x, t.top.z);
+        var top = new Vector2(c.stair.top.x, c.stair.top.z);
+        s.way.points.AddRange(c.line);
+        s.way.Seal();
+        c.stair.carriedFrom = t.top;
+        foreach (var g in plan.signs)
+            if (g.words == s.name && (g.at - end).magnitude < 0.01f) g.at = top;
+        for (int k = 0; k < plan.quayLandings.Count; k++)
+            if ((plan.quayLandings[k] - end).magnitude < StreetBeds.LandingOn) plan.quayLandings[k] = top;
+        return true;
+    }
+
+    static void LandingToTheQuay(CityWork w, CityStair t)
+    {
+        var plan = w.plan;
+        var end = new Vector2(t.top.x, t.top.z);
+        for (int k = plan.quayLandings.Count - 1; k >= 0; k--)
+        {
+            if ((plan.quayLandings[k] - end).magnitude >= StreetBeds.LandingOn) continue;
+            var own = k < plan.landingBollards.Count ? plan.landingBollards[k] : new List<CityThing>();
+            if (!NearestOnTheQuay(w, end, k, out var to))
+            {
+                foreach (var b in own) plan.furniture.Remove(b);
+                plan.quayLandings.RemoveAt(k);
+                if (k < plan.landingBollards.Count) plan.landingBollards.RemoveAt(k);
+                plan.landingsOff.Add((end, to));
+                continue;
+            }
+            plan.quayLandings[k] = to;
+            var laid = LandingBollards(w, to);
+            plan.furniture.RemoveRange(plan.furniture.Count - laid.Count, laid.Count);
+            var kept = new List<CityThing>();
+            for (int i = 0; i < Mathf.Max(own.Count, laid.Count); i++)
+            {
+                if (i >= laid.Count) plan.furniture.Remove(own[i]);
+                else if (i >= own.Count)
+                {
+                    plan.furniture.Add(laid[i]);
+                    kept.Add(laid[i]);
+                }
+                else
+                {
+                    w.shape.beds.Moved(own[i]);
+                    own[i].at = laid[i].at;
+                    own[i].facing = laid[i].facing;
+                    kept.Add(own[i]);
+                }
+            }
+            if (k < plan.landingBollards.Count) plan.landingBollards[k] = kept;
+            plan.toTheQuay.Add((end, to));
+        }
+    }
+
+    public static bool NearestOnTheQuay(CityWork w, Vector2 p, int landing, out Vector2 nearest)
+    {
+        var plan = w.plan;
+        nearest = default;
+        bool any = false;
+        foreach (var s in plan.streets)
+        {
+            if (s.kind == CityStreetKind.Bridge) continue;
+            foreach (var pt in s.way.points)
+            {
+                var q = new Vector2(pt.x, pt.z);
+                if (any && (q - p).sqrMagnitude >= (nearest - p).sqrMagnitude) continue;
+                if ((q - plan.quay).magnitude > LandingFromQuayMost || w.H(q) < 0f || w.shape.Height(q) > CityPlans.Freeboard + AtTheWater || !ByWater(w, q)) continue;
+                nearest = q;
+                any = true;
+            }
+        }
+        if (!any || (nearest - plan.quay).magnitude < LandingApart) return false;
+        for (int k = 0; k < plan.quayLandings.Count; k++)
+            if (k != landing && (plan.quayLandings[k] - nearest).magnitude < LandingApart) return false;
+        return true;
     }
 
     static void OnTheBeds(CityWork w)
@@ -2679,12 +2771,8 @@ public static class CityLayouts
         foreach (var place in plan.areas.FindAll(CityPlaces.IsPlace))
             foreach (var (kind, at, facing) in CityPlaces.FurnitureOf(plan, place)) PutBy(kind, at, facing);
         for (int k = 0; k < CityPlans.Bollards; k++) Beside(plan, "bollard", Vector2.Lerp(plan.quay, plan.quayEnd, k / (float)Mathf.Max(1, CityPlans.Bollards - 1)), plan.seaward, 1f, 0f, plan.seaward);
-        foreach (var l in plan.quayLandings)
-        {
-            var to = Seaward(w, l);
-            Beside(plan, "bollard", l + to * 3f, to, 1f, 2f, to);
-            Beside(plan, "bollard", l + to * 3f, to, -1f, 2f, to);
-        }
+        plan.landingBollards.Clear();
+        foreach (var l in plan.quayLandings) plan.landingBollards.Add(LandingBollards(w, l));
         foreach (var s in plan.streets)
         {
             if (s.rank != RoadRank.Major || s.kind == CityStreetKind.Bridge) continue;
@@ -2766,6 +2854,15 @@ public static class CityLayouts
             laid++;
         }
         if (CityClear.Stand(plan, door + front * CityClear.DoorClear + side * (CityClear.DoorHalf + 0.8f), side, out var lit)) plan.furniture.Add(new CityThing { kind = InnLightOf(theme), at = lit, facing = front });
+    }
+
+    static List<CityThing> LandingBollards(CityWork w, Vector2 l)
+    {
+        var to = Seaward(w, l);
+        int from = w.plan.furniture.Count;
+        Beside(w.plan, "bollard", l + to * 3f, to, 1f, 2f, to);
+        Beside(w.plan, "bollard", l + to * 3f, to, -1f, 2f, to);
+        return w.plan.furniture.GetRange(from, w.plan.furniture.Count - from);
     }
 
     static bool Beside(CityPlan plan, string kind, Vector2 on, Vector2 dir, float side, float off, Vector2 facing = default)

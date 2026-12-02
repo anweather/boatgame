@@ -192,6 +192,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/SitePlanner.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Sites.cs"                               Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/StreetBeds.cs"                          Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/TerraceAlong.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/TerraceStairFit.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/TownPlans.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Views.cs"                               Module="islandmaker" />
