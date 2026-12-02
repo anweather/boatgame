@@ -5,7 +5,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { judge, table, guardResult, limits, readKnown, missingViews, withoutPictures } from './horizon-rules.mjs';
+import { judge, table, guardResult, limits, fogBandAccepted, readKnown, missingViews, withoutPictures } from './horizon-rules.mjs';
 import { here, noBuildHere } from '../../lib/machine.mjs';
 
 const own = path.dirname(fileURLToPath(import.meta.url));
@@ -23,6 +23,15 @@ test('each rule judged where it applies, a rule of several sums judged by the wo
   assert.equal(judge(day, { ...clean, flat: { lit: 0, dark: limits.flatDark + 1 } }).flat.pass, false);
   assert.equal(judge(day, { ...clean, near: { ring: 1, everywhere: limits.everywhere + 1 } }).near.pass, false);
   assert.deepEqual(judge({ layer: 'far', sun: 1 }, clean), {});
+});
+
+test("the fog's even band at the line is allowed in the two fog views the user accepted, and nowhere else", () => {
+  const band = { ...clean, block: 0.26 };
+  assert.equal(judge({ ...day, view: 'hz-1000-fog' }, band).block.pass, true);
+  assert.equal(judge({ ...day, view: 'hz-1600-fog' }, band).block.pass, true);
+  assert.equal(judge({ ...day, view: 'hz-1000-fog' }, { ...clean, block: fogBandAccepted.block + 0.01 }).block.pass, false);
+  assert.equal(judge({ ...day, view: 'hz-1200-fog' }, band).block.pass, false);
+  assert.match(fogBandAccepted.ruling, /RULINGS/);
 });
 
 test('a view takes its worst picture, high views are listed but not counted', () => {

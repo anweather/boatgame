@@ -26,6 +26,10 @@ export const limits = {
 
 export const rules = ['black', 'flat', 'haze', 'near', 'block'];
 
+export const fogBandAccepted = { views: ['hz-1000-fog', 'hz-1600-fog'], block: 0.35, ruling: "RULINGS.md, the fog's even band at the line is accepted (the user, 2026-12-02, F25)" };
+
+const blockLimit = (view) => (fogBandAccepted.views.includes(view) ? fogBandAccepted.block : limits.block);
+
 export const regime = (sun) => (sun > 0.2 ? 'day' : sun < -0.2 ? 'night' : 'low');
 
 const worst = (cands) => cands.filter((c) => c.value !== null && c.value !== undefined).sort((a, b) => b.value / b.max - a.value / a.max)[0];
@@ -38,7 +42,7 @@ export function judge(p, m) {
     { value: m.flat.lit, max: limits.flatLit, what: 'square degrees of sea with no texture' },
     { value: m.flat.dark, max: limits.flatDark, what: 'square degrees of sea with no texture, too dark to hold any' },
   ]);
-  if (m.block !== undefined && m.block !== null) r.block = { value: m.block, max: limits.block, what: 'degrees a block of one flat colour stands on the line, over half a degree, across the width' };
+  if (m.block !== undefined && m.block !== null) r.block = { value: m.block, max: blockLimit(p.view), what: `degrees a block of one flat colour stands on the line, over half a degree, across the width${fogBandAccepted.views.includes(p.view) ? `; its even fog band allowed to ${fogBandAccepted.block} by ${fogBandAccepted.ruling}` : ''}` };
   if (m.meets) {
     const h = worst([
       { value: m.meets.gap, max: limits.gap, what: 'degrees under the line before the sea begins' },
