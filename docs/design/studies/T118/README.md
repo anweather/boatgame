@@ -24,6 +24,13 @@ crossing**, which the compiler would refuse. Only C# counts: a shader's include 
 
 **Since R17 (round 1, 2026-11-29)** the plan's `assembly` and `place` rows are in `tools/work/modules.txt` itself and
 `node tools/work/modules.mjs --assemblies` reads them there; `plan.txt` is kept as the study measured it.
+**Since R18 (round 2, 2026-12-02)** `Boat.LandPlan`, `Boat.Chart` and `Boat.MadeIslands` are cut: the five pairs moved down
+(`LandLook`, `GroundLayers`, `PalmPlan` and `WeatherCells.Steering`'s sum as `WeatherSteering` in `Scripts/LandPlan/`), the
+false `Reach` gone (`BeachPlants`' own is `ReachOf`), and `HomeLane`'s finder registered: `NearestCity` hands itself to
+`HomeLane.FoundBy` (`[RuntimeInitializeOnLoadMethod]`, `[InitializeOnLoadMethod]` in the Editor; the core runs the same
+attribute as each assembly loads, `core/UnityMath/RuntimeInitialize.cs`), and the module scanner reads a type that
+registers itself as a use of what it implements (`tools/lib/picked.mjs`, `registersItself`). `Boat.MadeIslands` needs no
+`Boat.SeaSky`: its row's `+Boat.SeaSky` is gone.
 
 - 661 C# files under `unity/Assets/Boat/Scripts` and `Editor` (`git ls-files unity/Assets/Boat/Scripts unity/Assets/Boat/Editor | grep -c '\.cs$'`); 555 of them under `Scripts/`, of which 92 are in the five assemblies
   T111 and T114 cut (`Boat.World`, `Boat.IslandMaker`, `Boat.CityLook`, `Boat.CityFaces`, `Boat.CityScene`) and 463

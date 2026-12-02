@@ -39,11 +39,11 @@
 | Sky stops pushing weather into everyone | Core half merged; Unity half queued |
 | Two-player tests register themselves | Blocked: the two players stop agreeing |
 | A scene per module | In progress on the Mac |
-| An assembly per module | Round 1 of 8 in (R17): ten assemblies of the game's own, the game's analyzers on each |
+| An assembly per module | Round 2 of 8 in (R17, R18): thirteen assemblies of the game's own, the game's analyzers on each |
 
 The decision behind this is ADR 0022 (`docs/design/adr/0022-*.md`); the measurements are in `docs/design/studies/modules-2026-11-22.md`.
 
-## The assemblies cut so far (R17, 2026-11-29)
+## The assemblies cut so far (R17, 2026-11-29; R18, 2026-12-02)
 
 Bottom up; each is a row of `tools/work/modules.txt` (`assembly`), held to it by the lint (`tools/work/rules/assemblies.mjs`)
 and checked by the game's analyzers (`Boat.Analyzers`, `tools/CLAUDE.md`, "The analyzers"). None references a package.
@@ -56,8 +56,11 @@ The rest of the game is still `Assembly-CSharp`; the rounds still to come are `d
 | `Boat.Goals` | `Scripts/Goals/` | deeds, asks, the board, coins, stalls, hirelings | World | R17 |
 | `Boat.Patches` | `Scripts/Patches/` | wet, heat and fire in small squares | World | R17 |
 | `Boat.Save` | `Scripts/Save/` | the save as plain values, its stores, the loose things' and the flax's records | World | R17 (3 files in; `FlaxPull` sent by the network wrapped, no longer marked) |
+| `Boat.LandPlan` | `Scripts/LandPlan/` | the islands' plan: where the islands, their paths, rocks, trees and plants are, the ground's layers, the palms as numbers, where the ground is sand or grass (`LandLook`), the weather's drift (`WeatherSteering`), the home lane | World | R18 (10 files in: 8 from `Sea/`, `GroundLayers` and `PalmPlan` from `Look/`; `LandLook` out of `FootprintBook.cs`, `WeatherCells.Steering`'s sum as `WeatherSteering`) |
 | `Boat.Talk` | `Scripts/Talk/` | people who speak, their days | World, Goals | R17 |
 | `Boat.IslandMaker` | `Scripts/IslandMaker/` | the island maker | World | T111 |
+| `Boat.Chart` | `Scripts/Chart/` | the crew's chart | World, LandPlan, Goals | R18 |
+| `Boat.MadeIslands` | `Scripts/MadeIslands/` | the island maker's islands handed to the plan, their growth, the nearest great city (hands itself to `HomeLane` as the game loads) | World, LandPlan, IslandMaker | R18 |
 | `Boat.CityLook` | `Scripts/City/Look/` | the city's look | World, IslandMaker | T111 |
 | `Boat.CityFaces` | `Scripts/City/Faces/` | the city's faces on the game | World, IslandMaker | T114 |
 | `Boat.CityScene` | `Scripts/City/Scene/` | the city's own scene | World, IslandMaker, CityLook, CityFaces | T114 |
@@ -67,6 +70,9 @@ the assembly's public face as it was):** a change in a game (`Games/Morris.cs`) 
 after; in the save (`Save/SaveGame.cs`) 2.95 to 3.04 s, 2.50 to 2.65 s; in the player (`Play/Footing.cs`, still the game's
 assembly) 2.74 to 3.14 s, 2.39 to 2.69 s. The domain reload after any of them is 6.3 to 6.9 s either way, so a change
 costs about 9 s in the Editor before and after; the gain is the compiler holding the map, not the wait.
+**R18 (the same line, a change and its undo):** in the chart (`Chart/ChartSpan.cs`) 3.41 s before the cut, 2.29 and 1.96 s
+after; in the islands' plan (`LandPlan/HillPath.cs`) 2.09 and 1.94 s after; in the player 2.84 to 3.29 s before, 2.50 to 2.61 s
+after.
 
 ## Cutting a module into an assembly of its own (T111, T114: how the city was cut; the next follows it)
 

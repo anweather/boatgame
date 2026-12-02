@@ -169,11 +169,11 @@ tests sum under a second is taken as goals' 4 s.
 | docs (`docs/work/HANDOFF.md`) | none | none (the tools' tests run when docs or tools change, as before) |
 | tools (`tools/check/tour.mjs`) | none | none, and the tools' tests |
 | world (`Sea/Seeded.cs`) | 136, about 414 s | 18, 680, 194 s (235 the first time) |
-| landplan (`Sea/IslandPlan.cs`) | 132, about 425 s | 14, 646, 147 s |
+| landplan (`LandPlan/IslandPlan.cs`) | 132, about 425 s | 14, 646, 147 s |
 | far (`Sea/FarHaze.cs`) | 132, about 425 s | 14, 646, 147 s (232 the first time, with a full rebuild) |
 | sky (`Sea/Storms.cs`) | 132, about 425 s | 14, 646, 160 s |
 | sea (`Sea/SeaWaves.cs`) | 132, 646 tests, 425 s measured | 14, 646, 163 s |
-| look (`Look/PalmPlan.cs`) | 132, about 425 s | 14, 646, 151 s |
+| look (`LandPlan/PalmPlan.cs`) | 132, about 425 s | 14, 646, 151 s |
 | land (`Land/DockDeck.cs`) | 132, about 425 s | 14, 646, 144 s |
 | boats (`Boats/Sail.cs`) | 132, about 425 s | 14, 646, 163 s |
 | islandmaker (`IslandMaker/Gorge.cs`) | 18, 36 tests, 66 s measured | 2, 93, 115 s |

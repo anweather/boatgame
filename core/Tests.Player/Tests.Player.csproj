@@ -6,6 +6,6 @@
   <ItemGroup>
     <BoatModule Include="player;world;landplan;far;sky;sea;look;land;boats" />
     <BoatModule Include="patches" />
-    <BoatModule Include="islandmaker" Why="landplan's HomeLane.cs uses NearestCity.cs, by reflection (INearestCity)" />
+    <BoatModule Include="islandmaker" Why="landplan's HomeLane.cs uses NearestCity.cs, which registers itself with it (INearestCity)" />
   </ItemGroup>
 </Project>

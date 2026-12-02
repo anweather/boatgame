@@ -13,6 +13,6 @@
     <BoatModule Include="player" Why="the test file CrossingSeaTests.cs uses QuickRun.cs" />
     <BoatModule Include="editor" Why="the test file CalmTests.cs uses WeatherTables.cs" />
     <BoatModule Include="patches" Why="player's QuickRunSeas.cs uses Patches.cs" />
-    <BoatModule Include="islandmaker" Why="sky's HomeLane.cs finds the nearest great city by reflection (INearestCity, islandmaker's NearestCity), which no use shows: without it the home lane is not laid and StormTests counts 303 storms where 255" />
+    <BoatModule Include="islandmaker" Why="landplan's HomeLane.cs is handed the nearest great city by islandmaker's NearestCity, which registers itself with it (INearestCity): without it the home lane is not laid and StormTests counts 303 storms where 255" />
   </ItemGroup>
 </Project>

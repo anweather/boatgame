@@ -10,7 +10,7 @@
     <BoatModule Include="patches" />
     <BoatModule Include="strike" Why="the test file MeteorHolesTests.cs strikes the ship's real patches with StrikeRules.cs" />
     <BoatModule Include="meteor" Why="the test file MeteorHolesTests.cs lays the strike on them with StrikePatches.cs" />
-    <BoatModule Include="islandmaker" Why="landplan's HomeLane.cs uses NearestCity.cs, by reflection (INearestCity)" />
+    <BoatModule Include="islandmaker" Why="landplan's HomeLane.cs uses NearestCity.cs, which registers itself with it (INearestCity)" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../Tests/PlainBody.cs" Link="Tests/%(Filename)%(Extension)" />

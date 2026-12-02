@@ -5,9 +5,6 @@
   <Import Project="../Tests.props" />
   <ItemGroup>
     <BoatModule Include="look;world;landplan;far;sky;sea" />
-    <BoatModule Include="land" Why="landplan's BeachPlants.cs uses FootprintBook.cs" />
-    <BoatModule Include="boats" Why="land's LooseGrips.cs uses Grips.cs" />
-    <BoatModule Include="patches" Why="land's BuildingPatches.cs uses Patches.cs" />
-    <BoatModule Include="islandmaker" Why="landplan's HomeLane.cs uses NearestCity.cs, by reflection (INearestCity)" />
+    <BoatModule Include="islandmaker" Why="landplan's HomeLane.cs uses NearestCity.cs, which registers itself with it (INearestCity)" />
   </ItemGroup>
 </Project>

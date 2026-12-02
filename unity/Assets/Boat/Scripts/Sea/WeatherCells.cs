@@ -121,11 +121,7 @@ public static class WeatherCells
 
     /// <summary>The way the systems and the clouds drift (unit, world x z): fixed by the seed, so the
     /// clouds never jump when the wind turns.</summary>
-    public static Vector2 Steering(int seed)
-    {
-        float a = Seeded.Cell(seed, 0, 0, 900) * Mathf.PI * 2f;
-        return new Vector2(Mathf.Cos(a), Mathf.Sin(a));
-    }
+    public static Vector2 Steering(int seed) => WeatherSteering.Of(seed);
 
     /// <summary>Gathers the lows, highs and cells that can reach within <paramref name="radius"/> of a
     /// place at a time.</summary>

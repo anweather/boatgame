@@ -7,7 +7,7 @@
     <BoatModule Include="games;world" />
     <BoatModule Include="landplan" Why="land's CanoeBuild.cs uses IslandPlan.cs" />
     <BoatModule Include="patches" Why="land's BuildingPatches.cs uses Patches.cs" />
-    <BoatModule Include="islandmaker" Why="landplan's HomeLane.cs uses NearestCity.cs, by reflection (INearestCity)" />
+    <BoatModule Include="islandmaker" Why="landplan's HomeLane.cs uses NearestCity.cs, which registers itself with it (INearestCity)" />
     <BoatModule Include="far" Why="landplan's BeachPlants.cs uses Reach.cs" />
     <BoatModule Include="sky" Why="landplan's IslandPlan.cs uses WeatherCells.cs" />
     <BoatModule Include="sea" Why="boats's CoreBoat.cs uses OpenSea.cs" />

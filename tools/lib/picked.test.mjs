@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readMap } from '../work/rules/modules.mjs';
-import { readTestMap, survey, compiled, testClassesIn, pathRow, linksOnly, foundByReflection, implementsIn } from './picked.mjs';
+import { readTestMap, survey, compiled, testClassesIn, pathRow, linksOnly, foundByReflection, registersItself, implementsIn } from './picked.mjs';
 import { pickProjects, pickLong, longWhere, checkSelects, intersect, gameModules, gameModulesText } from './testprojects.mjs';
 import { load } from '../check/picked.mjs';
 
@@ -237,6 +237,16 @@ test('a type found by reflection is a use: a file that looks up the implementati
   });
   assert.ok(f.s.fileEdges.get(boat + 'Scripts/Sea/Lane.cs').has(boat + 'Scripts/Sea/Finder.cs'));
   assert.ok(!f.s.fileEdges.get(boat + 'Scripts/Sea/Finder.cs').has(boat + 'Scripts/Sea/Lane.cs'));
+});
+
+test('a type that registers itself is a use: the file that defines what it implements uses it (R18, the home lane\'s nearest city)', () => {
+  assert.deepEqual([...registersItself('public sealed class NearestCity : INearestCity\n{\n    [RuntimeInitializeOnLoadMethod]\n    static void Register() { }\n}')], ['INearestCity']);
+  assert.deepEqual([...registersItself('public sealed class Other : INearestCity { }')], []);
+  const f = fixture(testMapText, {
+    [boat + 'Scripts/Sea/Lane.cs']: 'public interface ILaneFinder { }\npublic static class Lane { static ILaneFinder by; public static void FoundBy(ILaneFinder f) => by = f; }',
+    [boat + 'Scripts/Sea/Finder.cs']: 'public sealed class Finder : ILaneFinder\n{\n    [RuntimeInitializeOnLoadMethod]\n    static void Register() => Lane.FoundBy(new Finder());\n}',
+  });
+  assert.ok(f.s.fileEdges.get(boat + 'Scripts/Sea/Lane.cs').has(boat + 'Scripts/Sea/Finder.cs'));
 });
 
 test('the long tests a change runs: a picked project\'s long classes that read a changed module, by the modules the files they name are in and those modules use (T122)', () => {

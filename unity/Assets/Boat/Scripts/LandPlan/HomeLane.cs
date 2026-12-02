@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The home lane (K17, the user's ruling of 2026-11-25): the line of sea from the home island's middle to the nearest great city's island, along which the weather keeps a calmer lane (Storms.Lane) from the home waters' edge out. Where the city is comes from the world's plan, found once a seed by the module that places the islands (an INearestCity, found by itself in the game's code as the weather's kinds are), so it is the same for every player and fixed by the seed; with none in the game there is no lane.
+// The home lane (K17, the user's ruling of 2026-11-25): the line of sea from the home island's middle to the nearest great city's island, along which the weather keeps a calmer lane (Storms.Lane) from the home waters' edge out. Where the city is comes from the world's plan, found once a seed by the module that places the islands (an INearestCity, which that module hands to HomeLane.FoundBy as the game loads), so it is the same for every player and fixed by the seed; with none in the game there is no lane.
 public interface INearestCity
 {
     bool Find(int worldSeed, Vector2 home, out Vector2 city);
@@ -44,7 +44,6 @@ public static class HomeLane
 {
     static readonly Dictionary<int, HomeLaneEnds> found = new();
     static INearestCity finder;
-    static bool looked;
 
     public static HomeLaneEnds Of(int worldSeed)
     {
@@ -52,23 +51,19 @@ public static class HomeLane
         {
             if (found.TryGetValue(worldSeed, out var ends)) return ends;
             var home = IslandPlan.Home(worldSeed).centre;
-            var by = Finder();
+            var by = finder;
             ends = by != null && by.Find(worldSeed, home, out var city) ? new HomeLaneEnds(home, city, true) : new HomeLaneEnds(home, home, false);
             found[worldSeed] = ends;
             return ends;
         }
     }
 
-    static INearestCity Finder()
+    public static void FoundBy(INearestCity by)
     {
-        if (looked) return finder;
-        looked = true;
-        System.Type[] types;
-        try { types = typeof(INearestCity).Assembly.GetTypes(); }
-        catch (System.Reflection.ReflectionTypeLoadException e) { types = System.Array.FindAll(e.Types, t => t != null); }
-        foreach (var t in types)
-            if (typeof(INearestCity).IsAssignableFrom(t) && !t.IsInterface && !t.IsAbstract && t.GetConstructor(System.Type.EmptyTypes) != null)
-                return finder = (INearestCity)System.Activator.CreateInstance(t);
-        return null;
+        lock (found)
+        {
+            finder = by;
+            found.Clear();
+        }
     }
 }

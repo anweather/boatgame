@@ -33,7 +33,7 @@ public static class GroundLayers
         }
     }
 
-    public static Vector2 WeatherFrom(int worldSeed) => -WeatherCells.Steering(worldSeed);
+    public static Vector2 WeatherFrom(int worldSeed) => -WeatherSteering.Of(worldSeed);
 
     public static Map Make(float[] heights, int n, float step, float half, Vector2 weatherFrom, int seed)
     {

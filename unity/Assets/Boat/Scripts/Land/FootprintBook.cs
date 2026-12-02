@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Footprints as numbers (B94), for Footprints and its tests: a walker's trail lays a print a stride along the way it walks, left foot and right in turn; the book keeps the prints, ages them out after some minutes and lets the sea take one the moment the water reaches it. LandLook says where the land's shader draws sand, grass and its line of weed and shell.
+// Footprints as numbers (B94), for Footprints and its tests: a walker's trail lays a print a stride along the way it walks, left foot and right in turn; the book keeps the prints, ages them out after some minutes and lets the sea take one the moment the water reaches it.
 public struct Footprint
 {
     public Vector3 at, forward, up;
@@ -106,41 +106,4 @@ public class FootprintBook
             if (p.walker == walker && (includeTaken || float.IsNaN(p.taken))) n++;
         return n;
     }
-}
-
-public static class LandLook
-{
-    static float Frac(float x) => x - Mathf.Floor(x);
-
-    static float Smooth(float a, float b, float x)
-    {
-        float t = Mathf.Clamp01((x - a) / (b - a));
-        return t * t * (3f - 2f * t);
-    }
-
-    static float Hash(Vector2 p)
-    {
-        p = new Vector2(Frac(p.x * 0.1031f), Frac(p.y * 0.1030f));
-        float d = p.x * (p.y + 33.33f) + p.y * (p.x + 33.33f);
-        p += new Vector2(d, d);
-        return Frac((p.x + p.y) * p.y);
-    }
-
-    static float Noise(Vector2 p)
-    {
-        var i = new Vector2(Mathf.Floor(p.x), Mathf.Floor(p.y));
-        var f = p - i;
-        var u = new Vector2(f.x * f.x * (3f - 2f * f.x), f.y * f.y * (3f - 2f * f.y));
-        return Mathf.Lerp(Mathf.Lerp(Hash(i), Hash(i + new Vector2(1f, 0f)), u.x), Mathf.Lerp(Hash(i + new Vector2(0f, 1f)), Hash(i + new Vector2(1f, 1f)), u.x), u.y);
-    }
-
-    static float Rough(Vector2 local) => Noise(local * 0.35f) * 0.6f + Noise(local * 1.7f) * 0.4f;
-
-    public static float GreenAt(Vector2 local, float y, float upright) => Smooth(1.7f, 3.6f, y + (Noise(local * 0.06f) - 0.5f) * 2.2f + (Rough(local) - 0.5f) * 0.8f) * Smooth(0.45f, 0.62f, upright);
-
-    public static float BareAt(Vector2 local, float y, float upright) => (1f - Smooth(0.42f, 0.58f, upright + (Rough(local) - 0.5f) * 0.12f)) * Smooth(0.3f, 1.2f, y);
-
-    public static float HighWaterAt(Vector2 local) => 0.75f + 0.25f * Noise(local * 0.06f);
-
-    public static float SandAt(Vector2 local, float y, float upright) => (1f - GreenAt(local, y, upright)) * (1f - BareAt(local, y, upright));
 }

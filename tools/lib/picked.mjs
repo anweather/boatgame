@@ -114,6 +114,12 @@ export function namedTypes(text, where, own) {
 
 export const foundByReflection = (text) => new Set([...text.matchAll(/typeof\((\w+)\)\.IsAssignableFrom\(/g)].map((m) => m[1]));
 
+export const registersItself = (text) => {
+  const plain = blanked(text);
+  if (!/\[RuntimeInitializeOnLoadMethod\b/.test(plain)) return new Set();
+  return new Set([...plain.matchAll(/\b(?:class|struct)\s+\w+\s*:([^{;]*)\{/g)].flatMap((m) => m[1].split(',').map((n) => n.trim().split(/[\s<]/)[0]).filter(Boolean)));
+};
+
 export const implementsIn = (text, name) => new RegExp(`\\b(?:class|struct)\\s+\\w+[^{;]*:[^{;]*\\b${name}\\b`).test(blanked(text));
 
 export function closure(start, edges) {
@@ -161,6 +167,17 @@ export function survey({ tracked, read, map }) {
         if (v === u || !v.game || !implementsIn(v.text, i)) continue;
         fileEdges.get(u.file).add(v.file);
         if (v.unit !== u.unit) edges.get(u.unit).add(v.unit);
+      }
+    }
+  }
+  for (const v of units.values()) {
+    if (!v.game) continue;
+    for (const i of registersItself(v.text)) {
+      for (const f of byFile.get(i) ?? []) {
+        if (f === v.file) continue;
+        fileEdges.get(f).add(v.file);
+        const u = units.get(f);
+        if (u.unit !== v.unit) edges.get(u.unit).add(v.unit);
       }
     }
   }

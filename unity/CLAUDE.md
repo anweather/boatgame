@@ -19,6 +19,7 @@ detail is in `docs/` beside this file until it is split into subfolders
 | | the weather, the storms, the pace, the weather ahead, lightning | `docs/weather-and-storms.md` |
 | | the sky, the clouds, the day and the night | `docs/sky-and-light.md` |
 | | the islands' plan and building | `docs/islands-and-land.md` |
+| `Scripts/LandPlan/` | the islands' plan as plain sums of the seed: where the islands, paths, rocks, trees and plants are, the ground's layers, the palms, sand or grass, the weather's drift, the home lane; an assembly of its own, `Boat.LandPlan` (R18) | `docs/islands-and-land.md` |
 | `Scripts/Land/` | the village, its dock posts | `docs/islands-and-land.md` |
 | | the start, the starting wind, the gust, washing up | `Assets/Boat/Scripts/Land/CLAUDE.md` |
 | | loose things, flax, the rack, the loom, the woven sail, timber and resin, the village's canoe | `Assets/Boat/Scripts/Land/CLAUDE.md` |
@@ -30,7 +31,7 @@ detail is in `docs/` beside this file until it is split into subfolders
 | | the measurers and the frame meter | `../tools/CLAUDE.md` |
 | `Scripts/Goals/` | the gameplay loop's rules: deeds, asks, the board, coins and their hoards, stalls, hirelings (D25); an assembly of its own, `Boat.Goals` (R17) | `Assets/Boat/Scripts/Goals/CLAUDE.md` |
 | `Scripts/Patches/` | patches: wet, heat and fire on a thing's surface in small squares, no rolls (D38); an assembly of its own, `Boat.Patches` (R17) | `Assets/Boat/Scripts/Patches/CLAUDE.md` |
-| `Scripts/Chart/` | the crew's chart: what is found and how well, its span redrawn smaller as the known world grows, drawn on bark cloth (H10) | `Assets/Boat/Scripts/Chart/CLAUDE.md` |
+| `Scripts/Chart/` | the crew's chart: what is found and how well, its span redrawn smaller as the known world grows, drawn on bark cloth (H10); an assembly of its own, `Boat.Chart` (R18) | `Assets/Boat/Scripts/Chart/CLAUDE.md` |
 | `Scripts/City/` | a great city in play: its own scene, its streets and quay from its plan (C38); its look an assembly of its own, `Boat.CityLook` (`City/Look/`, T111), drawn on the city's workbench | `Assets/Boat/Scripts/City/CLAUDE.md` |
 | `Scripts/World/` | the world's size and wrap, the one seeded hash, the clock and the cost lines, the player's settings and the game's folders, the crew's face (`Crews`, `Shared`), the sounds asked for by name, the chance moments, the city names: an assembly of its own, `Boat.World` (T111, R17), which every other stands on | `Assets/Boat/Scripts/City/CLAUDE.md` |
 | `Scripts/IslandMaker/` | islands from recipes and biomes, each with a landing (D26); an assembly of its own, `Boat.IslandMaker` (T111), its game-facing files in `Scripts/MadeIslands/` | `Assets/Boat/Scripts/IslandMaker/CLAUDE.md` |

@@ -254,7 +254,7 @@ public static class BeachPlants
 
     static long Bucket(int x, int z) => ((long)x << 32) ^ (uint)z;
 
-    static float Reach(Piece p) => 0.45f * Mathf.Max(p.size.x, p.size.z);
+    static float ReachOf(Piece p) => 0.45f * Mathf.Max(p.size.x, p.size.z);
 
     static float FromSegment(Vector2 q, Vector2 a, Vector2 b)
     {
@@ -266,9 +266,9 @@ public static class BeachPlants
     static bool TooNear(Piece o, Piece p)
     {
         if (o.kind == Kind.Vine && p.kind == Kind.Vine) return (o.Local - p.Local).magnitude < (o.size.x + p.size.x) * 0.5f;
-        if (o.kind == Kind.Vine) return FromSegment(p.Local, o.Local, o.Tip) < o.size.x * 0.5f + Reach(p);
-        if (p.kind == Kind.Vine) return FromSegment(o.Local, p.Local, p.Tip) < p.size.x * 0.5f + Reach(o);
-        return (o.Local - p.Local).magnitude < Reach(o) + Reach(p);
+        if (o.kind == Kind.Vine) return FromSegment(p.Local, o.Local, o.Tip) < o.size.x * 0.5f + ReachOf(p);
+        if (p.kind == Kind.Vine) return FromSegment(o.Local, p.Local, p.Tip) < p.size.x * 0.5f + ReachOf(o);
+        return (o.Local - p.Local).magnitude < ReachOf(o) + ReachOf(p);
     }
 
     static bool Apart(List<Piece> pieces, Dictionary<long, List<int>> near, Piece p)

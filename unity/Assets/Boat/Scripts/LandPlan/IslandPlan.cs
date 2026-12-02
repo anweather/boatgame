@@ -205,7 +205,7 @@ public sealed class IslandPlan
         lock (homeLock)
         {
             if (forests.TryGetValue(worldSeed, out var known)) return known;
-            var weather = -WeatherCells.Steering(worldSeed);
+            var weather = -WeatherSteering.Of(worldSeed);
             var along = new Vector2(weather.y, -weather.x);
             float turn = Mathf.Atan2(along.y, along.x);
             var p = new IslandPlan

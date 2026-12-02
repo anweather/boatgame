@@ -62,7 +62,6 @@ Scripts/Sea/Air.cs               far
 Scripts/Sea/AirInPlay.cs         far
 Scripts/Sea/Atmosphere.cs        sky
 Scripts/Sea/AtmosphereTables.cs  sky
-Scripts/Sea/BeachPlants.cs       middle
 Scripts/World/ChanceBook.cs        shared
 Scripts/World/ChanceMoment.cs      shared
 Scripts/Sea/CloudFeature.cs      sky
@@ -75,14 +74,10 @@ Scripts/Sea/ForestBeacon.cs      far
 Scripts/Sea/ForestCap.cs         far
 Scripts/Sea/ForestFar.cs         far
 Scripts/Sea/ForestStand.cs       middle
-Scripts/Sea/ForestTrees.cs       middle
-Scripts/Sea/HillPath.cs          middle
-Scripts/Sea/InlandPlants.cs      middle
 Scripts/Sea/IslandFar.cs         far
-Scripts/Sea/IslandPlan.cs        middle
-Scripts/Sea/IslandSource.cs      middle
-Scripts/Sea/HomeLane.cs          shared
-Scripts/Sea/IslandRocks.cs       middle
+Scripts/LandPlan/                middle
+Scripts/LandPlan/HomeLane.cs     shared
+Scripts/LandPlan/WeatherSteering.cs shared
 Scripts/Sea/Islands.cs           middle
 Scripts/Sea/IWorldShape.cs       far
 Scripts/Sea/Lightning.cs         sky

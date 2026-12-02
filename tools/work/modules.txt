@@ -84,7 +84,7 @@ assembly Boat.Talk        Scripts/Talk/         talk
 assembly Boat.IslandMaker Scripts/IslandMaker/  islandmaker
 assembly Boat.Chart       Scripts/Chart/        chart
 assembly Boat.SeaSky      Scripts/Sea/          far sky sea
-assembly Boat.MadeIslands Scripts/MadeIslands/  +Boat.World +Boat.LandPlan +Boat.IslandMaker +Boat.SeaSky
+assembly Boat.MadeIslands Scripts/MadeIslands/  +Boat.World +Boat.LandPlan +Boat.IslandMaker
 assembly Boat.Look        Scripts/Look/         look
 assembly Boat.Land        Scripts/Land/         land
 assembly Boat.Life        Scripts/Life/         life
@@ -125,6 +125,7 @@ Scripts/Talk/                      talk
 Scripts/Strike/                    strike
 Scripts/Meteor/                    meteor
 Scripts/IslandMaker/               islandmaker
+Scripts/LandPlan/                  landplan
 Scripts/MadeIslands/               islandmaker
 Scripts/World/                     world
 Scripts/Boats/Ship*                ship
@@ -180,7 +181,6 @@ Scripts/Sea/Air.cs                 far
 Scripts/Sea/AirInPlay.cs           far
 Scripts/Sea/Atmosphere.cs          sky
 Scripts/Sea/AtmosphereTables.cs    sky
-Scripts/Sea/BeachPlants.cs         landplan
 Scripts/Sea/Calm.cs                sky
 Scripts/Sea/CloudFeature.cs        sky
 Scripts/Sea/CloudNoise.cs          sky
@@ -192,15 +192,8 @@ Scripts/Sea/ForestBeacon.cs        far
 Scripts/Sea/ForestCap.cs           far
 Scripts/Sea/ForestFar.cs           far
 Scripts/Sea/ForestStand.cs         land
-Scripts/Sea/ForestTrees.cs         landplan
-Scripts/Sea/HillPath.cs            landplan
 Scripts/Sea/IWorldShape.cs         far
-Scripts/Sea/InlandPlants.cs        landplan
 Scripts/Sea/IslandFar.cs           far
-Scripts/Sea/IslandPlan.cs          landplan
-Scripts/Sea/IslandRocks.cs         landplan
-Scripts/Sea/IslandSource.cs        landplan
-Scripts/Sea/HomeLane.cs            landplan
 Scripts/Sea/Islands.cs             land
 Scripts/Sea/LandAndSeaBreeze.cs    sky
 Scripts/Sea/Lightning.cs           sky

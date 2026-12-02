@@ -377,7 +377,7 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   within 30 km and its longest clear and stormy stretches.
 - The home lane (K17, the user's ruling of 2026-11-25: "a calmer lane from home to the nearest city"): a kind of its
   own (`Storms.HomeLaneWaters`, `home-lane`, order 70; `laneKm`, `laneFadeKm`, `laneShare`). Its line is `HomeLane.Of(seed)`
-  (`Scripts/Sea/HomeLane.cs`, the land's plan): the home island's middle to the nearest great city's island, found once a
+  (`Scripts/LandPlan/HomeLane.cs`, the land's plan): the home island's middle to the nearest great city's island, found once a
   seed by an `INearestCity` the game's code holds (the island maker's `NearestCity`: `IslandLayout.All` and
   `WorldSites.Make`, as play lays the islands; found by itself, as the weather's kinds are, so the weather does not reach
   into the maker; about 0.2 s once a seed); with none, no lane. Seed 1's: 21.8 km to the green downs city at

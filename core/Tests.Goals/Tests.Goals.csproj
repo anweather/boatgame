@@ -6,13 +6,10 @@
   <ItemGroup>
     <BoatModule Include="goals;world" />
     <BoatModule Include="landplan" Why="the test file PlayedCrewTests.cs uses IslandPlan.cs" />
-    <BoatModule Include="patches" Why="land's BuildingPatches.cs uses Patches.cs" />
     <BoatModule Include="islandmaker" Why="the test file PlayedCrewTests.cs uses IslandLayout.cs" />
     <BoatModule Include="far" Why="sky's WeatherHereNow.cs uses Air.cs" />
     <BoatModule Include="sky" Why="the test file PlayedCrewTests.cs uses WeatherCells.cs" />
     <BoatModule Include="sea" Why="sky's WeatherHere.cs uses SeaWaves.cs" />
     <BoatModule Include="look" Why="landplan's InlandPlants.cs uses GroundLayers.cs" />
-    <BoatModule Include="land" Why="landplan's BeachPlants.cs uses FootprintBook.cs" />
-    <BoatModule Include="boats" Why="land's LooseGrips.cs uses Grips.cs" />
   </ItemGroup>
 </Project>

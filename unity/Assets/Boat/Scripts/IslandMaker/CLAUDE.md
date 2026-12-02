@@ -75,7 +75,7 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   harbour and its channel are `IslandMaker.Port`'s.
 
 - **Into the game** (K02): `MadeIslands.Use()` installs the made islands as `IslandPlan.Source`
-  (`Scripts/Sea/IslandSource.cs`, the landplan module's two hooks: `IIslandSource` for a square's islands and
+  (`Scripts/LandPlan/IslandSource.cs`, the landplan module's two hooks: `IIslandSource` for a square's islands and
   `IMadeGround` for an island's ground); `IslandPlan.Near` then finds made islands (and home, the wreck and the
   forest island, the plan's own), each an `IslandPlan` whose `made` is a `MadeGround` over its `IslandShape`, so
   every system that asks the plan (raising, reef, fish, birds, sky, swell, the far view) gets the made island.
