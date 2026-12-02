@@ -518,7 +518,7 @@ wind passing each wind level, storms overhead arriving and leaving, the sun,
 the fires. `NextStorm`; `StormIn` (in `WeatherAheadInPlay.cs`) sets the
 weather's start so the next storm here comes in so many seconds.
 `SeaOfWeatherAhead.HighestSea` (the sea's side since R22, `Sea/SeaOfWeatherAhead.cs`) works out the sea's memory of the wind ahead as the
-game does. `SeaWeather` (`Sea/SeaWeather.cs`, the sky's module since R22) is the weather the sky gives the sea: the wind
+game does. `SeaWeather` (`Sky/SeaWeather.cs`, the sky's module since R22) is the weather the sky gives the sea: the wind
 here and the far swell, with the wind strengths' table (`SeaWeather.Table`).
 
 ## Checks

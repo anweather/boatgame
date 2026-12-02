@@ -25,7 +25,7 @@ using UnityEngine;
 // Space or X jump (on the ground a jump; at a boat's edge, over the side). Shift held, or the left stick
 // pressed (it stays on until you stop), runs. Gamepad: left stick, right stick, left / right trigger, the
 // south button.
-public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoards
+public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoards, ISwimmer
 {
     public Boat boat;
     public Camera view;

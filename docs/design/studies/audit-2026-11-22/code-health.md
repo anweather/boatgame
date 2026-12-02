@@ -107,23 +107,23 @@ it works, but it means the play code and the test code change together in the sa
 | 1,693 | `Scripts/Land/LooseThings.cs` | component |
 | 1,658 | `Scripts/Boats/Boat.cs` | component |
 | 1,142 | `Shaders/SkyCommon.hlsl` | shader |
-| 1,092 | `Scripts/Sea/Sky.cs` | component |
+| 1,092 | `Scripts/Sky/Sky.cs` | component |
 | 951 | `tools/lib/reports.mjs` | tool |
 | 925 | `Scripts/Land/Castaway.cs` | component |
 | 899 | `Shaders/Sea.shader` | shader |
 | 871 | `Scripts/Play/Sailor.cs` | component |
 | 842 | `Scripts/Sea/IslandPlan.cs` | plan (core) |
-| 841 | `Scripts/Sea/Islands.cs` | component |
+| 841 | `Scripts/Land/Islands.cs` | component |
 | 816 | `Scripts/Play/Probe.cs` | measurer |
 | 785 | `tools/pace.mjs` | tool |
 | 774 | `Scripts/Play/PauseMenu.cs` | component |
 | 749 | `Scripts/Land/Village.cs` | component |
 | 697 | `Editor/WeatherTables.cs` | core |
 | 677 | `Scripts/Sea/Sea.cs` | component |
-| 660 | `Scripts/Sea/Storms.cs` | plan (core) |
+| 660 | `Scripts/Sky/Storms.cs` | plan (core) |
 | 640 | `tools/sealook/bench.js` | tool |
 | 637 | `Scripts/Sea/HillPath.cs` | plan (core) |
-| 622 | `Scripts/Sea/WeatherCells.cs` | plan (core) |
+| 622 | `Scripts/Sky/WeatherCells.cs` | plan (core) |
 
 The biggest classes are the same list (a file is a class here): `LooseThings` 1,676, `Boat` 1,643, `Sky` 1,082,
 `Castaway` 894, `Sailor` 843, `Islands` 822, `Probe` 803, `PauseMenu` 757, `Village` 735. Nothing is over 1,700 lines;
@@ -140,7 +140,7 @@ Docs lead: `docs/BACKLOG.md` 520, `tasks.json` 493, `LOG.md` 297, `HANDOFF.md` 2
 | 102 | `tools/tour-quick.txt` (the scripted run's kept numbers) |
 | 78 | `tools/tour.txt` (the same, whole run) |
 | 77 | `Scenes/SailingTest.unity` (generated) |
-| 70 | `Scripts/Sea/Sky.cs` |
+| 70 | `Scripts/Sky/Sky.cs` |
 | 64 | `core/World/World.csproj` |
 | 59 | `Editor/SailingTestBuilder.cs` |
 | 58 | `Scripts/Boats/Boat.cs` |
@@ -152,7 +152,7 @@ Docs lead: `docs/BACKLOG.md` 520, `tasks.json` 493, `LOG.md` 297, `HANDOFF.md` 2
 | 39 | `Scripts/Land/Castaway.cs` |
 | 34 | `tools/lib/reports.mjs` |
 | 32 | `Shaders/SkyCommon.hlsl` |
-| 31 | `Scripts/Sea/Islands.cs` |
+| 31 | `Scripts/Land/Islands.cs` |
 | 30 | `Scripts/Sea/Sea.cs` |
 | 28 | `Scripts/Play/PauseMenu.cs`, `tools/tour.mac.txt` |
 | 27 | `Scripts/Land/Village.cs`, `tools/net.mjs` |
@@ -175,7 +175,7 @@ kept-number files at the top are the subject of area 4.
 | 153 | `Scripts/Boats/Boat.cs:1261` `BuildHandles` |
 | 153 | `Scripts/Net/NetOwnRaftTest.cs:23` `Update` |
 | 152 | `Scripts/Play/Sailor.cs:718` `PlaceEyesAndBody` |
-| 150 | `Scripts/Sea/Islands.cs:575` `Raise` |
+| 150 | `Scripts/Land/Islands.cs:575` `Raise` |
 
 `NetSession.Update` is the one to worry about: most of its 215 lines are the scripted test players' steps
 (`NetSession.cs:296` `if (testAt == 0f) { testAt = GameClock.Time; Sailor.Mine.TestLeap(false); }`,
@@ -189,12 +189,12 @@ kept-number files at the top are the subject of area 4.
 |---|---|---|---|---|---|
 | 1 | `Land/LooseThings.cs` | 1,693 | 105 | 287 | Where a carried thing may be put: `:1182` "within reach + 2.2 m and 35 degrees of the eye, it hangs on the rack"; `:1214` a torch stands sunk in the ground |
 | 2 | `Boats/Boat.cs` | 1,658 | 359 | 164 | Whether two boats may be lashed: `:558` "too far apart ... or more than 0.6 of a length off"; every grip's place on the hull `:1409` |
-| 3 | `Sea/Sky.cs` | 1,092 | 158 | 83 | How dark the weather makes the air: `:511` the mix of overcast 0.6, rain 0.9, stratus 0.8; `:915` |
+| 3 | `Sky/Sky.cs` | 1,092 | 158 | 83 | How dark the weather makes the air: `:511` the mix of overcast 0.6, rain 0.9, stratus 0.8; `:915` |
 | 4 | `Land/Castaway.cs` | 925 | 133 | 86 | What counts as looking at a thing: `:124` "within reach + 2.5 m and inside the look angle" |
 | 5 | `Play/Sailor.cs` | 871 | 177 | 73 | When running stops: `:448` `if (move.magnitude < 0.2f) runOn = false`; 37 tuning fields set in the component |
 | 6 | `Land/Village.cs` | 749 | 403 | 32 | The whole village's layout as numbers in mesh-building code (`:488` a dock post's foot) |
 | 7 | `Play/PauseMenu.cs` | 774 | 86 | 138 | The menu's page logic (138 branches) inside drawing code |
-| 8 | `Sea/Islands.cs` | 841 | 35 | 72 | When and how ground is raised and at what detail (`:575` `Raise`, 150 lines) |
+| 8 | `Land/Islands.cs` | 841 | 35 | 72 | When and how ground is raised and at what detail (`:575` `Raise`, 150 lines) |
 | 9 | `Net/NetSession.cs` | 594 | 55 | 104 | Session rules mixed with test steps (above) |
 | 10 | `Sea/IslandRocks.cs` | 541 | 208 | 56 | Where rocks may stand: `:149` "not under 1.6 m, not on an atoll"; `:297` cliff test of 4.5 m and 1.6 m. Also the one `System.Random` in the game (`:427`) |
 | 11 | `Sound/DeedSound.cs` | 486 | 287 | 55 | Every sound's recipe as numbers; `:414` an oar's dip sounds at 0.12 of the stroke |
@@ -204,7 +204,7 @@ kept-number files at the top are the subject of area 4.
 | 15 | `Sea/Spray.cs` | 404 | 231 | 31 | Where spray is thrown: `:244` "crest over half the sea's height, less when tearing" |
 
 Also sizeable and all Unity-side: `Land/SandPatch.cs` 521, `Life/Birds.cs` 459 (its `Colony` plan is in the core, but
-`Fly` is 186 lines in the component), `Sea/Lightning.cs` 429, `Play/SailorFeet.cs` 386, `Play/SailorHands.cs` 341.
+`Fly` is 186 lines in the component), `Sky/Lightning.cs` 429, `Play/SailorFeet.cs` 386, `Play/SailorHands.cs` 341.
 
 `Boat.cs` deserves a fair word: its physics is properly split out. It builds a `BoatStep` (`Boat.cs:342`) and the
 tested plain classes do the sums; what is left in it is grips, lashing, masts and looks, which grew with B256's three
@@ -213,7 +213,7 @@ masts.
 ## In the "plan" side but not really tested
 
 - Core files no core test names at all (`tests.txt`, last table): `Boats/BoatStep.cs` (162 lines; it is exercised
-  through `CoreBoat` in the raft tests, so covered in effect), `Sea/SphereWorld.cs`, `Sea/FlatWorld.cs`,
+  through `CoreBoat` in the raft tests, so covered in effect), `Far/SphereWorld.cs`, `Far/FlatWorld.cs`,
   `Boats/CrewStub.cs`. Thinly named (1 to 3 times): `Land/ThatchShape.cs`, `Land/TubShape.cs`, `Boats/Anchor.cs` (123
   lines), `Boats/LashPlan.cs`, `Save/Grisu.cs` (223 lines, the number printer; reached through the save tests).
 - **Core classes whose tests only Unity can run:** `Land/SandcastleBook.cs` (265 lines) and `Land/FootprintBook.cs`
@@ -238,7 +238,7 @@ masts.
 | Tools | 13,898 | 727 (5.2%) |
 | Tests | 14,254 | 346 (2.4%) |
 
-All low. The pairs that share most: `Sea/Calm.cs` + `Sea/Fog.cs` (17 blocks: two weather kinds built the same way),
+All low. The pairs that share most: `Sky/Calm.cs` + `Sky/Fog.cs` (17 blocks: two weather kinds built the same way),
 `NetHurryTest` + `NetSwitchesTest` and `NetHandsTest` + `NetRestTest` (test players), `ForestStand` + `PlantStand`,
 `Spray` + `Underwater`, `DockBell` + `WorldSwitch`; `Palm.shader` + `Sail.shader` (25 blocks, both started from
 Unity's standard lit shader); in tools `looking-down.mjs` + `rest.mjs`, `poured-castle.mjs` + `sand-hands.mjs`,
@@ -256,7 +256,7 @@ Unity's standard lit shader); in tools `looking-down.mjs` + `rest.mjs`, `poured-
     "SKIP core/SeaLook not built" (`node-test.txt`). It passes silently unless someone has built that project first.
   - The drawn sea against the floated sea (rule D3, "what you see is what you float on") has no automatic check at
     all. That is the twin most worth a guard.
-- **The haze** was unified (B167): one small formula, `Air.Seen` in `Sea/Air.cs:70` and `AirSeen` in
+- **The haze** was unified (B167): one small formula, `Air.Seen` in `Air/Air.cs:70` and `AirSeen` in
   `Shaders/Air.hlsl:20`, both fed one value. Included by 15 shaders. No test holds the two equal, but it is three
   lines; low risk. (The `far` guard reads the C# side only, area 3b.)
 - Kept-on-purpose copies: `core/Tests/SeededTests.cs` (345 lines), `WeatherHereTests.cs` (436) and
@@ -545,14 +545,14 @@ Two different things are often mixed up under "deterministic", so they are grade
   I ran `node tools/lint.mjs`: "0 clock warning(s) in 0 file(s)", "no errors". This rule is genuinely enforced.
 - **One seeded hash.** 188 calls to `Seeded.*` across the scripts; `core/Tests/SeededTests.cs` holds each old private
   hash equal to its replacement bit for bit. Three private hashes remain outside it:
-  `Land/FootprintBook.cs:114`, `Sea/ForestFar.cs:154`, `Sound/WorldSound.cs:198` (looks and sound only).
+  `Land/FootprintBook.cs:114`, `Far/ForestFar.cs:154`, `Sound/WorldSound.cs:198` (looks and sound only).
 - **Particles are seeded.** `Land/Torch.cs:47-48` and `Land/Loom.cs:118-119` turn off the automatic random seed and
   set one from the world's seed. These are the only two particle systems.
 - **The sea a boat floats on is worked out on the CPU, not read back from the graphics card.**
   `Sea/SeaSampler.cs:13,144` is a parallel job where each sample is independent and it is waited for at once
   (`.Schedule(n, 32).Complete()`), so thread order cannot change the answer.
-- **Background-thread caches are per thread** (`[ThreadStatic]` in `Sea/Calm.cs:184-188`, `Sea/Fog.cs:111-112,204,
-  316-319`, `Sea/LandAndSeaBreeze.cs:112`): they are caches of seed-fixed answers, so which thread fills them does
+- **Background-thread caches are per thread** (`[ThreadStatic]` in `Sky/Calm.cs:184-188`, `Sky/Fog.cs:111-112,204,
+  316-319`, `Sky/LandAndSeaBreeze.cs:112`): they are caches of seed-fixed answers, so which thread fills them does
   not change the answer. Their keys use `System.HashCode.Combine` (`Calm.cs:181`, `Fog.cs:201,313`), which is
   randomised per process, but the dictionaries are only looked up, never walked in order (I grepped for a `foreach`
   over them: none). Safe.
@@ -629,14 +629,14 @@ which ADR 0017's list of exceptions does not name.
 ### 5. Things built on background threads arrive when they arrive (low to medium)
 
 - In normal play an island's ground and its collision shape are made on other threads and added when ready
-  (`Sea/Islands.cs:305, 322-333, 718`); only the scripted run makes them at once (`atOnce`). So the frame at which
+  (`Land/Islands.cs:305, 322-333, 718`); only the scripted run makes them at once (`atOnce`). So the frame at which
   an island becomes solid differs by machine speed. Usually it is built long before anyone arrives; after loading a
   save or joining beside an island it may not be (**guess**: not tested by anything I found).
 - Washing up depends on it: `Land/WashUp.cs:156-167` tries each candidate shore and waits up to 30 s for ground to
   appear under it; if it has not, it moves to the next shore. Which beach you wake on can therefore depend on how
   fast the machine built the island. Unlikely, but it is a game outcome decided by loading speed, which D2 forbids
   in spirit.
-- Far island shapes are also made on threads (`Sea/FarShapes.cs:165`): looks only.
+- Far island shapes are also made on threads (`Far/FarShapes.cs:165`): looks only.
 
 ### 6. The graphics card feeding game rules (low)
 
@@ -644,7 +644,7 @@ which ADR 0017's list of exceptions does not name.
   late and at most every 0.2 s (`Land/SandPatch.cs:160-176`, used by `Land/Sandcastles.cs:217`). Two machines, or
   two graphics cards, can disagree by a hair about a heap's height, and the answer lags the sand by a few frames.
   Sandcastles are not saved, so the harm is small.
-- The cloud shadow over the view (`Sea/Sky.cs:849-864`) and the sky's ambient light (`Sea/SkyAmbient.cs:33-50`) are
+- The cloud shadow over the view (`Sky/Sky.cs:849-864`) and the sky's ambient light (`Sky/SkyAmbient.cs:33-50`) are
   read back asynchronously: looks only.
 - `Sea/WetSand.cs:104-114` has a blocking read of one pixel (`SinceAt`); I found no caller in the game scripts
   (dead or tool-only).
@@ -661,7 +661,7 @@ but it is the one seeded function that is not integer arithmetic, and no test co
 ### 8. Dictionary order (low)
 
 About 100 dictionaries and sets; most loops over them draw or tidy up. Two feed results:
-`Sea/Islands.cs:213-240` (`HeightAt`, `PlanAt`, `GroundPartAt` return the first island whose square contains the
+`Land/Islands.cs:213-240` (`HeightAt`, `PlanAt`, `GroundPartAt` return the first island whose square contains the
 point, in dictionary order) and `Life/Birds.cs:205,280,327` (flocks reacting to each other). A dictionary's order
 follows the order things were added and removed, which here follows where the player has been, so two players who
 came by different routes could in theory get a different answer where two islands' squares overlap. I did not find
@@ -921,11 +921,11 @@ collection; incremental collection is on, `ProjectSettings.asset:852`).
 - I scanned every `Update`, `LateUpdate`, `FixedUpdate` and `OnGUI` under `Scripts/` (script:
   `work/code-health/costscan2.mjs`, output `costscan.txt`): **88 of 88 open with `Cost.Of`**. The rule is kept.
 - Not under any `Cost.Of` line (so absent from the costs file, though inside the main-thread total):
-  - the cloud render passes (`Sea/CloudFeature.cs:43, 134, 262`);
-  - per-camera callbacks: `Boats/SailSeeThrough.cs:23`, `Play/ThirdPersonView.cs:15`, `Sea/Sky.cs:259, 265`;
+  - the cloud render passes (`Sky/CloudFeature.cs:43, 134, 262`);
+  - per-camera callbacks: `Boats/SailSeeThrough.cs:23`, `Play/ThirdPersonView.cs:15`, `Sky/Sky.cs:259, 265`;
   - collision callbacks: `Boats/Boat.cs:651-652`, `Land/Loose.cs:49-51`;
   - coroutines (Sky, Probe, Islands, TourRunner and others) and readback callbacks (`Land/SandPatch.cs:168`,
-    `Sea/Sky.cs:852`, `Sea/SkyAmbient.cs:33`);
+    `Sky/Sky.cs:852`, `Sky/SkyAmbient.cs:33`);
   - sound callbacks on the audio thread (`Sound/UnderEar.cs:28`, `Sound/SoundMeter.cs:147`, `Net/VoiceMeter.cs:28`);
   - everything Unity does itself: physics, animation, the networking package, culling, URP.
 - What ours costs (nightly `bench.costs.txt`, `aboard-fair`): 2.33 ms a frame of a 3.09 ms main thread. Dearest:
@@ -934,8 +934,8 @@ collection; incremental collection is on, `ProjectSettings.asset:852`).
 - No system has a budget. The on-screen meter colours main over 8 ms, card over 13 ms, worst over 20 ms
   (`FrameMeter.cs:64`), but nothing fails on those, and no component has a number it must stay under.
 - Off the main thread: only the sea's height sampling is a Burst job (`Sea/SeaSampler.cs`, the one `BurstCompile`
-  in the project); island ground, far shapes and washing up use worker threads (`Sea/Islands.cs`,
-  `Sea/FarShapes.cs`, `Land/WashUp.cs`). Birds, the hull's sums, spray and the sky run on the main thread.
+  in the project); island ground, far shapes and washing up use worker threads (`Land/Islands.cs`,
+  `Far/FarShapes.cs`, `Land/WashUp.cs`). Birds, the hull's sums, spray and the sky run on the main thread.
 
 ## Per-frame garbage and lookups (the worst found; none is large)
 
@@ -944,12 +944,12 @@ The frame methods are mostly careful (caches, once-a-second lookups). What the s
 1. `Net/NetSailor.cs:427, 429` two new arrays every frame for every other player drawn.
 2. `Look/RobotBody.cs:382` a new array every frame while crouched.
 3. `Land/Footprints.cs:75` a new list whenever a trail ends (rare).
-4. `Sea/Spray.cs:212` and 5. `Sea/SeaSound.cs:129` search the whole scene for hulls and boats once a second
+4. `Sea/Spray.cs:212` and 5. `Sound/SeaSound.cs:129` search the whole scene for hulls and boats once a second
    each (a new array each time).
-6. `Sea/SeaSound.cs:108` searches the scene every frame until a listener exists (start-up only).
+6. `Sound/SeaSound.cs:108` searches the scene every frame until a listener exists (start-up only).
 7. `Sea/SeaFoam.cs:115` and 8. `Net/NetDockTest.cs:91` a component lookup every frame (no garbage, small cost).
 9. `Land/VillageMast.cs:225` looks up all its renderers when it hides or shows (on change only).
-10. `Camera.main` read in 29 frame methods (for example `Life/Birds.cs:89`, `Sea/Sky.cs:334`,
+10. `Camera.main` read in 29 frame methods (for example `Life/Birds.cs:89`, `Sky/Sky.cs:334`,
     `Sea/Spray.cs:207`, `Sea/Wake.cs:121`): cheap in Unity 6, but 20-odd lookups a frame that one shared
     reference would replace.
 11. `Net/NetSession.cs:467-471` builds a log string once a second in a test mode.

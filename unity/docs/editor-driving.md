@@ -34,7 +34,7 @@ field's new default does nothing until the scene is rebuilt. A conflict in
 **The scene is built from parts (R02, D22).** The builder names no module's things: it makes an empty scene and lays
 every **scene part** (`Editor/ScenePart.cs`: an `Order` and a `Lay`), found by itself (`TypeCache`, every class
 derived from `ScenePart`), in the order of `Order` and then by name. Each module keeps its parts in its own
-`Editor` folder (`Scripts/Sea/Editor/SkyPart.cs`, `Scripts/Boats/Editor/BoatsPart.cs`, ...); a part hands what a
+`Editor` folder (`Editor/Parts/SkyPart.cs`, `Scripts/Boats/Editor/BoatsPart.cs`, ...); a part hands what a
 later one needs through `SceneBuild` (`Put` and `Get` by name: "sea", "kit", "boats", "helm", "camera",
 "overview", "bilge", "mask"; `Networked`, the boats that play together, in the order laid), and makes its
 materials and textures with `Editor/SceneKit.cs`. The order today: the physics step 100, the sky 200, the sea 300,

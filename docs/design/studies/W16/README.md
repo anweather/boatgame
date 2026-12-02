@@ -4,7 +4,7 @@ The user, 2026-11-29 (`docs/work/RULINGS.md`, "Wind belts", "Belts at home"): W1
 including home, strength and width behind the pace's settings. W16 puts them into the weather's own wind
 (`WeatherCells.Wind`), which every reader takes: the wind ahead, the sky's wind here, the sea's memory of the wind, the
 breezes on top. The breezes reach 6 km out (`breezeKm`, 3 before). The how is in `unity/docs/weather-and-storms.md`
-("The wind belts"); the class is `unity/Assets/Boat/Scripts/Sea/WindBelts.cs`.
+("The wind belts"); the class is `unity/Assets/Boat/Scripts/Sky/WindBelts.cs`.
 
 Printed by one tool line, on this branch with .NET alone (12 minutes on 4 cores):
 

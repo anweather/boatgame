@@ -262,8 +262,8 @@ public partial class Sea : MonoBehaviour, ISeaSurface, IBreakingSea
         if (now - bendLooked < BendLooksEvery && (view - bendView).sqrMagnitude < BendLooksPast * BendLooksPast && bendView.x != float.MaxValue) return;
         bendLooked = now;
         bendView = view;
-        var isles = Islands.Instance;
-        bendFound.Find(isles != null ? isles.seed : seed, view, weather.swellToward);
+        var isles = SeaFaces.Islands;
+        bendFound.Find(isles != null && isles.Here ? isles.Seed : seed, view, weather.swellToward);
         if (!bend.Same(bendFound)) bend.CopyFrom(bendFound);
         waves.bend = weather.swellHeight > 0.01f && !flat ? bend : null;
     }

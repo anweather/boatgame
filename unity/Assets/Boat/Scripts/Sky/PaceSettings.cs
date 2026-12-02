@@ -5,7 +5,7 @@ using UnityEngine;
 
 // The world's pace as numbers (B43; Pace.cs says what each one is): how long a day is, the hour the world begins at, how fast the weather runs and from where, and every kind of weather's settings (W01, WeatherKind: each kind declares its own, held here by their place in the list), shared between players byte for byte and kept in a save; read from and written to pace.json's text and the command line from the declarations. No engine in it, so the .NET build (core/) has the same pace; the file, the command line at the start and changing it in play are in Pace.cs.
 [System.Serializable]
-public struct PaceSettings : Unity.Netcode.INetworkSerializeByMemcpy, System.IEquatable<PaceSettings>
+public struct PaceSettings : System.IEquatable<PaceSettings>
 {
     public const float NewWorldHour = 7f;
 

@@ -352,7 +352,7 @@ public class Lightning : MonoBehaviour
 
     Vector3 StrikeFoot(Sky sky, int key, long n, Vector3 place)
     {
-        float sea = Sea.Instance != null ? Sea.Instance.level : 0f;
+        float sea = SkyFaces.SeaLevel;
         return new Vector3(place.x + (Unit(sky.seed, key, n, 6) - 0.5f) * 500f, sea, place.z + (Unit(sky.seed, key, n, 7) - 0.5f) * 500f);
     }
 

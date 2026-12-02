@@ -87,7 +87,10 @@ assembly Boat.LandPlan    Scripts/LandPlan/     landplan
 assembly Boat.Talk        Scripts/Talk/         talk
 assembly Boat.IslandMaker Scripts/IslandMaker/  islandmaker
 assembly Boat.Chart       Scripts/Chart/        chart
-assembly Boat.SeaSky      Scripts/Sea/          air far sky sea
+assembly Boat.Air        Scripts/Air/          air
+assembly Boat.Far        Scripts/Far/          far
+assembly Boat.Sky        Scripts/Sky/          sky +Unity.RenderPipelines.Core.Runtime +Unity.RenderPipelines.Universal.Runtime
+assembly Boat.Sea        Scripts/Sea/          sea +Unity.Burst +Unity.Collections +Unity.Mathematics
 assembly Boat.MadeIslands Scripts/MadeIslands/  +Boat.World +Boat.LandPlan +Boat.IslandMaker
 assembly Boat.Look        Scripts/Look/         look
 assembly Boat.Land        Scripts/Land/         land
@@ -180,58 +183,10 @@ Scripts/Play/ViewTaker.cs          measure
 Scripts/Save/                      save
 Scripts/Sound/                     sound
 Scripts/Sound/SoundMeter.cs        measure
+Scripts/Air/                       air
+Scripts/Far/                       far
+Scripts/Sky/                       sky
 Scripts/Sea/                       sea
-Scripts/Sea/Air.cs                 air
-Scripts/Sea/AirShown.cs            air
-Scripts/Sea/AirInPlay.cs           far
-Scripts/Sea/IAirMaker.cs           far
-Scripts/Sea/Atmosphere.cs          air
-Scripts/Sea/AtmosphereTables.cs    air
-Scripts/Sea/Calm.cs                sky
-Scripts/Sea/CloudFeature.cs        sky
-Scripts/Sea/CloudNoise.cs          sky
-Scripts/Sea/CloudShadowsShown.cs   air
-Scripts/Sea/FarHaze.cs             air
-Scripts/Sea/FarShapes.cs           far
-Scripts/Sea/FlatWorld.cs           far
-Scripts/Sea/Fog.cs                 sky
-Scripts/Sea/ForestBeacon.cs        sky
-Scripts/Sea/ForestCap.cs           sky
-Scripts/Sea/ForestFar.cs           far
-Scripts/Sea/ForestStand.cs         land
-Scripts/Sea/IWorldShape.cs         far
-Scripts/Sea/IslandFar.cs           far
-Scripts/Sea/Islands.cs             land
-Scripts/Sea/LandAndSeaBreeze.cs    sky
-Scripts/Sea/Lightning.cs           sky
-Scripts/Sea/NightStars.cs          sky
-Scripts/Sea/Pace.cs                sky
-Scripts/Sea/PaceSettings.cs        sky
-Scripts/Sea/PalmStand.cs           land
-Scripts/Sea/PlantStand.cs          land
-Scripts/Sea/Reach.cs               far
-Scripts/Sea/SeaSound.cs            sound
-Scripts/Sea/SeaWeather.cs          sky
-Scripts/Sea/Sky.cs                 sky
-Scripts/Sea/SkyAmbient.cs          sky
-Scripts/Sea/SkyFigures.cs          sky
-Scripts/Sea/FogWallLook.cs         sky
-Scripts/Sea/SkyFog.cs              sky
-Scripts/Sea/SkyForestCap.cs        sky
-Scripts/Sea/SphereWorld.cs         far
-Scripts/Sea/StartingWind.cs        sky
-Scripts/Sea/Storms.cs              sky
-Scripts/Sea/WeatherAhead.cs        sky
-Scripts/Sea/WeatherAheadInPlay.cs  sky
-Scripts/Sea/WeatherCells.cs        sky
-Scripts/Sea/WeatherHere.cs         sky
-Scripts/Sea/WeatherHereNow.cs      sky
-Scripts/Sea/WeatherKind.cs         sky
-Scripts/Sea/WeatherMapBlend.cs     sky
-Scripts/Sea/WindGusts.cs           sky
-Scripts/Sea/WindBelts.cs           sky
-Scripts/Sea/WorldRadius.cs         sky
-Scripts/Sea/WorldShapes.cs         far
 Shaders/Air.hlsl                   air
 Shaders/Kit.shader                 land
 Shaders/ChartSheet.shader          player

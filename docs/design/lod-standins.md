@@ -8,10 +8,10 @@ count is from the code or from an earlier study, as named.
 
 ## 1. What is drawn at distance today
 
-Every kind hangs on the island's own distances (`Sea/Reach.cs`): an island is made on a worker and raised within
+Every kind hangs on the island's own distances (`Far/Reach.cs`): an island is made on a worker and raised within
 `BuildWithin` 3.2 km, dropped past `DropBeyond` 4.6 km; it is drawn itself within `ShownFrom` 2.5 km (1.5 km for the
 forest island: the hand-over `LowNear` 2.0 km or `TallNear` 1.2 km, and `HandOverBand` 0.25 more); beyond, its **far
-shape** (`Sea/FarShapes.cs`, `Shaders/FarIsland.shader`) to 40 km (60 for the forest island), the horizon or the air.
+shape** (`Far/FarShapes.cs`, `Shaders/FarIsland.shader`) to 40 km (60 for the forest island), the horizon or the air.
 Across 2.5 to 2.0 km (F40) both are drawn and the far shape, blended after the sea and pulled 2% toward the eye, fades
 out (`Reach.FarLeft` into `_FarLeft`): an alpha fade, not a dither. `Islands.ShowNearOrFar` shows and hides a raised
 island by `forceRenderingOff` on all its renderers at once. Unity's `LODGroup` is used inside a shown island

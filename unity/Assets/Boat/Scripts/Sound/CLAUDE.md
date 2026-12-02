@@ -1,6 +1,6 @@
 # The sound (B05)
 
-Code in `Assets/Boat/Scripts/Sound/` and `Scripts/Sea/SeaSound`. All made from
+Code in `Assets/Boat/Scripts/Sound/` and `Scripts/Sound/SeaSound`. All made from
 numbers, no recordings (`Noise`: `Maker`, `Loop`, `Once`, fixed seeds, D2).
 Nobody has listened to it yet: the levels are sane by number only.
 

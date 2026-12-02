@@ -56,11 +56,11 @@ public class Wake : MonoBehaviour
     bool placed;
     float owed, nextLook;
     public const float BladesLookedEvery = 10f;
-    List<Hull> hulls = new();
-    List<Sailor> sailors = new();
+    IReadOnlyList<ISeaHull> hulls = new List<ISeaHull>();
+    IReadOnlyList<ISwimmer> sailors = new List<ISwimmer>();
     float bladesFound = float.NegativeInfinity;
     readonly List<Transform> blades = new();
-    readonly Dictionary<Hull, (MaterialPropertyBlock block, Rigidbody body)> churns = new();
+    readonly Dictionary<ISeaHull, (MaterialPropertyBlock block, Rigidbody body)> churns = new();
     static readonly int ChurnId = Shader.PropertyToID("_WakeChurn"), LastsId = Shader.PropertyToID("_WakeLasts"),
         BurstId = Shader.PropertyToID("_WakeBurst"), BurstPrevId = Shader.PropertyToID("_WakeBurstPrev"), Step3Id = Shader.PropertyToID("_WakeStep3");
 
@@ -155,27 +155,33 @@ public class Wake : MonoBehaviour
         thin.SetFloat(ChurnId, 0f);
         whole.SetFloat(LastsId, 1f);
         thin.SetFloat(LastsId, 1f);
-        foreach (var hull in hulls)
-            if (hull != null && hull.isActiveAndEnabled && hull.hullMesh != null)
+        for (int h = 0; h < hulls.Count; h++)
+        {
+            var hull = hulls[h];
+            if (!SeaFaces.Gone(hull) && hull.isActiveAndEnabled && hull.Shape != null)
             {
                 // (The faster a hull goes, the whiter the track it leaves: none at a walk, thick at a motor's speed.)
                 if (!churns.TryGetValue(hull, out var mine))
                 {
-                    churns[hull] = mine = (new MaterialPropertyBlock(), hull.GetComponentInParent<Rigidbody>());
+                    churns[hull] = mine = (new MaterialPropertyBlock(), hull.transform.GetComponentInParent<Rigidbody>());
                     mine.block.SetFloat(BodyId, 1f);
                 }
                 var v = mine.body != null ? mine.body.linearVelocity : Vector3.zero;
                 v.y = 0f;
                 mine.block.SetFloat(ChurnId, Mathf.Max(Mathf.Clamp01((v.magnitude - 2.5f) / 5f) * 0.9f, Mathf.Clamp01((v.magnitude - trailFrom) / trailFull) * trailWhite));
                 mine.block.SetFloat(LastsId, 0f);
-                cmd.DrawMesh(hull.hullMesh, hull.transform.localToWorldMatrix, material, 0, 1, mine.block);
+                cmd.DrawMesh(hull.Shape, hull.transform.localToWorldMatrix, material, 0, 1, mine.block);
             }
+        }
         whole.SetFloat(ChurnId, 0f);
         foreach (var blade in blades)
             if (blade != null && blade.gameObject.activeInHierarchy) cmd.DrawMesh(cube, blade.localToWorldMatrix, material, 0, 1, thin);
-        foreach (var sailor in sailors)
-            if (sailor != null)
+        for (int i = 0; i < sailors.Count; i++)
+        {
+            var sailor = sailors[i];
+            if (!SeaFaces.Gone(sailor))
                 cmd.DrawMesh(cube, Matrix4x4.TRS(sailor.transform.position + Vector3.up * 0.9f, sailor.transform.rotation, new Vector3(0.45f, 1.8f, 0.3f)), material, 0, 1, whole);
+        }
         foreach (var s in splashes)
         {
             block.SetFloat(SplashId, s.depth);
@@ -191,7 +197,7 @@ public class Wake : MonoBehaviour
             cmd.SetGlobalTexture(PrevId, now);
             cmd.SetGlobalTexture(BurstPrevId, burstNow);
             cmd.SetGlobalVector(StepId, new Vector4(i == 0 ? moved.x : 0f, i == 0 ? moved.y : 0f, run * run, damping * StepTime));
-            cmd.SetGlobalVector(Step2Id, new Vector4(1f / size, push, Mathf.Exp(-StepTime / (foamLife * Hurry.Stretch(GameClock.Multiplier))), i == 0 ? 1f : 0f));
+            cmd.SetGlobalVector(Step2Id, new Vector4(1f / size, push, Mathf.Exp(-StepTime / (foamLife * HurryStretch.Of(GameClock.Multiplier))), i == 0 ? 1f : 0f));
             cmd.SetGlobalVector(Step3Id, new Vector4(Mathf.Exp(-StepTime / burstLife), 0f, 0f, 0f));
             stepTargets[0] = next;
             stepTargets[1] = burstNext;
@@ -213,14 +219,14 @@ public class Wake : MonoBehaviour
     void Look()
     {
         nextLook = GameClock.Next(1f);
-        sailors = Every<Sailor>.All;
-        var all = Every<Hull>.All;
+        sailors = SeaFaces.SwimmersHere;
+        var all = SeaFaces.HullsHere;
         if (ReferenceEquals(hulls, all) && GameClock.Time - bladesFound < BladesLookedEvery) return;
         hulls = all;
         bladesFound = GameClock.Time;
         blades.Clear();
-        foreach (var hull in hulls)
-            foreach (var t in hull.transform.root.GetComponentsInChildren<Transform>())
+        for (int h = 0; h < hulls.Count; h++)
+            foreach (var t in hulls[h].transform.root.GetComponentsInChildren<Transform>())
                 if (t.name == "Blade" && !blades.Contains(t)) blades.Add(t);
     }
 }

@@ -34,14 +34,13 @@ public class Spray : MonoBehaviour
     ParticleSystem spray, rain, sheets, drift, torn, mist;
     Material material, driftMaterial, rainMaterial, sheetMaterial, tornMaterial, mistMaterial;
     float tornShare;
-    List<Hull> hulls = new();
-    readonly Dictionary<Hull, Rigidbody> bodies = new();
-    readonly Dictionary<Hull, bool> under = new();
-    readonly Dictionary<Hull, Boat> boats = new();
+    IReadOnlyList<ISeaHull> hulls = new List<ISeaHull>();
+    readonly Dictionary<ISeaHull, Rigidbody> bodies = new();
+    readonly Dictionary<ISeaHull, bool> under = new();
     Vector3[] lookAt, lookFlow;
     float[] lookHeight;
-    readonly Dictionary<Hull, float> landed = new();
-    readonly Dictionary<Hull, bool> awash = new();
+    readonly Dictionary<ISeaHull, float> landed = new();
+    readonly Dictionary<ISeaHull, bool> awash = new();
     float nextLook, rainOwed, bowOwed, sheetOwed;
     uint scatter = 2463534242u;
 
@@ -209,7 +208,7 @@ public class Spray : MonoBehaviour
         if (GameClock.Reached(nextLook))
         {
             nextLook = GameClock.Next(1f);
-            hulls = Every<Hull>.All;
+            hulls = SeaFaces.HullsHere;
         }
         float dt = GameClock.StepAtMost(0.05f);
         if (dt <= 0f) return;
@@ -268,16 +267,16 @@ public class Spray : MonoBehaviour
         // The bows: a burst where one comes down into the water or meets a wave fast, and a steady
         // feather off it at speed.
         bowOwed += dt;
-        foreach (var hull in hulls)
+        for (int n = 0; n < hulls.Count; n++)
         {
-            if (hull == null || !hull.isActiveAndEnabled || hull.hullMesh == null) continue;
-            if (!bodies.TryGetValue(hull, out var body)) bodies[hull] = body = hull.GetComponentInParent<Rigidbody>();
+            var hull = hulls[n];
+            if (SeaFaces.Gone(hull) || !hull.isActiveAndEnabled || hull.Shape == null) continue;
+            if (!bodies.TryGetValue(hull, out var body)) bodies[hull] = body = hull.transform.GetComponentInParent<Rigidbody>();
             if (body == null) continue;
-            var b = hull.hullMesh.bounds;
+            var b = hull.Shape.bounds;
             // A hull landing hard off a crest throws a sheet out from both its sides; a motor throws
             // a tail up astern.
-            if (!boats.TryGetValue(hull, out var boat)) boats[hull] = boat = hull.GetComponent<Boat>();
-            if (boat != null && (hull.transform.position - eye).sqrMagnitude < 200f * 200f)
+            if (hull.IsBoat && (hull.transform.position - eye).sqrMagnitude < 200f * 200f)
             {
                 landed.TryGetValue(hull, out float last);
                 float slam = hull.Slam / (body.mass * 9.81f);
@@ -299,12 +298,12 @@ public class Spray : MonoBehaviour
                     }
                     Wake.Splash(mid, 0.4f + b.size.x * 0.35f, Mathf.Min(0.12f + 0.05f * slam, 0.4f));
                 }
-                var motor = boat.Motor;
-                if (motor != null && motor.InWater && Mathf.Abs(motor.throttle) > 0.2f && bowOwed >= 0.03f)
+                float thrust = hull.Thrust;
+                if (Mathf.Abs(thrust) > 0.2f && bowOwed >= 0.03f)
                 {
                     var stern = hull.transform.TransformPoint(new Vector3(0f, 0f, b.min.z - 0.2f));
                     stern.y = sea.HeightAt(stern) + 0.05f;
-                    float pushing = Mathf.Abs(motor.throttle), astern = Mathf.Sign(motor.throttle);
+                    float pushing = Mathf.Abs(thrust), astern = Mathf.Sign(thrust);
                     int thrown = Mathf.Clamp(Mathf.RoundToInt(pushing * 4f), 1, 4);
                     for (int k = 0; k < thrown; k++)
                         Thrown(stern + hull.transform.right * ((Next() - 0.5f) * 0.3f),
@@ -379,7 +378,7 @@ public class Spray : MonoBehaviour
         }
     }
 
-    void Awash(Hull hull, Rigidbody body, Bounds b, Sea sea, Vector3 wind, Vector3 eye)
+    void Awash(ISeaHull hull, Rigidbody body, Bounds b, Sea sea, Vector3 wind, Vector3 eye)
     {
         if ((hull.transform.position - eye).sqrMagnitude > 60f * 60f) return;
         var deck = hull.transform.TransformPoint(new Vector3(b.center.x, b.max.y, b.center.z));

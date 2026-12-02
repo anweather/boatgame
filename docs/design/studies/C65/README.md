@@ -9,8 +9,8 @@ Every line is marked **checked** (read in the code or the kept docs, or printed 
 
 ## In short
 
-- **There is no bone city on the game's own seed.** The sailing world is seed 1 (`Sea/Islands.cs:14`,
-  `Sea/SkyFigures.cs:13`, checked). Its five great cities are the giant's Per, the cone's Niras, the chalk city Rik, the
+- **There is no bone city on the game's own seed.** The sailing world is seed 1 (`Land/Islands.cs:14`,
+  `Sky/SkyFigures.cs:13`, checked). Its five great cities are the giant's Per, the cone's Niras, the chalk city Rik, the
   hulks' Magoth and the birds' cliff city Fan; Mawas, the city of bone the owner has walked, is seed 13's, and on seed 13
   it lies 104 km from home (checked, below).
 - **The sailing world has no cities at all unless generated islands are on.** By default the islands in play are the
@@ -98,7 +98,7 @@ Every line is marked **checked** (read in the code or the kept docs, or printed 
   over the islands within that and 600 m (`Hurrying.cs:166-185`): 284 m ahead at the raft's 2.2 m/s, 403 m at the
   ship's 4.2. So the last 300 to 400 m into Rik's harbour are sailed at the plain pace (inferred: its harbour may hold
   land ahead for longer).
-- **The day:** a game day is 20 minutes of world time at the plain pace (`GameDay.Minutes` 20, which `Sea/PaceSettings.cs:26` takes),
+- **The day:** a game day is 20 minutes of world time at the plain pace (`GameDay.Minutes` 20, which `Sky/PaceSettings.cs:26` takes),
   so 6:00 and 18:00 are 10 world minutes apart: hurried at 4, the passage stops **every 2.5 real minutes** (inferred
   from the two numbers).
 
@@ -110,7 +110,7 @@ percentile 8.7 and 13.3, single worst frames 16 to 57 ms (C61); laying it 21 fra
 90 ms frames as it is raised and laid, not yet held (C40, the Mac); the city's scene's arrival frame 821 ms when the raft
 was moved 100 km, 208 ms after that move was taken out (C40, C43, the Mac); the island maker's whole city island about
 5 s and 37 MB on its worker, made within 5 km of its reach (I14); an island raised within 3.2 km of its ground and
-dropped past 4.6 km (`Sea/Reach.cs:8`); the arrive guard's bar 16.6 ms, which the generated city's ground alone already
+dropped past 4.6 km (`Far/Reach.cs:8`); the arrive guard's bar 16.6 ms, which the generated city's ground alone already
 misses (28 to 33 ms after T75 on the PC; 64.3 ms with the Editor open in 0.0.13's run, HANDOFF).
 
 ### A. The city's part laid in the sailing world, so the island is simply sailed to (recommended)

@@ -10,7 +10,7 @@ test('the dip written once, in Air.hlsl, passes; a second copy in a shader or in
   assert.equal(copy.length, 2);
   assert.match(copy[0], /Sky\.shader:1: the horizon's sum outside Air\.hlsl/);
   assert.match(copy[1], /written 2 times/);
-  assert.equal(dipFindings([air, ['unity/Assets/Boat/Scripts/Sea/Reach.cs', 'float d = Mathf.Sqrt(2f * h / radius);']]).length, 1);
+  assert.equal(dipFindings([air, ['unity/Assets/Boat/Scripts/Far/Reach.cs', 'float d = Mathf.Sqrt(2f * h / radius);']]).length, 1);
   assert.equal(dipFindings([['unity/Assets/Boat/Shaders/Sea.shader', 'x']]).length, 1);
   assert.deepEqual(dipFindings([air, ['unity/Assets/Boat/Shaders/Sea.shader', '// sqrt(2.0 * h * WorldBend()) in a comment']]), []);
 });

@@ -20,7 +20,7 @@ public sealed class WindGusts
             phase0 = new float[Count];
             for (int i = 0; i < Count; i++)
             {
-                var (dir, k) = SeaWaves.AroundTheWorld(Length[i], Unit(seed, 500 + i) * 360f);
+                var (dir, k) = Swells.AroundTheWorld(Length[i], Unit(seed, 500 + i) * 360f);
                 way[i] = dir * k;
                 phase0[i] = Unit(seed, 520 + i) * Mathf.PI * 2f;
             }

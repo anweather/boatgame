@@ -3,7 +3,7 @@ using UnityEngine;
 
 // A hull in the water (T14): the component holds its shape's mesh, its settings and its Rigidbody (its own, or, lashed to
 // other hulls, the one they share: Boat.Lash), and each physics step hands them with the sea to HullWater, which has the sums.
-public class Hull : MonoBehaviour
+public class Hull : MonoBehaviour, ISeaHull
 {
     [Tooltip("The hull's shape for the water: closed, outward-facing, a few hundred triangles at most.")]
     public Mesh hullMesh;
@@ -55,6 +55,31 @@ public class Hull : MonoBehaviour
     public Vector3 Force => water.Force;
     public Vector3 Torque => water.Torque;
     public float Slam => water.Slam;
+
+    Boat boatOf;
+    bool boatLooked;
+
+    public Mesh Shape => hullMesh;
+
+    public bool IsBoat => BoatOf != null;
+
+    public float Thrust
+    {
+        get
+        {
+            var motor = BoatOf != null ? BoatOf.Motor : null;
+            return motor != null && motor.InWater ? motor.throttle : 0f;
+        }
+    }
+
+    Boat BoatOf
+    {
+        get
+        {
+            if (!boatLooked) { boatOf = GetComponent<Boat>(); boatLooked = true; }
+            return boatOf;
+        }
+    }
     public Vector3[] TorqueByKind => water.TorqueByKind;
     public int PieceCount => water.PieceCount;
 

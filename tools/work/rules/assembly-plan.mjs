@@ -18,6 +18,8 @@ export const packages = [
   ['NUnit', /\busing NUnit\b/],
 ];
 
+export const isPackage = (name) => /^Unity\./.test(name);
+
 export function readPlan(text, map) {
   const assemblies = [], placed = [], of = new Map();
   for (const raw of text.split(/\r?\n/)) {
@@ -43,7 +45,7 @@ export function readPlan(text, map) {
     if (words[0] === 'module' || words.length === 2) continue;
     throw new Error(`plan: a row is "assembly <name> <folder> <modules...>" or "place <path> <assembly>": ${l}`);
   }
-  for (const a of assemblies) for (const u of [...a.plus, ...a.minus]) if (u !== '*' && !assemblies.some((b) => b.name === u)) throw new Error(`plan: ${a.name} references no such assembly ${u}`);
+  for (const a of assemblies) for (const u of [...a.plus, ...a.minus]) if (u !== '*' && !isPackage(u) && !assemblies.some((b) => b.name === u)) throw new Error(`plan: ${a.name} references no such assembly ${u}`);
   for (const p of placed) if (!assemblies.some((a) => a.name === p.assembly)) throw new Error(`plan: place ${p.at} in no such assembly ${p.assembly}`);
   const missing = map.order.filter((m) => !of.has(m));
   if (missing.length) throw new Error(`plan: modules in no assembly: ${missing.join(', ')}`);

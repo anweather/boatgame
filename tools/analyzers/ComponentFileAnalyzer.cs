@@ -1,6 +1,7 @@
-// BOAT003 (unity/CLAUDE.md, "One MonoBehaviour a file, named as the file"): a MonoBehaviour or ScriptableObject that a scene or an asset can hold is the one of its file and named as the file, or it is lost from a build and its scene will not load ("level0 is corrupted").
+// BOAT003 (unity/CLAUDE.md, "One MonoBehaviour a file, named as the file"): a MonoBehaviour or ScriptableObject that a scene or an asset can hold is the one of its file and named as the file (a partial one in that file and others beside it), or it is lost from a build and its scene will not load ("level0 is corrupted").
 using System.Collections.Immutable;
 using System.IO;
+using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 
@@ -28,12 +29,12 @@ namespace Boat.Analyzers
             var type = (INamedTypeSymbol)context.Symbol;
             if (type.TypeKind != TypeKind.Class || type.IsAbstract || type.IsGenericType || !Unity.IsComponent(type)) return;
             string kind = Unity.DerivesFrom(type, "UnityEngine.MonoBehaviour") ? "MonoBehaviour" : "ScriptableObject";
+            bool ownFile = type.ContainingType == null && type.Locations.Any(at => at.IsInSource && Path.GetFileNameWithoutExtension(at.SourceTree.FilePath) == type.Name);
+            if (ownFile) return;
             foreach (var at in type.Locations)
             {
                 if (!at.IsInSource) continue;
-                string file = Path.GetFileNameWithoutExtension(at.SourceTree.FilePath);
-                if (type.ContainingType != null || file != type.Name)
-                    context.ReportDiagnostic(Diagnostic.Create(Rule, at, type.Name, kind, Path.GetFileName(at.SourceTree.FilePath)));
+                context.ReportDiagnostic(Diagnostic.Create(Rule, at, type.Name, kind, Path.GetFileName(at.SourceTree.FilePath)));
             }
         }
     }

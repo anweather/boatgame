@@ -469,7 +469,7 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   tree takes its own phase from where it stands and the gust there (`SeaGust.hlsl`, the grass's). Shadows sway
   with them. `SwayPlanTests` (core). Film: `views/film-weather.mjs` from `--at -10,7,345 --yaw 148` (the home island's
   hilltop grove) and `--at 2623,1.7,5968 --yaw 116` (the forest's edge from the cove).
-- Where the palms stand and each one's numbers (B97, `Look/PalmGroves`, plain C# in the core; `Islands` calls
+- Where the palms stand and each one's numbers (B97, `LandPlan/PalmGroves`, plain C# in the core; `Islands` calls
   `PalmGroves.Place` on the island's thread). Groves from a 30 m grid (`GroveCell`), each 6 to 15 m across, more
   and fuller low behind the beach, with lone palms and pairs between and gaps elsewhere; at most `Most` (240) an
   island, whole groves in the seed's order. In a grove the old stand tall in the middle and the young round its

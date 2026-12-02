@@ -9,8 +9,6 @@
     <BoatModule Include="islandmaker" Why="the test file PlayedCrewTests.cs uses IslandLayout.cs" />
     <BoatModule Include="far" Why="sky's PaceSettings.cs uses WorldShapes.cs" />
     <BoatModule Include="sky" Why="the test file PlayedCrewTests.cs uses WeatherCells.cs" />
-    <BoatModule Include="sea" Why="sky's WeatherHere.cs uses SeaWaves.cs" />
-    <BoatModule Include="look" Why="landplan's InlandPlants.cs uses GroundLayers.cs" />
     <BoatModule Include="air" Why="sky's WeatherHereNow.cs uses Air.cs" />
   </ItemGroup>
 </Project>

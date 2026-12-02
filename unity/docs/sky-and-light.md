@@ -472,7 +472,7 @@ the islands' plan; its core tests `core/Tests.Air`): `Air.cs`, `FarHaze.cs`, `At
 `AirShown.cs` and `CloudShadowsShown.cs` (the one writer of each of their globals), `Air.hlsl` and `CloudShadow.hlsl`. The
 sky makes the air and the far view writes it, each using the air's module; the far view asks the sky for nothing.
 
-One owner of the haze: `Air` (`Scripts/Sea/Air.cs`, plain C#, in the core; `AirTests`) is the air between the eye and
+One owner of the haze: `Air` (`Scripts/Air/Air.cs`, plain C#, in the core; `AirTests`) is the air between the eye and
 what it sees, made once a frame by the sky (`Sky.AirHere`, at the end of `ShowFog`) from the weather where the camera
 is: the clear haze (`Air.Clear`, 0.0011, the scene's own), the weather's thickening (`Thickened`: up to 4 times in the
 dark and in rain, its added haze halved since B242, `SeeFurther`), a fog bank's look and density (`SkyFog`, below), the storm's murk, the far air's reach (`ReachIn`:
@@ -514,7 +514,7 @@ over the line with it; the cloud pass (`CloudFeature`, `CloudPass.shader`'s `Lin
 `FarHaze.CloudLooks` (4) times at fixed starts and averaged, with no sun disc, moon or stars, and the fog and the murk
 greying toward the weather's grey (`_HazeGrey`, `Sky.FarHazeNow`: the old fog colour's sum, greyed by the fog's look)
 where the skybox greys toward the haze itself. The ring is read back (`AsyncGPUReadback`, a frame or two late) into
-`FarHaze` (`Scripts/Sea/FarHaze.cs`, plain C#, in the core; `FarHaze.Drawn`, which takes only a whole ring of colours);
+`FarHaze` (`Scripts/Air/FarHaze.cs`, plain C#, in the core; `FarHaze.Drawn`, which takes only a whole ring of colours);
 until it is first drawn it is the horizon's light all round. So the far clouds that stand on the line (F24) are in the
 haze on their bearing, and the sea, the far islands and the fog wall under them meet the sky over them. The gloom and
 the wet where the eye is are the sky's (`Sky.Gloom`, handed to the shaders as `_SkyHere`), not worked out again in

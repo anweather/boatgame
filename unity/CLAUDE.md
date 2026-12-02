@@ -6,22 +6,20 @@ version: it upgrades the project. Our code is all under `Assets/Boat/`.
 
 This file is the map. The detail sits with the code: each code folder has
 its own `CLAUDE.md`, loaded when you work in that folder, and the tools
-have `../tools/CLAUDE.md`. `Scripts/Sea/` still holds five areas, so its
-detail is in `docs/` beside this file until it is split into subfolders
-(T10).
+have `../tools/CLAUDE.md`. `Scripts/Sea/`, `Sky/`, `Far/` and `Air/` keep their
+detail in `docs/` beside this file.
 
 ## Where things are
 
 | Folder | What lives there | Detail |
 |---|---|---|
-| `Scripts/Sea/` | the waves, the surface, surf, foam, wake, spray, whirlpools | `docs/sea-and-waves.md` |
-| | the game clock | `docs/game-clock.md` |
-| | the weather, the storms, the pace, the weather ahead, lightning | `docs/weather-and-storms.md` |
-| | the sky, the clouds, the day and the night | `docs/sky-and-light.md` |
-| | the air's sums, a module of their own (`air`, R15): the air between, the far haze's ring, the atmosphere's tables, the clouds' shadows as the shaders read them; the sky and the far view both use it, neither the other's back | `docs/sky-and-light.md` "The air" |
-| | the islands' plan and building | `docs/islands-and-land.md` |
+| `Scripts/Sea/` | the waves, the surface, surf, foam, wake, spray, whirlpools; an assembly of its own, `Boat.Sea` (R19), reaching the game only through its faces (`SeaFaces`) | `docs/sea-and-waves.md` |
+| `Scripts/Sky/` | the weather, the storms, the pace, lightning, the sky, the clouds, the day and the night: `Boat.Sky` (R19), its face `SkyFaces` | `docs/weather-and-storms.md`, `docs/sky-and-light.md` |
+| `Scripts/Far/` | the far view: the world's shape, the far islands' shapes: `Boat.Far` (R19), its faces `FarFaces` | `docs/sky-and-light.md` |
+| `Scripts/Air/` | the air's sums: `Boat.Air` (R19) | `docs/sky-and-light.md` "The air" |
+| `Scripts/Play/SeaFacesFilled.cs` | the one file where the game fills the sea's, the sky's and the far view's faces | |
 | `Scripts/LandPlan/` | the islands' plan as plain sums of the seed: where the islands, paths, rocks, trees and plants are, the ground's layers, the palms, sand or grass, the weather's drift, the home lane; an assembly of its own, `Boat.LandPlan` (R18) | `docs/islands-and-land.md` |
-| `Scripts/Land/` | the village, its dock posts | `docs/islands-and-land.md` |
+| `Scripts/Land/` | the village, its dock posts; the islands raised and built (`Islands.cs`, out of `Sea/` in R19) | `docs/islands-and-land.md` |
 | | the start, the starting wind, the gust, washing up | `Assets/Boat/Scripts/Land/CLAUDE.md` |
 | | loose things, flax, the rack, the loom, the woven sail, timber and resin, the village's canoe | `Assets/Boat/Scripts/Land/CLAUDE.md` |
 | | the building kit: the looks and parts every built thing is made from (B223, D18) | `docs/building-kit.md` |

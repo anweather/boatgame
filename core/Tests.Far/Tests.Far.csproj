@@ -7,8 +7,6 @@
     <BoatModule Include="far;world;landplan;air" />
     <BoatModule Include="save" Why="the test file WorldShapeTests.cs uses SaveJson.cs" />
     <BoatModule Include="sky" Why="the test file WorldShapeTests.cs uses PaceSettings.cs" />
-    <BoatModule Include="sea" Why="sky's LandAndSeaBreeze.cs uses SeaWaves.cs" />
-    <BoatModule Include="look" Why="the test file IslandFarTests.cs uses PalmGroves.cs" />
     <BoatModule Include="life" Why="the test file ForestFarTests.cs uses Colony.cs" />
     <BoatModule Include="islandmaker" Why="landplan's HomeLane.cs uses NearestCity.cs, which registers itself with it (INearestCity)" />
   </ItemGroup>

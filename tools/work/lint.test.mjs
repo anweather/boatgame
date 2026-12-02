@@ -23,8 +23,8 @@ test('only test files are checked: a Tests folder or a file named *Tests.cs', ()
   assert.equal(isTestFile('core/Tests/BoatForceTests.cs'), true);
   assert.equal(isTestFile('unity/Assets/Boat/Editor/Tests/StormTests.cs'), true);
   assert.equal(isTestFile('core/Tests/PlainBody.cs'), true);
-  assert.equal(isTestFile('unity/Assets/Boat/Scripts/Sea/Storms.cs'), false);
-  assert.deepEqual(unsafePrints('unity/Assets/Boat/Scripts/Sea/Storms.cs', file('        TestContext.WriteLine("x");')), []);
+  assert.equal(isTestFile('unity/Assets/Boat/Scripts/Sky/Storms.cs'), false);
+  assert.deepEqual(unsafePrints('unity/Assets/Boat/Scripts/Sky/Storms.cs', file('        TestContext.WriteLine("x");')), []);
 });
 
 const path = 'unity/Assets/Boat/Scripts/Sea/Foam.cs';

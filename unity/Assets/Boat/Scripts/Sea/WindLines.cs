@@ -158,7 +158,7 @@ public class WindLines : MonoBehaviour
 
             // The trail: a point laid every so often, the newest always at the head.
             l.sinceLaid += dt;
-            float every = tail * Hurry.Stretch(GameClock.Multiplier) / (Points - 1);
+            float every = tail * HurryStretch.Of(GameClock.Multiplier) / (Points - 1);
             if (l.laid == 0 || l.sinceLaid >= every)
             {
                 l.sinceLaid = 0f;

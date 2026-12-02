@@ -127,7 +127,7 @@ own assembly and in `Boat.Player`, before and after.
    scene parts in `Scripts/{Boats,City,Land,Life,Look,Net,Play,Sea,Sound}/Editor/` each get an `.asmref` to
    `Boat.Editor` in the round that cuts their folder (R02 keeps them beside their module), or the player build breaks.
 3. **Partial classes** (8 groups) are each one module's, so one assembly's; but `Islands` is split over
-   `Sea/Islands.cs` and `Land/Raising/{Forest,Rocks,Surf}Step.cs`: `Islands.cs` moves to `Land/` in Land's round.
+   `Land/Islands.cs` and `Land/Raising/{Forest,Rocks,Surf}Step.cs`: `Islands.cs` moves to `Land/` in Land's round.
 4. **`tools/check/tests.cs` finds the tests only in `Assembly-CSharp-Editor`** (its lines 7 to 9): it must also take
    `Boat.Tests` in the round that cuts the tests.
 5. **The core compiles the game's files by path**: 370 `$(Game)` paths in `core/World/World.csproj`,

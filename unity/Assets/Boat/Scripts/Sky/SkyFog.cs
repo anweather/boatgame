@@ -190,7 +190,7 @@ public partial class Sky
             wallMesh.triangles = tris;
             wallMaterial = new Material(fogWall) { hideFlags = HideFlags.DontSave };
         }
-        float level = Sea.Instance != null ? Sea.Instance.level : 0f;
+        float level = SkyFaces.SeaLevel;
         for (int i = 0; i <= WallWays; i++)
         {
             int k = i % WallWays;

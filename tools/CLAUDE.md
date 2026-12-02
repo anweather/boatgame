@@ -684,13 +684,13 @@ The comment rule stays the lint's: the compiler does not know a new line from an
   `Land/FootprintBook.cs`, `Life/BirdKind.cs`, `Colony.cs`, `Shoal.cs` (T12), `FishingLine.cs` (B293), `LineFish.cs`, `FishingGrounds.cs`, `FishSigns.cs`, `HandLine.cs`, `FishFight.cs`, `CaughtFish.cs` (G03),
   `Boats/IBody.cs`, `Sail.cs`, `Oars.cs`, `Motor.cs`, `Anchor.cs`, `Berth.cs` (T13),
   `Boats/HullWater.cs`, `Bilge.cs`, `Sea/ISeaSurface.cs`, `OpenSea.cs` (T14),
-  `Boats/BoatWeight.cs`, `BoatStep.cs` (T15), `Sea/WindGusts.cs`, `StartingWind.cs` (T16), `World/World.cs` (W02), `World/Seeded.cs` (the one seeded hash, B169), `Sea/Air.cs` (the one air, B166), `Sea/WeatherHere.cs` and `Sea/CloudNoise.cs` (the weather a sailor feels and the clouds' noise tables, out of `Sky`, B172), `Save/SaveGame.cs`, `ISaveStore.cs`, `ISaveFormat.cs`, `FileSaveStore.cs`, `MemorySaveStore.cs`, `SaveJson.cs`, `Grisu.cs`, `Save/LooseSaved.cs`, `FlaxPull.cs` (the save, B173) and
+  `Boats/BoatWeight.cs`, `BoatStep.cs` (T15), `Sky/WindGusts.cs`, `StartingWind.cs` (T16), `World/World.cs` (W02), `World/Seeded.cs` (the one seeded hash, B169), `Air/Air.cs` (the one air, B166), `Sky/WeatherHere.cs` and `Sky/CloudNoise.cs` (the weather a sailor feels and the clouds' noise tables, out of `Sky`, B172), `Save/SaveGame.cs`, `ISaveStore.cs`, `ISaveFormat.cs`, `FileSaveStore.cs`, `MemorySaveStore.cs`, `SaveJson.cs`, `Grisu.cs`, `Save/LooseSaved.cs`, `FlaxPull.cs` (the save, B173) and
   `Editor/WeatherTables.cs` where they are, with `core/UnityMath/` in place of
   Unity's `Vector2`, `Vector3`, `Vector4`, `Quaternion`, `Matrix4x4`, `Mathf` and `Color`
   (Unity's own formulas);
 - runs `StormTests`, `GreatStormTests`, `WeatherTests`, `IslandTests`, `BreezeTests`,
   `WeatherKindTests`, `CalmTests`, `FogTests`, `BirdTests`, `FishTests`,
-  `BeachPlantTests`, `NightSkyTests`, `WeatherMapBlendTests`, `SeaAndHullTests`, `ForestIslandTests`, `ForestTreeTests`, `ForestCapTests`, `ForestFarTests`, `ForestShapeTests`, `FrondPlanTests`, `AirTests`, `RestingPlacesTests` and `PassingTimeTests` (L16), and the core's own `SeededTests` (each old private hash against its `Seeded` call, bit for bit), `IslandRocksTests` (seed 1's home, wreck and forest islands' rocks on their plans' ground, a kept table of their counts and bits, R21), `WeatherHereTests` and `CloudNoiseTests` (each against `Sky`'s code before B172, kept word for word, bit for bit; and the first breeze against `QuickRun`'s own wind), `WeatherHereNowTests` (the weather here and now, `Scripts/Sea/WeatherHereNow.cs`, R09, R04: six bench views' kept weather lines to the character, and `Sky.Feel`'s and `Gust`'s sums bit for bit), `BoatForceTests` and `HullWaterTests`, `SaveGameTests` (every save version loads to the same snapshot, the stores, the file byte for byte)
+  `BeachPlantTests`, `NightSkyTests`, `WeatherMapBlendTests`, `SeaAndHullTests`, `ForestIslandTests`, `ForestTreeTests`, `ForestCapTests`, `ForestFarTests`, `ForestShapeTests`, `FrondPlanTests`, `AirTests`, `RestingPlacesTests` and `PassingTimeTests` (L16), and the core's own `SeededTests` (each old private hash against its `Seeded` call, bit for bit), `IslandRocksTests` (seed 1's home, wreck and forest islands' rocks on their plans' ground, a kept table of their counts and bits, R21), `WeatherHereTests` and `CloudNoiseTests` (each against `Sky`'s code before B172, kept word for word, bit for bit; and the first breeze against `QuickRun`'s own wind), `WeatherHereNowTests` (the weather here and now, `Scripts/Sky/WeatherHereNow.cs`, R09, R04: six bench views' kept weather lines to the character, and `Sky.Feel`'s and `Gust`'s sums bit for bit), `BoatForceTests` and `HullWaterTests`, `SaveGameTests` (every save version loads to the same snapshot, the stores, the file byte for byte)
   (a plain body, `PlainBody`) and `RaftTests` (a raft that floats, sails and
   turns on the core's own rigid body, `core/World/CoreBody.cs`, run as the game
   runs it by `CoreBoat.cs`), `StormSeaRaftTests` (the raft on the biggest
@@ -789,8 +789,8 @@ added to the core must not touch the engine; one that does breaks
 - **Sailing's quick run without Unity (T16):** `node tools/check/sailing.mjs [trip] [calm] [swell] [way]`
   (all four with none named; `--raw` the core's lines only; `--unity <file>` another kept run) builds
   `core/Sailing` and runs `core/World/QuickRun.cs`: the game's own boat and sea code (`BoatStep`,
-  `HullWater`, `SeaWaves`, the gusts `Sea/WindGusts.cs`, the starting wind and the first trip's gust
-  `Sea/StartingWind.cs`) on the core's raft (`CoreBoat`, `CoreBody`) and open sea, seed 1, from the
+  `HullWater`, `SeaWaves`, the gusts `Sky/WindGusts.cs`, the starting wind and the first trip's gust
+  `Sky/StartingWind.cs`) on the core's raft (`CoreBoat`, `CoreBody`) and open sea, seed 1, from the
   scripted run's clock. `trip`: the first crossing from the wreck's raft site to the village's dock head
   in the starting wind (1.6 toward the village, gusts 0.15) over the seed's far swell, the gust's warning
   at 120 m and the gust at 5 for 4 s (the mast breaks by its own load), steered as `Probe` steers (by the

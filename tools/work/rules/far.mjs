@@ -75,7 +75,7 @@ export function screenFindings(files, layerOf, most = MostFarPixelReads) {
 }
 
 export const shaderSums = ['unity/Assets/Boat/Shaders/Sky.shader', 'unity/Assets/Boat/Shaders/SkyCommon.hlsl', 'unity/Assets/Boat/Shaders/SkyOver.hlsl', 'unity/Assets/Boat/Shaders/CloudPass.shader'];
-export const farHazeFile = 'unity/Assets/Boat/Scripts/Sea/FarHaze.cs';
+export const farHazeFile = 'unity/Assets/Boat/Scripts/Air/FarHaze.cs';
 const literal = /(?<![\w.])(\d+\.\d+(?:[eE][-+]?\d+)?|\d+[eE][-+]?\d+|\d+)[fF]?(?![\w.])/g;
 const plain = (v) => v === 0.5 || (Number.isInteger(v) && v < 1000);
 

@@ -33,7 +33,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     readonly NetworkVariable<double> worldAhead = new();
     readonly NetworkVariable<float> hourShift = new();
     readonly NetworkVariable<HourNext> hourNext = new(new HourNext { at = double.PositiveInfinity });
-    readonly NetworkVariable<PaceSettings> pace = new(PaceSettings.Default);
+    readonly NetworkVariable<ForceNetworkSerializeByMemcpy<PaceSettings>> pace = new(new ForceNetworkSerializeByMemcpy<PaceSettings>(PaceSettings.Default));
     readonly NetworkVariable<bool> byHand = new();
     readonly NetworkVariable<Vector3> wind = new();        // strength, and the way it blows (x, z)
     readonly NetworkVariable<int> raftParts = new();       // the raft being built (Land/Castaway): logs laid, 256 its mast, 512 that it is this game's start, and from 1024 up how many times the host has jumped ahead
@@ -452,7 +452,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
             if (hostClock.Value.times != GameClock.Multiplier || System.Math.Abs(GameClock.Now - hostClock.Value.At(server)) > 0.02)
                 hostClock.Value = new HostClock { now = GameClock.Now, server = server, times = GameClock.Multiplier };
             if (System.Math.Abs(GameClock.Ahead - worldAhead.Value) > 0.02) worldAhead.Value = GameClock.Ahead;
-            if (!pace.Value.Equals(Pace.Settings)) pace.Value = Pace.Settings;
+            if (!pace.Value.Value.Equals(Pace.Settings)) pace.Value = new ForceNetworkSerializeByMemcpy<PaceSettings>(Pace.Settings);
             int made = Shared.IslandsHere != null ? Shared.IslandsHere() : 0;
             if (islands.Value != made) islands.Value = made;
             if (sky != null)
@@ -488,7 +488,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
         // A crew member's machine: the host's time and weather. (It doesn't hurry time itself: it follows.)
         GameClock.AskSpeed(TheHost, GameClock.Rank.Network, 1f);
         GameClock.AskAhead(TheHost, GameClock.Rank.Network, worldAhead.Value);
-        if (!Pace.Settings.Equals(pace.Value)) Pace.Use(pace.Value);
+        if (!Pace.Settings.Equals(pace.Value.Value)) Pace.Use(pace.Value.Value);
         if (GameClock.Multiplier != hostClock.Value.times) GameClock.SetMultiplier(hostClock.Value.times);
         if (sky != null)
         {

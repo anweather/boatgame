@@ -25,7 +25,7 @@ test('the drop written once, in Air.hlsl, passes; a copy, or the bend asked in a
   assert.match(copy.errors[0], /FarIsland\.shader:1: the world's bend asked outside Air\.hlsl/);
   assert.match(copy.errors[1], /written 2 times/);
   assert.equal(bendFindings([drop, ['unity/Assets/Boat/Scripts/Sea/Sea.cs', 'float d = x * x / (2f * radius);']]).errors.length, 1);
-  assert.deepEqual(bendFindings([drop, ['unity/Assets/Boat/Scripts/Sea/SphereWorld.cs', 'public float Drop(float d, float h) => d * d / (2f * radius);']]).errors, []);
+  assert.deepEqual(bendFindings([drop, ['unity/Assets/Boat/Scripts/Far/SphereWorld.cs', 'public float Drop(float d, float h) => d * d / (2f * radius);']]).errors, []);
 });
 
 test('a far or sky shader that reads the screen fails; the sea screen reads are listed by function', () => {
@@ -64,7 +64,7 @@ test('the screen reads on far pixels may only fall: one more than kept fails, fe
 
 test('a number typed in both the far haze and the sky shaders fails; plain small numbers do not (F25)', async () => {
   const { twiceFindings, numbersIn } = await import('./far.mjs');
-  const haze = 'unity/Assets/Boat/Scripts/Sea/FarHaze.cs', sky = 'unity/Assets/Boat/Shaders/Sky.shader', over = 'unity/Assets/Boat/Shaders/SkyOver.hlsl';
+  const haze = 'unity/Assets/Boat/Scripts/Air/FarHaze.cs', sky = 'unity/Assets/Boat/Shaders/Sky.shader', over = 'unity/Assets/Boat/Shaders/SkyOver.hlsl';
   const typed = twiceFindings([[haze, 'float g = Mathf.Max(a * 0.6f, b * 2f) / 0.3f;'], [sky, 'float gloom = max(a * 0.6, b);'], [over, 'static const float DeckFull = 0.3;']]);
   assert.deepEqual(typed.twice.sort(), [0.3, 0.6]);
   assert.match(typed.errors[0], /FarHaze\.cs:1: the number 0\.6 is typed in the far haze and in the sky's shaders too \(Sky\.shader:1\)/);

@@ -1,0 +1,45 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// The game filling the sea's, the sky's and the far view's faces (R19, as City/Game/CityFacesFilled fills the city's): before the first scene loads, and in the Editor as it loads, the hulls (every Hull), the crew (Sailor.Mine, every Sailor, ThirdPersonView.Draws) and the islands (Islands.Instance's seed and surf beds) for the sea, the sea's level (Sea.Instance) for the sky, and the islands' seed for the far view. Only this file crosses from those three to the game.
+public static class SeaFacesFilled
+{
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+#if UNITY_EDITOR
+    [UnityEditor.InitializeOnLoadMethod]
+#endif
+    static void Fill()
+    {
+        var islands = new IslandsFace();
+        SeaFaces.Hulls = new HullsFace();
+        SeaFaces.Crew = new CrewFace();
+        SeaFaces.Islands = islands;
+        SkyFaces.Sea = new SeaFace();
+        FarFaces.Islands = islands;
+    }
+
+    sealed class HullsFace : ISeaHulls
+    {
+        public IReadOnlyList<ISeaHull> All => Every<Hull>.All;
+    }
+
+    sealed class CrewFace : ISeaCrew
+    {
+        public ISwimmer Mine => Sailor.Mine;
+        public IReadOnlyList<ISwimmer> All => Every<Sailor>.All;
+        public bool DrawsFromBehind(Camera camera) => ThirdPersonView.Draws(camera);
+    }
+
+    sealed class IslandsFace : ISeaIslands, IFarIslands
+    {
+        public bool Here => global::Islands.Instance != null;
+        public int Seed => global::Islands.Instance.seed;
+        public SurfBed BedAt(Vector2 at) => global::Islands.Instance.BedAt(at);
+        public bool ShowsNear(IslandPlan plan) => global::Islands.Instance != null && global::Islands.Instance.ShowsNear(plan);
+    }
+
+    sealed class SeaFace : ISkySea
+    {
+        public float Level => global::Sea.Instance != null ? global::Sea.Instance.level : 0f;
+    }
+}

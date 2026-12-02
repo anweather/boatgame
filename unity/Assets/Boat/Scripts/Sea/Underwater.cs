@@ -8,7 +8,7 @@ using UnityEngine;
 // shore, fish) fades into the same water with distance. The sea's shader draws its own underside.
 //
 // For the eye only. Where each bubble and speck starts is a fixed scatter (no dice, D2).
-public class Underwater : MonoBehaviour
+public class Underwater : MonoBehaviour, IEyeInWater
 {
     public Shader shader, specks;
     [Tooltip("The water's colour level with the eye, in full daylight just under the surface.")]
@@ -38,6 +38,7 @@ public class Underwater : MonoBehaviour
     {
         if (shader == null) { enabled = false; return; }
         Instance = this;
+        FarFaces.Water = this;
         material = new Material(shader) { hideFlags = HideFlags.DontSave };
         ball = GameObject.CreatePrimitive(PrimitiveType.Sphere);
         ball.name = "Under water";
@@ -61,6 +62,7 @@ public class Underwater : MonoBehaviour
     {
         Above();
         if (Instance == this) Instance = null;
+        if (ReferenceEquals(FarFaces.Water, this)) FarFaces.Water = null;
         if (ball != null) Destroy(ball);
         foreach (var ps in new[] { bubbles, drift })
             if (ps != null) Destroy(ps.gameObject);
@@ -109,9 +111,9 @@ public class Underwater : MonoBehaviour
     void LateUpdate()
     {
         using var cost = Cost.Of("Underwater.LateUpdate");
-        var sailor = Sailor.Mine;
+        var sailor = SeaFaces.Mine;
         var cam = Camera.main;
-        float under = cam == null || ThirdPersonView.Draws(cam) ? 0f : UnderFor(cam.transform.position, sailor);
+        float under = cam == null || SeaFaces.DrawsFromBehind(cam) ? 0f : UnderFor(cam.transform.position, sailor);
         if (under <= 0.05f || cam == null)
         {
             Above();
@@ -164,9 +166,9 @@ public class Underwater : MonoBehaviour
 
     public const float OwnEyesWithin = 2.5f;
 
-    public static float UnderFor(Vector3 eye, Sailor sailor)
+    public static float UnderFor(Vector3 eye, ISwimmer sailor)
     {
-        bool own = sailor != null && sailor.isActiveAndEnabled && (eye - sailor.transform.position).sqrMagnitude < OwnEyesWithin * OwnEyesWithin;
+        bool own = !SeaFaces.Gone(sailor) && sailor.isActiveAndEnabled && (eye - sailor.transform.position).sqrMagnitude < OwnEyesWithin * OwnEyesWithin;
         if (own) return sailor.Under;
         var sea = Sea.Instance;
         return sea != null ? Mathf.Max(0f, sea.HeightAt(eye) - eye.y) : 0f;

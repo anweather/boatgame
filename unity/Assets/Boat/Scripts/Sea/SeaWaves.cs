@@ -140,14 +140,7 @@ public sealed partial class SeaWaves
         hasBank = true;
     }
 
-    public static (Vector2 dir, float k) AroundTheWorld(float length, float angle)
-    {
-        double k = 2.0 * System.Math.PI / length, r = angle * System.Math.PI / 180.0;
-        double cycle = 2.0 * System.Math.PI / World.Around;
-        double kx = System.Math.Round(k * System.Math.Cos(r) / cycle) * cycle, kz = k * System.Math.Sin(r);
-        double whole = System.Math.Sqrt(kx * kx + kz * kz);
-        return (new Vector2((float)(kx / whole), (float)(kz / whole)), (float)whole);
-    }
+    public static (Vector2 dir, float k) AroundTheWorld(float length, float angle) => Swells.AroundTheWorld(length, angle);
 
     /// <summary>The wind sea a steady wind raises: each bank wave's energy (its height squared), adding up to
     /// the sea's height for the wind's strength. Most is in the waves near the peak length and within about
@@ -629,41 +622,11 @@ public sealed partial class SeaWaves
     /// <summary>The significant height (m) of the sea as drawn: about the average of the highest third of the waves.</summary>
     public float SignificantHeight => significant;
 
-    public const float SwellTurn = 40f, SwellWander = 18f, SwellWanderHours = 10f, SwellRipple = 4f, SwellRippleHours = 2.7f;
-    public const float SwellHeight = 1.2f, SwellHeightWander = 0.1f, SwellHeightHours = 6.5f, SwellLength = 100f, SwellLengthWander = 10f, SwellLengthHours = 7.3f;
+    public static (Vector2 toward, float height, float length) FarSwell(int seed, double weather, float strength) => Swells.Far(seed, weather, strength);
 
-    public static (Vector2 toward, float height, float length) FarSwell(int seed, double weather, float strength)
-    {
-        var far = FarSwell(seed, weather);
-        if (strength != 1f) far.height *= strength;
-        return far;
-    }
+    public static (Vector2 toward, float height, float length) FarSwell(int seed, double weather) => Swells.Far(seed, weather);
 
-    public static (Vector2 toward, float height, float length) FarSwell(int seed, double weather)
-    {
-        double hours = weather / 3600.0;
-        var steering = WeatherCells.Steering(seed);
-        float angle = Mathf.Atan2(steering.y, steering.x) * Mathf.Rad2Deg
-            + Mathf.Lerp(-SwellTurn, SwellTurn, Seeded.Unit(seed, 5000))
-            + SwellWander * Wander(hours, SwellWanderHours, Seeded.Unit(seed, 5001))
-            + SwellRipple * Wander(hours, SwellRippleHours, Seeded.Unit(seed, 5002));
-        float r = angle * Mathf.Deg2Rad;
-        float height = SwellHeight + SwellHeightWander * Wander(hours, SwellHeightHours, Seeded.Unit(seed, 5003));
-        float length = SwellLength + SwellLengthWander * Wander(hours, SwellLengthHours, Seeded.Unit(seed, 5004));
-        return (new Vector2(Mathf.Cos(r), Mathf.Sin(r)), height, length);
-    }
-
-    static float Wander(double hours, float period, float start) =>
-        (float)System.Math.Sin(2.0 * System.Math.PI * (hours / period + start));
-
-    public static SeaWeather WithFarSwell(SeaWeather w, int seed, double weather, float strength)
-    {
-        var (toward, height, length) = FarSwell(seed, weather, strength);
-        w.swellToward = toward;
-        w.swellHeight = height;
-        w.swellLength = length;
-        return w;
-    }
+    public static SeaWeather WithFarSwell(SeaWeather w, int seed, double weather, float strength) => Swells.WithFar(w, seed, weather, strength);
 
     public static float Period(float wavelength) => Mathf.Sqrt(2f * Mathf.PI * Mathf.Max(wavelength, 1f) / Gravity);
 }

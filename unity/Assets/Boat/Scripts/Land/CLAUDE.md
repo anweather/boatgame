@@ -121,7 +121,7 @@ then the wind comes back as it would. `GLASS` lines in the log.
 
 ### The first trip's gust (B39)
 
-- Its numbers and the wind's strength through it are plain C# (`Sea/StartingWind.cs`, T16):
+- Its numbers and the wind's strength through it are plain C# (`Sky/StartingWind.cs`, T16):
   `Castaway`'s and `Sky`'s constants are its, `Sky` blows `StartingWind.Strength`, and the core's
   quick run (`node tools/check/sailing.mjs trip`, `../../../../../tools/CLAUDE.md`) blows the same.
 - The first time the raft comes within `Castaway.GustAt` (120 m) of the dock's

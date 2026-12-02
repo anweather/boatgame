@@ -9,7 +9,7 @@ start elsewhere. "guess" marks anything I could not show from a file.
 1. **There are two horizons.** The sea is a flat square of water reaching 6 km each way
    (`Scripts/Sea/Sea.cs:627,653`; its vertices are never bent, `Shaders/Sea.shader:524-539`). The sky,
    the far islands, the far rain and the sea's own haze sums all use a round world, 600 km in a new
-   game (`Scripts/Sea/WorldShapes.cs:4`, `Shaders/Air.hlsl:10-18,36-53`). From the raft the round
+   game (`Scripts/Far/WorldShapes.cs:4`, `Shaders/Air.hlsl:10-18,36-53`). From the raft the round
    world's horizon is about 1.5 km off; the flat sea goes on to 6 km and so stands a few pixels
    *above* the line where the sky thinks the sea ends.
 2. **The gap is papered over by a copy.** Every sea pixel above the round horizon throws its own
@@ -17,7 +17,7 @@ start elsewhere. "guess" marks anything I could not show from a file.
    taken just under the horizon on the same bearing (`Sea.shader:408-437`). The sky draws a thin
    special band there for the sea to copy (`Shaders/Sky.shader:142-146,169,188-196`), and below that
    band it draws nothing real, only a flat dark fill, because "the sea will cover it"
-   (`Sky.shader:168`, `Scripts/Sea/CloudFeature.cs:78-87`).
+   (`Sky.shader:168`, `Scripts/Sky/CloudFeature.cs:78-87`).
 3. **So the sea depends on the sky, the sky depends on the sea, and both depend on nothing standing
    in the way.** A near thing in front of the copied pixel, a wave that rises over the line, a small
    window, a high viewpoint, or the sea not being drawn at a pixel each give a different wrong picture.
@@ -69,7 +69,7 @@ does not.
 
 | # | What | Shader, queue, depth | Reads | Owner (who sets its numbers) |
 |---|---|---|---|---|
-| 1 | Far islands | `Shaders/FarIsland.shader:9` Geometry, writes depth; bent down by the round world and pulled in to 7 km (`Air.hlsl:36-44`); cut where the round sea hides them (`FarIsland.shader:19-28`) | `_Air`, `_WorldShape`, `unity_FogColor`, `_SeaLevel`, cloud shadow picture | `Scripts/Sea/FarShapes.cs:119-120`; distances `Scripts/Sea/Reach.cs:7-10` |
+| 1 | Far islands | `Shaders/FarIsland.shader:9` Geometry, writes depth; bent down by the round world and pulled in to 7 km (`Air.hlsl:36-44`); cut where the round sea hides them (`FarIsland.shader:19-28`) | `_Air`, `_WorldShape`, `unity_FogColor`, `_SeaLevel`, cloud shadow picture | `Scripts/Far/FarShapes.cs:119-120`; distances `Scripts/Far/Reach.cs:7-10` |
 | 2 | Land, trees, grass, reef near and middle | `Land`, `ForestTree`, `Grass`, `Reef`: hazed by `Aired` (`Air.hlsl:26-34`) | same air globals | `Islands.cs` and friends |
 | 3 | Boats, players, huts, palms, sails | URP Lit, `Palm.shader:101-107`, `Sail.shader:79`: URP's own fog | `RenderSettings.fogColor`, `fogDensity` | `AirInPlay.cs:32-33` |
 | 4 | Hull mask | `Shaders/HullMask.shader:10-27`: no colour, marks stencil 8 | depth so far | boats (`Scripts/Boats/HullShape.cs:107`) |
@@ -81,8 +81,8 @@ does not.
 | 7a | Sea haze by distance | `Sea.shader:892` `Aired(color, p)` | `_Air`, `unity_FogColor` | `AirInPlay` |
 | 7b | Sea horizon copy | `Sea.shader:408-437` `IntoHorizonHaze` | picture copy and depth at two points on the pixel's bearing | constants `Sea.shader:121` |
 | 7c | Far whitecaps | `Sea.shader:862-863` | wind, old ripple texture, distance | `Sea.cs` |
-| 8 | Fog wall | `Shaders/FogWall.shader:6-9` queue 2950, blended | `_FogWallColor`, `_FogWallHazed`, air | `Scripts/Sea/SkyFog.cs:59-61,93-193` |
-| 9 | Far cap (forest island's cloud) | `Shaders/FarCap.shader:9-16` queue 2980, blended, bent | air, main light | `Scripts/Sea/ForestBeacon.cs:120-122` |
+| 8 | Fog wall | `Shaders/FogWall.shader:6-9` queue 2950, blended | `_FogWallColor`, `_FogWallHazed`, air | `Scripts/Sky/SkyFog.cs:59-61,93-193` |
+| 9 | Far cap (forest island's cloud) | `Shaders/FarCap.shader:9-16` queue 2980, blended, bent | air, main light | `Scripts/Sky/ForestBeacon.cs:120-122` |
 | 10 | Far rain (forest island's) | `Shaders/FarRain.shader:9-17` queue 2990, blended, bent; its own grey (`FarRain.shader:75`) | `unity_FogColor`, sky light, air | `ForestBeacon.cs:96-98` |
 | 11 | Spray, rain streaks, smoke, flame, wind lines | queue 3000, blended; `Spray.shader:77-80`, `Smoke.shader:31,46`, `Flame.shader:35-37` | air; smoke and flame also `_FogLook` | `Spray.cs`, `Village.cs`, `WindLines.cs` |
 | 12 | Lightning bolt | `Shaders/Bolt.shader:6-13` queue 3010, added | none | `Lightning.cs` |
@@ -290,10 +290,10 @@ same roof.
 | Layer | What | Code | Shaders |
 |---|---|---|---|
 | Near | deck, hands, arms, own body, the raft, held things, spray on deck, wake | `Scripts/Play/` (Sailor, Arms, ThirdPersonView), `Scripts/Look/RobotBody.cs`, `Scripts/Boats/`, `Scripts/Sea/Wake.cs`, `Spray.cs` | URP Lit, `Sail`, `HullMask`, `Spray`, `Wake` |
-| Middle | islands' ground, palms, plants, grass, huts, fires, other boats and players, reef, birds, fish, surf | `Scripts/Sea/Islands.cs` and plant files, `Scripts/Look/`, `Scripts/Land/`, `Scripts/Life/` | `Land`, `Palm`, `ForestTree`, `Grass`, `Reef`, `Bird`, `Fish`, `Smoke`, `Flame`, URP Lit |
-| Far | far islands, forest cap and rain, fog wall, the far sea and its foam, lightning | `Scripts/Sea/FarShapes.cs`, `ForestBeacon.cs`, `ForestFar.cs`, `IslandFar.cs`, `SkyFog.cs`, `Lightning.cs`, `Reach.cs` | `FarIsland`, `FarCap`, `FarRain`, `FogWall`, `Bolt`, the far part of `Sea` |
-| Sky | air, sun, moon, stars, clouds, storm towers, rain shafts, rays | `Scripts/Sea/Sky.cs`, `SkyFog.cs`, `SkyFigures.cs`, `Atmosphere.cs`, `CloudFeature.cs`, `SkyAmbient.cs`, `NightStars.cs` | `Sky`, `SkyCommon.hlsl`, `CloudPass`, `StarField.hlsl` |
-| The air between | haze by distance | `Scripts/Sea/Air.cs`, `AirInPlay.cs` | `Air.hlsl` |
+| Middle | islands' ground, palms, plants, grass, huts, fires, other boats and players, reef, birds, fish, surf | `Scripts/Land/Islands.cs` and plant files, `Scripts/Look/`, `Scripts/Land/`, `Scripts/Life/` | `Land`, `Palm`, `ForestTree`, `Grass`, `Reef`, `Bird`, `Fish`, `Smoke`, `Flame`, URP Lit |
+| Far | far islands, forest cap and rain, fog wall, the far sea and its foam, lightning | `Scripts/Far/FarShapes.cs`, `ForestBeacon.cs`, `ForestFar.cs`, `IslandFar.cs`, `SkyFog.cs`, `Lightning.cs`, `Reach.cs` | `FarIsland`, `FarCap`, `FarRain`, `FogWall`, `Bolt`, the far part of `Sea` |
+| Sky | air, sun, moon, stars, clouds, storm towers, rain shafts, rays | `Scripts/Sky/Sky.cs`, `SkyFog.cs`, `SkyFigures.cs`, `Atmosphere.cs`, `CloudFeature.cs`, `SkyAmbient.cs`, `NightStars.cs` | `Sky`, `SkyCommon.hlsl`, `CloudPass`, `StarField.hlsl` |
+| The air between | haze by distance | `Scripts/Air/Air.cs`, `AirInPlay.cs` | `Air.hlsl` |
 
 The sea is one shader (`Sea.shader`, 898 lines) and one mesh spanning near, middle and far, so near
 concerns (seeing the hull through the water, wake, the wash on the sand) and far ones (horizon haze,

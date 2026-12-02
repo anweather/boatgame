@@ -40,14 +40,16 @@
 | Sky stops pushing weather into everyone | In (R04): the sea, the birds and the thunder read the sky's weather here and now; 9 of the sky's 19 reaches out are left, all into the sea |
 | Two-player tests register themselves | Blocked: the two players stop agreeing |
 | A scene per module | In progress on the Mac |
-| An assembly per module | Round 2 of 8 in (R17, R18): thirteen assemblies of the game's own, the game's analyzers on each |
+| An assembly per module | Round 3 of 8 in (R17, R18, R19): seventeen assemblies of the game's own, the game's analyzers on each; the air, the far view, the sky and the sea each free of the game, for other games to take |
 
 The decision behind this is ADR 0022 (`docs/design/adr/0022-*.md`); the measurements are in `docs/design/studies/modules-2026-11-22.md`.
 
 ## The assemblies cut so far (R17, 2026-11-29; R18, 2026-12-02)
 
 Bottom up; each is a row of `tools/work/modules.txt` (`assembly`), held to it by the lint (`tools/work/rules/assemblies.mjs`)
-and checked by the game's analyzers (`Boat.Analyzers`, `tools/CLAUDE.md`, "The analyzers"). None references a package.
+and checked by the game's analyzers (`Boat.Analyzers`, `tools/CLAUDE.md`, "The analyzers"). None references a package but the
+sky and the sea, each only those its row lists (`+Unity.*`, R19). The sea, the sky and the far view reach up only through
+their faces, which one file of the game fills (`Play/SeaFacesFilled.cs`, as the city's `City/Game/CityFacesFilled.cs`).
 The rest of the game is still `Assembly-CSharp`; the rounds still to come are `docs/design/studies/T118/README.md`'s.
 
 | Assembly | Folder | What it holds | References | Cut by |
@@ -61,6 +63,10 @@ The rest of the game is still `Assembly-CSharp`; the rounds still to come are `d
 | `Boat.Talk` | `Scripts/Talk/` | people who speak, their days | World, Goals | R17 |
 | `Boat.IslandMaker` | `Scripts/IslandMaker/` | the island maker | World | T111 |
 | `Boat.Chart` | `Scripts/Chart/` | the crew's chart | World, LandPlan, Goals | R18 |
+| `Boat.Air` | `Scripts/Air/` | the air's sums: the air between, the far haze's ring, the atmosphere's tables, the clouds' shadows as the shaders read them | World, LandPlan | R19 (6 files from `Sea/`) |
+| `Boat.Far` | `Scripts/Far/` | the far view: the world's shape and bend, the far islands' shapes, the air written each frame; its faces (`FarFaces`: the islands' seed and which are shown near, filled by the game; the water over the eye, handed in by the sea) | World, LandPlan, Air | R19 (10 files from `Sea/`; `PalmGroves` moved down to the islands' plan) |
+| `Boat.Sky` | `Scripts/Sky/` | the weather, the storms, the pace, the sky, the clouds, the fog, lightning; its face (`SkyFaces`: the sea's level, filled by the game); the far swell's sums (`Swells`, out of `SeaWaves`) | World, LandPlan, Air, Far; URP and the render pipelines' core | R19 (31 files from `Sea/`; `PaceSettings` sent by the network wrapped, no longer marked) |
+| `Boat.Sea` | `Scripts/Sea/` | the waves, the surface, surf, foam, the wake, spray, under the water, whirlpools; its faces (`SeaFaces`: the hulls, the crew who swim, the islands' seed and surf beds, filled by the game) | World, LandPlan, Air, Far, Sky; Burst, Collections, Mathematics | R19 (the land's four files and the sea's sound out of `Sea/`, its scene parts to `Editor/Parts/` and `Land/Editor/`) |
 | `Boat.MadeIslands` | `Scripts/MadeIslands/` | the island maker's islands handed to the plan, their growth, the nearest great city (hands itself to `HomeLane` as the game loads) | World, LandPlan, IslandMaker | R18 |
 | `Boat.CityLook` | `Scripts/City/Look/` | the city's look | World, IslandMaker | T111 |
 | `Boat.CityFaces` | `Scripts/City/Faces/` | the city's faces on the game | World, IslandMaker | T114 |
@@ -74,6 +80,9 @@ costs about 9 s in the Editor before and after; the gain is the compiler holding
 **R18 (the same line, a change and its undo):** in the chart (`Chart/ChartSpan.cs`) 3.41 s before the cut, 2.29 and 1.96 s
 after; in the islands' plan (`LandPlan/HillPath.cs`) 2.09 and 1.94 s after; in the player 2.84 to 3.29 s before, 2.50 to 2.61 s
 after.
+**R19 (the same line, a change and its undo):** in the sky (`Sky/Sky.cs`) 4.96 and 3.14 s before the cut, 2.06 and 1.74 s after;
+in the sea (`Sea/Spray.cs`) 2.54 and 2.56 s before, 1.65 and 1.88 s after; in the air (`Air/Atmosphere.cs`) 1.54 and 1.46 s after; in
+the far view (`Far/Reach.cs`) 1.61 and 1.73 s after; in the player 2.54 and 2.63 s before, 2.22 and 2.44 s after.
 
 ## Cutting a module into an assembly of its own (T111, T114: how the city was cut; the next follows it)
 
