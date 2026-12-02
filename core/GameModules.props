@@ -121,6 +121,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/BoneDoors.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/BoneFarmstead.cs"                  Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/BoneFurniture.cs"                  Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/BoneHamlet.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/BoneKit.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/BonePlay.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/BoneRooms.cs"                      Module="islandmaker" />

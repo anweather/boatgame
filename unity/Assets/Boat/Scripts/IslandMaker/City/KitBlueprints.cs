@@ -12,6 +12,7 @@ public static class KitBlueprints
         ["rib house"] = BoneKit.HouseFits,
         ["kelp hut"] = BoneKit.HutFits,
         [BoneFarmstead.Name] = BoneFarmstead.Fits,
+        [BoneHamlet.Name] = BoneFarmstead.Fits,
     };
 
     public static bool Has(string type) => type != null && Fits.ContainsKey(type);

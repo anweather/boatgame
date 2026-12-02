@@ -941,6 +941,13 @@ and the sailing word follows once in brackets.
   kale in rows, in four layouts each laid either hand (`BoneFarmstead`, `CityFarmsteads`). Not a village (several houses
   round a green) nor a fishing hamlet (kelp huts above a beach).
 
+**Fishing hamlet** (a hinterland's)
+: A few households on a beach of a great city's hinterland, one to every 60 ha of it, 400 m or more from the city
+  (`Hinterland`). The bone city's is made of the city's own pieces (C96, the user: "Yes, with a dugout"): three to five
+  kelp huts above its beach facing the sea, the fish landing walked out over the sand, kelp racks and a drying line, a
+  harpoon rack and a baleen chest by the landing's head, and the village's dugout canoe hauled up on vertebra rollers,
+  in four layouts each laid either hand (`BoneHamlet`, `CityHamlets`).
+
 **Grown land**
 : The land added round a great city's island so the city is about a tenth of it (C95, the user: "the island grows
   outward around the city" as one island): a broad rolling island of the same biome (on the giant, a bigger giant)
