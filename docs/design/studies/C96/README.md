@@ -124,8 +124,8 @@ half plot where a whole will not go) and walls every plot's edge with the bone c
 grey shingle knee high capped with whole vertebrae; the guide gives the city bone and shingle and no wood, and is silent
 on fields). What a plot does not fill is a grass margin. The open land's edge (pasture, gardens, the villages) is the
 cells smoothed over 1.6 cells, not their steps, and a garden is drawn as beds only in whole holdings. The ground is still
-coloured on its 4 m grid, so any colour edge keeps small teeth; the walls draw the fields' edges over them. Rik: 137 to
-some 160 plots, 48% of the farmland as fields, 867 edges, 22.9 km of wall; Mawas has no fields (its gardens' fences are
+coloured on its 4 m grid, so any colour edge keeps small teeth; the walls draw the fields' edges over them. Rik:
+48% of the farmland as fields, 867 edges, 22.9 km of wall; Mawas has no fields (its gardens' fences are
 the gardens' kind). Before and after from 300 m and 70 m: `fields-smooth.jpg`
 (`unity/Builds/pictures/C96/smooth/`).
 

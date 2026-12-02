@@ -339,6 +339,13 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   kelp huts, the fish landing, racks, a drying line, a harpoon rack, a baleen chest and the village's dugout hauled up,
   four layouts either hand), laid at Mawas's three hamlet places. C96 waits on the user's word on the village. F54 not
   taken (its report says part done). Build `unity/Builds/Boat-sail-to-city-2026-12-01e.zip`.
+- **The PC's batch of 2026-12-01f (on `integrate/core-waiting-2026-11-29`):** merged the Mac's F54 (far whitecaps flash
+  bright, then fade to lace) and F55 (a city's lamp posts lit, glows, a softer side light, one in three sleeping houses);
+  the horizon set fails on the same views as 12-01e, none new; two players at Mawas agree on every door. C96: the fields
+  are whole plots in straight rows walled with the bone city's field wall (Rik 22.9 km), gardens whole holdings, the open
+  land's edge smoothed; the village of the city's own pieces (four layouts either hand) laid at Rik's and Mawas's villages;
+  the hinterland's roads drawn. C96 waits on the user's word on the gardens' beds. Build
+  `unity/Builds/Boat-sail-to-city-2026-12-01f.zip`.
 - **Waiting to merge, on branches:** `task/F11-the-sky-from-the-sky` (the night sea no brighter than its sky: night mended,
   three views fail that passed; the user's to judge on the pictures); the world-design session's
   `origin/claude/boat-game-gameplay-loop-kdgtlr` (the loop and navigation prototypes, the economy's tasks K22 to K26 and
