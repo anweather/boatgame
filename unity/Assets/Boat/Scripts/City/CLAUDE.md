@@ -960,8 +960,12 @@ spine of tall ones (`BoneKit.Flight`: 0.3 m rise, 0.55 m tread, at most 18 steps
 turning back on a vertebra landing (`BoneKit.Landing`, 3 m deep) one lane (3.2 m) farther out, the steps shared evenly so
 the last flight ends at the foot's height; a rib arch over the first head, a fan and two bone bollards at the last foot,
 a rib rail on the outer side of any flight or landing more than 2 m over the ground. Four layouts are tried (along the
-face either way, or straight off the edge with the lanes to either side) and the best kept. Its collider: a ramp along
-each flight (28.6 degrees) and a floor under each landing (`CityBlocks.held`).
+face either way, or straight off the edge with the lanes to either side) and the best kept. The head stands at the drawn
+ground at the street's end where that lies under the plan's top (Perinen's was 0.9 m under). Its collider: a ramp along
+each flight (28.6 degrees, no kerbs: kerbs along a ramp stopped the walker at its head) and a floor under each landing,
+kerbed 1.1 m high round its edges but for a gap at each way in (`CityBlocks.held`). Walked in play (C91): Perinen's
+Mapatar Rib top to foot; Rik's Kame Rib not yet (the walker fell off or through its 20 m landing between two lanes far
+apart, cause not found).
 
 **When a stair fits (the rules the plan must meet; play lays only a stair that fits, `TerraceFlights.Way.Fits`):**
 

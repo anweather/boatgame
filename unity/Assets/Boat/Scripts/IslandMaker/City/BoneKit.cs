@@ -2201,14 +2201,51 @@ public static class BoneKit
 
     static void Stair(KitRecipe r) => FlightOf(r, true, true);
 
-    public static KitRecipe Flight(int steps, int seed, bool head, bool foot)
+    public static KitRecipe Flight(int steps, int seed, bool head, bool foot, int rail = 0)
     {
         var r = new KitRecipe(Id, "vertebra stair", BuildingRole.Street, false, StairWide, FlightDepth(steps), seed);
         FlightOf(r, head, foot);
+        if (rail != 0)
+        {
+            float x = rail < 0 ? RailIn : r.frontage - RailIn;
+            var feet = new System.Collections.Generic.List<Vector3>();
+            for (int k = 0; k < steps - 1; k += RailPostsEvery) feet.Add(new Vector3(x, k * StairRiser, (k + 0.5f) * StairTread));
+            feet.Add(new Vector3(x, (steps - 1) * StairRiser, (steps - 0.5f) * StairTread));
+            RibRail(r, feet);
+        }
         return r;
     }
 
-    public static KitRecipe Landing(float wide, float deep, int seed)
+    public static KitRecipe Landing(float wide, float deep, int seed, bool rail = false)
+    {
+        var r = LandingOf(wide, deep, seed);
+        if (rail)
+        {
+            var feet = new System.Collections.Generic.List<Vector3>();
+            int n = Mathf.Max(1, Mathf.RoundToInt((deep - RailIn * 2f) / 1.3f));
+            for (int i = 0; i <= n; i++) feet.Add(new Vector3(RailIn, LandingHigh - StairRiser, Mathf.Lerp(RailIn, deep - RailIn, i / (float)n)));
+            RibRail(r, feet);
+        }
+        return r;
+    }
+
+    public const float RailIn = 0.18f, StairRailHigh = 0.95f;
+    const int RailPostsEvery = 4;
+
+    static void RibRail(KitRecipe r, System.Collections.Generic.List<Vector3> feet)
+    {
+        for (int i = 0; i < feet.Count; i++)
+        {
+            float u = Seeded.Unit(r.seed, StairGrowth + 60 + i), high = StairRailHigh + StairRiser + (u - 0.5f) * 0.1f;
+            KitParts.Post(r, Rib, feet[i], high, 0.12f);
+            r.Begin(KitPart.Footing, Vertebra);
+            r.Add(SolidShape.Round, Vertebra, feet[i] + Vector3.up * (high + 0.06f), new Vector3(0.24f, 0.16f, 0.24f), Quaternion.identity);
+        }
+        for (int i = 1; i < feet.Count; i++)
+            KitParts.Beam(r, Rib, feet[i - 1] + Vector3.up * (StairRailHigh + StairRiser * 0.5f), feet[i] + Vector3.up * (StairRailHigh + StairRiser * 0.5f), 0.08f);
+    }
+
+    static KitRecipe LandingOf(float wide, float deep, int seed)
     {
         var r = new KitRecipe(Id, "stair landing", BuildingRole.Street, false, wide, deep, seed);
         r.Bones = BoneForm.AlongY;

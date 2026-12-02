@@ -1,4 +1,4 @@
-// The terrace stairs laid as a switchback down the face (C91): the steps shared evenly among flights of at most MostSteps, ending at the foot's height; down a cliff each flight runs along the face a lane farther out than the one above it, turning back on a landing at its foot, no tread under the ground, the arch at the first head and the fan at the last foot, the walker's way from the street down every flight to the foot; the same stair laid twice is the same; and every plan stair of the bone cities in play laid on its island's ground, said for each.
+// The terrace stairs laid as a switchback down the face (C91): the steps shared evenly among flights of at most MostSteps, ending at the foot's height; down a cliff each flight runs along the face a lane farther out than the one above it, turning back on a landing at its foot, no tread under the ground, a rib rail on the outer side of a flight or landing over 2 m above the ground, the arch at the first head and the fan at the last foot, the walker's way from the street down every flight to the foot; the same stair laid twice is the same; and every plan stair of the bone cities in play laid on its island's ground, said for each.
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
@@ -59,6 +59,24 @@ public class TerraceFlightsTests
     }
 
     [Test]
+    public void AFlightOrLandingHighOverTheGroundHasARibRailOnItsOuterSide()
+    {
+        var t = Cliff(out var ground);
+        var w = TerraceFlights.Lay(t, ground);
+        foreach (var f in w.flights)
+        {
+            if (f.rail == 0) continue;
+            var right = f.Turn * Vector3.right;
+            Assert.Greater(f.rail * right.x, 0f, "the rail on the side away from the face");
+            var r = BoneKit.Flight(f.steps, 1, f.head, f.foot, f.rail);
+            Assert.That(r.near.Any(x => x.look == "bone.rib" && Mathf.Abs(x.at.x - (f.rail > 0 ? r.frontage - BoneKit.RailIn : BoneKit.RailIn)) < 0.01f), "rib posts along that side");
+        }
+        Assert.That(w.flights.Skip(1).All(f => f.rail != 0), "the lower flights stand high over the ground below the cliff and are railed");
+        Assert.That(w.landings.Skip(1).All(l => l.rail), "and so are their landings");
+        Assert.Greater(BoneKit.Landing(4f, 3f, 1, true).near.Count(x => x.look == "bone.rib"), BoneKit.Landing(4f, 3f, 1).near.Count(x => x.look == "bone.rib"));
+    }
+
+    [Test]
     public void TheSameStairIsLaidTheSameTwice()
     {
         var t = Cliff(out var ground);
@@ -76,6 +94,27 @@ public class TerraceFlightsTests
         Assert.AreEqual(0f, foot.y, 0.01f, "the ramp meets the ground at the foot");
         Assert.AreEqual(f.Rise, head.y, 0.01f, "and the landing at the head");
         Assert.Less(Mathf.Atan2(f.Rise, f.Run) * Mathf.Rad2Deg, 30f);
+    }
+
+    [Test]
+    public void EachLandingIsWalledButWhereItJoinsTheStreetOrAFlight()
+    {
+        var t = Cliff(out var ground);
+        var w = TerraceFlights.Lay(t, ground);
+        foreach (var l in w.landings)
+        {
+            var kerbs = TerraceFlights.FloorOf(l).Skip(1).ToList();
+            Assert.GreaterOrEqual(kerbs.Count, 3, "kerbed round but where it is joined");
+            foreach (var (at, half) in l.open)
+                foreach (var (centre, size, turn) in kerbs)
+                {
+                    var c = l.Corner + l.Turn * centre;
+                    var reach = l.Turn * size;
+                    float r = Mathf.Max(Mathf.Abs(reach.x), Mathf.Abs(reach.z)) * 0.5f;
+                    Assert.Greater((new Vector2(c.x, c.z) - at).magnitude, half - r - 0.2f > 0f ? 0.5f : 0f, "no kerb across a way in");
+                }
+        }
+        Assert.AreEqual(1, TerraceFlights.RampOf(w.flights[0]).Count, "a ramp, no kerbs: a kerb along it stopped the walker at its head");
     }
 }
 
