@@ -26,7 +26,7 @@ public sealed class CityLook
 
 public static class CityLooks
 {
-    public const string Opening = "kit.opening", Window = "kit.window", Rope = "kit.rope", Cloth = "kit.cloth", SailLook = "kit.sail";
+    public const string Opening = "kit.opening", Window = "kit.window", Glow = "kit.glow", SmokeHole = "kit.smokehole", Rope = "kit.rope", Cloth = "kit.cloth", SailLook = "kit.sail";
     public const string WornPlank = "kit.wornplank", Tarred = "kit.tarred", FreshPlank = "kit.freshplank", Stone = "kit.stone";
     public static readonly string[] Shared = { Opening, Rope, Cloth, SailLook, WornPlank, Tarred, FreshPlank, Stone };
 

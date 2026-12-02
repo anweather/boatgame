@@ -475,6 +475,7 @@ public class CityScene : MonoBehaviour
             CityHouses.SignsLettered();
             Lamps = gameObject.AddComponent<CityLamps>();
             Lamps.Lay(root, Furniture.placed, GroundLocal, glow);
+            Lamps.LayPosts(root, Furniture.placed, GroundLocal, windows, farLights);
         });
         Add(2, Vector3.zero, LayFurniture, () => Smokes = Smoke());
         jobs.Sort((a, b) => a.phase != b.phase ? a.phase.CompareTo(b.phase) : a.far != b.far ? a.far.CompareTo(b.far) : a.order.CompareTo(b.order));

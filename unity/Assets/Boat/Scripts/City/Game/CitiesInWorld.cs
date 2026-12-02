@@ -61,14 +61,9 @@ public class CitiesInWorld : MonoBehaviour
 
     public const string SkylineOffFlag = "-no-skyline";
     static readonly int HourId = Shader.PropertyToID("_Hour"), DuskId = Shader.PropertyToID("_Dusk");
-    public const float SkylineLetGoPast = CitySkyline.From + 2000f, LightsComeOn = 0.25f;
+    public const float SkylineLetGoPast = CitySkyline.From + 2000f;
 
-    public static float LitAt(float hour)
-    {
-        float into = Mathf.Min(Mathf.Repeat(hour - CityLamps.LitFrom, 24f), Mathf.Repeat(CityLamps.LitUntil - hour, 24f));
-        bool lit = Mathf.Repeat(hour - CityLamps.LitFrom, 24f) < Mathf.Repeat(CityLamps.LitUntil - CityLamps.LitFrom, 24f);
-        return lit ? Mathf.Clamp01(into / LightsComeOn) : 0f;
-    }
+    public static float LitAt(float hour) => CityLamps.LitBy(hour);
 
     public string SkylineSaid { get; private set; } = "";
     public int Skylines { get; private set; }

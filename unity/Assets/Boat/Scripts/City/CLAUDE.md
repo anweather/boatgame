@@ -725,7 +725,7 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   handed, and faded out over the island across the hand-over band with the far shape. The plan is there from 12 km
   because `MadeIslands` plans a city's island with its coarse shape (`CityPlanOf`; before, only once made whole within
   5 km). Rik: 249 buildings, 1,496 triangles, 75 lights, 3 draws at night. `-no-skyline` leaves it out (before and
-  after). `CITY SKYLINE` in the log says what was made. The near city does not light its lamp posts yet.
+  after). `CITY SKYLINE` in the log says what was made. The near city lights its lamp posts (F55, below).
   Seen (Mac release build, seed 1, Rik, 2560x1440, toward home, noon and 18.6 h): the skyline from 10 km in, its
   lamps a dotted line at dusk, nothing at 12 km (shown 0 there by the rule); before and after the same at 2 km (the
   laid city), so no pop; the skyline adds 2 to 3 draws, about 3,000 triangles counted (the depth pass draws it too)
@@ -958,6 +958,33 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   1 km, the skyline a band of lights at 5 and 10 km (196 window points beside its lamps). A build at 2560x1440 at
   21:00 (`stand.mjs --hour 21`, one run each), off and on: the main street 31.2 and 31.1 ms, the sea 300 m off 36.6
   and 36.6, the market 22.3 and 22.2. Pictures `unity/Builds/pictures/F53/` (not in git).
+
+## Its lamp posts and glows at night (F55; the user, 2026-11-30 and 2026-12-01)
+
+- **The lamp posts** (the user: the near city lights its lamp posts, so the skyline's lights hand over to real ones):
+  `Scene/CityLamps.LayPosts` draws the flame of every lamp post the plan lays (Mawas: 74) in one mesh (`Boat/City
+  Windows`, added warm, faded out from `FadesFrom` 300 to `GoneBy` 500 m as the lit windows' panes are) and every lamp
+  post, inn lamp and inn fire a point where the skyline puts it (`Boat/Far Lights`, `CitySkyline.LightOver` over the
+  ground, its colour, fading in over the same 300 to 500 m), both lit by `CityLamps.LitBy` (the skyline's hours, on
+  over `ComesOnOver`; `CitiesInWorld.LitAt` is it). Only the `PostLights` (4) posts nearest the eye within
+  `PostLightWithin` (45 m) have a real light (`PostRange` 11 m), moved every `PostsEvery`. Two draws.
+- **The glows** (`KitRecipe.glows`, drawn by `CityWindowsShown` in the windows' mesh, so no new draw): a rib house's
+  kelp sides (`BoneKit.SidesLit`: thin panes just outside the lowest courses of its kelp, both sides, `SidesLow` 0.45
+  to `SidesTop` 2 m, clear of a side-on house's doors) at `CityWindows.SidesBright` of a window at their foot, fading up
+  them (`CityWindowsShown.SideWeight`); a kelp hut's smoke hole, a small cone over its point, at `HoleBright`. Lit by
+  `CityWindows.Glow`: someone awake, full; all asleep, `GlowAsleep` only in the third of houses whose windows keep
+  their embers (`EmbersKept`; the user, 2026-12-01: "One in three for all"), the rest dark, windows, sides and smoke
+  hole; nobody, dark. The side glow is `SidesBright` 0.07 (the user: "Softer"). While someone is awake in a hut within `WispsWithin` (150 m) a lit wisp rises from its smoke
+  hole: one particle system for the city, emitted by hand, `Boat/Smoke` with `_Glow` 1 (its colour unlit), warm at the
+  hole, dark above. Mawas: 319 buildings with windows or glows, 74 smoke holes, 20,980 triangles of glows.
+- `-no-night-lights` (`CityLamps.NightShown`, settable in play for pictures) leaves the posts dark and the glows and
+  wisps out; the windows stay (`-no-windows`).
+- Seen (Mac Editor, Mawas, the sky held fair and the hour held; `unity/Builds/pictures/F55/`, not in git, `sheet.png`):
+  the main street at 21:00 with its posts lit (2 of the 4 real lights in use there), a rib house side-on at 19:30
+  glowing softly up its kelp sides, a kelp hut at 19:30 (its point lit, its wisp rising) and at midnight (one of the two keeps a faint ember, the other dark; Mawas 113 buildings glowing at midnight,
+  295 before the one-in-three rule), and Mawas from the sea 1 km at 21:00 (the waterfront's posts a line of points), each with
+  `CityLamps.NightShown` on and off. Frame times in a build at 2560x1440, 21:00 (`stand.mjs --hour 21
+  [--no-night-lights]`, one run each), off and on: the main street 32.2 and 32.6 ms, the sea 300 m off 37.1 and 37.2.
 
 ## Its frames and two players (C40, Mac builds)
 

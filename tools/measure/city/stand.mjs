@@ -5,7 +5,7 @@ import path from 'node:path';
 import { startGame, stopGames } from '../../lib/machine.mjs';
 import { take } from '../../lib/lock.mjs';
 
-const usage = 'node tools/measure/city/stand.mjs <log file> [--size 2560x1440] [--hitches] [--doors] [--above <folder> [--above-at <name>@<dx>,<dz>;...]] [--at <theme>:<seed>] [--hour <h>] [--no-windows]';
+const usage = 'node tools/measure/city/stand.mjs <log file> [--size 2560x1440] [--hitches] [--doors] [--above <folder> [--above-at <name>@<dx>,<dz>;...]] [--at <theme>:<seed>] [--hour <h>] [--no-windows] [--no-night-lights]';
 const args = process.argv.slice(2);
 const doors = args.includes('--doors');
 if (!args[0] || args.includes('--help')) { console.log(usage); process.exit(args[0] ? 0 : 1); }
@@ -20,7 +20,7 @@ const above = flag('--above', '');
 const aboveAt = flag('--above-at', '');
 if (above) mkdirSync(path.resolve(above), { recursive: true });
 const done = doors ? /CITY DOORS FILM done/ : above ? /CITY ABOVE done/ : /CITY STAND done/;
-const child = startGame(['-city', ...(doors ? ['-city-doors-film'] : above ? ['-city-above', path.resolve(above), ...(aboveAt ? ['-city-above-at', aboveAt] : [])] : ['-city-stand']), '-city-weigh', ...(at ? ['-city-at', at] : []), ...(flag('--hour', '') ? ['-city-stand-hour', flag('--hour', '')] : []), ...(args.includes('--no-windows') ? ['-no-windows'] : []), '-logFile', log, '-screen-width', width, '-screen-height', height, '-screen-fullscreen', '0'], { saves: 'stand' });
+const child = startGame(['-city', ...(doors ? ['-city-doors-film'] : above ? ['-city-above', path.resolve(above), ...(aboveAt ? ['-city-above-at', aboveAt] : [])] : ['-city-stand']), '-city-weigh', ...(at ? ['-city-at', at] : []), ...(flag('--hour', '') ? ['-city-stand-hour', flag('--hour', '')] : []), ...(args.includes('--no-windows') ? ['-no-windows'] : []), ...(args.includes('--no-night-lights') ? ['-no-night-lights'] : []), '-logFile', log, '-screen-width', width, '-screen-height', height, '-screen-fullscreen', '0'], { saves: 'stand' });
 const began = Date.now();
 let text = '';
 while (Date.now() - began < 600000) {
