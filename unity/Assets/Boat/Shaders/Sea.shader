@@ -659,11 +659,14 @@ Shader "Boat/Sea"
                     float2 fuv = (input.local.zw - _SeaFoamRect.xy) * _SeaFoamRect.z;
                     float2 fe = min(fuv, 1.0 - fuv);
                     float within = saturate(min(fe.x, fe.y) * 12.0);
-                    float kept = SAMPLE_TEXTURE2D(_SeaFoamTex, sampler_LinearClamp, fuv).r;
+                    float2 keptAndFresh = SAMPLE_TEXTURE2D(_SeaFoamTex, sampler_LinearClamp, fuv).rg;
+                    float kept = keptAndFresh.x;
                     // (Thick foam far off is never one flat white: the bubbles still show in it.)
                     kept = min(kept, lerp(1.5, 0.72, saturate((input.surf.z - 15.0) / 70.0)));
                     float stays = saturate((kept * 1.5 - holes * 0.85) * gain) * saturate(kept * 5.0) * (1.0 - 0.3 * holes);
-                    stays = lerp(stays, smoothstep(0.02, 1.0, kept) * broken * 0.9, farOff);
+                    float breakingNow = smoothstep(0.05, 0.8, keptAndFresh.y) * broken * 0.9;
+                    float laceLeft = saturate((min(kept, 0.3) * 1.5 - Bubbles(laced, 1.0) * 0.85) * gain) * saturate(kept * 5.0) * (0.6 + 0.4 * broken);
+                    stays = lerp(stays, max(breakingNow, laceLeft * 0.8), farOff);
                     float streak = FoamStreaks(still, _SeaStreakA, _SeaStreakB);
                     stays = max(stays, _SeaFoamFold.z * saturate(kept * 3.0) * streak * streak * saturate(1.0 - holes * 1.2) * 0.8 * saturate((input.surf.z - 4.0) / 12.0) * saturate(2.0 - input.surf.z / 60.0));
                     // Beyond the square: where the surface is folding now, a little wider (for the patches

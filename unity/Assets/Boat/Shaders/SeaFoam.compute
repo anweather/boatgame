@@ -2,7 +2,9 @@
 // broken. Each frame, foam is laid wherever the surface folds over itself now (the wave bank's
 // Jacobian, as the sea's shader works it out from the waves its mesh draws there (SeaDisplace's sum, each wave's share in the
 // islands' lee worked out once a texel, and the waves the mesh does not draw there skipped), sharpened by the small waves' squeeze), and what was
-// there fades. So a whitecap leaves a patch that thins into lace behind the crest that made it.
+// there fades. So a whitecap leaves a patch that thins into lace behind the crest that made it. A second channel (g)
+// keeps how fresh the foam is: laid by the same folds, it fades in a second or two, so the sea's shader draws a far
+// whitecap bright only while it breaks and the old foam behind it as lace.
 //
 // The square is in the water's resting places, not where the waves have carried it: foam rides the
 // surface back and forth as the waves pass, as real foam does, and is carried only by its slow drift down the wind.
@@ -15,8 +17,8 @@ SAMPLER(sampler_LinearRepeat);
 #include "SeaWaves.hlsl"
 #include "FoamStreaks.hlsl"
 
-Texture2D<float> _Prev;
-RWTexture2D<float> _Next;
+Texture2D<float2> _Prev;
+RWTexture2D<float2> _Next;
 Texture2D<float4> _Small;      // the small waves' biggest square (a: the squeeze)
 
 float4 _Window;  // the square's corner from the sea mesh's place (x, z); a texel (m); texels a side
@@ -27,6 +29,7 @@ float4 _SeaStreakA;
 float4 _SeaStreakB;
 float4 _Streaking;
 float4 _Drift;
+float4 _Fresh;
 
 float FoldOf(float2 x0, float spacing)
 {
@@ -74,9 +77,10 @@ void Step(uint3 id : SV_DispatchThreadID)
     float spread = 0.04 * lerp(1.0, 0.25, _Streaking.x * onLine);
     int2 from = (int2)id.xy + (int2)_Moved.xy;
     int n = (int)_Window.w;
-    float old = 0.0;
+    float2 old = 0.0;
     if (from.x >= 1 && from.y >= 1 && from.x < n - 1 && from.y < n - 1)
         old = _Prev.SampleLevel(sampler_LinearClamp, (from + 0.5 - _Drift.xy) / n, 0) * (1.0 - 4.0 * spread) + spread * (_Prev[from + int2(1, 0)] + _Prev[from - int2(1, 0)] + _Prev[from + int2(0, 1)] + _Prev[from - int2(0, 1)]);
     float lasts = lerp(1.0, lerp(_Streaking.z, _Streaking.y, onLine), _Streaking.x);
-    _Next[id.xy] = min(old * pow(abs(_Foaming.w), lasts) + fold * _Foaming.z, 1.5);
+    float laid = fold * _Foaming.z;
+    _Next[id.xy] = float2(min(old.x * pow(abs(_Foaming.w), lasts) + laid, 1.5), min(old.y * _Fresh.x + laid, 1.0));
 }

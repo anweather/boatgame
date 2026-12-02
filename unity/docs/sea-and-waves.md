@@ -91,7 +91,15 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
     the islands' lee once a texel (`shares[14]`, before the loop) and skips the waves the mesh does not draw there; the
     foam it lays is the same. 1024 x 1024 on the M2 Pro in the Editor's Play mode, a step: 1.45 ms before F43, 2.41 ms
     with F43, 1.28 ms now. The storms' swell lee is 0.17 ms of it, the islands' lee and bends 0.2 ms.
-  - **The far round blobs from a high eye (F43, F54, not yet changed):** in the survey's views (wind about 1.8, a 2 m
+  - **Fresh foam, far whitecaps bright then lace (F54, Andrew's "bright, then fade to lace"):** the foam's square is
+    `RGHalf` (8 MB for the two, from 4 MB): r the kept foam as before, g how fresh it is, laid by the same folds
+    (capped at 1) and falling to a third in `freshFor` (1.2 s). In the far look (`farOff`, 20 to 80 m and beyond) the
+    sea's shader draws the fresh share bright (`breakingNow`, as the old smooth cover) and the kept foam only as lace
+    (`laceLeft`: the kept foam capped at 0.3 against `Bubbles` at its nearest size, so strings and holes 2 to 11 m
+    across). So a whitecap seen from a high eye flashes white while it breaks and is thin lace a second or two later,
+    not a flat disc for seconds. The near look (under 20 m) is unchanged. Same GPU time: 1.31 ms a step on the M2 Pro
+    before and after (the F54 tip read 1.28 ms in an earlier run).
+  - **The far round blobs from a high eye (F43, F54; drawn as above since):** in the survey's views (wind about 1.8, a 2 m
     swell, the eye 88 m up) they are this kept foam: level 2's whitecaps, laid only within about 60 m of the eye (where
     the mesh under a high eye still draws waves of 4 to 16 m that fold; further out it draws none short enough), each
     patch 20 to 80 m2 held at 0.7 to 1.5 for some seconds and drawn with the far look (smooth cover, `farOff`), so a
