@@ -5,14 +5,14 @@
 var foam = SeaFoam.Instance;
 if (foam == null || foam.Texture == null) return "no foam (Play mode?)";
 var rt = foam.Texture;
-var tex = new UnityEngine.Texture2D(rt.width, rt.height, UnityEngine.TextureFormat.RHalf, false, true);
+var tex = new UnityEngine.Texture2D(rt.width, rt.height, UnityEngine.TextureFormat.RGHalf, false, true);
 var was = UnityEngine.RenderTexture.active;
 UnityEngine.RenderTexture.active = rt;
 tex.ReadPixels(new UnityEngine.Rect(0, 0, rt.width, rt.height), 0, 0);
 UnityEngine.RenderTexture.active = was;
 var px = tex.GetPixelData<ushort>(0);
-double mean = 0.0; int thick = 0, thin = 0;
-for (int i = 0; i < px.Length; i++)
+double mean = 0.0; int thick = 0, thin = 0, texels = px.Length / 2;
+for (int i = 0; i < px.Length; i += 2)
 {
     float v = UnityEngine.Mathf.HalfToFloat(px[i]);
     mean += v;
@@ -21,4 +21,4 @@ for (int i = 0; i < px.Length; i++)
 }
 UnityEngine.Object.Destroy(tex);
 var w = Sea.Instance.weather;
-return $"wind {w.windStrength:0.0} ({w.WindSpeed:0} m/s), sea {Sea.Instance.Waves.SignificantHeight:0.0} m, folds under {foam.FoldAt(w.windStrength):0.00}: thick {100.0 * thick / px.Length:0.0}%, thin or more {100.0 * thin / px.Length:0.0}%, mean {mean / px.Length:0.000}";
+return $"wind {w.windStrength:0.0} ({w.WindSpeed:0} m/s), sea {Sea.Instance.Waves.SignificantHeight:0.0} m, folds under {foam.FoldAt(w.windStrength):0.00}: thick {100.0 * thick / texels:0.0}%, thin or more {100.0 * thin / texels:0.0}%, mean {mean / texels:0.000}";

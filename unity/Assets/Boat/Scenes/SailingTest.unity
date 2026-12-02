@@ -2994,6 +2994,7 @@ MonoBehaviour:
   texel: 0.5
   life: 9
   rate: 5
+  freshFor: 1.2
   breaksUnder:
   - 0.15
   - 0.5

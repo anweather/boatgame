@@ -87,6 +87,24 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
     square folded every wave down to 1 m everywhere, so foam lay 100 to 256 m off on waves not drawn there.
     Measured at wind 4 (foam square's mean thin share): 0 to 50 m 10% before and after, 50 to 100 m 11% to 2%,
     100 to 256 m 10 to 16% to none.
+  - **The foam's kernel, cheaper (F54):** it sums the waves as `SeaDisplace` does (F43) but works each wave's share in
+    the islands' lee once a texel (`shares[14]`, before the loop) and skips the waves the mesh does not draw there; the
+    foam it lays is the same. 1024 x 1024 on the M2 Pro in the Editor's Play mode, a step: 1.45 ms before F43, 2.41 ms
+    with F43, 1.28 ms now. The storms' swell lee is 0.17 ms of it, the islands' lee and bends 0.2 ms.
+  - **Fresh foam, far whitecaps bright then lace (F54, Andrew's "bright, then fade to lace"):** the foam's square is
+    `RGHalf` (8 MB for the two, from 4 MB): r the kept foam as before, g how fresh it is, laid by the same folds
+    (capped at 1) and falling to a third in `freshFor` (1.2 s). In the far look (`farOff`, 20 to 80 m and beyond) the
+    sea's shader draws the fresh share bright (`breakingNow`, as the old smooth cover) and the kept foam only as lace
+    (`laceLeft`: the kept foam capped at 0.3 against `Bubbles` at its nearest size, so strings and holes 2 to 11 m
+    across). So a whitecap seen from a high eye flashes white while it breaks and is thin lace a second or two later,
+    not a flat disc for seconds. The near look (under 20 m) is unchanged. Same GPU time: 1.31 ms a step on the M2 Pro
+    before and after (the F54 tip read 1.28 ms in an earlier run).
+  - **The far round blobs from a high eye (F43, F54; drawn as above since):** in the survey's views (wind about 1.8, a 2 m
+    swell, the eye 88 m up) they are this kept foam: level 2's whitecaps, laid only within about 60 m of the eye (where
+    the mesh under a high eye still draws waves of 4 to 16 m that fold; further out it draws none short enough), each
+    patch 20 to 80 m2 held at 0.7 to 1.5 for some seconds and drawn with the far look (smooth cover, `farOff`), so a
+    flat white disc. Laying by the deck's spacing everywhere made some 90 of them; the near look from a high eye made hard
+    white floes; the lumps sized by the footprint only mottled them.
   - **No grid in the far foam (F34):** from 20 m off to 80 m the foam is broken by `Lumps` (value noise, `GustNoise`, in two
     turned sizes laid 3.3 times bigger a step with distance, as the bubbles are) and a little of the 9 m ripple tile (0.4).
     Before, the ripple tile alone at 2.4 (with the 3.7 m tile and the 23 m pull) broke it, and its 9 m repeat showed as rows of
@@ -337,8 +355,8 @@ built yet** (below).
 - **Floating** (`SeaSampler`): the waves are packed with each tagged wave's share at the boat's first point
   (a hull's points are a few metres apart; the lee changes over hundreds).
 - **Drawn:** `_SeaWaveSetB[i].w` is the tag and `_SeaBend` (float4[6]) the islands (`Pack`); `SeaWaves.hlsl`'s
-  `SeaShare` is `Share` line for line, in `SeaDisplace` and `SeaLongSlope`. `SeaFoam.compute` sums the swell at
-  its full height (it barely folds anywhere: no foam to differ in the lee).
+  `SeaShare` is `Share` line for line, in `SeaDisplace` and `SeaLongSlope`. `SeaFoam.compute` takes the same shares
+  (F43), each worked out once a texel (F54).
 - **Not taken in:** `tools/measure/sea/float.cs` still sums the waves without the share (it checks the open sea).
 - `node tools/measure/sea/swell-lee.mjs [--seconds 60] [--pictures <folder>]` (Play mode): the sea's height as boats float on
   it, sampled at the open sea upswell, in the home island's lee and where the bent swell crosses beside it, with

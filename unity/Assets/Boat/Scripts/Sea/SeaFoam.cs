@@ -3,8 +3,10 @@ using UnityEngine;
 // Foam that stays (D12): a square of sea round the view that remembers where crests have broken
 // (SeaFoam.compute). Foam is laid where the surface folds over itself and fades over some tens of
 // seconds, so a whitecap leaves a patch that thins to lace behind the crest that made it; the harder
-// it blows, the sooner a crest breaks. The sea's shader whitens the water by it; beyond the square
-// it falls back on where the surface is folding now.
+// it blows, the sooner a crest breaks. A second channel (g) is how fresh the foam is, laid by the same
+// folds and gone in a second or two: far off, the sea's shader draws a whitecap bright only while it
+// breaks and its old foam as lace. The shader whitens the water by it; beyond the square it falls back
+// on where the surface is folding now.
 //
 // For looks only, on each machine (what is in the square depends on where the view has been). The
 // waves that make it are the same for everyone, so two crews see whitecaps on the same crests.
@@ -18,6 +20,8 @@ public class SeaFoam : MonoBehaviour
     public float life = 9f;
     [Tooltip("How fast a fold lays foam (a full fold fills a texel in 1 / this seconds).")]
     public float rate = 5f;
+    [Tooltip("How long foam stays fresh (s): its freshness falls to a third in this time once the crest stops breaking. Far off, fresh foam is drawn bright and old foam as lace.")]
+    public float freshFor = 1.2f;
     [Tooltip("Foam starts where the surface's Jacobian is under this, for each wind strength (0 to 6): set so that as much of the sea is white as in a real one (tools/measure/sea/foam.cs).")]
     public float[] breaksUnder = (float[])Breakers.BreaksUnder.Clone();
     [Tooltip("How far under that is a full fold.")]
@@ -38,7 +42,7 @@ public class SeaFoam : MonoBehaviour
 
     static readonly int PrevId = Shader.PropertyToID("_Prev"), NextId = Shader.PropertyToID("_Next"), SmallId = Shader.PropertyToID("_Small"),
         WindowId = Shader.PropertyToID("_Window"), MovedId = Shader.PropertyToID("_Moved"), FoamingId = Shader.PropertyToID("_Foaming"),
-        SmallAtId = Shader.PropertyToID("_SmallAt"), StreakingId = Shader.PropertyToID("_Streaking"), DriftId = Shader.PropertyToID("_Drift"),
+        SmallAtId = Shader.PropertyToID("_SmallAt"), StreakingId = Shader.PropertyToID("_Streaking"), DriftId = Shader.PropertyToID("_Drift"), FreshId = Shader.PropertyToID("_Fresh"),
         StreakAId = Shader.PropertyToID("_SeaStreakA"), StreakBId = Shader.PropertyToID("_SeaStreakB"), TexId = Shader.PropertyToID("_SeaFoamTex"), FoldId = Shader.PropertyToID("_SeaFoamFold"), RectId = Shader.PropertyToID("_SeaFoamRect");
 
     public static SeaFoam Instance { get; private set; }
@@ -66,7 +70,7 @@ public class SeaFoam : MonoBehaviour
 
     RenderTexture Make(string name)
     {
-        var t = new RenderTexture(size, size, 0, RenderTextureFormat.RHalf, RenderTextureReadWrite.Linear)
+        var t = new RenderTexture(size, size, 0, RenderTextureFormat.RGHalf, RenderTextureReadWrite.Linear)
         {
             name = name, enableRandomWrite = true, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave,
         };
@@ -106,6 +110,7 @@ public class SeaFoam : MonoBehaviour
         compute.SetVector(WindowId, new Vector4(corner.x, corner.y, texel, size));
         compute.SetVector(MovedId, new Vector4(movedX, movedZ, 0f, 0f));
         compute.SetVector(FoamingId, new Vector4(FoldAt(strength), foldWidth, rate * dt, Mathf.Pow(1f / 3f, dt / life)));
+        compute.SetVector(FreshId, new Vector4(Mathf.Pow(1f / 3f, dt / freshFor), 0f, 0f, 0f));
         compute.SetVector(StreakingId, new Vector4(Streaking(strength), 1f / streakLasts, offStreakFades, 0f));
         var downwind = sea.weather.windToward.normalized * (drift * sea.weather.WindSpeed * dt / texel);
         compute.SetVector(DriftId, new Vector4(downwind.x, downwind.y, 0f, 0f));
@@ -118,6 +123,7 @@ public class SeaFoam : MonoBehaviour
         compute.SetTexture(step, SmallId, square != null ? square : Texture2D.blackTexture);
         compute.SetTexture(step, PrevId, now);
         compute.SetTexture(step, NextId, next);
+        WetSand.BindSeaTextures(compute, step);
         compute.Dispatch(step, size / 8, size / 8, 1);
         (now, next) = (next, now);
 
