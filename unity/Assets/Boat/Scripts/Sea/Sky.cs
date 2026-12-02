@@ -306,6 +306,7 @@ public partial class Sky : MonoBehaviour
         nextRegion = 0f;
         bakeRow = -1;
         Apply();
+        Gust();
         EnvironmentAsPlayed();
     }
 
