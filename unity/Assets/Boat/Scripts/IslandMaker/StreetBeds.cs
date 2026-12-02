@@ -238,6 +238,7 @@ public sealed class StreetBeds
         var bedded = plan.streets.FindAll(s => Beds(plan, s));
         var before = bedded.ConvertAll(s => new List<Vector3>(s.way.points));
         plan.stairs.Clear();
+        plan.cutBack.Clear();
         foreach (var s in bedded)
             if (!s.island) AtTheTerraceEdge(plan, s, shape.beds);
         foreach (var s in bedded)
@@ -295,6 +296,7 @@ public sealed class StreetBeds
             for (int k = shape.beds.signs.Count - 1; k >= 0; k--) shape.beds.signs[k].at = shape.beds.signsAt[k];
             for (int k = shape.beds.landingsAt.Count - 1; k >= 0; k--) plan.quayLandings[shape.beds.landingsAt[k].index] = shape.beds.landingsAt[k].at;
             plan.stairs.Clear();
+            plan.cutBack.Clear();
         }
         shape.beds.Clear();
     }

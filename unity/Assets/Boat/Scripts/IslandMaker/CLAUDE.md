@@ -667,6 +667,19 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   the drop's top, its waterfront pieces past that taken off, its corner sign moved to its new end, and a **terrace stair**
   (`CityStair`, `CityPlan.stairs`: the street, the top and the foot) put in the plan for play to lay; `Undo(shape, plan)`
   gives all of it back. Play does not draw the stair yet. Woval's ground above a street 363 points to 44, Perinen's 81 to 0.
+  **Only where it comes down to land (C100, the user: "Fix the plan"):** once the plots are on their beds
+  (`StairsOnTheGroundAsLaid`, after `OnTheBeds`) a stair stays in `plan.stairs` only where it fits the ground as laid by
+  C91's rules (`TerraceStairFit`: its drop in flights of at most `MostSteps` 18 steps of `Riser` 0.3 m over `Tread` 0.55 m,
+  `Wide` 3 m, each a `Lane` 3.2 m farther out, as a switchback along the face either way or off the edge, a flight in the
+  nearest lane out to `OutMost` 30 m where no tread is more than `Buried` 0.15 m under the ground or `ProudMost` 6 m over it
+  and none stands on a building or another street; its foot `PastTheFoot` 1.5 m on from the last flight on land within
+  `FootOffMost` 1 m of its height; these are play's, `TerraceFlights` on C91, restated so the plan can hold them). A rib
+  with no such place is cut back at its terrace's edge as before and has no stair (`plan.cutBack`, `TerraceStairFit.Why`
+  says why; its corner sign and any quay landing moved to its end stay there). `TerraceStairFitTests`: every plan stair of
+  the five bone cities fits. Stairs that fit of all the plan laid, before and after: Rik 1 of 4 to 1 of 1 (Kame Rib;
+  Totaner, Nith and Ralis Ribs stand 8 to 13 m over their faces), Perinen 0 of 1 to 0 of 0 (Zenepal Rib, 6.6 m over its
+  face; C91 measured it fitting on an older plan), Woval 0 of 8 to 0 of 0 (all on sea cliffs), Mawas and Nelo none; the
+  homes the same (224, 292, 191, 296, 139). The `level` tool says the ribs cut back.
   **Plots on the beds (C89):** last in `CityLayouts.Lay` (`OnTheBeds`), a plot left on a cliff by a bed's cut is set down
   to its street's height: a **plot bed** (`StreetBeds.SetDown`), the ground under its building and `PlotRoom` round it cut
   level at the height of its street's bed before its door (no more than `Deepest` down, never up), banked at `Bank` beyond

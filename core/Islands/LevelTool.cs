@@ -201,7 +201,7 @@ public static class LevelTool
         var w = new StringWriter();
         w.WriteLine($"## {plan.name} (seed {seed}; places from its market at {plan.market.x:0}, {plan.market.y:0})");
         w.WriteLine($"beds: {now.shape.beds.Count} streets set level across, {now.plan.streets.Count(s => s.level)} of {now.plan.streets.Count}; ends brought to the street they meet: {now.shape.beds.All.Count(b => b.path.Where((q, k) => Mathf.Abs(q.y - b.before[k].y) > 1e-4f).Any())}, the most moved {now.shape.beds.All.SelectMany(b => b.path.Select((q, k) => Mathf.Abs(q.y - b.before[k].y))).DefaultIfEmpty(0f).Max():0.00} m");
-        w.WriteLine($"plots: {plan.setDown} set down to their street's height where a bed's cut left them on a cliff, {plan.offTheBeds} taken off; ribs ended at a terrace's edge with a stair down: {plan.stairs.Count} ({string.Join(", ", plan.stairs.Select(t => $"{t.street.name} {t.top.y:0.0} to {t.foot.y:0.0} m at {Where(plan, new Vector2(t.top.x, t.top.z))}"))})");
+        w.WriteLine($"plots: {plan.setDown} set down to their street's height where a bed's cut left them on a cliff, {plan.offTheBeds} taken off; ribs ended at a terrace's edge with a stair down: {plan.stairs.Count} ({string.Join(", ", plan.stairs.Select(t => $"{t.street.name} {t.top.y:0.0} to {t.foot.y:0.0} m at {Where(plan, new Vector2(t.top.x, t.top.z))}"))}); cut back with no stair, none fitting: {plan.cutBack.Count} ({string.Join(", ", plan.cutBack.Select(t => $"{t.street.name} {t.top.y:0.0} to {t.foot.y:0.0} m"))})");
         float cut = 0f, fill = 0f;
         foreach (var b in now.shape.beds.All)
         {

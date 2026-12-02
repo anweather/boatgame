@@ -199,6 +199,7 @@ public static class CityLayouts
         plan.offTheStreets = OffTheStreets(w);
         StreetBeds.Lay(shape, plan);
         OnTheBeds(w);
+        StairsOnTheGroundAsLaid(w);
         CityWalls.OnTheGroundAsLaid(shape, plan.wall);
         NoFrontWhollyOpen(w);
         if (System.Environment.GetEnvironmentVariable("DBG") != null) foreach (var st in plan.streets) if (st.rank == RoadRank.Major) System.Console.WriteLine($"DBG final {st.name} {End(st, true) - plan.market} -> {End(st, false) - plan.market}");
@@ -327,6 +328,15 @@ public static class CityLayouts
         {
             homes[k].type = poorType;
             homes[k].standing = Standing.Low;
+        }
+    }
+
+    static void StairsOnTheGroundAsLaid(CityWork w)
+    {
+        foreach (var t in TerraceStairFit.Unfit(w.plan, w.shape.Height))
+        {
+            w.plan.stairs.Remove(t);
+            w.plan.cutBack.Add(t);
         }
     }
 

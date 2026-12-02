@@ -144,7 +144,7 @@ public sealed class CityPlan
     public readonly List<CityQuarter> quarters = new();
     public readonly List<CityThing> furniture = new();
     public readonly List<CitySign> signs = new();
-    public readonly List<CityStair> stairs = new();
+    public readonly List<CityStair> stairs = new(), cutBack = new();
     public readonly List<Vector2> quayLandings = new();
     public CityWall wall;
     public CityJoins.Said joins;
