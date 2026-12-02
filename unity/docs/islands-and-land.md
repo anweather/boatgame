@@ -289,7 +289,7 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   `HorizonAway`, sqrt(2 h R), and `EyeOver`), from an eye no lower than `WorldShapes.LowestEye` (0.5 m, the shaders'
   `LowestEye`, held equal by `HorizonDipTests`); the sea's haze, the sky's fill and the far islands' clip ask it, and
   lint fails a second copy (`lib/dips.mjs`). `WorldShapes.Now` is
-  the one the pace's dial asks for, `worldRadiusKm` (the storms' settings, beside `swellStrength`): 2,000 km for a new game since F01 (the user:
+  the one the pace's dial asks for, `worldRadiusKm` (`WorldRadius.Km`, the sky's, among the storms' settings beside `swellStrength`; the pace hands it to `WorldShapes.Km` whenever its settings change, so the far view never reads the sky, R15): 2,000 km for a new game since F01 (the user:
   the horizon 1.5 km off "feels a little close"; from the deck, eye 2 m, it is 2.8 km off and a 10 m palm top shows from
   about 9 km, `WorldShapeTests`; a save keeps the radius it was made with, `SaveGameTests`); before it 600 km for
   a new game (B181, `WorldShapes.NewGameKm`: a 10 m island seen from the raft to about 5 km, so low islands are

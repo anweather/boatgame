@@ -66,7 +66,7 @@ public class ViewTaker : MonoBehaviour
         if (meter != null) meter.show = false;
         int detailWas = detailAsSet = Settings.Detail;
         float fovWas = Settings.Fov;
-        float kmWas = Pace.Settings[WorldShapes.RadiusKm];
+        float kmWas = Pace.Settings[global::WorldRadius.Km];
         Say($"{views.Count} views from {file}, {Screen.width}x{Screen.height} saved as {Width}x{Height}, {(Application.isEditor ? "the Editor" : "the build")}");
         float began = GameClock.Time;
         foreach (var v in views)
@@ -105,8 +105,8 @@ public class ViewTaker : MonoBehaviour
     static void WorldRadius(float km)
     {
         var wp = Pace.Settings;
-        if (wp[WorldShapes.RadiusKm] == km) return;
-        wp[WorldShapes.RadiusKm] = km;
+        if (wp[global::WorldRadius.Km] == km) return;
+        wp[global::WorldRadius.Km] = km;
         Pace.Change(wp);
     }
 

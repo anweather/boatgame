@@ -7,12 +7,15 @@ using UnityEngine;
 // sky. Where the player is, the weather sets the wind and the sea (driveSea), the light and the haze: sail
 // into a storm and you're in a gale. A reflection probe that sees only the sky puts the clouds in the water.
 [ExecuteAlways]
-public partial class Sky : MonoBehaviour
+public partial class Sky : MonoBehaviour, IAirMaker
 {
     /// <summary>The sky in the scene, if there is one.</summary>
     public static Sky Instance { get; private set; }
 
     public Material material;
+
+    Material IAirMaker.Skybox => material;
+
     public ComputeShader ambientCompute;
     public Light sun;
     public int seed = DefaultSeed;
@@ -273,6 +276,7 @@ public partial class Sky : MonoBehaviour
     void OnEnable()
     {
         Instance = this;
+        AirInPlay.Maker = this;
         if (material == null) return;
         if (shape == null) shape = Noise3D("Cloud shape", CloudNoise.ShapeSize, CloudNoise.Shape);
         if (detail == null) detail = Noise3D("Cloud detail", CloudNoise.DetailSize, CloudNoise.Detail);
@@ -316,8 +320,9 @@ public partial class Sky : MonoBehaviour
         UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering -= FlashOutOfProbe;
         UnityEngine.Rendering.RenderPipelineManager.endCameraRendering -= FlashBack;
         if (Instance == this) Instance = null;
+        if (ReferenceEquals(AirInPlay.Maker, this)) AirInPlay.Maker = null;
         Shader.SetGlobalVector(StormsRectId, Vector4.zero);
-        Shader.SetGlobalVector(ShadowRectId, Vector4.zero);
+        CloudShadowsShown.None();
         if (shadows != null) { shadows.Release(); DestroyImmediate(shadows); shadows = null; }
         if (shadowMaterial != null) { DestroyImmediate(shadowMaterial); shadowMaterial = null; }
         storms = null;
@@ -478,7 +483,7 @@ public partial class Sky : MonoBehaviour
         var warm = SunWarmth(playedWay.y);
         sun.color = (new Color(above.x * t.x * warm.x, above.y * t.y * warm.y, above.z * t.z * warm.z) * shadowWanted).gamma;
         sun.intensity = keptIntensity * adapt * Mathf.Lerp(1f, 0.3f, h.Dark) * Mathf.Lerp(1f, 0.7f, h.overcast) * Veiled(h) * Mathf.Lerp(1f, 0.4f, h.stratus) * SunThroughFog;
-        Shader.SetGlobalFloat(ShadowHereId, shadowWanted);
+        CloudShadowsShown.Here(shadowWanted);
     }
 
     void PutBack(UnityEngine.Rendering.ScriptableRenderContext context, Camera cam)
@@ -892,8 +897,6 @@ public partial class Sky : MonoBehaviour
     Material shadowMaterial;
     float shadowHere = 1f, shadowWanted = 1f;
     bool readingShadow;
-    static readonly int ShadowTexId = Shader.PropertyToID("_CloudShadowTex"), ShadowRectId = Shader.PropertyToID("_CloudShadowRect"),
-        ShadowHereId = Shader.PropertyToID("_CloudShadowHere");
 
     /// <summary>How much of the sun gets through the clouds to the view now (1 clear, toward 0.12 under thick cloud).</summary>
     public float SunThroughHere => shadowHere;
@@ -920,10 +923,9 @@ public partial class Sky : MonoBehaviour
             float texel = shadowSpan / shadowTexels;
             var corner = new Vector2(Mathf.Floor((at.x - shadowSpan * 0.5f) / texel) * texel, Mathf.Floor((at.y - shadowSpan * 0.5f) / texel) * texel);
             var rect = new Vector4(corner.x, corner.y, 1f / shadowSpan, shadowTexels);
-            shadowMaterial.SetVector(ShadowRectId, rect);
+            shadowMaterial.SetVector(CloudShadowsShown.RectId, rect);
             Graphics.Blit(null, shadows, shadowMaterial, 2);
-            Shader.SetGlobalTexture(ShadowTexId, shadows);
-            Shader.SetGlobalVector(ShadowRectId, rect);
+            CloudShadowsShown.Picture(shadows, rect);
             // The cloud over the view itself, read back from the picture's middle now and then.
             if (!readingShadow && SystemInfo.supportsAsyncGPUReadback)
             {
@@ -933,7 +935,7 @@ public partial class Sky : MonoBehaviour
             }
         }
         shadowHere = Mathf.Lerp(shadowHere, shadowWanted, 1f - Mathf.Exp(-GameClock.Step / 0.4f));
-        Shader.SetGlobalFloat(ShadowHereId, shadowHere);
+        CloudShadowsShown.Here(shadowHere);
     }
 
     System.Action<UnityEngine.Rendering.AsyncGPUReadbackRequest> shadowRead;

@@ -4,7 +4,7 @@
   </PropertyGroup>
   <Import Project="../Tests.props" />
   <ItemGroup>
-    <BoatModule Include="sea;world;landplan;far;sky" />
+    <BoatModule Include="sea;world;landplan;far;sky;air" />
     <BoatModule Include="look" Why="far's IslandFar.cs uses PalmGroves.cs" />
     <BoatModule Include="land" Why="landplan's BeachPlants.cs uses FootprintBook.cs" />
     <BoatModule Include="boats" Why="the test file WhirlpoolTests.cs uses ICrew.cs" />

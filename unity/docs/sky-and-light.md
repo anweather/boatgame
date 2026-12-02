@@ -77,7 +77,9 @@ shaders in `Assets/Boat/Shaders/`. The day and the night: D15,
   - `CloudShadow.hlsl`: the clouds' shadows on the sea and the land. `Sky`
     keeps a picture from above of how much sun gets through, traced by
     `CloudPass.shader`'s third pass, and dims the scene's sun by the cloud
-    over the view. Its 256 texels across 9 km (35 m each) are read with a
+    over the view; it hands the picture to `CloudShadowsShown` (the air's,
+    R15), the one writer of `_CloudShadowTex`, `_CloudShadowRect` and
+    `_CloudShadowHere`. Its 256 texels across 9 km (35 m each) are read with a
     cubic B-spline (four filtered taps, `CloudShadowRead`; the texels a side
     in `_CloudShadowRect.w`), so from high up a cloud's shadow is a soft blob,
     not a run of blurred squares (F33).
@@ -465,6 +467,11 @@ overhead). Where it is on:
 
 ## The air (B166)
 
+**Where the air's sums live (R15):** in the air's own module (`air` in `tools/work/modules.txt`, using only the world and
+the islands' plan; its core tests `core/Tests.Air`): `Air.cs`, `FarHaze.cs`, `Atmosphere.cs` and `AtmosphereTables.cs`,
+`AirShown.cs` and `CloudShadowsShown.cs` (the one writer of each of their globals), `Air.hlsl` and `CloudShadow.hlsl`. The
+sky makes the air and the far view writes it, each using the air's module; the far view asks the sky for nothing.
+
 One owner of the haze: `Air` (`Scripts/Sea/Air.cs`, plain C#, in the core; `AirTests`) is the air between the eye and
 what it sees, made once a frame by the sky (`Sky.AirHere`, at the end of `ShowFog`) from the weather where the camera
 is: the clear haze (`Air.Clear`, 0.0011, the scene's own), the weather's thickening (`Thickened`: up to 4 times in the
@@ -473,7 +480,8 @@ dark and in rain, its added haze halved since B242, `SeeFurther`), a fog bank's 
 water's own colour and density stand in for it (`Air.Under`, from `Underwater.Showing`, `Level`, `Density`).
 
 `AirInPlay` (added to the sky's object at run time, `[DefaultExecutionOrder(1000)]`, late in each frame, in and out of
-Play mode) is the only thing that writes it into the drawing: `_Air` (`Air.hlsl`, below), `RenderSettings.fogColor` (the
+Play mode) takes the air from its maker (`IAirMaker`, which the sky fills as it is enabled: the far view never names the sky,
+R15) and hands it to `AirShown`, the only thing that writes it into the drawing: `_Air` (`Air.hlsl`, below), `RenderSettings.fogColor` (the
 colour every shader greys toward) and `fogDensity` (URP's own fog, for the Lit things only), `_FogLook` and `_StormMurk` (the
 global and the skybox's). Nothing
 else sets them: before B166 three components wrote the fog's density each frame (the sky twice, the fog, the water,

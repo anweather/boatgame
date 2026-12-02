@@ -109,8 +109,8 @@ public class WorldShapeTests
     public void ANewGameIs2000KmAndASaveFromBeforeTheDialKeepsTheEarth()
     {
         Assert.AreEqual(2000f, WorldShapes.NewGameKm);
-        Assert.AreEqual(WorldShapes.NewGameKm, PaceSettings.Default[WorldShapes.RadiusKm]);
-        var shape = WorldShapes.Of(PaceSettings.Default);
+        Assert.AreEqual(WorldShapes.NewGameKm, PaceSettings.Default[WorldRadius.Km]);
+        var shape = WorldShapes.Of(PaceSettings.Default[WorldRadius.Km]);
         Assert.AreEqual(2000000f, shape.Radius);
         float horizon = shape.Horizon(2f), palm = Reach.OverHorizon(shape, 2f, 10f);
         TestContext.Out?.WriteLine($"a new game: from the deck (eye 2 m) the horizon {horizon:0} m off, a 10 m palm top first seen {palm:0} m off");
@@ -120,30 +120,30 @@ public class WorldShapeTests
         Assert.IsTrue(json.Contains("\"worldRadiusKm\""));
         var without = string.Join("\n", System.Array.FindAll(json.Split('\n'), l => !l.Contains("\"worldRadiusKm\"")));
         var read = PaceSettings.FromJson(without, PaceSettings.Default, out _);
-        Assert.AreEqual(WorldShapes.NewGameKm, read[WorldShapes.RadiusKm], "a pace.json from before the dial: a new game's");
+        Assert.AreEqual(WorldShapes.NewGameKm, read[WorldRadius.Km], "a pace.json from before the dial: a new game's");
         var format = new SaveJson();
         var save = new SaveGame { version = SaveGame.Version, pace = PaceSettings.Default.Record, weather = PaceSettings.Default.Kept() };
         string written = format.Write(save);
         var made = SaveGame.Parse(written, format, out _);
-        Assert.AreEqual(WorldShapes.NewGameKm, PaceSettings.Of(made.pace, made.weather)[WorldShapes.RadiusKm], "a new game's save keeps 2,000 km");
+        Assert.AreEqual(WorldShapes.NewGameKm, PaceSettings.Of(made.pace, made.weather)[WorldRadius.Km], "a new game's save keeps 2,000 km");
         var before = written.Replace("worldRadiusKm", "aSettingNotYetMade");
         Assert.IsFalse(before.Contains("worldRadiusKm"));
         var older = SaveGame.Parse(before, format, out string problem);
-        Assert.AreEqual(WorldShapes.EarthKm, PaceSettings.Of(older.pace, older.weather)[WorldShapes.RadiusKm], "a save from before the dial keeps the earth's: " + problem);
+        Assert.AreEqual(WorldShapes.EarthKm, PaceSettings.Of(older.pace, older.weather)[WorldRadius.Km], "a save from before the dial keeps the earth's: " + problem);
         var flat = PaceSettings.Default;
-        flat[WorldShapes.RadiusKm] = 0f;
-        Assert.AreEqual(0f, PaceSettings.FromJson(flat.ToJson(), PaceSettings.Default, out _)[WorldShapes.RadiusKm], "flat kept in pace.json");
-        Assert.AreEqual(0f, default(PaceSettings).WithKept(flat.Kept())[WorldShapes.RadiusKm], "flat kept in a save");
-        Assert.AreEqual(0f, flat.Fit()[WorldShapes.RadiusKm], "flat fits");
-        Assert.AreEqual(600f, PaceSettings.FromFlags(new[] { "-world-radius-km", "600" }, "-", PaceSettings.Default, out bool any)[WorldShapes.RadiusKm]);
+        flat[WorldRadius.Km] = 0f;
+        Assert.AreEqual(0f, PaceSettings.FromJson(flat.ToJson(), PaceSettings.Default, out _)[WorldRadius.Km], "flat kept in pace.json");
+        Assert.AreEqual(0f, default(PaceSettings).WithKept(flat.Kept())[WorldRadius.Km], "flat kept in a save");
+        Assert.AreEqual(0f, flat.Fit()[WorldRadius.Km], "flat fits");
+        Assert.AreEqual(600f, PaceSettings.FromFlags(new[] { "-world-radius-km", "600" }, "-", PaceSettings.Default, out bool any)[WorldRadius.Km]);
         Assert.IsTrue(any);
-        Assert.AreSame(WorldShapes.Flat, WorldShapes.Of(flat));
+        Assert.AreSame(WorldShapes.Flat, WorldShapes.Of(flat[WorldRadius.Km]));
     }
 
     [Test]
     public void TheDialStepsThroughTheRadiiToFlat()
     {
-        var s = WorldShapes.RadiusKm;
+        var s = WorldRadius.Km;
         Assert.AreEqual(4000f, s.Down(WorldShapes.EarthKm));
         Assert.AreEqual(20000f, s.Up(WorldShapes.EarthKm));
         Assert.AreEqual(0f, s.Down(0.5f));
@@ -154,5 +154,25 @@ public class WorldShapeTests
         Assert.AreEqual("world 6,371 km", string.Format(inv, s.shown, 6371f));
         Assert.AreEqual("world 0.5 km", string.Format(inv, s.shown, 0.5f));
         Assert.AreEqual("world flat", string.Format(inv, s.shown, 0f));
+    }
+
+    [Test]
+    public void ThePaceHandsItsRadiusToTheWorldsShape()
+    {
+        var was = Pace.Settings;
+        Assert.AreEqual(was[WorldRadius.Km], WorldShapes.Km);
+        var small = was;
+        small[WorldRadius.Km] = 600f;
+        try
+        {
+            Pace.Use(small);
+            Assert.AreEqual(600f, WorldShapes.Km);
+            Assert.AreEqual(600000f, WorldShapes.Now.Radius);
+        }
+        finally
+        {
+            Pace.Use(was);
+        }
+        Assert.AreEqual(was[WorldRadius.Km], WorldShapes.Km);
     }
 }

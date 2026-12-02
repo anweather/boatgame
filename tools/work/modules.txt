@@ -22,8 +22,11 @@
 #   landplan the islands' plan: where the islands, their paths, rocks, trees and plants are, as plain sums of the seed
 #            (the land's face: what the sea, the sky, the far field and the shapes may know of the land)
 #   save     the saved game as plain values and its stores, the loose things' and the flax's records in it
-#   far      the far field: the air between, the far haze, the world's shape and bend, the far islands' shapes, fog walls
-#   sky      the sky and the weather: the world's pace, the weather's plans, the storms, the calms, the fog, the wind, the sky's drawing
+#   air      the air's sums (R15): the air between the eye and what it sees, the far haze's ring, the atmosphere's tables, the
+#            clouds' shadows as the shaders read them, and the one writer of each into the drawing; using only world and landplan
+#   far      the far field: the world's shape and bend, the far islands' shapes, the air written each frame from what the sky makes
+#   sky      the sky and the weather: the world's pace, the weather's plans, the storms, the calms, the fog and its wall, the wind,
+#            the sky's drawing, the forest island's cap and rain seen from afar
 #   sea      the water: the waves' sums, the sea's mesh and drawing, foam, wake, spray, surf, the wet sand, under water
 #   look     the shapes and paints things are drawn with: palms, grass, plants, fish, birds
 #   land     the islands raised, their plants and rocks, the village, the things lying about and carried, the start
@@ -49,20 +52,21 @@ module talk     uses world goals
 module islandmaker uses world landplan
 module chart    uses world landplan goals
 module save     uses world
-module far      uses world landplan
-module sky      uses world landplan far
-module sea      uses world landplan sky far
-module look     uses world landplan sky far sea
-module land     uses world landplan save sky far sea look patches games
-module life     uses world landplan sky far sea look land patches
-module boats    uses world landplan save sky far sea look land patches
-module ship     uses world landplan save sky far sea look land boats patches
-module meteor   uses world landplan save sky far sea look land boats patches strike
-module city     uses world landplan save sky far sea look land islandmaker boats talk goals
-module player   uses world landplan save sky far sea look land life boats ship patches chart
-module sound    uses world landplan sky far sea land life boats ship player patches
-module net      uses world landplan save sky far sea look land life boats ship player sound patches chart meteor
-module menu     uses world landplan save sky far sea look land life boats ship player sound net patches chart city
+module air      uses world landplan
+module far      uses world landplan air
+module sky      uses world landplan air far
+module sea      uses world landplan sky air far
+module look     uses world landplan sky air far sea
+module land     uses world landplan save sky air far sea look patches games
+module life     uses world landplan sky air far sea look land patches
+module boats    uses world landplan save sky air far sea look land patches
+module ship     uses world landplan save sky air far sea look land boats patches
+module meteor   uses world landplan save sky air far sea look land boats patches strike
+module city     uses world landplan save sky air far sea look land islandmaker boats talk goals
+module player   uses world landplan save sky air far sea look land life boats ship patches chart
+module sound    uses world landplan sky air far sea land life boats ship player patches
+module net      uses world landplan save sky air far sea look land life boats ship player sound patches chart meteor
+module menu     uses world landplan save sky air far sea look land life boats ship player sound net patches chart city
 module measure  uses *
 module editor   uses *
 module tests    uses *
@@ -83,7 +87,7 @@ assembly Boat.LandPlan    Scripts/LandPlan/     landplan
 assembly Boat.Talk        Scripts/Talk/         talk
 assembly Boat.IslandMaker Scripts/IslandMaker/  islandmaker
 assembly Boat.Chart       Scripts/Chart/        chart
-assembly Boat.SeaSky      Scripts/Sea/          far sky sea
+assembly Boat.SeaSky      Scripts/Sea/          air far sky sea
 assembly Boat.MadeIslands Scripts/MadeIslands/  +Boat.World +Boat.LandPlan +Boat.IslandMaker
 assembly Boat.Look        Scripts/Look/         look
 assembly Boat.Land        Scripts/Land/         land
@@ -177,19 +181,22 @@ Scripts/Save/                      save
 Scripts/Sound/                     sound
 Scripts/Sound/SoundMeter.cs        measure
 Scripts/Sea/                       sea
-Scripts/Sea/Air.cs                 far
+Scripts/Sea/Air.cs                 air
+Scripts/Sea/AirShown.cs            air
 Scripts/Sea/AirInPlay.cs           far
-Scripts/Sea/Atmosphere.cs          sky
-Scripts/Sea/AtmosphereTables.cs    sky
+Scripts/Sea/IAirMaker.cs           far
+Scripts/Sea/Atmosphere.cs          air
+Scripts/Sea/AtmosphereTables.cs    air
 Scripts/Sea/Calm.cs                sky
 Scripts/Sea/CloudFeature.cs        sky
 Scripts/Sea/CloudNoise.cs          sky
-Scripts/Sea/FarHaze.cs             far
+Scripts/Sea/CloudShadowsShown.cs   air
+Scripts/Sea/FarHaze.cs             air
 Scripts/Sea/FarShapes.cs           far
 Scripts/Sea/FlatWorld.cs           far
 Scripts/Sea/Fog.cs                 sky
-Scripts/Sea/ForestBeacon.cs        far
-Scripts/Sea/ForestCap.cs           far
+Scripts/Sea/ForestBeacon.cs        sky
+Scripts/Sea/ForestCap.cs           sky
 Scripts/Sea/ForestFar.cs           far
 Scripts/Sea/ForestStand.cs         land
 Scripts/Sea/IWorldShape.cs         far
@@ -223,8 +230,9 @@ Scripts/Sea/WeatherKind.cs         sky
 Scripts/Sea/WeatherMapBlend.cs     sky
 Scripts/Sea/WindGusts.cs           sky
 Scripts/Sea/WindBelts.cs           sky
+Scripts/Sea/WorldRadius.cs         sky
 Scripts/Sea/WorldShapes.cs         far
-Shaders/Air.hlsl                   far
+Shaders/Air.hlsl                   air
 Shaders/Kit.shader                 land
 Shaders/ChartSheet.shader          player
 Shaders/KitPatches.hlsl            land
@@ -234,13 +242,13 @@ Shaders/PatchCells.compute         land
 Shaders/Bird.shader                look
 Shaders/Bolt.shader                sky
 Shaders/CloudPass.shader           sky
-Shaders/CloudShadow.hlsl           sky
+Shaders/CloudShadow.hlsl           air
 Shaders/FarCap.shader              far
 Shaders/FarIsland.shader           far
 Shaders/FarRain.shader             far
 Shaders/Fish.shader                look
 Shaders/Flame.shader               land
-Shaders/FogWall.shader             far
+Shaders/FogWall.shader             sky
 Shaders/Footprint.shader           land
 Shaders/ForestTree.shader          look
 Shaders/Grass.shader               look

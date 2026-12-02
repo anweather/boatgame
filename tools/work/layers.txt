@@ -60,6 +60,9 @@ Analyzers/                       shared
 
 Scripts/Sea/Air.cs               far
 Scripts/Sea/AirInPlay.cs         far
+Scripts/Sea/AirShown.cs          far
+Scripts/Sea/IAirMaker.cs         far
+Scripts/Sea/CloudShadowsShown.cs shared
 Scripts/Sea/Atmosphere.cs        sky
 Scripts/Sea/AtmosphereTables.cs  sky
 Scripts/World/ChanceBook.cs        shared
@@ -109,6 +112,7 @@ Scripts/Sea/WetSand.cs           middle
 Scripts/Sea/Whirlpools.cs        middle
 Scripts/Sea/WindLines.cs         near
 Scripts/Sea/WorldShapes.cs       far
+Scripts/Sea/WorldRadius.cs       shared
 Scripts/Sea/Calm.cs              shared
 Scripts/Sea/CalmWater.cs         shared
 Scripts/World/GameClock.cs       shared

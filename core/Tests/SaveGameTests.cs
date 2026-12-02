@@ -99,7 +99,7 @@ public class SaveGameTests
         p[Storms.StormMinutes] = 5f;
         p[Storms.SignMinutes] = 8f;
         p[Storms.QuietDays] = 0.5f;
-        p[WorldShapes.RadiusKm] = WorldShapes.EarthKm;
+        p[WorldRadius.Km] = WorldShapes.EarthKm;
         return p;
     }
 
@@ -319,7 +319,7 @@ public class SaveGameTests
         if (save.version < 7) save.loomSince = save.world;
         var pace = new PaceSettings { dayMinutes = save.pace.dayMinutes, startHour = save.pace.startHour, weatherPace = save.pace.weatherPace, weatherStart = save.pace.weatherStart }.WithKept(save.weather);
         if (save.version < 8) pace = PaceSettings.FromJson(PaceSettings.Inside(json, "pace"), pace, out _, true);
-        if (pace.KindGiven(Storms.Weather) && !json.Contains("worldRadiusKm")) pace[WorldShapes.RadiusKm] = WorldShapes.EarthKm;
+        if (pace.KindGiven(Storms.Weather) && !json.Contains("worldRadiusKm")) pace[WorldRadius.Km] = WorldShapes.EarthKm;
         save.pace = pace.Record;
         save.weather = pace.Kept();
         return save;
@@ -593,20 +593,20 @@ public class SaveGameTests
     public void ASaveMadeAt600KmLoadsAt600Km()
     {
         Assert.AreEqual(2000f, WorldShapes.NewGameKm, "a new game's world bends as one of 2,000 km (F01)");
-        Assert.AreEqual(WorldShapes.NewGameKm, PaceSettings.Default[WorldShapes.RadiusKm], "a new game's pace");
+        Assert.AreEqual(WorldShapes.NewGameKm, PaceSettings.Default[WorldRadius.Km], "a new game's pace");
         var store = new MemorySaveStore();
         var made = Expected(SaveGame.Version);
         var p = PaceOf(made);
-        p[WorldShapes.RadiusKm] = 600f;
+        p[WorldRadius.Km] = 600f;
         made.weather = p.Kept();
         SaveGame.Write(store, "save.json", made, Json);
         var read = SaveGame.Read(store, "save.json", Json, out string said);
         Assert.IsNull(said);
-        Assert.AreEqual(600f, PaceOf(read)[WorldShapes.RadiusKm], "the radius it was made with");
-        p[WorldShapes.RadiusKm] = WorldShapes.NewGameKm;
+        Assert.AreEqual(600f, PaceOf(read)[WorldRadius.Km], "the radius it was made with");
+        p[WorldRadius.Km] = WorldShapes.NewGameKm;
         made.weather = p.Kept();
         SaveGame.Write(store, "save.json", made, Json);
-        Assert.AreEqual(2000f, PaceOf(SaveGame.Read(store, "save.json", Json, out said))[WorldShapes.RadiusKm]);
+        Assert.AreEqual(2000f, PaceOf(SaveGame.Read(store, "save.json", Json, out said))[WorldRadius.Km]);
     }
     static float GroundAt(Vector2 at)
     {

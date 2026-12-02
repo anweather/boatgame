@@ -34,6 +34,7 @@
     <Compile Include="$(Game)Sea/SphereWorld.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/FlatWorld.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/WorldShapes.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sea/WorldRadius.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/PaceSettings.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/PaceRecord.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/WeatherKind.cs" Link="Game/%(Filename)%(Extension)" />

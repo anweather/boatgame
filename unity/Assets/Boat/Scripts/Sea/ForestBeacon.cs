@@ -69,8 +69,8 @@ public class ForestBeacon : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("ForestBeacon.Update");
-        var islands = Islands.Instance;
-        madeFor = islands != null ? islands.seed : 1;
+        int islands = IslandPlan.FocusSeed;
+        madeFor = islands != IslandPlan.AnySeed ? islands : 1;
         var cam = Camera.main;
         if (cam == null) return;
         var plan = IslandPlan.Forest(madeFor);

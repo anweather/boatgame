@@ -14,6 +14,7 @@ assembly Boat.LandPlan    Scripts/LandPlan/     landplan
 assembly Boat.Talk        Scripts/Talk/         talk
 assembly Boat.IslandMaker Scripts/IslandMaker/  islandmaker
 assembly Boat.Chart       Scripts/Chart/        chart
+assembly Boat.Air         Scripts/Air/          air
 assembly Boat.Far         Scripts/Far/          far
 assembly Boat.Sky         Scripts/Sky/          sky
 assembly Boat.Sea         Scripts/Sea/          sea

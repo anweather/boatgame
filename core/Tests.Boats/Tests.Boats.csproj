@@ -5,7 +5,7 @@
   </PropertyGroup>
   <Import Project="../Tests.props" />
   <ItemGroup>
-    <BoatModule Include="boats;world;landplan;far;sky;sea;look;land" />
+    <BoatModule Include="boats;world;landplan;far;sky;sea;look;land;air" />
     <BoatModule Include="player" Why="the test file HullWindTests.cs uses QuickRun.cs" />
     <BoatModule Include="patches" />
     <BoatModule Include="strike" Why="the test file MeteorHolesTests.cs strikes the ship's real patches with StrikeRules.cs" />

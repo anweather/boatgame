@@ -18,6 +18,7 @@ detail is in `docs/` beside this file until it is split into subfolders
 | | the game clock | `docs/game-clock.md` |
 | | the weather, the storms, the pace, the weather ahead, lightning | `docs/weather-and-storms.md` |
 | | the sky, the clouds, the day and the night | `docs/sky-and-light.md` |
+| | the air's sums, a module of their own (`air`, R15): the air between, the far haze's ring, the atmosphere's tables, the clouds' shadows as the shaders read them; the sky and the far view both use it, neither the other's back | `docs/sky-and-light.md` "The air" |
 | | the islands' plan and building | `docs/islands-and-land.md` |
 | `Scripts/LandPlan/` | the islands' plan as plain sums of the seed: where the islands, paths, rocks, trees and plants are, the ground's layers, the palms, sand or grass, the weather's drift, the home lane; an assembly of its own, `Boat.LandPlan` (R18) | `docs/islands-and-land.md` |
 | `Scripts/Land/` | the village, its dock posts | `docs/islands-and-land.md` |

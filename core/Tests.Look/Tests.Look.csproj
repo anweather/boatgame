@@ -4,7 +4,7 @@
   </PropertyGroup>
   <Import Project="../Tests.props" />
   <ItemGroup>
-    <BoatModule Include="look;world;landplan;far;sky;sea" />
+    <BoatModule Include="look;world;landplan;far;sky;sea;air" />
     <BoatModule Include="islandmaker" Why="landplan's HomeLane.cs uses NearestCity.cs, which registers itself with it (INearestCity)" />
   </ItemGroup>
 </Project>

@@ -36,6 +36,7 @@
 | Map, lint and ratchet | In |
 | Scene from parts, island in steps, player in parts | Merged |
 | Sounds, settings, clock, crew, network port | Merged |
+| The air's sums in a module of their own | In (R15): `air` (the air, the far haze's ring, the atmosphere's tables, the clouds' shadows, `Air.hlsl`, `CloudShadow.hlsl`), using only the world and the islands' plan; the far view no longer reaches into the sky (12 reaches to 0) and the two are no longer a loop; its tests in `core/Tests.Air` |
 | Sky stops pushing weather into everyone | In (R04): the sea, the birds and the thunder read the sky's weather here and now; 9 of the sky's 19 reaches out are left, all into the sea |
 | Two-player tests register themselves | Blocked: the two players stop agreeing |
 | A scene per module | In progress on the Mac |

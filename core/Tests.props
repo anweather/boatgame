@@ -70,9 +70,9 @@
     <BoatTest Include="$(CoreTests)PassageTests.cs" Project="measure" />
     <BoatTest Include="$(CoreTests)PassageStudyTests.cs" Project="player" />
     <BoatTest Include="$(CoreTests)SaveGameTests.cs" Project="save" />
-    <BoatTest Include="$(EditorTests)AirTests.cs" Project="far" />
-    <BoatTest Include="$(CoreTests)FarHazeTests.cs" Project="far" />
-    <BoatTest Include="$(EditorTests)ForestCapTests.cs" Project="far" />
+    <BoatTest Include="$(EditorTests)AirTests.cs" Project="air" />
+    <BoatTest Include="$(CoreTests)FarHazeTests.cs" Project="air" />
+    <BoatTest Include="$(EditorTests)ForestCapTests.cs" Project="sky" />
     <BoatTest Include="$(EditorTests)ForestFarTests.cs" Project="far" />
     <BoatTest Include="$(CoreTests)HorizonDipTests.cs" Project="far" />
     <BoatTest Include="$(EditorTests)IslandFarTests.cs" Project="far" />

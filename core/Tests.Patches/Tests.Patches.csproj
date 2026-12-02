@@ -14,5 +14,6 @@
     <BoatModule Include="look" Why="land's ThatchShape.cs uses ForestShapes.cs" />
     <BoatModule Include="land" Why="the test file PatchCutTests.cs uses HutPlan.cs" />
     <BoatModule Include="boats" Why="the test file PatchCutTests.cs uses BoatPatches.cs" />
+    <BoatModule Include="air" Why="sky's WeatherHereNow.cs uses Air.cs" />
   </ItemGroup>
 </Project>

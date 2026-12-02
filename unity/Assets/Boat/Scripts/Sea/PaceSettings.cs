@@ -185,7 +185,7 @@ public struct PaceSettings : Unity.Netcode.INetworkSerializeByMemcpy, System.IEq
     public static PaceSettings Of(PaceRecord r, List<PaceRecord.Named> kept)
     {
         var p = new PaceSettings { dayMinutes = r.dayMinutes, startHour = r.startHour, weatherPace = r.weatherPace, weatherStart = r.weatherStart }.WithKept(kept);
-        if (p.KindGiven(Storms.Weather) && (kept == null || !kept.Exists(n => n.name == WorldShapes.RadiusKm.name))) p[WorldShapes.RadiusKm] = WorldShapes.EarthKm;
+        if (p.KindGiven(Storms.Weather) && (kept == null || !kept.Exists(n => n.name == WorldRadius.Km.name))) p[WorldRadius.Km] = WorldShapes.EarthKm;
         return p;
     }
 
@@ -311,7 +311,17 @@ public static partial class Pace
 {
     public const float TrackSpread = 0.5f, StormShare = 0f;
 
-    public static PaceSettings Settings { get; private set; } = PaceSettings.Default;
+    static PaceSettings settings = PaceSettings.Default;
+
+    public static PaceSettings Settings
+    {
+        get => settings;
+        private set
+        {
+            settings = value;
+            WorldShapes.Km = value[WorldRadius.Km];
+        }
+    }
 
     public static PaceSettings Mine { get; private set; } = PaceSettings.Default;
 
