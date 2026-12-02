@@ -327,7 +327,25 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   grass or rye pasture where the biome's ground is not green (`Hinterland.Looks`, through `IMadeGround.Look(look,
   local)`); woods grown with trees (the biome's lone tree where it has no forest) and no tree in the farmland, gardens or
   pasture (`IslandGrowth`). `CityIslandsTests.TheBoneCitiesHinterlandsAreLaidOnTheirGround`,
-  `RiksWoodsAreGrownAndItsOpenGroundKeptClearOfTrees` (long). The land is
+  `RiksWoodsAreGrownAndItsOpenGroundKeptClearOfTrees` (long).
+  **Whole fields and holdings (C96, the user: "Smooth them first"):** the hinterland's field patches lay whole plots
+  in straight rows, kept in `Hinterland.plots` (`FieldPlot`, none over another, a half plot where a whole one will not
+  go, found by `PlotAt` on a 16 m grid; one `FieldPatch` with `plotted` stands for them all in `IslandShape.fields`) (`FieldPatch.Whole`, `Hinterland.Lays`: its middle inside the patch and its middle and four corners on the
+  farmland, so a field's edges are the plot's own straight lines, never the 8 m cells; no bend along its rows), its
+  hedge round all four sides, and the slope is not asked point by point (the farmland is already gentle); a garden is
+  drawn as beds only where its whole holding lies on the gardens (`Hinterland.WholeGarden`, holdings staggered row by
+  row, `HoldingCorner`). What a plot or holding does not fill is the biome's own ground, a grass margin.
+  **Its roads and villages:** `Hinterland.Lay` draws the roads to its places as the island's ways (`Way.laid`, nothing
+  cut; `Way.hinterland`, which the plan's own ground leaves out, `GroundAt(p, step, false)`, so planning again gives the
+  same plan), stopping `FarmsteadShort` short of a farmstead and `HamletShort` of a hamlet so their pieces stand off
+  them; and on a bone city's island a village at each of its village places (`Hinterland.villages`, `VillageLaid`):
+  `City/BoneVillage`'s plan turned to its road's last bearing (or the next of ten turns that puts more of it on firm
+  ground, `VillageLowest`, `VillageSteepest`), its spine and rib lanes laid as ways, its pieces dropped where the ground
+  is not firm, and no field, garden bed or tree inside it (`InAVillage`). `BoneVillageTests`.
+  The open land's edge (pasture, gardens, fields' margins and the villages, rye pasture where the biome is not green)
+  is the hinterland's cells smoothed over `OpenReach` cells (`OpenNear`), not their 8 m steps; the ground's 4 m grid still
+  draws any colour edge as small teeth, so a field's edge is drawn as a wall in play (`City/Look/CityFieldWalls`).
+  The land is
   filled outward from the city by the walk over land, ragged by a broad noise: a quarry and a mine first on the highest
   rough ground 150 m or more out, then the kind's own ground (bird cliffs on cliffs, salt pans on low flat ground, kelp
   wrack within 60 m of the sea), then gardens and fields (no steeper than 3 in 10), cap fields and pasture (1 in 2),

@@ -69,7 +69,7 @@ public static class CityHouses
             kitsOf[made.tiles.IndexOf(t)].Add(k);
             t.at += k.corner;
             t.kits++;
-            if (k.recipe.role == BuildingRole.Furniture && BoneWall.Part(k.recipe.type) == null) made.thinned += k.recipe.near.Count;
+            if (k.recipe.role == BuildingRole.Furniture && BoneWall.Part(k.recipe.type) == null && k.recipe.type != BoneFieldWall.Name) made.thinned += k.recipe.near.Count;
         }
         System.Threading.Tasks.Parallel.For(0, made.tiles.Count, i =>
         {
@@ -78,7 +78,7 @@ public static class CityHouses
             {
                 if (k.WalkedInto) t.walkedInto.Add(k.recipe, k.corner, k.turn, k.mirrored);
                 t.whole.Add(k.recipe, k.corner, k.turn, k.mirrored);
-                if (k.recipe.role == BuildingRole.Furniture && BoneWall.Part(k.recipe.type) == null) continue;
+                if (k.recipe.role == BuildingRole.Furniture && BoneWall.Part(k.recipe.type) == null && k.recipe.type != BoneFieldWall.Name) continue;
                 t.plain.Add(k.recipe, k.corner, k.turn, k.mirrored);
                 t.block.AddBlock(k.recipe, k.corner, k.turn, k.mirrored);
             }

@@ -154,6 +154,19 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   its kelp huts and fish landing as the city's plots, its racks, drying line, harpoon rack, baleen chest and dugout canoe
   (`BoneHamlet.DugoutKind`) as its fronts. `CITY hamlets:` in the lay's log; views `hamlet-1` to `hamlet-3`,
   `hamlet-1-near`. Mawas: 3 of 3 (10 huts, 3 landings, 18 pieces).
+- **Its villages (the user: "Yes, city pieces"):** `CityVillages.Lay`, after the hamlets, lays each village the island
+  maker laid (`Hinterland.villages`: `BoneVillage`'s plan, its spine and rib lanes already the island's ways): its rib
+  houses (each in its form, the village's hand) and kelp huts as the city's plots, its play things, the green's rib
+  fence, its midden and kelp racks as its fronts, none on a way but its own streets. `CITY villages:` in the lay's log;
+  views `village-1`, `village-2`, `village-1-near`. The hinterland's roads to the farmsteads, hamlets and villages are
+  drawn as the island's own ways are (worn paths and streets on the ground), and a farmstead now turns to its own road.
+  Its fields are whole plots in straight rows and its gardens whole holdings (`../IslandMaker/CLAUDE.md`); views
+  `fields-70m`, `fields-70m-2` (the edge of the fields, or of the gardens where there are none, about 380 m out).
+- **Its field walls (the user: "Smooth them first"):** `CityFieldWalls.Lay`, last of the hinterland, walls every edge
+  of its field plots once with `BoneFieldWall` (grey shingle heaped knee high, capped with whole vertebrae, in 2 m lengths
+  each on its own ground), broken at a way and round a farmstead, kept in the plain far level (`CityHouses`), so the
+  straight edges read from 300 m. `CITY field walls:` in the lay's log. Rik: 867 edges, 22.9 km of wall; Mawas has no
+  fields (its gardens' fences are the gardens' kind, next).
 - **One kind on the workbench:** `node tools/measure/city/kit.mjs <folder> bone --types farmstead --blueprints` (the
   four layouts and their mirrors; `KitBuildings.HinterlandKind`), `core/Islands kind bone farmstead --variants
   0,4,24,28 <folder>`; `BoneFarmsteadTests`.

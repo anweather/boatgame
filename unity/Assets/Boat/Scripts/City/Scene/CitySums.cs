@@ -16,6 +16,8 @@ public sealed class CitySums
     public Hinterland hinterland;
     public CityFarmsteads.Said farmsteads = new();
     public CityHamlets.Said hamlets = new();
+    public CityVillages.Said villages = new();
+    public CityFieldWalls.Said fieldWalls = new();
     public CityFurniture furniture;
     public CityHouses.Tiled houses;
     public List<CityHouses.SignAt> signs;
@@ -107,6 +109,8 @@ public sealed class CitySums
             hinterland = shape.hinterland ?? Hinterland.Plan(shape, new IslandSites { city = plan });
             farmsteads = CityFarmsteads.Lay(plan, hinterland.places, blocks, ground, sea, shape.ways);
             hamlets = CityHamlets.Lay(plan, hinterland.places, blocks, ground, sea, shape.ways);
+            villages = CityVillages.Lay(plan, hinterland, blocks, ground, sea, shape.ways);
+            fieldWalls = CityFieldWalls.Lay(plan, hinterland, blocks, ground, shape.ways);
         }
         Took(Farmsteads);
         Begin();

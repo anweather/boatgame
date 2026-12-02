@@ -307,6 +307,8 @@ public class CityScene : MonoBehaviour
         Debug.Log("CITY fronts: " + sums.frontsSaid);
         Debug.Log("CITY farmsteads: " + sums.farmsteads + (sums.hinterland != null ? ", of the hinterland's " + sums.hinterland.Count(HinterlandPlaceKind.Farmstead) : ", no hinterland") + "; " + string.Join(" ", sums.farmsteads.laid.ConvertAll(f => $"({f.at.x - Plan.market.x:0},{f.at.y - Plan.market.y:0}) from the market, layout {f.layout + 1}{(f.mirrored ? " mirrored" : "")}")));
         Debug.Log("CITY hamlets: " + sums.hamlets + (sums.hinterland != null ? ", of the hinterland's " + sums.hinterland.Count(HinterlandPlaceKind.Hamlet) : ", no hinterland") + "; " + string.Join(" ", sums.hamlets.laid.ConvertAll(f => $"({f.at.x - Plan.market.x:0},{f.at.y - Plan.market.y:0}) from the market, layout {f.layout + 1}{(f.mirrored ? " mirrored" : "")}, {f.huts} huts")));
+        Debug.Log("CITY villages: " + sums.villages + "; " + string.Join(" ", sums.villages.laid.ConvertAll(f => $"({f.at.x - Plan.market.x:0},{f.at.y - Plan.market.y:0}) from the market, layout {f.layout + 1}{(f.mirrored ? " mirrored" : "")}, {f.houses} homes")));
+        Debug.Log("CITY field walls: " + sums.fieldWalls);
         foreach (var kv in sums.cobbles) CityGround.Worked(kv.Key, kv.Value);
         int waitedToRise = 0;
         while (RaisedAt < 0f)

@@ -19,7 +19,7 @@ public sealed class Way
     public WayKind kind;
     public float halfWidth, grade;
     public int steps;
-    public bool laid;
+    public bool laid, hinterland;
     public readonly List<Vector3> points = new();
     Vector2 min, max;
     WaySegments segments;

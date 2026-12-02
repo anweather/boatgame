@@ -32,6 +32,48 @@ public sealed class HinterlandPlace
     public Way road;
 }
 
+public sealed class FieldPlot
+{
+    public Vector2 a, b, c, d;
+    public int crop;
+
+    public bool Holds(Vector2 p) => Side(a, b, p) >= 0f && Side(b, c, p) >= 0f && Side(c, d, p) >= 0f && Side(d, a, p) >= 0f || Side(a, b, p) <= 0f && Side(b, c, p) <= 0f && Side(c, d, p) <= 0f && Side(d, a, p) <= 0f;
+
+    static float Side(Vector2 from, Vector2 to, Vector2 p) => (to.x - from.x) * (p.y - from.y) - (to.y - from.y) * (p.x - from.x);
+
+    public float Edge(Vector2 p) => Mathf.Min(Mathf.Min(BoneVillage.Segment(p, a, b), BoneVillage.Segment(p, b, c)), Mathf.Min(BoneVillage.Segment(p, c, d), BoneVillage.Segment(p, d, a)));
+
+    public Vector2[] Corners => new[] { a, b, c, d };
+
+    public static bool Overlap(FieldPlot x, FieldPlot y)
+    {
+        var xs = x.Corners;
+        var ys = y.Corners;
+        foreach (var poly in new[] { xs, ys })
+            for (int k = 0; k < 4; k++)
+            {
+                var e = poly[(k + 1) % 4] - poly[k];
+                var axis = new Vector2(-e.y, e.x);
+                float xl = float.MaxValue, xh = float.MinValue, yl = float.MaxValue, yh = float.MinValue;
+                foreach (var v in xs) { float d = Vector2.Dot(v, axis); xl = Mathf.Min(xl, d); xh = Mathf.Max(xh, d); }
+                foreach (var v in ys) { float d = Vector2.Dot(v, axis); yl = Mathf.Min(yl, d); yh = Mathf.Max(yh, d); }
+                float slack = axis.magnitude * 0.05f;
+                if (xh <= yl + slack || yh <= xl + slack) return false;
+            }
+        return true;
+    }
+}
+
+public sealed class VillageLaid
+{
+    public Vector2 at, along, middle;
+    public float reach;
+    public int layout, seed, unfirm, onRoads;
+    public bool mirrored;
+    public readonly List<VillageThing> parts = new();
+    public readonly List<Way> ways = new();
+}
+
 public sealed class HinterlandShares
 {
     public string kind, why;
@@ -54,6 +96,7 @@ public sealed class Hinterland
     public HinterlandUse[] uses;
     public readonly Dictionary<HinterlandUse, float> areas = new();
     public readonly List<HinterlandPlace> places = new();
+    public readonly List<VillageLaid> villages = new();
     public float land, city;
 
     public float Hinter => land - city;
@@ -144,7 +187,7 @@ public sealed class Hinterland
             {
                 var p = h.At(i, j);
                 height[j * n + i] = shape.Height(p);
-                ground[j * n + i] = shape.GroundAt(p, Step * 0.5f);
+                ground[j * n + i] = shape.GroundAt(p, Step * 0.5f, false);
             }
         for (int j = 0; j < n; j++)
             for (int i = 0; i < n; i++)
@@ -380,33 +423,322 @@ public sealed class Hinterland
     public static readonly GroundLook[] BoneBeds = { new("beach rye beds", new Color(0.60f, 0.60f, 0.38f, 1f)), new("sea kale beds", new Color(0.42f, 0.51f, 0.37f, 1f)), new("dug earth", new Color(0.42f, 0.35f, 0.26f, 1f)) };
     public static readonly GroundLook[] Beds = { new("green beds", new Color(0.34f, 0.48f, 0.22f, 1f)), new("bean rows", new Color(0.42f, 0.52f, 0.26f, 1f)), new("dug earth", new Color(0.42f, 0.35f, 0.26f, 1f)) };
 
+    public const float VillageMargin = 22f, VillageLowest = 1.5f, VillageSteepest = 0.35f, GardenIn = 0.04f;
+    public const int VillageFrom = 9700;
+    public const float FarmsteadShort = BoneFarmstead.Deep * 0.5f + 2f, HamletShort = 24f, RoadFromVillage = 2f;
+
     public static Hinterland Lay(IslandShape shape, IslandSites sites)
     {
         var h = Plan(shape, sites);
         shape.hinterland = h;
+        if (sites.city != null && sites.city.theme != null && sites.city.theme.id == BoneVillage.City) h.Villages(shape, sites.city);
+        h.Roads(shape);
         shape.fields.Clear();
         h.Fields(shape);
         return h;
     }
 
+    void Roads(IslandShape shape)
+    {
+        foreach (var place in places)
+        {
+            if (place.road == null) continue;
+            float stop = place.kind == HinterlandPlaceKind.Farmstead ? FarmsteadShort : place.kind == HinterlandPlaceKind.Hamlet ? HamletShort : 0f;
+            var pts = place.road.points;
+            FromAVillage(shape, pts);
+            while (stop > 0f && pts.Count > 2 && (new Vector2(pts[pts.Count - 1].x, pts[pts.Count - 1].z) - place.at).magnitude < stop) pts.RemoveAt(pts.Count - 1);
+            place.road.Seal();
+            place.road.laid = true;
+            place.road.hinterland = true;
+            shape.ways.Add(place.road);
+        }
+        foreach (var v in villages)
+            foreach (var w in v.ways) shape.ways.Add(w);
+    }
+
+    void FromAVillage(IslandShape shape, List<Vector3> pts)
+    {
+        var first = new Vector2(pts[0].x, pts[0].z);
+        foreach (var v in villages)
+        {
+            if ((v.at - first).sqrMagnitude > RoadFromVillage * RoadFromVillage) continue;
+            float inside = v.reach - VillageMargin;
+            while (pts.Count > 2 && (new Vector2(pts[0].x, pts[0].z) - v.middle).magnitude < inside) pts.RemoveAt(0);
+            var from = new Vector2(pts[0].x, pts[0].z);
+            var join = v.at;
+            float best = float.MaxValue;
+            foreach (var w in v.ways)
+                for (int i = 1; i < w.points.Count; i++)
+                {
+                    var a = new Vector2(w.points[i - 1].x, w.points[i - 1].z);
+                    var ab = new Vector2(w.points[i].x, w.points[i].z) - a;
+                    float t = ab.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector2.Dot(from - a, ab) / ab.sqrMagnitude) : 0f;
+                    var q = a + ab * t;
+                    if ((q - from).sqrMagnitude < best)
+                    {
+                        best = (q - from).sqrMagnitude;
+                        join = q;
+                    }
+                }
+            pts.Insert(0, new Vector3(join.x, shape.Height(join), join.y));
+            return;
+        }
+    }
+
+    void Villages(IslandShape shape, CityPlan plan)
+    {
+        System.Func<Vector2, float> height = shape.Height;
+        foreach (var place in places)
+        {
+            if (place.kind != HinterlandPlaceKind.Village) continue;
+            int seed = Mathf.FloorToInt(Seeded.Unit(VillageFrom, Mathf.RoundToInt(place.at.x * 4f), Mathf.RoundToInt(place.at.y * 4f)) * 1e6f);
+            int layout = Mathf.FloorToInt(Seeded.Unit(seed, 1) * BoneVillage.Layouts) % BoneVillage.Layouts;
+            bool mirrored = Seeded.Unit(seed, 2) < 0.5f;
+            var along = Arriving(place);
+            VillageLaid best = null;
+            int most = -1;
+            for (int k = 0; k < BoneVillage.Layouts * 2 && most < int.MaxValue; k++)
+            {
+                int tryLayout = (layout + k / 2) % BoneVillage.Layouts;
+                bool tryHand = k % 2 == 0 ? mirrored : !mirrored;
+                foreach (float turn in new[] { 0f, 30f, -30f, 60f, -60f, 90f, -90f, 135f, -135f, 180f })
+                {
+                    float a = turn * Mathf.Deg2Rad;
+                    var dir = new Vector2(along.x * Mathf.Cos(a) - along.y * Mathf.Sin(a), along.x * Mathf.Sin(a) + along.y * Mathf.Cos(a));
+                    var v = Village(shape, plan, place, seed, tryLayout, tryHand, dir, out int good, out bool whole);
+                    if (whole)
+                    {
+                        best = v;
+                        most = int.MaxValue;
+                        break;
+                    }
+                    if (good > most)
+                    {
+                        most = good;
+                        best = v;
+                    }
+                }
+            }
+            if (best == null) continue;
+            best.unfirm = best.parts.RemoveAll(p => p.piece is VillagePiece.House or VillagePiece.Hut && !Firm(shape, p.at));
+            best.onRoads = best.parts.RemoveAll(p => OnARoad(p.at, Mathf.Max(p.frontage, p.depth) * 0.5f, place.at));
+            villages.Add(best);
+        }
+    }
+
+    static Vector2 Arriving(HinterlandPlace place)
+    {
+        var pts = place.road?.points;
+        if (pts != null && pts.Count >= 2)
+        {
+            var end = new Vector2(pts[pts.Count - 1].x, pts[pts.Count - 1].z);
+            for (int i = pts.Count - 2; i >= 0; i--)
+            {
+                var p = new Vector2(pts[i].x, pts[i].z);
+                if ((p - end).sqrMagnitude > 64f) return (end - p).normalized;
+            }
+        }
+        return place.at.sqrMagnitude > 1e-6f ? place.at.normalized : Vector2.up;
+    }
+
+    static bool Firm(IslandShape shape, Vector2 p)
+    {
+        float h = shape.Height(p);
+        if (h < VillageLowest) return false;
+        float gx = shape.Height(p + new Vector2(2f, 0f)) - shape.Height(p - new Vector2(2f, 0f));
+        float gz = shape.Height(p + new Vector2(0f, 2f)) - shape.Height(p - new Vector2(0f, 2f));
+        return Mathf.Sqrt(gx * gx + gz * gz) / 4f <= VillageSteepest;
+    }
+
+    VillageLaid Village(IslandShape shape, CityPlan plan, HinterlandPlace place, int seed, int layout, bool mirrored, Vector2 dir, out int good, out bool whole)
+    {
+        var side = new Vector2(dir.y, -dir.x) * (mirrored ? -1f : 1f);
+        Vector2 World(Vector2 local) => place.at + side * local.x + dir * local.y;
+        Vector2 Turned(Vector2 local) => (side * local.x + dir * local.y).normalized;
+        var wind = plan.wind.sqrMagnitude > 1e-6f ? plan.wind.normalized : Vector2.up;
+        var windLocal = new Vector2(Vector2.Dot(wind, side), Vector2.Dot(wind, dir));
+        var vp = BoneVillage.Plan(layout, seed, windLocal);
+        var v = new VillageLaid { at = place.at, along = dir, layout = layout, seed = seed, mirrored = mirrored };
+        good = 0;
+        int bad = 0;
+        var lo = new Vector2(float.MaxValue, float.MaxValue);
+        var hi = new Vector2(float.MinValue, float.MinValue);
+        foreach (var p in vp.parts)
+        {
+            var w = new VillageThing { piece = p.piece, at = World(p.at), front = Turned(p.front), frontage = p.frontage, depth = p.depth, form = p.form, thing = p.thing };
+            v.parts.Add(w);
+            bool home = w.piece is VillagePiece.House or VillagePiece.Hut;
+            if ((!home || Firm(shape, w.at)) && !OnARoad(w.at, Mathf.Max(w.frontage, w.depth) * 0.5f, place.at)) good += home ? 3 : 1;
+            else bad++;
+            lo = Vector2.Min(lo, w.at);
+            hi = Vector2.Max(hi, w.at);
+        }
+        foreach (var st in vp.streets)
+        {
+            var line = new List<Vector2>();
+            bool firm = true;
+            foreach (var q in st.points)
+            {
+                var p = World(q);
+                line.Add(p);
+                firm &= shape.Height(p) > VillageLowest;
+            }
+            var way = WayFinder.Along(shape.Height, line, st.spine ? WayKind.Street : WayKind.Path);
+            way.laid = true;
+            way.hinterland = true;
+            v.ways.Add(way);
+            if (firm) good += 2;
+            else bad++;
+        }
+        whole = bad == 0;
+        v.middle = (lo + hi) * 0.5f;
+        v.reach = (hi - lo).magnitude * 0.5f + VillageMargin;
+        return v;
+    }
+
+    bool OnARoad(Vector2 p, float reach, Vector2 village)
+    {
+        foreach (var place in places)
+        {
+            var pts = place.road?.points;
+            if (pts == null || (new Vector2(pts[0].x, pts[0].z) - village).sqrMagnitude < RoadFromVillage * RoadFromVillage) continue;
+            for (int i = 1; i < pts.Count; i++)
+                if (BoneVillage.Segment(p, new Vector2(pts[i - 1].x, pts[i - 1].z), new Vector2(pts[i].x, pts[i].z)) < place.road.halfWidth + reach + 0.5f) return true;
+        }
+        return false;
+    }
+
+    public bool InAVillage(Vector2 p)
+    {
+        foreach (var v in villages)
+            if ((p - v.middle).sqrMagnitude < v.reach * v.reach) return true;
+        return false;
+    }
+
     void Fields(IslandShape shape)
     {
         int seed = shape.recipe.seed;
+        var patches = new List<FieldPatch>();
         for (int c = 0; c < uses.Length; c++)
         {
             if (uses[c] != HinterlandUse.Farmland) continue;
             var p = At(c % cells, c / cells);
+            if (InAVillage(p)) continue;
             bool held = false;
-            foreach (var f in shape.fields)
+            foreach (var f in patches)
                 if ((f.at - p).sqrMagnitude < FieldCover * FieldCover)
                 {
                     held = true;
                     break;
                 }
             if (held) continue;
-            int k = shape.fields.Count;
-            shape.fields.Add(new FieldPatch { at = p, radius = FieldRadius, turn = Seeded.Plan(seed, 1300 + k) * Mathf.PI, seed = seed + 1301 + k * 7919, plotLong = Mathf.Lerp(34f, 64f, Seeded.Plan(seed, 1400 + k)), only = this });
+            int k = patches.Count;
+            patches.Add(new FieldPatch { at = p, radius = FieldRadius, turn = Seeded.Plan(seed, 1300 + k) * Mathf.PI, seed = seed + 1301 + k * 7919, plotLong = Mathf.Lerp(34f, 64f, Seeded.Plan(seed, 1400 + k)), only = this });
         }
+        plots.Clear();
+        var near = new Dictionary<long, List<int>>();
+        foreach (var f in patches)
+        {
+            float reach = f.radius * 1.35f;
+            int rows = Mathf.CeilToInt(reach / f.plotShort);
+            for (int row = -rows; row <= rows; row++)
+            {
+                var first = f.Cell(f.at + Turned(f, new Vector2(0f, (row + 0.5f) * f.plotShort)));
+                int columns = Mathf.CeilToInt((reach * 1.3f) / first.width);
+                for (int column = -columns; column <= columns; column++)
+                {
+                    var cell = new FieldPatch.PlotCell(row, column, first.width, first.slant, 0f, 0f);
+                    int crop = (int)(float)(Seeded.Grain(f.seed, column * 31 + 7, row) * 1000f);
+                    if (Lays(f, cell, 0f, 1f, crop, near)) continue;
+                    Lays(f, cell, 0f, 0.5f, crop, near);
+                    Lays(f, cell, 0.5f, 1f, (crop + 397) % 1000, near);
+                }
+            }
+        }
+        Index();
+        if (plots.Count > 0) shape.fields.Add(new FieldPatch { at = Vector2.zero, radius = 1e5f, only = this, plotted = true });
+    }
+
+    bool Lays(FieldPatch f, FieldPatch.PlotCell cell, float u0, float u1, int crop, Dictionary<long, List<int>> near)
+    {
+        var plot = new FieldPlot { a = f.Corner(cell, u0, 0f), b = f.Corner(cell, u1, 0f), c = f.Corner(cell, u1, 1f), d = f.Corner(cell, u0, 1f), crop = crop };
+        float i0 = Mathf.Lerp(u0, u1, FieldPatch.CornerIn), i1 = Mathf.Lerp(u0, u1, 1f - FieldPatch.CornerIn), mid = (u0 + u1) * 0.5f;
+        if (!f.Inside(f.Corner(cell, mid, 0.5f))) return false;
+        foreach (var (u, v) in new[] { (mid, 0.5f), (i0, FieldPatch.CornerIn), (i1, FieldPatch.CornerIn), (i0, 1f - FieldPatch.CornerIn), (i1, 1f - FieldPatch.CornerIn) })
+            if (UseAt(f.Corner(cell, u, v)) != HinterlandUse.Farmland) return false;
+        if (InAVillage(plot.a) || InAVillage(plot.b) || InAVillage(plot.c) || InAVillage(plot.d) || Overlaps(plot, near)) return false;
+        plots.Add(plot);
+        foreach (long key in Keys(plot)) (near.TryGetValue(key, out var l) ? l : near[key] = new List<int>()).Add(plots.Count - 1);
+        return true;
+    }
+
+    static Vector2 Turned(FieldPatch f, Vector2 q)
+    {
+        float c = Mathf.Cos(f.turn), s = Mathf.Sin(f.turn);
+        return new Vector2(q.x * c - q.y * s, q.x * s + q.y * c);
+    }
+
+    public const float PlotCell = 16f;
+    public readonly List<FieldPlot> plots = new();
+    public int[] plotStart, plotIndex;
+    public Vector2 plotOrigin;
+    public int plotAcross;
+
+    IEnumerable<long> Keys(FieldPlot p)
+    {
+        var lo = Vector2.Min(Vector2.Min(p.a, p.b), Vector2.Min(p.c, p.d));
+        var hi = Vector2.Max(Vector2.Max(p.a, p.b), Vector2.Max(p.c, p.d));
+        for (int j = Mathf.FloorToInt(lo.y / PlotCell); j <= Mathf.FloorToInt(hi.y / PlotCell); j++)
+            for (int i = Mathf.FloorToInt(lo.x / PlotCell); i <= Mathf.FloorToInt(hi.x / PlotCell); i++)
+                yield return ((long)i << 32) ^ (uint)j;
+    }
+
+    bool Overlaps(FieldPlot p, Dictionary<long, List<int>> near)
+    {
+        var seen = new HashSet<int>();
+        foreach (long key in Keys(p))
+            if (near.TryGetValue(key, out var l))
+                foreach (int k in l)
+                    if (seen.Add(k) && FieldPlot.Overlap(p, plots[k])) return true;
+        return false;
+    }
+
+    void Index()
+    {
+        plotOrigin = origin;
+        plotAcross = Mathf.CeilToInt(cells * Step / PlotCell) + 1;
+        int n = plotAcross * plotAcross;
+        var lists = new List<int>[n];
+        for (int k = 0; k < plots.Count; k++)
+        {
+            var p = plots[k];
+            var lo = Vector2.Min(Vector2.Min(p.a, p.b), Vector2.Min(p.c, p.d)) - plotOrigin;
+            var hi = Vector2.Max(Vector2.Max(p.a, p.b), Vector2.Max(p.c, p.d)) - plotOrigin;
+            for (int j = Mathf.Max(0, Mathf.FloorToInt(lo.y / PlotCell)); j <= Mathf.Min(plotAcross - 1, Mathf.FloorToInt(hi.y / PlotCell)); j++)
+                for (int i = Mathf.Max(0, Mathf.FloorToInt(lo.x / PlotCell)); i <= Mathf.Min(plotAcross - 1, Mathf.FloorToInt(hi.x / PlotCell)); i++)
+                    (lists[j * plotAcross + i] ??= new List<int>()).Add(k);
+        }
+        plotStart = new int[n + 1];
+        var all = new List<int>();
+        for (int c = 0; c < n; c++)
+        {
+            plotStart[c] = all.Count;
+            if (lists[c] != null) all.AddRange(lists[c]);
+        }
+        plotStart[n] = all.Count;
+        plotIndex = all.ToArray();
+    }
+
+    public int PlotAt(Vector2 p)
+    {
+        if (plotStart == null) return -1;
+        var q = p - plotOrigin;
+        int i = Mathf.FloorToInt(q.x / PlotCell), j = Mathf.FloorToInt(q.y / PlotCell);
+        if (i < 0 || j < 0 || i >= plotAcross || j >= plotAcross) return -1;
+        int c = j * plotAcross + i;
+        for (int k = plotStart[c]; k < plotStart[c + 1]; k++)
+            if (plots[plotIndex[k]].Holds(p)) return plotIndex[k];
+        return -1;
     }
 
     public HinterlandUse UseNear(Vector2 p) => UseAt(p + (new Vector2(Mathf.Sin(p.y * 0.11f + 2f * Mathf.Sin(p.x * 0.07f)), Mathf.Sin(p.x * 0.13f + 2f * Mathf.Sin(p.y * 0.05f))) + 0.6f * new Vector2(Mathf.Sin(p.y * 0.37f + p.x * 0.11f), Mathf.Sin(p.x * 0.41f - p.y * 0.09f))) * (Wobble / 1.6f));
@@ -423,39 +755,75 @@ public sealed class Hinterland
             return true;
         }
         if (g != IslandGround.Low && g != IslandGround.Mid && g != IslandGround.High) return false;
-        switch (UseNear(p))
+        bool village = InAVillage(p);
+        if (!village && WholeGarden(p, shape.recipe.seed, out int holding))
         {
-            case HinterlandUse.Gardens:
-            {
-                var beds = shares.kind == CityThemes.Bone ? BoneBeds : Beds;
-                float held = Garden(p, shape.recipe.seed) / 1000f;
-                colour = Color.Lerp(beds[0].colour, beds[1].colour, held / DugShare);
-                if (held > DugShare) colour = Color.Lerp(beds[1].colour, beds[2].colour, 0.6f);
-                return true;
-            }
-            case HinterlandUse.Pasture:
-                if (Green(biome.Look(g).colour)) return false;
-                colour = RyePasture.colour;
-                return true;
+            var beds = shares.kind == CityThemes.Bone ? BoneBeds : Beds;
+            float held = holding / 1000f;
+            colour = Color.Lerp(beds[0].colour, beds[1].colour, held / DugShare);
+            if (held > DugShare) colour = Color.Lerp(beds[1].colour, beds[2].colour, 0.6f);
+            return true;
         }
-        return false;
+        if (!village && !OpenNear(p)) return false;
+        if (Green(biome.Look(g).colour)) return false;
+        colour = RyePasture.colour;
+        return true;
+    }
+
+    public const float OpenReach = 1.6f;
+
+    public bool OpenNear(Vector2 p)
+    {
+        float fi = (p.x - origin.x) / Step, fj = (p.y - origin.y) / Step;
+        int ci = Mathf.FloorToInt(fi), cj = Mathf.FloorToInt(fj), r = Mathf.CeilToInt(OpenReach);
+        float open = 0f, all = 0f;
+        for (int j = cj - r + 1; j <= cj + r; j++)
+            for (int i = ci - r + 1; i <= ci + r; i++)
+            {
+                float d = Mathf.Sqrt((i - fi) * (i - fi) + (j - fj) * (j - fj));
+                if (d >= OpenReach) continue;
+                float w = 1f - IslandShape.Edge(0f, OpenReach, d);
+                all += w;
+                if (i >= 0 && j >= 0 && i < cells && j < cells && Tilled(uses[j * cells + i])) open += w;
+            }
+        return all > 0f && open > all * 0.5f;
     }
 
     public static bool Green(Color c) => c.g > c.r && c.g > c.b * 1.15f && c.g > 0.25f;
 
     public static int Garden(Vector2 p, int seed)
     {
-        float turn = Seeded.Plan(seed, 1500) * Mathf.PI, cs = Mathf.Cos(turn), sn = Mathf.Sin(turn);
-        var q = new Vector2(p.x * cs + p.y * sn, -p.x * sn + p.y * cs);
-        int row = Mathf.FloorToInt(q.y / GardenShort);
-        float along = q.x + Mathf.Sin(q.y * 0.02f + row) * 3f;
-        int column = Mathf.FloorToInt(along / GardenLong);
+        Holding(p, seed, out int column, out int row);
         return (int)(Seeded.Grain(seed + 1501, column, row) * 1000f);
     }
 
-    public bool Treed(Vector2 p) => UseNear(p) is HinterlandUse.Woods or HinterlandUse.Wild;
+    static void Holding(Vector2 p, int seed, out int column, out int row)
+    {
+        float turn = Seeded.Plan(seed, 1500) * Mathf.PI, cs = Mathf.Cos(turn), sn = Mathf.Sin(turn);
+        var q = new Vector2(p.x * cs + p.y * sn, -p.x * sn + p.y * cs);
+        row = Mathf.FloorToInt(q.y / GardenShort);
+        column = Mathf.FloorToInt((q.x + row * GardenLong * 0.37f) / GardenLong);
+    }
 
-    public bool Open(Vector2 p) => UseNear(p) is HinterlandUse.Farmland or HinterlandUse.Gardens or HinterlandUse.Pasture or HinterlandUse.CapFields or HinterlandUse.Pans;
+    public static Vector2 HoldingCorner(int column, int row, int seed, float u, float v)
+    {
+        float turn = Seeded.Plan(seed, 1500) * Mathf.PI, cs = Mathf.Cos(turn), sn = Mathf.Sin(turn);
+        float qy = (row + v) * GardenShort, qx = (column + u) * GardenLong - row * GardenLong * 0.37f;
+        return new Vector2(qx * cs - qy * sn, qx * sn + qy * cs);
+    }
+
+    public bool WholeGarden(Vector2 p, int seed, out int holding)
+    {
+        Holding(p, seed, out int column, out int row);
+        holding = (int)(Seeded.Grain(seed + 1501, column, row) * 1000f);
+        foreach (var (u, v) in new[] { (0.5f, 0.5f), (GardenIn, GardenIn), (1f - GardenIn, GardenIn), (GardenIn, 1f - GardenIn), (1f - GardenIn, 1f - GardenIn) })
+            if (UseAt(HoldingCorner(column, row, seed, u, v)) != HinterlandUse.Gardens) return false;
+        return true;
+    }
+
+    public bool Treed(Vector2 p) => (UseNear(p) is HinterlandUse.Woods or HinterlandUse.Wild) && !InAVillage(p);
+
+    public bool Open(Vector2 p) => (UseNear(p) is HinterlandUse.Farmland or HinterlandUse.Gardens or HinterlandUse.Pasture or HinterlandUse.CapFields or HinterlandUse.Pans) || InAVillage(p);
 
     public int Count(HinterlandPlaceKind kind)
     {

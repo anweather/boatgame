@@ -121,7 +121,7 @@ public static class KitBuildings
         return r;
     }
 
-    public static KitType HinterlandKind(string city, string type) => City(city) != BoneKit.City ? null : type == BoneFarmstead.Name ? BoneFarmstead.Kind : type == BoneHamlet.Name ? BoneHamlet.Kind : type == BoneHamlet.DugoutKind.name ? BoneHamlet.DugoutKind : null;
+    public static KitType HinterlandKind(string city, string type) => City(city) != BoneKit.City ? null : type == BoneFarmstead.Name ? BoneFarmstead.Kind : type == BoneHamlet.Name ? BoneHamlet.Kind : type == BoneVillage.Name ? BoneVillage.Kind : type == BoneHamlet.DugoutKind.name ? BoneHamlet.DugoutKind : null;
 
     public static KitType[] Fronts(string city) => City(city) == BoneKit.City ? BoneKit.Fronts : System.Array.Empty<KitType>();
 

@@ -10,7 +10,7 @@ public class CityIslandsTests
 
     public static readonly (int seed, string which)[] BoneCities = { (1, "bone"), (3, "bone"), (9, "bone"), (13, "bone"), (15, "bone") };
 
-    public const float ShareLeast = 0.07f, ShareMost = 0.15f, NeckLeast = 0.85f, NeckStep = 8f;
+    public const float FieldsLeast = 0.45f, BedsLeast = 0.4f, ShareLeast = 0.07f, ShareMost = 0.15f, NeckLeast = 0.85f, NeckStep = 8f;
 
     static List<Vector3> Avoid(int seed) => new() { Hand(IslandPlan.Home(seed)), Hand(IslandPlan.Wreck(seed)), Hand(IslandPlan.Forest(seed)) };
 
@@ -121,7 +121,7 @@ public class CityIslandsTests
         {
             var at = CityExtent.Centre(c);
             cells++;
-            if (shape.Height(at) != before.Height(at) || shape.GroundAt(at) != before.GroundAt(at)) moved++;
+            if (shape.Height(at) != before.Height(at) || shape.GroundAt(at, 2f, false) != before.GroundAt(at, 2f, false)) moved++;
         }
         TestContext.Out?.WriteLine($"seed {city.seed} {sites.city.name}: {moved} of {cells} cells of the city's ground moved");
         Assert.AreEqual(0, moved, $"seed {city.seed} {sites.city.name}");
@@ -177,30 +177,62 @@ public class CityIslandsTests
             {
                 var p = h.At(i, j);
                 var use = h.UseNear(p);
-                if (use != h.UseAt(p) || shape.Height(p) < 3f) continue;
+                if (use != h.UseAt(p) || shape.Height(p) < 3f || h.InAVillage(p)) continue;
                 var g = shape.GroundAt(p);
                 if (use == HinterlandUse.Farmland)
                 {
                     farmland++;
                     if (g == IslandGround.Field) fielded++;
                 }
-                else Assert.AreNotEqual(IslandGround.Field, g, $"a field off the farmland at {p} ({use})");
+                else if (g == IslandGround.Field) Assert.IsTrue(NextToFarmland(h, p), $"a field more than a cell off the farmland at {p} ({use})");
                 if (use == HinterlandUse.Gardens && g is IslandGround.Low or IslandGround.Mid or IslandGround.High)
                 {
                     gardens++;
                     if (h.Looks(shape, g, p, out _)) drawn++;
                 }
-                if (use == HinterlandUse.Pasture && g == IslandGround.Mid)
+                if (use == HinterlandUse.Pasture && g == IslandGround.Mid && !h.WholeGarden(p, shape.recipe.seed, out _))
                 {
                     pasture++;
                     if (h.Looks(shape, g, p, out var c) && c.Equals(Hinterland.RyePasture.colour)) rye++;
                 }
             }
         TestContext.Out?.WriteLine($"seed {city.seed} {sites.city.name}: {shape.fields.Count} field patches; farmland cells {farmland}, as fields {fielded}; garden cells {gardens}, drawn as beds {drawn}; pasture cells {pasture}, rye pasture {rye}");
-        if (Hinterland.Farmed(shape.recipe.biome)) Assert.GreaterOrEqual(fielded, farmland * 0.8f, "the farmland is fields");
+        if (Hinterland.Farmed(shape.recipe.biome)) Assert.GreaterOrEqual(fielded, farmland * FieldsLeast, "the farmland is fields, whole plots");
         else Assert.AreEqual(0, shape.fields.Count);
-        Assert.AreEqual(gardens, drawn, "every garden cell is drawn as beds");
-        Assert.AreEqual(green ? 0 : pasture, rye, "the pasture is the biome's grass where it is green, else rye pasture");
+        Assert.GreaterOrEqual(drawn, gardens * BedsLeast, "the gardens are drawn as beds, whole holdings");
+        if (green) Assert.AreEqual(0, rye, "the pasture is the biome's grass where it is green");
+        else Assert.GreaterOrEqual(rye, pasture * 0.95f, "the pasture is rye pasture where the biome is not green, its edge drawn smooth");
+    }
+
+    static bool NextToFarmland(Hinterland h, Vector2 p)
+    {
+        for (int dj = -1; dj <= 1; dj++)
+            for (int di = -1; di <= 1; di++)
+                if (h.UseAt(p + new Vector2(di, dj) * Hinterland.Step) == HinterlandUse.Farmland) return true;
+        return false;
+    }
+
+    [Test, Category("Long")]
+    public void TheHinterlandsFieldsAreWholePlotsAndItsGardensWholeHoldings([Values(1, 13)] int seed)
+    {
+        var (shape, _) = CityPlanTests.Settle(seed, "bone");
+        var h = shape.hinterland;
+        foreach (var plot in h.plots)
+            foreach (var corner in plot.Corners)
+            {
+                var inward = Vector2.Lerp(corner, (plot.a + plot.c) * 0.5f, FieldPatch.CornerIn * 2f);
+                Assert.AreEqual(HinterlandUse.Farmland, h.UseAt(inward), $"seed {seed}: a field plot's corner at {corner} off the farmland");
+            }
+        for (int a = 0; a < h.plots.Count; a++)
+            for (int b = a + 1; b < h.plots.Count; b++)
+                if ((h.plots[a].a - h.plots[b].a).sqrMagnitude < 200f * 200f) Assert.IsFalse(FieldPlot.Overlap(h.plots[a], h.plots[b]), $"seed {seed}: two field plots over each other at {h.plots[a].a}");
+        int beds = 0;
+        for (int j = 0; j < h.cells * 4; j++)
+            for (int i = 0; i < h.cells * 4; i++)
+                if (h.WholeGarden(h.origin + new Vector2(i, j) * (Hinterland.Step / 4f), shape.recipe.seed, out _)) beds++;
+        TestContext.Out?.WriteLine($"seed {seed}: {h.plots.Count} whole field plots in {shape.fields.Count} patch, {beds} points in whole garden holdings (2 m apart)");
+        if (Hinterland.Farmed(shape.recipe.biome)) Assert.Greater(h.plots.Count, 0);
+        Assert.Greater(beds, 0);
     }
 
     [Test, Category("Long")]

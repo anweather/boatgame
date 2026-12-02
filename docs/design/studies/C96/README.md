@@ -116,8 +116,30 @@ landings, 18 pieces). Pictures: `hamlet-core.jpg` (the core's sheet of the four 
 `unity/Builds/pictures/C96/hamlet/after/`, in play `unity/Builds/pictures/C96/uses/hamlet-before-mawas/` and
 `hamlet-after-mawas/`.
 
-## The village, next (waiting on the user)
+## The fields smoothed (the user: "Smooth them first")
 
-Proposed from the city's own pieces and plan: eight to fifteen houses, rib houses and kelp huts, along a short spine
-with rib lanes off it as the city's own plan, round a small play green, a midden downwind and kelp racks; its road
-from the city.
+The fields were D30's plots cut by the hinterland's 8 m cells, so their edges ran in steps. Now the hinterland lays only
+whole plots in straight rows (`Hinterland.plots`: a plot's middle and corners all on the farmland, none over another, a
+half plot where a whole will not go) and walls every plot's edge with the bone city's field wall (`BoneFieldWall`:
+grey shingle knee high capped with whole vertebrae; the guide gives the city bone and shingle and no wood, and is silent
+on fields). What a plot does not fill is a grass margin. The open land's edge (pasture, gardens, the villages) is the
+cells smoothed over 1.6 cells, not their steps, and a garden is drawn as beds only in whole holdings. The ground is still
+coloured on its 4 m grid, so any colour edge keeps small teeth; the walls draw the fields' edges over them. Rik: 137 to
+some 160 plots, 48% of the farmland as fields, 867 edges, 22.9 km of wall; Mawas has no fields (its gardens' fences are
+the gardens' kind). Before and after from 300 m and 70 m: `fields-smooth.jpg`
+(`unity/Builds/pictures/C96/smooth/`).
+
+## The village (the user: "Yes, city pieces")
+
+Built as proposed: `BoneVillage` lays eight to fifteen homes (rib houses of the city's four forms, and about three in
+ten kelp huts at its downwind end, as the city's poor live) along a short spine street with rib lanes off it every 24 m
+bending back toward its tail, round a small play green with the city's play things and a rib fence, a bone midden
+downwind of its last home and kelp racks beside it, in four layouts (ribs both sides with the green at the middle; ribs
+on one side and a row of houses on the other with the green at the head; the green by the road where it comes in; ribs
+off alternate sides), each either hand. The homes are laid round the green first. The island maker lays it at each of
+the hinterland's village places, turned to its road's last bearing, or the layout, hand and turn among ten that puts
+most of it on firm ground and off the other roads; its streets are the island's ways. Play lays the homes as the
+city's plots and the rest as its fronts. The hinterland's roads to every farmstead, hamlet and village are drawn too, a
+road leaving a village from its nearest street. Mawas: 2 villages, 15 and 6 homes in play (the core lays 15 and 10;
+the Editor's and the core's islands differ a little); Rik: 12 and 3 (the second on rough ground by the city). The
+core's sheet: `village-core.jpg`; in play `unity/Builds/pictures/C96/smooth/village-sheet.jpg`.
