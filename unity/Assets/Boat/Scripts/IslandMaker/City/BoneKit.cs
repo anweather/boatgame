@@ -2192,37 +2192,48 @@ public static class BoneKit
     const int LandingGrowth = 93;
     const float LandingStair = 1.6f, LandingFishApart = 0.28f;
 
-    public const float StairTread = 0.55f, StairRiser = 0.3f, StairRailHigh = 0.95f, StairDisc = 0.62f, StairFan = 0.5f, StairCore = 0.45f;
-    const int StairGrowth = 150, StairPostsEvery = 4;
-
-    public static readonly (string name, int variant)[] StairLooks =
-    {
-        ("A: a tall vertebra a step, plain ends", 0),
-        ("B: two vertebrae laid flat a step on a bone core, a rib rail", 28),
-        ("C: two vertebrae laid flat a step, a jaw arch at its head and a fan at its foot", 32),
-        ("D: a tall vertebra a step, a rib rail, a jaw arch at its head and a fan at its foot", 12),
-    };
-
-    public static int TerraceStairLook = -1;
+    public const float StairTread = 0.55f, StairRiser = 0.3f, StairDisc = 0.62f, StairFan = 0.5f, StairCore = 0.45f, StairWide = 3f, LandingHigh = 0.42f;
+    const int StairGrowth = 150;
 
     public static int StairSteps(float depth) => Mathf.FloorToInt(depth / StairTread);
 
-    static void Stair(KitRecipe r)
+    public static float FlightDepth(int steps) => steps * StairTread + 0.02f;
+
+    static void Stair(KitRecipe r) => FlightOf(r, true, true);
+
+    public static KitRecipe Flight(int steps, int seed, bool head, bool foot)
     {
-        var v = r.variant;
-        int steps = StairSteps(r.depth);
-        if (v.tall == 1) LaidTreads(r, steps);
-        else TallTreads(r, steps);
-        if (v.extra == 1) StairRail(r, steps);
-        if (v.door != 0) StairEnds(r, steps);
-        r.Block(SolidShape.Prism, Vertebra, new Vector3(0.3f, 0f, 0f), new Vector3(r.frontage - 0.3f, steps * StairRiser, r.depth), 90f);
-        r.Shut("a street of steps");
+        var r = new KitRecipe(Id, "vertebra stair", BuildingRole.Street, false, StairWide, FlightDepth(steps), seed);
+        FlightOf(r, head, foot);
+        return r;
     }
 
-    static void TallTreads(KitRecipe r, int steps)
+    public static KitRecipe Landing(float wide, float deep, int seed)
     {
-        for (int k = 0; k < steps; k++)
-            KitBuildings.Slab(r, KitPart.Stair, Vertebra, new Vector3(0.3f + (k % 2) * 0.2f, 0f, k * StairTread), new Vector3(r.frontage - 0.5f + (k % 2) * 0.2f, (k + 1) * StairRiser, (k + 1) * StairTread));
+        var r = new KitRecipe(Id, "stair landing", BuildingRole.Street, false, wide, deep, seed);
+        r.Bones = BoneForm.AlongY;
+        r.Begin(KitPart.Stair, Vertebra);
+        int across = Mathf.Max(1, Mathf.RoundToInt((wide - 0.2f) / 1.2f)), along = Mathf.Max(1, Mathf.RoundToInt((deep - 0.2f) / 1.2f));
+        float w = (wide - 0.2f) / across, d = (deep - 0.2f) / along;
+        for (int i = 0; i < across; i++)
+            for (int j = 0; j < along; j++)
+            {
+                float u = Seeded.Unit(seed, StairGrowth + 200 + i * 17 + j);
+                r.Add(SolidShape.Box, Vertebra, new Vector3(0.1f + (i + 0.5f) * w, LandingHigh * 0.5f, 0.1f + (j + 0.5f) * d), new Vector3(w * Mathf.Lerp(0.94f, 1.02f, u), LandingHigh, d * Mathf.Lerp(0.94f, 1.02f, u)), Quaternion.Euler(0f, (u - 0.5f) * 10f, 0f));
+            }
+        r.Bones = BoneForm.Fitted;
+        r.Shut("a landing of a stair");
+        return r;
+    }
+
+    static void FlightOf(KitRecipe r, bool head, bool foot)
+    {
+        int steps = StairSteps(r.depth);
+        LaidTreads(r, steps);
+        if (head) StairHead(r, steps);
+        if (foot) StairFoot(r);
+        r.Block(SolidShape.Prism, Vertebra, new Vector3(0.3f, 0f, 0f), new Vector3(r.frontage - 0.3f, steps * StairRiser, r.depth), 90f);
+        r.Shut("a street of steps");
     }
 
     static void LaidTreads(KitRecipe r, int steps)
@@ -2239,36 +2250,21 @@ public static class BoneKit
                 float u = Seeded.Unit(r.seed, StairGrowth + k * 2 + side);
                 float wide = half * Mathf.Lerp(0.92f, 1.04f, u), x = mid + (side == 0 ? -1f : 1f) * (wide * 0.5f - 0.02f);
                 float deep = StairDisc * Mathf.Lerp(0.95f, 1.08f, u), z = Mathf.Max(z0 + StairTread * 0.5f + (u - 0.5f) * 0.06f, deep * 0.5f + 0.12f);
+                z = Mathf.Min(z, r.depth - deep * 0.5f - 0.12f);
                 r.Add(SolidShape.Box, Vertebra, new Vector3(x, top - StairRiser * 0.5f, z), new Vector3(wide, StairRiser, deep), Quaternion.Euler(0f, (u - 0.5f) * 8f, 0f));
             }
             r.Bones = BoneForm.Fitted;
         }
     }
 
-    static void StairRail(KitRecipe r, int steps)
-    {
-        for (int side = 0; side < 2; side++)
-        {
-            float x = side == 0 ? 0.18f : r.frontage - 0.18f;
-            var feet = new System.Collections.Generic.List<Vector3>();
-            for (int k = 0; k < steps - 1; k += StairPostsEvery) feet.Add(new Vector3(x, k * StairRiser, (k + 0.5f) * StairTread));
-            feet.Add(new Vector3(x, (steps - 1) * StairRiser, (steps - 0.5f) * StairTread));
-            for (int i = 0; i < feet.Count; i++)
-            {
-                float u = Seeded.Unit(r.seed, StairGrowth + 60 + i + side * 40), high = StairRailHigh + StairRiser + (u - 0.5f) * 0.1f;
-                KitParts.Post(r, Rib, feet[i], high, 0.12f);
-                r.Begin(KitPart.Footing, Vertebra);
-                r.Add(SolidShape.Round, Vertebra, feet[i] + Vector3.up * (high + 0.06f), new Vector3(0.24f, 0.16f, 0.24f), Quaternion.identity);
-            }
-            for (int i = 1; i < feet.Count; i++)
-                KitParts.Beam(r, Rib, feet[i - 1] + Vector3.up * (StairRailHigh + StairRiser * 0.5f), feet[i] + Vector3.up * (StairRailHigh + StairRiser * 0.5f), 0.08f);
-        }
-    }
-
-    static void StairEnds(KitRecipe r, int steps)
+    static void StairHead(KitRecipe r, int steps)
     {
         float top = steps * StairRiser, head = steps * StairTread;
-        KitParts.Arch(r, Rib, Vertebra, 0.55f, r.frontage - 0.55f, head - 0.3f, 0.26f, top, 0.35f, 2.6f, 0.22f);
+        KitParts.Arch(r, Rib, Vertebra, 0.55f, r.frontage - 0.55f, Mathf.Max(head - 0.3f, 0.3f), 0.26f, top, 0.35f, 2.6f, 0.22f);
+    }
+
+    static void StairFoot(KitRecipe r)
+    {
         r.Bones = BoneForm.AlongY;
         r.Begin(KitPart.Stair, Vertebra);
         for (int i = 0; i < 2; i++)

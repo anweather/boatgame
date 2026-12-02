@@ -1,0 +1,228 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// A terrace stair laid as a switchback (C91, the user's pick: "switchback down the face"): from the plan's stair (CityStair: the street's end at the terrace's top, the foot of the drop) a head landing at the street's end, then flights of the bone city's vertebra stair (BoneKit.Flight, at most MostSteps steps, 5.4 m over 9.9 m) each turning back on a landing at its foot, every flight a lane farther out than the one above it, the steps shared evenly among the flights so the last ends at the foot's height; the arch on the first flight's head, the fan and bollards at the last one's foot. Four layouts are tried, running along the face either way or straight off the edge with the lanes to either side (Runs), each flight in the lane (searched a Search at a time to OutMost) where its treads lie closest over the ground without any under it (Buried), and the one that fits best is kept. A stair Fits where no tread is buried, none stands more than ProudMost over the ground, and its foot ends within FootOffMost of the ground; one that does not (the face falls to the sea, or nothing lies at the foot's height) is left for the plan to mend. Each flight's and landing's collider boxes in its own frame, and the way a walker takes from the street down to the foot. Plain sums on the plan and a ground; play lays the ones that fit (CityStairs).
+public static class TerraceFlights
+{
+    public const int MostSteps = 18;
+    public const float Lane = BoneKit.StairWide + 0.2f, Search = 0.25f, OutMost = 30f, Buried = 0.15f, StreetIn = 4f, PastTheFoot = 1.5f, OffTheEdgeFrom = 0.3f, RampThick = 0.3f, FootOffMost = 1f, ProudMost = 6f, LandingUnder = 0.6f, EdgeIn = 1.1f;
+
+    public sealed class Flight
+    {
+        public Vector2 headAt, footAt;
+        public float y0, lane;
+        public int steps;
+        public bool head, foot;
+
+        public float Rise => steps * BoneKit.StairRiser;
+        public float Run => steps * BoneKit.StairTread;
+        public Vector2 Up => (headAt - footAt).normalized;
+        public Quaternion Turn => Quaternion.LookRotation(new Vector3(Up.x, 0f, Up.y));
+        public Vector3 Corner => new Vector3(footAt.x, y0, footAt.y) - Turn * new Vector3(BoneKit.StairWide * 0.5f, 0f, 0f);
+    }
+
+    public sealed class Landing
+    {
+        public Vector2 centre, across;
+        public float y, wide, deep;
+
+        public Quaternion Turn => Quaternion.LookRotation(new Vector3(across.y, 0f, -across.x));
+        public Vector3 Corner => new Vector3(centre.x, y - BoneKit.LandingHigh, centre.y) - Turn * new Vector3(wide * 0.5f, 0f, deep * 0.5f);
+    }
+
+    public sealed class Way
+    {
+        public CityStair stair;
+        public string street;
+        public readonly List<Flight> flights = new();
+        public readonly List<Landing> landings = new();
+        public readonly List<Vector3> way = new();
+        public int side;
+        public Runs runs;
+        public bool room = true;
+        public float buried, proud, footOff, hangs;
+
+        public bool Fits => room && footOff <= FootOffMost && proud <= ProudMost;
+
+        public override string ToString() => string.Format(System.Globalization.CultureInfo.InvariantCulture, "{11}{0}: {1:0.0} to {2:0.0} m in {3} flights ({10}), {4} landings, {5}; deepest tread under the ground {6:0.00} m, the most a tread stands over it {7:0.0} m, the most a landing's edge stands over it {8:0.0} m, its foot {9:0.00} m off the ground", street, stair.top.y, stair.foot.y, flights.Count, landings.Count, room ? "on the face" : "NO ROOM on the face", buried, proud, hangs, footOff, runs == Runs.AlongTheFace ? "along the face" : "off the edge", Fits ? "" : "LEFT OUT ");
+    }
+
+    public static Vector2 Out(CityStair t)
+    {
+        var d = new Vector2(t.foot.x - t.top.x, t.foot.z - t.top.z);
+        if (d.sqrMagnitude > 0.25f) return d.normalized;
+        var pts = t.street.way.points;
+        for (int k = pts.Count - 1; k >= 1; k--)
+        {
+            var e = new Vector2(t.top.x - pts[k - 1].x, t.top.z - pts[k - 1].z);
+            if (e.sqrMagnitude > 1f) return e.normalized;
+        }
+        return Vector2.right;
+    }
+
+    public static int[] Steps(float drop)
+    {
+        int all = Mathf.Max(1, Mathf.RoundToInt(drop / BoneKit.StairRiser));
+        int n = (all + MostSteps - 1) / MostSteps;
+        var each = new int[n];
+        for (int i = 0; i < n; i++) each[i] = all / n + (i < all % n ? 1 : 0);
+        return each;
+    }
+
+    public enum Runs { AlongTheFace, OffTheEdge }
+
+    public static Way Lay(CityStair t, System.Func<Vector2, float> ground)
+    {
+        Way best = null;
+        float bestScore = float.MaxValue;
+        foreach (var runs in new[] { Runs.AlongTheFace, Runs.OffTheEdge })
+            foreach (int side in new[] { 1, -1 })
+            {
+                var w = Try(t, ground, runs, side, out float score);
+                if (score < bestScore - 1e-3f)
+                {
+                    best = w;
+                    bestScore = score;
+                }
+            }
+        return best;
+    }
+
+    static Way Try(CityStair t, System.Func<Vector2, float> ground, Runs runs, int sign, out float score)
+    {
+        var w = new Way { stair = t, street = t.street.name, side = sign, runs = runs };
+        var top = new Vector2(t.top.x, t.top.z);
+        var o = Out(t);
+        var s = new Vector2(o.y, -o.x) * sign;
+        bool face = runs == Runs.AlongTheFace;
+        var along = face ? s : o;
+        var lanes = face ? o : s;
+        Vector2 At(float lane, float u) => top + lanes * lane + along * u;
+        var steps = Steps(t.top.y - t.foot.y);
+        float y = t.top.y, u = face ? BoneKit.StairWide * 0.5f : OffTheEdgeFrom, least = face ? BoneKit.StairWide * 0.5f : 0f;
+        score = 0f;
+        for (int i = 0; i < steps.Length; i++)
+        {
+            int n = steps[i];
+            float dir = i % 2 == 0 ? 1f : -1f, run = n * BoneKit.StairTread;
+            float cost = float.MaxValue, worst = 0f, lane = least;
+            for (float l = least; l <= least + OutMost; l += Search)
+            {
+                float c = Fit(ground, At(l, u), along * dir, lanes, y, n, out float deep);
+                if (c < cost - 1e-4f)
+                {
+                    cost = c;
+                    lane = l;
+                    worst = deep;
+                }
+            }
+            if (worst > Buried) w.room = false;
+            var f = new Flight { headAt = At(lane, u), footAt = At(lane, u + dir * run), y0 = y - n * BoneKit.StairRiser, lane = lane, steps = n, head = i == 0, foot = i == steps.Length - 1 };
+            w.flights.Add(f);
+            w.buried = Mathf.Max(w.buried, Mathf.Max(0f, worst));
+            w.proud = Mathf.Max(w.proud, Proud(ground, f));
+            score += cost + (worst > Buried ? 1000f : 0f);
+            y = f.y0;
+            u += dir * run;
+            least = lane + Lane;
+        }
+        var first = w.flights[0];
+        if (face)
+        {
+            float headOut = first.lane + BoneKit.StairWide * 0.5f;
+            w.landings.Add(new Landing { centre = At(headOut * 0.5f - EdgeIn * 0.5f, 0f), across = o, y = t.top.y, wide = headOut + EdgeIn, deep = BoneKit.StairWide });
+        }
+        else w.landings.Add(new Landing { centre = top + o * ((OffTheEdgeFrom - EdgeIn) * 0.5f), across = s, y = t.top.y, wide = BoneKit.StairWide, deep = OffTheEdgeFrom + EdgeIn });
+        for (int i = 0; i + 1 < w.flights.Count; i++)
+        {
+            var a = w.flights[i];
+            var b = w.flights[i + 1];
+            float dir = i % 2 == 0 ? 1f : -1f;
+            float uFoot = Vector2.Dot(a.footAt - top, along);
+            float inner = a.lane - BoneKit.StairWide * 0.5f, outer = b.lane + BoneKit.StairWide * 0.5f;
+            var centre = At((inner + outer) * 0.5f, uFoot + dir * BoneKit.StairWide * 0.5f);
+            var l = new Landing { centre = centre, across = lanes, y = a.y0, wide = outer - inner, deep = BoneKit.StairWide };
+            w.landings.Add(l);
+            w.hangs = Mathf.Max(w.hangs, Hangs(ground, l));
+        }
+        w.way.Add(new Vector3(top.x - o.x * StreetIn, t.top.y, top.y - o.y * StreetIn));
+        w.way.Add(new Vector3(top.x, t.top.y, top.y));
+        for (int i = 0; i < w.flights.Count; i++)
+        {
+            var f = w.flights[i];
+            var h = f.headAt;
+            w.way.Add(new Vector3(h.x, f.y0 + f.Rise, h.y));
+            w.way.Add(new Vector3(f.footAt.x, f.y0, f.footAt.y));
+            if (i + 1 < w.flights.Count)
+            {
+                var c = w.landings[i + 1].centre;
+                w.way.Add(new Vector3(c.x, f.y0, c.y));
+            }
+        }
+        var last = w.flights[w.flights.Count - 1];
+        var end = last.footAt - last.Up * PastTheFoot;
+        w.way.Add(new Vector3(end.x, last.y0, end.y));
+        w.footOff = Mathf.Abs(ground(end) - last.y0);
+        score += w.footOff * 10f;
+        return w;
+    }
+
+    static float Fit(System.Func<Vector2, float> ground, Vector2 head, Vector2 down, Vector2 o, float top, int n, out float deepest)
+    {
+        deepest = float.MinValue;
+        float cost = 0f;
+        for (int k = 0; k < n; k++)
+        {
+            float tread = top - k * BoneKit.StairRiser;
+            var q = head + down * ((k + 0.5f) * BoneKit.StairTread);
+            float deep = float.MinValue, low = float.MaxValue;
+            for (int e = -1; e <= 1; e++)
+            {
+                float g = ground(q + o * (e * (BoneKit.StairWide * 0.5f - 0.3f)));
+                deep = Mathf.Max(deep, g - tread);
+                low = Mathf.Min(low, g);
+            }
+            deepest = Mathf.Max(deepest, deep);
+            cost += deep > Buried ? deep * 100f : Mathf.Max(0f, tread - BoneKit.StairRiser - low);
+        }
+        return cost;
+    }
+
+    static float Proud(System.Func<Vector2, float> ground, Flight f)
+    {
+        float most = 0f;
+        var down = -f.Up;
+        for (int k = 0; k < f.steps; k++)
+        {
+            float under = f.y0 + (f.steps - k - 1) * BoneKit.StairRiser;
+            var q = f.headAt + down * ((k + 0.5f) * BoneKit.StairTread);
+            most = Mathf.Max(most, under - ground(q));
+        }
+        return most;
+    }
+
+    static float Hangs(System.Func<Vector2, float> ground, Landing l)
+    {
+        var s = new Vector2(l.across.y, -l.across.x);
+        float most = 0f;
+        for (int i = -1; i <= 1; i++)
+            for (int j = -1; j <= 1; j++)
+                most = Mathf.Max(most, l.y - ground(l.centre + l.across * (i * l.wide * 0.5f) + s * (j * l.deep * 0.5f)));
+        return most;
+    }
+
+    public static List<(Vector3 centre, Vector3 size, Quaternion turn)> RampOf(Flight f)
+    {
+        float run = f.Run, rise = f.Rise, from = -BoneKit.StairTread * 0.5f, to = run - BoneKit.StairTread * 0.5f;
+        float along = to - from, length = Mathf.Sqrt(along * along + rise * rise), angle = Mathf.Atan2(rise, along) * Mathf.Rad2Deg;
+        var turn = Quaternion.Euler(-angle, 0f, 0f);
+        var centre = new Vector3(BoneKit.StairWide * 0.5f, rise * 0.5f, (from + to) * 0.5f) - turn * Vector3.up * (RampThick * 0.5f);
+        return new List<(Vector3, Vector3, Quaternion)> { (centre, new Vector3(BoneKit.StairWide - 0.6f, RampThick, length), turn) };
+    }
+
+    public static List<(Vector3 centre, Vector3 size, Quaternion turn)> FloorOf(Landing l)
+    {
+        float high = BoneKit.LandingHigh + LandingUnder;
+        return new List<(Vector3, Vector3, Quaternion)> { (new Vector3(l.wide * 0.5f, BoneKit.LandingHigh - high * 0.5f, l.deep * 0.5f), new Vector3(l.wide, high, l.deep), Quaternion.identity) };
+    }
+}
