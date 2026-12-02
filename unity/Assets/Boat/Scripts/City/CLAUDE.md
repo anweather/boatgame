@@ -951,6 +951,39 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   streets, none in the water); pictures of Mora Lane by its quay wall and the main street by the water before and after
   (`unity/Builds/pictures/C43-sheet.png`; `city.mjs --only mora-lane,main-by-water`).
 
+## Its terrace stairs (C91, the user's picks: look C, "switchback down the face", "rib rail on high landings")
+
+Each plan stair (`CityPlan.stairs`: a street's end at a terrace's top and the foot of its drop) is laid as a switchback
+of the bone guide's vertebra stair (`IslandMaker/City/TerraceFlights`, core-tested in `TerraceFlightsTests`; play's half
+`Look/CityStairs`, summed in `CitySums`): a head landing at the street's end, flights of two flat vertebrae a step on a
+spine of tall ones (`BoneKit.Flight`: 0.3 m rise, 0.55 m tread, at most 18 steps, so 5.4 m over 9.9 m a flight), each
+turning back on a vertebra landing (`BoneKit.Landing`, 3 m deep) one lane (3.2 m) farther out, the steps shared evenly so
+the last flight ends at the foot's height; a rib arch over the first head, a fan and two bone bollards at the last foot,
+a rib rail on the outer side of any flight or landing more than 2 m over the ground. Four layouts are tried (along the
+face either way, or straight off the edge with the lanes to either side) and the best kept. Its collider: a ramp along
+each flight (28.6 degrees) and a floor under each landing (`CityBlocks.held`).
+
+**When a stair fits (the rules the plan must meet; play lays only a stair that fits, `TerraceFlights.Way.Fits`):**
+
+- **The foot on land or a quay:** the ground where the last flight ends is above the sea's line and within 1 m of the
+  foot's height (`FootOffMost`). A foot over water, or on a cliff face with nothing at its height, never fits.
+- **No tread buried:** no tread more than 0.15 m under the ground (`Buried`).
+- **Height above the ground:** no tread more than 6 m over the ground under it (`ProudMost`); over 2 m it is railed.
+- **The largest drop:** on a sheer face, 6 m (the first flight starts at the top and stands over the ground at the foot).
+  A higher drop fits only where the ground under the stair falls with it: a slope no steeper than the stair (0.3 in 0.55)
+  or terraces no more than 6 m high, so each flight has ground within 6 m under it.
+- **The run and the room per drop:** a drop of D m takes N = D / 0.3 steps (rounded) in ceil(N / 18) flights. Along the
+  face it needs about 1.5 + 0.55 x min(N, 18) + 3 m (14.4 m for any drop over 5.4 m), and out from the face 3.2 m a
+  flight (3.2 m for up to 5.4 m, 6.4 m for up to 10.8 m, 9.6 m for up to 16.2 m, 12.8 m for up to 21.6 m), all of it
+  land at the heights above, clear of buildings and other streets. Laid straight off the edge, the same footprint turned:
+  0.55 m of run per 0.3 m of drop down the street's line (9.9 m a flight), 3.2 m of width a flight beside it.
+
+**Seen against the plans at C91** (`TerraceFlightsCityTests`, the ground as the core lays it): Woval (seed 9) fits none of
+its 8: its ribs end on sea cliffs, the ground beside and under each foot is the sea (-1 to -30 m), so every layout stands
+20 to 28 m over the water and most feet end 5 to 23 m in the air (C100 moves them). Perinen (seed 3) fits its one
+(Zenepal Rib, 7 m). Rik (seed 1) fits Kame Rib (7.2 m); Totaner Rib (8.5 m) stands 8.2 m over the ground, Nith Rib (19 m)
+16.9 m and Ralis Rib (15 m) 20.8 m with its foot 8 m off the ground.
+
 ## Not yet
 
 - Each building's own design (its kit recipe); every frame under 16.6 ms (the hulls' physics, the sea's frame as the
