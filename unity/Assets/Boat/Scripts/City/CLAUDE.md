@@ -961,11 +961,22 @@ turning back on a vertebra landing (`BoneKit.Landing`, 3 m deep) one lane (3.2 m
 the last flight ends at the foot's height; a rib arch over the first head, a fan and two bone bollards at the last foot,
 a rib rail on the outer side of any flight or landing more than 2 m over the ground. Four layouts are tried (along the
 face either way, or straight off the edge with the lanes to either side) and the best kept. The head stands at the drawn
-ground at the street's end where that lies under the plan's top (Perinen's was 0.9 m under). Its collider: a ramp along
+ground's rim at the street's end (the highest ground under the head landing, `TerraceFlights.Rim`) where that lies under
+the plan's top (Perinen's was 0.9 m under); laid at the street's end alone, Perinen's lay 0.2 m under its terrace's rim
+and a walker coming up stopped at that ledge (the feet climb no ledge, only a slope). Where the street's ground before
+it is lower, a ramp collider (`Landing.ramp`) rises from the street to the landing's floor. Its collider: a ramp along
 each flight (28.6 degrees, no kerbs: kerbs along a ramp stopped the walker at its head) and a floor under each landing,
-kerbed 1.1 m high round its edges but for a gap at each way in (`CityBlocks.held`). Walked in play (C91): Perinen's
-Mapatar Rib top to foot; Rik's Kame Rib not yet (the walker fell off or through its 20 m landing between two lanes far
-apart, cause not found).
+kerbed 1.1 m high round its edges but for a gap at each way in (`CityBlocks.held`). The way a walker takes
+(`Way.way`) runs in line off each flight onto its landing's middle, along the landing and in line onto the next flight,
+never to a landing's middle: Rik's Kame Rib turns on a 20 m landing between flights 17 m apart, and a walk to its middle
+left the flight by its side, onto the floor outside the kerb (down) or into the gap beside the ramp, 5 m to the ground
+(up). A walk follows the way to within `WayReach` (0.5 m) of each point (`CityWalk.reach`): the city walker's 1.6 m is
+more than a head landing off the edge is deep (1.4 m), so it turned off the flight before its end. The landings are
+carried down to the ground under them (`TerraceFlights.CarryDown`, as `CityBlocks.CarryDown`), but a landing's support
+that would stand on or across a face (the ground under its foot, or within `FaceReach`, 1 m, of it, falling more than
+`FaceDrop`, 1.5 m: steeper than about 56 degrees) is left out: under Perinen's head landing, over a 65 degree face, they
+reached the ground (measured against the island's collider and the drawn mesh) but read as columns hanging in the air. Walked in play
+(C91, both ways): Perinen's Mapatar Rib and Rik's Kame Rib.
 
 **When a stair fits (the rules the plan must meet; play lays only a stair that fits, `TerraceFlights.Way.Fits`):**
 

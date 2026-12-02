@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A bone city's terrace stairs laid in play (C91): each of the plan's stairs (CityPlan.stairs) as the switchback TerraceFlights lays down its terrace's face on the ground as drawn, every flight the bone city's vertebra stair (BoneKit.Flight: the arch at the first one's head, the fan and bollards at the last one's foot, a rib rail on its outer side where it stands over RailOver above the ground) and every landing its floor of vertebrae (BoneKit.Landing), each added to the city's buildings from their recipes, carried down to the ground under it as the plots' are (CityBlocks.CarryDown), its collider a ramp along each flight and a floor under each landing (CityBlocks.held), so a walker goes down it to the foot.
+// A bone city's terrace stairs laid in play (C91): each of the plan's stairs (CityPlan.stairs) as the switchback TerraceFlights lays down its terrace's face on the ground as drawn, every flight the bone city's vertebra stair (BoneKit.Flight: the arch at the first one's head, the fan and bollards at the last one's foot, a rib rail on its outer side where it stands over RailOver above the ground) and every landing its floor of vertebrae (BoneKit.Landing), each added to the city's buildings from their recipes, carried down to the ground under it (TerraceFlights.CarryDown: as the plots' are, but a landing's support not where it would end on the face), its collider a ramp along each flight and a floor under each landing (CityBlocks.held), so a walker goes down it to the foot.
 public static class CityStairs
 {
     public const int SeedFrom = 9100;
@@ -21,22 +21,21 @@ public static class CityStairs
             for (int i = 0; i < w.flights.Count; i++)
             {
                 var f = w.flights[i];
-                Add(blocks, BoneKit.Flight(f.steps, seed + i, f.head, f.foot, f.rail), f.Corner, f.Turn, -f.Up, TerraceFlights.RampOf(f), ground);
+                Add(blocks, BoneKit.Flight(f.steps, seed + i, f.head, f.foot, f.rail), f.Corner, f.Turn, TerraceFlights.RampOf(f), ground, false);
             }
             for (int i = 0; i < w.landings.Count; i++)
             {
                 var l = w.landings[i];
                 var r = BoneKit.Landing(l.wide, l.deep, seed + 50 + i, l.rail);
-                var forward = l.Turn * Vector3.forward;
-                Add(blocks, r, l.Corner, l.Turn, new Vector2(-forward.x, -forward.z), TerraceFlights.FloorOf(l), ground);
+                Add(blocks, r, l.Corner, l.Turn, TerraceFlights.FloorOf(l), ground, true);
             }
         }
         return ways;
     }
 
-    static void Add(CityBlocks blocks, KitRecipe r, Vector3 corner, Quaternion turn, Vector2 front, List<(Vector3 centre, Vector3 size, Quaternion turn)> solid, System.Func<Vector2, float> ground)
+    static void Add(CityBlocks blocks, KitRecipe r, Vector3 corner, Quaternion turn, List<(Vector3 centre, Vector3 size, Quaternion turn)> solid, System.Func<Vector2, float> ground, bool onlyWhereItStands)
     {
-        blocks.carried += CityBlocks.CarryDown(r, corner, front, false, ground);
+        blocks.carried += TerraceFlights.CarryDown(r, corner, turn, ground, onlyWhereItStands);
         blocks.kits.Add(new CityBlocks.Laid(r, corner, turn, false));
         blocks.held[blocks.kits.Count - 1] = solid;
     }
