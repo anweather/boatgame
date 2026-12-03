@@ -19,6 +19,9 @@
 - **Planted faults** (T139): `node tools/check/faults.mjs` plants the eight one-line faults of `tools/check/faults.txt`
   one at a time and names the core tests that catch each; it fails when one is caught by none (a ratchet), and the
   after-batch run's `core` step runs it. A new fault worth guarding is a line there, with the test that catches it.
+- **The hull's water contract** (R29): `HullWater` asks only `IWaterSurface` and `IBreakingWater` (`Scripts/World/WaterFaces.cs`),
+  which the sea answers; `Boat.BoatPlan` no longer references `Boat.Sea`. Its tuning is one validated `HullWaterParameters`,
+  and `HullsAhead` owns the step's asking of every hull's sea (reset as each play session begins).
 - **What to take next:** `node tools/work/backlog.mjs next`; the PC's builders `take pc` (or `pc2`). The Mac is paused by
   the user.
 
