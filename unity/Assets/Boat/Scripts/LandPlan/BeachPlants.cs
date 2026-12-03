@@ -10,8 +10,6 @@ public static class BeachPlants
     public const float VineGreenLow = 0.3f, VineGreenHigh = 0.85f, OnSand = 0.5f, GrassGreenAtMost = 0.2f, ClearOfStem = 1.5f;
     public const int Most = 6000;
 
-    public static bool Hidden { get; set; }
-
     public struct Piece
     {
         public Kind kind;
@@ -75,10 +73,12 @@ public static class BeachPlants
         return points;
     }
 
-    public static List<Piece> Build(IslandPlan plan, float[] heights, int n, float step, List<Vector2> clearOf)
+    public static List<Piece> Build(IslandPlan plan, float[] heights, int n, float step, List<Vector2> clearOf) => Build(IslandWorld.Current.Options, plan, heights, n, step, clearOf);
+
+    public static List<Piece> Build(IslandOptions options, IslandPlan plan, float[] heights, int n, float step, List<Vector2> clearOf)
     {
         var pieces = new List<Piece>();
-        if (Hidden || (plan.radius <= 0f && plan.kind != IslandKind.Atoll)) return pieces;
+        if (options.beachPlantsHidden || (plan.radius <= 0f && plan.kind != IslandKind.Atoll)) return pieces;
         float half = plan.half;
         float Ground(Vector2 l) => GroundAt(heights, n, step, half, l);
         var near = new Dictionary<long, List<int>>();

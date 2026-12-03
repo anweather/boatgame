@@ -70,30 +70,44 @@ public sealed class IslandPlan
     public System.Func<Vector2, bool> bare;
     public KeptGround built;
     public bool outline, coarse;
-    public static IIslandSource Source;
-    public static bool SourceAlone;
+    public static IIslandSource Source
+    {
+        get => IslandWorld.Current.Source;
+        set => IslandWorld.Current.Source = value;
+    }
+
+    public static bool SourceAlone
+    {
+        get => IslandWorld.Current.SourceAlone;
+        set => IslandWorld.Current.SourceAlone = value;
+    }
 
     public int Detail => outline ? 0 : coarse ? 1 : 2;
-    public static Vector2 Focus;
-    public const int AnySeed = int.MinValue;
-    public static volatile int FocusSeed = AnySeed;
-
-    public static bool InFocus(int worldSeed)
+    public static Vector2 Focus
     {
-        int seed = FocusSeed;
-        return seed == AnySeed || seed == worldSeed;
+        get => IslandWorld.Current.Focus;
+        set => IslandWorld.Current.Focus = value;
     }
-    static int changes;
-    public static int Changes => System.Threading.Volatile.Read(ref changes);
-    public static void Changed() => System.Threading.Interlocked.Increment(ref changes);
 
-    static int making;
+    public const int AnySeed = IslandWorld.AnySeed;
 
-    public static int Making => System.Threading.Volatile.Read(ref making);
+    public static int FocusSeed
+    {
+        get => IslandWorld.Current.FocusSeed;
+        set => IslandWorld.Current.FocusSeed = value;
+    }
 
-    public static void MakingBegins() => System.Threading.Interlocked.Increment(ref making);
+    public static bool InFocus(int worldSeed) => IslandWorld.Current.InFocus(worldSeed);
 
-    public static void MakingEnds() => System.Threading.Interlocked.Decrement(ref making);
+    public static int Changes => IslandWorld.Current.Changes;
+
+    public static void Changed() => IslandWorld.Current.Changed();
+
+    public static int Making => IslandWorld.Current.Making;
+
+    public static void MakingBegins() => IslandWorld.Current.MakingBegins();
+
+    public static void MakingEnds() => IslandWorld.Current.MakingEnds();
     float east;
 
     public float MovedBy => east;
@@ -114,19 +128,9 @@ public sealed class IslandPlan
         return p;
     }
 
-    static readonly System.Collections.Generic.Dictionary<int, IslandPlan> homes = new(), wrecks = new(), forests = new();
-    static readonly object homeLock = new();
-
     /// <summary>The island every crew starts beside: a high island 300 m ahead of the start, its gap toward it,
     /// and the village on its shore by the gap. (One plan a seed, kept: siting the village takes some looking.)</summary>
-    public static IslandPlan Home(int worldSeed)
-    {
-        lock (homeLock)
-        {
-            if (homes.TryGetValue(worldSeed, out var known)) return known;
-            return homes[worldSeed] = MakeHome(worldSeed);
-        }
-    }
+    public static IslandPlan Home(int worldSeed) => IslandWorld.Current.Home(worldSeed);
 
     public static IslandPlan MakeHome(int worldSeed)
     {
@@ -164,12 +168,12 @@ public sealed class IslandPlan
     /// before the wind gets off the beach and there. On it: where you come to on the beach that
     /// faces the village (`village`), the way to the village (`villageWay`), and where the raft is built in the
     /// shallows (`dockFrom`). No ground is levelled.</summary>
-    public static IslandPlan Wreck(int worldSeed)
+    public static IslandPlan Wreck(int worldSeed) => IslandWorld.Current.Wreck(worldSeed);
+
+    public static IslandPlan MakeWreck(int worldSeed, IslandPlan home)
     {
-        lock (homeLock)
         {
-            if (wrecks.TryGetValue(worldSeed, out var known)) return known;
-            var to = Home(worldSeed).DockHead;
+            var to = home.DockHead;
             var from = new Vector2(Mathf.Sin(WreckBearing * Mathf.Deg2Rad), Mathf.Cos(WreckBearing * Mathf.Deg2Rad));
             var p = new IslandPlan
             {
@@ -187,7 +191,7 @@ public sealed class IslandPlan
             while (s > 4f && p.Height(p.centre + way * s) < 1f) s -= 0.5f;
             p.village = p.centre + way * s;
             p.villageWay = way;
-            return wrecks[worldSeed] = p;
+            return p;
         }
     }
 
@@ -198,19 +202,21 @@ public sealed class IslandPlan
 
     public static float BearingOf(Vector2 way) => Mathf.Repeat(Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg, 360f);
 
-    public static Vector2 ForestCentre(int worldSeed) => Home(worldSeed).DockHead + Compass(ForestBearing) * ForestAway;
+    public static Vector2 ForestCentre(int worldSeed) => IslandWorld.Current.ForestCentre(worldSeed);
 
-    public static IslandPlan Forest(int worldSeed)
+    public static Vector2 ForestCentreFrom(IslandPlan home) => home.DockHead + Compass(ForestBearing) * ForestAway;
+
+    public static IslandPlan Forest(int worldSeed) => IslandWorld.Current.Forest(worldSeed);
+
+    public static IslandPlan MakeForest(int worldSeed, IslandPlan home)
     {
-        lock (homeLock)
         {
-            if (forests.TryGetValue(worldSeed, out var known)) return known;
             var weather = -WeatherSteering.Of(worldSeed);
             var along = new Vector2(weather.y, -weather.x);
             float turn = Mathf.Atan2(along.y, along.x);
             var p = new IslandPlan
             {
-                kind = IslandKind.Tall, seed = worldSeed * 53 + 29, centre = ForestCentre(worldSeed),
+                kind = IslandKind.Tall, seed = worldSeed * 53 + 29, centre = ForestCentreFrom(home),
                 radius = TallLand.Wide * 0.5f, stretch = TallLand.Long / TallLand.Wide, turn = turn, rough = 0.06f,
                 hills = 1, peak = TallLand.Peak, ridge = turn, reefAt = 0f, lagoon = 4f, deep = TallLand.Deep,
                 breaks = 0, beachMin = 0f, beachMax = TallLand.BeachRun, palms = 0f, rocks = 0,
@@ -218,11 +224,11 @@ public sealed class IslandPlan
             p.Finish();
             p.half = ForestHalf;
             p.tall = new TallLand(p, weather);
-            return forests[worldSeed] = p;
+            return p;
         }
     }
 
-    static bool CrowdsTheForest(int worldSeed, IslandPlan p) => (p.centre - ForestCentre(worldSeed)).magnitude - p.half - ForestHalf < ForestClear;
+    public static bool Crowds(Vector2 forestCentre, IslandPlan p) => (p.centre - forestCentre).magnitude - p.half - ForestHalf < ForestClear;
 
     // Where the village stands: on the shore near the gap, 40 m in from the water, on the most level
     // ground there is there; and its dock, straight out from it to water 1.8 m deep.
@@ -271,11 +277,10 @@ public sealed class IslandPlan
     }
 
     /// <summary>The island of a square of the map, or null if it holds none.</summary>
-    public static IslandPlan For(int worldSeed, int i, int j)
+    public static IslandPlan For(int worldSeed, int i, int j) => IslandWorld.Current.For(worldSeed, i, j);
+
+    public static IslandPlan OfSquare(int worldSeed, int i, int j)
     {
-        long round = World.Rounds(i, 0.0, Square, World.SquaresAround);
-        if (round != 0) return For(worldSeed, (int)(i - round * World.SquaresAround), j)?.Moved(round * World.Around);
-        if (i == 0 && j == 0) return Home(worldSeed);
         if (Seeded.Unit(worldSeed, i, j, 0) > 0.62f) return null;
         float U(int k) => Seeded.Unit(worldSeed, i, j, k);
         var p = new IslandPlan
@@ -350,46 +355,11 @@ public sealed class IslandPlan
             p.rocks = 10 + Mathf.FloorToInt(U(13) * 10f);
         }
         p.Finish();
-        if (CrowdsTheForest(worldSeed, p)) return null;
         return p;
     }
 
     /// <summary>The islands whose ground comes within a range of a place.</summary>
-    public static void Near(int worldSeed, Vector2 xz, float range, List<IslandPlan> into)
-    {
-        into.Clear();
-        float reach = range + Wander + 700f;
-        int i0 = Mathf.FloorToInt((xz.x - reach) / Square + 0.5f), i1 = Mathf.FloorToInt((xz.x + reach) / Square + 0.5f);
-        int j0 = Mathf.FloorToInt((xz.y - reach) / Square + 0.5f), j1 = Mathf.FloorToInt((xz.y + reach) / Square + 0.5f);
-        var made = Source != null ? new List<IslandPlan>() : null;
-        for (int j = j0; j <= j1; j++)
-            for (int i = i0; i <= i1; i++)
-            {
-                if (made != null)
-                {
-                    made.Clear();
-                    Source.In(worldSeed, i, j, made);
-                    foreach (var m in made)
-                        if ((m.centre - xz).magnitude - m.half <= range) into.Add(m);
-                    continue;
-                }
-                var p = For(worldSeed, i, j);
-                if (p != null && (p.centre - xz).magnitude - p.half <= range) into.Add(p);
-            }
-        if (SourceAlone) return;
-        if (made != null)
-        {
-            var h = Home(worldSeed);
-            h = h.Moved(World.Near(h.centre.x, xz.x) - h.centre.x);
-            if ((h.centre - xz).magnitude - h.half <= range) into.Add(h);
-        }
-        var w = Wreck(worldSeed);
-        w = w.Moved(World.Near(w.centre.x, xz.x) - w.centre.x);
-        if ((w.centre - xz).magnitude - w.half <= range) into.Add(w);
-        var f = Forest(worldSeed);
-        f = f.Moved(World.Near(f.centre.x, xz.x) - f.centre.x);
-        if ((f.centre - xz).magnitude - f.half <= range) into.Add(f);
-    }
+    public static void Near(int worldSeed, Vector2 xz, float range, List<IslandPlan> into) => IslandWorld.Current.Near(worldSeed, xz, range, into);
 
     // How far the island's ground reaches, and where its noise is read (each island its own).
     void Finish()

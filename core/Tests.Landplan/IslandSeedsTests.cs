@@ -1,0 +1,190 @@
+// The islands of seeds 1 to 20 as one fingerprint each (R30): the plan's own islands (home, the wreck cay, the forest island, the squares round home and what Near hands out), home's and the wreck cay's ground, rocks, beach plants and inland plants, the island maker's layout, and with the made islands installed the islands Near hands out round home with their ground; the same seed always makes the same bytes, whoever holds the islands' world.
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Reflection;
+using System.Security.Cryptography;
+using NUnit.Framework;
+using UnityEngine;
+
+[NonParallelizable, Property("Alone", "puts the made islands in place of the hand-made ones (IslandPlan.Source), which every island fixture reads")]
+public class IslandSeedsTests
+{
+    static readonly string[] Kept =
+    {
+        "",
+        "2d725dee0e90755e",
+        "3791bbd64cb172d9",
+        "e380f24215ed26e0",
+        "cbd40d2901b811ce",
+        "84c83bbcbacc389f",
+        "eb5ead807dd7e146",
+        "337318dfbd3119dd",
+        "49ca36b03fe4260c",
+        "4aace9154452c67c",
+        "9c40d378f655d03b",
+        "f8d620f517946d50",
+        "3a8cf5532a9767aa",
+        "3cfb87b392d2ecbc",
+        "d5c14e0a4672e77f",
+        "756cb4fb697e7741",
+        "5caf4942ddb122ec",
+        "0785687ec66e4def",
+        "69bd791f98a2464a",
+        "6eeeabf5e833b341",
+        "9d2a4e62ba705ade"
+    };
+
+    public static string KeptPrint(int seed) => Kept[seed];
+
+    [Test]
+    public void SeedOneMakesTheKeptIslands() => Check(1);
+
+    [Test, Category("Long")]
+    public void SeedsOneToTwentyMakeTheKeptIslands()
+    {
+        var said = new List<string>();
+        for (int seed = 1; seed <= 20; seed++) said.Add(Check(seed, false));
+        TestContext.Out?.WriteLine(string.Join(Environment.NewLine, said));
+        for (int seed = 1; seed <= 20; seed++) Assert.AreEqual(Kept[seed], said[seed - 1].Split(' ')[1], "seed " + seed);
+    }
+
+    static string Check(int seed, bool assert = true)
+    {
+        string print = Print(seed);
+        string line = seed + " " + print;
+        TestContext.Out?.WriteLine(line);
+        if (assert) Assert.AreEqual(Kept[seed], print, "seed " + seed);
+        return line;
+    }
+
+    [Test]
+    public void TheStaticsAskTheCurrentWorld()
+    {
+        var world = IslandWorld.Current;
+        Assert.AreSame(world.Home(1), IslandPlan.Home(1));
+        Assert.AreSame(world.Wreck(1), IslandPlan.Wreck(1));
+        Assert.AreSame(world.Forest(1), IslandPlan.Forest(1));
+        Assert.AreSame(world.For(1, 0, 0), IslandPlan.For(1, 0, 0));
+        int changes = world.Changes;
+        IslandPlan.Changed();
+        Assert.AreEqual(changes + 1, world.Changes);
+        var made = MadeIslands.Use();
+        try
+        {
+            Assert.AreSame(made, world.Source);
+            Assert.AreSame(world, made.InWorld);
+        }
+        finally
+        {
+            MadeIslands.Stop();
+        }
+        Assert.IsNull(IslandPlan.Source);
+    }
+
+    public static string Print(int seed) => Print(IslandWorld.Current, seed);
+
+    public static string Print(IslandWorld world, int seed)
+    {
+        var d = new Digest();
+        d.Object(world.Home(seed));
+        d.Object(world.Wreck(seed));
+        d.Object(world.Forest(seed));
+        for (int j = -2; j <= 2; j++)
+            for (int i = -2; i <= 2; i++) d.Object(world.For(seed, i, j));
+        var near = new List<IslandPlan>();
+        world.Near(seed, world.Home(seed).DockHead, 20000f, near);
+        foreach (var p in near) d.Object(p);
+        foreach (var p in new[] { world.Home(seed), world.Wreck(seed) }) Ground(d, world.Options, seed, p);
+        var avoid = new List<Vector3>();
+        foreach (var p in new[] { world.Home(seed), world.Wreck(seed), world.Forest(seed) }) avoid.Add(new Vector3(p.centre.x, p.centre.y, p.half));
+        foreach (var p in IslandLayout.All(seed, avoid))
+        {
+            d.Int(p.key); d.Int(p.i); d.Int(p.j); d.Int(p.k); d.Object(p.centre); d.Int((int)p.sea); d.Int(p.recipe.seed);
+        }
+        Made(d, world, seed);
+        return d.Said();
+    }
+
+    static void Ground(Digest d, IslandOptions options, int seed, IslandPlan p)
+    {
+        var heights = BeachPlants.Heights(p, out int n, out float step);
+        d.Object(heights);
+        var rocks = IslandRocks.Build(options, p, heights, n, step, null);
+        d.Object(rocks.rocks);
+        d.Object(rocks.verts);
+        var beach = BeachPlants.Build(options, p, heights, n, step, null);
+        d.Object(beach);
+        var layers = GroundLayers.Make(heights, n, step, p.half, GroundLayers.WeatherFrom(seed), p.seed);
+        d.Object(layers.rgba);
+        d.Object(InlandPlants.Build(options, p, heights, n, step, layers, null, beach, null));
+    }
+
+    static void Made(Digest d, IslandWorld world, int seed)
+    {
+        MadeIslands.Use(world);
+        try
+        {
+            var near = new List<IslandPlan>();
+            world.Near(seed, world.Home(seed).DockHead, 7000f, near);
+            foreach (var p in near)
+            {
+                d.Object(p);
+                if (p.made == null) continue;
+                for (int j = -8; j <= 8; j++)
+                    for (int i = -8; i <= 8; i++) d.Float(p.Height(p.centre + new Vector2(i, j) * (p.half / 8f)));
+            }
+        }
+        finally
+        {
+            MadeIslands.Stop(world);
+        }
+    }
+
+    sealed class Digest
+    {
+        readonly IncrementalHash hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        readonly byte[] four = new byte[4];
+        readonly HashSet<object> seen = new(ReferenceEqualityComparer.Instance);
+
+        public void Int(int v)
+        {
+            BitConverter.TryWriteBytes(four, v);
+            hash.AppendData(four);
+        }
+
+        public void Float(float v) => Int(BitConverter.SingleToInt32Bits(v));
+
+        public void Object(object o)
+        {
+            switch (o)
+            {
+                case null: Int(-1); return;
+                case float f: Float(f); return;
+                case int i: Int(i); return;
+                case bool b: Int(b ? 1 : 0); return;
+                case Enum e: Int(Convert.ToInt32(e)); return;
+                case byte[] bytes: Int(bytes.Length); hash.AppendData(bytes); return;
+                case string s: var text = System.Text.Encoding.UTF8.GetBytes(s); Int(text.Length); hash.AppendData(text); return;
+                case Delegate: return;
+            }
+            var type = o.GetType();
+            if (!type.IsValueType && !seen.Add(o)) { Int(-2); return; }
+            if (o is IEnumerable list)
+            {
+                int count = 0;
+                foreach (var x in list) { Object(x); count++; }
+                Int(count);
+                return;
+            }
+            if (type.Namespace != null && type.Namespace.StartsWith("System")) return;
+            foreach (var field in type.GetFields(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (field.FieldType.IsInterface) continue;
+                Object(field.GetValue(o));
+            }
+        }
+
+        public string Said() => Convert.ToHexString(hash.GetHashAndReset()).Substring(0, 16).ToLowerInvariant();
+    }
+}

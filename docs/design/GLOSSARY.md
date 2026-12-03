@@ -935,6 +935,12 @@ and the sailing word follows once in brackets.
   `IslandRocks`, `ForestTrees`, `BeachPlants`, `InlandPlants`): the land's face, which the sea, the sky, the far
   field and the shapes may read without leaning on the islands as raised.
 
+**The islands' world** (`IslandWorld`, R30)
+: What owns the islands of a game while it runs: the source of islands (the island maker's, or none), where the eye is
+  and on which seed (the focus), the counts of changes and of islands being made, the generation options (rocks and
+  plants hidden), the inland plants' stands raised in play, and the kept home, wreck and forest islands of the last 16
+  seeds. One is current (`IslandWorld.Current`), and `IslandPlan`'s statics read it; a test or a tool may hold its own.
+
 **Roll's damping** (eddies off the hull)
 : What stops a boat rolling on and on (B284): the water swirling off each face of the hull as it turns
   (`HullWater.eddy`), not one fixed number for every boat. A roll that has not died before the next wave is the

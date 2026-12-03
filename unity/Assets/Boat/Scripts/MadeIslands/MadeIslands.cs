@@ -412,7 +412,7 @@ public sealed class MadeIslands : IIslandSource
                     any = true;
                 }
             }
-        if (any) IslandPlan.Changed();
+        if (any) world.Changed();
     }
 
     public int Waiting
@@ -427,7 +427,7 @@ public sealed class MadeIslands : IIslandSource
     {
         lock (waiting)
         {
-            int n = working > 0 && IslandPlan.Making > 0 ? 1 : 0;
+            int n = working > 0 && world.Making > 0 ? 1 : 0;
             foreach (var x in waiting)
                 if (World.Distance(x.p.centre, focus) - x.p.recipe.Reach < (x.whole ? WholeWithin : MakeWithin)) n++;
             return n;
@@ -455,18 +455,28 @@ public sealed class MadeIslands : IIslandSource
 
     public System.Exception Failed { get; private set; }
 
-    public static MadeIslands Use(bool background = false)
+    readonly IslandWorld world;
+
+    MadeIslands(IslandWorld world) => this.world = world;
+
+    public IslandWorld InWorld => world;
+
+    public static MadeIslands Use(bool background = false) => Use(IslandWorld.Current, background);
+
+    public static MadeIslands Use(IslandWorld into, bool background = false)
     {
-        var source = new MadeIslands { background = background };
-        IslandPlan.Source = source;
+        var source = new MadeIslands(into) { background = background };
+        into.Source = source;
         return source;
     }
 
-    public static void Stop()
+    public static void Stop() => Stop(IslandWorld.Current);
+
+    public static void Stop(IslandWorld from)
     {
-        if (IslandPlan.Source is MadeIslands made)
+        if (from.Source is MadeIslands made)
             lock (made.waiting) made.waiting.Clear();
-        IslandPlan.Source = null;
+        from.Source = null;
     }
 
     Laid Of(int worldSeed)
@@ -476,7 +486,7 @@ public sealed class MadeIslands : IIslandSource
             if (worlds.TryGetValue(worldSeed, out var w)) return w;
             w = new Laid { seed = worldSeed };
             var avoid = new List<Vector3>();
-            foreach (var p in new[] { IslandPlan.Home(worldSeed), IslandPlan.Wreck(worldSeed), IslandPlan.Forest(worldSeed) }) avoid.Add(new Vector3(p.centre.x, p.centre.y, p.half));
+            foreach (var p in new[] { world.Home(worldSeed), world.Wreck(worldSeed), world.Forest(worldSeed) }) avoid.Add(new Vector3(p.centre.x, p.centre.y, p.half));
             var placed = IslandLayout.All(worldSeed, avoid);
             foreach (var p in placed)
             {
@@ -531,17 +541,17 @@ public sealed class MadeIslands : IIslandSource
                 }
                 double from = Clock();
                 Took(worldSeed, key, 3);
-                IslandPlan.MakingBegins();
+                world.MakingBegins();
                 try { Make(w, p); }
                 finally
                 {
-                    IslandPlan.MakingEnds();
+                    world.MakingEnds();
                     lock (held) preparing.Remove((worldSeed, key));
                 }
                 Took(worldSeed, key, 4);
                 Prepared = (worldSeed, key);
                 lock (jobs) jobs.Add((worldSeed, key, true, from, Clock(), float.NaN));
-                IslandPlan.Changed();
+                world.Changed();
             }
             catch (System.Exception e) { Failed = e; }
         });
@@ -703,7 +713,7 @@ public sealed class MadeIslands : IIslandSource
     {
         while (true)
         {
-            LetGoFarFrom(IslandPlan.Focus);
+            LetGoFarFrom(world.Focus);
             (Laid w, PlacedIsland p, bool whole) next;
             lock (waiting)
             {
@@ -712,12 +722,12 @@ public sealed class MadeIslands : IIslandSource
                     working--;
                     return;
                 }
-                var focus = IslandPlan.Focus;
+                var focus = world.Focus;
                 int best = -1;
                 float nearest = float.MaxValue;
                 for (int k = 0; k < waiting.Count; k++)
                 {
-                    if (!IslandPlan.InFocus(waiting[k].w.seed)) continue;
+                    if (!world.InFocus(waiting[k].w.seed)) continue;
                     float d = World.Distance(waiting[k].p.centre, focus) - waiting[k].p.recipe.Reach;
                     if (d < (waiting[k].whole ? WholeWithin : MakeWithin) && d < nearest)
                     {
@@ -737,7 +747,7 @@ public sealed class MadeIslands : IIslandSource
                 System.Threading.Thread.Sleep((int)(LookAgainEvery * 1000f));
                 continue;
             }
-            IslandPlan.MakingBegins();
+            world.MakingBegins();
             try
             {
                 double from = Clock();
@@ -748,11 +758,11 @@ public sealed class MadeIslands : IIslandSource
                 lock (jobs)
                 {
                     if (jobs.Count >= JobsKept) jobs.RemoveAt(0);
-                    jobs.Add((next.w.seed, next.p.key, next.whole, from, Clock(), World.Distance(next.p.centre, IslandPlan.Focus) - next.p.recipe.Reach));
+                    jobs.Add((next.w.seed, next.p.key, next.whole, from, Clock(), World.Distance(next.p.centre, world.Focus) - next.p.recipe.Reach));
                 }
             }
             catch (System.Exception e) { Failed = e; }
-            finally { IslandPlan.MakingEnds(); }
+            finally { world.MakingEnds(); }
         }
     }
 
@@ -783,7 +793,7 @@ public sealed class MadeIslands : IIslandSource
         }
         lock (waiting) waiting.Add((w, p, true));
         System.Threading.Interlocked.Increment(ref coarseCount);
-        IslandPlan.Changed();
+        world.Changed();
     }
 
     (IslandShape shape, IslandSites sites) Settle(Laid w, PlacedIsland p, out bool wasKept)
@@ -843,7 +853,7 @@ public sealed class MadeIslands : IIslandSource
             if (w.sites.cityKeys.Contains(p.key)) w.settled[p.key] = (shape, sites);
         }
         System.Threading.Interlocked.Increment(ref madeCount);
-        IslandPlan.Changed();
+        world.Changed();
         return plan;
     }
 }
