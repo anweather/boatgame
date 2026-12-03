@@ -6,7 +6,7 @@ public static class CityFieldWalls
 {
     public const float WayClear = 1.5f, FarmsteadClear = 22f, Joined = 0.5f;
 
-    public static bool Lays(CityPlan plan) => plan != null && plan.theme != null && plan.theme.id == BoneFieldWall.City;
+    public static bool Lays(CityPlan plan) => plan != null && plan.theme != null && Hinterland.SharesOf(plan.theme.id) is { settlements: true };
 
     public sealed class Said
     {

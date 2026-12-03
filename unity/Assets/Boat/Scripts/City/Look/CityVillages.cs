@@ -4,7 +4,7 @@ using UnityEngine;
 // A bone city's villages laid on its hinterland (C96, the user: "Yes, city pieces"): each of the villages the island maker laid when it settled the island (Hinterland.villages: BoneVillage's plan in the place's frame, its spine and rib lanes already drawn as the island's ways), its rib houses and kelp huts laid as the city's plots are (CityBlocks.Add: entered, floored, carried down), each rib house in its form and the village's hand, its play things, rib fence, midden and kelp racks stood as the city's front pieces are, none on a way.
 public static class CityVillages
 {
-    public static bool Lays(CityPlan plan) => plan != null && plan.theme != null && plan.theme.id == BoneVillage.City;
+    public static bool Lays(CityPlan plan) => plan != null && plan.theme != null && Hinterland.SharesOf(plan.theme.id) is { settlements: true };
 
     public sealed class Said
     {

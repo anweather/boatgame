@@ -1,0 +1,42 @@
+// The bone kit's face filled (C103; the study docs/design/studies/city-kind/, round 2): what the bone city's kit says to the plan, the look, the scene and the people through IKit, its numbers as they were when each was checked by the city's name: the rib hall and the spine slip a plan must lay, its street furniture by the plan's kinds (furniture.md), the jaw gate and the ambergris censer at the market's way in and the harpoon rack where the boats come in, vertebra under foot and bone sand, shingle and rib on its streets cobbled, its play things, its wall of its own pieces (BoneWall), the pieces that stand solid in its rooms (BoneFurniture), the oil lamp by its doors and its leaves' stuff (BoneDoors), its rooms furnished (BoneRooms), its people in kelp with vertebra skin, and its kelp sides glowing from SidesLow to SidesTop.
+public static class BoneFace
+{
+    public static KitCity Filled(KitCity c)
+    {
+        c.must = new[] { BuildingRole.Great, BuildingRole.Shipyard };
+        c.streetPieces = new System.Collections.Generic.Dictionary<string, string>
+        {
+            ["stall"] = "kelp stall",
+            ["lamp post"] = "oil lamp",
+            ["bench"] = "jawbone bench",
+            ["censer"] = "ambergris censer",
+            ["bollard"] = "bone bollard",
+            ["inn table"] = "shoulder-blade table",
+            ["inn bench"] = "jawbone bench",
+            ["inn lamp"] = "oil lamp",
+        };
+        c.placeThings = new[]
+        {
+            new KitPlaceThing("jaw gate", KitPlace.MarketWay, onlyWithoutWallGates: true),
+            new KitPlaceThing("ambergris censer", KitPlace.BesideMarketWay),
+            new KitPlaceThing("harpoon rack", KitPlace.QuayLanding),
+        };
+        c.footing = "bone.vertebra";
+        c.ground = new KitGround("bone.bonesand", "bone.bonesand", "bone.vertebra", "bone.shingle", "bone.shingle", "bone.rib", "bone.vertebra", "bone.vertebra", cobbled: true);
+        c.play = BonePlay.Things;
+        c.wallOfPieces = true;
+        c.solidIndoors = new[]
+        {
+            BoneFurniture.Hearth, BoneFurniture.Bed, BoneFurniture.BedForTwo, BoneFurniture.Platform, BoneFurniture.Table, BoneFurniture.Chest, BoneFurniture.Shelf,
+            BoneFurniture.NetFrame, BoneFurniture.BandLoom, BoneFurniture.TreenailBlock, BoneFurniture.Quern, BoneFurniture.CarvingBlock,
+            BoneFurniture.CarverBench, BoneFurniture.OilJars, BoneFurniture.CombBench, BoneFurniture.PlateRack, BoneFurniture.WorkBlock,
+            BoneFurniture.LongTable, BoneFurniture.InnBench, BoneFurniture.Cask, BoneFurniture.SplittingHorse, BoneFurniture.PlateStack,
+        };
+        c.doorLamp = "oil lamp";
+        c.people = new KitPeople("bone.vertebra", "bone.kelp", "bone.baleen", "bone.vertebra");
+        c.glow = new KitGlow(BoneKit.SidesLow, BoneKit.SidesTop);
+        c.rooms = new KitRooms(BoneRooms.Furnished, BoneRooms.Home, BoneRooms.Furnish);
+        c.doorStuff = BoneDoors.WordOf;
+        return c;
+    }
+}

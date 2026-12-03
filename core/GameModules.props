@@ -119,13 +119,16 @@
     <GameModuleFile Include="$(Game)Talk/TownGround.cs"                                  Module="talk" />
     <GameModuleFile Include="$(Game)Talk/TownRoutes.cs"                                  Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Townsfolk.cs"                                   Module="talk" />
+    <GameModuleFile Include="$(Game)CityKinds/Faces/BuildingRole.cs"                     Module="citykindfaces" />
     <GameModuleFile Include="$(Game)CityKinds/Faces/CityKind.cs"                         Module="citykindfaces" />
+    <GameModuleFile Include="$(Game)CityKinds/Faces/IKit.cs"                             Module="citykindfaces" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/IslandsKeptInTheCore.cs"   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Biome.cs"                                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/BiomeChoice.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Biomes.cs"                               Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CaveMouth.cs"                            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/BoneDoors.cs"                       Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/BoneFace.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/BoneFarmstead.cs"                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/BoneFieldWall.cs"                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/BoneFurniture.cs"                   Module="islandmaker" />

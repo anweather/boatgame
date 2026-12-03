@@ -1,6 +1,4 @@
-using System.Collections.Generic;
-
-// What each great city's yard offers (C37, the user's answers of 2026-11-26): a new ship is ordered only in the seven shipbuilding cities (D34's one price), the white grid's mending slip mends and refits only, and the hulks' breaking yard mends, buys the crew's old boat to break and sells the parts salvaged from it and from the wrecks warped into the pack ("Hulks break ships for parts"). Every yard mends at the Shipyard's prices; a refit renews a boat's sails and running lines whole and clears her wear; the hulks pay a quarter of a boat's building coins for her, less a tenth of it for each harm she carries unmended, never under an eighth, and sell a salvaged part at half its worth. A yard's offer is found by its city's theme (its voice's id); a place with no theme (a village) is no city yard.
+// What each great city's yard offers (C37, the user's answers of 2026-11-26): a new ship is ordered only in the seven shipbuilding cities (D34's one price), the white grid's mending slip mends and refits only, and the hulks' breaking yard mends, buys the crew's old boat to break and sells the parts salvaged from it and from the wrecks warped into the pack ("Hulks break ships for parts"). Every yard mends at the Shipyard's prices; a refit renews a boat's sails and running lines whole and clears her wear; the hulks pay a quarter of a boat's building coins for her, less a tenth of it for each harm she carries unmended, never under an eighth, and sell a salvaged part at half its worth. Which of the three offers a city's yard makes is its kind's (CityKinds.Yard, C103: from its plan's buildsShips and breaksShips); a place with no kind (a village) is no city yard.
 public enum YardWork
 {
     Order,
@@ -26,12 +24,9 @@ public sealed class YardOffer
 
 public static class YardOffers
 {
-    public const string Grid = "grid", Hulks = "hulks";
     public const int BuyShareMilli = 250, HarmCutMilli = 100, LeastShareMilli = 125, SalvageMilli = 500, Milli = 1000;
     public const int RefitClothASize = 2, RefitFlaxASize = 3, RefitHoursASize = 4;
     public const string Flax = "flax", OldAnchor = "old anchor";
-
-    public static readonly string[] Builders = { "chalk", "cone", "bone", "giant", "stilt", "caps", "cliff" };
 
     public static readonly YardOffer Builder = new("a shipbuilding city", YardWork.Order, YardWork.Mend, YardWork.Refit);
 
@@ -44,20 +39,11 @@ public static class YardOffers
         (Build.SecondShip, new[] { (ShipPrice.Timber, 6), (ShipPrice.Sailcloth, 4), (Flax, 6), (OldAnchor, 1) }),
     };
 
-    public static YardOffer Of(string city)
-    {
-        if (city == Grid) return new YardOffer(city, YardWork.Mend, YardWork.Refit);
-        if (city == Hulks) return new YardOffer(city, YardWork.Mend, YardWork.Buy, YardWork.Salvage);
-        if (System.Array.IndexOf(Builders, city) >= 0) return new YardOffer(city, YardWork.Order, YardWork.Mend, YardWork.Refit);
-        return null;
-    }
+    public static YardOffer Builds(string city) => new(city, YardWork.Order, YardWork.Mend, YardWork.Refit);
 
-    public static IEnumerable<string> Cities()
-    {
-        foreach (var c in Builders) yield return c;
-        yield return Grid;
-        yield return Hulks;
-    }
+    public static YardOffer Mends(string city) => new(city, YardWork.Mend, YardWork.Refit);
+
+    public static YardOffer Breaks(string city) => new(city, YardWork.Mend, YardWork.Buy, YardWork.Salvage);
 
     public static (string good, int count)[] RefitGoods(int size)
     {

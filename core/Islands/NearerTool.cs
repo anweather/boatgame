@@ -27,7 +27,7 @@ public static class NearerTool
     }
 
     public static CityOrder BoneOrder(WorldSites ws, PlacedIsland p) =>
-        new CityOrder { theme = CityThemes.All.First(t => t.id == CityThemes.Bone), name = ws.NameOf(p.key), key = p.key, weatherFrom = WorldSites.WeatherFrom(ws.worldSeed) };
+        new CityOrder { theme = CityThemes.All.First(t => t.id == "bone"), name = ws.NameOf(p.key), key = p.key, weatherFrom = WorldSites.WeatherFrom(ws.worldSeed) };
 
     public static List<Tried> Candidates(int seed, List<PlacedIsland> placed, WorldSites ws, float fromKm, float toKm, bool lay)
     {

@@ -11,7 +11,7 @@ public class CityPlanTests
 
     static readonly (int seed, string which)[] Chosen = { (1, "1"), (1, "2"), (1, "3"), (1, "4"), (1, "5"), (9, "grid"), (13, "bone"), (5, "stilt"), (4, "caps") };
 
-    public static readonly string[] ThemesInPlay = { CityThemes.Bone };
+    public static readonly string[] ThemesInPlay = { "bone" };
 
     public static bool InPlay(string theme) => ThemesInPlay.Contains(theme);
 
@@ -105,8 +105,8 @@ public class CityPlanTests
     [Test]
     public void TheGiantsGroundIsUnchanged()
     {
-        OnlyInPlay(1, CityThemes.Giant);
-        var giant = Cities().First(c => c.sites.city.theme.id == CityThemes.Giant);
+        OnlyInPlay(1, "giant");
+        var giant = Cities().First(c => c.sites.city.theme.id == "giant");
         Assert.IsEmpty(giant.shape.works, "no earthwork on the giant");
         Assert.IsTrue(giant.sites.city.floatingQuay);
         float reach = giant.shape.recipe.Reach;
@@ -260,8 +260,8 @@ public class CityPlanTests
     [Test]
     public void TheGiantsPontoonIsLaidByThePlanOnItsFloatingQuay()
     {
-        OnlyInPlay(1, CityThemes.Giant);
-        var (_, shape, sites) = Cities().First(x => x.sites.city.theme.id == CityThemes.Giant);
+        OnlyInPlay(1, "giant");
+        var (_, shape, sites) = Cities().First(x => x.sites.city.theme.id == "giant");
         var plan = sites.city;
         var pontoon = plan.shipyard;
         Assert.IsNotNull(pontoon, "the giant's yard is its pontoon");

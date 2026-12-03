@@ -34,11 +34,11 @@ public class CityThemesTests
             var themes = ws.cityKeys.Select(k => ws.ThemeOf(k)).ToList();
             Assert.IsTrue(themes.All(t => t != null), $"seed {seed}");
             Assert.AreEqual(5, themes.Select(t => t.id).Distinct().Count(), $"seed {seed}: " + string.Join(", ", themes.Select(t => t.id)));
-            if (ws.giantKey >= 0) Assert.AreEqual(CityThemes.Giant, ws.ThemeOf(ws.giantKey).id, $"seed {seed}");
+            if (ws.giantKey >= 0) Assert.AreEqual("giant", ws.ThemeOf(ws.giantKey).id, $"seed {seed}");
             foreach (var k in ws.cityKeys)
-                if (k != ws.giantKey) Assert.AreNotEqual(CityThemes.Giant, ws.ThemeOf(k).id, $"seed {seed}");
-            bool fits = ws.cityKeys.Any(k => k != ws.giantKey && CityThemes.Find(CityThemes.Hulks).Fit(placed.First(p => p.key == k).recipe) >= CityThemes.HulksFitLeast);
-            bool hulks = themes.Any(t => t.id == CityThemes.Hulks);
+                if (k != ws.giantKey) Assert.AreNotEqual("giant", ws.ThemeOf(k).id, $"seed {seed}");
+            bool fits = ws.cityKeys.Any(k => k != ws.giantKey && CityThemes.Find("hulks").Fit(placed.First(p => p.key == k).recipe) >= CityThemes.HulksFitLeast);
+            bool hulks = themes.Any(t => t.id == "hulks");
             if (fits) Assert.IsTrue(hulks, $"seed {seed}: ground fits the hulks but no city is theirs");
             if (hulks && ws.giantKey >= 0) both++;
         }

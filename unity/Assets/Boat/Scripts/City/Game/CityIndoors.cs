@@ -6,13 +6,14 @@ public sealed class CityIndoors
 {
     public const float SolidUnder = 0.05f, SolidLeast = 0.25f, OutsideBy = 0.05f, StandClear = 0.35f, InsideBy = 0.3f, PassClear = 0.25f, StandEvery = 0.1f;
 
-    public static readonly HashSet<string> Solid = new()
+    public static readonly HashSet<string> Solid = SolidOfEveryKit();
+
+    static HashSet<string> SolidOfEveryKit()
     {
-        BoneFurniture.Hearth, BoneFurniture.Bed, BoneFurniture.BedForTwo, BoneFurniture.Platform, BoneFurniture.Table, BoneFurniture.Chest, BoneFurniture.Shelf,
-        BoneFurniture.NetFrame, BoneFurniture.BandLoom, BoneFurniture.TreenailBlock, BoneFurniture.Quern, BoneFurniture.CarvingBlock,
-        BoneFurniture.CarverBench, BoneFurniture.OilJars, BoneFurniture.CombBench, BoneFurniture.PlateRack, BoneFurniture.WorkBlock,
-        BoneFurniture.LongTable, BoneFurniture.InnBench, BoneFurniture.Cask, BoneFurniture.SplittingHorse, BoneFurniture.PlateStack,
-    };
+        var solid = new HashSet<string>();
+        foreach (IKit kit in KitBuildings.All) solid.UnionWith(kit.SolidIndoors);
+        return solid;
+    }
 
     public readonly struct Kit
     {
@@ -141,11 +142,12 @@ public sealed class CityIndoors
         {
             var kit = kits[k];
             var r = kit.recipe;
-            if (r.type == null || !r.Walled || !BoneRooms.Furnished(r.type)) continue;
-            var h = BoneRooms.Home(r.type) && kit.plot != null && folk != null
+            var furnisher = KitBuildings.Own(r.city, c => c.rooms);
+            if (r.type == null || !r.Walled || furnisher == null || !furnisher.furnished(r.type)) continue;
+            var h = furnisher.home(r.type) && kit.plot != null && folk != null
                 ? HouseholdOf(kit.plot, r, folk.people, kit.plot.households != null && kit.plot.households.Length > 1 ? 1 : 0)
                 : new KitHousehold { standing = kit.plot != null ? kit.plot.standing : Standing.Middle, seed = KitHousehold.SeedOf(r.seed, 0) };
-            var f = BoneRooms.Furnish(r, h);
+            var f = furnisher.furnish(r, h);
             var room = new Room { kit = k, furnished = f };
             foreach (var p in f.placed)
             {

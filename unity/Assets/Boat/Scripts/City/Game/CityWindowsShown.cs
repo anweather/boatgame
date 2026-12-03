@@ -102,7 +102,8 @@ public class CityWindowsShown : MonoBehaviour
             }
             l.paneTo = pane.vertices.Count;
             l.sideTo = sides.vertices.Count;
-            for (int i = l.sideFrom; i < l.sideTo; i++) sideWeights.Add(SideWeight(sides.vertices[i].y - kit.corner.y));
+            var glow = KitBuildings.Own(kit.recipe.city, c => c.glow);
+            for (int i = l.sideFrom; i < l.sideTo; i++) sideWeights.Add(SideWeight(sides.vertices[i].y - kit.corner.y, glow));
             l.holeTo = holes.vertices.Count;
             var local = l.windows ? front.at - Vector3.forward * (front.size.z * 0.5f + CityWindows.PointOut) : front.at;
             if (kit.mirrored) local.x = kit.recipe.frontage - local.x;
@@ -294,7 +295,7 @@ public class CityWindowsShown : MonoBehaviour
         points.SetColors(pointColours);
     }
 
-    public static float SideWeight(float high) => Mathf.Lerp(1f, SideTopShare, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(BoneKit.SidesLow, BoneKit.SidesTop, high)));
+    public static float SideWeight(float high, KitGlow glow) => Mathf.Lerp(1f, SideTopShare, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(glow.low, glow.top, high)));
 
     void PaintSides(Lit l, float bright)
     {

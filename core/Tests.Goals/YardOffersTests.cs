@@ -1,10 +1,15 @@
 using System.Linq;
 using NUnit.Framework;
 
-// What each great city's yard offers (C37): the seven shipbuilding cities order, mend and refit; the white grid mends and refits but builds no ship; the hulks mend, buy the crew's old boat for a quarter of her building coins less a tenth of that for each harm, never under an eighth, and sell the parts salvaged from her and the wrecks at half their worth; a refit renews sails and lines and clears the wear; every theme of the island maker has its offer and every theme that orders or mends has a yard in its plan; the table of the nine.
+// What each great city's yard offers (C37): the seven shipbuilding cities order, mend and refit; the white grid mends and refits but builds no ship; the hulks mend, buy the crew's old boat for a quarter of her building coins less a tenth of that for each harm, never under an eighth, and sell the parts salvaged from her and the wrecks at half their worth; a refit renews sails and lines and clears the wear; which city's yard offers which is the catalog's (CityKindsTests); the table of the nine.
 public class YardOffersTests
 {
     const int City = 7;
+    static readonly string[] Builders = { "chalk", "cone", "bone", "giant", "stilt", "caps", "cliff" };
+
+    static YardOffer Of(string c) => c == "grid" ? YardOffers.Mends(c) : c == "hulks" ? YardOffers.Breaks(c) : YardOffers.Builds(c);
+
+    static System.Collections.Generic.IEnumerable<string> Cities() => Builders.Append("grid").Append("hulks");
 
     static (Economy e, Settlement s) Port(int coins = 2000)
     {
@@ -13,34 +18,6 @@ public class YardOffersTests
         s.chest.coins = coins;
         for (int d = 0; d < 3; d++) e.Day();
         return (e, s);
-    }
-
-    [Test]
-    public void SevenCitiesBuildShipsTheGridMendsAndRefitsAndTheHulksMendBuyAndSalvage()
-    {
-        Assert.AreEqual(7, YardOffers.Builders.Length);
-        foreach (var c in YardOffers.Builders)
-            CollectionAssert.AreEquivalent(new[] { YardWork.Order, YardWork.Mend, YardWork.Refit }, YardOffers.Of(c).works, c);
-        CollectionAssert.AreEquivalent(new[] { YardWork.Mend, YardWork.Refit }, YardOffers.Of(YardOffers.Grid).works);
-        CollectionAssert.AreEquivalent(new[] { YardWork.Mend, YardWork.Buy, YardWork.Salvage }, YardOffers.Of(YardOffers.Hulks).works);
-        Assert.AreEqual(9, YardOffers.Cities().Distinct().Count());
-        Assert.IsNull(YardOffers.Of("a village"));
-        Assert.AreEqual(7, YardOffers.Cities().Count(c => YardOffers.Of(c).Offers(YardWork.Order)));
-        Assert.IsTrue(YardOffers.Cities().All(c => YardOffers.Of(c).Offers(YardWork.Mend)), "every great city's yard mends");
-    }
-
-    [Test]
-    public void EveryThemeHasItsOfferAndEveryYardThatOrdersOrMendsIsInItsPlan()
-    {
-        CollectionAssert.AreEquivalent(CityThemes.All.Select(t => t.id), YardOffers.Cities());
-        foreach (var t in CityThemes.All)
-        {
-            var offer = YardOffers.Of(t.id);
-            Assert.IsNotNull(offer, t.id);
-            Assert.IsTrue(t.shipyard && t.Of(BuildingRole.Shipyard) != null, $"{t.id}: a yard in its plan");
-            Assert.AreEqual(offer.Offers(YardWork.Order), t.buildsShips, $"{t.id}: the plan and the rules agree where ships are built");
-        }
-        Assert.AreEqual(CityThemes.Pontoon, CityThemes.All.First(t => t.id == CityThemes.Giant).Of(BuildingRole.Shipyard).name, "the giant's yard is its floating pontoon");
     }
 
     [Test]
@@ -65,11 +42,11 @@ public class YardOffersTests
             b.Add(ShipPrice.WovenSail, 3);
             return b;
         }
-        foreach (var c in YardOffers.Cities())
+        foreach (var c in Cities())
         {
-            var yard = new Shipyard(City, null, null, YardOffers.Of(c));
+            var yard = new Shipyard(City, null, null, Of(c));
             var box = Box();
-            bool builds = YardOffers.Of(c).Offers(YardWork.Order);
+            bool builds = Of(c).Offers(YardWork.Order);
             Assert.AreEqual(builds, yard.Order(City, journal, box, box, 0.0), c);
             Assert.AreEqual(builds ? 50 : 650, box.coins, c);
             if (!builds)
@@ -86,7 +63,7 @@ public class YardOffersTests
         var (e, s) = Port();
         var kit = new Hoard(HoardKind.Strongbox);
         foreach (var (good, count) in YardOffers.RefitGoods(Shipyard.ShipSize)) kit.Add(good, count);
-        var grid = new Shipyard(City, null, null, YardOffers.Of(YardOffers.Grid));
+        var grid = new Shipyard(City, null, null, Of("grid"));
         int cost = grid.RefitCost(e, kit, Shipyard.ShipSize);
         Assert.AreEqual(YardOffers.RefitHours(Shipyard.ShipSize) * Shipyard.AnHour, cost, "her own cloth and flax: the hours alone");
         var wear = new Wear(Shipyard.ShipSize) { days = 5 };
@@ -98,7 +75,7 @@ public class YardOffersTests
         Assert.AreEqual(chest + cost, s.chest.coins);
         Assert.AreEqual(0, kit.Has(ShipPrice.Sailcloth) + kit.Has(YardOffers.Flax));
         Assert.AreEqual(-1, grid.Refit(e, City + 1, payer, kit, Shipyard.ShipSize), "only at the yard");
-        var hulks = new Shipyard(City, null, null, YardOffers.Of(YardOffers.Hulks));
+        var hulks = new Shipyard(City, null, null, Of("hulks"));
         Assert.AreEqual(-1, hulks.RefitCost(e, kit, Shipyard.ShipSize), "the hulks do not refit");
         Assert.Greater(hulks.MendCost(e, kit, Harm.Holed, Shipyard.ShipSize), 0, "the hulks mend");
         Assert.AreEqual(Shipyard.CostOf(e, kit, City, Harm.Holed, Shipyard.ShipSize), grid.MendCost(e, kit, Harm.Holed, Shipyard.ShipSize), "a yard mends at the one price");
@@ -113,7 +90,7 @@ public class YardOffersTests
         Assert.AreEqual(Coins.Of(0, 7, 5), YardOffers.BuyPrice(Build.Ship, 9), "never under an eighth");
         Assert.AreEqual(7, YardOffers.BuyPrice(Build.Canoe, 0));
         var (e, s) = Port();
-        var hulks = new Shipyard(City, null, null, YardOffers.Of(YardOffers.Hulks));
+        var hulks = new Shipyard(City, null, null, Of("hulks"));
         CollectionAssert.AreEquivalent(YardOffers.HulksStock.Select(x => (x.good, hulks.salvage.Has(x.good))), YardOffers.HulksStock, "the wrecks warped in");
         var crew = new Hoard(HoardKind.Strongbox);
         int chest = s.chest.coins;
@@ -132,9 +109,9 @@ public class YardOffersTests
         Assert.AreEqual(-1, hulks.SalvageCost(YardOffers.OldAnchor, 4), "no more than the yard has broken");
         var poor = Port(10).e;
         Assert.AreEqual(-1, hulks.BuyOld(poor, City, Build.Ship, 0, crew), "a chest that cannot pay buys nothing");
-        foreach (var c in YardOffers.Builders.Append(YardOffers.Grid))
+        foreach (var c in Builders.Append("grid"))
         {
-            var yard = new Shipyard(City, null, null, YardOffers.Of(c));
+            var yard = new Shipyard(City, null, null, Of(c));
             Assert.AreEqual(-1, yard.BuyOld(e, City, Build.Ship, 0, crew), c);
             Assert.AreEqual(-1, yard.SalvageCost(ShipPrice.Timber, 1), c);
             Assert.AreEqual(0, yard.salvage.Has(ShipPrice.Timber), c);
@@ -147,9 +124,9 @@ public class YardOffersTests
         var (e, _) = Port();
         var none = new Hoard(HoardKind.Strongbox);
         TestContext.Out?.WriteLine("| city | order | mend (holed, the ship) | refit (the ship) | buy (the ship, sound) | salvage (timber) |");
-        foreach (var c in YardOffers.Cities())
+        foreach (var c in Cities())
         {
-            var y = new Shipyard(City, null, null, YardOffers.Of(c));
+            var y = new Shipyard(City, null, null, Of(c));
             string Say(int n) => n < 0 ? "no" : Coins.Say(n);
             TestContext.Out?.WriteLine($"| {c} | {(y.Offers(YardWork.Order) ? Coins.Say(ShipPrice.Default.coins) + " and her goods" : "no")} | {Say(y.MendCost(e, none, Harm.Holed, Shipyard.ShipSize))} | {Say(y.RefitCost(e, none, Shipyard.ShipSize))} | {Say(y.BuyPrice(Build.Ship, 0))} | {Say(y.SalvageCost(ShipPrice.Timber, 1))} |");
             Assert.AreEqual(y.Offers(YardWork.Refit), y.RefitCost(e, none, Shipyard.ShipSize) > 0, c);

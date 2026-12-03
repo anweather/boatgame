@@ -9,7 +9,8 @@ public class CityScene : MonoBehaviour
     public const int Seed = 13;
     public const float OffshoreOff = 150f, ReadyAfter = 0.5f, FrameLong = 16.6f, LineWithin = 0.05f, HitchOver = 33f;
     public const int HitchesKept = 200;
-    public const string Theme = "bone", SceneName = "City";
+    public const string SceneName = "City";
+    public static string Theme => WorldSites.GameSeedsNearestCity;
 
     public static CityScene Instance { get; private set; }
 

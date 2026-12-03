@@ -11,6 +11,14 @@ public enum WallKind
     Stones,
 }
 
+public enum WallFollows
+{
+    Ground,
+    Shore,
+    Cliff,
+    Ridge,
+}
+
 public sealed class WallStyle
 {
     public WallKind kind;
@@ -46,7 +54,7 @@ public sealed class CityWallRun
     public int loop, shoreStart, shoreEnd;
     public readonly List<Vector2> line = new();
     public readonly List<float> foot = new();
-    public readonly List<string> follows = new();
+    public readonly List<WallFollows> follows = new();
 
     public float Length
     {
@@ -414,7 +422,7 @@ public static class CityWalls
             var line = Resample(Smooth(loop), Step);
             var normals = Normals(line);
             var off = Follow(shape, line, normals, out var follows);
-            var samples = new List<(Vector2 p, bool ok, string follow)>();
+            var samples = new List<(Vector2 p, bool ok, WallFollows follow)>();
             for (int i = 0; i < line.Count; i++)
             {
                 var n = normals[i];
@@ -444,8 +452,8 @@ public static class CityWalls
                     }
                 bool near = TooNear(hash, p);
                 if (near) wall.cut++;
-                if (follows[i] == "ridge") wall.ridges++;
-                else if (follows[i] == "cliff") wall.cliffs++;
+                if (follows[i] == WallFollows.Ridge) wall.ridges++;
+                else if (follows[i] == WallFollows.Cliff) wall.cliffs++;
                 samples.Add((p, !near && Dry(shape, p, sea) && Landward(shape, p, n, sea) && !NearTheWaterfront(plan, p), follows[i]));
             }
             var bound = new List<Vector2>();
@@ -1245,7 +1253,7 @@ public static class CityWalls
             int k = atStart ? 0 : run.line.Count;
             run.line.Insert(k, p);
             run.foot.Insert(k, shape.Height(p));
-            run.follows.Insert(k, "shore");
+            run.follows.Insert(k, WallFollows.Shore);
         }
         if (atStart) run.shoreStart += added.Count;
         else run.shoreEnd += added.Count;
@@ -1490,7 +1498,7 @@ public static class CityWalls
         return float.MaxValue;
     }
 
-    static void Runs(IslandShape shape, CityWall wall, List<(Vector2 p, bool ok, string follow)> samples, int loop)
+    static void Runs(IslandShape shape, CityWall wall, List<(Vector2 p, bool ok, WallFollows follow)> samples, int loop)
     {
         int start = samples.FindIndex(s => !s.ok);
         if (start < 0)
@@ -1516,7 +1524,7 @@ public static class CityWalls
         if (run != null && run.Length >= RunLeast) wall.runs.Add(run);
     }
 
-    static void Add(IslandShape shape, CityWallRun run, Vector2 p, string follow)
+    static void Add(IslandShape shape, CityWallRun run, Vector2 p, WallFollows follow)
     {
         run.line.Add(p);
         run.foot.Add(shape.Height(p));
@@ -1581,14 +1589,14 @@ public static class CityWalls
         return o;
     }
 
-    static float[] Follow(IslandShape shape, List<Vector2> line, List<Vector2> normals, out string[] follows)
+    static float[] Follow(IslandShape shape, List<Vector2> line, List<Vector2> normals, out WallFollows[] follows)
     {
         int n = line.Count;
         var off = new float[n];
-        follows = new string[n];
+        follows = new WallFollows[n];
         for (int i = 0; i < n; i++)
         {
-            follows[i] = "";
+            follows[i] = WallFollows.Ground;
             var p0 = line[i];
             var dir = normals[i];
             float from = shape.Natural(p0), top = from, at = 0f;
@@ -1599,7 +1607,7 @@ public static class CityWalls
                 if (shape.GroundAt(p) == IslandGround.Cliff)
                 {
                     off[i] = t - Step;
-                    follows[i] = "cliff";
+                    follows[i] = WallFollows.Cliff;
                     break;
                 }
                 float h = shape.Natural(p);
@@ -1611,10 +1619,10 @@ public static class CityWalls
                 }
                 else if (h < top - 0.3f) fell = true;
             }
-            if (follows[i] == "" && fell && top - from >= RidgeRise)
+            if (follows[i] == WallFollows.Ground && fell && top - from >= RidgeRise)
             {
                 off[i] = at;
-                follows[i] = "ridge";
+                follows[i] = WallFollows.Ridge;
             }
         }
         var median = new float[n];
@@ -1632,7 +1640,7 @@ public static class CityWalls
             float t = 0f;
             for (int k = -FollowHalf; k <= FollowHalf; k++) t += median[(i + k + n) % n];
             smooth[i] = t / (FollowHalf * 2 + 1);
-            if (smooth[i] < Step * 0.5f) follows[i] = "";
+            if (smooth[i] < Step * 0.5f) follows[i] = WallFollows.Ground;
         }
         return smooth;
     }

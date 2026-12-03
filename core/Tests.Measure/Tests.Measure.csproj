@@ -9,5 +9,6 @@
     <BoatModule Include="patches" />
     <BoatModule Include="islandmaker" />
     <BoatModule Include="player" Why="measure's Passage.cs uses Hurry.cs and QuickRun.cs" />
+    <BoatModule Include="citykindfaces" Why="islandmaker names the city kind's words, BuildingRole and the kit's face (C103)" />
   </ItemGroup>
 </Project>

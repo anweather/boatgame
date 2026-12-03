@@ -16,5 +16,6 @@
     <BoatModule Include="land" Why="the test file SandcastleContestTests.cs uses SandcastleBook.cs" />
     <Compile Include="../Tests/VillageRounds.cs" Link="Tests/%(Filename)%(Extension)" />
     <BoatModule Include="air" Why="far's Reach.cs uses Air.cs" />
+    <BoatModule Include="citykindfaces" Why="islandmaker names the city kind's words, BuildingRole and the kit's face (C103)" />
   </ItemGroup>
 </Project>

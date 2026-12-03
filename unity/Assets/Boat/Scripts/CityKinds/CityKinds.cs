@@ -40,4 +40,10 @@ public static class CityKinds
     public static bool Night(CityKind kind) => kind.night == WarmWindows;
 
     public static CityVoice Voice(CityKind kind) => System.Array.Find(CityVoices.All, v => v.id == kind.voice);
+
+    public static YardOffer Yard(CityKind kind)
+    {
+        var theme = Theme(kind);
+        return theme.buildsShips ? YardOffers.Builds(kind.id) : theme.breaksShips ? YardOffers.Breaks(kind.id) : YardOffers.Mends(kind.id);
+    }
 }

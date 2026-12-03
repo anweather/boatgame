@@ -13,7 +13,7 @@ public static class TownPlans
         float most = -1f;
         foreach (var t in CityThemes.All)
         {
-            if (t.id == CityThemes.Giant || t.afloat) continue;
+            if (t.ownBiome != null || t.afloat) continue;
             float f = t.Fit(biome.id, form);
             if (f > most)
             {

@@ -62,6 +62,12 @@ and the sailing word follows once in brackets.
   hinterland, people, night and voice, each part's data in its own module. Two kinds may share a plan or a ground, nothing
   else. A kind's id is its city theme's.
 
+**Kit's face**
+: What a great city's kit says to the plan, the look and the people (C103, `IKit` in `Scripts/CityKinds/Faces/`): its
+  buildings' footprints and roles, the roles a plan must lay for it, its furniture by the plan's kinds of thing, what it
+  stands at a city's places, what is under foot, its play things, its wall, its rooms' solid pieces, its door lamp, its
+  people's looks and its walls' night glow, as plain numbers and names. Nothing outside the kit asks which city it is.
+
 **City compendium**
 : The one place a great city is described (C34, `docs/design/cities/`): a folder a city theme with its region,
   materials, architecture, furniture, plan, people, goods, voice and open questions. Written first; the code follows it.

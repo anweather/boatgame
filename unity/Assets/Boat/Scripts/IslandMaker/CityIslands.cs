@@ -153,7 +153,7 @@ public static class CityIslands
 
     static float GrownStretch(IslandRecipe bare) => IsGiant(bare) ? bare.stretch : Mathf.Min(bare.stretch, MostStretch);
 
-    public static bool IsGiant(IslandRecipe r) => r.biome != null && r.biome.id == CityThemes.Giant;
+    public static bool IsGiant(IslandRecipe r) => r.biome != null && r.biome.id == WorldSites.GiantBiome;
 
     static Vector2 Turned(Vector2 v, float degrees)
     {

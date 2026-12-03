@@ -12,25 +12,25 @@ public class GameSeedCityTests
     [Test]
     public void TheNearestTakesTheKindAndTradesWithTheCityThatHeldIt()
     {
-        var given = new Dictionary<int, CityTheme> { [1] = CityThemes.Find("chalk"), [2] = CityThemes.Find(CityThemes.Bone), [3] = CityThemes.Find(CityThemes.Giant) };
+        var given = new Dictionary<int, CityTheme> { [1] = CityThemes.Find("chalk"), [2] = CityThemes.Find("bone"), [3] = CityThemes.Find("giant") };
         var cities = new List<(int, IslandRecipe, float)> { (1, null, 5000f), (2, null, 50000f), (3, null, 1000f) };
-        CityThemes.NearestTakes(given, cities, 3, CityThemes.Bone);
-        Assert.AreEqual(CityThemes.Bone, given[1].id);
+        CityThemes.NearestTakes(given, cities, 3, "bone");
+        Assert.AreEqual("bone", given[1].id);
         Assert.AreEqual("chalk", given[2].id);
-        Assert.AreEqual(CityThemes.Giant, given[3].id, "the giant's city is never moved");
+        Assert.AreEqual("giant", given[3].id, "the giant's city is never moved");
     }
 
     [Test]
     public void TheHulksCityIsPassedOverAndANearestAlreadyBoneChangesNothing()
     {
-        var given = new Dictionary<int, CityTheme> { [1] = CityThemes.Find(CityThemes.Hulks), [2] = CityThemes.Find("cone"), [3] = CityThemes.Find(CityThemes.Bone) };
+        var given = new Dictionary<int, CityTheme> { [1] = CityThemes.Find("hulks"), [2] = CityThemes.Find("cone"), [3] = CityThemes.Find("bone") };
         var cities = new List<(int, IslandRecipe, float)> { (1, null, 1000f), (2, null, 5000f), (3, null, 9000f) };
-        CityThemes.NearestTakes(given, cities, -1, CityThemes.Bone);
-        Assert.AreEqual(CityThemes.Hulks, given[1].id, "the hulks keep the ground that fits them");
-        Assert.AreEqual(CityThemes.Bone, given[2].id);
+        CityThemes.NearestTakes(given, cities, -1, "bone");
+        Assert.AreEqual("hulks", given[1].id, "the hulks keep the ground that fits them");
+        Assert.AreEqual("bone", given[2].id);
         Assert.AreEqual("cone", given[3].id);
-        CityThemes.NearestTakes(given, cities, -1, CityThemes.Bone);
-        Assert.AreEqual(new[] { CityThemes.Hulks, CityThemes.Bone, "cone" }, new[] { given[1].id, given[2].id, given[3].id });
+        CityThemes.NearestTakes(given, cities, -1, "bone");
+        Assert.AreEqual(new[] { "hulks", "bone", "cone" }, new[] { given[1].id, given[2].id, given[3].id });
     }
 
     [Test]
@@ -39,8 +39,8 @@ public class GameSeedCityTests
         Assert.AreEqual(1, WorldSites.GameSeed);
         var (placed, ws) = CityThemesTests.World1(WorldSites.GameSeed);
         var themed = Themed(placed, ws);
-        int nearest = themed.Where(c => c.key != ws.giantKey && ws.ThemeOf(c.key).id != CityThemes.Hulks).OrderBy(c => c.fromHome).First().key;
-        Assert.AreEqual(CityThemes.Bone, ws.ThemeOf(nearest).id);
+        int nearest = themed.Where(c => c.key != ws.giantKey && ws.ThemeOf(c.key).id != "hulks").OrderBy(c => c.fromHome).First().key;
+        Assert.AreEqual("bone", ws.ThemeOf(nearest).id);
         Assert.AreEqual("Rik", ws.NameOf(nearest), "the name is the world's, by the island's key, whatever its kind");
         Assert.AreEqual(nearest, themed.OrderBy(c => c.fromHome).First().key, "Rik is the nearest of all five");
         var fit = CityThemes.Assign(themed, ws.giantKey);
@@ -63,10 +63,10 @@ public class GameSeedCityTests
     [Test, Category("Long")]
     public void RiksPlanIsLaidAsMawassIs()
     {
-        var (shape, sites) = CityPlanTests.Settle(WorldSites.GameSeed, CityThemes.Bone);
+        var (shape, sites) = CityPlanTests.Settle(WorldSites.GameSeed, "bone");
         var plan = sites.city;
         Assert.AreEqual("Rik", plan.name);
-        Assert.AreEqual(CityThemes.Bone, plan.theme.id);
+        Assert.AreEqual("bone", plan.theme.id);
         Assert.AreSame(CityWalls.Bone, plan.wall.style, "the rib wall");
         Assert.IsTrue(plan.wall.Stands);
         Assert.That(plan.wall.gates.Count, Is.GreaterThanOrEqualTo(1));
@@ -78,7 +78,7 @@ public class GameSeedCityTests
         Assert.That(homes.Count, Is.GreaterThanOrEqualTo(CityPlans.LeastHouseholds));
         Assert.IsTrue(homes.SelectMany(p => p.households).All(h => h >= 1 && h <= 3), "one to three a household");
         Assert.AreEqual(homes.Sum(p => p.dwellers), plan.people);
-        var mawas = CityPlanTests.Settle(13, CityThemes.Bone).sites.city;
+        var mawas = CityPlanTests.Settle(13, "bone").sites.city;
         Assert.AreEqual(mawas.theme, plan.theme);
         Assert.AreEqual(mawas.wall.style, plan.wall.style);
         Assert.AreEqual(mawas.theme.kit, plan.theme.kit, "its buildings raised from the bone kit's recipes");

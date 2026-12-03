@@ -1,7 +1,7 @@
 {
     "name": "Boat.Measure",
     "rootNamespace": "",
-    "references": ["Boat.World", "Boat.LandPlan", "Boat.Save", "Boat.Sky", "Boat.Air", "Boat.Far", "Boat.Sea", "Boat.Look", "Boat.Land", "Boat.Life", "Boat.Boats", "Boat.Patches", "Boat.Games", "Boat.Goals", "Boat.Talk", "Boat.Chart", "Boat.BoatPlan", "Boat.IslandMaker", "Boat.MadeIslands", "Boat.CityLook", "Boat.CityFaces", "Boat.CityScene", "Boat.City", "Boat.Strike", "Boat.Meteor", "Boat.Player", "Boat.Sound", "Boat.Menu", "Unity.InputSystem", "Unity.Collections", "Unity.RenderPipelines.Core.Runtime", "Boat.Analyzers"],
+    "references": ["Boat.World", "Boat.CityKindFaces", "Boat.LandPlan", "Boat.Save", "Boat.Sky", "Boat.Air", "Boat.Far", "Boat.Sea", "Boat.Look", "Boat.Land", "Boat.Life", "Boat.Boats", "Boat.Patches", "Boat.Games", "Boat.Goals", "Boat.Talk", "Boat.Chart", "Boat.BoatPlan", "Boat.IslandMaker", "Boat.MadeIslands", "Boat.CityLook", "Boat.CityFaces", "Boat.CityScene", "Boat.City", "Boat.Strike", "Boat.Meteor", "Boat.Player", "Boat.Sound", "Boat.Menu", "Unity.InputSystem", "Unity.Collections", "Unity.RenderPipelines.Core.Runtime", "Boat.Analyzers"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

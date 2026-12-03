@@ -38,13 +38,11 @@ public static class CityGround
         };
     }
 
-    public static Looks? LooksOf(string theme) => theme switch
-    {
-        "bone" => new Looks("bone.bonesand", "bone.bonesand", "bone.vertebra", "bone.shingle", "bone.shingle", "bone.rib", "bone.vertebra", "bone.vertebra"),
-        _ => null,
-    };
+    public static Looks? LooksOf(string theme) => KitBuildings.Face(theme)?.Ground is { } g ? new Looks(g.paved, g.trodden, g.kerb, g.worn, g.square, g.deck, g.pier, g.wall) : null;
 
-    static Material MaterialOf(Looks? looks, CityPaving.Surface s, string theme) => looks is { } l ? (theme == "bone" && CobblesOf(s) is { } rough ? Cobbled(KitDrawn.Material(l.Of(s)), s, rough) : KitDrawn.Material(l.Of(s))) : Material(LookOf(s));
+    static bool Cobbles(string theme) => KitBuildings.Face(theme)?.Ground is { cobbled: true };
+
+    static Material MaterialOf(Looks? looks, CityPaving.Surface s, string theme) => looks is { } l ? (Cobbles(theme) && CobblesOf(s) is { } rough ? Cobbled(KitDrawn.Material(l.Of(s)), s, rough) : KitDrawn.Material(l.Of(s))) : Material(LookOf(s));
 
     public static BoneCobbles.Rough? CobblesOf(CityPaving.Surface s) => s switch
     {
@@ -66,7 +64,7 @@ public static class CityGround
 
     public static bool CobbledAlready(CityPaving.Surface s) => cobbled.TryGetValue(s, out var m) && m != null;
 
-    public static Color32[] CobblesWorked(string theme, CityPaving.Surface s) => theme == "bone" && CobblesOf(s) is { } rough ? BoneCobbles.Pixels(rough, CobbleSeed + (int)s) : null;
+    public static Color32[] CobblesWorked(string theme, CityPaving.Surface s) => Cobbles(theme) && CobblesOf(s) is { } rough ? BoneCobbles.Pixels(rough, CobbleSeed + (int)s) : null;
 
     public static void Worked(CityPaving.Surface s, Color32[] pixels)
     {

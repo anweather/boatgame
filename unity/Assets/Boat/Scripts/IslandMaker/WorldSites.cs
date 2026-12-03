@@ -27,7 +27,7 @@ public sealed class WorldSites
     public const float GiantRoomIsWorth = 80f;
     public const float TraderMetresASecond = 3f, DwellSeconds = 6f * 3600f;
     public const int WeatherSalt = 900, GameSeed = 1;
-    public const string GameSeedsNearestCity = CityThemes.Bone;
+    public static string GameSeedsNearestCity => System.Array.Find(CityThemes.All, t => t.nearestOnGameSeed).id;
 
     public readonly int worldSeed;
     public readonly Dictionary<Vector2Int, SiteGrant> grants = new();

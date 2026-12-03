@@ -68,4 +68,64 @@ public class CityKindsTests
         TestContext.Out?.WriteLine(string.Join("\n", apart));
         Assert.IsEmpty(apart);
     }
+
+    [Test]
+    public void SevenCitiesBuildShipsTheGridMendsAndRefitsAndTheHulksMendBuyAndSalvage()
+    {
+        var builders = new[] { "chalk", "cone", "bone", "giant", "stilt", "caps", "cliff" };
+        foreach (var c in builders)
+            CollectionAssert.AreEquivalent(new[] { YardWork.Order, YardWork.Mend, YardWork.Refit }, CityKinds.Yard(CityKinds.Find(c)).works, c);
+        CollectionAssert.AreEquivalent(new[] { YardWork.Mend, YardWork.Refit }, CityKinds.Yard(CityKinds.Find("grid")).works);
+        CollectionAssert.AreEquivalent(new[] { YardWork.Mend, YardWork.Buy, YardWork.Salvage }, CityKinds.Yard(CityKinds.Find("hulks")).works);
+        Assert.AreEqual(7, CityKinds.All.Count(k => CityKinds.Yard(k).Offers(YardWork.Order)));
+        Assert.IsTrue(CityKinds.All.All(k => CityKinds.Yard(k).Offers(YardWork.Mend)), "every great city's yard mends");
+        Assert.IsNull(CityKinds.Find("a village"));
+    }
+
+    [Test]
+    public void EveryKindHasItsYardAndEveryYardThatOrdersOrMendsIsInItsPlan()
+    {
+        foreach (var k in CityKinds.All)
+        {
+            var t = CityKinds.Theme(k);
+            var offer = CityKinds.Yard(k);
+            Assert.AreEqual(k.id, offer.city, k.id);
+            Assert.IsTrue(t.shipyard && t.Of(BuildingRole.Shipyard) != null, $"{k.id}: a yard in its plan");
+            Assert.AreEqual(offer.Offers(YardWork.Order), t.buildsShips, $"{k.id}: the plan and the rules agree where ships are built");
+        }
+        Assert.AreEqual(CityThemes.Pontoon, CityThemes.Find("giant").Of(BuildingRole.Shipyard).name, "the giant's yard is its floating pontoon");
+    }
+
+    [Test]
+    public void EveryKitIsReachedThroughItsFaceItsNeedsItsTypesAndItsMustRolesInItsPlan()
+    {
+        foreach (var k in CityKinds.All)
+        {
+            IKit face = CityKinds.Kit(k);
+            var kit = CityKinds.Kit(k);
+            var theme = CityKinds.Theme(k);
+            Assert.AreEqual(k.kit, face.Id, k.id);
+            Assert.AreEqual(kit.types.Select(t => (t.name, t.role, t.frontage, t.depth)).ToArray(), face.Needs.Select(n => (n.name, n.role, n.frontage, n.depth)).ToArray(), k.id);
+            foreach (var role in face.Must) Assert.IsNotNull(theme.Of(role), $"{k.id}: {role}");
+            foreach (var piece in face.Play) Assert.IsNotNull(KitBuildings.PlayThing(k.kit, piece), $"{k.id}: {piece}");
+        }
+        IKit bone = CityKinds.Kit(CityKinds.Find("bone"));
+        CollectionAssert.AreEqual(new[] { BuildingRole.Great, BuildingRole.Shipyard }, bone.Must);
+        Assert.AreEqual("kelp stall", bone.StreetPiece("stall"));
+        Assert.IsNull(bone.StreetPiece("well-head"));
+        Assert.AreEqual("bone.vertebra", bone.Footing);
+        Assert.IsTrue(bone.Ground.cobbled);
+        Assert.IsTrue(bone.WallOfPieces);
+        Assert.AreEqual(4, bone.Play.Count);
+        Assert.AreEqual(3, bone.PlaceThings.Count);
+        Assert.AreEqual("bone.kelp", bone.People.cloth);
+        Assert.Less(bone.Glow.low, bone.Glow.top);
+        IKit chalk = CityKinds.Kit(CityKinds.Find("chalk"));
+        Assert.IsNull(chalk.Ground);
+        Assert.IsNull(chalk.StreetPiece("stall"));
+        Assert.AreEqual(0, chalk.Play.Count);
+        Assert.AreEqual(0, chalk.PlaceThings.Count);
+        Assert.IsFalse(chalk.WallOfPieces);
+        Assert.AreSame(bone.People, KitBuildings.Own("chalk", c => c.people), "a kit with no people's looks of its own borrows the one that has them, as every city did before");
+    }
 }

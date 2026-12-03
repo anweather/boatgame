@@ -162,7 +162,7 @@ public sealed class IslandRecipe
         r.turn = grownTurn;
         r.stretch = grownStretch;
         r.rough = grownRough;
-        r.form = form == Landform.Shelf || biome?.id == CityThemes.Giant ? form : Landform.Rolling;
+        r.form = form == Landform.Shelf || biome?.id == WorldSites.GiantBiome ? form : Landform.Rolling;
         r.reef = ReefKind.None;
         r.beachBearing = Seeded.Plan(grownSeed, 951) * 360f;
         r.scale = grownRadius > Radii(IslandScale.Large).y ? IslandScale.Huge : grownRadius > Radii(IslandScale.Medium).y ? IslandScale.Large : IslandScale.Medium;

@@ -29,24 +29,9 @@ public static class CityOpen
     public const int HomesAQuarter = 60, MostGreens = 6, GreenMost = 4, GreenLeast = 3, LeastFront = 2, OpenFrom = 5011, GreenFrom = 5021, UseFrom = 5031;
     public const float RowAlong = 6f, RowAcross = 1.5f, RowAligned = 0.95f, MajorAway = 80f, WaterWithin = 24f, EdgeShare = 0.6f, PlayGap = 1.2f, PlayKerb = 1.5f, PairShare = 0.75f, SingleLeast = 150f;
 
-    static readonly Dictionary<string, OpenUse[]> uses = new()
-    {
-        ["bone"] = new[] { new OpenUse("a yard"), new OpenUse("a kelp drying ground", OpenWhere.Water), new OpenUse("a boat hauled up", OpenWhere.Water), new OpenUse("a bone midden", OpenWhere.Downwind), new OpenUse("a garden patch") },
-        ["chalk"] = new[] { new OpenUse("a kitchen garden"), new OpenUse("an apple garth"), new OpenUse("a hurdle fold", OpenWhere.Edge), new OpenUse("a drying green"), new OpenUse("a boat drawn up", OpenWhere.Water) },
-        ["cone"] = new[] { new OpenUse("a terrace garden"), new OpenUse("an ash heap", OpenWhere.Downwind), new OpenUse("a sulphur drying floor", OpenWhere.Edge), new OpenUse("a fern patch"), new OpenUse("a canoe drawn up", OpenWhere.Water) },
-        ["grid"] = new[] { new OpenUse("a date-palm court"), new OpenUse("a salt heap"), new OpenUse("a shaded mat court"), new OpenUse("a goat yard", OpenWhere.Edge), new OpenUse("a boat drawn up", OpenWhere.Water) },
-        ["giant"] = new[] { new OpenUse("a weed meadow"), new OpenUse("a goat tether"), new OpenUse("a net-mending ground"), new OpenUse("a lashing ground for loose gear", OpenWhere.Edge), new OpenUse("a boat lashed down", OpenWhere.Water) },
-        ["stilt"] = new[] { new OpenUse("a fish drying deck"), new OpenUse("a canoe berth", OpenWhere.Water), new OpenUse("a stack of crab pots"), new OpenUse("a mud garden", OpenWhere.Edge), new OpenUse("a hive log stand") },
-        ["caps"] = new[] { new OpenUse("a spawn bed"), new OpenUse("a spore drying floor"), new OpenUse("a puffball patch"), new OpenUse("a stone fire pit clear of the flesh", OpenWhere.Edge), new OpenUse("a boat drawn up", OpenWhere.Water) },
-        ["cliff"] = new[] { new OpenUse("a cleit yard where birds dry"), new OpenUse("a turf patch"), new OpenUse("an egg-sorting ground"), new OpenUse("a rope coiling ground", OpenWhere.Edge), new OpenUse("a boat hauled up", OpenWhere.Water) },
-        ["hulks"] = new[] { new OpenUse("a berth for small boats"), new OpenUse("a salvage raft"), new OpenUse("a net-drying float"), new OpenUse("a crab-pot raft", OpenWhere.Edge), new OpenUse("a stripped hull kept for her timbers") },
-    };
+    public static OpenUse[] UsesOf(CityTheme theme) => theme.open ?? System.Array.Empty<OpenUse>();
 
-    public static OpenUse[] UsesOf(CityTheme theme) => uses.TryGetValue(theme.id, out var u) ? u : uses["bone"];
-
-    public static IReadOnlyCollection<string> Themes => uses.Keys;
-
-    public static KitType[] PlayOf(CityTheme theme) => theme.kit == "bone" ? BonePlay.Things : System.Array.Empty<KitType>();
+    public static KitType[] PlayOf(CityTheme theme) => CityThemes.KitOf(theme)?.play ?? System.Array.Empty<KitType>();
 
     public static int Quarters(int homes) => Mathf.Clamp(Mathf.RoundToInt(homes / (float)HomesAQuarter), 1, MostGreens);
 

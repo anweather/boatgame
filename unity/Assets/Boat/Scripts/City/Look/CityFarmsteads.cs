@@ -7,7 +7,7 @@ public static class CityFarmsteads
     public const int SeedFrom = 9300, HouseForm = 1;
     public const float WayReach = 80f, WayClear = 3f;
 
-    public static bool Lays(CityPlan plan) => plan != null && plan.theme != null && plan.theme.id == BoneFarmstead.City;
+    public static bool Lays(CityPlan plan) => plan != null && plan.theme != null && Hinterland.SharesOf(plan.theme.id) is { settlements: true };
 
     public sealed class Said
     {

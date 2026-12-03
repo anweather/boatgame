@@ -1,0 +1,98 @@
+// A great city's kit seen through its face (C103; the study docs/design/studies/city-kind/, round 2): what a kit publishes to the plan, the look, the scene and the people, in plain numbers and names and never a mesh, so that none of them asks which city it is: the buildings it makes and their footprints (Needs), the roles a plan must lay for it (Must), its street furniture for each kind of thing the plan places (StreetPiece), the things it stands at a city's places by its own rule (PlaceThings), what is under foot (Footing, Ground), its play things, whether its wall is built of its own pieces, the pieces that stand solid in its rooms, the lamp by its doors at night, its people's looks and how high its walls glow at night. A kit with none of a part says so by an empty list or null.
+using System.Collections.Generic;
+
+public interface IKit
+{
+    string Id { get; }
+    IReadOnlyList<KitNeed> Needs { get; }
+    IReadOnlyList<BuildingRole> Must { get; }
+    string StreetPiece(string kind);
+    IReadOnlyList<KitPlaceThing> PlaceThings { get; }
+    string Footing { get; }
+    KitGround Ground { get; }
+    IReadOnlyList<string> Play { get; }
+    bool WallOfPieces { get; }
+    IReadOnlyList<string> SolidIndoors { get; }
+    string DoorLamp { get; }
+    KitPeople People { get; }
+    KitGlow Glow { get; }
+}
+
+public readonly struct KitNeed
+{
+    public readonly string name;
+    public readonly BuildingRole role;
+    public readonly float frontage, depth;
+
+    public KitNeed(string name, BuildingRole role, float frontage, float depth)
+    {
+        this.name = name;
+        this.role = role;
+        this.frontage = frontage;
+        this.depth = depth;
+    }
+}
+
+public enum KitPlace
+{
+    MarketWay,
+    BesideMarketWay,
+    QuayLanding,
+}
+
+public readonly struct KitPlaceThing
+{
+    public readonly string piece;
+    public readonly KitPlace place;
+    public readonly bool onlyWithoutWallGates;
+
+    public KitPlaceThing(string piece, KitPlace place, bool onlyWithoutWallGates = false)
+    {
+        this.piece = piece;
+        this.place = place;
+        this.onlyWithoutWallGates = onlyWithoutWallGates;
+    }
+}
+
+public sealed class KitGround
+{
+    public readonly string paved, trodden, kerb, worn, square, deck, pier, wall;
+    public readonly bool cobbled;
+
+    public KitGround(string paved, string trodden, string kerb, string worn, string square, string deck, string pier, string wall, bool cobbled)
+    {
+        this.paved = paved;
+        this.trodden = trodden;
+        this.kerb = kerb;
+        this.worn = worn;
+        this.square = square;
+        this.deck = deck;
+        this.pier = pier;
+        this.wall = wall;
+        this.cobbled = cobbled;
+    }
+}
+
+public sealed class KitPeople
+{
+    public readonly string skin, cloth, dark, pale;
+
+    public KitPeople(string skin, string cloth, string dark, string pale)
+    {
+        this.skin = skin;
+        this.cloth = cloth;
+        this.dark = dark;
+        this.pale = pale;
+    }
+}
+
+public sealed class KitGlow
+{
+    public readonly float low, top;
+
+    public KitGlow(float low, float top)
+    {
+        this.low = low;
+        this.top = top;
+    }
+}

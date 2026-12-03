@@ -56,7 +56,7 @@ public class TerraceStairFitTests
     {
         var t = Edge(Top - 5f);
         var plan = Plan(t);
-        var house = CityThemes.All.First(th => th.id == CityThemes.Bone).Of(BuildingRole.House);
+        var house = CityThemes.All.First(th => th.id == "bone").Of(BuildingRole.House);
         for (float x = 2f; x <= 40f; x += 3f)
             for (float y = -40f; y <= 40f; y += 3f)
                 plan.plots.Add(new CityPlot { type = house, at = new Vector2(x, y), front = Vector2.right, width = house.width, depth = house.depth });
@@ -108,7 +108,7 @@ public class TerraceAlongTests
     {
         var t = CutOverTheSea();
         var plan = Plan(t);
-        var house = CityThemes.All.First(th => th.id == CityThemes.Bone).Of(BuildingRole.House);
+        var house = CityThemes.All.First(th => th.id == "bone").Of(BuildingRole.House);
         plan.plots.Add(new CityPlot { type = house, at = new Vector2(-4f, 5f), front = Vector2.right, width = house.width, depth = house.depth });
         Assert.IsNull(TerraceAlong.Search(plan, t, Cliff, out string why));
         StringAssert.Contains(house.name, why);

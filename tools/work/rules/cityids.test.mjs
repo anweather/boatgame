@@ -1,10 +1,10 @@
-// The city id rule (C102), tools/work/rules/cityids.mjs: a city's id checked in code outside the catalog and its own kit is found, by a literal or a const naming it; data rows, words and comments are not; and the repository's are counted as warnings until C103.
+// The city id rule (C102), tools/work/rules/cityids.mjs: a city's id checked in code outside the catalog and its own kit is found, by a literal or a const naming it; data rows, words and comments are not; and the repository's have none since C103; a kit reached by its type outside the catalog, its kit and the kits' folder is found and held to the known list.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { cityIdFindings, readKinds, ownKit, CatalogFile, Fails } from './cityids.mjs';
+import { cityIdFindings, byTypeFindings, knownText, readKinds, ownKit, CatalogFile, KnownFile, Fails } from './cityids.mjs';
 
 const B = 'unity/Assets/Boat/Scripts/';
 const catalog = `public static class CityKinds {
@@ -62,6 +62,30 @@ test('the repository: the nine kinds read, and every check by a city\'s id count
   const paths = execFileSync('git', ['-C', root, 'ls-files', '--cached', '--others', '--exclude-standard', 'unity/Assets/Boat/Scripts'], { encoding: 'utf8' }).split('\n').filter((p) => p.endsWith('.cs'));
   const found = cityIdFindings(paths.map((p) => [p, readFileSync(root + p, 'utf8')]), readFileSync(root + CatalogFile, 'utf8'));
   assert.equal(found.kinds, 9);
-  assert.ok(found.findings.some((f) => f.path.endsWith('City/Look/CityFronts.cs')));
-  if (Fails) assert.deepEqual(found.errors, []);
+  assert.ok(Fails);
+  assert.deepEqual(found.errors, []);
+  const byType = byTypeFindings(paths.map((p) => [p, readFileSync(root + p, 'utf8')]), readFileSync(root + CatalogFile, 'utf8'), readFileSync(root + KnownFile, 'utf8'));
+  assert.deepEqual(byType.errors, []);
+  for (const people of ['City/Game/CityIndoors.cs', 'City/Game/CityIndoorsShown.cs', 'City/Game/CityWindowsShown.cs', 'City/Scene/CityPeople.cs'])
+    assert.ok(!byType.uses.has(B + people), people);
+});
+
+test('a kit reached by its type: a type at the top of its own files or a look in its name, outside the catalog, the kit and the kits\' folder; the known list holds what is left', () => {
+  const files = [
+    [B + 'IslandMaker/City/BoneRooms.cs', 'public static class BoneRooms {\n public enum Stuff { A }\n}'],
+    [B + 'IslandMaker/City/KitBuildings.cs', 'class KitBuildings { object R => BoneRooms.Furnish; string L = "bone.kelp"; }'],
+    [B + 'City/Game/CityIndoors.cs', 'class CityIndoors {\n bool F() => BoneRooms.Furnished("x");\n string L = "bone.kelp";\n Stuff s;\n}'],
+    [B + 'City/Look/BoneCobbles.cs', 'public static class BoneCobbles { string L = "bone.rib"; object R => BoneRooms.Home; }'],
+    [B + 'City/Look/CityGround.cs', '// BoneRooms\nclass CityGround { string L = "salt.crust"; string W = "a bone. kelp"; }'],
+  ];
+  const found = byTypeFindings(files, catalog, '');
+  assert.deepEqual(found.findings.map((f) => `${f.path.slice(B.length)}:${f.line} ${f.what}`), [
+    'City/Game/CityIndoors.cs:2 the type BoneRooms',
+    'City/Game/CityIndoors.cs:3 the look "bone.kelp"',
+  ]);
+  assert.equal(found.errors.length, 2);
+  const listed = knownText(found.uses);
+  assert.deepEqual(byTypeFindings(files, catalog, listed).errors, []);
+  assert.equal(byTypeFindings(files, catalog, listed.replace('CityIndoors.cs 2', 'CityIndoors.cs 1')).errors.length, 1);
+  assert.deepEqual(byTypeFindings(files, catalog, listed + 'Scripts/City/Look/CityFronts.cs 4\n').fewer, ['Scripts/City/Look/CityFronts.cs 0 (4 listed)']);
 });

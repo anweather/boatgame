@@ -7,7 +7,7 @@ public static class BoneKit
     const string Rib = "bone.rib", Vertebra = "bone.vertebra", Sand = "bone.bonesand", Shingle = "bone.shingle", Baleen = "bone.baleen", Kelp = "bone.kelp", Rye = "bone.rye", SplitFish = "bone.fish", Soot = "bone.soot";
     const float Inset = 0.3f;
 
-    public static readonly KitCity City = new KitCity(Id, "whalefall", "city", "the bone city", "letters scratched into a bone board and rubbed with soot, as the whalers scratch their bone",
+    public static readonly KitCity City = BoneFace.Filled(new KitCity(Id, "whalefall", "city", "the bone city", "letters scratched into a bone board and rubbed with soot, as the whalers scratch their bone",
         new[]
         {
             new KitType("rib house", BuildingRole.House, false, 5f, 9f, House, "rib arches on vertebra feet, kelp thatch laid over them to the ground, baleen ends"),
@@ -48,7 +48,7 @@ public static class BoneKit
                 "before the rib hall's hearth and at the market's mouth downwind of the try-works", "drop a lump of ambergris in the bowl with one hand; swing it on its cord with the other to send the smoke about"),
             KitType.Piece("", "harpoon rack", 1.8f, 0.6f, HarpoonRack, "four harpoons standing in a rack: a rib bar on two vertebrae, their bone points up",
                 "by the try-works and on the beach where the boats come in", "take a harpoon in a hand to hunt or to fight with, a thing thrown; put it back in the rack"),
-        });
+        }));
 
     static void House(KitRecipe r)
     {

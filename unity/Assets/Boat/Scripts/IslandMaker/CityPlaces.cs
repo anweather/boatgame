@@ -420,7 +420,7 @@ public static class CityPlaces
 
     public static bool Hallow(CityPlan plan)
     {
-        if (plan.theme.id != CityThemes.Bone) return false;
+        if (!plan.theme.wellShrine) return false;
         var wells = plan.areas.FindAll(a => IsPlace(a) && a.use == Well);
         if (wells.Count < 2) return false;
         var sacred = plan.plots.Find(p => p.type.role == BuildingRole.Sacred);
@@ -442,7 +442,7 @@ public static class CityPlaces
     public static int GateYards(CityWork w)
     {
         var plan = w.plan;
-        if (plan.theme.id != CityThemes.Bone || plan.wall == null) return 0;
+        if (!plan.theme.gateYards || plan.wall == null) return 0;
         int laid = 0;
         foreach (var g in plan.wall.gates)
         {

@@ -56,7 +56,7 @@ module goals    uses world
 module games    uses world
 module talk     uses world goals
 module citykindfaces uses world
-module islandmaker uses world landplan
+module islandmaker uses world landplan citykindfaces
 module citykind uses world citykindfaces islandmaker talk goals
 module chart    uses world landplan goals
 module save     uses world
@@ -71,7 +71,7 @@ module life     uses world landplan sky air far sea look land patches boatplan
 module boats    uses world landplan save sky air far sea look land patches boatplan
 module ship     uses world landplan save sky air far sea look land boats patches boatplan
 module meteor   uses world landplan save sky air far sea look land boats patches strike boatplan
-module city     uses world landplan save sky air far sea look land islandmaker boats talk goals boatplan
+module city     uses world landplan save sky air far sea look land islandmaker boats talk goals boatplan citykindfaces
 module player   uses world landplan save sky air far sea look land life boats ship patches chart boatplan
 module sound    uses world landplan sky air far sea land life boats ship player patches boatplan
 module net      uses world landplan save sky air far sea look land life boats ship player sound patches chart meteor boatplan menu
@@ -109,9 +109,9 @@ assembly Boat.Land        Scripts/Land/         land +Unity.InputSystem +Unity.C
 assembly Boat.Life        Scripts/Life/         life
 assembly Boat.Parts       Editor/Parts/         +Boat.World +Boat.LandPlan +Boat.Air +Boat.Far +Boat.Sky +Boat.Sea +Boat.Look +Boat.Patches +Boat.Save +Boat.Games +Boat.BoatPlan +Boat.Land +Boat.Life +Boat.Boats +Boat.IslandMaker +Boat.MadeIslands +Boat.CityLook +Boat.CityFaces +Boat.CityScene +Boat.City +Boat.Player +Boat.Sound +Boat.Meteor +Unity.RenderPipelines.Core.Runtime +Unity.RenderPipelines.Universal.Runtime
 assembly Boat.Boats       Scripts/Boats/        boats ship
-assembly Boat.CityLook    Scripts/City/Look/    +Boat.World +Boat.IslandMaker
+assembly Boat.CityLook    Scripts/City/Look/    +Boat.World +Boat.IslandMaker +Boat.CityKindFaces
 assembly Boat.CityFaces   Scripts/City/Faces/   +Boat.World +Boat.IslandMaker
-assembly Boat.CityScene   Scripts/City/Scene/   +Boat.World +Boat.IslandMaker +Boat.CityLook +Boat.CityFaces
+assembly Boat.CityScene   Scripts/City/Scene/   +Boat.World +Boat.IslandMaker +Boat.CityLook +Boat.CityFaces +Boat.CityKindFaces
 assembly Boat.City        Scripts/City/Game/    city +Boat.CityLook +Boat.CityFaces +Boat.CityScene +Boat.MadeIslands
 assembly Boat.Meteor      Scripts/Meteor/       meteor +Unity.RenderPipelines.Core.Runtime
 assembly Boat.Player      Scripts/Play/         player +Unity.InputSystem +Unity.RenderPipelines.Core.Runtime
@@ -139,7 +139,7 @@ assembly Boat.Land.Tests        Scripts/Land/Tests/ +Boat.World +Boat.Goals +Boa
 assembly Boat.Life.Tests        Scripts/Life/Tests/ +Boat.World +Boat.LandPlan +Boat.Sky +Boat.Look +Boat.Life +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.Boats.Tests       Scripts/Boats/Tests/ +Boat.World +Boat.Goals +Boat.Save +Boat.Far +Boat.Sky +Boat.Sea +Boat.BoatPlan +Boat.Land +Boat.Boats +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.MadeIslands.Tests Scripts/MadeIslands/Tests/ +Boat.LandPlan +Boat.MadeIslands +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
-assembly Boat.CityLook.Tests    Scripts/City/Look/Tests/ +Boat.World +Boat.IslandMaker +Boat.CityLook +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
+assembly Boat.CityLook.Tests    Scripts/City/Look/Tests/ +Boat.World +Boat.CityKindFaces +Boat.IslandMaker +Boat.CityLook +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.Player.Tests     Scripts/Play/Tests/ +Boat.World +Boat.LandPlan +Boat.BoatPlan +Boat.Boats +Boat.Player +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.Sound.Tests      Scripts/Sound/Tests/ +Boat.World +Boat.Sound +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.Menu.Tests       Scripts/Menu/Tests/ +Boat.World +Boat.BoatPlan +Boat.Player +Boat.Menu +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner

@@ -40,10 +40,36 @@ public sealed class KitType
     public bool Sits => tells.Contains("sit");
 }
 
-public sealed class KitCity
+public sealed class KitRooms
+{
+    public readonly System.Func<string, bool> furnished, home;
+    public readonly System.Func<KitRecipe, KitHousehold, KitFurnished> furnish;
+
+    public KitRooms(System.Func<string, bool> furnished, System.Func<string, bool> home, System.Func<KitRecipe, KitHousehold, KitFurnished> furnish)
+    {
+        this.furnished = furnished;
+        this.home = home;
+        this.furnish = furnish;
+    }
+}
+
+public sealed class KitCity : IKit
 {
     public readonly string id, biome, site, title, lettering;
     public readonly KitType[] types, furniture;
+    public BuildingRole[] must = System.Array.Empty<BuildingRole>();
+    public Dictionary<string, string> streetPieces = new();
+    public KitPlaceThing[] placeThings = System.Array.Empty<KitPlaceThing>();
+    public string footing = CityLooks.Stone, doorLamp;
+    public KitGround ground;
+    public KitType[] play = System.Array.Empty<KitType>();
+    public bool wallOfPieces;
+    public string[] solidIndoors = System.Array.Empty<string>();
+    public KitPeople people;
+    public KitGlow glow;
+    public KitRooms rooms;
+    public System.Func<KitRecipe, string> doorStuff;
+    KitNeed[] needs;
 
     public KitCity(string id, string biome, string site, string title, string lettering, KitType[] types, KitType[] furniture)
     {
@@ -77,6 +103,34 @@ public sealed class KitCity
     }
 
     public KitType Piece(string name) => System.Array.Find(furniture, f => f.name == name);
+
+    public KitType PlayThing(string name) => System.Array.Find(play, t => t.name == name);
+
+    public string Id => id;
+
+    public IReadOnlyList<KitNeed> Needs => needs ??= System.Array.ConvertAll(types, t => new KitNeed(t.name, t.role, t.frontage, t.depth));
+
+    public IReadOnlyList<BuildingRole> Must => must;
+
+    public string StreetPiece(string kind) => streetPieces.TryGetValue(kind, out var piece) ? piece : null;
+
+    public IReadOnlyList<KitPlaceThing> PlaceThings => placeThings;
+
+    public string Footing => footing;
+
+    public KitGround Ground => ground;
+
+    public IReadOnlyList<string> Play => System.Array.ConvertAll(play, t => t.name);
+
+    public bool WallOfPieces => wallOfPieces;
+
+    public IReadOnlyList<string> SolidIndoors => solidIndoors;
+
+    public string DoorLamp => doorLamp;
+
+    public KitPeople People => people;
+
+    public KitGlow Glow => glow;
 }
 
 public static class KitBuildings
@@ -96,6 +150,35 @@ public static class KitBuildings
             if (c.id == n || c.biome == n || c.site == n) return c;
         var theme = CityThemes.Find(n);
         return theme != null && theme.kit != n ? City(theme.kit) : null;
+    }
+
+    public static IKit Face(string city) => City(city);
+
+    public static T Own<T>(string city, System.Func<KitCity, T> part) where T : class
+    {
+        var own = city != null ? City(city) : null;
+        if (own != null && part(own) is { } mine) return mine;
+        foreach (var c in All)
+            if (part(c) is { } other) return other;
+        return null;
+    }
+
+    public static string DoorStuff(KitRecipe r) => Own(r.city, c => c.doorStuff)?.Invoke(r);
+
+    public static KitRecipe DoorLamp(string city)
+    {
+        var own = Own(city, c => c.doorLamp != null ? c : null);
+        return own == null ? null : Furniture(own.id, own.doorLamp);
+    }
+
+    public static KitRecipe PlayThing(string city, string name)
+    {
+        var c = City(city);
+        var t = c?.PlayThing(name);
+        if (t == null) return null;
+        var r = new KitRecipe(c.id, t.name, BuildingRole.Furniture, false, t.frontage, t.depth, 0);
+        t.make(r);
+        return r;
     }
 
     public static KitRecipe Make(string city, string type, float frontage, float depth, int seed, int variant = -1)

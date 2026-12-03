@@ -160,7 +160,7 @@ public sealed class CityFronts
     void Wall(CityPlan plan, CityBlocks blocks, System.Func<Vector2, float> ground, string city)
     {
         var w = plan.wall;
-        if (w == null || !w.Stands || w.style.kind != WallKind.Wall || city != "bone") return;
+        if (w == null || !w.Stands || w.style.kind != WallKind.Wall || !KitBuildings.Face(city).WallOfPieces) return;
         foreach (var g in w.gates)
         {
             var recipe = BoneWall.Make("great jaw gate", BoneWall.GateFrontage(g.width), Mathf.FloorToInt(Seeded.Unit(SeedFrom + 31, Mathf.RoundToInt(g.at.x * 4f), Mathf.RoundToInt(g.at.y * 4f)) * 1e6f));
@@ -398,10 +398,10 @@ public sealed class CityFronts
             foreach (var t in a.things)
             {
                 var front = t.facing.sqrMagnitude > 1e-6f ? t.facing.normalized : a.front.normalized;
-                Stand(blocks, ground, city == "bone" ? BonePlay.Make(t.kind) : null, t.at, front, false);
+                Stand(blocks, ground, KitBuildings.PlayThing(city, t.kind), t.at, front, false);
                 playThings++;
             }
-            if (city == "bone") Green(plan, blocks, ground, city, kinds, a);
+            if (KitBuildings.Face(city).Play.Count > 0) Green(plan, blocks, ground, city, kinds, a);
         }
         foreach (var p in plan.open)
         {

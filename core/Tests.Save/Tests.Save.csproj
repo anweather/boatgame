@@ -14,5 +14,6 @@
     <BoatModule Include="islandmaker" Why="the test file SaveGameTests.cs uses CityThemes.cs" />
     <BoatModule Include="chart" Why="the test file SaveGameTests.cs uses ChartSaved.cs" />
     <BoatModule Include="air" Why="sky's WeatherHereNow.cs uses Air.cs" />
+    <BoatModule Include="citykindfaces" Why="islandmaker names the city kind's words, BuildingRole and the kit's face (C103)" />
   </ItemGroup>
 </Project>

@@ -16,5 +16,6 @@
     <BoatModule Include="player" Why="the test file InlandPlantTests.cs uses Footing.cs" />
     <BoatModule Include="patches" Why="land's BuildingPatches.cs uses Patches.cs" />
     <BoatModule Include="air" Why="sky's WeatherHereNow.cs uses Air.cs" />
+    <BoatModule Include="citykindfaces" Why="islandmaker names the city kind's words, BuildingRole and the kit's face (C103)" />
   </ItemGroup>
 </Project>

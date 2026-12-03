@@ -7,7 +7,7 @@ public static class CityHamlets
     public const int SeedFrom = 9500, Rays = 24;
     public const float Look = 40f, WaterFrom = -30f, WaterTo = 80f, WaterStep = 1f, InlandStep = 2f, InlandMost = 30f, LandingWades = 1.2f;
 
-    public static bool Lays(CityPlan plan) => plan != null && plan.theme != null && plan.theme.id == BoneHamlet.City;
+    public static bool Lays(CityPlan plan) => plan != null && plan.theme != null && Hinterland.SharesOf(plan.theme.id) is { settlements: true };
 
     public sealed class Said
     {

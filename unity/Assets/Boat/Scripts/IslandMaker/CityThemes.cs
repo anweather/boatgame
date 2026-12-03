@@ -15,21 +15,6 @@ public enum CityLayout
     Hulks,
 }
 
-public enum BuildingRole
-{
-    House,
-    PoorHouse,
-    Great,
-    Shop,
-    Works,
-    Shipyard,
-    Store,
-    Sacred,
-    Market,
-    Street,
-    Furniture,
-}
-
 public enum CityZone
 {
     Waterfront,
@@ -140,6 +125,10 @@ public sealed class CityTheme
     public readonly Dictionary<ReefKind, float> reefs = new();
     public float terrace;
     public BuildingType[] buildings;
+    public OpenUse[] open;
+    public bool wellShrine, gateYards, innFire, nearestOnGameSeed, breaksShips;
+    public string ownBiome;
+    public float firstWhereFits;
     public string[] quarterWords;
 
     public float Fit(string biome, Landform form, ReefKind reef = ReefKind.None) => (biomes.TryGetValue(biome, out var b) ? b : 0f) * (forms.TryGetValue(form, out var f) ? f : otherForms) * (reefs.TryGetValue(reef, out var r) ? r : 1f);
@@ -160,7 +149,7 @@ public sealed class CityTheme
 
 public static class CityThemes
 {
-    public const string Giant = "giant", Hulks = "hulks", Bone = "bone", Workshop = "workshop", Pontoon = "floating pontoon";
+    public const string Workshop = "workshop", Pontoon = "floating pontoon";
     public const float HulksFitLeast = 0.5f, YardWide = 16f, YardDeep = 40f;
 
     static BuildingType B(string name, BuildingRole role, float w, float d, int floors = 1) => new BuildingType(name, role, w, d, floors);
@@ -351,7 +340,7 @@ public static class CityThemes
             Shop("fishmonger", "fish shop", "a fish", 5f, 9f), Shop("inn", "inn", "a tankard", 10f, 14f),
         };
 
-        var giant = T(Giant, "the city on the giant's back", "giant", CityLayout.Girths, "giant=1", "other=1");
+        var giant = T("giant", "the city on the giant's back", "giant", CityLayout.Girths, "giant=1", "other=1");
         giant.own = new CityMaterials { wall = "weed meadow", frame = "back thicket", roof = "giant's scale", panel = "weed meadow", footing = "barnacle shore" };
         giant.plan = "girths: great ropes across the back from flank to flank, houses lashed in rows along each, a spine walk from the brow to the tail; nothing cut into the giant";
         giant.house = "a small house of poles and woven panels lashed to a rope at four points";
@@ -439,7 +428,7 @@ public static class CityThemes
             Shop("egg seller", "egg shop", "an egg", 6f, 4f), Shop("feather seller", "feather shop", "a feather", 6f, 4f), Shop("guano trader", "guano shop", "a sack", 6f, 4f),
             Shop("fishmonger", "fish shop", "a fish", 6f, 4f), Shop("inn", "inn", "a cup", 8f, 5f, 2),
         };
-        var hulks = T(Hulks, "the city of lashed hulks", null, CityLayout.Hulks,
+        var hulks = T("hulks", "the city of lashed hulks", null, CityLayout.Hulks,
             "mangrove=0.9 palms=0.8 dryreef=0.7 thorn=0.5 jungle=0.4 bamboo=0.4 salt=0.4 downs=0.3 pines=0.2 moor=0.2 ice=0.2 cone=0.2 organ=0.2 whalefall=0.3 birdmount=0.2 fungus=0.2 glowmoss=0.2 glass=0.2 rust=0.2 geode=0.2 ashgarden=0.2",
             "Crescent=1.3 Shelf=1.1 other=0.8");
         hulks.reefs[ReefKind.Barrier] = 1.3f;
@@ -454,6 +443,7 @@ public static class CityThemes
         hulks.onlyHere = "bring a wreck in: the yard warps it into the pack, and it becomes a street; when the swell runs the whole city works and creaks, and the planks rise and fall underfoot";
         hulks.levels = false;
         hulks.buildsShips = false;
+        hulks.breaksShips = true;
         hulks.floats = true;
         hulks.afloat = true;
         hulks.roofOfStone = false;
@@ -515,6 +505,20 @@ public static class CityThemes
             b.kit = b.name;
             b.kitCity = hulks.kit;
         }
+        bone.open = new[] { new OpenUse("a yard"), new OpenUse("a kelp drying ground", OpenWhere.Water), new OpenUse("a boat hauled up", OpenWhere.Water), new OpenUse("a bone midden", OpenWhere.Downwind), new OpenUse("a garden patch") };
+        chalk.open = new[] { new OpenUse("a kitchen garden"), new OpenUse("an apple garth"), new OpenUse("a hurdle fold", OpenWhere.Edge), new OpenUse("a drying green"), new OpenUse("a boat drawn up", OpenWhere.Water) };
+        cone.open = new[] { new OpenUse("a terrace garden"), new OpenUse("an ash heap", OpenWhere.Downwind), new OpenUse("a sulphur drying floor", OpenWhere.Edge), new OpenUse("a fern patch"), new OpenUse("a canoe drawn up", OpenWhere.Water) };
+        salt.open = new[] { new OpenUse("a date-palm court"), new OpenUse("a salt heap"), new OpenUse("a shaded mat court"), new OpenUse("a goat yard", OpenWhere.Edge), new OpenUse("a boat drawn up", OpenWhere.Water) };
+        giant.open = new[] { new OpenUse("a weed meadow"), new OpenUse("a goat tether"), new OpenUse("a net-mending ground"), new OpenUse("a lashing ground for loose gear", OpenWhere.Edge), new OpenUse("a boat lashed down", OpenWhere.Water) };
+        stilt.open = new[] { new OpenUse("a fish drying deck"), new OpenUse("a canoe berth", OpenWhere.Water), new OpenUse("a stack of crab pots"), new OpenUse("a mud garden", OpenWhere.Edge), new OpenUse("a hive log stand") };
+        caps.open = new[] { new OpenUse("a spawn bed"), new OpenUse("a spore drying floor"), new OpenUse("a puffball patch"), new OpenUse("a stone fire pit clear of the flesh", OpenWhere.Edge), new OpenUse("a boat drawn up", OpenWhere.Water) };
+        cliff.open = new[] { new OpenUse("a cleit yard where birds dry"), new OpenUse("a turf patch"), new OpenUse("an egg-sorting ground"), new OpenUse("a rope coiling ground", OpenWhere.Edge), new OpenUse("a boat hauled up", OpenWhere.Water) };
+        hulks.open = new[] { new OpenUse("a berth for small boats"), new OpenUse("a salvage raft"), new OpenUse("a net-drying float"), new OpenUse("a crab-pot raft", OpenWhere.Edge), new OpenUse("a stripped hull kept for her timbers") };
+        bone.wellShrine = bone.gateYards = true;
+        bone.nearestOnGameSeed = true;
+        chalk.innFire = stilt.innFire = cliff.innFire = true;
+        giant.ownBiome = WorldSites.GiantBiome;
+        hulks.firstWhereFits = HulksFitLeast;
         chalk.leastFront = 8f;
         cone.leastFront = 6.5f;
         salt.leastFront = 10f;
@@ -532,14 +536,18 @@ public static class CityThemes
 
     public static CityTheme Find(string id) => System.Array.Find(All, t => t.id == id);
 
+    public static CityTheme OwnOf(string biome) => System.Array.Find(All, t => t.ownBiome != null && t.ownBiome == biome);
+
+    public static bool Apart(CityTheme t) => t.ownBiome != null || t.firstWhereFits > 0f;
+
     public static CityTheme Best(Biome biome, Landform form)
     {
-        if (biome.id == WorldSites.GiantBiome) return Find(Giant);
+        if (OwnOf(biome.id) is { } own) return own;
         CityTheme best = null;
         float most = -1f;
         foreach (var t in All)
         {
-            if (t.id == Giant || t.id == Hulks) continue;
+            if (Apart(t)) continue;
             float f = t.Fit(biome.id, form);
             if (f > most)
             {
@@ -556,30 +564,34 @@ public static class CityThemes
         var taken = new HashSet<string>();
         if (giantKey >= 0)
         {
-            given[giantKey] = Find(Giant);
-            taken.Add(Giant);
+            var own = OwnOf(WorldSites.GiantBiome);
+            given[giantKey] = own;
+            taken.Add(own.id);
         }
-        var hulks = Find(Hulks);
-        int hulkKey = -1;
-        float hulkFit = HulksFitLeast;
-        foreach (var c in cities)
+        foreach (var first in All)
         {
-            float f = hulks.Fit(c.recipe);
-            if (c.key != giantKey && f >= hulkFit && (hulkKey < 0 || f > hulkFit))
+            if (first.firstWhereFits <= 0f) continue;
+            int firstKey = -1;
+            float firstFit = first.firstWhereFits;
+            foreach (var c in cities)
             {
-                hulkFit = f;
-                hulkKey = c.key;
+                float f = first.Fit(c.recipe);
+                if (c.key != giantKey && f >= firstFit && (firstKey < 0 || f > firstFit))
+                {
+                    firstFit = f;
+                    firstKey = c.key;
+                }
             }
-        }
-        if (hulkKey >= 0)
-        {
-            given[hulkKey] = hulks;
-            taken.Add(Hulks);
+            if (firstKey >= 0)
+            {
+                given[firstKey] = first;
+                taken.Add(first.id);
+            }
         }
         var pairs = new List<(float fit, float fromHome, int key, CityTheme theme)>();
         foreach (var c in cities)
             foreach (var t in All)
-                if (t.id != Giant && c.key != giantKey) pairs.Add((t.Fit(c.recipe), c.fromHome, c.key, t));
+                if (t.ownBiome == null && c.key != giantKey) pairs.Add((t.Fit(c.recipe), c.fromHome, c.key, t));
         pairs.Sort((a, b) => a.fit != b.fit ? b.fit.CompareTo(a.fit) : a.fromHome != b.fromHome ? a.fromHome.CompareTo(b.fromHome) : a.key != b.key ? a.key.CompareTo(b.key) : System.Array.IndexOf(All, a.theme).CompareTo(System.Array.IndexOf(All, b.theme)));
         foreach (var p in pairs)
         {
@@ -596,7 +608,7 @@ public static class CityThemes
         float nearestKm = float.MaxValue;
         foreach (var c in cities)
         {
-            if (c.key == giantKey || !given.TryGetValue(c.key, out var t) || t.id == Hulks) continue;
+            if (c.key == giantKey || !given.TryGetValue(c.key, out var t) || t.firstWhereFits > 0f) continue;
             if (c.fromHome < nearestKm)
             {
                 nearestKm = c.fromHome;

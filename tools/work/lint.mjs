@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,7 +12,7 @@ import { reachFindings } from './rules/modules.mjs';
 import { sealedFindings, cutFindings } from './rules/assemblies.mjs';
 import { folderFindings } from './rules/modulefolders.mjs';
 import { handedFindings } from './rules/handed.mjs';
-import { cityIdFindings, CatalogFile, Fails as cityIdsFail } from './rules/cityids.mjs';
+import { cityIdFindings, byTypeFindings, knownText as cityIdsKnownText, CatalogFile, KnownFile as cityIdsKnownFile, Fails as cityIdsFail } from './rules/cityids.mjs';
 import { check as chemistryFindings, piece as chemistryPiece } from '../make/chemistry.mjs';
 
 export { blanked };
@@ -43,7 +43,10 @@ Rules:
                which hand them to what uses them (tools/work/rules/handed.mjs, R27); an error on any line, old or new
   city id      a great city's id (a city kind's, or its kit's, hinterland's, people's or voice's, read from the catalog
                Scripts/CityKinds/CityKinds.cs) compared, switched on, used as a key or a lone argument, or named by a const,
-               only in the catalog and the city's own kit (tools/work/rules/cityids.mjs, C102): a warning until C103
+               only in the catalog and the city's own kit (tools/work/rules/cityids.mjs, C102): an error since C103; and a
+               kit reached by its type (a type of a kit's own files or a look in its name, "bone.kelp") outside the catalog,
+               its kit and the kits' folder Scripts/IslandMaker/City/, but as many times as tools/work/cityids-known.txt
+               lists a file (C103); --cityids-known writes that list afresh (the curator's)
   module       a reference from one module to another that tools/work/modules.txt does not allow (R01, D22) and that is not
                among the old ones in tools/work/modules-known.txt, or an old one used more times than its line there holds (R20):
                an error wherever it is; one used fewer times is a note; the old ones' count is printed
@@ -294,6 +297,11 @@ function main() {
     if (!cityIdsFail) for (const [path, n] of [...byFile].sort((x, y) => y[1] - x[1])) console.log(`warning: ${path}: ${n} check(s) by a city's id`);
   }
   console.log(`a city's id in code (tools/work/rules/cityids.mjs, C102): ${cityIds.kinds} kinds in the catalog, ${cityIds.findings.length} checks by a city's id outside it and the city's own kit, ${cityIdsFail ? 'errors' : 'warnings until C103'}`);
+  const byType = byTypeFindings([...texts], texts.get(CatalogFile) ?? '', readFileSync(join(root, cityIdsKnownFile), 'utf8'));
+  if (args.includes('--cityids-known')) writeFileSync(join(root, cityIdsKnownFile), cityIdsKnownText(byType.uses));
+  else errors.push(...byType.errors);
+  for (const f of byType.fewer) console.log(`note: a kit reached by its type fewer times than listed: ${f}`);
+  console.log(`a city's kit reached by its type (tools/work/rules/cityids.mjs, C103): ${byType.types} types of the kits' own files, ${byType.findings.length} uses in ${byType.uses.size} files outside the catalog, the kit and the kits' folder (${byType.known} listed in ${cityIdsKnownFile}), ${byType.errors.length} new or grown`);
   const vendored = chemistryFindings(root);
   errors.push(...vendored);
   console.log(`the chemistry piece (${chemistryPiece}): ${vendored.length ? `${vendored.length} problems` : 'as synced'}`);

@@ -1,0 +1,16 @@
+# A great city's kit reached by its type (C103, tools/work/rules/cityids.mjs): a file and how many times it names a type declared in a kit's own files
+# or a look in a kit's name ("bone.kelp") outside the catalog, that kit and the kits' folder (Scripts/IslandMaker/City/). The lint fails a file not
+# listed or a count grown; one that falls is a note. The study docs/design/studies/city-kind/ takes them out round by round. Written by the lint's --cityids-known.
+Scripts/City/Look/CityBlocks.cs 2
+Scripts/City/Look/CityFarmsteads.cs 12
+Scripts/City/Look/CityFieldWalls.cs 7
+Scripts/City/Look/CityFronts.cs 17
+Scripts/City/Look/CityHamlets.cs 15
+Scripts/City/Look/CityStairs.cs 3
+Scripts/City/Look/CityVillages.cs 5
+Scripts/City/Scene/CityGround.cs 15
+Scripts/City/Scene/CityHouses.cs 4
+Scripts/City/Scene/CityScene.cs 1
+Scripts/IslandMaker/CityWall.cs 14
+Scripts/IslandMaker/Hinterland.cs 17
+Scripts/IslandMaker/TerraceStairFit.cs 3

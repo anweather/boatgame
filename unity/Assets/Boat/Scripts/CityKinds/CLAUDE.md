@@ -35,10 +35,21 @@ home ground are the theme's, and the test holds them so.
 
 ## Gotchas
 
-- **A city's id written outside the catalog and that city's own kit is a warning** (`tools/work/rules/cityids.mjs`, in the
-  lint): compared, switched on, used as a key or as a call's lone argument, or named by a `const string` (and that name
-  then checked). 52 at C102, in 18 files (`CityThemes`, `CityOpen`, `YardOffers`, the city's fronts, furniture and
-  ground, the hinterland's layers ...). C103 takes the checks out and turns the rule's `Fails` on. A const whose name ends
-  in `Biome` is a biome's id, not a city's (`WorldSites.GiantBiome`).
+- **A city's id written outside the catalog and that city's own kit fails the lint** (`tools/work/rules/cityids.mjs`):
+  compared, switched on, used as a key or as a call's lone argument, or named by a `const string` (and that name then
+  checked). 52 at C102 in 18 files; C103 took them out (0) and turned its `Fails` on: each per-city choice is now its
+  part's data (the theme's `open` uses, `wellShrine`, `gateYards`, `innFire`, `ownBiome`, `firstWhereFits`,
+  `nearestOnGameSeed`, `breaksShips`; the hinterland's `beds` and `settlements`) or the kit's face (`IKit`, below). A
+  const whose name ends in `Biome` is a biome's id, not a city's (`WorldSites.GiantBiome`).
+- **A kit reached by its type** (C103, the same rule): a type at the top of a kit's own files (`BoneKit`, `BoneWall`,
+  `VillagePlan`) or a look in a kit's name (`"bone.kelp"`) named outside the catalog, that kit and the kits' folder
+  (`Scripts/IslandMaker/City/`) fails, but as many times as `tools/work/cityids-known.txt` lists a file (115 in 13 at
+  C103: the city's fronts, ground, houses, stairs, wall, the hinterland and its four look files), a list that only
+  shrinks (`node tools/work/lint.mjs --cityids-known` writes it). The plan's people and the game's doors, rooms, windows
+  and people reach the kit only through its face: `KitBuildings.Face(city)` (an `IKit`), `KitBuildings.Own(city, part)`
+  (the city's own part, else the first kit's that has one: today bone's, so every city looks as before), `DoorLamp`,
+  `DoorStuff`, `PlayThing`.
+- **A yard's offer** is the catalog's join (`CityKinds.Yard`): the plan's `buildsShips` and `breaksShips` choose
+  `YardOffers.Builds`, `Mends` or `Breaks`.
 - **A new kind** is a line in `CityKinds.All` and the parts it names; the test fails until every id is found.
 - **Doc:** the study `docs/design/studies/city-kind/README.md`; `docs/design/MODULES.md`.

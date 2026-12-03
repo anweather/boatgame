@@ -83,7 +83,7 @@ public class CityPeople : MonoBehaviour
         scene = city;
         var plan = city.Plan;
         CityFaces.People?.Prepare(plan, city.seed, city.Isles != null ? city.Isles.Key : 0, city.Blocks?.stallsDrawn, city.Blocks?.floors, city.Isles?.Shape);
-        Materials();
+        Materials(KitBuildings.Own(plan?.theme?.kit, c => c.people));
         farMesh = PeopleShapes.Far("Person far");
     }
 
@@ -104,15 +104,15 @@ public class CityPeople : MonoBehaviour
         return new Material(from) { name = "Person " + look, enableInstancing = true };
     }
 
-    void Materials()
+    void Materials(KitPeople looks)
     {
-        skins = new[] { new[] { Plain("bone.vertebra", new Color(0.55f, 0.38f, 0.26f)) }, new[] { Plain("bone.vertebra", new Color(0.36f, 0.24f, 0.16f)) } };
-        var kelp = Textured("bone.kelp");
-        var deep = Textured("bone.kelp");
+        skins = new[] { new[] { Plain(looks.skin, new Color(0.55f, 0.38f, 0.26f)) }, new[] { Plain(looks.skin, new Color(0.36f, 0.24f, 0.16f)) } };
+        var cloth = Textured(looks.cloth);
+        var deep = Textured(looks.cloth);
         if (deep != null) deep.SetColor("_BaseColor", deep.GetColor("_BaseColor") * 0.7f);
-        cloths = new[] { new[] { kelp }, new[] { deep } };
-        dark = Plain("bone.baleen", new Color(0.09f, 0.08f, 0.075f));
-        bone = Plain("bone.vertebra", new Color(0.86f, 0.84f, 0.76f));
+        cloths = new[] { new[] { cloth }, new[] { deep } };
+        dark = Plain(looks.dark, new Color(0.09f, 0.08f, 0.075f));
+        bone = Plain(looks.pale, new Color(0.86f, 0.84f, 0.76f));
         darkOld = dark;
     }
 

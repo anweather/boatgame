@@ -18,6 +18,13 @@ public static class BoneDoors
 
     public static Stuff StuffOf(KitRecipe r) => r.type == "kelp hut" ? Stuff.Mat : r.type == "oil store" || r.type == "bone store" ? Stuff.Planks : Stuff.Plates;
 
+    public static string WordOf(KitRecipe r) => StuffOf(r) switch
+    {
+        Stuff.Mat => "mat",
+        Stuff.Planks => "planks",
+        _ => "baleen",
+    };
+
     public static string NameOf(Stuff s) => s switch
     {
         Stuff.Mat => "rye mat door leaf",

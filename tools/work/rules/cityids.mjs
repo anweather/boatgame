@@ -1,9 +1,11 @@
-// A city's id written in the code (C102; the user, 2026-12-03, "A city kind composes seven parts"; docs/design/studies/city-kind/): a great city is told apart by its kind's parts, never by checking its id, so a city's id (a kind's id or its kit's, hinterland's, people's or voice's, read from the catalog Scripts/CityKinds/CityKinds.cs) compared, switched on, used as a key or a lone argument, or given a name of its own by a const, is allowed only in the catalog and in that city's own kit (its files named for the kit, BoneKit.cs, BoneWall.cs, or a folder named for it). Game code only (Scripts/, not its Tests/). A warning until C103 takes the checks out; then Fails is true and each is an error.
+// A city's id written in the code (C102; the user, 2026-12-03, "A city kind composes seven parts"; docs/design/studies/city-kind/): a great city is told apart by its kind's parts, never by checking its id, so a city's id (a kind's id or its kit's, hinterland's, people's or voice's, read from the catalog Scripts/CityKinds/CityKinds.cs) compared, switched on, used as a key or a lone argument, or given a name of its own by a const, is allowed only in the catalog and in that city's own kit (its files named for the kit, BoneKit.cs, BoneWall.cs, or a folder named for it). Game code only (Scripts/, not its Tests/). Since C103 each is an error (Fails). C103 widened it to a kit reached by its type: a type declared at the top of a kit's own files (BoneKit, BoneWall, VillagePlan) or a look in that kit's name ("bone.kelp") named outside the catalog, its own kit and the kits' shared folder (Scripts/IslandMaker/City/); those still in the code are listed with their uses in tools/work/cityids-known.txt, a file and its count, which may only fall (a new file or a grown count fails), for the study's later rounds to take out.
 import { blanked } from './csharp.mjs';
 
 export const Catalog = 'unity/Assets/Boat/Scripts/CityKinds/';
 export const CatalogFile = Catalog + 'CityKinds.cs';
-export const Fails = false;
+export const Fails = true;
+export const KnownFile = 'tools/work/cityids-known.txt';
+export const KitsFolder = 'unity/Assets/Boat/Scripts/IslandMaker/City/';
 
 const scripts = 'unity/Assets/Boat/Scripts/';
 const wordChecks = /\b(Contains|StartsWith|EndsWith|IndexOf|LastIndexOf|Replace|Split|Trim)\s*\(\s*$/;
@@ -88,4 +90,67 @@ export function cityIdFindings(files, catalogText) {
   findings.sort((a, b) => a.path.localeCompare(b.path) || a.line - b.line);
   const said = findings.map((f) => `${f.path}:${f.line}: city id: "${f.id}" ${f.how}, outside the catalog (${CatalogFile}) and its own kit: ask the city's kind for the part instead (C102, C103)`);
   return { kinds: kinds.length, ids: ids.size, findings, said, errors: Fails ? said : [], warnings: Fails ? [] : said };
+}
+
+export function readKnown(text) {
+  const known = new Map();
+  for (const row of text.split('\n')) {
+    const m = /^([^#\s]\S*)\s+(\d+)\s*$/.exec(row);
+    if (m) known.set(m[1], Number(m[2]));
+  }
+  return known;
+}
+
+const boat = 'unity/Assets/Boat/';
+
+export function byTypeFindings(files, catalogText, knownText = '') {
+  const kinds = readKinds(catalogText);
+  const kits = [...new Set(kinds.map((k) => k.kit).filter(Boolean))];
+  const game = [...files].filter(([p]) => p.endsWith('.cs') && p.startsWith(scripts) && !/\/Tests\//.test(p));
+  const types = new Map();
+  for (const [path, text] of game) {
+    const kit = kits.find((k) => ownKit(path, k));
+    if (!kit || path.startsWith(Catalog)) continue;
+    for (const m of blanked(text).matchAll(/^(?:public |internal )?(?:static |sealed |abstract |readonly )*(?:class|struct|enum|interface)\s+(\w+)/gm)) types.set(m[1], kit);
+  }
+  const looks = new RegExp('^"(' + kits.map((k) => k.replace(/\W/g, '')).join('|') + ')\\.\\w+"$');
+  const typeNames = types.size ? new RegExp('\\b(' + [...types.keys()].join('|') + ')\\b', 'g') : null;
+  const uses = new Map();
+  const findings = [];
+  const lineOf = (text, at) => text.slice(0, at).split('\n').length;
+  for (const [path, text] of game) {
+    if (path.startsWith(Catalog) || path.startsWith(KitsFolder)) continue;
+    const code = blanked(text);
+    const add = (at, kit, what) => {
+      if (ownKit(path, kit)) return;
+      findings.push({ path, line: lineOf(text, at), kit, what });
+      uses.set(path, (uses.get(path) ?? 0) + 1);
+    };
+    if (typeNames) for (const m of code.matchAll(typeNames)) add(m.index, types.get(m[1]), `the type ${m[1]}`);
+    for (const m of text.matchAll(/"[^"\n]*"/g)) {
+      if (code[m.index] !== '"') continue;
+      const l = looks.exec(m[0]);
+      if (l) add(m.index, l[1], `the look ${m[0]}`);
+    }
+  }
+  const known = readKnown(knownText);
+  const errors = [], fewer = [];
+  for (const [path, n] of uses) {
+    const kept = known.get(path.slice(boat.length));
+    if (kept == null) errors.push(...findings.filter((f) => f.path === path).map((f) => `${f.path}:${f.line}: ${f.what} of the ${f.kit} kit named outside the catalog, its own kit and the kits' folder: reach it through its face (IKit, KitBuildings; C103), or ask the curator (${KnownFile})`));
+    else if (n > kept) errors.push(`${path}: ${n} uses of a kit by its type, ${kept} listed in ${KnownFile}: no new one (C103)`);
+    else if (n < kept) fewer.push(`${path.slice(boat.length)} ${n} (${kept} listed)`);
+  }
+  for (const [path, kept] of known) if (!uses.has(boat + path)) fewer.push(`${path} 0 (${kept} listed)`);
+  return { types: types.size, findings, uses, errors, fewer, known: known.size };
+}
+
+export function knownText(uses) {
+  const rows = [...uses].map(([p, n]) => `${p.slice(boat.length)} ${n}`).sort();
+  return [
+    "# A great city's kit reached by its type (C103, tools/work/rules/cityids.mjs): a file and how many times it names a type declared in a kit's own files",
+    "# or a look in a kit's name (\"bone.kelp\") outside the catalog, that kit and the kits' folder (Scripts/IslandMaker/City/). The lint fails a file not",
+    "# listed or a count grown; one that falls is a note. The study docs/design/studies/city-kind/ takes them out round by round. Written by the lint's --cityids-known.",
+    ...rows,
+  ].join('\n') + '\n';
 }

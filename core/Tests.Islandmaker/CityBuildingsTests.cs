@@ -596,6 +596,6 @@ public class CityBuildingsTests
             }
         }
         Assert.AreEqual("flint house", CityThemes.Find("chalk").Of(BuildingRole.House).kit);
-        Assert.AreEqual("drowned bell", System.Array.Find(CityThemes.Find(CityThemes.Hulks).buildings, b => b.name == "drowned bell").kit);
+        Assert.AreEqual("drowned bell", System.Array.Find(CityThemes.Find("hulks").buildings, b => b.name == "drowned bell").kit);
     }
 }

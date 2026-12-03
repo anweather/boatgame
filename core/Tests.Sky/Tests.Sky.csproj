@@ -15,5 +15,6 @@
     <BoatModule Include="editor" Why="the test file CalmTests.cs uses WeatherTables.cs" />
     <BoatModule Include="patches" Why="player's QuickRunSeas.cs uses Patches.cs" />
     <BoatModule Include="islandmaker" Why="landplan's HomeLane.cs is handed the nearest great city by islandmaker's NearestCity, which registers itself with it (INearestCity): without it the home lane is not laid and StormTests counts 303 storms where 255" />
+    <BoatModule Include="citykindfaces" Why="islandmaker names the city kind's words, BuildingRole and the kit's face (C103)" />
   </ItemGroup>
 </Project>

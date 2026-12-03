@@ -13,5 +13,6 @@
     <BoatModule Include="editor" Why="the test file StormSwellTests.cs uses WeatherTables.cs" />
     <BoatModule Include="patches" Why="player's QuickRunSeas.cs uses Patches.cs" />
     <BoatModule Include="islandmaker" Why="the test file SeaRingsTests.cs uses Growth.cs" />
+    <BoatModule Include="citykindfaces" Why="islandmaker names the city kind's words, BuildingRole and the kit's face (C103)" />
   </ItemGroup>
 </Project>

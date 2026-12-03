@@ -35,32 +35,22 @@ public sealed class CityFurniture
         return false;
     }
 
-    public static string PieceOf(string theme, string kind) => theme switch
-    {
-        "bone" => kind switch
-        {
-            "stall" => "kelp stall",
-            "lamp post" => "oil lamp",
-            "bench" => "jawbone bench",
-            "censer" => "ambergris censer",
-            "bollard" => "bone bollard",
-            "inn table" => "shoulder-blade table",
-            "inn bench" => "jawbone bench",
-            "inn lamp" => "oil lamp",
-            _ => null,
-        },
-        _ => null,
-    };
+    public static string PieceOf(string theme, string kind) => KitBuildings.Face(theme)?.StreetPiece(kind);
 
-    public static string FootingOf(string theme) => theme == "bone" ? "bone.vertebra" : CityLooks.Stone;
+    public static string FootingOf(string theme) => KitBuildings.Face(theme)?.Footing ?? CityLooks.Stone;
 
     public static IEnumerable<Placed> Guided(CityPlan plan)
     {
-        if (plan.theme.id != "bone") yield break;
+        var things = KitBuildings.Face(plan.theme.id)?.PlaceThings;
+        if (things == null || things.Count == 0) yield break;
         var main = plan.Main;
+        bool marketWay = false;
+        Vector2 best = plan.market, toMarket = Vector2.up, side = Vector2.right;
+        float half = 0f;
         if (main != null && main.way.points.Count > 1)
         {
-            Vector2 best = plan.market, dir = Vector2.up;
+            marketWay = true;
+            Vector2 dir = Vector2.up;
             float most = float.MaxValue;
             var pts = main.way.points;
             for (int i = 1; i < pts.Count; i++)
@@ -73,14 +63,22 @@ public sealed class CityFurniture
                 best = a;
                 dir = (b - a).sqrMagnitude > 1e-6f ? (b - a).normalized : dir;
             }
-            var toMarket = (plan.market - best).sqrMagnitude > 1e-6f ? (plan.market - best).normalized : dir;
-            if (!CityWalls.GatesAtTheWall(plan)) yield return new Placed("jaw gate", "jaw gate", best - toMarket * GateBack, -toMarket);
-            var side = new Vector2(toMarket.y, -toMarket.x);
-            yield return new Placed("ambergris censer", "ambergris censer", best - toMarket * GateBack + side * (main.way.halfWidth + 1.2f), -side);
+            toMarket = (plan.market - best).sqrMagnitude > 1e-6f ? (plan.market - best).normalized : dir;
+            side = new Vector2(toMarket.y, -toMarket.x);
+            half = main.way.halfWidth;
         }
         var landward = plan.seaward.sqrMagnitude > 1e-6f ? -plan.seaward.normalized : Vector2.up;
         var across = new Vector2(landward.y, -landward.x);
-        yield return new Placed("harpoon rack", "harpoon rack", plan.quay + landward * 4f + across * (CityPaving.QuayWide * 0.5f + 1.5f), across);
+        foreach (var t in things)
+        {
+            if (t.place == KitPlace.QuayLanding) yield return new Placed(t.piece, t.piece, plan.quay + landward * 4f + across * (CityPaving.QuayWide * 0.5f + 1.5f), across);
+            else if (!marketWay) continue;
+            else if (t.place == KitPlace.MarketWay)
+            {
+                if (!t.onlyWithoutWallGates || !CityWalls.GatesAtTheWall(plan)) yield return new Placed(t.piece, t.piece, best - toMarket * GateBack, -toMarket);
+            }
+            else yield return new Placed(t.piece, t.piece, best - toMarket * GateBack + side * (half + 1.2f), -side);
+        }
     }
 
     public const float BesideKept = 2.5f;
