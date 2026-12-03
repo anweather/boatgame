@@ -75,7 +75,7 @@ public static class WeatherHere
         var drifted = WeatherCells.Steering(seed) * 8f * drift;
         double weather = pace.Weather(time);
         if (held != null) held(place, systems);
-        else WeatherCells.Now(seed, weather, place, systems);
+        else WeatherCells.Now(seed, weather, pace, place, systems);
         if (force != null) systems.weatherTime = double.NaN;
         var h = force ?? WeatherCells.At(seed, place, new Vector2((float)(drifted.x * weather), (float)(drifted.y * weather)), systems);
         var wind = WeatherCells.Wind(seed, place, systems, out float calm);

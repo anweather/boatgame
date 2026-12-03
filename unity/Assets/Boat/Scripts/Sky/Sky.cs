@@ -556,7 +556,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
             using (Cost.Of("Sky.Cells"))
             {
                 if (held != null) held(at, systems);
-                else WeatherCells.Now(seed, now, at, systems);
+                else WeatherCells.Now(seed, now, Pace.Settings, at, systems);
             }
             if (force != null) systems.weatherTime = double.NaN;
             using (Cost.Of("Sky.StartRegion")) StartRegion(at, unwrapped);
