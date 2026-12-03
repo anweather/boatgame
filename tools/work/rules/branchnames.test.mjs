@@ -18,7 +18,7 @@ test('a retired line named in a tool, a skill or a doc fails; in the rulings or 
     ['docs/work/how-we-work.md', 'branch from develop'],
   ]);
   assert.equal(r.errors.length, 2);
-  assert.match(r.errors[0], /tools\/check\/x\.mjs:1: branch: .* is retired/);
+  assert.match(r.errors[0], /tools\/check\/picked\.mjs:1: branch: .* is retired/);
   assert.match(r.errors[1], /SKILL\.md:1/);
   assert.equal(r.inHistory, 2);
   assert.ok(isHistory('docs/design/studies/T118/plan.txt'));
