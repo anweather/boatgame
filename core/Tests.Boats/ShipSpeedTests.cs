@@ -1,4 +1,4 @@
-// The ship's speed has a limit (B278): the drag of the waves she makes rises steeply as she nears the speed her waterline allows (a Froude number of 0.4 on the plan's own waterline at half her speed since B362, about 24.6 knots), so in a strong wind, a gale and a storm, on any wind and under one sail or all three, her speed through the water over any 10 s stays at 26 knots or less (13 before B362) (the sea itself may carry her faster over the ground); every other boat has no such wall and is as it was.
+// The ship's speed has a limit (B278): the drag of the waves she makes rises steeply as she nears the speed her waterline allows (a Froude number of 0.4 on the plan's own waterline at half her speed since B362, about 24.6 knots), so in a strong wind, a gale and a storm, on any wind and under one sail or all three, her speed through the water over any 10 s stays at 26 knots or less (13 before B362) (the sea itself may carry her faster over the ground); every other boat has no such wall and is as it was; and it is a wall, not a slope: what it adds rises a hundredfold from a tenth under her hull speed to a tenth over (HullWater.WallSteepness).
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
@@ -29,5 +29,39 @@ public class ShipSpeedTests
                     select System.Threading.Tasks.Task.Factory.StartNew(() => QuickRun.ShipSailsInto(BoatDesign.Ship, wind, sails, off), System.Threading.Tasks.TaskCreationOptions.LongRunning)).ToArray();
         foreach (var j in jobs) TestContext.Out?.WriteLine(j.Result.line);
         foreach (var j in jobs) Assert.LessOrEqual(j.Result.knots, 13f * HullWater.Swiftness, j.Result.line);
+    }
+
+    [Test]
+    public void TheWallRisesAHundredfoldFromATenthUnderHerHullSpeedToATenthOver()
+    {
+        var d = BoatDesign.Canoe;
+        var (verts, tris) = HullPlan.Shell(d);
+        float min = float.MaxValue, max = float.MinValue;
+        foreach (var v in verts)
+        {
+            min = Mathf.Min(min, v.z);
+            max = Mathf.Max(max, v.z);
+        }
+        HullWater Water(float wall)
+        {
+            var w = new HullWater { waterlineLength = d.WaterlineLength, dragMass = d.mass, planingDrag = d.planingDrag, slips = d.slips, speedWall = wall };
+            w.Load(verts.ToArray(), tris.ToArray(), max - min);
+            return w;
+        }
+        var still = new OpenSea(new SeaWaves());
+        float Drag(HullWater w, float speed)
+        {
+            var body = new PlainBody { mass = d.mass, position = Vector3.zero, velocity = new Vector3(0f, 0f, speed) };
+            w.Step(body, still, true, 0.02f);
+            body.Pushes.Clear();
+            w.Step(body, still, true, 0.02f);
+            return -body.Force.z;
+        }
+        float WallAt(float speed) => Drag(Water(ShipPlan.SpeedWall), speed) - Drag(Water(0f), speed);
+        float hullSpeed = 0.4f * HullWater.Swiftness * Mathf.Sqrt(HullWater.Gravity * d.WaterlineLength);
+        float under = WallAt(0.9f * hullSpeed), at = WallAt(hullSpeed), over = WallAt(1.1f * hullSpeed);
+        TestContext.Out?.WriteLine($"the wall at {hullSpeed:0.00} m/s: {under:0.0} N a tenth under, {at:0.0} N at it, {over:0.0} N a tenth over");
+        Assert.That(at, Is.GreaterThan(0f));
+        Assert.That(over / under, Is.GreaterThan(100f), "a wall, not a slope");
     }
 }

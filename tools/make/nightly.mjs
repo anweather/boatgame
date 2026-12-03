@@ -228,6 +228,7 @@ async function insideAfterBatch() {
     if (wanted('build')) steps.build = await run('the build', 'make/build.mjs', [], { timeoutMinutes: 40, log: path.join(out, 'build.log') });
     const built = existsSync(path.join(clone, 'unity', 'Builds', 'Windows', 'Boat.exe'));
     if (wanted('core')) steps.corePlain = await runCommand('the core plain set', 'dotnet', ['test', 'core'], 'dotnet test core', { timeoutMinutes: 30, log: path.join(out, 'core-plain.log') });
+    if (wanted('core')) steps.faults = await run('the planted faults, each caught by a core test', 'check/faults.mjs', ['--out', path.join(out, 'faults.md')], { timeoutMinutes: 40, log: path.join(out, 'faults.log') });
     if (wanted('core')) steps.core = await run('the core long set, but the classes that passed here on the same inputs', 'check/picked.mjs', ['--all', '--long', '--run', ...(args.includes('--fresh') ? ['--fresh'] : [])], { timeoutMinutes: 90, log: path.join(out, 'core.log') });
     if (wanted('guards')) steps.guards = await run('the guards, the lock a guard at a time', 'check/guards.mjs', ['--each', '--out', path.join(out, 'guards'), ...guardsNamed], { timeoutMinutes: 60, log: path.join(out, 'guards.log') });
     if (wanted('tour')) steps.tour = await run('the full scripted run', 'check/tour.mjs', [], { timeoutMinutes: 30, log: path.join(out, 'tour.log') });

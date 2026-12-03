@@ -16,6 +16,9 @@
   from a clean, pushed tree, merge into `main` and tag it.
 - **The old branches** (`task/*`, `claude/*`, `scratch/*`, `pictures/*` and the two retired development lines) stay until
   the user says; a task waiting on one is merged into `develop` in a batch.
+- **Planted faults** (T139): `node tools/check/faults.mjs` plants the eight one-line faults of `tools/check/faults.txt`
+  one at a time and names the core tests that catch each; it fails when one is caught by none (a ratchet), and the
+  after-batch run's `core` step runs it. A new fault worth guarding is a line there, with the test that catches it.
 - **What to take next:** `node tools/work/backlog.mjs next`; the PC's builders `take pc` (or `pc2`). The Mac is paused by
   the user.
 

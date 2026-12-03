@@ -1,4 +1,4 @@
-// The world's great sites, cities and the ground they shape (D29): no two great sites in neighbouring squares; five great cities spread round the world and joined by sea lanes whose traders keep to their lanes; a city levels its land in terraces inside a rim and leaves the hills beyond, and dredges its harbour; a castle stands on a crag; a cave mouth cut from the ground grid leaves no gap: the ground's open edges are exactly the collar's, at the ground's own heights, and the throat lies inside the hill.
+// The world's great sites, cities and the ground they shape (D29): no two great sites in neighbouring squares; five great cities spread round the world and joined by sea lanes whose traders keep to their lanes; a large island holds a city before a medium one up to 30 km nearer its mark, and not past it (WorldSites.LargeIsWorth); a city levels its land in terraces inside a rim and leaves the hills beyond, and dredges its harbour; a castle stands on a crag; a cave mouth cut from the ground grid leaves no gap: the ground's open edges are exactly the collar's, at the ground's own heights, and the throat lies inside the hill.
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
@@ -219,6 +219,38 @@ public class WorldSitesTests
                 foreach (var d in new[] { new Vector2Int(1, 0), new Vector2Int(-1, 0), new Vector2Int(0, 1), new Vector2Int(0, -1) })
                     if (!m.cut.Contains(c + d)) expect++;
             Assert.AreEqual(expect, corners, "every open side of the cut is on the loop");
+        }
+    }
+
+    static PlacedIsland Placed(int seed, Vector2 centre, IslandScale scale, SiteSize size)
+    {
+        int i = Mathf.RoundToInt(centre.x / IslandRecipe.Square), j = Mathf.RoundToInt(centre.y / IslandRecipe.Square);
+        var biome = System.Array.Find(Biomes.All, b => b.id == "downs") ?? Biomes.All[0];
+        for (int tries = 0; tries < 50; tries++)
+        {
+            var recipe = IslandRecipe.Of(biome, seed * 100 + tries, scale);
+            if (SiteRules.SizeOf(recipe.EstimatedLand) == size) return new PlacedIsland { key = IslandRecipe.Key(i, j) * 16, i = i, j = j, centre = centre, sea = Seascape.Scattered, recipe = recipe };
+        }
+        Assert.Fail($"no {size} island of {biome.id}");
+        return null;
+    }
+
+    static int FirstCity(int seed, float largeFurtherKm)
+    {
+        var mark = WorldSites.Mark(seed, 0);
+        var medium = Placed(seed, mark + new Vector2(5000f, 0f), IslandScale.Medium, SiteSize.Medium);
+        var large = Placed(seed + 1, mark + new Vector2(5000f + largeFurtherKm * 1000f, 0f), IslandScale.Large, SiteSize.Large);
+        var sites = WorldSites.Make(seed, new List<PlacedIsland> { medium, large }, float.PositiveInfinity);
+        return sites.cityKeys[0] == large.key ? 1 : sites.cityKeys[0] == medium.key ? 0 : -1;
+    }
+
+    [Test]
+    public void ALargeIslandHoldsACityBeforeAMediumOneUpToThirtyKilometresNearer()
+    {
+        for (int seed = 1; seed <= 2; seed++)
+        {
+            Assert.That(FirstCity(seed, 25f), Is.EqualTo(1), $"seed {seed}: the large island 25 km further from the city's mark");
+            Assert.That(FirstCity(seed, 35f), Is.EqualTo(0), $"seed {seed}: the medium island 35 km nearer");
         }
     }
 }

@@ -1,0 +1,10 @@
+# The planted faults (T97, T139; node tools/check/faults.mjs): a line a fault, "<file> | <text> | <text planted in its place>",
+# the text found exactly once in the file. A ratchet: every one is caught by a core test, and none may become uncaught.
+unity/Assets/Boat/Scripts/Sky/SeaWeather.cs | MaxStrength = 6f; | MaxStrength = 5f;
+unity/Assets/Boat/Scripts/BoatPlan/HullWater.cs | WallSteepness = 24f; | WallSteepness = 20f;
+unity/Assets/Boat/Scripts/Sky/Storms.cs | const float EarlierAtMost = 1.5f; | const float EarlierAtMost = 1.2f;
+unity/Assets/Boat/Scripts/LandPlan/IslandPlan.cs | WreckAway = 650f; | WreckAway = 600f;
+unity/Assets/Boat/Scripts/Land/HutPlan.cs | public const int Huts = 6; | public const int Huts = 5;
+unity/Assets/Boat/Scripts/LandPlan/PalmPlan.cs | public const int Shapes = 5; | public const int Shapes = 4;
+unity/Assets/Boat/Scripts/Air/FarHaze.cs | public const int Ways = 256; | public const int Ways = 240;
+unity/Assets/Boat/Scripts/IslandMaker/WorldSites.cs | LargeIsWorth = 30000f; | LargeIsWorth = 20000f;
