@@ -342,7 +342,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   3.0 and 4.3 knots (two players 3.8 before, 4.3 after); straight into a fresh wind 0.8 and 2.3 knots (two 1.8, 2.3);
   40 degrees off it 0.5 and 1.9; her turn by oars alone 270 s and 179 s within 29 m; stopped from 3 knots 46 s and 25 s;
   her turn by the wheel within 38 m and 39 m. The stiffer ship's -0.4 knots into the wind (B338, B339, B343 on
-  `integrate/core-waiting-2026-11-29`) went with B349 there too: merged into that branch, `ShipOarsTests` pass, the long
+  the integration line (now `develop`)) went with B349 there too: merged into that branch, `ShipOarsTests` pass, the long
   ones with them (9 of 9, `SheTurnsAndStopsByOarsAndMakesWayIntoTheWind` among them; B353). `ShipOarsTests`; `QuickRun.RowedInACalm` holds the raft's
   and the dugout's rowing in a calm (2.703 and 4.416 knots) as they were.
 - **Oars always make way (B354, the user's rule, 2026-11-29, `docs/work/RULINGS.md` "Rowing into the wind"):** a boat

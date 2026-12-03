@@ -634,6 +634,15 @@ and the sailing word follows once in brackets.
 **Crow's nest**
 : The small platform high on the ship's middle mast, reached by the rope ladders (D21). The highest eye on a boat.
 
+**Development line** (`develop`), **release line** (`main`) and a **work branch**
+: The repository's branches by git flow (D54, T137, `tools/lib/branches.mjs`). The **development line**, `develop`, is
+  where every task's work comes back by a merge; the **release line**, `main`, holds only releases, each tagged
+  `vX.Y.Z-alpha`, moved only by the user. A **work branch** is cut for one piece of work: a **feature branch**
+  (`feature/<id>-<name>`, from `develop`), a **bugfix branch** (`bugfix/<id>-<name>`, from `develop`, for a fault someone
+  found: the task's name ends "(found by ...)"), a **hotfix branch** (`hotfix/<name>`, from `main`, back to both) or a
+  **release branch** (`release/<version>`, optional, a release's last fixes). The development lines before 2026-12-03
+  are **retired**: named only in the history.
+
 **Dock**
 : The village's walkway of boards on posts out into the lagoon, where a boat
   is brought in. Two torches burn at its end by night.

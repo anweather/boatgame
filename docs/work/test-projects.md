@@ -26,7 +26,7 @@ threads (below).
   test file in one project, every module a project's files use compiled by it, a module the map does not allow with
   its `Why`, none compiled for nothing. `--table` prints the table below.
 
-- **A type found by reflection is a use** (found merging `integrate/core-waiting-2026-11-29`): a file that looks up the
+- **A type found by reflection is a use** (found merging the integration line (now `develop`)): a file that looks up the
   implementations of an interface (`typeof(I).IsAssignableFrom`) uses every game file that implements it
   (`tools/lib/picked.mjs`, `foundByReflection`). Sky's `HomeLane` finds the nearest great city so (`INearestCity`, the
   island maker's `NearestCity`): a project without the island maker built with no lane, and `StormTests` counted 303
@@ -130,7 +130,7 @@ Each project builds alone (`dotnet build core/Tests.<Module>`, from no `bin` or 
   no island made on the asking thread, every island asked for a stand-in and none made or coarsened before them; then the
   coarse island before the whole one. Its `NonParallelizable` keeps it alone only in its own project.
 
-## Merging with `integrate/core-waiting-2026-11-29`
+## Merging with the integration line (now `develop`)
 
 `git merge --no-commit` of that branch into this one is clean, and the merged tree builds: its 32 new game files are not
 in `core/GameModules.props`, so every module project compiles every module, with the warning. Its 1,167 tests are the

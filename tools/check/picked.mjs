@@ -8,6 +8,7 @@ import { readMap } from '../work/rules/modules.mjs';
 import { readTestMap, survey } from '../lib/picked.mjs';
 import { longClasses, hashed, dotnetVersion, readRecord, writeRecord, pending, readTrxFolder, settle, withTrx, recordFile } from '../lib/longpass.mjs';
 import { check as checkProjects, checkSelects, layout, pickProjects, pickLong, longWhere, intersect, short, classesOf, restProject, isModuleProject } from '../lib/testprojects.mjs';
+import { developTip } from '../lib/branches.mjs';
 
 export const CityLook = ['unity/Assets/Boat/Scripts/City/', 'unity/Assets/Boat/Scripts/IslandMaker/City/', 'unity/Assets/Boat/Scenes/Modules/CityWorkbench.unity', 'core/Tests.Islandmaker/KitMeshTests.cs', 'core/Tests.Islandmaker/CityBuildingsTests.cs', 'core/Tests.Islandmaker/KindPictureTests.cs', 'core/Islands/KindPicture.cs', 'core/Islands/KitRaster.cs', 'tools/measure/city/', 'docs/design/cities/', '.claude/skills/city-kind/'];
 export const CityLookProject = 'core/Tests.Islandmaker/Tests.Islandmaker.csproj';
@@ -15,7 +16,7 @@ export const isCityLook = (f) => CityLook.some((p) => f.startsWith(p));
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const usage = `node tools/check/picked.mjs [base] [--to <rev>] [--as <path,...>]   the test projects the change since base runs (base:
-                                              origin/u1-sailing-test; --to: that commit, not the working tree; --as: as if
+                                              origin/develop; --to: that commit, not the working tree; --as: as if
                                               only those paths changed), why, and the dotnet test line
   --run            run it (the projects side by side, then the smoke of any past a stop; nothing when none is picked);
                    the tools' tests too when tools/ or docs changed
@@ -100,7 +101,7 @@ function main() {
     process.exit(problems.length ? 1 : 0);
   }
   if (args.includes('--stops')) { stops(ctx, L); process.exit(0); }
-  const base = args.find((a, i) => !a.startsWith('--') && !['--to', '--as', '--again'].includes(args[i - 1])) ?? 'origin/u1-sailing-test';
+  const base = args.find((a, i) => !a.startsWith('--') && !['--to', '--as', '--again'].includes(args[i - 1])) ?? developTip;
   const to = opt('--to');
   const as = opt('--as');
   const changed = as ? as.split(',').filter(Boolean) : changedSince(base, to);

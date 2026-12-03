@@ -21,11 +21,30 @@ to ask. Read this, then `CLAUDE.md`, `unity/CLAUDE.md` and
 - **The user** judges what needs eyes, ears and hands, and answers the
   questions.
 
+## The branches: git flow (the user, 2026-12-03; D54)
+
+- **`develop`** is the one development line: every task's work comes back to it. The tools read it from one place,
+  `tools/lib/branches.mjs` (`developTip`, `origin/develop`), so no tool names a branch of its own.
+- **`main`** holds releases only. A release merges `develop` (or a `release/<version>` branch cut from it for the
+  release's last fixes) into `main` and tags it `vX.Y.Z-alpha` (`v0.0.14-alpha` next; a minor or a patch bump). Only
+  the user releases: nobody else pushes to `main` or tags.
+- **A task's branch** is cut from the tip of `develop` and named by its kind: `bugfix/<id>-<name>` when the task is a
+  fault someone found (its name ends "(found by ...)": the PC, the Mac, a check, a task, the user's playtest), else
+  `feature/<id>-<name>`; the name is the first six words of the task's name. `node tools/work/backlog.mjs take` and
+  `show` print it (`branchFor`). It comes back to `develop` by a merge after its checks pass.
+- **A hotfix** (`hotfix/<name>`) is cut from `main` for a fault in a released build, merged into `main` (tagged, a patch
+  bump) and back into `develop`. The user's word starts one.
+- **Who merges:** the curator decides what lands in `develop`; the builder (one task) or the batch's merger (several,
+  the batch-merge skill) merges it at the curator's brief once its checks pass. Never a force-push to `develop` or
+  `main`.
+- The lint fails a retired development line named anywhere but the history (`docs/work/RULINGS.md` and
+  `docs/design/studies/`): name `develop`.
+
 ## Two builders, two machines (the user, 2026-11-17)
 
 The PC and the Mac each have a builder working through the backlog at the
 same time, each with its own Unity Editor, both merging into
-`u1-sailing-test`. A task's `machine:` label (its lane) says which machine
+`develop`. A task's `machine:` label (its lane) says which machine
 builds it (none: either).
 
 - **Take a task** with `node tools/work/backlog.mjs take pc` (or `mac`): it labels
@@ -41,9 +60,9 @@ builds it (none: either).
   only your own machine's. `tools/check/tour.mjs` (and `tools/check/tour-editor.mjs`)
   picks the machine's file by itself (`tools/lib/machine.mjs`).
 - **Before you merge:** `git fetch`, rebase your task branch onto the tip
-  of `u1-sailing-test`, and if the other builder's work came in under you,
+  of `develop`, and if the other builder's work came in under you,
   compile and run the tests again (and the quick scripted run if game
-  code came in). Then fast-forward and push. If the push is refused, the
+  code came in). Then merge it into `develop` and push. If the push is refused, the
   other builder got there first: fetch, rebase, check, push again.
 - **Conflicts in the made files:** the backlog is no longer a file, so two
   builders' tasks never conflict in git. The scene
@@ -130,7 +149,7 @@ machine with .NET 8 or later and git but no Unity can work on them.
   other eight kinds' cities are left out of every run, round and nightly: a test of them alone is skipped with its
   reason, a list of them is cut to its bone cities. A kind is put back by adding its id to that one list.
 - **The picked set (T97, T105):** `node tools/check/picked.mjs [base]` prints which of the core's test projects (a
-  project a module, T104, `docs/work/test-projects.md`) the change since base (the tip of `u1-sailing-test` by default)
+  project a module, T104, `docs/work/test-projects.md`) the change since base (the tip of `develop` by default)
   runs, and why, and `--run` runs them side by side (`dotnet test` on a solution filter of them, the long ones kept out as
   the plain run keeps them; `--long` their long ones alone). It is read from the projects themselves, not a table: a game
   file runs every project that compiles its module (the project's `BoatModule` rows), a test file the project its row in
@@ -164,7 +183,7 @@ machine with .NET 8 or later and git but no Unity can work on them.
 
 ### Merging branches built without Unity, in a batch (the user, 2026-11-18)
 
-Cloud and core builders push `claude/<id>-...` or `task/<id>-...` branches and never merge. A Unity
+Cloud and core builders push `feature/<id>-...` or `bugfix/<id>-...` branches (older ones `claude/...` or `task/...`) and never merge. A Unity
 machine merges them **as a batch**: put every waiting branch onto the tip together (rebase or merge each
 in, resolving conflicts), then run the checks **once** on the whole: compile, EditMode tests, `dotnet
 test core` and the long ones the batch reads (`node tools/check/picked.mjs <base> --long --run`, T122; the whole long set
@@ -285,7 +304,7 @@ Every commit carries what the agent work behind it cost, as trailers, and a repo
   headless path. If `unity status` does not answer, stop and say so in
   a report on your task's issue: nothing else can be done.
 - **One agent at a time in a clone.** Each clone has one Editor and one build folder; the PC has two clones (above).
-- `git status` is clean and you are on `u1-sailing-test`, up to date.
+- `git status` is clean and you are on `develop`, up to date.
 - Run the baseline once and keep its output: the tests (`node tools/check/tests.mjs`), the scripted run (`tools/check/tour.mjs`),
   `tools/make/build.mjs`, `tools/make/net.mjs <folder> 30`. If the baseline itself
   fails, fix that first or stop: do not build on a broken base.
@@ -319,7 +338,8 @@ the user has said yes.
 
 1. `node tools/work/backlog.mjs take pc` (or `set <id> doing`): the issue is labelled doing, by you. Read its write-up
    (`node tools/work/backlog.mjs show <id>`).
-2. Branch from the tip of `u1-sailing-test`: `task/B07-the-storm-looks-it`.
+2. Branch from the tip of `develop` by the name `take` printed: `feature/B07-the-storm-looks-it`, or
+   `bugfix/F30-an-afternoon-storm-s-haze-over` for a fault someone found (above, "The branches").
 3. Build what the write-up's **Build** says, inside its **Not in this task**.
 4. Prove every line of **Done when**, with the commands it names. Keep the
    outputs.
@@ -331,11 +351,11 @@ the user has said yes.
    built" if a decision's state changed, `docs/work/HANDOFF.md`'s "What is built".
 7. Commit on the task's branch, in the repository's style (a sentence saying
    what the game now does), with the trailers the session gives.
-8. **If every check passed:** merge into `u1-sailing-test` (fast-forward),
+8. **If every check passed:** merge into `develop` (`git merge --no-ff`, so the task is one merge on its line),
    push, `node tools/work/backlog.mjs set <id> done`.
    **If not, after an honest try:** push the branch as it is, mark the row
    `Blocked`, and do not merge. Go on to the next task from a clean
-   `u1-sailing-test`.
+   `develop`.
 9. Put your report on the task's issue (below): `node tools/work/backlog.mjs report <id> <file>`.
 
 ## The batch's regression test (the user, 2026-11-22: "Swiss cheese. Large changes in batches. Regression test the batch. Bisect to find regressions.")

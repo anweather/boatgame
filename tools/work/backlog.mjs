@@ -7,6 +7,7 @@ import {
   statuses, lanes, people, takers, groups, labelsOf, bodyOf, titleOf, idOfTitle, gh, api, pause, repo,
   backlog, fetchAll, saveCache, milestones, ensureLabels, setLabels, moveCard,
 } from '../lib/tasks.mjs';
+import { branchFor, developTip } from '../lib/branches.mjs';
 
 export { takers };
 const usage = `node tools/work/backlog.mjs <command> [--offline]
@@ -15,7 +16,7 @@ const usage = `node tools/work/backlog.mjs <command> [--offline]
   list [status]           every task, or those with one status
   show <id>               one task: its issue, what it needs and what needs it, its write-up
   tree                    the open tasks by theme, epic and feature, with their issues' numbers
-  take <taker> [<id>]     take the first task that machine's builder can start (or the one named, if it can be): labels it doing, by that taker
+  take <taker> [<id>]     take the first task that machine's builder can start (or the one named, if it can be): labels it doing, by that taker, and names its branch (feature/ or bugfix/, tools/lib/branches.mjs)
   set <id> <status>       change a task's status (${statuses.join(', ')}): its label, open or closed, its card on the board
   report <id> <file>      put a builder's report (the file, Markdown) on the task's issue as a comment
   add <id> "<name>" --size S|M|L --who <who> --group <${groups.map((g) => g.id).join('|')}> --feature <issue>
@@ -152,6 +153,7 @@ function main() {
     const t = find(a);
     console.log(line(data, t));
     console.log(`  ${url(t)}`);
+    console.log(`  its branch: ${branchFor(t)} (from ${developTip})`);
     if (t.spec && !t.spec.startsWith('docs/backlog/')) console.log(`  write-up: ${t.spec}`);
     for (const n of t.needs) console.log('  needs: ' + line(data, find(n)));
     for (const x of data.tasks.filter((x) => x.needs.includes(t.id))) console.log('  needed by: ' + line(data, x));
@@ -188,6 +190,7 @@ function main() {
     writeStatus(data, t, 'doing');
     console.log(line(data, t));
     console.log(`  ${url(t)}  (its write-up: node tools/work/backlog.mjs show ${t.id})`);
+    console.log(`  its branch: git switch -c ${branchFor(t)} ${developTip}`);
   } else if (command === 'report') {
     const t = find(a);
     if (!b) fail(['say the report file: node tools/work/backlog.mjs report <id> <file>']);

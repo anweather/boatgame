@@ -1,16 +1,17 @@
 #!/usr/bin/env node
-// Which layers a branch touches (T56, D20): the files changed since a base (the merge base with origin/u1-sailing-test by default) sorted into near, middle, far, sky and shared by tools/work/layers.txt, and the checks each layer needs; --all lists every file under unity/Assets/Boat/Scripts and Shaders with its layer; --commits <range> a line a commit. A file under unity/Assets/Boat/ in no row fails it (exit 1).
+// Which layers a branch touches (T56, D20): the files changed since a base (the merge base with origin/develop by default) sorted into near, middle, far, sky and shared by tools/work/layers.txt, and the checks each layer needs; --all lists every file under unity/Assets/Boat/Scripts and Shaders with its layer; --commits <range> a line a commit. A file under unity/Assets/Boat/ in no row fails it (exit 1).
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readRows, sorted, checksFor, layerOf, Layers } from './rules/layers.mjs';
+import { developTip } from '../lib/branches.mjs';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const usage = `node tools/work/layers.mjs [base]          the layers the branch's changes touch since base (default: the merge base with origin/u1-sailing-test) and their checks
+const usage = `node tools/work/layers.mjs [base]          the layers the branch's changes touch since base (default: the merge base with origin/develop) and their checks
 node tools/work/layers.mjs --all            every file under unity/Assets/Boat/Scripts and Shaders with its layer, and the count of those in no row
 node tools/work/layers.mjs --commits <a..b>  a line a commit: its subject and the layers it touched
-node tools/work/layers.mjs --tasks <n> [rev]  the same for the last n task commits (not "docs:" or "backlog:") before rev (default origin/u1-sailing-test)`;
+node tools/work/layers.mjs --tasks <n> [rev]  the same for the last n task commits (not "docs:" or "backlog:") before rev (default origin/develop)`;
 const git = (...a) => execFileSync('git', ['-C', root, ...a], { encoding: 'utf8', maxBuffer: 1 << 26 }).trim();
 const rows = readRows(readFileSync(path.join(root, 'tools', 'work', 'layers.txt'), 'utf8'));
 const args = process.argv.slice(2);
@@ -28,7 +29,7 @@ if (args[0] === '--commits' || args[0] === '--tasks') {
   let bad = 0;
   const list = args[0] === '--commits'
     ? git('log', '--reverse', '--format=%h %s', args[1]).split('\n').filter(Boolean)
-    : git('log', '--first-parent', '--format=%h %s', args[2] ?? 'origin/u1-sailing-test').split('\n').filter((l) => l && !/^\w+ (docs|backlog):/.test(l)).slice(0, Number(args[1] ?? 10)).reverse();
+    : git('log', '--first-parent', '--format=%h %s', args[2] ?? developTip).split('\n').filter((l) => l && !/^\w+ (docs|backlog):/.test(l)).slice(0, Number(args[1] ?? 10)).reverse();
   for (const line of list) {
     const [hash, ...subject] = line.split(' ');
     const s = sorted(git('show', '--name-only', '--format=', hash).split('\n').filter(Boolean), rows);
@@ -38,7 +39,7 @@ if (args[0] === '--commits' || args[0] === '--tasks') {
   process.exit(bad ? 1 : 0);
 }
 
-const base = args[0] ?? git('merge-base', 'HEAD', 'origin/u1-sailing-test');
+const base = args[0] ?? git('merge-base', 'HEAD', developTip);
 const changed = [...new Set([...git('diff', '--name-only', base).split('\n'), ...git('ls-files', '--others', '--exclude-standard').split('\n')].filter(Boolean))];
 const s = sorted(changed, rows);
 console.log(`since ${base.slice(0, 10)}: ${changed.length} files changed`);

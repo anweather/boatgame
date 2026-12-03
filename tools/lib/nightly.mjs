@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { exceptions } from '../check/guards/errors.mjs';
 import { compare as compareGuards } from './guard.mjs';
+import { developBranch } from './branches.mjs';
 
 export function nightOf(d, taken = () => false) {
   const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -111,7 +112,7 @@ function video(src) {
   return src ? `<video src="${esc(src)}" controls muted loop preload="none"></video>` : '<div class="none">no film</div>';
 }
 
-export function report({ out, before, night, tip, commits, steps, minutes, lines = null }) {
+export function report({ out, before, night, tip, commits, steps, minutes, lines = null, branch = developBranch }) {
   const n = nightData({ out, before, night, tip, steps, minutes, lines });
   const f = failures(n);
   const lastStops = before ? readJson(path.join(before, 'films', 'stops.json'), []) : [];
@@ -140,7 +141,7 @@ video { width: 320px; max-width: 45vw; margin: 2px; background: #000; } img { ma
 .none { color: var(--muted); display: inline-block; width: 320px; } ul.fail li { color: var(--fail); } .muted { color: var(--muted); }
 </style></head><body>
 <h1>Nightly ${esc(night)}</h1>
-<p>${esc(tip.slice(0, 7))} on u1-sailing-test, ${n.minutes} min${before ? `; against <a href="${esc(rel(out, path.join(before, 'index.html')))}">${esc(path.basename(before))}</a>` : '; the first night'}.</p>
+<p>${esc(tip.slice(0, 7))} on ${esc(branch)}, ${n.minutes} min${before ? `; against <a href="${esc(rel(out, path.join(before, 'index.html')))}">${esc(path.basename(before))}</a>` : '; the first night'}.</p>
 <h2>What failed</h2>
 ${f.length ? `<ul class="fail">${f.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p>Nothing.</p>'}
 <h2>Commits since last night</h2>

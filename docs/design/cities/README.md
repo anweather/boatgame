@@ -131,4 +131,4 @@ When a city changes in the code, its folder changes in the same commit.
 - The field guide's data: `Natures.cs` and `Biomes.cs`.
 - The pictures from above and the regions tables: `docs/design/studies/cities-C30/`.
 - Why: D26, D28, D29, D30, D33, D34, D37 in `docs/design/adr/`, and the owner's rulings of 2026-11-25 and 26 in
-  `docs/work/RULINGS.md` on `u1-sailing-test`.
+  `docs/work/RULINGS.md` (on the old U1 line (now in `develop`)).

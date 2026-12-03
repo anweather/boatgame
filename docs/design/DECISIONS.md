@@ -46,3 +46,4 @@
 | D52 | [A boat's crew have roles, not stations: the helm sails her alone](adr/0052-crew-have-roles-not-stations.md) | Accepted |
 | D41 | [The spell chemistry's rules are the game's, taken from the 5e game as a read-only piece, every chance counted](adr/0041-the-spell-chemistry-is-a-piece-taken-from-the-5e-game.md) | Accepted |
 | D53 | [Every thing has stand-ins at distance, made from its own recipe](adr/0053-every-thing-has-stand-ins-made-from-its-own-recipe.md) | Accepted |
+| D54 | [Git flow: develop is the development line, main holds releases, feature/ and bugfix/ branches from develop](adr/0054-git-flow-develop-and-main.md) | Accepted |

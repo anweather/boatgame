@@ -1,7 +1,7 @@
 # What a landing's checks cost (T97, 2026-11-26)
 
 Measured on a cloud machine (4 cores, Linux, .NET 8.0.428, the Debug build `dotnet test core` makes), the tip of
-`u1-sailing-test` at `05f0d4e7`. A Unity machine's times are its own (`docs/work/how-we-work.md`); the Mac's whole set
+the old U1 line (now in `develop`) at `05f0d4e7`. A Unity machine's times are its own (`docs/work/how-we-work.md`); the Mac's whole set
 was about 4 minutes in T39's day, and has grown since. Every core test runs one after another, on one core.
 
 ## Before: every landing ran the whole core set
@@ -35,7 +35,7 @@ The core's time by class: six classes are 63% of it, five of them the island mak
 **What the landings were** (`tools/telemetry/feature-costs.mjs --since 2026-11-05`: 476 features with cost trailers from
 2026-11-20 to 2026-11-26, 7,355 agent minutes, 15.5 minutes a feature; the trailers' "tests:" counts name the Unity checks,
 not `dotnet test`, so the core's share is counted from what each landing changed). The 877 commits on
-`u1-sailing-test`'s first-parent line since 2026-11-19, each picked by `tools/check/picked.mjs` and costed by the
+the old U1 line's first-parent line since 2026-11-19, each picked by `tools/check/picked.mjs` and costed by the
 classes' seconds above:
 
 | A landing that changed | Landings | Core minutes each: whole | picked by module | picked by file |
@@ -82,7 +82,7 @@ them reaches all seven, so by module it is the whole set. When those reaches are
 
 ## The replay
 
-Ten of the last thirty commits on `u1-sailing-test` (`node tools/check/picked-replay.mjs <folder> <commits>`): each
+Ten of the last thirty commits on the old U1 line (`node tools/check/picked-replay.mjs <folder> <commits>`): each
 commit's changes to the code the core compiles taken back out, its tests and project files kept, the whole set run on
 that, and the classes that failed held against those the picked set names for the commit.
 

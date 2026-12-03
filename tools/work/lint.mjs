@@ -14,13 +14,15 @@ import { folderFindings } from './rules/modulefolders.mjs';
 import { handedFindings } from './rules/handed.mjs';
 import { cityIdFindings, byTypeFindings, knownText as cityIdsKnownText, CatalogFile, KnownFile as cityIdsKnownFile, Fails as cityIdsFail } from './rules/cityids.mjs';
 import { check as chemistryFindings, piece as chemistryPiece } from '../make/chemistry.mjs';
+import { developBranch, developTip, retiredBranches } from '../lib/branches.mjs';
+import { retiredFindings } from './rules/branchnames.mjs';
 
 export { blanked };
 
 const usage = `node tools/work/lint.mjs [--base <commit>] [--warnings] [--staged] [--globals]
 The code's rules (CLAUDE.md). A line that breaks one is a warning where it was already in the code and an
 error, failing the run, where it is new or changed: in the working copy since the base (default: where the
-branch left origin/u1-sailing-test), or with --staged in what is about to be committed (since HEAD).
+branch left origin/develop), or with --staged in what is about to be committed (since HEAD).
   --warnings   list every warning, not only how many each file has
   --globals    print every shader global our C# writes and the class that writes it (D20)
 Rules:
@@ -50,6 +52,9 @@ Rules:
   module       a reference from one module to another that tools/work/modules.txt does not allow (R01, D22) and that is not
                among the old ones in tools/work/modules-known.txt, or an old one used more times than its line there holds (R20):
                an error wherever it is; one used fewer times is a note; the old ones' count is printed
+  branch       a retired development line (tools/lib/branches.mjs's retiredBranches) named outside the history
+               (docs/work/RULINGS.md, docs/design/studies/; tools/work/rules/branchnames.mjs, T137, D54): name develop; an
+               error on any line, old or new, in any file git holds or would add
   vendored     the spell chemistry's piece (packages/com.anweather.chemistry-core, D41) is read only: its files are those
                the last sync took from the 5e game, and the game's chemistry rules are the 5e ones with only the game's own
                added (tools/make/chemistry.mjs check); its code is not the game's, so the other rules skip it`;
@@ -166,7 +171,7 @@ function base() {
   const at = args.indexOf('--base');
   if (at >= 0) return args[at + 1];
   if (staged) return 'HEAD';
-  for (const from of ['origin/u1-sailing-test', 'u1-sailing-test']) {
+  for (const from of [developTip, developBranch]) {
     try { return git('merge-base', 'HEAD', from).trim(); } catch { }
   }
   return 'HEAD';
@@ -241,6 +246,11 @@ function changedLines(from) {
   return changed;
 }
 
+function namingRetired() {
+  const pattern = retiredBranches.map((b) => b.replace(/[/-]/g, '.')).join('|');
+  try { return git('grep', '-l', '-I', '-E', ...(staged ? ['--cached'] : ['--untracked']), pattern).split('\n').filter(Boolean); } catch (e) { if (e.status === 1) return []; throw e; }
+}
+
 function main() {
   const from = base();
   const changed = changedLines(from);
@@ -288,6 +298,9 @@ function main() {
   const handed = handedFindings([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/')));
   errors.push(...handed.errors);
   console.log(`the sea and the sky handed (tools/work/rules/handed.mjs, R27): Sea.Instance and Sky.Instance ${handed.inRoots} times in their roots, ${handed.errors.length} outside`);
+  const retired = retiredFindings(namingRetired().map((p) => [p, staged ? git('show', ':' + p) : readFileSync(join(root, p), 'utf8')]));
+  errors.push(...retired.errors);
+  console.log(`the retired development lines (tools/work/rules/branchnames.mjs, T137): named ${retired.inHistory} times in the history, ${retired.errors.length} outside it`);
   const cityIds = cityIdFindings([...texts], texts.get(CatalogFile) ?? '');
   errors.push(...cityIds.errors);
   if (everyWarning) for (const w of cityIds.warnings) console.log('warning: ' + w);
@@ -352,7 +365,7 @@ function main() {
   console.log(`${initWarned} initializer warning(s): already in the code`);
   if (errors.length) {
     console.error(errors.map((e) => 'error: ' + e).join('\n'));
-    console.error(`${errors.length} error(s): new or changed lines since ${from.slice(0, 7)}, or prints that throw in the Editor, that break a rule (CLAUDE.md: no comments in code but one at the top of a file; the time read only from GameClock, D17; a test prints by TestContext.Out?.WriteLine; nothing that touches Unity in a component's field initializer, T33). Take a comment out: say it with a name or a test, or in the docs. Read the time from GameClock.`);
+    console.error(`${errors.length} error(s): new or changed lines since ${from.slice(0, 7)}, or prints that throw in the Editor, that break a rule (CLAUDE.md: no comments in code but one at the top of a file; the time read only from GameClock, D17; a test prints by TestContext.Out?.WriteLine; nothing that touches Unity in a component's field initializer, T33; no retired development line named outside the history, D54). Take a comment out: say it with a name or a test, or in the docs. Read the time from GameClock.`);
     process.exit(1);
   }
   console.log('no errors');
