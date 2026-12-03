@@ -7,20 +7,6 @@ using UnityEngine;
 // The plants of the beach (B95) as numbers, in the core and the Editor: the seed's and the same every run (D2), none in the water, in the village, on its way to the dock, on the hill path or where a swimmer washes up, and each on its own ground: vines rooted where the land's grass begins and reaching down onto the sand, sea grass on the dry upper beach, the wrack along the drawn line of weed and shell. BeachPlantTests.Table(1) prints the counts by island kind.
 public class BeachPlantTests
 {
-    public static List<IslandPlan> Seeded(int seed, int squares = 2)
-    {
-        var plans = new List<IslandPlan> { IslandPlan.Home(seed) };
-        for (int j = -squares; j <= squares; j++)
-            for (int i = -squares; i <= squares; i++)
-            {
-                if (i == 0 && j == 0) continue;
-                var p = IslandPlan.For(seed, i, j);
-                if (p != null) plans.Add(p);
-            }
-        plans.Add(IslandPlan.Wreck(seed));
-        return plans;
-    }
-
     sealed class Built
     {
         public IslandPlan plan;
@@ -41,7 +27,7 @@ public class BeachPlantTests
         {
             if (built.TryGetValue(seed, out var all)) return all;
             all = new List<Built>();
-            foreach (var p in Seeded(seed))
+            foreach (var p in SeededIslands.Plans(seed))
             {
                 var b = new Built { plan = p, heights = BeachPlants.Heights(p, out int n, out float step) };
                 b.n = n;

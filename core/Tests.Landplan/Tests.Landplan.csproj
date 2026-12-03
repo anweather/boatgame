@@ -4,18 +4,9 @@
   </PropertyGroup>
   <Import Project="../Tests.props" />
   <ItemGroup>
-    <BoatModule Include="boatplan" Why="player's QuickRun.cs uses CoreBody.cs" />
-    <BoatModule Include="landplan;world" />
-    <BoatModule Include="islandmaker" Why="the test file MadeIslandsBackgroundTests.cs uses MadeIslands.cs" />
-    <BoatModule Include="far" Why="the test file MadeIslandsOutlineSeenTests.cs uses ForestFar.cs" />
-    <BoatModule Include="sky" Why="the test file ForestIslandTests.cs uses PaceSettings.cs" />
-    <BoatModule Include="sea" Why="the test file ForestIslandTests.cs uses SeaWaves.cs" />
-    <BoatModule Include="look" Why="the test file ForestIslandTests.cs uses GroundLayers.cs" />
-    <BoatModule Include="land" Why="the test file BeachPlantTests.cs uses FootprintBook.cs" />
-    <BoatModule Include="boats" Why="land's LooseGrips.cs uses Grips.cs" />
-    <BoatModule Include="player" Why="the test file InlandPlantTests.cs uses Footing.cs" />
-    <BoatModule Include="patches" Why="land's BuildingPatches.cs uses Patches.cs" />
-    <BoatModule Include="air" Why="sky's WeatherHereNow.cs uses Air.cs" />
+    <Compile Include="$(Game)LandPlan/Tests/SeededIslands.cs" Link="Tests/%(Filename)%(Extension)" />
+    <BoatModule Include="world;landplan" />
     <BoatModule Include="citykindfaces" Why="islandmaker names the city kind's words, BuildingRole and the kit's face (C103)" />
+    <BoatModule Include="islandmaker" Why="the test file MadeIslandsBackgroundTests.cs uses MadeIslands.cs" />
   </ItemGroup>
 </Project>

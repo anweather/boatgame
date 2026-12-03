@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TestModule>integration.patches</TestModule>
+  </PropertyGroup>
+  <Import Project="../Tests.props" />
+  <ItemGroup>
+    <BoatModule Include="world;landplan;patches;citykindfaces;islandmaker;save;air;far;sky;sea;look;boatplan;land;boats" />
+  </ItemGroup>
+</Project>

@@ -4,17 +4,12 @@
   </PropertyGroup>
   <Import Project="../Tests.props" />
   <ItemGroup>
-    <BoatModule Include="boatplan" Why="the test file CrossingSeaTests.cs uses CoreBody.cs" />
-    <BoatModule Include="sky;world;landplan;far;air" />
+    <Compile Include="$(Game)Sky/Tests/GreatStormSeas.cs" Link="Tests/%(Filename)%(Extension)" />
+    <BoatModule Include="world;landplan;air;far;sky" />
+    <BoatModule Include="citykindfaces" Why="islandmaker names the city kind's words, BuildingRole and the kit's face (C103)" />
+    <BoatModule Include="islandmaker" Why="landplan's HomeLane.cs is handed the nearest great city by islandmaker's NearestCity, which registers itself with it (INearestCity): without it the home lane is not laid and StormTests counts 303 storms where 255" />
     <BoatModule Include="save" Why="the test file WeatherKindTests.cs uses SaveGame.cs" />
     <BoatModule Include="sea" Why="the test file CalmTests.cs uses SeaWaves.cs" />
-    <BoatModule Include="look" Why="landplan's InlandPlants.cs uses GroundLayers.cs" />
-    <BoatModule Include="land" Why="landplan's BeachPlants.cs uses FootprintBook.cs" />
-    <BoatModule Include="boats" Why="the test file CrossingSeaTests.cs uses CoreBody.cs" />
-    <BoatModule Include="player" Why="the test file CrossingSeaTests.cs uses QuickRun.cs" />
     <BoatModule Include="editor" Why="the test file CalmTests.cs uses WeatherTables.cs" />
-    <BoatModule Include="patches" Why="player's QuickRunSeas.cs uses Patches.cs" />
-    <BoatModule Include="islandmaker" Why="landplan's HomeLane.cs is handed the nearest great city by islandmaker's NearestCity, which registers itself with it (INearestCity): without it the home lane is not laid and StormTests counts 303 storms where 255" />
-    <BoatModule Include="citykindfaces" Why="islandmaker names the city kind's words, BuildingRole and the kit's face (C103)" />
   </ItemGroup>
 </Project>
