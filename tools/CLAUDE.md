@@ -785,8 +785,9 @@ of the blades in the water in a 1 m swell. On a 4-core cloud machine (2026-11-30
 `picked.mjs --long --run` (38 tests, 19 classes recorded), and the same command again ran none of them.
 
 **The tools' tests on a machine with no build (T100):** `tools/lib/machine.mjs`'s `here` throws on a machine the game is
-not built for (a Linux cloud job), so the four tests that need it (the horizon rules' picture sums, the T73 save
-folder's, the two ship-dry ones: each runs the machine's python or names its player's folder) pass there as
+not built for (a Linux cloud job), so the six tests that need it (the horizon rules' picture sums, the T73 save
+folder's, the two ship-dry ones, the island survey's two pop counts, T140: each runs the machine's python or names its
+player's folder) pass there as
 `# SKIP skipped: no build for this machine` (`noBuildHere`); `node --import <a file setting process.platform to linux>
 --test "tools/**/*.test.mjs"` shows it on the PC.
 

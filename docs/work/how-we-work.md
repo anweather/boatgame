@@ -40,6 +40,35 @@ to ask. Read this, then `CLAUDE.md`, `unity/CLAUDE.md` and
 - The lint fails a retired development line named anywhere but the history (`docs/work/RULINGS.md` and
   `docs/design/studies/`): name `develop`.
 
+## GitHub's checks (T140, the user, 2026-12-03: "make them unavoidable")
+
+`.github/workflows/checks.yml` runs on GitHub's own Ubuntu machine, .NET 8 and Node 22, no Unity, on every push to
+`develop` and every pull request into it, the change read since the pull request's base or the push's last tip (a
+branch's first push: where it left `develop`):
+
+1. the lint (`work/lint.mjs --base <base>`: the code's rules, the module map's reaches and the sealed and cut assemblies);
+2. the test projects (`check/test-projects.mjs --check`);
+3. the tools' tests (`node --test "tools/**/*.test.mjs"`; those that need a build skip, `noBuildHere`, `tools/CLAUDE.md`);
+4. the core's picked set (`check/picked.mjs <base> --run`: `dotnet build core` when it picks none).
+
+A step that fails stops the run. Once a day (04:30 UTC) and by hand (Actions, "checks", "Run workflow") it runs the
+whole plain core set on `develop` (`check/picked.mjs --all --run`) in place of the picked set. The long set, Unity's
+checks, the guards and the pictures stay on the PC's nightly and the after-batch run. NuGet's packages are cached by
+the core's project files.
+
+**Its result and time (2026-12-03):** on the T140 branch (the workflow and a tools test, from `develop`'s tip) green in 3
+min 40 s: the lint 6 s, the test projects 2 s, the tools' tests 9 s, the picked set (no core project picked, so
+`dotnet build core` and the tools' tests) 2 min 43 s, the rest setting up. A branch with one comment added to
+`World/Seeded.cs` failed at the lint in 20 s, naming the line. The whole plain set (24 projects, 1,377 tests, every one
+passed) took 6 min 17 s with its build on a 4-core cloud machine; on GitHub's it is expected about the same.
+
+**A failing check blocks a merge into develop: branch protection is the user's to set.** On GitHub: Settings,
+Branches (or Rules, Rulesets), add a rule for `develop`: require a pull request before merging; require status checks
+to pass, with the check `checks` (it appears in the list once it has run on a pull request) and "require branches to be
+up to date"; block force pushes and deletions. Leave "do not allow bypassing" off if the curator's batch merges are
+pushed straight to `develop` (a direct push then still runs the checks, after the fact); turn it on to make every
+change go through a pull request. The same for `main` with the release's own steps.
+
 ## Two builders, two machines (the user, 2026-11-17)
 
 The PC and the Mac each have a builder working through the backlog at the

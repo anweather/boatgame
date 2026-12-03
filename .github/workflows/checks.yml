@@ -1,0 +1,88 @@
+# The checks GitHub runs without Unity (T140): the lint, the test projects, the tools' tests and the core's picked tests on every push to develop and every pull request into it, and the whole core set on develop once a day.
+name: checks
+
+on:
+  push:
+    branches: [develop]
+  pull_request:
+    branches: [develop]
+  schedule:
+    - cron: '30 4 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: checks-${{ github.event.pull_request.number || github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: '1'
+  NUGET_PACKAGES: ${{ github.workspace }}/.nuget/packages
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event_name == 'schedule' && 'develop' || '' }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: NuGet cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('core/**/*.csproj', 'core/**/*.props', 'core/**/*.targets', 'core/**/*.sln') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: The base the change is read from
+        id: base
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          git config user.name checks
+          git config user.email checks@users.noreply.github.com
+          git fetch --no-tags origin develop
+          case "$EVENT" in
+            pull_request) base="$PR_BASE" ;;
+            push) base="$BEFORE" ;;
+            *) base="" ;;
+          esac
+          if [ -n "$base" ] && ! git cat-file -e "$base^{commit}" 2>/dev/null; then base=""; fi
+          if [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ]; then base="$(git merge-base HEAD origin/develop)"; fi
+          if [ "$base" = "$(git rev-parse HEAD)" ]; then base="$(git rev-parse HEAD~1)"; fi
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+          echo "the change is read since $base"
+          git log --oneline -20 "$base..HEAD"
+
+      - name: Lint (the code's rules, the module map and the assemblies)
+        run: node tools/work/lint.mjs --base "${{ steps.base.outputs.base }}"
+
+      - name: The test projects
+        run: node tools/check/test-projects.mjs --check
+
+      - name: The tools' tests
+        run: node --test "tools/**/*.test.mjs"
+
+      - name: The core's picked tests
+        if: github.event_name == 'push' || github.event_name == 'pull_request'
+        run: node tools/check/picked.mjs "${{ steps.base.outputs.base }}" --run
+
+      - name: The whole core set
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: node tools/check/picked.mjs --all --run

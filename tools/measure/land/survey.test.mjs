@@ -6,7 +6,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { here } from '../../lib/machine.mjs';
+import { here, noBuildHere } from '../../lib/machine.mjs';
 import { withArrival, withSeconds } from './survey.mjs';
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
@@ -53,7 +53,7 @@ open(os.path.join(film, 'state.csv'), 'w').write('\\n'.join(rows) + '\\n')
   return counted;
 }
 
-test('one pop is counted where the patch changed, and none in the glitter', () => {
+test('one pop is counted where the patch changed, and none in the glitter', { skip: noBuildHere }, () => {
   const f = film(0);
   assert.equal(f.pops, 1);
   assert.equal(f.worst[0].at, 30);
@@ -64,7 +64,7 @@ test('one pop is counted where the patch changed, and none in the glitter', () =
   assert.equal(f.state.arrival, null);
 });
 
-test('an arrival is counted apart: its pops, and when its island was raised, built and handed over', () => {
+test('an arrival is counted apart: its pops, and when its island was raised, built and handed over', { skip: noBuildHere }, () => {
   const f = film(40);
   assert.equal(f.arrivingPops, 1);
   assert.equal(f.pops, 0);
