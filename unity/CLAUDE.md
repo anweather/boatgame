@@ -51,7 +51,7 @@ beside this file.
 | `Analyzers/` | the game's own Roslyn analyzers (R17): `Boat.Checks.dll`, built from `../tools/analyzers/`, checking the `Boat.*` assemblies, each of which references `Boat.Analyzers` | `Assets/Boat/Analyzers/CLAUDE.md`, `../tools/CLAUDE.md`, "The analyzers" |
 | `Scripts/Meteor/` | a meteor cast in play: its aim, fall, splash, steam, ring wave and blow (D41), over `Scripts/Strike/`; the rogue wave (X23) and the lightning bolt (X24); the charms and the charm shelves, boards with pegs (X22) | `Assets/Boat/Scripts/Meteor/CLAUDE.md` |
 | `Shaders/` | the shaders of the modules not yet cut (the player's chart); a cut module's are in its own `Shaders/` (R25) | the module's file |
-| `Editor/` | `SailingTestBuilder` (**Boat > Build Sailing Test**), which lays the scene parts each module keeps in its own `Editor` folder (R02; a cut module's join `Boat.Parts`, `Editor/Parts/`, by an `.asmref`, R25), and the tests | `docs/editor-driving.md`, `Assets/Boat/Editor/Parts/CLAUDE.md` |
+| `Editor/` | the Editor's own code, `Boat.Editor` (R24): `SailingTestBuilder` (**Boat > Build Sailing Test**), which lays the scene parts each module keeps in its own `Editor` folder (R02; a cut module's join `Boat.Parts`, `Editor/Parts/`, by an `.asmref`, R25), the build, the sound's checks; its tests `Boat.Tests` (`Editor/Tests/`). Nothing of ours is left in `Assembly-CSharp` | `docs/editor-driving.md`, `Assets/Boat/Editor/CLAUDE.md`, `Assets/Boat/Editor/Parts/CLAUDE.md` |
 
 ## Driving the Editor, in short
 

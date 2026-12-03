@@ -10,10 +10,10 @@ import path from 'node:path';
 import * as u from '../lib/updates.mjs';
 
 const usage = `node tools/make/updates.mjs prove [--scale 1] [--keep]
-  prove      two stand-in versions (0.0.12, then 0.0.13 with a code change: Assembly-CSharp.dll, level0 and a twentieth of
+  prove      two stand-in versions (0.0.12, then 0.0.13 with a code change: Boat.Player.dll, level0 and a twentieth of
              sharedassets0.assets new) packed by release.mjs --dry-run, a copy of 0.0.12 updated from the feed over http on
              127.0.0.1, and started with no network; prints the numbers
-  --scale    the stand-in's size against the real game's (tools/update/game-shape.txt, 0.0.12's 202 files, 140 MB)
+  --scale    the stand-in's size against the real game's (tools/update/game-shape.txt, R24's build: 244 files, 152 MB)
   --keep     leave the work folder (it is printed) for a look
 node tools/make/updates.mjs standin <folder> <version> [--scale 1]   a stand-in game folder, with the launcher`;
 const args = process.argv.slice(2);

@@ -175,10 +175,11 @@ desktop shortcut) or unzipped from `Boat-stable-Portable.zip`, and started by th
   `releases.stable.json`. For nightly it keeps one rolling release `nightly` on the feed repository, the last five versions
   in its feed. The feed repository is `feedRepo` in `lib/updates.mjs` (`BOAT_FEED_REPO`): players' copies read its
   releases without signing in, so it must be public.
-- **The stand-in** (`lib/updates.mjs` `makeStandIn`): the 202 files of 0.0.12's zip at their sizes and about their
-  compressibility (`tools/update/game-shape.txt`), a tiny `Boat.exe` (`tools/update/StandIn`) that logs which version
-  started and what the launcher said, and a code change between versions (`Assembly-CSharp.dll` and `level0` new, a
-  twentieth of `sharedassets0.assets`).
+- **The stand-in** (`lib/updates.mjs` `makeStandIn`): the 244 files of R24's build as a release ships them at their sizes
+  and about their compressibility (`tools/update/game-shape.txt`; 202 files of 0.0.12's zip before R24), a tiny `Boat.exe`
+  (`tools/update/StandIn`) that logs which version started and what the launcher said, and a code change between versions
+  (`Boat.Player.dll` and `level0` new, a twentieth of `sharedassets0.assets`): since the code split (R17 to R24) a change
+  replaces one assembly of the game's 32, not the whole 1.7 MB `Assembly-CSharp.dll`.
 - **Unity's half** (not built): `tools/update/ForUnity/UpdateLine.cs` reads `-update-line`; the start screen shows it.
 
 ## The storm sea's look (`tools/sealook/sealook.mjs`)
@@ -643,8 +644,8 @@ players, the frame rate against last night's, the errors, the commits since. A l
 
 `unity command test run` stalls in this project (it never returns), so
 `tools/check/tests.cs` runs the NUnit tests through `script eval`. It finds them
-itself (T05): every class with a `[Test]` method in the Editor's assembly
-(`Editor/Tests/`) and in each cut module's own test assembly (`Boat.<Module>.Tests` in its `Scripts/<Module>/Tests/`, R26),
+itself (T05): every class with a `[Test]` method in the Editor's test assembly
+(`Boat.Tests`, `Editor/Tests/`, R24; the run fails when it is not loaded) and in each cut module's own test assembly (`Boat.<Module>.Tests` in its `Scripts/<Module>/Tests/`, R26),
 by reflection, so a new test file needs nothing more; it ends with a count a class and the number of classes.
 
 **Each module's Unity tests in its folder (R26):** a cut module's Unity tests live in its `Tests/` (`Scripts/<Module>/Tests/`,
@@ -676,8 +677,9 @@ The game's own Roslyn analyzers, the lint's rules the compiler holds better (it 
 Roslyn of Unity 6.3), built by `dotnet build tools/analyzers -c Release`, which copies `Boat.Checks.dll` into
 `unity/Assets/Boat/Analyzers/` (committed; the build is deterministic, the same bytes from the same source). Unity hands it to
 every assembly that references `Boat.Analyzers` (that folder's `.asmdef`, not referenced by itself) or stands on one that
-does, `Assembly-CSharp` too, and the analyzers check only a `Boat.*` assembly (`Unity.Ours`), so every cut assembly lists it
-(the lint's `assembly` rule fails one that does not) and the game's own assembly is left to the lint. The DLL is not named
+does, and the analyzers check only a `Boat.*` assembly (`Unity.Ours`), so every cut assembly lists it
+(the lint's `assembly` rule fails one that does not); since R24 every file of ours is in one, the Editor's own code in
+`Boat.Editor`, and `Assembly-CSharp` is empty. The DLL is not named
 as the `.asmdef` (Unity warns, and Burst then reads the analyzer as the assembly and fails on its references). Each is an
 error, so the Editor's compile fails on it:
 

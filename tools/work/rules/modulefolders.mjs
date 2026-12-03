@@ -1,4 +1,4 @@
-// Each cut module a folder one could lift out (R25, the user: "each one of these modules has its own claude.md file"): every cut assembly's folder holds its CLAUDE.md, its shaders (by tools/work/modules.txt's module of each .shader, .hlsl and .compute) in its Shaders/, its core tests (core/Tests.props's rows for its module) in core/Tests.<Module>/ or, when the Editor runs them too, in its Tests/, its scene parts in its Editor/ beside a Boat.Parts.asmref, and its Unity tests in its Tests/, its own test assembly (R26); no scene part lies in the shared Editor/Parts/. A Unity test in the shared Editor/Tests/ naming only the cut assemblies' types fails (it can move: into the Tests/ of the highest it names); one naming the rest of the game or the Editor's own code stays, and is counted.
+// Each cut module a folder one could lift out (R25, the user: "each one of these modules has its own claude.md file"): every cut assembly's folder holds its CLAUDE.md, its shaders (by tools/work/modules.txt's module of each .shader, .hlsl and .compute) in its Shaders/, its core tests (core/Tests.props's rows for its module) in core/Tests.<Module>/ or, when the Editor runs them too, in its Tests/, its scene parts in its Editor/ beside a Boat.Parts.asmref, and its Unity tests in its Tests/, its own test assembly (R26); no scene part lies in the shared Editor/Parts/. A Unity test in the shared Editor/Tests/ naming only the cut assemblies' types fails (it can move: into the Tests/ of the highest it names); one naming the rest of the game or the Editor's own code stays, and is counted. The Editor's own assembly (Boat.Editor, R24: the builder, the network's and the helm's scene parts, the Editor's checks) stands over every module and is none to lift out: it holds its CLAUDE.md, and nothing else of this rule holds it.
 import { readMap, moduleOf, boat, indexTypes, csharpReferences } from './modules.mjs';
 import { readPlan, assemblyMap } from './assembly-plan.mjs';
 import { readTests, projectName } from '../../lib/testprojects.mjs';
@@ -10,12 +10,14 @@ export const PartsRef = 'Boat.Parts.asmref';
 export const SharedParts = boat + 'Editor/Parts/';
 export const SharedTests = boat + 'Editor/Tests/';
 export const isTestAssembly = (name) => /\.Tests$/.test(name) || name === 'Boat.TestKit';
+export const TheEditor = 'Boat.Editor';
 
 export function folderFindings({ paths, texts, mapText, testsText, cut }) {
   const map = readMap(mapText);
   const plan = readPlan(mapText, map);
   const cutRows = plan.assemblies.filter((a) => a.home && cut.includes(a.name) && !isTestAssembly(a.name));
-  const homeOf = (module) => cutRows.find((a) => a.modules.includes(module));
+  const liftable = cutRows.filter((a) => a.name !== TheEditor);
+  const homeOf = (module) => liftable.find((a) => a.modules.includes(module));
   const testsOf = (a) => `${boat}${a.home}Tests/`;
   const has = new Set(paths);
   const errors = [];
@@ -40,7 +42,7 @@ export function folderFindings({ paths, texts, mapText, testsText, cut }) {
     if (t.file.startsWith(own) || t.file.startsWith(testsOf(a))) counts.tests++;
     else if (!t.file.startsWith(SharedTests)) errors.push(`${t.file}: module: a core test of ${a.name} outside ${own} and ${testsOf(a)}: git mv it there and give its row in core/Tests.props that path (R25, R26)`);
   }
-  const holderOf = (p) => cutRows.filter((a) => p.startsWith(boat + a.home)).sort((x, y) => y.home.length - x.home.length)[0];
+  const holderOf = (p) => liftable.filter((a) => p.startsWith(boat + a.home)).sort((x, y) => y.home.length - x.home.length)[0];
   for (const [p, text] of texts) {
     if (!p.endsWith('.cs') || !p.startsWith(boat) || !part.test(text)) continue;
     if (p.startsWith(SharedParts)) { errors.push(`${p}: module: a scene part in the shared ${SharedParts}, which holds only what every part is made with: move it into its module's Editor/ (R25)`); continue; }
@@ -67,14 +69,14 @@ export function folderFindings({ paths, texts, mapText, testsText, cut }) {
     const cs = new Map([...texts].filter(([p]) => p.endsWith('.cs') && p.startsWith(boat)));
     const { refs } = csharpReferences(new Map(shared.map((p) => [p, texts.get(p)])), amap, indexTypes(cs));
     const order = plan.assemblies.map((a) => a.name);
-    const movable = new Set([...cutRows.map((a) => a.name), ...plan.assemblies.filter((a) => isTestAssembly(a.name) && cut.includes(a.name)).map((a) => a.name)]);
+    const movable = new Set([...liftable.map((a) => a.name), ...plan.assemblies.filter((a) => isTestAssembly(a.name) && cut.includes(a.name)).map((a) => a.name)]);
     for (const p of shared) {
       const to = new Set(refs.filter((r) => r.path === p && r.to).map((r) => r.to));
       const row = coreRows.get(p);
-      const modules = [...to].filter((n) => cutRows.some((a) => a.name === n));
+      const modules = [...to].filter((n) => liftable.some((a) => a.name === n));
       const stays = [...to].some((n) => !movable.has(n)) || (!row && modules.length === 0);
       if (stays) { counts.editorTests++; continue; }
-      const into = row ?? cutRows.find((a) => a.name === modules.sort((x, y) => order.indexOf(y) - order.indexOf(x))[0]);
+      const into = row ?? liftable.find((a) => a.name === modules.sort((x, y) => order.indexOf(y) - order.indexOf(x))[0]);
       errors.push(`${p}: module: a Unity test naming only cut assemblies (${[...to].join(', ') || 'none'}): git mv it with its .meta into ${testsOf(into)}, ${into.name}'s own test assembly (R26)`);
     }
   }

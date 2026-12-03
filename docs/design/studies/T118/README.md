@@ -1,5 +1,9 @@
 # T118: the assembly split's map
 
+**Status (2026-12-03): done.** All eight rounds are in (R17 to R24): every file of ours is in an assembly, the Editor's
+own code in `Boat.Editor` and its tests in `Boat.Tests` (R24), and `Assembly-CSharp` and `Assembly-CSharp-Editor` are empty.
+What each assembly holds and references: `docs/design/MODULES.md`. Making any piece a package waits for a second game.
+
 What R07 (#159, the split itself) follows: the game's code cut into assemblies bottom up, the way 5e cut its own, so
 that the compiler holds the module map and a change recompiles only what stands on it. Nothing in the game changes in
 this task: no file moves, no `.asmdef` is added. Measured on `origin/integrate/core-waiting-2026-11-29` (c8390feb, 2026-11-28).

@@ -54,7 +54,7 @@ export function gameShape() {
   });
 }
 
-export const changedByACodeChange = { 'Boat_Data/Managed/Assembly-CSharp.dll': 1, 'Boat_Data/level0': 1, 'Boat_Data/sharedassets0.assets': 0.05 };
+export const changedByACodeChange = { 'Boat_Data/Managed/Boat.Player.dll': 1, 'Boat_Data/level0': 1, 'Boat_Data/sharedassets0.assets': 0.05 };
 
 function hash(text) {
   let h = 2166136261;

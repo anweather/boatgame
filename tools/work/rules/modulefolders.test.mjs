@@ -96,3 +96,16 @@ test('the repository holds it', () => {
   assert.deepEqual(r.errors, []);
   assert.ok(r.counts.shaders >= 50 && r.counts.tests >= 120 && r.counts.parts >= 10 && r.counts.unityTests >= 70, JSON.stringify(r.counts));
 });
+
+test('the Editor\'s own assembly needs its CLAUDE.md, and its parts and the tests naming it stay where they are (R24)', () => {
+  const g = good();
+  g.cut.push('Boat.Editor', 'Boat.Tests');
+  g.texts.set(B + 'Editor/NetPart.cs', 'public class NetPart : ScenePart { }');
+  g.texts.set(B + 'Editor/Tests/NetPartTests.cs', 'public class NetPartTests { [Test] public void Lays() { new NetPart(); } }');
+  g.paths.push(B + 'Editor/SurfCheck.compute');
+  const r = folderFindings(g);
+  assert.deepEqual(r.errors, [B + 'Editor/: module: Boat.Editor has no CLAUDE.md (R25): what it is and is not, its faces, what it may reference, its shaders and tests, how to prove a change, its gotchas, its doc']);
+  assert.equal(r.counts.editorTests, 1);
+  g.paths.push(B + 'Editor/CLAUDE.md');
+  assert.deepEqual(folderFindings(g).errors, []);
+});

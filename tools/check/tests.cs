@@ -1,17 +1,17 @@
-// Runs EditMode tests through `unity command script eval` (the Pipeline test runner stalls here): the classes named in Only (every class with a [Test] method in the Editor's own assembly, Assets/Boat/Editor/Tests, and in each module's test assembly, Boat.<Module>.Tests in its Scripts/<Module>/Tests/ (R26), found by reflection, when List asks for them), a line a test, then a count a class; tests marked [Category("Long")] only when Long is yes. tools/check/tests.mjs fills in the three words and says which classes.
+// Runs EditMode tests through `unity command script eval` (the Pipeline test runner stalls here): the classes named in Only (every class with a [Test] method in the Editor's own test assembly, Boat.Tests in Assets/Boat/Editor/Tests (R24), and in each module's test assembly, Boat.<Module>.Tests in its Scripts/<Module>/Tests/ (R26), found by reflection, when List asks for them), a line a test, then a count a class; tests marked [Category("Long")] only when Long is yes. tools/check/tests.mjs fills in the three words and says which classes.
 string only = "@@ONLY@@", longToo = "@@LONG@@", list = "@@LIST@@";
 var r = new System.Text.StringBuilder();
 var counts = new System.Text.StringBuilder();
 int fails = 0;
 var testAssemblies = new System.Collections.Generic.List<System.Reflection.Assembly>();
-bool editorLoaded = false;
+bool testsLoaded = false;
 foreach (var a in System.AppDomain.CurrentDomain.GetAssemblies())
 {
     string an = a.GetName().Name;
-    if (an == "Assembly-CSharp-Editor") editorLoaded = true;
-    if (an == "Assembly-CSharp-Editor" || (an.StartsWith("Boat.") && an.EndsWith(".Tests"))) testAssemblies.Add(a);
+    if (an == "Boat.Tests") testsLoaded = true;
+    if (an.StartsWith("Boat.") && an.EndsWith(".Tests")) testAssemblies.Add(a);
 }
-if (!editorLoaded) return "FAIL no Assembly-CSharp-Editor loaded\n1 failed";
+if (!testsLoaded) return "FAIL no Boat.Tests loaded\n1 failed";
 bool IsLong(System.Reflection.MemberInfo m)
 {
     foreach (var c in m.GetCustomAttributes(typeof(NUnit.Framework.CategoryAttribute), true))

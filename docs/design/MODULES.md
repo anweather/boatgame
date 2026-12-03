@@ -22,14 +22,14 @@
 
 5. **Each module gets its own small scene, pictures and frame-rate line** (in progress). The sea and sky alone, or an island alone, can then be opened, checked and timed without the whole game.
 
-**Last step, begun (T111, 2026-11-27):** one compiled assembly per module, so the compiler enforces the map and Unity only recompiles the module you changed. The first three: `Boat.World` (`World`, `Seeded`), `Boat.IslandMaker` (the island maker, its four game-facing files moved out to `Scripts/MadeIslands/`) and `Boat.CityLook` (the city's look: the kit's drawer, the paving, the blocks, the furniture; `Scripts/City/Look/`, sealed by the lint to `Scripts/City/`). The rest of the game is still one assembly, and it uses all three, so a change in them still recompiles it (`unity/Assets/Boat/Scripts/City/CLAUDE.md`, "Its assemblies"). The map for the rest, assembly by assembly with its crossings and the rounds in order: `docs/design/studies/T118/README.md` (T118; R07 is the split).
+**Last step, done (T111, R17 to R24, 2026-11-27 to 2026-12-03):** one compiled assembly per module, so the compiler enforces the map and Unity only recompiles the module you changed. Every file of ours is now in an assembly of its own module's: the game's modules bottom up (`Boat.World` to the network, the measurers and the two-player runs), the Editor's own code (`Boat.Editor`) and its tests (`Boat.Tests`); `Assembly-CSharp` and `Assembly-CSharp-Editor` are empty. The table below says each one; the map they followed, assembly by assembly with its crossings and the rounds in order: `docs/design/studies/T118/README.md` (T118; R07 is the split).
 
 ## How a change is checked
 
 - The tools name which layers and modules a change touches, and only those checks run before merging (about 15 minutes on the PC; the Mac is taking 25 to 45).
 - The slow checks run after the merge in a separate clone, and a failure is bisected to the task at fault.
 
-## Where it stands (2026-11-23)
+## Where it stands (2026-12-03)
 
 | Piece | State |
 |---|---|
@@ -40,7 +40,7 @@
 | Sky stops pushing weather into everyone | In (R04): the sea, the birds and the thunder read the sky's weather here and now; 9 of the sky's 19 reaches out are left, all into the sea |
 | Two-player tests register themselves | In part (R23): each two-player run registers itself by its flag (`NetSession.RunWhenAsked`); the report's pieces and the debug rows still wait on R03 (blocked: the two players stopped agreeing) |
 | A scene per module | In progress on the Mac |
-| An assembly per module | Round 7 of 8 in (R17 to R23): thirty-one assemblies of the game's own, the game's analyzers on each; the air, the far view, the sky and the sea each free of the game, for other games to take; the look, the boats' plain plans, the land and life cut (R20); the boats and the city's game side (R21); the player, the sound and the menu (R22), the network reached only through faces; the strike, the meteor, the network sealed, the measurers and the two-player runs (R23): no game code left in `Assembly-CSharp` |
+| An assembly per module | Done: all 8 rounds in (R17 to R24): thirty-three assemblies of the game's own, the game's analyzers on each; the air, the far view, the sky and the sea each free of the game, for other games to take; the look, the boats' plain plans, the land and life cut (R20); the boats and the city's game side (R21); the player, the sound and the menu (R22), the network reached only through faces; the strike, the meteor, the network sealed, the measurers and the two-player runs (R23); the Editor's own code and its tests (R24): nothing of ours left in `Assembly-CSharp` or `Assembly-CSharp-Editor` |
 | Each module's Unity tests in its folder | In (R26): a cut module's Unity tests in its `Tests/` as an Editor-only test assembly of its own (`Boat.<Module>.Tests`), the shared helpers in `Boat.TestKit` (`Editor/TestKit/`); the lint's `modulefolders` rule holds it; what stays in `Editor/Tests/` names the rest of the game or the Editor (`tools/CLAUDE.md`, "Each module's Unity tests in its folder") |
 
 The decision behind this is ADR 0022 (`docs/design/adr/0022-*.md`); the measurements are in `docs/design/studies/modules-2026-11-22.md`.
@@ -52,7 +52,7 @@ and checked by the game's analyzers (`Boat.Analyzers`, `tools/CLAUDE.md`, "The a
 sky, the sea and the land, each only those its row lists (`+Unity.*`, R19). The sea, the sky and the far view reach up only through
 their faces, which one file of the game fills (`Play/SeaFacesFilled.cs`, as the city's `City/Game/CityFacesFilled.cs`); the land through its
 own, `Boats/LandFacesFilled.cs` (R20).
-Since R23 no game code is left in `Assembly-CSharp`; the Editor's own code and its shared tests (`Editor/`, `Assembly-CSharp-Editor`) are the last round's, `docs/design/studies/T118/README.md`'s.
+Since R24 nothing of ours is left in `Assembly-CSharp` or `Assembly-CSharp-Editor`: the Editor's own code is `Boat.Editor` and its tests `Boat.Tests`, the last two rows.
 
 | Assembly | Folder | What it holds | References | Cut by |
 |---|---|---|---|---|
@@ -87,6 +87,8 @@ Since R23 no game code is left in `Assembly-CSharp`; the Editor's own code and i
 | `Boat.Net` | `Scripts/Net/` | the session, the networked world, sailor and boat, the voices | World, LandPlan, Save, Sky, Air, Far, Sea, Look, Land, Life, Boats, Patches, Chart, BoatPlan, Meteor, Player, Sound, Menu; Netcode, Transport, the Services, Vivox, Collections, Input System | R23 (sealed: only the runs, the measurers, the Editor and its tests name it; the map turned, the network uses the menu; the runs registered by flag; the film to `FrameMeter`, the gust test to the runs; `VoiceMeter` stays, it makes the voice louder; its scene parts to the Editor's `Editor/`) |
 | `Boat.Measure` | `Scripts/Measure/` | the measurers: the probe, the scripted run, the bench and frame meter, the views, the survey, the ship's check, the city's measurers | every game assembly; Input System, Collections, the render pipelines' core | R23 (the city's 7 in from `Scripts/City/`, `LooseManyTest` from `Scripts/Net/`; the city's sealed parts allowed to it) |
 | `Boat.NetRuns` | `Scripts/Net/Runs/` | the two- and three-player runs, the quit by the menu, the city's doors film | every game assembly, Net, Measure; Netcode, Input System, Collections, the render pipelines' core | R23 (41 in) |
+| `Boat.Editor` | `Editor/` | Editor only: the scene's builder, the network's and the helm's scene parts, the module scenes' stand, the Windows build, the sound's checks, the materials kept | every game assembly, Parts; Netcode, URP | R24 (no module to lift out: its parts and checks stay in `Editor/`) |
+| `Boat.Tests` | `Editor/Tests/` | Editor only: the tests that name the Editor's own code (`ScenePartTests`, `MaterialColorKeptTests`) | Editor, Parts, CityScene; the test runner | R24 (`tools/check/tests.cs` takes it) |
 
 **What a change compiles (R17, the PC, the Editor's `Tundra build success` line, three each, a one-line change that leaves
 the assembly's public face as it was):** a change in a game (`Games/Morris.cs`) 2.9 to 3.2 s before the cut, 2.55 to 2.76 s
@@ -116,6 +118,14 @@ after (a restore Unity found unchanged took 0.36 to 0.44 s); in the sound (`Soun
 game's assembly), 1.22, 1.00, 1.01 and 1.35 s after; in the measurers (`Measure/Probe.cs`) 1.33 and 1.35 s after; in the player
 (`Play/Sailor.cs`) 2.21, 1.74 and 2.19 s before, 1.94, 2.01, 1.74 and 1.90 s after (a change there recompiles the sound, the menu,
 the network, the measurers and the runs above it).
+
+**R24 (the same line, a change alone; Unity rebuilt nothing on an undo to bytes it had already compiled):** in the Editor's own
+code (`Editor/HelmPart.cs`) 1.16 and 0.60 s before the cut (`Assembly-CSharp-Editor`), 1.12 and 0.59 s after (`Boat.Editor`); in its
+tests (`Editor/Tests/ScenePartTests.cs`) 0.57 s before, 0.74 s after; in the player (`Play/Helm.cs`) 1.29 and 1.24 s before, 1.10,
+1.10 and 1.02 s after. Both Editor assemblies were already leaves nothing stands on, so the times stay the same; what the
+round bought is the map held by the compiler for the Editor too, and a code change in a release replacing one assembly
+(the updates' stand-in: a change to the player's 0.17 MB `Boat.Player.dll` gives a 0.28 MB delta, 0.4% of the full
+package, where the whole 1.7 MB `Assembly-CSharp.dll` gave 0.84 MB, 1.2%).
 
 ## Cutting a module into an assembly of its own (T111, T114: how the city was cut; the next follows it)
 

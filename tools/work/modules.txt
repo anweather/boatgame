@@ -113,8 +113,8 @@ assembly Boat.Net         Scripts/Net/          net +Unity.Netcode.Runtime +Unit
 assembly Boat.Measure     Scripts/Measure/      measure +Unity.InputSystem +Unity.Collections +Unity.RenderPipelines.Core.Runtime
 assembly Boat.NetRuns     Scripts/Net/Runs/     +* +Unity.Netcode.Runtime +Unity.InputSystem +Unity.Collections +Unity.RenderPipelines.Core.Runtime
 assembly Assembly-CSharp  -                     +*
-assembly Boat.Editor      Editor/               editor
-assembly Boat.Tests       Editor/Tests/         tests
+assembly Boat.Editor      Editor/               editor +Unity.Netcode.Runtime +Unity.RenderPipelines.Core.Runtime +Unity.RenderPipelines.Universal.Runtime
+assembly Boat.Tests       Editor/Tests/         tests +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.TestKit      Editor/TestKit/       +Boat.World +Boat.LandPlan +Boat.IslandMaker +Boat.Air +Boat.Far +Boat.Sky +Boat.Sea
 assembly Boat.World.Tests       Scripts/World/Tests/ +Boat.World +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.Save.Tests        Scripts/Save/Tests/ +Boat.World +Boat.Save +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
