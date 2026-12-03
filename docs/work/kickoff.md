@@ -5,7 +5,7 @@ with the Unity Editor already open on `unity/`.
 
 ```
 You are working alone and unattended on the boat game in this repository
-(C:\Users\Andrew\Development\boatgame, branch u1-sailing-test). Nobody will
+(C:\Users\Andrew\Development\boatgame, branch develop). Nobody will
 answer questions until morning. The Unity Editor is open on the unity/
 folder; everything you do to the game goes through the `unity` command line
 against it.
@@ -27,11 +27,12 @@ Then:
   B03, B06, B07, B05, then B11, B09, B10. A task that needs another waits
   for it. Each task has a spec in docs/backlog/: build what its "Build"
   says, prove every line of its "Done when", stay inside "Not in this task".
-- One branch a task, from the tip of u1-sailing-test. Merge it
-  (fast-forward) and push only when the task's own checks, the tests, the
+- One branch a task, from the tip of develop: feature/<id>-<name>, or
+  bugfix/<id>-<name> for a fault someone found (backlog.mjs take prints it;
+  never main, which only the user's release moves). Merge it into develop and push only when the task's own checks, the tests, the
   scripted run and the two-copy test all pass. If a task will not come right after
   an honest try, push its branch unmerged, mark it Blocked with the reason,
-  and go on to the next from a clean u1-sailing-test.
+  and go on to the next from a clean develop.
 - After each task: its row in docs/BACKLOG.md, an entry in
   docs/backlog/LOG.md (what you did, what you proved and by which number or
   file, what you could not prove, what you found on the way, questions for
@@ -58,6 +59,6 @@ and why, and what the user should look at first.
 - The Editor open on `unity/`, not in Play mode, with no dialog waiting.
 - No gamepad plugged in (a drifting stick moves the player in the tests).
 - The machine set not to sleep.
-- `git status` clean on `u1-sailing-test`.
+- `git status` clean on `develop`.
 - Nothing else using `unity/Builds/Windows` (the tests start two copies of
   the game from it, and a benchmark window opens for some minutes).

@@ -1,5 +1,12 @@
 # The tools and the checks
 
+**The branches are named in one place (T137, D54):** `lib/branches.mjs` holds the development line (`develop`,
+`developTip` `origin/develop`, the default base of `check/picked.mjs`, `work/layers.mjs`, `work/lint.mjs`, the
+telemetry and the nightly), `main`, the work branches' prefixes and `branchFor` (a task's `feature/<id>-<name>`, or
+`bugfix/<id>-<name>` when its name ends "(found by ...)"; `work/backlog.mjs take` and `show` print it); the lint's
+`branch` rule (`work/rules/branchnames.mjs`) fails a retired development line named anywhere but
+`docs/work/RULINGS.md` and `docs/design/studies/`.
+
 Every tool is in a folder of `tools/` by what it is for (`tools/README.md`, T76): `work/` the backlog and the
 repository's own rules, `make/` building, releasing and the nightly, `check/` the checks a batch runs, `views/` the
 pictures and the lists of views, `measure/` the measurers by area, `lib/` what they share. Each says what it does in its
@@ -17,7 +24,7 @@ from there.
 
 | Tool | What it proves | Takes |
 |---|---|---|
-| `work/lint.mjs` | no comment on a new or changed line, no direct read of Unity's time (`game-clock.md`), no `TestContext.WriteLine(` in a test, nothing that touches Unity in a MonoBehaviour's or ScriptableObject's field initializer (T33: it leaves the component's other fields empty), one writing class for each shader global (T56, D20: `work/rules/globals.mjs`; `_CloudsFromPass`, `_CloudStepScale` and `_FlashColor`, two writers each, warn until their task), the far field's rules (F02, F05, F06, D20: `work/rules/far.mjs`: `unity_FogColor` read only in `Air.hlsl`, the world's drop written once, no screen read in far or sky shaders, the sea's own listed by function; T62: the screen reads in a shader both near and far, which run on far pixels too, at most `MostFarPixelReads`, 0 since F07: the sea's screen reads are only in its near water's include, `SeaNear.hlsl`, and a screen read anywhere else in the sea's files fails), no new reach across the module map, nor a known one used more times than its line holds (R01, R20, D22: `work/rules/modules.mjs`; the old ones in `work/modules-known.txt` with their uses, the curator's, their count printed; one used fewer times is a note), `Sea.Instance` and `Sky.Instance` named only in their roots, `Sea/SeaInScene.cs` and `Sky/SkyInScene.cs` (R27: `work/rules/handed.mjs`, any line), a great city's id checked only in the catalog (`Scripts/CityKinds/CityKinds.cs`) and its own kit (C102: `work/rules/cityids.mjs`, an error since C103), and a city's kit reached by its type (a type of a kit's own files or a look in its name) outside the catalog, its kit and the kits' folder no more than `work/cityids-known.txt` lists a file (C103; the curator's, only shrinking; `--cityids-known` writes it); ends "no errors" | seconds |
+| `work/lint.mjs` | no comment on a new or changed line, no direct read of Unity's time (`game-clock.md`), no `TestContext.WriteLine(` in a test, nothing that touches Unity in a MonoBehaviour's or ScriptableObject's field initializer (T33: it leaves the component's other fields empty), one writing class for each shader global (T56, D20: `work/rules/globals.mjs`; `_CloudsFromPass`, `_CloudStepScale` and `_FlashColor`, two writers each, warn until their task), the far field's rules (F02, F05, F06, D20: `work/rules/far.mjs`: `unity_FogColor` read only in `Air.hlsl`, the world's drop written once, no screen read in far or sky shaders, the sea's own listed by function; T62: the screen reads in a shader both near and far, which run on far pixels too, at most `MostFarPixelReads`, 0 since F07: the sea's screen reads are only in its near water's include, `SeaNear.hlsl`, and a screen read anywhere else in the sea's files fails), no new reach across the module map, nor a known one used more times than its line holds (R01, R20, D22: `work/rules/modules.mjs`; the old ones in `work/modules-known.txt` with their uses, the curator's, their count printed; one used fewer times is a note), `Sea.Instance` and `Sky.Instance` named only in their roots, `Sea/SeaInScene.cs` and `Sky/SkyInScene.cs` (R27: `work/rules/handed.mjs`, any line), a great city's id checked only in the catalog (`Scripts/CityKinds/CityKinds.cs`) and its own kit (C102: `work/rules/cityids.mjs`, an error since C103), and a city's kit reached by its type (a type of a kit's own files or a look in its name) outside the catalog, its kit and the kits' folder no more than `work/cityids-known.txt` lists a file (C103; the curator's, only shrinking; `--cityids-known` writes it); no retired development line named outside the history (T137, D54: `work/rules/branchnames.mjs`, any line); ends "no errors" | seconds |
 | `work/cities.mjs` | the city compendium (`docs/design/cities/`, C34) holds a folder for every city theme in `CityThemes.cs` (named by its kit id), every file of `_template/` in each, and a `voice.json` that parses with every key (its `murmur` block's numbers too, K32); its test `work/cities.test.mjs` runs with the tools' tests | a second |
 | `work/voices.mjs [--check]` | writes the talk's voices (`unity/Assets/Boat/Scripts/Talk/CityVoices.cs`, D50, and each city's murmur, K32) from the compendium's `voice.json` files; `--check` fails when the file is not what the compendium writes | a second |
 | `work/layers.mjs [base]` | which layers (near, middle, far, sky, shared; `tools/work/layers.txt`, T56, D20) the branch's changes touch since base, and the checks each needs; a file under `unity/Assets/Boat/` in no row fails it; `--all` every script and shader with its layer, `--tasks 10` the last ten task commits | seconds |
@@ -611,7 +618,7 @@ named in the log with its compare picture, before and after.
 install [--at 03:00] | show | remove | run`: a task "Boatgame nightly", while the user is logged on, through
 `C:\Users\Andrew\Nightly\nightly.cmd`, which carries the PATH of the shell that installed it). It works in its own
 clone, `C:\Users\Andrew\Nightly\boatgame` (never a builder's; the robot figure copied in; its `Library` kept from
-night to night), and only when `origin/u1-sailing-test` has commits since the last night outside `docs/` (else a
+night to night), and only when `origin/develop` has commits since the last night outside `docs/` (else a
 line "no changes, skipped" in the summary; `--force` runs it anyway). It waits up to an hour for the graphics lock
 (a builder's work) or skips the night and says so; then resets the clone to the tip, opens its own Editor, builds,
 and runs the guards, the playthrough (`tools/check/playthrough.mjs <folder>`: fifteen stops through the problem areas,
@@ -623,7 +630,7 @@ players, the frame rate against last night's, the errors, the commits since. A l
 `C:\Users\Andrew\Nightly\summary.md`. `lib/nightly.mjs` makes the page (`lib/nightly.test.mjs`).
 
 - **After each batch (T64):** the curator, once a batch is pushed, starts `node tools/make/nightly.mjs --after-batch` (from any
-  clone; it works in the nightly's own clone, at the tip of `u1-sailing-test`): the slow set (the core's plain set and its long set, T105, the long set by `check/picked.mjs --all --long --run`, so a class that passed in the clone on the same inputs is skipped and named, T128, `--fresh` runs it all; every
+  clone; it works in the nightly's own clone, at the tip of `develop`): the slow set (the core's plain set and its long set, T105, the long set by `check/picked.mjs --all --long --run`, so a class that passed in the clone on the same inputs is skipped and named, T128, `--fresh` runs it all; every
   guard, the full scripted run, the golden views, two players plain and with hands, three players, and three rounds of
   the frame rate only when no other clone's tool has held the graphics lock in the last ten minutes,
   `lock.mjs heldBesides`, read from `boatgame-graphics.lock.last`, which a tool writes as it frees the lock; no

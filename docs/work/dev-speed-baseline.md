@@ -1,7 +1,7 @@
 # How fast tasks land: the baseline before the module work (T103, 2026-11-27)
 
 The module work (D22, `docs/design/MODULES.md`) is meant to make a feature land as fast as at the start. This is the
-"before" it is to be judged against: what git's history already holds, taken at `u1-sailing-test` `89b1e86a`
+"before" it is to be judged against: what git's history already holds, taken at the old U1 line (now in `develop`) `89b1e86a`
 (2026-11-26, T100), and the checks' times as `docs/work/HANDOFF.md`, `docs/work/test-costs.md`, `tools/CLAUDE.md` and
 the tasks' reports give them. From T103 on every commit carries its cost (`docs/work/how-we-work.md`, "What a task
 costs"), so the "after" can be read from the trailers as well as from git.
@@ -66,7 +66,7 @@ time beside the table's.
 
 ## Caveats
 
-- **The history is short.** `u1-sailing-test` begins on 2026-11-13: the weeks from 2026-10-01 asked for hold nothing,
+- **The history is short.** The old U1 line (now in `develop`) begins on 2026-11-13: the weeks from 2026-10-01 asked for hold nothing,
   and the baseline is two full weeks and a half. The work before was in the 5e game's repository.
 - **A task id in a subject is not a finished task.** Docs commits that name a task (`docs: B07 done`, its log) count as
   its commits, so a task's span runs to its last mention; a commit naming two tasks counts for the first. "Tasks

@@ -1,13 +1,15 @@
 // What the history of commits says a task cost and how fast it landed: the cost trailers read, the commits grouped by task and by week, the tables printed (task-costs.mjs and dev-speed.mjs share it).
 import { execFileSync } from 'node:child_process';
+import { developBranch, developTip, retiredBranches } from '../lib/branches.mjs';
 
 const notTasks = new Set(['D', 'U', 'P', 'M', 'E', 'S', 'X', 'MP']);
 const idPattern = /\b([A-Z]{1,2})(\d{1,3})\b/g;
+const developMerge = new RegExp(`^Merge (?:remote-tracking )?(?:branch )?'?(?:origin\\/)?(?:${[developBranch, ...retiredBranches].map((b) => b.replace(/[/-]/g, (c) => '\\' + c)).join('|')})`);
 
 export function taskOf(subject) {
-  const branch = subject.match(/^Merge (?:remote-tracking )?(?:branch )?'?(?:origin\/)?(?:task|claude)\/([A-Z]{1,2}\d{1,3})\b/);
+  const branch = subject.match(/^Merge (?:remote-tracking )?(?:branch )?'?(?:origin\/)?(?:task|claude|feature|bugfix|hotfix)\/([A-Z]{1,2}\d{1,3})\b/);
   if (branch) return branch[1];
-  if (/^Merge (?:remote-tracking )?(?:branch )?'?(?:origin\/)?u1-sailing-test/.test(subject)) return null;
+  if (developMerge.test(subject)) return null;
   for (const m of subject.matchAll(idPattern)) if (!notTasks.has(m[1])) return m[1] + m[2];
   return null;
 }
@@ -61,7 +63,7 @@ export function parseLog(text) {
   return commits;
 }
 
-export function readHistory({ ref = 'origin/u1-sailing-test', since, cwd } = {}) {
+export function readHistory({ ref = developTip, since, cwd } = {}) {
   const args = ['log', ref, '--format=%x1e%H%x1f%P%x1f%aI%x1f%s%x1f%B%x1d', '--numstat', '--no-renames'];
   if (since) args.push(`--since=${/^\d{4}-\d\d-\d\d$/.test(since) ? `${since}T00:00:00Z` : since}`);
   return parseLog(execFileSync('git', args, { cwd, encoding: 'utf8', maxBuffer: 1 << 30 }));

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The nightly run (T42): unattended on the PC, in its own clone of origin/u1-sailing-test (C:\Users\Andrew\Nightly\boatgame, never a builder's), only when there were changes since the last night (commits touching more than docs/; --force runs it anyway): the clone reset to the tip, its own Editor opened, a build, then the guards, the playthrough of the problem areas filmed, the golden views, two players (three at the dock are a guard), the frame rate and the errors in every game's log, each step with a deadline; a report folder a night (C:\Users\Andrew\Nightly\<date>\index.html: what failed first, each stop's film beside last night's, the views that moved, the numbers against last night's, the commits since) and a line in summary.md. Takes the graphics lock (waiting at most an hour for a builder's work, else the night is skipped and says so) and leaves nothing running.
+// The nightly run (T42): unattended on the PC, in its own clone of origin/develop (C:\Users\Andrew\Nightly\boatgame, never a builder's), only when there were changes since the last night (commits touching more than docs/; --force runs it anyway): the clone reset to the tip, its own Editor opened, a build, then the guards, the playthrough of the problem areas filmed, the golden views, two players (three at the dock are a guard), the frame rate and the errors in every game's log, each step with a deadline; a report folder a night (C:\Users\Andrew\Nightly\<date>\index.html: what failed first, each stop's film beside last night's, the views that moved, the numbers against last night's, the commits since) and a line in summary.md. Takes the graphics lock (waiting at most an hour for a builder's work, else the night is skipped and says so) and leaves nothing running.
 import { execFileSync, spawn } from 'node:child_process';
 import { appendFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { holder, stale, lockFile } from '../lib/lock.mjs';
 import { report, summaryLine, nightOf, gitChanges, benchRows, checksOf, bisectPlan, bisectHtml, waitedForLock, editorsOf } from '../lib/nightly.mjs';
 import { linesFile, loadLines } from '../lib/benchlines.mjs';
+import { developBranch } from '../lib/branches.mjs';
 
 const usage = `node tools/make/nightly.mjs [--force] [--home <folder>] [--only build,guards,playthrough,golden,net,bench] [--no-fetch] [--prepare]
 node tools/make/nightly.mjs --after-batch [--branch <b>] [--only build,core,guards,tour,golden,net,bench] [--guards a,b] [--force] [--fresh]
@@ -30,7 +31,7 @@ const flag = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] 
 const here = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const home = path.resolve(flag('--home', path.join(homedir(), 'Nightly')));
 const clone = path.join(home, 'boatgame');
-const branch = flag('--branch', 'u1-sailing-test');
+const branch = flag('--branch', developBranch);
 const afterBatch = args.includes('--after-batch');
 const only = flag('--only', null)?.split(',');
 const wanted = (step) => !only || only.includes(step);
@@ -257,7 +258,7 @@ async function insideAfterBatch() {
   const allPasses = readJson(passesFile, {});
   const passes = allPasses[branch] ?? {};
   const commits = last.commit ? git('log', '--format=%h %s', `${last.commit}..${tip}`) : git('log', '-10', '--format=%h %s');
-  const r = report({ out, before, night: `${night} (after a batch)`, tip, commits, steps, minutes, clone, lines: loadLines(linesFile(clone)) });
+  const r = report({ out, before, night: `${night} (after a batch)`, tip, commits, steps, minutes, clone, branch, lines: loadLines(linesFile(clone)) });
   const plan = bisectPlan(checksOf(r.night), passes, tip);
   const count = (base) => { if (!base) return 'all'; try { return `${git('rev-list', '--count', `${base}..${tip}`)} (${base.slice(0, 7)}..${tip.slice(0, 7)})`; } catch { return `${base.slice(0, 7)}..${tip.slice(0, 7)}`; } };
   for (const p of plan.plans) say(`failed: ${p.check}; since its last pass here: ${count(p.base)}${p.command ? `; bisect: ${p.command}` : '; it has not passed here before: nothing to bisect from'}`);
@@ -268,7 +269,7 @@ async function insideAfterBatch() {
   appendFileSync(summary, `${summaryLine(r.night, out)}${first ? `; first failed ${first.check}, since its last pass ${count(first.base)}${first.command ? `: ${first.command}` : ''}` : ''}\n`);
   allPasses[branch] = { ...plan.passes, __run: tip };
   writeFileSync(passesFile, JSON.stringify(allPasses, null, 1));
-  if (branch === 'u1-sailing-test') writeFileSync(lastFile, JSON.stringify({ commit: tip, night, folder: out, minutes: Math.round(minutes), afterBatch: true }, null, 1));
+  if (branch === developBranch) writeFileSync(lastFile, JSON.stringify({ commit: tip, night, folder: out, minutes: Math.round(minutes), afterBatch: true }, null, 1));
   say(`done in ${minutes.toFixed(0)} min: ${path.join(out, 'index.html')}`);
   return 0;
 }
@@ -306,7 +307,7 @@ async function inside() {
   const minutes = (Date.now() - t0) / 60000;
   const before = last.folder && existsSync(last.folder) ? last.folder : null;
   const commits = last.commit ? git('log', '--format=%h %s', `${last.commit}..${tip}`) : git('log', '-10', '--format=%h %s');
-  const r = report({ out, before, night, tip, commits, steps, minutes, clone, lines: loadLines(linesFile(clone)) });
+  const r = report({ out, before, night, tip, commits, steps, minutes, clone, branch, lines: loadLines(linesFile(clone)) });
   writeFileSync(path.join(out, 'index.html'), r.html);
   writeFileSync(path.join(out, 'night.json'), JSON.stringify(r.night, null, 1));
   appendFileSync(summary, `${summaryLine(r.night, out)}\n`);

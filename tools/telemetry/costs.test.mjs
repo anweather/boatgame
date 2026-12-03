@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { taskOf, costOf, ite, readHistory, taskCosts, weeklyCosts, costTables, weeklySpeed, speedTable, weekOf } from './costs.mjs';
 import { measure, trailers, appendTrailers, whyNotHad, commandsIn, checkCommands } from './commit-cost.mjs';
 import { hookText } from './install.mjs';
+import { retiredBranches } from '../lib/branches.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const scratch = () => fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'costs-')));
@@ -34,7 +35,10 @@ test('a task is the first id in a subject, not a decision, a prototype or the br
   assert.equal(taskOf('Merge T97: a change runs only'), 'T97');
   assert.equal(taskOf("Merge remote-tracking branch 'origin/task/B259-sails-along' into x"), 'B259');
   assert.equal(taskOf('docs: D22 and the U1 test, then B12 done'), 'B12');
-  assert.equal(taskOf("Merge remote-tracking branch 'origin/u1-sailing-test' into HEAD"), null);
+  assert.equal(taskOf("Merge remote-tracking branch 'origin/develop' into HEAD"), null);
+  for (const old of retiredBranches) assert.equal(taskOf(`Merge remote-tracking branch 'origin/${old}' into HEAD`), null);
+  assert.equal(taskOf("Merge branch 'feature/T137-git-flow' into develop"), 'T137');
+  assert.equal(taskOf("Merge branch 'bugfix/F30-an-afternoon-storm' into develop"), 'F30');
   assert.equal(taskOf('Rulings: the city first'), null);
 });
 
@@ -86,7 +90,7 @@ const transcript = (config, cwd, now) => {
     { type: 'user', sessionId: 's1', cwd, timestamp: at(600), message: { role: 'user', content: 'build it' } },
     { type: 'assistant', sessionId: 's1', cwd, timestamp: at(590), message: { id: 'r1', model: 'claude-x', usage: { input_tokens: 10, cache_creation_input_tokens: 1000, cache_read_input_tokens: 5000, output_tokens: 200 }, content: [{ type: 'tool_use', id: 'u1', input: { command: 'dotnet test core' } }] } },
     { type: 'user', sessionId: 's1', cwd, timestamp: at(470), message: { content: [{ type: 'tool_result', tool_use_id: 'u1' }] } },
-    { type: 'assistant', sessionId: 's1', cwd, timestamp: at(460), message: { id: 'r2', model: 'claude-x', usage: { input_tokens: 5, cache_creation_input_tokens: 0, cache_read_input_tokens: 6000, output_tokens: 100 }, content: [{ type: 'tool_use', id: 'u2', input: { command: 'git rebase origin/u1-sailing-test' } }] } },
+    { type: 'assistant', sessionId: 's1', cwd, timestamp: at(460), message: { id: 'r2', model: 'claude-x', usage: { input_tokens: 5, cache_creation_input_tokens: 0, cache_read_input_tokens: 6000, output_tokens: 100 }, content: [{ type: 'tool_use', id: 'u2', input: { command: 'git rebase origin/develop' } }] } },
     { type: 'user', sessionId: 's1', cwd, timestamp: at(430), message: { content: [{ type: 'tool_result', tool_use_id: 'u2', is_error: true }] } },
   ];
   fs.writeFileSync(path.join(dir, 's1.jsonl'), lines.map((l) => JSON.stringify(l)).join('\n') + '\n');

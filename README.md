@@ -1,34 +1,31 @@
 # Boat Game (working title)
 
-A co-op exploring game in Unity. Build boats from what your village makes of
-the things you bring home, sail a long way to new islands you chart
-yourself, and follow the verses of an old song toward an island no one has
-seen in generations. The vibe is Valheim's (moody weather, building, friends
-together), but the game is about boats, the sea and mapping, and there is no
-combat (D5).
+A co-op game of boats, the sea and finding your way, in Unity 6 (URP). You begin wrecked on a small island, build a raft
+by hand from what washed up and sail to a village's smoke; from there a canoe is built from the forest island's timber,
+a three-masted ship is sailed from her wheel and rowed from her oars, and the island maker's islands and great cities
+(the bone city first) lie across a sea whose weather, waves and islands come from the world's seed and one clock. One
+player or several together, with their voices placed in the world.
 
-There is **no chance** in the game: the sea, the weather and the islands are
-fixed by the map and the world's seed. The danger is what you haven't seen
-yet, and whether your boat is good enough for it (D2).
+Almost nothing is left to chance (D2, D23): what you don't know is hidden, not rolled, and every danger has a sign you
+can learn to read. Combat is physical (D24): a thing in a hand, a hull that rams; harm shows on the body and the boat.
+Few actions (D7): move, look, jump and two hands.
 
-There is an **alpha** in `unity/` (0.0.5 built, 0.0.4 released): it begins
-wrecked on a small island, the raft is built by hand from what washed up, and
-it is sailed to a village's smoke, by one player or two together with their
-voices. Nothing yet happens after arriving. Where it goes next is
-`docs/work/ROADMAP.md`; the paper prototypes (`docs/design/PROTOTYPES.md`) guard the parts
-not built.
+**Now:** alpha 0.0.13 is released (`v0.0.13-alpha`, 2026-11-27, on `main`). Work goes on in `develop`, by git flow
+(D54): a task on `feature/<id>-<name>` or `bugfix/<id>-<name>` from `develop`, merged back after its checks; `main`
+moves only when the user releases. Where the work stands: `docs/work/HANDOFF.md`.
+
+## Where to start
 
 | Read | For |
 |---|---|
+| `CLAUDE.md` | The rules, and where everything else is |
+| `docs/work/HANDOFF.md` | Where the work stands now, then its history |
+| `docs/work/how-we-work.md` | The branches, how a task is taken, built, proved and merged |
+| GitHub's issues | Every task and its write-up: `node tools/work/backlog.mjs next` |
 | `docs/README.md` | The map of the docs: a line a file or folder |
-| `docs/design/IDEAS.md` | The game: the water, boats, risk, charting, multiplayer |
-| `docs/work/ROADMAP.md` | Where it is going, in milestones, and the questions still open |
-| GitHub's issues | Every task, its state and its write-up (`node tools/work/backlog.mjs next`); `docs/work/how-we-work.md` how a task is worked |
-| `docs/work/HANDOFF.md` | Where the work stands now |
-| `docs/design/PROTOTYPES.md` | What to prototype, in what order, and what each one answers |
-| `docs/design/paper/` | Rules for the three paper prototypes, ready to play |
-| `docs/design/research_notes/sea-core/` | The first sea and boats model, with its rules as data (`rules/sea.json`, `boats.json`) |
-| `core/` | The engine-free C# core (`Sea`), its tests and a scenario runner |
-| `docs/design/DECISIONS.md` | Decisions (ADRs in `docs/design/adr/`) |
+| `docs/work/ROADMAP.md` | The milestones |
+| `docs/design/DECISIONS.md` | The decisions (ADRs in `docs/design/adr/`) |
 | `docs/design/GLOSSARY.md` | The words we use |
-| `unity/CLAUDE.md` | The Unity project's map: where things are, and the topic files in `unity/docs/` |
+| `unity/CLAUDE.md` | The Unity project's map, and its topic files in `unity/docs/` |
+| `core/` | The game's code built and tested with .NET alone, no Unity |
+| `tools/CLAUDE.md` | The tools and the checks |

@@ -61,12 +61,13 @@ One builder a Unity Editor at a time: the PC's (`take pc`, `boatgame`), the Mac'
 PC's second clone (`take pc2`, `boatgame-2`) only for light work, since two Editors with full checks run the
 PC's 31 GB out (2026-11-17).
 
-1. The repository is on `u1-sailing-test`, clean, pushed; `unity status` answers.
+1. The repository is on `develop`, clean, pushed; `unity status` answers.
 2. Start one agent on Opus (the Agent tool, `model: opus`) with: the task's id and plain name; its spec's
-   issue (`node tools/work/backlog.mjs show <id>`); the order to read `CLAUDE.md`, `unity/CLAUDE.md`, `docs/work/how-we-work.md`, then the write-up and the
+   issue (`node tools/work/backlog.mjs show <id>`); its branch (`show` prints it: `feature/<id>-<name>` from
+   `origin/develop`, or `bugfix/<id>-<name>` for a fault someone found; D54); the order to read `CLAUDE.md`, `unity/CLAUDE.md`, `docs/work/how-we-work.md`, then the write-up and the
    topic files in `unity/docs/` it touches; what is
    already known that it need not find again; the commit trailers; the rule that it changes no task but
-   its own; and what to report (done or blocked, the number or file behind each "Done when" line, what it
+   its own and never pushes to `main` or `develop` by force; and what to report (done or blocked, the number or file behind each "Done when" line, what it
    found on the way, questions for the user, checked apart from inferred).
 3. When it reports: read its report on the task's issue and `git diff` against the write-up, run
    `node tools/work/lint.mjs --base <the commit before the task>`, and check the status it set. Turn what

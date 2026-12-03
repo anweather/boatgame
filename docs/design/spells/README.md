@@ -9,7 +9,7 @@ big spell charms, each a design first"). Three designs, each shown to the user b
 | Lightning | X24, #863 | `lightning.md` | A bolt falls on the tallest thing within 30 m of the aim: on the sea it knocks down whoever is in the water within 7.5 m; on a mast, dry wood catches fire and wet wood bursts |
 | Iceberg | X25, #864 | `iceberg.md` | A berg three times the ship's length rises where you aim, drifts with the wind, holes a hull that strikes it, and calves and sinks after 20 minutes |
 
-They were written from the integrate tip (`integrate/core-waiting-2026-11-29`, a8819c09) and the meteor's two branches,
+They were written from the tip of the integration line (now `develop`), a8819c09 and the meteor's two branches,
 which are not merged into it yet: `task/X21-meteor-in-play` (e1523469: `Scripts/Meteor/`, `Scripts/Strike/`,
 `Sea/SeaHeightSources.cs`, `Scripts/Sea/Shaders/SeaRingWaves.hlsl`, `strikes.json`) and `task/X21-the-chemistry-rules-a-piece`
 (c9ffdadf: the piece's README and the rules). X22's pegboard has no branch yet. Nothing here was measured: every number

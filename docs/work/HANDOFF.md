@@ -1,54 +1,23 @@
 # Handoff
 
-Where the work stands, 2026-11-24 (cut to today by T77; what it held before is in git's history, in the tasks' issues
-and in the ADRs). The work branch is `u1-sailing-test`, pushed. A release is the curator's with the user: set the version in
-`WindowsBuild.cs` and the notes in `tools/make/release.mjs`, build, run the slow set on that build, then
-`node tools/make/release.mjs alpha` from a clean, pushed tree.
+## Now (2026-12-03)
 
-**Alpha 0.0.12 is released** (2026-11-25, `v0.0.12-alpha` on e5520d7d; `main` is there too).
-
-**Alpha 0.0.13 is prepared, not published** (2026-11-26, the PC's first clone; fixes only, the user's word): the version
-and the notes in `tools/make/release.mjs` (what the fixes since 0.0.12 change for a player, grouped, and what is known and
-not fixed). Built (`unity/Builds/Windows`, left as built); the slow set on that build (`unity/Builds/release-0.0.13`):
-the guards 20 passed, 6 failed: the horizon's black 2, flat 21 and haze 3 (the raised views at sunset and midnight and
-the other worlds', not on the known list; block and near pass with the list exact), `anchor` (its own verdict FAIL with 0 kN
-on a moved boat's line) and `sane` (10 boat frames: the ship at her pier going 158 to 284 m/s at clock 68 of the anchor
-tool's run; both as in the nightly of 2026-11-26 at f52cad1, after B332's pass), `arrive` 64.3 ms against 16.6 with the
-Editor open (the city 64.3 and the gorge 46.3, their own frames; home, wreck and forest 10.7 to 13.2); passed: body 0 m,
-walk 0.950, jump 3.48 m, far 1.999 times, near 0, hands 0.039 m, arms, tied 0.16 m, berth 3.63 m, fly, hut, dry 0 (6
-pixels at most), gust, ship, castle, bell, dock, switches, errors 0. The full scripted run 2ee2a23c8af0 (0 errors; the
-kept `tools/check/tour.txt` still holds b5a26893676d, the curator's to move), the quick one 0fc74be42f3b as kept. The
-frame rate, three rounds with the Editor shut: every view held to its line (looking-down 351 against 350, the nearest).
-The golden views: none approved (`docs/golden/` holds none); against 0.0.12's take 17 held, 7 moved, each by a fix since
-(the raft's mast, the islands' plants, the brighter horizon glow); a fresh sheet and a faults list for the user in
-`unity/Builds/pictures/golden-0.0.13/`. Two players agree (plain 0.50 m, with hands 0.44 m), three agree (0.59 m). The
-Editor's tests all passed, the tools' 220 of 220, lint no errors, `dotnet test core` 714 of 714; its long set did not
-end in 135 minutes (stopped), with three failures by then: `MadeIslandsBackgroundTests.AnOutlineAtOnceThenTheMadeIsland`
-(224.7 ms against 100, a timing), `QuickRunTests.BeforeTheWindInTheSwellTheRaftKeepsSwellMjssWay(3)` (1.21 against
-1.01 within 0.15) and `QuickRunTests.InADeadCalmTheRaftCoastsToAStopWithinAboutAMinute` (0.315 against 0.306); all three fail the same alone on a quiet machine (220.4 ms, 1.21, 0.315).
-Not run: the release, a tag, a push to `main`: the curator's with the user.
-
-**Alpha 0.0.13 is published** (the user, `docs/work/RULINGS.md`). **The PC's batch 5 after it** (2026-11-26, fixes only):
-the ship at her pier no longer thrown about by the Debug page's storm (B345: a resting boat is set where the sea puts her
-when she is first laid, far from the view, or the sea under her jumped; the `anchor` and `sane` guards pass three rounds),
-the core's long set finishes and passes (T101: 112 of 112 in 116 minutes on the PC, its two longest tests sailing their
-runs side by side, three kept numbers set to what is true), and the plain core set takes 4 min 53 s (T100: six island
-maker classes long; the tools' tests skip what needs a build on a machine with none). Its regression test passed (the
-quick run 0fc74be42f3b as kept, two players, body and hands, the golden views against 0.0.13's take 0 of 24 moved). Not
-reached: T99 (the first run's shader stall and the first quit's crash after an update), T94's leftovers, F30, B121. The
-long set's 116 minutes is past the nightly's 60 minute deadline for its core step (`make/nightly.mjs`).
-
-**The PC's batch 6** (2026-11-27, tools, tests and one fix): the core's tests are a project a module and a change runs
-the projects it touches (T104, T105, merged from the cloud: the plain set 282 s to about 100 s on the PC, the same 680
-tests by name; no stop set, the stops are the user's); the nightly's after-batch run can finish the core's long set (T107:
-the boats' project four fixtures at a time, its long set 91 to 47.5 min, the whole set at most 55.6 min against a 90 minute
-deadline), the PC's full scripted run kept again at 2ee2a23c8af0, the anchor guard naming what failed; the body guard
-measured in the game's seconds and the two-player pennant check past the joiner's first second (T102 on the PC: the
-Mac's ten runs and the oars eased in the ship run not done); a new build's first run sets a stale pipeline library aside
-and starts itself again, so its first quit never saves the old one (T99's first half; its shaders warmed behind the
-loading screen not done). Its regression test passed (lint, the Editor's tests, the tools' 256, the core's plain set
-twice, the quick run 0fc74be42f3b as kept, two players, body and hands, the golden views against batch 5's take 0 of 24
-moved). Not reached: F30, B121, T94's leftovers.
+- **Git flow** (D54, the user's ruling of 2026-12-03, T137): `develop` is the one development line; `main` holds releases
+  only, each a merge from `develop` (or a hotfix) tagged `vX.Y.Z-alpha`. A task is built on `feature/<id>-<name>` or, for
+  a fault someone found, `bugfix/<id>-<name>`, cut from `develop` and merged back after its checks; `hotfix/<name>` is cut
+  from `main`, merged to `main` (tagged, a patch bump) and back to `develop`; `release/<version>` is optional. The tools
+  read the base from one place, `tools/lib/branches.mjs`; the lint fails a retired line named outside the history
+  (`docs/work/RULINGS.md` and the studies). The curator merges into `develop`; only the user releases to `main`.
+- **`develop` began at a86ab0cc**: the integration line of 2026-11-29 to 2026-12-01 (the cities, the oars, the far field,
+  the chemistry's strike; its batches are under "History" below) with the old U1 line's rulings and docs merged in.
+- **Released:** alpha 0.0.13 (`v0.0.13-alpha`, 2026-11-27, on 18522808; `main` is there). The next is `v0.0.14-alpha`,
+  from `develop`, when the user says. A release is the curator's with the user: set the version in `WindowsBuild.cs` and
+  the notes in `tools/make/release.mjs`, build, run the slow set on that build, then `node tools/make/release.mjs alpha`
+  from a clean, pushed tree, merge into `main` and tag it.
+- **The old branches** (`task/*`, `claude/*`, `scratch/*`, `pictures/*` and the two retired development lines) stay until
+  the user says; a task waiting on one is merged into `develop` in a batch.
+- **What to take next:** `node tools/work/backlog.mjs next`; the PC's builders `take pc` (or `pc2`). The Mac is paused by
+  the user.
 
 ## Read first
 
@@ -96,7 +65,115 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
 - D25 to D37 (from the world-design session): goals made of deeds, islands from recipes and biomes, seascapes,
   anchorages, trails to views, islands that are alive.
 
-## Where the work stands
+## How to work here
+
+- **The curator (Fable) does not build.** It keeps the issues, their order and write-ups, turns what builders find into
+  tasks, checks each finished task against its write-up, and tells the user in plain words. One full brief to a builder,
+  then nothing until the result; look at git and the issues instead of asking.
+- **A builder (Opus)** takes a task (`node tools/work/backlog.mjs take pc`), builds it on its own branch, proves its
+  "Done when", runs the check layers it touches, merges into `develop`, sets it done and puts its report on the issue
+  (`backlog.mjs report <id> <file>`).
+- Everything in Unity goes through the `unity` command line against the open Editor: `node tools/make/compile.mjs`,
+  `node tools/check/tests.mjs --quiet`, `node tools/check/tour.mjs quick` (its last line, the run's hash, is
+  c42270d57a05 on the PC today), `node tools/make/build.mjs`, `node tools/make/net.mjs <folder> 30`,
+  `node tools/work/lint.mjs`, `node --test "tools/**/*.test.mjs"`.
+- One branch a task from `develop` (`feature/<id>-<name>`, or `bugfix/<id>-<name>` for a fault someone found; `backlog.mjs
+  take` prints it), merged back into `develop` after its checks, pushed. Nobody but the user's release touches `main`. A
+  builder using the project folder means the curator commits from a spare worktree
+  (`git worktree add <folder> origin/develop --detach`).
+- The player's own save folder is never read, listed, moved or deleted by a tool (T73); a proof that needs it is the
+  user's to allow.
+
+## Machines
+
+- **The PC**: `C:\Users\Andrew\Development\boatgame` (the builder in Unity), `boatgame-2` (a second clone, light work and
+  core builds), the nightly's own clone `C:\Users\Andrew\Nightly\boatgame` (03:00, and after each batch).
+- **The Mac**: its own clone and Editor; paused.
+- **Cloud sessions**: build what the core covers without Unity, push `feature/...` or `bugfix/...` branches, never merge; a Unity
+  machine merges them in a batch. A session with no `gh` writes its report in its branch's last commit
+  (`docs/work/how-we-work.md`, "The backlog is GitHub's issues").
+
+## Baselines not yet set
+
+- No golden picture is approved yet (T57, the user's): `check/golden.mjs compare` compares nothing.
+- The PC's frame-rate lines want three quiet rounds; the Mac's sea views are about a tenth under theirs (F29).
+- `tools/check/guards/horizon-known.txt` lists what is knowingly wrong at the horizon; the nightly and the 0.0.11 build
+  fail the same six guards (four horizon rules, the sea seen down the ship's hatch, arriving 50.6 ms against 50).
+- The slowest frame's limit is 16.6 ms (the user, T75): the `arrive` guard holds it and now also sails in to the generated city
+  and gorge island; after T75 the city's hand-over is 28 to 33 ms (its near ground mesh in one frame) and the gorge's 18 to 19
+  (the far view looking again), both over it, each named in T75's report.
+
+## Gotchas that cost time
+
+- The Editor grows over a long day: restart it (`node tools/make/reopen.mjs restart`) when free memory is low; with two
+  Editors on the PC restart only your own, by its pid.
+- Changing branches or rebasing under an open Editor when files under `unity/` differ leaves it stuck on a dialog:
+  close it first; a stale scene backup makes it hang on "Recovering Scene Backups" (`make/reopen.mjs` sets it aside).
+- In PowerShell an empty `""` argument is dropped: run such commands from Bash.
+- Shell heredocs mangle C# and backslashes: write files with the Write tool or a script file.
+- A serialized field's new default does nothing until the scene is rebuilt (`node tools/make/compile.mjs build`).
+- The PC and the Mac each repeat the scripted run exactly, but not each other's; its storm scenes prove less than the
+  calm ones.
+- The build-stamp test in `tools/lib/tour.test.mjs` fails about two runs in five on Windows (T70): run it again before
+  believing it.
+- A stopped builder cannot be continued by message: start a fresh one with what the last one found.
+- `Sky.mat` and `ProjectSettings.asset` show Editor drift: never commit it.
+
+## History
+
+What the handoff said before the git flow, oldest state first; the batches name the integration line, which is
+now `develop`.
+
+### 2026-11-24 to 2026-11-27
+Where the work stood, 2026-11-24 (cut by T77; what it held before is in git's history, in the tasks' issues and in the
+ADRs).
+
+**Alpha 0.0.12 is released** (2026-11-25, `v0.0.12-alpha` on e5520d7d; `main` is there too).
+
+**Alpha 0.0.13 is prepared, not published** (2026-11-26, the PC's first clone; fixes only, the user's word): the version
+and the notes in `tools/make/release.mjs` (what the fixes since 0.0.12 change for a player, grouped, and what is known and
+not fixed). Built (`unity/Builds/Windows`, left as built); the slow set on that build (`unity/Builds/release-0.0.13`):
+the guards 20 passed, 6 failed: the horizon's black 2, flat 21 and haze 3 (the raised views at sunset and midnight and
+the other worlds', not on the known list; block and near pass with the list exact), `anchor` (its own verdict FAIL with 0 kN
+on a moved boat's line) and `sane` (10 boat frames: the ship at her pier going 158 to 284 m/s at clock 68 of the anchor
+tool's run; both as in the nightly of 2026-11-26 at f52cad1, after B332's pass), `arrive` 64.3 ms against 16.6 with the
+Editor open (the city 64.3 and the gorge 46.3, their own frames; home, wreck and forest 10.7 to 13.2); passed: body 0 m,
+walk 0.950, jump 3.48 m, far 1.999 times, near 0, hands 0.039 m, arms, tied 0.16 m, berth 3.63 m, fly, hut, dry 0 (6
+pixels at most), gust, ship, castle, bell, dock, switches, errors 0. The full scripted run 2ee2a23c8af0 (0 errors; the
+kept `tools/check/tour.txt` still holds b5a26893676d, the curator's to move), the quick one 0fc74be42f3b as kept. The
+frame rate, three rounds with the Editor shut: every view held to its line (looking-down 351 against 350, the nearest).
+The golden views: none approved (`docs/golden/` holds none); against 0.0.12's take 17 held, 7 moved, each by a fix since
+(the raft's mast, the islands' plants, the brighter horizon glow); a fresh sheet and a faults list for the user in
+`unity/Builds/pictures/golden-0.0.13/`. Two players agree (plain 0.50 m, with hands 0.44 m), three agree (0.59 m). The
+Editor's tests all passed, the tools' 220 of 220, lint no errors, `dotnet test core` 714 of 714; its long set did not
+end in 135 minutes (stopped), with three failures by then: `MadeIslandsBackgroundTests.AnOutlineAtOnceThenTheMadeIsland`
+(224.7 ms against 100, a timing), `QuickRunTests.BeforeTheWindInTheSwellTheRaftKeepsSwellMjssWay(3)` (1.21 against
+1.01 within 0.15) and `QuickRunTests.InADeadCalmTheRaftCoastsToAStopWithinAboutAMinute` (0.315 against 0.306); all three fail the same alone on a quiet machine (220.4 ms, 1.21, 0.315).
+Not run: the release, a tag, a push to `main`: the curator's with the user.
+
+**Alpha 0.0.13 is published** (the user, `docs/work/RULINGS.md`). **The PC's batch 5 after it** (2026-11-26, fixes only):
+the ship at her pier no longer thrown about by the Debug page's storm (B345: a resting boat is set where the sea puts her
+when she is first laid, far from the view, or the sea under her jumped; the `anchor` and `sane` guards pass three rounds),
+the core's long set finishes and passes (T101: 112 of 112 in 116 minutes on the PC, its two longest tests sailing their
+runs side by side, three kept numbers set to what is true), and the plain core set takes 4 min 53 s (T100: six island
+maker classes long; the tools' tests skip what needs a build on a machine with none). Its regression test passed (the
+quick run 0fc74be42f3b as kept, two players, body and hands, the golden views against 0.0.13's take 0 of 24 moved). Not
+reached: T99 (the first run's shader stall and the first quit's crash after an update), T94's leftovers, F30, B121. The
+long set's 116 minutes is past the nightly's 60 minute deadline for its core step (`make/nightly.mjs`).
+
+**The PC's batch 6** (2026-11-27, tools, tests and one fix): the core's tests are a project a module and a change runs
+the projects it touches (T104, T105, merged from the cloud: the plain set 282 s to about 100 s on the PC, the same 680
+tests by name; no stop set, the stops are the user's); the nightly's after-batch run can finish the core's long set (T107:
+the boats' project four fixtures at a time, its long set 91 to 47.5 min, the whole set at most 55.6 min against a 90 minute
+deadline), the PC's full scripted run kept again at 2ee2a23c8af0, the anchor guard naming what failed; the body guard
+measured in the game's seconds and the two-player pennant check past the joiner's first second (T102 on the PC: the
+Mac's ten runs and the oars eased in the ship run not done); a new build's first run sets a stale pipeline library aside
+and starts itself again, so its first quit never saves the old one (T99's first half; its shaders warmed behind the
+loading screen not done). Its regression test passed (lint, the Editor's tests, the tools' 256, the core's plain set
+twice, the quick run 0fc74be42f3b as kept, two players, body and hands, the golden views against batch 5's take 0 of 24
+moved). Not reached: F30, B121, T94's leftovers.
+
+### Where the work stood, 2026-11-24 to 2026-12-01
 
 - **The backlog is GitHub's issues** since T72 (2026-11-24): 512 tasks, 356 done; every finished task's write-up, log and
   pictures' commit are on its closed issue. `docs/work/how-we-work.md` says how a task is taken and closed.
@@ -174,19 +251,19 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   rudder grips; a rower's strength goes into the oars he works. Two rowers make 1.9 knots straight into a fresh wind
   (-0.2 before), one rower turns her by the wheel within 38 m; one rower still falls off into the wind (-0.4 knots,
   `ShipOarsTests` fails as before): the owner's to rule.
-- **The cities as the user answered** (C37, on `integrate/core-waiting-2026-11-29`, core only): name signs on main and
+- **The cities as the user answered** (C37, on the integration line (now `develop`), core only): name signs on main and
   side streets only (1,878 corner signs in the nine studied cities to 622, the lanes named in speech); a long quay of
   quay landings and workshop rows among the houses (at their own door 3% to 28% before, 0% to 5% after; workplaces 23 to
   45 a city before, 33 to 71 after); the cross lanes 35 m apart, so every middle walk falls (the bone city 1.404 to
   1.323); nobody walks over three game hours; the giant's floating pontoon its yard on its floating quay; and what each
   yard offers (`YardOffers`: order in the seven shipbuilding cities, the white grid mends and refits, the hulks mend, buy
   old boats and sell salvaged parts); `docs/design/studies/cities-C37/README.md`.
-- **A great city stands in the sailing world** (C68, on `integrate/core-waiting-2026-11-29`, the study C65's way A): with
+- **A great city stands in the sailing world** (C68, on the integration line (now `develop`), the study C65's way A): with
   generated islands on, the city is laid when its island is raised and let go when it is dropped (`City/CLAUDE.md`, "In
   the sailing world"); off, nothing is laid and the scripted run is as kept. On seed 1 the nearest is Rik, a bone city
   since C67 (merged here), 21 km north-north-west; a hurried passage no longer stops at dawn and dusk. Since C72 a hurried passage stops only for a real danger (a storm's signs, land or a boat close, the boat touching, tipping, taking water or breaking) and runs eight times as fast on open sea, easing to four as land or a boat nears; an ordinary weather's signs, a change of wind and dawn and dusk are told by a log line and a sound and pass (`Play/CLAUDE.md`). Measured in a build with generated islands on, the raft reached Rik in 93 real minutes (C70's model 91) and the ship in 52 (41): her physics holds her hurry to 5 to 6 times on the PC; `measure/play/passage.mjs`. Not yet: mooring and saving at its quay (C65.4), the lay's long frames held (C65.6),
   two players there (C65.7).
-- **The batch of 2026-11-29/30 on `integrate/core-waiting-2026-11-29`** (K39, T118, C73, B350, B351): far walkers rise in
+- **The batch of 2026-11-29/30 on the integration line (now `develop`)** (K39, T118, C73, B350, B351): far walkers rise in
   time for work, the big works share their crews evenly, the yards have their shipwrights' homes and the inn's company
   stays to about 23:00 (K39; the inn's own people work only as late as leaves them five hours' sleep); the assembly map
   (T118, `docs/design/studies/T118/`); a deep bone house's back lit by its hearth's embers by day, the inn's fire banked
@@ -194,7 +271,7 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   agree while hurried (B350: the reports at every half second of the shared clock while hurried); water aboard stops a
   hurry at a fiftieth of what the hull holds (B351: the ship 9.1 m3, the raft and canoe 0.02 m3). Build
   `unity/Builds/Boat-sail-to-city-2026-11-30.zip`.
-- **The batch of 2026-11-30b on `integrate/core-waiting-2026-11-29`** (C74, C75, C77, B352; C76 blocked): a street a
+- **The batch of 2026-11-30b on the integration line (now `develop`)** (C74, C75, C77, B352; C76 blocked): a street a
   cliff took a house from keeps no form over a third (C74, merged over K39 and C67: on the bone cities the last sweep
   takes no house, so nothing changes); a boat is made fast at a great city's quay (its bollards and kerb gaps are
   posts numbered from 10,000) and a save made there loads there (save version 24: the islands' seed and the city;
@@ -202,7 +279,7 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   each other's door pushes (C77, `net.mjs citytwo`; the pennant check still fails while the city is laid, its cause
   the lay's long frames, C76); a fog bank's grey wall fades at its sides and top (B352). Not yet: the city's lay
   without long frames (C76, blocked with its costs measured). Build `unity/Builds/Boat-sail-to-city-2026-11-30b.zip`.
-- **The batch of 2026-11-30c on `integrate/core-waiting-2026-11-29`** (C78, C79, C81, T121; C76 done by them): a great
+- **The batch of 2026-11-30c on the integration line (now `develop`)** (C78, C79, C81, T121; C76 done by them): a great
   city is laid with no long frame of its own: its sums on a worker once its island is made (C78), its meshes, colliders
   and objects made a few a frame within 4 ms, nearest the eye first, its far shape first (C79; Mawas's longest lay frame
   2.5 s to a 7.2 ms job, Rik's 2.4 s to 4.6 ms; the frames over 33 ms left while sailing in are the game's own at four
@@ -211,7 +288,7 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   stay's walk reaches the market (C81); no measurer's start option falls back to the player's folder and the `own-saves`
   guard holds every tool that starts a build to `startGame`/`runGame` (T121). Build
   `unity/Builds/Boat-sail-to-city-2026-11-30c.zip`.
-- **The batch of 2026-11-30d on `integrate/core-waiting-2026-11-29`** (the merge of `u1-sailing-test`, C82, C80; B353
+- **The batch of 2026-11-30d on the integration line (now `develop`)** (the merge of the old U1 line, C82, C80; B353
   done by the merge): the playable branch merged in (B349's rowing station commanding all the ship's oars and T116's
   oars shipped at her pier; `ShipOarsTests` pass, the long ones too, so B353 is done); a save at a city loads behind a
   dark screen with the city's name and a quiet sea, lifted when the city stands, the saved city's island made ahead
@@ -221,7 +298,7 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   city and taken when its doors are made, and the two-player check no longer fails on the joiner's first report (C80,
   `net.mjs cityaway`). The full scripted run kept again (869d710e46a4: the playable branch's rowing out of the village).
   Build `unity/Builds/Boat-sail-to-city-2026-11-30d.zip`.
-- **The batch of 2026-11-30e on `integrate/core-waiting-2026-11-29`** (B354, T123, T124): oars always make way into any
+- **The batch of 2026-11-30e on the integration line (now `develop`)** (B354, T123, T124): oars always make way into any
   wind short of a gale (floors raft 1.5, canoe 2.5, ship 2 knots; the canoe's paddles crewed, nobody drawn at them yet;
   B354, the cloud's, merged and its scene built); the island maker reads only the way segments near a point (the city's
   island and plan made in 14.6 s in the build, 18.4 to 18.9 before; Mono is still about 5 times .NET's 2.8 s on plain float
@@ -230,7 +307,7 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   back in 0.1 s (a load at Mawas 10 s after the start: the dark screen 20.1 s made, 8.2 s read from the island cache; T124).
   The full scripted run kept again (7161de9d401d: rowing out of the village 61 m, 55 before, the oars' floor).
   Build `unity/Builds/Boat-sail-to-city-2026-11-30e.zip`.
-- **The batch of 2026-11-30g on `integrate/core-waiting-2026-11-29`** (B359, F35, B360, B361, S03, C86, from the user's
+- **The batch of 2026-11-30g on the integration line (now `develop`)** (B359, F35, B360, B361, S03, C86, from the user's
   play of -30f): the ship is sailed from her wheel (A and D steer, W and S order furled, half or full sail; her crew set,
   trim and row her and hold her course when let go; D51; to sail out one thing is touched, eight before); aboard her the
   player stands (eyes 1.6 m, 1.0 before), so her rails are at the waist and her smaller wheel under the eye; her plain
@@ -240,7 +317,7 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   likely the same precision, not mended: a floating origin is the user's question); the surf sheltered by a city's land
   (100 m in -64 dB, -25 before; the quay as a beach); a sign's letters 3 cm off its board. C83's raft stop at 20 degrees
   confirmed built (`Hurry.TipsAt`); its crew lines not begun. Build `unity/Builds/Boat-sail-to-city-2026-11-30g.zip`.
-- **The batch of 2026-11-30h on `integrate/core-waiting-2026-11-29`** (T128, T129, K40, C84, W16, W17's half, B362, B363,
+- **The batch of 2026-11-30h on the integration line (now `develop`)** (T128, T129, K40, C84, W16, W17's half, B362, B363,
   C83; C85 not pushed, skipped): long tests that passed on the same inputs are skipped (T128); the sea sampled at a hull's
   corners at about half the cost, the same bits (T129); the bone cities' inns have their regulars and lodgers (K40); the
   city's streets meet as one surface, pictured from 30 m up in a build (C84, `stand.mjs --above`); the wind belts in the
@@ -253,7 +330,7 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   Left failing for the user: WhirlpoolTests (a raft twice as fast gets clear 43 m from a whirlpool's middle), WhichSeaTests'
   canoe on her sea anchor in a gale's sea, PlayedCrewTests' seed 3 economy after the forest island moved. Build
   `unity/Builds/Boat-sail-to-city-2026-11-30h.zip`.
-- **The batch of 2026-11-30i on `integrate/core-waiting-2026-11-29`** (P02, P03, F37, T130 from the Mac; C85 from the
+- **The batch of 2026-11-30i on the integration line (now `develop`)** (P02, P03, F37, T130 from the Mac; C85 from the
   cloud, its first Unity build): a city house's walls stop the third-person view (P02); flying, one's own body never cut by
   the view (P03); the clouds keep their shape when flying (F37); island survey films (T130); the city's streets level
   across on the hills, the ground shaped to them (C85: Mawas from 30 m up before and after, `stand.mjs --above-at`, no
@@ -263,7 +340,7 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   the raft's hurried passage to Rik runs aground off home, the ship's arrives in 11.1 real minutes. The quick and full
   scripted runs held (dcfba8136081, 2c220fae7d11). The horizon set fails the same views at the base (black 2, flat 29,
   haze 5). Build `unity/Builds/Boat-sail-to-city-2026-11-30i.zip`.
-- **The batch of 2026-11-30j on `integrate/core-waiting-2026-11-29`** (C89 and C88 from the cloud, F39 from the Mac;
+- **The batch of 2026-11-30j on the integration line (now `develop`)** (C89 and C88 from the cloud, F39 from the Mac;
   B365, C83's leftover, B366, C92 on the PC; C90's measure only): plots set down on the street beds, no seller on a cut
   face (C89: the island maker's long set 138 passed, 0 failed, so C85, C88 and C89 done); Woval's ribs end at the
   terrace's edge (C88: pictured from 30 m up in a build, the ribs stop square over the drop, no stair drawn yet: C91);
@@ -276,7 +353,7 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   hooks and doubled-back ends (C90: Mawas 1 hook; 47 ends over five bone cities). The quick and full scripted runs held
   (dcfba8136081, 2c220fae7d11; one full run read the washed-up sound's peak a decibel louder, a second held). Golden
   views against batch -30i's take: 24 held. Build `unity/Builds/Boat-sail-to-city-2026-11-30j.zip`.
-- **The batch of 2026-11-30k on `integrate/core-waiting-2026-11-29`** (B369, B367, C90, B368 on the PC; F40 and F41
+- **The batch of 2026-11-30k on the integration line (now `develop`)** (B369, B367, C90, B368 on the PC; F40 and F41
   from the Mac): one place sails each boat, her helm (B369, D52): the ship's wheel and the canoe's and raft's tiller order
   furled, half or full sail with forward and back; the sheets, halyards and a crewed boat's oars are no player's place; the
   held mark at a helm shows four arrows (it showed two, the likeliest reason the user never got the sails up); the canoe's
@@ -290,7 +367,7 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   2c220fae7d11); body and hands guards passed, the horizon set as batch -30i's; golden views 24 held against -30j's take;
   two players agree with the guest at the wheel and the host at the navigator's place. Build
   `unity/Builds/Boat-sail-to-city-2026-11-30k.zip`.
-- **The PC's batch of 2026-11-30l (on `integrate/core-waiting-2026-11-29`):** C98: the V outside Mawas's gate was two
+- **The PC's batch of 2026-11-30l (on the integration line (now `develop`)):** C98: the V outside Mawas's gate was two
   streets (Nene and Rahok) meeting at a corner the wall's run to the shore cut across; the corner is now cut inside the
   wall and the gates laid again (corners left outside 1 to 0; the other four bone cities' plans unchanged). P04: at a
   helm in third person the camera stands 1.2 m over the eyes and 4.5 m back (3 m on the ship's deck) and starts where it
@@ -303,7 +380,7 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   2c220fae7d11); two players agree, the ship's test with the guest at her wheel and the host at her oar place agrees on
   her place, heading and oars but fails the general check at the moment she is laid. Build
   `unity/Builds/Boat-sail-to-city-2026-11-30l.zip`.
-- **The PC's batch of 2026-12-01 (on `integrate/core-waiting-2026-11-29`):** merged C95 (a city's island grown round the
+- **The PC's batch of 2026-12-01 (on the integration line (now `develop`)):** merged C95 (a city's island grown round the
   city), C97 (main roads meet at named places) and the Mac's spells X21 to X25 (meteor, charm board, rogue wave,
   lightning, iceberg); one conflict in the city's plan (C98's corner cut kept before C97's plots off the wall and gate
   yards) and one in `net.mjs`'s modes line. The X branches' two fixes were already in (Meteor/Charm in `ISharedWorld`,
@@ -322,7 +399,7 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   ship laid at her pier at 13.7 s); the canoe still stalls 38 to 47 degrees off the wind from her helm in 5 of 7 runs
   and is paddled round (her outrigger's float the likely cause; the user's question). Two players with a berg: the berg
   agrees; the ship's pennant differs once after she is laid. Build `unity/Builds/Boat-sail-to-city-2026-12-01a.zip`.
-- **The PC's batch of 2026-12-01d (on `integrate/core-waiting-2026-11-29`):** merged the Mac's X26 (a meteor that lands
+- **The PC's batch of 2026-12-01d (on the integration line (now `develop`)):** merged the Mac's X26 (a meteor that lands
   on a ship tears holes and chars the wood round them) with B375 (a broken hull patch drawn as a torn hole, the user's
   look 4); C99 (Mawas's west row stays outside the wall as a suburb with its play green: greens 5 to 6, homes outside 7
   to 30, no other bone city changed; a street front left wholly open gets a house again inside or loses its open plots
@@ -331,7 +408,7 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   rib house, a kelp hut store, a yard wall, a garden of beach rye and sea kale, four layouts either hand), laid at the
   hinterland's farmsteads in Mawas's scene (7 of 7, kept off the ways drawn; the hinterland's plan 4.6 s on the worker);
   C96 waits on the user's word on the fishing hamlet. Build `unity/Builds/Boat-sail-to-city-2026-12-01d.zip`.
-- **The PC's batch of 2026-12-01e (on `integrate/core-waiting-2026-11-29`):** merged the Mac's F53 (a great city's
+- **The PC's batch of 2026-12-01e (on the integration line (now `develop`)):** merged the Mac's F53 (a great city's
   windows lit at night by who is in, near and on its skyline from the sea); C96's land round the farmsteads (the
   hinterland laid when a city's island is settled and kept in the island cache, the city's lay 4.9 s of it to 0.45 s;
   D30's fields on its farmland, each plot its crop; gardens as holdings of beds; rye pasture on the whalefall; woods
@@ -339,7 +416,7 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   kelp huts, the fish landing, racks, a drying line, a harpoon rack, a baleen chest and the village's dugout hauled up,
   four layouts either hand), laid at Mawas's three hamlet places. C96 waits on the user's word on the village. F54 not
   taken (its report says part done). Build `unity/Builds/Boat-sail-to-city-2026-12-01e.zip`.
-- **The PC's batch of 2026-12-01f (on `integrate/core-waiting-2026-11-29`):** merged the Mac's F54 (far whitecaps flash
+- **The PC's batch of 2026-12-01f (on the integration line (now `develop`)):** merged the Mac's F54 (far whitecaps flash
   bright, then fade to lace) and F55 (a city's lamp posts lit, glows, a softer side light, one in three sleeping houses);
   the horizon set fails on the same views as 12-01e, none new; two players at Mawas agree on every door. C96: the fields
   are whole plots in straight rows walled with the bone city's field wall (Rik 22.9 km), gardens whole holdings, the open
@@ -366,55 +443,3 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   island, how the rules meet the patches, and the strike's Unity side (the wave bank taking the ring, the patches the
   heat, a hand aiming it) come after.
 - **The Mac is paused** by the user (moved to another project); no Mac batch until the user says.
-
-## Baselines not yet set
-
-- No golden picture is approved yet (T57, the user's): `check/golden.mjs compare` compares nothing.
-- The PC's frame-rate lines want three quiet rounds; the Mac's sea views are about a tenth under theirs (F29).
-- `tools/check/guards/horizon-known.txt` lists what is knowingly wrong at the horizon; the nightly and the 0.0.11 build
-  fail the same six guards (four horizon rules, the sea seen down the ship's hatch, arriving 50.6 ms against 50).
-- The slowest frame's limit is 16.6 ms (the user, T75): the `arrive` guard holds it and now also sails in to the generated city
-  and gorge island; after T75 the city's hand-over is 28 to 33 ms (its near ground mesh in one frame) and the gorge's 18 to 19
-  (the far view looking again), both over it, each named in T75's report.
-
-## Machines
-
-- **The PC**: `C:\Users\Andrew\Development\boatgame` (the builder in Unity), `boatgame-2` (a second clone, light work and
-  core builds), the nightly's own clone `C:\Users\Andrew\Nightly\boatgame` (03:00, and after each batch).
-- **The Mac**: its own clone and Editor; paused.
-- **Cloud sessions**: build what the core covers without Unity, push `claude/...` branches, never merge; a Unity
-  machine merges them in a batch. A session with no `gh` writes its report in its branch's last commit
-  (`docs/work/how-we-work.md`, "The backlog is GitHub's issues").
-
-## How to work here
-
-- **The curator (Fable) does not build.** It keeps the issues, their order and write-ups, turns what builders find into
-  tasks, checks each finished task against its write-up, and tells the user in plain words. One full brief to a builder,
-  then nothing until the result; look at git and the issues instead of asking.
-- **A builder (Opus)** takes a task (`node tools/work/backlog.mjs take pc`), builds it on its own branch, proves its
-  "Done when", runs the check layers it touches, merges, sets it done and puts its report on the issue
-  (`backlog.mjs report <id> <file>`).
-- Everything in Unity goes through the `unity` command line against the open Editor: `node tools/make/compile.mjs`,
-  `node tools/check/tests.mjs --quiet`, `node tools/check/tour.mjs quick` (its last line, the run's hash, is
-  c42270d57a05 on the PC today), `node tools/make/build.mjs`, `node tools/make/net.mjs <folder> 30`,
-  `node tools/work/lint.mjs`, `node --test "tools/**/*.test.mjs"`.
-- One branch a task from `u1-sailing-test`, fast-forward merge, push. A builder using the project folder means the
-  curator commits from a spare worktree (`git worktree add <folder> origin/u1-sailing-test --detach`).
-- The player's own save folder is never read, listed, moved or deleted by a tool (T73); a proof that needs it is the
-  user's to allow.
-
-## Gotchas that cost time
-
-- The Editor grows over a long day: restart it (`node tools/make/reopen.mjs restart`) when free memory is low; with two
-  Editors on the PC restart only your own, by its pid.
-- Changing branches or rebasing under an open Editor when files under `unity/` differ leaves it stuck on a dialog:
-  close it first; a stale scene backup makes it hang on "Recovering Scene Backups" (`make/reopen.mjs` sets it aside).
-- In PowerShell an empty `""` argument is dropped: run such commands from Bash.
-- Shell heredocs mangle C# and backslashes: write files with the Write tool or a script file.
-- A serialized field's new default does nothing until the scene is rebuilt (`node tools/make/compile.mjs build`).
-- The PC and the Mac each repeat the scripted run exactly, but not each other's; its storm scenes prove less than the
-  calm ones.
-- The build-stamp test in `tools/lib/tour.test.mjs` fails about two runs in five on Windows (T70): run it again before
-  believing it.
-- A stopped builder cannot be continued by message: start a fresh one with what the last one found.
-- `Sky.mat` and `ProjectSettings.asset` show Editor drift: never commit it.
