@@ -195,7 +195,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2f8e37cea2ea524428f2b63e3e87fabf, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hull
+  m_EditorClassIdentifier: Boat.Boats::Hull
   hullMesh: {fileID: 0}
   slips: 1
   slipsAcross: -1
@@ -226,7 +226,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1943098722dd44e42aad3fc5a025b481, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Boat
+  m_EditorClassIdentifier: Boat.Boats::Boat
   design:
     name: Log raft
     length: 4
@@ -494,7 +494,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2f8e37cea2ea524428f2b63e3e87fabf, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hull
+  m_EditorClassIdentifier: Boat.Boats::Hull
   hullMesh: {fileID: 0}
   slips: 1
   slipsAcross: -1
@@ -525,7 +525,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1943098722dd44e42aad3fc5a025b481, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Boat
+  m_EditorClassIdentifier: Boat.Boats::Boat
   design:
     name: Log raft
     length: 4
@@ -793,7 +793,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2f8e37cea2ea524428f2b63e3e87fabf, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hull
+  m_EditorClassIdentifier: Boat.Boats::Hull
   hullMesh: {fileID: 0}
   slips: 1
   slipsAcross: -1
@@ -824,7 +824,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1943098722dd44e42aad3fc5a025b481, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Boat
+  m_EditorClassIdentifier: Boat.Boats::Boat
   design:
     name: Log raft
     length: 4
@@ -1175,7 +1175,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2f8e37cea2ea524428f2b63e3e87fabf, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hull
+  m_EditorClassIdentifier: Boat.Boats::Hull
   hullMesh: {fileID: 0}
   slips: 1
   slipsAcross: -1
@@ -1206,7 +1206,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1943098722dd44e42aad3fc5a025b481, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Boat
+  m_EditorClassIdentifier: Boat.Boats::Boat
   design:
     name: Log raft
     length: 4
@@ -1543,7 +1543,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d7c145ff8e3de0948bfa86965da093a4, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::OwnRafts
+  m_EditorClassIdentifier: Boat.Boats::OwnRafts
   rafts:
   - {fileID: 5492204586071004}
   - {fileID: 4392692957860004}
@@ -1750,7 +1750,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2f8e37cea2ea524428f2b63e3e87fabf, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hull
+  m_EditorClassIdentifier: Boat.Boats::Hull
   hullMesh: {fileID: 0}
   slips: 1
   slipsAcross: -1
@@ -1781,7 +1781,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1943098722dd44e42aad3fc5a025b481, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Boat
+  m_EditorClassIdentifier: Boat.Boats::Boat
   design:
     name: Ship
     length: 28
@@ -1983,7 +1983,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ca43bc88076e6cf4dac4aacf944fceac, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ShipLook
+  m_EditorClassIdentifier: Boat.Boats::ShipLook
 --- !u!114 &3847822938933006
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2253,7 +2253,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2f8e37cea2ea524428f2b63e3e87fabf, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hull
+  m_EditorClassIdentifier: Boat.Boats::Hull
   hullMesh: {fileID: 0}
   slips: 1
   slipsAcross: -1
@@ -2284,7 +2284,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1943098722dd44e42aad3fc5a025b481, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Boat
+  m_EditorClassIdentifier: Boat.Boats::Boat
   design:
     name: Dugout canoe
     length: 5.5
@@ -2552,7 +2552,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2f8e37cea2ea524428f2b63e3e87fabf, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hull
+  m_EditorClassIdentifier: Boat.Boats::Hull
   hullMesh: {fileID: 0}
   slips: 1
   slipsAcross: -1
@@ -2583,7 +2583,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1943098722dd44e42aad3fc5a025b481, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Boat
+  m_EditorClassIdentifier: Boat.Boats::Boat
   design:
     name: Log raft
     length: 4
@@ -3114,7 +3114,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2f8e37cea2ea524428f2b63e3e87fabf, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hull
+  m_EditorClassIdentifier: Boat.Boats::Hull
   hullMesh: {fileID: 0}
   slips: 1
   slipsAcross: -1
@@ -3145,7 +3145,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1943098722dd44e42aad3fc5a025b481, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Boat
+  m_EditorClassIdentifier: Boat.Boats::Boat
   design:
     name: Log raft
     length: 4
@@ -3740,7 +3740,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2f8e37cea2ea524428f2b63e3e87fabf, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hull
+  m_EditorClassIdentifier: Boat.Boats::Hull
   hullMesh: {fileID: 0}
   slips: 1
   slipsAcross: -1
@@ -3771,7 +3771,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1943098722dd44e42aad3fc5a025b481, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Boat
+  m_EditorClassIdentifier: Boat.Boats::Boat
   design:
     name: Outrigger float
     length: 3.6
@@ -3853,7 +3853,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b3e34cb93a59d3d468aecc8a083f6f6b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LashedAtStart
+  m_EditorClassIdentifier: Boat.Boats::LashedAtStart
   to: {fileID: 4352341443141004}
   beams: 2
 --- !u!1 &8218100556285000
@@ -4050,7 +4050,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2f8e37cea2ea524428f2b63e3e87fabf, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hull
+  m_EditorClassIdentifier: Boat.Boats::Hull
   hullMesh: {fileID: 0}
   slips: 1
   slipsAcross: -1
@@ -4081,7 +4081,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1943098722dd44e42aad3fc5a025b481, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Boat
+  m_EditorClassIdentifier: Boat.Boats::Boat
   design:
     name: Motor canoe
     length: 5.5

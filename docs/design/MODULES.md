@@ -40,7 +40,7 @@
 | Sky stops pushing weather into everyone | In (R04): the sea, the birds and the thunder read the sky's weather here and now; 9 of the sky's 19 reaches out are left, all into the sea |
 | Two-player tests register themselves | Blocked: the two players stop agreeing |
 | A scene per module | In progress on the Mac |
-| An assembly per module | Round 4 of 8 in (R17 to R20): twenty-one assemblies of the game's own, the game's analyzers on each; the air, the far view, the sky and the sea each free of the game, for other games to take; the look, the boats' plain plans, the land and life cut (R20) |
+| An assembly per module | Round 5 of 8 in (R17 to R21): twenty-three assemblies of the game's own, the game's analyzers on each; the air, the far view, the sky and the sea each free of the game, for other games to take; the look, the boats' plain plans, the land and life cut (R20); the boats and the city's game side (R21) |
 
 The decision behind this is ADR 0022 (`docs/design/adr/0022-*.md`); the measurements are in `docs/design/studies/modules-2026-11-22.md`.
 
@@ -72,10 +72,12 @@ The rest of the game is still `Assembly-CSharp`; the rounds still to come are `d
 | `Boat.BoatPlan` | `Scripts/BoatPlan/` | the boats' plain plans: the design, the hull's shape and sums (`HullPlan`, `HullShape`, `HullWater`, `Fin`, `BoatWeight`), the ship's plan, the lashings, the own rafts' places, the grips, the sail's cloth, the boat's network face (`ISharedBoat`) | World, LandPlan, Sea | R20 (13 files from `Boats/`, `SailCloth` out of `Sail.cs`; the ship's `Beam` constant is `Breadth`) |
 | `Boat.Land` | `Scripts/Land/` | the islands raised, the village, the start, loose things, flax, the loom, timber, the canoe's yard, sandcastles, soft sand; its face (`LandFaces`: every boat, each wearing `ILandBoat`, and the dock's bell, filled by the game) | World, LandPlan, Air, Far, Sky, Sea, Look, Patches, Save, Games, BoatPlan; Input System (`Castaway` reads the keyboard), Collections, Mathematics | R20 (its scene parts to `Editor/Parts/`; `LooseShared`, `HeapShared` sent by the network wrapped, no longer marked) |
 | `Boat.Life` | `Scripts/Life/` | birds, fish, the reef | World, LandPlan, Sky, Sea, Look, Land, Patches | R20 (`Fish` finds the swimmer by the crew's face, `Crews.Here`) |
+| `Boat.Boats` | `Scripts/Boats/` | the boats in play: `Boat`, the hull, sail, oars, rudder, anchor, bilge, lashing, the own rafts, the ship's parts, walk, climb and look; its scene parts in `Editor/` (`Boat.Parts`) | World, LandPlan, Save, Sky, Air, Far, Sea, Look, Land, Patches, BoatPlan | R21 (its shaders to `Shaders/`, its and the ship's core tests to `core/Tests.Boats/`, `core/Tests.Ship/`) |
 | `Boat.MadeIslands` | `Scripts/MadeIslands/` | the island maker's islands handed to the plan, their growth, the nearest great city (hands itself to `HomeLane` as the game loads) | World, LandPlan, IslandMaker | R18 |
 | `Boat.CityLook` | `Scripts/City/Look/` | the city's look | World, IslandMaker | T111 |
 | `Boat.CityFaces` | `Scripts/City/Faces/` | the city's faces on the game | World, IslandMaker | T114 |
 | `Boat.CityScene` | `Scripts/City/Scene/` | the city's own scene | World, IslandMaker, CityLook, CityFaces | T114 |
+| `Boat.City` | `Scripts/City/Game/` | the city's game side: the cities in the world, the city's boats, doors and rooms shown, lit windows, the views' places (`CityViews`), the faces filled | World, LandPlan, Save, Sky, Air, Far, Sea, Look, Land, IslandMaker, Boats, Talk, Goals, BoatPlan, CityLook, CityFaces, CityScene, MadeIslands | R21 (`CityViews` moved in; its shaders to `Shaders/`; its scene parts in `City/Editor/`, `Boat.Parts`) |
 
 **What a change compiles (R17, the PC, the Editor's `Tundra build success` line, three each, a one-line change that leaves
 the assembly's public face as it was):** a change in a game (`Games/Morris.cs`) 2.9 to 3.2 s before the cut, 2.55 to 2.76 s
@@ -92,6 +94,10 @@ the far view (`Far/Reach.cs`) 1.61 and 1.73 s after; in the player 2.54 and 2.63
 the look (`Look/Paint.cs`) 2.10 and 2.05 s before, 1.50 and 1.36 s after; in life (`Life/Fish.cs`) 2.16 and 2.09 s before, 1.43 and
 1.36 s after; in the boats' plain plans (`BoatPlan/HullPlan.cs`) 1.34 and 1.86 s after; in the player 2.12 and 2.16 s before, 1.67
 and 2.02 s after.
+
+**R21 (the same line, a change and its undo):** in the boats (`Boats/Oars.cs`) 1.62 s before the cut (13.9 s the first, a cold
+start), 1.35 and 1.43 s after; in the city's game side (`City/Game/CityBoats.cs`) 1.73 and 1.86 s before, 1.25 and 1.37 s after;
+in the player 1.73 and 1.67 s before, 1.52 and 1.43 s after.
 
 ## Cutting a module into an assembly of its own (T111, T114: how the city was cut; the next follows it)
 

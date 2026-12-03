@@ -28,7 +28,11 @@ public class CityPart : ScenePart
         var off = new Vector3(placed.centre.x, 0f, placed.centre.y + placed.recipe.Reach + CityScene.OffshoreOff);
         foreach (var b in Object.FindObjectsByType<Boat>(FindObjectsSortMode.None))
             if (b.IsTheRaft) b.transform.SetPositionAndRotation(off, Quaternion.LookRotation(Vector3.back));
-        var sailor = Object.FindFirstObjectByType<Sailor>();
-        if (sailor != null) sailor.transform.position = off + Vector3.up * 1f;
+        foreach (var crew in Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
+            if (crew is ILandCrew)
+            {
+                crew.transform.position = off + Vector3.up * 1f;
+                break;
+            }
     }
 }

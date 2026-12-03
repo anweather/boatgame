@@ -8,6 +8,24 @@ The boats' plain plans (`BoatDesign`, `HullPlan`, `HullShape`, `HullWater`, `Fin
 `OwnRaftPlan`, `Grip`, `Grips`, `SailCloth`, `ISharedBoat`) are in `Scripts/BoatPlan/`, an assembly of their own below the land
 (`Boat.BoatPlan`, R20). `Boat` wears the land's face (`ILandBoat`, `Scripts/Land/LandFaces.cs`).
 
+## As a module (R25)
+
+- **Is:** `Boat.Boats` (R21): the boats in play and the ship's own files: `Boat`, the hull, sail, oars, rudder, anchor, the
+  bilge, the lashing, the own rafts, the ship's parts, walk, climb, oars and look. Not their plain plans (`../BoatPlan/`), the
+  land (`../Land/`, which meets every boat through `LandFaces`) or the player (the boats ask the crew's face, below).
+- **Faces:** it wears the land's (`ILandBoat`); its own for the crew are `ICrew`, `ICrewMember`, `IBoards`, and `Crews` in
+  `Boat.World`. It names nothing of the game's assembly (0 upward crossings, R20). **May reference:** `Boat.World`,
+  `LandPlan`, `Save`, `Sky`, `Air`, `Far`, `Sea`, `Look`, `Land`, `Patches`, `BoatPlan`; no package (its `.asmdef`, held to
+  `tools/work/modules.txt` by the lint).
+- **Shaders:** `Shaders/`: `Sail.shader` with `SailSeeThrough.hlsl` (it includes the land's `KitPatches.hlsl`),
+  `HullMask.shader`. **Tests:** `core/Tests.Boats/` and the ship's `core/Tests.Ship/`; `GripsTests`, `SeaAndHullTests` in
+  `Editor/Tests/`. **Scene part:** `Editor/`: `BoatsPart`, `BoatPhysicsPart`, `OwnRaftsPart`, in `Boat.Parts` by
+  `Editor/Boat.Parts.asmref` (the network's boats' part, `NetBoatsPart`, stays with the network: it names `NetBoat`).
+- **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs
+  build`; `node tools/check/sailing.mjs`; the quick scripted run's hash; two players with the ship.
+- **Gotchas:** the boats set the physics step by `GameClock.PhysicsStep` (the analyzers refuse Unity's `Time` here); code
+  above that casts an `ILandBoat` back to `Boat` (`PauseMenu`, `NetSaveBoatsTest`) is fine, the boats never cast up.
+
 ## The crew's face (R10, D22)
 
 The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `Hurry`, `Rest`, `ThirdPerson`,
@@ -86,7 +104,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   In the game it is `UnityBody`, made once in `Boat.Awake` around the boat's
   Rigidbody and Transform, forwarding each call. In the core (`dotnet test core`)
   those five files and `BoatDesign` build with `IBody`, and
-  `core/Tests/BoatForceTests.cs` pushes a plain body (`PlainBody`) in set cases.
+  `core/Tests.Boats/BoatForceTests.cs` pushes a plain body (`PlainBody`) in set cases.
   When a lashed boat's body changes (`Boat.Take`, `CutLoose`) its `UnityBody` is
   made again around the new one.
 - **Lashing a shared boat (B340):** every boat the network shares carries Netcode's network body, which needs its
@@ -120,7 +138,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   sum of `SeaWaves` on a level, in the core). `Hull` keeps the mesh, the
   Inspector's settings (handed over each step), its Rigidbody (`Attach`) and the
   gizmos. `Bilge` steps on the boat's `IBody` and the `HullWater`.
-  `core/Tests/HullWaterTests.cs`: each design floats at rest where its weight is
+  `core/Tests.Boats/HullWaterTests.cs`: each design floats at rest where its weight is
   the water it puts aside, drag against speed, a swamped hull, water over the
   gunwale, bailing, the water's orbit under a hull in a swell.
 
@@ -142,7 +160,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   by semi-implicit Euler at the project's 0.0125 s, no collisions; the dry
   inertia from the collider's shell, `HullPlan.Shell(d, 8, 3)`, about the
   design's centre of mass) and `CoreBoat.cs` runs a design on it as the game
-  does; `core/Tests/RaftTests.cs`: the raft settles at its waterline, sails
+  does; `core/Tests.Boats/RaftTests.cs`: the raft settles at its waterline, sails
   before wind levels 1 and 2 as the scripted run's helm sails it, and turns with
   the tiller held over.
 
@@ -180,7 +198,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
 - **The sail goes over only when the wind crosses its yard (B186):** `Sail` changes side when the wind has come round
   past the line of the yard or boom (`180 - |Boom|` from dead astern; within `Sail.TackBy`, 12 degrees, of dead ahead
   it stays), not 12 degrees off dead astern as before, so running before the wind the sail no longer flips side to side
-  as the raft yaws. `core/Tests/SailSideTests.cs` (long): steered at 90 to 180 degrees off the wind it never crosses.
+  as the raft yaws. `core/Tests.Boats/SailSideTests.cs` (long): steered at 90 to 180 degrees off the wind it never crosses.
 - **Sails shaped only when seen (T86):** a sail's cloth is reshaped in `Boat.LateUpdate` only while its renderer is seen,
   every frame within `Boat.SailsNear` (300 m) of the view and every `FarSailsEvery` (4th) frame beyond, with the time
   owed since (`sailOwed`, so its fill eases the same); the other masts' cloths with it (`FollowRigs`, `ShapeOther`),
@@ -252,7 +270,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   the hull's frame: the lower deck's floor -2.8 m (2.0 m headroom, 24 oar ports, three rowing places), the main deck
   -0.6 m (`deckBelow`), the stern room and the cabin under the wheel deck (+2.2 m) and the fore deck (+1.6 m), the
   waterline -2.9 m. Its rooms, stairs, doors, rails, masts, crow's nest, rope ladders, pole over the bow, wheel,
-  windows, portholes and beds are plain shapes for B261 to draw and walk. Its rules: `core/Tests/ShipPlanTests.cs`
+  windows, portholes and beds are plain shapes for B261 to draw and walk. Its rules: `core/Tests.Boats/ShipPlanTests.cs`
   (headroom, every place reached by a walker 0.9 m wide, stairs, the sight from the wheel, the oar ports over the
   water, floating level, coming back from 40 degrees; its speeds against B247's ship, long). A body heavier than
   B247's ship is damped as that ship is, not by its weight (`BoatDesign.LinearDamping`: PhysX's 0.01 a second on
@@ -285,7 +303,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   (`Oars.pullers`; since B349 the station commands every oar, below); the helm's steer no longer rows a bladed boat unless she is rowed. `Oars.Catches` and `Dips` count
   the blades in the water at mid-stroke. Every boat without blades is as it was. `node tools/check/sailing.mjs oars`
   (`QuickRun.ShipRowedInACalm`, `ShipTurnedByOars`, `ShipStoppedByOars`, `ShipRowedIntoTheWind`, `ShipRowedUnderSail`,
-  `ShipRowedInASwell`); `core/Tests/ShipOarsTests.cs`; the kept table in https://github.com/anweather/boatgame/tree/56cbb66d/docs/backlog/pictures/B273/.
+  `ShipRowedInASwell`); `core/Tests.Boats/ShipOarsTests.cs`; the kept table in https://github.com/anweather/boatgame/tree/56cbb66d/docs/backlog/pictures/B273/.
 - **The wheel steers the oars (B343, the user's game rule; its core brought onto the playable branch with B349):** while
   any oar is rowed and she makes under `Oars.RudderGrips` through the water along her heading, `BoatStep` hands
   `Rudder.angle` to `Oars.SteerBy`: the side the bow turns toward is eased by twice the wheel's share of hard over times
@@ -442,7 +460,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   number over 0.4 to the 24th power (`HullWater.WallSteepness`): nothing at her cruising speeds, a wall at her hull
   speed. Her waterline is the plan's (`BoatDesign.waterline`, `ShipPlan.WaterlineOf`, 25.7 m: hull speed 12.3
   knots; every other boat's `WaterlineLength` is its length's as before). `node tools/check/sailing.mjs limit`;
-  `core/Tests/ShipSpeedTests.cs`; the tables in https://github.com/anweather/boatgame/tree/56cbb66d/docs/backlog/pictures/B278/.
+  `core/Tests.Boats/ShipSpeedTests.cs`; the tables in https://github.com/anweather/boatgame/tree/56cbb66d/docs/backlog/pictures/B278/.
 - **The ship's four numbers and the ports' setting (B280, the user's B279 answers; each to be tuned later):** in
   `ShipPlan`: `BallastLower` (0.6 m since B338, 0 before: how far her weight's centre is lowered), `SailLean` (0.55, B281:
   `BoatDesign.sailLean`, the share of each sail's push across her that leans her, at the sail's height and her
@@ -486,12 +504,12 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   mast's top. Beside them, what a walker meets: `Floors` (each deck and the nest, with the hatch as a hole), `Walls`
   (walls, bulkheads and rails as segments with a bottom and a top) and `Openings` (doors, the hatch, windows,
   portholes, oar ports). About 2,800 parts and 48,500 triangles (`TrianglesAll`, estimated a shape at a time:
-  a box 12, a round 28, a turned post 44, a ring 128; the budget 60,000). Its rules: `core/Tests/ShipPartsTests.cs`;
+  a box 12, a round 28, a turned post 44, a ring 128; the budget 60,000). Its rules: `core/Tests.Boats/ShipPartsTests.cs`;
   `python tools/measure/boats/ship-plan.py parts` draws her from the parts (https://github.com/anweather/boatgame/tree/56cbb66d/docs/backlog/pictures/B268/ship-parts.png).
 - **Buoyancy where the water pushes (B274):** `HullWater` puts each wet piece's hydrostatic push at its centre of
   pressure (the depth-weighted middle of its corners), not its middle: at its middle a hull at rest in still water
   was turned by its own buoyancy (the ship 1.5 to 1.8 kN m; the raft, canoes and float a few N m, enough to turn
-  them 16 to 86 degrees in 30 s). Now under 5 N m for every boat (`core/Tests/FalseTurnTests.cs`). The kept sailing
+  them 16 to 86 degrees in 30 s). Now under 5 N m for every boat (`core/Tests.Boats/FalseTurnTests.cs`). The kept sailing
   lines before and after: https://github.com/anweather/boatgame/tree/549c35ee/docs/backlog/pictures/B274/.
 - **The water damps the roll (B284):** `HullWater` pushes against the part of each wet piece's motion square to its face
   that comes from the hull turning alone, rho A `eddy` |v_r| v_r (`eddy` 0.5, `Hull`'s setting too); it adds nothing going
@@ -731,7 +749,7 @@ edges and the far parts still read as a sail; its shadow is the whole sail.
 A hand on the tiller moves it while A or D is held (`Rudder.Turn`, `Rudder.TillerRate` 40 degrees a second, to
 `Rudder.Most` 35 either way), and it stays where it is when the keys or the tiller are let go (`Rudder.set`); no new
 button (D7). A helm's or a test's `Boat.steer` is laid on top of it as before. The host's rudder is every machine's
-(`NetBoat`'s rig), and the raft's is saved (`SaveGame.rudder`, version 14). `core/Tests/TillerTests.cs`: set 10 degrees
+(`NetBoat`'s rig), and the raft's is saved (`SaveGame.rudder`, version 14). `core/Tests.Boats/TillerTests.cs`: set 10 degrees
 and let go, the crew at the mast, it holds within 1 degree for a minute and the raft turns by it.
 
 ## The ship's wheel (B262)
@@ -743,7 +761,7 @@ a second: hard over to hard over in 5 s, the tiller's 1.75), and it holds where 
 (`Rudder.set`). The wheel drawn turns `ShipPlan.WheelTurnsOver` (a turn and a quarter) from amidships to hard over,
 its top to the side the bow goes (`ShipPlan.WheelTurn`, `ShipLook`'s "Wheel", by `Rudder.angle`, so a second player
 sees the host's). The rudder is hung at her stern as before; her turning circle is the rudder's (B270, 116 m at 6
-knots), not the wheel's. Rowed slower than her rudder grips, the wheel steers the oars too (B343, the ship's oars above). The autopilot peg stands beside the wheel (`ShipPlan.Peg`). `core/Tests/WheelTests.cs`. Since B359 the wheel also sails her (below).
+knots), not the wheel's. Rowed slower than her rudder grips, the wheel steers the oars too (B343, the ship's oars above). The autopilot peg stands beside the wheel (`ShipPlan.Peg`). `core/Tests.Boats/WheelTests.cs`. Since B359 the wheel also sails her (below).
 
 ## The ship sailed from her wheel (B359, D51)
 

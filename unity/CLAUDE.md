@@ -29,7 +29,7 @@ beside this file.
 | | the start, the starting wind, the gust, washing up | `Assets/Boat/Scripts/Land/CLAUDE.md` |
 | | loose things, flax, the rack, the loom, the woven sail, timber and resin, the village's canoe | `Assets/Boat/Scripts/Land/CLAUDE.md` |
 | | the building kit: the looks and parts every built thing is made from (B223, D18) | `docs/building-kit.md` |
-| `Scripts/Boats/` | boat stats, hulls, sail, oars, rudder, anchor, lashing | `Assets/Boat/Scripts/Boats/CLAUDE.md` |
+| `Scripts/Boats/` | boat stats, hulls, sail, oars, rudder, anchor, lashing, the ship; an assembly of its own, `Boat.Boats` (R21) | `Assets/Boat/Scripts/Boats/CLAUDE.md` |
 | `Scripts/Play/` | the player and its hands, the menu, the aim ring | `Assets/Boat/Scripts/Play/CLAUDE.md` |
 | | saves, settings, playtest notes | `Assets/Boat/Scripts/Play/CLAUDE.md` |
 | `Scripts/Save/` | the save as a plain snapshot, its stores and its text, the loose things' and the flax's records in it; an assembly of its own, `Boat.Save` (R17) | `Assets/Boat/Scripts/Save/CLAUDE.md` |
@@ -37,7 +37,7 @@ beside this file.
 | `Scripts/Goals/` | the gameplay loop's rules: deeds, asks, the board, coins and their hoards, stalls, hirelings (D25); an assembly of its own, `Boat.Goals` (R17) | `Assets/Boat/Scripts/Goals/CLAUDE.md` |
 | `Scripts/Patches/` | patches: wet, heat and fire on a thing's surface in small squares, no rolls (D38); an assembly of its own, `Boat.Patches` (R17) | `Assets/Boat/Scripts/Patches/CLAUDE.md` |
 | `Scripts/Chart/` | the crew's chart: what is found and how well, its span redrawn smaller as the known world grows, drawn on bark cloth (H10); an assembly of its own, `Boat.Chart` (R18) | `Assets/Boat/Scripts/Chart/CLAUDE.md` |
-| `Scripts/City/` | a great city in play: its own scene, its streets and quay from its plan (C38); its look an assembly of its own, `Boat.CityLook` (`City/Look/`, T111), drawn on the city's workbench; its faces `Boat.CityFaces` (`City/Faces/`) and its scene `Boat.CityScene` (`City/Scene/`) | `Assets/Boat/Scripts/City/CLAUDE.md`, and one in each of `Look/`, `Faces/`, `Scene/` |
+| `Scripts/City/` | a great city in play: its own scene, its streets and quay from its plan (C38); its look an assembly of its own, `Boat.CityLook` (`City/Look/`, T111), drawn on the city's workbench; its faces `Boat.CityFaces` (`City/Faces/`), its scene `Boat.CityScene` (`City/Scene/`) and its game side `Boat.City` (`City/Game/`, R21) | `Assets/Boat/Scripts/City/CLAUDE.md`, and one in each of `Look/`, `Faces/`, `Scene/`, `Game/` |
 | `Scripts/World/` | the world's size and wrap, the one seeded hash, the clock and the cost lines, the player's settings and the game's folders, the crew's face (`Crews`, `Shared`), the sounds asked for by name, the chance moments, the city names: an assembly of its own, `Boat.World` (T111, R17), which every other stands on | `Assets/Boat/Scripts/World/CLAUDE.md` |
 | `Scripts/IslandMaker/` | islands from recipes and biomes, each with a landing (D26); an assembly of its own, `Boat.IslandMaker` (T111), its game-facing files in `Scripts/MadeIslands/` (`Boat.MadeIslands`) | `Assets/Boat/Scripts/IslandMaker/CLAUDE.md`, `Assets/Boat/Scripts/MadeIslands/CLAUDE.md` |
 | `Scripts/Games/` | the games played with friends: the game post's round, the race, hide and seek, the sandcastle contest, tug of war, echo, the throw, the shy; an assembly of its own, `Boat.Games` (R17) | `Assets/Boat/Scripts/Games/CLAUDE.md` |
@@ -48,7 +48,7 @@ beside this file.
 | `Scripts/Net/` | playing together, the voices | `Assets/Boat/Scripts/Net/CLAUDE.md` |
 | `Analyzers/` | the game's own Roslyn analyzers (R17): `Boat.Checks.dll`, built from `../tools/analyzers/`, checking the `Boat.*` assemblies, each of which references `Boat.Analyzers` | `Assets/Boat/Analyzers/CLAUDE.md`, `../tools/CLAUDE.md`, "The analyzers" |
 | `Scripts/Meteor/` | a meteor cast in play: its aim, fall, splash, steam, ring wave and blow (D41), over `Scripts/Strike/`; the rogue wave (X23) and the lightning bolt (X24); the charms and the charm shelves, boards with pegs (X22) | `Assets/Boat/Scripts/Meteor/CLAUDE.md` |
-| `Shaders/` | the shaders of the modules not yet cut (the boats', the player's chart, the city's); a cut module's are in its own `Shaders/` (R25) | the module's file |
+| `Shaders/` | the shaders of the modules not yet cut (the player's chart); a cut module's are in its own `Shaders/` (R25) | the module's file |
 | `Editor/` | `SailingTestBuilder` (**Boat > Build Sailing Test**), which lays the scene parts each module keeps in its own `Editor` folder (R02; a cut module's join `Boat.Parts`, `Editor/Parts/`, by an `.asmref`, R25), and the tests | `docs/editor-driving.md`, `Assets/Boat/Editor/Parts/CLAUDE.md` |
 
 ## Driving the Editor, in short

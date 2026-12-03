@@ -12,7 +12,7 @@ Built on `task/X20-fire-takes-ten-minutes` from `origin/integrate/core-waiting-2
 - **The fought table, one and two with buckets:** the same file. One beats a fire of 32 patches (2 m2) lit at once, two
   of 96 (6 m2). Counted from the first flame, one may start as late as 23 s (the galley), 38 s (a wall), 1.4 min (a
   lantern below), 1.6 min (a torch on deck); two 53 s, 1.1, 1.6 and 2.1 min.
-- **Tests holding the bounds, as the storm's do:** `core/Tests/ShipFireTests.cs` (long, as `ShipInAStormTests`):
+- **Tests holding the bounds, as the storm's do:** `core/Tests.Boats/ShipFireTests.cs` (long, as `ShipInAStormTests`):
   the middle start between 8 and 12 minutes and none before 4; damp wood slower than dry in each of the 12 pairs and
   rain never letting half of her burn; where the start is wood, smoke at least a minute before a square metre burns;
   one beats a fire of 4 patches or more, two a larger one, and two may always start later than one; the raft and the

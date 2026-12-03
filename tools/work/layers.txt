@@ -163,14 +163,14 @@ Shaders/ChartSheet.shader        near
 Scripts/Land/Shaders/Kit.shader               middle
 Scripts/Land/Shaders/KitPatches.hlsl          middle
 Scripts/World/Shaders/KitIndoors.hlsl          middle
-Shaders/CityWindows.shader       middle
+Scripts/City/Game/Shaders/CityWindows.shader middle
 Scripts/Land/Shaders/PatchCells.compute       middle
 Scripts/Sky/Shaders/Bolt.shader              sky
 Scripts/Sky/Shaders/CloudPass.shader         sky
 Scripts/Air/Shaders/CloudShadow.hlsl         sky
 Scripts/Far/Shaders/FarCap.shader            far
 Scripts/Far/Shaders/FarIsland.shader         far middle
-Shaders/FarLights.shader         far
+Scripts/City/Game/Shaders/FarLights.shader far
 Scripts/Far/Shaders/FarRain.shader           far
 Scripts/Look/Shaders/Fish.shader              middle
 Scripts/Land/Shaders/Flame.shader             middle
@@ -181,16 +181,16 @@ Scripts/Look/Shaders/ForestTree.shader        middle
 Scripts/Look/Shaders/Grass.shader             middle
 Scripts/Look/Shaders/GrassWind.hlsl           middle
 Scripts/Look/Shaders/GroundLayers.hlsl        middle
-Shaders/HullMask.shader          near
+Scripts/Boats/Shaders/HullMask.shader near
 Scripts/Land/Shaders/Land.shader              middle
 Scripts/Look/Shaders/Palm.shader              middle
 Scripts/Look/Shaders/PalmStand.hlsl           middle
 Scripts/Look/Shaders/PalmStand.shader         middle
 Scripts/Look/Shaders/PalmSway.hlsl            middle
-Shaders/PersonFade.shader        middle
+Scripts/City/Game/Shaders/PersonFade.shader middle
 Scripts/Life/Shaders/Reef.shader              middle
-Shaders/Sail.shader              near middle
-Shaders/SailSeeThrough.hlsl      near
+Scripts/Boats/Shaders/Sail.shader near middle
+Scripts/Boats/Shaders/SailSeeThrough.hlsl near
 Scripts/Land/Shaders/SandPatch.compute        middle
 Scripts/Land/Shaders/SandPatch.hlsl           middle
 Scripts/Sea/Shaders/Sea.shader               near,far

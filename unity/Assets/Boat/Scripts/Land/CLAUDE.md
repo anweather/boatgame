@@ -372,7 +372,7 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
   the woven sail stalled square across a wind of 36 m/s, so to wind level 5 in
   its gusts, where the raft's own mast broke under it short of level 4 (and at
   2.7 in play, B155); it creaks from 0.55 of that (`SeaSound`), the warning
-  sign. The old sail keeps its mast as it was. `core/Tests/MastTests.cs` has the
+  sign. The old sail keeps its mast as it was. `core/Tests.Boats/MastTests.cs` has the
   table by wind level. The sail it had is left rolled on the deck. `SAIL` lines
   in the log.
 - Shared (`NetWorld`: `loomSince`, `loomWoven`, `FitRpc`; `NetBoat`: the

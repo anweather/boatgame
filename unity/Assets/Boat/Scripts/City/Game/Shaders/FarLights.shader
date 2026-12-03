@@ -31,7 +31,7 @@ Shader "Boat/Far Lights"
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-            #include "../Scripts/Air/Shaders/Air.hlsl"
+            #include "../../../Air/Shaders/Air.hlsl"
 
             float _SeaLevel;
             float _Lit, _Pull, _Size, _SizeTo, _Least, _Bright, _NearFrom, _NearTo, _Hour, _Dusk;

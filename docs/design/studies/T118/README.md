@@ -38,6 +38,12 @@ more they stand on (`Grip`, `Fin`, `IBody`, `ShipPlan`, `HullWater`, `BoatWeight
 boats through `LandFaces` (`ILandBoat`, which `Boat` wears, and the bell), filled by `Play/LandFacesFilled.cs`; `BirdKind`,
 `FishKind` and the planks' strips (`PlankStrips`) are the look's (`BirdDoing` stays with life); `Fish` reads `Crews.Here`;
 `LooseShared`, `HeapShared` lose Netcode's marker and the core's stand-in for it is gone.
+**Since R21 (round 5, 2026-12-02)** `Boat.Boats` (`Scripts/Boats/`, the ship's files with it) and `Boat.City` (`Scripts/City/Game/`,
+`CityViews` moved in) are cut, with no crossing to undo. Their scene parts join `Boat.Parts` by `.asmref` (`CityPart` stands
+the player by `ILandCrew`, not `Sailor`); `BoatPhysicsPart` sets the physics step through `GameClock.PhysicsStep` (the
+analyzers refuse Unity's `Time`); `CityBlocksTests` moved to `Editor/Tests/`, allowed to name the city's look by its `Sealed`
+row; the boats' and the city's shaders are in their folders, the boats' and the ship's core tests in `core/Tests.Boats/` and
+`core/Tests.Ship/`.
 
 - 661 C# files under `unity/Assets/Boat/Scripts` and `Editor` (`git ls-files unity/Assets/Boat/Scripts unity/Assets/Boat/Editor | grep -c '\.cs$'`); 555 of them under `Scripts/`, of which 92 are in the five assemblies
   T111 and T114 cut (`Boat.World`, `Boat.IslandMaker`, `Boat.CityLook`, `Boat.CityFaces`, `Boat.CityScene`) and 463

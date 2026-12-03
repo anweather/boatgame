@@ -4,7 +4,7 @@ The user, 2026-11-26: from the first flame, a fire nobody fights takes most of t
 the storm; two with buckets can beat a small one; smoke warns first. Found by the Mac drawing the patches (X15): 26
 lit patches became about 2,070 burning in one minute, and a bucket soaks about 12.
 
-Made by `core/Tests/ShipFireTests.cs` (long): the ship's 15,708 patches, 13,118 above a calm sea (those under it are
+Made by `core/Tests.Boats/ShipFireTests.cs` (long): the ship's 15,708 patches, 13,118 above a calm sea (those under it are
 soaked); nobody fighting; a torch burns 60 s where it lies or is held; sun 0.5 (none in rain), a fresh wind 9 m/s;
 **most** is three quarters of her patches above the sea caught (burning or burnt through). The 24 starts are six places
 (the galley's cooking fire spilt on the lower deck by a roll past 25 degrees, a torch dropped on the main deck, a

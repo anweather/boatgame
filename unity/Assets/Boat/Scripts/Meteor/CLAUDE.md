@@ -21,7 +21,7 @@ point below.
     its steepness, and the numbers the sea's shader draws it by (a rogue's sector too).
   - `MeteorPlay`: casts held until their landing tick, then resolved (`MeteorStrike.Resolve`) against what lies
     there then; a boat's harm goes to an `IStrikePatches`: first the patches it tore, then the heat (below).
-  - `StrikePatches` (`core/Tests/MeteorHolesTests.cs` in `core/Tests.Boats`, on the ship's real patches): the keeper's
+  - `StrikePatches` (`core/Tests.Boats/MeteorHolesTests.cs` in `core/Tests.Boats`, on the ship's real patches): the keeper's
     sink, `Patches.Break` for each torn patch and `Patches.Heat` for each heated one on the boat's own set
     (`MeteorTargets.PatchesOf`); a boat with none only counts it (`StrikeTally`). `PatchedBoat`: a boat with patches
     as the strike sees her (`IStruckBoat`).

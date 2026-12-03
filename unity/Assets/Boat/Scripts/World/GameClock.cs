@@ -91,7 +91,11 @@ public static class GameClock
 
     public static float Step => UnityEngine.Time.deltaTime;
 
-    public static float PhysicsStep => UnityEngine.Time.fixedDeltaTime;
+    public static float PhysicsStep
+    {
+        get => UnityEngine.Time.fixedDeltaTime;
+        set => UnityEngine.Time.fixedDeltaTime = value;
+    }
 
     public static int Frame => UnityEngine.Time.frameCount;
 

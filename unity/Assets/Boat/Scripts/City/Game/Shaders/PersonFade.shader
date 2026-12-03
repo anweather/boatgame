@@ -21,7 +21,7 @@ Shader "Boat/PersonFade"
             #pragma multi_compile_instancing
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
-            #include "../Scripts/Air/Shaders/Air.hlsl"
+            #include "../../../Air/Shaders/Air.hlsl"
 
             TEXTURE2D(_BaseMap);
             SAMPLER(sampler_BaseMap);

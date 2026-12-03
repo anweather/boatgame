@@ -203,7 +203,7 @@ Size S. Needs 1 to 4 for the cells to mean what they say.
 ## The table, as the game's core has it (B288, 2026-11-23)
 
 Built in the core (B284 to B287: the eddies off the hull, the keel and rudder as foils, the breaking crests, the wind
-on the hull and the sea anchor); `node tools/check/sailing.mjs table`, held cell by cell by `core/Tests/WhichSeaTests.cs`;
+on the hull and the sea anchor); `node tools/check/sailing.mjs table`, held cell by cell by `core/Tests.Boats/WhichSeaTests.cs`;
 the kept table with its conditions in https://github.com/anweather/boatgame/tree/549c35ee/docs/backlog/pictures/B288/table.md. Three minutes lying, the sails down, the
 crew bailing, the ship's ports shut; held beam-on, and head to sea by the sea anchor where the boat has one (the raft
 held there). Each cell: lived, or over and when (s from laid), the largest roll, the most water in her.

@@ -246,7 +246,9 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
 | `Boat.CityLook` | `Scripts/City/Look/` (`KitDrawn`, `KitPaints`, `CityPaving`, `CityBlocks`, `CityFurniture`) | `Boat.World`, `Boat.IslandMaker` | `Scripts/City/` only |
 | `Boat.CityFaces` | `Scripts/City/Faces/` (`CityFaces`: the sea, the islands, the crew, the boats) | `Boat.World`, `Boat.IslandMaker` | `Scripts/City/` only |
 | `Boat.CityScene` | `Scripts/City/Scene/` (`CityScene`, `CityGround`, `CityHouses`, `CityStart`) | the four above | `Scripts/City/` and the scene builder and its tests (`Editor/`) |
-| the game's (`Assembly-CSharp`) | everything else; the city's side of it: `City/Game/` (`CityFacesFilled` fills the faces, `CityBoats` the boat code), `CityWalk` (measure), `City/Editor/` (the parts) | all | |
+| `Boat.City` | `Scripts/City/Game/` (R21: `CityFacesFilled` fills the faces, `CityBoats` the boat code, `CitiesInWorld`, `CityViews`; its shaders in `Game/Shaders/`) | the module's map, the four above and `Boat.MadeIslands` | anyone the module map lets use the city |
+| `Boat.Parts` | `City/Editor/` (the parts, by `.asmref`, R21) | | the scene builder |
+| the game's (`Assembly-CSharp`) | everything else; the city's side of it: `CityWalk` and the other measurers in `City/` | all | |
 
 - **The faces (T114):** the city's scene names none of the game's classes; it asks `CityFaces` for the sea's level, the
   islands (only the city's island made, its plan, made, raised, its height and shape), the crew (stand, aboard) and
