@@ -692,6 +692,42 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   the drop's top, its waterfront pieces past that taken off, its corner sign moved to its new end, and a **terrace stair**
   (`CityStair`, `CityPlan.stairs`: the street, the top and the foot) put in the plan for play to lay; `Undo(shape, plan)`
   gives all of it back. Play does not draw the stair yet. Woval's ground above a street 363 points to 44, Perinen's 81 to 0.
+  **Only where it comes down to land (C100, the user: "Fix the plan"):** once the plots are on their beds
+  (`StairsOnTheGroundAsLaid`, after `OnTheBeds`) a stair stays in `plan.stairs` only where it fits the ground as laid by
+  C91's rules (`TerraceStairFit`: its drop in flights of at most `MostSteps` 18 steps of `Riser` 0.3 m over `Tread` 0.55 m,
+  `Wide` 3 m, each a `Lane` 3.2 m farther out, as a switchback along the face either way or off the edge, a flight in the
+  nearest lane out to `OutMost` 30 m where no tread is more than `Buried` 0.15 m under the ground or `ProudMost` 6 m over it
+  and none stands on a building or another street; its foot `PastTheFoot` 1.5 m on from the last flight on land within
+  `FootOffMost` 1 m of its height; these are play's, `TerraceFlights` on C91, restated so the plan can hold them). A rib
+  with no such place is cut back at its terrace's edge as before and has no stair (`plan.cutBack`, `TerraceStairFit.Why`
+  says why). `TerraceStairFitTests`: every plan stair of the five bone cities fits. Stairs that fit of all the plan laid,
+  before and after: Rik 1 of 4 to 1 of 1 (Kame Rib; Totaner, Nith and Ralis Ribs stand 8 to 13 m over their faces),
+  Perinen 0 of 1 to 0 of 0 (Zenepal Rib, 6.0x m over its face, just past `ProudMost`), Woval 0 of 8 to 0 of 0 (all on sea
+  cliffs), Mawas and Nelo none; the homes the same (224, 292, 191, 296, 139). A stair's head is taken at its street's end
+  as laid (the street's last point after `StreetBeds`' smoothing and meeting; before, the height its line had when it was
+  cut: Zenepal's 8.5 m for 7.8, Woval's Zen Rib 23.5 for 22.5).
+  **Carried along the terrace (C100, the user: "Yes, search the edge"):** a stair that does not fit is first searched for
+  along its terrace's edge (`TerraceAlong.Search`): the edge followed a `Step` (2 m) at a time either way to `AlongMost`
+  (60 m), the street's line its half width and `Clear` (0.5 m) in from it, at the terrace's height but for its
+  grade a step and no more than `OnTheTerrace` (1 m) under or `CutMost` (2 m, its bed's cut) over the ground, never within
+  `Clear` of a building, a place, the wall or another street; where the ground out from the edge falls at least `Drop`
+  (1.5 m) to a foot no higher than the cut stair's foot and `Drop`, lying flatter than `StairSteepest`, and a stair fits
+  there, the street is carried on to that edge (`StreetBeds.Carry`, a bed of its own on the new line; `Uncarry` if the stair
+  then does not fit the ground with it), its corner sign and any landing on its end moved to the new head, and the stair is
+  kept (`CityStair.carriedFrom`). On the five bone cities none is: every cut end's edge runs into a rib house, another
+  street (Rik's Han Street, Perinen's Fagok Rib, Woval's Nel Rib) or a terrace 2.3 to 3.5 m higher within 28 m, and Woval's
+  Zen Rib's edge is lost at once (`edges` tool). `TerraceAlongTests` (a made cliff: carried along onto land; never across a house).
+  **A quay landing left on a cliff top (C100, the user: "Move to nearest quay"):** a quay landing that C94 moved to the end
+  of a rib then cut back with no stair (`LandingToTheQuay`) goes to the nearest point of the quay: the nearest street point
+  a landing may stand on by `QuayLandings`' own rule (by the water, within `LandingFromQuayMost` of the city's quay) and at
+  the quay's height (no more than `AtTheWater`, 1 m, over `CityPlans.Freeboard`), its two bollards moved with it
+  (`plan.landingBollards`, laid by `Furnish`; `StreetBeds` keeps where they were for `Undo`; `plan.toTheQuay`); where that
+  point lies within `LandingApart` of the city's quay or another landing, a landing already stands there and this one is
+  taken off with its bollards (`plan.landingsOff`, with the point). On the five bone cities all three are taken off:
+  Rik's Nith Rib's (the nearest point 197 m off, 23 m from the city's quay), Perinen's Zenepal Rib's (57 m off, 13 m from a
+  landing) and Woval's Perus Rib's (67 m off, 11 m from a landing). The `edges [seed:which ...] [--png <folder>]` tool
+  (core/Islands) prints each city's stairs, cut ends, the search along each edge and the landings, and draws them; study
+  `docs/design/studies/C100/` (Rik and Perinen). The `level` tool says the ribs cut back and the landings moved or taken off.
   **Plots on the beds (C89):** last in `CityLayouts.Lay` (`OnTheBeds`), a plot left on a cliff by a bed's cut is set down
   to its street's height: a **plot bed** (`StreetBeds.SetDown`), the ground under its building and `PlotRoom` round it cut
   level at the height of its street's bed before its door (no more than `Deepest` down, never up), banked at `Bank` beyond

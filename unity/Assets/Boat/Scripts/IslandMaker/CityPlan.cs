@@ -40,6 +40,7 @@ public sealed class CityStair
 {
     public CityStreet street;
     public Vector3 top, foot;
+    public Vector3? carriedFrom;
 }
 
 public sealed class CityEdge
@@ -144,8 +145,11 @@ public sealed class CityPlan
     public readonly List<CityQuarter> quarters = new();
     public readonly List<CityThing> furniture = new();
     public readonly List<CitySign> signs = new();
-    public readonly List<CityStair> stairs = new();
+    public readonly List<CityStair> stairs = new(), cutBack = new();
     public readonly List<Vector2> quayLandings = new();
+    public readonly List<List<CityThing>> landingBollards = new();
+    public readonly List<(Vector2 from, Vector2 to)> toTheQuay = new();
+    public readonly List<(Vector2 from, Vector2 nearest)> landingsOff = new();
     public CityWall wall;
     public CityJoins.Said joins;
     public CityPlaces.Said places;

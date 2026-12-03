@@ -251,6 +251,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/BoneHamletTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/BoneVillageTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/TerraceFlightsTests.cs" Project="islandmaker" Why="it uses CityPlanTests" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/TerraceStairFitTests.cs" Project="islandmaker" Why="it uses CityPlanTests" />
     <BoatTest Include="$(Game)IslandMaker/Tests/IslandGrowthTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/EconomyTests.cs" Project="goals" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/LoopPaceTests.cs" Project="goals" />

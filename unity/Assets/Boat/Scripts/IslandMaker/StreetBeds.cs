@@ -6,6 +6,7 @@ public sealed class StreetBed
 {
     public float half;
     public int steps;
+    public bool carried;
     public CityStreet street;
     public readonly List<Vector3> path = new(), before = new();
 
@@ -46,6 +47,7 @@ public sealed class StreetBeds
     readonly List<CitySign> signs = new();
     readonly List<Vector2> signsAt = new();
     readonly List<(int index, Vector2 at)> landingsAt = new();
+    readonly List<(CityThing thing, Vector2 at)> thingsAt = new();
     float line = float.NegativeInfinity;
     readonly Dictionary<long, List<(StreetBed bed, int segment)>> cells = new();
 
@@ -71,6 +73,27 @@ public sealed class StreetBeds
                     list.Add((b, k));
                 }
         }
+    }
+
+    public StreetBed Carry(CityStreet s, List<Vector3> on)
+    {
+        var b = new StreetBed { half = s.way.halfWidth, street = s, steps = 0, carried = true };
+        b.path.Add(s.way.points[s.way.points.Count - 1]);
+        b.path.AddRange(on);
+        b.before.AddRange(b.path);
+        Add(b);
+        return b;
+    }
+
+    public void Uncarry(StreetBed b)
+    {
+        all.Remove(b);
+        foreach (var list in cells.Values) list.RemoveAll(e => e.bed == b);
+    }
+
+    public void Moved(CityThing thing)
+    {
+        if (!thingsAt.Exists(e => e.thing == thing)) thingsAt.Add((thing, thing.at));
     }
 
     readonly Dictionary<long, List<(Vector2 at, Vector2 front, float across, float deep)>> kept = new();
@@ -129,6 +152,7 @@ public sealed class StreetBeds
         signs.Clear();
         signsAt.Clear();
         landingsAt.Clear();
+        thingsAt.Clear();
         line = float.NegativeInfinity;
     }
 
@@ -238,6 +262,7 @@ public sealed class StreetBeds
         var bedded = plan.streets.FindAll(s => Beds(plan, s));
         var before = bedded.ConvertAll(s => new List<Vector3>(s.way.points));
         plan.stairs.Clear();
+        plan.cutBack.Clear();
         foreach (var s in bedded)
             if (!s.island) AtTheTerraceEdge(plan, s, shape.beds);
         foreach (var s in bedded)
@@ -284,6 +309,7 @@ public sealed class StreetBeds
     {
         foreach (var b in shape.beds.All)
         {
+            if (b.carried) continue;
             b.street.way.points.Clear();
             b.street.way.points.AddRange(b.before);
             b.street.way.steps = b.steps;
@@ -294,7 +320,9 @@ public sealed class StreetBeds
             for (int k = 0; k < shape.beds.taken.Count; k++) plan.waterfront.Insert(Mathf.Min(shape.beds.takenAt[k], plan.waterfront.Count), shape.beds.taken[k]);
             for (int k = shape.beds.signs.Count - 1; k >= 0; k--) shape.beds.signs[k].at = shape.beds.signsAt[k];
             for (int k = shape.beds.landingsAt.Count - 1; k >= 0; k--) plan.quayLandings[shape.beds.landingsAt[k].index] = shape.beds.landingsAt[k].at;
+            for (int k = shape.beds.thingsAt.Count - 1; k >= 0; k--) shape.beds.thingsAt[k].thing.at = shape.beds.thingsAt[k].at;
             plan.stairs.Clear();
+            plan.cutBack.Clear();
         }
         shape.beds.Clear();
     }
