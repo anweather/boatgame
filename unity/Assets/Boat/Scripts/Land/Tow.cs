@@ -3,14 +3,14 @@ using UnityEngine;
 // A timber log towed astern of a boat on a line (B152): on the keeper of the loose things the line pulls the log's tied end and the boat's stern toward each other when it is longer than Haul.TowLine (slowing her and tugging at her stern in a sea), and lays the log astern again when the boat has been jumped far; on every machine it draws the line.
 public class Tow : MonoBehaviour
 {
-    public Boat Boat { get; private set; }
+    public ILandBoat Boat { get; private set; }
     public int End { get; private set; }
     public float Pull { get; private set; }
 
     Rigidbody body;
     LineRenderer line;
 
-    public void Tie(Boat boat, int end)
+    public void Tie(ILandBoat boat, int end)
     {
         Boat = boat;
         End = end;
@@ -19,7 +19,7 @@ public class Tow : MonoBehaviour
         var go = new GameObject("Tow line");
         go.transform.SetParent(transform, false);
         line = go.AddComponent<LineRenderer>();
-        line.sharedMaterial = boat != null ? boat.RopeLook : null;
+        line.sharedMaterial = !LandFaces.Gone(boat) ? boat.RopeLook : null;
         line.widthMultiplier = 0.035f;
         line.positionCount = 6;
         line.useWorldSpace = true;
@@ -39,7 +39,7 @@ public class Tow : MonoBehaviour
     {
         using var cost = Cost.Of("Tow.FixedUpdate");
         Pull = 0f;
-        if (Boat == null || body == null || body.isKinematic || !LooseThings.Keeper || Boat.Body == null) return;
+        if (LandFaces.Gone(Boat) || body == null || body.isKinematic || !LooseThings.Keeper || Boat.Body == null) return;
         var stern = Stern;
         var tied = Tied;
         var to = stern - tied;
@@ -77,8 +77,8 @@ public class Tow : MonoBehaviour
     {
         using var cost = Cost.Of("Tow.LateUpdate");
         if (line == null) return;
-        line.enabled = Boat != null;
-        if (Boat == null) return;
+        line.enabled = !LandFaces.Gone(Boat);
+        if (LandFaces.Gone(Boat)) return;
         var from = Stern;
         var to = Tied;
         float slack = Mathf.Max(0f, Haul.TowLine - (to - from).magnitude);

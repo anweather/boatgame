@@ -5,7 +5,7 @@ using UnityEngine;
 public static class DockDeck
 {
     public const float Wide = 0.24f, Gap = 0.02f, Thick = 0.07f, Ragged = 0.05f, Strip = 0.8f;
-    public const int Strips = 16;
+    public const int Strips = PlankStrips.Count;
 
     public sealed class Shape
     {

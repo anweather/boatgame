@@ -12,7 +12,7 @@ using UnityEngine;
 // carry the load and can snap, setting it free again. A mast carries its sail's push and can break too
 // (a gale with the sail full); a spare spar stepped in its place is a new mast.
 [RequireComponent(typeof(Hull))]
-public class Boat : MonoBehaviour
+public class Boat : MonoBehaviour, ILandBoat
 {
     public BoatDesign design = BoatDesign.Canoe;
     public Material hullMaterial, sailMaterial, trimMaterial, ropeMaterial, waterMaterial, maskMaterial;
@@ -446,6 +446,18 @@ public class Boat : MonoBehaviour
     public ISharedBoat Shared => TryGetComponent(out ISharedBoat s) ? s : null;
 
     public void Jump(Vector3 to, Quaternion turned) => Shared?.Jump(to, turned);
+
+    BoatDesign ILandBoat.design => design;
+    bool ILandBoat.remote => remote;
+    bool ILandBoat.ownRaft => ownRaft;
+    bool ILandBoat.stowedAtStart => stowedAtStart;
+    Component ILandBoat.Deck => this;
+    bool ILandBoat.Lashed => LashedTo != null;
+    bool ILandBoat.LashedAtStart => TryGetComponent(out LashedAtStart _);
+    bool ILandBoat.HasSail => Sail != null;
+    float ILandBoat.SailSet { get => Sail.set; set => Sail.set = value; }
+    float ILandBoat.SailArea => Sail.area;
+    List<Loose> ILandBoat.Cargo => Cargo;
 
     void Start()
     {

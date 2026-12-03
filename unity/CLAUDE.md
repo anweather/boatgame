@@ -18,8 +18,10 @@ detail in `docs/` beside this file.
 | `Scripts/Far/` | the far view: the world's shape, the far islands' shapes: `Boat.Far` (R19), its faces `FarFaces` | `docs/sky-and-light.md` |
 | `Scripts/Air/` | the air's sums: `Boat.Air` (R19) | `docs/sky-and-light.md` "The air" |
 | `Scripts/Play/SeaFacesFilled.cs` | the one file where the game fills the sea's, the sky's and the far view's faces | |
+| `Scripts/Play/LandFacesFilled.cs` | the one file where the game fills the land's face (`LandFaces`: the boats, the dock's bell) | `Assets/Boat/Scripts/Land/CLAUDE.md` |
+| `Scripts/BoatPlan/` | the boats' plain plans: the design, the hull's shape and sums, the ship's plan, the lashings, the own rafts' places, the grips, the sail's cloth; an assembly of its own, `Boat.BoatPlan` (R20), below the land | `Assets/Boat/Scripts/Boats/CLAUDE.md` |
 | `Scripts/LandPlan/` | the islands' plan as plain sums of the seed: where the islands, paths, rocks, trees and plants are, the ground's layers, the palms, sand or grass, the weather's drift, the home lane; an assembly of its own, `Boat.LandPlan` (R18) | `docs/islands-and-land.md` |
-| `Scripts/Land/` | the village, its dock posts; the islands raised and built (`Islands.cs`, out of `Sea/` in R19) | `docs/islands-and-land.md` |
+| `Scripts/Land/` | the village, its dock posts; the islands raised and built (`Islands.cs`, out of `Sea/` in R19); an assembly of its own, `Boat.Land` (R20), reaching the boats only through its face (`LandFaces`) | `docs/islands-and-land.md` |
 | | the start, the starting wind, the gust, washing up | `Assets/Boat/Scripts/Land/CLAUDE.md` |
 | | loose things, flax, the rack, the loom, the woven sail, timber and resin, the village's canoe | `Assets/Boat/Scripts/Land/CLAUDE.md` |
 | | the building kit: the looks and parts every built thing is made from (B223, D18) | `docs/building-kit.md` |
@@ -36,8 +38,8 @@ detail in `docs/` beside this file.
 | `Scripts/IslandMaker/` | islands from recipes and biomes, each with a landing (D26); an assembly of its own, `Boat.IslandMaker` (T111), its game-facing files in `Scripts/MadeIslands/` | `Assets/Boat/Scripts/IslandMaker/CLAUDE.md` |
 | `Scripts/Games/` | the games played with friends: the game post's round, the race, hide and seek, the sandcastle contest, tug of war, echo, the throw, the shy; an assembly of its own, `Boat.Games` (R17) | `Assets/Boat/Scripts/Games/CLAUDE.md` |
 | `Scripts/Talk/` | people who speak: who they are, how talk starts and ends with no button, their lines in their city's voice, asks said aloud, the way (D50); their households, trades and days hour by hour with reasons, and the asks their needs make (K31); an assembly of its own, `Boat.Talk` (R17) | `Assets/Boat/Scripts/Talk/CLAUDE.md` |
-| `Scripts/Life/` | birds, fish, the reef's growth | `Assets/Boat/Scripts/Life/CLAUDE.md` |
-| `Scripts/Look/` | shapes and textures from numbers, the players' body | `Assets/Boat/Scripts/Life/CLAUDE.md`, `Assets/Boat/Scripts/Play/CLAUDE.md` |
+| `Scripts/Life/` | birds, fish, the reef's growth; `Boat.Life` (R20) | `Assets/Boat/Scripts/Life/CLAUDE.md` |
+| `Scripts/Look/` | shapes and textures from numbers, the birds' and fish's kinds; `Boat.Look` (R20; the players' body is in `Play/`) | `Assets/Boat/Scripts/Life/CLAUDE.md`, `Assets/Boat/Scripts/Play/CLAUDE.md` |
 | `Scripts/Sound/` | every sound, made from numbers; the sound meter | `Assets/Boat/Scripts/Sound/CLAUDE.md` |
 | `Scripts/Net/` | playing together, the voices | `Assets/Boat/Scripts/Net/CLAUDE.md` |
 | `Analyzers/` | the game's own Roslyn analyzers (R17): `Boat.Checks.dll`, built from `../tools/analyzers/`, checking the `Boat.*` assemblies, each of which references `Boat.Analyzers` | `../tools/CLAUDE.md`, "The analyzers" |

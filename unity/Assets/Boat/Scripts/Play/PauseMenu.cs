@@ -640,7 +640,7 @@ public class PauseMenu : MonoBehaviour
             }
             if (LooseThings.Instance != null)
             {
-                save.loose = LooseThings.Instance.Save(raft, BoatKey);
+                save.loose = LooseThings.Instance.Save(raft, b => BoatKey((Boat)b));
                 save.pulls = new List<FlaxPull>(Flax.Pulls);
             }
             if (Loom.Instance != null)

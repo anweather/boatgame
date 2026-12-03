@@ -160,5 +160,3 @@ public class Sail
         if (drivesAlong && lean > 0f) body.AddForceAtPosition(body.TransformDirection(new Vector3(pushLocal.x * lean, 0f, 0f)), body.TransformPoint(new Vector3(0f, height, 0f)));
     }
 }
-
-public enum SailCloth { Own, Woven }

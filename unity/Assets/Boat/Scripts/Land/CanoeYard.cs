@@ -22,7 +22,7 @@ public class CanoeYard : MonoBehaviour
     MeshRenderer hullDrawn;
     Material wood, sealedWood;
     CanoeBuild.Step shown = (CanoeBuild.Step)(-1);
-    Boat canoe;
+    ILandBoat canoe;
 
     public static CanoeYard Make(IslandPlan plan, Material bark)
     {
@@ -100,15 +100,15 @@ public class CanoeYard : MonoBehaviour
     {
         Follow(logsIn, lumpsIn, logsAt, lumpsAt);
         shown = (CanoeBuild.Step)(-1);
-        if (canoe != null && CanoeBuild.At(LogsAt, LumpsAt, GameClock.World, HourSeconds, out _) != CanoeBuild.Step.Launched) canoe.Stow(true);
+        if (!LandFaces.Gone(canoe) && CanoeBuild.At(LogsAt, LumpsAt, GameClock.World, HourSeconds, out _) != CanoeBuild.Step.Launched) canoe.Stow(true);
     }
 
     static double HourSeconds => Pace.Settings.DaySeconds / 24.0;
 
-    public Boat LaunchNow()
+    public ILandBoat LaunchNow()
     {
-        if (canoe == null) canoe = FindCanoe();
-        if (canoe == null) return null;
+        if (LandFaces.Gone(canoe)) canoe = FindCanoe();
+        if (LandFaces.Gone(canoe)) return null;
         Step = CanoeBuild.At(LogsAt, LumpsAt, GameClock.World, HourSeconds, out float now);
         Share = now;
         if (Step != CanoeBuild.Step.Launched)
@@ -125,7 +125,7 @@ public class CanoeYard : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("CanoeYard.Update");
-        if (canoe == null) canoe = FindCanoe();
+        if (LandFaces.Gone(canoe)) canoe = FindCanoe();
         bool keeper = LooseThings.Keeper;
         if (keeper) Take();
         Step = CanoeBuild.At(LogsAt, LumpsAt, GameClock.World, HourSeconds, out float share);
@@ -134,9 +134,9 @@ public class CanoeYard : MonoBehaviour
         if (keeper) Launch();
     }
 
-    static Boat FindCanoe()
+    static ILandBoat FindCanoe()
     {
-        foreach (var b in Every<Boat>.All)
+        foreach (var b in LandFaces.BoatsHere)
             if (b.name == CanoeName) return b;
         return null;
     }
@@ -185,7 +185,7 @@ public class CanoeYard : MonoBehaviour
 
     void Launch()
     {
-        if (canoe == null) return;
+        if (LandFaces.Gone(canoe)) return;
         bool launched = Step == CanoeBuild.Step.Launched;
         if (!launched)
         {

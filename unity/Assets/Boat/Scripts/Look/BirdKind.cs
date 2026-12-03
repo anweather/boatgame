@@ -1,34 +1,5 @@
 using UnityEngine;
 
-/// <summary>What a bird is doing: each comes from a need (D14).</summary>
-public enum BirdDoing
-{
-    /// <summary>At its roost for the night (rest).</summary>
-    Roosting,
-    /// <summary>Kept ashore by a storm (safety).</summary>
-    Sheltering,
-    /// <summary>Flying out to where the fish are (food).</summary>
-    Outbound,
-    /// <summary>Over the fish, wheeling and diving (food).</summary>
-    Fishing,
-    /// <summary>Flying home with fish for its young (young).</summary>
-    Carrying,
-    /// <summary>At the nest, feeding its young (young).</summary>
-    AtNest,
-    /// <summary>Flying home for the night (rest).</summary>
-    Homing,
-    /// <summary>A pirate high over other birds' fishing, waiting to rob one (food).</summary>
-    Soaring,
-    /// <summary>A pirate with no one to rob in reach, idling near home (food, unmet).</summary>
-    Loitering,
-    /// <summary>A hunter circling high over its island, watching the birds below (food, not yet pressing).</summary>
-    Patrolling,
-    /// <summary>A hunter coming down on the birds at their roost (food).</summary>
-    Stooping,
-    /// <summary>Up off the roost in a cloud with the others, a hunter overhead (safety).</summary>
-    Alarmed,
-}
-
 // A kind of sea bird, as numbers (D14): how it flies, how far it will go from land, when it leaves and
 // comes home, how it feeds and whether it has young to feed. The numbers are the bird's motivations
 // made exact: what it needs, how fast the need grows, and what it does about it.

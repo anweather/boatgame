@@ -648,7 +648,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5caefb676589935499289501304a1ef6, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BuildingKit
+  m_EditorClassIdentifier: Boat.Land::BuildingKit
   looks:
   - {fileID: 2100000, guid: 961021ea1fee18e4b870867f3265ae3a, type: 2}
   - {fileID: 2100000, guid: 90b9893b687f2e24982286257135df70, type: 2}

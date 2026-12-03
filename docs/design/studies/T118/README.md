@@ -31,6 +31,13 @@ false `Reach` gone (`BeachPlants`' own is `ReachOf`), and `HomeLane`'s finder re
 attribute as each assembly loads, `core/UnityMath/RuntimeInitialize.cs`), and the module scanner reads a type that
 registers itself as a use of what it implements (`tools/lib/picked.mjs`, `registersItself`). `Boat.MadeIslands` needs no
 `Boat.SeaSky`: its row's `+Boat.SeaSky` is gone.
+**Since R20 (round 4, 2026-12-02)** `Boat.Look`, `Boat.BoatPlan`, `Boat.Land` and `Boat.Life` are cut. The boats' plain plans are
+a module and assembly of their own below the land (`boatplan`, `Scripts/BoatPlan/`): the six the table names drew in seven
+more they stand on (`Grip`, `Fin`, `IBody`, `ShipPlan`, `HullWater`, `BoatWeight`, `LashPlan`) and `ISharedBoat`, with
+`SailCloth` out of `Sail.cs`; `ShipPlan.Beam` is `Breadth` (the scanner read it as the lashing's `Beam`). The land reaches the
+boats through `LandFaces` (`ILandBoat`, which `Boat` wears, and the bell), filled by `Play/LandFacesFilled.cs`; `BirdKind`,
+`FishKind` and the planks' strips (`PlankStrips`) are the look's (`BirdDoing` stays with life); `Fish` reads `Crews.Here`;
+`LooseShared`, `HeapShared` lose Netcode's marker and the core's stand-in for it is gone.
 
 - 661 C# files under `unity/Assets/Boat/Scripts` and `Editor` (`git ls-files unity/Assets/Boat/Scripts unity/Assets/Boat/Editor | grep -c '\.cs$'`); 555 of them under `Scripts/`, of which 92 are in the five assemblies
   T111 and T114 cut (`Boat.World`, `Boat.IslandMaker`, `Boat.CityLook`, `Boat.CityFaces`, `Boat.CityScene`) and 463

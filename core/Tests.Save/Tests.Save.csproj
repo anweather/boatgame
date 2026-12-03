@@ -4,15 +4,12 @@
   </PropertyGroup>
   <Import Project="../Tests.props" />
   <ItemGroup>
+    <BoatModule Include="boatplan" Why="the test file SaveGameTests.cs uses BoatDesign.cs" />
     <BoatModule Include="save;world" />
     <BoatModule Include="landplan" Why="the test file SaveGameTests.cs uses IslandPlan.cs" />
     <BoatModule Include="far" Why="the test file SaveGameTests.cs uses WorldShapes.cs" />
     <BoatModule Include="sky" Why="the test file SaveGameTests.cs uses PaceSettings.cs" />
     <BoatModule Include="sea" Why="sky's LandAndSeaBreeze.cs uses SeaWaves.cs" />
-    <BoatModule Include="look" Why="far's IslandFar.cs uses PalmGroves.cs" />
-    <BoatModule Include="land" Why="landplan's BeachPlants.cs uses FootprintBook.cs" />
-    <BoatModule Include="boats" Why="the test file SaveGameTests.cs uses BoatDesign.cs" />
-    <BoatModule Include="patches" Why="boats's BoatFire.cs uses Patches.cs" />
     <BoatModule Include="goals" Why="chart's ChartSettings.cs uses AskPace.cs" />
     <BoatModule Include="islandmaker" Why="the test file SaveGameTests.cs uses CityThemes.cs" />
     <BoatModule Include="chart" Why="the test file SaveGameTests.cs uses ChartSaved.cs" />

@@ -158,8 +158,8 @@ public class Fish : MonoBehaviour
         foreach (var s in schools.Values)
             if (s.shoal.kind.hunter)
                 foreach (var p in s.at) threats.Add(p);
-        var swimmer = Sailor.Mine;
-        bool inWater = swimmer != null && swimmer.isActiveAndEnabled && !swimmer.Aboard && swimmer.Swimming;
+        var swimmer = Crews.Here;
+        bool inWater = swimmer is Behaviour shown && shown.isActiveAndEnabled && !swimmer.Aboard && swimmer.Swimming;
         var diver = inWater ? swimmer.transform.position + Vector3.up * 1.2f : Vector3.zero;
 
         foreach (var s in schools.Values)

@@ -4,7 +4,7 @@ using UnityEngine;
 // The ship's plan (B260, D21; the user: "three layers of decks: the inside base where the rowers are, the main deck above that where you've got the masts, stairs that go up to the back upper deck where the wheel is, and the front has a cabin with beds inside and portholes, and an upper deck on the front with a bowsprit"): her hull's lines, each level as plain shapes (the lower deck with the oar ports and the rowing places, the main deck with the masts and the hatch down, the stern room under the wheel deck with the windows in the flat stern, the cabin under the fore deck with its beds and portholes), the stairs, doors, rails, masts, yards, crow's nest, rope ladders, the pole over the bow and the wheel, and her weight part by part; BoatDesign.Ship takes its hull, weight and masts from it. In the hull's frame (HullPlan): +z forward, +x to starboard, +y up, the gunwale's middle at y = 0. ShipPlanTests (core) hold its rules; tools/measure/boats/ship-plan.py draws it.
 public static class ShipPlan
 {
-    public const float Length = 28f, Beam = 7f, Depth = 4.6f, KeelDepth = 0.5f, KeelLength = 0.8f, Squareness = 3.4f, Ends = 1.2f, Sheer = 0.4f, Transom = 0.25f;
+    public const float Length = 28f, Breadth = 7f, Depth = 4.6f, KeelDepth = 0.5f, KeelLength = 0.8f, Squareness = 3.4f, Ends = 1.2f, Sheer = 0.4f, Transom = 0.25f;
     public const float Wall = 0.15f, DeckThick = 0.2f, Rail = 1f, Tall = 1.8f, Eye = 1.62f, Headroom = 1.95f, Walkway = 0.9f;
     public const float MainDeck = -0.6f, LowerDeck = MainDeck - DeckThick - 2f, ForeDeck = MainDeck + 2f + DeckThick, WheelDeck = MainDeck + 2.6f + DeckThick;
     public const float Waterline = -2.9f, Draft = Depth + KeelDepth + Waterline;
@@ -175,7 +175,7 @@ public static class ShipPlan
     public static readonly BoatDesign Lines = new BoatDesign
     {
         name = "Ship's lines",
-        length = Length, beam = Beam, depth = Depth,
+        length = Length, beam = Breadth, depth = Depth,
         sectionSquareness = Squareness, endSharpness = Ends, sheer = Sheer, transom = Transom,
         keelDepth = KeelDepth, keelLength = KeelLength, deckBelow = -MainDeck,
     };
@@ -536,7 +536,7 @@ public static class ShipPlan
     public static BoatDesign Lined(BoatDesign d)
     {
         d.length = Length;
-        d.beam = Beam;
+        d.beam = Breadth;
         d.depth = Depth;
         d.sectionSquareness = Squareness;
         d.endSharpness = Ends;
@@ -604,7 +604,7 @@ public static class ShipPlan
     }
     public const float SlipsAcross = 1f;
     public const float RudderArea = 2.4f, SeaAnchorArea = 14f, Windage = 120f, PumpStroke = 0.12f;
-    public const float WindageAhead = Windage * Beam / Length;
+    public const float WindageAhead = Windage * Breadth / Length;
 
     public static float UnderAt(BoatDesign d, float z) => Fin.UnderAt(d, Waterline, z);
 

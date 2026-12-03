@@ -40,7 +40,7 @@
 | Sky stops pushing weather into everyone | In (R04): the sea, the birds and the thunder read the sky's weather here and now; 9 of the sky's 19 reaches out are left, all into the sea |
 | Two-player tests register themselves | Blocked: the two players stop agreeing |
 | A scene per module | In progress on the Mac |
-| An assembly per module | Round 3 of 8 in (R17, R18, R19): seventeen assemblies of the game's own, the game's analyzers on each; the air, the far view, the sky and the sea each free of the game, for other games to take |
+| An assembly per module | Round 4 of 8 in (R17 to R20): twenty-one assemblies of the game's own, the game's analyzers on each; the air, the far view, the sky and the sea each free of the game, for other games to take; the look, the boats' plain plans, the land and life cut (R20) |
 
 The decision behind this is ADR 0022 (`docs/design/adr/0022-*.md`); the measurements are in `docs/design/studies/modules-2026-11-22.md`.
 
@@ -48,8 +48,9 @@ The decision behind this is ADR 0022 (`docs/design/adr/0022-*.md`); the measurem
 
 Bottom up; each is a row of `tools/work/modules.txt` (`assembly`), held to it by the lint (`tools/work/rules/assemblies.mjs`)
 and checked by the game's analyzers (`Boat.Analyzers`, `tools/CLAUDE.md`, "The analyzers"). None references a package but the
-sky and the sea, each only those its row lists (`+Unity.*`, R19). The sea, the sky and the far view reach up only through
-their faces, which one file of the game fills (`Play/SeaFacesFilled.cs`, as the city's `City/Game/CityFacesFilled.cs`).
+sky, the sea and the land, each only those its row lists (`+Unity.*`, R19). The sea, the sky and the far view reach up only through
+their faces, which one file of the game fills (`Play/SeaFacesFilled.cs`, as the city's `City/Game/CityFacesFilled.cs`); the land through its
+own, `Play/LandFacesFilled.cs` (R20).
 The rest of the game is still `Assembly-CSharp`; the rounds still to come are `docs/design/studies/T118/README.md`'s.
 
 | Assembly | Folder | What it holds | References | Cut by |
@@ -67,6 +68,10 @@ The rest of the game is still `Assembly-CSharp`; the rounds still to come are `d
 | `Boat.Far` | `Scripts/Far/` | the far view: the world's shape and bend, the far islands' shapes, the air written each frame; its faces (`FarFaces`: the islands' seed and which are shown near, filled by the game; the water over the eye, handed in by the sea) | World, LandPlan, Air | R19 (10 files from `Sea/`; `PalmGroves` moved down to the islands' plan) |
 | `Boat.Sky` | `Scripts/Sky/` | the weather, the storms, the pace, the sky, the clouds, the fog, lightning; its face (`SkyFaces`: the sea's level, filled by the game); the far swell's sums (`Swells`, out of `SeaWaves`) | World, LandPlan, Air, Far; URP and the render pipelines' core | R19 (31 files from `Sea/`; `PaceSettings` sent by the network wrapped, no longer marked) |
 | `Boat.Sea` | `Scripts/Sea/` | the waves, the surface, surf, foam, the wake, spray, under the water, whirlpools; its faces (`SeaFaces`: the hulls, the crew who swim, the islands' seed and surf beds, filled by the game) | World, LandPlan, Air, Far, Sky; Burst, Collections, Mathematics | R19 (the land's four files and the sea's sound out of `Sea/`, its scene parts to `Editor/Parts/` and `Land/Editor/`) |
+| `Boat.Look` | `Scripts/Look/` | shapes and textures from numbers: palms, grass, plants, the forest's trees, the reef, birds' and fish's shapes and their kinds (`BirdKind`, `FishKind`), the planks' strips (`PlankStrips`) | World, LandPlan, Sky | R20 (the robot's body to `Play/`; `BirdKind`, `FishKind` from `Life/`) |
+| `Boat.BoatPlan` | `Scripts/BoatPlan/` | the boats' plain plans: the design, the hull's shape and sums (`HullPlan`, `HullShape`, `HullWater`, `Fin`, `BoatWeight`), the ship's plan, the lashings, the own rafts' places, the grips, the sail's cloth, the boat's network face (`ISharedBoat`) | World, LandPlan, Sea | R20 (13 files from `Boats/`, `SailCloth` out of `Sail.cs`; the ship's `Beam` constant is `Breadth`) |
+| `Boat.Land` | `Scripts/Land/` | the islands raised, the village, the start, loose things, flax, the loom, timber, the canoe's yard, sandcastles, soft sand; its face (`LandFaces`: every boat, each wearing `ILandBoat`, and the dock's bell, filled by the game) | World, LandPlan, Air, Far, Sky, Sea, Look, Patches, Save, Games, BoatPlan; Input System (`Castaway` reads the keyboard), Collections, Mathematics | R20 (its scene parts to `Editor/Parts/`; `LooseShared`, `HeapShared` sent by the network wrapped, no longer marked) |
+| `Boat.Life` | `Scripts/Life/` | birds, fish, the reef | World, LandPlan, Sky, Sea, Look, Land, Patches | R20 (`Fish` finds the swimmer by the crew's face, `Crews.Here`) |
 | `Boat.MadeIslands` | `Scripts/MadeIslands/` | the island maker's islands handed to the plan, their growth, the nearest great city (hands itself to `HomeLane` as the game loads) | World, LandPlan, IslandMaker | R18 |
 | `Boat.CityLook` | `Scripts/City/Look/` | the city's look | World, IslandMaker | T111 |
 | `Boat.CityFaces` | `Scripts/City/Faces/` | the city's faces on the game | World, IslandMaker | T114 |
@@ -83,6 +88,10 @@ after.
 **R19 (the same line, a change and its undo):** in the sky (`Sky/Sky.cs`) 4.96 and 3.14 s before the cut, 2.06 and 1.74 s after;
 in the sea (`Sea/Spray.cs`) 2.54 and 2.56 s before, 1.65 and 1.88 s after; in the air (`Air/Atmosphere.cs`) 1.54 and 1.46 s after; in
 the far view (`Far/Reach.cs`) 1.61 and 1.73 s after; in the player 2.54 and 2.63 s before, 2.22 and 2.44 s after.
+**R20 (the same line, a change and its undo):** in the land (`Land/Village.cs`) 2.55 s before the cut, 1.41 and 1.50 s after; in
+the look (`Look/Paint.cs`) 2.10 and 2.05 s before, 1.50 and 1.36 s after; in life (`Life/Fish.cs`) 2.16 and 2.09 s before, 1.43 and
+1.36 s after; in the boats' plain plans (`BoatPlan/HullPlan.cs`) 1.34 and 1.86 s after; in the player 2.12 and 2.16 s before, 1.67
+and 2.02 s after.
 
 ## Cutting a module into an assembly of its own (T111, T114: how the city was cut; the next follows it)
 

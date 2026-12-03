@@ -4,6 +4,14 @@ The land asks for this machine's player through its own face, `ILandCrew` (`Land
 the deck stood on (a `Component`), whether it can board, what it looks at, its hands, weariness, sinking and what it
 carries; `LandCrew.Mine` is `Crews.Here`. `Sailor` is one; no land file names `Sailor`.
 
+The land is an assembly of its own, `Boat.Land` (R20), below the boats. It asks for the boats through its face,
+`LandFaces` (`LandFaces.cs`): `BoatsHere`, every boat as an `ILandBoat` (which `Boat` wears: its design, stowing, laying
+on the sea, the mast and the sail, its cargo, its tie), and `Boats.BellBrings()`, the dock's bell bringing an own raft;
+the game fills it before the first scene loads (`Play/LandFacesFilled.cs`). A boat held across frames is checked with
+`LandFaces.Gone`, not `== null`, so a destroyed boat reads as gone as it did. The boats' plain plans it uses
+(`BoatDesign`, `HullPlan`, `OwnRaftPlan`, `SailCloth`, `Grips`) are `Boat.BoatPlan`'s, below it. Its scene parts are in
+`Editor/Parts/`.
+
 ## The start: wrecked, the starting wind, the gust, washing up
 
 Code in `Assets/Boat/Scripts/Land/` (`Castaway`, `WashUp`) and `Sky`. The

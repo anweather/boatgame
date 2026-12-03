@@ -1,0 +1,14 @@
+{
+    "name": "Boat.Look",
+    "rootNamespace": "",
+    "references": ["Boat.World", "Boat.LandPlan", "Boat.Sky", "Boat.Analyzers"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

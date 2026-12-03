@@ -1,29 +1,6 @@
 # The reaches across tools/work/modules.txt that were in the code when R01 measured them: a line a file and what it reaches,
 # with its uses and the two modules. The lint fails a reach not listed here, or one used more times than its line holds (R20); one taken out of the code lowers the count
 # the lint prints. Moved only by the curator's commit (R01, D22). Made by node tools/work/modules.mjs --known.
-Scripts/Land/CanoeYard.cs type:Boat  4  land>boats
-Scripts/Land/CanoeYard.cs type:BoatDesign  2  land>boats
-Scripts/Land/CanoeYard.cs type:HullPlan  1  land>boats
-Scripts/Land/Castaway.cs type:Boat  10  land>boats
-Scripts/Land/Castaway.cs type:LashedAtStart  1  land>boats
-Scripts/Land/DockBell.cs type:OwnRafts  2  land>boats
-Scripts/Land/Loom.cs type:SailCloth  1  land>boats
-Scripts/Land/Loose.cs type:Boat  2  land>boats
-Scripts/Land/Loose.cs type:SailCloth  5  land>boats
-Scripts/Land/LooseGrips.cs type:Grips  1  land>boats
-Scripts/Land/LooseThings.cs type:Boat  26  land>boats
-Scripts/Land/LooseThings.cs type:BoatDesign  1  land>boats
-Scripts/Land/LooseThings.cs type:HullShape  3  land>boats
-Scripts/Land/LooseThings.cs type:SailCloth  5  land>boats
-Scripts/Land/SandPatch.cs type:Boat  3  land>boats
-Scripts/Land/Tow.cs type:Boat  1  land>boats
-Scripts/Land/Village.cs type:OwnRaftPlan  10  land>boats
-Scripts/Land/VillageMast.cs type:Boat  3  land>boats
-Scripts/Land/WashUp.cs type:Boat  1  land>boats
-Scripts/Life/Fish.cs type:Sailor  1  life>player
-Scripts/Look/BirdShape.cs type:BirdKind  4  look>life
-Scripts/Look/FishShape.cs type:FishKind  3  look>life
-Scripts/Look/Paint.cs type:DockDeck  2  look>land
 Scripts/Net/NetSession.cs type:FrameMeter  1  net>measure
 Scripts/Net/NetSession.cs type:HelmHud  1  net>menu
 Scripts/Net/NetSession.cs type:NetAshoreHandsTest  1  net>measure

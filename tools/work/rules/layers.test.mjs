@@ -8,7 +8,7 @@ import { readRows, layerOf, sorted, checksFor } from './layers.mjs';
 const kept = readRows(readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'layers.txt'), 'utf8'));
 
 test('a file takes its own row over its folder, and two layers where it names two', () => {
-  assert.deepEqual(layerOf('unity/Assets/Boat/Scripts/Look/RobotBody.cs', kept), ['near']);
+  assert.deepEqual(layerOf('unity/Assets/Boat/Scripts/Boats/BoatLevels.cs', kept), ['middle']);
   assert.deepEqual(layerOf('unity/Assets/Boat/Scripts/Look/PalmShape.cs', kept), ['middle']);
   assert.deepEqual(layerOf('unity/Assets/Boat/Shaders/Sea.shader', kept), ['near', 'far']);
   assert.deepEqual(layerOf('unity/Assets/Boat/Shaders/Sky.shader.meta', kept), ['sky']);

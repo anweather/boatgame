@@ -9,7 +9,6 @@
     <GameModuleFile Include="$(MSBuildThisFileDirectory)UnityMath/Color32.cs"            Module="world" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)UnityMath/Mathf.cs"              Module="world" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)UnityMath/Matrix4x4.cs"          Module="world" />
-    <GameModuleFile Include="$(MSBuildThisFileDirectory)UnityMath/Netcode.cs"            Module="world" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)UnityMath/Quaternion.cs"         Module="world" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)UnityMath/RuntimeInitialize.cs"  Module="world" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)UnityMath/Serialization.cs"      Module="world" />
@@ -272,14 +271,31 @@
     <GameModuleFile Include="$(Game)Sea/SurfShown.cs"                                    Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SwellBend.cs"                                    Module="sea" />
     <GameModuleFile Include="$(Game)Sea/Whirlpools.cs"                                   Module="sea" />
+    <GameModuleFile Include="$(Game)Look/BirdKind.cs"                                    Module="look" />
     <GameModuleFile Include="$(Game)Look/FallenPalms.cs"                                 Module="look" />
+    <GameModuleFile Include="$(Game)Look/FishKind.cs"                                    Module="look" />
     <GameModuleFile Include="$(Game)Look/ForestShapes.cs"                                Module="look" />
     <GameModuleFile Include="$(Game)Look/FrondPlan.cs"                                   Module="look" />
     <GameModuleFile Include="$(Game)Look/GrassPlan.cs"                                   Module="look" />
     <GameModuleFile Include="$(Game)Look/GroundPalette.cs"                               Module="look" />
+    <GameModuleFile Include="$(Game)Look/PlankStrips.cs"                                 Module="look" />
     <GameModuleFile Include="$(Game)Look/PlantShapes.cs"                                 Module="look" />
     <GameModuleFile Include="$(Game)Look/SwayPlan.cs"                                    Module="look" />
     <GameModuleFile Include="$(Game)Look/TreeLevels.cs"                                  Module="look" />
+    <GameModuleFile Include="$(MSBuildThisFileDirectory)World/CoreBody.cs"               Module="boatplan" />
+    <GameModuleFile Include="$(MSBuildThisFileDirectory)World/LashedBody.cs"             Module="boatplan" />
+    <GameModuleFile Include="$(Game)BoatPlan/BoatDesign.cs"                              Module="boatplan" />
+    <GameModuleFile Include="$(Game)BoatPlan/BoatWeight.cs"                              Module="boatplan" />
+    <GameModuleFile Include="$(Game)BoatPlan/Fin.cs"                                     Module="boatplan" />
+    <GameModuleFile Include="$(Game)BoatPlan/Grip.cs"                                    Module="boatplan" />
+    <GameModuleFile Include="$(Game)BoatPlan/Grips.cs"                                   Module="boatplan" />
+    <GameModuleFile Include="$(Game)BoatPlan/HullPlan.cs"                                Module="boatplan" />
+    <GameModuleFile Include="$(Game)BoatPlan/HullWater.cs"                               Module="boatplan" />
+    <GameModuleFile Include="$(Game)BoatPlan/IBody.cs"                                   Module="boatplan" />
+    <GameModuleFile Include="$(Game)BoatPlan/LashPlan.cs"                                Module="boatplan" />
+    <GameModuleFile Include="$(Game)BoatPlan/OwnRaftPlan.cs"                             Module="boatplan" />
+    <GameModuleFile Include="$(Game)BoatPlan/SailCloth.cs"                               Module="boatplan" />
+    <GameModuleFile Include="$(Game)BoatPlan/ShipPlan.cs"                                Module="boatplan" />
     <GameModuleFile Include="$(Game)Land/BuildingPatches.cs"                             Module="land" />
     <GameModuleFile Include="$(Game)Land/CanoeBuild.cs"                                  Module="land" />
     <GameModuleFile Include="$(Game)Land/DockDeck.cs"                                    Module="land" />
@@ -298,7 +314,7 @@
     <GameModuleFile Include="$(Game)Land/TubShape.cs"                                    Module="land" />
     <GameModuleFile Include="$(Game)Land/VillageLayout.cs"                               Module="land" />
     <GameModuleFile Include="$(Game)Land/VillageLevels.cs"                               Module="land" />
-    <GameModuleFile Include="$(Game)Life/BirdKind.cs"                                    Module="life" />
+    <GameModuleFile Include="$(Game)Life/BirdDoing.cs"                                   Module="life" />
     <GameModuleFile Include="$(Game)Life/CaughtFish.cs"                                  Module="life" />
     <GameModuleFile Include="$(Game)Life/Colony.cs"                                      Module="life" />
     <GameModuleFile Include="$(Game)Life/FishFight.cs"                                   Module="life" />
@@ -309,34 +325,22 @@
     <GameModuleFile Include="$(Game)Life/LineFish.cs"                                    Module="life" />
     <GameModuleFile Include="$(Game)Life/Shoal.cs"                                       Module="life" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/CoreBoat.cs"               Module="boats" />
-    <GameModuleFile Include="$(MSBuildThisFileDirectory)World/CoreBody.cs"               Module="boats" />
-    <GameModuleFile Include="$(MSBuildThisFileDirectory)World/LashedBody.cs"             Module="boats" />
     <GameModuleFile Include="$(Game)Boats/Anchor.cs"                                     Module="boats" />
     <GameModuleFile Include="$(Game)Boats/Berth.cs"                                      Module="boats" />
     <GameModuleFile Include="$(Game)Boats/Bilge.cs"                                      Module="boats" />
-    <GameModuleFile Include="$(Game)Boats/BoatDesign.cs"                                 Module="boats" />
     <GameModuleFile Include="$(Game)Boats/BoatFire.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/BoatLevels.cs"                                 Module="boats" />
     <GameModuleFile Include="$(Game)Boats/BoatPatches.cs"                                Module="boats" />
     <GameModuleFile Include="$(Game)Boats/BoatSane.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/BoatStep.cs"                                   Module="boats" />
-    <GameModuleFile Include="$(Game)Boats/BoatWeight.cs"                                 Module="boats" />
     <GameModuleFile Include="$(Game)Boats/CrewStub.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/CrewSums.cs"                                   Module="boats" />
-    <GameModuleFile Include="$(Game)Boats/Fin.cs"                                        Module="boats" />
-    <GameModuleFile Include="$(Game)Boats/Grip.cs"                                       Module="boats" />
-    <GameModuleFile Include="$(Game)Boats/Grips.cs"                                      Module="boats" />
     <GameModuleFile Include="$(Game)Boats/HeldPole.cs"                                   Module="boats" />
-    <GameModuleFile Include="$(Game)Boats/HullPlan.cs"                                   Module="boats" />
-    <GameModuleFile Include="$(Game)Boats/HullWater.cs"                                  Module="boats" />
-    <GameModuleFile Include="$(Game)Boats/IBody.cs"                                      Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ICrew.cs"                                      Module="boats" />
-    <GameModuleFile Include="$(Game)Boats/LashPlan.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/LineChafe.cs"                                  Module="boats" />
     <GameModuleFile Include="$(Game)Boats/MastLightning.cs"                              Module="boats" />
     <GameModuleFile Include="$(Game)Boats/Motor.cs"                                      Module="boats" />
     <GameModuleFile Include="$(Game)Boats/Oars.cs"                                       Module="boats" />
-    <GameModuleFile Include="$(Game)Boats/OwnRaftPlan.cs"                                Module="boats" />
     <GameModuleFile Include="$(Game)Boats/PegPlan.cs"                                    Module="boats" />
     <GameModuleFile Include="$(Game)Boats/Ramming.cs"                                    Module="boats" />
     <GameModuleFile Include="$(Game)Boats/RollWatch.cs"                                  Module="boats" />
@@ -346,7 +350,6 @@
     <GameModuleFile Include="$(Game)Boats/ShipMesh.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipOars.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipParts.cs"                                  Module="boats" />
-    <GameModuleFile Include="$(Game)Boats/ShipPlan.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipWalk.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/WheelOrders.cs"                                Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipClimb.cs"                                  Module="ship" />

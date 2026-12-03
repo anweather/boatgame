@@ -71,7 +71,7 @@ public class Castaway : MonoBehaviour
 
     IslandPlan plan;
     Quaternion siteTurn;
-    Boat raft;
+    ILandBoat raft;
     Transform[] laid;
     Transform parts, frame;
     float logThick = 0.4f, logLength = 4f, mastForward = 0.3f;
@@ -184,8 +184,8 @@ public class Castaway : MonoBehaviour
         if (sky == null || plan == null) return;
         home ??= IslandPlan.Home(seed);
         var inv = System.Globalization.CultureInfo.InvariantCulture;
-        float dock = raft != null ? (new Vector2(raft.transform.position.x, raft.transform.position.z) - home.DockHead).magnitude : -1f;
-        if (Breezing && Done && raft != null && !raft.Stowed && Keeper)
+        float dock = !LandFaces.Gone(raft) ? (new Vector2(raft.transform.position.x, raft.transform.position.z) - home.DockHead).magnitude : -1f;
+        if (Breezing && Done && !LandFaces.Gone(raft) && !raft.Stowed && Keeper)
         {
             string landed = Landed();
             if (landed != null)
@@ -206,18 +206,18 @@ public class Castaway : MonoBehaviour
             }
         }
         bool blowing = !double.IsNaN(GustStrikes) && GameClock.World < GustStrikes + Sky.GustHolds;
-        if (raft != null && blowing && !gustSaid && GameClock.World >= GustStrikes)
+        if (!LandFaces.Gone(raft) && blowing && !gustSaid && GameClock.World >= GustStrikes)
         {
             gustSaid = true;
             StruckFrom = dock;
-            Debug.Log(string.Format(inv, "GUST strikes at {0:0.00} s of the world's clock, the raft {1:0.0} m from the dock's head, the sail {2:0%} up", GameClock.World, dock, raft.Sail != null ? raft.Sail.set : 0f));
+            Debug.Log(string.Format(inv, "GUST strikes at {0:0.00} s of the world's clock, the raft {1:0.0} m from the dock's head, the sail {2:0%} up", GameClock.World, dock, raft.HasSail ? raft.SailSet : 0f));
         }
-        if (raft != null && Keeper && blowing && !GustSparesLowered && !gustTook && !raft.MastBroken && GameClock.World >= GustStrikes + Sky.GustRises)
+        if (!LandFaces.Gone(raft) && Keeper && blowing && !GustSparesLowered && !gustTook && !raft.MastBroken && GameClock.World >= GustStrikes + Sky.GustRises)
         {
             gustTook = true;
             raft.BreakMast();
         }
-        if (raft != null && raft.MastBroken != mastWas)
+        if (!LandFaces.Gone(raft) && raft.MastBroken != mastWas)
         {
             mastWas = raft.MastBroken;
             if (mastWas)
@@ -259,7 +259,7 @@ public class Castaway : MonoBehaviour
     {
         GustDue = false;
         GustStrikes = double.NaN;
-        if (raft == null || raft.remote) return;
+        if (LandFaces.Gone(raft) || raft.remote) return;
         if (raft.MastBroken) raft.StepMast();
         raft.Spare(true);
     }
@@ -292,12 +292,12 @@ public class Castaway : MonoBehaviour
     {
         // The boats of the sailing test: the raft is not built yet (it waits, unseen, where it will be);
         // the others are not in this game.
-        foreach (var b in Every<Boat>.All)
+        foreach (var b in LandFaces.BoatsHere)
         {
-            if (raft == null && b.IsTheRaft) raft = b;
-            else if (b.name != CanoeYard.CanoeName && !b.ownRaft && !b.stowedAtStart && b.LashedTo == null && !b.TryGetComponent(out LashedAtStart _)) b.gameObject.SetActive(false);
+            if (LandFaces.Gone(raft) && b.IsTheRaft) raft = b;
+            else if (b.name != CanoeYard.CanoeName && !b.ownRaft && !b.stowedAtStart && !b.Lashed && !b.LashedAtStart) b.gameObject.SetActive(false);
         }
-        if (raft != null)
+        if (!LandFaces.Gone(raft))
         {
             raft.Stow(true);
             raft.Spare(false);
@@ -333,10 +333,10 @@ public class Castaway : MonoBehaviour
         // The water's edge: back up the beach from the raft to ground half a metre above the sea.
         var edge = Site;
         for (int i = 0; i < 80 && plan.Height(new Vector2(edge.x, edge.z)) < 0.5f; i++) edge -= way * 0.5f;
-        float length = raft != null ? raft.design.length : 4f, thick = raft != null ? raft.design.beam / Logs : 0.4f;
+        float length = !LandFaces.Gone(raft) ? raft.design.length : 4f, thick = !LandFaces.Gone(raft) ? raft.design.beam / Logs : 0.4f;
         logThick = thick;
         logLength = length;
-        mastForward = raft != null ? raft.design.mastForward : 0.3f;
+        mastForward = !LandFaces.Gone(raft) ? raft.design.mastForward : 0.3f;
 
         // The logs: round the shore, where the sea left them (how far round from the raft's place, in
         // degrees: the first two near, the rest further, one most of the way round).
@@ -468,7 +468,7 @@ public class Castaway : MonoBehaviour
         LogsPlaced = Mathf.Max(LogsPlaced, logs);
         MastPlaced |= mast;
         // The host has jumped ahead: its crew goes with it, aboard the raft.
-        if (jumps != Jumps && Done && raft != null && LandCrew.Mine != null)
+        if (jumps != Jumps && Done && !LandFaces.Gone(raft) && LandCrew.Mine != null)
         {
             Jumps = jumps;
             following = true;
@@ -482,10 +482,10 @@ public class Castaway : MonoBehaviour
     bool following;
     float followFrom;
 
-    static Boat HostsBoat()
+    static ILandBoat HostsBoat()
     {
         foreach (var o in Crews.Shared)
-            if (Crews.Alive(o) && o.IsOwnedByServer && o.Deck != null) return o.Deck.GetComponentInParent<Boat>();
+            if (Crews.Alive(o) && o.IsOwnedByServer && o.Deck != null) return o.Deck.GetComponentInParent<ILandBoat>();
         return null;
     }
 
@@ -498,7 +498,7 @@ public class Castaway : MonoBehaviour
         if (s.Deck != boat)
         {
             s.Strand(s.transform.position, s.Yaw);
-            s.BoardAt(boat, boat == raft ? Beside() : boat.transform.TransformPoint(new Vector3(0f, 0f, -0.9f)));
+            s.BoardAt(boat.Deck, boat == raft ? Beside() : boat.transform.TransformPoint(new Vector3(0f, 0f, -0.9f)));
         }
         Debug.Log("NET WARPED with the host, aboard the " + boat.design.name);
     }
@@ -521,7 +521,7 @@ public class Castaway : MonoBehaviour
     {
         Done = false;
         parts.gameObject.SetActive(true);
-        if (raft == null) return;
+        if (LandFaces.Gone(raft)) return;
         if (s != null && s.Deck == raft) s.Strand(Camp, s.Yaw);
         if (raft.remote) return;
         raft.TakeInAnchors();
@@ -573,18 +573,18 @@ public class Castaway : MonoBehaviour
     /// <summary>(The keeper's.) The raft put somewhere at once (a load); its crew's machines jump it too, and they come along.</summary>
     public void Place(Vector3 at, Quaternion turned)
     {
-        if (raft == null || raft.remote || raft.Stowed) return;
+        if (LandFaces.Gone(raft) || raft.remote || raft.Stowed) return;
         Put(at, turned);
     }
 
-    public void Place(Boat b, Vector3 at, Quaternion turned)
+    public void Place(ILandBoat b, Vector3 at, Quaternion turned)
     {
-        if (b == null || b.remote || b.Stowed) return;
+        if (LandFaces.Gone(b) || b.remote || b.Stowed) return;
         Put(b, at, turned);
     }
 
     /// <summary>Whether the ways past the beginning can be taken here (begun, the island under you, and the raft this machine's to move).</summary>
-    public bool CanSkip => Begun && !Waiting && parts != null && raft != null && !raft.remote && LandCrew.Mine != null;
+    public bool CanSkip => Begun && !Waiting && parts != null && !LandFaces.Gone(raft) && !raft.remote && LandCrew.Mine != null;
     /// <summary>How many times the raft has been jumped somewhere (the crew of a session follows it each time).</summary>
     public int Jumps { get; private set; }
     /// <summary>The storm has been called up (the third jump), and its weather is forced.</summary>
@@ -604,7 +604,7 @@ public class Castaway : MonoBehaviour
         if (!CanSkip) return;
         FinishRaft();
         var s = LandCrew.Mine;
-        if (s.Deck != raft) s.BoardAt(raft, raft.transform.position);
+        if (s.Deck != raft) s.BoardAt(raft.Deck, raft.transform.position);
     }
 
     void FinishRaft()
@@ -887,7 +887,7 @@ public class Castaway : MonoBehaviour
     // The raft somewhere else at once, still, its sail down and its anchor aboard; the crew's machines jump it too.
     void Put(Vector3 at, Quaternion turned) => Put(raft, at, turned);
 
-    void Put(Boat b, Vector3 at, Quaternion turned)
+    void Put(ILandBoat b, Vector3 at, Quaternion turned)
     {
         b.TakeInAnchors();
         b.ShowTie(null, 0f);
@@ -904,7 +904,7 @@ public class Castaway : MonoBehaviour
 
     void PutOnSea(Vector3 at, Quaternion turned) => PutOnSea(raft, at, turned);
 
-    void PutOnSea(Boat b, Vector3 at, Quaternion turned)
+    void PutOnSea(ILandBoat b, Vector3 at, Quaternion turned)
     {
         var sea = Sea.Instance;
         var floating = b.Floating(sea, at);
@@ -912,17 +912,17 @@ public class Castaway : MonoBehaviour
         b.LayOnSeaAgain();
     }
 
-    public static Boat TheCrossingsBoat(Boat raft)
+    public static ILandBoat TheCrossingsBoat(ILandBoat raft)
     {
         var canoe = CanoeYard.Instance != null ? CanoeYard.Instance.LaunchNow() : null;
-        return canoe != null ? canoe : raft;
+        return !LandFaces.Gone(canoe) ? canoe : raft;
     }
 
-    void PutAboard(Boat b, Vector3 at, Quaternion turned)
+    void PutAboard(ILandBoat b, Vector3 at, Quaternion turned)
     {
         PutOnSea(b, at, turned);
         var s = LandCrew.Mine;
-        if (s != null && s.Deck != b) s.BoardAt(b, b.transform.position);
+        if (s != null && s.Deck != b) s.BoardAt(b.Deck, b.transform.position);
     }
 
     void Update()
@@ -974,16 +974,16 @@ public class Castaway : MonoBehaviour
         s.Carrying = 0;
         s.LooseAt = null;
         parts.gameObject.SetActive(false);
-        if (raft == null) return;
+        if (LandFaces.Gone(raft)) return;
         if (!raft.remote)
         {
             raft.transform.SetPositionAndRotation(Site + Vector3.up * 0.15f, siteTurn);
             raft.Stow(false);
-            if (raft.Sail != null) raft.Sail.set = 0f;
+            if (raft.HasSail) raft.SailSet = 0f;
             Wake.Splash(Site, 1.5f, 0.3f);
         }
         // (One who joins a crew whose raft is long built and gone comes aboard it, not onto an empty beach.)
         else if ((raft.transform.position - s.transform.position).magnitude > 40f && !s.Aboard)
-            s.BoardAt(raft, Beside());
+            s.BoardAt(raft.Deck, Beside());
     }
 }

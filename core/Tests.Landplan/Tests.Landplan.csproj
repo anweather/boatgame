@@ -4,6 +4,7 @@
   </PropertyGroup>
   <Import Project="../Tests.props" />
   <ItemGroup>
+    <BoatModule Include="boatplan" Why="player's QuickRun.cs uses CoreBody.cs" />
     <BoatModule Include="landplan;world" />
     <BoatModule Include="islandmaker" Why="the test file MadeIslandsBackgroundTests.cs uses MadeIslands.cs" />
     <BoatModule Include="far" Why="the test file MadeIslandsOutlineSeenTests.cs uses ForestFar.cs" />

@@ -32,7 +32,7 @@ public static class Paint
     /// <summary>One piece of wood, no seams: a dugout, an oar, a spar.</summary>
     public static Texture2D DockPlanks() => Make("Dock planks", Size, Size * 2, (u, v) =>
     {
-        float across = v * DockDeck.Strips;
+        float across = v * PlankStrips.Count;
         int plank = Mathf.FloorToInt(across);
         float inPlank = across - plank;
         float shift = plank * 0.37f;
@@ -57,7 +57,7 @@ public static class Paint
 
     public static Texture2D HullPlanks() => Make("Hull planks", Size, Size * 2, (u, v) =>
     {
-        float across = v * DockDeck.Strips;
+        float across = v * PlankStrips.Count;
         int plank = Mathf.FloorToInt(across);
         float inPlank = across - plank;
         float shift = plank * 0.37f;

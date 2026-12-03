@@ -537,7 +537,7 @@ public class CityBuildingsTests
     {
         var faults = new List<string>();
         var needs = KitRecipe.ShipNeeds;
-        Assert.AreEqual(new Vector3(ShipPlan.Beam, ShipPlan.Depth + ShipPlan.KeelDepth + ShipPlan.Rail, ShipPlan.Length), needs, "the ship's room is her beam, her hull's height with its keel and rail, and her length");
+        Assert.AreEqual(new Vector3(ShipPlan.Breadth, ShipPlan.Depth + ShipPlan.KeelDepth + ShipPlan.Rail, ShipPlan.Length), needs, "the ship's room is her beam, her hull's height with its keel and rail, and her length");
         foreach (var (city, r) in Yards(faults))
         {
             string what = $"{city} {r.type} {r.frontage:0.0}x{r.depth:0.0}";

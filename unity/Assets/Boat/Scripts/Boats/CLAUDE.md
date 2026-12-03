@@ -4,6 +4,10 @@ Code in `Assets/Boat/Scripts/Boats/`. Boats are boat stats sailed by one
 model (D4, `docs/design/adr/0004-boats-are-designs-sailed-by-one-model.md`) and made
 of parts (D9, `docs/design/adr/0009-boats-are-made-of-parts.md`).
 
+The boats' plain plans (`BoatDesign`, `HullPlan`, `HullShape`, `HullWater`, `Fin`, `BoatWeight`, `ShipPlan`, `LashPlan`,
+`OwnRaftPlan`, `Grip`, `Grips`, `SailCloth`, `ISharedBoat`) are in `Scripts/BoatPlan/`, an assembly of their own below the land
+(`Boat.BoatPlan`, R20). `Boat` wears the land's face (`ILandBoat`, `Scripts/Land/LandFaces.cs`).
+
 ## The crew's face (R10, D22)
 
 The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `Hurry`, `Rest`, `ThirdPerson`,

@@ -144,7 +144,7 @@ public class VillageMast : MonoBehaviour
     {
         if (State == 1) return false;
         var boat = BrokenNear(near, 8f);
-        if (boat == null)
+        if (LandFaces.Gone(boat))
         {
             DropAt(transform.position, transform.rotation);
             return false;
@@ -211,11 +211,11 @@ public class VillageMast : MonoBehaviour
         return plan != null && plan.Height(xz) >= Strewn.AboveSea;
     }
 
-    static Boat BrokenNear(Vector3 at, float within)
+    static ILandBoat BrokenNear(Vector3 at, float within)
     {
-        Boat best = null;
+        ILandBoat best = null;
         float d = within;
-        foreach (var b in Every<Boat>.All)
+        foreach (var b in LandFaces.BoatsHere)
         {
             if (b.Stowed || !b.MastBroken) continue;
             float far = (b.MastFoot - at).magnitude;
@@ -287,7 +287,7 @@ public class VillageMast : MonoBehaviour
             Carry(cam.transform.position, cam.transform.eulerAngles.y);
             s.Carrying = 2;
             var boat = BrokenNear(cam.transform.position, s.ArmsReach + 4f);
-            bool fits = boat != null && Vector3.Angle(cam.transform.forward, boat.MastFoot - cam.transform.position) < 30f;
+            bool fits = !LandFaces.Gone(boat) && Vector3.Angle(cam.transform.forward, boat.MastFoot - cam.transform.position) < 30f;
             if (fits)
             {
                 s.LooseAt = boat.MastFoot;

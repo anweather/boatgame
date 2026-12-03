@@ -53,9 +53,10 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     readonly NetworkVariable<double> canoeLogsAt = new(double.NaN);
     readonly NetworkVariable<double> canoeLumpsAt = new(double.NaN);
 
-    NetworkList<LooseShared> loose;
+    NetworkList<ForceNetworkSerializeByMemcpy<LooseShared>> loose;
     NetworkList<ForceNetworkSerializeByMemcpy<FlaxPull>> pulls;
-    NetworkList<HeapShared> heaps;
+    NetworkList<ForceNetworkSerializeByMemcpy<HeapShared>> heaps;
+    System.Func<int, HeapShared> heapAt;
     int heapsShared = -1;
     readonly System.Collections.Generic.HashSet<int> listed = new();
 
@@ -65,9 +66,10 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     {
         Instance = this;
         Shared.Send = this;
-        loose = new NetworkList<LooseShared>();
+        loose = new NetworkList<ForceNetworkSerializeByMemcpy<LooseShared>>();
         pulls = new NetworkList<ForceNetworkSerializeByMemcpy<FlaxPull>>();
-        heaps = new NetworkList<HeapShared>();
+        heaps = new NetworkList<ForceNetworkSerializeByMemcpy<HeapShared>>();
+        heapAt = i => heaps[i].Value;
     }
 
     public bool Joined => IsSpawned;
@@ -315,7 +317,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
         if (castles == null || castles.Book.Version == heapsShared) return;
         heapsShared = castles.Book.Version;
         heaps.Clear();
-        foreach (var h in castles.Book.heaps) heaps.Add(HeapShared.Of(h));
+        foreach (var h in castles.Book.heaps) heaps.Add(new ForceNetworkSerializeByMemcpy<HeapShared>(HeapShared.Of(h)));
     }
 
     [Rpc(SendTo.Server)]
@@ -367,20 +369,20 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
         if (things == null) return;
         int n = things.All.Count;
         bool same = loose.Count == n;
-        for (int i = 0; same && i < n; i++) same = things.All[i] != null && loose[i].id == things.All[i].Id;
+        for (int i = 0; same && i < n; i++) same = things.All[i] != null && loose[i].Value.id == things.All[i].Id;
         if (!same)
         {
             loose.Clear();
-            foreach (var x in things.All) if (x != null) loose.Add(things.ShareOf(x));
+            foreach (var x in things.All) if (x != null) loose.Add(new ForceNetworkSerializeByMemcpy<LooseShared>(things.ShareOf(x)));
         }
         else
             for (int i = 0; i < n; i++)
             {
                 var now = things.ShareOf(things.All[i]);
-                var was = loose[i];
+                var was = loose[i].Value;
                 if (now.state != was.state || now.who != was.who || now.hand != was.hand || now.slot != was.slot || now.on != was.on
                     || (now.at - was.at).sqrMagnitude > 0.0009f || Quaternion.Angle(now.turn, was.turn) > 1.5f
-                    || Mathf.Abs(now.flame - was.flame) > 0.02f || (now.flame > 0f) != (was.flame > 0f)) loose[i] = now;
+                    || Mathf.Abs(now.flame - was.flame) > 0.02f || (now.flame > 0f) != (was.flame > 0f)) loose[i] = new ForceNetworkSerializeByMemcpy<LooseShared>(now);
             }
         bool pulled = pulls.Count == Flax.Pulls.Count;
         for (int i = 0; pulled && i < pulls.Count; i++) pulled = pulls[i].Value.Equals(Flax.Pulls[i]);
@@ -396,8 +398,8 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
         listed.Clear();
         for (int i = 0; i < loose.Count; i++)
         {
-            listed.Add(loose[i].id);
-            things.Follow(loose[i]);
+            listed.Add(loose[i].Value.id);
+            things.Follow(loose[i].Value);
         }
         things.FollowGone(listed);
         bool pulled = pulls.Count == Flax.Pulls.Count;
@@ -482,7 +484,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
 
         if (cast != null && (raftParts.Value & 512) != 0) cast.Follow(raftParts.Value & 255, (raftParts.Value & 256) != 0, (raftParts.Value >> 10) & 0xFF);
         FollowLoose();
-        if (Sandcastles.Instance != null) Sandcastles.Instance.Follow(heaps);
+        if (Sandcastles.Instance != null) Sandcastles.Instance.Follow(heaps.Count, heapAt);
         if (Loom.Instance != null) Loom.Instance.Follow(loomSince.Value, loomWoven.Value);
         if (CanoeYard.Instance != null) CanoeYard.Instance.Follow(canoeHave.Value & 15, canoeHave.Value >> 4, canoeLogsAt.Value, canoeLumpsAt.Value);
         // A crew member's machine: the host's time and weather. (It doesn't hurry time itself: it follows.)

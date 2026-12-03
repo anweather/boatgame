@@ -50,7 +50,7 @@ public class WashUp : MonoBehaviour
     public static float NearestBoat(Vector3 at)
     {
         float best = float.MaxValue;
-        foreach (var b in Every<Boat>.All)
+        foreach (var b in LandFaces.BoatsHere)
         {
             if (b.Stowed || !b.isActiveAndEnabled) continue;
             var d = b.transform.position - at;

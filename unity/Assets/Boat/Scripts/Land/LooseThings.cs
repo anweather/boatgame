@@ -1,9 +1,8 @@
 using System.Collections.Generic;
-using Unity.Netcode;
 using UnityEngine;
 
 // The keeper of the loose things (GLOSSARY: loose thing): the raft's logs and mast while it is being built (Castaway registers them and lays them), and bundles of flax and rolled sails anywhere. It finds the one looked at, takes it in a hand (a part of the raft in both, a bundle or a rolled sail in one), carries it, and lets it go: a part falls, or is laid at the raft's frame; a bundle or a sail falls, or lies on the deck it is let go over and rides with that boat (Boat.Cargo, weighed where it lies); a bundle hangs on the village's rack; a sail let go at a mast is fitted to it (Boat.Fit), the sail it had left rolled on the deck; a torch stands in its place on the dock's head or the rack by the fire, or in the ground, or upright on a deck, and burns by Torches' rules (B83); a mould let go looking at a mound stamps a castle on it and lies beside it (B99, Sandcastles). In a session the host keeps every thing and the others follow it (Net/NetWorld: LooseShared), each machine drawing a held thing in front of its holder. Castaway ticks it each frame. Each thing fades to nothing at a line set by its size (F51, SmallLevels.LineOf, SmallStandIns), aboard a boat too, apart from the boat's own stand-ins.
-public struct LooseShared : INetworkSerializeByMemcpy, System.IEquatable<LooseShared>
+public struct LooseShared : System.IEquatable<LooseShared>
 {
     public int id, kind, state, who, hand, slot;
     public ulong on;
@@ -254,9 +253,9 @@ public class LooseThings : MonoBehaviour
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "TIMBER {0} let go at {1} by player {2} at {3:0.0} s of the world's clock", x.Id, Said(x.transform.position), who, GameClock.World));
     }
 
-    public void TowBy(Loose x, Boat boat)
+    public void TowBy(Loose x, ILandBoat boat)
     {
-        if (x == null || !x.IsTimber || boat == null || x.State != LooseState.Free) return;
+        if (x == null || !x.IsTimber || LandFaces.Gone(boat) || x.State != LooseState.Free) return;
         x.State = LooseState.Towed;
         x.Moved = true;
         x.Slot = -1;
@@ -273,14 +272,14 @@ public class LooseThings : MonoBehaviour
         if (x.TryGetComponent(out Tow tow)) Destroy(tow);
     }
 
-    static Boat SpawnedBoat(ulong id)
+    static ILandBoat SpawnedBoat(ulong id)
     {
-        foreach (var b in Every<Boat>.All)
-            if (b != null && b.Shared is { IsSpawned: true } s && s.Id == id) return b;
+        foreach (var b in LandFaces.BoatsHere)
+            if (!LandFaces.Gone(b) && b.Shared is { IsSpawned: true } s && s.Id == id) return b;
         return null;
     }
 
-    public static Boat TowedBy(Loose x) => x != null && x.State == LooseState.Towed && x.TryGetComponent(out Tow tow) ? tow.Boat : null;
+    public static ILandBoat TowedBy(Loose x) => x != null && x.State == LooseState.Towed && x.TryGetComponent(out Tow tow) ? tow.Boat : null;
 
     bool HolderAt(int who, Camera cam, out Vector3 hands)
     {
@@ -425,7 +424,7 @@ public class LooseThings : MonoBehaviour
         Shared.Send.Haul(x.Id, false, x.transform.position);
     }
 
-    void Tie(Loose x, Boat boat, bool keeper)
+    void Tie(Loose x, ILandBoat boat, bool keeper)
     {
         if (keeper)
         {
@@ -466,7 +465,7 @@ public class LooseThings : MonoBehaviour
                     if (s.HandClosed) TakeTimber(s, looked, keeper);
                 }
             }
-            else if (s.Aboard && s.Deck is Boat aboard && aboard != null && !aboard.Stowed)
+            else if (s.Aboard && s.Deck is ILandBoat aboard && !LandFaces.Gone(aboard) && !aboard.Stowed)
             {
                 var looked = TimberLooked(cam.transform, s.ArmsReach + Haul.TiesWithin, out var point);
                 if (looked != null && looked.State == LooseState.Free)
@@ -687,7 +686,7 @@ public class LooseThings : MonoBehaviour
         return x;
     }
 
-    public void Fit(Loose x, Boat boat)
+    public void Fit(Loose x, ILandBoat boat)
     {
         if (x == null || !x.IsSail || x.State == LooseState.Used) return;
         if (!Fits(boat, x.Cloth))
@@ -700,16 +699,16 @@ public class LooseThings : MonoBehaviour
         Remove(x);
         var old = MakeSail(Loose.RolledSail(was), nextId++, boat.transform.position, boat.transform.rotation);
         PutAboard(old, boat, Inside(boat.design, new Vector3(HullShape.HalfWidth(boat.design, 0f) * 0.45f, boat.Floor + RolledSailThick * 0.45f, boat.design.mastForward - 0.9f)), Quaternion.identity);
-        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SAIL the {0} fitted to the {1} ({2:0.0} m2) at {3:0.0} s of the world's clock; the {4} rolled on its deck, thing {5}", boat.Cloth == SailCloth.Woven ? "woven sail" : "old sail", boat.design.name, boat.Sail.area, GameClock.World, was == SailCloth.Woven ? "woven sail" : "old sail", old.Id));
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SAIL the {0} fitted to the {1} ({2:0.0} m2) at {3:0.0} s of the world's clock; the {4} rolled on its deck, thing {5}", boat.Cloth == SailCloth.Woven ? "woven sail" : "old sail", boat.design.name, boat.SailArea, GameClock.World, was == SailCloth.Woven ? "woven sail" : "old sail", old.Id));
     }
 
-    public static bool Fits(Boat boat, SailCloth cloth) => boat != null && !boat.Stowed && !boat.MastBroken && boat.design.sailArea > 0f && boat.design.squareSail && boat.Cloth != cloth;
+    public static bool Fits(ILandBoat boat, SailCloth cloth) => !LandFaces.Gone(boat) && !boat.Stowed && !boat.MastBroken && boat.design.sailArea > 0f && boat.design.squareSail && boat.Cloth != cloth;
 
     public void Remove(Loose x)
     {
         if (x == null) return;
         for (int h = 0; h < 2; h++) if (mine[h] == x) mine[h] = null;
-        if (x.On != null) x.On.Cargo.Remove(x);
+        if (!LandFaces.Gone(x.On)) x.On.Cargo.Remove(x);
         All.Remove(x);
         Destroy(x.gameObject);
     }
@@ -747,9 +746,9 @@ public class LooseThings : MonoBehaviour
         x.Body.angularVelocity = Vector3.zero;
     }
 
-    public void PutAboard(Loose x, Boat boat, Vector3 local, Quaternion turn)
+    public void PutAboard(Loose x, ILandBoat boat, Vector3 local, Quaternion turn)
     {
-        if (x == null || boat == null || x.State == LooseState.Used) return;
+        if (x == null || LandFaces.Gone(boat) || x.State == LooseState.Used) return;
         if (x.On != boat) OffBoat(x);
         x.State = LooseState.Aboard;
         x.Moved = true;
@@ -926,7 +925,7 @@ public class LooseThings : MonoBehaviour
 
     void OffBoat(Loose x)
     {
-        if (x.On == null) return;
+        if (LandFaces.Gone(x.On)) return;
         x.On.Cargo.Remove(x);
         x.On = null;
         x.transform.SetParent(null, true);
@@ -953,11 +952,11 @@ public class LooseThings : MonoBehaviour
         return -1;
     }
 
-    public int Count(LooseKind kind, LooseState state, Boat on = null)
+    public int Count(LooseKind kind, LooseState state, ILandBoat on = null)
     {
         int n = 0;
         foreach (var x in All)
-            if (x != null && x.Kind == kind && x.State == state && (on == null || x.On == on)) n++;
+            if (x != null && x.Kind == kind && x.State == state && (LandFaces.Gone(on) || x.On == on)) n++;
         return n;
     }
 
@@ -1259,7 +1258,7 @@ public class LooseThings : MonoBehaviour
     struct Put
     {
         public Goes goes;
-        public Boat boat;
+        public ILandBoat boat;
         public Vector3 local, at;
         public Quaternion turn;
         public int slot;
@@ -1294,26 +1293,26 @@ public class LooseThings : MonoBehaviour
         }
         int n = Physics.RaycastNonAlloc(eye.position, eye.forward, hits, s.ArmsReach + 1.5f, ~0, QueryTriggerInteraction.Ignore);
         float nearest = float.MaxValue;
-        Boat deck = null;
+        ILandBoat deck = null;
         var point = Vector3.zero;
         var normal = Vector3.zero;
         for (int i = 0; i < n; i++)
         {
             if (hits[i].distance >= nearest || hits[i].collider.GetComponent<Loose>() != null) continue;
-            var b = hits[i].collider.GetComponentInParent<Boat>();
+            var b = hits[i].collider.GetComponentInParent<ILandBoat>();
             nearest = hits[i].distance;
-            deck = b != null && !b.Stowed ? b : null;
+            deck = !LandFaces.Gone(b) && !b.Stowed ? b : null;
             point = hits[i].point;
             normal = hits[i].normal;
         }
         var flat = Quaternion.Euler(0f, eye.eulerAngles.y, 0f);
         var toss = eye.position + eye.forward * Mathf.Clamp(Mathf.Min(TossedTo, nearest - 0.15f), 0.3f, TossedTo);
-        if (deck == null && s.Deck is Boat on && on != null && OnDeck(on, toss))
+        if (LandFaces.Gone(deck) && s.Deck is ILandBoat on && !LandFaces.Gone(on) && OnDeck(on, toss))
         {
             deck = on;
             point = toss;
         }
-        if (deck != null)
+        if (!LandFaces.Gone(deck))
         {
             var local = deck.transform.InverseTransformPoint(point);
             local.y = deck.Floor + (x.IsTorch ? Torches.Length * 0.5f - Torches.SunkIn : Flax.BundleThick * 0.45f);
@@ -1388,11 +1387,11 @@ public class LooseThings : MonoBehaviour
         return best;
     }
 
-    static Boat MastLooked(ILandCrew s, Transform eye, SailCloth cloth)
+    static ILandBoat MastLooked(ILandCrew s, Transform eye, SailCloth cloth)
     {
-        Boat best = null;
+        ILandBoat best = null;
         float angle = 30f;
-        foreach (var b in Every<Boat>.All)
+        foreach (var b in LandFaces.BoatsHere)
         {
             if (!Fits(b, cloth)) continue;
             var to = b.MastFoot - eye.position;
@@ -1406,7 +1405,7 @@ public class LooseThings : MonoBehaviour
         return best;
     }
 
-    static bool OnDeck(Boat b, Vector3 world)
+    static bool OnDeck(ILandBoat b, Vector3 world)
     {
         var local = b.transform.InverseTransformPoint(world);
         float half = HullShape.HalfWidth(b.design, Mathf.Clamp(local.z, -b.design.length * 0.42f, b.design.length * 0.42f)) * (b.design.awash ? 0.9f : 0.6f);
@@ -1624,7 +1623,7 @@ public class LooseThings : MonoBehaviour
 
     public LooseShared ShareOf(Loose x)
     {
-        bool aboard = x.State == LooseState.Aboard && x.On != null;
+        bool aboard = x.State == LooseState.Aboard && !LandFaces.Gone(x.On);
         ulong on = 0;
         if (aboard && x.On.Shared is { IsSpawned: true } net) on = net.Id + 1;
         var towing = TowedBy(x);
@@ -1676,7 +1675,7 @@ public class LooseThings : MonoBehaviour
         if (state == LooseState.Aboard)
         {
             var boat = sh.on > 0 ? SpawnedBoat(sh.on - 1) : null;
-            if (boat == null) return;
+            if (LandFaces.Gone(boat)) return;
             if (x.On != boat)
             {
                 OffBoat(x);
@@ -1732,7 +1731,7 @@ public class LooseThings : MonoBehaviour
         {
             var boat = sh.on > 0 ? SpawnedBoat(sh.on - 1) : null;
             var tow = x.GetComponent<Tow>();
-            if (boat != null && (tow == null || tow.Boat != boat))
+            if (!LandFaces.Gone(boat) && (tow == null || tow.Boat != boat))
             {
                 if (tow == null) tow = x.gameObject.AddComponent<Tow>();
                 tow.Tie(boat, NearEnd(x, boat.transform.TransformPoint(new Vector3(0f, 0f, -boat.design.length * 0.5f))));
@@ -1745,15 +1744,15 @@ public class LooseThings : MonoBehaviour
         x.transform.SetPositionAndRotation(Vector3.Lerp(x.transform.position, sh.at, k), Quaternion.Slerp(x.transform.rotation, sh.turn, k));
     }
 
-    public List<LooseSaved> Save(Boat raft, System.Func<Boat, string> keyOf = null)
+    public List<LooseSaved> Save(ILandBoat raft, System.Func<ILandBoat, string> keyOf = null)
     {
         var saved = new List<LooseSaved>();
         foreach (var x in All)
         {
             if (x == null || !(x.OneHanded || x.IsTimber)) continue;
-            string boat = x.State == LooseState.Aboard && x.On != null && x.On != raft && keyOf != null ? keyOf(x.On) : null;
-            bool aboard = x.State == LooseState.Aboard && x.On != null && (x.On == raft || !string.IsNullOrEmpty(boat));
-            bool towed = raft != null && TowedBy(x) == raft;
+            string boat = x.State == LooseState.Aboard && !LandFaces.Gone(x.On) && x.On != raft && keyOf != null ? keyOf(x.On) : null;
+            bool aboard = x.State == LooseState.Aboard && !LandFaces.Gone(x.On) && (x.On == raft || !string.IsNullOrEmpty(boat));
+            bool towed = !LandFaces.Gone(raft) && TowedBy(x) == raft;
             var state = aboard ? LooseState.Aboard : towed ? LooseState.Towed : x.State == LooseState.Hung || x.State == LooseState.Stood ? x.State : LooseState.Free;
             saved.Add(new LooseSaved
             {
@@ -1766,9 +1765,9 @@ public class LooseThings : MonoBehaviour
         return saved;
     }
 
-    static Boat AboardOf(LooseSaved s, Boat raft, System.Func<string, Boat> boatOf) => string.IsNullOrEmpty(s.boat) ? raft : boatOf?.Invoke(s.boat);
+    static ILandBoat AboardOf(LooseSaved s, ILandBoat raft, System.Func<string, ILandBoat> boatOf) => string.IsNullOrEmpty(s.boat) ? raft : boatOf?.Invoke(s.boat);
 
-    public void Load(List<LooseSaved> saved, List<FlaxPull> pulls, Boat raft, bool torchesSaved = true, bool mouldsSaved = true, bool timberSaved = true, System.Func<string, Boat> boatOf = null)
+    public void Load(List<LooseSaved> saved, List<FlaxPull> pulls, ILandBoat raft, bool torchesSaved = true, bool mouldsSaved = true, bool timberSaved = true, System.Func<string, ILandBoat> boatOf = null)
     {
         if (!Keeper) return;
         hauling = null;
@@ -1787,9 +1786,9 @@ public class LooseThings : MonoBehaviour
             if (s.state == (int)LooseState.Towed && x.IsTimber)
             {
                 DropAt(x, s.at, s.turn, Vector3.zero);
-                if (raft != null) TowBy(x, raft);
+                if (!LandFaces.Gone(raft)) TowBy(x, raft);
             }
-            else if (s.state == (int)LooseState.Aboard && AboardOf(s, raft, boatOf) is Boat on) PutAboard(x, on, s.at, s.turn);
+            else if (s.state == (int)LooseState.Aboard && AboardOf(s, raft, boatOf) is ILandBoat on) PutAboard(x, on, s.at, s.turn);
             else if (s.state == (int)LooseState.Stood && x.IsTorch)
             {
                 Stand(x, s.slot, s.at, s.turn);

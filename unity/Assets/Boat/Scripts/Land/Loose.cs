@@ -10,7 +10,7 @@ public class Loose : MonoBehaviour
     public LooseState State { get; set; }
     public int Who { get; set; }
     public int Hand { get; set; } = -1;
-    public Boat On { get; set; }
+    public ILandBoat On { get; set; }
     public int Slot { get; set; } = -1;
     public Rigidbody Body { get; set; }
     public Collider Solid { get; set; }
@@ -53,8 +53,8 @@ public class Loose : MonoBehaviour
     void Landed(Collision hit)
     {
         if (!OneHanded || State != LooseState.Free || LooseThings.Instance == null || !LooseThings.Keeper) return;
-        var boat = hit.collider.GetComponentInParent<Boat>();
-        if (boat == null || boat.Stowed) return;
+        var boat = hit.collider.GetComponentInParent<ILandBoat>();
+        if (LandFaces.Gone(boat) || boat.Stowed) return;
         for (int i = 0; i < hit.contactCount; i++)
             if (hit.GetContact(i).normal.y > 0.5f)
             {

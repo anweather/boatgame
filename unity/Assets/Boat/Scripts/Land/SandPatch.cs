@@ -42,7 +42,7 @@ public class SandPatch : MonoBehaviour
     List<SandPatchPlan.Stamp> stamps;
     Dictionary<int, float> heaps;
     List<int> heapsGone;
-    System.Collections.Generic.List<Boat> boats = new();
+    System.Collections.Generic.IReadOnlyList<ILandBoat> boats = new System.Collections.Generic.List<ILandBoat>();
     List<Collider> colliders;
     float boatsAt = -1f;
     int lastPrint = -1;
@@ -77,7 +77,7 @@ public class SandPatch : MonoBehaviour
         stamps = new List<SandPatchPlan.Stamp>();
         heaps = new Dictionary<int, float>();
         heapsGone = new List<int>();
-        boats = new();
+        boats = new List<ILandBoat>();
         colliders = new List<Collider>();
         lastPrint = -1;
         boatsAt = -1f;
@@ -456,13 +456,13 @@ public class SandPatch : MonoBehaviour
         if (clock >= boatsAt)
         {
             boatsAt = clock + 2f;
-            boats = Every<Boat>.All;
+            boats = LandFaces.BoatsHere;
         }
         var isles = Islands.Instance;
         if (isles == null) return;
         foreach (var b in boats)
         {
-            if (b == null || !b.isActiveAndEnabled || b.design == null || b.Stowed) continue;
+            if (LandFaces.Gone(b) || !b.isActiveAndEnabled || b.design == null || b.Stowed) continue;
             var t = b.transform;
             var middle = new Vector2(t.position.x, t.position.z);
             if (!Inside(middle, b.design.length)) continue;
@@ -482,7 +482,7 @@ public class SandPatch : MonoBehaviour
         }
     }
 
-    float KeelDepth(Boat b)
+    float KeelDepth(ILandBoat b)
     {
         float low = float.MaxValue;
         b.GetComponentsInChildren(colliders);

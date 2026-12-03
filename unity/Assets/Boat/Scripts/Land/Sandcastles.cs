@@ -1,10 +1,9 @@
 using System.Collections.Generic;
-using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.Rendering;
 
 // Sandcastles (B99, GLOSSARY: mound, sandcastle): on a beach, an empty hand held down looking at the sand within reach scoops a mound there a scoop at a time; a mould let go looking at a mound tall enough, or at soft sand heaped as high by hand (SandPatch.PeakNear), stamps a castle on it (LooseThings, Moulds); a player's feet in a castle knock it down to its mound; the sea standing on a heap knocks its castle down and wears the mound away; a castle's foot follows the soft sand under it down (SandPatch.SandUnder) and it slumps past half its tower (L19). The host keeps them (SandcastleBook) and shares them (Net/NetWorld: heaps, ScoopRpc, StampRpc); every machine draws them as one mesh of damp sand. Not saved.
-public struct HeapShared : INetworkSerializeByMemcpy, System.IEquatable<HeapShared>
+public struct HeapShared : System.IEquatable<HeapShared>
 {
     public int id;
     public Vector3 at;
@@ -313,13 +312,13 @@ public class Sandcastles : MonoBehaviour
 
     public Vector2 Under(int id) => under.TryGetValue(id, out var u) ? u : new Vector2(float.NaN, float.NaN);
 
-    public void Follow(NetworkList<HeapShared> shared)
+    public void Follow(int count, System.Func<int, HeapShared> shared)
     {
-        bool same = shared.Count == Book.heaps.Count;
-        for (int i = 0; same && i < shared.Count; i++) same = shared[i].Equals(HeapShared.Of(Book.heaps[i]));
+        bool same = count == Book.heaps.Count;
+        for (int i = 0; same && i < count; i++) same = shared(i).Equals(HeapShared.Of(Book.heaps[i]));
         if (same) return;
         following.Clear();
-        foreach (var h in shared) following.Add(h.Heap);
+        for (int i = 0; i < count; i++) following.Add(shared(i).Heap);
         Book.Follow(following);
     }
 

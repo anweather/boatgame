@@ -37,6 +37,6 @@ public class HullWindTests
             TestContext.Out?.WriteLine($"{d.name}: {d.windage:0.0} m2 abeam, {abeam:0} N in 10 m/s abeam, {ahead:0} N ahead");
             Assert.AreEqual(d.WindageAhead / d.windage, ahead / abeam, 0.03f, d.name);
         }
-        Assert.AreEqual(ShipPlan.Beam / ShipPlan.Length, BoatDesign.Ship.WindageAhead / BoatDesign.Ship.windage, 1e-4f, "the ship");
+        Assert.AreEqual(ShipPlan.Breadth / ShipPlan.Length, BoatDesign.Ship.WindageAhead / BoatDesign.Ship.windage, 1e-4f, "the ship");
     }
 }

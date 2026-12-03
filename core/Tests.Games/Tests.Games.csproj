@@ -4,6 +4,7 @@
   </PropertyGroup>
   <Import Project="../Tests.props" />
   <ItemGroup>
+    <BoatModule Include="boatplan" Why="land's LooseGrips.cs uses Grips.cs" />
     <BoatModule Include="games;world" />
     <BoatModule Include="landplan" Why="land's CanoeBuild.cs uses IslandPlan.cs" />
     <BoatModule Include="patches" Why="land's BuildingPatches.cs uses Patches.cs" />
@@ -13,7 +14,6 @@
     <BoatModule Include="sea" Why="boats's CoreBoat.cs uses OpenSea.cs" />
     <BoatModule Include="look" Why="land's ThatchShape.cs uses ForestShapes.cs" />
     <BoatModule Include="land" Why="the test file SandcastleContestTests.cs uses SandcastleBook.cs" />
-    <BoatModule Include="boats" Why="land's LooseGrips.cs uses Grips.cs" />
     <Compile Include="../Tests/VillageRounds.cs" Link="Tests/%(Filename)%(Extension)" />
     <BoatModule Include="air" Why="far's Reach.cs uses Air.cs" />
   </ItemGroup>

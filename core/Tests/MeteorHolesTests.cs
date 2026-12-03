@@ -44,7 +44,7 @@ public class MeteorHolesTests
         var spell = MeteorSpell.FromRules(File.ReadAllText(Path.Combine(folder, MeteorSpell.SpellsFile)), File.ReadAllText(Path.Combine(folder, MeteorSpell.SimFile)));
         var rules = StrikeRules.FromJson(File.ReadAllText(Path.Combine(folder, StrikeRules.FileName)));
         var set = BoatPatches.Ship();
-        var ship = new PatchedBoat(1, set, new PatchWeather(set), p => p, p => p, p => Math.Abs(p.z) <= ShipPlan.Length / 2f && Math.Abs(p.x) <= ShipPlan.Beam / 2f, ShipPlan.MainDeck, skin => BoatPatches.RoleOf(skin).part == BoatPatches.Part.Other);
+        var ship = new PatchedBoat(1, set, new PatchWeather(set), p => p, p => p, p => Math.Abs(p.z) <= ShipPlan.Length / 2f && Math.Abs(p.x) <= ShipPlan.Breadth / 2f, ShipPlan.MainDeck, skin => BoatPatches.RoleOf(skin).part == BoatPatches.Part.Other);
         var sea = new Waters();
         sea.boats.Add(ship);
         var sink = new StrikePatches(id => id == 1 ? set : null);

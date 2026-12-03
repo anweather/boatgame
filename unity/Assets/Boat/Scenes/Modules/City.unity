@@ -2131,7 +2131,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 162d46be9374be54cbfda1cf2ae69720, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Sky
+  m_EditorClassIdentifier: Boat.Sky::Sky
   material: {fileID: 2100000, guid: 876594abbdce13048a2ba461d2439f9b, type: 2}
   ambientCompute: {fileID: 7200000, guid: 32bd5459a0a9c427c8f046df3eef0f9a, type: 3}
   sun: {fileID: 5706853706521002}
@@ -2173,7 +2173,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: db335362f278b8041ac3d8142233a86c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Lightning
+  m_EditorClassIdentifier: Boat.Sky::Lightning
   boltShader: {fileID: 4800000, guid: a6b985e9c7be04d46b2a4d0140e8326b, type: 3}
   spell: 2.4
   reach: 4000
@@ -2828,7 +2828,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8446245ba51b40f44a59567f12448069, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Sea
+  m_EditorClassIdentifier: Boat.Sea::Sea
   material: {fileID: 2100000, guid: 78dfcb739a5ffaf4ebef31fb2770c508, type: 2}
   seed: 1
   weather:
@@ -2855,7 +2855,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3b47712099548884eafd31d66c47f9dc, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Wake
+  m_EditorClassIdentifier: Boat.Sea::Wake
   shader: {fileID: 4800000, guid: 1d3cb417bb9dec94c826b95fc25fd3ce, type: 3}
   size: 1024
   span: 128
@@ -2878,7 +2878,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 173bb45ce151e99468dbf06050669e08, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SmallWaves
+  m_EditorClassIdentifier: Boat.Sea::SmallWaves
   compute: {fileID: 7200000, guid: 492b59c10fdf578469f1f08d63ea6301, type: 3}
   seed: 1
 --- !u!114 &4915436364342005
@@ -2892,7 +2892,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 79fdbf2081de6644ea3f96b8d5eb7912, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SeaFoam
+  m_EditorClassIdentifier: Boat.Sea::SeaFoam
   compute: {fileID: 7200000, guid: ded8300accd4ac347a80ac61db6f93cd, type: 3}
   size: 1024
   texel: 0.5
@@ -2925,7 +2925,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bdf0df4bb9a5e425c87aab1ccd1b54e7, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WetSand
+  m_EditorClassIdentifier: Boat.Sea::WetSand
   compute: {fileID: 7200000, guid: 31aa8ef3a75b84884adabc7b325b8e0e, type: 3}
   size: 512
   texel: 0.3
@@ -2944,7 +2944,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ccc64378818f2ff4c87acb4d9e9b27c9, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Spray
+  m_EditorClassIdentifier: Boat.Sea::Spray
   shader: {fileID: 4800000, guid: a0732df7fcde90e45bb2ec2dff4e5f5a, type: 3}
   crestsFrom: 2.4
   crestsLooked: 90
@@ -3011,7 +3011,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f799ff136388dd946872cfc4cd770cda, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Underwater
+  m_EditorClassIdentifier: Boat.Sea::Underwater
   shader: {fileID: 4800000, guid: e3801ddc63f696f459028de8ed473dfa, type: 3}
   specks: {fileID: 4800000, guid: a0732df7fcde90e45bb2ec2dff4e5f5a, type: 3}
   water: {r: 0.03, g: 0.2, b: 0.24, a: 1}
@@ -3028,7 +3028,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e36a9342eb2ed4f4eb2384d9db5a5848, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WindLines
+  m_EditorClassIdentifier: Boat.Sea::WindLines
   shader: {fileID: 4800000, guid: 2d8c7ab430bf4584bb0b0e59656ab086, type: 3}
   most: 30
   reach: 45
@@ -3660,7 +3660,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1cabd10a45c200343b1a7316c8518fc6, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Islands
+  m_EditorClassIdentifier: Boat.Land::Islands
   material: {fileID: 2100000, guid: ce721672bf3a81c40ae147a64d7e2bec, type: 2}
   grass: {fileID: 2100000, guid: abd0acd87f0f536478f28922f3db004f, type: 2}
   palmTrunk: {fileID: 2100000, guid: e0ce4ea1b3afbca45b56b8624980128d, type: 2}
@@ -4354,7 +4354,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5caefb676589935499289501304a1ef6, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BuildingKit
+  m_EditorClassIdentifier: Boat.Land::BuildingKit
   looks:
   - {fileID: 2100000, guid: 961021ea1fee18e4b870867f3265ae3a, type: 2}
   - {fileID: 2100000, guid: 90b9893b687f2e24982286257135df70, type: 2}

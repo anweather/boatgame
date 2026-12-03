@@ -52,8 +52,8 @@ public class ShipPlanTests
 
     static Walk WalkOf(ShipPlan.Room r)
     {
-        var w = new Walk { room = r, x0 = -ShipPlan.Beam * 0.5f, z0 = r.aft };
-        w.nx = Mathf.CeilToInt(ShipPlan.Beam / Cell) + 1;
+        var w = new Walk { room = r, x0 = -ShipPlan.Breadth * 0.5f, z0 = r.aft };
+        w.nx = Mathf.CeilToInt(ShipPlan.Breadth / Cell) + 1;
         w.nz = Mathf.CeilToInt((r.fore - r.aft) / Cell) + 1;
         w.free = new bool[w.nx, w.nz];
         w.walk = new bool[w.nx, w.nz];
@@ -358,7 +358,7 @@ public class ShipPlanTests
             Assert.That(m.Foot, Is.GreaterThan(HullPlan.BottomAt(ShipPlan.Lines, m.z)), $"the {m.name} stepped inside the hull");
             Assert.That(m.Foot, Is.LessThan(ShipPlan.LowerDeck), $"the {m.name} stepped under the lower deck");
             Assert.That(m.yards[0].high - ShipPlan.MainDeck, Is.GreaterThan(ShipPlan.SailFoot + 2f), $"the {m.name}'s course over the main deck");
-            foreach (var (_, length) in m.yards) Assert.That(length, Is.GreaterThan(ShipPlan.Beam), $"the {m.name}'s yards wider than her beam");
+            foreach (var (_, length) in m.yards) Assert.That(length, Is.GreaterThan(ShipPlan.Breadth), $"the {m.name}'s yards wider than her beam");
         }
         Assert.That(ShipPlan.NestFloor, Is.GreaterThan(main.yards[0].high).And.LessThan(main.yards[1].high), "the crow's nest between the main mast's yards");
         Assert.That(ShipPlan.Masts.Select(m => m.z).Distinct().Count(), Is.EqualTo(3));
@@ -400,7 +400,7 @@ public class ShipPlanTests
     {
         var d = BoatDesign.Ship;
         Assert.That(d.length, Is.EqualTo(ShipPlan.Length));
-        Assert.That(d.beam, Is.EqualTo(ShipPlan.Beam));
+        Assert.That(d.beam, Is.EqualTo(ShipPlan.Breadth));
         Assert.That(d.depth, Is.EqualTo(ShipPlan.Depth));
         Assert.That(d.deckBelow, Is.EqualTo(-ShipPlan.MainDeck));
         Assert.That(d.mass, Is.EqualTo(ShipPlan.Weights.Sum(p => p.mass)).Within(1f));

@@ -29,6 +29,8 @@
 #            the sky's drawing, the forest island's cap and rain seen from afar
 #   sea      the water: the waves' sums, the sea's mesh and drawing, foam, wake, spray, surf, the wet sand, under water
 #   look     the shapes and paints things are drawn with: palms, grass, plants, fish, birds
+#   boatplan the boats' plain plans (R20): what a boat is (its design, hull's shape and sums, the ship's plan, the
+#            lashings, the own rafts' places, the grips, the sail's cloth), below the land, which handles boats through its face
 #   land     the islands raised, their plants and rocks, the village, the things lying about and carried, the start
 #   life     the birds, the fish and the reef
 #   boats    the raft, the canoe and every boat's hull, sail, grips, oars and step
@@ -57,16 +59,17 @@ module far      uses world landplan air
 module sky      uses world landplan air far
 module sea      uses world landplan sky air far
 module look     uses world landplan sky air far sea
-module land     uses world landplan save sky air far sea look patches games
-module life     uses world landplan sky air far sea look land patches
-module boats    uses world landplan save sky air far sea look land patches
-module ship     uses world landplan save sky air far sea look land boats patches
-module meteor   uses world landplan save sky air far sea look land boats patches strike
-module city     uses world landplan save sky air far sea look land islandmaker boats talk goals
-module player   uses world landplan save sky air far sea look land life boats ship patches chart
-module sound    uses world landplan sky air far sea land life boats ship player patches
-module net      uses world landplan save sky air far sea look land life boats ship player sound patches chart meteor
-module menu     uses world landplan save sky air far sea look land life boats ship player sound net patches chart city
+module boatplan uses world landplan sky air far sea
+module land     uses world landplan save sky air far sea look patches games boatplan
+module life     uses world landplan sky air far sea look land patches boatplan
+module boats    uses world landplan save sky air far sea look land patches boatplan
+module ship     uses world landplan save sky air far sea look land boats patches boatplan
+module meteor   uses world landplan save sky air far sea look land boats patches strike boatplan
+module city     uses world landplan save sky air far sea look land islandmaker boats talk goals boatplan
+module player   uses world landplan save sky air far sea look land life boats ship patches chart boatplan
+module sound    uses world landplan sky air far sea land life boats ship player patches boatplan
+module net      uses world landplan save sky air far sea look land life boats ship player sound patches chart meteor boatplan
+module menu     uses world landplan save sky air far sea look land life boats ship player sound net patches chart city boatplan
 module measure  uses *
 module editor   uses *
 module tests    uses *
@@ -93,7 +96,8 @@ assembly Boat.Sky        Scripts/Sky/          sky +Unity.RenderPipelines.Core.R
 assembly Boat.Sea        Scripts/Sea/          sea +Unity.Burst +Unity.Collections +Unity.Mathematics
 assembly Boat.MadeIslands Scripts/MadeIslands/  +Boat.World +Boat.LandPlan +Boat.IslandMaker
 assembly Boat.Look        Scripts/Look/         look
-assembly Boat.Land        Scripts/Land/         land
+assembly Boat.BoatPlan    Scripts/BoatPlan/     boatplan
+assembly Boat.Land        Scripts/Land/         land +Unity.InputSystem +Unity.Collections +Unity.Mathematics
 assembly Boat.Life        Scripts/Life/         life
 assembly Boat.Boats       Scripts/Boats/        boats ship
 assembly Boat.CityLook    Scripts/City/Look/    +Boat.World +Boat.IslandMaker
@@ -133,6 +137,7 @@ Scripts/Strike/                    strike
 Scripts/Meteor/                    meteor
 Scripts/IslandMaker/               islandmaker
 Scripts/LandPlan/                  landplan
+Scripts/BoatPlan/                  boatplan
 Scripts/MadeIslands/               islandmaker
 Scripts/World/                     world
 Scripts/Boats/Ship*                ship
@@ -155,8 +160,6 @@ Scripts/City/PassageHelm.cs        measure
 Scripts/Land/                      land
 Scripts/Life/                      life
 Scripts/Look/                      look
-Scripts/Look/RobotBody.cs          player
-Scripts/Look/RobotKit.cs           player
 Scripts/Net/                       net
 Scripts/Net/Net*Test.cs            measure
 Scripts/Net/VoiceMeter.cs          measure

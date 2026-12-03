@@ -57,7 +57,7 @@ public class NetSaveBoatsTest : MonoBehaviour
         switch (step)
         {
             case 0:
-                canoe = CanoeYard.Instance != null ? CanoeYard.Instance.LaunchNow() : null;
+                canoe = CanoeYard.Instance != null ? CanoeYard.Instance.LaunchNow() as Boat : null;
                 if (canoe == null) { Next(2f, "found no canoe"); return; }
                 var home = IslandPlan.Home(Village.Instance.seed);
                 var way = new Vector3(home.villageWay.x, 0f, home.villageWay.y).normalized;

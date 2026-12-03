@@ -4,6 +4,7 @@
   </PropertyGroup>
   <Import Project="../Tests.props" />
   <ItemGroup>
+    <BoatModule Include="boatplan" />
     <BoatModule Include="editor;world;landplan;far;sky;sea;look;land;boats;measure;air" />
     <BoatModule Include="patches" />
     <BoatModule Include="islandmaker" />

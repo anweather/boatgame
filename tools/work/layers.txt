@@ -12,9 +12,6 @@
 Editor/                          shared
 Scripts/Boats/Editor/            shared
 Scripts/City/Editor/             shared
-Scripts/Land/Editor/             shared
-Scripts/Life/Editor/             shared
-Scripts/Look/Editor/             shared
 Scripts/Meteor/Editor/           shared
 Scripts/Net/Editor/              shared
 Scripts/Play/Editor/             shared
@@ -25,6 +22,7 @@ Prefabs/                         shared
 Textures/                        shared
 
 Scripts/Boats/                   near
+Scripts/BoatPlan/                near
 Scripts/Boats/BoatLevels.cs      middle
 Scripts/Boats/BoatStandIns.cs    middle far
 Scripts/Goals/                   shared
@@ -40,8 +38,6 @@ Scripts/Life/                    middle
 Scripts/Meteor/                  middle
 Scripts/Strike/                  middle
 Scripts/Look/                    middle
-Scripts/Look/RobotBody.cs        near
-Scripts/Look/RobotKit.cs         near
 Scripts/Net/                     shared
 Scripts/Patches/                 shared
 Scripts/Play/                    near
