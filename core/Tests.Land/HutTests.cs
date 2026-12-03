@@ -1,4 +1,4 @@
-// The village's huts (B234, HutPlan): on twenty seeds every hut is as big as the user asked (6.5 to 8 m across, the wall 2.3 to 2.6 m, the eaves 2.1 m or more, the peak 5 to 6 m), its inner edge where the smaller huts' was, no two roofs touching, the doorway tall enough to walk in, and inside is within the wall and under the roof, on raised ground too.
+// The village's huts (B234, HutPlan): on twenty seeds every hut is as big as the user asked (6.5 to 8 m across, the wall 2.3 to 2.6 m, the eaves 2.1 m or more, the peak 5 to 6 m), its inner edge where the smaller huts' was, no two roofs touching, the doorway tall enough to walk in, inside is within the wall and under the roof, on raised ground too, and the hill path leaves the clearing between two huts (HillPath), never through one.
 using NUnit.Framework;
 using UnityEngine;
 

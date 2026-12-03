@@ -1,4 +1,4 @@
-// The far haze on every bearing (F02, F25, FarHaze, Air.hlsl's FarHaze): the ring as the sky drew it is taken whole, a bearing between two ways follows a smooth curve through four, its mean is the scene's fog colour, a ring read back half made or with a broken colour is not taken, and under the water every bearing is the water's colour. Whether the ring is the sky over the line is judged on the build's own pictures (tools/views/far/sky_haze.py).
+// The far haze on every bearing (F02, F25, FarHaze, Air.hlsl's FarHaze): the ring as the sky drew it is taken whole, a bearing between two ways follows a smooth curve through four, its mean is the scene's fog colour, a ring read back half made or with a broken colour is not taken, under the water every bearing is the water's colour, and the ring is as long as the shaders' array (Air.hlsl's FarHazeWays), so a bearing is the same way in both. Whether the ring is the sky over the line is judged on the build's own pictures (tools/views/far/sky_haze.py).
 using System.IO;
 using System.Text.RegularExpressions;
 using NUnit.Framework;

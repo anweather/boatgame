@@ -1000,8 +1000,8 @@ building type is raised from its kit recipe (`BuildingType.kit` in `KitBuildings
   and the great building; the waterfront on the water; the smoke downwind of the rich (`CityPlanTests`, long).
   No street, market or door of a city under the sea's reach and its margin, every low stretch raised to the quay's
   height (`CityShoreTests`, long).
-- No great sites in neighbouring squares, five cities, every lane joined, no gap round a cave mouth
-  (`WorldSitesTests`).
+- No great sites in neighbouring squares, five cities, every lane joined, no gap round a cave mouth, a large island
+  holding a city before a medium one up to 30 km nearer its mark (`WorldSites.Mark`) and not past it (`WorldSitesTests`).
 - A ramp up a steep hill winds and is mostly ramp, not steps; no way fills the sea or cuts past its cap; a
   settled island keeps its landing and the site rules (`WaysTests`).
 - Every biome within half and twice its share; home's neighbours ordinary (`BiomeBalanceTests`).
