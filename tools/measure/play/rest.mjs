@@ -89,9 +89,9 @@ try {
   await editor.ready();
   if (pictures) mkdirSync(path.resolve(pictures), { recursive: true });
   if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 }); }
-  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sky.Instance != null && UnityEngine.Camera.main != null && Castaway.Instance != null && Sailor.Mine != null' });
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && SkyInScene.Handed.InScene != null && UnityEngine.Camera.main != null && Castaway.Instance != null && Sailor.Mine != null' });
   await editor.command('console clear');
-  await editor.evaluate('Sky.Instance.SetHour(10f); return 1;');
+  await editor.evaluate('SkyInScene.Handed.InScene.SetHour(10f); return 1;');
   await wait(2000);
 
   await editor.evaluate('Castaway.Instance.Begin(); return 1;');
@@ -152,7 +152,7 @@ try {
 
   await ev(`${reset} Castaway.Instance.SkipToVillage(); return 1;`);
   await editor.until('return Islands.Instance != null && Islands.Instance.Ready && Village.Instance != null;', { seconds: 120, what: 'the village built' });
-  await ev('var r = Raft(); var home = IslandPlan.Home(Village.Instance.seed); var way = new UnityEngine.Vector3(home.villageWay.x, 0f, home.villageWay.y).normalized; var at = Village.Instance.DockHead + way * 70f; at.y = 0.2f; var turn = UnityEngine.Quaternion.LookRotation(new UnityEngine.Vector3(way.z, 0f, -way.x), up); r.MakeFast(null, 0f); r.Anchor.Stow(); r.Sail.set = 0f; r.Body.position = at; r.Body.rotation = turn; r.transform.SetPositionAndRotation(at, turn); r.Body.linearVelocity = r.Body.angularVelocity = UnityEngine.Vector3.zero; return 1;');
+  await ev('var r = Raft(); var home = IslandPlan.Home(Village.Instance.seed); var way = new UnityEngine.Vector3(home.villageWay.x, 0f, home.villageWay.y).normalized; var at = Village.Instance.DockHead + way * 70f; at.y = 0.2f; var turn = UnityEngine.Quaternion.LookRotation(new UnityEngine.Vector3(way.z, 0f, -way.x), up); r.Afloat.MakeFast(null, 0f); r.Anchor.Stow(); r.Sail.set = 0f; r.Body.position = at; r.Body.rotation = turn; r.transform.SetPositionAndRotation(at, turn); r.Body.linearVelocity = r.Body.angularVelocity = UnityEngine.Vector3.zero; return 1;');
   await wait(4000);
   const upright = await ev('var r = Raft(); return string.Format(inv, "{0:0.00} {1}", r.transform.up.y, s.Aboard);');
   check(Number(upright.split(' ')[0]) > 0.9, `the raft laid 70 m off the village's dock, upright (its up ${upright})`);

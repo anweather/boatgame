@@ -60,7 +60,7 @@ try {
   await editor.ready();
   if (await editor.playing()) await editor.stopPlay();
   await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Village.Instance != null && GamePost.All.Count >= 2 && Islands.Instance.Ready' });
-  await ev('var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.enabled = false; var sky = Sky.Instance; sky.ShiftHour(UnityEngine.Mathf.Repeat(11f - sky.hour, 24f)); return 1;');
+  await ev('var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.enabled = false; var sky = SkyInScene.Handed.InScene; sky.ShiftHour(UnityEngine.Mathf.Repeat(11f - sky.hour, 24f)); return 1;');
   const n = Number(await ev('return GamePost.All.Count.ToString();'));
   for (let i = 0; i < n; i++) await post(i);
   done = true;

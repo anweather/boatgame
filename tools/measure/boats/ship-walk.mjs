@@ -38,7 +38,7 @@ try {
   await editor.ready();
   if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 }); }
   await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sailor.Mine != null && OwnRafts.Instance != null && Village.Instance != null' });
-  console.log(await ev('o.LayShip(); sh.MakeFast(null, 0f); s.Board(sh); sh.SetSails(1f); var sky = Sky.Instance; sky.driveSea = false; var w = Sea.Instance.weather; w.swellHeight = 1f; w.swellLength = 120f; Sea.Instance.weather = w; var ap = sh.gameObject.AddComponent<Autopilot>(); ap.offWind = 100f; s.TestStand(ShipPlan.RowingPlaces[0]); return "aboard at " + s.transform.localPosition.ToString("0.00");'));
+  console.log(await ev('o.LayShip(); sh.Afloat.MakeFast(null, 0f); s.Board(sh); sh.SetSails(1f); var sky = SkyInScene.Handed.InScene; sky.driveSea = false; var w = SeaInScene.Handed.InScene.weather; w.swellHeight = 1f; w.swellLength = 120f; SeaInScene.Handed.InScene.weather = w; var ap = sh.gameObject.AddComponent<Autopilot>(); ap.offWind = 100f; s.TestStand(ShipPlan.RowingPlaces[0]); return "aboard at " + s.transform.localPosition.ToString("0.00");'));
   await editor.seconds(20);
   if (filmAt) {
     mkdirSync(filmAt, { recursive: true });

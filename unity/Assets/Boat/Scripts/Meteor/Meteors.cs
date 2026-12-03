@@ -237,7 +237,7 @@ public class Meteors : MonoBehaviour
                 if (!Shared.Together) continue;
                 var cast = Play.LandedCasts[i];
                 var struck = landed[i].On == StrikeOn.Boat ? targets.BoatOf(landed[i].Boat) : null;
-                ulong id = struck != null && struck.Shared != null ? struck.Shared.Id : 0;
+                ulong id = struck != null && struck.Sharing.Shared != null ? struck.Sharing.Shared.Id : 0;
                 Shared.Send.Charm((int)CharmKind.Meteor, new Vector3((float)cast.FromX, 0f, (float)cast.FromZ), new Vector3((float)cast.AimX, 0f, (float)cast.AimZ), cast.Tick, (int)landed[i].On, id);
             }
         }

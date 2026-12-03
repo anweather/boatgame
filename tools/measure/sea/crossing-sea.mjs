@@ -23,7 +23,7 @@ const points = [
   ['off the forest landing', 'Castaway.ForestOff(seed)'],
 ];
 
-const pre = 'var s = Sailor.Mine; var c = Castaway.Instance; var inv = System.Globalization.CultureInfo.InvariantCulture; var up = UnityEngine.Vector3.up; var sea = Sea.Instance; var seed = Village.Instance.seed; Boat Canoe() => CanoeYard.Instance.LaunchNow();';
+const pre = 'var s = Sailor.Mine; var c = Castaway.Instance; var inv = System.Globalization.CultureInfo.InvariantCulture; var up = UnityEngine.Vector3.up; var sea = SeaInScene.Handed.InScene; var seed = Village.Instance.seed; Boat Canoe() => CanoeYard.Instance.LaunchNow();';
 const ev = async (code) => editor.text(await editor.evaluate(`${pre} ${code}`));
 
 let ok = true;
@@ -43,16 +43,16 @@ try {
   await ev('var r = Canoe(); r.row = 0f; r.Sail.set = 0f; s.Board(r, r.transform.position); s.TestLook(() => null); s.TestRest(); return 1;');
   await wait(2000);
   const seed = await ev('return seed.ToString(inv);');
-  const shift = await ev('return Sky.Instance.HourShift.ToString("R", inv);');
+  const shift = await ev('return SkyInScene.Handed.InScene.HourShift.ToString("R", inv);');
   const play = [];
   const w0 = Number(await ev('return GameClock.World.ToString("R", inv);'));
   for (const [i, [name, at]] of points.entries()) {
     await ev(`var by = ${w0 + (leg * i) / (points.length - 1)} - GameClock.World; if (by > 0) GameClock.MoveAhead(by); return 1;`);
-    await ev(`var r = Canoe(); var a = ${at}; var b = Castaway.ForestLanding(seed); var way = b - a; way.y = 0f; var q = r.Floating(sea, a); c.Place(r, q, UnityEngine.Quaternion.LookRotation(way.normalized, up)); r.LayOnSeaAgain(); r.MakeFast(null, 0f); r.Anchor.Stow(); r.row = 0f; return 1;`);
+    await ev(`var r = Canoe(); var a = ${at}; var b = Castaway.ForestLanding(seed); var way = b - a; way.y = 0f; var q = r.Afloat.Floating(SeaInScene.Handed, a); c.Place(r, q, UnityEngine.Quaternion.LookRotation(way.normalized, up)); r.Afloat.LayOnSeaAgain(); r.Afloat.MakeFast(null, 0f); r.Anchor.Stow(); r.row = 0f; return 1;`);
     await wait(4000);
     const off = Number(await ev(`var a = ${at}; var q = Canoe().transform.position; return UnityEngine.Vector2.Distance(new UnityEngine.Vector2(a.x, a.z), new UnityEngine.Vector2(q.x, q.z)).ToString("0.0", inv);`));
     if (!(off < 30)) check(false, `${name}: the canoe is ${off} m from where it was laid`);
-    const line = await ev('var w = sea.weather; var q = UnityEngine.Camera.main.transform.position; var t = w.windToward; return string.Format(inv, "{0:R} {1:0.0} {2:0.0} {3:0.000} {4:0.0} {5:0.000} {6:0.000} {7:0.000} {8:0.00}", GameClock.World, q.x, q.z, w.windStrength, UnityEngine.Mathf.Repeat(UnityEngine.Mathf.Atan2(t.x, t.y) * UnityEngine.Mathf.Rad2Deg, 360f), w.SeaStrength, sea.Waves.SignificantHeight, w.swellHeight, Sky.Instance.HourAt(GameClock.World));');
+    const line = await ev('var w = sea.weather; var q = UnityEngine.Camera.main.transform.position; var t = w.windToward; return string.Format(inv, "{0:R} {1:0.0} {2:0.0} {3:0.000} {4:0.0} {5:0.000} {6:0.000} {7:0.000} {8:0.00}", GameClock.World, q.x, q.z, w.windStrength, UnityEngine.Mathf.Repeat(UnityEngine.Mathf.Atan2(t.x, t.y) * UnityEngine.Mathf.Rad2Deg, 360f), w.SeaStrength, sea.Waves.SignificantHeight, w.swellHeight, SkyInScene.Handed.InScene.HourAt(GameClock.World));');
     const [world, x, z, wind, toward, seaLevel, waves, swell, hour] = line.split(' ').map(Number);
     play.push({ name, world, x, z, wind, toward, seaLevel, waves, swell, hour });
   }

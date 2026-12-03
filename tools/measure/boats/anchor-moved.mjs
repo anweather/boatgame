@@ -13,16 +13,16 @@ const r = async (code) => editor.text(await editor.evaluate(code));
 const gameSeconds = async (n) => { const t = Number(await r('return GameClock.Time;')); await editor.until(`return GameClock.Time >= ${t + n}f;`, { seconds: n * 20 + 120, every: 250, what: `${n} s of play` }); };
 const boats = 'var inv = System.Globalization.CultureInfo.InvariantCulture; var all = new System.Collections.Generic.List<Boat>(); foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.InstanceID)) if (b.Step != null && !b.remote && b.design.seaAnchorArea > 0f) all.Add(b);';
 
-const stream = `${boats} var sea = Sea.Instance; var was = new System.Collections.Generic.Dictionary<Boat, UnityEngine.Vector3>();
+const stream = `${boats} var sea = SeaInScene.Handed.InScene; var was = new System.Collections.Generic.Dictionary<Boat, UnityEngine.Vector3>();
 foreach (var b in all) { was[b] = b.transform.position; if (b.Stowed) continue; var a = b.SeaAnchor; var stem = b.transform.TransformPoint(a.stem); var f = b.transform.forward; f.y = 0f; f = f.sqrMagnitude > 1e-4f ? f.normalized : UnityEngine.Vector3.forward; var cone = stem + f * a.line * 0.9f; cone.y = sea.HeightAt(cone) - SeaAnchor.Hang; b.Step.ConeOnLine = true; a.Restore(cone, a.line); }
 System.AppDomain.CurrentDomain.SetData("b328.was", was); return all.Count.ToString();`;
 
 const watch = `${boats} var was = (System.Collections.Generic.Dictionary<Boat, UnityEngine.Vector3>)System.AppDomain.CurrentDomain.GetData("b328.was"); var moved = new System.Collections.Generic.List<Boat>();
 foreach (var b in all) if (was.TryGetValue(b, out var p) && !b.Stowed && (b.transform.position - p).magnitude > 20f) moved.Add(b);
 var most = new float[2]; System.AppDomain.CurrentDomain.SetData("b328.most", most); System.AppDomain.CurrentDomain.SetData("b328.moved", moved);
-UnityEngine.Events.UnityAction hook = () => { foreach (var b in all) { if (b == null || b.Stowed || !b.ConeOnLine || b.SeaAnchor.Out <= 0f) continue; var a = b.SeaAnchor; float far = (a.Cone - b.transform.TransformPoint(a.stem)).magnitude; if (!moved.Contains(b)) continue; most[1] = UnityEngine.Mathf.Max(most[1], far - a.Out * (1f + a.stretch * 4f)); most[0] = UnityEngine.Mathf.Max(most[0], float.IsNaN(a.Pull) ? float.MaxValue : a.Pull); } };
+UnityEngine.Events.UnityAction hook = () => { foreach (var b in all) { if (b == null || b.Stowed || !b.Gear.ConeOnLine || b.SeaAnchor.Out <= 0f) continue; var a = b.SeaAnchor; float far = (a.Cone - b.transform.TransformPoint(a.stem)).magnitude; if (!moved.Contains(b)) continue; most[1] = UnityEngine.Mathf.Max(most[1], far - a.Out * (1f + a.stretch * 4f)); most[0] = UnityEngine.Mathf.Max(most[0], float.IsNaN(a.Pull) ? float.MaxValue : a.Pull); } };
 System.AppDomain.CurrentDomain.SetData("b328.hook", hook); UnityEngine.Application.onBeforeRender += hook;
-foreach (var b in moved) if (b.Resting || b.TiedTo != null) { b.HeldBy = null; b.ShowTie(null, 0f); b.Stir(); }
+foreach (var b in moved) if (b.Afloat.Resting || b.Afloat.TiedTo != null) { b.Afloat.HeldBy = null; b.Afloat.ShowTie(null, 0f); b.Afloat.Stir(); }
 var names = new System.Collections.Generic.List<string>(); foreach (var b in moved) names.Add(b.name); return names.Count > 0 ? string.Join(", ", names) : "none";`;
 
 const unhook = 'var h = (UnityEngine.Events.UnityAction)System.AppDomain.CurrentDomain.GetData("b328.hook"); if (h != null) UnityEngine.Application.onBeforeRender -= h; System.AppDomain.CurrentDomain.SetData("b328.hook", null); return 1;';
@@ -56,7 +56,7 @@ async function one(name, act, before) {
   await gameSeconds(10);
   const [p, x] = (await r(read)).split('|').map(Number);
   await r(unhook);
-  await r(`${boats} foreach (var b in all) b.TakeInAnchors(); var ship = OwnRafts.Instance.ship; if (ship != null && !ship.Stowed && ship.TiedTo == null) OwnRafts.Instance.LayShip(); return 1;`);
+  await r(`${boats} foreach (var b in all) b.Gear.TakeInAnchors(); var ship = OwnRafts.Instance.ship; if (ship != null && !ship.Stowed && ship.Afloat.TiedTo == null) OwnRafts.Instance.LayShip(); return 1;`);
   pull = Math.max(pull, p);
   past = Math.max(past, x);
   const bad = (moved !== 'none' && p > 0) || x > Past;
@@ -69,7 +69,7 @@ try {
   await editor.ready();
   if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 }); }
   await editor.openScene();
-  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sky.Instance != null && Castaway.Instance != null && OwnRafts.Instance != null' });
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && SkyInScene.Handed.InScene != null && Castaway.Instance != null && OwnRafts.Instance != null' });
   await r('if (!Castaway.Instance.CanSkip) Castaway.Instance.Begin(); return 1;');
   await editor.until('return Castaway.Instance.CanSkip;', { seconds: 60, what: 'the skip points open' });
   await r('Castaway.Instance.SkipToRaft(); var c = CanoeYard.Instance != null ? CanoeYard.Instance.LaunchNow() : null; return 1;');
@@ -78,7 +78,7 @@ try {
   const shipOff = async () => {
     await r('OwnRafts.Instance.ShipForMe(); return 1;');
     await gameSeconds(1);
-    await r('var ship = OwnRafts.Instance.ship; ship.HeldBy = null; ship.ShowTie(null, 0f); var to = ship.transform.position + ship.transform.right * 200f; Castaway.Instance.Place(ship, to, ship.transform.rotation); ship.Stir(); Castaway.Instance.SkipToRaft(); return 1;');
+    await r('var ship = OwnRafts.Instance.ship; ship.Afloat.HeldBy = null; ship.Afloat.ShowTie(null, 0f); var to = ship.transform.position + ship.transform.right * 200f; Castaway.Instance.Place(ship, to, ship.transform.rotation); ship.Afloat.Stir(); Castaway.Instance.SkipToRaft(); return 1;');
     await gameSeconds(1);
   };
   for (const [name, act] of cases) await one(name, act, name.startsWith('"A ship') ? shipOff : null);
@@ -87,7 +87,7 @@ try {
     await gameSeconds(2);
     await r('UnityEngine.Object.FindFirstObjectByType<PauseMenu>().SaveNow(); return 1;');
     await gameSeconds(1);
-    await r('var ship = OwnRafts.Instance.ship; ship.HeldBy = null; ship.ShowTie(null, 0f); var to = ship.transform.position + ship.transform.right * 150f; Castaway.Instance.Place(ship, to, ship.transform.rotation); ship.Stir(); return 1;');
+    await r('var ship = OwnRafts.Instance.ship; ship.Afloat.HeldBy = null; ship.Afloat.ShowTie(null, 0f); var to = ship.transform.position + ship.transform.right * 150f; Castaway.Instance.Place(ship, to, ship.transform.rotation); ship.Afloat.Stir(); return 1;');
     await gameSeconds(1);
   });
   const saneLine = await r(saneSaid);

@@ -52,7 +52,7 @@ test('a real five-second film from the Mac gives the lines the old Python gave',
 
 test('a storm held at a distance: no forced weather, the rest is the fair sky round it', () => {
   assert.equal(forced('storm=30@120:0.9,humidity=0.3'), 'null');
-  assert.equal(held('humidity=0.3,storm=30@120:0.9', { x: -15, z: 357 }), '(UnityEngine.Vector2 at, WeatherCells.Systems into) => { WeatherCells.Hold(Sky.Instance.seed, new UnityEngine.Vector2(-15f, 357f), ViewWeather.Under(2f, new WeatherCells.Local { humidity=0.3f }).WithStorm(30f, 120f, 0.9f).sky, into); Storms.Hold(Sky.Instance.seed, ViewWeather.Under(2f, new WeatherCells.Local { humidity=0.3f }).WithStorm(30f, 120f, 0.9f).StormFrom(new UnityEngine.Vector2(-15f, 357f)), 0.9f, into, true); }');
+  assert.equal(held('humidity=0.3,storm=30@120:0.9', { x: -15, z: 357 }), '(UnityEngine.Vector2 at, WeatherCells.Systems into) => { WeatherCells.Hold(SkyInScene.Handed.InScene.seed, new UnityEngine.Vector2(-15f, 357f), ViewWeather.Under(2f, new WeatherCells.Local { humidity=0.3f }).WithStorm(30f, 120f, 0.9f).sky, into); Storms.Hold(SkyInScene.Handed.InScene.seed, ViewWeather.Under(2f, new WeatherCells.Local { humidity=0.3f }).WithStorm(30f, 120f, 0.9f).StormFrom(new UnityEngine.Vector2(-15f, 357f)), 0.9f, into, true); }');
   assert.match(held('storm=5@90:1', { x: 0, z: 0 }), /humidity = 0.4f/);
   assert.equal(held('high=0.8', { x: 0, z: 0 }), 'null');
 });

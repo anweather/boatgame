@@ -201,7 +201,7 @@ public class CityVisit : MonoBehaviour
                 vel.y = 0f;
                 Say(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SAIL IN {0:0.0} min: {1:0} m to the quay's end, {2:0.00} m/s; the bow {3:0} degrees off the way to it, the way made {4:0} degrees off it, the way to it {5:0} degrees off the wind's way (0 dead before it), the wind toward {7:0} degrees at {8:0.0} m/s{6}", (GameClock.Time - began) / 60f, left, vel.magnitude, Vector3.SignedAngle(to, fwd, Vector3.up), vel.sqrMagnitude > 0.01f ? Vector3.SignedAngle(to, vel, Vector3.up) : 0f, 180f - Mathf.Abs(pilot.offWind), CitiesInWorld.Instance.Laid != null && CitiesInWorld.Instance.Laid.Laid ? ", the city laid" : "", sea.Here ? Mathf.Atan2(sea.Weather.Wind.x, sea.Weather.Wind.z) * Mathf.Rad2Deg : float.NaN, sea.Here ? sea.Weather.Wind.magnitude : float.NaN));
             }
-            if (left < SailInArrived || raft.Aground) break;
+            if (left < SailInArrived || raft.Afloat.Aground) break;
         }
         Object.Destroy(pilot);
         ScreenCapture.CaptureScreenshot(Path.Combine(folder, "sail-in-arrived.png"));
@@ -220,7 +220,7 @@ public class CityVisit : MonoBehaviour
             if (!Ashore && me != null) Say(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SAIL IN the player at ({0:0.0}, {1:0.00}, {2:0.0}), {3}, the quay's deck at {4:0.00}", me.transform.position.x, me.transform.position.y, me.transform.position.z, me.Aboard ? "aboard" : me.Swimming ? "swimming" : "on their feet", CityPaving.QuayDeck(theSea.Level)));
             if (CityStay.Asked && me != null && !me.Aboard && !me.Swimming) yield return CityStay.Saving(folder, city, raft, Film);
         }
-        Say(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SAIL IN {0}: {1:0.0} minutes of the game's clock ({2:0.0} real) from {3:0} m off to {4:0} m from the quay's end{5}; the slowest frame on the way {6}; the city {7}", left < SailInArrived ? "arrived" : raft.Aground ? "AGROUND" : "NOT arrived", sailed, real / 60f, cities.SailInMetres, left, raft.Aground ? " aground" : "", slowestWhen, city != null && city.Laid ? string.Format(System.Globalization.CultureInfo.InvariantCulture, "laid {0:0.0} s after its island was raised, its slowest frame arriving {1}", city.LaidAfterRaisedReally, city.SlowestArriving) : "NOT laid"));
+        Say(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SAIL IN {0}: {1:0.0} minutes of the game's clock ({2:0.0} real) from {3:0} m off to {4:0} m from the quay's end{5}; the slowest frame on the way {6}; the city {7}", left < SailInArrived ? "arrived" : raft.Afloat.Aground ? "AGROUND" : "NOT arrived", sailed, real / 60f, cities.SailInMetres, left, raft.Afloat.Aground ? " aground" : "", slowestWhen, city != null && city.Laid ? string.Format(System.Globalization.CultureInfo.InvariantCulture, "laid {0:0.0} s after its island was raised, its slowest frame arriving {1}", city.LaidAfterRaisedReally, city.SlowestArriving) : "NOT laid"));
         Say("done");
         Quit();
     }

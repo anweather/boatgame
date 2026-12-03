@@ -69,7 +69,7 @@ public class NetShipWheelTest : MonoBehaviour
         var v = ship.Body != null ? ship.Body.linearVelocity : Vector3.zero;
         float port = ship.Oars != null ? ship.Oars.port : 0f, starboard = ship.Oars != null ? ship.Oars.starboard : 0f;
         Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET SHIPWHEEL clock={0:0.0} {1} ship={2} x={3:0.00} z={4:0.00} heading={5:0.0} sets={6} order={7} tied={8} held={9} nav={10:0.00} chart={11} oars={12:0.00},{13:0.00} knots={14:0.00}",
-            System.Math.Round(GameClock.Now * 2.0) / 2.0, host ? "host" : "joiner", ship.Stowed ? "stowed" : "laid", at.x, at.z, PegPlan.Heading(ship.transform.forward), sets, ship.SailOrdered, ship.TiedTo != null ? 1 : 0, ship.Pegged ? 1 : 0, nav, chart ? 1 : 0, port, starboard, new Vector2(v.x, v.z).magnitude * 1.94384f));
+            System.Math.Round(GameClock.Now * 2.0) / 2.0, host ? "host" : "joiner", ship.Stowed ? "stowed" : "laid", at.x, at.z, PegPlan.Heading(ship.transform.forward), sets, ship.Helm.SailOrdered, ship.Afloat.TiedTo != null ? 1 : 0, ship.Helm.Pegged ? 1 : 0, nav, chart ? 1 : 0, port, starboard, new Vector2(v.x, v.z).magnitude * 1.94384f));
     }
 
     void Host(Sailor s, Boat ship, OwnRafts berth)
@@ -97,8 +97,8 @@ public class NetShipWheelTest : MonoBehaviour
                 Debug.Log("NET SHIPWHEEL host takes up the chart: " + (s.ChartUp ? "held" : "not held"));
                 return;
             case 3:
-                if (ship.SailOrdered >= 99) sawSail = true;
-                if (!sawSail || ship.SailOrdered != 0) return;
+                if (ship.Helm.SailOrdered >= 99) sawSail = true;
+                if (!sawSail || ship.Helm.SailOrdered != 0) return;
                 if (ChartSheet.Instance != null) ChartSheet.Instance.Hold(false);
                 step = 4;
                 stepAt = GameClock.Time + 1f;
@@ -121,7 +121,7 @@ public class NetShipWheelTest : MonoBehaviour
 
     void Joiner(Sailor s, Boat ship)
     {
-        if (ship.Stowed || !ship.Alongside && step == 0) return;
+        if (ship.Stowed || !ship.Afloat.Alongside && step == 0) return;
         if (GameClock.Time < stepAt) return;
         switch (step)
         {
@@ -145,7 +145,7 @@ public class NetShipWheelTest : MonoBehaviour
             case 6:
                 s.TestMove(Vector2.zero);
                 step = 6;
-                Next(0f, "lets forward go: " + ship.SailOrdered + "% wanted");
+                Next(0f, "lets forward go: " + ship.Helm.SailOrdered + "% wanted");
                 return;
             case 7:
                 stepAt = GameClock.Time + Sails;
@@ -165,7 +165,7 @@ public class NetShipWheelTest : MonoBehaviour
             case 12:
                 s.TestMove(Vector2.zero);
                 step = 12;
-                Next(0f, "lets back go: " + ship.SailOrdered + "% wanted");
+                Next(0f, "lets back go: " + ship.Helm.SailOrdered + "% wanted");
                 return;
             case 13:
                 step = 14;

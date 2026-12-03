@@ -30,7 +30,7 @@ const places = {
   green: 'var fs = c.People != null ? c.People.Figures : null; var ga = p.market; int gm = -1; foreach (var ar in p.areas) { if (ar.kind != CityOpen.Green) continue; int n = 0; if (fs != null) foreach (var f in fs) if (f.pose == CityPose.Playing && (f.at - ar.at).sqrMagnitude < 400f) n++; if (n > gm) { gm = n; ga = ar.at; } } var gd = (p.market - ga).sqrMagnitude > 1f ? (p.market - ga).normalized : UnityEngine.Vector2.up; var e2 = ga + gd * 12f; var eye = c.World(new UnityEngine.Vector3(e2.x, c.GroundLocal(e2) + 1.6f, e2.y)); var at = c.World(new UnityEngine.Vector3(ga.x, c.GroundLocal(ga) + 0.7f, ga.y));',
 };
 if (!places[at]) { console.log(usage); process.exit(1); }
-const counted = 'var fs = c.People != null ? c.People.Figures : null; var innPlot = p.plots.Find(x => x.type.name == "inn"); var innDoor = innPlot != null ? innPlot.Building + (innPlot.front.sqrMagnitude > 1e-6f ? innPlot.front.normalized : UnityEngine.Vector2.up) * (innPlot.BuildingDepth * 0.5f) : p.quay; int all = 0, sit = 0, cup = 0, play = 0, atInn = 0; if (fs != null) foreach (var f in fs) { all++; if (f.pose == CityPose.Playing) play++; if ((f.at - innDoor).sqrMagnitude > 625f) continue; atInn++; if (f.pose == CityPose.Sitting) sit++; if (f.pose == CityPose.Standing && f.thing == "cup") cup++; } return string.Format(inv, "{0:00.00} h: {1} people drawn, {5} in view, {4} at play; within 25 m of the inn door {8}: {2} sitting, {3} standing with a cup; inn lights {6} lit {7}", Sky.Instance.hour, all, sit, cup, play, c.People != null ? c.People.InView(UnityEngine.Camera.main) : 0, c.Lamps != null ? c.Lamps.Count : 0, c.Lamps != null && c.Lamps.Lit, atInn);';
+const counted = 'var fs = c.People != null ? c.People.Figures : null; var innPlot = p.plots.Find(x => x.type.name == "inn"); var innDoor = innPlot != null ? innPlot.Building + (innPlot.front.sqrMagnitude > 1e-6f ? innPlot.front.normalized : UnityEngine.Vector2.up) * (innPlot.BuildingDepth * 0.5f) : p.quay; int all = 0, sit = 0, cup = 0, play = 0, atInn = 0; if (fs != null) foreach (var f in fs) { all++; if (f.pose == CityPose.Playing) play++; if ((f.at - innDoor).sqrMagnitude > 625f) continue; atInn++; if (f.pose == CityPose.Sitting) sit++; if (f.pose == CityPose.Standing && f.thing == "cup") cup++; } return string.Format(inv, "{0:00.00} h: {1} people drawn, {5} in view, {4} at play; within 25 m of the inn door {8}: {2} sitting, {3} standing with a cup; inn lights {6} lit {7}", SkyInScene.Handed.InScene.hour, all, sit, cup, play, c.People != null ? c.People.InView(UnityEngine.Camera.main) : 0, c.Lamps != null ? c.Lamps.Count : 0, c.Lamps != null && c.Lamps.Lit, atInn);';
 let code = 0;
 try {
   await take('evening-film.mjs');
@@ -41,7 +41,7 @@ try {
   await editor.until('return CityScene.Instance.Arrived;', { seconds: 300, every: 1000, what: 'the city laid' });
   await editor.until('return CityFaces.People != null && CityFaces.People.Ready;', { seconds: 180, every: 1000, what: 'the people made' });
   if (most) await ev(`CityPeople.Most = ${Number(most)}; return 1;`);
-  await ev(`Sky.Instance.ShiftHour(UnityEngine.Mathf.Repeat(${from}f - Sky.Instance.hour, 24f)); return 1;`);
+  await ev(`SkyInScene.Handed.InScene.ShiftHour(UnityEngine.Mathf.Repeat(${from}f - SkyInScene.Handed.InScene.hour, 24f)); return 1;`);
   await editor.frames(30);
   await ev(`${places[at]} s.enabled = true; s.Fly(true); var look = (at - eye).normalized; s.Strand(eye - UnityEngine.Vector3.up * s.standHeight, UnityEngine.Mathf.Atan2(look.x, look.z) * UnityEngine.Mathf.Rad2Deg); s.TestLook(() => at); return 1;`);
   await editor.frames(30);
@@ -52,7 +52,7 @@ try {
   const n = Math.round((to - from) * 60 / step);
   for (let i = 0; i <= n; i++) {
     const hour = from + (i * step) / 60;
-    await ev(`Sky.Instance.ShiftHour(UnityEngine.Mathf.Repeat(${hour}f - Sky.Instance.hour, 24f)); return 1;`);
+    await ev(`SkyInScene.Handed.InScene.ShiftHour(UnityEngine.Mathf.Repeat(${hour}f - SkyInScene.Handed.InScene.hour, 24f)); return 1;`);
     await editor.frames(8);
     await editor.capture(path.join(frames, `f${String(i).padStart(5, '0')}.png`));
     if ((i * step) % 60 === 0) {

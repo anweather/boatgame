@@ -91,15 +91,15 @@ public partial class Sailor
         var fwd = Vector3.ProjectOnPlane(boat.transform.forward, Vector3.up);
         float heading = fwd.sqrMagnitude > 1e-4f ? Mathf.Atan2(fwd.x, fwd.z) * Mathf.Rad2Deg : 0f;
         var root = boat.Root;
-        if (root.Slam > 0.8f && GameClock.Time - joltedAt > 0.3f)
+        if (root.Afloat.Slam > 0.8f && GameClock.Time - joltedAt > 0.3f)
         {
             joltedAt = GameClock.Time;
-            dipSpeed -= Mathf.Min(root.Slam, 6f) * joltBy;
+            dipSpeed -= Mathf.Min(root.Afloat.Slam, 6f) * joltBy;
         }
-        if (root.StruckAt > struckSeen)
+        if (root.Afloat.StruckAt > struckSeen)
         {
-            struckSeen = root.StruckAt;
-            dipSpeed -= Mathf.Min(root.StruckBy, 8f) * joltBy;
+            struckSeen = root.Afloat.StruckAt;
+            dipSpeed -= Mathf.Min(root.Afloat.StruckBy, 8f) * joltBy;
         }
         float dt = GameClock.StepAtMost(0.05f);
         dipSpeed += (-dip * 180f - dipSpeed * 16f) * dt;
@@ -124,7 +124,7 @@ public partial class Sailor
             var h = Holding[i];
             if (h != null && h.carried)
             {
-                float dip = boat.BailDip(Bailing);
+                float dip = boat.Rowing.BailDip(Bailing);
                 var carry = ShoulderOf(eyes, body, i) + body * new Vector3(i == 0 ? 0.06f : -0.06f, -Grips.CarryBelow - dip - Grips.CarryOver, Grips.CarryAhead);
                 h.transform.position = carry;
                 at[i] = carry + Vector3.up * Grips.CarryOver;

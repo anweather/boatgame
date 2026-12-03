@@ -11,7 +11,7 @@ if (args.includes('--help') || args.includes('-h')) { console.log(usage); proces
 const verbose = args.includes('--verbose');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const pre = `var s = Sailor.Mine; var things = LooseThings.Instance; var inv = System.Globalization.CultureInfo.InvariantCulture; var up = UnityEngine.Vector3.up; var sea = Sea.Instance; var v = Village.Instance;
+const pre = `var s = Sailor.Mine; var things = LooseThings.Instance; var inv = System.Globalization.CultureInfo.InvariantCulture; var up = UnityEngine.Vector3.up; var sea = SeaInScene.Handed.InScene; var v = Village.Instance;
 var isle = IslandPlan.Forest(v.seed); var t = isle.tall;
 Boat Raft() { foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.IsTheRaft && !b.Stowed) return b; return null; }
 UnityEngine.Vector3 W(UnityEngine.Vector2 p) => new UnityEngine.Vector3(p.x, isle.Height(p), p.y);
@@ -48,18 +48,18 @@ let kept;
 try {
   await editor.ready();
   if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 }); }
-  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sky.Instance != null && Castaway.Instance != null && Sailor.Mine != null && Village.Instance != null && LooseThings.Instance != null' });
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && SkyInScene.Handed.InScene != null && Castaway.Instance != null && Sailor.Mine != null && Village.Instance != null && LooseThings.Instance != null' });
   await editor.command('console clear');
   await editor.evaluate('Castaway.Instance.Begin(); return 1;');
   await editor.until('return Castaway.Instance.CanSkip;', { seconds: 120, what: 'the skip points ready' });
   await ev(`${still} Castaway.Instance.SkipToVillage(); return 1;`);
   await wait(4000);
-  await ev('Sky.Instance.SetHour(10f); return 1;');
+  await ev('SkyInScene.Handed.InScene.SetHour(10f); return 1;');
 
   const count = Number(await ev('int n = 0; foreach (var x in things.All) if (x != null && x.IsTimber) n++; return n;'));
   check(count >= 3, `timber logs lying on the forest island: ${count} (${await ev('var sb = new System.Text.StringBuilder(); foreach (var x in things.All) if (x != null && x.IsTimber) sb.Append(x.Id + " " + x.State + " " + P(x.transform.position) + "; "); return sb.ToString();')})`);
 
-  await ev('var r = Raft(); var w = new UnityEngine.Vector3(t.landingWater.x, 0f, t.landingWater.y); var at = r.Floating(sea, w); Castaway.Instance.Place(at, r.Level(sea, at, UnityEngine.Quaternion.LookRotation(Flat(W(t.landing) - w), up))); r.LayOnSeaAgain(); return 1;');
+  await ev('var r = Raft(); var w = new UnityEngine.Vector3(t.landingWater.x, 0f, t.landingWater.y); var at = r.Afloat.Floating(SeaInScene.Handed, w); Castaway.Instance.Place(at, r.Afloat.Level(SeaInScene.Handed, at, UnityEngine.Quaternion.LookRotation(Flat(W(t.landing) - w), up))); r.Afloat.LayOnSeaAgain(); return 1;');
   await editor.until('return Islands.Instance != null && Islands.Instance.Ready && ResinTree.All.Count > 0;', { seconds: 120, what: 'the forest island built' });
   await wait(2000);
   const grounded = await ev('var x = Log(); float down = -99f; foreach (var hit in UnityEngine.Physics.RaycastAll(x.transform.position + up * 3f, -up, 10f)) if (hit.collider.attachedRigidbody == null) down = UnityEngine.Mathf.Max(down, hit.point.y); return string.Format(inv, "{0:0.00}", x.transform.position.y - down);');
@@ -95,7 +95,7 @@ try {
   const floats = await ev('var x = Log(); var p = x.transform.position; return string.Format(inv, "{0} {1:0.00} m over the sea, kinematic {2}", x.State, p.y - sea.HeightAt(p), x.Body.isKinematic);');
   check(/^Free/.test(floats) && Math.abs(Number(floats.split(' ')[1])) < 0.45, `let go in the cove's water it floats: ${floats}`);
 
-  await ev(`${still} var x = Log(); var r = Raft(); var d = Flat(x.transform.position - W(t.landing)); var at = r.Floating(sea, x.transform.position + d * 3.5f); Castaway.Instance.Place(at, r.Level(sea, at, UnityEngine.Quaternion.LookRotation(d, up))); r.LayOnSeaAgain(); return 1;`);
+  await ev(`${still} var x = Log(); var r = Raft(); var d = Flat(x.transform.position - W(t.landing)); var at = r.Afloat.Floating(SeaInScene.Handed, x.transform.position + d * 3.5f); Castaway.Instance.Place(at, r.Afloat.Level(SeaInScene.Handed, at, UnityEngine.Quaternion.LookRotation(d, up))); r.Afloat.LayOnSeaAgain(); return 1;`);
   await wait(1500);
   await ev('var r = Raft(); s.Board(r, r.transform.position); return 1;');
   await wait(800);
@@ -114,11 +114,11 @@ try {
   }
   check(tied === 'Towed True', `aboard, an empty hand on the floating log ties it astern: ${tied}, at try ${tries}`);
 
-  const moored = await ev('var r = Raft(); return string.Format(inv, "tied to a post {0}, the anchor line out {1:0.0} m", r.TiedTo != null, r.Anchor.Out);').catch(() => 'unknown');
+  const moored = await ev('var r = Raft(); return string.Format(inv, "tied to a post {0}, the anchor line out {1:0.0} m", r.Afloat.TiedTo != null, r.Anchor.Out);').catch(() => 'unknown');
   console.log(`     (the raft before the tow: ${moored})`);
-  await ev('var r = Raft(); r.MakeFast(null, 0f); r.Anchor.Stow(); var d = Flat(W(t.landingWater) - W(t.landing)); var at = r.Floating(sea, W(t.landingWater) + d * 200f); Castaway.Instance.Place(at, r.Level(sea, at, UnityEngine.Quaternion.LookRotation(d, up))); r.LayOnSeaAgain(); return 1;');
+  await ev('var r = Raft(); r.Afloat.MakeFast(null, 0f); r.Anchor.Stow(); var d = Flat(W(t.landingWater) - W(t.landing)); var at = r.Afloat.Floating(SeaInScene.Handed, W(t.landingWater) + d * 200f); Castaway.Instance.Place(at, r.Afloat.Level(SeaInScene.Handed, at, UnityEngine.Quaternion.LookRotation(d, up))); r.Afloat.LayOnSeaAgain(); return 1;');
   await wait(2000);
-  await ev('Sky.Instance.driveSea = false; var w = sea.weather; w.windStrength = 2.5f; var off = Flat(Raft().transform.position - W(t.landing)); w.windToward = new UnityEngine.Vector2(off.x, off.z); sea.weather = w; var r = Raft(); r.Sail.set = 1f; var a = r.gameObject.AddComponent<Autopilot>(); a.offWind = 160f; GameClock.SetMultiplier(8f); return 1;');
+  await ev('SkyInScene.Handed.InScene.driveSea = false; var w = sea.weather; w.windStrength = 2.5f; var off = Flat(Raft().transform.position - W(t.landing)); w.windToward = new UnityEngine.Vector2(off.x, off.z); sea.weather = w; var r = Raft(); r.Sail.set = 1f; var a = r.gameObject.AddComponent<Autopilot>(); a.offWind = 160f; GameClock.SetMultiplier(8f); return 1;');
   const from = await vec('Raft().transform.position');
   const world0 = Number(await ev('return GameClock.World.ToString(inv);'));
   const samples = [];
@@ -135,12 +135,12 @@ try {
   const game = Number(await ev('return GameClock.World.ToString(inv);')) - world0;
   const mean = (k) => samples.reduce((a, b) => a + b[k], 0) / Math.max(1, samples.length);
   const most = (k) => Math.max(...samples.map((x) => x[k]));
-  const broke = await ev('return Raft().MastBroken.ToString();');
+  const broke = await ev('return Raft().Rig.MastBroken.ToString();');
   check(gone >= 500 && towState === 'Towed' && most(0) < 7 && broke === 'False', `towed ${gone.toFixed(0)} m on the autopilot in ${game.toFixed(0)} s of the game (${((Date.now() - towFrom) / 1000).toFixed(0)} s real), ${(gone / game).toFixed(2)} m/s: the log astern all the way, the line from the stern to it ${mean(0).toFixed(1)} m on average and at most ${most(0).toFixed(1)} (${5} m of line), pulling ${mean(1).toFixed(0)} N on average and at most ${most(1).toFixed(0)}; the mast broken ${broke}`);
-  await ev('var r = Raft(); UnityEngine.Object.Destroy(r.GetComponent<Autopilot>()); GameClock.SetMultiplier(1f); r.Sail.set = 0f; Sky.Instance.driveSea = true; return 1;');
+  await ev('var r = Raft(); UnityEngine.Object.Destroy(r.GetComponent<Autopilot>()); GameClock.SetMultiplier(1f); r.Sail.set = 0f; SkyInScene.Handed.InScene.driveSea = true; return 1;');
 
   const shore = 'var home = IslandPlan.Home(v.seed); var way = new UnityEngine.Vector3(home.villageWay.x, 0f, home.villageWay.y).normalized; var side = UnityEngine.Vector3.Cross(up, way); var beach = v.Hearth + side * 22f;';
-  await ev(`${shore} var r = Raft(); var at = r.Floating(sea, v.DockHead + side * 22f + way * 25f); Castaway.Instance.Place(at, r.Level(sea, at, UnityEngine.Quaternion.LookRotation(-way, up))); r.LayOnSeaAgain(); return 1;`);
+  await ev(`${shore} var r = Raft(); var at = r.Afloat.Floating(SeaInScene.Handed, v.DockHead + side * 22f + way * 25f); Castaway.Instance.Place(at, r.Afloat.Level(SeaInScene.Handed, at, UnityEngine.Quaternion.LookRotation(-way, up))); r.Afloat.LayOnSeaAgain(); return 1;`);
   await wait(3000);
   const came = await ev('var x = Log(); var tow = x.GetComponent<Tow>(); return string.Format(inv, "{0} {1:0.0}", x.State, (tow.Tied - tow.Stern).magnitude);');
   check(/^Towed/.test(came) && Number(came.split(' ')[1]) < 8, `the raft jumped off the village's beach: the log came along astern (${came} m of line)`);
@@ -157,7 +157,7 @@ try {
   const landed = await ev('var x = Log(); return string.Format(inv, "{0} landed {1}, {2:0} m from the fire, {3:0.0} m over the sea", x.State, things.Landed(x.Id), UnityEngine.Vector3.Distance(x.transform.position, v.Hearth), x.transform.position.y - sea.HeightAt(x.transform.position));');
   check(/^Free landed True/.test(landed), `dragged ashore and let go at the village: ${landed}`);
 
-  await ev(`${still} var r = Raft(); var w = new UnityEngine.Vector3(t.landingWater.x, 0f, t.landingWater.y); var at = r.Floating(sea, w); Castaway.Instance.Place(at, r.Level(sea, at, UnityEngine.Quaternion.LookRotation(Flat(W(t.landing) - w), up))); r.LayOnSeaAgain(); s.Board(r, r.transform.position); return 1;`);
+  await ev(`${still} var r = Raft(); var w = new UnityEngine.Vector3(t.landingWater.x, 0f, t.landingWater.y); var at = r.Afloat.Floating(SeaInScene.Handed, w); Castaway.Instance.Place(at, r.Afloat.Level(SeaInScene.Handed, at, UnityEngine.Quaternion.LookRotation(Flat(W(t.landing) - w), up))); r.Afloat.LayOnSeaAgain(); s.Board(r, r.transform.position); return 1;`);
   await editor.until('return ResinTree.All.Count > 0 && Islands.Instance.Ready;', { seconds: 120, what: 'the forest island built again' });
   await wait(2000);
   await ev(`${still} var r = ResinTree.All[0]; var foot = r.transform.position; var d = Flat(W(t.landing) - foot); var at = foot + d * (r.Radius + 0.9f); at.y = isle.Height(new UnityEngine.Vector2(at.x, at.z)); s.Strand(at, Yaw(-d)); return 1;`);

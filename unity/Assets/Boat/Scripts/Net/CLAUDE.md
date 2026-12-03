@@ -32,7 +32,7 @@ GameObjects, one player hosting.
   (in a session and not the host), and `Shared.Send`, the sends the land makes (take, drop, lay, hang, stand, fit,
   pull, gather, haul, tow, scoop, shelve, stamp, washed up, the mast's take, drop and step, the bell, the switches,
   the deeds, a charm's cast (`Charm(kind, ...)`: a meteor and where it landed, a rogue wave): `../Meteor/CLAUDE.md`). Two adapters of `ISharedWorld`: `Alone` (the keeper, sends nothing) and `NetWorld`, which sets itself
-  as the port in `Awake`. A boat's own port is `ISharedBoat` (`Boat.Shared`: spawned, its id, asking a mooring and
+  as the port in `Awake`. A boat's own port is `ISharedBoat` (`BoatSharing.Shared`: spawned, its id, asking a mooring and
   the peg, a jump), which `NetBoat` is; a sail or boat named over the network is named by that id
   (`ISharedBoat.Id`, Netcode's object id). The networked sailors are `Crews.Shared` (`IShared`: whose, eyes, look,
   feet, in the water, the deck they stand on). So the land and the boats name no type of this folder.
@@ -69,7 +69,7 @@ GameObjects, one player hosting.
 - `VoiceMeter` (its own file): on each voice's tap: who, speaking, the
   horn, the level arriving (before `LoudDb`), for `make/net.mjs online`.
 - The project is linked to Unity Cloud, with Relay and Vivox on.
-- Netcode's rigidbody holds a body kinematic until spawned (`Boat.SetUpBody`).
+- Netcode's rigidbody holds a body kinematic until spawned (`BoatAfloat.SetUpBody`).
 
 ## Two players, checked: `tools/make/net.mjs`
 
@@ -234,7 +234,7 @@ stops only this clone's build, by its path, never another clone's.
   `Application.version` unless `-net-version` names another), and both log it as a NET STATUS line.
 - `switches` (60, T49; the `switches` guard): the host lays the raft 600 m off the village's dock and both board it; the
   joiner lashes the autopilot peg, strikes the gong, makes an offering at the storm shrine, touches the calm stone and
-  lets the peg go, six seconds apart (`Net/NetSwitchesTest`, by `WorldSwitch.Work` and `Boat.AskPeg`, as a hand does).
+  lets the peg go, six seconds apart (`Net/NetSwitchesTest`, by `WorldSwitch.Work` and `BoatHelm.AskPeg`, as a hand does).
   Prints whether the host had the peg lashed and how near it held its heading, how often each machine heard each
   switch, that the host's day moved on and its storm was called and sent on, and how near the joiner's hour kept.
   In a session the gong (and the Debug page's time) moves the day at the next whole second of the shared clock at

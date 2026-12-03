@@ -102,7 +102,7 @@ public class NetSailTest : MonoBehaviour
                 if (!host)
                 {
                     if (things.InHand(0) == null) return;
-                    s.TestLook(() => raft.MastFoot);
+                    s.TestLook(() => raft.Rig.MastFoot);
                 }
                 Next(1.5f, "at the mast");
                 break;
@@ -132,7 +132,7 @@ public class NetSailTest : MonoBehaviour
         var loom = Loom.Instance;
         var sb = new StringBuilder();
         sb.Append(string.Format(inv, "NET SAIL clock={0:0.00} {1} doing={2} | rack={3} woven={4} | raft={5} area={6:0.0} | sails", GameClock.Now, host ? "host" : "joiner", doing.Replace(' ', '_'),
-            Loom.Racked(), loom.Woven, raft != null ? raft.Cloth.ToString() : "-", raft != null ? raft.Sail.area : -1f));
+            Loom.Racked(), loom.Woven, raft != null ? raft.Rig.Cloth.ToString() : "-", raft != null ? raft.Sail.area : -1f));
         foreach (var x in things.All)
         {
             if (x == null || !x.IsSail) continue;

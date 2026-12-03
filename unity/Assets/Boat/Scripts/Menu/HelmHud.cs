@@ -113,7 +113,7 @@ public class HelmHud : MonoBehaviour
         string set = sail.set > 0.99f ? "full" : sail.set > 0.01f ? "reefed" : "furled";
 
         var text =
-            $"<b>{boat.design.name}</b>   {knots:0.0} kn{(boat.Root.Aground ? "  <color=#ff6655><b>aground</b></color>" : "")}   heading {heading:000}\n" +
+            $"<b>{boat.design.name}</b>   {knots:0.0} kn{(boat.Root.Afloat.Aground ? "  <color=#ff6655><b>aground</b></color>" : "")}   heading {heading:000}\n" +
             $"Wind {sea.weather.Name} ({sea.weather.WindSpeed:0} m/s, now {sea.WindAt(boat.transform.position).magnitude:0}), {offWind:0}° off the bow: <b>{point}</b>\n" +
             $"Sail {set}, sheet {sail.sheet:0}°, boom {sail.Boom:0}°, {trim}{(helm.autoTrim && !helm.aboard ? "  [auto-trim]" : "")}\n" +
             $"Heel {heel:0}°   leeway {leeway:0}°   oars {boat.Oars.port:0.0} / {boat.Oars.starboard:0.0}   rudder {boat.Rudder.angle:0}°\n" +
@@ -423,12 +423,12 @@ public class HelmHud : MonoBehaviour
     {
         var root = boat.Root;
         string Strain(float s) => s > 0.8f ? $"<color=#ff6655><b>{s:P0}</b></color>" : s > 0.6f ? $"<color=#ffcc55>{s:P0}</color>" : $"{s:P0}";
-        var text = boat.MastBroken ? "Mast <color=#ff6655><b>broken</b></color>" : $"Mast strain {Strain(boat.MastStrain)}";
-        if (root.Beams.Count > 0)
+        var text = boat.Rig.MastBroken ? "Mast <color=#ff6655><b>broken</b></color>" : $"Mast strain {Strain(boat.Rig.MastStrain)}";
+        if (root.Lashing.Beams.Count > 0)
         {
             float worst = 0f;
-            foreach (var b in root.Beams) worst = Mathf.Max(worst, b.Strain);
-            text += $"   {root.Beams.Count} beam{(root.Beams.Count == 1 ? "" : "s")}, strain {Strain(worst)}";
+            foreach (var b in root.Lashing.Beams) worst = Mathf.Max(worst, b.Strain);
+            text += $"   {root.Lashing.Beams.Count} beam{(root.Lashing.Beams.Count == 1 ? "" : "s")}, strain {Strain(worst)}";
         }
         string news = null;
         if (GameClock.Time - root.NewsAt < 6f) news = root.News;

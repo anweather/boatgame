@@ -45,11 +45,11 @@ return sb.Length == 0 ? "shaders ok" : sb.ToString();`));
   const worldBefore = await r('return Pace.Settings[WorldShapes.RadiusKm].ToString(System.Globalization.CultureInfo.InvariantCulture);');
   await r(`var h = UnityEngine.Object.FindFirstObjectByType<Helm>(); h.Aboard(false); h.overview.enabled = false;
 var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.enabled = false;
-Sky.Instance.driveSea = false; return 1;`);
+SkyInScene.Handed.InScene.driveSea = false; return 1;`);
   for (const v of readViews(file, ['name', 'clock', 'hour', 'x', 'y', 'z', 'yaw', 'pitch', 'fov', 'weather'])) {
     const fov = v.fov || '60';
     const weather = v.weather;
-    await r(`GameClock.AskSource("sky.mjs", GameClock.Rank.Measurer, () => (double)${v.clock}); Sky.Instance.SetHour(${v.hour}f); Sky.Instance.force = ${forced(weather)}; Sky.Instance.held = ${held(weather, v)}; Lightning.Held = ${flash(weather, v)}; Sky.Instance.heldFog = ${fog(weather)};
+    await r(`GameClock.AskSource("sky.mjs", GameClock.Rank.Measurer, () => (double)${v.clock}); SkyInScene.Handed.InScene.SetHour(${v.hour}f); SkyInScene.Handed.InScene.force = ${forced(weather)}; SkyInScene.Handed.InScene.held = ${held(weather, v)}; Lightning.Held = ${flash(weather, v)}; SkyInScene.Handed.InScene.heldFog = ${fog(weather)};
 var wp = Pace.Settings; wp[WorldShapes.RadiusKm] = ${worldKm(weather)}; Pace.Change(wp);
 var c =UnityEngine.Camera.main; c.transform.position = new UnityEngine.Vector3(${v.x}f, ${v.y}f, ${v.z}f);
 c.transform.rotation = UnityEngine.Quaternion.Euler(-(${v.pitch}f), ${v.yaw}f, 0f); c.fieldOfView = ${fov}f; return 1;`);
@@ -66,5 +66,5 @@ return "density " + f(UnityEngine.RenderSettings.fogDensity) + " colour " + w(ne
 `);
   }
   await r(`var wp = Pace.Settings; wp[WorldShapes.RadiusKm] = ${worldBefore.replace(/"/g, '')}f; Pace.Change(wp); return 1;`);
-  if (!keep) { await r('GameClock.GiveUpSource("sky.mjs"); Sky.Instance.held = null; Sky.Instance.heldFog = null; Lightning.Held = null; return 1;'); await editor.stopPlay(); }
+  if (!keep) { await r('GameClock.GiveUpSource("sky.mjs"); SkyInScene.Handed.InScene.held = null; SkyInScene.Handed.InScene.heldFog = null; Lightning.Held = null; return 1;'); await editor.stopPlay(); }
 } catch (e) { editor.fail(e); }

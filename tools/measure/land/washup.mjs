@@ -60,7 +60,7 @@ async function far() {
   await editor.evaluate('return 1;');
   const said = editor.text(await editor.evaluate(`${raft} var lost = w.LostAt - w.CameTo; lost.y = 0f; var feet = s.transform.position; var hit = UnityEngine.Physics.Raycast(feet + up * 3f, UnityEngine.Vector3.down, out var g, 10f);
 return string.Format(System.Globalization.CultureInfo.InvariantCulture, "lost {0:0.0} s after going over; came to at ({1:0.0}, {2:0.0}), {3:0} m from where lost, on the {4} island ({5}); the feet {6:0.00} m above the sea, {7}; the ground under them {8}; the hour {9}; the raft still {10:0} m from where the swimmer was lost",
-w.LostAtTime - ${first.t}f, w.CameTo.x, w.CameTo.z, lost.magnitude, w.CameOn != null ? w.CameOn.kind.ToString() : "no", w.CameOn == IslandPlan.Home(1) ? "the village's" : "another", feet.y - Sea.Instance.HeightAt(feet), s.Swimming ? "swimming" : "standing", hit ? string.Format("{0:0.00} m below the feet", feet.y - g.point.y) : "none", w.HourMoved ? "moved on" : "not moved", (new UnityEngine.Vector2(raft.transform.position.x, raft.transform.position.z) - new UnityEngine.Vector2(w.LostAt.x, w.LostAt.z)).magnitude);`));
+w.LostAtTime - ${first.t}f, w.CameTo.x, w.CameTo.z, lost.magnitude, w.CameOn != null ? w.CameOn.kind.ToString() : "no", w.CameOn == IslandPlan.Home(1) ? "the village's" : "another", feet.y - SeaInScene.Handed.InScene.HeightAt(feet), s.Swimming ? "swimming" : "standing", hit ? string.Format("{0:0.00} m below the feet", feet.y - g.point.y) : "none", w.HourMoved ? "moved on" : "not moved", (new UnityEngine.Vector2(raft.transform.position.x, raft.transform.position.z) - new UnityEngine.Vector2(w.LostAt.x, w.LostAt.z)).magnitude);`));
   const washed = last.washed > first.washed;
   console.log(`300 m from the raft: ${washed ? said : `never washed up in ${Math.round(last.t - first.t)} s (adrift ${last.adrift} s)`}`);
   return washed;
@@ -69,7 +69,7 @@ w.LostAtTime - ${first.t}f, w.CameTo.x, w.CameTo.z, lost.magnitude, w.CameOn != 
 const pre = `${raft} var inv = System.Globalization.CultureInfo.InvariantCulture; var things = LooseThings.Instance; var c = Castaway.Instance; var m = VillageMast.Instance;
 string Where(string id, string kind, UnityEngine.Vector3 p, string state, UnityEngine.Collider own) {
   var d = p - w.CameTo; d.y = 0f;
-  float sea = Sea.Instance.HeightAt(p);
+  float sea = SeaInScene.Handed.InScene.HeightAt(p);
   float best = 99f; UnityEngine.RaycastHit g = default; bool any = false;
   foreach (var h in UnityEngine.Physics.RaycastAll(p + up * 3f, -up, 8f, ~0, UnityEngine.QueryTriggerInteraction.Ignore)) {
     if (h.collider == own || h.collider.GetComponentInParent<Loose>() != null || h.collider.GetComponentInParent<VillageMast>() != null || h.collider.GetComponentInParent<Sailor>() != null) continue;
@@ -154,7 +154,7 @@ async function strewn() {
   ok = ok && same;
   if (pictures) {
     mkdirSync(path.resolve(pictures), { recursive: true });
-    await evp('Sky.Instance.ShiftHour(((13f - Sky.Instance.hour) % 24f + 24f) % 24f); return 1;');
+    await evp('SkyInScene.Handed.InScene.ShiftHour(((13f - SkyInScene.Handed.InScene.hour) % 24f + 24f) % 24f); return 1;');
     const mid = 'var near = new System.Collections.Generic.List<UnityEngine.Vector3>(); foreach (var x in things.All) if (x != null && x.State == LooseState.Free && (x.transform.position - w.CameTo).magnitude < 45f) near.Add(x.transform.position); near.Add(m.transform.position); var mid = UnityEngine.Vector3.zero; foreach (var p in near) mid += p; mid /= near.Count; UnityEngine.Vector3 Ground(UnityEngine.Vector3 v) { v.y = w.CameOn.Height(new UnityEngine.Vector2(v.x, v.z)); return v; }';
     for (const [name, stand] of [['strewn-from-where-come-to', 'Ground(w.CameTo)'], ['strewn-near', 'Ground(mid + (w.CameTo - mid).normalized * 7f)']]) {
       await evp(`${mid} var back = ${stand}; var look = mid; s.Strand(back, UnityEngine.Mathf.Atan2(look.x - back.x, look.z - back.z) * UnityEngine.Mathf.Rad2Deg); s.TestLook(() => look); return 1;`);
@@ -187,7 +187,7 @@ let ok = true;
 try {
   await editor.ready();
   if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 }); }
-  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sky.Instance != null && UnityEngine.Camera.main != null && Castaway.Instance != null && WashUp.Instance != null' });
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && SkyInScene.Handed.InScene != null && UnityEngine.Camera.main != null && Castaway.Instance != null && WashUp.Instance != null' });
   await editor.evaluate('Castaway.Instance.Begin(); return 1;');
   await editor.until('return Castaway.Instance.CanSkip;', { seconds: 120, what: 'the start ready on the beach' });
   if (mode === 'things') await strewn();

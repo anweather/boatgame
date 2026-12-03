@@ -13,7 +13,7 @@ const swell = Number(flag('--swell', 4));
 const verbose = args.includes('--verbose');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const pre = `var inv = System.Globalization.CultureInfo.InvariantCulture; var sea = Sea.Instance;
+const pre = `var inv = System.Globalization.CultureInfo.InvariantCulture; var sea = SeaInScene.Handed.InScene;
 Boat Raft() { foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.IsTheRaft && !b.Stowed) return b; return null; }
 string Off() { var r = Raft(); if (r == null) return "none"; var p = r.transform.position; return string.Format(inv, "{0:0.000} {1:0.000} {2:0.000} {3:0.000} {4:0.000}", p.y - sea.HeightAt(p) - r.Hull.Water.Afloat(r.Body.mass), r.Body.linearVelocity.y, UnityEngine.Vector3.Angle(r.transform.up, UnityEngine.Vector3.up), p.y, sea.HeightAt(p)); }`;
 const ev = async (code) => {
@@ -21,7 +21,7 @@ const ev = async (code) => {
   if (verbose) console.log(`    ${code.slice(0, 110).replace(/\s+/g, ' ')} => ${said}`);
   return said;
 };
-const high = `Sky.Instance.driveSea = false; var w = sea.weather; w.windStrength = 3.5f; w.gusts = 0f; w.swellHeight = ${swell}f; w.swellLength = 160f; if (w.windToward.sqrMagnitude < 0.01f) w.windToward = new UnityEngine.Vector2(-0.6f, -0.8f); w.swellToward = w.windToward; sea.weather = w;`;
+const high = `SkyInScene.Handed.InScene.driveSea = false; var w = sea.weather; w.windStrength = 3.5f; w.gusts = 0f; w.swellHeight = ${swell}f; w.swellLength = 160f; if (w.windToward.sqrMagnitude < 0.01f) w.windToward = new UnityEngine.Vector2(-0.6f, -0.8f); w.swellToward = w.windToward; sea.weather = w;`;
 const read = (t) => { const n = t.split(' ').map(Number); return { off: n[0], rise: n[1], tilt: n[2], y: n[3], surface: n[4] }; };
 
 let ok = true;
@@ -46,7 +46,7 @@ async function skip(name, call) {
 try {
   await editor.ready();
   if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 }); }
-  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sky.Instance != null && Sea.Instance != null && Castaway.Instance != null && Sailor.Mine != null' });
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && SkyInScene.Handed.InScene != null && SeaInScene.Handed.InScene != null && Castaway.Instance != null && Sailor.Mine != null' });
   await editor.command('console clear');
   await ev(`${high} return 1;`);
   await editor.evaluate('Castaway.Instance.Begin(); return 1;');
@@ -64,7 +64,7 @@ try {
   }
   await ev('Castaway.Instance.Begin(); return 1;');
   await wait(4000);
-  const after = (await ev('var h = Sky.Instance.Here; return string.Format(inv, "{0} {1:0.00} {2}", Castaway.Instance.Storming, UnityEngine.Mathf.Max(h.Rain, h.rainSheet), Sky.Instance.force.HasValue);')).split(' ');
+  const after = (await ev('var h = SkyInScene.Handed.InScene.Here; return string.Format(inv, "{0} {1:0.00} {2}", Castaway.Instance.Storming, UnityEngine.Mathf.Max(h.Rain, h.rainSheet), SkyInScene.Handed.InScene.force.HasValue);')).split(' ');
   check(after[0] === 'False' && Number(after[1]) === 0 && after[2] === 'False', `a new game begun after F8: the storm let go (storming ${after[0]}, rain ${after[1]}, the sky forced ${after[2]})`);
   const errs = (await editor.errors()).filter((m) => !/Starter Assets|RobotKit|UnityEditor\.Search|Failed to handle \/api\//.test(m));
   check(errs.length === 0, `errors in the console: ${errs.length}${errs.length ? ` (${String(errs[0]).slice(0, 160)})` : ''}`);
@@ -72,7 +72,7 @@ try {
   editor.fail(e);
   ok = false;
 } finally {
-  await editor.evaluate('if (Sky.Instance != null) Sky.Instance.driveSea = true; return 1;').catch(() => { });
+  await editor.evaluate('if (SkyInScene.Handed.InScene != null) SkyInScene.Handed.InScene.driveSea = true; return 1;').catch(() => { });
   await editor.stopPlay().catch(() => { });
   await editor.autoTick(false).catch(() => { });
 }

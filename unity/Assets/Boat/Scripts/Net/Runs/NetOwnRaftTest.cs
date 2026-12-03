@@ -51,11 +51,11 @@ public class NetOwnRaftTest : MonoBehaviour
         }
         if (moored && step == 0)
         {
-            if (host && b.TiedTo == null && b.Crew.Count > 0) step = 1;
+            if (host && b.Afloat.TiedTo == null && b.Crew.Count > 0) step = 1;
             if (host || GameClock.Time < 18f) return;
             var village = Village.Instance;
             if (village == null || DockBell.Instance == null) return;
-            if (b.Stowed || b.TiedTo == null)
+            if (b.Stowed || b.Afloat.TiedTo == null)
             {
                 if (!struck)
                 {
@@ -69,7 +69,7 @@ public class NetOwnRaftTest : MonoBehaviour
             var way = new Vector3(plan.villageWay.x, 0f, plan.villageWay.y).normalized;
             s.Strand(new Vector3(plan.dockFrom.x, 1.1f, plan.dockFrom.y) + way * (plan.dockLength * 0.7f), Quaternion.LookRotation(way).eulerAngles.y);
             s.Board(b);
-            b.MakeFast(null, 0f);
+            b.Afloat.MakeFast(null, 0f);
             Debug.Log("NET OWN the joiner walks onto the dock, boards " + b.name + ", brought by the bell, and casts it off");
             step = 1;
             return;

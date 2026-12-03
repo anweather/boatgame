@@ -40,7 +40,7 @@ public class NetStandInsTest : MonoBehaviour
             laid = true;
             berth.ShipForMe();
             ship.SetSails(1f);
-            ship.MakeFast(null, 0f);
+            ship.Afloat.MakeFast(null, 0f);
             Debug.Log("NET STANDINS host lays the ship, sets her sails and casts her off");
         }
         if (ship.Stowed)
@@ -101,7 +101,7 @@ public class NetStandInsTest : MonoBehaviour
         var sails = new StringBuilder();
         for (int m = 0; m < ship.MastCount; m++)
         {
-            var boom = ship.RigOf(m) != null ? ship.RigOf(m).Find("Boom") : null;
+            var boom = ship.Rig.RigOf(m) != null ? ship.Rig.RigOf(m).Find("Boom") : null;
             sails.Append(string.Format(CultureInfo.InvariantCulture, "{0}{1:0.00}@{2:0}", m > 0 ? "/" : "", ship.SailOf(m).set, boom != null ? Mathf.DeltaAngle(0f, boom.localEulerAngles.y) : 0f));
         }
         string level = metres < BoatLevels.WholeTo ? "whole" : metres < BoatLevels.PlainTo ? "plain" : metres < BoatLevels.BlockTo ? "block" : "far";

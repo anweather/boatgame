@@ -78,14 +78,14 @@ public class NetHurryTest : MonoBehaviour
         var at = Village.Instance.DockHead + way * Out;
         at.y = 0.2f;
         var turn = Quaternion.LookRotation(way, Vector3.up);
-        raft.MakeFast(null, 0f);
+        raft.Afloat.MakeFast(null, 0f);
         raft.Anchor.Stow();
         raft.Sail.set = 0f;
         raft.Body.position = at;
         raft.Body.rotation = turn;
         raft.transform.SetPositionAndRotation(at, turn);
         raft.Body.linearVelocity = raft.Body.angularVelocity = Vector3.zero;
-        raft.LayOnSeaAgain();
+        raft.Afloat.LayOnSeaAgain();
         if (raft.TryGetComponent(out NetBoat shared)) shared.Jump(at, turn);
         Debug.Log("NET HURRY the host lays the raft " + Out.ToString("0", CultureInfo.InvariantCulture) + " m off the village's dock, facing away, and comes aboard");
     }

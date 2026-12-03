@@ -16,7 +16,7 @@ const suspects = flag('--suspects', 'as-is,no-ssao,ssao-fixed,no-grass').split('
 const city = 'Assets/Boat/Scenes/Modules/City.unity';
 const world = 'Assets/Boat/Scenes/SailingTest.unity';
 const inv = 'System.Globalization.CultureInfo.InvariantCulture';
-const pre = `var c = CityScene.Instance; var p = c.Plan; var s = Sailor.Mine; var inv = ${inv}; float sea = Sea.Instance != null ? Sea.Instance.level : 0f;`;
+const pre = `var c = CityScene.Instance; var p = c.Plan; var s = Sailor.Mine; var inv = ${inv}; float sea = SeaInScene.Handed.InScene != null ? SeaInScene.Handed.InScene.level : 0f;`;
 const ev = async (code) => editor.text(await editor.evaluate(`${pre} ${code}`, { timeoutSeconds: 120 }));
 const ssao = 'var rd = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Rendering.Universal.UniversalRendererData>("Assets/Settings/PC_Renderer.asset"); var f = rd.rendererFeatures.Find(x => x != null && x.name == "ScreenSpaceAmbientOcclusion"); var so = new UnityEditor.SerializedObject(f); var method = so.FindProperty("m_Settings.AOMethod");';
 
@@ -56,7 +56,7 @@ try {
   await editor.evaluate(`System.Environment.SetEnvironmentVariable("BOAT_CITY_AT", "${at}"); UnityEditor.SceneManagement.EditorSceneManager.OpenScene("${city}"); return 1;`);
   await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 1f && CityScene.Instance != null' });
   await editor.until('return CityScene.Instance.Arrived;', { seconds: 300, every: 1000, what: 'the city laid and the player on its quay' });
-  await ev('Sky.Instance.ShiftHour(UnityEngine.Mathf.Repeat(11f - Sky.Instance.hour, 24f)); return 1;');
+  await ev('SkyInScene.Handed.InScene.ShiftHour(UnityEngine.Mathf.Repeat(11f - SkyInScene.Handed.InScene.hour, 24f)); return 1;');
   const kept = await ev(`${ssao} return f.isActive + "|" + method.intValue;`);
   console.log(`the city of ${await ev('return p.name;')}; SSAO as it is: active ${kept}`);
   try {

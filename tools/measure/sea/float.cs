@@ -3,10 +3,10 @@
 // is asked for the water's height at each place they land (Sea.Sample, what boats float on). The two
 // must agree.
 //   unity command eval --timeout 300 -- "$(cat ../tools/measure/sea/float.cs)"
-var sea = Sea.Instance;
+var sea = SeaInScene.Handed.InScene;
 if (sea == null || !UnityEngine.Application.isPlaying) return "start Play mode first";
 var r = new System.Text.StringBuilder();
-if (Sky.Instance != null) Sky.Instance.driveSea = false;
+if (SkyInScene.Handed.InScene != null) SkyInScene.Handed.InScene.driveSea = false;
 sea.past = null;
 var surface = sea.transform.Find("Sea surface");
 if (surface == null) return "no sea surface";

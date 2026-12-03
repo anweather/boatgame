@@ -62,10 +62,10 @@ try {
   await editor.ready();
   if (pictures) mkdirSync(path.resolve(pictures), { recursive: true });
   if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 }); }
-  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sky.Instance != null && UnityEngine.Camera.main != null && Village.Instance != null && LooseThings.Instance != null && Sailor.Mine != null' });
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && SkyInScene.Handed.InScene != null && UnityEngine.Camera.main != null && Village.Instance != null && LooseThings.Instance != null && Sailor.Mine != null' });
   await editor.until('return Torch.All.Count >= 6 && Islands.Instance != null && Islands.Instance.Ready;', { seconds: 120, what: 'the village and its torches' });
   await editor.command('console clear');
-  await ev('Sky.Instance.SetHour(22f); return 1;');
+  await ev('SkyInScene.Handed.InScene.SetHour(22f); return 1;');
   await wait(2500);
 
   const atStart = await ev('var sb = new System.Text.StringBuilder(); foreach (var t in Torch.All) sb.Append(Says(t)).Append("; "); return sb.ToString();');
@@ -114,7 +114,7 @@ try {
     const [t, flame, state] = (await ev('var t = T(50); return string.Format(inv, "{0:0.000} {1:0.000} {2}", GameClock.Time, t.Flame, t.Thing.State);')).split(' ');
     if (Number(flame) === 0) outAt = { t: Number(t) - letGo, state };
   }
-  const where = await ev('var t = T(50); var sea = Sea.Instance.HeightAt(t.Head); return string.Format(inv, "{0}, head {1:0.00} m over the sea", Says(t), t.Head.y - sea);');
+  const where = await ev('var t = T(50); var sea = SeaInScene.Handed.InScene.HeightAt(t.Head); return string.Format(inv, "{0}, head {1:0.00} m over the sea", Says(t), t.Head.y - sea);');
   check(outAt !== null && outAt.t < 1.0, `let go over the side: out ${outAt ? `${outAt.t.toFixed(2)} s after letting go (${outAt.state})` : 'not within 4 s'}; then ${where}`);
 
   await standBy(spare, 0.7);
@@ -131,7 +131,7 @@ try {
 
   await ev(`Torches.RainOutSeconds = ${rainOut}f; var away = Ground(v.Hearth + Flat(v.DockHead - v.Hearth).normalized * 8f); s.Strand(away, 0f); s.TestLookAndHold(() => null); return 1;`);
   await settle();
-  const rainFrom = Number(await ev('Sky.Instance.force = Castaway.StormSky; return string.Format(inv, "{0:0.000}", GameClock.Time);'));
+  const rainFrom = Number(await ev('SkyInScene.Handed.InScene.force = Castaway.StormSky; return string.Format(inv, "{0:0.000}", GameClock.Time);'));
   await ev('s.TestLookAndHold(() => s.transform.position + s.transform.forward * 4f + up * 0.4f); return 1;');
   const flames = [];
   let rainShot = false;
@@ -147,7 +147,7 @@ try {
   const marks = [0.25, 0.5, 0.75].map((q) => pick(rainOut * q));
   const shrinking = flames.every((f, i) => i === 0 || f[1] <= flames[i - 1][1] + 1e-6);
   check(shrinking && marks[0][1] < 1 && marks[1][1] < marks[0][1] && rainOutAt !== null && rainOutAt <= rainOut + 1.5, `in steady rain (set to ${rainOut} s): ${marks.map(([t, f]) => `${f.toFixed(2)} at ${t.toFixed(1)} s`).join(', ')}, out ${rainOutAt !== null ? `at ${rainOutAt.toFixed(1)} s` : 'NOT within the time'}`);
-  await ev('Sky.Instance.force = null; return 1;');
+  await ev('SkyInScene.Handed.InScene.force = null; return 1;');
   await wait(3000);
   const after = await ev('return Says(T(52));');
   check(/^Held -1 0\.000 0$/.test(after), `out of the rain 3 s, it does not come back by itself: ${after}`);
@@ -189,7 +189,7 @@ try {
   editor.fail(e);
   ok = false;
 } finally {
-  await editor.evaluate('Torches.RainOutSeconds = Torches.RainOutDefault; if (Sky.Instance != null) Sky.Instance.force = null; return 1;').catch(() => { });
+  await editor.evaluate('Torches.RainOutSeconds = Torches.RainOutDefault; if (SkyInScene.Handed.InScene != null) SkyInScene.Handed.InScene.force = null; return 1;').catch(() => { });
   if (pictures) await gizmos(true).catch(() => { });
   await editor.stopPlay().catch(() => { });
   await editor.autoTick(false).catch(() => { });

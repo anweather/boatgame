@@ -26,7 +26,7 @@ try {
   await editor.evaluate(`System.Environment.SetEnvironmentVariable("BOAT_CITY_AT", "${at}"); UnityEditor.SceneManagement.EditorSceneManager.OpenScene("${city}"); return 1;`);
   await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 1f && CityScene.Instance != null' });
   await editor.until('return CityScene.Instance.Arrived;', { seconds: 300, every: 1000, what: 'the city laid and the player on its quay' });
-  await ev('Sky.Instance.ShiftHour(UnityEngine.Mathf.Repeat(11f - Sky.Instance.hour, 24f)); return 1;');
+  await ev('SkyInScene.Handed.InScene.ShiftHour(UnityEngine.Mathf.Repeat(11f - SkyInScene.Handed.InScene.hour, 24f)); return 1;');
   await editor.frames(30);
   console.log(await ev(`var post = signs.GetChild(UnityEngine.Mathf.Min(signs.childCount - 1, (int)(signs.childCount * ${nth}f))); return post.name + " of " + signs.childCount + " signs";`));
   await ev('GameClock.Hold(true); s.enabled = false; return 1;');

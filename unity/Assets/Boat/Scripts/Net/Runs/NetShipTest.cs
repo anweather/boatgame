@@ -53,7 +53,7 @@ public class NetShipTest : MonoBehaviour
             var v = ship.Body != null ? ship.Body.linearVelocity : Vector3.zero;
             v.y = 0f;
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET SHIP clock={0:0.0} {1} ship={2} mine={3} crew={4} at=({5:0.0},{6:0.0}) speed={7:0.00} set={8:0.00} heading={9:0} sets={10} levels={11} alongside={12} water={13:0.0} sheet={14:0.000} heel={15:0.0}",
-                System.Math.Round(GameClock.Now * 2.0) / 2.0, host ? "host" : "joiner", ship.Stowed ? "stowed" : "laid", s.boat == ship ? "aboard" : "not", crew, at.x, at.z, v.magnitude, ship.Sail != null ? ship.Sail.set : 0f, ship.transform.eulerAngles.y, Sets(ship), Levels(ship), ship.Alongside ? 1 : 0, ship.Bilge.Water, ship.WaterSheet, Heel(ship)));
+                System.Math.Round(GameClock.Now * 2.0) / 2.0, host ? "host" : "joiner", ship.Stowed ? "stowed" : "laid", s.boat == ship ? "aboard" : "not", crew, at.x, at.z, v.magnitude, ship.Sail != null ? ship.Sail.set : 0f, ship.transform.eulerAngles.y, Sets(ship), Levels(ship), ship.Afloat.Alongside ? 1 : 0, ship.Bilge.Water, ship.Look.WaterSheet, Heel(ship)));
         }
         if (!postsSaid && !ship.Stowed && berth.ShipMooring != null)
         {
@@ -78,12 +78,12 @@ public class NetShipTest : MonoBehaviour
                 break;
             case 1:
                 Shots(ship, "host", "upright");
-                ship.RestHeel = Heeled;
+                ship.Afloat.RestHeel = Heeled;
                 Next(HeldFor, "heels her 15 degrees");
                 break;
             case 2:
                 Shots(ship, "host", "heeled");
-                ship.RestHeel = 0f;
+                ship.Afloat.RestHeel = 0f;
                 ship.Bilge.Empty();
                 Next(3f, "rights her and empties her");
                 break;
@@ -92,7 +92,7 @@ public class NetShipTest : MonoBehaviour
                 if (!JoinerAboard(ship)) joinerAboardSince = -1f;
                 bool done = joinerAboardSince >= 0f && GameClock.Time - joinerAboardSince >= AboardDone;
                 if (!done && GameClock.Time < castOffBy) return;
-                ship.MakeFast(null, 0f);
+                ship.Afloat.MakeFast(null, 0f);
                 Next(3f, done ? "casts her off with the joiner aboard" : "casts her off: the joiner never stayed aboard");
                 break;
             case 4:
@@ -149,7 +149,7 @@ public class NetShipTest : MonoBehaviour
         float middle = (ShipPlan.LowerFore + ShipPlan.LowerAft) * 0.5f;
         Shot(ship, new Vector3(0f, ShipPlan.LowerDeck + 1.5f, ShipPlan.LowerFore - 1.5f), new Vector3(0f, ShipPlan.LowerDeck, middle), who + "-lower-deck-" + how + ".png");
         Shot(ship, new Vector3(0f, ShipPlan.MainDeck + 1.7f, ShipPlan.Forecastle - 1f), new Vector3(0f, ShipPlan.MainDeck, ShipPlan.Break + 2f), who + "-main-deck-" + how + ".png");
-        Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET SHIP WATER {0} {1}: {2:0.0} m3 in her, the sheet {3:0.000} m in her frame (her lower deck {4:0.00}, her main deck {5:0.00}), heeled {6:0.0} degrees", who, how, ship.Bilge.Water, ship.WaterSheet, ShipPlan.LowerDeck, ShipPlan.MainDeck, Heel(ship)));
+        Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET SHIP WATER {0} {1}: {2:0.0} m3 in her, the sheet {3:0.000} m in her frame (her lower deck {4:0.00}, her main deck {5:0.00}), heeled {6:0.0} degrees", who, how, ship.Bilge.Water, ship.Look.WaterSheet, ShipPlan.LowerDeck, ShipPlan.MainDeck, Heel(ship)));
     }
 
     static void Shot(Boat ship, Vector3 eye, Vector3 at, string name)
@@ -188,7 +188,7 @@ public class NetShipTest : MonoBehaviour
     {
         JoinerShots(ship);
         var g = Gangway.Instance;
-        bool alongside = !ship.Stowed && ship.Alongside && g != null && g.Down;
+        bool alongside = !ship.Stowed && ship.Afloat.Alongside && g != null && g.Down;
         if (walking)
         {
             Walk(s, ship, g);
@@ -206,7 +206,7 @@ public class NetShipTest : MonoBehaviour
             if (!pierPictured)
             {
                 s.TestLook(() => g.Foot + Vector3.up * 0.5f);
-                Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET SHIP joiner sees her alongside: the pier {0}, the gangway {1} ({2:0.0} m), her line to post {3} (the ship's post {4})", OwnRafts.Instance.ShipMooring != null ? "built" : "NOT built", g.Down ? "down" : "NOT down", (g.Head - g.Foot).magnitude, ship.TiedTo != null ? ship.TiedTo.Index : -1, OwnRafts.Instance.ShipMooring != null ? OwnRafts.Instance.ShipMooring.Index : -1));
+                Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET SHIP joiner sees her alongside: the pier {0}, the gangway {1} ({2:0.0} m), her line to post {3} (the ship's post {4})", OwnRafts.Instance.ShipMooring != null ? "built" : "NOT built", g.Down ? "down" : "NOT down", (g.Head - g.Foot).magnitude, ship.Afloat.TiedTo != null ? ship.Afloat.TiedTo.Index : -1, OwnRafts.Instance.ShipMooring != null ? OwnRafts.Instance.ShipMooring.Index : -1));
             }
             return;
         }
@@ -218,7 +218,7 @@ public class NetShipTest : MonoBehaviour
             joinerStep = 0;
             Debug.Log("NET SHIP joiner boards the ship");
         }
-        else if (s.boat == ship && GameClock.Time >= stepAt && joinerStep == 0 && !ship.Alongside)
+        else if (s.boat == ship && GameClock.Time >= stepAt && joinerStep == 0 && !ship.Afloat.Alongside)
         {
             bool took = s.TestGrab(0, Grip.Halyard, 1);
             s.TestMove(new Vector2(0f, 1f));

@@ -110,7 +110,7 @@ public sealed class MeteorTargets : IStrikeTargets
         foreach (var b in boats)
         {
             var boat = BoatOf(b);
-            if (boat.Shared != null && boat.Shared.Id == shared) return b.Id;
+            if (boat.Sharing.Shared != null && boat.Sharing.Shared.Id == shared) return b.Id;
         }
         return -1;
     }

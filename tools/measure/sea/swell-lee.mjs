@@ -13,14 +13,14 @@ const seconds = Number(flag('--seconds', 60));
 const pictures = flag('--pictures', null);
 const r = async (code) => editor.text(await editor.evaluate(code, { timeoutSeconds: 120 }));
 
-const pre = `var sea = Sea.Instance; var inv = System.Globalization.CultureInfo.InvariantCulture; var home = IslandPlan.Home(Islands.Instance.seed);`;
+const pre = `var sea = SeaInScene.Handed.InScene; var inv = System.Globalization.CultureInfo.InvariantCulture; var home = IslandPlan.Home(Islands.Instance.seed);`;
 
 try {
   if (pictures) { mkdirSync(path.resolve(pictures), { recursive: true }); await take('swell-lee.mjs'); }
   await editor.ready();
   if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 }); }
-  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sea.Instance != null && Islands.Instance != null' });
-  await r('var h = UnityEngine.Object.FindFirstObjectByType<Helm>(); h.Aboard(false); h.overview.enabled = false; Sky.Instance.SetHour(10f); return 1;');
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && SeaInScene.Handed.InScene != null && Islands.Instance != null' });
+  await r('var h = UnityEngine.Object.FindFirstObjectByType<Helm>(); h.Aboard(false); h.overview.enabled = false; SkyInScene.Handed.InScene.SetHour(10f); return 1;');
   const plan = (await r(`${pre} var w = sea.weather; var t = SwellBend.Unit(w.swellToward); var isl = SwellBend.Of(home, t);
 var across = new UnityEngine.Vector2(-t.y, t.x); var c = home.centre;
 var open = c - t * (isl.reach + 800f); var lee = c + t * (isl.lee * 0.35f);
@@ -43,7 +43,7 @@ return string.Format(inv, "{0} {1:0.000} {2:0.000}", b.count, sw.swell, sw.cross
     const end = Number(await r('return GameClock.Time.ToString(System.Globalization.CultureInfo.InvariantCulture);')) + seconds;
     let now = 0;
     while (now < end) {
-      const got = (await r(`var at = new UnityEngine.Vector3(${x}f, 0f, ${z}f); var (h, v) = SeaSampler.One(Sea.Instance, at); return string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0} {1}", GameClock.Time, h - Sea.Instance.level);`)).split(' ').map(Number);
+      const got = (await r(`var at = new UnityEngine.Vector3(${x}f, 0f, ${z}f); var (h, v) = SeaSampler.One(SeaInScene.Handed.InScene, at); return string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0} {1}", GameClock.Time, h - SeaInScene.Handed.InScene.level);`)).split(' ').map(Number);
       now = got[0];
       heights.push(got[1]);
       await editor.seconds(0.25);

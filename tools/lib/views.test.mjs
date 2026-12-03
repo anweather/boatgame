@@ -6,13 +6,13 @@ const names = ['name', 'clock', 'hour', 'x', 'y', 'z', 'yaw', 'pitch', 'fov', 'w
 
 test('a held flash sits that far off that way, over the cloud base, and leaves the weather alone', () => {
   const [v] = views('a 2400 21 100 23 200 175 12 60 humidity=0.3,storm=8@90:0.9,flash=2@90', names);
-  assert.equal(flash(v.weather, v), '(new UnityEngine.Vector3(2100.0f, Sky.Instance.cloudBase + 600f, 200.0f), false, 1f)');
+  assert.equal(flash(v.weather, v), '(new UnityEngine.Vector3(2100.0f, SkyInScene.Handed.InScene.cloudBase + 600f, 200.0f), false, 1f)');
   assert.match(held(v.weather, v), /new WeatherCells.Local \{ humidity=0.3f \}/);
   assert.equal(forced(v.weather), 'null');
 });
 
 test('a bolt strikes, flash=off holds none, and no flash leaves the clock its own', () => {
-  assert.match(flash('bolt=1@0', { x: 0, z: 0 }), /0\.0f, Sky.Instance.cloudBase \+ 600f, 1000\.0f\), true, 1f\)$/);
+  assert.match(flash('bolt=1@0', { x: 0, z: 0 }), /0\.0f, SkyInScene.Handed.InScene.cloudBase \+ 600f, 1000\.0f\), true, 1f\)$/);
   assert.equal(flash('humidity=0.3,flash=off', { x: 0, z: 0 }), '(UnityEngine.Vector3.zero, false, 0f)');
   assert.equal(forced('humidity=0.3,flash=off'), 'new WeatherCells.Local { humidity=0.3f }');
   assert.equal(flash('humidity=0.3', { x: 0, z: 0 }), 'null');

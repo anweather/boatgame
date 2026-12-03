@@ -87,12 +87,12 @@ public class NetIcebergTest : MonoBehaviour
                     for (int r = 0; r <= 250 && deep; r += 50) deep = Icebergs.Depth(c.x + Mathf.Cos(j * Mathf.PI / 12f) * r, c.z + Mathf.Sin(j * Mathf.PI / 12f) * r) > 60.0;
                 if (!deep) continue;
                 var sea = SeaInScene.Handed;
-                ship.HeldBy = null;
-                ship.ShowTie(null, 0f);
+                ship.Afloat.HeldBy = null;
+                ship.Afloat.ShowTie(null, 0f);
                 c.y = sea.Level;
-                var at = ship.Floating(sea, c);
-                Castaway.Instance.Place(ship, at, ship.Level(sea, at, ship.transform.rotation));
-                ship.Stir();
+                var at = ship.Afloat.Floating(sea, c);
+                Castaway.Instance.Place(ship, at, ship.Afloat.Level(sea, at, ship.transform.rotation));
+                ship.Afloat.Stir();
                 Debug.Log($"NET ICEBERG the host takes the ship {d} m out to ({at.x:0}, {at.z:0}), {Icebergs.Depth(at.x, at.z):0} m deep");
                 return;
             }

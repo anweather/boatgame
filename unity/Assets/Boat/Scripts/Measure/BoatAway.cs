@@ -33,8 +33,8 @@ public class BoatAway : MonoBehaviour
         away.seconds = seconds;
         away.tall = tall;
         away.began = GameClock.Time + Settles;
-        boat.HeldBy = null;
-        boat.ShowTie(null, 0f);
+        boat.Afloat.HeldBy = null;
+        boat.Afloat.ShowTie(null, 0f);
         away.Place(from);
         return away;
     }

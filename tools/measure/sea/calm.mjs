@@ -29,7 +29,7 @@ async function look(toward) {
   const yaw = toward === 'island' ? 'var d = home.centre - at2; float up = 2.5f, pitch = 3f;' : 'var w = CalmWater.Way; var d = -w; float up = 8f, pitch = 7f;';
   await r(`var home = IslandPlan.Home(1); var cam = UnityEngine.Camera.main; var at2 = new UnityEngine.Vector2(cam.transform.position.x, cam.transform.position.z);
 ${yaw} float yaw = UnityEngine.Mathf.Atan2(d.x, d.y) * UnityEngine.Mathf.Rad2Deg;
-cam.transform.SetPositionAndRotation(new UnityEngine.Vector3(at2.x, Sea.Instance.level + up, at2.y), UnityEngine.Quaternion.Euler(pitch, yaw, 0f)); return 1;`);
+cam.transform.SetPositionAndRotation(new UnityEngine.Vector3(at2.x, SeaInScene.Handed.InScene.level + up, at2.y), UnityEngine.Quaternion.Euler(pitch, yaw, 0f)); return 1;`);
 }
 
 async function shoot(name) {
@@ -49,7 +49,7 @@ try {
   if (folder) mkdirSync(folder, { recursive: true });
   await editor.ready();
   if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 }); }
-  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sky.Instance != null && UnityEngine.Camera.main != null' });
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && SkyInScene.Handed.InScene != null && UnityEngine.Camera.main != null' });
   await r('Castaway.Instance.SkipToVillage(); return 1;');
   await wait(3000);
   const placed = (await r(`var inv = System.Globalization.CultureInfo.InvariantCulture;
@@ -57,8 +57,8 @@ var m = UnityEngine.Object.FindFirstObjectByType<FrameMeter>(); if (m != null) m
 var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.enabled = false;
 var helm = UnityEngine.Object.FindFirstObjectByType<Helm>(); if (helm != null) { helm.Aboard(false); if (helm.overview != null) helm.overview.enabled = false; }
 var home = IslandPlan.Home(1); var outward = (home.DockHead - home.centre).normalized; var at2 = home.DockHead + outward * ${off}f;
-Sky.Instance.dayByClock = false; Sky.Instance.SetHour(${hour}f);
-var cam = UnityEngine.Camera.main; cam.fieldOfView = 60f; cam.transform.position = new UnityEngine.Vector3(at2.x, Sea.Instance.level + 2.5f, at2.y);
+SkyInScene.Handed.InScene.dayByClock = false; SkyInScene.Handed.InScene.SetHour(${hour}f);
+var cam = UnityEngine.Camera.main; cam.fieldOfView = 60f; cam.transform.position = new UnityEngine.Vector3(at2.x, SeaInScene.Handed.InScene.level + 2.5f, at2.y);
 bool ok = WeatherAhead.CalmIn(1, at2, ${lead}f); double w0 = GameClock.World;
 var spells = WeatherKinds.Spells(Calm.Weather, 1, at2, w0, ${lead + 900}.0, Pace.Settings);
 GameClock.SetMultiplier(${times}f);

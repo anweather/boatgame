@@ -1,9 +1,9 @@
 // The calm sea's check (B65, in Play mode): the calm where the view is, how glassy the water is there and upwind, the small waves' significant height (4 times the rms of their heights, read back from SmallWaves' squares, at the steepness the sea's shader gives them here), the foam round the view (as tools/measure/sea/foam.cs), the swell's significant height and the whole sea's.
 //   unity command eval --result-only --timeout 120 -- "$(cat ../tools/measure/sea/calm.cs)"
-var sea = Sea.Instance;
+var sea = SeaInScene.Handed.InScene;
 var small = UnityEngine.Object.FindFirstObjectByType<SmallWaves>();
 var foam = SeaFoam.Instance;
-var sky = Sky.Instance;
+var sky = SkyInScene.Handed.InScene;
 if (sea == null || small == null || small.Square(0) == null || foam == null || foam.Texture == null || sky == null) return "no sea (Play mode?)";
 var inv = System.Globalization.CultureInfo.InvariantCulture;
 double heights = 0.0;

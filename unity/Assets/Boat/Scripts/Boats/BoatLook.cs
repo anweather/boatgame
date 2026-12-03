@@ -1,0 +1,221 @@
+// A boat's look (R28, out of Boat): the hull faceted or the raft's logs and cross beams, the lid that keeps the sea out, the deck, the water in her drawn, the rudder or steering oar drawn, and the round and square parts every piece is made of.
+using UnityEngine;
+
+public sealed class BoatLook
+{
+    readonly Boat boat;
+
+    public BoatLook(Boat boat) { this.boat = boat; }
+
+    BoatDesign Design => boat.design;
+    Transform Here => boat.transform;
+
+    Transform bilgeVisual;
+    float crossBeamLog;
+    const float DeckIn = 0.82f;
+
+    internal void Build(Mesh shape)
+    {
+        var old = Here.Find("Look");
+        if (old != null) Object.Destroy(old.gameObject);
+        var look = new GameObject("Look").transform;
+        look.SetParent(Here, false);
+
+        if (Design.awash && !Design.carved) Logs(look);
+        else
+        {
+            var hull = new GameObject("Hull").transform;
+            hull.SetParent(look, false);
+            hull.gameObject.AddComponent<MeshFilter>().sharedMesh = HullShape.Look(Design);
+            hull.gameObject.AddComponent<MeshRenderer>().sharedMaterial = boat.hullMaterial;
+        }
+
+        if (!Design.awash)
+        {
+            var lid = new GameObject("Lid (keeps the sea out of the look)");
+            lid.transform.SetParent(look, false);
+            lid.AddComponent<MeshFilter>().sharedMesh = HullShape.Lid(Design);
+            var lidRenderer = lid.AddComponent<MeshRenderer>();
+            lidRenderer.sharedMaterial = boat.maskMaterial;
+            lidRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            lid.SetActive(boat.maskMaterial != null);
+
+            var water = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            water.name = "Bilge water";
+            Object.Destroy(water.GetComponent<Collider>());
+            water.GetComponent<MeshRenderer>().sharedMaterial = Design.levels && boat.belowDeckWaterMaterial != null ? boat.belowDeckWaterMaterial : boat.waterMaterial != null ? boat.waterMaterial : boat.hullMaterial;
+            water.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            bilgeVisual = water.transform;
+            bilgeVisual.SetParent(look, true);
+            water.SetActive(false);
+        }
+
+        if (Design.deckBelow > 0f)
+        {
+            var deck = new GameObject("Deck");
+            deck.transform.SetParent(look, false);
+            deck.transform.localPosition = new Vector3(0f, -Design.deckBelow, 0f);
+            deck.transform.localScale = new Vector3(DeckIn, 1f, DeckIn + (1f - DeckIn) * 0.5f);
+            deck.AddComponent<MeshFilter>().sharedMesh = DeckUp(HullShape.Lid(Design));
+            deck.AddComponent<MeshRenderer>().sharedMaterial = boat.hullMaterial;
+        }
+
+        boat.Gear.BuildHandles(look);
+        boat.Rig.Build(look);
+    }
+
+    static Mesh DeckUp(Mesh lid)
+    {
+        lid.RecalculateNormals();
+        var n = lid.normals;
+        float up = 0f;
+        foreach (var v in n) up += v.y;
+        if (up < 0f)
+        {
+            var t = lid.triangles;
+            for (int i = 0; i < t.Length; i += 3) (t[i + 1], t[i + 2]) = (t[i + 2], t[i + 1]);
+            lid.triangles = t;
+            lid.RecalculateNormals();
+        }
+        lid.uv = System.Array.ConvertAll(lid.vertices, v => new Vector2(v.x * 0.5f, v.z * 0.5f));
+        return lid;
+    }
+
+    void Logs(Transform look)
+    {
+        var hullMaterial = boat.hullMaterial;
+        int n = Mathf.Max(1, Mathf.RoundToInt(Design.beam / Mathf.Max(Design.depth, 0.1f)));
+        float d = Design.beam / n;
+        for (int i = 0; i < n; i++)
+        {
+            float wobble = Mathf.Sin(i * 2.3f) * 0.04f;
+            Round(look, $"Log {i + 1}", hullMaterial, new Vector3(-Design.beam * 0.5f + d * (i + 0.5f), -Design.depth * 0.5f, wobble * Design.length),
+                d * (0.96f + wobble), Design.length * (1f - Mathf.Abs(wobble)), Quaternion.Euler(90f, 0f, 0f));
+        }
+        crossBeamLog = n > 1 ? d : 0f;
+        for (int i = 0; i < 2 && n > 1; i++)
+            Round(look, "Cross beam", hullMaterial, new Vector3(0f, d * 0.12f, RaftCrossBeams.Middle(i, Design.length)),
+                d * 0.5f, Design.beam * 1.04f, Quaternion.Euler(0f, 0f, 90f));
+    }
+
+    public Vector3 OffCrossBeams(Vector3 world, float round, Vector3 ahead) => Here.TransformPoint(AwayFromCrossBeams(Here.InverseTransformPoint(world), round, Here.InverseTransformPoint(world + ahead).z));
+
+    public Vector3 AwayFromCrossBeams(Vector3 local, float room, float toward = float.NaN) => RaftCrossBeams.Away(local, room, toward, crossBeamLog, Design.beam, Design.length);
+
+    public float CrossBeamTopOver(Vector3 world, float round = 0f)
+    {
+        if (crossBeamLog <= 0f) return float.NegativeInfinity;
+        var p = Here.InverseTransformPoint(world);
+        float top = RaftCrossBeams.TopOver(p, round, crossBeamLog, Design.beam, Design.length);
+        return float.IsNegativeInfinity(top) ? top : Here.TransformPoint(new Vector3(p.x, top, p.z)).y;
+    }
+
+    internal void ShowBilge()
+    {
+        var bilge = boat.Bilge;
+        if (bilgeVisual == null || bilge == null) return;
+        bool show = bilge.Water > 0.002f;
+        if (bilgeVisual.gameObject.activeSelf != show) bilgeVisual.gameObject.SetActive(show);
+        if (!show) return;
+        if (bilge.Floored)
+        {
+            if (boat.remote) bilge.Still(Here.InverseTransformDirection(Vector3.down));
+            ShowWaterOnTheFloor();
+            return;
+        }
+        var (height, width, length) = bilge.Surface;
+        var c = bilge.Centre;
+        bilgeVisual.position = Here.TransformPoint(new Vector3(c.x * 0.5f, height, c.z * 0.5f));
+        var ahead = Vector3.ProjectOnPlane(Here.forward, Vector3.up);
+        bilgeVisual.rotation = Quaternion.LookRotation(ahead.sqrMagnitude > 1e-4f ? ahead : Vector3.forward, Vector3.up) * Quaternion.Euler(90f, 0f, 0f);
+        float level = Mathf.Abs(Vector3.Dot(Here.up, Vector3.up));
+        bilgeVisual.localScale = new Vector3(width * level * 0.9f, length * 0.9f, 1f);
+    }
+
+    public float WaterSheet => bilgeVisual != null && bilgeVisual.gameObject.activeSelf ? Here.InverseTransformPoint(bilgeVisual.position).y : float.NaN;
+
+    void ShowWaterOnTheFloor()
+    {
+        var b = boat.Bilge;
+        var middle = Here.TransformPoint(new Vector3(0f, b.FloorY, b.FloorMiddleZ));
+        middle.y = Here.TransformPoint(b.SurfacePoint).y;
+        bilgeVisual.position = middle;
+        var ahead = Vector3.ProjectOnPlane(Here.forward, Vector3.up);
+        bilgeVisual.rotation = Quaternion.LookRotation(ahead.sqrMagnitude > 1e-4f ? ahead : Vector3.forward, Vector3.up) * Quaternion.Euler(90f, 0f, 0f);
+        bilgeVisual.localScale = new Vector3(b.FloorWidth, b.FloorLength, 1f);
+    }
+
+    public Transform RudderBlade { get; private set; }
+    public Transform RudderEdge { get; private set; }
+
+    public float RudderBladeAngle
+    {
+        get
+        {
+            var tiller = boat.Gear.tillerVisual;
+            if (RudderEdge == null || tiller == null) return 0f;
+            var e = Here.InverseTransformPoint(RudderEdge.position) - Here.InverseTransformPoint(tiller.position);
+            return Mathf.Atan2(e.x, -e.z) * Mathf.Rad2Deg;
+        }
+    }
+
+    bool SteeringOar => Design.awash || Design.carved;
+
+    internal void NoRudder() => RudderBlade = RudderEdge = null;
+
+    internal void BuildRudder(Transform pivot)
+    {
+        var trim = boat.trimMaterial;
+        float low = -Design.depth * 0.8f - pivot.localPosition.y;
+        if (SteeringOar)
+        {
+            const float loom = 1.5f, bladeLength = 0.8f, bladeHeight = 0.42f;
+            float slope = Mathf.Asin(0.27f / (loom - bladeLength * 0.5f)) * Mathf.Rad2Deg;
+            var aft = Quaternion.Euler(slope, 180f, 0f);
+            var along = aft * Vector3.forward;
+            Round(pivot, "Steering oar", trim, along * (loom * 0.5f), 0.07f, loom, Quaternion.FromToRotation(Vector3.up, along));
+            RudderBlade = Part(pivot, "Steering oar blade", trim, along * (loom - bladeLength * 0.5f), new Vector3(0.04f, bladeHeight, bladeLength));
+            RudderBlade.localRotation = aft;
+        }
+        else
+        {
+            float chord = Mathf.Clamp(Mathf.Sqrt(Design.rudderArea) * 0.8f, 0.2f, 0.7f);
+            float under = Design.rudderArea / chord;
+            float top = Mathf.Min(low + under + 0.3f, -0.08f);
+            float thick = Mathf.Clamp(chord * 0.12f, 0.03f, 0.07f);
+            Round(pivot, "Rudder stock", trim, new Vector3(0f, low * 0.5f, 0f), thick * 1.3f, -low + 0.08f, Quaternion.identity);
+            const float hung = 0.14f;
+            RudderBlade = Part(pivot, "Rudder blade", trim, new Vector3(0f, (low + top) * 0.5f, -hung - chord * 0.5f), new Vector3(thick, top - low, chord));
+            Part(pivot, "Rudder head", trim, new Vector3(0f, top - 0.05f, -hung * 0.5f), new Vector3(thick, 0.08f, hung + 0.02f));
+            Part(pivot, "Rudder heel", trim, new Vector3(0f, low + 0.05f, -hung * 0.5f), new Vector3(thick, 0.08f, hung + 0.02f));
+        }
+        RudderEdge = new GameObject("Rudder trailing edge").transform;
+        RudderEdge.SetParent(RudderBlade, false);
+        RudderEdge.localPosition = new Vector3(0f, 0f, SteeringOar ? 0.5f : -0.5f);
+    }
+
+    internal static Transform Round(Transform parent, string name, Material m, Vector3 at, float thickness, float length, Quaternion turn)
+    {
+        var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        go.name = name;
+        Object.Destroy(go.GetComponent<Collider>());
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = at;
+        go.transform.localRotation = turn;
+        go.transform.localScale = new Vector3(thickness, length * 0.5f, thickness);
+        go.GetComponent<MeshRenderer>().sharedMaterial = m;
+        return go.transform;
+    }
+
+    internal static Transform Part(Transform parent, string name, Material m, Vector3 at, Vector3 size)
+    {
+        var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        go.name = name;
+        Object.Destroy(go.GetComponent<Collider>());
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = at;
+        go.transform.localScale = size;
+        go.GetComponent<MeshRenderer>().sharedMaterial = m;
+        return go.transform;
+    }
+}

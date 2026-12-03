@@ -25,14 +25,14 @@ try {
   if (!editor.yes(await editor.script('return Application.isPlaying;'))) {
     await editor.openScene();
     await editor.command('editor.playmode start', ['--run-in-background', 'true']);
-    for (const end = Date.now() + 240000; !editor.yes(await editor.script('return Application.isPlaying && Sea.Instance != null;').catch(() => false));) {
+    for (const end = Date.now() + 240000; !editor.yes(await editor.script('return Application.isPlaying && SeaInScene.Handed.InScene != null;').catch(() => false));) {
       if (Date.now() > end) throw new editor.EditorError('Play mode did not begin within 240 s');
       await wait(2000);
     }
     await wait(3000);
   }
-  await editor.script(`Sea.Instance.flat = ${o.flat}; return Sea.Instance.flat;`);
-  if (o.wind) await editor.script(`Sky.Instance.driveSea = false; var w = Sea.Instance.weather; w.windStrength = ${o.wind}f; Sea.Instance.weather = w; return w.windStrength;`);
+  await editor.script(`SeaInScene.Handed.InScene.flat = ${o.flat}; return SeaInScene.Handed.InScene.flat;`);
+  if (o.wind) await editor.script(`SkyInScene.Handed.InScene.driveSea = false; var w = SeaInScene.Handed.InScene.weather; w.windStrength = ${o.wind}f; SeaInScene.Handed.InScene.weather = w; return w.windStrength;`);
   for (const b of boats) {
     await editor.script(`PolarProbe.Begin(BoatDesign.${b}, ${o.seconds}f, ${o.row}f, 4f, ${o.sail}f, ${o.pair}, ${o.outrigger}, ${o.woven}, ${o.tow}, ${o.masts}, ${[...o.sails].reduce((n, c) => n | ({ m: 1, f: 2, a: 4 }[c] ?? 0), 0)}, ${o.free}); return PolarProbe.Running;`);
     while (editor.yes(await editor.script('return PolarProbe.Running;'))) await wait(3000);

@@ -19,9 +19,9 @@ const ev = evaluator(`var v = Village.Instance; var plan = IslandPlan.Home(v.see
 var raft = UnityEngine.GameObject.Find("Log raft").GetComponent<Boat>(); var c = Castaway.Instance;
 UnityEngine.Vector3 On(UnityEngine.Vector2 xz) => new UnityEngine.Vector3(xz.x, plan.Height(xz) + 0.05f, xz.y);
 float Yaw(UnityEngine.Vector3 d) => UnityEngine.Mathf.Atan2(d.x, d.z) * UnityEngine.Mathf.Rad2Deg;
-void Lay(Boat b, UnityEngine.Vector3 at, UnityEngine.Vector3 facing) { at.y = 0.2f; var turn = UnityEngine.Quaternion.LookRotation(facing, up); b.MakeFast(null, 0f); if (b.Anchor != null) b.Anchor.Stow(); b.Body.position = at; b.Body.rotation = turn; b.transform.SetPositionAndRotation(at, turn); b.Body.linearVelocity = b.Body.angularVelocity = UnityEngine.Vector3.zero; }`);
+void Lay(Boat b, UnityEngine.Vector3 at, UnityEngine.Vector3 facing) { at.y = 0.2f; var turn = UnityEngine.Quaternion.LookRotation(facing, up); b.Afloat.MakeFast(null, 0f); if (b.Anchor != null) b.Anchor.Stow(); b.Body.position = at; b.Body.rotation = turn; b.transform.SetPositionAndRotation(at, turn); b.Body.linearVelocity = b.Body.angularVelocity = UnityEngine.Vector3.zero; }`);
 
-const reset = 's.TestLetGo(); s.TestMove(UnityEngine.Vector2.zero); s.TestRun(false); s.TestLook(() => null); Sky.Instance.force = null; Sky.Instance.held = null;';
+const reset = 's.TestLetGo(); s.TestMove(UnityEngine.Vector2.zero); s.TestRun(false); s.TestLook(() => null); SkyInScene.Handed.InScene.force = null; SkyInScene.Handed.InScene.held = null;';
 const atSea = (out2 = 70) => `Lay(raft, v.DockHead + way * ${out2}f, side); s.Board(raft, raft.transform.position);`;
 const hold = (grips, move) => `${grips.map((g, i) => `s.TestGrab(${i}, Grip.${g});`).join(' ')} s.TestMove(new UnityEngine.Vector2(${move}));`;
 const forest = 'var f = IslandPlan.Forest(v.seed).centre; var toF = new UnityEngine.Vector3(f.x - v.DockHead.x, 0f, f.y - v.DockHead.z).normalized;';
@@ -31,7 +31,7 @@ export const stops = [
   { name: 'up-the-hill', hour: 10, setup: 'int mid = path.points.Count / 2; var m = path.points[mid]; s.Strand(On(new UnityEngine.Vector2(m.x, m.z)), 0f); int along = mid; s.TestLook(() => path.Ahead(s.transform.position, 3f, ref along) + up * 1.4f); s.TestMove(new UnityEngine.Vector2(0f, 1f));' },
   { name: 'into-a-hut', hour: 10, setup: 'var h = v.Huts[2]; var o = h.Door - h.middle; o.y = 0f; o.Normalize(); var at = h.Door + o * 4f; at.y = plan.Height(new UnityEngine.Vector2(at.x, at.z)) + 0.05f; s.Strand(at, Yaw(-o)); var target = h.middle + up * 1.5f; s.TestLook(() => target); s.TestMove(new UnityEngine.Vector2(0f, 1f));' },
   { name: 'onto-the-dock', hour: 10, setup: 'var at = new UnityEngine.Vector3(plan.dockFrom.x, 1.1f, plan.dockFrom.y) - way * 6f; at.y = plan.Height(new UnityEngine.Vector2(at.x, at.z)) + 0.05f; s.Strand(at, Yaw(way)); var target = v.DockHead + up * 1.4f; s.TestLook(() => target); s.TestMove(new UnityEngine.Vector2(0f, 1f));' },
-  { name: 'the-bells-raft', hour: 10, setup: 'var o = OwnRafts.Instance; var r = o.AtBerth() ?? o.Strike(); if (r != null) { s.Board(r); r.MakeFast(null, 0f); }', after: 's.TestGrab(0, Grip.Oar); s.TestGrab(1, Grip.Oar); s.TestMove(new UnityEngine.Vector2(0f, -1f));' },
+  { name: 'the-bells-raft', hour: 10, setup: 'var o = OwnRafts.Instance; var r = o.AtBerth() ?? o.Strike(); if (r != null) { s.Board(r); r.Afloat.MakeFast(null, 0f); }', after: 's.TestGrab(0, Grip.Oar); s.TestGrab(1, Grip.Oar); s.TestMove(new UnityEngine.Vector2(0f, -1f));' },
   { name: 'rowing', hour: 10, setup: `${atSea()}`, after: hold(['Oar', 'Oar'], '0f, 1f') },
   { name: 'raising-the-sail', hour: 10, setup: `${atSea()} if (raft.Sail != null) raft.Sail.set = 0f;`, after: hold(['Halyard'], '0f, 1f') },
   { name: 'steering', hour: 10, setup: `${atSea()} if (raft.Sail != null) raft.Sail.set = 1f;`, after: hold(['Tiller'], '1f, 0f'), during: [hold(['Tiller'], '-1f, 0f')] },
@@ -41,7 +41,7 @@ export const stops = [
   { name: 'toward-the-forest-island', hour: 11, setup: `${forest} Lay(raft, v.DockHead + toF * 900f, toF); s.Board(raft, raft.transform.position); if (raft.Sail != null) raft.Sail.set = 1f; var look = raft.transform.position + toF * 400f + up * 2f; s.TestLook(() => look);`, after: hold(['Tiller'], '0f, 0f') },
   { name: 'sunset-at-sea', hour: 17.9, setup: `${atSea(400)} var sun = -UnityEngine.RenderSettings.sun.transform.forward; sun.y = 0f; var look = raft.transform.position + sun.normalized * 200f + up * 1.5f; s.TestLook(() => look);` },
   { name: 'night-at-sea', hour: 23, setup: `${atSea(400)} var look = raft.transform.position + UnityEngine.Vector3.forward * 200f + up * 60f; s.TestLook(() => look);` },
-  { name: 'a-storms-edge', hour: 14, setup: `${atSea(400)} var at = raft.transform.position; Sky.Instance.force = new WeatherCells.Local { humidity = 0.5f }; var look = at + UnityEngine.Vector3.forward * 200f + up * 6f; s.TestLook(() => look);`, weather: 'humidity=0.5,storm=6@0:0.8' },
+  { name: 'a-storms-edge', hour: 14, setup: `${atSea(400)} var at = raft.transform.position; SkyInScene.Handed.InScene.force = new WeatherCells.Local { humidity = 0.5f }; var look = at + UnityEngine.Vector3.forward * 200f + up * 6f; s.TestLook(() => look);`, weather: 'humidity=0.5,storm=6@0:0.8' },
 ];
 
 async function main() {
@@ -54,11 +54,11 @@ async function main() {
     for (const st of stops.filter((x) => !only || only.includes(x.name))) {
       const t0 = Date.now();
       try {
-        await ev(`${reset} Sky.Instance.SetHour(${st.hour}f); return 1;`);
+        await ev(`${reset} SkyInScene.Handed.InScene.SetHour(${st.hour}f); return 1;`);
         if (st.weather) {
           const { held } = await import('../lib/views.mjs');
           const p = (await ev(`${atSea(400)} var p = raft.transform.position; return p.x.ToString(inv) + "," + p.z.ToString(inv);`)).split(',');
-          await ev(`Sky.Instance.held = ${held(st.weather, { x: p[0], z: p[1] })}; return 1;`);
+          await ev(`SkyInScene.Handed.InScene.held = ${held(st.weather, { x: p[0], z: p[1] })}; return 1;`);
         }
         await ev(`${st.setup} return 1;`);
         await wait(1500);

@@ -29,7 +29,7 @@ try {
   await editor.ready();
   if (await editor.playing()) await editor.stopPlay();
   await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Village.Instance != null && Islands.Instance.Ready && CrewChart.Instance != null && OwnRafts.Instance != null' });
-  await ev('var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.enabled = false; Sky.Instance.SetHour(11f); OwnRafts.Instance.LayShip(); return 1;');
+  await ev('var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.enabled = false; SkyInScene.Handed.InScene.SetHour(11f); OwnRafts.Instance.LayShip(); return 1;');
   await editor.frames(60);
   await ev('var ship = OwnRafts.Instance.ship; var foot = ship.transform.TransformPoint(ShipPlan.Navigator); s.Board(ship, foot); s.TestMove(UnityEngine.Vector2.zero); var lectern = ship.transform.Find("Ship\'s chart"); return 1;');
   await editor.frames(30);
@@ -44,7 +44,7 @@ try {
   console.log(`taken from the ship's lectern: ${await said()}`);
   await film(6);
   await ev('sheet.Hold(false); return 1;');
-  await ev(`Boat raft = null; foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.IsTheRaft && !b.Stowed) raft = b; var from = Castaway.CrossingFrom(seed); var at = new UnityEngine.Vector3(from.x, 0.2f, from.z); raft.MakeFast(null, 0f); raft.Body.isKinematic = true; raft.Body.position = at; raft.transform.position = at; s.Board(raft, raft.transform.TransformPoint(new UnityEngine.Vector3(0f, 0f, 0.6f))); return 1;`);
+  await ev(`Boat raft = null; foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.IsTheRaft && !b.Stowed) raft = b; var from = Castaway.CrossingFrom(seed); var at = new UnityEngine.Vector3(from.x, 0.2f, from.z); raft.Afloat.MakeFast(null, 0f); raft.Body.isKinematic = true; raft.Body.position = at; raft.transform.position = at; s.Board(raft, raft.transform.TransformPoint(new UnityEngine.Vector3(0f, 0f, 0.6f))); return 1;`);
   await editor.frames(30);
   await ev('sheet.Hold(true); return 1;');
   console.log(`aboard the raft off the village, the chart held: ${await said()}`);

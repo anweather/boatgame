@@ -49,7 +49,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
         {
             // No session (playing alone, or after leaving one): the boat is this machine's own to run.
             // (Netcode's rigidbody holds a body still until it is spawned.)
-            if (Boat.Body != null && Boat.Body.isKinematic && !Boat.Stowed && !Boat.Resting) Boat.Body.isKinematic = false;
+            if (Boat.Body != null && Boat.Body.isKinematic && !Boat.Stowed && !Boat.Afloat.Resting) Boat.Body.isKinematic = false;
             return;
         }
         if (Boat.Sail == null) return;
@@ -67,22 +67,22 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
             }
             var h = new Vector4(b.Oars.port, b.Oars.starboard, b.Bilge.Water, b.Motor.throttle);
             if ((h - hull.Value).sqrMagnitude > 1e-5f) hull.Value = h;
-            if (mastBroken.Value != b.MastBroken) mastBroken.Value = b.MastBroken;
-            if (cloth.Value != (int)b.Cloth) cloth.Value = (int)b.Cloth;
+            if (mastBroken.Value != b.Rig.MastBroken) mastBroken.Value = b.Rig.MastBroken;
+            if (cloth.Value != (int)b.Rig.Cloth) cloth.Value = (int)b.Rig.Cloth;
             if (stowed.Value != b.Stowed) stowed.Value = b.Stowed;
-            if (spare.Value != b.HasSpare) spare.Value = b.HasSpare;
-            if (pegged.Value != b.Pegged) pegged.Value = b.Pegged;
-            int ordered = b.SailOrdered;
+            if (spare.Value != b.Gear.HasSpare) spare.Value = b.Gear.HasSpare;
+            if (pegged.Value != b.Helm.Pegged) pegged.Value = b.Helm.Pegged;
+            int ordered = b.Helm.SailOrdered;
             if (orders.Value != ordered) orders.Value = ordered;
             var a = new Vector4(b.Anchor.Stone.x, b.Anchor.Stone.y, b.Anchor.Stone.z, b.Anchor.OnBed ? b.Anchor.Out : -b.Anchor.Out);
             if (b.Anchor.Out <= 0f) a = Vector4.zero;
             if ((a - anchor.Value).sqrMagnitude > 1e-4f) anchor.Value = a;
-            var c = b.ConeOnLine && b.SeaAnchor.Out > 0f ? new Vector4(b.SeaAnchor.Cone.x, b.SeaAnchor.Cone.y, b.SeaAnchor.Cone.z, b.SeaAnchor.Taut ? b.SeaAnchor.Out : -b.SeaAnchor.Out) : Vector4.zero;
+            var c = b.Gear.ConeOnLine && b.SeaAnchor.Out > 0f ? new Vector4(b.SeaAnchor.Cone.x, b.SeaAnchor.Cone.y, b.SeaAnchor.Cone.z, b.SeaAnchor.Taut ? b.SeaAnchor.Out : -b.SeaAnchor.Out) : Vector4.zero;
             if ((c - cone.Value).sqrMagnitude > 1e-4f) cone.Value = c;
-            var m = new Vector2(OwnRafts.PostNumber(b.TiedTo), b.TieLength);
+            var m = new Vector2(OwnRafts.PostNumber(b.Afloat.TiedTo), b.Afloat.TieLength);
             if ((m - moor.Value).sqrMagnitude > 1e-4f) moor.Value = m;
-            ulong to = b.LashedTo != null && b.LashedTo.Shared is { IsSpawned: true } root ? root.Id + 1 : 0;
-            int beams = b.LashedTo != null ? b.LashedTo.BeamsTo(b) : 0;
+            ulong to = b.LashedTo != null && b.LashedTo.Sharing.Shared is { IsSpawned: true } root ? root.Id + 1 : 0;
+            int beams = b.LashedTo != null ? b.LashedTo.Lashing.BeamsTo(b) : 0;
             if (lashedTo.Value != to) lashedTo.Value = to;
             if (lashedBeams.Value != beams) lashedBeams.Value = beams;
             return;
@@ -120,17 +120,17 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
         b.Bilge.Show(hull.Value.z);
         b.Motor.throttle = hull.Value.w;
         if (stowed.Value != b.Stowed) b.Stow(stowed.Value);
-        if (spare.Value != b.HasSpare) b.Spare(spare.Value);
-        b.ShowPeg(pegged.Value);
-        b.ShowOrder(orders.Value);
+        if (spare.Value != b.Gear.HasSpare) b.Gear.Spare(spare.Value);
+        b.Sharing.ShowPeg(pegged.Value);
+        b.Sharing.ShowOrder(orders.Value);
 
         b.Anchor.Show(anchor.Value, Mathf.Abs(anchor.Value.w), anchor.Value.w > 0f);
-        b.ShowCone(cone.Value, Mathf.Abs(cone.Value.w), cone.Value.w > 0f);
-        if (mastBroken.Value != b.MastBroken) b.ShowMast(mastBroken.Value);
-        if (cloth.Value != (int)b.Cloth) b.Fit((SailCloth)cloth.Value);
-        b.ShowTie(OwnRafts.PostNumbered(Mathf.RoundToInt(moor.Value.x)), moor.Value.y);
+        b.Sharing.ShowCone(cone.Value, Mathf.Abs(cone.Value.w), cone.Value.w > 0f);
+        if (mastBroken.Value != b.Rig.MastBroken) b.Sharing.ShowMast(mastBroken.Value);
+        if (cloth.Value != (int)b.Rig.Cloth) b.Rig.Fit((SailCloth)cloth.Value);
+        b.Afloat.ShowTie(OwnRafts.PostNumbered(Mathf.RoundToInt(moor.Value.x)), moor.Value.y);
         var lashedRoot = BoatOf(lashedTo.Value);
-        if (b.LashedTo != lashedRoot || lashedRoot != null && lashedRoot.BeamsTo(b) != lashedBeams.Value) b.ShowLashed(lashedRoot, lashedBeams.Value);
+        if (b.LashedTo != lashedRoot || lashedRoot != null && lashedRoot.Lashing.BeamsTo(b) != lashedBeams.Value) b.Sharing.ShowLashed(lashedRoot, lashedBeams.Value);
     }
 
     Boat BoatOf(ulong idPlusOne) =>
@@ -143,13 +143,13 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
     {
         var mate = BoatOf(other + 1);
         var spare = BoatOf(spareOn + 1);
-        if (mate == null || spare == null || !spare.HasSpare)
+        if (mate == null || spare == null || !spare.Gear.HasSpare)
         {
-            Debug.Log($"NET LASH refused: player {from.Receive.SenderClientId} asked to lash the {Boat.design.name} (the other boat {(mate != null ? mate.design.name : "not found")}, a spare {(spare != null && spare.HasSpare)})");
+            Debug.Log($"NET LASH refused: player {from.Receive.SenderClientId} asked to lash the {Boat.design.name} (the other boat {(mate != null ? mate.design.name : "not found")}, a spare {(spare != null && spare.Gear.HasSpare)})");
             return;
         }
-        var (done, said) = Boat.Lash(Boat, mate);
-        if (done) spare.Spare(false);
+        var (done, said) = BoatLashing.Lash(Boat, mate);
+        if (done) spare.Gear.Spare(false);
         Debug.Log($"NET LASH player {from.Receive.SenderClientId} {(done ? "lashed" : "could not lash")} the {Boat.design.name} and the {mate.design.name}: {said}");
     }
 
@@ -159,7 +159,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
     [Rpc(SendTo.Server)]
     void MoorRpc(int post, float length)
     {
-        Boat.ShowTie(OwnRafts.PostNumbered(post), length);
+        Boat.Afloat.ShowTie(OwnRafts.PostNumbered(post), length);
         Debug.Log(post >= 0 ? $"NET MOOR made fast to post {post} on {length:0.0} m" : "NET MOOR cast off");
     }
 
@@ -177,24 +177,24 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
     void StepRpc(ulong spareOn, RpcParams from = default)
     {
         var spare = NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(spareOn, out var o) && o.TryGetComponent(out Boat b) ? b : null;
-        if (!Boat.MastBroken || spare == null || !spare.HasSpare)
+        if (!Boat.Rig.MastBroken || spare == null || !spare.Gear.HasSpare)
         {
-            Debug.Log($"NET STEP refused: player {from.Receive.SenderClientId} asked to step a spar on the {Boat.design.name} (mast broken {Boat.MastBroken}, a spare {(spare != null && spare.HasSpare)})");
+            Debug.Log($"NET STEP refused: player {from.Receive.SenderClientId} asked to step a spar on the {Boat.design.name} (mast broken {Boat.Rig.MastBroken}, a spare {(spare != null && spare.Gear.HasSpare)})");
             return;
         }
-        Boat.StepMast();
-        spare.Spare(false);
+        Boat.Rig.StepMast();
+        spare.Gear.Spare(false);
         Debug.Log($"NET STEP player {from.Receive.SenderClientId} stepped the {spare.design.name}'s spare spar on the {Boat.design.name}");
     }
 
     [Rpc(SendTo.Server)]
-    void PegRpc(bool on) => Boat.Peg(on, on ? null : "worked again");
+    void PegRpc(bool on) => Boat.Helm.Peg(on, on ? null : "worked again");
 
     [Rpc(SendTo.Server)]
     void TrimRpc(int mast, float sheet, float set)
     {
         var own = Boat.SailOf(mast);
-        Boat.TrimmedByHand(mast);
+        Boat.Helm.TrimmedByHand(mast);
         own.sheet = Mathf.Clamp(sheet, own.minBoom, own.maxBoom);
         own.set = Mathf.Clamp01(set);
     }

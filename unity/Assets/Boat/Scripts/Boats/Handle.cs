@@ -42,8 +42,8 @@ public class Handle : MonoBehaviour
     public Vector3 Sway()
     {
         if (Boat == null || grip != Grip.Oar) return Vector3.zero;
-        var (a, _, _) = Boat.GripLine(this);
-        var (ra, _, _) = Boat.GripLine(this, true);
+        var (a, _, _) = Boat.Gear.GripLine(this);
+        var (ra, _, _) = Boat.Gear.GripLine(this, true);
         var d = a - ra;
         d.y = 0f;
         return d * Grips.Sway;
@@ -52,7 +52,7 @@ public class Handle : MonoBehaviour
     public Vector3 HandAt(Vector3 shoulder, float reach = Grips.Reach, bool atRest = false)
     {
         if (Boat == null) return transform.position;
-        var (a, b, worked) = Boat.GripLine(this, atRest);
+        var (a, b, worked) = Boat.Gear.GripLine(this, atRest);
         return Grips.Hand(Grips.Of(grip), a, b, shoulder, worked, reach);
     }
 

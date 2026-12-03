@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The strokes' sound and the bailing hurried (B225): Play mode in the open Editor, seated at --times n (default 4) with the hurry's own easing off, first rowing the raft off the village, then paddling the village canoe, then bailing it. For each it counts, over --seconds of real time, the strokes drawn (Boat.ShownStroke), the strokes in the live world (Oars.Strokes) and the oars' dip sounds played (Voices' tracked shots, the sound meter held off so none is pruned), and for bailing the bucket's dips as drawn (its low points under the eyes, and the shown bailing clock's turns) against the plain pace's (one each scoop period of real time). Ends "deeds: as meant" when each side dips once to each stroke drawn and the bucket dips at the plain pace within 15%. --as-before keeps the boat's shown strokes and bailing on the live ones each frame (as before B220), to set beside.
+// The strokes' sound and the bailing hurried (B225): Play mode in the open Editor, seated at --times n (default 4) with the hurry's own easing off, first rowing the raft off the village, then paddling the village canoe, then bailing it. For each it counts, over --seconds of real time, the strokes drawn (BoatRowing.ShownStroke), the strokes in the live world (Oars.Strokes) and the oars' dip sounds played (Voices' tracked shots, the sound meter held off so none is pruned), and for bailing the bucket's dips as drawn (its low points under the eyes, and the shown bailing clock's turns) against the plain pace's (one each scoop period of real time). Ends "deeds: as meant" when each side dips once to each stroke drawn and the bucket dips at the plain pace within 15%. --as-before keeps the boat's shown strokes and bailing on the live ones each frame (as before B220), to set beside.
 import * as editor from '../../lib/editor.mjs';
 
 const usage = `node tools/measure/play/hurried-deeds.mjs [--times 4] [--seconds 12] [--as-before]
@@ -30,7 +30,7 @@ async function measure(what) {
   await ev(`var m = new double[8]; float shownWas = -1f, liveWas = -1f, bailWas = -1f, lowWas = 0f; bool falling = false; int frame = -1; UnityEditor.EditorApplication.CallbackFunction f = null;
 if (SoundMeter.Instance != null) SoundMeter.Instance.enabled = false; Voices.Shots.Clear(); Voices.Tracking = true;
 f = () => { if (!UnityEngine.Application.isPlaying || s == null || s.boat == null) { UnityEditor.EditorApplication.update -= f; return; } if (UnityEngine.Time.frameCount == frame) return; frame = UnityEngine.Time.frameCount; var bt = s.boat;
-  float shown = bt.ShownStroke, live = bt.Oars != null ? bt.Oars.Strokes : 0f, bail = UnityEngine.Mathf.Repeat(bt.ShownBailClock / bt.Bilge.scoopPeriod, 1f);
+  float shown = bt.Rowing.ShownStroke, live = bt.Oars != null ? bt.Oars.Strokes : 0f, bail = UnityEngine.Mathf.Repeat(bt.Rowing.ShownBailClock / bt.Bilge.scoopPeriod, 1f);
   if (shownWas >= 0f && shown < shownWas - 0.5f) m[0] += 1;
   if (liveWas >= 0f) m[1] += UnityEngine.Mathf.Max(0f, live - liveWas);
   if (bailWas >= 0f && bail < bailWas - 0.5f) m[5] += 1;
@@ -52,7 +52,7 @@ try {
   if (await editor.playing()) await editor.stopPlay();
   await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sailor.Mine != null && Sailor.Mine.boat != null && Village.Instance != null' });
   await ev(`var home = IslandPlan.Home(Village.Instance.seed); var way = new UnityEngine.Vector3(home.villageWay.x, 0f, home.villageWay.y).normalized; var at = Village.Instance.DockHead + way * 70f; at.y = 0.2f; var turn = UnityEngine.Quaternion.LookRotation(new UnityEngine.Vector3(way.z, 0f, -way.x), UnityEngine.Vector3.up);
-b.MakeFast(null, 0f); b.Anchor.Stow(); b.Body.position = at; b.Body.rotation = turn; b.transform.SetPositionAndRotation(at, turn); b.Body.linearVelocity = b.Body.angularVelocity = UnityEngine.Vector3.zero; s.Board(b, b.transform.TransformPoint(UnityEngine.Vector3.zero)); return 1;`);
+b.Afloat.MakeFast(null, 0f); b.Anchor.Stow(); b.Body.position = at; b.Body.rotation = turn; b.transform.SetPositionAndRotation(at, turn); b.Body.linearVelocity = b.Body.angularVelocity = UnityEngine.Vector3.zero; s.Board(b, b.transform.TransformPoint(UnityEngine.Vector3.zero)); return 1;`);
   await hurried();
   if (asBefore) {
     await racing();

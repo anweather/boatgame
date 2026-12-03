@@ -224,7 +224,7 @@ public class NetHandsTest : MonoBehaviour
         var at = Village.Instance.DockHead + way * 70f;
         at.y = 0.2f;
         var turn = Quaternion.LookRotation(new Vector3(way.z, 0f, -way.x), Vector3.up);
-        raft.MakeFast(null, 0f);
+        raft.Afloat.MakeFast(null, 0f);
         raft.Anchor.Stow();
         raft.Sail.set = 0f;
         raft.Body.position = at;
@@ -238,7 +238,7 @@ public class NetHandsTest : MonoBehaviour
     static string Gap(Handle h, Vector3 wrist)
     {
         if (h == null) return "-";
-        var (a, b, _) = h.Boat != null ? h.Boat.GripLine(h) : (h.transform.position, h.transform.position, 0f);
+        var (a, b, _) = h.Boat != null ? h.Boat.Gear.GripLine(h) : (h.transform.position, h.transform.position, 0f);
         return (Grips.Nearest(a, b, wrist) - wrist).magnitude.ToString("0.00", CultureInfo.InvariantCulture);
     }
 

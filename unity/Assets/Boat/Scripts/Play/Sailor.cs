@@ -391,11 +391,11 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         tieTo = null;
         if (boat == null || !System.Array.Exists(Holding, h => h != null && h.grip == Grip.Painter)) return;
         var eye = view.transform;
-        var bow = boat.transform.TransformPoint(boat.PainterCleat);
+        var bow = boat.transform.TransformPoint(boat.Gear.PainterCleat);
         float best = 20f;
         foreach (var post in Bollard.All)
         {
-            if ((post.Top - bow).magnitude > Boat.PainterReach) continue;
+            if ((post.Top - bow).magnitude > BoatAfloat.PainterReach) continue;
             float off = Vector3.Angle(eye.forward, post.Top - eye.position);
             if (off < best) { best = off; tieTo = post; }
         }

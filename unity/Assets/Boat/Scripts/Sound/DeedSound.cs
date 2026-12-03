@@ -359,7 +359,7 @@ public class DeedSound : MonoBehaviour
             {
                 wasLuffing = boat.Sail != null && boat.Sail.Luffing;
                 setBefore = boat.Sail != null ? boat.Sail.set : 0f;
-                strokeBefore = boat.ShownStroke;
+                strokeBefore = boat.Rowing.ShownStroke;
                 outBefore = boat.Anchor != null ? boat.Anchor.Out : 0f;
                 stoneBefore = boat.Anchor != null ? boat.Anchor.Stone.y : 0f;
             }
@@ -373,7 +373,7 @@ public class DeedSound : MonoBehaviour
         }
         var t = boat.transform;
         var sail = boat.Sail;
-        bool rigged = sail != null && sail.area > 0f && !boat.MastBroken;
+        bool rigged = sail != null && sail.area > 0f && !boat.Rig.MastBroken;
         if (rigged)
         {
             var mast = t.TransformPoint(new Vector3(0f, 1.6f, boat.design.mastForward));
@@ -400,7 +400,7 @@ public class DeedSound : MonoBehaviour
         var oars = boat.Oars;
         if (oars != null && oars.rowers > 0)
         {
-            float now = boat.ShownStroke;
+            float now = boat.Rowing.ShownStroke;
             bool rowing = Mathf.Abs(oars.port) > 0.01f || Mathf.Abs(oars.starboard) > 0.01f;
             if (rowing)
             {

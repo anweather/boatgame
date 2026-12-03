@@ -100,7 +100,7 @@ public class LoomTests
     [Test]
     public void TheWovenSailIsHalfAgainTheRafts()
     {
-        Assert.AreEqual(18f, BoatDesign.Raft.sailArea * Boat.WovenSailShare, 0.01f);
+        Assert.AreEqual(18f, BoatDesign.Raft.sailArea * BoatDesign.WovenSailShare, 0.01f);
         Assert.AreEqual(LooseKind.WovenSail, Loose.RolledSail(SailCloth.Woven));
         Assert.AreEqual(LooseKind.OldSail, Loose.RolledSail(SailCloth.Own));
     }

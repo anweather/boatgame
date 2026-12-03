@@ -140,7 +140,7 @@ public class NetDockTest : MonoBehaviour
         var way = new Vector3(plan.villageWay.x, 0f, plan.villageWay.y).normalized;
         s.Strand(village.DockHead - way * 0.5f + Vector3.up * 0.1f, Quaternion.LookRotation(way).eulerAngles.y);
         s.Board(raft);
-        raft.MakeFast(null, 0f);
+        raft.Afloat.MakeFast(null, 0f);
         Debug.Log("NET DOCK " + who + " boards " + raft.name + " at the berth and casts it off");
     }
 
@@ -149,7 +149,7 @@ public class NetDockTest : MonoBehaviour
         for (int i = 0; i < own.rafts.Length; i++)
         {
             var r = own.rafts[i];
-            if (r != null && !r.Stowed && r.TiedTo == null && r.Crew.Count > 0 && own.Book.OwnerOf(i) != null && own.Book.OwnerOf(i) != OwnRafts.MyKey) return i;
+            if (r != null && !r.Stowed && r.Afloat.TiedTo == null && r.Crew.Count > 0 && own.Book.OwnerOf(i) != null && own.Book.OwnerOf(i) != OwnRafts.MyKey) return i;
         }
         return -1;
     }
@@ -192,7 +192,7 @@ public class NetDockTest : MonoBehaviour
             if (r == null) continue;
             var p = r.transform.position;
             sb.Append(string.Format(inv, " | raft{0} at=({1:0.00},{2:0.00},{3:0.00}) stowed={4} post={5} resting={6} kinematic={7} remote={8} crew={9} owner={10} path={11:0.000} net={12:0.000} most={13:0.000} turns={14}",
-                i + 1, p.x, p.y, p.z, r.Stowed ? 1 : 0, r.TiedTo != null ? r.TiedTo.Index : -1, r.Resting ? 1 : 0, r.Body != null && r.Body.isKinematic ? 1 : 0, r.remote ? 1 : 0, r.Crew.Count,
+                i + 1, p.x, p.y, p.z, r.Stowed ? 1 : 0, r.Afloat.TiedTo != null ? r.Afloat.TiedTo.Index : -1, r.Afloat.Resting ? 1 : 0, r.Body != null && r.Body.isKinematic ? 1 : 0, r.remote ? 1 : 0, r.Crew.Count,
                 (own.Book.OwnerOf(i) ?? "none").Replace(' ', '_'), path[i], (p - began[i]).magnitude, most[i], turns[i]));
             path[i] = 0f;
             most[i] = 0f;

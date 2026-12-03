@@ -111,7 +111,7 @@ public class NetJumpTest : MonoBehaviour
         raft.Sail.set = 0f;
         Bollard post = null;
         foreach (var p in Bollard.All) if (p.above > 1f && (post == null || Vector3.Dot(p.Top - Village.Instance.DockHead, side) > 0f)) post = p;
-        raft.ShowTie(post, 3f);
+        raft.Afloat.ShowTie(post, 3f);
         if (step++ == 0) Debug.Log("NET JUMP the host lays the raft alongside the dock's head and ties it (again while the joiner is aboard and it has moved 1.5 m)");
     }
 

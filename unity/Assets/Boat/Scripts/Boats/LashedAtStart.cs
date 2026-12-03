@@ -16,7 +16,7 @@ public class LashedAtStart : MonoBehaviour
         var me = GetComponent<Boat>();
         for (int i = 0; i < beams; i++)
         {
-            var (done, said) = Boat.Lash(to, me);
+            var (done, said) = BoatLashing.Lash(to, me);
             if (!done) Debug.LogWarning($"{name} didn't lash to {to.name}: {said}");
         }
     }

@@ -72,11 +72,11 @@ async function takePart(part) {
 try {
   await editor.ready();
   if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 }); }
-  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sky.Instance != null && UnityEngine.Camera.main != null && Castaway.Instance != null && LooseThings.Instance != null' });
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && SkyInScene.Handed.InScene != null && UnityEngine.Camera.main != null && Castaway.Instance != null && LooseThings.Instance != null' });
   await editor.evaluate('Castaway.Instance.Begin(); return 1;');
   await editor.until('return Castaway.Instance.CanSkip;', { seconds: 120, what: 'the start ready on the beach' });
   await editor.command('console clear');
-  await editor.evaluate('Sky.Instance.SetHour(10f); return 1;');
+  await editor.evaluate('SkyInScene.Handed.InScene.SetHour(10f); return 1;');
   await wait(1500);
 
   const log = Number(await ev('return Part(1);'));

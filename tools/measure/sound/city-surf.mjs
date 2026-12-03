@@ -39,7 +39,7 @@ try {
   await editor.evaluate(`System.Environment.SetEnvironmentVariable("BOAT_CITY_AT", "${at}"); UnityEditor.SceneManagement.EditorSceneManager.OpenScene("${city}"); return 1;`);
   await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 1f && CityScene.Instance != null' });
   await editor.until('return CityScene.Instance.Arrived && SoundMeter.Instance != null;', { seconds: 300, every: 1000, what: 'the city laid and the player on its quay' });
-  await ev('Sky.Instance.ShiftHour(UnityEngine.Mathf.Repeat(11f - Sky.Instance.hour, 24f)); return 1;');
+  await ev('SkyInScene.Handed.InScene.ShiftHour(UnityEngine.Mathf.Repeat(11f - SkyInScene.Handed.InScene.hour, 24f)); return 1;');
   if (before) await ev('Sounds.LandBetween = null; return 1;');
   console.log(`${before ? "before S03 (the city's land shelters nothing): " : ''}the city of ${await ev('return p.name;')}:`);
   const quay = 'var q = c.QuayMiddle(); var e2 = new UnityEngine.Vector2(q.x - c.Centre.x, q.z - c.Centre.y);';
@@ -62,10 +62,10 @@ try {
   }
   await editor.stopPlay();
   await editor.evaluate(`System.Environment.SetEnvironmentVariable("BOAT_CITY_AT", null); UnityEditor.SceneManagement.EditorSceneManager.OpenScene("${world}"); return 1;`);
-  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sky.Instance != null && Castaway.Instance != null && SoundMeter.Instance != null' });
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && SkyInScene.Handed.InScene != null && Castaway.Instance != null && SoundMeter.Instance != null' });
   await editor.evaluate('Castaway.Instance.Begin(); return 1;');
   await editor.until('return Castaway.Instance.CanSkip;', { seconds: 120, what: 'the start ready on the beach' });
-  await ev('Sky.Instance.SetHour(11f); s.TestTake(null, UnityEngine.Vector2.zero); s.TestLook(() => null); s.TestMove(UnityEngine.Vector2.zero); return 1;');
+  await ev('SkyInScene.Handed.InScene.SetHour(11f); s.TestTake(null, UnityEngine.Vector2.zero); s.TestLook(() => null); s.TestMove(UnityEngine.Vector2.zero); return 1;');
   await measure('the starting beach');
   done = true;
 } catch (e) { editor.fail(e); }

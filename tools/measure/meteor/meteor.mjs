@@ -14,7 +14,7 @@ const pictures = flag('--pictures', null);
 const verbose = args.includes('--verbose');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const pre = `var inv = System.Globalization.CultureInfo.InvariantCulture; var m = Meteors.Here; var sea = Sea.Instance;
+const pre = `var inv = System.Globalization.CultureInfo.InvariantCulture; var m = Meteors.Here; var sea = SeaInScene.Handed.InScene;
 Boat Raft() { foreach (var b in Every<Boat>.All) if (b.IsTheRaft && !b.Stowed) return b; return null; }
 string F(double v) => v.ToString("0.000", inv);`;
 const ev = async (code) => {

@@ -115,7 +115,7 @@ public class TourRunner : MonoBehaviour
         {
             c.SkipToSea();
             var cloth = k == 0 ? SailCloth.Own : SailCloth.Woven;
-            raft.Fit(cloth);
+            raft.Rig.Fit(cloth);
             raft.Sail.set = 1f;
             s.TestTake(Grip.Tiller, Vector2.zero);
             var along = new Vector3(sea.Weather.windToward.x, 0f, sea.Weather.windToward.y).normalized;
@@ -131,7 +131,7 @@ public class TourRunner : MonoBehaviour
                 k == 0 ? "" : string.Format(inv, ", {0:+0;-0}% on the raft's own sail in the same wind", (speeds[1] / Mathf.Max(speeds[0], 0.01f) - 1f) * 100f)));
             s.TestTake(null, Vector2.zero);
         }
-        raft.Fit(SailCloth.Own);
+        raft.Rig.Fit(SailCloth.Own);
         sky.driveSea = true;
     }
 
@@ -167,7 +167,7 @@ public class TourRunner : MonoBehaviour
         s.TestMove(Vector2.zero);
         s.Strand(s.transform.position, s.Yaw);
         s.Board(raft, raft.transform.position);
-        raft.MakeFast(null, 0f);
+        raft.Afloat.MakeFast(null, 0f);
         var east = Vector3.right;
         var start = new Vector3(World.East - WrapFrom, 0f, IslandPlan.Home(1).centre.y);
         start.y = sea.HeightAt(start) + 0.15f;
@@ -344,7 +344,7 @@ public class TourRunner : MonoBehaviour
         bool lowered = false, raised = false, rowHands = System.Array.IndexOf(args, "-tour-row-hands") >= 0, tookOars = false;
         while (!p.Finished)
         {
-            if (raft.MastBroken && rowHands && !tookOars)
+            if (raft.Rig.MastBroken && rowHands && !tookOars)
             {
                 tookOars = true;
                 s.TestLetGo();
@@ -352,7 +352,7 @@ public class TourRunner : MonoBehaviour
                 if (s.TestTakeTheOars()) s.TestMove(new Vector2(0f, 1f));
                 Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "TOUR the mast broke: the oars taken at the rowing place in one deed, {0}", s.AtTheOars ? "both held" : "NOT both held"));
             }
-            else if (raft.MastBroken && !rowHands) raft.row = 1f;
+            else if (raft.Rig.MastBroken && !rowHands) raft.row = 1f;
             if (lowerAt >= 0f && !double.IsNaN(c.GustStrikes))
             {
                 if (!lowered && GameClock.World >= c.GustStrikes - Sky.GustWarns + lowerAt)
@@ -361,7 +361,7 @@ public class TourRunner : MonoBehaviour
                     raft.Sail.set = 0f;
                     Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "TOUR the sail lowered {0:0.0} s into the warning sign, at {1:0.00} s of the world's clock", lowerAt, GameClock.World));
                 }
-                if (lowered && !raised && !raft.MastBroken && GameClock.World >= c.GustStrikes + Sky.GustHolds + 1f)
+                if (lowered && !raised && !raft.Rig.MastBroken && GameClock.World >= c.GustStrikes + Sky.GustHolds + 1f)
                 {
                     raised = true;
                     raft.Sail.set = 1f;

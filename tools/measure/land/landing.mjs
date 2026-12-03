@@ -46,16 +46,16 @@ const flag = (name, d) => { const i = args.indexOf(name); return i >= 0 ? Number
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const raft = 'Boat raft = null; foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.IsTheRaft) raft = b;';
-const way = 'var way = new UnityEngine.Vector3(Sky.Instance.breezeToward.x, 0f, Sky.Instance.breezeToward.y).normalized; var head = Village.Instance.DockHead;';
+const way = 'var way = new UnityEngine.Vector3(SkyInScene.Handed.InScene.breezeToward.x, 0f, SkyInScene.Handed.InScene.breezeToward.y).normalized; var head = Village.Instance.DockHead;';
 
 async function begin(from) {
   await editor.ready();
   if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 }); }
-  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sky.Instance != null && UnityEngine.Camera.main != null && Castaway.Instance != null' });
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && SkyInScene.Handed.InScene != null && UnityEngine.Camera.main != null && Castaway.Instance != null' });
   await editor.evaluate('Castaway.Instance.Begin(); return 1;');
   await editor.until('return Castaway.Instance.CanSkip;', { seconds: 120, what: 'the start ready on the beach' });
   await editor.evaluate(`${raft} ${way} var c = Castaway.Instance; c.SkipToRaft();
-var at = head - way * ${from}f; at.y = Sea.Instance.HeightAt(at) + 0.15f;
+var at = head - way * ${from}f; at.y = SeaInScene.Handed.InScene.HeightAt(at) + 0.15f;
 c.Place(at, UnityEngine.Quaternion.LookRotation(way, UnityEngine.Vector3.up));
 raft.Sail.set = 1f; Sailor.Mine.TestTake(Grip.Tiller, UnityEngine.Vector2.zero); return 1;`);
 }
@@ -71,12 +71,12 @@ async function save() {
   try {
     await begin(flag('--from', 150));
     await editor.evaluate('GameClock.SetMultiplier(2f); return 1;');
-    await editor.until(`${raft} return raft.MastBroken;`, { seconds: 240, what: 'the mast broken by the gust' });
+    await editor.until(`${raft} return raft.Rig.MastBroken;`, { seconds: 240, what: 'the mast broken by the gust' });
     await editor.evaluate('GameClock.SetMultiplier(1f); return 1;');
     const state = `${raft} var c = Castaway.Instance; var inv = System.Globalization.CultureInfo.InvariantCulture;
 var d = (new UnityEngine.Vector2(raft.transform.position.x, raft.transform.position.z) - IslandPlan.Home(1).DockHead).magnitude;
 return string.Format(inv, "the mast {0}, the gust {1} (it struck at {2:0.0} s; the world's clock {3:0.0} s), the starting wind {4}, the raft {5:0} m from the dock's head, a spare spar {6}",
-raft.MastBroken ? "broken" : "whole", c.GustDue ? "still due" : "not due", c.GustStrikes, GameClock.World, c.Breezing ? "blowing" : "not blowing", d, raft.HasSpare ? "aboard" : "not aboard");`;
+raft.Rig.MastBroken ? "broken" : "whole", c.GustDue ? "still due" : "not due", c.GustStrikes, GameClock.World, c.Breezing ? "blowing" : "not blowing", d, raft.Gear.HasSpare ? "aboard" : "not aboard");`;
     console.log(`before the save: ${editor.text(await editor.evaluate(state))}`);
     await editor.evaluate('UnityEngine.Object.FindFirstObjectByType<PauseMenu>().SaveNow(); return 1;');
     await editor.evaluate('Castaway.Instance.SkipToSea(); return 1;');
@@ -134,7 +134,7 @@ async function moored(folder) {
   clearEditorSaves();
   const state = `var inv = System.Globalization.CultureInfo.InvariantCulture; var o = OwnRafts.Instance; var s = Sailor.Mine; var t = "aboard " + (s.boat == null ? "nothing" : s.boat.name);
 for (int i = 0; i < o.rafts.Length; i++) { var r = o.rafts[i]; t += string.Format(inv, " | {0}{1} at ({2:0.0}, {3:0.0}){4}{5}, owner {6}", r.name, r.Stowed ? " stowed" : "", r.transform.position.x, r.transform.position.z,
-r.TiedTo != null ? " tied to post " + r.TiedTo.Index : "", r.Resting ? " resting" : "", o.Book.OwnerOf(i) ?? "none"); }
+r.Afloat.TiedTo != null ? " tied to post " + r.Afloat.TiedTo.Index : "", r.Afloat.Resting ? " resting" : "", o.Book.OwnerOf(i) ?? "none"); }
 return t;`;
   try {
     await editor.ready();
@@ -158,7 +158,7 @@ Sailor.Mine.TestLook(() => OwnRafts.Instance.rafts[0].transform.position); retur
     await editor.evaluate('Sailor.Mine.TestLook(null); var r = OwnRafts.Instance.rafts[0]; Sailor.Mine.Board(r); return 1;');
     await editor.seconds(2);
     console.log(`boarded, still tied: ${editor.text(await editor.evaluate(state))}`);
-    await editor.evaluate('var r = OwnRafts.Instance.rafts[0]; r.MakeFast(null, 0f); r.Oars.port = -1f; r.Oars.starboard = -1f; return 1;');
+    await editor.evaluate('var r = OwnRafts.Instance.rafts[0]; r.Afloat.MakeFast(null, 0f); r.Oars.port = -1f; r.Oars.starboard = -1f; return 1;');
     await editor.seconds(20);
     await editor.evaluate('var r = OwnRafts.Instance.rafts[0]; r.Oars.port = 0f; r.Oars.starboard = 0f; return 1;');
     console.log(`cast off and rowed astern 20 s: ${editor.text(await editor.evaluate(state))}`);
@@ -194,7 +194,7 @@ async function tied() {
   clearEditorSaves();
   const state = `var inv = System.Globalization.CultureInfo.InvariantCulture; var r = OwnRafts.Instance.rafts[0];
 return string.Format(inv, "{0} at ({1:0.00}, {2:0.00}){3}{4}, owner {5}", r.name, r.transform.position.x, r.transform.position.z,
-r.TiedTo != null ? string.Format(inv, " tied to post {0} on {1:0.00} m", r.TiedTo.Index, r.TieLength) : " untied", r.Resting ? " resting" : "", OwnRafts.Instance.Book.OwnerOf(0) ?? "none");`;
+r.Afloat.TiedTo != null ? string.Format(inv, " tied to post {0} on {1:0.00} m", r.Afloat.TiedTo.Index, r.Afloat.TieLength) : " untied", r.Afloat.Resting ? " resting" : "", OwnRafts.Instance.Book.OwnerOf(0) ?? "none");`;
   const where = 'var r = OwnRafts.Instance.rafts[0]; return r.transform.position.x + "," + r.transform.position.z;';
   const apart = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]).toFixed(2);
   try {
@@ -207,10 +207,10 @@ r.TiedTo != null ? string.Format(inv, " tied to post {0} on {1:0.00} m", r.TiedT
     console.log(`at the start: ${editor.text(await editor.evaluate(state))}`);
     await editor.evaluate('var r = OwnRafts.Instance.rafts[0]; Sailor.Mine.Board(r); return 1;');
     await editor.seconds(2);
-    const post = Number(await editor.evaluate('var r = OwnRafts.Instance.rafts[0]; int i = r.TiedTo.Index; float l = r.TieLength; r.MakeFast(null, 0f); return i * 100f + l;'));
+    const post = Number(await editor.evaluate('var r = OwnRafts.Instance.rafts[0]; int i = r.Afloat.TiedTo.Index; float l = r.Afloat.TieLength; r.Afloat.MakeFast(null, 0f); return i * 100f + l;'));
     await editor.seconds(3);
     console.log(`cast off: ${editor.text(await editor.evaluate(state))}`);
-    await editor.evaluate(`var r = OwnRafts.Instance.rafts[0]; r.MakeFast(Bollard.At(${Math.floor(post / 100)}), ${(post % 100).toFixed(3)}f);
+    await editor.evaluate(`var r = OwnRafts.Instance.rafts[0]; r.Afloat.MakeFast(Bollard.At(${Math.floor(post / 100)}), ${(post % 100).toFixed(3)}f);
 Sailor.Mine.Strand(Village.Instance.DockHead + UnityEngine.Vector3.up * 2f, 0f); return 1;`);
     await editor.seconds(20);
     console.log(`made fast again, the player ashore 20 s: ${editor.text(await editor.evaluate(state))}`);
@@ -225,8 +225,8 @@ Sailor.Mine.Strand(Village.Instance.DockHead + UnityEngine.Vector3.up * 2f, 0f);
     console.log(`  ${apart(editor.text(await editor.evaluate(where)).split(',').map(Number), saved)} m from where it was saved`);
     if (args.includes('--cut')) { await editor.evaluate('OwnRafts.Instance.rafts[0].MakeFast(null, 0f); return 1;'); console.log('cut loose on purpose (--cut)'); }
     const reach = `var inv = System.Globalization.CultureInfo.InvariantCulture; var r = OwnRafts.Instance.rafts[0];
-var cleat = r.transform.TransformPoint(r.PainterCleat); var post = Bollard.At(${Math.floor(post / 100)});
-return string.Format(inv, "{0:0.000}|{1}|{2:0.000}|{3:0.000}", GameClock.Time, r.TiedTo != null ? r.TiedTo.Index : -1, (post.Top - cleat).magnitude, r.TieLength);`;
+var cleat = r.transform.TransformPoint(r.Gear.PainterCleat); var post = Bollard.At(${Math.floor(post / 100)});
+return string.Format(inv, "{0:0.000}|{1}|{2:0.000}|{3:0.000}", GameClock.Time, r.Afloat.TiedTo != null ? r.Afloat.TiedTo.Index : -1, (post.Top - cleat).magnitude, r.Afloat.TieLength);`;
     const samples = [];
     const from = Number(editor.text(await editor.evaluate('return GameClock.Time;')));
     for (;;) {
@@ -249,7 +249,7 @@ return string.Format(inv, "{0:0.000}|{1}|{2:0.000}|{3:0.000}", GameClock.Time, r
 async function ship() {
   clearEditorSaves();
   const ev = async (code) => editor.text(await editor.evaluate(`var inv = System.Globalization.CultureInfo.InvariantCulture; var o = OwnRafts.Instance; var sh = o.ship; var s = Sailor.Mine; ${code}`));
-  const state = 'string sets = ""; for (int m = 0; m < sh.MastCount; m++) sets += (m > 0 ? "/" : "") + sh.SailOf(m).set.ToString("0.00", inv); return string.Format(inv, "{0}|{1:0.00}|{2:0.00}|{3}|{4}|{5}", sh.Stowed ? "stowed" : "laid", sh.transform.position.x, sh.transform.position.z, sets, sh.TiedTo != null ? sh.TiedTo.Index : -1, s.boat == sh ? "aboard" : "not aboard");';
+  const state = 'string sets = ""; for (int m = 0; m < sh.MastCount; m++) sets += (m > 0 ? "/" : "") + sh.SailOf(m).set.ToString("0.00", inv); return string.Format(inv, "{0}|{1:0.00}|{2:0.00}|{3}|{4}|{5}", sh.Stowed ? "stowed" : "laid", sh.transform.position.x, sh.transform.position.z, sets, sh.Afloat.TiedTo != null ? sh.Afloat.TiedTo.Index : -1, s.boat == sh ? "aboard" : "not aboard");';
   const read = async () => { const [laid, x, z, sets, post, aboard] = (await ev(state)).split('|'); return { laid, at: [Number(x), Number(z)], sets, post: Number(post), aboard }; };
   const apart = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   let ok = true;
@@ -276,7 +276,7 @@ async function ship() {
     check(loaded.sets === atSea.sets, `its sails ${loaded.sets} (saved ${atSea.sets})`);
     check(loaded.aboard === 'aboard', `the player ${loaded.aboard}`);
 
-    await ev('s.Strand(Village.Instance.DockHead + UnityEngine.Vector3.up * 2f, 0f); o.LayShip(); Bollard best = null; float bd = float.MaxValue; foreach (var b in Bollard.All) { float d = (b.transform.position - sh.transform.position).sqrMagnitude; if (d < bd) { bd = d; best = b; } } sh.MakeFast(best, (best.Top - sh.transform.TransformPoint(sh.PainterCleat)).magnitude + 1f); return 1;');
+    await ev('s.Strand(Village.Instance.DockHead + UnityEngine.Vector3.up * 2f, 0f); o.LayShip(); Bollard best = null; float bd = float.MaxValue; foreach (var b in Bollard.All) { float d = (b.transform.position - sh.transform.position).sqrMagnitude; if (d < bd) { bd = d; best = b; } } sh.Afloat.MakeFast(best, (best.Top - sh.transform.TransformPoint(sh.Gear.PainterCleat)).magnitude + 1f); return 1;');
     await editor.seconds(15);
     const keel = 'float least = float.MaxValue; string where = ""; var d = sh.design; for (float z = -d.length * 0.5f + 0.5f; z <= d.length * 0.5f - 0.5f; z += 1f) foreach (float x in new[] { -0.5f, 0f, 0.5f }) { var p = sh.transform.TransformPoint(new UnityEngine.Vector3(x * HullPlan.HalfWidthAt(d, z, HullPlan.BottomAt(d, z) + 0.3f), HullPlan.BottomAt(d, z) - d.keelDepth, z)); float under = p.y - o.GroundAt(new UnityEngine.Vector2(p.x, p.z)); if (under < least) { least = under; where = z.ToString("0.0", inv); } } return least.ToString("0.00", inv) + "|" + where;';
     const underKeel = async () => { const [m, z] = (await ev(keel)).split('|'); return { m: Number(m), z: Number(z) }; };
@@ -309,7 +309,7 @@ async function ship() {
     check(later.post === atDock.post && apart(later.at, atDock.at) < 5, `a minute later: tied to ${later.post}, ${apart(later.at, atDock.at).toFixed(2)} m from where it was saved`);
     check(laterUnder.m >= 0.5, `a minute later: the water under her keel ${laterUnder.m.toFixed(2)} m at its least (${laterUnder.z} m along her)`);
     if (args.includes('--aboard')) {
-      await ev('sh.MakeFast(null, 0f); var head = Village.Instance.DockHead; var to = sh.transform.position - head; s.Strand(head + UnityEngine.Vector3.up * 1.2f, UnityEngine.Mathf.Atan2(to.x, to.z) * UnityEngine.Mathf.Rad2Deg); return 1;');
+      await ev('sh.Afloat.MakeFast(null, 0f); var head = Village.Instance.DockHead; var to = sh.transform.position - head; s.Strand(head + UnityEngine.Vector3.up * 1.2f, UnityEngine.Mathf.Atan2(to.x, to.z) * UnityEngine.Mathf.Rad2Deg); return 1;');
       await editor.seconds(2);
       await ev('s.TestLook(() => sh.transform.position + UnityEngine.Vector3.up * 0.5f); s.TestJump(); return 1;');
       await editor.seconds(2);

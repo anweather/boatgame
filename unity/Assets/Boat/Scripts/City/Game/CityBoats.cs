@@ -43,7 +43,7 @@ public static class CityBoats
             b.Body.rotation = turn;
             b.transform.SetPositionAndRotation(at, turn);
         }
-        b.MakeFast(null, 0f);
+        b.Afloat.MakeFast(null, 0f);
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY {0} laid alongside the quay, {1:0.0} m off its side", b.name, BerthOff(b)));
     }
 
@@ -74,7 +74,7 @@ public static class CityBoats
         var at = c.World(new Vector3(mid.x, 0f, mid.y));
         var turn = Quaternion.LookRotation(new Vector3(dir.x, 0f, dir.y));
         if (OwnRafts.Instance != null) OwnRafts.Instance.Lay(b, at, turn);
-        b.MakeFast(null, 0f);
+        b.Afloat.MakeFast(null, 0f);
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY {0} laid off the {1}'s ways, her stern at its foot, {2:0.0} m of water under her at the shallowest", b.name, slip.yard.type.name, shallowest));
         return true;
     }
@@ -83,7 +83,7 @@ public static class CityBoats
     {
         var raft = Raft;
         if (raft == null) return;
-        raft.MakeFast(null, 0f);
+        raft.Afloat.MakeFast(null, 0f);
         raft.Body.position = at;
         raft.Body.rotation = turn;
         raft.transform.SetPositionAndRotation(at, turn);

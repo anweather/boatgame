@@ -13,7 +13,7 @@ const folder = path.resolve(args[0]);
 const hour = Number(flag('--hour', 10));
 mkdirSync(folder, { recursive: true });
 const inv = 'System.Globalization.CultureInfo.InvariantCulture';
-const pre = `var c = CityScene.Instance; var p = c.Plan; var s = Sailor.Mine; var inv = ${inv}; float sea = Sea.Instance != null ? Sea.Instance.level : 0f;`;
+const pre = `var c = CityScene.Instance; var p = c.Plan; var s = Sailor.Mine; var inv = ${inv}; float sea = SeaInScene.Handed.InScene != null ? SeaInScene.Handed.InScene.level : 0f;`;
 const ev = async (code) => editor.text(await editor.evaluate(`${pre} ${code}`));
 const city = 'Assets/Boat/Scenes/Modules/City.unity';
 const world = 'Assets/Boat/Scenes/SailingTest.unity';
@@ -87,7 +87,7 @@ try {
   console.log(await ev('return "the streets fronted: " + (c.Fronts != null ? c.Fronts.Said() : "none");'));
   console.log(await ev('return "street furniture: " + (c.Furniture != null ? c.Furniture.Said() : "none");'));
   console.log(await ev('return string.Format(inv, "buildings on a street: {0:0.00} m2 (its own width; open shapes over water left out)", c.OnStreets.Result);'));
-  await ev(`Sky.Instance.ShiftHour(UnityEngine.Mathf.Repeat(${hour}f - Sky.Instance.hour, 24f)); return 1;`);
+  await ev(`SkyInScene.Handed.InScene.ShiftHour(UnityEngine.Mathf.Repeat(${hour}f - SkyInScene.Handed.InScene.hour, 24f)); return 1;`);
   await editor.until('return CityFaces.People != null && CityFaces.People.Ready;', { seconds: 180, every: 1000, what: 'the people of the city made' }).catch(() => 0);
   console.log(await ev('return "the people: " + (CityFaces.People != null ? CityFaces.People.Said : "none");'));
   const only = args.includes('--only') ? args[args.indexOf('--only') + 1].split(',') : null;

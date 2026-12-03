@@ -16,7 +16,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const flag = (name, d) => { const i = args.indexOf(name); return i >= 0 ? Number(args[i + 1]) : d; };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const holdSea = `var sea = Sea.Instance; var sky = Sky.Instance; var plan = IslandPlan.Home(1);
+const holdSea = `var sea = SeaInScene.Handed.InScene; var sky = SkyInScene.Handed.InScene; var plan = IslandPlan.Home(1);
 if (sky != null) sky.driveSea = false; sea.past = null;
 var w = sea.weather; w.swellHeight = 0f; w.windToward = -plan.villageWay;
 float lo = 0.5f, hi = 6f; double fake = GameClock.Now + 1e5;
@@ -41,16 +41,16 @@ async function raft() {
   await wait(3000);
   const tied = editor.text(await editor.evaluate(`Boat raft = null; foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.IsTheRaft) raft = b;
 var inv = System.Globalization.CultureInfo.InvariantCulture;
-Bollard best = null; float d = float.MaxValue; var bow = raft.transform.TransformPoint(raft.PainterCleat);
+Bollard best = null; float d = float.MaxValue; var bow = raft.transform.TransformPoint(raft.Gear.PainterCleat);
 foreach (var post in Bollard.All) { float e = (post.Top - bow).magnitude; if (e < d) { d = e; best = post; } }
 var flat = new UnityEngine.Vector3(bow.x - best.Top.x, 0f, bow.z - best.Top.z);
 var shift = new UnityEngine.Vector3(best.Top.x, bow.y, best.Top.z) + flat.normalized * 3f - bow;
 var p = raft.Body.position + shift; raft.Body.position = p; raft.transform.position = p; raft.Body.linearVelocity = UnityEngine.Vector3.zero; raft.Body.angularVelocity = UnityEngine.Vector3.zero;
-raft.MakeFast(best, 3f);
+raft.Afloat.MakeFast(best, 3f);
 ${holdSea}
 return best.Index + " " + w.windStrength.ToString("0.00", inv);`)).split(' ');
   await wait(4000);
-  tied.push(editor.text(await editor.evaluate('var inv = System.Globalization.CultureInfo.InvariantCulture; return Sea.Instance.Waves.SignificantHeight.ToString("0.00", inv);')));
+  tied.push(editor.text(await editor.evaluate('var inv = System.Globalization.CultureInfo.InvariantCulture; return SeaInScene.Handed.InScene.Waves.SignificantHeight.ToString("0.00", inv);')));
   console.log(`the raft made fast to post ${tied[0]} on 3 m of line, the sail down; the wind held at ${tied[1]} for a ${tied[2]} m sea outside, onshore; the whole game ${times} times as fast`);
   await editor.evaluate(`GameClock.SetMultiplier(${times}f);
 Boat raft = null; foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.IsTheRaft) raft = b;
@@ -58,7 +58,7 @@ var rows = new System.Collections.Generic.List<UnityEngine.Vector4>();
 System.AppDomain.CurrentDomain.SetData("lagoon.rows", rows);
 UnityEditor.EditorApplication.CallbackFunction f = null;
 double last = -1.0;
-f = () => { if (!UnityEngine.Application.isPlaying || raft == null) { UnityEditor.EditorApplication.update -= f; return; } if (GameClock.Now == last) return; last = GameClock.Now; rows.Add(new UnityEngine.Vector4((float)GameClock.Now, UnityEngine.Vector3.Angle(raft.transform.up, UnityEngine.Vector3.up), raft.Body.position.y, raft.TiedTo != null ? 1f : 0f)); };
+f = () => { if (!UnityEngine.Application.isPlaying || raft == null) { UnityEditor.EditorApplication.update -= f; return; } if (GameClock.Now == last) return; last = GameClock.Now; rows.Add(new UnityEngine.Vector4((float)GameClock.Now, UnityEngine.Vector3.Angle(raft.transform.up, UnityEngine.Vector3.up), raft.Body.position.y, raft.Afloat.TiedTo != null ? 1f : 0f)); };
 System.AppDomain.CurrentDomain.SetData("lagoon.hook", f);
 UnityEditor.EditorApplication.update += f; return 1;`);
   const from = Number(await editor.evaluate('return (float)GameClock.Now;'));
@@ -110,7 +110,7 @@ if (args[0] === 'kinds') {
 try {
   if (args[0] === 'shots' || args[0] === 'raft') await take(`lagoon.mjs ${args[0]}`);
   await editor.ready();
-  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sky.Instance != null && UnityEngine.Camera.main != null' });
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && SkyInScene.Handed.InScene != null && UnityEngine.Camera.main != null' });
   if (args[0] === 'shots') await shots(args[1] ?? 'lagoon-shots', Number(args[2] && !args[2].startsWith('--') ? args[2] : 12));
   else if (args[0] === 'raft') await raft();
   else await check();

@@ -115,7 +115,7 @@ public partial class Sailor
             feet = ShipWalk.Step(stoodAt, feet);
             return;
         }
-        feet = boat.AwayFromMast(feet, MastRoom);
+        feet = boat.Rig.AwayFromMast(feet, MastRoom);
         var down = boat.transform.InverseTransformDirection(Vector3.down);
         var slope = new Vector3(down.x, 0f, down.z);
         float steep = slope.magnitude, slipAt = d.awash ? slipRaft : slipHull;
@@ -169,7 +169,7 @@ public partial class Sailor
         }
         if (n == 0) return Vector3.zero;
         var swayed = feet + boat.transform.InverseTransformVector(sway / n);
-        var clear = boat.AwayFromCrossBeams(swayed, Rest.Seated(Pose) ? CrossBeamRoomSeated : CrossBeamRoom, feet.z);
+        var clear = boat.Look.AwayFromCrossBeams(swayed, Rest.Seated(Pose) ? CrossBeamRoomSeated : CrossBeamRoom, feet.z);
         return boat.transform.TransformVector(clear - feet);
     }
 
@@ -205,7 +205,7 @@ public partial class Sailor
         float half = HullShape.HalfWidth(d, Mathf.Clamp(feet.z, -d.length * 0.42f, d.length * 0.42f)) * (d.awash ? 0.9f : 0.6f);
         feet.z = Mathf.Clamp(feet.z, -d.length * 0.42f, d.length * 0.42f);
         feet.x = Mathf.Clamp(feet.x, -half, half);
-        feet = boat.AwayFromMast(boat.AwayFromCrossBeams(feet, Rest.Seated(Pose) ? CrossBeamRoomSeated : CrossBeamRoom, grips > 0 ? gripsAt / grips : float.NaN), MastRoom);
+        feet = boat.Rig.AwayFromMast(boat.Look.AwayFromCrossBeams(feet, Rest.Seated(Pose) ? CrossBeamRoomSeated : CrossBeamRoom, grips > 0 ? gripsAt / grips : float.NaN), MastRoom);
     }
 
     public const float MastRoom = 0.5f, CrossBeamRoom = 0.3f, CrossBeamRoomSeated = 0.5f;
@@ -302,8 +302,8 @@ public partial class Sailor
     public bool TakeTheOars(int by)
     {
         if (boat == null || Holding[0] != null || Holding[1] != null || Laden[0] || Laden[1]) return false;
-        var port = boat.OarOn(-1);
-        var starboard = boat.OarOn(1);
+        var port = boat.Rowing.OarOn(-1);
+        var starboard = boat.Rowing.OarOn(1);
         if (port == null || starboard == null || port.HeldBy != null || starboard.HeldBy != null) return false;
         Grab(0, port);
         Grab(1, starboard);
@@ -323,8 +323,8 @@ public partial class Sailor
     {
         Holding[i] = h;
         h.HeldBy = this;
-        if (h.grip == Grip.Painter && boat != null && boat.TiedTo != null) boat.MakeFast(null, 0f);
-        if (h.grip == Grip.Peg && h.Boat != null) h.Boat.AskPeg();
+        if (h.grip == Grip.Painter && boat != null && boat.Afloat.TiedTo != null) boat.Afloat.MakeFast(null, 0f);
+        if (h.grip == Grip.Peg && h.Boat != null) h.Boat.Sharing.AskPeg();
     }
 
     void LetGo(int i)
@@ -337,7 +337,7 @@ public partial class Sailor
         if (h.grip == Grip.Spar && boat != null && PutSpar(h)) return;
         if (h.grip == Grip.Painter && boat != null)
         {
-            if (tieTo != null) boat.MakeFast(tieTo, (tieTo.Top - boat.transform.TransformPoint(boat.PainterCleat)).magnitude);
+            if (tieTo != null) boat.Afloat.MakeFast(tieTo, (tieTo.Top - boat.transform.TransformPoint(boat.Gear.PainterCleat)).magnitude);
             h.transform.localPosition = h.Rest;
             TieAt = null;
             tieTo = null;
@@ -357,20 +357,20 @@ public partial class Sailor
         var eye = view.transform;
         foreach (var b in boat.Root.Craft)
         {
-            if (!b.MastBroken) continue;
-            var foot = b.MastFoot;
+            if (!b.Rig.MastBroken) continue;
+            var foot = b.Rig.MastFoot;
             var to = foot - eye.position;
             if (to.magnitude < reach + 1.5f && Vector3.Angle(eye.forward, to) < 25f)
             {
                 if (b.remote)
                 {
                     var spareOn = spar.GetComponentInParent<Boat>();
-                    if (b.Shared is not { IsSpawned: true } shared || spareOn == null || spareOn.Shared is not { IsSpawned: true } from) return false;
+                    if (b.Sharing.Shared is not { IsSpawned: true } shared || spareOn == null || spareOn.Sharing.Shared is not { IsSpawned: true } from) return false;
                     shared.AskStep(from.Id);
                     Use(spar, "You step the spar: a new mast. Raise the sail on the halyard.");
                     return true;
                 }
-                b.StepMast();
+                b.Rig.StepMast();
                 Use(spar, "You step the spar: a new mast. Raise the sail on the halyard.");
                 return true;
             }
@@ -384,12 +384,12 @@ public partial class Sailor
             if (boat.remote || other.remote)
             {
                 var spareOn = spar.GetComponentInParent<Boat>();
-                if (boat.Shared is not { IsSpawned: true } mine || other.Shared is not { IsSpawned: true } theirs || spareOn == null || spareOn.Shared is not { IsSpawned: true } from) return false;
+                if (boat.Sharing.Shared is not { IsSpawned: true } mine || other.Sharing.Shared is not { IsSpawned: true } theirs || spareOn == null || spareOn.Sharing.Shared is not { IsSpawned: true } from) return false;
                 mine.AskLash(theirs.Id, from.Id);
                 Use(spar, AskedToLash);
                 return true;
             }
-            var (done, said) = Boat.Lash(boat, other);
+            var (done, said) = BoatLashing.Lash(boat, other);
             if (done) Use(spar, said);
             else Say(said);
             return done;

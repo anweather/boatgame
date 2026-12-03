@@ -51,10 +51,10 @@ public class NetSparTest : MonoBehaviour
         {
             if (host)
             {
-                raft.MakeFast(null, 0f);
+                raft.Afloat.MakeFast(null, 0f);
                 raft.Sail.set = 0f;
-                raft.BreakMast();
-                raft.Spare(true);
+                raft.Rig.BreakMast();
+                raft.Gear.Spare(true);
                 Debug.Log("NET SPAR the host breaks the raft's mast and gives it its spare spar");
             }
             step = 1;
@@ -82,7 +82,7 @@ public class NetSparTest : MonoBehaviour
         {
             if (!host)
             {
-                s.TestLook(() => raft.MastFoot);
+                s.TestLook(() => raft.Rig.MastFoot);
                 s.TestHands(true, false);
                 Debug.Log("NET SPAR the joiner holds " + (s.Holding[0] != null ? s.Holding[0].grip.ToString() : "nothing") + " and looks at the mast's step");
             }
@@ -94,7 +94,7 @@ public class NetSparTest : MonoBehaviour
             if (!host)
             {
                 var eye = Camera.main.transform;
-                var to = raft.MastFoot - eye.position;
+                var to = raft.Rig.MastFoot - eye.position;
                 Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET SPAR the joiner lets go {0:0.00} m from the mast's step, {1:0} degrees off its look, holding {2}, the raft remote {3}", to.magnitude, Vector3.Angle(eye.forward, to), s.Holding[0] != null ? s.Holding[0].grip.ToString() : "nothing", raft.remote));
                 s.TestHands(false, false);
             }
@@ -103,7 +103,7 @@ public class NetSparTest : MonoBehaviour
         }
         if (step == 5 && t > 13.5)
         {
-            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET SPAR {0} 5 s after the step: the mast {1}, a spare {2}", host ? "host" : "joiner", raft.MastBroken ? "broken" : "stands", raft.HasSpare ? "aboard" : "gone"));
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET SPAR {0} 5 s after the step: the mast {1}, a spare {2}", host ? "host" : "joiner", raft.Rig.MastBroken ? "broken" : "stands", raft.Gear.HasSpare ? "aboard" : "gone"));
             s.TestLook(() => null);
             step = 6;
             return;

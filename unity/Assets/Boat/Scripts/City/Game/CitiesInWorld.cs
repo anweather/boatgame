@@ -425,11 +425,11 @@ public class CitiesInWorld : MonoBehaviour
         }
         if (!cast.ReadyToJump()) return null;
         var sea = SeaInScene.Handed;
-        boat.Stir();
-        boat.HeldBy = null;
-        var floating = boat.Floating(sea, at);
-        cast.Place(boat, floating, boat.Level(sea, floating, turned));
-        boat.LayOnSeaAgain();
+        boat.Afloat.Stir();
+        boat.Afloat.HeldBy = null;
+        var floating = boat.Afloat.Floating(sea, at);
+        cast.Place(boat, floating, boat.Afloat.Level(sea, floating, turned));
+        boat.Afloat.LayOnSeaAgain();
         var s = LandCrew.Mine;
         if (s != null && s.Deck != boat) s.BoardAt(boat, boat.transform.position);
         if (sailSet) boat.SetSails(1f);

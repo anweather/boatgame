@@ -15,7 +15,7 @@ const filmTo = option('--film', null) ? path.resolve(option('--film', null)) : n
 const prefix = option('--prefix', '');
 
 const r = async (code) => editor.text(await editor.evaluate(code, { timeoutSeconds: 120 }));
-const pre = `var inv = System.Globalization.CultureInfo.InvariantCulture; var o = OwnRafts.Instance; var ship = o.ship; var sea = Sea.Instance; var s = Sailor.Mine; var up = UnityEngine.Vector3.up; var m = Meteors.Here;
+const pre = `var inv = System.Globalization.CultureInfo.InvariantCulture; var o = OwnRafts.Instance; var ship = o.ship; var sea = SeaInScene.Handed.InScene; var s = Sailor.Mine; var up = UnityEngine.Vector3.up; var m = Meteors.Here;
 Boat Raft() { foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.IsTheRaft && !b.Stowed) return b; return null; } var raft = Raft();`;
 const gameSeconds = async (n) => { const t = Number(await r('return GameClock.Time;')); await editor.until(`return GameClock.Time >= ${t + n}f;`, { seconds: n * 30 + 120, every: 500, what: `${n} s of play` }); };
 
@@ -77,18 +77,18 @@ try {
   await editor.ready();
   if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 }); }
   await editor.openScene();
-  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sky.Instance != null && OwnRafts.Instance != null && Sea.Instance != null' });
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && SkyInScene.Handed.InScene != null && OwnRafts.Instance != null && SeaInScene.Handed.InScene != null' });
   await editor.gizmos(false);
-  await r('Sky.Instance.SetHour(14f); var sea = Sea.Instance; var w = sea.weather; w.windStrength = 1.5f; sea.weather = w; return 1;');
+  await r('SkyInScene.Handed.InScene.SetHour(14f); var sea = SeaInScene.Handed.InScene; var w = sea.weather; w.windStrength = 1.5f; sea.weather = w; return 1;');
   await editor.seconds(3);
   await r(`${pre} ship.gameObject.SetActive(true); o.ShipForMe(); return 1;`);
   await editor.seconds(2);
-  const laid = await r(`${pre} ship.HeldBy = null; ship.ShowTie(null, 0f); raft.HeldBy = null; raft.ShowTie(null, 0f);
+  const laid = await r(`${pre} ship.Afloat.HeldBy = null; ship.Afloat.ShowTie(null, 0f); raft.Afloat.HeldBy = null; raft.Afloat.ShowTie(null, 0f);
 var across0 = raft.transform.right; across0.y = 0f; across0.Normalize();
 float Deep(UnityEngine.Vector3 p, UnityEngine.Vector3 way) { float d = 1e9f; for (int k = -4; k <= 4; k++) { var q = p + way * (k * 15f); d = UnityEngine.Mathf.Min(d, sea.level - (Islands.Instance != null ? Islands.Instance.HeightAt(new UnityEngine.Vector2(q.x, q.z)) : -999f)); } return d; }
 var across = Deep(raft.transform.position - across0 * 150f, -across0) > Deep(raft.transform.position + across0 * 150f, across0) ? -across0 : across0; var at = raft.transform.position + across * 150f; at.y = sea.level;
-var turned = UnityEngine.Quaternion.LookRotation(new UnityEngine.Vector3(across.z, 0f, -across.x), up); at = ship.Floating(sea, at); turned = ship.Level(sea, at, turned); Castaway.Instance.Place(ship, at, turned); ship.Stir();
-var beyond = ship.transform.right; beyond.y = 0f; beyond.Normalize(); var ra = at + beyond * 60f; ra = raft.Floating(sea, ra); Castaway.Instance.Place(raft, ra, raft.Level(sea, ra, raft.transform.rotation)); raft.Stir();
+var turned = UnityEngine.Quaternion.LookRotation(new UnityEngine.Vector3(across.z, 0f, -across.x), up); at = ship.Afloat.Floating(SeaInScene.Handed, at); turned = ship.Afloat.Level(SeaInScene.Handed, at, turned); Castaway.Instance.Place(ship, at, turned); ship.Afloat.Stir();
+var beyond = ship.transform.right; beyond.y = 0f; beyond.Normalize(); var ra = at + beyond * 60f; ra = raft.Afloat.Floating(SeaInScene.Handed, ra); Castaway.Instance.Place(raft, ra, raft.Afloat.Level(SeaInScene.Handed, ra, raft.transform.rotation)); raft.Afloat.Stir();
 s.Board(ship, ship.transform.TransformPoint(ShipPlan.Peg + new UnityEngine.Vector3(0.6f, 0f, 0f)));
 return string.Format(inv, "the ship at ({0:0}, {1:0}) heading {2:0}, the raft 60 m beyond her at ({3:0}, {4:0}); the sea {5:0.00} m significant, the water under her {6:0} m deep", at.x, at.z, turned.eulerAngles.y, ra.x, ra.z, sea.Waves.SignificantHeight, sea.level - (Islands.Instance != null ? Islands.Instance.HeightAt(new UnityEngine.Vector2(at.x, at.z)) : -999f));`);
   console.log(`     ${laid}`);

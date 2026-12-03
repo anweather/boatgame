@@ -22,8 +22,8 @@ try {
   await editor.ready();
   await editor.stopPlay().catch(() => { });
   await editor.openScene();
-  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && OwnRafts.Instance != null && Islands.Instance.Ready && Sailor.Mine != null && Sky.Instance != null' });
-  await ev('Sky.Instance.SetHour(10f); Sky.Instance.driveSea = false; var w = Sea.Instance.weather; w.windStrength = 0.5f; Sea.Instance.weather = w; OwnRafts.Instance.LayShip(); return 1;');
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && OwnRafts.Instance != null && Islands.Instance.Ready && Sailor.Mine != null && SkyInScene.Handed.InScene != null' });
+  await ev('SkyInScene.Handed.InScene.SetHour(10f); SkyInScene.Handed.InScene.driveSea = false; var w = SeaInScene.Handed.InScene.weather; w.windStrength = 0.5f; SeaInScene.Handed.InScene.weather = w; OwnRafts.Instance.LayShip(); return 1;');
   await gameSeconds(3);
   if (eyes) await ev(`s.standHeight = ${eyes}f; return 1;`);
   await ev('s.Board(ship); return 1;');
@@ -48,7 +48,7 @@ try {
   done = true;
 } catch (e) { editor.fail(e); }
 finally {
-  await editor.evaluate('if (Sailor.Mine != null) Sailor.Mine.standHeight = 1.6f; if (Sky.Instance != null) Sky.Instance.driveSea = true; return 1;').catch(() => { });
+  await editor.evaluate('if (Sailor.Mine != null) Sailor.Mine.standHeight = 1.6f; if (SkyInScene.Handed.InScene != null) SkyInScene.Handed.InScene.driveSea = true; return 1;').catch(() => { });
   await editor.stopPlay().catch(() => { });
 }
 process.exit(done ? 0 : 1);

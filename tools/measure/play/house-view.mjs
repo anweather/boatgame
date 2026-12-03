@@ -75,8 +75,8 @@ try {
   await editor.evaluate(`UnityEditor.SceneManagement.EditorSceneManager.OpenScene("${city}"); return 1;`);
   await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 1f && CityScene.Instance != null' });
   await editor.until('return CityScene.Instance.Arrived;', { seconds: 300, every: 1000, what: 'the city laid and the player on its quay' });
-  await ev('Sky.Instance.ShiftHour(UnityEngine.Mathf.Repeat(10f - Sky.Instance.hour, 24f)); var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.show = false; var fm = UnityEngine.Object.FindFirstObjectByType<FrameMeter>(); if (fm != null) fm.show = false; Settings.ThirdPerson = true; return 1;');
-  const house = await ev(`var quay = c.QuayMiddle(); float best = float.MaxValue; int pick = -1; var hs = Houses(); float sea = Sea.Instance.level;
+  await ev('SkyInScene.Handed.InScene.ShiftHour(UnityEngine.Mathf.Repeat(10f - SkyInScene.Handed.InScene.hour, 24f)); var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.show = false; var fm = UnityEngine.Object.FindFirstObjectByType<FrameMeter>(); if (fm != null) fm.show = false; Settings.ThirdPerson = true; return 1;');
+  const house = await ev(`var quay = c.QuayMiddle(); float best = float.MaxValue; int pick = -1; var hs = Houses(); float sea = SeaInScene.Handed.InScene.level;
 for (int i = 0; i < hs.Count; i++) { var (q, b) = hs[i]; if (b.open || CityBlocks.FlatRoof(q) || q.BuildingDepth - q.BuildingWidth < 3f) continue; var f = q.front.normalized; var door = q.Building + f * (q.BuildingDepth * 0.5f + 6f); var dw = c.World(new UnityEngine.Vector3(door.x, c.GroundLocal(door), door.y)); if (c.GroundLocal(door) < sea + 0.8f || InAny(dw + up, 0f) != 0) continue; float dist = (dw - quay).magnitude; if (dist < best) { best = dist; pick = i; } }
 var (hq, hb) = hs[pick]; return string.Format(inv, "{0} {1:0.0} {2:0.0} {3:0} {4}", pick, hq.BuildingWidth, hq.BuildingDepth, best, hq.type.name);`);
   const [pick, w, d, far, ...name] = house.split(' ');

@@ -27,7 +27,7 @@ const frame = async () => Number(await ev('return GameClock.Frame;'));
 async function standAft() {
   await pad('');
   await editor.frames(3);
-  await ev(`s.TestLetGo(); Free(); var z = b.OarOn(-1).transform.parent.localPosition.z; s.TestStand(new UnityEngine.Vector3(0f, 0f, z - 1.2f)); typeof(Sailor).GetField("yaw", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(s, 0f); typeof(Sailor).GetField("pitch", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(s, 0f); return 1;`);
+  await ev(`s.TestLetGo(); Free(); var z = b.Rowing.OarOn(-1).transform.parent.localPosition.z; s.TestStand(new UnityEngine.Vector3(0f, 0f, z - 1.2f)); typeof(Sailor).GetField("yaw", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(s, 0f); typeof(Sailor).GetField("pitch", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(s, 0f); return 1;`);
   await editor.seconds(1);
 }
 
@@ -63,7 +63,7 @@ try {
       await ev(`var fm = UnityEngine.Object.FindFirstObjectByType<FrameMeter>(); fm.show = false; fm.Record(@"${path.resolve(film)}", 9f, 30f); return 1;`);
     }
     const from = await frame();
-    const seen = await lookAt('b.RowingPlace');
+    const seen = await lookAt('b.Rowing.Place');
     await pad('leftTrigger = 1f');
     let hands = '-/-';
     for (let k = 0; k < 30 && !/oar\/.*oar/.test(hands); k++) { await editor.frames(1); hands = await held(); }
@@ -82,10 +82,10 @@ try {
     for (let t = 1; t <= Math.min(times, 3); t++) {
       await standAft();
       const from = await frame();
-      await ev('var h = b.OarOn(-1); s.TestLookAndHold(() => h.transform.position); return 1;');
+      await ev('var h = b.Rowing.OarOn(-1); s.TestLookAndHold(() => h.transform.position); return 1;');
       let hands = '-/-';
       for (let k = 0; k < 60 && !/^port oar/.test(hands); k++) { await editor.frames(1); hands = await held(); }
-      await ev('var h = b.OarOn(1); s.TestLookAndHold(() => h.transform.position); return 1;');
+      await ev('var h = b.Rowing.OarOn(1); s.TestLookAndHold(() => h.transform.position); return 1;');
       for (let k = 0; k < 60 && !/oar\/.*oar/.test(hands); k++) { await editor.frames(1); hands = await held(); }
       const rowing = await frame();
       tookOld.push(rowing - from);

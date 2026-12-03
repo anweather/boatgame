@@ -24,7 +24,7 @@ const ready = `
 var helm = UnityEngine.Object.FindFirstObjectByType<Helm>(); if (helm != null) { helm.Aboard(false); if (helm.overview != null) helm.overview.enabled = false; }
 var fm = UnityEngine.Object.FindFirstObjectByType<FrameMeter>(); if (fm != null) fm.show = false;
 var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.show = false;
-if (Sky.Instance != null) Sky.Instance.SetHour(15.5f);
+if (SkyInScene.Handed.InScene != null) SkyInScene.Handed.InScene.SetHour(15.5f);
 var ship = ${boats.ship.find}; ship.SetSails(1f);
 var canoe = ${boats.canoe.find}; if (canoe != null) canoe.SetSails(1f);
 if (ship == null || canoe == null) return 0;
@@ -32,7 +32,7 @@ var p0 = ship.transform.position; var home = World.HomeCentre;
 var way = new UnityEngine.Vector2(p0.x - home.x, p0.z - home.y).normalized;
 var across = new UnityEngine.Vector3(-way.y, 0f, way.x);
 void Lay(Boat b, UnityEngine.Vector3 at) {
-  b.HeldBy = null; b.ShowTie(null, 0f);
+  b.Afloat.HeldBy = null; b.Afloat.ShowTie(null, 0f);
   at.y = b.transform.position.y;
   var turn = UnityEngine.Quaternion.LookRotation(across, UnityEngine.Vector3.up);
   b.Body.isKinematic = true; b.Body.position = at; b.Body.rotation = turn; b.transform.SetPositionAndRotation(at, turn);
@@ -56,18 +56,18 @@ BoatStandIns.Off = ${off};
 var b = ${found(name)};
 var p = b.transform.position; var home = World.HomeCentre;
 var way = new UnityEngine.Vector2(p.x - home.x, p.z - home.y).normalized;
-var level = Sea.Instance != null ? Sea.Instance.level : 0f;
+var level = SeaInScene.Handed.InScene != null ? SeaInScene.Handed.InScene.level : 0f;
 var at = new UnityEngine.Vector3(p.x + way.x * ${metres}f, level + 3f, p.z + way.y * ${metres}f);
 var cam = UnityEngine.Camera.main;
 cam.transform.SetPositionAndRotation(at, UnityEngine.Quaternion.LookRotation(p + UnityEngine.Vector3.up * ${boats[name].aim}f - at));
 cam.fieldOfView = ${near ? `UnityEngine.Mathf.Clamp(2f * UnityEngine.Mathf.Atan(${boats[name].tall}f / 0.5f / ${metres}f) * UnityEngine.Mathf.Rad2Deg, 0.3f, 60f)` : '60f'};
-if (Sky.Instance != null) Sky.Instance.SetHour(15.5f);
+if (SkyInScene.Handed.InScene != null) SkyInScene.Handed.InScene.SetHour(15.5f);
 return 1;`;
 
 try {
   await take('standins.mjs');
   await editor.ready();
-  await editor.play({ when: 'UnityEngine.Application.isPlaying && Sea.Instance != null && UnityEngine.Time.time > 4f' });
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && SeaInScene.Handed.InScene != null && UnityEngine.Time.time > 4f' });
   if (Number(await editor.evaluate(ready)) !== 1) throw new Error('the ship or the canoe was not laid');
   await editor.seconds(3);
   console.log(String(await editor.evaluate(weigh)).split('|').filter(Boolean).join('\n'));

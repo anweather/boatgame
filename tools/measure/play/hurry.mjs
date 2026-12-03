@@ -19,7 +19,7 @@ const ev = async (code) => {
 };
 const still = 's.TestTake(null, UnityEngine.Vector2.zero); s.TestMove(UnityEngine.Vector2.zero); s.TestRun(false);';
 const times = async () => Number(await ev('return GameClock.Multiplier.ToString(inv);'));
-const stoppedLine = async () => (await ev('var p = h.StoppedAt; return string.Format(inv, "{0} at ({1:0}, {2:0}), the world clock {3:0.0} s, {4:00.00} h, held {5}", h.Reason, p.x, p.z, h.StoppedWhen, Sky.Instance.hour, h.hurry.Held);'));
+const stoppedLine = async () => (await ev('var p = h.StoppedAt; return string.Format(inv, "{0} at ({1:0}, {2:0}), the world clock {3:0.0} s, {4:00.00} h, held {5}", h.Reason, p.x, p.z, h.StoppedWhen, SkyInScene.Handed.InScene.hour, h.hurry.Held);'));
 
 let ok = true;
 const check = (good, line) => { console.log(`${good ? 'ok  ' : 'NOT '} ${line}`); ok = ok && good; };
@@ -51,16 +51,16 @@ async function toOnce(what) {
 }
 
 const village = 'var v = Village.Instance; var home = IslandPlan.Home(v.seed); var way = new UnityEngine.Vector3(home.villageWay.x, 0f, home.villageWay.y).normalized; var turn = UnityEngine.Quaternion.LookRotation(-way, up);';
-const off = (metres) => `${village} var r = Raft(); var at = r.Floating(Sea.Instance, v.DockHead + way * ${metres}f); Castaway.Instance.Place(at, r.Level(Sea.Instance, at, turn)); r.LayOnSeaAgain();`;
+const off = (metres) => `${village} var r = Raft(); var at = r.Afloat.Floating(SeaInScene.Handed, v.DockHead + way * ${metres}f); Castaway.Instance.Place(at, r.Afloat.Level(SeaInScene.Handed, at, turn)); r.Afloat.LayOnSeaAgain();`;
 
 try {
   await editor.ready();
   if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 }); }
-  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sky.Instance != null && Castaway.Instance != null && Sailor.Mine != null && Hurrying.Instance != null && Village.Instance != null' });
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && SkyInScene.Handed.InScene != null && Castaway.Instance != null && Sailor.Mine != null && Hurrying.Instance != null && Village.Instance != null' });
   await editor.command('console clear');
   await editor.evaluate('Castaway.Instance.Begin(); return 1;');
   await editor.until('return Castaway.Instance.CanSkip;', { seconds: 120, what: 'the skip points ready' });
-  await ev('Sky.Instance.SetHour(10f); return 1;');
+  await ev('SkyInScene.Handed.InScene.SetHour(10f); return 1;');
 
   await ev(`${still} Castaway.Instance.SkipToSea(); return 1;`);
   await wait(4000);
@@ -81,7 +81,7 @@ try {
   const gustFrom = Date.now();
   const gustDrop = await toOnce('the gust stopping it');
   const gust = await stoppedLine();
-  const band = await ev('return string.Format(inv, "{0:0.0} s before the gust, the band {1:0.00}", Sky.Instance.gustStrikes - h.StoppedWhen, Sky.Instance.GustComing);');
+  const band = await ev('return string.Format(inv, "{0:0.0} s before the gust, the band {1:0.00}", SkyInScene.Handed.InScene.gustStrikes - h.StoppedWhen, SkyInScene.Handed.InScene.GustComing);');
   check(/^Warning /.test(gust), `the gust's band coming: stopped, ${gust}; ${band}; once again ${gustDrop.toFixed(1)} s of real time after the gust was called (${((Date.now() - gustFrom) / 1000).toFixed(1)})`);
   await wait(3000);
   check(await times() === 1, `held at once while the crew stays sitting (${await times()} times)`);

@@ -116,7 +116,7 @@ try {
   if (await editor.playing()) await editor.stopPlay();
   await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sailor.Mine != null && Sailor.Mine.boat != null && Village.Instance != null' });
   console.log(await ev(`var home = IslandPlan.Home(Village.Instance.seed); var way = new UnityEngine.Vector3(home.villageWay.x, 0f, home.villageWay.y).normalized; var at = Village.Instance.DockHead + way * 70f; at.y = 0.2f; var turn = UnityEngine.Quaternion.LookRotation(new UnityEngine.Vector3(way.z, 0f, -way.x), UnityEngine.Vector3.up);
-b.MakeFast(null, 0f); b.Anchor.Stow(); b.Body.position = at; b.Body.rotation = turn; b.transform.SetPositionAndRotation(at, turn); b.Body.linearVelocity = b.Body.angularVelocity = UnityEngine.Vector3.zero; s.Board(b, b.transform.TransformPoint(new UnityEngine.Vector3(0f, 0f, 0f)));
+b.Afloat.MakeFast(null, 0f); b.Anchor.Stow(); b.Body.position = at; b.Body.rotation = turn; b.transform.SetPositionAndRotation(at, turn); b.Body.linearVelocity = b.Body.angularVelocity = UnityEngine.Vector3.zero; s.Board(b, b.transform.TransformPoint(new UnityEngine.Vector3(0f, 0f, 0f)));
 return "aboard " + b.name + ", " + (s.Robot != null ? "the robot figure" : "the plain arms");`));
   if (times !== 1) await hurried();
   if (args.includes('--as-before')) await racing();
@@ -144,7 +144,7 @@ return "aboard " + b.name + ", " + (s.Robot != null ? "the robot figure" : "the 
     console.log(await ev('var ship = s.boat; if (ship == null || !ship.design.wheel) return "not aboard the ship"; s.Board(ship, ship.transform.TransformPoint(ShipPlan.Helm)); return "aboard " + ship.name + " at her wheel";'));
     await wait(2000);
     const r = await hold('ship', ['Tiller']);
-    console.log(r.line + ` (the rudder at ${await ev('return b.Rudder.angle.ToString("0.0", inv) + " degrees, the wheel turned " + b.WheelTurn.ToString("0", inv);')})`);
+    console.log(r.line + ` (the rudder at ${await ev('return b.Rudder.angle.ToString("0.0", inv) + " degrees, the wheel turned " + b.Gear.WheelTurn.ToString("0", inv);')})`);
     ok &&= r.ok;
   }
   if (!args.includes('--hold')) await ev('s.TestLetGo(); s.TestMove(UnityEngine.Vector2.zero); return 1;');

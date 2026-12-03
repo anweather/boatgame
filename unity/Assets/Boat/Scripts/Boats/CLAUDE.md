@@ -32,7 +32,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
 `Helm`); they ask faces the player and the network's sailor are:
 
 - `ICrew` (each physics step's hands) and `ICrewMember` (`Seated`), in `ICrew.cs`: a boat's `Crew` list; a boat
-  hurries its hands' work only when every member is seated (`Boat.CrewSeated`).
+  hurries its hands' work only when every member is seated (`BoatRowing.CrewSeated`).
 - `Crews` (`Scripts/World/Crews.cs`, the world's module, so the land may ask it too): `Crews.Here`, the player on
   this machine (`IHere`: where its body is, aboard, hanging on, diving, swimming, in the air, the hand closed, the
   hands empty, its reach, what it points at as `LooseAt`), set with `Sailor.Mine`; `Crews.Shared`, every player's
@@ -54,18 +54,36 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   against is the waves' real orbit, not the drawn surface's sharpened one (B112,
   `../../../../docs/sea-and-waves.md`).
 - The sail, the oars and the rudder.
-- `Boat` puts them together.
+- `Boat` puts them together. **Since R28 it is a thin component** (`Boat.cs`, about 330 lines; 2,222 before, its public
+  members 158 by reflection before and 55 after): its design, materials and helm fields (all its serialized fields, as
+  they were), its step and the step's parts (`Sail`, `SailOf`, `Oars`, `Rudder`, `Bilge`, `Anchor`, `Motor`,
+  `SeaAnchor`), its body, hull, root and craft, crew, cargo and handles, stowing, news, and the Unity messages, each
+  handing its work to the parts in the order it always ran. Callers name the part they use (`boat.Afloat.TiedTo`,
+  `boat.Rig.MastBroken`); the land still meets every boat through `ILandBoat`, which `Boat` wears by handing on to them.
+  Each part is a plain class made once by the boat (`Boat.Afloat` and the rest), reading the boat's own `theSea` and
+  `theSky`:
+
+  | Part | File | What it holds |
+  |---|---|---|
+  | `Afloat` | `BoatAfloat.cs` | the hull afloat: the body set up and weighed, laid on the sea, resting and riding the swell (`Settle`, `Stir`, `Ride`), shoves, the mooring (`TiedTo`, `MakeFast`, `ShowTie`, `HeldBy`, `Alongside`), the flight and slam, the ground's touch and strikes |
+  | `Lashing` | `BoatLashing.cs` | `BoatLashing.Lash`, the beams and their load, a lashed boat's held body and keel |
+  | `Rig` | `BoatRig.cs` | the mast broken and stepped, the cloth fitted, each sail drawn (its sums `SailShape`, plain, in the core), the other masts' rigs, the sheets drawn, the pennant and its wind, the sail's cut of a line, the mast in the way |
+  | `Rowing` | `BoatRowing.cs` | the oars laid and drawn sweeping, the rowing place (`Place`, `OarOn`), the hands' work shown falling behind a hurried world (`ShownStroke`, `BailDip`) |
+  | `Helm` | `BoatHelm.cs` | the crew's orders: the helm's sail wanted and the oar place's stroke heard (`WheelOrders`), the cast-off, the course held, a hand's trim, the peg |
+  | `Sharing` | `BoatSharing.cs` | the network's face (`Shared`), a jump sent, the peg asked, and what a copy is shown: the mast, the cone, the peg, the order, the lashing |
+  | `Look` | `BoatLook.cs` | the hull or the raft's logs and cross beams (their sums `RaftCrossBeams`, plain, in the core), the lid, the deck, the water in her drawn, the rudder drawn |
+  | `Gear` | `BoatGear.cs` | the handles laid with their looks, where a hand holds each (`GripLine`), the spare spar, the anchor, the cone and the painter drawn on their lines |
 - `Motor`: the test's motor, on the motor canoe only.
-- `Beam`, `Boat.Lash`: boats lashed into one craft with beams;
+- `Beam`, `BoatLashing.Lash`: boats lashed into one craft with beams;
   `LashedAtStart` for the outrigger canoe (D9). Where a lashed hull and its beams sit is `LashPlan` (plain, in the
   core): the core's canoe carries the same outrigger (`CoreBoat.Lash`, `Outrigger()`: a second `HullWater` pushing
   the one body at the float's place through `LashedBody`, its weight and the booms' in `BoatWeight`, the booms'
-  load as `Boat.Strain` has it). **The village canoe has an outrigger** (B200): `BoatDesign.Float` 2 m out to port
+  load as `BoatLashing.Strain` has it). **The village canoe has an outrigger** (B200): `BoatDesign.Float` 2 m out to port
   on two booms (`LashPlan.OutriggerAt`, `OutriggerBooms`), lashed at the start before the canoe stows
   (`LashedAtStart` runs first); a lashed hull is stowed with its craft (`Boat.Stowed`), and stowing a boat stills every hull under it (C40: before, the stowed canoe's outrigger float went on stepping its water forces, about 1 ms a frame). In still water it comes
   back from 60 degrees of heel either way, where the bare dugout goes over at 70 (`OutriggerTests`, core). The float is
   `awash` like the raft but has no sail, so it is never `IsTheRaft` (tools find the raft by `IsTheRaft`, never by
-  `design.awash`). A jump (`LayOnSeaAgain`, `Castaway`'s placing: `Boat.Jumped`) and a body held kinematic put no
+  `design.awash`). A jump (`LayOnSeaAgain`, `Castaway`'s placing: `BoatAfloat.Jumped`) and a body held kinematic put no
   load on the beams (they settle again); a snapped beam logs a `BEAM` line.
 - **The canoe's roll, core beside play (B202):** `node tools/measure/boats/canoe-roll.mjs` (Play mode) holds the village canoe,
   seated, its sail down, at each heading to the swell for 40 s, the wind's waves stilled and at level 2.5;
@@ -77,8 +95,8 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
 - What a hand holds on a boat is a `Handle` (D7, `../Play/CLAUDE.md`). A carved boat's oars are paddles (`Handle.paddle`, B155):
   the same push, named so in the debug panel.
 - **The rowing place (B318, the user: "it's hard to grab them both"):** every boat with oars (the raft, the canoes, the
-  ship) has one more handle, `Grip.Rowing`, laid by `Boat.BuildHandles` between its two oars' grips at the oars' place
-  (`Boat.RowingPlace`; on a raft a small seat beside it, `RowingSeatAft`). One hand closing on it takes both oars at once,
+  ship) has one more handle, `Grip.Rowing`, laid by `BoatGear.BuildHandles` between its two oars' grips at the oars' place
+  (`BoatRowing.Place`; on a raft a small seat beside it, `RowingSeatAft`). One hand closing on it takes both oars at once,
   the port oar in the left hand and the starboard in the right (`Sailor.TakeTheOars`, only with both hands empty and
   both oars free), and the hands row as before; the oars stay held while that one hand stays closed
   (`Sailor.OarsTakenBy`, `AtTheOars`), and opening it lets both go. One oar alone is still taken by looking at it.
@@ -105,17 +123,17 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   Rigidbody and Transform, forwarding each call. In the core (`dotnet test core`)
   those five files and `BoatDesign` build with `IBody`, and
   `core/Tests.Boats/BoatForceTests.cs` pushes a plain body (`PlainBody`) in set cases.
-  When a lashed boat's body changes (`Boat.Take`, `CutLoose`) its `UnityBody` is
+  When a lashed boat's body changes (`BoatLashing.Take`, `CutLoose`) its `UnityBody` is
   made again around the new one.
 - **Lashing a shared boat (B340):** every boat the network shares carries Netcode's network body, which needs its
-  Rigidbody, so `Boat.Take` cannot delete it (before B340 the delete silently failed, the joining raft kept a free body
+  Rigidbody, so `BoatLashing.Take` cannot delete it (before B340 the delete silently failed, the joining raft kept a free body
   of its own, fell away from the craft and the beams snapped: `node tools/measure/boats/lash.mjs`, 1.7e15 m apart).
-  Now a boat with `Boat.Shared` keeps its body held still (kinematic, no interpolation, its colliders ignoring the
-  craft's own: `Boat.HoldOwnBody`) and rides parented under the root, whose one body carries every hull's push as
+  Now a boat with `BoatSharing.Shared` keeps its body held still (kinematic, no interpolation, its colliders ignoring the
+  craft's own: `BoatLashing.HoldOwnBody`) and rides parented under the root, whose one body carries every hull's push as
   before; a boat with none (the outrigger's float) still gives its body up. `CutLoose` frees the held body again. The
   boats' network objects do not sync their parent (`NetBoatsPart`: `AutoObjectParentSync` off: Netcode would undo a
   parenting made while no session is listening); each machine parents its own copy, the host sending the root and
-  the beams (`NetBoat`'s `lashedTo`, `lashedBeams`, shown by `Boat.ShowLashed`). A guest's lash is asked of the host
+  the beams (`NetBoat`'s `lashedTo`, `lashedBeams`, shown by `BoatLashing.ShowLashed`). A guest's lash is asked of the host
   (`ISharedBoat.AskLash`, `NetBoat.LashRpc`, a `NET LASH` line), as the spar's step is. A beam's strength is the
   canoe pair's `beamStrength` (800 N m) times the load it carries over a canoe pair's (`LashPlan.Strength`: the
   lashed hull's mass times its span, never less than 1): two log rafts 3.4 m apart take about 8.9 times, so their
@@ -123,10 +141,10 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   after lashing in a fresh wind. `node tools/measure/boats/lash.mjs` (two rafts lashed in play, a minute fresh, a
   minute in a gale); `make/net.mjs <folder> 120 local lash` (a guest lashes, saved and loaded).
 - **A lashed pair grounds by both hulls (B341):** a held body is kinematic, and a kinematic body meets no ground, so
-  since B340 the lashed hull went through rock and sand while the main hull grounded the pair. Now `Boat.Take` lays a
-  copy of the lashed hull's collider under the root (`Lashed hull's keel`, `Boat.KeelUnder`, scaled by `KeelInset`,
+  since B340 the lashed hull went through rock and sand while the main hull grounded the pair. Now `BoatLashing.Take` lays a
+  copy of the lashed hull's collider under the root (`Lashed hull's keel`, `BoatLashing.KeelUnder`, scaled by `KeelInset`,
   0.99, so a ray from outside meets the lashed boat's own collider first and finds that boat), part of the root's one
-  body, ignoring the lashed boat's own colliders; its touches are the lashed boat's (`Boat.Touch`: aground, struck and
+  body, ignoring the lashed boat's own colliders; its touches are the lashed boat's (`BoatAfloat.Touch`: aground, struck and
   holed as a single boat is), and `CutLoose` takes it away (`DropKeel`). Only the host's body meets the ground; every
   machine's copy follows it. `node tools/measure/boats/lash-ground.mjs [beach reef]`: the raft alone and the lashed
   pair run in with the lashed hull leading, how deep each hull goes into the ground.
@@ -146,8 +164,8 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   did each physics step: the crew's hands (the tiller, the oars, the buckets, the
   anchor's line), then the bilge, the oars, the rudder, the anchor, the mooring
   line, the motor and the sail pushing the body in that order, the flight and
-  the slam, the mast's strain (it says when the mast breaks; `Boat.BreakMast`
-  shows it). `BoatWeight` has `Boat.Weigh`'s sums (each hull and the water in
+  the slam, the mast's strain (it says when the mast breaks; `BoatRig.BreakMast`
+  shows it). `BoatWeight` has `BoatAfloat.Weigh`'s sums (each hull and the water in
   it, the crew, the loose things, the beams: the mass, its middle, the inertia).
   `Boat` keeps the Rigidbody, the transforms (it weighs each part where it is in
   the root's frame and hands it over), finding the sea and the islands (the sea's
@@ -155,7 +173,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   strain and snapping, the ground's touch and the look; `Boat.Sail`, `Oars`,
   `Rudder`, `Motor`, `Anchor`, `Bilge` and the flight and strain numbers are the
   step's. The mast's limit is the step's `MastStrength`: the design's, or under the woven sail
-  `BoatDesign.MastStrengthUnder(SailCloth.Woven)` (B183; `Boat.Fit`, `CoreBoat.Fit`). In the core `core/World/CoreBody.cs` is a plain rigid body (Unity's
+  `BoatDesign.MastStrengthUnder(SailCloth.Woven)` (B183; `BoatRig.Fit`, `CoreBoat.Fit`). In the core `core/World/CoreBody.cs` is a plain rigid body (Unity's
   mass, centre of mass and principal inertia, gravity, PhysX's damping, stepped
   by semi-implicit Euler at the project's 0.0125 s, no collisions; the dry
   inertia from the collider's shell, `HullPlan.Shell(d, 8, 3)`, about the
@@ -173,7 +191,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
 ## What `Boat` does
 
 - **Tied up (B03):** its mooring rope at the bow ties it to a dock post
-  (`Boat.MakeFast`), held at the bow as by a short anchor line that never
+  (`BoatAfloat.MakeFast`), held at the bow as by a short anchor line that never
   drags.
 - **Safe at the dock (B102):** while tied, `Berth.Upright` holds it upright: it
   rocks freely to 8 degrees, is pushed back harder past that, and never tips
@@ -190,19 +208,19 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   weight is its stats' less one crew member. `CrewStub` is a test's crew
   member. Loose things aboard are weighed where they lie (`Boat.Cargo`,
   `../Land/CLAUDE.md`).
-- **The sail's cloth (`Boat.ShapeSail`), each frame:** it fills with the push
+- **The sail's cloth (`BoatRig.ShapeSail`), each frame:** it fills with the push
   on it, hangs slack in a calm, shivers when it flaps (not pulling). A square sail hangs from
   a yard across the mast with no boom and a sheet (the rope that sets the
   sail's angle) at each lower corner, and the yard is hauled up and let down.
-  Another sail is fitted with `Boat.Fit` (`../Land/CLAUDE.md`).
+  Another sail is fitted with `BoatRig.Fit` (`../Land/CLAUDE.md`).
 - **The sail goes over only when the wind crosses its yard (B186):** `Sail` changes side when the wind has come round
   past the line of the yard or boom (`180 - |Boom|` from dead astern; within `Sail.TackBy`, 12 degrees, of dead ahead
   it stays), not 12 degrees off dead astern as before, so running before the wind the sail no longer flips side to side
   as the raft yaws. `core/Tests.Boats/SailSideTests.cs` (long): steered at 90 to 180 degrees off the wind it never crosses.
 - **Sails shaped only when seen (T86):** a sail's cloth is reshaped in `Boat.LateUpdate` only while its renderer is seen,
-  every frame within `Boat.SailsNear` (300 m) of the view and every `FarSailsEvery` (4th) frame beyond, with the time
+  every frame within `BoatRig.SailsNear` (300 m) of the view and every `FarSailsEvery` (4th) frame beyond, with the time
   owed since (`sailOwed`, so its fill eases the same); the other masts' cloths with it (`FollowRigs`, `ShapeOther`),
-  their rig and pennant every frame. `Boat.SailsShaped`, `SailsSkipped` count them.
+  their rig and pennant every frame. `BoatRig.SailsShaped`, `SailsSkipped` count them.
 - **Stand-ins by distance (F48, D53, `docs/design/lod-standins.md` S3):** every boat not lashed under another gets
   `BoatStandIns` when a scene loads (so the other players' boats too): one `LODGroup`, whole to 150 m, plain to 600 m,
   block to 2.5 km (`BoatLevels`' lines, metres turned into shares for the view's field of view and the LoD bias), each
@@ -222,20 +240,20 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   4 km. The sail's shader takes the dither (`Sail.shader`, one line); the crew's figures have no stand-in (B368).
 - **The pennant (B87):** at the masthead it streams with the apparent wind,
   and droops toward hanging (80 degrees below level) as that falls from 2 m/s
-  to 0.2 m/s (`Boat.PennantHangs`, `PennantLimpBelow`, `PennantStreamsFrom`):
+  to 0.2 m/s (`BoatRig.PennantHangs`, `PennantLimpBelow`, `PennantStreamsFrom`):
   in a calm with the raft still, it hangs. The wind it feels (B91) is the
   wind where the boat is less the boat's own way over the sea, measured from
-  how its body moves (`Boat.PennantWind`, smoothed over `PennantSmooth`), not
+  how its body moves (`BoatRig.PennantWind`, smoothed over `PennantSmooth`), not
   the sail's apparent wind: so a copy of a boat another machine runs feels
   the same as the boat itself, and every player sees the same pennant
   (`make/net.mjs` prints the pennants on both machines, `reports.pennant`); the
   rocking of the masthead no longer flicks it in a calm. A boat more than
   250 m from this machine's view feels the weather where it is, looked up
-  once a second (`Boat.WindAt`, `PennantOwnWindPast`, B275): the sea's own
+  once a second (`BoatRig.WindAt`, `PennantOwnWindPast`, B275): the sea's own
   wind is the one round the view, and a joiner 900 m off saw the host's
   pennant 105 degrees off.
-  A boat resting on the host (`Boat.Settle`: alongside, tied up) turns her
-  pennant too (`Boat.ShowPennant`, and the ship's other masts', `FollowPennants`),
+  A boat resting on the host (`BoatAfloat.Settle`: alongside, tied up) turns her
+  pennant too (`BoatRig.ShowPennant`, and the ship's other masts', `FollowPennants`),
   where before it stood still on the host while every copy turned it: the
   ship alongside heeled read 90.7 degrees apart on the joiner, 9.5 after
   (`net.mjs ship`). The two-player check leaves stowed boats out (the NET report's
@@ -245,11 +263,11 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   (0.2 m: with more, its ends rose over the eye and the sea showed inside the hull past the lid's mask), 14 t with its
   ballast low (its centre of mass 0.05 m over the bottom), a 1.3 m keel, a deck 0.45 m under the gunwale that the crew
   stand on and the handles sit on (`BoatDesign.deckBelow`, `Sailor.Floor`; drawn as the hull's lid brought down and in,
-  `Boat.DeckUp`; 0 on every other boat), three masts (`BoatDesign.masts`, `mastSpread` 6 m apart) and 300 m2 of
+  `BoatLook.DeckUp`; 0 on every other boat), three masts (`BoatDesign.masts`, `mastSpread` 6 m apart) and 300 m2 of
   square sail. Each mast has its own `Sail`, a third of the area at its own mast (`BoatStep.Sails`, `MastOffset`; `Sail`
   is the middle one's, `Boat.SailOf(m)`, `SetSails`), its own sheet and halyard (the handles' `side` is the mast: 0 the
   middle, 1 the fore, 2 the aft; the fore's sheet to starboard, the aft's to port, each 1.6 m aft of its mast) and its own
-  drawn cloth, yard and sheet line (`Boat.OtherRigs`, `FollowRigs`; only the pennant follows the middle one's). The mast's
+  drawn cloth, yard and sheet line (`BoatRig.OtherRigs`, `FollowRigs`; only the pennant follows the middle one's). The mast's
   strain is the most any one sail pushes. Shared per mast (`NetBoat.rig`, `rig2`, `rig3`; `TrimRpc` names the mast); the
   autopilot, the peg and the debug helm trim every sail. B256, `measure/boats/polar.mjs Ship --wind 2 --masts n` (fresh wind, knots
   from 40 to 180 degrees off it): one sail 2.8 to 5.7; two (the middle and the fore) 5.4 to 7.4, and it pulls off its
@@ -390,9 +408,9 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   the plan's place, `Sweep` (22 degrees, times the effort, at least `Easy` 0.4) forward at the catch and aft at the finish
   through the water, back over the sea in the recovery lifted `Lift` (0.45 m); backed the other way; a side held keeps
   its blades still in the water; nobody rowing, every blade lifted clear. Every oar of a side moves together, by the
-  boat's shown stroke (`Boat.ShownStroke`). `ShipLook` draws them (`ShipOars.Parts`, a loom and a blade in the kit's
+  boat's shown stroke (`BoatRowing.ShownStroke`). `ShipLook` draws them (`ShipOars.Parts`, a loom and a blade in the kit's
   fresh plank) and poses them each frame, with an empty `Place at oar n` on her lower deck beside each
-  (`ShipOars.FigureAt`) for whoever is chosen to be seen there; the two plain oars `Boat.BuildHandles` lays at her rail
+  (`ShipOars.FigureAt`) for whoever is chosen to be seen there; the two plain oars `BoatGear.BuildHandles` lays at her rail
   are hidden (their handles stay). A copy of a boat (`Boat.remote`) keeps its stroke from the host's efforts
   (`Oars.Keep`), so a second player sees the oars move (before, a copy's stroke stood still). `ShipOarsSeenTests` (core);
   `make/net.mjs <folder> 130 local shiprow` (`Net/NetShipRowTest`): the host rows her off her pier ahead and backs her,
@@ -413,8 +431,8 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   a 1 m swell's height; the game has no tide) everywhere she can swing on a `ShipRope` (4 m) from it, her length and
   half her beam round (`OwnRaftPlan.ShipMooring`, `DeepAround`, `SwingReach`; the swing clear of the dock); she lies
   her rope and half her length off the pile, bow to it. A save names the pile as `OwnRafts.TiedToHerMooring` (-2), so
-  no post's number moves; loaded tied with no one aboard she rests where she was saved (`Boat.Settle`) until boarded or cast off, as a raft at the berth does. One reaches her from the dock by swimming out from its head and climbing her side.
-  **Since B306 she lies alongside her own pier, reached by a gangway** (the pile and its swing above are B282's, kept in `OwnRaftPlan.ShipMooring` and its test but no longer laid): `OwnRaftPlan.ShipPier` runs a pier (`PierWidth` 2.4 m, its deck rising from the dock's 1 m to `PierHigh` 2 m over its first `PierRamp` 8 m) straight out from the dock head's sea edge, as long as it takes for her berth alongside it, her port side to it with a `Fender`'s 0.6 m of room, her stern `BerthClearOfHead` clear of the head and her bow to the sea, to have `ShipDeep` (her draft, 0.5 m under the keel and 0.5 m for the lowest sea) under every point of her (`DeepAlongside`); `OwnRafts.BuildPier` makes it of the kit's decking and posts with box colliders the first time she is laid, a post with her `Bollard` (it is her mooring for the save, `TiedToHerMooring`) and the `Gangway`; **on every machine (B329)**: a copy builds the same pier from the seed the first time it sees her laid (`OwnRafts.ShipPost`, from `OwnRafts.Update` and when her line names it), holds her by its post, and the session names that post `TiedToHerMooring` too (`OwnRafts.PostNumber`, `PostNumbered`: `NetBoat`'s line and `Boat.MakeFast`'s ask), never by its place in `Bollard.All`, so two machines whose post lists differ still tie her to her own post. Before B329 the joiner saw her beside the dock's head with no pier, no gangway and no line. Tied to that post she is held alongside (`Boat.HeldBy`, `Alongside`): she rests on the sea (`Boat.Settle`, riding the swell up and down and tilting with it) even with crew aboard, until she is cast off. The `Gangway` (`Boats/Gangway.cs`) is a plank from its foot on the pier to the gangway's port, a 0.9 m gap in her main deck's rail on each side 2.5 m forward of her middle (`ShipPlan.GangwayPort`, `ShipParts`' rail runs and walls cut there), laid again each fixed step and each frame from where she lies, so it gives as she moves, and gone while she is not alongside. Walked as any ground; walking up it to within `BoardsWithin` of its head boards her (`Sailor` on its feet, `Gangway.TakesAboard`), and walking out through the port on her deck puts you on its head (`OffAt`). `node tools/measure/boats/gangway.mjs [--times 10]` walks from the dock's head to her wheel and back in a calm and in a 1 m swell; `tools/views/near/gangway-views.txt` pictures it.
+  no post's number moves; loaded tied with no one aboard she rests where she was saved (`BoatAfloat.Settle`) until boarded or cast off, as a raft at the berth does. One reaches her from the dock by swimming out from its head and climbing her side.
+  **Since B306 she lies alongside her own pier, reached by a gangway** (the pile and its swing above are B282's, kept in `OwnRaftPlan.ShipMooring` and its test but no longer laid): `OwnRaftPlan.ShipPier` runs a pier (`PierWidth` 2.4 m, its deck rising from the dock's 1 m to `PierHigh` 2 m over its first `PierRamp` 8 m) straight out from the dock head's sea edge, as long as it takes for her berth alongside it, her port side to it with a `Fender`'s 0.6 m of room, her stern `BerthClearOfHead` clear of the head and her bow to the sea, to have `ShipDeep` (her draft, 0.5 m under the keel and 0.5 m for the lowest sea) under every point of her (`DeepAlongside`); `OwnRafts.BuildPier` makes it of the kit's decking and posts with box colliders the first time she is laid, a post with her `Bollard` (it is her mooring for the save, `TiedToHerMooring`) and the `Gangway`; **on every machine (B329)**: a copy builds the same pier from the seed the first time it sees her laid (`OwnRafts.ShipPost`, from `OwnRafts.Update` and when her line names it), holds her by its post, and the session names that post `TiedToHerMooring` too (`OwnRafts.PostNumber`, `PostNumbered`: `NetBoat`'s line and `BoatAfloat.MakeFast`'s ask), never by its place in `Bollard.All`, so two machines whose post lists differ still tie her to her own post. Before B329 the joiner saw her beside the dock's head with no pier, no gangway and no line. Tied to that post she is held alongside (`BoatAfloat.HeldBy`, `Alongside`): she rests on the sea (`BoatAfloat.Settle`, riding the swell up and down and tilting with it) even with crew aboard, until she is cast off. The `Gangway` (`Boats/Gangway.cs`) is a plank from its foot on the pier to the gangway's port, a 0.9 m gap in her main deck's rail on each side 2.5 m forward of her middle (`ShipPlan.GangwayPort`, `ShipParts`' rail runs and walls cut there), laid again each fixed step and each frame from where she lies, so it gives as she moves, and gone while she is not alongside. Walked as any ground; walking up it to within `BoardsWithin` of its head boards her (`Sailor` on its feet, `Gangway.TakesAboard`), and walking out through the port on her deck puts you on its head (`OffAt`). `node tools/measure/boats/gangway.mjs [--times 10]` walks from the dock's head to her wheel and back in a calm and in a 1 m swell; `tools/views/near/gangway-views.txt` pictures it.
   Before, laid off the dock's head and tied to its post with the 6 m painter, she lay aground (her keel in 1.1 to
   3.3 m of water). `node tools/measure/land/landing.mjs ship --times 10 --aboard`: the water under her keel along her when laid,
   after each of ten loads (each within 0.5 m of where she was saved) and a minute later (0.5 m at least), then the
@@ -438,9 +456,9 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   by length and height, a 128 by 64 table, 3 cm inside her planking) and where she lies each frame
   (`Sea/SeaKeptOut`, the sea's own globals); `Sea.shader` discards its surface, foam and wake inside her
   (`InsideAHull`), at any heel, seen from inside or out. `tools/measure/boats/ship-dry.mjs` and the `dry` guard; the views' `nosea=1`
-  (the same held moment with the sea hidden) and `ship:<x>,<y>,<z>,<heel>` (she rests at that heel, `Boat.RestHeel`).
+  (the same held moment with the sea hidden) and `ship:<x>,<y>,<z>,<heel>` (she rests at that heel, `BoatAfloat.RestHeel`).
   Water she takes in is the bilge's (`Bilge`); since B305 it lies on her lower deck's floor (below, B305).
-- **Water she takes in is seen in her lower deck (B305):** a design with `levels` (the ship) keeps its bilge on the lower deck's floor (`Bilge.Floored`: the hold under it is her ballast), a box of the floor's length (`LowerAft` to `LowerFore`, 16.9 m) and its mean width there (`FloorWidth`): 5 m3 wets it about 5 cm deep, 20 m3 about 0.2 m (the ankles). It runs to her low side and end as she heels and pitches (`Bilge.OnTheFloor`: a level surface over the floor, or a wedge along the low side when there is too little to cover it, `Pool`), lagging her by the shallow water's own sloshing, and its weight sits there, so she floats lower for it as before. Its weight follows `Bilge.Sloshes` (0.8 since B339, 1 on B338, 0.3 before; the parameter for how soon water puts her rail under) of that run: the frames, the ballast's shingle and the stores baffle the rest; at 1 (the whole free surface felt) 5 m3 lists her 7 degrees and 20 m3 24 degrees, the main deck's edge 0.6 m over the sea; at 0.3, 1.3 and 0.7 degrees; at 1 with her ballast 0.6 m lower (B338), 2.8 and 10.2 degrees, the edge 1.5 m over the sea with 20 m3, 25 degrees with 60 m3, and 100 m3 puts her over in still water; at 0.8 (B339, the least the storm table was tried at that also passes the flood test) 2.0, 6.9 and 7.9 degrees with 5, 20 and 60 m3 and 0.6 with 100, afloat (at 0.85 20 m3 lists her 7.7 and 60 m3 18; at 0.9, 8.6 and 21, and 100 m3 puts her rail under); and in still water 100 m3 still leaves 1.6 m (`ShipFloodTests`' table: 0.05 m lower with 5 m3, 0.16 with 20, 0.45 with 60, 0.73 with 100, as before within a tenth). Drawn as one level sheet at its surface over the whole floor (`Boat.ShowWaterOnTheFloor`: where the floor stands higher the floor hides it), also while she rests (`Bilge.Still`), and on another player's copy of her (B330: only the water aboard is sent, so the copy stills its own bilge from it and her heel and trim each time it draws the sheet; before it the copy's sheet hung at her middle, 0.6 m over her main deck; `ShipBilgeCopyTests`, and the two-player `ship` test's `sheet=` and pictures). Since B311 it is drawn dark (`Boat.belowDeckWaterMaterial`, the scene's "Bilge water below a deck": nearly black, smoothness 0.45, the sky's reflections off), not as a mirror of the sky under her deck; every other boat's bilge keeps "Bilge water". `ShipFloodTests` (core, long) set 0, 5, 20 and 60 m3 against before; `tools/views/near/ship-water-views.txt` pictures her lower deck with 0, 5 and 20 m3, level and heeled 15 degrees (the views' `aboard=<m3>`). What the others do is unchanged: the raft and the outrigger's float hold no water (`awash`), the motor canoe sheds it (`shedsWater`), and the dugout canoe keeps the bilge's box in its bottom, drawn as a sheet over it as before.
+- **Water she takes in is seen in her lower deck (B305):** a design with `levels` (the ship) keeps its bilge on the lower deck's floor (`Bilge.Floored`: the hold under it is her ballast), a box of the floor's length (`LowerAft` to `LowerFore`, 16.9 m) and its mean width there (`FloorWidth`): 5 m3 wets it about 5 cm deep, 20 m3 about 0.2 m (the ankles). It runs to her low side and end as she heels and pitches (`Bilge.OnTheFloor`: a level surface over the floor, or a wedge along the low side when there is too little to cover it, `Pool`), lagging her by the shallow water's own sloshing, and its weight sits there, so she floats lower for it as before. Its weight follows `Bilge.Sloshes` (0.8 since B339, 1 on B338, 0.3 before; the parameter for how soon water puts her rail under) of that run: the frames, the ballast's shingle and the stores baffle the rest; at 1 (the whole free surface felt) 5 m3 lists her 7 degrees and 20 m3 24 degrees, the main deck's edge 0.6 m over the sea; at 0.3, 1.3 and 0.7 degrees; at 1 with her ballast 0.6 m lower (B338), 2.8 and 10.2 degrees, the edge 1.5 m over the sea with 20 m3, 25 degrees with 60 m3, and 100 m3 puts her over in still water; at 0.8 (B339, the least the storm table was tried at that also passes the flood test) 2.0, 6.9 and 7.9 degrees with 5, 20 and 60 m3 and 0.6 with 100, afloat (at 0.85 20 m3 lists her 7.7 and 60 m3 18; at 0.9, 8.6 and 21, and 100 m3 puts her rail under); and in still water 100 m3 still leaves 1.6 m (`ShipFloodTests`' table: 0.05 m lower with 5 m3, 0.16 with 20, 0.45 with 60, 0.73 with 100, as before within a tenth). Drawn as one level sheet at its surface over the whole floor (`BoatLook.ShowWaterOnTheFloor`: where the floor stands higher the floor hides it), also while she rests (`Bilge.Still`), and on another player's copy of her (B330: only the water aboard is sent, so the copy stills its own bilge from it and her heel and trim each time it draws the sheet; before it the copy's sheet hung at her middle, 0.6 m over her main deck; `ShipBilgeCopyTests`, and the two-player `ship` test's `sheet=` and pictures). Since B311 it is drawn dark (`Boat.belowDeckWaterMaterial`, the scene's "Bilge water below a deck": nearly black, smoothness 0.45, the sky's reflections off), not as a mirror of the sky under her deck; every other boat's bilge keeps "Bilge water". `ShipFloodTests` (core, long) set 0, 5, 20 and 60 m3 against before; `tools/views/near/ship-water-views.txt` pictures her lower deck with 0, 5 and 20 m3, level and heeled 15 degrees (the views' `aboard=<m3>`). What the others do is unchanged: the raft and the outrigger's float hold no water (`awash`), the motor canoe sheds it (`shedsWater`), and the dugout canoe keeps the bilge's box in its bottom, drawn as a sheet over it as before.
 - **Decked, swamped and sunk (B372):** the sea over a decked boat's gunwale (`levels`: the ship) lands on her main deck
   and mostly runs off; `Bilge.DeckedShare` (a quarter; `DownTheHatch`) of it goes below (`OverTheSide`). A crest
   breaking aboard (`Broke`) comes in whole, as before, so left beam-on in a great storm with nobody pumping she is still
@@ -554,11 +572,11 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   7). **Its line (B314):** it pulls at her stem near the water (`SeaAnchor.stem`, `StemOf`: her waterline's fore end, `StemOver` 0.25 m over her half depth and never over her gunwale; the ship's 0.85 m over her waterline, where the post the hand works is 2.6), not at the post (`cleat`, where the hand works it and the line is drawn from); the cone pulls only once it is in the water (hanging off the stem in the air it pulls nothing, `Wet`); while the hand pays out the line runs and pulls nothing; and the line is nylon, stretching `Stretches` (5%) of its length at the cone's drag at 2 m/s, the stretch pulling the cone after her as fast as its drag matches. Before it the line pulled from the post 2.6 m over the sea, rigid, the cone 2 m under the sea with half a metre of line out: streamed while she lay beam-on in a great storm she went over in seconds (900 kN in the core, 150 to 225 kN in play). `QuickRun.StreamsByHand`; `SeaAnchorTests`. **In the hand (B309):** the hand on the anchor's line bends the cone on in the stone's place when it starts to pay
   out over water deeper than the line is long (`BoatStep.BendsOnTheCone`: a boat with a sea anchor, both lines in, the
   bed further under her bow than `Anchor.line`); over shallower water it lets the stone go as before. Drawn
-  (`Boat.ShowCone`): a cloth cone stowed by the anchor's post, and streamed at its place on its line, its mouth to the
+  (`BoatGear.ShowCone`): a cloth cone stowed by the anchor's post, and streamed at its place on its line, its mouth to the
   boat, the line drawn from the post down to her stem (`SeaAnchor.stem`, where it pulls, B314) and out from there to
   the cone, straight when taut (stretched) and sagging when slack; shared with the others (`NetBoat`'s `cone`).
   `sailing.mjs cone`
-  (`QuickRun.Streams`); `SeaAnchorTests`. **Moved, both lines come in first (B328):** `Boat.TakeInAnchors`
+  (`QuickRun.Streams`); `SeaAnchorTests`. **Moved, both lines come in first (B328):** `BoatGear.TakeInAnchors`
   (`BoatStep.TakeInAnchors`: the stone and the cone stowed, the cone off the line) is called wherever a boat is put
   somewhere at once: `OwnRafts.Lay` (laid, "A ship by the dock", a load), `Castaway.Put` (the Debug page's places),
   `Castaway.Unbuild` and the raft's load in `PauseMenu`; before it the cone stayed where it was and the line yanked
@@ -648,26 +666,26 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   crews (no message); in fog every stroke, struck or by itself, is full to 300 m and heard to 1,200 m
   (`FogNear`, `FogFar`; out of fog 3 m and 150 m). `node tools/measure/weather/fog.mjs bell`.
   **Resting (B197's rule kept):** a moored raft rests
-  (`Boat.Settle`): its hull off, its body kinematic, set each physics step on the sea's height there and laid to its
-  slope (`Boat.Ride`, five heights a step; over 300 m from the camera every fourth step, T85, and then set there, not moved, so the four steps' rise is not one step's speed; B345: the first ride after she is laid, and any ride whose sea rose faster than `Boat.SeaRisesAtMost`, 4 m/s, in a step, sets her there too: before it the Debug page's storm, which brings its sea at once, moved the ship resting at her pier 3 m in a step, 127 to 300 m/s, and the `sane` guard failed; a free boat beside her would have been struck at that speed), the sail not shaped; it stirs (`Boat.Stir`) when someone is aboard,
+  (`BoatAfloat.Settle`): its hull off, its body kinematic, set each physics step on the sea's height there and laid to its
+  slope (`BoatAfloat.Ride`, five heights a step; over 300 m from the camera every fourth step, T85, and then set there, not moved, so the four steps' rise is not one step's speed; B345: the first ride after she is laid, and any ride whose sea rose faster than `BoatAfloat.SeaRisesAtMost`, 4 m/s, in a step, sets her there too: before it the Debug page's storm, which brings its sea at once, moved the ship resting at her pier 3 m in a step, 127 to 300 m/s, and the `sane` guard failed; a free boat beside her would have been struck at that speed), the sail not shaped; it stirs (`BoatAfloat.Stir`) when someone is aboard,
   something lies on it, it is untied, shoved, or struck by a moving body, and an own raft rests again after 15 s
   tied, empty and still. Only the host rests a boat (a copy is moved by the host). An own raft tied to a post is saved tied, and loads tied to the same post on the same line (B226, save version 16; `measure/land/landing.mjs tied`). `measure/land/landing.mjs moored`;
   `make/net.mjs <folder> 1000 local moored` (`../Net/CLAUDE.md`).
-- **Spares and stowing:** `Boat.Spare`, `HasSpare` (the raft starts with no
+- **Spares and stowing:** `BoatGear.Spare`, `HasSpare` (the raft starts with no
   spare spar, `../Land/CLAUDE.md`); `Boat.Stow` keeps the raft hidden until built.
 - **Laid on the sea at the start (B134):** at its first physics step a lone boat
-  that is not stowed is set where it floats on the sea there (`Boat.LayOnSea`:
+  that is not stowed is set where it floats on the sea there (`BoatAfloat.LayOnSea`:
   the sea's height under it plus `HullWater.Afloat`, the height over still water
   at which its weight is the water it puts aside), still. The scene puts boats
   at a fixed height, and under a swell's crest the starting raft was put wholly
   under the water, thrown 1.5 m out of it and turned over by the wind on its
   sail. `CoreBoat.LayOnSea` is the same in the core (`RaftTests`).
-- **Aground and off again (B187):** the hull slides on the ground as wet wood on wet sand (`Boat.GroundGrip`, 0.3,
+- **Aground and off again (B187):** the hull slides on the ground as wet wood on wet sand (`BoatAfloat.GroundGrip`, 0.3,
   its own physics material combined by the least, so the islands' 0.6 is not used). Where the bed is within
   `Oars.PoleReach` (1.6 m) under an oar it bears on the bed as a pole: `Oars.PoleBy` (3) times its push, falling to
   nothing at `Oars.PoleSpeed` (1.2 m/s), never less than rowing; so rowing astern shoves a raft off the sand in a few
   seconds. A player on foot (wading or ashore, hands empty) who walks into a hull leans on it and shoves it
-  (`Sailor.ShoveBoat`: `Sailor.ShovePush`, 700 N, the way they walk, while within 0.3 m; `Boat.Shove`, taken each
+  (`Sailor.ShoveBoat`: `Sailor.ShovePush`, 700 N, the way they walk, while within 0.3 m; `BoatAfloat.Shove`, taken each
   physics step), a joiner's shove sent to the host (`NetSailor`'s `shoving`). `node tools/measure/boats/aground.mjs` runs the raft
   in at the home beach, the wreck beach and the home reef (or lays it high, `--high`), rows astern, then shoves.
 - **A chafed line parts (B291, D23; its core half, nothing in play calls it yet):** `LineChafe` (plain, in the core) is
@@ -688,10 +706,10 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   `Bilge.FoughtMost`: three quarters of what her full crew bails (`FullCrewBails`, the design's rowers at a bucket
   each) less her own leak, so a crew bailing as hard as it can keeps her afloat; a reef's holes (`holed`) and the
   sea over the side are not capped. `Ramming.Strike` pushes both bodies apart at the point, one push both ways.
-  `RamTests`. In play nothing calls it yet: two boats meeting are PhysX's, and `Boat.Touch` leaves another boat's
+  `RamTests`. In play nothing calls it yet: two boats meeting are PhysX's, and `BoatAfloat.Touch` leaves another boat's
   touch alone.
 - **Netcode** holds a body kinematic until spawned: anything measured from a
-  boat's body at startup must allow for it (`Boat.SetUpBody`).
+  boat's body at startup must allow for it (`BoatAfloat.SetUpBody`).
 
 ## Every boat about twice as fast (B362, the user: "About 2x faster")
 
@@ -772,13 +790,13 @@ in the core, run by `BoatStep` on a design with `wheel`): A and D steer as befor
 the first from how her sails are set (`WheelOrders.Nearest`). Each physics step `WheelOrders.Work` hauls each sail toward
 the order's set at `HaulRate` (0.35 a second, the halyard's own) and trims its sheet to `Sail.BestSheet` at `TrimRate`
 (40 degrees a second), skipping a sail whose sheet or halyard a hand holds or a guest trimmed within
-`Boat.HandTrimHolds` (1 s; `BoatStep.SailHeld`, `Boat.TrimmedByHand`). In a calm (under `Calm`, 1.5 m/s) or a foul wind
+`BoatHelm.HandTrimHolds` (1 s; `BoatStep.SailHeld`, `BoatHelm.TrimmedByHand`). In a calm (under `Calm`, 1.5 m/s) or a foul wind
 (within `FoulWithin`, 50 degrees, of her bow, until she is `FairPast`, 60, off) with sail ordered, her sails come in and
 her crew row (`row` half or whole for half or full sail, so B354's floor and B343's wheel on the oars hold); furled,
-nobody rows. Sail ordered while she is tied casts her painter off (`WheelOrders.CastOffAsked`, `Boat.WorkTheWheel`, a
+nobody rows. Sail ordered while she is tied casts her painter off (`WheelOrders.CastOffAsked`, `BoatHelm.WorkTheWheel`, a
 `WHEEL ... cast off` line), so the gangway lifts and she sails off her pier. Letting go of the wheel with an order given
-and her untied holds her heading (`Boat.HoldCourse`: the peg's helm, its lashing shown, but it does not let go near land;
-the lashed peg still does). The order is shared (`NetBoat`'s `orders`, `Boat.SailOrdered`, `ShowOrder`) and said in the
+and her untied holds her heading (`BoatHelm.HoldCourse`: the peg's helm, its lashing shown, but it does not let go near land;
+the lashed peg still does). The order is shared (`NetBoat`'s `orders`, `BoatHelm.SailOrdered`, `ShowOrder`) and said in the
 debug panel's news (`WheelOrders.Said`). Hearing the wheel runs before a resting boat's early return, so the order is
 heard alongside. Since B369 (below) the sheets, halyards and rowing station are no longer a player's places. **Her crew are seen at her lines (B363):** a hand for each mast (`ShipLineHands`, plain, in the core; drawn by
 `ShipLook` as one of the city's people, `PeopleShapes`, standing, walking and at work: B368) stands by its mast, and while that mast's sail is raised or lowered
@@ -805,7 +823,7 @@ The user (2026-11-30): "I could never get the sails up". `docs/design/adr/0052-c
 
 - **The helm sails each boat alone** (since B371 the helm is her sail place and the oars are her oar place's, below):
   every design with a sail and no motor (`WheelOrders.SailsFrom`: the ship, the
-  canoe, the raft, the longship) runs `WheelOrders` from its helm, the wheel or the tiller (`Boat.WorkTheWheel`,
+  canoe, the raft, the longship) runs `WheelOrders` from its helm, the wheel or the tiller (`BoatHelm.WorkTheWheel`,
   `BoatStep.Step`, `CoreBoat.Tick`): A and D steer, W and S order furled, half or full sail (`Sailor.Work` sends the
   tiller's forward and back as `Throttle`), her sails are hauled and trimmed by themselves, ordering sail casts her
   painter off, and letting go of the helm holds her course (the peg). Only a boat with a rowing crew
@@ -848,7 +866,7 @@ walk to the other place.
   by themselves (`WheelOrders.Work`). `Order` (furled, half, full) is only its band (`HalfFrom` 0.25, `FullFrom` 0.75),
   for the news. The helm no longer rows her: before, with sail ordered in a calm or a foul wind her crew took her sails
   in and rowed (`RowsIn`, `FoulWithin`, `FairPast`, gone). Shared as a percent (`NetBoat`'s `orders`,
-  `Boat.SailOrdered`; -1 none), and `Boat.SailWanted`.
+  `BoatHelm.SailOrdered`; -1 none), and `BoatHelm.SailWanted`.
 - **The oar place** (her rowing place, `Grip.Rowing`, now a player's on every boat: `WheelOrders.PlayersTake`; a crewed
   boat's single oars still are not): W and S set the stroke (ahead to backing water) and A and D pull one side harder
   (`Sailor.Work`: the hands' `OarPort` and `OarStarboard` are the stroke plus and minus the turn). On the raft one hand
@@ -857,7 +875,7 @@ walk to the other place.
   on her oars as the crew's stroke (`CrewStroke`, the mean of the two sides; the difference turns her), and her oars
   are rowed at her crew's strength (the ship's station's whole power, the canoe's paddlers), B354's floor and B343's
   wheel on the oars holding as they did for the helm's crew; with nobody at her helm, left and right there also move her
-  rudder as a tiller would (it stays where it is left): the canoe's paddles alone turned her 1 to 7 degrees in 6 s. `Boat.CrewRowing` is now that stroke.
+  rudder as a tiller would (it stays where it is left): the canoe's paddles alone turned her 1 to 7 degrees in 6 s. `BoatHelm.CrewRowing` is now that stroke.
 - **The held mark** at the oar place (or both oars taken there) shows all four arrows (`Marks.Keys`, `Mark.Rowing`), and
   each place's hint names its four ways (`Handle.Use`).
 - **The sail stays the helm's (the user, 2026-12-01):** taking the oar place never furls her; with her sail still set
@@ -900,7 +918,7 @@ stairs are as they were. Her sailing is unchanged (the crew's weight is still ta
   square yard while it is down; her sails start with their yards square (`Sail.Show(maxBoom)`), not fore and aft through
   her masts and castles.
 - **Her sheets run from blocks on her rail:** each sheet is drawn from its sail's lower corner down to a block on her main
-  deck's rail on that side (`ShipPlan.SheetBlock`, `Boat.ShipSheets`), not across her deck from a cleat amidships, and not
+  deck's rail on that side (`ShipPlan.SheetBlock`, `BoatRig.ShipSheets`), not across her deck from a cleat amidships, and not
   at all while the sail is furled.
 - **A jump on her deck is a jump:** a jump goes over only out past her side or her ends (`ShipWalk.OverHerSide`) where
   no deck is within a step; anywhere else aboard her it is a hop on the spot (`CrewSums.Hop`, 2.4 m/s up, `Sailor.Hops`).
@@ -912,7 +930,7 @@ stairs are as they were. Her sailing is unchanged (the crew's weight is still ta
 
 A peg on the stern by the tiller on every boat with a sail (`Grip.Peg`, a handle: look at it and close a hand, D7).
 Taken, it lashes the tiller (a rope from the peg to the tiller shows, the same on every machine) and the boat holds the
-compass heading it had then (`Boat.Peg`, `PegHeading`): each physics step `Boat.HoldPeg` puts the tiller over by
+compass heading it had then (`BoatHelm.Peg`, `PegHeading`): each physics step `BoatHelm.HoldPeg` puts the tiller over by
 `PegPlan.Steer` (a plain helm with a little damping, as `Autopilot`'s) and trims every sail of the craft to
 `Helm.BestSheet`. It lets go (a wooden knock, and `PegLetGo` says why) when the peg is taken again, when a hand takes
 the tiller, or when land is within 100 m (`PegPlan.LandNear`, sixteen bearings at 25, 50, 75 and 100 m, once a second):
@@ -925,7 +943,7 @@ then the tiller taken, the peg worked twice, and the raft laid 60 m off the dock
 
 On the tiller's pivot, so it turns with `Rudder.angle` about the same stock
 as the bar: the blade's trailing edge to the side the bow turns toward and the
-bar the other way (`Boat.BuildRudder`, `RudderBlade`, `RudderEdge`,
+bar the other way (`BoatLook.BuildRudder`, `RudderBlade`, `RudderEdge`,
 `RudderBladeAngle`). Drawn only: no collider, no force.
 
 - the raft and the dugout: a steering oar trailing over the stern;
@@ -1033,7 +1051,7 @@ Charring and smoke come first (`FirstSmoke`, `SmokedAt`); a patch burnt through 
 hull's frame. **Unity's half (X16's other half):** `Boat` makes one `BoatFire` on the host with `BoatPatches` for her
 design, her `Bilge` and `Sails`, and steps it each 0.25 s of the game clock with the weather here, her heel (her roll in
 degrees) and the sea (`Sea.HeightAt` turned into her frame, a batch a step for the ship's 15,708 patches); draws the
-holes and the water coming in, the burnt part of a sail gone, the mast down; `Boat.Fit` and `BoatStep.StepMast` set a
+holes and the water coming in, the burnt part of a sail gone, the mast down; `BoatRig.Fit` and `BoatStep.StepMast` set a
 sail's area again and so would undo a burn until mending is built. **A burnt-through deck plank in Unity (X15, X16;
 the Mac saw the seabed through one):** the hole is drawn through that deck's own surface only, with charred edges, and
 what is seen through it is what `Beneath` names, drawn as it is: the lower deck, or the hold's bottom and the bilge's

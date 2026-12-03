@@ -69,7 +69,7 @@ public class NetHaulTest : MonoBehaviour
             nextLog = System.Math.Floor(GameClock.Now * 2.0 + 1.0) / 2.0;
             var p = x.transform.position;
             var r = raft.transform.position;
-            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET HAUL clock={0:0.0} {1} log={2},{3},{4} at=({5:0.00},{6:0.00},{7:0.00}) raft=({8:0.0},{9:0.0}) pace={10:0.00} doing={11} me=({12:0.0},{13:0.0},{14:0.0}) swimming={15} sail={16:0.00} broken={17} speed={18:0.00} wind={19:0.0}", System.Math.Round(GameClock.Now * 2.0) / 2.0, host ? "host" : "joiner", x.State, x.State == LooseState.Held ? x.Who : -1, x.State == LooseState.Held ? x.Slot : -1, p.x, p.y, p.z, r.x, r.z, s.Hauls, doing.Replace(' ', '_'), s.transform.position.x, s.transform.position.y, s.transform.position.z, s.Swimming, raft.Sail.set, raft.MastBroken, raft.Body.linearVelocity.magnitude, theSea.Weather.windStrength));
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET HAUL clock={0:0.0} {1} log={2},{3},{4} at=({5:0.00},{6:0.00},{7:0.00}) raft=({8:0.0},{9:0.0}) pace={10:0.00} doing={11} me=({12:0.0},{13:0.0},{14:0.0}) swimming={15} sail={16:0.00} broken={17} speed={18:0.00} wind={19:0.0}", System.Math.Round(GameClock.Now * 2.0) / 2.0, host ? "host" : "joiner", x.State, x.State == LooseState.Held ? x.Who : -1, x.State == LooseState.Held ? x.Slot : -1, p.x, p.y, p.z, r.x, r.z, s.Hauls, doing.Replace(' ', '_'), s.transform.position.x, s.transform.position.y, s.transform.position.z, s.Swimming, raft.Sail.set, raft.Rig.MastBroken, raft.Body.linearVelocity.magnitude, theSea.Weather.windStrength));
         }
         if (GameClock.Time < stepAt) return;
         if (host) Host(s, raft, things, x, plan, t, village);
@@ -291,15 +291,15 @@ public class NetHaulTest : MonoBehaviour
     static void Lay(Boat raft, Vector3 at, Vector3 facing)
     {
         var sea = SeaInScene.Handed;
-        at = raft.Floating(sea, at);
-        var turn = raft.Level(sea, at, Quaternion.LookRotation(facing, Vector3.up));
-        raft.MakeFast(null, 0f);
+        at = raft.Afloat.Floating(sea, at);
+        var turn = raft.Afloat.Level(sea, at, Quaternion.LookRotation(facing, Vector3.up));
+        raft.Afloat.MakeFast(null, 0f);
         raft.Anchor.Stow();
         raft.Body.position = at;
         raft.Body.rotation = turn;
         raft.transform.SetPositionAndRotation(at, turn);
         raft.Body.linearVelocity = raft.Body.angularVelocity = Vector3.zero;
-        raft.LayOnSeaAgain();
+        raft.Afloat.LayOnSeaAgain();
         if (raft.TryGetComponent(out NetBoat shared)) shared.Jump(at, turn);
     }
 

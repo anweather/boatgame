@@ -69,7 +69,7 @@ async function takeLocked(list, out, { inEditor, timeoutMinutes, before, game = 
     await editor.ready();
     if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 }); }
     clearEditorSaves();
-    await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Village.Instance != null && Islands.Instance != null && Sky.Instance != null', seconds: 300 });
+    await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Village.Instance != null && Islands.Instance != null && SkyInScene.Handed.InScene != null', seconds: 300 });
     try {
       if (before) console.log(await editor.text(await editor.evaluate(before)));
       await editor.evaluate(`ViewTaker.Run(${JSON.stringify(list)}, ${JSON.stringify(out)}, false); return 1;`);

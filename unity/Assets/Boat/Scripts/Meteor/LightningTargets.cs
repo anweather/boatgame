@@ -19,7 +19,7 @@ public sealed class LightningTargets
         var t = new LightningTargets();
         foreach (var b in Every<Boat>.All)
         {
-            if (b == null || !b.isActiveAndEnabled || b.Stowed || b.MastBroken || b.design.sailArea <= 0f) continue;
+            if (b == null || !b.isActiveAndEnabled || b.Stowed || b.Rig.MastBroken || b.design.sailArea <= 0f) continue;
             int id = b.GetInstanceID();
             t.boats[id] = b;
             for (int m = 0; m < b.MastCount; m++)
@@ -59,7 +59,7 @@ public sealed class LightningTargets
     public static Boat SharedBoat(ulong id)
     {
         foreach (var b in Every<Boat>.All)
-            if (b != null && b.Shared != null && b.Shared.Id == id) return b;
+            if (b != null && b.Sharing.Shared != null && b.Sharing.Shared.Id == id) return b;
         return null;
     }
 }

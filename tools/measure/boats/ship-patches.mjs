@@ -22,7 +22,7 @@ async function shot(name) {
   await editor.frames(12);
   const file = path.join(folder, `${name}.png`);
   await editor.capture(file);
-  console.log(`  ${name}: ${await ev('return string.Format(inv, "{0} burning, {1:0.00} h, the world {2:0.0} s", ps.Burning, Sky.Instance.hour, GameClock.World);')} -> ${file}`);
+  console.log(`  ${name}: ${await ev('return string.Format(inv, "{0} burning, {1:0.00} h, the world {2:0.0} s", ps.Burning, SkyInScene.Handed.InScene.hour, GameClock.World);')} -> ${file}`);
 }
 
 async function stand(lookAt) {
@@ -31,7 +31,7 @@ async function stand(lookAt) {
 }
 
 async function hour(h) {
-  await ev(`Sky.Instance.SetHour(${h}f); return 1;`);
+  await ev(`SkyInScene.Handed.InScene.SetHour(${h}f); return 1;`);
   await editor.frames(10);
 }
 

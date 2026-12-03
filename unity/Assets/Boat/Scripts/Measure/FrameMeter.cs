@@ -294,7 +294,7 @@ public class FrameMeter : MonoBehaviour
         }
         if (v.ship && OwnRafts.Instance != null && OwnRafts.Instance.LayShip() is { } ship)
         {
-            ship.Settle();
+            ship.Afloat.Settle();
             if (v.fire > 0 && ship.GetComponent<PatchesShown>() is { } patches) patches.LightAcrossDeck(v.fire, true);
             if (v.beside && ship.GetComponent<PatchesShown>() is { } side)
             {
@@ -330,8 +330,8 @@ public class FrameMeter : MonoBehaviour
         foreach (var b in Every<Boat>.All)
         {
             if (b == null || !b.IsTheRaft) continue;
-            b.MakeFast(null, 0f);
-            b.Stir();
+            b.Afloat.MakeFast(null, 0f);
+            b.Afloat.Stir();
             b.Sail.set = 1f;
             b.steer = 0f;
         }

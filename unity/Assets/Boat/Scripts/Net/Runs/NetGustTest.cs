@@ -47,7 +47,7 @@ public class NetGustTest : MonoBehaviour
                 Sailor.Mine.TestTake(Grip.Tiller, Vector2.zero);
                 Debug.Log("NET GUST the raft laid 150 m off the dock's head, both aboard, the sail up, at clock " + GameClock.World.ToString("0.00", inv));
             }
-            else if (gustStep == 2 && raft.MastBroken) { gustStep = 3; gustAt = GameClock.Time; }
+            else if (gustStep == 2 && raft.Rig.MastBroken) { gustStep = 3; gustAt = GameClock.Time; }
             else if (gustStep == 3 && GameClock.Time - gustAt > 4f)
             {
                 gustStep = 4;
@@ -58,11 +58,11 @@ public class NetGustTest : MonoBehaviour
                 var at = post.Top + toSea * 2.2f - side * 0.6f;
                 at.y = 0.2f;
                 c.Place(at, Quaternion.LookRotation(-toSea, Vector3.up));
-                raft.ShowTie(post, 3f);
+                raft.Afloat.ShowTie(post, 3f);
                 Debug.Log("NET GUST the host ties the raft at the dock's head at clock " + GameClock.World.ToString("0.00", inv));
             }
         }
-        else if (!Net.IsServer && Net.IsConnectedClient && gustStep == 0 && raft.MastBroken && raft.TiedTo != null)
+        else if (!Net.IsServer && Net.IsConnectedClient && gustStep == 0 && raft.Rig.MastBroken && raft.Afloat.TiedTo != null)
         {
             gustStep = 1;
             Debug.Log("NET GUST the joiner goes for the village's new mast at clock " + GameClock.World.ToString("0.00", inv));

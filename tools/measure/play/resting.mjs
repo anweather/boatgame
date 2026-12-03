@@ -77,12 +77,12 @@ async function places() {
 }
 
 async function night() {
-  await ev('var sky = Sky.Instance; sky.ShiftHour(UnityEngine.Mathf.Repeat(20f - sky.hour, 24f)); return 1;');
+  await ev('var sky = SkyInScene.Handed.InScene; sky.ShiftHour(UnityEngine.Mathf.Repeat(20f - sky.hour, 24f)); return 1;');
   await editor.frames(10);
   const bed = Number(await ev('for (int i = 0; i < places.Count; i++) if (places[i].kind == RestingPlaces.Kind.Bed) return i.ToString(); return "-1";'));
-  console.log(`  laid for the night: ${await ev('var raft = OwnRafts.Instance != null ? OwnRafts.Instance.Strike() : null; var canoe = CanoeYard.Instance != null ? CanoeYard.Instance.LaunchNow() : null; return (raft != null ? raft.name + (raft.TiedTo != null ? " tied" : " not tied") : "no raft") + ", " + (canoe != null ? canoe.name + (canoe.TiedTo != null ? " tied" : " not tied") : "no canoe");')}`);
+  console.log(`  laid for the night: ${await ev('var raft = OwnRafts.Instance != null ? OwnRafts.Instance.Strike() : null; var canoe = CanoeYard.Instance != null ? CanoeYard.Instance.LaunchNow() : null; return (raft != null ? raft.name + (raft.Afloat.TiedTo != null ? " tied" : " not tied") : "no raft") + ", " + (canoe != null ? canoe.name + (canoe.Afloat.TiedTo != null ? " tied" : " not tied") : "no canoe");')}`);
   await editor.frames(60);
-  const tiedCode = 'var sb = new System.Text.StringBuilder(); foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) { if (b.Stowed || !b.gameObject.activeInHierarchy || b.TiedTo == null && b.name != "Village canoe") continue; var p = b.transform.position; sb.Append(string.Format(inv, "{0}={1:0.0},{2:0.0};", b.name, p.x, p.z)); } return sb.ToString();';
+  const tiedCode = 'var sb = new System.Text.StringBuilder(); foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) { if (b.Stowed || !b.gameObject.activeInHierarchy || b.Afloat.TiedTo == null && b.name != "Village canoe") continue; var p = b.transform.position; sb.Append(string.Format(inv, "{0}={1:0.0},{2:0.0};", b.name, p.x, p.z)); } return sb.ToString();';
   const tiedBefore = (await ev(tiedCode)).split(';').filter(Boolean);
   const r = await takePlace(bed);
   check(r.pose === 'Lying', `in bed ${bed} at 20:00: ${r.pose}`);
@@ -91,7 +91,7 @@ async function night() {
   let said = '';
   while (Date.now() - t0 < 120000) {
     await wait(500);
-    said = await ev('var h = Hurrying.Instance; return string.Format(inv, "{0}|{1}|{2:0.00}|{3:0.0}|{4:0.0}", h.passing.Passing, h.passing.Stopped, Sky.Instance.hour, GameClock.World, h.passing.Pace);');
+    said = await ev('var h = Hurrying.Instance; return string.Format(inv, "{0}|{1}|{2:0.00}|{3:0.0}|{4:0.0}", h.passing.Passing, h.passing.Stopped, SkyInScene.Handed.InScene.hour, GameClock.World, h.passing.Pace);');
     const [passing, stopped] = said.split('|');
     if (passing === 'False' && stopped !== 'None' && Date.now() - t0 > 2000) break;
   }
@@ -111,7 +111,7 @@ async function night() {
 }
 
 async function storm() {
-  await ev('var sky = Sky.Instance; sky.ShiftHour(UnityEngine.Mathf.Repeat(20f - sky.hour, 24f)); return 1;');
+  await ev('var sky = SkyInScene.Handed.InScene; sky.ShiftHour(UnityEngine.Mathf.Repeat(20f - sky.hour, 24f)); return 1;');
   await editor.frames(10);
   const bed = Number(await ev('for (int i = 0; i < places.Count; i++) if (places[i].kind == RestingPlaces.Kind.Bed) return i.ToString(); return "-1";'));
   const brought = await ev('var pace = Pace.Settings; pace[Storms.HomeShare] = 1f; pace[Storms.LaneShare] = 1f; pace[Storms.StormDays] = 1.5f; Pace.Use(pace); var f = Village.Instance.Fire; return WeatherAhead.StormIn(Islands.Instance.seed, new UnityEngine.Vector2(f.x, f.z), 1100f) ? "the village\'s next storm in the seed\'s weather brought to 1,100 s on" : "no storm over the village in the next 48 hours of the weather";');
@@ -122,12 +122,12 @@ async function storm() {
   let said = '';
   while (Date.now() - t0 < 120000) {
     await wait(500);
-    said = await ev('var h = Hurrying.Instance; return string.Format(inv, "{0}|{1}|{2:0.00}", h.passing.Passing, h.passing.Stopped, Sky.Instance.hour);');
+    said = await ev('var h = Hurrying.Instance; return string.Format(inv, "{0}|{1}|{2:0.00}", h.passing.Passing, h.passing.Stopped, SkyInScene.Handed.InScene.hour);');
     const [passing, stopped] = said.split('|');
     if (passing === 'False' && stopped !== 'None' && Date.now() - t0 > 2000) break;
   }
   const [, stopped, hour] = said.split('|');
-  const signs = await ev('var f = Village.Instance.Fire; var sky = Sky.Instance; bool now = PassingTime.StormSigns(Islands.Instance.seed, new UnityEngine.Vector2(f.x, f.z), GameClock.World, Pace.Settings, sky.HourShift); return now.ToString();');
+  const signs = await ev('var f = Village.Instance.Fire; var sky = SkyInScene.Handed.InScene; bool now = PassingTime.StormSigns(Islands.Instance.seed, new UnityEngine.Vector2(f.x, f.z), GameClock.World, Pace.Settings, sky.HourShift); return now.ToString();');
   check(stopped === 'Sign', `the storm's first signs woke the sleeper: stopped (${stopped}) at ${hour} h, the signs ${signs === 'True' ? 'on' : 'not yet'} at the village`);
   await ev('var pace = Pace.Settings; pace[Storms.HomeShare] = 0f; pace[Storms.LaneShare] = 0f; pace[Storms.StormDays] = 2.25f; Pace.Use(pace); return 1;');
   await standUp();
@@ -137,7 +137,7 @@ async function fireFilm() {
   const folder = path.resolve(film);
   const frames = path.join(folder, 'frames');
   mkdirSync(frames, { recursive: true });
-  await ev('var sky = Sky.Instance; sky.ShiftHour(UnityEngine.Mathf.Repeat(18.1f - sky.hour, 24f)); return 1;');
+  await ev('var sky = SkyInScene.Handed.InScene; sky.ShiftHour(UnityEngine.Mathf.Repeat(18.1f - sky.hour, 24f)); return 1;');
   await editor.frames(10);
   const log = Number(await ev('for (int i = 0; i < places.Count; i++) if (places[i].kind == RestingPlaces.Kind.FireLog) return i.ToString(); return "-1";'));
   const r = await takePlace(log);
@@ -148,7 +148,7 @@ async function fireFilm() {
   while (Date.now() - t0 < 400000) {
     await editor.capture(path.join(frames, `${String(n).padStart(4, '0')}.png`));
     n++;
-    said = await ev('var h = Hurrying.Instance; return string.Format(inv, "{0}|{1}|{2:0.00}", h.passing.Passing, h.passing.Stopped, Sky.Instance.hour);');
+    said = await ev('var h = Hurrying.Instance; return string.Format(inv, "{0}|{1}|{2:0.00}", h.passing.Passing, h.passing.Stopped, SkyInScene.Handed.InScene.hour);');
     const [passing, stopped] = said.split('|');
     if (passing === 'False' && stopped !== 'None' && Date.now() - t0 > 3000) break;
     await wait(400);

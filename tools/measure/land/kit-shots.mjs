@@ -51,7 +51,7 @@ async function shoot(name) {
 
 const camera = (focus, dist, yaw, pitch, up) => `var t = ${focus}; if (t == null) return "missing";
 var f = t.position + UnityEngine.Vector3.up * ${up}f; var turn = UnityEngine.Quaternion.Euler(${pitch}f, ${yaw}f, 0f);
-var c = UnityEngine.Camera.main; c.transform.SetPositionAndRotation(f - turn * UnityEngine.Vector3.forward * ${dist}f, turn); c.fieldOfView = 60f; Sky.Instance.SetHour(${hour}f); return "ok";`;
+var c = UnityEngine.Camera.main; c.transform.SetPositionAndRotation(f - turn * UnityEngine.Vector3.forward * ${dist}f, turn); c.fieldOfView = 60f; SkyInScene.Handed.InScene.SetHour(${hour}f); return "ok";`;
 
 try {
   await take('kit-shots.mjs');
@@ -80,7 +80,7 @@ var out_ = d.position - h.position; out_.y = 0f; out_.Normalize(); return string
       const [hx, hy, hz, ox, oz, reach] = at.split(' ').map(Number);
       const yawOut = Math.atan2(ox, oz) * 180 / Math.PI;
       const v = (x, y, z) => `new UnityEngine.Vector3(${x.toFixed(3)}f, ${y.toFixed(3)}f, ${z.toFixed(3)}f)`;
-      const look = (from, to) => `var c = UnityEngine.Camera.main; var a = ${from}; c.transform.SetPositionAndRotation(a, UnityEngine.Quaternion.LookRotation(${to} - a)); c.fieldOfView = 65f; Sky.Instance.SetHour(${hour}f); return "ok";`;
+      const look = (from, to) => `var c = UnityEngine.Camera.main; var a = ${from}; c.transform.SetPositionAndRotation(a, UnityEngine.Quaternion.LookRotation(${to} - a)); c.fieldOfView = 65f; SkyInScene.Handed.InScene.SetHour(${hour}f); return "ok";`;
       const outside = v(hx + ox * (reach + 9) + oz * 3, hy + 1.7, hz + oz * (reach + 9) - ox * 3);
       await r(look(outside, v(hx, hy + 1.8, hz)));
       await shoot('hut-outside');

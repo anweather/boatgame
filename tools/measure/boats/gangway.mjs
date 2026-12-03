@@ -62,11 +62,11 @@ try {
   if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 }); }
   await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sailor.Mine != null && OwnRafts.Instance != null && Village.Instance != null' });
   await editor.until('return Bollard.All.Count > 0;', { seconds: 30, what: 'the dock built' });
-  console.log(await ev('o.LayShip(); g = Gangway.Instance; return string.Format(inv, "laid alongside her pier: the pier {0:0} m, the gangway {1:0.0} m from ({2:0.0}, {3:0.0}, {4:0.0}), she {5}", o.Pier.length, (g.Head - g.Foot).magnitude, g.Foot.x, g.Foot.y, g.Foot.z, sh.Alongside ? "held alongside" : "NOT held");'));
+  console.log(await ev('o.LayShip(); g = Gangway.Instance; return string.Format(inv, "laid alongside her pier: the pier {0:0} m, the gangway {1:0.0} m from ({2:0.0}, {3:0.0}, {4:0.0}), she {5}", o.Pier.length, (g.Head - g.Foot).magnitude, g.Foot.x, g.Foot.y, g.Foot.z, sh.Afloat.Alongside ? "held alongside" : "NOT held");'));
   await ev(`Sailor.Eases = ${asBefore ? 'false' : 'true'}; return 1;`);
   await ev(jumps.install({ frame: null, state: 's.boat == OwnRafts.Instance.ship ? "aboard her" : "off her"' }));
   for (const sea of args.includes('--swell-only') ? ['swell'] : ['calm', 'swell']) {
-    console.log(await ev(`var sky = Sky.Instance; sky.driveSea = false; var w = Sea.Instance.weather; w.swellHeight = ${sea === 'swell' ? '1f' : '0f'}; w.swellLength = 120f; w.windStrength = ${sea === 'swell' ? '1.5f' : '0f'}; Sea.Instance.weather = w; return "${sea}: the swell " + w.swellHeight.ToString("0.0", inv) + " m";`));
+    console.log(await ev(`var sky = SkyInScene.Handed.InScene; sky.driveSea = false; var w = SeaInScene.Handed.InScene.weather; w.swellHeight = ${sea === 'swell' ? '1f' : '0f'}; w.swellLength = 120f; w.windStrength = ${sea === 'swell' ? '1.5f' : '0f'}; SeaInScene.Handed.InScene.weather = w; return "${sea}: the swell " + w.swellHeight.ToString("0.0", inv) + " m";`));
     await editor.seconds(5);
     for (let n = 1; n <= times; n++) {
       const r = await oneWalk();

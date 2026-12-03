@@ -36,7 +36,7 @@ public class Gangway : MonoBehaviour
         Lay();
     }
 
-    public bool Down => Ship != null && Ship.Alongside && !Ship.Stowed;
+    public bool Down => Ship != null && Ship.Afloat.Alongside && !Ship.Stowed;
 
     public Vector3 PortLocal => new Vector3(Side * (ShipParts.Half(ShipPlan.GangwayPort) - OnPortBy), ShipParts.SideTop(ShipPlan.GangwayPort) + ShipParts.CapThick, ShipPlan.GangwayPort);
 

@@ -40,11 +40,11 @@ const ready = `
 var helm = UnityEngine.Object.FindFirstObjectByType<Helm>(); if (helm != null) { helm.Aboard(false); if (helm.overview != null) helm.overview.enabled = false; }
 var fm = UnityEngine.Object.FindFirstObjectByType<FrameMeter>(); if (fm != null) fm.show = false;
 var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.show = false;
-if (Sky.Instance != null) {
-  Sky.Instance.SetHour(${hour}f);
+if (SkyInScene.Handed.InScene != null) {
+  SkyInScene.Handed.InScene.SetHour(${hour}f);
   double held = GameClock.Now;
   GameClock.AskSource("village-standins", GameClock.Rank.Measurer, () => held);
-  var sky = Sky.Instance; int seed = sky.seed;
+  var sky = SkyInScene.Handed.InScene; int seed = sky.seed;
   sky.force = new WeatherCells.Local();
   sky.held = (at, into) => WeatherCells.Hold(seed, at, new WeatherCells.Local(), into);
 }
@@ -109,7 +109,7 @@ let viewWas;
 try {
   await take('village-standins.mjs');
   await editor.ready();
-  await editor.play({ when: 'UnityEngine.Application.isPlaying && Sea.Instance != null && Islands.Instance != null && Village.Instance != null && UnityEngine.Time.time > 4f' });
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && SeaInScene.Handed.InScene != null && Islands.Instance != null && Village.Instance != null && UnityEngine.Time.time > 4f' });
   if (Number(await editor.evaluate(ready)) !== 1) throw new Error('the village has no stand-ins (started with -no-village-standins?)');
   await editor.until('return Islands.Instance == null || Islands.Instance.Ready;', { seconds: 300, what: 'the islands ready' });
   const lines = [];

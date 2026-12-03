@@ -54,8 +54,8 @@ still `StormAt`, 3.7 km from home inside the home waters, where no storm comes o
 the same in every run. F11 is the flax (`CLAUDE.md`). The skip points
 skip the gust (`SkipTheGust`: the mast whole, the spare back) and leave no
 starting wind. Each puts the raft where it floats on the sea there, still and
-level with the water under it (`PutOnSea`: `Boat.Floating` and `Boat.Level`, then laid again at its next physics step
-by `Boat.LayOnSea`, B37), never at a fixed height that a high sea's crest or
+level with the water under it (`PutOnSea`: `BoatAfloat.Floating` and `BoatAfloat.Level`, then laid again at its next physics step
+by `BoatAfloat.LayOnSea`, B37), never at a fixed height that a high sea's crest or
 trough would throw it out of; F6 lays the raft it has just built. A load and
 the tools' `Place` still put it where they say. `node tools/measure/land/skip.mjs` (Play
 mode) checks it in a 4 m swell and the storm's sea: F6, then F9 and F8 three
@@ -156,7 +156,7 @@ then the wind comes back as it would. `GLASS` lines in the log.
   full 6 s before the gust and runs down at `Sky.GustRuns` (14 m/s). `node tools/measure/land/gust.mjs [--pictures <folder>]`.
 - `Castaway.GustSparesLowered` (on; `-gust-spares-lowered 0` turns it off):
   off, the gust breaks the mast even with the sail down.
-- The raft starts with no spare spar (`Boat.Spare`, `HasSpare`). The
+- The raft starts with no spare spar (`BoatGear.Spare`, `HasSpare`). The
   village's new mast (`Land/VillageMast`, by the dock's landward end, no
   physics body until it is let go somewhere) is carried and let go looking at
   the broken mast's step.
@@ -365,7 +365,7 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
   10 kg) lying still on the dock's head until taken.
 - Carried aboard and let go looking at a mast's foot within reach (the aim ring
   there; `LooseThings.Fit`, `Fits`, `FitWithin`), it is fitted:
-  `Boat.Fit(SailCloth)` (`Boat.Cloth`, `ClothArea`). The woven sail is
+  `BoatRig.Fit(SailCloth)` (`BoatRig.Cloth`, `ClothArea`). The woven sail is
   `WovenSailShare`, half again: 18 m2 on the raft, as tall and wider, the yard
   longer; the rig is rebuilt (`BuildRig`). The village steps it on a mast sized
   for it (B183, `BoatDesign.MastStrengthUnder`, `WovenMastHoldsWind`): it holds

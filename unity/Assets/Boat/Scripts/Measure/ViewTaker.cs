@@ -427,8 +427,8 @@ public class ViewTaker : MonoBehaviour
                     if (v.aboard.HasValue && ship.Bilge != null) ship.Bilge.Show(v.aboard.Value);
                     if (n.Length > 3 || v.aboard.HasValue)
                     {
-                        if (n.Length > 3) ship.RestHeel = N(n, 3);
-                        ship.Settle();
+                        if (n.Length > 3) ship.Afloat.RestHeel = N(n, 3);
+                        ship.Afloat.Settle();
                     }
                     w.ship = ship;
                     w.onShip = new Vector3(N(n, 0), N(n, 1), N(n, 2));

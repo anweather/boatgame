@@ -10,20 +10,20 @@ public class BoatRideTests
     public void AGreatStormsRiseInAStepIsAMove()
     {
         var from = new Vector3(209f, 2.7f, 328f);
-        Assert.False(Boat.SeaJumped(from, from + Vector3.up * 2.6f * Step, Step));
+        Assert.False(BoatAfloat.SeaJumped(from, from + Vector3.up * 2.6f * Step, Step));
     }
 
     [Test]
     public void TheDebugStormsSeaBroughtAtOnceIsAPlacing()
     {
         var from = new Vector3(209f, 2.7f, 328f);
-        Assert.True(Boat.SeaJumped(from, from + Vector3.down * 1.6f, Step));
-        Assert.True(Boat.SeaJumped(from, from + Vector3.down * 0.08f, Step));
+        Assert.True(BoatAfloat.SeaJumped(from, from + Vector3.down * 1.6f, Step));
+        Assert.True(BoatAfloat.SeaJumped(from, from + Vector3.down * 0.08f, Step));
     }
 
     [Test]
     public void NoSeaRisesFasterThanABoatGoes()
     {
-        Assert.Less(Boat.SeaRisesAtMost, BoatSane.Fastest);
+        Assert.Less(BoatAfloat.SeaRisesAtMost, BoatSane.Fastest);
     }
 }

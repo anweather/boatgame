@@ -12,7 +12,7 @@ shows", "Saves, settings and playtest notes"), where the player's and the menu's
 - **Faces:** it reaches the network only through the session's face, `Peers` (`World/Peers.cs`: `Peers.Net`, whether
   this machine plays together, hosts and with how many; `Peers.Session`, the status, the voice's line and host, join and
   leave, null with no session in the scene), filled by `Net/NetPeers` and `NetSession`; another machine's player through
-  `IMate` (`Play/IMate.cs`, kept in `Crews.Shared`), a boat's network side through `Boat.Shared` (`ISharedBoat`). It sets
+  `IMate` (`Play/IMate.cs`, kept in `Crews.Shared`), a boat's network side through `BoatSharing.Shared` (`ISharedBoat`). It sets
   `MenuRows.Open` (World), which the player reads to keep its hands off the game while the menu is open; a module adds
   a row to the Debug page through `MenuRows.Debug` and to its Advanced page through `MenuRows.Advanced` (the frame meter,
   `Measure/FrameMeter`), never named here. **May reference:** `Boat.World`, `LandPlan`, `Save`, `Sky`, `Air`, `Far`,

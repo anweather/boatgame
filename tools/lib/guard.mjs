@@ -55,7 +55,7 @@ export async function fresh({ when = 'UnityEngine.Application.isPlaying && GameC
   await editor.ready();
   if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 }); }
   await editor.play({ when, seconds: 300 });
-  await editor.evaluate(`Sky.Instance.SetHour(${hour}f); var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.enabled = false; var fm = UnityEngine.Object.FindFirstObjectByType<FrameMeter>(); if (fm != null) fm.show = false; return 1;`);
+  await editor.evaluate(`SkyInScene.Handed.InScene.SetHour(${hour}f); var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.enabled = false; var fm = UnityEngine.Object.FindFirstObjectByType<FrameMeter>(); if (fm != null) fm.show = false; return 1;`);
 }
 
 export async function stop() {

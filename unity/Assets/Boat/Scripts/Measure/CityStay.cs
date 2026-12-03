@@ -27,7 +27,7 @@ public class CityStay : MonoBehaviour
     {
         Bollard best = null;
         float d = float.MaxValue;
-        var bow = b.transform.TransformPoint(b.PainterCleat);
+        var bow = b.transform.TransformPoint(b.Gear.PainterCleat);
         foreach (var post in Bollard.All)
             if (post.numbered >= Bollard.FirstNumbered && (post.Top - bow).magnitude < d) { d = (post.Top - bow).magnitude; best = post; }
         return best;
@@ -38,24 +38,24 @@ public class CityStay : MonoBehaviour
         var s = Sailor.Mine;
         if (s == null || b == null) yield break;
         var post = NearestPost(b);
-        float off = post != null ? (post.Top - b.transform.TransformPoint(b.PainterCleat)).magnitude : -1f;
-        if (post != null && off > Boat.PainterReach - SlidWithin && OwnRafts.Instance != null)
+        float off = post != null ? (post.Top - b.transform.TransformPoint(b.Gear.PainterCleat)).magnitude : -1f;
+        if (post != null && off > BoatAfloat.PainterReach - SlidWithin && OwnRafts.Instance != null)
         {
-            var bow = b.transform.TransformPoint(b.PainterCleat);
+            var bow = b.transform.TransformPoint(b.Gear.PainterCleat);
             var along = Vector3.ProjectOnPlane(b.transform.forward, Vector3.up).normalized;
             var toPost = post.Top - bow;
             float ahead = Vector3.Dot(toPost, along), aside = Vector3.ProjectOnPlane(toPost - along * ahead, Vector3.up).magnitude;
-            float reach = Mathf.Sqrt(Mathf.Max(0f, (Boat.PainterReach - SlidWithin) * (Boat.PainterReach - SlidWithin) - aside * aside));
+            float reach = Mathf.Sqrt(Mathf.Max(0f, (BoatAfloat.PainterReach - SlidWithin) * (BoatAfloat.PainterReach - SlidWithin) - aside * aside));
             var shift = along * (ahead - Mathf.Sign(ahead) * Mathf.Min(Mathf.Abs(ahead), reach));
             OwnRafts.Instance.Lay(b, b.transform.position + shift, b.transform.rotation);
             yield return Wait(1f);
             float was = off;
-            off = (post.Top - b.transform.TransformPoint(b.PainterCleat)).magnitude;
+            off = (post.Top - b.transform.TransformPoint(b.Gear.PainterCleat)).magnitude;
             Say(string.Format(Inv, "the {0} laid {1:0.0} m along the quay so her bow lies by quay post {2}: {3:0.0} m from it, {4:0.0} before", b.design.name, shift.magnitude, post.Index, off, was));
         }
-        if (post == null || off > Boat.PainterReach)
+        if (post == null || off > BoatAfloat.PainterReach)
         {
-            Say(string.Format(Inv, "NOT moored: {0}", post == null ? "no quay post laid" : string.Format(Inv, "the nearest quay post {0:0.0} m from the bow, past the painter's {1:0.0}", off, Boat.PainterReach)));
+            Say(string.Format(Inv, "NOT moored: {0}", post == null ? "no quay post laid" : string.Format(Inv, "the nearest quay post {0:0.0} m from the bow, past the painter's {1:0.0}", off, BoatAfloat.PainterReach)));
             yield break;
         }
         s.TestTake(null, Vector2.zero);
@@ -69,8 +69,8 @@ public class CityStay : MonoBehaviour
         s.TestClose(false);
         yield return Wait(1f);
         s.TestLook(() => null);
-        Say(b.TiedTo != null
-            ? string.Format(Inv, "moored: the {0} made fast to quay post {1} on a {2:0.0} m line, its bow {3:0.0} m from it", b.design.name, b.TiedTo.Index, b.TieLength, off)
+        Say(b.Afloat.TiedTo != null
+            ? string.Format(Inv, "moored: the {0} made fast to quay post {1} on a {2:0.0} m line, its bow {3:0.0} m from it", b.design.name, b.Afloat.TiedTo.Index, b.Afloat.TieLength, off)
             : string.Format(Inv, "NOT moored: the painter let go {0:0.0} m from quay post {1} and not made fast", off, post.Index));
     }
 
@@ -127,7 +127,7 @@ public class CityStay : MonoBehaviour
             yield break;
         }
         menu.SaveNow();
-        var lines = new[] { Where(b.transform.position), b.TiedTo != null ? b.TiedTo.Index.ToString(Inv) : "-1", Where(s.transform.position), b.design.name, s.Aboard ? "aboard" : "ashore" };
+        var lines = new[] { Where(b.transform.position), b.Afloat.TiedTo != null ? b.Afloat.TiedTo.Index.ToString(Inv) : "-1", Where(s.transform.position), b.design.name, s.Aboard ? "aboard" : "ashore" };
         File.WriteAllLines(Path.Combine(folder, SavedFile), lines);
         Say(string.Format(Inv, "saved at {0}: the {1} at ({2}) tied to {3}, the player {4} at ({5}), {6:0.0} m from the market's middle", c.Plan.name, b.design.name, lines[0], lines[1], lines[4], lines[2], fromMarket));
     }
@@ -228,7 +228,7 @@ public class CityStay : MonoBehaviour
         var cities = CitiesInWorld.Instance;
         Say(string.Format(Inv, "{0} ({1:0.0} s real from the load): {2}; the {3} {4:0.00} m from where it was saved, tied to {5} (saved tied to {6}); the player {7:0.00} m from where they stood, {8}",
             when, took, cities != null && cities.LaidHere ? cities.Laid.Plan.name + " laid, " + cities.Posts + " quay posts" : "NO city laid",
-            boatName, boat != null ? (boat.transform.position - boatAt).magnitude : float.NaN, boat != null && boat.TiedTo != null ? boat.TiedTo.Index.ToString(Inv) : "none", tied,
+            boatName, boat != null ? (boat.transform.position - boatAt).magnitude : float.NaN, boat != null && boat.Afloat.TiedTo != null ? boat.Afloat.TiedTo.Index.ToString(Inv) : "none", tied,
             s != null ? (s.transform.position - standing).magnitude : float.NaN, s == null ? "none" : s.Aboard ? "aboard" : s.Swimming ? "SWIMMING" : "on their feet"));
     }
 

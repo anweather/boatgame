@@ -167,7 +167,7 @@ public class BoatStandIns : MonoBehaviour
             {
                 var sail = b.SailOf(m);
                 Add(sail != null ? Mathf.RoundToInt(sail.set / SetStep) : -1);
-                var boom = b.RigOf(m) != null ? b.RigOf(m).Find("Boom") : null;
+                var boom = b.Rig.RigOf(m) != null ? b.Rig.RigOf(m).Find("Boom") : null;
                 Add(boom != null ? Mathf.RoundToInt(Mathf.DeltaAngle(0f, boom.localEulerAngles.y) / YawStep) : 0);
             }
         }
@@ -237,7 +237,7 @@ public class BoatStandIns : MonoBehaviour
     {
         for (int m = 0; m < b.MastCount; m++)
         {
-            var rig = b.RigOf(m);
+            var rig = b.Rig.RigOf(m);
             var cloth = rig != null ? rig.Find("Boom/Sail") : null;
             if (cloth == null || !cloth.TryGetComponent<MeshFilter>(out var mf) || mf.sharedMesh == null) continue;
             if (cloth.TryGetComponent<Renderer>(out var drawn)) skipped.Add(drawn);

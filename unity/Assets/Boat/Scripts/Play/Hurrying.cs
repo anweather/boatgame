@@ -128,7 +128,7 @@ public class Hurrying : MonoBehaviour
             if (!Rest.Seated(pose)) return;
             resting++;
             if (on == null && Sailor.InBed(feet, pose)) inBed++;
-            if (on != null && on.TiedTo == null) underway++;
+            if (on != null && on.Afloat.TiedTo == null) underway++;
         }
         var me = Sailor.Mine;
         Count(me.Pose, me.transform.position, me.boat);
@@ -165,7 +165,7 @@ public class Hurrying : MonoBehaviour
         var sky = theSky;
         if (sky.Here && sky.GustComing > 0f) return Hurry.Why.Warning;
         if (Signs(boat) == Hurry.Why.Storm) return Hurry.Why.Storm;
-        if (boat.Aground || GameClock.Time - boat.StruckAt < 2f) return Hurry.Why.Touched;
+        if (boat.Afloat.Aground || GameClock.Time - boat.Afloat.StruckAt < 2f) return Hurry.Why.Touched;
         if (Hurry.Tipped(Vector3.Angle(boat.transform.up, Vector3.up), boat.design.awash)) return Hurry.Why.Tipped;
         var bilge = boat.Bilge;
         if (bilge != null)
@@ -237,7 +237,7 @@ public class Hurrying : MonoBehaviour
         var at = boat.transform.position;
         foreach (var b in Every<Boat>.All)
         {
-            if (b == null || b.Root == root || b.Stowed || b.TiedTo != null || b.Body == null || !b.isActiveAndEnabled) continue;
+            if (b == null || b.Root == root || b.Stowed || b.Afloat.TiedTo != null || b.Body == null || !b.isActiveAndEnabled) continue;
             var v = b.Body.linearVelocity;
             if (new Vector2(v.x, v.z).magnitude < UnderWay) continue;
             var d = b.transform.position - at;
@@ -252,9 +252,9 @@ public class Hurrying : MonoBehaviour
         int broken = 0, beams = 0;
         foreach (var b in root.Craft)
         {
-            if (b.MastBroken) broken++;
+            if (b.Rig.MastBroken) broken++;
             for (int m = 0; m < b.MastCount; m++) if (b.SailOf(m).SheetParted) broken++;
-            beams += b.Beams.Count;
+            beams += b.Lashing.Beams.Count;
         }
         bool broke = brokenOn == root && (broken > brokenWas || beams < beamsWas);
         brokenOn = root;

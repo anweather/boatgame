@@ -340,7 +340,7 @@ public class NetSession : MonoBehaviour, IPlayTogether
             Bollard post = null;
             foreach (var p in Bollard.All) if (p.above > 1f && (post == null || Vector3.Dot(p.Top - Village.Instance.DockHead, side) > 0f)) post = p;
             // (Laid there again every two seconds until the joiner's line is on: untied, it drifts off.)
-            if (raft != null && post != null && Net.IsServer && raft.TiedTo == null && GameClock.Time >= testAt && Net.ConnectedClientsIds.Count > 1)
+            if (raft != null && post != null && Net.IsServer && raft.Afloat.TiedTo == null && GameClock.Time >= testAt && Net.ConnectedClientsIds.Count > 1)
             {
                 testAt = GameClock.Time + 2f;
                 var at = post.Top + way * 2.2f - side * 0.6f;
@@ -361,7 +361,7 @@ public class NetSession : MonoBehaviour, IPlayTogether
                 else if (tieStep == 3 && GameClock.Time - testAt > 3f)
                 {
                     tieStep = 4;
-                    var bow = raft.transform.TransformPoint(raft.PainterCleat);
+                    var bow = raft.transform.TransformPoint(raft.Gear.PainterCleat);
                     var eye = Camera.main != null ? Camera.main.transform : null;
                     Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET TIE the joiner lets go of the painter looking at post {0}{1}: holding {2}/{3}, aboard {4}, the bow {5:0.0} m from the post, the look {6:0} degrees off it",
                         post.Index, s.TieAt.HasValue ? "" : " (no post in reach!)", s.Holding[0] != null ? s.Holding[0].grip.ToString() : "-", s.Holding[1] != null ? s.Holding[1].grip.ToString() : "-",
@@ -529,7 +529,7 @@ public class NetSession : MonoBehaviour, IPlayTogether
         foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
             sb.Append(string.Format(inv, " | {0} at ({1:0.00},{2:0.00},{3:0.00}) water={4:0.00} heading={5:0} rudder={6:0} roll={7:0.0} blade={8:0.0} pennant={9:0.0}/{10:0.0}{11}", b.ownRaft ? b.name : b.design.name, b.transform.position.x, b.transform.position.y, b.transform.position.z,
                 theSea.HeightAt(b.transform.position), b.transform.eulerAngles.y, b.Rudder != null ? b.Rudder.angle : 0f,
-                Mathf.Atan2(b.transform.right.y, b.transform.up.y) * Mathf.Rad2Deg, b.RudderBladeAngle, Mathf.Atan2(b.PennantPoints.x, b.PennantPoints.z) * Mathf.Rad2Deg, Mathf.Asin(Mathf.Clamp(-b.PennantPoints.y, -1f, 1f)) * Mathf.Rad2Deg, b.Stowed ? " stowed" : ""));
+                Mathf.Atan2(b.transform.right.y, b.transform.up.y) * Mathf.Rad2Deg, b.Look.RudderBladeAngle, Mathf.Atan2(b.Rig.PennantPoints.x, b.Rig.PennantPoints.z) * Mathf.Rad2Deg, Mathf.Asin(Mathf.Clamp(-b.Rig.PennantPoints.y, -1f, 1f)) * Mathf.Rad2Deg, b.Stowed ? " stowed" : ""));
         // (The wind the sails feel here, and the first breeze: blowing, let go at a time, or none. B35.)
         if (theSea.Here)
         {
@@ -556,9 +556,9 @@ public class NetSession : MonoBehaviour, IPlayTogether
             sb.Append(string.Format(inv, " fog={0:0.0000} see={1:0.0}", sky.FogHere, sky.SeeHere));
         }
         foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
-            if (b.TiedTo != null)
-                sb.Append(string.Format(inv, " | {0} tied to post {1} on {2:0.0} m, {3:0.0} m from it", b.design.name, b.TiedTo.Index, b.TieLength,
-                    (b.TiedTo.Top - b.transform.TransformPoint(b.PainterCleat)).magnitude));
+            if (b.Afloat.TiedTo != null)
+                sb.Append(string.Format(inv, " | {0} tied to post {1} on {2:0.0} m, {3:0.0} m from it", b.design.name, b.Afloat.TiedTo.Index, b.Afloat.TieLength,
+                    (b.Afloat.TiedTo.Top - b.transform.TransformPoint(b.Gear.PainterCleat)).magnitude));
         foreach (var s in FindObjectsByType<NetSailor>(FindObjectsSortMode.None))
             sb.Append(string.Format(inv, " | player {0}{1} at ({2:0.00},{3:0.00},{4:0.00}) on {5}", s.OwnerClientId, s.IsOwner ? " (me)" : "", s.Eyes.x, s.Eyes.y, s.Eyes.z, s.BoatName));
         var v = NetVoice.Instance;

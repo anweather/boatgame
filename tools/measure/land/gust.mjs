@@ -11,7 +11,7 @@ if (args.includes('--help') || args.includes('-h')) { console.log(usage); proces
 const flag = (name, d) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : d; };
 const pictures = flag('--pictures', null);
 const r = async (code) => editor.text(await editor.evaluate(code, { timeoutSeconds: 120 }));
-const pre = 'var s = Sailor.Mine; var sky = Sky.Instance; var inv = System.Globalization.CultureInfo.InvariantCulture; Boat Raft() { foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.IsTheRaft && !b.Stowed) return b; return null; }';
+const pre = 'var s = Sailor.Mine; var sky = SkyInScene.Handed.InScene; var inv = System.Globalization.CultureInfo.InvariantCulture; Boat Raft() { foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.IsTheRaft && !b.Stowed) return b; return null; }';
 
 let ok = true;
 const check = (good, line) => { console.log(`${good ? 'ok  ' : 'NOT '} ${line}`); ok = ok && good; };
@@ -34,7 +34,7 @@ async function gust(holding) {
   const held = await r(`${pre} return System.Array.Exists(s.Holding, h => h != null) ? "held" : "empty";`);
   await r(`${pre} var raft = Raft(); var p = raft.transform.position; sky.gustPlace = new UnityEngine.Vector2(p.x, p.z); sky.breezeToward = new UnityEngine.Vector2(1f, 0f); sky.gustStrength = 5f; sky.gustStrikes = GameClock.World + 10.0; return 1;`);
   for (const before of [8, 5, 2, 0]) {
-    await editor.until(`return Sky.Instance.gustStrikes - GameClock.World <= ${before + 0.05};`, { seconds: 60, every: 50 });
+    await editor.until(`return SkyInScene.Handed.InScene.gustStrikes - GameClock.World <= ${before + 0.05};`, { seconds: 60, every: 50 });
     const band = await r(`${pre} var t = GameClock.World - sky.gustStrikes; var v = UnityEngine.Shader.GetGlobalVector("_SeaSquall"); return string.Format(inv, "{0:0.0} {1:0.00}", -t * Sky.GustRuns, v.w);`);
     const [off, shown] = band.split(' ').map(Number);
     if (before > 0) console.log(`     ${name}: ${before} s before, the band ${off.toFixed(0)} m upwind, shown ${shown.toFixed(2)}`);
@@ -44,7 +44,7 @@ async function gust(holding) {
       await picture(`${name}-${before}s`);
     }
   }
-  await editor.until('return GameClock.World - Sky.Instance.gustStrikes > 1.0;', { seconds: 60, every: 100 });
+  await editor.until('return GameClock.World - SkyInScene.Handed.InScene.gustStrikes > 1.0;', { seconds: 60, every: 100 });
   if (holding === 'pictures') return;
   const after = await r(`${pre} return string.Format(inv, "{0} {1}", s.Aboard, s.ThrownBy.Equals(sky.gustStrikes) ? "thrown" : "no");`);
   const [aboard, thrown] = after.split(' ');
@@ -58,7 +58,7 @@ try {
   await editor.ready();
   if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 }); }
   await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sailor.Mine != null && Sailor.Mine.Aboard' });
-  await r('Sky.Instance.SetHour(10f); return 1;');
+  await r('SkyInScene.Handed.InScene.SetHour(10f); return 1;');
   await gust(false);
   await gust(true);
   if (pictures) await gust('pictures');

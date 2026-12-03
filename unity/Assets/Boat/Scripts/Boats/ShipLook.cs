@@ -22,7 +22,7 @@ public class ShipLook : MonoBehaviour
     void Start()
     {
         boat = GetComponent<Boat>();
-        boat.furledDrawn = FurledBelow;
+        boat.Rig.furledDrawn = FurledBelow;
         Draw();
         boat.HideWhileStowed();
         MakeHullHalves();
@@ -220,7 +220,7 @@ public class ShipLook : MonoBehaviour
         bool rowed = Mathf.Abs(o.port) > 0.01f || Mathf.Abs(o.starboard) > 0.01f;
         if (rowed) lastRowed = GameClock.Time;
         bool shipped = ShipOars.Shipped(AtTheOars(), rowed, GameClock.Time - lastRowed);
-        float stroke = boat.ShownStroke;
+        float stroke = boat.Rowing.ShownStroke;
         for (int i = 0; i < oars.Length; i++)
         {
             if (oars[i] == null) continue;
@@ -271,7 +271,7 @@ public class ShipLook : MonoBehaviour
         }
         for (int m = 0; m < boat.MastCount; m++)
         {
-            var rig = boat.RigOf(m);
+            var rig = boat.Rig.RigOf(m);
             if (rig == null) continue;
             foreach (var r in rig.GetComponentsInChildren<Renderer>(true)) if (r.name == "Mast") boat.KeepHidden(r);
         }
@@ -297,7 +297,7 @@ public class ShipLook : MonoBehaviour
             for (int m = 0; m < setSails.Length; m++)
             {
                 setSails[m] = new List<Renderer>();
-                var rig = boat.RigOf(m);
+                var rig = boat.Rig.RigOf(m);
                 if (rig == null) continue;
                 foreach (var r in rig.GetComponentsInChildren<Renderer>(true))
                     if (r.name != "Mast" && r.name != "Pennant") setSails[m].Add(r);
@@ -321,7 +321,7 @@ public class ShipLook : MonoBehaviour
         foreach (var (m, drawn) in furled)
             if (drawn != null && m < boat.MastCount) drawn.enabled = !boat.Stowed && boat.SailOf(m).set < FurledBelow;
         ShowSetSails();
-        if (wheel != null) wheel.localRotation = Quaternion.Euler(0f, 0f, boat.WheelTurn);
+        if (wheel != null) wheel.localRotation = Quaternion.Euler(0f, 0f, boat.Gear.WheelTurn);
         PoseOars();
         PoseHands();
     }

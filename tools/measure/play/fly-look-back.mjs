@@ -17,7 +17,7 @@ const verbose = args.includes('--verbose');
 const first = args.includes('--first');
 const want = (name) => !only || only.includes(name);
 
-const pre = `var s = Sailor.Mine; var sea = Sea.Instance; var cam = UnityEngine.Camera.main.transform; var inv = System.Globalization.CultureInfo.InvariantCulture; var up = UnityEngine.Vector3.up;`;
+const pre = `var s = Sailor.Mine; var sea = SeaInScene.Handed.InScene; var cam = UnityEngine.Camera.main.transform; var inv = System.Globalization.CultureInfo.InvariantCulture; var up = UnityEngine.Vector3.up;`;
 const ev = async (code) => {
   const said = editor.text(await editor.evaluate(`${pre} ${code}`, { timeoutSeconds: 120 }));
   if (verbose) console.log(`    ${code.slice(0, 110).replace(/\s+/g, ' ')} => ${said}`);
@@ -81,9 +81,9 @@ try {
   await editor.ready();
   await editor.stopPlay().catch(() => { });
   await editor.openScene();
-  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sky.Instance != null && UnityEngine.Camera.main != null && Village.Instance != null && Sailor.Mine != null && Islands.Instance.Ready' });
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && SkyInScene.Handed.InScene != null && UnityEngine.Camera.main != null && Village.Instance != null && Sailor.Mine != null && Islands.Instance.Ready' });
   await editor.command('console clear');
-  await ev('Sky.Instance.SetHour(10f); var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.show = false; var fm = UnityEngine.Object.FindFirstObjectByType<FrameMeter>(); if (fm != null) fm.show = false; return 1;');
+  await ev('SkyInScene.Handed.InScene.SetHour(10f); var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.show = false; var fm = UnityEngine.Object.FindFirstObjectByType<FrameMeter>(); if (fm != null) fm.show = false; return 1;');
   kept = await ev(`var was = Settings.ThirdPerson; Settings.ThirdPerson = ${!first}; return was ? "1" : "0";`);
   await ev('s.Fly(true); return 1;');
   for (const [name, what, turn, pitch, move, high] of scenes) {

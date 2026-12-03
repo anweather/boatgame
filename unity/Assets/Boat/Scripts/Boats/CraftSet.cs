@@ -19,9 +19,9 @@ public readonly struct CraftSet : IEnumerable<Boat>
 
         public Enumerator(Boat root) { this.root = root; at = -2; }
 
-        public Boat Current => at < 0 ? root : root.Lashed[at];
+        public Boat Current => at < 0 ? root : root.Lashing.Lashed[at];
         object IEnumerator.Current => Current;
-        public bool MoveNext() => ++at < root.Lashed.Count;
+        public bool MoveNext() => ++at < root.Lashing.Lashed.Count;
         public void Reset() => at = -2;
         public void Dispose() { }
     }

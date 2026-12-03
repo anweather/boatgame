@@ -14,8 +14,8 @@ try {
   console.log(editor.text(await editor.evaluate(`${motorBoat}
 if (boat == null) return "no boat with a motor";
 var open = Castaway.StormAt; boat.Body.position = open; boat.transform.position = open; boat.Body.linearVelocity = UnityEngine.Vector3.zero; boat.Body.angularVelocity = UnityEngine.Vector3.zero;
-var sea = Sea.Instance; var w = sea.weather; w.windStrength = ${wind}f; sea.weather = w;
-if (Sky.Instance != null) Sky.Instance.driveSea = false;
+var sea = SeaInScene.Handed.InScene; var w = sea.weather; w.windStrength = ${wind}f; sea.weather = w;
+if (SkyInScene.Handed.InScene != null) SkyInScene.Handed.InScene.driveSea = false;
 var pilot = boat.GetComponent<Autopilot>(); if (pilot == null) pilot = boat.gameObject.AddComponent<Autopilot>();
 pilot.offWind = ${off}f; pilot.trim = false; pilot.bail = false; pilot.row = 0f; boat.throttle = 1f;
 return "wind " + w.Name + ", " + ${off} + " degrees off it, the sea " + sea.Waves.SignificantHeight.ToString("0.0") + " m";`)));
@@ -26,7 +26,7 @@ return "wind " + w.Name + ", " + ${off} + " degrees off it, the sea " + sea.Wave
     last = await editor.evaluate('return (int)UnityEngine.Time.time;');
     console.log(editor.text(await editor.evaluate(`${motorBoat}
 var v = boat.Body.linearVelocity; v.y = 0f;
-return (UnityEngine.Time.time - ${from}).ToString("0") + " s: " + v.magnitude.ToString("0.0") + " m/s (" + (v.magnitude * 1.944f).ToString("0") + " kn), clear of the water " + boat.TimeFlying.ToString("0.0") + " s in all, longest " + boat.LongestFlight.ToString("0.00") + " s, hardest landing " + boat.HardestSlam.ToString("0.0") + " weights, sea " + Sea.Instance.Waves.SignificantHeight.ToString("0.0") + " m, water aboard " + (boat.Bilge.Fill * 100f).ToString("0") + "%, upright " + UnityEngine.Vector3.Dot(boat.transform.up, UnityEngine.Vector3.up).ToString("0.00");`)));
+return (UnityEngine.Time.time - ${from}).ToString("0") + " s: " + v.magnitude.ToString("0.0") + " m/s (" + (v.magnitude * 1.944f).ToString("0") + " kn), clear of the water " + boat.Afloat.TimeFlying.ToString("0.0") + " s in all, longest " + boat.Afloat.LongestFlight.ToString("0.00") + " s, hardest landing " + boat.Afloat.HardestSlam.ToString("0.0") + " weights, sea " + SeaInScene.Handed.InScene.Waves.SignificantHeight.ToString("0.0") + " m, water aboard " + (boat.Bilge.Fill * 100f).ToString("0") + "%, upright " + UnityEngine.Vector3.Dot(boat.transform.up, UnityEngine.Vector3.up).ToString("0.00");`)));
   }
   await editor.evaluate(`${motorBoat} boat.throttle = 0f; return 1;`);
 } catch (e) { editor.fail(e); }

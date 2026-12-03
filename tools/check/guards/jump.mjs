@@ -2,7 +2,7 @@
 import * as editor from '../../lib/editor.mjs';
 import { evaluator, fresh, film, wait } from '../../lib/guard.mjs';
 
-const ev = evaluator(`var c = Castaway.Instance; var v = Village.Instance; var plan = IslandPlan.Home(v.seed); float sea = Sea.Instance != null ? Sea.Instance.level : 0f;
+const ev = evaluator(`var c = Castaway.Instance; var v = Village.Instance; var plan = IslandPlan.Home(v.seed); float sea = SeaInScene.Handed.InScene != null ? SeaInScene.Handed.InScene.level : 0f;
 var way = new UnityEngine.Vector3(plan.villageWay.x, 0f, plan.villageWay.y).normalized; var side = new UnityEngine.Vector3(way.z, 0f, -way.x);
 var raft = UnityEngine.GameObject.Find("Log raft").GetComponent<Boat>();
 float Depth(UnityEngine.Vector3 p) => sea - plan.Height(new UnityEngine.Vector2(p.x, p.z));`);
@@ -56,8 +56,8 @@ async function jumpAt(placeCode, label, toward = 'way') {
   return { label, depth: Number(depth), over, on, aboard: aboard === '1' };
 }
 
-const place = (x, z) => `var at = new UnityEngine.Vector3(${x}f, 0.2f, ${z}f); c.Place(at, UnityEngine.Quaternion.LookRotation(side, up)); raft.ShowTie(null, 0f);`;
-const dock = 'var face = v.DockHead + way * 1.3f; float half = HullShape.HalfWidth(raft.design, 0f); var at = face + way * (half + 0.35f); at.y = 0.2f; c.Place(at, UnityEngine.Quaternion.LookRotation(side, up)); raft.ShowTie(null, 0f);';
+const place = (x, z) => `var at = new UnityEngine.Vector3(${x}f, 0.2f, ${z}f); c.Place(at, UnityEngine.Quaternion.LookRotation(side, up)); raft.Afloat.ShowTie(null, 0f);`;
+const dock = 'var face = v.DockHead + way * 1.3f; float half = HullShape.HalfWidth(raft.design, 0f); var at = face + way * (half + 0.35f); at.y = 0.2f; c.Place(at, UnityEngine.Quaternion.LookRotation(side, up)); raft.Afloat.ShowTie(null, 0f);';
 
 export default {
   name: 'jump',
@@ -72,7 +72,7 @@ export default {
     await editor.until('return Castaway.Instance.CanSkip;', { seconds: 120, what: 'the start ready' });
     await ev('c.SkipToVillage(); return 1;');
     await editor.until('return Islands.Instance.Ready && Sailor.Mine.Aboard;', { seconds: 120, what: 'aboard at the village' });
-    await ev('Sky.Instance.SetHour(10f); return 1;');
+    await ev('SkyInScene.Handed.InScene.SetHour(10f); return 1;');
     const [shallow, deep] = await spots();
     const tries = [];
     let shore = null;

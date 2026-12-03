@@ -83,7 +83,7 @@ const raft = 'Boat raft = null; foreach (var b in UnityEngine.Object.FindObjects
 async function startPlay(times) {
   await editor.ready();
   if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 }); }
-  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sky.Instance != null && UnityEngine.Camera.main != null' });
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && SkyInScene.Handed.InScene != null && UnityEngine.Camera.main != null' });
   await editor.evaluate(`GameClock.SetMultiplier(${times}f); return 1;`);
 }
 
@@ -121,16 +121,16 @@ async function day() {
   await startPlay(times);
   try {
     const set = await editor.evaluate(`Pace.Use(new PaceSettings { dayMinutes = 10f, startHour = 10f, weatherPace = 2f, weatherStart = 0.0, [Storms.HomeShare] = 1f });
-var sky = Sky.Instance; sky.HourShift = 0f;
+var sky = SkyInScene.Handed.InScene; sky.HourShift = 0f;
 return Pace.Settings.ToString() + "; the world's clock " + GameClock.World.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);`);
     console.log(`set: ${set}; the whole game ${times} times as fast`);
     const ahead = editor.text(await editor.evaluate(`var anywhere = PaceSettings.Default; anywhere[Storms.HomeShare] = 1f; return WeatherAhead.FirstReaches(1, ${crossing}, 0.0, 3.9f, Pace.Settings, 7200.0, 1.0).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " " + WeatherAhead.FirstReaches(1, ${crossing}, 0.0, 3.9f, anywhere, 7200.0, 1.0).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);`)).split(' ').map(Number);
-    const rows = await sample(`var sky = Sky.Instance; var v = UnityEngine.Object.FindFirstObjectByType<Village>(); var s = new WeatherCells.Systems();
+    const rows = await sample(`var sky = SkyInScene.Handed.InScene; var v = UnityEngine.Object.FindFirstObjectByType<Village>(); var s = new WeatherCells.Systems();
 var c = WeatherAhead.At(1, ${crossing}, GameClock.World, Pace.Settings, sky.HourShift, sky.latitude, s);
 var cam = UnityEngine.Camera.main.transform.position; var h = WeatherAhead.At(sky.seed, new UnityEngine.Vector2(cam.x, cam.z), GameClock.World, Pace.Settings, sky.HourShift, sky.latitude, s);
 var inv = System.Globalization.CultureInfo.InvariantCulture;
 return string.Join(" ", GameClock.World.ToString("0.000", inv), sky.hour.ToString("0.0000", inv), Sky.SunDirection(sky.hour, sky.latitude).y.ToString("0.00000", inv), v != null && v.Lit ? "1" : "0",
-  c.strength.ToString("0.0000", inv), Sea.Instance.weather.windStrength.ToString("0.0000", inv), h.strength.ToString("0.0000", inv), GameClock.Now.ToString("0.000", inv));`, 1160);
+  c.strength.ToString("0.0000", inv), SeaInScene.Handed.InScene.weather.windStrength.ToString("0.0000", inv), h.strength.ToString("0.0000", inv), GameClock.Now.ToString("0.000", inv));`, 1160);
     const t0 = rows[0][0];
     console.log(`${rows.length} moments from ${f(t0)} s to ${f(rows.at(-1)[0])} s of the world's clock, ${f((rows.at(-1)[0] - t0) / (rows.length - 1), 2)} s apart on average`);
     const sets = crossed(rows, 2, 0, false), rises = crossed(rows, 2, 0, true);
@@ -160,13 +160,13 @@ raft.Anchor.Stow(); raft.Body.position = p; raft.transform.position = p; raft.Bo
 var q = PaceSettings.Default; q.weatherPace = ${pace}f; Pace.Use(q); return 1;`);
     await wait(4000);
     const set = editor.text(await editor.evaluate(`var cam = UnityEngine.Camera.main.transform.position; var at = new UnityEngine.Vector2(cam.x, cam.z);
-var w = GameClock.World; bool ok = WeatherAhead.StormIn(Sky.Instance.seed, at, 600f);
+var w = GameClock.World; bool ok = WeatherAhead.StormIn(SkyInScene.Handed.InScene.seed, at, 600f);
 var inv = System.Globalization.CultureInfo.InvariantCulture;
 return (ok ? "1" : "0") + " " + w.ToString("0.000", inv) + " " + Pace.Settings.weatherStart.ToString("0.0", inv) + " " + at.x.ToString("0", inv) + " " + at.y.ToString("0", inv);`)).split(' ');
     if (set[0] !== '1') { console.log(`no storm comes over (${set[3]}, ${set[4]}) in the next 48 hours of the weather`); return; }
     const w0 = Number(set[1]);
     console.log(`at ${f(w0)} s of the world's clock, over (${set[3]}, ${set[4]}): the weather's start ${set[2]} s, the weather at ${pace} times; the whole game ${times} times as fast`);
-    const rows = await sample(`${raft} var sky = Sky.Instance; var sea = Sea.Instance; var inv = System.Globalization.CultureInfo.InvariantCulture;
+    const rows = await sample(`${raft} var sky = SkyInScene.Handed.InScene; var sea = SeaInScene.Handed.InScene; var inv = System.Globalization.CultureInfo.InvariantCulture;
 var p = raft.transform.position;
 return string.Join(" ", GameClock.World.ToString("0.000", inv), sky.Here.storm.ToString("0.0000", inv), sea.weather.windStrength.ToString("0.0000", inv), sea.Waves.SignificantHeight.ToString("0.000", inv), ((new UnityEngine.Vector2(p.x, p.z) - (${lane})).magnitude).ToString("0", inv));`, w0 + 1000);
     const onset = crossed(rows, 1, 0.5, true);
@@ -205,14 +205,14 @@ return r.ToString().Trim();`, { timeoutSeconds: 600 })).split(' ').map(Number);
     await editor.evaluate(`Castaway.Instance.SkipToVillage(); return 1;`);
     await wait(3000);
     const tied = editor.text(await editor.evaluate(`${raft} var inv = System.Globalization.CultureInfo.InvariantCulture;
-Bollard best = null; float d = float.MaxValue; var bow = raft.transform.TransformPoint(raft.PainterCleat);
+Bollard best = null; float d = float.MaxValue; var bow = raft.transform.TransformPoint(raft.Gear.PainterCleat);
 foreach (var post in Bollard.All) { float e = (post.Top - bow).magnitude; if (e < d) { d = e; best = post; } }
 var flat = new UnityEngine.Vector3(bow.x - best.Top.x, 0f, bow.z - best.Top.z);
 var shift = new UnityEngine.Vector3(best.Top.x, bow.y, best.Top.z) + flat.normalized * 3f - bow;
 var p = raft.Body.position + shift; raft.Body.position = p; raft.transform.position = p; raft.Body.linearVelocity = UnityEngine.Vector3.zero; raft.Body.angularVelocity = UnityEngine.Vector3.zero;
 
-raft.MakeFast(best, 3f);
-return best.Index + " " + (best.Top - raft.transform.TransformPoint(raft.PainterCleat)).magnitude.ToString("0.0", inv);`)).split(' ');
+raft.Afloat.MakeFast(best, 3f);
+return best.Index + " " + (best.Top - raft.transform.TransformPoint(raft.Gear.PainterCleat)).magnitude.ToString("0.0", inv);`)).split(' ');
     console.log(`the raft made fast to post ${tied[0]} on 3 m of line, its bow ${tied[1]} m from it, the sail down; the whole game ${times} times as fast`);
     await wait(4000);
     const results = [];
@@ -227,11 +227,11 @@ return string.Join(" ", w.ToString("0.000", inv), Pace.Settings.weatherStart.ToS
       const [w0, start, forecastHere, forecastDock] = set;
       console.log(`\nstorm ${k + 1}: at ${f(w0)} s of the world's clock the weather's start set to ${f(start, 3)} s; the forecast for the camera's place (${set[4]}, ${set[5]}): a storm overhead at ${f(forecastHere)} s, ${f(forecastHere - w0)} s on; for the dock's head ${f(forecastDock)} s`);
       console.log(`  the tool, to check it: node tools/measure/weather/weather.mjs village --from ${f(w0, 3)} --weather-start ${f(start, 3)} --hours ${f((lead + 600) / 3600, 2)}`);
-      const rows = await sample(`${raft} var sky = Sky.Instance; var sea = Sea.Instance; var inv = System.Globalization.CultureInfo.InvariantCulture; var h = sky.Here;
+      const rows = await sample(`${raft} var sky = SkyInScene.Handed.InScene; var sea = SeaInScene.Handed.InScene; var inv = System.Globalization.CultureInfo.InvariantCulture; var h = sky.Here;
 var cam = UnityEngine.Camera.main.transform.position; var at = new UnityEngine.Vector2(cam.x, cam.z); var sys = sky.Systems; float near = 1e9f;
 if (Storms.SiteAt(${set[6]}, ${set[7]}, sys, out var own) && own.towers >= 0.3f) near = UnityEngine.Mathf.Min(near, (own.at - at).magnitude);
 float tilt = UnityEngine.Vector3.Angle(raft.transform.up, UnityEngine.Vector3.up);
-float off = raft.TiedTo != null ? (raft.TiedTo.Top - raft.transform.TransformPoint(raft.PainterCleat)).magnitude : -1f;
+float off = raft.Afloat.TiedTo != null ? (raft.Afloat.TiedTo.Top - raft.transform.TransformPoint(raft.Gear.PainterCleat)).magnitude : -1f;
 return string.Join(" ", GameClock.World.ToString("0.000", inv), h.storm.ToString("0.0000", inv), h.cirrus.ToString("0.000", inv), h.high.ToString("0.000", inv), h.mid.ToString("0.000", inv), h.tops.ToString("0.000", inv),
   near < 1e8f ? "1" : "0", sea.weather.windStrength.ToString("0.000", inv), tilt.ToString("0.0", inv), off.ToString("0.00", inv), Sailor.Mine != null && Sailor.Mine.boat == raft ? "1" : "0", sea.Waves.SignificantHeight.ToString("0.00", inv), (near / 1000f).ToString("0.0", inv));`, w0 + lead + 420);
       const onset = crossed(rows, 1, 0.5, true);
@@ -264,13 +264,13 @@ async function tieAtTheDock() {
   await editor.evaluate(`Castaway.Instance.SkipToVillage(); return 1;`);
   await wait(3000);
   const tied = editor.text(await editor.evaluate(`${raft} var inv = System.Globalization.CultureInfo.InvariantCulture;
-Bollard best = null; float d = float.MaxValue; var bow = raft.transform.TransformPoint(raft.PainterCleat);
+Bollard best = null; float d = float.MaxValue; var bow = raft.transform.TransformPoint(raft.Gear.PainterCleat);
 foreach (var post in Bollard.All) { float e = (post.Top - bow).magnitude; if (e < d) { d = e; best = post; } }
 var flat = new UnityEngine.Vector3(bow.x - best.Top.x, 0f, bow.z - best.Top.z);
 var shift = new UnityEngine.Vector3(best.Top.x, bow.y, best.Top.z) + flat.normalized * 3f - bow;
 var p = raft.Body.position + shift; raft.Body.position = p; raft.transform.position = p; raft.Body.linearVelocity = UnityEngine.Vector3.zero; raft.Body.angularVelocity = UnityEngine.Vector3.zero;
-raft.MakeFast(best, 3f);
-return best.Index + " " + (best.Top - raft.transform.TransformPoint(raft.PainterCleat)).magnitude.ToString("0.0", inv);`)).split(' ');
+raft.Afloat.MakeFast(best, 3f);
+return best.Index + " " + (best.Top - raft.transform.TransformPoint(raft.Gear.PainterCleat)).magnitude.ToString("0.0", inv);`)).split(' ');
   await wait(4000);
   return tied;
 }
@@ -307,7 +307,7 @@ Storms.Strongest(at, ss, out long si, out long sj); Storms.SiteAt(si, sj, ss, ou
 return string.Join(" ", w.ToString("0.000", inv), arrives.ToString("0.000", inv), si, sj, site.key, site.at.x.ToString("0.0", inv), site.at.y.ToString("0.0", inv), (site.at - at).magnitude.ToString("0", inv), here.Count > 0 ? here[0].size.ToString("0.000", inv) : "NaN");`)).split(' ').map(Number);
       const [w0, arrives, si, sj, key, sx, sz, away, sizeHere] = set;
       console.log(`\nthe ${names[k]} storm (size ${f(size, 2)}; ${f(sizeHere, 2)} over the raft): brought to ${f(arrives - w0)} s on, its site ${f(away / 1000, 1)} km off at (${sx}, ${sz})`);
-      const row = `${raft} var sky = Sky.Instance; var sea = Sea.Instance; var inv = System.Globalization.CultureInfo.InvariantCulture; var h = sky.Here;
+      const row = `${raft} var sky = SkyInScene.Handed.InScene; var sea = SeaInScene.Handed.InScene; var inv = System.Globalization.CultureInfo.InvariantCulture; var h = sky.Here;
 var mid = sky.WeatherAt(new UnityEngine.Vector2(${sx}f, ${sz}f));
 Lightning.Seen.TryGetValue(${key}, out var fl);
 return string.Join(" ", GameClock.World.ToString("0.000", inv), h.storm.ToString("0.000", inv), sea.weather.windStrength.ToString("0.000", inv), sea.Waves.SignificantHeight.ToString("0.00", inv), h.Rain.ToString("0.000", inv),
@@ -358,12 +358,12 @@ for (double t = Storms.QuietSeconds(pace) + 600.0; t < 40000.0 && double.IsNaN(c
     var middle = Storms.SeasMiddle(1, pace); WeatherCells.Now(1, t, pace, middle, s, 1000f);
     if (WeatherCells.At(1, middle, UnityEngine.Vector2.zero, s).storm >= 0.5f) clear = t;
 }
-var q = pace; q.weatherStart = clear - (w + 20.0); Pace.Use(q); Sky.Instance.SetHour(11f);
+var q = pace; q.weatherStart = clear - (w + 20.0); Pace.Use(q); SkyInScene.Handed.InScene.SetHour(11f);
 return string.Join(" ", w.ToString("0.0", inv), clear.ToString("0.0", inv));`, { timeoutSeconds: 600 })).split(' ').map(Number);
     console.log(`a clear moment at the dock with a storm over the stormy seas' middle: ${f(set[1])} s into the seed's weather, brought to 20 s on; the hour held at 11`);
     await editor.until(`return GameClock.World >= ${set[0] + 25};`, { seconds: 120, every: 100 });
     await wait(3000);
-    const r = editor.text(await editor.evaluate(`var inv = System.Globalization.CultureInfo.InvariantCulture; var sky = Sky.Instance; var sys = sky.Systems; var pace = Pace.Settings;
+    const r = editor.text(await editor.evaluate(`var inv = System.Globalization.CultureInfo.InvariantCulture; var sky = SkyInScene.Handed.InScene; var sys = sky.Systems; var pace = Pace.Settings;
 var cam = UnityEngine.Camera.main.transform.position; var at = new UnityEngine.Vector2(cam.x, cam.z);
 var middle = Storms.SeasMiddle(1, pace); var way = (middle - at).normalized; var h = sky.Here;
 int towers = 0, storming = 0; float nearest = 1e9f, farthest = 0f, tallest = 0f;
@@ -415,18 +415,18 @@ for (double t = Storms.QuietSeconds(pace) + ${from}; t < Storms.QuietSeconds(pac
         if (site.storm >= 0.5f && site.size >= 1f / 3f && d >= 10000f && d <= 25000f) { clear = t; at = site.at; break; }
     }
 }
-var q = pace; q.weatherStart = clear - (w + 20.0); Pace.Use(q); Sky.Instance.SetHour(11f);
+var q = pace; q.weatherStart = clear - (w + 20.0); Pace.Use(q); SkyInScene.Handed.InScene.SetHour(11f);
 return string.Join(" ", w.ToString("0.0", inv), clear.ToString("0.0", inv), at.x.ToString("0", inv), at.y.ToString("0", inv));`, { timeoutSeconds: 600 })).split(' ').map(Number);
     if (!Number.isFinite(set[1])) { console.log('no clear moment at the dock with a storm 10 to 25 km off'); return; }
     console.log(`a clear moment at the dock with a storm 10 to 25 km off: ${f(set[1])} s into the seed's weather, brought to 20 s on; the hour held at 11`);
     await editor.until(`return GameClock.World >= ${set[0] + 25};`, { seconds: 120, every: 100 });
     await wait(3000);
-    const r = editor.text(await editor.evaluate(`var inv = System.Globalization.CultureInfo.InvariantCulture; var sky = Sky.Instance; var sys = sky.Systems;
+    const r = editor.text(await editor.evaluate(`var inv = System.Globalization.CultureInfo.InvariantCulture; var sky = SkyInScene.Handed.InScene; var sys = sky.Systems;
 var cam = UnityEngine.Camera.main.transform.position; var at = new UnityEngine.Vector2(cam.x, cam.z); var h = sky.Here;
 var storm = new UnityEngine.Vector2(${set[2]}f, ${set[3]}f); var d = storm - at; var mid = sky.WeatherAt(storm);
 int towers = 0; for (int i = 0; i < Storms.Count(sys); i++) { var site = sys.sites[i]; if (site.towers >= 0.3f && (site.at - at).magnitude <= 60000f) towers++; }
 return string.Join("|", (d.magnitude / 1000f).ToString("0.0", inv), UnityEngine.Mathf.Repeat(UnityEngine.Mathf.Atan2(d.x, d.y) * UnityEngine.Mathf.Rad2Deg, 360f).ToString("0", inv), mid.storm.ToString("0.00", inv), mid.tops.ToString("0.00", inv), towers,
-  h.storm.ToString("0.00", inv), h.high.ToString("0.00", inv), h.mid.ToString("0.00", inv), h.cirrus.ToString("0.00", inv), Sea.Instance.weather.windStrength.ToString("0.00", inv));`)).split('|');
+  h.storm.ToString("0.00", inv), h.high.ToString("0.00", inv), h.mid.ToString("0.00", inv), h.cirrus.ToString("0.00", inv), SeaInScene.Handed.InScene.weather.windStrength.ToString("0.00", inv));`)).split('|');
     console.log(`the storm ${r[0]} km off, bearing ${r[1]} deg: storm ${r[2]} at its middle, its towers ${r[3]} of the sky; ${r[4]} storms' towers within 60 km; overhead at the dock: storm ${r[5]}, high veil ${r[6]}, grey veil ${r[7]}, cirrus ${r[8]}, the wind level ${r[9]}`);
     if (folder) {
       await editor.evaluate(`${raft} Sailor.Mine.TestTake(null, UnityEngine.Vector2.zero); Sailor.Mine.TestLook(() => new UnityEngine.Vector3(${set[2]}f, 1500f, ${set[3]}f)); return 1;`);
@@ -445,7 +445,7 @@ async function breezeRun(label, hour, day, start, times, minutes) {
   const set = editor.text(await editor.evaluate(`var inv = System.Globalization.CultureInfo.InvariantCulture; var w = GameClock.World;
 var q = Pace.Settings; ${breezeFlags()} double target = WeatherAhead.DayBegins(${day}, PaceSettings.Default) + ${hour} * PaceSettings.Default.DaySeconds / 24.0;
 q.weatherStart = target - w * q.weatherPace; Pace.Use(q);
-var sky = Sky.Instance; sky.HourShift = 0f; sky.HourShift = UnityEngine.Mathf.Repeat(${hour}f - Pace.Settings.HourAt(w, 0f), 24f);
+var sky = SkyInScene.Handed.InScene; sky.HourShift = 0f; sky.HourShift = UnityEngine.Mathf.Repeat(${hour}f - Pace.Settings.HourAt(w, 0f), 24f);
 return w.ToString("0.000", inv) + " " + Pace.Settings.HourAt(w, sky.HourShift).ToString("0.00", inv);`)).split(' ').map(Number);
   await wait(1500);
   const placed = editor.text(await editor.evaluate(`${raft} var inv = System.Globalization.CultureInfo.InvariantCulture;
@@ -462,10 +462,10 @@ return GameClock.World.ToString("0.000", inv);`)).split(' ').map(Number);
   const w0 = placed[0];
   const rows = await sample(`${raft} var inv = System.Globalization.CultureInfo.InvariantCulture; var home = IslandPlan.Home(1); var p = raft.transform.position;
 bool done = Probe.Instance.Finished; raft.row = 0f;
-var sea = Sea.Instance; var b = Sky.Instance.BreezeHere;
-return string.Join(" ", (GameClock.World - ${w0}).ToString("0.00", inv), (new UnityEngine.Vector2(p.x, p.z) - home.DockHead).magnitude.ToString("0.0", inv), Sky.Instance.hour.ToString("0.00", inv),
+var sea = SeaInScene.Handed.InScene; var b = SkyInScene.Handed.InScene.BreezeHere;
+return string.Join(" ", (GameClock.World - ${w0}).ToString("0.00", inv), (new UnityEngine.Vector2(p.x, p.z) - home.DockHead).magnitude.ToString("0.0", inv), SkyInScene.Handed.InScene.hour.ToString("0.00", inv),
   sea.weather.windStrength.ToString("0.000", inv), UnityEngine.Mathf.Repeat(UnityEngine.Mathf.Atan2(sea.weather.windToward.x, sea.weather.windToward.y) * UnityEngine.Mathf.Rad2Deg, 360f).ToString("0", inv),
-  (raft.Aground ? 1 : 0), done ? 1 : 0, Sailor.Mine != null && Sailor.Mine.boat == raft ? 1 : 0, WeatherCells.Strength(b.breeze.magnitude).ToString("0.00", inv));`, minutes * 60, 250);
+  (raft.Afloat.Aground ? 1 : 0), done ? 1 : 0, Sailor.Mine != null && Sailor.Mine.boat == raft ? 1 : 0, WeatherCells.Strength(b.breeze.magnitude).ToString("0.00", inv));`, minutes * 60, 250);
   const report = editor.text(await editor.evaluate('return Probe.Instance.Report();'));
   return { set, rows, report };
 }
@@ -513,7 +513,7 @@ async function calmsave() {
   try {
     await editor.evaluate('Castaway.Instance.SkipToVillage(); return 1;');
     await wait(3000);
-    const here = 'var inv = System.Globalization.CultureInfo.InvariantCulture; var sky = Sky.Instance;';
+    const here = 'var inv = System.Globalization.CultureInfo.InvariantCulture; var sky = SkyInScene.Handed.InScene;';
     const now = `${here} return string.Join(" ", GameClock.World.ToString("0.000", inv), sky.CalmHere.ToString("0.000", inv), sky.WindHere.magnitude.ToString("0.000", inv), Pace.Settings.weatherStart.ToString("0.0", inv));`;
     const placed = editor.text(await editor.evaluate(`${here} var eye = UnityEngine.Camera.main.transform.position; var at = new UnityEngine.Vector2(eye.x, eye.z);
 bool ok = WeatherAhead.CalmIn(1, at, ${lead}f); double w0 = GameClock.World;
@@ -542,7 +542,7 @@ return (ok && spells.Count > 0 ? "1" : "0") + " " + w0.ToString("0.000", inv) + 
   }
 }
 
-const fogNow = 'var inv = System.Globalization.CultureInfo.InvariantCulture; var sky = Sky.Instance; return string.Join(" ", GameClock.World.ToString("0.000", inv), sky.FogHere.ToString("0.000", inv), sky.SeeHere.ToString("0.0", inv), sky.StillHere.ToString("0.000", inv), Pace.Settings.weatherStart.ToString("0.0", inv));';
+const fogNow = 'var inv = System.Globalization.CultureInfo.InvariantCulture; var sky = SkyInScene.Handed.InScene; return string.Join(" ", GameClock.World.ToString("0.000", inv), sky.FogHere.ToString("0.000", inv), sky.SeeHere.ToString("0.0", inv), sky.StillHere.ToString("0.000", inv), Pace.Settings.weatherStart.ToString("0.0", inv));';
 
 const bringFog = (lead) => `var inv = System.Globalization.CultureInfo.InvariantCulture; var eye = UnityEngine.Camera.main.transform.position; var at = new UnityEngine.Vector2(eye.x, eye.z);
 bool ok = WeatherAhead.FogIn(1, at, ${lead}f); double w0 = GameClock.World; var pace = Pace.Settings;
@@ -616,7 +616,7 @@ async function calm() {
     const placed = editor.text(await editor.evaluate(`${raft} var inv = System.Globalization.CultureInfo.InvariantCulture;
 var home = IslandPlan.Home(1); var outward = (home.DockHead - home.centre).normalized;
 var at2 = home.DockHead + outward * ${out}f; var at = new UnityEngine.Vector3(at2.x, raft.transform.position.y, at2.y);
-var toward = Sea.Instance.weather.windToward; var way = new UnityEngine.Vector3(toward.x, 0f, toward.y).normalized; var turned = UnityEngine.Quaternion.LookRotation(way, UnityEngine.Vector3.up);
+var toward = SeaInScene.Handed.InScene.weather.windToward; var way = new UnityEngine.Vector3(toward.x, 0f, toward.y).normalized; var turned = UnityEngine.Quaternion.LookRotation(way, UnityEngine.Vector3.up);
 raft.Anchor.Stow(); raft.Body.position = at; raft.Body.rotation = turned; raft.transform.SetPositionAndRotation(at, turned);
 if (raft.TryGetComponent(out NetBoat shared)) shared.Jump(at, turned);
 raft.Body.linearVelocity = UnityEngine.Vector3.zero; raft.Body.angularVelocity = UnityEngine.Vector3.zero;
@@ -631,8 +631,8 @@ return (ok ? "1" : "0") + " " + w0.ToString("0.000", inv) + " " + comes.ToString
     console.log(`the raft laid ${out} m off the dock's head at (${placed[4]}, ${placed[5]}), sail up, steered before the wind; at ${f(w0)} s of the world's clock the weather's start set to ${placed[6]} s; the whole game ${times} times as fast`);
     console.log(`the weather tool's forecast there: the wind dead from ${f(comes)} s (${f(comes - w0)} s on) to ${f(goes)} s (${f((goes - comes) / 60, 2)} min)`);
     const until = (Number.isFinite(goes) ? goes : comes + 480) + 180;
-    const rows = await sample(`${raft} var inv = System.Globalization.CultureInfo.InvariantCulture; var sky = Sky.Instance; var v = raft.Body.linearVelocity;
-return string.Join(" ", GameClock.World.ToString("0.000", inv), new UnityEngine.Vector2(v.x, v.z).magnitude.ToString("0.000", inv), sky.WindHere.magnitude.ToString("0.000", inv), Sea.Instance.weather.windStrength.ToString("0.000", inv), sky.CalmHere.ToString("0.000", inv), Sailor.Mine != null && Sailor.Mine.boat == raft ? "1" : "0");`, until, 200);
+    const rows = await sample(`${raft} var inv = System.Globalization.CultureInfo.InvariantCulture; var sky = SkyInScene.Handed.InScene; var v = raft.Body.linearVelocity;
+return string.Join(" ", GameClock.World.ToString("0.000", inv), new UnityEngine.Vector2(v.x, v.z).magnitude.ToString("0.000", inv), sky.WindHere.magnitude.ToString("0.000", inv), SeaInScene.Handed.InScene.weather.windStrength.ToString("0.000", inv), sky.CalmHere.ToString("0.000", inv), Sailor.Mine != null && Sailor.Mine.boat == raft ? "1" : "0");`, until, 200);
     const dies = crossed(rows, 4, 0.95, true), back = crossed(rows, 4, 0.95, false), still = crossed(rows, 2, 0.5, false);
     const at = (t) => rows.reduce((b, r) => (Math.abs(r[0] - t) < Math.abs(b[0] - t) ? r : b));
     console.log('  from the asking   speed (m/s)   wind (m/s)   wind level   calm');
@@ -645,7 +645,7 @@ return string.Join(" ", GameClock.World.ToString("0.000", inv), new UnityEngine.
   } finally { await stopPlay(); }
 }
 
-const breezeAtDock = `var inv = System.Globalization.CultureInfo.InvariantCulture; var home = IslandPlan.Home(1); var h = Sky.Instance.hour;
+const breezeAtDock = `var inv = System.Globalization.CultureInfo.InvariantCulture; var home = IslandPlan.Home(1); var h = SkyInScene.Handed.InScene.hour;
 var bz = LandAndSeaBreeze.At(1, home.DockHead, h, Pace.Settings);
 return "at the dock's head at " + h.ToString("0.00", inv) + " h, wind level " + WeatherCells.Strength(bz.breeze.magnitude).ToString("0.00", inv) + " (land breeze " + bz.land.ToString("0.00", inv) + ", sea breeze " + bz.sea.ToString("0.00", inv) + ")";`;
 

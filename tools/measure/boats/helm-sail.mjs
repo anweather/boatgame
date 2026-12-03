@@ -21,7 +21,7 @@ const homeWind = { ship: 0, canoe: 0, raft: 90 }[kind];
 const handsCamera = null;
 const openFrom = 3000, openClear = 3000;
 
-const pre = `var s = Sailor.Mine; var sea = Sea.Instance; var inv = System.Globalization.CultureInfo.InvariantCulture; var ship = (Boat)System.AppDomain.CurrentDomain.GetData("helm.boat"); var dom = System.AppDomain.CurrentDomain;`;
+const pre = `var s = Sailor.Mine; var sea = SeaInScene.Handed.InScene; var inv = System.Globalization.CultureInfo.InvariantCulture; var ship = (Boat)System.AppDomain.CurrentDomain.GetData("helm.boat"); var dom = System.AppDomain.CurrentDomain;`;
 const ev = async (code) => editor.text(await editor.evaluate(`${pre} ${code}`, { timeoutSeconds: 120 }));
 const gameSeconds = async (n) => { const t = Number(await ev('return GameClock.Time;')); await editor.until(`return GameClock.Time >= ${t + n}f;`, { seconds: n * 10 + 60, every: 200, what: `${n} s of play` }); };
 
@@ -64,7 +64,7 @@ const toHelm = async () => {
 const state = async () => {
   const r = (await ev(`var v = ship.Body.linearVelocity; v.y = 0f; var wd = sea.weather.Wind; var from = -new UnityEngine.Vector3(wd.x, 0f, wd.z).normalized; var fwd = UnityEngine.Vector3.ProjectOnPlane(ship.transform.forward, UnityEngine.Vector3.up).normalized;
 float set = 0f, sheet = 0f; for (int m = 0; m < ship.MastCount; m++) { set += ship.SailOf(m).set / ship.MastCount; sheet += ship.SailOf(m).sheet / ship.MastCount; }
-return string.Format(inv, "{0}|{1}|{2}|{3}|{4}|{5}|{6}|{7}|{8}|{9}|{10}", v.magnitude * 1.94384f, UnityEngine.Vector3.SignedAngle(from, fwd, UnityEngine.Vector3.up), set, sheet, ship.CrewRowing, ship.SailOrdered, ship.TiedTo != null, ship.Pegged, PegPlan.Heading(ship.transform.forward), s.boat == ship, s.AtTheOars || s.Holding[0] != null && s.Holding[0].grip == Grip.Rowing);`)).split('|');
+return string.Format(inv, "{0}|{1}|{2}|{3}|{4}|{5}|{6}|{7}|{8}|{9}|{10}", v.magnitude * 1.94384f, UnityEngine.Vector3.SignedAngle(from, fwd, UnityEngine.Vector3.up), set, sheet, ship.Helm.CrewRowing, ship.Helm.SailOrdered, ship.Afloat.TiedTo != null, ship.Helm.Pegged, PegPlan.Heading(ship.transform.forward), s.boat == ship, s.AtTheOars || s.Holding[0] != null && s.Holding[0].grip == Grip.Rowing);`)).split('|');
   return { knots: Number(r[0]), off: Number(r[1]), set: Number(r[2]), sheet: Number(r[3]), rowing: r[4] === 'True', order: Number(r[5]), tied: r[6] === 'True', pegged: r[7] === 'True', heading: Number(r[8]), aboard: r[9] === 'True', atOars: r[10] === 'True' };
 };
 const said = (x) => `${x.knots.toFixed(2)} kn, ${Math.abs(x.off).toFixed(0)} degrees off the wind, her sails set ${x.set.toFixed(2)} (sheets ${x.sheet.toFixed(0)} degrees, ${x.order}% wanted), ${x.rowing ? 'her crew rowing' : x.atOars ? 'rowed by the player' : 'not rowed'}`;
@@ -122,13 +122,13 @@ try {
   await editor.ready();
   await editor.stopPlay().catch(() => { });
   await editor.openScene();
-  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && OwnRafts.Instance != null && Islands.Instance.Ready && Sailor.Mine != null && Sky.Instance != null' });
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && OwnRafts.Instance != null && Islands.Instance.Ready && Sailor.Mine != null && SkyInScene.Handed.InScene != null' });
   const find = {
     ship: 'OwnRafts.Instance.LayShip(); var b = OwnRafts.Instance.ship;',
     canoe: 'var b = CanoeYard.Instance.LaunchNow();',
     raft: 'Boat b = null; foreach (var x in Every<Boat>.All) if (x.IsTheRaft) b = x;',
   }[kind];
-  const found = editor.text(await editor.evaluate(`Sky.Instance.SetHour(10f); Sky.Instance.driveSea = false; var w = Sea.Instance.weather; w.windStrength = 2f; w.gusts = 0f; Sea.Instance.weather = w; ${find} System.AppDomain.CurrentDomain.SetData("helm.boat", b); return b != null ? b.name : "none";`, { timeoutSeconds: 120 }));
+  const found = editor.text(await editor.evaluate(`SkyInScene.Handed.InScene.SetHour(10f); SkyInScene.Handed.InScene.driveSea = false; var w = SeaInScene.Handed.InScene.weather; w.windStrength = 2f; w.gusts = 0f; SeaInScene.Handed.InScene.weather = w; ${find} System.AppDomain.CurrentDomain.SetData("helm.boat", b); return b != null ? b.name : "none";`, { timeoutSeconds: 120 }));
   if (found.trim() === 'none') throw new Error(`no ${kind} to sail`);
   await gameSeconds(3);
   await ev('s.Board(ship); return 1;');
@@ -162,7 +162,7 @@ fm.StartCoroutine(Run()); return 1;`);
   await picture('1-at-the-wheel');
   const heldFrom = Number(await ev('dom.SetData("wheel.lever", 1f); return GameClock.Time.ToString(inv);'));
   await editor.until(`return GameClock.Time >= ${heldFrom + 0.6}f;`, { seconds: 60, every: 50, what: 'forward held' });
-  const [heldTo, wantedThen] = (await ev('return string.Format(inv, "{0}|{1}", GameClock.Time, ship.SailWanted);')).split('|').map(Number);
+  const [heldTo, wantedThen] = (await ev('return string.Format(inv, "{0}|{1}", GameClock.Time, ship.Helm.SailWanted);')).split('|').map(Number);
   const rate = wantedThen / (heldTo - heldFrom);
   await hold(1, 2.5);
   await gameSeconds(4);
@@ -180,8 +180,8 @@ fm.StartCoroutine(Run()); return 1;`);
 for (float r = ${openFrom}f; r <= ${openFrom * 4}f && float.IsNaN(found.x); r += 1000f) for (int k = 0; k < 24 && float.IsNaN(found.x); k++) { float a = k * 15f * UnityEngine.Mathf.Deg2Rad; var q = new UnityEngine.Vector2(dock.x + r * UnityEngine.Mathf.Sin(a), dock.z + r * UnityEngine.Mathf.Cos(a)); IslandPlan.Near(seed, q, ${openClear}f, near); if (near.Count == 0) found = q; }
 if (float.IsNaN(found.x)) return "none";
 var turned = UnityEngine.Quaternion.LookRotation(UnityEngine.Vector3.ProjectOnPlane(ship.transform.forward, UnityEngine.Vector3.up).normalized);
-ship.Stir(); ship.HeldBy = null; var floating = ship.Floating(sea, new UnityEngine.Vector3(found.x, 0f, found.y));
-Castaway.Instance.Place(ship, floating, ship.Level(sea, floating, turned)); ship.LayOnSeaAgain(); if (s.boat != ship) s.Board(ship); 
+ship.Afloat.Stir(); ship.Afloat.HeldBy = null; var floating = ship.Afloat.Floating(SeaInScene.Handed, new UnityEngine.Vector3(found.x, 0f, found.y));
+Castaway.Instance.Place(ship, floating, ship.Afloat.Level(SeaInScene.Handed, floating, turned)); ship.Afloat.LayOnSeaAgain(); if (s.boat != ship) s.Board(ship); 
 return (new UnityEngine.Vector2(ship.transform.position.x, ship.transform.position.z) - found).magnitude < 5f ? string.Format(inv, "{0:0},{1:0}", found.x, found.y) : "not moved";`)).trim();
   await gameSeconds(3);
   await ev('s.TestGrab(0, Grip.Tiller); return 1;');
@@ -231,7 +231,7 @@ return (new UnityEngine.Vector2(ship.transform.position.x, ship.transform.positi
   await gameSeconds(3);
   const atOarsSet = await state();
   console.log(`  to her oar place with her sail set: 3 s on her sails set ${atOarsSet.set.toFixed(2)} (${atOarsSet.order}% wanted)`);
-  await ev(`ship.Peg(false); ship.Stir(); var turned = UnityEngine.Quaternion.Euler(0f, ${outAt[2]}f + 180f, 0f); var floating = ship.Floating(sea, new UnityEngine.Vector3(${outAt[0]}f, 0f, ${outAt[1]}f)); Castaway.Instance.Place(ship, floating, ship.Level(sea, floating, turned)); ship.LayOnSeaAgain(); if (s.boat != ship) s.Board(ship); return 1;`);
+  await ev(`ship.Helm.Peg(false); ship.Afloat.Stir(); var turned = UnityEngine.Quaternion.Euler(0f, ${outAt[2]}f + 180f, 0f); var floating = ship.Afloat.Floating(SeaInScene.Handed, new UnityEngine.Vector3(${outAt[0]}f, 0f, ${outAt[1]}f)); Castaway.Instance.Place(ship, floating, ship.Afloat.Level(SeaInScene.Handed, floating, turned)); ship.Afloat.LayOnSeaAgain(); if (s.boat != ship) s.Board(ship); return 1;`);
   await gameSeconds(2);
   await ev(`var w = sea.weather; var outward = new UnityEngine.Vector2(${outAt[0] - home[0]}f, ${outAt[1] - home[1]}f).normalized; var r = ${homeWind}f * UnityEngine.Mathf.Deg2Rad; w.windToward = new UnityEngine.Vector2(outward.x * UnityEngine.Mathf.Cos(r) - outward.y * UnityEngine.Mathf.Sin(r), outward.x * UnityEngine.Mathf.Sin(r) + outward.y * UnityEngine.Mathf.Cos(r)); sea.weather = w; return 1;`);
   await toHelm();
@@ -267,7 +267,7 @@ return (new UnityEngine.Vector2(ship.transform.position.x, ship.transform.positi
   editor.fail(e);
   ok = false;
 } finally {
-  await editor.evaluate('System.AppDomain.CurrentDomain.SetData("wheel.run", false); System.AppDomain.CurrentDomain.SetData("wheel.to", null); System.AppDomain.CurrentDomain.SetData("wheel.alee", null); System.AppDomain.CurrentDomain.SetData("oars.stroke", null); UnityEngine.Time.captureFramerate = 0; Settings.Load(); if (Sky.Instance != null) Sky.Instance.driveSea = true; return 1;').catch(() => { });
+  await editor.evaluate('System.AppDomain.CurrentDomain.SetData("wheel.run", false); System.AppDomain.CurrentDomain.SetData("wheel.to", null); System.AppDomain.CurrentDomain.SetData("wheel.alee", null); System.AppDomain.CurrentDomain.SetData("oars.stroke", null); UnityEngine.Time.captureFramerate = 0; Settings.Load(); if (SkyInScene.Handed.InScene != null) SkyInScene.Handed.InScene.driveSea = true; return 1;').catch(() => { });
   await editor.stopPlay().catch(() => { });
   await editor.autoTick(false).catch(() => { });
 }

@@ -31,12 +31,12 @@ const check = (good, line) => { console.log(`${good ? 'ok  ' : 'NOT '} ${line}`)
 const sailsCode = `int dock = 0, aboard = 0, oldAboard = 0, any = 0; foreach (var x in things.All) { if (x == null || !x.IsSail) continue; any++; if (x.Kind == LooseKind.WovenSail && x.State == LooseState.Free && (x.transform.position - Village.Instance.DockHead).magnitude < 4f) dock++; if (x.State == LooseState.Aboard && x.On == raft) { if (x.Kind == LooseKind.OldSail) oldAboard++; else aboard++; } }`;
 const stateCode = `${sailsCode} var yard = raft.transform.Find("Look/Rig/Boom/Yard");
 return string.Format(inv, "rack {0} | loom {1} woven, cloth {2:0.00}, busy {3} | sails on the dock {4}, woven aboard {5}, old aboard {6}, in all {7} | the raft's sail {8} {9:0.0} m2, yard {10:0.00} m",
-  Loom.Racked(), loom.Woven, loom.ClothShare, loom.Busy, dock, aboard, oldAboard, any, raft.Cloth, raft.Sail.area, yard != null ? yard.localScale.y * 2f : -1f);`;
+  Loom.Racked(), loom.Woven, loom.ClothShare, loom.Busy, dock, aboard, oldAboard, any, raft.Rig.Cloth, raft.Sail.area, yard != null ? yard.localScale.y * 2f : -1f);`;
 const state = () => ev(stateCode);
 const field = (text, name) => { const m = text.match(new RegExp(`${name} ([-\\d.]+)`)); return m ? Number(m[1]) : NaN; };
 
 async function clear() {
-  await ev(`for (int i = things.All.Count - 1; i >= 0; i--) { var x = things.All[i]; if (x != null && (x.IsSail || x.Kind == LooseKind.Flax)) things.Remove(x); } raft.Fit(SailCloth.Own); loom.Load(GameClock.World, 0); return 1;`);
+  await ev(`for (int i = things.All.Count - 1; i >= 0; i--) { var x = things.All[i]; if (x != null && (x.IsSail || x.Kind == LooseKind.Flax)) things.Remove(x); } raft.Rig.Fit(SailCloth.Own); loom.Load(GameClock.World, 0); return 1;`);
   await settle();
 }
 
@@ -66,7 +66,7 @@ async function saveCheck(what, change) {
 
 async function picture(name) {
   if (!pictures) return;
-  await ev('Sky.Instance.SetHour(10f); return 1;');
+  await ev('SkyInScene.Handed.InScene.SetHour(10f); return 1;');
   await wait(1500);
   const file = path.join(path.resolve(pictures), `${name}.png`);
   if (!(await editor.capture(file))) console.log(`capture failed: ${name}`);
@@ -90,12 +90,12 @@ s.Board(raft, raft.transform.TransformPoint(new UnityEngine.Vector3(-0.4f, 0f, -
   await settle();
   const held = await ev(`return things.InHand(0) != null ? things.InHand(0).Kind.ToString() : "nothing";`);
   if (from === 'dock') await ev('s.Board(raft, raft.transform.TransformPoint(new UnityEngine.Vector3(-0.4f, 0f, -1.2f))); s.TestHands(true, false); return 1;');
-  await ev('s.TestLook(() => raft.MastFoot); s.TestHands(true, false); return 1;');
+  await ev('s.TestLook(() => raft.Rig.MastFoot); s.TestHands(true, false); return 1;');
   await settle();
   let ring = 'none';
   for (let tries = 0; tries < 20 && ring === 'none'; tries++) {
-    if (tries > 0) { await wait(500); await ev('s.TestLook(() => raft.MastFoot); s.TestHands(true, false); return 1;'); }
-    ring = await ev('return s.LooseAt.HasValue && s.LoosePuts ? string.Format(inv, "{0:0.00} m from the mast\'s foot", (s.LooseAt.Value - raft.MastFoot).magnitude) : "none";');
+    if (tries > 0) { await wait(500); await ev('s.TestLook(() => raft.Rig.MastFoot); s.TestHands(true, false); return 1;'); }
+    ring = await ev('return s.LooseAt.HasValue && s.LoosePuts ? string.Format(inv, "{0:0.00} m from the mast\'s foot", (s.LooseAt.Value - raft.Rig.MastFoot).magnitude) : "none";');
   }
   await ev('s.TestHands(false, false); return 1;');
   await settle(1200);
@@ -107,7 +107,7 @@ try {
   await take('loom.mjs');
   await editor.ready();
   if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 }); }
-  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sky.Instance != null && UnityEngine.Camera.main != null && Castaway.Instance != null && LooseThings.Instance != null && Loom.Instance != null' });
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && SkyInScene.Handed.InScene != null && UnityEngine.Camera.main != null && Castaway.Instance != null && LooseThings.Instance != null && Loom.Instance != null' });
   await editor.command('console clear');
   await editor.evaluate('Castaway.Instance.Begin(); return 1;');
   await editor.until('return Castaway.Instance.CanSkip;', { seconds: 120, what: 'the start ready on the beach' });
@@ -180,7 +180,7 @@ try {
     await ev('raft.Sail.set = 1f; var stand = Village.Instance.DockHead; var look = raft.transform.position + up * 1.8f; var to = look - stand; s.Strand(stand + up * 0.05f, UnityEngine.Mathf.Atan2(to.x, to.z) * UnityEngine.Mathf.Rad2Deg); s.TestLook(() => look); return 1;');
     await picture('raft-woven-sail');
   }
-  await saveCheck('with the woven sail fitted', 'raft.Fit(SailCloth.Own); return 1;');
+  await saveCheck('with the woven sail fitted', 'raft.Rig.Fit(SailCloth.Own); return 1;');
   const back = await takeAndFit('OldSail', 'deck');
   const ownAgain = await state();
   check(back.held === 'OldSail' && /sail Own 12\.0 m2/.test(ownAgain) && field(ownAgain, 'woven aboard') === 1 && Math.abs(field(ownAgain, 'yard') - field(own, 'yard')) < 0.01,
@@ -189,7 +189,7 @@ try {
     await ev('raft.Sail.set = 1f; var stand = Village.Instance.DockHead; var look = raft.transform.position + up * 1.8f; var to = look - stand; s.Strand(stand + up * 0.05f, UnityEngine.Mathf.Atan2(to.x, to.z) * UnityEngine.Mathf.Rad2Deg); s.TestLook(() => look); return 1;');
     await picture('raft-own-sail');
   }
-  await saveCheck('with the old sail back', 'raft.Fit(SailCloth.Woven); return 1;');
+  await saveCheck('with the old sail back', 'raft.Rig.Fit(SailCloth.Woven); return 1;');
   const r = await editor.command('console get', ['--level', 'error'], { timeoutSeconds: 60 });
   let entries = [];
   try { entries = JSON.parse(r.out).entries ?? []; } catch { }

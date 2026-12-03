@@ -106,7 +106,7 @@ public class NetRestTest : MonoBehaviour
         var at = Village.Instance.DockHead + way * 70f;
         at.y = 0.2f;
         var turn = Quaternion.LookRotation(new Vector3(way.z, 0f, -way.x), Vector3.up);
-        raft.MakeFast(null, 0f);
+        raft.Afloat.MakeFast(null, 0f);
         raft.Anchor.Stow();
         raft.Sail.set = 0f;
         raft.Body.position = at;

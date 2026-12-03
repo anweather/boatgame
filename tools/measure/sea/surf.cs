@@ -1,5 +1,5 @@
 // The surf drawn against the surf floated on (B06, D3), in Play mode with the view by the starting island (node tools/measure/sea/surf.mjs does it all): at twenty places in the island's surf, half where the waves have broken and half where they are standing up, the graphics card works out the drawn surface (SeaWaves.hlsl's SeaSurface, through Editor/SurfCheck.compute) and the CPU is asked for the water's height where each drawn point lands (Sea.Sample, what boats and swimmers float on), for a wind of 1 m waves and one of 3 m, blowing onshore at the beach where the raft is built; and how far out from that beach the waves stand up and break. The drawn and the floated-on must agree to 5 cm.
-var sea = Sea.Instance;
+var sea = SeaInScene.Handed.InScene;
 var islands = Islands.Instance;
 if (sea == null || islands == null || !UnityEngine.Application.isPlaying) return "start Play mode first";
 var cs = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.ComputeShader>("Assets/Boat/Editor/SurfCheck.compute");
@@ -10,7 +10,7 @@ if (!bed.present) return "the starting island is not built";
 var drawnRect = UnityEngine.Shader.GetGlobalVector("_SeaBedRect");
 if (UnityEngine.Mathf.Abs(drawnRect.x - bed.corner.x) > 0.01f || UnityEngine.Mathf.Abs(drawnRect.y - bed.corner.y) > 0.01f) return "the sea draws another island's bed: bring the view to the starting island";
 var r = new System.Text.StringBuilder();
-var sky = Sky.Instance;
+var sky = SkyInScene.Handed.InScene;
 bool drove = sky != null && sky.driveSea;
 if (sky != null) sky.driveSea = false;
 var past = sea.past;

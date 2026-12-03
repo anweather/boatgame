@@ -56,10 +56,10 @@ public class NetShipRowTest : MonoBehaviour
         lastAt = at;
         lastAtClock = GameClock.Now;
         var o = ship.Oars;
-        float stroke = ship.ShownStroke;
+        float stroke = ship.Rowing.ShownStroke;
         float sweep = ShipOars.Angle(stroke, o.port, out float lifted);
         Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET SHIPROW clock={0:0.0} {1} ship={2} alongside={3} speed={4:0.000} port={5:0.00} starboard={6:0.00} stroke={7:0.000} sweep={8:0.0} lifted={9:0.00}",
-            System.Math.Round(GameClock.Now * 2.0) / 2.0, host ? "host" : "joiner", ship.Stowed ? "stowed" : "laid", ship.Alongside ? 1 : 0, speed, o.port, o.starboard, stroke, sweep, lifted));
+            System.Math.Round(GameClock.Now * 2.0) / 2.0, host ? "host" : "joiner", ship.Stowed ? "stowed" : "laid", ship.Afloat.Alongside ? 1 : 0, speed, o.port, o.starboard, stroke, sweep, lifted));
     }
 
     void Host(Sailor s, Boat ship, OwnRafts berth)
@@ -73,7 +73,7 @@ public class NetShipRowTest : MonoBehaviour
                 Next(6f, "lays the ship alongside her pier and boards her");
                 break;
             case 1:
-                ship.MakeFast(null, 0f);
+                ship.Afloat.MakeFast(null, 0f);
                 Next(3f, "casts her off");
                 break;
             case 2:
@@ -96,7 +96,7 @@ public class NetShipRowTest : MonoBehaviour
     void Joiner(Sailor s, Boat ship)
     {
         if (ship.Stowed) return;
-        if (!joinerPlaced && ship.Alongside)
+        if (!joinerPlaced && ship.Afloat.Alongside)
         {
             joinerPlaced = true;
             s.Strand(ship.transform.TransformPoint(Watch), 0f);

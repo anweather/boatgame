@@ -53,7 +53,7 @@ try {
   await editor.ready();
   if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 }); }
   await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Village.Instance != null && Village.Instance.Huts.Count > 0 && Islands.Instance.Ready' });
-  await ev(`Sky.Instance.SetHour(${hour}f); var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.enabled = false; return 1;`);
+  await ev(`SkyInScene.Handed.InScene.SetHour(${hour}f); var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.enabled = false; return 1;`);
   const size = await ev('return string.Format(inv, "{0:0.00} across, wall {1:0.00}, eaves {2:0.00}, peak {3:0.00}, doorway {4:0.00} high", h.Across, h.wall, h.eaves, h.peak, HutPlan.DoorHigh);');
   console.log(`hut ${which}: ${size}`);
   const radius = Number(await ev('return h.r.ToString(inv);'));

@@ -176,19 +176,19 @@ public class SeaSound : MonoBehaviour
                 throttle = Mathf.Abs(near.Motor.throttle);
                 racing = near.Motor.InWater ? 0f : 1f;
             }
-            if (near.StruckAt > lastStruck)
+            if (near.Afloat.StruckAt > lastStruck)
             {
-                lastStruck = near.StruckAt;
-                Voices.Play("Landing", landing, null, Mathf.Clamp01(near.StruckBy / 4f) * close * volume * 0.8f, 0.55f);
+                lastStruck = near.Afloat.StruckAt;
+                Voices.Play("Landing", landing, null, Mathf.Clamp01(near.Afloat.StruckBy / 4f) * close * volume * 0.8f, 0.55f);
             }
-            if (near.Slam > 0.8f && GameClock.Time - lastLanding > 0.35f)
+            if (near.Afloat.Slam > 0.8f && GameClock.Time - lastLanding > 0.35f)
             {
                 lastLanding = GameClock.Time;
-                float pitch = Mathf.Clamp(1.3f - near.Slam * 0.08f, 0.7f, 1.3f) * Mathf.Clamp(1.4f - near.design.length / 14f, 0.5f, 1.2f);
-                Voices.Play("Landing", landing, null, Mathf.Clamp01(near.Slam / 4f) * close * volume * 0.6f, pitch);
+                float pitch = Mathf.Clamp(1.3f - near.Afloat.Slam * 0.08f, 0.7f, 1.3f) * Mathf.Clamp(1.4f - near.design.length / 14f, 0.5f, 1.2f);
+                Voices.Play("Landing", landing, null, Mathf.Clamp01(near.Afloat.Slam / 4f) * close * volume * 0.6f, pitch);
             }
         }
-        float strained = near != null && !near.MastBroken && near.Sail != null && near.Sail.area > 0f ? Mathf.InverseLerp(0.55f, 0.95f, near.MastStrain) : 0f;
+        float strained = near != null && !near.Rig.MastBroken && near.Sail != null && near.Sail.area > 0f ? Mathf.InverseLerp(0.55f, 0.95f, near.Rig.MastStrain) : 0f;
         Set(creak, Mathf.Max(strained, coming) * 0.5f * close, 0.9f + 0.2f * Mathf.Max(strained, coming), dt);
         Set(hull, Mathf.Clamp01(through / 9f) * 0.6f * close, 0.7f + through / 14f, dt);
         Set(motor, (throttle > 0.02f ? 0.25f + 0.45f * throttle : 0f) * close, 0.55f + 0.6f * throttle + 0.02f * through + 0.35f * racing * throttle, dt);

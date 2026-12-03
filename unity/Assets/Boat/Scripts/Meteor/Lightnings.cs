@@ -115,7 +115,7 @@ public class Lightnings : MonoBehaviour
             var foot = FootOf(bolt, boat);
             Show(bolt, foot, boat);
             if (!Shared.Together) continue;
-            ulong id = bolt.On == BoltOn.Mast && boat != null && boat.Shared != null ? boat.Shared.Id : bolt.On == BoltOn.Body ? (ulong)System.Math.Max(0, bolt.Id) : 0UL;
+            ulong id = bolt.On == BoltOn.Mast && boat != null && boat.Sharing.Shared != null ? boat.Sharing.Shared.Id : bolt.On == BoltOn.Body ? (ulong)System.Math.Max(0, bolt.Id) : 0UL;
             Shared.Send.Charm((int)CharmKind.Lightning, foot, new Vector3((float)g.cast.AimX, 0f, (float)g.cast.AimZ), g.cast.Tick, bolt.Code, id);
         }
     }

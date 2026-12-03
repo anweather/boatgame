@@ -212,7 +212,7 @@ public partial class Sailor
             Shoving = b.Root;
             ShoveForce = way * (ShovePush * Mathf.Clamp01(heading.magnitude));
             ShoveAt = hits[i].distance > 0f ? hits[i].point : b.transform.position;
-            if (!Shoving.remote) Shoving.Shove(this, ShoveForce, ShoveAt);
+            if (!Shoving.remote) Shoving.Afloat.Shove(this, ShoveForce, ShoveAt);
             return true;
         }
         return false;

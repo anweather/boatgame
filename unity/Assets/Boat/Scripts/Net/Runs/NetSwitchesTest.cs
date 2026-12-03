@@ -45,7 +45,7 @@ public class NetSwitchesTest : MonoBehaviour
             nextLog = System.Math.Floor(GameClock.Now * 2.0 + 1.0) / 2.0;
             var p = raft.transform.position;
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET SWITCHES clock={0:0.0} {1} hour={2:0.00} pegged={3} heading={4:0} holds={5:0} aboard={6} gong={7} storm={8} calm={9} raft=({10:0.0},{11:0.0})",
-                System.Math.Round(GameClock.Now * 2.0) / 2.0, host ? "host" : "joiner", theSky.Here ? theSky.Hour : -1f, raft.Pegged ? 1 : 0, PegPlan.Heading(raft.transform.forward), raft.PegHeading,
+                System.Math.Round(GameClock.Now * 2.0) / 2.0, host ? "host" : "joiner", theSky.Here ? theSky.Hour : -1f, raft.Helm.Pegged ? 1 : 0, PegPlan.Heading(raft.transform.forward), raft.Helm.PegHeading,
                 s.boat == raft ? 1 : 0, Heard(WorldSwitch.Kind.Gong), Heard(WorldSwitch.Kind.Storm), Heard(WorldSwitch.Kind.Calm), p.x, p.z));
         }
         if (host)
@@ -65,7 +65,7 @@ public class NetSwitchesTest : MonoBehaviour
         }
         else if (step == 1 && GameClock.Time > Pegs)
         {
-            raft.AskPeg();
+            raft.Sharing.AskPeg();
             Said("lashes the peg");
         }
         else if (step == 2 && GameClock.Time > Gong) Work(WorldSwitch.Kind.Gong, "strikes the gong");
@@ -73,7 +73,7 @@ public class NetSwitchesTest : MonoBehaviour
         else if (step == 4 && GameClock.Time > Calm) Work(WorldSwitch.Kind.Calm, "touches the calm stone");
         else if (step == 5 && GameClock.Time > LetsGo)
         {
-            raft.AskPeg();
+            raft.Sharing.AskPeg();
             Said("lets the peg go");
         }
     }
@@ -98,14 +98,14 @@ public class NetSwitchesTest : MonoBehaviour
         var at = Village.Instance.DockHead + way * 600f;
         at.y = 0.2f;
         var turn = Quaternion.LookRotation(way, Vector3.up);
-        raft.MakeFast(null, 0f);
+        raft.Afloat.MakeFast(null, 0f);
         raft.Anchor.Stow();
         raft.Sail.set = 0f;
         raft.Body.position = at;
         raft.Body.rotation = turn;
         raft.transform.SetPositionAndRotation(at, turn);
         raft.Body.linearVelocity = raft.Body.angularVelocity = Vector3.zero;
-        raft.LayOnSeaAgain();
+        raft.Afloat.LayOnSeaAgain();
         if (raft.TryGetComponent(out NetBoat shared)) shared.Jump(at, turn);
         Debug.Log("NET SWITCHES the host lays the raft 600 m off the village's dock, facing away, and comes aboard");
     }

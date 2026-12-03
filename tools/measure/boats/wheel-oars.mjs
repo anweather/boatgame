@@ -13,7 +13,7 @@ const pre = `var ship = OwnRafts.Instance.ship; var inv = ${inv};`;
 const ev = async (code) => editor.text(await editor.evaluate(`${pre} ${code}`));
 
 async function run(wheel) {
-  await ev(`ship.row = 0f; ship.MakeFast(null, 0f); var from = Castaway.CrossingFrom(Islands.Instance.seed); var to = Castaway.ForestOff(Islands.Instance.seed); var face = to - from; face.y = 0f; var at = new UnityEngine.Vector3(from.x, 0f, from.z) + face.normalized * 400f; var turn = UnityEngine.Quaternion.LookRotation(face); ship.Body.isKinematic = true; ship.Body.position = at; ship.Body.rotation = turn; ship.transform.SetPositionAndRotation(at, turn); ship.Body.linearVelocity = UnityEngine.Vector3.zero; ship.Body.angularVelocity = UnityEngine.Vector3.zero; return 1;`);
+  await ev(`ship.row = 0f; ship.Afloat.MakeFast(null, 0f); var from = Castaway.CrossingFrom(Islands.Instance.seed); var to = Castaway.ForestOff(Islands.Instance.seed); var face = to - from; face.y = 0f; var at = new UnityEngine.Vector3(from.x, 0f, from.z) + face.normalized * 400f; var turn = UnityEngine.Quaternion.LookRotation(face); ship.Body.isKinematic = true; ship.Body.position = at; ship.Body.rotation = turn; ship.transform.SetPositionAndRotation(at, turn); ship.Body.linearVelocity = UnityEngine.Vector3.zero; ship.Body.angularVelocity = UnityEngine.Vector3.zero; return 1;`);
   await editor.frames(10);
   await ev(`ship.Body.isKinematic = false; ship.Step.Rudder.set = ${wheel}f * Rudder.Most; ship.Step.Rudder.angle = ship.Step.Rudder.set; ship.row = 1f; return 1;`);
   const start = (await ev('var p = ship.transform.position; return string.Format(inv, "{0}|{1}|{2}|{3}", p.x, p.z, ship.transform.eulerAngles.y, GameClock.Time);')).split('|').map(Number);

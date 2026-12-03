@@ -66,7 +66,7 @@ try {
   await take('flax.mjs');
   await editor.ready();
   if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 }); }
-  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sky.Instance != null && UnityEngine.Camera.main != null && Castaway.Instance != null && LooseThings.Instance != null' });
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && SkyInScene.Handed.InScene != null && UnityEngine.Camera.main != null && Castaway.Instance != null && LooseThings.Instance != null' });
   await editor.evaluate('Castaway.Instance.Begin(); return 1;');
   await editor.until('return Castaway.Instance.CanSkip;', { seconds: 120, what: 'the start ready on the beach' });
   await editor.evaluate(`GameClock.SetMultiplier(${times}f); return 1;`);
@@ -131,7 +131,7 @@ s.Board(raft, one.transform.position); s.TestLook(() => one.transform.position);
   const floated = [];
   for (let k = 0; k < 6; k++) {
     await wait(2500);
-    floated.push(await ev(`var one = things.Find(${over}); var p = one.transform.position; return string.Format(inv, "{0}|{1:0.00}|{2:0.0}", one.State, p.y - Sea.Instance.HeightAt(p), (new UnityEngine.Vector2(p.x - raft.transform.position.x, p.z - raft.transform.position.z)).magnitude);`));
+    floated.push(await ev(`var one = things.Find(${over}); var p = one.transform.position; return string.Format(inv, "{0}|{1:0.00}|{2:0.0}", one.State, p.y - SeaInScene.Handed.InScene.HeightAt(p), (new UnityEngine.Vector2(p.x - raft.transform.position.x, p.z - raft.transform.position.z)).magnitude);`));
   }
   const rows = floated.map((f) => f.split('|'));
   const floats = rows.every((r) => r[0] === 'Free' && Math.abs(Number(r[1])) < 0.3);

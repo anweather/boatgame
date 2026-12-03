@@ -14,12 +14,12 @@ if (!['water', 'old', 'load-old'].includes(mode) || (mode !== 'water' && !file))
 
 const OldVersion = 17;
 const ConeMoves = 0.25;
-const pre = 'var inv = System.Globalization.CultureInfo.InvariantCulture; var o = OwnRafts.Instance; var sh = o.ship; var sea = Sea.Instance;';
+const pre = 'var inv = System.Globalization.CultureInfo.InvariantCulture; var o = OwnRafts.Instance; var sh = o.ship; var sea = SeaInScene.Handed.InScene;';
 const r = async (code) => editor.text(await editor.evaluate(`${pre} ${code}`));
 const gameSeconds = async (n) => { const t = Number(await r('return GameClock.Time;')); await editor.until(`return GameClock.Time >= ${t + n}f;`, { seconds: n * 20 + 120, every: 250, what: `${n} s of play` }); };
 const saved = path.join(editorSaves, 'save.json');
-const state = 'var a = sh.SeaAnchor; return string.Format(inv, "{0:0.00} m3 in her; the cone {1}, {2:0.0} m out at ({3:0.0}, {4:0.0}, {5:0.0}); she at ({6:0.0}, {7:0.0})", sh.Bilge.Water, sh.ConeOnLine ? "on the line" : "not on the line", a.Out, a.Cone.x, a.Cone.y, a.Cone.z, sh.transform.position.x, sh.transform.position.z);';
-const berth = 'var b = o.Pier.berth; var g = Gangway.Instance; float off = new UnityEngine.Vector2(sh.transform.position.x - b.at.x, sh.transform.position.z - b.at.y).magnitude; return string.Format(inv, "{0:0.00}|{1:0.00}|{2}", off, g != null ? (g.Head - g.Foot).magnitude : -1f, sh.Alongside ? "alongside" : "not alongside");';
+const state = 'var a = sh.SeaAnchor; return string.Format(inv, "{0:0.00} m3 in her; the cone {1}, {2:0.0} m out at ({3:0.0}, {4:0.0}, {5:0.0}); she at ({6:0.0}, {7:0.0})", sh.Bilge.Water, sh.Gear.ConeOnLine ? "on the line" : "not on the line", a.Out, a.Cone.x, a.Cone.y, a.Cone.z, sh.transform.position.x, sh.transform.position.z);';
+const berth = 'var b = o.Pier.berth; var g = Gangway.Instance; float off = new UnityEngine.Vector2(sh.transform.position.x - b.at.x, sh.transform.position.z - b.at.y).magnitude; return string.Format(inv, "{0:0.00}|{1:0.00}|{2}", off, g != null ? (g.Head - g.Foot).magnitude : -1f, sh.Afloat.Alongside ? "alongside" : "not alongside");';
 
 function oldText(text) {
   const lines = text.split('\n');
@@ -45,7 +45,7 @@ async function begin() {
 
 async function water() {
   await begin();
-  await r('sh.HeldBy = null; sh.ShowTie(null, 0f); var to = sh.transform.position + sh.transform.right * 120f; Castaway.Instance.Place(sh, to, sh.transform.rotation); sh.Stir(); return 1;');
+  await r('sh.Afloat.HeldBy = null; sh.Afloat.ShowTie(null, 0f); var to = sh.transform.position + sh.transform.right * 120f; Castaway.Instance.Place(sh, to, sh.transform.rotation); sh.Afloat.Stir(); return 1;');
   await gameSeconds(2);
   await r('sh.Bilge.Pour(20f); var a = sh.SeaAnchor; var stem = sh.transform.TransformPoint(a.stem); var f = sh.transform.forward; f.y = 0f; var cone = stem + f.normalized * a.line * 0.9f; cone.y = sea.HeightAt(cone) - SeaAnchor.Hang; sh.Step.ConeOnLine = true; a.Restore(cone, a.line); return 1;');
   await gameSeconds(1);
@@ -53,11 +53,11 @@ async function water() {
   console.log(`before the save: ${before}`);
   await r('UnityEngine.Object.FindFirstObjectByType<PauseMenu>().SaveNow(); return 1;');
   await gameSeconds(1);
-  await r('sh.Bilge.Empty(); sh.TakeInAnchors(); var to = sh.transform.position + sh.transform.right * 150f; Castaway.Instance.Place(sh, to, sh.transform.rotation); return 1;');
+  await r('sh.Bilge.Empty(); sh.Gear.TakeInAnchors(); var to = sh.transform.position + sh.transform.right * 150f; Castaway.Instance.Place(sh, to, sh.transform.rotation); return 1;');
   await gameSeconds(1);
   console.log(`emptied, taken in and moved: ${await r(state)}`);
   await r('UnityEngine.Object.FindFirstObjectByType<PauseMenu>().LoadNow(); return 1;');
-  await editor.until('return OwnRafts.Instance.ship.ConeOnLine || OwnRafts.Instance.ship.Bilge.Water > 0.01f;', { seconds: 60, every: 50, what: 'the load' }).catch(() => { });
+  await editor.until('return OwnRafts.Instance.ship.Gear.ConeOnLine || OwnRafts.Instance.ship.Bilge.Water > 0.01f;', { seconds: 60, every: 50, what: 'the load' }).catch(() => { });
   const after = await r(state);
   console.log(`after the load: ${after}`);
   const nums = (s) => (s.match(/-?\d+\.\d+/g) ?? []).map(Number);
@@ -71,7 +71,7 @@ async function old() {
   await begin();
   const at = await r(`var plan = IslandPlan.Home(Village.Instance.seed); var m = OwnRaftPlan.ShipMooring(plan.dockFrom, plan.villageWay, plan.dockLength, sh.design.length, sh.design.beam, ShipPlan.Draft, p => Islands.Instance.HeightAt(p), sea.level);
 var to = new UnityEngine.Vector3(m.at.x, sea.level, m.at.y); var turned = UnityEngine.Quaternion.LookRotation(new UnityEngine.Vector3(m.facing.x, 0f, m.facing.y), UnityEngine.Vector3.up);
-Castaway.Instance.Place(sh, to, turned); sh.ShowTie(o.ShipMooring, OwnRaftPlan.ShipRope); sh.HeldBy = o.ShipMooring; sh.Settle(); return string.Format(inv, "({0:0.0}, {1:0.0}), the pile at ({2:0.0}, {3:0.0})", m.at.x, m.at.y, m.post.x, m.post.y);`);
+Castaway.Instance.Place(sh, to, turned); sh.Afloat.ShowTie(o.ShipMooring, OwnRaftPlan.ShipRope); sh.Afloat.HeldBy = o.ShipMooring; sh.Afloat.Settle(); return string.Format(inv, "({0:0.0}, {1:0.0}), the pile at ({2:0.0}, {3:0.0})", m.at.x, m.at.y, m.post.x, m.post.y);`);
   await gameSeconds(1);
   await r('UnityEngine.Object.FindFirstObjectByType<PauseMenu>().SaveNow(); return 1;');
   await gameSeconds(1);

@@ -27,7 +27,7 @@ if (place == "reef") { float best = -99f; for (float r = 150f; r < 240f; r += 0.
 else for (float r = 400f; r > 0f; r -= 0.25f) if (Islands.Instance.HeightAt(c + dir * r) > (laid ? -high : -0.1f)) { shore = r; break; }
 var inward = new UnityEngine.Vector3(-dir.x, 0f, -dir.y);
 var at2 = c + dir * (laid ? shore : shore + 25f);
-var pos = raft.Floating(Sea.Instance, new UnityEngine.Vector3(at2.x, 0f, at2.y));
+var pos = raft.Afloat.Floating(SeaInScene.Handed, new UnityEngine.Vector3(at2.x, 0f, at2.y));
 if (laid) pos.y = UnityEngine.Mathf.Max(pos.y, Islands.Instance.HeightAt(at2) + raft.design.depth + 0.1f);
 var rot = UnityEngine.Quaternion.LookRotation(inward);
 raft.Body.position = pos; raft.transform.position = pos; raft.Body.rotation = rot; raft.transform.rotation = rot;
@@ -44,20 +44,20 @@ void Next(int to) { phase = to; phaseAt = GameClock.Time; }
 f = () => { if (!UnityEngine.Application.isPlaying) { UnityEditor.EditorApplication.update -= f; return; } if (GameClock.Now == last) return; last = GameClock.Now;
   float t = GameClock.Time; var v = raft.Body.linearVelocity; float sp = new UnityEngine.Vector2(v.x, v.z).magnitude;
   if (phase == 0) {
-    if (sp < 0.15f && raft.Aground) { if (stuckSince < 0f) stuckSince = t; } else stuckSince = -1f;
+    if (sp < 0.15f && raft.Afloat.Aground) { if (stuckSince < 0f) stuckSince = t; } else stuckSince = -1f;
     if ((laid && t - t0 > 4f) || (stuckSince > 0f && t - stuckSince > 3f) || t - t0 > 40f) {
       stuckAt = raft.Body.position; var sxz = new UnityEngine.Vector2(stuckAt.x, stuckAt.z);
-      result[0] = raft.Aground ? 1f : 0f; result[1] = Sea.Instance.HeightAt(stuckAt) - Islands.Instance.HeightAt(sxz); result[2] = UnityEngine.Vector3.Dot(new UnityEngine.Vector3(stuckAt.x - pos.x, 0f, stuckAt.z - pos.z), inward);
+      result[0] = raft.Afloat.Aground ? 1f : 0f; result[1] = SeaInScene.Handed.InScene.HeightAt(stuckAt) - Islands.Instance.HeightAt(sxz); result[2] = UnityEngine.Vector3.Dot(new UnityEngine.Vector3(stuckAt.x - pos.x, 0f, stuckAt.z - pos.z), inward);
       raft.row = -1f; Next(1); } }
   else if (phase == 1) {
-    if (Back() > 3f && !raft.Aground) { result[3] = t - phaseAt; raft.row = 0f; Next(3); }
+    if (Back() > 3f && !raft.Afloat.Aground) { result[3] = t - phaseAt; raft.row = 0f; Next(3); }
     else if (t - phaseAt > ${rowFor}f) { result[4] = Back(); raft.row = 0f;
       var bow = raft.Body.position + inward * (raft.design.length * 0.5f + 0.55f); bow.y = Islands.Instance.HeightAt(new UnityEngine.Vector2(bow.x, bow.z));
       if (Sailor.Mine != null) { Sailor.Mine.Strand(bow, UnityEngine.Quaternion.LookRotation(-inward).eulerAngles.y); Sailor.Mine.TestClose(false); Sailor.Mine.TestMove(new UnityEngine.Vector2(0f, 1f)); }
       Next(2); } }
   else if (phase == 2) {
     result[8] += 1f; if (Sailor.Mine != null && Sailor.Mine.Shoving == raft) result[7] += 1f;
-    if (Back() > 3f && !raft.Aground) { result[5] = t - phaseAt; if (Sailor.Mine != null) Sailor.Mine.TestMove(UnityEngine.Vector2.zero); Next(3); }
+    if (Back() > 3f && !raft.Afloat.Aground) { result[5] = t - phaseAt; if (Sailor.Mine != null) Sailor.Mine.TestMove(UnityEngine.Vector2.zero); Next(3); }
     else if (t - phaseAt > ${pushFor}f) { result[6] = Back(); if (Sailor.Mine != null) Sailor.Mine.TestMove(UnityEngine.Vector2.zero); Next(3); } }
   else { UnityEditor.EditorApplication.update -= f; System.AppDomain.CurrentDomain.SetData("aground.done", 1); } };
 System.AppDomain.CurrentDomain.SetData("aground.done", 0);
@@ -78,7 +78,7 @@ async function one(place) {
 try {
   await take('aground.mjs');
   await editor.ready();
-  if (!(await editor.playing())) await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sky.Instance != null && UnityEngine.Camera.main != null && Castaway.Instance != null' });
+  if (!(await editor.playing())) await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && SkyInScene.Handed.InScene != null && UnityEngine.Camera.main != null && Castaway.Instance != null' });
   for (const p of places.length ? places : ['home', 'wreck', 'reef']) await one(p);
   await editor.evaluate('foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.IsTheRaft) b.row = 0f; return 1;');
   await editor.stopPlay();

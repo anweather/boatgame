@@ -15,7 +15,7 @@ const pictures = flag('--pictures', null);
 const verbose = args.includes('--verbose');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const pre = `var s = Sailor.Mine; var things = LooseThings.Instance; var v = Village.Instance; var y = CanoeYard.Instance; var inv = System.Globalization.CultureInfo.InvariantCulture; var up = UnityEngine.Vector3.up; var sea = Sea.Instance; var home = IslandPlan.Home(v.seed);
+const pre = `var s = Sailor.Mine; var things = LooseThings.Instance; var v = Village.Instance; var y = CanoeYard.Instance; var inv = System.Globalization.CultureInfo.InvariantCulture; var up = UnityEngine.Vector3.up; var sea = SeaInScene.Handed.InScene; var home = IslandPlan.Home(v.seed);
 Boat Canoe() { foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.name == CanoeYard.CanoeName) return b; return null; }
 UnityEngine.Vector3 Ground(UnityEngine.Vector3 p) { p.y = home.Height(new UnityEngine.Vector2(p.x, p.z)); return p; }
 double Hour() => Pace.Settings.DaySeconds / 24.0;`;
@@ -62,7 +62,7 @@ try {
   await editor.until('return Castaway.Instance.CanSkip;', { seconds: 120, what: 'the skip points ready' });
   await ev('Castaway.Instance.SkipToVillage(); return 1;');
   await wait(4000);
-  await ev('Sky.Instance.SetHour(10f); return 1;');
+  await ev('SkyInScene.Handed.InScene.SetHour(10f); return 1;');
 
   const begin = await state();
   check(/^Waiting 0\.00 timber 0 resin 0 canoe stowed/.test(begin), `the yard by the dock waits empty, the canoe not yet made: ${begin} (the yard at ${await ev('return y.transform.position.ToString();')})`);
@@ -116,11 +116,11 @@ try {
   check(/^Launched .* canoe afloat/.test(launched), `2 hours of sealing on, the canoe launched off the yard: ${launched}; ${afloat}`);
   await picture('7-launched');
 
-  await ev('var c = Canoe(); s.Board(c, c.transform.position); Sky.Instance.driveSea = false; var w = sea.weather; w.windStrength = 2f; var side = UnityEngine.Vector3.Cross(up, y.Way); w.windToward = new UnityEngine.Vector2(side.x, side.z); sea.weather = w; c.Sail.set = 1f; var a = c.gameObject.AddComponent<Autopilot>(); a.offWind = 100f; return 1;');
+  await ev('var c = Canoe(); s.Board(c, c.transform.position); SkyInScene.Handed.InScene.driveSea = false; var w = sea.weather; w.windStrength = 2f; var side = UnityEngine.Vector3.Cross(up, y.Way); w.windToward = new UnityEngine.Vector2(side.x, side.z); sea.weather = w; c.Sail.set = 1f; var a = c.gameObject.AddComponent<Autopilot>(); a.offWind = 100f; return 1;');
   await wait(1500);
   await ev('s.TestLook(() => null); s.TestRest(); return 1;');
   await wait(3000);
-  console.log(`     (4 s after boarding: ${await ev('return string.Format(inv, "on {0}, swimming {1}, at {2}, the canoe at {3}, its sail {4:0.00}, mast broken {5}", s.boat != null ? s.boat.name : "nothing", s.Swimming, s.transform.position, Canoe().transform.position, Canoe().Sail.set, Canoe().MastBroken);')})`);
+  console.log(`     (4 s after boarding: ${await ev('return string.Format(inv, "on {0}, swimming {1}, at {2}, the canoe at {3}, its sail {4:0.00}, mast broken {5}", s.boat != null ? s.boat.name : "nothing", s.Swimming, s.transform.position, Canoe().transform.position, Canoe().Sail.set, Canoe().Rig.MastBroken);')})`);
   const from = (await ev('var p = Canoe().transform.position; return string.Format(inv, "{0} {1}", p.x, p.z);')).split(' ').map(Number);
   const w0 = Number(await ev('return GameClock.World.ToString(inv);'));
   let tilt = 0;

@@ -24,7 +24,7 @@ let filming = false;
 const framesDir = filmTo ? path.resolve(filmTo, 'frames') : null;
 const picture = async (name) => { if (filmTo) await editor.capture(path.join(path.resolve(filmTo), `${name}.png`)); };
 
-const berth = () => ev('var b = o.AtBerth(); if (b == null) return "none"; int i = o.IndexOf(b); return string.Format(inv, "{0} at ({1:0.0}, {2:0.0}) tied to post {3}, owner {4}, rung {5} flat {6}", b.name, b.transform.position.x, b.transform.position.z, b.TiedTo != null ? b.TiedTo.Index : -1, i >= 0 ? (o.Book.OwnerOf(i) ?? "none") : "-", bell.Rung, bell.Flat);');
+const berth = () => ev('var b = o.AtBerth(); if (b == null) return "none"; int i = o.IndexOf(b); return string.Format(inv, "{0} at ({1:0.0}, {2:0.0}) tied to post {3}, owner {4}, rung {5} flat {6}", b.name, b.transform.position.x, b.transform.position.z, b.Afloat.TiedTo != null ? b.Afloat.TiedTo.Index : -1, i >= 0 ? (o.Book.OwnerOf(i) ?? "none") : "-", bell.Rung, bell.Flat);');
 const counts = async () => (await ev('return bell.Rung + " " + bell.Flat;')).split(' ').map(Number);
 
 async function strike() {
@@ -43,9 +43,9 @@ try {
   await editor.ready();
   await editor.stopPlay().catch(() => { });
   await editor.openScene();
-  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sky.Instance != null && UnityEngine.Camera.main != null && Sailor.Mine != null && OwnRafts.Instance != null && DockBell.Instance != null && Village.Instance != null' });
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && SkyInScene.Handed.InScene != null && UnityEngine.Camera.main != null && Sailor.Mine != null && OwnRafts.Instance != null && DockBell.Instance != null && Village.Instance != null' });
   await editor.command('console clear');
-  await ev('Sky.Instance.SetHour(10f); return 1;');
+  await ev('SkyInScene.Handed.InScene.SetHour(10f); return 1;');
   check(await berth() === 'none', `at the start nothing lies at the berth (${await berth()}); spares stowed: ${await ev('int n = 0; foreach (var r in o.rafts) if (r.Stowed) n++; return n + " of " + o.rafts.Length;')}`);
   if (filmTo) {
     rmSync(framesDir, { recursive: true, force: true });
@@ -71,7 +71,7 @@ fm.StartCoroutine(Run()); return 1;`);
 
   await ev('var b = o.AtBerth(); s.TestLook(() => null); s.Board(b); return 1;');
   await gameSeconds(1.5);
-  await ev('var b = s.boat; b.MakeFast(null, 0f); return 1;');
+  await ev('var b = s.boat; b.Afloat.MakeFast(null, 0f); return 1;');
   await gameSeconds(1.5);
   const whose = await ev('var b = s.boat; return b.name + " owner " + (o.Book.OwnerOf(o.IndexOf(b)) ?? "none");');
   check(/owner (?!none)/.test(whose), `boarded and cast off: ${whose}`);

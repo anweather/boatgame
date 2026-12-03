@@ -64,15 +64,15 @@ public class NetSaveBoatsTest : MonoBehaviour
                 var home = IslandPlan.Home(Village.Instance.seed);
                 var way = new Vector3(home.villageWay.x, 0f, home.villageWay.y).normalized;
                 var at = Village.Instance.DockHead + way * CanoeOut;
-                at = canoe.Floating(theSea, new Vector3(at.x, theSea.Level, at.z));
+                at = canoe.Afloat.Floating(theSea, new Vector3(at.x, theSea.Level, at.z));
                 cast.Place(canoe.Root, at, Quaternion.LookRotation(way, Vector3.up));
                 s.Board(canoe);
                 OwnRafts.Instance.LayShip();
                 if (own != null)
                 {
                     OwnRafts.Instance.Lay(own, Village.Instance.DockHead + Vector3.Cross(Vector3.up, way) * 25f + way * 10f, Quaternion.LookRotation(way, Vector3.up));
-                    own.Fit(SailCloth.Woven);
-                    own.ShowMast(true);
+                    own.Rig.Fit(SailCloth.Woven);
+                    own.Sharing.ShowMast(true);
                     own.Anchor.Restore(own.transform.position + way * 4f + Vector3.down * 3f, 6f, true);
                 }
                 Next(6f, "lays the canoe 500 m out and boards her, lays the ship and the own raft with the woven sail, her mast broken and her anchor down");
@@ -90,7 +90,7 @@ public class NetSaveBoatsTest : MonoBehaviour
                 break;
             case 3:
                 if (canoe != null) cast.Place(canoe.Root, canoe.Root.transform.position + canoe.transform.right * 200f, canoe.Root.transform.rotation);
-                if (own != null) { own.Fit(SailCloth.Own); own.ShowMast(false); own.Anchor.Stow(); }
+                if (own != null) { own.Rig.Fit(SailCloth.Own); own.Sharing.ShowMast(false); own.Anchor.Stow(); }
                 cast.SkipToSea();
                 Next(8f, "moves the canoe 200 m, takes the own raft's sail, mast and anchor back and jumps to the open sea");
                 break;
@@ -140,7 +140,7 @@ public class NetSaveBoatsTest : MonoBehaviour
         var s = Sailor.Mine;
         Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET BOATS {0}:{1}, the host {2}, the joiner {3}; the own raft {4}, her mast {5}, her anchor {6:0.0} m out; things aboard the canoe {7}, the ship {8}",
             when, At(canoe), s.boat == canoe && canoe != null ? "aboard her" : "not aboard her", crew > 0 ? "aboard her" : "not aboard her",
-            own != null ? own.Cloth.ToString() : "none", own != null && own.MastBroken ? "broken" : "whole", own != null ? own.Anchor.Out : 0f, ThingsAboard(canoe), ThingsAboard(ship)));
+            own != null ? own.Rig.Cloth.ToString() : "none", own != null && own.Rig.MastBroken ? "broken" : "whole", own != null ? own.Anchor.Out : 0f, ThingsAboard(canoe), ThingsAboard(ship)));
     }
 
     void Next(float seconds, string what)

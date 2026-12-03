@@ -13,7 +13,7 @@ const seconds = flag('--seconds', 40);
 const astern = flag('--astern', 0);
 const r = async (code) => editor.text(await editor.evaluate(code));
 
-const canoe = `var inv = System.Globalization.CultureInfo.InvariantCulture; var canoe = CanoeYard.Instance.LaunchNow(); var body = canoe.Body; var sea = Sea.Instance; var s = Sailor.Mine;`;
+const canoe = `var inv = System.Globalization.CultureInfo.InvariantCulture; var canoe = CanoeYard.Instance.LaunchNow(); var body = canoe.Body; var sea = SeaInScene.Handed.InScene; var s = Sailor.Mine;`;
 const meter = `${canoe}
 var acc = new double[8]; acc[7] = -1; float begun = GameClock.Time; System.AppDomain.CurrentDomain.SetData("roll.acc", acc);
 var old = (UnityEngine.Events.UnityAction)System.AppDomain.CurrentDomain.GetData("roll.hook"); if (old != null) UnityEngine.Application.onBeforeRender -= old;
@@ -28,14 +28,14 @@ const said = `var w = sea.weather; return string.Format(inv, "the swell {0:0.00}
 
 async function aboard() {
   await r(`${canoe} var raft = Castaway.Instance; Boat theRaft = null; foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.IsTheRaft && !b.Stowed) theRaft = b;
-var at = theRaft.transform.position + UnityEngine.Vector3.right * 40f; at = canoe.Floating(sea, at); Castaway.Instance.Place(canoe, at, UnityEngine.Quaternion.identity);
+var at = theRaft.transform.position + UnityEngine.Vector3.right * 40f; at = canoe.Afloat.Floating(SeaInScene.Handed, at); Castaway.Instance.Place(canoe, at, UnityEngine.Quaternion.identity);
 canoe.row = 0f; canoe.Sail.set = 0f; canoe.Bilge.Empty(); return 1;`);
   await editor.seconds(1);
   await r(`${canoe} s.Board(canoe, canoe.transform.TransformPoint(new UnityEngine.Vector3(0f, 0.2f, -canoe.design.length * 0.25f))); s.TestLook(() => null); return 1;`);
   await editor.seconds(1.5);
   await r('Sailor.Mine.TestRest(); return 1;');
   await editor.seconds(2);
-  return r(`${canoe} return string.Format(inv, "aboard {0}, {1}, the outrigger lashed {2}", s.boat == canoe, s.Pose, canoe.Lashed.Count);`);
+  return r(`${canoe} return string.Format(inv, "aboard {0}, {1}, the outrigger lashed {2}", s.boat == canoe, s.Pose, canoe.Lashing.Lashed.Count);`);
 }
 
 async function hold(turn) {
@@ -48,16 +48,16 @@ try {
   await editor.ready();
   if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 }); }
   await editor.openScene();
-  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sky.Instance != null && Castaway.Instance != null && CanoeYard.Instance != null' });
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && SkyInScene.Handed.InScene != null && Castaway.Instance != null && CanoeYard.Instance != null' });
   await r('if (!Castaway.Instance.CanSkip) Castaway.Instance.Begin(); return 1;');
   await editor.until('return Castaway.Instance.CanSkip;', { seconds: 60, what: 'the skip points open' });
   await r(`var m = UnityEngine.Object.FindFirstObjectByType<FrameMeter>(); if (m != null) m.show = false; var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.enabled = false; return 1;`);
   if (astern > 0) {
     let overs = 0;
     for (let k = 0; k < astern; k++) {
-      await r('Castaway.Instance.SkipToSea(); Sky.Instance.SetHour(10f); return 1;');
+      await r('Castaway.Instance.SkipToSea(); SkyInScene.Handed.InScene.SetHour(10f); return 1;');
       await editor.seconds(2);
-      await r(`${canoe} Sky.Instance.driveSea = false; var w = sea.weather; w.windStrength = 2.5f; w.gusts = 0f; w.windToward = new UnityEngine.Vector2(0f, 1f); sea.weather = w; return 1;`);
+      await r(`${canoe} SkyInScene.Handed.InScene.driveSea = false; var w = sea.weather; w.windStrength = 2.5f; w.gusts = 0f; w.windToward = new UnityEngine.Vector2(0f, 1f); sea.weather = w; return 1;`);
       const on = await aboard();
       await editor.seconds(5);
       await hold(180);
@@ -73,9 +73,9 @@ try {
     console.log(`held astern at level 2.5, nobody bailing: over within ${seconds} s in ${overs} of ${astern}`);
   }
   for (const wind of astern > 0 ? [] : [0, 2.5]) {
-    await r('Castaway.Instance.SkipToSea(); Sky.Instance.SetHour(10f); return 1;');
+    await r('Castaway.Instance.SkipToSea(); SkyInScene.Handed.InScene.SetHour(10f); return 1;');
     await editor.seconds(2);
-    await r(`${canoe} Sky.Instance.driveSea = false; var w = sea.weather; w.windStrength = ${wind}f; w.gusts = 0f; w.windToward = new UnityEngine.Vector2(0f, 1f); sea.weather = w; return 1;`);
+    await r(`${canoe} SkyInScene.Handed.InScene.driveSea = false; var w = sea.weather; w.windStrength = ${wind}f; w.gusts = 0f; w.windToward = new UnityEngine.Vector2(0f, 1f); sea.weather = w; return 1;`);
     console.log(`B202 the village canoe in play, seated, held at each heading, ${wind > 0 ? `the wind's waves at level ${wind.toFixed(1)}` : "the wind's waves stilled"}: ${await r(`${canoe} ${said}`)}; ${await aboard()}`);
     await editor.seconds(15);
     for (const [name, turn] of [['ahead', 0], ['on the bow', 45], ['abeam', 90], ['on the quarter', 135], ['astern', 180]]) {

@@ -22,7 +22,7 @@ try {
   await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Castaway.Instance != null && Islands.Instance != null' });
   await r('if (!Castaway.Instance.CanSkip) Castaway.Instance.Begin(); return 1;');
   await editor.until('return Castaway.Instance.CanSkip;', { seconds: 60, what: 'the skip points open' });
-  await r(`SolidTrunks.On = ${!before}; Sky.Instance.SetHour(12f); return 1;`);
+  await r(`SolidTrunks.On = ${!before}; SkyInScene.Handed.InScene.SetHour(12f); return 1;`);
   let where = '';
   for (const kind of kinds) {
     const place = forestKinds.has(kind) ? 'forest' : 'home';

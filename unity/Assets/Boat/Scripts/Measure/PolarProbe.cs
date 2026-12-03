@@ -46,13 +46,13 @@ public class PolarProbe : MonoBehaviour
             var at = new Vector3(-2500f + i * 80f, 0f, -2000f);
             var heading = Quaternion.LookRotation(Quaternion.Euler(0f, Angles[i], 0f) * from, Vector3.up);
             var b = Make(design, template, at, heading, $"{design.name} at {Angles[i]}");
-            if (woven) b.Fit(SailCloth.Woven);
+            if (woven) b.Rig.Fit(SailCloth.Woven);
             if (pair > 0)
             {
                 var mate = outrigger
                     ? Make(BoatDesign.Float, template, at + heading * Vector3.left * 2.1f, heading, $"Float at {Angles[i]}")
                     : Make(design, template, at + heading * Vector3.right * (design.beam + 1.6f), heading, $"{design.name} at {Angles[i]}, lashed");
-                for (int k = 0; k < pair; k++) Boat.Lash(b, mate);
+                for (int k = 0; k < pair; k++) BoatLashing.Lash(b, mate);
                 if (!outrigger)
                 {
                     mate.SetSails(sail);
@@ -120,9 +120,9 @@ public class PolarProbe : MonoBehaviour
                 foreach (var c in b.Craft)
                 {
                     water[i] = Mathf.Max(water[i], c.Bilge.Fill);
-                    mast[i] = Mathf.Max(mast[i], c.MastStrain);
+                    mast[i] = Mathf.Max(mast[i], c.Rig.MastStrain);
                 }
-                foreach (var bm in b.Beams) beam[i] = Mathf.Max(beam[i], bm.Strain);
+                foreach (var bm in b.Lashing.Beams) beam[i] = Mathf.Max(beam[i], bm.Strain);
             }
             n++;
             yield return null;
@@ -140,13 +140,13 @@ public class PolarProbe : MonoBehaviour
         GameClock.SetMultiplier(oldScale);
 
         var r = new StringBuilder();
-        r.Append($"{(outrigger ? $"{design.name} with an outrigger to port" : pair > 0 ? $"Two of the {design.name} lashed with {pair} beam{(pair > 1 ? "s" : "")}" : design.name)}{(sea.flat ? " (flat water)" : "")}{(woven ? $", the woven sail ({design.sailArea * Boat.WovenSailShare:0} m2)" : "")}{(tow ? $", towing a timber log ({Haul.TimberLength:0} m, {Haul.TimberMass:0} kg)" : "")}, wind {sea.weather.WindSpeed:0} m/s (strength {sea.weather.windStrength:0}), sea {sea.Waves.SignificantHeight:0.0} m, rowing {rowing:0.0}, sail {(sail > 0.99f ? "full" : sail > 0.01f ? "reefed" : "furled")}{(masts > 0 ? $" on {masts} of its masts" : "")}\n");
+        r.Append($"{(outrigger ? $"{design.name} with an outrigger to port" : pair > 0 ? $"Two of the {design.name} lashed with {pair} beam{(pair > 1 ? "s" : "")}" : design.name)}{(sea.flat ? " (flat water)" : "")}{(woven ? $", the woven sail ({design.sailArea * BoatDesign.WovenSailShare:0} m2)" : "")}{(tow ? $", towing a timber log ({Haul.TimberLength:0} m, {Haul.TimberMass:0} kg)" : "")}, wind {sea.weather.WindSpeed:0} m/s (strength {sea.weather.windStrength:0}), sea {sea.Waves.SignificantHeight:0.0} m, rowing {rowing:0.0}, sail {(sail > 0.99f ? "full" : sail > 0.01f ? "reefed" : "furled")}{(masts > 0 ? $" on {masts} of its masts" : "")}\n");
         r.Append("off wind | knots | heel | leeway | upwind kn | off course | most water | mast strain | beam strain" + (free ? $" | heading drift over {seconds:0} s, the helm left centred" : "") + "\n");
         for (int i = 0; i < boats.Count; i++)
         {
             float kn = speed[i] / n * 1.94384f;
             r.Append($"{Angles[i],7:0}° | {kn,5:0.0} | {heel[i] / n,3:0}° | {leeway[i] / n,5:0}° | {made[i] * 1.94384f,6:0.0} | {off[i] / n,4:0}° | {water[i],5:P0}{(boats[i].Bilge.Swamped ? " swamped" : "")} | {mast[i],4:P0}{(Broken(boats[i]) ? " broke" : "")} | ");
-            r.Append(pair > 0 ? $"{beam[i],4:P0}{(boats[i].Beams.Count < beamsAtStart[i] ? $" {beamsAtStart[i] - boats[i].Beams.Count} snapped" : "")}" : "-");
+            r.Append(pair > 0 ? $"{beam[i],4:P0}{(boats[i].Lashing.Beams.Count < beamsAtStart[i] ? $" {beamsAtStart[i] - boats[i].Lashing.Beams.Count} snapped" : "")}" : "-");
             if (free) r.Append($" | {Mathf.Abs(Mathf.DeltaAngle(Vector3.SignedAngle(from, Vector3.ProjectOnPlane(boats[i].transform.forward, Vector3.up), Vector3.up), Angles[i])),5:0.0}°");
             r.Append("\n");
             foreach (var c in new List<Boat>(boats[i].Craft)) if (c != boats[i]) Object.Destroy(c.gameObject);
@@ -160,7 +160,7 @@ public class PolarProbe : MonoBehaviour
 
     static bool Broken(Boat b)
     {
-        foreach (var c in b.Craft) if (c.MastBroken) return true;
+        foreach (var c in b.Craft) if (c.Rig.MastBroken) return true;
         return false;
     }
 

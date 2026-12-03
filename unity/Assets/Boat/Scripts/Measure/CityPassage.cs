@@ -172,19 +172,19 @@ public class CityPassage : MonoBehaviour
         if (sail == null) return;
         float heel = Vector3.Angle(boat.transform.up, Vector3.up);
         float reefHeel = boat.design.awash ? ReefHeel : ReefHeelHull;
-        bool hard = boat.MastStrain > ReefStrain || heel > reefHeel;
-        bool easy = boat.MastStrain < ShakeOutStrain && heel < reefHeel * ShakeOutShare;
+        bool hard = boat.Rig.MastStrain > ReefStrain || heel > reefHeel;
+        bool easy = boat.Rig.MastStrain < ShakeOutStrain && heel < reefHeel * ShakeOutShare;
         easyFor = easy ? easyFor + GameClock.Step : 0f;
         if (hard && sail.set > ReefedTo + 0.05f)
         {
             boat.SetSails(ReefedTo);
             reefs++;
-            Say(F("reefed: the mast's strain {0:0.00}, heeled {1:0} degrees, the sail set to {2:0.0}", boat.MastStrain, heel, ReefedTo));
+            Say(F("reefed: the mast's strain {0:0.00}, heeled {1:0} degrees, the sail set to {2:0.0}", boat.Rig.MastStrain, heel, ReefedTo));
         }
         else if (easyFor > ShakeOutAfter && sail.set < 0.95f)
         {
             boat.SetSails(1f);
-            Say(F("shaken out: the mast's strain {0:0.00}, heeled {1:0} degrees, every sail full", boat.MastStrain, heel));
+            Say(F("shaken out: the mast's strain {0:0.00}, heeled {1:0} degrees, every sail full", boat.Rig.MastStrain, heel));
         }
     }
 
@@ -289,7 +289,7 @@ public class CityPassage : MonoBehaviour
                 lastSayReal = real;
                 lastSayWorld = GameClock.World;
             }
-            if (left < Arrived || boat.Aground && left < 2f * Arrived) break;
+            if (left < Arrived || boat.Afloat.Aground && left < 2f * Arrived) break;
         }
         string Count(Dictionary<Hurry.Why, int> d)
         {
@@ -299,7 +299,7 @@ public class CityPassage : MonoBehaviour
             return all + (parts.Count > 0 ? " (" + string.Join(", ", parts) + ")" : "");
         }
         Say(F("{0}: the {1} {2:0.0} real minutes and {3:0.0} world minutes ({4:0.00} game hours) from the start to {5:0} m from {6}, {7:0.00} km sailed; world minutes at eight times {8:0.0}, easing between {9:0.0}, at four {10:0.0}, rising or falling under four {11:0.0}, at once {12:0.0}; stops {13}; told {14}; reefed {18} times; tacked off the land {19} times, swung off it {20} looks; {15} frames, {16:0.0} a second, the slowest {17:0.0} ms",
-            left < Arrived ? "ARRIVED" : boat.Aground ? "AGROUND" : "NOT ARRIVED", boat.design.name, real / 60f, ((float)GameClock.World - world0) / 60f, ((float)GameClock.World - world0) / 3600f, left, quayKnown ? "off the quay's end" : "the city's middle", sailed / 1000f,
+            left < Arrived ? "ARRIVED" : boat.Afloat.Aground ? "AGROUND" : "NOT ARRIVED", boat.design.name, real / 60f, ((float)GameClock.World - world0) / 60f, ((float)GameClock.World - world0) / 3600f, left, quayKnown ? "off the quay's end" : "the city's middle", sailed / 1000f,
             at8 / 60f, easing / 60f, at4 / 60f, under / 60f, stopped / 60f, Count(stops), Count(tolds), frames, frames / Mathf.Max(1e-3f, real), slowest, reefs, landTacks, landSwings));
     }
 

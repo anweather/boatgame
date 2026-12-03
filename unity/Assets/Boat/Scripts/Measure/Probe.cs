@@ -169,7 +169,7 @@ public class Probe : MonoBehaviour
             var p = raft.transform.position;
             path += new Vector2(p.x - last.x, p.z - last.z).magnitude;
             last = p;
-            if (raft.Aground) aground += dt;
+            if (raft.Afloat.Aground) aground += dt;
             var down = raft.transform.InverseTransformDirection(Vector3.down);
             float tipped = down.y > 0f ? 180f : Mathf.Asin(Mathf.Clamp01(new Vector2(down.x, down.z).magnitude)) * Mathf.Rad2Deg;
             // (In the tour's log, where and how each new worst tip came: rolled or pitched, on the ground or not, how
@@ -181,7 +181,7 @@ public class Probe : MonoBehaviour
                     "TILT {0}: {1:0.0} deg at {2:0.0} s (roll {3:0.0}, pitch {4:0.0}), {5:0} m from the mark, aground {6}, the raft at {7:0.00} m, the water there {8:0.00} m",
                     label, tipped, time, Mathf.Atan2(raft.transform.right.y, raft.transform.up.y) * Mathf.Rad2Deg,
                     Mathf.Atan2(raft.transform.forward.y, raft.transform.up.y) * Mathf.Rad2Deg,
-                    mark is Vector3 mk ? new Vector2(mk.x - p.x, mk.z - p.z).magnitude : -1f, raft.Aground, p.y,
+                    mark is Vector3 mk ? new Vector2(mk.x - p.x, mk.z - p.z).magnitude : -1f, raft.Afloat.Aground, p.y,
                     theSea.HeightAt(p)));
             }
             tilt = Mathf.Max(tilt, tipped);
@@ -489,19 +489,19 @@ public class Probe : MonoBehaviour
         {
             Bollard best = null;
             float d = float.MaxValue;
-            var bow = boat.transform.TransformPoint(boat.PainterCleat);
+            var bow = boat.transform.TransformPoint(boat.Gear.PainterCleat);
             foreach (var post in Bollard.All)
                 if ((post.Top - bow).magnitude < d) { d = (post.Top - bow).magnitude; best = post; }
             return best;
         }
-        float Off(Bollard post) => post == null ? -1f : (post.Top - boat.transform.TransformPoint(boat.PainterCleat)).magnitude;
+        float Off(Bollard post) => post == null ? -1f : (post.Top - boat.transform.TransformPoint(boat.Gear.PainterCleat)).magnitude;
         // Row for the dock's head until a post is within the painter's reach. (Not "arrived": that is the
         // crossing's, and would end the stretch.)
         arriveWithin = 0f;
         SteerTo(village.DockHead);
         boat.row = 1f;
         float from = time;
-        while (run == mine && Off(Nearest()) > Boat.PainterReach - 1.5f && time - from < 40f) yield return null;
+        while (run == mine && Off(Nearest()) > BoatAfloat.PainterReach - 1.5f && time - from < 40f) yield return null;
         SteerTo(null);
         arriveWithin = 30f;
         nearest = float.MaxValue;
@@ -509,7 +509,7 @@ public class Probe : MonoBehaviour
         yield return new WaitForSeconds(1f);
         var postAt = Nearest();
         if (run != mine) yield break;
-        if (Off(postAt) > Boat.PainterReach)
+        if (Off(postAt) > BoatAfloat.PainterReach)
         {
             moored = string.Format(inv, "never came within reach of a post ({0:0.0} m)", Off(postAt));
             Slow(); ended = true;
@@ -526,18 +526,18 @@ public class Probe : MonoBehaviour
         s.TestTake(null, Vector2.zero);
         s.TestClose(false);
         yield return new WaitForSeconds(1f);
-        if (boat.TiedTo == null)
+        if (boat.Afloat.TiedTo == null)
         {
             moored = string.Format(inv, "could not make fast ({0:0.0} m from the post)", Off(postAt));
             Slow(); ended = true;
             yield break;
         }
-        float line = boat.TieLength, worst = 0f;
+        float line = boat.Afloat.TieLength, worst = 0f;
         boat.Sail.set = 1f;
         from = time;
         while (run == mine && time - from < 60f)
         {
-            worst = Mathf.Max(worst, Off(boat.TiedTo));
+            worst = Mathf.Max(worst, Off(boat.Afloat.TiedTo));
             yield return null;
         }
         // Cast off: the painter taken up again (and held), the sail down, and rowed out, as a raft leaves the
@@ -545,7 +545,7 @@ public class Probe : MonoBehaviour
         s.TestLook(() => Camera.main.transform.position - Vector3.up * 10f);
         s.TestTake(Grip.Painter, Vector2.zero);
         yield return new WaitForSeconds(0.5f);
-        bool free = boat.TiedTo == null;
+        bool free = boat.Afloat.TiedTo == null;
         boat.Sail.set = 0f;
         var home = IslandPlan.Home(village.seed);
         SteerTo(village.DockHead + new Vector3(home.villageWay.x, 0f, home.villageWay.y) * 60f);
@@ -574,7 +574,7 @@ public class Probe : MonoBehaviour
     {
         Bollard best = null;
         float d = float.MaxValue;
-        var bow = boat.transform.TransformPoint(boat.PainterCleat);
+        var bow = boat.transform.TransformPoint(boat.Gear.PainterCleat);
         foreach (var post in Bollard.All)
             if ((post.Top - bow).magnitude < d) { d = (post.Top - bow).magnitude; best = post; }
         return best;
@@ -590,7 +590,7 @@ public class Probe : MonoBehaviour
 
     static Bollard PostFor(Boat boat) => WantedPost() ?? NearestPost(boat);
 
-    static float OffPost(Boat boat, Bollard post) => post == null ? -1f : (post.Top - boat.transform.TransformPoint(boat.PainterCleat)).magnitude;
+    static float OffPost(Boat boat, Bollard post) => post == null ? -1f : (post.Top - boat.transform.TransformPoint(boat.Gear.PainterCleat)).magnitude;
 
     IEnumerator TyingUp()
     {
@@ -611,7 +611,7 @@ public class Probe : MonoBehaviour
         var wanted = WantedPost();
         SteerTo(wanted != null ? wanted.Top : village.DockHead);
         boat.row = 1f;
-        while (run == mine && OffPost(boat, PostFor(boat)) > Boat.PainterReach - 1.5f && time < 120f) yield return null;
+        while (run == mine && OffPost(boat, PostFor(boat)) > BoatAfloat.PainterReach - 1.5f && time < 120f) yield return null;
         SteerTo(null);
         arriveWithin = 30f;
         nearest = float.MaxValue;
@@ -619,7 +619,7 @@ public class Probe : MonoBehaviour
         yield return new WaitForSeconds(1f);
         var post = PostFor(boat);
         if (run != mine) yield break;
-        if (OffPost(boat, post) > Boat.PainterReach)
+        if (OffPost(boat, post) > BoatAfloat.PainterReach)
         {
             moored = string.Format(inv, "never came within reach of a post ({0:0.0} m)", OffPost(boat, post));
             Slow(); ended = true;
@@ -639,13 +639,13 @@ public class Probe : MonoBehaviour
         double tiedWorld = double.NaN;
         for (float waited = 0f; waited < 1f && run == mine; waited += GameClock.Step)
         {
-            if (tiedAt < 0f && boat.TiedTo != null) { tiedAt = time; tiedWorld = GameClock.World; }
+            if (tiedAt < 0f && boat.Afloat.TiedTo != null) { tiedAt = time; tiedWorld = GameClock.World; }
             yield return null;
         }
         if (run != mine) yield break;
-        moored = boat.TiedTo == null
+        moored = boat.Afloat.TiedTo == null
             ? string.Format(inv, "could not make fast ({0:0.0} m from the post)", OffPost(boat, post))
-            : string.Format(inv, "made fast to post {0} in {1:0} s; the starting wind {2} until then, {3}", boat.TiedTo.Index, tiedAt,
+            : string.Format(inv, "made fast to post {0} in {1:0} s; the starting wind {2} until then, {3}", boat.Afloat.TiedTo.Index, tiedAt,
                 blew && windBefore ? "blowing" : "not blowing",
                 c.Breezing ? "and still blowing (not let go!)" : double.IsNaN(tiedWorld) ? "let go" : string.Format(inv, "let go {0:0.00} s after the line was on ({1})", c.BreezeUntil - tiedWorld, c.LandedBy));
         s.TestLook(() => null);
@@ -673,16 +673,16 @@ public class Probe : MonoBehaviour
         var inv = System.Globalization.CultureInfo.InvariantCulture;
         Begin("14 the new mast from the village", Vector3.zero);
         Hurry(1f, 400f);
-        bool broken = boat.MastBroken;
+        bool broken = boat.Rig.MastBroken;
         string fetched = "";
         yield return Fetch(s, boat, said => fetched = said, () => run != mine);
         if (run != mine) yield break;
-        bool stepped = broken && !boat.MastBroken;
+        bool stepped = broken && !boat.Rig.MastBroken;
         s.TestLook(() => null);
         s.TestMove(Vector2.zero);
         s.Strand(s.transform.position, s.Yaw);
         s.Board(boat, boat.transform.position);
-        boat.MakeFast(null, 0f);
+        boat.Afloat.MakeFast(null, 0f);
         sky.driveSea = false;
         var w = sea.weather;
         w.windStrength = IslandPlan.BreezeStrength;
@@ -756,9 +756,9 @@ public class Probe : MonoBehaviour
         if (!mast.HeldHere) { said(string.Format(inv, "could not take the new mast up ({0:0.0} m from it)", (mast.transform.position - s.transform.position).magnitude)); yield break; }
         float carriedFrom = walked;
         yield return Walk(() => landward, 0.6f, true, 60f);
-        yield return Walk(() => boat.MastFoot, 3.2f, true, 60f);
+        yield return Walk(() => boat.Rig.MastFoot, 3.2f, true, 60f);
         if (stop()) yield break;
-        s.TestLookAndHold(() => boat.MastFoot);
+        s.TestLookAndHold(() => boat.Rig.MastFoot);
         yield return new WaitForSeconds(0.6f);
         s.TestClose(false);
         yield return new WaitForSeconds(0.5f);

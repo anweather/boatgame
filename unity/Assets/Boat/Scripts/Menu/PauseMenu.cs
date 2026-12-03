@@ -633,9 +633,9 @@ public class PauseMenu : MonoBehaviour
                 save.raftTurn = raft.transform.rotation;
                 if (raft.Sail != null) { save.sailSet = raft.Sail.set; save.sheet = raft.Sail.sheet; }
                 if (raft.Rudder != null) save.rudder = raft.Rudder.set;
-                save.mastBroken = raft.MastBroken;
-                save.raftCloth = (int)raft.Cloth;
-                save.spareGone = !raft.HasSpare;
+                save.mastBroken = raft.Rig.MastBroken;
+                save.raftCloth = (int)raft.Rig.Cloth;
+                save.spareGone = !raft.Gear.HasSpare;
             }
             var mast = VillageMast.Instance;
             if (mast != null)
@@ -667,8 +667,8 @@ public class PauseMenu : MonoBehaviour
             if (OwnRafts.Instance != null) OwnRafts.Instance.SaveShip(save);
             if (raft != null)
             {
-                save.tiedTo = raft.TiedTo != null ? raft.TiedTo.Index : -1;
-                save.tieLength = raft.TieLength;
+                save.tiedTo = raft.Afloat.TiedTo != null ? raft.Afloat.TiedTo.Index : -1;
+                save.tieLength = raft.Afloat.TieLength;
             }
             if (raft != null && raft.Bilge != null) save.raftWater = raft.Bilge.Water;
             if (raft != null && raft.Anchor != null)
@@ -767,7 +767,7 @@ public class PauseMenu : MonoBehaviour
         foreach (var b in Every<Boat>.All)
         {
             if (b == null || b.Stowed || b.LashedTo != null) continue;
-            foreach (var l in b.Lashed) save.lashings.Add(new SaveGame.Lashing { keep = b.name, join = l.name, beams = b.BeamsTo(l) });
+            foreach (var l in b.Lashing.Lashed) save.lashings.Add(new SaveGame.Lashing { keep = b.name, join = l.name, beams = b.Lashing.BeamsTo(l) });
         }
     }
 
@@ -780,8 +780,8 @@ public class PauseMenu : MonoBehaviour
             var keep = BoatOf(l.keep);
             var join = BoatOf(l.join);
             if (keep == null || join == null || keep.remote) continue;
-            for (int n = keep.BeamsTo(join); n < l.beams; n++)
-                if (!Boat.Lash(keep, join).done) break;
+            for (int n = keep.Lashing.BeamsTo(join); n < l.beams; n++)
+                if (!BoatLashing.Lash(keep, join).done) break;
         }
     }
 
@@ -809,8 +809,8 @@ public class PauseMenu : MonoBehaviour
         if (!sea.Here) return (at, turned);
         float ground = islands != null ? islands.HeightAt(new Vector2(at.x, at.z)) : float.NegativeInfinity;
         if (ground > sea.HeightAt(at) - OpenWaterUnder) return (at, turned);
-        var afloat = raft.Floating(sea, at);
-        return (afloat, raft.Level(sea, afloat, turned));
+        var afloat = raft.Afloat.Floating(sea, at);
+        return (afloat, raft.Afloat.Level(sea, afloat, turned));
     }
 
     void MakeTheSavedCityAhead()
@@ -914,20 +914,20 @@ public class PauseMenu : MonoBehaviour
                 raft.Body.position = raftAt;
                 raft.Body.rotation = raftTurn;
                 raft.transform.SetPositionAndRotation(raftAt, raftTurn);
-                raft.Shared?.Jump(raftAt, raftTurn);
+                raft.Sharing.Shared?.Jump(raftAt, raftTurn);
                 raft.Body.linearVelocity = Vector3.zero;
                 raft.Body.angularVelocity = Vector3.zero;
-                raft.TakeInAnchors();
-                raft.Jumped();
+                raft.Gear.TakeInAnchors();
+                raft.Afloat.Jumped();
             }
-            raft.ShowMast(save.mastBroken);
-            raft.Fit((SailCloth)save.raftCloth);
-            raft.Spare(!save.spareGone);
+            raft.Sharing.ShowMast(save.mastBroken);
+            raft.Rig.Fit((SailCloth)save.raftCloth);
+            raft.Gear.Spare(!save.spareGone);
             if (raft.Sail != null) { raft.Sail.set = save.sailSet; raft.Sail.sheet = save.sheet; }
             if (raft.Rudder != null) raft.Rudder.set = raft.Rudder.angle = save.rudder;
             if (raft.Anchor != null && save.anchorOut > 0f) raft.Anchor.Restore(save.anchorStone, save.anchorOut, save.anchorOnBed);
-            raft.Flood(save.raftWater);
-            raft.ShowTie(Bollard.At(save.tiedTo), save.tieLength);
+            raft.Afloat.Flood(save.raftWater);
+            raft.Afloat.ShowTie(Bollard.At(save.tiedTo), save.tieLength);
         }
         if (VillageMast.Instance != null) VillageMast.Instance.Load(save.newMastUsed, save.newMastMoved, save.newMastAt, save.newMastTurn);
         if (Sandcastles.Instance != null) Sandcastles.Instance.Clear();

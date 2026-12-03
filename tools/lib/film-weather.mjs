@@ -169,7 +169,7 @@ System.Action<int> measure = frame =>
 function metWeather(o) {
   return `var fm = UnityEngine.Object.FindFirstObjectByType<FrameMeter>(); if (fm != null) fm.show = false;
 var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.enabled = false;
-Sky.Instance.SetHour(${f(o.hour)});
+SkyInScene.Handed.InScene.SetHour(${f(o.hour)});
 var h = UnityEngine.Object.FindFirstObjectByType<Helm>(); h.Aboard(${o.deck});
 ${followTheBoat(o)}
 return 1;`;
@@ -180,7 +180,7 @@ if (h.overview != null) h.overview.enabled = ${!o.deck && !o.far};`;
 
 export const bringStorm = (o) => `UnityEngine.Rigidbody body = null;
 foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.name == "${o.boat}") body = b.GetComponent<UnityEngine.Rigidbody>();
-var p = Pace.Settings; int seed = Sky.Instance.seed;
+var p = Pace.Settings; int seed = SkyInScene.Handed.InScene.seed;
 var home = IslandPlan.Home(seed).centre;
 var from = new UnityEngine.Vector2(body.position.x, body.position.z);
 var way = (from - home).sqrMagnitude > 1f ? (from - home).normalized : UnityEngine.Vector2.up;
@@ -215,7 +215,7 @@ System.Action place = () =>
     if (heading.sqrMagnitude < 1e-4f) heading = UnityEngine.Vector3.forward;
     var stand = t.TransformPoint(new UnityEngine.Vector3(0f, 0f, bow));
     var eye = new UnityEngine.Vector3(stand.x, t.position.y + 1.7f, stand.z);
-    eye.y = UnityEngine.Mathf.Max(eye.y, Sea.Instance.HeightAt(eye) + 1.2f);
+    eye.y = UnityEngine.Mathf.Max(eye.y, SeaInScene.Handed.InScene.HeightAt(eye) + 1.2f);
     farCam.transform.SetPositionAndRotation(eye, UnityEngine.Quaternion.Euler(-(${f(o.pitch)}), UnityEngine.Quaternion.LookRotation(heading).eulerAngles.y + farYaw, 0f));
 };
 System.Action<float> turn = d => farYaw += d;`;
@@ -224,7 +224,7 @@ const holdFlash = (o) => {
   if (!o.flash) return '';
   const b = (o.flash[1] * Math.PI) / 180, d = o.flash[0] * 1000;
   return `var eye = UnityEngine.Camera.main.transform.position;
-Lightning.Held = (new UnityEngine.Vector3(eye.x + ${f(Math.sin(b) * d)}, Sky.Instance.cloudBase + 600f, eye.z + ${f(Math.cos(b) * d)}), false, 1f);`;
+Lightning.Held = (new UnityEngine.Vector3(eye.x + ${f(Math.sin(b) * d)}, SkyInScene.Handed.InScene.cloudBase + 600f, eye.z + ${f(Math.cos(b) * d)}), false, 1f);`;
 };
 
 export function film(o, dir) {

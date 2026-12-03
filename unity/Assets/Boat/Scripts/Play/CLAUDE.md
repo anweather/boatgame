@@ -133,7 +133,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
 - **Passing time while resting** (L16, `PassingTime`, pure C# built in the core, `PassingTimeTests`; in play by
   `Hurrying` on the host, when no passage is hurried: it counts the players resting, those lying on a bed
   (`Sailor.InBed`, by where each lies against the village's beds, so nothing new is sent) and those aboard a boat not
-  tied (`Boat.TiedTo`); a crew mate's pose comes from `IShared.RestCode`; it looks for a storm's first signs at the
+  tied (`BoatAfloat.TiedTo`); a crew mate's pose comes from `IShared.RestCode`; it looks for a storm's first signs at the
   village every `LooksEvery` of the world's time and stops on the next dawn or dusk (`NextLight`); the host moves the
   world's time ahead by `GameClock.MoveAhead`, which every crew machine follows through `NetWorld`'s `worldAhead`;
   `PASSING` lines in the log): every player in the game resting (`Rest.Seated`, ashore or aboard a boat made fast; one aboard a
@@ -165,7 +165,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   person; `Sailor.PlaceDrawnView` then works out `DrawnFrom`: `ThirdPerson.Over` (0.45 m) over the eyes and
   `ThirdPerson.Back` (3 m) back along the look, pulled in `Room` (0.25 m) short of any collider (a sphere cast of
   0.12 m: walls, the ground, a hull, a mast; one the sphere already touches at its start, as with one's back to a
-  wall, by a ray along the way, P02), a sail's cloth (`Boat.SailCut`, every mast's) and, with the eyes in a hut,
+  wall, by a ray along the way, P02), a sail's cloth (`BoatRig.SailCut`, every mast's) and, with the eyes in a hut,
   the hut's wall and wall top (`ThirdPerson.InRoom`); pulled in at once, eased back out over `EasesOut` (0.35 s), but
   turned on it begins where it belongs, not eased out from the eyes (`ThirdPerson.Begun`, P04); at a helm (a hand on the
   tiller or the wheel) `HelmOver` (1.2 m) over and `HelmBack` (4.5 m) back (on a walked ship's deck `Back`, 3 m, so the
@@ -212,7 +212,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   to the frame's top over `Hurry.Rises` (4 s of real time); it drops back over `Hurry.Falls` (1 s) when anyone
   stands or leaves, or for a real danger (C70's rules, played since C72; the owner's "Only real dangers" and "8x on open
   sea"): `Sky.GustComing` (the gust's band, `Why.Warning`), a storm's first signs within their lead (`Why.Storm`;
-  `WeatherKinds.Next`, looked at every 10 s of game time), `Boat.Aground` or a strike, a tilt over 20 degrees on a raft and 30 in a hull with sides (`Hurry.TipsAtHull`, C72: where a deck begins to slide one off, `SailorHands.slipRaft`, `slipHull`; the ship rolled past 20 fourteen times in five minutes of a light sea), the bilge
+  `WeatherKinds.Next`, looked at every 10 s of game time), `BoatAfloat.Aground` or a strike, a tilt over 20 degrees on a raft and 30 in a hull with sides (`Hurry.TipsAtHull`, C72: where a deck begins to slide one off, `SailorHands.slipRaft`, `slipHull`; the ship rolled past 20 fourteen times in five minutes of a light sea), the bilge
   up on its least since sitting by `Hurry.WaterTroubles(hold)` (B351: a fiftieth of what the hull holds before she floats awash, at least
   `WaterAt` 0.02 m3: the raft, which holds none, and the canoe, 0.80 m3, 0.02 m3; the ship, 457 m3, 9.1 m3, about 1,140 buckets; before, 0.02 m3
   for every hull, `HurryWaterTests`), the mast breaking, a sheet parting or a lashing snapping (`Why.Breaking`: the
@@ -249,11 +249,11 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   loop's own pitch kept as its owner last set it) and on every one-shot in `Voices.Play`. The sky and the sea
   already move faster with the clock. The bodies do not race (B220): a seated body moves at the plain pace however
   fast the world runs. Its motions (`RobotBody`: the idle, the walk, the run) play at `Hurry.BodyPace` (1 over the
-  multiplier) while seated; on a boat whose whole crew is seated with the multiplier over 1 (`Boat.CrewSeated`), what
-  the hands work is shown behind the live world by all but that share (`Hurry.Behind`, kept in `Boat.KeepPace`): an
-  oar's or a paddle's sweep (`Boat.ShownStroke`, from `Oars.Strokes`, so slow frames do not alias it) and a line's
+  multiplier) while seated; on a boat whose whole crew is seated with the multiplier over 1 (`BoatRowing.CrewSeated`), what
+  the hands work is shown behind the live world by all but that share (`Hurry.Behind`, kept in `BoatRowing.KeepPace`): an
+  oar's or a paddle's sweep (`BoatRowing.ShownStroke`, from `Oars.Strokes`, so slow frames do not alias it) and a line's
   hand over hand (the sheet, the halyard, the anchor's line), so the hands stay on their grips at the plain pace; the
-  oars' dip and pull sounds come from the shown stroke and the bucket's dip from `Boat.ShownBailClock` (B225); the bucket's dip as drawn is `Boat.BailDip`, on one's own body and on another player's as every machine sees it (`NetSailor`, B230; `make/net.mjs <folder> 150 local hands` counts its dips a second on both). The
+  oars' dip and pull sounds come from the shown stroke and the bucket's dip from `BoatRowing.ShownBailClock` (B225); the bucket's dip as drawn is `BoatRowing.BailDip`, on one's own body and on another player's as every machine sees it (`NetSailor`, B230; `make/net.mjs <folder> 150 local hands` counts its dips a second on both). The
   tiller and the sheet's length follow the boat as the hold needs. Once anyone stands the shown strokes catch up with
   the live ones over `Hurry.CatchesUp` (0.5 s of real time), with no jump; another player's body steadies its eyes as
   one's own (`NetSailor`, `Rest.Steady`). The handles are laid in `Boat.Update`, before the hands are put on them.
@@ -287,7 +287,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   one's own body and says the share that meets an inside face.
 - **Hands on what they hold (B208, `Boats/Grips`, plain C# built in the core):** each grip is a bar (the tiller,
   an oar's loom, a paddle's shaft), a line (the sheet, the halyard, the anchor's line) or a carried thing
-  (`Grips.Of`; a new `Grip` with no place for the hand fails `GripsTests`). `Boat.GripLine` gives the bar or the
+  (`Grips.Of`; a new `Grip` with no place for the hand fails `GripsTests`). `BoatGear.GripLine` gives the bar or the
   line where it is now; `Handle.HandAt` puts the hand at its nearest point to the shoulder, and on a line slides
   it hand over hand as the thing is worked (`Grips.Hauled`: a 0.45 m stroke by the sail's set, the sheet, the
   anchor's line out), never past the arm's reach. Holding a fixed thing, the feet step toward it until the
@@ -303,13 +303,13 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   players (the host watches the joiner work each hold and pictures it). Not yet: the hands ashore on the loom,
   the canoe yard, a raft frame's log places and the mast's lashings (B208's spec lists them).
 - **Never inside the boat (B241, the user: "you end up in the middle of the mast"):** the feet keep `MastRoom` (0.5 m)
-  from the mast, walking or holding (`Boat.AwayFromMast`), and holding a fixed thing they keep `CrossBeamRoom`
-  (0.3 m; seated `CrossBeamRoomSeated`, 0.5 m) from a raft's cross beams, on the grips' side (`Boat.AwayFromCrossBeams`), and the body's sway with the oars' handles through a stroke (`SailorHands.Swayed`) stops at that same room, so seated at the oars the hips never lean back into the cross beam behind, and seated aboard the drawn body never sinks below the deck while the eyes are steadied (`RobotBody.KeepOnDeck`, B258); the raft's oars and its rowing place sit in her middle with her mast stepped `BoatDesign.Raft`'s `mastForward` (1.4 m) forward of them (B322; before, the mast stood 0.3 m forward of the middle and the oars `RowedAftOfMast`, 0.8 m, aft of it), so the rower is clear of it (the oars' push is amidships, `Oars.forward`). The figure's hips
+  from the mast, walking or holding (`BoatRig.AwayFromMast`), and holding a fixed thing they keep `CrossBeamRoom`
+  (0.3 m; seated `CrossBeamRoomSeated`, 0.5 m) from a raft's cross beams, on the grips' side (`BoatLook.AwayFromCrossBeams`), and the body's sway with the oars' handles through a stroke (`SailorHands.Swayed`) stops at that same room, so seated at the oars the hips never lean back into the cross beam behind, and seated aboard the drawn body never sinks below the deck while the eyes are steadied (`RobotBody.KeepOnDeck`, B258); the raft's oars and its rowing place sit in her middle with her mast stepped `BoatDesign.Raft`'s `mastForward` (1.4 m) forward of them (B322; before, the mast stood 0.3 m forward of the middle and the oars `RowedAftOfMast`, 0.8 m, aft of it), so the rower is clear of it (the oars' push is amidships, `Oars.forward`). The figure's hips
   come down no lower than `RobotBody.CrouchedHipsLowest` (0.32 m over the feet) crouched and `SeatedHipsLowest`
   (0.2 m) seated; the rest of a lowering is a lean forward from the spine (`LeanOver`, at most 75 degrees, less where
   the head, chest or a shoulder would meet the mast or a cross beam); one's own view moves forward with the lean
   (`RobotBody.HeadLeanedBy`), so the torso never comes round the eyes. Its feet are slid off a cross beam to
-  the side behind it (`Boat.OffCrossBeams`; seated, set on top of it), and an elbow that would go into one is bent outward instead (`RobotBody.Deck`, the boat it
+  the side behind it (`BoatLook.OffCrossBeams`; seated, set on top of it), and an elbow that would go into one is bent outward instead (`RobotBody.Deck`, the boat it
   stands on, set by `Sailor` and `NetSailor`). The `body` guard (`tools/check/guards/body.mjs`) measures how deep any bone
   goes into the logs, beams, mast or yard at each hold, kneeling and seated (0.03 m).
 
@@ -463,7 +463,7 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
     (`OwnRafts.SaveShip`, `LoadShip`; `node tools/measure/land/landing.mjs ship`).
   - 18: the water aboard (B331): the raft's (`raftWater`), each own raft's (`OwnRaft.water`) and the ship's
     (`shipWater`), and the ship's sea anchor streamed (`shipConeOut`, its line out, 0 for none, and `shipCone`, the
-    cone's place); a load puts each back after laying her (`Boat.Flood`, `Boat.StreamCone`); an older save reads as
+    cone's place); a load puts each back after laying her (`BoatAfloat.Flood`, `BoatGear.StreamCone`); an older save reads as
     none. A ship tied to her mooring more than `OwnRaftPlan.BerthMovedPast` (3 m) from her pier's berth (0.0.11's saves
     had her at the old pile off the dock's head, 55 m from it) is laid again at the berth with her line to the post,
     as `LayShip` lays her (`OwnRaftPlan.LaidAgainAtBerth`); before B331 the gangway stretched to her, 44 m.
@@ -474,7 +474,7 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
     `CanoeYard.LaunchNow` and `OwnRafts.Lay`), each own raft's cloth, mast, sail, sheet, rudder and anchor (`OwnRaft.cloth`
     to `anchorOnBed`; an older save leaves them as the session had them), the ship's anchor (`shipAnchorOut`,
     `shipAnchorStone`, `shipAnchorOnBed`), which boats are lashed to which and by how many beams (`lashings`, lashed again
-    by `Boat.Lash`), and which boat you (`aboardBoat`), each of the crew (`CrewPlace.boat`) and each loose thing
+    by `BoatLashing.Lash`), and which boat you (`aboardBoat`), each of the crew (`CrewPlace.boat`) and each loose thing
     (`LooseSaved.boat`, "" the raft as before) is aboard, a boat named by her object's name (`PauseMenu.BoatKey`,
     `BoatOf`). A crew member the load finds in no save is put beside the host; one on a local network is known by a
     lasting number of its own (`Settings.PlayerNumber`, kept with the settings, shared as `NetSailor.LastingNumber`;

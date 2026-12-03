@@ -101,7 +101,7 @@ this folder, the way the dock's bell is struck: look and close a hand.
   out what burns there (`Meteors.CrestAboard`, `ROGUE crest aboard` lines). On every peer the break there throws
   spray up at the gunwale where it breaks hardest (`MeteorLooks.Splash`, the rules' `deckSpray` by how hard; `Sprays`). Green water on her deck soaks it as the sea
   does (`PatchesShown`'s `SoakUnder`). Only the ship has patches.
-- **A resting boat's guard** (`Boat.SeaRisesAtMost`) leaves the sources' rise out of the jump it judges.
+- **A resting boat's guard** (`BoatAfloat.SeaRisesAtMost`) leaves the sources' rise out of the jump it judges.
 - **Casting:** the wave charm (below), or `Meteors.Here.CastWave(from, aim)`. A focus on land raises nothing
   (`Meteors.RogueAllowedAt`, each peer alike).
 - **Checks:** `dotnet test core/Tests.Chemistry --filter RogueWaveTests`; `node tools/measure/meteor/rogue.mjs [--film

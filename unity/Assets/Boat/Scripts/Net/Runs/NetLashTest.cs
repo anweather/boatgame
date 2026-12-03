@@ -52,9 +52,9 @@ public class NetLashTest : MonoBehaviour
         {
             if (host)
             {
-                raft.MakeFast(null, 0f);
+                raft.Afloat.MakeFast(null, 0f);
                 raft.Sail.set = 0f;
-                raft.Spare(true);
+                raft.Gear.Spare(true);
                 Alongside(raft, own);
                 Debug.Log("NET LASH the host lays the own raft alongside and gives the raft its spare spar");
             }
@@ -135,7 +135,7 @@ public class NetLashTest : MonoBehaviour
             var menu = FindFirstObjectByType<PauseMenu>();
             menu.SaveNow();
             Debug.Log("NET LASH the host saves");
-            foreach (var b in raft.Beams.ToArray()) if (b.other == own) b.Load = b.strength * 2f;
+            foreach (var b in raft.Lashing.Beams.ToArray()) if (b.other == own) b.Load = b.strength * 2f;
             step = 7;
             return;
         }
@@ -179,6 +179,6 @@ public class NetLashTest : MonoBehaviour
     {
         var off = raft.transform.InverseTransformPoint(own.transform.position);
         Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET LASH {0} {1}: lashed {2}, {3} beams, the own raft {4:0.000} m from where it was lashed, {5:0.00} m from the raft's middle, a spare {6}",
-            host ? "host" : "joiner", when, own.LashedTo == raft, raft.BeamsTo(own), (off - lashedAt).magnitude, off.magnitude, raft.HasSpare ? "aboard" : "gone"));
+            host ? "host" : "joiner", when, own.LashedTo == raft, raft.Lashing.BeamsTo(own), (off - lashedAt).magnitude, off.magnitude, raft.Gear.HasSpare ? "aboard" : "gone"));
     }
 }

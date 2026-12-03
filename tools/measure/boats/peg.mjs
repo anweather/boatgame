@@ -14,7 +14,7 @@ const flag = (name, d) => { const i = args.indexOf(name); return i >= 0 ? args[i
 const filmTo = flag('--film', null);
 const minutes = Number(flag('--minutes', '5'));
 
-const pre = `var s = Sailor.Mine; var c = Castaway.Instance; var v = Village.Instance; var sea = Sea.Instance; var inv = System.Globalization.CultureInfo.InvariantCulture; var up = UnityEngine.Vector3.up;
+const pre = `var s = Sailor.Mine; var c = Castaway.Instance; var v = Village.Instance; var sea = SeaInScene.Handed.InScene; var inv = System.Globalization.CultureInfo.InvariantCulture; var up = UnityEngine.Vector3.up;
 var raft = UnityEngine.GameObject.Find("Log raft").GetComponent<Boat>();`;
 const ev = async (code) => editor.text(await editor.evaluate(`${pre} ${code}`));
 const gameSeconds = async (n) => { const t = Number(await ev('return GameClock.Time;')); await editor.until(`return GameClock.Time >= ${t + n}f;`, { seconds: n * 10 + 60, every: 200, what: `${n} s of play` }); };
@@ -24,7 +24,7 @@ const check = (good, line) => { console.log(`${good ? 'ok  ' : 'NOT '} ${line}`)
 let filming = false;
 const framesDir = filmTo ? path.resolve(filmTo, 'frames') : null;
 const picture = async (name) => { if (filmTo) await editor.capture(path.join(path.resolve(filmTo), `${name}.png`)); };
-const pegged = async () => (await ev('return raft.Pegged + "|" + raft.PegHeading.ToString("0.0", inv) + "|" + PegPlan.Heading(raft.transform.forward).ToString("0.0", inv) + "|" + raft.PegLetGo;')).split('|');
+const pegged = async () => (await ev('return raft.Helm.Pegged + "|" + raft.Helm.PegHeading.ToString("0.0", inv) + "|" + PegPlan.Heading(raft.transform.forward).ToString("0.0", inv) + "|" + raft.Helm.PegLetGo;')).split('|');
 const workPeg = async () => { await ev('s.TestGrab(1, Grip.Peg); return 1;'); await gameSeconds(0.5); await ev('s.TestLetGo(); return 1;'); await gameSeconds(0.5); };
 
 try {
@@ -32,13 +32,13 @@ try {
   await editor.ready();
   await editor.stopPlay().catch(() => { });
   await editor.openScene();
-  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sky.Instance != null && UnityEngine.Camera.main != null && Castaway.Instance != null && Village.Instance != null && Sailor.Mine != null' });
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && SkyInScene.Handed.InScene != null && UnityEngine.Camera.main != null && Castaway.Instance != null && Village.Instance != null && Sailor.Mine != null' });
   await editor.evaluate('Castaway.Instance.Begin(); return 1;');
   await editor.until('return Castaway.Instance.CanSkip;', { seconds: 120, what: 'the start ready' });
   await editor.evaluate('Castaway.Instance.SkipToOpenSea(); return 1;');
   await editor.until('return Islands.Instance.Ready && Sailor.Mine.Aboard;', { seconds: 120, what: 'aboard in the open sea' });
   await editor.command('console clear');
-  await ev('Sky.Instance.SetHour(10f); Sky.Instance.driveSea = false; var w = sea.weather; w.windStrength = 2f; sea.weather = w; raft.Sail.set = 1f; return 1;');
+  await ev('SkyInScene.Handed.InScene.SetHour(10f); SkyInScene.Handed.InScene.driveSea = false; var w = sea.weather; w.windStrength = 2f; sea.weather = w; raft.Sail.set = 1f; return 1;');
   await gameSeconds(20);
   const toWind = await ev('var wd = sea.weather.Wind; var from = -new UnityEngine.Vector3(wd.x, 0f, wd.z).normalized; return UnityEngine.Vector3.Angle(from, raft.transform.forward).ToString("0", inv);');
   if (filmTo) {
@@ -85,7 +85,7 @@ fm.StartCoroutine(Run()); return 1;`);
   const [third, , , why2] = await pegged();
   check(third === 'False', `the peg taken once more: ${third === 'False' ? `let go (${why2})` : 'still lashed'}`);
 
-  await ev('var plan = IslandPlan.Home(v.seed); var way = new UnityEngine.Vector3(plan.villageWay.x, 0f, plan.villageWay.y).normalized; var at = v.DockHead + way * 60f; at.y = 0.2f; c.Place(at, UnityEngine.Quaternion.LookRotation(-way, up)); raft.ShowTie(null, 0f); return 1;');
+  await ev('var plan = IslandPlan.Home(v.seed); var way = new UnityEngine.Vector3(plan.villageWay.x, 0f, plan.villageWay.y).normalized; var at = v.DockHead + way * 60f; at.y = 0.2f; c.Place(at, UnityEngine.Quaternion.LookRotation(-way, up)); raft.Afloat.ShowTie(null, 0f); return 1;');
   await gameSeconds(3);
   await ev('s.Board(raft); return 1;');
   await gameSeconds(1);
@@ -107,7 +107,7 @@ fm.StartCoroutine(Run()); return 1;`);
   ok = false;
 } finally {
   if (filming) await editor.evaluate('UnityEngine.Time.captureFramerate = 0; return 1;').catch(() => { });
-  await editor.evaluate('if (Sky.Instance != null) Sky.Instance.driveSea = true; return 1;').catch(() => { });
+  await editor.evaluate('if (SkyInScene.Handed.InScene != null) SkyInScene.Handed.InScene.driveSea = true; return 1;').catch(() => { });
   await editor.stopPlay().catch(() => { });
   await editor.autoTick(false).catch(() => { });
 }

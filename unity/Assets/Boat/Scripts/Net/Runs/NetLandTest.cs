@@ -284,14 +284,14 @@ public class NetLandTest : MonoBehaviour
     {
         at.y = 0.2f;
         var turn = raft.transform.rotation;
-        raft.MakeFast(null, 0f);
+        raft.Afloat.MakeFast(null, 0f);
         raft.Anchor.Stow();
         raft.Sail.set = 0f;
         raft.Body.position = at;
         raft.Body.rotation = turn;
         raft.transform.SetPositionAndRotation(at, turn);
         raft.Body.linearVelocity = raft.Body.angularVelocity = Vector3.zero;
-        raft.LayOnSeaAgain();
+        raft.Afloat.LayOnSeaAgain();
         if (raft.TryGetComponent(out NetBoat shared)) shared.Jump(at, turn);
     }
 }

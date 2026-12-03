@@ -29,11 +29,11 @@ var helm = UnityEngine.Object.FindFirstObjectByType<Helm>(); if (helm != null) {
 var fm = UnityEngine.Object.FindFirstObjectByType<FrameMeter>(); if (fm != null) fm.show = false;
 var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.show = false;
 if (Sailor.Mine != null) Sailor.Mine.enabled = false;
-if (Sky.Instance != null) {
-  Sky.Instance.SetHour(${hour}f);
+if (SkyInScene.Handed.InScene != null) {
+  SkyInScene.Handed.InScene.SetHour(${hour}f);
   double held = GameClock.Now;
   GameClock.AskSource("${source}", GameClock.Rank.Measurer, () => held);
-  var sky = Sky.Instance; int seed = sky.seed;
+  var sky = SkyInScene.Handed.InScene; int seed = sky.seed;
   sky.force = new WeatherCells.Local();
   sky.held = (at, into) => WeatherCells.Hold(seed, at, new WeatherCells.Local(), into);
 }
@@ -277,7 +277,7 @@ try {
   await editor.ready();
   const world = only.some((o) => ['rocks', 'walk', 'body'].includes(o));
   if (world) {
-    await editor.play({ when: 'UnityEngine.Application.isPlaying && Sea.Instance != null && Islands.Instance != null && Village.Instance != null && UnityEngine.Time.time > 4f' });
+    await editor.play({ when: 'UnityEngine.Application.isPlaying && SeaInScene.Handed.InScene != null && Islands.Instance != null && Village.Instance != null && UnityEngine.Time.time > 4f' });
     await editor.until('return Islands.Instance == null || Islands.Instance.Ready;', { seconds: 300, what: 'the islands ready' });
     await ev(hold('small-standins'));
     await ev(quiet('true'));

@@ -117,7 +117,7 @@ const given = [];
 for (let i = 0; i + 1 < args.length; i++) if (args[i].startsWith('--') && !switches.has(args[i]) && Number.isFinite(Number(args[i + 1]))) given.push(args[i], args[i + 1]);
 
 const answerCode = (words) => `
-var sky = Sky.Instance;
+var sky = SkyInScene.Handed.InScene;
 int seed = sky != null ? sky.seed : Sky.DefaultSeed;
 bool playing = UnityEngine.Application.isPlaying;
 var pace = playing ? Pace.Settings : (Pace.InFile(out var kept) ? kept : PaceSettings.Default);

@@ -137,7 +137,7 @@ public partial class Sailor
         }
         foreach (var b in boatsNear)
             if (b != null && (b.transform.position - from).sqrMagnitude < (most + 30f) * (most + 30f))
-                open = Mathf.Min(open, b.SailCut(from, from + way * most) * most);
+                open = Mathf.Min(open, b.Rig.SailCut(from, from + way * most) * most);
         return open;
     }
 

@@ -16,7 +16,7 @@ const only = option('--only', 'iceberg,bolt,meteor,storm').split(',');
 const filmSeconds = Number(option('--film-seconds', '6'));
 
 const r = async (code) => editor.text(await editor.evaluate(code, { timeoutSeconds: 180 }));
-const pre = `var inv = System.Globalization.CultureInfo.InvariantCulture; var o = OwnRafts.Instance; var ship = o.ship; var sea = Sea.Instance; var s = Sailor.Mine; var up = UnityEngine.Vector3.up; var ps = ship.GetComponent<PatchesShown>(); var d = System.AppDomain.CurrentDomain; var I = Icebergs.Here; var L = Lightnings.Here; var M = Meteors.Here;
+const pre = `var inv = System.Globalization.CultureInfo.InvariantCulture; var o = OwnRafts.Instance; var ship = o.ship; var sea = SeaInScene.Handed.InScene; var s = Sailor.Mine; var up = UnityEngine.Vector3.up; var ps = ship.GetComponent<PatchesShown>(); var d = System.AppDomain.CurrentDomain; var I = Icebergs.Here; var L = Lightnings.Here; var M = Meteors.Here;
 UnityEngine.Vector3 Focus() => ship.transform.TransformPoint((UnityEngine.Vector3)d.GetData("b375.focus")); UnityEngine.Vector3 Out() => ship.transform.right * (((UnityEngine.Vector3)d.GetData("b375.focus")).x < 0f ? -1f : 1f);`;
 const gameSeconds = async (n) => { const t = Number(await r('return GameClock.Time;')); await editor.until(`return GameClock.Time >= ${t + n}f;`, { seconds: n * 30 + 120, every: 300, what: `${n} s of play` }); };
 let ok = true;
@@ -44,7 +44,7 @@ async function stills(name, views) {
 const brokenMiddle = (which) => r(`${pre} var set = ps.Set; var sum = UnityEngine.Vector3.zero; int n = 0; for (int i = 0; i < set.Count; i++) if (set.Broken(i) && (${which})) { sum += set.PlaceOf(i); n++; } if (n > 0) d.SetData("b375.focus", sum / n); return n.ToString();`);
 
 async function lay(spot, heading) {
-  return r(`${pre} ship.HeldBy = null; ship.ShowTie(null, 0f); var at = ${spot}; at.y = sea.level; var turned = UnityEngine.Quaternion.LookRotation(${heading}, up); at = ship.Floating(sea, at); turned = ship.Level(sea, at, turned); Castaway.Instance.Place(ship, at, turned); ship.Stir(); ship.Body.linearVelocity = UnityEngine.Vector3.zero; ship.Body.angularVelocity = UnityEngine.Vector3.zero;
+  return r(`${pre} ship.Afloat.HeldBy = null; ship.Afloat.ShowTie(null, 0f); var at = ${spot}; at.y = sea.level; var turned = UnityEngine.Quaternion.LookRotation(${heading}, up); at = ship.Afloat.Floating(SeaInScene.Handed, at); turned = ship.Afloat.Level(SeaInScene.Handed, at, turned); Castaway.Instance.Place(ship, at, turned); ship.Afloat.Stir(); ship.Body.linearVelocity = UnityEngine.Vector3.zero; ship.Body.angularVelocity = UnityEngine.Vector3.zero;
 s.Shock.Up(); s.Board(ship, ship.transform.TransformPoint(new UnityEngine.Vector3(0f, ShipPlan.MainDeck, -6f))); s.TestMove(UnityEngine.Vector2.zero); return string.Format(inv, "({0:0.0}, {1:0.0})", at.x, at.z);`);
 }
 
@@ -165,9 +165,9 @@ try {
   await editor.ready();
   if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 }); }
   await editor.openScene();
-  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sky.Instance != null && OwnRafts.Instance != null && Sea.Instance != null' });
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && SkyInScene.Handed.InScene != null && OwnRafts.Instance != null && SeaInScene.Handed.InScene != null' });
   await editor.gizmos(false);
-  await r('Sky.Instance.SetHour(14f); var sea = Sea.Instance; var w = sea.weather; w.windStrength = 2f; w.windToward = new UnityEngine.Vector2(1f, 0f); sea.weather = w; var fm = UnityEngine.Object.FindFirstObjectByType<FrameMeter>(); if (fm != null) fm.show = false; var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.enabled = false; return 1;');
+  await r('SkyInScene.Handed.InScene.SetHour(14f); var sea = SeaInScene.Handed.InScene; var w = sea.weather; w.windStrength = 2f; w.windToward = new UnityEngine.Vector2(1f, 0f); sea.weather = w; var fm = UnityEngine.Object.FindFirstObjectByType<FrameMeter>(); if (fm != null) fm.show = false; var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.enabled = false; return 1;');
   await editor.seconds(2);
   await r(`${pre} ship.gameObject.SetActive(true); o.ShipForMe(); return 1;`);
   await editor.seconds(2);

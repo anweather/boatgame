@@ -20,5 +20,5 @@ for (int i = 0; i < px.Length; i += 2)
     if (v > 0.15f) thin++;
 }
 UnityEngine.Object.Destroy(tex);
-var w = Sea.Instance.weather;
-return $"wind {w.windStrength:0.0} ({w.WindSpeed:0} m/s), sea {Sea.Instance.Waves.SignificantHeight:0.0} m, folds under {foam.FoldAt(w.windStrength):0.00}: thick {100.0 * thick / texels:0.0}%, thin or more {100.0 * thin / texels:0.0}%, mean {mean / texels:0.000}";
+var w = SeaInScene.Handed.InScene.weather;
+return $"wind {w.windStrength:0.0} ({w.WindSpeed:0} m/s), sea {SeaInScene.Handed.InScene.Waves.SignificantHeight:0.0} m, folds under {foam.FoldAt(w.windStrength):0.00}: thick {100.0 * thick / texels:0.0}%, thin or more {100.0 * thin / texels:0.0}%, mean {mean / texels:0.000}";

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// A lashed pair run aground by its joined hull first (B341), in Play mode in the open Editor: at the home beach and the home reef's shallowest coral, the raft alone and then the raft with the first own raft lashed to its side by two beams (Boat.Lash) are set so the leading hull (the lashed one, or the raft alone) is 20 m off the shore's point, heading 45 degrees off the shore with the lashed hull on the shore's side, at 2.5 m/s with the oars full ahead, for --seconds. Each step it reads how deep each hull's shape goes under the ground (Islands.HeightAt under every point of its collider), how far the craft went, and whether each hull touched, struck and was holed.
+// A lashed pair run aground by its joined hull first (B341), in Play mode in the open Editor: at the home beach and the home reef's shallowest coral, the raft alone and then the raft with the first own raft lashed to its side by two beams (BoatLashing.Lash) are set so the leading hull (the lashed one, or the raft alone) is 20 m off the shore's point, heading 45 degrees off the shore with the lashed hull on the shore's side, at 2.5 m/s with the oars full ahead, for --seconds. Each step it reads how deep each hull's shape goes under the ground (Islands.HeightAt under every point of its collider), how far the craft went, and whether each hull touched, struck and was holed.
 import * as editor from '../../lib/editor.mjs';
 import { take } from '../../lib/lock.mjs';
 
@@ -29,12 +29,12 @@ if (!laid && UnityEngine.Vector3.Dot(UnityEngine.Vector3.Cross(UnityEngine.Vecto
 var rot = UnityEngine.Quaternion.LookRotation(heading);
 var target = c + dir * shore;
 var far = new UnityEngine.Vector3(target.x, 0f, target.y) - heading * 20f + inward * -200f;
-var start = raft.Floating(Sea.Instance, far);
-raft.Body.position = start; raft.transform.SetPositionAndRotation(start, rot); raft.Body.rotation = rot; raft.Jumped();
+var start = raft.Afloat.Floating(SeaInScene.Handed, far);
+raft.Body.position = start; raft.transform.SetPositionAndRotation(start, rot); raft.Body.rotation = rot; raft.Afloat.Jumped();
 if (lashed && mate.LashedTo == null) {
   var side = start + rot * UnityEngine.Vector3.right * (raft.design.beam + 1.2f);
-  OwnRafts.Instance.Lay(mate, mate.Floating(Sea.Instance, side), rot);
-  var a = Boat.Lash(raft, mate); var b2 = Boat.Lash(raft, mate);
+  OwnRafts.Instance.Lay(mate, mate.Afloat.Floating(SeaInScene.Handed, side), rot);
+  var a = BoatLashing.Lash(raft, mate); var b2 = BoatLashing.Lash(raft, mate);
 }
 var leadLocal = lashed ? raft.transform.InverseTransformPoint(mate.transform.position) : UnityEngine.Vector3.zero;
 leadLocal.y = 0f;
@@ -42,8 +42,8 @@ if (laid && UnityEngine.Vector3.Dot(rot * leadLocal, inward) < 0f) { heading = -
 else if (UnityEngine.Vector3.Dot(rot * leadLocal, inward) < 0f) { heading = UnityEngine.Quaternion.Euler(0f, -90f, 0f) * heading; if (UnityEngine.Vector3.Dot(UnityEngine.Quaternion.LookRotation(heading) * leadLocal, inward) < 0f) heading = UnityEngine.Quaternion.Euler(0f, 180f, 0f) * heading; rot = UnityEngine.Quaternion.LookRotation(heading); }
 var lead = rot * leadLocal;
 var aim = new UnityEngine.Vector3(target.x, 0f, target.y) - (laid ? UnityEngine.Vector3.zero : heading * 20f) - lead;
-var pos = raft.Floating(Sea.Instance, aim);
-raft.Body.position = pos; raft.transform.SetPositionAndRotation(pos, rot); raft.Body.rotation = rot; raft.Jumped(); UnityEngine.Physics.SyncTransforms();
+var pos = raft.Afloat.Floating(SeaInScene.Handed, aim);
+raft.Body.position = pos; raft.transform.SetPositionAndRotation(pos, rot); raft.Body.rotation = rot; raft.Afloat.Jumped(); UnityEngine.Physics.SyncTransforms();
 raft.Body.linearVelocity = laid ? UnityEngine.Vector3.zero : heading * 2.5f; raft.Body.angularVelocity = UnityEngine.Vector3.zero;
 if (Sailor.Mine != null && Sailor.Mine.boat != raft) Sailor.Mine.Board(raft);
 if (Sailor.Mine != null) Sailor.Mine.TestMove(UnityEngine.Vector2.zero);
@@ -60,8 +60,8 @@ f = () => { if (!UnityEngine.Application.isPlaying) { UnityEditor.EditorApplicat
   result[0] = UnityEngine.Mathf.Max(result[0], Deepest(raft, raftPoints));
   if (lashed) result[1] = UnityEngine.Mathf.Max(result[1], Deepest(mate, matePoints));
   result[2] = UnityEngine.Mathf.Max(result[2], UnityEngine.Vector3.Dot(raft.Body.position - pos, heading));
-  if (raft.Aground) result[3] = 1f; if (lashed && mate.Aground) result[4] = 1f;
-  result[5] = UnityEngine.Mathf.Max(result[5], raft.StruckAt > t0 ? raft.StruckBy : 0f); if (lashed) result[6] = UnityEngine.Mathf.Max(result[6], mate.StruckAt > t0 ? mate.StruckBy : 0f);
+  if (raft.Afloat.Aground) result[3] = 1f; if (lashed && mate.Afloat.Aground) result[4] = 1f;
+  result[5] = UnityEngine.Mathf.Max(result[5], raft.Afloat.StruckAt > t0 ? raft.Afloat.StruckBy : 0f); if (lashed) result[6] = UnityEngine.Mathf.Max(result[6], mate.Afloat.StruckAt > t0 ? mate.Afloat.StruckBy : 0f);
   result[7] = raft.Bilge.holed; result[8] = lashed ? mate.Bilge.holed : 0f;
   var v = raft.Body.linearVelocity; result[9] = new UnityEngine.Vector2(v.x, v.z).magnitude; result[10] = lashed && mate.LashedTo == raft ? 1f : 0f; result[12] = UnityEngine.Mathf.Max(result[12], Islands.Instance.HeightAt(new UnityEngine.Vector2((lashed ? mate : raft).transform.position.x, (lashed ? mate : raft).transform.position.z)));
   if (GameClock.Time - t0 > ${seconds}f) { raft.row = 0f; UnityEditor.EditorApplication.update -= f; System.AppDomain.CurrentDomain.SetData("lashground.done", 1); } };
@@ -89,8 +89,8 @@ try {
   await editor.ready();
   await editor.stopPlay().catch(() => { });
   await editor.openScene();
-  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sky.Instance != null && UnityEngine.Camera.main != null && Castaway.Instance != null && OwnRafts.Instance != null && Sailor.Mine != null && Islands.Instance != null && Islands.Instance.Ready' });
-  await editor.evaluate('Sky.Instance.SetHour(10f); Sky.Instance.driveSea = false; var sea = Sea.Instance; var w = sea.weather; w.windStrength = 0.5f; w.gusts = 0f; sea.weather = w; return 1;');
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && SkyInScene.Handed.InScene != null && UnityEngine.Camera.main != null && Castaway.Instance != null && OwnRafts.Instance != null && Sailor.Mine != null && Islands.Instance != null && Islands.Instance.Ready' });
+  await editor.evaluate('SkyInScene.Handed.InScene.SetHour(10f); SkyInScene.Handed.InScene.driveSea = false; var sea = SeaInScene.Handed.InScene; var w = sea.weather; w.windStrength = 0.5f; w.gusts = 0f; sea.weather = w; return 1;');
   for (const p of places.length ? places : ['beach', 'reef', 'laid']) {
     await one(p, false);
     await one(p, true);
@@ -101,7 +101,7 @@ try {
   editor.fail(e);
   ok = false;
 } finally {
-  await editor.evaluate('if (Sky.Instance != null) Sky.Instance.driveSea = true; return 1;').catch(() => { });
+  await editor.evaluate('if (SkyInScene.Handed.InScene != null) SkyInScene.Handed.InScene.driveSea = true; return 1;').catch(() => { });
   await editor.stopPlay().catch(() => { });
   await editor.autoTick(false).catch(() => { });
 }

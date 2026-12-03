@@ -37,7 +37,7 @@ try {
   await editor.until('return CityScene.Instance.Arrived;', { seconds: 300, every: 1000, what: 'the city laid' });
   await editor.until('return CityFaces.People != null && CityFaces.People.Ready;', { seconds: 180, every: 1000, what: 'the people made' });
   if (most) await ev(`CityPeople.Most = ${Number(most)}; return 1;`);
-  await ev(`Sky.Instance.ShiftHour(UnityEngine.Mathf.Repeat(${hour}f - Sky.Instance.hour, 24f)); return 1;`);
+  await ev(`SkyInScene.Handed.InScene.ShiftHour(UnityEngine.Mathf.Repeat(${hour}f - SkyInScene.Handed.InScene.hour, 24f)); return 1;`);
   await editor.frames(30);
   const legOf = (k) => `${route} int to = ${k} == 0 ? 0 : marks[${k}]; int from = to; float gone = 0f; if (${k} == 0) { while (to + 1 < way.Count && gone < ${legMetres}f) { gone += (way[to + 1] - way[to]).magnitude; to++; } } else { while (from > 0 && gone < ${legMetres}f) { gone += (way[from] - way[from - 1]).magnitude; from--; } } var legWay = way.GetRange(from, to - from + 1); if (${k} == 1) { legWay.Add(c.World(new UnityEngine.Vector3(entry.x, c.GroundLocal(entry), entry.y))); legWay.Add(c.World(new UnityEngine.Vector3(p.market.x, c.GroundLocal(p.market), p.market.y))); }`;
   rmSync(frames, { recursive: true, force: true });
@@ -45,7 +45,7 @@ try {
   await ev(`System.Collections.IEnumerator Run() { UnityEngine.Time.captureFramerate = ${step}; int i = 0, k = 0; while (UnityEngine.Time.captureFramerate == ${step} && i < 4000) { yield return new UnityEngine.WaitForEndOfFrame(); if (k++ % ${Math.max(1, Math.round(step / rate))} != 0) continue; var tex = UnityEngine.ScreenCapture.CaptureScreenshotAsTexture(); System.IO.File.WriteAllBytes("${frames}/f" + i.ToString("00000") + ".jpg", tex.EncodeToJPG(80)); UnityEngine.Object.Destroy(tex); i++; } } c.StartCoroutine(Run()); return 1;`);
   let said = '';
   for (const [k, place] of [[0, 'the quay'], [1, 'the market'], [2, 'the house lane'], [3, 'the play green']]) {
-    console.log(await ev(`${legOf(k)} Sky.Instance.ShiftHour(UnityEngine.Mathf.Repeat(${hour}f - Sky.Instance.hour, 24f)); s.Fly(false); var d0 = legWay[UnityEngine.Mathf.Min(1, legWay.Count - 1)] - legWay[0]; s.Strand(legWay[0], UnityEngine.Mathf.Atan2(d0.x, d0.z) * UnityEngine.Mathf.Rad2Deg); CityWalk.Begin(legWay); return string.Format(inv, "${place}: {0:0} m walked to it from {1:0.00} h", gone, Sky.Instance.hour);`));
+    console.log(await ev(`${legOf(k)} SkyInScene.Handed.InScene.ShiftHour(UnityEngine.Mathf.Repeat(${hour}f - SkyInScene.Handed.InScene.hour, 24f)); s.Fly(false); var d0 = legWay[UnityEngine.Mathf.Min(1, legWay.Count - 1)] - legWay[0]; s.Strand(legWay[0], UnityEngine.Mathf.Atan2(d0.x, d0.z) * UnityEngine.Mathf.Rad2Deg); CityWalk.Begin(legWay); return string.Format(inv, "${place}: {0:0} m walked to it from {1:0.00} h", gone, SkyInScene.Handed.InScene.hour);`));
     const t0 = Date.now();
     let mid = false;
     while (Date.now() - t0 < 10 * 60 * 1000) {
@@ -54,11 +54,11 @@ try {
       const [d, st, next, count] = said.split('|');
       if (!mid && Number(next) >= Number(count) / 2) {
         mid = true;
-        console.log(`  half way: ${await ev('return c.People != null ? string.Format(inv, "{0} people drawn ({1} near, {2} far, {5} fading at a door), {3} in view, at {4:0.00} h", c.People.shown, c.People.near, c.People.far, c.People.InView(UnityEngine.Camera.main), Sky.Instance.hour, c.People.fading) : "no people";')}`);
+        console.log(`  half way: ${await ev('return c.People != null ? string.Format(inv, "{0} people drawn ({1} near, {2} far, {5} fading at a door), {3} in view, at {4:0.00} h", c.People.shown, c.People.near, c.People.far, c.People.InView(UnityEngine.Camera.main), SkyInScene.Handed.InScene.hour, c.People.fading) : "no people";')}`);
       }
       if (d === 'True' || st === 'True' || d === 'gone') break;
     }
-    console.log(`  ${said.startsWith('True') ? 'reached' : `ended ${said}`}: ${await ev('return c.People != null ? string.Format(inv, "{0} people drawn ({1} near, {2} far, {5} fading at a door), {3} in view, at {4:0.00} h", c.People.shown, c.People.near, c.People.far, c.People.InView(UnityEngine.Camera.main), Sky.Instance.hour, c.People.fading) : "no people";')}`);
+    console.log(`  ${said.startsWith('True') ? 'reached' : `ended ${said}`}: ${await ev('return c.People != null ? string.Format(inv, "{0} people drawn ({1} near, {2} far, {5} fading at a door), {3} in view, at {4:0.00} h", c.People.shown, c.People.near, c.People.far, c.People.InView(UnityEngine.Camera.main), SkyInScene.Handed.InScene.hour, c.People.fading) : "no people";')}`);
   }
   await editor.evaluate('UnityEngine.Time.captureFramerate = 0; return 1;');
   await new Promise((r) => setTimeout(r, 1000));

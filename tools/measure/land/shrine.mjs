@@ -26,8 +26,8 @@ const check = (good, line) => { console.log(`${good ? 'ok  ' : 'NOT '} ${line}`)
 try {
   await editor.ready();
   if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 }); }
-  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sky.Instance != null && Sailor.Mine != null && Islands.Instance != null && Village.Instance != null' });
-  await editor.evaluate('Sky.Instance.SetHour(10f); return 1;');
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && SkyInScene.Handed.InScene != null && Sailor.Mine != null && Islands.Instance != null && Village.Instance != null' });
+  await editor.evaluate('SkyInScene.Handed.InScene.SetHour(10f); return 1;');
   const plan = (await ev('return path == null ? "none" : string.Format(inv, "{0:0.00} {1:0.00} {2:0.00} {3:0.00} {4:0.00} {5:0.00} {6:0.0} {7:0.0}", path.points[0].x, path.points[0].z, path.top.x, path.top.y, path.top.z, plan.Height(path.Start), path.length, path.straight);'));
   if (plan === 'none') throw new Error('no hill path on the home island');
   const [sx, sz, tx, ty, tz, sy, length, straight] = plan.split(' ').map(Number);

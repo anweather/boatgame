@@ -84,8 +84,8 @@ async function takeTorch() {
 try {
   await editor.ready();
   if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 }); }
-  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sky.Instance != null && Sailor.Mine != null && Islands.Instance != null && Village.Instance != null && LooseThings.Instance != null' });
-  await editor.evaluate('Sky.Instance.SetHour(10f); return 1;');
+  await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && SkyInScene.Handed.InScene != null && Sailor.Mine != null && Islands.Instance != null && Village.Instance != null && LooseThings.Instance != null' });
+  await editor.evaluate('SkyInScene.Handed.InScene.SetHour(10f); return 1;');
   if ((await ev('return path == null ? "none" : "path";')) !== 'path') throw new Error('no hill path on the home island');
   await ev('s.Strand(On(path.Start), 0f); s.TestMove(UnityEngine.Vector2.zero); return 1;');
   await editor.until(`${pre} return Islands.Instance.Ready && Torch.All.Count >= 6;`, { seconds: 120, what: 'the home island and the torches built' });

@@ -423,6 +423,12 @@ and the sailing word follows once in brackets.
   (`BoatDesign`, D4). It handles the way its stats make it, not by tuned
   numbers.
 
+**Boat's parts** (in code)
+: What a boat in play is put together from (R28), each a class of its own the code names: the hull **afloat**
+  (its body, rest, mooring and the ground), the **lashing**, the **rig** (mast, sails, pennant), the **rowing** (the
+  oars), the **helm** (the crew's orders), the **sharing** (between machines), the **look** and the **gear** (what
+  hands take hold of). The map: `unity/Assets/Boat/Scripts/Boats/CLAUDE.md`, "The parts".
+
 **Breaking wave**
 : A wave that rises and crashes as the sea comes in over a shore; the bigger
   the sea, the further out they break and the bigger they are. Along every
@@ -1538,7 +1544,7 @@ and the sailing word follows once in brackets.
 
 **Slam**
 : A hull coming down hard on the water off a wave's top, measured in the
-  boat's own weights (`Boat.Slam`). From 1 up it is felt.
+  boat's own weights (`BoatAfloat.Slam`). From 1 up it is felt.
 
 **Site**: **great**, **major**, **minor**
 : A place on an island worth going to (D28), in three tiers worth points: a **minor** site is a thing to find (a

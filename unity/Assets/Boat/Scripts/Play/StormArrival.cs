@@ -162,7 +162,7 @@ public class StormArrival : MonoBehaviour
         if (raft == null) return;
         Bollard best = null;
         float d = float.MaxValue;
-        var bow = raft.transform.TransformPoint(raft.PainterCleat);
+        var bow = raft.transform.TransformPoint(raft.Gear.PainterCleat);
         foreach (var post in Bollard.All)
         {
             float e = (post.Top - bow).magnitude;
@@ -176,7 +176,7 @@ public class StormArrival : MonoBehaviour
         raft.transform.position = p;
         raft.Body.linearVelocity = Vector3.zero;
         raft.Body.angularVelocity = Vector3.zero;
-        raft.MakeFast(best, 3f);
+        raft.Afloat.MakeFast(best, 3f);
         sb.AppendLine("the raft made fast to post " + best.Index + " on 3 m of line");
     }
 

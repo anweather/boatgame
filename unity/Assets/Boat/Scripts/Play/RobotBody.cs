@@ -445,7 +445,7 @@ public class RobotBody : MonoBehaviour
             if (!to.HasValue) continue;
             float side = i == 0 ? -1f : 1f;
             Reach(upperArm[i], lowerArm[i], hand[i], to.Value, -transform.up + transform.right * (0.6f * side) - transform.forward * 0.3f);
-            if (Deck != null && lowerArm[i] != null && Deck.CrossBeamTopOver(lowerArm[i].position) + ElbowRound > lowerArm[i].position.y)
+            if (Deck != null && lowerArm[i] != null && Deck.Look.CrossBeamTopOver(lowerArm[i].position) + ElbowRound > lowerArm[i].position.y)
                 Reach(upperArm[i], lowerArm[i], hand[i], to.Value, transform.right * side + transform.up * 0.3f - transform.forward * 0.3f);
         }
         KeepShoulders();
@@ -466,13 +466,13 @@ public class RobotBody : MonoBehaviour
     Vector3 OverBeams(Vector3 at)
     {
         if (Deck == null) return at;
-        return Deck.OffCrossBeams(at, ShinRound, transform.forward);
+        return Deck.Look.OffCrossBeams(at, ShinRound, transform.forward);
     }
 
     Vector3 OntoBeams(Vector3 at)
     {
         if (Deck == null) return at;
-        float top = Deck.CrossBeamTopOver(at, ShinRound) + FootOverSole;
+        float top = Deck.Look.CrossBeamTopOver(at, ShinRound) + FootOverSole;
         return top > at.y ? new Vector3(at.x, top, at.z) : at;
     }
 
@@ -507,7 +507,7 @@ public class RobotBody : MonoBehaviour
     bool Clear(float angle, Vector3 part, float round)
     {
         var at = spine.position + Quaternion.AngleAxis(angle, transform.right) * (part - spine.position);
-        return Deck.IntoMast(at, round) <= 0f && Deck.CrossBeamTopOver(at, round) <= at.y;
+        return Deck.Rig.IntoMast(at, round) <= 0f && Deck.Look.CrossBeamTopOver(at, round) <= at.y;
     }
 
     void Sit()
