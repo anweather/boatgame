@@ -5,6 +5,8 @@ using UnityEngine;
 [DefaultExecutionOrder(990)]
 public class CharmHands : MonoBehaviour
 {
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public const float TakenWithin = 0.6f, LookedWithinDegrees = 12f;
 
     public static CharmHands Instance { get; private set; }
@@ -66,7 +68,7 @@ public class CharmHands : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
     {
-        if (Instance != null || Sea.Instance == null) return;
+        if (Instance != null || !SeaInScene.Handed.Here) return;
         new GameObject("Charm hands").AddComponent<CharmHands>();
     }
 

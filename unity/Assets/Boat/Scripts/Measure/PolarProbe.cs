@@ -12,6 +12,10 @@ using UnityEngine;
 // lashed out to port on two booms instead.
 public class PolarProbe : MonoBehaviour
 {
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public static string Report { get; private set; } = "";
     public static bool Running { get; private set; }
 
@@ -29,9 +33,9 @@ public class PolarProbe : MonoBehaviour
     {
         Running = true;
         Report = "";
-        if (Sky.Instance != null) Sky.Instance.driveSea = false; // the probe sets the wind itself
+        if (SkyInScene.Handed.Here) SkyInScene.Handed.InScene.driveSea = false;
         var template = Object.FindFirstObjectByType<Boat>();
-        var sea = Sea.Instance;
+        var sea = SeaInScene.Handed.InScene;
         var wind = sea.weather.Wind;
         var from = -new Vector3(wind.x, 0f, wind.z).normalized;
         var boats = new List<Boat>();

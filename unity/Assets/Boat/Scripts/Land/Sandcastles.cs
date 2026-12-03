@@ -19,6 +19,8 @@ public struct HeapShared : System.IEquatable<HeapShared>
 
 public class Sandcastles : MonoBehaviour
 {
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public Material material;
     [Tooltip("While an empty hand is held on the sand, a scoop this often (s of the game's clock).")]
     public float scoopEvery = 0.45f;
@@ -144,8 +146,8 @@ public class Sandcastles : MonoBehaviour
     {
         at = Vector3.zero;
         var isles = Islands.Instance;
-        var sea = Sea.Instance;
-        if (isles == null || sea == null) return false;
+        var sea = theSea;
+        if (isles == null || !sea.Here) return false;
         int n = Physics.RaycastNonAlloc(eye.position, eye.forward, hits, s.ArmsReach + 0.6f, ~0, QueryTriggerInteraction.Ignore);
         float best = float.MaxValue;
         RaycastHit ground = default;
@@ -260,9 +262,9 @@ public class Sandcastles : MonoBehaviour
 
     void Wash()
     {
-        var sea = Sea.Instance;
+        var sea = theSea;
         int n = Book.heaps.Count;
-        if (sea == null || n == 0) return;
+        if (!sea.Here || n == 0) return;
         if (places.Length < n)
         {
             places = new Vector3[n * 2];

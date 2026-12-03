@@ -6,6 +6,8 @@ using UnityEngine.InputSystem;
 // the sea stays level on screen and the boat's heel and pitch read as the boat moving.
 public class BoatCamera : MonoBehaviour
 {
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public Helm helm;
     public float distance = 14f, height = 3f;
     public float minDistance = 4f, maxDistance = 80f;
@@ -48,7 +50,7 @@ public class BoatCamera : MonoBehaviour
         var turn = Quaternion.Euler(pitch, headingYaw + yaw, 0f);
         var pos = focus - turn * Vector3.forward * (distance * size / 8f);
         // Stay above the water.
-        if (Sea.Instance != null) pos.y = Mathf.Max(pos.y, Sea.Instance.HeightAt(pos) + 0.8f);
+        if (theSea.Here) pos.y = Mathf.Max(pos.y, theSea.HeightAt(pos) + 0.8f);
         transform.SetPositionAndRotation(pos, Quaternion.LookRotation(focus - pos, Vector3.up));
     }
 }

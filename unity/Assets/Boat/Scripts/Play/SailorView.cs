@@ -117,8 +117,8 @@ public partial class Sailor
         drawnBack = ThirdPerson.Begun(drawnBack, ThirdPerson.Allowed(wantBack, open), drawnThird, GameClock.FrameTookSeconds);
         drawnThird = true;
         var at = pivot + behind * drawnBack;
-        var sea = Sea.Instance;
-        DrawnFrom = sea != null ? ThirdPerson.OverTheSea(at, sea.HeightAt(at)) : at;
+        var sea = theSea;
+        DrawnFrom = sea.Here ? ThirdPerson.OverTheSea(at, sea.HeightAt(at)) : at;
     }
 
     float OpenTo(Vector3 from, Vector3 way, float most)

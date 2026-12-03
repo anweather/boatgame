@@ -6,6 +6,8 @@ using UnityEngine;
 // A test of sandcastles seen by both players (B99; tools/make/net.mjs <folder> 70 local castles), on both copies (-net-test-castles; NetSession adds it). Both begin wrecked on the starting island. Once the joiner is in it is set on the sand above the waves' reach, holds its left hand on the sand ahead for 4 s (a mound), takes the mould that lies by the wreck, lets it go looking at the mound (a castle), then walks into the castle (knocked down) and stands. Once a second of the shared clock each copy logs a NET CASTLES line: every heap it has (its id, height, castle or mound) and where the mould is; the tool holds the two against each other.
 public class NetCastleTest : MonoBehaviour
 {
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void RegisterRun()
     {
@@ -82,15 +84,15 @@ public class NetCastleTest : MonoBehaviour
 
     bool OnTheSand(Sailor s)
     {
-        var sea = Sea.Instance;
-        if (sea == null) return false;
+        var sea = theSea;
+        if (!sea.Here) return false;
         var from = s.transform.position;
         for (float r = 2f; r <= 80f; r += 2f)
             for (int k = 0; k < 72; k++)
             {
                 float a = k * Mathf.PI * 2f / 72f;
                 var p = from + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * r;
-                if (Mathf.Abs(Ground(p) - sea.level - Above) > 0.05f) continue;
+                if (Mathf.Abs(Ground(p) - sea.Level - Above) > 0.05f) continue;
                 const float e = 0.5f;
                 var up = new Vector3(Ground(p + Vector3.right * e) - Ground(p - Vector3.right * e), 0f, Ground(p + Vector3.forward * e) - Ground(p - Vector3.forward * e));
                 if (up.magnitude > 0.25f || up.sqrMagnitude < 1e-6f) continue;

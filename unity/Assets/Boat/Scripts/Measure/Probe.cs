@@ -12,6 +12,10 @@ using UnityEngine;
 // tests, never in the game), say when the raft got there, and run the whole world faster meanwhile.
 public class Probe : MonoBehaviour
 {
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public static Probe Instance { get; private set; }
 
     string label;
@@ -178,7 +182,7 @@ public class Probe : MonoBehaviour
                     label, tipped, time, Mathf.Atan2(raft.transform.right.y, raft.transform.up.y) * Mathf.Rad2Deg,
                     Mathf.Atan2(raft.transform.forward.y, raft.transform.up.y) * Mathf.Rad2Deg,
                     mark is Vector3 mk ? new Vector2(mk.x - p.x, mk.z - p.z).magnitude : -1f, raft.Aground, p.y,
-                    Sea.Instance != null ? Sea.Instance.HeightAt(p) : 0f));
+                    theSea.HeightAt(p)));
             }
             tilt = Mathf.Max(tilt, tipped);
             low = Mathf.Min(low, p.y);
@@ -659,8 +663,8 @@ public class Probe : MonoBehaviour
         int mine = run;
         var s = Sailor.Mine;
         var c = Castaway.Instance;
-        var sky = Sky.Instance;
-        var sea = Sea.Instance;
+        var sky = theSky.InScene;
+        var sea = theSea.InScene;
         var village = Village.Instance;
         Boat boat = null;
         foreach (var b in Every<Boat>.All)
@@ -803,7 +807,7 @@ public class Probe : MonoBehaviour
         yield return new WaitForSeconds(5f);
         if (run != mine) yield break;
         var feet = s.transform.position;
-        float sea = Sea.Instance != null ? Sea.Instance.HeightAt(feet) : 0f;
+        float sea = theSea.HeightAt(feet);
         var lost = wash.LostAt - wash.CameTo;
         lost.y = 0f;
         string island = wash.CameOn == null ? "no island" : wash.CameOn == IslandPlan.Home(1) ? "the village's island" : wash.CameOn == IslandPlan.Wreck(1) ? "the wreck island" : "a " + wash.CameOn.kind + " island";

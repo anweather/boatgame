@@ -16,6 +16,10 @@ using UnityEngine.InputSystem;
 // is written on leaving once a save has been made or loaded.
 public class PauseMenu : MonoBehaviour
 {
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     /// <summary>The menu is open (a player's hands and feet are still while it is).</summary>
     public static bool Open
     {
@@ -612,7 +616,7 @@ public class PauseMenu : MonoBehaviour
         {
             var s = Sailor.Mine;
             var cast = Castaway.Instance;
-            var sky = Sky.Instance;
+            var sky = theSky.InScene;
             var raft = Raft();
             var save = new SaveGame
             {
@@ -800,9 +804,9 @@ public class PauseMenu : MonoBehaviour
 
     public static (Vector3 at, Quaternion turned) OnTheSeaNow(Boat raft, Vector3 at, Quaternion turned)
     {
-        var sea = Sea.Instance;
+        var sea = SeaInScene.Handed;
         var islands = Islands.Instance;
-        if (sea == null) return (at, turned);
+        if (!sea.Here) return (at, turned);
         float ground = islands != null ? islands.HeightAt(new Vector2(at.x, at.z)) : float.NegativeInfinity;
         if (ground > sea.HeightAt(at) - OpenWaterUnder) return (at, turned);
         var afloat = raft.Floating(sea, at);
@@ -896,7 +900,7 @@ public class PauseMenu : MonoBehaviour
         var pace = PaceSettings.Of(save.pace, save.weather);
         if (pace.Given) Pace.Use(pace);
         GameClock.MoveWorldTo(save.world);
-        if (Sky.Instance != null) Sky.Instance.HourShift = save.hourShift;
+        if (theSky.Here) theSky.InScene.HourShift = save.hourShift;
         if (save.ChartKept) CrewChart.Load(save.chart);
         // The raft's building, its parts and the storm; then the raft itself where it was.
         if (cast != null && cast.Begun && save.castaway != null && save.castaway.begun) cast.Load(save.castaway);

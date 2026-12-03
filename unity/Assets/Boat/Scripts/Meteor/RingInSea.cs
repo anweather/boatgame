@@ -3,6 +3,8 @@ using UnityEngine;
 // A wave group on a ring put into the sea (SeaHeightSources: a meteor's ring, D41, or a rogue wave, X23): the hulls float on its RingRise and the sea's shader draws it. Where the water is shallower than ShallowShare of its length the group's height is taken down with the depth, to nothing on the shore, so it dies in the shallows and never stands on dry land (the user, 2026-11-30: no flood on land for now); the shader does the same by the depth it draws over. A rogue says how steep it stands and the steepness it breaks over (BreaksOver), and its crests' speed and way, so its white water is the boat's as a storm crest's is (Breakers, B286); a meteor's ring breaks nothing alone. A rogue's break comes aboard a deck as its DeckBreak says (X23's steeper wall).
 public sealed class RingInSea : ISeaHeightSource
 {
+    readonly ISea theSea = SeaInScene.Handed;
+
     public readonly RingRise Rise;
     public readonly float ShallowShare;
 
@@ -35,7 +37,7 @@ public sealed class RingInSea : ISeaHeightSource
         var islands = Islands.Instance;
         if (islands == null || ShallowDepth <= 0f) return 1f;
         float ground = islands.HeightAt(new Vector2(at.x, at.z));
-        float level = Sea.Instance != null ? Sea.Instance.level : 0f;
+        float level = theSea.Level;
         return Mathf.Clamp01((level - ground) / ShallowDepth);
     }
 

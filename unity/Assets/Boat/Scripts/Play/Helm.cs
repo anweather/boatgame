@@ -15,6 +15,10 @@ using UnityEngine.InputSystem;
 // keys are off; F1 switches between the two. Tab, Backspace and the weather keys work in both.
 public class Helm : MonoBehaviour
 {
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public Boat[] boats;
     public int current;
     [Tooltip("The player aboard with two hands; when on, the helm keys are off.")]
@@ -127,15 +131,15 @@ public class Helm : MonoBehaviour
 
     void Weather(Keyboard kb)
     {
-        var sea = Sea.Instance;
-        if (sea == null) return;
-        var w = sea.weather;
+        var sea = theSea;
+        if (!sea.Here) return;
+        var w = sea.Weather;
         bool byHand = kb.rightBracketKey.wasPressedThisFrame || kb.leftBracketKey.wasPressedThisFrame;
         if (kb.rightBracketKey.wasPressedThisFrame) w.windStrength = Mathf.Min(SeaWeather.MaxStrength, Mathf.Round(w.windStrength) + 1f);
         if (kb.leftBracketKey.wasPressedThisFrame) w.windStrength = Mathf.Max(0f, Mathf.Round(w.windStrength) - 1f);
         // The wind keys take the wind from the weather; backslash gives it back.
-        if (byHand && Sky.Instance != null) Sky.Instance.driveSea = false;
-        if (kb.backslashKey.wasPressedThisFrame && Sky.Instance != null) Sky.Instance.driveSea = true;
+        if (byHand && theSky.Here) theSky.InScene.driveSea = false;
+        if (kb.backslashKey.wasPressedThisFrame && theSky.Here) theSky.InScene.driveSea = true;
         bool shift = kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed;
         if (kb.f5Key.wasPressedThisFrame && !shift) GameClock.Faster();
         if (kb.f5Key.wasPressedThisFrame && shift && GameClock.SourceKind != GameClock.Kind.Host) GameClock.Quicker();
@@ -145,19 +149,19 @@ public class Helm : MonoBehaviour
             if (GameClock.SourceKind != GameClock.Kind.Host) GameClock.SetMultiplier(1f);
         }
         // The time of day: 9 earlier, 0 later, half an hour a press (the test's own keys).
-        if (Sky.Instance != null)
+        if (theSky.Here)
         {
-            if (kb.digit9Key.wasPressedThisFrame) Sky.Instance.ShiftHour(-0.5f);
-            if (kb.digit0Key.wasPressedThisFrame) Sky.Instance.ShiftHour(0.5f);
+            if (kb.digit9Key.wasPressedThisFrame) theSky.ShiftHour(-0.5f);
+            if (kb.digit0Key.wasPressedThisFrame) theSky.ShiftHour(0.5f);
         }
         float turn = (kb.periodKey.isPressed ? 1f : 0f) - (kb.commaKey.isPressed ? 1f : 0f);
         if (turn != 0f)
         {
             float a = Mathf.Atan2(w.windToward.y, w.windToward.x) - turn * 30f * Mathf.Deg2Rad * GameClock.Step;
             w.windToward = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
-            if (Sky.Instance != null) Sky.Instance.driveSea = false; // the weather turns it too: by hand now
+            if (theSky.Here) theSky.InScene.driveSea = false;
         }
-        sea.weather = w;
+        sea.InScene.weather = w;
     }
 
     void Reset(int i)

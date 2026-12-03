@@ -4,6 +4,8 @@ using UnityEngine;
 // What lies where a meteor lands, in play (IStrikeTargets, D41): every boat about (Every<Boat>): one with patches (the ship's, PatchesShown) as them (PatchedBoat: the strike tears and heats her real patches), any other as a grid of points over her deck a half metre apart, heated and torn in name only, each holding a point inside her length and beam; the ground an island's where it stands over the sea's level (the chemistry cells there, a cell 1.5 m, until the valley isle's cells are in play), the sea elsewhere. The boats are where they are now, which is the landing tick, as the strike is resolved when it lands.
 public sealed class MeteorTargets : IStrikeTargets
 {
+    readonly ISea theSea = SeaInScene.Handed;
+
     public const float PatchSpacing = 0.5f;
 
     public sealed class StruckBoat : IStruckBoat
@@ -115,13 +117,13 @@ public sealed class MeteorTargets : IStrikeTargets
 
     static Boat BoatOf(IStruckBoat b) => b is Patched p ? p.Boat : ((StruckBoat)b).Boat;
 
-    public double SurfaceAt(double x, double z) => OverLand(x, z, out float ground) ? ground : Sea.Instance != null ? Sea.Instance.HeightAt(new Vector3((float)x, 0f, (float)z)) : 0f;
+    public double SurfaceAt(double x, double z) => OverLand(x, z, out float ground) ? ground : theSea.Here ? theSea.HeightAt(new Vector3((float)x, 0f, (float)z)) : 0f;
 
     public static bool OverLand(double x, double z, out float groundY)
     {
         var islands = Islands.Instance;
         groundY = islands != null ? islands.HeightAt(new Vector2((float)x, (float)z)) : -100f;
-        float level = Sea.Instance != null ? Sea.Instance.level : 0f;
+        float level = SeaInScene.Handed.Level;
         return groundY > level;
     }
 

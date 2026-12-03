@@ -4,6 +4,8 @@ using UnityEngine;
 [ExecuteAlways]
 public class ForestBeacon : MonoBehaviour
 {
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
     [Tooltip("The rain under the cap: how far upwind of the peak (m), how far round, how wide each way (degrees) and how thick at most.")]
     public float rainUpwind = 60f, rainRound = 320f, rainArc = 70f, rainThick = 0.75f;
     [Tooltip("The cap: how many heaps along its streak, how high its base stands over the peak (m), and how wide, high and long the first heap is and the last (m).")]
@@ -76,7 +78,7 @@ public class ForestBeacon : MonoBehaviour
         var plan = IslandPlan.Forest(madeFor);
         plan = plan.Moved(World.Near(plan.centre.x, cam.transform.position.x) - plan.centre.x);
         highest = FarShapes.Top(plan, out float top) ? top : plan.tall.highest + CanopyOver;
-        var sky = Sky.Instance;
+        var sky = theSky.InScene;
         if (sky == null) return;
         float drift = (float)(GameClock.Now % 4000.0);
         Rain(cam, sky.Cap, drift);

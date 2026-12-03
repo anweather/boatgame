@@ -18,7 +18,8 @@ The boats' plain plans (`BoatDesign`, `HullPlan`, `HullShape`, `HullWater`, `Fin
   `LandPlan`, `Save`, `Sky`, `Air`, `Far`, `Sea`, `Look`, `Land`, `Patches`, `BoatPlan`; no package (its `.asmdef`, held to
   `tools/work/modules.txt` by the lint).
 - **Shaders:** `Shaders/`: `Sail.shader` with `SailSeeThrough.hlsl` (it includes the land's `KitPatches.hlsl`),
-  `HullMask.shader`. **Tests:** `core/Tests.Boats/` and the ship's `core/Tests.Ship/`; its Unity tests in `Tests/`, its own test assembly `Boat.Boats.Tests` (R26): `GripsTests`, `SeaAndHullTests`, `BoatRideTests`, `HullHoleMarkTests`, `LoomTests`. **Scene part:** `Editor/`: `BoatsPart`, `BoatPhysicsPart`, `OwnRaftsPart`, in `Boat.Parts` by
+  `HullMask.shader`. **Tests:** `core/Tests.Boats/` and the ship's `core/Tests.Ship/`; its Unity tests in `Tests/`, its own test assembly `Boat.Boats.Tests` (R26): `GripsTests`, `SeaAndHullTests`, `BoatRideTests`, `HullHoleMarkTests`, `LoomTests`, `MadeSeaTests` (R27: in an empty
+  scene the raft handed a flat sea at 12 m with a fresh wind floats on it and sails 86 m in 30 s; `Boat.theSea`, `Hull.theSea`). **Scene part:** `Editor/`: `BoatsPart`, `BoatPhysicsPart`, `OwnRaftsPart`, in `Boat.Parts` by
   `Editor/Boat.Parts.asmref` (the network's boats' part, `NetBoatsPart`, stays with the network: it names `NetBoat`).
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs
   build`; `node tools/check/sailing.mjs`; the quick scripted run's hash; two players with the ship.

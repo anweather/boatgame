@@ -4,6 +4,8 @@ using UnityEngine;
 [DefaultExecutionOrder(-90)]
 public class HullsAhead : MonoBehaviour
 {
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     static HullsAhead instance;
 
     public static void Begin()
@@ -17,6 +19,6 @@ public class HullsAhead : MonoBehaviour
     void FixedUpdate()
     {
         using var cost = Cost.Of("HullsAhead.FixedUpdate");
-        Hull.AskEarly(Sea.Instance);
+        Hull.AskEarly(theSea.InScene);
     }
 }

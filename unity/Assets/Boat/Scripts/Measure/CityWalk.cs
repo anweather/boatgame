@@ -4,6 +4,10 @@ using UnityEngine;
 // A scripted walk through the city in its own scene (C38; tools/measure/city/city.mjs --walk): the player walks a list of points on the ground (the core's route, CityNetwork.Route), looking at the next and moving ahead until within Reached of it (or the walk's own reach: a terrace stair's way is followed to TerraceFlights.WayReach, C91); counts the metres walked over the ground, the samples off the streets (not on the city's bare ground, IslandPlan.bare: CityBare) and in the water (swimming), and stops as stuck when it has moved under StuckUnder in StuckFor seconds. A game started with -city-walk walks the city's route (RouteOf: from the quay by the core's route to the place farthest from the market and on to the place farthest from that) once it has arrived, and logs the end with the slowest frame since arriving (CITY WALK). One started with -city-stand instead stands (flown), at noon (StandHour) once the city's people are made, on the main street's middle, 300 m off the quay's end and in the market, StandFor seconds each after StandSettle, and logs each one's frames and its people in view (CITY STAND); one started with -city-walk-street walks the route's first StreetMetres to a street and then says every SaysEvery where it stands and where it sees each other player (CITY STREET; tools/make/net.mjs's citywalk, two players walking to the same street); WalkInto (C59; city.mjs --walk-in) walks into one of each kind made to be entered nearest the market (a rib house by each form; C64: its door not locked, one shut first, opened by a hand, PushByHand) from OutsideBy before its door, through the door to its room's middle (C64: a place in it clear of its solid pieces and reached straight from the door, then into its nearest solid piece), against its back and side walls for PushFor each and out again, as a player's own feet go, and logs each (CITY WALK IN): stuck before a mark, or through a wall (the feet more than PastMost outside its rooms and thresholds); one started with -city-sail carries the raft, the player aboard, once round the island SailOff past its ground at SailSpeed, looking at the city, and logs the frames (CITY SAIL).
 public class CityWalk : MonoBehaviour
 {
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public const float Reached = 1.6f, StuckFor = 6f, StuckUnder = 0.5f, SampleEvery = 0.5f;
 
     public static CityWalk Current { get; private set; }
@@ -160,7 +164,7 @@ public class CityWalk : MonoBehaviour
         var raft = CityBoats.Raft;
         var s = Sailor.Mine;
         if (raft == null || s == null) yield break;
-        float sea = Sea.Instance != null ? Sea.Instance.level : 0f;
+        float sea = SeaInScene.Handed.Level;
         var island = IslandOf(c);
         float round = island != null ? island.half + SailOff : 900f;
         s.Board(raft, raft.transform.position + Vector3.up * 0.3f);
@@ -194,7 +198,7 @@ public class CityWalk : MonoBehaviour
     {
         var p = c.Plan;
         System.IO.Directory.CreateDirectory(folder);
-        if (Sky.Instance != null) Sky.Instance.ShiftHour(Mathf.Repeat(StandHour - Sky.Instance.hour, 24f));
+        if (SkyInScene.Handed.Here) SkyInScene.Handed.ShiftHour(Mathf.Repeat(StandHour - SkyInScene.Handed.Hour, 24f));
         float waitDoors = GameClock.Time + 120f;
         while (GameClock.Time < waitDoors && (CityIndoorsShown.Instance == null || !CityIndoorsShown.Instance.Ready)) yield return null;
         var places = new List<(string name, Vector2 at)> { ("middle", p.centre), ("market", p.market) };
@@ -251,8 +255,8 @@ public class CityWalk : MonoBehaviour
     static System.Collections.IEnumerator Stands(CityScene c)
     {
         var p = c.Plan;
-        float sea = Sea.Instance != null ? Sea.Instance.level : 0f;
-        if (Sky.Instance != null) Sky.Instance.ShiftHour(Mathf.Repeat(StandHourAsked - Sky.Instance.hour, 24f));
+        float sea = SeaInScene.Handed.Level;
+        if (SkyInScene.Handed.Here) SkyInScene.Handed.ShiftHour(Mathf.Repeat(StandHourAsked - SkyInScene.Handed.Hour, 24f));
         float waitPeople = GameClock.Time + 120f;
         while (GameClock.Time < waitPeople && (CityFaces.People == null || !CityFaces.People.Ready)) yield return null;
         while (GameClock.Time < waitPeople && (CityIndoorsShown.Instance == null || !CityIndoorsShown.Instance.Ready)) yield return null;
@@ -289,7 +293,7 @@ public class CityWalk : MonoBehaviour
             Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY STAND {0}: {1} frames in {2:0} s, the middle {3:0.0} ms ({4:0} fps), the 99th percentile {5:0.0} ms, the worst {6:0.0} ms, over 16.6 ms {7:0.0}%", name, ms.Count, StandFor, ms[ms.Count / 2], 1000f / ms[ms.Count / 2], ms[(int)(ms.Count * 0.99f)], ms[ms.Count - 1], 100f * ms.FindAll(x => x > 16.6f).Count / ms.Count));
             var rows = Cost.Report().Split('\n');
             var people = c.People;
-            if (people != null) Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY STAND {0}'s people at {1:0.0} h: {2} in view of {3} drawn ({4} near, {5} far), at most {6}", name, Sky.Instance != null ? Sky.Instance.hour : -1f, people.InView(Camera.main), people.shown, people.near, people.far, CityPeople.Most));
+            if (people != null) Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY STAND {0}'s people at {1:0.0} h: {2} in view of {3} drawn ({4} near, {5} far), at most {6}", name, SkyInScene.Handed.Here ? SkyInScene.Handed.Hour : -1f, people.InView(Camera.main), people.shown, people.near, people.far, CityPeople.Most));
             Debug.Log("CITY STAND " + name + "'s costs: " + string.Join("\n", rows, 0, Mathf.Min(rows.Length, 14)));
         }
         Debug.Log("CITY STAND done");

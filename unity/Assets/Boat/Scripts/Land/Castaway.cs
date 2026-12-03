@@ -30,6 +30,10 @@ using UnityEngine;
 // village, as the sailing test always has (a build too, with -aboard).
 public class Castaway : MonoBehaviour
 {
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     /// <summary>How many logs make the raft, and how many of them are in its frame from the start (the two outer ones).</summary>
     public const int Logs = 6, AtStart = 2;
 
@@ -180,7 +184,7 @@ public class Castaway : MonoBehaviour
     // The first breeze, into the sky's wind; and let go when the raft has arrived off the village (the keeper's).
     void Blow()
     {
-        var sky = Sky.Instance;
+        var sky = theSky.InScene;
         if (sky == null || plan == null) return;
         home ??= IslandPlan.Home(seed);
         var inv = System.Globalization.CultureInfo.InvariantCulture;
@@ -615,7 +619,7 @@ public class Castaway : MonoBehaviour
             LogsPlaced = Logs;
             MastPlaced = true;
             Finish(s);
-            var sea = Sea.Instance;
+            var sea = theSea;
             var at = raft.Floating(sea, raft.transform.position);
             raft.transform.SetPositionAndRotation(at, raft.Level(sea, at, raft.transform.rotation));
             raft.LayOnSeaAgain();
@@ -705,8 +709,8 @@ public class Castaway : MonoBehaviour
         SkipTheGust();
         Storm(true);
         // (Bow to the seas, as a raft lying to them would be.)
-        var sea = Sea.Instance;
-        var from = sea != null ? -new Vector3(sea.weather.windToward.x, 0f, sea.weather.windToward.y) : Vector3.forward;
+        var sea = theSea;
+        var from = sea.Here ? -new Vector3(sea.Weather.windToward.x, 0f, sea.Weather.windToward.y) : Vector3.forward;
         PutOnSea(StormAt, Quaternion.LookRotation(from.sqrMagnitude > 0.01f ? from.normalized : Vector3.forward, Vector3.up));
     }
 
@@ -781,11 +785,11 @@ public class Castaway : MonoBehaviour
 
     public Vector3 WindToward(Vector3 at)
     {
-        var sky = Sky.Instance;
-        var sea = Sea.Instance;
-        var felt = sea != null ? new Vector3(sea.weather.windToward.x, 0f, sea.weather.windToward.y) : Vector3.forward;
-        if (sky == null || !sky.driveSea) return felt;
-        var m = WeatherAhead.At(seed, new Vector2(at.x, at.z), GameClock.World, Pace.Settings, sky.HourShift, sky.latitude, new WeatherCells.Systems());
+        var sky = theSky;
+        var sea = theSea;
+        var felt = sea.Here ? new Vector3(sea.Weather.windToward.x, 0f, sea.Weather.windToward.y) : Vector3.forward;
+        if (!sky.Here || !sky.DrivesSea) return felt;
+        var m = WeatherAhead.At(seed, new Vector2(at.x, at.z), GameClock.World, Pace.Settings, sky.HourShift, sky.Latitude, new WeatherCells.Systems());
         return m.wind.sqrMagnitude > 0.01f ? new Vector3(m.wind.x, 0f, m.wind.y).normalized : felt;
     }
 
@@ -828,12 +832,12 @@ public class Castaway : MonoBehaviour
         Storm(false);
         BreezeUntil = double.NegativeInfinity;
         SkipTheGust();
-        var sky = Sky.Instance;
-        if (sky != null) sky.ShiftHour(Mathf.Repeat(GlassHours[light] - sky.HourAt(GameClock.World), 24f));
+        var sky = theSky;
+        if (sky.Here) sky.ShiftHour(Mathf.Repeat(GlassHours[light] - sky.HourAt(GameClock.World), 24f));
         bool calm = found && WeatherAhead.CalmIn(seed, at, -GlassInto);
         CalmWater.Again();
-        var sea = Sea.Instance;
-        var with = sea != null ? new Vector3(sea.weather.windToward.x, 0f, sea.weather.windToward.y) : Vector3.forward;
+        var sea = theSea;
+        var with = sea.Here ? new Vector3(sea.Weather.windToward.x, 0f, sea.Weather.windToward.y) : Vector3.forward;
         PutOnSea(new Vector3(at.x, StormAt.y, at.y), Quaternion.LookRotation(with.sqrMagnitude > 0.01f ? with.normalized : Vector3.forward, Vector3.up));
         glassLight = light;
         glassJump = Jumps;
@@ -863,24 +867,24 @@ public class Castaway : MonoBehaviour
         if (on == Storming) return;
         Storming = on;
         Debug.Log(on ? "NET STORM the storm is overhead" : "NET STORM the storm is let go");
-        var sky = Sky.Instance;
-        var sea = Sea.Instance;
+        var sky = theSky.InScene;
+        var sea = theSea;
         if (sky != null)
         {
             sky.force = on ? StormSky : (WeatherCells.Local?)null;
             sky.driveSea = !on;
         }
-        if (on && sea != null && Shared.Keeper)
+        if (on && sea.Here && Shared.Keeper)
         {
             // A hurricane's sea: waves some ten metres high and more, a long heavy swell under them.
-            var w = sea.weather;
+            var w = sea.Weather;
             w.windStrength = 5.4f;
             w.gusts = 1f;
             w.swellHeight = 6f;
             w.swellLength = 260f;
             if (w.windToward.sqrMagnitude < 0.01f) w.windToward = new Vector2(-0.6f, -0.8f);
             w.swellToward = w.windToward;
-            sea.weather = w;
+            sea.InScene.weather = w;
         }
     }
 
@@ -906,7 +910,7 @@ public class Castaway : MonoBehaviour
 
     void PutOnSea(ILandBoat b, Vector3 at, Quaternion turned)
     {
-        var sea = Sea.Instance;
+        var sea = theSea;
         var floating = b.Floating(sea, at);
         Put(b, floating, b.Level(sea, floating, turned));
         b.LayOnSeaAgain();
@@ -959,8 +963,8 @@ public class Castaway : MonoBehaviour
             else if (building)
             {
                 for (int i = 0; i < laid.Length; i++) laid[i].gameObject.SetActive(i < LogsPlaced);
-                var sea = Sea.Instance;
-                if (sea != null) frame.position = new Vector3(Site.x, sea.HeightAt(Site) - 0.03f, Site.z);
+                var sea = theSea;
+                if (sea.Here) frame.position = new Vector3(Site.x, sea.HeightAt(Site) - 0.03f, Site.z);
             }
         }
         things.Tick(building);

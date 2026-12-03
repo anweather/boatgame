@@ -4,10 +4,12 @@ using UnityEditor.Build.Reporting;
 
 public class SkyBeforeBuild : IPreprocessBuildWithReport
 {
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
     public int callbackOrder => 0;
 
     public void OnPreprocessBuild(BuildReport report)
     {
-        if (Sky.Instance != null) Sky.Instance.BeforeBuild();
+        if (theSky.Here) theSky.InScene.BeforeBuild();
     }
 }

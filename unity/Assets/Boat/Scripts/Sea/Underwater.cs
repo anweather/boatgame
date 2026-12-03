@@ -10,6 +10,8 @@ using UnityEngine;
 // For the eye only. Where each bubble and speck starts is a fixed scatter (no dice, D2).
 public class Underwater : MonoBehaviour, IEyeInWater
 {
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
     public Shader shader, specks;
     [Tooltip("The water's colour level with the eye, in full daylight just under the surface.")]
     public Color water = new(0.03f, 0.2f, 0.24f);
@@ -134,8 +136,8 @@ public class Underwater : MonoBehaviour, IEyeInWater
         cam.backgroundColor = level;
         ball.SetActive(true);
         ball.transform.position = eye.position;
-        var sun = Sky.Instance != null && Sky.Instance.sun != null ? -Sky.Instance.sun.transform.forward : Vector3.up;
-        float shafts = Mathf.Clamp01(sun.y * 3f) * (Sky.Instance != null ? Mathf.Clamp01(Sky.Instance.SunThroughHere * 1.2f - 0.2f) : 1f) * Mathf.Exp(-under / (lightFalls * 1.6f));
+        var sun = theSky.Here && theSky.InScene.sun != null ? -theSky.InScene.sun.transform.forward : Vector3.up;
+        float shafts = Mathf.Clamp01(sun.y * 3f) * (theSky.Here ? Mathf.Clamp01(theSky.SunThroughHere * 1.2f - 0.2f) : 1f) * Mathf.Exp(-under / (lightFalls * 1.6f));
         Shader.SetGlobalFloat(UnderId, 1f);
         Shader.SetGlobalVector(ColorId, new Vector4(level.r, level.g, level.b, under));
         Shader.SetGlobalVector(SunId, new Vector4(sun.x, sun.y, sun.z, shafts));
@@ -170,7 +172,7 @@ public class Underwater : MonoBehaviour, IEyeInWater
     {
         bool own = !SeaFaces.Gone(sailor) && sailor.isActiveAndEnabled && (eye - sailor.transform.position).sqrMagnitude < OwnEyesWithin * OwnEyesWithin;
         if (own) return sailor.Under;
-        var sea = Sea.Instance;
+        var sea = SeaInScene.Handed.InScene;
         return sea != null ? Mathf.Max(0f, sea.HeightAt(eye) - eye.y) : 0f;
     }
 

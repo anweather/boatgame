@@ -5,6 +5,8 @@ using UnityEngine.Rendering;
 // Footprints in the sand (B94): every player walking on a beach leaves a line of prints, left and right, kept until the sea reaches them or some minutes have gone. Each machine lays its own player's and tells the others where (NetSailor.SharePrint), so everyone in a session sees everyone's prints in the same places; they are for looks and are not saved. Drawn as one mesh that darkens the ground under it (Footprint.shader), built again only when a print is laid, taken or forgotten (T86): each print fades in the shader by its own times, as FootprintBook.Shown has it. FootprintBook holds the numbers.
 public class Footprints : MonoBehaviour
 {
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public const int Mine = -1;
 
     public Shader shader;
@@ -151,9 +153,9 @@ public class Footprints : MonoBehaviour
 
     void Wash(float now)
     {
-        var sea = Sea.Instance;
+        var sea = theSea;
         int n = Book.prints.Count;
-        if (sea == null || n == 0) return;
+        if (!sea.Here || n == 0) return;
         if (places.Length < n)
         {
             places = new Vector3[n * 2];

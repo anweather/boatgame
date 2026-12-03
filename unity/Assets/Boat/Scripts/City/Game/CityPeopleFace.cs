@@ -5,6 +5,8 @@ using UnityEngine;
 // The city's people for its scene (C57, from K33's crowd): the town made from the city's plan and island on a worker (TalkTowns.From and Land), its folk and crowd, each game day prepared on a worker as it begins (the crowd shows the last frame's people meanwhile), and each frame the nearest out of doors as CityFigures at the sky's hour of the game's world time, so every machine shows the same people at the same places with nothing sent; each figure's height, build, skin and cloth from its person by the seed; End lets the crowd go (C68: a city in the sailing world let go with its island), and a crowd still being made for a city let go is never shown.
 public sealed class CityPeopleFace : ICityPeople
 {
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
     public const int Salt = 900;
 
     CityCrowd crowd;
@@ -87,8 +89,8 @@ public sealed class CityPeopleFace : ICityPeople
 
     static float HourAt(double world)
     {
-        var sky = Sky.Instance;
-        return sky != null ? sky.HourAt(world) : (float)((world / GameDay.Seconds * 24.0 + 7.0) % 24.0);
+        var sky = SkyInScene.Handed;
+        return sky.Here ? sky.HourAt(world) : (float)((world / GameDay.Seconds * 24.0 + 7.0) % 24.0);
     }
 
     bool DayFor(double world, out int day)

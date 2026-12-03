@@ -4,6 +4,8 @@ using UnityEngine;
 // The crew's chart as a sheet in the world (H11; the user: "an item on the ship and in the village, held up to read"): a bark-cloth sheet lying on a lectern beside the ship's wheel and another in the village, both showing the crew's chart; an empty hand closed looking at one takes it up and holds it before the eyes in both hands, 4 by 3, filling most of the view; a hand closed again stows it. The picture is ChartDrawing.Draw's, drawn on a worker from a copy of the chart's text when it changes, at most every DrawsEvery (the whole chart, Chart.Whole, when the debug row unlocks it); at a redraw the new drawing is inked over the last from the middle out over the chart's easing time, with a soft brush heard, and any other change is swapped in at once. Another player holding it is seen holding it (NetSailor's chart flag).
 public class ChartSheet : MonoBehaviour
 {
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
     public const float DrawsEvery = 3f, Wide = 0.6f, High = 0.45f, HeldAt = 0.42f, HeldDown = 0.03f, Reach = 1.4f, LecternHigh = 1.05f, LecternTilt = 25f, VillageOut = 5f, VillageTurn = 120f;
 
     public static ChartSheet Instance { get; private set; }
@@ -115,9 +117,9 @@ public class ChartSheet : MonoBehaviour
 
     static float Daylight()
     {
-        var sky = Sky.Instance;
-        if (sky == null) return 1f;
-        float day = Mathf.Clamp01(Mathf.InverseLerp(5.5f, 7.5f, sky.hour) * Mathf.InverseLerp(18.5f, 16.5f, sky.hour));
+        var sky = SkyInScene.Handed;
+        if (!sky.Here) return 1f;
+        float day = Mathf.Clamp01(Mathf.InverseLerp(5.5f, 7.5f, sky.Hour) * Mathf.InverseLerp(18.5f, 16.5f, sky.Hour));
         return Mathf.Lerp(0.18f, 1f, day);
     }
 

@@ -6,6 +6,8 @@ using UnityEngine;
 [RequireComponent(typeof(Boat))]
 public class Autopilot : MonoBehaviour
 {
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     [Tooltip("The heading to hold, in degrees off where the wind comes from (0 head to wind, 180 dead downwind); + to starboard tack.")]
     public float offWind = 90f;
     [Tooltip("Row as well (-1..1).")]
@@ -22,9 +24,9 @@ public class Autopilot : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("Autopilot.Update");
-        var sea = Sea.Instance;
-        if (sea == null || boat.Sail == null) return;
-        var wind = sea.weather.Wind;
+        var sea = theSea;
+        if (!sea.Here || boat.Sail == null) return;
+        var wind = sea.Weather.Wind;
         var from = -new Vector3(wind.x, 0f, wind.z).normalized;
         // The heading: the wind's way round by offWind.
         var want = Quaternion.Euler(0f, offWind, 0f) * from;

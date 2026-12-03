@@ -2,7 +2,7 @@ using UnityEngine;
 
 public partial class Sailor
 {
-    bool Hang(Sea sea, Vector2 move, float dt)
+    bool Hang(ISea sea, Vector2 move, float dt)
     {
         var on = HangingOn;
         if (on == null || (!held[0] && !held[1]))
@@ -12,8 +12,8 @@ public partial class Sailor
             return false;
         }
         var grip = on.transform.TransformPoint(HangAt);
-        float water = sea != null ? sea.HeightAt(grip) : grip.y;
-        float need = (on.design.awash ? climbRaft : climbHull) * (1f + 0.25f * (sea != null ? sea.weather.windStrength : 0f));
+        float water = sea.Here ? sea.HeightAt(grip) : grip.y;
+        float need = (on.design.awash ? climbRaft : climbHull) * (1f + 0.25f * (sea.Here ? sea.Weather.windStrength : 0f));
         bool hauling = held[0] && held[1] && move.y > 0.3f;
         Climb = hauling ? Climb + dt / need : Mathf.Max(0f, Climb - dt * 0.6f);
         if (Climb >= 1f)
@@ -44,7 +44,7 @@ public partial class Sailor
         {
             if (s.boat != null || s.HangingOn == null) return false;
             s.OffBoat();
-            return s.Hang(Sea.Instance, f.move, GameClock.StepAtMost(0.05f));
+            return s.Hang(s.theSea, f.move, GameClock.StepAtMost(0.05f));
         }
     }
 }

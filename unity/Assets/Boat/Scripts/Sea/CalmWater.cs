@@ -3,6 +3,8 @@ using UnityEngine;
 // The sea in a calm (B65), for looks only: what the calm (Calm.cs, B59) does to the drawn water. Every Step seconds it works out the calm where the view is over the minutes before and after (Samples of them, on a grid fixed to the world's clock): the wind's speed there as the sea feels it, and how glassy the water is. The sea's shader lays that along the wind, the water upwind being where the view will be FrontSpeed m/s later, so a calm spreads across the water from upwind and the wind comes back as dark ruffled water from that side, reaching the view as the wind does. The small waves' slopes go with SlopeVariance (the shader's and SeaFoam's the same); in glass only Stillest of them is left, and the foam the wind makes goes. Nothing floats on any of it (the wave bank is unchanged, D3, D12).
 public static class CalmWater
 {
+    static readonly ISky theSky = SkyInScene.Handed;
+
     public const int Samples = 64;
     public const float Step = 10f, Earliest = -320f, FrontSpeed = 5f, Stillest = 0.01f;
 
@@ -56,7 +58,7 @@ public static class CalmWater
         madeFor = slot;
         gridFrom = slot * (double)Step + Earliest;
         on = false;
-        var sky = Sky.Instance;
+        var sky = theSky.InScene;
         var cam = Camera.main;
         if (held >= 0f && sea != null)
         {

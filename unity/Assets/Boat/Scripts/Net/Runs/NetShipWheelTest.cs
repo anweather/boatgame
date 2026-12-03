@@ -5,6 +5,8 @@ using UnityEngine;
 // A test of the ship driven from her two places by two players (B359, D51; B371: the sail place and the oar place; tools/make/net.mjs <folder> 190 local shipwheel), on both copies (-net-test-ship-wheel; it adds itself once the scene is loaded). Once the joiner is in, the host lays the ship alongside her pier as the Debug page does, boards her, furls her sails and stands aboard. The joiner boards her, takes her wheel (her sail place), holds forward until full sail is wanted (her painter cast off on the host), steers her by A and D to OffWind degrees off the wind for Sails seconds, holds back until she is furled and keeps the wheel. The host meanwhile stands at the navigator's place by her chart table (B369, D52: a role a second player takes) and takes up the chart; once she is furled it puts the chart down, goes to her oar place and sets a hard stroke for RowFor seconds, her crew rowing it, while the joiner steers. Twice a second of the shared clock each copy logs a NET SHIPWHEEL line: where she is, her heading, each mast's sail as set, the sail wanted, whether she is tied and whether her crew hold her course, how far the host stands from the navigator's place and whether it holds the chart, her oars' efforts and her speed, as this copy has them.
 public class NetShipWheelTest : MonoBehaviour
 {
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public const float OffWind = 100f, Sails = 70f, Furls = 20f, Hold = 2.4f, RowFor = 40f;
 
     bool sawSail;
@@ -183,9 +185,9 @@ public class NetShipWheelTest : MonoBehaviour
 
     static void Steer(Sailor s, Boat ship)
     {
-        var sea = Sea.Instance;
-        if (sea == null) return;
-        var w = sea.weather.Wind;
+        var sea = SeaInScene.Handed;
+        if (!sea.Here) return;
+        var w = sea.Weather.Wind;
         var from = -new Vector3(w.x, 0f, w.z);
         if (from.sqrMagnitude < 1e-4f) return;
         var want = Quaternion.Euler(0f, OffWind, 0f) * from.normalized;

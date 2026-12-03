@@ -13,6 +13,8 @@ using UnityEngine;
 // cloud to what it struck, its three strokes, its flash and its thunder by the same rule.
 public class Lightning : MonoBehaviour
 {
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
     public Shader boltShader;
     [Tooltip("The clock is cut into spells this long (s); a storm flashes at most once a spell, as often as its kind, its strength and its life say (Storms.Flash).")]
     public float spell = 2.4f;
@@ -113,7 +115,7 @@ public class Lightning : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("Lightning.Update");
-        var sky = Sky.Instance;
+        var sky = theSky.InScene;
         var cam = Camera.main;
         if (sky == null || cam == null || !Application.isPlaying) return;
         double now = GameClock.World;
@@ -416,7 +418,7 @@ public class Lightning : MonoBehaviour
     /// round the view now (or a negative number if there is none soon): for tests and the test's views.</summary>
     public double NextStrike(double after)
     {
-        var sky = Sky.Instance;
+        var sky = theSky.InScene;
         var cam = Camera.main;
         if (sky == null || cam == null) return -1.0;
         Gather(sky, cam.transform.position);

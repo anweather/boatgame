@@ -4,6 +4,10 @@ using UnityEngine;
 // The world's own sounds where they come from (B05): each of the village's fires, a crackle and a low roar by its size, banked low by day; the surf at the nearest water where the open sea's waves break (SurfHeard: a reef's crest even in a calm, never its lagoon), heard from 200 m off in a calm to 700 m in a metre's swell, a wash that crashes and runs out with the breaking waves' period there (Surf, the same numbers the waves are drawn and floated with), sheltered by a great city's land between the ears and it (Sounds.Shelter, S03); and the cries of the birds of a colony near the ears, each bird at moments fixed by the seed and the clock (D2), more often when alarmed and none on the roost at night.
 public class WorldSound : MonoBehaviour
 {
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public const float FireLevel = 0.55f, BankedShare = 0.3f, SurfLevel = 1f, CryLevel = 0.35f, CriesWithin = 260f, ColoniesWithin = 2500f;
 
     readonly List<Voice> fires = new();
@@ -119,7 +123,7 @@ public class WorldSound : MonoBehaviour
 
     void Surfing(Vector3 ear)
     {
-        var sea = Sea.Instance;
+        var sea = theSea.InScene;
         var isles = Islands.Instance;
         if (sea == null || isles == null)
         {
@@ -213,7 +217,7 @@ public class WorldSound : MonoBehaviour
         double clock = GameClock.World;
         foreach (var colony in colonies)
         {
-            float storm = Sky.Instance != null ? Sky.Instance.StormAt(new Vector2(colony.roost.x, colony.roost.z)) : 0f;
+            float storm = theSky.Here ? theSky.StormAt(new Vector2(colony.roost.x, colony.roost.z)) : 0f;
             int n = Mathf.Min(colony.count, 10);
             for (int i = 0; i < n; i++)
             {

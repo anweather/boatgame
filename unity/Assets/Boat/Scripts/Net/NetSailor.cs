@@ -11,6 +11,8 @@ using UnityEngine;
 // every machine, with nothing to jitter. Off a boat (ashore, swimming) it is a place in the world.
 public class NetSailor : NetworkBehaviour, IMate
 {
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     const NetworkVariableWritePermission Mine = NetworkVariableWritePermission.Owner;
     readonly NetworkVariable<NetworkBehaviourReference> aboard = new(default, NetworkVariableReadPermission.Everyone, Mine);
     readonly NetworkVariable<Vector3> place = new(default, NetworkVariableReadPermission.Everyone, Mine);   // on the boat's deck, or in the world
@@ -449,7 +451,7 @@ public class NetSailor : NetworkBehaviour, IMate
         if (hangs)
         {
             // Hanging on to the boat's side: its head out of the water beside its hold.
-            float water = Sea.Instance != null ? Sea.Instance.HeightAt(grip) : grip.y;
+            float water = theSea.Here ? theSea.HeightAt(grip) : grip.y;
             var outward = grip - on.transform.position;
             outward.y = 0f;
             eyes = new Vector3(grip.x, Mathf.Max(water + 0.16f, grip.y - 0.25f), grip.z) + (outward.sqrMagnitude > 1e-4f ? outward.normalized * 0.4f : Vector3.zero);

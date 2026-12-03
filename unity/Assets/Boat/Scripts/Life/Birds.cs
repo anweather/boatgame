@@ -16,6 +16,10 @@ using UnityEngine;
 // The birds are drawn many at a time (one draw a kind), and only within sight of the view.
 public class Birds : MonoBehaviour
 {
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public Shader shader;
     [Tooltip("The world's seed (D2).")]
     public int seed = 1;
@@ -86,7 +90,7 @@ public class Birds : MonoBehaviour
     static void KeepHour(WeatherHereNow now) => Colony.hourStandsStill = now.hourByHand;
 
     /// <summary>The hour of the day the birds keep (the sky's).</summary>
-    public static float Hour => Sky.Instance != null ? Sky.Instance.hour : 12f;
+    public static float Hour => SkyInScene.Handed.Here ? SkyInScene.Handed.Hour : 12f;
 
     void Update()
     {
@@ -136,14 +140,14 @@ public class Birds : MonoBehaviour
         foreach (int key in gone) flocks.Remove(key);
     }
 
-    static float Storm(Vector2 xz) => Sky.Instance != null ? Sky.Instance.WeatherAt(xz).storm : 0f;
+    static float Storm(Vector2 xz) => SkyInScene.Handed.Here ? SkyInScene.Handed.WeatherAt(xz).storm : 0f;
 
     void Fly(Flock f, Vector3 eye, float hour, double clock, float dt)
     {
         var colony = f.colony;
         var kind = colony.kind;
         Vector2? prey = f.robs != null ? f.robs.Ground(clock) : null;
-        float within = drawWithin * drawWithin, sea = Sea.Instance != null ? Sea.Instance.level : 0f;
+        float within = drawWithin * drawWithin, sea = theSea.Level;
         for (int i = 0; i < colony.count; i++)
         {
             var plan = colony.At(i, hour, clock, f.storm, prey);

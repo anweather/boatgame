@@ -27,6 +27,10 @@ public struct HourNext : INetworkSerializeByMemcpy, System.IEquatable<HourNext>
 
 public class NetWorld : NetworkBehaviour, ISharedWorld
 {
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     const string TheHost = "the host";
 
     readonly NetworkVariable<HostClock> hostClock = new(new HostClock { times = 1f });
@@ -413,8 +417,8 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     {
         using var cost = Cost.Of("NetWorld.Update");
         if (!IsSpawned) return;
-        var sky = Sky.Instance;
-        var sea = Sea.Instance;
+        var sky = theSky.InScene;
+        var sea = theSea.InScene;
         var cast = Castaway.Instance;
         if (IsServer)
         {

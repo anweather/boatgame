@@ -4,6 +4,8 @@ using UnityEngine;
 // The iceberg charm's bergs in play (X25, docs/design/spells/iceberg.md): made the first time one is cast (Here). A cast (Cast) is refused where the berg's waterline grown by clearOf meets a boat or a swimmer, or where any of it is on land (Refusal, which the charm's grey outline shows first). Alone it rises at once; playing together (D19) the cast goes to every peer and the keeper (the host, the domain's wave master today) checks it and sends it again risen (Risen) or refused, and every peer then raises the same berg from the cast (Iceberg.Of). Its drift is the keeper's wind at it, a leg every LegEvery seconds of the world's clock sent to every peer (Leg: the wind in from, the berg's cast tick as the id), so every peer has it in the same place at the same tick. It rises over riseSeconds with the bulge, a blue-white glow and a groan, and sends the meteor's ring out as it stands up (ringHeight, ringLength); it cracks from cracksFrom, calves at lastsSeconds into its pieces, each sending a smaller ring (calveHeight) as it falls, and they sink; more than most at once calves the oldest. A boat striking it (IcebergBody's collision, on the keeper who runs the boats) is holed as on rock: Bilge.HoledBy of her closing speed (toward the berg's middle from the contact), laid on her patches as broken ones nearest the contact (Iceberg.BrokenPatches against one broken patch's leak) where she has patches, which then leak by themselves as the sea stands over them (PatchesShown, BoatFire.Leak, B373), and where she has none let in as a fight's holes are (Bilge.Fought, capped so a crew bailing keeps her up); faster than the hull holds she stops dead and comes off it at bounce of her closing speed. Each peer's own player standing on a deck that loses throwsDownOver of its speed in ThrownWithin seconds near a berg is thrown down. ICEBERG lines in the log.
 public class Icebergs : MonoBehaviour
 {
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public static Icebergs Instance { get; private set; }
 
     public const int Risen = 0, Refused = 1, Leg = 2;
@@ -65,7 +67,7 @@ public class Icebergs : MonoBehaviour
     {
         var islands = Islands.Instance;
         if (islands == null) return 1000.0;
-        float level = Sea.Instance != null ? Sea.Instance.level : 0f;
+        float level = SeaInScene.Handed.Level;
         return level - islands.HeightAt(new Vector2((float)x, (float)z));
     }
 
@@ -163,7 +165,7 @@ public class Icebergs : MonoBehaviour
         Bergs.RemoveAll(b => b == null);
         var live = Bergs.FindAll(b => !b.Plan.Calved(cast.Tick));
         if (live.Count >= (int)Rules.IcebergMost && live[0].Plan.CalveAt(cast.Tick)) Debug.Log($"ICEBERG the oldest, of tick {live[0].Plan.Cast.Tick}, calves at tick {cast.Tick}: {Rules.IcebergMost:0} at once at most");
-        var wind = Sea.Instance != null ? Sea.Instance.weather.Wind : Vector3.zero;
+        var wind = theSea.Here ? theSea.Weather.Wind : Vector3.zero;
         var berg = IcebergBody.Make(plan, Rules, new Vector2(wind.x, wind.z));
         berg.transform.SetParent(transform, true);
         Bergs.Add(berg);
@@ -180,7 +182,7 @@ public class Icebergs : MonoBehaviour
 
     void Blow(IcebergBody berg, long tick)
     {
-        var wind = Sea.Instance != null ? Sea.Instance.weather.Wind : Vector3.zero;
+        var wind = theSea.Here ? theSea.Weather.Wind : Vector3.zero;
         double wx = System.Math.Round(wind.x * 1000.0) / 1000.0, wz = System.Math.Round(wind.z * 1000.0) / 1000.0;
         if (berg.Plan.Blow(tick, wx, wz)) Debug.Log($"ICEBERG leg from tick {tick}: the wind ({wx:0.000}, {wz:0.000}) at the berg of tick {berg.Plan.Cast.Tick}, drifting {new Vector2((float)wx, (float)wz).magnitude * berg.Plan.DriftShare:0.000} m/s");
     }
@@ -188,7 +190,7 @@ public class Icebergs : MonoBehaviour
     void SendLeg(IcebergBody berg, long tick)
     {
         Blow(berg, tick);
-        var wind = Sea.Instance != null ? Sea.Instance.weather.Wind : Vector3.zero;
+        var wind = theSea.Here ? theSea.Weather.Wind : Vector3.zero;
         float wx = (float)(System.Math.Round(wind.x * 1000.0) / 1000.0), wz = (float)(System.Math.Round(wind.z * 1000.0) / 1000.0);
         Shared.Send.Charm((int)CharmKind.Iceberg, new Vector3(wx, 0f, wz), new Vector3((float)berg.Plan.Cast.AimX, 0f, (float)berg.Plan.Cast.AimZ), tick, Leg, (ulong)berg.Plan.Cast.Tick);
     }

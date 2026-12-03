@@ -4,6 +4,8 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody))]
 public class Flotsam : MonoBehaviour
 {
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     [Tooltip("How thick it is (m), about: it floats half out of the water.")]
     public float radius = 0.2f;
 
@@ -14,8 +16,8 @@ public class Flotsam : MonoBehaviour
     void FixedUpdate()
     {
         using var cost = Cost.Of("Flotsam.FixedUpdate");
-        var sea = Sea.Instance;
-        if (body.isKinematic || sea == null) return;
+        var sea = theSea;
+        if (body.isKinematic || !sea.Here) return;
         var p = body.worldCenterOfMass;
         float under = sea.HeightAt(p) - (p.y - radius);
         if (under <= 0f) return;

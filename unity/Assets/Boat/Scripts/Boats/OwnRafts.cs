@@ -4,6 +4,8 @@ using UnityEngine;
 
 public class OwnRafts : MonoBehaviour
 {
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public const string RaftName = "Own raft";
 
     public Boat[] rafts = new Boat[0];
@@ -48,8 +50,8 @@ public class OwnRafts : MonoBehaviour
     {
         var village = Village.Instance;
         if (ship == null || village == null) return null;
-        var sea = Sea.Instance;
-        float level = sea != null ? sea.level : 0f;
+        var sea = theSea;
+        float level = sea.Here ? sea.Level : 0f;
         var spot = ShipBerth(level);
         Lay(ship, new Vector3(spot.at.x, level, spot.at.y), Quaternion.LookRotation(new Vector3(spot.facing.x, 0f, spot.facing.y), Vector3.up));
         HoldAlongside();
@@ -71,7 +73,7 @@ public class OwnRafts : MonoBehaviour
     {
         if (mooring == null && ship != null && Village.Instance != null)
         {
-            ShipBerth(Sea.Instance != null ? Sea.Instance.level : 0f);
+            ShipBerth(theSea.Level);
             ship.HeldBy = mooring;
         }
         return mooring;
@@ -159,8 +161,8 @@ public class OwnRafts : MonoBehaviour
         var village = Village.Instance;
         if (raft == null || village == null) return false;
         var plan = IslandPlan.Home(village.seed);
-        var sea = Sea.Instance;
-        float level = sea != null ? sea.level : 0f;
+        var sea = theSea;
+        float level = sea.Here ? sea.Level : 0f;
         var spot = OwnRaftPlan.Moorings(plan.dockFrom, plan.villageWay, plan.dockLength, village.dockWidth, raft.design.length, raft.design.beam, plan.Height, level)[OwnRaftPlan.Berth];
         at = new Vector3(spot.at.x, level, spot.at.y);
         turned = Quaternion.LookRotation(new Vector3(spot.facing.x, 0f, spot.facing.y), Vector3.up);
@@ -265,8 +267,8 @@ public class OwnRafts : MonoBehaviour
             Debug.Log($"OWN RAFT none left for {owner}");
             return null;
         }
-        var sea = Sea.Instance;
-        float level = sea != null ? sea.level : 0f;
+        var sea = theSea;
+        float level = sea.Here ? sea.Level : 0f;
         var from = new Vector2(feet.x, feet.z);
         var raft = rafts[i];
         if (!OwnRaftPlan.Where(from, facing, GroundAt, level, p => Clear(raft, p), out var at))
@@ -317,8 +319,8 @@ public class OwnRafts : MonoBehaviour
         raft.Stir();
         raft.TakeInAnchors();
         raft.ShowTie(null, 0f);
-        var sea = Sea.Instance;
-        if (sea != null)
+        var sea = theSea;
+        if (sea.Here)
         {
             at = raft.Floating(sea, at);
             turned = raft.Level(sea, at, turned);
@@ -386,7 +388,7 @@ public class OwnRafts : MonoBehaviour
         bool laidAgain = false;
         if (moored)
         {
-            float level = Sea.Instance != null ? Sea.Instance.level : 0f;
+            float level = theSea.Level;
             var spot = ShipBerth(level);
             laidAgain = OwnRaftPlan.LaidAgainAtBerth(new Vector2(at.x, at.z), spot.at);
             if (laidAgain)

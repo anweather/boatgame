@@ -22,8 +22,8 @@ public partial class Sailor
 
     public bool DeepEnoughToDive(Vector3 from, Vector3 way)
     {
-        var sea = Sea.Instance;
-        if (sea == null) return true;
+        var sea = theSea;
+        if (!sea.Here) return true;
         way.y = 0f;
         way.Normalize();
         for (float d = DiveFrom; d <= DiveTo + 0.01f; d += 0.5f)
@@ -45,7 +45,7 @@ public partial class Sailor
 
     Beyond Ahead(Vector3 from, Vector3 way, Boat self, bool land, out Vector3 place, out Boat other)
     {
-        var sea = Sea.Instance;
+        var sea = theSea;
         way.y = 0f;
         way.Normalize();
         place = from;
@@ -53,7 +53,7 @@ public partial class Sailor
         for (float d = 0.25f; d <= jumpReach + 0.01f; d += 0.25f)
         {
             var p = from + way * d;
-            float water = sea != null ? sea.HeightAt(p) : -1000f;
+            float water = sea.Here ? sea.HeightAt(p) : -1000f;
             float ground = Ground(p);
             if (land && ground > water + 0.2f)
             {
@@ -116,11 +116,11 @@ public partial class Sailor
     {
         OffBoat();
         float dt = GameClock.StepAtMost(0.05f);
-        var sea = Sea.Instance;
+        var sea = theSea;
         float look = Under > 0.05f ? standHeight - 0.05f : 3f;
         float ground = Ground(at, look, out var underfoot), water = -1000f;
         Vector3 flow = Vector3.zero;
-        if (sea != null) (water, flow) = sea.Sample(at);
+        if (sea.Here) (water, flow) = sea.Sample(at);
         float depth = water - ground;
         bool aloft = at.y > Mathf.Max(ground + 0.03f, water + headAbove - standHeight);
         bool wasSwimming = Swimming;

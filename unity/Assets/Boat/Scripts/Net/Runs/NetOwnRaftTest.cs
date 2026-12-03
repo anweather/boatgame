@@ -5,6 +5,10 @@ using UnityEngine;
 
 public class NetOwnRaftTest : MonoBehaviour
 {
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void RegisterRun()
     {
@@ -102,8 +106,8 @@ public class NetOwnRaftTest : MonoBehaviour
         if (!host) return;
         if (step == 1 && GameClock.Time > 28f && !a.Stowed && !b.Stowed && own.Book.OwnerOf(own.IndexOf(b)) != null && (moored || own.Book.OwnerOf(0) != null))
         {
-            if (Sky.Instance != null) Sky.Instance.driveSea = false;
-            var sea = Sea.Instance;
+            if (theSky.Here) theSky.InScene.driveSea = false;
+            var sea = theSea.InScene;
             var w = sea.weather;
             w.windStrength = Wind;
             w.windToward = new Vector2(0f, -1f);

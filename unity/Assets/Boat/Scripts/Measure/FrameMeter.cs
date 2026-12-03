@@ -18,6 +18,10 @@ using UnityEngine;
 // distances (toward home, BenchViews.CityEye), and -bench-shots <folder> keeps a picture of each view.
 public class FrameMeter : MonoBehaviour
 {
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     const string TheBench = "the bench";
 
     public bool show = false; // (F3 opens it)
@@ -250,7 +254,7 @@ public class FrameMeter : MonoBehaviour
         GameClock.AskSource(TheBench, GameClock.Rank.Measurer, () => v.clock + (GameClock.TimeAsDouble - t0));
         GameClock.AskSpeed(TheBench, GameClock.Rank.Measurer, 1f);
         GameClock.MoveAheadTo(0.0);
-        var sky = Sky.Instance; var sea = Sea.Instance;
+        var sky = SkyInScene.Handed.InScene; var sea = SeaInScene.Handed.InScene;
         var weather = v.weather;
         if (sky != null)
         {
@@ -417,7 +421,7 @@ public class FrameMeter : MonoBehaviour
                 return sum / (3f * (x1 - x0) * (y1 - y0));
             }
             float t = GameClock.RealSeconds - from;
-            var sea = Sea.Instance;
+            var sea = theSea.InScene;
             rows.AppendLine(string.Format(inv, "{0},{1:0.0000},{2:0.00},{3:0.00},{4:0.00},{5:0.00},{6:0.000},{7:0.00},{8:0.00},{9},{10:0.000}",
                 frame, t, GameClock.FrameTookSeconds * 1000f, Patch(300, 20, 460, 70), Patch(300, 100, 460, 125), Patch(300, 210, 460, 260),
                 GameClock.Now, sea != null ? sea.Origin.x : 0.0, sea != null ? sea.Origin.z : 0.0, sea != null ? sea.Waves.drawn : 0, sea != null ? sea.Waves.SignificantHeight : 0f));
@@ -509,7 +513,7 @@ public class FrameMeter : MonoBehaviour
                 if (n == views.Count - 1 && System.Array.IndexOf(args, "-bench-weigh") >= 0) Weigh();
                 File.WriteAllText(seenFile, seen.ToString());
             }
-            drew.AppendLine($"{v.name}: {BenchViews.Drawn(Sky.Instance, Sea.Instance, Camera.main.transform.position)}");
+            drew.AppendLine($"{v.name}: {BenchViews.Drawn(theSky.InScene, theSea.InScene, Camera.main.transform.position)}");
             File.WriteAllText(Path.ChangeExtension(benchFile, ".weather.txt"), drew.ToString());
             // (What each part of the game cost the main thread in this view, beside the table.)
             garbage.AppendLine(string.Format(inv, "{0},{1:0},{2:0},{3:0},{4},{5:0.0},{6}", v.name, t.garbageThread, t.garbageProfiler, t.garbageHeap, t.collections, t.seconds > 0 ? t.collections * 60.0 / t.seconds : 0, t.frames));
@@ -528,7 +532,7 @@ public class FrameMeter : MonoBehaviour
 
     static IEnumerator CitySettled(BenchView v, bool skylined, float most)
     {
-        var city = BenchViews.NearestCityTo(Sky.Instance != null ? Sky.Instance.seed : 1);
+        var city = BenchViews.NearestCityTo(SkyInScene.Handed.Here ? SkyInScene.Handed.Seed : 1);
         bool near = v.city < BenchViews.CityShownWithin;
         while (GameClock.RealSeconds < most)
         {
@@ -600,11 +604,11 @@ public class FrameMeter : MonoBehaviour
 
     static IEnumerator Arrive(BenchView v)
     {
-        var sky = Sky.Instance; var sea = Sea.Instance;
-        int seed = sky != null ? sky.seed : 1;
+        var sky = SkyInScene.Handed; var sea = SeaInScene.Handed;
+        int seed = sky.Here ? sky.Seed : 1;
         var p = BenchViews.Arriving(v.arrive, seed);
         var cam = Camera.main.transform;
-        float level = sea != null ? sea.level : 0f;
+        float level = sea.Here ? sea.Level : 0f;
         float speed = v.sail ? Arg("-bench-sail-speed", BenchViews.SailSpeed) : BenchViews.ArriveSpeed;
         float from0 = v.past ? BenchViews.From(v) + p.half : BenchViews.From(v), to = v.past ? -from0 : BenchViews.To(v);
         float seconds = (from0 - to) / speed, nextSample = from0;
@@ -639,9 +643,9 @@ public class FrameMeter : MonoBehaviour
 
     static void StartOfSail(BenchView v)
     {
-        int seed = Sky.Instance != null ? Sky.Instance.seed : 1;
+        int seed = SkyInScene.Handed.Here ? SkyInScene.Handed.Seed : 1;
         var p = BenchViews.Arriving(v.arrive, seed);
-        float level = Sea.Instance != null ? Sea.Instance.level : 0f;
+        float level = SeaInScene.Handed.Level;
         float from0 = v.past ? BenchViews.From(v) + p.half : BenchViews.From(v);
         var cam = Camera.main.transform;
         cam.position = v.past ? BenchViews.SailAt(p, from0, level) : BenchViews.ArriveAt(p, from0 + BenchViews.OffShore(v, p), level);

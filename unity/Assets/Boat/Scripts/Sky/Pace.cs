@@ -5,6 +5,8 @@ using UnityEngine;
 // The world's pace (B43, GLOSSARY: pace): how long a day is, the hour the world begins at, how fast the weather runs against the game clock and how far into the seed's weather the world begins, and each kind of weather's settings (W01: declared by the kind, WeatherKind; storms, the stormy seas, the home waters, the land and sea breezes, calm, fog). Read at the start from pace.json beside the save (not in a scripted run), then from the command line (-day-minutes, -start-hour, -weather-pace, -weather-start, -storm-in, -calm-in, -fog-in, and each setting by its name, -storm-days for stormDays); the host's is everyone's (Net/NetWorld), a save keeps it (a kind a save or a host lacks stays the world's), and the debug panel changes it in play. Two numbers stay fixed in the code: TrackSpread, how far across its slot a low's track may lie each time the slot's low is born again (B48), and StormShare, the share of a cold front's towers that become storms (none since B50: the storms are Storms').
 public static partial class Pace
 {
+    static readonly ISky theSky = SkyInScene.Handed;
+
     public static string ReadFrom { get; private set; } = "the defaults";
 
     public static string FilePath => Path.Combine(GameFolder.Path, "pace.json");
@@ -42,7 +44,7 @@ public static partial class Pace
         var was = Settings;
         if (next.weatherPace != was.weatherPace && next.weatherStart == was.weatherStart)
             next.weatherStart = Weather(world) - world * next.weatherPace;
-        var sky = Sky.Instance;
+        var sky = theSky.InScene;
         if (sky != null && next.dayMinutes != was.dayMinutes && next.startHour == was.startHour)
             sky.HourShift = Mathf.Repeat((float)(sky.HourShift + 24.0 * (world / was.DaySeconds - world / next.DaySeconds)), 24f);
         Settings = next;

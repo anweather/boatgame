@@ -878,6 +878,12 @@ and the sailing word follows once in brackets.
 **Module**
 : One system of the game that can be changed and checked alone (D22): its folder, its face to the others, its plan in the core, its own small scene and checks. `tools/work/modules.txt` is the map.
 
+**Handed** (the sea, the sky) and a **made sea**
+: How a thing that uses the sea or the sky gets it (R27): it holds the sea's face (`ISea`) or the sky's (`ISky`) in a
+  field set at start, `SeaInScene.Handed` or `SkyInScene.Handed` in play, the one place each looks up the scene's sea or
+  sky. A made sea is any other `ISea` handed in its place, a flat or single-wave sea a test makes, so a boat is sailed with
+  no sea in the scene (`Boats/Tests/MadeSeaTests`).
+
 **Reach across the map**
 : A place where a file of one module uses what the module map does not let it use (R01, D22): a type, a shader global
   or an include of a module above it. `node tools/work/modules.mjs` lists them; the lint fails a new one, and the old ones

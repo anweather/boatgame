@@ -3,6 +3,8 @@ using UnityEngine;
 // The village's loom (GLOSSARY: loom, B10): an open frame of poles under the shelter that weaves the flax hung on the rack into cloth, one bundle an hour of the world's clock whether or not anyone is there, worked out from the moment it began (Since) and the cloth woven by then; twelve bundles make a woven sail, which lies rolled on the dock's head. While it has flax a small fire smokes beside the shelter. The keeper weaves (in a session the host, Net/NetWorld); the others are shown its numbers.
 public class Loom : MonoBehaviour
 {
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public const int BundlesASail = 12;
     public const double HoursABundle = 1.0;
     public const float ClothWide = 1.3f, ClothLong = 1.4f, Top = 1.75f;
@@ -237,8 +239,8 @@ public class Loom : MonoBehaviour
             if (busy) smoke.Play();
             else smoke.Stop(true, ParticleSystemStopBehavior.StopEmitting);
         }
-        if (!busy || Sea.Instance == null) return;
-        var wind = Vector3.ClampMagnitude(Sea.Instance.WindAt(smoke.transform.position) * 0.3f, 2.5f);
+        if (!busy || !theSea.Here) return;
+        var wind = Vector3.ClampMagnitude(theSea.WindAt(smoke.transform.position) * 0.3f, 2.5f);
         var carried = smoke.velocityOverLifetime;
         var rise = smokeRise ??= new AnimationCurve(new Keyframe(0f, 0.2f), new Keyframe(0.4f, 0.85f), new Keyframe(1f, 1f));
         carried.x = new ParticleSystem.MinMaxCurve(wind.x, rise);

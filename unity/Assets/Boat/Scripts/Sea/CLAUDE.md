@@ -5,7 +5,13 @@ whirlpools, the wind seen as lines. It is not the boats on it (they read its sur
 sound (`Scripts/Sound/`, laid by `SeaSoundPart`).
 
 - **Faces:** `SeaFaces`: the hulls, the crew who swim, the islands' seed and surf beds, filled by the game
-  (`Play/SeaFacesFilled.cs`); `ISeaSurface` and `SeaHeightSources` for what reads or adds to the water.
+  (`Play/SeaFacesFilled.cs`); `ISeaSurface` and `SeaHeightSources` for what reads or adds to the water. **Handed (R27):**
+  what uses the sea holds its face, `ISea` (`ISeaLevel`: there, the level, the height at a place; `ISeaWind`: the weather,
+  the wind and its gusts; the surface a hull floats on and its breaking crests), in a field set at start, `theSea =
+  SeaInScene.Handed`, never `Sea.Instance`: `SeaInScene` is the one place that names it (internal to the module; the lint's
+  `handed` rule fails it anywhere else). `InScene` is the drawn `Sea` behind it, null with none, for what needs its waves,
+  its origin or sets its weather. A test hands a made sea in its place (`Boats/Tests/MadeSeaTests`); a hull handed a sea that
+  is not the scene's asks it directly, not through the jobs (`Hull`).
 - **May reference:** `Boat.World`, `Boat.LandPlan`, `Boat.Air`, `Boat.Far`, `Boat.Sky`; Burst, Collections, Mathematics.
 - **Shaders:** `Shaders/`: `Sea.shader` with `SeaNear.hlsl` (the only sea code that reads the screen) and `SeaFar.hlsl`, `SeaWaves.hlsl`
   (the land's `WetSand` and the Editor's `SurfCheck.compute` include it), `SeaRingWaves.hlsl`, `SeaGust.hlsl` (the look's sway

@@ -6,6 +6,8 @@ using UnityEngine;
 // One hull's sea asked ahead (T85): its corners' heights and its gunwale's breaking scheduled on the worker threads with every other hull's, waited on once a physics step, and handed out when the hull asks for the same places on the same sea; any other ask goes to the sea as before.
 public sealed class SeaAhead : ISeaSurface, IBreakingSea, System.IDisposable
 {
+    readonly ISea theSea = SeaInScene.Handed;
+
     Sea sea;
     NativeArray<float4> a, b, result, waves;
     NativeArray<float3> at;
@@ -94,7 +96,7 @@ public sealed class SeaAhead : ISeaSurface, IBreakingSea, System.IDisposable
         }
         sampled = false;
         Missed++;
-        Sea.Instance.SampleMany(asked, n, height, velocity);
+        theSea.SampleMany(asked, n, height, velocity);
     }
 
     public void BreakingMany(Vector3[] asked, int n, float[] into)
@@ -109,16 +111,16 @@ public sealed class SeaAhead : ISeaSurface, IBreakingSea, System.IDisposable
             return;
         }
         breaking = false;
-        Sea.Instance.BreakingMany(asked, n, into);
+        theSea.BreakingMany(asked, n, into);
     }
 
-    public bool Breaks => Sea.Instance.Breaks;
-    public float Reach => ((IBreakingSea)Sea.Instance).Reach;
-    public float Inflow => ((IBreakingSea)Sea.Instance).Inflow;
-    public float Surge => ((IBreakingSea)Sea.Instance).Surge;
-    public float Square => ((IBreakingSea)Sea.Instance).Square;
-    public float BreakingAt(Vector3 place) => Sea.Instance.BreakingAt(place);
-    public Vector3 CrestVelocity => Sea.Instance.CrestVelocity;
+    public bool Breaks => theSea.Breaks;
+    public float Reach => ((IBreakingSea)theSea).Reach;
+    public float Inflow => ((IBreakingSea)theSea).Inflow;
+    public float Surge => ((IBreakingSea)theSea).Surge;
+    public float Square => ((IBreakingSea)theSea).Square;
+    public float BreakingAt(Vector3 place) => theSea.BreakingAt(place);
+    public Vector3 CrestVelocity => theSea.CrestVelocity;
 
     public void Dispose()
     {

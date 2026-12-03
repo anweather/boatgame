@@ -5,6 +5,8 @@ using UnityEngine;
 // Washing up (GLOSSARY: lost, wash up; B11): this machine's player, swimming with no boat near and no shallows near, is lost after LostAfter seconds of it; the view darkens at its edges and the strokes slow from SignFrom; then the screen goes dark, the player goes under, and comes to on the nearest island's beach, some hours later, with half of what they held strewn along it (Strewn) and empty hands. The boat stays where it was. Knocked down in the water with no boat near (a lightning charm's charge, X24, Lose), they wash up at once.
 public class WashUp : MonoBehaviour
 {
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
     public const float LostAfter = 90f, SignFrom = 45f, BoatWithin = 60f, ShallowWithin = 150f, ShallowDepth = 1.5f;
     public const float DarkFor = 2f, LightFor = 2f, HoursOn = 3f, AboveSea = IslandPlan.WashedUpAbove, Slowest = 0.5f, ShoreReach = 12000f;
 
@@ -197,7 +199,7 @@ public class WashUp : MonoBehaviour
         CameToTime = GameClock.Time;
         Ashore(CameTo);
         HourMoved = MovesTheHour();
-        if (HourMoved && Sky.Instance != null) Sky.Instance.ShiftHour(HoursOn);
+        if (HourMoved && theSky.Here) theSky.ShiftHour(HoursOn);
         Times++;
         Debug.Log(string.Format(inv, "WASHUP came to at ({0:0.0}, {1:0.0}, {2:0.00}) facing {3:0} degrees, {4:0} m from where lost{5}; the hour {6}",
             CameTo.x, CameTo.z, CameTo.y, came.facing, came.away, (any ? "" : " (nowhere clear: the nearest)") + (home ? " (no shore within reach: the home island's beach)" : ""), HourMoved ? "moved on " + HoursOn + " h" : "not moved"));

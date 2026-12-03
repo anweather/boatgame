@@ -5,6 +5,8 @@ using UnityEngine;
 // A test of hands in the sand seen by both players (B216; tools/make/net.mjs <folder> 90 local sandhands), on both copies (-net-test-sand-hands; NetSession adds it). Both begin wrecked on the starting island. The joiner is set on the dry sand 1.2 m above the sea, sits looking down at it (down at the sand) and digs three handfuls with its left hand, pouring each into a wall to its left; the host stands 3 m off watching it and, with -net-film, pictures it three times. Every second each copy logs a NET SAND line: whether the joiner is down at the sand as this copy sees it, the soft sand's total volume in its own live square, and its deepest and highest sand, read back from the GPU.
 public class NetSandHandsTest : MonoBehaviour
 {
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void RegisterRun()
     {
@@ -129,9 +131,9 @@ public class NetSandHandsTest : MonoBehaviour
     static bool FindSand(Sailor s, out Vector3 at)
     {
         at = Vector3.zero;
-        var sea = Sea.Instance;
+        var sea = SeaInScene.Handed;
         var isles = Islands.Instance;
-        if (sea == null || isles == null) return false;
+        if (!sea.Here || isles == null) return false;
         var from = s.transform.position;
         for (float r = 2f; r <= 80f; r += 1f)
             for (int k = 0; k < 72; k++)
@@ -139,7 +141,7 @@ public class NetSandHandsTest : MonoBehaviour
                 float a = k * Mathf.PI * 2f / 72f;
                 var p = from + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * r;
                 p.y = Ground(p);
-                if (Mathf.Abs(p.y - sea.level - Above) > 0.05f) continue;
+                if (Mathf.Abs(p.y - sea.Level - Above) > 0.05f) continue;
                 var part = isles.GroundPartAt(new Vector2(p.x, p.z));
                 if (part == null || LandLook.SandAt(new Vector2(p.x - part.transform.position.x, p.z - part.transform.position.z), p.y, 0.95f) < 0.6f) continue;
                 at = p;

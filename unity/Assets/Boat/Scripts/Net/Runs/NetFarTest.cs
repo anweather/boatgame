@@ -3,6 +3,10 @@ using UnityEngine;
 
 public class NetFarTest : MonoBehaviour
 {
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public static readonly Vector3 StormPlace = new(0f, 0f, -24700f);
     public const double StormOverhead = 37252.3, Ripened = 90.0, Measured = 120.0, Every = 5.0;
 
@@ -44,7 +48,7 @@ public class NetFarTest : MonoBehaviour
             laid = true;
             GameClock.MoveWorldTo(Target);
             var at = StormPlace;
-            at.y = Sea.Instance != null ? Sea.Instance.level + 0.3f : 0.3f;
+            at.y = theSea.Here ? theSea.Level + 0.3f : 0.3f;
             var body = raft.GetComponent<Rigidbody>();
             raft.transform.SetPositionAndRotation(at, Quaternion.identity);
             if (body != null)
@@ -71,13 +75,13 @@ public class NetFarTest : MonoBehaviour
 
     static void Log(bool host, Sailor s, Boat raft)
     {
-        var sea = Sea.Instance;
-        var sky = Sky.Instance;
+        var sea = SeaInScene.Handed.InScene;
+        var sky = SkyInScene.Handed;
         var p = raft.transform.position;
         float tilt = Vector3.Angle(raft.transform.up, Vector3.up);
         float bank = sea != null ? sea.Waves.SignificantHeight : 0f;
         float rough = sea != null ? sea.Rough(p) : 1f;
-        float storm = sky != null && sky.HasStorms ? sky.StormAt(new Vector2(p.x, p.z)) : -1f;
+        float storm = sky.Here && sky.HasStorms ? sky.StormAt(new Vector2(p.x, p.z)) : -1f;
         var eye = Camera.main != null ? Camera.main.transform.position : Vector3.zero;
         float water = sea != null ? sea.HeightAt(p) : 0f;
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture,

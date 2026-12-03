@@ -3,6 +3,8 @@ using UnityEngine;
 // The player's hands (B170, split from Sailor.cs): keeping room among the crew, what the held things do with the move keys (the tiller, the oars, the lines, the bucket, the anchor), taking hold and letting go, a spar put where it is needed.
 public partial class Sailor
 {
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
     public const float Room = 0.45f, SteppingAside = 1f;
 
     void KeepRoom()
@@ -225,7 +227,7 @@ public partial class Sailor
 
     bool GustThrows()
     {
-        var sky = Sky.Instance;
+        var sky = theSky.InScene;
         if (boat == null || sky == null || double.IsNaN(sky.gustStrikes) || gustJudged.Equals(sky.gustStrikes)) return false;
         double since = GameClock.World - sky.gustStrikes;
         if (since < 0.0 || since >= GustThrowsWithin) return false;

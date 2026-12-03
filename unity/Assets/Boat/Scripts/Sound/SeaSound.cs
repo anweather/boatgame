@@ -3,6 +3,10 @@ using UnityEngine;
 // What the sea sounds like where the view is: the wind in your ears (by how fast the air passes you: the wind's speed and your own together; flying, B317, only a soft wind rising with the flight's speed, where the eye's own speed at 60 m/s had it at its top, its pitch doubled), the sea's wash (by how high it runs and how much of it is breaking), water along the hull you are on (by its speed), rain, the thump and hiss of a hull landing off a crest, a motor's drone and a strained mast's creak (the wind and the rain dulled inside a hut as under water, Muffle, B234); each a loop of noise made from numbers (Sound/Noise), turned up and down and pitched each frame. It puts the dulling under water (UnderEar) on the listener and then says it found the ears (EarFound), where the ears' meter puts itself after it (Measure/SoundMeter, R22).
 public class SeaSound : MonoBehaviour
 {
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     [Range(0f, 1f)] public float volume = 0.7f;
 
     public const float WindFloor = 0.2f, WindTop = 0.95f, WashFloor = 0.4f, AshoreShare = 0.25f;
@@ -101,7 +105,7 @@ public class SeaSound : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("SeaSound.Update");
-        var sea = Sea.Instance;
+        var sea = theSea.InScene;
         var cam = Camera.main;
         if (sea == null || cam == null || wind == null) return;
         float dt = Mathf.Max(GameClock.Step, 1e-4f);
@@ -122,7 +126,7 @@ public class SeaSound : MonoBehaviour
         went.y = 0f;
         moving = Mathf.Lerp(moving, Mathf.Min(went.magnitude, 40f), 1f - Mathf.Exp(-dt / 0.5f));
         var dir = went.sqrMagnitude > 0.01f ? went.normalized : Vector3.zero;
-        var sky = Sky.Instance;
+        var sky = theSky.InScene;
         float coming = sky != null && sky.GustWarning ? sky.GustComing : 0f;
         float air = (sea.WindAt(eye) - dir * moving).magnitude + 12f * coming * coming;
 

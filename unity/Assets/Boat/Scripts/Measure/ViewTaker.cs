@@ -8,6 +8,10 @@ using UnityEngine;
 // The game takes its own pictures of a list of views (T52; ViewList, tools/views/views.mjs): started by "-views <file> <folder>" in a build, or by ViewTaker.Run in the Editor's Play mode, the same code either way. For each view it holds the clock and the weather, puts the camera (or the player, flown) at the place, waits for the islands and far shapes to be made, and saves the game's own frame as a PNG; a near thing can be taken away for a second picture and drawn alone for its outline, the camera can rock as on a raft, a layer (far or near) can be drawn alone, and a view can be filmed at 60 frames a second of the game's time, a survey's drifting slowly across its island and in toward it (T130, IslandSurvey) with what the island is drawn as at each frame (SurveyLook), after its arrival if asked: every island let go and the eye coming in from IslandSurvey.ArriveFrom out, filmed from before the island is raised (T131).
 public class ViewTaker : MonoBehaviour
 {
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     const string TheViews = "the views";
 
     public const int Width = 1280, Height = 720;
@@ -59,7 +63,7 @@ public class ViewTaker : MonoBehaviour
             yield break;
         }
         float waitFrom = GameClock.Time;
-        while ((!PlaceReady || Islands.Instance == null || Sky.Instance == null || Sea.Instance == null || GameClock.Time < 3f) && GameClock.Time - waitFrom < 120f) yield return null;
+        while ((!PlaceReady || Islands.Instance == null || !theSky.Here || !theSea.Here || GameClock.Time < 3f) && GameClock.Time - waitFrom < 120f) yield return null;
         var hud = FindFirstObjectByType<HelmHud>();
         if (hud != null) hud.enabled = false;
         var meter = FindFirstObjectByType<FrameMeter>();
@@ -85,7 +89,7 @@ public class ViewTaker : MonoBehaviour
 
     IEnumerator Done()
     {
-        var sky = Sky.Instance;
+        var sky = theSky.InScene;
         GameClock.Hold(false);
         CloudFeature.Still = false;
         GameClock.GiveUpSource(TheViews);
@@ -124,8 +128,8 @@ public class ViewTaker : MonoBehaviour
 
     IEnumerator Take(ViewSpec v)
     {
-        var sky = Sky.Instance;
-        var sea = Sea.Instance;
+        var sky = theSky.InScene;
+        var sea = theSea.InScene;
         var cam = Camera.main;
         GameClock.AskSource(TheViews, GameClock.Rank.Measurer, () => Clock);
         sky.SetHour(v.hour);
@@ -184,12 +188,12 @@ public class ViewTaker : MonoBehaviour
             yield return null;
             yield return Shot(v, name);
             Record(v, name, apart);
-            if (v.noSea && Sea.Instance != null)
+            if (v.noSea && theSea.Here)
             {
-                Seen(Sea.Instance.gameObject, false);
+                Seen(theSea.InScene.gameObject, false);
                 yield return null;
                 yield return Shot(v, name + "-nosea");
-                Seen(Sea.Instance.gameObject, true);
+                Seen(theSea.InScene.gameObject, true);
                 if (!apart)
                 {
                     CloudFeature.Still = false;
@@ -230,7 +234,7 @@ public class ViewTaker : MonoBehaviour
         var start = w.eye;
         var drifts = v.drift && w.survey != null;
         var state = drifts ? new StringBuilder(SurveyLook.Head + "\n") : null;
-        float sea = Sea.Instance != null ? Sea.Instance.level : 0f;
+        float sea = theSea.Level;
         int arriving = drifts ? v.ArriveFrames : 0;
         if (arriving > 0)
         {
@@ -259,7 +263,7 @@ public class ViewTaker : MonoBehaviour
     void Record(ViewSpec v, string name, bool apart)
     {
         var cam = Camera.main;
-        var sea = Sea.Instance;
+        var sea = theSea.InScene;
         float eyeUp = cam.transform.position.y - (sea != null ? sea.level : 0f);
         var rows = HorizonRows(cam, WorldShapes.Now.HorizonDip(eyeUp));
         var sun = RenderSettings.sun != null ? -RenderSettings.sun.transform.forward.y : 0f;
@@ -330,7 +334,7 @@ public class ViewTaker : MonoBehaviour
         var home = IslandPlan.Home(seed);
         var way = Way(home);
         var side = new Vector3(way.z, 0f, -way.x);
-        float sea = Sea.Instance != null ? Sea.Instance.level : 0f;
+        float sea = SeaInScene.Handed.Level;
         var n = Numbers(v.place);
         string kind = v.place.Split(':')[0];
         w.bow = w.door = w.way = way;
@@ -464,7 +468,7 @@ public class ViewTaker : MonoBehaviour
             return false;
         }
         var n = Numbers(v.place);
-        float sea = Sea.Instance != null ? Sea.Instance.level : 0f;
+        float sea = SeaInScene.Handed.Level;
         CityViews.Quay(N(n, 0), N(n, 1), N(n, 2), sea, out w.eye, out var way, out w.island);
         w.way = w.bow = w.door = way;
         return true;
@@ -545,7 +549,7 @@ public class ViewTaker : MonoBehaviour
             else
             {
                 eye = t.position - Way(IslandPlan.Home(Village.Instance.seed)) * 1.6f;
-                eye.y = (Sea.Instance != null ? Sea.Instance.level : 0f) + 1.9f;
+                eye.y = (SeaInScene.Handed.Level) + 1.9f;
             }
         }
         else if (v.Rocks)
@@ -562,7 +566,7 @@ public class ViewTaker : MonoBehaviour
                 if (helm != null && helm.overview != null) helm.overview.enabled = false;
                 s.enabled = true;
                 s.Fly(false);
-                float level = Sea.Instance != null ? Sea.Instance.level : 0f, water = Sea.Instance != null ? Sea.Instance.HeightAt(eye) : level;
+                float level = SeaInScene.Handed.Level, water = SeaInScene.Handed.Here ? SeaInScene.Handed.HeightAt(eye) : level;
                 var look = turn * Vector3.forward;
                 s.Strand(new Vector3(eye.x, water + s.headAbove - s.standHeight, eye.z), yaw);
                 s.TestDepth(Mathf.Max(0f, level - eye.y) + s.headAbove);
@@ -595,8 +599,8 @@ public class ViewTaker : MonoBehaviour
 
     static void Weather(ViewSpec v, Vector3 eye)
     {
-        var sky = Sky.Instance;
-        var sea = Sea.Instance;
+        var sky = SkyInScene.Handed.InScene;
+        var sea = SeaInScene.Handed.InScene;
         var e2 = new Vector2(eye.x, eye.z);
         sky.force = !v.storm && v.sky.Count > 0 ? ViewList.Sky(v, 0f) : null;
         if (v.storm)
@@ -673,12 +677,12 @@ public class ViewTaker : MonoBehaviour
     static bool Keeps(Renderer r, string layer, Vector3 eye)
     {
         var t = r.transform;
-        bool sea = Sea.Instance != null && t.IsChildOf(Sea.Instance.transform);
+        bool sea = SeaInScene.Handed.Here && t.IsChildOf(SeaInScene.Handed.InScene.transform);
         if (layer == "sea") return sea;
         if (layer == "nosea") return !sea;
         if (layer == "far")
         {
-            foreach (var owner in new MonoBehaviour[] { Sea.Instance, Sky.Instance, Underwater.Instance })
+            foreach (var owner in new MonoBehaviour[] { SeaInScene.Handed.InScene, SkyInScene.Handed.InScene, Underwater.Instance })
                 if (owner != null && t.IsChildOf(owner.transform)) return true;
             return false;
         }

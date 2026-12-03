@@ -3,6 +3,8 @@ using UnityEngine;
 // A timber log towed astern of a boat on a line (B152): on the keeper of the loose things the line pulls the log's tied end and the boat's stern toward each other when it is longer than Haul.TowLine (slowing her and tugging at her stern in a sea), and lays the log astern again when the boat has been jumped far; on every machine it draws the line.
 public class Tow : MonoBehaviour
 {
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public ILandBoat Boat { get; private set; }
     public int End { get; private set; }
     public float Pull { get; private set; }
@@ -63,8 +65,8 @@ public class Tow : MonoBehaviour
         var back = Vector3.ProjectOnPlane(-Boat.transform.forward, Vector3.up).normalized;
         if (back.sqrMagnitude < 1e-4f) back = Vector3.back;
         var at = Stern + back * (Haul.TowLine + Haul.TimberLength * 0.5f);
-        var sea = Sea.Instance;
-        at.y = sea != null ? sea.HeightAt(at) : at.y;
+        var sea = theSea;
+        at.y = sea.Here ? sea.HeightAt(at) : at.y;
         var turn = Quaternion.LookRotation(End == 1 ? -back : back, Vector3.up);
         transform.SetPositionAndRotation(at, turn);
         body.position = at;

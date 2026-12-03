@@ -4,6 +4,10 @@ using UnityEngine;
 // The ship's patches seen (X15, D38; the user: "the boat surfaces, the meshes, the material"; "our own material for built things"): her cut (BoatPatches.Ship) stepped on the host or a lone player every patch step of the game clock by the weather here (rain, sun, wind) and the sea round her hull (every SoaksEvery, her waterline from the sea's height at her bow, middle and stern), with PatchFire for what starts a fire, and her broken hull patches leaking into her bilge by themselves every LeaksEvery as far as the sea stands over each (BoatFire.Leak, B373: a patch under the sea leaks, one over it only while a crest or her heel puts it under); written into a 3D texture in her own frame on the graphics card, a cell a patch (CellSize) and each patch owning the empty cells round it (worked out once), only the cells whose patch changed sent (KitPatches.Scatter), which the building kit's material reads (Kit.shader, KitPatches.hlsl: wet darker and glossier, scorched brown, charred black, burning aglow, burnt through or broken a dark charred void (a row broken all round, a masthead blown off, cut away), cut away where something drawn lies past it: a deck above her lower deck opens onto the deck or room below, and a sail; never her lower deck, over the hold, or her hull, which are not drawn from inside, so never the sea or its bed (the glossary's patch, X20; Openings, alpha ThereAndOpens); flames, smoke and steam drawn at the burning, smoking and steaming patches a few at a time, with one light at the fire's middle. The debug page lights a fire, wets the deck and puts it out (Light, WetDeck, Douse); the bench's ship-fire view lights 500 across her decks and holds the fire still (LightAcrossDeck, Held). Shared (X17): the host (or a lone player) steps her patches and sends what changed four times a second (HostPatchShare, IPatchShare, so lockstep may take its place), a guest steps nothing, takes what comes and asks once for the whole set (PatchesAsk), and a guest's deed (light, wet, douse) goes to the host (Deed). Only the ship for now: the shader takes one thing's patches.
 public class PatchesShown : MonoBehaviour
 {
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public const float CellSize = 0.25f, WritesEvery = 0.25f, EmitsEvery = 0.1f, FlamesAtOnce = 90, SmokesAtOnce = 14, SoaksEvery = 2f;
     public const int SailReach = 3;
     public const float FlatWithin = 0.02f, AboveTheHold = 0.3f;
@@ -292,18 +296,18 @@ public class PatchesShown : MonoBehaviour
         owed += GameClock.Step;
         float step = Set.StepSeconds;
         int most = 8;
-        var sky = Sky.Instance;
-        var sea = Sea.Instance;
+        var sky = theSky;
+        var sea = theSea;
         var at = transform.position;
         float rain = 0f, sun = 0f, wind = 0f;
-        if (sky != null)
+        if (sky.Here)
         {
             var l = sky.WeatherAt(new Vector2(at.x, at.z));
             rain = Mathf.Max(l.Rain, l.rainSheet);
-            sun = sky.hour > 6f && sky.hour < 18f ? Mathf.Clamp01(sky.SunThroughHere) : 0f;
+            sun = sky.Hour > 6f && sky.Hour < 18f ? Mathf.Clamp01(sky.SunThroughHere) : 0f;
         }
-        if (sea != null) wind = Mathf.Clamp01(sea.WindAt(at).magnitude / 8f);
-        if (sea != null && GameClock.Reached(nextSoak))
+        if (sea.Here) wind = Mathf.Clamp01(sea.WindAt(at).magnitude / 8f);
+        if (sea.Here && GameClock.Reached(nextSoak))
         {
             nextSoak = GameClock.Next(SoaksEvery);
             using var soak = Cost.Of("PatchesShown.Soak");
@@ -320,7 +324,7 @@ public class PatchesShown : MonoBehaviour
                 return t < 0.5f ? Mathf.Lerp(stern, middle, t * 2f) : Mathf.Lerp(middle, bow, t * 2f - 1f);
             });
         }
-        if (sea != null && GameClock.Reached(nextLeak))
+        if (sea.Here && GameClock.Reached(nextLeak))
         {
             nextLeak = GameClock.Next(LeaksEvery);
             Leak(sea);
@@ -334,7 +338,7 @@ public class PatchesShown : MonoBehaviour
         if (owed > step * 8f) owed = 0f;
     }
 
-    void Leak(Sea sea)
+    void Leak(ISea sea)
     {
         using var cost = Cost.Of("PatchesShown.Leak");
         (Holes, Leaks, LeakLitres) = BoatFire.Leak(Set, hull, Set.Broken, p =>
@@ -444,8 +448,8 @@ public class PatchesShown : MonoBehaviour
 
     void Spurt()
     {
-        var sea = Sea.Instance;
-        if (sea == null || breaksSeen <= 0) return;
+        var sea = theSea;
+        if (!sea.Here || breaksSeen <= 0) return;
         var ep = new ParticleSystem.EmitParams();
         float perPatch = Bilge.HoledBy(BoatFire.HoleIsABlowOf);
         foreach (int i in hull)
@@ -506,7 +510,7 @@ public class PatchesShown : MonoBehaviour
             uint h = (uint)(i * 2654435761u) ^ (uint)(burnStride * 40503);
             float u = (h & 1023) / 1023f, v = ((h >> 10) & 1023) / 1023f, k = ((h >> 20) & 1023) / 1023f;
             ep.position = w + new Vector3(u - 0.5f, 0.05f, v - 0.5f) * 0.25f;
-            ep.velocity = Vector3.up * (1.3f + 0.9f * k) + (Sea.Instance != null ? Vector3.ClampMagnitude(Sea.Instance.WindAt(w) * 0.12f, 0.8f) : Vector3.zero);
+            ep.velocity = Vector3.up * (1.3f + 0.9f * k) + (theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(w) * 0.12f, 0.8f) : Vector3.zero);
             ep.startSize = 0.28f + 0.3f * u;
             ep.startLifetime = 0.55f + 0.45f * v;
             ep.startColor = Color.white;
@@ -521,7 +525,7 @@ public class PatchesShown : MonoBehaviour
             if (!Set.Smokes(i) && !steams) continue;
             if (smoking++ > SmokesAtOnce) break;
             ep.position = transform.TransformPoint(Set.PlaceOf(i)) + Vector3.up * 0.3f;
-            ep.velocity = Vector3.up * 1.1f + (Sea.Instance != null ? Vector3.ClampMagnitude(Sea.Instance.WindAt(ep.position) * 0.25f, 2f) : Vector3.zero);
+            ep.velocity = Vector3.up * 1.1f + (theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(ep.position) * 0.25f, 2f) : Vector3.zero);
             ep.startSize = steams ? 0.5f : 0.9f;
             ep.startLifetime = steams ? 1.6f : 5f;
             ep.startColor = steams ? new Color(0.95f, 0.95f, 0.95f, 0.6f) : new Color(0.32f, 0.3f, 0.28f, 0.8f);
@@ -642,9 +646,9 @@ public class PatchesShown : MonoBehaviour
 
     public Vector3 WaterlineAt(float along)
     {
-        var sea = Sea.Instance;
+        var sea = theSea;
         var mid = transform.TransformPoint(new Vector3(0f, 0f, along));
-        float level = sea != null ? transform.InverseTransformPoint(new Vector3(mid.x, sea.HeightAt(mid), mid.z)).y : 0f;
+        float level = sea.Here ? transform.InverseTransformPoint(new Vector3(mid.x, sea.HeightAt(mid), mid.z)).y : 0f;
         int best = -1;
         float nearest = float.MaxValue;
         foreach (int i in hull)

@@ -4,6 +4,10 @@ using UnityEngine;
 // The game filling the city's faces (T114): before the first scene loads, CityFaces' sea (the Sea's level), islands (the island maker installed as the islands' plan with only the city's island, MadeIslands.Only and IslandPlan.SourceAlone, the world's seeds set to the city's, its plan from MadeIslands.SitesOf once made, its ground IslandPlan.Height and MadeGround's shape, raised when Islands holds it made and ready), crew (LandCrew.Mine stood or boarded on the raft), boats (CityBoats) and people (CityPeopleFace, C57); and once the city is laid its doors and furnished rooms (CityIndoorsShown, C64). The city's scene names none of these classes; only this file and CityBoats, in the game's assembly, cross to them.
 public static class CityFacesFilled
 {
+    static readonly ISky theSky = SkyInScene.Handed;
+
+    static readonly ISea theSea = SeaInScene.Handed;
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Fill()
     {
@@ -18,7 +22,7 @@ public static class CityFacesFilled
 
     sealed class SeaFace : ICitySea
     {
-        public float Level => global::Sea.Instance != null ? global::Sea.Instance.level : 0f;
+        public float Level => theSea.Level;
     }
 
     sealed class IslandsFace : ICityIslands
@@ -37,7 +41,7 @@ public static class CityFacesFilled
             var islands = global::Islands.Instance != null ? global::Islands.Instance : Object.FindFirstObjectByType<global::Islands>();
             if (islands != null) islands.seed = seed;
             installed = !(IslandPlan.Source is MadeIslands);
-            var sky = Sky.Instance != null ? Sky.Instance : Object.FindFirstObjectByType<Sky>();
+            var sky = theSky.Here ? theSky.InScene : Object.FindFirstObjectByType<Sky>();
             if (sky != null) sky.seed = seed;
             made = IslandPlan.Source as MadeIslands ?? MadeIslands.Use(true);
             placed = made.CityOf(seed, theme);

@@ -3,6 +3,8 @@ using UnityEngine;
 // Wet sand (B94): a square of ground round the view that remembers how long ago the sea last stood over each place (WetSand.compute), so the land's shader darkens and shines the sand where the waves have reached and lets it dry back to pale over a minute or so behind the water's edge. For looks only, on each machine; the waves that wet it are the same for everyone.
 public class WetSand : MonoBehaviour
 {
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public ComputeShader compute;
     [Tooltip("Texels a side, and a texel's size (m).")]
     public int size = 512;
@@ -68,7 +70,7 @@ public class WetSand : MonoBehaviour
     void LateUpdate()
     {
         using var cost = Cost.Of("WetSand.LateUpdate");
-        var sea = Sea.Instance;
+        var sea = theSea.InScene;
         var cam = Camera.main;
         if (sea == null || cam == null || now == null) return;
         long x = (long)System.Math.Floor(cam.transform.position.x / texel), z = (long)System.Math.Floor(cam.transform.position.z / texel);

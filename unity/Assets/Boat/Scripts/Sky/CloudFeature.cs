@@ -15,6 +15,8 @@ using UnityEngine.Rendering.Universal;
 // Added to the URP renderer by the scene builder (CloudsPart, R02).
 public class CloudFeature : ScriptableRendererFeature
 {
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
     [Tooltip("The clouds' resolution on each axis, as a share of the screen's.")]
     [Range(0.25f, 1f)] public float scale = 0.5f;
     [Tooltip("How much of each new frame goes into the kept clouds; the rest is the history. Lower is smoother but slower to follow.")]
@@ -45,7 +47,7 @@ public class CloudFeature : ScriptableRendererFeature
 
     public override void AddRenderPasses(ScriptableRenderer renderer, ref RenderingData renderingData)
     {
-        if (material == null || Sky.Instance == null) return;
+        if (material == null || !theSky.Here) return;
         if (renderingData.cameraData.cameraType == CameraType.Game)
         {
             pass.material = material;
@@ -291,9 +293,9 @@ public class CloudFeature : ScriptableRendererFeature
 
         void Read(AsyncGPUReadbackRequest r)
         {
-            if (r.hasError || Sky.Instance == null) return;
+            if (r.hasError || !SkyInScene.Handed.Here) return;
             r.GetData<Vector4>().CopyTo(lineRead);
-            Sky.Instance.Far.Drawn(lineRead);
+            SkyInScene.Handed.InScene.Far.Drawn(lineRead);
         }
 
         class HeldData { }

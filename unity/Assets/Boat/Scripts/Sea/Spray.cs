@@ -8,6 +8,10 @@ using UnityEngine;
 // Where each speck starts is a fixed scatter (no dice, D2), and nothing here moves a boat.
 public class Spray : MonoBehaviour
 {
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public Shader shader;
     [Tooltip("The wind strength at which crests start to throw spray, and how many crests are looked at a frame in a gale.")]
     public float crestsFrom = 2.4f;
@@ -202,7 +206,7 @@ public class Spray : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("Spray.Update");
-        var sea = Sea.Instance;
+        var sea = theSea.InScene;
         var cam = Camera.main;
         if (spray == null || sea == null || cam == null) return;
         if (GameClock.Reached(nextLook))
@@ -352,8 +356,8 @@ public class Spray : MonoBehaviour
         if (bowOwed >= 0.03f) bowOwed = 0f;
 
         // Rain round the view: slanting down the wind.
-        var sky = Sky.Instance;
-        float falling = sky != null ? Mathf.Max(sky.Here.Rain, sky.Here.rainSheet) : 0f;
+        var sky = theSky;
+        float falling = sky.Here ? Mathf.Max(sky.WeatherHere.Rain, sky.WeatherHere.rainSheet) : 0f;
         // Heavier in a gust, thinner in a lull: the rain comes in sheets.
         float gusting = sea.Gust(eye);
         falling *= Mathf.Clamp(1f + (gusting - 1f) * 1.6f, 0.3f, 2.2f);

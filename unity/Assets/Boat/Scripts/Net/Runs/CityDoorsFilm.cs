@@ -4,6 +4,8 @@ using UnityEngine;
 // The city's doors and furnished rooms measured (C64; tools/measure/city/doors.mjs and tools/make/net.mjs's citydoors): LookIn opens a building's first doorway and gives an eye in its inner end looking at the place to stand in its room (a room pictured from its door); Film, at FilmHour, walks LanePoints of the lane with the most houses as a player's own feet go, then the walk-in's own way (CityWalk.WalkInto) into FilmedKinds (a kelp hut, a low rib house, a tall one with its back room, the oil seller): each door opened by hand, in, against its walls and its nearest solid piece, out, and last a locked door pushed and walked into, logging each (CITY FILM); C66: then, at DuskHour, into a tall rib house (DuskKinds), and last the lane looked down from where the film's walk began with every other doorway along it opened (DownTheLane: the far ones dark, the near ones open); a game started with -city-doors-test (two machines) has the crew member open the nearest home door to the market that is shut and unlocked by hand at a shared moment, each machine saying every SaysEvery what it sees of that door (CITY DOOR TEST), and the host, watching for ReachWatched, how near the crew member's hand as it shows it came to the middle of the leaf pushed (C69: the hand seen by the other player), beside CityIndoorsShown's CITY DOORS lines.
 public static class CityDoorsFilm
 {
+    static readonly ISky theSky = SkyInScene.Handed;
+
     public const int LanePoints = 8;
     public const string TestFlag = "-city-doors-test", FilmFlag = "-city-doors-film";
     public const float ReachWatched = 12f;
@@ -130,7 +132,7 @@ public static class CityDoorsFilm
 
     static void Hour(float h)
     {
-        if (Sky.Instance != null) Sky.Instance.ShiftHour(Mathf.Repeat(h - Sky.Instance.hour, 24f));
+        if (theSky.Here) theSky.ShiftHour(Mathf.Repeat(h - theSky.Hour, 24f));
     }
 
     static System.Collections.IEnumerator WalkLane(CityScene c, CityStreet lane, Vector2 to)

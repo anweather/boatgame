@@ -9,6 +9,8 @@ using UnityEngine;
 // (Net/NetWorld), and steps it.
 public class VillageMast : MonoBehaviour
 {
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public static VillageMast Instance { get; private set; }
 
     public int State { get; private set; }
@@ -177,8 +179,8 @@ public class VillageMast : MonoBehaviour
     void Rests()
     {
         var islands = Islands.Instance;
-        var sea = Sea.Instance;
-        if (islands == null || sea == null) return;
+        var sea = theSea;
+        if (islands == null || !sea.Here) return;
         var p = transform.position;
         var xz = new Vector2(p.x, p.z);
         if (!islands.SolidAt(xz))

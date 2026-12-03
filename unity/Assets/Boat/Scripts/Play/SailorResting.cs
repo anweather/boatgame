@@ -90,12 +90,12 @@ public partial class Sailor
     {
         var from = at;
         var way = Way;
-        var sea = Sea.Instance;
+        var sea = theSea;
         float Height(float d)
         {
             var p = from + way * d;
             float g = Ground(p);
-            return sea != null ? Mathf.Max(g, sea.HeightAt(p)) : g;
+            return sea.Here ? Mathf.Max(g, sea.HeightAt(p)) : g;
         }
         if (!Rest.EdgeAt(ground, Height, out float seat)) return false;
         at = from + way * seat;
@@ -106,7 +106,7 @@ public partial class Sailor
     bool LieAshore(float ground)
     {
         var head = at + HeadBack;
-        float g = Ground(head), water = Sea.Instance != null ? Sea.Instance.HeightAt(head) : -1000f;
+        float g = Ground(head), water = theSea.Here ? theSea.HeightAt(head) : -1000f;
         return Rest.CanLie(ground, g) && water - g < Rest.Wet;
     }
 

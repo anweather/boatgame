@@ -6,6 +6,10 @@ using UnityEngine;
 // A visit to the nearest great city in the sailing world (C68, a measurer; tools/measure/city/visit.mjs): a game started with the island maker's islands on, aboard, and -city-visit <folder> carries the raft, the player aboard, to FarOff past the reach of the great city nearest home (NearestCity; or -city-visit-at <theme>:<seed>, the world's islands and sky put on that seed first, as the city's own scene does, so a city of another seed is laid in the sailing world: Mawas, bone:13), waits for its island to be made whole and weighs the game's memory there (CityWeighed.Memory); carries it to OffQuay off the quay's end, waits for the island to be raised and the city laid round it (CitiesInWorld), its people and its doors and furnished rooms made, says how long after its island was raised it was laid and weighs the city's meshes and the memory again; takes pictures from the sea 1 km and 300 m off the quay's end and from the quay (<folder>/*.png); in the second round stands the player on the quay and walks the city's route (CityWalk.RouteOf, as the city's own scene walks it); carries the raft back to FarOff, waits for the city to be let go with its island and weighs again, after a collection and the unused assets let go; three rounds (Rounds), the pictures and the walk only in the second (WalkedIn), so the first and third weigh a lay and a letting go alone and each return lays the city again. Each step a CITY VISIT line; the lay's long frames are the city's own CITY HITCH lines. Then the game quits. A game started with -sail-in <theme>:<seed> and -sail-in-measure <folder> (the Debug page's sailing in, CitiesInWorld) instead sails the boat the jump brought (CitiesInWorld.SailInBoat) in from where it was put, its helm put over so the way it makes over the water (its bow while slower than SailInTracks) points at the quay's end, its leeway allowed for (C71: steering the bow, the raft slid onto the beach beside the quay), and its sheet trimmed by the Autopilot, and says each SailInSays the metres left and the speed, and at the end the minutes of the game's clock to within SailInArrived of the quay's end, the slowest frame on the way and how the city was laid (CITY VISIT SAIL IN); pictures sail-in-start and sail-in-arrived; arrived, the boat laid alongside the quay (CityBoats.LayAtQuay: the last AshoreWithin metres or so are not sailed) and the player walked and jumped from it onto the quay's deck (sail-in-ashore, SAIL IN stepped onto the quay); with -sail-in-film a picture every SailInFilmEvery of the game's clock from the jump to the quay (<folder>/film/), for a film. With -city-visit-night <hour> (F53) the first round, once laid, holds the sky fair and takes the city from the sea at NightFrom (1, 5 and 10 km off its quay's end) at that hour, its windows and skyline said, and ends.
 public class CityVisit : MonoBehaviour
 {
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public const string Flag = "-city-visit", AtFlag = "-city-visit-at", NightFlag = "-city-visit-night";
     public const float FarSettle = 14f;
     public static readonly float[] NightFrom = { 1000f, 5000f, 10000f };
@@ -74,7 +78,7 @@ public class CityVisit : MonoBehaviour
             Film();
             yield return null;
         }
-        float sea = Sea.Instance != null ? Sea.Instance.level : 0f;
+        float sea = theSea.Level;
         s.Board(b, b.transform.position + Vector3.up * 0.3f);
         if (CityStay.Asked) yield return CityStay.Moor(b);
         var (qf, qt) = CityPaving.QuayLine(c.Plan);
@@ -168,13 +172,13 @@ public class CityVisit : MonoBehaviour
                 slowest = ms;
                 slowestWhen = string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:0.0} ms {1:0} s in at {3:0.00} times ({2})", ms, GameClock.Time - began, parts, GameClock.Multiplier);
             }
-            var sea = Sea.Instance;
+            var sea = theSea;
             var to = quay - raft.transform.position;
             to.y = 0f;
             left = to.magnitude;
-            if (sea != null)
+            if (sea.Here)
             {
-                var w = sea.weather.Wind;
+                var w = sea.Weather.Wind;
                 var from = -new Vector3(w.x, 0f, w.z).normalized;
                 pilot.offWind = Vector3.SignedAngle(from, to.normalized, Vector3.up);
             }
@@ -195,7 +199,7 @@ public class CityVisit : MonoBehaviour
                 var fwd = Vector3.ProjectOnPlane(raft.transform.forward, Vector3.up);
                 var vel = raft.Body.linearVelocity;
                 vel.y = 0f;
-                Say(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SAIL IN {0:0.0} min: {1:0} m to the quay's end, {2:0.00} m/s; the bow {3:0} degrees off the way to it, the way made {4:0} degrees off it, the way to it {5:0} degrees off the wind's way (0 dead before it), the wind toward {7:0} degrees at {8:0.0} m/s{6}", (GameClock.Time - began) / 60f, left, vel.magnitude, Vector3.SignedAngle(to, fwd, Vector3.up), vel.sqrMagnitude > 0.01f ? Vector3.SignedAngle(to, vel, Vector3.up) : 0f, 180f - Mathf.Abs(pilot.offWind), CitiesInWorld.Instance.Laid != null && CitiesInWorld.Instance.Laid.Laid ? ", the city laid" : "", sea != null ? Mathf.Atan2(sea.weather.Wind.x, sea.weather.Wind.z) * Mathf.Rad2Deg : float.NaN, sea != null ? sea.weather.Wind.magnitude : float.NaN));
+                Say(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SAIL IN {0:0.0} min: {1:0} m to the quay's end, {2:0.00} m/s; the bow {3:0} degrees off the way to it, the way made {4:0} degrees off it, the way to it {5:0} degrees off the wind's way (0 dead before it), the wind toward {7:0} degrees at {8:0.0} m/s{6}", (GameClock.Time - began) / 60f, left, vel.magnitude, Vector3.SignedAngle(to, fwd, Vector3.up), vel.sqrMagnitude > 0.01f ? Vector3.SignedAngle(to, vel, Vector3.up) : 0f, 180f - Mathf.Abs(pilot.offWind), CitiesInWorld.Instance.Laid != null && CitiesInWorld.Instance.Laid.Laid ? ", the city laid" : "", sea.Here ? Mathf.Atan2(sea.Weather.Wind.x, sea.Weather.Wind.z) * Mathf.Rad2Deg : float.NaN, sea.Here ? sea.Weather.Wind.magnitude : float.NaN));
             }
             if (left < SailInArrived || raft.Aground) break;
         }
@@ -213,7 +217,7 @@ public class CityVisit : MonoBehaviour
             yield return Wait(1f);
             Say("SAIL IN " + (Ashore ? "stepped onto the quay" : "NOT ashore") + string.Format(System.Globalization.CultureInfo.InvariantCulture, " from the {0} laid alongside it, {1:0.0} minutes after the jump ({2})", raft.design.name, (GameClock.Time - began) / 60f, JumpsSaid) + (filmed > 0 ? "; " + filmed + " pictures filmed" : ""));
             var me = Sailor.Mine;
-            if (!Ashore && me != null) Say(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SAIL IN the player at ({0:0.0}, {1:0.00}, {2:0.0}), {3}, the quay's deck at {4:0.00}", me.transform.position.x, me.transform.position.y, me.transform.position.z, me.Aboard ? "aboard" : me.Swimming ? "swimming" : "on their feet", CityPaving.QuayDeck(Sea.Instance != null ? Sea.Instance.level : 0f)));
+            if (!Ashore && me != null) Say(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SAIL IN the player at ({0:0.0}, {1:0.00}, {2:0.0}), {3}, the quay's deck at {4:0.00}", me.transform.position.x, me.transform.position.y, me.transform.position.z, me.Aboard ? "aboard" : me.Swimming ? "swimming" : "on their feet", CityPaving.QuayDeck(theSea.Level)));
             if (CityStay.Asked && me != null && !me.Aboard && !me.Swimming) yield return CityStay.Saving(folder, city, raft, Film);
         }
         Say(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SAIL IN {0}: {1:0.0} minutes of the game's clock ({2:0.0} real) from {3:0} m off to {4:0} m from the quay's end{5}; the slowest frame on the way {6}; the city {7}", left < SailInArrived ? "arrived" : raft.Aground ? "AGROUND" : "NOT arrived", sailed, real / 60f, cities.SailInMetres, left, raft.Aground ? " aground" : "", slowestWhen, city != null && city.Laid ? string.Format(System.Globalization.CultureInfo.InvariantCulture, "laid {0:0.0} s after its island was raised, its slowest frame arriving {1}", city.LaidAfterRaisedReally, city.SlowestArriving) : "NOT laid"));
@@ -235,7 +239,7 @@ public class CityVisit : MonoBehaviour
         var s = Sailor.Mine;
         if (raft == null) return;
         if (s != null) s.Fly(false);
-        float sea = Sea.Instance != null ? Sea.Instance.level : 0f;
+        float sea = SeaInScene.Handed.Level;
         CityBoats.LayRaft(new Vector3(at.x, sea, at.z), Quaternion.LookRotation(new Vector3(facing.x, 0f, facing.z)));
         LandCrew.Mine?.BoardAt(raft, raft.transform.position);
     }
@@ -269,7 +273,7 @@ public class CityVisit : MonoBehaviour
         {
             seed = askedSeed;
             isles.seed = seed;
-            if (Sky.Instance != null) Sky.Instance.seed = seed;
+            if (theSky.Here) theSky.InScene.seed = seed;
             IslandPlan.Changed();
             placed = made.CityOf(seed, asked[0]);
             theme = asked[0];
@@ -368,7 +372,7 @@ public class CityVisit : MonoBehaviour
     {
         var s = Sailor.Mine;
         if (s == null) yield break;
-        float sea = Sea.Instance != null ? Sea.Instance.level : 0f;
+        float sea = theSea.Level;
         var p = city.Plan;
         var quayEnd = city.World(new Vector3(p.quayEnd.x, 0f, p.quayEnd.y));
         var middle = city.World(new Vector3(p.centre.x, 0f, p.centre.y));
@@ -407,12 +411,12 @@ public class CityVisit : MonoBehaviour
     IEnumerator NightPictures(CityScene city, Vector3 seaward, float hour)
     {
         var s = Sailor.Mine;
-        var sky = Sky.Instance;
+        var sky = theSky.InScene;
         if (s == null || sky == null) yield break;
         var fair = ViewWeather.Fair(2f, 0.2f);
         var heldBefore = sky.held;
         sky.held = (at, into) => fair.Hold(sky.seed, at, into);
-        float sea = Sea.Instance != null ? Sea.Instance.level : 0f;
+        float sea = theSea.Level;
         var p = city.Plan;
         var quayEnd = city.World(new Vector3(p.quayEnd.x, 0f, p.quayEnd.y));
         var middle = city.World(new Vector3(p.centre.x, 0f, p.centre.y));

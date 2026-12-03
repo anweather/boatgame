@@ -15,6 +15,10 @@ public struct LooseShared : System.IEquatable<LooseShared>
 
 public class LooseThings : MonoBehaviour
 {
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public const int FirstBundle = 100;
     public const float TakeWithin = 0.4f, TossedTo = 1.2f;
     public const float RolledSailLength = 1.6f, RolledSailThick = 0.24f, OldSailMass = 10f, WovenSailMass = 15f, FitWithin = 1.5f;
@@ -294,8 +298,8 @@ public class LooseThings : MonoBehaviour
             if (Crews.Alive(other) && !other.IsOwner && other.Who == who)
             {
                 var eyes = other.Eyes;
-                var sea = Sea.Instance;
-                hands = Haul.Hands(eyes, other.LookYaw, sea != null && sea.HeightAt(eyes) > eyes.y - 1f);
+                var sea = theSea;
+                hands = Haul.Hands(eyes, other.LookYaw, sea.Here && sea.HeightAt(eyes) > eyes.y - 1f);
                 return true;
             }
         return false;
@@ -307,8 +311,8 @@ public class LooseThings : MonoBehaviour
         int n = Physics.RaycastNonAlloc(at + Vector3.up * 4f, Vector3.down, hits, 14f, ~0, QueryTriggerInteraction.Ignore);
         for (int i = 0; i < n; i++)
             if (hits[i].collider.attachedRigidbody == null) ground = Mathf.Max(ground, hits[i].point.y);
-        var sea = Sea.Instance;
-        float water = sea != null ? sea.HeightAt(at) : float.NegativeInfinity;
+        var sea = SeaInScene.Handed;
+        float water = sea.Here ? sea.HeightAt(at) : float.NegativeInfinity;
         if (water > ground + Haul.TimberRadius) return water;
         return ground > float.NegativeInfinity ? ground + Haul.TimberRadius : at.y;
     }
@@ -539,8 +543,8 @@ public class LooseThings : MonoBehaviour
 
     void Rests(Loose x)
     {
-        var sea = Sea.Instance;
-        bool still = x.Moved && !x.Body.isKinematic && x.Body.linearVelocity.sqrMagnitude < Haul.StillBelow * Haul.StillBelow && sea != null && x.transform.position.y > sea.HeightAt(x.transform.position) + Haul.Ashore;
+        var sea = theSea;
+        bool still = x.Moved && !x.Body.isKinematic && x.Body.linearVelocity.sqrMagnitude < Haul.StillBelow * Haul.StillBelow && sea.Here && x.transform.position.y > sea.HeightAt(x.transform.position) + Haul.Ashore;
         if (!still)
         {
             stillSince.Remove(x.Id);
@@ -570,8 +574,8 @@ public class LooseThings : MonoBehaviour
     {
         if (landed.Contains(x.Id) || x.Body.isKinematic || x.Body.linearVelocity.sqrMagnitude > 0.04f) return;
         var village = Village.Instance;
-        var sea = Sea.Instance;
-        if (village == null || sea == null) return;
+        var sea = theSea;
+        if (village == null || !sea.Here) return;
         var p = x.transform.position;
         if (!Haul.AtTheVillage(p, village.Hearth, sea.HeightAt(p))) return;
         landed.Add(x.Id);
@@ -875,7 +879,7 @@ public class LooseThings : MonoBehaviour
             if (x != null && x.State != LooseState.Held && x.State != LooseState.Used && !kept.Contains(x.Id) && (x.transform.position - cameTo).sqrMagnitude < 60f * 60f) lying.Add(new Vector2(x.transform.position.x, x.transform.position.z));
         if (mast != null && !mastHeld && mast.State == 0 && (mast.transform.position - cameTo).sqrMagnitude < 60f * 60f) lying.Add(new Vector2(mast.transform.position.x, mast.transform.position.z));
         var places = Strewn.Places(plan, xz, seed, kept.Count, lying);
-        var sea = Sea.Instance;
+        var sea = theSea;
         Debug.Log(string.Format(inv, "WASHUP player {0} held {1} things, {2} lost, {3} strewn", who, list.Count, lost.Count, kept.Count));
         foreach (int id in lost)
         {
@@ -907,7 +911,7 @@ public class LooseThings : MonoBehaviour
                 x.Slot = -1;
             }
             Debug.Log(string.Format(inv, "WASHUP strewn thing {0} ({1}) at ({2:0.0}, {3:0.0}, {4:0.00}), {5:0.0} m from where come to, {6:0.00} m above the sea, {7}",
-                kept[i], kind, at.x, at.z, at.y, place.fromCameTo, at.y - (sea != null ? sea.HeightAt(at) : 0f), place.onSand ? string.Format(inv, "on sand ({0:0.00})", place.sand) : "beside where come to (no sand near)"));
+                kept[i], kind, at.x, at.z, at.y, place.fromCameTo, at.y - (sea.Here ? sea.HeightAt(at) : 0f), place.onSand ? string.Format(inv, "on sand ({0:0.00})", place.sand) : "beside where come to (no sand near)"));
         }
     }
 
@@ -1140,11 +1144,11 @@ public class LooseThings : MonoBehaviour
     {
         if (Torch.All.Count == 0) return;
         var village = Village.Instance;
-        var sky = Sky.Instance;
-        var sea = Sea.Instance;
+        var sky = theSky;
+        var sea = theSea;
         bool fireLit = village != null && village.Lit;
         var hearth = village != null ? village.Hearth : Vector3.zero;
-        float hour = sky != null ? sky.hour : 12f;
+        float hour = sky.Here ? sky.Hour : 12f;
         for (int i = 0; i < Torch.All.Count; i++)
         {
             var t = Torch.All[i];
@@ -1157,7 +1161,7 @@ public class LooseThings : MonoBehaviour
                 continue;
             }
             var head = t.Head;
-            if (t.Flame > 0f && sea != null && Torches.Drowned(head.y, sea.HeightAt(head)))
+            if (t.Flame > 0f && sea.Here && Torches.Drowned(head.y, sea.HeightAt(head)))
             {
                 t.Flame = 0f;
                 Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "TORCH {0} out in the water at {1:0.0} s of the world's clock ({2})", x.Id, GameClock.World, x.State));
@@ -1165,7 +1169,7 @@ public class LooseThings : MonoBehaviour
             }
             if (t.Flame > 0f)
             {
-                if (sky != null && GameClock.Now >= t.RainNext)
+                if (sky.Here && GameClock.Now >= t.RainNext)
                 {
                     t.RainNext = GameClock.Now + Torches.RainLooks;
                     var l = sky.WeatherAt(new Vector2(head.x, head.z));
@@ -1320,7 +1324,7 @@ public class LooseThings : MonoBehaviour
             float yaw = turn.eulerAngles.y;
             return new Put { goes = Goes.Aboard, boat = deck, local = Inside(deck.design, local), turn = x.IsTorch ? Torches.Upright(yaw) : Quaternion.Euler(0f, yaw, 0f), at = deck.transform.TransformPoint(local) };
         }
-        if (x.IsTorch && nearest < float.MaxValue && normal.y > 0.6f && Sea.Instance != null && point.y > Sea.Instance.HeightAt(point) + 0.05f)
+        if (x.IsTorch && nearest < float.MaxValue && normal.y > 0.6f && theSea.Here && point.y > theSea.HeightAt(point) + 0.05f)
             return new Put { goes = Goes.Stands, slot = -1, at = point + Vector3.up * (Torches.Length * 0.5f - Torches.SunkIn), turn = Torches.Upright(eye.eulerAngles.y) };
         return new Put { goes = Goes.Falls, at = toss };
     }

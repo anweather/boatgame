@@ -5,6 +5,8 @@ using UnityEngine.Rendering;
 // Soft sand (B209, GLOSSARY: soft sand): a square of the beach's sand round this machine's player, 32 m at 3 cm, kept on the GPU (SandPatch.compute), that takes the shape of what touches it: everyone's footprints press into it, a scoop's mound heaps up out of the hollows it was dug from, a hull run up the beach ploughs its keel's line, and slopes steeper than sand stands slump. The sea smooths what it stands on. Moving on, the square leaves its sand set in lasting squares behind (10 cm) and finds it there again. Drawn as a fine mesh with the land's own shader where the sand differs from the ground (the ground leaves out where it is dug lower). For looks only, from what each machine already has; not saved. SandPatchPlan holds the numbers.
 public class SandPatch : MonoBehaviour
 {
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public ComputeShader compute;
     [Tooltip("How far round the player the soft sand is drawn (m, a side of the square).")]
     public float drawn = 24f;
@@ -247,7 +249,7 @@ public class SandPatch : MonoBehaviour
             if (Live) Leave();
             return;
         }
-        float seaLevel = Sea.Instance != null ? Sea.Instance.transform.position.y : 0f;
+        float seaLevel = theSea.Here ? theSea.InScene.transform.position.y : 0f;
         var bedNow = Shader.GetGlobalTexture(SeaBedId);
         var bedRectNow = Shader.GetGlobalVector(SeaBedRectId);
         if (!placed || SandPatchPlan.Moves(corner, focusXZ) || bedNow != bedOf || bedRectNow != bedRectOf) Move(placed && !SandPatchPlan.Moves(corner, focusXZ) ? corner : SandPatchPlan.Corner(focusXZ), seaLevel);

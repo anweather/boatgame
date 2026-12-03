@@ -4,6 +4,10 @@ using UnityEngine;
 // The crew's chart in play (H11, H12; GLOSSARY: chart): one Chart for the crew, kept by the host (or a lone player) and fed by every player in the game about once a second: each one's eyes look (how far the air lets an island's top be noticed, Air.ReachIn by the humidity here times ln 5, and no further than the fog lets one see), the boat they are aboard has sailed there, a first step ashore lands, walking on an island walks it, and coming within the home village visits it; the crew's slowest boat afloat (the raft, a canoe, the ship: BoatPace, the boats' own data) ties the cord. Its text (ChartSaved) goes to the crew when it changes, at most every SendsEvery, and again every ResendsEvery for one who joins; a crew member's copy is that text read back. Saved with the game (SaveGame.chart). Redrawn raises the sheet's re-inking (ChartSheet).
 public class CrewChart : MonoBehaviour
 {
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public const float LooksEvery = 1f, SendsEvery = 2f, ResendsEvery = 10f, AshoreOver = 0.3f;
 
     public static CrewChart Instance { get; private set; }
@@ -101,8 +105,8 @@ public class CrewChart : MonoBehaviour
 
     void Feed()
     {
-        var sea = Sea.Instance;
-        float level = sea != null ? sea.level : 0f;
+        var sea = theSea;
+        float level = sea.Here ? sea.Level : 0f;
         float see = SeeMetres();
         var me = Sailor.Mine;
         if (me != null && Camera.main != null) Deeds(Shared.Me, Camera.main.transform.position, me.transform.position, me.boat != null, me.Swimming, level, see);
@@ -131,7 +135,7 @@ public class CrewChart : MonoBehaviour
 
     float SeeMetres()
     {
-        var sky = Sky.Instance;
+        var sky = theSky.InScene;
         float humidity = sky != null ? sky.Here.humidity : 0.5f;
         float see = Air.ReachIn(humidity) * Mathf.Log(5f);
         return sky != null ? Mathf.Min(see, sky.SeeHere) : see;

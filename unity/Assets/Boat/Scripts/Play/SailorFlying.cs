@@ -39,7 +39,7 @@ public partial class Sailor
         if (boat != null) Leave(Vector3.up, 0.3f);
         var way = Flight.Way(yaw, pitch, move, up, down);
         flyHeld = move.magnitude > 0.2f ? flyHeld + dt : 0f;
-        float overSea = at.y - (Sea.Instance != null ? Sea.Instance.HeightAt(at) : 0f);
+        float overSea = at.y - theSea.HeightAt(at);
         if (GameClock.Time - flyLookedAt > 0.25f || flyLookedAt < 0f)
         {
             flyLookedAt = GameClock.Time;

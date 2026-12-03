@@ -11,6 +11,10 @@ using UnityEngine;
 // start, as the tour wants.
 public class TourRunner : MonoBehaviour
 {
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public static bool Active { get; private set; }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -87,9 +91,9 @@ public class TourRunner : MonoBehaviour
 
     static string Landed(double from, double arrived)
     {
-        var sky = Sky.Instance;
-        if (sky == null) return "";
-        float landed = sky.HourAt(arrived), sunUp = Mathf.Asin(Sky.SunDirection(landed, sky.latitude).y) * Mathf.Rad2Deg;
+        var sky = SkyInScene.Handed;
+        if (!sky.Here) return "";
+        float landed = sky.HourAt(arrived), sunUp = Mathf.Asin(Sky.SunDirection(landed, sky.Latitude).y) * Mathf.Rad2Deg;
         return string.Format(System.Globalization.CultureInfo.InvariantCulture, " | set out at {0}, landed at {1}, the sun {2:0} deg up",
             Clock(sky.HourAt(from)), Clock(landed), sunUp);
     }
@@ -103,8 +107,8 @@ public class TourRunner : MonoBehaviour
     IEnumerator BeforeTheWindUnderEachSail(Probe p, Castaway c, Sailor s, Boat raft)
     {
         var inv = System.Globalization.CultureInfo.InvariantCulture;
-        var sky = Sky.Instance;
-        var sea = Sea.Instance;
+        var sky = theSky.InScene;
+        var sea = theSea;
         sky.driveSea = false;
         var speeds = new float[2];
         for (int k = 0; k < 2; k++)
@@ -114,7 +118,7 @@ public class TourRunner : MonoBehaviour
             raft.Fit(cloth);
             raft.Sail.set = 1f;
             s.TestTake(Grip.Tiller, Vector2.zero);
-            var along = new Vector3(sea.weather.windToward.x, 0f, sea.weather.windToward.y).normalized;
+            var along = new Vector3(sea.Weather.windToward.x, 0f, sea.Weather.windToward.y).normalized;
             p.Begin(k == 0 ? "16 the open sea before the wind, the raft's own sail" : "16 the open sea before the wind, the woven sail", along);
             p.Hurry(1f, 60f);
             float settled = GameClock.Time + 15f;
@@ -148,8 +152,8 @@ public class TourRunner : MonoBehaviour
     IEnumerator Wrap(Probe p, Castaway c, Sailor s, Boat raft)
     {
         var inv = System.Globalization.CultureInfo.InvariantCulture;
-        var sky = Sky.Instance;
-        var sea = Sea.Instance;
+        var sky = theSky.InScene;
+        var sea = theSea.InScene;
         var up = Vector3.up;
         c.SkipToSea();
         yield return Seconds(1f);
@@ -276,7 +280,7 @@ public class TourRunner : MonoBehaviour
         // (20 to 26 degrees in its first second, under 10 for the rest of it; B35).
         Vector3 Afloat(Vector3 at)
         {
-            at.y = (Sea.Instance != null ? Sea.Instance.HeightAt(at) : 0f) + 0.15f;
+            at.y = theSea.HeightAt(at) + 0.15f;
             return at;
         }
         void Facing(Vector3 way)
@@ -409,8 +413,8 @@ public class TourRunner : MonoBehaviour
             yield return Leg(p);
             p.SteerTo(null);
             Clear();
-            float dawn = Mathf.Repeat(Pace.Settings[LandAndSeaBreeze.LandBreezeMost] + LandBreezeAfter - Sky.Instance.hour, 24f);
-            Sky.Instance.ShiftHour(dawn);
+            float dawn = Mathf.Repeat(Pace.Settings[LandAndSeaBreeze.LandBreezeMost] + LandBreezeAfter - theSky.Hour, 24f);
+            theSky.ShiftHour(dawn);
             c.SkipToVillage();
             raft.Sail.set = 1f;
             s.TestTake(Grip.Tiller, Vector2.zero);
@@ -418,7 +422,7 @@ public class TourRunner : MonoBehaviour
             p.Begin("4 away from the village under sail", homeWay);
             p.Hurry(1f, 60f);
             yield return Leg(p);
-            Sky.Instance.ShiftHour(-dawn);
+            theSky.ShiftHour(-dawn);
             // 5. The open sea before the wind.
             Clear();
             c.SkipToSea();

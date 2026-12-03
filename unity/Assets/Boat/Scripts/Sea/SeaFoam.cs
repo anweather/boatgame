@@ -12,6 +12,8 @@ using UnityEngine;
 // waves that make it are the same for everyone, so two crews see whitecaps on the same crests.
 public class SeaFoam : MonoBehaviour
 {
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public ComputeShader compute;
     [Tooltip("Texels a side, and a texel's size (m).")]
     public int size = 1024;
@@ -95,7 +97,7 @@ public class SeaFoam : MonoBehaviour
     void LateUpdate()
     {
         using var cost = Cost.Of("SeaFoam.LateUpdate");
-        var sea = Sea.Instance;
+        var sea = theSea.InScene;
         var cam = Camera.main;
         if (sea == null || cam == null || now == null) return;
         // The square follows the view a whole texel at a time, so the foam in it never blurs.

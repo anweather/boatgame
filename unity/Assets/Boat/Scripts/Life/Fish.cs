@@ -12,6 +12,8 @@ using UnityEngine;
 // same for everyone.
 public class Fish : MonoBehaviour
 {
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public Shader shader;
     public int seed = 1;
     [Tooltip("Schools whose home water is within this of the view have bodies (m): a little further than the water lets you see, and than you can make out a fish from a boat.")]
@@ -102,8 +104,8 @@ public class Fish : MonoBehaviour
     {
         using var cost = Cost.Of("Fish.Update");
         var cam = Camera.main;
-        var sea = Sea.Instance;
-        if (cam == null || sea == null || materials.Count == 0) return;
+        var sea = theSea;
+        if (cam == null || !sea.Here || materials.Count == 0) return;
         var eye = cam.transform.position;
         float dt = GameClock.StepAtMost(0.05f);
         double clock = GameClock.World;
@@ -138,7 +140,7 @@ public class Fish : MonoBehaviour
             s.striking = false;
             s.middle = s.shoal.kind.hunter ? s.shoal.PackMiddle(clock, near) : s.shoal.Middle(clock);
             if (s.shoal.kind.hunter) s.striking = s.shoal.Striking(clock, near, out _, out _);
-            s.middle.y += sea.level;
+            s.middle.y += sea.Level;
             if (!s.placed)
             {
                 // Laid out round the middle on a fixed scatter.
@@ -171,11 +173,11 @@ public class Fish : MonoBehaviour
     }
 
     // A school of prey: each keeps with the rest, and clear of what would eat it.
-    void Swim(School s, Sea sea, bool inWater, Vector3 diver, float dt)
+    void Swim(School s, ISea sea, bool inWater, Vector3 diver, float dt)
     {
         var kind = s.shoal.kind;
         int n = s.at.Length;
-        float top = sea.level - 0.45f, bottom = s.shoal.bed + 0.4f;
+        float top = sea.Level - 0.45f, bottom = s.shoal.bed + 0.4f;
         float hold = kind.apart * Mathf.Sqrt(n) * 0.75f; // about how far the school reaches from its middle
         for (int i = 0; i < n; i++)
         {

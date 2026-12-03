@@ -30,7 +30,7 @@ public partial class Sea
     void FollowWeather(WeatherHereNow now)
     {
         if (Instance != this) return;
-        pastFrom = Sky.Instance;
+        pastFrom = theSky.InScene;
         past = now.drivesSea ? pastWeather ??= PastWeather : null;
         double t = double.IsNaN(now.firstBreeze.gustStrikes) ? double.NegativeInfinity : now.world - now.firstBreeze.gustStrikes;
         if (!Application.isPlaying || !now.drivesSea || t < -0.1 || t > StartingWind.Holds + StartingWind.Rises + 1.0) return;

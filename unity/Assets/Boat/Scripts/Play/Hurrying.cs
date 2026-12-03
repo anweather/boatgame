@@ -5,6 +5,10 @@ using UnityEngine;
 // Hurrying a passage in play (B131): on the host (or alone), each frame counts the players aboard the host's boat and those sitting, finds whether the crew must act, only for a real danger (C70, C72: the gust's band, a storm's first signs coming, land, a reef or surf ahead within the safe distance at the boat's speed, another boat under way within Hurry.BoatStops, the hull touching, tipping, water coming aboard, the mast breaking, a sheet parting or a lashing snapping), gives each frame's top (Hurry.TopFor: eight times with no land within Hurry.OpenFrom nor a boat under way within Hurry.BoatSlows, easing to four as either closes; the land looked for every LandEvery of the game's time), steps Hurry and sets the whole game's multiplier from it (its top eased down when this machine's frames cannot keep up, B195); the crew's machines follow the host's clock (NetWorld). What passes is told on every machine seated aboard while the game is hurried, each from its own look at the same world (Hurry.Tell: an ordinary weather's first signs, the light's turning at dawn and dusk, a change of wind looked at each whole WindEvery of the shared world clock, so every machine looks at the same moments, C83): a HURRY told line and its own sound (ToldSounds), and the hurry goes on. HURRY lines in the log say when it is at its top and when and where it stopped, and why. Passing time while resting (L16) is worked out here too when no passage is hurried: every player sitting or lying (ashore, or aboard a boat tied up), those lying on a bed (Sailor.InBed), a storm's first signs at the village looked for every PassingTime.LooksEvery of the world's time, dawn and dusk as the mark; PassingTime gives the world's pace and the host moves the world's time ahead by it (GameClock.MoveAhead), which every crew machine follows (NetWorld's worldAhead). PASSING lines in the log.
 public class Hurrying : MonoBehaviour
 {
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public static Hurrying Instance { get; private set; }
 
     public readonly Hurry hurry = new();
@@ -131,10 +135,10 @@ public class Hurrying : MonoBehaviour
         if (shared)
             foreach (var c in Crews.Shared)
                 if (Crews.Alive(c) && c.IsSpawned && !c.IsOwner) Count(Rest.PoseOf(c.RestCode), c.Feet, c.Deck != null ? c.Deck.GetComponentInParent<Boat>() : null);
-        var sky = Sky.Instance;
+        var sky = theSky;
         var village = Village.Instance;
         int seed = Islands.Instance != null ? Islands.Instance.seed : 1;
-        float shift = sky != null ? sky.HourShift : 0f;
+        float shift = sky.Here ? sky.HourShift : 0f;
         var pace = Pace.Settings;
         double world = GameClock.World;
         float dt = GameClock.Step;
@@ -146,20 +150,20 @@ public class Hurrying : MonoBehaviour
         double extra = to - world;
         if (extra > 0.0) GameClock.MoveAhead(extra);
         if (passing.Passing && !passingWas)
-            Debug.Log(string.Format(CultureInfo.InvariantCulture, "PASSING the world's time runs on, {0} of {1} resting, {2} in bed, at {3:0.00} h", resting, players, inBed, sky != null ? sky.hour : -1f));
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "PASSING the world's time runs on, {0} of {1} resting, {2} in bed, at {3:0.00} h", resting, players, inBed, sky.Here ? sky.Hour : -1f));
         if (!passing.Passing && passingWas)
         {
             PassingStopped = passing.Stopped;
             PassingStoppedWhen = GameClock.World;
-            Debug.Log(string.Format(CultureInfo.InvariantCulture, "PASSING stopped: {0} at {1:0.00} h, the world's clock {2:0.0} s", passing.Stopped, sky != null ? sky.hour : -1f, GameClock.World));
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "PASSING stopped: {0} at {1:0.00} h, the world's clock {2:0.0} s", passing.Stopped, sky.Here ? sky.Hour : -1f, GameClock.World));
         }
         passingWas = passing.Passing;
     }
 
     Hurry.Why Why(Boat boat)
     {
-        var sky = Sky.Instance;
-        if (sky != null && sky.GustComing > 0f) return Hurry.Why.Warning;
+        var sky = theSky;
+        if (sky.Here && sky.GustComing > 0f) return Hurry.Why.Warning;
         if (Signs(boat) == Hurry.Why.Storm) return Hurry.Why.Storm;
         if (boat.Aground || GameClock.Time - boat.StruckAt < 2f) return Hurry.Why.Touched;
         if (Hurry.Tipped(Vector3.Angle(boat.transform.up, Vector3.up), boat.design.awash)) return Hurry.Why.Tipped;
@@ -179,22 +183,22 @@ public class Hurrying : MonoBehaviour
     {
         var boat = me.boat;
         bool hurried = boat != null && GameClock.Multiplier > 1f && Rest.Seated(me.Pose);
-        var sky = Sky.Instance;
-        var sea = Sea.Instance;
+        var sky = theSky;
+        var sea = theSea;
         if (!hurried) windRead = false;
-        if (hurried && sea != null && (!windRead || GameClock.World >= nextWind))
+        if (hurried && sea.Here && (!windRead || GameClock.World >= nextWind))
         {
             windRead = true;
             nextWind = Hurry.NextLook(GameClock.World, WindEvery);
-            windLevel = sea.weather.windStrength;
-            var toward = sea.weather.windToward;
+            windLevel = sea.Weather.windStrength;
+            var toward = sea.Weather.windToward;
             windFrom = Mathf.Repeat(Mathf.Atan2(-toward.x, -toward.y) * Mathf.Rad2Deg, 360f);
         }
         bool sign = hurried && Signs(boat) == Hurry.Why.Sign;
         float levelWas = hurry.LevelTold, fromWas = hurry.FromTold;
-        var told = hurry.Tell(hurried, sign, windLevel, windFrom, sky != null ? sky.hour : 0f);
+        var told = hurry.Tell(hurried, sign, windLevel, windFrom, sky.Here ? sky.Hour : 0f);
         if (told == Hurry.Why.None) return;
-        SaidKind = HurryLines.KindOf(told, sky != null ? sky.hour : 0f, levelWas, fromWas, windLevel, windFrom);
+        SaidKind = HurryLines.KindOf(told, sky.Here ? sky.Hour : 0f, levelWas, fromWas, windLevel, windFrom);
         SaidLine = HurryLines.Say(Islands.Instance != null ? Islands.Instance.seed : 1, SaidKind, GameClock.World);
         saidLeft = HurryLines.SaidFor;
         Debug.Log(Said("HURRY said by a crew mate: \"" + SaidLine + "\" (" + SaidKind + ")", boat));
@@ -263,7 +267,7 @@ public class Hurrying : MonoBehaviour
     {
         if (!GameClock.Reached(nextLook)) return signsNear;
         nextLook = GameClock.Next(LooksEvery);
-        var sky = Sky.Instance;
+        var sky = theSky;
         var islands = Islands.Instance;
         int seed = islands != null ? islands.seed : 1;
         var at = new Vector2(boat.transform.position.x, boat.transform.position.z);
@@ -273,7 +277,7 @@ public class Hurrying : MonoBehaviour
         {
             float lead = Mathf.Min(kind.Lead(pace), LooksFurthest);
             if (lead <= 0f) continue;
-            if (double.IsNaN(WeatherKinds.Next(kind, seed, at, GameClock.World, 0f, pace, lead, LooksStep, sky != null ? sky.HourShift : 0f))) continue;
+            if (double.IsNaN(WeatherKinds.Next(kind, seed, at, GameClock.World, 0f, pace, lead, LooksStep, sky.Here ? sky.HourShift : 0f))) continue;
             if (kind == Storms.Weather) return signsNear = Hurry.Why.Storm;
             signsNear = Hurry.Why.Sign;
         }
@@ -304,7 +308,7 @@ public class Hurrying : MonoBehaviour
     static string Said(string what, Boat boat)
     {
         var p = boat != null ? boat.transform.position : Vector3.zero;
-        var sky = Sky.Instance;
-        return string.Format(CultureInfo.InvariantCulture, "{0} at ({1:0}, {2:0}), the world's clock {3:0.0} s, {4:00.00} h", what, p.x, p.z, GameClock.World, sky != null ? sky.hour : -1f);
+        var sky = SkyInScene.Handed;
+        return string.Format(CultureInfo.InvariantCulture, "{0} at ({1:0}, {2:0}), the world's clock {3:0.0} s, {4:00.00} h", what, p.x, p.z, GameClock.World, sky.Here ? sky.Hour : -1f);
     }
 }

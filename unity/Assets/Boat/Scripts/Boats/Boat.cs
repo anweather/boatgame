@@ -14,6 +14,10 @@ using UnityEngine;
 [RequireComponent(typeof(Hull))]
 public class Boat : MonoBehaviour, ILandBoat
 {
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public BoatDesign design = BoatDesign.Canoe;
     public Material hullMaterial, sailMaterial, trimMaterial, ropeMaterial, waterMaterial, maskMaterial;
     public Material belowDeckWaterMaterial;
@@ -140,7 +144,7 @@ public class Boat : MonoBehaviour, ILandBoat
         return cam == null || (cam.transform.position - restAt).sqrMagnitude < RidesNear * RidesNear;
     }
 
-    void Ride(Sea sea)
+    void Ride(ISea sea)
     {
         bool seen = RideSeen();
         if (!seen && ++rideSkipped < FarRidesEvery)
@@ -308,17 +312,17 @@ public class Boat : MonoBehaviour, ILandBoat
 
     Vector3 WindAt(Vector3 at)
     {
-        var sea = Sea.Instance;
-        var sky = Sky.Instance;
-        if (sea == null) return Vector3.zero;
+        var sea = theSea;
+        var sky = theSky;
+        if (!sea.Here) return Vector3.zero;
         var xz = new Vector2(at.x, at.z);
-        if (sky == null || !sky.driveSea || !Application.isPlaying || (xz - sky.PlaceHere).sqrMagnitude < PennantOwnWindPast * PennantOwnWindPast) return sea.WindAt(at);
+        if (!sky.Here || !sky.DrivesSea || !Application.isPlaying || (xz - sky.PlaceHere).sqrMagnitude < PennantOwnWindPast * PennantOwnWindPast) return sea.WindAt(at);
         double now = GameClock.World;
         if (now - windHereAt >= PennantWindEvery || now < windHereAt)
         {
             windHereAt = now;
-            var m = WeatherAhead.At(sky.seed, xz, now, Pace.Settings, sky.HourShift, sky.latitude, windSystems);
-            windHere = WeatherHere.Breeze(WeatherHere.Felt(sea.weather, m.wind, m.local, m.still, sky.seed, m.weather, Pace.Settings), now, sky.FirstBreezeNow).Wind;
+            var m = WeatherAhead.At(sky.Seed, xz, now, Pace.Settings, sky.HourShift, sky.Latitude, windSystems);
+            windHere = WeatherHere.Breeze(WeatherHere.Felt(sea.Weather, m.wind, m.local, m.still, sky.Seed, m.weather, Pace.Settings), now, sky.FirstBreezeNow).Wind;
         }
         return windHere * sea.Gust(at);
     }
@@ -423,16 +427,16 @@ public class Boat : MonoBehaviour, ILandBoat
     void SeaHeights(Vector3[] at, int n, float[] into)
     {
         if (seaFlow == null || seaFlow.Length < n) seaFlow = new Vector3[n];
-        Sea.Instance.SampleMany(at, n, into, seaFlow);
+        theSea.SampleMany(at, n, into, seaFlow);
     }
 
     void Awake()
     {
         Body = GetComponent<Rigidbody>();
         forces = new UnityBody(Body, transform);
-        seaHeightAt = at => Sea.Instance.HeightAt(at);
+        seaHeightAt = at => theSea.HeightAt(at);
         bedAt = xz => islands != null ? islands.HeightAt(xz) : -1000f;
-        windAt = at => Sea.Instance.WindAt(at);
+        windAt = at => theSea.WindAt(at);
         Hull = GetComponent<Hull>();
         Build();
         // Put in the water a little high, so it settles down onto its waterline rather than up to it.
@@ -512,8 +516,8 @@ public class Boat : MonoBehaviour, ILandBoat
     void FixedUpdate()
     {
         using var cost = Cost.Of("Boat.FixedUpdate");
-        var sea = Sea.Instance;
-        if (sea == null) return;
+        var sea = theSea;
+        if (!sea.Here) return;
         float dt = GameClock.PhysicsStep;
         if (Stowed)
         {
@@ -625,22 +629,22 @@ public class Boat : MonoBehaviour, ILandBoat
         }
     }
 
-    public Vector3 Floating(Sea sea, Vector3 at)
+    public Vector3 Floating(ISeaLevel sea, Vector3 at)
     {
-        if (sea != null && LashedTo == null && Hull.Water.Loaded) at.y = sea.HeightAt(at) + Hull.Water.Afloat(Body.mass);
+        if (sea.Here && LashedTo == null && Hull.Water.Loaded) at.y = sea.HeightAt(at) + Hull.Water.Afloat(Body.mass);
         return at;
     }
 
-    public Quaternion Level(Sea sea, Vector3 at, Quaternion turned)
+    public Quaternion Level(ISeaLevel sea, Vector3 at, Quaternion turned)
     {
-        if (sea == null) return turned;
+        if (!sea.Here) return turned;
         Vector3 ahead = turned * Vector3.forward * design.length, beside = turned * Vector3.right * design.beam;
         var along = ahead + Vector3.up * (sea.HeightAt(at + ahead * 0.5f) - sea.HeightAt(at - ahead * 0.5f));
         var across = beside + Vector3.up * (sea.HeightAt(at + beside * 0.5f) - sea.HeightAt(at - beside * 0.5f));
         return Quaternion.LookRotation(along, Vector3.Cross(along, across));
     }
 
-    void LayOnSea(Sea sea)
+    void LayOnSea(ISea sea)
     {
         laid = true;
         if (LashedTo != null || !Hull.Water.Loaded) return;
@@ -2010,7 +2014,7 @@ public class Boat : MonoBehaviour, ILandBoat
         if (remote) Pegged = on;
     }
 
-    void HoldPeg(Sea sea)
+    void HoldPeg(ISea sea)
     {
         foreach (var c in Crew)
             if (c.HasTiller)
@@ -2022,7 +2026,7 @@ public class Boat : MonoBehaviour, ILandBoat
         {
             pegLookAt = GameClock.Time + PegPlan.CheckEvery;
             var at = transform.position;
-            if (PegPlan.LandNear(new Vector2(at.x, at.z), bedAt, sea.level))
+            if (PegPlan.LandNear(new Vector2(at.x, at.z), bedAt, sea.Level))
             {
                 Peg(false, PegPlan.Land);
                 return;

@@ -6,6 +6,8 @@ using UnityEngine;
 // A stay at a great city in the sailing world, saved and loaded there (C75, a measurer; tools/measure/city/stay.mjs): with -sail-in-save the sail-in measure (CityVisit) makes the boat fast at the quay by the painter as a player does at the village's dock (Moor: the boat laid along the quay only so far that her bow comes within the painter's easy reach of the nearest quay post when it is out of it, as a helmsman brings her in, C81; the painter taken, the post looked at, let go), steps ashore, walks the city's way from the quay to the market (CityNetwork.Route), saves (PauseMenu.SaveNow) and writes where the boat, its tie and the player were (<folder>/saved.txt); a game started with -sail-in-loaded <folder> loads that save once its start is ready, waits for the city to be laid round the saved place (PauseMenu.AtTheCity) and says how far the boat and the player are from where they were saved, the boat's tie, and again after LoadedSettle seconds (CITY STAY lines), pictures it and quits.
 public class CityStay : MonoBehaviour
 {
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public const string SaveFlag = "-sail-in-save", LoadedFlag = "-sail-in-loaded", LoadAfterFlag = "-sail-in-load-after", SavedFile = "saved.txt";
     public const float SlidWithin = 1.5f, MarketWithin = 12f, WalkFor = 240f, LoadedSettle = 10f, ReadyWithin = 120f, CityWithin = 180f;
 
@@ -82,7 +84,7 @@ public class CityStay : MonoBehaviour
         var dir = (qt - qf).normalized;
         var standing = new Vector2(from.x - c.Centre.x, from.z - c.Centre.y);
         var onLine = qf + dir * Mathf.Clamp(Vector2.Dot(standing - qf, dir), 0f, (qt - qf).magnitude);
-        float deck = CityPaving.QuayDeck(Sea.Instance != null ? Sea.Instance.level : 0f);
+        float deck = CityPaving.QuayDeck(SeaInScene.Handed.Level);
         way.Add(c.World(new Vector3(onLine.x, deck, onLine.y)));
         way.Add(c.World(new Vector3(qf.x, Mathf.Max(deck, c.GroundLocal(qf)), qf.y)));
         foreach (var r in route)

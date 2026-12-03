@@ -7,6 +7,8 @@ using UnityEngine;
 // A storm met at the village in a build (B71; -storm-village <file> [lead s] [after s], tools/measure/weather/storm-hitch.mjs): as pace.mjs village does in the Editor, the raft tied at the dock and the weather's start set so the village's first storm of a new world (the home waters as stormy as anywhere) comes overhead lead seconds on; then, Settle seconds on (the weather's tables made again for the new start, a tool's own hitch), every frame's length until after seconds past it, at the game's own pace. Writes each frame over 16.6 ms (when, from the storm overhead; its length; gc when the collector ran in it; the dearest of our parts in it, the frame's phases as FramePhases has them), when each sign first came, and the slowest frame from the first sign to the end, then quits. With -storm-deed it presses the Debug page's "a storm in 10 minutes" at the dock instead (WorldDeeds, T94) and writes what the press and the frames for Settle seconds after it took.
 public class StormArrival : MonoBehaviour
 {
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
     public const float LongFrameMs = 16.6f, Settle = 15f;
 
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
@@ -40,7 +42,7 @@ public class StormArrival : MonoBehaviour
         Application.runInBackground = true;
         var sb = new StringBuilder();
         float from = GameClock.Time;
-        while ((Castaway.Instance == null || !Castaway.Instance.CanSkip || Sailor.Mine == null || Village.Instance == null || Sky.Instance == null) && GameClock.Time - from < 120f) yield return null;
+        while ((Castaway.Instance == null || !Castaway.Instance.CanSkip || Sailor.Mine == null || Village.Instance == null || !theSky.Here) && GameClock.Time - from < 120f) yield return null;
         yield return Wait(4f);
         Castaway.Instance.SkipToVillage();
         yield return Wait(3f);
@@ -91,7 +93,7 @@ public class StormArrival : MonoBehaviour
             bool collected = gcNow != gc;
             gc = gcNow;
             string dearest = Cost.DearestSince(ref since, 3, 1.0, ms > LongFrameMs);
-            var h = Sky.Instance.Here;
+            var h = theSky.WeatherHere;
             Sign(signs, 0, h.cirrus >= 0.4f, now);
             Sign(signs, 1, h.high >= 0.4f, now);
             Sign(signs, 2, h.mid >= 0.4f, now);

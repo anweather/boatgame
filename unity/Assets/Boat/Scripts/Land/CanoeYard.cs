@@ -3,6 +3,8 @@ using UnityEngine;
 // The village builds the canoe (B153): a yard of two trestles on the dry sand beside the village's dock (CanoeBuild.Yard). On the keeper of the loose things it takes the timber logs landed at the village and the lumps of resin let go on its shore, two and five, and marks when the last of each came in; every machine shows the step the clock has reached from those (CanoeBuild.At): the logs waiting on the trestles, a log hollowing, a hull taking shape, sealed dark, and then gone from the trestles and the village canoe afloat off the yard, the crew's to sail. CANOE lines in the log.
 public class CanoeYard : MonoBehaviour
 {
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public static CanoeYard Instance { get; private set; }
 
     public const string CanoeName = "Village canoe";
@@ -144,8 +146,8 @@ public class CanoeYard : MonoBehaviour
     void Take()
     {
         var things = LooseThings.Instance;
-        var sea = Sea.Instance;
-        if (things == null || sea == null) return;
+        var sea = theSea;
+        if (things == null || !sea.Here) return;
         for (int i = things.All.Count - 1; i >= 0; i--)
         {
             var x = things.All[i];
@@ -194,10 +196,10 @@ public class CanoeYard : MonoBehaviour
         }
         if (!canoe.Stowed) return;
         canoe.Stow(false);
-        var sea = Sea.Instance;
-        var at = sea != null ? canoe.Floating(sea, Water) : Water;
+        var sea = theSea;
+        var at = sea.Here ? canoe.Floating(sea, Water) : Water;
         var turn = Quaternion.LookRotation(Way, Vector3.up);
-        if (sea != null) turn = canoe.Level(sea, at, turn);
+        if (sea.Here) turn = canoe.Level(sea, at, turn);
         canoe.Body.position = at;
         canoe.Body.rotation = turn;
         canoe.transform.SetPositionAndRotation(at, turn);

@@ -14,6 +14,10 @@ using UnityEngine;
 // (F50: VillageStandIns, VillageLevels), the block laid by the same calls; its glow and smoke are drawn as they were.
 public class Village : MonoBehaviour
 {
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public Material thatch, wall, wood, bark, stone, earth;
     public Shader flame, smoke;
     public int seed = 1;
@@ -642,9 +646,9 @@ public class Village : MonoBehaviour
         r.sharedMaterial = smokeMaterial;
         r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         r.sortMode = ParticleSystemSortMode.Distance;
-        if (Sea.Instance != null)
+        if (theSea.Here)
         {
-            var wind = Vector3.ClampMagnitude(Sea.Instance.WindAt(at) * 0.3f, 3.2f);
+            var wind = Vector3.ClampMagnitude(theSea.WindAt(at) * 0.3f, 3.2f);
             var rise = new AnimationCurve(new Keyframe(0f, 0.15f), new Keyframe(0.35f, 0.8f), new Keyframe(1f, 1f));
             carried.x = new ParticleSystem.MinMaxCurve(wind.x, rise);
             carried.y = new ParticleSystem.MinMaxCurve(0f, rise);
@@ -659,10 +663,10 @@ public class Village : MonoBehaviour
     {
         using var cost = Cost.Of("Village.Update");
         if (fires.Count == 0) return;
-        if (smokes != null && Sea.Instance != null)
+        if (smokes != null && theSea.Here)
         {
             // It leans with the wind, more the higher it has risen.
-            var wind = Vector3.ClampMagnitude(Sea.Instance.WindAt(Fire) * 0.3f, 3.2f);
+            var wind = Vector3.ClampMagnitude(theSea.WindAt(Fire) * 0.3f, 3.2f);
             var carried = smokes.velocityOverLifetime;
             var rise = smokeRise ??= new AnimationCurve(new Keyframe(0f, 0.15f), new Keyframe(0.35f, 0.8f), new Keyframe(1f, 1f));
             carried.x = new ParticleSystem.MinMaxCurve(wind.x, rise);
@@ -670,7 +674,7 @@ public class Village : MonoBehaviour
             carried.z = new ParticleSystem.MinMaxCurve(wind.z, rise);
         }
         // Lit from dusk to dawn, by the hour everyone shares.
-        float hour = Sky.Instance != null ? Sky.Instance.hour : 12f;
+        float hour = theSky.Here ? theSky.Hour : 12f;
         bool lit = hour < 6.4f || hour > 17.6f;
         Lit = lit;
         float t = (float)(GameClock.Now % 1000.0);
@@ -696,7 +700,7 @@ public class Village : MonoBehaviour
         }
         Nearest(cam != null ? cam.transform.position : Fire, hour);
         Shader.SetGlobalVectorArray(FireAtId, fireAt);
-        var sky = Sky.Instance;
+        var sky = theSky.InScene;
         if (glow != null && cam != null)
         {
             float far = (cam.transform.position - Fire).magnitude;

@@ -14,6 +14,8 @@ using UnityEngine;
 [ExecuteAlways]
 public class SmallWaves : MonoBehaviour
 {
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public static SmallWaves InEditor { get; private set; }
 
     public ComputeShader compute;
@@ -103,7 +105,7 @@ public class SmallWaves : MonoBehaviour
 
     public void Work()
     {
-        var sea = Sea.Instance;
+        var sea = theSea.InScene;
         if (sea == null || ping == null) return;
         var wind = sea.weather.Wind;
         var toward = new Vector2(wind.x, wind.z);

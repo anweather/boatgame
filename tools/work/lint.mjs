@@ -11,6 +11,7 @@ import { blanked } from './rules/csharp.mjs';
 import { reachFindings } from './rules/modules.mjs';
 import { sealedFindings, cutFindings } from './rules/assemblies.mjs';
 import { folderFindings } from './rules/modulefolders.mjs';
+import { handedFindings } from './rules/handed.mjs';
 import { check as chemistryFindings, piece as chemistryPiece } from '../make/chemistry.mjs';
 
 export { blanked };
@@ -37,6 +38,8 @@ Rules:
                declared from something that touches Unity (new MaterialPropertyBlock(), new Material(...),
                Shader.Find, Resources.Load, a Find, Camera.main ...): Unity runs such an initializer as it deserializes
                the component, and it leaves every other field empty (B209); set it in Awake or OnEnable
+  handed       Sea.Instance and Sky.Instance named only in their roots, Scripts/Sea/SeaInScene.cs and Scripts/Sky/SkyInScene.cs,
+               which hand them to what uses them (tools/work/rules/handed.mjs, R27); an error on any line, old or new
   module       a reference from one module to another that tools/work/modules.txt does not allow (R01, D22) and that is not
                among the old ones in tools/work/modules-known.txt, or an old one used more times than its line there holds (R20):
                an error wherever it is; one used fewer times is a note; the old ones' count is printed
@@ -275,6 +278,9 @@ function main() {
   const folders = folderFindings({ paths: everyPath, texts, mapText: readFileSync(join(root, 'tools', 'work', 'modules.txt'), 'utf8'), testsText, cut: cut.cut });
   errors.push(...folders.errors);
   console.log(`the modules' own folders (tools/work/rules/modulefolders.mjs, R25): ${folders.counts.claude} of ${folders.modules} with a CLAUDE.md, ${folders.counts.shaders} shaders, ${folders.counts.tests} core tests, ${folders.counts.parts} scene parts and ${folders.counts.unityTests} Unity tests inside them (R26), ${folders.counts.editorTests} Unity tests left in Editor/Tests/ (they name the rest of the game or the Editor); ${folders.errors.length} outside`);
+  const handed = handedFindings([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/')));
+  errors.push(...handed.errors);
+  console.log(`the sea and the sky handed (tools/work/rules/handed.mjs, R27): Sea.Instance and Sky.Instance ${handed.inRoots} times in their roots, ${handed.errors.length} outside`);
   const vendored = chemistryFindings(root);
   errors.push(...vendored);
   console.log(`the chemistry piece (${chemistryPiece}): ${vendored.length ? `${vendored.length} problems` : 'as synced'}`);

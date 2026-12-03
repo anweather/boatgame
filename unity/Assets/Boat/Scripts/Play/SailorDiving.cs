@@ -2,9 +2,9 @@ using UnityEngine;
 
 public partial class Sailor
 {
-    bool Dive(Sea sea, float dt)
+    bool Dive(ISea sea, float dt)
     {
-        float water = sea != null ? sea.HeightAt(at) : -1000f;
+        float water = sea.Here ? sea.HeightAt(at) : -1000f;
         float eye = at.y + standHeight;
         if (!diveWet)
         {
@@ -52,7 +52,7 @@ public partial class Sailor
         {
             if (s.boat != null || !s.Diving) return false;
             s.OffBoat();
-            return s.Dive(Sea.Instance, GameClock.StepAtMost(0.05f));
+            return s.Dive(s.theSea, GameClock.StepAtMost(0.05f));
         }
     }
 }

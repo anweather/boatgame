@@ -9,6 +9,10 @@ using UnityEngine;
 // the glossary's (docs/design/GLOSSARY.md).
 public class HelmHud : MonoBehaviour
 {
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public Helm helm;
     [Tooltip("The debug panel: shut until F2 opens it (the game itself shows nothing but the ring).")]
     public bool show = false, showKeys = true;
@@ -42,7 +46,7 @@ public class HelmHud : MonoBehaviour
             string name = GameClock.WallNow.ToString("yyyyMMdd-HHmmss");
             ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(NotesFolder, name + ".png"));
             var s = Sailor.Mine;
-            var sea = Sea.Instance;
+            var sea = theSea.InScene;
             var cam = Camera.main;
             var cast = Castaway.Instance;
             var inv = System.Globalization.CultureInfo.InvariantCulture;
@@ -50,7 +54,7 @@ public class HelmHud : MonoBehaviour
                 : s.HangingOn != null ? "hanging on to the " + s.HangingOn.design.name : s.Diving ? "diving" : s.Swimming ? (s.Under > 0.05f ? "under water " + s.Under.ToString("0.0", inv) + " m" : "swimming") : s.InAir ? "in the air" : "on the ground";
             string holding = s == null ? "" : string.Join(" / ", System.Array.ConvertAll(s.Holding, h => h != null ? h.Label : "empty")) + (s.Carrying == 1 ? ", carrying a log" : s.Carrying == 2 ? ", carrying the mast" : "") + (s.Laden[0] || s.Laden[1] ? ", flax in " + (s.Laden[0] && s.Laden[1] ? "both hands" : s.Laden[0] ? "the left hand" : "the right hand") : "");
             string line = string.Format(inv, "{0} | build {1} | clock {2:0} s, hour {3:0.0}, time x{4:0} | at ({5:0.0}, {6:0.0}, {7:0.0}) looking yaw {8:0} pitch {9:0} | {10} | hands: {11} | wind {12:0.0} m/s strength {13:0.0}, waves {14:0.0} m | {15} | {16:0} fps",
-                name, Application.version, GameClock.World, Sky.Instance != null ? Sky.Instance.hour : 0f, GameClock.Speed,
+                name, Application.version, GameClock.World, theSky.Here ? theSky.Hour : 0f, GameClock.Speed,
                 cam != null ? cam.transform.position.x : 0f, cam != null ? cam.transform.position.y : 0f, cam != null ? cam.transform.position.z : 0f,
                 cam != null ? cam.transform.eulerAngles.y : 0f, cam != null ? Mathf.DeltaAngle(0f, cam.transform.eulerAngles.x) : 0f,
                 doing, holding, sea != null ? sea.weather.WindSpeed : 0f, sea != null ? sea.weather.windStrength : 0f, sea != null ? sea.Waves.SignificantHeight : 0f,
@@ -69,7 +73,7 @@ public class HelmHud : MonoBehaviour
     {
         using var cost = Cost.Of("HelmHud.OnGUI");
         var boat = helm != null ? helm.Boat : null;
-        var sea = Sea.Instance;
+        var sea = theSea.InScene;
         if (boat == null || sea == null || boat.Sail == null) return;
         style ??= new GUIStyle(GUI.skin.label) { fontSize = 12, richText = true, wordWrap = true };
         // (Wrecked, and the island not yet under your feet: dark until it is.)
@@ -113,7 +117,7 @@ public class HelmHud : MonoBehaviour
             $"Wind {sea.weather.Name} ({sea.weather.WindSpeed:0} m/s, now {sea.WindAt(boat.transform.position).magnitude:0}), {offWind:0}° off the bow: <b>{point}</b>\n" +
             $"Sail {set}, sheet {sail.sheet:0}°, boom {sail.Boom:0}°, {trim}{(helm.autoTrim && !helm.aboard ? "  [auto-trim]" : "")}\n" +
             $"Heel {heel:0}°   leeway {leeway:0}°   oars {boat.Oars.port:0.0} / {boat.Oars.starboard:0.0}   rudder {boat.Rudder.angle:0}°\n" +
-            $"Sea {sea.Waves.SignificantHeight:0.0} m   wetted {boat.Hull.WettedArea:0.0} m²   {(Sky.Instance != null ? $"{(int)Sky.Instance.hour:00}:{(int)(Sky.Instance.hour % 1f * 60f):00}  " : "")}sky: {(Sky.Instance != null ? Sky.Instance.Summary + (Sky.Instance.driveSea ? "" : " (wind by hand)") : "-")}\n" +
+            $"Sea {sea.Waves.SignificantHeight:0.0} m   wetted {boat.Hull.WettedArea:0.0} m²   {(theSky.Here ? $"{(int)theSky.InScene.hour:00}:{(int)(theSky.InScene.hour % 1f * 60f):00}  " : "")}sky: {(theSky.Here ? theSky.InScene.Summary + (theSky.InScene.driveSea ? "" : " (wind by hand)") : "-")}\n" +
             Water(boat.Bilge);
         // The birds in sight: a sign of land, and of which way it lies (D14).
         if (Birds.Instance != null) text += $"\nBirds: {Birds.Instance.Seen()}";
@@ -253,8 +257,8 @@ public class HelmHud : MonoBehaviour
             return;
         }
         var cam = Camera.main;
-        if (cam != null && Sky.Instance != null && GUI.Button(new Rect(x, y, 104, 20), "storm in 10 min"))
-            WeatherAhead.StormIn(Sky.Instance.seed, new Vector2(cam.transform.position.x, cam.transform.position.z), 600f);
+        if (cam != null && theSky.Here && GUI.Button(new Rect(x, y, 104, 20), "storm in 10 min"))
+            WeatherAhead.StormIn(theSky.Seed, new Vector2(cam.transform.position.x, cam.transform.position.z), 600f);
         if (GUI.Button(new Rect(x + 108, y, 58, 20), "defaults")) Pace.Use(PaceSettings.Default);
         if (GUI.Button(new Rect(x + 170, y, 40, 20), "keep")) Pace.Keep();
     }

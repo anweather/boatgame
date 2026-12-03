@@ -7,6 +7,10 @@ using UnityEngine;
 // The hurried passage measured in a build (C72, a measurer; tools/measure/play/passage.mjs): a game started with the island maker's islands on, aboard, and -passage <folder> jumps the raft (or with -passage-ship the ship, boarded first) off the village's dock head heading for the great city nearest home, its sail set, the player sitting, and sails it there by the Autopilot (its sheet trimmed; its heading at the city's quay's end, or Beat degrees off the wind on the nearer tack when that is to windward; kept off the land by PassageHelm (B365): the other tack when this one runs at land within its look, held TackHeld, else the nearest heading clear of it, looked again every LookEvery; its sails reefed to ReefedTo when the mast's strain passes ReefStrain or it heels past ReefHeel (a hull with sides ReefHeelHull: the ship rolls past 14 degrees in a light sea), as a crew would, and shaken out after ShakeOutAfter of the game's time easy), standing and sitting again as a crew would once a hurry's stop has passed, or once it has held them HeldLongest of real time (water aboard that does not go down); each SaysEvery of real time a PASSAGE line (the real and world minutes, the metres left, the multiplier and its top, the land nearest, the frames a second and the world's seconds a real second), and at the end the real minutes to within Arrived of the quay's end, the world minutes at each top, the stops by their causes and what was told. -passage-rate instead jumps RateOut metres toward the city and measures the world's speed there for RateFor real seconds plain and then hurried at its top (the world's and the physics' seconds a real second, the frames, each frame's step, the boat's way through the water and its largest step against its way), and -passage-film there films FilmFor real seconds hurried, the world moved to FilmLead of the world's time before an ordinary weather's first signs, so one is told and passes (<folder>/film/*.jpg and film.wav). -passage-frames <n> holds the game to n frames a second. Each step a PASSAGE line; then the game quits.
 public class CityPassage : MonoBehaviour
 {
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public const string Flag = "-passage", ShipFlag = "-passage-ship", RateFlag = "-passage-rate", FilmFlag = "-passage-film", FramesFlag = "-passage-frames";
     public const float StartOff = 250f, Arrived = 300f, QuayOff = 60f, SaysEvery = 60f, LongestReal = 200f * 60f, SitAgainAfter = 3f, Beat = 52f, BeatShip = 60f, TackPast = 12f, LookEvery = 1f, TackHeld = 600f, DriftMost = 35f;
     public const float RateOut = 9000f, RateFor = 60f, PlainFor = 30f, FilmFor = 120f, FilmLead = 400f, FilmEvery = 1f / 15f, FilmAside = 40f, FilmAstern = 25f;
@@ -43,7 +47,7 @@ public class CityPassage : MonoBehaviour
     {
         Directory.CreateDirectory(folder);
         float wait = GameClock.Time + 90f;
-        while (GameClock.Time < wait && (Sailor.Mine == null || Castaway.Instance == null || Islands.Instance == null || Village.Instance == null || Hurrying.Instance == null || Sea.Instance == null)) yield return null;
+        while (GameClock.Time < wait && (Sailor.Mine == null || Castaway.Instance == null || Islands.Instance == null || Village.Instance == null || Hurrying.Instance == null || !theSea.Here)) yield return null;
         var cast = Castaway.Instance;
         var made = IslandPlan.Source as MadeIslands;
         if (cast == null || made == null || Hurrying.Instance == null)
@@ -87,7 +91,7 @@ public class CityPassage : MonoBehaviour
             Quit();
             yield break;
         }
-        Say(F("{0} jumped to ({1:0}, {2:0}), the world's clock {3:0.0} s, {4:00.00} h; the city of {5} at ({6:0}, {7:0}), {8:0.00} km off; {9} frames a second asked", boat.design.name, boat.transform.position.x, boat.transform.position.z, GameClock.World, Sky.Instance != null ? Sky.Instance.hour : -1f, theme, centre.x, centre.z, toCity.magnitude / 1000f, Application.targetFrameRate));
+        Say(F("{0} jumped to ({1:0}, {2:0}), the world's clock {3:0.0} s, {4:00.00} h; the city of {5} at ({6:0}, {7:0}), {8:0.00} km off; {9} frames a second asked", boat.design.name, boat.transform.position.x, boat.transform.position.z, GameClock.World, theSky.Here ? theSky.Hour : -1f, theme, centre.x, centre.z, toCity.magnitude / 1000f, Application.targetFrameRate));
         var pilot = boat.GetComponent<Autopilot>() ?? boat.gameObject.AddComponent<Autopilot>();
         pilot.steers = true;
         pilot.trim = true;
@@ -112,8 +116,8 @@ public class CityPassage : MonoBehaviour
 
     void Steer(Boat boat, Autopilot pilot, Vector3 to)
     {
-        var sea = Sea.Instance;
-        var w = sea.weather.Wind;
+        var sea = theSea;
+        var w = sea.Weather.Wind;
         var windFrom = -new Vector3(w.x, 0f, w.z).normalized;
         to.y = 0f;
         float off = Vector3.SignedAngle(windFrom, to.normalized, Vector3.up);
@@ -279,7 +283,7 @@ public class CityPassage : MonoBehaviour
                 nextSay += SaysEvery;
                 var v = boat.Body.linearVelocity;
                 Say(F("{0:0.0} real min, {1:0.0} world min: {2:0} m left, {3:0.00} m/s, {4:0.00} times (its top {5:0.00}, at most {6:0.00}), the land nearest {7:0} m, a boat under way {8:0} m, {9:00.00} h, {10:0.0} frames a second and {11:0.00} world seconds a real second over the last {12:0} s",
-                    real / 60f, ((float)GameClock.World - world0) / 60f, left, new Vector2(v.x, v.z).magnitude, m, h.Top, h.hurry.Most, h.LandNear, h.BoatNear, Sky.Instance != null ? Sky.Instance.hour : -1f,
+                    real / 60f, ((float)GameClock.World - world0) / 60f, left, new Vector2(v.x, v.z).magnitude, m, h.Top, h.hurry.Most, h.LandNear, h.BoatNear, theSky.Here ? theSky.Hour : -1f,
                     (frames - lastSayFrames) / Mathf.Max(1e-3f, real - lastSayReal), (GameClock.World - lastSayWorld) / Mathf.Max(1e-3f, real - lastSayReal), real - lastSayReal));
                 lastSayFrames = frames;
                 lastSayReal = real;
@@ -360,7 +364,7 @@ public class CityPassage : MonoBehaviour
         double now = GameClock.World, best = double.NaN;
         string kindName = "";
         var pace = Pace.Settings;
-        float shift = Sky.Instance != null ? Sky.Instance.HourShift : 0f;
+        float shift = theSky.Here ? theSky.HourShift : 0f;
         foreach (var kind in WeatherKinds.All)
         {
             if (kind == Storms.Weather) continue;
@@ -435,7 +439,7 @@ public class CityPassage : MonoBehaviour
                     System.Threading.Interlocked.Increment(ref written);
                 });
             });
-            rows.AppendLine(F("{0},{1:0.000},{2:0.0},{3:0.00},{4:0.00},{5:0.00},{6}", shot, t, GameClock.World, Sky.Instance != null ? Sky.Instance.hour : -1f, GameClock.Multiplier, h.Top, toldNow));
+            rows.AppendLine(F("{0},{1:0.000},{2:0.0},{3:0.00},{4:0.00},{5:0.00},{6}", shot, t, GameClock.World, theSky.Here ? theSky.Hour : -1f, GameClock.Multiplier, h.Top, toldNow));
             shot++;
         }
         float waitWritten = GameClock.RealSeconds + 20f;

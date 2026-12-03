@@ -10,7 +10,7 @@ using UnityEngine;
 public partial class Sky : MonoBehaviour, IAirMaker
 {
     /// <summary>The sky in the scene, if there is one.</summary>
-    public static Sky Instance { get; private set; }
+    internal static Sky Instance { get; private set; }
 
     public Material material;
 

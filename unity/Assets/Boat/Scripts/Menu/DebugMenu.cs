@@ -6,6 +6,10 @@ using UnityEngine;
 // with the stick and works with its buttons: the south button takes a row, left and right change its value.
 public static class DebugMenu
 {
+    static readonly ISky theSky = SkyInScene.Handed;
+
+    static readonly ISea theSea = SeaInScene.Handed;
+
     public sealed class Row
     {
         public string label;
@@ -40,15 +44,15 @@ public static class DebugMenu
         var me = Sailor.Mine;
         if (me != null) Add(me.Flying ? "Stop flying" : "Fly", () => me.Fly(!me.Flying), shuts: true);
         Add(Settings.ThirdPerson ? "First person" : "Third person", ThirdPersonToggled, shuts: true);
-        var sky = Sky.Instance;
-        if (sky != null)
+        var sky = theSky;
+        if (sky.Here)
             foreach (var (name, hour) in Hours)
             {
                 float to = hour;
                 Add("Time: " + name, () => WorldDeeds.Do(WorldDeeds.Deed.TimeTo, to, default), shuts: true);
             }
         var cam = Camera.main;
-        if (cam != null && sky != null)
+        if (cam != null && sky.Here)
         {
             Add("A storm in 10 minutes", () => WorldDeeds.Do(WorldDeeds.Deed.Storm, 0f, Here(cam)), shuts: true);
             Add("Send the storm on", () => WorldDeeds.Do(WorldDeeds.Deed.Calm, 0f, Here(cam)), shuts: true);
@@ -132,32 +136,32 @@ public static class DebugMenu
         Add(string.Format(inv, "Time x{0:0}{1}", GameClock.Speed, GameClock.SpeedHolder != null ? ", " + GameClock.SpeedHolder + "'s" : ""), GameClock.Faster, way => { if (way > 0) GameClock.Faster(); else TimeNormal(); });
         if (GameClock.SourceKind != GameClock.Kind.Host)
             Add(string.Format(inv, "Whole game x{0:0}", GameClock.Multiplier), GameClock.Quicker, way => { if (way > 0) GameClock.Quicker(); else GameClock.SetMultiplier(1f); });
-        var sky = Sky.Instance;
-        if (sky != null)
-            Add(string.Format(inv, "Hour {0:00}:{1:00}", (int)sky.hour, (int)(sky.hour % 1f * 60f)), null, way => sky.ShiftHour(way * 0.5f));
+        var sky = theSky;
+        if (sky.Here)
+            Add(string.Format(inv, "Hour {0:00}:{1:00}", (int)sky.Hour, (int)(sky.Hour % 1f * 60f)), null, way => sky.ShiftHour(way * 0.5f));
     }
 
     static void Wind()
     {
-        var sea = Sea.Instance;
-        var sky = Sky.Instance;
-        if (sea == null) return;
+        var sea = theSea;
+        var sky = theSky.InScene;
+        if (!sea.Here) return;
         bool byHand = sky != null && !sky.driveSea;
-        Add($"Wind strength {Mathf.Round(sea.weather.windStrength):0}" + (byHand ? " (by hand)" : ""), () => { if (sky != null) sky.driveSea = true; }, way =>
+        Add($"Wind strength {Mathf.Round(sea.Weather.windStrength):0}" + (byHand ? " (by hand)" : ""), () => { if (sky != null) sky.driveSea = true; }, way =>
         {
-            var w = sea.weather;
+            var w = sea.Weather;
             w.windStrength = Mathf.Clamp(Mathf.Round(w.windStrength) + way, 0f, SeaWeather.MaxStrength);
-            sea.weather = w;
+            sea.InScene.weather = w;
             if (sky != null) sky.driveSea = false;
         });
-        var to = sea.weather.windToward;
+        var to = sea.Weather.windToward;
         float from = Mathf.Repeat(Mathf.Atan2(-to.x, -to.y) * Mathf.Rad2Deg, 360f);
         Add($"Wind from {from:000}" + (byHand ? " (by hand)" : ""), () => { if (sky != null) sky.driveSea = true; }, way =>
         {
-            var w = sea.weather;
+            var w = sea.Weather;
             float a = Mathf.Atan2(w.windToward.y, w.windToward.x) - way * 15f * Mathf.Deg2Rad;
             w.windToward = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
-            sea.weather = w;
+            sea.InScene.weather = w;
             if (sky != null) sky.driveSea = false;
         });
     }
@@ -185,7 +189,7 @@ public static class DebugMenu
                 Pair(string.Format(inv, s.shown, p[s]), q => { q[setting] = setting.Down(q[setting]); return q; }, q => { q[setting] = setting.Up(q[setting]); return q; });
             }
         var cam = Camera.main;
-        if (cam != null && Sky.Instance != null)
+        if (cam != null && theSky.Here)
             Add("A storm in 10 min", () => WorldDeeds.Do(WorldDeeds.Deed.Storm, 0f, Here(cam)));
         Add("Pace: the defaults", () => Pace.Use(PaceSettings.Default));
         Add("Pace: keep it", Pace.Keep);

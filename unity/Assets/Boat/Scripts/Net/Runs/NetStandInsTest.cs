@@ -7,6 +7,8 @@ using UnityEngine;
 [DefaultExecutionOrder(32000)]
 public class NetStandInsTest : MonoBehaviour
 {
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public const string Flag = "-net-test-standins";
     public static readonly float[] Looks = { 400f, 1500f, 4000f };
     public const float LaysAt = 14f, Settled = 20f, Held = 4f, Kept = 1f, Tall = 30f, Keep = 0.5f;
@@ -67,7 +69,7 @@ public class NetStandInsTest : MonoBehaviour
         lookFrom = GameClock.Time;
         var p = ship.transform.position;
         var way = new Vector2(p.x - World.HomeCentre.x, p.z - World.HomeCentre.y).normalized;
-        float level = Sea.Instance != null ? Sea.Instance.level : 0f;
+        float level = theSea.Level;
         eye = new Vector3(p.x + way.x * Looks[which], level + 3f, p.z + way.y * Looks[which]);
         aim = p + Vector3.up * Tall * 0.3f;
         var helm = FindFirstObjectByType<Helm>();
@@ -106,7 +108,7 @@ public class NetStandInsTest : MonoBehaviour
         Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET STANDINS {0} metres={1:0} level={2} plain={3} block={4} blocksum={5:0.0} sails={6}", host ? "host" : "joiner", metres, level, s != null ? s.PlainTriangles : -1, s != null ? s.BlockTriangles : -1, s != null ? s.BlockSum : 0f, sails));
         var cam = Camera.main;
         var under = FindFirstObjectByType<Underwater>();
-        var sea = Sea.Instance;
-        Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET STANDINS SEEN {0} eye=({1:0.0},{2:0.0},{3:0.0}) off={4:0.0} sea={5:0.00} under={6} far={7} fov={8:0.00}", host ? "host" : "joiner", cam.transform.position.x, cam.transform.position.y, cam.transform.position.z, (cam.transform.position - ship.transform.position).magnitude, sea != null ? sea.HeightAt(cam.transform.position) : 0f, under != null && under.Showing, FarShapes.Instance != null ? FarShapes.Instance.DrawnThings : -1, cam.fieldOfView));
+        var sea = theSea;
+        Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET STANDINS SEEN {0} eye=({1:0.0},{2:0.0},{3:0.0}) off={4:0.0} sea={5:0.00} under={6} far={7} fov={8:0.00}", host ? "host" : "joiner", cam.transform.position.x, cam.transform.position.y, cam.transform.position.z, (cam.transform.position - ship.transform.position).magnitude, sea.Here ? sea.HeightAt(cam.transform.position) : 0f, under != null && under.Showing, FarShapes.Instance != null ? FarShapes.Instance.DrawnThings : -1, cam.fieldOfView));
     }
 }

@@ -10,7 +10,7 @@ public sealed class LightningTargets
     public readonly List<TallThing> Tall = new();
     readonly Dictionary<int, Boat> boats = new();
 
-    public static float SeaUnder(Vector3 at) => Sea.Instance != null ? Sea.Instance.HeightAt(at) : 0f;
+    public static float SeaUnder(Vector3 at) => SeaInScene.Handed.HeightAt(at);
 
     public static Vector3 HeadOf(Boat b, int mast) => b.transform.TransformPoint(MastLightning.Head(b.design, mast));
 

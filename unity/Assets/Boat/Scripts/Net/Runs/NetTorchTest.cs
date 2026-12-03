@@ -6,6 +6,8 @@ using UnityEngine;
 // A test of a torch with two players (B83; tools/make/net.mjs <folder> 120 local torch), on both copies (-net-test-torch; NetSession adds it). Once the joiner is in, the host moves the hour on to the night. The joiner takes the lit torch from the dock's post, carries it aboard the raft, lets it go over the side (out in the water), takes a spare from the rack by the fire, holds it to the fire (lit) and stands it in the ground. Then the host saves, puts that torch out and moves it, and loads. Twice a second of the shared clock each copy logs a NET TORCH line: every torch's state, place in a holder, flame and where it is.
 public class NetTorchTest : MonoBehaviour
 {
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void RegisterRun()
     {
@@ -68,12 +70,12 @@ public class NetTorchTest : MonoBehaviour
     void Host(Village village)
     {
         if (Net.ConnectedClientsIds.Count < 2 || GameClock.Time < stepAt) return;
-        var sky = Sky.Instance;
+        var sky = theSky;
         switch (hostStep)
         {
             case 0:
-                if (GameClock.Time < 12f || sky == null) return;
-                sky.ShiftHour(Mathf.Repeat(22f - sky.hour, 24f));
+                if (GameClock.Time < 12f || !sky.Here) return;
+                sky.ShiftHour(Mathf.Repeat(22f - sky.Hour, 24f));
                 HostNext(2f, "moves the hour on to the night");
                 break;
             case 1:
@@ -105,7 +107,7 @@ public class NetTorchTest : MonoBehaviour
         switch (step)
         {
             case 0:
-                if (GameClock.Time < 20f || !Torches.LitByTheVillage(Sky.Instance.hour)) return;
+                if (GameClock.Time < 20f || !Torches.LitByTheVillage(theSky.Hour)) return;
                 {
                     var t = Find(DockTorch);
                     var p = t.transform.position;

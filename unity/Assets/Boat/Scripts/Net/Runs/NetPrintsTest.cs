@@ -6,6 +6,8 @@ using UnityEngine;
 // A test of footprints seen by both players (B94; tools/make/net.mjs <folder> 80 local prints), on both copies (-net-test-prints; NetSession adds it). Both begin wrecked on the starting island. Once the joiner is in it is set on the sand above the waves' reach and walks along the beach for 14 s, then down into the wash and along it for 8 s, then stands still. Once a second of the shared clock each copy logs a NET PRINTS line: how many of the joiner's prints it has, how many the sea has taken, and their places; the tool holds the two against each other.
 public class NetPrintsTest : MonoBehaviour
 {
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void RegisterRun()
     {
@@ -69,8 +71,8 @@ public class NetPrintsTest : MonoBehaviour
 
     bool Along(Sailor s, float above)
     {
-        var sea = Sea.Instance;
-        if (sea == null) return false;
+        var sea = theSea;
+        if (!sea.Here) return false;
         var from = s.transform.position;
         Vector3 best = from;
         float nearest = float.MaxValue;
@@ -79,14 +81,14 @@ public class NetPrintsTest : MonoBehaviour
             {
                 float a = k * Mathf.PI * 2f / 72f;
                 var p = from + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * r;
-                if (Mathf.Abs(Ground(p) - sea.level - above) > 0.05f || Uphill(p).sqrMagnitude < 0.5f) continue;
+                if (Mathf.Abs(Ground(p) - sea.Level - above) > 0.05f || Uphill(p).sqrMagnitude < 0.5f) continue;
                 if (r < nearest) { nearest = r; best = p; }
             }
         if (nearest == float.MaxValue) return false;
         best.y = Ground(best);
         var up = Uphill(best);
         var along = new Vector3(-up.z, 0f, up.x);
-        keep = sea.level + above;
+        keep = sea.Level + above;
         s.Strand(best, Mathf.Atan2(along.x, along.z) * Mathf.Rad2Deg);
         s.TestLook(() =>
         {

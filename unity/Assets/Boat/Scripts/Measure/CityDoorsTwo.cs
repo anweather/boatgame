@@ -5,6 +5,8 @@ using UnityEngine;
 // Two players at a great city in the sailing world pushing its doors (C77, a measurer; tools/make/net.mjs citytwo): a game started with -city-doors-two, once the city laid in the world (CitiesInWorld) has its doors made, in each of Pushes rounds, RoundEvery apart from StartsAt of the world's clock (one moment for every machine, whenever its doors were made before it), picks the two home doors nearest the market that are shut and unlocked then and not yet pushed (Free: the same on every machine, the same plan and the same hour), stands the host before the first and the crew member before the second and has each push its own by hand (CityWalk.PushByHand: the crew member's push asked of the host); SaidAfter into each round every machine says each door pushed so far as the day and the hands have it now (CityIndoors.Open, not the leaf last read near the eye), for the tool to set side by side (CITY DOORS TWO round). With -city-doors-away (C80; net.mjs cityaway) the host is then carried AwayOff from the quay's end, flying over the sea, until its city is let go; the crew member pushes ten more home doors by hand, AwayPushEvery apart, each asked of the host, which keeps it (Shared.DoorsKept) as it has no doors there; the host comes back to where it stood, lays the city again, takes the kept swings as its doors are made, and CheckedAfter after its return each machine says the doors pushed while the host was away as it has them (CITY DOORS TWO away check).
 public class CityDoorsTwo : MonoBehaviour
 {
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public const string Flag = "-city-doors-two";
     public const int Pushes = 10;
     public const float StartsAt = 180f, StartAfter = 10f, RoundEvery = 10f, SaidAfter = 7f, ReadyWithin = 300f;
@@ -104,7 +106,7 @@ public class CityDoorsTwo : MonoBehaviour
         if (!crew)
         {
             var far = quay + seaward * AwayOff;
-            far.y = (Sea.Instance != null ? Sea.Instance.level : 0f) + 20f;
+            far.y = (theSea.Level) + 20f;
             if (s != null)
             {
                 s.Strand(far, yaw);

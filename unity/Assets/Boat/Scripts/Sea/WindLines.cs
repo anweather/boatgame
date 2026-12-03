@@ -10,6 +10,8 @@ using UnityEngine;
 // For the eye only. Where each starts is a fixed scatter (no dice, D2).
 public class WindLines : MonoBehaviour
 {
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public Shader shader;
     [Tooltip("How many lines at most (in a gale), and how far round the view they are.")]
     public int most = 30;
@@ -87,7 +89,7 @@ public class WindLines : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("WindLines.Update");
-        var sea = Sea.Instance;
+        var sea = theSea.InScene;
         var cam = Camera.main;
         if (sea == null || cam == null || lines == null) return;
         float dt = GameClock.StepAtMost(0.05f);

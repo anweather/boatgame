@@ -5,6 +5,8 @@ using UnityEngine;
 // The sound's checks for tools/measure/sound/sound.mjs (B05): a crew mate's voice made from numbers at a steady speaking level, played at a distance in front of the ears as a voice through Vivox is (NetVoice.Configure, VoiceMeter), plain or through the horn, and every sound the game makes alone at one metre at its loudest; under water (B104), a place to swim over water of a depth, a watch on the dulling as it comes and goes, and a recording's largest jump between two samples (a click); the sounds aboard alone, as the game plays them, mixed into short wav files for a person to judge (B190).
 public static class SoundCheck
 {
+    static readonly ISea theSea = SeaInScene.Handed;
+
     public const float SpeechDb = -18f;
 
     static Voice speaker;
@@ -128,9 +130,9 @@ public static class SoundCheck
     public static string Wade(float depth)
     {
         var s = Sailor.Mine;
-        var sea = Sea.Instance;
+        var sea = theSea;
         var isles = Islands.Instance;
-        if (s == null || sea == null || isles == null) return "no sailor, sea or islands";
+        if (s == null || !sea.Here || isles == null) return "no sailor, sea or islands";
         var from = s.transform.position;
         float Ground(Vector3 p) => isles.HeightAt(new Vector2(p.x, p.z));
         Vector3 best = from;
@@ -140,7 +142,7 @@ public static class SoundCheck
             {
                 float a = k * Mathf.PI * 2f / 72f;
                 var p = from + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * r;
-                float d = sea.level - Ground(p);
+                float d = sea.Level - Ground(p);
                 if (Mathf.Abs(d - depth) > 0.06f || Uphill(p, Ground).magnitude < 0.01f) continue;
                 if (r < nearest) { nearest = r; best = p; }
             }
@@ -155,20 +157,20 @@ public static class SoundCheck
             var u = Uphill(p, Ground).normalized;
             var t = new Vector3(-u.z, 0f, u.x);
             if (Vector3.Dot(t, s.transform.forward) < 0f) t = -t;
-            float tooShallow = Mathf.Clamp(2f * (Ground(p) - (sea.level - depth)), -1f, 1f);
+            float tooShallow = Mathf.Clamp(2f * (Ground(p) - (sea.Level - depth)), -1f, 1f);
             var way = (t - u * tooShallow).normalized;
             return p + way * 6f + Vector3.up * 1.4f;
         });
         s.TestMove(new Vector2(0f, 1f));
-        return string.Format(System.Globalization.CultureInfo.InvariantCulture, "wading {0:0.00} m deep, {1:0} m from where it stood", sea.level - best.y, nearest);
+        return string.Format(System.Globalization.CultureInfo.InvariantCulture, "wading {0:0.00} m deep, {1:0} m from where it stood", sea.Level - best.y, nearest);
     }
 
     public static string SwimAt(float depth)
     {
         var s = Sailor.Mine;
-        var sea = Sea.Instance;
+        var sea = theSea;
         var isles = Islands.Instance;
-        if (s == null || sea == null || isles == null) return "no sailor, sea or islands";
+        if (s == null || !sea.Here || isles == null) return "no sailor, sea or islands";
         var from = s.transform.position;
         float Ground(Vector3 p) => isles.HeightAt(new Vector2(p.x, p.z));
         Vector3 best = from;
@@ -178,7 +180,7 @@ public static class SoundCheck
             {
                 float a = k * Mathf.PI * 2f / 72f;
                 var p = from + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * r;
-                if (Mathf.Abs(sea.level - Ground(p) - depth) > 0.15f || sea.level - Ground(p + (p - from).normalized * 12f) < depth) continue;
+                if (Mathf.Abs(sea.Level - Ground(p) - depth) > 0.15f || sea.Level - Ground(p + (p - from).normalized * 12f) < depth) continue;
                 if (r < nearest) { nearest = r; best = p; }
             }
         if (nearest == float.MaxValue) return "no water that deep within 300 m";
@@ -187,7 +189,7 @@ public static class SoundCheck
         s.Strand(best, Mathf.Atan2(away.x, away.z) * Mathf.Rad2Deg);
         s.TestLook(() => null);
         s.TestMove(Vector2.zero);
-        return string.Format(System.Globalization.CultureInfo.InvariantCulture, "swimming over {0:0.0} m of water, {1:0} m from where it stood", sea.level - Ground(best), nearest);
+        return string.Format(System.Globalization.CultureInfo.InvariantCulture, "swimming over {0:0.0} m of water, {1:0} m from where it stood", sea.Level - Ground(best), nearest);
     }
 
     static readonly System.Collections.Generic.List<(float t, float eyes, bool under, float amount)> watched = new();
@@ -264,9 +266,9 @@ public static class SoundCheck
     public static float Depth()
     {
         var s = Sailor.Mine;
-        if (s == null || Sea.Instance == null || Islands.Instance == null) return 0f;
+        if (s == null || !theSea.Here || Islands.Instance == null) return 0f;
         var p = s.transform.position;
-        return Sea.Instance.HeightAt(p) - Islands.Instance.HeightAt(new Vector2(p.x, p.z));
+        return theSea.HeightAt(p) - Islands.Instance.HeightAt(new Vector2(p.x, p.z));
     }
 
     static Vector3 Uphill(Vector3 p, System.Func<Vector3, float> ground)

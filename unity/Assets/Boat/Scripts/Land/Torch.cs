@@ -4,6 +4,10 @@ using UnityEngine;
 // A torch as it looks (B83, GLOSSARY: torch): a stick with a dark wrapped head, and while it burns a flame of specks at the head that leans with the wind and a light on the ground and the water round it at night, both as big as the flame is (Flame, 1 burning well, 0 out). The keeper of the loose things (LooseThings) decides the flame by Torches' rules; every machine draws it the same.
 public class Torch : MonoBehaviour
 {
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public static readonly List<Torch> All = new();
 
     public float Flame { get; set; }
@@ -90,7 +94,7 @@ public class Torch : MonoBehaviour
             if (now) flames.Play();
             else flames.Stop(true, ParticleSystemStopBehavior.StopEmitting);
         }
-        float hour = Sky.Instance != null ? Sky.Instance.hour : 12f;
+        float hour = theSky.Here ? theSky.Hour : 12f;
         glow.enabled = now && Torches.LitByTheVillage(hour);
         if (!now) return;
         float bright = Bright;
@@ -106,7 +110,7 @@ public class Torch : MonoBehaviour
         }
         var emission = flames.emission;
         emission.rateOverTimeMultiplier = 40f * Mathf.Lerp(0.3f, 1f, Flame);
-        var wind = Sea.Instance != null ? Vector3.ClampMagnitude(Sea.Instance.WindAt(Head) * 0.15f, 0.9f) : Vector3.zero;
+        var wind = theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(Head) * 0.15f, 0.9f) : Vector3.zero;
         var carried = flames.velocityOverLifetime;
         carried.x = new ParticleSystem.MinMaxCurve(wind.x);
         carried.y = new ParticleSystem.MinMaxCurve(0.3f);

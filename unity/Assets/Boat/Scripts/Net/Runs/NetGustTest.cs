@@ -5,6 +5,8 @@ using UnityEngine;
 // A test of two copies (B39, -net-test-gust, both begun wrecked): the host sails the raft at the dock from 150 m out until the gust breaks its mast, then ties it at the dock's head; the joiner fetches the village's new mast and steps it.
 public class NetGustTest : MonoBehaviour
 {
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
     NetworkManager Net => NetworkManager.Singleton;
     int gustStep;
     float gustAt;
@@ -35,8 +37,8 @@ public class NetGustTest : MonoBehaviour
             else if (gustStep == 1 && GameClock.Time - gustAt > 6f)
             {
                 gustStep = 2;
-                var sky = Sky.Instance;
-                var way = new Vector3(sky.breezeToward.x, 0f, sky.breezeToward.y).normalized;
+                var sky = theSky;
+                var way = new Vector3(sky.BreezeToward.x, 0f, sky.BreezeToward.y).normalized;
                 c.SkipToRaft();
                 var at = village.DockHead - way * 150f;
                 at.y = 0.2f;

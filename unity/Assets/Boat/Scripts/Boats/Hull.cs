@@ -5,6 +5,8 @@ using UnityEngine;
 // other hulls, the one they share: Boat.Lash), and each physics step hands them with the sea to HullWater, which has the sums.
 public class Hull : MonoBehaviour, ISeaHull
 {
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     [Tooltip("The hull's shape for the water: closed, outward-facing, a few hundred triangles at most.")]
     public Mesh hullMesh;
 
@@ -110,7 +112,7 @@ public class Hull : MonoBehaviour, ISeaHull
     {
         JobHandle all = default;
         foreach (var hull in Every<Hull>.All)
-            if (hull != null && hull.isActiveAndEnabled && hull.water.Loaded) all = JobHandle.CombineDependencies(all, hull.Ask(sea));
+            if (hull != null && hull.isActiveAndEnabled && hull.water.Loaded && hull.theSea.InScene == sea) all = JobHandle.CombineDependencies(all, hull.Ask(sea));
         return all;
     }
 
@@ -175,14 +177,15 @@ public class Hull : MonoBehaviour, ISeaHull
     void FixedUpdate()
     {
         using var cost = Cost.Of("Hull.FixedUpdate");
-        var sea = Sea.Instance;
-        if (sea == null || !water.Loaded) return;
+        if (!theSea.Here || !water.Loaded) return;
+        var drawn = theSea.InScene;
         double now = GameClock.TimeAsDouble;
-        if (now != askedAt)
+        if (drawn != null && now != askedAt)
         {
             askedAt = now;
-            AskAhead(sea, now);
+            AskAhead(drawn, now);
         }
+        ISeaSurface sea = drawn != null ? ahead : theSea;
         water.slips = slips;
         water.slipsAcross = slipsAcross;
         water.pressureLinear = pressureLinear;
@@ -204,10 +207,10 @@ public class Hull : MonoBehaviour, ISeaHull
         if (summed && ownBody)
         {
             summedBody.Begin();
-            water.Step(summedBody, ahead, ownBody, GameClock.PhysicsStep);
+            water.Step(summedBody, sea, ownBody, GameClock.PhysicsStep);
             summedBody.End();
         }
-        else water.Step(body, ahead, ownBody, GameClock.PhysicsStep);
+        else water.Step(body, sea, ownBody, GameClock.PhysicsStep);
     }
 
     void OnDrawGizmosSelected()

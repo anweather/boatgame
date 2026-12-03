@@ -60,6 +60,10 @@ using UnityEngine;
 //   -net-test-haul         (both) off the forest island the two carry a timber log into the water, the host tows it 500 m and jumps off the village, the joiner drags it ashore there; each logs the log and the raft (B152: NetHaulTest)
 public class NetSession : MonoBehaviour, IPlayTogether
 {
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public const ushort Port = 7777;
     public const int MaxPlayers = 4;
 
@@ -470,7 +474,7 @@ public class NetSession : MonoBehaviour, IPlayTogether
             else if (breezeStep == 1 && GameClock.Time - testAt > 6f)
             {
                 breezeStep = 2;
-                var wreck = IslandPlan.Wreck(Sea.Instance != null ? Sea.Instance.seed : 1);
+                var wreck = IslandPlan.Wreck(theSea.Here ? theSea.Seed : 1);
                 c.SkipToRaft();
                 c.Place(c.Site + Vector3.up * 0.15f, Quaternion.LookRotation(new Vector3(wreck.villageWay.x, 0f, wreck.villageWay.y), Vector3.up));
                 Debug.Log("NET BREEZE the raft made, both aboard, at clock " + GameClock.World.ToString("0.00", CultureInfo.InvariantCulture));
@@ -478,7 +482,7 @@ public class NetSession : MonoBehaviour, IPlayTogether
             else if (breezeStep == 2 && GameClock.Time - testAt > 36f)
             {
                 breezeStep = 3;
-                var home = IslandPlan.Home(Sea.Instance != null ? Sea.Instance.seed : 1);
+                var home = IslandPlan.Home(theSea.Here ? theSea.Seed : 1);
                 var way = new Vector3(home.villageWay.x, 0f, home.villageWay.y);
                 var head = new Vector3(home.DockHead.x, 0.2f, home.DockHead.y);
                 c.Place(head + way * 40f, Quaternion.LookRotation(-way, Vector3.up));
@@ -521,15 +525,15 @@ public class NetSession : MonoBehaviour, IPlayTogether
         var sb = new StringBuilder();
         sb.Append(string.Format(inv, "t={0:0.0} {1} listening={2} clients={3} clock={4:0.00} world={5:0.00} hour={6:0.000} times={7:0.0} jumps={8}",
             GameClock.RealSeconds, Net.IsServer ? "host" : Net.IsClient ? "client" : "alone", Net.IsListening, Net.IsServer ? Net.ConnectedClientsIds.Count : -1,
-            GameClock.Now, GameClock.World, Sky.Instance != null ? Sky.Instance.hour : -1f, GameClock.Multiplier, Castaway.Instance != null ? Castaway.Instance.Jumps : -1));
+            GameClock.Now, GameClock.World, theSky.Here ? theSky.Hour : -1f, GameClock.Multiplier, Castaway.Instance != null ? Castaway.Instance.Jumps : -1));
         foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
             sb.Append(string.Format(inv, " | {0} at ({1:0.00},{2:0.00},{3:0.00}) water={4:0.00} heading={5:0} rudder={6:0} roll={7:0.0} blade={8:0.0} pennant={9:0.0}/{10:0.0}{11}", b.ownRaft ? b.name : b.design.name, b.transform.position.x, b.transform.position.y, b.transform.position.z,
-                Sea.Instance != null ? Sea.Instance.HeightAt(b.transform.position) : 0f, b.transform.eulerAngles.y, b.Rudder != null ? b.Rudder.angle : 0f,
+                theSea.HeightAt(b.transform.position), b.transform.eulerAngles.y, b.Rudder != null ? b.Rudder.angle : 0f,
                 Mathf.Atan2(b.transform.right.y, b.transform.up.y) * Mathf.Rad2Deg, b.RudderBladeAngle, Mathf.Atan2(b.PennantPoints.x, b.PennantPoints.z) * Mathf.Rad2Deg, Mathf.Asin(Mathf.Clamp(-b.PennantPoints.y, -1f, 1f)) * Mathf.Rad2Deg, b.Stowed ? " stowed" : ""));
         // (The wind the sails feel here, and the first breeze: blowing, let go at a time, or none. B35.)
-        if (Sea.Instance != null)
+        if (theSea.Here)
         {
-            var w = Sea.Instance.weather;
+            var w = theSea.Weather;
             var cast = Castaway.Instance;
             double until = cast != null ? cast.BreezeUntil : double.NegativeInfinity;
             sb.Append(string.Format(inv, " | wind toward {0:0.00} at {1:0.000} breeze {2}", Mathf.Repeat(Mathf.Atan2(w.windToward.x, w.windToward.y) * Mathf.Rad2Deg, 360f), w.windStrength,
@@ -541,14 +545,14 @@ public class NetSession : MonoBehaviour, IPlayTogether
         sb.Append(string.Format(inv, " home={0:0.###} fade={1:0.###} homeshare={2:0.###}", pace[Storms.HomeKm], pace[Storms.HomeFadeKm], pace[Storms.HomeShare]));
         sb.Append(" kinds");
         foreach (var setting in WeatherKinds.Settings) sb.Append(' ').Append(setting.name).Append('=').Append(pace[setting].ToString("0.###", inv));
-        var sky = Sky.Instance;
+        var sky = theSky.InScene;
         var eye = Camera.main != null ? Camera.main.transform.position : Vector3.zero;
         if (sky != null)
         {
             sb.Append(string.Format(inv, " storm={0:0.0000} stormnow={1:0.0000}", sky.Here.storm,
                 WeatherAhead.At(sky.seed, new Vector2(eye.x, eye.z), GameClock.World, pace, sky.HourShift, sky.latitude, new WeatherCells.Systems()).storm));
             sb.Append(string.Format(inv, " calm={0:0.0000}", sky.CalmHere));
-            sb.Append(string.Format(inv, " sun={0:0.0} windspeed={1:0.00}", Mathf.Asin(Sky.SunDirection(sky.hour, sky.latitude).y) * Mathf.Rad2Deg, Sea.Instance != null ? Sea.Instance.weather.WindSpeed : -1f));
+            sb.Append(string.Format(inv, " sun={0:0.0} windspeed={1:0.00}", Mathf.Asin(Sky.SunDirection(sky.hour, sky.latitude).y) * Mathf.Rad2Deg, theSea.Here ? theSea.Weather.WindSpeed : -1f));
             sb.Append(string.Format(inv, " fog={0:0.0000} see={1:0.0}", sky.FogHere, sky.SeeHere));
         }
         foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))

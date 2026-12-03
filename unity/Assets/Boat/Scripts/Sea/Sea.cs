@@ -21,6 +21,8 @@ using UnityEngine.Rendering;
 [DefaultExecutionOrder(-100)]
 public partial class Sea : MonoBehaviour, ISeaSurface, IBreakingSea
 {
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
     public Material material;
     [Tooltip("The world's seed: it fixes the waves' directions and phases (D2).")]
     public int seed = 1;
@@ -49,7 +51,7 @@ public partial class Sea : MonoBehaviour, ISeaSurface, IBreakingSea
     public readonly WhirlpoolWaters whirlpools = new WhirlpoolWaters();
 
     /// <summary>The sea in the scene, if there is one.</summary>
-    public static Sea Instance { get; private set; }
+    internal static Sea Instance { get; private set; }
 
     /// <summary>The sea mesh's place (x, z): what the waves, and the small waves' squares, are measured from.</summary>
     public (double x, double z) Origin => (originX, originZ);
@@ -166,8 +168,8 @@ public partial class Sea : MonoBehaviour, ISeaSurface, IBreakingSea
     /// <summary>How many times as high the waves stand at a place as where the view is.</summary>
     public float Rough(Vector3 at)
     {
-        var sky = Sky.Instance;
-        if (!roughKnown || sky == null || !sky.HasStorms) return 1f;
+        var sky = theSky;
+        if (!roughKnown || !sky.Here || !sky.HasStorms) return 1f;
         float d = Mathf.Clamp((sky.StormAt(new Vector2(at.x, at.z)) - stormHere) * 4f + 4f, 0f, 7.999f);
         int i = (int)d;
         return Mathf.Lerp(roughBy[i], roughBy[i + 1], d - i);
@@ -175,9 +177,9 @@ public partial class Sea : MonoBehaviour, ISeaSurface, IBreakingSea
 
     void SetRough()
     {
-        var sky = Sky.Instance;
+        var sky = theSky;
         var cam = Camera.main;
-        roughKnown = sky != null && sky.HasStorms && cam != null;
+        roughKnown = sky.Here && sky.HasStorms && cam != null;
         if (roughKnown) stormHere = sky.StormAt(new Vector2(cam.transform.position.x, cam.transform.position.z));
         // (As the shader's foam and whitecaps have it: a storm is 2.6 strengths more wind.)
         for (int i = 0; i < 9; i++) roughBy[i] = SeaWaves.Higher(weather.windStrength, 2.6f * (i - 4) * 0.25f);
@@ -219,7 +221,7 @@ public partial class Sea : MonoBehaviour, ISeaSurface, IBreakingSea
 
     void FollowStorms(Camera cam)
     {
-        var sky = Sky.Instance;
+        var sky = theSky.InScene;
         if (cam == null || sky == null || !sky.driveSea || flat || !Application.isPlaying)
         {
             waves.storms = null;
@@ -427,7 +429,7 @@ public partial class Sea : MonoBehaviour, ISeaSurface, IBreakingSea
         if (Application.isPlaying || (cam.cameraType != CameraType.Game && cam.cameraType != CameraType.SceneView)) return;
         Instance = this;
         var own = weather;
-        if (Sky.Instance != null) weather = Sky.Instance.WeatherAsPlayed(own);
+        if (theSky.Here) weather = theSky.InScene.WeatherAsPlayed(own);
         Follow(cam);
         Publish();
         if (SmallWaves.InEditor != null) SmallWaves.InEditor.Work();

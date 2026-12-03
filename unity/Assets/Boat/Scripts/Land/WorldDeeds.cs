@@ -4,6 +4,8 @@ using UnityEngine;
 
 public static class WorldDeeds
 {
+    static readonly ISky theSky = SkyInScene.Handed;
+
     public enum Deed { Gong, TimeTo, Storm, Calm }
 
     public static void Do(Deed deed, float hour, Vector2 place)
@@ -18,7 +20,7 @@ public static class WorldDeeds
 
     public static bool Here(Deed deed, float hour, Vector2 place)
     {
-        var sky = Sky.Instance;
+        var sky = theSky.InScene;
         if (sky == null) return false;
         var inv = CultureInfo.InvariantCulture;
         switch (deed)

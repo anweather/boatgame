@@ -4,6 +4,8 @@ using UnityEngine;
 // The sounds of what is done (B05): this machine's player's footsteps by the way walked, on sand (quieter), on boards (the dock, a deck: a soft wooden thump, every fourth step with a creak, B190), and wading in the shallows a low swish and slosh, deeper the deeper the water (B80), a heavier one landing from a jump; going into the water and coming out of it (not each time a wave lifts a wader off its feet), a swimming stroke by the way swum, and under water a low hum and one's own breath going out in bubbles, on the clock (B104); and from the boat nearest the ears, placed where each comes from, its sail flapping while it luffs and a thump as it fills, the line as the sail is hauled up or let down (rope through hands, hand over hand, and the cloth), the oars' dip and pull each stroke (a soft splash and a wash, B190), the anchor's splash and its line running out; and the raft's logs and mast thudding on sand, knocking on each other and splashing in. Each a sound made from numbers (Sound/Noise).
 public class DeedSound : MonoBehaviour
 {
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public const float HalyardShare = 0.5f, SandShare = 0.7f, CreakShare = 0.35f;
     public const float StepLevel = 0.24f, WaterLevel = 0.5f, StrokeLevel = 0.3f, UnderLevel = 0.2f, BubbleLevel = 0.4f, SailLevel = 0.45f, OarLevel = 0.28f, AnchorLevel = 0.55f, LogLevel = 0.6f;
     public const float WadeShallow = 0.32f, WadeDeep = 0.6f, WadeKnee = 0.3f, WadeWaist = 0.7f, WadeAgain = 1.5f;
@@ -238,8 +240,8 @@ public class DeedSound : MonoBehaviour
     void Feet(float dt)
     {
         var s = Sailor.Mine;
-        var sea = Sea.Instance;
-        if (s == null || sea == null)
+        var sea = theSea;
+        if (s == null || !sea.Here)
         {
             Fade(under, 0f, dt);
             return;
@@ -408,7 +410,7 @@ public class DeedSound : MonoBehaviour
                     float effort = Mathf.Abs(side == 0 ? oars.port : oars.starboard);
                     if (effort < 0.01f) continue;
                     var at = t.TransformPoint(new Vector3(side == 0 ? -wide : wide, 0f, oars.forward));
-                    at.y = Sea.Instance != null ? Sea.Instance.level : at.y;
+                    at.y = theSea.Here ? theSea.Level : at.y;
                     if (now < strokeBefore - 0.5f || strokeBefore == 0f && now > 0f)
                         Voices.Play("Oars", dip, at, OarLevel * Mathf.Lerp(0.6f, 1f, effort), 0.95f + 0.1f * side, 1.5f, 60f);
                     if (strokeBefore < 0.12f && now >= 0.12f)
@@ -421,7 +423,7 @@ public class DeedSound : MonoBehaviour
         var anchor = boat.Anchor;
         if (anchor != null)
         {
-            float level = Sea.Instance != null ? Sea.Instance.HeightAt(anchor.Stone) : 0f;
+            float level = theSea.HeightAt(anchor.Stone);
             float stone = anchor.Stone.y;
             if (anchor.Out > 0f && outBefore > 0f && stoneBefore > level && stone <= level)
                 Voices.Play("Anchor", plunge, anchor.Stone, AnchorLevel, 1f, 2f, 90f);
@@ -438,8 +440,8 @@ public class DeedSound : MonoBehaviour
     void Logs(float dt)
     {
         var things = LooseThings.Instance;
-        var sea = Sea.Instance;
-        if (things == null || sea == null) return;
+        var sea = theSea;
+        if (things == null || !sea.Here) return;
         gone.Clear();
         foreach (var k in parts.Keys) if (k == null || !k.Part || k.State != LooseState.Free) gone.Add(k);
         foreach (var k in gone) parts.Remove(k);

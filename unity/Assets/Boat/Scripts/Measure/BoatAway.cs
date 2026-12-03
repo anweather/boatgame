@@ -6,6 +6,8 @@ using UnityEngine;
 [DefaultExecutionOrder(150)]
 public class BoatAway : MonoBehaviour
 {
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public const float EyeOver = 3f, Keep = 0.35f, Widest = 60f, Narrowest = 0.5f, HeadedOff = 50f, Settles = 4f;
 
     Boat boat;
@@ -21,9 +23,9 @@ public class BoatAway : MonoBehaviour
     public static BoatAway Send(Boat boat, Vector2 eyeAt, Vector2 way, float from, float to, float seconds, float tall)
     {
         var away = new GameObject("Boat away").AddComponent<BoatAway>();
-        var sea = Sea.Instance;
+        var sea = SeaInScene.Handed;
         away.boat = boat;
-        away.level = sea != null ? sea.level : 0f;
+        away.level = sea.Here ? sea.Level : 0f;
         away.eye = new Vector3(eyeAt.x, away.level + EyeOver, eyeAt.y);
         away.way = way.normalized;
         away.from = from;

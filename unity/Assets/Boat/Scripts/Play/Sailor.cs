@@ -27,6 +27,8 @@ using UnityEngine;
 // south button.
 public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoards, ISwimmer
 {
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public Boat boat;
     public Camera view;
     public Material handMaterial, sleeveMaterial;
@@ -446,8 +448,8 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         boat = null;
         transform.SetParent(null, true);
         yaw = facing;
-        var sea = Sea.Instance;
-        floatAt = sea != null ? sea.HeightAt(at) : at.y;
+        var sea = theSea;
+        floatAt = sea.Here ? sea.HeightAt(at) : at.y;
         transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
     }
 
@@ -620,7 +622,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     public void TestDepth(float? under)
     {
         testDepth = under;
-        if (under != null && Sea.Instance != null) floatAt = Sea.Instance.HeightAt(at);
+        if (under != null && theSea.Here) floatAt = theSea.HeightAt(at);
     }
 
     public void TestRun(bool on) => scripted.run = on;

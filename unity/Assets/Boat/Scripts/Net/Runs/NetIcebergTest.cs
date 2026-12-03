@@ -5,6 +5,8 @@ using UnityEngine;
 // A test of the iceberg charm playing together (X25, D19; tools/make/net.mjs <folder> 150 local iceberg), on both copies (-net-test-iceberg; it adds itself). The host lays the ship and takes her out to water over 60 m deep for 250 m round (a berg's keel is 40 m), both board her by her wheel, and the host freshens the wind (its own, the keeper's, which the berg drifts by). At 30 s the joiner casts a berg 145 m off her, of sixteen ways round her the one not refused with the most water round it (so it drifts, not aground) (a crew member's cast goes to the host, which checks it and sends it risen, and sends its wind a leg a minute). Each copy logs the berg it raised (NET ICEBERG berg: its cast tick, lumps, long way and spur side) and, ten seconds after every third of the berg's drift steps (30 s), where its plan has it at that step to the millimetre (NET ICEBERG at tick); both copies' lines must be the same. At 50 s each pictures the berg from her deck (iceberg-host.png, iceberg-joiner.png in its film folder).
 public class NetIcebergTest : MonoBehaviour
 {
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public const float Off = 145f;
     public const int Ways = 16;
     public const long LogEvery = Iceberg.DriftStepTicks * 3;
@@ -36,7 +38,7 @@ public class NetIcebergTest : MonoBehaviour
         if (step == 0 && host && GameClock.Time > 12f)
         {
             berth.LayShip();
-            var sea = Sea.Instance;
+            var sea = theSea.InScene;
             var w = sea.weather;
             w.windStrength = 4f;
             w.windToward = new Vector2(0.6f, 0.8f);
@@ -84,10 +86,10 @@ public class NetIcebergTest : MonoBehaviour
                 for (int j = 0; j < 24 && deep; j++)
                     for (int r = 0; r <= 250 && deep; r += 50) deep = Icebergs.Depth(c.x + Mathf.Cos(j * Mathf.PI / 12f) * r, c.z + Mathf.Sin(j * Mathf.PI / 12f) * r) > 60.0;
                 if (!deep) continue;
-                var sea = Sea.Instance;
+                var sea = SeaInScene.Handed;
                 ship.HeldBy = null;
                 ship.ShowTie(null, 0f);
-                c.y = sea.level;
+                c.y = sea.Level;
                 var at = ship.Floating(sea, c);
                 Castaway.Instance.Place(ship, at, ship.Level(sea, at, ship.transform.rotation));
                 ship.Stir();

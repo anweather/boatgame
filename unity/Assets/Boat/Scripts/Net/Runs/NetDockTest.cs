@@ -6,6 +6,10 @@ using UnityEngine;
 
 public class NetDockTest : MonoBehaviour
 {
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void RegisterRun()
     {
@@ -87,8 +91,8 @@ public class NetDockTest : MonoBehaviour
             var way = new Vector3(plan.villageWay.x, 0f, plan.villageWay.y).normalized;
             var raft = own.rafts[i];
             own.Lay(raft, village.DockHead + way * 30f, Quaternion.LookRotation(Vector3.Cross(way, Vector3.up), Vector3.up));
-            if (Sky.Instance != null) Sky.Instance.driveSea = false;
-            var sea = Sea.Instance;
+            if (theSky.Here) theSky.InScene.driveSea = false;
+            var sea = theSea.InScene;
             var w = sea.weather;
             w.windStrength = 3f;
             w.windToward = new Vector2(way.x, way.z);

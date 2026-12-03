@@ -55,8 +55,8 @@ public interface ILandBoat
     void Fit(SailCloth cloth);
     void TakeInAnchors();
     void ShowTie(Bollard post, float length);
-    Vector3 Floating(Sea sea, Vector3 at);
-    Quaternion Level(Sea sea, Vector3 at, Quaternion turned);
+    Vector3 Floating(ISeaLevel sea, Vector3 at);
+    Quaternion Level(ISeaLevel sea, Vector3 at, Quaternion turned);
     void LayOnSeaAgain();
     void Jump(Vector3 to, Quaternion turned);
     void Jumped();

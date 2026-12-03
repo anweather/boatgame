@@ -4,6 +4,8 @@ using UnityEngine;
 // One iceberg in the world (X25, docs/design/spells/iceberg.md), made by Icebergs from its plan (Iceberg): its pieces, each its lumps drawn at the level its distance from the eyes asks (IcebergShape: whole within 300 m, plain to 600, a block a lump past that), the spur under the sea on its side, a convex collider a lump and one for the spur on a kinematic body, and its growlers. Placed on the world's clock: where the plan's drift has it, risen over its rise from under the sea, heaving with the sea averaged at nine points over its waterline and tilting with it under a degree (so it rides the long waves only); from its calving its pieces part, tilt and sink, and its colliders go. Its body's collisions with a boat go to Icebergs.Struck (on the keeper, who runs the boats). It is never saved.
 public class IcebergBody : MonoBehaviour
 {
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public const float RiseFrom = 6f, MostTilt = 1f, PartTo = 14f, SinkTilt = 25f, GrowlerFloat = 0.25f;
 
     public Iceberg Plan { get; private set; }
@@ -112,7 +114,7 @@ public class IcebergBody : MonoBehaviour
             if (t != null) Destroy(t.gameObject);
     }
 
-    public static float SeaAt(float x, float z) => Sea.Instance != null ? Sea.Instance.HeightAt(new Vector3(x, 0f, z)) : 0f;
+    public static float SeaAt(float x, float z) => SeaInScene.Handed.HeightAt(new Vector3(x, 0f, z));
 
     public (Vector3 at, Quaternion tilt) Where(double tick)
     {

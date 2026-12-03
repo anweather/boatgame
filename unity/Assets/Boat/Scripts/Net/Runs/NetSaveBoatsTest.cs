@@ -5,6 +5,8 @@ using UnityEngine;
 // A test of a save that keeps every boat (B335; tools/make/net.mjs <folder> 90 local boats), on both copies (-net-test-save-boats; it adds itself once the scene is loaded). Once the joiner is in, the host lays the canoe 500 m off the village's dock and boards her, the joiner boards her when it sees her laid; the host lays the ship at her pier and the first own raft beside the dock with the woven sail fitted, her mast broken and her anchor down, and puts a loose thing aboard the canoe and another aboard the ship. Then it saves, moves the canoe 200 m, puts the own raft's sail, mast and anchor back as at the start, jumps to the open sea, and loads. Each copy logs NET BOATS lines before the save and after the load: the canoe's place, who is aboard her, the own raft's cloth, mast and anchor, and the loose things aboard each boat.
 public class NetSaveBoatsTest : MonoBehaviour
 {
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
     public const float CanoeOut = 500f;
 
     int step;
@@ -62,7 +64,7 @@ public class NetSaveBoatsTest : MonoBehaviour
                 var home = IslandPlan.Home(Village.Instance.seed);
                 var way = new Vector3(home.villageWay.x, 0f, home.villageWay.y).normalized;
                 var at = Village.Instance.DockHead + way * CanoeOut;
-                at = canoe.Floating(Sea.Instance, new Vector3(at.x, Sea.Instance.level, at.z));
+                at = canoe.Floating(theSea, new Vector3(at.x, theSea.Level, at.z));
                 cast.Place(canoe.Root, at, Quaternion.LookRotation(way, Vector3.up));
                 s.Board(canoe);
                 OwnRafts.Instance.LayShip();
