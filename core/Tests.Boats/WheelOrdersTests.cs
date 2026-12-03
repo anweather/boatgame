@@ -2,8 +2,11 @@
 using NUnit.Framework;
 using UnityEngine;
 
+[Parallelizable(ParallelScope.Children)]
 public class WheelOrdersTests
 {
+    const float Settle = 30f, Measured = 30f;
+
     static Sail[] Sails()
     {
         var d = BoatDesign.Ship;
@@ -70,11 +73,11 @@ public class WheelOrdersTests
     [Test]
     public void TheHelmNeverRowsHerHerOarPlaceDoes()
     {
-        var alone = QuickRun.ShipFromTheWheel(0f, 2f, SailOrder.Full, 120f, 60f);
+        var alone = QuickRun.ShipFromTheWheel(0f, 2f, SailOrder.Full, Settle, Measured);
         TestContext.Progress.WriteLine(alone.line);
         Assert.IsFalse(alone.rowing, "head to wind, nobody at her oar place");
         Assert.Greater(alone.set, 0.95f, "her sails stay as wanted");
-        var rowed = QuickRun.ShipFromTheWheel(0f, 2f, SailOrder.Furled, 120f, 60f, 1f);
+        var rowed = QuickRun.ShipFromTheWheel(0f, 2f, SailOrder.Furled, Settle, Measured, 1f);
         TestContext.Progress.WriteLine(rowed.line);
         Assert.IsTrue(rowed.rowing);
         Assert.Greater(rowed.knots, 1.5f);
@@ -132,7 +135,7 @@ public class WheelOrdersTests
     {
         foreach (var d in new[] { BoatDesign.Raft, BoatDesign.Canoe })
         {
-            var r = QuickRun.FromTheTiller(d, 90f, 2f, SailOrder.Full);
+            var r = QuickRun.FromTheTiller(d, 90f, 2f, SailOrder.Full, Settle, Measured);
             TestContext.Progress.WriteLine(r.line);
             Assert.IsFalse(r.rowing, d.name);
             Assert.Greater(r.set, 0.95f, d.name);
@@ -143,14 +146,14 @@ public class WheelOrdersTests
     [Test]
     public void AtHerOarPlaceTheCanoesCrewPaddleHerAndTheRaftsPlayerRowsHerAlone()
     {
-        var canoe = QuickRun.FromTheTiller(BoatDesign.Canoe, 0f, 0.5f, SailOrder.Full, 60f, 60f);
+        var canoe = QuickRun.FromTheTiller(BoatDesign.Canoe, 0f, 0.5f, SailOrder.Full, Settle, Measured);
         TestContext.Progress.WriteLine(canoe.line);
         Assert.IsFalse(canoe.rowing, "nobody at her oar place");
         var paddled = QuickRun.FromTheTiller(BoatDesign.Canoe, 0f, 0.5f, SailOrder.Furled, 60f, 60f, 1f);
         TestContext.Progress.WriteLine(paddled.line);
         Assert.IsTrue(paddled.rowing);
         Assert.Greater(paddled.knots, 0.5f, "head to the wind, her helm turning her as her crew paddle");
-        var raft = QuickRun.FromTheTiller(BoatDesign.Raft, 0f, 0.5f, SailOrder.Furled, 60f, 60f, 1f);
+        var raft = QuickRun.FromTheTiller(BoatDesign.Raft, 0f, 0.5f, SailOrder.Furled, Settle, Measured, 1f);
         TestContext.Progress.WriteLine(raft.line);
         Assert.IsTrue(raft.rowing);
         Assert.Greater(raft.knots, 0.5f);

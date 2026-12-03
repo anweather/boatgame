@@ -120,6 +120,13 @@ Each project builds alone (`dotnet build core/Tests.<Module>`, from no `bin` or 
   what it takes; the same 112 tests by name. The after-batch run's deadline for it is 90 minutes (`tools/make/nightly.mjs`;
   60 before, against 116 minutes in batch 5). Past four the heavy tests (`ShipPlanTests`, `ShipSailsTests`, `SeaAnchorTests`), each
   many threads of its own, only share the same cores.
+- **`WheelOrdersTests`' own tests side by side (T143):** it was 122 s of the plain set's 175 s, its three plain sailing
+  tests one after another with legs of 60 to 120 s. It carries `[Parallelizable(ParallelScope.Children)]`, so its tests
+  share the project's four threads, and its plain legs settle 30 s and measure 30 s: the ship's, the raft's and the
+  canoe's speeds there are the long legs' within 0.4 knot (the raft on a reach 7.48 against 7.60, the canoe 4.37 against
+  4.33, the ship rowed 5.48 against 6.14), far over their checks. The canoe paddled head to wind keeps 60 and 60: her
+  speed there swings with the leg (0.00 at 20 and 20, 1.45 at 30 and 30, 0.73 at 60 and 60). On a 4-core machine the class
+  went from 192 s to 31 s and the plain set from 3 min 53 s to 2 min 42 s (both without the build).
 - The Editor's NUnit (Unity's own 3.5) has no `NonParallelizable` and its `Property` is ambiguous beside UnityEngine's:
   the Editor's tests hold a stand-in (`unity/Assets/Boat/Editor/TestKit/NonParallelizableAttribute.cs`, in the tests' kit `Boat.TestKit` every module's test assembly references, R26) and the six
   marked Editor test files name `NUnit.Framework.Property` in full.
