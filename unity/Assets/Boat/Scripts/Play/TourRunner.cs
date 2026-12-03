@@ -37,6 +37,7 @@ public class TourRunner : MonoBehaviour
         quick = System.Array.IndexOf(args, "-tour-quick") >= 0;
         if (file == null) { enabled = false; return; }
         Active = true;
+        Application.runInBackground = true;
         QualitySettings.vSyncCount = 0;
         Application.targetFrameRate = -1;
         Application.logMessageReceived += (text, stack, type) => { if (type == LogType.Error || type == LogType.Exception) errors++; };

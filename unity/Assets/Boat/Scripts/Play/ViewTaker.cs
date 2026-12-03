@@ -244,6 +244,7 @@ public class ViewTaker : MonoBehaviour
             yield return null;
             if (!drifts) w.eye = start + v.FlownIn(frame, yaw);
             if (drifts || (!v.swimmer && (!v.flown || v.fly != null || v.turn != null || v.slide != null))) Put(v, w, yaw + v.TurnedBy(frame), 0);
+            DrawOffScreen();
             yield return new WaitForEndOfFrame();
             Save(Path.Combine(dir, v.FilmFrame(frame)), !v.lossless);
             if (drifts) state.AppendLine(SurveyLook.Line(frame, frame < arriving, w.survey, Village.Instance.seed, Camera.main.transform.position));
@@ -711,6 +712,7 @@ public class ViewTaker : MonoBehaviour
             yield return null;
             yield return null;
         }
+        DrawOffScreen();
         yield return new WaitForEndOfFrame();
         Save(Path.Combine(folder, name + ".png"));
         if (v.layer != "all")
@@ -722,11 +724,35 @@ public class ViewTaker : MonoBehaviour
         }
     }
 
+    static RenderTexture drawnInto;
+
+    public static void DrawOffScreen()
+    {
+        var cam = Camera.main;
+        if (cam == null) return;
+        int sw = Screen.width, sh = Screen.height;
+        if (drawnInto == null || drawnInto.width != sw || drawnInto.height != sh)
+        {
+            if (drawnInto != null)
+            {
+                drawnInto.Release();
+                Destroy(drawnInto);
+            }
+            drawnInto = new RenderTexture(sw, sh, 24, RenderTextureFormat.ARGB32) { name = "The views' frame" };
+        }
+        cam.targetTexture = drawnInto;
+    }
+
     public static void Save(string path, bool jpg = false)
     {
-        int sw = Screen.width, sh = Screen.height;
-        var full = new RenderTexture(sw, sh, 0, RenderTextureFormat.ARGB32);
-        ScreenCapture.CaptureScreenshotIntoRenderTexture(full);
+        var cam = Camera.main;
+        if (drawnInto == null || cam.targetTexture != drawnInto)
+        {
+            DrawOffScreen();
+            cam.Render();
+        }
+        var full = drawnInto;
+        int sw = full.width, sh = full.height;
         float aspect = (float)Width / Height;
         var scale = Vector2.one;
         if ((float)sw / sh > aspect) scale.x = sh * aspect / sw;
@@ -739,12 +765,9 @@ public class ViewTaker : MonoBehaviour
         RenderTexture.active = small;
         read.ReadPixels(new Rect(0, 0, Width, Height), 0, 0);
         RenderTexture.active = was;
-        var px = read.GetPixelData<byte>(0);
-        if (SystemInfo.graphicsUVStartsAtTop) FrameMeter.Upright(px, Width, Height);
         File.WriteAllBytes(path, jpg ? read.EncodeToJPG(92) : read.EncodeToPNG());
-        full.Release();
+        cam.targetTexture = null;
         small.Release();
-        Destroy(full);
         Destroy(small);
         Destroy(read);
     }
