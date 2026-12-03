@@ -4,7 +4,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// A boat sailed on a made sea (R27): in a scene with no sea, the raft is handed a flat sea of its own at 12 m with a steady wind, and floats on it and sails before that wind, so the boat reads the sea only through what it is handed.
+// A boat sailed on a made sea (R27): in a scene with no sea (its body stepped in a physics scene of its own, so no project setting is touched), the raft is handed a flat sea of its own at 12 m with a steady wind, and floats on it and sails before that wind, so the boat reads the sea only through what it is handed.
 public class MadeSeaTests
 {
     sealed class MadeSea : ISea
@@ -52,17 +52,19 @@ public class MadeSeaTests
     public void ARaftFloatsAndSailsOnAMadeSeaWithNoSeaInTheScene()
     {
         string scene = SceneManager.GetActiveScene().path;
-        var mode = Physics.simulationMode;
         GameObject go = null;
+        Scene own = default;
         try
         {
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             Assert.False(SeaInScene.Handed.Here, "a sea in the scene");
-            Physics.simulationMode = SimulationMode.Script;
+            own = EditorSceneManager.NewPreviewScene();
+            var physics = own.GetPhysicsScene();
 
             var sea = new MadeSea();
             go = new GameObject("raft on a made sea");
             go.SetActive(false);
+            SceneManager.MoveGameObjectToScene(go, own);
             go.transform.position = new Vector3(0f, sea.level, 0f);
             go.AddComponent<Rigidbody>();
             var hull = go.AddComponent<Hull>();
@@ -83,7 +85,7 @@ public class MadeSeaTests
             {
                 Call(hull, "FixedUpdate");
                 Call(boat, "FixedUpdate");
-                Physics.Simulate(dt);
+                physics.Simulate(dt);
             }
             var to = go.transform.position;
             string said = $"made sea asked {sea.asked} times; from {from} to {to}";
@@ -97,7 +99,7 @@ public class MadeSeaTests
         finally
         {
             if (go != null) Object.DestroyImmediate(go);
-            Physics.simulationMode = mode;
+            if (own.IsValid()) EditorSceneManager.ClosePreviewScene(own);
             if (!string.IsNullOrEmpty(scene)) EditorSceneManager.OpenScene(scene, OpenSceneMode.Single);
         }
     }
