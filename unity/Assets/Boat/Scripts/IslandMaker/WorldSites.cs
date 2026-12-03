@@ -73,14 +73,8 @@ public sealed class WorldSites
         foreach (var p in placed) w.centres[p.key] = p.centre;
         var order = new List<(PlacedIsland p, float key)>();
         foreach (var p in placed) order.Add((p, Seeded.Unit(worldSeed, p.key, 61)));
-        float shift = Seeded.Unit(worldSeed, 7, 62);
         var marks = new List<Vector2>();
-        for (int k = 0; k < Cities; k++)
-        {
-            float x = World.West + (k + 0.25f + 0.5f * shift) * World.Around / Cities;
-            float y = (k % 2 == 0 ? 1f : -1f) * World.NorthSouth * (0.2f + 0.1f * Seeded.Unit(worldSeed, k, 63));
-            marks.Add(new Vector2(x, y));
-        }
+        for (int k = 0; k < Cities; k++) marks.Add(Mark(worldSeed, k));
         int giantMark = -1;
         float giantKm = float.MaxValue;
         PlacedIsland giant = null;
@@ -159,6 +153,14 @@ public sealed class WorldSites
         w.Join();
         CityIslands.Grow(w, placed);
         return w;
+    }
+
+    public static Vector2 Mark(int worldSeed, int k)
+    {
+        float shift = Seeded.Unit(worldSeed, 7, 62);
+        float x = World.West + (k + 0.25f + 0.5f * shift) * World.Around / Cities;
+        float y = (k % 2 == 0 ? 1f : -1f) * World.NorthSouth * (0.2f + 0.1f * Seeded.Unit(worldSeed, k, 63));
+        return new Vector2(x, y);
     }
 
     void Grant(PlacedIsland p, SiteGrant grant)

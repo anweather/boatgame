@@ -1,4 +1,6 @@
-// The far haze on every bearing (F02, F25, FarHaze, Air.hlsl's FarHaze): the ring as the sky drew it is taken whole, a bearing between two ways follows a smooth curve through four, its mean is the scene's fog colour, a ring read back half made or with a broken colour is not taken, and under the water every bearing is the water's colour. Whether the ring is the sky over the line is judged on the build's own pictures (tools/views/far/sky_haze.py).
+// The far haze on every bearing (F02, F25, FarHaze, Air.hlsl's FarHaze): the ring as the sky drew it is taken whole, a bearing between two ways follows a smooth curve through four, its mean is the scene's fog colour, a ring read back half made or with a broken colour is not taken, under the water every bearing is the water's colour, and the ring is as long as the shaders' array (Air.hlsl's FarHazeWays), so a bearing is the same way in both. Whether the ring is the sky over the line is judged on the build's own pictures (tools/views/far/sky_haze.py).
+using System.IO;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -82,5 +84,18 @@ public class FarHazeTests
             float a = b * 22.5f * Mathf.Deg2Rad;
             Assert.That((haze.At(new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a))) - water).magnitude, Is.LessThan(1e-6f));
         }
+    }
+
+    [Test]
+    public void TheRingIsAsLongAsTheShadersReadIt()
+    {
+        var d = new DirectoryInfo(TestContext.CurrentContext.TestDirectory);
+        while (d != null && !File.Exists(Path.Combine(d.FullName, "unity", "Assets", "Boat", "Scripts", "Air", "Shaders", "Air.hlsl"))) d = d.Parent;
+        Assert.That(d, Is.Not.Null);
+        var air = File.ReadAllText(Path.Combine(d.FullName, "unity", "Assets", "Boat", "Scripts", "Air", "Shaders", "Air.hlsl"));
+        var m = Regex.Match(air, @"static const int FarHazeWays = (\d+);");
+        Assert.That(m.Success, "Air.hlsl names its FarHazeWays");
+        Assert.That(new FarHaze().ring.Length, Is.EqualTo(int.Parse(m.Groups[1].Value)), "the ring handed to _FarHaze fills the shaders' array");
+        Assert.That(FarHaze.WayOf(FarHaze.Way(FarHaze.Ways / 4)), Is.EqualTo(int.Parse(m.Groups[1].Value) / 4f).Within(1e-3f), "a quarter turn is the shaders' quarter of the ring");
     }
 }
