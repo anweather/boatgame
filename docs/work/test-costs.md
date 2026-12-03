@@ -1,5 +1,8 @@
 # What a landing's checks cost (T97, 2026-11-26)
 
+**History.** This is the 2026-11-26 report, kept as it was. The current numbers are `docs/work/baseline-2026-12.md`
+(T138, 2026-12-03).
+
 Measured on a cloud machine (4 cores, Linux, .NET 8.0.428, the Debug build `dotnet test core` makes), the tip of
 the old U1 line (now in `develop`) at `05f0d4e7`. A Unity machine's times are its own (`docs/work/how-we-work.md`); the Mac's whole set
 was about 4 minutes in T39's day, and has grown since. Every core test runs one after another, on one core.
