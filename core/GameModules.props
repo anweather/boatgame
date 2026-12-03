@@ -47,6 +47,7 @@
     <GameModuleFile Include="$(Game)LandPlan/IslandPlan.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IslandRocks.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IslandSource.cs"                            Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/IslandWorld.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LandLook.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PalmGroves.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PalmPlan.cs"                                Module="landplan" />

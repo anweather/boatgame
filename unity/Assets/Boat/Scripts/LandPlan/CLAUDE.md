@@ -14,6 +14,28 @@ the land. It references only `Boat.World` (and `Boat.Analyzers`); the core compi
 - `IslandPlan`, `IslandSource` (the island maker's islands handed in, `IIslandSource`), `HillPath`, `IslandRocks`,
   `ForestTrees`, `BeachPlants`, `InlandPlants`: the islands and what grows and lies on them
   (`../../../../docs/islands-and-land.md`).
+- `IslandWorld` (R30, the glossary's islands' world): the context that owns what `IslandPlan` kept in statics before
+  it: the source and `SourceAlone`, the focus and `FocusSeed`, the counts (`Changes`, `Making`), the generation options
+  (`IslandOptions`: rocks, beach plants and inland plants hidden; `-no-rocks` sets the current world's), the inland
+  plants' stands (`Keep`, `Drop`, `DenseAt`), and the kept home, wreck and forest islands, a seed at a time, at most
+  `SeedsKept` (16) seeds, the oldest let go first, all by `Forget()`. `IslandPlan`'s statics (`Source`, `Focus`, `Home`,
+  `For`, `Near` ...), `InlandPlants.Keep`/`Drop`/`DenseAt` and the builds without options (`BeachPlants.Build`,
+  `InlandPlants.Build`, `IslandRocks.Build`) read `IslandWorld.Current`; `IslandWorld.Use(world)` puts another in its
+  place and hands back the one before. A world's kept islands are its own, shared by all who ask it: change none;
+  `IslandPlan.MakeHome`, `MakeWreck(seed, home)`, `MakeForest(seed, home)` and `OfSquare` hand a caller a fresh one to
+  change. `MadeIslands.Use(world)` installs the made islands in a world (the current by default) and reads its focus and
+  counts; `MadeIslands.Stop(world)`. Two worlds side by side give the same islands apart (`core/Tests.Landplan/IslandWorldTests`),
+  and `IslandSeedsTests` holds seeds 1 to 20 to a kept fingerprint each (the plan's islands, home's and the wreck cay's
+  ground, rocks and plants, the island maker's layout, the made islands near home), seed 1 in the plain set, all 20 long.
+- **R30's numbers** (a 4-core cloud machine, 2026-12-03): the state the module held in statics went from 16 (`IslandPlan`'s
+  source, alone, focus, focus seed, two counters, three caches and their lock; `InlandPlants`' stands; three hidden
+  switches; `HomeLane`'s two) to 3 (`IslandWorld`'s current, `HomeLane`'s two). Seeds 1 to 20 gave the fingerprints taken
+  on the old code. Island making's cost, two runs each before and after: home's ground 190, 197 and 190, 193 ms; the
+  forest island's 34, 44 and 34, 35; the slowest beach plants 84, 87 and 84, 86; inland 37, 35 and 35, 36; seed 1's trees
+  113, 118 and 114, 119 (2.92 and 2.95, 2.83 times the reference loop); `IslandPlan.Near` 3 km round home 1.39 to 1.46 us
+  a call and 1.34.
+- **Still static:** `HomeLane`'s found lanes and finder (registered as the game loads), and the read-only tables
+  (`HillPath.Grades` and the like, `IslandPlan.LogAngles`).
 - `GroundLayers`, `PalmPlan`, `LandLook`: the ground's layers, a palm, and where the ground is sand, grass or bare, as
   numbers the land's and the plants' drawing read.
 - `WeatherSteering`: the way the world's weather drifts (`WeatherCells.Steering` calls it), so an island's weather side

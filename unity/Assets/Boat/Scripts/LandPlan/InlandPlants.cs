@@ -11,8 +11,6 @@ public static class InlandPlants
     public const float Lowest = 0.6f, ClearOfStem = 0.6f, ClearOfBeach = 0.4f, ClearOfRound = 0.4f, PathClear = 0.8f, TopClear = 1.6f, Ground = 0.3f;
     public const int Most = 5000;
 
-    public static bool Hidden { get; set; }
-
     public struct Piece
     {
         public Kind kind;
@@ -66,10 +64,12 @@ public static class InlandPlants
 
     public static bool OnTheHilltop(IslandPlan plan, float h, float peak) => plan.kind == IslandKind.High && peak > 0f && h > TopOpen * peak;
 
-    public static List<Piece> Build(IslandPlan plan, float[] heights, int n, float step, GroundLayers.Map layers, List<PalmPlan.Standing> palms, List<BeachPlants.Piece> beach, List<Round> clearOf)
+    public static List<Piece> Build(IslandPlan plan, float[] heights, int n, float step, GroundLayers.Map layers, List<PalmPlan.Standing> palms, List<BeachPlants.Piece> beach, List<Round> clearOf) => Build(IslandWorld.Current.Options, plan, heights, n, step, layers, palms, beach, clearOf);
+
+    public static List<Piece> Build(IslandOptions options, IslandPlan plan, float[] heights, int n, float step, GroundLayers.Map layers, List<PalmPlan.Standing> palms, List<BeachPlants.Piece> beach, List<Round> clearOf)
     {
         var pieces = new List<Piece>();
-        if (Hidden || (plan.radius <= 0f && plan.kind != IslandKind.Atoll)) return pieces;
+        if (options.inlandPlantsHidden || (plan.radius <= 0f && plan.kind != IslandKind.Atoll)) return pieces;
         float half = plan.half, peak = Peak(heights);
         float GroundAt(Vector2 l) => BeachPlants.GroundAt(heights, n, step, half, l);
         var beachNear = BeachBuckets(beach);
@@ -347,30 +347,9 @@ public static class InlandPlants
         }
     }
 
-    static readonly List<Stand> stands = new List<Stand>();
+    public static void Keep(Stand stand) => IslandWorld.Current.Keep(stand);
 
-    public static void Keep(Stand stand)
-    {
-        lock (stands)
-        {
-            stands.RemoveAll(s => s.plan == stand.plan);
-            stands.Add(stand);
-        }
-    }
+    public static void Drop(IslandPlan plan) => IslandWorld.Current.Drop(plan);
 
-    public static void Drop(IslandPlan plan)
-    {
-        lock (stands) stands.RemoveAll(s => s.plan == plan);
-    }
-
-    public static float DenseAt(Vector2 world)
-    {
-        lock (stands)
-            foreach (var s in stands)
-            {
-                var local = world - s.plan.centre;
-                if (Mathf.Abs(local.x) <= s.plan.half && Mathf.Abs(local.y) <= s.plan.half) return s.DenseAt(local);
-            }
-        return 0f;
-    }
+    public static float DenseAt(Vector2 world) => IslandWorld.Current.DenseAt(world);
 }

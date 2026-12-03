@@ -22,6 +22,10 @@
 - **The hull's water contract** (R29): `HullWater` asks only `IWaterSurface` and `IBreakingWater` (`Scripts/World/WaterFaces.cs`),
   which the sea answers; `Boat.BoatPlan` no longer references `Boat.Sea`. Its tuning is one validated `HullWaterParameters`,
   and `HullsAhead` owns the step's asking of every hull's sea (reset as each play session begins).
+- **The islands' world** (R30): `IslandWorld` owns the islands' source, focus, counts, generation options (rocks and
+  plants hidden), the inland plants' stands and the kept home, wreck and forest islands (at most 16 seeds, `Forget()`);
+  `IslandPlan`'s statics read `IslandWorld.Current`, and a test may hold worlds side by side
+  (`unity/Assets/Boat/Scripts/LandPlan/CLAUDE.md`).
 - **What to take next:** `node tools/work/backlog.mjs next`; the PC's builders `take pc` (or `pc2`). The Mac is paused by
   the user.
 
