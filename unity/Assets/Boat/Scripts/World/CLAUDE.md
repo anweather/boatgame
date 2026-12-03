@@ -6,7 +6,8 @@ The floor every other module stands on (T111, R17): the world's size and wrap, t
 It is not the weather, the sea or anything drawn: only what everything may use.
 
 - **Faces:** `Crews` and `Shared` (who is here, who is shared; the player fills them), `Sounds` (a sound by name, the sound
-  module answers), `MenuRows` (a module adds its row, the menu reads them).
+  module answers), `MenuRows` (a module adds its row, the menu reads them), the hull's water contract (`WaterFaces.cs`, R29: `IWaterSurface`,
+  `IBreakingWater`, a gale's `BreakingWater`; the sea answers it, `HullWater` asks it).
 - **May reference:** nothing but `Boat.Analyzers`. Everything references it, so a change to its public face recompiles every
   assembly.
 - **Shaders:** `Shaders/KitIndoors.hlsl` (the rooms' light, which the land's `Kit.shader` and the boats' `Sail.shader` reach by

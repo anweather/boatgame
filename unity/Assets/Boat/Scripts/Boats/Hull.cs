@@ -48,6 +48,28 @@ public class Hull : MonoBehaviour, ISeaHull
     public float planingDrag;
     public float speedWall;
 
+    public HullWaterParameters Tuning => new HullWaterParameters
+    {
+        slips = slips,
+        slipsAcross = slipsAcross,
+        pressureLinear = pressureLinear,
+        pressureQuadratic = pressureQuadratic,
+        pressureFalloff = pressureFalloff,
+        suctionLinear = suctionLinear,
+        suctionQuadratic = suctionQuadratic,
+        suctionFalloff = suctionFalloff,
+        eddy = eddy,
+        slamAt = slamAt,
+        slamPower = slamPower,
+        slamMost = slamMost,
+        waterlineLength = waterlineLength,
+        waveDragAtHullSpeed = waveDragAtHullSpeed,
+        referenceSpeed = referenceSpeed,
+        dragMass = dragMass,
+        planingDrag = planingDrag,
+        speedWall = speedWall,
+    };
+
     public float Submerged => water.Submerged;
     public float WettedArea => water.WettedArea;
     public float Volume => water.Volume;
@@ -97,47 +119,14 @@ public class Hull : MonoBehaviour, ISeaHull
     void OnDestroy()
     {
         Every<Hull>.Leave(this);
-        early.Complete();
+        HullsAhead.Finish();
         ahead.Dispose();
     }
 
     readonly SeaAhead ahead = new();
     Vector3[] corners = new Vector3[0], gunwale = new Vector3[0];
-    static double askedAt = double.NaN;
 
-    static JobHandle early;
-    static double earlyAt = double.NaN;
-
-    static JobHandle ScheduleAll(Sea sea)
-    {
-        JobHandle all = default;
-        foreach (var hull in Every<Hull>.All)
-            if (hull != null && hull.isActiveAndEnabled && hull.water.Loaded && hull.theSea.InScene == sea) all = JobHandle.CombineDependencies(all, hull.Ask(sea));
-        return all;
-    }
-
-    public static void AskEarly(Sea sea)
-    {
-        double now = GameClock.TimeAsDouble;
-        if (sea == null || now == askedAt || now == earlyAt) return;
-        earlyAt = now;
-        early = ScheduleAll(sea);
-        JobHandle.ScheduleBatchedJobs();
-    }
-
-    static void AskAhead(Sea sea, double now)
-    {
-        using var wait = Cost.Of("Hull.SeaWait");
-        if (now == earlyAt)
-        {
-            early.Complete();
-            return;
-        }
-        early.Complete();
-        ScheduleAll(sea).Complete();
-    }
-
-    JobHandle Ask(Sea sea)
+    internal JobHandle Ask(Sea sea)
     {
         int n = water.CornerCount, edges = water.GunwaleCount;
         if (corners.Length != n) corners = new Vector3[n];
@@ -180,30 +169,9 @@ public class Hull : MonoBehaviour, ISeaHull
         if (!theSea.Here || !water.Loaded) return;
         var drawn = theSea.InScene;
         double now = GameClock.TimeAsDouble;
-        if (drawn != null && now != askedAt)
-        {
-            askedAt = now;
-            AskAhead(drawn, now);
-        }
-        ISeaSurface sea = drawn != null ? ahead : theSea;
-        water.slips = slips;
-        water.slipsAcross = slipsAcross;
-        water.pressureLinear = pressureLinear;
-        water.pressureQuadratic = pressureQuadratic;
-        water.pressureFalloff = pressureFalloff;
-        water.suctionLinear = suctionLinear;
-        water.suctionQuadratic = suctionQuadratic;
-        water.suctionFalloff = suctionFalloff;
-        water.eddy = eddy;
-        water.slamAt = slamAt;
-        water.slamPower = slamPower;
-        water.slamMost = slamMost;
-        water.waterlineLength = waterlineLength;
-        water.waveDragAtHullSpeed = waveDragAtHullSpeed;
-        water.referenceSpeed = referenceSpeed;
-        water.dragMass = dragMass;
-        water.planingDrag = planingDrag;
-        water.speedWall = speedWall;
+        if (drawn != null) HullsAhead.Wait(drawn, now);
+        IWaterSurface sea = drawn != null ? ahead : theSea;
+        water.Parameters = Tuning;
         if (summed && ownBody)
         {
             summedBody.Begin();

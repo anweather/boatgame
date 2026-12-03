@@ -826,7 +826,8 @@ lie 20, 18, 13, 7 and 3.
   number moved, on the branch `task/T85-burst-point`). `node tools/measure/play/stall.mjs` forces a stall and counts the
   next frame's physics steps against the cap.
 - **Asked at the step's start (T93):** `HullsAhead` (made by the first hull's `Awake`, `DefaultExecutionOrder(-90)`)
-  schedules every hull's sea at the start of each physics step (`Hull.AskEarly`) and lets the workers start at once
+  schedules every hull's sea at the start of each physics step (`HullsAhead.AskEarly`; since R29 `HullsAhead` owns the
+  step's state, when the hulls were last asked and the early jobs, reset as each play session begins) and lets the workers start at once
   (`JobHandle.ScheduleBatchedJobs`); the first `Hull.FixedUpdate` of the step only waits (`Hull.SeaWait` in the costs).
   A hull whose places moved in between (laid on the sea, jumped) gets its answers from the sea itself, as `SeaAhead`
   hands over only the same places, so the bits are the same. Five bench views at 2560x1440, three rounds each: the wait

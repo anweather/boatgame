@@ -1,11 +1,13 @@
 # The sea (`Boat.Sea`)
 
 The water (R19): the waves' sums, the sea's mesh and drawing, surf, foam, the wake, spray, the wet sand, under the water,
-whirlpools, the wind seen as lines. It is not the boats on it (they read its surface through `ISeaSurface`) or the sea's
+whirlpools, the wind seen as lines. It is not the boats on it (they read its surface through the hull's water contract, `IWaterSurface` and `IBreakingWater`
+in `Boat.World`, which the sea answers, R29) or the sea's
 sound (`Scripts/Sound/`, laid by `SeaSoundPart`).
 
 - **Faces:** `SeaFaces`: the hulls, the crew who swim, the islands' seed and surf beds, filled by the game
-  (`Play/SeaFacesFilled.cs`); `ISeaSurface` and `SeaHeightSources` for what reads or adds to the water. **Handed (R27):**
+  (`Play/SeaFacesFilled.cs`); `SeaHeightSources` for what adds to the water; it answers the hull's `IWaterSurface` and `IBreakingWater` (`Sea`,
+  `SeaAhead`, `SeaInScene`, `OpenSea`), its breaking crests' numbers at a gale from the hull's `BreakingWater`. **Handed (R27):**
   what uses the sea holds its face, `ISea` (`ISeaLevel`: there, the level, the height at a place; `ISeaWind`: the weather,
   the wind and its gusts; the surface a hull floats on and its breaking crests), in a field set at start, `theSea =
   SeaInScene.Handed`, never `Sea.Instance`: `SeaInScene` is the one place that names it (internal to the module; the lint's

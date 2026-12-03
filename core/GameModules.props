@@ -29,6 +29,7 @@
     <GameModuleFile Include="$(Game)World/Seeded.cs"                                     Module="world" />
     <GameModuleFile Include="$(Game)World/SmallLevels.cs"                                Module="world" />
     <GameModuleFile Include="$(Game)World/StandIns.cs"                                   Module="world" />
+    <GameModuleFile Include="$(Game)World/WaterFaces.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/World.cs"                                      Module="world" />
     <GameModuleFile Include="$(Game)Strike/LightningStrike.cs"                           Module="strike" />
     <GameModuleFile Include="$(Game)Strike/MeteorStrike.cs"                              Module="strike" />
@@ -270,7 +271,6 @@
     <GameModuleFile Include="$(MSBuildThisFileDirectory)SeaLook/StormSea.cs"             Module="sea" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/CrossingSea.cs"            Module="sea" />
     <GameModuleFile Include="$(Game)Sea/Breakers.cs"                                     Module="sea" />
-    <GameModuleFile Include="$(Game)Sea/ISeaSurface.cs"                                  Module="sea" />
     <GameModuleFile Include="$(Game)Sea/OpenSea.cs"                                      Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaOfWeatherAhead.cs"                            Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaRings.cs"                                     Module="sea" />
@@ -301,6 +301,7 @@
     <GameModuleFile Include="$(Game)BoatPlan/Grips.cs"                                   Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/HullPlan.cs"                                Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/HullWater.cs"                               Module="boatplan" />
+    <GameModuleFile Include="$(Game)BoatPlan/HullWaterParameters.cs"                     Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/IBody.cs"                                   Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/LashPlan.cs"                                Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/OwnRaftPlan.cs"                             Module="boatplan" />

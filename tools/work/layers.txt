@@ -130,7 +130,7 @@ Scripts/World/GameClock.cs       shared
 Scripts/World/Cost.cs            shared
 Scripts/World/Every.cs           shared
 Scripts/World/GameDay.cs           shared
-Scripts/Sea/ISeaSurface.cs       shared
+Scripts/World/WaterFaces.cs      shared
 Scripts/Sky/LandAndSeaBreeze.cs  shared
 Scripts/Sea/OpenSea.cs           shared
 Scripts/Sea/Breakers.cs          shared

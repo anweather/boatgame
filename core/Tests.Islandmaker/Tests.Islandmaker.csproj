@@ -8,7 +8,6 @@
     <BoatModule Include="islandmaker;world;landplan" />
     <BoatModule Include="far" Why="the test file MadeIslandStepsCostTests.cs uses ForestFar.cs" />
     <BoatModule Include="sky" Why="landplan's IslandPlan.cs uses WeatherCells.cs" />
-    <BoatModule Include="sea" Why="look's SwayPlan.cs uses SeaWaves.cs" />
     <BoatModule Include="look" Why="landplan's InlandPlants.cs uses GroundLayers.cs" />
     <BoatModule Include="land" Why="landplan's BeachPlants.cs uses FootprintBook.cs" />
     <BoatModule Include="patches" Why="land's BuildingPatches.cs uses Patches.cs" />

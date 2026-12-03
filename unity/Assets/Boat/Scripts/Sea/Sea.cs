@@ -19,7 +19,7 @@ using UnityEngine.Rendering;
 // and everything that lays itself by that place the same frame must see it moved. The small waves
 // once read it a frame late, and the whole sea flickered for one frame at every step of the mesh.)
 [DefaultExecutionOrder(-100)]
-public partial class Sea : MonoBehaviour, ISeaSurface, IBreakingSea
+public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
 {
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
 
@@ -129,10 +129,10 @@ public partial class Sea : MonoBehaviour, ISeaSurface, IBreakingSea
 
     public bool Breaks => !flat || SeaHeightSources.CanBreak;
     float BreaksAs => SeaHeightSources.CanBreak ? Mathf.Max(weather.windStrength, Breakers.GaleStrength) : weather.windStrength;
-    float IBreakingSea.Reach => SeaHeightSources.CanBreak ? Mathf.Max(Breakers.ReachAt(BreaksAs), SeaHeightSources.Deck.Reach) : Breakers.ReachAt(BreaksAs);
-    float IBreakingSea.Inflow => SeaHeightSources.CanBreak ? Mathf.Max(Breakers.InflowAt(BreaksAs), SeaHeightSources.Deck.Inflow) : Breakers.InflowAt(BreaksAs);
-    float IBreakingSea.Surge => SeaHeightSources.CanBreak ? Mathf.Max(Breakers.SurgeAt(BreaksAs), SeaHeightSources.Deck.Surge) : Breakers.SurgeAt(BreaksAs);
-    float IBreakingSea.Square => Breakers.SquareAt(BreaksAs);
+    float IBreakingWater.Reach => SeaHeightSources.CanBreak ? Mathf.Max(Breakers.ReachAt(BreaksAs), SeaHeightSources.Deck.Reach) : Breakers.ReachAt(BreaksAs);
+    float IBreakingWater.Inflow => SeaHeightSources.CanBreak ? Mathf.Max(Breakers.InflowAt(BreaksAs), SeaHeightSources.Deck.Inflow) : Breakers.InflowAt(BreaksAs);
+    float IBreakingWater.Surge => SeaHeightSources.CanBreak ? Mathf.Max(Breakers.SurgeAt(BreaksAs), SeaHeightSources.Deck.Surge) : Breakers.SurgeAt(BreaksAs);
+    float IBreakingWater.Square => Breakers.SquareAt(BreaksAs);
     public Vector3 CrestVelocity => SeaHeightSources.CanBreak ? SeaHeightSources.CrestVelocity : Breakers.CrestVelocity(Waves);
 
     public float BreakingAt(Vector3 at)

@@ -15,7 +15,7 @@ public interface ISeaWind
     float Gust(Vector3 at);
 }
 
-public interface ISea : ISeaLevel, ISeaWind, ISeaSurface, IBreakingSea
+public interface ISea : ISeaLevel, ISeaWind, IWaterSurface, IBreakingWater
 {
     int Seed { get; }
     (float height, Vector3 velocity) Sample(Vector3 at);

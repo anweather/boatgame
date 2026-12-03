@@ -65,7 +65,7 @@ module far      uses world landplan air
 module sky      uses world landplan air far
 module sea      uses world landplan sky air far
 module look     uses world landplan sky air far sea
-module boatplan uses world landplan sky air far sea
+module boatplan uses world landplan sky air far
 module land     uses world landplan save sky air far sea look patches games boatplan
 module life     uses world landplan sky air far sea look land patches boatplan
 module boats    uses world landplan save sky air far sea look land patches boatplan

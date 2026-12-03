@@ -83,13 +83,13 @@ public class BreakingCrestsTests
     [Test]
     public void ACrossingsWindPoursInLessThanAGaleAndAGaleAndAGreatStormPourAsBefore()
     {
-        Assert.AreEqual(Breakers.Inflow * Breakers.CrossingInflow, Breakers.InflowAt(Breakers.CrossingStrength), 1e-6f);
+        Assert.AreEqual(BreakingWater.Inflow * Breakers.CrossingInflow, Breakers.InflowAt(Breakers.CrossingStrength), 1e-6f);
         Assert.AreEqual(Breakers.InflowAt(Breakers.CrossingStrength), Breakers.InflowAt(2f), 1e-6f);
         Assert.Greater(Breakers.InflowAt(3f), Breakers.InflowAt(Breakers.CrossingStrength));
         Assert.Less(Breakers.InflowAt(3f), Breakers.InflowAt(Breakers.GaleStrength));
-        Assert.AreEqual(Breakers.Inflow, Breakers.InflowAt(Breakers.GaleStrength), 1e-6f);
-        Assert.AreEqual(Breakers.Inflow * Breakers.StormBreaks, Breakers.InflowAt(Breakers.StormStrength), 1e-5f);
-        Assert.AreEqual(Breakers.Reach, Breakers.ReachAt(Breakers.CrossingStrength), 1e-6f);
+        Assert.AreEqual(BreakingWater.Inflow, Breakers.InflowAt(Breakers.GaleStrength), 1e-6f);
+        Assert.AreEqual(BreakingWater.Inflow * Breakers.StormBreaks, Breakers.InflowAt(Breakers.StormStrength), 1e-5f);
+        Assert.AreEqual(BreakingWater.Reach, Breakers.ReachAt(Breakers.CrossingStrength), 1e-6f);
     }
 
     [Test, Category("Long")]

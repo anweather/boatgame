@@ -152,9 +152,12 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   of the hull in the water (cutting each triangle at the sea, buoyancy, skin
   friction, pressure drag and suction, slamming, the wave-making drag, the
   water's velocity under it) and pushes an `IBody` whose transform is the hull's
-  own; it asks the sea through `ISeaSurface` (`Sea` in the game, `OpenSea`, the
-  sum of `SeaWaves` on a level, in the core). `Hull` keeps the mesh, the
-  Inspector's settings (handed over each step), its Rigidbody (`Attach`) and the
+  own; it asks only the hull's water contract (R29, `Scripts/World/WaterFaces.cs`): `IWaterSurface`
+  (the height and the water's velocity at its corners) and, where the water knows them, `IBreakingWater` (`Sea` in
+  the game, `OpenSea`, the sum of `SeaWaves` on a level, in the core, or a made water in a test); `Boat.BoatPlan` names no
+  sea. Its tuning is one value, `HullWaterParameters` (`Default`, `Fault`, `Validated`: a number out of its range throws,
+  naming it). `Hull` keeps the mesh, the
+  Inspector's settings (handed over each step as one `Tuning`), its Rigidbody (`Attach`) and the
   gizmos. `Bilge` steps on the boat's `IBody` and the `HullWater`.
   `core/Tests.Boats/HullWaterTests.cs`: each design floats at rest where its weight is
   the water it puts aside, drag against speed, a swamped hull, water over the
@@ -554,8 +557,8 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   `KeelLiftTests`.
 - **Breaking crests come aboard (B286):** `Breakers` (`Scripts/Sea/`, plain) has the number the foam is laid from
   (`SeaFoam`'s fold for the wind's strength, its table now `Breakers.BreaksUnder`): a crest breaks where the drawn
-  surface's Jacobian J is under the fold, (fold - J) / fold hard. A sea that knows its crests (`IBreakingSea`: the
-  core's `OpenSea` when given the wind's `strength`; in play `Sea`, since B309, by its drawn waves at the weather's wind strength, the storm's roughness under a far storm left out; a hull asks for all its gunwale's points at once, `IBreakingSea.BreakingMany`, which the game's sea works out by Burst on the workers, `Sea/BreakersForJobs.cs`: one at a time on the main thread it doubled `Hull.FixedUpdate`, 0.27 to 0.58 ms a frame, and put the looking-down view 14% under its frame-rate line) says it at a place and how
+  surface's Jacobian J is under the fold, (fold - J) / fold hard. A sea that knows its crests (`IBreakingWater`, the hull's contract: the
+  core's `OpenSea` when given the wind's `strength`; in play `Sea`, since B309, by its drawn waves at the weather's wind strength, the storm's roughness under a far storm left out; a hull asks for all its gunwale's points at once, `IBreakingWater.BreakingMany`, which the game's sea works out by Burst on the workers, `Sea/BreakersForJobs.cs`: one at a time on the main thread it doubled `Hull.FixedUpdate`, 0.27 to 0.58 ms a frame, and put the looking-down view 14% under its frame-rate line) says it at a place and how
   fast its crests run. `HullWater.Surge`: the water under each station surges with the crest, 0.6 of its speed times
   the breaking at that side's gunwale, fading as exp(-depth / 0.4 m). `Bilge`: a gunwale within 0.4 m over a breaking
   crest on the side the sea comes from takes 0.3 m3/s a metre times the breaking times how square it faces the sea
@@ -634,7 +637,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   0.34: 6.5 knots, 134 m; 0.32: 3.7 knots). A great storm's breaking crests are
   `Breakers.StormReach` (8.5) and `StormBreaks` (8) times a gale's (6.4 both before B338), in how high their water reaches over a gunwale and how fast it comes
   aboard (`Breakers.ReachAt`, `InflowAt`, by the sea's wind strength, a gale's and below as B286 left them; the sea
-  says them through `IBreakingSea.Reach` and `Inflow`). A bucket lifts 0.008 m3 a stroke (`Bilge.Bucket`) on every
+  says them through `IBreakingWater.Reach` and `Inflow`; a gale's, `BreakingWater.Reach` and `Inflow`, are the hull's own). A bucket lifts 0.008 m3 a stroke (`Bilge.Bucket`) on every
   boat; the ship's hand pump 0.12 (`ShipPlan.PumpStroke`, `BoatDesign.pumpStroke`, `Bilge.pumpers`; the core's
   `CoreBoat.pumping`, and `QuickRun.Hands` puts the ship's crew at her pumps in the seas; the pump in a hand is B310).
   The ship's rows of the table lie 12 minutes (`QuickRun.ShipLieSeconds`). `node tools/check/sailing.mjs hull`;
