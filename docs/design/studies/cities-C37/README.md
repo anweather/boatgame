@@ -42,7 +42,7 @@ their door to keep under three game hours' walk (`DayPlanner.DoorWork`); the mid
 
 ## What each yard offers
 
-`YardOffers` and `Shipyard` (the goals module), tested by `core/Tests/YardOffersTests.cs`. Prices in coins (a gold 100
+`YardOffers` and `Shipyard` (the goals module), tested by `core/Tests.Goals/YardOffersTests.cs`. Prices in coins (a gold 100
 bronze, a silver 10); a shipwright's hour is 3 bronze (`Shipyard.AnHour`); goods the crew lacks are bought from the
 port's stock at its price.
 

@@ -141,7 +141,7 @@ The proposed budget, for the owner:
   the floors already are (C59's `within`, near only).
 - **Plain bones** for the furnishings drawn past 10 m (`KitMesh.plainBones`): a rib or vertebra as its box.
 
-## Tests (`core/Tests/KitFurnishTests.cs`, in the island maker's project)
+## Tests (`core/Tests.Islandmaker/KitFurnishTests.cs`, in the island maker's project)
 
 - `EveryIndoorPieceHasThreeFormsOfTheCitysOwnStuffThatDifferInShape`: three forms of each piece, of the city's looks
   only, within their footprint, under 1.9 m, no two alike in shape.

@@ -58,4 +58,4 @@ reward. Then a reason to have currency, so a shop or paying crew on a boat. And 
   - **Reopen if:** the near asks feel like chores (then fewer, or only at home); a carry paid far from its asker feels
     wrong (then pay half at each end); a chain of asks keeps a crew from ever going home.
 - **Built by:** this session's study (`docs/design/studies/gameplay-loop-2026-11-23.md`), `Scripts/Goals/`,
-  `core/Tests/GoalsTests.cs`. Not yet wired into the game.
+  `core/Tests.Goals/GoalsTests.cs`. Not yet wired into the game.

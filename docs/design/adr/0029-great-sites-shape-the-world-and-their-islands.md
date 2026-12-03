@@ -64,6 +64,6 @@ have any gaps.")
   harbour, so the harbour still opens on the sea; the giant's island grows as a bigger giant (its own form and lie, its
   farmland on its own back). Grown to 195 ha (no city under 7% of its land: the giant's, 14.5 ha, is the smallest).
   `CityIslands.cs`, `IslandNeck.cs`, `CityKeep.cs`, `Hinterland.cs`, `CityExtent.cs`;
-  `core/Tests/CityIslandsTests.cs`.
+  `core/Tests.Islandmaker/CityIslandsTests.cs`.
 - **Built by:** `Scripts/IslandMaker/WorldSites.cs`, `Earthwork.cs`, `CaveMouth.cs`, the planner's grants and mouths;
-  `core/Tests/WorldSitesTests.cs`; the island tool's `census`, `world`, `cities` and `mouth`.
+  `core/Tests.Islandmaker/WorldSitesTests.cs`; the island tool's `census`, `world`, `cities` and `mouth`.

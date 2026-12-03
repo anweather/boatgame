@@ -23,7 +23,7 @@ Shader "Boat/City Windows"
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-            #include "Air.hlsl"
+            #include "../Scripts/Air/Shaders/Air.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
             float _Bright;

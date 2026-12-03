@@ -16,7 +16,7 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
     at a hurricane), each band keeping its energy, and the crests' Q is 0.95
     of the usual (`CrestSharpness`), so a great storm's crests run 2.4
     wavelengths across (0.8 before) and fold as much. Below level 4 the sea is
-    as it was to the bit. Check: `core/Tests/SeaLookTests.cs`,
+    as it was to the bit. Check: `core/Tests.Sea/SeaLookTests.cs`,
     `node tools/sealook/sealook.mjs stats --wind 5.05`.
   - **A storm's waves come in sets (B158):** the bank is 13 open bands of 16
     ways (1.6 m to about 300 m, each 1.55 times the last) and 11 set bands of
@@ -30,7 +30,7 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
     5.05 a buoy counts 5.4 waves a set (2.6 before) and lulls of 5.9 waves, 49 s
     (2.8 waves, 22 s, before); crests still run 2.7 wavelengths. The set bands
     remember the wind as long waves do (300 s), so a storm's sea after it has
-    passed differs a little from before. Check: `core/Tests/SeaLookTests.cs`
+    passed differs a little from before. Check: `core/Tests.Sea/SeaLookTests.cs`
     (`AStormsWavesComeInSets`), `node tools/sealook/sealook.mjs stats --wind 5.05`
     (`--sets 0` is the sea without them).
 - `Sea`: the surface. It mixes the wave set's energy; its mesh's place is the
@@ -45,7 +45,7 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
     one angle in a million). The same bits as `SeaWaves.Sample` a place at a time, height and velocity; about half the
     time (on a 4-core cloud machine 12.7 to 6.0 us a corner in a fresh breeze, 18.9 to 12.4 in a great storm at the
     world's seam; the ship's minute lying in a great storm, `QuickRun.ShipFromStart(0, 0)`, 22.7 to 16.2 s, ending
-    at the same roll and water). Check: `core/Tests/SeaSampleManyTests.cs`. Keep `SeaWaves.Sample` as it is: it is the test's old.
+    at the same roll and water). Check: `core/Tests.Sea/SeaSampleManyTests.cs`. Keep `SeaWaves.Sample` as it is: it is the test's old.
   - `SeaWavesForJobs.cs` holds the jobs' and the surf's Unity maths, apart
     from `SeaWaves.cs`, so the sea builds without Unity (`../../tools/CLAUDE.md`,
     "Without Unity").
@@ -607,11 +607,11 @@ In `Sea.shader`, looks only:
   function): seeing through near water, the wash at the shore, and the reflections found on the screen (the sharp
   sky and the stars on calm water, with their own open-sky depth test, and things mirrored), for F11 to F14.
 - **The near water and the far water (F07, D20).** The sea's pixel is `Sea.shader`'s `Frag`; what it reads from
-  the screen is all in its near water's include, `Shaders/SeaNear.hlsl` (layer near): seeing through the water to a
+  the screen is all in its near water's include, `Scripts/Sea/Shaders/SeaNear.hlsl` (layer near): seeing through the water to a
   hull or the bed (`SeenThrough`), the wash's edge at the shore (`WetEdge`), things mirrored (`Mirrored`), the sharp
   sky and the stars in calm water (`SkyOnScreen`, `StarsInWater`), and the wake (`Wake`). Each is asked only where
   `NearWaterShare` (1 to 2 km from the eye, fading to 0 at `NearWaterReach`, 3 km) is over 0, and fades with it;
-  past it the water is the far water's: `Shaders/SeaFar.hlsl` (layer far: the whitecaps too far off to see a crest
+  past it the water is the far water's: `Scripts/Sea/Shaders/SeaFar.hlsl` (layer far: the whitecaps too far off to see a crest
   break, `FarWhite`; a far flash under its cloud, `FarFlashAlong`; `FarWaterAlong`, the eye's ray taken as going
   10 km into the water, so nothing is seen through it), the sky in the water from the reflection probe alone, and
   no screen read at all. Lint (`tools/work/rules/far.mjs`): a screen read in the sea's files outside `SeaNear.hlsl` fails,
@@ -718,7 +718,7 @@ Something that is not a wave of the wave set can add water to the sea for a whil
 height and its water's motion at a place and a moment of the world's clock, and `SeaSampler` (`One` and `Finish`)
 adds every source's to each sample, so every hull floats on it. A source that is over leaves
 (`SeaHeightSources.DropOver`); one drawn as a ring hands the sea's shader its ring (`SeaHeightSources.Draw`,
-`Shaders/SeaRingWaves.hlsl`, at most 4, the height and the normal's tilt added in `Sea.shader`'s `Vert`; with none
+`Scripts/Sea/Shaders/SeaRingWaves.hlsl`, at most 4, the height and the normal's tilt added in `Sea.shader`'s `Vert`; with none
 it returns at once; its depth, a rogue's sector and the white along a rogue's crests too, the white lowering the
 foam's Jacobian). The first is a meteor's ring wave, the second a charm's rogue wave (X23,
 `../Assets/Boat/Scripts/Meteor/CLAUDE.md`); whoever adds sources calls `DropOver` and `Draw` each frame. Where
@@ -733,7 +733,7 @@ about, so the water a rogue pours aboard is the boats' as a storm crest's is (B2
 A danger between islands, read by its foam (the user, 2026-11-19): escaped,
 never fought (D5), and fixed by the seed (D2). The plain part is
 `Scripts/Sea/Whirlpools.cs` (`Whirlpool`, `Whirlpools`, `WhirlpoolWaters`),
-built and proved in the core (`core/Tests/WhirlpoolTests.cs`).
+built and proved in the core (`core/Tests.Sea/WhirlpoolTests.cs`).
 
 **Where they are.** Each square of the map with an island may own a
 whirlpool in the narrows to each of four neighbours (east, north,

@@ -1,0 +1,14 @@
+{
+    "name": "Boat.Parts",
+    "rootNamespace": "",
+    "references": ["Boat.World", "Boat.LandPlan", "Boat.Air", "Boat.Far", "Boat.Sky", "Boat.Sea", "Boat.Look", "Boat.Patches", "Boat.Save", "Boat.Games", "Boat.BoatPlan", "Boat.Land", "Boat.Life", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime", "Boat.Analyzers"],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

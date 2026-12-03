@@ -3,7 +3,7 @@
 
 float4 unity_FogColor;
 float3 _WorldSpaceCameraPos;
-#include "../../Shaders/Air.hlsl"
+#include "../../Scripts/Air/Shaders/Air.hlsl"
 
 RWTexture2D<float4> _Out;
 float4 _Asked;

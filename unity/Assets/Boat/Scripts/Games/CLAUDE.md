@@ -1,5 +1,12 @@
 # Games: the games played with friends
 
+## As a module (R25)
+
+- **Is:** `Boat.Games` (R17): the games' rules as plain C#. Not the game post or the hands that play (the game's).
+- **Faces:** `GameBoard` (what a game's board shows). **May reference:** `Boat.World` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
+- **Shaders:** none. **Tests:** `core/Tests.Games/` (16 files). **Scene part:** none.
+- **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`. The rest of this file is its detail and its gotchas.
+
 The rules of the mini games the owner chose (the village set and the fireside games), plain C# built in the core
 (`core/World/World.csproj` takes every file here) and tested there (`core/Tests/`). It uses only the `world`
 module and `core/UnityMath`; the land uses it (`Land/GamePost`, G2 and G3: the map's `land uses ... games`). Nothing here reads the clock, the scene or another
@@ -119,7 +126,7 @@ Checks: `dotnet test core --filter "FullyQualifiedName~GameRoundTests|FullyQuali
 
 ## The boards' and the tallies' rules (G12's core, G13, G17, G19, G21; D40)
 
-Proved by `dotnet test core` (`core/Tests/GameBoardTests.cs`, `CongkakTests`, `MuTorereTests`, `KonaneTests`,
+Proved by `dotnet test core` (`core/Tests.Games/GameBoardTests.cs`, `CongkakTests`, `MuTorereTests`, `KonaneTests`,
 `MorrisTests`, `CardsTests`, `CasinoTests`, `GoofspielTests`). They use only `Seeded` (the world module) and nothing
 of the village set's files in this folder.
 

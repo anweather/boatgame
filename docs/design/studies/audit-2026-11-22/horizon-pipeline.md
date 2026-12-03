@@ -7,15 +7,15 @@ start elsewhere. "guess" marks anything I could not show from a file.
 ## The short version
 
 1. **There are two horizons.** The sea is a flat square of water reaching 6 km each way
-   (`Scripts/Sea/Sea.cs:627,653`; its vertices are never bent, `Shaders/Sea.shader:524-539`). The sky,
+   (`Scripts/Sea/Sea.cs:627,653`; its vertices are never bent, `Scripts/Sea/Shaders/Sea.shader:524-539`). The sky,
    the far islands, the far rain and the sea's own haze sums all use a round world, 600 km in a new
-   game (`Scripts/Far/WorldShapes.cs:4`, `Shaders/Air.hlsl:10-18,36-53`). From the raft the round
+   game (`Scripts/Far/WorldShapes.cs:4`, `Scripts/Air/Shaders/Air.hlsl:10-18,36-53`). From the raft the round
    world's horizon is about 1.5 km off; the flat sea goes on to 6 km and so stands a few pixels
    *above* the line where the sky thinks the sea ends.
 2. **The gap is papered over by a copy.** Every sea pixel above the round horizon throws its own
    colour away and paints itself with a pixel copied from the picture of the solid things and the sky,
    taken just under the horizon on the same bearing (`Sea.shader:408-437`). The sky draws a thin
-   special band there for the sea to copy (`Shaders/Sky.shader:142-146,169,188-196`), and below that
+   special band there for the sea to copy (`Scripts/Sky/Shaders/Sky.shader:142-146,169,188-196`), and below that
    band it draws nothing real, only a flat dark fill, because "the sea will cover it"
    (`Sky.shader:168`, `Scripts/Sky/CloudFeature.cs:78-87`).
 3. **So the sea depends on the sky, the sky depends on the sea, and both depend on nothing standing
@@ -69,24 +69,24 @@ does not.
 
 | # | What | Shader, queue, depth | Reads | Owner (who sets its numbers) |
 |---|---|---|---|---|
-| 1 | Far islands | `Shaders/FarIsland.shader:9` Geometry, writes depth; bent down by the round world and pulled in to 7 km (`Air.hlsl:36-44`); cut where the round sea hides them (`FarIsland.shader:19-28`) | `_Air`, `_WorldShape`, `unity_FogColor`, `_SeaLevel`, cloud shadow picture | `Scripts/Far/FarShapes.cs:119-120`; distances `Scripts/Far/Reach.cs:7-10` |
+| 1 | Far islands | `Scripts/Far/Shaders/FarIsland.shader:9` Geometry, writes depth; bent down by the round world and pulled in to 7 km (`Air.hlsl:36-44`); cut where the round sea hides them (`FarIsland.shader:19-28`) | `_Air`, `_WorldShape`, `unity_FogColor`, `_SeaLevel`, cloud shadow picture | `Scripts/Far/FarShapes.cs:119-120`; distances `Scripts/Far/Reach.cs:7-10` |
 | 2 | Land, trees, grass, reef near and middle | `Land`, `ForestTree`, `Grass`, `Reef`: hazed by `Aired` (`Air.hlsl:26-34`) | same air globals | `Islands.cs` and friends |
 | 3 | Boats, players, huts, palms, sails | URP Lit, `Palm.shader:101-107`, `Sail.shader:79`: URP's own fog | `RenderSettings.fogColor`, `fogDensity` | `AirInPlay.cs:32-33` |
 | 4 | Hull mask | `Shaders/HullMask.shader:10-27`: no colour, marks stencil 8 | depth so far | boats (`Scripts/Boats/HullShape.cs:107`) |
-| 5 | Clouds, storm towers, rain shafts, sun rays | `Shaders/CloudPass.shader` Trace + Resolve, off-screen at half size; storm towers are cloud density (`SkyCommon.hlsl:519`) | weather maps `_CloudRegion`, `_CloudRegion2`, `_CloudFoot`; `_SunDirection`, `_SunColor`, `_HorizonColor`, `_FlashColor`; `_SeaHidesBelow` (skips below it, `CloudPass.shader:66`); far clouds melt into the air between 12 and 58 km (`SkyCommon.hlsl:859-860`) | `Sky.cs:449-537` (SetF/SetV), `CloudFeature.cs:183-198` |
-| 6 | Sky | `Shaders/Sky.shader:23-25` Background, no depth write | all of 5, plus `unity_FogColor`, `_FogLook`, `_StormMurk`, `_SeaLevel`, `_WorldShape`, `_CloudsFromPass`, `_SeaHidesBelow` | `Sky.cs`, `AirInPlay.cs`, `CloudFeature.cs` |
+| 5 | Clouds, storm towers, rain shafts, sun rays | `Scripts/Sky/Shaders/CloudPass.shader` Trace + Resolve, off-screen at half size; storm towers are cloud density (`SkyCommon.hlsl:519`) | weather maps `_CloudRegion`, `_CloudRegion2`, `_CloudFoot`; `_SunDirection`, `_SunColor`, `_HorizonColor`, `_FlashColor`; `_SeaHidesBelow` (skips below it, `CloudPass.shader:66`); far clouds melt into the air between 12 and 58 km (`SkyCommon.hlsl:859-860`) | `Sky.cs:449-537` (SetF/SetV), `CloudFeature.cs:183-198` |
+| 6 | Sky | `Scripts/Sky/Shaders/Sky.shader:23-25` Background, no depth write | all of 5, plus `unity_FogColor`, `_FogLook`, `_StormMurk`, `_SeaLevel`, `_WorldShape`, `_CloudsFromPass`, `_SeaHidesBelow` | `Sky.cs`, `AirInPlay.cs`, `CloudFeature.cs` |
 | 6a | The haze band the sea copies | `Sky.shader:142-146`: 0.0005 to 0.008 rad under the round horizon; drawn as the sky 0.004 rad *over* it, with near rain and the traced clouds, no sun disc or stars (`Sky.shader:169,181-196`) | as 6 | nobody: constants in the shader (`Sky.shader:135`) |
 | 6b | The fill under it | `Sky.shader:168`: flat `unity_FogColor * 0.55` | `_SeaHidesBelow` | `CloudFeature.SeaHidesBelow` (`CloudFeature.cs:78-87`) |
-| 7 | The sea (one mesh; there is no separate far strip, the "far strip" is the part of this mesh above the round horizon) | `Shaders/Sea.shader:39-53` queue 2900, ZWrite On, no blend, skipped where stencil = 8 | `_CameraOpaqueTexture`, `_CameraDepthTexture`; the sky's reflection probe; weather maps; `unity_FogColor`, `_Air`, `_WorldShape`, `_FogLook`; flashes; wave globals | `Sea.cs:398-460`; `Sky.cs` (weather, squall, breeze); `Lightning.cs:169-176` |
+| 7 | The sea (one mesh; there is no separate far strip, the "far strip" is the part of this mesh above the round horizon) | `Scripts/Sea/Shaders/Sea.shader:39-53` queue 2900, ZWrite On, no blend, skipped where stencil = 8 | `_CameraOpaqueTexture`, `_CameraDepthTexture`; the sky's reflection probe; weather maps; `unity_FogColor`, `_Air`, `_WorldShape`, `_FogLook`; flashes; wave globals | `Sea.cs:398-460`; `Sky.cs` (weather, squall, breeze); `Lightning.cs:169-176` |
 | 7a | Sea haze by distance | `Sea.shader:892` `Aired(color, p)` | `_Air`, `unity_FogColor` | `AirInPlay` |
 | 7b | Sea horizon copy | `Sea.shader:408-437` `IntoHorizonHaze` | picture copy and depth at two points on the pixel's bearing | constants `Sea.shader:121` |
 | 7c | Far whitecaps | `Sea.shader:862-863` | wind, old ripple texture, distance | `Sea.cs` |
-| 8 | Fog wall | `Shaders/FogWall.shader:6-9` queue 2950, blended | `_FogWallColor`, `_FogWallHazed`, air | `Scripts/Sky/SkyFog.cs:59-61,93-193` |
-| 9 | Far cap (forest island's cloud) | `Shaders/FarCap.shader:9-16` queue 2980, blended, bent | air, main light | `Scripts/Sky/ForestBeacon.cs:120-122` |
-| 10 | Far rain (forest island's) | `Shaders/FarRain.shader:9-17` queue 2990, blended, bent; its own grey (`FarRain.shader:75`) | `unity_FogColor`, sky light, air | `ForestBeacon.cs:96-98` |
+| 8 | Fog wall | `Scripts/Sky/Shaders/FogWall.shader:6-9` queue 2950, blended | `_FogWallColor`, `_FogWallHazed`, air | `Scripts/Sky/SkyFog.cs:59-61,93-193` |
+| 9 | Far cap (forest island's cloud) | `Scripts/Far/Shaders/FarCap.shader:9-16` queue 2980, blended, bent | air, main light | `Scripts/Sky/ForestBeacon.cs:120-122` |
+| 10 | Far rain (forest island's) | `Scripts/Far/Shaders/FarRain.shader:9-17` queue 2990, blended, bent; its own grey (`FarRain.shader:75`) | `unity_FogColor`, sky light, air | `ForestBeacon.cs:96-98` |
 | 11 | Spray, rain streaks, smoke, flame, wind lines | queue 3000, blended; `Spray.shader:77-80`, `Smoke.shader:31,46`, `Flame.shader:35-37` | air; smoke and flame also `_FogLook` | `Spray.cs`, `Village.cs`, `WindLines.cs` |
-| 12 | Lightning bolt | `Shaders/Bolt.shader:6-13` queue 3010, added | none | `Lightning.cs` |
-| 13 | Under water | `Shaders/Underwater.shader:8-11` ball drawn first; camera clear switched to a flat colour (`Underwater.cs:131,184`) | `_UnderColor`, `_UnderSun` | `Scripts/Sea/Underwater.cs:119-140` |
+| 12 | Lightning bolt | `Scripts/Sky/Shaders/Bolt.shader:6-13` queue 3010, added | none | `Lightning.cs` |
+| 13 | Under water | `Scripts/Sea/Shaders/Underwater.shader:8-11` ball drawn first; camera clear switched to a flat colour (`Underwater.cs:131,184`) | `_UnderColor`, `_UnderSun` | `Scripts/Sea/Underwater.cs:119-140` |
 | 14 | Post-processing | none | | |
 
 How distance is measured differs by reader: straight-line distance to the true (unbent) place for far

@@ -1,0 +1,13 @@
+# The island maker's islands in play (`Boat.MadeIslands`)
+
+The island maker's game-facing files (R18): the made islands handed to the islands' plan (`MadeIslands`,
+`MadeIslandsInPlay`), their growth (`Growth`), the nearest great city (`NearestCity`, handed to `HomeLane` as the game
+loads). It is not the island maker (`../IslandMaker/`, which knows nothing of the game) and counts as the `islandmaker` module.
+
+- **Faces:** none of its own; it fills the islands' plan's `IIslandSource`.
+- **May reference:** `Boat.World`, `Boat.LandPlan`, `Boat.IslandMaker`.
+- **Shaders:** none. **Tests:** the islands' plan's and the island maker's projects (`core/Tests.Landplan/MadeIslands*Tests`,
+  `core/Tests.Islandmaker/`).
+- **Prove a change:** `picked.mjs --run`, the lint, `compile.mjs`, the quick scripted run's hash.
+- **Gotchas:** a made island's numbers come from the seed through the plan; nothing here may be named by the island maker.
+- **Doc:** `../IslandMaker/CLAUDE.md`, `../../../../docs/islands-and-land.md`.

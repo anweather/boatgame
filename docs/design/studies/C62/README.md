@@ -7,7 +7,7 @@ Unity half (a hand swinging it, its collider, its sound, two players) is not bui
 
 ## The rules (proposed for the owner)
 
-`unity/Assets/Boat/Scripts/Talk/CityDoors.cs`, tested by `core/Tests/CityDoorsTests.cs`. A door is **open**, **shut**
+`unity/Assets/Boat/Scripts/Talk/CityDoors.cs`, tested by `core/Tests.Islandmaker/CityDoorsTests.cs`. A door is **open**, **shut**
 or **locked**, read at any moment from the game clock and the people's days (`Folk`, K31), which come from the seed:
 nothing is stepped, nothing is rolled, so every machine sees the same door.
 
@@ -71,7 +71,7 @@ nobody who works in it, and both stores stay barred.
 ## The leaves
 
 `unity/Assets/Boat/Scripts/IslandMaker/City/KitLeaf.cs` (any city: a leaf as its own recipe, hung at one jamb, how far
-it swings clear, how it is drawn) and `BoneDoors.cs` (the bone city's leaves), tested by `core/Tests/KitDoorTests.cs`.
+it swings clear, how it is drawn) and `BoneDoors.cs` (the bone city's leaves), tested by `core/Tests.Islandmaker/KitDoorTests.cs`.
 
 - **In the guide's stuff:** a house's, a shop's and the inn's leaf is **baleen plates** edge to edge on a rib frame
   (two stiles, three rails), their tops a little uneven as the ends' are; the kelp hut's a **rye mat** lashed on a rib

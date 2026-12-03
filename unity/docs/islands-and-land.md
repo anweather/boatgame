@@ -49,7 +49,7 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   square crossing 240 m (`TreeLevels.ForestWholeTo`) cross-fades its trees from whole to plain, its bushes at 24 m,
   and its low growth thins away at 110 m; an island's small plants thin away at 90 m and its bushes, screwpines and
   fallen palms at 220 m; each over half a second (`FadeSeconds`) by a dither band each place carries in its bottom row
-  (`TreeLevels.Banded`, `Shaders/StandIn.hlsl`, read by `Boat/Forest Tree`), a square out of the view taking its
+  (`TreeLevels.Banded`, `Scripts/Look/Shaders/StandIn.hlsl`, read by `Boat/Forest Tree`), a square out of the view taking its
   level at once. The palms are no longer a thing and an `LODGroup` each: `PalmStand` draws an island's palms many at a
   time with `Boat/Palm Stand` (Boat/Palm's Lit look; its corners pulled from the five shapes of a level in one buffer,
   so a level is one draw for the trunks and one for the fronds), whole within 280 m of each palm's middle
@@ -189,7 +189,7 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   each of `ForestTrees`' trees into a place, a turn (up its trunk, about it by its `turn`) and a size (its height over
   the reference; a log its length and girth). `ForestStand` (made by `Islands` with the forest island, its trees
   placed on the island's worker thread with its ground) keeps them in 64 m squares and each frame draws the squares in
-  view (and any within 120 m, for their shadows) with `Shaders/ForestTree.shader` from a buffer of their places
+  view (and any within 120 m, for their shadows) with `Scripts/Look/Shaders/ForestTree.shader` from a buffer of their places
   (`Graphics.RenderMeshPrimitives`, `_Trees`; no instancing variants, which a build strips when no material asks
   for them): whole within 240 m (casting the canopy's shadows, so it is dim under it with the sun's patches through
   the gaps), plain past it; drawn only while the island itself is shown (within 1.2 km, `Islands.TallShown`), past
@@ -209,11 +209,11 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   worker thread: an 8 m grid of its ground with each tree's crown laid over it as high as its top (`ForestTrees`), so
   the forest is one dark mass (`Forest`, `ForestLit`, mottled), the cliffs and the falls' face grey wet rock (`Rock`,
   `RockPale`, paler the steeper), the cove's sand black; nothing under the sea (seed 1: 22,801 points, 11,418
-  triangles, highest 184 m). `FarShapes` (B168, below) draws it with `Shaders/FarIsland.shader` past `Reach.TallNear`
+  triangles, highest 184 m). `FarShapes` (B168, below) draws it with `Scripts/Far/Shaders/FarIsland.shader` past `Reach.TallNear`
   (1.2 km) from the island's middle; nearer, `Islands` shows the island itself (the forest island's far LOD is never
   culled, its renderers are turned off past the hand-over). `ForestBeacon` (added to the Islands object when it starts,
   not in the scene; it makes its materials from the shaders by name, which reach a build as `Land.shader`'s fallbacks:
-  Land, Far Island, Far Cap, Far Rain) draws its cloud cap and rain. **The far air** (`Shaders/Air.hlsl`,
+  Land, Far Island, Far Cap, Far Rain) draws its cloud cap and rain. **The far air** (`Scripts/Air/Shaders/Air.hlsl`,
   `_FarAir`, from `Air`, written by `AirInPlay` each frame, `sky-and-light.md` "The air"): the forest island's shapes are thinned by `exp(-d / reach)`, the reach
   `Air.ClearReach` (30 km) in dry air down to `Air.DampReach` (9 km) in damp air (the humidity where the camera is), times the
   weather's own thicker haze over the clear air's (`Air.Extra`: rain, a fog bank), instead of
@@ -226,9 +226,9 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   air over the ridge (`StillLift` 0.35 in no wind to 1 at `LiftWind` 7 m/s) x none under a storm's own cloud
   (`StormFrom` 0.3 to `StormGone` 0.6); it streams downwind `StreamShortest` (500 m) + `StreamPerWind` (160 m) a m/s of
   wind; `rain` from `RainFrom` (0.7) to `RainFull` (0.95) of the amount. Drawn by `ForestBeacon` as `capHeaps` (10)
-  lumpy heaps (`Shaders/FarCap.shader`: soft, ragged at the rims, white lit on the sunward side, grey beneath) lying on
+  lumpy heaps (`Scripts/Far/Shaders/FarCap.shader`: soft, ragged at the rims, white lit on the sunward side, grey beneath) lying on
   the summit and streaming off downwind along the cap's length, thinner downstream; not in the sky's cloud layer, whose
-  base stands at 1.5 km. The rain hangs on the weather side (`Shaders/FarRain.shader`): a streaked grey curtain round
+  base stands at 1.5 km. The rain hangs on the weather side (`Scripts/Far/Shaders/FarRain.shader`): a streaked grey curtain round
   the peak's upwind flank from the sea to the cap. Seed 1 over the world's first 8 days (`ForestCapTests.Table`): a cap
   15.9 hours of 24 (none on the two dry days, 2 and 3), rain on its weather side 5.4 hours of 24 (most of the first
   two, damp, days). **Its seabirds** (`Colony`): the forest island (`IslandKind.Tall`) keeps terns, boobies and
@@ -355,7 +355,7 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   `GroundLayers.WeatherFrom`: against `WeatherCells.Steering`, and the top share of the island's height), b large soft
   patches from the island's seed (110 m and 38 m), a bare worn spots on dry ground. `Islands` hands it to the ground,
   its rocks and the hill path (`_GroundLayers`, `_GroundLayersRect`, the same property block as the palm shade).
-  `Shaders/GroundLayers.hlsl` turns it into the grass's weights (`GroundLayersAt`: lush, dry, earth, patch, tone;
+  `Scripts/Look/Shaders/GroundLayers.hlsl` turns it into the grass's weights (`GroundLayersAt`: lush, dry, earth, patch, tone;
   the palms' crown shade adds lush, noise of 12 m, 5 m and 2 m breaks the patches up, earth where the ground is
   steeper than about 0.6, `n.y` 0.86 to 0.68) and colour (`GroundTurf`: `_Grass`, `_Lush`, `_Dry`, `_Earth`, set
   by the builder); the shell grass (B98) includes the same file. Where the grass, sand and rock
@@ -363,7 +363,7 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   tools/views/near/ground-views.txt` (the home island from 300 m, 1 km and from the west, a slope ashore, a slope from above,
   the hilltop two ways).
 - **The grass in the wind (B98; GLOSSARY: grass in the wind).** All in shaders, nothing per blade on the CPU.
-  `Shaders/GrassWind.hlsl` (included by `Land.shader` and `Grass.shader`): how far the blades are laid over at a place
+  `Scripts/Look/Shaders/GrassWind.hlsl` (included by `Land.shader` and `Grass.shader`): how far the blades are laid over at a place
   (`GrassWindAt(...).bend`, 0 to 1) from the sea's wind (`_SeaWind`: the wind the sail feels, with its gusts
   `_SeaGust`/`_SeaGusts` as `Sea.Gust` has them, and the first trip's gust band `_SeaSquall` as `Sea.shader`'s
   `Squall`), times bands of value noise 9 m along the wind and 45 m across it that run downwind. The bands' phases
@@ -451,8 +451,8 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   side, and the leaves' undersides were lit as their tops). Checked by
   `PlantShapeTests`; a new generated shape can be checked the same way.
 - **The trees in the wind (B165; GLOSSARY: trees in the wind).** The palms (their trunk and frond materials on
-  `Shaders/Palm.shader`, URP's Lit passes with each vertex moved first, no lightmaps) and the forest's trees
-  (`ForestTree.shader`) move on the graphics card by `Shaders/Sway.hlsl`: each vertex carries its share in uv3
+  `Scripts/Look/Shaders/Palm.shader`, URP's Lit passes with each vertex moved first, no lightmaps) and the forest's trees
+  (`ForestTree.shader`) move on the graphics card by `Scripts/Look/Shaders/Sway.hlsl`: each vertex carries its share in uv3
   (`SwayPlan.Vertex`, set by `PalmShape` and `ForestShapes`: x how far the trunk's bend reaches it, the top's height
   times its height's share squared, the forest's stiffer by `ForestStiff`; y how far out along its frond, z its
   frond's phase, w the frond's length; a forest crown's leaves flutter as a 0.35 m frond). `Islands` sets

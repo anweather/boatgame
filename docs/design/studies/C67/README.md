@@ -50,7 +50,7 @@ Why this rule (the least change):
 - **The island, its place and the quay stay.** Rik's island (Green downs, Large Rolling, 620 m) and its quay's end
   (-10,885, 18,478) are the same; the bone city's plan is laid on the island's own ground.
 
-Tests (`core/Tests/GameSeedCityTests.cs`): the trade, the hulks passed over, a nearest already bone left alone; seed 1:
+Tests (`core/Tests.Islandmaker/GameSeedCityTests.cs`): the trade, the hulks passed over, a nearest already bone left alone; seed 1:
 Rik bone, the other four as the fit gives them (Per giant, Niras cone, Magoth hulks, Fan cliff); seeds 2 to 20: every
 city as the fit gives it (long); Rik's plan laid as Mawas's (long).
 

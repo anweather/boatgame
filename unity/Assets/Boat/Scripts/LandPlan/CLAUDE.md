@@ -1,5 +1,12 @@
 # The islands' plan
 
+## As a module (R25)
+
+- **Is:** `Boat.LandPlan` (R18), below.
+- **Faces:** `IIslandSource` (`IslandSource`: the island maker's islands handed in), `HomeLane`. **May reference:** `Boat.World` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
+- **Shaders:** none (the ground's layers are drawn by the look's `GroundLayers.hlsl`). **Tests:** `core/Tests.Landplan/` (8 files), 8 in `Editor/Tests/` (`IslandTests`, `PathEverySeedTests`, the plants', the forest's). **Scene part:** none.
+- **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`; the quick scripted run's hash when an island moves. The rest of this file is its detail and its gotchas.
+
 `Boat.LandPlan` (R18): where the islands, their paths, rocks, trees and plants are, as plain sums of the seed, with no
 Unity object and nothing of the game above it; what the sea, the sky, the far field, the shapes and the land may know of
 the land. It references only `Boat.World` (and `Boat.Analyzers`); the core compiles it as the `landplan` module.

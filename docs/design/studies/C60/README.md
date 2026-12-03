@@ -137,7 +137,7 @@ has its own test.
 
 ## Proof
 
-`core/Tests/CityWallTests.cs`: `AnEndBelowACliffWhoseTopMeetsTheSeaHasItsCoastalTowerOnTheCliffTopItsFootSafe` (Rik,
+`core/Tests.Islandmaker/CityWallTests.cs`: `AnEndBelowACliffWhoseTopMeetsTheSeaHasItsCoastalTowerOnTheCliffTopItsFootSafe` (Rik,
 Perinen: two towers, one on a cliff top, its end kept with its reason and pier, the full tower, over `RockMost` over
 the sea, `CliffBack` to `CliffBackMost` back from the edge, the ground under the drum falling under 1 m, its foot off
 cliff, road, street, plot and water, a cliff's edge before it on its facing and the sea within `CliffAcross` below;

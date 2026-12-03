@@ -161,7 +161,7 @@ which only Ketapak (of the 24) gets. The plan's other tests pass as they were; n
 
 ## Proof
 
-`core/Tests/CityWallTests.cs`, long, on the nine cities:
+`core/Tests.Islandmaker/CityWallTests.cs`, long, on the nine cities:
 `HousesARoadLeadsOutToBeyondTheMainBuiltGroundStayOutsideAndTheirWalksGoThroughAGate` (Nelo, Tal, Rik, Fapa: every
 outlying plot is outside; its people's walk to the market by the streets, as `TownRoutes` walks it, crosses the wall
 only in a gate; Nelo 42 of 42 and Tal 4 of 4 come in through a gate),

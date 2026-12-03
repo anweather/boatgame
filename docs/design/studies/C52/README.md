@@ -156,7 +156,7 @@ long tests pass as they were (`CityPlanTests` 20, `CityOpenTests`, `CityMajorsTe
 
 ## Proof
 
-`core/Tests/CityWallTests.cs`:
+`core/Tests.Islandmaker/CityWallTests.cs`:
 
 - Quick: `EachKindHasItsEdgeAndOnlyTheBoneAndChalkCitiesAreLaid`,
   `TheBoneWallAndItsGateAreItsOwnBoneAndTheGateLeavesItsRoadOpen`, `ATownASmallCityAndAnOpenKindHaveNoWall`.

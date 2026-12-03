@@ -11,7 +11,7 @@ public class WetSandBindingTests
     public void TheKernelRunsQuietlyWithTheIslandsBedDroppedAndMarksItUnknown()
     {
         if (!SystemInfo.supportsComputeShaders) Assert.Ignore("no compute shaders here");
-        var asset = AssetDatabase.LoadAssetAtPath<ComputeShader>("Assets/Boat/Shaders/WetSand.compute");
+        var asset = AssetDatabase.LoadAssetAtPath<ComputeShader>("Assets/Boat/Scripts/Sea/Shaders/WetSand.compute");
         Assert.IsNotNull(asset);
         var compute = Object.Instantiate(asset);
         var kept = new Texture[SeaTextures.Length];

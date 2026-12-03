@@ -37,7 +37,7 @@ try {
   await take('sky.mjs');
   await editor.ready();
   console.log(await r(`UnityEditor.AssetDatabase.Refresh();
-foreach (var p in new[]{"Assets/Boat/Shaders/Sky.shader","Assets/Boat/Shaders/CloudPass.shader"}) UnityEditor.AssetDatabase.ImportAsset(p, UnityEditor.ImportAssetOptions.ForceUpdate);
+foreach (var p in new[]{"Assets/Boat/Scripts/Sky/Shaders/Sky.shader","Assets/Boat/Scripts/Sky/Shaders/CloudPass.shader"}) UnityEditor.AssetDatabase.ImportAsset(p, UnityEditor.ImportAssetOptions.ForceUpdate);
 var sb = new System.Text.StringBuilder();
 foreach (var n in new[]{"Boat/Sky","Hidden/Boat/Cloud Pass"}) foreach (var m in UnityEditor.ShaderUtil.GetShaderMessages(UnityEngine.Shader.Find(n))) if (m.severity == UnityEditor.Rendering.ShaderCompilerMessageSeverity.Error) sb.Append(n + ": " + m.message + " (" + m.line + "); ");
 return sb.Length == 0 ? "shaders ok" : sb.ToString();`));

@@ -10,6 +10,7 @@ import { readRows, layerOf } from './rules/layers.mjs';
 import { blanked } from './rules/csharp.mjs';
 import { reachFindings } from './rules/modules.mjs';
 import { sealedFindings, cutFindings } from './rules/assemblies.mjs';
+import { folderFindings } from './rules/modulefolders.mjs';
 import { check as chemistryFindings, piece as chemistryPiece } from '../make/chemistry.mjs';
 
 export { blanked };
@@ -275,6 +276,11 @@ function main() {
   const cut = cutFindings(new Map([...texts].filter(([p]) => /^unity\/Assets\/Boat\/(Scripts|Editor)\//.test(p))), asmdefs, readFileSync(join(root, 'tools', 'work', 'modules.txt'), 'utf8'));
   errors.push(...cut.errors);
   console.log(`the cut assemblies (tools/work/modules.txt's rows with an .asmdef, R17): ${cut.cut.length} (${cut.cut.join(', ')}), ${cut.errors.length} not as their rows say`);
+  const everyPath = (staged ? git('ls-files') : git('ls-files', '--cached', '--others', '--exclude-standard')).split('\n').filter(Boolean);
+  const testsText = staged ? git('show', ':core/Tests.props') : readFileSync(join(root, 'core', 'Tests.props'), 'utf8');
+  const folders = folderFindings({ paths: everyPath, texts, mapText: readFileSync(join(root, 'tools', 'work', 'modules.txt'), 'utf8'), testsText, cut: cut.cut });
+  errors.push(...folders.errors);
+  console.log(`the modules' own folders (tools/work/rules/modulefolders.mjs, R25): ${folders.counts.claude} of ${folders.modules} with a CLAUDE.md, ${folders.counts.shaders} shaders, ${folders.counts.tests} core tests and ${folders.counts.parts} scene parts inside them, ${folders.counts.editorTests} Editor tests still in Editor/Tests/; ${folders.errors.length} outside`);
   const vendored = chemistryFindings(root);
   errors.push(...vendored);
   console.log(`the chemistry piece (${chemistryPiece}): ${vendored.length ? `${vendored.length} problems` : 'as synced'}`);

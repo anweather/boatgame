@@ -490,7 +490,7 @@ Out of Play mode the Editor's view now takes the same air as play (the thickened
 draws. `node tools/views/sky.mjs <folder> <views> --air` writes `air.txt`, the air each view was drawn in to the last bit, to
 compare two runs; a views line's `fog=<0 to 1>` holds a fog bank over the camera (`Sky.heldFog`).
 
-**One model in every shader (B167).** `Shaders/Air.hlsl` (was `FarAir.hlsl`): what is left of a shape at a distance is
+**One model in every shader (B167).** `Scripts/Air/Shaders/Air.hlsl` (was `FarAir.hlsl`): what is left of a shape at a distance is
 `AirSeen(d) = exp(-d / reach) * exp(-(extra * d)^2)` (`_Air` = 1/reach, extra, where far shapes are drawn nearer, `Reach.DrawnAt`); under the water it is the water's own `exp(-(density * d)^2)`. `Aired` and
 `AiredBy` draw a colour toward the air's (`unity_FogColor`) by it; `EarthBent` sinks a far shape by the curve of the
 world (one radius, the pace's dial, B175: `_WorldShape` from `WorldShapes.Now`, read by `WorldBend` and `WorldShell`, also `SkyCommon`'s `Earth`; `islands-and-land.md`, "The world's radius"). Every shader of ours draws by it in place of URP's `MixFog`: bird,

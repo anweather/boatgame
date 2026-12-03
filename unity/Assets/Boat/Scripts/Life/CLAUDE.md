@@ -1,5 +1,12 @@
 # Living things: birds, fish and the reef
 
+## As a module (R25)
+
+- **Is:** `Boat.Life` (R20): birds, fish, the reef, fishing. Not their shapes (`../Look/`).
+- **Faces:** `FishingGrounds`; the swimmer found by the crew's face (`Crews.Here`). **May reference:** `Boat.World`, `LandPlan`, `Sky`, `Sea`, `Look`, `Land`, `Patches` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
+- **Shaders:** `Shaders/Reef.shader` (the birds' and fish's are the look's). **Tests:** `core/Tests.Life/` (2 files), `BirdTests`, `CryTests`, `FishTests` in `Editor/Tests/`. **Scene part:** `Editor/LifePart.cs`, in `Boat.Parts` by `Editor/Boat.Parts.asmref`.
+- **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs build`; the golden views. The rest of this file is its detail and its gotchas.
+
 Code in `Assets/Boat/Scripts/Life/`, shapes in `Scripts/Look/`. The decision:
 D14, `docs/design/adr/0014-life-does-what-it-needs.md`. What each thing does comes
 from its needs and is fixed by the seed, the hour and the clock.
@@ -81,7 +88,7 @@ bob are the Unity half.
 
 ## Fishing on a line (G03)
 
-Core only, nothing in play uses it yet; tests `core/Tests/FishingTests.cs` (`dotnet test core --filter FishingTests`,
+Core only, nothing in play uses it yet; tests `core/Tests.Life/FishingTests.cs` (`dotnet test core --filter FishingTests`,
 its last test prints a day's fishing from a raft as a table).
 
 - `LineFishKind` (`LineFish.cs`): the fish a line takes, by the biomes' names (`Biomes`' `fish`), each of a

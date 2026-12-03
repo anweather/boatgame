@@ -29,7 +29,7 @@ makes a material of its own. Glossary: building kit.
 
 ## Its own material (X15, the user: "our own material for built things")
 
-Every look but the sail is drawn with `Boat/Kit` (`Shaders/Kit.shader`), URP's Lit copied whole (its properties and
+Every look but the sail is drawn with `Boat/Kit` (`Scripts/Land/Shaders/Kit.shader`), URP's Lit copied whole (its properties and
 passes, the comments taken out) with the forward pass's fragment our own (`KitPatches.hlsl`'s `KitPassFragment`,
 URP's `LitPassFragment` with one call): before the lighting the surface is changed by the patches of the thing it is
 drawn on (`ApplyKitPatches`): darker and glossier where wet, brown where scorched, black where charred, dark with
@@ -42,7 +42,7 @@ box, in an empty cell or with nothing shown it is drawn as Lit draws it: on the 
 kit on Lit and on `Boat/Kit` agreed, none moved (`unity/Builds/pictures/X15/golden-before-lit.jpg`,
 `golden-after-kit.jpg`). The builder makes the looks with `SceneKit.Kit()` (`VillagePart`) and turns their motion
 vectors pass off as URP's Lit editor does; the kit carries the cells' compute shader (`BuildingKit.patchCells`,
-`Shaders/PatchCells.compute`: `Clear`, and `Scatter`, which writes only the cells that changed).
+`Scripts/Land/Shaders/PatchCells.compute`: `Clear`, and `Scatter`, which writes only the cells that changed).
 
 ## The parts (`BuildingKit`, static; world positions, a parent to hang them on)
 

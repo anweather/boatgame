@@ -155,7 +155,7 @@ they were, long ones too; no kept number moved. What changed:
 
 ## Proof
 
-`core/Tests/CityWallTests.cs`: `EachWalledKindHasItsTurretAboutHalfItsTowersHeight`,
+`core/Tests.Islandmaker/CityWallTests.cs`: `EachWalledKindHasItsTurretAboutHalfItsTowersHeight`,
 `TheBoneTurretIsItsOwnBoneUnderFourThousandTrianglesWithNoLookOutInFourShapes` (2,388 to 2,784 triangles),
 `AnInnerEndOfAWallInSeveralRunsEndsAtTheWaterInATurret` (Zel, Sagorith: every inner end at a turret, no bare pier, each
 turret under 3 m from the water, off the towers and the other turrets),

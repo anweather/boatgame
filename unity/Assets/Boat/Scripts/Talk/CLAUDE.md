@@ -1,8 +1,15 @@
 # Talk: people who speak (D50), and their days (K31)
 
+## As a module (R25)
+
+- **Is:** `Boat.Talk` (R17): people who speak and their days, as plain C#. Not the people drawn in the city (`City/Scene/CityPeople.cs`).
+- **Faces:** none. **May reference:** `Boat.World`, `Boat.Goals` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
+- **Shaders:** none. **Tests:** in the island maker's project (`core/Tests.Islandmaker/`: `TalkTests`, `PeopleTests`, `CrowdTests`, ...), as they run beside the cities' plans. **Scene part:** none.
+- **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`; `dotnet run --project core/Islands -c Release -- talk|people <seed>`. The rest of this file is its detail and its gotchas.
+
 The rules of people speaking, and of their days, in plain C# built in the core (`core/World/World.csproj` takes every file here) and tested
-there (`core/Tests/TalkTests.cs` and `PeopleTests.cs`, quick; `core/Tests/TalkCityTests.cs` and `PeopleCityTests.cs`, long,
-on seed 1's cities; `core/Tests/CrowdTests.cs`, quick on a little town with its ground, long on seed 13's bone city, seed 1's bone city Rik and seed 6's chalk city Tonos, chalk's worked example since C67 made Rik bone). It
+there (`core/Tests.Islandmaker/TalkTests.cs` and `PeopleTests.cs`, quick; `core/Tests.Islandmaker/TalkCityTests.cs` and `PeopleCityTests.cs`, long,
+on seed 1's cities; `core/Tests.Islandmaker/CrowdTests.cs`, quick on a little town with its ground, long on seed 13's bone city, seed 1's bone city Rik and seed 6's chalk city Tonos, chalk's worked example since C67 made Rik bone). It
 uses only the `world` module (`Seeded`, `GameDay`, the world's syllables in `CityNames`) and the `goals` module (`Ask`,
 `Journal`, `Settlement` and its stock, `Market`, `Goods`, `Job`, `Coins`, `AskPace`). Nothing in the game uses it yet.
 
@@ -323,7 +330,7 @@ with nobody in), read from its people's days, never stepped: a store always lock
 works open while one who works there is at work (or resting) in it (`AtWorkIn`), else barred; a home unlocked while one
 of its people is in and awake (`AwakeIn`: at home, sheltering or resting at home, at a craft at their own door), else
 locked, and open for `PassHours` (a game minute) either side of each of its people's walks leaving or reaching it
-(`Passing`). Tested by `core/Tests/CityDoorsTests.cs`; tool: `dotnet run --project core/Islands -c Release -- doors
+(`Passing`). Tested by `core/Tests.Islandmaker/CityDoorsTests.cs`; tool: `dotnet run --project core/Islands -c Release -- doors
 [seed:which ...] [--out <folder>]` (by default Mawas: its doors unlocked by hour and kind); the leaves themselves are the
 building kit's (`IslandMaker/City/KitLeaf.cs`, `unity/docs/building-kit.md`); `docs/design/studies/C62/`.
 

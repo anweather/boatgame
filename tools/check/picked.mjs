@@ -9,7 +9,7 @@ import { readTestMap, survey } from '../lib/picked.mjs';
 import { longClasses, hashed, dotnetVersion, readRecord, writeRecord, pending, readTrxFolder, settle, withTrx, recordFile } from '../lib/longpass.mjs';
 import { check as checkProjects, checkSelects, layout, pickProjects, pickLong, longWhere, intersect, short, classesOf, restProject, isModuleProject } from '../lib/testprojects.mjs';
 
-export const CityLook = ['unity/Assets/Boat/Scripts/City/', 'unity/Assets/Boat/Scripts/IslandMaker/City/', 'unity/Assets/Boat/Scenes/Modules/CityWorkbench.unity', 'core/Tests/KitMeshTests.cs', 'core/Tests/CityBuildingsTests.cs', 'core/Tests/KindPictureTests.cs', 'core/Islands/KindPicture.cs', 'core/Islands/KitRaster.cs', 'tools/measure/city/', 'docs/design/cities/', '.claude/skills/city-kind/'];
+export const CityLook = ['unity/Assets/Boat/Scripts/City/', 'unity/Assets/Boat/Scripts/IslandMaker/City/', 'unity/Assets/Boat/Scenes/Modules/CityWorkbench.unity', 'core/Tests.Islandmaker/KitMeshTests.cs', 'core/Tests.Islandmaker/CityBuildingsTests.cs', 'core/Tests.Islandmaker/KindPictureTests.cs', 'core/Islands/KindPicture.cs', 'core/Islands/KitRaster.cs', 'tools/measure/city/', 'docs/design/cities/', '.claude/skills/city-kind/'];
 export const CityLookProject = 'core/Tests.Islandmaker/Tests.Islandmaker.csproj';
 export const isCityLook = (f) => CityLook.some((p) => f.startsWith(p));
 

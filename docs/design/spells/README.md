@@ -11,7 +11,7 @@ big spell charms, each a design first"). Three designs, each shown to the user b
 
 They were written from the integrate tip (`integrate/core-waiting-2026-11-29`, a8819c09) and the meteor's two branches,
 which are not merged into it yet: `task/X21-meteor-in-play` (e1523469: `Scripts/Meteor/`, `Scripts/Strike/`,
-`Sea/SeaHeightSources.cs`, `Shaders/SeaRingWaves.hlsl`, `strikes.json`) and `task/X21-the-chemistry-rules-a-piece`
+`Sea/SeaHeightSources.cs`, `Scripts/Sea/Shaders/SeaRingWaves.hlsl`, `strikes.json`) and `task/X21-the-chemistry-rules-a-piece`
 (c9ffdadf: the piece's README and the rules). X22's pegboard has no branch yet. Nothing here was measured: every number
 is a first guess from the code and the files named, to be measured when built (each step's "Done when").
 

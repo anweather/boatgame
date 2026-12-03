@@ -1,7 +1,14 @@
 # Goals: deeds, asks, coins (D25)
 
+## As a module (R25)
+
+- **Is:** `Boat.Goals` (R17): deeds, asks, the board, coins and hoards, stalls, hirelings as plain C#. Not the board drawn or the people who ask (`Talk/`).
+- **Faces:** `CrewSea` (what the crew has done at sea), `Archetypes`. **May reference:** `Boat.World` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
+- **Shaders:** none. **Tests:** `core/Tests.Goals/` (5 files). **Scene part:** none.
+- **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`; `dotnet run --project core/Islands -c Release -- asks|pace` for the board over days. The rest of this file is its detail and its gotchas.
+
 The gameplay loop's rules, plain C# built in the core (`core/World/World.csproj` takes every file here) and
-tested there (`core/Tests/GoalsTests.cs`, `core/Tests/EconomyTests.cs`, `core/Tests/PlayedCrewTests.cs`). It uses only the `world` module (`Seeded`); nothing in the game uses it
+tested there (`core/Tests.Goals/GoalsTests.cs`, `core/Tests.Goals/EconomyTests.cs`, `core/Tests.Goals/PlayedCrewTests.cs`). It uses only the `world` module (`Seeded`); nothing in the game uses it
 yet. The study behind it: `docs/design/studies/gameplay-loop-2026-11-23.md`.
 
 ## Its face
@@ -92,7 +99,7 @@ into a settlement's chest; the goods spent are used up.
   wear)` (2 sailcloth, 3 flax, 4 hours a size, the wear cleared); `BuyPrice(boat, harms)`, `BuyOld(economy, at, boat,
   harms, seller)` (a quarter of the building coins less a tenth of that a harm, never under an eighth, from the city's
   chest; her parts, `PartsOf`, into the yard's `salvage`, which starts with `HulksStock`); `SalvageCost`, `BuySalvage`
-  (half a part's worth). Tests: `core/Tests/YardOffersTests.cs`; the table: `docs/design/studies/cities-C37/README.md`.
+  (half a part's worth). Tests: `core/Tests.Goals/YardOffersTests.cs`; the table: `docs/design/studies/cities-C37/README.md`.
   The game still builds one `Shipyard` with no offer for the nearest city (`PlayedCrew`): giving it the city's offer is
   the loop's to do.
 - **`Economy.PayWages(hands, strongbox, place, now)`**: the hired hands' wages into the port's chest, and who left.
@@ -154,7 +161,7 @@ ship launched on `SecondShipDay` 94 (day 104 before) and the K22 crew's asks pai
 - **The sea it asks** (`ICrewSea`, an `IAskWorld`): its `Places`; `WayKm(from, to, reachKm)`, the way by legs no
   longer than the boat's reach (`AskPace`: the raft 8 km, the canoe 25, the ship any); `Ahead(...)`, the first storm
   overhead on that way for a boat leaving then at its speed (`CrewStorm`: how far out, how long overhead). The goals
-  module knows no positions: the test's sea (`core/Tests/PlayedCrewTests.cs`) lays the economy's five settlements and
+  module knows no positions: the test's sea (`core/Tests.Goals/PlayedCrewTests.cs`) lays the economy's five settlements and
   the forest island on each seed's own sea (home, the downs at the nearest great city along the home lane, the rest
   turned to that lane and set on the nearest real island; every real island within 70 km a place to pass) and asks
   `Storms.Weather.Here` every 30 s of the passage.

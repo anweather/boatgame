@@ -28,5 +28,5 @@ had some initial theme rules, but I'd like to throw those out.")
 - **Reopen if:** the strange biomes read as random rather than as places (then fewer, each richer); a biome can't
   be drawn well from a height map (caves, arches, floating things need ground that isn't one); the landing check
   makes islands look alike.
-- **Built by:** this session (`Scripts/IslandMaker/`, `core/Tests/IslandMakerTests.cs`, `core/Islands`). The
+- **Built by:** this session (`Scripts/IslandMaker/`, `core/Tests.Islandmaker/IslandMakerTests.cs`, `core/Islands`). The
   bridge to `IslandPlan` and the raising is not built.

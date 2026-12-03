@@ -99,6 +99,7 @@ assembly Boat.Look        Scripts/Look/         look
 assembly Boat.BoatPlan    Scripts/BoatPlan/     boatplan
 assembly Boat.Land        Scripts/Land/         land +Unity.InputSystem +Unity.Collections +Unity.Mathematics
 assembly Boat.Life        Scripts/Life/         life
+assembly Boat.Parts       Editor/Parts/         +Boat.World +Boat.LandPlan +Boat.Air +Boat.Far +Boat.Sky +Boat.Sea +Boat.Look +Boat.Patches +Boat.Save +Boat.Games +Boat.BoatPlan +Boat.Land +Boat.Life +Unity.RenderPipelines.Core.Runtime +Unity.RenderPipelines.Universal.Runtime
 assembly Boat.Boats       Scripts/Boats/        boats ship
 assembly Boat.CityLook    Scripts/City/Look/    +Boat.World +Boat.IslandMaker
 assembly Boat.CityFaces   Scripts/City/Faces/   +Boat.World +Boat.IslandMaker
@@ -121,6 +122,11 @@ place Scripts/Net/VoiceMeter.cs  Boat.NetRuns
 place Scripts/City/Look/    Boat.CityLook
 place Scripts/City/Faces/   Boat.CityFaces
 place Scripts/City/Scene/   Boat.CityScene
+place Editor/Parts/         Boat.Parts
+place Scripts/Sea/Editor/   Boat.Parts
+place Scripts/Sky/Editor/   Boat.Parts
+place Scripts/Land/Editor/  Boat.Parts
+place Scripts/Life/Editor/  Boat.Parts
 
 Editor/                            editor
 Editor/Tests/                      tests
@@ -190,44 +196,11 @@ Scripts/Air/                       air
 Scripts/Far/                       far
 Scripts/Sky/                       sky
 Scripts/Sea/                       sea
-Shaders/Air.hlsl                   air
-Shaders/Kit.shader                 land
 Shaders/ChartSheet.shader          player
-Shaders/KitPatches.hlsl            land
-Shaders/KitIndoors.hlsl            world
 Shaders/DoorwayDark.shader         city
-Shaders/PatchCells.compute         land
-Shaders/Bird.shader                look
-Shaders/Bolt.shader                sky
-Shaders/CloudPass.shader           sky
-Shaders/CloudShadow.hlsl           air
-Shaders/FarCap.shader              far
-Shaders/FarIsland.shader           far
-Shaders/FarRain.shader             far
-Shaders/Fish.shader                look
-Shaders/Flame.shader               land
-Shaders/FogWall.shader             sky
-Shaders/Footprint.shader           land
-Shaders/ForestTree.shader          look
-Shaders/Grass.shader               look
-Shaders/GrassWind.hlsl             look
-Shaders/GroundLayers.hlsl          look
+Shaders/CityWindows.shader         city
+Shaders/FarLights.shader           city
+Shaders/PersonFade.shader          city
 Shaders/HullMask.shader            boats
-Shaders/Land.shader                land
-Shaders/Palm.shader                look
-Shaders/PalmStand.hlsl             look
-Shaders/PalmStand.shader           look
-Shaders/PalmSway.hlsl              look
-Shaders/Reef.shader                life
 Shaders/Sail.shader                boats
 Shaders/SailSeeThrough.hlsl        boats
-Shaders/SandPatch.compute          land
-Shaders/SandPatch.hlsl             land
-Shaders/Sky.shader                 sky
-Shaders/SkyAmbient.compute         sky
-Shaders/SkyCommon.hlsl             sky
-Shaders/SkyOver.hlsl               sky
-Shaders/Smoke.shader               land
-Shaders/StandIn.hlsl               look
-Shaders/StarField.hlsl             sky
-Shaders/Sway.hlsl                  look

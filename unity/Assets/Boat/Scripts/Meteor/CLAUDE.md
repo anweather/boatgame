@@ -36,7 +36,7 @@ point below.
   stand against the real ship and home island: `Editor/Tests/CharmShelfPlaceTests.cs` (Unity only).
 - **The sea's extension point** (in `../Sea/`, the sea's own): `SeaHeightSources`, a list of `ISeaHeightSource`
   whose height and flow `SeaSampler` adds to every sample (so every hull floats on a ring), and whose rings
-  `SeaHeightSources.Draw` hands the sea's shader (`Shaders/SeaRingWaves.hlsl`, at most 4 at once, no cost with
+  `SeaHeightSources.Draw` hands the sea's shader (`Scripts/Sea/Shaders/SeaRingWaves.hlsl`, at most 4 at once, no cost with
   none). Anything else that adds water for a while (a wake that moves boats, a landslide's wave) can use it.
 
 ## Casting: the meteor charm

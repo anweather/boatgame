@@ -93,9 +93,10 @@ const reach = (start, edges) => {
   return seen;
 };
 
-const homeOf = (inner, rows) => {
-  let best = null;
-  for (const r of rows.values()) if (r.home && inner.startsWith(r.home) && (!best || r.home.length > best.home.length)) best = r;
+const homeOf = (inner, rows, placed = []) => {
+  let best = null, at = '';
+  for (const r of rows.values()) if (r.home && inner.startsWith(r.home) && r.home.length > at.length) { best = r; at = r.home; }
+  for (const p of placed) if (p.at.endsWith('/') && inner.startsWith(p.at) && p.at.length > at.length) { best = rows.get(p.assembly); at = p.at; }
   return best;
 };
 
@@ -111,7 +112,7 @@ export function planReport(files, map, plan) {
     row.files.push(path);
     row.lines += text.split('\n').length;
     const inner = path.slice(boat.length);
-    const holder = homeOf(inner, rows);
+    const holder = homeOf(inner, rows, plan.placed);
     if (row.home && holder !== row) row.moveIn.push(inner);
     if (holder && holder !== row) holder.swallowed.push(`${inner} (${a})`);
     for (const [name, re] of packages) if (re.test(text)) row.packages.set(name, (row.packages.get(name) ?? 0) + 1);

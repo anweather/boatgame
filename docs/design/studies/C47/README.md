@@ -150,12 +150,12 @@ roads yellow and red where one lies inside another, the market's square ringed w
 
 ## Proof
 
-- `CityHouseFormsTests` (`core/Tests/CityHouseFormsTests.cs`): the order is every form and hand once; the bone house has
+- `CityHouseFormsTests` (`core/Tests.Islandmaker/CityHouseFormsTests.cs`): the order is every form and hand once; the bone house has
   its four forms and no other theme's house has any; (long, four bone cities) every rib house's plot is laid for a form
   and a hand, its width its form's and its depth at least its form's, every form in either hand laid; no two of one form
   and hand side by side; no form more than a third of the houses laid along a street; (long, the eight cities of
   `CityPlanTests` but the bone) a theme without forms lays no plot for one. Run on the old plan (the forms taken off the
   bone house): `TheBoneCitysHouseHasItsFourForms` and `EveryRibHousesPlotIsLaidForAFormAndAHandAsWideAsItNeeds` fail.
-- `CityMajorsTests` (`core/Tests/CityMajorsTests.cs`): the measure finds a road laid 8 m beside another and none where
+- `CityMajorsTests` (`core/Tests.Islandmaker/CityMajorsTests.cs`): the measure finds a road laid 8 m beside another and none where
   roads cross or one starts on another; (long, the 36 cities) no metre of major road inside another. Run on the old plan
   (`Apart` taken out) it fails at seed 3's giant city, Marith: 644 m (Vimeth Walk and Powas Road 296 m each).

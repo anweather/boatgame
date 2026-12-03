@@ -1,10 +1,17 @@
 # The island maker: islands from recipes and biomes (D26)
 
+## As a module (R25)
+
+- **Is:** `Boat.IslandMaker` (T111): islands from recipes and biomes, and the great cities' plans (`City/`), knowing nothing of the game. Its game-facing files are `../MadeIslands/` (`Boat.MadeIslands`).
+- **Faces:** none: the game takes its islands through `../MadeIslands/`. **May reference:** `Boat.World` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
+- **Shaders:** none (the city's are in `Assets/Boat/Shaders/` until the city is cut). **Tests:** `core/Tests.Islandmaker/` (45 files), `MadeIslandStepsCostTests`, `IslandGrowthTests` in `Editor/Tests/`. **Scene part:** none.
+- **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`; `dotnet run --project core/Islands -c Release -- <census|sheet|city ...>` (`../../../../../tools/CLAUDE.md`). The rest of this file is its detail and its gotchas.
+
 Plain C# built in the core (`core/World/World.csproj` takes every file here), and in Unity its own assembly,
 `Boat.IslandMaker` (T111), which uses only `Boat.World` (`../World/`: `World`, `Seeded`): the four files that face the
 game (`MadeIslands`, `MadeGround` in it, `Growth`, `NearestCity`, `MadeIslandsInPlay`) are in `../MadeIslands/`, still
 this module's (`tools/work/modules.txt`), in the game's assembly. Tested in
-`core/Tests/IslandMakerTests.cs`, drawn by `core/Islands`. It uses only the `world` module (`Seeded`, `World`);
+`core/Tests.Islandmaker/IslandMakerTests.cs`, drawn by `core/Islands`. It uses only the `world` module (`Seeded`, `World`);
 the game uses it only behind the switch (I07, below); otherwise the islands in play are `IslandPlan`'s four kinds.
 
 ## Its face

@@ -171,7 +171,7 @@ The wall is laid after everything else, so no plot, street, square, yard or quay
 
 ## Proof
 
-`core/Tests/CityWallTests.cs`:
+`core/Tests.Islandmaker/CityWallTests.cs`:
 
 - Quick: `EachWalledKindHasItsCoastalTower`, `TheBoneCoastalTowerIsItsOwnBoneUnderEightThousandTrianglesInFourShapes`.
 - Long, on C52's six cities (Mawas, Nelo, Zel; Rik, Wolo, Malok):

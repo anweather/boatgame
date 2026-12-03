@@ -8,7 +8,7 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
 
 - **The scene:** `Scenes/Modules/City.unity` (`ModuleScenes`' "City", laid by `Boat > Build Sailing Test` beside the
   sailing test and in the build's scene list): the game's own sky, sea, under the sea, clouds, islands, building kit
-  (`Land/Editor/KitPart`, split from the village's part), boats, boat physics, camera, player, helm, sound, robot figure
+  (`Land/Editor/BuildingKitPart`, split from the village's part), boats, boat physics, camera, player, helm, sound, robot figure
   and net, and the city's part (`Editor/CityPart`, `Wanted` false, so never in the sailing test). No village, no start
   and no sand; the own rafts' part brings the ship.
 - **Into it:** a build or the Editor started with `-city` goes there once the first scene loads (`CityStart`); the Debug
@@ -668,7 +668,7 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
 
 - **Lit from within, no Unity lights:** a face the kit draws indoors keeps its own colour; `KitDrawn` puts its shade
   (near, far or farthest from a doorway, `KitMesh.ShadeOf`) in its renderer's rendering layers (`IndoorLayer`, bits 8
-  to 10), and the kit's shader (`Shaders/KitIndoors.hlsl`, from `KitPatches.hlsl`) multiplies only the sky's light on it
+  to 10), and the kit's shader (`Scripts/World/Shaders/KitIndoors.hlsl`, from `KitPatches.hlsl`) multiplies only the sky's light on it
   (the material's occlusion) by that shade. Every `StepEvery` `CityIndoorsShown.LightRooms` hands up to
   `IndoorLight.Rooms` (16) rooms near the view (`LitReach` 32 m; the one the eye is in, or one seen through an open
   doorway, nearest first) to the shader through `World/IndoorLight`: a box a room (its walled rooms and thresholds and

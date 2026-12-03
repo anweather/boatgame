@@ -6,22 +6,26 @@ version: it upgrades the project. Our code is all under `Assets/Boat/`.
 
 This file is the map. The detail sits with the code: each code folder has
 its own `CLAUDE.md`, loaded when you work in that folder, and the tools
-have `../tools/CLAUDE.md`. `Scripts/Sea/`, `Sky/`, `Far/` and `Air/` keep their
-detail in `docs/` beside this file.
+have `../tools/CLAUDE.md`. Each cut module (an assembly of its own) is a folder
+holding its code, its shaders (`Shaders/`), its scene parts (`Editor/`) and a
+`CLAUDE.md` saying what it is, its faces, what it may reference, its tests
+(`core/Tests.<Module>/`) and how to prove a change (R25; the lint holds it).
+`Scripts/Sea/`, `Sky/`, `Far/` and `Air/` keep their longer detail in `docs/`
+beside this file.
 
 ## Where things are
 
 | Folder | What lives there | Detail |
 |---|---|---|
-| `Scripts/Sea/` | the waves, the surface, surf, foam, wake, spray, whirlpools; an assembly of its own, `Boat.Sea` (R19), reaching the game only through its faces (`SeaFaces`) | `docs/sea-and-waves.md` |
-| `Scripts/Sky/` | the weather, the storms, the pace, lightning, the sky, the clouds, the day and the night: `Boat.Sky` (R19), its face `SkyFaces` | `docs/weather-and-storms.md`, `docs/sky-and-light.md` |
-| `Scripts/Far/` | the far view: the world's shape, the far islands' shapes: `Boat.Far` (R19), its faces `FarFaces` | `docs/sky-and-light.md` |
-| `Scripts/Air/` | the air's sums: `Boat.Air` (R19) | `docs/sky-and-light.md` "The air" |
+| `Scripts/Sea/` | the waves, the surface, surf, foam, wake, spray, whirlpools; an assembly of its own, `Boat.Sea` (R19), reaching the game only through its faces (`SeaFaces`) | `Assets/Boat/Scripts/Sea/CLAUDE.md`, `docs/sea-and-waves.md` |
+| `Scripts/Sky/` | the weather, the storms, the pace, lightning, the sky, the clouds, the day and the night: `Boat.Sky` (R19), its face `SkyFaces` | `Assets/Boat/Scripts/Sky/CLAUDE.md`, `docs/weather-and-storms.md`, `docs/sky-and-light.md` |
+| `Scripts/Far/` | the far view: the world's shape, the far islands' shapes: `Boat.Far` (R19), its faces `FarFaces` | `Assets/Boat/Scripts/Far/CLAUDE.md`, `docs/sky-and-light.md` |
+| `Scripts/Air/` | the air's sums: `Boat.Air` (R19) | `Assets/Boat/Scripts/Air/CLAUDE.md`, `docs/sky-and-light.md` "The air" |
 | `Scripts/Play/SeaFacesFilled.cs` | the one file where the game fills the sea's, the sky's and the far view's faces | |
 | `Scripts/Play/LandFacesFilled.cs` | the one file where the game fills the land's face (`LandFaces`: the boats, the dock's bell) | `Assets/Boat/Scripts/Land/CLAUDE.md` |
-| `Scripts/BoatPlan/` | the boats' plain plans: the design, the hull's shape and sums, the ship's plan, the lashings, the own rafts' places, the grips, the sail's cloth; an assembly of its own, `Boat.BoatPlan` (R20), below the land | `Assets/Boat/Scripts/Boats/CLAUDE.md` |
-| `Scripts/LandPlan/` | the islands' plan as plain sums of the seed: where the islands, paths, rocks, trees and plants are, the ground's layers, the palms, sand or grass, the weather's drift, the home lane; an assembly of its own, `Boat.LandPlan` (R18) | `docs/islands-and-land.md` |
-| `Scripts/Land/` | the village, its dock posts; the islands raised and built (`Islands.cs`, out of `Sea/` in R19); an assembly of its own, `Boat.Land` (R20), reaching the boats only through its face (`LandFaces`) | `docs/islands-and-land.md` |
+| `Scripts/BoatPlan/` | the boats' plain plans: the design, the hull's shape and sums, the ship's plan, the lashings, the own rafts' places, the grips, the sail's cloth; an assembly of its own, `Boat.BoatPlan` (R20), below the land | `Assets/Boat/Scripts/BoatPlan/CLAUDE.md`, `Assets/Boat/Scripts/Boats/CLAUDE.md` |
+| `Scripts/LandPlan/` | the islands' plan as plain sums of the seed: where the islands, paths, rocks, trees and plants are, the ground's layers, the palms, sand or grass, the weather's drift, the home lane; an assembly of its own, `Boat.LandPlan` (R18) | `Assets/Boat/Scripts/LandPlan/CLAUDE.md`, `docs/islands-and-land.md` |
+| `Scripts/Land/` | the village, its dock posts; the islands raised and built (`Islands.cs`, out of `Sea/` in R19); an assembly of its own, `Boat.Land` (R20), reaching the boats only through its face (`LandFaces`) | `Assets/Boat/Scripts/Land/CLAUDE.md`, `docs/islands-and-land.md` |
 | | the start, the starting wind, the gust, washing up | `Assets/Boat/Scripts/Land/CLAUDE.md` |
 | | loose things, flax, the rack, the loom, the woven sail, timber and resin, the village's canoe | `Assets/Boat/Scripts/Land/CLAUDE.md` |
 | | the building kit: the looks and parts every built thing is made from (B223, D18) | `docs/building-kit.md` |
@@ -33,19 +37,19 @@ detail in `docs/` beside this file.
 | `Scripts/Goals/` | the gameplay loop's rules: deeds, asks, the board, coins and their hoards, stalls, hirelings (D25); an assembly of its own, `Boat.Goals` (R17) | `Assets/Boat/Scripts/Goals/CLAUDE.md` |
 | `Scripts/Patches/` | patches: wet, heat and fire on a thing's surface in small squares, no rolls (D38); an assembly of its own, `Boat.Patches` (R17) | `Assets/Boat/Scripts/Patches/CLAUDE.md` |
 | `Scripts/Chart/` | the crew's chart: what is found and how well, its span redrawn smaller as the known world grows, drawn on bark cloth (H10); an assembly of its own, `Boat.Chart` (R18) | `Assets/Boat/Scripts/Chart/CLAUDE.md` |
-| `Scripts/City/` | a great city in play: its own scene, its streets and quay from its plan (C38); its look an assembly of its own, `Boat.CityLook` (`City/Look/`, T111), drawn on the city's workbench | `Assets/Boat/Scripts/City/CLAUDE.md` |
-| `Scripts/World/` | the world's size and wrap, the one seeded hash, the clock and the cost lines, the player's settings and the game's folders, the crew's face (`Crews`, `Shared`), the sounds asked for by name, the chance moments, the city names: an assembly of its own, `Boat.World` (T111, R17), which every other stands on | `Assets/Boat/Scripts/City/CLAUDE.md` |
-| `Scripts/IslandMaker/` | islands from recipes and biomes, each with a landing (D26); an assembly of its own, `Boat.IslandMaker` (T111), its game-facing files in `Scripts/MadeIslands/` | `Assets/Boat/Scripts/IslandMaker/CLAUDE.md` |
+| `Scripts/City/` | a great city in play: its own scene, its streets and quay from its plan (C38); its look an assembly of its own, `Boat.CityLook` (`City/Look/`, T111), drawn on the city's workbench; its faces `Boat.CityFaces` (`City/Faces/`) and its scene `Boat.CityScene` (`City/Scene/`) | `Assets/Boat/Scripts/City/CLAUDE.md`, and one in each of `Look/`, `Faces/`, `Scene/` |
+| `Scripts/World/` | the world's size and wrap, the one seeded hash, the clock and the cost lines, the player's settings and the game's folders, the crew's face (`Crews`, `Shared`), the sounds asked for by name, the chance moments, the city names: an assembly of its own, `Boat.World` (T111, R17), which every other stands on | `Assets/Boat/Scripts/World/CLAUDE.md` |
+| `Scripts/IslandMaker/` | islands from recipes and biomes, each with a landing (D26); an assembly of its own, `Boat.IslandMaker` (T111), its game-facing files in `Scripts/MadeIslands/` (`Boat.MadeIslands`) | `Assets/Boat/Scripts/IslandMaker/CLAUDE.md`, `Assets/Boat/Scripts/MadeIslands/CLAUDE.md` |
 | `Scripts/Games/` | the games played with friends: the game post's round, the race, hide and seek, the sandcastle contest, tug of war, echo, the throw, the shy; an assembly of its own, `Boat.Games` (R17) | `Assets/Boat/Scripts/Games/CLAUDE.md` |
 | `Scripts/Talk/` | people who speak: who they are, how talk starts and ends with no button, their lines in their city's voice, asks said aloud, the way (D50); their households, trades and days hour by hour with reasons, and the asks their needs make (K31); an assembly of its own, `Boat.Talk` (R17) | `Assets/Boat/Scripts/Talk/CLAUDE.md` |
 | `Scripts/Life/` | birds, fish, the reef's growth; `Boat.Life` (R20) | `Assets/Boat/Scripts/Life/CLAUDE.md` |
-| `Scripts/Look/` | shapes and textures from numbers, the birds' and fish's kinds; `Boat.Look` (R20; the players' body is in `Play/`) | `Assets/Boat/Scripts/Life/CLAUDE.md`, `Assets/Boat/Scripts/Play/CLAUDE.md` |
+| `Scripts/Look/` | shapes and textures from numbers, the birds' and fish's kinds; `Boat.Look` (R20; the players' body is in `Play/`) | `Assets/Boat/Scripts/Look/CLAUDE.md` |
 | `Scripts/Sound/` | every sound, made from numbers; the sound meter | `Assets/Boat/Scripts/Sound/CLAUDE.md` |
 | `Scripts/Net/` | playing together, the voices | `Assets/Boat/Scripts/Net/CLAUDE.md` |
-| `Analyzers/` | the game's own Roslyn analyzers (R17): `Boat.Checks.dll`, built from `../tools/analyzers/`, checking the `Boat.*` assemblies, each of which references `Boat.Analyzers` | `../tools/CLAUDE.md`, "The analyzers" |
+| `Analyzers/` | the game's own Roslyn analyzers (R17): `Boat.Checks.dll`, built from `../tools/analyzers/`, checking the `Boat.*` assemblies, each of which references `Boat.Analyzers` | `Assets/Boat/Analyzers/CLAUDE.md`, `../tools/CLAUDE.md`, "The analyzers" |
 | `Scripts/Meteor/` | a meteor cast in play: its aim, fall, splash, steam, ring wave and blow (D41), over `Scripts/Strike/`; the rogue wave (X23) and the lightning bolt (X24); the charms and the charm shelves, boards with pegs (X22) | `Assets/Boat/Scripts/Meteor/CLAUDE.md` |
-| `Shaders/` | each shader is listed in its area's file | |
-| `Editor/` | `SailingTestBuilder` (**Boat > Build Sailing Test**), which lays the scene parts each module keeps in its own `Editor` folder (R02), and the tests | `docs/editor-driving.md` |
+| `Shaders/` | the shaders of the modules not yet cut (the boats', the player's chart, the city's); a cut module's are in its own `Shaders/` (R25) | the module's file |
+| `Editor/` | `SailingTestBuilder` (**Boat > Build Sailing Test**), which lays the scene parts each module keeps in its own `Editor` folder (R02; a cut module's join `Boat.Parts`, `Editor/Parts/`, by an `.asmref`, R25), and the tests | `docs/editor-driving.md`, `Assets/Boat/Editor/Parts/CLAUDE.md` |
 
 ## Driving the Editor, in short
 
@@ -77,13 +81,13 @@ Read an eval's answer with `--result-only`. More: `docs/editor-driving.md`.
 - **New code: the plan in plain C#, the Unity part thin** (T12). The numbers,
   the placing and the rules go in a plain class that uses only what
   `core/UnityMath/` gives (`Vector2`, `Vector3`, `Mathf`, `Color`), added to
-  `core/World/World.csproj` with its tests in `core/Tests/Tests.csproj`, so
+  `core/World/World.csproj` with its tests in its module's `core/Tests.<Module>/` (a row in `core/Tests.props`), so
   `dotnet test core` proves it without an Editor; the component, the mesh,
   the drawing and the physics only call it (`HullPlan` and `HullShape`,
   `Colony` and `Birds`). The list: `../tools/CLAUDE.md`, ".NET build".
 - **A number from the seed comes from `Seeded`** (`Scripts/World/Seeded.cs`,
   B169), never a new private hash; a new variant goes there, with its old
-  copy beside it in `core/Tests/SeededTests.cs` if it replaces one.
+  copy beside it in `core/Tests.World/SeededTests.cs` if it replaces one.
 - **Frame rate is judged on a build** (`tools/measure/bench.mjs`), never in the Editor.
 - **Tools that draw or measure frames take the graphics lock**
   (`../tools/CLAUDE.md`); stop only your own clone's Editor and build.

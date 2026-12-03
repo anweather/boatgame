@@ -1,0 +1,21 @@
+# The sea (`Boat.Sea`)
+
+The water (R19): the waves' sums, the sea's mesh and drawing, surf, foam, the wake, spray, the wet sand, under the water,
+whirlpools, the wind seen as lines. It is not the boats on it (they read its surface through `ISeaSurface`) or the sea's
+sound (`Scripts/Sound/`, laid by `SeaSoundPart`).
+
+- **Faces:** `SeaFaces`: the hulls, the crew who swim, the islands' seed and surf beds, filled by the game
+  (`Play/SeaFacesFilled.cs`); `ISeaSurface` and `SeaHeightSources` for what reads or adds to the water.
+- **May reference:** `Boat.World`, `Boat.LandPlan`, `Boat.Air`, `Boat.Far`, `Boat.Sky`; Burst, Collections, Mathematics.
+- **Shaders:** `Shaders/`: `Sea.shader` with `SeaNear.hlsl` (the only sea code that reads the screen) and `SeaFar.hlsl`, `SeaWaves.hlsl`
+  (the land's `WetSand` and the Editor's `SurfCheck.compute` include it), `SeaRingWaves.hlsl`, `SeaGust.hlsl` (the look's sway
+  includes it), `FoamStreaks.hlsl`, `Underwater.hlsl` (the land and the reef include it), `Spray`, `Wake`, `Underwater`, `WindLine`,
+  and the computes `SeaFoam`, `SmallWaves`, `WetSand`. **Tests:** `core/Tests.Sea/` (9 files), and `StormSwellTests`,
+  `SwellBendTests` in `Editor/Tests/`.
+- **Scene part:** `Editor/SeaPart.cs` (the sea and what works on it) and `Editor/UnderSeaPart.cs`, in `Boat.Parts` by
+  `Editor/Boat.Parts.asmref`; the parts load the computes by path (`Assets/Boat/Scripts/Sea/Shaders/...`).
+- **Prove a change:** `picked.mjs --run`, the lint (the screen read stays in `SeaNear.hlsl`), `compile.mjs build`, the quick
+  scripted run (the hash: the boats ride these sums), the golden views and the horizon set's guards.
+- **Gotchas:** the waves' sums are the same in C# and `SeaWaves.hlsl`; change both; a material keeps the numbers it was first
+  given, so the part sets them; the sea may not name the land or the boats, only its faces.
+- **Doc:** `../../../../docs/sea-and-waves.md`.

@@ -23,7 +23,7 @@ so the true horizon is sqrt(2 x 600 km x eye height) away: 1.4 km from a standin
 4. The sea is a 12 km square under the eye. From high up it ends long before the horizon.
 5. The clouds are a painting behind everything, made for an eye below them.
 6. No LOD switch fades. No `LODGroup` has a fade mode set, though the URP asset allows cross-fade
-   (`Assets/Settings/PC_RPAsset.asset:33`) and `Shaders/Palm.shader:99` compiles for it.
+   (`Assets/Settings/PC_RPAsset.asset:33`) and `Scripts/Look/Shaders/Palm.shader:99` compiles for it.
 7. The menu's graphics level changes no distance at all; the Unity quality level's LOD bias (2 on PC) silently
    doubles four of them.
 
@@ -33,22 +33,22 @@ so the true horizon is sqrt(2 x 600 km x eye height) away: 1.4 km from a standin
 
 | System | Measured from, and how | Levels and where they switch | Fade or hard? Hysteresis? | Graphics level? |
 |---|---|---|---|---|
-| **Sea mesh** | The eye's x,z plus up to 20 m ahead, snapped to 1 m (`Scripts/Sea/Sea.cs:598-611`). **Flat.** | One mesh: 0.5 m squares within 48 m, each step 7% bigger, out to 6 km each way (`Sea.cs:45-47`, `Scripts/Far/Reach.cs:7`, `Sea.cs:664-675`). Spacing is by flat distance from the mesh's middle (`Shaders/SeaWaves.hlsl:345-349`). | Continuous. | No |
+| **Sea mesh** | The eye's x,z plus up to 20 m ahead, snapped to 1 m (`Scripts/Sea/Sea.cs:598-611`). **Flat.** | One mesh: 0.5 m squares within 48 m, each step 7% bigger, out to 6 km each way (`Sea.cs:45-47`, `Scripts/Far/Reach.cs:7`, `Sea.cs:664-675`). Spacing is by flat distance from the mesh's middle (`Scripts/Sea/Shaders/SeaWaves.hlsl:345-349`). | Continuous. | No |
 | **Wave bands dropped** | Mesh spacing, so **flat** from the eye. | A wave fades out where it is shorter than 2 to 4 mesh squares (`SeaWaves.hlsl:288-290`; surf rollers `:338-339`). At 1 km flat the squares are 67 m, so only waves longer than about 130 m are left. | Fade. | No |
-| **Sea's far edge** | **Flat** x,z from the drawn camera (`Shaders/Sea.shader:415`). | The sea turns into the horizon's haze between 4.0 and 5.8 km (`Sea.shader:121`), and also where the look reaches the bent horizon (`Sea.shader:411-414`, uses eye height, correct). | Fade. | No |
+| **Sea's far edge** | **Flat** x,z from the drawn camera (`Scripts/Sea/Shaders/Sea.shader:415`). | The sea turns into the horizon's haze between 4.0 and 5.8 km (`Sea.shader:121`), and also where the look reaches the bent horizon (`Sea.shader:411-414`, uses eye height, correct). | Fade. | No |
 | **Sea surface look** (ripples, glitter, foam texture, far whitecaps) | **3D** from the drawn camera (`Sea.shader:531`, `surf.z`). | Ripple picture steps at 40 m x 5.3^n (`:590`); smallest ripples gone by 70 m (`:596`); foam bubbles to lumps 20-80 m (`:835-837`); streaks 4-16 m in, out by 120 m (`:850`); far whitecap cover fades in 350-1050 m (`:863`); "far" look 0-400 m (`:562`). | Fades. | No |
 | **Foam that stays** | Square centred on the eye's x,z. **Flat.** | 512 m square, 0.5 m texels (`Scripts/Sea/SeaFoam.cs:15-16`, `:99-103`). Outside it: foam only where a crest folds now. | Faded over the last twelfth of the square (`Sea.shader:843`). | No |
 | **Wake and ripples round hulls** | Square centred on the eye's x,z. **Flat.** | 128 m square, 12.5 cm texels (`Scripts/Sea/Wake.cs:20-21`, `:131`). Outside it: no wake at all. | Hard edge (`Sea.shader:160-161`). | No |
 | **Wet sand** | Square centred on the eye's x,z. **Flat.** | 154 m square (`Scripts/Sea/WetSand.cs:8-9`, `:74-77`). | Hard. | No |
 | **Small waves (compute)** | Tiles that repeat everywhere; picked by pixel size in the shader. | Three squares 37, 7.3, 1.45 m (`Scripts/Sea/SmallWaves.cs:23`); blurred copy by screen footprint (`Sea.shader:608-610`). | Fade. Always computed. | No |
-| **Crest spray** | Random spots within 90 m of the eye's x,z, at sea level. **Flat** (`Scripts/Sea/Spray.cs:16`, `:235-236`). | Specks under 12 m, mist past 25 m, by **flat** distance (`Spray.cs:32`, `:246-247`). Nothing near the eye: 0.5-3 m, spindrift 4-12 m (3D, `Shaders/Spray.shader:60`). | Random mix; fades near the eye. | No |
+| **Crest spray** | Random spots within 90 m of the eye's x,z, at sea level. **Flat** (`Scripts/Sea/Spray.cs:16`, `:235-236`). | Specks under 12 m, mist past 25 m, by **flat** distance (`Spray.cs:32`, `:246-247`). Nothing near the eye: 0.5-3 m, spindrift 4-12 m (3D, `Scripts/Sea/Shaders/Spray.shader:60`). | Random mix; fades near the eye. | No |
 | **Hull spray, seas over the deck** | **3D** hull to eye. | Bow and slam spray within 200 m (`Spray.cs:280`, `:317`); awash within 60 m (`:384`). | Hard. | No |
 | **Rain round the view** | A 44 m box 4-16 m above the eye; sheets 12-82 m round it (`Spray.cs:369`, `:376-377`). How hard it rains is the weather at the eye's x,z (**flat**, `Scripts/Sky/Sky.cs:460`). | On or off with the weather. No check of height or of being under water. | Fades near the eye (1 m; sheets 6-8 m, `Spray.cs:21-23`). | No |
-| **Far rain, storm towers, cloud deck** | Painted in the sky from the drawn camera's place and height (`Shaders/SkyCommon.hlsl:786-790`). | Clouds traced to 60 km (`SkyCommon.hlsl:60`), steps 25 m near to 400 m far (`:794`); deck 25 km, scud 30 km (`:306`, `:345`); weather map 128 km square, 1 km a texel, round the eye (`Sky.cs:173`). No cloud for any look at or below level (`SkyCommon.hlsl:785`). | Smooth. | Level 2 traces whole each frame; else a quarter at a time (`Scripts/Play/Settings.cs:135`, `Scripts/Sky/CloudFeature.cs:53`). Clouds drawn at half size (`CloudFeature.cs:19`). |
-| **Cloud shadows on sea and land** | 9 km square round the eye's x,z. **Flat** (`Sky.cs:810-811`, `:842`). | Inside: the picture. Outside: "as over the view" (`Shaders/CloudShadow.hlsl:18-20`). | Faded at the edge. | No |
-| **Lightning** | **3D** to the eye for brightness and thunder's delay (`Scripts/Sky/Lightning.cs:122`, `:140`); **flat** for the far flash (`:173`). | Half bright at 4 km (`:19`); lights the sea 2.5 km round (`:21`); "far flash" from 6 km (`:37`); storms looked for to 60 km (`:330`). The bolt is a plain line with no far-off handling (`Shaders/Bolt.shader:34-41`), so it is cut by the camera's 8 km far plane. | Smooth, but the bolt is cut. | No |
+| **Far rain, storm towers, cloud deck** | Painted in the sky from the drawn camera's place and height (`Scripts/Sky/Shaders/SkyCommon.hlsl:786-790`). | Clouds traced to 60 km (`SkyCommon.hlsl:60`), steps 25 m near to 400 m far (`:794`); deck 25 km, scud 30 km (`:306`, `:345`); weather map 128 km square, 1 km a texel, round the eye (`Sky.cs:173`). No cloud for any look at or below level (`SkyCommon.hlsl:785`). | Smooth. | Level 2 traces whole each frame; else a quarter at a time (`Scripts/Play/Settings.cs:135`, `Scripts/Sky/CloudFeature.cs:53`). Clouds drawn at half size (`CloudFeature.cs:19`). |
+| **Cloud shadows on sea and land** | 9 km square round the eye's x,z. **Flat** (`Sky.cs:810-811`, `:842`). | Inside: the picture. Outside: "as over the view" (`Scripts/Air/Shaders/CloudShadow.hlsl:18-20`). | Faded at the edge. | No |
+| **Lightning** | **3D** to the eye for brightness and thunder's delay (`Scripts/Sky/Lightning.cs:122`, `:140`); **flat** for the far flash (`:173`). | Half bright at 4 km (`:19`); lights the sea 2.5 km round (`:21`); "far flash" from 6 km (`:37`); storms looked for to 60 km (`:330`). The bolt is a plain line with no far-off handling (`Scripts/Sky/Shaders/Bolt.shader:34-41`), so it is cut by the camera's 8 km far plane. | Smooth, but the bolt is cut. | No |
 | **Fog bank's wall** | Sampled outward from the eye's x,z. **Flat** (`Scripts/Sky/SkyFog.cs:98-99`, `:124-131`). Wall stands -4 to 80 m high (`SkyFog.cs:9`). | Eased over 0.5 s. | Smooth. | No |
-| **The air (haze)** | **3D** in every shader (`Shaders/Air.hlsl:31-34`). The air itself is the weather at the eye's x,z. | Clear day: half lost at 41 km; damp grey 12.5 km; storm's edge 913 m; storm 457 m (`docs/backlog/LOG.md:8122-8125`; `Scripts/Air/Air.cs:6`). | Smooth. | No |
+| **The air (haze)** | **3D** in every shader (`Scripts/Air/Shaders/Air.hlsl:31-34`). The air itself is the weather at the eye's x,z. | Clear day: half lost at 41 km; damp grey 12.5 km; storm's edge 913 m; storm 457 m (`docs/backlog/LOG.md:8122-8125`; `Scripts/Air/Air.cs:6`). | Smooth. | No |
 | **Islands: built and dropped** | Each eye's x,z to the island's edge. **Flat** (`Scripts/Land/Islands.cs:370-374`, `:298`, `:313-314`). | Built within 3.2 km, dropped past 4.6 km (`Reach.cs:8`). | Hysteresis: yes (1.4 km). | No |
 | **Islands: itself or its far shape (hand-over)** | Eye's x,z to the island's **centre. Flat** (`Islands.cs:175`). | Forest island 1.2 km, every other 2.0 km (`Reach.cs:8`, `:12-14`). | **Hard, no hysteresis** (one threshold; the old fade was removed, `unity/docs/islands-and-land.md:197`). | No |
 | **Island ground** | Unity `LODGroup`: 3D from the drawn camera to the island's centre. | Fine grid to 800 m, coarse to 4.2 km, then nothing (forest island: coarse for ever) (`Reach.cs:9`, `Islands.cs:644-647`). On PC all x2: 1.6 km, 8.4 km. | Hard. | **Quality level:** LOD bias 2 on PC, 1 on Mobile (`unity/ProjectSettings/QualitySettings.asset:36,90`). Field of view is corrected for (`Islands.cs:185-194`). |
@@ -56,7 +56,7 @@ so the true horizon is sqrt(2 x 600 km x eye height) away: 1.4 km from a standin
 | **Far island shapes** | Wanted by flat distance **and eye height** (`Scripts/Far/FarShapes.cs:106-108`, `Reach.cs:40-54`); drawn out to where the top goes under the curve from the eye's height, or the air hides it, or 40 km (forest 60) (`Reach.cs:10`, `:34`). | 4 m grid (forest 8 m) with crowns (`Scripts/Far/IslandFar.cs:7`, `Scripts/Far/ForestFar.cs:7`). Past 7 km drawn nearer and smaller (`Air.hlsl:36-44`). Looked for again every 250 m moved or 25 m climbed (`FarShapes.cs:12`, `:108`). Two made at a time (`:11`). | Pops in when made. Dropped at 1.2x (hysteresis). | No |
 | **Forest trees** | **3D**, eye to each 64 m square of trees (`Scripts/Land/ForestStand.cs:197`). | Whole tree and real shadows under 240 m, plain tree past it; undergrowth under 110 m; off-screen squares kept within 120 m for their shadows (`ForestStand.cs:7`, `:198-201`). No far limit while the island is shown as itself. | Hard. None. | No |
 | **Beach and inland plants** | **3D**, eye to each 48 m square (`Scripts/Land/PlantStand.cs:123`). | Small kinds under 90 m, the rest under 220 m, then gone (`PlantStand.cs:9`, `:124-126`). | Hard. None. | No |
-| **Grass** | Patch: within 30 m of the eye's x,z, **flat** (`Scripts/Look/GrassShells.cs:43-48`, `Scripts/Look/GrassPlan.cs:12`). Fade: **3D** from the drawn camera (`Shaders/Grass.shader:84-85`). | Fades 12 to 24 m. **Not drawn at all when the eye is above 120 m above sea level** (`GrassPlan.cs:15`, `GrassShells.cs:47`). Patch rebuilt every 6 m moved. | Fade; the 120 m rule is hard. | No |
+| **Grass** | Patch: within 30 m of the eye's x,z, **flat** (`Scripts/Look/GrassShells.cs:43-48`, `Scripts/Look/GrassPlan.cs:12`). Fade: **3D** from the drawn camera (`Scripts/Look/Shaders/Grass.shader:84-85`). | Fades 12 to 24 m. **Not drawn at all when the eye is above 120 m above sea level** (`GrassPlan.cs:15`, `GrassShells.cs:47`). Patch rebuilt every 6 m moved. | Fade; the 120 m rule is hard. | No |
 | **Thatch on roofs** | **3D**, eye to the roofs' box (`Scripts/Land/BuildingKit.cs:52`). | Drawn under 600 m (`BuildingKit.cs:21`). | Hard. | No |
 | **Village (huts, dock)** | `LODGroup`, 3D. | Gone under 1% of screen height (`Scripts/Land/Village.cs:144-148`); smoke and fire glow always drawn (`:142-147`). Not part of the island's hand-over. | Hard. | LOD bias. |
 | **Shrine** | `LODGroup`, 3D. | Gone under 0.6% of screen height (`Scripts/Land/Shrine.cs:200-201`). | Hard. | LOD bias. |
@@ -65,8 +65,8 @@ so the true horizon is sqrt(2 x 600 km x eye height) away: 1.4 km from a standin
 | **Birds** | Colonies: **flat** within 1.5 km (`Scripts/Life/Birds.cs:97`, `:106`). Each bird: **3D** (`:153`). | A bird gets a body within 1.5 km (`Birds.cs:23`). Drawn 1.7x life size. | Hard. | No |
 | **Fish** | Shoals: **flat** within 70 m (`Scripts/Life/Fish.cs:98`). Drawing: **3D** within 100 m (`:231`). | (`Fish.cs:18`). | Hard. | No |
 | **Reef growth** | Eye's x,z. **Flat** (`Scripts/Life/Reef.cs:73`, `:103-104`). | 28 m patches within 70 m (98 m at most); one new patch built a frame (`Reef.cs:21-22`, `:116`). | Hard; builds in over frames. | No |
-| **Forest island's cloud cap and rain curtain** | Always drawn as shapes in the world (`Scripts/Sky/ForestBeacon.cs:86-123`); worked out within 70 km flat (`Scripts/Sky/SkyForestCap.cs:7`, `:16`). | One level. Drawn nearer past 7 km like far islands (`Shaders/FarCap.shader:64`). | None. | No |
-| **Shadows** | 3D from the drawn camera (URP). | End at 50 m; two bands, split at 12.5 m (`Assets/Settings/PC_RPAsset.asset:57-59`). Mobile: one band. Beyond: only the tint baked into the ground under trees (`Shaders/Land.shader:255`, `:276`). | URP's own fade at the edge. | Quality level picks the asset. |
+| **Forest island's cloud cap and rain curtain** | Always drawn as shapes in the world (`Scripts/Sky/ForestBeacon.cs:86-123`); worked out within 70 km flat (`Scripts/Sky/SkyForestCap.cs:7`, `:16`). | One level. Drawn nearer past 7 km like far islands (`Scripts/Far/Shaders/FarCap.shader:64`). | None. | No |
+| **Shadows** | 3D from the drawn camera (URP). | End at 50 m; two bands, split at 12.5 m (`Assets/Settings/PC_RPAsset.asset:57-59`). Mobile: one band. Beyond: only the tint baked into the ground under trees (`Scripts/Land/Shaders/Land.shader:255`, `:276`). | URP's own fade at the edge. | Quality level picks the asset. |
 | **Camera** | - | Near 0.05 m, far 8 km (`Editor/SailingTestBuilder.cs:238-239`). | Hard cut. | No |
 | **Underwater** | The body's depth when the eye is within 2.5 m of the body, else the eye's (`Scripts/Sea/Underwater.cs:165-172`). Off in third person (`:114`). | See about 22 m (`Underwater.cs:19`, `:35`); light falls off every 8 m down (`:17`). | Smooth. | No |
 | **Sound** | The camera (the listener is on it, `SailingTestBuilder.cs:240`). Sea wash, wind and rain loudness: the weather and depth at the eye's x,z, **no height** (`Scripts/Sound/SeaSound.cs:137-144`). Surf: the bed at the eye's x,z (`Scripts/Sound/WorldSound.cs:124-125`). | Voices 1-26 m, horn 12-260 m (`Scripts/Net/NetVoice.cs:23`); fire 70 m (`WorldSound.cs:98`); bird cries 260 m, colonies looked for 2.5 km flat (`WorldSound.cs:7`); boat sounds 60 m (`SeaSound.cs:147`); other sounds 2-120 m by default (`Scripts/Sound/Voices.cs:78`). | Smooth curves. | No |
@@ -132,8 +132,8 @@ The mismatches:
 - **The hand-over is measured to the island's centre, the ground's LOD to the island's centre, build and drop to
   the island's edge.** Three rules for one island.
 - **The far shape is bent by the world's curve; the island itself, the village and the sea are not**
-  (`Shaders/FarIsland.shader:60` uses `EarthBent`; `Shaders/Land.shader`, `Shaders/Sea.shader`,
-  `Shaders/ForestTree.shader` do not). So at the hand-over the island steps down: 3.3 m at 2 km, 1.2 m at 1.2 km
+  (`Scripts/Far/Shaders/FarIsland.shader:60` uses `EarthBent`; `Scripts/Land/Shaders/Land.shader`, `Scripts/Sea/Shaders/Sea.shader`,
+  `Scripts/Look/Shaders/ForestTree.shader` do not). So at the hand-over the island steps down: 3.3 m at 2 km, 1.2 m at 1.2 km
   (distance squared / 1,200 km). **The village is not part of the island's parts** (it has its own `LODGroup`,
   `Village.cs:144`), so past 2 km the huts and dock stay at their true height over an island drawn lower: 5 m
   too high at 2.5 km, 21 m at 5 km. From the code, not seen; at 5 km a hut is under a pixel, but the fire's glow
@@ -171,7 +171,7 @@ Ranked by how visible. All from the code, not seen in a build.
 The sea is one 12 km square under the eye (`Sea.cs:627`, `Reach.cs:7`) and fades to haze between 4 and 5.8 km of
 **flat** distance (`Sea.shader:121`, `:415`). That was sized for an eye a few metres up, whose horizon is 1.4 to
 3.5 km off. Past the square the sky shader paints "the horizon's colour" for every look below level
-(`Shaders/Sky.shader:170`), and a flat dark shade below a steeper angle (`Sky.shader:168`,
+(`Scripts/Sky/Shaders/Sky.shader:170`), and a flat dark shade below a steeper angle (`Sky.shader:168`,
 `CloudFeature.cs:78-87`).
 
 | Eye height | True horizon | Sea is drawn to | What you see |
@@ -316,7 +316,7 @@ in by walls and sails, kept 0.35 m over the sea (`Sailor.cs:672-696`, `ThirdPers
   `Editor/Tests/ReachTests.cs`): the sea's reach, the islands' distances, `Share` (distance to share of screen
   for a field of view), `Horizon`, `OverHorizon` (eye height and top height), `SeenTo`. The right seed for a
   shared table, and it already takes eye height.
-- `Scripts/Air/Air.cs` / `Shaders/Air.hlsl`: one model of how much of a thing is left at a 3D distance
+- `Scripts/Air/Air.cs` / `Scripts/Air/Shaders/Air.hlsl`: one model of how much of a thing is left at a 3D distance
   (`Air.Seen`, `AirSeen`), used by every shader. `Reach.AirSeenTo` turns it into "how far until 1/255 is left"
   (`Reach.cs:24-30`). This is the natural "the air hides it by here, so stop drawing" rule; only far shapes use it.
 - `Islands.Eyes` (`Islands.cs:370-380`): a list of eyes, but as flat x,z.
@@ -340,7 +340,7 @@ in by walls and sails, kept 0.35 m over the sea (`Sailor.cs:672-696`, `ThirdPers
 | crest mist from / all | 12 / 25 m | `Spray.cs:32` |
 | rain box | 44 m wide, 4-16 m up | `Spray.cs:369` |
 | shadow split / end | 12.5 / 50 m | `Assets/Settings/PC_RPAsset.asset:57-59` |
-| foam bubbles to lumps | 20-80 m | `Shaders/Sea.shader:835-837` |
+| foam bubbles to lumps | 20-80 m | `Scripts/Sea/Shaders/Sea.shader:835-837` |
 | smallest ripples gone | 70 m | `Sea.shader:596` |
 | underwater sight; light falls | 22 m; 8 m | `Scripts/Sea/Underwater.cs:17-19` |
 | torch light | 22 m | `Scripts/Land/Torch.cs:42` |
@@ -404,7 +404,7 @@ in by walls and sails, kept 0.35 m over the sea (`Sailor.cs:672-696`, `ThirdPers
 | Name | Value | Where |
 |---|---|---|
 | cloud base / top | 1.5 / 11 km | `Scripts/Sky/SkyFigures.cs:14` |
-| cirrus height | 11.5 km | `Shaders/SkyCommon.hlsl:912` |
+| cirrus height | 11.5 km | `Scripts/Sky/Shaders/SkyCommon.hlsl:912` |
 | cloud march farthest; steps | 60 km; 25-400 m, 220 at most | `SkyCommon.hlsl:60`, `:794`, `:806` |
 | deck reach; scud farthest | 25; 30 km | `SkyCommon.hlsl:345`, `:306` |
 | rain to horizon | 50 km | `SkyCommon.hlsl:908` |

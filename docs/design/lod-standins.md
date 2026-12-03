@@ -11,7 +11,7 @@ count is from the code or from an earlier study, as named.
 Every kind hangs on the island's own distances (`Far/Reach.cs`): an island is made on a worker and raised within
 `BuildWithin` 3.2 km, dropped past `DropBeyond` 4.6 km; it is drawn itself within `ShownFrom` 2.5 km (1.5 km for the
 forest island: the hand-over `LowNear` 2.0 km or `TallNear` 1.2 km, and `HandOverBand` 0.25 more); beyond, its **far
-shape** (`Far/FarShapes.cs`, `Shaders/FarIsland.shader`) to 40 km (60 for the forest island), the horizon or the air.
+shape** (`Far/FarShapes.cs`, `Scripts/Far/Shaders/FarIsland.shader`) to 40 km (60 for the forest island), the horizon or the air.
 Across 2.5 to 2.0 km (F40) both are drawn and the far shape, blended after the sea and pulled 2% toward the eye, fades
 out (`Reach.FarLeft` into `_FarLeft`): an alpha fade, not a dither. `Islands.ShowNearOrFar` shows and hides a raised
 island by `forceRenderingOff` on all its renderers at once. Unity's `LODGroup` is used inside a shown island
@@ -217,7 +217,7 @@ Done when:
 - Palms' draws on home: from about 480 to under 10 (the counters).
 
 Built (F49, 2026-12-01): `TreeLevels` (in the core with its tests) holds the lines and the half-second fade; every
-place drawn from a buffer carries a dither band in its bottom row (`TreeLevels.Banded`, `Shaders/StandIn.hlsl`), so
+place drawn from a buffer carries a dither band in its bottom row (`TreeLevels.Banded`, `Scripts/Look/Shaders/StandIn.hlsl`), so
 `ForestStand` cross-fades a forest square's trees from whole to plain at 240 m (its bushes at 24 m) and thins its low
 growth away at 110 m, and `PlantStand` thins an island's small plants away at 90 m and the rest at 220 m, a square
 out of the view taking its level at once. The palms are no longer a thing and an `LODGroup` each: `PalmStand` draws an

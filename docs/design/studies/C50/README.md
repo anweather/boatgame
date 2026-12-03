@@ -217,7 +217,7 @@ the open plots orange, the play greens magenta with their play things as white d
 
 ## Proof
 
-`core/Tests/CityOpenTests.cs`:
+`core/Tests.Islandmaker/CityOpenTests.cs`:
 
 - `EveryThemeHasItsOpenUsesAndTheBoneCityTheOwnersFive`, `TheShareLeftOpenGrowsTowardTheEdgeAndIsLeastOnTheMainStreet`,
   `TheBonePlayThingsAreItsOwnBoneAndSandAndFitAPlayGreen` (quick): the rule's numbers and the recipes. They test code

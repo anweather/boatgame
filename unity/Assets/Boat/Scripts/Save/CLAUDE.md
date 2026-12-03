@@ -1,7 +1,14 @@
 # Save: the save as a plain snapshot (B16, B173)
 
+## As a module (R25)
+
+- **Is:** `Boat.Save` (R17): the save as plain values, its stores, the loose things' and the flax's records. Not what is saved from play (the player's `Play/`).
+- **Faces:** `ISaveFormat`, `ISaveStore`. **May reference:** `Boat.World` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
+- **Shaders:** none. **Tests:** `core/Tests.Save/` (`SaveGameTests`, `ChanceTests`). **Scene part:** none.
+- **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`; never touch the kept saves (`unity/Builds/saves-kept-0304/`) or the player's own. The rest of this file is its detail and its gotchas.
+
 The save is `SaveGame`, plain C# built in the core (`core/World/World.csproj`) and tested there
-(`core/Tests/SaveGameTests.cs`). The menu (`Play/PauseMenu`) only makes one from the world and
+(`core/Tests.Save/SaveGameTests.cs`). The menu (`Play/PauseMenu`) only makes one from the world and
 puts the world back from it.
 
 - **`SaveGame`**: what is saved (the fields, in the order they are written), its version

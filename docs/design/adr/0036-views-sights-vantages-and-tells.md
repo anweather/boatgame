@@ -23,7 +23,7 @@ on trails; discovery in the jungle, sights often seen first from far off; views 
   line of sight but on cliffs); a lagoon or a lake is seen only from above it; "out of reach" is "no way goes to it",
   and an island's own unvisited sites count; the island's first sight has a trail, or a track where no trail can
   climb; an islet is spared the out-of-reach rule, as what its summit shows is the next island.
-- **Built by:** `Scripts/IslandMaker/Sights.cs`, `Views.cs`, `WayKind.Track`, `Biome.canopy`; `core/Tests/ViewsTests.cs`;
+- **Built by:** `Scripts/IslandMaker/Sights.cs`, `Views.cs`, `WayKind.Track`, `Biome.canopy`; `core/Tests.Islandmaker/ViewsTests.cs`;
   the island tool's `views` (a picture, and `views <seed> counts <n>`), the chart's views and what each summit sees
   across the sea.
 - **To build:** V1 views from the ground as it is (K11, done), V2 sights that shape the ground, V3 tells and timed sights as

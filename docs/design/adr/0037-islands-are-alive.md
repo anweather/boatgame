@@ -32,4 +32,4 @@ option.")
 - **Reopen if:** the myths make the world feel like a menagerie rather than a sea of rumours (then fewer, rarer);
   hunters make the islands unwalkable (then their signs earlier, their numbers fewer).
 - **Built by:** `Nature.cs` (`Plant`, `Stone`, `Animal`, `IslandNature.For`), `Natures.cs` (22 biomes),
-  `core/Tests/NatureTests.cs`; `islands nature` and the field guide page.
+  `core/Tests.Islandmaker/NatureTests.cs`; `islands nature` and the field guide page.

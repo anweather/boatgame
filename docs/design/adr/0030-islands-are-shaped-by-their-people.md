@@ -39,4 +39,4 @@ a nice pastoral island too. Rolling grass hills. Farmland. Also give a wide vari
   looks like a grid from the crow's nest (more slant, fewer rows); huge islands crowd their neighbours (the squares'
   4 km spacing assumed islands under 2 km).
 - **Built by:** `Scripts/IslandMaker/Way.cs`, `Fields.cs`, the earthworks, `IslandMaker.Shape`; the biome and its
-  sites; `core/Tests/WaysTests.cs`; the island tool's `closeup`, `lineup` and `biome`.
+  sites; `core/Tests.Islandmaker/WaysTests.cs`; the island tool's `closeup`, `lineup` and `biome`.

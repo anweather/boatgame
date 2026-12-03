@@ -51,4 +51,4 @@ how each boat is earned is open, B266, the user's)
 - **Reopen if:** the row in is a chore (then more deep landings, or a launch carried aboard); 6 gold is too many or
   too few hours (K09's pacing run will say).
 - **Built by:** `Scripts/IslandMaker/ShipAccess.cs`, the channel in `Earthwork.cs`, `IslandMaker.Port`;
-  `core/Tests/ShipAccessTests.cs`; the census and the chart show each island's anchorage.
+  `core/Tests.Islandmaker/ShipAccessTests.cs`; the census and the chart show each island's anchorage.

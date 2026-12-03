@@ -1,6 +1,13 @@
 # The chart: what the crew has found, drawn to fill the cloth (H10, H12)
 
-Plain C# built in the core (`core/World/World.csproj` takes every file here), tested in `core/Tests/ChartTests.cs`,
+## As a module (R25)
+
+- **Is:** `Boat.Chart` (R18): the crew's chart as plain sums. Not the chart drawn in the hand (`Play/ChartSheet.cs`, `Shaders/ChartSheet.shader`, the player's).
+- **Faces:** none filled by the game. **May reference:** `Boat.World`, `Boat.LandPlan`, `Boat.Goals` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
+- **Shaders:** none. **Tests:** `core/Tests.Chart/` (`ChartTests`), `BoatPaceTests` in `Editor/Tests/`. **Scene part:** none.
+- **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`; `dotnet run --project core/Islands -c Release -- chart` for the chart's pictures. The rest of this file is its detail and its gotchas.
+
+Plain C# built in the core (`core/World/World.csproj` takes every file here), tested in `core/Tests.Chart/ChartTests.cs`,
 drawn by `core/Islands` (`chart`). The `chart` module uses only `world` (`World`, `Seeded`), `landplan`
 (`IslandPlan`: where the islands are, their size and heights, home, the wreck cay) and `goals` (`AskPace`, `AskBoat`:
 the economy's fair-weather pace of each boat, for the cord's day's sail). The game's half is H11 (below, "In play"). The user, 2026-11-26: "this fills up the entire map that you're looking

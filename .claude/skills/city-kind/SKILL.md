@@ -99,7 +99,7 @@ without eyes: each variation's built width, depth and height, its doors' middle,
 look, its triangles as drawn and as reckoned, and a fingerprint of its shape (two variations with one fingerprint are one
 shape). Mend the recipe here until its shape reads as the guide's lines; then Unity (step 3) for the look: textures, the
 game's light, the kind in its city. The drawing is `core/Islands/KitRaster.cs`, the tool `KindPicture.cs`, the tests
-`core/Tests/KindPictureTests.cs`.
+`core/Tests.Islandmaker/KindPictureTests.cs`.
 
 ## Each kind
 

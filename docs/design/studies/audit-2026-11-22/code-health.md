@@ -106,11 +106,11 @@ it works, but it means the play code and the test code change together in the sa
 |---|---|---|
 | 1,693 | `Scripts/Land/LooseThings.cs` | component |
 | 1,658 | `Scripts/Boats/Boat.cs` | component |
-| 1,142 | `Shaders/SkyCommon.hlsl` | shader |
+| 1,142 | `Scripts/Sky/Shaders/SkyCommon.hlsl` | shader |
 | 1,092 | `Scripts/Sky/Sky.cs` | component |
 | 951 | `tools/lib/reports.mjs` | tool |
 | 925 | `Scripts/Land/Castaway.cs` | component |
-| 899 | `Shaders/Sea.shader` | shader |
+| 899 | `Scripts/Sea/Shaders/Sea.shader` | shader |
 | 871 | `Scripts/Play/Sailor.cs` | component |
 | 842 | `Scripts/Sea/IslandPlan.cs` | plan (core) |
 | 841 | `Scripts/Land/Islands.cs` | component |
@@ -147,11 +147,11 @@ Docs lead: `docs/BACKLOG.md` 520, `tasks.json` 493, `LOG.md` 297, `HANDOFF.md` 2
 | 53 | `Scripts/Play/Sailor.cs` |
 | 49 | `core/Tests/Tests.csproj` |
 | 47 | `Scripts/Net/NetSession.cs` |
-| 45 | `Shaders/Sea.shader`, `Scripts/Play/HelmHud.cs` |
+| 45 | `Scripts/Sea/Shaders/Sea.shader`, `Scripts/Play/HelmHud.cs` |
 | 40 | `tools/tour-quick.mac.txt` |
 | 39 | `Scripts/Land/Castaway.cs` |
 | 34 | `tools/lib/reports.mjs` |
-| 32 | `Shaders/SkyCommon.hlsl` |
+| 32 | `Scripts/Sky/Shaders/SkyCommon.hlsl` |
 | 31 | `Scripts/Land/Islands.cs` |
 | 30 | `Scripts/Sea/Sea.cs` |
 | 28 | `Scripts/Play/PauseMenu.cs`, `tools/tour.mac.txt` |
@@ -247,7 +247,7 @@ Unity's standard lit shader); in tools `looking-down.mjs` + `rest.mjs`, `poured-
 ## The same formula in more than one language
 
 - **The wave sums exist four times:** `Sea/SeaWaves.cs` `Sample` (`:472`; the core and the tests use this),
-  `Sea/SeaSampler.cs` (`:43-54`; the fast job the boats actually float on in play), `Shaders/SeaWaves.hlsl` with
+  `Sea/SeaSampler.cs` (`:43-54`; the fast job the boats actually float on in play), `Scripts/Sea/Shaders/SeaWaves.hlsl` with
   `Sea.shader` (what is drawn), and `tools/sealook/spectrum.js` (the browser bench).
   - No unit test names `SeaSampler` (grep: only 7 game files and one tool). So the tested sea and the sea boats float
     on in play are different code, held equal only by the scripted run and by Play-mode tools (`tools/surf.cs`,
@@ -257,9 +257,9 @@ Unity's standard lit shader); in tools `looking-down.mjs` + `rest.mjs`, `poured-
   - The drawn sea against the floated sea (rule D3, "what you see is what you float on") has no automatic check at
     all. That is the twin most worth a guard.
 - **The haze** was unified (B167): one small formula, `Air.Seen` in `Air/Air.cs:70` and `AirSeen` in
-  `Shaders/Air.hlsl:20`, both fed one value. Included by 15 shaders. No test holds the two equal, but it is three
+  `Scripts/Air/Shaders/Air.hlsl:20`, both fed one value. Included by 15 shaders. No test holds the two equal, but it is three
   lines; low risk. (The `far` guard reads the C# side only, area 3b.)
-- Kept-on-purpose copies: `core/Tests/SeededTests.cs` (345 lines), `WeatherHereTests.cs` (436) and
+- Kept-on-purpose copies: `core/Tests.World/SeededTests.cs` (345 lines), `WeatherHereTests.cs` (436) and
   `CloudNoiseTests.cs` (175) keep the old code word for word and compare the new against it bit for bit. Good proof on
   the day of the change; after that it is 950 lines of old code kept for ever.
 
@@ -521,7 +521,7 @@ Two different things are often mixed up under "deterministic", so they are grade
 | Question | Answer | Evidence |
 |---|---|---|
 | Is anything in the game decided by a dice roll? | No. I found none. | greps below |
-| Is the world (islands, weather, storms, waves, stars, birds' plan) the same for everyone from the seed and clock? | Yes, by construction, and tested | `Seeded.cs`, `core/Tests/SeededTests.cs`, `EditorNumbersTests.cs` |
+| Is the world (islands, weather, storms, waves, stars, birds' plan) the same for everyone from the seed and clock? | Yes, by construction, and tested | `Seeded.cs`, `core/Tests.World/SeededTests.cs`, `EditorNumbersTests.cs` |
 | Does the same build, scripted, give the same numbers twice on one machine? | Yes (measured by the project, not by me) | ADR 0017 "As built (B42)"; LOG.md:574, 1296, 4055 |
 | Does the same *code* give the same numbers after the scene is rebuilt, or after an unrelated change? | **No** | LOG.md:871 ("the same code with the scene built twice gave quick 1743bacbbbed and then edaf7afdcd83"); LOG.md:695; open task T04 (status "later") |
 | Do the PC and the Mac give the same numbers? | **No**, and the storm scenes differ a lot | `tools/tour.txt` vs `tools/tour.mac.txt`, table below; task T03 |
@@ -543,7 +543,7 @@ Two different things are often mixed up under "deterministic", so they are grade
   `FrameMeter.cs` 15, `PauseMenu.cs` 8, `Probe.cs` 5, `NetSession.cs` 3, `TourRunner.cs` 2, `Cost.cs` 2,
   `NetVoice.cs` 2, and one in the Editor builder. All are on the lint's exemption list (`tools/lint.mjs:34-46`).
   I ran `node tools/lint.mjs`: "0 clock warning(s) in 0 file(s)", "no errors". This rule is genuinely enforced.
-- **One seeded hash.** 188 calls to `Seeded.*` across the scripts; `core/Tests/SeededTests.cs` holds each old private
+- **One seeded hash.** 188 calls to `Seeded.*` across the scripts; `core/Tests.World/SeededTests.cs` holds each old private
   hash equal to its replacement bit for bit. Three private hashes remain outside it:
   `Land/FootprintBook.cs:114`, `Far/ForestFar.cs:154`, `Sound/WorldSound.cs:198` (looks and sound only).
 - **Particles are seeded.** `Land/Torch.cs:47-48` and `Land/Loom.cs:118-119` turn off the automatic random seed and

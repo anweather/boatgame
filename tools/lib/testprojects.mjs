@@ -84,7 +84,7 @@ export function gameModules({ s, map, tracked, read }) {
   const known = new Map();
   for (const f of [...reached, ...compiled('core/World/World.csproj', read('core/World/World.csproj'), tracked)].sort()) {
     const u = s.units.get(f);
-    if (rows.has(f) || !u || u.game || u.classes.length || f.startsWith('core/Tests/') || f.startsWith(boat)) continue;
+    if (rows.has(f) || !u || u.game || u.classes.length || /^core\/Tests[./]/.test(f) || f.startsWith(boat)) continue;
     rows.set(f, coreModule(f, s, map, known));
   }
   const own = [...rows.keys()].filter((f) => f.startsWith('core/') && !f.startsWith('core/UnityMath/'));

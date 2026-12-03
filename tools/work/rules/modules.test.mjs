@@ -26,7 +26,7 @@ const files = () => new Map([
   [B + 'Scripts/Land/Islands.cs', 'public class Islands : MonoBehaviour { static readonly int FireId = Shader.PropertyToID("_FireAt"); void Start() { var s = Sea.Instance; Shader.SetGlobalVector(FireId, v); } }'],
   [B + 'Scripts/Net/NetWorld.cs', 'public class NetWorld : NetworkBehaviour { void Spawned() { var i = Islands.Instance; } }'],
   [B + 'Scripts/Net/NetDockTest.cs', 'public class NetDockTest : MonoBehaviour { void Update() { var w = NetWorld.Instance; } }'],
-  [B + 'Shaders/Sea.shader', 'Shader "Boat/Sea" { HLSLPROGRAM\nfloat4 _FireAt;\nfloat _SeaLevel;\nENDHLSL }'],
+  [B + 'Scripts/Sea/Shaders/Sea.shader', 'Shader "Boat/Sea" { HLSLPROGRAM\nfloat4 _FireAt;\nfloat _SeaLevel;\nENDHLSL }'],
 ]);
 
 test('a file is in the module of its longest row, a * standing for any run of a name', () => {
@@ -58,7 +58,7 @@ test('types and shader globals are followed across modules, not a name in a comm
 
 test('a reach added across the map fails the lint; one taken out lowers the count of old ones', () => {
   const f = files();
-  const known = 'Shaders/Sea.shader global:_FireAt  1  sea>land\n';
+  const known = 'Scripts/Sea/Shaders/Sea.shader global:_FireAt  1  sea>land\n';
   const before = reachFindings(f, mapText, known);
   assert.deepEqual([before.errors.length, before.old], [0, 1]);
   f.set(B + 'Scripts/Sea/Sea.cs', f.get(B + 'Scripts/Sea/Sea.cs').replace('void Update() {', 'void Update() { var isles = Islands.Instance;'));
@@ -66,15 +66,15 @@ test('a reach added across the map fails the lint; one taken out lowers the coun
   assert.equal(added.errors.length, 1);
   assert.match(added.errors[0], /Scripts\/Sea\/Sea\.cs:1: module: sea reaches land \(type Islands\)/);
   const g = files();
-  g.set(B + 'Shaders/Sea.shader', g.get(B + 'Shaders/Sea.shader').replace('float4 _FireAt;\n', ''));
+  g.set(B + 'Scripts/Sea/Shaders/Sea.shader', g.get(B + 'Scripts/Sea/Shaders/Sea.shader').replace('float4 _FireAt;\n', ''));
   const taken = reachFindings(g, mapText, known);
-  assert.deepEqual([taken.errors.length, taken.old, taken.gone], [0, 0, ['Shaders/Sea.shader global:_FireAt']]);
+  assert.deepEqual([taken.errors.length, taken.old, taken.gone], [0, 0, ['Scripts/Sea/Shaders/Sea.shader global:_FireAt']]);
 });
 
 test('a known reach used once more than its line holds fails the lint; one used less is a note', () => {
   const f = files();
   f.set(B + 'Scripts/Sea/Sea.cs', f.get(B + 'Scripts/Sea/Sea.cs').replace('void Update() {', 'void Update() { var isles = Islands.Instance;'));
-  const known = 'Scripts/Sea/Sea.cs type:Islands  1  sea>land\nShaders/Sea.shader global:_FireAt  1  sea>land\n';
+  const known = 'Scripts/Sea/Sea.cs type:Islands  1  sea>land\nScripts/Sea/Shaders/Sea.shader global:_FireAt  1  sea>land\n';
   const held = reachFindings(f, mapText, known);
   assert.deepEqual([held.errors.length, held.notes.length, held.old], [0, 0, 2]);
   f.set(B + 'Scripts/Sea/Sea.cs', f.get(B + 'Scripts/Sea/Sea.cs').replace('var isles = Islands.Instance;', 'var isles = Islands.Instance; var more = Islands.Instance;'));

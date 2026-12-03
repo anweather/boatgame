@@ -39,5 +39,5 @@ island should have something on it worth going to or discovering.")
   tuned as a whole (how much there is to find, how far apart the great sites are) and every island be compared.
 - **Reopen if:** the great sites crowd (then a rule across neighbours: no two great sites of a kind within a
   region); points don't match how long a site takes to explore; barren islands feel like chores.
-- **Built by:** `Scripts/IslandMaker/Sites.cs` and `SitePlanner.cs`, `core/Tests/SiteTests.cs`; the island tool
+- **Built by:** `Scripts/IslandMaker/Sites.cs` and `SitePlanner.cs`, `core/Tests.Islandmaker/SiteTests.cs`; the island tool
   draws and counts them. Not in play.

@@ -35,5 +35,5 @@ that's coming down from above you, twice as high, down to the river below, twice
   want a plunge pool and spray; more set pieces want the same treatment (a ridge walk to a summit shrine, a sea-cliff
   path to a sea arch, a causeway at low tide).
 - **Built by:** `Scripts/IslandMaker/Gorge.cs` (`Gorge`, `GorgePlan`, `RiverWork`), the bridge and the line-following
-  trail in `Way.cs`, `IslandMaker.Rivers` and the gorge's trail; `core/Tests/GorgeTests.cs`; the island tool's
+  trail in `Way.cs`, `IslandMaker.Rivers` and the gorge's trail; `core/Tests.Islandmaker/GorgeTests.cs`; the island tool's
   `gorge` (from above and in section) and the chart.

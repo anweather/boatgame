@@ -838,7 +838,7 @@ added to the core must not touch the engine; one that does breaks
   leg, reads the sea's weather and the waves' height there, then asks the core at the same seed, hour and
   place (`sailing.dll sea <seed> <hour shift> <world> <x> <z> ...`): within 0.3 of a wind level and 20% of
   the waves' height. The Render Graph's errors (B203's) are counted aside. Play's numbers on 2026-11-21 are
-  `core/Tests/CrossingSeaTests.cs`'s.
+  `core/Tests.Sky/CrossingSeaTests.cs`'s.
 - After changing the weather or the sea, `node tools/measure/weather/weather.mjs kept` (out of
   Play mode) writes the Editor's answers again; commit them with the change.
 - A change there is still compiled and tested in the Editor before a merge

@@ -1,0 +1,18 @@
+# The world (`Boat.World`)
+
+The floor every other module stands on (T111, R17): the world's size and wrap, the one seeded hash (`Seeded`), the clock
+(`GameClock`) and the cost lines (`Cost`), the player's settings and the game's folders, the crew's face (`Crews`,
+`Shared`), the sounds asked for by name (`Sounds`), the chance moments, the city names, the menu's rows (`MenuRows`).
+It is not the weather, the sea or anything drawn: only what everything may use.
+
+- **Faces:** `Crews` and `Shared` (who is here, who is shared; the player fills them), `Sounds` (a sound by name, the sound
+  module answers), `MenuRows` (a module adds its row, the menu reads them).
+- **May reference:** nothing but `Boat.Analyzers`. Everything references it, so a change to its public face recompiles every
+  assembly.
+- **Shaders:** `Shaders/KitIndoors.hlsl` (the rooms' light, which the land's `Kit.shader` and the boats' `Sail.shader` reach by
+  a relative include). **Tests:** `core/Tests.World/` (`SeededTests`, `UnityMathTests`, the save folder, stand-ins, levels, doors).
+- **Prove a change:** `node tools/check/picked.mjs <base> --run` (a world change picks most projects), the lint, `node
+  tools/make/compile.mjs`; the quick scripted run (`node tools/check/tour.mjs quick`) when the clock, the hash or the wrap moves.
+- **Gotchas:** a number from the seed comes from `Seeded`, never a new hash, and a replaced variant keeps its old copy in
+  `SeededTests`; tell the time by `GameClock`, never Unity's `Time` (the lint); nothing here may name a type above it.
+- **Doc:** `../../../../docs/game-clock.md`; the assemblies: `../../../../../docs/design/MODULES.md`.

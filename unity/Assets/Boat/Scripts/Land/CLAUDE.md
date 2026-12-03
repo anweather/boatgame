@@ -1,5 +1,12 @@
 # Land: the start; flax and the loom; timber and resin
 
+## As a module (R25)
+
+- **Is:** `Boat.Land` (R20): the islands raised, the village, the start, loose things, flax, the loom, timber, the canoe's yard, sandcastles, soft sand. Not the islands' plan (`../LandPlan/`) or the boats (they meet it through `LandFaces`).
+- **Faces:** `LandFaces` (every boat, each wearing `ILandBoat`, and the dock's bell; filled in `Play/LandFacesFilled.cs`), `LandCrew`. **May reference:** `Boat.World`, `LandPlan`, `Air`, `Far`, `Sky`, `Sea`, `Look`, `Patches`, `Save`, `Games`, `BoatPlan`; Input System, Collections, Mathematics (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
+- **Shaders:** `Shaders/`: `Land.shader`, `Kit.shader` with `KitPatches.hlsl` (the boats' `Sail.shader` includes it), `PatchCells.compute`, `SandPatch.compute` and `.hlsl`, `Footprint`, `Flame`, `Smoke` (the boats, the city and the meteor use them). **Tests:** `core/Tests.Land/` (7 files), `CanoeBuildTests`, `HaulTests`, `LooseGripsTests` in `Editor/Tests/`. **Scene part:** `Editor/`: `IslandsPart`, `SandPart`, `BuildingKitPart`, `VillagePart`, `CastawayPart`, in `Boat.Parts` by `Editor/Boat.Parts.asmref`.
+- **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs build`; the quick scripted run's hash; the golden views (the dock, the hill, a hut). The rest of this file is its detail and its gotchas.
+
 The land asks for this machine's player through its own face, `ILandCrew` (`LandCrew.cs`, R16, D22): an `IHere` with
 the deck stood on (a `Component`), whether it can board, what it looks at, its hands, weariness, sinking and what it
 carries; `LandCrew.Mine` is `Crews.Here`. `Sailor` is one; no land file names `Sailor`.

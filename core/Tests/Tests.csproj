@@ -71,6 +71,7 @@
     <Compile Include="$(Game)../Editor/Tests/LooseGripsTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)../Editor/Tests/FrondPlanTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)../Editor/Tests/GroundPaletteTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="../Tests.*/*.cs" Link="Modules/%(RecursiveDir)%(Filename)%(Extension)" />
     <None Include="editor-numbers.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Include="save-0.0.11-ship-at-pile.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
