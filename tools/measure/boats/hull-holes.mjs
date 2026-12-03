@@ -6,11 +6,12 @@ import path from 'node:path';
 import * as editor from '../../lib/editor.mjs';
 import { take } from '../../lib/lock.mjs';
 
-const usage = `node tools/measure/boats/hull-holes.mjs <folder> [--only iceberg,bolt,meteor,storm] [--film-seconds 6]
+const usage = `node tools/measure/boats/hull-holes.mjs <folder> [--only iceberg,bolt,meteor,storm] [--film-seconds 6] [--size WxH]
     stills of each strike's harm and the storm's film into <folder>, then <folder>/contact-sheet.jpg`;
 const args = process.argv.slice(2);
 if (!args[0] || args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(args[0] ? 0 : 1); }
 const option = (name, d) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : d; };
+const [filmWidth, filmHeight] = option('--size', '1280x720').split('x').map(Number);
 const folder = path.resolve(args[0]);
 const only = option('--only', 'iceberg,bolt,meteor,storm').split(',');
 const filmSeconds = Number(option('--film-seconds', '6'));
@@ -33,8 +34,8 @@ const highViews = {
   far: 'var h = Focus(); at = ship.transform.position + ship.transform.right * 30f + up * 4f; look = UnityEngine.Quaternion.LookRotation(h - up * 3f - at, up); fov = 50f;',
 };
 
-const shoot = (views, view, file) => r(`${pre} var g = new UnityEngine.GameObject("B375 camera"); var c = g.AddComponent<UnityEngine.Camera>(); c.CopyFrom(UnityEngine.Camera.main); c.farClipPlane = 20000f; var rt = new UnityEngine.RenderTexture(1280, 720, 24); c.targetTexture = rt; UnityEngine.Vector3 at; UnityEngine.Quaternion look; float fov;
-${views[view]} c.fieldOfView = fov; g.transform.SetPositionAndRotation(at, look); c.Render(); UnityEngine.RenderTexture.active = rt; var tex = new UnityEngine.Texture2D(1280, 720, UnityEngine.TextureFormat.RGB24, false); tex.ReadPixels(new UnityEngine.Rect(0, 0, 1280, 720), 0, 0); tex.Apply(); System.IO.File.WriteAllBytes("${file.replace(/\\/g, '/')}", tex.EncodeToJPG(85)); UnityEngine.RenderTexture.active = null; c.targetTexture = null; UnityEngine.Object.Destroy(rt); UnityEngine.Object.Destroy(g); return 1;`);
+const shoot = (views, view, file) => r(`${pre} var g = new UnityEngine.GameObject("B375 camera"); var c = g.AddComponent<UnityEngine.Camera>(); c.CopyFrom(UnityEngine.Camera.main); c.farClipPlane = 20000f; var rt = new UnityEngine.RenderTexture(${filmWidth}, ${filmHeight}, 24); c.targetTexture = rt; UnityEngine.Vector3 at; UnityEngine.Quaternion look; float fov;
+${views[view]} c.fieldOfView = fov; g.transform.SetPositionAndRotation(at, look); c.Render(); UnityEngine.RenderTexture.active = rt; var tex = new UnityEngine.Texture2D(${filmWidth}, ${filmHeight}, UnityEngine.TextureFormat.RGB24, false); tex.ReadPixels(new UnityEngine.Rect(0, 0, ${filmWidth}, ${filmHeight}), 0, 0); tex.Apply(); System.IO.File.WriteAllBytes("${file.replace(/\\/g, '/')}", tex.EncodeToJPG(85)); UnityEngine.RenderTexture.active = null; c.targetTexture = null; UnityEngine.Object.Destroy(rt); UnityEngine.Object.Destroy(g); return 1;`);
 
 async function stills(name, views) {
   for (const v of ['deck', 'near', 'far']) await shoot(views, v, path.join(folder, `${name}-${v}.jpg`));
@@ -120,8 +121,8 @@ async function storm() {
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
   const frames = Math.round(filmSeconds * 30);
-  await r(`${pre} var fm = UnityEngine.Object.FindFirstObjectByType<FrameMeter>(); var g = new UnityEngine.GameObject("B375 film"); var c = g.AddComponent<UnityEngine.Camera>(); c.CopyFrom(UnityEngine.Camera.main); c.enabled = false; c.farClipPlane = 20000f; c.targetTexture = new UnityEngine.RenderTexture(960, 540, 24); var tex = new UnityEngine.Texture2D(960, 540, UnityEngine.TextureFormat.RGB24, false); d.SetData("b375.filmed", 0); d.SetData("b375.under", 0);
-System.Collections.IEnumerator Run() { UnityEngine.Time.captureFramerate = 30; int under = 0; for (int n = 0; n < ${frames}; n++) { yield return new UnityEngine.WaitForEndOfFrame(); var h = Focus(); var at = h + Out() * 4f + up * 1.2f - ship.transform.forward * 0.8f; c.fieldOfView = 50f; g.transform.SetPositionAndRotation(at, UnityEngine.Quaternion.LookRotation(h - up * 0.2f - at, up)); c.Render(); UnityEngine.RenderTexture.active = c.targetTexture; tex.ReadPixels(new UnityEngine.Rect(0, 0, 960, 540), 0, 0); tex.Apply(); System.IO.File.WriteAllBytes("${dir.replace(/\\/g, '/')}/f" + n.ToString("00000") + ".jpg", tex.EncodeToJPG(85)); if (ps.Leaks > 0) under++; d.SetData("b375.under", under); d.SetData("b375.filmed", n + 1); } UnityEngine.RenderTexture.active = null; UnityEngine.Time.captureFramerate = 0; UnityEngine.Object.Destroy(g); }
+  await r(`${pre} var fm = UnityEngine.Object.FindFirstObjectByType<FrameMeter>(); var g = new UnityEngine.GameObject("B375 film"); var c = g.AddComponent<UnityEngine.Camera>(); c.CopyFrom(UnityEngine.Camera.main); c.enabled = false; c.farClipPlane = 20000f; c.targetTexture = new UnityEngine.RenderTexture(${filmWidth}, ${filmHeight}, 24); var tex = new UnityEngine.Texture2D(${filmWidth}, ${filmHeight}, UnityEngine.TextureFormat.RGB24, false); d.SetData("b375.filmed", 0); d.SetData("b375.under", 0);
+System.Collections.IEnumerator Run() { UnityEngine.Time.captureFramerate = 30; int under = 0; for (int n = 0; n < ${frames}; n++) { yield return new UnityEngine.WaitForEndOfFrame(); var h = Focus(); var at = h + Out() * 4f + up * 1.2f - ship.transform.forward * 0.8f; c.fieldOfView = 50f; g.transform.SetPositionAndRotation(at, UnityEngine.Quaternion.LookRotation(h - up * 0.2f - at, up)); c.Render(); UnityEngine.RenderTexture.active = c.targetTexture; tex.ReadPixels(new UnityEngine.Rect(0, 0, ${filmWidth}, ${filmHeight}), 0, 0); tex.Apply(); System.IO.File.WriteAllBytes("${dir.replace(/\\/g, '/')}/f" + n.ToString("00000") + ".jpg", tex.EncodeToJPG(85)); if (ps.Leaks > 0) under++; d.SetData("b375.under", under); d.SetData("b375.filmed", n + 1); } UnityEngine.RenderTexture.active = null; UnityEngine.Time.captureFramerate = 0; UnityEngine.Object.Destroy(g); }
 fm.StartCoroutine(Run()); return 1;`);
   await editor.until(`return (int)System.AppDomain.CurrentDomain.GetData("b375.filmed") >= ${frames};`, { seconds: 900, every: 500, what: 'the storm film' });
   const under = Number(await r('return System.AppDomain.CurrentDomain.GetData("b375.under").ToString();'));
