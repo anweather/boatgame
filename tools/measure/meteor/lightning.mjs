@@ -6,11 +6,12 @@ import path from 'node:path';
 import * as editor from '../../lib/editor.mjs';
 import { take } from '../../lib/lock.mjs';
 
-const usage = `node tools/measure/meteor/lightning.mjs [--film <folder>] [--only mast|water|raft|charm]
+const usage = `node tools/measure/meteor/lightning.mjs [--film <folder>] [--only mast|water|raft|charm] [--size WxH]
     each check, then "lightning: as meant" or "lightning: NOT as meant"`;
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
 const option = (name, d) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : d; };
+const [filmWidth, filmHeight] = option('--size', '1280x720').split('x').map(Number);
 const filmTo = option('--film', null) ? path.resolve(option('--film', null)) : null;
 const only = option('--only', null);
 const doing = (part) => !only || only === part;
@@ -31,11 +32,11 @@ function startFilm(name, views) {
   rmSync(dir, { recursive: true, force: true });
   for (const v of views) mkdirSync(path.join(dir, v.name), { recursive: true });
   const d = dir.replace(/\\/g, '/');
-  const cams = views.map((v, i) => `var g${i} = new UnityEngine.GameObject("X24 ${v.name}"); var c${i} = g${i}.AddComponent<UnityEngine.Camera>(); c${i}.CopyFrom(UnityEngine.Camera.main); c${i}.fieldOfView = ${v.fov}f; c${i}.farClipPlane = 20000f; c${i}.targetTexture = new UnityEngine.RenderTexture(1280, 720, 24); c${i}.enabled = false;`).join('\n');
-  const place = views.map((v, i) => `{ ${v.place} g${i}.transform.SetPositionAndRotation(at, look); c${i}.Render(); UnityEngine.RenderTexture.active = c${i}.targetTexture; tex.ReadPixels(new UnityEngine.Rect(0, 0, 1280, 720), 0, 0); tex.Apply(); System.IO.File.WriteAllBytes("${d}/${v.name}/f" + n.ToString("00000") + ".jpg", tex.EncodeToJPG(85)); }`).join('\n');
+  const cams = views.map((v, i) => `var g${i} = new UnityEngine.GameObject("X24 ${v.name}"); var c${i} = g${i}.AddComponent<UnityEngine.Camera>(); c${i}.CopyFrom(UnityEngine.Camera.main); c${i}.fieldOfView = ${v.fov}f; c${i}.farClipPlane = 20000f; c${i}.targetTexture = new UnityEngine.RenderTexture(${filmWidth}, ${filmHeight}, 24); c${i}.enabled = false;`).join('\n');
+  const place = views.map((v, i) => `{ ${v.place} g${i}.transform.SetPositionAndRotation(at, look); c${i}.Render(); UnityEngine.RenderTexture.active = c${i}.targetTexture; tex.ReadPixels(new UnityEngine.Rect(0, 0, ${filmWidth}, ${filmHeight}), 0, 0); tex.Apply(); System.IO.File.WriteAllBytes("${d}/${v.name}/f" + n.ToString("00000") + ".jpg", tex.EncodeToJPG(85)); }`).join('\n');
   return r(`${pre} var fm = UnityEngine.Object.FindFirstObjectByType<FrameMeter>(); if (fm != null) fm.show = false; var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.enabled = false;
 ${cams}
-var tex = new UnityEngine.Texture2D(1280, 720, UnityEngine.TextureFormat.RGB24, false);
+var tex = new UnityEngine.Texture2D(${filmWidth}, ${filmHeight}, UnityEngine.TextureFormat.RGB24, false);
 System.AppDomain.CurrentDomain.SetData("x24.film", true); var shot = new System.Collections.Generic.List<int>(); System.AppDomain.CurrentDomain.SetData("x24.frames", shot);
 System.Collections.IEnumerator Run() { UnityEngine.Time.captureFramerate = 30; int n = 0; for (int i = 0; i < 3000 && (bool)System.AppDomain.CurrentDomain.GetData("x24.film"); i++) { yield return new UnityEngine.WaitForEndOfFrame(); var focus = Focus(); UnityEngine.Vector3 at; UnityEngine.Quaternion look;
 ${place}

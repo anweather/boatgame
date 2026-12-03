@@ -6,11 +6,13 @@ import path from 'node:path';
 import * as editor from '../../lib/editor.mjs';
 import { take } from '../../lib/lock.mjs';
 
-const usage = `node tools/measure/boats/helm-sail.mjs --boat ship|canoe|raft [--film <folder>] [--leg 60]
+const usage = `node tools/measure/boats/helm-sail.mjs --boat ship|canoe|raft [--film <folder>] [--leg 60] [--size WxH] [--film-rate n] [--keep-frames]
     a line a leg, then "helm-sail <boat>: as meant" or "helm-sail <boat>: NOT as meant"`;
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
 const flag = (name, d) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : d; };
+const [filmWidth, filmHeight] = flag('--size', '1280x720').split('x').map(Number);
+const filmEvery = Math.max(1, Math.round(15 / Number(flag('--film-rate', '1'))));
 const filmTo = flag('--film', null);
 const leg = Number(flag('--leg', '60'));
 const kind = flag('--boat', 'ship');
@@ -153,8 +155,8 @@ try {
     mkdirSync(framesDir, { recursive: true });
     const dir = framesDir.replace(/\\/g, '/');
     await ev(`Settings.ThirdPerson = true; var fm = UnityEngine.Object.FindFirstObjectByType<FrameMeter>(); if (fm != null) fm.show = false; var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.show = false;
-${handsCamera ? `var shipLook = ship.GetComponentInChildren<ShipLook>(); var mid = UnityEngine.Vector3.zero; foreach (var h in shipLook.Hands.hands) mid += h.rest / shipLook.Hands.hands.Length; var cg = new UnityEngine.GameObject("Hands camera"); cg.transform.SetParent(shipLook.transform, false); cg.transform.localPosition = mid + new UnityEngine.Vector3(${handsCamera[0]}f, ${handsCamera[1]}f, ${handsCamera[2]}f); cg.transform.LookAt(shipLook.transform.TransformPoint(mid)); var cam = cg.AddComponent<UnityEngine.Camera>(); cam.fieldOfView = 70f; var rt = new UnityEngine.RenderTexture(1280, 720, 24); cam.targetTexture = rt;` : ''}
-System.Collections.IEnumerator Run() { UnityEngine.Time.captureFramerate = 15; int i = 0, k = 0; while (UnityEngine.Time.captureFramerate == 15 && i < 12000) { yield return new UnityEngine.WaitForEndOfFrame(); if (k++ % 15 != 0) continue; ${handsCamera ? 'UnityEngine.RenderTexture.active = rt; var tex = new UnityEngine.Texture2D(1280, 720, UnityEngine.TextureFormat.RGB24, false); tex.ReadPixels(new UnityEngine.Rect(0, 0, 1280, 720), 0, 0); tex.Apply(); UnityEngine.RenderTexture.active = null;' : 'var tex = UnityEngine.ScreenCapture.CaptureScreenshotAsTexture();'} System.IO.File.WriteAllBytes("${dir}/f" + i.ToString("00000") + ".jpg", tex.EncodeToJPG(80)); UnityEngine.Object.Destroy(tex); System.IO.File.AppendAllText("${dir}/head.csv", HeadShare().ToString("0.0000", inv) + System.Environment.NewLine); i++; } }
+${handsCamera ? `var shipLook = ship.GetComponentInChildren<ShipLook>(); var mid = UnityEngine.Vector3.zero; foreach (var h in shipLook.Hands.hands) mid += h.rest / shipLook.Hands.hands.Length; var cg = new UnityEngine.GameObject("Hands camera"); cg.transform.SetParent(shipLook.transform, false); cg.transform.localPosition = mid + new UnityEngine.Vector3(${handsCamera[0]}f, ${handsCamera[1]}f, ${handsCamera[2]}f); cg.transform.LookAt(shipLook.transform.TransformPoint(mid)); var cam = cg.AddComponent<UnityEngine.Camera>(); cam.fieldOfView = 70f; var rt = new UnityEngine.RenderTexture(${filmWidth}, ${filmHeight}, 24); cam.targetTexture = rt;` : ''}
+System.Collections.IEnumerator Run() { UnityEngine.Time.captureFramerate = 15; int i = 0, k = 0; while (UnityEngine.Time.captureFramerate == 15 && i < 12000) { yield return new UnityEngine.WaitForEndOfFrame(); if (k++ % ${filmEvery} != 0) continue; ${handsCamera ? `UnityEngine.RenderTexture.active = rt; var tex = new UnityEngine.Texture2D(${filmWidth}, ${filmHeight}, UnityEngine.TextureFormat.RGB24, false); tex.ReadPixels(new UnityEngine.Rect(0, 0, ${filmWidth}, ${filmHeight}), 0, 0); tex.Apply(); UnityEngine.RenderTexture.active = null;` : 'var tex = UnityEngine.ScreenCapture.CaptureScreenshotAsTexture();'} System.IO.File.WriteAllBytes("${dir}/f" + i.ToString("00000") + ".jpg", tex.EncodeToJPG(80)); UnityEngine.Object.Destroy(tex); System.IO.File.AppendAllText("${dir}/head.csv", HeadShare().ToString("0.0000", inv) + System.Environment.NewLine); i++; } }
 ${headShare}
 fm.StartCoroutine(Run()); return 1;`);
     filming = true;
@@ -280,7 +282,7 @@ if (filming) {
   const sorted = [...shares].sort((a, b) => a - b);
   console.log(`  the head and hat from the drawn camera (P04): over a tenth of the view in ${big} of ${shares.length} filmed frames and ${stills.filter((x) => x > 0.1).length} of ${stills.length} stills; the most ${(Math.max(0, ...shares) * 100).toFixed(1)}% (stills ${(Math.max(0, ...stills) * 100).toFixed(1)}%), the median ${((sorted[Math.floor(sorted.length / 2)] ?? 0) * 100).toFixed(1)}%`);
   if (shares.length) writeFileSync(path.resolve(filmTo, `head-${kind}.csv`), shares.join('\n') + '\n');
-  if (made.status === 0) rmSync(framesDir, { recursive: true, force: true });
+  if (made.status === 0 && !args.includes('--keep-frames')) rmSync(framesDir, { recursive: true, force: true });
   console.log(made.status === 0 ? `${out}: ${n} frames, a picture a second of play shown ten a second` : `ffmpeg failed; the frames are in ${framesDir}`);
 }
 console.log(ok ? `helm-sail ${kind}: as meant` : `helm-sail ${kind}: NOT as meant`);
