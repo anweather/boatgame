@@ -1,4 +1,4 @@
-// A great city's kit seen through its face (C103; the study docs/design/studies/city-kind/, round 2): what a kit publishes to the plan, the look, the scene and the people, in plain numbers and names and never a mesh, so that none of them asks which city it is: the buildings it makes and their footprints (Needs), the roles a plan must lay for it (Must), its street furniture for each kind of thing the plan places (StreetPiece), the things it stands at a city's places by its own rule (PlaceThings), what is under foot (Footing, Ground), its play things, whether its wall is built of its own pieces, the pieces that stand solid in its rooms, the lamp by its doors at night, its people's looks and how high its walls glow at night. A kit with none of a part says so by an empty list or null.
+// A great city's kit seen through its face (C103; the study docs/design/studies/city-kind/, round 2): what a kit publishes to the plan, the look, the scene and the people, in plain numbers and names and never a mesh, so that none of them asks which city it is: the buildings it makes, the one list of a city's buildings (Needs, since C104 with the zone, floors, sign, word, trade, smoke, noise, water, berth the plan reads and whether the plan lays each), the roles a plan must lay for it (Must), its street furniture for each kind of thing the plan places (StreetPiece), the things it stands at a city's places by its own rule (PlaceThings), what is under foot (Footing, Ground), its play things, whether its wall is built of its own pieces, the pieces that stand solid in its rooms, the lamp by its doors at night, its people's looks and how high its walls glow at night. A kit with none of a part says so by an empty list or null.
 using System.Collections.Generic;
 
 public interface IKit
@@ -20,16 +20,31 @@ public interface IKit
 
 public readonly struct KitNeed
 {
-    public readonly string name;
+    public readonly string name, sign, word, trade, berth;
     public readonly BuildingRole role;
+    public readonly CityZone zone;
     public readonly float frontage, depth;
+    public readonly int floors;
+    public readonly bool smoky, noisy, water, wades, floating, laid;
 
-    public KitNeed(string name, BuildingRole role, float frontage, float depth)
+    public KitNeed(string name, BuildingRole role, float frontage, float depth, CityZone zone, int floors = 1, string sign = null, string word = null, string trade = null, bool smoky = false, bool noisy = false, bool water = false, bool wades = false, bool floating = false, string berth = null, bool laid = true)
     {
         this.name = name;
         this.role = role;
         this.frontage = frontage;
         this.depth = depth;
+        this.zone = zone;
+        this.floors = floors;
+        this.sign = sign;
+        this.word = word;
+        this.trade = trade;
+        this.smoky = smoky;
+        this.noisy = noisy;
+        this.water = water;
+        this.wades = wades;
+        this.floating = floating;
+        this.berth = berth;
+        this.laid = laid;
     }
 }
 

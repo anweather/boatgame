@@ -159,6 +159,8 @@ public sealed class CityPlan
     public int spurs, unforked, nearestSpurs, offTheWall, suburbs, offTheStreets, knits, rungs, lateRungs, raisedDoors, doorQuays, setDown, offTheBeds;
     public float dropped, reach = float.NegativeInfinity, moved;
 
+    public CityPlanRules Rules => theme.Rules;
+
     public int Houses => Count(BuildingRole.House) + Count(BuildingRole.PoorHouse);
 
     public CityStreet Main => streets.Find(s => s.kind == CityStreetKind.Main);
@@ -300,6 +302,8 @@ public sealed class CityWork
     public int spare;
     public readonly Dictionary<CityStreet, List<CityPlot>> formed = new();
     public readonly HashSet<CityStreet> joining = new();
+
+    public CityPlanRules Rules => theme.Rules;
 
     public CityWork(IslandShape shape, CityPlan plan, int seed)
     {
@@ -564,7 +568,7 @@ public sealed class CityWork
             }
             piece.Clear();
         }
-        float half = CityLayouts.HalfOf(rank) + StreetClearOf;
+        float half = Rules.HalfOf(rank) + StreetClearOf;
         for (int k = 0; k < line.Count; k++)
         {
             var p = line[k];
@@ -586,7 +590,7 @@ public sealed class CityWork
             for (int k = 0; k < way.points.Count; k++) way.points[k] = new Vector3(way.points[k].x, CityPlans.Freeboard, way.points[k].z);
             way.steps = 0;
         }
-        way.halfWidth = CityLayouts.HalfOf(rank);
+        way.halfWidth = Rules.HalfOf(rank);
         way.laid = true;
         way.Seal();
         if (Blocked(way)) return null;
@@ -648,8 +652,8 @@ public sealed class CityWork
             hi = Vector2.Max(hi, q);
             if (k > 0) Mark(new Vector2(pts[k - 1].x, pts[k - 1].z), q, half, Free, Road);
         }
-        lo -= Vector2.one * (half + CityPlans.Cell + CityLayouts.MajorHalf * 2f);
-        hi += Vector2.one * (half + CityPlans.Cell + CityLayouts.MajorHalf * 2f);
+        lo -= Vector2.one * (half + CityPlans.Cell + Rules.majorHalf * 2f);
+        hi += Vector2.one * (half + CityPlans.Cell + Rules.majorHalf * 2f);
         foreach (var o in plan.streets)
         {
             if (o.kind == CityStreetKind.Bridge) continue;

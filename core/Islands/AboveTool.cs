@@ -79,7 +79,7 @@ public static class AboveTool
             if (over > 2 * s.way.steps + 2) Console.WriteLine($"  over its grade: {Name(s)} ({s.rank}) {s.Length:0} m, {over} pieces over {s.way.grade:0.00}, {s.way.steps} steps, from {Where(plan, new Vector2(s.way.points[0].x, s.way.points[0].z))}: {string.Join(" ", s.way.points.Select(q => $"({q.x - plan.market.x:0.0},{q.z - plan.market.y:0.0},{q.y:0.00})"))}");
         }
         foreach (var a in plan.areas.Where(CityJoins.IsJoint).Where(a => !surface.streets.Any(s => s.way.Nearest(a.at, out _) <= a.radius + s.way.halfWidth))) Console.WriteLine($"  a small square on no street: at {Where(plan, a.at)}, {a.radius:0.0} m");
-        foreach (var s in surface.streets.Where(s => !s.island && Mathf.Abs(s.way.halfWidth - CityLayouts.HalfOf(s.rank)) > 0.01f)) Console.WriteLine($"  wider or narrower than its rank: {Name(s)} ({s.rank}, {s.kind}) {s.way.halfWidth * 2f:0.0} m, its rank {CityLayouts.HalfOf(s.rank) * 2f:0.0} m, {s.Length:0} m long");
+        foreach (var s in surface.streets.Where(s => !s.island && Mathf.Abs(s.way.halfWidth - plan.Rules.HalfOf(s.rank)) > 0.01f)) Console.WriteLine($"  wider or narrower than its rank: {Name(s)} ({s.rank}, {s.kind}) {s.way.halfWidth * 2f:0.0} m, its rank {plan.Rules.HalfOf(s.rank) * 2f:0.0} m, {s.Length:0} m long");
         Console.WriteLine("| rank | laid (m) | seen across its middle, the middle (m) | the 95th in a hundred (m) | metres |");
         Console.WriteLine("|---|---|---|---|---|");
         foreach (var kv in surface.Widths()) Console.WriteLine($"| {kv.Key} | {kv.Value.laid:0.0} | {kv.Value.middle:0.0} | {kv.Value.wide:0.0} | {kv.Value.metres:0} |");

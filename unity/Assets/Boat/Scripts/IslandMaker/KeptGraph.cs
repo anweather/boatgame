@@ -18,7 +18,7 @@ public static class KeptGraph
     const BindingFlags Own = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
     const BindingFlags Shared = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
 
-    public static readonly Type[] Catalogs = { typeof(Biomes), typeof(SiteTypes), typeof(SightTypes), typeof(CityThemes) };
+    public static readonly Type[] Catalogs = { typeof(Biomes), typeof(SiteTypes), typeof(SightTypes), typeof(CityThemes), typeof(CityPlanRules) };
 
     static readonly Dictionary<Type, FieldInfo[]> fieldsOf = new();
     static Dictionary<object, (int root, int[] steps)> placesInCatalogs;

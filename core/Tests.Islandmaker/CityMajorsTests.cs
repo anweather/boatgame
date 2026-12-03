@@ -23,7 +23,7 @@ public class CityMajorsTests
 
     static CityStreet Road(string name, Vector2 from, Vector2 to)
     {
-        var way = new Way { kind = WayKind.MainStreet, halfWidth = CityLayouts.MajorHalf };
+        var way = new Way { kind = WayKind.MainStreet, halfWidth = CityPlanRules.Of(CityLayout.SpineAndRibs).majorHalf };
         for (int k = 0; k <= 50; k++)
         {
             var p = Vector2.Lerp(from, to, k / 50f);
@@ -41,7 +41,7 @@ public class CityMajorsTests
         plan.streets.Add(Road("across", new Vector2(100f, -100f), new Vector2(100f, 100f)));
         plan.streets.Add(Road("from it", new Vector2(150f, 0f), new Vector2(150f, 100f)));
         Assert.AreEqual(0f, CityMajors.Metres(plan));
-        plan.streets.Add(Road("beside", new Vector2(20f, CityLayouts.MajorHalf), new Vector2(80f, CityLayouts.MajorHalf)));
+        plan.streets.Add(Road("beside", new Vector2(20f, CityPlanRules.Of(CityLayout.SpineAndRibs).majorHalf), new Vector2(80f, CityPlanRules.Of(CityLayout.SpineAndRibs).majorHalf)));
         var inside = CityMajors.All(plan);
         Assert.IsTrue(inside.Any(x => x.road.name == "beside" && x.within.name == "along"));
         Assert.Greater(CityMajors.Metres(plan), 0f);

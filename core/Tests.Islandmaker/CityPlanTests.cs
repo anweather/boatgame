@@ -258,6 +258,16 @@ public class CityPlanTests
     }
 
     [Test]
+    public void EveryRoleItsKitMustHaveIsLaidByItsPlan()
+    {
+        foreach (var (what, _, sites) in Cities())
+        {
+            var plan = sites.city;
+            foreach (var role in KitBuildings.Face(plan.theme.kit).Must) Assert.IsTrue(plan.plots.Exists(p => p.type.role == role), $"{what}: its kit must have a {role} laid");
+        }
+    }
+
+    [Test]
     public void TheGiantsPontoonIsLaidByThePlanOnItsFloatingQuay()
     {
         OnlyInPlay(1, "giant");

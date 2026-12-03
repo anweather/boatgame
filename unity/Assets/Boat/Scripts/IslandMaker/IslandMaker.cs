@@ -81,7 +81,7 @@ public static class IslandMaker
                 case SiteWork.City:
                 {
                     var theme = ThemeOf(shape, plan);
-                    if (theme.levels) shape.works.Add(new Earthwork { kind = EarthworkKind.Level, at = site.at, radius = r * LevelShare, rim = r * RimShare, level = Mathf.Clamp(ground, 2.5f, 12f), terraces = 1, terrace = theme.terrace > 0f ? theme.terrace : Mathf.Clamp(shape.recipe.peak * 0.05f, 2.5f, 4.5f), seed = s, shore = CityShore });
+                    if (theme.levels) shape.works.Add(new Earthwork { kind = EarthworkKind.Level, at = site.at, radius = r * LevelShare, rim = r * RimShare, level = Mathf.Clamp(ground, 2.5f, 12f), terraces = 1, terrace = theme.Rules.terrace > 0f ? theme.Rules.terrace : Mathf.Clamp(shape.recipe.peak * 0.05f, 2.5f, 4.5f), seed = s, shore = CityShore });
                     if (theme.floats) Pontoon(shape, site.at);
                     else Port(shape, site.at, CityPlans.HarbourRadius);
                     break;

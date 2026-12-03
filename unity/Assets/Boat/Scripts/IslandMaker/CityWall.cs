@@ -187,7 +187,7 @@ public static class CityWalls
 
     public static readonly WallStyle Open = new WallStyle { kind = WallKind.Open, name = "open" };
 
-    public static WallStyle Of(CityTheme theme) => theme.wall ?? Open;
+    public static WallStyle Of(CityTheme theme) => theme.Rules.wall ?? Open;
 
     public static bool GatesAtTheWall(CityPlan plan) => plan.wall != null && plan.wall.Stands && plan.wall.gates.Count > 0;
 
@@ -694,7 +694,7 @@ public static class CityWalls
                 if (s.island) paths.Add(p);
                 else if (wall.Inside(p)) inner.Add((p, s));
         }
-        float room = CityLayouts.LaneHalf + StreetPad;
+        float room = plan.Rules.laneHalf + StreetPad;
         bool Walkable(Vector2 a, Vector2 b, CityWallRun self, int at)
         {
             float len = (b - a).magnitude;

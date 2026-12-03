@@ -76,9 +76,9 @@ public sealed class CityNetwork
 
     static (int, int) Key(Vector2 p) => ((int)Mathf.Floor(p.x / CellSize), (int)Mathf.Floor(p.y / CellSize));
 
-    static float Half(CityStreet s) => s.kind == CityStreetKind.Bridge ? CityLayouts.LaneHalf : s.way.halfWidth;
+    float Half(CityStreet s) => s.kind == CityStreetKind.Bridge ? plan.Rules.laneHalf : s.way.halfWidth;
 
-    static float Reach(CityStreet a, CityStreet b) => Half(a) + Half(b) + CityLayouts.JoinWithin;
+    float Reach(CityStreet a, CityStreet b) => Half(a) + Half(b) + CityLayouts.JoinWithin;
 
     int Add(Vector2 p, CityStreet s)
     {

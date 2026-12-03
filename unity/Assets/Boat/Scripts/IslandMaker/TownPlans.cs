@@ -50,7 +50,7 @@ public static class TownPlans
             majors = plan.majors,
             zoning = plan.zoning,
             zoneBy = plan.zoneBy,
-            terrace = plan.terrace,
+            rules = CityPlanRules.ForTown(plan.Rules),
             levels = plan.levels,
             shipyard = false,
             yardInstead = city.buildsShips ? $"a town has no yard: the ship is ordered at {city.name}'s" : $"a town has no yard: {city.name}'s yard mends ships but builds none",
@@ -96,7 +96,7 @@ public static class TownPlans
         if (theme.levels)
         {
             float ground = shape.Natural(at);
-            shape.works.Add(new Earthwork { kind = EarthworkKind.Level, at = at, radius = Radius * IslandMaker.LevelShare, rim = Radius * IslandMaker.RimShare, level = Mathf.Clamp(ground, 2.5f, 12f), terraces = 1, terrace = theme.terrace > 0f ? theme.terrace : Mathf.Clamp(shape.recipe.peak * 0.05f, 2.5f, 4.5f), seed = shape.recipe.seed, shore = IslandMaker.CityShore });
+            shape.works.Add(new Earthwork { kind = EarthworkKind.Level, at = at, radius = Radius * IslandMaker.LevelShare, rim = Radius * IslandMaker.RimShare, level = Mathf.Clamp(ground, 2.5f, 12f), terraces = 1, terrace = theme.Rules.terrace > 0f ? theme.Rules.terrace : Mathf.Clamp(shape.recipe.peak * 0.05f, 2.5f, 4.5f), seed = shape.recipe.seed, shore = IslandMaker.CityShore });
         }
         var order = new CityOrder { theme = theme, name = name, weatherFrom = weatherFrom, key = shape.recipe.seed, radius = Radius, marketRadius = MarketRadius, houses = HousesOf(shape.recipe.seed, LandShare(shape, at)) };
         var others = new IslandSites();

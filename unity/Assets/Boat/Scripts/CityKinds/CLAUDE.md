@@ -14,7 +14,11 @@
 - **Shaders, scene part:** none. **Tests:** `Tests/CityKindsTests.cs`, run by the core (`core/Tests.Citykind/`, a row in
   `core/Tests.props`) and by the Editor (`Boat.CityKinds.Tests`): the nine kinds are the nine themes in order, every part's
   id found where the part lives, only the plan and the ground shared (and the one night every city has so far), every
-  building of a theme a type of its kit of the same frontage and depth.
+  building of a theme its kit's laid need in the kit's order with every number the plan reads (C104), every kit meeting its
+  plan's demands (`EveryKitMeetsItsPlansMustAndNeeds`: its `Must` roles among those its plan lays and in its needs, every
+  role the plan lays, an inn and a workshop of its house's size in its needs, a rib wall's kit building its pieces), and the
+  plan rules one a shape at 8, 6 and 3 m (C104); `CityPlanTests.EveryRoleItsKitMustHaveIsLaidByItsPlan` (long) holds a laid
+  plan to its kit's `Must`.
 - **Prove a change:** `dotnet test core/Tests.Citykind`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`,
   `node tools/check/picked.mjs <base> --run`.
 
@@ -22,9 +26,9 @@
 
 | Part | Its id today | Joined by | Where it lives |
 |---|---|---|---|
-| Plan | the shape's name (`SpineAndRibs`) | `CityKinds.Plan` | `CityLayout`, one method each in `CityLayouts`; its numbers (buildings, places, wall, quarter words) still in the city theme, `CityKinds.Theme` |
-| Kit | the kit's id (`bone`, `salt`, `cap`, `rookery`) | `CityKinds.Kit` | `KitBuildings.All` |
-| Ground | the theme's terraces and levelling in words: `level`, `terraces-3m`, `as-it-lies`, `uncut`, `afloat` | `CityKinds.GroundOf(theme)` | the theme's `terrace`, `levels`, `uncut`, `afloat` |
+| Plan | the shape's name (`SpineAndRibs`) | `CityKinds.Plan` | `CityLayout`, one method each in `CityLayouts`; its rules (street widths by rank, places, wall, terrace, the roles it lays) its own data by shape, `CityPlanRules.Of(layout)` (C104); its quarter words and open uses still in the city theme, `CityKinds.Theme` |
+| Kit | the kit's id (`bone`, `salt`, `cap`, `rookery`) | `CityKinds.Kit` | `KitBuildings.All`; its types are the one list of the city's buildings (C104): the theme's `buildings` are its laid needs, in its order |
+| Ground | the theme's terraces and levelling in words: `level`, `terraces-3m`, `as-it-lies`, `uncut`, `afloat` | `CityKinds.GroundOf(theme)` | the plan rules' `terrace`, the theme's `levels`, `uncut`, `afloat` |
 | Hinterland | the theme's id | `CityKinds.Hinterland` | `Hinterland.Kinds` |
 | People | the day's id (the voice's) | `CityKinds.People` | `CityDays.All` |
 | Night | `warm-windows`, the same for all nine until the study's round 5 | `CityKinds.Night` | `CityWindows`, `CityLamps` |
@@ -38,7 +42,7 @@ home ground are the theme's, and the test holds them so.
 - **A city's id written outside the catalog and that city's own kit fails the lint** (`tools/work/rules/cityids.mjs`):
   compared, switched on, used as a key or as a call's lone argument, or named by a `const string` (and that name then
   checked). 52 at C102 in 18 files; C103 took them out (0) and turned its `Fails` on: each per-city choice is now its
-  part's data (the theme's `open` uses, `wellShrine`, `gateYards`, `innFire`, `ownBiome`, `firstWhereFits`,
+  part's data (the theme's `open` uses, the plan rules' `wellShrine`, `gateYards`, `innFire` (C104), `ownBiome`, `firstWhereFits`,
   `nearestOnGameSeed`, `breaksShips`; the hinterland's `beds` and `settlements`) or the kit's face (`IKit`, below). A
   const whose name ends in `Biome` is a biome's id, not a city's (`WorldSites.GiantBiome`).
 - **A kit reached by its type** (C103, the same rule): a type at the top of a kit's own files (`BoneKit`, `BoneWall`,

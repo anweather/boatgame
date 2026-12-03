@@ -18,6 +18,10 @@ public sealed class KitType
     public readonly float frontage, depth;
     public readonly System.Action<KitRecipe> make;
     public string kind = "", stands = "", use = "";
+    public int floors = 1;
+    public CityZone zone;
+    public string sign, word, trade, berth;
+    public bool smoky, noisy, water, wades, floating, laid;
 
     public string Kind => kind.Length > 0 ? kind : name;
 
@@ -35,7 +39,12 @@ public sealed class KitType
         this.depth = depth;
         this.make = make;
         this.tells = tells;
+        zone = CityZones.ByRole(role);
+        water = noisy = role == BuildingRole.Shipyard;
+        laid = role != BuildingRole.Market && role != BuildingRole.Street && role != BuildingRole.Furniture;
     }
+
+    public KitNeed Need => new KitNeed(name, role, frontage, depth, zone, floors, sign, word, trade, smoky, noisy, water, wades, floating, berth, laid);
 
     public bool Sits => tells.Contains("sit");
 }
@@ -108,7 +117,7 @@ public sealed class KitCity : IKit
 
     public string Id => id;
 
-    public IReadOnlyList<KitNeed> Needs => needs ??= System.Array.ConvertAll(types, t => new KitNeed(t.name, t.role, t.frontage, t.depth));
+    public IReadOnlyList<KitNeed> Needs => needs ??= System.Array.ConvertAll(types, t => t.Need);
 
     public IReadOnlyList<BuildingRole> Must => must;
 
@@ -151,6 +160,8 @@ public static class KitBuildings
         var theme = CityThemes.Find(n);
         return theme != null && theme.kit != n ? City(theme.kit) : null;
     }
+
+    public static KitCity Of(string id) => System.Array.Find(All, c => c.id == id);
 
     public static IKit Face(string city) => City(city);
 

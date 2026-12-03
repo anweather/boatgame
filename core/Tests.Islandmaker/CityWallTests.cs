@@ -381,7 +381,7 @@ public class CityWallTests
         var plan = new CityPlan { theme = bone, name = "made", radius = CityPlans.Radius, marketRadius = CityPlans.MarketRadius, market = market, centre = market, quay = OnTheMadeShore(0f, 4f), seaward = Vector2.down, reach = -0.2f };
         CityStreet Street(CityStreetKind kind, RoadRank rank, bool island, Vector2 from, Vector2 to)
         {
-            var way = new Way { kind = island ? WayKind.Path : rank == RoadRank.Major ? WayKind.MainStreet : WayKind.Street, halfWidth = island ? Way.HalfWidthOf(WayKind.Path) : CityLayouts.HalfOf(rank) };
+            var way = new Way { kind = island ? WayKind.Path : rank == RoadRank.Major ? WayKind.MainStreet : WayKind.Street, halfWidth = island ? Way.HalfWidthOf(WayKind.Path) : plan.Rules.HalfOf(rank) };
             float length = (to - from).magnitude;
             for (float t = 0f; t <= length; t += 2f)
             {
@@ -707,7 +707,7 @@ public class CityWallTests
             Assert.IsTrue(CityWalls.LandGate(shape, plan, w, sea, line =>
             {
                 var way = WayFinder.Along(shape.Height, line, WayKind.Path);
-                way.halfWidth = CityLayouts.LaneHalf;
+                way.halfWidth = plan.Rules.laneHalf;
                 way.laid = true;
                 way.Seal();
                 return laid = new CityStreet { kind = CityStreetKind.Lane, rank = RoadRank.Lane, way = way };
@@ -731,7 +731,7 @@ public class CityWallTests
             {
                 Assert.IsFalse(CityWalls.Wet(shape, p, sea), $"{what}: the lane at {p} in the water");
                 Assert.AreNotEqual(IslandGround.Cliff, shape.GroundAt(p), $"{what}: the lane at {p} on a cliff");
-                foreach (var q in plan.plots.Concat(plan.open)) Assert.GreaterOrEqual(CityWalls.FromPlot(q, p), CityLayouts.LaneHalf, $"{what}: the lane at {p} across the {q.type.name} at {q.at}");
+                foreach (var q in plan.plots.Concat(plan.open)) Assert.GreaterOrEqual(CityWalls.FromPlot(q, p), plan.Rules.laneHalf, $"{what}: the lane at {p} across the {q.type.name} at {q.at}");
             }
             var end = pts[pts.Count - 1];
             bool joins = plan.streets.Any(s => s.island && s.way.Nearest(end, out _) < 1f);

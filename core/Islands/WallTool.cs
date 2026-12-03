@@ -174,9 +174,8 @@ public static class WallTool
             chosen.Add((int.Parse(args[k].Split(':')[0]), args[k].Split(':')[1]));
         }
         if (chosen.Count == 0) chosen.AddRange(Chosen);
-        var kept = CityThemes.All.ToDictionary(t => t.id, t => t.wall);
         if (before)
-            foreach (var t in CityThemes.All) t.wall = null;
+            foreach (var t in CityThemes.All) t.rules = new CityPlanRules(t.layout, t.Rules.terrace, t.Rules.wellShrine, t.Rules.gateYards, t.Rules.innFire);
         Console.WriteLine("| city | kind | homes | wall m | runs | gates | gates' widths (the roads through) | gates on the land side | the land gate's lane m | homes outside (plots, greens) | piers | towers | turrets (each: m from the water, carried m, where) | watchtowers (C87) | towers carried past outlying houses | outlying plots taken back in at their root | each tower: m from the water, carried m, its ground | towers on a cliff top (each: m over the sea, m back from the edge, m from the wall's end) | ends inland, why | m of wall along the waterfront, the quay or the yard | m of the landward part within 10 m of the water (the sea, its reach) | plots crossed | plots within its clear room | nearest plot m | crossings not at a gate | plots and greens outside | stubs enclosed | bearings on a ridge, a cliff | plan ms (settle), the wall's own (least of 3) | none because |");
         Console.WriteLine("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|");
         foreach (var (seed, which) in chosen)
@@ -205,7 +204,7 @@ public static class WallTool
             }
             if (folder != null) Draw(shape, plan, Path.Combine(folder, $"{plan.theme.id}-seed{seed}-{tag}.png"));
         }
-        foreach (var t in CityThemes.All) t.wall = kept[t.id];
+        foreach (var t in CityThemes.All) t.rules = null;
         return 0;
     }
 
@@ -233,7 +232,7 @@ public static class WallTool
     {
         Console.WriteLine("| theme | its edge | built |");
         Console.WriteLine("|---|---|---|");
-        foreach (var t in CityThemes.All) Console.WriteLine($"| {t.id} | {CityWalls.Of(t).name} ({CityWalls.Of(t).kind}) | {(t.wall != null ? "yes" : "no")} |");
+        foreach (var t in CityThemes.All) Console.WriteLine($"| {t.id} | {CityWalls.Of(t).name} ({CityWalls.Of(t).kind}) | {(t.Rules.wall != null ? "yes" : "no")} |");
         return 0;
     }
 

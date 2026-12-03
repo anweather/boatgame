@@ -67,6 +67,14 @@ and the sailing word follows once in brackets.
   buildings' footprints and roles, the roles a plan must lay for it, its furniture by the plan's kinds of thing, what it
   stands at a city's places, what is under foot, its play things, its wall, its rooms' solid pieces, its door lamp, its
   people's looks and its walls' night glow, as plain numbers and names. Nothing outside the kit asks which city it is.
+  Since C104 its needs are the one list of a city's buildings: each with the numbers the plan reads (zone, floors, a
+  shop's sign and word, trade, smoke, noise, water, berth) and whether the plan lays it.
+
+**Plan rules**
+: A great city's plan's own data, by its shape (C104, `CityPlanRules`, one a `CityLayout`): its streets' widths by rank
+  (8, 6 and 3 m), its places (a well made a shrine, a yard inside each gate, a fire by the inn), its wall, the terrace it
+  cuts its ground in and the roles it lays from its kit. Two kinds sharing a plan share its rules; a town after a city
+  takes its widths and terrace only.
 
 **City compendium**
 : The one place a great city is described (C34, `docs/design/cities/`): a folder a city theme with its region,

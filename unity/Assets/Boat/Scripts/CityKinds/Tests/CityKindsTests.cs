@@ -1,4 +1,4 @@
-// The catalog of city kinds (round 1 of docs/design/studies/city-kind/): the nine records are the nine city themes, and every part's id is found where that part lives today; only the plan and the ground are shared, and the kit's types and the theme's buildings are one list in name and size.
+// The catalog of city kinds (round 1 of docs/design/studies/city-kind/): the nine records are the nine city themes, and every part's id is found where that part lives today; only the plan and the ground are shared; since C104 (round 3) a theme's buildings are its kit's laid needs, in the kit's order and with every number the plan reads, each kit meets its plan's demands (its Must roles laid by its plan, and every role, the inn and the workshop the plan lays found in its kit), and the plan's rules are its shape's data.
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -50,23 +50,73 @@ public class CityKindsTests
     }
 
     [Test]
-    public void EveryBuildingOfAThemeIsATypeOfItsKitOfTheSameSize()
+    public void EveryThemesBuildingsAreItsKitsLaidNeedsInTheKitsOrder()
     {
-        var apart = new List<string>();
         foreach (var k in CityKinds.All)
         {
             var theme = CityKinds.Theme(k);
-            foreach (var b in theme.buildings)
+            var laid = CityKinds.Kit(k).Needs.Where(n => n.laid).ToArray();
+            Assert.AreEqual(laid.Select(n => n.name).ToArray(), theme.buildings.Select(b => b.name).ToArray(), k.id);
+            for (int i = 0; i < laid.Length; i++)
             {
-                if (b.kit == null) { apart.Add($"{k.id}: {b.name} has no recipe"); continue; }
-                var kit = KitBuildings.City(b.kitCity ?? theme.kit);
-                var type = kit.Type(b.kit);
-                if (type == null) { if (kit.Piece(b.kit) == null) apart.Add($"{k.id}: {b.name} as {b.kit} not in the kit"); continue; }
-                if (b.kit == b.name && (System.Math.Abs(type.frontage - b.width) > 0.01f || System.Math.Abs(type.depth - b.depth) > 0.01f)) apart.Add($"{k.id}: {b.name} {b.width} x {b.depth}, its kit's {type.frontage} x {type.depth}");
+                var n = laid[i];
+                var b = theme.buildings[i];
+                Assert.AreEqual((n.role, n.frontage, n.depth, n.floors, n.zone, n.sign, n.word, n.trade, n.berth), (b.role, b.width, b.depth, b.floors, b.zone, b.sign, b.word, b.trade, b.berth), $"{k.id} {n.name}");
+                Assert.AreEqual((n.smoky, n.noisy, n.water, n.wades, n.floating), (b.smoky, b.noisy, b.water, b.wades, b.floating), $"{k.id} {n.name}");
+                Assert.AreEqual((n.name, k.kit, false), (b.kit, b.kitCity, b.merged), $"{k.id} {n.name}");
             }
+            Assert.IsFalse(CityKinds.Kit(k).Needs.Any(n => n.laid && (n.role == BuildingRole.Market || n.role == BuildingRole.Street || n.role == BuildingRole.Furniture)), k.id);
         }
-        TestContext.Out?.WriteLine(string.Join("\n", apart));
-        Assert.IsEmpty(apart);
+    }
+
+    [Test]
+    public void EveryKitMeetsItsPlansMustAndNeeds()
+    {
+        foreach (var k in CityKinds.All)
+        {
+            IKit kit = CityKinds.Kit(k);
+            var rules = CityPlanRules.Of(CityKinds.Plan(k).Value);
+            var theme = CityKinds.Theme(k);
+            var laid = kit.Needs.Where(n => n.laid).ToArray();
+            foreach (var role in kit.Must)
+            {
+                CollectionAssert.Contains(rules.lays, role, $"{k.id}: its kit must have a {role} laid, and its plan lays none");
+                Assert.IsTrue(laid.Any(n => n.role == role), $"{k.id}: its kit must have a {role} laid and has none to lay");
+            }
+            foreach (var role in rules.lays) Assert.IsTrue(laid.Any(n => n.role == role), $"{k.id}: its plan lays a {role} and its kit has none");
+            Assert.IsTrue(laid.Any(n => n.role == BuildingRole.Shop && n.name == "inn"), $"{k.id}: an inn");
+            Assert.IsTrue(laid.Any(n => n.role == BuildingRole.Works && n.name == CityThemes.Workshop), $"{k.id}: a workshop");
+            var house = laid.First(n => n.role == BuildingRole.House);
+            var workshop = laid.First(n => n.name == CityThemes.Workshop);
+            Assert.AreEqual((house.frontage, house.depth, house.floors), (workshop.frontage, workshop.depth, workshop.floors), $"{k.id}: a workshop is its house's size");
+            Assert.AreEqual(1, laid.Count(n => n.role == BuildingRole.Shipyard), $"{k.id}: one yard");
+            Assert.AreEqual(1, laid.Count(n => n.role == BuildingRole.Great), $"{k.id}: one great building");
+            foreach (var n in laid) Assert.IsTrue(n.frontage > 0f && n.depth > 0f && n.floors >= 1, $"{k.id} {n.name}");
+            Assert.AreEqual(laid.Length, laid.Select(n => n.name).Distinct().Count(), $"{k.id}: a name once");
+            if (rules.wall == CityWalls.Bone) Assert.IsTrue(kit.WallOfPieces, $"{k.id}: a wall of rib pieces needs a kit that builds it");
+            if (rules.terrace > 0f) Assert.IsTrue(laid.Any(n => n.role == BuildingRole.House), $"{k.id}: a terraced plan needs a house");
+        }
+    }
+
+    [Test]
+    public void ThePlansRulesAreTheirShapesDataOneAShapeTheStreetsEightSixAndThreeMetres()
+    {
+        var shapes = (CityLayout[])System.Enum.GetValues(typeof(CityLayout));
+        Assert.AreEqual(shapes.Length, CityPlanRules.All.Length);
+        foreach (var s in shapes)
+        {
+            var r = CityPlanRules.Of(s);
+            Assert.AreEqual(s, r.layout);
+            Assert.AreEqual((8f, 6f, 3f), (2f * r.HalfOf(RoadRank.Major), 2f * r.HalfOf(RoadRank.Minor), 2f * r.HalfOf(RoadRank.Lane)), s.ToString());
+        }
+        var bone = CityPlanRules.Of(CityLayout.SpineAndRibs);
+        Assert.AreEqual((3f, true, true, false), (bone.terrace, bone.wellShrine, bone.gateYards, bone.innFire));
+        Assert.AreSame(CityWalls.Bone, bone.wall);
+        Assert.AreSame(CityWalls.Chalk, CityPlanRules.Of(CityLayout.StreetAndPlots).wall);
+        Assert.AreEqual(new[] { 0f, 4.5f, 0f, 3f, 0f, 0f, 0f, 6f, 0f }, shapes.Select(s => CityPlanRules.Of(s).terrace).ToArray());
+        Assert.AreEqual(new[] { "chalk", "stilt", "cliff" }, CityKinds.All.Where(k => CityPlanRules.Of(CityKinds.Plan(k).Value).innFire).Select(k => k.id).ToArray());
+        var town = CityPlanRules.ForTown(bone);
+        Assert.AreEqual((3f, false, false, false, true), (town.terrace, town.wellShrine, town.gateYards, town.innFire, town.wall == null), "a town after a city keeps none of its places or wall");
     }
 
     [Test]

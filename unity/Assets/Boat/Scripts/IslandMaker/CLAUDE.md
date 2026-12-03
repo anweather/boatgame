@@ -166,7 +166,7 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   the island's key, its grant, every field of its recipe and the city's order) is kept under the fingerprint, else made and
   kept (written to a `.part` and moved in). `KeptGraph` writes every field of every object (floats bit for bit, shared
   objects shared, lists, arrays, dictionaries and sets rebuilt with their comparer, a delegate by its target and method)
-  and an object of a catalog (`KeptGraph.Catalogs`: `Biomes`, `SiteTypes`, `SightTypes`, `CityThemes`) by its place there,
+  and an object of a catalog (`KeptGraph.Catalogs`: `Biomes`, `SiteTypes`, `SightTypes`, `CityThemes`, `CityPlanRules`) by its place there,
   read back as that very object and checked by its own fields; what it cannot keep it refuses and the island is made. A
   file carries its fingerprint and a hash of its body; one that differs, will not read or is spoilt is made again
   (`IslandsKept.Refused`, `LastRefusal`); a new fingerprint's folder lets the others' go. The game's fingerprint is its
@@ -377,7 +377,20 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
 
   D30's own field patches (`IslandMaker.Farmland`) are laid by `Shape` as before and replaced on a city's island by
   `Hinterland.Lay`'s, which follow the hinterland's farmland (C96).
-- **Roads in ranks** (`RoadRank`, `CityLayouts.HalfOf`, `GradeOf`): major roads 8 m wide at 1 in 12 (`WayKind.MainStreet`'s
+- **The plan's rules and the one list of buildings (C104; the study `docs/design/studies/city-kind/`, round 3):**
+  `CityPlanRules.All`, one a `CityLayout` (`Of(layout)`, a theme's `Rules`, a plan's and a `CityWork`'s `Rules`): the
+  streets' half widths by rank (`majorHalf`, `minorHalf`, `laneHalf`: 4, 3 and 1.5 for every shape, as C94 ruled), the
+  places (`wellShrine`, `gateYards`, `innFire`), the `wall`, the `terrace` and the roles it `lays`; before, constants in
+  `CityLayouts` and fields of the theme. A town's theme takes `ForTown` (the widths and terrace, no places or wall, as
+  before). Held by its own catalog so the island cache keeps them by place, never copied (`IslandsKeptTests`); a plan
+  stores no rules of its own. A theme's `buildings` are its kit's laid needs in the kit's order (`CityThemes.Built` over
+  `KitBuildings.Of(kit).Needs`): the zone (by role, `CityZones.ByRole`, unless the kit says), floors, a shop's sign and
+  word, trade, smoky, noisy, water, wades, floating and a hulk's berth are each `KitType`'s; a type the plan does not lay
+  (a market, a street piece, the giant's scale smith, the caps' cap tower, the hulks' small hull) says so (`laid`).
+  Before, each theme listed its buildings again by name and size, and four name tables gave the smoke, noise, water and
+  trades. The kits of the grid, the giant, the stilt city, the caps, the cliff and the hulks were put in the plan's order
+  so every plan is the same.
+- **Roads in ranks** (`RoadRank`, the plan rules' `HalfOf`, `CityLayouts.GradeOf`): major roads 8 m wide at 1 in 12 (`WayKind.MainStreet`'s
   grade), minor streets 6 m at 1 in 8, lanes 3 m at 1 in 5 (C94, the user: "Narrow to 8/6/3"; 12, 8 and 4 m before; every
   kind of city the same, no kind's guide naming a width); where the ground is steeper a way climbs as steps
   (`Way.steps`). Laid in that order: the main street from the quay to the market and on to the great building, the
@@ -769,7 +782,7 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   for a town (radius under `TownShare` of a city's), a city of under `HousesLeast` (60) homes, a theme whose kind is open
   or the hulks, none (`none` says why). A **gate** (`CityGate`: `at`, `along`, `outward`, `width` along the wall, its
   streets) wherever a street crosses a run, crossings near one another one gate; a **pier** either side and at a run's
-  ends. The kind is the theme's `wall` (`WallStyle`: `CityWalls.Bone` the rib wall, `CityWalls.Chalk` the bank and
+  ends. The kind is the plan rules' `wall` (`WallStyle`: `CityWalls.Bone` the rib wall, `CityWalls.Chalk` the bank and
   ditch, the rest `Open`); `CityClear.AtTheWall` keeps the furniture off it; a major road's gate carries the city's name
   sign (it was the chalk city's `plan.bank`, a circle, before); the bone city's jaw gate leaves the market's way in for
   the gates when it has any (`CityWalls.GatesAtTheWall`). The bone wall's and gate's recipes: `City/BoneWall.cs`. Tool:

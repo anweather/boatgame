@@ -178,7 +178,7 @@ public static class CityPlaces
                 {
                     float gap = Mathf.Abs(Mathf.DeltaAngle(a.bearing, bearing));
                     if (gap >= SquareLeast) continue;
-                    float parted = (a.street.way.halfWidth + CityLayouts.MajorHalf) / (2f * Mathf.Max(LeastPart, Mathf.Sin(gap * 0.5f * Mathf.Deg2Rad)));
+                    float parted = (a.street.way.halfWidth + plan.Rules.majorHalf) / (2f * Mathf.Max(LeastPart, Mathf.Sin(gap * 0.5f * Mathf.Deg2Rad)));
                     if (!m.atMarket || parted > plan.marketRadius) return;
                 }
                 found.Add(((from - edge).magnitude * PlaceLean, edge));
@@ -420,7 +420,7 @@ public static class CityPlaces
 
     public static bool Hallow(CityPlan plan)
     {
-        if (!plan.theme.wellShrine) return false;
+        if (!plan.theme.Rules.wellShrine) return false;
         var wells = plan.areas.FindAll(a => IsPlace(a) && a.use == Well);
         if (wells.Count < 2) return false;
         var sacred = plan.plots.Find(p => p.type.role == BuildingRole.Sacred);
@@ -442,7 +442,7 @@ public static class CityPlaces
     public static int GateYards(CityWork w)
     {
         var plan = w.plan;
-        if (!plan.theme.gateYards || plan.wall == null) return 0;
+        if (!plan.theme.Rules.gateYards || plan.wall == null) return 0;
         int laid = 0;
         foreach (var g in plan.wall.gates)
         {

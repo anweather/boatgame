@@ -30,7 +30,7 @@ public static class CityKinds
         theme.afloat ? Afloat
         : theme.uncut ? Uncut
         : !theme.levels ? AsItLies
-        : theme.terrace > 0f ? Terraces + theme.terrace.ToString("0.##", CultureInfo.InvariantCulture) + "m"
+        : theme.Rules.terrace > 0f ? Terraces + theme.Rules.terrace.ToString("0.##", CultureInfo.InvariantCulture) + "m"
         : Level;
 
     public static HinterlandShares Hinterland(CityKind kind) => System.Array.Find(global::Hinterland.Kinds, s => s.kind == kind.hinterland);
