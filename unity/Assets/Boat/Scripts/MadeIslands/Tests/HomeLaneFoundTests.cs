@@ -1,6 +1,6 @@
 using NUnit.Framework;
 
-// The home lane in the Editor's own assemblies (R18): the islands' plan and the made islands are assemblies apart, so HomeLane finds no nearest city by looking in its own; NearestCity hands itself over as the game and the Editor load, and seed 1's lane runs from home to its nearest great city as the core's HomeLaneTests find it.
+// The home lane in the Editor's own assemblies (R18): the islands' plan and the made islands are assemblies apart, so HomeLane finds no nearest city by looking in its own; HomeLaneFilled hands NearestCity over (the world's face INearestCity) as the game and the Editor load, and seed 1's lane runs from home to its nearest great city as the core's HomeLaneTests find it.
 public class HomeLaneFoundTests
 {
     [Test]

@@ -1,4 +1,4 @@
-// Unity's start-up call (RuntimeInitializeOnLoadMethod) for the core: the game's code a core assembly compiles hands itself to the plain code below it as the game does when it loads (NearestCity to HomeLane), each such method run once as the assembly loads.
+// Unity's start-up call (RuntimeInitializeOnLoadMethod) for the core: the game's code a core assembly compiles hands itself to the plain code below it as the game does when it loads (HomeLaneFilled handing NearestCity to HomeLane), each such method run once as the assembly loads.
 using System.Reflection;
 using System.Runtime.CompilerServices;
 

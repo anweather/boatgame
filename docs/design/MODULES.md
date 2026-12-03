@@ -57,7 +57,7 @@ Since R24 nothing of ours is left in `Assembly-CSharp` or `Assembly-CSharp-Edito
 
 | Assembly | Folder | What it holds | References | Cut by |
 |---|---|---|---|---|
-| `Boat.World` | `Scripts/World/` | the world's size and wrap, the seeded hash, the clock, the cost lines, the player's settings and the game's folders, the crew's face (`Crews`, `Shared`), sounds by name, chance moments, city names, the menu's rows | none | T111, R17 (12 files in) |
+| `Boat.World` | `Scripts/World/` | the world's size and wrap, the seeded hash, the clock, the cost lines, the player's settings and the game's folders, the crew's face (`Crews`, `Shared`), the hull's water and the home lane's city as faces (`WaterFaces`, `LaneFaces`), sounds by name, chance moments, city names, the menu's rows | none | T111, R17 (12 files in) |
 | `Boat.Games` | `Scripts/Games/` | the games played with friends | World | R17 |
 | `Boat.Goals` | `Scripts/Goals/` | deeds, asks, the board, coins, stalls, hirelings | World | R17 |
 | `Boat.Patches` | `Scripts/Patches/` | wet, heat and fire in small squares | World | R17 |
@@ -77,7 +77,7 @@ Since R24 nothing of ours is left in `Assembly-CSharp` or `Assembly-CSharp-Edito
 | `Boat.Land` | `Scripts/Land/` | the islands raised, the village, the start, loose things, flax, the loom, timber, the canoe's yard, sandcastles, soft sand; its face (`LandFaces`: every boat, each wearing `ILandBoat`, and the dock's bell, filled by the game) | World, LandPlan, Air, Far, Sky, Sea, Look, Patches, Save, Games, BoatPlan; Input System (`Castaway` reads the keyboard), Collections, Mathematics | R20 (its scene parts to `Editor/Parts/`; `LooseShared`, `HeapShared` sent by the network wrapped, no longer marked) |
 | `Boat.Life` | `Scripts/Life/` | birds, fish, the reef | World, LandPlan, Sky, Sea, Look, Land, Patches | R20 (`Fish` finds the swimmer by the crew's face, `Crews.Here`) |
 | `Boat.Boats` | `Scripts/Boats/` | the boats in play: `Boat`, the hull, sail, oars, rudder, anchor, bilge, lashing, the own rafts, the ship's parts, walk, climb and look; its scene parts in `Editor/` (`Boat.Parts`) | World, LandPlan, Save, Sky, Air, Far, Sea, Look, Land, Patches, BoatPlan | R21 (its shaders to `Shaders/`, its and the ship's core tests to `core/Tests.Boats/`, `core/Tests.Ship/`) |
-| `Boat.MadeIslands` | `Scripts/MadeIslands/` | the island maker's islands handed to the plan, their growth, the nearest great city (hands itself to `HomeLane` as the game loads) | World, LandPlan, IslandMaker | R18 |
+| `Boat.MadeIslands` | `Scripts/MadeIslands/` | the island maker's islands handed to the plan, their growth, the nearest great city (handed to `HomeLane` by `HomeLaneFilled` as the game loads, R35) | World, LandPlan, IslandMaker | R18 |
 | `Boat.CityLook` | `Scripts/City/Look/` | the city's look | World, IslandMaker | T111 |
 | `Boat.CityFaces` | `Scripts/City/Faces/` | the city's faces on the game | World, IslandMaker | T114 |
 | `Boat.CityScene` | `Scripts/City/Scene/` | the city's own scene | World, IslandMaker, CityLook, CityFaces | T114 |

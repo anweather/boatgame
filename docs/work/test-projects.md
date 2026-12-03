@@ -28,9 +28,12 @@ threads (below).
 
 - **A type found by reflection is a use** (found merging the integration line (now `develop`)): a file that looks up the
   implementations of an interface (`typeof(I).IsAssignableFrom`) uses every game file that implements it
-  (`tools/lib/picked.mjs`, `foundByReflection`). Sky's `HomeLane` finds the nearest great city so (`INearestCity`, the
-  island maker's `NearestCity`): a project without the island maker built with no lane, and `StormTests` counted 303
-  storms where the game makes 255. Every project that compiles `HomeLane` now compiles the island maker.
+  (`tools/lib/picked.mjs`, `foundByReflection`), and so does a file that registers itself on load (`registersItself`).
+  Since R35 the home lane's city is handed in, not registered: `INearestCity` is the world's face (`World/LaneFaces.cs`),
+  `MadeIslands/HomeLaneFilled.cs` hands the island maker's `NearestCity` to `HomeLane` as the game loads, and a project
+  without the island maker builds with no lane. The sky's tests weigh the game's own weather, so `HomeLaneTests.cs`
+  hands it in for the whole project (`HomeLaneHanded`, a set-up fixture): without it `StormTests` counts 303 storms where
+  the game makes 255. A project whose tests weigh storms does the same; the others no longer compile the island maker.
 - **An integration project** (T141): `core/Tests.Integration.<Area>/Tests.Integration.<Area>.csproj`, its `TestModule`
   `integration.<area>`, holds the tests that prove modules together on purpose (the patches on the real boats, the
   islands with the sky and the sea, the core's boats sailed, the whole game saved). It may compile any module without a
@@ -75,9 +78,9 @@ purpose, and now runs in an integration project.
 | Ship | 15 | 15 | player: `ShipInAStormTests` (QuickRun); islandmaker, citykindfaces: `HomeLane` |
 | Boats | 16 | 16 | player: `HullWindTests` (QuickRun); strike, meteor: `MeteorHolesTests`; islandmaker, citykindfaces: `HomeLane` |
 | Measure, Editor | 16 | 16 | none (they may use every module) |
-| **Integration.Patches** | | 14 | (any module) the patches on the real boats, a hut, the ship's mast and the weather: `PatchCutTests`, `PatchFireTests`, `PatchPackTests`, `PatchRulesTests`, `PatchWeatherTests`, `PatchPackCostTests` |
+| **Integration.Patches** | | 12 | (any module) the patches on the real boats, a hut, the ship's mast and the weather: `PatchCutTests`, `PatchFireTests`, `PatchPackTests`, `PatchRulesTests`, `PatchWeatherTests`, `PatchPackCostTests` |
 | **Integration.Islands** | | 14 | the islands' plan with the sky, the sea, the far view, the look, the land and the player: `ForestIslandTests`, `InlandPlantTests`, `StrewnTests`, `MadeIslandsOutlineSeenTests`, `MadeLookTests` |
-| **Integration.Sailing** | | 15 | the core's boats sailed on the sky's sea: `CrossingSeaTests`, `QuickRunTests`, `StormSeaRaftTests` |
+| **Integration.Sailing** | | 13 | the core's boats sailed on the sky's sea: `CrossingSeaTests`, `QuickRunTests`, `StormSeaRaftTests` |
 | **Integration.Save** | | 11 | the whole game saved and loaded: `SaveGameTests` |
 
 **Where each extra of the three widest came from** (T138's table, read file by file):
