@@ -94,8 +94,8 @@ function main() {
   const every = [...L.projects.keys(), ...(L.restTests.length ? [restProject] : [])];
   const pickOf = (f) => { const r = pickProjects([f.file], { ...ctx, layout: L, before: () => null }); return all || r.everything ? every : [...new Set([...r.projects, ...r.smoke])]; };
   const kept = new Map();
-  const putBack = () => { for (const [f, t] of kept) writeFileSync(f, t); kept.clear(); };
-  for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => { putBack(); process.exit(130); });
+  const restore = () => { for (const [f, t] of kept) writeFileSync(f, t); kept.clear(); };
+  for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => { restore(); process.exit(130); });
   const work = path.join(at, '.cache', 'faults');
   const union = [...new Set(faults.flatMap(pickOf))].sort();
   console.log(`before planting: ${all ? 'the whole set' : union.map(short).join(', ')}`);
@@ -113,13 +113,13 @@ function main() {
       text = readFileSync(file, 'utf8');
       kept.set(file, text);
       writeFileSync(file, planted(text, fault));
-    } catch (e) { row.error = `not planted: ${e.message}`; console.log(`${fault.name}: ${row.error}`); putBack(); continue; }
+    } catch (e) { row.error = `not planted: ${e.message}`; console.log(`${fault.name}: ${row.error}`); restore(); continue; }
     const t0 = Date.now();
     try {
       const r = run(at, projects, all, path.join(work, `fault-${i + 1}`));
       if (!r.built) row.error = 'does not build';
       else row.caught = caught(r.failed, base.failed);
-    } finally { putBack(); }
+    } finally { restore(); }
     console.log(`${fault.name} (${row.projects}, ${Math.round((Date.now() - t0) / 1000)} s): ${row.error ?? (row.caught.length ? `caught by ${row.caught.join(', ')}` : 'caught by NONE')}`);
   }
   const text = report(rows);
