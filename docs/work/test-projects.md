@@ -212,5 +212,6 @@ summed seconds in the plain run; the wall saved is inferred from those, not meas
 
 Wherever a stop is set, the after-batch run's `core` step still runs the whole plain set and the long set after the push
 (`tools/make/nightly.mjs --after-batch`, T105 added the plain set: before, it ran only the long set, and the plain set ran
-only in the batch's own regression test), so a fault a stop let through is found there and bisected. No GitHub workflow
-runs the core's tests (`.github/workflows` has none).
+only in the batch's own regression test), so a fault a stop let through is found there and bisected. GitHub's checks (T140,
+`.github/workflows/checks.yml`; `docs/work/how-we-work.md`, "GitHub's checks") run the picked set on every push to
+`develop` and every pull request into it, and the whole plain set on `develop` once a day; never the long set.

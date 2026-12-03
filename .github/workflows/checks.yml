@@ -3,7 +3,7 @@ name: checks
 
 on:
   push:
-    branches: [develop, 'feature/T140-**']
+    branches: [develop]
   pull_request:
     branches: [develop]
   schedule:
@@ -64,10 +64,11 @@ jobs:
             *) base="" ;;
           esac
           if [ -n "$base" ] && ! git cat-file -e "$base^{commit}" 2>/dev/null; then base=""; fi
-          if [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ]; then base="$(git rev-parse HEAD~1)"; fi
+          if [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ]; then base="$(git merge-base HEAD origin/develop)"; fi
+          if [ "$base" = "$(git rev-parse HEAD)" ]; then base="$(git rev-parse HEAD~1)"; fi
           echo "base=$base" >> "$GITHUB_OUTPUT"
           echo "the change is read since $base"
-          git log --oneline "$base..HEAD" | head -20
+          git log --oneline -20 "$base..HEAD"
 
       - name: Lint (the code's rules, the module map and the assemblies)
         run: node tools/work/lint.mjs --base "${{ steps.base.outputs.base }}"
