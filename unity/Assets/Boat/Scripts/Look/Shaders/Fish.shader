@@ -30,7 +30,6 @@ Shader "Boat/Fish"
             half4 _Back, _Belly;
             CBUFFER_END
 
-            // Each fish's swimming: x where the beat is (radians), y how big it is.
             UNITY_INSTANCING_BUFFER_START(Props)
             UNITY_DEFINE_INSTANCED_PROP(float4, _FishSwim)
             UNITY_INSTANCING_BUFFER_END(Props)

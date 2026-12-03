@@ -31,7 +31,6 @@ public static class WindowsBuild
         PlayerSettings.enableFrameTimingStats = true;
         PlayerSettings.productName = "Boat";
         PlayerSettings.bundleVersion = Version;
-        // The whole screen, at its own resolution (Alt+Enter makes it a window).
         PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;
         PlayerSettings.defaultIsNativeResolution = true;
         PlayerSettings.resizableWindow = true;

@@ -69,9 +69,7 @@ public class NetSession : MonoBehaviour, IPlayTogether
 
     public static NetSession Instance { get; private set; }
 
-    /// <summary>What is going on, for the panel.</summary>
     public string Status { get; private set; } = "playing alone";
-    /// <summary>The code friends join by, when hosting through Relay.</summary>
     public string Code => session?.Code;
 
     NetworkManager Net => NetworkManager.Singleton;
@@ -181,7 +179,6 @@ public class NetSession : MonoBehaviour, IPlayTogether
         }
     }
 
-    /// <summary>Host on this machine: others join its address.</summary>
     public void Host()
     {
         if (Together) return;
@@ -191,7 +188,6 @@ public class NetSession : MonoBehaviour, IPlayTogether
         Debug.Log("NET STATUS " + Status);
     }
 
-    /// <summary>Join a host at an address.</summary>
     public void Join(string address)
     {
         if (Together) return;
@@ -201,8 +197,6 @@ public class NetSession : MonoBehaviour, IPlayTogether
         Debug.Log("NET STATUS " + Status);
     }
 
-    // Unity's services, signed in without an account (a new profile each run, so two copies on one
-    // machine are two players).
     static async Task SignIn()
     {
         if (UnityServices.State != ServicesInitializationState.Initialized)
@@ -214,7 +208,6 @@ public class NetSession : MonoBehaviour, IPlayTogether
         if (!AuthenticationService.Instance.IsSignedIn) await AuthenticationService.Instance.SignInAnonymouslyAsync();
     }
 
-    /// <summary>Host through Relay: friends anywhere join by the code.</summary>
     public async Task HostOnline()
     {
         if (Together) return;
@@ -236,7 +229,6 @@ public class NetSession : MonoBehaviour, IPlayTogether
         }
     }
 
-    /// <summary>Join by a host's code.</summary>
     public async Task JoinOnline(string code)
     {
         if (Together || string.IsNullOrWhiteSpace(code)) return;
@@ -257,8 +249,6 @@ public class NetSession : MonoBehaviour, IPlayTogether
         }
     }
 
-    // Relay needs the project linked to Unity Cloud (the Editor's Project Settings, Services), and
-    // Relay switched on for it on Unity's dashboard: someone with the account has to do that once.
     bool Linked()
     {
         if (!string.IsNullOrEmpty(Application.cloudProjectId)) return true;
@@ -267,13 +257,11 @@ public class NetSession : MonoBehaviour, IPlayTogether
         return false;
     }
 
-    // Voices, once this machine's own sailor is in the session (NetVoice: one channel a session).
     async Task StartVoice()
     {
         var voice = NetVoice.Instance != null ? NetVoice.Instance : gameObject.AddComponent<NetVoice>();
         for (int i = 0; i < 100 && session != null && (Net == null || Net.LocalClient == null || Net.LocalClient.PlayerObject == null); i++) await Task.Delay(100);
         if (session != null) await voice.Join(session.Id);
-        // (A test: a recording stands in for this machine's microphone.)
         if (injectWav != null && voice.Channel != null)
         {
             await Task.Delay(3000);
@@ -287,7 +275,6 @@ public class NetSession : MonoBehaviour, IPlayTogether
         return m.Length > 110 ? m.Substring(0, 110) + "..." : m;
     }
 
-    /// <summary>Leave the others (a host leaving ends it for everyone).</summary>
     public async void Leave()
     {
         try
@@ -316,20 +303,16 @@ public class NetSession : MonoBehaviour, IPlayTogether
             statusCoded = session != null;
             Status = statusMade = session == null ? $"hosting here (port {Port}), {statusAboard} aboard" : $"hosting: join code {session.Code}, {statusAboard} aboard";
         }
-        // (A test: once joined, this machine's player takes the tiller and puts it hard over.)
         if (testTiller && Net.IsConnectedClient && GameClock.Time > 8f && Sailor.Mine != null)
         {
             testTiller = false;
             Sailor.Mine.TestTake(Grip.Tiller, new Vector2(1f, 0f));
         }
-        // (A test: once joined, this machine's player goes over the side and takes hold of the boat's side
-        // with one hand; and the other machine's looks at it and takes hold of it, to pull it aboard.)
         if (testOverboard && Net.IsConnectedClient && GameClock.Time > 9f && Sailor.Mine != null)
         {
             if (testAt == 0f) { testAt = GameClock.Time; Sailor.Mine.TestLeap(false); }
             else if (GameClock.Time - testAt > 2.5f) { testOverboard = false; Sailor.Mine.TestHang(false); }
         }
-        // (A test of tying up together: the host lays the raft by the dock; the joiner, aboard it, makes it fast.)
         if (testTie && Village.Instance != null && Sailor.Mine != null && GameClock.Time > 10f)
         {
             Boat raft = null;
@@ -339,7 +322,6 @@ public class NetSession : MonoBehaviour, IPlayTogether
             var side = new Vector3(way.z, 0f, -way.x);
             Bollard post = null;
             foreach (var p in Bollard.All) if (p.above > 1f && (post == null || Vector3.Dot(p.Top - Village.Instance.DockHead, side) > 0f)) post = p;
-            // (Laid there again every two seconds until the joiner's line is on: untied, it drifts off.)
             if (raft != null && post != null && Net.IsServer && raft.Afloat.TiedTo == null && GameClock.Time >= testAt && Net.ConnectedClientsIds.Count > 1)
             {
                 testAt = GameClock.Time + 2f;
@@ -371,13 +353,11 @@ public class NetSession : MonoBehaviour, IPlayTogether
                 }
             }
         }
-        // (A test: this machine's player still, whatever the input.)
         if (testStill && Sailor.Mine != null)
         {
             testStill = false;
             Sailor.Mine.TestLook(() => null);
         }
-        // (A test, the host's: with a crew member joined, wrecked, save; jump to the open sea; load.)
         if (testSave && Net.IsServer && Net.ConnectedClientsIds.Count > 1 && Castaway.Instance != null && Castaway.Instance.CanSkip)
         {
             var menu = FindFirstObjectByType<PauseMenu>();
@@ -420,7 +400,6 @@ public class NetSession : MonoBehaviour, IPlayTogether
                 }
             }
         }
-        // (A test: once joined and aboard, this machine's player stands at its boat's starboard edge with open hands.)
         if (testWashUp && Net.IsConnectedClient && !Net.IsServer && GameClock.Time > 12f && Sailor.Mine != null && Sailor.Mine.boat != null)
         {
             testWashUp = false;
@@ -439,7 +418,6 @@ public class NetSession : MonoBehaviour, IPlayTogether
             Sailor.Mine.TestLook(() => null);
             Debug.Log("NET EDGE this player stands at the " + b.design.name + "'s starboard edge");
         }
-        // (A test, the host's: with a crew member joined, jump ahead to the village; then hurry time on, to 12 times.)
         if (testWarp && Net.IsServer && Net.ConnectedClientsIds.Count > 1 && Castaway.Instance != null && Castaway.Instance.CanSkip)
         {
             if (warpStep == 0) { warpStep = 1; testAt = GameClock.Time; }
@@ -465,8 +443,6 @@ public class NetSession : MonoBehaviour, IPlayTogether
                 Debug.Log("NET WARP the host jumps to the storm");
             }
         }
-        // (A test, the host's: with a crew member joined, the raft made and both aboard it at the building site while
-        // the first breeze blows; then laid 40 m off the village's dock's head, where it is let go. B35.)
         if (testBreeze && Net.IsServer && Net.ConnectedClientsIds.Count > 1 && Castaway.Instance != null && Castaway.Instance.CanSkip)
         {
             var c = Castaway.Instance;
@@ -517,8 +493,6 @@ public class NetSession : MonoBehaviour, IPlayTogether
         }
     }
 
-    // What this machine sees, a line a second (for a test of two copies: do they agree?).
-
     void Report()
     {
         var inv = CultureInfo.InvariantCulture;
@@ -530,7 +504,6 @@ public class NetSession : MonoBehaviour, IPlayTogether
             sb.Append(string.Format(inv, " | {0} at ({1:0.00},{2:0.00},{3:0.00}) water={4:0.00} heading={5:0} rudder={6:0} roll={7:0.0} blade={8:0.0} pennant={9:0.0}/{10:0.0}{11}", b.ownRaft ? b.name : b.design.name, b.transform.position.x, b.transform.position.y, b.transform.position.z,
                 theSea.HeightAt(b.transform.position), b.transform.eulerAngles.y, b.Rudder != null ? b.Rudder.angle : 0f,
                 Mathf.Atan2(b.transform.right.y, b.transform.up.y) * Mathf.Rad2Deg, b.Look.RudderBladeAngle, Mathf.Atan2(b.Rig.PennantPoints.x, b.Rig.PennantPoints.z) * Mathf.Rad2Deg, Mathf.Asin(Mathf.Clamp(-b.Rig.PennantPoints.y, -1f, 1f)) * Mathf.Rad2Deg, b.Stowed ? " stowed" : ""));
-        // (The wind the sails feel here, and the first breeze: blowing, let go at a time, or none. B35.)
         if (theSea.Here)
         {
             var w = theSea.Weather;

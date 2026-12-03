@@ -44,8 +44,6 @@ public class SaveTests
         Assert.AreEqual(4, b.castaway.logs);
     }
 
-    // The first breeze (B35): a save made while it blows loads with it blowing; one made after the raft arrived, or
-    // from before there was a breeze, loads without.
     [Test]
     public void TheFirstBreezeLoadsAsItWasSaved()
     {
@@ -73,7 +71,6 @@ public class SaveTests
         a.version = SaveGame.Version + 1;
         Assert.IsNull(SaveGame.Parse(JsonUtility.ToJson(a), new UnitySaveJson(), out string problem));
         Assert.AreEqual(SaveGame.Newer, problem);
-        // (And an older one is taken, what it lacks at its defaults.)
         var old = SaveGame.Parse("{\"version\":1,\"world\":5.0,\"raftThere\":true}", new UnitySaveJson(), out problem);
         Assert.IsNotNull(old);
         Assert.AreEqual(0f, old.anchorOut);

@@ -59,8 +59,6 @@ public class PolarProbe : MonoBehaviour
                     mate.Crew.Add(new CrewStub { Place = new Vector3(0f, Sailor.Floor(design), 0f) });
                 }
             }
-            // (Its crew: the one that steers, trims and bails, weighed at the middle, where a design's mass
-            // counted it before crew were weighed where they stand, on its floor. B27.)
             b.Crew.Add(new CrewStub { Place = new Vector3(0f, Sailor.Floor(design), 0f) });
             var pilot = b.gameObject.AddComponent<Autopilot>();
             pilot.offWind = Angles[i];
@@ -82,7 +80,6 @@ public class PolarProbe : MonoBehaviour
 
         float oldScale = GameClock.Multiplier;
         GameClock.SetMultiplier(timeScale);
-        // Settle, then measure over the last third.
         float settle = seconds * 2f / 3f, t = 0f;
         while (t < settle)
         {
@@ -127,14 +124,13 @@ public class PolarProbe : MonoBehaviour
             n++;
             yield return null;
         }
-        // Over the whole measure, not moment to moment: the waves' own orbits swing a boat about each wave.
         for (int i = 0; i < boats.Count; i++)
         {
             var moved = boats[i].transform.position - start[i];
             moved.y = 0f;
             float time = Mathf.Max(measured, 0.01f);
-            made[i] = Vector3.Dot(moved, from) / time; // speed made good toward the wind (m/s)
-            speed[i] = moved.magnitude / time * n; // the speed made good (divided by n below)
+            made[i] = Vector3.Dot(moved, from) / time;
+            speed[i] = moved.magnitude / time * n;
             leeway[i] = moved.magnitude > 1f ? Mathf.Abs(Vector3.SignedAngle(course[i], moved, Vector3.up)) * n : 0f;
         }
         GameClock.SetMultiplier(oldScale);

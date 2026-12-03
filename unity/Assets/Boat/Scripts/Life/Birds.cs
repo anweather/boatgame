@@ -28,21 +28,20 @@ public class Birds : MonoBehaviour
     [Tooltip("Birds are drawn this much larger than life, so they can be read at a distance.")]
     public float larger = 1.7f;
 
-    /// <summary>The birds in the scene, if there are any.</summary>
     public static Birds Instance { get; private set; }
 
     sealed class Flock
     {
         public Colony colony;
         public float storm;
-        public Colony robs; // a pirate's: whose fishing it soars over, if any is in reach
+        public Colony robs;
         public Vector3[] at, speed;
         public Quaternion[] facing;
-        public float[] beat, carrying, hungry, chased, taken, eating; // taken: a bird a hunter has caught is gone a while; eating: the hunter is on its roost with it
+        public float[] beat, carrying, hungry, chased, taken, eating;
         public bool[] live, perched, under;
         public BirdAt[] plan;
-        public int[] after; // a pirate's: the bird it is chasing, or -1
-        public Flock[] afterIn; // and whose flock that bird is of
+        public int[] after;
+        public Flock[] afterIn;
     }
 
     readonly List<Colony> colonies = new();
@@ -89,7 +88,6 @@ public class Birds : MonoBehaviour
 
     static void KeepHour(WeatherHereNow now) => Colony.hourStandsStill = now.hourByHand;
 
-    /// <summary>The hour of the day the birds keep (the sky's).</summary>
     public static float Hour => SkyInScene.Handed.Here ? SkyInScene.Handed.Hour : 12f;
 
     void Update()
@@ -109,7 +107,6 @@ public class Birds : MonoBehaviour
         Draw();
     }
 
-    // Which colonies' birds can be near, the weather over each one's island, and whom each pirate robs.
     void Look(Vector2 eye, float hour, double clock)
     {
         Colony.Near(seed, eye, drawWithin, colonies, islands);
@@ -154,7 +151,6 @@ public class Birds : MonoBehaviour
             f.plan[i] = plan;
             if (f.taken[i] > 0f)
             {
-                // Caught by a hunter: gone, until it is forgotten.
                 f.taken[i] -= dt;
                 f.live[i] = false;
                 continue;
@@ -175,7 +171,6 @@ public class Birds : MonoBehaviour
                 continue;
             }
 
-            // Sitting where it should sit.
             var goal = plan.at;
             var to = goal - f.at[i];
             if (plan.perched && to.sqrMagnitude < 2.5f)
@@ -188,14 +183,12 @@ public class Birds : MonoBehaviour
             f.perched[i] = false;
             float fastest = kind.speed * (plan.doing == BirdDoing.Alarmed ? 2.2f : 1.5f);
 
-            // A hunter coming down goes for the nearest bird in the air under it; if it closes, it has it,
-            // and carries it up to its own roost to eat.
             if (kind.hunter)
             {
                 if (f.eating[i] > 0f)
                 {
                     f.eating[i] -= dt;
-                    goal = colony.At(i, 0f, clock, 0f).at; // its place on its roost
+                    goal = colony.At(i, 0f, clock, 0f).at;
                     to = goal - f.at[i];
                     if (to.sqrMagnitude < 2.5f)
                     {
@@ -238,7 +231,6 @@ public class Birds : MonoBehaviour
                     }
                 }
             }
-            // A pirate's hunger, and its chase.
             else if (kind.pirate)
             {
                 f.hungry[i] += dt;
@@ -256,7 +248,6 @@ public class Birds : MonoBehaviour
                         fastest = kind.speed * 2.3f;
                         if (to.sqrMagnitude < 14f)
                         {
-                            // It closes: the bird drops its catch, and the pirate has eaten.
                             prey2.carrying[j] = 0f;
                             f.hungry[i] = 0f;
                             f.after[i] = -1;
@@ -266,7 +257,6 @@ public class Birds : MonoBehaviour
             }
             else if (f.carrying[i] > 0f) f.carrying[i] -= dt;
 
-            // Fly after the place: as fast as the gap needs, no faster than the kind can.
             if (to.sqrMagnitude > 600f * 600f)
             {
                 f.at[i] = goal;
@@ -275,7 +265,6 @@ public class Birds : MonoBehaviour
             }
             var want = Vector3.ClampMagnitude(to * 0.9f, fastest);
             var push = (want - f.speed[i]) * 2.4f;
-            // Keep apart from flock-mates.
             float apart = kind.apart;
             for (int j = 0; j < colony.count; j++)
             {
@@ -284,7 +273,6 @@ public class Birds : MonoBehaviour
                 float sq = d.sqrMagnitude;
                 if (sq < apart * apart && sq > 1e-4f) push += d * ((apart - Mathf.Sqrt(sq)) / Mathf.Sqrt(sq) * 5f);
             }
-            // Flee a pirate or a hunter close behind.
             if (!kind.pirate && !kind.hunter)
                 foreach (var other in flocks.Values)
                 {
@@ -299,14 +287,12 @@ public class Birds : MonoBehaviour
                 }
             f.speed[i] += push * dt;
             f.at[i] += f.speed[i] * dt;
-            // Not under the water (a dive touches it).
             float floor = sea + (plan.diving ? 0.1f : 0.8f);
             if (f.at[i].y < floor)
             {
                 f.at[i].y = floor;
                 f.speed[i].y = Mathf.Max(f.speed[i].y, 0f);
             }
-            // A dive's splash; the bird comes up with a fish (two times in three).
             bool down = plan.diving && f.at[i].y < sea + 0.6f;
             if (down && !f.under[i])
             {
@@ -315,7 +301,6 @@ public class Birds : MonoBehaviour
             }
             f.under[i] = down;
 
-            // Face the way it flies, banked into its turn.
             if (f.speed[i].sqrMagnitude > 1f)
             {
                 var ahead = f.speed[i].normalized;
@@ -324,12 +309,10 @@ public class Birds : MonoBehaviour
                 var look = Quaternion.LookRotation(ahead, Vector3.up) * Quaternion.Euler(0f, 0f, bank * Mathf.Rad2Deg);
                 f.facing[i] = Quaternion.Slerp(f.facing[i], look, 1f - Mathf.Exp(-dt * 6f));
             }
-            // The wing beat: quick for a tern, slow for a booby; a frigatebird hardly beats at all.
             f.beat[i] += dt * (kind.pirate ? 3f : kind.hunter ? 9f : kind == BirdKind.Booby ? 17f : 26f) * (0.85f + 0.3f * ((i * 37 % 10) / 10f));
         }
     }
 
-    // A hungry pirate picks the nearest bird in sight that has a fish.
     void Pick(Flock f, int i)
     {
         float best = 320f * 320f;
@@ -364,7 +347,6 @@ public class Birds : MonoBehaviour
                     if (!f.live[i]) continue;
                     bool sits = f.perched[i];
                     matrices[n] = Matrix4x4.TRS(f.at[i] + (sits ? Vector3.up * (kind.span * 0.08f) : Vector3.zero), sits ? Quaternion.Euler(-12f, i * 137.5f, 0f) : f.facing[i], Vector3.one * (kind.span * larger));
-                    // A frigatebird glides; a diving bird half folds its wings; a sitting one folds them.
                     bool stoops = kind.hunter && f.plan[i].doing == BirdDoing.Stooping;
                     float depth = sits ? 0f : kind.pirate ? (f.after[i] >= 0 ? 0.5f : 0.1f) : kind.hunter ? (stoops ? 0.1f : 0.3f) : f.plan[i].diving ? 0.2f : 1f;
                     wings[n] = new Vector4(f.beat[i], depth, sits ? 1f : f.plan[i].diving || stoops ? 0.55f : 0f, 0f);
@@ -385,8 +367,6 @@ public class Birds : MonoBehaviour
         Graphics.DrawMeshInstanced(meshes[kind], 0, materials[kind], matrices, n, block, UnityEngine.Rendering.ShadowCastingMode.Off, false);
     }
 
-    /// <summary>The birds in sight, in words, for the readout: how many of each kind are doing what, and
-    /// which way the ones flying home are heading (the way to land).</summary>
     public string Seen()
     {
         var cam = Camera.main;
@@ -434,7 +414,6 @@ public class Birds : MonoBehaviour
         return text.Length > 0 ? text.ToString() : "none in sight";
     }
 
-    /// <summary>Where a bird with a body is that is doing a thing now (the first found), for the test's views.</summary>
     public bool Find(BirdKind kind, BirdDoing doing, out Vector3 at, out Vector3 heading)
     {
         foreach (var f in flocks.Values)
@@ -452,7 +431,6 @@ public class Birds : MonoBehaviour
         return false;
     }
 
-    /// <summary>How many birds have bodies now.</summary>
     public int Live
     {
         get

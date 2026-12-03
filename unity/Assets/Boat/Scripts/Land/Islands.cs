@@ -13,7 +13,6 @@ public partial class Islands : MonoBehaviour
     [Tooltip("The world's seed: it fixes which islands there are and each one's shape (D2).")]
     public int seed = 1;
 
-    /// <summary>The islands in the scene, if there are any.</summary>
     public static Islands Instance { get; private set; }
 
     public static System.Func<IslandPlan, bool> Unlaid;
@@ -147,7 +146,6 @@ public partial class Islands : MonoBehaviour
                 if (l.group != null) l.Set(lodsFor);
     }
 
-    /// <summary>The ground's height (world y) at a point, of whichever island's ground it is on; the deep sea elsewhere.</summary>
     public float HeightAt(Vector2 xz)
     {
         foreach (var b in built.Values)
@@ -196,7 +194,6 @@ public partial class Islands : MonoBehaviour
         return false;
     }
 
-    /// <summary>The plans of the islands built or being built now.</summary>
     public IEnumerable<IslandPlan> Plans
     {
         get
@@ -205,7 +202,6 @@ public partial class Islands : MonoBehaviour
         }
     }
 
-    /// <summary>Whether every island near the view is built, collider and all.</summary>
     public bool Ready
     {
         get
@@ -223,8 +219,6 @@ public partial class Islands : MonoBehaviour
         return b;
     }
 
-    // Which islands should be here, and the next step of each one's building. `atOnce`: wait for the
-    // work (out of Play mode, where nothing ticks to pick it up later).
     void Look(bool atOnce)
     {
         Eyes(eyes);

@@ -8,8 +8,6 @@ public static class Paint
 {
     public const int Size = 256;
 
-    /// <summary>Planks running along u, edge to edge across v: grain, a dark seam between planks, a few knots.
-    /// A hull's u runs along it and v round the girth, so its planks run bow to stern.</summary>
     public static Texture2D Planks(int planks = 5, bool seams = true) => Make(seams ? "Planks" : "Grain", (u, v) =>
     {
         float across = v * planks;
@@ -20,7 +18,7 @@ public static class Paint
         float rings = 0.5f + 0.5f * Mathf.Sin((inPlank + wobble * 0.35f) * 26f + shift * 11f);
         float speckle = Mathf.PerlinNoise(u * 50f + shift * 13f, v * 180f);
         float shade = Mathf.Lerp(1.06f, 0.8f, rings * 0.4f + speckle * 0.25f);
-        shade *= 1f + (Mathf.PerlinNoise(plank * 3.1f, 0.5f) - 0.5f) * 0.18f; // each plank its own tone
+        shade *= 1f + (Mathf.PerlinNoise(plank * 3.1f, 0.5f) - 0.5f) * 0.18f;
         float seam = Mathf.SmoothStep(0f, 1f, Mathf.Min(inPlank, 1f - inPlank) / 0.035f);
         if (seams) shade *= Mathf.Lerp(0.45f, 1f, seam);
         else shade /= 1f + (Mathf.PerlinNoise(plank * 3.1f, 0.5f) - 0.5f) * 0.18f;
@@ -29,7 +27,6 @@ public static class Paint
         return new Color(shade, shade * 0.97f, shade * 0.93f);
     });
 
-    /// <summary>One piece of wood, no seams: a dugout, an oar, a spar.</summary>
     public static Texture2D DockPlanks() => Make("Dock planks", Size, Size * 2, (u, v) =>
     {
         float across = v * PlankStrips.Count;
@@ -75,8 +72,6 @@ public static class Paint
         return new Color(shade, shade * 0.95f, shade * 0.9f);
     });
 
-    /// <summary>Bark round a log, laid out for Unity's cylinder: u round it, v along it. Ridges along the
-    /// trunk, broken here and there, a little moss.</summary>
     public static Texture2D Bark() => Make("Bark", BarkAt);
 
     public static Texture2D PalmBark() => Make("Palm bark", Size, Size * 5, (u, v) =>
@@ -98,7 +93,6 @@ public static class Paint
         return Color.Lerp(c, new Color(shade * 0.75f, shade * 0.9f, shade * 0.55f), moss * 0.5f);
     }
 
-    /// <summary>Sail cloth: a fine weave, panels sewn across it, a tape round the edge.</summary>
     public static Texture2D Cloth(int panels = 5) => Make("Cloth", (u, v) =>
     {
         float weave = 0.96f + 0.04f * Mathf.Sin(u * Size * Mathf.PI) * Mathf.Sin(v * Size * Mathf.PI);
@@ -112,7 +106,6 @@ public static class Paint
         return new Color(shade, shade * 0.98f, shade * 0.92f);
     });
 
-    // A dark oval knot, with the grain swirling round it, at (ku, kv) in the plank.
     static float Knot(float u, float v, float ku, float kv)
     {
         float du = (Mathf.Repeat(u - ku + 0.5f, 1f) - 0.5f) * 6f, dv = (v - kv) * 2.2f;

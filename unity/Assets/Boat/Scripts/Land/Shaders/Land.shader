@@ -50,8 +50,6 @@ Shader "Boat/Land"
         #include "../../Air/Shaders/Air.hlsl"
         #include "SandPatch.hlsl"
 
-        // The sea over the ground (Sea.cs, SmallWaves.cs): its level, whether the view is under it, and
-        // the small waves' squares (a: how they gather the light).
         float _SeaLevel, _SeaUnder;
         TEXTURE2D(_SeaSmall0); SAMPLER(sampler_SeaSmall0);
         TEXTURE2D(_SeaSmall1);
@@ -107,7 +105,6 @@ Shader "Boat/Land"
             return frac((p.x + p.y) * p.y);
         }
 
-        // Smooth noise, 0 to 1 (the ground is near the world's middle, so this keeps its precision).
         float Noise(float2 p)
         {
             float2 i = floor(p), f = frac(p);
@@ -211,7 +208,7 @@ Shader "Boat/Land"
                 float bend : TEXCOORD4;
                 float4 made : TEXCOORD5;
                 float4 over : TEXCOORD6;
-                float2 local : TEXCOORD3; // the place on the island (from its middle): the ground's patterns are read here, so they keep their precision far out at sea
+                float2 local : TEXCOORD3;
             };
 
             Varyings Vert(Attributes input)
@@ -253,7 +250,6 @@ Shader "Boat/Land"
                 float rough = GroundRough(q);
                 float patchy = Noise(q * 0.06);
 
-                // Sand, darker where the sea wets it; a line of weed and shell where the waves leave off.
                 half3 color = _Sand.rgb * (0.86 + 0.24 * rough);
                 float softSand = 0.0;
                 #if defined(_SAND_OVERLAY)
@@ -279,7 +275,6 @@ Shader "Boat/Land"
                 color *= lerp(half3(1.0, 1.0, 1.0), lerp(half3(0.72, 0.72, 0.72), half3(0.6, 0.56, 0.5), wetting), wet);
                 color *= lerp(half3(1.0, 1.0, 1.0), half3(1.07, 1.04, 0.95), smoothstep(0.8, 3.0, p.y - _SeaLevel) * (1.0 - wet) * wetting);
                 color = lerp(color, color * half3(0.72, 0.68, 0.6), smoothstep(0.18, 0.02, abs(p.y - 0.75 - 0.25 * patchy)) * 0.5);
-                // Grass and scrub above the beach, where the ground is gentle enough to hold soil.
                 float upright = min(n.y, abs(faceN.y));
                 float green = GroundGreen(p.y, upright, rough, patchy);
                 half2 palmShade = SAMPLE_TEXTURE2D_LOD(_PalmShade, sampler_LinearClamp, (q - _PalmShadeRect.xy) * _PalmShadeRect.zw, 0).rg;
@@ -293,7 +288,6 @@ Shader "Boat/Land"
                 float litter = _LitterShare * (1.0 - layer.dry);
                 half3 leaves = _Litter.rgb * (0.8 + 0.4 * rough) * lerp(half3(0.85, 0.9, 1.0), half3(1.1, 1.0, 0.85), Noise(q * 1.7));
                 color = lerp(color, leaves, litter * green);
-                // Rock where it is steep, and where the mesh says so (the rocks in the water).
                 float bare = GroundBare(input.color.g, upright, rough, p.y);
                 color = lerp(color, _Rock.rgb * (0.7 + 0.6 * rough), bare);
                 float2 jointed = q * 0.55 + float2(0.5 * fmod(floor(q.y * 0.55), 2.0), 0.0);
@@ -308,7 +302,6 @@ Shader "Boat/Land"
                 float worn = input.color.b * smoothstep(0.15, 0.55, input.color.b + (Noise(q * 2.3) - 0.5) * 0.5);
                 half3 trodden = _Worn.rgb * (0.78 + 0.34 * rough) * lerp(half3(1, 1, 1), half3(0.86, 0.9, 0.95), smoothstep(0.6, 0.8, Noise(q * 0.9)));
                 color = lerp(color, trodden, worn);
-                // Coral: brown and blotched, under the water.
                 float coral = input.color.r * smoothstep(0.5, -0.2, p.y);
                 color = lerp(color, _Reef.rgb * (0.55 + 0.9 * Noise(q * 0.9)) * lerp(half3(1, 1, 1), half3(1.1, 0.8, 0.75), Noise(q * 0.23)), coral);
 
@@ -324,8 +317,6 @@ Shader "Boat/Land"
                 n = normalize(lerp(n, float3(0.0, 1.0, 0.0), water));
                 n = normalize(lerp(n, SandNormal(n, sandShape.steepen), sandy * smoothstep(0.5, 0.75, n.y)));
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
-                // The sun, through the clouds over this ground; and under water (seen from under it, on a
-                // dive) gathered by the waves into bright moving lines on a shallow bed.
                 float sunHere = CloudShadow(p.xz);
                 float deep = _SeaLevel - p.y;
                 if (_SeaUnder > 0.5 && deep > 0.0)
@@ -338,8 +329,6 @@ Shader "Boat/Land"
                 float3 view = normalize(_WorldSpaceCameraPos - p);
                 float sheen = max(max(shine * sandy, water * 1.2), max(_Wet * bare * 0.45 + damp * 0.12, puddle * 1.4));
                 half3 glint = light.color * (pow(saturate(dot(n, normalize(light.direction + view))), 90.0) * light.shadowAttenuation * sunHere * 0.6) + SampleSH(reflect(-view, n)) * (0.04 + 0.5 * pow(1.0 - saturate(dot(n, view)), 5.0));
-                // (Seen from under the water, the ground fades into the water as it looks that way: dark
-                // looking down, lighter looking up, not one colour all round.)
                 if (_SeaUnder > 0.5)
                 {
                     float3 toward = normalize(p - _WorldSpaceCameraPos);
@@ -408,7 +397,6 @@ Shader "Boat/Land"
             ENDHLSL
         }
 
-        // The sea reads the camera's depth to see the bed through the water: the ground must be in it.
         Pass
         {
             Name "DepthOnly"

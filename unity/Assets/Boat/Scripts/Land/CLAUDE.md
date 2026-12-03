@@ -40,6 +40,11 @@ mast, skip point, wash up, lost.
   `Begin` lets a forced storm go first (`Storm(false)`, B63), as the other skip
   points do, so a game begun after F8 has no storm overhead (`tools/measure/land/skip.mjs`'s
   last line).
+- The player is held on the beach until the island's ground is made (it is still being made as the game starts).
+- A crew member's machine follows the host's raft (`Castaway.Follow`): a host who loads a save from before the raft
+  was built, or with fewer logs laid, takes the crew back to that (`Unbuild`, B16), not only onward; a host's jump
+  takes the crew along aboard the raft; one who joins a crew whose raft is long built and gone is put aboard it,
+  not on an empty beach.
 
 ### The skip points
 

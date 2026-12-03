@@ -28,14 +28,12 @@ public class Autopilot : MonoBehaviour
         if (!sea.Here || boat.Sail == null) return;
         var wind = sea.Weather.Wind;
         var from = -new Vector3(wind.x, 0f, wind.z).normalized;
-        // The heading: the wind's way round by offWind.
         var want = Quaternion.Euler(0f, offWind, 0f) * from;
         var fwd = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
         float error = Vector3.SignedAngle(fwd, want, Vector3.up);
         float yawRate = boat.Body.angularVelocity.y * Mathf.Rad2Deg;
         boat.steer = steers ? Mathf.Clamp(error / 25f - yawRate / 40f, -1f, 1f) : 0f;
         boat.row = row;
-        // Every hull of a lashed craft: its sail trimmed, its water bailed.
         foreach (var b in boat.Root.Craft)
         {
             b.bailing = bail && b.Bilge.Fill > 0.01f ? (b.design.rowers > 4 ? 2 : 1) : 0;

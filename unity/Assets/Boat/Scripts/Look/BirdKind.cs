@@ -15,23 +15,15 @@ using UnityEngine;
 public sealed class BirdKind
 {
     public string name;
-    /// <summary>Whether it lives by robbing other birds, or by hunting them.</summary>
     public bool pirate, hunter;
-    /// <summary>Wing tip to wing tip (m), its cruising speed (m/s), and how far from its roost it will go (m).</summary>
     public float span, speed, range;
-    /// <summary>The heights it flies at (m over the sea).</summary>
     public float low, high;
-    /// <summary>The hours it leaves its roost and is back by (the earliest leaves and the latest home; each bird a little after and before).</summary>
     public float leave, home;
-    /// <summary>How many in a colony, fewest and most.</summary>
     public int fewest, most;
-    /// <summary>Whether it roosts among trees (else on open ground or rock).</summary>
     public bool trees;
     public bool young;
     public float fishHours, nestHours;
-    /// <summary>How wide its flock wheels over the fish (m), how often a bird dives (s, 0: never), and how close flock-mates keep (m).</summary>
     public float wheel, dive, apart;
-    /// <summary>Its colours, above and below.</summary>
     public Color top, under;
 
     public static readonly BirdKind Tern = new()

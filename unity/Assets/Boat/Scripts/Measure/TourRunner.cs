@@ -75,7 +75,7 @@ public class TourRunner : MonoBehaviour
     void Line(string text)
     {
         lines.Add(text);
-        File.WriteAllText(file, string.Join("\n", lines) + "\n"); // (LF, as the repository is)
+        File.WriteAllText(file, string.Join("\n", lines) + "\n");
     }
 
     static string FirstTrip(Castaway c, double from, double arrived)
@@ -275,9 +275,6 @@ public class TourRunner : MonoBehaviour
             s.TestRun(false);
             raft.row = raft.steer = 0f;
         }
-        // The raft put on the water where it is, as it is at that moment: put at the sea's level, it was put under a
-        // crest as often as not and thrown out of the water, and that throw was the worst the first crossing tipped
-        // (20 to 26 degrees in its first second, under 10 for the rest of it; B35).
         Vector3 Afloat(Vector3 at)
         {
             at.y = theSea.HeightAt(at) + 0.15f;
@@ -314,14 +311,12 @@ public class TourRunner : MonoBehaviour
 
         if (!quick)
         {
-            // 1. Walk the beach from where you wake to the raft's frame.
             s.TestLook(() => c.Site + up);
             s.TestHaul();
             p.Begin("1 walk down the beach to the frame", Vector3.zero);
             yield return Seconds(8f);
             Line(p.Report());
             Clear();
-            // 10. One's own body in one's own view.
             p.BodyTour();
             yield return Leg(p);
         }
@@ -389,7 +384,6 @@ public class TourRunner : MonoBehaviour
         while (GameClock.Now < afterTrip - 0.006) yield return null;
 
 
-        // 2. Away from the wreck island under sail.
         Clear();
         c.Place(Afloat(c.Site), Quaternion.LookRotation(wreckWay, up));
         c.SkipToRaft();
@@ -401,7 +395,6 @@ public class TourRunner : MonoBehaviour
 
         if (!quick)
         {
-            // 3. Away from the village by oar.
             Clear();
             c.SkipToVillage();
             raft.row = 1f;
@@ -423,7 +416,6 @@ public class TourRunner : MonoBehaviour
             p.Hurry(1f, 60f);
             yield return Leg(p);
             theSky.ShiftHour(-dawn);
-            // 5. The open sea before the wind.
             Clear();
             c.SkipToSea();
             raft.Sail.set = 1f;
@@ -431,17 +423,14 @@ public class TourRunner : MonoBehaviour
             p.Begin("5 the open sea before the wind", c.WindToward(Castaway.StormAt));
             p.Hurry(1f, 45f);
             yield return Leg(p);
-            // 13. Tied at the dock.
             Clear();
             p.Moor();
             yield return Leg(p);
-            // 11. Over the side under sail.
             Clear();
             p.Overboard(false, true, 8f);
             yield return Leg(p);
         }
 
-        // 6. The storm, a hand on the anchor's post.
         Clear();
         c.SkipToStorm();
         s.TestTake(Grip.Anchor, Vector2.zero);
@@ -451,17 +440,14 @@ public class TourRunner : MonoBehaviour
 
         if (!quick)
         {
-            // 7. The storm with empty hands.
             Clear();
             c.SkipToStorm();
             p.Begin("7 the storm, hands empty", Vector3.zero);
             p.Hurry(1f, 30f);
             yield return Leg(p);
-            // 12. Over the side in the storm.
             Clear();
             p.Overboard(true, true, 8f);
             yield return Leg(p);
-            // 8. Swimming at and under the raft in fair weather.
             Clear();
             yield return SwimUnder(p, c, s, raft);
             Clear();

@@ -19,7 +19,6 @@ public class SeaAndHullTests
         var w = Gale();
         for (int i = 0; i < 50; i++)
         {
-            // The shader moves the grid point x0 to x0 + D(x0); the CPU, asked about that point, must find D's height.
             var x0 = new Vector2(i * 7.3f - 180f, i * -3.1f + 40f);
             var d = w.Displacement(x0);
             var at = x0 + new Vector2(d.x, d.z);
@@ -42,8 +41,6 @@ public class SeaAndHullTests
     [Test]
     public void CrestsSharpenButAlmostNeverLoopOver()
     {
-        // The Jacobian of the sideways motion, as the shader works it out: under about 0.6 a crest is
-        // sharp and foams, under 0 it has looped over itself.
         var w = Gale();
         int sharp = 0, looped = 0, n = 0;
         for (int j = 0; j < 150; j++)
@@ -67,8 +64,6 @@ public class SeaAndHullTests
         Assert.Less(looped, n / 1000, "crests loop over");
     }
 
-    // The wave bank (D12): the weather changes how high each wave is, never which waves there are, so a
-    // little more wind or a little turn of it is a little change in the sea, not a new sea.
     [Test]
     public void ASmallChangeOfWindIsASmallChangeOfSea()
     {
@@ -93,7 +88,6 @@ public class SeaAndHullTests
         Assert.Greater(Change(3.5f, new Vector2(0.3f, 1f)), 0.3f, "a different wind made the same sea");
     }
 
-    // The sea's height is the wind's: the bank's waves add up to the height for the strength.
     [Test]
     public void TheSeaIsAsHighAsTheWindMakesIt()
     {
@@ -106,7 +100,6 @@ public class SeaAndHullTests
         }
     }
 
-    // Measured from an origin near the view, the sea is the same sea (and stays precise far from the world's middle).
     [Test]
     public void TheSeaIsTheSameFromAnyOrigin()
     {
@@ -125,8 +118,6 @@ public class SeaAndHullTests
     {
         var design = which == 0 ? BoatDesign.Raft : which == 1 ? BoatDesign.Canoe : BoatDesign.Longship;
         var (v, t) = HullPlan.Shell(design);
-        // The divergence theorem: with outward faces (Hull's normal, cross(b - a, c - a)) the volume is positive,
-        // and a closed shell's faces add to nothing.
         float volume = 0f;
         Vector3 areaSum = Vector3.zero;
         for (int i = 0; i < t.Count; i += 3)
@@ -138,12 +129,9 @@ public class SeaAndHullTests
         }
         Assert.Greater(volume, 0f, "faces point inward");
         Assert.Less(areaSum.magnitude, 0.01f, "the shell isn't closed");
-        // It floats: its whole volume could hold up more than it weighs.
         Assert.Greater(volume * 1025f, design.mass * 1.5f, $"{design.name}: {volume:0.00} m^3");
     }
 
-    // Still water can't turn a boat: buoyancy is straight up, so a hull's faces, each pushed at its middle as Hull
-    // does, must add up to no yaw. Big faces break this (the long keel once spun the longship in a flat calm).
     [Test]
     public void StillWaterDoesNotTurnTheHull([Values(0, 1, 2)] int which)
     {
@@ -158,14 +146,10 @@ public class SeaAndHullTests
             force += f;
             torque += Vector3.Cross(at, f);
         }
-        // Against a turn the size of the buoyancy acting 0.1% of the hull's length off the centreline (the old
-        // keel's was four times that).
         float scale = force.y * design.length * 0.001f;
         Assert.Less(Mathf.Abs(torque.y), scale, $"{design.name}: yaw {torque.y:0} N m from still water");
     }
 
-    // Faces turned in on both sides at once cancel in the test above; face by face they can't hide. Every face
-    // that looks to one side must be on that side of the centreline.
     [Test]
     public void EachSideFacesOutward([Values(0, 1, 2)] int which)
     {

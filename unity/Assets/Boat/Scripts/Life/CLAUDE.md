@@ -32,6 +32,9 @@ from its needs and is fixed by the seed, the hour and the clock.
     streams go to and fro;
   - the fishing grounds glide from one day's place to the next, and a
     frigatebird robs the nearest colony whose fishing is in its reach.
+- **An island's colonies are kept once worked out (`Colony.Of`):** finding a roost walks the island's ground, and asked
+  for every island in reach every two seconds it was an 85 ms hitch; an island's colonies never change.
+- `Colony.roost` is in the world, its y the ground's height.
 - Their cries: `../Sound/CLAUDE.md`.
 
 Check:
@@ -44,6 +47,9 @@ prints, at days of 20 and 48 minutes, each kind's share away at 7:00, noon and
 The same way: `Shoal` (which schools and packs there are and where each one's
 middle is, pure arithmetic, with `FishKind`) and `Fish` (bodies near the view:
 schooling, bolting from hunters and swimmers; `Fish.shader`, `Look/FishShape`).
+`Shoal.home` is in the world, its y the depth the school keeps below the sea's level 0; `range` (how far it wanders) and
+`Square` (the open sea's squares, each of which may hold a school) are metres; `bed` is the ground's world y (far below in
+the open sea); a pack's `every` and `strikeFor` are seconds between strikes and a strike's length.
 
 **Which schools are near is found on a worker (B71):** every 2 s `Fish` asks `Shoal.Near` (the island plans' depths
 round each island, 4.5 to 8 ms on the PC, which came every 2 s in every bench view and with the sky's probe made
@@ -58,6 +64,11 @@ scripted clock in the frame.
 sea grass and weed from the island's seed, a patch of bed at a time, each
 thing stood on the bed as drawn (`Look/ReefShape`, `Reef.shader`, swaying);
 and the rock roofs of the tunnels under the reef (`IslandPlan.Tunnels`).
+
+- **Every grid step draws all its numbers** (`shape.Next()`) whether or not anything grows there, so a thing's look does
+  not hang on its neighbours: a new draw goes with the others, before the step can be skipped.
+- `Reef.shader` sways a thing by its uv (x how much, y its own time); the tunnels' roofs are given zero uvs, so they
+  stand still.
 
 **A patch's work is spread (T90):** each patch first measures where a tunnel's roof would be (`Reef.RoofHeights`,
 two of the island's heights at each point of a 0.7 m grid, about 15 ms on the PC) on a worker thread, then grows its

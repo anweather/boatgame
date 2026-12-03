@@ -34,30 +34,21 @@ public class Castaway : MonoBehaviour
 
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
 
-    /// <summary>How many logs make the raft, and how many of them are in its frame from the start (the two outer ones).</summary>
     public const int Logs = 6, AtStart = 2;
 
     public Material bark, cloth, wood;
     public int seed = 1;
 
     public static Castaway Instance { get; private set; }
-    /// <summary>Whether this run begins wrecked.</summary>
     public static bool Wanted { get; private set; }
 
-    /// <summary>Begun (wrecked, this run); still waiting for the island's ground; the raft is built.</summary>
     public bool Begun { get; private set; }
     public bool Waiting { get; private set; }
     public bool Done { get; private set; }
     public int LogsPlaced { get; private set; }
     public bool MastPlaced { get; private set; }
-    /// <summary>Where the raft is being built (in the shallows), and where you come to on the beach.</summary>
     public Vector3 Site { get; private set; }
     public Vector3 Camp { get; private set; }
-    /// <summary>The first breeze (B35; GLOSSARY: first breeze): a steady wind from the wreck island straight to the
-    /// village's dock, from the moment you are wrecked until the raft arrives there, so no weather can stop the first
-    /// crossing. The world's time it blows until: for ever while it blows, the moment of arriving once it has been let
-    /// go (it gives way over Sky.BreezeFades), never when there is none (a jump ahead, an older save). The keeper's
-    /// to decide; a crew member's machine follows (Net/NetWorld).</summary>
     public double BreezeUntil { get; private set; } = double.NegativeInfinity;
     public bool Breezing => double.IsPositiveInfinity(BreezeUntil);
     public const float GustAt = StartingWind.GustAt, GustStrength = StartingWind.GustStrength, GustLeaves = StartingWind.GustLeaves;
@@ -150,7 +141,6 @@ public class Castaway : MonoBehaviour
         Torches.ReadFlags(args);
         IslandWorld.Current.Options = IslandWorld.Current.Options.WithRocksHidden(System.Array.IndexOf(args, "-no-rocks") >= 0);
         GrassShells.Hidden = System.Array.IndexOf(args, "-no-grass") >= 0;
-        // (The screen's size and full screen or not are the player's settings: Play/Settings, from PauseMenu.)
     }
 
     void OnDestroy()
@@ -163,7 +153,6 @@ public class Castaway : MonoBehaviour
         if (Wanted) Begin();
     }
 
-    /// <summary>Begin wrecked on the island (a played build does at its start; a test may call it).</summary>
     public void Begin()
     {
         Storm(false);
@@ -181,7 +170,6 @@ public class Castaway : MonoBehaviour
         StartCoroutine(Run());
     }
 
-    // The first breeze, into the sky's wind; and let go when the raft has arrived off the village (the keeper's).
     void Blow()
     {
         var sky = theSky.InScene;
@@ -294,8 +282,6 @@ public class Castaway : MonoBehaviour
 
     IEnumerator Run()
     {
-        // The boats of the sailing test: the raft is not built yet (it waits, unseen, where it will be);
-        // the others are not in this game.
         foreach (var b in LandFaces.BoatsHere)
         {
             if (LandFaces.Gone(raft) && b.IsTheRaft) raft = b;
@@ -307,8 +293,6 @@ public class Castaway : MonoBehaviour
             raft.Spare(false);
             raft.transform.SetPositionAndRotation(Site + Vector3.up * 0.15f, siteTurn);
         }
-        // Onto the beach, looking out to sea, where the smoke is. (The island's ground is still being
-        // made when the game starts: held there until it is.)
         float facing = siteTurn.eulerAngles.y;
         float waited = 0f;
         while (LandCrew.Mine == null) yield return null;
@@ -325,16 +309,12 @@ public class Castaway : MonoBehaviour
         Waiting = false;
     }
 
-    // What lies on the beach: the logs in a row above the water's edge to one side, the mast and its
-    // sail to the other, a few of the wreck's planks; the first log in the shallows; and the ones a
-    // hand carries.
     void BuildParts()
     {
         parts = new GameObject("Wreck's parts").transform;
         parts.SetParent(transform, false);
         var way = siteTurn * Vector3.forward;
         var side = siteTurn * Vector3.right;
-        // The water's edge: back up the beach from the raft to ground half a metre above the sea.
         var edge = Site;
         for (int i = 0; i < 80 && plan.Height(new Vector2(edge.x, edge.z)) < 0.5f; i++) edge -= way * 0.5f;
         float length = !LandFaces.Gone(raft) ? raft.design.length : 4f, thick = !LandFaces.Gone(raft) ? raft.design.beam / Logs : 0.4f;
@@ -342,8 +322,6 @@ public class Castaway : MonoBehaviour
         logLength = length;
         mastForward = !LandFaces.Gone(raft) ? raft.design.mastForward : 0.3f;
 
-        // The logs: round the shore, where the sea left them (how far round from the raft's place, in
-        // degrees: the first two near, the rest further, one most of the way round).
         float[] round = { -32f, 40f, -85f, 150f };
         items = new Loose[Logs - AtStart + 1];
         for (int i = 0; i < Logs - AtStart; i++)
@@ -353,8 +331,6 @@ public class Castaway : MonoBehaviour
             var log = Log("Log", at, Quaternion.LookRotation(along, Vector3.up) * Quaternion.Euler(0f, (Hash(i + 10) - 0.5f) * 40f, 0f), thick, length, true);
             items[i] = things.Add(log, LooseKind.Log, 45f, thick * 0.5f, i);
         }
-        // The raft's frame, afloat in the shallows: the logs in the order they are laid (the two outer
-        // ones first, which are there from the start, then inward), and the two cross beams over them.
         frame = new GameObject("Raft's frame").transform;
         frame.SetParent(parts, false);
         frame.SetPositionAndRotation(Site, siteTurn);
@@ -368,7 +344,6 @@ public class Castaway : MonoBehaviour
         }
         for (int i = 0; i < 2; i++)
             Log("Cross beam", Site + way * ((i == 0 ? -0.3f : 0.3f) * length) + Vector3.up * (thick * 0.55f), Quaternion.LookRotation(side, Vector3.up), 0.13f, thick * Logs + 0.35f).SetParent(frame, true);
-        // The sign of it: a spar stood in the sand at the water's edge, a strip of sailcloth at its head.
         var post = edge + side * 2.6f;
         post.y = plan.Height(new Vector2(post.x, post.z));
         var spar = Log("Spar in the sand", post + Vector3.up * 1.6f, Quaternion.LookRotation(Vector3.up, way) * Quaternion.Euler(0f, 0f, 4f), 0.09f, 3.6f);
@@ -379,7 +354,6 @@ public class Castaway : MonoBehaviour
         rag.transform.SetPositionAndRotation(post + Vector3.up * 3.0f - side * 0.45f, Quaternion.LookRotation(way, Vector3.up));
         rag.transform.localScale = new Vector3(0.9f, 0.5f, 0.02f);
         rag.GetComponent<MeshRenderer>().sharedMaterial = cloth;
-        // The mast and its sail: on the far side of the island.
         var mastAt = Shore(-142f, out var mastAlong) + Vector3.up * 0.13f;
         var mast = Mast("Mast and sail", mastAt, Quaternion.LookRotation(mastAlong, Vector3.up));
         var solid = mast.gameObject.AddComponent<CapsuleCollider>();
@@ -391,7 +365,6 @@ public class Castaway : MonoBehaviour
         mouldAt.y = plan.Height(new Vector2(mouldAt.x, mouldAt.z)) + Moulds.Height * 0.5f + 0.05f;
         Moulds.SetPlace(Moulds.ByTheWreck, mouldAt);
         things.MakeMoulds();
-        // The wreck: what is left of it, in the sand.
         for (int i = 0; i < 5; i++)
         {
             var at = edge + side * (9f + i * 0.7f + Hash(i + 20)) - way * (1.5f + Hash(i + 30) * 2.5f);
@@ -406,8 +379,6 @@ public class Castaway : MonoBehaviour
         }
     }
 
-    // A place on the beach, a little above the water's edge, so many degrees round the island from the
-    // raft's place; and the way the shore runs there.
     Vector3 Shore(float degrees, out Vector3 along)
     {
         var out_ = Quaternion.Euler(0f, degrees, 0f) * (siteTurn * Vector3.forward);
@@ -432,7 +403,6 @@ public class Castaway : MonoBehaviour
         return go.transform;
     }
 
-    // The mast with its sail rolled round it (it lies along its own z).
     Transform Mast(string name, Vector3 at, Quaternion turn)
     {
         var mast = new GameObject(name).transform;
@@ -454,15 +424,11 @@ public class Castaway : MonoBehaviour
 
     float Hash(int i) => Seeded.Sine(seed * 977 + i);
 
-    // A place on the raft for a crew member brought aboard it: to one side of the middle, where the host stands.
     Vector3 Beside() => raft.transform.TransformPoint(new Vector3(0.75f, 0f, 0.7f));
 
-    /// <summary>What the host has (a crew member's machine follows it).</summary>
     public void Follow(int logs, bool mast, int jumps)
     {
         if (!Begun) return;
-        // (The host loaded a save from before the raft was built, or from fewer logs: back to that, not only
-        // ever onward. B16.)
         if (logs < LogsPlaced || MastPlaced && !mast)
         {
             if (Done) Unbuild(LandCrew.Mine);
@@ -471,7 +437,6 @@ public class Castaway : MonoBehaviour
         }
         LogsPlaced = Mathf.Max(LogsPlaced, logs);
         MastPlaced |= mast;
-        // The host has jumped ahead: its crew goes with it, aboard the raft.
         if (jumps != Jumps && Done && !LandFaces.Gone(raft) && LandCrew.Mine != null)
         {
             Jumps = jumps;
@@ -507,7 +472,6 @@ public class Castaway : MonoBehaviour
         Debug.Log("NET WARPED with the host, aboard the " + boat.design.name);
     }
 
-    /// <summary>A part of a kind laid at the raft, whichever is nearest to hand (for a test: 1 a log, 2 the mast).</summary>
     public void Lay(int kind)
     {
         for (int i = 0; i < items.Length; i++)
@@ -519,8 +483,6 @@ public class Castaway : MonoBehaviour
             }
     }
 
-    // Not built after all (a save from before it was, loaded): the frame and the parts again, and the raft put by
-    // where it will be (a crew member's machine has its raft put by as the host's is: Net/NetBoat).
     void Unbuild(ILandCrew s)
     {
         Done = false;
@@ -574,7 +536,6 @@ public class Castaway : MonoBehaviour
         Storm(saved.storm);
     }
 
-    /// <summary>(The keeper's.) The raft put somewhere at once (a load); its crew's machines jump it too, and they come along.</summary>
     public void Place(Vector3 at, Quaternion turned)
     {
         if (LandFaces.Gone(raft) || raft.remote || raft.Stowed) return;
@@ -587,22 +548,16 @@ public class Castaway : MonoBehaviour
         Put(b, at, turned);
     }
 
-    /// <summary>Whether the ways past the beginning can be taken here (begun, the island under you, and the raft this machine's to move).</summary>
     public bool CanSkip => Begun && !Waiting && parts != null && !LandFaces.Gone(raft) && !raft.remote && LandCrew.Mine != null;
-    /// <summary>How many times the raft has been jumped somewhere (the crew of a session follows it each time).</summary>
     public int Jumps { get; private set; }
-    /// <summary>The storm has been called up (the third jump), and its weather is forced.</summary>
     public bool Storming { get; private set; }
 
-    /// <summary>The storm's weather overhead: everything a storm has.</summary>
     public static readonly WeatherCells.Local StormSky = new()
     {
         humidity = 1f, storm = 1f, overcast = 1f, tops = 1f, high = 0.6f, mid = 0.8f, rainSheet = 1f, stratus = 0.6f, cirrus = 0.5f, size = 1f,
     };
-    /// <summary>Where the storm is met: open sea, four kilometres from any land.</summary>
     public static readonly Vector3 StormAt = new(2600f, 0.3f, -2600f);
 
-    /// <summary>Past the building: the raft made, and you aboard it where it lies.</summary>
     public void SkipToRaft()
     {
         if (!CanSkip) return;
@@ -626,7 +581,6 @@ public class Castaway : MonoBehaviour
         }
     }
 
-    /// <summary>Past the first crossing too: aboard the raft off the village's dock, its sail down.</summary>
     public void SkipToVillage()
     {
         if (!CanSkip) return;
@@ -700,7 +654,6 @@ public class Castaway : MonoBehaviour
         PutAboard(TheCrossingsBoat(raft), Vector3.Lerp(from, to, 0.5f), Quaternion.LookRotation(way.normalized, Vector3.up));
     }
 
-    /// <summary>A storm at sea: aboard the raft far from any land, a hurricane's sea running, the storm overhead.</summary>
     public void SkipToStorm()
     {
         if (!CanSkip) return;
@@ -708,13 +661,11 @@ public class Castaway : MonoBehaviour
         BreezeUntil = double.NegativeInfinity;
         SkipTheGust();
         Storm(true);
-        // (Bow to the seas, as a raft lying to them would be.)
         var sea = theSea;
         var from = sea.Here ? -new Vector3(sea.Weather.windToward.x, 0f, sea.Weather.windToward.y) : Vector3.forward;
         PutOnSea(StormAt, Quaternion.LookRotation(from.sqrMagnitude > 0.01f ? from.normalized : Vector3.forward, Vector3.up));
     }
 
-    /// <summary>Out at sea in the weather as it is: aboard the raft four kilometres from any land, nothing in sight.</summary>
     public void SkipToSea()
     {
         if (!CanSkip) return;
@@ -861,7 +812,6 @@ public class Castaway : MonoBehaviour
         PutOnSea(water, Quaternion.LookRotation(toShore.sqrMagnitude > 0.01f ? toShore.normalized : Vector3.forward, Vector3.up));
     }
 
-    /// <summary>The storm's weather, forced or let go (on a crew member's machine too: Net/NetWorld).</summary>
     public void Storm(bool on)
     {
         if (on == Storming) return;
@@ -876,7 +826,6 @@ public class Castaway : MonoBehaviour
         }
         if (on && sea.Here && Shared.Keeper)
         {
-            // A hurricane's sea: waves some ten metres high and more, a long heavy swell under them.
             var w = sea.Weather;
             w.windStrength = 5.4f;
             w.gusts = 1f;
@@ -888,7 +837,6 @@ public class Castaway : MonoBehaviour
         }
     }
 
-    // The raft somewhere else at once, still, its sail down and its anchor aboard; the crew's machines jump it too.
     void Put(Vector3 at, Quaternion turned) => Put(raft, at, turned);
 
     void Put(ILandBoat b, Vector3 at, Quaternion turned)
@@ -970,7 +918,6 @@ public class Castaway : MonoBehaviour
         things.Tick(building);
     }
 
-    // The raft is made: the boat itself where the logs lay, afloat, its sail down.
     void Finish(ILandCrew s)
     {
         Done = true;
@@ -986,7 +933,6 @@ public class Castaway : MonoBehaviour
             if (raft.HasSail) raft.SailSet = 0f;
             Wake.Splash(Site, 1.5f, 0.3f);
         }
-        // (One who joins a crew whose raft is long built and gone comes aboard it, not onto an empty beach.)
         else if ((raft.transform.position - s.transform.position).magnitude > 40f && !s.Aboard)
             s.BoardAt(raft.Deck, Beside());
     }

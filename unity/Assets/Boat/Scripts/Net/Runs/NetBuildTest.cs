@@ -46,8 +46,6 @@ public class NetBuildTest : MonoBehaviour
             nextLog = GameClock.Time + 0.5f;
             Log(cast, host);
         }
-        // The race for part 2: when both have laid theirs, at the next whole ten seconds of the shared
-        // clock that is five or more away (the same moment on both machines).
         if (raceAt < 0 && cast.LogsPlaced >= Castaway.AtStart + 2)
         {
             raceAt = System.Math.Ceiling((GameClock.Now + 5.0) / 10.0) * 10.0;
@@ -69,7 +67,6 @@ public class NetBuildTest : MonoBehaviour
 
     static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
 
-    // A place to stand by a part, toward the camp (or along the shore), and look at it from.
     static Vector3 By(Castaway cast, int i, float side)
     {
         var p = (Vector3)cast.PartPlace(i);
@@ -90,7 +87,6 @@ public class NetBuildTest : MonoBehaviour
         s.TestMove(Vector2.zero);
     }
 
-    // Stood in the water at the frame, holding on to what is held.
     static void AtFrame(Castaway cast, Sailor s)
     {
         var toCamp = Flat(cast.Camp - cast.Site).normalized;
@@ -151,10 +147,7 @@ public class NetBuildTest : MonoBehaviour
                 Race(cast, s, false);
                 break;
             case 7:
-                // (The loser of the race turns to watch the winner carry it off: one picture of a crew mate
-                // carrying, for the record.)
                 s.TestClose(false);
-                // (From its side, where the arms reaching forward under what it carries can be seen.)
                 if (Other() is NetSailor watched)
                 {
                     var ahead = Quaternion.Euler(0f, watched.LookYaw, 0f) * Vector3.forward;
@@ -268,7 +261,6 @@ public class NetBuildTest : MonoBehaviour
             var p = cast.PartPlace(i);
             sb.Append(string.Format(inv, " {0}:{1}@{2:0.00},{3:0.00},{4:0.00}", i, (int)p.w, p.x, p.y, p.z));
         }
-        // A part the other player holds: how far it is from that player's eyes, as this machine draws them.
         sb.Append(" | carried");
         foreach (var other in NetSailor.All)
         {

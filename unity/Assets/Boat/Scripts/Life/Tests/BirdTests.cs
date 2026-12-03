@@ -34,7 +34,6 @@ public class BirdTests
         Assert.Null(Of(BirdKind.Booby), "boobies roost on open ground: atolls, cays and islets");
         Assert.NotNull(Of(BirdKind.Hawk), "a high island has its hawk");
         Assert.Greater(tern.count, frigate.count * 3, "prey far outnumber pirates");
-        // The roost is on the island's land.
         Assert.Greater(tern.island.Height(new Vector2(tern.roost.x, tern.roost.z)), 1f);
     }
 
@@ -88,11 +87,10 @@ public class BirdTests
         }
     }
 
-    // The sign: before dusk every bird in the air is closing on its roost; after dawn, drawing away.
     [Test]
     public void AtDuskTheyFlyTowardLandAndAtDawnAway()
     {
-        Colony.hourStandsStill = false; // the day running by the clock
+        Colony.hourStandsStill = false;
         try { DuskAndDawn(); } finally { Colony.hourStandsStill = true; }
     }
 
@@ -102,7 +100,6 @@ public class BirdTests
         int home = 0, away = 0, flyingHome = 0, flyingOut = 0;
         for (int i = 0; i < c.count; i++)
         {
-            // Dusk: half an hour before its own bedtime, and a tenth of an hour later.
             float bed = FindChange(c, i, 15f, 20f, BirdDoing.Roosting);
             var a = c.At(i, bed - 0.5f, 5000.0, 0f);
             var b = c.At(i, bed - 0.4f, 5000.0 + 0.1 * Colony.Hour, 0f);
@@ -111,7 +108,6 @@ public class BirdTests
                 flyingHome++;
                 if ((b.at - c.roost).magnitude < (a.at - c.roost).magnitude) home++;
             }
-            // Dawn: a tenth of an hour after it leaves, and a tenth later.
             float up = FindChange(c, i, 4f, 8f, BirdDoing.Outbound);
             var d = c.At(i, up + 0.1f, 5000.0, 0f);
             var e = c.At(i, up + 0.2f, 5000.0 + 0.1 * Colony.Hour, 0f);
@@ -127,8 +123,6 @@ public class BirdTests
         Assert.Greater(away, flyingOut * 8 / 10, "terns flying out at dawn aren't leaving land");
     }
 
-    // The same sign while the hour is set by hand and stands still: the stream still flows the right way,
-    // and more of the birds are home the later in the evening it is.
     [Test]
     public void WithTheHourStandingStillTheStreamsStillFlowTheRightWay()
     {
@@ -158,7 +152,6 @@ public class BirdTests
         Assert.Greater(late, early, "no more terns home later in the evening");
     }
 
-    // The first hour in a span at which a bird is doing a thing.
     static float FindChange(Colony c, int bird, float from, float to, BirdDoing doing)
     {
         for (float h = from; h < to; h += 0.02f)
@@ -166,8 +159,6 @@ public class BirdTests
         return to;
     }
 
-    // A pirate needs a reason to go far: with birds fishing in its reach it soars over them; with none
-    // (they are ashore in a storm, or it is too early) it stays near home.
     [Test]
     public void APirateGoesWhereThereAreBirdsToRob()
     {
@@ -183,17 +174,13 @@ public class BirdTests
         Assert.Less(new Vector2(over.at.x - ground.x, over.at.z - ground.y).magnitude, pirate.kind.wheel * 1.5f, "not over the fishing");
         Assert.Greater(over.at.y, 50f, "a frigatebird soars high");
 
-        // Everyone ashore in a storm: no one to rob, so it idles near home.
         Assert.Null(Colony.Robbed(1, pirate, 12f, 5000.0, _ => 1f, scratch, islands));
         var idle = pirate.At(0, 12f, 5000.0, 0f);
         Assert.AreEqual(BirdDoing.Loitering, idle.doing);
         Assert.Less(new Vector2(idle.at.x - pirate.roost.x, idle.at.z - pirate.roost.z).magnitude, pirate.island.half + pirate.kind.range * 0.2f + 400f, "it went far with no reason");
-        // Too early for the terns to be out.
         Assert.Null(Colony.Robbed(1, pirate, 6f, 5000.0, null, scratch, islands));
     }
 
-    // The hunter: it never leaves its island; once in each round it comes down low over the terns'
-    // roost; while it does, every tern there is up in the air over the roost; and none of this by night.
     [Test]
     public void AHawkHuntsTheRoostAndTheTernsGoUp()
     {
@@ -222,18 +209,16 @@ public class BirdTests
         }
         Assert.Less(furthest, hawk.island.half, "the hawk left its island");
         Assert.Less(nearest, 12f, "the hawk never came down on the roost");
-        // At the bottom of the stoop: the terns that would be sitting there are up over the roost.
         int sitting = 0, up = 0;
         for (int i = 0; i < terns.count; i++)
         {
             var at = terns.At(i, 12f, stoop, 0f);
-            if (new Vector2(at.at.x - terns.roost.x, at.at.z - terns.roost.z).magnitude > 60f) continue; // out fishing
+            if (new Vector2(at.at.x - terns.roost.x, at.at.z - terns.roost.z).magnitude > 60f) continue;
             if (at.perched) sitting++;
             if (at.doing == BirdDoing.Alarmed && at.at.y > terns.roost.y + 5f) up++;
         }
         Assert.AreEqual(0, sitting, "terns sat still under a stooping hawk");
         Assert.Greater(up, 0, "no tern at the roost to alarm");
-        // Half a round later all is calm; and by night nothing stirs.
         Assert.AreEqual(0f, hawk.Alarm(12f, stoop + hawk.Hunt * 0.5, 0f));
         Assert.AreEqual(0f, hawk.Alarm(23f, stoop, 0f));
         Assert.AreEqual(BirdDoing.Roosting, hawk.At(0, 23f, stoop, 0f).doing);

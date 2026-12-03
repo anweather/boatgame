@@ -21,7 +21,6 @@ public class RobotBody : MonoBehaviour
 {
     readonly Vector3[] stoodAt = new Vector3[2];
 
-    /// <summary>The figure's eyes above its feet standing (m): the view is put here.</summary>
     public const float EyeHeight = 1.62f;
 
     Animator animator;
@@ -33,16 +32,12 @@ public class RobotBody : MonoBehaviour
     bool swims;
     float moving, phase, tilt;
 
-    // A breaststroke in water (the 5e game's SwimStyle.Water): seconds for a stroke and for a scull
-    // treading, how far the hands reach and sweep (m), how far the feet draw up (m), how far the body
-    // leans into a stroke (degrees), and how much higher it rides stroking (m).
     const float StrokeSeconds = 1.3f, TreadSeconds = 2.2f, ReachOut = 0.55f, Sweep = 0.45f, Kick = 0.4f, Lean = 58f, Lift = 0.3f;
     readonly Transform[] upperArm = new Transform[2], lowerArm = new Transform[2], hand = new Transform[2];
     readonly Transform[] middle = new Transform[2], index = new Transform[2], little = new Transform[2];
     readonly Transform[] upperLeg = new Transform[2], lowerLeg = new Transform[2], foot = new Transform[2];
     float pace, stride, back;
 
-    /// <summary>Makes a body from the kit: one's own (no head in the way of the view), or another player's.</summary>
     public static RobotBody Make(string name, bool own, int which = 0)
     {
         var kit = RobotKit.Instance;
@@ -91,7 +86,6 @@ public class RobotBody : MonoBehaviour
         if (animator == null) animator = gameObject.AddComponent<Animator>();
         animator.applyRootMotion = false;
         animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-        // Its three motions, mixed by how fast it goes.
         graph = PlayableGraph.Create(name);
         graph.SetTimeUpdateMode(DirectorUpdateMode.GameTime);
         mixer = AnimationMixerPlayable.Create(graph, 3);
@@ -125,10 +119,9 @@ public class RobotBody : MonoBehaviour
             lowerLeg[i] = animator.GetBoneTransform(left ? HumanBodyBones.LeftLowerLeg : HumanBodyBones.RightLowerLeg);
             foot[i] = animator.GetBoneTransform(left ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot);
         }
-        // One's own head would be in the way of one's own eyes: it is shrunk away (its shadow with it).
         if (own && head != null) head.localScale = Vector3.one * 0.001f;
         if (own) ownHead = head;
-        back = own ? 0.26f : 0.1f; // (one's own chest stands back from one's own eyes, to see past it looking down)
+        back = own ? 0.26f : 0.1f;
         foreach (var r in GetComponentsInChildren<Renderer>())
         {
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
@@ -172,8 +165,6 @@ public class RobotBody : MonoBehaviour
                 var along = (lowerArm[i].position - upperArm[i].position).normalized;
                 dyed.Add(Wear("Arm band", Tube(0.062f, 0.062f, 0.05f, !own), kit.cloth, dye, upperArm[i], upperArm[i].position + along * 0.12f, Quaternion.FromToRotation(Vector3.down, along)));
             }
-        // The hat sits on the crown. One's own would be in one's eyes (and one's own head is shrunk away):
-        // it rides on the chest's bone where the head would be, and is only its shadow.
         if (head != null && kit.straw != null)
         {
             var hat = Wear("Hat", Tube(0.03f, 0.28f, 0.13f), kit.straw, Color.white, own && chest != null ? chest : head, head.position + up * HatOver, transform.rotation);
@@ -205,9 +196,6 @@ public class RobotBody : MonoBehaviour
         if (seenBand != null) seenBand.enabled = on;
     }
 
-    /// <summary>The parts of the body that can come into its own eyes' view (both shoulders, both upper arms at
-    /// their middles, the chest, the neck): where each is now, and how thick (m: 0.09 an arm, 0.16 the chest and
-    /// shoulders, the neck as the chest). Fills the arrays (six long) and says how many it filled.</summary>
     public int ViewParts(Vector3[] at, float[] thick)
     {
         int n = 0;
@@ -222,7 +210,6 @@ public class RobotBody : MonoBehaviour
         return n;
     }
 
-    /// <summary>How far over the head's bone the hat's point is (m): the crown is some 0.19 over it.</summary>
     public const float HatOver = 0.215f;
 
     public const float BeltRound = 0.175f, OwnBeltRound = 0.21f, BeltHigh = 0.07f, BeltOver = 0.08f, ChestBandRound = 0.16f, ChestBandHigh = 0.06f, ChestBandOver = 0.05f;
@@ -255,7 +242,6 @@ public class RobotBody : MonoBehaviour
         return r;
     }
 
-    // A tube that hangs down from its top: its radius at the top and at the foot, its height. Seen from inside too.
     static Mesh Tube(float top, float foot, float high, bool inside = true)
     {
         const int sides = 16;
@@ -286,7 +272,6 @@ public class RobotBody : MonoBehaviour
         return mesh;
     }
 
-    // (The figure's motions call these as its feet come down: nothing to do yet. Footsteps' sound, later.)
     void OnFootstep(AnimationEvent e) { }
     void OnLand(AnimationEvent e) { }
 
@@ -297,12 +282,6 @@ public class RobotBody : MonoBehaviour
         if (standInCloth != null) Destroy(standInCloth);
     }
 
-    // What the body is to do, set each frame before the bones are laid (LateUpdate order: whoever owns
-    // the body calls Pose from its own LateUpdate, after the figure's motion has been worked out).
-    /// <summary>Lays the body: its eyes at a place, facing a way; how fast it goes over the ground (m/s); how far
-    /// it crouches (m, aboard); swimming (lying along the way it looks, by so many degrees of pitch); and
-    /// where each hand is, if it holds something.</summary>
-    /// <summary>... and, in the air on a dive, the way it is going: it flies head first along that, arms ahead.</summary>
     public void Pose(Vector3 eyes, float yaw, float speed, float crouch, bool swimming, float pitch, Vector3? left, Vector3? right, Vector3? headFirst = null, Rest.Pose rest = Rest.Pose.Up, bool edge = false, bool flying = false)
     {
         resting = swimming || headFirst.HasValue ? Rest.Pose.Up : rest;
@@ -310,7 +289,6 @@ public class RobotBody : MonoBehaviour
         if (Rest.Seated(resting)) speed = 0f;
         float dt = GameClock.Step;
         pace = Mathf.Lerp(pace, speed, 1f - Mathf.Exp(-dt / 0.15f));
-        // Standing to walking by 2 m/s, to running by 5; swimming, it only stands (the stroke is laid over that).
         float w = swimming ? 0f : Mathf.Clamp01(pace / 2f) * (1f - Mathf.Clamp01((pace - 2f) / 3f)), r = swimming ? 0f : Mathf.Clamp01((pace - 2f) / 3f);
         mixer.SetInputWeight(0, 1f - w - r);
         mixer.SetInputWeight(1, w);
@@ -320,14 +298,12 @@ public class RobotBody : MonoBehaviour
         run.SetSpeed(shows);
         walk.SetSpeed(Mathf.Clamp(pace / 1.6f, 0.6f, 1.6f) * shows);
 
-        // The whole figure: its feet under its eyes, standing, crouched or hanging in the water.
         var facing = Quaternion.Euler(0f, yaw, 0f);
         transform.SetPositionAndRotation(eyes - Vector3.up * (EyeHeight - (swimming ? 0f : crouch)) - facing * new Vector3(0f, 0f, back), facing);
         if (Rest.Seated(resting)) KeepOnDeck();
         swims = swimming && !headFirst.HasValue;
         if (headFirst.HasValue)
         {
-            // A dive: the body laid along the way it flies, head first, its chest to the water, arms out ahead.
             var along = headFirst.Value.normalized;
             var chestTo = Vector3.ProjectOnPlane(Vector3.down, along);
             if (chestTo.sqrMagnitude < 1e-3f) chestTo = facing * Vector3.back;
@@ -338,7 +314,6 @@ public class RobotBody : MonoBehaviour
             right = flying ? eyes - along * 0.7f + across * 0.5f - chestTo * 0.06f : eyes + along * 0.72f + across * 0.07f;
         }
         moving = Mathf.MoveTowards(moving, swims ? Mathf.Clamp01(pace / 1.2f) : 0f, dt * 2f);
-        // (Under the water, looking down, it leans further: head first into a dive.)
         tilt = swimming ? Mathf.Clamp(pitch, 0f, 70f) * 0.55f : 0f;
         stride = crouch;
         if (resting == Rest.Pose.Lying)
@@ -395,7 +370,6 @@ public class RobotBody : MonoBehaviour
 
     public const float LieHead = 0.29f, ShinDown = 0.4f, ThighOut = 0.42f;
 
-    // After the figure's own motion each frame: the crouch and the hands, over it.
     void LateUpdate()
     {
         using var cost = Cost.Of("RobotBody.LateUpdate");
@@ -405,12 +379,10 @@ public class RobotBody : MonoBehaviour
         if (swims && chest != null)
         {
             phase = (phase + GameClock.Step / Mathf.Lerp(TreadSeconds, StrokeSeconds, moving)) % 1f;
-            // Forward into the stroke from the hips, riding a little higher so the head stays out.
             hips.SetPositionAndRotation(hips.position + Vector3.up * (Lift * moving), Quaternion.AngleAxis(Mathf.Min(Lean * moving + tilt, 100f), transform.right) * hips.rotation);
             for (int i = 0; i < 2; i++)
             {
                 float sign = i == 0 ? -1f : 1f;
-                // (A hand that has hold of something, a boat's side or a crew mate's hand, stays on it.)
                 if (hands[i].HasValue) Reach(upperArm[i], lowerArm[i], hand[i], hands[i].Value, -transform.up + transform.right * (sign * 0.6f));
                 else SwimArm(i, sign);
                 SwimLeg(i, sign);
@@ -431,7 +403,6 @@ public class RobotBody : MonoBehaviour
         }
         else if (stride > 0.01f)
         {
-            // Crouched: the hips come down and back, the feet stay where they stood.
             var stood = stoodAt;
             for (int i = 0; i < 2; i++) stood[i] = OverBeams(foot[i].position);
             float down = HipsDown(stride, CrouchedHipsLowest);
@@ -527,13 +498,11 @@ public class RobotBody : MonoBehaviour
         }
     }
 
-    // Breaststroke while moving (reach forward, sweep out, pull in under the chin, back out); sculling
-    // small circles at the sides while treading.
     void SwimArm(int i, float sign)
     {
-        var up = chest.up;                                  // toward the head
+        var up = chest.up;
         var right = transform.right * sign;
-        var front = Vector3.Cross(transform.right, up);     // the chest's front: down when lying prone
+        var front = Vector3.Cross(transform.right, up);
         var shoulder = upperArm[i].position;
         float t = phase * Mathf.PI * 2f;
         var stroke = shoulder + up * (ReachOut * (0.45f + 0.55f * Mathf.Cos(t))) + right * (0.08f + Sweep * Mathf.Max(0f, Mathf.Sin(t))) + front * 0.22f;
@@ -541,8 +510,6 @@ public class RobotBody : MonoBehaviour
         Reach(upperArm[i], lowerArm[i], hand[i], Vector3.Lerp(tread, stroke, moving), right * 0.5f - up * 0.2f - front * 0.1f);
     }
 
-    // A frog kick, half a stroke behind the arms: feet drawn up and out, then driven back together.
-    // Treading: slow small kicks under the body.
     void SwimLeg(int i, float sign)
     {
         var down = -hips.up;
@@ -555,7 +522,6 @@ public class RobotBody : MonoBehaviour
         Reach(upperLeg[i], lowerLeg[i], foot[i], target, down * 0.4f + right * 0.3f + front * 0.3f);
     }
 
-    // A limb of two bones turned so its end is at a place, its middle joint bent the way given.
     static void Reach(Transform upper, Transform lower, Transform end, Vector3 to, Vector3 bend)
     {
         if (upper == null || lower == null || end == null) return;

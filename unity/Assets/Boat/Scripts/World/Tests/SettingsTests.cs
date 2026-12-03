@@ -13,7 +13,6 @@ public class SettingsTests
         {
             string key = Settings.KeyOf(k);
             if (!PlayerPrefs.HasKey(key)) continue;
-            // (Kept as text with its kind: float, int.)
             float f = PlayerPrefs.GetFloat(key, float.NaN);
             kept[key] = !float.IsNaN(f) ? "f" + f.ToString("R", System.Globalization.CultureInfo.InvariantCulture) : "i" + PlayerPrefs.GetInt(key);
         }

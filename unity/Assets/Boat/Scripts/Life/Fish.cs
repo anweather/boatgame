@@ -59,7 +59,6 @@ public class Fish : MonoBehaviour
 
     static readonly int SwimId = Shader.PropertyToID("_FishSwim"), BackId = Shader.PropertyToID("_Back"), BellyId = Shader.PropertyToID("_Belly");
 
-    /// <summary>The fish in the scene, if there are any.</summary>
     public static Fish Instance { get; private set; }
 
     void OnEnable()
@@ -87,7 +86,6 @@ public class Fish : MonoBehaviour
         schools.Clear();
     }
 
-    /// <summary>What is in the water near the view, in words (for the debug panel).</summary>
     public string Seen()
     {
         int prey = 0, packs = 0;
@@ -132,7 +130,6 @@ public class Fish : MonoBehaviour
             Gather();
         }
 
-        // Where every school and pack is now; and what the prey must keep clear of: the hunters, and a swimmer.
         threats.Clear();
         foreach (var s in schools.Values)
         {
@@ -143,7 +140,6 @@ public class Fish : MonoBehaviour
             s.middle.y += sea.Level;
             if (!s.placed)
             {
-                // Laid out round the middle on a fixed scatter.
                 for (int i = 0; i < s.at.Length; i++)
                 {
                     float a = i * 2.39996f, r = s.shoal.kind.apart * Mathf.Sqrt(i + 0.5f) * 0.8f;
@@ -172,39 +168,33 @@ public class Fish : MonoBehaviour
         Draw(eye);
     }
 
-    // A school of prey: each keeps with the rest, and clear of what would eat it.
     void Swim(School s, ISea sea, bool inWater, Vector3 diver, float dt)
     {
         var kind = s.shoal.kind;
         int n = s.at.Length;
         float top = sea.Level - 0.45f, bottom = s.shoal.bed + 0.4f;
-        float hold = kind.apart * Mathf.Sqrt(n) * 0.75f; // about how far the school reaches from its middle
+        float hold = kind.apart * Mathf.Sqrt(n) * 0.75f;
         for (int i = 0; i < n; i++)
         {
             var p = s.at[i];
             var v = s.going[i];
-            // Toward the middle, the harder the further out; and along the school's own way.
             var toMiddle = s.middle - p;
             var want = toMiddle * (0.35f * Mathf.Max(toMiddle.magnitude / Mathf.Max(hold, 0.1f) - 0.35f, 0f)) + s.heading * 0.6f;
-            // Round the middle, each in its own place in the wheel, so a school at rest still moves.
             want += Vector3.Cross(Vector3.up, toMiddle).normalized * (kind.cruise * 0.7f);
-            // Not too near its neighbours (the next few in the list are near enough to count).
             for (int k = 1; k <= 5; k++)
             {
                 var away = p - s.at[(i + k * 7) % n];
                 float d = away.magnitude;
                 if (d < kind.apart && d > 1e-4f) want += away / d * ((kind.apart - d) / kind.apart * 2.5f);
             }
-            // Away from a hunter, or a swimmer: the nearer, the harder, and at a fleeing speed.
             float fear = 0f;
             foreach (var t in threats) Flee(p, t, 5.5f, ref want, ref fear);
             if (inWater) Flee(p, diver, 3f, ref want, ref fear);
             float fastest = Mathf.Lerp(kind.cruise * 1.6f, kind.burst, fear);
             v += want * (dt * Mathf.Lerp(1.6f, 6f, fear));
-            // Between the surface and the bed.
             if (p.y > top) v.y -= (p.y - top) * 8f * dt + 0.5f * dt;
             if (p.y < bottom) v.y += (bottom - p.y) * 8f * dt + 0.5f * dt;
-            v.y *= 1f - 1.5f * dt; // fish swim level, mostly
+            v.y *= 1f - 1.5f * dt;
             float speed = v.magnitude;
             if (speed > fastest) v *= Mathf.Lerp(1f, fastest / speed, 1f - Mathf.Exp(-dt / 0.3f));
             if (speed < kind.cruise * 0.5f) v += (speed > 1e-3f ? v / speed : Vector3.forward) * (kind.cruise * dt);
@@ -224,7 +214,6 @@ public class Fish : MonoBehaviour
         fear = Mathf.Max(fear, near);
     }
 
-    // A pack: each hunter makes for its own place about the pack's middle, fast when the pack strikes.
     void Hunt(School s, float dt)
     {
         var kind = s.shoal.kind;

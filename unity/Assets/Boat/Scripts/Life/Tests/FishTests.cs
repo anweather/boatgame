@@ -58,7 +58,6 @@ public class FishTests
         Assert.IsTrue(near.Exists(s => s.kind == FishKind.Bait), "baitfish off the reef");
         var pack = near.Find(s => s.kind == FishKind.Jack);
         Assert.IsNotNull(pack, "a pack of jacks");
-        // Over one round of its strikes it strikes, at some prey, and not all the time.
         int striking = 0, steps = 0;
         for (double t = 0; t < pack.every; t += 0.5, steps++)
             if (pack.Striking(t, near, out _, out var prey))
