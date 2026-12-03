@@ -289,7 +289,7 @@ and the sailing word follows once in brackets.
 : What a thing is made of (wood, stone, bone, cloth, rope, straw), defined once in the material library
   (`docs/design/studies/materials/`). A substance is a family with **kinds** (wood: oak, pine, palm), alike in their
   properties (each floats, an oar can be made of it) and each with its own look; a kind may have bark, a layer over
-  its wood. Its **swatch** is its colour, gloss and texture, with **variants** (fresh, worn, tarred) and a city's or
+  its wood. Each biome's grounds and rocks are kinds too, and a town builds from its own island's. Its **swatch** is its colour, gloss and texture, with **variants** (fresh, worn, tarred) and a city's or
   island's customising as a layer over the default. Its **states** (wet, burnt, zapped, oily) are drawn over any
   substance by the library's one state shader. Not a Unity material, and not a patch's burn numbers
   (`PatchMaterial`) or the chemistry's material kind.

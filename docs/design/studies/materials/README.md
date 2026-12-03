@@ -48,7 +48,9 @@ bone, shell, earth, sand, resin, leaf, skin, opening, the fire's light.
 its kinds. The family holds what every kind shares, its properties (it floats, an oar or a plank can be made of
 it, it burns as wood) and its default look; a kind changes only what makes it itself (a darker, tighter grain, a
 paler colour). Change wood and every kind moves; change oak and only oak does. Stone (chalk, flint, basalt, lava)
-and cloth (flax, wool) are families the same way.
+and cloth (flax, wool) are families the same way. **Each biome's grounds and rocks are kinds in the library (the
+user's answer 4)**: the island's ground, its cliffs and its rocks read them, and a town builds its walls and streets
+from its own island's kinds (the bone island's walls and streets of bone), so a town's stone is its cliffs' stone.
 
 **A tree's trunk is the same wood (the user's answer 3), and bark is a layer over it.** A kind may have bark: a
 living trunk or a log shows its bark, a cut plank or a pole shows the wood under it, so a pine log and a pine plank
@@ -110,7 +112,8 @@ after) unchanged, or by the user approving the pictures of what changed.
    each city look becomes a kind or a theme layer over the kit's default. *Where kit and city disagreed, the city
    keeps its colour as its own layer, so its views stay as they are; the kit's look is the default under it.*
 5. **Trees, thatch, ground, states, glows:** trees are their wood's kinds with bark, straw reads straw; the ground
-   reads stone, earth and sand (question 4, still open); the patch shader becomes the library's state shader, one
+   reads its biome's stone, earth and sand from the library (answer 4), and a town's walls and streets take that
+   island's own kinds; the patch shader becomes the library's state shader, one
    wet and burnt rule; one fire's light. *The user approves.* Zapped and oily are new looks, each a task of its own
    after this round, built in the state shader.
 6. **Closed and proved:** the known list empty, the rule an error, `unity/docs/materials.md` written; a test
@@ -126,7 +129,8 @@ The answers, in short (`docs/work/RULINGS.md`, "One material library, shared by 
 2. **The kit's is the default**, and a city may still customise, its colours and its material, mixed in on top.
 3. **Yes**, a living trunk is the same wood as a plank cut from it, except that a tree may have bark, which looks
    different.
-4. Not answered yet; the recommendation stands.
+4. **Yes**, the island's ground is in the library. Each biome has its own grounds and rocks there, and a town builds
+   from its own island's: on the bone island the walls are made of bone and the streets of bone.
 5. **Yes**, one rule for wet and burnt. And the other states, wet, burn, zap, oily, and the surface shaders we have
    thought about, live in the library too.
 
