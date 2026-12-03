@@ -726,7 +726,7 @@ sources meet their heights add. A source says how steep it stands and what steep
 `SeaHeightSources.BreakingAt` adds their steepness and breaks past the least of theirs, and the sea adds that to its
 own breaking crests (`Sea.BreakingAt`, `BreakingMany`, `SeaAhead`), with a gale's inflow while one that can break is
 about, so the water a rogue pours aboard is the boats' as a storm crest's is (B286). A resting boat's guard
-(`Boat.SeaRisesAtMost`) leaves the sources' rise out.
+(`BoatAfloat.SeaRisesAtMost`) leaves the sources' rise out.
 
 ## Whirlpools (B162)
 
@@ -821,7 +821,7 @@ lie 20, 18, 13, 7 and 3.
   asks its `SeaAhead`, which hands over the answers only for the same places on the same sea (the clock, the origin,
   the level), else asks the sea as before. The waits on workers went from two a hull a step to one a step; the
   answers are the same to the bit (the quick scripted run unchanged). A resting boat over 300 m from the camera is
-  ridden every fourth step (`Boat.RidesNear`, `FarRidesEvery`). Not done, because it moves the answers: the single
+  ridden every fourth step (`BoatAfloat.RidesNear`, `FarRidesEvery`). Not done, because it moves the answers: the single
   point as a Burst call (Burst's sines differ from Mono's in the last bits, up to 36 microns of height; the quick run's
   number moved, on the branch `task/T85-burst-point`). `node tools/measure/play/stall.mjs` forces a stall and counts the
   next frame's physics steps against the cap.
