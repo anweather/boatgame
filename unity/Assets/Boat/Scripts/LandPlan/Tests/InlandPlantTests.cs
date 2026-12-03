@@ -43,7 +43,7 @@ public class InlandPlantTests
         {
             if (built.TryGetValue(seed, out var all)) return all;
             all = new List<Built>();
-            foreach (var p in BeachPlantTests.Seeded(seed)) all.Add(Make(p, seed));
+            foreach (var p in SeededIslands.Plans(seed)) all.Add(Make(p, seed));
             return built[seed] = all;
         }
     }

@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TestModule>integration.islands</TestModule>
+  </PropertyGroup>
+  <Import Project="../Tests.props" />
+  <ItemGroup>
+    <Compile Include="$(Game)LandPlan/Tests/SeededIslands.cs" Link="Tests/%(Filename)%(Extension)" />
+    <BoatModule Include="world;landplan;patches;citykindfaces;islandmaker;air;far;sky;sea;look;boatplan;land;boats;player" />
+  </ItemGroup>
+</Project>

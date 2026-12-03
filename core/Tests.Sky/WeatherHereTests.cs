@@ -7,6 +7,7 @@ using UnityEngine;
 public class WeatherHereTests
 {
     const int Seed = 1;
+    const double TourClock = 31.0;
 
     static class Old
     {
@@ -415,9 +416,9 @@ public class WeatherHereTests
         var m = All.Find(x => x.name == "wreck");
         int n = 0;
         foreach (double strikes in new[] { double.NaN, 400.0, 1234.5 })
-            for (double world = QuickRun.TourClock; world < QuickRun.TourClock + 2400.0; world += 0.5)
+            for (double world = TourClock; world < TourClock + 2400.0; world += 0.5)
             {
-                var quick = SeaWaves.WithFarSwell(default, QuickRun.Seed, pace.Weather(world), pace[Storms.SwellStrength]);
+                var quick = SeaWaves.WithFarSwell(default, Seed, pace.Weather(world), pace[Storms.SwellStrength]);
                 quick.windStrength = IslandPlan.BreezeStrength;
                 quick.windToward = wreck.villageWay.normalized;
                 quick.gusts = 0.15f;
@@ -425,7 +426,7 @@ public class WeatherHereTests
                 quick.seaBelow = 0f;
                 quick.windStrength = StartingWind.Strength(world, strikes, IslandPlan.BreezeStrength, StartingWind.GustStrength, StartingWind.GustLeaves, true);
 
-                var own = WeatherHere.Felt(default, m.wind, m.here, m.still, QuickRun.Seed, pace.Weather(world), pace);
+                var own = WeatherHere.Felt(default, m.wind, m.here, m.still, Seed, pace.Weather(world), pace);
                 var first = new WeatherHere.FirstBreeze { toward = wreck.villageWay, strength = IslandPlan.BreezeStrength, until = double.PositiveInfinity, gustStrikes = strikes, gustStrength = StartingWind.GustStrength, gustLeaves = StartingWind.GustLeaves };
                 Same(quick, WeatherHere.Breeze(own, world, first), $"the first trip's wind at {world}");
                 n++;

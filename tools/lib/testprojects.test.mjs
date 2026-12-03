@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { load } from '../check/picked.mjs';
-import { check, readTests, readProject, toRepo, toMsbuild, gameModulesText, gameModules, testsProps } from './testprojects.mjs';
+import { check, extras, readTests, readProject, toRepo, toMsbuild, gameModulesText, gameModules, testsProps, projectName, projectPath, isModuleProject, isIntegration } from './testprojects.mjs';
 
 const ctx = load();
 const base = { ...ctx, read: ctx.now };
@@ -48,4 +48,28 @@ test('a project reads its module, its modules with their reasons and its helpers
   assert.equal(r.module, 'boats');
   assert.deepEqual(r.modules, [{ module: 'boats', why: null }, { module: 'world', why: null }, { module: 'player', why: 'QuickRun' }]);
   assert.deepEqual(r.helpers, ['core/Tests/PlainBody.cs']);
+});
+
+test('an integration project (T141) is named for its area, may compile any module without Why, and each of its test files says Why', () => {
+  assert.equal(projectName('integration.sailing'), 'Tests.Integration.Sailing');
+  assert.equal(projectPath('integration.sailing'), 'core/Tests.Integration.Sailing/Tests.Integration.Sailing.csproj');
+  assert.equal(projectPath('sky'), 'core/Tests.Sky/Tests.Sky.csproj');
+  assert.ok(isModuleProject(projectPath('integration.sailing')) && isModuleProject(projectPath('sky')));
+  assert.ok(isIntegration('integration.save') && !isIntegration('save'));
+  const sailing = extras(base).find((e) => e.module === 'integration.sailing');
+  assert.ok(sailing.modules.some((m) => m.module === 'player' && !m.why));
+  assert.deepEqual(sailing.extra, []);
+  const bare = check(edited(testsProps, (t) => t.replace(/(Tests\.Integration\.Sailing\/QuickRunTests\.cs" Project="integration\.sailing") Why="[^"]*"/, '$1')));
+  assert.ok(bare.some((p) => /QuickRunTests\.cs runs in Tests\.Integration\.Sailing: its row .* says Why/.test(p)), bare.join('\n'));
+  const odd = 'core/Tests.Integration.Save/Tests.Integration.Save.csproj';
+  const wrong = check(edited(odd, (t) => t.replace('<TestModule>integration.save</TestModule>', '<TestModule>integration.Save2</TestModule>')));
+  assert.ok(wrong.some((p) => /Tests\.Integration\.Save\.csproj: its TestModule integration\.Save2 is not/.test(p)), wrong.join('\n'));
+});
+
+test('the module projects T141 narrowed hold only their own module and what the map lets it use, but the reaches named in their rows', () => {
+  const beyond = Object.fromEntries(extras(base).map((e) => [e.module, e.extra.map((m) => m.module).sort()]));
+  assert.deepEqual(beyond.patches, []);
+  assert.deepEqual(beyond.save, []);
+  assert.deepEqual(beyond.landplan, ['citykindfaces', 'islandmaker']);
+  assert.deepEqual(beyond.sky, ['citykindfaces', 'editor', 'islandmaker', 'save', 'sea']);
 });

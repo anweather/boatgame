@@ -5,8 +5,12 @@ import { closure, compiled, linksOnly, isCode, pathRow, projectRefs } from './pi
 export const propsPath = 'core/GameModules.props';
 export const testsProps = 'core/Tests.props';
 export const restProject = 'core/Tests/Tests.csproj';
-export const isModuleProject = (f) => /^core\/Tests\.[A-Za-z]+\/Tests\.[A-Za-z]+\.csproj$/.test(f);
-export const projectName = (module) => `Tests.${module[0].toUpperCase()}${module.slice(1)}`;
+export const isModuleProject = (f) => /^core\/Tests\.(Integration\.)?[A-Za-z]+\/Tests\.(Integration\.)?[A-Za-z]+\.csproj$/.test(f);
+export const integration = 'integration.';
+export const isIntegration = (key) => typeof key === 'string' && key.startsWith(integration);
+const capital = (w) => `${w[0].toUpperCase()}${w.slice(1)}`;
+export const projectName = (module) => (isIntegration(module) ? `Tests.Integration.${capital(module.slice(integration.length))}` : `Tests.${capital(module)}`);
+const mayUse = (map, key, module) => isIntegration(key) || allowed(map, key, module);
 export const projectPath = (module) => `core/${projectName(module)}/${projectName(module)}.csproj`;
 
 const roots = [
@@ -161,16 +165,17 @@ export function check({ s, map, tracked, read, exists }) {
     else if (!rest.has(t.file)) problems.push(`${t.file} is listed in ${testsProps} but not built by the core: an Editor test file the core builds is named in ${restProject} too`);
   }
   for (const [p, r] of projects) {
-    if (!r.module || !map.uses.has(r.module)) { problems.push(`${p}: its TestModule ${r.module} is not a module of tools/work/modules.txt`); continue; }
+    if (!r.module || (!map.uses.has(r.module) && !/^integration\.[a-z]+$/.test(r.module))) { problems.push(`${p}: its TestModule ${r.module} is not a module of tools/work/modules.txt, nor integration.<area>`); continue; }
     if (p !== projectPath(r.module)) problems.push(`${p}: the project for ${r.module} is ${projectPath(r.module)}`);
     const files = [...tests.filter((t) => t.project === r.module).map((t) => t.file), ...r.helpers];
+    if (isIntegration(r.module)) for (const t of tests.filter((x) => x.project === r.module && !x.why)) problems.push(`${t.file} runs in ${projectName(r.module)}: its row in ${testsProps} says Why, the modules it proves together`);
     if (!files.length) continue;
     const have = new Set(r.modules.map((m) => m.module));
     const need = needs(files, s, map, gm);
-    for (const m of need.modules) if (!have.has(m)) problems.push(`${p} uses ${m} (${reasonFor(need.why.get(m), need.modOf)}) and does not compile it: add <BoatModule Include="${m}"${allowed(map, r.module, m) ? '' : ' Why="..."'} />`);
+    for (const m of need.modules) if (!have.has(m)) problems.push(`${p} uses ${m} (${reasonFor(need.why.get(m), need.modOf)}) and does not compile it: add <BoatModule Include="${m}"${mayUse(map, r.module, m) ? '' : ' Why="..."'} />`);
     for (const m of r.modules) {
       if (!map.uses.has(m.module)) problems.push(`${p}: no such module ${m.module}`);
-      else if (!allowed(map, r.module, m.module) && !m.why) problems.push(`${p}: ${r.module} may not use ${m.module} (tools/work/modules.txt), so its BoatModule row says Why`);
+      else if (!mayUse(map, r.module, m.module) && !m.why) problems.push(`${p}: ${r.module} may not use ${m.module} (tools/work/modules.txt), so its BoatModule row says Why`);
       else if (!need.modules.includes(m.module)) problems.push(`${p} compiles ${m.module} and none of its files uses it: drop that row`);
     }
   }
@@ -185,7 +190,7 @@ export function extras({ s, map, tracked, read }) {
     const r = readProject(read(p), p, tracked, read);
     const files = [...tests.filter((t) => t.project === r.module).map((t) => t.file), ...r.helpers];
     const need = needs(files, s, map, gm);
-    out.push({ project: p, module: r.module, files: files.length, modules: r.modules, extra: r.modules.filter((m) => !allowed(map, r.module, m.module)), need, moved: tests.filter((t) => t.project === r.module && t.why) });
+    out.push({ project: p, module: r.module, files: files.length, modules: r.modules, extra: r.modules.filter((m) => !mayUse(map, r.module, m.module)), need, moved: tests.filter((t) => t.project === r.module && t.why) });
   }
   return out;
 }

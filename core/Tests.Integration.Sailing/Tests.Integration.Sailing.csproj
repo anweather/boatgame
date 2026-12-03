@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TestModule>integration.sailing</TestModule>
+  </PropertyGroup>
+  <Import Project="../Tests.props" />
+  <ItemGroup>
+    <Compile Include="$(Game)Sky/Tests/GreatStormSeas.cs" Link="Tests/%(Filename)%(Extension)" />
+    <BoatModule Include="world;landplan;patches;citykindfaces;islandmaker;air;far;sky;sea;look;boatplan;land;boats;player;editor" />
+  </ItemGroup>
+</Project>

@@ -64,7 +64,7 @@ public class StrewnTests
     public static List<Beach> Beaches(int seed, int bearings = 16)
     {
         var all = new List<Beach>();
-        foreach (var plan in BeachPlantTests.Seeded(seed))
+        foreach (var plan in SeededIslands.Plans(seed))
             for (int k = 0; k < bearings; k++)
             {
                 float a = (k + 0.5f) * 2f * Mathf.PI / bearings;
