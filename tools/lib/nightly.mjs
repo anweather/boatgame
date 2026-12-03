@@ -178,6 +178,7 @@ export function checksOf(n) {
   const step = (k) => (n.steps[k]?.waited ? null : n.steps[k]);
   if (step('build')) checks.push({ name: 'build', pass: step('build').code === 0, command: 'node tools/make/build.mjs', unity: true });
   if (step('corePlain')) checks.push({ name: 'core plain', pass: step('corePlain').code === 0, command: 'dotnet test core', unity: false });
+  if (step('faults')) checks.push({ name: 'planted faults', pass: step('faults').code === 0, command: 'node tools/check/faults.mjs', unity: false });
   if (step('core')) checks.push({ name: 'core long', pass: step('core').code === 0, command: LongCore, unity: false });
   if (step('tour')) checks.push({ name: 'tour', pass: step('tour').code === 0, command: 'node tools/check/tour.mjs', unity: true });
   for (const g of n.guards) {

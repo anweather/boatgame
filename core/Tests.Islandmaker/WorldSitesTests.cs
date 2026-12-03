@@ -221,4 +221,36 @@ public class WorldSitesTests
             Assert.AreEqual(expect, corners, "every open side of the cut is on the loop");
         }
     }
+
+    static PlacedIsland Placed(int seed, Vector2 centre, IslandScale scale, SiteSize size)
+    {
+        int i = Mathf.RoundToInt(centre.x / IslandRecipe.Square), j = Mathf.RoundToInt(centre.y / IslandRecipe.Square);
+        var biome = System.Array.Find(Biomes.All, b => b.id == "downs") ?? Biomes.All[0];
+        for (int tries = 0; tries < 50; tries++)
+        {
+            var recipe = IslandRecipe.Of(biome, seed * 100 + tries, scale);
+            if (SiteRules.SizeOf(recipe.EstimatedLand) == size) return new PlacedIsland { key = IslandRecipe.Key(i, j) * 16, i = i, j = j, centre = centre, sea = Seascape.Scattered, recipe = recipe };
+        }
+        Assert.Fail($"no {size} island of {biome.id}");
+        return null;
+    }
+
+    static int FirstCity(int seed, float largeFurtherKm)
+    {
+        var mark = WorldSites.Mark(seed, 0);
+        var medium = Placed(seed, mark + new Vector2(5000f, 0f), IslandScale.Medium, SiteSize.Medium);
+        var large = Placed(seed + 1, mark + new Vector2(5000f + largeFurtherKm * 1000f, 0f), IslandScale.Large, SiteSize.Large);
+        var sites = WorldSites.Make(seed, new List<PlacedIsland> { medium, large }, float.PositiveInfinity);
+        return sites.cityKeys[0] == large.key ? 1 : sites.cityKeys[0] == medium.key ? 0 : -1;
+    }
+
+    [Test]
+    public void ALargeIslandHoldsACityBeforeAMediumOneUpToThirtyKilometresNearer()
+    {
+        for (int seed = 1; seed <= 2; seed++)
+        {
+            Assert.That(FirstCity(seed, 25f), Is.EqualTo(1), $"seed {seed}: the large island 25 km further from the city's mark");
+            Assert.That(FirstCity(seed, 35f), Is.EqualTo(0), $"seed {seed}: the medium island 35 km nearer");
+        }
+    }
 }

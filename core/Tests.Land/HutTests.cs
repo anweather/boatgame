@@ -39,4 +39,26 @@ public class HutTests
         Assert.IsFalse(HutPlan.Inside(h, h.middle + Vector3.up * (h.peak + 0.2f)), "over its peak");
         Assert.That(HutPlan.Panels(h.r), Is.GreaterThan(12));
     }
+
+    [Test]
+    public void TheHillPathLeavesTheClearingBetweenTwoHuts()
+    {
+        int paths = 0;
+        for (int seed = 1; seed <= 12; seed++)
+        {
+            var plan = IslandPlan.Home(seed);
+            if (plan.path == null) continue;
+            paths++;
+            var middle = new Vector3(plan.village.x, 0f, plan.village.y);
+            float facing = Mathf.Atan2(plan.villageWay.x, plan.villageWay.y) * Mathf.Rad2Deg;
+            for (int i = 0; i < HutPlan.Huts; i++)
+            {
+                var h = HutPlan.Of(seed, middle, facing, i);
+                float nearest = float.MaxValue;
+                foreach (var p in plan.path.points) nearest = Mathf.Min(nearest, new Vector2(p.x - h.middle.x, p.z - h.middle.z).magnitude);
+                Assert.That(nearest, Is.GreaterThan(h.r + HutPlan.WallSolid), $"seed {seed}: the hill path {nearest:0.0} m from hut {i}'s middle");
+            }
+        }
+        Assert.That(paths, Is.GreaterThan(3));
+    }
 }
