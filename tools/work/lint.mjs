@@ -61,12 +61,7 @@ const clockFree = [
   { path: scripts + 'World/GameClock.cs', why: 'the clock itself' },
   { path: 'core/Islands/', line: /\bStopwatch\b/, why: "the island tool's own timings, outside the game (the chart's cost, H10)" },
   { path: scripts + 'World/Settings.cs', why: 'the menu' },
-  { path: scripts + 'Measure/FrameMeter.cs', why: 'the frame meter' },
   { path: scripts + 'World/Cost.cs', why: 'the cost lines' },
-  { path: scripts + 'Net/NetVoice.cs', why: 'the voices' },
-  { path: scripts + 'Measure/Probe.cs', line: /\basked\b/, why: "a test's own timeout: a stretch nobody asks about ends" },
-  { path: scripts + 'Measure/TourRunner.cs', line: /\bbegan\b/, why: "a test's own wall time" },
-  { path: scripts + 'Net/NetSession.cs', line: /nextReport|realtimeSinceStartup,/, why: "a test's own report, a second of real time apart" },
 ];
 const clockReads = [
   /(?<![\w.])(?:UnityEngine\.)?Time\.\w+/,

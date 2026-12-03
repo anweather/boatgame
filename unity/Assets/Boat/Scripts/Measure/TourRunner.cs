@@ -244,7 +244,7 @@ public class TourRunner : MonoBehaviour
 
     IEnumerator Run()
     {
-        float began = Time.realtimeSinceStartup;
+        float began = GameClock.RealSeconds;
         Castaway c = null;
         while (c == null || !c.Begun || c.Waiting || Sailor.Mine == null || Probe.Instance == null) { c = Castaway.Instance; yield return null; }
         double clock = 30.0;
@@ -468,7 +468,7 @@ public class TourRunner : MonoBehaviour
         }
 
         Line($"errors in the log: {errors}");
-        Line($"(the tour took {Time.realtimeSinceStartup - began:0} s of the clock for {GameClock.Time:0} s of game time)");
+        Line($"(the tour took {GameClock.RealSeconds - began:0} s of the clock for {GameClock.Time:0} s of game time)");
         Active = false;
         GameClock.UseReal();
         Application.Quit();

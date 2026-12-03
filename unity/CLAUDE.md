@@ -22,7 +22,7 @@ beside this file.
 | `Scripts/Far/` | the far view: the world's shape, the far islands' shapes: `Boat.Far` (R19), its faces `FarFaces` | `Assets/Boat/Scripts/Far/CLAUDE.md`, `docs/sky-and-light.md` |
 | `Scripts/Air/` | the air's sums: `Boat.Air` (R19) | `Assets/Boat/Scripts/Air/CLAUDE.md`, `docs/sky-and-light.md` "The air" |
 | `Scripts/Play/SeaFacesFilled.cs` | the one file where the game fills the sea's, the sky's and the far view's faces | |
-| `Scripts/Play/LandFacesFilled.cs` | the one file where the game fills the land's face (`LandFaces`: the boats, the dock's bell) | `Assets/Boat/Scripts/Land/CLAUDE.md` |
+| `Scripts/Boats/LandFacesFilled.cs` | the one file where the game fills the land's face (`LandFaces`: the boats, the dock's bell) | `Assets/Boat/Scripts/Land/CLAUDE.md` |
 | `Scripts/BoatPlan/` | the boats' plain plans: the design, the hull's shape and sums, the ship's plan, the lashings, the own rafts' places, the grips, the sail's cloth; an assembly of its own, `Boat.BoatPlan` (R20), below the land | `Assets/Boat/Scripts/BoatPlan/CLAUDE.md`, `Assets/Boat/Scripts/Boats/CLAUDE.md` |
 | `Scripts/LandPlan/` | the islands' plan as plain sums of the seed: where the islands, paths, rocks, trees and plants are, the ground's layers, the palms, sand or grass, the weather's drift, the home lane; an assembly of its own, `Boat.LandPlan` (R18) | `Assets/Boat/Scripts/LandPlan/CLAUDE.md`, `docs/islands-and-land.md` |
 | `Scripts/Land/` | the village, its dock posts; the islands raised and built (`Islands.cs`, out of `Sea/` in R19); an assembly of its own, `Boat.Land` (R20), reaching the boats only through its face (`LandFaces`) | `Assets/Boat/Scripts/Land/CLAUDE.md`, `docs/islands-and-land.md` |
@@ -32,7 +32,7 @@ beside this file.
 | `Scripts/Boats/` | boat stats, hulls, sail, oars, rudder, anchor, lashing, the ship; an assembly of its own, `Boat.Boats` (R21) | `Assets/Boat/Scripts/Boats/CLAUDE.md` |
 | `Scripts/Play/` | the player and its hands, the aim ring: `Boat.Player` (R22), the network reached through `Peers` and `IMate` | `Assets/Boat/Scripts/Play/CLAUDE.md` |
 | `Scripts/Menu/` | the menu, the Debug page, the debug panel, the marks: `Boat.Menu` (R22) | `Assets/Boat/Scripts/Menu/CLAUDE.md` |
-| `Scripts/Measure/` | the measurers: the probe, the scripted run, the views, the bench's views, the frame and sound meters (the game's assembly until R23) | `../tools/CLAUDE.md` |
+| `Scripts/Measure/` | the measurers: the probe, the scripted run, the views, the bench's views, the frame and sound meters, the city's measurers: `Boat.Measure` (R23), naming everything, named by nothing but the runs and the Editor | `Assets/Boat/Scripts/Measure/CLAUDE.md`, `../tools/CLAUDE.md` |
 | | saves, settings, playtest notes | `Assets/Boat/Scripts/Play/CLAUDE.md` |
 | `Scripts/Save/` | the save as a plain snapshot, its stores and its text, the loose things' and the flax's records in it; an assembly of its own, `Boat.Save` (R17) | `Assets/Boat/Scripts/Save/CLAUDE.md` |
 | | the measurers and the frame meter | `../tools/CLAUDE.md` |
@@ -47,7 +47,7 @@ beside this file.
 | `Scripts/Life/` | birds, fish, the reef's growth; `Boat.Life` (R20) | `Assets/Boat/Scripts/Life/CLAUDE.md` |
 | `Scripts/Look/` | shapes and textures from numbers, the birds' and fish's kinds; `Boat.Look` (R20; the players' body is in `Play/`) | `Assets/Boat/Scripts/Look/CLAUDE.md` |
 | `Scripts/Sound/` | every sound, made from numbers: `Boat.Sound` (R22; its meter is `Measure/SoundMeter`) | `Assets/Boat/Scripts/Sound/CLAUDE.md` |
-| `Scripts/Net/` | playing together, the voices | `Assets/Boat/Scripts/Net/CLAUDE.md` |
+| `Scripts/Net/` | playing together, the voices: `Boat.Net` (R23), sealed, the game reaching it only through its faces (`Peers`, `IMate`, `Shared`, `ISharedBoat`); the two-player runs in `Runs/` (`Boat.NetRuns`), each registered by its flag | `Assets/Boat/Scripts/Net/CLAUDE.md`, `Assets/Boat/Scripts/Net/Runs/CLAUDE.md` |
 | `Analyzers/` | the game's own Roslyn analyzers (R17): `Boat.Checks.dll`, built from `../tools/analyzers/`, checking the `Boat.*` assemblies, each of which references `Boat.Analyzers` | `Assets/Boat/Analyzers/CLAUDE.md`, `../tools/CLAUDE.md`, "The analyzers" |
 | `Scripts/Meteor/` | a meteor cast in play: its aim, fall, splash, steam, ring wave and blow (D41), over `Scripts/Strike/`; the rogue wave (X23) and the lightning bolt (X24); the charms and the charm shelves, boards with pegs (X22) | `Assets/Boat/Scripts/Meteor/CLAUDE.md` |
 | `Shaders/` | the shaders of the modules not yet cut (the player's chart); a cut module's are in its own `Shaders/` (R25) | the module's file |

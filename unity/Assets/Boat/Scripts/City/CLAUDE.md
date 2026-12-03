@@ -696,7 +696,7 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
 - **A far doorway dark:** one mesh, a dark quad just inside every doorway's leaves (`DarkDoorways`, `Boat/DoorwayDark`,
   the scene's `CityScene.doorwayDark`), clear within 8 m, wholly dark past 24 m, its back culled; past the leaves' reach
   (70 m) it stands in for them.
-- **Measured** (`City/CityChecks`, `doors.mjs --checks`): the buildings whose floor the grass would grow through (the
+- **Measured** (`Measure/CityChecks`, `doors.mjs --checks`): the buildings whose floor the grass would grow through (the
   grass's own patch and the kept ground, every 0.25 m of every room and threshold), and the doorways something of
   another's crosses within 1.2 m and within 4 m; `--rooms` each room's furniture's mean brightness (the picture taken
   again with the pieces hidden, the pixels that changed); `--night`, `--lane`; the film (`--film`) adds a room at dusk

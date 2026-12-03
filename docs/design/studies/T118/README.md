@@ -56,6 +56,18 @@ time through `GameClock` (`RealFrameTime`, `WaitReal`, `WallNow`, `Ticks`), the 
 Unity tests moved into `Play/Tests/`, `Sound/Tests/`, `Menu/Tests/` and (`InlandPlantTests`) `LandPlan/Tests/`; the player's
 seven core tests into `core/Tests.Player/`; `ChartSheet.shader` into `Play/Shaders/`. Left for R23: `NetSession` still names
 `HelmHud` and `FrameMeter` (net>menu, net>measure), and `Boat.Menu`'s row keeps `-Boat.Net` with nothing naming it.
+**Since R23 (round 7, 2026-12-02)** `Boat.Strike` (`Scripts/Strike/`, a leaf), `Boat.Meteor` (`Scripts/Meteor/`), `Boat.Net`
+(`Scripts/Net/`, sealed by `assemblies.mjs`), `Boat.Measure` (`Scripts/Measure/`, the city's seven measurers and `LooseManyTest` in)
+and `Boat.NetRuns` (`Scripts/Net/Runs/`, the 40 runs, `QuitByMenuTest`, `CityDoorsFilm` and the gust test out of `NetSession`) are
+cut, and no game code is left in `Assembly-CSharp`. The map turned at the network: the menu no longer uses it, it uses the menu.
+The 24 pairs undone: the runs register by flag (`NetSession.RunWhenAsked`), the film is the frame meter's (`-net-film`), the gust
+test a run of its own (its `Probe`), `VoiceMeter` stays in Net (it makes the voice louder: the scanner's mistake). The Meteor and
+Strike rows were not in the table: the strike is a leaf for another game, the meteor stands above the boats it holes and below the
+network that sends a cast. `SeaFacesFilled` stays in `Boat.Player` (the lowest that sees the crew, the hulls and the islands);
+`LandFacesFilled` went down to `Boat.Boats` (it names only the boats). The measurers and the runs may name the city's sealed
+assemblies. `NetPart` and `NetBoatsPart` are the Editor's (`Editor/`: Netcode stays out of `Boat.Parts`); `MeteorDev` joins
+`Boat.Parts`. Left for R24: `Editor/` and `Editor/Tests/` (`ScenePartTests`, `MaterialColorKeptTests`) as `Boat.Editor` and
+`Boat.Tests`, the updates' stand-in.
 
 - 661 C# files under `unity/Assets/Boat/Scripts` and `Editor` (`git ls-files unity/Assets/Boat/Scripts unity/Assets/Boat/Editor | grep -c '\.cs$'`); 555 of them under `Scripts/`, of which 92 are in the five assemblies
   T111 and T114 cut (`Boat.World`, `Boat.IslandMaker`, `Boat.CityLook`, `Boat.CityFaces`, `Boat.CityScene`) and 463

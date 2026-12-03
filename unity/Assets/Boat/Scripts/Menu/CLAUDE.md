@@ -17,8 +17,8 @@ shows", "Saves, settings and playtest notes"), where the player's and the menu's
   a row to the Debug page through `MenuRows.Debug` and to its Advanced page through `MenuRows.Advanced` (the frame meter,
   `Measure/FrameMeter`), never named here. **May reference:** `Boat.World`, `LandPlan`, `Save`, `Sky`, `Air`, `Far`,
   `Sea`, `Look`, `Land`, `Life`, `Boats`, `Player`, `Sound`, `Patches`, `Chart`, `IslandMaker`, `City`, `CityScene`,
-  `BoatPlan`; the Input System and URP (`SettingsApplied`); never `Boat.Net` (its row's `-Boat.Net`, the map turned at
-  the network in R23).
+  `BoatPlan`; the Input System and URP (`SettingsApplied`); never `Boat.Net` (the map turned at the network in R23: the
+  network uses the menu).
 - **Shaders:** none. **Tests:** its Unity tests in `Tests/`, `Boat.Menu.Tests` (R26): `MarksTests`. No core tests.
   **Scene part:** none of its own: the helm's part (`Editor/HelmPart.cs`, the Editor's) puts the menu, the panel and
   the measurers on the helm.

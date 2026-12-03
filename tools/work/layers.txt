@@ -13,7 +13,6 @@ Editor/                          shared
 Scripts/Boats/Editor/            shared
 Scripts/City/Editor/             shared
 Scripts/Meteor/Editor/           shared
-Scripts/Net/Editor/              shared
 Scripts/Play/Editor/             shared
 Scripts/Sound/Editor/            shared
 Scripts/Air/Tests/               shared
@@ -50,6 +49,15 @@ Scripts/Measure/StartScene.cs    shared
 Scripts/Measure/BoatAway.cs      shared
 Scripts/Measure/EyeDrift.cs      shared
 Scripts/Measure/SoundMeter.cs    shared
+Scripts/Measure/LooseManyTest.cs shared
+Scripts/Measure/CityChecks.cs    middle
+Scripts/Measure/CityDoorsTwo.cs  middle
+Scripts/Measure/CityPassage.cs   middle
+Scripts/Measure/CityStay.cs      middle
+Scripts/Measure/CityVisit.cs     middle
+Scripts/Measure/CityWalk.cs      middle
+Scripts/Measure/PassageHelm.cs   middle
+Scripts/Net/Runs/CityDoorsFilm.cs middle
 Scripts/Menu/                    near
 Scripts/World/GameFolder.cs       shared
 Scripts/World/SaveFolder.cs       shared

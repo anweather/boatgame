@@ -75,12 +75,10 @@ public class NetSession : MonoBehaviour, IPlayTogether
     ISession session;
     string reportFile;
     bool testTiller;
-    string filmTo, injectWav;
-    bool testOverboard, testPull, testWarp, testEdge, testSave, testStill, testTie, testBreeze, testGust;
+    string injectWav;
+    bool testOverboard, testPull, testWarp, testEdge, testSave, testStill, testTie, testBreeze;
     bool testWashUp, testWashUpFar, testGlass;
     int glassStep;
-    int gustStep;
-    float gustAt;
     int breezeStep;
     int tieStep;
     int saveStep;
@@ -88,6 +86,10 @@ public class NetSession : MonoBehaviour, IPlayTogether
     float testAt;
     float nextReport;
     double reportedHalf = double.NaN;
+
+    static readonly System.Collections.Generic.Dictionary<string, Action<GameObject>> Runs = new();
+
+    public static void RunWhenAsked(string flag, Action<GameObject> add) => Runs[flag] = add;
 
     public bool Together => Net != null && Net.IsListening;
     public bool Hosting => Net != null && Net.IsServer;
@@ -119,7 +121,6 @@ public class NetSession : MonoBehaviour, IPlayTogether
         }
         reportFile = Arg("-net-report");
         testTiller = Array.IndexOf(args, "-net-test-tiller") >= 0;
-        filmTo = Arg("-net-film");
         injectWav = Arg("-net-voice-inject");
         testOverboard = Array.IndexOf(args, "-net-test-overboard") >= 0;
         testPull = Array.IndexOf(args, "-net-test-pull") >= 0;
@@ -129,32 +130,10 @@ public class NetSession : MonoBehaviour, IPlayTogether
         testStill = Array.IndexOf(args, "-net-test-still") >= 0;
         testTie = Array.IndexOf(args, "-net-test-tie") >= 0;
         testBreeze = Array.IndexOf(args, "-net-test-breeze") >= 0;
-        testGust = Array.IndexOf(args, "-net-test-gust") >= 0;
         testWashUp = Array.IndexOf(args, "-net-test-washup") >= 0;
         testWashUpFar = Array.IndexOf(args, "-net-test-washup-far") >= 0;
         testGlass = Array.IndexOf(args, "-net-test-glass") >= 0;
-        if (Array.IndexOf(args, "-net-test-build") >= 0) gameObject.AddComponent<NetBuildTest>();
-        if (Array.IndexOf(args, "-net-test-flax") >= 0) gameObject.AddComponent<NetFlaxTest>();
-        if (Array.IndexOf(args, "-net-test-sail") >= 0) gameObject.AddComponent<NetSailTest>();
-        if (Array.IndexOf(args, "-net-test-jump") >= 0) gameObject.AddComponent<NetJumpTest>();
-        if (Array.IndexOf(args, "-net-test-rest") >= 0) gameObject.AddComponent<NetRestTest>();
-        if (Array.IndexOf(args, "-net-test-fly") >= 0) gameObject.AddComponent<NetFlyTest>();
-        if (Array.IndexOf(args, "-net-test-hands") >= 0) gameObject.AddComponent<NetHandsTest>();
-        if (Array.IndexOf(args, "-net-test-ashore-hands") >= 0) gameObject.AddComponent<NetAshoreHandsTest>();
-        if (Array.IndexOf(args, "-net-test-sand-hands") >= 0) gameObject.AddComponent<NetSandHandsTest>();
-        if (Array.IndexOf(args, "-net-test-hurry") >= 0) gameObject.AddComponent<NetHurryTest>();
-        if (Array.IndexOf(args, "-net-test-own") >= 0) gameObject.AddComponent<NetOwnRaftTest>();
-        if (Array.IndexOf(args, "-net-test-moored") >= 0) gameObject.AddComponent<NetOwnRaftTest>().moored = true;
-        if (Array.IndexOf(args, "-net-test-dock") >= 0) gameObject.AddComponent<NetDockTest>();
-        if (Array.IndexOf(args, "-net-test-haul") >= 0) gameObject.AddComponent<NetHaulTest>();
-        if (Array.IndexOf(args, "-net-test-canoe") >= 0) gameObject.AddComponent<NetCanoeTest>();
-        if (Array.IndexOf(args, "-net-test-ship") >= 0) gameObject.AddComponent<NetShipTest>();
-        if (Array.IndexOf(args, "-net-test-switches") >= 0) gameObject.AddComponent<NetSwitchesTest>();
-        if (Array.IndexOf(args, "-net-test-prints") >= 0) gameObject.AddComponent<NetPrintsTest>();
-        if (Array.IndexOf(args, "-net-test-castles") >= 0) gameObject.AddComponent<NetCastleTest>();
-        if (Array.IndexOf(args, "-net-test-shelf") >= 0) gameObject.AddComponent<NetShelfTest>();
-        if (Array.IndexOf(args, "-net-test-torch") >= 0) gameObject.AddComponent<NetTorchTest>();
-        if (testWashUp || Array.IndexOf(args, "-net-test-washup-host") >= 0) gameObject.AddComponent<NetWashUpTest>();
+        foreach (var run in Runs) if (Array.IndexOf(args, run.Key) >= 0) run.Value(gameObject);
         if (Array.IndexOf(args, "-host-local") >= 0) Host();
         else if (Arg("-join-address") != null) Join(Arg("-join-address"));
         else if (Array.IndexOf(args, "-host-online") >= 0) _ = HostOnline();
@@ -506,7 +485,6 @@ public class NetSession : MonoBehaviour, IPlayTogether
                 Debug.Log("NET BREEZE the raft laid 40 m off the dock's head at clock " + GameClock.World.ToString("0.00", CultureInfo.InvariantCulture));
             }
         }
-        if (testGust) TestGust();
         if (testPull && Net.IsServer && GameClock.Time > 24f && Sailor.Mine != null)
         {
             testPull = false;
@@ -527,70 +505,11 @@ public class NetSession : MonoBehaviour, IPlayTogether
                 return null;
             });
         }
-        // (A test: a few pictures of what this machine sees, twenty seconds in.)
-        if (filmTo != null && GameClock.Time > 20f)
+        if (reportFile != null && (GameClock.RealSeconds >= nextReport || GameClock.Multiplier > 1f && System.Math.Floor(GameClock.Now * 2.0) != reportedHalf))
         {
-            var meter = FindFirstObjectByType<FrameMeter>();
-            var hud = FindFirstObjectByType<HelmHud>();
-            if (hud != null) hud.show = false;
-            if (meter != null) { meter.show = false; meter.Record(filmTo, 1.5f, 2f); }
-            filmTo = null;
-        }
-        if (reportFile != null && (Time.realtimeSinceStartup >= nextReport || GameClock.Multiplier > 1f && System.Math.Floor(GameClock.Now * 2.0) != reportedHalf))
-        {
-            nextReport = Time.realtimeSinceStartup + 1f;
+            nextReport = GameClock.RealSeconds + 1f;
             reportedHalf = System.Math.Floor(GameClock.Now * 2.0);
             Report();
-        }
-    }
-
-    void TestGust()
-    {
-        var c = Castaway.Instance;
-        var village = Village.Instance;
-        if (c == null || village == null || Sailor.Mine == null) return;
-        Boat raft = null;
-        foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None)) if (b.IsTheRaft) raft = b;
-        if (raft == null) return;
-        var inv = CultureInfo.InvariantCulture;
-        var home = IslandPlan.Home(village.seed);
-        var toSea = new Vector3(home.villageWay.x, 0f, home.villageWay.y);
-        if (Net.IsServer && Net.ConnectedClientsIds.Count > 1 && c.CanSkip)
-        {
-            if (gustStep == 0) { gustStep = 1; gustAt = GameClock.Time; }
-            else if (gustStep == 1 && GameClock.Time - gustAt > 6f)
-            {
-                gustStep = 2;
-                var sky = Sky.Instance;
-                var way = new Vector3(sky.breezeToward.x, 0f, sky.breezeToward.y).normalized;
-                c.SkipToRaft();
-                var at = village.DockHead - way * 150f;
-                at.y = 0.2f;
-                c.Place(at, Quaternion.LookRotation(way, Vector3.up));
-                raft.Sail.set = 1f;
-                Sailor.Mine.TestTake(Grip.Tiller, Vector2.zero);
-                Debug.Log("NET GUST the raft laid 150 m off the dock's head, both aboard, the sail up, at clock " + GameClock.World.ToString("0.00", inv));
-            }
-            else if (gustStep == 2 && raft.MastBroken) { gustStep = 3; gustAt = GameClock.Time; }
-            else if (gustStep == 3 && GameClock.Time - gustAt > 4f)
-            {
-                gustStep = 4;
-                var side = new Vector3(toSea.z, 0f, -toSea.x);
-                Bollard post = null;
-                foreach (var p in Bollard.All) if (p.above > 1f && (post == null || Vector3.Dot(p.Top - village.DockHead, side) > 0f)) post = p;
-                if (post == null) return;
-                var at = post.Top + toSea * 2.2f - side * 0.6f;
-                at.y = 0.2f;
-                c.Place(at, Quaternion.LookRotation(-toSea, Vector3.up));
-                raft.ShowTie(post, 3f);
-                Debug.Log("NET GUST the host ties the raft at the dock's head at clock " + GameClock.World.ToString("0.00", inv));
-            }
-        }
-        else if (!Net.IsServer && Net.IsConnectedClient && gustStep == 0 && raft.MastBroken && raft.TiedTo != null)
-        {
-            gustStep = 1;
-            Debug.Log("NET GUST the joiner goes for the village's new mast at clock " + GameClock.World.ToString("0.00", inv));
-            StartCoroutine(Probe.Fetch(Sailor.Mine, raft, said => Debug.Log("NET GUST the joiner: " + said), () => false));
         }
     }
 
@@ -601,7 +520,7 @@ public class NetSession : MonoBehaviour, IPlayTogether
         var inv = CultureInfo.InvariantCulture;
         var sb = new StringBuilder();
         sb.Append(string.Format(inv, "t={0:0.0} {1} listening={2} clients={3} clock={4:0.00} world={5:0.00} hour={6:0.000} times={7:0.0} jumps={8}",
-            Time.realtimeSinceStartup, Net.IsServer ? "host" : Net.IsClient ? "client" : "alone", Net.IsListening, Net.IsServer ? Net.ConnectedClientsIds.Count : -1,
+            GameClock.RealSeconds, Net.IsServer ? "host" : Net.IsClient ? "client" : "alone", Net.IsListening, Net.IsServer ? Net.ConnectedClientsIds.Count : -1,
             GameClock.Now, GameClock.World, Sky.Instance != null ? Sky.Instance.hour : -1f, GameClock.Multiplier, Castaway.Instance != null ? Castaway.Instance.Jumps : -1));
         foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
             sb.Append(string.Format(inv, " | {0} at ({1:0.00},{2:0.00},{3:0.00}) water={4:0.00} heading={5:0} rudder={6:0} roll={7:0.0} blade={8:0.0} pennant={9:0.0}/{10:0.0}{11}", b.ownRaft ? b.name : b.design.name, b.transform.position.x, b.transform.position.y, b.transform.position.z,

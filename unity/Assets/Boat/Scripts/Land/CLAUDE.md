@@ -3,7 +3,7 @@
 ## As a module (R25)
 
 - **Is:** `Boat.Land` (R20): the islands raised, the village, the start, loose things, flax, the loom, timber, the canoe's yard, sandcastles, soft sand. Not the islands' plan (`../LandPlan/`) or the boats (they meet it through `LandFaces`).
-- **Faces:** `LandFaces` (every boat, each wearing `ILandBoat`, and the dock's bell; filled in `Play/LandFacesFilled.cs`), `LandCrew`. **May reference:** `Boat.World`, `LandPlan`, `Air`, `Far`, `Sky`, `Sea`, `Look`, `Patches`, `Save`, `Games`, `BoatPlan`; Input System, Collections, Mathematics (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
+- **Faces:** `LandFaces` (every boat, each wearing `ILandBoat`, and the dock's bell; filled in `Boats/LandFacesFilled.cs`), `LandCrew`. **May reference:** `Boat.World`, `LandPlan`, `Air`, `Far`, `Sky`, `Sea`, `Look`, `Patches`, `Save`, `Games`, `BoatPlan`; Input System, Collections, Mathematics (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
 - **Shaders:** `Shaders/`: `Land.shader`, `Kit.shader` with `KitPatches.hlsl` (the boats' `Sail.shader` includes it), `PatchCells.compute`, `SandPatch.compute` and `.hlsl`, `Footprint`, `Flame`, `Smoke` (the boats, the city and the meteor use them). **Tests:** `core/Tests.Land/` (7 files), its Unity tests in `Tests/`, its own test assembly `Boat.Land.Tests` (R26): `CanoeBuildTests`, `HaulTests`, `LooseGripsTests`, `FootprintTests`, `GlassSkipTests`, `IslandEyesTests`, `KitPostTests`, `PathTests`, `PlantShapeTests`, `RockTests`, `SandcastleTests`, `TorchTests`, `WashUpTests`, `FlaxTests`, `SaveTests`. **Scene part:** `Editor/`: `IslandsPart`, `SandPart`, `BuildingKitPart`, `VillagePart`, `CastawayPart`, in `Boat.Parts` by `Editor/Boat.Parts.asmref`.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs build`; the quick scripted run's hash; the golden views (the dock, the hill, a hut). The rest of this file is its detail and its gotchas.
 
@@ -14,7 +14,7 @@ carries; `LandCrew.Mine` is `Crews.Here`. `Sailor` is one; no land file names `S
 The land is an assembly of its own, `Boat.Land` (R20), below the boats. It asks for the boats through its face,
 `LandFaces` (`LandFaces.cs`): `BoatsHere`, every boat as an `ILandBoat` (which `Boat` wears: its design, stowing, laying
 on the sea, the mast and the sail, its cargo, its tie), and `Boats.BellBrings()`, the dock's bell bringing an own raft;
-the game fills it before the first scene loads (`Play/LandFacesFilled.cs`). A boat held across frames is checked with
+the game fills it before the first scene loads (`Boats/LandFacesFilled.cs`). A boat held across frames is checked with
 `LandFaces.Gone`, not `== null`, so a destroyed boat reads as gone as it did. The boats' plain plans it uses
 (`BoatDesign`, `HullPlan`, `OwnRaftPlan`, `SailCloth`, `Grips`) are `Boat.BoatPlan`'s, below it. Its scene parts are in
 `Editor/Parts/`.

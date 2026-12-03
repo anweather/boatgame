@@ -163,8 +163,8 @@ public class NetVoice : MonoBehaviour
         using var cost = Cost.Of("NetVoice.Update");
         var kb = UnityEngine.InputSystem.Keyboard.current;
         if (kb != null && kb.mKey.wasPressedThisFrame) ToggleMute();
-        if (Channel == null || Time.unscaledTime < nextMatch) return;
-        nextMatch = Time.unscaledTime + 0.5f;
+        if (Channel == null || GameClock.RealFrameTime < nextMatch) return;
+        nextMatch = GameClock.RealFrameTime + 0.5f;
         Match();
     }
 

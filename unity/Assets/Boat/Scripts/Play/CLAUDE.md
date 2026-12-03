@@ -235,7 +235,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   physics' catch-up cap (Maximum Allowed Timestep, 0.1 s, T85) caps the real frame, not the hurried one, so it does not
   clip 8 times as C70 inferred; at 30 frames a second B195 eases it to 7.5 (a frame carrying 0.25 s), at 20 to 4.8; a slower machine
   eases further (below). `measure/play/passage.mjs` also sails the whole passage to the nearest great city hurried
-  (`City/CityPassage`; its helm kept off the land by `City/PassageHelm`, B365: on a beat it goes about when its tack runs
+  (`Measure/CityPassage`; its helm kept off the land by `Measure/PassageHelm`, B365: on a beat it goes about when its tack runs
   at land within 2.5 times the hurry's own look ahead and the other is clear, holding the new tack 600 s, else it bears
   off to the nearest clear heading it can sail) and films two minutes of it through a told sign (`--film`). A machine that cannot keep up eases the top down (B195): frames
   each carrying over `Hurry.FrameCarries` (0.25 s) of the world for `SlowFor` (0.5 s of real time) lower `Hurry.Most`

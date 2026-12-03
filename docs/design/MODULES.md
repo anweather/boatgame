@@ -38,9 +38,9 @@
 | Sounds, settings, clock, crew, network port | Merged |
 | The air's sums in a module of their own | In (R15): `air` (the air, the far haze's ring, the atmosphere's tables, the clouds' shadows, `Air.hlsl`, `CloudShadow.hlsl`), using only the world and the islands' plan; the far view no longer reaches into the sky (12 reaches to 0) and the two are no longer a loop; its tests in `core/Tests.Air` |
 | Sky stops pushing weather into everyone | In (R04): the sea, the birds and the thunder read the sky's weather here and now; 9 of the sky's 19 reaches out are left, all into the sea |
-| Two-player tests register themselves | Blocked: the two players stop agreeing |
+| Two-player tests register themselves | In part (R23): each two-player run registers itself by its flag (`NetSession.RunWhenAsked`); the report's pieces and the debug rows still wait on R03 (blocked: the two players stopped agreeing) |
 | A scene per module | In progress on the Mac |
-| An assembly per module | Round 6 of 8 in (R17 to R22): twenty-six assemblies of the game's own, the game's analyzers on each; the air, the far view, the sky and the sea each free of the game, for other games to take; the look, the boats' plain plans, the land and life cut (R20); the boats and the city's game side (R21); the player, the sound and the menu (R22), the network reached only through faces |
+| An assembly per module | Round 7 of 8 in (R17 to R23): thirty-one assemblies of the game's own, the game's analyzers on each; the air, the far view, the sky and the sea each free of the game, for other games to take; the look, the boats' plain plans, the land and life cut (R20); the boats and the city's game side (R21); the player, the sound and the menu (R22), the network reached only through faces; the strike, the meteor, the network sealed, the measurers and the two-player runs (R23): no game code left in `Assembly-CSharp` |
 | Each module's Unity tests in its folder | In (R26): a cut module's Unity tests in its `Tests/` as an Editor-only test assembly of its own (`Boat.<Module>.Tests`), the shared helpers in `Boat.TestKit` (`Editor/TestKit/`); the lint's `modulefolders` rule holds it; what stays in `Editor/Tests/` names the rest of the game or the Editor (`tools/CLAUDE.md`, "Each module's Unity tests in its folder") |
 
 The decision behind this is ADR 0022 (`docs/design/adr/0022-*.md`); the measurements are in `docs/design/studies/modules-2026-11-22.md`.
@@ -51,8 +51,8 @@ Bottom up; each is a row of `tools/work/modules.txt` (`assembly`), held to it by
 and checked by the game's analyzers (`Boat.Analyzers`, `tools/CLAUDE.md`, "The analyzers"). None references a package but the
 sky, the sea and the land, each only those its row lists (`+Unity.*`, R19). The sea, the sky and the far view reach up only through
 their faces, which one file of the game fills (`Play/SeaFacesFilled.cs`, as the city's `City/Game/CityFacesFilled.cs`); the land through its
-own, `Play/LandFacesFilled.cs` (R20).
-The rest of the game is still `Assembly-CSharp`; the rounds still to come are `docs/design/studies/T118/README.md`'s.
+own, `Boats/LandFacesFilled.cs` (R20).
+Since R23 no game code is left in `Assembly-CSharp`; the Editor's own code and its shared tests (`Editor/`, `Assembly-CSharp-Editor`) are the last round's, `docs/design/studies/T118/README.md`'s.
 
 | Assembly | Folder | What it holds | References | Cut by |
 |---|---|---|---|---|
@@ -82,6 +82,11 @@ The rest of the game is still `Assembly-CSharp`; the rounds still to come are `d
 | `Boat.Player` | `Scripts/Play/` | the sailor, the hands, the feet, the view, the helm, the hurry and passing time, the rest, the robot's body, the chart in the hand; its face for another machine's player (`IMate`) | World, LandPlan, Save, Sky, Air, Far, Sea, Look, Land, Life, Boats, Patches, Chart, BoatPlan; Input System, the render pipelines' core | R22 (the measurers out to `Scripts/Measure/`, the menu's files to `Scripts/Menu/`; `ChartSheet.shader` to `Shaders/`; the helm's part to the Editor's `Editor/HelmPart.cs`; the session through `Peers` (World), the crew mates through `IMate` in `Crews.Shared`, the menu's flag `MenuRows.Open`) |
 | `Boat.Sound` | `Scripts/Sound/` | every sound: the voices, the sea's, the deeds', the world's, under water | World, LandPlan, Sky, Air, Far, Sea, Look, Land, Life, Boats, Player, Patches, BoatPlan; Mathematics | R22 (the ears' meter to `Scripts/Measure/`, putting itself on the listener by `SeaSound.EarFound`) |
 | `Boat.Menu` | `Scripts/Menu/` | the menu, the Debug page, the debug panel, the marks, the settings applied | World, LandPlan, Save, Sky, Air, Far, Sea, Look, Land, Life, Boats, Player, Sound, Patches, Chart, IslandMaker, City, CityScene, BoatPlan; Input System, URP | R22 (the session's face `Peers.Session`, filled by `NetSession`; the frame meter's row through `MenuRows.Advanced`) |
+| `Boat.Strike` | `Scripts/Strike/` | a cast's strike as plain sums: where a meteor lands, its ring wave, a bolt, a rogue wave | none | R23 (a leaf, for another game to take with the chemistry's piece) |
+| `Boat.Meteor` | `Scripts/Meteor/` | the charms cast in play: the meteor, the rogue wave, the bolt, the iceberg, the charm shelves, the holes they tear | World, LandPlan, Save, Sky, Air, Far, Sea, Look, Land, Boats, Patches, BoatPlan, Strike; the render pipelines' core | R23 (above the boats it holes, below the network that sends a cast; `MeteorDev` into `Boat.Parts` by `.asmref`) |
+| `Boat.Net` | `Scripts/Net/` | the session, the networked world, sailor and boat, the voices | World, LandPlan, Save, Sky, Air, Far, Sea, Look, Land, Life, Boats, Patches, Chart, BoatPlan, Meteor, Player, Sound, Menu; Netcode, Transport, the Services, Vivox, Collections, Input System | R23 (sealed: only the runs, the measurers, the Editor and its tests name it; the map turned, the network uses the menu; the runs registered by flag; the film to `FrameMeter`, the gust test to the runs; `VoiceMeter` stays, it makes the voice louder; its scene parts to the Editor's `Editor/`) |
+| `Boat.Measure` | `Scripts/Measure/` | the measurers: the probe, the scripted run, the bench and frame meter, the views, the survey, the ship's check, the city's measurers | every game assembly; Input System, Collections, the render pipelines' core | R23 (the city's 7 in from `Scripts/City/`, `LooseManyTest` from `Scripts/Net/`; the city's sealed parts allowed to it) |
+| `Boat.NetRuns` | `Scripts/Net/Runs/` | the two- and three-player runs, the quit by the menu, the city's doors film | every game assembly, Net, Measure; Netcode, Input System, Collections, the render pipelines' core | R23 (41 in) |
 
 **What a change compiles (R17, the PC, the Editor's `Tundra build success` line, three each, a one-line change that leaves
 the assembly's public face as it was):** a change in a game (`Games/Morris.cs`) 2.9 to 3.2 s before the cut, 2.55 to 2.76 s
@@ -106,6 +111,11 @@ in the player 1.73 and 1.67 s before, 1.52 and 1.43 s after.
 **R22 (the same line, a change and its undo):** in the player (`Play/Footing.cs`) 3.44 and 1.94 s before the cut, 1.25 and 1.32 s
 after (a restore Unity found unchanged took 0.36 to 0.44 s); in the sound (`Sound/Muffle.cs`) 1.31 and 1.39 s before, 0.96 and
 0.91 s after; in the menu (`Menu/PauseMenu.cs`) 1.35 and 1.45 s before, 0.97 and 0.93 s after.
+
+**R23 (the same line, a change and its undo):** in the network (`Net/NetSession.cs`) 1.26, 1.22 and 1.28 s before the cut (in the
+game's assembly), 1.22, 1.00, 1.01 and 1.35 s after; in the measurers (`Measure/Probe.cs`) 1.33 and 1.35 s after; in the player
+(`Play/Sailor.cs`) 2.21, 1.74 and 2.19 s before, 1.94, 2.01, 1.74 and 1.90 s after (a change there recompiles the sound, the menu,
+the network, the measurers and the runs above it).
 
 ## Cutting a module into an assembly of its own (T111, T114: how the city was cut; the next follows it)
 

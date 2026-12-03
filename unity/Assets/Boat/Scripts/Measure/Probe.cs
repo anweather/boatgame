@@ -118,7 +118,7 @@ public class Probe : MonoBehaviour
         scale = times;
         until = time + forSeconds;
         ended = false;
-        asked = Time.realtimeSinceStartup;
+        asked = GameClock.RealSeconds;
         if (GameClock.Scripted) scale = 1f;
         else
         {
@@ -135,7 +135,7 @@ public class Probe : MonoBehaviour
     {
         get
         {
-            asked = Time.realtimeSinceStartup;
+            asked = GameClock.RealSeconds;
             return label != null && ended;
         }
     }
@@ -192,7 +192,7 @@ public class Probe : MonoBehaviour
                 if (arrived < 0f && to.magnitude <= arriveWithin) arrived = time;
             }
         }
-        if (until > 0f && (time >= until || arrived >= 0f || Time.realtimeSinceStartup - asked > 15f)) { endedBy = time >= until ? "time" : arrived >= 0f ? "arrived" : "unwatched"; Slow(); ended = true; }
+        if (until > 0f && (time >= until || arrived >= 0f || GameClock.RealSeconds - asked > 15f)) { endedBy = time >= until ? "time" : arrived >= 0f ? "arrived" : "unwatched"; Slow(); ended = true; }
         var s = Sailor.Mine;
         if (s != null && s.Aboard) aboard += dt;
         if (swimmer && s != null && raft != null)
@@ -404,7 +404,7 @@ public class Probe : MonoBehaviour
         label = null; // (the last stretch is over and read; nothing is followed until this one begins)
         swimmer = false;
         ended = false;
-        asked = Time.realtimeSinceStartup;
+        asked = GameClock.RealSeconds;
         run++;
     }
     int run; // (each of Probe's own stretches is run so many: one left over from the last stops when it sees a new one)

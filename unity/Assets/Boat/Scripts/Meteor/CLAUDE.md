@@ -5,6 +5,20 @@ uses the strike, the sea, the land and the boats, and nothing uses it: nothing o
 (`Meteors.Here` makes it then) but the charm shelves (`CharmHands`), and taking the folder out leaves the game as it was but for the sea's extension
 point below.
 
+## As a module (R25)
+
+- **Is:** `Boat.Meteor` (R23): the charms cast in play over the strike's sums (`../Strike/`, `Boat.Strike`, a leaf of
+  its own so another game can take the sums with the chemistry's piece without the casting). Above the boats (a cast
+  holes them), below the network (`NetWorld` sends a cast): nothing in the game names it.
+- **Faces:** the sea's added heights (`RingRise` through the sea's extension point) and the shared world's sends.
+  **May reference:** `Boat.World`, `LandPlan`, `Save`, `Sky`, `Air`, `Far`, `Sea`, `Look`, `Land`, `Boats`,
+  `Patches`, `BoatPlan`, `Strike`; URP's core.
+- **Shaders:** none. **Tests:** its Unity tests in `Tests/`, `Boat.Meteor.Tests`: `CharmShelfPlaceTests`; its core
+  tests in `core/Tests/`, run by the chemistry project (below, "Checks"). **Scene part:** none; `Editor/MeteorDev.cs`
+  (a development menu item) compiles into `Boat.Parts` by its `.asmref`.
+- **Prove a change:** `node tools/work/lint.mjs`, `node tools/make/compile.mjs`, `node tools/check/picked.mjs --run`,
+  `node tools/measure/meteor/meteor.mjs`, and two players (`make/net.mjs <folder> 60 local meteor`) for a send.
+
 ## What is where
 
 - **Plain C#, built and tested in the core** (`core/World/World.csproj`, `core/Tests/MeteorPlayTests.cs` in

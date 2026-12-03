@@ -4,6 +4,27 @@ Code in `Assets/Boat/Scripts/Net/`. Ported from the 5e game (D1,
 `docs/design/adr/0001-unity-infrastructure-from-the-5e-game.md`): Netcode for
 GameObjects, one player hosting.
 
+## As a module (R25)
+
+- **Is:** `Boat.Net` (R23): the session, the networked world, sailor and boat, the voices and their meter
+  (`VoiceMeter`, which makes a crew mate's voice louder as it plays: the game's, not a measurer). Sealed: only the
+  two-player runs (`Runs/`, `Boat.NetRuns`), the measurers, the Editor and its tests may name it
+  (`tools/work/rules/assemblies.mjs`); the game never does. Not the tests it runs (`Runs/`) nor the measurers.
+- **Faces:** it fills the game's: the session (`World/Peers.cs`: `Peers.Net` by `NetPeers`, `Peers.Session` by
+  `NetSession`), the shared world (`Shared`, `NetWorld`), another machine's player (`IMate`, worn by `NetSailor`,
+  in `Crews.Shared`) and a boat's (`ISharedBoat`, `NetBoat`). The map is turned here (R23): the network uses the
+  menu (`PauseMenu` for the save test), never the other way. A two-player run registers itself by its flag
+  (`NetSession.RunWhenAsked`). **May reference:** every game assembly up to `Boat.Menu`; Netcode, Transport, the
+  Services (Core, Authentication, Multiplayer), Vivox, Collections and the Input System (push to talk): no other
+  assembly lists Netcode but the runs.
+- **Shaders:** none. **Tests:** its Unity tests in `Tests/`, `Boat.Net.Tests`: `VoiceTests`; its core tests in
+  `core/Tests.Net/` (`NetVersionTests`). **Scene parts:** `Editor/NetPart.cs` and `Editor/NetBoatsPart.cs`, the
+  Editor's (they name Netcode, which `Boat.Parts` does not list).
+- **Prove a change:** `node tools/work/lint.mjs`, `node tools/make/compile.mjs build`, `node tools/make/build.mjs`,
+  then two players (`make/net.mjs <folder> 40 local breeze`, `ashore`, `ship`) and the modes the change touches.
+- **Gotchas:** the analyzers check it: real time only through `GameClock` (`RealSeconds`, `RealFrameTime`). The
+  two-player film (`-net-film`) is the frame meter's now (`Measure/FrameMeter`).
+
 ## What is where
 
 - **The network's port** (B171, `../World/Shared.cs`, the world's module): `Shared.Keeper` (alone, or the host: the
@@ -114,7 +135,7 @@ stops only this clone's build, by its path, never another clone's.
 - `citywalk` (260, C40): both copies started with `-city -city-walk-street` walk the same 300 m of the city's route from
   the quay to a street and say where each stands and sees the other (`CITY STREET`); the tool says whether both reached
   the same street and how far each is from where the other sees it.
-- `citydoors` (100, C64): both copies started with `-city -city-doors-test` (`City/CityDoorsFilm`): at a shared moment
+- `citydoors` (100, C64): both copies started with `-city -city-doors-test` (`Runs/CityDoorsFilm`): at a shared moment
   each picks the home door nearest the market that is shut and unlocked, the host stands 3.5 m before it and the guest
   0.8 m, and the guest opens it by hand (asked of the host, `NetWorld.DoorRpc`, told to the others, `DoorSwungRpc`,
   through `Shared.Doors`); each says every 2 s what it sees of that door (`CITY DOOR TEST`) and every 10 s of world time
@@ -226,7 +247,7 @@ stops only this clone's build, by its path, never another clone's.
   wave height each machine's sea has at it, and how far apart.
 - `citytwo` (330, C77): the host alone started with `-made-islands -sail-in bone:13`, the joiner with neither: the joiner
   takes the host's generated islands and seed, both lay Mawas (its plan's hash on each), and at the city each pushes ten
-  home doors by hand, one a round (`City/CityDoorsTwo`); `reports.cityTwo` says whether every push was seen open on both.
+  home doors by hand, one a round (`Measure/CityDoorsTwo`); `reports.cityTwo` says whether every push was seen open on both.
   Since C80 its agreement leaves out the joiner's reports before it has the host's clock (`clock=0.00`, its raft where
   its own start left it: the one failing line of every citytwo run, 1,009 m apart at 0.0 s).
 - `cityaway` (620, C80): citytwo, then the host carried 6 km off until its city is let go while the joiner pushes ten

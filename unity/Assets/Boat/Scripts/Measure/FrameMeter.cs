@@ -42,13 +42,14 @@ public class FrameMeter : MonoBehaviour
     }
     float frameMs, mainMs, renderMs, gpuMs, worstMs, worstSoFar, worstSince;
     GUIStyle style;
-    string benchFile;
+    string benchFile, netFilm;
 
     void Start()
     {
         useGUILayout = false;
         var args = System.Environment.GetCommandLineArgs();
         for (int i = 0; i + 1 < args.Length; i++) if (args[i] == "-bench") benchFile = args[i + 1];
+        for (int i = 0; i + 1 < args.Length; i++) if (args[i] == "-net-film") netFilm = args[i + 1];
         Sky.noProbe = System.Array.IndexOf(args, "-no-probe") >= 0;
         Sky.noAmbient = System.Array.IndexOf(args, "-no-ambient") >= 0;
         if (benchFile != null) StartCoroutine(Bench());
@@ -59,6 +60,15 @@ public class FrameMeter : MonoBehaviour
         int shipCheck = System.Array.IndexOf(args, "-ship-check");
         if (shipCheck >= 0 && shipCheck + 1 < args.Length) ShipCheck.Run(args[shipCheck + 1]);
         StormArrival.FromArgs(args);
+    }
+
+    void FilmForTwo()
+    {
+        var hud = FindFirstObjectByType<HelmHud>();
+        if (hud != null) hud.show = false;
+        show = false;
+        Record(netFilm, 1.5f, 2f);
+        netFilm = null;
     }
 
     void OnEnable()
@@ -75,7 +85,8 @@ public class FrameMeter : MonoBehaviour
     {
         using var cost = Cost.Of("FrameMeter.Update");
         if (UnityEngine.InputSystem.Keyboard.current?.f3Key.wasPressedThisFrame == true) show = !show;
-        float ms = Time.unscaledDeltaTime * 1000f;
+        if (netFilm != null && GameClock.Time > 20f) FilmForTwo();
+        float ms = GameClock.FrameTookSeconds * 1000f;
         FrameTimingManager.CaptureFrameTimings();
         bool got = FrameTimingManager.GetLatestTimings(1, timing) > 0;
         float k = 0.06f;
@@ -88,7 +99,7 @@ public class FrameMeter : MonoBehaviour
         }
         worstSoFar = Mathf.Max(worstSoFar, ms);
         int gcNow = System.GC.CollectionCount(0);
-        if (Time.unscaledTime - worstSince > 1f) { worstMs = worstSoFar; worstSoFar = 0f; worstSince = Time.unscaledTime; }
+        if (GameClock.RealFrameTime - worstSince > 1f) { worstMs = worstSoFar; worstSoFar = 0f; worstSince = GameClock.RealFrameTime; }
         if (measuring != null)
         {
             measuring.Add(ms);
@@ -106,7 +117,7 @@ public class FrameMeter : MonoBehaviour
             if (ms > LongFrameMs)
             {
                 overLong++;
-                float when = Time.realtimeSinceStartup - began;
+                float when = GameClock.RealSeconds - began;
                 pieces.Add(new Piece { kind = 0, when = when, ms = ms, gc = gcNow > lastGc, working = IslandPlan.Making > 0, dearest = dearest, said = FramePhases.Said, marked = FramePhases.Marked, got = got, timing = got ? timing[0] : default });
                 if (FramePhases.Began > 0) unmatched.Add((FramePhases.Ms, when, 0));
             }
@@ -206,7 +217,7 @@ public class FrameMeter : MonoBehaviour
         allocatedSum = 0; heapGrew = 0; heapFrames = 0; heapWas = System.GC.GetTotalMemory(false); threadFrom = System.GC.GetAllocatedBytesForCurrentThread(); collectionsFrom = System.GC.CollectionCount(0);
         begunThisFrame = true;
         CountFrom();
-        FramePhases.Install(); unmatched.Clear(); began = Time.realtimeSinceStartup; pieces.Clear(); lastGc = System.GC.CollectionCount(0); overLong = 0; Cost.DearestSinceLastLook(0, double.MaxValue, false);
+        FramePhases.Install(); unmatched.Clear(); began = GameClock.RealSeconds; pieces.Clear(); lastGc = System.GC.CollectionCount(0); overLong = 0; Cost.DearestSinceLastLook(0, double.MaxValue, false);
     }
 
     public Times Stop()
@@ -227,7 +238,7 @@ public class FrameMeter : MonoBehaviour
         t.garbageProfiler = allocated.Valid ? allocatedSum / (double)m.Count : -1.0;
         t.collections = System.GC.CollectionCount(0) - collectionsFrom;
         t.garbageHeap = heapFrames > 0 ? heapGrew / (double)heapFrames : 0.0;
-        t.seconds = Time.realtimeSinceStartup - began;
+        t.seconds = GameClock.RealSeconds - began;
         return t;
     }
 
@@ -235,8 +246,8 @@ public class FrameMeter : MonoBehaviour
 
     public static void Set(BenchView v)
     {
-        double t0 = Time.timeAsDouble;
-        GameClock.AskSource(TheBench, GameClock.Rank.Measurer, () => v.clock + (Time.timeAsDouble - t0));
+        double t0 = GameClock.TimeAsDouble;
+        GameClock.AskSource(TheBench, GameClock.Rank.Measurer, () => v.clock + (GameClock.TimeAsDouble - t0));
         GameClock.AskSpeed(TheBench, GameClock.Rank.Measurer, 1f);
         GameClock.MoveAheadTo(0.0);
         var sky = Sky.Instance; var sea = Sea.Instance;
@@ -384,10 +395,10 @@ public class FrameMeter : MonoBehaviour
         var read = new Texture2D(w, h, TextureFormat.RGB24, false);
         var rows = new StringBuilder("frame,time,dt_ms,near,far,sky,clock,origin_x,origin_z,waves,hs\n");
         var inv = CultureInfo.InvariantCulture;
-        float from = Time.realtimeSinceStartup, nextShot = 0f;
+        float from = GameClock.RealSeconds, nextShot = 0f;
         int frame = 0, shot = 0;
         var wait = new WaitForEndOfFrame();
-        while (Time.realtimeSinceStartup - from < seconds)
+        while (GameClock.RealSeconds - from < seconds)
         {
             yield return wait;
             ScreenCapture.CaptureScreenshotIntoRenderTexture(full);
@@ -405,10 +416,10 @@ public class FrameMeter : MonoBehaviour
                     for (int x = x0; x < x1; x++) { int i = (y * w + x) * 3; sum += px[i] + px[i + 1] + px[i + 2]; }
                 return sum / (3f * (x1 - x0) * (y1 - y0));
             }
-            float t = Time.realtimeSinceStartup - from;
+            float t = GameClock.RealSeconds - from;
             var sea = Sea.Instance;
             rows.AppendLine(string.Format(inv, "{0},{1:0.0000},{2:0.00},{3:0.00},{4:0.00},{5:0.00},{6:0.000},{7:0.00},{8:0.00},{9},{10:0.000}",
-                frame, t, Time.unscaledDeltaTime * 1000f, Patch(300, 20, 460, 70), Patch(300, 100, 460, 125), Patch(300, 210, 460, 260),
+                frame, t, GameClock.FrameTookSeconds * 1000f, Patch(300, 20, 460, 70), Patch(300, 100, 460, 125), Patch(300, 210, 460, 260),
                 GameClock.Now, sea != null ? sea.Origin.x : 0.0, sea != null ? sea.Origin.z : 0.0, sea != null ? sea.Waves.drawn : 0, sea != null ? sea.Waves.SignificantHeight : 0f));
             if (t >= nextShot)
             {
@@ -437,7 +448,7 @@ public class FrameMeter : MonoBehaviour
         var sb = new StringBuilder();
         sb.AppendLine($"# {SystemInfo.graphicsDeviceName}, {SystemInfo.processorType}, {Screen.width}x{Screen.height}, {SystemInfo.graphicsDeviceType}, {Application.unityVersion}");
         sb.AppendLine("view,fps,frame_ms,main_ms,render_ms,gpu_ms,p99_ms,worst_ms,frames,over_16.6_pct,hitches (when:ms over 16.6)");
-        yield return new WaitForSecondsRealtime(3f);
+        yield return GameClock.WaitReal(3f);
         string only = null;
         var args = System.Environment.GetCommandLineArgs();
         for (int i = 0; i + 1 < args.Length; i++) if (args[i] == "-bench-views") only = "," + args[i + 1] + ",";
@@ -462,8 +473,8 @@ public class FrameMeter : MonoBehaviour
             benching = v.name;
             Set(v);
             // The islands near the view are built on other threads; the kept clouds settle.
-            float until = Time.realtimeSinceStartup + settle;
-            while (Time.realtimeSinceStartup < until || (Islands.Instance != null && !Islands.Instance.Ready && Time.realtimeSinceStartup < until + 30f)) yield return null;
+            float until = GameClock.RealSeconds + settle;
+            while (GameClock.RealSeconds < until || (Islands.Instance != null && !Islands.Instance.Ready && GameClock.RealSeconds < until + 30f)) yield return null;
             if (v.city > 0f) yield return CitySettled(v, skylined, until + BenchViews.CitySettleMost);
             double settledFrom = 0.0;
             string heldFrom = null;
@@ -479,7 +490,7 @@ public class FrameMeter : MonoBehaviour
             Begin();
             Cost.Report();
             if (v.arrive != null) yield return Arrive(v);
-            else yield return new WaitForSecondsRealtime(seconds);
+            else yield return GameClock.WaitReal(seconds);
             var t = Stop();
             counted.AppendLine(Counted(v.name));
             File.WriteAllText(Path.ChangeExtension(benchFile, ".counts.txt"), counted.ToString());
@@ -519,15 +530,15 @@ public class FrameMeter : MonoBehaviour
     {
         var city = BenchViews.NearestCityTo(Sky.Instance != null ? Sky.Instance.seed : 1);
         bool near = v.city < BenchViews.CityShownWithin;
-        while (Time.realtimeSinceStartup < most)
+        while (GameClock.RealSeconds < most)
         {
             bool ready = Islands.Instance == null || Islands.Instance.Ready;
             bool drawn = near ? CitiesInWorld.Instance != null && CitiesInWorld.Instance.LaidHere : !skylined || v.city >= CitySkyline.From || FarShapes.HasBeside(city);
             if (ready && drawn) break;
             yield return null;
         }
-        float lit = Time.realtimeSinceStartup + FarShapes.BesideComesIn + 1f;
-        while (Time.realtimeSinceStartup < lit) yield return null;
+        float lit = GameClock.RealSeconds + FarShapes.BesideComesIn + 1f;
+        while (GameClock.RealSeconds < lit) yield return null;
     }
 
     Unity.Profiling.ProfilerRecorder draws, batches, setPass, triangles, vertices, meshMemory, meshes;
@@ -602,10 +613,10 @@ public class FrameMeter : MonoBehaviour
         double heapFrom = Heap();
         string film = Text("-bench-film");
         if (film != null && v.sail) FindFirstObjectByType<FrameMeter>().Record(Path.Combine(film, v.name), seconds, Arg("-bench-film-rate", 6f));
-        float start = Time.realtimeSinceStartup;
-        while (Time.realtimeSinceStartup - start < seconds)
+        float start = GameClock.RealSeconds;
+        while (GameClock.RealSeconds - start < seconds)
         {
-            float along = from0 - (Time.realtimeSinceStartup - start) * speed;
+            float along = from0 - (GameClock.RealSeconds - start) * speed;
             cam.position = v.past ? BenchViews.SailAt(p, along, level) : BenchViews.ArriveAt(p, along + BenchViews.OffShore(v, p), level);
             if (v.past) cam.rotation = Quaternion.LookRotation(new Vector3(p.centre.x - cam.position.x, 0f, p.centre.y - cam.position.z)) * Quaternion.Euler(-2f, 0f, 0f);
             yield return null;
@@ -638,8 +649,8 @@ public class FrameMeter : MonoBehaviour
 
     static IEnumerator Idle()
     {
-        float until = Time.realtimeSinceStartup + 60f;
-        while (Time.realtimeSinceStartup < until)
+        float until = GameClock.RealSeconds + 60f;
+        while (GameClock.RealSeconds < until)
         {
             var cam = Camera.main.transform.position;
             if (!(IslandPlan.Source is MadeIslands made) || made.Busy(new Vector2(cam.x, cam.z)) == 0 && IslandPlan.Making == 0 && (Islands.Instance == null || Islands.Instance.Ready)) break;

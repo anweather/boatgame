@@ -1,12 +1,15 @@
-// The game's sealed assemblies (T111, the user: "build and test independently"): a folder with an assembly definition named in Sealed holds a part of the game the rest of the game may not name but from the folders the row allows (the city's own code, which lays it through its scene's part, and for the city's scene the scene builder and its tests, the scene's part: T114), so a change inside it cannot break a file outside; the compiler already stops the assembly naming the game, and this stops the game naming it. Every type a sealed folder defines, named by a game file under unity/Assets/Boat outside the row's own and allowed folders, is an error. And every cut assembly (R17: a row of tools/work/modules.txt whose folder holds its .asmdef) is held to its row: its .asmdef references no more than the row lets it (no package it does not list: no Netcode outside Net), it references Boat.Analyzers, and every file of it lies in its folder and no other file does (an upward crossing is the compiler's to refuse: the scanner reads some names as types that are not, CityPaving's constant PathStep).
+// The game's sealed assemblies (T111, the user: "build and test independently"): a folder with an assembly definition named in Sealed holds a part of the game the rest of the game may not name but from the folders the row allows (the city's own code, which lays it through its scene's part, and for the city's scene the scene builder and its tests, the scene's part: T114; the measurers and the two-player runs, which name everything and nothing names, R23; the network, which only they, the Editor and its tests may name, the game reaching it through its faces, R23), so a change inside it cannot break a file outside; the compiler already stops the assembly naming the game, and this stops the game naming it. Every type a sealed folder defines, named by a game file under unity/Assets/Boat outside the row's own and allowed folders, is an error. And every cut assembly (R17: a row of tools/work/modules.txt whose folder holds its .asmdef) is held to its row: its .asmdef references no more than the row lets it (no package it does not list: no Netcode outside Net), it references Boat.Analyzers, and every file of it lies in its folder and no other file does (an upward crossing is the compiler's to refuse: the scanner reads some names as types that are not, CityPaving's constant PathStep).
 import { typesDefined, namedTypes } from '../../lib/picked.mjs';
 import { readMap, boat } from './modules.mjs';
 import { readPlan, planReport } from './assembly-plan.mjs';
 
+const Measurers = ['unity/Assets/Boat/Scripts/Measure/', 'unity/Assets/Boat/Scripts/Net/Runs/'];
+
 export const Sealed = [
-  { assembly: 'Boat.CityLook', folder: 'unity/Assets/Boat/Scripts/City/Look/', allowed: ['unity/Assets/Boat/Scripts/City/'] },
-  { assembly: 'Boat.CityScene', folder: 'unity/Assets/Boat/Scripts/City/Scene/', allowed: ['unity/Assets/Boat/Scripts/City/', 'unity/Assets/Boat/Editor/'] },
-  { assembly: 'Boat.CityFaces', folder: 'unity/Assets/Boat/Scripts/City/Faces/', allowed: ['unity/Assets/Boat/Scripts/City/'] },
+  { assembly: 'Boat.CityLook', folder: 'unity/Assets/Boat/Scripts/City/Look/', allowed: ['unity/Assets/Boat/Scripts/City/', ...Measurers] },
+  { assembly: 'Boat.CityScene', folder: 'unity/Assets/Boat/Scripts/City/Scene/', allowed: ['unity/Assets/Boat/Scripts/City/', 'unity/Assets/Boat/Editor/', ...Measurers] },
+  { assembly: 'Boat.CityFaces', folder: 'unity/Assets/Boat/Scripts/City/Faces/', allowed: ['unity/Assets/Boat/Scripts/City/', ...Measurers] },
+  { assembly: 'Boat.Net', folder: 'unity/Assets/Boat/Scripts/Net/', allowed: ['unity/Assets/Boat/Editor/', ...Measurers], how: "the session's face (World/Peers) or another machine's player's (Play/IMate)" },
 ];
 
 export function sealedFindings(files, sealed = Sealed) {
@@ -28,7 +31,7 @@ export function sealedFindings(files, sealed = Sealed) {
       if (named.size === 0) continue;
       const names = [...where].filter(([, at]) => [...at].some((f) => named.has(f))).map(([t]) => t).filter((t) => new RegExp(`\\b${t}\\b`).test(text));
       const line = text.split('\n').findIndex((l) => names.some((t) => new RegExp(`\\b${t}\\b`).test(l))) + 1;
-      errors.push(`${path}:${line}: assembly: names ${names.join(', ')} of ${row.assembly} (${row.folder}), which only ${row.allowed.join(', ')} may name (T111): reach it through the city's scene part, or ask the curator`);
+      errors.push(`${path}:${line}: assembly: names ${names.join(', ')} of ${row.assembly} (${row.folder}), which only ${row.allowed.join(', ')} may name (T111): reach it through ${row.how ?? "the city's scene part"}, or ask the curator`);
     }
   }
   return { errors, types };

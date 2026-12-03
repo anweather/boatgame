@@ -390,8 +390,8 @@
     <GameModuleFile Include="$(Game)Net/NetVersion.cs"                                   Module="net" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)Weather/Program.cs"              Module="measure" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/Passage.cs"                Module="measure" />
-    <GameModuleFile Include="$(Game)City/PassageHelm.cs"                                 Module="measure" />
     <GameModuleFile Include="$(Game)Measure/IslandSurvey.cs"                             Module="measure" />
+    <GameModuleFile Include="$(Game)Measure/PassageHelm.cs"                              Module="measure" />
     <GameModuleFile Include="$(Game)Measure/ViewList.cs"                                 Module="measure" />
     <GameModuleFile Include="$(Game)../Editor/SceneIds.cs"                               Module="editor" />
     <GameModuleFile Include="$(Game)../Editor/TestKit/StormPasses.cs"                    Module="editor" />

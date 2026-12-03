@@ -416,7 +416,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9798a9395f4217b46993c74444325d92, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NetBoat
+  m_EditorClassIdentifier: Boat.Net::NetBoat
   ShowTopMostFoldoutHeaderGroup: 1
 --- !u!1 &1373699223124000
 GameObject:
@@ -715,7 +715,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9798a9395f4217b46993c74444325d92, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NetBoat
+  m_EditorClassIdentifier: Boat.Net::NetBoat
   ShowTopMostFoldoutHeaderGroup: 1
 --- !u!1 &1989762727126000
 GameObject:
@@ -1014,7 +1014,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9798a9395f4217b46993c74444325d92, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NetBoat
+  m_EditorClassIdentifier: Boat.Net::NetBoat
   ShowTopMostFoldoutHeaderGroup: 1
 --- !u!1 &2931826120511000
 GameObject:
@@ -1396,7 +1396,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9798a9395f4217b46993c74444325d92, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NetBoat
+  m_EditorClassIdentifier: Boat.Net::NetBoat
   ShowTopMostFoldoutHeaderGroup: 1
 --- !u!1 &3364542478010000
 GameObject:
@@ -1635,7 +1635,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 48e7132039507af469d1fd0dd5c1521c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::FrameMeter
+  m_EditorClassIdentifier: Boat.Measure::FrameMeter
   show: 0
 --- !u!114 &3667035885939005
 MonoBehaviour:
@@ -1648,7 +1648,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f264ec08a746f554d9cb59703364f9fd, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Probe
+  m_EditorClassIdentifier: Boat.Measure::Probe
 --- !u!114 &3667035885939006
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2085,7 +2085,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9798a9395f4217b46993c74444325d92, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NetBoat
+  m_EditorClassIdentifier: Boat.Net::NetBoat
   ShowTopMostFoldoutHeaderGroup: 1
 --- !u!1 &3870506882104000
 GameObject:
@@ -2474,7 +2474,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9798a9395f4217b46993c74444325d92, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NetBoat
+  m_EditorClassIdentifier: Boat.Net::NetBoat
   ShowTopMostFoldoutHeaderGroup: 1
 --- !u!1 &4392692957860000
 GameObject:
@@ -2773,7 +2773,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9798a9395f4217b46993c74444325d92, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NetBoat
+  m_EditorClassIdentifier: Boat.Net::NetBoat
   ShowTopMostFoldoutHeaderGroup: 1
 --- !u!1 &4915436364342000
 GameObject:
@@ -3335,7 +3335,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9798a9395f4217b46993c74444325d92, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NetBoat
+  m_EditorClassIdentifier: Boat.Net::NetBoat
   ShowTopMostFoldoutHeaderGroup: 1
 --- !u!1 &5706853706521000
 GameObject:
@@ -3505,7 +3505,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3c520299e7491e74bbfe2c1c901eefaa, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NetWorld
+  m_EditorClassIdentifier: Boat.Net::NetWorld
   ShowTopMostFoldoutHeaderGroup: 1
 --- !u!1 &6647060028159000
 GameObject:
@@ -3973,7 +3973,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 60dd102b6b51b8f4ba8dd59b13b517e6, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NetSession
+  m_EditorClassIdentifier: Boat.Net::NetSession
 --- !u!1 &8414092666250000
 GameObject:
   m_ObjectHideFlags: 0
@@ -4259,7 +4259,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9798a9395f4217b46993c74444325d92, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NetBoat
+  m_EditorClassIdentifier: Boat.Net::NetBoat
   ShowTopMostFoldoutHeaderGroup: 1
 --- !u!1 &8440235852187000
 GameObject:
