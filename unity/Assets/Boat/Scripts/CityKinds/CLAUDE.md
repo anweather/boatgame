@@ -1,0 +1,44 @@
+# The city kinds' catalog (`Boat.CityKinds`, C102)
+
+## As a module (R25)
+
+- **Is:** `Boat.CityKinds`: the catalog of the great cities' kinds (the user, 2026-12-03, "A city kind composes seven
+  parts", `docs/work/RULINGS.md`; the study `docs/design/studies/city-kind/README.md`, its round 1). `CityKinds.All` holds
+  the nine records (`CityKind`, in `Faces/`), one a city theme, in `CityThemes.All`'s order, and joins each part's id to
+  where that part lives today. It is the one place a city's id is written, beside that city's own kit. **Is not:** any
+  part's data, nor anything the game reads yet (round 1 changed nothing else: the bone plan, the scripted run and the
+  golden views as before).
+- **Faces:** none of its own; the record and its words are `Faces/` (`Boat.CityKindFaces`), below every part.
+- **May reference:** `Boat.World`, `Boat.CityKindFaces`, `Boat.IslandMaker`, `Boat.Talk`, `Boat.Goals` (its `.asmdef`,
+  held to `tools/work/modules.txt`'s `citykind` row by the lint). It stands over the parts it joins; nothing references it.
+- **Shaders, scene part:** none. **Tests:** `Tests/CityKindsTests.cs`, run by the core (`core/Tests.Citykind/`, a row in
+  `core/Tests.props`) and by the Editor (`Boat.CityKinds.Tests`): the nine kinds are the nine themes in order, every part's
+  id found where the part lives, only the plan and the ground shared (and the one night every city has so far), every
+  building of a theme a type of its kit of the same frontage and depth.
+- **Prove a change:** `dotnet test core/Tests.Citykind`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`,
+  `node tools/check/picked.mjs <base> --run`.
+
+## The record and the joins
+
+| Part | Its id today | Joined by | Where it lives |
+|---|---|---|---|
+| Plan | the shape's name (`SpineAndRibs`) | `CityKinds.Plan` | `CityLayout`, one method each in `CityLayouts`; its numbers (buildings, places, wall, quarter words) still in the city theme, `CityKinds.Theme` |
+| Kit | the kit's id (`bone`, `salt`, `cap`, `rookery`) | `CityKinds.Kit` | `KitBuildings.All` |
+| Ground | the theme's terraces and levelling in words: `level`, `terraces-3m`, `as-it-lies`, `uncut`, `afloat` | `CityKinds.GroundOf(theme)` | the theme's `terrace`, `levels`, `uncut`, `afloat` |
+| Hinterland | the theme's id | `CityKinds.Hinterland` | `Hinterland.Kinds` |
+| People | the day's id (the voice's) | `CityKinds.People` | `CityDays.All` |
+| Night | `warm-windows`, the same for all nine until the study's round 5 | `CityKinds.Night` | `CityWindows`, `CityLamps` |
+| Voice | the voice's id | `CityKinds.Voice` | `CityVoices.All` (written from the compendium's `voice.json`) |
+
+A kind's id is its city theme's (`chalk`, `cone`, `grid`, `bone`, `giant`, `stilt`, `caps`, `cliff`, `hulks`); its name and
+home ground are the theme's, and the test holds them so.
+
+## Gotchas
+
+- **A city's id written outside the catalog and that city's own kit is a warning** (`tools/work/rules/cityids.mjs`, in the
+  lint): compared, switched on, used as a key or as a call's lone argument, or named by a `const string` (and that name
+  then checked). 52 at C102, in 18 files (`CityThemes`, `CityOpen`, `YardOffers`, the city's fronts, furniture and
+  ground, the hinterland's layers ...). C103 takes the checks out and turns the rule's `Fails` on. A const whose name ends
+  in `Biome` is a biome's id, not a city's (`WorldSites.GiantBiome`).
+- **A new kind** is a line in `CityKinds.All` and the parts it names; the test fails until every id is found.
+- **Doc:** the study `docs/design/studies/city-kind/README.md`; `docs/design/MODULES.md`.

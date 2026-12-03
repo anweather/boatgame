@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TestModule>citykind</TestModule>
+  </PropertyGroup>
+  <Import Project="../Tests.props" />
+  <ItemGroup>
+    <BoatModule Include="citykind;citykindfaces;world;islandmaker;talk;goals" />
+    <BoatModule Include="landplan" Why="islandmaker's Growth.cs uses ForestTrees.cs" />
+  </ItemGroup>
+</Project>

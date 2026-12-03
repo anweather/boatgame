@@ -64,6 +64,8 @@ Since R24 nothing of ours is left in `Assembly-CSharp` or `Assembly-CSharp-Edito
 | `Boat.LandPlan` | `Scripts/LandPlan/` | the islands' plan: where the islands, their paths, rocks, trees and plants are, the ground's layers, the palms as numbers, where the ground is sand or grass (`LandLook`), the weather's drift (`WeatherSteering`), the home lane | World | R18 (10 files in: 8 from `Sea/`, `GroundLayers` and `PalmPlan` from `Look/`; `LandLook` out of `FootprintBook.cs`, `WeatherCells.Steering`'s sum as `WeatherSteering`) |
 | `Boat.Talk` | `Scripts/Talk/` | people who speak, their days | World, Goals | R17 |
 | `Boat.IslandMaker` | `Scripts/IslandMaker/` | the island maker | World | T111 |
+| `Boat.CityKindFaces` | `Scripts/CityKinds/Faces/` | a city kind's words: the record naming its seven parts by id (`CityKind`) | World | C102 |
+| `Boat.CityKinds` | `Scripts/CityKinds/` | the catalog of city kinds: the nine records and the joins to where each part lives; the one place a city's id is written beside its own kit (the lint's city id rule) | World, CityKindFaces, IslandMaker, Talk, Goals | C102 |
 | `Boat.Chart` | `Scripts/Chart/` | the crew's chart | World, LandPlan, Goals | R18 |
 | `Boat.Air` | `Scripts/Air/` | the air's sums: the air between, the far haze's ring, the atmosphere's tables, the clouds' shadows as the shaders read them | World, LandPlan | R19 (6 files from `Sea/`) |
 | `Boat.Far` | `Scripts/Far/` | the far view: the world's shape and bend, the far islands' shapes, the air written each frame; its faces (`FarFaces`: the islands' seed and which are shown near, filled by the game; the water over the eye, handed in by the sea) | World, LandPlan, Air | R19 (10 files from `Sea/`; `PalmGroves` moved down to the islands' plan) |

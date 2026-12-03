@@ -60,6 +60,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Measure/PassageHelmTests.cs" Project="measure" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/IslandMakerTests.cs" Project="islandmaker" />
     <BoatTest Include="$(Game)IslandMaker/Tests/MadeIslandStepsCostTests.cs" Project="islandmaker" />
+    <BoatTest Include="$(Game)CityKinds/Tests/CityKindsTests.cs" Project="citykind" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/MadeIslandsSwitchTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/NatureTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/ShipAccessTests.cs" Project="islandmaker" />

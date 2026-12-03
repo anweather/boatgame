@@ -19,6 +19,10 @@
 #   chart    the crew's chart (H10): what the crew has found and how well, its span redrawn smaller as the known world grows, drawn on bark cloth
 #   city     a great city in play (C38): its ground, streets and quay drawn from its plan, and its own scene
 #   islandmaker the island maker (D26): biomes, recipes, an island's shape from its recipe, the landing check; the islands it makes handed to the islands' plan (K02)
+#   citykindfaces the city kind's words (the study docs/design/studies/city-kind/): the record naming a great city's seven parts by
+#            their ids, above the world and below every part, so the parts can share it without knowing each other
+#   citykind the catalog of city kinds (C102): the nine records, the one place a city's id is written beside its own kit, and
+#            the joins from each part's id to where that part lives
 #   landplan the islands' plan: where the islands, their paths, rocks, trees and plants are, as plain sums of the seed
 #            (the land's face: what the sea, the sky, the far field and the shapes may know of the land)
 #   save     the saved game as plain values and its stores, the loose things' and the flax's records in it
@@ -51,7 +55,9 @@ module patches  uses world
 module goals    uses world
 module games    uses world
 module talk     uses world goals
+module citykindfaces uses world
 module islandmaker uses world landplan
+module citykind uses world citykindfaces islandmaker talk goals
 module chart    uses world landplan goals
 module save     uses world
 module air      uses world landplan
@@ -80,6 +86,7 @@ module tests    uses *
 # tools/work/rules/assemblies.mjs holds its .asmdef to the row (no reference beyond it, no package, Boat.Analyzers listed) and
 # every file of it in its folder. node tools/work/modules.mjs --assemblies reports them.
 assembly Boat.World       Scripts/World/        world
+assembly Boat.CityKindFaces Scripts/CityKinds/Faces/ citykindfaces
 assembly Boat.Chemistry   -                     chemistry
 assembly Boat.Strike      Scripts/Strike/       strike
 assembly Boat.Games       Scripts/Games/        games
@@ -89,6 +96,7 @@ assembly Boat.Save        Scripts/Save/         save
 assembly Boat.LandPlan    Scripts/LandPlan/     landplan
 assembly Boat.Talk        Scripts/Talk/         talk
 assembly Boat.IslandMaker Scripts/IslandMaker/  islandmaker
+assembly Boat.CityKinds  Scripts/CityKinds/    citykind
 assembly Boat.Chart       Scripts/Chart/        chart
 assembly Boat.Air        Scripts/Air/          air
 assembly Boat.Far        Scripts/Far/          far
@@ -138,6 +146,7 @@ assembly Boat.Menu.Tests       Scripts/Menu/Tests/ +Boat.World +Boat.BoatPlan +B
 assembly Boat.Meteor.Tests     Scripts/Meteor/Tests/ +Boat.World +Boat.LandPlan +Boat.BoatPlan +Boat.Meteor +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.Net.Tests        Scripts/Net/Tests/ +Boat.World +Boat.Sound +Boat.Net +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.Measure.Tests    Scripts/Measure/Tests/ +Boat.World +Boat.Sky +Boat.Measure +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
+assembly Boat.CityKinds.Tests  Scripts/CityKinds/Tests/ +Boat.World +Boat.Goals +Boat.Talk +Boat.IslandMaker +Boat.CityKindFaces +Boat.CityKinds +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 place Scripts/MadeIslands/  Boat.MadeIslands
 place Scripts/Net/Runs/      Boat.NetRuns
 place Scripts/City/Look/    Boat.CityLook
@@ -176,6 +185,8 @@ place Scripts/Menu/Tests/ Boat.Menu.Tests
 place Scripts/Meteor/Tests/ Boat.Meteor.Tests
 place Scripts/Net/Tests/ Boat.Net.Tests
 place Scripts/Measure/Tests/ Boat.Measure.Tests
+place Scripts/CityKinds/Faces/ Boat.CityKindFaces
+place Scripts/CityKinds/Tests/ Boat.CityKinds.Tests
 
 Editor/                            editor
 Editor/Tests/                      tests
@@ -202,6 +213,7 @@ Scripts/Menu/Tests/                tests
 Scripts/Meteor/Tests/              tests
 Scripts/Net/Tests/                 tests
 Scripts/Measure/Tests/             tests
+Scripts/CityKinds/Tests/           tests
 Shaders/                           sea
 
 Scripts/Boats/                     boats
@@ -213,6 +225,8 @@ Scripts/Talk/                      talk
 Scripts/Strike/                    strike
 Scripts/Meteor/                    meteor
 Scripts/IslandMaker/               islandmaker
+Scripts/CityKinds/                 citykind
+Scripts/CityKinds/Faces/           citykindfaces
 Scripts/LandPlan/                  landplan
 Scripts/BoatPlan/                  boatplan
 Scripts/MadeIslands/               islandmaker

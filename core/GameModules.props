@@ -119,6 +119,7 @@
     <GameModuleFile Include="$(Game)Talk/TownGround.cs"                                  Module="talk" />
     <GameModuleFile Include="$(Game)Talk/TownRoutes.cs"                                  Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Townsfolk.cs"                                   Module="talk" />
+    <GameModuleFile Include="$(Game)CityKinds/Faces/CityKind.cs"                         Module="citykindfaces" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/IslandsKeptInTheCore.cs"   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Biome.cs"                                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/BiomeChoice.cs"                          Module="islandmaker" />
@@ -210,6 +211,7 @@
     <GameModuleFile Include="$(Game)MadeIslands/Growth.cs"                               Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/MadeIslands.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/NearestCity.cs"                          Module="islandmaker" />
+    <GameModuleFile Include="$(Game)CityKinds/CityKinds.cs"                              Module="citykind" />
     <GameModuleFile Include="$(Game)Chart/Chart.cs"                                      Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartDrawing.cs"                               Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartNames.cs"                                 Module="chart" />

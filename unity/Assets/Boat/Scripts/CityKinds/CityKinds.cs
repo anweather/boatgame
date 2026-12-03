@@ -1,0 +1,43 @@
+// The catalog of city kinds (the user, 2026-12-03, "A city kind composes seven parts"; docs/design/studies/city-kind/, round 1): the nine kinds' records, the one place a city's id is written beside its own kit, and the joins from each part's id to where that part lives today: the plan's shape (CityLayout) and its numbers in the city theme, the kit (KitBuildings), the ground as the theme's terraces and levelling, the hinterland's shares (Hinterland.Kinds), the people's day (CityDays), the one night every city has so far (CityWindows) and the voice (CityVoices).
+using System.Globalization;
+
+public static class CityKinds
+{
+    public const string WarmWindows = "warm-windows", Level = "level", AsItLies = "as-it-lies", Uncut = "uncut", Afloat = "afloat", Terraces = "terraces-";
+
+    public static readonly CityKind[] All =
+    {
+        new CityKind("chalk", "the chalk city", "downs", plan: nameof(CityLayout.StreetAndPlots), kit: "chalk", ground: Level, hinterland: "chalk", people: "chalk", night: WarmWindows, voice: "chalk"),
+        new CityKind("cone", "the terraced cone", "cone", plan: nameof(CityLayout.ContourTerraces), kit: "cone", ground: Terraces + "4.5m", hinterland: "cone", people: "cone", night: WarmWindows, voice: "cone"),
+        new CityKind("grid", "the white grid", "salt", plan: nameof(CityLayout.DikesAndPans), kit: "salt", ground: Level, hinterland: "grid", people: "salt", night: WarmWindows, voice: "salt"),
+        new CityKind("bone", "the bone city", "whalefall", plan: nameof(CityLayout.SpineAndRibs), kit: "bone", ground: Terraces + "3m", hinterland: "bone", people: "bone", night: WarmWindows, voice: "bone"),
+        new CityKind("giant", "the city on the giant's back", "giant", plan: nameof(CityLayout.Girths), kit: "giant", ground: Uncut, hinterland: "giant", people: "giant", night: WarmWindows, voice: "giant"),
+        new CityKind("stilt", "the stilt city", "mangrove", plan: nameof(CityLayout.StiltRings), kit: "stilt", ground: AsItLies, hinterland: "stilt", people: "stilt", night: WarmWindows, voice: "stilt"),
+        new CityKind("caps", "the town in the caps", "fungus", plan: nameof(CityLayout.CapsAndBridges), kit: "cap", ground: AsItLies, hinterland: "caps", people: "cap", night: WarmWindows, voice: "cap"),
+        new CityKind("cliff", "the cliff city of the birds", "birdmount", plan: nameof(CityLayout.CliffGalleries), kit: "rookery", ground: Terraces + "6m", hinterland: "cliff", people: "rookery", night: WarmWindows, voice: "rookery"),
+        new CityKind("hulks", "the city of lashed hulks", null, plan: nameof(CityLayout.Hulks), kit: "hulks", ground: Afloat, hinterland: "hulks", people: "hulks", night: WarmWindows, voice: "hulks"),
+    };
+
+    public static CityKind Find(string id) => System.Array.Find(All, k => k.id == id);
+
+    public static CityTheme Theme(CityKind kind) => System.Array.Find(CityThemes.All, t => t.id == kind.id);
+
+    public static CityLayout? Plan(CityKind kind) => System.Enum.TryParse<CityLayout>(kind.plan, out var layout) ? layout : null;
+
+    public static KitCity Kit(CityKind kind) => System.Array.Find(KitBuildings.All, c => c.id == kind.kit);
+
+    public static string GroundOf(CityTheme theme) =>
+        theme.afloat ? Afloat
+        : theme.uncut ? Uncut
+        : !theme.levels ? AsItLies
+        : theme.terrace > 0f ? Terraces + theme.terrace.ToString("0.##", CultureInfo.InvariantCulture) + "m"
+        : Level;
+
+    public static HinterlandShares Hinterland(CityKind kind) => System.Array.Find(global::Hinterland.Kinds, s => s.kind == kind.hinterland);
+
+    public static CityDay People(CityKind kind) => System.Array.Find(CityDays.All, d => d.id == kind.people);
+
+    public static bool Night(CityKind kind) => kind.night == WarmWindows;
+
+    public static CityVoice Voice(CityKind kind) => System.Array.Find(CityVoices.All, v => v.id == kind.voice);
+}

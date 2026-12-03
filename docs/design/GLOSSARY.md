@@ -56,6 +56,12 @@ and the sailing word follows once in brackets.
   biomes and landforms it fits and the thing done only there. Nine in all, five drawn a world; the giant's always on the
   giant, the hulks' wherever the ground fits it.
 
+**City kind**
+: The whole recipe of one kind of great city (C102, `CityKind`, the catalog `CityKinds`; the study
+  `docs/design/studies/city-kind/`): one short record naming its seven parts by their ids, its plan, kit, ground,
+  hinterland, people, night and voice, each part's data in its own module. Two kinds may share a plan or a ground, nothing
+  else. A kind's id is its city theme's.
+
 **City compendium**
 : The one place a great city is described (C34, `docs/design/cities/`): a folder a city theme with its region,
   materials, architecture, furniture, plan, people, goods, voice and open questions. Written first; the code follows it.

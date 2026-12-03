@@ -12,6 +12,7 @@ import { reachFindings } from './rules/modules.mjs';
 import { sealedFindings, cutFindings } from './rules/assemblies.mjs';
 import { folderFindings } from './rules/modulefolders.mjs';
 import { handedFindings } from './rules/handed.mjs';
+import { cityIdFindings, CatalogFile, Fails as cityIdsFail } from './rules/cityids.mjs';
 import { check as chemistryFindings, piece as chemistryPiece } from '../make/chemistry.mjs';
 
 export { blanked };
@@ -40,6 +41,9 @@ Rules:
                the component, and it leaves every other field empty (B209); set it in Awake or OnEnable
   handed       Sea.Instance and Sky.Instance named only in their roots, Scripts/Sea/SeaInScene.cs and Scripts/Sky/SkyInScene.cs,
                which hand them to what uses them (tools/work/rules/handed.mjs, R27); an error on any line, old or new
+  city id      a great city's id (a city kind's, or its kit's, hinterland's, people's or voice's, read from the catalog
+               Scripts/CityKinds/CityKinds.cs) compared, switched on, used as a key or a lone argument, or named by a const,
+               only in the catalog and the city's own kit (tools/work/rules/cityids.mjs, C102): a warning until C103
   module       a reference from one module to another that tools/work/modules.txt does not allow (R01, D22) and that is not
                among the old ones in tools/work/modules-known.txt, or an old one used more times than its line there holds (R20):
                an error wherever it is; one used fewer times is a note; the old ones' count is printed
@@ -281,6 +285,15 @@ function main() {
   const handed = handedFindings([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/')));
   errors.push(...handed.errors);
   console.log(`the sea and the sky handed (tools/work/rules/handed.mjs, R27): Sea.Instance and Sky.Instance ${handed.inRoots} times in their roots, ${handed.errors.length} outside`);
+  const cityIds = cityIdFindings([...texts], texts.get(CatalogFile) ?? '');
+  errors.push(...cityIds.errors);
+  if (everyWarning) for (const w of cityIds.warnings) console.log('warning: ' + w);
+  else {
+    const byFile = new Map();
+    for (const f of cityIds.findings) byFile.set(f.path, (byFile.get(f.path) ?? 0) + 1);
+    if (!cityIdsFail) for (const [path, n] of [...byFile].sort((x, y) => y[1] - x[1])) console.log(`warning: ${path}: ${n} check(s) by a city's id`);
+  }
+  console.log(`a city's id in code (tools/work/rules/cityids.mjs, C102): ${cityIds.kinds} kinds in the catalog, ${cityIds.findings.length} checks by a city's id outside it and the city's own kit, ${cityIdsFail ? 'errors' : 'warnings until C103'}`);
   const vendored = chemistryFindings(root);
   errors.push(...vendored);
   console.log(`the chemistry piece (${chemistryPiece}): ${vendored.length ? `${vendored.length} problems` : 'as synced'}`);
