@@ -11,7 +11,7 @@ const [first, second] = retiredBranches;
 
 test('a retired line named in a tool, a skill or a doc fails; in the rulings or a study it passes', () => {
   const r = retiredFindings([
-    ['tools/check/x.mjs', `const base = 'origin/${first}';`],
+    ['tools/check/picked.mjs', `const base = 'origin/${first}';`],
     ['.claude/skills/batch-merge/SKILL.md', `merge into ${second}-2026-11-29`],
     ['docs/work/RULINGS.md', `made from ${second}-2026-11-29 with ${first} merged in`],
     ['docs/design/studies/C50/README.md', `on ${first}`],
