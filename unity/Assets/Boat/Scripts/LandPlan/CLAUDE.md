@@ -27,6 +27,13 @@ the land. It references only `Boat.World` (and `Boat.Analyzers`); the core compi
   counts; `MadeIslands.Stop(world)`. Two worlds side by side give the same islands apart (`core/Tests.Landplan/IslandWorldTests`),
   and `IslandSeedsTests` holds seeds 1 to 20 to a kept fingerprint each (the plan's islands, home's and the wreck cay's
   ground, rocks and plants, the island maker's layout, the made islands near home), seed 1 in the plain set, all 20 long.
+- **R30's numbers** (a 4-core cloud machine, 2026-12-03): the state the module held in statics went from 16 (`IslandPlan`'s
+  source, alone, focus, focus seed, two counters, three caches and their lock; `InlandPlants`' stands; three hidden
+  switches; `HomeLane`'s two) to 3 (`IslandWorld`'s current, `HomeLane`'s two). Seeds 1 to 20 gave the fingerprints taken
+  on the old code. Island making's cost, two runs each before and after: home's ground 190, 197 and 190, 193 ms; the
+  forest island's 34, 44 and 34, 35; the slowest beach plants 84, 87 and 84, 86; inland 37, 35 and 35, 36; seed 1's trees
+  113, 118 and 114, 119 (2.92 and 2.95, 2.83 times the reference loop); `IslandPlan.Near` 3 km round home 1.39 to 1.46 us
+  a call and 1.34.
 - **Still static:** `HomeLane`'s found lanes and finder (registered as the game loads), and the read-only tables
   (`HillPath.Grades` and the like, `IslandPlan.LogAngles`).
 - `GroundLayers`, `PalmPlan`, `LandLook`: the ground's layers, a palm, and where the ground is sand, grass or bare, as
