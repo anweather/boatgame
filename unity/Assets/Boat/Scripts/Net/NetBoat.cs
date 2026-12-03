@@ -9,20 +9,20 @@ using UnityEngine;
 [RequireComponent(typeof(Boat))]
 public class NetBoat : NetworkBehaviour, ISharedBoat
 {
-    readonly NetworkVariable<Vector4> rig = new();   // sheet, set, boom, rudder
-    readonly NetworkVariable<Vector4> hull = new();  // oars port and starboard, water in it, throttle
+    readonly NetworkVariable<Vector4> rig = new();
+    readonly NetworkVariable<Vector4> hull = new();
     readonly NetworkVariable<bool> mastBroken = new();
     readonly NetworkVariable<int> cloth = new();
-    readonly NetworkVariable<bool> stowed = new();   // not in the world yet (a raft not yet built)
+    readonly NetworkVariable<bool> stowed = new();
     readonly NetworkVariable<bool> spare = new(true);
     readonly NetworkVariable<bool> pegged = new();
     readonly NetworkVariable<int> orders = new(-1);
-    readonly NetworkVariable<Vector4> anchor = new(); // the stone's place, and the line out (negative: it hangs, not on the bed)
+    readonly NetworkVariable<Vector4> anchor = new();
     readonly NetworkVariable<Vector4> cone = new();
     readonly NetworkVariable<Vector3> rig2 = new(), rig3 = new();
     readonly NetworkVariable<ulong> lashedTo = new();
     readonly NetworkVariable<int> lashedBeams = new();
-    readonly NetworkVariable<Vector2> moor = new(new Vector2(-1f, 0f)); // the post its painter is on (-1: none), and the line's length
+    readonly NetworkVariable<Vector2> moor = new(new Vector2(-1f, 0f));
 
     Boat boat;
     readonly float[] sentSheet = { float.NaN, float.NaN, float.NaN }, sentSet = { float.NaN, float.NaN, float.NaN };
@@ -33,7 +33,6 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
 
     public override void OnNetworkSpawn()
     {
-        // Only the host's copy feels the water.
         Boat.remote = !IsServer;
     }
 
@@ -47,8 +46,6 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
         using var cost = Cost.Of("NetBoat.Update");
         if (!IsSpawned)
         {
-            // No session (playing alone, or after leaving one): the boat is this machine's own to run.
-            // (Netcode's rigidbody holds a body still until it is spawned.)
             if (Boat.Body != null && Boat.Body.isKinematic && !Boat.Stowed && !Boat.Afloat.Resting) Boat.Body.isKinematic = false;
             return;
         }
@@ -87,8 +84,6 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
             if (lashedBeams.Value != beams) lashedBeams.Value = beams;
             return;
         }
-        // A copy: shown as the host has it. But the sheet and the halyard in this machine's own hands are
-        // this machine's to work: what they are set to goes to the host.
         var mine = Sailor.Mine;
         for (int m = 0; m < Mathf.Min(3, b.MastCount); m++)
         {
@@ -153,7 +148,6 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
         Debug.Log($"NET LASH player {from.Receive.SenderClientId} {(done ? "lashed" : "could not lash")} the {Boat.design.name} and the {mate.design.name}: {said}");
     }
 
-    /// <summary>A crew member makes the boat fast to a post (its number), or casts it off (-1).</summary>
     public void AskMoor(int post, float length) => MoorRpc(post, length);
 
     [Rpc(SendTo.Server)]
@@ -163,7 +157,6 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
         Debug.Log(post >= 0 ? $"NET MOOR made fast to post {post} on {length:0.0} m" : "NET MOOR cast off");
     }
 
-    /// <summary>The host puts the boat somewhere else at once (a jump ahead): the copies jump too, and don't slide there.</summary>
     public void Jump(Vector3 to, Quaternion turned)
     {
         if (IsSpawned && IsServer && TryGetComponent(out Unity.Netcode.Components.NetworkTransform moved)) moved.Teleport(to, turned, transform.localScale);

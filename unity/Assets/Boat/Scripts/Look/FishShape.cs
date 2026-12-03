@@ -23,7 +23,6 @@ public static class FishShape
 
         bool shark = kind == FishKind.Shark, reef = kind == FishKind.Reef;
         float deep = reef ? 0.2f : shark ? 0.09f : 0.11f, wide = shark ? 0.08f : 0.045f;
-        // The body: two rings between the nose and the root of the tail.
         var nose = new Vector3(0f, 0f, 0.5f);
         var root = new Vector3(0f, 0f, -0.3f);
         Vector3[] Ring(float z, float scale) => new[]
@@ -40,11 +39,9 @@ public static class FishShape
             Tri(fore[i], aft[j], aft[i]);
             Tri(root, aft[i], aft[j]);
         }
-        // The tail: a forked fin, upright.
         float fin = shark ? 0.2f : 0.16f;
         Tri(root, new Vector3(0f, fin, -0.5f), new Vector3(0f, 0f, -0.4f));
         Tri(root, new Vector3(0f, 0f, -0.4f), new Vector3(0f, -fin * (shark ? 0.6f : 1f), -0.5f));
-        // The fin on its back.
         float back = shark ? 0.2f : 0.07f;
         Tri(new Vector3(0f, deep * 0.95f, 0.16f), new Vector3(0f, deep + back, -0.02f), new Vector3(0f, deep * 0.8f, -0.1f));
 

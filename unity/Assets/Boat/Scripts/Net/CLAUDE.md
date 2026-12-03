@@ -258,3 +258,29 @@ stops only this clone's build, by its path, never another clone's.
   mouse).
 - `tools/measure/weather/pace.mjs net`: two players at the host's pace
   (`weather-and-storms.md`).
+
+## What each networked value holds
+
+- `NetBoat`: `rig` the sheet, set, boom and rudder; `hull` the oars port and starboard, the water in it and the
+  throttle; `stowed` not in the world yet (a raft not yet built); `anchor` the stone's place and the line out
+  (negative: it hangs, not on the bed); `moor` the post its painter is on (-1 none) and the line's length. Only the
+  host's copy feels the water; a copy is shown as the host has it, but the sheet and halyard in this machine's own
+  hands are this machine's to work, sent to the host. With no session (alone, or after leaving one) the boat is this
+  machine's own to run. `AskMoor(post, length)` (-1 casts off) is a crew member's ask of the host; `Jump` moves the
+  copies at once, not by a slide.
+- `NetSailor`: `place` on its boat's deck, or in the world; `look` the yaw from the boat's heading, the pitch, how far
+  under water, and `w` 1 swimming, 2 hanging on to a boat's side (its place then a place on that boat, carried with
+  it), 3 on a dive; `work` steer, throttle, oar port, oar starboard; `hands` what each hand holds (the boat's handle,
+  +1), the tiller, bailing; the carried thing 0 nothing, 1 a log, 2 a mast (`Land/Castaway`); `signIn` its Unity
+  sign-in id, its Vivox id too: how a voice finds its body. Another machine's player is smoothed in its boat's own
+  space aboard, so the boat's motion needs no smoothing. One who joins comes aboard the host's boat a step along the
+  deck from the tiller (each after the first a step further); wrecked together, beside the others on the beach.
+- `NetWorld`: `wind` its strength and the way it blows (x, z); `raftParts` the raft being built: logs laid, 256 its
+  mast, 512 that it is this game's start, and from 1024 up how many times the host has jumped ahead; `seaByHand` with
+  the wind by hand, its gusts, the swell's height and length, and 1 for the storm forced overhead; `breezeUntil` the
+  first breeze (`Castaway.BreezeUntil`, B35). A crew member's machine follows the host's time and weather and never
+  hurries time itself.
+- `NetSession` signs in to Unity's services without an account, a new profile each run, so two copies on one machine
+  are two players. A voice whose speaker has no sailor here (yet, or any more) plays plainly in the channel's mix.
+- `NetBuildTest`: the race for part 2 starts, once both have laid theirs, at the next whole ten seconds of the shared
+  clock five or more away, the same moment on both machines.

@@ -6,51 +6,25 @@ public struct BirdAt
 {
     public Vector3 at;
     public BirdDoing doing;
-    /// <summary>Whether it sits (on its roost or its nest) and whether it is in the plunge of a dive.</summary>
     public bool perched, diving;
 }
 
-// A colony: the birds of one kind that roost on one island (D14). It answers, for any bird of it, at any
-// hour of the day and moment of the shared clock: where should this bird be, and what is it doing?
-// The answer is plain arithmetic from the seed (D2): every player sees the same birds doing the same
-// things, the same every day at that hour, whenever they arrive. The scene's birds (Birds.cs) fly
-// after these places, flocking as they go.
-//
-// What a bird does comes from what it needs:
-//   - rest: by night it is on its roost. Each bird leaves a little after dawn and is home a little
-//     before dusk, so they stream out from the land in the morning and back toward it in the evening:
-//     the oldest sign of land there is;
-//   - safety: a storm over its island keeps it ashore;
-//   - food: by day it flies to where the fish are (a place the seed fixes for the day, no further
-//     from home than its kind will go), and wheels and dives there until it is full;
-//   - young: a kind with young to feed then carries its catch home, stays a while at the nest, and
-//     goes out again: all day, a thin line of birds each way between the land and the fishing;
-//   - a pirate needs other birds' fish: it soars over the nearest fishing in its reach to rob them,
-//     and with none in reach it has no reason to leave home, so it idles there.
 public sealed class Colony
 {
     public static float Hour => Pace.HourSeconds;
 
     public static float Day => Hour * 24f;
 
-    /// <summary>Whether the hour of the day is set by hand and stands still while the clock runs (so it is
-    /// until the day runs by the clock: the night sky has to come first). It changes only how the morning
-    /// and evening streams are kept flowing.</summary>
     public static bool hourStandsStill = true;
 
     public BirdKind kind;
     public IslandPlan island;
     public int seed, count;
-    /// <summary>The middle of its roost (world; y is the ground's height).</summary>
     public Vector3 roost;
-    /// <summary>The colony that hunts this one at its roost, if its island has one; and for a hunter, the colony it hunts.</summary>
     public Colony hunter, quarry;
 
-    /// <summary>The colonies of an island: which kinds roost on it goes by what the island is.</summary>
     public static void Of(IslandPlan island, List<Colony> into)
     {
-        // Kept once worked out (finding a roost walks the island's ground: asked for every island in
-        // reach every two seconds, it was an 85 ms hitch). An island's colonies never change.
         var key = (island.seed, island.centre.x, island.centre.y);
         List<Colony> made;
         lock (known)
@@ -92,7 +66,6 @@ public sealed class Colony
         {
             bool lives = island.kind switch
             {
-                // (A hawk needs high ground and birds enough to live on: high islands only.)
                 IslandKind.High => kind != BirdKind.Booby,
                 IslandKind.Atoll => !kind.hunter,
                 IslandKind.Cay => kind == BirdKind.Booby || (kind == BirdKind.Tern && island.palms > 0f),
@@ -107,8 +80,6 @@ public sealed class Colony
             if (island.kind == IslandKind.Tall) c.count *= CliffColony;
             if (c.FindRoost()) into.Add(c);
         }
-        // Who hunts whom on this island: the hunter knows where its quarry roosts, and the quarry knows
-        // its hunter (it is the hunter's stoops that send them up off the roost).
         Colony hunter = null, quarry = null;
         foreach (var c in into)
         {
@@ -124,7 +95,6 @@ public sealed class Colony
         }
     }
 
-    /// <summary>The colonies whose birds can come within a range of a place.</summary>
     public static void Near(int worldSeed, Vector2 xz, float range, List<Colony> into, List<IslandPlan> islands)
     {
         into.Clear();
@@ -159,8 +129,6 @@ public sealed class Colony
         return best;
     }
 
-    // A place on the island to roost: among the trees (gentle ground behind a beach) or on open ground
-    // or rock. Looked for outward from the middle in a fixed spiral.
     bool FindRoost()
     {
         float reach = island.radius > 0f ? island.radius * 1.3f * island.stretch : island.reefAt * 1.3f * island.stretch;
@@ -173,7 +141,6 @@ public sealed class Colony
             float h = island.Shape(xz, out _, out float rock, out float ashore);
             if (kind.hunter)
             {
-                // A hunter roosts on the highest ground there is: it sees everything from there.
                 if (ashore > 4f && h > roost.y)
                 {
                     roost = new Vector3(xz.x, h, xz.y);

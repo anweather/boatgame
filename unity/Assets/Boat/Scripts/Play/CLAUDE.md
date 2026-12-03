@@ -302,6 +302,12 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   canoe, and films each hold from one's own eyes and from beside; `make/net.mjs <folder> 120 local hands` with two
   players (the host watches the joiner work each hold and pictures it). Not yet: the hands ashore on the loom,
   the canoe yard, a raft frame's log places and the mast's lashings (B208's spec lists them).
+- **Laying the body each frame:** whoever owns a `RobotBody` calls `Pose` from its own `LateUpdate`, after the
+  figure's motion has been worked out; the crouch, the hands and the swimming stroke are laid over that motion. One's own
+  head is shrunk away in first person (its shadow with it) and one's own hat rides on the chest's bone as a shadow only.
+  `ViewParts` fills two arrays six long (both shoulders, both upper arms at their middles, the chest, the neck, with how
+  thick each is) and says how many it filled. The figure's foot events do nothing yet. `Arms` (the plain limbs) are laid
+  in the world, not under the boat.
 - **Never inside the boat (B241, the user: "you end up in the middle of the mast"):** the feet keep `MastRoom` (0.5 m)
   from the mast, walking or holding (`BoatRig.AwayFromMast`), and holding a fixed thing they keep `CrossBeamRoom`
   (0.3 m; seated `CrossBeamRoomSeated`, 0.5 m) from a raft's cross beams, on the grips' side (`BoatLook.AwayFromCrossBeams`), and the body's sway with the oars' handles through a stroke (`SailorHands.Swayed`) stops at that same room, so seated at the oars the hips never lean back into the cross beam behind, and seated aboard the drawn body never sinks below the deck while the eyes are steadied (`RobotBody.KeepOnDeck`, B258); the raft's oars and its rowing place sit in her middle with her mast stepped `BoatDesign.Raft`'s `mastForward` (1.4 m) forward of them (B322; before, the mast stood 0.3 m forward of the middle and the oars `RowedAftOfMast`, 0.8 m, aft of it), so the rower is clear of it (the oars' push is amidships, `Oars.forward`). The figure's hips
@@ -374,10 +380,23 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   <folder>]` flies the village to the forest island with a gamepad and back with a keyboard, both made by the Input
   System; `make/net.mjs <folder> 50 local fly` has the joiner fly, seen by the host, and drop into the sea.
 - F10 saves a playtest note (`CLAUDE.md`).
+- **The menu's keys:** a held up or down moves once at the press, again after 0.4 s, then every 0.12 s, in real time
+  (alone, the world's time stands still while the menu is open). With a pad in hand the chosen item has a small ring
+  beside it and no cursor. The join code's wheel (`CodeLetters`, `CodeLength`): the stick points at a letter, straight
+  up the first and round with the clock; a keyboard types; the mouse points at a letter or the middle; with the code
+  whole and nothing pointed at, a press joins by it.
+- **The marks' textures** (`Marks`) are 64 by 64 and kept readable (`Apply(false, false)`): `MarksTests` counts what
+  is drawn. Each mark's strokes are laid in a square from -1 to 1 (the ring's inside is about 0.74 out).
 
 ### For tests and tools
 
 - `Helm` (F1): the test's own helm keys and camera.
+  Its keys: the wind keys take the wind from the weather, backslash gives it back; 9 and 0 the hour half an hour
+  earlier or later. A boat on autopilot (a probe's or a test's) is left to it.
+- `Sailor`'s test calls (no keys to press): over the starboard side stepping or diving, hold of the nearest boat's
+  side from the water with one hand or both and hauling, the eyes and a hand on a place. The ground under a place is
+  looked for from over the head (so a step up is found), and from the eyes under water (so under a roof of rock it
+  is the floor, not the roof).
 - `Autopilot` and `PolarProbe` (`../Boats/CLAUDE.md`).
 - `Probe`: the scripted run's measurer, its helmsman and its own test scenes
   (`../../../../../tools/CLAUDE.md`). `TourRunner` runs the scripted run in a build.
@@ -428,6 +447,11 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
 
 - `save.json`, from the menu's save and load; written on quitting; a backup
   kept. It holds the anchor and the crew's places among the rest.
+- Leaving the game, however it is left, writes a save only once one has been made or loaded this run
+  (`PauseMenu.keeping`; alone or the host): a first-time player who quits in the first minute gets no save they never
+  asked for. Load asks once: a second press within three seconds loads. A game saved from the wrecked beginning, loaded
+  into one that began aboard, is put wrecked first. The crew are told where to be after their machines have followed
+  the raft's jump; one not in the save stays where the jump put them.
 - **A friend's world is never saved over your own (B333):** once this machine has been crew in a session
   (`PauseMenu.FriendsWorld`), the menu's Save, its Quit and leaving the game write nothing, even after the host has
   gone; Save says "Not saved: this world is your friend's. Your own save is kept as it was." Loading your own save

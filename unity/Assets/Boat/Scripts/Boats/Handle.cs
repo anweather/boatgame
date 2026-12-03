@@ -15,7 +15,6 @@ public class Handle : MonoBehaviour
     [Tooltip("For an oar: a canoe's paddle, held in the hand over the side.")]
     public bool paddle;
 
-    /// <summary>Who holds it now, if anyone.</summary>
     ICrew heldBy;
 
     public ICrew HeldBy
@@ -24,7 +23,6 @@ public class Handle : MonoBehaviour
         set => heldBy = value;
     }
 
-    /// <summary>Where it rests on the boat (local), for a carried thing put down.</summary>
     public Vector3 Rest { get; set; }
 
     public Boat Boat { get; set; }
@@ -71,7 +69,6 @@ public class Handle : MonoBehaviour
         _ => Wheel ? "wheel" : "tiller",
     };
 
-    /// <summary>What the controls do while it's held.</summary>
     public string Use => grip switch
     {
         Grip.Tiller when Wheel => "A/D steer (the wheel stays where you leave it), hold W for more sail / S for less, all the way back furls her; the oars are at her oar place; let go and her crew hold her course",

@@ -80,7 +80,11 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   buffer, `GroundStep.Packed`, `PackedLooks`) and its bounds, so `GroundStep.Raise` on the main thread is one copy into
   the mesh (`SetVertexBufferData`, no bounds worked out there); the mesh is the same as before, vertex for vertex.
 - `Land.shader`: the ground coloured by height and slope: sand, grass, rock,
-  reef.
+  reef. Its patterns and noise are read at the place on the island from its middle (`local`), not the world's, so
+  they keep their precision far out at sea. It has a depth pass because the sea reads the camera's depth to see the
+  bed through the water: the ground must be in it.
+- `Islands.Look(atOnce)`: `atOnce` waits for the building's work, for use out of Play mode, where nothing ticks to
+  pick it up later. `Islands.HeightAt` gives the deep sea's floor off every island.
 - **The forest island (B147; GLOSSARY: forest island).** `IslandPlan.Forest(seed)`, one plan a seed, kept (as
   `Wreck`): kind `IslandKind.Tall`, its ground made by `TallLand` (the same file), which `Shape` hands it to; no flax
   (`Flax.Grows` wants `High`), no palms, no reef, no land or sea breeze yet (`LandAndSeaBreeze.Share` gives a new kind
@@ -605,8 +609,10 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   `dockLength`);
 - the fire and the dock's torches are lit from dusk to dawn by the shared
   hour (the torches are loose things a hand takes, with four spares on a rack
-  by the fire: B83, `Assets/Boat/Scripts/Land/CLAUDE.md`); the fire's smoke stands some 100 m over it day and night and leans with
-  the wind, seen from about a kilometre (`Smoke.shader`); the fires show on the
+  by the fire: B83, `Assets/Boat/Scripts/Land/CLAUDE.md`); the fire's smoke stands some 140 m over it day and night (prewarmed, so it is there from the first moment)
+  and leans with the wind, more the higher it has risen, hazed half as much as the land so it is seen over the haze
+  from about two kilometres (`Smoke.shader`, B22, D16); the fire's glow by night is as big to the eye from two
+  kilometres as from two hundred metres, and its flicker the same on every machine; the fires show on the
   water (`Sea.shader`'s `_FireAt`);
 - the huts walked into (B234, `HutPlan`, core, `HutTests`): six, 6.5 to 8 m across, the wall 2.45 to 2.6 m, the
   thatch resting on it with eaves over 2.1 m and the peak 5 to 6 m up, each hut's inner edge where the smaller huts'

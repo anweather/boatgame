@@ -22,31 +22,25 @@ public class Probe : MonoBehaviour
     Boat raft;
     Vector3 from, toward;
     float time, aground, aboard, tilt, low, high, slowest, path;
-    float tiltSaid; // (the worst tip put in the log so far)
+    float tiltSaid;
     int frames, touching;
     Vector3 last;
     readonly Dictionary<string, int> touched = new();
     Vector3? mark;
     float arriveWithin = 30f, arrived = -1f, nearest, until, scale = 1f;
     bool ended;
-    Vector3 track; // the raft's way over the ground, over some seconds (the helm's)
+    Vector3 track;
     float asked;
     bool hurried;
     float multiplierBefore = 1f;
     static readonly Collider[] near = new Collider[8];
-    // One's own body in one's own view (the body has no colliders, so the check above can't see it): the
-    // nearest any of its parts came to the eyes (less the part's thickness), and in how many frames one was
-    // in the view: nearer than 0.12 m, in front, within 50 degrees of the look (B19).
     readonly Vector3[] bodyAt = new Vector3[6];
     readonly float[] bodyThick = new float[6];
     float bodyNearest;
     int bodyIn, bodyFrames;
     string bodyWorst;
-    // Overboard (B04): a swimmer put in the water by the raft swims to it, takes hold and hauls aboard; when it
-    // first had hold of it and when it was aboard (s, -1 not yet), and how far off the raft was at the end.
     bool swimmer;
     float heldAt, backAt, swimFor;
-    // Tied at the dock (B03): what happened, in words for the line.
     string moored;
 
     void Awake() => Instance = this;
@@ -54,7 +48,6 @@ public class Probe : MonoBehaviour
     public float Tipped => tilt;
     public float AboardShare => time > 0f ? aboard / time : 0f;
 
-    /// <summary>Start a stretch: its name, and the way the raft is meant to go (flat; zero: nowhere in particular).</summary>
     public void Begin(string name, Vector3 way) => Begin(name, way, null);
 
     public void Begin(string name, Vector3 way, Boat on)
@@ -87,8 +80,6 @@ public class Probe : MonoBehaviour
         if (SoundMeter.Instance != null) SoundMeter.Instance.BeginStretch();
     }
 
-    /// <summary>Steer the raft to a mark (flat), as a helmsman would, until it comes within arriveWithin
-    /// of it; null lets go of the helm. Only while a mark is set does it touch the raft's steering.</summary>
     public void SteerTo(Vector3? at)
     {
         if (mark != null && at == null && raft != null) raft.steer = 0f;
@@ -112,11 +103,8 @@ public class Probe : MonoBehaviour
 
     static float Flat(Vector3 a, Vector3 b) => new Vector2(a.x - b.x, a.z - b.z).magnitude;
 
-    /// <summary>How near the mark counts as there (m).</summary>
     public float ArriveWithin { get => arriveWithin; set => arriveWithin = value; }
 
-    /// <summary>Run the world this many times as fast (Time.timeScale) for at most this many seconds of
-    /// game time, or until the raft arrives; then back to 1, whatever the script that asked does.</summary>
     public void Hurry(float times, float forSeconds)
     {
         scale = times;
@@ -132,9 +120,6 @@ public class Probe : MonoBehaviour
         }
     }
 
-    /// <summary>Whether a hurried stretch is over (arrived, or out of time): its numbers then stand still.
-    /// Whoever hurried it must ask this now and then: unasked for 15 s (the script that asked was
-    /// stopped), the stretch ends and the time scale goes back to 1.</summary>
     public bool Finished
     {
         get
@@ -172,8 +157,6 @@ public class Probe : MonoBehaviour
             if (raft.Afloat.Aground) aground += dt;
             var down = raft.transform.InverseTransformDirection(Vector3.down);
             float tipped = down.y > 0f ? 180f : Mathf.Asin(Mathf.Clamp01(new Vector2(down.x, down.z).magnitude)) * Mathf.Rad2Deg;
-            // (In the tour's log, where and how each new worst tip came: rolled or pitched, on the ground or not, how
-            // far from the mark, and the water under it. B35.)
             if (TourRunner.Active && tipped > tiltSaid + 1f && tipped >= 15f)
             {
                 tiltSaid = tipped;
@@ -204,7 +187,6 @@ public class Probe : MonoBehaviour
             if (heldAt < 0f && (s.HangingOn == raft || s.boat == raft)) heldAt = time;
             if (backAt < 0f && s.boat == raft) { backAt = time; endedBy = "aboard"; Slow(); ended = true; }
         }
-        // The view inside or against something solid.
         var cam = Camera.main;
         if (cam == null) return;
         if (s != null && s.Robot != null)
@@ -233,11 +215,6 @@ public class Probe : MonoBehaviour
         }
     }
 
-    // The helm and the sheet, each physics step (with time hurried there are several to a frame, and a helm that
-    // moved once a frame lagged, yawed the raft about and gybed it: B01): full over at 40 degrees off
-    // the bearing to the mark, eased by how fast it is already turning. Once under way it steers the
-    // way the raft is going over the ground, not the way its bow points: a raft slides off downwind
-    // (it has no keel), and a helm that pointed the bow at the mark was carried past it (B22).
     void FixedUpdate()
     {
         using var cost = Cost.Of("Probe.FixedUpdate");
@@ -245,20 +222,16 @@ public class Probe : MonoBehaviour
         var p = raft.transform.position;
         var to = new Vector3(m.x - p.x, 0f, m.z - p.z);
         var fwd = Vector3.ProjectOnPlane(raft.transform.forward, Vector3.up);
-        // (Over some seconds: the waves sway it to and fro under the steady way it makes.)
         var going = raft.Body.linearVelocity;
         going.y = 0f;
         track = Vector3.Lerp(track, going, 1f - Mathf.Exp(-GameClock.PhysicsStep / 3f));
         if (track.magnitude > 0.4f && Vector3.Angle(track, fwd) < 70f) fwd = track;
         if (to.sqrMagnitude < 0.01f || fwd.sqrMagnitude < 1e-4f) return;
-        // And the sail trimmed as a crew would (Play/Helm): a square sail left braced at 45 degrees on a run
-        // pushes the raft as much sideways as ahead, and it crabbed 40 degrees off its way (B22).
         if (raft.Sail != null) raft.Sail.sheet = Mathf.MoveTowards(raft.Sail.sheet, Helm.BestSheet(raft.Sail), 40f * GameClock.PhysicsStep);
         float yawRate = raft.Body.angularVelocity.y * Mathf.Rad2Deg;
         raft.steer = Mathf.Clamp(Vector3.SignedAngle(fwd, to, Vector3.up) / 40f - yawRate / 60f, -1f, 1f);
     }
 
-    /// <summary>The stretch in a line.</summary>
     public string Report()
     {
         if (label == null) return "no stretch begun";
@@ -293,11 +266,6 @@ public class Probe : MonoBehaviour
         return line;
     }
 
-    /// <summary>Stretch 10 of the tour (B19), wrecked on the island before the raft is built: a few seconds each of
-    /// standing and looking straight down and then up, running, carrying a log looking down, swimming looking level,
-    /// down and up, swimming down under the water, hanging on to the raft's side looking at it, aboard with the
-    /// tiller looking down and back over each shoulder, and a dive. Then back on the beach, the raft where it is
-    /// built. Ask Finished for when it is over.</summary>
     public void BodyTour()
     {
         Underway();
@@ -318,23 +286,19 @@ public class Probe : MonoBehaviour
         float Yaw(Vector3 v) => Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg;
         var f = way;
         Begin("10 the body in the view", Vector3.zero);
-        // (Twice as fast: it is only a body moving, and it keeps the tour under ten minutes.)
         Hurry(2f, 120f);
-        // Standing on the beach: straight down, then straight up.
         s.Strand(c.Camp, Yaw(f));
         s.TestMove(Vector2.zero);
         s.TestLook(() => cam.position + f * 0.2f - up * 10f);
         yield return new WaitForSeconds(3f);
         s.TestLook(() => cam.position + f * 0.2f + up * 10f);
         yield return new WaitForSeconds(2f);
-        // Running along the beach.
         s.TestLook(() => cam.position + f * 20f);
         s.TestMove(new Vector2(0f, 1f));
         s.TestRun(true);
         yield return new WaitForSeconds(3f);
         s.TestRun(false);
         s.TestMove(Vector2.zero);
-        // Carrying a log, looking down.
         var p = (Vector3)c.PartPlace(0);
         var toCamp = Vector3.ProjectOnPlane(c.Camp - p, up).normalized;
         var by = p + toCamp * 1.3f;
@@ -346,7 +310,6 @@ public class Probe : MonoBehaviour
         var down = Vector3.ProjectOnPlane(cam.forward, up).normalized;
         s.TestLookAndHold(() => cam.position + down * 0.2f - up * 10f);
         yield return new WaitForSeconds(3f);
-        // Swimming off the beach: level, down, up; then down under the water.
         s.TestLook(() => null);
         yield return null;
         s.Strand(c.Site + way * 25f - up * 1.2f, Yaw(way));
@@ -359,7 +322,6 @@ public class Probe : MonoBehaviour
         yield return new WaitForSeconds(2f);
         s.TestLook(() => cam.position + way * 4f - up * 10f);
         yield return new WaitForSeconds(3f);
-        // Hanging on to the raft's side, looking at it.
         s.TestMove(Vector2.zero);
         s.TestLook(() => null);
         c.SkipToRaft();
@@ -368,7 +330,6 @@ public class Probe : MonoBehaviour
         s.TestHang(false);
         s.TestLookAndHold(() => boat.transform.position + up * 0.4f);
         yield return new WaitForSeconds(3f);
-        // Aboard with the tiller: looking down, back over the left shoulder, back over the right.
         s.Strand(s.transform.position, s.Yaw);
         c.SkipToRaft();
         s.TestTake(Grip.Tiller, Vector2.zero);
@@ -378,12 +339,10 @@ public class Probe : MonoBehaviour
         yield return new WaitForSeconds(2f);
         s.TestLookAndHold(() => cam.position - boat.transform.forward * 10f + boat.transform.right * 4f);
         yield return new WaitForSeconds(2f);
-        // A dive off the side.
         s.TestTake(null, Vector2.zero);
         s.TestLook(() => null);
         s.TestLeap(true);
         yield return new WaitForSeconds(3f);
-        // Done: the stretch's numbers stand; back on the beach, the raft where it is built.
         Slow();
         ended = true;
         s.TestLook(() => null);
@@ -392,26 +351,21 @@ public class Probe : MonoBehaviour
         c.Place(c.Site + up * 0.15f, Quaternion.LookRotation(way, up));
     }
 
-    /// <summary>Stretches 11 and 12 of the tour (B04): over the side of the raft, out at sea under sail in fair
-    /// weather (or in the storm, the sail down): put in the water 3 m off its beam, the swimmer swims at it hard,
-    /// takes hold when the ring is on it and hauls up with both hands, for at most a minute (a minute and a half in
-    /// the storm), at twice speed. Ask Finished for when it is over.</summary>
     public void Overboard(bool storm, bool astern = false, float metres = 3f)
     {
         Underway();
         StartCoroutine(Swim(storm, astern, metres));
     }
 
-    // (A stretch of Probe's own has begun: not Finished, whatever the last one was, until it is over.)
     void Underway()
     {
-        label = null; // (the last stretch is over and read; nothing is followed until this one begins)
+        label = null;
         swimmer = false;
         ended = false;
         asked = GameClock.RealSeconds;
         run++;
     }
-    int run; // (each of Probe's own stretches is run so many: one left over from the last stops when it sees a new one)
+    int run;
     string endedBy;
 
     IEnumerator Swim(bool storm, bool astern, float metres)
@@ -430,9 +384,7 @@ public class Probe : MonoBehaviour
         s.TestRun(false);
         yield return new WaitForSeconds(2f);
         boat.Sail.set = storm ? 0f : 1f;
-        // (Let the sail fill and the raft get under way before going over.)
         yield return new WaitForSeconds(storm ? 0f : 6f);
-        // (Off the beam, so many metres from its side; or, for a test by hand, astern of it.)
         var off = (astern ? boat.transform.position - boat.transform.forward * (boat.design.length * 0.5f + metres) : boat.transform.position + boat.transform.right * (HullShape.HalfWidth(boat.design, 0f) + metres)) - up * 1.5f;
         var to = boat.transform.position - off;
         s.Strand(off, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg);
@@ -446,7 +398,6 @@ public class Probe : MonoBehaviour
         s.TestRun(true);
         while (!ended && run == mine)
         {
-            // The ring on it: a hand closes on its side; hanging on, both hands and forward: up.
             if (s.HangingOn == boat) s.TestHaul();
             else if (!s.Aboard && s.CouldBoard == boat) s.TestLookAndHold(at);
             else if (!s.Aboard) { s.TestLook(at); s.TestMove(new Vector2(0f, 1f)); }
@@ -458,10 +409,6 @@ public class Probe : MonoBehaviour
         s.TestLook(() => null);
     }
 
-    /// <summary>Stretch 13 of the tour (B03): at the village, row for the dock's head, take the painter, look at the
-    /// nearest post and let go (made fast); the sail up for a minute: how far the bow strays from the post; then
-    /// the painter taken up again (cast off) and rowed out: how far off it is twenty seconds later. At eight
-    /// times speed (the raft sails within 3% at that). Ask Finished for when it is over.</summary>
     public void Moor()
     {
         Underway();
@@ -495,8 +442,6 @@ public class Probe : MonoBehaviour
             return best;
         }
         float Off(Bollard post) => post == null ? -1f : (post.Top - boat.transform.TransformPoint(boat.Gear.PainterCleat)).magnitude;
-        // Row for the dock's head until a post is within the painter's reach. (Not "arrived": that is the
-        // crossing's, and would end the stretch.)
         arriveWithin = 0f;
         SteerTo(village.DockHead);
         boat.row = 1f;
@@ -515,7 +460,6 @@ public class Probe : MonoBehaviour
             Slow(); ended = true;
             yield break;
         }
-        // Made fast: the tiller let go, the painter taken, the post looked at, the hand opened.
         s.TestTake(null, Vector2.zero);
         s.TestClose(false);
         yield return new WaitForSeconds(0.3f);
@@ -540,8 +484,6 @@ public class Probe : MonoBehaviour
             worst = Mathf.Max(worst, Off(boat.Afloat.TiedTo));
             yield return null;
         }
-        // Cast off: the painter taken up again (and held), the sail down, and rowed out, as a raft leaves the
-        // village (the wind there pins it to the shore under sail: Q3).
         s.TestLook(() => Camera.main.transform.position - Vector3.up * 10f);
         s.TestTake(Grip.Painter, Vector2.zero);
         yield return new WaitForSeconds(0.5f);
@@ -815,8 +757,6 @@ public class Probe : MonoBehaviour
             dark, lost.magnitude, island, s.Aboard ? "aboard" : s.Swimming ? "swimming" : "standing", feet.y - sea, wash.HourMoved ? "moved on " + WashUp.HoursOn + " h" : "not moved");
         Slow(); ended = true;
     }
-
-    // What the player was doing, in a word (for where the body came nearest the eyes).
 
     public static readonly float[] ShotsAt = { 0.5f, 0.6f, 2f, 5f, 10f };
     static string shots;

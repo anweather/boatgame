@@ -9,25 +9,16 @@ public static class Settings
     public const float SoundDefault = 0.7f, VoicesDefault = 1f, MouseDefault = 1f, PadDefault = 1f, FovDefault = 60f;
     public const int DetailDefault = 1;
 
-    /// <summary>The world's sound (0..1): AudioListener.volume.</summary>
     public static float Sound = SoundDefault;
-    /// <summary>The other players' voices (0..1), on top of the world's sound.</summary>
     public static float Voices = VoicesDefault;
-    /// <summary>The mouse's and the pad's turning, times what Sailor has (0.25..3).</summary>
     public static float Mouse = MouseDefault, Pad = PadDefault;
-    /// <summary>Up on the mouse or the stick looks down.</summary>
     public static bool InvertY;
-    /// <summary>The whole screen (else a window), and the size (0 by 0: the screen's own).</summary>
     public static bool FullScreen = true;
     public static int Width, Height;
-    /// <summary>0 low (the picture drawn at three quarters and scaled up), 1 normal, 2 high (the clouds traced
-    /// whole every frame).</summary>
     public static int Detail = DetailDefault;
-    /// <summary>The view's width (degrees, up and down).</summary>
     public static float Fov = FovDefault;
     public static bool ThirdPerson;
 
-    /// <summary>The size was given on the command line (the tools do): it is not the settings' to change.</summary>
     public static bool SizeGiven
     {
         get
@@ -64,7 +55,6 @@ public static class Settings
         Fov = Mathf.Clamp(GameFolder.GetFloat(Key + "fov", FovDefault), 60f, 100f);
         ThirdPerson = GameFolder.GetInt(Key + "third", 0) != 0;
         var args = System.Environment.GetCommandLineArgs();
-        // (A test: a window of a size, kept as the menu would keep it.)
         int k = System.Array.IndexOf(args, "-settings-window");
         if (k >= 0 && k + 2 < args.Length && int.TryParse(args[k + 1], out int sw) && int.TryParse(args[k + 2], out int sh))
         {
@@ -74,7 +64,6 @@ public static class Settings
             Save();
             Debug.Log($"SETTINGS kept: a window {sw}x{sh}");
         }
-        // (A run may ask for a detail on its command line, for the benchmark: not kept.)
         int i = System.Array.IndexOf(args, "-detail");
         if (i >= 0 && i + 1 < args.Length && int.TryParse(args[i + 1], out int d)) Detail = Mathf.Clamp(d, 0, 2);
     }
@@ -95,7 +84,6 @@ public static class Settings
         GameFolder.SaveSettings();
     }
 
-    /// <summary>Back to the defaults (not saved until Save).</summary>
     public static void Reset()
     {
         Sound = SoundDefault; Voices = VoicesDefault; Mouse = MouseDefault; Pad = PadDefault; InvertY = false;
@@ -116,7 +104,6 @@ public static class Settings
         }
     }
 
-    /// <summary>Every key the settings keep (for a test that must leave PlayerPrefs as it found them).</summary>
     public static readonly string[] Keys = { "sound", "voices", "mouse", "pad", "invert", "fullscreen", "width", "height", "detail", "fov", "third", "player" };
     public static string KeyOf(string name) => Key + name;
 }

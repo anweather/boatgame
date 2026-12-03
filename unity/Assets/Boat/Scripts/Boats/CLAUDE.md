@@ -91,7 +91,22 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   two agree within a degree typical (rms) and a few at worst. Since breaking crests come aboard (B286, in play B309) she ships water at level 2.5 with nobody bailing, and carried from heading to heading it put her over at one heading (the core abeam, play on the bow): the core empties her at each heading (`QuickRun.Feels`, `emptied`; B316) and says the water she took (`SaidWet`), and so does `canoe-roll.mjs` (its lines end with the water in her before she was emptied, the most while held, and when she went over). On 2026-11-25, two runs in play beside the core: stilled within 0.15 degree rms at every heading; at 2.5 the second run 0.8 to 1.3 apart at each (play 6.67, 5.80, 3.73, 5.68, 5.49 ahead to astern; the core 5.40, 4.91, 4.75, 4.92, 6.38), the first the same but on the quarter, where play filled (0.80 m3) and went over. `canoe-roll.mjs --astern 6`: held stern to the sea from a fresh start at 2.5, over within 40 s in 1 of 6 (the core 3 of 6). Since B323 less pours in at that wind: `node tools/check/sailing.mjs crests` (`QuickRun.HeldInACrossing`) holds the dugout and the village canoe at each heading for 3 minutes from six fresh starts, at 2.5 with nobody bailing and at 3 with one bailing. In play on 2026-11-25 after B323 (`canoe-roll.mjs`): at 2.5 the village canoe rolled 4.4 to 6.2 degrees rms over 40 s at the five headings (the stilled sea 3.3 to 3.6), the most water while held 0.064 m3; held stern to the sea, over in 0 of 6 (1 of 6 before); held 3 minutes at each heading with nobody bailing (`--seconds 180`), never over, 0.084 m3 at most (a tenth of her 0.8 m3 hold).
 - `Anchor`: a stone on a 36 m line at the bow, worked by a hand on the line.
   It lies on the bed where the line reaches it, holds best with three depths
-  of line out, and drags past what it holds.
+  of line out (a third of its grip on a line straight down), and drags past what it holds, along the bed toward the
+  boat; dragged into water deeper than its line it hangs. The line runs out freely but comes in only as slack is there
+  to take (the crew hauls the boat up to its anchor; hauling never lifts her pull), and the stone breaks out once the
+  line is up and down (within 0.6 m of the depth). Lengths in metres, the pull and `Holds` in newtons.
+- `Bilge` (m3): water comes in over each stretch of gunwale under the sea as over a sharp-crested weir
+  (Q = Cd (2/3) sqrt(2g) b h^1.5, Cd 0.62) and through the seams, and goes out a bucket at a time on a steady stroke
+  (D2), never a puddle; capsized, it pours out. For 3 s after a boat is put in the water (or put back) nothing counts as
+  shipped: it bobs down before it floats. The water's middle runs to the hull's low point (the section near an ellipse,
+  so it climbs the low side as a weight hung from the gunwale would swing: a little water makes a boat tippier), at its
+  own sloshing rate, against gravity less the boat's acceleration. `holed` is litres a second, added by `Boat.Strike`.
+- The rudder (or a steering oar) turns a boat only with water flowing past it: a boat needs way on to steer, and at a
+  standstill you row. A sail nobody holds the sheet of (`Sail.Spilled`) stays set but luffs and drives nothing; a
+  lowered square sail's yard stays across the boat, never fore and aft. `Sail`'s angles are degrees, + to starboard
+  (`sheet` from the centreline, `AngleOfAttack` 0 luffing), `set` 1 full to 0 furled, `ApparentWind` local m/s, `Force`
+  world newtons; `Motor.throttle` and `Oars` -1 astern to 1 ahead, the rudder's angle + turning the bow to starboard. A crew's `ICrew.Place` is where its weight
+  acts (B27). A new lashing (`Beam.Age`) settles a moment before it takes load, as the two hulls come together.
 - What a hand holds on a boat is a `Handle` (D7, `../Play/CLAUDE.md`). A carved boat's oars are paddles (`Handle.paddle`, B155):
   the same push, named so in the debug panel.
 - **The rowing place (B318, the user: "it's hard to grab them both"):** every boat with oars (the raft, the canoes, the

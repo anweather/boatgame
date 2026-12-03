@@ -21,8 +21,6 @@ public static partial class Atmosphere
 
     static Vector3[] transmittance, multi;
 
-    // The air at a height (km): Rayleigh and Mie scattering, and extinction (scattering, Mie's
-    // absorption, ozone's).
     static void Air(float h, out Vector3 rayleigh, out float mie, out Vector3 extinction)
     {
         float r = Mathf.Exp(-h / RayleighHeight), m = Mathf.Exp(-h / MieHeight);
@@ -50,7 +48,6 @@ public static partial class Atmosphere
     static void Make()
     {
         if (transmittance != null && multi != null) return;
-        // Transmittance, in Bruneton's parametrisation (fine near the horizon).
         transmittance = new Vector3[TransmittanceW * TransmittanceH];
         float H = Mathf.Sqrt(Top * Top - Ground * Ground);
         for (int j = 0; j < TransmittanceH; j++)
@@ -63,14 +60,11 @@ public static partial class Atmosphere
                 transmittance[j * TransmittanceW + i] = March(r, mu, d, 40);
             }
 
-        // Multiple scattering (Hillaire's eq. 5-10): second-order light from every direction, assumed
-        // isotropic, summed as a geometric series.
         multi = new Vector3[MultiW * MultiH];
         const int dirs = 64, steps = 20;
         var sphere = new Vector3[dirs];
         for (int k = 0; k < dirs; k++)
         {
-            // An even spread over the sphere (a Fibonacci lattice): fixed, no chance.
             float y = 1f - (k + 0.5f) / dirs * 2f, rad = Mathf.Sqrt(1f - y * y), phi = k * 2.399963f;
             sphere[k] = new Vector3(Mathf.Cos(phi) * rad, y, Mathf.Sin(phi) * rad);
         }
@@ -112,7 +106,6 @@ public static partial class Atmosphere
             }
     }
 
-    // Transmittance along a ray from r at mu for a distance d.
     static Vector3 March(float r, float mu, float d, int steps)
     {
         Vector3 depth = Vector3.zero;
@@ -127,8 +120,6 @@ public static partial class Atmosphere
         return Exp(-depth);
     }
 
-    /// <summary>Sunlight let through from the top of the air to a radius (km) at a sun cosine; none
-    /// below the horizon.</summary>
     public static Vector3 Transmittance(float r, float mu)
     {
         if (transmittance == null) Make();
@@ -147,7 +138,6 @@ public static partial class Atmosphere
         return Sample(multi, MultiW, MultiH, u, v);
     }
 
-    /// <summary>The sky's radiance in a direction, seen from a height (km), for sunlight of 1.</summary>
     public static Vector3 Sky(Vector3 view, Vector3 sun, float height = 0.001f, int steps = 32)
     {
         if (multi == null) Make();

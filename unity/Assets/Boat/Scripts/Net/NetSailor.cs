@@ -15,12 +15,12 @@ public class NetSailor : NetworkBehaviour, IMate
 
     const NetworkVariableWritePermission Mine = NetworkVariableWritePermission.Owner;
     readonly NetworkVariable<NetworkBehaviourReference> aboard = new(default, NetworkVariableReadPermission.Everyone, Mine);
-    readonly NetworkVariable<Vector3> place = new(default, NetworkVariableReadPermission.Everyone, Mine);   // on the boat's deck, or in the world
-    readonly NetworkVariable<Vector4> look = new(default, NetworkVariableReadPermission.Everyone, Mine);    // yaw (from the boat's heading), pitch, how far under water, 1 swimming
-    readonly NetworkVariable<Vector4> work = new(default, NetworkVariableReadPermission.Everyone, Mine);    // steer, throttle, oar port, oar starboard
+    readonly NetworkVariable<Vector3> place = new(default, NetworkVariableReadPermission.Everyone, Mine);
+    readonly NetworkVariable<Vector4> look = new(default, NetworkVariableReadPermission.Everyone, Mine);
+    readonly NetworkVariable<Vector4> work = new(default, NetworkVariableReadPermission.Everyone, Mine);
     readonly NetworkVariable<bool> chartUp = new(false, NetworkVariableReadPermission.Everyone, Mine);
     Transform chartShown;
-    readonly NetworkVariable<int> hands = new(0, NetworkVariableReadPermission.Everyone, Mine);             // what each hand holds (the boat's handle, +1), the tiller, bailing
+    readonly NetworkVariable<int> hands = new(0, NetworkVariableReadPermission.Everyone, Mine);
     readonly NetworkVariable<Vector2> rest = new(default, NetworkVariableReadPermission.Everyone, Mine);
     readonly NetworkVariable<Vector2> climb = new(default, NetworkVariableReadPermission.Everyone, Mine);
     readonly NetworkVariable<Vector4> sandHands = new(default, NetworkVariableReadPermission.Everyone, Mine);
@@ -36,7 +36,7 @@ public class NetSailor : NetworkBehaviour, IMate
     readonly NetworkVariable<Vector3> shoveForce = new(default, NetworkVariableReadPermission.Everyone, Mine);
     readonly NetworkVariable<Vector3> shoveAt = new(default, NetworkVariableReadPermission.Everyone, Mine);
 
-    readonly NetworkVariable<Unity.Collections.FixedString64Bytes> signIn = new(default, NetworkVariableReadPermission.Everyone, Mine); // its Unity sign-in id: its voice's too
+    readonly NetworkVariable<Unity.Collections.FixedString64Bytes> signIn = new(default, NetworkVariableReadPermission.Everyone, Mine);
     readonly NetworkVariable<int> lasting = new(0, NetworkVariableReadPermission.Everyone, Mine);
     readonly NetworkVariable<Vector4> touch = new(default, NetworkVariableReadPermission.Everyone, Mine);
     readonly NetworkVariable<Vector2> touchKey = new(default, NetworkVariableReadPermission.Everyone, Mine);
@@ -47,11 +47,8 @@ public class NetSailor : NetworkBehaviour, IMate
 
     public int LastingNumber => lasting.Value;
 
-    /// <summary>This player's Unity sign-in id (its Vivox id too): how a voice finds its body.</summary>
     public string SignInId => signIn.Value.ToString();
-    /// <summary>With the speaking horn in hand.</summary>
     public bool Horn => (hands.Value & 0x40000) != 0;
-    /// <summary>Where its voice comes from: its head.</summary>
     public Transform VoiceAnchor
     {
         get
@@ -66,16 +63,13 @@ public class NetSailor : NetworkBehaviour, IMate
     }
     Transform mouth;
 
-    /// <summary>Every player's sailor on this machine.</summary>
     public static readonly System.Collections.Generic.List<NetSailor> All = new();
-    /// <summary>In the water: swimming, hanging on to a boat's side, or on a dive (look.w: 1, 2, 3).</summary>
     public int State => UnityEngine.Mathf.RoundToInt(look.Value.w);
 
     public bool InWater => SailorStates.InWater(State);
 
     public bool Flying => State == SailorStates.Flying;
 
-    /// <summary>Asked by a crew mate aboard who has hold of this player: have it aboard their boat, at a place on its deck.</summary>
     public void PullAboard(Boat boat, Vector3 deckPlace)
     {
         if (boat != null && boat.TryGetComponent(out NetBoat net) && net.IsSpawned) PulledAboardRpc(net, deckPlace);
@@ -97,16 +91,13 @@ public class NetSailor : NetworkBehaviour, IMate
     bool placed;
     float shownLow, shownBack;
 
-    // The boat's crew, on the host: what this player's hands ask of it.
     public bool HasTiller => (hands.Value & 0x10000) != 0;
     public float Steer => work.Value.x;
     public float Throttle => work.Value.y;
     public float OarPort => work.Value.z;
     public float OarStarboard => work.Value.w;
     public bool Bailing => (hands.Value & 0x20000) != 0;
-    /// <summary>What it carries in both hands (0 nothing, 1 a log, 2 a mast: Land/Castaway).</summary>
     public int Carrying => (hands.Value & 0x200000) != 0 ? 1 : (hands.Value & 0x400000) != 0 ? 2 : 0;
-    /// <summary>The way it faces (degrees), as its owner has it.</summary>
     public float LookYaw => look.Value.x;
     public float Anchoring => (hands.Value & 0x80000) != 0 ? 1f : (hands.Value & 0x100000) != 0 ? -1f : 0f;
     public Rest.Pose Pose => Rest.PoseOf(Mathf.RoundToInt(rest.Value.x));
@@ -130,7 +121,6 @@ public class NetSailor : NetworkBehaviour, IMate
     public string CrewId => !string.IsNullOrEmpty(SignInId) ? SignInId : LastingNumber != 0 ? "player " + LastingNumber : "client " + OwnerClientId;
 
     Boat On => aboard.Value.TryGet(out NetBoat b) ? b.Boat : null;
-    /// <summary>The boat it is on, or hanging on to the side of (null ashore or swimming).</summary>
     public Boat OnBoat => On;
 
     public int Who => (int)OwnerClientId;
@@ -144,13 +134,9 @@ public class NetSailor : NetworkBehaviour, IMate
         int index = (hands.Value >> (i * 8) & 0xFF) - 1;
         return On != null && index >= 0 && index < On.Handles.Count ? On.Handles[index] : null;
     }
-    /// <summary>(ICrew) where it stands on its boat's deck, as its own machine has it.</summary>
     public Vector3 Place => place.Value;
-    /// <summary>Where its feet are in the world (off a boat its place is that already).</summary>
     public Vector3 Feet => On == null ? place.Value : Eyes - Vector3.up * 1.6f;
 
-    /// <summary>(The host's, loading a save: B16) put this player back where the save has it: aboard a boat at a
-    /// place on its deck, or (no boat) at a place in the world; facing a way.</summary>
     public void PutBack(Boat aboard, Vector3 at, float yaw)
     {
         NetworkBehaviourReference onto = aboard != null && aboard.TryGetComponent(out NetBoat net) && net.IsSpawned ? net : default;
@@ -197,7 +183,6 @@ public class NetSailor : NetworkBehaviour, IMate
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "NET PUT BACK {0} at ({1:0.00},{2:0.00},{3:0.00})", aboard ? "aboard" : "ashore", at.x, at.y, at.z));
     }
 
-    /// <summary>Where this player's eyes are (world), and what it is on, for a test's report.</summary>
     public Vector3 Eyes { get; private set; }
     public Vector3 Seen { get; private set; }
     public string BoatName => On != null ? On.design.name : Flying ? "(flying)" : InWater ? "(swimming)" : "(ashore)";
@@ -214,19 +199,15 @@ public class NetSailor : NetworkBehaviour, IMate
         }
         if (IsOwner)
         {
-            // One who joins comes aboard the host's boat a step along the deck from the tiller (each
-            // after the first a step further), not on top of whoever is there.
             var me = Sailor.Mine;
             if (me != null && me.Robot != null) me.Robot.Dye((int)OwnerClientId);
             if (!IsServer && me != null && me.boat != null)
                 me.Board(me.boat, me.boat.transform.TransformPoint(me.Feet + new Vector3(0.55f * (OwnerClientId % 2 == 0 ? -1f : 1f), 0f, 1.1f + 0.5f * (OwnerClientId / 2))));
-            // (Wrecked together: beside the others on the beach, not in the same footprints.)
             var cast = Castaway.Instance;
             if (!IsServer && me != null && me.boat == null && cast != null && cast.Begun && !cast.Done)
                 me.Strand(cast.Camp + Quaternion.Euler(0f, me.Yaw, 0f) * Vector3.right * (1.3f * OwnerClientId), me.Yaw);
             return;
         }
-        // Someone else: a body to see (the rigged figure where there is one, else plain limbs).
         robot = RobotBody.Make("Crew mate " + OwnerClientId, false, (int)OwnerClientId);
         if (robot != null) return;
         var go = new GameObject("Crew mate " + OwnerClientId);
@@ -306,13 +287,11 @@ public class NetSailor : NetworkBehaviour, IMate
 
     void Mustered<T>(T was, T now) => Muster();
 
-    // This machine's own player: what the others need to know of it.
     void Tell()
     {
         var s = Sailor.Mine;
         if (s == null || !s.isActiveAndEnabled) return;
         var boat = s.boat;
-        // (Hanging on to a boat's side, its place is a place on that boat too: it is carried with it.)
         var by = boat != null ? boat : s.HangingOn;
         NetworkBehaviourReference on = by != null && by.TryGetComponent(out NetBoat net) && net.IsSpawned ? net : default;
         if (!on.Equals(aboard.Value)) aboard.Value = on;
@@ -349,7 +328,6 @@ public class NetSailor : NetworkBehaviour, IMate
         if (s.Carrying == 2) h |= 0x400000;
         h |= FreeHands.Bits(s.FreeArms);
         if (lasting.Value == 0) lasting.Value = Settings.PlayerNumber;
-        // (Its sign-in id, once it has one: an online session's.)
         if (signIn.Value.IsEmpty && Unity.Services.Core.UnityServices.State == Unity.Services.Core.ServicesInitializationState.Initialized
             && Unity.Services.Authentication.AuthenticationService.Instance.IsSignedIn)
             signIn.Value = Unity.Services.Authentication.AuthenticationService.Instance.PlayerId;
@@ -367,7 +345,6 @@ public class NetSailor : NetworkBehaviour, IMate
         if (cam != null) Eyes = cam.transform.position;
     }
 
-    // Someone else's player: its body, where it says it is.
     float steadyEyes;
 
     void DigAtSand(Vector3 feet, Quaternion body)
@@ -391,7 +368,6 @@ public class NetSailor : NetworkBehaviour, IMate
         if (!IsSpawned || IsOwner || (body == null && robot == null)) return;
         var on = On;
         float dt = GameClock.Step;
-        // Smoothed between what is heard of it (in the boat's own space aboard, so the boat's motion needs none).
         if (!placed || !shownOn.Equals(aboard.Value))
         {
             shown = place.Value;
@@ -450,7 +426,6 @@ public class NetSailor : NetworkBehaviour, IMate
         Vector3 grip = feet;
         if (hangs)
         {
-            // Hanging on to the boat's side: its head out of the water beside its hold.
             float water = theSea.Here ? theSea.HeightAt(grip) : grip.y;
             var outward = grip - on.transform.position;
             outward.y = 0f;
@@ -467,7 +442,6 @@ public class NetSailor : NetworkBehaviour, IMate
 
         if (robot != null)
         {
-            // The figure: crouched aboard, its hands on what they hold; how fast it goes by how its place changes.
             float going = dt > 1e-4f ? (shown - was).magnitude / dt : 0f;
             var before = was;
             was = shown;
@@ -521,7 +495,6 @@ public class NetSailor : NetworkBehaviour, IMate
         foot[0] = foot[1] = Vector3.zero;
         if (swims)
         {
-            // A breaststroke, on its own beat.
             bool dived = under > 0.05f;
             var lie = dived ? Quaternion.Euler(Mathf.Clamp(pitch, -60f, 75f), yaw, 0f) : turned;
             float beat = Mathf.Repeat(GameClock.Time * 0.55f + OwnerClientId * 0.37f, 1f);
@@ -548,7 +521,6 @@ public class NetSailor : NetworkBehaviour, IMate
             }
             if (on != null)
             {
-                // Kneeling on the deck.
                 hips = feet + turned * new Vector3(0f, 0.3f, -0.2f);
                 foot[0] = feet + turned * new Vector3(-0.13f, 0.06f, -0.42f);
                 foot[1] = feet + turned * new Vector3(0.13f, 0.06f, -0.42f);

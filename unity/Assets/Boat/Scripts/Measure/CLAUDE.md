@@ -24,3 +24,42 @@ tool's use is in `../../../../../tools/CLAUDE.md`.
   (its hash), and the tool that drives what changed.
 - **Gotchas:** the analyzers check it: real time only through `GameClock` (`RealSeconds`, `RealFrameTime`,
   `FrameTookSeconds`, `WaitReal`), as the frame meter and the measurer read it.
+
+## The measurer and the scripted run
+
+- **`Probe`'s stretches:** `Begin(name, way)` starts one (`way` flat; zero: nowhere in particular); `SteerTo(mark)`
+  steers the raft there as a helmsman would until within `ArriveWithin` metres (null lets go of the helm; only while a
+  mark is set does it touch the raft's steering); `Hurry(times, forSeconds)` runs the world that many times as fast
+  until the raft arrives or the time is up, then back to 1. **Whoever hurried a stretch must ask `Finished` now and
+  then:** unasked for 15 s (the script that asked was stopped) the stretch ends and the time scale goes back to 1.
+  Probe's own stretches (`BodyTour`, `Overboard`, `Moor`) are asked the same way; a stretch of Probe's own is not
+  `Finished` until it is over, whatever the last one was.
+- **How `Probe` steers (B01, B22):** the helm and the sheet are moved each physics step, not each frame (hurried, a
+  frame holds several, and a helm moved once a frame lagged, yawed the raft about and gybed it); full over at 40
+  degrees off the bearing to the mark, eased by how fast it already turns. Under way it steers the way the raft goes
+  over the ground (its track, over some seconds, as the waves sway it), not the way its bow points: a raft has no keel
+  and slides off downwind, and a helm pointing the bow at the mark was carried past it. The sail is trimmed as a crew
+  would (`Play/Helm`): a square sail left braced at 45 degrees on a run crabbed the raft 40 degrees off its way.
+- **One's own body in view (B19):** the body has no colliders, so the view-in-a-solid check can't see it; `Probe`
+  keeps the nearest any part came to the eyes (less its thickness) and the frames one was in the view: nearer than
+  0.12 m, in front, within 50 degrees of the look.
+- **Probe's own stretches:** `BodyTour` (the tour's 10, B19: wrecked before the raft is built, a few seconds each of
+  looking down and up standing, running, carrying a log, swimming level, down, up and under, hanging on the raft's
+  side, aboard at the tiller looking back over each shoulder, a dive; at twice speed; then back on the beach);
+  `Overboard` (11 and 12, B04: put in the water 3 m off the beam under sail in fair weather, or in the storm with the
+  sail down; the swimmer swims at it, takes hold when the ring is on it and hauls up with both hands; at most a minute,
+  a minute and a half in the storm, at twice speed; `astern` for a test by hand); `Moor` (13, B03: row for the dock's
+  head until a post is in the painter's reach, make fast, sail up a minute: how far the bow strays; then cast off,
+  sail down, rowed out, as a raft leaves the village, where the wind pins it to the shore under sail: how far off 20 s
+  later; at eight times, where the raft sails within 3%). The tour's log has where and how each new worst tip came
+  (`TILT`, B35).
+- **`TourRunner`'s scenes by number:** 1 the beach walked to the raft's frame, 2 away from the wreck island under
+  sail, 3 away from the village by oar, 5 the open sea before the wind, 6 the storm with a hand on the anchor's post,
+  7 the storm with empty hands, 8 swimming at and under the raft, 10 one's own body in view, 11 and 12 over the side
+  under sail and in the storm, 13 tied at the dock. The raft is laid on the water as it is at that moment: laid at the
+  sea's level it was put under a crest as often as not and thrown out, the worst tip of the first crossing (20 to 26
+  degrees in its first second, B35).
+- **`PolarProbe`:** each boat's crew is one `CrewStub` weighed at the middle of its floor (where a design's mass
+  counted it before crew were weighed where they stand, B27); it settles, then measures over the last third, the
+  speed made good over the whole measure (the waves' orbits swing a boat about each wave).
+- **`FrameMeter`:** F3 opens its panel.

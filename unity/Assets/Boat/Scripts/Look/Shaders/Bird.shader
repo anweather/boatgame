@@ -31,8 +31,6 @@ Shader "Boat/Bird"
             half4 _Top, _Under;
             CBUFFER_END
 
-            // Each bird's wings: x where the beat is (radians), y how deep it is (1 flapping, a little when
-            // gliding), z how far the wings are folded (1 sitting).
             UNITY_INSTANCING_BUFFER_START(Props)
             UNITY_DEFINE_INSTANCED_PROP(float4, _BirdWings)
             UNITY_INSTANCING_BUFFER_END(Props)
@@ -59,8 +57,6 @@ Shader "Boat/Bird"
                 float4 wings = UNITY_ACCESS_INSTANCED_PROP(Props, _BirdWings);
                 float3 p = input.positionOS.xyz;
                 float out_ = input.color.r;
-                // The beat lifts and drops the wing, the tip a little behind the root; folded, the wing lies
-                // along the body.
                 float lift = sin(wings.x - out_ * 0.9) * 0.62 * wings.y + 0.1 * (1.0 - wings.y);
                 float along = abs(p.x);
                 p.y += along * lift * (1.0 - wings.z);

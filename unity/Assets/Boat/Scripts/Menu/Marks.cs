@@ -4,12 +4,8 @@ using UnityEngine;
 /// <summary>What the ring holds inside it (B08): a mark for the kind of thing a hand is about to take.</summary>
 public enum Mark { None, Tiller, Oar, Sheet, Halyard, Bucket, Spar, Horn, Anchor, Side, Hand, Plus, Painter, Peg, Rowing }
 
-// The marks inside the ring (B08): no words, a few soft white strokes each, so a new player can tell the
-// tiller from the halyard from the anchor before taking hold, and, once it is in hand, which way the move
-// keys work it. Drawn once each into a small texture, as the ring is (HelmHud.Round).
 public static class Marks
 {
-    /// <summary>The mark for a kind of handle.</summary>
     public static Mark Of(Grip grip) => grip switch
     {
         Grip.Tiller => Mark.Tiller,
@@ -26,9 +22,6 @@ public static class Marks
         _ => Mark.None,
     };
 
-    /// <summary>The mark in the ring for what this sailor could take now: a handle looked at, a crew mate in the
-    /// water, a boat's side from the water, a loose part (none: the plain ring) or, carrying one, the frame it
-    /// would be laid in (a plus).</summary>
     public static Mark For(Sailor s)
     {
         if (s == null) return Mark.None;
@@ -40,7 +33,6 @@ public static class Marks
         return Mark.None;
     }
 
-    /// <summary>The mark for what is in this sailor's hands (the first fixed thing, else whatever is held).</summary>
     public static Mark Held(Sailor s)
     {
         if (s == null) return Mark.None;
@@ -55,7 +47,6 @@ public static class Marks
         return any != null ? Of(any.grip) : Mark.None;
     }
 
-    /// <summary>Which way the move keys work what is in hand: up and down (1), left and right (2), or neither (0).</summary>
     public static int Keys(Mark m) => m switch
     {
         Mark.Tiller => 2,
@@ -69,7 +60,6 @@ public static class Marks
     static readonly Dictionary<Mark, Texture2D> made = new();
     static Texture2D arrow;
 
-    /// <summary>The mark's texture (white, soft, on clear), made the first time it is asked for.</summary>
     public static Texture2D Texture(Mark m)
     {
         if (m == Mark.None) return null;
@@ -79,15 +69,12 @@ public static class Marks
         return t;
     }
 
-    /// <summary>A small arrowhead pointing up (turned for the other sides as it is drawn).</summary>
     public static Texture2D Arrow()
     {
         if (arrow == null) arrow = Draw(new List<(Vector2 a, Vector2 b, float w)> { (new(-0.6f, -0.3f), new(0f, 0.4f), 0.13f), (new(0.6f, -0.3f), new(0f, 0.4f), 0.13f) });
         return arrow;
     }
 
-    // The strokes of each mark, in a square from -1 to 1 (the ring's inside is about 0.74 out): each a
-    // segment from a to b, so thick; a dot is a segment of no length.
     static List<(Vector2 a, Vector2 b, float w)> Strokes(Mark m)
     {
         var s = new List<(Vector2 a, Vector2 b, float w)>();
@@ -101,11 +88,11 @@ public static class Marks
         }
         switch (m)
         {
-            case Mark.Tiller: // a lever: a bar rising to a big knob
+            case Mark.Tiller:
                 Line(-0.46f, -0.32f, 0.16f, 0.16f, 0.14f);
                 Line(0.28f, 0.26f, 0.28f, 0.26f, 0.34f);
                 break;
-            case Mark.Oar: // a thin shaft and a broad blade
+            case Mark.Oar:
                 Line(-0.5f, 0.5f, 0.02f, -0.02f, 0.11f);
                 Line(0.1f, -0.1f, 0.38f, -0.38f, 0.34f);
                 break;
@@ -115,21 +102,20 @@ public static class Marks
                 Line(0.12f, 0.46f, 0.3f, -0.08f, 0.1f);
                 Line(0.32f, -0.16f, 0.42f, -0.46f, 0.26f);
                 break;
-            case Mark.Halyard: // up and down
+            case Mark.Halyard:
                 Line(0f, -0.48f, 0f, 0.48f);
                 ArrowHead(new Vector2(0f, 0.5f), new Vector2(0f, 0f));
                 ArrowHead(new Vector2(0f, -0.5f), new Vector2(0f, 0f));
                 break;
-            case Mark.Sheet: // in and out, across
+            case Mark.Sheet:
                 Line(-0.48f, 0f, 0.48f, 0f);
                 ArrowHead(new Vector2(0.5f, 0f), new Vector2(0f, 0f));
                 ArrowHead(new Vector2(-0.5f, 0f), new Vector2(0f, 0f));
                 break;
-            case Mark.Anchor: // a ring, a shank, a stock, and two flukes
+            case Mark.Anchor:
                 Line(0f, 0.48f, 0f, 0.48f, 0.2f);
                 Line(0f, 0.38f, 0f, -0.44f);
                 Line(-0.22f, 0.24f, 0.22f, 0.24f);
-                // (The flukes a wide U, barbed at its tips: not an arrow.)
                 Line(-0.46f, -0.06f, -0.34f, -0.34f);
                 Line(-0.34f, -0.34f, 0f, -0.46f);
                 Line(0f, -0.46f, 0.34f, -0.34f);
@@ -137,7 +123,7 @@ public static class Marks
                 Line(-0.46f, -0.06f, -0.3f, -0.1f, 0.12f);
                 Line(0.46f, -0.06f, 0.3f, -0.1f, 0.12f);
                 break;
-            case Mark.Bucket: // an open pail with its handle
+            case Mark.Bucket:
                 Line(-0.32f, 0.22f, -0.22f, -0.42f);
                 Line(-0.22f, -0.42f, 0.22f, -0.42f);
                 Line(0.22f, -0.42f, 0.32f, 0.22f);
@@ -149,26 +135,26 @@ public static class Marks
                 Line(-0.42f, 0.2f, 0.42f, 0.2f, 0.1f);
                 Line(-0.42f, 0.2f, -0.42f, 0.2f, 0.26f);
                 break;
-            case Mark.Spar: // a plain pole, lying level
+            case Mark.Spar:
                 Line(-0.5f, 0f, 0.5f, 0f, 0.22f);
                 break;
-            case Mark.Horn: // a cone, mouth to the right
+            case Mark.Horn:
                 Line(-0.44f, 0.06f, 0.42f, 0.36f);
                 Line(-0.44f, -0.06f, 0.42f, -0.36f);
                 Line(0.42f, 0.36f, 0.42f, -0.36f);
                 Line(-0.44f, 0.06f, -0.44f, -0.06f);
                 break;
-            case Mark.Side: // up, over a line: climb aboard
+            case Mark.Side:
                 Line(-0.45f, -0.38f, 0.45f, -0.38f);
                 Line(0f, -0.22f, 0f, 0.46f);
                 ArrowHead(new Vector2(0f, 0.48f), new Vector2(0f, 0f));
                 break;
-            case Mark.Hand: // an open hand: a palm, four fingers and a thumb
+            case Mark.Hand:
                 Line(0.02f, -0.22f, 0.02f, -0.22f, 0.4f);
                 for (int i = 0; i < 4; i++) { float x = -0.2f + i * 0.14f; Line(x, -0.05f, x, 0.44f - Mathf.Abs(i - 1.5f) * 0.1f, 0.1f); }
                 Line(-0.2f, -0.24f, -0.46f, 0.0f, 0.1f);
                 break;
-            case Mark.Painter: // a loop of line, its end hanging
+            case Mark.Painter:
                 for (int i = 0; i < 10; i++)
                 {
                     float a0 = (0.15f + i * 0.17f) * Mathf.PI, a1 = (0.15f + (i + 1) * 0.17f) * Mathf.PI;
@@ -176,7 +162,7 @@ public static class Marks
                 }
                 Line(0.24f, -0.02f, 0.3f, -0.48f, 0.12f);
                 break;
-            case Mark.Plus: // into the frame
+            case Mark.Plus:
                 Line(-0.42f, 0f, 0.42f, 0f, 0.17f);
                 Line(0f, -0.42f, 0f, 0.42f, 0.17f);
                 break;
@@ -204,7 +190,7 @@ public static class Marks
                 px[y * n + x] = new Color(1f, 1f, 1f, a);
             }
         t.SetPixels32(px);
-        t.Apply(false, false); // (kept readable: 64 by 64, and a test counts what is drawn)
+        t.Apply(false, false);
         return t;
     }
 }

@@ -39,11 +39,11 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     readonly NetworkVariable<HourNext> hourNext = new(new HourNext { at = double.PositiveInfinity });
     readonly NetworkVariable<ForceNetworkSerializeByMemcpy<PaceSettings>> pace = new(new ForceNetworkSerializeByMemcpy<PaceSettings>(PaceSettings.Default));
     readonly NetworkVariable<bool> byHand = new();
-    readonly NetworkVariable<Vector3> wind = new();        // strength, and the way it blows (x, z)
-    readonly NetworkVariable<int> raftParts = new();       // the raft being built (Land/Castaway): logs laid, 256 its mast, 512 that it is this game's start, and from 1024 up how many times the host has jumped ahead
+    readonly NetworkVariable<Vector3> wind = new();
+    readonly NetworkVariable<int> raftParts = new();
 
-    readonly NetworkVariable<Vector4> seaByHand = new();   // with the wind by hand: its gusts, the swell's height and length, and 1 for the storm forced overhead
-    readonly NetworkVariable<double> breezeUntil = new(double.NegativeInfinity); // the first breeze (Castaway.BreezeUntil, B35)
+    readonly NetworkVariable<Vector4> seaByHand = new();
+    readonly NetworkVariable<double> breezeUntil = new(double.NegativeInfinity);
     readonly NetworkVariable<Vector2> fairToward = new(Vector2.zero);
     readonly NetworkVariable<int> islands = new();
     int islandsFollowed;
@@ -491,7 +491,6 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
         if (Sandcastles.Instance != null) Sandcastles.Instance.Follow(heaps.Count, heapAt);
         if (Loom.Instance != null) Loom.Instance.Follow(loomSince.Value, loomWoven.Value);
         if (CanoeYard.Instance != null) CanoeYard.Instance.Follow(canoeHave.Value & 15, canoeHave.Value >> 4, canoeLogsAt.Value, canoeLumpsAt.Value);
-        // A crew member's machine: the host's time and weather. (It doesn't hurry time itself: it follows.)
         GameClock.AskSpeed(TheHost, GameClock.Rank.Network, 1f);
         GameClock.AskAhead(TheHost, GameClock.Rank.Network, worldAhead.Value);
         if (!Pace.Settings.Equals(pace.Value.Value)) Pace.Use(pace.Value.Value);

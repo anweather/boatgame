@@ -25,7 +25,6 @@ public class PartsTests
         Assert.AreEqual(0f, Vector3.Cross(elbow - shoulder, hand - shoulder).magnitude, 1e-4f);
     }
 
-    // The sail's push square to the wind (Sail: a flat plate, its most), times its height over the mast's foot.
     static float Bending(BoatDesign d, float wind, float set)
     {
         float cn = d.squareSail ? 1.15f : 1.3f;

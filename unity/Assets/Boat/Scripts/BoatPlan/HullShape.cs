@@ -12,7 +12,6 @@ public static class HullShape
 
     public static (int[] port, int[] starboard) Gunwale() => HullPlan.Gunwale();
 
-    /// <summary>A coarse hull for the collider: PhysX's convex shapes take at most 255 faces.</summary>
     public static Mesh Collider(BoatDesign d) => Build(d, 8, 3);
 
     static Mesh Build(BoatDesign d, int stations, int halfSection)
@@ -26,10 +25,6 @@ public static class HullShape
         return mesh;
     }
 
-    /// <summary>The hull's look: Build's shape open at the top (the deck is only there to close the shell for
-    /// the water model), with a wall as thick as the wood: a second, smaller hull inside it facing in, and a
-    /// rim across the top between them. Planked hulls are faceted (each plank a flat); a carved one (a
-    /// dugout) is smooth. A raft keeps its deck: it's a deck of logs.</summary>
     public static Mesh Look(BoatDesign d)
     {
         var hull = Build(d);
@@ -43,7 +38,6 @@ public static class HullShape
         int o = verts.Count;
         verts.AddRange(inner.vertices);
         Open(inner.triangles, port, starboard, o, true, tris);
-        // The rim: the top of the wall, its own corners so its edges stay sharp.
         foreach (var side in new[] { port, starboard })
             for (int s = 0; s + 1 < side.Length; s++)
             {
@@ -60,10 +54,8 @@ public static class HullShape
         return d.carved ? Smooth(m) : Faceted(m);
     }
 
-    // How thick the hull's wood is (m): a dugout's carved wall, or a plank.
     static float Wall(BoatDesign d) => d.carved ? Mathf.Max(0.035f, d.beam * 0.05f) : 0.025f;
 
-    // The inside of the wall: the same hull, narrower and shallower by the wall, with no keel.
     static BoatDesign Inset(BoatDesign d, float wall)
     {
         var i = JsonUtility.FromJson<BoatDesign>(JsonUtility.ToJson(d));
@@ -73,7 +65,6 @@ public static class HullShape
         return i;
     }
 
-    // A shell's triangles without its deck (the ones wholly on the gunwale), moved by offset, turned to face in if asked.
     static void Open(int[] t, int[] port, int[] starboard, int offset, bool inward, List<int> into)
     {
         var rim = new HashSet<int>(port);
@@ -87,7 +78,6 @@ public static class HullShape
         }
     }
 
-    /// <summary>The same shape with soft normals: a carved hull, smooth all round.</summary>
     public static Mesh Smooth(Mesh hull)
     {
         var v = hull.vertices;
@@ -99,12 +89,8 @@ public static class HullShape
         return hull;
     }
 
-    // Planks run along the hull: u along it, v round the girth from the keel (a texture every 2 m along,
-    // every 1.2 m round).
     static Vector2 PlankUv(Vector3 p) => new(p.z / 2f, (Mathf.Abs(p.x) - p.y) / 1.2f);
 
-    /// <summary>The lid over an open hull, across the gunwales: never drawn, it keeps the sea from showing
-    /// inside the boat (HullMask.shader).</summary>
     public static Mesh Lid(BoatDesign d)
     {
         var hull = Build(d);
@@ -129,7 +115,6 @@ public static class HullShape
         return lid;
     }
 
-    /// <summary>The same shape, each face with its own corners, for a faceted look.</summary>
     public static Mesh Faceted(Mesh hull)
     {
         var v = hull.vertices;

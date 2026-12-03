@@ -11,4 +11,13 @@ network face (`ISharedBoat`) and its body (`IBody`). It is not the boats in play
 - **Prove a change:** `picked.mjs --run` (it picks the boats' and the ship's projects; `--long` for the ship's sailing), the
   lint, `compile.mjs`, the quick scripted run's hash (the boats' sailing).
 - **Gotchas:** the ship's `Beam` constant is `Breadth`; the plans are sums with no Unity object: a component only calls them.
+- **The hull's meshes (`HullShape`):** `Collider` is coarse, as PhysX's convex shapes take at most 255 faces; `Look` is
+  the shell open at the top (its deck is only there to close the shell for the water model) with a wall as thick as the
+  wood (`Wall`) and a rim, faceted for a planked hull and smooth for a carved one, and a raft keeps its deck of
+  logs; `Lid`, across the gunwales, is never drawn: it keeps the sea from showing inside the boat (`HullMask.shader`).
+  Planks' texture runs along the hull every 2 m and round the girth every 1.2 m.
+- **The designs (`BoatDesign`):** `MotorCanoe` is the sailing test's, not one of the game's boats; `Float`, the
+  outrigger's, is solid and never fills (pressed under it holds the canoe up, lifted its weight holds it down, D9);
+  `Longship` draws a metre, so it cannot cross the shallows a canoe can. `MastArm` is how high over the mast's foot the
+  sail pushes (m). Why the raft slips through the water: D4.
 - **Doc:** `../Boats/CLAUDE.md`.

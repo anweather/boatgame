@@ -70,7 +70,6 @@ public static class Cost
         return new Scope(id);
     }
 
-    /// <summary>Milliseconds a frame for each name since the last report, dearest first; and starts again.</summary>
     public static string Report()
     {
         int frames = UnityEngine.Time.frameCount - sinceFrame;

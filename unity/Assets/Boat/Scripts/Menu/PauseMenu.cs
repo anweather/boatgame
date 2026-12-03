@@ -20,7 +20,6 @@ public class PauseMenu : MonoBehaviour
 
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
 
-    /// <summary>The menu is open (a player's hands and feet are still while it is).</summary>
     public static bool Open
     {
         get => MenuRows.Open;
@@ -34,8 +33,6 @@ public class PauseMenu : MonoBehaviour
 
     enum Page { Main, Together, Keys, Code, Settings, Debug, Advanced }
 
-    // A row of the Settings page: its word, how to read and set its value, its range and a step for the keys
-    // and the pad (left and right), and whether it is a two-way toggle.
     sealed class Row
     {
         public string name;
@@ -82,7 +79,6 @@ public class PauseMenu : MonoBehaviour
                 Debug.Log("SAVE the start's notice pictured in " + picture);
             }
         }
-        // (In a build, what the screen came to, a little after: for a test.)
         if (Application.isEditor) yield break;
         yield return GameClock.WaitReal(3f);
         Debug.Log($"SETTINGS the screen is {Screen.width}x{Screen.height} {Screen.fullScreenMode}");
@@ -116,7 +112,6 @@ public class PauseMenu : MonoBehaviour
     void MakeRows()
     {
         if (rows.Count > 0) return;
-        // (The screen's sizes, each once, smallest first.)
         var seen = new List<Resolution>();
         foreach (var r in Screen.resolutions)
             if (!seen.Exists(o => o.width == r.width && o.height == r.height)) seen.Add(r);
@@ -133,7 +128,6 @@ public class PauseMenu : MonoBehaviour
         rows.Add(new Row { name = "Third person", get = () => Settings.ThirdPerson ? 1f : 0f, set = v => Settings.ThirdPerson = v > 0.5f, min = 0f, max = 1f, step = 1f, toggle = true });
     }
 
-    /// <summary>Changes a setting by its row (a test's or the keys'): the value, kept and applied.</summary>
     public void SetRow(string name, float value)
     {
         MakeRows();
@@ -150,7 +144,6 @@ public class PauseMenu : MonoBehaviour
         SetRow(row.name, v);
     }
 
-    /// <summary>The letters and figures a join code is made of (Relay's), and how long one is.</summary>
     public const string CodeLetters = "BCDFGHJKLMNPQRTW6789";
     public const int CodeLength = 6;
     int aimed = -1;
@@ -162,13 +155,11 @@ public class PauseMenu : MonoBehaviour
     GUIStyle title, item, itemOn, note, field;
     readonly List<(string label, System.Action act)> items = new();
     bool loading;
-    bool keeping;       // a save has been made or loaded this run: leaving writes one
+    bool keeping;
     float loadAsked = -10f;
 
     void OnEnable() => Application.quitting += Leaving;
 
-    // Leaving the game, however it is left: once a save has been made or loaded this run, the latest is kept
-    // (alone, or the host). A first-time player who quits in the first minute gets no save they never asked for.
     void Leaving()
     {
         if (keeping && !Crew && !friendsWorld) SaveNow();
@@ -182,24 +173,19 @@ public class PauseMenu : MonoBehaviour
 
     static bool Crew => Peers.Session != null && Peers.Net.Together && !Peers.Net.Hosting;
 
-    /// <summary>The menu's Quit: a save first (alone, or the host), then away.</summary>
     public void QuitNow()
     {
         if (!Crew) SaveNow();
-        keeping = false; // (written just now)
+        keeping = false;
         Application.Quit();
     }
 
-    // Held up or down: once at the press, again after 0.4 s, then every 0.12 s (unscaled: alone, the world's
-    // time stands still while the menu is open).
     int heldWay;
     float nextRepeat;
-    // Which the player is using: a pad (the chosen item has a ring beside it, and no cursor) or a mouse.
     bool byPad;
     Rect chosenAt;
     Texture2D ring;
 
-    /// <summary>Start or Esc: the menu opened, or shut (or back to the main page).</summary>
     public void Toggle()
     {
         if (Open && page != Page.Main) page = Page.Main;
@@ -207,19 +193,16 @@ public class PauseMenu : MonoBehaviour
         chosen = 0;
     }
 
-    /// <summary>Up (-1) or down (1) the list.</summary>
     public void Move(int way)
     {
         if (items.Count > 0) chosen = (chosen + way + items.Count) % items.Count;
     }
 
-    /// <summary>The chosen item taken.</summary>
     public void Take()
     {
         if (chosen < items.Count) items[chosen].act();
     }
 
-    /// <summary>Left (-1) or right (1): on the Settings page, the chosen row's value.</summary>
     public void Side(int way)
     {
         if (page == Page.Settings && chosen < rows.Count && way != 0) Nudge(rows[chosen], way);
@@ -233,7 +216,6 @@ public class PauseMenu : MonoBehaviour
         var kb = Keyboard.current;
         var pad = Gamepad.current;
         var mouse = Mouse.current;
-        // (The device in use: the last that did anything.)
         if (pad != null && (pad.wasUpdatedThisFrame && (pad.leftStick.ReadValue().magnitude > 0.3f || pad.dpad.ReadValue().sqrMagnitude > 0.1f
             || pad.buttonSouth.wasPressedThisFrame || pad.buttonEast.wasPressedThisFrame || pad.buttonWest.wasPressedThisFrame || pad.startButton.wasPressedThisFrame))) byPad = true;
         if (mouse != null && (mouse.delta.ReadValue().sqrMagnitude > 4f || mouse.leftButton.wasPressedThisFrame)) byPad = false;
@@ -247,8 +229,6 @@ public class PauseMenu : MonoBehaviour
             CodeInput(kb, pad);
             return;
         }
-        // Up and down (once at the press, then repeating while held), the chosen one taken, and on the Settings
-        // page left and right.
         bool typing = GUI.GetNameOfFocusedControl() == "code";
         int held = 0;
         if (kb != null && (kb.downArrowKey.isPressed || kb.sKey.isPressed && !typing) || pad != null && (pad.dpad.down.isPressed || pad.leftStick.down.isPressed)) held = 1;
@@ -275,7 +255,6 @@ public class PauseMenu : MonoBehaviour
         if (take) Take();
     }
 
-    /// <summary>Back a page; from the first, the menu shuts.</summary>
     public void Back()
     {
         if (page == Page.Code) page = Page.Together;
@@ -285,22 +264,16 @@ public class PauseMenu : MonoBehaviour
         chosen = 0;
     }
 
-    // ---------- The join code's wheel ----------
-
-    /// <summary>The code as far as it has been put in.</summary>
     public string Code => joinCode;
 
-    /// <summary>Point at one of the wheel's letters (-1: none).</summary>
     public void CodeAim(int index) => aimed = index < 0 ? -1 : index % CodeLetters.Length;
 
-    /// <summary>Take the letter pointed at; with the code whole and nothing pointed at, join by it.</summary>
     public void CodeTake()
     {
         if (aimed >= 0 && joinCode.Length < CodeLength) joinCode += CodeLetters[aimed];
         else if (aimed < 0 && joinCode.Length == CodeLength) CodeJoin();
     }
 
-    /// <summary>Take the last letter off.</summary>
     public void CodeUndo()
     {
         if (joinCode.Length > 0) joinCode = joinCode.Substring(0, joinCode.Length - 1);
@@ -319,7 +292,6 @@ public class PauseMenu : MonoBehaviour
     {
         if (pad != null)
         {
-            // The stick points at a letter: straight up is the first, and round with the clock.
             var stick = pad.leftStick.ReadValue();
             if (stick.magnitude > 0.55f)
                 aimed = Mathf.RoundToInt(Mathf.Repeat(Mathf.Atan2(stick.x, stick.y) * Mathf.Rad2Deg, 360f) / (360f / CodeLetters.Length)) % CodeLetters.Length;
@@ -338,8 +310,6 @@ public class PauseMenu : MonoBehaviour
     }
     bool padAimed;
 
-    // The wheel: the code's places across the top, its letters in a ring, the one pointed at large in
-    // the middle (or, with the code whole, the word to join by it).
     void DrawCode()
     {
         if (letter == null)
@@ -352,14 +322,12 @@ public class PauseMenu : MonoBehaviour
         var e = Event.current;
         var middle = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f + 40f);
         float ring = Mathf.Min(Screen.height * 0.27f, 230f);
-        // A keyboard just types (anything a code can hold).
         if (e.type == EventType.KeyDown && e.character != 0)
         {
             char c = char.ToUpperInvariant(e.character);
             if (char.IsLetterOrDigit(c) && joinCode.Length < CodeLength) joinCode += c;
             e.Use();
         }
-        // The mouse points: at a letter on the ring, or at the middle.
         if (e.type == EventType.MouseMove || e.type == EventType.MouseDown || e.type == EventType.Repaint && !padAimed && Mouse.current != null && Mouse.current.delta.ReadValue() != Vector2.zero)
         {
             var from = e.mousePosition - middle;
@@ -369,18 +337,15 @@ public class PauseMenu : MonoBehaviour
         if (e.type == EventType.MouseDown && e.button == 0) { CodeTake(); e.Use(); }
         if (e.type == EventType.MouseDown && e.button == 1) { CodeUndo(); e.Use(); }
 
-        // The code's places.
         string shown = "";
         for (int i = 0; i < CodeLength; i++) shown += (i < joinCode.Length ? joinCode[i] : '_') + (i < CodeLength - 1 ? " " : "");
         GUI.Label(new Rect(0, middle.y - ring - 120f, Screen.width, 56f), shown, slots);
-        // The ring.
         for (int i = 0; i < CodeLetters.Length; i++)
         {
             float a = i * (360f / CodeLetters.Length) * Mathf.Deg2Rad;
             var at = middle + new Vector2(Mathf.Sin(a), -Mathf.Cos(a)) * ring;
             GUI.Label(new Rect(at.x - 30f, at.y - 30f, 60f, 60f), CodeLetters[i].ToString(), i == aimed ? letterOn : letter);
         }
-        // The middle: what a press will do.
         bool whole = joinCode.Length == CodeLength;
         string will = aimed >= 0 && !whole ? CodeLetters[aimed].ToString() : whole ? "Join" : "";
         GUI.Label(new Rect(middle.x - 120f, middle.y - 40f, 240f, 80f), will, aimed < 0 && whole ? letterOn : slots);
@@ -404,7 +369,6 @@ public class PauseMenu : MonoBehaviour
         if (Open) Show(false);
     }
 
-    // With a pad in hand, a small ring beside the chosen item (the hands' ring: HelmHud.Round).
     void Ring()
     {
         if (!byPad || chosenAt.width <= 0f) return;
@@ -466,7 +430,6 @@ public class PauseMenu : MonoBehaviour
         }
         else if (page == Page.Settings)
         {
-            // One row a setting: its word and a slider, or a toggle. Nothing else.
             MakeRows();
             for (int i = 0; i < rows.Count; i++)
             {
@@ -525,7 +488,6 @@ public class PauseMenu : MonoBehaviour
                 items.Add(("Host on this network", net.Host));
                 items.Add(("Join", () => { page = Page.Code; aimed = -1; }));
             }
-            // (A friend's address, typed: its Join is one of the list, so a pad reaches it too.)
             if (net != null && !together && joinCode.Trim().Length > 0)
                 items.Add(("Join " + joinCode.Trim(), () =>
                 {
@@ -601,8 +563,6 @@ public class PauseMenu : MonoBehaviour
         GUILayout.Label($"{chosen + 1} of {total}", note);
         Ring();
     }
-
-    // ---------- Saving and loading ----------
 
     public void SaveNow()
     {
@@ -687,7 +647,6 @@ public class PauseMenu : MonoBehaviour
                 save.standing = s.transform.position;
                 save.yaw = s.Yaw;
             }
-            // A session's crew, each where their own machine has them (the host's save).
             if (Peers.Net.Hosting)
                 foreach (var c in Crews.Shared)
                 {
@@ -713,7 +672,6 @@ public class PauseMenu : MonoBehaviour
 
     static string CrewId(IMate o) => o.CrewId;
 
-    // Load asks once: a second press within three seconds loads (there is no undoing it).
     void AskLoad()
     {
         if (GameClock.RealFrameTime - loadAsked < 3f) { loadAsked = -10f; LoadNow(); }
@@ -886,7 +844,6 @@ public class PauseMenu : MonoBehaviour
     {
         loading = true;
         var cast = Castaway.Instance;
-        // (A game saved from the wrecked beginning, loaded into one that began aboard: wrecked first.)
         if (cast != null && save.castaway != null && save.castaway.begun && !cast.Begun) cast.Begin();
         float waited = 0f;
         while (cast != null && cast.Begun && cast.Waiting && waited < 40f)
@@ -896,13 +853,11 @@ public class PauseMenu : MonoBehaviour
         }
         yield return AtTheCity(save);
         if (ArrivingDark > 0f) StartCoroutine(Lifting());
-        // The clock and the hour.
         var pace = PaceSettings.Of(save.pace, save.weather);
         if (pace.Given) Pace.Use(pace);
         GameClock.MoveWorldTo(save.world);
         if (theSky.Here) theSky.InScene.HourShift = save.hourShift;
         if (save.ChartKept) CrewChart.Load(save.chart);
-        // The raft's building, its parts and the storm; then the raft itself where it was.
         if (cast != null && cast.Begun && save.castaway != null && save.castaway.begun) cast.Load(save.castaway);
         var raft = Raft();
         if (raft != null && save.raftThere && !raft.Stowed && !raft.remote)
@@ -938,7 +893,6 @@ public class PauseMenu : MonoBehaviour
         LoadBoats(save);
         if (LooseThings.Instance != null) LooseThings.Instance.Load(save.loose, save.pulls, raft != null && !raft.Stowed ? raft : null, save.TorchesSaved, save.MouldsSaved, save.TimberSaved, BoatOf);
         yield return null;
-        // You.
 
         var s = Sailor.Mine;
         if (s != null)
@@ -951,8 +905,6 @@ public class PauseMenu : MonoBehaviour
             else if (BoatOf(save.aboardBoat) is Boat other) { s.Strand(other.transform.position, save.yaw); s.Board(other, other.transform.TransformPoint(save.feet)); }
             else s.Strand(save.standing, save.yaw);
         }
-        // The crew, each told where to be (after their machines have followed the raft's jump, which would
-        // otherwise put them aboard it); one not in the save stays where the jump put them, by the host.
         if (Peers.Net.Hosting && save.crew.Count > 0)
         {
             yield return GameClock.WaitReal(1.5f);

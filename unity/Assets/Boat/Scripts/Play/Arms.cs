@@ -18,7 +18,6 @@ public class Arms : MonoBehaviour
     readonly Transform[] thigh = new Transform[2], shin = new Transform[2], feet = new Transform[2];
     Transform trunk, head;
 
-    /// <summary>The hands, for Sailor to put where they go.</summary>
     public Transform Hand(int i) => hands[i];
 
     void Awake()
@@ -36,10 +35,8 @@ public class Arms : MonoBehaviour
             feet[i].localScale = new Vector3(0.09f, 0.07f, 0.24f);
         }
         trunk = Limb("Trunk", PrimitiveType.Capsule, sleeve, 0.24f, true);
-        // (The head is only its shadow: the eyes are inside it.)
         head = Limb("Head", PrimitiveType.Sphere, skin, 0.22f, true);
         if (!wholeHead) head.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
-        // (Another player's arms cast shadows too.)
         if (wholeHead) foreach (var r in GetComponentsInChildren<MeshRenderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
     }
 
@@ -61,7 +58,6 @@ public class Arms : MonoBehaviour
         foreach (Transform part in transform) part.gameObject.SetActive(on);
     }
 
-    /// <summary>Lays both arms from the shoulders (under the eyes, turned with the body, not the head) to the hands.</summary>
     public void Pose(Vector3 eyes, Quaternion body, Vector3 left, Vector3 right, Quaternion look)
     {
         for (int i = 0; i < 2; i++)
@@ -69,7 +65,6 @@ public class Arms : MonoBehaviour
             float s = i == 0 ? -1f : 1f;
             var shoulder = eyes + body * new Vector3(s * 0.2f, -0.24f, -0.04f);
             var hand = i == 0 ? left : right;
-            // The elbow bends down and out, as arms do.
             var pole = body * new Vector3(s * 0.6f, -1f, -0.3f);
             var elbow = Joint(shoulder, hand, pole, UpperArm, Forearm);
             Bone(upper[i], shoulder, elbow);
@@ -78,11 +73,8 @@ public class Arms : MonoBehaviour
         }
     }
 
-    /// <summary>Lays the trunk from under the eyes to the hips, and both legs from the hips to the feet, the
-    /// knees bending the way given (in the world).</summary>
     public void Stand(Vector3 eyes, Quaternion body, Vector3 hips, Vector3 leftFoot, Vector3 rightFoot, Vector3 knees)
     {
-        // (The chest is behind the eyes, as it is: looking down you see past it to your legs.)
         var neck = eyes + body * new Vector3(0f, -0.22f, -0.17f);
         Bone(trunk, neck, hips);
         head.position = eyes + body * new Vector3(0f, -0.04f, -0.09f);
@@ -100,11 +92,8 @@ public class Arms : MonoBehaviour
         }
     }
 
-    /// <summary>Where the elbow goes for a hand at the end (the arm's lengths).</summary>
     public static Vector3 Elbow(Vector3 shoulder, Vector3 hand, Vector3 pole) => Joint(shoulder, hand, pole, UpperArm, Forearm);
 
-    // Where the middle joint of a limb of two bones goes for its end at a place: on the side the pole
-    // points to, or straight along a stretched limb.
     public static Vector3 Joint(Vector3 from, Vector3 end, Vector3 pole, float a, float b)
     {
         var to = end - from;
