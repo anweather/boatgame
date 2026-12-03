@@ -23,6 +23,8 @@ const issues = {
     task({ ...base, id: 'Q1', name: 'The first job', status: 'done', order: 10 }, 11, 3),
     task({ ...base, id: 'Q2', name: 'The second job', status: 'ready', needs: ['Q1'], order: 20 }, 12, 3),
     task({ ...base, id: 'Q3', name: 'The third job', status: 'ready', needs: ['Q2'], order: 30 }, 13, 3),
+    task({ ...base, id: 'Q4', name: 'The baseline measured again', status: 'ready', kind: 'chore', order: 40 }, 15, 3),
+    task({ ...base, id: 'Q5', name: 'The sail tears at rest (found by the PC)', status: 'ready', order: 50 }, 16, 3),
     { number: 14, title: 'a pull request', state: 'open', body: '', labels: [], pull_request: {} },
   ],
   'type:theme': [{ number: 1, title: 'Theme: one', state: 'open', labels: [{ name: 'type:theme' }], parent_issue_url: null }],
@@ -83,6 +85,14 @@ test('show reads a task by REST when GraphQL is refused, asking GraphQL once and
   assert.ok(!calls.some((c) => c.startsWith('repo ')));
   assert.equal(calls.filter((c) => c.includes('/issues?labels=')).length, 4);
   assert.ok(existsSync(join(s.dir, 'backlog.json')));
+});
+
+test('show names a chore its chore/ branch from its kind:chore label, a fault its bugfix/ and any other its feature/ (T142)', () => {
+  const s = standIn();
+  const branch = (id) => s.run('show', id).stdout.match(/its branch: (\S+)/)?.[1];
+  assert.equal(branch('Q4'), 'chore/Q4-the-baseline-measured-again');
+  assert.equal(branch('Q5'), 'bugfix/Q5-the-sail-tears-at-rest');
+  assert.equal(branch('Q2'), 'feature/Q2-the-second-job');
 });
 
 test('next by REST says what can be started, and leaves out pull requests', () => {

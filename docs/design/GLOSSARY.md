@@ -639,7 +639,8 @@ and the sailing word follows once in brackets.
   where every task's work comes back by a merge; the **release line**, `main`, holds only releases, each tagged
   `vX.Y.Z-alpha`, moved only by the user. A **work branch** is cut for one piece of work: a **feature branch**
   (`feature/<id>-<name>`, from `develop`), a **bugfix branch** (`bugfix/<id>-<name>`, from `develop`, for a fault someone
-  found: the task's name ends "(found by ...)"), a **hotfix branch** (`hotfix/<name>`, from `main`, back to both) or a
+  found: the task's name ends "(found by ...)"), a **chore branch** (`chore/<id>-<name>`, from `develop`, for work that
+  adds no capability: the task's issue is labelled `kind:chore`, T142), a **hotfix branch** (`hotfix/<name>`, from `main`, back to both) or a
   **release branch** (`release/<version>`, optional, a release's last fixes). The development lines before 2026-12-03
   are **retired**: named only in the history.
 

@@ -19,6 +19,11 @@ default, and a task's branch was `task/<id>-<name>` or `claude/<id>-<name>` whoe
     (`--no-ff`, so a task is one merge on `develop`'s first-parent line and a bisect over a batch lands on a task). A
     task is a **bugfix** when its name ends "(found by ...)": a fault the PC, the Mac, a check, another task or the
     user's playtest found; every other task is a **feature**. The name is the task's first six words.
+  - **`chore/<id>-<name>`** (the user, 2026-12-03, `docs/work/RULINGS.md`, "chore/ branches"; built by T142) is cut from
+    `develop` and comes back the same way, for work that adds no capability to the game or its tools: docs,
+    measurements and baselines, tool upkeep, renames, dependency and workflow upkeep. A task is a **chore** when its
+    issue is labelled `kind:chore` (the curator sets it when filing, `backlog.mjs add --chore`); a fault found stays a
+    bugfix. feature/ is kept for new game or tooling capability.
   - **`hotfix/<name>`** is cut from `main` for a fault in a released build, merged into `main` (tagged, a patch bump) and
     back into `develop`.
   - **`release/<version>`** is optional: cut from `develop` for a release's last fixes, merged into `main` and back.
@@ -34,4 +39,5 @@ default, and a task's branch was `task/<id>-<name>` or `claude/<id>-<name>` whoe
 - **Not decided here:** deleting the old branches (`task/*`, `claude/*`, `scratch/*`, `pictures/*`, the retired
   lines): the user's.
 - **Reopen if:** two development lines are needed again (a long-lived experiment would be a `feature/` branch instead),
-  or the found-by rule sorts tasks the curator would sort otherwise; then the rule moves to a label on the issue.
+  or the found-by rule sorts tasks the curator would sort otherwise; then the rule moves to a label on the issue, as the
+  chore's already is.

@@ -16,12 +16,12 @@ const usage = `node tools/work/backlog.mjs <command> [--offline]
   list [status]           every task, or those with one status
   show <id>               one task: its issue, what it needs and what needs it, its write-up
   tree                    the open tasks by theme, epic and feature, with their issues' numbers
-  take <taker> [<id>]     take the first task that machine's builder can start (or the one named, if it can be): labels it doing, by that taker, and names its branch (feature/ or bugfix/, tools/lib/branches.mjs)
+  take <taker> [<id>]     take the first task that machine's builder can start (or the one named, if it can be): labels it doing, by that taker, and names its branch (feature/, bugfix/ or chore/, tools/lib/branches.mjs)
   set <id> <status>       change a task's status (${statuses.join(', ')}): its label, open or closed, its card on the board
   report <id> <file>      put a builder's report (the file, Markdown) on the task's issue as a comment
   add <id> "<name>" --size S|M|L --who <who> --group <${groups.map((g) => g.id).join('|')}> --feature <issue>
-      [--lane pc|mac] [--needs A,B] [--after <id>] [--status ready] [--waits "<what>"] --spec <file>
-                          make a new task's issue, its write-up the file's text (the curator)
+      [--lane pc|mac] [--needs A,B] [--after <id>] [--status ready] [--waits "<what>"] [--chore] --spec <file>
+                          make a new task's issue, its write-up the file's text (the curator); --chore labels it kind:chore (a chore/ branch)
   need <id> <ids|->       what a task needs, comma separated (- for nothing)
   fetch                   read every task's issue into .cache/backlog.json, the copy used with --offline
   check                   fail on an unknown need, a cycle, a bad status, a ready builder's task with no write-up, a ready L
@@ -222,6 +222,7 @@ function main() {
     const t = { id, name, size: f.size, who: f.who, group: f.group, status: f.status ?? (f.spec ? 'ready' : 'later'), needs: f.needs ? String(f.needs).split(',') : [] };
     if (f.lane) t.lane = f.lane;
     if (f.waits) t.waits = f.waits;
+    if (f.chore) t.kind = 'chore';
     t.order = f.after ? orderAfter(data, f.after) : Math.max(0, ...data.tasks.map((x) => x.order)) + 10;
     if (t.order == null) fail([`no task ${f.after} to put it after`]);
     const feature = data.tree.find((n) => n.type === 'feature' && n.number === Number(f.feature));

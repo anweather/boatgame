@@ -42,8 +42,8 @@ answer the question first.
   `report <id> <file>` puts the builder's report on its issue, `add` makes a
   new task (the curator).
 - **Git flow** (D54, the user, 2026-12-03): `develop` is the development line; `main` holds releases
-  only, tagged `vX.Y.Z-alpha`, and only the user releases. A task is built on `feature/<id>-<name>`, or
-  `bugfix/<id>-<name>` for a fault someone found, cut from `develop` and merged back after its checks
+  only, tagged `vX.Y.Z-alpha`, and only the user releases. A task is built on `feature/<id>-<name>`,
+  `bugfix/<id>-<name>` for a fault someone found, or `chore/<id>-<name>` for a chore (label `kind:chore`), cut from `develop` and merged back after its checks
   (`backlog.mjs take` prints the name); `hotfix/<name>` from `main`, back to both. The base is named once,
   in `tools/lib/branches.mjs`; never push to `main` or force-push to `develop`.
 - **Say it plainly to the user:** a task by what it does, not its number

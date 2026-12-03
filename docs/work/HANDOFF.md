@@ -3,8 +3,8 @@
 ## Now (2026-12-03)
 
 - **Git flow** (D54, the user's ruling of 2026-12-03, T137): `develop` is the one development line; `main` holds releases
-  only, each a merge from `develop` (or a hotfix) tagged `vX.Y.Z-alpha`. A task is built on `feature/<id>-<name>` or, for
-  a fault someone found, `bugfix/<id>-<name>`, cut from `develop` and merged back after its checks; `hotfix/<name>` is cut
+  only, each a merge from `develop` (or a hotfix) tagged `vX.Y.Z-alpha`. A task is built on `feature/<id>-<name>`, for
+  a fault someone found `bugfix/<id>-<name>`, or for a chore (issue labelled `kind:chore`, T142) `chore/<id>-<name>`, cut from `develop` and merged back after its checks; `hotfix/<name>` is cut
   from `main`, merged to `main` (tagged, a patch bump) and back to `develop`; `release/<version>` is optional. The tools
   read the base from one place, `tools/lib/branches.mjs`; the lint fails a retired line named outside the history
   (`docs/work/RULINGS.md` and the studies). The curator merges into `develop`; only the user releases to `main`.
@@ -77,7 +77,7 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
   `node tools/check/tests.mjs --quiet`, `node tools/check/tour.mjs quick` (its last line, the run's hash, is
   c42270d57a05 on the PC today), `node tools/make/build.mjs`, `node tools/make/net.mjs <folder> 30`,
   `node tools/work/lint.mjs`, `node --test "tools/**/*.test.mjs"`.
-- One branch a task from `develop` (`feature/<id>-<name>`, or `bugfix/<id>-<name>` for a fault someone found; `backlog.mjs
+- One branch a task from `develop` (`feature/<id>-<name>`, `bugfix/<id>-<name>` for a fault someone found, or `chore/<id>-<name>` for a chore; `backlog.mjs
   take` prints it), merged back into `develop` after its checks, pushed. Nobody but the user's release touches `main`. A
   builder using the project folder means the curator commits from a spare worktree
   (`git worktree add <folder> origin/develop --detach`).
@@ -89,7 +89,7 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
 - **The PC**: `C:\Users\Andrew\Development\boatgame` (the builder in Unity), `boatgame-2` (a second clone, light work and
   core builds), the nightly's own clone `C:\Users\Andrew\Nightly\boatgame` (03:00, and after each batch).
 - **The Mac**: its own clone and Editor; paused.
-- **Cloud sessions**: build what the core covers without Unity, push `feature/...` or `bugfix/...` branches, never merge; a Unity
+- **Cloud sessions**: build what the core covers without Unity, push `feature/...`, `bugfix/...` or `chore/...` branches, never merge; a Unity
   machine merges them in a batch. A session with no `gh` writes its report in its branch's last commit
   (`docs/work/how-we-work.md`, "The backlog is GitHub's issues").
 

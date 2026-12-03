@@ -10,7 +10,7 @@ players). They run **once a batch**, never once a task. The full rule is in `doc
 ("Merging branches built without Unity, in a batch" and "Unity tasks in a batch too").
 
 The branches are git flow's (D54, `docs/work/how-we-work.md`, "The branches"): each task on its own
-`feature/<id>-<name>` or `bugfix/<id>-<name>` cut from `develop` (`node tools/work/backlog.mjs take` prints it), the
+`feature/<id>-<name>`, `bugfix/<id>-<name>` or `chore/<id>-<name>` cut from `develop` (`node tools/work/backlog.mjs take` prints it), the
 batch merged into `develop` and pushed. A batch never touches `main`, tags or force-pushes: a release is the user's.
 
 ## Each task, on its own
@@ -24,7 +24,7 @@ batch merged into `develop` and pushed. A batch never touches `main`, tags or fo
 
 ## The batch, once
 
-1. Stack every finished task (and every waiting `feature/...`, `bugfix/...`, or older `claude/...` or `task/...` branch)
+1. Stack every finished task (and every waiting `feature/...`, `bugfix/...`, `chore/...`, or older `claude/...` or `task/...` branch)
    onto a fresh tip of `develop`,
    rebasing or merging each in and resolving conflicts. A batch takes no new branch once its checks start.
 2. Run **the batch's regression test** on the whole, once, about 15 minutes (`docs/work/how-we-work.md`, "The

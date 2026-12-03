@@ -27,8 +27,9 @@ Then:
   B03, B06, B07, B05, then B11, B09, B10. A task that needs another waits
   for it. Each task has a spec in docs/backlog/: build what its "Build"
   says, prove every line of its "Done when", stay inside "Not in this task".
-- One branch a task, from the tip of develop: feature/<id>-<name>, or
-  bugfix/<id>-<name> for a fault someone found (backlog.mjs take prints it;
+- One branch a task, from the tip of develop: feature/<id>-<name>,
+  bugfix/<id>-<name> for a fault someone found, or chore/<id>-<name> for a
+  chore (backlog.mjs take prints it;
   never main, which only the user's release moves). Merge it into develop and push only when the task's own checks, the tests, the
   scripted run and the two-copy test all pass. If a task will not come right after
   an honest try, push its branch unmerged, mark it Blocked with the reason,

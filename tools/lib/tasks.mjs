@@ -32,6 +32,7 @@ export function labelsOf(t) {
   const l = ['type:task', `status:${t.status}`, `size:${t.size}`, `who:${t.who}`];
   if (t.lane) l.push(`machine:${t.lane}`);
   if (t.by) l.push(`by:${t.by}`);
+  if (t.kind) l.push(`kind:${t.kind}`);
   if (/the user/.test(t.name)) l.push('asked-by-the-user');
   if (t.status === 'decide' || t.who === 'user') l.push('waits-on-the-user');
   return l;
@@ -79,6 +80,7 @@ export function taskOfIssue(issue) {
   };
   if (label('machine')) t.lane = label('machine');
   if (label('by')) t.by = label('by');
+  if (label('kind')) t.kind = label('kind');
   if (h.waits) t.waits = h.waits;
   if (h.spec) t.spec = h.spec;
   t.writeup = writeupOf(issue.body);
@@ -242,7 +244,7 @@ export function milestones() {
 
 export function ensureLabels(names) {
   const have = new Set(JSON.parse(gh(['label', 'list', '--limit', '500', '--json', 'name'])).map((l) => l.name));
-  const colour = { type: '5319e7', theme: '0e8a16', status: 'fbca04', machine: 'c5def5', size: 'd4c5f9', who: 'bfdadc', by: 'ededed' };
+  const colour = { kind: 'c2e0c6', type: '5319e7', theme: '0e8a16', status: 'fbca04', machine: 'c5def5', size: 'd4c5f9', who: 'bfdadc', by: 'ededed' };
   for (const name of new Set(names)) {
     if (have.has(name)) continue;
     gh(['label', 'create', name, '--color', colour[name.split(':')[0]] ?? (name.startsWith('waits') ? 'd93f0b' : '1d76db'), '--force']);
@@ -265,5 +267,5 @@ export function moveCard(nodeId, status, projectNumber = 4) {
 export function setLabels(number, wanted) {
   const now = api('GET', `repos/${repo()}/issues/${number}`);
   const own = now.labels.map((l) => l.name).filter((l) => !managedLabel.test(l));
-  return api('PATCH', `repos/${repo()}/issues/${number}`, { labels: [...wanted, ...own] });
+  return api('PATCH', `repos/${repo()}/issues/${number}`, { labels: [...new Set([...wanted, ...own])] });
 }
