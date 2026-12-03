@@ -39,7 +39,7 @@ public class HelmHud : MonoBehaviour
         try
         {
             System.IO.Directory.CreateDirectory(NotesFolder);
-            string name = System.DateTime.Now.ToString("yyyyMMdd-HHmmss");
+            string name = GameClock.WallNow.ToString("yyyyMMdd-HHmmss");
             ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(NotesFolder, name + ".png"));
             var s = Sailor.Mine;
             var sea = Sea.Instance;
@@ -138,9 +138,9 @@ public class HelmHud : MonoBehaviour
                   "\n<b>F1</b> hands / helm keys   <b>F2</b> this panel   <b>F3</b> frame times" +
                   "\n<b>F4</b> time at normal speed   <b>F5</b> time faster (x2, 3, 6, 12, 30)   <b>Shift F5</b> the whole game faster (x2, 4, 8)   <b>H</b> hides the keys" +
                   "\n<b>F6</b> jump to the raft built   <b>Shift</b> run   <b>Space / X</b> jump   <b>Alt+Enter</b> window / full screen\n<b>F7</b> to the village   <b>F8</b> to a storm at sea   <b>F9</b> to the open sea   <b>F11</b> to the flax   <b>F10</b> a note (a picture and where you are)   <b>M</b> mute your voice   <b>Esc</b> the menu (play together, save, load, leave)</color>";
-        var net = NetSession.Instance;
+        var net = Peers.Session;
         if (net != null) text += "\n<b>Together:</b> " + net.Status;
-        if (net != null && NetVoice.Instance != null) text += "   <b>Voice:</b> " + NetVoice.Instance.Status;
+        if (net != null && net.Voice != null) text += "   <b>Voice:</b> " + net.Voice;
         const float wide = 470f;
         float tall = style.CalcHeight(new GUIContent(text), wide - 16f) + 12f;
         Box(new Rect(8, 8, wide, tall), text);

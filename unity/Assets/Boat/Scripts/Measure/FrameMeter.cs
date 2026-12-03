@@ -61,6 +61,16 @@ public class FrameMeter : MonoBehaviour
         StormArrival.FromArgs(args);
     }
 
+    void OnEnable()
+    {
+        MenuRows.Advanced.Remove(Row);
+        MenuRows.Advanced.Add(Row);
+    }
+
+    void OnDisable() => MenuRows.Advanced.Remove(Row);
+
+    (string, System.Action) Row() => ("Frame times: " + (show ? "shown" : "hidden"), () => show = !show);
+
     void Update()
     {
         using var cost = Cost.Of("FrameMeter.Update");

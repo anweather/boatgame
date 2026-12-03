@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// What the sea sounds like where the view is: the wind in your ears (by how fast the air passes you: the wind's speed and your own together; flying, B317, only a soft wind rising with the flight's speed, where the eye's own speed at 60 m/s had it at its top, its pitch doubled), the sea's wash (by how high it runs and how much of it is breaking), water along the hull you are on (by its speed), rain, the thump and hiss of a hull landing off a crest, a motor's drone and a strained mast's creak (the wind and the rain dulled inside a hut as under water, Muffle, B234); each a loop of noise made from numbers (Sound/Noise), turned up and down and pitched each frame. It puts the dulling under water (UnderEar) and, after it, the ears' meter (SoundMeter) on the listener.
+// What the sea sounds like where the view is: the wind in your ears (by how fast the air passes you: the wind's speed and your own together; flying, B317, only a soft wind rising with the flight's speed, where the eye's own speed at 60 m/s had it at its top, its pitch doubled), the sea's wash (by how high it runs and how much of it is breaking), water along the hull you are on (by its speed), rain, the thump and hiss of a hull landing off a crest, a motor's drone and a strained mast's creak (the wind and the rain dulled inside a hut as under water, Muffle, B234); each a loop of noise made from numbers (Sound/Noise), turned up and down and pitched each frame. It puts the dulling under water (UnderEar) on the listener and then says it found the ears (EarFound), where the ears' meter puts itself after it (Measure/SoundMeter, R22).
 public class SeaSound : MonoBehaviour
 {
     [Range(0f, 1f)] public float volume = 0.7f;
@@ -19,6 +19,8 @@ public class SeaSound : MonoBehaviour
     AudioLowPassFilter windDulled, rainDulled;
 
     public static float Sheltered { get; private set; }
+
+    public static event System.Action<AudioListener> EarFound;
 
     void OnEnable()
     {
@@ -111,7 +113,7 @@ public class SeaSound : MonoBehaviour
             {
                 ear = listener.GetComponent<UnderEar>();
                 if (ear == null) ear = listener.gameObject.AddComponent<UnderEar>();
-                if (listener.GetComponent<SoundMeter>() == null) listener.gameObject.AddComponent<SoundMeter>();
+                EarFound?.Invoke(listener);
             }
         }
         var went = had ? (eye - eyeBefore) / dt : Vector3.zero;

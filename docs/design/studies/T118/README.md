@@ -44,6 +44,18 @@ the player by `ILandCrew`, not `Sailor`); `BoatPhysicsPart` sets the physics ste
 analyzers refuse Unity's `Time`); `CityBlocksTests` moved to `Editor/Tests/`, allowed to name the city's look by its `Sealed`
 row; the boats' and the city's shaders are in their folders, the boats' and the ship's core tests in `core/Tests.Boats/` and
 `core/Tests.Ship/`.
+**Since R22 (round 6, 2026-12-02)** `Boat.Player` (`Scripts/Play/`), `Boat.Sound` (`Scripts/Sound/`) and `Boat.Menu` (`Scripts/Menu/`)
+are cut. The measurers left `Play/` and `Sound/` for `Scripts/Measure/` (15 files, still the game's assembly until R23) and the
+menu's five files went to `Scripts/Menu/`; the helm's scene part, which adds the measurers, is the Editor's (`Editor/HelmPart.cs`).
+The 13 pairs undone: the session is a face in World (`Peers`: `Peers.Net`, together, hosting and how many, filled by
+`Net/NetPeers`; `Peers.Session`, the menu's status, voice line, host, join and leave, filled by `NetSession`); another machine's
+player is `IMate` (`Play/IMate.cs`, worn by `NetSailor`, found in `Crews.Shared`); the menu's flag is `MenuRows.Open`; the ears'
+meter puts itself on the listener (`SeaSound.EarFound`) and the frame meter adds its row to the Debug page's Advanced page
+(`MenuRows.Advanced`); the raft's jump on load goes through `Boat.Shared` (`ISharedBoat`). The menu and `FramePhases` read real
+time through `GameClock` (`RealFrameTime`, `WaitReal`, `WallNow`, `Ticks`), the analyzers refusing Unity's `Time` there. Sixteen
+Unity tests moved into `Play/Tests/`, `Sound/Tests/`, `Menu/Tests/` and (`InlandPlantTests`) `LandPlan/Tests/`; the player's
+seven core tests into `core/Tests.Player/`; `ChartSheet.shader` into `Play/Shaders/`. Left for R23: `NetSession` still names
+`HelmHud` and `FrameMeter` (net>menu, net>measure), and `Boat.Menu`'s row keeps `-Boat.Net` with nothing naming it.
 
 - 661 C# files under `unity/Assets/Boat/Scripts` and `Editor` (`git ls-files unity/Assets/Boat/Scripts unity/Assets/Boat/Editor | grep -c '\.cs$'`); 555 of them under `Scripts/`, of which 92 are in the five assemblies
   T111 and T114 cut (`Boat.World`, `Boat.IslandMaker`, `Boat.CityLook`, `Boat.CityFaces`, `Boat.CityScene`) and 463

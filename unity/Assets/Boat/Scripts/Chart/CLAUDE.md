@@ -2,7 +2,7 @@
 
 ## As a module (R25)
 
-- **Is:** `Boat.Chart` (R18): the crew's chart as plain sums. Not the chart drawn in the hand (`Play/ChartSheet.cs`, `Shaders/ChartSheet.shader`, the player's).
+- **Is:** `Boat.Chart` (R18): the crew's chart as plain sums. Not the chart drawn in the hand (`Play/ChartSheet.cs`, `Play/Shaders/ChartSheet.shader`, the player's).
 - **Faces:** none filled by the game. **May reference:** `Boat.World`, `Boat.LandPlan`, `Boat.Goals` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
 - **Shaders:** none. **Tests:** `core/Tests.Chart/` (`ChartTests`), its Unity tests in `Tests/`, its own test assembly `Boat.Chart.Tests` (R26): `BoatPaceTests`. **Scene part:** none.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`; `dotnet run --project core/Islands -c Release -- chart` for the chart's pictures. The rest of this file is its detail and its gotchas.
@@ -126,7 +126,7 @@ an island seen from afar drawn nameless; a wide sheet, 4 by 3, held in both hand
   held before the eyes, 0.6 by 0.45 m at 0.42 m, filling most of the view; a hand closed again stows it. Drawn by
   `ChartDrawing.Draw` on a worker from a copy of the chart's text, at most every 3 s (the whole chart, `Chart.Whole`, while
   the debug row unlocks it), rows flipped for Unity; at a redraw the new drawing is inked over the old from the middle out
-  over the chart's easing time (`Shaders/ChartSheet.shader`, which the building kit carries so a build has it) with a
+  over the chart's easing time (`Play/Shaders/ChartSheet.shader`, which the building kit carries so a build has it) with a
   soft brush (`Chart: inked`); other changes are swapped in at once. Lit by the daylight. Another player holding it is
   seen holding a sheet before their eyes (`NetSailor`'s chart flag, `Sailor.ChartUp`).
 - **The debug page:** "The whole chart" and "The chart as found" (`CrewChart.Unlock`).

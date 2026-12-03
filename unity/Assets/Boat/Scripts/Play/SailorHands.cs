@@ -18,9 +18,9 @@ public partial class Sailor
             away += dir * (Room - m);
         }
         foreach (var c in boat.Crew)
-            if (!ReferenceEquals(c, this) && !(c is NetSailor)) From(c.Place);
-        foreach (var o in NetSailor.All)
-            if (o != null && !o.IsOwner && !o.InWater && o.OnBoat == boat) From(o.Place);
+            if (!ReferenceEquals(c, this) && !(c is IMate)) From(c.Place);
+        foreach (var c in Crews.Shared)
+            if (Crews.Alive(c) && c is IMate o && !o.IsOwner && !o.InWater && o.OnBoat == boat) From(o.Place);
         if (away.sqrMagnitude > 1e-8f) feet += Vector3.ClampMagnitude(away, SteppingAside * GameClock.Step);
     }
 

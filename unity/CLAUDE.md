@@ -30,7 +30,9 @@ beside this file.
 | | loose things, flax, the rack, the loom, the woven sail, timber and resin, the village's canoe | `Assets/Boat/Scripts/Land/CLAUDE.md` |
 | | the building kit: the looks and parts every built thing is made from (B223, D18) | `docs/building-kit.md` |
 | `Scripts/Boats/` | boat stats, hulls, sail, oars, rudder, anchor, lashing, the ship; an assembly of its own, `Boat.Boats` (R21) | `Assets/Boat/Scripts/Boats/CLAUDE.md` |
-| `Scripts/Play/` | the player and its hands, the menu, the aim ring | `Assets/Boat/Scripts/Play/CLAUDE.md` |
+| `Scripts/Play/` | the player and its hands, the aim ring: `Boat.Player` (R22), the network reached through `Peers` and `IMate` | `Assets/Boat/Scripts/Play/CLAUDE.md` |
+| `Scripts/Menu/` | the menu, the Debug page, the debug panel, the marks: `Boat.Menu` (R22) | `Assets/Boat/Scripts/Menu/CLAUDE.md` |
+| `Scripts/Measure/` | the measurers: the probe, the scripted run, the views, the bench's views, the frame and sound meters (the game's assembly until R23) | `../tools/CLAUDE.md` |
 | | saves, settings, playtest notes | `Assets/Boat/Scripts/Play/CLAUDE.md` |
 | `Scripts/Save/` | the save as a plain snapshot, its stores and its text, the loose things' and the flax's records in it; an assembly of its own, `Boat.Save` (R17) | `Assets/Boat/Scripts/Save/CLAUDE.md` |
 | | the measurers and the frame meter | `../tools/CLAUDE.md` |
@@ -44,7 +46,7 @@ beside this file.
 | `Scripts/Talk/` | people who speak: who they are, how talk starts and ends with no button, their lines in their city's voice, asks said aloud, the way (D50); their households, trades and days hour by hour with reasons, and the asks their needs make (K31); an assembly of its own, `Boat.Talk` (R17) | `Assets/Boat/Scripts/Talk/CLAUDE.md` |
 | `Scripts/Life/` | birds, fish, the reef's growth; `Boat.Life` (R20) | `Assets/Boat/Scripts/Life/CLAUDE.md` |
 | `Scripts/Look/` | shapes and textures from numbers, the birds' and fish's kinds; `Boat.Look` (R20; the players' body is in `Play/`) | `Assets/Boat/Scripts/Look/CLAUDE.md` |
-| `Scripts/Sound/` | every sound, made from numbers; the sound meter | `Assets/Boat/Scripts/Sound/CLAUDE.md` |
+| `Scripts/Sound/` | every sound, made from numbers: `Boat.Sound` (R22; its meter is `Measure/SoundMeter`) | `Assets/Boat/Scripts/Sound/CLAUDE.md` |
 | `Scripts/Net/` | playing together, the voices | `Assets/Boat/Scripts/Net/CLAUDE.md` |
 | `Analyzers/` | the game's own Roslyn analyzers (R17): `Boat.Checks.dll`, built from `../tools/analyzers/`, checking the `Boat.*` assemblies, each of which references `Boat.Analyzers` | `Assets/Boat/Analyzers/CLAUDE.md`, `../tools/CLAUDE.md`, "The analyzers" |
 | `Scripts/Meteor/` | a meteor cast in play: its aim, fall, splash, steam, ring wave and blow (D41), over `Scripts/Strike/`; the rogue wave (X23) and the lightning bolt (X24); the charms and the charm shelves, boards with pegs (X22) | `Assets/Boat/Scripts/Meteor/CLAUDE.md` |

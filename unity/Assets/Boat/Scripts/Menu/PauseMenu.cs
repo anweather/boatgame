@@ -17,7 +17,11 @@ using UnityEngine.InputSystem;
 public class PauseMenu : MonoBehaviour
 {
     /// <summary>The menu is open (a player's hands and feet are still while it is).</summary>
-    public static bool Open { get; private set; }
+    public static bool Open
+    {
+        get => MenuRows.Open;
+        private set => MenuRows.Open = value;
+    }
 
     public const string SaveName = "save.json";
     public static string SaveFile => Path.Combine(GameFolder.Path, SaveName);
@@ -62,21 +66,21 @@ public class PauseMenu : MonoBehaviour
             float waited = 0f;
             while (waited < 60f && (waited < 6f || Islands.Instance != null && !Islands.Instance.Ready))
             {
-                waited += Time.unscaledDeltaTime;
+                waited += GameClock.FrameTookSeconds;
                 yield return null;
             }
             if (!Open) Show(true);
             string picture = PictureAsked();
             if (picture != null)
             {
-                yield return new WaitForSecondsRealtime(4f);
+                yield return GameClock.WaitReal(4f);
                 ScreenCapture.CaptureScreenshot(picture);
                 Debug.Log("SAVE the start's notice pictured in " + picture);
             }
         }
         // (In a build, what the screen came to, a little after: for a test.)
         if (Application.isEditor) yield break;
-        yield return new WaitForSecondsRealtime(3f);
+        yield return GameClock.WaitReal(3f);
         Debug.Log($"SETTINGS the screen is {Screen.width}x{Screen.height} {Screen.fullScreenMode}");
     }
 
@@ -172,7 +176,7 @@ public class PauseMenu : MonoBehaviour
 
     public bool FriendsWorld => friendsWorld;
 
-    static bool Crew => NetSession.Instance != null && NetSession.Instance.Together && !Unity.Netcode.NetworkManager.Singleton.IsServer;
+    static bool Crew => Peers.Session != null && Peers.Net.Together && !Peers.Net.Hosting;
 
     /// <summary>The menu's Quit: a save first (alone, or the host), then away.</summary>
     public void QuitNow()
@@ -245,7 +249,7 @@ public class PauseMenu : MonoBehaviour
         int held = 0;
         if (kb != null && (kb.downArrowKey.isPressed || kb.sKey.isPressed && !typing) || pad != null && (pad.dpad.down.isPressed || pad.leftStick.down.isPressed)) held = 1;
         else if (kb != null && (kb.upArrowKey.isPressed || kb.wKey.isPressed && !typing) || pad != null && (pad.dpad.up.isPressed || pad.leftStick.up.isPressed)) held = -1;
-        float now = Time.unscaledTime;
+        float now = GameClock.RealFrameTime;
         if (held != heldWay)
         {
             heldWay = held;
@@ -300,9 +304,9 @@ public class PauseMenu : MonoBehaviour
 
     void CodeJoin()
     {
-        var net = NetSession.Instance;
+        var net = Peers.Session;
         if (net == null || joinCode.Length != CodeLength) return;
-        _ = net.JoinOnline(joinCode);
+        net.JoinOnline(joinCode);
         page = Page.Together;
         chosen = 0;
     }
@@ -384,8 +388,7 @@ public class PauseMenu : MonoBehaviour
         useGUILayout = open;
         page = Page.Main;
         aimed = -1;
-        var net = NetSession.Instance;
-        bool alone = net == null || !net.Together;
+        bool alone = Peers.Session == null || !Peers.Net.Together;
         GameClock.Hold(open && alone);
         Cursor.lockState = open ? CursorLockMode.None : CursorLockMode.Locked;
         Cursor.visible = open;
@@ -409,7 +412,7 @@ public class PauseMenu : MonoBehaviour
     void Say(string words)
     {
         said = words;
-        saidAt = Time.unscaledTime;
+        saidAt = GameClock.RealFrameTime;
     }
 
     void OnGUI()
@@ -435,9 +438,9 @@ public class PauseMenu : MonoBehaviour
             return;
         }
 
-        var net = NetSession.Instance;
-        bool together = net != null && net.Together;
-        bool crew = together && !Unity.Netcode.NetworkManager.Singleton.IsServer;
+        var net = Peers.Session;
+        bool together = net != null && Peers.Net.Together;
+        bool crew = together && !Peers.Net.Hosting;
         items.Clear();
         const float wide = 420f;
         float x = (Screen.width - wide) * 0.5f, y = Mathf.Max(40f, Screen.height * 0.5f - 250f);
@@ -451,7 +454,7 @@ public class PauseMenu : MonoBehaviour
             items.Add(("Resume", () => Show(false)));
             items.Add(("Play together", () => { page = Page.Together; chosen = 0; }));
             if (!crew) items.Add(("Save", SaveNow));
-            if (!crew && SaveGame.Saved(Store, SaveName)) items.Add((Time.unscaledTime - loadAsked < 3f ? "Load: press again" : "Load", AskLoad));
+            if (!crew && SaveGame.Saved(Store, SaveName)) items.Add((GameClock.RealFrameTime - loadAsked < 3f ? "Load: press again" : "Load", AskLoad));
             items.Add(("Settings", () => { page = Page.Settings; chosen = 0; }));
             items.Add(("Keys", () => { page = Page.Keys; chosen = 0; }));
             items.Add(("Debug", () => { page = Page.Debug; chosen = 0; }));
@@ -486,7 +489,7 @@ public class PauseMenu : MonoBehaviour
             if (chosen == rows.Count) chosenAt = GUILayoutUtility.GetLastRect();
             items.Add(("Back", () => { page = Page.Main; chosen = 0; }));
             GUILayout.Space(16f);
-            if (Time.unscaledTime - saidAt < 4f) GUILayout.Label("<b>" + said + "</b>", note);
+            if (GameClock.RealFrameTime - saidAt < 4f) GUILayout.Label("<b>" + said + "</b>", note);
             Ring();
             GUILayout.EndArea();
             return;
@@ -509,12 +512,12 @@ public class PauseMenu : MonoBehaviour
         else
         {
             GUILayout.Label(net != null ? net.Status : "no session here", note);
-            if (NetVoice.Instance != null && together) GUILayout.Label("Voice: " + NetVoice.Instance.Status, note);
+            if (net != null && net.Voice != null && together) GUILayout.Label("Voice: " + net.Voice, note);
             GUILayout.Space(8f);
             if (net != null && together) items.Add(("Leave", net.Leave));
             else if (net != null)
             {
-                items.Add(("Host", () => _ = net.HostOnline()));
+                items.Add(("Host", net.HostOnline));
                 items.Add(("Host on this network", net.Host));
                 items.Add(("Join", () => { page = Page.Code; aimed = -1; }));
             }
@@ -524,7 +527,7 @@ public class PauseMenu : MonoBehaviour
                 {
                     string to = joinCode.Trim();
                     if (to.Contains(".") || to == "localhost") net.Join(to);
-                    else { joinCode = to.ToUpperInvariant(); _ = net.JoinOnline(joinCode); }
+                    else { joinCode = to.ToUpperInvariant(); net.JoinOnline(joinCode); }
                 }));
             items.Add(("Back", () => { page = Page.Main; chosen = 0; }));
         }
@@ -548,7 +551,7 @@ public class PauseMenu : MonoBehaviour
         }
         Ring();
         GUILayout.Space(16f);
-        if (Time.unscaledTime - saidAt < 4f) GUILayout.Label("<b>" + said + "</b>", note);
+        if (GameClock.RealFrameTime - saidAt < 4f) GUILayout.Label("<b>" + said + "</b>", note);
         GUILayout.EndArea();
     }
 
@@ -613,7 +616,7 @@ public class PauseMenu : MonoBehaviour
             var raft = Raft();
             var save = new SaveGame
             {
-                game = Application.version, when = System.DateTime.Now.ToString("s"), world = GameClock.World, hourShift = sky != null ? sky.HourShift : 0f, pace = Pace.Settings.Record, weather = Pace.Settings.Kept(),
+                game = Application.version, when = GameClock.WallNow.ToString("s"), world = GameClock.World, hourShift = sky != null ? sky.HourShift : 0f, pace = Pace.Settings.Record, weather = Pace.Settings.Kept(),
                 raftThere = raft != null && !raft.Stowed,
                 castaway = cast != null ? cast.Save() : null,
                 chart = CrewChart.SaveText(),
@@ -681,11 +684,10 @@ public class PauseMenu : MonoBehaviour
                 save.yaw = s.Yaw;
             }
             // A session's crew, each where their own machine has them (the host's save).
-            var net = Unity.Netcode.NetworkManager.Singleton;
-            if (net != null && net.IsServer)
-                foreach (var o in NetSailor.All)
+            if (Peers.Net.Hosting)
+                foreach (var c in Crews.Shared)
                 {
-                    if (o == null || o.IsOwner) continue;
+                    if (!Crews.Alive(c) || c is not IMate o || o.IsOwner) continue;
                     int own = o.InWater ? -1 : OwnRafts.Aboard(o.OnBoat);
                     bool onShip = !o.InWater && o.OnBoat != null && OwnRafts.Instance != null && o.OnBoat == OwnRafts.Instance.ship;
                     string other = !o.InWater && o.OnBoat != null ? BoatKey(o.OnBoat) : "";
@@ -705,15 +707,15 @@ public class PauseMenu : MonoBehaviour
         }
     }
 
-    static string CrewId(NetSailor o) => !string.IsNullOrEmpty(o.SignInId) ? o.SignInId : o.LastingNumber != 0 ? "player " + o.LastingNumber : "client " + o.OwnerClientId;
+    static string CrewId(IMate o) => o.CrewId;
 
     // Load asks once: a second press within three seconds loads (there is no undoing it).
     void AskLoad()
     {
-        if (Time.unscaledTime - loadAsked < 3f) { loadAsked = -10f; LoadNow(); }
+        if (GameClock.RealFrameTime - loadAsked < 3f) { loadAsked = -10f; LoadNow(); }
         else
         {
-            loadAsked = Time.unscaledTime;
+            loadAsked = GameClock.RealFrameTime;
             Say("Load: press again");
         }
     }
@@ -779,7 +781,7 @@ public class PauseMenu : MonoBehaviour
         }
     }
 
-    static void BesideMe(NetSailor o)
+    static void BesideMe(IMate o)
     {
         var me = Sailor.Mine;
         if (me == null) return;
@@ -836,7 +838,7 @@ public class PauseMenu : MonoBehaviour
         {
             if (raised < 0f && cities.Laid != null) raised = waited;
             if (s != null) s.Strand(save.standing, save.yaw);
-            waited += Time.unscaledDeltaTime;
+            waited += GameClock.FrameTookSeconds;
             yield return null;
         }
         cities.Waited = false;
@@ -848,7 +850,7 @@ public class PauseMenu : MonoBehaviour
         float t = 0f;
         while (t < ArrivingLifts)
         {
-            t += Time.unscaledDeltaTime;
+            t += GameClock.FrameTookSeconds;
             ArrivingDark = 1f - Mathf.Clamp01(t / ArrivingLifts);
             Quieten();
             yield return null;
@@ -885,7 +887,7 @@ public class PauseMenu : MonoBehaviour
         float waited = 0f;
         while (cast != null && cast.Begun && cast.Waiting && waited < 40f)
         {
-            waited += Time.unscaledDeltaTime;
+            waited += GameClock.FrameTookSeconds;
             yield return null;
         }
         yield return AtTheCity(save);
@@ -908,7 +910,7 @@ public class PauseMenu : MonoBehaviour
                 raft.Body.position = raftAt;
                 raft.Body.rotation = raftTurn;
                 raft.transform.SetPositionAndRotation(raftAt, raftTurn);
-                if (raft.TryGetComponent(out NetBoat shared)) shared.Jump(raftAt, raftTurn);
+                raft.Shared?.Jump(raftAt, raftTurn);
                 raft.Body.linearVelocity = Vector3.zero;
                 raft.Body.angularVelocity = Vector3.zero;
                 raft.TakeInAnchors();
@@ -947,13 +949,12 @@ public class PauseMenu : MonoBehaviour
         }
         // The crew, each told where to be (after their machines have followed the raft's jump, which would
         // otherwise put them aboard it); one not in the save stays where the jump put them, by the host.
-        var net = Unity.Netcode.NetworkManager.Singleton;
-        if (net != null && net.IsServer && save.crew.Count > 0)
+        if (Peers.Net.Hosting && save.crew.Count > 0)
         {
-            yield return new WaitForSecondsRealtime(1.5f);
-            foreach (var o in NetSailor.All)
+            yield return GameClock.WaitReal(1.5f);
+            foreach (var c in Crews.Shared)
             {
-                if (o == null || o.IsOwner) continue;
+                if (!Crews.Alive(c) || c is not IMate o || o.IsOwner) continue;
                 var at = save.crew.Find(c => c.id == CrewId(o));
                 if (at == null)
                 {

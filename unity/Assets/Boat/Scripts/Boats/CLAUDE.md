@@ -216,7 +216,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   the village canoe whole 4,166 in 30, plain 756 in 1, block 152 in 1 (`BoatLevelsTests` hold the ship's plain under
   3,000 and her block under 200). `node tools/measure/boats/standins.mjs <folder>` pictures the ship and the canoe from
   100 m to 15 km before (`BoatStandIns.Off`, `-no-boat-standins`) and after, with a contact sheet, and weighs them;
-  `--film` sends the ship from her pier to 5 km (`Play/BoatAway`) and counts the pops (`measure/land/survey.py`).
+  `--film` sends the ship from her pier to 5 km (`Measure/BoatAway`) and counts the pops (`measure/land/survey.py`).
   `make/net.mjs <folder> 120 local standins` (`Net/NetStandInsTest`): the host's ship seen by both from 400 m, 1.5 and
   4 km. The sail's shader takes the dither (`Sail.shader`, one line); the crew's figures have no stand-in (B368).
 - **The pennant (B87):** at the masthead it streams with the apparent wind,

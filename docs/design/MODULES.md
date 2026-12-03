@@ -40,7 +40,7 @@
 | Sky stops pushing weather into everyone | In (R04): the sea, the birds and the thunder read the sky's weather here and now; 9 of the sky's 19 reaches out are left, all into the sea |
 | Two-player tests register themselves | Blocked: the two players stop agreeing |
 | A scene per module | In progress on the Mac |
-| An assembly per module | Round 5 of 8 in (R17 to R21): twenty-three assemblies of the game's own, the game's analyzers on each; the air, the far view, the sky and the sea each free of the game, for other games to take; the look, the boats' plain plans, the land and life cut (R20); the boats and the city's game side (R21) |
+| An assembly per module | Round 6 of 8 in (R17 to R22): twenty-six assemblies of the game's own, the game's analyzers on each; the air, the far view, the sky and the sea each free of the game, for other games to take; the look, the boats' plain plans, the land and life cut (R20); the boats and the city's game side (R21); the player, the sound and the menu (R22), the network reached only through faces |
 | Each module's Unity tests in its folder | In (R26): a cut module's Unity tests in its `Tests/` as an Editor-only test assembly of its own (`Boat.<Module>.Tests`), the shared helpers in `Boat.TestKit` (`Editor/TestKit/`); the lint's `modulefolders` rule holds it; what stays in `Editor/Tests/` names the rest of the game or the Editor (`tools/CLAUDE.md`, "Each module's Unity tests in its folder") |
 
 The decision behind this is ADR 0022 (`docs/design/adr/0022-*.md`); the measurements are in `docs/design/studies/modules-2026-11-22.md`.
@@ -79,6 +79,9 @@ The rest of the game is still `Assembly-CSharp`; the rounds still to come are `d
 | `Boat.CityFaces` | `Scripts/City/Faces/` | the city's faces on the game | World, IslandMaker | T114 |
 | `Boat.CityScene` | `Scripts/City/Scene/` | the city's own scene | World, IslandMaker, CityLook, CityFaces | T114 |
 | `Boat.City` | `Scripts/City/Game/` | the city's game side: the cities in the world, the city's boats, doors and rooms shown, lit windows, the views' places (`CityViews`), the faces filled | World, LandPlan, Save, Sky, Air, Far, Sea, Look, Land, IslandMaker, Boats, Talk, Goals, BoatPlan, CityLook, CityFaces, CityScene, MadeIslands | R21 (`CityViews` moved in; its shaders to `Shaders/`; its scene parts in `City/Editor/`, `Boat.Parts`) |
+| `Boat.Player` | `Scripts/Play/` | the sailor, the hands, the feet, the view, the helm, the hurry and passing time, the rest, the robot's body, the chart in the hand; its face for another machine's player (`IMate`) | World, LandPlan, Save, Sky, Air, Far, Sea, Look, Land, Life, Boats, Patches, Chart, BoatPlan; Input System, the render pipelines' core | R22 (the measurers out to `Scripts/Measure/`, the menu's files to `Scripts/Menu/`; `ChartSheet.shader` to `Shaders/`; the helm's part to the Editor's `Editor/HelmPart.cs`; the session through `Peers` (World), the crew mates through `IMate` in `Crews.Shared`, the menu's flag `MenuRows.Open`) |
+| `Boat.Sound` | `Scripts/Sound/` | every sound: the voices, the sea's, the deeds', the world's, under water | World, LandPlan, Sky, Air, Far, Sea, Look, Land, Life, Boats, Player, Patches, BoatPlan; Mathematics | R22 (the ears' meter to `Scripts/Measure/`, putting itself on the listener by `SeaSound.EarFound`) |
+| `Boat.Menu` | `Scripts/Menu/` | the menu, the Debug page, the debug panel, the marks, the settings applied | World, LandPlan, Save, Sky, Air, Far, Sea, Look, Land, Life, Boats, Player, Sound, Patches, Chart, IslandMaker, City, CityScene, BoatPlan; Input System, URP | R22 (the session's face `Peers.Session`, filled by `NetSession`; the frame meter's row through `MenuRows.Advanced`) |
 
 **What a change compiles (R17, the PC, the Editor's `Tundra build success` line, three each, a one-line change that leaves
 the assembly's public face as it was):** a change in a game (`Games/Morris.cs`) 2.9 to 3.2 s before the cut, 2.55 to 2.76 s
@@ -99,6 +102,10 @@ and 2.02 s after.
 **R21 (the same line, a change and its undo):** in the boats (`Boats/Oars.cs`) 1.62 s before the cut (13.9 s the first, a cold
 start), 1.35 and 1.43 s after; in the city's game side (`City/Game/CityBoats.cs`) 1.73 and 1.86 s before, 1.25 and 1.37 s after;
 in the player 1.73 and 1.67 s before, 1.52 and 1.43 s after.
+
+**R22 (the same line, a change and its undo):** in the player (`Play/Footing.cs`) 3.44 and 1.94 s before the cut, 1.25 and 1.32 s
+after (a restore Unity found unchanged took 0.36 to 0.44 s); in the sound (`Sound/Muffle.cs`) 1.31 and 1.39 s before, 0.96 and
+0.91 s after; in the menu (`Menu/PauseMenu.cs`) 1.35 and 1.45 s before, 0.97 and 0.93 s after.
 
 ## Cutting a module into an assembly of its own (T111, T114: how the city was cut; the next follows it)
 

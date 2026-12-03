@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The old scripted run, driven step by step through the open Editor (Play/Probe): the same test scenes every time and a line of numbers for each, compared with the last run; under ten minutes (B01). The scripted run the game plays itself is tools/check/tour.mjs.
+// The old scripted run, driven step by step through the open Editor (Measure/Probe): the same test scenes every time and a line of numbers for each, compared with the last run; under ten minutes (B01). The scripted run the game plays itself is tools/check/tour.mjs.
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, existsSync, renameSync, rmSync } from 'node:fs';
 import path from 'node:path';

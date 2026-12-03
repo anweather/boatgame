@@ -32,18 +32,18 @@
     <Compile Include="$(Game)Look/Tests/GroundLayersTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/Tests/GrassPlanTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/Tests/SeaAndHullTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)../Editor/Tests/FootingTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)../Editor/Tests/RestTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)../Editor/Tests/HurryTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/Tests/FootingTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/Tests/RestTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/Tests/HurryTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/Tests/CryTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)../Editor/Tests/ViewClearTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/Tests/ViewClearTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Tests/BeachPlantTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)../Editor/Tests/InlandPlantTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/Tests/InlandPlantTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/Tests/NightSkyTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Patches/Tests/PatchCostTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Patches/Tests/PatchPackCostTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)../Editor/Tests/MuffleTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)../Editor/Tests/SurfHeardTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/Tests/MuffleTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/Tests/SurfHeardTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Chart/Tests/BoatPaceTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/Tests/WeatherMapBlendTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/Tests/SwellBendTests.cs" Link="Game/%(Filename)%(Extension)" />
@@ -63,10 +63,10 @@
     <Compile Include="$(Game)Far/Tests/IslandFarTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/Tests/ForestShapeTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/Tests/SwayPlanTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)../Editor/Tests/SailorIntentTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)../Editor/Tests/FreeHandsTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)../Editor/Tests/FlightTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)../Editor/Tests/ThirdPersonTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/Tests/SailorIntentTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/Tests/FreeHandsTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/Tests/FlightTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/Tests/ThirdPersonTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/Tests/GripsTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Tests/LooseGripsTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/Tests/FrondPlanTests.cs" Link="Game/%(Filename)%(Extension)" />

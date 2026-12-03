@@ -52,6 +52,18 @@ public class SoundMeter : MonoBehaviour
 
     void Awake() => Instance = this;
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void OnTheEars()
+    {
+        SeaSound.EarFound -= PutOn;
+        SeaSound.EarFound += PutOn;
+    }
+
+    static void PutOn(AudioListener listener)
+    {
+        if (listener.GetComponent<SoundMeter>() == null) listener.gameObject.AddComponent<SoundMeter>();
+    }
+
     void OnDestroy()
     {
         if (Instance == this) Instance = null;

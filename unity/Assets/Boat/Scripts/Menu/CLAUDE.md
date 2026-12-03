@@ -1,0 +1,30 @@
+# The menu
+
+Code in `Assets/Boat/Scripts/Menu/`: the menu (Esc, `PauseMenu`: play together, save, load, settings, keys, the Debug
+page, quit), the Debug page's rows (`DebugMenu`), the debug panel and the hands' marks on screen (`HelmHud`, `Marks`)
+and the settings put into the engine (`SettingsApplied`). How each works is in `../Play/CLAUDE.md` ("What the screen
+shows", "Saves, settings and playtest notes"), where the player's and the menu's detail have always been.
+
+## As a module (R25)
+
+- **Is:** `Boat.Menu` (R22): the menu, the Debug page, the debug panel, the marks and the settings applied. Not the
+  network (`../Net/`), the measurers (`../Measure/`) or the player (`../Play/`).
+- **Faces:** it reaches the network only through the session's face, `Peers` (`World/Peers.cs`: `Peers.Net`, whether
+  this machine plays together, hosts and with how many; `Peers.Session`, the status, the voice's line and host, join and
+  leave, null with no session in the scene), filled by `Net/NetPeers` and `NetSession`; another machine's player through
+  `IMate` (`Play/IMate.cs`, kept in `Crews.Shared`), a boat's network side through `Boat.Shared` (`ISharedBoat`). It sets
+  `MenuRows.Open` (World), which the player reads to keep its hands off the game while the menu is open; a module adds
+  a row to the Debug page through `MenuRows.Debug` and to its Advanced page through `MenuRows.Advanced` (the frame meter,
+  `Measure/FrameMeter`), never named here. **May reference:** `Boat.World`, `LandPlan`, `Save`, `Sky`, `Air`, `Far`,
+  `Sea`, `Look`, `Land`, `Life`, `Boats`, `Player`, `Sound`, `Patches`, `Chart`, `IslandMaker`, `City`, `CityScene`,
+  `BoatPlan`; the Input System and URP (`SettingsApplied`); never `Boat.Net` (its row's `-Boat.Net`, the map turned at
+  the network in R23).
+- **Shaders:** none. **Tests:** its Unity tests in `Tests/`, `Boat.Menu.Tests` (R26): `MarksTests`. No core tests.
+  **Scene part:** none of its own: the helm's part (`Editor/HelmPart.cs`, the Editor's) puts the menu, the panel and
+  the measurers on the helm.
+- **Prove a change:** `node tools/work/lint.mjs`, `node tools/make/compile.mjs build`, `node tools/check/tests.mjs
+  --only MarksTests`, `node tools/measure/play/debug-menu.mjs`; two players (`make/net.mjs <folder> 40`) for anything
+  in the Play together page or the save.
+- **Gotchas:** the analyzers refuse Unity's `Time` here: the menu reads real time by `GameClock.RealFrameTime`,
+  `FrameTookSeconds`, `WaitReal` and `WallNow`. `Peers.Session` is an interface: test it against null, never Unity's
+  null. `PauseMenu.Open` is `MenuRows.Open`.

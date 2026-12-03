@@ -194,8 +194,8 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     public bool Diving { get; private set; }
     public Vector3 DiveWay => diveSpeed.sqrMagnitude > 1e-4f ? diveSpeed.normalized : Vector3.down;
     /// <summary>Aboard: the crew mate in the water it could pull aboard now (looked at, within reach), and the one it is pulling.</summary>
-    public NetSailor CouldHelp { get; private set; }
-    public NetSailor Pulling { get; private set; }
+    public IMate CouldHelp { get; private set; }
+    public IMate Pulling { get; private set; }
 
     Vector3 diveSpeed;
     bool diveWet;
@@ -495,7 +495,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
             yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg - heading;
             pitch = -Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg;
         }
-        intent = MenuGate.Gate(intent, PauseMenu.Open);
+        intent = MenuGate.Gate(intent, MenuRows.Open);
         Shock.Step(GameClock.Step);
         intent = KnockedDown.Gate(intent, Shock);
         var move = Vector2.ClampMagnitude(intent.move, 1f);
@@ -547,9 +547,9 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     {
         CouldHelp = null;
         if (LookingAt == null)
-            foreach (var other in NetSailor.All)
+            foreach (var c in Crews.Shared)
             {
-                if (other == null || other.IsOwner || !other.InWater) continue;
+                if (!Crews.Alive(c) || c is not IMate other || other.IsOwner || !other.InWater) continue;
                 var to = other.Eyes - view.transform.position;
                 if (to.magnitude < reach + 1.4f && Vector3.Angle(view.transform.forward, to) < 28f) CouldHelp = other;
             }

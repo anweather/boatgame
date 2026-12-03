@@ -4,6 +4,21 @@ Code in `Assets/Boat/Scripts/Sound/` and `Scripts/Sound/SeaSound`. All made from
 numbers, no recordings (`Noise`: `Maker`, `Loop`, `Once`, fixed seeds, D2).
 Nobody has listened to it yet: the levels are sane by number only.
 
+## As a module (R25)
+
+- **Is:** `Boat.Sound` (R22): every sound, the voices, the sea's, the deeds', the world's, under water. Not the ears'
+  meter (`../Measure/SoundMeter.cs`, the measurers'): it puts itself on the listener when `SeaSound` finds the ears
+  (`SeaSound.EarFound`), after the dulling under water.
+- **Faces:** sounds are asked for by name (`Sounds`, World); it names nothing of the game's assembly. **May reference:**
+  `Boat.World`, `LandPlan`, `Sky`, `Air`, `Far`, `Sea`, `Look` (the birds' kinds), `Land`, `Life`, `Boats`, `Player`,
+  `Patches`, `BoatPlan`; `Unity.Mathematics`.
+- **Shaders:** none. **Tests:** no core tests of its own folder; its Unity tests in `Tests/`, `Boat.Sound.Tests` (R26):
+  `AskedSoundsTests`, `MuffleTests`, `SoundTests`, `SurfHeardTests` (the core runs `MuffleTests` and `SurfHeardTests`
+  in `core/Tests.Sound`). **Scene parts:** `Editor/`: `SeaSoundPart`, `SoundPart`, in `Boat.Parts` by
+  `Editor/Boat.Parts.asmref`.
+- **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs
+  build`, `node tools/measure/sound/sound.mjs`, the quick scripted run's hash (its sound line).
+
 ## The voices (`Voices`)
 
 - Keeps every sound the game plays: loops (`Voices.Loop`, turned up and down
@@ -94,7 +109,7 @@ Nobody has listened to it yet: the levels are sane by number only.
 
 `UnderEar`, on the listener before the meter, takes all that reaches the ears (the world, a crew mate's
 voice, one's own sounds) about 12 dB down and through a two-pole low-pass at 450 Hz while the head is
-under (`Muffle`, a plain class with its tests in `Editor/Tests/MuffleTests`, also run by `dotnet test core`):
+under (`Muffle`, a plain class with its tests in `Tests/MuffleTests`, also run by `dotnet test core`):
 
 - under when `Sailor.Under` passes 0.25 m, back up only when it drops under 0.05 m, and held 0.35 s after
   each turn, so a swimmer at the surface (`Under` 0), a wave at the eyes or a diver held near the surface by

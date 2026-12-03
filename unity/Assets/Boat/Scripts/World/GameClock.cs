@@ -109,6 +109,16 @@ public static class GameClock
 
     public static float RealSeconds => UnityEngine.Time.realtimeSinceStartup;
 
+    public static float RealFrameTime => UnityEngine.Time.unscaledTime;
+
+    public static long Ticks => System.Diagnostics.Stopwatch.GetTimestamp();
+
+    public static long TicksASecond => System.Diagnostics.Stopwatch.Frequency;
+
+    public static System.DateTime WallNow => System.DateTime.Now;
+
+    public static WaitForSecondsRealtime WaitReal(float seconds) => new WaitForSecondsRealtime(seconds);
+
     public static double WorkerSeconds => System.Diagnostics.Stopwatch.GetTimestamp() / (double)System.Diagnostics.Stopwatch.Frequency;
 
     public static float CatchUpAtMost => UnityEngine.Time.maximumDeltaTime;

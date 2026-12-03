@@ -1,0 +1,14 @@
+{
+    "name": "Boat.Menu",
+    "rootNamespace": "",
+    "references": ["Boat.World", "Boat.LandPlan", "Boat.Save", "Boat.Sky", "Boat.Air", "Boat.Far", "Boat.Sea", "Boat.Look", "Boat.Land", "Boat.Life", "Boat.Boats", "Boat.Player", "Boat.Sound", "Boat.Patches", "Boat.Chart", "Boat.IslandMaker", "Boat.City", "Boat.CityScene", "Boat.BoatPlan", "Unity.InputSystem", "Unity.RenderPipelines.Universal.Runtime", "Boat.Analyzers"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

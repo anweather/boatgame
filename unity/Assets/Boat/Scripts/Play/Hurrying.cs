@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Globalization;
-using Unity.Netcode;
 using UnityEngine;
 
 // Hurrying a passage in play (B131): on the host (or alone), each frame counts the players aboard the host's boat and those sitting, finds whether the crew must act, only for a real danger (C70, C72: the gust's band, a storm's first signs coming, land, a reef or surf ahead within the safe distance at the boat's speed, another boat under way within Hurry.BoatStops, the hull touching, tipping, water coming aboard, the mast breaking, a sheet parting or a lashing snapping), gives each frame's top (Hurry.TopFor: eight times with no land within Hurry.OpenFrom nor a boat under way within Hurry.BoatSlows, easing to four as either closes; the land looked for every LandEvery of the game's time), steps Hurry and sets the whole game's multiplier from it (its top eased down when this machine's frames cannot keep up, B195); the crew's machines follow the host's clock (NetWorld). What passes is told on every machine seated aboard while the game is hurried, each from its own look at the same world (Hurry.Tell: an ordinary weather's first signs, the light's turning at dawn and dusk, a change of wind looked at each whole WindEvery of the shared world clock, so every machine looks at the same moments, C83): a HURRY told line and its own sound (ToldSounds), and the hurry goes on. HURRY lines in the log say when it is at its top and when and where it stopped, and why. Passing time while resting (L16) is worked out here too when no passage is hurried: every player sitting or lying (ashore, or aboard a boat tied up), those lying on a bed (Sailor.InBed), a storm's first signs at the village looked for every PassingTime.LooksEvery of the world's time, dawn and dusk as the mark; PassingTime gives the world's pace and the host moves the world's time ahead by it (GameClock.MoveAhead), which every crew machine follows (NetWorld's worldAhead). PASSING lines in the log.
@@ -72,20 +71,20 @@ public class Hurrying : MonoBehaviour
     {
         using var cost = Cost.Of("Hurrying.Update");
         if (saidLeft > 0f) saidLeft -= GameClock.FrameTookSeconds;
-        var net = NetworkManager.Singleton;
-        bool shared = net != null && net.IsListening;
+        var net = Peers.Net;
+        bool shared = net.Together;
         var me = Sailor.Mine;
         if (me == null) return;
         Tell(me);
-        if (shared && !net.IsServer) return;
-        int players = shared ? net.ConnectedClientsIds.Count : 1;
+        if (shared && !net.Hosting) return;
+        int players = shared ? net.Count : 1;
         var boat = me.boat;
         int aboard = 0, seated = 0;
         if (boat != null)
             foreach (var c in boat.Crew)
             {
                 if (c is Sailor s) { aboard++; if (Rest.Seated(s.Pose)) seated++; }
-                else if (c is NetSailor n) { aboard++; if (Rest.Seated(n.Pose)) seated++; }
+                else if (c is IMate n) { aboard++; if (n.Seated) seated++; }
             }
         bool all = players > 0 && aboard >= players && seated >= players;
         var why = all ? Why(boat) : Hurry.Why.None;
@@ -107,7 +106,7 @@ public class Hurrying : MonoBehaviour
             Debug.Log(Said("HURRY at the top, the whole game " + hurry.Most.ToString("0.#", CultureInfo.InvariantCulture) + " times as fast", boat));
         }
         if (hurry.Times < hurry.Most - 0.5f) atTop = false;
-        if (!hurry.Hurrying && !owns) PassTime(net, shared, players);
+        if (!hurry.Hurrying && !owns) PassTime(shared, players);
         if (stopped)
         {
             Reason = hurry.Stopped;
@@ -117,7 +116,7 @@ public class Hurrying : MonoBehaviour
         }
     }
 
-    void PassTime(NetworkManager net, bool shared, int players)
+    void PassTime(bool shared, int players)
     {
         int resting = 0, inBed = 0, underway = 0;
         void Count(Rest.Pose pose, Vector3 feet, Boat on)

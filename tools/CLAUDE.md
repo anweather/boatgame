@@ -309,7 +309,7 @@ shows what changed.
   on and not, swimming at the raft, lost 300 m from it in the open sea and
   washed up (B11), the open sea before the wind under the raft's own sail and
   then the woven one (B10, scene 16, the whole run only).
-- What `Play/Probe` (the measurer) gives each: how far the raft got and
+- What `Measure/Probe` (the measurer) gives each: how far the raft got and
   whether in the intended direction, aground, tilt, how the sea carried it,
   aboard, the slowest frame, the view inside something solid or one's own
   body, the crossing's minutes (and for the first crossing the hour it set
@@ -320,7 +320,7 @@ shows what changed.
   the raft is watched 30 s (`TourRunner.StartAboard`): how far it tipped, and by
   3 s, and whether you stayed aboard. Tipped to 15 degrees or thrown off, the
   line ends "NOT upright" and `check/tour.mjs` exits 1. Not with `from`.
-- **The game runs it itself in a build** (`Play/TourRunner`, `-tour <file>`):
+- **The game runs it itself in a build** (`Measure/TourRunner`, `-tour <file>`):
   the game clock is scripted from the first frame (one physics step a frame,
   the shared clock from a fixed moment, the islands' ground made in the frame
   it is asked for), so it runs about five times faster than real time in a
@@ -366,7 +366,7 @@ shows what changed.
   251 to 485 fps at 2560x1440 on an RTX 4080 Super before T06; since T06, the
   median of three runs on the PC 266 (`island`) to 528 (`looking-down`); about
   five minutes; a window opens. The target is 60 fps on an RTX 4070 at 1440p.
-- **Each view draws the weather it names (T06):** `Scripts/Play/BenchViews.cs`
+- **Each view draws the weather it names (T06):** `Scripts/Measure/BenchViews.cs`
   gives each view its weather beside its place and clock (the wind, the cloud,
   a storm overhead or one in sight at a distance and bearing, the swell), set
   directly and not from the seed's storms, the home waters or the pace, so a
@@ -497,7 +497,7 @@ their tests. `FrameMeter.Record` turns its pictures the right way up itself wher
 | `anchor` | B328 | `measure/boats/anchor-moved.mjs`: every boat's sea anchor streamed to its whole line, then "A ship by the dock" (the ship 200 m off it), each of the Debug page's places and a load after the ship was moved 150 m; each moved boat cast off if tied; the largest pull on a moved boat's line in the 10 s after (0 kN; before B328 1,666 kN) and her cone no more than 1 m past its stretched line (before, 154 m) |
 | `sane` | B332 | `measure/boats/anchor-moved.mjs`'s whole run watched every frame: every boat afloat a number, inside the world and no faster than 60 m/s (`BoatSane`); the boat frames that were not (0) |
 | `berth` | B282 | `measure/land/landing.mjs ship`: the least water under the ship's keel all along her at her mooring, when laid, as a save loads her and a minute on (at least 0.5 m) |
-| `ship` | B315 | the build started wrecked (as a player starts it, `-ship-check <folder>`, `Play/ShipCheck`): first the ship stowed at the start drawn nowhere (none of her parts), then the Debug page's "A ship by the dock" taken from the fresh start and after each of the page's eight places; a case fails with her object off, none of her parts drawn, under 0.5% of a view from her pier (she fills 1.8%), over 30 m from her berth or the player not aboard; a picture from her pier and one from one's own eyes each case. Before B315 all nine failed: the start turned every boat but the raft, the canoe and the own rafts off, the ship with them (none) |
+| `ship` | B315 | the build started wrecked (as a player starts it, `-ship-check <folder>`, `Measure/ShipCheck`): first the ship stowed at the start drawn nowhere (none of her parts), then the Debug page's "A ship by the dock" taken from the fresh start and after each of the page's eight places; a case fails with her object off, none of her parts drawn, under 0.5% of a view from her pier (she fills 1.8%), over 30 m from her berth or the player not aboard; a picture from her pier and one from one's own eyes each case. Before B315 all nine failed: the start turned every boat but the raft, the canoe and the own rafts off, the ship with them (none) |
 | `dry` | B301 | `measure/boats/ship-dry.mjs`: the sea seen inside the ship from stands in her lower deck, down her hatch and in her cabin, in three seas, level and heeled 15 degrees: the build's own picture against the same moment with the sea hidden (`nosea=1`, `tools/views/near/ship-dry-views.txt`, `tools/measure/boats/ship_dry.py`), a 3x3 block all differing by more than 10 of 255; the most of a view (0.01%: what is left is a few pixels of frame-to-frame shimmer at board edges; before B301 the lower deck read 11 to 18%). F31: the hatch and cabin views turned further down so the open sea outside her, past her rail heeled and through the cabin's door, is out of them (0.7% of a view before, the sea outside); `measure/boats/ship-dry.test.mjs`: a pool painted on her floor still fails |
 | `hut`, `gust`, `castle` | B234, B103, B224 | `measure/land/hut.mjs`, `measure/land/gust.mjs`, `measure/land/poured-castle.mjs`: their checks not met (none); the castle counts only the errors logged after its own Play mode began (T49) |
 | `dock` | B246, B255 | `make/net.mjs <folder> 75 local dock --three`: three copies of the build, the bell struck, a raft brought to the berth, taken, towed off, a second brought and taken; the half-seconds any raft flickered on any copy (none) |
@@ -525,8 +525,8 @@ their tests. `FrameMeter.Record` turns its pictures the right way up itself wher
 ## The game's own pictures (T52)
 
 The built game takes its own pictures: `node tools/views/views.mjs <views file> <folder> [--editor] [--only a,b]` starts the
-build (aboard, as the Editor starts; a 1280x720 window) with `-views <file> <folder>` (`Play/ViewTaker`, its list read by
-`Play/ViewList`, plain C# in the core, `ViewListTests`), which goes to each view, holds the shared clock (2400 s), the
+build (aboard, as the Editor starts; a 1280x720 window) with `-views <file> <folder>` (`Measure/ViewTaker`, its list read by
+`Measure/ViewList`, plain C# in the core, `ViewListTests`), which goes to each view, holds the shared clock (2400 s), the
 hour and the weather, puts the camera there (or the player, flown), waits for the far shapes and the islands to be
 made and at least 90 frames and 2 s, saves the game's own frame as `<view>.png`, and quits: for that frame the main
 camera draws its whole stack (the sky, clouds, far view, sea) into a texture of its own (`ViewTaker.DrawOffScreen`,
@@ -655,7 +655,7 @@ with the Editor's tools: `WeatherTables`, `StormPasses` and NUnit's `NonParallel
 (`core/Tests.props`) of a file there names it `$(Game)<Module>/Tests/<File>.cs`. The analyzers skip the test assemblies and
 the kit (a test may time itself). The lint's `modulefolders` rule (`work/rules/modulefolders.mjs`) fails a cut module's
 Unity test outside its `Tests/`, and a test in the shared `Editor/Tests/` that names only cut assemblies' types (it could
-move); what stays there names the rest of the game (the player, the sound, the menu, the network, the measurers) or the
+move); what stays there names the rest of the game (the network, the measurers, the meteor; since R22 the player's, the sound's and the menu's are in their modules) or the
 Editor's own code, and is counted.
 
 - **Only what needs Unity (T21):** `check/tests.mjs` runs by default only the classes `dotnet test core` does not build
@@ -695,7 +695,7 @@ The comment rule stays the lint's: the compiler does not know a new line from an
 `dotnet test core` (from the repo's root, .NET 8 or later):
 
 - builds `Sea/SeaWaves.cs`, `SeaWeather.cs` and `SeaOfWeatherAhead.cs` (R22), `WeatherCells.cs`, `Storms.cs`, `WeatherAhead.cs`,
-  `PaceSettings.cs`, `IslandPlan.cs`, `HillPath.cs`, `IslandRocks.cs` (R21), `BeachPlants.cs`, `InlandPlants.cs`, `ForestTrees.cs`, `ForestCap.cs`, `ForestFar.cs`, `Look/ForestShapes.cs`, `Look/PlantShapes.cs` and `Look/FallenPalms.cs` (B212), `Look/SwayPlan.cs`, `Land/DockDeck.cs`, `Land/VillageLayout.cs`, `Play/RestingPlaces.cs` and `Play/PassingTime.cs` (L16), `Land/KitPalette.cs` and `Land/ThatchShape.cs` (B222, B223), `Land/LooseGrips.cs` (B217), `Play/SailorIntent.cs`, `Play/ScriptedIntent.cs`, `Play/ViewList.cs` (T52), `Boats/Grip.cs`, `Boats/OwnRaftPlan.cs` (B182), `SkyFigures.cs`, `NightStars.cs`, `SurfPeriods.cs`, `WeatherMapBlend.cs`,
+  `PaceSettings.cs`, `IslandPlan.cs`, `HillPath.cs`, `IslandRocks.cs` (R21), `BeachPlants.cs`, `InlandPlants.cs`, `ForestTrees.cs`, `ForestCap.cs`, `ForestFar.cs`, `Look/ForestShapes.cs`, `Look/PlantShapes.cs` and `Look/FallenPalms.cs` (B212), `Look/SwayPlan.cs`, `Land/DockDeck.cs`, `Land/VillageLayout.cs`, `Play/RestingPlaces.cs` and `Play/PassingTime.cs` (L16), `Land/KitPalette.cs` and `Land/ThatchShape.cs` (B222, B223), `Land/LooseGrips.cs` (B217), `Play/SailorIntent.cs`, `Play/ScriptedIntent.cs`, `Measure/ViewList.cs` (T52), `Boats/Grip.cs`, `Boats/OwnRaftPlan.cs` (B182), `SkyFigures.cs`, `NightStars.cs`, `SurfPeriods.cs`, `WeatherMapBlend.cs`,
   `Boats/BoatDesign.cs`, `HullPlan.cs`, `ShipPlan.cs` (B260), `Fin.cs` (B269), `ShipParts.cs` (B268), `ICrew.cs`, `CrewStub.cs`,
   `Land/FootprintBook.cs`, `Life/BirdKind.cs`, `Colony.cs`, `Shoal.cs` (T12), `FishingLine.cs` (B293), `LineFish.cs`, `FishingGrounds.cs`, `FishSigns.cs`, `HandLine.cs`, `FishFight.cs`, `CaughtFish.cs` (G03),
   `Boats/IBody.cs`, `Sail.cs`, `Oars.cs`, `Motor.cs`, `Anchor.cs`, `Berth.cs` (T13),

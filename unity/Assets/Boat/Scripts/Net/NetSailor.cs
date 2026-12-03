@@ -9,7 +9,7 @@ using UnityEngine;
 // Where a sailor is goes by the boat it is on: its place on the deck, not in the world. The boat
 // moves under everyone the same (NetBoat), so a crew mate on a pitching deck stands still on it on
 // every machine, with nothing to jitter. Off a boat (ashore, swimming) it is a place in the world.
-public class NetSailor : NetworkBehaviour, IShared, ICrewMember
+public class NetSailor : NetworkBehaviour, IMate
 {
     const NetworkVariableWritePermission Mine = NetworkVariableWritePermission.Owner;
     readonly NetworkVariable<NetworkBehaviourReference> aboard = new(default, NetworkVariableReadPermission.Everyone, Mine);
@@ -124,6 +124,8 @@ public class NetSailor : NetworkBehaviour, IShared, ICrewMember
     }
 
     public string Key => OwnRafts.KeyOf(OwnerClientId, SignInId);
+
+    public string CrewId => !string.IsNullOrEmpty(SignInId) ? SignInId : LastingNumber != 0 ? "player " + LastingNumber : "client " + OwnerClientId;
 
     Boat On => aboard.Value.TryGet(out NetBoat b) ? b.Boat : null;
     /// <summary>The boat it is on, or hanging on to the side of (null ashore or swimming).</summary>

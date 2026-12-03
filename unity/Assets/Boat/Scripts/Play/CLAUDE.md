@@ -1,5 +1,25 @@
 # Play: player and hands; saves and settings
 
+## As a module (R25)
+
+- **Is:** `Boat.Player` (R22): the sailor (`Sailor` and its ways of being), the hands, the feet, the view, the helm,
+  the hurry and passing time, the rest, the robot's body, the chart in the hand. Not the menu (`../Menu/`, `Boat.Menu`),
+  the measurers (`../Measure/`: `Probe`, `TourRunner`, `ViewTaker`, `FrameMeter`, `BenchViews` ...) or the network.
+- **Faces:** another machine's player is an `IMate` (`IMate.cs`: on a boat, its save id, pulled aboard, put back),
+  which the network's sailor wears and keeps in `Crews.Shared`; the session is `Peers.Net` (`World/Peers.cs`: together,
+  hosting, how many); the menu being open is `MenuRows.Open`. It names nothing of the game's assembly (0 upward
+  crossings). **May reference:** `Boat.World`, `LandPlan`, `Save`, `Sky`, `Air`, `Far`, `Sea`, `Look`, `Land`, `Life`,
+  `Boats`, `Patches`, `Chart`, `BoatPlan`; the Input System, and the render pipelines' core (`DeviceIntent` turns its
+  debug keys off).
+- **Shaders:** `Shaders/ChartSheet.shader` (the building kit carries it so a build has it). **Tests:** `core/Tests.Player/`;
+  its Unity tests in `Tests/`, `Boat.Player.Tests` (R26): `BoardingTests`, `FlightTests`, `FootingTests`,
+  `FreeHandsTests`, `HurryTests`, `PartsTests`, `RestTests`, `SailorIntentTests`, `ThirdPersonTests`, `ViewClearTests`.
+  **Scene parts:** `Editor/`: `CameraPart`, `RobotKitPart`, `SailorPart`, in `Boat.Parts` by `Editor/Boat.Parts.asmref`;
+  the helm's part is the Editor's (`Assets/Boat/Editor/HelmPart.cs`: it adds the measurers too).
+- **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs
+  build`, the Editor's tests, the quick scripted run's hash; two players plain and with hands.
+- **Gotchas:** the analyzers refuse Unity's `Time` and a `Stopwatch` here: `FramePhases` reads `GameClock.Ticks`.
+
 ## The player, the hands, the menu and the body
 
 Code in `Assets/Boat/Scripts/Play/` and `Scripts/Look/`. Two hands and few

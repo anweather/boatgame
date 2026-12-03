@@ -1,0 +1,14 @@
+{
+    "name": "Boat.Player",
+    "rootNamespace": "",
+    "references": ["Boat.World", "Boat.LandPlan", "Boat.Save", "Boat.Sky", "Boat.Air", "Boat.Far", "Boat.Sea", "Boat.Look", "Boat.Land", "Boat.Life", "Boat.Boats", "Boat.Patches", "Boat.Chart", "Boat.BoatPlan", "Unity.InputSystem", "Unity.RenderPipelines.Core.Runtime", "Boat.Analyzers"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

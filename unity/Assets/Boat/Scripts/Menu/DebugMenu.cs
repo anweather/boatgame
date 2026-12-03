@@ -84,8 +84,11 @@ public static class DebugMenu
         var inv = System.Globalization.CultureInfo.InvariantCulture;
         var hud = Object.FindFirstObjectByType<HelmHud>();
         if (hud != null) Add("Debug panel: " + Shown(hud.show), () => hud.show = !hud.show, _ => hud.show = !hud.show);
-        var meter = Object.FindFirstObjectByType<FrameMeter>();
-        if (meter != null) Add("Frame times: " + Shown(meter.show), () => meter.show = !meter.show, _ => meter.show = !meter.show);
+        foreach (var row in MenuRows.Advanced)
+        {
+            var (label, take) = row();
+            if (label != null) Add(label, take, _ => take());
+        }
         Add(MadeIslandsRow, MadeIslandsToggled, _ => MadeIslandsToggled());
         Places();
         Clock(inv);

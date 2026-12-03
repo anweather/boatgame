@@ -8,7 +8,7 @@
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`; never touch the kept saves (`unity/Builds/saves-kept-0304/`) or the player's own. The rest of this file is its detail and its gotchas.
 
 The save is `SaveGame`, plain C# built in the core (`core/World/World.csproj`) and tested there
-(`core/Tests.Save/SaveGameTests.cs`). The menu (`Play/PauseMenu`) only makes one from the world and
+(`core/Tests.Save/SaveGameTests.cs`). The menu (`Menu/PauseMenu`) only makes one from the world and
 puts the world back from it.
 
 - **`SaveGame`**: what is saved (the fields, in the order they are written), its version

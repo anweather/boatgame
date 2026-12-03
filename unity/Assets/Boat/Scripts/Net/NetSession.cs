@@ -58,7 +58,7 @@ using UnityEngine;
 //   -net-test-skips        (both) the host takes each Debug page place; the crew follows (B336: NetSkipsTest adds itself)
 //   -net-test-dock         (three) the host and the first joiner ask for rafts of their own, the second joiner takes one moored at the dock; each logs every own raft's steps frame to frame (B246: NetDockTest)
 //   -net-test-haul         (both) off the forest island the two carry a timber log into the water, the host tows it 500 m and jumps off the village, the joiner drags it ashore there; each logs the log and the raft (B152: NetHaulTest)
-public class NetSession : MonoBehaviour
+public class NetSession : MonoBehaviour, IPlayTogether
 {
     public const ushort Port = 7777;
     public const int MaxPlayers = 4;
@@ -92,7 +92,22 @@ public class NetSession : MonoBehaviour
     public bool Together => Net != null && Net.IsListening;
     public bool Hosting => Net != null && Net.IsServer;
 
-    void Awake() => Instance = this;
+    void Awake()
+    {
+        Instance = this;
+        Peers.Session = this;
+    }
+
+    void OnDestroy()
+    {
+        if (ReferenceEquals(Peers.Session, this)) Peers.Session = null;
+    }
+
+    public string Voice => NetVoice.Instance != null ? NetVoice.Instance.Status : null;
+
+    void IPlayTogether.HostOnline() => _ = HostOnline();
+
+    void IPlayTogether.JoinOnline(string code) => _ = JoinOnline(code);
 
     void Start()
     {

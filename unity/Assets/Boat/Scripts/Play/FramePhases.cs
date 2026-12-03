@@ -34,11 +34,11 @@ public static class FramePhases
     {
         Mark(4);
         if (StallMs <= 0.0) return;
-        long until = Stopwatch.GetTimestamp() + (long)(StallMs * Stopwatch.Frequency / 1000.0);
+        long until = GameClock.Ticks + (long)(StallMs * GameClock.TicksASecond / 1000.0);
         StallMs = 0.0;
         StepsAfterStall = -1;
         MsAfterStall = -1.0;
-        while (Stopwatch.GetTimestamp() < until) { }
+        while (GameClock.Ticks < until) { }
         stallCounting = 2;
     }
 
@@ -143,7 +143,7 @@ public static class FramePhases
         }
     }
 
-    static void Mark(int phase) => at[phase] = Stopwatch.GetTimestamp();
+    static void Mark(int phase) => at[phase] = GameClock.Ticks;
 
     static void Step()
     {
@@ -153,10 +153,10 @@ public static class FramePhases
 
     static void StartOfFrame()
     {
-        long now = Stopwatch.GetTimestamp();
+        long now = GameClock.Ticks;
         if (frameStart >= 0)
         {
-            double tick = 1000.0 / Stopwatch.Frequency;
+            double tick = 1000.0 / GameClock.TicksASecond;
             for (int i = 0; i < Count; i++)
             {
                 if (at[i] == 0) { last[i] = 0.0; continue; }

@@ -45,9 +45,12 @@ Scripts/Look/                    middle
 Scripts/Net/                     shared
 Scripts/Patches/                 shared
 Scripts/Play/                    near
-Scripts/Play/StartScene.cs       shared
-Scripts/Play/BoatAway.cs         shared
-Scripts/Play/EyeDrift.cs         shared
+Scripts/Measure/                 near
+Scripts/Measure/StartScene.cs    shared
+Scripts/Measure/BoatAway.cs      shared
+Scripts/Measure/EyeDrift.cs      shared
+Scripts/Measure/SoundMeter.cs    shared
+Scripts/Menu/                    near
 Scripts/World/GameFolder.cs       shared
 Scripts/World/SaveFolder.cs       shared
 Scripts/Save/                    shared
@@ -163,7 +166,7 @@ Scripts/Sky/WindBelts.cs         shared
 
 Scripts/Air/Shaders/Air.hlsl                 far
 Scripts/Look/Shaders/Bird.shader              middle
-Shaders/ChartSheet.shader        near
+Scripts/Play/Shaders/ChartSheet.shader near
 Scripts/Land/Shaders/Kit.shader               middle
 Scripts/Land/Shaders/KitPatches.hlsl          middle
 Scripts/World/Shaders/KitIndoors.hlsl          middle

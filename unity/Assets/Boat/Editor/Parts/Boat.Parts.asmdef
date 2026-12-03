@@ -1,7 +1,7 @@
 {
     "name": "Boat.Parts",
     "rootNamespace": "",
-    "references": ["Boat.World", "Boat.LandPlan", "Boat.Air", "Boat.Far", "Boat.Sky", "Boat.Sea", "Boat.Look", "Boat.Patches", "Boat.Save", "Boat.Games", "Boat.BoatPlan", "Boat.Land", "Boat.Life", "Boat.Boats", "Boat.IslandMaker", "Boat.MadeIslands", "Boat.CityLook", "Boat.CityFaces", "Boat.CityScene", "Boat.City", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime", "Boat.Analyzers"],
+    "references": ["Boat.World", "Boat.LandPlan", "Boat.Air", "Boat.Far", "Boat.Sky", "Boat.Sea", "Boat.Look", "Boat.Patches", "Boat.Save", "Boat.Games", "Boat.BoatPlan", "Boat.Land", "Boat.Life", "Boat.Boats", "Boat.IslandMaker", "Boat.MadeIslands", "Boat.CityLook", "Boat.CityFaces", "Boat.CityScene", "Boat.City", "Boat.Player", "Boat.Sound", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime", "Boat.Analyzers"],
     "includePlatforms": ["Editor"],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

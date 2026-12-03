@@ -181,13 +181,13 @@ tests sum under a second is taken as goals' 4 s.
 | player (`Play/Footing.cs`) | 26, 135 tests, 57 s measured | 5, 430, 203 s |
 | editor (`Editor/WeatherTables.cs`) | 9, 41 tests, 51 s measured | 4, 176, 99 s |
 | save (`Save/SaveGame.cs`) | 3, about 4 s | 3, 151, 89 s |
-| measure (`Play/ViewList.cs`) | 1, about 4 s | 2, 22, 38 s |
+| measure (`Measure/ViewList.cs`) | 1, about 4 s | 2, 22, 38 s |
 | life (`Life/Colony.cs`) | 4, 22 tests, 7 s measured | 2, 67, 9 s |
 | goals (`Goals/Deed.cs`) | 1, 11 tests, 4 s measured | 1, 11, 2 s |
 | ship (`Boats/ShipClimb.cs`) | 1, about 4 s | 1, 5, 2 s |
 | sound (`Sound/Muffle.cs`) | 2, about 4 s | 1, 11, 2 s |
 | net (`Net/NetVersion.cs`) | 1, about 4 s | 1, 1, 2 s |
-| menu (`Play/PauseMenu.cs`, not in the core) | none | none |
+| menu (`Menu/PauseMenu.cs`, not in the core) | none | none |
 | tests (`World/Tests/SettingsTests.cs`, not in the core) | none | none |
 
 So the ring's changes, most of the work, run in about a third of the time, from the projects running side by side,

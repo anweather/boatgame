@@ -13,7 +13,7 @@ public class BuildingKitPart : ScenePart
         building.looks = new Material[KitPalette.Looks];
         var grain = Tex(Paint.Grain());
         building.patchCells = AssetDatabase.LoadAssetAtPath<ComputeShader>(Folder + "/Scripts/Land/Shaders/PatchCells.compute");
-        building.chartSheet = AssetDatabase.LoadAssetAtPath<Shader>(Folder + "/Shaders/ChartSheet.shader");
+        building.chartSheet = AssetDatabase.LoadAssetAtPath<Shader>(Folder + "/Scripts/Play/Shaders/ChartSheet.shader");
         building.looks[(int)KitLook.WornPlank] = Mat("Dock planks", Kit(), new Color(0.56f, 0.49f, 0.4f), smoothness: 0.08f, texture: Tex(Paint.DockPlanks()));
         building.looks[(int)KitLook.FreshPlank] = Mat("Dock boards", Kit(), new Color(0.5f, 0.42f, 0.32f), smoothness: 0.1f, texture: Tex(Paint.Planks()));
         building.looks[(int)KitLook.Log] = Mat("Village bark", Kit(), new Color(0.42f, 0.33f, 0.24f), smoothness: 0.05f, texture: Tex(Paint.Bark()));

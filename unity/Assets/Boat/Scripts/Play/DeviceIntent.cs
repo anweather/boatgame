@@ -28,7 +28,7 @@ public sealed class DeviceIntent : IIntentSource
         if (mouse != null)
         {
             if (Cursor.lockState == CursorLockMode.Locked) i.look += mouse.delta.ReadValue() * sailor.MouseTurn;
-            else if (mouse.leftButton.wasPressedThisFrame && !PauseMenu.Open) Cursor.lockState = CursorLockMode.Locked;
+            else if (mouse.leftButton.wasPressedThisFrame && !MenuRows.Open) Cursor.lockState = CursorLockMode.Locked;
             i.left |= mouse.leftButton.isPressed && Cursor.lockState == CursorLockMode.Locked;
             i.right |= mouse.rightButton.isPressed;
             i.upLeft |= mouse.backButton.isPressed;

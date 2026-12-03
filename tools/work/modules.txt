@@ -99,16 +99,16 @@ assembly Boat.Look        Scripts/Look/         look
 assembly Boat.BoatPlan    Scripts/BoatPlan/     boatplan
 assembly Boat.Land        Scripts/Land/         land +Unity.InputSystem +Unity.Collections +Unity.Mathematics
 assembly Boat.Life        Scripts/Life/         life
-assembly Boat.Parts       Editor/Parts/         +Boat.World +Boat.LandPlan +Boat.Air +Boat.Far +Boat.Sky +Boat.Sea +Boat.Look +Boat.Patches +Boat.Save +Boat.Games +Boat.BoatPlan +Boat.Land +Boat.Life +Boat.Boats +Boat.IslandMaker +Boat.MadeIslands +Boat.CityLook +Boat.CityFaces +Boat.CityScene +Boat.City +Unity.RenderPipelines.Core.Runtime +Unity.RenderPipelines.Universal.Runtime
+assembly Boat.Parts       Editor/Parts/         +Boat.World +Boat.LandPlan +Boat.Air +Boat.Far +Boat.Sky +Boat.Sea +Boat.Look +Boat.Patches +Boat.Save +Boat.Games +Boat.BoatPlan +Boat.Land +Boat.Life +Boat.Boats +Boat.IslandMaker +Boat.MadeIslands +Boat.CityLook +Boat.CityFaces +Boat.CityScene +Boat.City +Boat.Player +Boat.Sound +Unity.RenderPipelines.Core.Runtime +Unity.RenderPipelines.Universal.Runtime
 assembly Boat.Boats       Scripts/Boats/        boats ship
 assembly Boat.CityLook    Scripts/City/Look/    +Boat.World +Boat.IslandMaker
 assembly Boat.CityFaces   Scripts/City/Faces/   +Boat.World +Boat.IslandMaker
 assembly Boat.CityScene   Scripts/City/Scene/   +Boat.World +Boat.IslandMaker +Boat.CityLook +Boat.CityFaces
 assembly Boat.City        Scripts/City/Game/    city +Boat.CityLook +Boat.CityFaces +Boat.CityScene +Boat.MadeIslands
 assembly Boat.Meteor      Scripts/Meteor/       meteor
-assembly Boat.Player      Scripts/Play/         player
-assembly Boat.Sound       Scripts/Sound/        sound
-assembly Boat.Menu        Scripts/Menu/         menu -Boat.Net
+assembly Boat.Player      Scripts/Play/         player +Unity.InputSystem +Unity.RenderPipelines.Core.Runtime
+assembly Boat.Sound       Scripts/Sound/        sound +Boat.Look +Unity.Mathematics
+assembly Boat.Menu        Scripts/Menu/         menu +Boat.IslandMaker +Boat.CityScene +Unity.InputSystem +Unity.RenderPipelines.Universal.Runtime -Boat.Net
 assembly Boat.Net         Scripts/Net/          net +Boat.Menu
 assembly Boat.Measure     Scripts/Measure/      measure
 assembly Boat.NetRuns     Scripts/Net/Runs/     +*
@@ -118,7 +118,7 @@ assembly Boat.Tests       Editor/Tests/         tests
 assembly Boat.TestKit      Editor/TestKit/       +Boat.World +Boat.LandPlan +Boat.IslandMaker +Boat.Air +Boat.Far +Boat.Sky +Boat.Sea
 assembly Boat.World.Tests       Scripts/World/Tests/ +Boat.World +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.Save.Tests        Scripts/Save/Tests/ +Boat.World +Boat.Save +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
-assembly Boat.LandPlan.Tests    Scripts/LandPlan/Tests/ +Boat.World +Boat.Goals +Boat.LandPlan +Boat.IslandMaker +Boat.Sky +Boat.Sea +Boat.MadeIslands +Boat.Land +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
+assembly Boat.LandPlan.Tests    Scripts/LandPlan/Tests/ +Boat.World +Boat.Goals +Boat.LandPlan +Boat.IslandMaker +Boat.Sky +Boat.Sea +Boat.MadeIslands +Boat.Land +Boat.Player +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.Patches.Tests     Scripts/Patches/Tests/ +Boat.Patches +Boat.BoatPlan +Boat.Boats +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.IslandMaker.Tests Scripts/IslandMaker/Tests/ +Boat.World +Boat.LandPlan +Boat.IslandMaker +Boat.Chart +Boat.Far +Boat.MadeIslands +Boat.Land +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.Chart.Tests       Scripts/Chart/Tests/ +Boat.World +Boat.Goals +Boat.Chart +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
@@ -132,6 +132,9 @@ assembly Boat.Life.Tests        Scripts/Life/Tests/ +Boat.World +Boat.LandPlan +
 assembly Boat.Boats.Tests       Scripts/Boats/Tests/ +Boat.World +Boat.Goals +Boat.Save +Boat.Far +Boat.Sky +Boat.Sea +Boat.BoatPlan +Boat.Land +Boat.Boats +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.MadeIslands.Tests Scripts/MadeIslands/Tests/ +Boat.LandPlan +Boat.MadeIslands +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.CityLook.Tests    Scripts/City/Look/Tests/ +Boat.World +Boat.IslandMaker +Boat.CityLook +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
+assembly Boat.Player.Tests     Scripts/Play/Tests/ +Boat.World +Boat.LandPlan +Boat.BoatPlan +Boat.Boats +Boat.Player +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
+assembly Boat.Sound.Tests      Scripts/Sound/Tests/ +Boat.World +Boat.Sound +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
+assembly Boat.Menu.Tests       Scripts/Menu/Tests/ +Boat.World +Boat.BoatPlan +Boat.Player +Boat.Menu +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 place Scripts/MadeIslands/  Boat.MadeIslands
 place Scripts/City/CityChecks.cs Boat.Measure
 place Scripts/Net/Net*Test.cs    Boat.NetRuns
@@ -146,6 +149,8 @@ place Scripts/Land/Editor/  Boat.Parts
 place Scripts/Life/Editor/  Boat.Parts
 place Scripts/Boats/Editor/ Boat.Parts
 place Scripts/City/Editor/  Boat.Parts
+place Scripts/Play/Editor/  Boat.Parts
+place Scripts/Sound/Editor/ Boat.Parts
 place Editor/TestKit/       Boat.TestKit
 place Scripts/World/Tests/ Boat.World.Tests
 place Scripts/Save/Tests/ Boat.Save.Tests
@@ -163,6 +168,9 @@ place Scripts/Life/Tests/ Boat.Life.Tests
 place Scripts/Boats/Tests/ Boat.Boats.Tests
 place Scripts/MadeIslands/Tests/ Boat.MadeIslands.Tests
 place Scripts/City/Look/Tests/ Boat.CityLook.Tests
+place Scripts/Play/Tests/ Boat.Player.Tests
+place Scripts/Sound/Tests/ Boat.Sound.Tests
+place Scripts/Menu/Tests/ Boat.Menu.Tests
 
 Editor/                            editor
 Editor/Tests/                      tests
@@ -183,6 +191,9 @@ Scripts/Life/Tests/                tests
 Scripts/Boats/Tests/               tests
 Scripts/MadeIslands/Tests/         tests
 Scripts/City/Look/Tests/           tests
+Scripts/Play/Tests/                tests
+Scripts/Sound/Tests/               tests
+Scripts/Menu/Tests/                tests
 Shaders/                           sea
 
 Scripts/Boats/                     boats
@@ -222,30 +233,12 @@ Scripts/Net/                       net
 Scripts/Net/Net*Test.cs            measure
 Scripts/Net/VoiceMeter.cs          measure
 Scripts/Play/                      player
-Scripts/Play/BenchViews.cs         measure
-Scripts/Play/BoatAway.cs           measure
-Scripts/Play/EyeDrift.cs           measure
-Scripts/Play/DebugMenu.cs          menu
-Scripts/Play/FrameMeter.cs         measure
-Scripts/Play/HelmHud.cs            menu
-Scripts/Play/Marks.cs              menu
-Scripts/Play/PauseMenu.cs          menu
-Scripts/Play/PolarProbe.cs         measure
-Scripts/Play/QuitByMenuTest.cs     measure
-Scripts/Play/Probe.cs              measure
-Scripts/Play/SettingsApplied.cs    menu
-Scripts/Play/IslandSurvey.cs       measure
-Scripts/Play/SurveyLook.cs         measure
-Scripts/Play/ShipCheck.cs          measure
-Scripts/Play/StartScene.cs         measure
-Scripts/Play/TourRunner.cs         measure
-Scripts/Play/ViewList.cs           measure
-Scripts/Play/ViewTaker.cs          measure
+Scripts/Measure/                   measure
+Scripts/Menu/                      menu
 Scripts/Save/                      save
 Scripts/Sound/                     sound
-Scripts/Sound/SoundMeter.cs        measure
 Scripts/Air/                       air
 Scripts/Far/                       far
 Scripts/Sky/                       sky
 Scripts/Sea/                       sea
-Shaders/ChartSheet.shader          player
+Scripts/Play/Shaders/ChartSheet.shader player

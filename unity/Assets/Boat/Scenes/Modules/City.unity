@@ -1059,7 +1059,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0bca40438dbda3a469eaf8a83d131dc3, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Sailor
+  m_EditorClassIdentifier: Boat.Player::Sailor
   boat: {fileID: 1373699223124004}
   view: {fileID: 6647060028159002}
   handMaterial: {fileID: 2100000, guid: f28998dcc4821d0438fdc9ce33cee419, type: 2}
@@ -1599,7 +1599,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0d2ce5b7c19421a448efde8b89eaf436, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Helm
+  m_EditorClassIdentifier: Boat.Player::Helm
   boats:
   - {fileID: 1373699223124004}
   - {fileID: 8414092666250004}
@@ -1620,7 +1620,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ed06d96405b553c428afb9e3bbc62290, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::HelmHud
+  m_EditorClassIdentifier: Boat.Menu::HelmHud
   helm: {fileID: 3667035885939002}
   show: 0
   showKeys: 1
@@ -1660,7 +1660,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7568cba7b40e7364e9489fc84066db7d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PauseMenu
+  m_EditorClassIdentifier: Boat.Menu::PauseMenu
 --- !u!114 &3667035885939007
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1672,7 +1672,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3227c564768d7464a9fc489ddb077cfe, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Hurrying
+  m_EditorClassIdentifier: Boat.Player::Hurrying
 --- !u!1 &3847822938933000
 GameObject:
   m_ObjectHideFlags: 0
@@ -2974,7 +2974,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b072dff43130677408c5d550b1aedfa2, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SeaSound
+  m_EditorClassIdentifier: Boat.Sound::SeaSound
   volume: 0.7
 --- !u!114 &4915436364342009
 MonoBehaviour:
@@ -2987,7 +2987,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 534818af3b6e9bc48894a2f8ff05e8b8, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WorldSound
+  m_EditorClassIdentifier: Boat.Sound::WorldSound
 --- !u!114 &4915436364342010
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2999,7 +2999,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1457cd3335404944abb29474ec03392d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DeedSound
+  m_EditorClassIdentifier: Boat.Sound::DeedSound
 --- !u!114 &4915436364342011
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3611,7 +3611,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7f9279a34e127be4c98ace7b19306794, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BoatCamera
+  m_EditorClassIdentifier: Boat.Player::BoatCamera
   helm: {fileID: 3667035885939002}
   distance: 14
   height: 3
@@ -4304,7 +4304,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2f9171f84c2495146a78854fb067e8f2, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::RobotKit
+  m_EditorClassIdentifier: Boat.Player::RobotKit
   figure: {fileID: 919132149155446097, guid: 36078ab0369161e49a29d349ae3e0739, type: 3}
   idle: {fileID: -3100369314251171874, guid: 12e52e465ed793a4d801955e9f964a82, type: 3}
   walk: {fileID: 1657602633327794031, guid: 8269a9f8cf495034c817722ac21f309f, type: 3}
