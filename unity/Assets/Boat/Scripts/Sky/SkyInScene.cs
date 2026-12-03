@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The one place the scene's sky is found (R27): Handed is given to everything that uses the sky, and answers for whichever sky the scene has now. The lint fails Sky.Instance anywhere else.
+// The one place the scene's sky is found (R27): Handed is given to everything that uses the sky, and answers for whichever sky the scene has now, or the sky's defaults while it has none; what only a drawn sky can answer (the weather here and at a place, the first breeze, the hour at a time, the storm at a place) throws, naming it, while there is none (R31). The lint fails Sky.Instance anywhere else.
 public sealed class SkyInScene : ISky
 {
     public static readonly ISky Handed = new SkyInScene();
@@ -8,6 +8,7 @@ public sealed class SkyInScene : ISky
     SkyInScene() { }
 
     static Sky Now => Sky.Instance;
+    static Sky Drawn => Sky.Instance is { } sky ? sky : throw new System.InvalidOperationException("SkyInScene.Handed is asked what only a drawn sky answers, and the scene has no sky");
 
     public Sky InScene => Now != null ? Now : null;
     public bool Here => Now != null;
@@ -23,11 +24,11 @@ public sealed class SkyInScene : ISky
     public float GustComing => Here ? Now.GustComing : 0f;
     public bool HasStorms => Here && Now.HasStorms;
     public float SunThroughHere => Here ? Now.SunThroughHere : 1f;
-    public WeatherCells.Local WeatherHere => Now.Here;
-    public WeatherHere.FirstBreeze FirstBreezeNow => Now.FirstBreezeNow;
-    public float HourAt(double world) => Now.HourAt(world);
-    public float StormAt(Vector2 xz) => Now.StormAt(xz);
-    public WeatherCells.Local WeatherAt(Vector2 xz) => Now.WeatherAt(xz);
+    public WeatherCells.Local WeatherHere => Drawn.Here;
+    public WeatherHere.FirstBreeze FirstBreezeNow => Drawn.FirstBreezeNow;
+    public float HourAt(double world) => Drawn.HourAt(world);
+    public float StormAt(Vector2 xz) => Drawn.StormAt(xz);
+    public WeatherCells.Local WeatherAt(Vector2 xz) => Drawn.WeatherAt(xz);
     public void ShiftHour(float by)
     {
         if (Here) Now.ShiftHour(by);

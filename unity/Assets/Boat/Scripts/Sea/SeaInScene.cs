@@ -1,11 +1,13 @@
 using UnityEngine;
 
-// The one place the scene's sea is found (R27): Handed is given to everything that uses the sea, and answers for whichever sea the scene has now, or calm water at level 0 while it has none. The lint fails Sea.Instance anywhere else.
+// The one place the scene's sea is found (R27): Handed is given to everything that uses the sea, and answers for whichever sea the scene has now, or calm water at level 0 while it has none; what only a drawn sea can answer (the many places at once, the breaking crests) throws, naming it, while there is none (R31). The lint fails Sea.Instance anywhere else.
 public sealed class SeaInScene : ISea
 {
     public static readonly ISea Handed = new SeaInScene();
 
     SeaInScene() { }
+
+    static Sea Drawn => Sea.Instance is { } sea ? sea : throw new System.InvalidOperationException("SeaInScene.Handed is asked what only a drawn sea answers, and the scene has no sea");
 
     public Sea InScene => Sea.Instance != null ? Sea.Instance : null;
     public bool Here => Sea.Instance != null;
@@ -16,13 +18,13 @@ public sealed class SeaInScene : ISea
     public (float height, Vector3 velocity) Sample(Vector3 at) => Here ? Sea.Instance.Sample(at) : (0f, Vector3.zero);
     public Vector3 WindAt(Vector3 at) => Here ? Sea.Instance.WindAt(at) : Vector3.zero;
     public float Gust(Vector3 at) => Here ? Sea.Instance.Gust(at) : 1f;
-    public void SampleMany(Vector3[] places, int n, float[] height, Vector3[] velocity) => Sea.Instance.SampleMany(places, n, height, velocity);
-    public bool Breaks => Sea.Instance.Breaks;
-    public float Reach => ((IBreakingSea)Sea.Instance).Reach;
-    public float Inflow => ((IBreakingSea)Sea.Instance).Inflow;
-    public float Surge => ((IBreakingSea)Sea.Instance).Surge;
-    public float Square => ((IBreakingSea)Sea.Instance).Square;
-    public float BreakingAt(Vector3 at) => Sea.Instance.BreakingAt(at);
-    public void BreakingMany(Vector3[] at, int n, float[] into) => Sea.Instance.BreakingMany(at, n, into);
-    public Vector3 CrestVelocity => Sea.Instance.CrestVelocity;
+    public void SampleMany(Vector3[] places, int n, float[] height, Vector3[] velocity) => Drawn.SampleMany(places, n, height, velocity);
+    public bool Breaks => Drawn.Breaks;
+    public float Reach => ((IBreakingSea)Drawn).Reach;
+    public float Inflow => ((IBreakingSea)Drawn).Inflow;
+    public float Surge => ((IBreakingSea)Drawn).Surge;
+    public float Square => ((IBreakingSea)Drawn).Square;
+    public float BreakingAt(Vector3 at) => Drawn.BreakingAt(at);
+    public void BreakingMany(Vector3[] at, int n, float[] into) => Drawn.BreakingMany(at, n, into);
+    public Vector3 CrestVelocity => Drawn.CrestVelocity;
 }

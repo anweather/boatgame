@@ -115,7 +115,7 @@ public class DockBell : MonoBehaviour
             else Toll(1);
             return;
         }
-        bool brought = LandFaces.Boats != null && LandFaces.Boats.BellBrings();
+        bool brought = LandFaces.Boats.BellBrings();
         if (Shared.Together) Shared.Send.BellRung(brought);
         else Sound(brought);
     }

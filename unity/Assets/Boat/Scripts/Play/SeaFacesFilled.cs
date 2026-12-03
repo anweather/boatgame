@@ -1,23 +1,21 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The game filling the sea's, the sky's and the far view's faces (R19, as City/Game/CityFacesFilled fills the city's): before the first scene loads, and in the Editor as it loads, the hulls (every Hull), the crew (Sailor.Mine, every Sailor, ThirdPersonView.Draws) and the islands (Islands.Instance's seed and surf beds) for the sea, the sea's level (SeaInScene) for the sky, and the islands' seed for the far view. Only this file crosses from those three to the game.
+// The game filling the sea's, the sky's and the far view's faces (R19, as City/Game/CityFacesFilled fills the city's): once the game's assemblies load, after each face's reset and before any scene (R31), and in the Editor as it loads, the hulls (every Hull), the crew (Sailor.Mine, every Sailor, ThirdPersonView.Draws) and the islands (Islands.Instance's seed and surf beds) for the sea, the sea's level (SeaInScene) for the sky, and the islands' seed for the far view. Only this file crosses from those three to the game.
 public static class SeaFacesFilled
 {
     static readonly ISea theSea = SeaInScene.Handed;
 
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
 #if UNITY_EDITOR
     [UnityEditor.InitializeOnLoadMethod]
 #endif
-    static void Fill()
+    public static void Fill()
     {
         var islands = new IslandsFace();
-        SeaFaces.Hulls = new HullsFace();
-        SeaFaces.Crew = new CrewFace();
-        SeaFaces.Islands = islands;
-        SkyFaces.Sea = new SeaFace();
-        FarFaces.Islands = islands;
+        SeaFaces.Fill(new HullsFace(), new CrewFace(), islands);
+        SkyFaces.Fill(new SeaFace());
+        FarFaces.Fill(islands);
     }
 
     sealed class HullsFace : ISeaHulls

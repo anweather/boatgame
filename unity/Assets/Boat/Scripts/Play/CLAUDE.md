@@ -13,7 +13,7 @@
   debug keys off).
 - **Shaders:** `Shaders/ChartSheet.shader` (the building kit carries it so a build has it). **Tests:** `core/Tests.Player/`;
   its Unity tests in `Tests/`, `Boat.Player.Tests` (R26): `BoardingTests`, `FlightTests`, `FootingTests`,
-  `FreeHandsTests`, `HurryTests`, `PartsTests`, `RestTests`, `SailorIntentTests`, `ThirdPersonTests`, `ViewClearTests`.
+  `FacesLifecycleTests` (R31: the faces filled before first use, through a scene reload, two test worlds sharing nothing), `FreeHandsTests`, `HurryTests`, `PartsTests`, `RestTests`, `SailorIntentTests`, `ThirdPersonTests`, `ViewClearTests`.
   **Scene parts:** `Editor/`: `CameraPart`, `RobotKitPart`, `SailorPart`, in `Boat.Parts` by `Editor/Boat.Parts.asmref`;
   the helm's part is the Editor's (`Assets/Boat/Editor/HelmPart.cs`: it adds the measurers too).
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs

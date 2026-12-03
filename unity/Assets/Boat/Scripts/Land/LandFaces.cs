@@ -1,14 +1,21 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The land's faces on the boats above it (R20, as the sea's SeaFaces): every boat here, what the land does with one (stows the raft at the start, lays it and the canoe on the sea, puts things aboard, ties a tow, fits a sail), and the dock's bell that brings a raft. The game fills them before the first scene loads (Boats/LandFacesFilled), and Boat wears ILandBoat; the land names nothing of the boats but their plain plans.
+// The land's faces on the boats above it (R20, as the sea's SeaFaces): every boat here, what the land does with one (stows the raft at the start, lays it and the canoe on the sea, puts things aboard, ties a tow, fits a sail), and the dock's bell that brings a raft. The game fills them once its assemblies load, before any scene (Boats/LandFacesFilled), and Boat wears ILandBoat; each play session begins unfilled (R31), and the boats read unfilled throw. The land names nothing of the boats but their plain plans.
 public static class LandFaces
 {
-    public static ILandBoats Boats { get; set; }
+    static ILandBoats boats;
 
-    static readonly List<ILandBoat> NoBoats = new();
+    public static bool Filled => boats != null;
 
-    public static IReadOnlyList<ILandBoat> BoatsHere => Boats != null ? Boats.All : NoBoats;
+    public static void Fill(ILandBoats boats) => LandFaces.boats = boats ?? throw new System.ArgumentNullException(nameof(boats));
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    public static void Reset() => boats = null;
+
+    public static ILandBoats Boats => boats ?? throw new System.InvalidOperationException("LandFaces.Boats is read before the game filled it (Boats/LandFacesFilled.Fill); a test that reset the faces fills them again");
+
+    public static IReadOnlyList<ILandBoat> BoatsHere => Boats.All;
 
     public static bool Gone(object one) => one == null || (one is Object thing && thing == null);
 }

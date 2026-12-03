@@ -110,7 +110,7 @@ public static class SeaSampler
     static SurfBed BedAt(Vector3 place)
     {
         var islands = SeaFaces.Islands;
-        var bed = islands != null && islands.Here ? islands.BedAt(new Vector2(place.x, place.z)) : default;
+        var bed = islands.Here ? islands.BedAt(new Vector2(place.x, place.z)) : default;
         if (!bed.present) bed = new SurfBed { cells = none, ways = noWays };
         return bed;
     }
