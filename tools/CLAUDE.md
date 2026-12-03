@@ -528,8 +528,13 @@ The built game takes its own pictures: `node tools/views/views.mjs <views file> 
 build (aboard, as the Editor starts; a 1280x720 window) with `-views <file> <folder>` (`Play/ViewTaker`, its list read by
 `Play/ViewList`, plain C# in the core, `ViewListTests`), which goes to each view, holds the shared clock (2400 s), the
 hour and the weather, puts the camera there (or the player, flown), waits for the far shapes and the islands to be
-made and at least 90 frames and 2 s, saves the game's own frame (`ScreenCapture` into a texture, never the screen: a
-firewall prompt over a new `Boat.exe` dims the screen, not the frame) as `<view>.png`, and quits; `views.txt` beside
+made and at least 90 frames and 2 s, saves the game's own frame as `<view>.png`, and quits: for that frame the main
+camera draws its whole stack (the sky, clouds, far view, sea) into a texture of its own (`ViewTaker.DrawOffScreen`,
+T133), never the window, so **a picture run needs no live screen**: the PC's screen may be off, locked or disconnected
+(T133: 24 of 24 as approved with the console locked and the display off; the old copy of the window came out grey
+with the session disconnected and moved 20 of 24 with the screen off), and a firewall prompt over a new `Boat.exe`
+changes nothing. **When the picture checks run** (the user, 2026-12-02): nightly, and before a merge that changes the
+look, not every round. `views.txt` beside
 them says where each was taken from and how long it took. `--editor` runs the same code in the open Editor's Play mode
 (`ViewTaker.Run`), its Game view cut to 16:9 and scaled to 1280x720. Takes the graphics lock. A take from the build asks for
 the menu's default detail (`-detail 1`) and runs in a save folder of its own (T73), so neither the menu nor a kept pace
