@@ -20,10 +20,10 @@ public sealed class SeaInScene : ISea
     public float Gust(Vector3 at) => Here ? Sea.Instance.Gust(at) : 1f;
     public void SampleMany(Vector3[] places, int n, float[] height, Vector3[] velocity) => Drawn.SampleMany(places, n, height, velocity);
     public bool Breaks => Drawn.Breaks;
-    public float Reach => ((IBreakingSea)Drawn).Reach;
-    public float Inflow => ((IBreakingSea)Drawn).Inflow;
-    public float Surge => ((IBreakingSea)Drawn).Surge;
-    public float Square => ((IBreakingSea)Drawn).Square;
+    public float Reach => ((IBreakingWater)Drawn).Reach;
+    public float Inflow => ((IBreakingWater)Drawn).Inflow;
+    public float Surge => ((IBreakingWater)Drawn).Surge;
+    public float Square => ((IBreakingWater)Drawn).Square;
     public float BreakingAt(Vector3 at) => Drawn.BreakingAt(at);
     public void BreakingMany(Vector3[] at, int n, float[] into) => Drawn.BreakingMany(at, n, into);
     public Vector3 CrestVelocity => Drawn.CrestVelocity;

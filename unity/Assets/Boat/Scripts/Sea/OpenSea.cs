@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // The open sea as plain C# (T14): SeaWaves' sum of waves on a level, its breaking crests at the wind's strength when it is given one (B286), sampled one place at a time on the main thread, with no shore and no surf, and the whirlpools' water (B162) when it has them, on the world's clock from worldFrom; the core floats hulls on it; the game asks Sea (SeaSampler), which adds the surf.
-public sealed class OpenSea : ISeaSurface, IBreakingSea
+public sealed class OpenSea : IWaterSurface, IBreakingWater
 {
     public readonly SeaWaves waves;
     public float level;

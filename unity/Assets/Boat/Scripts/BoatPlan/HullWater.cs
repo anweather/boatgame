@@ -3,7 +3,7 @@ using UnityEngine;
 
 // A hull in the water as plain C# (T14): the per-triangle model from Jacques Kerner's "Water interaction model for boats
 // in video games" (2015), docs/design/IDEAS.md. Every physics step each triangle of a simple closed hull shell is cut at the
-// sea's surface (ISeaSurface under each corner), and each piece under water gets:
+// water's surface (IWaterSurface, the hull's water contract, R29, under each corner), and each piece under water gets:
 //   - hydrostatic pressure on its face (buoyancy; it also rights or tips the boat), pushing at the piece's centre of pressure
 //     (B274: pushed at its middle, a hull lying still in still water was turned by its own buoyancy),
 //   - viscous drag along its face (skin friction, ITTC 1957 from the Reynolds number along the hull),
@@ -11,8 +11,8 @@ using UnityEngine;
 //     f_P and C_SD1, C_SD2, f_S, scaled so a face square-on feels about a flat plate's push and a fine one very little,
 //   - eddies off it as the hull turns (B284): the part of the piece's motion square to its face that comes from the turning
 //     alone, v_r, pushed against as rho A eddy |v_r| v_r, so a hull's rolling dies in the water and not by a fixed damping,
-//   - breaking crests (B286): where the sea it floats on knows them (IBreakingSea), the water under each station surges with
-//     the crest, Breakers.Surge of its speed times how hard it breaks at that side's gunwale, fading with depth,
+//   - breaking crests (B286): where the water it floats on knows them (IBreakingWater), the water under each station surges with
+//     the crest, the water's Surge of its speed times how hard it breaks at that side's gunwale, fading with depth,
 //   - slamming: a face that goes under fast (a hull coming down off a crest) is stopped hard, the harder the faster
 //     its wetted area grows, up to the push that stops its share of the boat in one step, never past slamMost weights,
 //   - the drag and the eddies of each piece together never past the push that stops its share of the boat (its wetted
@@ -21,29 +21,38 @@ using UnityEngine;
 //   - and along its length the wave-making drag, climbing steeply near the hull speed (a Froude number of 0.4), never past
 //     the push that stops her along in one step.
 // Velocities are against the water's own orbit in the waves. It pushes an IBody whose transform is the hull's own:
-// in the game Hull (the component) hands it the hull's mesh, the sea and its Rigidbody, its own or a lashed craft's.
+// in the game Hull (the component) hands it the hull's mesh, its tuning (HullWaterParameters, validated as it is set), the sea and
+// its Rigidbody, its own or a lashed craft's.
 public sealed class HullWater
 {
     public const float WaterDensity = 1025f, Gravity = 9.81f, Viscosity = 1.0e-6f;
 
-    public float slips = 1f;
-    public float slipsAcross = -1f;
-    public float pressureLinear = 100f;
-    public float pressureQuadratic = 520f;
-    public float pressureFalloff = 2f;
-    public float suctionLinear = 100f;
-    public float suctionQuadratic = 200f;
-    public float suctionFalloff = 2f;
-    public float eddy = 0.5f;
-    public float slamAt = 160f;
-    public float slamPower = 2f;
-    public float slamMost = 8f;
-    public float waterlineLength = 5f;
-    public float waveDragAtHullSpeed = 0.03f;
-    public float referenceSpeed = 1f;
-    public float dragMass;
-    public float planingDrag;
-    public float speedWall;
+    HullWaterParameters tuning = HullWaterParameters.Default;
+
+    public HullWaterParameters Parameters
+    {
+        get => tuning;
+        set => tuning = value.Validated();
+    }
+
+    public float slips { get => tuning.slips; set { var t = tuning; t.slips = value; Parameters = t; } }
+    public float slipsAcross { get => tuning.slipsAcross; set { var t = tuning; t.slipsAcross = value; Parameters = t; } }
+    public float pressureLinear { get => tuning.pressureLinear; set { var t = tuning; t.pressureLinear = value; Parameters = t; } }
+    public float pressureQuadratic { get => tuning.pressureQuadratic; set { var t = tuning; t.pressureQuadratic = value; Parameters = t; } }
+    public float pressureFalloff { get => tuning.pressureFalloff; set { var t = tuning; t.pressureFalloff = value; Parameters = t; } }
+    public float suctionLinear { get => tuning.suctionLinear; set { var t = tuning; t.suctionLinear = value; Parameters = t; } }
+    public float suctionQuadratic { get => tuning.suctionQuadratic; set { var t = tuning; t.suctionQuadratic = value; Parameters = t; } }
+    public float suctionFalloff { get => tuning.suctionFalloff; set { var t = tuning; t.suctionFalloff = value; Parameters = t; } }
+    public float eddy { get => tuning.eddy; set { var t = tuning; t.eddy = value; Parameters = t; } }
+    public float slamAt { get => tuning.slamAt; set { var t = tuning; t.slamAt = value; Parameters = t; } }
+    public float slamPower { get => tuning.slamPower; set { var t = tuning; t.slamPower = value; Parameters = t; } }
+    public float slamMost { get => tuning.slamMost; set { var t = tuning; t.slamMost = value; Parameters = t; } }
+    public float waterlineLength { get => tuning.waterlineLength; set { var t = tuning; t.waterlineLength = value; Parameters = t; } }
+    public float waveDragAtHullSpeed { get => tuning.waveDragAtHullSpeed; set { var t = tuning; t.waveDragAtHullSpeed = value; Parameters = t; } }
+    public float referenceSpeed { get => tuning.referenceSpeed; set { var t = tuning; t.referenceSpeed = value; Parameters = t; } }
+    public float dragMass { get => tuning.dragMass; set { var t = tuning; t.dragMass = value; Parameters = t; } }
+    public float planingDrag { get => tuning.planingDrag; set { var t = tuning; t.planingDrag = value; Parameters = t; } }
+    public float speedWall { get => tuning.speedWall; set { var t = tuning; t.speedWall = value; Parameters = t; } }
     public const float WallSteepness = 24f;
     public const float Swiftness = 2f;
 
@@ -59,9 +68,9 @@ public sealed class HullWater
     public bool Loaded => local != null;
     public Vector3 CrestVelocity { get; private set; }
     public bool Breaking { get; private set; }
-    public float Reach => breakers != null ? breakers.Reach : Breakers.Reach;
-    public float Inflow => breakers != null ? breakers.Inflow : Breakers.Inflow;
-    public float Square => breakers != null ? breakers.Square : 1f;
+    public float Reach => breakers != null ? breakers.Reach : BreakingWater.Reach;
+    public float Inflow => breakers != null ? breakers.Inflow : BreakingWater.Inflow;
+    public float Square => breakers != null ? breakers.Square : BreakingWater.Square;
     public float BreakingOf(int vertex) => breaking != null && vertex < breaking.Length ? breaking[vertex] : 0f;
     public float BreakingAt(Vector3 at) => Breaking && breakers != null ? breakers.BreakingAt(at) : 0f;
     public float DepthOf(int vertex) => depth != null && vertex < depth.Length ? depth[vertex] : -1f;
@@ -85,7 +94,7 @@ public sealed class HullWater
     float[] breaking;
     Vector3[] edgesAt;
     float[] edgesBreaking;
-    IBreakingSea breakers;
+    IBreakingWater breakers;
     float totalArea, length;
     float[] wetNow, wetBefore;
     Vector3[] wentBefore;
@@ -155,7 +164,7 @@ public sealed class HullWater
 
     public int Capped { get; private set; }
 
-    public void Step(IBody body, ISeaSurface sea, bool ownBody, float dt)
+    public void Step(IBody body, IWaterSurface sea, bool ownBody, float dt)
     {
         Capped = 0;
         var m = body.LocalToWorld;
@@ -199,10 +208,10 @@ public sealed class HullWater
             Vector3 arm = at - centre;
 
             Vector3 pointVelocity = body.GetPointVelocity(at);
-            if (eddy > 0f)
+            if (tuning.eddy > 0f)
             {
                 float vr = Vector3.Dot(pointVelocity - body.Velocity, n);
-                Vector3 swirl = -WaterDensity * eddy * area * Mathf.Abs(vr) * vr * n;
+                Vector3 swirl = -WaterDensity * tuning.eddy * area * Mathf.Abs(vr) * vr * n;
                 force += swirl;
                 TorqueByKind[2] += Vector3.Cross(arm, swirl);
             }
@@ -217,22 +226,22 @@ public sealed class HullWater
                 TorqueByKind[1] += Vector3.Cross(arm, viscous);
 
                 float cos = Vector3.Dot(v / vm, n);
-                float r = vm / referenceSpeed;
-                float slide = slips;
-                if (slipsAcross >= 0f)
+                float r = vm / tuning.referenceSpeed;
+                float slide = tuning.slips;
+                if (tuning.slipsAcross >= 0f)
                 {
                     float across = Vector3.Dot(v, body.TransformDirection(Vector3.right)) / vm;
-                    slide = slips + (slipsAcross - slips) * across * across;
+                    slide = tuning.slips + (tuning.slipsAcross - tuning.slips) * across * across;
                 }
                 if (cos > 0f)
                 {
-                    Vector3 push = -(pressureLinear * r + pressureQuadratic * r * r) * slide * area * Mathf.Pow(cos, pressureFalloff) * n;
+                    Vector3 push = -(tuning.pressureLinear * r + tuning.pressureQuadratic * r * r) * slide * area * Mathf.Pow(cos, tuning.pressureFalloff) * n;
                     force += push;
                     TorqueByKind[2] += Vector3.Cross(arm, push);
                 }
                 else
                 {
-                    Vector3 pull = (suctionLinear * r + suctionQuadratic * r * r) * slide * area * Mathf.Pow(-cos, suctionFalloff) * n;
+                    Vector3 pull = (tuning.suctionLinear * r + tuning.suctionQuadratic * r * r) * slide * area * Mathf.Pow(-cos, tuning.suctionFalloff) * n;
                     force += pull;
                     TorqueByKind[3] += Vector3.Cross(arm, pull);
                 }
@@ -257,9 +266,9 @@ public sealed class HullWater
         WaterVelocity = wet > 0f ? waterSum / wet : Vector3.zero;
     }
 
-    void Surge(ISeaSurface sea)
+    void Surge(IWaterSurface sea)
     {
-        breakers = sea as IBreakingSea;
+        breakers = sea as IBreakingWater;
         int ring = HullPlan.HalfSection * 2 + 1, stations = HullPlan.Stations;
         Breaking = breakers != null && breakers.Breaks && local.Length >= (stations + 1) * ring;
         if (!Breaking)
@@ -288,7 +297,7 @@ public sealed class HullWater
                 int i = port + j;
                 if (depth[i] <= 0f) continue;
                 float b = j < HullPlan.HalfSection ? bp : j > HullPlan.HalfSection ? bs : Mathf.Max(bp, bs);
-                flow[i] += CrestVelocity * Breakers.SurgeShare(b, depth[i], breakers.Surge);
+                flow[i] += CrestVelocity * BreakingWater.SurgeShare(b, depth[i], breakers.Surge);
             }
         }
     }
@@ -314,7 +323,7 @@ public sealed class HullWater
 
     Vector3 Slamming(IBody body, Vector3 centre, float dt)
     {
-        float mass = dragMass > 0f ? dragMass : body.Mass;
+        float mass = tuning.dragMass > 0f ? tuning.dragMass : body.Mass;
         Vector3 sum = Vector3.zero;
         for (int t = 0; t < wetNow.Length; t++)
         {
@@ -341,12 +350,12 @@ public sealed class HullWater
             if (cos <= 0f) continue;
             float growing = (wet * vm - before * went.magnitude) / (whole * dt);
             if (growing <= 0f) continue;
-            float share = Mathf.Pow(Mathf.Clamp01(growing / slamAt), slamPower);
+            float share = Mathf.Pow(Mathf.Clamp01(growing / tuning.slamAt), tuning.slamPower);
             Vector3 force = -n * (share * cos * mass * vm * (2f * wet / totalArea) / dt);
             body.AddForceAtPosition(force, at);
             sum += force;
         }
-        float most = mass * Gravity * slamMost;
+        float most = mass * Gravity * tuning.slamMost;
         if (sum.magnitude > most)
         {
             body.AddForce(sum * (most / sum.magnitude - 1f));
@@ -358,16 +367,16 @@ public sealed class HullWater
 
     void WaveDrag(IBody body, bool ownBody, float dt)
     {
-        if (waterlineLength <= 0f || Submerged <= 0f) return;
+        if (tuning.waterlineLength <= 0f || Submerged <= 0f) return;
         Vector3 fwd = body.Forward;
         Vector3 v = body.Velocity - WaterVelocity;
         float along = Vector3.Dot(v, fwd);
-        float fn = Mathf.Abs(along) / Swiftness / Mathf.Sqrt(Gravity * waterlineLength);
+        float fn = Mathf.Abs(along) / Swiftness / Mathf.Sqrt(Gravity * tuning.waterlineLength);
         float x = fn / 0.4f;
-        float share = waveDragAtHullSpeed * x * x * x * x * (x > 1f ? x : 1f);
-        if (planingDrag > 0f) share = Mathf.Min(share, planingDrag);
-        if (speedWall > 0f) share += speedWall * Mathf.Pow(x, WallSteepness);
-        float drag = Mathf.Min((dragMass > 0f ? dragMass : body.Mass) * Gravity * share, body.Mass * Mathf.Abs(along) / dt);
+        float share = tuning.waveDragAtHullSpeed * x * x * x * x * (x > 1f ? x : 1f);
+        if (tuning.planingDrag > 0f) share = Mathf.Min(share, tuning.planingDrag);
+        if (tuning.speedWall > 0f) share += tuning.speedWall * Mathf.Pow(x, WallSteepness);
+        float drag = Mathf.Min((tuning.dragMass > 0f ? tuning.dragMass : body.Mass) * Gravity * share, body.Mass * Mathf.Abs(along) / dt);
         if (ownBody) body.AddForce(-Mathf.Sign(along) * drag * fwd);
         else body.AddForceAtPosition(-Mathf.Sign(along) * drag * fwd, body.Position);
     }

@@ -1912,6 +1912,13 @@ and the sailing word follows once in brackets.
   just drawn back, drying back to pale over a minute or so behind the
   water's edge (B94). For looks only.
 
+**Water contract** (the hull's water)
+: What a hull asks of the water it floats in, and all it asks (R29, `Scripts/World/WaterFaces.cs`): the surface's
+  height and the water's velocity under each of its corners, and where the water knows its **breaking crests**, how
+  hard it breaks at a place, how fast its crests run, how high they reach over a gunwale, how fast they pour in, how
+  hard they surge and how square a side must face them. The sea answers it; a test can hand a hull a made water.
+  The hull's own tuning in the water is one value beside it, checked as it is set (`HullWaterParameters`).
+
 **Wave charm**
 : A small glowing blue stone a hand holds to raise a **rogue wave** (X23), held and cast as the **meteor charm** is:
   its ring, 24 m across, shows the focus where the wave will stand up (grey over land, where none rises). Off the
