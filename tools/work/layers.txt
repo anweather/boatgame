@@ -14,6 +14,8 @@ Scripts/Boats/Editor/            shared
 Scripts/City/Editor/             shared
 Scripts/Meteor/Editor/           shared
 Scripts/Play/Editor/             shared
+Scripts/Sea/Editor/              shared
+Scripts/Sky/Editor/              shared
 Scripts/Sound/Editor/            shared
 Scripts/Air/Tests/               shared
 Scripts/Far/Tests/               shared
@@ -165,6 +167,11 @@ Scripts/Far/Boat.Far.asmdef      shared
 Scripts/Far/FarFaces.cs          far
 Scripts/Sea/Boat.Sea.asmdef      shared
 Scripts/Sea/SeaFaces.cs          near
+Scripts/Sea/ISea.cs              shared
+Scripts/Sea/SeaInScene.cs        shared
+Scripts/Sea/SeaWeatherFelt.cs    shared
+Scripts/Sky/ISky.cs              shared
+Scripts/Sky/SkyInScene.cs        shared
 Scripts/Sky/WeatherKind.cs       shared
 Scripts/Sky/WeatherMapBlend.cs   shared
 Scripts/Sky/WindGusts.cs         shared
