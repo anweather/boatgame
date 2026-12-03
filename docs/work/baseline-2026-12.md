@@ -19,7 +19,10 @@ changed. One heavy job at a time; the Editor closed for the core's runs. Times a
 | `node --test "tools/**/*.test.mjs"` | 333 pass, 0 fail | 54 s |
 | `node tools/work/layers.mjs` (no base: since `9ddcaeff73`) | exits 1: 26 files of the sea and sky cut (`ISea.cs`, `SeaInScene.cs`, `ISky.cs`, `SkyInScene.cs`, the `Editor/` parts and their `.meta`s, 3 `CLAUDE.md.meta`s) are in no row of `tools/work/layers.txt` | 0.5 s |
 
-No CI: `.github/` holds only `ISSUE_TEMPLATE/idea.yml`, no workflow. Every check is run by hand or by the batch's tools.
+CI: at `0f4548a8` none; `.github/` held only `ISSUE_TEMPLATE/idea.yml`. While this was measured T140 landed
+`.github/workflows/checks.yml` (ubuntu-latest, every push to develop and every pull request into it): the lint against
+the base, `test-projects.mjs --check`, the tools' tests and the core's picked tests; the whole core set on a schedule or
+by hand. Its times are not in this baseline.
 
 ## The tests
 
