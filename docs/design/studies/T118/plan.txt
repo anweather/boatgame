@@ -5,6 +5,7 @@
 # a type named in any other is an upward crossing. Measured on origin/integrate/core-waiting-2026-11-29.
 # The far field, the sky and the sea are one assembly here (Boat.SeaSky); plan-apart.txt keeps them three, for the comparison.
 assembly Boat.World       Scripts/World/        world
+assembly Boat.CityKindFaces Scripts/CityKinds/Faces/ citykindfaces
 assembly Boat.Chemistry   -                     chemistry
 assembly Boat.Strike      Scripts/Strike/       strike
 assembly Boat.Games       Scripts/Games/        games
@@ -14,6 +15,7 @@ assembly Boat.Save        Scripts/Save/         save
 assembly Boat.LandPlan    Scripts/LandPlan/     landplan
 assembly Boat.Talk        Scripts/Talk/         talk
 assembly Boat.IslandMaker Scripts/IslandMaker/  islandmaker
+assembly Boat.CityKinds  Scripts/CityKinds/    citykind
 assembly Boat.Chart       Scripts/Chart/        chart
 assembly Boat.SeaSky      Scripts/Sea/          air far sky sea
 assembly Boat.MadeIslands Scripts/MadeIslands/  +Boat.World +Boat.LandPlan +Boat.IslandMaker +Boat.SeaSky

@@ -4,6 +4,7 @@
 # a folder or file held by another assembly than its module's. Its references are the assemblies of its modules' "uses" in the map;
 # a type named in any other is an upward crossing. Measured on origin/integrate/core-waiting-2026-11-29.
 assembly Boat.World       Scripts/World/        world
+assembly Boat.CityKindFaces Scripts/CityKinds/Faces/ citykindfaces
 assembly Boat.Chemistry   -                     chemistry
 assembly Boat.Strike      Scripts/Strike/       strike
 assembly Boat.Games       Scripts/Games/        games
@@ -13,6 +14,7 @@ assembly Boat.Save        Scripts/Save/         save
 assembly Boat.LandPlan    Scripts/LandPlan/     landplan
 assembly Boat.Talk        Scripts/Talk/         talk
 assembly Boat.IslandMaker Scripts/IslandMaker/  islandmaker
+assembly Boat.CityKinds  Scripts/CityKinds/    citykind
 assembly Boat.Chart       Scripts/Chart/        chart
 assembly Boat.Air         Scripts/Air/          air
 assembly Boat.Far         Scripts/Far/          far
