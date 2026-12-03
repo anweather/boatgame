@@ -44,12 +44,23 @@ city kits (in the island maker) and the city can all use it.
 soots (stone, bone), its torn edge's colour. Substances: wood (bark, pole, plank), straw, reed, rope, cloth, stone,
 bone, shell, earth, sand, resin, leaf, skin, opening, the fire's light.
 
+**A substance is a family with kinds (the user's answer 1).** Wood is one family; oak, pine, ash, palm, ohia are
+its kinds. The family holds what every kind shares, its properties (it floats, an oar or a plank can be made of
+it, it burns as wood) and its default look; a kind changes only what makes it itself (a darker, tighter grain, a
+paler colour). Change wood and every kind moves; change oak and only oak does. Stone (chalk, flint, basalt, lava)
+and cloth (flax, wool) are families the same way.
+
+**A tree's trunk is the same wood (the user's answer 3), and bark is a layer over it.** A kind may have bark: a
+living trunk or a log shows its bark, a cut plank or a pole shows the wood under it, so a pine log and a pine plank
+are one pine.
+
 **Variants are sums over a swatch, never copies:** fresh, worn, fine, wet, tarred, charred. One function each,
 used by the materials made once and by the patch shader alike, so a wet post and a wet deck darken the same.
 
-**Themes are tints on top:** an island's people (Home, Forest), a city kind's looks (`bone.rib` is bone tinted
-toward the rib arches' colour) and a tree's kind (palm, pine, aspen bark are wood's bark tinted). A tint is a
-ratio to its substance, so changing wood moves every theme of it (question 1).
+**Themes are layers on top, the kit's look the default (the user's answer 2).** An island's people (Home, Forest)
+and a city kind may each lay their own customising over a substance or kind: a tint, or more (its own gloss, its
+own texture, as the bone city's cobbles). Whatever a theme does not set comes from the library's default, so it
+still follows a change to wood. A tint is a ratio, never a colour of its own.
 
 **Its Unity half** makes each material once (`MaterialLibrary`, taking `looks` and `For` from `BuildingKit`, which
 keeps its parts), owns `Kit.shader` and `KitPatches.hlsl`, and its scene part replaces `BuildingKitPart`'s looks.
@@ -60,9 +71,13 @@ and read unfilled it throws naming its filler. A recipe (a `KitSolid`, a city ki
 with its own shader (palms, trees, thatch, ground, reef) reads the swatch's numbers into its vertex colours or
 properties. Nobody else makes a material for a substance or writes its colour.
 
-**Patches** read the substance's response from properties the library writes on each material (`_WetDarken`,
+**The states on a surface live in the library too (the user's answer 5):** wet, burnt, zapped (a lightning strike's
+mark and the glow before it, `docs/design/spells/lightning.md`), oily (the chemistry's covers: oil, ash, snow) and
+the other surface shaders we have talked of. One state shader (today's `KitPatches.hlsl`, grown) lays each over any
+substance, reading the substance's response from properties the library writes on each material (`_WetDarken`,
 `_WetGloss`, `_Scorch`, `_Char`, `_Torn`, `_Chars`) in place of the shader's constants; the splinters ask for
-wood's torn variant. Burn numbers stay the patches' (`patches.json`).
+wood's torn variant. The patches and the chemistry stay the owners of *when* a surface is wet, burning or oiled
+(`patches.json`, the chemistry's rules); the library owns only how it looks.
 
 **Night glows** read the fire's light: the village's fire and torches, burning patches, the city's lamps and lit
 windows (F53, F55). A city kind's night (`KitGlow`) is a theme on it; a glowing substance (glow moss, a lantern
@@ -86,20 +101,36 @@ Each is proved by the golden views, the horizon set and the kit's check (`kit.mj
 after) unchanged, or by the user approving the pictures of what changed.
 
 1. **The plain half:** swatches holding today's kit numbers exactly, `KitPalette` and `Paint` moved in, variants
-   and themes as sums, a core test pinning every colour; the lint rule as a ratchet. *Unchanged.*
+   and themes as sums, wood, stone and cloth as families with their kinds, a core test pinning every colour; the lint rule as a ratchet. *Unchanged.*
 2. **The Unity half and the face:** the library makes the same materials; the kit's shaders move;
    `BuildingKit.For` asks the face. *Unchanged.*
 3. **The exact copies folded:** flax and palm leaf, the openings, the anchor's stone, the sail's cloth, people's
    skin and bone, the stand-ins' measured means. *Unchanged.*
 4. **The cities on the library:** `KitMesh`, `KitDrawn`, `CityHouses`, `CityGround`, `CityPeople` ask the face;
-   city looks become tints. *The user picks where kit and city disagree (question 2).*
-5. **Trees, thatch, ground, patches, glows:** palm, forest bark and straw read wood and straw; the ground reads
-   stone, earth and sand (question 4); one wet and charred rule (question 5); one fire's light. *The user approves.*
+   each city look becomes a kind or a theme layer over the kit's default. *Where kit and city disagreed, the city
+   keeps its colour as its own layer, so its views stay as they are; the kit's look is the default under it.*
+5. **Trees, thatch, ground, states, glows:** trees are their wood's kinds with bark, straw reads straw; the ground
+   reads stone, earth and sand (question 4, still open); the patch shader becomes the library's state shader, one
+   wet and burnt rule; one fire's light. *The user approves.* Zapped and oily are new looks, each a task of its own
+   after this round, built in the state shader.
 6. **Closed and proved:** the known list empty, the rule an error, `unity/docs/materials.md` written; a test
    changes wood once and finds it on the boat, a house, a city building, a palm and a forest tree, and
    `kit-shots` pictures it.
 
-## 4. Questions for the user
+## 4. Questions for the user, and the user's answers (2026-12-03)
+
+The answers, in short (`docs/work/RULINGS.md`, "One material library, shared by every module"):
+
+1. **Yes**: when wood changes, a city's oak and a forest's pine change with it. And wood has kinds: oak is one,
+   pine another, alike in their properties ("oars can be made out of them and it floats").
+2. **The kit's is the default**, and a city may still customise, its colours and its material, mixed in on top.
+3. **Yes**, a living trunk is the same wood as a plank cut from it, except that a tree may have bark, which looks
+   different.
+4. Not answered yet; the recommendation stands.
+5. **Yes**, one rule for wet and burnt. And the other states, wet, burn, zap, oily, and the surface shaders we have
+   thought about, live in the library too.
+
+The questions as asked:
 
 1. **When you change wood, should a city's oak and a forest's pine follow?** *Recommended:* yes: a theme is a tint
    over its substance, never a colour of its own. The other way keeps each city's colour exact but leaves it behind.

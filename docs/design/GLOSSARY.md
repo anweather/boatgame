@@ -285,11 +285,14 @@ and the sailing word follows once in brackets.
   people have a **theme**, a tint over the same looks (the home village's pale weathered wood and coral stone; the
   forest island's dark wood and basalt). A new structure is a recipe of parts, not new art.
 
-**Substance**, **swatch** and the **material library** (proposed, T146)
+**Substance**, its **kinds**, **swatch**, **states** and the **material library** (T146; the user, 2026-12-03)
 : What a thing is made of (wood, stone, bone, cloth, rope, straw), defined once in the material library
-  (`docs/design/studies/materials/`): its **swatch** is its colour, gloss, texture and how patches change it, with
-  **variants** (fresh, worn, wet, tarred, charred) and themes as tints over it. Not a Unity material, and not a
-  patch's burn numbers (`PatchMaterial`) or the chemistry's material kind.
+  (`docs/design/studies/materials/`). A substance is a family with **kinds** (wood: oak, pine, palm), alike in their
+  properties (each floats, an oar can be made of it) and each with its own look; a kind may have bark, a layer over
+  its wood. Its **swatch** is its colour, gloss and texture, with **variants** (fresh, worn, tarred) and a city's or
+  island's customising as a layer over the default. Its **states** (wet, burnt, zapped, oily) are drawn over any
+  substance by the library's one state shader. Not a Unity material, and not a patch's burn numbers
+  (`PatchMaterial`) or the chemistry's material kind.
 
 **Building type**
 : One kind of building a great city builds (C31, `KitType`): its house, its great building, its market, its shops,
