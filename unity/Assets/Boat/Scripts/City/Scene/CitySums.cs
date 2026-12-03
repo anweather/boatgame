@@ -18,6 +18,7 @@ public sealed class CitySums
     public CityHamlets.Said hamlets = new();
     public CityVillages.Said villages = new();
     public CityFieldWalls.Said fieldWalls = new();
+    public List<TerraceFlights.Way> stairs = new();
     public CityFurniture furniture;
     public CityHouses.Tiled houses;
     public List<CityHouses.SignAt> signs;
@@ -29,6 +30,7 @@ public sealed class CitySums
     public double cobblesAlongside;
 
     public const string Streets = "streets", Plots = "plots", Market = "market", DoorPaths = "door paths", Fronts = "fronts", Tiles = "buildings' tiles", Signs = "signs' spots", Furniture = "furniture", Cobbles = "cobbles", Cut = "the ground cut into tiles", Farmsteads = "the hinterland's farmsteads and hamlets";
+    public const string Stairs = "the terrace stairs";
 
     public CitySums(CityPlan plan, System.Func<Vector2, float> ground, float line, float sea, HashSet<CityPaving.Surface> cobbledAlready)
     {
@@ -113,6 +115,9 @@ public sealed class CitySums
             fieldWalls = CityFieldWalls.Lay(plan, hinterland, blocks, ground, shape.ways);
         }
         Took(Farmsteads);
+        Begin();
+        stairs = CityStairs.Lay(plan, blocks, ground);
+        Took(Stairs);
         Begin();
         houses = CityHouses.TilesOf(blocks);
         Took(Tiles);
