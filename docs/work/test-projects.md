@@ -31,6 +31,11 @@ threads (below).
   (`tools/lib/picked.mjs`, `foundByReflection`). Sky's `HomeLane` finds the nearest great city so (`INearestCity`, the
   island maker's `NearestCity`): a project without the island maker built with no lane, and `StormTests` counted 303
   storms where the game makes 255. Every project that compiles `HomeLane` now compiles the island maker.
+- **An integration project** (T141): `core/Tests.Integration.<Area>/Tests.Integration.<Area>.csproj`, its `TestModule`
+  `integration.<area>`, holds the tests that prove modules together on purpose (the patches on the real boats, the
+  islands with the sky and the sea, the core's boats sailed, the whole game saved). It may compile any module without a
+  `Why` on its `BoatModule` rows; each of its test files' rows in `core/Tests.props` says `Why`, the modules it proves
+  together (`--check` fails one that does not). A module's own project keeps its module's own tests.
 - **A piece's project** (D41, `chemistry`): `core/Tests.Chemistry` compiles `world` as every project does and references the
   piece's own projects (`core/Chemistry`, `core/ChemLand`, which build `packages/com.anweather.chemistry-core`); the
   files those compile count as the test project's helpers (`readProject`), so a change to the piece runs it.
@@ -39,42 +44,73 @@ A new test file: give it a `BoatTest` row in `core/Tests.props` (an Editor test 
 `core/Tests/Tests.csproj`, as before); run `--check`, which says what `BoatModule` rows its project needs. A new game
 file in `core/World`: `--write`, then `--check`.
 
-## The ring, by test project (2026-11-27)
+## Each project's modules, and why (T141, 2026-12-03)
 
 What each project compiles beyond its own module and the modules the map lets it use, and the first use that forces
-each (`node tools/check/test-projects.mjs --table`). Seven modules (landplan, far, sky, sea, look, land, boats) use
-each other in a ring, so a project for any of them, or for one that uses any of them, compiles all seven.
+each (`node tools/check/test-projects.mjs --table`). "Before" is develop at T138's baseline (`docs/work/baseline-2026-12.md`);
+"after" is T141's. A **test reach** is a test file naming another module's type; a **game chain** is a game file the
+project compiles that reaches it (production code: left as it is); an **integration** test is about modules together on
+purpose, and now runs in an integration project.
 
-| Project | Files | Compiles | Beyond the map, and why |
+| Project | Modules before | After | Beyond the map now, and why |
 |---|---|---|---|
-| World | 3 | world | none |
-| Chemistry | 3 | world strike meteor, and the piece's own projects | world: every project builds on it; the piece uses none; strike: `MeteorStrikeTests`, the meteor's strike proved beside the piece's own cast; meteor: `MeteorPlayTests`, its numbers read without the piece held to the piece's reading |
-| Goals | 1 | goals world | none |
-| Sound | 2 | sound world | none |
-| Net | 1 | net world | none |
-| Save | 1 | save + the ring | landplan, far, sky, boats: `SaveGameTests` itself (IslandPlan, WorldShapes, PaceSettings, BoatDesign); sea, look, land through the ring |
-| Landplan | 15 | landplan islandmaker player + the ring | islandmaker: `MadeIslandsBackgroundTests` (MadeIslands); far, sky, sea, look, land: `ForestIslandTests`, `BeachPlantTests`, `MadeIslandsOutlineSeenTests`; player: `InlandPlantTests` (Footing); boats: land's `LooseGrips` uses `Grips` |
-| Islandmaker | 12 | islandmaker + the ring | far: `MadeIslandStepsCostTests` (ForestFar); sky: landplan's `IslandPlan` uses `WeatherCells`; sea: look's `SwayPlan` uses `SeaWaves`; look: landplan's `InlandPlants` uses `GroundLayers`; land: landplan's `BeachPlants` uses `FootprintBook`; boats: land's `LooseGrips` uses `Grips` |
-| Air | 2 | air world | none (R15: `AirTests`, `FarHazeTests`, out of Far) |
-| Far | 5 | far save life + the ring | save: `WorldShapeTests` (SaveJson); sky: `WorldShapeTests` (PaceSettings); look: `IslandFarTests` (PalmGroves); life: `ForestFarTests` (Colony); sea: sky's `LandAndSeaBreeze` uses `SeaWaves`; land: landplan's `BeachPlants` uses `FootprintBook`; boats: land's `LooseGrips` uses `Grips` |
-| Sky | 22 | sky save player editor + the ring | save: `WeatherKindTests` (SaveGame); sea: `CalmTests` (SeaWaves); boats, player: `CrossingSeaTests` (CoreBody, QuickRun); editor: `CalmTests` (WeatherTables); look, land: landplan's `InlandPlants`, `BeachPlants` |
-| Sea | 9 | sea player editor + the ring | boats: `WhirlpoolTests` (ICrew); player: `BreakingCrestsTests` (QuickRun); editor: `StormSwellTests` (WeatherTables); look: far's `IslandFar` uses `PalmGroves`; land: landplan's `BeachPlants` uses `FootprintBook` |
-| Look | 10 | look + the ring | land: landplan's `BeachPlants` uses `FootprintBook`; boats: land's `LooseGrips` uses `Grips` |
-| Land | 9 | land + the ring | boats: land's `LooseGrips` uses `Grips` |
-| Life | 3 | life + the ring | boats: land's `LooseGrips` uses `Grips` |
-| Boats | 31 | boats player + the ring | player: `HullWindTests` (QuickRun) |
-| Ship | 1 | ship + the ring | none |
-| Player | 10 | player + the ring | none |
-| Measure | 1 | measure editor + the ring | none (measure may use every module) |
-| Editor | 2 | editor measure + the ring | none (editor may use every module) |
+| World | 1 | 1 | none |
+| Air, Net, Sound | 2 | 2 | none |
+| **Patches** | 14 | **2** | none |
+| **Save** | 12 | **2** | none |
+| **Landplan** | 14 | **4** | islandmaker, citykindfaces: landplan's own `HomeLane.cs` finds the nearest great city by `INearestCity` (islandmaker's `NearestCity`), and islandmaker names the city kind's words (game chain); `MadeIslandsBackgroundTests` names `MadeIslands` too |
+| Chemistry | 4 | 4 | the piece's own projects, the strike and the meteor (above) |
+| Chart | 6 | 6 | islandmaker: `ChartTests` (MadeIslands); citykindfaces: game chain |
+| Citykind | 7 | 7 | landplan: islandmaker's `Growth` uses `ForestTrees` (game chain) |
+| Goals | 8 | 8 | landplan, islandmaker, sky: `PlayedCrewTests`; far, air, citykindfaces: game chain |
+| Look | 8 | 8 | islandmaker, citykindfaces: `HomeLane` (game chain) |
+| **Sky** | 16 | **10** | islandmaker, citykindfaces: `HomeLane` (game chain; without it `StormTests` counts 303 storms where 255); sea: `CalmTests` and the storms' tests read the sea their weather raises (test reach); editor: the Editor's kept tables, `WeatherTables` (test support, in the editor module); save: `WeatherKindTests` saves the kinds (one test in the file) |
+| Far | 10 | 10 | look, life: `ForestFarTests`; save, sky: `WorldShapeTests`; islandmaker, citykindfaces: `HomeLane` |
+| Life | 10 | 10 | goals: `FishingTests` (Goods); islandmaker, citykindfaces: `HomeLane` |
+| Land | 12 | 12 | islandmaker, citykindfaces: `HomeLane` |
+| Games | 13 | 13 | land: `SandcastleContestTests`; the rest land's game chain (`LooseGrips`, `CanoeBuild`, `BuildingPatches`, `ThatchShape`) |
+| Player | 14 | 14 | islandmaker, citykindfaces: `HomeLane` |
+| Islandmaker | 15 | 15 | boatplan, far, goals, talk, city: its tests (`CityBuildingsTests`, `MadeIslandStepsCostTests`, `PeopleCityTests`); the rest landplan's game chain (`IslandPlan`, `InlandPlants`, `BeachPlants`) |
+| Sea | 15 | 15 | boatplan, boats: `WhirlpoolTests` (a crew in the whirlpool); player: `BreakingCrestsTests` (QuickRun); editor: `StormSwellTests`; islandmaker: `SeaRingsTests`; look, land, patches: game chain |
+| Ship | 15 | 15 | player: `ShipInAStormTests` (QuickRun); islandmaker, citykindfaces: `HomeLane` |
+| Boats | 16 | 16 | player: `HullWindTests` (QuickRun); strike, meteor: `MeteorHolesTests`; islandmaker, citykindfaces: `HomeLane` |
+| Measure, Editor | 16 | 16 | none (they may use every module) |
+| **Integration.Patches** | | 14 | (any module) the patches on the real boats, a hut, the ship's mast and the weather: `PatchCutTests`, `PatchFireTests`, `PatchPackTests`, `PatchRulesTests`, `PatchWeatherTests`, `PatchPackCostTests` |
+| **Integration.Islands** | | 14 | the islands' plan with the sky, the sea, the far view, the look, the land and the player: `ForestIslandTests`, `InlandPlantTests`, `StrewnTests`, `MadeIslandsOutlineSeenTests`, `MadeLookTests` |
+| **Integration.Sailing** | | 15 | the core's boats sailed on the sky's sea: `CrossingSeaTests`, `QuickRunTests`, `StormSeaRaftTests` |
+| **Integration.Save** | | 12 | the whole game saved and loaded: `SaveGameTests` |
 
-Two test files run in a project not their own, because they use another test file's helpers: `StormSeaRaftTests`
-(boats) in Sky, beside `GreatStormTests`; `StrewnTests` (land) in Landplan, beside `BeachPlantTests`. `QuickRun`
-(`core/World`) lands in player, the lowest module allowed to use what it uses; six projects compile player for it.
+**Where each extra of the three widest came from** (T138's table, read file by file):
 
-Two reaches pull most of the ring into the projects that would otherwise stay small: landplan's `BeachPlants` uses
-land's `FootprintBook`, and land's `LooseGrips` uses boats' `Grips`. Breaking those two (and far's `IslandFar` using
-look's `PalmGroves`) is what would let a sea, sky or far change stop rebuilding and rerunning the boats.
+| Project | Module | The file that pulled it in | Production or test | Cross-module test? | Now |
+|---|---|---|---|---|---|
+| Patches | boats, boatplan | `PatchCutTests`, `PatchFireTests`, `PatchPackTests`, `PatchRulesTests`, `PatchWeatherTests`, `PatchPackCostTests` (`BoatPatches`, `ShipPlan`): every one but `PatchesTests` and `PatchCostTests` | test | yes: the patches on the real boats | Integration.Patches |
+| Patches | land | `PatchCutTests`, `PatchPackTests` (`HutPlan`) | test | yes | Integration.Patches |
+| Patches | save | `PatchPackTests` (`SaveJson`) | test | yes | Integration.Patches |
+| Patches | sky, sea | `PatchFireTests`, `PatchWeatherTests` (`SeaWeather`, `SeaWaves`) | test | yes | Integration.Patches |
+| Patches | landplan, far, look, air, islandmaker, citykindfaces | boats' and land's own files (`LashPlan`, `CanoeBuild`, `ThatchShape`, `WeatherHereNow`, `HomeLane`) | production, from the above | no | gone with them |
+| Landplan | far, air | `MadeIslandsOutlineSeenTests` (`ForestFar`, `Reach`) | test | yes | Integration.Islands |
+| Landplan | sky, sea, look | `ForestIslandTests` (`PaceSettings`, `WeatherCells`, `SeaWaves`, `GroundLayers`); `MadeLookTests` (`GrassPlan`) | test | yes (three of `ForestIslandTests`' twelve; all of `MadeLookTests`) | Integration.Islands |
+| Landplan | player, and with `QuickRun` boatplan, boats, patches | `InlandPlantTests` (`Footing`: one test of thirteen, how dense the plants stand reaching the walk) | test | yes | Integration.Islands |
+| Landplan | land | `StrewnTests` (`Strewn`), a land test run here only for `BeachPlantTests.Seeded` | test, and a test-only helper | yes: land's strewn things among landplan's beach plants | Integration.Islands; the helper is `SeededIslands.cs` |
+| Landplan | islandmaker, citykindfaces | landplan's own `HomeLane.cs` (`INearestCity`) | production | no | stays: a follow-up |
+| Sky | boatplan, boats, player, patches, look, land | `CrossingSeaTests`, `QuickRunTests` (`QuickRun`, `CoreBody`); `StormSeaRaftTests` (`ICrew`), here only for `GreatStormTests.BiggestSeas`; `WeatherHereTests` (two constants of `QuickRun`) | test, and a test-only helper | yes but `WeatherHereTests` | Integration.Sailing; the helper is `GreatStormSeas.cs`; `WeatherHereTests` keeps its own seed and clock |
+| Sky | save | `WeatherKindTests` (`SaveGame`: one test of eight) | test | yes | stays: a follow-up |
+| Sky | sea, editor | `CalmTests`, `FogTests`, `GreatStormTests`, `WeatherTests`, `HomeLaneTests`, `StormPassTests` (`SeaWaves`, `WeatherTables`) | test, and test support (`WeatherTables` is the Editor's test kit, in the editor module) | the sky's own seas | stays |
+| Sky | islandmaker, citykindfaces | landplan's `HomeLane.cs` | production | no | stays: a follow-up |
+
+**Test-only helpers** (T141): a helper two projects' tests share is a file of its own, which each project names as a
+`Compile` (`readProject`'s helpers), never another project's test file: `unity/Assets/Boat/Scripts/LandPlan/Tests/SeededIslands.cs`
+(a seed's islands, `BeachPlantTests.Seeded` before; Landplan and Integration.Islands) and
+`unity/Assets/Boat/Scripts/Sky/Tests/GreatStormSeas.cs` (the great storms' hearts and seas, half of the `partial`
+`GreatStormTests`; Sky and Integration.Sailing). Both sit in their module's Unity test folder, in the same test
+assembly as before.
+
+Still to do (follow-ups): landplan's `HomeLane.cs` reaches the island maker (`INearestCity`) and with it the city kind's
+words: it is the named reason for islandmaker in 9 projects' rows (Landplan's own among them), and 21 of the 28 projects compile islandmaker; it needs a production change (the nearest city handed in,
+or the lane's face moved below landplan). `ForestIslandTests`, `InlandPlantTests` and `WeatherKindTests` each hold a few
+cross-module tests among their module's own; split, the rest would go back to Landplan and the save out of Sky (a Unity
+compile is needed: they are Editor test files too).
 
 ## Side by side
 
