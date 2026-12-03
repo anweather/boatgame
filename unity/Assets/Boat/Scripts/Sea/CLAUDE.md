@@ -12,6 +12,11 @@ sound (`Scripts/Sound/`, laid by `SeaSoundPart`).
   `handed` rule fails it anywhere else). `InScene` is the drawn `Sea` behind it, null with none, for what needs its waves,
   its origin or sets its weather. A test hands a made sea in its place (`Boats/Tests/MadeSeaTests`); a hull handed a sea that
   is not the scene's asks it directly, not through the jobs (`Hull`).
+- **Faces' rules (R31):** **Lifecycle (R31):** each play session begins with the faces reset (`Reset`, `SubsystemRegistration`) and the game fills them once its assemblies load (`Fill`, `AfterAssembliesLoaded`), before any scene or `BeforeSceneLoad` code; the Editor fills them as it loads (`InitializeOnLoadMethod`); `Filled` says whether they are. A test that fills them with its own resets them after and fills the game's again (`SeaFacesFilled.Fill()`, `LandFacesFilled.Fill()`); `Play/Tests/FacesLifecycleTests` holds it. **Unfilled:** the hulls and the crew answer empty (no hull stirs the water, no one
+  swims, none is mine, nothing drawn from behind), a real sea, the sea's views and its own tests; the islands throw,
+  naming the filler, since a sea that silently lost them would bend its swell on the wrong seed and break no surf.
+  `SeaInScene.Handed` is never missing (made with its type, no state of its own): with no sea in the scene it answers
+  calm water at level 0, and what only a drawn sea answers (`SampleMany`, the breaking crests, `CrestVelocity`) throws, naming it.
 - **May reference:** `Boat.World`, `Boat.LandPlan`, `Boat.Air`, `Boat.Far`, `Boat.Sky`; Burst, Collections, Mathematics.
 - **Shaders:** `Shaders/`: `Sea.shader` with `SeaNear.hlsl` (the only sea code that reads the screen) and `SeaFar.hlsl`, `SeaWaves.hlsl`
   (the land's `WetSand` and the Editor's `SurfCheck.compute` include it), `SeaRingWaves.hlsl`, `SeaGust.hlsl` (the look's sway

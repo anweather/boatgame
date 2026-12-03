@@ -9,6 +9,10 @@ surface or the air's sums (it writes the air's inputs, `Boat.Air` sums them).
   place, the storms, the first breeze, the gusts, `ShiftHour`), in a field set at start, `theSky = SkyInScene.Handed`, never
   `Sky.Instance`: `SkyInScene` is the one place that names it (internal to the module; the lint's `handed` rule). `InScene`
   is the drawn `Sky`, null with none, for what sets it (the hour by hand, `driveSea`, `force`, `held`) or needs more.
+- **Faces' rules (R31):** **Lifecycle (R31):** each play session begins with the faces reset (`Reset`, `SubsystemRegistration`) and the game fills them once its assemblies load (`Fill`, `AfterAssembliesLoaded`), before any scene or `BeforeSceneLoad` code; the Editor fills them as it loads (`InitializeOnLoadMethod`); `Filled` says whether they are. A test that fills them with its own resets them after and fills the game's again (`SeaFacesFilled.Fill()`, `LandFacesFilled.Fill()`); `Play/Tests/FacesLifecycleTests` holds it. **Unfilled:** the sea's level throws, naming the filler: a fog wall and lightning at
+  level 0 over a sea elsewhere would be wrong, not empty. `SkyInScene.Handed` is never missing: with no sky in the scene
+  it answers the sky's defaults, and what only a drawn sky answers (the weather here and at a place, the first breeze,
+  the hour at a time, the storm at a place) throws, naming it.
 - **May reference:** `Boat.World`, `Boat.LandPlan`, `Boat.Air`, `Boat.Far`; URP and the render pipelines' core.
 - **Shaders:** `Shaders/`: `Sky.shader`, `SkyCommon.hlsl`, `SkyOver.hlsl`, `StarField.hlsl` (the sea includes it), `CloudPass.shader`
   (the clouds' own render pass, `CloudFeature`), `FogWall.shader`, `Bolt.shader`, `SkyAmbient.compute`. **Tests:**

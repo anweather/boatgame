@@ -225,7 +225,7 @@ public class FarShapes : MonoBehaviour
         DrawnThings = 0;
         round++;
         var islands = FarFaces.Islands;
-        int seed = islands != null && islands.Here ? islands.Seed : 1;
+        int seed = islands.Here ? islands.Seed : 1;
         if (madeFor != seed)
         {
             Clear();
