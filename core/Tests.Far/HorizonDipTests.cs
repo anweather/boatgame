@@ -47,9 +47,9 @@ public class HorizonDipTests
     public void TheShadersFloorIsTheSame()
     {
         var d = new DirectoryInfo(TestContext.CurrentContext.TestDirectory);
-        while (d != null && !File.Exists(Path.Combine(d.FullName, "unity", "Assets", "Boat", "Shaders", "Air.hlsl"))) d = d.Parent;
+        while (d != null && !File.Exists(Path.Combine(d.FullName, "unity", "Assets", "Boat", "Scripts", "Air", "Shaders", "Air.hlsl"))) d = d.Parent;
         Assert.That(d, Is.Not.Null);
-        var air = File.ReadAllText(Path.Combine(d.FullName, "unity", "Assets", "Boat", "Shaders", "Air.hlsl"));
+        var air = File.ReadAllText(Path.Combine(d.FullName, "unity", "Assets", "Boat", "Scripts", "Air", "Shaders", "Air.hlsl"));
         var m = Regex.Match(air, @"static const float LowestEye = ([\d.]+);");
         Assert.That(m.Success, "Air.hlsl names its LowestEye");
         Assert.That(float.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture), Is.EqualTo(WorldShapes.LowestEye));

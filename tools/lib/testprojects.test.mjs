@@ -28,7 +28,7 @@ test('a stale module file fails', () => {
 });
 
 test('a test file in two projects fails', () => {
-  const problems = check(edited(testsProps, (t) => t.replace('<BoatTest Include="$(CoreTests)GoalsTests.cs" Project="goals" />', '<BoatTest Include="$(CoreTests)GoalsTests.cs" Project="goals" />\n    <BoatTest Include="$(CoreTests)GoalsTests.cs" Project="world" />')));
+  const problems = check(edited(testsProps, (t) => t.replace('<BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/GoalsTests.cs" Project="goals" />', '<BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/GoalsTests.cs" Project="goals" />\n    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/GoalsTests.cs" Project="world" />')));
   assert.ok(problems.some((p) => /GoalsTests\.cs is listed for goals and world/.test(p)), problems.join('\n'));
 });
 
