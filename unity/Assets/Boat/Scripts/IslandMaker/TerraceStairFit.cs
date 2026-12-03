@@ -4,30 +4,12 @@ using UnityEngine;
 // Whether a plan's terrace stair fits its ground (C100, the user: "Fix the plan"), by the rules play lays a stair by (C91, City/CLAUDE.md, "When a stair fits"): its drop shared evenly among flights of at most MostSteps steps of Riser up and Tread along, laid as a switchback along the face either way or straight off the edge with the lanes to either side, each flight in the nearest lane (searched a Search at a time to OutMost) a Lane farther out than the one above it where its treads lie; it fits where one of the four layouts has no tread more than Buried under the ground, none more than ProudMost over it, every tread clear of a building and of every other street, and its foot, PastTheFoot on from the last flight's end, on land within FootOffMost of the foot's height. Plain sums on the plan and a ground.
 public static class TerraceStairFit
 {
-    public const int MostSteps = 18;
-    public const float Riser = 0.3f, Tread = 0.55f, Wide = 3f, Lane = Wide + 0.2f, OffTheEdgeFrom = 0.3f, Buried = 0.15f, ProudMost = 6f, FootOffMost = 1f, PastTheFoot = 1.5f, EdgeIn = 0.3f, Search = 0.25f, OutMost = 30f;
+    public const int MostSteps = TerraceFlights.MostSteps;
+    public const float Riser = BoneKit.StairRiser, Tread = BoneKit.StairTread, Wide = BoneKit.StairWide, Lane = TerraceFlights.Lane, OffTheEdgeFrom = TerraceFlights.OffTheEdgeFrom, Buried = TerraceFlights.Buried, ProudMost = TerraceFlights.ProudMost, FootOffMost = TerraceFlights.FootOffMost, PastTheFoot = TerraceFlights.PastTheFoot, EdgeIn = 0.3f, Search = TerraceFlights.Search, OutMost = TerraceFlights.OutMost;
 
-    public static int[] Steps(float drop)
-    {
-        int all = Mathf.Max(1, Mathf.RoundToInt(drop / Riser));
-        int n = (all + MostSteps - 1) / MostSteps;
-        var each = new int[n];
-        for (int i = 0; i < n; i++) each[i] = all / n + (i < all % n ? 1 : 0);
-        return each;
-    }
+    public static int[] Steps(float drop) => TerraceFlights.Steps(drop);
 
-    public static Vector2 Out(CityStair t)
-    {
-        var d = new Vector2(t.foot.x - t.top.x, t.foot.z - t.top.z);
-        if (d.sqrMagnitude > 0.25f) return d.normalized;
-        var pts = t.street.way.points;
-        for (int k = pts.Count - 1; k >= 1; k--)
-        {
-            var e = new Vector2(t.top.x - pts[k - 1].x, t.top.z - pts[k - 1].z);
-            if (e.sqrMagnitude > 1f) return e.normalized;
-        }
-        return Vector2.right;
-    }
+    public static Vector2 Out(CityStair t) => TerraceFlights.Out(t);
 
     public static bool Fits(CityPlan plan, CityStair t, System.Func<Vector2, float> ground) => Why(plan, t, ground) == null;
 

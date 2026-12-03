@@ -698,7 +698,7 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   `Wide` 3 m, each a `Lane` 3.2 m farther out, as a switchback along the face either way or off the edge, a flight in the
   nearest lane out to `OutMost` 30 m where no tread is more than `Buried` 0.15 m under the ground or `ProudMost` 6 m over it
   and none stands on a building or another street; its foot `PastTheFoot` 1.5 m on from the last flight on land within
-  `FootOffMost` 1 m of its height; these are play's, `TerraceFlights` on C91, restated so the plan can hold them). A rib
+  `FootOffMost` 1 m of its height; these are play's, read from `TerraceFlights` and `BoneKit` so the two cannot part). A rib
   with no such place is cut back at its terrace's edge as before and has no stair (`plan.cutBack`, `TerraceStairFit.Why`
   says why). `TerraceStairFitTests`: every plan stair of the five bone cities fits. Stairs that fit of all the plan laid,
   before and after: Rik 1 of 4 to 1 of 1 (Kame Rib; Totaner, Nith and Ralis Ribs stand 8 to 13 m over their faces),
