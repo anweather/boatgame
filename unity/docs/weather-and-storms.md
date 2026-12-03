@@ -11,6 +11,17 @@ This file says where things are and how to set and check them.
   low drags, cells that build and shower on cold fronts and in warm sectors.
   The wind from the pressure is the wind where you are, and the sea follows
   it.
+- **Who owns the weather's state (R32):** an evaluation of the weather (`WeatherCells.Now`, then `At`, `Wind`,
+  `Storms.StormAt` on what it gathered) owns the buffer it is handed, a `WeatherCells.Systems`, until it is done reading
+  it: one buffer, one evaluation at a time. Each caller keeps its own (the sky's, the weather ahead's, calm's, fog's, a
+  test's), so evaluations on threads of their own each with its own buffer agree to the bit (`WeatherOwnersTests`, core).
+  Hand it the pace you hold (`Now(seed, time, pace, around, into)`); the overload without one is the global
+  `Pace.Settings` handed on, for the sky in play and old tests. The buffer's room is fixed (`Systems.MostLows` 48,
+  `MostHighs` 48, `MostCells` 160): at play's radii, up to 150 km, it holds at most 21 lows, 30 highs and 63 cells
+  (seed 1, three days, six places); what does not fit is left out and counted (`Systems.leftOut`), the start's low too
+  (before R32 a full buffer threw on it, past about 1,000 km). `Storms`' statics are all `const` or `static readonly`:
+  its settings (`WeatherSetting`, each slot set once under `WeatherKinds`' lock) and its signs; nothing in a storm's
+  sums is kept between calls but in the buffer handed in.
 - Since B50 the storms are `Storms`' (below): a cold front's towers shower and
   never storm (`Pace.StormShare` 0). The fronts' tracks still move each time
   a slot's low is born again (`Pace.TrackSpread`, B48).

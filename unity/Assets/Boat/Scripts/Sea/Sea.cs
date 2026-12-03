@@ -114,7 +114,7 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
                 && mixedFlat == flat && Same(mixedWeather, weather)) return waves;
             using (Cost.Of("Sea.Mix")) Mix(now);
             waves.Set(energy, weather);
-            if (flat) waves.count = waves.drawn = 0;
+            if (flat) waves.LayFlat();
             waves.Advance(now, originX, originZ);
             advancedTo = now;
             advancedX = originX;

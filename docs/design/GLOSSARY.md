@@ -1940,6 +1940,12 @@ and the sailing word follows once in brackets.
   one is, never which waves there are, so the sea grows and turns smoothly;
   it remembers the wind of the last few minutes (D12).
 
+**Wave bank**
+: The waves a seed's sea will ever have (D12, R32, `WaveBank`): 13 open bands of 16 ways and 11 set bands of 32, each wave
+  with its way, length and phase, made once for the seed and never changed, so any number of seas read one. The sea's
+  waves now (`SeaWaves`, the **wave field**: which of the bank's waves are drawn, how high, their phases at the origin) are
+  each sea's own and change every frame. Not the **swell**, which is a few waves of its own beside the bank.
+
 **Way**: **main street**, **street**, **ramp**, **path**, **steps**
 : A way cut into an island (D30): found where the climb is gentlest, winding and switching back, kept to its grade,
   cut into the ground or banked up; where it can't keep its grade it climbs as **steps**.

@@ -16,12 +16,14 @@ surface or the air's sums (it writes the air's inputs, `Boat.Air` sums them).
 - **May reference:** `Boat.World`, `Boat.LandPlan`, `Boat.Air`, `Boat.Far`; URP and the render pipelines' core.
 - **Shaders:** `Shaders/`: `Sky.shader`, `SkyCommon.hlsl`, `SkyOver.hlsl`, `StarField.hlsl` (the sea includes it), `CloudPass.shader`
   (the clouds' own render pass, `CloudFeature`), `FogWall.shader`, `Bolt.shader`, `SkyAmbient.compute`. **Tests:**
-  `core/Tests.Sky/` (12 files: the weather here and now, the storms' sight and swell, the winds, the clouds' noise), and
+  `core/Tests.Sky/` (13 files: who owns the weather's buffer, the weather here and now, the storms' sight and swell, the winds, the clouds' noise), and
   its Unity tests in `Tests/`, its own test assembly `Boat.Sky.Tests` (R26): `ForestCapTests`, `BreezeTests`, `CalmTests`, `FogTests`, `GreatStormTests`, `HomeWindTests`, `NightSkyTests`, `StormTests`, `WeatherKindTests`, `WeatherMapBlendTests`, `WeatherTests`, `WorldWrapTests`, `StormPassTests`, `FogLookTests`, `PaceTests` (`WeatherTables` and `StormPasses` from the tests' kit, `Boat.TestKit`); the long ones by `picked.mjs --long`.
 - **Scene part:** `Editor/SkyPart.cs` (the sun, the sky, lightning, the skybox, the fog) and `Editor/CloudsPart.cs`, in the Editor's
   `Boat.Parts` by `Editor/Boat.Parts.asmref`.
 - **Prove a change:** `picked.mjs --run` (`--long` for the weather's sums), the lint, `node tools/make/compile.mjs build`, the
   quick scripted run (its hash), the golden views and the horizon set's guards; `tools/views/sky.mjs` for the sky alone.
+- **Owners (R32):** an evaluation of the weather owns the `WeatherCells.Systems` it is handed until it is done reading
+  it; hand it the pace you hold; its room is fixed and what does not fit is counted (`../../../../docs/weather-and-storms.md`).
 - **Gotchas:** tell the time by `GameClock`; the weather is the seed's, never a roll (D2); the sky may not name the sea, only
   `SkyFaces`; `Sky.shader` and `CloudPass.shader` are reimported by path in `tools/views/sky.mjs`.
 - **Doc:** `../../../../docs/weather-and-storms.md`, `../../../../docs/sky-and-light.md`.
