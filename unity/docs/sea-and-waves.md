@@ -11,6 +11,13 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
   the wind's last minutes. Told by `GameClock.Now` (see `game-clock.md`).
   The sea's memory of the wind stays on the game clock, not the weather's
   pace. Check: `tools/measure/sea/sea.cs`.
+  - **Who owns what (R32):** the seed's waves are the **wave bank** (`WaveBank`), made once for a seed and only
+    read, so seas may share one (`SeaWaves.Bank(WaveBank)`); `SeaWaves.Bank(seed)` makes the sea its own. The sea's
+    waves now (the wave field: the drawn waves, their heights and phases, the seam's) are each `SeaWaves`' own state,
+    changed only by its own methods (`Set`, `Advance`, `SetSharpness`, `LayFlat`) and read by others through read-only
+    views (`waves`, `phase`, `phaseOther`; `count` and `drawn` read only). The memory's tables (`SeaWaves.Lags`,
+    `Memory`) are read-only and made once as the type is first used. Check: `core/Tests.Sea/WaveOwnersTests.cs`,
+    `SeaSampleManyTests` (the sea sampled bit for bit).
   - **A storm's long ridges (B157):** above wind level 4 the wind sea's
     spread of ways narrows (`WaysNarrowing`: 1 up to a gale, 7 at a storm, 9
     at a hurricane), each band keeping its energy, and the crests' Q is 0.95

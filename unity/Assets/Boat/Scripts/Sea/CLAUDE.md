@@ -23,12 +23,14 @@ sound (`Scripts/Sound/`, laid by `SeaSoundPart`).
 - **Shaders:** `Shaders/`: `Sea.shader` with `SeaNear.hlsl` (the only sea code that reads the screen) and `SeaFar.hlsl`, `SeaWaves.hlsl`
   (the land's `WetSand` and the Editor's `SurfCheck.compute` include it), `SeaRingWaves.hlsl`, `SeaGust.hlsl` (the look's sway
   includes it), `FoamStreaks.hlsl`, `Underwater.hlsl` (the land and the reef include it), `Spray`, `Wake`, `Underwater`, `WindLine`,
-  and the computes `SeaFoam`, `SmallWaves`, `WetSand`. **Tests:** `core/Tests.Sea/` (9 files), and
+  and the computes `SeaFoam`, `SmallWaves`, `WetSand`. **Tests:** `core/Tests.Sea/` (10 files), and
   its Unity tests in `Tests/`, its own test assembly `Boat.Sea.Tests` (R26): `StormSwellTests`, `SwellBendTests`, `CalmWaterTests`, `WetSandBindingTests`.
 - **Scene part:** `Editor/SeaPart.cs` (the sea and what works on it) and `Editor/UnderSeaPart.cs`, in `Boat.Parts` by
   `Editor/Boat.Parts.asmref`; the parts load the computes by path (`Assets/Boat/Scripts/Sea/Shaders/...`).
 - **Prove a change:** `picked.mjs --run`, the lint (the screen read stays in `SeaNear.hlsl`), `compile.mjs build`, the quick
   scripted run (the hash: the boats ride these sums), the golden views and the horizon set's guards.
+- **Owners (R32):** the wave bank (`WaveBank`) is a seed's data, made once and only read; the waves now are each
+  `SeaWaves`' own, read through read-only views; `Lags` and `Memory` read-only (`../../../../docs/sea-and-waves.md`).
 - **Gotchas:** the waves' sums are the same in C# and `SeaWaves.hlsl`; change both; a material keeps the numbers it was first
   given, so the part sets them; the sea may not name the land or the boats, only its faces.
 - **Doc:** `../../../../docs/sea-and-waves.md`.

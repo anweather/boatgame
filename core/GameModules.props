@@ -283,6 +283,7 @@
     <GameModuleFile Include="$(Game)Sea/SurfPeriods.cs"                                  Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SurfShown.cs"                                    Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SwellBend.cs"                                    Module="sea" />
+    <GameModuleFile Include="$(Game)Sea/WaveBank.cs"                                     Module="sea" />
     <GameModuleFile Include="$(Game)Sea/Whirlpools.cs"                                   Module="sea" />
     <GameModuleFile Include="$(Game)Look/BirdKind.cs"                                    Module="look" />
     <GameModuleFile Include="$(Game)Look/FallenPalms.cs"                                 Module="look" />

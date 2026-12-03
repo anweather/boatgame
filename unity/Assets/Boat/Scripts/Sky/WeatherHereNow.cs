@@ -107,7 +107,7 @@ public struct WeatherHereNow
         var toward = WeatherCells.Steering(a.seed) * 8f;
         n.drift = new Vector2((float)(toward.x * a.drift * a.weather), (float)(toward.y * a.drift * a.weather));
         if (a.held != null) a.held(a.at, s);
-        else WeatherCells.Now(a.seed, a.weather, a.at, s);
+        else WeatherCells.Now(a.seed, a.weather, pace, a.at, s);
         if (a.force != null) s.weatherTime = double.NaN;
         n.sky = a.force ?? WeatherCells.At(a.seed, a.at, n.drift, s);
         n.rain = Mathf.Max(n.sky.Rain, n.sky.rainSheet);

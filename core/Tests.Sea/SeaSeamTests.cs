@@ -120,8 +120,7 @@ public class SeaSeamTests
                 d[i] = here.waves.Displacement(points[i]);
                 v[i] = here.waves.Velocity(points[i]);
             }
-            var scrambled = here.waves.phaseOther;
-            for (int i = 0; i < scrambled.Length; i++) scrambled[i] += 1.25f;
+            here.waves.ShiftPhasesAcross(1.25f);
             for (int i = 0; i < points.Count; i++)
             {
                 Assert.AreEqual(h[i], here.Height(points[i]), $"the height at the edge and outside, from {view}");

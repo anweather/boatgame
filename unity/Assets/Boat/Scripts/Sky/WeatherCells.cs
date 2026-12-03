@@ -103,10 +103,11 @@ public static class WeatherCells
     /// <summary>The systems and cells near a place at a time (Now fills it; At and Wind read it).</summary>
     public sealed class Systems
     {
-        public Low[] lows = new Low[48];
-        public High[] highs = new High[48];
-        public Cell[] cells = new Cell[160];
-        public int lowCount, highCount, cellCount;
+        public const int MostLows = 48, MostHighs = 48, MostCells = 160;
+        public readonly Low[] lows = new Low[MostLows];
+        public readonly High[] highs = new High[MostHighs];
+        public readonly Cell[] cells = new Cell[MostCells];
+        public int lowCount, highCount, cellCount, leftOut;
         /// <summary>Where they were gathered round, and the steering way (unit) and its right.</summary>
         public Vector2 around, ahead, right;
         public float radius;
@@ -131,7 +132,7 @@ public static class WeatherCells
     public static void Now(int seed, double time, PaceSettings pace, Vector2 around, Systems into, float radius = 90000f)
     {
         double quiet = Storms.QuietSeconds(pace) * pace.weatherPace;
-        into.lowCount = into.highCount = into.cellCount = 0;
+        into.lowCount = into.highCount = into.cellCount = into.leftOut = 0;
         into.background = null;
         into.weatherTime = time;
         into.around = around;
@@ -209,12 +210,11 @@ public static class WeatherCells
         {
             float depth = Mathf.SmoothStep(0f, 1f, life / 0.25f) * (1f - Mathf.SmoothStep(0f, 1f, (life - 0.75f) / 0.25f))
                 * Mathf.Lerp(0.65f, 1f, Seeded.Cell(seed, slot, g, 6)) * kept;
-            if (into.lowCount < into.lows.Length)
-                AddLow(seed, into, new Low
-                {
-                    at = at + image, depth = depth, wobbleWarm = Seeded.Cell(seed, slot, g, 9) * 100f, wobbleCold = Seeded.Cell(seed, slot, g, 10) * 100f,
-                    bendWarm = Mathf.Lerp(2000f, 9000f, Seeded.Cell(seed, slot, g, 7)), bendCold = Mathf.Lerp(2000f, 9000f, Seeded.Cell(seed, slot, g, 8)),
-                }, time, slot, g, quiet);
+            AddLow(seed, into, new Low
+            {
+                at = at + image, depth = depth, wobbleWarm = Seeded.Cell(seed, slot, g, 9) * 100f, wobbleCold = Seeded.Cell(seed, slot, g, 10) * 100f,
+                bendWarm = Mathf.Lerp(2000f, 9000f, Seeded.Cell(seed, slot, g, 7)), bendCold = Mathf.Lerp(2000f, 9000f, Seeded.Cell(seed, slot, g, 8)),
+            }, time, slot, g, quiet);
         }
         float hp = LowLife * Mathf.Lerp(1.2f, 1.6f, Seeded.Cell(seed, slot, 0, 20));
         double ht = time + Seeded.Cell(seed, slot, 0, 21) * hp;
@@ -229,14 +229,20 @@ public static class WeatherCells
         float strength = Mathf.Sin(hl * Mathf.PI) * Mathf.Lerp(0.6f, 1f, Seeded.Cell(seed, slot, hgi, 24)) * highKept;
         float radius = Mathf.Lerp(50000f, 70000f, Seeded.Cell(seed, slot, hgi, 25));
         var high = new High { at = highAt + image, strength = strength, radius = radius };
-        if (into.highCount < into.highs.Length && (high.at - into.around).sqrMagnitude < Sq(into.radius + 2f * high.radius))
-            into.highs[into.highCount++] = high;
+        if ((high.at - into.around).sqrMagnitude >= Sq(into.radius + 2f * high.radius)) return;
+        if (into.highCount < into.highs.Length) into.highs[into.highCount++] = high;
+        else into.leftOut++;
     }
 
     // A low and its cells: two on its cold front, out of step, and one in the warm sector.
     static void AddLow(int seed, Systems into, Low low, double time, int slot, int g, double quietStart)
     {
         if (low.depth <= 0.001f || (low.at - into.around).sqrMagnitude > Sq(into.radius + Reach)) return;
+        if (into.lowCount >= into.lows.Length)
+        {
+            into.leftOut++;
+            return;
+        }
         into.lows[into.lowCount++] = low;
         var ahead = into.ahead;
         var right = into.right;
@@ -293,6 +299,7 @@ public static class WeatherCells
                 cell.storm *= Mathf.Clamp01(low.depth * 1.5f);
                 into.cells[into.cellCount++] = cell;
             }
+            else into.leftOut++;
         }
     }
 
@@ -309,7 +316,7 @@ public static class WeatherCells
 
     public static void Hold(int seed, Vector2 around, Local background, Systems into, float radius = 90000f)
     {
-        into.lowCount = into.highCount = into.cellCount = 0;
+        into.lowCount = into.highCount = into.cellCount = into.leftOut = 0;
         into.around = around;
         into.radius = radius;
         into.ahead = Steering(seed);

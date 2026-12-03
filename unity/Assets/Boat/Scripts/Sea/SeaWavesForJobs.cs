@@ -12,8 +12,8 @@ public sealed partial class SeaWaves
         float other = SeamShare(world.x);
         for (int i = 0; i < count; i++)
         {
-            ref var w = ref waves[i];
-            float height = floatA[i] * Share(i, world), at = other >= 1f ? phaseOther[i] : phase[i];
+            ref var w = ref drawnWaves[i];
+            float height = floatA[i] * Share(i, world), at = other >= 1f ? phaseAcross[i] : phaseHere[i];
             if (other > 0f && other < 1f)
             {
                 var turn = SeamTurn(i);
