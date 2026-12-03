@@ -185,8 +185,8 @@
     <Compile Include="$(Game)Save/MemorySaveStore.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Save/SaveJson.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Save/Grisu.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)../Editor/WeatherTables.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)../Editor/StormPasses.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/TestKit/WeatherTables.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)../Editor/TestKit/StormPasses.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)../Editor/SceneIds.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)IslandMaker/*.cs" Link="Game/IslandMaker/%(Filename)%(Extension)" />
     <Compile Include="$(Game)MadeIslands/MadeIslands.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />

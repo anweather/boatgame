@@ -159,7 +159,7 @@ public class SandcastleTests
     {
         Assert.IsTrue(LooseThings.Made((int)LooseKind.Mould));
         var a = new SaveGame { world = 100.0, loose = new List<LooseSaved> { new() { kind = (int)LooseKind.Mould, state = (int)LooseState.Free, moved = true, at = new Vector3(3f, 0.9f, 4f), turn = Quaternion.identity } } };
-        var b = SaveGame.Parse(JsonUtility.ToJson(a, true), PauseMenu.Format, out string problem);
+        var b = SaveGame.Parse(JsonUtility.ToJson(a, true), new UnitySaveJson(), out string problem);
         Assert.IsNull(problem);
         Assert.GreaterOrEqual(SaveGame.Version, 10);
         Assert.AreEqual((int)LooseKind.Mould, b.loose[0].kind);

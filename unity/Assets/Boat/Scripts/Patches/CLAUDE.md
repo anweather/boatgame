@@ -4,14 +4,14 @@
 
 - **Is:** `Boat.Patches` (R17), below.
 - **Faces:** `PatchShare` (what the network sends of a thing's patches). **May reference:** `Boat.World` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
-- **Shaders:** none (`PatchCells.compute`, which draws them on the kit, is the land's). **Tests:** `core/Tests.Patches/` (6 files), `PatchCostTests`, `PatchPackCostTests` in `Editor/Tests/`. **Scene part:** none.
+- **Shaders:** none (`PatchCells.compute`, which draws them on the kit, is the land's). **Tests:** `core/Tests.Patches/` (6 files), its Unity tests in `Tests/`, its own test assembly `Boat.Patches.Tests` (R26): `PatchCostTests`, `PatchPackCostTests`. **Scene part:** none.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`. The rest of this file is its detail and its gotchas.
 
 The patches' rules, plain C# built in the core (`core/World/World.csproj` takes every file here) and tested there
 (`core/Tests.Patches/PatchesTests.cs`). The `patches` module uses only `world`; it knows nothing of boats or huts, and nothing
 in the game used it before X15 (X13 to X18 wet, light, draw, harm and share them; X16's harm to a boat is `Boats/BoatFire`; X15's drawing is `Boats/PatchesShown`, below). Its tests:
 `PatchesTests`, `PatchRulesTests`, `PatchCutTests`, `PatchWeatherTests`, `PatchFireTests`, `PatchPackTests` (and `PatchCostTests`,
-`PatchPackCostTests` in `Editor/Tests`, timed).
+`PatchPackCostTests` in `Tests/`, timed).
 The study behind it: `docs/design/studies/5e-effects-engine.md`; the user's answers: issue #79 and D38.
 
 ## Its face

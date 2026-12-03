@@ -12,7 +12,7 @@ assembly until the measurers are cut).
   `tools/work/modules.txt` by the lint). It names nothing of the game's assembly (0 upward crossings).
 - **Shaders:** `Shaders/`: `DoorwayDark`, `CityWindows`, `FarLights`, `PersonFade` (the city's scene draws with them too,
   found by name). **Tests:** the city's core tests are the island maker's (`core/Tests.Islandmaker/`); `CityBlocksTests` in
-  `Editor/Tests/` (allowed to name the look by the lint's `Sealed` row). **Scene parts:** `../Editor/`: `CitiesPart`,
+  the look's `Look/Tests/` (`Boat.CityLook.Tests`, R26). **Scene parts:** `../Editor/`: `CitiesPart`,
   `CityPart`, `WorkbenchPart`, in `Boat.Parts` by `../Editor/Boat.Parts.asmref` (`CityPart` stands the player by the land's
   crew face, `ILandCrew`).
 - **Prove a change:** the lint, `node tools/make/compile.mjs build`, `node tools/measure/city/visit.mjs <folder> --sail-in

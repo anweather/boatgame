@@ -4,7 +4,7 @@ import { readMap, boat } from './modules.mjs';
 import { readPlan, planReport } from './assembly-plan.mjs';
 
 export const Sealed = [
-  { assembly: 'Boat.CityLook', folder: 'unity/Assets/Boat/Scripts/City/Look/', allowed: ['unity/Assets/Boat/Scripts/City/', 'unity/Assets/Boat/Editor/Tests/CityBlocksTests.cs'] },
+  { assembly: 'Boat.CityLook', folder: 'unity/Assets/Boat/Scripts/City/Look/', allowed: ['unity/Assets/Boat/Scripts/City/'] },
   { assembly: 'Boat.CityScene', folder: 'unity/Assets/Boat/Scripts/City/Scene/', allowed: ['unity/Assets/Boat/Scripts/City/', 'unity/Assets/Boat/Editor/'] },
   { assembly: 'Boat.CityFaces', folder: 'unity/Assets/Boat/Scripts/City/Faces/', allowed: ['unity/Assets/Boat/Scripts/City/'] },
 ];

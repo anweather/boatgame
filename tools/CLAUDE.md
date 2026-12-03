@@ -644,8 +644,19 @@ players, the frame rate against last night's, the errors, the commits since. A l
 `unity command test run` stalls in this project (it never returns), so
 `tools/check/tests.cs` runs the NUnit tests through `script eval`. It finds them
 itself (T05): every class with a `[Test]` method in the Editor's assembly
-(`Editor/Tests/`), by reflection, so a new test file needs nothing more; it
-ends with a count a class and the number of classes.
+(`Editor/Tests/`) and in each cut module's own test assembly (`Boat.<Module>.Tests` in its `Scripts/<Module>/Tests/`, R26),
+by reflection, so a new test file needs nothing more; it ends with a count a class and the number of classes.
+
+**Each module's Unity tests in its folder (R26):** a cut module's Unity tests live in its `Tests/` (`Scripts/<Module>/Tests/`,
+the city's look's in `Scripts/City/Look/Tests/`) as an Editor-only test assembly of its own, `Boat.<Module>.Tests`
+(`UNITY_INCLUDE_TESTS`, NUnit and Unity's test runner, its module and the modules its tests name, and `Boat.TestKit`), so a
+change to one recompiles that assembly alone. `Boat.TestKit` (`Editor/TestKit/`, Editor only) holds what the tests share
+with the Editor's tools: `WeatherTables`, `StormPasses` and NUnit's `NonParallelizable` stand-in. A core test row
+(`core/Tests.props`) of a file there names it `$(Game)<Module>/Tests/<File>.cs`. The analyzers skip the test assemblies and
+the kit (a test may time itself). The lint's `modulefolders` rule (`work/rules/modulefolders.mjs`) fails a cut module's
+Unity test outside its `Tests/`, and a test in the shared `Editor/Tests/` that names only cut assemblies' types (it could
+move); what stays there names the rest of the game (the player, the sound, the menu, the network, the measurers) or the
+Editor's own code, and is counted.
 
 - **Only what needs Unity (T21):** `check/tests.mjs` runs by default only the classes `dotnet test core` does not build
   (the Editor test files `core/Tests/Tests.csproj` names, a class a file: `tools/lib/testset.mjs`), and leaves out

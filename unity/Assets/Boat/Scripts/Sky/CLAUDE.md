@@ -8,8 +8,8 @@ surface or the air's sums (it writes the air's inputs, `Boat.Air` sums them).
 - **May reference:** `Boat.World`, `Boat.LandPlan`, `Boat.Air`, `Boat.Far`; URP and the render pipelines' core.
 - **Shaders:** `Shaders/`: `Sky.shader`, `SkyCommon.hlsl`, `SkyOver.hlsl`, `StarField.hlsl` (the sea includes it), `CloudPass.shader`
   (the clouds' own render pass, `CloudFeature`), `FogWall.shader`, `Bolt.shader`, `SkyAmbient.compute`. **Tests:**
-  `core/Tests.Sky/` (15 files: the weather here and now, the storms' sight and swell, the winds, the clouds' noise), and 13 in
-  `Editor/Tests/` (`FogTests`, `StormTests`, `WeatherTests`, `WorldWrapTests`, ...); the long ones by `picked.mjs --long`.
+  `core/Tests.Sky/` (15 files: the weather here and now, the storms' sight and swell, the winds, the clouds' noise), and
+  its Unity tests in `Tests/`, its own test assembly `Boat.Sky.Tests` (R26): `ForestCapTests`, `BreezeTests`, `CalmTests`, `FogTests`, `GreatStormTests`, `HomeWindTests`, `NightSkyTests`, `StormTests`, `WeatherKindTests`, `WeatherMapBlendTests`, `WeatherTests`, `WorldWrapTests`, `StormPassTests`, `FogLookTests`, `PaceTests` (`WeatherTables` and `StormPasses` from the tests' kit, `Boat.TestKit`); the long ones by `picked.mjs --long`.
 - **Scene part:** `Editor/SkyPart.cs` (the sun, the sky, lightning, the skybox, the fog) and `Editor/CloudsPart.cs`, in the Editor's
   `Boat.Parts` by `Editor/Boat.Parts.asmref`.
 - **Prove a change:** `picked.mjs --run` (`--long` for the weather's sums), the lint, `node tools/make/compile.mjs build`, the

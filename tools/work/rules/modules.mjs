@@ -134,7 +134,7 @@ export function shaderReferences(files, map) {
     if (path.endsWith('.shader') && named) byName.set(named[1], path);
   }
   for (const [path, text] of files) {
-    if (!path.endsWith('.cs') || !path.startsWith(boat + 'Scripts/')) continue;
+    if (!path.endsWith('.cs') || !path.startsWith(boat + 'Scripts/') || /\/Tests\//.test(path.slice((boat + 'Scripts/').length))) continue;
     for (const w of writes(path, text)) {
       if (!w.name) continue;
       if (!globals.has(w.name)) globals.set(w.name, new Map());

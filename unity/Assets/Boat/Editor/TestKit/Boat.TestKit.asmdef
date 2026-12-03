@@ -1,0 +1,14 @@
+{
+    "name": "Boat.TestKit",
+    "rootNamespace": "",
+    "references": ["Boat.World", "Boat.LandPlan", "Boat.IslandMaker", "Boat.Air", "Boat.Far", "Boat.Sky", "Boat.Sea", "Boat.Analyzers"],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -4,7 +4,7 @@
 
 - **Is:** `Boat.Chart` (R18): the crew's chart as plain sums. Not the chart drawn in the hand (`Play/ChartSheet.cs`, `Shaders/ChartSheet.shader`, the player's).
 - **Faces:** none filled by the game. **May reference:** `Boat.World`, `Boat.LandPlan`, `Boat.Goals` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
-- **Shaders:** none. **Tests:** `core/Tests.Chart/` (`ChartTests`), `BoatPaceTests` in `Editor/Tests/`. **Scene part:** none.
+- **Shaders:** none. **Tests:** `core/Tests.Chart/` (`ChartTests`), its Unity tests in `Tests/`, its own test assembly `Boat.Chart.Tests` (R26): `BoatPaceTests`. **Scene part:** none.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`; `dotnet run --project core/Islands -c Release -- chart` for the chart's pictures. The rest of this file is its detail and its gotchas.
 
 Plain C# built in the core (`core/World/World.csproj` takes every file here), tested in `core/Tests.Chart/ChartTests.cs`,

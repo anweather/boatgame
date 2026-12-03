@@ -82,7 +82,7 @@ public class FlaxTests
             },
             pulls = new List<FlaxPull> { new() { island = (2L << 32) ^ 5, stand = 1, at = 123.25 } },
         };
-        var b = SaveGame.Parse(JsonUtility.ToJson(a, true), PauseMenu.Format, out string problem);
+        var b = SaveGame.Parse(JsonUtility.ToJson(a, true), new UnitySaveJson(), out string problem);
         Assert.IsNull(problem);
         Assert.AreEqual(2, b.loose.Count);
         Assert.AreEqual((int)LooseState.Aboard, b.loose[0].state);
@@ -91,7 +91,7 @@ public class FlaxTests
         Assert.AreEqual(1, b.pulls.Count);
         Assert.AreEqual((2L << 32) ^ 5, b.pulls[0].island);
         Assert.AreEqual(123.25, b.pulls[0].at);
-        var older = SaveGame.Parse("{\"version\":5,\"world\":10}", PauseMenu.Format, out _);
+        var older = SaveGame.Parse("{\"version\":5,\"world\":10}", new UnitySaveJson(), out _);
         Assert.IsNotNull(older.loose, "an older save has none");
         Assert.AreEqual(0, older.loose.Count);
         Assert.AreEqual(0, older.pulls.Count);

@@ -87,7 +87,7 @@ public class TorchTests
                 new() { kind = (int)LooseKind.Torch, state = (int)LooseState.Aboard, slot = -1, at = new Vector3(0.3f, 0.5f, 0.2f), turn = Torches.Upright(0f), flame = 0f },
             },
         };
-        var b = SaveGame.Parse(JsonUtility.ToJson(a, true), PauseMenu.Format, out string problem);
+        var b = SaveGame.Parse(JsonUtility.ToJson(a, true), new UnitySaveJson(), out string problem);
         Assert.IsNull(problem);
         Assert.AreEqual(SaveGame.Version, b.version);
         Assert.AreEqual((int)LooseKind.Torch, b.loose[0].kind);
@@ -96,7 +96,7 @@ public class TorchTests
         Assert.AreEqual(0.4f, b.loose[0].flame);
         Assert.AreEqual(0f, b.loose[1].flame);
         Assert.IsTrue(LooseThings.Made((int)LooseKind.Torch));
-        var older = SaveGame.Parse("{\"version\":8,\"world\":640.0}", PauseMenu.Format, out problem);
+        var older = SaveGame.Parse("{\"version\":8,\"world\":640.0}", new UnitySaveJson(), out problem);
         Assert.IsNull(problem);
         Assert.Less(older.version, 9, "an older save has no torches: the village keeps its own");
     }

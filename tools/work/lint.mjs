@@ -53,9 +53,11 @@ const everyWarning = args.includes('--warnings');
 const git = (...a) => execFileSync('git', ['-C', root, ...a], { encoding: 'utf8', maxBuffer: 1 << 28 });
 const isCode = (path) => kinds.some((k) => path.endsWith(k)) && (path.startsWith('unity/Assets/Boat/') || path.startsWith('core/'));
 const scripts = 'unity/Assets/Boat/Scripts/';
+const gameCode = (path) => path.startsWith(scripts) && !/^unity\/Assets\/Boat\/Scripts\/.+\/Tests\//.test(path);
 const clockFree = [
   { path: 'unity/Assets/Boat/Editor/', why: "the Editor's own code: the builders and the tests" },
   { pattern: /^unity\/Assets\/Boat\/Scripts\/[^/]+\/Editor\//, why: "a module's own Editor code: its scene parts (R02)" },
+  { pattern: /^unity\/Assets\/Boat\/Scripts\/.+\/Tests\//, why: "a module's own Unity tests (R26)" },
   { path: scripts + 'World/GameClock.cs', why: 'the clock itself' },
   { path: 'core/Islands/', line: /\bStopwatch\b/, why: "the island tool's own timings, outside the game (the chart's cost, H10)" },
   { path: scripts + 'Play/PauseMenu.cs', why: 'the menu' },
@@ -248,12 +250,12 @@ function main() {
     try { texts.set(path, staged ? git('show', ':' + path) : readFileSync(join(root, path), 'utf8')); } catch { }
   }
   const unity = unityClasses([...texts].filter(([p]) => p.endsWith('.cs')).map(([, t]) => t));
-  const byGlobal = globalWriters([...texts].filter(([p]) => p.endsWith('.cs') && p.startsWith(scripts)));
+  const byGlobal = globalWriters([...texts].filter(([p]) => p.endsWith('.cs') && gameCode(p)));
   if (args.includes('--globals')) for (const l of globalList(byGlobal)) console.log(l);
   const shaderGlobals = globalFindings(byGlobal);
   errors.push(...shaderGlobals.errors);
   for (const w of shaderGlobals.warnings) console.log('warning: shader global ' + w);
-  errors.push(...dipFindings([...texts].filter(([p]) => p.startsWith(scripts) || p.startsWith('unity/Assets/Boat/Shaders/'))));
+  errors.push(...dipFindings([...texts].filter(([p]) => gameCode(p) || p.startsWith('unity/Assets/Boat/Shaders/'))));
   const far = farFindings([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/')));
   errors.push(...far.errors);
   for (const w of far.warnings) console.log('warning: ' + w);
@@ -280,7 +282,7 @@ function main() {
   const testsText = staged ? git('show', ':core/Tests.props') : readFileSync(join(root, 'core', 'Tests.props'), 'utf8');
   const folders = folderFindings({ paths: everyPath, texts, mapText: readFileSync(join(root, 'tools', 'work', 'modules.txt'), 'utf8'), testsText, cut: cut.cut });
   errors.push(...folders.errors);
-  console.log(`the modules' own folders (tools/work/rules/modulefolders.mjs, R25): ${folders.counts.claude} of ${folders.modules} with a CLAUDE.md, ${folders.counts.shaders} shaders, ${folders.counts.tests} core tests and ${folders.counts.parts} scene parts inside them, ${folders.counts.editorTests} Editor tests still in Editor/Tests/; ${folders.errors.length} outside`);
+  console.log(`the modules' own folders (tools/work/rules/modulefolders.mjs, R25): ${folders.counts.claude} of ${folders.modules} with a CLAUDE.md, ${folders.counts.shaders} shaders, ${folders.counts.tests} core tests, ${folders.counts.parts} scene parts and ${folders.counts.unityTests} Unity tests inside them (R26), ${folders.counts.editorTests} Unity tests left in Editor/Tests/ (they name the rest of the game or the Editor); ${folders.errors.length} outside`);
   const vendored = chemistryFindings(root);
   errors.push(...vendored);
   console.log(`the chemistry piece (${chemistryPiece}): ${vendored.length ? `${vendored.length} problems` : 'as synced'}`);

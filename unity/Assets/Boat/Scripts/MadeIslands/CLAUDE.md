@@ -7,7 +7,7 @@ loads). It is not the island maker (`../IslandMaker/`, which knows nothing of th
 - **Faces:** none of its own; it fills the islands' plan's `IIslandSource`.
 - **May reference:** `Boat.World`, `Boat.LandPlan`, `Boat.IslandMaker`.
 - **Shaders:** none. **Tests:** the islands' plan's and the island maker's projects (`core/Tests.Landplan/MadeIslands*Tests`,
-  `core/Tests.Islandmaker/`).
+  `core/Tests.Islandmaker/`); its Unity tests in `Tests/`, its own test assembly `Boat.MadeIslands.Tests` (R26): `HomeLaneFoundTests`.
 - **Prove a change:** `picked.mjs --run`, the lint, `compile.mjs`, the quick scripted run's hash.
 - **Gotchas:** a made island's numbers come from the seed through the plan; nothing here may be named by the island maker.
 - **Doc:** `../IslandMaker/CLAUDE.md`, `../../../../docs/islands-and-land.md`.

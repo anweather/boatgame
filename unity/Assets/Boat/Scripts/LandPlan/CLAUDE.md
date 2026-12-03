@@ -4,7 +4,7 @@
 
 - **Is:** `Boat.LandPlan` (R18), below.
 - **Faces:** `IIslandSource` (`IslandSource`: the island maker's islands handed in), `HomeLane`. **May reference:** `Boat.World` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
-- **Shaders:** none (the ground's layers are drawn by the look's `GroundLayers.hlsl`). **Tests:** `core/Tests.Landplan/` (8 files), 8 in `Editor/Tests/` (`IslandTests`, `PathEverySeedTests`, the plants', the forest's). **Scene part:** none.
+- **Shaders:** none (the ground's layers are drawn by the look's `GroundLayers.hlsl`). **Tests:** `core/Tests.Landplan/` (8 files), its Unity tests in `Tests/`, its own test assembly `Boat.LandPlan.Tests` (R26): `BeachPlantTests`, `ForestIslandTests`, `ForestTreeTests`, `IslandTests`, `MadeIslandsBackgroundTests`, `PathEverySeedTests`, `StrewnTests`; the Editor's `InlandPlantTests` (it names the player's footing) uses `BeachPlantTests`, so this one test assembly is referenced by the Editor's own (`autoReferenced`). **Scene part:** none.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`; the quick scripted run's hash when an island moves. The rest of this file is its detail and its gotchas.
 
 `Boat.LandPlan` (R18): where the islands, their paths, rocks, trees and plants are, as plain sums of the seed, with no
@@ -20,4 +20,4 @@ the land. It references only `Boat.World` (and `Boat.Analyzers`); the core compi
   is the sky's.
 - `HomeLane`: the calmer lane from home to the nearest great city (K17). The city is found by an `INearestCity` that
   registers itself with `HomeLane.FoundBy` as the game and the Editor load (`MadeIslands/NearestCity.cs`); with none
-  registered there is no lane. `Editor/Tests/HomeLaneFoundTests.cs` holds that seed 1 has it.
+  registered there is no lane. `MadeIslands/Tests/HomeLaneFoundTests.cs` holds that seed 1 has it.

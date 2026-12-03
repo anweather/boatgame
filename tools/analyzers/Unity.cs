@@ -1,4 +1,4 @@
-// What the boat game's analyzers know of Unity's types and of our assemblies (only a Boat.* assembly is checked: Unity hands an analyzer to every assembly that stands on one listing Boat.Analyzers, Assembly-CSharp too): which classes are components or assets, which calls touch the engine, which reads are the clock's.
+// What the boat game's analyzers know of Unity's types and of our assemblies (only a Boat.* assembly is checked, not a module's tests nor their kit, R26: Unity hands an analyzer to every assembly that stands on one listing Boat.Analyzers, Assembly-CSharp too): which classes are components or assets, which calls touch the engine, which reads are the clock's.
 using System.Linq;
 using Microsoft.CodeAnalysis;
 
@@ -21,7 +21,9 @@ namespace Boat.Analyzers
 
         public static bool IsEngineObject(ITypeSymbol type) => IsNamed(type, "UnityEngine.Object") || DerivesFrom(type, "UnityEngine.Object");
 
-        public static bool Ours(Compilation c) => c.AssemblyName != null && c.AssemblyName.StartsWith("Boat.");
+        public static bool Ours(Compilation c) => c.AssemblyName != null && c.AssemblyName.StartsWith("Boat.") && !IsTests(c.AssemblyName);
+
+        public static bool IsTests(string name) => name.EndsWith(".Tests") || name == "Boat.TestKit";
 
         public static string FileEnd(SyntaxTree tree) => (tree?.FilePath ?? "").Replace('\\', '/');
     }

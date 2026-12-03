@@ -11,7 +11,7 @@ public class FarHazeShaderTests
     public void TheShadersReadTheRingAsTheCoreDoes()
     {
         if (!SystemInfo.supportsComputeShaders) Assert.Ignore("no compute shaders here");
-        var asset = AssetDatabase.LoadAssetAtPath<ComputeShader>("Assets/Boat/Editor/Tests/FarHazeRead.compute");
+        var asset = AssetDatabase.LoadAssetAtPath<ComputeShader>("Assets/Boat/Scripts/Air/Tests/FarHazeRead.compute");
         Assert.IsNotNull(asset);
         var compute = Object.Instantiate(asset);
         var haze = new FarHaze();

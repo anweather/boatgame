@@ -121,7 +121,7 @@ Each project builds alone (`dotnet build core/Tests.<Module>`, from no `bin` or 
   60 before, against 116 minutes in batch 5). Past four the heavy tests (`ShipPlanTests`, `ShipSailsTests`, `SeaAnchorTests`), each
   many threads of its own, only share the same cores.
 - The Editor's NUnit (Unity's own 3.5) has no `NonParallelizable` and its `Property` is ambiguous beside UnityEngine's:
-  the Editor's tests hold a stand-in (`unity/Assets/Boat/Editor/Tests/NonParallelizableAttribute.cs`) and the six
+  the Editor's tests hold a stand-in (`unity/Assets/Boat/Editor/TestKit/NonParallelizableAttribute.cs`, in the tests' kit `Boat.TestKit` every module's test assembly references, R26) and the six
   marked Editor test files name `NUnit.Framework.Property` in full.
 - A test that timed itself across processes: `MadeIslandsBackgroundTests.AnOutlineAtOnceThenTheMadeIsland` (long,
   `Tests.Landplan`) held the asking thread's milliseconds (under 100 ms and 2 a stand-in: 370 for its 135), and with the
@@ -188,7 +188,7 @@ tests sum under a second is taken as goals' 4 s.
 | sound (`Sound/Muffle.cs`) | 2, about 4 s | 1, 11, 2 s |
 | net (`Net/NetVersion.cs`) | 1, about 4 s | 1, 1, 2 s |
 | menu (`Play/PauseMenu.cs`, not in the core) | none | none |
-| tests (`Editor/Tests/SettingsTests.cs`, not in the core) | none | none |
+| tests (`World/Tests/SettingsTests.cs`, not in the core) | none | none |
 
 So the ring's changes, most of the work, run in about a third of the time, from the projects running side by side,
 not from running less: they still run 14 of 18 projects. The modules just outside the ring got slower: a project runs

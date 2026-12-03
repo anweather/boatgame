@@ -4,7 +4,7 @@
 
 - **Is:** `Boat.Save` (R17): the save as plain values, its stores, the loose things' and the flax's records. Not what is saved from play (the player's `Play/`).
 - **Faces:** `ISaveFormat`, `ISaveStore`. **May reference:** `Boat.World` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
-- **Shaders:** none. **Tests:** `core/Tests.Save/` (`SaveGameTests`, `ChanceTests`). **Scene part:** none.
+- **Shaders:** none. **Tests:** `core/Tests.Save/` (`SaveGameTests`, `ChanceTests`); its Unity tests in `Tests/`, its own test assembly `Boat.Save.Tests` (R26): `OldSavesTests`. **Scene part:** none.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`; never touch the kept saves (`unity/Builds/saves-kept-0304/`) or the player's own. The rest of this file is its detail and its gotchas.
 
 The save is `SaveGame`, plain C# built in the core (`core/World/World.csproj`) and tested there
@@ -31,8 +31,8 @@ puts the world back from it.
   `Application.persistentDataPath`, `PauseMenu.Store`) and `MemorySaveStore` (tests).
 - **`ISaveFormat`** (the port for the text): `UnitySaveJson` (Unity's `JsonUtility`, set out on
   lines: what the game writes, as every save before) and `SaveJson` (the core's twin: the same
-  text from the fields in order, and reading by name). `SaveTests.TheCoresTextIsUnitysText` in
-  the Editor holds the two to each other, and `TheCoresNumbersReadBackAsUnitys` 40,000 numbers: each the core writes reads back (by `JsonUtility`) within 2 steps of the last bit of what Unity's own text reads back to (the digits themselves are not held: below).
+  text from the fields in order, and reading by name). `SaveTests.TheCoresTextIsUnitysText` (the land's
+  `Land/Tests/`, it saves the land's things) holds the two to each other, and `TheCoresNumbersReadBackAsUnitys` 40,000 numbers: each the core writes reads back (by `JsonUtility`) within 2 steps of the last bit of what Unity's own text reads back to (the digits themselves are not held: below).
 - **`Grisu`** (a double's digits): `JsonUtility` writes numbers by RapidJSON 1.1's Grisu2, not the
   shortest round trip .NET gives ("R"): its last rounding step reads past its table of ten powers of ten,
   so the last digit is often left one or two high (0.3f widened: `0.30000001192092898`, not `...896`; the

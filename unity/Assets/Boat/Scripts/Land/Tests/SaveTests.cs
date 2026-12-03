@@ -35,7 +35,7 @@ public class SaveTests
     {
         var a = Full();
         string json = JsonUtility.ToJson(a, true);
-        var b = SaveGame.Parse(json, PauseMenu.Format, out string problem);
+        var b = SaveGame.Parse(json, new UnitySaveJson(), out string problem);
         Assert.IsNull(problem);
         Assert.AreEqual(json, JsonUtility.ToJson(b, true), "read back, it writes the same");
         Assert.AreEqual(SaveGame.Version, b.version);
@@ -50,17 +50,17 @@ public class SaveTests
     public void TheFirstBreezeLoadsAsItWasSaved()
     {
         var blowing = Full();
-        var read = SaveGame.Parse(JsonUtility.ToJson(blowing), PauseMenu.Format, out string problem);
+        var read = SaveGame.Parse(JsonUtility.ToJson(blowing), new UnitySaveJson(), out string problem);
         Assert.IsNull(problem);
         Assert.IsTrue(read.castaway.breeze);
         Assert.IsTrue(double.IsPositiveInfinity(Castaway.BreezeLoaded(read.castaway)), "saved while it blew, it blows");
         var arrived = Full();
         arrived.castaway.done = true;
         arrived.castaway.breeze = false;
-        read = SaveGame.Parse(JsonUtility.ToJson(arrived), PauseMenu.Format, out problem);
+        read = SaveGame.Parse(JsonUtility.ToJson(arrived), new UnitySaveJson(), out problem);
         Assert.IsFalse(read.castaway.breeze);
         Assert.IsTrue(double.IsNegativeInfinity(Castaway.BreezeLoaded(read.castaway)), "saved after arriving, none");
-        var older = SaveGame.Parse("{\"version\":1,\"world\":5.0,\"castaway\":{\"begun\":true,\"done\":true,\"logs\":6}}", PauseMenu.Format, out problem);
+        var older = SaveGame.Parse("{\"version\":1,\"world\":5.0,\"castaway\":{\"begun\":true,\"done\":true,\"logs\":6}}", new UnitySaveJson(), out problem);
         Assert.IsNotNull(older);
         Assert.IsTrue(double.IsNegativeInfinity(Castaway.BreezeLoaded(older.castaway)), "a save from before the breeze has none");
         Assert.IsTrue(double.IsNegativeInfinity(Castaway.BreezeLoaded(null)));
@@ -71,10 +71,10 @@ public class SaveTests
     {
         var a = Full();
         a.version = SaveGame.Version + 1;
-        Assert.IsNull(SaveGame.Parse(JsonUtility.ToJson(a), PauseMenu.Format, out string problem));
+        Assert.IsNull(SaveGame.Parse(JsonUtility.ToJson(a), new UnitySaveJson(), out string problem));
         Assert.AreEqual(SaveGame.Newer, problem);
         // (And an older one is taken, what it lacks at its defaults.)
-        var old = SaveGame.Parse("{\"version\":1,\"world\":5.0,\"raftThere\":true}", PauseMenu.Format, out problem);
+        var old = SaveGame.Parse("{\"version\":1,\"world\":5.0,\"raftThere\":true}", new UnitySaveJson(), out problem);
         Assert.IsNotNull(old);
         Assert.AreEqual(0f, old.anchorOut);
         Assert.IsNotNull(old.crew);
@@ -90,16 +90,16 @@ public class SaveTests
             string path = store.PathOf("save.json");
             var first = Full();
             first.world = 100.0;
-            SaveGame.Write(store, "save.json", first, PauseMenu.Format);
+            SaveGame.Write(store, "save.json", first, new UnitySaveJson());
             var second = Full();
             second.world = 200.0;
-            SaveGame.Write(store, "save.json", second, PauseMenu.Format);
+            SaveGame.Write(store, "save.json", second, new UnitySaveJson());
             Assert.IsTrue(File.Exists(store.PathOf(SaveGame.BackupOf("save.json"))), "the last good one is kept");
             Assert.IsFalse(File.Exists(path + ".tmp"), "nothing left half written");
-            Assert.AreEqual(200.0, SaveGame.Read(store, "save.json", PauseMenu.Format, out _).world);
+            Assert.AreEqual(200.0, SaveGame.Read(store, "save.json", new UnitySaveJson(), out _).world);
             string whole = File.ReadAllText(path);
             File.WriteAllText(path, whole.Substring(0, whole.Length / 2));
-            var read = SaveGame.Read(store, "save.json", PauseMenu.Format, out string said);
+            var read = SaveGame.Read(store, "save.json", new UnitySaveJson(), out string said);
             Assert.IsNotNull(read, "the one before is loaded");
             Assert.AreEqual(100.0, read.world);
             StringAssert.Contains("broken", said);

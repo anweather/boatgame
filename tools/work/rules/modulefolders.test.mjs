@@ -1,4 +1,4 @@
-// The modules' own folders' rule (R25), tools/work/rules/modulefolders.mjs: a cut module with its CLAUDE.md, shaders, core tests and scene parts inside its folder passes; each of them outside, or the CLAUDE.md missing, fails; and the repository holds it.
+// The modules' own folders' rule (R25, R26), tools/work/rules/modulefolders.mjs: a cut module with its CLAUDE.md, shaders, core tests, scene parts and Unity tests inside its folder passes; each of them outside, or the CLAUDE.md missing, fails; a Unity test in the shared Editor/Tests/ naming only cut assemblies fails, one naming the rest of the game stays; and the repository holds it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -9,14 +9,23 @@ import { folderFindings } from './modulefolders.mjs';
 const B = 'unity/Assets/Boat/';
 const mapText = `module world uses
 module sea uses world
+module play uses world sea
 module editor uses *
+module tests uses *
 assembly Boat.World Scripts/World/ world
 assembly Boat.Sea Scripts/Sea/ sea
 assembly Boat.Parts Editor/Parts/ +Boat.World +Boat.Sea
+assembly Assembly-CSharp - play
 assembly Boat.Editor Editor/ editor
+assembly Boat.Tests Editor/Tests/ tests
+assembly Boat.Sea.Tests Scripts/Sea/Tests/ +Boat.World +Boat.Sea +UnityEngine.TestRunner
 place Scripts/Sea/Editor/ Boat.Parts
+place Scripts/Sea/Tests/ Boat.Sea.Tests
 Editor/ editor
+Editor/Tests/ tests
 Scripts/*/Editor/ editor
+Scripts/*/Tests/ tests
+Scripts/Play/ play
 Shaders/ sea
 Scripts/World/ world
 Scripts/Sea/ sea
@@ -24,16 +33,16 @@ Scripts/Sea/ sea
 const tests = (file) => `<Project><ItemGroup><BoatTest Include="${file}" Project="sea" /></ItemGroup></Project>`;
 const good = () => ({
   paths: [B + 'Scripts/World/CLAUDE.md', B + 'Scripts/Sea/CLAUDE.md', B + 'Editor/Parts/CLAUDE.md', B + 'Scripts/Sea/Shaders/Sea.shader', B + 'Scripts/Sea/Editor/SeaPart.cs', B + 'Scripts/Sea/Editor/Boat.Parts.asmref'],
-  texts: new Map([[B + 'Scripts/Sea/Editor/SeaPart.cs', 'public class SeaPart : ScenePart { }'], [B + 'Editor/Parts/ScenePart.cs', 'public abstract class ScenePart { }']]),
+  texts: new Map([[B + 'Scripts/Sea/Editor/SeaPart.cs', 'public class SeaPart : ScenePart { }'], [B + 'Editor/Parts/ScenePart.cs', 'public abstract class ScenePart { }'], [B + 'Scripts/Sea/Swell.cs', 'public static class Swell { }'], [B + 'Scripts/Play/Sailor.cs', 'public class Sailor { }'], [B + 'Scripts/Sea/Tests/SwellTests.cs', 'public class SwellTests { [Test] public void Rises() { Swell.Height(); } }']]),
   mapText,
   testsText: tests('$(MSBuildThisFileDirectory)Tests.Sea/SeaTests.cs'),
-  cut: ['Boat.World', 'Boat.Sea', 'Boat.Parts'],
+  cut: ['Boat.World', 'Boat.Sea', 'Boat.Parts', 'Boat.Sea.Tests'],
 });
 
 test('a module with everything in its folder passes', () => {
   const r = folderFindings(good());
   assert.deepEqual(r.errors, []);
-  assert.deepEqual(r.counts, { claude: 3, shaders: 1, tests: 1, parts: 1, editorTests: 0 });
+  assert.deepEqual(r.counts, { claude: 3, shaders: 1, tests: 1, parts: 1, unityTests: 1, editorTests: 0 });
 });
 
 test('each thing outside its module\'s folder fails', () => {
@@ -51,11 +60,31 @@ test('each thing outside its module\'s folder fails', () => {
   assert.match(r.errors.join('\n'), /has no Boat\.Parts\.asmref/);
 });
 
-test('an Editor test of a cut module is counted, not failed, until the Editor\'s tests are an assembly', () => {
+test('a Unity test outside its module\'s Tests/ fails, and one in Editor/Tests/ naming only cut assemblies fails', () => {
   const g = good();
-  g.testsText = tests('$(EditorTests)SwellTests.cs');
+  g.texts.set(B + 'Scripts/Sea/SwellMoreTests.cs', 'public class SwellMoreTests { [Test] public void Falls() { } }');
+  g.texts.set(B + 'Editor/Tests/SwellAgainTests.cs', 'public class SwellAgainTests { [Test] public void Rises() { Swell.Height(); } }');
+  const r = folderFindings(g);
+  assert.equal(r.errors.length, 2);
+  assert.match(r.errors.join('\n'), /SwellMoreTests\.cs: module: a Unity test of Boat\.Sea outside its Tests\/ folder/);
+  assert.match(r.errors.join('\n'), /SwellAgainTests\.cs: module: a Unity test naming only cut assemblies \(Boat\.Sea\): git mv it .* into unity\/Assets\/Boat\/Scripts\/Sea\/Tests\//);
+});
+
+test('a Unity test in Editor/Tests/ naming the rest of the game stays, and is counted; a core row of a cut module there too', () => {
+  const g = good();
+  g.texts.set(B + 'Editor/Tests/SailorTests.cs', 'public class SailorTests { [Test] public void Sails() { new Sailor(); Swell.Height(); } }');
+  g.testsText = tests('$(EditorTests)SailorTests.cs');
   const r = folderFindings(g);
   assert.deepEqual([r.errors, r.counts.editorTests], [[], 1]);
+});
+
+test('a core row whose file is in another module\'s Tests/ fails', () => {
+  const g = good();
+  g.paths.push(B + 'Scripts/World/CLAUDE.md');
+  g.texts.set(B + 'Scripts/World/Tests/WorldTests.cs', 'public class WorldTests { [Test] public void Is() { } }');
+  g.testsText = tests('$(Game)World/Tests/WorldTests.cs');
+  const r = folderFindings(g);
+  assert.ok(r.errors.some((e) => /WorldTests\.cs: module: a core test of Boat\.Sea outside/.test(e)), r.errors.join('\n'));
 });
 
 test('the repository holds it', () => {
@@ -65,5 +94,5 @@ test('the repository holds it', () => {
   const cut = paths.filter((p) => p.startsWith(B) && p.endsWith('.asmdef')).map((p) => p.split('/').pop().replace(/\.asmdef$/, ''));
   const r = folderFindings({ paths, texts, mapText: readFileSync(root + 'tools/work/modules.txt', 'utf8'), testsText: readFileSync(root + 'core/Tests.props', 'utf8'), cut });
   assert.deepEqual(r.errors, []);
-  assert.ok(r.counts.shaders >= 50 && r.counts.tests >= 120 && r.counts.parts >= 10, JSON.stringify(r.counts));
+  assert.ok(r.counts.shaders >= 50 && r.counts.tests >= 120 && r.counts.parts >= 10 && r.counts.unityTests >= 70, JSON.stringify(r.counts));
 });

@@ -8,7 +8,7 @@ It is not the city's plan (`../../IslandMaker/City/`) or its scene (`../Scene/`)
 - **May reference:** `Boat.World`, `Boat.IslandMaker`.
 - **Shaders:** none of its own; the kit's `Kit.shader` is the land's (`../../Land/Shaders/`), the city's own shaders are still
   in `Assets/Boat/Shaders/` until the city is cut (R21). **Tests:** in the island maker's project (`core/Tests.Islandmaker/`:
-  `KitMeshTests`, `CityBuildingsTests`, `KindPictureTests`).
+  `KitMeshTests`, `CityBuildingsTests`, `KindPictureTests`); its Unity tests in `Tests/`, its own test assembly `Boat.CityLook.Tests` (R26): `CityBlocksTests`.
 - **Prove a change:** `picked.mjs --run` (it runs the city's look's own set, `CityLook`), the lint, the city's workbench
   pictures (`tools/measure/city/kit.mjs`, the `city-kind` skill).
 - **Gotchas:** a kind is drawn from its kit recipe and checked against its city's guide, one kind at a time.

@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 
 export function coreClasses(csproj) {
   const names = new Set();
-  for (const m of csproj.matchAll(/Editor[\\/]Tests[\\/]([A-Za-z0-9_]+)\.cs/g)) names.add(m[1]);
+  for (const m of csproj.matchAll(/[\\/]Tests[\\/]([A-Za-z0-9_]+)\.cs/g)) names.add(m[1]);
   return names;
 }
 

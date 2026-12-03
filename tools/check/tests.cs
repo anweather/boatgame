@@ -1,12 +1,17 @@
-// Runs EditMode tests through `unity command script eval` (the Pipeline test runner stalls here): the classes named in Only (every class with a [Test] method in the Editor's own assembly, Assets/Boat/Editor/Tests, found by reflection, when List asks for them), a line a test, then a count a class; tests marked [Category("Long")] only when Long is yes. tools/check/tests.mjs fills in the three words and says which classes.
+// Runs EditMode tests through `unity command script eval` (the Pipeline test runner stalls here): the classes named in Only (every class with a [Test] method in the Editor's own assembly, Assets/Boat/Editor/Tests, and in each module's test assembly, Boat.<Module>.Tests in its Scripts/<Module>/Tests/ (R26), found by reflection, when List asks for them), a line a test, then a count a class; tests marked [Category("Long")] only when Long is yes. tools/check/tests.mjs fills in the three words and says which classes.
 string only = "@@ONLY@@", longToo = "@@LONG@@", list = "@@LIST@@";
 var r = new System.Text.StringBuilder();
 var counts = new System.Text.StringBuilder();
 int fails = 0;
-System.Reflection.Assembly editorAssembly = null;
+var testAssemblies = new System.Collections.Generic.List<System.Reflection.Assembly>();
+bool editorLoaded = false;
 foreach (var a in System.AppDomain.CurrentDomain.GetAssemblies())
-    if (a.GetName().Name == "Assembly-CSharp-Editor") editorAssembly = a;
-if (editorAssembly == null) return "FAIL no Assembly-CSharp-Editor loaded\n1 failed";
+{
+    string an = a.GetName().Name;
+    if (an == "Assembly-CSharp-Editor") editorLoaded = true;
+    if (an == "Assembly-CSharp-Editor" || (an.StartsWith("Boat.") && an.EndsWith(".Tests"))) testAssemblies.Add(a);
+}
+if (!editorLoaded) return "FAIL no Assembly-CSharp-Editor loaded\n1 failed";
 bool IsLong(System.Reflection.MemberInfo m)
 {
     foreach (var c in m.GetCustomAttributes(typeof(NUnit.Framework.CategoryAttribute), true))
@@ -14,7 +19,7 @@ bool IsLong(System.Reflection.MemberInfo m)
     return false;
 }
 var types = new System.Collections.Generic.List<System.Type>();
-foreach (var t in editorAssembly.GetTypes())
+foreach (var t in System.Linq.Enumerable.SelectMany(testAssemblies, x => x.GetTypes()))
 {
     if (!t.IsClass || t.IsAbstract || t.IsGenericTypeDefinition) continue;
     foreach (var m in t.GetMethods())

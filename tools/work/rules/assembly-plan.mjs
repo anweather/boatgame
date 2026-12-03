@@ -18,7 +18,7 @@ export const packages = [
   ['NUnit', /\busing NUnit\b/],
 ];
 
-export const isPackage = (name) => /^Unity\./.test(name);
+export const isPackage = (name) => /^Unity(Engine|Editor)?\./.test(name);
 
 export function readPlan(text, map) {
   const assemblies = [], placed = [], of = new Map();

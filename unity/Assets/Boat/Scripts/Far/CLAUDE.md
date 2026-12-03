@@ -8,7 +8,7 @@ The far field (R19): the world's shape and bend (`IWorldShape`), the far islands
 - **May reference:** `Boat.World`, `Boat.LandPlan`, `Boat.Air`.
 - **Shaders:** `Shaders/FarIsland.shader` (an island seen from afar), `Shaders/FarCap.shader` and `Shaders/FarRain.shader`
   (the forest island's cap and rain, laid by the sky's `ForestBeacon`). **Tests:** `core/Tests.Far/` (`HorizonDipTests`), and
-  `ForestFarTests`, `IslandFarTests`, `ReachTests`, `WorldShapeTests` in `Editor/Tests/`.
+  its Unity tests in `Tests/`, its own test assembly `Boat.Far.Tests` (R26): `ForestFarTests`, `IslandFarTests`, `ReachTests`, `WorldShapeTests`.
 - **Prove a change:** `picked.mjs --run`, the lint (the world's bend written once), the golden views and the horizon set's
   guards; the far films (`tools/views/far/`) for anything that moves.
 - **Gotchas:** the horizon's dip and the world's drop are `Air.hlsl`'s alone, never copied into a shader (the lint); a far

@@ -41,6 +41,7 @@
 | Two-player tests register themselves | Blocked: the two players stop agreeing |
 | A scene per module | In progress on the Mac |
 | An assembly per module | Round 5 of 8 in (R17 to R21): twenty-three assemblies of the game's own, the game's analyzers on each; the air, the far view, the sky and the sea each free of the game, for other games to take; the look, the boats' plain plans, the land and life cut (R20); the boats and the city's game side (R21) |
+| Each module's Unity tests in its folder | In (R26): a cut module's Unity tests in its `Tests/` as an Editor-only test assembly of its own (`Boat.<Module>.Tests`), the shared helpers in `Boat.TestKit` (`Editor/TestKit/`); the lint's `modulefolders` rule holds it; what stays in `Editor/Tests/` names the rest of the game or the Editor (`tools/CLAUDE.md`, "Each module's Unity tests in its folder") |
 
 The decision behind this is ADR 0022 (`docs/design/adr/0022-*.md`); the measurements are in `docs/design/studies/modules-2026-11-22.md`.
 

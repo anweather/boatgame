@@ -5,9 +5,9 @@ import path from 'node:path';
 import { coreClasses, chosen, pidOf, hoursUp } from './testset.mjs';
 import { root } from './machine.mjs';
 
-test('the core builds the Editor test files Tests.csproj names', () => {
-  const core = coreClasses('<Compile Include="$(Game)../Editor/Tests/StormTests.cs" />\n<Compile Include="$(Game)..\\Editor\\Tests\\FogTests.cs" />\n<Compile Include="Other.cs" />');
-  assert.deepEqual([...core].sort(), ['FogTests', 'StormTests']);
+test('the core builds the Editor test files Tests.csproj names, in Editor/Tests/ or a module\'s Tests/ (R26)', () => {
+  const core = coreClasses('<Compile Include="$(Game)../Editor/Tests/StormTests.cs" />\n<Compile Include="$(Game)..\\Editor\\Tests\\FogTests.cs" />\n<Compile Include="$(Game)Sky/Tests/CalmTests.cs" />\n<Compile Include="../Tests.*/*.cs" />\n<Compile Include="Other.cs" />');
+  assert.deepEqual([...core].sort(), ['CalmTests', 'FogTests', 'StormTests']);
   const real = coreClasses(readFileSync(path.join(root, 'core', 'Tests', 'Tests.csproj'), 'utf8'));
   assert.ok(real.has('ReachTests') && real.has('WorldWrapTests'));
   assert.ok(!real.has('SaveTests'));

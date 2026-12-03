@@ -16,6 +16,10 @@ Scripts/Meteor/Editor/           shared
 Scripts/Net/Editor/              shared
 Scripts/Play/Editor/             shared
 Scripts/Sound/Editor/            shared
+Scripts/Air/Tests/               shared
+Scripts/Far/Tests/               shared
+Scripts/Sea/Tests/               shared
+Scripts/Sky/Tests/               shared
 Scenes/                          shared
 Materials/                       shared
 Prefabs/                         shared
