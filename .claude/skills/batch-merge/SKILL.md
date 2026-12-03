@@ -46,3 +46,18 @@ players). They run **once a batch**, never once a task. The full rule is in `doc
 Give a builder several tasks in one brief, in order, and say: "each on its own commit with its own proof;
 the batch's regression test once for the batch (about 15 minutes, by its layers); bisect on a regression" and point it at this skill. Cloud branches that
 touch the same files as a running Unity task wait for the next batch instead of a merge of their own.
+
+## Leave `unity/Builds/` tidy (the user, 2026-11-29: "Be sure we clean up the old builds too")
+
+At the end of a batch, delete what the batch made and no longer needs. Remove:
+- its working build folders (`batch*`, before/after copies, net and guard runs);
+- crash dumps (`*.dmp`);
+- every play zip but the newest two.
+
+Keep:
+- `Windows/`;
+- the newest release folder;
+- `golden/`, `pictures/`, `reports/`, `logs/`, `docs/`, `saves/` and `editor-saves/`;
+- each task's small evidence (text, csv, jpg).
+
+Never touch `saves-kept-0304/`. The PC's drive was 98% full on 2026-11-29: 38 GB of it was one task's crash dumps.
