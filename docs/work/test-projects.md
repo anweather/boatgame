@@ -28,9 +28,12 @@ threads (below).
 
 - **A type found by reflection is a use** (found merging the integration line (now `develop`)): a file that looks up the
   implementations of an interface (`typeof(I).IsAssignableFrom`) uses every game file that implements it
-  (`tools/lib/picked.mjs`, `foundByReflection`). Sky's `HomeLane` finds the nearest great city so (`INearestCity`, the
-  island maker's `NearestCity`): a project without the island maker built with no lane, and `StormTests` counted 303
-  storms where the game makes 255. Every project that compiles `HomeLane` now compiles the island maker.
+  (`tools/lib/picked.mjs`, `foundByReflection`), and so does a file that registers itself on load (`registersItself`).
+  Since R35 the home lane's city is handed in, not registered: `INearestCity` is the world's face (`World/LaneFaces.cs`),
+  `MadeIslands/HomeLaneFilled.cs` hands the island maker's `NearestCity` to `HomeLane` as the game loads, and a project
+  without the island maker builds with no lane. The sky's tests weigh the game's own weather, so `HomeLaneTests.cs`
+  hands it in for the whole project (`HomeLaneHanded`, a set-up fixture): without it `StormTests` counts 303 storms where
+  the game makes 255. A project whose tests weigh storms does the same; the others no longer compile the island maker.
 - **A piece's project** (D41, `chemistry`): `core/Tests.Chemistry` compiles `world` as every project does and references the
   piece's own projects (`core/Chemistry`, `core/ChemLand`, which build `packages/com.anweather.chemistry-core`); the
   files those compile count as the test project's helpers (`readProject`), so a change to the piece runs it.

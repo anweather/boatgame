@@ -1,10 +1,10 @@
 # The island maker's islands in play (`Boat.MadeIslands`)
 
 The island maker's game-facing files (R18): the made islands handed to the islands' plan (`MadeIslands`,
-`MadeIslandsInPlay`), their growth (`Growth`), the nearest great city (`NearestCity`, handed to `HomeLane` as the game
-loads). It is not the island maker (`../IslandMaker/`, which knows nothing of the game) and counts as the `islandmaker` module.
+`MadeIslandsInPlay`), their growth (`Growth`), the nearest great city (`NearestCity`, handed to `HomeLane` by `HomeLaneFilled` as the game
+loads, R35). It is not the island maker (`../IslandMaker/`, which knows nothing of the game) and counts as the `islandmaker` module.
 
-- **Faces:** none of its own; it fills the islands' plan's `IIslandSource`.
+- **Faces:** none of its own; it fills the islands' plan's `IIslandSource` and the world's `INearestCity` (`HomeLaneFilled`).
 - **May reference:** `Boat.World`, `Boat.LandPlan`, `Boat.IslandMaker`.
 - **Shaders:** none. **Tests:** the islands' plan's and the island maker's projects (`core/Tests.Landplan/MadeIslands*Tests`,
   `core/Tests.Islandmaker/`); its Unity tests in `Tests/`, its own test assembly `Boat.MadeIslands.Tests` (R26): `HomeLaneFoundTests`.

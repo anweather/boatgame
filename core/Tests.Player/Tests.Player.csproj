@@ -7,7 +7,5 @@
     <BoatModule Include="boatplan" />
     <BoatModule Include="player;world;landplan;far;sky;sea;look;land;boats;air" />
     <BoatModule Include="patches" />
-    <BoatModule Include="islandmaker" Why="landplan's HomeLane.cs uses NearestCity.cs, which registers itself with it (INearestCity)" />
-    <BoatModule Include="citykindfaces" Why="islandmaker names the city kind's words, BuildingRole and the kit's face (C103)" />
   </ItemGroup>
 </Project>

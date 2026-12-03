@@ -9,7 +9,5 @@
     <BoatModule Include="save" Why="the test file WorldShapeTests.cs uses SaveJson.cs" />
     <BoatModule Include="sky" Why="the test file WorldShapeTests.cs uses PaceSettings.cs" />
     <BoatModule Include="life" Why="the test file ForestFarTests.cs uses Colony.cs" />
-    <BoatModule Include="islandmaker" Why="landplan's HomeLane.cs uses NearestCity.cs, which registers itself with it (INearestCity)" />
-    <BoatModule Include="citykindfaces" Why="islandmaker names the city kind's words, BuildingRole and the kit's face (C103)" />
   </ItemGroup>
 </Project>

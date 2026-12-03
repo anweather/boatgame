@@ -7,7 +7,6 @@
     <BoatModule Include="boatplan" Why="the test file PatchCutTests.cs uses ShipPlan.cs" />
     <BoatModule Include="patches;world" />
     <BoatModule Include="landplan" Why="land's CanoeBuild.cs uses IslandPlan.cs" />
-    <BoatModule Include="islandmaker" Why="landplan's HomeLane.cs uses NearestCity.cs, which registers itself with it (INearestCity)" />
     <BoatModule Include="save" Why="the test file PatchPackTests.cs uses SaveJson.cs" />
     <BoatModule Include="far" Why="boats's LashPlan.cs uses Reach.cs" />
     <BoatModule Include="sky" Why="the test file PatchFireTests.cs uses SeaWeather.cs" />
@@ -16,6 +15,5 @@
     <BoatModule Include="land" Why="the test file PatchCutTests.cs uses HutPlan.cs" />
     <BoatModule Include="boats" Why="the test file PatchCutTests.cs uses BoatPatches.cs" />
     <BoatModule Include="air" Why="sky's WeatherHereNow.cs uses Air.cs" />
-    <BoatModule Include="citykindfaces" Why="islandmaker names the city kind's words, BuildingRole and the kit's face (C103)" />
   </ItemGroup>
 </Project>

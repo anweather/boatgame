@@ -24,6 +24,7 @@
     <GameModuleFile Include="$(Game)World/HurryStretch.cs"                               Module="world" />
     <GameModuleFile Include="$(Game)World/KeptDoors.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/KeptGround.cs"                                 Module="world" />
+    <GameModuleFile Include="$(Game)World/LaneFaces.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/PaceRecord.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/SaveFolder.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/Seeded.cs"                                     Module="world" />
@@ -215,6 +216,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/Way.cs"                                  Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/WorldSites.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/Growth.cs"                               Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/HomeLaneFilled.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/MadeIslands.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/NearestCity.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)CityKinds/CityKinds.cs"                              Module="citykind" />

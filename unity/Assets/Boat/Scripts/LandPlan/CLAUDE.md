@@ -18,6 +18,7 @@ the land. It references only `Boat.World` (and `Boat.Analyzers`); the core compi
   numbers the land's and the plants' drawing read.
 - `WeatherSteering`: the way the world's weather drifts (`WeatherCells.Steering` calls it), so an island's weather side
   is the sky's.
-- `HomeLane`: the calmer lane from home to the nearest great city (K17). The city is found by an `INearestCity` that
-  registers itself with `HomeLane.FoundBy` as the game and the Editor load (`MadeIslands/NearestCity.cs`); with none
-  registered there is no lane. `MadeIslands/Tests/HomeLaneFoundTests.cs` holds that seed 1 has it.
+- `HomeLane`: the calmer lane from home to the nearest great city (K17). The city is found by an `INearestCity` (the
+  world's face, `World/LaneFaces.cs`, R35) handed to `HomeLane.FoundBy` as the game and the Editor load
+  (`MadeIslands/HomeLaneFilled.cs`, which hands `NearestCity`); with none handed there is no lane. Nothing here names the
+  island maker: a core test project that weighs storms hands it in (`core/Tests.Sky/HomeLaneTests.cs`' `HomeLaneHanded`). `MadeIslands/Tests/HomeLaneFoundTests.cs` holds that seed 1 has it.

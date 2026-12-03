@@ -1,12 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The home lane (K17, the user's ruling of 2026-11-25): the line of sea from the home island's middle to the nearest great city's island, along which the weather keeps a calmer lane (Storms.Lane) from the home waters' edge out. Where the city is comes from the world's plan, found once a seed by the module that places the islands (an INearestCity, which that module hands to HomeLane.FoundBy as the game loads), so it is the same for every player and fixed by the seed; with none in the game there is no lane.
-public interface INearestCity
-{
-    bool Find(int worldSeed, Vector2 home, out Vector2 city);
-}
-
+// The home lane (K17, the user's ruling of 2026-11-25): the line of sea from the home island's middle to the nearest great city's island, along which the weather keeps a calmer lane (Storms.Lane) from the home waters' edge out. Where the city is comes from the world's plan, found once a seed by an INearestCity (the world's face, LaneFaces) which the game hands to HomeLane.FoundBy as it loads (MadeIslands' HomeLaneFilled), so it is the same for every player and fixed by the seed; with none handed there is no lane.
 public readonly struct HomeLaneEnds
 {
     public readonly Vector2 home, city;

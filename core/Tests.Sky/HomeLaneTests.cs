@@ -1,7 +1,14 @@
-// The home lane and the storms' pace (K17, the user's ruling of 2026-11-25): the lane runs from home to the nearest great city found from the world's plan, the same each time; no storm comes overhead on its line and a storm drifting toward it turns along it, while 20 km off a storm comes about every 45 minutes of play with its first sign at least 15 minutes before; a raft or a canoe sailing the lane to the city meets none; with the lane as stormy as anywhere its storms come back.
+// The home lane and the storms' pace (K17, the user's ruling of 2026-11-25): the lane runs from home to the nearest great city found from the world's plan, the same each time; no storm comes overhead on its line and a storm drifting toward it turns along it, while 20 km off a storm comes about every 45 minutes of play with its first sign at least 15 minutes before; a raft or a canoe sailing the lane to the city meets none; with the lane as stormy as anywhere its storms come back. The sky's tests weigh the weather the game makes, so the lane's city is handed to the islands' plan before any of them runs, as the game hands it when it loads (HomeLaneFilled, R35): without it StormTests counts 303 storms where the game makes 255.
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
+
+[SetUpFixture]
+public class HomeLaneHanded
+{
+    [OneTimeSetUp]
+    public void HandTheNearestCity() => HomeLaneFilled.Fill();
+}
 
 public class HomeLaneTests
 {
@@ -111,6 +118,43 @@ public class HomeLaneTests
                     var at = Vector2.Lerp(start, end, (float)(t / takes));
                     Assert.Less(Storms.Weather.Here(Seed, at, leaves + t, pace, 0f, s), Storms.Weather.Over, $"at {speed} m/s, leaving at {leaves:0} s, a storm at {at} {t:0} s out");
                 }
+        }
+    }
+
+    static readonly float[,] CityOnSeedsOneToTwenty =
+    {
+        { 1, -11471f, 18858.074f },
+        { 2, 6665.562f, 23052.986f },
+        { 3, 18956.625f, -6740.866f },
+        { 4, 405.82538f, 6447.585f },
+        { 5, -179.42226f, -23094.41f },
+        { 6, -18194.668f, 5511.906f },
+        { 7, -12688.591f, -17639.643f },
+        { 8, 10416.45f, 8170.587f },
+        { 9, 5283.5024f, 5053.0127f },
+        { 10, 17000.309f, 5725.8955f },
+        { 11, 5984.6074f, 17775.725f },
+        { 12, 17884.525f, 4712.667f },
+        { 13, 12922.318f, 18824.441f },
+        { 14, -11922.44f, 12689.94f },
+        { 15, -12444.365f, 18164.066f },
+        { 16, 12189.628f, 17601.611f },
+        { 17, 18322.566f, 12016.511f },
+        { 18, -12277.586f, -18272.854f },
+        { 19, -17269.26f, 6523.561f },
+        { 20, -236.81056f, 23914.225f },
+    };
+
+    [Test]
+    public void EachOfSeedsOneToTwentyHasItsLaneToTheSameCity()
+    {
+        for (int i = 0; i < CityOnSeedsOneToTwenty.GetLength(0); i++)
+        {
+            int seed = (int)CityOnSeedsOneToTwenty[i, 0];
+            var ends = HomeLane.Of(seed);
+            Assert.IsTrue(ends.any, $"seed {seed} has its lane");
+            Assert.AreEqual(IslandPlan.Home(seed).centre, ends.home, $"seed {seed}'s lane begins at home");
+            Assert.AreEqual(new Vector2(CityOnSeedsOneToTwenty[i, 1], CityOnSeedsOneToTwenty[i, 2]), ends.city, $"seed {seed}'s city");
         }
     }
 }
