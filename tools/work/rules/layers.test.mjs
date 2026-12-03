@@ -16,7 +16,7 @@ test('a file takes its own row over its folder, and two layers where it names tw
 });
 
 test('a new file in a mixed folder is in no row until given one, and the checks follow the layers', () => {
-  const s = sorted(['unity/Assets/Boat/Scripts/Sea/NewThing.cs', 'unity/Assets/Boat/Scripts/Air/Shaders/Air.hlsl', 'unity/Assets/Boat/Scripts/Sea.meta', 'docs/x.md'], kept);
+  const s = sorted(['unity/Assets/Boat/Scripts/Sea/NewThing.cs', 'unity/Assets/Boat/Scripts/Air/Shaders/Air.hlsl', 'unity/Assets/Boat/Scripts/Sea.meta', 'unity/Assets/Boat/Scripts/Sea/CLAUDE.md.meta', 'docs/x.md'], kept);
   assert.deepEqual(s.unlisted, ['unity/Assets/Boat/Scripts/Sea/NewThing.cs']);
   assert.deepEqual(s.touched, ['far']);
   assert.deepEqual(s.outside, ['docs/x.md']);

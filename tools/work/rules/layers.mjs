@@ -45,7 +45,7 @@ export function sorted(files, rows) {
     const l = layerOf(f, rows);
     if (l === null) outside.push(f);
     else if (l.length) for (const x of l) by[x].push(f);
-    else if (!isFolderMeta(f) && !f.endsWith('.md')) unlisted.push(f);
+    else if (!isFolderMeta(f) && !/\.md(\.meta)?$/.test(f)) unlisted.push(f);
   }
   const touched = Layers.filter((l) => by[l].length);
   return { by, touched, unlisted, outside };
