@@ -22,6 +22,14 @@ test('the needs are shown as links to their issues and the labels say the status
   assert.deepEqual(labelsOf(row), ['type:task', 'status:blocked', 'size:M', 'who:builder', 'machine:pc', 'by:pc2', 'asked-by-the-user']);
 });
 
+test('a chore carries kind:chore, and its kind comes back from its issue (T142)', () => {
+  const chore = { ...row, kind: 'chore' };
+  assert.ok(labelsOf(chore).includes('kind:chore'));
+  assert.ok(!labelsOf(row).some((l) => l.startsWith('kind:')));
+  assert.equal(taskOfIssue(issue(chore)).kind, 'chore');
+  assert.equal(taskOfIssue(issue(row)).kind, undefined);
+});
+
 test('a long name is cut in the title only', () => {
   const t = { ...row, name: 'x'.repeat(250) };
   assert.ok(titleOf(t).length < 210);

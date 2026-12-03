@@ -29,8 +29,10 @@ to ask. Read this, then `CLAUDE.md`, `unity/CLAUDE.md` and
   release's last fixes) into `main` and tags it `vX.Y.Z-alpha` (`v0.0.14-alpha` next; a minor or a patch bump). Only
   the user releases: nobody else pushes to `main` or tags.
 - **A task's branch** is cut from the tip of `develop` and named by its kind: `bugfix/<id>-<name>` when the task is a
-  fault someone found (its name ends "(found by ...)": the PC, the Mac, a check, a task, the user's playtest), else
-  `feature/<id>-<name>`; the name is the first six words of the task's name. `node tools/work/backlog.mjs take` and
+  fault someone found (its name ends "(found by ...)": the PC, the Mac, a check, a task, the user's playtest);
+  `chore/<id>-<name>` when its issue is labelled `kind:chore` (T142: work that adds no capability to the game or its
+  tools: docs, measurements and baselines, tool upkeep, renames, dependency and workflow upkeep; the curator sets the
+  label when filing, `backlog.mjs add --chore`); else `feature/<id>-<name>`; the name is the first six words of the task's name. `node tools/work/backlog.mjs take` and
   `show` print it (`branchFor`). It comes back to `develop` by a merge after its checks pass.
 - **A hotfix** (`hotfix/<name>`) is cut from `main` for a fault in a released build, merged into `main` (tagged, a patch
   bump) and back into `develop`. The user's word starts one.
@@ -212,7 +214,7 @@ machine with .NET 8 or later and git but no Unity can work on them.
 
 ### Merging branches built without Unity, in a batch (the user, 2026-11-18)
 
-Cloud and core builders push `feature/<id>-...` or `bugfix/<id>-...` branches (older ones `claude/...` or `task/...`) and never merge. A Unity
+Cloud and core builders push `feature/<id>-...`, `bugfix/<id>-...` or `chore/<id>-...` branches (older ones `claude/...` or `task/...`) and never merge. A Unity
 machine merges them **as a batch**: put every waiting branch onto the tip together (rebase or merge each
 in, resolving conflicts), then run the checks **once** on the whole: compile, EditMode tests, `dotnet
 test core` and the long ones the batch reads (`node tools/check/picked.mjs <base> --long --run`, T122; the whole long set
@@ -289,8 +291,8 @@ task's issue names the commit that last held its write-up, its log and its pictu
   an idea. An idea is never built from.
 - **A new task (the curator):** write its write-up in a file (Goal, Build, Done when of at most six lines, Not in this task),
   then `node tools/work/backlog.mjs add <id> "<name>" --size S --who builder --group M1 --feature <the feature's issue>
-  [--lane pc] [--needs A,B] [--after <id>] [--status ready|later|decide] [--waits "<what>"] --spec <the file>`. It refuses an id
-  already in a title. Its place in the order is after `--after`'s task, or last.
+  [--lane pc] [--needs A,B] [--after <id>] [--status ready|later|decide] [--waits "<what>"] [--chore] --spec <the file>`. It refuses an id
+  already in a title. `--chore` labels it `kind:chore`, so its branch is `chore/` (T142). Its place in the order is after `--after`'s task, or last.
 - **Rulings** that belong to no task (the curator's and the user's) go in `docs/work/RULINGS.md`, a line each with its date.
 - **A session with no `gh`** (a cloud session that can push a branch but not reach GitHub's issues): its report is
   the body of its branch's last commit, under a line `Report:`; the machine that merges the branch puts it on the issue
@@ -368,7 +370,7 @@ the user has said yes.
 1. `node tools/work/backlog.mjs take pc` (or `set <id> doing`): the issue is labelled doing, by you. Read its write-up
    (`node tools/work/backlog.mjs show <id>`).
 2. Branch from the tip of `develop` by the name `take` printed: `feature/B07-the-storm-looks-it`, or
-   `bugfix/F30-an-afternoon-storm-s-haze-over` for a fault someone found (above, "The branches").
+   `bugfix/F30-an-afternoon-storm-s-haze-over` for a fault someone found, or `chore/T138-...` for a chore (above, "The branches").
 3. Build what the write-up's **Build** says, inside its **Not in this task**.
 4. Prove every line of **Done when**, with the commands it names. Keep the
    outputs.

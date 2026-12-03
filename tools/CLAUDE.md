@@ -3,7 +3,8 @@
 **The branches are named in one place (T137, D54):** `lib/branches.mjs` holds the development line (`develop`,
 `developTip` `origin/develop`, the default base of `check/picked.mjs`, `work/layers.mjs`, `work/lint.mjs`, the
 telemetry and the nightly), `main`, the work branches' prefixes and `branchFor` (a task's `feature/<id>-<name>`, or
-`bugfix/<id>-<name>` when its name ends "(found by ...)"; `work/backlog.mjs take` and `show` print it); the lint's
+`bugfix/<id>-<name>` when its name ends "(found by ...)", or `chore/<id>-<name>` when its issue is labelled `kind:chore`, T142;
+`work/backlog.mjs take` and `show` print it, `add --chore` sets the label); the lint's
 `branch` rule (`work/rules/branchnames.mjs`) fails a retired development line named anywhere but
 `docs/work/RULINGS.md` and `docs/design/studies/`.
 

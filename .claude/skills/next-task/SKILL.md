@@ -19,7 +19,9 @@ labels, its milestone, what it needs and its place in the order in the body's he
 
 Write the write-up in a file (outside the repository, or under `unity/Builds/`), then
 `node tools/work/backlog.mjs add <id> "<name>" --size S --who builder --group M1 --feature <the feature's issue>
-[--lane pc] [--needs A,B] [--after <id>] [--status ready|later|decide] [--waits "<what>"] --spec <the file>`
+[--lane pc] [--needs A,B] [--after <id>] [--status ready|later|decide] [--waits "<what>"] [--chore] --spec <the file>`
+(`--chore` for work that adds no capability: docs, measurements and baselines, tool upkeep, renames, dependency and
+workflow upkeep; it labels the issue `kind:chore`, and its branch is `chore/`, D54)
 (`node tools/work/backlog.mjs tree` gives the features' numbers; a new feature is an issue labelled `type:feature`
 and `theme:<its theme>`, made a sub-issue of its epic on GitHub). A dependency: `node tools/work/backlog.mjs need <id> <ids>`.
 A status: `set <id> <status>`. A write-up changed: edit the issue's body on GitHub between `<!-- write-up -->` and
@@ -64,7 +66,7 @@ PC's 31 GB out (2026-11-17).
 1. The repository is on `develop`, clean, pushed; `unity status` answers.
 2. Start one agent on Opus (the Agent tool, `model: opus`) with: the task's id and plain name; its spec's
    issue (`node tools/work/backlog.mjs show <id>`); its branch (`show` prints it: `feature/<id>-<name>` from
-   `origin/develop`, or `bugfix/<id>-<name>` for a fault someone found; D54); the order to read `CLAUDE.md`, `unity/CLAUDE.md`, `docs/work/how-we-work.md`, then the write-up and the
+   `origin/develop`, `bugfix/<id>-<name>` for a fault someone found, or `chore/<id>-<name>` for a chore; D54); the order to read `CLAUDE.md`, `unity/CLAUDE.md`, `docs/work/how-we-work.md`, then the write-up and the
    topic files in `unity/docs/` it touches; what is
    already known that it need not find again; the commit trailers; the rule that it changes no task but
    its own and never pushes to `main` or `develop` by force; and what to report (done or blocked, the number or file behind each "Done when" line, what it
