@@ -37,7 +37,7 @@ public static class CityLayouts
     public const float PontoonOff = 2f;
     public static readonly float[] RowSlack = { 0f, 0.5f, 1f, 1.5f, 2f, 3f, 4f };
     static readonly float[] RowSearch = { 0f, 2f, -2f, 4f, -4f, 6f, -6f, 8f, -8f, 12f, -12f };
-    public const int LandingsMost = 8, HousesAWorkshop = 8, WorkshopRow = 2, YardHomes = 12;
+    public const int FrontingTries = 6, LandingsMost = 8, HousesAWorkshop = 8, WorkshopRow = 2, YardHomes = 12;
     public const float YardRowReach = 60f, YardRowFar = 100f, YardRowAlong = 50f, YardLaneStep = 4f, YardNearest = 150f, YardLaneLowest = 2.5f;
     public const float HulkMarket = 18f, HulkRingClear = 12f, HullRow = 74f, MooringEvery = 20f, HulkOuter = 0.5f, LadderBeside = 0.4f, LadderOff = 0.1f, KerbPast = 8f;
     public const float PlotFront = 9f, PlotDeep = 26f, CrossEvery = 90f, GridEvery = 30f, RibEvery = 24f, RibCurve = 260f, GirthEvery = 20f;
@@ -195,6 +195,7 @@ public static class CityLayouts
         OffCliffsAtTheEnd(w);
         CityJoins.Unhook(w);
         plan.offTheStreets = OffTheStreets(w);
+        if (Fronting(w, FrontingTries) > 0) NameAll(w);
         StreetBeds.Lay(shape, plan);
         OnTheBeds(w);
         StairsOnTheGroundAsLaid(w);
@@ -2403,25 +2404,59 @@ public static class CityLayouts
         return row;
     }
 
-    static void Fronting(CityWork w)
+    static int Fronting(CityWork w, int tries = 1)
     {
         var plan = w.plan;
+        int lanes = 0;
         var drop = new List<CityPlot>();
         foreach (var p in plan.plots)
         {
             var front = p.at + p.front * (p.depth * 0.5f);
             if (p.type.floating || Fronts(plan, p)) continue;
-            var to = w.NearestStreet(front);
-            var line = CityWork.Line(front + p.front * 0.5f, to);
-            bool clear = line.Count >= 2;
-            foreach (var q in line)
-                if ((q - front).magnitude > 3f && (w.State(q) == CityWork.Plot || !w.Land(q))) clear = false;
-            if (clear) w.Lay(line, CityStreetKind.Lane, RoadRank.Lane, null);
+            var targets = new List<Vector2> { w.NearestStreet(front) };
+            if (tries > 1) targets.AddRange(NearestOfEachStreet(plan, front, tries - 1));
+            foreach (var to in targets)
+            {
+                var line = CityWork.Line(front + p.front * (tries > 1 ? w.Rules.laneHalf + CityPlans.Cell + 0.5f : 0.5f), to);
+                bool clear = line.Count >= 2;
+                foreach (var q in line)
+                    if ((q - front).magnitude > 3f && (w.State(q) == CityWork.Plot || !w.Land(q))) clear = false;
+                if (clear && w.Lay(line, CityStreetKind.Lane, RoadRank.Lane, null) != null) lanes++;
+                if (Fronts(plan, p)) break;
+            }
             if (!Fronts(plan, p)) drop.Add(p);
         }
         foreach (var p in drop) plan.plots.Remove(p);
         if (plan.great != null && !plan.plots.Contains(plan.great)) plan.great = null;
         if (plan.shipyard != null && !plan.plots.Contains(plan.shipyard)) plan.shipyard = null;
+        return lanes;
+    }
+
+    static List<Vector2> NearestOfEachStreet(CityPlan plan, Vector2 at, int most)
+    {
+        var found = new List<(float d, Vector2 p)>();
+        foreach (var s in plan.streets)
+        {
+            if (s.kind == CityStreetKind.Bridge || s.way.points.Count == 0) continue;
+            var pts = s.way.points;
+            var best = new Vector2(pts[0].x, pts[0].z);
+            float near = (best - at).sqrMagnitude;
+            for (int k = 1; k < pts.Count; k++)
+            {
+                var a = new Vector2(pts[k - 1].x, pts[k - 1].z);
+                var ab = new Vector2(pts[k].x, pts[k].z) - a;
+                var q = a + ab * Mathf.Clamp01(Vector2.Dot(at - a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-4f));
+                float d = (q - at).sqrMagnitude;
+                if (d < near)
+                {
+                    near = d;
+                    best = q;
+                }
+            }
+            found.Add((near, best));
+        }
+        found.Sort((a, b) => a.d.CompareTo(b.d));
+        return found.GetRange(0, Mathf.Min(most, found.Count)).ConvertAll(f => f.p);
     }
 
     static bool Walkable(CityWork w, Vector2 p, bool cliffs)
