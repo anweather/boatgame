@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A city's squares where its streets meet (C112, the user on Tonos's market: the roads all collide in the middle, "pretty terrible"; lay it as European city maps do): for a city whose plan rules ask for them (CityPlanRules.squareArms, squareRank, squareArm), wherever that many arms of streets of that rank or above meet off the market a square opens (a place of use Sarsen, sized by its arms, never as great as the market), with a standing sarsen at its middle; every street that runs into a square or the market ends on its edge, never through it (Cut: two pieces of one street that would lie on one another kept as the longer, Apart), the square joining them as the market does and fronting the plots on its edge (Fronts); and the plots round its edge are its shops and works, a house there trading plots with a shop or works farther off (Front) and, where the plan rules say (edgeTrades, C114), every home still on its edge made the kit's workshop (Trade); a square is no wider than keeps its ground within the rules' squareRise (Fitted, down to what its roads ask) and its ground is levelled at one height, its top (Level, StreetBeds.Level).
+// A city's squares where its streets meet (C112, the user on Tonos's market: the roads all collide in the middle, "pretty terrible"; lay it as European city maps do): for a city whose plan rules ask for them (CityPlanRules.squareArms, squareRank, squareArm), wherever that many arms of streets of that rank or above meet off the market a square opens (a place of use Sarsen, sized by its arms, never as great as the market), with a standing sarsen at its middle; every street that runs into a square or the market ends on its edge, never through it (Cut: two pieces of one street that would lie on one another kept as the longer, Apart), the square joining them as the market does and fronting the plots on its edge (Fronts); and the plots round its edge are its shops and works, a house there trading plots with a shop or works farther off (Front) and, where the plan rules say (edgeTrades, C114), every home still on its edge made the kit's workshop (Trade); a square is no wider than keeps its ground within the rules' squareRise (Fitted, down to what its roads ask) and its ground is levelled at one height, its top (Level: the middle of the most of its ground that lies within squareRise of one height; StreetBeds.Level).
 public static class CitySquares
 {
     public const string Stone = "sarsen", CornerSign = "street corner";
@@ -41,14 +41,20 @@ public static class CitySquares
         return hi - lo;
     }
 
-    public static float Level(System.Func<Vector2, float> ground, Vector2 at, float radius)
+    public static float Level(System.Func<Vector2, float> ground, Vector2 at, float radius, float rise)
     {
         var heights = new List<float>();
         for (float z = -radius; z <= radius + 1e-3f; z += SpreadEvery)
             for (float x = -radius; x <= radius + 1e-3f; x += SpreadEvery)
                 if (x * x + z * z <= radius * radius) heights.Add(ground(at + new Vector2(x, z)));
         heights.Sort();
-        return heights[heights.Count / 2];
+        int from = 0, bestFrom = 0, bestTo = 0;
+        for (int to = 0; to < heights.Count; to++)
+        {
+            while (heights[to] - heights[from] > 2f * rise) from++;
+            if (to - from > bestTo - bestFrom) (bestFrom, bestTo) = (from, to);
+        }
+        return heights[(bestFrom + bestTo) / 2];
     }
 
     public static int Trade(CityWork w)

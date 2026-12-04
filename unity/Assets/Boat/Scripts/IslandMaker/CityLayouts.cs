@@ -180,7 +180,7 @@ public static class CityLayouts
         foreach (var street in plan.streets.ToArray()) FormsAgain(w, plan.theme.Of(BuildingRole.House), street, "the places and the joins");
         HousedAgain(w);
         CitySquares.Front(w);
-        CitySquares.Trade(w);
+        if (CitySquares.Trade(w) > 0) PoorAgain(w);
         plan.quayLandings.Clear();
         QuayLandings(w);
         Quarters(w);
@@ -205,7 +205,7 @@ public static class CityLayouts
         MovedToAStreet(w);
         Squared(w);
         if (plan.Rules.FrontsAtTheLine) plan.offTheLine = HousedElsewhere(w, p => OffTheLine(plan, p), "the building line", q => !OffTheLine(plan, q));
-        CitySquares.Trade(w);
+        if (CitySquares.Trade(w) > 0) PoorAgain(w);
         if (plan.Rules.Squares) CityJoins.Sweep(plan, plan.joins);
         StreetBeds.Lay(shape, plan);
         OnTheBeds(w);
@@ -579,9 +579,9 @@ public static class CityLayouts
         var house = plan.theme.Of(BuildingRole.House);
         foreach (var q in plan.open.ToArray())
         {
-            if (q.street == null || q.fallback || !plan.open.Contains(q) || !OnTheLine(plan, q) || plan.plots.Exists(p => p.street == q.street && p.side == q.side)) continue;
+            if (q.street == null || q.fallback || !plan.open.Contains(q) || plan.plots.Exists(p => p.street == q.street && p.side == q.side)) continue;
             bool outside = plan.wall != null && plan.wall.Stands && !plan.wall.Inside(q.at);
-            if (!outside && q.type == house && !OnACliff(w.shape, q) && !plan.furniture.Exists(t => Within(q, t.at) || AtItsDoor(q, t.at)) && FormsKept(plan, q))
+            if (!outside && OnTheLine(plan, q) && q.type == house && !OnACliff(w.shape, q) && !plan.furniture.Exists(t => Within(q, t.at) || AtItsDoor(q, t.at)) && FormsKept(plan, q))
             {
                 plan.open.Remove(q);
                 plan.plots.Add(q);
