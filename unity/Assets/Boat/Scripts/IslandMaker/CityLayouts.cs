@@ -184,6 +184,7 @@ public static class CityLayouts
         QuayLandings(w);
         Quarters(w);
         Sign(w);
+        Squared(w);
         plan.fieldCells = w.FreeLandCells(1f);
         CityYard.Squares(plan);
         plan.slip = CityYard.Lay(shape, plan);
@@ -194,7 +195,6 @@ public static class CityLayouts
         plan.offTheWall = OffTheWall(w);
         plan.places.gates = CityPlaces.GateYards(w);
         GateSigns(w);
-        Squared(w);
         Furnish(w);
         OffCliffsAtTheEnd(w);
         CityJoins.Unhook(w);
@@ -203,10 +203,12 @@ public static class CityLayouts
         plan.offTheStreets += HousedElsewhere(w, p => !Fronts(plan, p), "no street", q => Fronts(plan, q));
         MovedToAStreet(w);
         Squared(w);
+        if (plan.Rules.Squares) CityJoins.Sweep(plan, plan.joins);
         StreetBeds.Lay(shape, plan);
         OnTheBeds(w);
         StairsOnTheGroundAsLaid(w);
         CityWalls.OnTheGroundAsLaid(shape, plan.wall);
+        CityWalls.CliffTopsOnTheGroundAsLaid(shape, plan);
         NoFrontWhollyOpen(w);
         if (System.Environment.GetEnvironmentVariable("DBG") != null) foreach (var st in plan.streets) if (st.rank == RoadRank.Major) System.Console.WriteLine($"DBG final {st.name} {End(st, true) - plan.market} -> {End(st, false) - plan.market}");
         plan.people = CityPlans.Households(plan, seed);
@@ -238,7 +240,7 @@ public static class CityLayouts
         foreach (var q in plan.open.ToArray())
         {
             if (plan.Houses >= keep) break;
-            if (q.type != house || q.fallback || OnACliff(w.shape, q) || plan.furniture.Exists(t => Within(q, t.at)) || !FormsKept(plan, q)) continue;
+            if (q.type != house || q.fallback || OnACliff(w.shape, q) || plan.furniture.Exists(t => Within(q, t.at) || AtItsDoor(q, t.at)) || !FormsKept(plan, q)) continue;
             plan.open.Remove(q);
             plan.plots.Add(q);
             q.use = null;
@@ -298,7 +300,7 @@ public static class CityLayouts
         foreach (var q in plan.open.ToArray())
         {
             if (plan.Houses >= plan.housesWanted) break;
-            if (q.type != house || q.fallback || OnACliff(w.shape, q) || !fits(q) || plan.wall != null && CityWalls.Crowds(plan.wall, q) || plan.furniture.Exists(t => Within(q, t.at)) || !FormsKept(plan, q)) continue;
+            if (q.type != house || q.fallback || OnACliff(w.shape, q) || !fits(q) || plan.wall != null && CityWalls.Crowds(plan.wall, q) || plan.furniture.Exists(t => Within(q, t.at) || AtItsDoor(q, t.at)) || !FormsKept(plan, q)) continue;
             plan.open.Remove(q);
             plan.plots.Add(q);
             q.use = null;
@@ -330,7 +332,7 @@ public static class CityLayouts
         foreach (var q in plan.open.ToArray())
         {
             if (plan.Houses >= plan.housesWanted) break;
-            if (q.type != house || q.fallback || OnACliff(w.shape, q) || !FormsKept(plan, q)) continue;
+            if (q.type != house || q.fallback || OnACliff(w.shape, q) || !FormsKept(plan, q) || plan.wall != null && CityWalls.Crowds(plan.wall, q)) continue;
             plan.open.Remove(q);
             plan.plots.Add(q);
             q.use = null;
@@ -505,7 +507,7 @@ public static class CityLayouts
         {
             if (q.street == null || q.fallback || !plan.open.Contains(q) || plan.plots.Exists(p => p.street == q.street && p.side == q.side)) continue;
             bool outside = plan.wall != null && plan.wall.Stands && !plan.wall.Inside(q.at);
-            if (!outside && q.type == house && !OnACliff(w.shape, q) && !plan.furniture.Exists(t => Within(q, t.at)) && FormsKept(plan, q))
+            if (!outside && q.type == house && !OnACliff(w.shape, q) && !plan.furniture.Exists(t => Within(q, t.at) || AtItsDoor(q, t.at)) && FormsKept(plan, q))
             {
                 plan.open.Remove(q);
                 plan.plots.Add(q);
@@ -533,7 +535,7 @@ public static class CityLayouts
         foreach (var q in plan.open.ToArray())
         {
             if (q.street == null || !lost.Contains((q.street, q.side)) || plan.plots.Exists(p => p.street == q.street && p.side == q.side)) continue;
-            if (q.type != house || q.fallback || OnACliff(w.shape, q) || plan.furniture.Exists(t => Within(q, t.at)) || !FormsKept(plan, q)) continue;
+            if (q.type != house || q.fallback || OnACliff(w.shape, q) || plan.furniture.Exists(t => Within(q, t.at) || AtItsDoor(q, t.at)) || !FormsKept(plan, q)) continue;
             plan.open.Remove(q);
             plan.plots.Add(q);
             q.use = null;
@@ -648,6 +650,13 @@ public static class CityLayouts
     {
         var d = at - p.at;
         return Mathf.Abs(Vector2.Dot(d, p.Side)) <= p.width * 0.5f && Mathf.Abs(Vector2.Dot(d, p.front)) <= p.depth * 0.5f;
+    }
+
+    static bool AtItsDoor(CityPlot q, Vector2 at)
+    {
+        if (!CityClear.Drawn(q)) return false;
+        var front = q.front.sqrMagnitude > 1e-6f ? q.front.normalized : Vector2.up;
+        return CityClear.InADoorway(at, q.Building + front * (q.BuildingDepth * 0.5f), front);
     }
 
     static bool OnACliff(IslandShape shape, CityPlot p)
@@ -2346,6 +2355,8 @@ public static class CityLayouts
         return shops.Exists(p => shops.Exists(q => q != p && (q.at - p.at).magnitude <= p.width + CityPlans.PlotGap + RowSlack[RowSlack.Length - 1] + 0.5f));
     }
 
+    public static bool RowMate(CityPlan plan, CityPlot p) => plan.plots.Exists(q => q != p && q.type.workshop && (q.at - p.at).magnitude <= p.width + CityPlans.PlotGap + RowSlack[RowSlack.Length - 1] + 0.5f);
+
     static void RowOnAHouse(CityWork w, BuildingType type, List<(CityStreet s, int side, float t)> singles, float frontage, float depth)
     {
         foreach (var (s, side, t) in singles)
@@ -2883,7 +2894,7 @@ public static class CityLayouts
         var front = p.at + p.front * (p.depth * 0.5f);
         foreach (var s in plan.streets)
             if (s.rank <= most && s.way.Nearest(front, out _) <= s.way.halfWidth + FrontWithin) return true;
-        return false;
+        return CitySquares.Fronts(plan, front, most);
     }
 
     static Vector2 NearestMajor(CityPlan plan, Vector2 at)

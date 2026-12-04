@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A city's squares where its streets meet (C112, the user on Tonos's market: the roads all collide in the middle, "pretty terrible"; lay it as European city maps do): for a city whose plan rules ask for them (CityPlanRules.squareArms, squareRank, squareArm), wherever that many arms of streets of that rank or above meet off the market a square opens (a place of use Sarsen, sized by its arms, never as great as the market), with a standing sarsen at its middle; every street that runs into a square or the market ends on its edge, never through it (Cut), the square joining them as the market does; and the plots round its edge are its shops and works, a house there trading plots with a shop or works farther off (Front).
+// A city's squares where its streets meet (C112, the user on Tonos's market: the roads all collide in the middle, "pretty terrible"; lay it as European city maps do): for a city whose plan rules ask for them (CityPlanRules.squareArms, squareRank, squareArm), wherever that many arms of streets of that rank or above meet off the market a square opens (a place of use Sarsen, sized by its arms, never as great as the market), with a standing sarsen at its middle; every street that runs into a square or the market ends on its edge, never through it (Cut: EndIn onto its paving so the two surfaces meet, two pieces of one street that would lie on one another kept as the longer, Apart), the square joining them as the market does and fronting the plots on its edge (Fronts); and the plots round its edge are its shops and works, a house there trading plots with a shop or works farther off (Front).
 public static class CitySquares
 {
-    public const string Stone = "sarsen";
+    public const string Stone = "sarsen", CornerSign = "street corner";
     public const int MostPasses = 4;
-    public const float GreatestShare = 0.8f, WellOut = 0.4f, LeastPiece = 2f, FrontReach = 6f, SwapWithin = 400f;
+    public const float GreatestShare = 0.8f, WellOut = 0.4f, EndIn = 1f, ApartFromEnds = 3f, LeastPiece = 2f, FrontReach = 6f, SwapWithin = 400f;
 
     public static bool IsSquare(CityArea a) => CityPlaces.IsPlace(a) && a.use == CityPlaces.Sarsen;
 
@@ -49,12 +49,19 @@ public static class CitySquares
         return found;
     }
 
+    public static bool Fronts(CityPlan plan, Vector2 front, RoadRank most)
+    {
+        foreach (var a in plan.areas)
+            if (IsSquare(a) && (front - a.at).magnitude <= a.radius + CityLayouts.FrontWithin && plan.streets.Exists(s => s.rank <= most && s.way.Nearest(a.at, out _) <= a.radius + s.way.halfWidth + CityLayouts.JoinWithin)) return true;
+        return false;
+    }
+
     public static int Front(CityWork w)
     {
         var plan = w.plan;
         var fronting = Fronting(plan);
         var homes = fronting.FindAll(CityPlans.Home);
-        var trades = plan.plots.FindAll(p => Trades(p) && !fronting.Contains(p));
+        var trades = plan.plots.FindAll(p => Trades(p) && !fronting.Contains(p) && !CityLayouts.RowMate(plan, p));
         int swapped = 0;
         foreach (var home in homes)
         {
@@ -130,15 +137,16 @@ public static class CitySquares
     public static int Cut(CityWork w)
     {
         var plan = w.plan;
-        var discs = Discs(plan);
+        var discs = Discs(plan).ConvertAll(d => (d.at, d.radius - EndIn));
         if (discs.Count == 0) return 0;
         int cut = 0;
         for (int i = 0; i < plan.streets.Count; i++)
         {
             var s = plan.streets[i];
-            if (s.kind == CityStreetKind.Bridge || s.island || s.way.points.Count < 2) continue;
+            if (s.kind == CityStreetKind.Bridge || s.island || s.way.points.Count < 2 || plan.waterfront.Exists(e => e.street == s)) continue;
             var pieces = Outside(s.way.points, discs);
             if (pieces == null) continue;
+            Apart(pieces, s.way.halfWidth);
             plan.streets.RemoveAt(i);
             var made = new List<CityStreet>();
             foreach (var piece in pieces)
@@ -178,9 +186,26 @@ public static class CitySquares
             if (p.street == from) p.street = Nearest(p.at);
         foreach (var p in plan.open)
             if (p.street == from) p.street = Nearest(p.at);
-        foreach (var e in plan.waterfront)
-            if (e.street == from) e.street = Nearest(e.line.Count > 0 ? e.line[0] : plan.quay);
+        foreach (var t in plan.stairs)
+            if (t.street == from) t.street = Nearest(new Vector2(t.foot.x, t.foot.z));
+        foreach (var t in plan.cutBack)
+            if (t.street == from) t.street = Nearest(new Vector2(t.foot.x, t.foot.z));
+        if (plan.wall != null)
+        {
+            foreach (var g in plan.wall.gates)
+            {
+                if (g.street == from) g.street = Nearest(g.at);
+                int at = g.streets.IndexOf(from);
+                if (at >= 0) g.streets[at] = Nearest(g.at);
+            }
+            if (plan.wall.landGate == from) plan.wall.landGate = Nearest(CityLayouts.Mid(from));
+        }
         if (w.joining.Remove(from)) foreach (var s in to) w.joining.Add(s);
+        if (from.name == null || from.borrowed || !CityLayouts.Signed(from)) return;
+        var ends = new[] { CityLayouts.End(from, true), CityLayouts.End(from, false) };
+        plan.signs.RemoveAll(g => g.on == CornerSign && g.words == from.name && System.Array.Exists(ends, e => (g.at - e).sqrMagnitude < 1e-6f));
+        foreach (var s in to)
+            foreach (bool first in new[] { true, false }) plan.signs.Add(new CitySign { on = CornerSign, at = CityLayouts.End(s, first), facing = Vector2.up, words = s.name });
     }
 
     static List<List<Vector3>> Outside(List<Vector3> points, List<(Vector2 at, float radius)> discs)
@@ -226,6 +251,32 @@ public static class CitySquares
         }
         Close();
         return touched ? pieces : null;
+    }
+
+    static void Apart(List<List<Vector3>> pieces, float half)
+    {
+        for (int i = pieces.Count - 1; i >= 0; i--)
+            for (int j = 0; j < pieces.Count; j++)
+            {
+                if (j == i || Flat(pieces[i]) > Flat(pieces[j])) continue;
+                if (!OnOneAnother(pieces[i], pieces[j], half)) continue;
+                pieces.RemoveAt(i);
+                break;
+            }
+    }
+
+    static bool OnOneAnother(List<Vector3> piece, List<Vector3> other, float half)
+    {
+        var line = other.ConvertAll(p => new Vector2(p.x, p.z));
+        var first = new Vector2(piece[0].x, piece[0].z);
+        var last = new Vector2(piece[piece.Count - 1].x, piece[piece.Count - 1].z);
+        foreach (var p in piece)
+        {
+            var q = new Vector2(p.x, p.z);
+            if ((q - first).magnitude < ApartFromEnds || (q - last).magnitude < ApartFromEnds) continue;
+            if (CityStreetSurface.Nearest(line, q, out _, out _) < 2f * half) return true;
+        }
+        return false;
     }
 
     static float Flat(List<Vector3> line)

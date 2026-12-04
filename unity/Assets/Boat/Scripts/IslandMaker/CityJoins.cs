@@ -244,6 +244,12 @@ public static class CityJoins
         }
         foreach (var a in plan.streets)
             if (Editable(a) && a.rank != RoadRank.Major) Unhook(w, a, said);
+        Sweep(plan, said, stuck);
+        return said;
+    }
+
+    public static void Sweep(CityPlan plan, Said said, List<(Vector2 at, float radius, string why)> stuck = null)
+    {
         int Grown = 0;
         int before = -1;
         void Lay(Vector2 at, float radius, string kind, string why)
@@ -260,7 +266,8 @@ public static class CityJoins
             said.joints++;
             said.squares.Add($"at {at.x - plan.market.x:0},{at.y - plan.market.y:0}, {radius:0.0} m: {why}");
         }
-        foreach (var (at, radius, why) in stuck) Lay(at, radius, Joint, why);
+        if (stuck != null)
+            foreach (var (at, radius, why) in stuck) Lay(at, radius, Joint, why);
         for (int pass = 0; pass < SweepPasses && said.joints + Grown != before; pass++)
         {
         before = said.joints + Grown;
@@ -294,7 +301,6 @@ public static class CityJoins
             }
         }
         }
-        return said;
     }
 
     static List<List<Vector2>> Balls(List<Vector2> cells, float most)

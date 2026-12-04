@@ -73,7 +73,7 @@ public class CitySquaresTests
             foreach (var (at, r) in discs)
             {
                 float off = Off(line, at);
-                Assert.GreaterOrEqual(off, r - OnTheEdge, $"{s.name ?? s.rank.ToString()} ({s.rank}) runs {r - off:0.0} m into the square at {at - plan.market}");
+                Assert.GreaterOrEqual(off, r - CitySquares.EndIn - OnTheEdge, $"{s.name ?? s.rank.ToString()} ({s.rank}) runs {r - off:0.0} m into the square at {at - plan.market}");
                 if (off <= r + 0.5f) ending++;
             }
         }
@@ -90,7 +90,7 @@ public class CitySquaresTests
         var fronting = CitySquares.Fronting(plan);
         int trades = fronting.Count(p => !CityPlans.Home(p));
         TestContext.Out?.WriteLine($"{plan.name}: {fronting.Count} plots front its squares, {trades} of them shops and works: {string.Join(", ", fronting.GroupBy(p => p.type.name).Select(g => $"{g.Key} {g.Count()}"))}");
-        int giveable = plan.plots.Count(p => CitySquares.Trades(p) && !fronting.Contains(p));
+        int giveable = plan.plots.Count(p => CitySquares.Trades(p) && !fronting.Contains(p) && !CityLayouts.RowMate(plan, p));
         if (giveable > 0) Assert.IsFalse(fronting.Exists(CityPlans.Home), $"{giveable} shops and works stand off the squares while a home fronts one");
     }
 

@@ -704,12 +704,19 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   `Most` (`GreatestShare` 0.8 of the market's, under `CityPlaces.MostRadius`), so the market is the greatest. `Front`
   (after `HousedAgain`) trades a home on a square's edge (`Fronting`: within `FrontReach` 6 m of it) with the nearest
   workshop off every square whose plot fits each (`Swap`: the plots' ground swapped, the buildings kept). `CityLayouts.Squared`,
-  before `Furnish` and again last before `StreetBeds.Lay`, `Cut`s every street (not a bridge or the island's own way)
-  that runs into a square or the market at the disc's edge (`Outside`; pieces under `LeastPiece` dropped; the plots,
-  the waterfront's edges and `CityWork.joining` moved to the nearest piece), then lays a square at any meeting the cut
-  left (`MostPasses` 4) and houses again what it took. A square joins its streets as the market does: `CityNetwork` links
-  every street within its radius to a node at its middle, `MajorGroups` joins two majors that reach one square, and
-  `Joined` takes an end on its edge. `Furnish` stands a sarsen (`CitySquares.Stone`) at the middle of each square and of
+  after `Sign` (before the waterfront is raised) and again last before `StreetBeds.Lay`, `Cut`s every street (not a
+  bridge, the island's own way or a street the waterfront is raised along) that runs into a square or the market,
+  `EndIn` 1 m onto its paving (`Outside`; pieces under `LeastPiece` dropped, and of two pieces of one street that would
+  lie on one another the shorter, `Apart`; the plots, stairs, gates, `CityWork.joining` and the street's corner signs
+  moved to the pieces), then lays a square at any meeting the cut left (`MostPasses` 4) and houses again what it took
+  (`HousedAgain`, now kept off the wall's room as `HousedElsewhere` is); after the last, `CityJoins.Sweep` (the small
+  squares' sweep, taken out of `Mend` unchanged) lays its small squares where a cut left a gap. A square joins its streets as the market does: `CityNetwork` links
+  every street within its radius to a node at its middle, `MajorGroups` joins two majors that reach one square,
+  `Joined` takes an end on its edge, and `FrontsRank` takes a plot whose front is on a square a street of that rank
+  reaches (`CitySquares.Fronts`). A house built on an open plot late (`HousedElsewhere`, `OffCliffsAtTheEnd`) keeps
+  clear of a thing of the street's furniture at its door (`AtItsDoor`), as of one in its plot. After the street beds,
+  a cliff-top tower whose foot a bed's cut face made unsafe is searched for again from its end
+  (`CityWalls.CliffTopsOnTheGroundAsLaid`; Lor's, seed 24, beside Keho Lane). `Furnish` stands a sarsen (`CitySquares.Stone`) at the middle of each square and of
   the market, its well-head then `WellOut` 0.4 of the market's radius off the middle (`FurnitureOf`: the sarsen, and
   benches facing it in the gaps of 60 degrees or more); play draws it as a magenta block of `KitBuildings.MissingSize`
   until chalk's round draws it. The same rules data narrows chalk's lanes (`laneHalf` 1.2, 2.4 m; bone's 1.5) and gives a
