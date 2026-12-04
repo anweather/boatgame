@@ -669,11 +669,39 @@ public static class CityJoins
             var b = line[k + 1];
             float run = (b - a).magnitude;
             if (run > 1e-3f && Mathf.Abs(w.H(b, out _) - w.H(a, out _)) / run > most) break;
-            line.RemoveAt(k);
+            var taken = new List<Vector2>(line);
+            taken.RemoveAt(k);
+            if (!LeavesAFrontless(w.plan, s, line, taken))
+            {
+                line = taken;
+                continue;
+            }
+            var cut = EndsAtTheCorner(line, k);
+            if (cut.Count < 2 || LeavesAFrontless(w.plan, s, line, cut)) break;
+            line = cut;
         }
         if (!changed) return;
         said.unhooked++;
         Relay(w, s, line, said);
+    }
+
+    static List<Vector2> EndsAtTheCorner(List<Vector2> line, int corner)
+    {
+        bool nearerTheEnd = Length(line.GetRange(corner, line.Count - corner)) <= Length(line.GetRange(0, corner + 1));
+        return nearerTheEnd ? line.GetRange(0, corner + 1) : line.GetRange(corner, line.Count - corner);
+    }
+
+    static bool LeavesAFrontless(CityPlan plan, CityStreet s, List<Vector2> was, List<Vector2> now)
+    {
+        float reach = s.way.halfWidth + CityLayouts.FrontWithin;
+        foreach (var p in plan.plots)
+        {
+            if (p.type.floating || p.type.role == BuildingRole.House || p.type.role == BuildingRole.PoorHouse) continue;
+            var front = p.at + p.front * (p.depth * 0.5f);
+            if (CityStreetSurface.Nearest(was, front, out _, out _) > reach || CityStreetSurface.Nearest(now, front, out _, out _) <= reach) continue;
+            if (!plan.streets.Exists(o => o != s && o.way.Nearest(front, out _) <= o.way.halfWidth + CityLayouts.FrontWithin)) return true;
+        }
+        return false;
     }
 
     static void Relay(CityWork w, CityStreet s, List<Vector2> line, Said said)

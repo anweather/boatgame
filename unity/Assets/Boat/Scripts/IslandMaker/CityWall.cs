@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A great city's landward edge (C52, the owner: "walls that can go around the land part of the city ... we don't want walls at the waterfront"): a line round the city's built ground from shore to shore, laid after everything else is placed, a sweep of bearings from the market taking the farthest plot, square, green or street among the houses on each and standing off it by the kind's clear room, moved out to a ridge's crest or a cliff within reach (Follow), kept ShoreClear off the sea, a lake or a stream and WaterfrontClear off the waterfront, the quay and the yard, and cut where it would come nearer, enclosing a short street that ends outside (a stub) and opening a gate where a road leaves; each end of a run toward the shore (C55, the owner: "run to the water and end in a coastal tower") carried on down the ground to the high-water line (ToTheShore: the shortest way within ShoreTurnMost of its line that crosses no built ground, waterfront, stream, lake or other run, down a sea cliff of up to RockMost onto the rock at its foot, its last metres turned square onto the water) and ended in its kind's coastal tower (CityWallTower) standing at the water, an end that cannot reach the sea that way left where it is with its reason (CityWall.inland: a cliff, a stream, a higher sea cliff, the waterfront) or joined to a run within JoinReach; its kind is the theme's (WallStyle: the bone city's rib wall, the chalk city's bank and ditch; the rest open until the owner rules), and a town, a city under HousesLeast homes or one with under LengthLeast of landward side has none (CityWall.none says why); and its line kept simple (C56, the owner: houses a road leads out to stay outside, every walled city has a gate inland): laid round the main built ground only (the built cover closed by MainClose and opened by MainReach), the houses BeyondReach beyond it that the first line would wrap left outside (CityWall.outside) with a gate where their road crosses, a land gate and its lane laid where no gate stands on the land side (LandGate), and only the two outermost ends toward the sea keeping a coastal tower (Flanks); and (C58, the owner: "carry it to the water", "small turrets") an end stopped by outlying houses carried on beside them to the water past their road's gate (PastTheOutlying: a search on the grid keeping their room, the few at their root it cannot pass taken back in), and each inner end at the water ending in its kind's turret (CityWall.turrets); and (C60, the owner: "a tower on the cliff top") an end left at the foot of a cliff whose top runs out to a sea cliff over RockMost given the full coastal tower on that top, set back from the edge (OnTheCliffTop, CityWallTower.cliffTop), the cliff standing for the wall between.
+// A great city's landward edge (C52, the owner: "walls that can go around the land part of the city ... we don't want walls at the waterfront"): a line round the city's built ground from shore to shore, laid after everything else is placed, a sweep of bearings from the market taking the farthest plot, square, green or street among the houses on each and standing off it by the kind's clear room, moved out to a ridge's crest or a cliff within reach (Follow), kept ShoreClear off the sea, a lake or a stream and WaterfrontClear off the waterfront, the quay and the yard, and cut where it would come nearer, enclosing a short street that ends outside (a stub) and opening a gate where a road leaves; each end of a run toward the shore (C55, the owner: "run to the water and end in a coastal tower") carried on down the ground to the high-water line (ToTheShore: the shortest way within ShoreTurnMost of its line that crosses no built ground, waterfront, stream, lake or other run, down a sea cliff of up to RockMost onto the rock at its foot, its last metres turned square onto the water) and ended in its kind's coastal tower (CityWallTower) standing at the water, an end that cannot reach the sea that way left where it is with its reason (CityWall.inland: a cliff, a stream, a higher sea cliff, the waterfront) or joined to a run within JoinReach; its kind is the theme's (WallStyle: the bone city's rib wall, the chalk city's bank and ditch; the rest open until the owner rules), and a town, a city under HousesLeast homes or one with under LengthLeast of landward side has none (CityWall.none says why); and its line kept simple (C56, the owner: houses a road leads out to stay outside, every walled city has a gate inland): laid round the main built ground only (the built cover closed by MainClose and opened by MainReach), the houses BeyondReach beyond it that the first line would wrap left outside (CityWall.outside) with a gate where their road crosses, a land gate and its lane laid where no gate on the land side has a way leading LeadsOutLeast out from the wall (LandGate, LeadsOut; C107: Malok's one gate's lane ran on beside the wall, never 12 m out), and only the two outermost ends toward the sea keeping a coastal tower (Flanks); and (C58, the owner: "carry it to the water", "small turrets") an end stopped by outlying houses carried on beside them to the water past their road's gate (PastTheOutlying: a search on the grid keeping their room, the few at their root it cannot pass taken back in), and each inner end at the water ending in its kind's turret (CityWall.turrets); and (C60, the owner: "a tower on the cliff top") an end left at the foot of a cliff whose top runs out to a sea cliff over RockMost given the full coastal tower on that top, set back from the edge where its drum's ground falls under DrumFallMost (OnTheCliffTop, CityWallTower.cliffTop), the cliff standing for the wall between.
 public enum WallKind
 {
     Open,
@@ -164,8 +164,8 @@ public static class CityWalls
     public const float TurretShare = 1.5f;
     public const int SuburbHomes = 4;
     public const float WatchEvery = 150f, WatchClear = 40f, WatchSearch = 30f, WatchFallMost = 2f, WatchStreetClear = 1f, WatchSample = 1f, WatchStraight = 6f, WatchBend = 10f;
-    public const float CliffBack = 2f, CliffBackMost = 12f;
-    public const float MainClose = 10f, OutsideClear = 1f, FitMost = 6f, CutSlack = 1.5f, MainReach = 30f, MainShare = 0.25f, BeyondReach = 20f, HugSlack = 2f, HugShare = 0.5f, GateFromEnd = 20f, GateInReach = 40f, GateOut = 30f, GatePathReach = 150f, GateTurnCost = 200f, GateSteepCost = 500f;
+    public const float CliffBack = 2f, CliffBackMost = 12f, DrumFallMost = 1f;
+    public const float MainClose = 10f, OutsideClear = 1f, FitMost = 6f, CutSlack = 1.5f, MainReach = 30f, MainShare = 0.25f, BeyondReach = 20f, HugSlack = 2f, HugShare = 0.5f, GateFromEnd = 20f, LeadsOutLeast = 20f, GateInReach = 40f, GateOut = 30f, GatePathReach = 150f, GateTurnCost = 200f, GateSteepCost = 500f;
     static readonly float[] LandwardTurns = { 0f, 30f, -30f };
 
     public static readonly WallStyle Bone = new WallStyle
@@ -254,7 +254,7 @@ public static class CityWalls
             }
         Flanks(shape, plan, wall, sea);
         Gates(shape, plan, wall);
-        if (!wall.gates.Exists(g => OnTheLandSide(wall, g.at)) && LandGate(shape, plan, wall, sea, lane))
+        if (!wall.gates.Exists(g => OnTheLandSide(wall, g.at) && LeadsOut(wall, g)) && LandGate(shape, plan, wall, sea, lane))
         {
             wall.gates.Clear();
             Gates(shape, plan, wall);
@@ -268,6 +268,14 @@ public static class CityWalls
             }
         Watchtowers(shape, plan, wall);
         return wall;
+    }
+
+    public static bool LeadsOut(CityWall wall, CityGate g)
+    {
+        foreach (var s in g.streets)
+            foreach (var p in Along(s.way, 2f))
+                if (!wall.Inside(p) && wall.Nearest(p) >= LeadsOutLeast) return true;
+        return false;
     }
 
     static float LowestRound(IslandShape shape, Vector2 p, float half)
@@ -998,7 +1006,10 @@ public static class CityWalls
     {
         float half = style.towerWide * 0.5f;
         for (float back = half + CliffBack; back <= half + CliffBackMost && back < edge; back += ShoreStep)
-            if (SafeFoot(shape, plan, end + way * (edge - back), half, hash, sea)) return back;
+        {
+            var at = end + way * (edge - back);
+            if (SafeFoot(shape, plan, at, half, hash, sea) && shape.Height(at) - LowestRound(shape, at, half) < DrumFallMost) return back;
+        }
         return -1f;
     }
 

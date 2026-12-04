@@ -411,7 +411,11 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   `FrontingMost` (20 m) or onto a street's end along it, near no other street (`Fronting`, `FrontingTries`), else a home is
   laid again on an open plot and another building moves to a street within `MoveMost` (`Moved`); a building other than a
   home on the wall's line moves inside or outside it (on the wall's list) or is left out and said why (Fapa's windmill,
-  seed 15). The bone cities lay as before (`city 13 bone`, `city 1 bone`, `city 15 bone`).
+  seed 15). Round 3: a street's hook is not taken out where that leaves a building other than a home fronting nothing
+  (Tonos's burial ground), the drawn grid is carried down past a street's end as far as its triangles reach (Nerarin
+  Lane), a land gate is laid where no land-side gate's way leads 20 m out (Malok), a cliff-top tower stands where its
+  drum's ground falls under 1 m, and the street beds' banks keep off the wall's towers and turrets (Lor's and Peloth's
+  towers stood 0.34 and 0.37 m lower than their `overSea` said; both are `CliffTopped` samples again). The bone cities lay as before (`city 13 bone`, `city 1 bone`, `city 15 bone`).
 - **The slip is served last (C94):** `Ensure` gives the works it must keep a major road in the order they were laid but
   the shipyard last, so works no road can reach (Rik's bone store and drying racks beside its slip) give their ground
   first and the slip's spur then finds a way through it (`Served`); at 8 m major roads Rik's spine slip was otherwise let
@@ -616,7 +620,9 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   first or last corner, that turns back over `HookBack` (120 degrees; `GateHookBack` 90 within `GateWithin` 40 m of a gate) is
   taken out (`CityJoins.Unhook`, `said.unhooked`), but not on a major road (its end may be what reaches the great
   building) nor where the piece left would climb over `HookSteepest` (2) times the street's grade (it would run down a
-  terrace's face); the `level` tool counts both on the bone cities (the island's own paths apart): ends doubling back 47
+  terrace's face), and where taking it out would leave a building other than a home fronting no street, the street ends at
+  that corner instead (`LeavesAFrontless`, `EndsAtTheCorner`; C107: Tonos's burial ground so lost Nes Street's end, 15 m
+  off); the `level` tool counts both on the bone cities (the island's own paths apart): ends doubling back 47
   to 9, turning back by a gate 1 to 0. **No road goes out of one gate and back in by another (C98):** where the wall's
   line cuts across a street's corner (one street's bend, or two streets meeting end to end) so that it leaves by one gate
   and comes back within `CityJoins.OutsideMost` (60 m) by another (Mawas's Nene and Rahok Streets: a V outside the wall,
@@ -699,10 +705,11 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   the ground at its middle or edges stood at it, and a stretch steeper than its grade counted with its steps (`Dry`).
   **The plan's ground** is cut down level across its width at its line's height and `Shoulder` (0.5 m) beside it, banked
   `Bank` (0.6) up into the hill, never heaped (a heap's edge read as a cliff to the plots beside it), and no bank within
-  `PlotRoom` (2.5 m) of a plot's building (`Keep`); the lower wins where beds overlap. **The drawn grid** (`MadeGround`,
+  `PlotRoom` (2.5 m) of a plot's building or a wall's tower or turret (`Keep`); the lower wins where beds overlap. **The drawn grid** (`MadeGround`,
   `StreetBeds.Drawn`): a grid point any of whose six triangles reaches under a street (`FromAround`, the hexagon they
   make) takes that street's height carried along each piece of its line that reaches it (at most `CarriedSlope` 1 a
-  metre and `CarriedPast` 2 m past the piece's end), less `DrawnUnder` (5 cm), the lowest under several, never more than
+  metre; up only `CarriedPast` 2 m past the piece's end, down as far as its triangles reach: C107, Nerarin Lane's low end
+  stood 2.2 mm under a triangle whose far point, 2.5 m past it, was held 2 m down), less `DrawnUnder` (5 cm), the lowest under several, never more than
   `LineUnder` under the sea's line where its ground stood at it; a point in the sea too, but beside a walled quay
   (`Banks.ByAWall`). So no triangle stands above a street; where the grid falls away from a street's edge (its low side,
   or an upper terrace beside a lower street) play draws the edge down to the ground (`CityPaving.Side`, the low wall).
@@ -827,7 +834,8 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   still meets one is moved up to `FitMost` to fit; an outlying plot the line still crosses comes back in (up to
   `RootPasses`). The way to the shore keeps off them too. **Towers** (`Flanks`): over two, only the two outermost by
   their bearing from the market against the inland way keep theirs; the rest end at the water with a pier
-  (`wall.seaEnds`). **A land gate** (`LandGate`, when no gate stands on a run's land part, `OnTheLandSide`): every
+  (`wall.seaEnds`). **A land gate** (`LandGate`, when no gate on a run's land part, `OnTheLandSide`, has a way leading
+  `LeadsOutLeast` (20 m) out from the wall, `LeadsOut`; C107: Malok's one gate's Mowal Lane ran on beside the wall, never 12 m out): every
   `GateEvery`th point of a land part `GateFromEnd` from its ends, a lane from a street point inside within
   `GateInReach`, straight through the wall, to the nearest island path within `GatePathReach` (or `GateOut` out),
   dry, off cliffs, streams and the waterfront and a lane's room off every plot, crossing no other run; the cheapest
@@ -865,7 +873,7 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   across the top beyond (no stream, lake, built ground or outlying room, waterfront or other run), to where the last
   cliff ground meets the water within `CliffAcross` with its top over `RockMost` above the sea. The full coastal tower
   stands on that way back from the edge, its drum's side `CliffBack` (2 m: the ground's kinds are known on a 2 m step)
-  or up to `CliffBackMost` back, where `SafeFoot` finds no cliff, road, stream or water 2 m round the drum, a street's
+  or up to `CliffBackMost` back, where its drum's ground falls under `DrumFallMost` (1 m; C107: Lor's fell 1.4 m) and `SafeFoot` finds no cliff, road, stream or water 2 m round the drum, a street's
   room and 2 m off every plot; the nearest wins. It goes in `wall.towers` with `cliffTop`, `overSea`, `fromEdge` (the
   drum's side to the edge), `fromEnd`, `carried` 0; the end keeps its pier and its `inland` reason, and the wall is not
   carried up (the cliff stands for it). Study `docs/design/studies/C60/`.
