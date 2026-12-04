@@ -65,7 +65,7 @@ still follows a change to wood. A tint is a ratio, never a colour of its own.
 **Its Unity half** makes each material once (`MaterialLibrary`, taking `looks` and `For` from `BuildingKit`, which
 keeps its parts), owns `Kit.shader` and `KitPatches.hlsl`, and its scene part replaces `BuildingKitPart`'s looks.
 
-**Modules ask through a face, as a hull asks the water (`WaterFaces`).** In World, `IMaterials`: `For(substance,
+**Modules ask through a face, as a hull asks the water (`WaterFaces`).** In Boat.Materials (not World: it names the kit's looks; the user, 2026-12-04), `IMaterials`: `For(substance,
 variant, theme)` gives a material, `Of(substance, theme)` a swatch; the library fills it before the first scene,
 and read unfilled it throws naming its filler. A recipe (a `KitSolid`, a city kit) only names a substance. A module
 with its own shader (palms, trees, thatch, ground, reef) reads the swatch's numbers into its vertex colours or
