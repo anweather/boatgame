@@ -19,18 +19,35 @@ short of houses, its plots narrow to 8 m (`chalk.leastFront`) and a second row s
 
 ## Major roads, minor streets and lanes
 
-| Rank | Here | Width | Steepest (the rule) | Rik, seed 1 |
-|---|---|---|---|---|
-| major | a cross: the main street from the quay through the market up to the wool hall, and the cross street; a spur to a works | 12 m | 1 in 12 | 1,505 m in 6 pieces, steepest 0.08 |
-| minor | side streets every 90 m off the majors, and the new side streets laid to fit the houses | 8 m | 1 in 8 | 2,654 m in 21 pieces, steepest 0.12 |
-| lane | the back lanes behind the plots, the cross lanes between them and the streets, joins at dead ends | 4 m | 1 in 5 | 12,216 m in 198 pieces, steepest 0.20 |
-
+| Rank | Here | Width | Steepest (the rule) | Tonos, seed 6 (C107) | Rik, seed 1, at 12, 8 and 4 m (before C67) |
+|---|---|---|---|---|---|
+| major | a cross: the main street from the quay through the market up to the wool hall, and the cross street; a spur to a works | 8 m (12 m before C94) | 1 in 12 | 1,791 m in 8 pieces, steepest 0.08 | 1,505 m in 6 pieces, steepest 0.08 |
+| minor | side streets every 90 m off the majors, and the new side streets laid to fit the houses | 6 m (8 m before C94) | 1 in 8 | 3,389 m in 43 pieces, steepest 0.12 | 2,654 m in 21 pieces, steepest 0.12 |
+| lane | the back lanes behind the plots, the cross lanes between them and the streets, joins at dead ends | 3 m (4 m before C94) | 1 in 5 | 10,252 m in 298 pieces, steepest 0.20 | 12,216 m in 198 pieces, steepest 0.20 |
 Where the ground is steeper than a rank allows the way climbs as steps. Only the main street from the landing is cut
 into the ground; the rest are laid at the heights of their graded line. Every plot fronts a street within 10 m, lies
 within 260 m of a major road and 600 m of the market; no dead end is over 120 m. Every street is named (C35): its majors Pomu Riwak Street (62 m), Vir
 Street (101 m), Wogo Street (293 m), Peduth Street (471 m), Monol Road (407 m) and Ninokir Street (171 m); 172 streets
 and lanes by their own names in all (Math Street, 416 m, the longest minor), 48 short joins by the name of the street
 they join.
+
+## Tonos at 8, 6 and 3 m (C107)
+
+Since C67 the chalk city's worked example is seed 6's Tonos (`city 6 chalk`); the Rik numbers in this page are the
+chalk Rik before C67, at the old widths. Chalk's long tests are back on (C107, `CityPlanTests.ThemesInPlay` holds
+`bone` and `chalk`), and Tonos is in the slip, stairs, road-join and places checks. At 8, 6 and 3 m its plan breaks
+these rules, none of them mended yet (`docs/design/studies/chalk-city/README.md`, "Round 1: what the long tests found"):
+
+- **It does not house its people:** 190 homes of the 239 wanted. Tonos stands on a steep hillside (peak 87 m on a
+  643 m island), and the city's level ground is cut in terraces 4.35 m high (`IslandMaker`'s `Level`, a twentieth of the
+  peak); a 26 m plot (`PlotDeep`) runs across a terrace's bank, so most of the major roads' frontage takes no house.
+- **Its major roads fall apart** in two, and a flint house fronts no street.
+- **No workshop stands in a row:** 2 workshops of 29 wanted.
+- **Its streets:** Tok Street forks from itself at 45 degrees at Pewalith Well (under the 55 the places allow); Ragos
+  Lane's stair has its head at 17.8 m and its foot at 22.2 m (the street bed laid its end below the foot), and stops
+  6.3 m short of the street it meets; the ground stands up to 0.18 m above Tok Street at three points.
+- **Its bank:** the end carried down its terraces to a coastal tower (K37's one example) is no longer laid.
+- **Its crowd:** two people stand in one place.
 
 ## Its people and their houses
 

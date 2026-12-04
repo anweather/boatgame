@@ -85,6 +85,11 @@ public class CityPlacesTests
         var shrines = places.Where(p => p.use == CityPlaces.Shrined).ToList();
         var wells = places.Where(p => p.use == CityPlaces.Well).ToList();
         TestContext.Out?.WriteLine($"seed {city.seed}: {string.Join("; ", places.Select(p => $"{p.name} ({p.use}) {p.radius:0.0} m"))}");
+        if (!plan.theme.Rules.wellShrine)
+        {
+            Assert.IsEmpty(shrines, $"seed {city.seed}: a {plan.theme.id} city makes no well a shrine");
+            return;
+        }
         Assert.LessOrEqual(shrines.Count, 1, $"seed {city.seed}: one shrine at most");
         if (shrines.Count == 0)
         {
