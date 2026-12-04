@@ -70,6 +70,13 @@ and the sailing word follows once in brackets.
   Since C104 its needs are the one list of a city's buildings: each with the numbers the plan reads (zone, floors, a
   shop's sign and word, trade, smoke, noise, water, berth) and whether the plan lays it.
 
+**Settlement role**
+: What a country settlement asks a city's kit for (C110, `SettlementRole`, `IKit.SettlementPiece`): a farmstead's yard
+  wall, crop and greens, a village's fence, midden and rack, a fishing hamlet's landing, rack, drying line, tool rack,
+  chest and boat, and the field walls between the fields. The kit names its own piece for each; a role it has none for is
+  the missing look's block of the part's size, never another kit's piece. A settlement's homes are the kit's house and
+  poor house by their building roles, and its play things are the kit's own.
+
 **Plan rules**
 : A great city's plan's own data, by its shape (C104, `CityPlanRules`, one a `CityLayout`): its streets' widths by rank
   (8, 6 and 3 m), its places (a well made a shrine, a yard inside each gate, a fire by the inn), its wall, the terrace it

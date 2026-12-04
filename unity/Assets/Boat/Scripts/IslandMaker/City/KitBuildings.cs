@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The great cities' building types and furniture as building kit recipes (C31, D18): eight cities a world can draw from (the chalk city on green downs, the terraced cone, the white grid on salt pans, the bone city on a whalefall, the city on the sleeping giant's back, the stilt city in the mangroves, the town in the mushroom caps, the cliff city of the birds), each with its building types and its furniture made from its own island's entries alone, and the shapes they share (a walled shell, an inside's floor and faces, a sign: a thing hung out and a board for a name in the city's own lettering). A city is asked for by its name, its biome, its great site's id or its city theme's id, a type by its name or its role; Make sizes a type to a plot's frontage and depth, Street gives a row of houses no two alike, from the seed. A part a city's kit does not have is its own placeholder, never another kit's (C109): Own gives the city's part or the placeholder asked for, People magenta figures (MissingPeople), DoorLamp and Missing a block of the part's size (MissingSize) in the missing look (CityLooks.Missing, the library's magenta-and-black checker).
+// The great cities' building types and furniture as building kit recipes (C31, D18): eight cities a world can draw from (the chalk city on green downs, the terraced cone, the white grid on salt pans, the bone city on a whalefall, the city on the sleeping giant's back, the stilt city in the mangroves, the town in the mushroom caps, the cliff city of the birds), each with its building types and its furniture made from its own island's entries alone, and the shapes they share (a walled shell, an inside's floor and faces, a sign: a thing hung out and a board for a name in the city's own lettering). A city is asked for by its name, its biome, its great site's id or its city theme's id, a type by its name or its role; Make sizes a type to a plot's frontage and depth, Street gives a row of houses no two alike, from the seed. A part a city's kit does not have is its own placeholder, never another kit's (C109): Own gives the city's part or the placeholder asked for, People magenta figures (MissingPeople), DoorLamp and Missing a block of the part's size (MissingSize) in the missing look (CityLooks.Missing, the library's magenta-and-black checker). A country settlement asks its city's kit by role (C110): Settlement gives the kit's own piece for a SettlementRole (one of its types, its furniture or its fronts), else a block of the part's own size in the missing look; Play the kit's play thing, FieldWall its field wall along a field's edge (MissingRun: a block a length, each on its ground, where it has none); HomeOf its house or poor house by role.
 public static class FurnitureKind
 {
     public const string Seat = "seat", Bed = "bed", Table = "table", Store = "store", Lamp = "lamp", Hearth = "hearth", MarketStall = "stall", Sign = "sign", Water = "water", Tie = "tie";
@@ -78,6 +78,8 @@ public sealed class KitCity : IKit
     public KitGlow glow;
     public KitRooms rooms;
     public System.Func<KitRecipe, string> doorStuff;
+    public Dictionary<SettlementRole, string> settlementPieces = new();
+    public System.Func<IReadOnlyList<float>, int, KitRecipe> fieldWall;
     KitNeed[] needs;
 
     public KitCity(string id, string biome, string site, string title, string lettering, KitType[] types, KitType[] furniture)
@@ -140,6 +142,10 @@ public sealed class KitCity : IKit
     public KitPeople People => people;
 
     public KitGlow Glow => glow;
+
+    public string SettlementPiece(SettlementRole role) => settlementPieces.TryGetValue(role, out var piece) ? piece : null;
+
+    public KitType OfRole(BuildingRole role) => System.Array.Find(types, t => t.role == role);
 }
 
 public static class KitBuildings
@@ -193,13 +199,61 @@ public static class KitBuildings
         _ => Vector3.one,
     };
 
-    public static KitRecipe Missing(string city, string kind)
+    public static KitRecipe Missing(string city, string kind) => Missing(city, kind, MissingSize(kind));
+
+    public static KitRecipe Missing(string city, string kind, Vector3 size)
     {
         var c = city != null ? City(city) : null;
         if (c == null) return null;
-        var size = MissingSize(kind);
         var r = new KitRecipe(c.id, kind, BuildingRole.Furniture, false, size.x, size.z, 0);
         Slab(r, KitPart.Post, CityLooks.Missing, Vector3.zero, size);
+        return r;
+    }
+
+    public static float MissingHigh(SettlementRole role) => role switch
+    {
+        SettlementRole.Crop or SettlementRole.Greens or SettlementRole.Chest or SettlementRole.Boat or SettlementRole.Midden => 0.6f,
+        SettlementRole.YardWall or SettlementRole.Landing => 1f,
+        SettlementRole.Fence => 1.2f,
+        _ => 1.6f,
+    };
+
+    public static string KindOf(SettlementRole role) => role.ToString().ToLowerInvariant();
+
+    public static KitRecipe Settlement(string city, SettlementRole role, float frontage, float depth, int seed) =>
+        Own(city, c => Settled(c, c.SettlementPiece(role), frontage, depth, seed), c => Missing(c.id, KindOf(role), new Vector3(frontage, MissingHigh(role), depth)));
+
+    static KitRecipe Settled(KitCity c, string piece, float frontage, float depth, int seed)
+    {
+        if (piece == null) return null;
+        if (System.Array.Exists(c.types, t => t.name == piece)) return Make(c.id, piece, frontage, depth, seed);
+        if (c.Piece(piece) != null) return Furniture(c.id, piece);
+        var front = System.Array.Find(Fronts(c.id), t => t.name == piece) ?? HinterlandKind(c.id, piece);
+        return front != null ? Front(c.id, front, frontage, seed) : null;
+    }
+
+    public const string PlayKind = "play thing";
+    public const float PlayHigh = 1.2f;
+
+    public static KitRecipe Play(string city, string thing, float frontage, float depth) =>
+        Own(city, c => PlayThing(c.id, thing), c => Missing(c.id, PlayKind, new Vector3(frontage, PlayHigh, depth)));
+
+    public static string HomeOf(string city, BuildingRole role) => City(city)?.OfRole(role)?.name;
+
+    public const string FieldWallKind = "field wall";
+
+    public const float FieldWallStep = BoneFieldWall.Step, FieldWallWide = BoneFieldWall.Wide, FieldWallHigh = BoneFieldWall.High;
+
+    public static KitRecipe FieldWall(string city, IReadOnlyList<float> rise, int seed) =>
+        Own(city, c => c.fieldWall?.Invoke(rise, seed), c => MissingRun(c.id, rise, FieldWallStep, FieldWallWide, FieldWallHigh));
+
+    public static KitRecipe MissingRun(string city, IReadOnlyList<float> rise, float step, float wide, float high)
+    {
+        var c = city != null ? City(city) : null;
+        if (c == null) return null;
+        var r = new KitRecipe(c.id, FieldWallKind, BuildingRole.Furniture, true, rise.Count * step, wide, 0);
+        r.Begin(KitPart.Wall, CityLooks.Missing);
+        for (int k = 0; k < rise.Count; k++) r.Box(CityLooks.Missing, new Vector3(k * step, rise[k], 0f), new Vector3((k + 1) * step, rise[k] + high, wide));
         return r;
     }
 

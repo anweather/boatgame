@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A bone city's field walls laid on its hinterland (C96, the user: "Smooth them first"): along every edge of the hinterland's field plots (Hinterland.plots, each edge once) a low wall of the city's own stuff (BoneFieldWall), broken where a way crosses it (WayClear past its half width) or a farmstead stands (FarmsteadClear), each unbroken run one recipe laid on the ground at its start, its lengths at their own ground, so the fields' straight edges read as lines from the air and over the 4 m ground grid's colours.
+// A great city's field walls laid on its hinterland (C96, the user: "Smooth them first"): along every edge of the hinterland's field plots (Hinterland.plots, each edge once) a low wall of the city's own stuff (BoneFieldWall), broken where a way crosses it (WayClear past its half width) or a farmstead stands (FarmsteadClear), each unbroken run one recipe laid on the ground at its start, its lengths at their own ground, so the fields' straight edges read as lines from the air and over the 4 m ground grid's colours.
 public static class CityFieldWalls
 {
     public const float WayClear = 1.5f, FarmsteadClear = 22f, Joined = 0.5f;
@@ -32,7 +32,7 @@ public static class CityFieldWalls
                 long ka = Key(a), kb = Key(b);
                 if (!done.Add(ka < kb ? (ka, kb) : (kb, ka))) continue;
                 said.edges++;
-                Edge(a, b, blocks, ground, drawn, farms, said);
+                Edge(plan.theme.id, a, b, blocks, ground, drawn, farms, said);
             }
         }
         return said;
@@ -40,7 +40,7 @@ public static class CityFieldWalls
 
     static long Key(Vector2 p) => ((long)Mathf.RoundToInt(p.x / Joined) << 32) ^ (uint)Mathf.RoundToInt(p.y / Joined);
 
-    static void Edge(Vector2 a, Vector2 b, CityBlocks blocks, System.Func<Vector2, float> ground, IReadOnlyList<Way> drawn, List<Vector2> farms, Said said)
+    static void Edge(string city, Vector2 a, Vector2 b, CityBlocks blocks, System.Func<Vector2, float> ground, IReadOnlyList<Way> drawn, List<Vector2> farms, Said said)
     {
         float length = (b - a).magnitude;
         int n = Mathf.FloorToInt(length / BoneFieldWall.Step);
@@ -53,7 +53,7 @@ public static class CityFieldWalls
             if (clear && from < 0) from = k;
             if (!clear && from >= 0)
             {
-                Run(a + e * (from * BoneFieldWall.Step), e, k - from, blocks, ground, said);
+                Run(city, a + e * (from * BoneFieldWall.Step), e, k - from, blocks, ground, said);
                 from = -1;
             }
         }
@@ -68,12 +68,13 @@ public static class CityFieldWalls
         return true;
     }
 
-    static void Run(Vector2 start, Vector2 e, int lengths, CityBlocks blocks, System.Func<Vector2, float> ground, Said said)
+    static void Run(string city, Vector2 start, Vector2 e, int lengths, CityBlocks blocks, System.Func<Vector2, float> ground, Said said)
     {
         float baseY = ground(start + e * (BoneFieldWall.Step * 0.5f));
         var rise = new List<float>();
         for (int k = 0; k < lengths; k++) rise.Add(ground(start + e * ((k + 0.5f) * BoneFieldWall.Step)) - baseY);
-        var recipe = BoneFieldWall.Make(rise, Mathf.RoundToInt(start.x * 3f) * 7919 + Mathf.RoundToInt(start.y * 3f));
+        var recipe = KitBuildings.FieldWall(city, rise, Mathf.RoundToInt(start.x * 3f) * 7919 + Mathf.RoundToInt(start.y * 3f));
+        if (recipe == null) return;
         var front = new Vector2(e.y, -e.x);
         var corner = start + front * (BoneFieldWall.Wide * 0.5f);
         blocks.kits.Add(new CityBlocks.Laid(recipe, new Vector3(corner.x, baseY, corner.y), Quaternion.LookRotation(new Vector3(-front.x, 0f, -front.y)), false));

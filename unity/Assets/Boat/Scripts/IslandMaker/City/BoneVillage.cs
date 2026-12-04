@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The bone city's village (C96, the user: "Yes, city pieces"): a village on the hinterland made of the city's own pieces and plan, eight to fifteen houses (rib houses of the city's four forms, and kelp huts toward its downwind end, as the city's poor live low and downwind) along a short spine street with rib lanes off it every RibEvery metres bending back toward its tail as the city's ribs do, round a small play green with the city's play things and a rib fence, a bone midden downwind of its last house and kelp racks beside it; its road from the city comes in at the spine's foot. In four layouts (Layouts), each laid either hand. Its frame: x across the spine, z up the spine from where its road comes in (z = 0). Plan gives the streets and the pieces in that frame for a wind blowing toward `downwind` (in the frame), Make draws it as one recipe for the pictures, and play lays the houses and huts as plots and the rest as the city's front pieces (CityVillages).
+// The bone city's village (C96, the user: "Yes, city pieces"): a village on the hinterland made of the city's own pieces and plan, eight to fifteen houses (rib houses of the city's four forms, and kelp huts toward its downwind end, as the city's poor live low and downwind) along a short spine street with rib lanes off it every RibEvery metres bending back toward its tail as the city's ribs do, round a small play green with the city's play things and a rib fence, a bone midden downwind of its last house and kelp racks beside it; its road from the city comes in at the spine's foot. In four layouts (Layouts), each laid either hand. Its frame: x across the spine, z up the spine from where its road comes in (z = 0). Plan gives the streets and the pieces in that frame for a wind blowing toward `downwind` (in the frame), Make draws it as one recipe for the pictures, and play lays the houses and huts as plots and the rest as the city's front pieces (CityVillages). The layout is any city's (C110): Piece asks the city's kit for each piece, its houses and huts by role, its play things its own (KitBuildings.Play) and the rest by settlement role (KitBuildings.Settlement), so a kit without one draws the missing look, never bone's.
 public enum VillagePiece { House, Hut, Play, Fence, Midden, Rack }
 
 public sealed class VillageThing
@@ -263,29 +263,33 @@ public static class BoneVillage
             }
         foreach (var p in plan.parts)
         {
-            var piece = Piece(p, r.seed);
+            var piece = Piece(r.city, p, r.seed);
             var at = p.at + shift;
             if (piece != null) r.Place(piece, at.x, at.y, p.Turn, 0f);
         }
         r.Shut("a village in the open: each of its houses and huts is entered on its own, its green and lanes walked");
     }
 
-    public static KitRecipe Piece(VillageThing p, int seed)
+    public static KitRecipe Piece(string city, VillageThing p, int seed)
     {
         int s = seed * 31 + Mathf.RoundToInt(p.at.x * 7f) * 131 + Mathf.RoundToInt(p.at.y * 7f);
         switch (p.piece)
         {
-            case VillagePiece.House: return KitBlueprints.Make(City, "rib house", p.frontage, p.depth, s, p.form);
-            case VillagePiece.Hut: return KitBlueprints.Make(City, "kelp hut", p.frontage, p.depth, s, BoneKit.SingleHut);
-            case VillagePiece.Play: return BonePlay.Make(p.thing);
-            case VillagePiece.Fence: return KitBuildings.Front(City, Front("rib fence"), p.frontage, s);
-            case VillagePiece.Midden: return KitBuildings.Front(City, Front("midden"), p.frontage, s);
-            case VillagePiece.Rack: return KitBuildings.Front(City, Front("kelp rack"), p.frontage, s);
+            case VillagePiece.House: return Home(city, BuildingRole.House, p, s, p.form);
+            case VillagePiece.Hut: return Home(city, BuildingRole.PoorHouse, p, s, BoneKit.SingleHut);
+            case VillagePiece.Play: return KitBuildings.Play(city, p.thing, p.frontage, p.depth);
+            case VillagePiece.Fence: return KitBuildings.Settlement(city, SettlementRole.Fence, p.frontage, p.depth, s);
+            case VillagePiece.Midden: return KitBuildings.Settlement(city, SettlementRole.Midden, p.frontage, p.depth, s);
+            case VillagePiece.Rack: return KitBuildings.Settlement(city, SettlementRole.Rack, p.frontage, p.depth, s);
         }
         return null;
     }
 
-    static KitType Front(string name) => System.Array.Find(BoneKit.Fronts, k => k.name == name);
+    static KitRecipe Home(string city, BuildingRole role, VillageThing p, int seed, int blueprint)
+    {
+        var type = KitBuildings.HomeOf(city, role);
+        return type != null ? KitBlueprints.Make(city, type, p.frontage, p.depth, seed, blueprint) : null;
+    }
 
     public static readonly KitType Kind = new KitType(Name, BuildingRole.House, true, Wide, Deep, Make, "a village of the city's own pieces and plan on the hinterland: rib houses and kelp huts along a short spine with rib lanes off it, round a small play green, a bone midden downwind and kelp racks, its road from the city");
 }

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The bone city's fishing hamlet (C96, the user: "Yes, with a dugout"): a hamlet on the hinterland's beach made of the city's own pieces, three to five kelp huts above its beach facing the sea, the fish landing walked out over the sand, a row of kelp racks and a drying line, a harpoon rack and a baleen chest by the landing's head, and the village's dugout canoe hauled up on the sand on two vertebra rollers, its outrigger's float to one side; in four layouts (Layouts), each laid either hand. Its frame: x along the shore, z up the beach from the water's edge (z = 0), the top of the beach at Beach. Plan gives the pieces in that frame, Make draws them as one recipe for the pictures, and play lays the huts and the landing as plots and the rest as the city's front pieces.
+// The bone city's fishing hamlet (C96, the user: "Yes, with a dugout"): a hamlet on the hinterland's beach made of the city's own pieces, three to five kelp huts above its beach facing the sea, the fish landing walked out over the sand, a row of kelp racks and a drying line, a harpoon rack and a baleen chest by the landing's head, and the village's dugout canoe hauled up on the sand on two vertebra rollers, its outrigger's float to one side; in four layouts (Layouts), each laid either hand. Its frame: x along the shore, z up the beach from the water's edge (z = 0), the top of the beach at Beach. Plan gives the pieces in that frame, Make draws them as one recipe for the pictures, and play lays the huts and the landing as plots and the rest as the city's front pieces. The layout is any city's (C110): Piece asks the city's kit for each piece, its huts by role and the rest by settlement role (KitBuildings.Settlement), so a kit without one draws the missing look, never bone's.
 public enum HamletPiece { Hut, Landing, Rack, Line, Harpoons, Chest, Dugout }
 
 public readonly struct HamletPart
@@ -115,29 +115,32 @@ public static class BoneHamlet
     {
         foreach (var p in Plan(BlueprintOf(r), r.seed))
         {
-            var piece = Piece(p, r.seed);
+            var piece = Piece(r.city, p, r.seed);
             if (piece != null) r.Place(piece, p.at.x, p.at.y, p.turn, 0f);
         }
         r.Shut("a hamlet in the open: each of its huts is entered on its own, its landing walked out onto from the beach");
     }
 
-    public static KitRecipe Piece(HamletPart p, int seed)
+    public static readonly Dictionary<HamletPiece, SettlementRole> Roles = new()
+    {
+        [HamletPiece.Landing] = SettlementRole.Landing,
+        [HamletPiece.Rack] = SettlementRole.Rack,
+        [HamletPiece.Line] = SettlementRole.Line,
+        [HamletPiece.Harpoons] = SettlementRole.Tools,
+        [HamletPiece.Chest] = SettlementRole.Chest,
+        [HamletPiece.Dugout] = SettlementRole.Boat,
+    };
+
+    public static KitRecipe Piece(string city, HamletPart p, int seed)
     {
         int s = seed * 31 + Mathf.RoundToInt(p.at.x * 7f) * 131 + Mathf.RoundToInt(p.at.y * 7f);
-        switch (p.piece)
+        if (p.piece == HamletPiece.Hut)
         {
-            case HamletPiece.Hut: return KitBlueprints.Make(City, "kelp hut", p.frontage, p.depth, s, BoneKit.SingleHut);
-            case HamletPiece.Landing: return KitBuildings.Make(City, "fish landing", p.frontage, p.depth, s);
-            case HamletPiece.Rack: return KitBuildings.Front(City, Front("kelp rack"), p.frontage, s);
-            case HamletPiece.Line: return KitBuildings.Front(City, Front("drying line"), p.frontage, s);
-            case HamletPiece.Harpoons: return KitBuildings.Furniture(City, "harpoon rack");
-            case HamletPiece.Chest: return KitBuildings.Furniture(City, "baleen chest");
-            case HamletPiece.Dugout: return KitBuildings.Front(City, DugoutKind, p.frontage, s);
+            var hut = KitBuildings.HomeOf(city, BuildingRole.PoorHouse);
+            return hut != null ? KitBlueprints.Make(city, hut, p.frontage, p.depth, s, BoneKit.SingleHut) : null;
         }
-        return null;
+        return Roles.TryGetValue(p.piece, out var role) ? KitBuildings.Settlement(city, role, p.frontage, p.depth, s) : null;
     }
-
-    static KitType Front(string name) => System.Array.Find(BoneKit.Fronts, k => k.name == name);
 
     public static readonly KitType DugoutKind = KitType.Piece("boat", "dugout canoe", DugoutWide, DugoutLong, Dugout, "the village's dugout canoe hauled up on the sand above the tide, bow up the beach, on two vertebra rollers, its outrigger's float on two booms to one side");
 

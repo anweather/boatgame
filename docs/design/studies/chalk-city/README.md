@@ -177,6 +177,24 @@ glowing a little. A part with nothing to see (the walls' glow, rooms, a door's s
 troughs and the inn's pieces keep their plain shapes in the footing (C61's, which bone draws too). Bone has every part, so
 it is unchanged. Pictures: `unity/Builds/pictures/C109/` on the Mac (not in git).
 
+## Round 3: the country settlements ask the kit (C110)
+
+City-kind round 4. The village, fishing hamlet and farmstead layouts (`BoneVillage`, `BoneHamlet`, `BoneFarmstead`, kept
+as the layouts any city uses) ask the city's own kit for every piece: the homes by their building roles (`KitBuildings.HomeOf`:
+the house and the poor house), the play things the kit's own (`KitBuildings.Play`), and the rest by **settlement role**
+(`SettlementRole`, `IKit.SettlementPiece`, `KitBuildings.Settlement`): landing, yard wall, crop, greens, fence, midden,
+rack, drying line, tool rack, chest and boat; the field walls by the kit's own field wall (`KitCity.fieldWall`). A role the
+kit has none for is `KitBuildings.Missing`'s block of the part's own size (a field wall's run a block a 2 m length on its
+ground, `MissingRun`), never bone's. Bone's face names its pieces for every role, so Mawas is unchanged: its plans print the
+same, its village and farmstead stills match (only the surf moves), its golden views move nothing of its own.
+
+Chalk now lays its countryside (`Hinterland`'s chalk shares, `settlements`): Tonos has 2 villages, 9 farmsteads and 3
+fishing hamlets, their homes flint houses and lean-to cottages (the plan's plain blocks, as in the city), and chalk has no
+settlement role yet, so every country piece is magenta, and so is each field wall (1,713 field edges, 47 km). The inn's
+tables, benches and lamp have no plain shape any more (C61's), so chalk's are magenta; bone draws its own (the
+shoulder-blade table, the jawbone bench, the oil lamp). Chalk's own country pieces are round 14. Pictures:
+`unity/Builds/pictures/C110/` on the Mac (not in git).
+
 ## Decisions made
 
 - **Tonos is the working chalk city**, as Mawas was bone's. The game's world stays as it is (question 1).
