@@ -62,6 +62,12 @@ and the sailing word follows once in brackets.
   hinterland, people, night and voice, each part's data in its own module. Two kinds may share a plan or a ground, nothing
   else. A kind's id is its city theme's.
 
+**Night look**
+: The colours a great city's night is lit in (C111, `NightLook`, its data in `CityNights`): its windows' light, its lamps'
+  flames and their light, its lamps and fires seen from the sea, the lit wisp over a smoke hole; named by the city kind's
+  night. Its hours are not its own but its people's day's (`CityDay.lit`, `lightsOut`), and the two together are the
+  city's **night** as drawn (`CityNight`). Every city's is `warm-windows` until its own is made.
+
 **Kit's face**
 : What a great city's kit says to the plan, the look and the people (C103, `IKit` in `Scripts/CityKinds/Faces/`): its
   buildings' footprints and roles, the roles a plan must lay for it, its furniture by the plan's kinds of thing, what it

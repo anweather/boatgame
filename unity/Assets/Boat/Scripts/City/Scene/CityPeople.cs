@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The city's people drawn in its scene (C57, from K33's crowd through CityFaces.People): once the city is laid its crowd is made on a worker; each frame the nearest out of doors within Reach of the view (SmallLevels.PeopleShownTo, F51) (at most Most, the Debug page's "People drawn" row, kept between starts) are drawn instanced from PeopleShapes, each at its place on the ground turned to its heading, sized to its person (a child small, the old stooped and white-haired), posed by what it is doing (a stride's frame by the metres walked, at work its trade's motion, sitting on a bench or the ground, a child at play hopping), its carried thing at its hand, its skin and kelp cloth one of two each (C109: a city whose kit has no people's looks draws them as magenta figures, the material library's missing look, never in another kit's); the far shape past PeopleShapes.FarFrom, each figure's two shapes dither cross-faded across it over SmallLevels.FadeSeconds (F51: the whole keeps the start of the figure's dither band, the far shape the rest, a band in sixteenths of PersonFade's pattern); a figure within Clear of the player steps aside, so none stands in the player's way (none is solid). Nothing is sent: each machine draws the same from the seed and the game's time. Every SaysEvery it logs one person's place at a fixed instant (CITY CROWD), for two machines to be compared. Destroyed with its city (C68: let go with its island in the sailing world), it destroys its meshes and materials and lets the crowd go.
+// The city's people drawn in its scene (C57, from K33's crowd through CityFaces.People): once the city is laid its crowd is made on a worker; each frame the nearest out of doors within Reach of the view (SmallLevels.PeopleShownTo, F51) (at most Most, the Debug page's "People drawn" row, kept between starts) are drawn instanced from PeopleShapes, each at its place on the ground turned to its heading, sized to its person (a child small, the old stooped and white-haired), posed by what it is doing (a stride's frame by the metres walked, at work its trade's motion, sitting on a bench or the ground, a child at play hopping), its carried thing at its hand, its skin one of two and its clothes one of its kit's own (C111: KitPeople.clothes, each a look and a shade, data and never named here; C109: a city whose kit has no people's looks, or a look that is the missing one, draws them as magenta figures, the material library's missing look, never in another kit's); the far shape past PeopleShapes.FarFrom, each figure's two shapes dither cross-faded across it over SmallLevels.FadeSeconds (F51: the whole keeps the start of the figure's dither band, the far shape the rest, a band in sixteenths of PersonFade's pattern); a figure within Clear of the player steps aside, so none stands in the player's way (none is solid). Nothing is sent: each machine draws the same from the seed and the game's time. Every SaysEvery it logs one person's place at a fixed instant (CITY CROWD), for two machines to be compared. Destroyed with its city (C68: let go with its island in the sailing world), it destroys its meshes and materials and lets the crowd go.
 public class CityPeople : MonoBehaviour
 {
     public const float Reach = SmallLevels.PeopleShownTo, Clear = 0.9f, SaysEvery = 10f, Over = 0.04f, HopHigh = 0.12f, Stride = 1.35f, FadeSeconds = 0.5f, JumpSeconds = 5f;
@@ -27,7 +27,8 @@ public class CityPeople : MonoBehaviour
     Mesh farMesh;
     readonly Dictionary<(PeopleShapes.Frame, int, bool), Mesh> meshes = new();
     readonly Dictionary<PeopleShapes.Thing, Mesh> things = new();
-    Material[][] skins, cloths;
+    Material[][] skins;
+    Material[] cloths;
     Material dark, bone, darkOld;
     readonly Dictionary<(Mesh, int, int), List<Matrix4x4>> batches = new();
     readonly Dictionary<(Material, int), Material> fades = new();
@@ -56,10 +57,11 @@ public class CityPeople : MonoBehaviour
         foreach (var m in meshes.Values) made.Add(m);
         foreach (var m in things.Values) made.Add(m);
         foreach (var m in fades.Values) made.Add(m);
-        foreach (var set in new[] { skins, cloths })
-            if (set != null)
-                foreach (var row in set)
-                    foreach (var m in row) made.Add(m);
+        if (skins != null)
+            foreach (var row in skins)
+                foreach (var m in row) made.Add(m);
+        if (cloths != null)
+            foreach (var m in cloths) made.Add(m);
         made.Add(dark);
         made.Add(bone);
         foreach (var o in made)
@@ -89,6 +91,7 @@ public class CityPeople : MonoBehaviour
 
     static Material Plain(string look, Color colour)
     {
+        if (look == CityLooks.Missing) return Textured(look);
         var from = KitDrawn.Material(look);
         if (from == null) return null;
         var m = new Material(from) { name = "Person " + look, enableInstancing = true };
@@ -108,24 +111,24 @@ public class CityPeople : MonoBehaviour
     {
         if (looks == null)
         {
-            skins = cloths = null;
-            return;
-        }
-        if (looks == KitBuildings.MissingPeople)
-        {
-            var missing = Textured(CityLooks.Missing);
-            skins = cloths = new[] { new[] { missing }, new[] { missing } };
-            dark = bone = darkOld = missing;
+            skins = null;
+            cloths = null;
             return;
         }
         skins = new[] { new[] { Plain(looks.skin, Swatches.Of(Substance.Skin).colour) }, new[] { Plain(looks.skin, Swatches.Of(SubstanceKind.DarkSkin).colour) } };
-        var cloth = Textured(looks.cloth);
-        var deep = Textured(looks.cloth);
-        if (deep != null) deep.SetColor("_BaseColor", deep.GetColor("_BaseColor") * 0.7f);
-        cloths = new[] { new[] { cloth }, new[] { deep } };
+        cloths = new Material[looks.clothes.Count];
+        for (int i = 0; i < cloths.Length; i++) cloths[i] = Clothed(looks.clothes[i]);
+        if (cloths.Length == 0) cloths = new[] { Textured(CityLooks.Missing) };
         dark = Plain(looks.dark, Swatches.Of(Substance.Hair).colour);
         bone = Plain(looks.pale, Swatches.Of(Substance.Bone).colour);
         darkOld = dark;
+    }
+
+    static Material Clothed(KitCloth cloth)
+    {
+        var m = Textured(cloth.look);
+        if (m != null && cloth.shade != 1f) m.SetColor("_BaseColor", m.GetColor("_BaseColor") * cloth.shade);
+        return m;
     }
 
     Mesh MeshOf(PeopleShapes.Frame frame, int step, bool stooped)
@@ -353,7 +356,7 @@ public class CityPeople : MonoBehaviour
         return part switch
         {
             PeopleShapes.Skin => skins[skin][0],
-            PeopleShapes.Cloth => cloths[cloth][0],
+            PeopleShapes.Cloth => cloths[cloth % cloths.Length],
             PeopleShapes.Dark => old ? darkOld : dark,
             _ => bone,
         };

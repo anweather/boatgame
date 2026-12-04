@@ -17,7 +17,10 @@ mesh; and `BuildingRole` (C103) and `CityZone` with `CityZones.ByRole` (C104), m
   two-player runs (they name `BuildingRole`).
 - **Shaders, tests, scene part:** none of its own; the record is proved by the catalog's tests (`../Tests/`).
 - **Prove a change:** `dotnet test core/Tests.Citykind`, the lint, `node tools/make/compile.mjs`.
-- **Gotchas:** the study's later words (`PlaceUse`, `GroundRules`, `NightLook`) come here as their rounds move them; a word
+- **Since C111** also `NightLook` (`NightLook.cs`: a night's id and its colours: windows, flames, lamps' light, the skyline's
+  lamps and fires, a lit wisp), its data in the island maker's `CityNights`; and `KitPeople.clothes` (`KitCloth`: a look and a shade
+  each), the people's clothes as the kit's data.
+- **Gotchas:** the study's later words (`PlaceUse`, `GroundRules`) come here as their rounds move them; a word
   here names no part's data, only its id or its shape. The plan's rules (C104) are the plan's own data, `CityPlanRules` in
   the island maker, not a word here.
 - **Doc:** `../CLAUDE.md`.

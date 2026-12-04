@@ -2,12 +2,10 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The inn's light at dusk (C61, K36's Unity half): each inn lamp or inn fire the plan lays by an inn's door (CityPlan.furniture, as CityFurniture placed it) gets a warm point light and a small glowing flame at its cup, lit from LitFrom to LitUntil by the sky's hour of the game's world time (CityFaces.Hour), the same on every machine, flickering a little by the game's clock; a fire stands lower and burns brighter than a lamp; and a small lamp on each inn table within TableFrom of an inn's light (C64: the tables sat outside the door's lamp's light, their sitters dark figures). The lamp posts (F55; the user, 2026-11-30: the near city lights its lamp posts, so the skyline's lights hand over to real ones): every lamp post the plan lays has its flame drawn in one mesh (Boat/City Windows, added warm, faded out from FadesFrom to GoneBy as the lit windows are) and every lamp post, inn lamp and inn fire a point of light where the skyline puts it (Boat/Far Lights, CitySkyline.LightOver over the ground, its colour, fading in over the same distances), both lit by LitBy (the skyline's hours, coming on over ComesOnOver); only the PostLights nearest the eye within PostLightWithin have a real light. NightShown off (-no-night-lights, or set for a picture) leaves the posts dark and the near city's glows out (CityWindowsShown).
+// The inn's light at dusk (C61, K36's Unity half): each inn lamp or inn fire the plan lays by an inn's door (CityPlan.furniture, as CityFurniture placed it) gets a warm point light and a small glowing flame at its cup, lit while its city's night says its lamps are (C111: CityNight.LampsLit, the hours of its people's day, in its night's colours, Lay's night) by the sky's hour of the game's world time (CityFaces.Hour), the same on every machine, flickering a little by the game's clock; a fire stands lower and burns brighter than a lamp; and a small lamp on each inn table within TableFrom of an inn's light (C64: the tables sat outside the door's lamp's light, their sitters dark figures). The lamp posts (F55; the user, 2026-11-30: the near city lights its lamp posts, so the skyline's lights hand over to real ones): every lamp post the plan lays has its flame drawn in one mesh (Boat/City Windows, added warm, faded out from FadesFrom to GoneBy as the lit windows are) and every lamp post, inn lamp and inn fire a point of light where the skyline puts it (Boat/Far Lights, CitySkyline.LightOver over the ground, its colour, fading in over the same distances), both lit by LitBy (the skyline's hours, coming on over ComesOnOver); only the PostLights nearest the eye within PostLightWithin have a real light. NightShown off (-no-night-lights, or set for a picture) leaves the posts dark and the near city's glows out (CityWindowsShown).
 public class CityLamps : MonoBehaviour
 {
-    public const float LitFrom = 17.6f, LitUntil = 6.4f, LampHigh = 0.92f, FireHigh = 0.5f, LampRange = 12f, FireRange = 16f, LampBright = 2.6f, FireBright = 4f, FlameSize = 0.11f, TableFrom = 14f, TableHigh = 0.86f, TableRange = 5f, TableBright = 1.4f;
-    public static readonly Color Flame = new Color(1f, 0.72f, 0.36f), Warm = new Color(1f, 0.62f, 0.3f);
-
+    public const float LampHigh = 0.92f, FireHigh = 0.5f, LampRange = 12f, FireRange = 16f, LampBright = 2.6f, FireBright = 4f, FlameSize = 0.11f, TableFrom = 14f, TableHigh = 0.86f, TableRange = 5f, TableBright = 1.4f;
     public const string NightOffFlag = "-no-night-lights", LampPost = "lamp post";
     public const float ComesOnOver = 0.25f, FadesFrom = 300f, GoneBy = 500f, PostHigh = 0.92f, PostFlame = 0.12f, PostFlameHigh = 0.2f, PostBright = 2.4f, PostRange = 11f, PostLightBright = 2.2f, PostLightWithin = 45f, PostsEvery = 0.25f;
     public const int PostLights = 4;
@@ -33,15 +31,7 @@ public class CityLamps : MonoBehaviour
 
     public int Count => lamps.Count;
     public bool Lit { get; private set; }
-
-    public static bool LitAt(float hour) => hour > LitFrom || hour < LitUntil;
-
-    public static float LitBy(float hour)
-    {
-        float into = Mathf.Min(Mathf.Repeat(hour - LitFrom, 24f), Mathf.Repeat(LitUntil - hour, 24f));
-        bool lit = Mathf.Repeat(hour - LitFrom, 24f) < Mathf.Repeat(LitUntil - LitFrom, 24f);
-        return lit ? Mathf.Clamp01(into / ComesOnOver) : 0f;
-    }
+    public CityNight Night { get; private set; } = CityNights.Unlit;
 
     public void LayPosts(Transform root, IEnumerable<CityFurniture.Placed> placed, System.Func<Vector2, float> ground, Shader windows, Shader farLights)
     {
@@ -68,14 +58,14 @@ public class CityLamps : MonoBehaviour
             foreach (var c in new[] { new Vector2(-1f, -1f), new Vector2(1f, -1f), new Vector2(1f, 1f), new Vector2(-1f, 1f) })
             {
                 at.Add(new Vector3(p.at.x, y + CitySkyline.LightOver, p.at.y));
-                colours.Add(p.kind == CitySkyline.InnFire ? CitySkyline.Fire : CitySkyline.Lamp);
+                colours.Add(p.kind == CitySkyline.InnFire ? Night.look.farFire : Night.look.farLamp);
                 corners.Add(c);
             }
             tris.AddRange(new[] { first, first + 1, first + 2, first, first + 2, first + 3 });
         }
         var skin = mesh.Of(CityLooks.Window);
         var flameColours = new Color[skin.vertices.Count];
-        for (int i = 0; i < flameColours.Length; i++) flameColours[i] = Flame;
+        for (int i = 0; i < flameColours.Length; i++) flameColours[i] = Night.look.flame;
         flames = new Mesh { name = "Lamp posts' flames", hideFlags = HideFlags.DontSave };
         flames.SetVertices(skin.vertices);
         flames.SetNormals(skin.normals);
@@ -104,7 +94,7 @@ public class CityLamps : MonoBehaviour
             go.transform.SetParent(postsRoot, false);
             var light = go.AddComponent<Light>();
             light.type = LightType.Point;
-            light.color = Warm;
+            light.color = Night.look.light;
             light.range = PostRange;
             light.intensity = PostLightBright;
             light.shadows = LightShadows.None;
@@ -139,7 +129,7 @@ public class CityLamps : MonoBehaviour
     void LightPosts(float hour)
     {
         if (postsRoot == null) return;
-        float lit = NightShown ? LitBy(hour) : 0f;
+        float lit = NightShown ? Night.LitBy(hour, ComesOnOver) : 0f;
         if (!Mathf.Approximately(lit, litNow) || shownNow != NightShown)
         {
             litNow = lit;
@@ -180,8 +170,9 @@ public class CityLamps : MonoBehaviour
         PostLightsOn = on;
     }
 
-    public void Lay(Transform root, IEnumerable<CityFurniture.Placed> placed, System.Func<Vector2, float> ground, Material glow)
+    public void Lay(Transform root, IEnumerable<CityFurniture.Placed> placed, System.Func<Vector2, float> ground, Material glow, CityNight night)
     {
+        Night = night ?? CityNights.Unlit;
         var lit = new List<Vector2>();
         foreach (var p in placed)
             if (p.kind == "inn fire" || p.kind == "inn lamp") lit.Add(p.at);
@@ -194,7 +185,7 @@ public class CityLamps : MonoBehaviour
             go.transform.localPosition = new Vector3(p.at.x, ground(p.at) + (fire ? FireHigh : table ? TableHigh : LampHigh), p.at.y);
             var light = go.AddComponent<Light>();
             light.type = LightType.Point;
-            light.color = Warm;
+            light.color = Night.look.light;
             light.range = fire ? FireRange : table ? TableRange : LampRange;
             light.shadows = LightShadows.None;
             light.enabled = false;
@@ -216,7 +207,7 @@ public class CityLamps : MonoBehaviour
     {
         using var cost = Cost.Of("CityLamps.Update");
         LightPosts(CityFaces.Hour);
-        bool lit = LitAt(CityFaces.Hour);
+        bool lit = Night.LampsLit(CityFaces.Hour);
         Lit = lit;
         float t = (float)(GameClock.Now % 1000.0);
         for (int i = 0; i < lamps.Count; i++)

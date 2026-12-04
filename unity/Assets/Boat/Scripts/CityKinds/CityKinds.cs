@@ -1,9 +1,9 @@
-// The catalog of city kinds (the user, 2026-12-03, "A city kind composes seven parts"; docs/design/studies/city-kind/, round 1): the nine kinds' records, the one place a city's id is written beside its own kit, and the joins from each part's id to where that part lives today: the plan's shape (CityLayout) and its numbers in the city theme, the kit (KitBuildings), the ground as the theme's terraces and levelling, the hinterland's shares (Hinterland.Kinds), the people's day (CityDays), the one night every city has so far (CityWindows) and the voice (CityVoices).
+// The catalog of city kinds (the user, 2026-12-03, "A city kind composes seven parts"; docs/design/studies/city-kind/, round 1): the nine kinds' records, the one place a city's id is written beside its own kit, and the joins from each part's id to where that part lives today: the plan's shape (CityLayout) and its numbers in the city theme, the kit (KitBuildings), the ground as the theme's terraces and levelling, the hinterland's shares (Hinterland.Kinds), the people's day (CityDays), the night's look (CityNights; one, warm-windows, every city's so far) and the voice (CityVoices); and a city's night as drawn (NightOf, C111: its night's look with its people's day's hours, which the game asks for).
 using System.Globalization;
 
 public static class CityKinds
 {
-    public const string WarmWindows = "warm-windows", Level = "level", AsItLies = "as-it-lies", Uncut = "uncut", Afloat = "afloat", Terraces = "terraces-";
+    public const string WarmWindows = CityNights.WarmWindows, Level = "level", AsItLies = "as-it-lies", Uncut = "uncut", Afloat = "afloat", Terraces = "terraces-";
 
     public static readonly CityKind[] All =
     {
@@ -37,7 +37,14 @@ public static class CityKinds
 
     public static CityDay People(CityKind kind) => System.Array.Find(CityDays.All, d => d.id == kind.people);
 
-    public static bool Night(CityKind kind) => kind.night == WarmWindows;
+    public static NightLook Night(CityKind kind) => CityNights.Of(kind.night);
+
+    public static CityNight NightOf(CityKind kind)
+    {
+        var day = kind != null ? People(kind) : null;
+        var look = kind != null ? Night(kind) : null;
+        return day == null || look == null ? CityNights.Unlit : new CityNight(look, day.lit.from, day.lit.to, day.lightsOut.from, day.lightsOut.to);
+    }
 
     public static CityVoice Voice(CityKind kind) => System.Array.Find(CityVoices.All, v => v.id == kind.voice);
 

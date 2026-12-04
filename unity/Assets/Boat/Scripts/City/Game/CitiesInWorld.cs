@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-// The great cities standing in the sailing world (C68, the study's way A, docs/design/studies/C65/): with the island maker's islands on (MadeIslandsInPlay.On) and outside the city's own scene, every LookEvery it looks among the islands raised (Islands.Raised) for a great city's island (MadeIslands.CityAt) and lays that city round it, a CityScene of its own laid in the world (InTheWorld: nothing seeded, installed, moved or left out, and the player never moved) with this object's letters, smoke, fading, doorways' dark and lamp glow, as the city's own scene does with its part's; the city is drawn only once laid and only while its island itself is shown (DrawnAsItsIsland, F44: every renderer under it but the smoke kept from drawing otherwise, as Islands hides an island's parts), so across the island's hand-over it comes in under the far shape fading out over the island (F40) and no house appears in a frame on the way in, and Islands.Ready waits for a shown city island's city to be laid (Unlaid); beyond the hand-over, from CitySkyline.From in, the nearest great city whose plan is made (MadeIslands.CityPlanOf: planned with its island's coarse shape) is drawn as its skyline beside its island's far shape (Skyline, F46, D53: made on a worker and handed to FarShapes.Beside, let go past SkylineLetGoPast; -no-skyline leaves it out, for a measure before and after), its lamps and fires lit by the hour as the near city's are (LitAt, CityLamps' hours); once the island is dropped (no longer among the islands raised, Reach.DropBeyond off it) it lets the city go: its meshes destroyed (CityScene.LetGo) and its object with its people, doors and furnished rooms. The sailing in (SailIn, the Debug page's row, which begins the start first in a game begun aboard, or -sail-in <theme>:<seed> at the start, the world's islands and sky put on that seed at once on every machine started so (a joiner's too, as the host does not send it) and the host jumping: the user's testing jump, never the game's way there): the crew and the boat the host is aboard (the raft when aboard none; -sail-in-ship boards the ship first, for a measure) jumped as the start's other jumps (Castaway.SkipTo; every crew machine follows the host's jump aboard the host's boat), first NearFirst off the city's island while its plan is made, then SailInSeconds of the boat's pace off its quay's end (BoatPace's fair-weather pace; the ship's as measured sailing in on the fair wind, ShipInTheFairWind, C71: 3.0 m/s where BoatPace says 4.8) on its open-water way in (CityApproach.Fair), heading at the quay, the sail set, with a fair wind on the quarter for Castaway.FairWindFor (C71, the user: "teleport sets a fair wind"), the world's own weather after it. One city at a time (the great cities lie 30 km apart and more, WorldSites.CitiesApartKm; an island is raised within Reach.BuildWithin). Off (or with -no-cities, the generated islands without their cities, for a measure before and after), it does nothing: a run a tool drives ignores the kept switch (MadeIslandsSwitch), so the scripted run, the bench and the views never lay a city.
+// The great cities standing in the sailing world (C68, the study's way A, docs/design/studies/C65/): with the island maker's islands on (MadeIslandsInPlay.On) and outside the city's own scene, every LookEvery it looks among the islands raised (Islands.Raised) for a great city's island (MadeIslands.CityAt) and lays that city round it, a CityScene of its own laid in the world (InTheWorld: nothing seeded, installed, moved or left out, and the player never moved) with this object's letters, smoke, fading, doorways' dark and lamp glow, as the city's own scene does with its part's; the city is drawn only once laid and only while its island itself is shown (DrawnAsItsIsland, F44: every renderer under it but the smoke kept from drawing otherwise, as Islands hides an island's parts), so across the island's hand-over it comes in under the far shape fading out over the island (F40) and no house appears in a frame on the way in, and Islands.Ready waits for a shown city island's city to be laid (Unlaid); beyond the hand-over, from CitySkyline.From in, the nearest great city whose plan is made (MadeIslands.CityPlanOf: planned with its island's coarse shape) is drawn as its skyline beside its island's far shape (Skyline, F46, D53: made on a worker and handed to FarShapes.Beside, let go past SkylineLetGoPast; -no-skyline leaves it out, for a measure before and after), its lamps and fires lit by the hour as the near city's are (its city's night, C111: NightOf, the hours of its people's day and its night's colours); once the island is dropped (no longer among the islands raised, Reach.DropBeyond off it) it lets the city go: its meshes destroyed (CityScene.LetGo) and its object with its people, doors and furnished rooms. The sailing in (SailIn, the Debug page's row, which begins the start first in a game begun aboard, or -sail-in <theme>:<seed> at the start, the world's islands and sky put on that seed at once on every machine started so (a joiner's too, as the host does not send it) and the host jumping: the user's testing jump, never the game's way there): the crew and the boat the host is aboard (the raft when aboard none; -sail-in-ship boards the ship first, for a measure) jumped as the start's other jumps (Castaway.SkipTo; every crew machine follows the host's jump aboard the host's boat), first NearFirst off the city's island while its plan is made, then SailInSeconds of the boat's pace off its quay's end (BoatPace's fair-weather pace; the ship's as measured sailing in on the fair wind, ShipInTheFairWind, C71: 3.0 m/s where BoatPace says 4.8) on its open-water way in (CityApproach.Fair), heading at the quay, the sail set, with a fair wind on the quarter for Castaway.FairWindFor (C71, the user: "teleport sets a fair wind"), the world's own weather after it. One city at a time (the great cities lie 30 km apart and more, WorldSites.CitiesApartKm; an island is raised within Reach.BuildWithin). Off (or with -no-cities, the generated islands without their cities, for a measure before and after), it does nothing: a run a tool drives ignores the kept switch (MadeIslandsSwitch), so the scripted run, the bench and the views never lay a city.
 public class CitiesInWorld : MonoBehaviour
 {
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
@@ -67,7 +67,7 @@ public class CitiesInWorld : MonoBehaviour
     static readonly int HourId = Shader.PropertyToID("_Hour"), DuskId = Shader.PropertyToID("_Dusk");
     public const float SkylineLetGoPast = CitySkyline.From + 2000f;
 
-    public static float LitAt(float hour) => CityLamps.LitBy(hour);
+    public static CityNight NightOf(CityTheme theme) => theme != null && CityFaces.Nights != null ? CityFaces.Nights.Of(theme) : CityNights.Unlit;
 
     public string SkylineSaid { get; private set; } = "";
     public int Skylines { get; private set; }
@@ -80,6 +80,7 @@ public class CitiesInWorld : MonoBehaviour
     double skylineFrom;
     float nextSkylineLook;
     Material farLightsMaterial;
+    CityNight skylineNight = CityNights.Unlit;
 
     void Skyline()
     {
@@ -111,7 +112,8 @@ public class CitiesInWorld : MonoBehaviour
         skylineOf = plan.name;
         skylineFrom = GameClock.WorkerSeconds;
         float sea = theSea.Level;
-        skylineMaking = System.Threading.Tasks.Task.Run(() => CitySkyline.Of(plan, p => shape.Height(p), sea, !CityWindowsShown.Off));
+        var night = skylineNight = NightOf(plan.theme);
+        skylineMaking = System.Threading.Tasks.Task.Run(() => CitySkyline.Of(plan, p => shape.Height(p), sea, !CityWindowsShown.Off, night));
     }
 
     void Hand(CitySkyline s)
@@ -191,11 +193,11 @@ public class CitiesInWorld : MonoBehaviour
     {
         using var cost = Cost.Of("CitiesInWorld.Update");
         if (Laid != null) DrawnAsItsIsland(Islands.Instance);
-        FarShapes.LightsLit = LitAt(CityFaces.Hour);
+        FarShapes.LightsLit = skylineNight.LitBy(CityFaces.Hour, CityLamps.ComesOnOver);
         if (farLightsMaterial != null)
         {
             farLightsMaterial.SetFloat(HourId, CityFaces.Hour);
-            farLightsMaterial.SetFloat(DuskId, CityWindows.DuskFrom);
+            farLightsMaterial.SetFloat(DuskId, skylineNight.litFrom);
         }
         Skyline();
         if (!GameClock.Reached(nextLook)) return;
