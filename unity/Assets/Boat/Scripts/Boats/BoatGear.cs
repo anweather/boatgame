@@ -303,12 +303,7 @@ public sealed class BoatGear
         stone.transform.SetParent(look, false);
         stone.transform.localPosition = anchorRest;
         stone.transform.localScale = new Vector3(0.42f, 0.3f, 0.34f);
-        if (BuildingKit.Of(KitLook.Stone) is { } kitStone) stone.GetComponent<MeshRenderer>().sharedMaterial = kitStone;
-        else
-        {
-            stone.GetComponent<MeshRenderer>().sharedMaterial = trim;
-            stone.GetComponent<MeshRenderer>().material.color = new Color(0.36f, 0.35f, 0.33f);
-        }
+        stone.GetComponent<MeshRenderer>().sharedMaterial = BuildingKit.Of(KitLook.Stone) is { } kitStone ? kitStone : trim;
         anchorStone = stone.transform;
         var anchorRope = new GameObject("Anchor line");
         anchorRope.transform.SetParent(look, false);

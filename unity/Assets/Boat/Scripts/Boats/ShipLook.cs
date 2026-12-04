@@ -145,10 +145,10 @@ public class ShipLook : MonoBehaviour
             return m;
         }
         var looks = new Material[PeopleShapes.Parts];
-        looks[PeopleShapes.Skin] = Tinted(skin, new Color(0.55f, 0.38f, 0.26f));
+        looks[PeopleShapes.Skin] = Tinted(skin, Swatches.Of(Substance.Skin).colour);
         looks[PeopleShapes.Cloth] = cloth;
         looks[PeopleShapes.Dark] = Tinted(skin, new Color(0.09f, 0.08f, 0.075f));
-        looks[PeopleShapes.Bone] = Tinted(skin, new Color(0.86f, 0.84f, 0.76f));
+        looks[PeopleShapes.Bone] = Tinted(skin, Swatches.Of(Substance.Bone).colour);
         return looks;
     }
 

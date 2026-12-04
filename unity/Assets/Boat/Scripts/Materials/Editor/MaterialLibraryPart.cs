@@ -1,4 +1,4 @@
-// The material library's scene part (M02, R02): the building kit's looks, the materials every built thing is made from, each from its swatch (KitPalette.SwatchOf) and painted by its recipe (Paint), laid before the building kit, the village, the boats and the city, which take it (scene "materials").
+// The material library's scene part (M02, R02): the building kit's looks, the materials every built thing is made from, each from its swatch (KitPalette.SwatchOf: its colour, gloss and whether both faces are drawn; the sail its own swatch on the sail's shader, no longer the cloth's colour copied, M03) and painted by its recipe (Paint), laid before the building kit, the village, the boats and the city, which take it (scene "materials").
 using UnityEngine;
 using static SceneKit;
 
@@ -19,13 +19,12 @@ public class MaterialLibraryPart : ScenePart
         library.looks[(int)KitLook.Thatch] = Look(KitLook.Thatch, "Thatch", Tex(Paint.Bark()));
         library.looks[(int)KitLook.Mat] = Look(KitLook.Mat, "Reed wall", Tex(Paint.Cloth()));
         library.looks[(int)KitLook.Stone] = Look(KitLook.Stone, "Hearth stone");
-        var cloth = library.looks[(int)KitLook.Cloth] = Look(KitLook.Cloth, "Kit cloth", Tex(Paint.Cloth()));
-        cloth.SetFloat("_Cull", 0f);
+        var cloth = Tex(Paint.Cloth());
+        library.looks[(int)KitLook.Cloth] = Look(KitLook.Cloth, "Kit cloth", cloth);
         library.looks[(int)KitLook.Sealed] = Look(KitLook.Sealed, "Sealed wood", grain);
         library.looks[(int)KitLook.Tarred] = Look(KitLook.Tarred, "Tarred planks", Tex(Paint.HullPlanks()));
         library.looks[(int)KitLook.Opening] = Look(KitLook.Opening, "Doorway");
-        var sail = library.looks[(int)KitLook.Sail] = Mat("Kit sail", Shader.Find("Boat/Sail"), cloth.GetColor("_BaseColor"), smoothness: 0.05f, texture: cloth.GetTexture("_BaseMap") as Texture2D);
-        sail.SetFloat("_Cull", 0f);
+        library.looks[(int)KitLook.Sail] = Look(KitLook.Sail, "Kit sail", cloth, Shader.Find("Boat/Sail"));
         library.looks[(int)KitLook.Resin] = Look(KitLook.Resin, "Kit resin");
         library.looks[(int)KitLook.Flax] = Look(KitLook.Flax, "Kit flax");
         library.looks[(int)KitLook.Shell] = Look(KitLook.Shell, "Kit shell");
@@ -33,9 +32,11 @@ public class MaterialLibraryPart : ScenePart
         scene.Put("materials", library);
     }
 
-    static Material Look(KitLook look, string name, Texture2D texture = null)
+    static Material Look(KitLook look, string name, Texture2D texture = null, Shader shader = null)
     {
         var swatch = KitPalette.SwatchOf(look);
-        return Mat(name, Kit(), swatch.colour, smoothness: swatch.gloss, texture: texture);
+        var m = Mat(name, shader != null ? shader : Kit(), swatch.colour, smoothness: swatch.gloss, texture: texture);
+        if (swatch.twoSided) m.SetFloat("_Cull", 0f);
+        return m;
     }
 }

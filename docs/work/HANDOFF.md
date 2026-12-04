@@ -35,8 +35,10 @@
 - **The material library, Unity half** (M02, round 2): `MaterialLibrary` makes the kit's materials (its scene part
   `MaterialLibraryPart` lays them from each look's swatch, the themed and wet ones made once in play) and fills its face,
   `MaterialFaces` (`IMaterials`: `For(look, theme, wet)`, `Made`), which `BuildingKit.For` and `Of` ask; the scene parts take
-  the looks from the library ("materials"). `Kit.shader` and `KitPatches.hlsl` moved into `Scripts/Materials/Shaders/`. Round 3
-  (the exact copies folded) is next.
+  the looks from the library ("materials"). `Kit.shader` and `KitPatches.hlsl` moved into `Scripts/Materials/Shaders/`.
+- **The material library, exact copies folded** (M03, round 3): the palm's leaf, the city's doors, the anchor's stone, the
+  sail, people's skin and bone (`Substance.Skin`, `Bone`) and the stand-ins' means (`StandInLooks`) read the library; the
+  city's look and scene reference it. Round 4 (the cities on the library) is next.
 - **What to take next:** `node tools/work/backlog.mjs next`; the PC's builders `take pc` (or `pc2`). The Mac is paused by
   the user.
 

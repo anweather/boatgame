@@ -1,4 +1,4 @@
-// The islands' scene part (R02): the ground coloured by what it is (sand, grass, rock, reef), the grass, and the palms behind the beaches.
+// The islands' scene part (R02): the ground coloured by what it is (sand, grass, rock, reef), the grass, and the palms behind the beaches, their leaves the material library's leaf.
 using UnityEngine;
 using static SceneKit;
 
@@ -18,7 +18,8 @@ public class IslandsPart : ScenePart
         bed.grass.SetColor("_Dry", new Color(0.52f, 0.5f, 0.27f));
         bed.grass.SetColor("_Earth", new Color(0.43f, 0.34f, 0.23f));
         bed.palmTrunk = Mat("Palm trunk", Palm(), new Color(0.47f, 0.4f, 0.31f), smoothness: 0.05f, texture: Tex(PalmPaint.Bark(), clampUp: true));
-        bed.palmLeaf = Mat("Palm leaf", Lit(), new Color(0.2f, 0.38f, 0.13f), smoothness: 0.25f);
+        var leaf = Swatches.Of(Substance.Leaf);
+        bed.palmLeaf = Mat("Palm leaf", Lit(), leaf.colour, smoothness: leaf.gloss);
         bed.palmLeaf.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Back);
         bed.palmFrond = Mat("Palm frond", Palm(), Color.white, smoothness: 0.25f, texture: Tex(PalmPaint.Frond()));
         bed.palmFrond.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Back);

@@ -355,7 +355,7 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
 - Seen (Mac, Editor): the bone city's rib house's four variations (2,448 triangles), its kelp stall, oil lamp, bone
   bollard and jaw gate, each its recipe's shape. The kelp read near black: its colour (0.36, 0.32, 0.16) times the
   kit's thatch paint's bark texture; since, a look's material colour is its entry's colour divided by its paint texture's
-  mean in linear light (`KitDrawn.Under`, `MeanOf`), so what is drawn averages the guide's colour and keeps the
+  mean in linear light (`KitDrawn.Under`, the material library's `StandInLooks.MeanOf`), so what is drawn averages the guide's colour and keeps the
   texture's grain: the rib house's roof and the kelp stall's awning kelp brown (`unity/Builds/pictures/C45/kelp-sheet.png`).
 
 ## On the ground, fronted (C51)

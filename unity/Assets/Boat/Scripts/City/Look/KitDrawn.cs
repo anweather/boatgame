@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Building kit recipes drawn (C45, for C44 too): a KitMesh (one or many recipes added, each placed and turned) made into a child under the parent a skin, one mesh a look in the kit's paint for it (KitPaints, the scene's copy of the kit's looks, by KitMesh.PaintOf) coloured so it averages the look's own colour (KitMesh.ColourOf) over the paint's texture (its colour divided by the texture's mean, in linear light: the kit's bark under the bone city's kelp drew it near black), one material a look kept for every caller; a look drawn indoors (C66) in its own colour, its renderer carrying its shade in its rendering layers (IndoorLayer) for the kit's shader to light it as its room is (KitIndoors.hlsl), the indoor globals' reaches set with the first material; solid gives each skin a mesh collider (static), else none; Paletted (F47, a city's plain and block levels) a KitMesh as one mesh in one material, each look's corners pointing at its colour (KitMesh.ColourOf) in a palette texture a texel a look (the kit's stone with no maps, PaletteSize looks), so a tile at distance is one draw, its colours the averages the near looks are drawn to; Post a round post from a foot to a top in a paint (T114: the city's piers, bollards and sign posts, in place of the game's kit's).
+// Building kit recipes drawn (C45, for C44 too): a KitMesh (one or many recipes added, each placed and turned) made into a child under the parent a skin, one mesh a look in the kit's paint for it (KitPaints, the scene's copy of the kit's looks, by KitMesh.PaintOf) coloured so it averages the look's own colour (KitMesh.ColourOf) over the paint's texture (its colour divided by the texture's mean, in linear light, measured by the material library's StandInLooks: the kit's bark under the bone city's kelp drew it near black), one material a look kept for every caller; a look drawn indoors (C66) in its own colour, its renderer carrying its shade in its rendering layers (IndoorLayer) for the kit's shader to light it as its room is (KitIndoors.hlsl), the indoor globals' reaches set with the first material; solid gives each skin a mesh collider (static), else none; Paletted (F47, a city's plain and block levels) a KitMesh as one mesh in one material, each look's corners pointing at its colour (KitMesh.ColourOf) in a palette texture a texel a look (the kit's stone with no maps, StandInLooks.Paletted, PaletteSize looks), so a tile at distance is one draw, its colours the averages the near looks are drawn to; Post a round post from a foot to a top in a paint (T114: the city's piers, bollards and sign posts, in place of the game's kit's).
 public static class KitDrawn
 {
     static readonly Dictionary<string, Material> materials = new();
@@ -38,8 +38,6 @@ public static class KitDrawn
         return drawn;
     }
 
-    static readonly Dictionary<Texture, Color> means = new();
-
     public const uint IndoorNear = 1u << 8, IndoorFar = 1u << 9, IndoorFarthest = 1u << 10, UnlitByLamps = 1u << 1;
     public const float DeepestSky = 0.025f, DoorReach = 1.4f, FireReach = 0.85f, LampReach = 0.75f, DoorLight = 1.8f, GlowReach = 4.5f, GlowShare = 0.6f, GlowMost = 1f;
 
@@ -61,29 +59,7 @@ public static class KitDrawn
         return under.gamma;
     }
 
-    public static Color MeanOf(Texture tex)
-    {
-        if (tex == null) return Color.white;
-        if (means.TryGetValue(tex, out var known)) return known;
-        const int Side = 32;
-        var rt = RenderTexture.GetTemporary(Side, Side, 0, RenderTextureFormat.ARGBFloat, RenderTextureReadWrite.Linear);
-        var before = RenderTexture.active;
-        Graphics.Blit(tex, rt);
-        RenderTexture.active = rt;
-        var read = new Texture2D(Side, Side, TextureFormat.RGBAFloat, false, true);
-        read.ReadPixels(new Rect(0, 0, Side, Side), 0, 0);
-        read.Apply();
-        RenderTexture.active = before;
-        RenderTexture.ReleaseTemporary(rt);
-        var sum = Color.clear;
-        foreach (var c in read.GetPixels()) sum += c;
-        Object.Destroy(read);
-        var mean = sum / (Side * Side);
-        means[tex] = mean;
-        return mean;
-    }
-
-    public const int PaletteSize = 256;
+    public const int PaletteSize = 256, MeanSide = 32;
     static Texture2D palette;
     static Material paletted;
     static readonly Dictionary<string, int> inPalette = new();
@@ -96,13 +72,7 @@ public static class KitDrawn
         palette = new Texture2D(PaletteSize, 1, TextureFormat.RGBA32, false) { name = "The kit's looks' colours", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
         palette.SetPixels(new Color[PaletteSize]);
         inPalette.Clear();
-        paletted = new Material(from) { name = from.name + " (the looks' colours)" };
-        foreach (var map in new[] { "_BumpMap", "_ParallaxMap", "_OcclusionMap", "_DetailAlbedoMap", "_DetailNormalMap", "_MetallicGlossMap", "_SpecGlossMap" })
-            if (paletted.HasProperty(map)) paletted.SetTexture(map, null);
-        foreach (var word in new[] { "_NORMALMAP", "_PARALLAXMAP", "_OCCLUSIONMAP", "_DETAIL_MULX2", "_DETAIL_SCALED", "_METALLICSPECGLOSSMAP" })
-            paletted.DisableKeyword(word);
-        paletted.SetTexture("_BaseMap", palette);
-        paletted.SetColor("_BaseColor", Color.white);
+        paletted = StandInLooks.Paletted(from, palette, from.name + " (the looks' colours)");
         return paletted;
     }
 
@@ -175,7 +145,7 @@ public static class KitDrawn
         if (from == null) return null;
         if (materials.Count == 0) Indoors();
         var mat = new Material(from) { name = from.name + " (" + look + ")" };
-        mat.SetColor("_BaseColor", Under(KitMesh.ColourOf(KitMesh.Outdoors(look)), MeanOf(from.GetTexture("_BaseMap"))));
+        mat.SetColor("_BaseColor", Under(KitMesh.ColourOf(KitMesh.Outdoors(look)), StandInLooks.MeanOf(from.GetTexture("_BaseMap"), MeanSide)));
         materials[look] = mat;
         return mat;
     }
