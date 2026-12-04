@@ -2446,11 +2446,13 @@ public static class CityLayouts
         foreach (var p in plan.plots.ToArray())
         {
             if (p.type.floating || Fronts(plan, p) || p == plan.great || p == plan.shipyard) continue;
+            int at = plan.plots.IndexOf(p);
             w.Unplace(p);
             var put = w.PlaceNear(p.type, p.at, null, MoveMost, q => Fronts(plan, q));
             if (put == null)
             {
-                w.PutBack(p);
+                w.MarkPlot(p);
+                plan.plots.Insert(at, p);
                 continue;
             }
             put.zone = p.zone;
