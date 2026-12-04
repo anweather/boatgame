@@ -113,7 +113,7 @@ public class CityKindsTests
         Assert.AreEqual((3f, true, true, false), (bone.terrace, bone.wellShrine, bone.gateYards, bone.innFire));
         Assert.AreSame(CityWalls.Bone, bone.wall);
         Assert.AreSame(CityWalls.Chalk, CityPlanRules.Of(CityLayout.StreetAndPlots).wall);
-        Assert.AreEqual(new[] { 0f, 4.5f, 0f, 3f, 0f, 0f, 0f, 6f, 0f }, shapes.Select(s => CityPlanRules.Of(s).terrace).ToArray());
+        Assert.AreEqual(new[] { 10f, 4.5f, 0f, 3f, 0f, 0f, 0f, 6f, 0f }, shapes.Select(s => CityPlanRules.Of(s).terrace).ToArray());
         Assert.AreEqual(new[] { "chalk", "stilt", "cliff" }, CityKinds.All.Where(k => CityPlanRules.Of(CityKinds.Plan(k).Value).innFire).Select(k => k.id).ToArray());
         var town = CityPlanRules.ForTown(bone);
         Assert.AreEqual((3f, false, false, false, true), (town.terrace, town.wellShrine, town.gateYards, town.innFire, town.wall == null), "a town after a city keeps none of its places or wall");
