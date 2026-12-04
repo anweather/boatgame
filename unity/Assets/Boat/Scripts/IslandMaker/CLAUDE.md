@@ -740,15 +740,17 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   square) is set down to it on a plot bed (`OverItsDoor`, `plan.doorsSetDown`), and one whose street stands more than that
   over its floor has its floor raised to it (`plan.doorsRaised`; play carries it down to the ground). A square is laid no
   wider than keeps its ground within `squareRise` (2 m) (`CitySquares.Fitted`, `Spread`, down to its roads' ask), and
-  `StreetBeds.Lay` levels it at its `top` (`CitySquares.Level`, the middle of the most of its ground that lies within
-  `squareRise` of one height; `StreetBeds.Level`,
-  `Stepped`): over its disc the ground within `squareRise` of the top is cut or filled to it and the rest stepped
-  `squareStep` (0.5 m) a step, banked beyond its edge at `Bank`, no street's bank nor plot bed cutting into it, its top never under the shore's line (`CityShore.Line`) and no ground over the line stepped under it; a street
-  ending on its edge keeps its own height and is not cut back to a terrace stair there (`AtTheTerraceEdge`). The homes
+  `StreetBeds.Lay` levels it at its `top` (`StreetBeds.Top`: of the heights of the streets ending on its edge and of
+  `CitySquares.Level`, the middle of the most of its ground within `squareRise` of one height, the one most ends lie within
+  `MeetMost` of, then most ground within `squareRise` of; never under the shore's line, `CityShore.Line`;
+  `StreetBeds.Level`, `Stepped`): over its disc the ground within `squareRise` of the top is cut or filled to it and the
+  rest stepped `squareStep` (0.5 m) a step (no ground over the line stepped under it), banked beyond its edge at `Bank`,
+  no plot bed cutting into it, only a lower street's bank; `Meet` brings a street ending on its edge within `MeetMost` to
+  its top as to another street's, and `AtTheTerraceEdge` cuts no street back to a stair at a square's edge. The homes
   `Trade` takes are made up by `PoorAgain`'s poor houses as well. Tonos: 239 households in 220 homes (19 of two),
   82 flint houses of two floors and 78 of three, 60 lean-to cottages; all 18 plots on its squares' edges workshops (20 in
   all); every home's front 0.5 to 1.7 m off its street, its floor -0.28 to 0.50 m off it at its door (27 housed again
-  off the line, 129 set down, 34 raised); 8 of its 20 squares level whole, the rest stepped; the island's own main street
+  off the line, 129 set down, 34 raised); 6 of its 20 squares level whole, the rest 6% (Sanek Stone) to 90% level and stepped or banked over the rest; the island's own main street
   still cuts its own way through Towa Stone and Pegok Stone (C115). Tests `CityCorridorsTests` (long). Pictures
   `docs/design/studies/chalk-city/` (C114).
 - **Streets level across, set into the hill (C85, the user at Mawas: "the roads don't lay out sideways on the hills ...

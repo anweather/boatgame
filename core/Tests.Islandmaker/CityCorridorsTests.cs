@@ -81,7 +81,7 @@ public class CityCorridorsTests
         foreach (var a in squares)
         {
             Assert.IsFalse(float.IsNegativeInfinity(a.top), $"{a.name} has no top");
-            int all = 0, level = 0;
+            int all = 0, level = 0, stepped = 0, banked = 0;
             for (float z = -a.radius; z <= a.radius; z += Every)
                 for (float x = -a.radius; x <= a.radius; x += Every)
                 {
@@ -91,12 +91,28 @@ public class CityCorridorsTests
                     all++;
                     float off = h - a.top, onStep = Mathf.Abs(off - Mathf.Round(off / plan.Rules.squareStep) * plan.Rules.squareStep);
                     if (Mathf.Abs(off) <= LevelWithin) level++;
-                    else Assert.IsTrue(Mathf.Abs(off) > plan.Rules.squareRise && onStep <= LevelWithin, $"{a.name}: {h:0.00} m at {q - a.at}, its top {a.top:0.00} m, neither level with it nor on a step");
+                    else if (Mathf.Abs(off) > plan.Rules.squareRise && onStep <= LevelWithin) stepped++;
+                    else
+                    {
+                        Assert.IsTrue(Banked(plan, q, h), $"{a.name}: {h:0.00} m at {q - a.at}, its top {a.top:0.00} m, neither level with it, nor on a step, nor on a lower street's bank");
+                        banked++;
+                    }
                 }
             if (level == all) whole++;
-            TestContext.Out?.WriteLine($"{a.name}: {a.radius:0.0} m round, its top {a.top:0.0} m, {level} of {all} square metres level{(level == all ? "" : $", the rest stepped {plan.Rules.squareStep:0.0} m a step")}");
+            TestContext.Out?.WriteLine($"{a.name}: {a.radius:0.0} m round, its top {a.top:0.0} m, {level} of {all} square metres level, {stepped} stepped {plan.Rules.squareStep:0.0} m a step, {banked} banked down to a lower street");
         }
         TestContext.Out?.WriteLine($"{plan.name}: {whole} of {squares.Count} squares level whole");
+    }
+
+    static bool Banked(CityPlan plan, Vector2 q, float h)
+    {
+        foreach (var s in plan.streets)
+        {
+            if (!s.way.Near(q)) continue;
+            float off = s.way.Nearest(q, out float y) - s.way.halfWidth - StreetBeds.Shoulder;
+            if (h <= y + Mathf.Max(0f, off) * StreetBeds.Bank + LevelWithin) return true;
+        }
+        return false;
     }
 
     [Test]

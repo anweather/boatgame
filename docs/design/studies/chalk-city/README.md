@@ -278,11 +278,16 @@ unchanged to the byte (`city 13 bone`, `city 15 bone`, `city 1 bone`, the cost l
   housed again on the line, 129 set down to their street on a plot bed, 34 raised to it (play carries a floor down to
   the ground). The lanes stay 2.4 m.
 - **Levelled squares:** a square is no wider than keeps its ground within 2 m (Tari Stone 12 to 8 m, Sano 18 to 16 m and
-  others; down to what its roads ask, so Towa and Pewalith stay 24 m), and its ground is one level surface at its top (the height most of it lies within 2 m of),
-  stepped 0.5 m a step where it stood farther off, no street's bank or plot bed cutting into it, never under the shore's
-  line: 8 of the 20 squares level whole, every other square level over 31% (Famegol Stone)
-  to 98% (Sulith Stone) of its ground and stepped over the rest. **Not yet:** the island's main street from the landing still
-  cuts its own way through Towa Stone and Pegok Stone (C115).
+  others; down to what its roads ask, so Towa and Pewalith stay 24 m). Its ground is one level surface at its top (the
+  height of the streets ending on its edge that most of the others lie within 3 m of, else the height most of its ground
+  lies within 2 m of; never under the shore's line), cut and filled level where the ground stood within 2 m of it,
+  stepped 0.5 m a step where it stood farther off, and banked down only where a street lower than it comes in; the
+  streets ending on it within 3 m of its top are brought to it, and no street ending on it is cut back to a terrace
+  stair. 6 of the 20 squares are level whole (Karun, Kelirith, Sulith, Torumul, Tose and Zeliwar Stones; Pegok Stone lies
+  all within the island's main street's reach); the rest are level over 6% (Sanek Stone, astride a terrace's bank) to
+  90% (Tamehor Stone) of their ground and
+  stepped or banked over the rest (`CityCorridorsTests` prints each). **Not yet:** the island's main street from the
+  landing still runs through Towa Stone and Pegok Stone (C115).
 
 - **Checked (a 4-core cloud machine with .NET 8, no Unity):** bone's plans byte for byte; the island maker's whole long
   set; the core's whole plain set and the tools' tests; the lint (the report on the branch's last commit gives the
