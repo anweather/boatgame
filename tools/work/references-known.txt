@@ -102,7 +102,6 @@ Boat.NetRuns Boat.MadeIslands
 Boat.NetRuns Boat.Save
 Boat.Parts Boat.CityFaces
 Boat.Parts Boat.Games
-Boat.Parts Boat.IslandMaker
 Boat.Parts Boat.Patches
 Boat.Parts Boat.Save
 Boat.Patches.Tests Boat.TestKit
