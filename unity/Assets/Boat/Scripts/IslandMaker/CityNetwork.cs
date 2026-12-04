@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A city plan's streets as one network a person walks (C35): a point every few metres along each street and bridge, two streets joined where they meet (within their half widths and CityLayouts.JoinWithin), every street that reaches the market joined across it; the island's own paths count where they come within the city's reach (ReachShare of its radius), and those wholly beyond are the island's other sites' paths, not the city's. Its pieces (the market's first), how far each other piece lies from it, the walk by the streets from a point within a bound, and the walk between two doors beside the straight line between them.
+// A city plan's streets as one network a person walks (C35): a point every few metres along each street and bridge, two streets joined where they meet (within their half widths and CityLayouts.JoinWithin), every street that reaches the market or a square (CitySquares) joined across it; the island's own paths count where they come within the city's reach (ReachShare of its radius), and those wholly beyond are the island's other sites' paths, not the city's. Its pieces (the market's first), how far each other piece lies from it, the walk by the streets from a point within a bound, and the walk between two doors beside the straight line between them.
 public sealed class CityNetwork
 {
     public const float Every = 2f, LeastApart = 30f, ReachShare = 1.5f, OwnShare = 1.05f;
@@ -30,6 +30,9 @@ public sealed class CityNetwork
     {
         this.plan = plan;
         market = Add(plan.market, null);
+        var squares = new List<(int node, Vector2 at, float radius)>();
+        foreach (var a in plan.areas)
+            if (CitySquares.IsSquare(a)) squares.Add((Add(a.at, null), a.at, a.radius));
         foreach (var s in plan.streets)
         {
             if (!Belongs(plan, s)) continue;
@@ -49,13 +52,13 @@ public sealed class CityNetwork
             }
             for (int k = first + 1; k < nodes.Count; k++) Link(k - 1, k);
         }
-        for (int k = 1; k < nodes.Count; k++)
+        for (int k = 1 + squares.Count; k < nodes.Count; k++)
         {
             var key = Key(nodes[k]);
             if (!cells.TryGetValue(key, out var l)) cells[key] = l = new List<int>();
             l.Add(k);
         }
-        for (int k = 1; k < nodes.Count; k++)
+        for (int k = 1 + squares.Count; k < nodes.Count; k++)
         {
             var (ci, cj) = Key(nodes[k]);
             var s = streetOf[k];
@@ -70,6 +73,8 @@ public sealed class CityNetwork
                     }
                 }
             if ((nodes[k] - plan.market).magnitude <= plan.marketRadius + s.way.halfWidth + CityLayouts.JoinWithin) Link(k, market);
+            foreach (var (node, at, radius) in squares)
+                if ((nodes[k] - at).magnitude <= radius + s.way.halfWidth + CityLayouts.JoinWithin) Link(k, node);
         }
         Pieces();
     }
@@ -129,7 +134,7 @@ public sealed class CityNetwork
         var found = new List<int>();
         var seen = new HashSet<int>();
         for (int k = 1; k < nodes.Count; k++)
-            if (!Joined(k) && seen.Add(piece[k]) && (all || Counted(piece[k]))) found.Add(piece[k]);
+            if (streetOf[k] != null && !Joined(k) && seen.Add(piece[k]) && (all || Counted(piece[k]))) found.Add(piece[k]);
         return found;
     }
 
@@ -161,7 +166,7 @@ public sealed class CityNetwork
     {
         var found = new List<CityStreet>();
         for (int k = 1; k < nodes.Count; k++)
-            if (piece[k] == which && !found.Contains(streetOf[k])) found.Add(streetOf[k]);
+            if (piece[k] == which && streetOf[k] != null && !found.Contains(streetOf[k])) found.Add(streetOf[k]);
         return found;
     }
 

@@ -375,6 +375,15 @@ and the sailing word follows once in brackets.
   the wall. Main roads meet only at a place or the market, never forking under about 60 degrees. Not a **small square**
   (a disc where streets of any rank meet, with no use).
 
+**Sarsen square** (where a chalk city's streets meet)
+: Where three or more arms of a city's streets meet off the market, in a city whose plan rules ask for squares (C112,
+  `CitySquares`, `CityPlanRules.squareArms`; chalk's, the user: "as European city maps do"): a named open place, a
+  `CityArea` of kind `place` with the use `sarsen` ("Towa Stone"), sized by its arms (3 m of radius an arm, at least as
+  wide as its roads ask, never as great as the market), a tall rough standing **sarsen** at its middle, read from afar.
+  Every street that runs into it, or into the market, ends on its edge and never through it; its frontage is shops and
+  works where the city has them to give. Not a **place** (where only main roads meet, with a well, stalls, a yard or a
+  shrine), nor a **small square** (a disc of street surface with no use).
+
 **Street bed** (a city street's)
 : The ground under a great city's street cut level across its width at its line's height, with a bank up into the
   hill on its high side (C85, `StreetBeds`, the user: "the road should run on flat ground when they're running

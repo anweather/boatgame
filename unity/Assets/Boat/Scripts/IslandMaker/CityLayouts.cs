@@ -160,6 +160,7 @@ public static class CityLayouts
         if (System.Environment.GetEnvironmentVariable("DBG") != null) foreach (var st in plan.streets) if (st.rank == RoadRank.Major) System.Console.WriteLine($"DBG ensured #{plan.streets.IndexOf(st)} {End(st, true) - plan.market} -> {End(st, false) - plan.market} {(w.joining.Contains(st) ? "joining" : "")}");
         CityMajors.Apart(w);
         plan.unforked += CityPlaces.Unfork(w, (from, to) => Spur(w, from, to));
+        CitySquares.Reserve(w);
         Houses(w);
         Rank(w);
         Shops(w);
@@ -175,8 +176,10 @@ public static class CityLayouts
         DeadEndsHeld(w);
         CityPlaces.Lay(w, plan.places);
         CityPlaces.Hallow(plan);
+        plan.squares = CitySquares.Lay(w);
         foreach (var street in plan.streets.ToArray()) FormsAgain(w, plan.theme.Of(BuildingRole.House), street, "the places and the joins");
         HousedAgain(w);
+        CitySquares.Front(w);
         plan.quayLandings.Clear();
         QuayLandings(w);
         Quarters(w);
@@ -191,6 +194,7 @@ public static class CityLayouts
         plan.offTheWall = OffTheWall(w);
         plan.places.gates = CityPlaces.GateYards(w);
         GateSigns(w);
+        Squared(w);
         Furnish(w);
         OffCliffsAtTheEnd(w);
         CityJoins.Unhook(w);
@@ -198,6 +202,7 @@ public static class CityLayouts
         if (Fronting(w, FrontingTries) > 0) NameAll(w);
         plan.offTheStreets += HousedElsewhere(w, p => !Fronts(plan, p), "no street", q => Fronts(plan, q));
         MovedToAStreet(w);
+        Squared(w);
         StreetBeds.Lay(shape, plan);
         OnTheBeds(w);
         StairsOnTheGroundAsLaid(w);
@@ -301,6 +306,21 @@ public static class CityLayouts
         }
         PoorAgain(w);
         return taken;
+    }
+
+    static void Squared(CityWork w)
+    {
+        var plan = w.plan;
+        if (!plan.Rules.Squares) return;
+        plan.squaresCut += CitySquares.Cut(w);
+        for (int pass = 0; pass < CitySquares.MostPasses; pass++)
+        {
+            int laid = CitySquares.Lay(w);
+            if (laid == 0) break;
+            plan.squares += laid;
+            plan.squaresCut += CitySquares.Cut(w);
+            HousedAgain(w);
+        }
     }
 
     static void HousedAgain(CityWork w)
@@ -1201,9 +1221,16 @@ public static class CityLayouts
                 if (b.way.Nearest(new Vector2(p.x, p.z), out _) <= a.way.halfWidth + b.way.halfWidth + JoinWithin) return true;
             return false;
         }
+        var squares = plan.areas.FindAll(CitySquares.IsSquare);
+        bool AtSquare(CityStreet a, CityStreet b)
+        {
+            foreach (var q in squares)
+                if (a.way.Nearest(q.at, out _) <= q.radius + a.way.halfWidth + JoinWithin && b.way.Nearest(q.at, out _) <= q.radius + b.way.halfWidth + JoinWithin) return true;
+            return false;
+        }
         for (int a = 0; a < majors.Count; a++)
             for (int b = a + 1; b < majors.Count; b++)
-                if ((AtMarket(majors[a]) && AtMarket(majors[b])) || Touch(majors[a], majors[b])) group[Root(a)] = Root(b);
+                if ((AtMarket(majors[a]) && AtMarket(majors[b])) || Touch(majors[a], majors[b]) || AtSquare(majors[a], majors[b])) group[Root(a)] = Root(b);
         var by = new Dictionary<int, List<CityStreet>>();
         for (int k = 0; k < majors.Count; k++)
         {
@@ -1385,6 +1412,7 @@ public static class CityLayouts
     public static bool Joined(CityPlan plan, CityStreet s, Vector2 e)
     {
         if ((e - plan.market).magnitude < plan.marketRadius + JoinWithin + plan.Rules.HalfOf(s.rank)) return true;
+        if (CitySquares.OnADisc(plan, e, JoinWithin + plan.Rules.HalfOf(s.rank))) return true;
         foreach (var o in plan.streets)
         {
             if (o == s) continue;
@@ -2928,7 +2956,12 @@ public static class CityLayouts
             if (CityClear.Stand(plan, at, along, out var stood)) plan.furniture.Add(new CityThing { kind = kind, at = stood, facing = facing });
         }
         void PutBy(string kind, Vector2 at, Vector2 facing) => Put(kind, at, facing, Perp(facing));
-        PutBy("well-head", plan.market, Vector2.up);
+        if (plan.Rules.Squares)
+        {
+            PutBy(CitySquares.Stone, plan.market, Vector2.up);
+            PutBy("well-head", plan.market + IslandShape.Compass(180f / CityPlans.Stalls) * plan.marketRadius * CitySquares.WellOut, Vector2.up);
+        }
+        else PutBy("well-head", plan.market, Vector2.up);
         for (int k = 0; k < CityPlans.Stalls; k++)
         {
             var d = IslandShape.Compass(k * 360f / CityPlans.Stalls);

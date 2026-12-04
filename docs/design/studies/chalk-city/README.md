@@ -177,6 +177,43 @@ glowing a little. A part with nothing to see (the walls' glow, rooms, a door's s
 troughs and the inn's pieces keep their plain shapes in the footing (C61's, which bone draws too). Bone has every part, so
 it is unchanged. Pictures: `unity/Builds/pictures/C109/` on the Mac (not in git).
 
+## Squares where the streets meet, narrow lanes, taller houses (C112)
+
+The user (2026-12-04), on Tonos's market: the roads all collide in the middle, "pretty terrible". Lay it as European
+city maps do: several streets open into one square, shops round its edge, a centrepiece in the middle; chalk taller
+than bone, with narrow lanes between the squares. Built as chalk's plan rules (`CityPlanRules`: `squareArms` 3,
+`squareRank` Minor, `squareArm` 3 m, `laneHalf` 1.2 m, `tallFloors` 3), never a check of the city's kind; every other
+kind's rules ask for none, so bone's plans are unchanged to the byte (`city 13 bone`, `city 15 bone`, `city 1 bone`, the
+cost line aside).
+
+- **Squares:** wherever three or more arms of Tonos's major roads and minor streets meet off the market a **sarsen
+  square** opens (`CitySquares`; the glossary's word): 3 m of radius an arm, at least what its roads ask, at most 24 m, so
+  the market (30 m) stays the greatest. Tonos has SQUARES of them, 8.7 to 24 m round, each named "... Stone" (Pewalith Well,
+  C97's place, is now Pewalith Stone). A meeting the cuts leave is squared too, so on the final plan every meeting of
+  three or more streets is a square.
+- **No street through a square:** every street that ran into a square or into the market ends on its edge (ENDS ends on
+  21 discs); the lanes that ran across the market to its middle stop at its rim. The square joins them as the market
+  does (the network, the major roads' groups, an end's join).
+- **The sarsen:** a tall rough standing stone at the middle of every square and of the market (the market's well-head
+  moved 12 m off the middle), benches facing it in the wide gaps between the streets; drawn magenta (1.4 x 3.6 x 0.9 m)
+  until chalk's round draws it.
+- **Frontage:** a home on a square's edge trades its plot with the nearest workshop off every square: FRONT of the
+  FRONTING plots on the squares' edges are workshops, every workshop Tonos has. The rest stay homes: the plan lays only
+  WORKSHOPS workshops of the 29 it wants, and turning more homes into shops would cost homes (question 1).
+- **Narrow lanes:** 2.4 m (3 m before). **Taller houses:** a flint house whose plot holds the whole house stands three
+  floors; on Tonos every flint house's plot does (HOUSES of HOUSES).
+- **Homes:** HOMES of 239 wanted (FLINT flint houses, 60 lean-to cottages): the squares took houses, the houses were laid
+  again on the open plots and round the squares reserved before the houses were laid.
+
+Pictures (`dotnet run --project core/Islands -c Release -- above 6:chalk --png docs/design/studies/chalk-city <tag> --at 0,0
+--at 76,-30 --at 113,101`, before from `origin/develop`, after from this branch; 120 m across, the sarsens magenta dots):
+
+| Before | After | What it shows |
+|---|---|---|
+| `chalk-seed6-c112-before-at0_0.png` | `chalk-seed6-c112-after-at0_0.png` | the market: lanes ran to its middle; now they end on its rim, its sarsen in the middle |
+| `chalk-seed6-c112-before-at76_-30.png` | `chalk-seed6-c112-after-at76_-30.png` | Towa Stone, where Kerul Street, Haril Street and Logopas Street crossed and joined |
+| `chalk-seed6-c112-before-at113_101.png` | `chalk-seed6-c112-after-at113_101.png` | Pewalith Stone, C97's Pewalith Well |
+
 ## Decisions made
 
 - **Tonos is the working chalk city**, as Mawas was bone's. The game's world stays as it is (question 1).

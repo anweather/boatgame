@@ -190,6 +190,7 @@ public static class KitBuildings
         "inn table" => new Vector3(1.8f, 0.75f, 0.7f),
         "bollard" => new Vector3(0.4f, 0.8f, 0.4f),
         "censer" => new Vector3(0.6f, 1f, 0.6f),
+        CitySquares.Stone => new Vector3(1.4f, 3.6f, 0.9f),
         _ => Vector3.one,
     };
 

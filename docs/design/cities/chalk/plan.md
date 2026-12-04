@@ -23,7 +23,7 @@ short of houses, its plots narrow to 8 m (`chalk.leastFront`) and a second row s
 |---|---|---|---|---|---|
 | major | a cross: the main street from the quay through the market up to the wool hall, and the cross street; a spur to a works | 8 m (12 m before C94) | 1 in 12 | 1,791 m in 8 pieces, steepest 0.08 | 1,505 m in 6 pieces, steepest 0.08 |
 | minor | side streets every 90 m off the majors, and the new side streets laid to fit the houses | 6 m (8 m before C94) | 1 in 8 | 3,389 m in 43 pieces, steepest 0.12 | 2,654 m in 21 pieces, steepest 0.12 |
-| lane | the back lanes behind the plots, the cross lanes between them and the streets, joins at dead ends | 3 m (4 m before C94) | 1 in 5 | 10,252 m in 298 pieces, steepest 0.20 | 12,216 m in 198 pieces, steepest 0.20 |
+| lane | the back lanes behind the plots, the cross lanes between them and the streets, joins at dead ends | 2.4 m (3 m before C112, 4 m before C94) | 1 in 5 | 10,252 m in 298 pieces, steepest 0.20 | 12,216 m in 198 pieces, steepest 0.20 |
 Where the ground is steeper than a rank allows the way climbs as steps. Only the main street from the landing is cut
 into the ground; the rest are laid at the heights of their graded line. Every plot fronts a street within 10 m, lies
 within 260 m of a major road and 600 m of the market; no dead end is over 120 m. Every street is named (C35): its majors Pomu Riwak Street (62 m), Vir
@@ -257,5 +257,13 @@ The user's answers of 2026-11-26 (the table of the nine: `docs/design/studies/ci
 
 ## Squares (C42)
 
+- **Sarsen squares (C112, the user, 2026-12-04):** where three or more of the city's streets meet (its major roads and
+  minor streets; `CityPlanRules`' `squareArms` 3, `squareRank` Minor) a square opens, as on European city maps: its
+  radius 3 m an arm (`squareArm`), at least as wide as its roads ask and at most 24 m (0.8 of the market's 30), so the
+  market stays the greatest. Its streets end on its edge and never cross it, nor the market. A tall rough standing
+  sarsen stands at its middle, and at the market's middle (the market's well-head then 12 m off it); magenta until
+  chalk's round draws it (C109). The plots round its edge are its workshops first: a house there trades its plot with the
+  nearest workshop farther off. Its name is the place's and "Stone" (Towa Stone). Chalk's lanes run narrow between the
+  squares, 2.4 m, and a flint house whose plot holds it whole stands three floors (`tallFloors`).
 - **Squares promised:** 1: the market square where the main street and the cross street meet (the hurdle fold stands in it on market days, furniture.md). The plan lays it as a square (`CityArea` of kind `market`, the market's radius, at the
   market; `CityYard.Squares`), so play paves it as one; before C42 no city's plan laid its market as a square.

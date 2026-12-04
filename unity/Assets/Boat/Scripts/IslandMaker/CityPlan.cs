@@ -156,7 +156,7 @@ public sealed class CityPlan
     public readonly List<string> gave = new(), absent = new();
     public readonly List<CityEdge> waterfront = new();
     public readonly List<List<Vector2>> movedLines = new();
-    public int spurs, unforked, nearestSpurs, offTheWall, suburbs, offTheStreets, knits, rungs, lateRungs, raisedDoors, doorQuays, setDown, offTheBeds;
+    public int squares, squaresCut, spurs, unforked, nearestSpurs, offTheWall, suburbs, offTheStreets, knits, rungs, lateRungs, raisedDoors, doorQuays, setDown, offTheBeds;
     public float dropped, reach = float.NegativeInfinity, moved;
 
     public CityPlanRules Rules => theme.Rules;
@@ -255,6 +255,10 @@ public static class CityPlans
 
     public static int StoreysOf(CityPlot p) => p.households == null || p.households.Length <= 1 ? p.type.floors : System.Math.Max(p.type.floors, (p.households.Length + HouseholdsAStorey - 1) / HouseholdsAStorey);
 
+    public static bool Holds(CityPlot p) => p.width + 0.01f >= p.type.width && p.depth + 0.01f >= p.type.depth;
+
+    public static int StoreysOf(CityPlan plan, CityPlot p) => plan.Rules.tallFloors > 0 && p.type.role == BuildingRole.House && Holds(p) ? System.Math.Max(plan.Rules.tallFloors, StoreysOf(p)) : StoreysOf(p);
+
     public static int Households(CityPlan plan, int seed)
     {
         var homes = plan.plots.FindAll(Home);
@@ -270,7 +274,7 @@ public static class CityPlans
                 p.households[h] = HouseholdOf(seed, household++);
                 p.dwellers += p.households[h];
             }
-            p.storeys = StoreysOf(p);
+            p.storeys = StoreysOf(plan, p);
             people += p.dwellers;
         }
         return people;
