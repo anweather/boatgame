@@ -45,7 +45,7 @@ public class CitySquaresTests
             var held = plan.areas.Find(a => CitySquares.IsSquare(a) && (a.at - m.at).magnitude <= a.radius);
             Assert.IsNotNull(held, $"the meeting of {string.Join(", ", m.arms.Select(a => a.street.name ?? a.street.rank.ToString()))} at {m.at - plan.market} is no square");
         }
-        var streets = CitySquares.Streets(plan).Where(s => !s.island).ToList();
+        var streets = CitySquares.Streets(plan);
         var lines = streets.ConvertAll(CityStreetSurface.Line);
         for (int i = 0; i < lines.Count; i++)
             for (int j = i + 1; j < lines.Count; j++)
@@ -68,7 +68,7 @@ public class CitySquaresTests
         int ending = 0;
         foreach (var s in plan.streets)
         {
-            if (s.kind == CityStreetKind.Bridge || s.island) continue;
+            if (s.kind == CityStreetKind.Bridge || plan.waterfront.Exists(e => e.street == s)) continue;
             var line = CityStreetSurface.Line(s);
             foreach (var (at, r) in discs)
             {
