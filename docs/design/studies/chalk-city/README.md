@@ -144,6 +144,28 @@ and `meets 6:chalk --png docs/design/studies/chalk-city tonos`):
 | `chalk-seed6-tonos-gate.png` | the bank's first gate |
 | `chalk-seed6-1-tonos.png`, `-2-` | the two meetings of main roads on 10 m terraces: the market and Pewalith Well |
 
+## Round 2: a missing part draws nothing (C108)
+
+`KitBuildings.Own(city, part)` gives the city's own part or nothing; before, a kit without one took the first kit's that
+had one, which was always bone's. Bone has every part, so its plan (`city 13 bone`, `city 1 bone`, timings aside) and its
+pictures are unchanged. What chalk drew of bone's, and draws now:
+
+| Part | Before | Now |
+|---|---|---|
+| People's looks (`KitPeople`: skin, clothes, hair) | Tonos's people in bone's kelp | no people drawn (their town, talk and days still run); chalk's clothes come with round 4 |
+| Walls' glow (`KitGlow`) | bone's side-glow heights | none (chalk's buildings have no glow parts) |
+| Rooms (`KitRooms`) | bone's furnisher, which furnished no chalk type | none |
+| Door stuff and door lamp | baleen's sound, bone's oil lamp | no sound, no lamp (chalk has no doorways yet) |
+| Street surface (`KitGround`) | the shared stone and earth, no cobbles | the same: it was never bone's |
+
+What Tonos still lacks of its own kit, so draws nothing of: people's looks, the night's glow, rooms and indoor
+furniture, doorways and door leaves, a door lamp, the street surface (`KitGround`), the market's stalls (its `stall` street piece; its
+well-heads, troughs and the inn's pieces are drawn), place things, play things, and the bank's pieces. The grey houses in C107's picture are not a borrowed part:
+`CityBlocks.FromRecipe` names only bone's types, so of chalk's only the inn, the fishmonger, the workshops and the fish landing are laid from
+their recipes, and every other plot (the flint houses, the lean-to cottages, the market house) is the plan's plain block in
+the city's wall colour, flint's grey, with a straw roof. The market is empty for the same reason (the market house is not
+laid) and because chalk has no stall piece. Both wait for rounds 6 to 10.
+
 ## Decisions made
 
 - **Tonos is the working chalk city**, as Mawas was bone's. The game's world stays as it is (question 1).

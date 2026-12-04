@@ -51,7 +51,9 @@ home ground are the theme's, and the test holds them so.
   C103: the city's fronts, ground, houses, stairs, wall, the hinterland and its four look files), a list that only
   shrinks (`node tools/work/lint.mjs --cityids-known` writes it). The plan's people and the game's doors, rooms, windows
   and people reach the kit only through its face: `KitBuildings.Face(city)` (an `IKit`), `KitBuildings.Own(city, part)`
-  (the city's own part, else the first kit's that has one: today bone's, so every city looks as before), `DoorLamp`,
+  (the city's own part, or nothing: C108, the chalk study's round 2, "a missing part draws nothing, never bone's"; a city
+  with no people's looks draws no people, no glow its walls no glow, no rooms no furnishing, no door stuff no door's
+  sound, no door lamp no lamp; `CityKindsTests.AKitsPartIsItsOwnOrNothingNeverAnotherKits`), `DoorLamp`,
   `DoorStuff`, `PlayThing`.
 - **A yard's offer** is the catalog's join (`CityKinds.Yard`): the plan's `buildsShips` and `breaksShips` choose
   `YardOffers.Builds`, `Mends` or `Breaks`.
