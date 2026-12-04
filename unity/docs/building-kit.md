@@ -29,13 +29,13 @@ makes a material of its own. Glossary: building kit.
 
 ## Its own material (X15, the user: "our own material for built things")
 
-Every look but the sail is drawn with `Boat/Kit` (`Scripts/Land/Shaders/Kit.shader`), URP's Lit copied whole (its properties and
+Every look but the sail is drawn with `Boat/Kit` (`Scripts/Materials/Shaders/Kit.shader`, the material library's since M02), URP's Lit copied whole (its properties and
 passes, the comments taken out) with the forward pass's fragment our own (`KitPatches.hlsl`'s `KitPassFragment`,
 URP's `LitPassFragment` with one call): before the lighting the surface is changed by the patches of the thing it is
 drawn on (`ApplyKitPatches`): darker and glossier where wet, brown where scorched, black where charred, dark with
 an orange glow in the wood's grain where it burns (brightest where the base texture is darkest, the plank gaps), cut
 away where it has burnt through. The patches come as globals (one thing at a time: the ship for now), set only by
-`Land/KitPatches` (`Show`, `Hide`): a 3D render texture in the thing's own frame, a cell each 25 cm (r wet, g scorched
+`Materials/KitPatches` (`Show`, `Hide`, `Holes`; the cells made and sent by the land's `KitPatchCells`): a 3D render texture in the thing's own frame, a cell each 25 cm (r wet, g scorched
 to charred, b burning, a a patch there or 0.5 burnt through; whether a patch is there from its own cell, the rest
 blended between cells), the matrix from the world into its box and the flicker's time on the game clock. Outside the
 box, in an empty cell or with nothing shown it is drawn as Lit draws it: on the Mac (X15) the 24 golden views with the

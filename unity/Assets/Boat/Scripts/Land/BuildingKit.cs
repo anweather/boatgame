@@ -1,16 +1,14 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The building kit (B223; GLOSSARY: building kit; unity/docs/building-kit.md): the one set of materials and parts every built thing in the world is put together from. Its looks (KitLook) are the scene's painted materials, one each, made by the builder; a theme (KitPalette) tints them for an island's people and the tide line darkens them, each kept once (Made). The parts: a post (wet below the tide line), a beam or bearer, a lashing where two pieces cross, a plank, a decking of planks with gaps (DockDeck), a thatched pitch (layered grass with a frayed fringe, ThatchShape, drawn many at a time and stirring in the wind), a woven wall panel, a stone footing, a floor and a carved tub (TubShape). A structure is a recipe of parts, and the kit knows each part it made (IsPart), so a bare shape in a structure is found (tools/measure/land/kit.mjs). The thatch is drawn to RoofsDrawnTo, or, once the village's stand-ins band it (BandRoofs, F50), whole and plain (ThatchShape.Plain) as far as each one's dither band keeps it.
+// The building kit (B223; GLOSSARY: building kit; unity/docs/building-kit.md): the one set of materials and parts every built thing in the world is put together from. Its looks (KitLook) are the material library's, asked of its face (MaterialFaces, M02): the scene's painted materials, one each, and each tinted by a theme (KitPalette) for an island's people or darkened below the tide line, made once there (Made). The parts: a post (wet below the tide line), a beam or bearer, a lashing where two pieces cross, a plank, a decking of planks with gaps (DockDeck), a thatched pitch (layered grass with a frayed fringe, ThatchShape, drawn many at a time and stirring in the wind), a woven wall panel, a stone footing, a floor and a carved tub (TubShape). A structure is a recipe of parts, and the kit knows each part it made (IsPart), so a bare shape in a structure is found (tools/measure/land/kit.mjs). The thatch is drawn to RoofsDrawnTo, or, once the village's stand-ins band it (BandRoofs, F50), whole and plain (ThatchShape.Plain) as far as each one's dither band keeps it.
 public class BuildingKit : MonoBehaviour
 {
-    public Material[] looks = new Material[0];
     public ComputeShader patchCells;
     public Shader chartSheet;
 
     public static BuildingKit Instance { get; private set; }
 
-    readonly Dictionary<(KitLook, KitTheme, bool), Material> made = new();
     readonly HashSet<Transform> parts = new();
     static Mesh roundRoof, squareRoof, roundRoofPlain, squareRoofPlain;
     static readonly int TreesId = Shader.PropertyToID("_Trees");
@@ -26,14 +24,7 @@ public class BuildingKit : MonoBehaviour
 
     public int Roofs => roofs[0].Count + roofs[1].Count;
 
-    public IEnumerable<Material> Made
-    {
-        get
-        {
-            foreach (var m in looks) if (m != null) yield return m;
-            foreach (var m in made.Values) yield return m;
-        }
-    }
+    public IEnumerable<Material> Made => MaterialFaces.Materials.Made;
 
     void OnEnable() => Instance = this;
 
@@ -134,19 +125,9 @@ public class BuildingKit : MonoBehaviour
         roofsChanged[k] = roofsChanged[k + 2] = true;
     }
 
-    public Material For(KitLook look, KitTheme theme = KitTheme.Home, bool wet = false)
-    {
-        int i = (int)look;
-        var painted = i < looks.Length ? looks[i] : null;
-        if (painted == null || theme == KitTheme.Home && !wet) return painted;
-        if (made.TryGetValue((look, theme, wet), out var m)) return m;
-        m = new Material(painted) { name = $"{painted.name}, {theme}{(wet ? ", wet" : "")}", hideFlags = HideFlags.DontSave };
-        m.color = KitPalette.Of(painted.color, theme, look, wet);
-        made[(look, theme, wet)] = m;
-        return m;
-    }
+    public Material For(KitLook look, KitTheme theme = KitTheme.Home, bool wet = false) => Of(look, theme, wet);
 
-    public static Material Of(KitLook look, KitTheme theme = KitTheme.Home, bool wet = false) => Found != null ? Found.For(look, theme, wet) : null;
+    public static Material Of(KitLook look, KitTheme theme = KitTheme.Home, bool wet = false) => MaterialFaces.Materials.For(look, theme, wet);
 
     static BuildingKit Found => Instance != null ? Instance : Instance = FindFirstObjectByType<BuildingKit>();
 

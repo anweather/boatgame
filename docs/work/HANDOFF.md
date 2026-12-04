@@ -31,7 +31,14 @@
   kinds, wood's forms and variants as layers, `KitPalette` and `Paint`; the lint's `material` rule warns on a substance
   defined elsewhere, its known list `tools/work/materials-known.txt` only falling. A leaf: referenced only by the 8 assemblies
   that name a library type (of 24 at first), and the lint's `reference` rule fails any assembly reference nothing in its
-  module uses (129 old ones listed in `tools/work/references-known.txt`, only shrinking). Round 2 (the Unity half) is next.
+  module uses (129 old ones listed in `tools/work/references-known.txt`, only shrinking).
+- **The material library, Unity half** (M02, round 2): `MaterialLibrary` makes the kit's materials (its scene part
+  `MaterialLibraryPart` lays them from each look's swatch, the themed and wet ones made once in play) and fills its face,
+  `MaterialFaces` (`IMaterials`: `For(look, theme, wet)`, `Made`), which `BuildingKit.For` and `Of` ask; the scene parts take
+  the looks from the library ("materials"). `Kit.shader` and `KitPatches.hlsl` moved into `Scripts/Materials/Shaders/`.
+- **The material library, exact copies folded** (M03, round 3): the palm's leaf, the city's doors, the anchor's stone, the
+  sail, people's skin and bone (`Substance.Skin`, `Bone`) and the stand-ins' means (`StandInLooks`) read the library; the
+  city's look and scene reference it. Round 4 (the cities on the library) is next.
 - **What to take next:** `node tools/work/backlog.mjs next`; the PC's builders `take pc` (or `pc2`). The Mac is paused by
   the user.
 

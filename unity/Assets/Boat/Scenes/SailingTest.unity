@@ -3134,6 +3134,68 @@ MonoBehaviour:
   tail: 0.45
   width: 0.035
   alpha: 0.32
+--- !u!1 &5156670740677000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5156670740677001}
+  - component: {fileID: 5156670740677002}
+  m_Layer: 0
+  m_Name: Material library
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5156670740677001
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5156670740677000}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5156670740677002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5156670740677000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5441d13b91f074a8da6e32089032e2f5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Boat.Materials::MaterialLibrary
+  looks:
+  - {fileID: 2100000, guid: 961021ea1fee18e4b870867f3265ae3a, type: 2}
+  - {fileID: 2100000, guid: 90b9893b687f2e24982286257135df70, type: 2}
+  - {fileID: 2100000, guid: 73c20dc6c9c109047a8d2103cce39b36, type: 2}
+  - {fileID: 2100000, guid: af5c0c50cfacf3f408ad48e0733c24ee, type: 2}
+  - {fileID: 2100000, guid: 57d87aa6aaa9a3a489f716c6cea5f35c, type: 2}
+  - {fileID: 2100000, guid: be3c32d0571b7314588253fa42affd8f, type: 2}
+  - {fileID: 2100000, guid: ffce40b9786bdad4ca5da46b31429217, type: 2}
+  - {fileID: 2100000, guid: 6462e6eb588006d42af0f8f18b4366c5, type: 2}
+  - {fileID: 2100000, guid: b50e5307e85e1e543918e825b8ad361a, type: 2}
+  - {fileID: 2100000, guid: c288284b1621af44e867ae2eb576f6a5, type: 2}
+  - {fileID: 2100000, guid: 825465f89e1a19f4d96aac73601849e6, type: 2}
+  - {fileID: 2100000, guid: c18f9d4f6f083d24cb464dcdd3ab575c, type: 2}
+  - {fileID: 2100000, guid: eb8d82319adc53443b406a105b993fb1, type: 2}
+  - {fileID: 2100000, guid: 84547a2839dcf07459b12369922355af, type: 2}
+  - {fileID: 2100000, guid: 0335c09c4ddd9a640889ff7d6383757d, type: 2}
+  - {fileID: 2100000, guid: f266381a45edffa42b48ab3b94b612d7, type: 2}
+  - {fileID: 2100000, guid: 0bcab58fa24693848afecd56d6b41150, type: 2}
 --- !u!1 &5492204586071000
 GameObject:
   m_ObjectHideFlags: 0
@@ -4719,24 +4781,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5caefb676589935499289501304a1ef6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Boat.Land::BuildingKit
-  looks:
-  - {fileID: 2100000, guid: 961021ea1fee18e4b870867f3265ae3a, type: 2}
-  - {fileID: 2100000, guid: 90b9893b687f2e24982286257135df70, type: 2}
-  - {fileID: 2100000, guid: 73c20dc6c9c109047a8d2103cce39b36, type: 2}
-  - {fileID: 2100000, guid: af5c0c50cfacf3f408ad48e0733c24ee, type: 2}
-  - {fileID: 2100000, guid: 57d87aa6aaa9a3a489f716c6cea5f35c, type: 2}
-  - {fileID: 2100000, guid: be3c32d0571b7314588253fa42affd8f, type: 2}
-  - {fileID: 2100000, guid: ffce40b9786bdad4ca5da46b31429217, type: 2}
-  - {fileID: 2100000, guid: 6462e6eb588006d42af0f8f18b4366c5, type: 2}
-  - {fileID: 2100000, guid: b50e5307e85e1e543918e825b8ad361a, type: 2}
-  - {fileID: 2100000, guid: c288284b1621af44e867ae2eb576f6a5, type: 2}
-  - {fileID: 2100000, guid: 825465f89e1a19f4d96aac73601849e6, type: 2}
-  - {fileID: 2100000, guid: c18f9d4f6f083d24cb464dcdd3ab575c, type: 2}
-  - {fileID: 2100000, guid: eb8d82319adc53443b406a105b993fb1, type: 2}
-  - {fileID: 2100000, guid: 84547a2839dcf07459b12369922355af, type: 2}
-  - {fileID: 2100000, guid: 0335c09c4ddd9a640889ff7d6383757d, type: 2}
-  - {fileID: 2100000, guid: f266381a45edffa42b48ab3b94b612d7, type: 2}
-  - {fileID: 2100000, guid: 0bcab58fa24693848afecd56d6b41150, type: 2}
   patchCells: {fileID: 7200000, guid: 5f24c3e48a2894b14aeeb67e6e10f522, type: 3}
   chartSheet: {fileID: 4800000, guid: 47ae141ef92514bd382b5fc3e8cedce9, type: 3}
 --- !u!1 &8856561664262000
@@ -4802,6 +4846,7 @@ SceneRoots:
   - {fileID: 2542162129201001}
   - {fileID: 8856561664262001}
   - {fileID: 6790576313305001}
+  - {fileID: 5156670740677001}
   - {fileID: 8760720292531001}
   - {fileID: 7554466757027001}
   - {fileID: 1373699223124001}

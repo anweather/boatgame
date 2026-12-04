@@ -35,11 +35,11 @@ field's new default does nothing until the scene is rebuilt. A conflict in
 every **scene part** (`Editor/Parts/ScenePart.cs`: an `Order` and a `Lay`), found by itself (`TypeCache`, every class
 derived from `ScenePart`), in the order of `Order` and then by name. Each module keeps its parts in its own
 `Editor` folder (`Scripts/Sky/Editor/SkyPart.cs`, `Scripts/Boats/Editor/BoatsPart.cs`, ...; a cut module's `Editor` folder joins the Editor-only `Boat.Parts` by a `Boat.Parts.asmref`, R25); a part hands what a
-later one needs through `SceneBuild` (`Put` and `Get` by name: "sea", "kit", "boats", "helm", "camera",
+later one needs through `SceneBuild` (`Put` and `Get` by name: "sea", "materials", "kit", "boats", "helm", "camera",
 "overview", "bilge", "mask"; `Networked`, the boats that play together, in the order laid), and makes its
 materials and textures with `Editor/Parts/SceneKit.cs`. The order today: the physics step 100, the sky 200, the sea 300,
-the sea's own sound 305, its sounds 310, under the sea and the wind's lines 320, life 400, the sand 500, the islands 600, the village and
-the building kit 700, the boats at the start 800, the network 900, one's own rafts and the ship 910, each boat's
+the sea's own sound 305, its sounds 310, under the sea and the wind's lines 320, life 400, the sand 500, the islands 600, the material
+library 680, the building kit 690, the village 700, the boats at the start 800, the network 900, one's own rafts and the ship 910, each boat's
 network parts 920, the robot figure 1000, the helm and its panel 1100, the camera 1200, the player 1300, the
 start 1310, the clouds' render pass 1400. A new thing in the scene is a new part with an `Order` between, never an
 edit of the builder; a part whose objects must stand between two of another module's keeps that order (the

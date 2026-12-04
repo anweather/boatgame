@@ -15,6 +15,8 @@ public static class Swatches
         Substance.Earth => new Swatch(new Color(0.6f, 0.5f, 0.36f), 0.02f),
         Substance.Resin => new Swatch(new Color(0.78f, 0.45f, 0.08f), 0.6f),
         Substance.Leaf => new Swatch(new Color(0.2f, 0.38f, 0.13f), 0.25f),
+        Substance.Skin => new Swatch(new Color(0.55f, 0.38f, 0.26f), 0.05f),
+        Substance.Bone => new Swatch(new Color(0.86f, 0.84f, 0.76f), 0.05f),
         _ => new Swatch(new Color(0.07f, 0.055f, 0.04f), 0f),
     };
 

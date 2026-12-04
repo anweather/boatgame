@@ -1,7 +1,7 @@
 using NUnit.Framework;
 using UnityEngine;
 
-// The material library's swatches (M01): every building kit look's colour, gloss, painting, strips and plank length from the library are the numbers the kit's scene part wrote before (BuildingKitPart at origin/develop db9a146, kept here word for word), bit for bit; each kind lands its own tone on its family exactly; a kind, a form and a variant are layers over their substance, so a kind's worn plank is its plank worn; and a kind belongs to its family.
+// The material library's swatches (M01; people's skin and bone, M03): every building kit look's colour, gloss, painting, strips and plank length from the library are the numbers the kit's scene part wrote before (BuildingKitPart at origin/develop db9a146, kept here word for word), bit for bit; each kind lands its own tone on its family exactly; a kind, a form and a variant are layers over their substance, so a kind's worn plank is its plank worn; and a kind belongs to its family.
 public class SwatchTests
 {
     static readonly (KitLook look, float r, float g, float b, float gloss, PaintRecipe paint, int strips, float length)[] Today =
@@ -98,6 +98,15 @@ public class SwatchTests
             }
         }
         Assert.AreNotEqual(Swatches.Of(SubstanceKind.Oak, SwatchForm.Plank, SwatchVariant.Worn).colour, KitPalette.SwatchOf(KitLook.WornPlank).colour, "worn oak is oak worn, not the kit's worn plank");
+    }
+
+    [Test]
+    public void PeoplesSkinAndBoneAreTodaysToTheBit()
+    {
+        SameColour(0.55f, 0.38f, 0.26f, Swatches.Of(Substance.Skin).colour, "people's skin, as the ship's hands and the city's people drew it");
+        SameColour(0.86f, 0.84f, 0.76f, Swatches.Of(Substance.Bone).colour, "people's bone, as the ship's hands and the city's people drew it");
+        Assert.IsFalse(SubstanceFamily.Of(Substance.Bone).chars, "bone only soots");
+        Assert.AreEqual(Swatches.Of(Substance.Leaf).colour, KitPalette.SwatchOf(KitLook.Flax).colour, "the palm's leaf is the kit's flax, one leaf");
     }
 
     [Test]

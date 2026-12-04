@@ -74,7 +74,7 @@ module life     uses world landplan sky air far sea look land patches boatplan
 module boats    uses world landplan save sky air far sea look land patches boatplan materials
 module ship     uses world landplan save sky air far sea look land boats patches boatplan
 module meteor   uses world landplan save sky air far sea look land boats patches strike boatplan materials
-module city     uses world landplan save sky air far sea look land islandmaker boats talk goals boatplan citykindfaces
+module city     uses world landplan save sky air far sea look land islandmaker boats talk goals boatplan citykindfaces materials
 module player   uses world landplan save sky air far sea look land life boats ship patches chart boatplan materials
 module sound    uses world landplan sky air far sea land life boats ship player patches boatplan
 module net      uses world landplan save sky air far sea look land life boats ship player sound patches chart meteor boatplan menu
@@ -113,9 +113,9 @@ assembly Boat.Land        Scripts/Land/         land +Unity.InputSystem +Unity.C
 assembly Boat.Life        Scripts/Life/         life
 assembly Boat.Parts       Editor/Parts/         +Boat.World +Boat.Materials +Boat.LandPlan +Boat.Air +Boat.Far +Boat.Sky +Boat.Sea +Boat.Look +Boat.Patches +Boat.Save +Boat.Games +Boat.BoatPlan +Boat.Land +Boat.Life +Boat.Boats +Boat.IslandMaker +Boat.MadeIslands +Boat.CityLook +Boat.CityFaces +Boat.CityScene +Boat.City +Boat.Player +Boat.Sound +Boat.Meteor +Unity.RenderPipelines.Core.Runtime +Unity.RenderPipelines.Universal.Runtime
 assembly Boat.Boats       Scripts/Boats/        boats ship
-assembly Boat.CityLook    Scripts/City/Look/    +Boat.World +Boat.IslandMaker +Boat.CityKindFaces
+assembly Boat.CityLook    Scripts/City/Look/    +Boat.World +Boat.Materials +Boat.IslandMaker +Boat.CityKindFaces
 assembly Boat.CityFaces   Scripts/City/Faces/   +Boat.World +Boat.IslandMaker
-assembly Boat.CityScene   Scripts/City/Scene/   +Boat.World +Boat.IslandMaker +Boat.CityLook +Boat.CityFaces +Boat.CityKindFaces
+assembly Boat.CityScene   Scripts/City/Scene/   +Boat.World +Boat.Materials +Boat.IslandMaker +Boat.CityLook +Boat.CityFaces +Boat.CityKindFaces
 assembly Boat.City        Scripts/City/Game/    city +Boat.CityLook +Boat.CityFaces +Boat.CityScene +Boat.MadeIslands
 assembly Boat.Meteor      Scripts/Meteor/       meteor +Unity.RenderPipelines.Core.Runtime
 assembly Boat.Player      Scripts/Play/         player +Unity.InputSystem +Unity.RenderPipelines.Core.Runtime
@@ -167,6 +167,7 @@ place Scripts/City/Editor/  Boat.Parts
 place Scripts/Play/Editor/  Boat.Parts
 place Scripts/Sound/Editor/ Boat.Parts
 place Scripts/Meteor/Editor/ Boat.Parts
+place Scripts/Materials/Editor/ Boat.Parts
 place Editor/TestKit/       Boat.TestKit
 place Scripts/World/Tests/ Boat.World.Tests
 place Scripts/Save/Tests/ Boat.Save.Tests
@@ -221,6 +222,7 @@ Scripts/Net/Tests/                 tests
 Scripts/Measure/Tests/             tests
 Scripts/CityKinds/Tests/           tests
 Scripts/Materials/Tests/           tests
+Scripts/Materials/Editor/          editor
 Shaders/                           sea
 
 Scripts/Boats/                     boats

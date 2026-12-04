@@ -17,7 +17,7 @@ public class BoatsPart : ScenePart
 
     public override void Lay(SceneBuild scene)
     {
-        var kit = scene.Get<BuildingKit>("kit");
+        var kit = scene.Get<MaterialLibrary>("materials");
         scene.Put("bilge", Mat("Bilge water", Lit(), new Color(0.12f, 0.22f, 0.22f), smoothness: 0.9f));
         scene.Put("bilge below", NoSkyIn(Mat("Bilge water below a deck", Lit(), new Color(0.03f, 0.04f, 0.035f), smoothness: 0.45f)));
         scene.Put("mask", Mat("Hull mask", Shader.Find("Boat/Hull Mask"), Color.white));
@@ -60,7 +60,7 @@ public class BoatsPart : ScenePart
 
     public static Boat Make(SceneBuild scene, BoatDesign design, Vector3 at, Material hull, Material trim = null)
     {
-        var kit = scene.Get<BuildingKit>("kit");
+        var kit = scene.Get<MaterialLibrary>("materials");
         var go = new GameObject(design.name);
         go.transform.position = at;
         go.AddComponent<Rigidbody>();

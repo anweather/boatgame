@@ -65,7 +65,7 @@ still follows a change to wood. A tint is a ratio, never a colour of its own.
 **Its Unity half** makes each material once (`MaterialLibrary`, taking `looks` and `For` from `BuildingKit`, which
 keeps its parts), owns `Kit.shader` and `KitPatches.hlsl`, and its scene part replaces `BuildingKitPart`'s looks.
 
-**Modules ask through a face, as a hull asks the water (`WaterFaces`).** In World, `IMaterials`: `For(substance,
+**Modules ask through a face, as a hull asks the water (`WaterFaces`).** In Boat.Materials (not World: it names the kit's looks; the user, 2026-12-04), `IMaterials`: `For(substance,
 variant, theme)` gives a material, `Of(substance, theme)` a swatch; the library fills it before the first scene,
 and read unfilled it throws naming its filler. A recipe (a `KitSolid`, a city kit) only names a substance. A module
 with its own shader (palms, trees, thatch, ground, reef) reads the swatch's numbers into its vertex colours or
@@ -103,10 +103,16 @@ after) unchanged, or by the user approving the pictures of what changed.
 1. **The plain half** (built by M01, 2026-12-04: `Scripts/Materials/`, `Boat.Materials`; the themes and wet left as
    `KitPalette`'s ratios, the patch response for round 5): swatches holding today's kit numbers exactly, `KitPalette` and `Paint` moved in, variants
    and themes as sums, wood, stone and cloth as families with their kinds, a core test pinning every colour; the lint rule as a ratchet. *Unchanged.*
-2. **The Unity half and the face:** the library makes the same materials; the kit's shaders move;
+2. **The Unity half and the face** (built by M02: `MaterialLibrary` and its scene part make the kit's materials, handed out
+   through `MaterialFaces` (`IMaterials`), which sits in `Boat.Materials`, not World, since it names the kit's looks and World
+   names nothing above it; `Kit.shader` and `KitPatches.hlsl` in `Scripts/Materials/Shaders/`): the library makes the same materials; the kit's shaders move;
    `BuildingKit.For` asks the face. *Unchanged.*
-3. **The exact copies folded:** flax and palm leaf, the openings, the anchor's stone, the sail's cloth, people's
-   skin and bone, the stand-ins' measured means. *Unchanged.*
+3. **The exact copies folded** (built by M03: the palm's leaf reads `Substance.Leaf`, as the kit's flax; the city's
+   doors are the kit's doorway as painted; the anchor's stone is the kit's stone, its own grey fallback gone; the sail is
+   made from its own swatch, no longer the cloth's colour copied; `Substance.Skin` and `Bone` hold people's skin and bone
+   for the ship's hands and the city's people; the stand-ins' measured means and their palette material are the library's
+   `StandInLooks`, which the city's look and scene now reference): flax and palm leaf, the openings, the anchor's stone,
+   the sail's cloth, people's skin and bone, the stand-ins' measured means. *Unchanged.*
 4. **The cities on the library:** `KitMesh`, `KitDrawn`, `CityHouses`, `CityGround`, `CityPeople` ask the face;
    each city look becomes a kind or a theme layer over the kit's default. *Where kit and city disagreed, the city
    keeps its colour as its own layer, so its views stay as they are; the kit's look is the default under it.*

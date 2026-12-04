@@ -106,13 +106,13 @@ public class CityPeople : MonoBehaviour
 
     void Materials(KitPeople looks)
     {
-        skins = new[] { new[] { Plain(looks.skin, new Color(0.55f, 0.38f, 0.26f)) }, new[] { Plain(looks.skin, new Color(0.36f, 0.24f, 0.16f)) } };
+        skins = new[] { new[] { Plain(looks.skin, Swatches.Of(Substance.Skin).colour) }, new[] { Plain(looks.skin, new Color(0.36f, 0.24f, 0.16f)) } };
         var cloth = Textured(looks.cloth);
         var deep = Textured(looks.cloth);
         if (deep != null) deep.SetColor("_BaseColor", deep.GetColor("_BaseColor") * 0.7f);
         cloths = new[] { new[] { cloth }, new[] { deep } };
         dark = Plain(looks.dark, new Color(0.09f, 0.08f, 0.075f));
-        bone = Plain(looks.pale, new Color(0.86f, 0.84f, 0.76f));
+        bone = Plain(looks.pale, Swatches.Of(Substance.Bone).colour);
         darkOld = dark;
     }
 
