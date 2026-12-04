@@ -1,4 +1,4 @@
-// The bone kit's face filled (C103; the study docs/design/studies/city-kind/, round 2): what the bone city's kit says to the plan, the look, the scene and the people through IKit, its numbers as they were when each was checked by the city's name: the rib hall and the spine slip a plan must lay, its street furniture by the plan's kinds (furniture.md), the jaw gate and the ambergris censer at the market's way in and the harpoon rack where the boats come in, vertebra under foot and bone sand, shingle and rib on its streets cobbled, its play things, its wall of its own pieces (BoneWall), the pieces that stand solid in its rooms (BoneFurniture), the oil lamp by its doors and its leaves' stuff (BoneDoors), its rooms furnished (BoneRooms), its people in kelp with vertebra skin, and its kelp sides glowing from SidesLow to SidesTop.
+// The bone kit's face filled (C103; the study docs/design/studies/city-kind/, round 2): what the bone city's kit says to the plan, the look, the scene and the people through IKit, its numbers as they were when each was checked by the city's name: the rib hall and the spine slip a plan must lay, its street furniture by the plan's kinds (furniture.md), the jaw gate and the ambergris censer at the market's way in and the harpoon rack where the boats come in, vertebra under foot and bone sand, shingle and rib on its streets cobbled, its play things, its wall of its own pieces (BoneWall), the pieces that stand solid in its rooms (BoneFurniture), the oil lamp by its doors and its leaves' stuff (BoneDoors), its rooms furnished (BoneRooms), its people in kelp with vertebra skin, its kelp sides glowing from SidesLow to SidesTop, and its country settlements' pieces by role (C110: the fish landing, the yard wall, beach rye and sea kale, the rib fence, the midden, the kelp rack, the drying line, the harpoon rack, the baleen chest and the dugout canoe; its field wall, BoneFieldWall).
 public static class BoneFace
 {
     public static KitCity Filled(KitCity c)
@@ -37,6 +37,21 @@ public static class BoneFace
         c.glow = new KitGlow(BoneKit.SidesLow, BoneKit.SidesTop);
         c.rooms = new KitRooms(BoneRooms.Furnished, BoneRooms.Home, BoneRooms.Furnish);
         c.doorStuff = BoneDoors.WordOf;
+        c.settlementPieces = new System.Collections.Generic.Dictionary<SettlementRole, string>
+        {
+            [SettlementRole.Landing] = "fish landing",
+            [SettlementRole.YardWall] = "yard wall",
+            [SettlementRole.Crop] = "rye tuft",
+            [SettlementRole.Greens] = "sea kale",
+            [SettlementRole.Fence] = "rib fence",
+            [SettlementRole.Midden] = "midden",
+            [SettlementRole.Rack] = "kelp rack",
+            [SettlementRole.Line] = "drying line",
+            [SettlementRole.Tools] = "harpoon rack",
+            [SettlementRole.Chest] = "baleen chest",
+            [SettlementRole.Boat] = BoneHamlet.DugoutKind.name,
+        };
+        c.fieldWall = BoneFieldWall.Make;
         return c;
     }
 }

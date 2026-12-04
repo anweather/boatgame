@@ -119,7 +119,7 @@ public sealed class Hinterland
 
     public static readonly HinterlandShares[] Kinds =
     {
-        Kind("chalk", "it farms sheep and apples, wheat, barley, flax and hay, and sells grain to the cities that grow none (chalk/goods.md, region.md)", (HinterlandUse.Farmland, 0.40f), (HinterlandUse.Pasture, 0.30f), (HinterlandUse.Woods, 0.12f), (HinterlandUse.Quarry, 0.02f)),
+        Kind("chalk", "it farms sheep and apples, wheat, barley, flax and hay, and sells grain to the cities that grow none (chalk/goods.md, region.md)", (HinterlandUse.Farmland, 0.40f), (HinterlandUse.Pasture, 0.30f), (HinterlandUse.Woods, 0.12f), (HinterlandUse.Quarry, 0.02f)).Own(ryeBeds: false, settlements: true),
         Kind("bone", "its trade is the whale; its own ground gives kelp, beach rye and sea kale and its hills are bone, and it buys grain and timber where its island grows none (bone/goods.md, materials.md)", (HinterlandUse.Gardens, 0.12f), (HinterlandUse.Farmland, 0.22f), (HinterlandUse.Pasture, 0.15f), (HinterlandUse.Woods, 0.10f), (HinterlandUse.Wrack, 0.10f), (HinterlandUse.Quarry, 0.03f)).Own(ryeBeds: true, settlements: true),
         Kind("cone", "fire, stone and glass: obsidian, pumice and sulphur, short ohia wood, fern-slope gardens; grain is bought (cone/goods.md, materials.md)", (HinterlandUse.Gardens, 0.20f), (HinterlandUse.Pasture, 0.10f), (HinterlandUse.Woods, 0.20f), (HinterlandUse.Quarry, 0.05f), (HinterlandUse.Mine, 0.03f)),
         Kind("giant", "goats on the weed meadow, thicket poles, nothing cut into the back (giant/goods.md, plan.md)", (HinterlandUse.Gardens, 0.10f), (HinterlandUse.Pasture, 0.40f), (HinterlandUse.Woods, 0.08f)),

@@ -123,6 +123,7 @@ kinds, as the scene is handed its parts (move 3 in `MODULES.md`). It doesn't loo
    and chalk's sample plan once by the tool (its long tests are off by ruling).
 4. **Hinterland settlements general.** The village, hamlet and farmstead layouts ask the kit for pieces by role.
    *Proof:* Mawas's hinterland and its pictures are the same.
+   *Done* (C110, chalk study's round 3): roles by `SettlementRole`; chalk's settlements laid, its missing roles magenta.
 5. **People and night.** Clothes as data, read by `CityPeople`. Window and lamp hours come from the city's own day,
    not constants. Light colour comes from the night data. The day planner learns work that crosses midnight.
    *Proof:* bone unchanged (its numbers copied into its data), and a nocturnal test town in `PeopleTests`.
