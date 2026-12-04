@@ -28,6 +28,7 @@ public class FarHazeShaderTests
         {
             Shader.SetGlobalVectorArray("_FarHaze", haze.ring);
             int kernel = compute.FindKernel("Read");
+            Assert.That(compute.IsSupported(kernel), Is.True, string.Join("; ", System.Linq.Enumerable.Select(ShaderUtil.GetComputeShaderMessages(asset), m => m.message)));
             compute.SetVectorArray("_FarHaze", haze.ring);
             compute.SetVector("_Asked", new Vector4(Asked, 0.37f, 0.2f, 0f));
             compute.SetTexture(kernel, "_Out", target);
