@@ -33,7 +33,7 @@ public static class CityLayouts
     static readonly float[] YardTurns = { 0f, 20f, -20f, 40f, -40f };
     public const int SpotTries = 900, NearTries = 80, InfillRounds = 3, SetDownRounds = 4, MostSideStreets = 60;
     public const float AtTheWater = 1f;
-    public const float LandingApart = 70f, LandingWater = 12f, LandingFromQuayMost = 420f, WorkshopApart = 45f, WorkshopAmong = 40f, CrossOffGreat = 60f, FrontingMost = 20f, EndOnLeast = 30f, MoveMost = 120f;
+    public const float LandingApart = 70f, LandingWater = 12f, LandingFromQuayMost = 420f, WorkshopApart = 45f, WorkshopAmong = 40f, CrossOffGreat = 60f, FrontingMost = 20f, EndOnLeast = 30f, MoveMost = 120f, MoveStep = 6f;
     public const float PontoonOff = 2f;
     public static readonly float[] RowSlack = { 0f, 0.5f, 1f, 1.5f, 2f, 3f, 4f };
     static readonly float[] RowSearch = { 0f, 2f, -2f, 4f, -4f, 6f, -6f, 8f, -8f, 12f, -12f };
@@ -259,7 +259,9 @@ public static class CityLayouts
                 plan.areas.Remove(a);
                 plan.gave.Add("a play green left outside the wall taken off");
             }
-        return HousedElsewhere(w, p => CityWalls.Crowds(plan.wall, p), "the wall's line", q => plan.wall.Inside(q.at));
+        int housed = HousedElsewhere(w, p => CityWalls.Crowds(plan.wall, p), "the wall's line", q => plan.wall.Inside(q.at));
+        Moved(w, p => CityWalls.Crowds(plan.wall, p), "inside, off the wall's line", true);
+        return housed;
     }
 
     static int OffTheStreets(CityWork w) => HousedElsewhere(w, p => Across(w.plan, p), "a street", q => !Across(w.plan, q));
@@ -2440,15 +2442,30 @@ public static class CityLayouts
         return lanes;
     }
 
-    static void MovedToAStreet(CityWork w)
+    static void MovedToAStreet(CityWork w) => Moved(w, p => !Fronts(w.plan, p), "a street, its own taken by a join");
+
+    static void Moved(CityWork w, System.Func<CityPlot, bool> off, string to, bool orLeft = false)
     {
         var plan = w.plan;
         foreach (var p in plan.plots.ToArray())
         {
-            if (p.type.floating || Fronts(plan, p) || p == plan.great || p == plan.shipyard) continue;
+            if (p.type.floating || p.type.role == BuildingRole.House || p.type.role == BuildingRole.PoorHouse || p == plan.great || p == plan.shipyard || !off(p)) continue;
             int at = plan.plots.IndexOf(p);
             w.Unplace(p);
-            var put = w.PlaceNear(p.type, p.at, null, MoveMost, q => Fronts(plan, q));
+            bool walled = plan.wall != null && plan.wall.Stands;
+            bool inside = !walled || plan.wall.Inside(p.at) || CityWalls.Crowds(plan.wall, p);
+            bool Fit(CityPlot q, bool within) => Fronts(plan, q) && !off(q) && (!walled || !CityWalls.Crowds(plan.wall, q) && plan.wall.Inside(q.at) == within);
+            var put = NearAStreet(w, p, q => Fit(q, inside && !(walled && plan.wall.outside.Contains(p))));
+            if (put == null && walled)
+            {
+                put = NearAStreet(w, p, q => Fit(q, false));
+                if (put != null) plan.wall.outside.Add(put);
+            }
+            if (put == null && orLeft)
+            {
+                plan.absent.Add($"{p.type.name}: no ground in the city fits it off the wall's line");
+                continue;
+            }
             if (put == null)
             {
                 w.MarkPlot(p);
@@ -2460,8 +2477,35 @@ public static class CityLayouts
             put.quarter = p.quarter;
             put.name = p.name;
             put.sign = p.sign;
-            plan.gave.Add($"a {p.type.name} moved to a street, its own taken by a join");
+            plan.gave.Add($"a {p.type.name} moved to {to}");
         }
+    }
+
+    static CityPlot NearAStreet(CityWork w, CityPlot was, System.Func<CityPlot, bool> ok)
+    {
+        var near = w.PlaceNear(was.type, was.at, null, MoveMost, ok);
+        if (near != null) return near;
+        int rings = Mathf.CeilToInt(MoveMost / MoveStep);
+        for (int r = 0; r <= rings; r++)
+        {
+            int around = r == 0 ? 1 : Mathf.Max(6, r * 6);
+            for (int k = 0; k < around; k++)
+            {
+                float a = (k + 0.5f * (r % 2)) * Mathf.PI * 2f / around;
+                var at = was.at + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (r * MoveStep);
+                var back = was.at - at;
+                foreach (var toward in new[] { w.NearestStreet(at) - at, back, new Vector2(-back.y, back.x) })
+                {
+                    if (toward.sqrMagnitude < 1e-3f) continue;
+                    var p = new CityPlot { type = was.type, at = at, front = toward.normalized, width = was.type.width + CityPlans.NearPad, depth = was.type.depth + CityPlans.NearPad };
+                    if ((p.at - w.plan.market).magnitude > MarketWalk || !w.Fits(p) || !ok(p)) continue;
+                    w.MarkPlot(p);
+                    w.plan.plots.Add(p);
+                    return p;
+                }
+            }
+        }
+        return null;
     }
 
     static List<Vector2> NearestOfEachStreet(CityPlan plan, Vector2 at, int most)
