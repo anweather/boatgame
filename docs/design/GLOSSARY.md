@@ -62,6 +62,12 @@ and the sailing word follows once in brackets.
   hinterland, people, night and voice, each part's data in its own module. Two kinds may share a plan or a ground, nothing
   else. A kind's id is its city theme's.
 
+**Night look**
+: The colours a great city's night is lit in (C111, `NightLook`, its data in `CityNights`): its windows' light, its lamps'
+  flames and their light, its lamps and fires seen from the sea, the lit wisp over a smoke hole; named by the city kind's
+  night. Its hours are not its own but its people's day's (`CityDay.lit`, `lightsOut`), and the two together are the
+  city's **night** as drawn (`CityNight`). Every city's is `warm-windows` until its own is made.
+
 **Kit's face**
 : What a great city's kit says to the plan, the look and the people (C103, `IKit` in `Scripts/CityKinds/Faces/`): its
   buildings' footprints and roles, the roles a plan must lay for it, its furniture by the plan's kinds of thing, what it
@@ -69,6 +75,13 @@ and the sailing word follows once in brackets.
   people's looks and its walls' night glow, as plain numbers and names. Nothing outside the kit asks which city it is.
   Since C104 its needs are the one list of a city's buildings: each with the numbers the plan reads (zone, floors, a
   shop's sign and word, trade, smoke, noise, water, berth) and whether the plan lays it.
+
+**Settlement role**
+: What a country settlement asks a city's kit for (C110, `SettlementRole`, `IKit.SettlementPiece`): a farmstead's yard
+  wall, crop and greens, a village's fence, midden and rack, a fishing hamlet's landing, rack, drying line, tool rack,
+  chest and boat, and the field walls between the fields. The kit names its own piece for each; a role it has none for is
+  the missing look's block of the part's size, never another kit's piece. A settlement's homes are the kit's house and
+  poor house by their building roles, and its play things are the kit's own.
 
 **Plan rules**
 : A great city's plan's own data, by its shape (C104, `CityPlanRules`, one a `CityLayout`): its streets' widths by rank

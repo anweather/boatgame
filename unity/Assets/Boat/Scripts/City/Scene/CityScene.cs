@@ -477,7 +477,7 @@ public class CityScene : MonoBehaviour
         {
             CityHouses.SignsLettered();
             Lamps = gameObject.AddComponent<CityLamps>();
-            Lamps.Lay(root, Furniture.placed, GroundLocal, glow);
+            Lamps.Lay(root, Furniture.placed, GroundLocal, glow, Night);
             Lamps.LayPosts(root, Furniture.placed, GroundLocal, windows, farLights);
         });
         Add(2, Vector3.zero, LayFurniture, () => Smokes = Smoke());
@@ -511,6 +511,10 @@ public class CityScene : MonoBehaviour
 
     public CityFurniture Furniture { get; private set; }
     public CityLamps Lamps { get; private set; }
+
+    CityNight night;
+
+    public CityNight Night => night ?? (Plan?.theme == null ? CityNights.Unlit : night = CityFaces.Nights?.Of(Plan.theme) ?? CityNights.Unlit);
     public CityPeople People { get; private set; }
 
     public const string SmokesFrom = "try-works";

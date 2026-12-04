@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A bone city's farmsteads laid on its hinterland (C96): at each of the hinterland's farmsteads (Hinterland.Plan's places) the farmstead of the city's own pieces (BoneFarmstead): its layout and hand from the seed of its place, its front to the nearest way drawn within WayReach (an island path or a city street) and set back WayClear off its edge, else to its own road, and none of its pieces on a way, its loft rib house and its kelp hut store laid as the city's own plots are (CityBlocks.Add: entered, floored, carried down), its yard wall and its garden's rye and sea kale stood as the city's front pieces are, each on the ground at its middle and carried down.
+// A great city's farmsteads laid on its hinterland (C96): at each of the hinterland's farmsteads (Hinterland.Plan's places) the farmstead of the city's own pieces (BoneFarmstead): its layout and hand from the seed of its place, its front to the nearest way drawn within WayReach (an island path or a city street) and set back WayClear off its edge, else to its own road, and none of its pieces on a way, its loft rib house and its kelp hut store laid as the city's own plots are (CityBlocks.Add: entered, floored, carried down), its yard wall and its garden's rye and sea kale stood as the city's front pieces are, each on the ground at its middle and carried down; since C110 each piece the city's own kit's by role (BoneFarmstead.Piece), so a chalk farmstead's yard wall and garden are the missing look's blocks.
 public static class CityFarmsteads
 {
     public const int SeedFrom = 9300, HouseForm = 1;
@@ -69,7 +69,7 @@ public static class CityFarmsteads
                     }
                     default:
                     {
-                        var recipe = BoneFarmstead.Piece(part, seed);
+                        var recipe = BoneFarmstead.Piece(plan.theme.id, part, seed);
                         if (recipe == null) continue;
                         Stand(blocks, ground, recipe, at, facing);
                         if (part.piece == FarmPiece.Wall) said.walls++;

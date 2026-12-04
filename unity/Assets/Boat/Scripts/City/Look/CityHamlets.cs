@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A bone city's fishing hamlets laid on its hinterland's beaches (C96, the user: "Yes, with a dugout"): at each of the hinterland's fishing hamlets (Hinterland.Plan's places) the hamlet of the city's own pieces (BoneHamlet): its layout and hand from the seed of its place, its sea side turned to the lowest ground round it (Seaward, on Rays bearings at Look metres) and its frame's water's edge laid where the ground meets the sea along that bearing (WaterAlong) and moved inland while its landing's seaward end would stand in water deeper than LandingWades (so it is drawn from its recipe, CityBlocks.WadesUnder), its huts and its fish landing laid as the city's plots are (CityBlocks.Add: entered, floored, carried down), its racks, drying line, harpoon rack, baleen chest and dugout canoe stood as the city's front pieces are, none on a way.
+// A great city's fishing hamlets laid on its hinterland's beaches (C96, the user: "Yes, with a dugout"): at each of the hinterland's fishing hamlets (Hinterland.Plan's places) the hamlet of the city's own pieces (BoneHamlet): its layout and hand from the seed of its place, its sea side turned to the lowest ground round it (Seaward, on Rays bearings at Look metres) and its frame's water's edge laid where the ground meets the sea along that bearing (WaterAlong) and moved inland while its landing's seaward end would stand in water deeper than LandingWades (so it is drawn from its recipe, CityBlocks.WadesUnder), its huts and its fish landing laid as the city's plots are (CityBlocks.Add: entered, floored, carried down), its racks, drying line, harpoon rack, baleen chest and dugout canoe stood as the city's front pieces are, none on a way; since C110 each piece the city's own kit's by role (its landing the kit's settlement landing, else the missing look's block).
 public static class CityHamlets
 {
     public const int SeedFrom = 9500, Rays = 24;
@@ -22,7 +22,8 @@ public static class CityHamlets
         var said = new Said();
         if (!Lays(plan)) return said;
         var hut = plan.theme.Of(BuildingRole.PoorHouse);
-        var landing = System.Array.Find(plan.theme.buildings, b => b.kit == "fish landing");
+        var landingPiece = KitBuildings.Face(plan.theme.id)?.SettlementPiece(SettlementRole.Landing);
+        var landing = landingPiece != null ? System.Array.Find(plan.theme.buildings, b => b.kit == landingPiece) : null;
         var ways = new List<Way>();
         if (drawn != null) ways.AddRange(drawn);
         foreach (var st in plan.streets) if (st.way != null) ways.Add(st.way);
@@ -68,10 +69,19 @@ public static class CityHamlets
                     case HamletPiece.Hut:
                     case HamletPiece.Landing:
                     {
-                        var type = part.piece == HamletPiece.Hut ? hut : landing;
+                        bool isHut = part.piece == HamletPiece.Hut;
+                        var type = isHut ? hut : landing;
+                        if (type == null && !isHut)
+                        {
+                            var missing = KitBuildings.Settlement(plan.theme.id, SettlementRole.Landing, part.frontage, part.depth, seed);
+                            if (missing == null) continue;
+                            Stand(blocks, ground, missing, at, facing);
+                            said.landings++;
+                            continue;
+                        }
                         if (type == null) continue;
                         blocks.Add(new CityPlot { type = type, at = at, front = facing, width = part.frontage, depth = part.depth, form = -1, mirrored = mirrored, standing = Standing.Low }, ground, sea);
-                        if (part.piece == HamletPiece.Hut)
+                        if (isHut)
                         {
                             said.huts++;
                             huts++;
@@ -81,7 +91,7 @@ public static class CityHamlets
                     }
                     default:
                     {
-                        var recipe = BoneHamlet.Piece(part, seed);
+                        var recipe = BoneHamlet.Piece(plan.theme.id, part, seed);
                         if (recipe == null) continue;
                         Stand(blocks, ground, recipe, at, facing);
                         said.pieces++;

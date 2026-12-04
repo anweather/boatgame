@@ -30,7 +30,10 @@ public class CityKindsTests
             Assert.AreSame(Hinterland.SharesOf(theme.id), CityKinds.Hinterland(k), k.id + " hinterland");
             Assert.IsNotNull(CityKinds.People(k), k.id + " people");
             Assert.AreSame(CityDays.Of(theme.id), CityKinds.People(k), k.id + " people");
-            Assert.IsTrue(CityKinds.Night(k), k.id + " night");
+            Assert.IsNotNull(CityKinds.Night(k), k.id + " night");
+            var night = CityKinds.NightOf(k);
+            Assert.AreSame(CityKinds.Night(k), night.look, k.id + " night's look");
+            Assert.AreEqual((CityKinds.People(k).lit.from, CityKinds.People(k).lit.to), (night.litFrom, night.litUntil), k.id + " night's hours are its people's day's");
             var voice = CityKinds.Voice(k);
             Assert.IsNotNull(voice, k.id + " voice");
             Assert.AreEqual(k.id, voice.plan, k.id + " voice");
@@ -171,7 +174,7 @@ public class CityKindsTests
         Assert.IsTrue(bone.WallOfPieces);
         Assert.AreEqual(4, bone.Play.Count);
         Assert.AreEqual(3, bone.PlaceThings.Count);
-        Assert.AreEqual("bone.kelp", bone.People.cloth);
+        Assert.AreEqual(new[] { ("bone.kelp", 1f), ("bone.kelp", 0.7f) }, bone.People.clothes.Select(c => (c.look, c.shade)).ToArray());
         Assert.Less(bone.Glow.low, bone.Glow.top);
         IKit chalk = CityKinds.Kit(CityKinds.Find("chalk"));
         Assert.IsNull(chalk.Ground);
@@ -182,6 +185,23 @@ public class CityKindsTests
         Assert.AreSame(bone.People, KitBuildings.Own("bone", c => c.people));
         Assert.IsNull(KitBuildings.Own("chalk", c => c.people), "a kit with no people's looks of its own has none");
         Assert.AreSame(KitBuildings.MissingPeople, KitBuildings.People("chalk"), "and draws its people as magenta figures, never in bone's");
+    }
+
+    [Test]
+    public void ACityWithoutItsOwnClothesIsDressedInTheChecker()
+    {
+        foreach (var k in CityKinds.All)
+        {
+            var kit = CityKinds.Kit(k);
+            var people = KitBuildings.People(k.kit);
+            Assert.IsNotEmpty(people.clothes, k.id);
+            if (kit.people != null) continue;
+            Assert.AreSame(KitBuildings.MissingPeople, people, k.id);
+            foreach (var cloth in people.clothes) Assert.AreEqual((CityLooks.Missing, 1f), (cloth.look, cloth.shade), $"{k.id}: its people in the checker, never another kit's clothes");
+        }
+        var bone = KitBuildings.People("bone");
+        Assert.AreEqual(new[] { ("bone.kelp", 1f), ("bone.kelp", 0.7f) }, bone.clothes.Select(c => (c.look, c.shade)).ToArray(), "bone's clothes, its numbers as CityPeople drew them");
+        Assert.IsTrue(KitBuildings.All.Where(c => c.people != null).All(c => c.people.clothes.All(x => x.look.StartsWith(c.id + "."))), "a kit's clothes are its own looks");
     }
 
     [Test]
@@ -220,7 +240,7 @@ public class CityKindsTests
         Assert.IsNull(KitBuildings.Own("chalk", c => c.glow), "no chalk wall glowing as bone's do");
         var people = KitBuildings.People("chalk");
         Assert.AreSame(KitBuildings.MissingPeople, people, "chalk's people are magenta figures, never in bone's kelp");
-        foreach (var look in new[] { people.skin, people.cloth, people.dark, people.pale }) Assert.AreEqual(CityLooks.Missing, look);
+        foreach (var look in new[] { people.skin, people.dark, people.pale }.Concat(people.clothes.Select(c => c.look))) Assert.AreEqual(CityLooks.Missing, look);
         var chalkLamp = KitBuildings.DoorLamp("chalk");
         AllMissing(chalkLamp, "chalk's door lamp, not bone's oil lamp");
         Assert.AreEqual(KitBuildings.DoorLampKind, chalkLamp.type);
@@ -234,6 +254,60 @@ public class CityKindsTests
         var hi = mesh.skins[0].vertices.Aggregate(Vector3.Max);
         Assert.AreEqual(size.y, hi.y, 1e-4f, "the block as high as a stall");
         Assert.AreEqual(new Color(1f, 0f, 1f), KitMesh.ColourOf(CityLooks.Missing), "magenta from afar");
+    }
+
+    [Test]
+    public void ACountrySettlementAsksItsOwnKitByRoleAndGetsTheCheckerForAMissingRole()
+    {
+        var bone = KitBuildings.City("bone");
+        var chalk = KitBuildings.City("chalk");
+        foreach (SettlementRole role in System.Enum.GetValues(typeof(SettlementRole)))
+        {
+            Assert.IsNotNull(bone.SettlementPiece(role), $"bone's {role}");
+            var b = KitBuildings.Settlement("bone", role, 2f, 1f, 7);
+            Assert.AreEqual(("bone", bone.SettlementPiece(role)), (b.city, b.type), $"bone's {role} is its own piece");
+            Assert.IsNull(chalk.SettlementPiece(role), $"chalk has no {role} of its own yet");
+            var c = KitBuildings.Settlement("chalk", role, 2f, 1f, 7);
+            AllMissing(c, $"chalk's {role}, not bone's");
+            Assert.AreEqual(("chalk", 2f, 1f), (c.city, c.frontage, c.depth), $"chalk's {role}: a block of the part's size");
+        }
+        Assert.IsNull(KitBuildings.Settlement(null, SettlementRole.Fence, 2f, 1f, 7));
+        var farm = BoneFarmstead.Plan(BoneFarmstead.Court, 5);
+        Assert.AreEqual("yard wall", BoneFarmstead.Piece("bone", farm.Find(p => p.piece == FarmPiece.Wall), 5).type);
+        Assert.AreEqual("rib house", BoneFarmstead.Piece("bone", farm.Find(p => p.piece == FarmPiece.House), 5).type);
+        foreach (var p in farm)
+        {
+            var r = BoneFarmstead.Piece("chalk", p, 5);
+            Assert.AreEqual("chalk", r.city, $"a chalk farmstead's {p.piece}");
+            if (p.piece == FarmPiece.House) Assert.AreEqual("flint house", r.type);
+            else if (p.piece == FarmPiece.Store) Assert.AreEqual("lean-to cottage", r.type);
+            else AllMissing(r, $"a chalk farmstead's {p.piece}");
+        }
+        foreach (var p in BoneHamlet.Plan(BoneHamlet.Row, 5))
+        {
+            var r = BoneHamlet.Piece("chalk", p, 5);
+            Assert.AreEqual("chalk", r.city, $"a chalk hamlet's {p.piece}");
+            if (p.piece == HamletPiece.Hut) Assert.AreEqual("lean-to cottage", r.type);
+            else AllMissing(r, $"a chalk hamlet's {p.piece}");
+        }
+        Assert.AreEqual("dugout canoe", BoneHamlet.Piece("bone", BoneHamlet.Plan(BoneHamlet.Row, 5).Find(p => p.piece == HamletPiece.Dugout), 5).type);
+        var village = BoneVillage.Plan(BoneVillage.BothSides, 5, Vector2.up);
+        var play = village.parts.Find(p => p.piece == VillagePiece.Play);
+        Assert.AreEqual(("bone", play.thing), (BoneVillage.Piece("bone", play, 5).city, BoneVillage.Piece("bone", play, 5).type));
+        foreach (var p in village.parts)
+        {
+            var r = BoneVillage.Piece("chalk", p, 5);
+            Assert.AreEqual("chalk", r.city, $"a chalk village's {p.piece}");
+            if (p.piece == VillagePiece.House) Assert.AreEqual("flint house", r.type);
+            else if (p.piece == VillagePiece.Hut) Assert.AreEqual("lean-to cottage", r.type);
+            else AllMissing(r, $"a chalk village's {p.piece}");
+        }
+        var rise = new[] { 0f, 0.2f, 0.5f };
+        Assert.AreEqual(BoneFieldWall.Name, KitBuildings.FieldWall("bone", rise, 3).type);
+        var wall = KitBuildings.FieldWall("chalk", rise, 3);
+        AllMissing(wall, "chalk's field wall, not bone's shingle and vertebrae");
+        Assert.AreEqual(rise.Length * KitBuildings.FieldWallStep, wall.frontage, 1e-4f);
+        Assert.IsTrue(Hinterland.SharesOf("chalk").settlements, "chalk lays its farmsteads, villages and hamlets");
     }
 
     static void AllMissing(KitRecipe r, string what)

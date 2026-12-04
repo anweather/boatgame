@@ -2,13 +2,13 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// A great city's lit windows in play (F53; the user, 2026-11-30: "Lamps and lit windows"): once its doors and rooms are made (CityIndoorsShown), every window part of its buildings (KitRecipe.windows) is one mesh of panes (Boat/City Windows, faded out from PanesFadeFrom to PanesGoneBy) and every building with one a point of light at its front window (Boat/Far Lights, fading in over the same distances), so a house's light reads from the street and from the sea alike; each building's light is its people's (CityWindows.Near: who is in, by its first doorway's state and its hearth, CityIndoorsShown.Burning; a building with no doorway the far rule, CityWindows.Far), read again every StepEvery of the game clock, and the colours sent only when one changed. -no-windows leaves the layer out, near and on the skyline (before and after). A house's glows (F55; the user, 2026-12-01: "Add side light", "Smoke-hole glow"; KitRecipe.glows) are drawn in the same mesh: a lit rib house's light through its kelp sides at CityWindows.SidesBright of its windows' at their foot, fading up them to SideTopShare of that (SideWeight), a kelp hut's at its smoke hole at HoleBright, by CityWindows.Glow (fainter while all sleep), and from each hut someone is awake in within WispsWithin a lit wisp of smoke rises from its smoke hole (one particle system for the city, the smoke's shader unlit, _Glow); CityLamps.NightShown off (-no-night-lights) leaves the glows and wisps out.
+// A great city's lit windows in play (F53; the user, 2026-11-30: "Lamps and lit windows"): once its doors and rooms are made (CityIndoorsShown), every window part of its buildings (KitRecipe.windows) is one mesh of panes (Boat/City Windows, faded out from PanesFadeFrom to PanesGoneBy) and every building with one a point of light at its front window (Boat/Far Lights, fading in over the same distances), so a house's light reads from the street and from the sea alike; each building's light is its people's (CityWindows.Near: who is in, by its first doorway's state and its hearth, CityIndoorsShown.Burning; a building with no doorway the far rule, CityWindows.Far), read again every StepEvery of the game clock, and the colours sent only when one changed; the hours and the colour are its city's night's (C111: CityScene.Night, its people's day's hours in its night look's window colour, the wisps lit in its wisp colour). -no-windows leaves the layer out, near and on the skyline (before and after). A house's glows (F55; the user, 2026-12-01: "Add side light", "Smoke-hole glow"; KitRecipe.glows) are drawn in the same mesh: a lit rib house's light through its kelp sides at CityWindows.SidesBright of its windows' at their foot, fading up them to SideTopShare of that (SideWeight), a kelp hut's at its smoke hole at HoleBright, by CityWindows.Glow (fainter while all sleep), and from each hut someone is awake in within WispsWithin a lit wisp of smoke rises from its smoke hole (one particle system for the city, the smoke's shader unlit, _Glow); CityLamps.NightShown off (-no-night-lights) leaves the glows and wisps out.
 public class CityWindowsShown : MonoBehaviour
 {
     public const string OffFlag = "-no-windows";
     public const float StepEvery = 0.5f, PanesFadeFrom = CityLamps.FadesFrom, PanesGoneBy = CityLamps.GoneBy, WispsWithin = 150f, WispEvery = 0.45f, WispLife = 7f, WispRise = 0.45f, WispSize = 0.35f, WispGrows = 5f, WispLean = 0.5f, WispOver = 0.15f, SideTopShare = 0.1f;
     public const int WispsMost = 600;
-    public static readonly Color WispLit = new(0.95f, 0.5f, 0.22f), WispDark = new(0.07f, 0.065f, 0.06f);
+    public static readonly Color WispDark = new(0.07f, 0.065f, 0.06f);
 
     static readonly int GlowId = Shader.PropertyToID("_Glow"), LitId = Shader.PropertyToID("_Lit"), NearFromId = Shader.PropertyToID("_NearFrom"), NearToId = Shader.PropertyToID("_NearTo"), FadeId = Shader.PropertyToID("_Fade");
 
@@ -26,6 +26,7 @@ public class CityWindowsShown : MonoBehaviour
 
     readonly List<Lit> lit = new();
     CityIndoorsShown indoors;
+    CityNight night = CityNights.Unlit;
     Mesh panes, points;
     Material paneMaterial, pointMaterial, wispMaterial;
     Color[] paneColours, pointColours;
@@ -50,6 +51,7 @@ public class CityWindowsShown : MonoBehaviour
         go.transform.position = new Vector3(city.Centre.x, 0f, city.Centre.y);
         var w = go.AddComponent<CityWindowsShown>();
         w.indoors = indoors;
+        w.night = city.Night;
         w.Make(city);
     }
 
@@ -192,7 +194,8 @@ public class CityWindowsShown : MonoBehaviour
         var fade = wisps.colorOverLifetime;
         fade.enabled = true;
         var g = new Gradient();
-        g.SetKeys(new[] { new GradientColorKey(WispLit, 0f), new GradientColorKey(WispLit * 0.45f, 0.12f), new GradientColorKey(WispDark, 0.4f), new GradientColorKey(WispDark, 1f) },
+        var wispLit = night.look.wisp;
+        g.SetKeys(new[] { new GradientColorKey(wispLit, 0f), new GradientColorKey(wispLit * 0.45f, 0.12f), new GradientColorKey(WispDark, 0.4f), new GradientColorKey(WispDark, 1f) },
             new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.5f, 0.04f), new GradientAlphaKey(0.3f, 0.3f), new GradientAlphaKey(0f, 1f) });
         fade.color = g;
         var r = go.GetComponent<ParticleSystemRenderer>();
@@ -261,22 +264,22 @@ public class CityWindowsShown : MonoBehaviour
         if (made == null) return;
         var face = CityFaces.People as CityPeopleFace;
         int day = face != null ? face.DayNow : 0;
-        bool night = CityLamps.NightShown, changed = false;
+        bool shown = CityLamps.NightShown, changed = false;
         int on = 0, glowing = 0;
         foreach (var l in lit)
         {
             float now, glow;
             l.smoking = false;
-            if (l.doorway < 0) now = glow = CityWindows.Far(l.seed, hour);
+            if (l.doorway < 0) now = glow = CityWindows.Far(night, l.seed, hour);
             else
             {
                 var d = made.doorways[l.doorway];
-                var who = WhoIs(CityIndoorsShown.Burning(made.Under(d, day, hour), true, hour, made.EmptyInn(d, day, hour)));
-                now = CityWindows.Near(l.seed, hour, who);
-                glow = CityWindows.Glow(l.seed, hour, who);
-                l.smoking = night && l.smokes && CityWindows.Smokes(l.seed, hour, who);
+                var who = WhoIs(CityIndoorsShown.Burning(night, made.Under(d, day, hour), true, hour, made.EmptyInn(d, day, hour)));
+                now = CityWindows.Near(night, l.seed, hour, who);
+                glow = CityWindows.Glow(night, l.seed, hour, who);
+                l.smoking = shown && l.smokes && CityWindows.Smokes(night, l.seed, hour, who);
             }
-            if (!night) glow = 0f;
+            if (!shown) glow = 0f;
             if (now > 0f) on++;
             if (glow > 0f && l.sideTo + l.holeTo - l.sideFrom - l.holeFrom > 0) glowing++;
             if (Mathf.Approximately(now, l.now) && Mathf.Approximately(glow, l.glow)) continue;
@@ -301,15 +304,15 @@ public class CityWindowsShown : MonoBehaviour
     {
         for (int i = l.sideFrom; i < l.sideTo; i++)
         {
-            var c = CityWindows.Warm * (bright * sideWeights[i - sidesAt]);
+            var c = night.look.window * (bright * sideWeights[i - sidesAt]);
             c.a = 1f;
             paneColours[i] = c;
         }
     }
 
-    static void Paint(Color[] colours, int from, int to, float bright)
+    void Paint(Color[] colours, int from, int to, float bright)
     {
-        var c = CityWindows.Warm * bright;
+        var c = night.look.window * bright;
         c.a = 1f;
         for (int i = from; i < to; i++) colours[i] = c;
     }

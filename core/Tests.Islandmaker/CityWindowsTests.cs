@@ -7,6 +7,9 @@ public class CityWindowsTests
 {
     const int Loft = 4;
 
+    static readonly CityDay Bone = CityDays.Of("bone");
+    static readonly CityNight Night = new(CityNights.Warm, Bone.lit.from, Bone.lit.to, Bone.lightsOut.from, Bone.lightsOut.to);
+
     [Test]
     public void ARibHouseShowsItsLightThroughBothBaleenEndsButNotItsDoorway()
     {
@@ -84,37 +87,37 @@ public class CityWindowsTests
     [Test]
     public void TheGlowsLightWhileSomeoneIsAwakeAndEmberInTheSameThirdAsTheWindowsWhileAllSleep()
     {
-        float late = CityWindows.DuskFrom + CityWindows.ComeOnOver + 0.1f;
+        float late = Night.litFrom + CityWindows.ComeOnOver + 0.1f;
         var seeds = Enumerable.Range(0, 200).ToList();
-        Assert.That(seeds.All(s => CityWindows.Glow(s, 12f, WindowIn.Awake) == 0f), "by day");
-        Assert.That(seeds.All(s => CityWindows.Glow(s, late, WindowIn.Awake) == 1f));
-        Assert.That(seeds.All(s => CityWindows.Glow(s, 1f, WindowIn.Asleep) == (CityWindows.Near(s, 1f, WindowIn.Asleep) > 0f ? CityWindows.GlowAsleep : 0f)), "the same sleeping houses keep their glows' embers as their windows'");
-        Assert.That(seeds.Count(s => CityWindows.Glow(s, 1f, WindowIn.Asleep) > 0f) / (float)seeds.Count, Is.EqualTo(CityWindows.EmbersSeen).Within(0.1f), "about one in three");
-        Assert.That(seeds.All(s => CityWindows.Glow(s, late, WindowIn.Nobody) == 0f));
-        Assert.That(seeds.All(s => CityWindows.Smokes(s, late, WindowIn.Awake) && !CityWindows.Smokes(s, 1f, WindowIn.Asleep)), "the lit wisp only while someone is up");
+        Assert.That(seeds.All(s => CityWindows.Glow(Night, s, 12f, WindowIn.Awake) == 0f), "by day");
+        Assert.That(seeds.All(s => CityWindows.Glow(Night, s, late, WindowIn.Awake) == 1f));
+        Assert.That(seeds.All(s => CityWindows.Glow(Night, s, 1f, WindowIn.Asleep) == (CityWindows.Near(Night, s, 1f, WindowIn.Asleep) > 0f ? CityWindows.GlowAsleep : 0f)), "the same sleeping houses keep their glows' embers as their windows'");
+        Assert.That(seeds.Count(s => CityWindows.Glow(Night, s, 1f, WindowIn.Asleep) > 0f) / (float)seeds.Count, Is.EqualTo(CityWindows.EmbersSeen).Within(0.1f), "about one in three");
+        Assert.That(seeds.All(s => CityWindows.Glow(Night, s, late, WindowIn.Nobody) == 0f));
+        Assert.That(seeds.All(s => CityWindows.Smokes(Night, s, late, WindowIn.Awake) && !CityWindows.Smokes(Night, s, 1f, WindowIn.Asleep)), "the lit wisp only while someone is up");
     }
 
     [Test]
     public void NearAWindowIsLitAfterDarkByWhoIsIn()
     {
         int seed = 11;
-        float late = CityWindows.DuskFrom + CityWindows.ComeOnOver + 0.1f;
-        Assert.That(CityWindows.Near(seed, 12f, WindowIn.Awake), Is.Zero, "by day");
-        Assert.That(CityWindows.Near(seed, late, WindowIn.Awake), Is.EqualTo(1f));
-        var embers = Enumerable.Range(0, 400).Count(s => CityWindows.Near(s, late + CityWindows.ComeOnOver, WindowIn.Asleep) > 0f) / 400f;
+        float late = Night.litFrom + CityWindows.ComeOnOver + 0.1f;
+        Assert.That(CityWindows.Near(Night, seed, 12f, WindowIn.Awake), Is.Zero, "by day");
+        Assert.That(CityWindows.Near(Night, seed, late, WindowIn.Awake), Is.EqualTo(1f));
+        var embers = Enumerable.Range(0, 400).Count(s => CityWindows.Near(Night, s, late + CityWindows.ComeOnOver, WindowIn.Asleep) > 0f) / 400f;
         Assert.That(embers, Is.EqualTo(CityWindows.EmbersSeen).Within(0.08f), "the embers show through some screens of those asleep");
-        Assert.That(Enumerable.Range(0, 400).Max(s => CityWindows.Near(s, late + CityWindows.ComeOnOver, WindowIn.Asleep)), Is.EqualTo(CityWindows.AsleepGlow));
-        Assert.That(CityWindows.Near(seed, late, WindowIn.Nobody), Is.Zero);
-        Assert.That(CityWindows.Near(seed, 3f, WindowIn.Awake), Is.EqualTo(1f), "the night runs past midnight");
-        Assert.That(CityWindows.Near(seed, CityWindows.DawnAt + 0.1f, WindowIn.Awake), Is.Zero, "after dawn");
+        Assert.That(Enumerable.Range(0, 400).Max(s => CityWindows.Near(Night, s, late + CityWindows.ComeOnOver, WindowIn.Asleep)), Is.EqualTo(CityWindows.AsleepGlow));
+        Assert.That(CityWindows.Near(Night, seed, late, WindowIn.Nobody), Is.Zero);
+        Assert.That(CityWindows.Near(Night, seed, 3f, WindowIn.Awake), Is.EqualTo(1f), "the night runs past midnight");
+        Assert.That(CityWindows.Near(Night, seed, Night.litUntil + 0.1f, WindowIn.Awake), Is.Zero, "after dawn");
     }
 
     [Test]
     public void TheHousesComeOnOverTheFirstOfTheDark()
     {
-        var from = Enumerable.Range(0, 200).Select(CityWindows.LightsFrom).ToList();
-        Assert.That(from.Min(), Is.GreaterThanOrEqualTo(CityWindows.DuskFrom));
-        Assert.That(from.Max(), Is.LessThanOrEqualTo(CityWindows.DuskFrom + CityWindows.ComeOnOver));
+        var from = Enumerable.Range(0, 200).Select(s => CityWindows.LightsFrom(Night, s)).ToList();
+        Assert.That(from.Min(), Is.GreaterThanOrEqualTo(Night.litFrom));
+        Assert.That(from.Max(), Is.LessThanOrEqualTo(Night.litFrom + CityWindows.ComeOnOver));
         Assert.That(from.Max() - from.Min(), Is.GreaterThan(CityWindows.ComeOnOver * 0.8f), "not all at once");
     }
 
@@ -122,10 +125,22 @@ public class CityWindowsTests
     public void FarMostHomesAreLitInTheEveningAndFewAfterMidnight()
     {
         var seeds = Enumerable.Range(0, 400).ToList();
-        float Share(float hour) => seeds.Count(s => CityWindows.Far(s, hour) > 0f) / (float)seeds.Count;
+        float Share(float hour) => seeds.Count(s => CityWindows.Far(Night, s, hour) > 0f) / (float)seeds.Count;
         Assert.That(Share(12f), Is.Zero);
         Assert.That(Share(20.5f), Is.GreaterThan(0.9f));
         Assert.That(Share(2f), Is.LessThan(0.15f).And.GreaterThan(0f), "a few sit up all night");
+    }
+
+    [Test]
+    public void TheHoursAreTheCitysOwnDayAndItsColourItsNight()
+    {
+        Assert.AreEqual((17.6f, 6.4f, 21f, 23.6f), (Bone.lit.from, Bone.lit.to, Bone.lightsOut.from, Bone.lightsOut.to), "bone's hours as they were, its own");
+        Assert.AreEqual(new Color(1f, 0.52f, 0.2f), CityNights.Warm.window, "the warm windows' colour as it was");
+        var owl = new CityNight(CityNights.Warm, 4f, 16f, 8f, 9f);
+        Assert.That(CityWindows.Near(owl, 11, 12f, WindowIn.Awake), Is.EqualTo(1f), "a city whose lights burn by day");
+        Assert.That(CityWindows.Near(owl, 11, 20f, WindowIn.Awake), Is.Zero);
+        Assert.That(owl.LampsLit(10f) && !owl.LampsLit(2f), "its lamps by its own hours");
+        Assert.That(CityNights.Unlit.LitBy(22f, 0.25f), Is.Zero, "no day handed, never lit");
     }
 
     [Test]

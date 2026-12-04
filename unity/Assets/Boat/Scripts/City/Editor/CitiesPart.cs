@@ -17,7 +17,7 @@ public class CitiesPart : ScenePart
         cities.smoke = Shader.Find("Boat/Smoke");
         cities.fade = Shader.Find("Boat/PersonFade");
         cities.doorwayDark = Shader.Find("Boat/DoorwayDark");
-        cities.glow = SceneKit.Mat("City lamp glow", Shader.Find("Universal Render Pipeline/Unlit"), CityLamps.Flame);
+        cities.glow = SceneKit.Mat("City lamp glow", Shader.Find("Universal Render Pipeline/Unlit"), CityNights.WarmFlame);
         cities.farLights = Shader.Find("Boat/Far Lights");
         cities.windows = Shader.Find("Boat/City Windows");
     }

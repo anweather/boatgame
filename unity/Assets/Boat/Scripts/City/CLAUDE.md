@@ -167,6 +167,13 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   each on its own ground), broken at a way and round a farmstead, kept in the plain far level (`CityHouses`), so the
   straight edges read from 300 m. `CITY field walls:` in the lay's log. Rik: 867 edges, 22.9 km of wall; Mawas has no
   fields (its gardens' fences are the gardens' kind, next).
+- **Any city's, by role (C110):** the three layouts (`BoneFarmstead`, `BoneHamlet`, `BoneVillage`) ask the city's own kit
+  for each piece: homes by building role (`KitBuildings.HomeOf`), play things its own (`KitBuildings.Play`), the rest by
+  settlement role (`SettlementRole`, `IKit.SettlementPiece`, `KitBuildings.Settlement`) and the field walls by its
+  `fieldWall` (`KitBuildings.FieldWall`). A role the kit has none of is the missing look's block of the part's size (a field
+  wall a block a length, `MissingRun`), never bone's. Bone names every role (`BoneFace`), so Mawas is unchanged; chalk names
+  none yet (round 14), so Tonos's 2 villages, 9 farmsteads and 3 hamlets stand with magenta yard walls, gardens, fences,
+  racks, landings and boats round its plain flint houses and cottages, and 47 km of magenta field wall.
 - **One kind on the workbench:** `node tools/measure/city/kit.mjs <folder> bone --types farmstead --blueprints` (the
   four layouts and their mirrors; `KitBuildings.HinterlandKind`), `core/Islands kind bone farmstead --variants
   0,4,24,28 <folder>`; `BoneFarmsteadTests`.
@@ -180,7 +187,8 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   `furniture.md` proposes), on the ground at its place, its front the way the plan faces it. The kit has no well-head
   or trough: a vertebra ring and a vertebra box (the guide is silent on their shapes).
 - **A piece the kit does not have (C109):** where a city's kit has no piece for a kind the plan places and no plain shape
-  is drawn for it (chalk's stalls, lamp posts, benches and bollards), a block of the part's size stands in its place in
+  is drawn for it (chalk's stalls, lamp posts, benches and bollards; since C110 the inn's tables, benches and lamp, which
+  have no plain shape any more), a block of the part's size stands in its place in
   the missing look, magenta checked with black (`KitBuildings.Missing`, the material library's `Missing`; `KitDrawn`
   gives its faces the checker's UVs), never another kit's piece; a city with no people's looks draws its people as
   magenta figures (`CityPeople`, `KitBuildings.People`). So what still needs a material is seen at a glance.
@@ -658,7 +666,7 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
 - **Darker away from the door** (the owner): a walled room's faces and floors are drawn in one of three indoor
   shades by their distance from the nearest doorway (`KitMesh.IndoorLook`: 0.6 of the look's colour within 2 m, 0.4,
   0.25 from 4 m), in place of C61's even 0.45.
-- **A lamp by an unlocked door at night** (the owner: "Add a lamp at night"): after dark (`CityLamps.LitAt`) the bone
+- **A lamp by an unlocked door at night** (the owner: "Add a lamp at night"): after dark (its city's night, `CityScene.Night.LampsLit`, C111) the bone
   city's oil lamp stands lit beside each door still unlocked (its cord out, or a shop or the inn open), its light
   within `LampLightWithin` (30 m). So a door's signs: the cord out, it opens; the bar across, nobody is home; neither,
   they sleep inside; a lamp after dark, still open to a knock.
@@ -739,7 +747,7 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   island's far shape as its skyline (`CitySkyline`, plain C# in `IslandMaker/City/`, tested in the core:
   `CitySkylineTests`): every building a roof on its recipe's block height with two crossed walls (the largest first
   while C31's 2,000-triangle bar lasts), the great building as its recipe's blocks, the lamp posts, inns' lamps and
-  fires and smoky works' fires as points lit by `CityLamps`' hours (`FarLights.shader`, `CitiesInWorld.LitAt`). Made on a
+  fires and smoky works' fires as points lit by its city's night (`FarLights.shader`; C111: `CitiesInWorld.NightOf`, its people's day's hours in its night's colours). Made on a
   worker by `CitiesInWorld.Skyline` and handed to `FarShapes.Beside`, which draws it with the far shape's shader
   (`_Cull` off), air and pull, shown by degrees from 12 to 10 km (`CitySkyline.Shown`) and over `BesideComesIn` s once
   handed, and faded out over the island across the hand-over band with the far shape. The plan is there from 12 km
@@ -985,8 +993,8 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   `Scene/CityLamps.LayPosts` draws the flame of every lamp post the plan lays (Mawas: 74) in one mesh (`Boat/City
   Windows`, added warm, faded out from `FadesFrom` 300 to `GoneBy` 500 m as the lit windows' panes are) and every lamp
   post, inn lamp and inn fire a point where the skyline puts it (`Boat/Far Lights`, `CitySkyline.LightOver` over the
-  ground, its colour, fading in over the same 300 to 500 m), both lit by `CityLamps.LitBy` (the skyline's hours, on
-  over `ComesOnOver`; `CitiesInWorld.LitAt` is it). Only the `PostLights` (4) posts nearest the eye within
+  ground, its colour, fading in over the same 300 to 500 m), both lit by `CityNight.LitBy` (the city's night, on
+  over `ComesOnOver`; C111: its hours its people's day's, `CityDay.lit`, its colours its night look's, `CityNights`). Only the `PostLights` (4) posts nearest the eye within
   `PostLightWithin` (45 m) have a real light (`PostRange` 11 m), moved every `PostsEvery`. Two draws.
 - **The glows** (`KitRecipe.glows`, drawn by `CityWindowsShown` in the windows' mesh, so no new draw): a rib house's
   kelp sides (`BoneKit.SidesLit`: thin panes just outside the lowest courses of its kelp, both sides, `SidesLow` 0.45

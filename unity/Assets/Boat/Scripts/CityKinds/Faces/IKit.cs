@@ -1,4 +1,4 @@
-// A great city's kit seen through its face (C103; the study docs/design/studies/city-kind/, round 2): what a kit publishes to the plan, the look, the scene and the people, in plain numbers and names and never a mesh, so that none of them asks which city it is: the buildings it makes, the one list of a city's buildings (Needs, since C104 with the zone, floors, sign, word, trade, smoke, noise, water, berth the plan reads and whether the plan lays each), the roles a plan must lay for it (Must), its street furniture for each kind of thing the plan places (StreetPiece), the things it stands at a city's places by its own rule (PlaceThings), what is under foot (Footing, Ground), its play things, whether its wall is built of its own pieces, the pieces that stand solid in its rooms, the lamp by its doors at night, its people's looks and how high its walls glow at night. A kit with none of a part says so by an empty list or null.
+// A great city's kit seen through its face (C103; the study docs/design/studies/city-kind/, round 2): what a kit publishes to the plan, the look, the scene and the people, in plain numbers and names and never a mesh, so that none of them asks which city it is: the buildings it makes, the one list of a city's buildings (Needs, since C104 with the zone, floors, sign, word, trade, smoke, noise, water, berth the plan reads and whether the plan lays each), the roles a plan must lay for it (Must), its street furniture for each kind of thing the plan places (StreetPiece), the things it stands at a city's places by its own rule (PlaceThings), what is under foot (Footing, Ground), its play things, whether its wall is built of its own pieces, the pieces that stand solid in its rooms, the lamp by its doors at night, its people's looks (C111: their skin, hair and bone, and their clothes as data, KitPeople.clothes: a look and a shade each), how high its walls glow at night, and its own piece for each of a country settlement's roles (SettlementPiece, C110: a farmstead's, a village's or a fishing hamlet's yard wall, crop, fence, rack, landing, boat and the rest). A kit with none of a part says so by an empty list or null.
 using System.Collections.Generic;
 
 public interface IKit
@@ -16,6 +16,22 @@ public interface IKit
     string DoorLamp { get; }
     KitPeople People { get; }
     KitGlow Glow { get; }
+    string SettlementPiece(SettlementRole role);
+}
+
+public enum SettlementRole
+{
+    Landing,
+    YardWall,
+    Crop,
+    Greens,
+    Fence,
+    Midden,
+    Rack,
+    Line,
+    Tools,
+    Chest,
+    Boat,
 }
 
 public readonly struct KitNeed
@@ -88,14 +104,27 @@ public sealed class KitGround
     }
 }
 
+public readonly struct KitCloth
+{
+    public readonly string look;
+    public readonly float shade;
+
+    public KitCloth(string look, float shade = 1f)
+    {
+        this.look = look;
+        this.shade = shade;
+    }
+}
+
 public sealed class KitPeople
 {
-    public readonly string skin, cloth, dark, pale;
+    public readonly string skin, dark, pale;
+    public readonly IReadOnlyList<KitCloth> clothes;
 
-    public KitPeople(string skin, string cloth, string dark, string pale)
+    public KitPeople(string skin, IReadOnlyList<KitCloth> clothes, string dark, string pale)
     {
         this.skin = skin;
-        this.cloth = cloth;
+        this.clothes = clothes;
         this.dark = dark;
         this.pale = pale;
     }

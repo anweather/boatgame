@@ -151,7 +151,10 @@ person's place is a function of the clock, their day and the seed: nothing is st
   `work` and `market` spans, the noon `rest` (`restSleeps` where they sleep then), who goes out at dusk (`duskShare`,
   `duskWhere`: the inn, or the great building), `customs` (`DayCustom`: a reason, a place, the hours, a share, by job or
   age band), `watches` (`NightWatch`: a job's share keeps watch all night and sleeps by day), and for the giant `still`:
-  the giant's hour, `StillFrom(seed)`, one fixed hour from the seed between `stillEarliest` and `stillLatest`.
+  the giant's hour, `StillFrom(seed)`, one fixed hour from the seed between `stillEarliest` and `stillLatest`. Since C111
+  its night's hours too: `lit` (its windows and lamps lit, 17.6 to 6.4 for every city until its own night) and `lightsOut`
+  (its far homes going dark, 21 to 23.6), read through the catalog (`CityKinds.NightOf`); and a span may cross midnight
+  (`DaySpan.Crosses`, `End`): a city that sleeps by day (`SleepsByDay`: `sleep` before `wake`) works from 19 to 3.
 - **`Folk`** (`new Folk(town)`): the town's people, and on demand a household at a time (`Household(h)`, the same every
   time in any order) each one's `kin`, one or two `friends` from the `friendHomes` nearest, two or three `cares`, and
   whether a neighbour owes them (`owedBy`, `owed`). `Day(person, day, sky, stock)` is their `PersonDay`, made the first
@@ -159,7 +162,10 @@ person's place is a function of the clock, their day and the seed: nothing is st
   near a player), `Asks(day, sky, stock)`, `ReasonOf`. `settled` says which asks are done (an owed debt fetched).
 - **`DaySky`**: the weather's sign each hour of the day (`TalkTowns.SignAt` at the city, an hour at a time) and the
   city's creature's sign; `Fair()` for none.
-- **`DayPlanner.Make`**: the day in slots of `slotHours` (0.25), painted bottom up: home; asleep from bedtime to waking
+- **`DayPlanner.Make`** (C111: a span crossing midnight is painted on both sides of it, `PaintAround`; a day's own errand
+  there, the market, the well, a short need, kept off midnight on the side holding more of it, `PaintApart`, so each day
+  begins where the last ended; a city that sleeps by day keeps its inn's company no later than its bedtime, `InnUntil`;
+  `PeopleTests.ANocturnalTownWorksAcrossMidnightAndSleepsByDay`, a test town by `new Folk(town, day: ...)`): the day in slots of `slotHours` (0.25), painted bottom up: home; asleep from bedtime to waking
   and through a sleeping noon; at work in the city's spans (the old to `oldWorkTo`; between spans at home, or resting at
   work when home is past `noonWalkMostHours`; children playing in the street by the house); the household's shopper at
   the market every `shopEveryDays` for `marketHours`, a child to the well every `wellEveryDays`, the old at the market;

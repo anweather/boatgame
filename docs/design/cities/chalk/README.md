@@ -46,13 +46,20 @@ up the houses are taller and better kept: the rich live upwind on the hill. At t
 6 of 16 bearings, is the wool hall, its thatch topped by a louvre: the market's covered half, and the city's great
 building. Beyond it the fields, the tithe barn and the windmills, and the bank with its gates.
 
-## What the game draws of it today (C108, C109)
+## What the game draws of it today (C108 to C110)
 
 A part chalk's kit does not have is drawn as a magenta-and-black checker, never as bone's (C109, replacing C108's
 nothing; the chalk study's round 2, `docs/design/studies/chalk-city/README.md`). Tonos today has magenta people, magenta
 blocks for its market's stalls and its lamp posts, benches and bollards, no lit walls, no furnished rooms, no doors; its
 flint houses, cottages and market house are the plan's plain grey blocks until their kit recipes are laid (rounds 6 to
 10).
+
+Since C110 (the chalk study's round 3) Tonos lays its countryside's two villages, nine farmsteads and three fishing
+hamlets in the bone city's layouts, each asking chalk's kit for its pieces by role: its homes are the flint house and the
+lean-to cottage (plain blocks for now), and every country piece chalk has none of yet (the yard walls, crops and greens,
+fences, middens, racks, landings, drying lines, tool racks, chests and boats, and the field walls) is a magenta block of
+the part's size until round 14. The inn's tables, benches and lamp are magenta too (the user, 2026-12-04: "Anything a
+city other than bone has not designed yet shows magenta").
 
 ## The files
 

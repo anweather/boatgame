@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The bone city's farmstead (C96, the user: "Yes, city pieces"): a holding on the hinterland made of the city's own pieces, a loft rib house, a single kelp hut as its store, a yard wall of whole vertebrae round a yard and a garden patch of beach rye and sea kale beside it, in four layouts (Layouts), each laid either hand; its road comes in at its front (z = 0), its yard's gate on the road's side. Plan gives the pieces in the farmstead's own frame (x across its front, z in from the road), Make draws them as one recipe for the pictures, and play lays the house and the hut as plots and the rest as the city's front pieces.
+// The bone city's farmstead (C96, the user: "Yes, city pieces"): a holding on the hinterland made of the city's own pieces, a loft rib house, a single kelp hut as its store, a yard wall of whole vertebrae round a yard and a garden patch of beach rye and sea kale beside it, in four layouts (Layouts), each laid either hand; its road comes in at its front (z = 0), its yard's gate on the road's side. Plan gives the pieces in the farmstead's own frame (x across its front, z in from the road), Make draws them as one recipe for the pictures, and play lays the house and the hut as plots and the rest as the city's front pieces. The layout is any city's (C110): Piece asks the city's kit for each piece, its house and poor house by role and the rest by settlement role (KitBuildings.Settlement), so a kit without one draws the missing look, never bone's.
 public enum FarmPiece { House, Store, Wall, Rye, Kale }
 
 public readonly struct FarmPart
@@ -155,27 +155,31 @@ public static class BoneFarmstead
         int layout = BlueprintOf(r);
         foreach (var p in Plan(layout, r.seed))
         {
-            var piece = Piece(p, r.seed);
+            var piece = Piece(r.city, p, r.seed);
             if (piece != null) r.Place(piece, p.at.x, p.at.y, p.turn, 0f);
         }
         r.Shut("a holding in the open: its house and its store are each entered on their own, its yard and garden walked into through the gate");
     }
 
-    public static KitRecipe Piece(FarmPart p, int seed)
+    public static KitRecipe Piece(string city, FarmPart p, int seed)
     {
         int s = seed * 31 + Mathf.RoundToInt(p.at.x * 7f) * 131 + Mathf.RoundToInt(p.at.y * 7f);
         switch (p.piece)
         {
-            case FarmPiece.House: return KitBlueprints.Make(City, "rib house", p.frontage, p.depth, seed, BoneKit.Loft);
-            case FarmPiece.Store: return KitBlueprints.Make(City, "kelp hut", p.frontage, p.depth, seed + 1, BoneKit.SingleHut);
-            case FarmPiece.Wall: return KitBuildings.Front(City, Front("yard wall"), p.frontage, s);
-            case FarmPiece.Rye: return KitBuildings.Front(City, Front("rye tuft"), 0.6f, s);
-            case FarmPiece.Kale: return KitBuildings.Front(City, Front("sea kale"), 0.9f, s);
+            case FarmPiece.House: return Home(city, BuildingRole.House, p, seed, BoneKit.Loft);
+            case FarmPiece.Store: return Home(city, BuildingRole.PoorHouse, p, seed + 1, BoneKit.SingleHut);
+            case FarmPiece.Wall: return KitBuildings.Settlement(city, SettlementRole.YardWall, p.frontage, p.depth, s);
+            case FarmPiece.Rye: return KitBuildings.Settlement(city, SettlementRole.Crop, 0.6f, 0.6f, s);
+            case FarmPiece.Kale: return KitBuildings.Settlement(city, SettlementRole.Greens, 0.9f, 0.9f, s);
         }
         return null;
     }
 
-    static KitType Front(string name) => System.Array.Find(BoneKit.Fronts, k => k.name == name);
+    static KitRecipe Home(string city, BuildingRole role, FarmPart p, int seed, int blueprint)
+    {
+        var type = KitBuildings.HomeOf(city, role);
+        return type != null ? KitBlueprints.Make(city, type, p.frontage, p.depth, seed, blueprint) : null;
+    }
 
     public static readonly KitType Kind = new KitType(Name, BuildingRole.House, true, Wide, Deep, Make, "a holding of the city's own pieces on the land outside the wall: a loft rib house, a kelp hut for its store, a yard wall of whole vertebrae round a yard with its gate to the road, a garden patch of beach rye and sea kale in rows");
 }
