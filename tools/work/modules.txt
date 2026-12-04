@@ -7,7 +7,7 @@
 #
 #   world    the clock, the world's size and seed, the world's syllables for names, the cost lines, the player's settings, the sounds asked for by name, the crew's face (who is here, who is shared): what every module may use
 #   materials the material library (M01, docs/design/studies/materials/): every substance (wood, stone, cloth, rope, straw ...) defined
-#            once as a swatch, its kinds, forms and variants as layers over it, the kit's looks and the paintings; below every module that draws one
+#            once as a swatch, its kinds, forms and variants as layers over it, the kit's looks and the paintings; a leaf: only a module that names a library type uses it (the trim, M01)
 #   patches  the patches' rules (D38): wet, heat and fire on a thing's surface in small squares of a material, knowing nothing of what they cover
 #   chemistry the spell chemistry's rules (D41): the 5e game's chemistry core, a piece vendored read only at
 #            packages/com.anweather.chemistry-core, using no game code; none of the game's files is in it yet
@@ -54,7 +54,7 @@ module chemistry uses
 module strike   uses
 module landplan uses world
 module patches  uses world
-module materials uses world patches
+module materials uses world
 module goals    uses world
 module games    uses world
 module talk     uses world goals
@@ -70,15 +70,15 @@ module sea      uses world landplan sky air far
 module look     uses world landplan sky air far sea materials
 module boatplan uses world landplan sky air far
 module land     uses world landplan save sky air far sea look patches games boatplan materials
-module life     uses world landplan sky air far sea look land patches boatplan materials
+module life     uses world landplan sky air far sea look land patches boatplan
 module boats    uses world landplan save sky air far sea look land patches boatplan materials
-module ship     uses world landplan save sky air far sea look land boats patches boatplan materials
+module ship     uses world landplan save sky air far sea look land boats patches boatplan
 module meteor   uses world landplan save sky air far sea look land boats patches strike boatplan materials
-module city     uses world landplan save sky air far sea look land islandmaker boats talk goals boatplan citykindfaces materials
+module city     uses world landplan save sky air far sea look land islandmaker boats talk goals boatplan citykindfaces
 module player   uses world landplan save sky air far sea look land life boats ship patches chart boatplan materials
-module sound    uses world landplan sky air far sea land life boats ship player patches boatplan materials
-module net      uses world landplan save sky air far sea look land life boats ship player sound patches chart meteor boatplan menu materials
-module menu     uses world landplan save sky air far sea look land life boats ship player sound patches chart city boatplan materials
+module sound    uses world landplan sky air far sea land life boats ship player patches boatplan
+module net      uses world landplan save sky air far sea look land life boats ship player sound patches chart meteor boatplan menu
+module menu     uses world landplan save sky air far sea look land life boats ship player sound patches chart city boatplan
 module measure  uses *
 module editor   uses *
 module tests    uses *
@@ -130,27 +130,27 @@ assembly Boat.Tests       Editor/Tests/         tests +UnityEngine.TestRunner +U
 assembly Boat.TestKit      Editor/TestKit/       +Boat.World +Boat.LandPlan +Boat.IslandMaker +Boat.Air +Boat.Far +Boat.Sky +Boat.Sea
 assembly Boat.World.Tests       Scripts/World/Tests/ +Boat.World +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.Save.Tests        Scripts/Save/Tests/ +Boat.World +Boat.Save +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
-assembly Boat.LandPlan.Tests    Scripts/LandPlan/Tests/ +Boat.World +Boat.Materials +Boat.Goals +Boat.LandPlan +Boat.IslandMaker +Boat.Sky +Boat.Sea +Boat.MadeIslands +Boat.Land +Boat.Player +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
-assembly Boat.Patches.Tests     Scripts/Patches/Tests/ +Boat.Materials +Boat.Patches +Boat.BoatPlan +Boat.Boats +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
-assembly Boat.IslandMaker.Tests Scripts/IslandMaker/Tests/ +Boat.World +Boat.Materials +Boat.LandPlan +Boat.IslandMaker +Boat.Chart +Boat.Far +Boat.MadeIslands +Boat.Land +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
+assembly Boat.LandPlan.Tests    Scripts/LandPlan/Tests/ +Boat.World +Boat.Goals +Boat.LandPlan +Boat.IslandMaker +Boat.Sky +Boat.Sea +Boat.MadeIslands +Boat.Land +Boat.Player +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
+assembly Boat.Patches.Tests     Scripts/Patches/Tests/ +Boat.Patches +Boat.BoatPlan +Boat.Boats +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
+assembly Boat.IslandMaker.Tests Scripts/IslandMaker/Tests/ +Boat.World +Boat.LandPlan +Boat.IslandMaker +Boat.Chart +Boat.Far +Boat.MadeIslands +Boat.Land +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.Chart.Tests       Scripts/Chart/Tests/ +Boat.World +Boat.Goals +Boat.Chart +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.Air.Tests         Scripts/Air/Tests/ +Boat.Air +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
-assembly Boat.Far.Tests         Scripts/Far/Tests/ +Boat.World +Boat.Materials +Boat.Save +Boat.LandPlan +Boat.Air +Boat.Far +Boat.Sky +Boat.Look +Boat.Life +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
+assembly Boat.Far.Tests         Scripts/Far/Tests/ +Boat.World +Boat.Save +Boat.LandPlan +Boat.Air +Boat.Far +Boat.Sky +Boat.Look +Boat.Life +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.Sky.Tests         Scripts/Sky/Tests/ +Boat.World +Boat.Goals +Boat.Save +Boat.LandPlan +Boat.Air +Boat.Far +Boat.Sky +Boat.Sea +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.Sea.Tests         Scripts/Sea/Tests/ +Boat.World +Boat.Goals +Boat.LandPlan +Boat.IslandMaker +Boat.Sky +Boat.Sea +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
-assembly Boat.Look.Tests        Scripts/Look/Tests/ +Boat.World +Boat.Materials +Boat.LandPlan +Boat.IslandMaker +Boat.Far +Boat.Sky +Boat.Look +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
+assembly Boat.Look.Tests        Scripts/Look/Tests/ +Boat.World +Boat.LandPlan +Boat.IslandMaker +Boat.Far +Boat.Sky +Boat.Look +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.Land.Tests        Scripts/Land/Tests/ +Boat.World +Boat.Materials +Boat.Goals +Boat.Patches +Boat.Save +Boat.LandPlan +Boat.IslandMaker +Boat.Far +Boat.Sky +Boat.Sea +Boat.Look +Boat.Land +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
-assembly Boat.Life.Tests        Scripts/Life/Tests/ +Boat.World +Boat.Materials +Boat.LandPlan +Boat.Sky +Boat.Look +Boat.Life +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
-assembly Boat.Boats.Tests       Scripts/Boats/Tests/ +Boat.World +Boat.Materials +Boat.Goals +Boat.Save +Boat.Far +Boat.Sky +Boat.Sea +Boat.BoatPlan +Boat.Land +Boat.Boats +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
+assembly Boat.Life.Tests        Scripts/Life/Tests/ +Boat.World +Boat.LandPlan +Boat.Sky +Boat.Look +Boat.Life +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
+assembly Boat.Boats.Tests       Scripts/Boats/Tests/ +Boat.World +Boat.Goals +Boat.Save +Boat.Far +Boat.Sky +Boat.Sea +Boat.BoatPlan +Boat.Land +Boat.Boats +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.MadeIslands.Tests Scripts/MadeIslands/Tests/ +Boat.World +Boat.LandPlan +Boat.MadeIslands +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.CityLook.Tests    Scripts/City/Look/Tests/ +Boat.World +Boat.CityKindFaces +Boat.IslandMaker +Boat.CityLook +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
-assembly Boat.Player.Tests     Scripts/Play/Tests/ +Boat.World +Boat.Materials +Boat.LandPlan +Boat.Far +Boat.Sky +Boat.Sea +Boat.BoatPlan +Boat.Land +Boat.Boats +Boat.Player +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
+assembly Boat.Player.Tests     Scripts/Play/Tests/ +Boat.World +Boat.LandPlan +Boat.Far +Boat.Sky +Boat.Sea +Boat.BoatPlan +Boat.Land +Boat.Boats +Boat.Player +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.Sound.Tests      Scripts/Sound/Tests/ +Boat.World +Boat.Sound +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.Menu.Tests       Scripts/Menu/Tests/ +Boat.World +Boat.BoatPlan +Boat.Player +Boat.Menu +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.Meteor.Tests     Scripts/Meteor/Tests/ +Boat.World +Boat.LandPlan +Boat.BoatPlan +Boat.Meteor +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.Net.Tests        Scripts/Net/Tests/ +Boat.World +Boat.Sound +Boat.Net +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.Measure.Tests    Scripts/Measure/Tests/ +Boat.World +Boat.Sky +Boat.Measure +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
-assembly Boat.Materials.Tests  Scripts/Materials/Tests/ +Boat.Materials +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
+assembly Boat.Materials.Tests  Scripts/Materials/Tests/ +Boat.Materials +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.CityKinds.Tests  Scripts/CityKinds/Tests/ +Boat.World +Boat.Goals +Boat.Talk +Boat.IslandMaker +Boat.CityKindFaces +Boat.CityKinds +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 place Scripts/MadeIslands/  Boat.MadeIslands
 place Scripts/Net/Runs/      Boat.NetRuns

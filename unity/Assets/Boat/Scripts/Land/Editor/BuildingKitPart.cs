@@ -11,7 +11,7 @@ public class BuildingKitPart : ScenePart
     {
         var building = new GameObject("Building kit").AddComponent<BuildingKit>();
         building.looks = new Material[KitPalette.Looks];
-        var grain = Tex(Paint.Grain()));
+        var grain = Tex(Paint.Grain());
         building.patchCells = AssetDatabase.LoadAssetAtPath<ComputeShader>(Folder + "/Scripts/Land/Shaders/PatchCells.compute");
         building.chartSheet = AssetDatabase.LoadAssetAtPath<Shader>(Folder + "/Scripts/Play/Shaders/ChartSheet.shader");
         building.looks[(int)KitLook.WornPlank] = Look(KitLook.WornPlank, "Dock planks", Tex(Paint.DockPlanks()));

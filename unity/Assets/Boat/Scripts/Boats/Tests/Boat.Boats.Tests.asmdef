@@ -1,7 +1,7 @@
 {
     "name": "Boat.Boats.Tests",
     "rootNamespace": "",
-    "references": ["Boat.Materials", "Boat.World", "Boat.Goals", "Boat.Save", "Boat.Far", "Boat.Sky", "Boat.Sea", "Boat.BoatPlan", "Boat.Land", "Boat.Boats", "Boat.TestKit", "UnityEngine.TestRunner", "UnityEditor.TestRunner", "Boat.Analyzers"],
+    "references": ["Boat.World", "Boat.Goals", "Boat.Save", "Boat.Far", "Boat.Sky", "Boat.Sea", "Boat.BoatPlan", "Boat.Land", "Boat.Boats", "Boat.TestKit", "UnityEngine.TestRunner", "UnityEditor.TestRunner", "Boat.Analyzers"],
     "includePlatforms": ["Editor"],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

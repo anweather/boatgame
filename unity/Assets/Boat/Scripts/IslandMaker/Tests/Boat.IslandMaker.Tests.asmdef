@@ -1,7 +1,7 @@
 {
     "name": "Boat.IslandMaker.Tests",
     "rootNamespace": "",
-    "references": ["Boat.Materials", "Boat.World", "Boat.LandPlan", "Boat.IslandMaker", "Boat.Chart", "Boat.Far", "Boat.MadeIslands", "Boat.Land", "Boat.TestKit", "UnityEngine.TestRunner", "UnityEditor.TestRunner", "Boat.Analyzers"],
+    "references": ["Boat.World", "Boat.LandPlan", "Boat.IslandMaker", "Boat.Chart", "Boat.Far", "Boat.MadeIslands", "Boat.Land", "Boat.TestKit", "UnityEngine.TestRunner", "UnityEditor.TestRunner", "Boat.Analyzers"],
     "includePlatforms": ["Editor"],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
