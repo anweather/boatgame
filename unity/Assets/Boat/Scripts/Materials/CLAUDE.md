@@ -3,8 +3,9 @@
 Every substance a thing is made of (wood, straw, reed, rope, cloth, stone, shell, earth, resin, leaf, a doorway's dark),
 defined once, so a change to wood reaches the boat, the houses and the trees (the user, 2026-12-03; the study
 `docs/design/studies/materials/`, round 1 of six built by M01). Words: `docs/design/GLOSSARY.md`, "Substance".
-It is not where a material is made (round 2: the Unity half, `MaterialLibrary`), nor the states over a surface (wet,
-burnt, zapped: round 5), nor the patches' burn numbers (`PatchMaterial`).
+Round 2 (M02) added its Unity half: the kit's materials made once (`MaterialLibrary`) and handed out through its face
+(`MaterialFaces`), and the kit's shaders. It is not yet the states over a surface (wet, burnt, zapped: round 5), nor the
+patches' burn numbers (`PatchMaterial`).
 
 ## As a module (R25)
 
@@ -15,10 +16,19 @@ burnt, zapped: round 5), nor the patches' burn numbers (`PatchMaterial`).
   reaches another through the library. The lint's `reference` rule (`tools/work/rules/references.mjs`) fails a reference to it,
   or to any of ours, that nothing in the assembly uses.
 - **Faces:** `Swatches.Of(substance, kind, form, variant)`, `KitPalette.SwatchOf(look)`, `SubstanceFamily.Of(substance)`,
-  `SubstanceKind`'s kinds. **May reference:** `Boat.World` by its row (it uses none of it yet, so its `.asmdef` names none); the patches only when a round needs them. No DI framework, no shared "Common".
-- **Shaders:** none yet (round 2 brings the kit's). **Tests:** `Tests/SwatchTests.cs`, run by the core
-  (`core/Tests.Materials/`, its row in `core/Tests.props`) and by the Editor (`Boat.Materials.Tests`). **Scene part:**
-  none (the kit's is the land's `BuildingKitPart`, which reads each look's colour and gloss from here).
+  `SubstanceKind`'s kinds; and the materials' face (M02, as `WaterFaces` is the hull's water), `MaterialFaces.Materials`
+  (`IMaterials`): `For(look, theme, wet)` the material a kit look is drawn with, `Made` every one handed out. The library
+  fills it (`MaterialLibrary.Fill`, once the assemblies load, after `MaterialFaces.Reset` and before any scene, and as the
+  Editor loads); read unfilled it throws naming its filler; a scene with no library answers no material. The face is here,
+  not in World, since it names the kit's looks and World names nothing above it. `BuildingKit.For` and `Of` ask it. **May reference:** `Boat.World` by its row (it uses none of it yet, so its `.asmdef` names none); the patches only when a round needs them. No DI framework, no shared "Common".
+- **Shaders:** `Shaders/Kit.shader` (`Boat/Kit`) and `KitPatches.hlsl` (moved from the land by M02, their GUIDs kept; the
+  boats' `Sail.shader` includes it), with the one writer of the globals they read, `KitPatches` (`Show`, `Hide`, `Holes`;
+  moved with them, so the library reaches no module above it; the cells on the graphics card stay the land's, `KitPatchCells`). **Tests:** `Tests/SwatchTests.cs`, run by the core
+  (`core/Tests.Materials/`, its row in `core/Tests.props`) and by the Editor (`Boat.Materials.Tests`), and
+  `Tests/MaterialLibraryTests.cs` (the Editor's: the face's lifecycle, a look made once, the scene's looks from their swatches).
+  **Scene part:** `Editor/MaterialLibraryPart` (in `Boat.Parts` by `Editor/Boat.Parts.asmref`, order 680, before the
+  kit's `BuildingKitPart`): the "Material library" with each look's material from its swatch, put as "materials" for the
+  village's, the boats', the castaway's, the robot's and the city's parts. The materials stay in `Assets/Boat/Materials/`.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`;
   a change to a number the kit draws: `measure/land/kit-shots.mjs` and the golden views before and after.
 
@@ -36,6 +46,10 @@ burnt, zapped: round 5), nor the patches' burn numbers (`PatchMaterial`).
   flax and wool. Oak and ash land the downs' tones (`Natures`) on the wood's plank exactly, palm's bark the palm trunk's
   colour (`IslandsPart`), the stones and wool the chalk city's (`docs/design/cities/chalk/materials.md`); pine and flax are
   the family's own until their numbers are chosen.
+- **The materials** (`MaterialLibrary`, M02): the scene's painted material a look (`looks`, laid by the scene part); a look
+  in a theme or wet is made once from its painted one with `KitPalette.Of`'s colour (`For`), as `BuildingKit` made them
+  before. Only `MaterialLibrary.cs` and the Unity half's files are Unity's: the core compiles the plain half's files by name
+  (`core/GameModules.props`).
 - **The kit's looks** (`KitPalette`, moved in from the land): each `KitLook` is a substance in a form and variant
   (`SwatchOf`): WornPlank wood plank worn, FreshPlank fresh, Log bark, Pole pole, Sealed pole sealed, Tarred plank
   tarred, Thatch straw, Mat reed, Flax leaf, Sail and Cloth cloth (the sail on its own shader). `Strips` and

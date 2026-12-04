@@ -167,6 +167,7 @@ place Scripts/City/Editor/  Boat.Parts
 place Scripts/Play/Editor/  Boat.Parts
 place Scripts/Sound/Editor/ Boat.Parts
 place Scripts/Meteor/Editor/ Boat.Parts
+place Scripts/Materials/Editor/ Boat.Parts
 place Editor/TestKit/       Boat.TestKit
 place Scripts/World/Tests/ Boat.World.Tests
 place Scripts/Save/Tests/ Boat.Save.Tests
@@ -221,6 +222,7 @@ Scripts/Net/Tests/                 tests
 Scripts/Measure/Tests/             tests
 Scripts/CityKinds/Tests/           tests
 Scripts/Materials/Tests/           tests
+Scripts/Materials/Editor/          editor
 Shaders/                           sea
 
 Scripts/Boats/                     boats

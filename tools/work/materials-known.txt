@@ -15,7 +15,6 @@ Scripts/City/Scene/CityHouses.cs 1
 Scripts/City/Scene/CityLamps.cs 1
 Scripts/City/Scene/CityPeople.cs 3
 Scripts/IslandMaker/City/CitySkyline.cs 1
-Scripts/Land/BuildingKit.cs 2
 Scripts/Land/Editor/IslandsPart.cs 1
 Scripts/Land/Editor/SandPart.cs 1
 Scripts/Land/GamePost.cs 2

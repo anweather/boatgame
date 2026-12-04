@@ -1,4 +1,4 @@
-// The modules' own small scenes (R06, D22): each a list of the scene parts it holds and a view to stand at, laid by the same builder as the sailing test (SailingTestBuilder.Lay) into Scenes/Modules/; the sea and the sky alone, and the home island alone under the sky. Boat > Build Module Scenes lays them all. The city's own scene (C38): one great city with the game's own sky, sea, islands, boats and player, no village and no start (CityScene); in the build beside the sailing test. The city's workbench (T111): the building kit and a lit pad alone, for one kind of a city's things at a time (WorkbenchPart); not in the build.
+// The modules' own small scenes (R06, D22): each a list of the scene parts it holds and a view to stand at, laid by the same builder as the sailing test (SailingTestBuilder.Lay) into Scenes/Modules/; the sea and the sky alone, and the home island alone under the sky. Boat > Build Module Scenes lays them all. The city's own scene (C38): one great city with the game's own sky, sea, islands, boats and player, no village and no start (CityScene); in the build beside the sailing test. The city's workbench (T111): the building kit, its looks (the material library) and a lit pad alone, for one kind of a city's things at a time (WorkbenchPart); not in the build.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -28,8 +28,8 @@ public static class ModuleScenes
     public static readonly Scene[] All =
     {
         new() { name = "SeaSky", parts = new[] { typeof(SkyPart), typeof(SeaPart), typeof(SeaSoundPart), typeof(UnderSeaPart), typeof(CloudsPart) }, stand = () => new StandPart(new Vector3(0f, 6f, -4000f), new Vector3(0f, 0f, 0f)) },
-        new() { name = CityScene.SceneName, parts = new[] { typeof(SkyPart), typeof(SeaPart), typeof(SeaSoundPart), typeof(UnderSeaPart), typeof(CloudsPart), typeof(IslandsPart), typeof(BuildingKitPart), typeof(BoatsPart), typeof(BoatPhysicsPart), typeof(OwnRaftsPart), typeof(CameraPart), typeof(SailorPart), typeof(HelmPart), typeof(SoundPart), typeof(RobotKitPart), typeof(NetPart), typeof(NetBoatsPart), typeof(CityPart) } },
-        new() { name = "CityWorkbench", parts = new[] { typeof(BuildingKitPart), typeof(WorkbenchPart) } },
+        new() { name = CityScene.SceneName, parts = new[] { typeof(SkyPart), typeof(SeaPart), typeof(SeaSoundPart), typeof(UnderSeaPart), typeof(CloudsPart), typeof(IslandsPart), typeof(MaterialLibraryPart), typeof(BuildingKitPart), typeof(BoatsPart), typeof(BoatPhysicsPart), typeof(OwnRaftsPart), typeof(CameraPart), typeof(SailorPart), typeof(HelmPart), typeof(SoundPart), typeof(RobotKitPart), typeof(NetPart), typeof(NetBoatsPart), typeof(CityPart) } },
+        new() { name = "CityWorkbench", parts = new[] { typeof(MaterialLibraryPart), typeof(BuildingKitPart), typeof(WorkbenchPart) } },
         new() { name = "Island", parts = new[] { typeof(SkyPart), typeof(IslandsPart), typeof(CloudsPart) }, stand = () => StandPart.Facing(IslandPlan.Home(Sky.DefaultSeed).centre, 450f, 60f) },
     };
 
