@@ -1,0 +1,55 @@
+# The material library (`Boat.Materials`)
+
+Every substance a thing is made of (wood, straw, reed, rope, cloth, stone, shell, earth, resin, leaf, a doorway's dark),
+defined once, so a change to wood reaches the boat, the houses and the trees (the user, 2026-12-03; the study
+`docs/design/studies/materials/`, round 1 of six built by M01). Words: `docs/design/GLOSSARY.md`, "Substance".
+It is not where a material is made (round 2: the Unity half, `MaterialLibrary`), nor the states over a surface (wet,
+burnt, zapped: round 5), nor the patches' burn numbers (`PatchMaterial`).
+
+## As a module (R25)
+
+- **Is:** `Boat.Materials` (M01), above `Boat.World` and below every module that draws a substance (the look, the land,
+  life, the boats, the meteor, the city, the player, the sound, the network, the menu: their rows in `tools/work/modules.txt`
+  list `materials`, and each `.asmdef` that references the land, the look or the boats references it).
+- **Faces:** `Swatches.Of(substance, kind, form, variant)`, `KitPalette.SwatchOf(look)`, `SubstanceFamily.Of(substance)`,
+  `SubstanceKind`'s kinds. **May reference:** `Boat.World` (and the patches, later). No DI framework, no shared "Common".
+- **Shaders:** none yet (round 2 brings the kit's). **Tests:** `Tests/SwatchTests.cs`, run by the core
+  (`core/Tests.Materials/`, its row in `core/Tests.props`) and by the Editor (`Boat.Materials.Tests`). **Scene part:**
+  none (the kit's is the land's `BuildingKitPart`, which reads each look's colour and gloss from here).
+- **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`;
+  a change to a number the kit draws: `measure/land/kit-shots.mjs` and the golden views before and after.
+
+## How it is built
+
+- **A swatch** (`Swatch`): a colour, a gloss, the recipe its texture is painted by (`PaintRecipe`, one of `Paint`'s), how
+  many planks run across its painting (`strips`), how long a painted plank is, whether both faces are drawn.
+- **A substance** (`Substance`) is a family (`SubstanceFamily`: whether it floats, whether fire chars it or only soots it,
+  what can be made of it: an oar, a plank, a wall ...) with its base swatch (`Swatches.Base`).
+- **A layer** (`SwatchLayer`) changes only what it sets: a ratio over the colour (`TintRatio`, never a colour of its own) and
+  any of the gloss, the painting, the strips and the plank length. A kind's tint, wood's forms (`SwatchForm`: plank,
+  pole, bark) and the variants (`SwatchVariant`: fresh, worn, sealed, tarred) are layers, laid in that order by
+  `Swatches.Of`, with a kind's bark over the bark form. A form or variant a substance has no layer for leaves it as it is.
+- **Kinds** (`SubstanceKind`): wood's oak, ash, pine and palm; stone's flint, chalk and sarsen (the chalk city's); cloth's
+  flax and wool. Oak and ash land the downs' tones (`Natures`) on the wood's plank exactly, palm's bark the palm trunk's
+  colour (`IslandsPart`), the stones and wool the chalk city's (`docs/design/cities/chalk/materials.md`); pine and flax are
+  the family's own until their numbers are chosen.
+- **The kit's looks** (`KitPalette`, moved in from the land): each `KitLook` is a substance in a form and variant
+  (`SwatchOf`): WornPlank wood plank worn, FreshPlank fresh, Log bark, Pole pole, Sealed pole sealed, Tarred plank
+  tarred, Thatch straw, Mat reed, Flax leaf, Sail and Cloth cloth (the sail on its own shader). `Strips` and
+  `PlankLength` read the swatch. The themes (`KitPalette.Tint`) and wet (`WetBy`) are as they were: ratios over the
+  painted colour.
+- **The paintings** (`Paint`, moved in from the look, and `PlankStrips`): planks, the dock's and the hull's planks, grain,
+  bark, cloth. The palm's own (its bark darkened to its foot, its fronds) stay the look's, `PalmPaint`, since they read
+  the palm's plan.
+
+## Gotchas
+
+- **Bit for bit (M01):** the kit's numbers are what `BuildingKitPart` wrote before, and `SwatchTests` holds each look to
+  them by its bits. A layer's sums run in doubles and round to a float once a step (`TintRatio.Over`), so a ratio can
+  land exactly on a float; the ratios were found that way (the shortest decimal that lands), and a new one must be too:
+  `(float)(from * ratio) == to` for each channel, or the test fails.
+- **The rule against a substance outside the library** (`tools/work/rules/materials.mjs`, the lint's `material`): the
+  kit's shader found by name, a material made from the kit's or Lit, a colour written to a material, a static colour
+  named for a substance, outside this folder, warn while `tools/work/materials-known.txt` lists the file at that count;
+  a new file or a grown count fails. The list may only fall, round by round (the sea, the sky, the air, the far view
+  and the chart are no substance, and are not counted).

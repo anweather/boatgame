@@ -2,8 +2,8 @@ using UnityEngine;
 
 // Textures painted from numbers, so the prototype needs no art (the idea is crew-build's Palette): planks
 // with their grain and seams, a hull's tarred planks (each strip one plank, dark seams between them and at its butts, B302), a village dock's weathered planks (each strip of DockPlanks its own plank, DockDeck, worn pale
-// down its middle where feet go and green at its ends), bark, sail cloth. Each is near white, so a material's colour tints it.
-// The scene builders save them as textures in Assets/Boat/Textures; nothing here is random (D2).
+// down its middle where feet go and green at its ends), bark, sail cloth (the palm's bark and fronds are the look's, PalmPaint). Each is near white, so a material's colour tints it.
+// The scene builders save them as textures in Assets/Boat/Textures; nothing here is random (D2). The material library's (M01): a swatch names its recipe (PaintRecipe).
 public static class Paint
 {
     public const int Size = 256;
@@ -74,16 +74,7 @@ public static class Paint
 
     public static Texture2D Bark() => Make("Bark", BarkAt);
 
-    public static Texture2D PalmBark() => Make("Palm bark", Size, Size * 5, (u, v) =>
-    {
-        float shade = PalmPlan.TrunkShade(v * PalmPlan.BarkLength);
-        var c = BarkAt(u, v * 5f);
-        return new Color(c.r * shade, c.g * shade, c.b * shade);
-    });
-
-    public static Texture2D Frond() => Make("Frond", FrondPlan.Painted);
-
-    static Color BarkAt(float u, float v)
+    public static Color BarkAt(float u, float v)
     {
         float ridges = Mathf.PerlinNoise(u * 40f, v * 3f);
         float cracks = Mathf.PerlinNoise(u * 70f, v * 14f);
@@ -114,7 +105,7 @@ public static class Paint
 
     static Texture2D Make(string name, System.Func<float, float, Color> paint) => Make(name, Size, Size, paint);
 
-    static Texture2D Make(string name, int width, int height, System.Func<float, float, Color> paint)
+    public static Texture2D Make(string name, int width, int height, System.Func<float, float, Color> paint)
     {
         var texture = new Texture2D(width, height, TextureFormat.RGB24, true) { name = name, wrapMode = TextureWrapMode.Repeat, anisoLevel = 4 };
         var pixels = new Color[width * height];

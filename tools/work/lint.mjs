@@ -13,6 +13,7 @@ import { sealedFindings, cutFindings } from './rules/assemblies.mjs';
 import { folderFindings } from './rules/modulefolders.mjs';
 import { handedFindings } from './rules/handed.mjs';
 import { cityIdFindings, byTypeFindings, knownText as cityIdsKnownText, CatalogFile, KnownFile as cityIdsKnownFile, Fails as cityIdsFail } from './rules/cityids.mjs';
+import { materialRule, knownText as materialsKnownText, KnownFile as materialsKnownFile } from './rules/materials.mjs';
 import { check as chemistryFindings, piece as chemistryPiece } from '../make/chemistry.mjs';
 import { developBranch, developTip, retiredBranches } from '../lib/branches.mjs';
 import { retiredFindings } from './rules/branchnames.mjs';
@@ -49,6 +50,10 @@ Rules:
                kit reached by its type (a type of a kit's own files or a look in its name, "bone.kelp") outside the catalog,
                its kit and the kits' folder Scripts/IslandMaker/City/, but as many times as tools/work/cityids-known.txt
                lists a file (C103); --cityids-known writes that list afresh (the curator's)
+  material     a substance defined outside the material library, Scripts/Materials/ (tools/work/rules/materials.mjs, M01): the
+               kit's shader found by name, a material made from the kit's or Lit, a colour written to a material or a static
+               colour named for a substance; a warning while tools/work/materials-known.txt lists its file at that count or
+               more, an error for a file not listed or a count grown; --materials-known writes that list afresh (the curator's)
   module       a reference from one module to another that tools/work/modules.txt does not allow (R01, D22) and that is not
                among the old ones in tools/work/modules-known.txt, or an old one used more times than its line there holds (R20):
                an error wherever it is; one used fewer times is a note; the old ones' count is printed
@@ -315,6 +320,13 @@ function main() {
   else errors.push(...byType.errors);
   for (const f of byType.fewer) console.log(`note: a kit reached by its type fewer times than listed: ${f}`);
   console.log(`a city's kit reached by its type (tools/work/rules/cityids.mjs, C103): ${byType.types} types of the kits' own files, ${byType.findings.length} uses in ${byType.uses.size} files outside the catalog, the kit and the kits' folder (${byType.known} listed in ${cityIdsKnownFile}), ${byType.errors.length} new or grown`);
+  const materials = materialRule([...texts], readFileSync(join(root, materialsKnownFile), 'utf8'));
+  if (args.includes('--materials-known')) writeFileSync(join(root, materialsKnownFile), materialsKnownText(materials.uses));
+  else errors.push(...materials.errors);
+  if (everyWarning) for (const f of materials.findings) console.log(`warning: ${f.path}:${f.line}: ${f.what} outside the material library`);
+  else for (const w of materials.warnings) console.log('warning: ' + w);
+  for (const f of materials.fewer) console.log(`note: a substance defined outside the library fewer times than listed: ${f}`);
+  console.log(`a substance defined outside the material library (tools/work/rules/materials.mjs, M01): ${materials.findings.length} in ${materials.uses.size} files (${materials.known} listed in ${materialsKnownFile}), ${materials.errors.length} new or grown`);
   const vendored = chemistryFindings(root);
   errors.push(...vendored);
   console.log(`the chemistry piece (${chemistryPiece}): ${vendored.length ? `${vendored.length} problems` : 'as synced'}`);

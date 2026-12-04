@@ -22,6 +22,7 @@
     <Compile Include="$(Game)Sky/Tests/CalmTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/Tests/FogTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Air/Tests/AirTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Materials/Tests/SwatchTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)CityKinds/Tests/CityKindsTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Far/Tests/ReachTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Far/Tests/WorldShapeTests.cs" Link="Game/%(Filename)%(Extension)" />

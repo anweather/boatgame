@@ -46,6 +46,7 @@ Scripts/Strike/                  middle
 Scripts/Look/                    middle
 Scripts/Net/                     shared
 Scripts/Patches/                 shared
+Scripts/Materials/               shared
 Scripts/Play/                    near
 Scripts/Measure/                 near
 Scripts/Measure/StartScene.cs    shared

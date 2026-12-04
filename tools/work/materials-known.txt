@@ -1,0 +1,30 @@
+# A substance defined outside the material library (M01, tools/work/rules/materials.mjs): a file and how many times it finds the kit's shader by name,
+# makes a material from the kit's or Lit, writes a colour to a material or names a static colour for a substance, outside Scripts/Materials/. The lint
+# warns on these and fails a file not listed or a count grown; one that falls is a note. The study docs/design/studies/materials/ takes them out round
+# by round. Written by the lint's --materials-known.
+Editor/Parts/SceneKit.cs 2
+Scripts/Boats/BoatGear.cs 1
+Scripts/Boats/BoatStandIns.cs 1
+Scripts/Boats/Editor/BoatsPart.cs 2
+Scripts/Boats/PatchesShown.cs 1
+Scripts/Boats/ShipLook.cs 1
+Scripts/City/Look/BoneCobbles.cs 3
+Scripts/City/Look/KitDrawn.cs 2
+Scripts/City/Scene/CityGround.cs 1
+Scripts/City/Scene/CityHouses.cs 1
+Scripts/City/Scene/CityLamps.cs 1
+Scripts/City/Scene/CityPeople.cs 3
+Scripts/IslandMaker/City/CitySkyline.cs 1
+Scripts/Land/BuildingKit.cs 2
+Scripts/Land/Editor/IslandsPart.cs 1
+Scripts/Land/Editor/SandPart.cs 1
+Scripts/Land/GamePost.cs 2
+Scripts/Land/LooseThings.cs 1
+Scripts/Land/ThatchShape.cs 3
+Scripts/Life/Reef.cs 2
+Scripts/Look/ForestShapes.cs 12
+Scripts/Look/PlantShapes.cs 7
+Scripts/Meteor/CharmShelf.cs 2
+Scripts/Meteor/IcebergShape.cs 2
+Scripts/Play/Editor/SailorPart.cs 2
+Scripts/Play/RobotBody.cs 5

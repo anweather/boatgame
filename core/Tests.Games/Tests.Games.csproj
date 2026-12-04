@@ -14,5 +14,6 @@
     <BoatModule Include="land" Why="the test file SandcastleContestTests.cs uses SandcastleBook.cs" />
     <Compile Include="../Tests/VillageRounds.cs" Link="Tests/%(Filename)%(Extension)" />
     <BoatModule Include="air" Why="far's Reach.cs uses Air.cs" />
+    <BoatModule Include="materials" Why="land's DockDeck.cs uses PlankStrips.cs" />
   </ItemGroup>
 </Project>
