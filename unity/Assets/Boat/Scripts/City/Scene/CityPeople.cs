@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The city's people drawn in its scene (C57, from K33's crowd through CityFaces.People): once the city is laid its crowd is made on a worker; each frame the nearest out of doors within Reach of the view (SmallLevels.PeopleShownTo, F51) (at most Most, the Debug page's "People drawn" row, kept between starts) are drawn instanced from PeopleShapes, each at its place on the ground turned to its heading, sized to its person (a child small, the old stooped and white-haired), posed by what it is doing (a stride's frame by the metres walked, at work its trade's motion, sitting on a bench or the ground, a child at play hopping), its carried thing at its hand, its skin and kelp cloth one of two each; the far shape past PeopleShapes.FarFrom, each figure's two shapes dither cross-faded across it over SmallLevels.FadeSeconds (F51: the whole keeps the start of the figure's dither band, the far shape the rest, a band in sixteenths of PersonFade's pattern); a figure within Clear of the player steps aside, so none stands in the player's way (none is solid). Nothing is sent: each machine draws the same from the seed and the game's time. Every SaysEvery it logs one person's place at a fixed instant (CITY CROWD), for two machines to be compared. Destroyed with its city (C68: let go with its island in the sailing world), it destroys its meshes and materials and lets the crowd go.
+// The city's people drawn in its scene (C57, from K33's crowd through CityFaces.People): once the city is laid its crowd is made on a worker; each frame the nearest out of doors within Reach of the view (SmallLevels.PeopleShownTo, F51) (at most Most, the Debug page's "People drawn" row, kept between starts) are drawn instanced from PeopleShapes, each at its place on the ground turned to its heading, sized to its person (a child small, the old stooped and white-haired), posed by what it is doing (a stride's frame by the metres walked, at work its trade's motion, sitting on a bench or the ground, a child at play hopping), its carried thing at its hand, its skin and kelp cloth one of two each (C109: a city whose kit has no people's looks draws them as magenta figures, the material library's missing look, never in another kit's); the far shape past PeopleShapes.FarFrom, each figure's two shapes dither cross-faded across it over SmallLevels.FadeSeconds (F51: the whole keeps the start of the figure's dither band, the far shape the rest, a band in sixteenths of PersonFade's pattern); a figure within Clear of the player steps aside, so none stands in the player's way (none is solid). Nothing is sent: each machine draws the same from the seed and the game's time. Every SaysEvery it logs one person's place at a fixed instant (CITY CROWD), for two machines to be compared. Destroyed with its city (C68: let go with its island in the sailing world), it destroys its meshes and materials and lets the crowd go.
 public class CityPeople : MonoBehaviour
 {
     public const float Reach = SmallLevels.PeopleShownTo, Clear = 0.9f, SaysEvery = 10f, Over = 0.04f, HopHigh = 0.12f, Stride = 1.35f, FadeSeconds = 0.5f, JumpSeconds = 5f;
@@ -83,7 +83,7 @@ public class CityPeople : MonoBehaviour
         scene = city;
         var plan = city.Plan;
         CityFaces.People?.Prepare(plan, city.seed, city.Isles != null ? city.Isles.Key : 0, city.Blocks?.stallsDrawn, city.Blocks?.floors, city.Isles?.Shape);
-        Materials(KitBuildings.Own(plan?.theme?.kit, c => c.people));
+        Materials(KitBuildings.People(plan?.theme?.kit));
         farMesh = PeopleShapes.Far("Person far");
     }
 
@@ -109,6 +109,13 @@ public class CityPeople : MonoBehaviour
         if (looks == null)
         {
             skins = cloths = null;
+            return;
+        }
+        if (looks == KitBuildings.MissingPeople)
+        {
+            var missing = Textured(CityLooks.Missing);
+            skins = cloths = new[] { new[] { missing }, new[] { missing } };
+            dark = bone = darkOld = missing;
             return;
         }
         skins = new[] { new[] { Plain(looks.skin, Swatches.Of(Substance.Skin).colour) }, new[] { Plain(looks.skin, Swatches.Of(SubstanceKind.DarkSkin).colour) } };

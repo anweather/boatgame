@@ -166,6 +166,17 @@ their recipes, and every other plot (the flint houses, the lean-to cottages, the
 the city's wall colour, flint's grey, with a straw roof. The market is empty for the same reason (the market house is not
 laid) and because chalk has no stall piece. Both wait for rounds 6 to 10.
 
+## Round 2, amended: a missing part draws a magenta-and-black checker (C109)
+
+The user (2026-12-04): see at a glance what still needs a material. `KitBuildings.Own` now gives the city's own part or
+a placeholder, still never bone's: people are magenta figures on today's body (`KitBuildings.People`, `MissingPeople`;
+their town, talk and days run as before), and a stall, lamp post, bench, bollard, door lamp or place thing the kit has no
+piece for is a magenta block of the part's size in its place (`KitBuildings.Missing`, `MissingSize`). The material is the
+library's one `missing` look (`Swatches.Missing`, `MaterialLibrary.Missing`): magenta checked with black every 0.5 m,
+glowing a little. A part with nothing to see (the walls' glow, rooms, a door's sound) still draws nothing, and the well-heads,
+troughs and the inn's pieces keep their plain shapes in the footing (C61's, which bone draws too). Bone has every part, so
+it is unchanged. Pictures: `unity/Builds/pictures/C109/` on the Mac (not in git).
+
 ## Decisions made
 
 - **Tonos is the working chalk city**, as Mawas was bone's. The game's world stays as it is (question 1).

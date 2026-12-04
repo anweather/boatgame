@@ -498,6 +498,7 @@ public sealed class KitMesh
         }
         if (look.EndsWith(Worn)) return WornOf(Unworn(look), ColourOf(Unworn(look)));
         if (look.EndsWith(Fine)) return FineOf(Unworn(look), ColourOf(Unworn(look)));
+        if (look == CityLooks.Missing) return Swatches.Missing.colour;
         if (CityLooks.IsShared(look)) return CityLooks.SharedSwatch(look).colour;
         var l = CityLooks.Of(look);
         return l != null ? l.Colour : new Color(1f, 0f, 1f);

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The great cities' building types and furniture as building kit recipes (C31, D18): eight cities a world can draw from (the chalk city on green downs, the terraced cone, the white grid on salt pans, the bone city on a whalefall, the city on the sleeping giant's back, the stilt city in the mangroves, the town in the mushroom caps, the cliff city of the birds), each with its building types and its furniture made from its own island's entries alone, and the shapes they share (a walled shell, an inside's floor and faces, a sign: a thing hung out and a board for a name in the city's own lettering). A city is asked for by its name, its biome, its great site's id or its city theme's id, a type by its name or its role; Make sizes a type to a plot's frontage and depth, Street gives a row of houses no two alike, from the seed.
+// The great cities' building types and furniture as building kit recipes (C31, D18): eight cities a world can draw from (the chalk city on green downs, the terraced cone, the white grid on salt pans, the bone city on a whalefall, the city on the sleeping giant's back, the stilt city in the mangroves, the town in the mushroom caps, the cliff city of the birds), each with its building types and its furniture made from its own island's entries alone, and the shapes they share (a walled shell, an inside's floor and faces, a sign: a thing hung out and a board for a name in the city's own lettering). A city is asked for by its name, its biome, its great site's id or its city theme's id, a type by its name or its role; Make sizes a type to a plot's frontage and depth, Street gives a row of houses no two alike, from the seed. A part a city's kit does not have is its own placeholder, never another kit's (C109): Own gives the city's part or the placeholder asked for, People magenta figures (MissingPeople), DoorLamp and Missing a block of the part's size (MissingSize) in the missing look (CityLooks.Missing, the library's magenta-and-black checker).
 public static class FurnitureKind
 {
     public const string Seat = "seat", Bed = "bed", Table = "table", Store = "store", Lamp = "lamp", Hearth = "hearth", MarketStall = "stall", Sign = "sign", Water = "water", Tie = "tie";
@@ -165,18 +165,42 @@ public static class KitBuildings
 
     public static IKit Face(string city) => City(city);
 
-    public static T Own<T>(string city, System.Func<KitCity, T> part) where T : class
+    public static T Own<T>(string city, System.Func<KitCity, T> part, System.Func<KitCity, T> missing = null) where T : class
     {
         var own = city != null ? City(city) : null;
-        return own != null ? part(own) : null;
+        return own == null ? null : part(own) ?? missing?.Invoke(own);
     }
+
+    public const string DoorLampKind = "door lamp";
+
+    public static readonly KitPeople MissingPeople = new(CityLooks.Missing, CityLooks.Missing, CityLooks.Missing, CityLooks.Missing);
+
+    public static KitPeople People(string city) => Own(city, c => c.people, c => MissingPeople);
 
     public static string DoorStuff(KitRecipe r) => Own(r.city, c => c.doorStuff)?.Invoke(r);
 
-    public static KitRecipe DoorLamp(string city)
+    public static KitRecipe DoorLamp(string city) => Own(city, c => c.doorLamp != null ? Furniture(c.id, c.doorLamp) : null, c => Missing(c.id, DoorLampKind));
+
+    public static Vector3 MissingSize(string kind) => kind switch
     {
-        var own = Own(city, c => c.doorLamp != null ? c : null);
-        return own == null ? null : Furniture(own.id, own.doorLamp);
+        FurnitureKind.MarketStall or "raft stall" => new Vector3(2.4f, 2.2f, 1.5f),
+        "lamp post" => new Vector3(0.3f, 2.6f, 0.3f),
+        DoorLampKind or "inn lamp" => new Vector3(0.3f, 0.6f, 0.3f),
+        "bench" or "inn bench" => new Vector3(1.6f, 0.45f, 0.45f),
+        "inn table" => new Vector3(1.8f, 0.75f, 0.7f),
+        "bollard" => new Vector3(0.4f, 0.8f, 0.4f),
+        "censer" => new Vector3(0.6f, 1f, 0.6f),
+        _ => Vector3.one,
+    };
+
+    public static KitRecipe Missing(string city, string kind)
+    {
+        var c = city != null ? City(city) : null;
+        if (c == null) return null;
+        var size = MissingSize(kind);
+        var r = new KitRecipe(c.id, kind, BuildingRole.Furniture, false, size.x, size.z, 0);
+        Slab(r, KitPart.Post, CityLooks.Missing, Vector3.zero, size);
+        return r;
     }
 
     public static KitRecipe PlayThing(string city, string name)

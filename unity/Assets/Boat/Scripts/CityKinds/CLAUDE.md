@@ -51,10 +51,12 @@ home ground are the theme's, and the test holds them so.
   C103: the city's fronts, ground, houses, stairs, wall, the hinterland and its four look files), a list that only
   shrinks (`node tools/work/lint.mjs --cityids-known` writes it). The plan's people and the game's doors, rooms, windows
   and people reach the kit only through its face: `KitBuildings.Face(city)` (an `IKit`), `KitBuildings.Own(city, part)`
-  (the city's own part, or nothing: C108, the chalk study's round 2, "a missing part draws nothing, never bone's"; a city
-  with no people's looks draws no people, no glow its walls no glow, no rooms no furnishing, no door stuff no door's
-  sound, no door lamp no lamp; `CityKindsTests.AKitsPartIsItsOwnOrNothingNeverAnotherKits`), `DoorLamp`,
-  `DoorStuff`, `PlayThing`.
+  (the city's own part, else the placeholder asked for, else nothing; never another kit's: C108, then C109, the user's
+  "a missing kit part draws a magenta-and-black checker"), `People` (its own, else `MissingPeople`: magenta figures on
+  today's body, the town life as before), `DoorLamp` (its own, else a magenta block of a lamp's size), `Missing(city,
+  kind)` (a block of the part's size, `MissingSize`, in `CityLooks.Missing`: the street's stalls, lamp posts, benches and
+  bollards, place things), `DoorStuff`, `PlayThing`. No glow, no rooms and no door's sound still draw nothing (nothing to
+  see); `CityKindsTests.AKitsMissingPartIsTheMagentaCheckerNeverAnotherKits`.
 - **A yard's offer** is the catalog's join (`CityKinds.Yard`): the plan's `buildsShips` and `breaksShips` choose
   `YardOffers.Builds`, `Mends` or `Breaks`.
 - **A new kind** is a line in `CityKinds.All` and the parts it names; the test fails until every id is found.

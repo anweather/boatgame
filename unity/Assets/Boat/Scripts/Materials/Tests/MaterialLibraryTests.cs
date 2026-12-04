@@ -1,4 +1,4 @@
-// The material library's Unity half and its face (M02): the face is filled before any scene and read unfilled throws naming its filler; the library hands each look its painted material at home and dry, and a themed or wet one made once from it with KitPalette's colour; a city's material (M04) made new from a look's painted one, averaging a colour or in one; through the face a module gets the scene's own library's materials, the ones the scene part laid from each look's swatch.
+// The material library's Unity half and its face (M02): the face is filled before any scene and read unfilled throws naming its filler; the library hands each look its painted material at home and dry, and a themed or wet one made once from it with KitPalette's colour; the missing part's checker (C109) made once from the stone's; a city's material (M04) made new from a look's painted one, averaging a colour or in one; through the face a module gets the scene's own library's materials, the ones the scene part laid from each look's swatch.
 using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
@@ -110,6 +110,36 @@ public class MaterialLibraryTests
             Assert.AreEqual("Boat/Kit", m.shader.name, look + "'s shader");
             Near(KitPalette.SwatchOf(look).colour, m.GetColor("_BaseColor"), look + "'s colour");
             Assert.AreEqual(KitPalette.SwatchOf(look).gloss, m.GetFloat("_Smoothness"), 1e-5f, look + "'s gloss");
+        }
+    }
+
+    [Test]
+    public void AMissingPartIsOneSharedMagentaAndBlackCheckerMadeFromTheKitsStone()
+    {
+        var go = new GameObject("Material library test");
+        var painted = new Material(Shader.Find("Boat/Kit")) { color = KitPalette.SwatchOf(KitLook.Stone).colour };
+        try
+        {
+            var library = go.AddComponent<MaterialLibrary>();
+            library.looks = new Material[KitPalette.Looks];
+            library.looks[(int)KitLook.Stone] = painted;
+            var missing = library.Missing;
+            Assert.AreSame(missing, library.Missing, "the checker made twice");
+            Assert.AreEqual("Boat/Kit", missing.shader.name);
+            Near(new Color(1f, 0f, 1f), missing.GetColor("_BaseColor"), "magenta");
+            var checks = (Texture2D)missing.GetTexture("_BaseMap");
+            Assert.AreEqual(Color.white, checks.GetPixel(0, 0), "a mesh without UVs draws the magenta check");
+            Assert.AreEqual(Color.black, checks.GetPixel(checks.width / 2, 0), "and its neighbour black");
+            Assert.AreEqual(Color.white, checks.GetPixel(checks.width / 2, checks.height / 2));
+            Assert.IsTrue(missing.IsKeywordEnabled("_EMISSION"), "it glows, so it is seen in shade");
+            CollectionAssert.Contains(library.Made, missing);
+            Object.DestroyImmediate(checks);
+            Object.DestroyImmediate(missing);
+        }
+        finally
+        {
+            Object.DestroyImmediate(go);
+            Object.DestroyImmediate(painted);
         }
     }
 }
