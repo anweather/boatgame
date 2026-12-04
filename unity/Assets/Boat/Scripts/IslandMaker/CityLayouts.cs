@@ -33,7 +33,7 @@ public static class CityLayouts
     static readonly float[] YardTurns = { 0f, 20f, -20f, 40f, -40f };
     public const int SpotTries = 900, NearTries = 80, InfillRounds = 3, SetDownRounds = 4, MostSideStreets = 60;
     public const float AtTheWater = 1f;
-    public const float LandingApart = 70f, LandingWater = 12f, LandingFromQuayMost = 420f, WorkshopApart = 45f, WorkshopAmong = 40f;
+    public const float LandingApart = 70f, LandingWater = 12f, LandingFromQuayMost = 420f, WorkshopApart = 45f, WorkshopAmong = 40f, CrossOffGreat = 60f;
     public const float PontoonOff = 2f;
     public static readonly float[] RowSlack = { 0f, 0.5f, 1f, 1.5f, 2f, 3f, 4f };
     static readonly float[] RowSearch = { 0f, 2f, -2f, 4f, -4f, 6f, -6f, 8f, -8f, 12f, -12f };
@@ -830,14 +830,17 @@ public static class CityLayouts
         var up = (plan.market - plan.quay).sqrMagnitude > 1f ? (plan.market - plan.quay).normalized : -plan.seaward;
         Major(w, plan.market, greatAt, "Street");
         Vector2 best = Perp(up);
-        float longest = 0f;
+        float longest = 0f, offBest = -1f;
+        var toGreat = (greatAt - plan.market).sqrMagnitude > 1f ? (greatAt - plan.market).normalized : up;
         for (int k = -3; k <= 3; k++)
         {
             var dir = (Quaternion.Euler(0f, 0f, k * 12f) * (Vector3)Perp(up));
             var d = new Vector2(dir.x, dir.y);
             float run = Run(w, plan.market, d, plan.radius) + Run(w, plan.market, -d, plan.radius);
-            if (run > longest)
+            float off = Mathf.Min(CrossOffGreat, Mathf.Min(Vector2.Angle(d, toGreat), Vector2.Angle(-d, toGreat)));
+            if (off > offBest || off == offBest && run > longest)
             {
+                offBest = off;
                 longest = run;
                 best = d;
             }
