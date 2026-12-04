@@ -8,5 +8,6 @@
     <BoatModule Include="ship;world;landplan;far;sky;sea;look;land;boats;air" />
     <BoatModule Include="patches" />
     <BoatModule Include="player" Why="the test file ShipInAStormTests.cs uses QuickRun.cs" />
+    <BoatModule Include="materials" Why="boats's BoatLevels.cs uses KitPalette.cs" />
   </ItemGroup>
 </Project>

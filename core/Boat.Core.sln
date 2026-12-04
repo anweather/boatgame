@@ -58,7 +58,6 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tests.Patches", "Tests.Patches\Tests.Patches.csproj", "{07070088-65F6-4045-8A8A-4CC464BD4BA0}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tests.Chart", "Tests.Chart\Tests.Chart.csproj", "{224359AA-BECF-4F27-8C59-C2339E031027}"
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ChemLand", "ChemLand\ChemLand.csproj", "{42390476-AD4C-41A8-BF5C-206E99BD4998}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Chemistry", "Chemistry\Chemistry.csproj", "{83DCFAB0-BC01-4089-AEC5-C881AEBCF34F}"
 EndProject
@@ -73,6 +72,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tests.Integration.Sailing", "Tests.Integration.Sailing\Tests.Integration.Sailing.csproj", "{D788200E-6F88-40FB-A509-F89A96B83C73}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tests.Integration.Save", "Tests.Integration.Save\Tests.Integration.Save.csproj", "{11BD6202-2806-4617-AB71-D22139AFFE9C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tests.Materials", "Tests.Materials\Tests.Materials.csproj", "{F4BDB1FF-A3DF-4F39-978A-2D71C098D65E}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -195,10 +196,6 @@ Global
 		{224359AA-BECF-4F27-8C59-C2339E031027}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{224359AA-BECF-4F27-8C59-C2339E031027}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{224359AA-BECF-4F27-8C59-C2339E031027}.Release|Any CPU.Build.0 = Release|Any CPU
-		{42390476-AD4C-41A8-BF5C-206E99BD4998}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{42390476-AD4C-41A8-BF5C-206E99BD4998}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{42390476-AD4C-41A8-BF5C-206E99BD4998}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{42390476-AD4C-41A8-BF5C-206E99BD4998}.Release|Any CPU.Build.0 = Release|Any CPU
 		{83DCFAB0-BC01-4089-AEC5-C881AEBCF34F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{83DCFAB0-BC01-4089-AEC5-C881AEBCF34F}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{83DCFAB0-BC01-4089-AEC5-C881AEBCF34F}.Release|Any CPU.ActiveCfg = Release|Any CPU
@@ -227,5 +224,9 @@ Global
 		{11BD6202-2806-4617-AB71-D22139AFFE9C}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{11BD6202-2806-4617-AB71-D22139AFFE9C}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{11BD6202-2806-4617-AB71-D22139AFFE9C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F4BDB1FF-A3DF-4F39-978A-2D71C098D65E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F4BDB1FF-A3DF-4F39-978A-2D71C098D65E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F4BDB1FF-A3DF-4F39-978A-2D71C098D65E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F4BDB1FF-A3DF-4F39-978A-2D71C098D65E}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

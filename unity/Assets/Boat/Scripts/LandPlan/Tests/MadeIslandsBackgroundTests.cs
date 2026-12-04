@@ -10,6 +10,7 @@ using UnityEngine;
 public class MadeIslandsBackgroundTests
 {
     static readonly ManualResetEventSlim outlinesSeen = new(false);
+    static readonly double WaitSeconds = System.Runtime.InteropServices.RuntimeInformation.IsOSPlatform(System.Runtime.InteropServices.OSPlatform.OSX) ? 240 : 120;
 
     [TearDown]
     public void Stop()
@@ -54,7 +55,7 @@ public class MadeIslandsBackgroundTests
         var clock = Stopwatch.StartNew();
         int changes = IslandPlan.Changes;
         double coarseAt = -1;
-        while (clock.Elapsed.TotalSeconds < 120)
+        while (clock.Elapsed.TotalSeconds < WaitSeconds)
         {
             IslandPlan.Near(1, city, 3000f, near);
             var now = near.Find(p => (p.centre - city).magnitude < 1f);
@@ -76,6 +77,6 @@ public class MadeIslandsBackgroundTests
             }
             System.Threading.Thread.Sleep(100);
         }
-        Assert.Fail($"the city not made in 120 s ({source.Made} made, {source.Waiting} waiting, failed: {source.Failed?.Message})");
+        Assert.Fail($"the city not made in {WaitSeconds:0} s (the Mac waits twice the PC's 120 s, T147: alone its Editor makes the city in about 50 s against the PC core's 39.9 s, and inside the whole Editor set it missed 120 s; {source.Made} made, {source.Waiting} waiting, failed: {source.Failed?.Message})");
     }
 }

@@ -62,6 +62,13 @@
     <GameModuleFile Include="$(Game)Patches/PatchShare.cs"                               Module="patches" />
     <GameModuleFile Include="$(Game)Patches/PatchWeather.cs"                             Module="patches" />
     <GameModuleFile Include="$(Game)Patches/Patches.cs"                                  Module="patches" />
+    <GameModuleFile Include="$(Game)Materials/KitPalette.cs"                             Module="materials" />
+    <GameModuleFile Include="$(Game)Materials/PlankStrips.cs"                            Module="materials" />
+    <GameModuleFile Include="$(Game)Materials/Substance.cs"                              Module="materials" />
+    <GameModuleFile Include="$(Game)Materials/SubstanceKind.cs"                          Module="materials" />
+    <GameModuleFile Include="$(Game)Materials/Swatch.cs"                                 Module="materials" />
+    <GameModuleFile Include="$(Game)Materials/Swatches.cs"                               Module="materials" />
+    <GameModuleFile Include="$(Game)Materials/TintRatio.cs"                              Module="materials" />
     <GameModuleFile Include="$(Game)Goals/Archetypes.cs"                                 Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Ask.cs"                                        Module="goals" />
     <GameModuleFile Include="$(Game)Goals/AskBoard.cs"                                   Module="goals" />
@@ -292,7 +299,6 @@
     <GameModuleFile Include="$(Game)Look/FrondPlan.cs"                                   Module="look" />
     <GameModuleFile Include="$(Game)Look/GrassPlan.cs"                                   Module="look" />
     <GameModuleFile Include="$(Game)Look/GroundPalette.cs"                               Module="look" />
-    <GameModuleFile Include="$(Game)Look/PlankStrips.cs"                                 Module="look" />
     <GameModuleFile Include="$(Game)Look/PlantShapes.cs"                                 Module="look" />
     <GameModuleFile Include="$(Game)Look/SwayPlan.cs"                                    Module="look" />
     <GameModuleFile Include="$(Game)Look/TreeLevels.cs"                                  Module="look" />
@@ -317,7 +323,6 @@
     <GameModuleFile Include="$(Game)Land/FootprintBook.cs"                               Module="land" />
     <GameModuleFile Include="$(Game)Land/Haul.cs"                                        Module="land" />
     <GameModuleFile Include="$(Game)Land/HutPlan.cs"                                     Module="land" />
-    <GameModuleFile Include="$(Game)Land/KitPalette.cs"                                  Module="land" />
     <GameModuleFile Include="$(Game)Land/LooseGrips.cs"                                  Module="land" />
     <GameModuleFile Include="$(Game)Land/SandHands.cs"                                   Module="land" />
     <GameModuleFile Include="$(Game)Land/SandPatchPlan.cs"                               Module="land" />

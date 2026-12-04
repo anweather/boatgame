@@ -17,5 +17,6 @@
     <Compile Include="../Islands/KindPicture.cs;../Islands/DoorPicture.cs;../Islands/KitRaster.cs;../Islands/Png.cs" Link="Tools/%(Filename)%(Extension)" />
     <BoatModule Include="air" Why="far's Reach.cs uses Air.cs" />
     <BoatModule Include="citykindfaces" Why="islandmaker names the city kind's words, BuildingRole and the kit's face (C103)" />
+    <BoatModule Include="materials" Why="the test file CityBuildingsTests.cs uses KitPalette.cs" />
   </ItemGroup>
 </Project>

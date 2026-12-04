@@ -290,7 +290,9 @@ and the sailing word follows once in brackets.
   (`docs/design/studies/materials/`). A substance is a family with **kinds** (wood: oak, pine, palm), alike in their
   properties (each floats, an oar can be made of it) and each with its own look; a kind may have bark, a layer over
   its wood. Its **swatch** is its colour, gloss and texture, with **variants** (fresh, worn, tarred) and a city's or
-  island's customising as a layer over the default. Its **states** (wet, burnt, zapped, oily) are drawn over any
+  island's customising as a layer over the default. Wood comes in **forms** (a plank, a pole, a log in its bark); a kind, a
+  form, a variant and a theme are each a **layer** over the swatch, its colour changed only by a ratio (`Scripts/Materials/`,
+  M01). Its **states** (wet, burnt, zapped, oily) are drawn over any
   substance by the library's one state shader. Not a Unity material, and not a patch's burn numbers
   (`PatchMaterial`) or the chemistry's material kind.
 

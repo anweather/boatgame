@@ -17,10 +17,10 @@ public class IslandsPart : ScenePart
         bed.grass.SetColor("_Lush", new Color(0.09f, 0.22f, 0.07f));
         bed.grass.SetColor("_Dry", new Color(0.52f, 0.5f, 0.27f));
         bed.grass.SetColor("_Earth", new Color(0.43f, 0.34f, 0.23f));
-        bed.palmTrunk = Mat("Palm trunk", Palm(), new Color(0.47f, 0.4f, 0.31f), smoothness: 0.05f, texture: Tex(Paint.PalmBark(), clampUp: true));
+        bed.palmTrunk = Mat("Palm trunk", Palm(), new Color(0.47f, 0.4f, 0.31f), smoothness: 0.05f, texture: Tex(PalmPaint.Bark(), clampUp: true));
         bed.palmLeaf = Mat("Palm leaf", Lit(), new Color(0.2f, 0.38f, 0.13f), smoothness: 0.25f);
         bed.palmLeaf.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Back);
-        bed.palmFrond = Mat("Palm frond", Palm(), Color.white, smoothness: 0.25f, texture: Tex(Paint.Frond()));
+        bed.palmFrond = Mat("Palm frond", Palm(), Color.white, smoothness: 0.25f, texture: Tex(PalmPaint.Frond()));
         bed.palmFrond.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Back);
         bed.palmTrunk.enableInstancing = true;
         bed.palmLeaf.enableInstancing = true;
