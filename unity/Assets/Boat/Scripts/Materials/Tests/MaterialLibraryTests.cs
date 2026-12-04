@@ -1,4 +1,4 @@
-// The material library's Unity half and its face (M02): the face is filled before any scene and read unfilled throws naming its filler; the library hands each look its painted material at home and dry, and a themed or wet one made once from it with KitPalette's colour; through the face a module gets the scene's own library's materials, the ones the scene part laid from each look's swatch.
+// The material library's Unity half and its face (M02): the face is filled before any scene and read unfilled throws naming its filler; the library hands each look its painted material at home and dry, and a themed or wet one made once from it with KitPalette's colour; a city's material (M04) made new from a look's painted one, averaging a colour or in one; through the face a module gets the scene's own library's materials, the ones the scene part laid from each look's swatch.
 using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
@@ -61,6 +61,38 @@ public class MaterialLibraryTests
         Assert.AreEqual(want.g, got.g, 1e-5f, what);
         Assert.AreEqual(want.b, got.b, 1e-5f, what);
         Assert.AreEqual(want.a, got.a, 1e-5f, what);
+    }
+
+    [Test]
+    public void ACitysMaterialIsMadeNewFromItsLooksPaintedOne()
+    {
+        var go = new GameObject("Material library test");
+        var painted = new Material(Shader.Find("Boat/Kit")) { color = KitPalette.SwatchOf(KitLook.Stone).colour };
+        Material averaging = null, coloured = null, door = null;
+        try
+        {
+            var library = go.AddComponent<MaterialLibrary>();
+            library.looks = new Material[KitPalette.Looks];
+            library.looks[(int)KitLook.Stone] = painted;
+            var wanted = new Color(0.62f, 0.6f, 0.56f);
+            averaging = library.Averaging(KitLook.Stone, wanted, 32, "stone (kit.stone)");
+            Assert.AreNotSame(painted, averaging);
+            Assert.AreEqual("stone (kit.stone)", averaging.name);
+            Near(StandInLooks.Under(wanted, StandInLooks.MeanOf(painted.GetTexture("_BaseMap"), 32)), averaging.GetColor("_BaseColor"), "the city's stone, averaging its own colour");
+            coloured = library.Coloured(KitLook.Stone, wanted, true, "stone (city)");
+            Near(wanted, coloured.GetColor("_BaseColor"), "the city's walls in its colour");
+            Assert.AreEqual(0f, coloured.GetFloat("_Cull"), "drawn from both sides");
+            door = library.Coloured(KitLook.Stone, null, false, "stone, as painted");
+            Near(painted.color, door.GetColor("_BaseColor"), "no colour of the city's: the look as painted");
+            Assert.IsNull(library.Averaging(KitLook.Log, wanted, 32, "log"), "a look the library has no painting of");
+            CollectionAssert.AreEquivalent(new[] { painted }, library.Made, "a city's materials are its own to keep, not the library's");
+        }
+        finally
+        {
+            foreach (var m in new[] { averaging, coloured, door }) if (m != null) Object.DestroyImmediate(m);
+            Object.DestroyImmediate(go);
+            Object.DestroyImmediate(painted);
+        }
     }
 
     [Test]

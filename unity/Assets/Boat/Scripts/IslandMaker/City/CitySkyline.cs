@@ -133,7 +133,7 @@ public sealed class CitySkyline
     {
         if (plan.theme == null || entry == null) return otherwise;
         foreach (var l in CityLooks.All)
-            if (l.city == plan.theme.id && l.entry == entry) return CityLooks.ColourOf(l.biome, l.source, l.entry);
+            if (l.city == plan.theme.id && l.entry == entry) return l.Colour;
         return otherwise;
     }
 

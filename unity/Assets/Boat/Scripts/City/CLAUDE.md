@@ -54,7 +54,7 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   `BuildingWidth` by `BuildingDepth`, turned to its front) a block 3 m a floor high on the lowest ground under it, a
   pitched roof along its frontage (flat on the great building and the market's), a dark door on its front; a plot that
   holds water (a shipyard, a floating or wading building, or one whose ground is under the sea) a roof on posts and no
-  walls. Walls and roofs in the city's own colours (its materials' entries as `CityLooks.ColourOf` colours them), three
+  walls. Walls and roofs in the city's own colours (its materials' entries as their looks colour them: the material library's swatch, `CityLook.Colour`, M04), three
   meshes for the whole city drawn from both sides, a box collider a walled block, turned as its walls are (P02: before,
   every block's but a square one's lay a quarter turn off its walls, so one walked 2 m into a house and the third-person
   camera stood in its walls; `CityBlocksTests`). The same three meshes are the city
@@ -242,8 +242,8 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
 | Assembly | Folder | Uses | Who may name it |
 |---|---|---|---|
 | `Boat.World` | `Scripts/World/` (`World`, `Seeded`, `GameClock`, `Cost`, `Every`, `MenuRows`) | nothing | anyone |
-| `Boat.IslandMaker` | `Scripts/IslandMaker/` (the plans, the recipes in `City/`, `KitMesh`) | `Boat.World` | anyone the module map lets use the island maker |
-| `Boat.CityLook` | `Scripts/City/Look/` (`KitDrawn`, `KitPaints`, `CityPaving`, `CityBlocks`, `CityFurniture`) | `Boat.World`, `Boat.IslandMaker` | `Scripts/City/` only |
+| `Boat.IslandMaker` | `Scripts/IslandMaker/` (the plans, the recipes in `City/`, `KitMesh`) | `Boat.World`, `Boat.Materials` (M04: the cities' looks are the library's) | anyone the module map lets use the island maker |
+| `Boat.CityLook` | `Scripts/City/Look/` (`KitDrawn`, `CityPaving`, `CityBlocks`, `CityFurniture`) | `Boat.World`, `Boat.IslandMaker` | `Scripts/City/` only |
 | `Boat.CityFaces` | `Scripts/City/Faces/` (`CityFaces`: the sea, the islands, the crew, the boats) | `Boat.World`, `Boat.IslandMaker` | `Scripts/City/` only |
 | `Boat.CityScene` | `Scripts/City/Scene/` (`CityScene`, `CityGround`, `CityHouses`, `CityStart`) | the four above | `Scripts/City/` and the scene builder and its tests (`Editor/`) |
 | `Boat.City` | `Scripts/City/Game/` (R21: `CityFacesFilled` fills the faces, `CityBoats` the boat code, `CitiesInWorld`, `CityViews`; its shaders in `Game/Shaders/`) | the module's map, the four above and `Boat.MadeIslands` | anyone the module map lets use the city |
@@ -254,7 +254,7 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   islands (only the city's island made, its plan, made, raised, its height and shape), the crew (stand, aboard) and
   the boats (lay the raft, leave the spare ones out, which hulls step), which `City/Game/CityFacesFilled` fills before
   the first scene loads. Its Debug row is added through `MenuRows` (the world's), so the menu no longer names the city.
-  The kit's post is the city's own (`KitDrawn.Post`) and its looks are `KitPaints` by name. A change in `CityHouses`:
+  The kit's post is the city's own (`KitDrawn.Post`) and its looks are the material library's (`KitDrawn.Paint`, through `MaterialFaces`; `KitPaints`, the scene's copy, until M04). A change in `CityHouses`:
   Unity compiles `Boat.CityScene` alone, 1.8 to 2.1 s (a change in the game's assembly 2.7 to 2.8 s), then its domain
   reload, 6.5 s either way; `make/compile.mjs` 29 to 33 s against its own 25 s with nothing changed. `picked.mjs` runs
   the island maker's test project for it.
@@ -262,9 +262,9 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   `World.HomeCentre`, which the islands' plan and `WorldSites` both read: `WorldSites` had asked `IslandPlan.Home` for it,
   the island maker's one use of the islands' plan); the island maker's four game-facing files (`MadeIslands` with
   `MadeGround`, `Growth`, `NearestCity`, `InPlay/MadeIslandsInPlay`) to `Scripts/MadeIslands/`, still the island maker's
-  module; the drawer, the paving, the blocks and the furniture to `City/Look/`. The look's kit paints come from
-  `KitPaints` (the scene's copy of the building kit's looks by name), filled by the city's scene part and the
-  workbench's when the scene is laid, so the look never names the game's `BuildingKit`.
+  module; the drawer, the paving, the blocks and the furniture to `City/Look/`. The look's kit paints came from
+  `KitPaints` (the scene's copy of the building kit's looks by name) until M04; they come from the material library's
+  face now (`KitDrawn.Paint`), so the look still never names the game's `BuildingKit`.
 - **What stopped a cleaner cut:** the city's scene code (`CityScene`, `CityGround`, `CityHouses`, `CityWalk`) stands on
   the sea, the islands' raising, the player (`LandCrew`), the boats and the kit's parts (`BuildingKit.Post`), so it stays
   in the game's assembly, and that assembly uses the look; so a change in the look or a recipe still recompiles the
@@ -288,7 +288,7 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   the recipe's near list as flat-shaded faces; the kit's own triangles for a box, prism, pyramid, round post and cone,
   a plain pyramid or cone for thatch), in the kit's paint for the look (`KitMesh.PaintOf`) coloured the look's own
   colour (`KitMesh.ColourOf`, the same the core's building sheets use), one material a look shared by every caller
-  (`KitDrawn.Material(look)`, from the scene's `KitPaints`). `solid` true gives each look's mesh a static mesh collider; false none.
+  (`KitDrawn.Material(look)`, made by the material library from the look's kit paint, `MaterialFaces`' `Averaging`, M04). `solid` true gives each look's mesh a static mesh collider; false none.
 - **A bone drawn plain or laid (C44):** a box or round post in a bone look is drawn as its bone fitted in it (`KitMesh`,
   a rib along its longest axis, a vertebra an upright drum with its processes, about 160 triangles); a recipe asks
   otherwise per solid with `r.Bones` (`BoneForm`, kept on each `KitSolid` added while it is set): `Plain` a dressed

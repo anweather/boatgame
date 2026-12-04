@@ -113,7 +113,12 @@ after) unchanged, or by the user approving the pictures of what changed.
    for the ship's hands and the city's people; the stand-ins' measured means and their palette material are the library's
    `StandInLooks`, which the city's look and scene now reference): flax and palm leaf, the openings, the anchor's stone,
    the sail's cloth, people's skin and bone, the stand-ins' measured means. *Unchanged.*
-4. **The cities on the library:** `KitMesh`, `KitDrawn`, `CityHouses`, `CityGround`, `CityPeople` ask the face;
+4. **The cities on the library** (built by M04: each city look is its kit look in its kind, chalk's flint, chalk, sarsen,
+   oak, ash and wool and salt's date palm a palm, or under its city's own layer, a ratio landing on its `Natures` entry
+   exactly; the shared looks the kit's under the cities' layer; `KitDrawn` and `CityHouses` get the kit's paints and their
+   materials from the face, `Averaging` and `Coloured`, and `KitPaints` is gone; people's dark is `Substance.Hair` and the
+   city's darker skin a shade of skin, `SubstanceKind.DarkSkin`; `WornOf` and `FineOf` stay `KitMesh`'s for now):
+   `KitMesh`, `KitDrawn`, `CityHouses`, `CityGround`, `CityPeople` ask the face;
    each city look becomes a kind or a theme layer over the kit's default. *Where kit and city disagreed, the city
    keeps its colour as its own layer, so its views stay as they are; the kit's look is the default under it.*
 5. **Trees, thatch, ground, states, glows:** trees are their wood's kinds with bark, straw reads straw; the ground

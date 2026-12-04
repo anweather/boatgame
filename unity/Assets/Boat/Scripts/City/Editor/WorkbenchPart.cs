@@ -1,4 +1,4 @@
-// The city's workbench (T111, the user: "a dedicated scene per building type"): a scene to look at one kind of a city's things alone, laid only into ModuleScenes' "CityWorkbench" beside the building kit's looks (MaterialLibraryPart): a sun as the game's by day (from the south-east, 50 degrees up, warm white) and the sky's light round it, a bare pad of 60 by 40 m in a mid grey, a figure 1.8 m high at its corner for scale, a camera (Workbench camera) the tools aim, and the kit's paints for the city's look (KitPaints, Paints: the building kit's looks by their names). No sea, sky, weather, islands, boats, player or net: tools/measure/city/kit.mjs draws a kind here in the Editor, without Play mode.
+// The city's workbench (T111, the user: "a dedicated scene per building type"): a scene to look at one kind of a city's things alone, laid only into ModuleScenes' "CityWorkbench" beside the building kit's looks (MaterialLibraryPart): a sun as the game's by day (from the south-east, 50 degrees up, warm white) and the sky's light round it, a bare pad of 60 by 40 m in a mid grey, a figure 1.8 m high at its corner for scale, and a camera (Workbench camera) the tools aim; the city's look takes the kit's paints from the material library's face (M04). No sea, sky, weather, islands, boats, player or net: tools/measure/city/kit.mjs draws a kind here in the Editor, without Play mode.
 using UnityEngine;
 
 public class WorkbenchPart : ScenePart
@@ -10,20 +10,9 @@ public class WorkbenchPart : ScenePart
 
     public override bool Wanted => false;
 
-    public static void Paints(GameObject on)
-    {
-        var kit = Object.FindFirstObjectByType<MaterialLibrary>();
-        var paints = on.AddComponent<KitPaints>();
-        var names = System.Enum.GetNames(typeof(KitLook));
-        paints.names = names;
-        paints.materials = new Material[names.Length];
-        for (int i = 0; i < names.Length; i++) paints.materials[i] = kit != null && i < kit.looks.Length ? kit.looks[i] : null;
-    }
-
     public override void Lay(SceneBuild scene)
     {
-        var bench = new GameObject("Workbench");
-        Paints(bench);
+        new GameObject("Workbench");
         var sun = new GameObject("Sun").AddComponent<Light>();
         sun.type = LightType.Directional;
         sun.color = new Color(1f, 0.96f, 0.88f);

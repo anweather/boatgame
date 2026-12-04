@@ -6,5 +6,6 @@
   <ItemGroup>
     <BoatModule Include="citykind;citykindfaces;world;islandmaker;talk;goals" />
     <BoatModule Include="landplan" Why="islandmaker's Growth.cs uses ForestTrees.cs" />
+    <BoatModule Include="materials" Why="islandmaker's CityLooks.cs uses SubstanceKind.cs" />
   </ItemGroup>
 </Project>

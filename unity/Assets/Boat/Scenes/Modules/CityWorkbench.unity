@@ -484,7 +484,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7311673358968001}
-  - component: {fileID: 7311673358968002}
   m_Layer: 0
   m_Name: Workbench
   m_TagString: Untagged
@@ -507,54 +506,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &7311673358968002
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7311673358968000}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e94eb9b2414c245678854aec08259b8f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Boat.CityLook::KitPaints
-  names:
-  - WornPlank
-  - FreshPlank
-  - Log
-  - Pole
-  - Rope
-  - Thatch
-  - Mat
-  - Stone
-  - Cloth
-  - Sealed
-  - Opening
-  - Sail
-  - Resin
-  - Flax
-  - Shell
-  - Earth
-  - Tarred
-  materials:
-  - {fileID: 2100000, guid: 961021ea1fee18e4b870867f3265ae3a, type: 2}
-  - {fileID: 2100000, guid: 90b9893b687f2e24982286257135df70, type: 2}
-  - {fileID: 2100000, guid: 73c20dc6c9c109047a8d2103cce39b36, type: 2}
-  - {fileID: 2100000, guid: af5c0c50cfacf3f408ad48e0733c24ee, type: 2}
-  - {fileID: 2100000, guid: 57d87aa6aaa9a3a489f716c6cea5f35c, type: 2}
-  - {fileID: 2100000, guid: be3c32d0571b7314588253fa42affd8f, type: 2}
-  - {fileID: 2100000, guid: ffce40b9786bdad4ca5da46b31429217, type: 2}
-  - {fileID: 2100000, guid: 6462e6eb588006d42af0f8f18b4366c5, type: 2}
-  - {fileID: 2100000, guid: b50e5307e85e1e543918e825b8ad361a, type: 2}
-  - {fileID: 2100000, guid: c288284b1621af44e867ae2eb576f6a5, type: 2}
-  - {fileID: 2100000, guid: 825465f89e1a19f4d96aac73601849e6, type: 2}
-  - {fileID: 2100000, guid: c18f9d4f6f083d24cb464dcdd3ab575c, type: 2}
-  - {fileID: 2100000, guid: eb8d82319adc53443b406a105b993fb1, type: 2}
-  - {fileID: 2100000, guid: 84547a2839dcf07459b12369922355af, type: 2}
-  - {fileID: 2100000, guid: 0335c09c4ddd9a640889ff7d6383757d, type: 2}
-  - {fileID: 2100000, guid: f266381a45edffa42b48ab3b94b612d7, type: 2}
-  - {fileID: 2100000, guid: 0bcab58fa24693848afecd56d6b41150, type: 2}
 --- !u!1 &8566203205467000
 GameObject:
   m_ObjectHideFlags: 0

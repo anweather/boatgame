@@ -81,6 +81,35 @@ public class CityBuildingsTests
     }
 
     [Test]
+    public void EveryLookIsTheLibrarysInItsKindOrUnderItsCitysLayerLandingOnItsEntryToTheBit()
+    {
+        static int Bits(float f) => System.BitConverter.SingleToInt32Bits(f);
+        foreach (var l in CityLooks.All)
+        {
+            var entry = CityLooks.ColourOf(l.biome, l.source, l.entry);
+            var c = l.Colour;
+            Assert.AreEqual((Bits(entry.r), Bits(entry.g), Bits(entry.b), Bits(1f)), (Bits(c.r), Bits(c.g), Bits(c.b), Bits(c.a)), $"{l.id}: {entry} against {c}");
+            Assert.AreEqual(KitPalette.SwatchOf(l.Painted, l.kind).Under(l.layer).colour, c, l.id + " is the library's look under its layer");
+            if (l.kind != null) Assert.AreEqual(KitPalette.RecipeOf(l.Painted).substance, l.kind.family, l.id);
+        }
+        foreach (var id in new[] { "chalk.flint", "chalk.chalk", "chalk.sarsen", "chalk.oak", "chalk.wool" })
+            Assert.IsTrue(CityLooks.Of(id).kind != null && CityLooks.Of(id).layer.ratio.IsSame, id + " is its kind, with no layer of the city's");
+        var was = new (string id, float r, float g, float b, string paint)[]
+        {
+            (CityLooks.Opening, 0.09f, 0.08f, 0.08f, "Opening"), (CityLooks.Rope, 0.62f, 0.5f, 0.33f, "Rope"), (CityLooks.Cloth, 0.86f, 0.83f, 0.74f, "Cloth"),
+            (CityLooks.SailLook, 0.88f, 0.84f, 0.72f, "Sail"), (CityLooks.WornPlank, 0.6f, 0.55f, 0.46f, "WornPlank"), (CityLooks.Tarred, 0.3f, 0.18f, 0.13f, "Tarred"),
+            (CityLooks.FreshPlank, 0.74f, 0.6f, 0.42f, "FreshPlank"), (CityLooks.Stone, 0.62f, 0.6f, 0.56f, "Stone"),
+        };
+        Assert.AreEqual(CityLooks.Shared.Length, was.Length);
+        foreach (var w in was)
+        {
+            var c = KitMesh.ColourOf(w.id);
+            Assert.AreEqual((Bits(w.r), Bits(w.g), Bits(w.b), Bits(1f)), (Bits(c.r), Bits(c.g), Bits(c.b), Bits(c.a)), w.id + ", the city's colour before M04");
+            Assert.AreEqual(w.paint, KitMesh.PaintOf(w.id), w.id);
+        }
+    }
+
+    [Test]
     public void EveryLookIsColouredByItsOwnBiomeEntryAndNoEntryGivesTwoLooks()
     {
         var entries = new HashSet<string>();

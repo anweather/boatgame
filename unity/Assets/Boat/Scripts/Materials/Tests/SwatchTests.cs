@@ -1,7 +1,7 @@
 using NUnit.Framework;
 using UnityEngine;
 
-// The material library's swatches (M01; people's skin and bone, M03): every building kit look's colour, gloss, painting, strips and plank length from the library are the numbers the kit's scene part wrote before (BuildingKitPart at origin/develop db9a146, kept here word for word), bit for bit; each kind lands its own tone on its family exactly; a kind, a form and a variant are layers over their substance, so a kind's worn plank is its plank worn; and a kind belongs to its family.
+// The material library's swatches (M01; people's skin and bone, M03; people's hair and darker skin, and a kit look in a kind, M04): every building kit look's colour, gloss, painting, strips and plank length from the library are the numbers the kit's scene part wrote before (BuildingKitPart at origin/develop db9a146, kept here word for word), bit for bit; each kind lands its own tone on its family exactly; a kind, a form and a variant are layers over their substance, so a kind's worn plank is its plank worn; and a kind belongs to its family.
 public class SwatchTests
 {
     static readonly (KitLook look, float r, float g, float b, float gloss, PaintRecipe paint, int strips, float length)[] Today =
@@ -107,6 +107,28 @@ public class SwatchTests
         SameColour(0.86f, 0.84f, 0.76f, Swatches.Of(Substance.Bone).colour, "people's bone, as the ship's hands and the city's people drew it");
         Assert.IsFalse(SubstanceFamily.Of(Substance.Bone).chars, "bone only soots");
         Assert.AreEqual(Swatches.Of(Substance.Leaf).colour, KitPalette.SwatchOf(KitLook.Flax).colour, "the palm's leaf is the kit's flax, one leaf");
+    }
+
+    [Test]
+    public void PeoplesHairAndDarkerSkinAreTodaysToTheBit()
+    {
+        SameColour(0.09f, 0.08f, 0.075f, Swatches.Of(Substance.Hair).colour, "people's hair, as the ship's hands and the city's people drew it");
+        SameColour(0.36f, 0.24f, 0.16f, Swatches.Of(SubstanceKind.DarkSkin).colour, "the city's people's darker skin");
+        Assert.AreEqual(Substance.Skin, SubstanceKind.DarkSkin.family, "the darker skin is a shade of skin");
+    }
+
+    [Test]
+    public void AKitLookInAKindIsTheKindInTheLooksFormAndVariant()
+    {
+        foreach (KitLook look in System.Enum.GetValues(typeof(KitLook)))
+        {
+            Assert.AreEqual(KitPalette.SwatchOf(look).colour, KitPalette.SwatchOf(look, null).colour, look + " in no kind");
+            var (substance, form, variant) = KitPalette.RecipeOf(look);
+            Assert.AreEqual(KitPalette.SwatchOf(look).colour, Swatches.Of(substance, null, form, variant).colour, look + "'s recipe");
+        }
+        SameColour(0.46f, 0.34f, 0.2f, KitPalette.SwatchOf(KitLook.FreshPlank, SubstanceKind.Oak).colour, "the chalk city's oak, painted as the fresh plank");
+        Assert.AreEqual(Swatches.Of(SubstanceKind.Palm, SwatchForm.Bark).colour, KitPalette.SwatchOf(KitLook.Log, SubstanceKind.Palm).colour, "a palm log is the palm's bark");
+        Assert.Throws<System.ArgumentException>(() => KitPalette.SwatchOf(KitLook.Stone, SubstanceKind.Oak));
     }
 
     [Test]

@@ -38,7 +38,13 @@
   the looks from the library ("materials"). `Kit.shader` and `KitPatches.hlsl` moved into `Scripts/Materials/Shaders/`.
 - **The material library, exact copies folded** (M03, round 3): the palm's leaf, the city's doors, the anchor's stone, the
   sail, people's skin and bone (`Substance.Skin`, `Bone`) and the stand-ins' means (`StandInLooks`) read the library; the
-  city's look and scene reference it. Round 4 (the cities on the library) is next.
+  city's look and scene reference it.
+- **The material library, the cities on it** (M04, round 4): every city look is the library's kit look in its kind
+  (chalk's flint, chalk, sarsen, oak, ash, wool; salt's date palm a palm) or under its city's own layer (a ratio landing
+  exactly on its `Natures` entry), the shared ones under the cities' layer (`CityLooks`); the island maker references
+  `Boat.Materials`. `KitDrawn` and `CityHouses` take the kit's paints and their materials from the face (`Averaging`,
+  `Coloured`), so `KitPaints` is gone. People's dark is `Substance.Hair`, the city's darker skin `SubstanceKind.DarkSkin`.
+  Round 5 (trees, thatch, ground, states, glows) is next.
 - **What to take next:** `node tools/work/backlog.mjs next`; the PC's builders `take pc` (or `pc2`). The Mac is paused by
   the user.
 

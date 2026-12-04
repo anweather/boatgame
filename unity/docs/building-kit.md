@@ -130,7 +130,9 @@ piece outside its plot). Sheets: `docs/design/studies/cities-C36/` (C36, with `r
   `Bridge` (a sagging span of planks with rails and end posts), `Tower` (`TowerHead`: slats, a cap, a dome, open, none;
   a cap or dome wider than the shaft with `topScale`), `Screen` (panes in a frame, or plates with none). None knows a city.
 - **`CityLook`** (`CityLooks.All`): each a biome entry by name (`LookSource`: a stone or a plant in `Natures`, a ground in
-  `Biomes`, a good the biome trades) with the kit look it is painted as; its colour is the entry's (`Colour`). Plants
+  `Biomes`, a good the biome trades) with the kit look it is painted as; its colour (`Colour`) lands on the entry's: since M04 it is the material library's
+  swatch for that kit look, in its kind (the chalk city's flint, chalk, sarsen, oak, ash, wool; the date palm a palm) or
+  under the city's own layer, a ratio (`CityLooks`), so a change to a substance reaches the cities. Plants
   and goods had no colour: C31 gave the ones the cities use theirs in `Natures.cs` (`Tone`, `Good`). The kit's shared
   looks every city may use: a doorway's dark, rope, cloth, sail, and worn, tarred and fresh plank and stone (the hulks').
 - **`KitRecipe`**: the parts, the shapes near, the `block` for the middle distance, the `inside` of an open building,

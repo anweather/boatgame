@@ -1,4 +1,4 @@
-// A substance's kinds (the material library, M01; the user, 2026-12-03: oak one, pine another, alike in their properties): each changes only what makes it itself, as a ratio over its family's swatch (tint), and over its bark (bark, a living trunk's or a log's layer over the wood); a change to the family moves every kind. The numbers: oak and ash land the downs' tones (Natures) on the wood's plank, the palm's bark the palm trunk's colour (IslandsPart), flint, chalk and sarsen their stones (Natures, the chalk city's), wool the chalk city's; pine and flax are the family's own until their numbers are chosen.
+// A substance's kinds (the material library, M01; the user, 2026-12-03: oak one, pine another, alike in their properties): each changes only what makes it itself, as a ratio over its family's swatch (tint), and over its bark (bark, a living trunk's or a log's layer over the wood); a change to the family moves every kind. The numbers: oak and ash land the downs' tones (Natures) on the wood's plank, the palm's bark the palm trunk's colour (IslandsPart), flint, chalk and sarsen their stones (Natures, the chalk city's), wool the chalk city's; pine and flax are the family's own until their numbers are chosen; skin's dark is the city's people's darker skin (M04).
 public sealed class SubstanceKind
 {
     public readonly Substance family;
@@ -24,8 +24,9 @@ public sealed class SubstanceKind
     public static readonly SubstanceKind Sarsen = new(Substance.Stone, "sarsen", new TintRatio(1.631579, 1.6216217, 1.5714286));
     public static readonly SubstanceKind Flax = new(Substance.Cloth, "flax", TintRatio.Same);
     public static readonly SubstanceKind Wool = new(Substance.Cloth, "wool", new TintRatio(0.94623655, 0.9770115, 1.027027));
+    public static readonly SubstanceKind DarkSkin = new(Substance.Skin, "dark", new TintRatio(0.65454547, 0.63157894, 0.6153846));
 
-    public static readonly SubstanceKind[] All = { Oak, Ash, Pine, Palm, Flint, Chalk, Sarsen, Flax, Wool };
+    public static readonly SubstanceKind[] All = { Oak, Ash, Pine, Palm, Flint, Chalk, Sarsen, Flax, Wool, DarkSkin };
 
     public static SubstanceKind Named(string name)
     {
