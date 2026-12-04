@@ -6,7 +6,7 @@ using UnityEngine;
 [Category("Long")]
 public class CityJoinsTests
 {
-    static readonly (int seed, string which)[] Bone = { (13, "bone"), (3, "bone"), (9, "bone"), (15, "bone") };
+    static readonly (int seed, string which)[] Laid = { (13, "bone"), (3, "bone"), (9, "bone"), (15, "bone"), (6, "chalk") };
 
     static CityStreetSurface Surface(int seed, string which)
     {
@@ -16,7 +16,7 @@ public class CityJoinsTests
     }
 
     [Test]
-    public void NoTwoStreetsMeetInASliverWithNoSquareOverIt([ValueSource(nameof(Bone))] (int seed, string which) city)
+    public void NoTwoStreetsMeetInASliverWithNoSquareOverIt([ValueSource(nameof(Laid))] (int seed, string which) city)
     {
         var surface = Surface(city.seed, city.which);
         var slivers = surface.Slivers().ToList();
@@ -24,7 +24,7 @@ public class CityJoinsTests
     }
 
     [Test]
-    public void EveryStreetIsAsWideAsItsRank([ValueSource(nameof(Bone))] (int seed, string which) city)
+    public void EveryStreetIsAsWideAsItsRank([ValueSource(nameof(Laid))] (int seed, string which) city)
     {
         var surface = Surface(city.seed, city.which);
         var odd = surface.streets.Where(s => !s.island && Mathf.Abs(s.way.halfWidth - CityPlanRules.Of(CityLayout.SpineAndRibs).HalfOf(s.rank)) > 0.01f).ToList();
@@ -32,7 +32,7 @@ public class CityJoinsTests
     }
 
     [Test]
-    public void NoTwoStreetsLieOnOneAnotherAndNoEndStopsShort([ValueSource(nameof(Bone))] (int seed, string which) city)
+    public void NoTwoStreetsLieOnOneAnotherAndNoEndStopsShort([ValueSource(nameof(Laid))] (int seed, string which) city)
     {
         var surface = Surface(city.seed, city.which);
         Assert.AreEqual(0f, surface.OverlapMetres(), $"seed {city.seed}: street on street, m2");
@@ -40,7 +40,7 @@ public class CityJoinsTests
     }
 
     [Test]
-    public void EverySmallSquareStandsOnAStreet([ValueSource(nameof(Bone))] (int seed, string which) city)
+    public void EverySmallSquareStandsOnAStreet([ValueSource(nameof(Laid))] (int seed, string which) city)
     {
         var surface = Surface(city.seed, city.which);
         foreach (var a in surface.plan.areas.Where(CityJoins.IsJoint))
@@ -48,7 +48,7 @@ public class CityJoinsTests
     }
 
     [Test]
-    public void NoRoadGoesOutOfOneGateAndBackInByAnother([ValueSource(nameof(Bone))] (int seed, string which) city)
+    public void NoRoadGoesOutOfOneGateAndBackInByAnother([ValueSource(nameof(Laid))] (int seed, string which) city)
     {
         var plan = Surface(city.seed, city.which).plan;
         var corners = CityJoins.CornersOutside(plan);

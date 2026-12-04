@@ -260,7 +260,7 @@ public class TerraceFlightsTests
 [Category("Long")]
 public class TerraceFlightsCityTests
 {
-    static readonly (int seed, string which)[] Stairs = { (9, "bone"), (3, "bone"), (1, "bone") };
+    static readonly (int seed, string which)[] Stairs = { (9, "bone"), (3, "bone"), (1, "bone"), (6, "chalk") };
 
     [Test]
     public void EveryPlanStairIsLaidDownItsFace([ValueSource(nameof(Stairs))] (int seed, string which) city)

@@ -6,7 +6,7 @@ using UnityEngine;
 [Category("Long")]
 public class CityPlacesTests
 {
-    static readonly (int seed, string which)[] Bone = { (13, "bone"), (1, "bone"), (3, "bone"), (9, "bone"), (15, "bone") };
+    static readonly (int seed, string which)[] Laid = { (13, "bone"), (1, "bone"), (3, "bone"), (9, "bone"), (15, "bone"), (6, "chalk") };
 
     const float ForkLeast = 55f;
 
@@ -17,7 +17,7 @@ public class CityPlacesTests
     }
 
     [Test]
-    public void EveryMeetingOfMainRoadsIsTheMarketOrANamedPlaceWithItsUse([ValueSource(nameof(Bone))] (int seed, string which) city)
+    public void EveryMeetingOfMainRoadsIsTheMarketOrANamedPlaceWithItsUse([ValueSource(nameof(Laid))] (int seed, string which) city)
     {
         var plan = Plan(city.seed, city.which);
         var meetings = CityPlaces.Find(plan);
@@ -32,7 +32,7 @@ public class CityPlacesTests
     }
 
     [Test]
-    public void EveryPlaceIsAsWideAsItsRoadsAsk([ValueSource(nameof(Bone))] (int seed, string which) city)
+    public void EveryPlaceIsAsWideAsItsRoadsAsk([ValueSource(nameof(Laid))] (int seed, string which) city)
     {
         var plan = Plan(city.seed, city.which);
         foreach (var m in CityPlaces.Find(plan))
@@ -59,7 +59,7 @@ public class CityPlacesTests
     }
 
     [Test]
-    public void NoHouseOrOpenPlotStandsInAPlace([ValueSource(nameof(Bone))] (int seed, string which) city)
+    public void NoHouseOrOpenPlotStandsInAPlace([ValueSource(nameof(Laid))] (int seed, string which) city)
     {
         var plan = Plan(city.seed, city.which);
         foreach (var place in plan.areas.Where(CityPlaces.IsPlace))
@@ -68,7 +68,7 @@ public class CityPlacesTests
     }
 
     [Test]
-    public void NoMeetingOffTheMarketIsASharpForkAndNoPlaceIsOverItsMost([ValueSource(nameof(Bone))] (int seed, string which) city)
+    public void NoMeetingOffTheMarketIsASharpForkAndNoPlaceIsOverItsMost([ValueSource(nameof(Laid))] (int seed, string which) city)
     {
         var plan = Plan(city.seed, city.which);
         foreach (var m in CityPlaces.Find(plan))
@@ -78,7 +78,7 @@ public class CityPlacesTests
     }
 
     [Test]
-    public void ABoneCityWithTwoWellsHasAShrineNearestItsSacredGround([ValueSource(nameof(Bone))] (int seed, string which) city)
+    public void ABoneCityWithTwoWellsHasAShrineNearestItsSacredGround([ValueSource(nameof(Laid))] (int seed, string which) city)
     {
         var plan = Plan(city.seed, city.which);
         var places = plan.areas.Where(CityPlaces.IsPlace).ToList();

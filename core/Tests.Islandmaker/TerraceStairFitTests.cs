@@ -118,8 +118,10 @@ public class TerraceAlongTests
 [Category("Long")]
 public class TerraceStairFitCityTests
 {
+    static readonly (int seed, string which)[] Laid = CityIslandsTests.BoneCities.Append((6, "chalk")).ToArray();
+
     [Test]
-    public void EveryPlanStairComesDownToLandOrAQuay([ValueSource(typeof(CityIslandsTests), nameof(CityIslandsTests.BoneCities))] (int seed, string which) city)
+    public void EveryPlanStairComesDownToLandOrAQuay([ValueSource(nameof(Laid))] (int seed, string which) city)
     {
         CityPlanTests.OnlyInPlay(city.seed, city.which);
         var (shape, sites) = CityPlanTests.Settle(city.seed, city.which);
