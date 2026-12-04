@@ -103,7 +103,9 @@ after) unchanged, or by the user approving the pictures of what changed.
 1. **The plain half** (built by M01, 2026-12-04: `Scripts/Materials/`, `Boat.Materials`; the themes and wet left as
    `KitPalette`'s ratios, the patch response for round 5): swatches holding today's kit numbers exactly, `KitPalette` and `Paint` moved in, variants
    and themes as sums, wood, stone and cloth as families with their kinds, a core test pinning every colour; the lint rule as a ratchet. *Unchanged.*
-2. **The Unity half and the face:** the library makes the same materials; the kit's shaders move;
+2. **The Unity half and the face** (built by M02: `MaterialLibrary` and its scene part make the kit's materials, handed out
+   through `MaterialFaces` (`IMaterials`), which sits in `Boat.Materials`, not World, since it names the kit's looks and World
+   names nothing above it; `Kit.shader` and `KitPatches.hlsl` in `Scripts/Materials/Shaders/`): the library makes the same materials; the kit's shaders move;
    `BuildingKit.For` asks the face. *Unchanged.*
 3. **The exact copies folded:** flax and palm leaf, the openings, the anchor's stone, the sail's cloth, people's
    skin and bone, the stand-ins' measured means. *Unchanged.*

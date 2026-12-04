@@ -11,7 +11,7 @@ It is not the weather, the sea or anything drawn: only what everything may use.
   `INearestCity`; the made islands' `NearestCity` answers it, `HomeLane` asks it).
 - **May reference:** nothing but `Boat.Analyzers`. Everything references it, so a change to its public face recompiles every
   assembly.
-- **Shaders:** `Shaders/KitIndoors.hlsl` (the rooms' light, which the land's `Kit.shader` and the boats' `Sail.shader` reach by
+- **Shaders:** `Shaders/KitIndoors.hlsl` (the rooms' light, which the material library's `Kit.shader` and the boats' `Sail.shader` reach by
   a relative include). **Tests:** `core/Tests.World/` (`SeededTests`, `UnityMathTests`, the save folder, stand-ins, levels, doors); its Unity tests in `Tests/`, its own test assembly `Boat.World.Tests` (R26): `ClockAsksTests`, `SettingsTests`.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run` (a world change picks most projects), the lint, `node
   tools/make/compile.mjs`; the quick scripted run (`node tools/check/tour.mjs quick`) when the clock, the hash or the wrap moves.

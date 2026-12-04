@@ -186,8 +186,8 @@ Scripts/Sky/WindBelts.cs         shared
 Scripts/Air/Shaders/Air.hlsl                 far
 Scripts/Look/Shaders/Bird.shader              middle
 Scripts/Play/Shaders/ChartSheet.shader near
-Scripts/Land/Shaders/Kit.shader               middle
-Scripts/Land/Shaders/KitPatches.hlsl          middle
+Scripts/Materials/Shaders/Kit.shader          middle
+Scripts/Materials/Shaders/KitPatches.hlsl     middle
 Scripts/World/Shaders/KitIndoors.hlsl          middle
 Scripts/City/Game/Shaders/CityWindows.shader middle
 Scripts/Land/Shaders/PatchCells.compute       middle

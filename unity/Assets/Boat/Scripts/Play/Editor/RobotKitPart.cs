@@ -11,7 +11,7 @@ public class RobotKitPart : ScenePart
 
     public override void Lay(SceneBuild scene)
     {
-        var looks = scene.Get<BuildingKit>("kit").looks;
+        var looks = scene.Get<MaterialLibrary>("materials").looks;
         var kit = new GameObject("Robot kit").AddComponent<RobotKit>();
         kit.figure = AssetDatabase.LoadAssetAtPath<GameObject>(Figure + "/Models/Armature.fbx");
         kit.idle = Clip(Figure + "/Animations/Stand--Idle.anim.fbx");

@@ -7,7 +7,7 @@ public class CastawayPart : ScenePart
 
     public override void Lay(SceneBuild scene)
     {
-        var looks = scene.Get<BuildingKit>("kit").looks;
+        var looks = scene.Get<MaterialLibrary>("materials").looks;
         var castaway = new GameObject("Castaway").AddComponent<Castaway>();
         castaway.bark = looks[(int)KitLook.Log];
         castaway.cloth = looks[(int)KitLook.Cloth];

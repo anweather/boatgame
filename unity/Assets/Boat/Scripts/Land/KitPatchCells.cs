@@ -1,24 +1,8 @@
 using UnityEngine;
 
-// The one writer of the building kit's patch globals (X15, read by Kit.shader through KitPatches.hlsl): the thing whose patches are shown gives its 3D texture, the matrix from the world into its texture's box, and the flicker's time on the game clock; hidden, the kit draws as Lit does. The cells live on the graphics card (Cells, a 3D render texture) and only the changed ones are sent (Scatter, PatchCells.compute, which the building kit carries).
-public static class KitPatches
+// The building kit's patch cells on the graphics card (X15): a thing's patches as a 3D render texture, a cell a patch (Cells, cleared there), and only the changed ones sent (Scatter), by PatchCells.compute, which the building kit carries; the material library's KitPatches shows them to the kit's shader.
+public static class KitPatchCells
 {
-    static readonly int TexId = Shader.PropertyToID("_PatchTex"), BoxId = Shader.PropertyToID("_PatchWorldToBox"), OnId = Shader.PropertyToID("_PatchOn"), FlickerId = Shader.PropertyToID("_PatchFlicker");
-
-    public static void Show(Texture texture, Matrix4x4 worldToBox, float flicker)
-    {
-        Shader.SetGlobalTexture(TexId, texture);
-        Shader.SetGlobalMatrix(BoxId, worldToBox);
-        Shader.SetGlobalFloat(FlickerId, flicker);
-        Shader.SetGlobalFloat(OnId, 1f);
-    }
-
-    public static void Hide() => Shader.SetGlobalFloat(OnId, 0f);
-
-    static readonly int CountsId = Shader.PropertyToID("_PatchCells");
-
-    public static void Holes(Vector3Int cells) => Shader.SetGlobalVector(CountsId, new Vector4(cells.x, cells.y, cells.z, 0f));
-
     static readonly int CellsId = Shader.PropertyToID("_Cells"), ChangesId = Shader.PropertyToID("_Changes"), CountId = Shader.PropertyToID("_Count"), SizeId = Shader.PropertyToID("_Size");
 
     static ComputeShader Compute => BuildingKit.Instance != null ? BuildingKit.Instance.patchCells : null;
