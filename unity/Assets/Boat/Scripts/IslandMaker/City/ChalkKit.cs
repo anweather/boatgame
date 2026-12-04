@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The chalk city on the green downs (C31; the design's A.1): knapped flint walls with chalk-block corners on sarsen plinths, oak frames, ash poles, steep straw thatch with its gable to the street; every building type of its theme by its own name and shape (C36): the flint house on its plot and the lean-to cottage, the wool hall over the market, the market house, the shipyard slip that holds the ship under its thatched frame and sheer legs, the tithe barn, the loom hall under its row of cross gables, the post mill, the tannery's pit yard, the tar shed and its kiln, the bakery and its oven wing, the chandlery behind its forecourt, the open smithy, the fishmonger's stall under its pentice, the inn and its wing, the cider house and its casks, the warehouse on staddle stones, the burial ground behind its lych-gate and the fish landing's stage; and its furniture, oak settles, box beds stuffed with straw under wool, trestle tables, chests, chalk cresset lamps, flint hearths, wool-awned stalls, a sarsen well-head and mounting block, and its signs: a thing hung from an oak bracket over a board whose letters are cut into chalk and filled with flint.
+// The chalk city on the green downs (C31; the design's A.1): knapped flint walls with chalk-block corners on sarsen plinths, oak frames, ash poles, steep straw thatch with its gable to the street; every building type of its theme by its own name and shape (C36): the flint house on its plot and the lean-to cottage, the wool hall over the market, the market house, the shipyard slip that holds the ship under its thatched frame and sheer legs, the tithe barn, the loom hall under its row of cross gables, the post mill, the tannery's pit yard, the tar shed and its kiln, the bakery and its oven wing, the chandlery behind its forecourt, the open smithy, the fishmonger's stall under its pentice, the inn and its wing, the cider house and its casks, the warehouse on staddle stones, the burial ground behind its lych-gate and the fish landing's stage; and its furniture, oak settles, box beds stuffed with straw under wool, trestle tables, chests, chalk cresset lamps, flint hearths, wool-awned stalls, a sarsen well-head and mounting block, and its signs: a thing hung from an oak bracket over a board whose letters are cut into chalk and filled with flint. Its face so far (C113): its fish landing a country hamlet's landing, and no plain shapes, so its well-heads, troughs and inn fire are the missing look's until it designs its own.
 public static class ChalkKit
 {
     const string Id = "chalk";
@@ -51,7 +51,11 @@ public static class ChalkKit
                 "in the wool hall's back aisle, the tithe barn and the shipyard slip where bales are loaded", "drop a fleece in with both hands, then pull the lever down and hang on it; a pressed bale lifts out to be carried"),
             KitType.Piece("", "hurdle fold", 2.2f, 2.2f, HurdleFold, "a square fold of four woven ash hurdles, one left as the gate, where sheep wait to be sold or shorn",
                 "in the market square on market days, by the wool hall's doors and on the downs' edge of the town", "lift the gate hurdle with both hands to let the sheep in or out, and stand it back"),
-        });
+        })
+    {
+        settlementPieces = new System.Collections.Generic.Dictionary<SettlementRole, string> { [SettlementRole.Landing] = "fish landing" },
+        plain = System.Array.Empty<string>(),
+    };
 
     static void FlintHouse(KitRecipe r)
     {

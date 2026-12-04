@@ -172,8 +172,9 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   settlement role (`SettlementRole`, `IKit.SettlementPiece`, `KitBuildings.Settlement`) and the field walls by its
   `fieldWall` (`KitBuildings.FieldWall`). A role the kit has none of is the missing look's block of the part's size (a field
   wall a block a length, `MissingRun`), never bone's. Bone names every role (`BoneFace`), so Mawas is unchanged; chalk names
-  none yet (round 14), so Tonos's 2 villages, 9 farmsteads and 3 hamlets stand with magenta yard walls, gardens, fences,
-  racks, landings and boats round its plain flint houses and cottages, and 47 km of magenta field wall.
+  only its landing (C113: its own fish landing, laid as the city's plots are), so Tonos's 2 villages, 9 farmsteads and 3
+  hamlets stand with magenta yard walls, gardens, fences, racks and boats round its plain flint houses and cottages, and
+  47 km of magenta field wall, until round 14.
 - **One kind on the workbench:** `node tools/measure/city/kit.mjs <folder> bone --types farmstead --blueprints` (the
   four layouts and their mirrors; `KitBuildings.HinterlandKind`), `core/Islands kind bone farmstead --variants
   0,4,24,28 <folder>`; `BoneFarmsteadTests`.
@@ -185,10 +186,12 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   60 m along the major roads (`plan.furniture`, the core's `CityLayouts.Furnish`), each drawn as its city's piece of that
   kind (`CityFurniture.PieceOf`; the bone city: the kelp stall, the oil lamp, the jawbone bench, the bone bollard, as
   `furniture.md` proposes), on the ground at its place, its front the way the plan faces it. The kit has no well-head
-  or trough: a vertebra ring and a vertebra box (the guide is silent on their shapes).
+  or trough: a vertebra ring and a vertebra box (the guide is silent on their shapes). These plain shapes (the well-head,
+  the trough, the inn's fire) stand only for a kit whose `plain` names them (`KitBuildings.DrawsPlain`; every kit's but
+  chalk's, C113), else the missing block below.
 - **A piece the kit does not have (C109):** where a city's kit has no piece for a kind the plan places and no plain shape
   is drawn for it (chalk's stalls, lamp posts, benches and bollards; since C110 the inn's tables, benches and lamp, which
-  have no plain shape any more), a block of the part's size stands in its place in
+  have no plain shape any more; since C113 chalk's inn fire, well-heads and troughs), a block of the part's size stands in its place in
   the missing look, magenta checked with black (`KitBuildings.Missing`, the material library's `Missing`; `KitDrawn`
   gives its faces the checker's UVs), never another kit's piece; a city with no people's looks draws its people as
   magenta figures (`CityPeople`, `KitBuildings.People`). So what still needs a material is seen at a glance.
