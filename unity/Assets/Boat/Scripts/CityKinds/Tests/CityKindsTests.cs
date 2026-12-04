@@ -266,8 +266,13 @@ public class CityKindsTests
             Assert.IsNotNull(bone.SettlementPiece(role), $"bone's {role}");
             var b = KitBuildings.Settlement("bone", role, 2f, 1f, 7);
             Assert.AreEqual(("bone", bone.SettlementPiece(role)), (b.city, b.type), $"bone's {role} is its own piece");
-            Assert.IsNull(chalk.SettlementPiece(role), $"chalk has no {role} of its own yet");
             var c = KitBuildings.Settlement("chalk", role, 2f, 1f, 7);
+            if (role == SettlementRole.Landing)
+            {
+                Assert.AreEqual("fish landing", chalk.SettlementPiece(role), "chalk's hamlets land on chalk's own fish landing");
+                continue;
+            }
+            Assert.IsNull(chalk.SettlementPiece(role), $"chalk has no {role} of its own yet");
             AllMissing(c, $"chalk's {role}, not bone's");
             Assert.AreEqual(("chalk", 2f, 1f), (c.city, c.frontage, c.depth), $"chalk's {role}: a block of the part's size");
         }
@@ -288,6 +293,7 @@ public class CityKindsTests
             var r = BoneHamlet.Piece("chalk", p, 5);
             Assert.AreEqual("chalk", r.city, $"a chalk hamlet's {p.piece}");
             if (p.piece == HamletPiece.Hut) Assert.AreEqual("lean-to cottage", r.type);
+            else if (p.piece == HamletPiece.Landing) NoneMissing(r, "fish landing", "a chalk hamlet's landing, chalk's own and not the checker");
             else AllMissing(r, $"a chalk hamlet's {p.piece}");
         }
         Assert.AreEqual("dugout canoe", BoneHamlet.Piece("bone", BoneHamlet.Plan(BoneHamlet.Row, 5).Find(p => p.piece == HamletPiece.Dugout), 5).type);
@@ -308,6 +314,45 @@ public class CityKindsTests
         AllMissing(wall, "chalk's field wall, not bone's shingle and vertebrae");
         Assert.AreEqual(rise.Length * KitBuildings.FieldWallStep, wall.frontage, 1e-4f);
         Assert.IsTrue(Hinterland.SharesOf("chalk").settlements, "chalk lays its farmsteads, villages and hamlets");
+    }
+
+    [Test]
+    public void ChalksHamletLandsOnChalksOwnFishLanding()
+    {
+        var hamlet = BoneHamlet.Plan(BoneHamlet.Row, 5);
+        var landing = hamlet.Find(p => p.piece == HamletPiece.Landing);
+        NoneMissing(BoneHamlet.Piece("chalk", landing, 5), "fish landing", "chalk's hamlet's landing");
+        var bone = BoneHamlet.Piece("bone", landing, 5);
+        Assert.AreEqual(("bone", "fish landing"), (bone.city, bone.type), "bone's hamlet keeps its own fish landing");
+        var type = System.Array.Find(CityThemes.Find("chalk").buildings, b => b.kit == KitBuildings.Face("chalk").SettlementPiece(SettlementRole.Landing));
+        Assert.IsNotNull(type, "the hamlet finds chalk's fish landing among its theme's building types, so it is laid as the city's plots are");
+        Assert.IsTrue(type.wades, "laid out over the beach into wading water");
+    }
+
+    [Test]
+    public void ChalksInnFireWellHeadsAndTroughsAreTheCheckerAndBonesKeepTheirPlainShapes()
+    {
+        foreach (var kind in KitCity.PlainKinds)
+        {
+            Assert.IsTrue(KitBuildings.DrawsPlain(KitBuildings.City("bone"), kind), $"bone's {kind} keeps its plain shape in its footing");
+            Assert.IsFalse(KitBuildings.DrawsPlain(KitBuildings.City("chalk"), kind), $"chalk's {kind} is not a plain shape");
+            Assert.IsNull(KitBuildings.Face("chalk").StreetPiece(kind), $"chalk has no {kind} of its own yet");
+            var r = KitBuildings.Missing("chalk", kind);
+            AllMissing(r, $"chalk's {kind}");
+            var size = KitBuildings.MissingSize(kind);
+            Assert.AreEqual((size.x, size.z), (r.frontage, r.depth), $"chalk's {kind}: a block of the part's size");
+            Assert.AreNotEqual(Vector3.one, size, $"the {kind}'s block is its plain shape's size");
+        }
+        Assert.IsFalse(KitBuildings.DrawsPlain(KitBuildings.City("chalk"), "stall"));
+        Assert.IsTrue(KitBuildings.DrawsPlain(null, "well-head"), "with no kit, the plain shapes as before");
+    }
+
+    static void NoneMissing(KitRecipe r, string type, string what)
+    {
+        Assert.IsNotNull(r, what);
+        Assert.AreEqual(("chalk", type), (r.city, r.type), what);
+        Assert.IsNotEmpty(r.near, what);
+        foreach (var s in r.near) Assert.AreNotEqual(CityLooks.Missing, s.look, what);
     }
 
     static void AllMissing(KitRecipe r, string what)
