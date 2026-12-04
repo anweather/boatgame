@@ -1,4 +1,4 @@
-// Each city's day as its people keep it (K31), the numbers of the days.md in each city's compendium folder (docs/design/cities/<id>/days.md): when they wake and sleep, the hours of work, of the market and of the noon rest, who goes out at dusk and where, their customs (the cone's climb to the fire before dawn, the stilt city's pots at first light, the birds coming home to the cliff at dusk), who keeps watch all night (the hulks' tar-watch, the bone city's counters), and for the giant's back the hour when everything stops. Hours are of the 20-minute game day (GameDay), 0 to 24; a sleep past midnight is written past 24.
+// Each city's day as its people keep it (K31), the numbers of the days.md in each city's compendium folder (docs/design/cities/<id>/days.md): when they wake and sleep, the hours of work, of the market and of the noon rest, who goes out at dusk and where, their customs (the cone's climb to the fire before dawn, the stilt city's pots at first light, the birds coming home to the cliff at dusk), who keeps watch all night (the hulks' tar-watch, the bone city's counters), and for the giant's back the hour when everything stops. Hours are of the 20-minute game day (GameDay), 0 to 24; a sleep past midnight is written past 24, and a span that crosses midnight (work from 19 to 3, a market at midnight) ends before it begins (DaySpan.Crosses), so a whole city may keep the night (C111: one that sleeps by day wakes after it sleeps). The city's day also says when its lights burn (C111, the study docs/design/studies/city-kind/, round 5): its windows and lamps lit from lit.from to lit.to, its homes far off going dark between lightsOut.from and lightsOut.to; every city has the bone city's hours until its own night is made.
 public enum AgeBand
 {
     Child,
@@ -15,6 +15,10 @@ public sealed class DaySpan
         this.from = from;
         this.to = to;
     }
+
+    public bool Crosses => to < from;
+
+    public float End => Crosses ? to + 24f : to;
 }
 
 public sealed class DayCustom
@@ -52,6 +56,9 @@ public sealed class CityDay
     public NightWatch[] watches = new NightWatch[0];
     public bool still;
     public float stillEarliest, stillLatest, stillHours = 1f, packHours = 0.5f;
+    public DaySpan lit = new(17.6f, 6.4f), lightsOut = new(21f, 23.6f);
+
+    public bool SleepsByDay => sleep < wake;
 
     public float StillFrom(int seed, float slotHours)
     {
@@ -93,6 +100,7 @@ public static class CityDays
             id = "bone", wake = 8f, sleep = 23.5f, work = new[] { S(9f, 13f), S(14f, 18f) }, market = new[] { S(10f, 13f) },
             duskFrom = 18.5f, duskTo = 22f, duskShare = 0.5f, duskWhere = "great",
             watches = new[] { new NightWatch { job = Job.Elder, share = 0.5f, where = "great", why = "listen", from = 21f, to = 7f, sleepFrom = 8f, sleepTo = 15f } },
+            lit = S(17.6f, 6.4f), lightsOut = S(21f, 23.6f),
         },
         new CityDay
         {

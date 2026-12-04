@@ -1,4 +1,4 @@
-// The people's days (K31) on a small town laid by hand and on every city's words: the same seed and hour put everyone in the same place; nobody is in two places (a day's parts run end to end from midnight to midnight, each starting where the last ended, and a day ends where the next begins); everyone sleeps; a walk is by the streets; rain empties the market, a storm's first sign sends the fishers home, a creature's sign keeps the children in; a need changes the day and an ask's reason is a real unmet need; every reason line is short, in the world and never what its voice never says; every custom's reason is written.
+// The people's days (K31) on a small town laid by hand and on every city's words: the same seed and hour put everyone in the same place; nobody is in two places (a day's parts run end to end from midnight to midnight, each starting where the last ended, and a day ends where the next begins); everyone sleeps; a walk is by the streets; rain empties the market, a storm's first sign sends the fishers home, a creature's sign keeps the children in; a need changes the day and an ask's reason is a real unmet need; every reason line is short, in the world and never what its voice never says; every custom's reason is written; a nocturnal town (C111) works across midnight, at work and at its market through the night and asleep by day.
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -308,5 +308,40 @@ public class PeopleTests
             Assert.That(asleep, Is.GreaterThan(lf.people.Count / 2), id);
         }
         Assert.IsEmpty(CityDays.Of("chalk").watches, "the chalk city all sleeps");
+    }
+
+    static readonly CityDay Nocturnal = new CityDay
+    {
+        id = "nocturnal", wake = 17f, sleep = 8f, work = new[] { new DaySpan(19f, 3f) }, market = new[] { new DaySpan(23.5f, 1.5f) }, oldWorkTo = 23f,
+        duskFrom = 3.5f, duskTo = 7f, duskShare = 0.3f,
+    };
+
+    [Test]
+    public void ANocturnalTownWorksAcrossMidnightAndSleepsByDay()
+    {
+        var f = new Folk(TalkTests.Little("chalk"), day: Nocturnal);
+        var wet = DaySky.Fair();
+        wet.signs[0] = TalkSign.Rain;
+        int workers = 0, atWorkAfterMidnight = 0, atWorkBeforeMidnight = 0, atMarket = 0;
+        foreach (var sky in new[] { DaySky.Fair(), wet })
+            foreach (var p in f.people)
+                for (int day = 3; day < 6; day++)
+                {
+                    var d = f.Day(p, day, sky);
+                    Holds(f, d, $"{p.name} ({p.trade}) day {day}");
+                    var next = f.Day(p, day + 1, sky);
+                    Assert.That((d.At(24f) - next.At(0f)).magnitude, Is.LessThan(Close), $"{p.name}: a day ends where the next begins");
+                    Assert.AreNotEqual(Doing.Work, d.DoingAt(12f), $"{p.name} works at noon");
+                    Assert.That(d.DoingAt(12f), Is.EqualTo(Doing.Asleep).Or.EqualTo(Doing.Home).Or.EqualTo(Doing.Linger), $"{p.name} is up at noon: {d.DoingAt(12f)}");
+                    if (d.parts.Any(x => x.doing == Doing.Market && (x.from >= 23f || x.to <= 2f))) atMarket++;
+                    if (sky == wet || p.work == null || p.age != AgeBand.Grown) continue;
+                    workers++;
+                    if (d.DoingAt(1f) == Doing.Work) atWorkAfterMidnight++;
+                    if (d.DoingAt(21f) == Doing.Work) atWorkBeforeMidnight++;
+                }
+        TestContext.Out?.WriteLine($"a nocturnal town: of {workers} grown workers' days {atWorkBeforeMidnight} at work at 21:00 and {atWorkAfterMidnight} at 01:00, under a fair sky; {atMarket} days at the midnight market");
+        Assert.That(atWorkBeforeMidnight, Is.GreaterThan(workers / 2), "at work before midnight");
+        Assert.That(atWorkAfterMidnight, Is.GreaterThan(workers / 2), "and on after it");
+        Assert.That(atMarket, Is.GreaterThan(0), "someone shops at the midnight market");
     }
 }
