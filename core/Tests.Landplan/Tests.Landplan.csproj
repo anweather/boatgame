@@ -8,5 +8,6 @@
     <BoatModule Include="world;landplan" />
     <BoatModule Include="citykindfaces" Why="islandmaker names the city kind's words, BuildingRole and the kit's face (C103)" />
     <BoatModule Include="islandmaker" Why="the test file MadeIslandsBackgroundTests.cs uses MadeIslands.cs" />
+    <BoatModule Include="materials" Why="islandmaker's CityLooks.cs uses SubstanceKind.cs" />
   </ItemGroup>
 </Project>

@@ -65,7 +65,7 @@ Since R24 nothing of ours is left in `Assembly-CSharp` or `Assembly-CSharp-Edito
 | `Boat.Save` | `Scripts/Save/` | the save as plain values, its stores, the loose things' and the flax's records | World | R17 (3 files in; `FlaxPull` sent by the network wrapped, no longer marked) |
 | `Boat.LandPlan` | `Scripts/LandPlan/` | the islands' plan: where the islands, their paths, rocks, trees and plants are, the ground's layers, the palms as numbers, where the ground is sand or grass (`LandLook`), the weather's drift (`WeatherSteering`), the home lane | World | R18 (10 files in: 8 from `Sea/`, `GroundLayers` and `PalmPlan` from `Look/`; `LandLook` out of `FootprintBook.cs`, `WeatherCells.Steering`'s sum as `WeatherSteering`) |
 | `Boat.Talk` | `Scripts/Talk/` | people who speak, their days | World, Goals | R17 |
-| `Boat.IslandMaker` | `Scripts/IslandMaker/` | the island maker | World | T111 |
+| `Boat.IslandMaker` | `Scripts/IslandMaker/` | the island maker | World, Materials (M04: the cities' looks) | T111 |
 | `Boat.CityKindFaces` | `Scripts/CityKinds/Faces/` | a city kind's words: the record naming its seven parts by id (`CityKind`); since C103 a kit's face (`IKit`, plain numbers and names) and `BuildingRole`; since C104 `CityZone` and the kit's needs as the one list of a city's buildings | World | C102, C103 (used by the island maker and the city) |
 | `Boat.CityKinds` | `Scripts/CityKinds/` | the catalog of city kinds: the nine records and the joins to where each part lives; the one place a city's id is written beside its own kit (the lint's city id rule) | World, CityKindFaces, IslandMaker, Talk, Goals | C102 |
 | `Boat.Chart` | `Scripts/Chart/` | the crew's chart | World, LandPlan, Goals | R18 |

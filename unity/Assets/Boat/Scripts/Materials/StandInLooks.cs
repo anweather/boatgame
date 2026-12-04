@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What the stand-ins and far blocks read of a material (the material library, M03, round 3 of docs/design/studies/materials/): a texture's measured mean in linear light (MeanOf, side by side texels, kept a texture and side), the colour a material averages to from afar (Afar, its colour times its texture's mean), and the one material a stand-in level is drawn in (Paletted: a look's material with no maps, its texture a palette of the looks' colours, its colour white). The boats' stand-ins (BoatStandIns) and the city's plain and block levels (KitDrawn) each had their own copy.
+// What the stand-ins and far blocks read of a material (the material library, M03, round 3 of docs/design/studies/materials/): a texture's measured mean in linear light (MeanOf, side by side texels, kept a texture and side), the colour a material averages to from afar (Afar, its colour times its texture's mean), the colour a material is given to average a wanted one (Under, the wanted divided by the mean; M04, from the city's KitDrawn), and the one material a stand-in level is drawn in (Paletted: a look's material with no maps, its texture a palette of the looks' colours, its colour white). The boats' stand-ins (BoatStandIns) and the city's plain and block levels (KitDrawn) each had their own copy.
 public static class StandInLooks
 {
     static readonly Dictionary<(Texture, int), Color> means = new();
@@ -38,6 +38,13 @@ public static class StandInLooks
         var mean = tex != null ? MeanOf(tex, side) : Color.white;
         var t = tint.linear;
         return new Color(Mathf.Clamp01(mean.r * t.r), Mathf.Clamp01(mean.g * t.g), Mathf.Clamp01(mean.b * t.b), 1f).gamma;
+    }
+
+    public static Color Under(Color wanted, Color mean)
+    {
+        var w = wanted.linear;
+        var under = new Color(Mathf.Clamp01(w.r / Mathf.Max(mean.r, 0.02f)), Mathf.Clamp01(w.g / Mathf.Max(mean.g, 0.02f)), Mathf.Clamp01(w.b / Mathf.Max(mean.b, 0.02f)), 1f);
+        return under.gamma;
     }
 
     public static Material Paletted(Material from, Texture palette, string name)

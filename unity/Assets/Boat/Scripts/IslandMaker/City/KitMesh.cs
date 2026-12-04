@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A building kit recipe (KitRecipe, C31) as mesh data (C45, for C44 too): every shape of its near list (a box, a gable's prism, a pyramid or four-sided thatch, a round post, a cone or round thatch, a dome) laid as flat-shaded faces, outward, each face its own corners and normal, into one skin a look (KitSolid.look), its colour the look's own (ColourOf: a city look's entry's colour, or the shared looks' fixed ones) and its paint the kit's look it is drawn as (PaintOf); many recipes add into the same skins, each placed by where its plot's corner stands and its turn about the vertical, and laid mirrored if asked (left for right across the plot's street axis, x to frontage less x, its normals and winding turned with it: the user's rule, a common building's four blueprints each also mirrored). A box or round post in a bone look (Bones: the bone city's rib and vertebra; C49, the user: more curve and more taper) is drawn as that bone fitted in it: a rib a rod of BoneSides sides along its longest axis, thick at its lower end and tapering to its tip (RibTip, or the solid's course where KitParts joins it to the next, as an arch's segments, then one station and no heads), its heads swollen and long ones bowed, oval as its box; a vertebra a waisted drum with stubs of its processes; so every recipe that stands a bone changes with it and none had to; plainBones draws them as their boxes, the cheaper far form; a recipe's within (C59: its rooms' floors and what hangs in its doorways) is drawn unless leavesWithin (the far shape), in its look's skin of its own (Indoors), its colour a shade of the look's: under a roof the sky does not light a floor as it does the street, and the game's light does not know it; so too each face of the near list that faces into one of the recipe's walled rooms (C61, Indoor: within IndoorReach of the room and up to IndoorOver over its floor, turned toward its eye height, or anything standing within a body's width of it under a head's height), its walls' and roof's inner faces drawn in that look's indoor skin, not in the far shape; since C64 (the owner: "darker away from the door") an indoor skin is one of three by how far it lies from the nearest of the recipe's doorways (IndoorLook: NearShade within FarFrom, FarShade, FarthestShade from FarthestFrom), in place of one even 0.45; its door leaves (C62, KitLeaf) are drawn as leaves says (open by default, a store's barred), near only as its within, or not at all where leavesApart (C64: the city hangs each as a body of its own on its hinge); a solid may ask for its own (KitSolid.bone): a dressed block drawn plain, or a vertebra laid along one of its axes, a waisted drum of three rings with no processes, as a wall's coursed bones show only their ends, in any look (a sooted vertebra in the soot's). A city's stand-ins (F47, D53): plain draws a recipe as its plain level, its bones as their boxes, its round shapes squared (Squared: a round post a box, a cone, round thatch or dome a pyramid) and its small parts left out (Small: under PlainLeast on its longest side, or under PlainThin across, a rope, a peg or a thin pole a pixel at 150 m); AddBlock draws its block level, the recipe's block list (C31), or where it has none (the wall's parts) the box of its near list in its largest look (BoundsOf). Plain sums: the Unity half (City/KitDrawn) makes the meshes.
+// A building kit recipe (KitRecipe, C31) as mesh data (C45, for C44 too): every shape of its near list (a box, a gable's prism, a pyramid or four-sided thatch, a round post, a cone or round thatch, a dome) laid as flat-shaded faces, outward, each face its own corners and normal, into one skin a look (KitSolid.look), its colour the look's own (ColourOf: the material library's swatch for the look, CityLooks: a city look in its kind or under its city's layer, or a shared look under the cities' layer, M04) and its paint the kit's look it is drawn as (PaintOf); many recipes add into the same skins, each placed by where its plot's corner stands and its turn about the vertical, and laid mirrored if asked (left for right across the plot's street axis, x to frontage less x, its normals and winding turned with it: the user's rule, a common building's four blueprints each also mirrored). A box or round post in a bone look (Bones: the bone city's rib and vertebra; C49, the user: more curve and more taper) is drawn as that bone fitted in it: a rib a rod of BoneSides sides along its longest axis, thick at its lower end and tapering to its tip (RibTip, or the solid's course where KitParts joins it to the next, as an arch's segments, then one station and no heads), its heads swollen and long ones bowed, oval as its box; a vertebra a waisted drum with stubs of its processes; so every recipe that stands a bone changes with it and none had to; plainBones draws them as their boxes, the cheaper far form; a recipe's within (C59: its rooms' floors and what hangs in its doorways) is drawn unless leavesWithin (the far shape), in its look's skin of its own (Indoors), its colour a shade of the look's: under a roof the sky does not light a floor as it does the street, and the game's light does not know it; so too each face of the near list that faces into one of the recipe's walled rooms (C61, Indoor: within IndoorReach of the room and up to IndoorOver over its floor, turned toward its eye height, or anything standing within a body's width of it under a head's height), its walls' and roof's inner faces drawn in that look's indoor skin, not in the far shape; since C64 (the owner: "darker away from the door") an indoor skin is one of three by how far it lies from the nearest of the recipe's doorways (IndoorLook: NearShade within FarFrom, FarShade, FarthestShade from FarthestFrom), in place of one even 0.45; its door leaves (C62, KitLeaf) are drawn as leaves says (open by default, a store's barred), near only as its within, or not at all where leavesApart (C64: the city hangs each as a body of its own on its hinge); a solid may ask for its own (KitSolid.bone): a dressed block drawn plain, or a vertebra laid along one of its axes, a waisted drum of three rings with no processes, as a wall's coursed bones show only their ends, in any look (a sooted vertebra in the soot's). A city's stand-ins (F47, D53): plain draws a recipe as its plain level, its bones as their boxes, its round shapes squared (Squared: a round post a box, a cone, round thatch or dome a pyramid) and its small parts left out (Small: under PlainLeast on its longest side, or under PlainThin across, a rope, a peg or a thin pole a pixel at 150 m); AddBlock draws its block level, the recipe's block list (C31), or where it has none (the wall's parts) the box of its near list in its largest look (BoundsOf). Plain sums: the Unity half (City/KitDrawn) makes the meshes.
 public sealed class KitMesh
 {
     public sealed class Skin
@@ -498,17 +498,7 @@ public sealed class KitMesh
         }
         if (look.EndsWith(Worn)) return WornOf(Unworn(look), ColourOf(Unworn(look)));
         if (look.EndsWith(Fine)) return FineOf(Unworn(look), ColourOf(Unworn(look)));
-        switch (look)
-        {
-            case CityLooks.Opening: return new Color(0.09f, 0.08f, 0.08f);
-            case CityLooks.Rope: return new Color(0.62f, 0.5f, 0.33f);
-            case CityLooks.Cloth: return new Color(0.86f, 0.83f, 0.74f);
-            case CityLooks.SailLook: return new Color(0.88f, 0.84f, 0.72f);
-            case CityLooks.WornPlank: return new Color(0.6f, 0.55f, 0.46f);
-            case CityLooks.Tarred: return new Color(0.3f, 0.18f, 0.13f);
-            case CityLooks.FreshPlank: return new Color(0.74f, 0.6f, 0.42f);
-            case CityLooks.Stone: return new Color(0.62f, 0.6f, 0.56f);
-        }
+        if (CityLooks.IsShared(look)) return CityLooks.SharedSwatch(look).colour;
         var l = CityLooks.Of(look);
         return l != null ? l.Colour : new Color(1f, 0f, 1f);
     }
@@ -516,17 +506,7 @@ public sealed class KitMesh
     public static string PaintOf(string look)
     {
         look = Unworn(Outdoors(look));
-        switch (look)
-        {
-            case CityLooks.Opening: return "Opening";
-            case CityLooks.Rope: return "Rope";
-            case CityLooks.Cloth: return "Cloth";
-            case CityLooks.SailLook: return "Sail";
-            case CityLooks.WornPlank: return "WornPlank";
-            case CityLooks.Tarred: return "Tarred";
-            case CityLooks.FreshPlank: return "FreshPlank";
-            case CityLooks.Stone: return "Stone";
-        }
+        if (CityLooks.IsShared(look)) return CityLooks.SharedPaint(look).ToString();
         var l = CityLooks.Of(look);
         return l != null ? l.paint : "Stone";
     }

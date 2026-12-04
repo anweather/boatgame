@@ -93,10 +93,7 @@ public static class CityGround
         foreach (var r in t.GetComponentsInChildren<Renderer>()) r.sharedMaterial = m;
     }
 
-    static Material Material(string look)
-    {
-        return KitPaints.Of(look);
-    }
+    static Material Material(string look) => KitDrawn.Paint(look);
 
     public const float CutTile = 64f;
 
@@ -213,7 +210,7 @@ public static class CityGround
             float bed = Mathf.Min(ground(p), seaLevel - 0.5f);
             if (bed > deck - CityPaving.QuayThick - 0.2f) continue;
             var o = root.position;
-            var post = KitDrawn.Post(root, new Vector3(p.x + o.x, bed - 0.5f, p.y + o.z), new Vector3(p.x + o.x, deck - CityPaving.QuayThick, p.y + o.z), looks.HasValue ? PierThick : 0.35f, KitPaints.Of("Log"));
+            var post = KitDrawn.Post(root, new Vector3(p.x + o.x, bed - 0.5f, p.y + o.z), new Vector3(p.x + o.x, deck - CityPaving.QuayThick, p.y + o.z), looks.HasValue ? PierThick : 0.35f, KitDrawn.Paint(KitLook.Log));
             if (looks is { } pl) Paint(post, KitDrawn.Material(pl.pier));
         }
         return quay;
@@ -259,7 +256,7 @@ public static class CityGround
                 foreach (var m in e.moorings)
                 {
                     if (CityFurniture.PieceOf(plan.theme.id, "bollard") != null) continue;
-                    KitDrawn.Post(front, new Vector3(m.x + o.x, e.top, m.y + o.z), new Vector3(m.x + o.x, e.top + BollardHigh, m.y + o.z), BollardThick, KitPaints.Of("Log"));
+                    KitDrawn.Post(front, new Vector3(m.x + o.x, e.top, m.y + o.z), new Vector3(m.x + o.x, e.top + BollardHigh, m.y + o.z), BollardThick, KitDrawn.Paint(KitLook.Log));
                     bollards++;
                 }
             }
@@ -287,7 +284,7 @@ public static class CityGround
                     {
                         var p = Vector2.Lerp(a, b, Mathf.InverseLerp(deckMetres - len, deckMetres, postAt));
                         float bed = Mathf.Min(ground(p), seaLevel - 0.5f);
-                        if (bed < top - DeckThick) KitDrawn.Post(front, new Vector3(p.x + o.x, bed - 0.3f, p.y + o.z), new Vector3(p.x + o.x, top - DeckThick, p.y + o.z), 0.25f, KitPaints.Of("Log"));
+                        if (bed < top - DeckThick) KitDrawn.Post(front, new Vector3(p.x + o.x, bed - 0.3f, p.y + o.z), new Vector3(p.x + o.x, top - DeckThick, p.y + o.z), 0.25f, KitDrawn.Paint(KitLook.Log));
                     }
                 }
             }

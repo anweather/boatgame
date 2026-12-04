@@ -1,15 +1,18 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The great cities' looks (C31, D18, D37): each a building kit look named for one entry of its own biome (a stone or a plant in Natures, a ground in Biomes, a good the biome trades, or a thing its people make from them: the bone city's split drying fish and soot, the user's 2026-11-27), painted as one of the kit's looks (Paint, a KitLook's name) and coloured with that entry's own colour, never one of its own; and the kit's few looks every city shares (a doorway's dark, rope, cloth, sail). A city builds only from its own looks and the shared ones.
+// The great cities' looks (C31, D18, D37): each a building kit look named for one entry of its own biome (a stone or a plant in Natures, a ground in Biomes, a good the biome trades, or a thing its people make from them: the bone city's split drying fish and soot, the user's 2026-11-27), painted as one of the kit's looks (Paint, a KitLook's name); and the kit's few looks every city shares (a doorway's dark, rope, cloth, sail, the planks and stone). A city builds only from its own looks and the shared ones. Since M04 (round 4 of docs/design/studies/materials/) each look's colour is the material library's: the kit look it is painted as, in its kind where its entry is one (the chalk city's flint, chalk, sarsen, oak, ash and wool, the salt city's date palm), under the city's own layer where the city's colour is not the kit's (a ratio, landing on the entry's colour exactly, so a change to the substance moves the look); the entry's colour in Natures stays, and the look lands on it.
 public enum LookSource { Stone, Ground, Plant, Good, Made }
 
 public sealed class CityLook
 {
     public readonly string id, city, biome, entry, paint;
     public readonly LookSource source;
+    public readonly SubstanceKind kind;
+    public readonly SwatchLayer layer;
+    Swatch? swatch;
 
-    public CityLook(string city, string name, string biome, LookSource source, string entry, string paint)
+    public CityLook(string city, string name, string biome, LookSource source, string entry, string paint, SubstanceKind kind = null, TintRatio? layer = null)
     {
         id = city + "." + name;
         this.city = city;
@@ -17,11 +20,17 @@ public sealed class CityLook
         this.source = source;
         this.entry = entry;
         this.paint = paint;
+        this.kind = kind;
+        this.layer = new SwatchLayer(layer ?? TintRatio.Same);
     }
 
     public string Name => id.Substring(city.Length + 1);
 
-    public Color Colour => CityLooks.ColourOf(biome, source, entry);
+    public KitLook Painted => (KitLook)System.Enum.Parse(typeof(KitLook), paint);
+
+    public Swatch Swatch => swatch ??= KitPalette.SwatchOf(Painted, kind).Under(layer);
+
+    public Color Colour => Swatch.colour;
 }
 
 public static class CityLooks
@@ -30,77 +39,97 @@ public static class CityLooks
     public const string WornPlank = "kit.wornplank", Tarred = "kit.tarred", FreshPlank = "kit.freshplank", Stone = "kit.stone";
     public static readonly string[] Shared = { Opening, Rope, Cloth, SailLook, WornPlank, Tarred, FreshPlank, Stone };
 
+    static readonly Dictionary<string, (KitLook paint, TintRatio layer)> shared = new()
+    {
+        { Opening, (KitLook.Opening, T(1.2857143, 1.4545454, 2)) },
+        { Rope, (KitLook.Rope, T(1.24, 1.3157895, 1.3750001)) },
+        { Cloth, (KitLook.Cloth, T(0.9247312, 0.95402296, 1)) },
+        { SailLook, (KitLook.Sail, T(0.94623655, 0.9655172, 0.972973)) },
+        { WornPlank, (KitLook.WornPlank, T(1.0714286, 1.122449, 1.15)) },
+        { Tarred, (KitLook.Tarred, T(1, 1.5000001, 2.1666666)) },
+        { FreshPlank, (KitLook.FreshPlank, T(1.48, 1.4285715, 1.3125)) },
+        { Stone, (KitLook.Stone, T(1.631579, 1.6216217, 1.6)) },
+    };
+
+    public static KitLook SharedPaint(string id) => shared[id].paint;
+
+    public static Swatch SharedSwatch(string id) => KitPalette.SwatchOf(shared[id].paint).Under(new SwatchLayer(shared[id].layer));
+
     const LookSource St = LookSource.Stone, Gr = LookSource.Ground, Pl = LookSource.Plant, Gd = LookSource.Good, Md = LookSource.Made;
 
-    static CityLook L(string city, string name, string biome, LookSource source, string entry, string paint) => new CityLook(city, name, biome, source, entry, paint);
+    static readonly SubstanceKind Flint = SubstanceKind.Flint, Chalk = SubstanceKind.Chalk, Sarsen = SubstanceKind.Sarsen, Oak = SubstanceKind.Oak, Ash = SubstanceKind.Ash, Wool = SubstanceKind.Wool, Palm = SubstanceKind.Palm;
+
+    static TintRatio T(double r, double g, double b) => new(r, g, b);
+
+    static CityLook L(string city, string name, string biome, LookSource source, string entry, string paint, SubstanceKind kind = null, TintRatio? layer = null) => new CityLook(city, name, biome, source, entry, paint, kind, layer);
 
     public static readonly CityLook[] All =
     {
-        L("chalk", "flint", "downs", St, "flint nodules", "Stone"),
-        L("chalk", "chalk", "downs", St, "chalk", "Stone"),
-        L("chalk", "sarsen", "downs", St, "sarsen stones", "Stone"),
-        L("chalk", "oak", "downs", Pl, "oak", "FreshPlank"),
-        L("chalk", "ash", "downs", Pl, "ash", "Pole"),
-        L("chalk", "straw", "downs", Gr, "wheat", "Thatch"),
-        L("chalk", "wool", "downs", Gd, "wool", "Cloth"),
+        L("chalk", "flint", "downs", St, "flint nodules", "Stone", Flint),
+        L("chalk", "chalk", "downs", St, "chalk", "Stone", Chalk),
+        L("chalk", "sarsen", "downs", St, "sarsen stones", "Stone", Sarsen),
+        L("chalk", "oak", "downs", Pl, "oak", "FreshPlank", Oak),
+        L("chalk", "ash", "downs", Pl, "ash", "Pole", Ash, T(0.9090909, 0.9545454, 1)),
+        L("chalk", "straw", "downs", Gr, "wheat", "Thatch", null, T(1.0810811, 1.0967742, 0.9444444)),
+        L("chalk", "wool", "downs", Gd, "wool", "Cloth", Wool),
 
-        L("cone", "lava", "cone", St, "ropy lava", "Stone"),
-        L("cone", "clinker", "cone", St, "clinker lava", "Stone"),
-        L("cone", "pumice", "cone", St, "pumice", "Stone"),
-        L("cone", "ohia", "cone", Pl, "ohia", "FreshPlank"),
-        L("cone", "treefern", "cone", Pl, "tree fern", "Log"),
-        L("cone", "fern", "cone", Pl, "pioneer fern", "Thatch"),
-        L("cone", "sulphur", "cone", St, "sulphur crust", "Resin"),
-        L("cone", "obsidian", "cone", Gd, "obsidian", "Shell"),
+        L("cone", "lava", "cone", St, "ropy lava", "Stone", null, T(0.57894737, 0.54054054, 0.5714286)),
+        L("cone", "clinker", "cone", St, "clinker lava", "Stone", null, T(0.7894737, 0.64864863, 0.62857144)),
+        L("cone", "pumice", "cone", St, "pumice", "Stone", null, T(1.8421053, 1.8378378, 1.8285714)),
+        L("cone", "ohia", "cone", Pl, "ohia", "FreshPlank", null, T(1, 0.6428572, 0.62500002)),
+        L("cone", "treefern", "cone", Pl, "tree fern", "Log", null, T(0.7142858, 0.66666664, 0.62500004)),
+        L("cone", "fern", "cone", Pl, "pioneer fern", "Thatch", null, T(0.75675675, 0.6935484, 0.6944444)),
+        L("cone", "sulphur", "cone", St, "sulphur crust", "Resin", null, T(1.1282052, 1.7777779, 3.7500002)),
+        L("cone", "obsidian", "cone", Gd, "obsidian", "Shell", null, T(0.0860215, 0.09090909, 0.125)),
 
-        L("salt", "saltblock", "salt", St, "salt crust", "Stone"),
-        L("salt", "pillar", "salt", St, "salt pillars", "Stone"),
-        L("salt", "gypsum", "salt", St, "gypsum crystals", "Shell"),
-        L("salt", "saltsand", "salt", St, "white salt sand", "Earth"),
-        L("salt", "datepalm", "salt", Pl, "date palm", "Log"),
-        L("salt", "saltbush", "salt", Pl, "saltbush", "Mat"),
-        L("salt", "pink", "salt", Gd, "pink pigment", "Cloth"),
+        L("salt", "saltblock", "salt", St, "salt crust", "Stone", null, T(2.4210527, 2.4324323, 2.5714285)),
+        L("salt", "pillar", "salt", St, "salt pillars", "Stone", null, T(2.5, 2.5405405, 2.6857143)),
+        L("salt", "gypsum", "salt", St, "gypsum crystals", "Shell", null, T(0.94623655, 1, 1.15)),
+        L("salt", "saltsand", "salt", St, "white salt sand", "Earth", null, T(1.5666666, 1.84, 2.4444443)),
+        L("salt", "datepalm", "salt", Pl, "date palm", "Log", Palm, T(1.2765958, 1.175, 0.967742)),
+        L("salt", "saltbush", "salt", Pl, "saltbush", "Mat", null, T(1, 1.28, 1.6969696)),
+        L("salt", "pink", "salt", Gd, "pink pigment", "Cloth", null, T(0.9247312, 0.52873564, 0.75675675)),
 
-        L("bone", "rib", "whalefall", St, "rib arches", "Shell"),
-        L("bone", "vertebra", "whalefall", St, "vertebra boulders", "Stone"),
-        L("bone", "bonesand", "whalefall", St, "bone sand", "Earth"),
-        L("bone", "shingle", "whalefall", St, "grey shingle", "Stone"),
-        L("bone", "baleen", "whalefall", Gd, "baleen", "Mat"),
-        L("bone", "kelp", "whalefall", Pl, "kelp forest", "Thatch"),
-        L("bone", "rye", "whalefall", Pl, "beach rye", "Mat"),
-        L("bone", "fish", "whalefall", Md, "split drying fish", "Shell"),
-        L("bone", "soot", "whalefall", Md, "soot", "Earth"),
+        L("bone", "rib", "whalefall", St, "rib arches", "Shell", null, T(0.9032258, 0.9318182, 0.925)),
+        L("bone", "vertebra", "whalefall", St, "vertebra boulders", "Stone", null, T(2.1052632, 2.108108, 2)),
+        L("bone", "bonesand", "whalefall", St, "bone sand", "Earth", null, T(1.4666666, 1.72, 2.1666665)),
+        L("bone", "shingle", "whalefall", St, "grey shingle", "Stone", null, T(1.5789475, 1.5675675, 1.5428572)),
+        L("bone", "baleen", "whalefall", Gd, "baleen", "Mat", null, T(0.23333333, 0.26, 0.36363634)),
+        L("bone", "kelp", "whalefall", Pl, "kelp forest", "Thatch", null, T(0.4864865, 0.516129, 0.4444444)),
+        L("bone", "rye", "whalefall", Pl, "beach rye", "Mat", null, T(1.21666665, 1.34, 1.3636363)),
+        L("bone", "fish", "whalefall", Md, "split drying fish", "Shell", null, T(0.7956989, 0.86363636, 0.95)),
+        L("bone", "soot", "whalefall", Md, "soot", "Earth", null, T(0.08333333, 0.1, 0.13888889)),
 
-        L("giant", "scale", "giant", Gd, "giant's scale", "Shell"),
-        L("giant", "pearl", "giant", Gd, "barnacle pearl", "Shell"),
-        L("giant", "weed", "giant", Pl, "weed meadow", "Mat"),
-        L("giant", "thicket", "giant", Pl, "back thicket", "Pole"),
-        L("giant", "barnacle", "giant", St, "barnacle shore", "Stone"),
+        L("giant", "scale", "giant", Gd, "giant's scale", "Shell", null, T(0.6236559, 0.7159091, 0.7625)),
+        L("giant", "pearl", "giant", Gd, "barnacle pearl", "Shell", null, T(0.97849464, 1.0113636, 1.0625)),
+        L("giant", "weed", "giant", Pl, "weed meadow", "Mat", null, T(0.56666665, 0.86, 0.8181818)),
+        L("giant", "thicket", "giant", Pl, "back thicket", "Pole", null, T(0.7636363, 0.81818186, 0.8125)),
+        L("giant", "barnacle", "giant", St, "barnacle shore", "Stone", null, T(1.5789475, 1.5675675, 1.4857143)),
 
-        L("stilt", "mangrove", "mangrove", Pl, "red mangrove", "Log"),
-        L("stilt", "blackwood", "mangrove", Pl, "black mangrove", "WornPlank"),
-        L("stilt", "nipa", "mangrove", Pl, "nipa palm", "Thatch"),
-        L("stilt", "mud", "mangrove", St, "grey mud", "Earth"),
-        L("stilt", "shell", "mangrove", St, "shell banks", "Shell"),
-        L("stilt", "tannin", "mangrove", Gd, "tannin bark", "Cloth"),
-        L("stilt", "wax", "mangrove", Gd, "honey", "Resin"),
+        L("stilt", "mangrove", "mangrove", Pl, "red mangrove", "Log", null, T(1.2380952, 0.8787878, 0.83333336)),
+        L("stilt", "blackwood", "mangrove", Pl, "black mangrove", "WornPlank", null, T(0.5178571, 0.46938775, 0.475)),
+        L("stilt", "nipa", "mangrove", Pl, "nipa palm", "Thatch", null, T(0.8243243, 0.8548387, 0.9166667)),
+        L("stilt", "mud", "mangrove", St, "grey mud", "Earth", null, T(0.66666665, 0.76, 0.8888888)),
+        L("stilt", "shell", "mangrove", St, "shell banks", "Shell", null, T(0.8817204, 0.8863636, 0.875)),
+        L("stilt", "tannin", "mangrove", Gd, "tannin bark", "Cloth", null, T(0.48387095, 0.27586206, 0.18918919)),
+        L("stilt", "wax", "mangrove", Gd, "honey", "Resin", null, T(1.1153847, 1.4444444, 3.125)),
 
-        L("cap", "capflesh", "fungus", Pl, "giant cap", "Earth"),
-        L("cap", "shelf", "fungus", Pl, "shelf fungus", "FreshPlank"),
-        L("cap", "puffball", "fungus", Pl, "puffball", "Cloth"),
-        L("cap", "glowmoss", "fungus", Pl, "glow moss", "Mat"),
-        L("cap", "tuff", "fungus", St, "soft tuff", "Stone"),
-        L("cap", "lilac", "fungus", St, "lilac sand", "Earth"),
-        L("cap", "dye", "fungus", Gd, "dye", "Cloth"),
-        L("cap", "lantern", "fungus", Gd, "lantern cap", "Shell"),
+        L("cap", "capflesh", "fungus", Pl, "giant cap", "Earth", null, T(1.3333333, 1.4, 1.611111)),
+        L("cap", "shelf", "fungus", Pl, "shelf fungus", "FreshPlank", null, T(1.26, 1.0714286, 0.84375005)),
+        L("cap", "puffball", "fungus", Pl, "puffball", "Cloth", null, T(0.9139785, 0.908046, 0.9054054)),
+        L("cap", "glowmoss", "fungus", Pl, "glow moss", "Mat", null, T(0.9333333, 1.72, 1.8484848)),
+        L("cap", "tuff", "fungus", St, "soft tuff", "Stone", null, T(1.631579, 1.5135135, 1.4285715)),
+        L("cap", "lilac", "fungus", St, "lilac sand", "Earth", null, T(1.2, 1.28, 2)),
+        L("cap", "dye", "fungus", Gd, "dye", "Cloth", null, T(0.50537634, 0.28735632, 0.7162162)),
+        L("cap", "lantern", "fungus", Gd, "lantern cap", "Shell", null, T(1, 0.80681816, 0.4625)),
 
-        L("rookery", "guano", "birdmount", St, "guano-white rock", "Stone"),
-        L("rookery", "basalt", "birdmount", St, "basalt boulders", "Stone"),
-        L("rookery", "burrow", "birdmount", St, "burrow earth", "Earth"),
-        L("rookery", "tussock", "birdmount", Pl, "tussock grass", "Thatch"),
-        L("rookery", "scrub", "birdmount", Pl, "low scrub", "Pole"),
-        L("rookery", "feather", "birdmount", Gd, "feathers", "Cloth"),
-        L("rookery", "egg", "birdmount", Gd, "seabird egg", "Shell"),
+        L("rookery", "guano", "birdmount", St, "guano-white rock", "Stone", null, T(2.368421, 2.3783783, 2.2857144)),
+        L("rookery", "basalt", "birdmount", St, "basalt boulders", "Stone", null, T(0.7894737, 0.8108108, 0.9142857)),
+        L("rookery", "burrow", "birdmount", St, "burrow earth", "Earth", null, T(0.9, 1, 1.1111111)),
+        L("rookery", "tussock", "birdmount", Pl, "tussock grass", "Thatch", null, T(0.9054054, 0.983871, 1.08333325)),
+        L("rookery", "scrub", "birdmount", Pl, "low scrub", "Pole", null, T(0.7454545, 0.8409091, 0.84375005)),
+        L("rookery", "feather", "birdmount", Gd, "feathers", "Cloth", null, T(1.02150536, 1.091954, 1.25675675)),
+        L("rookery", "egg", "birdmount", Gd, "seabird egg", "Shell", null, T(0.8817204, 0.9545454, 0.925)),
     };
 
     static readonly Dictionary<string, CityLook> byId = Index();

@@ -1,5 +1,5 @@
-// The substances things are made of (the material library, M01; GLOSSARY: substance): each a family, with what every kind of it shares (whether it floats, whether fire chars it or only soots it, what can be made of it); its look is its swatch (Swatches).
-public enum Substance { Wood, Straw, Reed, Rope, Cloth, Stone, Shell, Earth, Resin, Leaf, Opening, Skin, Bone }
+// The substances things are made of (the material library, M01; GLOSSARY: substance; people's hair since M04): each a family, with what every kind of it shares (whether it floats, whether fire chars it or only soots it, what can be made of it); its look is its swatch (Swatches).
+public enum Substance { Wood, Straw, Reed, Rope, Cloth, Stone, Shell, Earth, Resin, Leaf, Opening, Skin, Bone, Hair }
 
 [System.Flags]
 public enum MadeInto { Nothing = 0, Oar = 1, Plank = 2, Pole = 4, Beam = 8, Wall = 16, Roof = 32, Sail = 64, Line = 128 }
