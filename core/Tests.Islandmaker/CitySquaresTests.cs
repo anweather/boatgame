@@ -73,7 +73,7 @@ public class CitySquaresTests
             foreach (var (at, r) in discs)
             {
                 float off = Off(line, at);
-                Assert.GreaterOrEqual(off, r - CitySquares.EndIn - OnTheEdge, $"{s.name ?? s.rank.ToString()} ({s.rank}) runs {r - off:0.0} m into the square at {at - plan.market}");
+                Assert.GreaterOrEqual(off, r - OnTheEdge, $"{s.name ?? s.rank.ToString()} ({s.rank}) runs {r - off:0.0} m into the square at {at - plan.market}");
                 if (off <= r + 0.5f) ending++;
             }
         }

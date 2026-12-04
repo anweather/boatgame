@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A city's squares where its streets meet (C112, the user on Tonos's market: the roads all collide in the middle, "pretty terrible"; lay it as European city maps do): for a city whose plan rules ask for them (CityPlanRules.squareArms, squareRank, squareArm), wherever that many arms of streets of that rank or above meet off the market a square opens (a place of use Sarsen, sized by its arms, never as great as the market), with a standing sarsen at its middle; every street that runs into a square or the market ends on its edge, never through it (Cut: EndIn onto its paving so the two surfaces meet, two pieces of one street that would lie on one another kept as the longer, Apart), the square joining them as the market does and fronting the plots on its edge (Fronts); and the plots round its edge are its shops and works, a house there trading plots with a shop or works farther off (Front).
+// A city's squares where its streets meet (C112, the user on Tonos's market: the roads all collide in the middle, "pretty terrible"; lay it as European city maps do): for a city whose plan rules ask for them (CityPlanRules.squareArms, squareRank, squareArm), wherever that many arms of streets of that rank or above meet off the market a square opens (a place of use Sarsen, sized by its arms, never as great as the market), with a standing sarsen at its middle; every street that runs into a square or the market ends on its edge, never through it (Cut: two pieces of one street that would lie on one another kept as the longer, Apart), the square joining them as the market does and fronting the plots on its edge (Fronts); and the plots round its edge are its shops and works, a house there trading plots with a shop or works farther off (Front).
 public static class CitySquares
 {
     public const string Stone = "sarsen", CornerSign = "street corner";
     public const int MostPasses = 4;
-    public const float GreatestShare = 0.8f, WellOut = 0.4f, EndIn = 1f, ApartFromEnds = 3f, LeastPiece = 2f, FrontReach = 6f, SwapWithin = 400f;
+    public const float GreatestShare = 0.8f, WellOut = 0.4f, ApartFromEnds = 3f, LeastPiece = 2f, FrontReach = 6f, SwapWithin = 400f;
 
     public static bool IsSquare(CityArea a) => CityPlaces.IsPlace(a) && a.use == CityPlaces.Sarsen;
 
@@ -137,7 +137,7 @@ public static class CitySquares
     public static int Cut(CityWork w)
     {
         var plan = w.plan;
-        var discs = Discs(plan).ConvertAll(d => (d.at, d.radius - EndIn));
+        var discs = Discs(plan);
         if (discs.Count == 0) return 0;
         int cut = 0;
         for (int i = 0; i < plan.streets.Count; i++)

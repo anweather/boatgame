@@ -706,7 +706,7 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   workshop off every square whose plot fits each (`Swap`: the plots' ground swapped, the buildings kept). `CityLayouts.Squared`,
   after `Sign` (before the waterfront is raised) and again last before `StreetBeds.Lay`, `Cut`s every street (not a
   bridge, the island's own way or a street the waterfront is raised along) that runs into a square or the market,
-  `EndIn` 1 m onto its paving (`Outside`; pieces under `LeastPiece` dropped, and of two pieces of one street that would
+  at its edge (`Outside`; pieces under `LeastPiece` dropped, and of two pieces of one street that would
   lie on one another the shorter, `Apart`; the plots, stairs, gates, `CityWork.joining` and the street's corner signs
   moved to the pieces), then lays a square at any meeting the cut left (`MostPasses` 4) and houses again what it took
   (`HousedAgain`, now kept off the wall's room as `HousedElsewhere` is); after the last, `CityJoins.Sweep` (the small
