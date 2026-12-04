@@ -5,7 +5,7 @@ the furniture, the field walls, the hamlets and villages, the approach. Sealed: 
 It is not the city's plan (`../../IslandMaker/City/`) or its scene (`../Scene/`).
 
 - **Faces:** none; the city's scene and its parts call it.
-- **May reference:** `Boat.World`, `Boat.IslandMaker`.
+- **May reference:** `Boat.World`, `Boat.IslandMaker`, `Boat.Materials` (M03: the stand-ins' means and palette material, `StandInLooks`).
 - **Shaders:** none of its own; the kit's `Kit.shader` is the material library's (`../../Materials/Shaders/`), the city's own shaders are still
   in `Assets/Boat/Shaders/` until the city is cut (R21). **Tests:** in the island maker's project (`core/Tests.Islandmaker/`:
   `KitMeshTests`, `CityBuildingsTests`, `KindPictureTests`); its Unity tests in `Tests/`, its own test assembly `Boat.CityLook.Tests` (R26): `CityBlocksTests`.

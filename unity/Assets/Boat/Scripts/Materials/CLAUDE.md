@@ -1,22 +1,27 @@
 # The material library (`Boat.Materials`)
 
-Every substance a thing is made of (wood, straw, reed, rope, cloth, stone, shell, earth, resin, leaf, a doorway's dark),
+Every substance a thing is made of (wood, straw, reed, rope, cloth, stone, shell, earth, resin, leaf, a doorway's dark, skin, bone),
 defined once, so a change to wood reaches the boat, the houses and the trees (the user, 2026-12-03; the study
 `docs/design/studies/materials/`, round 1 of six built by M01). Words: `docs/design/GLOSSARY.md`, "Substance".
 Round 2 (M02) added its Unity half: the kit's materials made once (`MaterialLibrary`) and handed out through its face
-(`MaterialFaces`), and the kit's shaders. It is not yet the states over a surface (wet, burnt, zapped: round 5), nor the
+(`MaterialFaces`), and the kit's shaders. Round 3 (M03) folded the exact copies in: the palm's leaf is the kit's flax (both
+`Substance.Leaf`), the city's doors the kit's doorway, the anchor's stone the kit's stone only (its own grey fallback gone),
+the sail its own swatch, people's skin and bone (`Substance.Skin`, `Bone`, read by the ship's hands and the city's people),
+and the stand-ins' measured means and palette material (`StandInLooks`). It is not yet the states over a surface (wet, burnt, zapped: round 5), nor the
 patches' burn numbers (`PatchMaterial`).
 
 ## As a module (R25)
 
 - **Is:** `Boat.Materials` (M01), a leaf (the user, 2026-12-03: "make sure the material library doesn't create a
   spiderweb of coupling"): it references no assembly of ours, and only an assembly that names a library type references it,
-  today the look, the land, the boats, the meteor, the player, the scene's parts (`Boat.Parts`), the land's tests and its own
-  (8 of the 24 M01 first gave it). Their module rows in `tools/work/modules.txt` list `materials`, no other. A module never
+  today the look, the land, the boats, the meteor, the player, the scene's parts (`Boat.Parts`), the land's tests, its own,
+  and since M03 the city's look and scene (`Boat.CityLook`, `Boat.CityScene`: 10 of the 24 M01 first gave it). Their module rows in `tools/work/modules.txt` list `materials`, no other. A module never
   reaches another through the library. The lint's `reference` rule (`tools/work/rules/references.mjs`) fails a reference to it,
   or to any of ours, that nothing in the assembly uses.
 - **Faces:** `Swatches.Of(substance, kind, form, variant)`, `KitPalette.SwatchOf(look)`, `SubstanceFamily.Of(substance)`,
-  `SubstanceKind`'s kinds; and the materials' face (M02, as `WaterFaces` is the hull's water), `MaterialFaces.Materials`
+  `SubstanceKind`'s kinds; `StandInLooks` (M03: `MeanOf(texture, side)` a texture's mean in linear light, kept a texture and
+  side; `Afar(material, side)` the colour it averages to from afar; `Paletted(from, palette, name)` a stand-in level's one
+  material), read by the boats' stand-ins (side 16) and the city's plain and block levels (side 32); and the materials' face (M02, as `WaterFaces` is the hull's water), `MaterialFaces.Materials`
   (`IMaterials`): `For(look, theme, wet)` the material a kit look is drawn with, `Made` every one handed out. The library
   fills it (`MaterialLibrary.Fill`, once the assemblies load, after `MaterialFaces.Reset` and before any scene, and as the
   Editor loads); read unfilled it throws naming its filler; a scene with no library answers no material. The face is here,

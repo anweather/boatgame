@@ -107,8 +107,12 @@ after) unchanged, or by the user approving the pictures of what changed.
    through `MaterialFaces` (`IMaterials`), which sits in `Boat.Materials`, not World, since it names the kit's looks and World
    names nothing above it; `Kit.shader` and `KitPatches.hlsl` in `Scripts/Materials/Shaders/`): the library makes the same materials; the kit's shaders move;
    `BuildingKit.For` asks the face. *Unchanged.*
-3. **The exact copies folded:** flax and palm leaf, the openings, the anchor's stone, the sail's cloth, people's
-   skin and bone, the stand-ins' measured means. *Unchanged.*
+3. **The exact copies folded** (built by M03: the palm's leaf reads `Substance.Leaf`, as the kit's flax; the city's
+   doors are the kit's doorway as painted; the anchor's stone is the kit's stone, its own grey fallback gone; the sail is
+   made from its own swatch, no longer the cloth's colour copied; `Substance.Skin` and `Bone` hold people's skin and bone
+   for the ship's hands and the city's people; the stand-ins' measured means and their palette material are the library's
+   `StandInLooks`, which the city's look and scene now reference): flax and palm leaf, the openings, the anchor's stone,
+   the sail's cloth, people's skin and bone, the stand-ins' measured means. *Unchanged.*
 4. **The cities on the library:** `KitMesh`, `KitDrawn`, `CityHouses`, `CityGround`, `CityPeople` ask the face;
    each city look becomes a kind or a theme layer over the kit's default. *Where kit and city disagreed, the city
    keeps its colour as its own layer, so its views stay as they are; the kit's look is the default under it.*

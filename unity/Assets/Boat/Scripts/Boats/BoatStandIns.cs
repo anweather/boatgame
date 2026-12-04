@@ -2,14 +2,14 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// A boat's stand-ins by distance (F48, D53, BoatLevels): every boat that is not lashed under another is given them when a scene loads (Give), so the other players' boats have them as one's own. One LODGroup on the boat: whole (every renderer it draws, kept up to date as parts come and go) to BoatLevels.WholeTo, plain to PlainTo, its block to BlockTo, each handed over by a dithered cross-fade over FadeSeconds; the plain and the block are one mesh each in one material, so each is one draw: the plain in the kit's stone with its maps taken off and a palette of the boat's own looks for its texture (a texel a material, the mean of its texture times its colour), the block in the far islands' shader (its corners coloured from the same palette), bent with the world and thinned by the air as the far field is. From a little short of BlockTo the far field draws the same block in the same shader (FarShapes.Thing) to the horizon or the haze, so where the LODGroup lets it go the two are one picture. The hull and the ship's parts come from BoatLevels, the sails from each mast's sail as set and swung, the rest of a boat as a box a drawn part (BoatLevels.SmallestPart and up); the meshes are made again when a sail is set, furled or swung, a part comes or goes, or the boat is stowed or laid. Off (and -no-boat-standins) draws every boat whole at every distance, as before.
+// A boat's stand-ins by distance (F48, D53, BoatLevels): every boat that is not lashed under another is given them when a scene loads (Give), so the other players' boats have them as one's own. One LODGroup on the boat: whole (every renderer it draws, kept up to date as parts come and go) to BoatLevels.WholeTo, plain to PlainTo, its block to BlockTo, each handed over by a dithered cross-fade over FadeSeconds; the plain and the block are one mesh each in one material, so each is one draw: the plain in the kit's stone with its maps taken off and a palette of the boat's own looks for its texture (a texel a material, the mean of its texture times its colour; the material and the means the material library's StandInLooks), the block in the far islands' shader (its corners coloured from the same palette), bent with the world and thinned by the air as the far field is. From a little short of BlockTo the far field draws the same block in the same shader (FarShapes.Thing) to the horizon or the haze, so where the LODGroup lets it go the two are one picture. The hull and the ship's parts come from BoatLevels, the sails from each mast's sail as set and swung, the rest of a boat as a box a drawn part (BoatLevels.SmallestPart and up); the meshes are made again when a sail is set, furled or swung, a part comes or goes, or the boat is stowed or laid. Off (and -no-boat-standins) draws every boat whole at every distance, as before.
 [DefaultExecutionOrder(200)]
 [RequireComponent(typeof(Boat))]
 public class BoatStandIns : MonoBehaviour
 {
     public const string Named = "Stand-ins", OffFlag = "-no-boat-standins";
     public const float LookEvery = 0.25f, CountEvery = 1f, SmallestPart = 0.5f, YawStep = 4f, SetStep = 0.1f, FarFrom = 0.97f, Below = 0.999f;
-    public const int PaletteSize = 64;
+    public const int PaletteSize = 64, MeanSide = 16;
 
     public static bool Off = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), OffFlag) >= 0;
     public static int Remade;
@@ -330,15 +330,10 @@ public class BoatStandIns : MonoBehaviour
         palette.SetPixels(colours);
         palette.Apply(false);
         paints.Clear();
-        paletted = new Material(from) { name = "Boats' stand-ins", hideFlags = HideFlags.DontSave };
-        foreach (var map in new[] { "_BumpMap", "_ParallaxMap", "_OcclusionMap", "_DetailAlbedoMap", "_DetailNormalMap", "_MetallicGlossMap", "_SpecGlossMap" })
-            if (paletted.HasProperty(map)) paletted.SetTexture(map, null);
-        foreach (var word in new[] { "_NORMALMAP", "_PARALLAXMAP", "_OCCLUSIONMAP", "_DETAIL_MULX2", "_DETAIL_SCALED", "_METALLICSPECGLOSSMAP" })
-            paletted.DisableKeyword(word);
-        paletted.SetTexture("_BaseMap", palette);
+        paletted = StandInLooks.Paletted(from, palette, "Boats' stand-ins");
+        paletted.hideFlags = HideFlags.DontSave;
         paletted.SetTextureScale("_BaseMap", Vector2.one);
         paletted.SetTextureOffset("_BaseMap", Vector2.zero);
-        paletted.SetColor("_BaseColor", Color.white);
         return paletted;
     }
 
@@ -349,36 +344,9 @@ public class BoatStandIns : MonoBehaviour
         if (Paletted() == null) return 0;
         i = Mathf.Min(paints.Count + 1, PaletteSize - 1);
         paints[m] = i;
-        colours[i] = ColourOf(m);
+        colours[i] = StandInLooks.Afar(m, MeanSide);
         palette.SetPixel(i, 0, colours[i]);
         palette.Apply(false);
         return i;
-    }
-
-    static Color ColourOf(Material m)
-    {
-        var tint = m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : m.HasProperty("_Color") ? m.color : Color.white;
-        var tex = m.HasProperty("_BaseMap") ? m.GetTexture("_BaseMap") : m.HasProperty("_MainTex") ? m.GetTexture("_MainTex") : null;
-        var mean = tex != null ? MeanOf(tex) : Color.white;
-        var t = tint.linear;
-        return new Color(Mathf.Clamp01(mean.r * t.r), Mathf.Clamp01(mean.g * t.g), Mathf.Clamp01(mean.b * t.b), 1f).gamma;
-    }
-
-    static Color MeanOf(Texture tex)
-    {
-        const int Side = 16;
-        var rt = RenderTexture.GetTemporary(Side, Side, 0, RenderTextureFormat.ARGBFloat, RenderTextureReadWrite.Linear);
-        var before = RenderTexture.active;
-        Graphics.Blit(tex, rt);
-        RenderTexture.active = rt;
-        var read = new Texture2D(Side, Side, TextureFormat.RGBAFloat, false, true);
-        read.ReadPixels(new Rect(0, 0, Side, Side), 0, 0);
-        read.Apply();
-        RenderTexture.active = before;
-        RenderTexture.ReleaseTemporary(rt);
-        var sum = Color.clear;
-        foreach (var c in read.GetPixels()) sum += c;
-        Destroy(read);
-        return sum / (Side * Side);
     }
 }

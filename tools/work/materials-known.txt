@@ -3,19 +3,16 @@
 # warns on these and fails a file not listed or a count grown; one that falls is a note. The study docs/design/studies/materials/ takes them out round
 # by round. Written by the lint's --materials-known.
 Editor/Parts/SceneKit.cs 2
-Scripts/Boats/BoatGear.cs 1
-Scripts/Boats/BoatStandIns.cs 1
 Scripts/Boats/Editor/BoatsPart.cs 2
 Scripts/Boats/PatchesShown.cs 1
 Scripts/Boats/ShipLook.cs 1
 Scripts/City/Look/BoneCobbles.cs 3
-Scripts/City/Look/KitDrawn.cs 2
+Scripts/City/Look/KitDrawn.cs 1
 Scripts/City/Scene/CityGround.cs 1
 Scripts/City/Scene/CityHouses.cs 1
 Scripts/City/Scene/CityLamps.cs 1
 Scripts/City/Scene/CityPeople.cs 3
 Scripts/IslandMaker/City/CitySkyline.cs 1
-Scripts/Land/Editor/IslandsPart.cs 1
 Scripts/Land/Editor/SandPart.cs 1
 Scripts/Land/GamePost.cs 2
 Scripts/Land/LooseThings.cs 1
