@@ -257,7 +257,7 @@ public static class CityPlans
 
     public static bool Holds(CityPlot p) => p.width + 0.01f >= p.type.width && p.depth + 0.01f >= p.type.depth;
 
-    public static int StoreysOf(CityPlan plan, CityPlot p) => plan.Rules.tallFloors > 0 && p.type.role == BuildingRole.House && Holds(p) ? System.Math.Max(plan.Rules.tallFloors, StoreysOf(p)) : StoreysOf(p);
+    public static int StoreysOf(CityPlan plan, CityPlot p) => plan.theme != null && plan.Rules.tallFloors > 0 && p.type.role == BuildingRole.House && Holds(p) ? System.Math.Max(plan.Rules.tallFloors, StoreysOf(p)) : StoreysOf(p);
 
     public static int Households(CityPlan plan, int seed)
     {

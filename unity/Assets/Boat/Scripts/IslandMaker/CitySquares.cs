@@ -143,7 +143,7 @@ public static class CitySquares
         for (int i = 0; i < plan.streets.Count; i++)
         {
             var s = plan.streets[i];
-            if (s.kind == CityStreetKind.Bridge || s.way.points.Count < 2 || plan.waterfront.Exists(e => e.street == s)) continue;
+            if (s.kind == CityStreetKind.Bridge || s.island || s.way.points.Count < 2 || plan.waterfront.Exists(e => e.street == s)) continue;
             var pieces = Outside(s.way.points, discs);
             if (pieces == null) continue;
             Apart(pieces, s.way.halfWidth);

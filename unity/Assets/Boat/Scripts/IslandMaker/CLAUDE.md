@@ -705,7 +705,7 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   (after `HousedAgain`) trades a home on a square's edge (`Fronting`: within `FrontReach` 6 m of it) with the nearest
   workshop off every square whose plot fits each (`Swap`: the plots' ground swapped, the buildings kept). `CityLayouts.Squared`,
   after `Sign` (before the waterfront is raised) and again last before `StreetBeds.Lay`, `Cut`s every street (not a
-  bridge or a street the waterfront is raised along; the island's own main street too, its way in the ground left whole) that runs into a square or the market,
+  bridge, the island's own way, nor a street the waterfront is raised along) that runs into a square or the market,
   at its edge (`Outside`; pieces under `LeastPiece` dropped, and of two pieces of one street that would
   lie on one another the shorter, `Apart`; the plots, stairs, gates, `CityWork.joining` and the street's corner signs
   moved to the pieces), then lays a square at any meeting the cut left (`MostPasses` 4) and houses again what it took
@@ -722,7 +722,9 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   until chalk's round draws it. The same rules data narrows chalk's lanes (`laneHalf` 1.2, 2.4 m; bone's 1.5) and gives a
   flint house `tallFloors` 3 floors where its plot holds the whole house (`CityPlans.Holds`, `StoreysOf(plan, p)`).
   Tonos: 20 squares (8.7 to 24 m round), every meeting of three or more streets one, no street through a square, 240
-  homes of 239 wanted, 9 workshops of its 19 square-fronting plots; bone's plans byte for byte the same. Tests
+  homes of 239 wanted, 7 of its 19 plots on a square's edge workshops (its 9 but a pair in a row), its plan 9.6 s to lay (5.5
+  before); the island's own main street still runs through Towa Stone and the market (C112's question 2); bone's plans byte
+  for byte the same. Tests
   `CitySquaresTests` (long). Pictures `docs/design/studies/chalk-city/` (C112).
 - **Streets level across, set into the hill (C85, the user at Mawas: "the roads don't lay out sideways on the hills ...
   the road should run on flat ground when they're running horizontally"; "the hills kinda cut through the grass"):**

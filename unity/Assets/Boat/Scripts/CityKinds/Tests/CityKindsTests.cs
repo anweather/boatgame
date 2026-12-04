@@ -100,15 +100,17 @@ public class CityKindsTests
     }
 
     [Test]
-    public void ThePlansRulesAreTheirShapesDataOneAShapeTheStreetsEightSixAndThreeMetres()
+    public void ThePlansRulesAreTheirShapesDataOneAShapeTheStreetsEightSixAndThreeMetresButChalksLanesAndSquares()
     {
         var shapes = (CityLayout[])System.Enum.GetValues(typeof(CityLayout));
         Assert.AreEqual(shapes.Length, CityPlanRules.All.Length);
         foreach (var s in shapes)
         {
             var r = CityPlanRules.Of(s);
+            bool chalk = s == CityLayout.StreetAndPlots;
             Assert.AreEqual(s, r.layout);
-            Assert.AreEqual((8f, 6f, 3f), (2f * r.HalfOf(RoadRank.Major), 2f * r.HalfOf(RoadRank.Minor), 2f * r.HalfOf(RoadRank.Lane)), s.ToString());
+            Assert.AreEqual((8f, 6f, chalk ? 2.4f : 3f), (2f * r.HalfOf(RoadRank.Major), 2f * r.HalfOf(RoadRank.Minor), 2f * r.HalfOf(RoadRank.Lane)), s.ToString());
+            Assert.AreEqual(chalk ? (3, RoadRank.Minor, 3f, 3) : (0, RoadRank.Minor, 0f, 0), (r.squareArms, r.squareRank, r.squareArm, r.tallFloors), s.ToString());
         }
         var bone = CityPlanRules.Of(CityLayout.SpineAndRibs);
         Assert.AreEqual((3f, true, true, false), (bone.terrace, bone.wellShrine, bone.gateYards, bone.innFire));
