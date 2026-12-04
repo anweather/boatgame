@@ -176,9 +176,10 @@ machine with .NET 8 or later and git but no Unity can work on them.
   test that changes the city it is given (undoes its earthworks, strips its quays) lays its own with `CityPlanTests.Lay`.
   A shared city is checked against its digest each time it is handed out, so a test that changed one fails the next.
 - **Bone only (the user, 2026-11-29: "Bone only, others off"):** the city tests check only the cities whose kind is in
-  the game, `CityPlanTests.ThemesInPlay` (the bone city: Rik, seed 1, Mawas, seed 13, and the other bone samples). The
-  other eight kinds' cities are left out of every run, round and nightly: a test of them alone is skipped with its
-  reason, a list of them is cut to its bone cities. A kind is put back by adding its id to that one list.
+  the game, `CityPlanTests.ThemesInPlay` (the bone city: Rik, seed 1, Mawas, seed 13, and the other bone samples; and,
+  since C107, the chalk city, which is going in: Tonos, seed 6, and the chalk samples). The other seven kinds' cities
+  are left out of every run, round and nightly: a test of them alone is skipped with its reason, a list of them is cut
+  to its cities in play. A kind is put back by adding its id to that one list.
 - **The picked set (T97, T105):** `node tools/check/picked.mjs [base]` prints which of the core's test projects (a
   project a module, T104, `docs/work/test-projects.md`) the change since base (the tip of `develop` by default)
   runs, and why, and `--run` runs them side by side (`dotnet test` on a solution filter of them, the long ones kept out as
@@ -496,7 +497,7 @@ tip; a guard that breaks becomes a task the next morning.
 (`core/Tests/Tests.csproj` names those, so a file moved into the core leaves the Editor's run by itself; `core/Tests.props` says which test project runs each), and no
 `[Category("Long")]` test; `dotnet test core` runs the rest, and its long set (`--settings
 core/Tests/long.runsettings`) runs the long ones, once before a merge (not again after a rebase that brought
-nothing they cover). The city tests lay only the cities of the kinds in the game (the user, 2026-11-29: "Bone only, others off", T122): `CityPlanTests.ThemesInPlay` (`core/Tests.Islandmaker/CityPlanTests.cs`) is the one list, bone alone today; a test of another kind's city is skipped and says so, and a kind goes back in by its id added to that list. `check/tests.mjs --all` runs every class and long test in the Editor, as before T21: for a change to
+nothing they cover). The city tests lay only the cities of the kinds in the game (the user, 2026-11-29: "Bone only, others off", T122): `CityPlanTests.ThemesInPlay` (`core/Tests.Islandmaker/CityPlanTests.cs`) is the one list, bone and chalk today (C107); a test of another kind's city is skipped and says so, and a kind goes back in by its id added to that list. `check/tests.mjs --all` runs every class and long test in the Editor, as before T21: for a change to
 the Editor's own maths (`core/UnityMath/` against Unity's), or when in doubt. `check/tests.mjs --only A,B` runs the
 classes named. A batch's regression is found with `node tools/work/stack.mjs bisect <base> [--unity] -- <the check>`.
 

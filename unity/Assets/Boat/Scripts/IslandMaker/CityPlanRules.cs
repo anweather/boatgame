@@ -25,7 +25,7 @@ public sealed class CityPlanRules
 
     public static readonly CityPlanRules[] All =
     {
-        new CityPlanRules(CityLayout.StreetAndPlots, innFire: true, wall: CityWalls.Chalk),
+        new CityPlanRules(CityLayout.StreetAndPlots, terrace: 10f, innFire: true, wall: CityWalls.Chalk),
         new CityPlanRules(CityLayout.ContourTerraces, terrace: 4.5f),
         new CityPlanRules(CityLayout.DikesAndPans),
         new CityPlanRules(CityLayout.SpineAndRibs, terrace: 3f, wellShrine: true, gateYards: true, wall: CityWalls.Bone),

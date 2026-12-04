@@ -9,10 +9,10 @@ public class CityWallTests
     public static readonly (int seed, string theme)[] Walled = { (13, "bone"), (15, "bone"), (18, "bone"), (22, "bone"), (26, "bone"), (1, "bone"), (2, "chalk"), (10, "chalk"), (15, "chalk") };
     public static readonly (int seed, string theme)[] NoRoadThrough = { (22, "bone"), (9, "chalk") };
     public static readonly (int seed, string theme)[] Outlying = { (15, "bone"), (18, "bone"), (1, "bone"), (15, "chalk") };
-    public static readonly (int seed, string theme)[] Turreted = { (48, "bone"), (5, "chalk") };
-    public static readonly (int seed, string theme)[] CliffTopped = { (1, "bone"), (11, "chalk"), (3, "bone") };
-    public static readonly (int seed, string theme)[] Terraced = { (6, "chalk") };
-    public static readonly (int seed, string theme, string why)[] Unwalled = { (9, "bone", "too little landward side"), (8, "chalk", "too little landward side") };
+    public static readonly (int seed, string theme)[] Turreted = { (48, "bone"), (8, "chalk") };
+    public static readonly (int seed, string theme)[] CliffTopped = { (1, "bone"), (47, "chalk"), (3, "bone"), (24, "chalk"), (30, "chalk") };
+    public static readonly (int seed, string theme)[] Terraced = { (5, "chalk") };
+    public static readonly (int seed, string theme, string why)[] Unwalled = { (9, "bone", "too little landward side"), (4, "chalk", "no landward side") };
 
     static List<(string what, IslandShape shape, CityPlan plan)> cities;
 

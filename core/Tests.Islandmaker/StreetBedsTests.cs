@@ -91,7 +91,7 @@ public class StreetBedsTests
 [Category("Long")]
 public class StreetBedsCityTests
 {
-    static readonly (int seed, string which)[] Bone = { (13, "bone"), (3, "bone"), (9, "bone"), (15, "bone") };
+    static readonly (int seed, string which)[] Laid = { (13, "bone"), (3, "bone"), (9, "bone"), (15, "bone"), (6, "chalk") };
 
     const float CliffOnTheWaterfront = 0.5f, OnTheFill = 0.05f;
 
@@ -118,7 +118,7 @@ public class StreetBedsCityTests
     }
 
     [Test]
-    public void EveryStreetLiesLevelAcrossAndNoGroundStandsAboveOne([ValueSource(nameof(Bone))] (int seed, string which) city)
+    public void EveryStreetLiesLevelAcrossAndNoGroundStandsAboveOne([ValueSource(nameof(Laid))] (int seed, string which) city)
     {
         CityPlanTests.OnlyInPlay(city.seed, city.which);
         var (shape, sites) = CityPlanTests.Settle(city.seed, city.which);
@@ -132,7 +132,7 @@ public class StreetBedsCityTests
     }
 
     [Test]
-    public void NoPlotStandsOnABedsCutFaceAndNoStreetFallsOffATerraceAtItsEnd([ValueSource(nameof(Bone))] (int seed, string which) city)
+    public void NoPlotStandsOnABedsCutFaceAndNoStreetFallsOffATerraceAtItsEnd([ValueSource(nameof(Laid))] (int seed, string which) city)
     {
         CityPlanTests.OnlyInPlay(city.seed, city.which);
         var (shape, sites) = CityPlanTests.Settle(city.seed, city.which);
@@ -156,7 +156,7 @@ public class StreetBedsCityTests
     }
 
     [Test]
-    public void TakingTheBedsOffGivesEachStreetItsHeightsBack([ValueSource(nameof(Bone))] (int seed, string which) city)
+    public void TakingTheBedsOffGivesEachStreetItsHeightsBack([ValueSource(nameof(Laid))] (int seed, string which) city)
     {
         CityPlanTests.OnlyInPlay(city.seed, city.which);
         var (shape, sites) = CityPlanTests.Lay(city.seed, city.which);

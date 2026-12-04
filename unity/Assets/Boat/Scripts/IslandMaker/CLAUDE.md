@@ -380,7 +380,8 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
 - **The plan's rules and the one list of buildings (C104; the study `docs/design/studies/city-kind/`, round 3):**
   `CityPlanRules.All`, one a `CityLayout` (`Of(layout)`, a theme's `Rules`, a plan's and a `CityWork`'s `Rules`): the
   streets' half widths by rank (`majorHalf`, `minorHalf`, `laneHalf`: 4, 3 and 1.5 for every shape, as C94 ruled), the
-  places (`wellShrine`, `gateYards`, `innFire`), the `wall`, the `terrace` and the roles it `lays`; before, constants in
+  places (`wellShrine`, `gateYards`, `innFire`), the `wall`, the `terrace` (the chalk city's 10 m, C107, the user's "taller
+  terraces": 4.35 m on Tonos before, a twentieth of the peak, where a plan names none) and the roles it `lays`; before, constants in
   `CityLayouts` and fields of the theme. A town's theme takes `ForTown` (the widths and terrace, no places or wall, as
   before). Held by its own catalog so the island cache keeps them by place, never copied (`IslandsKeptTests`); a plan
   stores no rules of its own. A theme's `buildings` are its kit's laid needs in the kit's order (`CityThemes.Built` over
@@ -399,6 +400,22 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   (as before); the plan's other streets are `laid`, at the heights of their graded line. Every plot fronts a street
   (within 10 m), lies within 260 m of a major road and 600 m of the market; no dead end is over 120 m but by design (a
   rib, a girth, a gallery or a boardwalk ending at the water or the cliff).
+- **Tonos on 10 m terraces (C107, the user: "taller terraces"):** chalk's plan rules cut its ground in 10 m terraces,
+  their banks cliffs the plan crosses by stairs; Tonos houses 239 homes of 239 (190 at 4.35 m). With them: the chalk cross
+  street leaves the market at least `CrossOffGreat` (60 degrees) off the road to the great building where one of its
+  bearings allows (`Chalk`; at 30 degrees the two ran side by side and forked); a workshop with none beside it takes the
+  plot of the house next to it for its row mate, the house laid again on an open plot (`RowOnAHouse`, only where no two
+  workshops stand in a row); a street is cut back at a terrace's edge only where its end falls (`AtTheTerraceEdge`: a
+  steep climb at a lane's end made a stair whose head was below its foot); and after the road joins and the wall, a plot
+  left with no street (`CityJoins.Mend` cut it back) gets a footpath from its front square onto a street within
+  `FrontingMost` (20 m) or onto a street's end along it, near no other street (`Fronting`, `FrontingTries`), else a home is
+  laid again on an open plot and another building moves to a street within `MoveMost` (`Moved`); a building other than a
+  home on the wall's line moves inside or outside it (on the wall's list) or is left out and said why (Fapa's windmill,
+  seed 15). Round 3: a street's hook is not taken out where that leaves a building other than a home fronting nothing
+  (Tonos's burial ground), the drawn grid is carried down past a street's end as far as its triangles reach (Nerarin
+  Lane), a land gate is laid where no land-side gate's way leads 20 m out (Malok), a cliff-top tower stands where its
+  drum's ground falls under 1 m, and the street beds' banks keep off the wall's towers and turrets (Lor's and Peloth's
+  towers stood 0.34 and 0.37 m lower than their `overSea` said; both are `CliffTopped` samples again). The bone cities lay as before (`city 13 bone`, `city 1 bone`, `city 15 bone`).
 - **The slip is served last (C94):** `Ensure` gives the works it must keep a major road in the order they were laid but
   the shipyard last, so works no road can reach (Rik's bone store and drying racks beside its slip) give their ground
   first and the slip's spur then finds a way through it (`Served`); at 8 m major roads Rik's spine slip was otherwise let
@@ -603,7 +620,9 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   first or last corner, that turns back over `HookBack` (120 degrees; `GateHookBack` 90 within `GateWithin` 40 m of a gate) is
   taken out (`CityJoins.Unhook`, `said.unhooked`), but not on a major road (its end may be what reaches the great
   building) nor where the piece left would climb over `HookSteepest` (2) times the street's grade (it would run down a
-  terrace's face); the `level` tool counts both on the bone cities (the island's own paths apart): ends doubling back 47
+  terrace's face), and where taking it out would leave a building other than a home fronting no street, the street ends at
+  that corner instead (`LeavesAFrontless`, `EndsAtTheCorner`; C107: Tonos's burial ground so lost Nes Street's end, 15 m
+  off); the `level` tool counts both on the bone cities (the island's own paths apart): ends doubling back 47
   to 9, turning back by a gate 1 to 0. **No road goes out of one gate and back in by another (C98):** where the wall's
   line cuts across a street's corner (one street's bend, or two streets meeting end to end) so that it leaves by one gate
   and comes back within `CityJoins.OutsideMost` (60 m) by another (Mawas's Nene and Rahok Streets: a V outside the wall,
@@ -686,10 +705,11 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   the ground at its middle or edges stood at it, and a stretch steeper than its grade counted with its steps (`Dry`).
   **The plan's ground** is cut down level across its width at its line's height and `Shoulder` (0.5 m) beside it, banked
   `Bank` (0.6) up into the hill, never heaped (a heap's edge read as a cliff to the plots beside it), and no bank within
-  `PlotRoom` (2.5 m) of a plot's building (`Keep`); the lower wins where beds overlap. **The drawn grid** (`MadeGround`,
+  `PlotRoom` (2.5 m) of a plot's building or a wall's tower or turret (`Keep`); the lower wins where beds overlap. **The drawn grid** (`MadeGround`,
   `StreetBeds.Drawn`): a grid point any of whose six triangles reaches under a street (`FromAround`, the hexagon they
   make) takes that street's height carried along each piece of its line that reaches it (at most `CarriedSlope` 1 a
-  metre and `CarriedPast` 2 m past the piece's end), less `DrawnUnder` (5 cm), the lowest under several, never more than
+  metre; up only `CarriedPast` 2 m past the piece's end, down as far as its triangles reach: C107, Nerarin Lane's low end
+  stood 2.2 mm under a triangle whose far point, 2.5 m past it, was held 2 m down), less `DrawnUnder` (5 cm), the lowest under several, never more than
   `LineUnder` under the sea's line where its ground stood at it; a point in the sea too, but beside a walled quay
   (`Banks.ByAWall`). So no triangle stands above a street; where the grid falls away from a street's edge (its low side,
   or an upper terrace beside a lower street) play draws the edge down to the ground (`CityPaving.Side`, the low wall).
@@ -814,7 +834,8 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   still meets one is moved up to `FitMost` to fit; an outlying plot the line still crosses comes back in (up to
   `RootPasses`). The way to the shore keeps off them too. **Towers** (`Flanks`): over two, only the two outermost by
   their bearing from the market against the inland way keep theirs; the rest end at the water with a pier
-  (`wall.seaEnds`). **A land gate** (`LandGate`, when no gate stands on a run's land part, `OnTheLandSide`): every
+  (`wall.seaEnds`). **A land gate** (`LandGate`, when no gate on a run's land part, `OnTheLandSide`, has a way leading
+  `LeadsOutLeast` (20 m) out from the wall, `LeadsOut`; C107: Malok's one gate's Mowal Lane ran on beside the wall, never 12 m out): every
   `GateEvery`th point of a land part `GateFromEnd` from its ends, a lane from a street point inside within
   `GateInReach`, straight through the wall, to the nearest island path within `GatePathReach` (or `GateOut` out),
   dry, off cliffs, streams and the waterfront and a lane's room off every plot, crossing no other run; the cheapest
@@ -852,7 +873,7 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   across the top beyond (no stream, lake, built ground or outlying room, waterfront or other run), to where the last
   cliff ground meets the water within `CliffAcross` with its top over `RockMost` above the sea. The full coastal tower
   stands on that way back from the edge, its drum's side `CliffBack` (2 m: the ground's kinds are known on a 2 m step)
-  or up to `CliffBackMost` back, where `SafeFoot` finds no cliff, road, stream or water 2 m round the drum, a street's
+  or up to `CliffBackMost` back, where its drum's ground falls under `DrumFallMost` (1 m; C107: Lor's fell 1.4 m) and `SafeFoot` finds no cliff, road, stream or water 2 m round the drum, a street's
   room and 2 m off every plot; the nearest wins. It goes in `wall.towers` with `cliffTop`, `overSea`, `fromEdge` (the
   drum's side to the edge), `fromEnd`, `carried` 0; the end keeps its pier and its `inland` reason, and the wall is not
   carried up (the cliff stands for it). Study `docs/design/studies/C60/`.
@@ -862,7 +883,8 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   before it and the cliff is `RockMost` (8 m) or less, the last one to the water as C55's; the way keeps C55's other
   stops (the built ground, the waterfront and `WaterfrontClear`, a stream, a lake, another run). Its coastal tower
   stands at the water as C55's, `terraces` the cliffs it stepped down. Only Tonos (chalk, seed 6) of the 24 has such an
-  end: carried 27 m down 2 terraces. Study `docs/design/studies/K37/`.
+  end: carried 27 m down 2 terraces. Study `docs/design/studies/K37/`. Since chalk's 10 m terraces (C107) Tonos's ends no
+  longer step down; Sagorith (chalk, seed 5) carries one down 2 terraces and is the test's example.
 - **Homes by the yard (K39, the owner: "shipwrights' houses by the slips"):** `CityLayouts.YardRow`, after the house rounds in `Houses`:
   up to `YardHomes` (12) house plots along the streets within `YardRowReach` (60 m) of the yard's middle, `YardRowAlong`
   (50 m) either way of the point nearest it (`CityWork.FrontAlong`'s and `HouseForms.FrontAlong`'s `to`), marked

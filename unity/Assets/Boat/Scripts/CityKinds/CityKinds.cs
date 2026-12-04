@@ -7,7 +7,7 @@ public static class CityKinds
 
     public static readonly CityKind[] All =
     {
-        new CityKind("chalk", "the chalk city", "downs", plan: nameof(CityLayout.StreetAndPlots), kit: "chalk", ground: Level, hinterland: "chalk", people: "chalk", night: WarmWindows, voice: "chalk"),
+        new CityKind("chalk", "the chalk city", "downs", plan: nameof(CityLayout.StreetAndPlots), kit: "chalk", ground: Terraces + "10m", hinterland: "chalk", people: "chalk", night: WarmWindows, voice: "chalk"),
         new CityKind("cone", "the terraced cone", "cone", plan: nameof(CityLayout.ContourTerraces), kit: "cone", ground: Terraces + "4.5m", hinterland: "cone", people: "cone", night: WarmWindows, voice: "cone"),
         new CityKind("grid", "the white grid", "salt", plan: nameof(CityLayout.DikesAndPans), kit: "salt", ground: Level, hinterland: "grid", people: "salt", night: WarmWindows, voice: "salt"),
         new CityKind("bone", "the bone city", "whalefall", plan: nameof(CityLayout.SpineAndRibs), kit: "bone", ground: Terraces + "3m", hinterland: "bone", people: "bone", night: WarmWindows, voice: "bone"),

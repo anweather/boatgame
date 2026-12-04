@@ -757,7 +757,7 @@ batch's merge of core branches, the nightly's and the after-batch run's `core` s
 
 **The long set in minutes for a round (T122, 2026-11-29):** the city tests lay each city once a run and share it
 (`CityPlanTests.Settle`, kept by seed and island, its digest checked at each hand-out; `Lay` for a test that changes its
-city), check bone cities only (`CityPlanTests.ThemesInPlay`, the user's "Bone only, others off"; a kind is put back there),
+city), check the cities of the kinds in play only (`CityPlanTests.ThemesInPlay`, the user's "Bone only, others off", chalk put back by C107; a kind is put back there),
 and a round runs only the long classes that read a changed module (`check/picked.mjs --long`; `docs/work/how-we-work.md`,
 "Which long tests a round runs"). On a 4-core cloud machine the island maker's long set took 25.8 min (113 tests, 107
 passed, 6 skipped as other kinds' cities; 1 h 7 min on the PC before), and a round for a change in the city's plan, 24
