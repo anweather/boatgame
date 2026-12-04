@@ -30,7 +30,10 @@ public class CityKindsTests
             Assert.AreSame(Hinterland.SharesOf(theme.id), CityKinds.Hinterland(k), k.id + " hinterland");
             Assert.IsNotNull(CityKinds.People(k), k.id + " people");
             Assert.AreSame(CityDays.Of(theme.id), CityKinds.People(k), k.id + " people");
-            Assert.IsTrue(CityKinds.Night(k), k.id + " night");
+            Assert.IsNotNull(CityKinds.Night(k), k.id + " night");
+            var night = CityKinds.NightOf(k);
+            Assert.AreSame(CityKinds.Night(k), night.look, k.id + " night's look");
+            Assert.AreEqual((CityKinds.People(k).lit.from, CityKinds.People(k).lit.to), (night.litFrom, night.litUntil), k.id + " night's hours are its people's day's");
             var voice = CityKinds.Voice(k);
             Assert.IsNotNull(voice, k.id + " voice");
             Assert.AreEqual(k.id, voice.plan, k.id + " voice");
@@ -169,7 +172,7 @@ public class CityKindsTests
         Assert.IsTrue(bone.WallOfPieces);
         Assert.AreEqual(4, bone.Play.Count);
         Assert.AreEqual(3, bone.PlaceThings.Count);
-        Assert.AreEqual("bone.kelp", bone.People.cloth);
+        Assert.AreEqual(new[] { ("bone.kelp", 1f), ("bone.kelp", 0.7f) }, bone.People.clothes.Select(c => (c.look, c.shade)).ToArray());
         Assert.Less(bone.Glow.low, bone.Glow.top);
         IKit chalk = CityKinds.Kit(CityKinds.Find("chalk"));
         Assert.IsNull(chalk.Ground);
@@ -180,6 +183,23 @@ public class CityKindsTests
         Assert.AreSame(bone.People, KitBuildings.Own("bone", c => c.people));
         Assert.IsNull(KitBuildings.Own("chalk", c => c.people), "a kit with no people's looks of its own has none");
         Assert.AreSame(KitBuildings.MissingPeople, KitBuildings.People("chalk"), "and draws its people as magenta figures, never in bone's");
+    }
+
+    [Test]
+    public void ACityWithoutItsOwnClothesIsDressedInTheChecker()
+    {
+        foreach (var k in CityKinds.All)
+        {
+            var kit = CityKinds.Kit(k);
+            var people = KitBuildings.People(k.kit);
+            Assert.IsNotEmpty(people.clothes, k.id);
+            if (kit.people != null) continue;
+            Assert.AreSame(KitBuildings.MissingPeople, people, k.id);
+            foreach (var cloth in people.clothes) Assert.AreEqual((CityLooks.Missing, 1f), (cloth.look, cloth.shade), $"{k.id}: its people in the checker, never another kit's clothes");
+        }
+        var bone = KitBuildings.People("bone");
+        Assert.AreEqual(new[] { ("bone.kelp", 1f), ("bone.kelp", 0.7f) }, bone.clothes.Select(c => (c.look, c.shade)).ToArray(), "bone's clothes, its numbers as CityPeople drew them");
+        Assert.IsTrue(KitBuildings.All.Where(c => c.people != null).All(c => c.people.clothes.All(x => x.look.StartsWith(c.id + "."))), "a kit's clothes are its own looks");
     }
 
     [Test]
@@ -218,7 +238,7 @@ public class CityKindsTests
         Assert.IsNull(KitBuildings.Own("chalk", c => c.glow), "no chalk wall glowing as bone's do");
         var people = KitBuildings.People("chalk");
         Assert.AreSame(KitBuildings.MissingPeople, people, "chalk's people are magenta figures, never in bone's kelp");
-        foreach (var look in new[] { people.skin, people.cloth, people.dark, people.pale }) Assert.AreEqual(CityLooks.Missing, look);
+        foreach (var look in new[] { people.skin, people.dark, people.pale }.Concat(people.clothes.Select(c => c.look))) Assert.AreEqual(CityLooks.Missing, look);
         var chalkLamp = KitBuildings.DoorLamp("chalk");
         AllMissing(chalkLamp, "chalk's door lamp, not bone's oil lamp");
         Assert.AreEqual(KitBuildings.DoorLampKind, chalkLamp.type);

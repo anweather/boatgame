@@ -21,7 +21,7 @@ public class CityPart : ScenePart
         city.doorwayDark = Shader.Find("Boat/DoorwayDark");
         city.windows = Shader.Find("Boat/City Windows");
         city.farLights = Shader.Find("Boat/Far Lights");
-        city.glow = SceneKit.Mat("City lamp glow", Shader.Find("Universal Render Pipeline/Unlit"), CityLamps.Flame);
+        city.glow = SceneKit.Mat("City lamp glow", Shader.Find("Universal Render Pipeline/Unlit"), CityNights.WarmFlame);
         var placed = MadeIslands.Use(new IslandWorld()).CityOf(CityScene.Seed, CityScene.Theme);
         if (placed == null) return;
         var off = new Vector3(placed.centre.x, 0f, placed.centre.y + placed.recipe.Reach + CityScene.OffshoreOff);

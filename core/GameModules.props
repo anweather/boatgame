@@ -133,6 +133,7 @@
     <GameModuleFile Include="$(Game)CityKinds/Faces/CityKind.cs"                         Module="citykindfaces" />
     <GameModuleFile Include="$(Game)CityKinds/Faces/CityZone.cs"                         Module="citykindfaces" />
     <GameModuleFile Include="$(Game)CityKinds/Faces/IKit.cs"                             Module="citykindfaces" />
+    <GameModuleFile Include="$(Game)CityKinds/Faces/NightLook.cs"                        Module="citykindfaces" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/IslandsKeptInTheCore.cs"   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Biome.cs"                                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/BiomeChoice.cs"                          Module="islandmaker" />
@@ -152,6 +153,8 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/CapKit.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/ChalkKit.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CityLooks.cs"                       Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/CityNight.cs"                       Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/CityNights.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CitySkyline.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CityWindows.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/ConeKit.cs"                         Module="islandmaker" />

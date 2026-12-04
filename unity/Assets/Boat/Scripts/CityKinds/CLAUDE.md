@@ -6,11 +6,11 @@
   parts", `docs/work/RULINGS.md`; the study `docs/design/studies/city-kind/README.md`, its round 1). `CityKinds.All` holds
   the nine records (`CityKind`, in `Faces/`), one a city theme, in `CityThemes.All`'s order, and joins each part's id to
   where that part lives today. It is the one place a city's id is written, beside that city's own kit. **Is not:** any
-  part's data, nor anything the game reads yet (round 1 changed nothing else: the bone plan, the scripted run and the
-  golden views as before).
+  part's data. Since C111 the game reads it for one join: a city's night as drawn (`CityKinds.NightOf`: its night look
+  with its people's day's hours), through the city's faces (`CityFaces.Nights`, filled in `City/Game/CityFacesFilled`).
 - **Faces:** none of its own; the record and its words are `Faces/` (`Boat.CityKindFaces`), below every part.
 - **May reference:** `Boat.World`, `Boat.CityKindFaces`, `Boat.IslandMaker`, `Boat.Talk`, `Boat.Goals` (its `.asmdef`,
-  held to `tools/work/modules.txt`'s `citykind` row by the lint). It stands over the parts it joins; nothing references it.
+  held to `tools/work/modules.txt`'s `citykind` row by the lint). It stands over the parts it joins; only the city's game side references it (C111, the study's arrows: the game hands kinds on).
 - **Shaders, scene part:** none. **Tests:** `Tests/CityKindsTests.cs`, run by the core (`core/Tests.Citykind/`, a row in
   `core/Tests.props`) and by the Editor (`Boat.CityKinds.Tests`): the nine kinds are the nine themes in order, every part's
   id found where the part lives, only the plan and the ground shared (and the one night every city has so far), every
@@ -31,7 +31,7 @@
 | Ground | the theme's terraces and levelling in words: `level`, `terraces-3m`, `as-it-lies`, `uncut`, `afloat` | `CityKinds.GroundOf(theme)` | the plan rules' `terrace`, the theme's `levels`, `uncut`, `afloat` |
 | Hinterland | the theme's id | `CityKinds.Hinterland` | `Hinterland.Kinds` |
 | People | the day's id (the voice's) | `CityKinds.People` | `CityDays.All` |
-| Night | `warm-windows`, the same for all nine until the study's round 5 | `CityKinds.Night` | `CityWindows`, `CityLamps` |
+| Night | `warm-windows`, the same for all nine until a city's own night (chalk's, its round 15) | `CityKinds.Night` (its `NightLook`), `NightOf` (a `CityNight`: that look with the people's day's hours, `CityDay.lit` and `lightsOut`; C111) | `CityNights` (the looks), `CityWindows`, `CityLamps`, `CitySkyline` (drawn by them) |
 | Voice | the voice's id | `CityKinds.Voice` | `CityVoices.All` (written from the compendium's `voice.json`) |
 
 A kind's id is its city theme's (`chalk`, `cone`, `grid`, `bone`, `giant`, `stilt`, `caps`, `cliff`, `hulks`); its name and

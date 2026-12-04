@@ -18,12 +18,12 @@ public sealed class Folk
     readonly object guard = new();
     public System.Func<string, bool> settled;
 
-    public Folk(TalkTown town, PeopleSettings settings = null, TalkSettings talk = null, TownRoutes routes = null)
+    public Folk(TalkTown town, PeopleSettings settings = null, TalkSettings talk = null, TownRoutes routes = null, CityDay day = null)
     {
         this.town = town;
         this.settings = settings ?? PeopleSettings.Default;
         this.talk = talk ?? TalkSettings.Default;
-        customs = CityDays.Of(town.voice);
+        customs = day ?? CityDays.Of(town.voice);
         this.routes = routes ?? new TownRoutes(town, this.talk);
         this.routes.straightMetres = this.settings.straightWalkMetres;
         people = Townsfolk.Of(town, this.settings, this.routes.graph);

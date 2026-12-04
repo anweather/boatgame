@@ -179,7 +179,7 @@ public static class KitBuildings
 
     public const string DoorLampKind = "door lamp";
 
-    public static readonly KitPeople MissingPeople = new(CityLooks.Missing, CityLooks.Missing, CityLooks.Missing, CityLooks.Missing);
+    public static readonly KitPeople MissingPeople = new(CityLooks.Missing, new[] { new KitCloth(CityLooks.Missing) }, CityLooks.Missing, CityLooks.Missing);
 
     public static KitPeople People(string city) => Own(city, c => c.people, c => MissingPeople);
 

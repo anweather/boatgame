@@ -195,6 +195,17 @@ tables, benches and lamp have no plain shape any more (C61's), so chalk's are ma
 shoulder-blade table, the jawbone bench, the oil lamp). Chalk's own country pieces are round 14. Pictures:
 `unity/Builds/pictures/C110/` on the Mac (not in git).
 
+## Round 4: clothes and the night's hours as data (C111)
+
+City-kind round 5. Clothes are the kit's data, `KitPeople.clothes` (each a look and a shade; bone's kelp at 1 and at 0.7,
+as `CityPeople` drew them), read by `CityPeople`; chalk has none, so its people stay in the checker. The windows' and lamps'
+hours come from the city's own day (`CityDay.lit`, 17.6 to 6.4, and `lightsOut`, 21 to 23.6: bone's numbers, written into
+its day, and every city's until its own night) and their colours from its night data (`NightLook`, the one `warm-windows`
+look in `CityNights`), joined by the catalog (`CityKinds.NightOf`, a `CityNight`) and handed to the city's scene by
+`CityFaces.Nights`. The day planner lays a span across midnight, so a whole city may keep the night
+(`PeopleTests.ANocturnalTownWorksAcrossMidnightAndSleepsByDay`: wake 17, work 19 to 3, a market at midnight). Bone is
+unchanged. Chalk's own clothes and night are round 15. Pictures: `unity/Builds/pictures/C111/` on the Mac (not in git).
+
 ## Decisions made
 
 - **Tonos is the working chalk city**, as Mawas was bone's. The game's world stays as it is (question 1).

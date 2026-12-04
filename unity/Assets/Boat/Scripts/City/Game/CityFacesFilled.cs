@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The game filling the city's faces (T114): before the first scene loads, CityFaces' sea (the Sea's level), islands (the island maker installed as the islands' plan with only the city's island, MadeIslands.Only and IslandPlan.SourceAlone, the world's seeds set to the city's, its plan from MadeIslands.SitesOf once made, its ground IslandPlan.Height and MadeGround's shape, raised when Islands holds it made and ready), crew (LandCrew.Mine stood or boarded on the raft), boats (CityBoats) and people (CityPeopleFace, C57); and once the city is laid its doors and furnished rooms (CityIndoorsShown, C64). The city's scene names none of these classes; only this file and CityBoats, in the game's assembly, cross to them.
+// The game filling the city's faces (T114): before the first scene loads, CityFaces' sea (the Sea's level), islands (the island maker installed as the islands' plan with only the city's island, MadeIslands.Only and IslandPlan.SourceAlone, the world's seeds set to the city's, its plan from MadeIslands.SitesOf once made, its ground IslandPlan.Height and MadeGround's shape, raised when Islands holds it made and ready), crew (LandCrew.Mine stood or boarded on the raft), boats (CityBoats), people (CityPeopleFace, C57) and nights (C111: the catalog's CityKinds.NightOf, the city's night's look with its people's day's hours); and once the city is laid its doors and furnished rooms (CityIndoorsShown, C64). The city's scene names none of these classes; only this file and CityBoats, in the game's assembly, cross to them.
 public static class CityFacesFilled
 {
     static readonly ISky theSky = SkyInScene.Handed;
@@ -16,8 +16,14 @@ public static class CityFacesFilled
         CityFaces.Crew = new CrewFace();
         CityFaces.Boats = new BoatsFace();
         CityFaces.People = new CityPeopleFace();
+        CityFaces.Nights = new NightsFace();
         CityScene.Ready -= CityIndoorsShown.Begin;
         CityScene.Ready += CityIndoorsShown.Begin;
+    }
+
+    sealed class NightsFace : ICityNights
+    {
+        public CityNight Of(CityTheme theme) => CityKinds.NightOf(theme != null ? CityKinds.Find(theme.id) : null);
     }
 
     sealed class SeaFace : ICitySea
