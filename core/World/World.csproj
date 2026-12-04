@@ -6,6 +6,7 @@
   <ItemGroup>
     <Compile Include="../UnityMath/*.cs" Link="UnityMath/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/SeaWaves.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sea/WaveBank.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/Swells.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/SeaWeather.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/SeaOfWeatherAhead.cs" Link="Game/%(Filename)%(Extension)" />
@@ -44,6 +45,7 @@
     <Compile Include="$(Game)LandPlan/WeatherSteering.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/LandLook.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/IslandSource.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/IslandWorld.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/HomeLane.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/HillPath.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/IslandRocks.cs" Link="Game/%(Filename)%(Extension)" />

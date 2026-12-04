@@ -24,7 +24,7 @@ public class FrameMeter : MonoBehaviour
 
     const string TheBench = "the bench";
 
-    public bool show = false; // (F3 opens it)
+    public bool show = false;
 
     public struct Times { public double frame, main, render, gpu, worst, p99, overLongShare, garbageThread, garbageProfiler, garbageHeap, seconds; public int frames, collections; }
 
@@ -57,7 +57,6 @@ public class FrameMeter : MonoBehaviour
         Sky.noProbe = System.Array.IndexOf(args, "-no-probe") >= 0;
         Sky.noAmbient = System.Array.IndexOf(args, "-no-ambient") >= 0;
         if (benchFile != null) StartCoroutine(Bench());
-        // (The tour, run by the game itself: TourRunner.)
         if (System.Array.IndexOf(args, "-tour") >= 0) gameObject.AddComponent<TourRunner>();
         int views = System.Array.IndexOf(args, "-views");
         if (views >= 0 && views + 2 < args.Length) ViewTaker.Run(args[views + 1], args[views + 2], true);
@@ -175,8 +174,6 @@ public class FrameMeter : MonoBehaviour
         GUI.Label(new Rect(r.x + 8, r.y + 5, r.width - 16, r.height - 8), benching != null ? $"{benching}   {Line}" : Line, style);
     }
 
-    // --- Measuring a view ---
-
     List<float> measuring;
     double sumMain, sumRender, sumGpu;
     int timed;
@@ -212,7 +209,6 @@ public class FrameMeter : MonoBehaviour
     int collectionsFrom;
     readonly StringBuilder garbage = new StringBuilder().AppendLine("view,bytes_a_frame_thread,bytes_a_frame_profiler,heap_growth_a_frame,collections,collections_a_minute,frames");
 
-    /// <summary>Starts counting frames (Stop gives the times since).</summary>
     public void Begin()
     {
         measuring = new List<float>(4096);
@@ -319,7 +315,6 @@ public class FrameMeter : MonoBehaviour
             if (v.castles) BuildCastles(cam.transform, yaw, sky != null ? sky.seed : 1, sea != null ? sea.level : 0f);
             return;
         }
-        // Above the sea, or above the home island's ground where the view stands on it.
         float level = Mathf.Max(sea != null ? sea.level : 0f, IslandPlan.Home(sky != null ? sky.seed : 1).Height(new Vector2(v.at.x, v.at.z)));
         cam.transform.SetPositionAndRotation(new Vector3(v.at.x, level + v.at.y, v.at.z), Quaternion.Euler(-v.pitch, v.yaw, 0f));
         cam.fieldOfView = 60f;
@@ -370,9 +365,6 @@ public class FrameMeter : MonoBehaviour
         torch.Flame = 1f;
     }
 
-    /// <summary>Records the game's picture for some seconds into a folder: small pictures a number of times a
-    /// second (a film to look through), and frames.csv with every frame's length and how bright three
-    /// patches of it were (the near sea, the far sea, the sky), to find a flicker or a hitch by its numbers.</summary>
     public void Record(string folder, float seconds = 10f, float perSecond = 30f) => StartCoroutine(Recording(folder, seconds, perSecond));
 
     public bool IsRecording { get; private set; }
@@ -476,7 +468,6 @@ public class FrameMeter : MonoBehaviour
             if (!wanted) continue;
             benching = v.name;
             Set(v);
-            // The islands near the view are built on other threads; the kept clouds settle.
             float until = GameClock.RealSeconds + settle;
             while (GameClock.RealSeconds < until || (Islands.Instance != null && !Islands.Instance.Ready && GameClock.RealSeconds < until + 30f)) yield return null;
             if (v.city > 0f) yield return CitySettled(v, skylined, until + BenchViews.CitySettleMost);
@@ -515,7 +506,6 @@ public class FrameMeter : MonoBehaviour
             }
             drew.AppendLine($"{v.name}: {BenchViews.Drawn(theSky.InScene, theSea.InScene, Camera.main.transform.position)}");
             File.WriteAllText(Path.ChangeExtension(benchFile, ".weather.txt"), drew.ToString());
-            // (What each part of the game cost the main thread in this view, beside the table.)
             garbage.AppendLine(string.Format(inv, "{0},{1:0},{2:0},{3:0},{4},{5:0.0},{6}", v.name, t.garbageThread, t.garbageProfiler, t.garbageHeap, t.collections, t.seconds > 0 ? t.collections * 60.0 / t.seconds : 0, t.frames));
             File.WriteAllText(Path.ChangeExtension(benchFile, ".garbage.txt"), garbage.ToString());
             costs.AppendLine("== " + v.name).AppendLine(Cost.Report());

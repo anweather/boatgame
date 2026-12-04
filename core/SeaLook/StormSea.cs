@@ -114,7 +114,7 @@ public static class StormSea
         }
         float usual = Mathf.Sqrt(steep * 0.5f);
         float q = usual > 1e-6f ? Mathf.Min(knobs.qScale * SeaWaves.CrestSharpness(knobs.Weather.SeaStrength) * Chop(sea.SignificantHeight) / (3f * usual), knobs.qMax) : 0f;
-        for (int i = 0; i < sea.drawn; i++) sea.waves[i].q = q;
+        sea.SetSharpness(q);
     }
 
     public static float Chop(float hs)

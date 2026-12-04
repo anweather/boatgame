@@ -16,4 +16,11 @@ weather: the sky writes the air's inputs, every shader reads the air through `Ai
 - **Gotchas:** a rename or move of `Air.hlsl` breaks every include of it; a shader that will not compile draws magenta and
   says nothing (ask `ShaderUtil.GetShaderMessages`); the numbers typed in both the haze and the sky's shaders are held equal
   by the lint (F25).
+- **The atmosphere's tables (`Atmosphere`):** heights in km; the transmittance in Bruneton's parametrisation (fine near
+  the horizon), multiple scattering as Hillaire's (eq. 5-10: second-order light from every direction, taken as isotropic,
+  summed as a geometric series) over a Fibonacci lattice of directions (fixed, no chance).
+- **The clouds' shadows (`CloudShadow.hlsl`):** `Sky.cs` keeps the picture (how much of the sun gets through the clouds
+  to each place round the view, traced toward the sun), `_CloudShadowHere` that share over the view. The scene's sun is
+  already dimmed by the cloud over the view, so a place is lit by its own share against the view's (1 the same); past
+  the picture's edge, as over the view.
 - **Doc:** `../../../../docs/sky-and-light.md`, "The air".

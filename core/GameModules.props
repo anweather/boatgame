@@ -47,6 +47,7 @@
     <GameModuleFile Include="$(Game)LandPlan/IslandPlan.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IslandRocks.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IslandSource.cs"                            Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/IslandWorld.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LandLook.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PalmGroves.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PalmPlan.cs"                                Module="landplan" />
@@ -282,6 +283,7 @@
     <GameModuleFile Include="$(Game)Sea/SurfPeriods.cs"                                  Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SurfShown.cs"                                    Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SwellBend.cs"                                    Module="sea" />
+    <GameModuleFile Include="$(Game)Sea/WaveBank.cs"                                     Module="sea" />
     <GameModuleFile Include="$(Game)Sea/Whirlpools.cs"                                   Module="sea" />
     <GameModuleFile Include="$(Game)Look/BirdKind.cs"                                    Module="look" />
     <GameModuleFile Include="$(Game)Look/FallenPalms.cs"                                 Module="look" />

@@ -13,23 +13,16 @@ public sealed class Shoal
 {
     public int seed;
     public FishKind kind;
-    /// <summary>The middle of its home water (world; y is the depth it keeps, below the sea's level 0), and how far it wanders from it (m).</summary>
     public Vector3 home;
     public float range;
-    /// <summary>The ground under its home water (world y; far below in the open sea).</summary>
     public float bed;
-    /// <summary>A pack's: seconds from one strike to the next, and how long a strike lasts.</summary>
     public float every, strikeFor;
 
-    /// <summary>The size of the squares of open sea that may each hold a school (m).</summary>
     public const float Square = 420f;
 
-    /// <summary>The schools and the packs whose home water comes within a range of a place.</summary>
     public static void Near(int worldSeed, Vector2 xz, float within, List<Shoal> into, List<IslandPlan> islands)
     {
         into.Clear();
-        // Round each island near: reef fish in the lagoon, baitfish off the reef's outer edge, jacks
-        // that work the edge, and at some islands a shark.
         IslandPlan.Near(worldSeed, xz, within + 400f, islands);
         foreach (var plan in islands)
         {
@@ -39,7 +32,6 @@ public sealed class Shoal
                 bool lagoon = i < inside;
                 float bearing = (i + Seeded.Shoal(plan.seed, 710 + i)) / (inside + outside) * Mathf.PI * 2f * 2.6f;
                 var way = new Vector2(Mathf.Sin(bearing), Mathf.Cos(bearing));
-                // Out from the middle to water of the right depth: 1.5 to 4 m in a lagoon, 6 m and more outside.
                 float want = lagoon ? 2.2f : 7f, r = lagoon ? 20f : plan.half * 0.55f;
                 float bed = 0f;
                 bool found = false;
@@ -55,7 +47,6 @@ public sealed class Shoal
                     seed = plan.seed * 31 + i, kind = lagoon ? FishKind.Reef : FishKind.Bait,
                     home = new Vector3(plan.centre.x + way.x * r, -deep, plan.centre.y + way.y * r), range = lagoon ? 7f : 16f, bed = bed,
                 });
-                // A pack of jacks to every other school of baitfish.
                 if (!lagoon && (i & 1) == 0)
                     Add(into, xz, within, new Shoal
                     {
@@ -64,8 +55,6 @@ public sealed class Shoal
                         every = 45f + 40f * Seeded.Shoal(plan.seed, 750 + i), strikeFor = 20f,
                     });
             }
-            // On the coral itself: little clouds of damselfish each over its own head of coral, and a few
-            // parrotfish that graze along the reef.
             int clouds = 10 + (int)(Seeded.Shoal(plan.seed, 780) * 8f);
             for (int i = 0; i < clouds + 3; i++)
             {
@@ -95,7 +84,6 @@ public sealed class Shoal
                 });
             }
         }
-        // The open sea: a school of baitfish in about one square in three, and jacks with one in three of those.
         int i0 = Mathf.FloorToInt((xz.x - within) / Square), i1 = Mathf.FloorToInt((xz.x + within) / Square);
         int j0 = Mathf.FloorToInt((xz.y - within) / Square), j1 = Mathf.FloorToInt((xz.y + within) / Square);
         for (int j = j0; j <= j1; j++)
@@ -123,24 +111,20 @@ public sealed class Shoal
         if ((new Vector2(s.home.x, s.home.z) - xz).magnitude - s.range <= within) into.Add(s);
     }
 
-    /// <summary>Where the school's middle is now: wandering its home water on a slow fixed round.</summary>
     public Vector3 Middle(double clock)
     {
-        // (A round slow enough that the middle never outruns the fish, and that stays inside the home water.)
         float a = Seeded.Shoal(seed, 1) * 6.28f, b = Seeded.Shoal(seed, 2) * 6.28f, period = Mathf.Max(70f + 50f * Seeded.Shoal(seed, 3), 12f * range / kind.cruise);
         float t = (float)(clock / period % 1.0) * Mathf.PI * 2f;
-        float deep = Mathf.Min(-home.y + 0.35f * Mathf.Abs(home.y) * Mathf.Sin(t * 3f + a), -bed - 0.5f); // (whole turns of the round: no jump where it comes back to its start)
+        float deep = Mathf.Min(-home.y + 0.35f * Mathf.Abs(home.y) * Mathf.Sin(t * 3f + a), -bed - 0.5f);
         return new Vector3(home.x + range * 0.75f * Mathf.Sin(t + a), -Mathf.Max(deep, 0.6f), home.z + range * 0.62f * Mathf.Sin(t * 2f + b));
     }
 
-    /// <summary>A pack's: whether it is striking now, how far through the strike (0 to 1), and which of the
-    /// schools near it is the one (the nearest prey to its home water that it can reach).</summary>
     public bool Striking(double clock, List<Shoal> near, out float through, out Shoal prey)
     {
         through = 0f;
         prey = null;
         if (!kind.hunter || every <= 0f) return false;
-        float best = 30f; // (prey within a short dash of its home water: a strike is no faster than a hunter swims)
+        float best = 30f;
         foreach (var s in near)
         {
             if (s.kind.hunter) continue;
@@ -154,14 +138,12 @@ public sealed class Shoal
         return true;
     }
 
-    /// <summary>Where a pack's middle is now: lurking on a slow round off its prey, or driving through it.</summary>
     public Vector3 PackMiddle(double clock, List<Shoal> near)
     {
         float a = Seeded.Shoal(seed, 4) * 6.28f, period = 55f + 35f * Seeded.Shoal(seed, 5);
         float t = (float)(clock / period % 1.0) * Mathf.PI * 2f + a;
         var lurk = new Vector3(home.x + range * 0.35f * Mathf.Sin(t), home.y, home.z + range * 0.35f * Mathf.Cos(t));
         if (!Striking(clock, near, out float through, out var prey)) return lurk;
-        // In from where it lurks, through the school's middle and out the far side, and back.
         var mid = prey.Middle(clock);
         var beyond = mid + (mid - lurk).normalized * 9f;
         return through < 0.5f ? Vector3.Lerp(lurk, beyond, Mathf.SmoothStep(0f, 1f, through / 0.5f)) : Vector3.Lerp(beyond, lurk, Mathf.SmoothStep(0f, 1f, (through - 0.5f) / 0.5f));

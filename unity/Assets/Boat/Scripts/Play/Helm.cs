@@ -45,7 +45,6 @@ public class Helm : MonoBehaviour
         Aboard(aboard);
     }
 
-    /// <summary>Aboard with two hands, or the helm keys and the camera that follows the boat.</summary>
     public void Aboard(bool on)
     {
         aboard = on && sailor != null;
@@ -78,7 +77,6 @@ public class Helm : MonoBehaviour
         if (kb != null && kb.f1Key.wasPressedThisFrame) Aboard(!aboard);
         if (aboard)
         {
-            // The hands do the work; only the test's own keys here.
             if (kb != null)
             {
                 if (kb.backspaceKey.wasPressedThisFrame) Reset(current);
@@ -87,7 +85,6 @@ public class Helm : MonoBehaviour
             return;
         }
 
-        // (A boat on autopilot, a probe's or a test's, is left to it.)
         if (boat.TryGetComponent(out Autopilot pilot) && pilot.enabled) return;
         float row = 0f, steer = 0f, trim = 0f;
         bool bail = kb != null && kb.bKey.isPressed || pad != null && pad.buttonWest.isPressed;
@@ -126,7 +123,6 @@ public class Helm : MonoBehaviour
         }
     }
 
-    // What a good crew would trim to: the sail about 20 degrees off the apparent wind.
     public static float BestSheet(Sail sail) => sail.BestSheet();
 
     void Weather(Keyboard kb)
@@ -137,7 +133,6 @@ public class Helm : MonoBehaviour
         bool byHand = kb.rightBracketKey.wasPressedThisFrame || kb.leftBracketKey.wasPressedThisFrame;
         if (kb.rightBracketKey.wasPressedThisFrame) w.windStrength = Mathf.Min(SeaWeather.MaxStrength, Mathf.Round(w.windStrength) + 1f);
         if (kb.leftBracketKey.wasPressedThisFrame) w.windStrength = Mathf.Max(0f, Mathf.Round(w.windStrength) - 1f);
-        // The wind keys take the wind from the weather; backslash gives it back.
         if (byHand && theSky.Here) theSky.InScene.driveSea = false;
         if (kb.backslashKey.wasPressedThisFrame && theSky.Here) theSky.InScene.driveSea = true;
         bool shift = kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed;
@@ -148,7 +143,6 @@ public class Helm : MonoBehaviour
             GameClock.SpeedNormal();
             if (GameClock.SourceKind != GameClock.Kind.Host) GameClock.SetMultiplier(1f);
         }
-        // The time of day: 9 earlier, 0 later, half an hour a press (the test's own keys).
         if (theSky.Here)
         {
             if (kb.digit9Key.wasPressedThisFrame) theSky.ShiftHour(-0.5f);

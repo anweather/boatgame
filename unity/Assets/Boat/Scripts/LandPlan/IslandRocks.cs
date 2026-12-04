@@ -16,8 +16,6 @@ public static class IslandRocks
     public const float CoveOut = 25f, LandingClear = 14f, MouthClear = 8f, PoolClear = 16f, StreamEvery = 1.5f, StreamBed = 0.6f, HeadlandSea = 30f, HeadlandTop = 6f, OutcropSteep = 1.2f, HeadlandShare = 0.7f;
     public const float WaterlineFrom = -4f, WaterlineTo = 4f, AboveTheSea = 0.6f;
 
-    public static bool Hidden { get; set; }
-
     public struct Rock
     {
         public Kind kind;
@@ -44,10 +42,12 @@ public static class IslandRocks
         return IslandPlan.Between(a, b, c, d, u, v);
     }
 
-    public static Made Build(IslandPlan plan, float[] heights, int n, float step, List<Vector2> clearOf)
+    public static Made Build(IslandPlan plan, float[] heights, int n, float step, List<Vector2> clearOf) => Build(IslandWorld.Current.Options, plan, heights, n, step, clearOf);
+
+    public static Made Build(IslandOptions options, IslandPlan plan, float[] heights, int n, float step, List<Vector2> clearOf)
     {
         var made = new Made();
-        bool any = plan.kind != IslandKind.Cay && !Hidden;
+        bool any = plan.kind != IslandKind.Cay && !options.rocksHidden;
         var verts = new List<Vector3>(any ? 32768 : 0);
         var tris = new List<int>(any ? 32768 : 0);
         if (any)

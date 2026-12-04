@@ -31,13 +31,9 @@ public class HelmHud : MonoBehaviour
         if (kb.f10Key.wasPressedThisFrame) Note();
     }
 
-    /// <summary>Where a playtest's notes are kept: a picture each, and a line each in notes.txt.</summary>
     public static string NotesFolder => System.IO.Path.Combine(GameFolder.Path, "notes");
     float noted = -10f;
 
-    // A playtest note (F10): something looks or plays wrong, here, now. A picture of the view is saved
-    // with a line saying where and when it was and what was going on, so it can be found again and
-    // looked into without anyone having to describe it.
     void Note()
     {
         try
@@ -76,7 +72,6 @@ public class HelmHud : MonoBehaviour
         var sea = theSea.InScene;
         if (boat == null || sea == null || boat.Sail == null) return;
         style ??= new GUIStyle(GUI.skin.label) { fontSize = 12, richText = true, wordWrap = true };
-        // (Wrecked, and the island not yet under your feet: dark until it is.)
         if (Castaway.Instance != null && Castaway.Instance.Waiting)
         {
             GUI.color = Color.black;
@@ -84,7 +79,6 @@ public class HelmHud : MonoBehaviour
             GUI.color = Color.white;
             return;
         }
-        // (A note was taken: a small mark in the corner for a moment, after the picture has been made.)
         float since = GameClock.Time - noted;
         if (since > 0.25f && since < 1.2f)
         {
@@ -119,7 +113,6 @@ public class HelmHud : MonoBehaviour
             $"Heel {heel:0}°   leeway {leeway:0}°   oars {boat.Oars.port:0.0} / {boat.Oars.starboard:0.0}   rudder {boat.Rudder.angle:0}°\n" +
             $"Sea {sea.Waves.SignificantHeight:0.0} m   wetted {boat.Hull.WettedArea:0.0} m²   {(theSky.Here ? $"{(int)theSky.InScene.hour:00}:{(int)(theSky.InScene.hour % 1f * 60f):00}  " : "")}sky: {(theSky.Here ? theSky.InScene.Summary + (theSky.InScene.driveSea ? "" : " (wind by hand)") : "-")}\n" +
             Water(boat.Bilge);
-        // The birds in sight: a sign of land, and of which way it lies (D14).
         if (Birds.Instance != null) text += $"\nBirds: {Birds.Instance.Seen()}";
         if (Fish.Instance != null) text += $"\nFish: {Fish.Instance.Seen()}";
         if (helm.aboard && helm.sailor != null)
@@ -148,7 +141,6 @@ public class HelmHud : MonoBehaviour
         const float wide = 470f;
         float tall = style.CalcHeight(new GUIContent(text), wide - 16f) + 12f;
         Box(new Rect(8, 8, wide, tall), text);
-        // Past the beginning (for playing it again): the raft built, or the village found.
         var cast = Castaway.Instance;
         bool skips = cast != null && cast.CanSkip;
         float ownAt = 8 + tall + 4 + (skips ? 53 : 0);
@@ -263,22 +255,14 @@ public class HelmHud : MonoBehaviour
         if (GUI.Button(new Rect(x + 170, y, 40, 20), "keep")) Pace.Keep();
     }
 
-    // What a hand can do, shown on the thing itself (no words, and nothing at all when there is nothing
-    // to take hold of): a soft ring on the handle, the boat's side or the crew mate a hand could take
-    // now, fading in and out; it fills while an effort is under way (hauling yourself aboard, pulling a
-    // crew mate out of the water).
     Texture2D ring, disc;
     float ringShown, ringFill;
     Vector2 ringAt;
-    // The mark inside the ring (B08: what kind of thing), the last one while it fades; and what is in hand,
-    // shown low in the middle with the ways the move keys work it, for two seconds after taking hold and again
-    // after five seconds standing still with it.
     Mark ringMark, heldMark;
     float heldAt = -10f, stillFor;
 
     void Dot(Sailor s)
     {
-        // Out of breath: the view darkens (no meter).
         if (s.Breath < 0.6f)
         {
             GUI.color = new Color(0f, 0f, 0f, Mathf.Pow(1f - s.Breath / 0.6f, 1.6f) * 0.85f);
@@ -291,7 +275,6 @@ public class HelmHud : MonoBehaviour
             ring = Round(64, 0.74f, 0.92f);
             disc = Round(64, -1f, 0.6f);
         }
-        // Where: on the thing, as the view sees it; the middle of the view for a boat's side.
         var middle = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
         Vector3? thing = s.TieAt ?? (s.LookingAt != null ? s.LookingAt.transform.position : s.CouldHelp != null ? s.CouldHelp.Eyes - Vector3.up * 0.15f : s.LooseAt);
         bool can = thing.HasValue || s.CouldBoard != null;
@@ -306,7 +289,6 @@ public class HelmHud : MonoBehaviour
         }
         float effort = s.HangingOn != null ? s.Climb : s.Pulling != null ? s.PullShare : 0f;
         float dt = GameClock.Step;
-        // (It appears where it is wanted, and slides when the thing looked at changes.)
         ringAt = ringShown < 0.02f ? at : Vector2.Lerp(ringAt, at, 1f - Mathf.Exp(-dt * 30f));
         ringShown = Mathf.MoveTowards(ringShown, can ? 1f : 0f, dt * (can ? 9f : 5f));
         ringFill = effort > ringFill ? effort : Mathf.MoveTowards(ringFill, effort, dt * 3f);
@@ -361,7 +343,6 @@ public class HelmHud : MonoBehaviour
         GUI.DrawTexture(new Rect(at.x - size * 0.5f, at.y - size * 0.5f, size, size), ring);
     }
 
-    // What is in hand, low in the middle of the view, with small arrows on the sides the move keys work it.
     void Held(Sailor s, float dt)
     {
         var now = Marks.Held(s);
@@ -400,7 +381,6 @@ public class HelmHud : MonoBehaviour
         GUI.color = Color.white;
     }
 
-    // A soft white ring (between two radii, as shares of the half width), or a soft disc (inner below 0).
     public static Texture2D Round(int n, float inner, float outer)
     {
         var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { hideFlags = HideFlags.DontSave, wrapMode = TextureWrapMode.Clamp };
@@ -418,7 +398,6 @@ public class HelmHud : MonoBehaviour
         return t;
     }
 
-    // How hard the mast and the beams are working (the sign before they break, D2), and what just happened.
     string Strains(Boat boat)
     {
         var root = boat.Root;
@@ -456,7 +435,6 @@ public class HelmHud : MonoBehaviour
         GUI.Label(new Rect(r.x + 8, r.y + 6, r.width - 16, r.height - 12), text, style);
     }
 
-    // The glossary's points of sail by the angle between the bow and where the wind comes from.
     static string PointOfSail(float offWind, bool square)
     {
         if (offWind < (square ? 60f : 42f)) return "in irons";

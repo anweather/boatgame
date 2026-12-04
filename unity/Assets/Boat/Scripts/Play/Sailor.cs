@@ -39,10 +39,8 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     [Tooltip("How far a hand reaches (m).")]
     public float reach = 2.0f;
     public float mouseLook = 0.12f, padLook = 140f;
-    /// <summary>How far the view turns for a unit of the mouse's movement, the player's setting with it (B14).</summary>
     public float MouseTurn => mouseLook * Settings.Mouse;
 
-    /// <summary>What each hand holds (0 left, 1 right), or null.</summary>
     public readonly Handle[] Holding = new Handle[2];
     Component ILandCrew.Deck => boat;
     bool ILandCrew.CanBoard => CouldBoard != null;
@@ -67,20 +65,16 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
 
     public bool HandsEmpty => Carrying == 0 && !Laden[0] && !Laden[1] && Holding[0] == null && Holding[1] == null;
 
-    /// <summary>What you'd take hold of now.</summary>
     public Handle LookingAt { get; private set; }
 
-    // What this sailor does to the boat now, read by Boat.
     public bool HasTiller { get; private set; }
     public float Steer { get; private set; }
-    /// <summary>With a motor's tiller in hand: -1 astern .. 1 ahead.</summary>
     public float Throttle { get; private set; }
     public float OarPort { get; private set; }
     public float OarStarboard { get; private set; }
     public bool Bailing { get; private set; }
     public float Anchoring { get; private set; }
 
-    /// <summary>What just happened from something this sailor did, and when (for the readout).</summary>
     public string Said { get; private set; }
     public float SaidAt { get; private set; } = -100f;
 
@@ -101,9 +95,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     [Tooltip("Running with a loose thing in hand (a log, the mast, flax): how much of running empty-handed.")]
     [Range(0.5f, 1f)] public float carriedRuns = 0.8f;
 
-    /// <summary>Running now (Shift held, or the left stick pressed and still pushed).</summary>
     public bool Running { get; private set; }
-    /// <summary>Off the ground on a jump or a fall.</summary>
     public bool InAir { get; private set; }
     public Rest.Pose Pose { get; private set; }
     public bool OnEdge { get; private set; }
@@ -133,15 +125,12 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     [Tooltip("How deep a dive can go (m).")]
     public float deepest = 25f;
 
-    /// <summary>Under the water now (a dive): how far the eyes are under the surface (m; 0 at the surface).</summary>
     public float Under { get; private set; }
-    /// <summary>How much breath is left (1 a full breath, 0 none: you come up whether you will or not).</summary>
     public float Breath { get; private set; } = 1f;
     public float Weary { get; set; }
     public bool Sinking { get; set; }
     public Shocked Shock { get; } = new();
     public void Rested() => Breath = 1f;
-    /// <summary>The player's own sailor, for what goes by where its head is (the water's look from below, the sound).</summary>
     static Sailor mine;
 
     public static Sailor Mine
@@ -154,12 +143,9 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         }
     }
 
-    float moving;        // how much it is moving on its own feet or arms (0 still, 1 at its pace)
+    float moving;
 
-    /// <summary>Where it stands on its boat's deck, and the way it faces and looks (the yaw from the boat's
-    /// heading aboard, from north off it), for telling the other players (Net/NetSailor).</summary>
     public Vector3 Feet => feet;
-    /// <summary>(ICrew) where it stands on its boat's deck.</summary>
     public Vector3 Place => feet;
     public float Yaw => yaw;
     public float Pitch => pitch;
@@ -170,10 +156,8 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
 
     public void TestTake(Grip? grip, Vector2 move) => scripted.TakeHold(grip, move);
 
-    /// <summary>With the speaking horn in hand: its voice carries (Net/NetVoice).</summary>
     public bool Horn => System.Array.Exists(Holding, h => h != null && h.grip == Grip.Horn);
 
-    /// <summary>On a boat (else on its own feet: ashore, wading or swimming).</summary>
     public bool Aboard => boat != null;
 
     [Header("Getting aboard, and off")]
@@ -188,24 +172,19 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     [Tooltip("A jump or a fall against a ledge (a dock, a rock): how far below its top the feet may be and still scramble up onto it (m).")]
     public float scramble = 0.45f;
 
-    /// <summary>Hanging on to a boat's side in the water (and where on it, in the boat's frame), and how far it has hauled itself up (0 to 1).</summary>
     public Boat HangingOn { get; private set; }
     public Vector3 HangAt { get; private set; }
     public float Climb { get; private set; }
-    /// <summary>In the air or just under the water on a dive, and the way it is going.</summary>
     public bool Diving { get; private set; }
     public Vector3 DiveWay => diveSpeed.sqrMagnitude > 1e-4f ? diveSpeed.normalized : Vector3.down;
-    /// <summary>Aboard: the crew mate in the water it could pull aboard now (looked at, within reach), and the one it is pulling.</summary>
     public IMate CouldHelp { get; private set; }
     public IMate Pulling { get; private set; }
 
     Vector3 diveSpeed;
     bool diveWet;
     float pulled;
-    /// <summary>How far through pulling a crew mate aboard (0 to 1).</summary>
     public float PullShare => Mathf.Clamp01(pulled / Mathf.Max(pullFor, 0.01f));
 
-    /// <summary>A crew mate has pulled this sailor aboard a boat (it was in the water by it): on deck, at a place.</summary>
     public void PulledAboard(Boat b, Vector3 where)
     {
         if (boat != null || b == null || Diving) return;
@@ -215,40 +194,35 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         Board(b, where);
         Debug.Log("NET PULLED aboard the " + b.design.name);
     }
-    /// <summary>Off the boat and out of its depth.</summary>
     public bool Swimming { get; private set; }
     public float SettledDepth { get; private set; }
     public int SwimChanges { get; private set; }
     public Vector3 SwitchedWhere { get; private set; }
     float settledWater, settledAt = -100f;
-    /// <summary>Off the boat, the boat it could climb aboard now (looked at, within reach).</summary>
     public Boat CouldBoard { get; private set; }
 
-    Vector3 at;          // off the boat: the feet, in the world
-    float floatAt;       // swimming: the water's height as the body follows it
-    float stroke;        // swimming and walking: how far through a stroke or a stride
+    Vector3 at;
+    float floatAt;
+    float stroke;
     readonly bool[] held = new bool[2];
     static readonly RaycastHit[] hits = new RaycastHit[16];
 
     float dip, dipSpeed, joltedAt, struckSeen, steadyEyes;
-    static float restFov => Settings.Fov; // (the view's width at rest: the player's setting)
-    Vector3 feet; // on the boat (local)
-    float yaw, pitch; // yaw from the boat's heading
+    static float restFov => Settings.Fov;
+    Vector3 feet;
+    float yaw, pitch;
     Arms arms;
     RobotBody robot;
-    /// <summary>Its own body, if the figure's kit is here (else plain limbs): for a test of what the eyes see of it.</summary>
     public RobotBody Robot => robot;
 
     void Start()
     {
-        // The arms live in the world, not under the boat: they're posed in world space each frame.
         var go = new GameObject("Arms");
         go.SetActive(false);
         arms = go.AddComponent<Arms>();
         arms.skin = handMaterial;
         arms.sleeve = sleeveMaterial;
         go.SetActive(true);
-        // The rigged figure, where the builder found one (RobotBody): then it is the body, and the plain limbs are put away.
         robot = RobotBody.Make("My body", true);
         if (robot != null) arms.Show(false);
         if (boat != null) Board(boat);
@@ -273,7 +247,6 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         if (view != null && restFov > 0f) view.fieldOfView = restFov;
     }
 
-    /// <summary>Step aboard a boat, by its tiller.</summary>
     public void Board(Boat b)
     {
         for (int i = 0; i < 2; i++) LetGo(i);
@@ -299,7 +272,6 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         OnDeck();
     }
 
-    /// <summary>Climb aboard a boat at a place on it (world), keeping the way you face.</summary>
     public void Board(Boat b, Vector3 where)
     {
         float facing = transform.eulerAngles.y, look = pitch;
@@ -313,8 +285,6 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
 
     void OnDeck() => transform.SetLocalPositionAndRotation(feet, Quaternion.Euler(0f, yaw, 0f));
 
-    /// <summary>Over the side, a step out from where you stand the way given (in the boat's frame).</summary>
-    /// <summary>A hand closed this frame; and a hand is closed.</summary>
     public bool HandClosed { get; private set; }
     public bool ChartUp { get; set; }
     public bool HandHeld => held[0] || held[1];
@@ -325,7 +295,6 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     public bool Reaching { get; set; }
     readonly bool[] closedNow = new bool[2];
     readonly bool[] handNow = new bool[2];
-    /// <summary>A loose thing on the ground a hand could take now, or the place the thing carried goes (Land/Castaway).</summary>
     public Vector3? LooseAt { get; set; }
 
     public ArmPoses FreeArms { get; private set; }
@@ -380,11 +349,9 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         var rest = body * new Vector3(i == 0 ? -HandDown.x : HandDown.x, HandDown.y, HandDown.z);
         return shoulder + Vector3.Lerp(rest, to, w);
     }
-    /// <summary>With the painter in hand: the head of the post it would be made fast to if let go now (B03).</summary>
     public Vector3? TieAt { get; private set; }
     Bollard tieTo;
 
-    // The post looked at, within the painter's reach of the bow: the nearest to the look's line.
     void FindPost()
     {
         TieAt = null;
@@ -402,16 +369,13 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         if (tieTo != null) TieAt = tieTo.Top;
     }
 
-    /// <summary>The move keys or the stick now (for the hands' marks: B08).</summary>
     public Vector2 Moving { get; private set; }
-    /// <summary>What it carries in both hands (0 nothing, 1 a log, 2 a mast).</summary>
     public int Carrying { get; set; }
     public bool CarriesLoose => Carrying != 0 || Laden[0] || Laden[1];
     public float Hauls { get; set; } = 1f;
     public float Going { get; private set; } = 1f;
     public float RunsBy => Running ? runs * (CarriesLoose ? carriedRuns : 1f) : 1f;
 
-    /// <summary>Put on its own feet at a place (off whatever boat it was on), facing a way.</summary>
     public void Strand(Vector3 where, float facing)
     {
         if (boat != null) Leave(Vector3.right);
@@ -459,7 +423,6 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         return fwd.sqrMagnitude > 1e-4f ? Mathf.Atan2(fwd.x, fwd.z) * Mathf.Rad2Deg : 0f;
     }
 
-    // A place on a boat's deck, kept inside its sides.
     static Vector3 Within(BoatDesign d, Vector3 local)
     {
         local.z = Mathf.Clamp(local.z, -d.length * 0.42f, d.length * 0.42f);
@@ -469,8 +432,6 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         return local;
     }
 
-    // Where you stand or kneel: on the floorboards of an open hull, on top of a raft.
-    /// <summary>The height a crew member's feet stand at on a boat's deck or floor, in its own frame.</summary>
     public static float Floor(BoatDesign d) => CrewSums.Floor(d);
 
     float FloorHere(BoatDesign d) => ShipWalk.Walks(d) ? ShipWalk.FloorUnder(feet, feet.y) : Floor(d);
@@ -534,7 +495,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         else BodyYaw = yaw;
         pitch = Mathf.Clamp(pitch - look.y, -80f, Pose == Rest.Pose.Lying ? Rest.LieLowest : 85f);
 
-        bool took = hand[0] && !held[0] || hand[1] && !held[1]; // a hand closed this frame
+        bool took = hand[0] && !held[0] || hand[1] && !held[1];
         closedNow[0] = hand[0] && !held[0];
         closedNow[1] = hand[1] && !held[1];
         held[0] = hand[0];
@@ -568,8 +529,6 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     public Vector3 JumpedFrom { get; private set; }
     public float JumpTop { get; private set; }
 
-    // For tests (no keys to press): over the starboard side, stepping or diving; hold of the nearest
-    // boat's side from the water, with one hand or with both and hauling; eyes and a hand on a place.
     public void TestLeap(bool dive)
     {
         if (boat == null) return;
@@ -631,10 +590,6 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
 
     public System.Text.StringBuilder TestTrail;
 
-    // The ground under a place (an island's, not a boat's): its height, or far below where there is none.
-    // (Looked for from a height above the feet: from over the head as a rule, so a step up is found;
-    // from the eyes when under water, so the ground under a roof of rock is the floor, not the roof.)
-    /// <summary>How near a swimmer's eyes come to a boat's hull (m).</summary>
     const float HullClear = 0.42f;
     static readonly Collider[] overlaps = new Collider[16];
 

@@ -18,10 +18,8 @@ public class Oars
     public int rowers;
     public float push, strokeSpeed, period, beam, forward;
 
-    /// <summary>-1 back water .. 1 full ahead, each side.</summary>
     public float port, starboard;
 
-    /// <summary>Where in the stroke the crew is (0..1).</summary>
     public float Stroke { get; private set; }
 
     public float Strokes => period > 0f ? time / period : 0f;
@@ -239,7 +237,6 @@ public class Oars
         }
         time += dt;
         Stroke = time / period % 1f;
-        // A stroke: the drive, then the recovery. Its average is 1.
         float surge = 1f + 0.85f * Mathf.Sin(Stroke * 2f * Mathf.PI);
         float perSide = push * rowers * 0.5f * surge;
         Side(body, -beam, port, perSide, waterline, depthAt);
@@ -258,8 +255,6 @@ public class Oars
     }
 }
 
-// The rudder (or a steering oar over the stern): a small foil in the water behind the hull. It only
-// turns the boat when water flows past it, so a boat needs way on to steer; at a standstill you row.
 public class Rudder
 {
     const float WaterDensity = 1025f;
@@ -273,7 +268,6 @@ public class Rudder
 
     public float area, aft, low, slope, aspect;
 
-    /// <summary>The rudder's angle (degrees, + turns the bow to starboard).</summary>
     public float angle;
 
     public Rudder(BoatDesign d)

@@ -47,21 +47,24 @@ public sealed partial class SeaWaves
     bool seamEast;
     float seamNow;
 
-    /// <summary>The waves the shader draws (<see cref="drawn"/> of them): the swell's, then the bank's highest
-    /// first. The CPU floats boats on the first <see cref="count"/>.</summary>
-    public readonly Wave[] waves = new Wave[MaxDrawn];
-    public int count, drawn;
-    // Each wave's height for the CPU: its own, less for the lowest few so a wave joins or leaves without a step.
+    readonly Wave[] drawnWaves = new Wave[MaxDrawn];
     readonly float[] floatA = new float[MaxDrawn];
-    /// <summary>The phase of each wave now, in [0, 2 pi), at the origin: worked out from the clock in double precision.</summary>
-    public readonly float[] phase = new float[MaxDrawn];
-    public readonly float[] phaseOther = new float[MaxDrawn];
+    readonly float[] phaseHere = new float[MaxDrawn], phaseAcross = new float[MaxDrawn];
 
-    // The bank, and each of its waves' wavelength and way (degrees).
-    readonly Wave[] bank = new Wave[BankSize];
-    readonly float[] bankLength = new float[BankSize], bankAngle = new float[BankSize];
-    int bankSeed;
-    bool hasBank;
+    public System.ReadOnlySpan<Wave> waves => drawnWaves;
+
+    public int count { get; private set; }
+
+    public int drawn { get; private set; }
+
+    public System.ReadOnlySpan<float> phase => phaseHere;
+
+    public System.ReadOnlySpan<float> phaseOther => phaseAcross;
+
+    WaveBank bank = WaveBank.Unmade();
+
+    public WaveBank TheBank => bank;
+
     readonly Wave[] swell = new Wave[SwellWaves];
     int swellCount;
     readonly float[] sortKey = new float[BankSize];
@@ -71,29 +74,39 @@ public sealed partial class SeaWaves
     double surfPhaseA, surfPhaseB, surfWashA, surfWashB;
     float surfPeriodA = Surf.FirstPeriod, surfPeriodB = Surf.FirstPeriod * Surf.PeriodRatio, surfBlend;
 
-    /// <summary>How long ago (s) the wind is asked about, for the sea's memory of it.</summary>
-    public static readonly float[] Lags = { 0f, 15f, 30f, 60f, 100f, 150f, 220f, 300f, 400f, 520f };
-    static float[,] memory;
+    static readonly float[] lags = { 0f, 15f, 30f, 60f, 100f, 150f, 220f, 300f, 400f, 520f };
+    static readonly MemoryTable memory = MemoryTable.Made();
 
-    /// <summary>How much of a band's energy comes from the wind each lag ago: short waves follow the wind
-    /// in seconds, the longest take minutes to grow and to die (each row adds up to 1).</summary>
-    public static float[,] Memory
+    public static System.ReadOnlySpan<float> Lags => lags;
+
+    public static MemoryTable Memory => memory;
+
+    public readonly struct MemoryTable
     {
-        get
+        readonly float[] shares;
+
+        MemoryTable(float[] shares) => this.shares = shares;
+
+        public float this[int band, int lag] => shares[band * lags.Length + lag];
+
+        public int Bands => SeaWaves.Bands;
+
+        public int Lags => lags.Length;
+
+        internal static MemoryTable Made()
         {
-            if (memory != null) return memory;
-            var m = new float[Bands, Lags.Length];
-            for (int b = 0; b < Bands; b++)
+            var m = new float[SeaWaves.Bands * lags.Length];
+            for (int b = 0; b < SeaWaves.Bands; b++)
             {
                 float tau = Mathf.Clamp(b < OpenBands ? 3f * FirstLength * Mathf.Pow(BandRatio, b) : 3f * BandLength(b), 20f, 300f);
-                for (int j = 0; j < Lags.Length; j++)
+                for (int j = 0; j < lags.Length; j++)
                 {
-                    float from = j == 0 ? 0f : 0.5f * (Lags[j - 1] + Lags[j]);
-                    float upTo = j + 1 < Lags.Length ? Mathf.Exp(-0.5f * (Lags[j] + Lags[j + 1]) / tau) : 0f;
-                    m[b, j] = Mathf.Exp(-from / tau) - upTo;
+                    float from = j == 0 ? 0f : 0.5f * (lags[j - 1] + lags[j]);
+                    float upTo = j + 1 < lags.Length ? Mathf.Exp(-0.5f * (lags[j] + lags[j + 1]) / tau) : 0f;
+                    m[b * lags.Length + j] = Mathf.Exp(-from / tau) - upTo;
                 }
             }
-            return memory = m;
+            return new MemoryTable(m);
         }
     }
 
@@ -114,30 +127,18 @@ public sealed partial class SeaWaves
 
     static float Sq(float v) => v * v;
 
-    public Wave BankWave(int i) => bank[i];
+    public Wave BankWave(int i) => bank.Waves[i];
 
-    /// <summary>The bank for a seed: the waves there will ever be, all flat until given energy.</summary>
     public void Bank(int seed)
     {
-        if (hasBank && bankSeed == seed) return;
-        for (int b = 0; b < Bands; b++)
-        {
-            float turn = Seeded.Unit(seed, 1000 + b);
-            int ways = BandWays(b);
-            for (int w = 0; w < ways; w++)
-            {
-                int i = BandStart(b) + w;
-                // Nudged off the even grid of lengths and ways, so the sea has no regular beat.
-                float length = BandLength(b + (Seeded.Unit(seed, 2000 + i) - 0.5f) * 0.7f);
-                float angle = (w + turn + (Seeded.Unit(seed, 3000 + i) - 0.5f) * 0.7f) * (360f / ways);
-                var (dir, k) = AroundTheWorld(length, angle);
-                bankLength[i] = 2f * Mathf.PI / k;
-                bankAngle[i] = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
-                bank[i] = new Wave { dir = dir, k = k, omega = Mathf.Sqrt(Gravity * k), phase0 = Seeded.Unit(seed, 4000 + i) * 6.2831853f };
-            }
-        }
-        bankSeed = seed;
-        hasBank = true;
+        if (bank.Made && bank.Seed == seed) return;
+        bank = new WaveBank(seed);
+    }
+
+    public void Bank(WaveBank made)
+    {
+        if (made == null || !made.Made) throw new System.ArgumentException("a sea is handed a made bank");
+        bank = made;
     }
 
     public static (Vector2 dir, float k) AroundTheWorld(float length, float angle) => Swells.AroundTheWorld(length, angle);
@@ -151,6 +152,8 @@ public sealed partial class SeaWaves
         float windAngle = Mathf.Atan2(weather.windToward.y, weather.windToward.x) * Mathf.Rad2Deg;
         float narrow = WaysNarrowing(weather.SeaStrength), sets = SetsShare(weather.SeaStrength);
         if (narrow != 1f) BandSpreads(windAngle, lp, narrow);
+        var bankLength = bank.Lengths;
+        var bankAngle = bank.Angles;
         float sum = 0f;
         for (int i = 0; i < BankSize; i++)
         {
@@ -195,6 +198,7 @@ public sealed partial class SeaWaves
     public void GatherSets(float[] energy, float lp, float sets)
     {
         int open = OpenWaves;
+        var bankLength = bank.Lengths;
         float gathered = 0f, spike = 0f;
         for (int i = 0; i < open; i++)
         {
@@ -217,6 +221,8 @@ public sealed partial class SeaWaves
     {
         System.Array.Clear(bandWide, 0, Bands);
         System.Array.Clear(bandNarrow, 0, Bands);
+        var bankLength = bank.Lengths;
+        var bankAngle = bank.Angles;
         for (int i = 0; i < BankSize; i++)
         {
             float off = Mathf.Abs(Mathf.DeltaAngle(windAngle, bankAngle[i]));
@@ -237,9 +243,9 @@ public sealed partial class SeaWaves
         {
             float a = weather.swellHeight * 0.5f;
             float angle = weather.swellToward.sqrMagnitude > 1e-6f ? Mathf.Atan2(weather.swellToward.y, weather.swellToward.x) * Mathf.Rad2Deg : 0f;
-            AddSwell(angle, weather.swellLength, a * 0.84f, Seeded.Unit(bankSeed, 99));
-            AddSwell(angle + 6f, weather.swellLength * 1.12f, a * 0.42f, Seeded.Unit(bankSeed, 98));
-            AddSwell(angle - 5f, weather.swellLength * 0.9f, a * 0.35f, Seeded.Unit(bankSeed, 97));
+            AddSwell(angle, weather.swellLength, a * 0.84f, Seeded.Unit(bank.Seed, 99));
+            AddSwell(angle + 6f, weather.swellLength * 1.12f, a * 0.42f, Seeded.Unit(bank.Seed, 98));
+            AddSwell(angle - 5f, weather.swellLength * 0.9f, a * 0.35f, Seeded.Unit(bank.Seed, 97));
             for (int i = 0; i < swellCount; i++) swell[i].tag = SwellBend.FarSwellWave;
             if (bend != null)
                 for (int i = 0; i < bend.count; i++)
@@ -275,7 +281,7 @@ public sealed partial class SeaWaves
         float steep = 0f, sumSq = 0f;
         for (int i = 0; i < swellCount; i++)
         {
-            waves[drawn] = swell[i];
+            drawnWaves[drawn] = swell[i];
             floatA[drawn++] = swell[i].a;
             if (Bent(swell[i].tag)) continue;
             steep += swell[i].a * swell[i].k * swell[i].a * swell[i].k;
@@ -287,9 +293,9 @@ public sealed partial class SeaWaves
             float a = Mathf.Sqrt(Mathf.Max(0f, -sortKey[n]));
             a *= Edge(a, drawCut);
             if (a < 1e-4f) break;
-            var w = bank[sortIndex[n]];
+            var w = bank.Waves[sortIndex[n]];
             w.a = a;
-            waves[drawn] = w;
+            drawnWaves[drawn] = w;
             floatA[drawn] = floatRoom >= room ? a : n < floatRoom ? a * Edge(a, floatCut) : 0f;
             if (floatA[drawn] > 1e-4f) count = drawn + 1;
             drawn++;
@@ -300,20 +306,32 @@ public sealed partial class SeaWaves
         float weighed = 0f, periods = 0f;
         for (int i = 0; i < drawn; i++)
         {
-            float e = Bent(waves[i].tag) ? 0f : waves[i].a * waves[i].a;
+            float e = Bent(drawnWaves[i].tag) ? 0f : drawnWaves[i].a * drawnWaves[i].a;
             weighed += e;
-            periods += e * 2f * Mathf.PI / waves[i].omega;
+            periods += e * 2f * Mathf.PI / drawnWaves[i].omega;
         }
         meanPeriod = weighed > 1e-9f ? periods / weighed : Surf.FirstPeriod;
         meanToward = Vector2.zero;
-        for (int i = 0; i < drawn; i++) if (!Bent(waves[i].tag)) meanToward += waves[i].dir * (waves[i].a * waves[i].a);
+        for (int i = 0; i < drawn; i++) if (!Bent(drawnWaves[i].tag)) meanToward += drawnWaves[i].dir * (drawnWaves[i].a * drawnWaves[i].a);
         if (weighed > 1e-9f) meanToward /= weighed;
         // Sharpness: the same for every wave. Points crowd toward a crest by the sum of Q a k sin f, which
         // over so many waves is seldom far from nothing: Q makes three times its usual size the chop, so
         // the highest crests are sharp and fold a little (foam), and almost none loop right over.
         float usual = Mathf.Sqrt(steep * 0.5f);
         float q = usual > 1e-6f ? Mathf.Min(CrestSharpness(weather.SeaStrength) * Chop(significant) / (3f * usual), 4f) : 0f;
-        for (int i = 0; i < drawn; i++) waves[i].q = q;
+        SetSharpness(q);
+    }
+
+    public void LayFlat() => count = drawn = 0;
+
+    public void SetSharpness(float q)
+    {
+        for (int i = 0; i < drawn; i++) drawnWaves[i].q = q;
+    }
+
+    internal void ShiftPhasesAcross(float by)
+    {
+        for (int i = 0; i < phaseAcross.Length; i++) phaseAcross[i] += by;
     }
 
     // 1 for a wave well above the cut, falling to 0 at it.
@@ -374,9 +392,9 @@ public sealed partial class SeaWaves
         double otherX = originX + (seamEast ? -World.Around : World.Around);
         for (int i = 0; i < drawn; i++)
         {
-            ref var w = ref waves[i];
-            phase[i] = PhaseAt(w, time, originX, originZ);
-            phaseOther[i] = StormSwell.IsStormWave(w.tag) ? phase[i] : PhaseAt(w, time, otherX, originZ);
+            ref var w = ref drawnWaves[i];
+            phaseHere[i] = PhaseAt(w, time, originX, originZ);
+            phaseAcross[i] = StormSwell.IsStormWave(w.tag) ? phaseHere[i] : PhaseAt(w, time, otherX, originZ);
         }
         float rung = Mathf.Clamp(Mathf.Log(meanPeriod / Surf.FirstPeriod) / Mathf.Log(Surf.PeriodRatio), 0f, 10f);
         int low = Mathf.Min((int)rung, 9);
@@ -406,7 +424,7 @@ public sealed partial class SeaWaves
 
     public Vector2 SeamTurn(int i)
     {
-        double d = (double)phase[i] - phaseOther[i];
+        double d = (double)phaseHere[i] - phaseAcross[i];
         return new Vector2((float)System.Math.Cos(d), (float)System.Math.Sin(d));
     }
 
@@ -421,7 +439,7 @@ public sealed partial class SeaWaves
         return Displaced(x0);
     }
 
-    public float Share(int i, Vector2 world) => i >= drawn ? 1f : Share(waves[i].tag, world);
+    public float Share(int i, Vector2 world) => i >= drawn ? 1f : Share(drawnWaves[i].tag, world);
 
     float Share(float tag, Vector2 world)
     {
@@ -436,9 +454,9 @@ public sealed partial class SeaWaves
         seamNow = SeamShare(atX + x0.x);
         if (bend == null && storms == null) return;
         var world = new Vector2((float)(atX + x0.x), (float)(atZ + x0.y));
-        for (int i = 0; i < count && waves[i].tag > 0.5f; i++)
+        for (int i = 0; i < count && drawnWaves[i].tag > 0.5f; i++)
         {
-            shareNow[i] = Share(waves[i].tag, world);
+            shareNow[i] = Share(drawnWaves[i].tag, world);
             shared = i + 1;
         }
     }
@@ -446,14 +464,14 @@ public sealed partial class SeaWaves
     float ShareNow(int i) => i < shared ? shareNow[i] : 1f;
 
     Vector3 Displaced(Vector2 x0) =>
-        seamNow <= 0f ? DisplacedBy(phase, x0) : seamNow >= 1f ? DisplacedBy(phaseOther, x0) : Vector3.LerpUnclamped(DisplacedBy(phase, x0), DisplacedBy(phaseOther, x0), seamNow);
+        seamNow <= 0f ? DisplacedBy(phaseHere, x0) : seamNow >= 1f ? DisplacedBy(phaseAcross, x0) : Vector3.LerpUnclamped(DisplacedBy(phaseHere, x0), DisplacedBy(phaseAcross, x0), seamNow);
 
     Vector3 DisplacedBy(float[] phase, Vector2 x0)
     {
         Vector3 o = Vector3.zero;
         for (int i = 0; i < count; i++)
         {
-            ref var w = ref waves[i];
+            ref var w = ref drawnWaves[i];
             float f = w.k * (w.dir.x * x0.x + w.dir.y * x0.y) - phase[i];
             float c = Mathf.Cos(f), s = Mathf.Sin(f), a = floatA[i] * ShareNow(i);
             o.x += w.q * a * w.dir.x * c;
@@ -467,7 +485,7 @@ public sealed partial class SeaWaves
     public Vector3 Velocity(Vector2 x0)
     {
         Shares(x0);
-        return seamNow <= 0f ? VelocityBy(phase, x0) : seamNow >= 1f ? VelocityBy(phaseOther, x0) : Vector3.LerpUnclamped(VelocityBy(phase, x0), VelocityBy(phaseOther, x0), seamNow);
+        return seamNow <= 0f ? VelocityBy(phaseHere, x0) : seamNow >= 1f ? VelocityBy(phaseAcross, x0) : Vector3.LerpUnclamped(VelocityBy(phaseHere, x0), VelocityBy(phaseAcross, x0), seamNow);
     }
 
     Vector3 VelocityBy(float[] phase, Vector2 x0)
@@ -475,7 +493,7 @@ public sealed partial class SeaWaves
         Vector3 v = Vector3.zero;
         for (int i = 0; i < count; i++)
         {
-            ref var w = ref waves[i];
+            ref var w = ref drawnWaves[i];
             float f = w.k * (w.dir.x * x0.x + w.dir.y * x0.y) - phase[i];
             float c = Mathf.Cos(f), s = Mathf.Sin(f), a = floatA[i] * ShareNow(i);
             v.x += a * w.dir.x * w.omega * s;
@@ -500,7 +518,7 @@ public sealed partial class SeaWaves
             d = Displaced(x0) * rough;
             x0 = xz - new Vector2(d.x, d.z);
         }
-        var (height, v) = seamNow <= 0f ? HeightBy(phase, x0) : seamNow >= 1f ? HeightBy(phaseOther, x0) : Faded(HeightBy(phase, x0), HeightBy(phaseOther, x0), seamNow);
+        var (height, v) = seamNow <= 0f ? HeightBy(phaseHere, x0) : seamNow >= 1f ? HeightBy(phaseAcross, x0) : Faded(HeightBy(phaseHere, x0), HeightBy(phaseAcross, x0), seamNow);
         return (height * rough, v * rough);
     }
 
@@ -515,7 +533,7 @@ public sealed partial class SeaWaves
 
     void Flatten(ref FlatWave into, int i, float a)
     {
-        ref var w = ref waves[i];
+        ref var w = ref drawnWaves[i];
         float qa = w.q * a;
         into.k = w.k;
         into.dirX = w.dir.x;
@@ -535,8 +553,8 @@ public sealed partial class SeaWaves
             Flatten(ref flat[i], i, floatA[i]);
             flatHere[i] = flat[i];
         }
-        var phaseNow = new System.ReadOnlySpan<float>(phase, 0, count);
-        var phaseAcross = new System.ReadOnlySpan<float>(phaseOther, 0, count);
+        var phaseNow = new System.ReadOnlySpan<float>(phaseHere, 0, count);
+        var phaseThere = new System.ReadOnlySpan<float>(phaseAcross, 0, count);
         int stale = 0;
         for (int p = 0; p < n; p++)
         {
@@ -549,10 +567,10 @@ public sealed partial class SeaWaves
             Vector2 x0 = xz;
             for (int step = 0; step < 4; step++)
             {
-                Vector2 side = seamNow <= 0f ? SideBy(here, phaseNow, x0) : seamNow >= 1f ? SideBy(here, phaseAcross, x0) : Vector2.LerpUnclamped(SideBy(here, phaseNow, x0), SideBy(here, phaseAcross, x0), seamNow);
+                Vector2 side = seamNow <= 0f ? SideBy(here, phaseNow, x0) : seamNow >= 1f ? SideBy(here, phaseThere, x0) : Vector2.LerpUnclamped(SideBy(here, phaseNow, x0), SideBy(here, phaseThere, x0), seamNow);
                 x0 = xz - side;
             }
-            var (h, v) = seamNow <= 0f ? HeightBy(here, phaseNow, x0) : seamNow >= 1f ? HeightBy(here, phaseAcross, x0) : Faded(HeightBy(here, phaseNow, x0), HeightBy(here, phaseAcross, x0), seamNow);
+            var (h, v) = seamNow <= 0f ? HeightBy(here, phaseNow, x0) : seamNow >= 1f ? HeightBy(here, phaseThere, x0) : Faded(HeightBy(here, phaseNow, x0), HeightBy(here, phaseThere, x0), seamNow);
             height[p] = level + h;
             velocity[p] = v;
         }
@@ -593,7 +611,7 @@ public sealed partial class SeaWaves
         Vector3 v = Vector3.zero;
         for (int i = 0; i < count; i++)
         {
-            ref var w = ref waves[i];
+            ref var w = ref drawnWaves[i];
             float f = w.k * (w.dir.x * x0.x + w.dir.y * x0.y) - phase[i];
             float c = Mathf.Cos(f), s = Mathf.Sin(f), a = floatA[i] * ShareNow(i);
             height += a * s;

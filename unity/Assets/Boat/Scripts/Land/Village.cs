@@ -29,7 +29,6 @@ public class Village : MonoBehaviour
 
     public static Village Instance { get; private set; }
 
-    /// <summary>The fire's place, the dock's head (where a boat lies), and whether the fires are lit now.</summary>
     public Vector3 Fire { get; private set; }
     public Vector3 DockHead { get; private set; }
     public bool Lit { get; private set; }
@@ -91,13 +90,11 @@ public class Village : MonoBehaviour
         var toSea = new Vector3(plan.villageWay.x, 0f, plan.villageWay.y);
         float facing = Mathf.Atan2(toSea.x, toSea.z) * Mathf.Rad2Deg;
 
-        // The clearing: trodden earth.
         var ground = Round("Clearing", earth, middle + Vector3.up * 0.02f, 16f, 0.04f, Quaternion.identity, false);
         Block(earth)?.Disc(middle + Vector3.up * 0.02f, 8f, 0.04f, VillageLevels.WideSides);
         ground.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
         for (int i = 0; i < HutPlan.Huts; i++) Hut(HutPlan.Of(seed, middle, facing, i), i);
-        // An open shelter on the landward side of the fire: four posts and a roof.
         var back = middle - toSea * 6.5f;
         var shelter = new GameObject("Shelter").transform;
         shelter.SetParent(transform, false);
@@ -114,7 +111,6 @@ public class Village : MonoBehaviour
         BuildingKit.Pitch(shelter, back + Vector3.up * 2.1f, new Vector3(3.6f, 1.5f, 2.5f), Quaternion.Euler(0f, facing + 45f, 0f), false);
         Bench(middle + new Vector3(toSea.z, 0f, -toSea.x) * VillageLayout.BenchOut, facing + 90f);
 
-        // The fire: a ring of stones, crossed logs; and logs to sit on round it.
         Fire = middle;
         BuildingKit.Footing(transform, middle + Vector3.up * 0.1f, 0.8f, 9, seed * 11 + 3, size: 1.2f);
         for (int i = 0; i < 3; i++)
@@ -134,7 +130,6 @@ public class Village : MonoBehaviour
         LayPost("Race stake", VillageLayout.PostAt(middle, facing, true), facing, true);
         AddFire(middle + Vector3.up * 0.35f, 1f);
         if (smoke != null) AddSmoke(middle + Vector3.up * 0.8f);
-        // The fire seen from far off at night: a glow, as big to the eye from two kilometres as from two hundred metres.
         glowMesh = new Mesh { name = "Glow", hideFlags = HideFlags.DontSave };
         glowMesh.SetVertices(new[] { new Vector3(-0.5f, -0.5f, 0f), new Vector3(0.5f, -0.5f, 0f), new Vector3(-0.5f, 0.5f, 0f), new Vector3(0.5f, 0.5f, 0f) });
         glowMesh.SetUVs(0, new[] { new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f) });
@@ -377,8 +372,6 @@ public class Village : MonoBehaviour
         }
     }
 
-    // The dock: planks on posts from the beach out to water a boat floats in, and a head across its end
-    // with two posts that carry torches.
     void Dock(IslandPlan plan, Vector3 toSea, float facing)
     {
         var from = new Vector3(plan.dockFrom.x, deck, plan.dockFrom.y);
@@ -387,7 +380,6 @@ public class Village : MonoBehaviour
         var dock = new GameObject("Dock").transform;
         dock.SetParent(transform, false);
         dock.SetPositionAndRotation(from, turn);
-        // The walk and the head: boards, solid.
         Fend(dock, "Walk", new Vector3(0f, -0.06f, length * 0.5f), new Vector3(dockWidth, 0.12f, length));
         var head = new Vector3(OwnRaftPlan.HeadHalfWidth * 2f, 0.12f, 2.6f);
         Fend(dock, "Head", new Vector3(0f, -0.06f, length + 1.3f), head);
@@ -398,11 +390,8 @@ public class Village : MonoBehaviour
         }
         Deck(dock, length);
         DockHead = from + toSea * (length + 1.3f);
-        // Below the boards, unseen: what a hull lies against. The boards stand a metre above the water and the
-        // piles are drawn only, so a raft slid in under the head and the view went into its boards (B03).
         Fend(dock, "Under the walk", new Vector3(0f, -1.3f, length * 0.5f), new Vector3(dockWidth, 2.4f, length));
         Fend(dock, "Under the head", new Vector3(0f, -1.3f, length + 1.3f), new Vector3(OwnRaftPlan.HeadHalfWidth * 2f, 2.4f, 2.6f));
-        // Posts down to the bed, a pair every three metres; the head's corners stand above the deck.
         for (float z = 1.5f; z < length; z += 3f)
             for (int side = -1; side <= 1; side += 2)
                 Pile(plan, dock, new Vector3(side * (dockWidth * 0.5f - 0.1f), 0f, z), 0.15f);
@@ -413,11 +402,9 @@ public class Village : MonoBehaviour
             if (i >= 2)
             {
                 Torches.SetPlace(i - 2, dock.TransformPoint(at + new Vector3(Mathf.Sign(at.x) * 0.2f, 2.1f - Torches.Length * 0.5f, 0f)), Torches.Upright(facing));
-                // (The head's outer corners: posts a boat's painter can be made fast to. B03.)
                 TiePost(pile, dock.TransformPoint(at), 1.9f);
             }
         }
-        // Two more along the walk's seaward half, 0.6 m above the boards, one a side.
         for (int side = -1; side <= 1; side += 2)
         {
             var at = new Vector3(side * (dockWidth * 0.5f + OwnRaftPlan.PostOut), 0f, length * OwnRaftPlan.WalkPost);
@@ -548,7 +535,6 @@ public class Village : MonoBehaviour
         seat.size = new Vector3(2.1f, 0.48f, 0.34f);
     }
 
-    // A post a painter is made fast to: the pile, its head this far above the boards.
     static void TiePost(Transform pile, Vector3 onBoards, float above)
     {
         var post = new GameObject("Bollard").AddComponent<Bollard>();
@@ -557,7 +543,6 @@ public class Village : MonoBehaviour
         post.above = above - 0.05f;
     }
 
-    // A fire: flames (specks that rise and fade) and its light. Lit at night.
     void AddFire(Vector3 at, float size)
     {
         var go = new GameObject("Fire");
@@ -570,7 +555,7 @@ public class Village : MonoBehaviour
         light.shadows = LightShadows.None;
         var ps = go.AddComponent<ParticleSystem>();
         ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-        ps.useAutoRandomSeed = false; // the same flames every time
+        ps.useAutoRandomSeed = false;
         ps.randomSeed = (uint)(seed * 7919 + fires.Count + 1);
         var main = ps.main;
         main.startLifetime = new ParticleSystem.MinMaxCurve(0.5f, 0.95f);
@@ -601,9 +586,6 @@ public class Village : MonoBehaviour
         fires.Add((light, ps, size));
     }
 
-    // The fire's smoke: puffs that rise, spread and thin, carried by the wind; some 140 m high, a village's fire from
-    // the wreck island's beach 650 m off (B22: it was 250 m, for a crossing of 1.5 km), over the palms, and seen over the
-    // haze from two kilometres.
     void AddSmoke(Vector3 at)
     {
         var go = new GameObject("Smoke");
@@ -621,7 +603,7 @@ public class Village : MonoBehaviour
         main.startColor = new Color(0.8f, 0.79f, 0.77f, 1f);
         main.simulationSpace = ParticleSystemSimulationSpace.World;
         main.maxParticles = 320;
-        main.prewarm = true; // (it stands over the village from the first moment: it is what a castaway sees)
+        main.prewarm = true;
         var emission = smokes.emission;
         emission.rateOverTime = 3.6f;
         var shape = smokes.shape;
@@ -665,7 +647,6 @@ public class Village : MonoBehaviour
         if (fires.Count == 0) return;
         if (smokes != null && theSea.Here)
         {
-            // It leans with the wind, more the higher it has risen.
             var wind = Vector3.ClampMagnitude(theSea.WindAt(Fire) * 0.3f, 3.2f);
             var carried = smokes.velocityOverLifetime;
             var rise = smokeRise ??= new AnimationCurve(new Keyframe(0f, 0.15f), new Keyframe(0.35f, 0.8f), new Keyframe(1f, 1f));
@@ -673,7 +654,6 @@ public class Village : MonoBehaviour
             carried.y = new ParticleSystem.MinMaxCurve(0f, rise);
             carried.z = new ParticleSystem.MinMaxCurve(wind.z, rise);
         }
-        // Lit from dusk to dawn, by the hour everyone shares.
         float hour = theSky.Here ? theSky.Hour : 12f;
         bool lit = hour < 6.4f || hour > 17.6f;
         Lit = lit;
@@ -688,10 +668,8 @@ public class Village : MonoBehaviour
                 else flames.Stop(true, ParticleSystemStopBehavior.StopEmitting);
             }
             light.enabled = lit;
-            // A steady flicker, the same on every machine.
             float flicker = 0.82f + 0.12f * Mathf.Sin(t * 11f + i * 2f) + 0.07f * Mathf.Sin(t * 23.7f + i) + 0.05f * Mathf.Sin(t * 5.3f);
             light.intensity = size * 7f * flicker;
-            // (For the water: where each fire is and how bright, so the sea can show its light.)
             if (i < fireAt.Length)
             {
                 var p = light.transform.position;
@@ -779,7 +757,6 @@ public class Village : MonoBehaviour
         return go.transform;
     }
 
-    // A solid that is not drawn.
     static void Fend(Transform parent, string name, Vector3 at, Vector3 size)
     {
         var go = new GameObject(name);

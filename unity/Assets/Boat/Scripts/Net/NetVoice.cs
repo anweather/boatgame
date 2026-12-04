@@ -25,19 +25,14 @@ public class NetVoice : MonoBehaviour
 
     public static NetVoice Instance { get; private set; }
 
-    /// <summary>The channel this machine is in, or null.</summary>
     public string Channel { get; private set; }
     public bool Muted { get; private set; }
-    /// <summary>What went wrong last, for the panel; null when fine.</summary>
     public string Problem { get; private set; }
-    /// <summary>Other voices in the channel, and how many are playing from a body.</summary>
     public int Others { get; private set; }
     public int Placed { get; private set; }
 
-    /// <summary>How loud the voices arriving through the taps are (root mean square), for a test.</summary>
     public float HeardLevel => taps.Values.Where(t => t != null).Select(t => t.Level).DefaultIfEmpty(0f).Max();
 
-    /// <summary>For a test with no microphone to speak into: plays a recording (a 48 kHz wav) into this machine's voice.</summary>
     public void Inject(string wav)
     {
         if (Channel == null) return;
@@ -56,7 +51,6 @@ public class NetVoice : MonoBehaviour
         if (Instance == this) Instance = null;
     }
 
-    /// <summary>The state of it in a line, for the panel.</summary>
     public string Status
     {
         get
@@ -90,7 +84,6 @@ public class NetVoice : MonoBehaviour
     public static float Gain(AudioSource source, float distance) =>
         distance >= source.maxDistance ? 0f : source.GetCustomCurve(AudioSourceCurveType.CustomRolloff).Evaluate(distance / source.maxDistance);
 
-    /// <summary>Signs in to Vivox (the Unity sign-in is already done) and joins the session's channel.</summary>
     public async Task Join(string sessionId)
     {
         if (Channel != null || busy) return;
@@ -176,8 +169,6 @@ public class NetVoice : MonoBehaviour
         else VivoxService.Instance.UnmuteInputDevice();
     }
 
-    // Puts each other voice at its player's head, once that player's sailor is here; and gives it the
-    // reach of a plain voice, or of the horn while its speaker has the horn in hand.
     void Match()
     {
         var bodies = new Dictionary<string, NetSailor>();
@@ -192,7 +183,6 @@ public class NetVoice : MonoBehaviour
             taps.TryGetValue(person.PlayerId, out var meter);
             if (!bodies.TryGetValue(person.PlayerId, out var body))
             {
-                // No sailor (yet, or any more): the voice plays plainly in the channel's mix meanwhile.
                 if (meter != null)
                 {
                     person.DestroyVivoxParticipantTap();

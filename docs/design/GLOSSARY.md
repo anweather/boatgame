@@ -944,6 +944,12 @@ and the sailing word follows once in brackets.
   `IslandRocks`, `ForestTrees`, `BeachPlants`, `InlandPlants`): the land's face, which the sea, the sky, the far
   field and the shapes may read without leaning on the islands as raised.
 
+**The islands' world** (`IslandWorld`, R30)
+: What owns the islands of a game while it runs: the source of islands (the island maker's, or none), where the eye is
+  and on which seed (the focus), the counts of changes and of islands being made, the generation options (rocks and
+  plants hidden), the inland plants' stands raised in play, and the kept home, wreck and forest islands of the last 16
+  seeds. One is current (`IslandWorld.Current`), and `IslandPlan`'s statics read it; a test or a tool may hold its own.
+
 **Roll's damping** (eddies off the hull)
 : What stops a boat rolling on and on (B284): the water swirling off each face of the hull as it turns
   (`HullWater.eddy`), not one fixed number for every boat. A roll that has not died before the next wave is the
@@ -1948,6 +1954,12 @@ and the sailing word follows once in brackets.
 : The sea's fixed set of waves for a seed. The weather changes how high each
   one is, never which waves there are, so the sea grows and turns smoothly;
   it remembers the wind of the last few minutes (D12).
+
+**Wave bank**
+: The waves a seed's sea will ever have (D12, R32, `WaveBank`): 13 open bands of 16 ways and 11 set bands of 32, each wave
+  with its way, length and phase, made once for the seed and never changed, so any number of seas read one. The sea's
+  waves now (`SeaWaves`, the **wave field**: which of the bank's waves are drawn, how high, their phases at the origin) are
+  each sea's own and change every frame. Not the **swell**, which is a few waves of its own beside the bank.
 
 **Way**: **main street**, **street**, **ramp**, **path**, **steps**
 : A way cut into an island (D30): found where the climb is gentlest, winding and switching back, kept to its grade,

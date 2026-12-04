@@ -49,7 +49,6 @@ public class BoatCamera : MonoBehaviour
             headingYaw = Mathf.LerpAngle(headingYaw, Mathf.Atan2(fwd.x, fwd.z) * Mathf.Rad2Deg, 1f - Mathf.Exp(-1.5f * GameClock.Step));
         var turn = Quaternion.Euler(pitch, headingYaw + yaw, 0f);
         var pos = focus - turn * Vector3.forward * (distance * size / 8f);
-        // Stay above the water.
         if (theSea.Here) pos.y = Mathf.Max(pos.y, theSea.HeightAt(pos) + 0.8f);
         transform.SetPositionAndRotation(pos, Quaternion.LookRotation(focus - pos, Vector3.up));
     }

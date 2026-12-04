@@ -10,10 +10,6 @@ public class Hull : MonoBehaviour, ISeaHull
     [Tooltip("The hull's shape for the water: closed, outward-facing, a few hundred triangles at most.")]
     public Mesh hullMesh;
 
-    // Kerner's C_PD1, C_PD2, f_P and C_SD1, C_SD2, f_S, scaled so a face square-on to the flow feels about
-    // a flat plate's push (0.5 rho Cd v^2 with Cd near 1) and a face at a fine angle (the bow) very little
-    // (falloff 2, as in Newtonian flow). His suggested numbers left the sides far too weak against
-    // sliding sideways: every boat crabbed (the probe's first run, 2026-11-14).
     [Header("Pressure drag (Kerner's C_PD1, C_PD2, f_P) and suction (C_SD1, C_SD2, f_S)")]
     [Tooltip("How much of the pressure drag and suction this hull feels (1: all of it). Less for a hull that is to go faster than its shape would (the game's raft: a real one makes half a knot).")]
     public float slips = 1f;

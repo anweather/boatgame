@@ -48,7 +48,6 @@ Shader "Boat/Reef"
             {
                 Varyings o;
                 float3 p = input.positionOS.xyz;
-                // The surge: to and fro along one way, a slower drift across it, each thing in its own time.
                 float t = _Time.y;
                 float along = sin(t * 1.1 + input.uv.y + p.x * 0.35) + 0.4 * sin(t * 2.3 + input.uv.y * 1.7);
                 float across = 0.5 * sin(t * 0.7 + input.uv.y * 2.1 + p.z * 0.3);
@@ -74,9 +73,7 @@ Shader "Boat/Reef"
                     float gathered = clamp(1.0 + squeeze * 0.4 * saturate(deep / 0.7) * exp(-deep / 6.0), 0.75, 1.6);
                     sunHere *= gathered * gathered * 1.2;
                 }
-                // (Soft: light under water comes from all round.)
                 half3 lit = light.color * ((saturate(dot(n, light.direction)) * 0.55 + 0.3) * sunHere) + SampleSH(n) * 1.1;
-                // (What faces down gets little of it: the underside of a table of coral, the roof of a tunnel.)
                 lit *= lerp(0.16, 1.0, smoothstep(-0.7, 0.25, n.y));
                 half3 color = input.color.rgb * lit;
                 if (_SeaUnder > 0.5)

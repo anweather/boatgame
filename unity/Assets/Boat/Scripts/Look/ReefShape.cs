@@ -25,7 +25,6 @@ public sealed class ReefShape
         scatter = (uint)seed * 2654435761u + 1u;
     }
 
-    // The next number of this patch's fixed scatter, 0 to 1 (no dice, D2).
     public float Next()
     {
         scatter ^= scatter << 13;
@@ -47,7 +46,6 @@ public sealed class ReefShape
         tris.Add(a); tris.Add(b); tris.Add(c);
     }
 
-    // A tapering limb of five sides from one place to another.
     void Limb(Vector3 from, Vector3 to, float thick, float thin, Color c, float swingFrom, float swingTo, float phase)
     {
         var along = (to - from).normalized;
@@ -71,7 +69,6 @@ public sealed class ReefShape
         }
     }
 
-    /// <summary>Branching coral: a stem that forks and forks again, each fork thinner and shorter.</summary>
     public void Branching(Vector3 at, float size, Color c)
     {
         float phase = Next() * 6.28f;
@@ -91,7 +88,6 @@ public sealed class ReefShape
         Grow(at - Vector3.up * 0.05f, (Vector3.up + new Vector3(Next() - 0.5f, 0f, Next() - 0.5f) * 0.3f).normalized, size * 0.3f, size * 0.07f, 2);
     }
 
-    /// <summary>A boulder (brain coral, or a rock): a lumpy dome.</summary>
     public void Boulder(Vector3 at, float size, Color c, float lumps)
     {
         const int around = 7, up = 3;
@@ -117,7 +113,6 @@ public sealed class ReefShape
             }
     }
 
-    /// <summary>Table coral: a flat plate on a short stem.</summary>
     public void Table(Vector3 at, float size, Color c)
     {
         var top = at + Vector3.up * size * 0.45f;
@@ -130,11 +125,10 @@ public sealed class ReefShape
         }
         for (int i = 0; i < 9; i++)
         {
-            Face(middle, first + (i + 1) % 9, first + i); // (one face each: the shader draws both sides)
+            Face(middle, first + (i + 1) % 9, first + i);
         }
     }
 
-    /// <summary>A sea fan: a flat lacy fan across the water's surge, swaying.</summary>
     public void Fan(Vector3 at, float size, Color c)
     {
         float turn = Next() * Mathf.PI, phase = Next() * 6.28f;
@@ -151,7 +145,6 @@ public sealed class ReefShape
         }
     }
 
-    /// <summary>A tuft of sea grass: a few thin blades that stream and sway.</summary>
     public void Grass(Vector3 at, float size, Color c)
     {
         int blades = 4 + (int)(Next() * 4f);

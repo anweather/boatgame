@@ -23,7 +23,7 @@ public class CityPart : ScenePart
         city.farLights = Shader.Find("Boat/Far Lights");
         city.glow = SceneKit.Mat("City lamp glow", Shader.Find("Universal Render Pipeline/Unlit"), CityLamps.Flame);
         WorkbenchPart.Paints(city.gameObject);
-        var placed = new MadeIslands().CityOf(CityScene.Seed, CityScene.Theme);
+        var placed = MadeIslands.Use(new IslandWorld()).CityOf(CityScene.Seed, CityScene.Theme);
         if (placed == null) return;
         var off = new Vector3(placed.centre.x, 0f, placed.centre.y + placed.recipe.Reach + CityScene.OffshoreOff);
         foreach (var b in Object.FindObjectsByType<Boat>(FindObjectsSortMode.None))
