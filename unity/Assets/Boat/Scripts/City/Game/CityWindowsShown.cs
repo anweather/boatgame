@@ -295,7 +295,7 @@ public class CityWindowsShown : MonoBehaviour
         points.SetColors(pointColours);
     }
 
-    public static float SideWeight(float high, KitGlow glow) => Mathf.Lerp(1f, SideTopShare, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(glow.low, glow.top, high)));
+    public static float SideWeight(float high, KitGlow glow) => glow == null ? 0f : Mathf.Lerp(1f, SideTopShare, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(glow.low, glow.top, high)));
 
     void PaintSides(Lit l, float bright)
     {

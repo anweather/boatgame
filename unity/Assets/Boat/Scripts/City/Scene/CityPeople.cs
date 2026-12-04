@@ -106,6 +106,11 @@ public class CityPeople : MonoBehaviour
 
     void Materials(KitPeople looks)
     {
+        if (looks == null)
+        {
+            skins = cloths = null;
+            return;
+        }
         skins = new[] { new[] { Plain(looks.skin, Swatches.Of(Substance.Skin).colour) }, new[] { Plain(looks.skin, Swatches.Of(SubstanceKind.DarkSkin).colour) } };
         var cloth = Textured(looks.cloth);
         var deep = Textured(looks.cloth);

@@ -176,6 +176,37 @@ public class CityKindsTests
         Assert.AreEqual(0, chalk.Play.Count);
         Assert.AreEqual(0, chalk.PlaceThings.Count);
         Assert.IsFalse(chalk.WallOfPieces);
-        Assert.AreSame(bone.People, KitBuildings.Own("chalk", c => c.people), "a kit with no people's looks of its own borrows the one that has them, as every city did before");
+        Assert.AreSame(bone.People, KitBuildings.Own("bone", c => c.people));
+        Assert.IsNull(KitBuildings.Own("chalk", c => c.people), "a kit with no people's looks of its own draws no people, never in bone's");
+    }
+
+    [Test]
+    public void AKitsPartIsItsOwnOrNothingNeverAnotherKits()
+    {
+        var parts = new (string name, System.Func<KitCity, object> part)[]
+        {
+            ("people", c => c.people), ("glow", c => c.glow), ("rooms", c => c.rooms), ("door stuff", c => c.doorStuff), ("ground", c => c.ground),
+        };
+        foreach (var k in CityKinds.All)
+        {
+            var kit = CityKinds.Kit(k);
+            foreach (var (name, part) in parts) Assert.AreSame(part(kit), KitBuildings.Own(k.kit, part), $"{k.id}: {name}");
+            var lamp = KitBuildings.DoorLamp(k.kit);
+            if (kit.doorLamp == null) Assert.IsNull(lamp, k.id);
+            else Assert.AreEqual((kit.id, kit.doorLamp), (lamp.city, lamp.type), k.id);
+        }
+        Assert.IsNull(KitBuildings.Own<KitPeople>(null, c => c.people));
+        var bone = CityKinds.Kit(CityKinds.Find("bone"));
+        Assert.IsNotNull(bone.people);
+        Assert.IsNotNull(bone.glow);
+        Assert.IsNotNull(bone.rooms);
+        Assert.AreEqual("oil lamp", KitBuildings.DoorLamp("bone").type);
+        Assert.IsNotNull(KitBuildings.DoorStuff(KitBuildings.Make("bone", "rib house", 7f, 12f, 1)));
+        var flintHouse = KitBuildings.Make("chalk", "flint house", 7f, 12f, 1);
+        Assert.IsNull(KitBuildings.DoorStuff(flintHouse), "chalk has no doors of its own: no door's sound, not baleen's");
+        Assert.IsNull(KitBuildings.DoorLamp("chalk"), "no lamp by a chalk door, not bone's oil lamp");
+        Assert.IsNull(KitBuildings.Own("chalk", c => c.rooms), "no chalk room furnished from bone's rooms");
+        Assert.IsNull(KitBuildings.Own("chalk", c => c.glow), "no chalk wall glowing as bone's do");
+        Assert.IsNull(KitBuildings.Own("chalk", c => c.people), "no chalk person in bone's kelp");
     }
 }

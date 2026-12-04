@@ -752,7 +752,8 @@ public class CityIndoorsShown : MonoBehaviour, ISharedDoors
     {
         s.open = open;
         s.cordOut = !open && !s.under.Locked;
-        Sounds.Once("Door: " + KitBuildings.DoorStuff(Indoors.kits[s.doorway.kit].recipe), Middle(s), 0.55f, open ? 1f : 0.92f, 2f, 30f);
+        var stuff = KitBuildings.DoorStuff(Indoors.kits[s.doorway.kit].recipe);
+        if (stuff != null) Sounds.Once("Door: " + stuff, Middle(s), 0.55f, open ? 1f : 0.92f, 2f, 30f);
     }
 
     Vector3 Middle(Hung s) => root.TransformPoint(new Vector3(s.doorway.at.x, Indoors.kits[s.doorway.kit].corner.y + 1f, s.doorway.at.y));

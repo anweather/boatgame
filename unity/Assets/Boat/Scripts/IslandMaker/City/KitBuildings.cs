@@ -168,10 +168,7 @@ public static class KitBuildings
     public static T Own<T>(string city, System.Func<KitCity, T> part) where T : class
     {
         var own = city != null ? City(city) : null;
-        if (own != null && part(own) is { } mine) return mine;
-        foreach (var c in All)
-            if (part(c) is { } other) return other;
-        return null;
+        return own != null ? part(own) : null;
     }
 
     public static string DoorStuff(KitRecipe r) => Own(r.city, c => c.doorStuff)?.Invoke(r);
