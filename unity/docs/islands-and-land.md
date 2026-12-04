@@ -488,13 +488,13 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   numbers. No colliders on palms. `PalmGroveTests` (core); `PalmGroveTests.Table(1)` prints the table by island
   kind (heights, grove sizes, nearest neighbours and Clark and Evans' ratio before and after).
 - Palms sit in the ground (B92, `Look/PalmPlan`, plain C# in the core): not real shadows, only weight. The
-  trunk's bark (`Paint.PalmBark`, `Palm bark.png`, a tenth of its height a metre, clamped up the trunk) darkens to
+  trunk's bark (`PalmPaint.Bark`, `Palm bark.png`, a tenth of its height a metre, clamped up the trunk) darkens to
   `FootDark` (0.42) at the foot over `FootRise` (1.6 m). The fronds (`Palm frond`, its own material, white, so the flax
   and its bundles keep `Palm leaf`): **palm leaves with structure (B143, `Look/FrondPlan`, plain C# in the core)**:
   each palm 9 to 12 fronds from its seed, the young standing and the old hanging, a few dead brown ones hanging
   lowest, each its own length, droop, age (fresh green, ripe, yellowing, dead) and how torn; each frond a midrib
   bending under its weight with two rows of narrow folded leaflets (26 a side whole, 7 plain), longest toward its
-  middle, drooping to their tips, some torn short or torn away in runs. `Frond.png` (`Paint.Frond` =
+  middle, drooping to their tips, some torn short or torn away in runs. `Frond.png` (`PalmPaint.Frond` =
   `FrondPlan.Painted`) holds the colours: u the face (top half, underside half `Underside` as bright and greyer) and
   the age, v from the midrib to a leaflet's tip (darker by the midrib, a yellower tip). `FrondPlanTests` (core).
   Pictures: `node tools/views/sky.mjs <folder> tools/views/near/palm-views.txt`. Each island's palms lay a shade map (`PalmPlan.Map`, made with the

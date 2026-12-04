@@ -6,10 +6,10 @@ makes a material of its own. Glossary: building kit.
 
 ## Where it is
 
-- `Scripts/Land/KitPalette.cs` (plain, in the core): `KitLook` (WornPlank, FreshPlank, Log, Pole, Rope, Thatch,
+- `Scripts/Materials/KitPalette.cs` (plain, in the core; in the material library since M01, `Assets/Boat/Scripts/Materials/CLAUDE.md`: each look's colour, gloss, painting, strips and plank length is its substance's swatch, `KitPalette.SwatchOf(look)`, which the scene part reads): `KitLook` (WornPlank, FreshPlank, Log, Pole, Rope, Thatch,
   Mat, Stone, Cloth, Sealed, Opening, Sail, Resin, Flax, Shell, Earth, Tarred: a hull's dark red-brown planks, B302), `KitTheme` (Home, Forest), `KitPalette.Tint` (a theme's tint for a look; Home is the look as
   painted), `KitPalette.Of` (a colour for a look, theme and wetness), `TideLine` (0.35 m: below it wood is wet and
-  dark, `WetBy`). `KitTests` (core).
+  dark, `WetBy`). `KitTests` (core); `SwatchTests` (core) holds every look's numbers to those the scene part wrote before.
 - `Scripts/Land/BuildingKit.cs` (the scene's "Building kit", made by `VillagePart`, R02): `looks`, one painted
   material a look (Dock planks, Dock boards, Village bark, Kit pole, Coir rope, Thatch, Reed wall, Hearth stone,
   Kit cloth (both sides drawn), Sealed wood, Doorway, Kit sail (the cloth's colour and weave on the sail's own

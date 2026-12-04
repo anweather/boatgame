@@ -7,5 +7,6 @@
     <BoatModule Include="boatplan" />
     <BoatModule Include="land;world;landplan;far;sky;look;air" />
     <BoatModule Include="patches" />
+    <BoatModule Include="materials" />
   </ItemGroup>
 </Project>

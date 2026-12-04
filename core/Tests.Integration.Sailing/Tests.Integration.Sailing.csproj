@@ -6,5 +6,6 @@
   <ItemGroup>
     <Compile Include="$(Game)Sky/Tests/GreatStormSeas.cs" Link="Tests/%(Filename)%(Extension)" />
     <BoatModule Include="world;landplan;patches;air;far;sky;sea;look;boatplan;land;boats;player;editor" />
+    <BoatModule Include="materials" />
   </ItemGroup>
 </Project>

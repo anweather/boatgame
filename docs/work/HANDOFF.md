@@ -26,6 +26,12 @@
   plants hidden), the inland plants' stands and the kept home, wreck and forest islands (at most 16 seeds, `Forget()`);
   `IslandPlan`'s statics read `IslandWorld.Current`, and a test may hold worlds side by side
   (`unity/Assets/Boat/Scripts/LandPlan/CLAUDE.md`).
+- **The material library, plain half** (M01, round 1 of `docs/design/studies/materials/`; merged into develop):
+  `Boat.Materials` (`Scripts/Materials/`) holds every kit look's numbers as swatches, wood, stone and cloth as families with
+  kinds, wood's forms and variants as layers, `KitPalette` and `Paint`; the lint's `material` rule warns on a substance
+  defined elsewhere, its known list `tools/work/materials-known.txt` only falling. A leaf: referenced only by the 8 assemblies
+  that name a library type (of 24 at first), and the lint's `reference` rule fails any assembly reference nothing in its
+  module uses (129 old ones listed in `tools/work/references-known.txt`, only shrinking). Round 2 (the Unity half) is next.
 - **What to take next:** `node tools/work/backlog.mjs next`; the PC's builders `take pc` (or `pc2`). The Mac is paused by
   the user.
 
