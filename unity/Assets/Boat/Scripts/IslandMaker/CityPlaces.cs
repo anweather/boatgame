@@ -5,7 +5,7 @@ using UnityEngine;
 public static class CityPlaces
 {
     public const string Kind = "place";
-    public const string Well = "well", Stalls = "stalls", Yard = "yard", Shrined = "shrine", Gate = "gate";
+    public const string Well = "well", Stalls = "stalls", Yard = "yard", Shrined = "shrine", Gate = "gate", Sarsen = "sarsen";
     public const float Gather = 24f, ArmsOut = 14f, ArmMerge = 12f, SquareLeast = 60f, Pad = 1.5f, MostRadius = 30f, LeastPart = 0.1f;
     public const float QuayWithin = 60f, GreatWithin = 45f, FurnitureOut = 0.62f;
     public const float JoinApart = 45f, JoinEndClear = 30f, JoinStep = 4f, PlaceLean = 0.8f;
@@ -35,9 +35,10 @@ public static class CityPlaces
 
     public static List<CityStreet> Majors(CityPlan plan) => plan.streets.FindAll(s => s.rank == RoadRank.Major && s.kind != CityStreetKind.Bridge && s.way.points.Count > 1);
 
-    public static List<Meeting> Find(CityPlan plan)
+    public static List<Meeting> Find(CityPlan plan) => Find(plan, Majors(plan));
+
+    public static List<Meeting> Find(CityPlan plan, List<CityStreet> majors)
     {
-        var majors = Majors(plan);
         var lines = majors.ConvertAll(CityStreetSurface.Line);
         var spots = new List<Vector2>();
         for (int i = 0; i < majors.Count; i++)
@@ -372,7 +373,7 @@ public static class CityPlaces
         return said;
     }
 
-    static void Put(CityWork w, Said said, Meeting m, Vector2 at, float r, string use, string name = null)
+    public static CityArea Put(CityWork w, Said said, Meeting m, Vector2 at, float r, string use, string name = null)
     {
         var plan = w.plan;
         float least = 2f * Halves(m), wanted = r;
@@ -401,6 +402,7 @@ public static class CityPlaces
         w.MarkCircle(at, r, CityWork.Kept);
         said.places++;
         said.lines.Add($"{place.name} ({use}) at {at.x - plan.market.x:0},{at.y - plan.market.y:0}, {r:0.0} m: {m.arms.Count} arms, the narrowest {m.degrees:0} degrees{(m.atMarket ? ", at the market's mouth" : "")}{(name != null ? ", grown" : "")}");
+        return place;
     }
 
     public static void Reserve(CityWork w)
@@ -416,7 +418,7 @@ public static class CityPlaces
         return Well;
     }
 
-    public static string WordOf(string use) => use == Stalls ? "Square" : use == Yard ? "Yard" : use == Shrined ? "Shrine" : use == Gate ? "Gate" : "Well";
+    public static string WordOf(string use) => use == Stalls ? "Square" : use == Yard ? "Yard" : use == Shrined ? "Shrine" : use == Gate ? "Gate" : use == Sarsen ? "Stone" : "Well";
 
     public static bool Hallow(CityPlan plan)
     {
@@ -433,7 +435,7 @@ public static class CityPlaces
         return true;
     }
 
-    static string Renamed(string name, string word)
+    public static string Renamed(string name, string word)
     {
         int cut = name.LastIndexOf(' ');
         return (cut > 0 ? name.Substring(0, cut) : name) + " " + word;
@@ -509,6 +511,16 @@ public static class CityPlaces
             var side = new Vector2(toward.y, -toward.x);
             things.Add(("bench", at + side * ShrineBench, -side));
             things.Add(("bench", at - side * ShrineBench, side));
+        }
+        else if (place.use == Sarsen)
+        {
+            things.Add((CitySquares.Stone, place.at, Vector2.up));
+            foreach (var (mid, size) in gaps)
+            {
+                if (size < SquareLeast) continue;
+                var at = Out(mid, FurnitureOut);
+                things.Add(("bench", at, (place.at - at).normalized));
+            }
         }
         else if (place.use == Well || place.use == Gate)
         {

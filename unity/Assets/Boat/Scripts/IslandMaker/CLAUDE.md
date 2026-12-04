@@ -693,6 +693,39 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   terrace, Rik's Favapar Rib) is taken off the same way (`OffTheStreets`, `plan.offTheStreets`); and the land gate's
   lane leaves its street square from its edge (`SquareOff`, `GateLeg` 4 m), not from its middle at a slant (Perinen's
   0.75 m2 of street on street).
+- **Squares where a city's streets meet (C112, the user on Tonos's market: the roads all collide in the middle, "pretty
+  terrible"; lay it as European city maps do; chalk's only, by its plan rules):** `CitySquares`, for a city whose
+  `CityPlanRules` ask for them (`squareArms` 3, `squareRank` Minor, `squareArm` 3 m: chalk's; every other kind 0, so
+  nothing of it runs). `Find` is `CityPlaces.Find` over the streets of `squareRank` or above, kept where `squareArms` or
+  more arms meet. `Reserve` (before `Houses`) keeps each meeting's circle from the houses; `Lay` (after `Hallow`) lays
+  each meeting off the market as a **sarsen square**, a place of use `CityPlaces.Sarsen` named "... Stone"
+  (`CityPlaces.Put`, so its houses and open plots are taken off as a place's are; a place already there is turned into
+  one and keeps its name's stem), its radius `RadiusFor`: `squareArm` an arm, at least `CityPlaces.RadiusFor`, at most
+  `Most` (`GreatestShare` 0.8 of the market's, under `CityPlaces.MostRadius`), so the market is the greatest. `Front`
+  (after `HousedAgain`) trades a home on a square's edge (`Fronting`: within `FrontReach` 6 m of it) with the nearest
+  workshop off every square whose plot fits each (`Swap`: the plots' ground swapped, the buildings kept). `CityLayouts.Squared`,
+  after `Sign` (before the waterfront is raised) and again last before `StreetBeds.Lay`, `Cut`s every street (not a
+  bridge, the island's own way, nor a street the waterfront is raised along) that runs into a square or the market,
+  at its edge (`Outside`; pieces under `LeastPiece` dropped, and of two pieces of one street that would
+  lie on one another the shorter, `Apart`; the plots, stairs, gates, `CityWork.joining` and the street's corner signs
+  moved to the pieces), then lays a square at any meeting the cut left (`MostPasses` 4) and houses again what it took
+  (`HousedAgain`, now kept off the wall's room as `HousedElsewhere` is); after the last, `CityJoins.Sweep` (the small
+  squares' sweep, taken out of `Mend` unchanged) lays its small squares where a cut left a gap. A square joins its streets as the market does: `CityNetwork` links
+  every street within its radius to a node at its middle, `MajorGroups` joins two majors that reach one square,
+  `Joined` takes an end on its edge, and `FrontsRank` takes a plot whose front is on a square a street of that rank
+  reaches (`CitySquares.Fronts`). A house built on an open plot late (`HousedElsewhere`, `OffCliffsAtTheEnd`) keeps
+  clear of a thing of the street's furniture at its door (`AtItsDoor`), as of one in its plot. After the street beds,
+  a cliff-top tower whose foot a bed's cut face made unsafe is searched for again from its end
+  (`CityWalls.CliffTopsOnTheGroundAsLaid`; Lor's, seed 24, beside Keho Lane). `Furnish` stands a sarsen (`CitySquares.Stone`) at the middle of each square and of
+  the market, its well-head then `WellOut` 0.4 of the market's radius off the middle (`FurnitureOf`: the sarsen, and
+  benches facing it in the gaps of 60 degrees or more); play draws it as a magenta block of `KitBuildings.MissingSize`
+  until chalk's round draws it. The same rules data narrows chalk's lanes (`laneHalf` 1.2, 2.4 m; bone's 1.5) and gives a
+  flint house `tallFloors` 3 floors where its plot holds the whole house (`CityPlans.Holds`, `StoreysOf(plan, p)`).
+  Tonos: 20 squares (8.7 to 24 m round), every meeting of three or more streets one, no street through a square, 240
+  homes of 239 wanted, 7 of its 19 plots on a square's edge workshops (its 9 but a pair in a row), its plan 9.6 s to lay (5.5
+  before); the island's own main street still runs through Towa Stone and the market (C112's question 2); bone's plans byte
+  for byte the same. Tests
+  `CitySquaresTests` (long). Pictures `docs/design/studies/chalk-city/` (C112).
 - **Streets level across, set into the hill (C85, the user at Mawas: "the roads don't lay out sideways on the hills ...
   the road should run on flat ground when they're running horizontally"; "the hills kinda cut through the grass"):**
   `StreetBeds.Lay`, last in `CityLayouts.Lay` (taken off first by `StreetBeds.Undo`, which gives the heights and steps

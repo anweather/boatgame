@@ -206,6 +206,56 @@ look in `CityNights`), joined by the catalog (`CityKinds.NightOf`, a `CityNight`
 (`PeopleTests.ANocturnalTownWorksAcrossMidnightAndSleepsByDay`: wake 17, work 19 to 3, a market at midnight). Bone is
 unchanged. Chalk's own clothes and night are round 15. Pictures: `unity/Builds/pictures/C111/` on the Mac (not in git).
 
+## Squares where the streets meet, narrow lanes, taller houses (C112)
+
+The user (2026-12-04), on Tonos's market: the roads all collide in the middle, "pretty terrible". Lay it as European
+city maps do: several streets open into one square, shops round its edge, a centrepiece in the middle; chalk taller
+than bone, with narrow lanes between the squares. Built as chalk's plan rules (`CityPlanRules`: `squareArms` 3,
+`squareRank` Minor, `squareArm` 3 m, `laneHalf` 1.2 m, `tallFloors` 3), never a check of the city's kind; every other
+kind's rules ask for none, so bone's plans are unchanged to the byte (`city 13 bone`, `city 15 bone`, `city 1 bone`, the
+cost line aside).
+
+- **Squares:** wherever three or more arms of Tonos's major roads and minor streets meet off the market a **sarsen
+  square** opens (`CitySquares`; the glossary's word): 3 m of radius an arm, at least what its roads ask, at most 24 m, so
+  the market (30 m) stays the greatest. Tonos has 20 of them, 8.7 to 24 m round, each named "... Stone" (Pewalith Well,
+  C97's place, is now Pewalith Stone). A meeting the cuts leave is squared too, so on the final plan every meeting of
+  three or more streets is a square.
+- **No street through a square:** every street that ran into a square or into the market ends on its edge (88 ends on
+  the 21 discs); the lanes that ran across the market to its middle stop at its rim. **Not yet:** the island's own main
+  street from the landing (Kerul Street, laid by the island before the city) is left whole, so it still runs through
+  Towa Stone and into the market's middle to its sarsen; cutting it too broke the shore's, the small squares' and the
+  crossings' rules (question 2). The square joins them as the market
+  does (the network, the major roads' groups, an end's join).
+- **The sarsen:** a tall rough standing stone at the middle of every square and of the market (the market's well-head
+  moved 12 m off the middle; Pewalith Well's well-head and trough are gone with the well), benches facing it in the wide gaps between the streets; drawn magenta (1.4 x 3.6 x 0.9 m)
+  until chalk's round draws it.
+- **Frontage:** a home on a square's edge trades its plot with the nearest workshop off every square: 7 of the
+  19 plots on the squares' edges are workshops, every workshop Tonos has but the 2 in a row (kept together). The rest
+  stay homes: the plan lays only 9 workshops of the 29 it wants, and turning more homes into shops would cost homes (question 1).
+- **Narrow lanes:** 2.4 m (3 m before). **Taller houses:** a flint house whose plot holds the whole house stands three
+  floors; on Tonos every flint house's plot does (180 of 180), so all are three floors (question 3).
+- **Homes:** 240 of 239 wanted (180 flint houses, 60 lean-to cottages; 239 before): the squares took houses, the houses were laid
+  again on the open plots and round the squares reserved before the houses were laid.
+
+- **Checked (on 8453768, a 4-core cloud machine with .NET 8, no Unity):** `city 13 bone`, `city 15 bone` and `city 1
+  bone` the same to the byte but the cost line; the island maker's whole long set 227 passed, 2 skipped, 0 failed
+  (`develop` before: 220, 2, 0; seven new tests in `CitySquaresTests`); the core's whole plain set (`check/picked.mjs
+  origin/develop --all --run`, 29 projects) and the tools' tests passed (335, 22 skipped, 0 failed); the lint, no errors.
+- **What else moved:** laying Tonos's plan takes about 9.6 s of processor time (5.5 s before). The other chalk samples
+  house fewer (Sagorith 195 to 188, Sus 246 to 228, Lor 122 to 115, all short before too); Fapa (seed 15) has no
+  houses outside its bank now, so Wolo (seed 2, 31 outside) is the wall tests' chalk sample of them. Two faults the
+  changed plans showed are mended for every kind (bone's plans unchanged): a house built late on an open plot keeps
+  clear of a lamp post at its door, and a cliff-top tower a street bed's cut face crowds is set again (Lor's).
+
+Pictures (`dotnet run --project core/Islands -c Release -- above 6:chalk --png docs/design/studies/chalk-city <tag> --at 0,0
+--at 76,-30 --at 113,101`, before from `origin/develop`, after from this branch; 120 m across, the sarsens magenta dots):
+
+| Before | After | What it shows |
+|---|---|---|
+| `chalk-seed6-c112-before-at0_0.png` | `chalk-seed6-c112-after-at0_0.png` | the market: lanes ran to its middle; now they end on its rim, its sarsen in the middle |
+| `chalk-seed6-c112-before-at76_-30.png` | `chalk-seed6-c112-after-at76_-30.png` | Towa Stone, where Kerul Street, Haril Street and Logopas Street crossed and joined |
+| `chalk-seed6-c112-before-at113_101.png` | `chalk-seed6-c112-after-at113_101.png` | Pewalith Stone, C97's Pewalith Well |
+
 ## Decisions made
 
 - **Tonos is the working chalk city**, as Mawas was bone's. The game's world stays as it is (question 1).
@@ -230,6 +280,18 @@ unchanged. Chalk's own clothes and night are round 15. Pictures: `unity/Builds/p
 - **Each round updates chalk's guide in the same commit.**
 
 ## Questions for the user
+
+**C112's** (the numbering below is C106's):
+
+1. **Should more of a square's edge be shops and works, at the cost of homes?** Only 7 of its 19 edge plots are (every
+   workshop Tonos lays but a pair in a row); turning the other 12 homes into workshops (the plan wants 29 and lays 9)
+   would leave Tonos 12 homes short unless more are found. *Recommended:* yes, as workshops, with the homes found by
+   letting a chalk home hold two households, as K35 does.
+2. **Should the island's main street from the landing end on the squares' edges too?** It still runs through Towa Stone
+   and into the market's middle to its sarsen. *Recommended:* yes, in a task of its own that cuts the city's piece of it
+   and keeps the island's way in the ground, mending the shore's and the crossings' rules that broke when tried here.
+3. **"Three floors where the plot allows":** every flint house plot on Tonos holds the whole house, so all 180 are three
+   floors. *Recommended:* keep it, or say what should keep a house at two (a shallow plot, the high quarter, the poor).
 
 1. **Where will the player meet a chalk city?** Today's world has none. *Recommended:* build it on seed 6's Tonos
    and decide about the game's world once chalk is done. The other choice is turning seed 1's Magoth (green downs,

@@ -1,4 +1,4 @@
-// The island tool's `above [seed:which ...] [--png <folder> <tag>]` (C84): lays each city and prints its streets' surfaces seen from above as play lays them (CityStreetSurface): the street on street overlapping area outside the market, the slivers (meetings under SquareLeast degrees with no square over them) and the gaps (an end near another street with ground between), each by place and street, and the widths by rank as laid and as seen; with --png the whole plan at a cell a pixel and three close views 120 m across (the middle of the built ground, the market and the wall's first gate or else the quay) at four pixels a cell, the streets by rank, the overlap red, slivers yellow rings and gaps magenta rings.
+// The island tool's `above [seed:which ...] [--png <folder> <tag>]` (C84): lays each city and prints its streets' surfaces seen from above as play lays them (CityStreetSurface): the street on street overlapping area outside the market, the slivers (meetings under SquareLeast degrees with no square over them) and the gaps (an end near another street with ground between), each by place and street, and the widths by rank as laid and as seen; with --png the whole plan at a cell a pixel and three close views 120 m across (the middle of the built ground, the market and the wall's first gate or else the quay) at four pixels a cell, the streets by rank, the overlap red, slivers yellow rings and gaps magenta rings, and each square's standing sarsen a magenta dot (C112).
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -7,7 +7,7 @@ using UnityEngine;
 
 public static class AboveTool
 {
-    public const float CloseMetres = 120f, GroundEvery = 2f;
+    public const float CloseMetres = 120f, GroundEvery = 2f, StoneShown = 1.5f;
     public const int CloseScale = 4;
 
     public static readonly (int seed, string which)[] BoneCities = { (13, "bone"), (3, "bone"), (9, "bone"), (15, "bone") };
@@ -160,6 +160,15 @@ public static class AboveTool
         }
         foreach (var m in surface.Slivers()) Ring(m.at, 6f, 1f, 0.9f, 0.1f);
         foreach (var gap in surface.gaps) Ring(gap.at, 4f, 0.95f, 0.2f, 0.95f);
+        foreach (var t in plan.furniture)
+        {
+            if (t.kind != CitySquares.Stone) continue;
+            var (cx, cy) = Pixel(t.at);
+            int rad = Mathf.Max(2, Mathf.RoundToInt(StoneShown / cell * scale));
+            for (int dy = -rad; dy <= rad; dy++)
+                for (int dx = -rad; dx <= rad; dx++)
+                    if (dx * dx + dy * dy <= rad * rad) pic.Set(cx + dx, cy + dy, 0.9f, 0.1f, 0.85f);
+        }
         return pic;
     }
 }
