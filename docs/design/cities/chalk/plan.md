@@ -35,19 +35,18 @@ they join.
 
 Since C67 the chalk city's worked example is seed 6's Tonos (`city 6 chalk`); the Rik numbers in this page are the
 chalk Rik before C67, at the old widths. Chalk's long tests are back on (C107, `CityPlanTests.ThemesInPlay` holds
-`bone` and `chalk`), and Tonos is in the slip, stairs, road-join and places checks. At 8, 6 and 3 m its plan breaks
-these rules, none of them mended yet (`docs/design/studies/chalk-city/README.md`, "Round 1: what the long tests found"):
+`bone` and `chalk`), and Tonos is in the slip, stairs, road-join and places checks.
 
-- **It does not house its people:** 190 homes of the 239 wanted. Tonos stands on a steep hillside (peak 87 m on a
-  643 m island), and the city's level ground is cut in terraces 4.35 m high (`IslandMaker`'s `Level`, a twentieth of the
-  peak); a 26 m plot (`PlotDeep`) runs across a terrace's bank, so most of the major roads' frontage takes no house.
-- **Its major roads fall apart** in two, and a flint house fronts no street.
-- **No workshop stands in a row:** 2 workshops of 29 wanted.
-- **Its streets:** Tok Street forks from itself at 45 degrees at Pewalith Well (under the 55 the places allow); Ragos
-  Lane's stair has its head at 17.8 m and its foot at 22.2 m (the street bed laid its end below the foot), and stops
-  6.3 m short of the street it meets; the ground stands up to 0.18 m above Tok Street at three points.
-- **Its bank:** the end carried down its terraces to a coastal tower (K37's one example) is no longer laid.
-- **Its crowd:** two people stand in one place.
+**Tonos stands on 10 m terraces** (the user, 2026-12-04: taller terraces). Its island is steep (peak 87 m on a 643 m
+island); cut in terraces a twentieth of the peak (4.35 m) a 26 m plot ran across a bank and it housed 190 homes of 239.
+Chalk's plan rules now cut its ground in 10 m terraces (`CityPlanRules`' `terrace`), their banks cliffs the plan crosses
+by stairs, and Tonos houses **239 homes of 239** (179 flint houses, 60 lean-to cottages), with all its works.
+
+What else changed for it: its cross street leaves the market well off the road to the wool hall, so the two no longer
+fork; a lone workshop takes the next house's plot for its row mate; a lane whose end climbs is no longer cut back with a
+stair that goes down; and a plot whose street the road joins cut back gets a footpath, or moves. Still broken
+(`docs/design/studies/chalk-city/README.md`, "Round 1"): the burial ground fronts no street, one point of ground stands
+2 mm over Nerarin Lane, and Malok (seed 10) has no land gate's way out.
 
 ## Its people and their houses
 

@@ -101,51 +101,48 @@ seeds), stairs (`TerraceFlightsCityTests`, `TerraceStairFitCityTests`, `StreetBe
 kind whose plan rules make one (`wellShrine`, the bone city's), and asks the others to make none: it held a bone rule
 against every city it was given.
 
-**No plan fix is made in this round.** The first fault, Tonos's homes, needs the user's word (question 7, below), and
-the others were traced but not mended. Bone's plans are unchanged (`city 13 bone`, `city 1 bone`).
+**Round 1, second half: the taller terraces (the user, question 7).** Chalk's plan rules cut its ground in **10 m
+terraces** (`CityPlanRules`' `terrace`; 4.35 m before, a twentieth of Tonos's peak). Tried on Tonos alone: 8 m gave
+201 homes, 9 m 219, 10 m 232, 11 m 239, 12 m 215; with the cross street's mend below, 10 m houses all 239 and breaks the
+fewest rules, so 10 m it is. Bone's plans are unchanged (`city 13 bone`, `city 1 bone`, `city 15 bone`).
 
-What breaks at 8, 6 and 3 m:
+The chalk long tests, 16 failing before:
 
-| Where | Rule | What the test says | Cause, as far as traced |
-|---|---|---|---|
-| Tonos | every city houses its people | 190 homes of 239 | Its hillside's terraces (below) |
-| Tonos | the major roads are one piece | two pieces | not traced |
-| Tonos | every plot fronts a street | a flint house at (181.9, -480.7) fronts none | not traced |
-| Tonos | workshops in rows among the houses | none in a row (2 of 29 wanted) | the few homes leave little frontage |
-| Tonos | no sharp fork off the market | Tok Street meets itself and Suneth Street at 45 degrees (Pewalith Well) | not traced |
-| Tonos | a stair comes down (three tests: `TerraceFlightsCityTests`, `TerraceStairFitCityTests`, `StreetBedsCityTests`) | Ragos Lane's head 17.8 m, its foot 22.2 m | the street bed lays the lane's end below the foot it was cut back to; taking the stair out leaves a cut end that still climbs |
-| Tonos | no end stops short | Ragos Lane 6.3 m short | the same cut end |
-| Tonos | no ground above a street | Tok Street, 3 points, 0.18 m; Matas Lane, 1 point, 0.01 m | not traced |
-| Tonos | the bank's end carried down the terraces (K37) | no tower down its terraces | the plan's bank changed since K37; Tonos was its only example |
-| Tonos | the crowd: nobody in one place | two in one place | not traced |
-| Wolo (seed 2) | each shore end ends in a coastal tower | no tower | not traced |
-| Sagorith (seed 5) | an inner end at the water in a turret (C58's example) | no inner end at the water | its bank changed since C58 |
-| Ran (seed 4) | the yard's foot has a way out of her draught | none | not traced |
-| seed 8's chalk city | too little landward side for a bank (C52's example) | it has one now | its plan changed since C52 |
+| Rule | Before | Now |
+|---|---|---|
+| Tonos houses its people | 190 homes of 239 | mended: 239 (179 flint houses, 60 lean-to cottages), every work laid |
+| Its major roads are one piece | two pieces | mended (passes with the 10 m terraces) |
+| Every plot fronts a street | a flint house fronts none | the flint house mended; now the **burial ground** (laid at 10 m, absent before) fronts none: a road join (`CityJoins.Mend`) cuts Nes Street from 280 m to 50 m, ending in a hook, and no footpath, turn or new place within 120 m fits it |
+| Workshops in rows | none (2 of 29) | mended: a lone workshop takes the next house's plot (`RowOnAHouse`), the house laid again on an open plot; 7 workshops, 2 in a row |
+| No sharp fork off the market | Tok Street at 45 degrees | mended: the cross street leaves the market at least 60 degrees off the road to the wool hall (`CrossOffGreat`; at 10 m it ran 8 degrees beside it and forked at 30) |
+| A stair comes down (three tests) | Ragos Lane's head below its foot | mended: a street is cut back at a terrace's edge only where its end falls (`AtTheTerraceEdge`) |
+| No end stops short | Ragos Lane 6.3 m | mended, as above |
+| No ground over a street | Tok Street, 0.18 m | not mended: one point 2 mm over Nerarin Lane (not traced) |
+| The crowd: nobody in one place | two in one place | mended (passes with the 10 m terraces) |
+| Wolo's shore end has a tower | none | mended (passes with the 10 m terraces) |
+| Ran's yard has its way out | none | mended (passes with the 10 m terraces) |
+| K37: an end steps down terraces | Tonos | restated: Tonos's ends no longer step down; Sagorith (seed 5) carries one down 2 terraces |
+| C58: an inner end in a turret | Sagorith | restated: Sagorith's bank is one run now; Zer (seed 8) has two runs and its turrets |
+| C52: too little landward side | seed 8 | restated: Zer has a bank now; Ran (seed 4, "no landward side") has none |
 
-**Why Tonos lacks homes.** Its island is steep (peak 87 m on a 643 m island), and the city's level earthwork
-(`IslandMaker`'s `Level`) cuts its ground in terraces a twentieth of the peak high, 4.35 m, each rising over the last
-fifth of its run, so the banks are cliffs. A chalk plot is 9 by 26 m (`PlotFront`, `PlotDeep`), square to the street,
-and the major roads climb along the hillside: of the 803 places tried along them in the first rows, 33 took a house
-(of the 770 refused at both depths, 232 for a cliff between two points of the plot, 66 for the building's ground rising
-over 1.5 m, 37 for low ground, water or the plot's rise, 435 for ground already taken). The first rows lay 157, the infill 216, and the beds take 11 more; at 12, 8 and 4 m it was much
-the same (C67's 182 homes). Tried and taken back: terraces of 6 m (163 homes) and 9 m (219); a third, shallower plot
-depth, the house's own 12 m and a metre (201). None reaches 239.
-
-**The three examples that moved** (Sagorith's turret, seed 8's open city, Tonos's terraced tower) each hold a sample
-of an old plan. They are not restated here: each needs a search of the chalk cities for one that still shows the rule,
-and that waits on the plan fixes, which change the banks again.
+Two more samples moved with the terraces and are restated: C60's cliff-top tower (Ken, seed 11, has none now; Sal,
+seed 47, has one; Lor and Peloth, seeds 24 and 30, have one whose height over the sea the test does not find, not traced),
+and K37's "only an end with no other way steps down" (Sagorith now steps down, so it left the turreted list). One rule
+broke that held before: **Malok (seed 10) has no land gate's way leading 20 m out from its bank** (not traced; its bank
+has one gate and no land gate's lane). Fapa's windmill (seed 15) stood on its bank's line; a building other than a home
+on the line now moves to a street inside or outside, or is left out and said why (Fapa's is left out: no ground near a
+street off the line). After: 3 failures, 217 passed, 2 skipped.
 
 Pictures (`dotnet run --project core/Islands -c Release -- above 6:chalk --png docs/design/studies/chalk-city tonos`
 and `meets 6:chalk --png docs/design/studies/chalk-city tonos`):
 
 | Picture | What it shows |
 |---|---|
-| `chalk-seed6-tonos.png` | the whole island, a cell a pixel: the city in the south-east, its streets with few houses on them |
-| `chalk-seed6-tonos-middle.png` | 120 m round the built ground's middle: long stretches of major road with no house either side |
+| `chalk-seed6-tonos.png` | the whole island, a cell a pixel: the city in the south-east on its 10 m terraces |
+| `chalk-seed6-tonos-middle.png` | 120 m round the built ground's middle |
 | `chalk-seed6-tonos-market.png` | the market |
 | `chalk-seed6-tonos-gate.png` | the bank's first gate |
-| `chalk-seed6-1-tonos.png`, `-2-`, `-3-` | the three meetings of main roads: the market, Pewalith Well (the 45 degree fork) and Towa Well |
+| `chalk-seed6-1-tonos.png`, `-2-` | the two meetings of main roads on 10 m terraces: the market and Pewalith Well |
 
 ## Decisions made
 
@@ -193,3 +190,4 @@ and `meets 6:chalk --png docs/design/studies/chalk-city tonos`):
    across a bank), and the side streets run along the terraces, not square off the majors. The other choices: taller
    terraces for chalk (fewer, higher banks: 9 m gave 219 homes and makes cliffs that need stairs), or a chalk city that
    cannot hold its houses lets its homes hold more households, as K35 does under 120 homes.
+   *Answered* (the user, 2026-12-04): taller terraces; chalk's are 10 m and Tonos houses 239 (Round 1, second half).
