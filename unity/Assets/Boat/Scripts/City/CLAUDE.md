@@ -179,6 +179,11 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   kind (`CityFurniture.PieceOf`; the bone city: the kelp stall, the oil lamp, the jawbone bench, the bone bollard, as
   `furniture.md` proposes), on the ground at its place, its front the way the plan faces it. The kit has no well-head
   or trough: a vertebra ring and a vertebra box (the guide is silent on their shapes).
+- **A piece the kit does not have (C109):** where a city's kit has no piece for a kind the plan places and no plain shape
+  is drawn for it (chalk's stalls, lamp posts, benches and bollards), a block of the part's size stands in its place in
+  the missing look, magenta checked with black (`KitBuildings.Missing`, the material library's `Missing`; `KitDrawn`
+  gives its faces the checker's UVs), never another kit's piece; a city with no people's looks draws its people as
+  magenta figures (`CityPeople`, `KitBuildings.People`). So what still needs a material is seen at a glance.
 - **The guide's own street things the plan does not place, by a rule** (`Guided`): the jaw gate over the main street
   where it comes into the market, the ambergris censer beside it ("at the market's mouth"), a harpoon rack beside the
   quay's landward end ("on the beach where the boats come in").

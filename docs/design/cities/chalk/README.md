@@ -46,12 +46,13 @@ up the houses are taller and better kept: the rich live upwind on the hill. At t
 6 of 16 bearings, is the wool hall, its thatch topped by a louvre: the market's covered half, and the city's great
 building. Beyond it the fields, the tithe barn and the windmills, and the bank with its gates.
 
-## What the game draws of it today (C108)
+## What the game draws of it today (C108, C109)
 
-A part chalk's kit does not have is drawn as nothing, never as bone's (the chalk study's round 2,
-`docs/design/studies/chalk-city/README.md`). Tonos today has no people drawn, no lit walls, no furnished rooms, no doors,
-no market stalls; its flint houses, cottages and market house are the plan's plain grey blocks until
-their kit recipes are laid (rounds 6 to 10).
+A part chalk's kit does not have is drawn as a magenta-and-black checker, never as bone's (C109, replacing C108's
+nothing; the chalk study's round 2, `docs/design/studies/chalk-city/README.md`). Tonos today has magenta people, magenta
+blocks for its market's stalls and its lamp posts, benches and bollards, no lit walls, no furnished rooms, no doors; its
+flint houses, cottages and market house are the plan's plain grey blocks until their kit recipes are laid (rounds 6 to
+10).
 
 ## The files
 

@@ -2,7 +2,7 @@ using UnityEngine;
 
 // Textures painted from numbers, so the prototype needs no art (the idea is crew-build's Palette): planks
 // with their grain and seams, a hull's tarred planks (each strip one plank, dark seams between them and at its butts, B302), a village dock's weathered planks (each strip of DockPlanks its own plank, DockDeck, worn pale
-// down its middle where feet go and green at its ends), bark, sail cloth (the palm's bark and fronds are the look's, PalmPaint). Each is near white, so a material's colour tints it.
+// down its middle where feet go and green at its ends), bark, sail cloth, a missing part's checker (two checks a side, the corner's check white so a mesh without UVs draws it whole, C109) (the palm's bark and fronds are the look's, PalmPaint). Each is near white, so a material's colour tints it.
 // The scene builders save them as textures in Assets/Boat/Textures; nothing here is random (D2). The material library's (M01): a swatch names its recipe (PaintRecipe).
 public static class Paint
 {
@@ -71,6 +71,8 @@ public static class Paint
         shade *= 1f - knot * 0.5f;
         return new Color(shade, shade * 0.95f, shade * 0.9f);
     });
+
+    public static Texture2D Checker() => Make("Checker", 64, 64, (u, v) => Mathf.Repeat(u + 0.25f, 1f) < 0.5f == Mathf.Repeat(v + 0.25f, 1f) < 0.5f ? Color.white : Color.black);
 
     public static Texture2D Bark() => Make("Bark", BarkAt);
 

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The great cities' looks (C31, D18, D37): each a building kit look named for one entry of its own biome (a stone or a plant in Natures, a ground in Biomes, a good the biome trades, or a thing its people make from them: the bone city's split drying fish and soot, the user's 2026-11-27), painted as one of the kit's looks (Paint, a KitLook's name); and the kit's few looks every city shares (a doorway's dark, rope, cloth, sail, the planks and stone). A city builds only from its own looks and the shared ones. Since M04 (round 4 of docs/design/studies/materials/) each look's colour is the material library's: the kit look it is painted as, in its kind where its entry is one (the chalk city's flint, chalk, sarsen, oak, ash and wool, the salt city's date palm), under the city's own layer where the city's colour is not the kit's (a ratio, landing on the entry's colour exactly, so a change to the substance moves the look); the entry's colour in Natures stays, and the look lands on it.
+// The great cities' looks (C31, D18, D37): each a building kit look named for one entry of its own biome (a stone or a plant in Natures, a ground in Biomes, a good the biome trades, or a thing its people make from them: the bone city's split drying fish and soot, the user's 2026-11-27), painted as one of the kit's looks (Paint, a KitLook's name); and the kit's few looks every city shares (a doorway's dark, rope, cloth, sail, the planks and stone). A city builds only from its own looks and the shared ones; a part its kit does not have yet is drawn in Missing (C109: the material library's magenta-and-black checker). Since M04 (round 4 of docs/design/studies/materials/) each look's colour is the material library's: the kit look it is painted as, in its kind where its entry is one (the chalk city's flint, chalk, sarsen, oak, ash and wool, the salt city's date palm), under the city's own layer where the city's colour is not the kit's (a ratio, landing on the entry's colour exactly, so a change to the substance moves the look); the entry's colour in Natures stays, and the look lands on it.
 public enum LookSource { Stone, Ground, Plant, Good, Made }
 
 public sealed class CityLook
@@ -37,6 +37,7 @@ public static class CityLooks
 {
     public const string Opening = "kit.opening", Window = "kit.window", Glow = "kit.glow", SmokeHole = "kit.smokehole", Rope = "kit.rope", Cloth = "kit.cloth", SailLook = "kit.sail";
     public const string WornPlank = "kit.wornplank", Tarred = "kit.tarred", FreshPlank = "kit.freshplank", Stone = "kit.stone";
+    public const string Missing = "kit.missing";
     public static readonly string[] Shared = { Opening, Rope, Cloth, SailLook, WornPlank, Tarred, FreshPlank, Stone };
 
     static readonly Dictionary<string, (KitLook paint, TintRatio layer)> shared = new()

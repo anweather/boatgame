@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Building kit recipes drawn (C45, for C44 too): a KitMesh (one or many recipes added, each placed and turned) made into a child under the parent a skin, one mesh a look in the kit's paint for it (Paint: the kit look's material from the material library's face, M04, in place of the scene's copy KitPaints; by KitMesh.PaintOf) coloured so it averages the look's own colour (KitMesh.ColourOf) over the paint's texture (made by the library, MaterialFaces' Averaging: its colour divided by the texture's mean, in linear light, measured by StandInLooks: the kit's bark under the bone city's kelp drew it near black), one material a look kept for every caller; a look drawn indoors (C66) in its own colour, its renderer carrying its shade in its rendering layers (IndoorLayer) for the kit's shader to light it as its room is (KitIndoors.hlsl), the indoor globals' reaches set with the first material; solid gives each skin a mesh collider (static), else none; Paletted (F47, a city's plain and block levels) a KitMesh as one mesh in one material, each look's corners pointing at its colour (KitMesh.ColourOf) in a palette texture a texel a look (the kit's stone with no maps, StandInLooks.Paletted, PaletteSize looks), so a tile at distance is one draw, its colours the averages the near looks are drawn to; Post a round post from a foot to a top in a paint (T114: the city's piers, bollards and sign posts, in place of the game's kit's).
+// Building kit recipes drawn (C45, for C44 too): a KitMesh (one or many recipes added, each placed and turned) made into a child under the parent a skin, one mesh a look in the kit's paint for it (Paint: the kit look's material from the material library's face, M04, in place of the scene's copy KitPaints; by KitMesh.PaintOf) coloured so it averages the look's own colour (KitMesh.ColourOf) over the paint's texture (made by the library, MaterialFaces' Averaging: its colour divided by the texture's mean, in linear light, measured by StandInLooks: the kit's bark under the bone city's kelp drew it near black), one material a look kept for every caller; a look drawn indoors (C66) in its own colour, its renderer carrying its shade in its rendering layers (IndoorLayer) for the kit's shader to light it as its room is (KitIndoors.hlsl), the indoor globals' reaches set with the first material; solid gives each skin a mesh collider (static), else none; Paletted (F47, a city's plain and block levels) a KitMesh as one mesh in one material, each look's corners pointing at its colour (KitMesh.ColourOf) in a palette texture a texel a look (the kit's stone with no maps, StandInLooks.Paletted, PaletteSize looks), so a tile at distance is one draw, its colours the averages the near looks are drawn to; a skin in the missing look (C109, CityLooks.Missing) drawn in the library's one missing material, its corners given the checker's UVs face by face (Checked: each face's least corner starts a magenta check, Swatches.MissingCheck a check); Post a round post from a foot to a top in a paint (T114: the city's piers, bollards and sign posts, in place of the game's kit's).
 public static class KitDrawn
 {
     static readonly Dictionary<string, Material> materials = new();
@@ -29,6 +29,7 @@ public static class KitDrawn
         m.SetVertices(k.vertices);
         m.SetNormals(k.normals);
         m.SetTriangles(k.triangles, 0);
+        if (k.look == CityLooks.Missing) m.SetUVs(0, Checked(k));
         m.RecalculateBounds();
         go.AddComponent<MeshFilter>().sharedMesh = m;
         var drawn = go.AddComponent<MeshRenderer>();
@@ -36,6 +37,39 @@ public static class KitDrawn
         if (k.look.EndsWith(KitMesh.Indoors)) drawn.renderingLayerMask = IndoorLayer(k.look);
         if (solid) go.AddComponent<MeshCollider>().sharedMesh = m;
         return drawn;
+    }
+
+    public static List<Vector2> Checked(KitMesh.Skin k)
+    {
+        int n = k.vertices.Count;
+        var face = new int[n];
+        for (int i = 0; i < n; i++) face[i] = i;
+        int Root(int i)
+        {
+            while (face[i] != i) i = face[i] = face[face[i]];
+            return i;
+        }
+        for (int t = 0; t + 2 < k.triangles.Count; t += 3)
+        {
+            int a = Root(k.triangles[t]);
+            face[Root(k.triangles[t + 1])] = a;
+            face[Root(k.triangles[t + 2])] = a;
+        }
+        var flat = new Vector2[n];
+        var least = new Dictionary<int, Vector2>();
+        for (int i = 0; i < n; i++)
+        {
+            var p = k.vertices[i];
+            var d = k.normals[i];
+            float x = Mathf.Abs(d.x), y = Mathf.Abs(d.y), z = Mathf.Abs(d.z);
+            flat[i] = y >= x && y >= z ? new Vector2(p.x, p.z) : x >= z ? new Vector2(p.z, p.y) : new Vector2(p.x, p.y);
+            int r = Root(i);
+            least[r] = least.TryGetValue(r, out var l) ? Vector2.Min(l, flat[i]) : flat[i];
+        }
+        var uvs = new List<Vector2>(n);
+        float period = Swatches.MissingCheck * 2f;
+        for (int i = 0; i < n; i++) uvs.Add((flat[i] - least[Root(i)]) / period + new Vector2(0.75f, 0.75f));
+        return uvs;
     }
 
     public const uint IndoorNear = 1u << 8, IndoorFar = 1u << 9, IndoorFarthest = 1u << 10, UnlitByLamps = 1u << 1;
@@ -137,6 +171,7 @@ public static class KitDrawn
 
     public static Material Material(string look)
     {
+        if (look == CityLooks.Missing) return MaterialFaces.Materials.Missing;
         if (materials.TryGetValue(look, out var known) && known != null) return known;
         var paint = System.Enum.TryParse<KitLook>(KitMesh.PaintOf(look), out var l) && Paint(l) != null ? l : KitLook.Stone;
         var from = Paint(paint);

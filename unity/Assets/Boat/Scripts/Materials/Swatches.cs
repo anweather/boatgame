@@ -1,8 +1,11 @@
 using UnityEngine;
 
-// The material library's swatches (M01, round 1 of docs/design/studies/materials/): every substance's look defined once, the building kit's numbers as they were in its scene part (BuildingKitPart), and the layers over them as sums: a kind's tint, wood's forms (a plank, a pole, a log in its bark) and its variants (worn, fresh, sealed, tarred). Of(substance, kind, form, variant) lays them in that order; a form or variant a substance has no layer for leaves it as it is.
+// The material library's swatches (M01, round 1 of docs/design/studies/materials/): every substance's look defined once, the building kit's numbers as they were in its scene part (BuildingKitPart), and the layers over them as sums: a kind's tint, wood's forms (a plank, a pole, a log in its bark) and its variants (worn, fresh, sealed, tarred). Of(substance, kind, form, variant) lays them in that order; a form or variant a substance has no layer for leaves it as it is. Missing (C109): no substance, the look of a part a city's kit does not have yet, magenta checked with black every MissingCheck metres, glowing at MissingGlow, so it is seen at a glance from 300 m.
 public static class Swatches
 {
+    public const float MissingCheck = 0.5f, MissingGlow = 0.5f;
+    public static readonly Swatch Missing = new(new Color(1f, 0f, 1f), 0f, PaintRecipe.Checker);
+
     public static Swatch Base(Substance s) => s switch
     {
         Substance.Wood => new Swatch(new Color(0.5f, 0.42f, 0.32f), 0.1f, PaintRecipe.Planks, 5),

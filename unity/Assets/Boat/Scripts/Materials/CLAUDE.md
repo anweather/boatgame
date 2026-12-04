@@ -9,7 +9,12 @@ Round 2 (M02) added its Unity half: the kit's materials made once (`MaterialLibr
 the sail its own swatch, people's skin and bone (`Substance.Skin`, `Bone`, read by the ship's hands and the city's people),
 and the stand-ins' measured means and palette material (`StandInLooks`). Round 4 (M04) put the cities on it: each city look
 (`CityLooks`, in the island maker) is a kit look in its kind or under its city's layer, people's dark is `Substance.Hair`,
-the city's people's darker skin `SubstanceKind.DarkSkin`, and the face makes a city's materials (`Averaging`, `Coloured`). It is not yet the states over a surface (wet, burnt, zapped: round 5), nor the
+the city's people's darker skin `SubstanceKind.DarkSkin`, and the face makes a city's materials (`Averaging`, `Coloured`). Since C109 it holds the one material of a part a city's kit does not have yet (the user, 2026-12-04: "see at a glance
+what still needs a material"): `Swatches.Missing` (magenta, no gloss, `PaintRecipe.Checker`), `Paint.Checker` (two checks
+a side, white and black, the corner's check white so a mesh without UVs draws magenta), and `MaterialLibrary.Missing`
+(through the face, `IMaterials.Missing`): made once from the kit's stone, magenta over the checker, glowing at
+`Swatches.MissingGlow` so it reads in shade and from 300 m; the city's skins give it UVs a check every
+`Swatches.MissingCheck` (0.5 m) metres (`KitDrawn.Checked`). It is not yet the states over a surface (wet, burnt, zapped: round 5), nor the
 patches' burn numbers (`PatchMaterial`).
 
 ## As a module (R25)
