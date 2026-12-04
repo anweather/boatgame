@@ -114,6 +114,8 @@ public class CityKindsTests
             Assert.AreEqual(s, r.layout);
             Assert.AreEqual((8f, 6f, chalk ? 2.4f : 3f), (2f * r.HalfOf(RoadRank.Major), 2f * r.HalfOf(RoadRank.Minor), 2f * r.HalfOf(RoadRank.Lane)), s.ToString());
             Assert.AreEqual(chalk ? (3, RoadRank.Minor, 3f, 3) : (0, RoadRank.Minor, 0f, 0), (r.squareArms, r.squareRank, r.squareArm, r.tallFloors), s.ToString());
+            Assert.AreEqual(chalk ? (16f, true, true, 2) : (0f, false, false, 1), (r.tallDepth, r.tallMiddleOnly, r.edgeTrades, r.mostHouseholds), s.ToString());
+            Assert.AreEqual(chalk ? (2f, 0.5f, 2f, 0.5f) : (0f, 0f, 0f, 0f), (r.buildingLine, r.doorStep, r.squareRise, r.squareStep), s.ToString());
         }
         var bone = CityPlanRules.Of(CityLayout.SpineAndRibs);
         Assert.AreEqual((3f, true, true, false), (bone.terrace, bone.wellShrine, bone.gateYards, bone.innFire));

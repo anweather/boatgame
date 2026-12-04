@@ -180,6 +180,7 @@ public static class CityLayouts
         foreach (var street in plan.streets.ToArray()) FormsAgain(w, plan.theme.Of(BuildingRole.House), street, "the places and the joins");
         HousedAgain(w);
         CitySquares.Front(w);
+        CitySquares.Trade(w);
         plan.quayLandings.Clear();
         QuayLandings(w);
         Quarters(w);
@@ -203,6 +204,8 @@ public static class CityLayouts
         plan.offTheStreets += HousedElsewhere(w, p => !Fronts(plan, p), "no street", q => Fronts(plan, q));
         MovedToAStreet(w);
         Squared(w);
+        if (plan.Rules.FrontsAtTheLine) plan.offTheLine = HousedElsewhere(w, p => OffTheLine(plan, p), "the building line", q => !OffTheLine(plan, q));
+        CitySquares.Trade(w);
         if (plan.Rules.Squares) CityJoins.Sweep(plan, plan.joins);
         StreetBeds.Lay(shape, plan);
         OnTheBeds(w);
@@ -240,7 +243,7 @@ public static class CityLayouts
         foreach (var q in plan.open.ToArray())
         {
             if (plan.Houses >= keep) break;
-            if (q.type != house || q.fallback || OnACliff(w.shape, q) || plan.furniture.Exists(t => Within(q, t.at) || AtItsDoor(q, t.at)) || !FormsKept(plan, q)) continue;
+            if (q.type != house || q.fallback || OnACliff(w.shape, q) || plan.furniture.Exists(t => Within(q, t.at) || AtItsDoor(q, t.at)) || !FormsKept(plan, q) || !OnTheLine(plan, q)) continue;
             plan.open.Remove(q);
             plan.plots.Add(q);
             q.use = null;
@@ -271,6 +274,22 @@ public static class CityLayouts
         return housed;
     }
 
+    public static float FrontOff(CityPlan plan, CityPlot p)
+    {
+        var face = Face(p);
+        float best = float.MaxValue;
+        foreach (var s in plan.streets)
+            if (s.kind != CityStreetKind.Bridge && s.way.Near(face)) best = Mathf.Min(best, s.way.Nearest(face, out _) - s.way.halfWidth);
+        foreach (var (at, r) in CitySquares.Discs(plan)) best = Mathf.Min(best, (face - at).magnitude - r);
+        return best;
+    }
+
+    public static Vector2 Face(CityPlot p) => p.Building + p.front * (p.BuildingDepth * 0.5f);
+
+    static bool OnTheLine(CityPlan plan, CityPlot q) => !plan.Rules.FrontsAtTheLine || FrontOff(plan, q) <= plan.Rules.buildingLine;
+
+    public static bool OffTheLine(CityPlan plan, CityPlot p) => CityPlans.Home(p) && FrontOff(plan, p) > plan.Rules.buildingLine;
+
     static int OffTheStreets(CityWork w) => HousedElsewhere(w, p => Across(w.plan, p), "a street", q => !Across(w.plan, q));
 
     public static bool Across(CityPlan plan, CityPlot p)
@@ -300,7 +319,7 @@ public static class CityLayouts
         foreach (var q in plan.open.ToArray())
         {
             if (plan.Houses >= plan.housesWanted) break;
-            if (q.type != house || q.fallback || OnACliff(w.shape, q) || !fits(q) || plan.wall != null && CityWalls.Crowds(plan.wall, q) || plan.furniture.Exists(t => Within(q, t.at) || AtItsDoor(q, t.at)) || !FormsKept(plan, q)) continue;
+            if (q.type != house || q.fallback || OnACliff(w.shape, q) || !fits(q) || plan.wall != null && CityWalls.Crowds(plan.wall, q) || plan.furniture.Exists(t => Within(q, t.at) || AtItsDoor(q, t.at)) || !FormsKept(plan, q) || !OnTheLine(plan, q)) continue;
             plan.open.Remove(q);
             plan.plots.Add(q);
             q.use = null;
@@ -332,7 +351,7 @@ public static class CityLayouts
         foreach (var q in plan.open.ToArray())
         {
             if (plan.Houses >= plan.housesWanted) break;
-            if (q.type != house || q.fallback || OnACliff(w.shape, q) || !FormsKept(plan, q) || plan.wall != null && CityWalls.Crowds(plan.wall, q)) continue;
+            if (q.type != house || q.fallback || OnACliff(w.shape, q) || !FormsKept(plan, q) || !OnTheLine(plan, q) || plan.wall != null && CityWalls.Crowds(plan.wall, q)) continue;
             plan.open.Remove(q);
             plan.plots.Add(q);
             q.use = null;
@@ -463,20 +482,28 @@ public static class CityLayouts
         if (plan.theme.afloat || shape.beds.Count == 0) return;
         float line = CityShore.Line(shape, plan);
         var setDown = new HashSet<CityPlot>();
+        var doors = new HashSet<CityPlot>();
         for (int round = 0; round < SetDownRounds; round++)
         {
-            var off = plan.plots.FindAll(p => !p.type.floating && OnACliff(shape, p));
+            var off = plan.plots.FindAll(p => !p.type.floating && (OnACliff(shape, p) || !doors.Contains(p) && OverItsDoor(shape, plan, p)));
             if (off.Count == 0) break;
             int laid = 0;
             foreach (var p in off)
             {
-                if (!StreetHeight(shape, p, out float y)) continue;
+                float y;
+                if (OverItsDoor(shape, plan, p))
+                {
+                    if (!DoorHeight(shape, plan, p, out y)) continue;
+                    doors.Add(p);
+                }
+                else if (!StreetHeight(shape, p, out y)) continue;
                 shape.beds.SetDown(p.Building, p.front, p.BuildingWidth, p.BuildingDepth, y);
                 setDown.Add(p);
                 laid++;
             }
             if (laid == 0) break;
         }
+        plan.doorsSetDown = doors.Count;
         foreach (var p in setDown)
         {
             if (!plan.plots.Contains(p)) continue;
@@ -497,6 +524,53 @@ public static class CityLayouts
         FrontsBuiltAgain(w, was);
         foreach (var p in plan.plots)
             if (!p.type.floating) p.floor = Mathf.Max(p.floor, line);
+        plan.doorsRaised = 0;
+        if (plan.Rules.doorStep <= 0f) return;
+        foreach (var p in plan.plots)
+        {
+            if (!CityPlans.Home(p)) continue;
+            float floor = line;
+            foreach (var q in p.Points(CityPlans.Cell, true)) floor = Mathf.Max(floor, shape.Height(q));
+            p.floor = floor;
+            if (DoorHeight(shape, plan, p, out float y) && y - p.floor > plan.Rules.doorStep)
+            {
+                p.floor = y;
+                plan.doorsRaised++;
+            }
+        }
+    }
+
+    static bool OverItsDoor(IslandShape shape, CityPlan plan, CityPlot p)
+    {
+        if (plan.Rules.doorStep <= 0f || !CityPlans.Home(p) || !DoorHeight(shape, plan, p, out float y)) return false;
+        float lowest = float.MaxValue, highest = float.MinValue;
+        foreach (var q in p.Points(CityPlans.Cell, true))
+        {
+            float h = shape.Height(q);
+            lowest = Mathf.Min(lowest, h);
+            highest = Mathf.Max(highest, h);
+        }
+        return highest - y > plan.Rules.doorStep && lowest - y <= StreetBeds.Deepest;
+    }
+
+    public static bool DoorHeight(IslandShape shape, CityPlan plan, CityPlot p, out float y)
+    {
+        y = 0f;
+        var face = Face(p);
+        float best = float.MaxValue;
+        foreach (var b in shape.beds.All)
+            for (int k = 0; k < b.Segments; k++)
+            {
+                b.Nearest(k, face, out float off, out float at);
+                if (off < best) { best = off; y = at; }
+            }
+        foreach (var a in plan.areas)
+            if (CitySquares.IsSquare(a) && !float.IsNegativeInfinity(a.top) && (face - a.at).magnitude - a.radius < best)
+            {
+                best = (face - a.at).magnitude - a.radius;
+                y = a.top;
+            }
+        return best <= plan.Rules.buildingLine + StreetBeds.Shoulder;
     }
 
     static void NoFrontWhollyOpen(CityWork w)
@@ -505,7 +579,7 @@ public static class CityLayouts
         var house = plan.theme.Of(BuildingRole.House);
         foreach (var q in plan.open.ToArray())
         {
-            if (q.street == null || q.fallback || !plan.open.Contains(q) || plan.plots.Exists(p => p.street == q.street && p.side == q.side)) continue;
+            if (q.street == null || q.fallback || !plan.open.Contains(q) || !OnTheLine(plan, q) || plan.plots.Exists(p => p.street == q.street && p.side == q.side)) continue;
             bool outside = plan.wall != null && plan.wall.Stands && !plan.wall.Inside(q.at);
             if (!outside && q.type == house && !OnACliff(w.shape, q) && !plan.furniture.Exists(t => Within(q, t.at) || AtItsDoor(q, t.at)) && FormsKept(plan, q))
             {
@@ -535,7 +609,7 @@ public static class CityLayouts
         foreach (var q in plan.open.ToArray())
         {
             if (q.street == null || !lost.Contains((q.street, q.side)) || plan.plots.Exists(p => p.street == q.street && p.side == q.side)) continue;
-            if (q.type != house || q.fallback || OnACliff(w.shape, q) || plan.furniture.Exists(t => Within(q, t.at) || AtItsDoor(q, t.at)) || !FormsKept(plan, q)) continue;
+            if (q.type != house || q.fallback || OnACliff(w.shape, q) || plan.furniture.Exists(t => Within(q, t.at) || AtItsDoor(q, t.at)) || !FormsKept(plan, q) || !OnTheLine(plan, q)) continue;
             plan.open.Remove(q);
             plan.plots.Add(q);
             q.use = null;

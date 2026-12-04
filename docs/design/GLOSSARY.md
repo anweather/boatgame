@@ -316,6 +316,13 @@ and the sailing word follows once in brackets.
   roof's colours), and, for an open one, with an inside. A city's **furniture** is recipes too: what one sits, lies,
   eats, stores, lights and cooks by, and trades from, with where one sits or lies and which way one faces.
 
+**Building line** (a city's)
+: How far a home's front may stand back from the edge of the street or square it fronts, in a city whose plan rules
+  give one (C114, `CityPlanRules.buildingLine`; chalk's 2 m, the user: "narrow corridors between tall buildings"): a
+  home beyond it is taken off and housed again on a plot that fronts its street, and its floor stands within a **door
+  step** (`doorStep`, chalk's 0.5 m) of the street at its door, its ground set down to the street or its floor raised to
+  it, so no grass bank stands between the house and its lane.
+
 **Borrowed recipe**
 : A city building type raised from another type's kit recipe of its own city (C32, `BuildingType.kit`). Ended by C36:
   every type of every theme is raised from a recipe of its own name, different in shape from its city's others
@@ -394,7 +401,9 @@ and the sailing word follows once in brackets.
   `CityArea` of kind `place` with the use `sarsen` ("Towa Stone"), sized by its arms (3 m of radius an arm, at least as
   wide as its roads ask, never as great as the market), a tall rough standing **sarsen** at its middle, read from afar.
   Every street that runs into it, or into the market, ends on its edge and never through it; its frontage is shops and
-  works where the city has them to give. Not a **place** (where only main roads meet, with a well, stalls, a yard or a
+  works where the city has them to give, and since C114 every home left on its edge is made a workshop. Since C114 it
+  is no wider than keeps its ground within 2 m (`squareRise`, down to what its roads ask), and its ground is one level
+  surface at its **top**, stepped half a metre a step (`squareStep`) where it stood farther off. Not a **place** (where only main roads meet, with a well, stalls, a yard or a
   shrine), nor a **small square** (a disc of street surface with no use).
 
 **Street bed** (a city street's)

@@ -726,6 +726,29 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   before); the island's own main street still runs through Towa Stone and the market (C112's question 2); bone's plans byte
   for byte the same. Tests
   `CitySquaresTests` (long). Pictures `docs/design/studies/chalk-city/` (C112).
+- **Squares that read as squares, lanes as corridors (C114, the user after C112's stills; chalk's, by its plan
+  rules, so bone's plans are unchanged to the byte):** `CitySquares.Trade` (after `Front`, and again after the last
+  `Squared`) makes every home still on a square's edge (`Fronting`) the kit's workshop (`edgeTrades`); the homes lost are
+  made up by `CityPlans.Households`, which gives a home up to `mostHouseholds` (2) households until the plan's
+  `housesWanted` are housed (`HouseholdsWanted`, `HouseholdsAHome(homes, wanted, first)`: the tall houses first). A house
+  is `Tall` (`tallFloors` 3) only on a plot at least `tallDepth` (16 m) deep and, with `tallMiddleOnly`, of middle
+  standing, so the high quarter's and shallow plots' flint houses stand two. Every home's front (`CityLayouts.Face`) stands
+  within `buildingLine` (2 m) of a street's or a square's edge (`FrontOff`): after the last `Squared` a home beyond it is
+  housed elsewhere (`OffTheLine`, `plan.offTheLine`), and no open plot off the line is built on again (`OnTheLine` in
+  `HousedAgain`, `HousedElsewhere`, `OffCliffsAtTheEnd`, `FrontsBuiltAgain`, `NoFrontWhollyOpen`). In `OnTheBeds` a home
+  whose ground stands more than `doorStep` (0.5 m) over the street at its door (`DoorHeight`: the nearest bed or levelled
+  square) is set down to it on a plot bed (`OverItsDoor`, `plan.doorsSetDown`), and one whose street stands more than that
+  over its floor has its floor raised to it (`plan.doorsRaised`; play carries it down to the ground). A square is laid no
+  wider than keeps its ground within `squareRise` (2 m) (`CitySquares.Fitted`, `Spread`, down to its roads' ask), and
+  `StreetBeds.Lay` levels it at its `top` (`CitySquares.Level`, the middle of its ground's heights; `StreetBeds.Level`,
+  `Stepped`): over its disc the ground within `squareRise` of the top is cut or filled to it and the rest stepped
+  `squareStep` (0.5 m) a step, banked beyond its edge at `Bank`, no street's bank nor plot bed cutting into it; `Meet`
+  brings a street's end on its edge to its top as to another street's. Tonos: 239 households in 220 homes (19 of two),
+  82 flint houses of two floors and 79 of three, 59 lean-to cottages; all 18 plots on its squares' edges workshops (20 in
+  all); every home's front 0.5 to 1.7 m off its street, its floor -0.28 to 0.50 m off it at its door (27 housed again
+  off the line, 127 set down, 36 raised); 8 of its 20 squares level whole, the rest stepped; the island's own main street
+  still cuts its own way through Towa Stone and Pegok Stone (C115). Tests `CityCorridorsTests` (long). Pictures
+  `docs/design/studies/chalk-city/` (C114).
 - **Streets level across, set into the hill (C85, the user at Mawas: "the roads don't lay out sideways on the hills ...
   the road should run on flat ground when they're running horizontally"; "the hills kinda cut through the grass"):**
   `StreetBeds.Lay`, last in `CityLayouts.Lay` (taken off first by `StreetBeds.Undo`, which gives the heights and steps

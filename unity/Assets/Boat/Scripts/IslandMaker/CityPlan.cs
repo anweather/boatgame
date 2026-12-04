@@ -156,7 +156,7 @@ public sealed class CityPlan
     public readonly List<string> gave = new(), absent = new();
     public readonly List<CityEdge> waterfront = new();
     public readonly List<List<Vector2>> movedLines = new();
-    public int squares, squaresCut, spurs, unforked, nearestSpurs, offTheWall, suburbs, offTheStreets, knits, rungs, lateRungs, raisedDoors, doorQuays, setDown, offTheBeds;
+    public int squares, squaresCut, spurs, unforked, nearestSpurs, offTheWall, suburbs, offTheStreets, knits, rungs, lateRungs, raisedDoors, doorQuays, setDown, offTheBeds, offTheLine, doorsSetDown, doorsRaised, levelled;
     public float dropped, reach = float.NegativeInfinity, moved;
 
     public CityPlanRules Rules => theme.Rules;
@@ -238,13 +238,16 @@ public static class CityPlans
 
     public static bool Home(CityPlot p) => p.type.role == BuildingRole.House || p.type.role == BuildingRole.PoorHouse;
 
-    public static int[] HouseholdsAHome(List<CityPlot> homes)
+    public static int[] HouseholdsAHome(List<CityPlot> homes) => HouseholdsAHome(homes, 0, null);
+
+    public static int[] HouseholdsAHome(List<CityPlot> homes, int wanted, System.Func<CityPlot, bool> first)
     {
-        int n = homes.Count, all = System.Math.Max(n, LeastHouseholds);
+        int n = homes.Count, all = System.Math.Max(System.Math.Max(n, LeastHouseholds), wanted);
         var order = new List<int>();
         for (int k = 0; k < n; k++) order.Add(k);
         order.Sort((a, b) =>
         {
+            if (first != null && first(homes[a]) != first(homes[b])) return first(homes[a]) ? -1 : 1;
             int c = (homes[b].BuildingWidth * homes[b].BuildingDepth).CompareTo(homes[a].BuildingWidth * homes[a].BuildingDepth);
             return c != 0 ? c : a.CompareTo(b);
         });
@@ -257,12 +260,17 @@ public static class CityPlans
 
     public static bool Holds(CityPlot p) => p.width + 0.01f >= p.type.width && p.depth + 0.01f >= p.type.depth;
 
-    public static int StoreysOf(CityPlan plan, CityPlot p) => plan.theme != null && plan.Rules.tallFloors > 0 && p.type.role == BuildingRole.House && Holds(p) ? System.Math.Max(plan.Rules.tallFloors, StoreysOf(p)) : StoreysOf(p);
+    public static bool Tall(CityPlan plan, CityPlot p) => plan.theme != null && plan.Rules.tallFloors > 0 && p.type.role == BuildingRole.House && Holds(p) && p.depth + 0.01f >= plan.Rules.tallDepth && (!plan.Rules.tallMiddleOnly || p.standing == Standing.Middle);
+
+    public static int StoreysOf(CityPlan plan, CityPlot p) => Tall(plan, p) ? System.Math.Max(plan.Rules.tallFloors, StoreysOf(p)) : StoreysOf(p);
+
+    public static int HouseholdsWanted(CityPlan plan, int homes) => plan.theme != null && plan.Rules.mostHouseholds > 1 ? System.Math.Min(plan.housesWanted, homes * plan.Rules.mostHouseholds) : 0;
 
     public static int Households(CityPlan plan, int seed)
     {
         var homes = plan.plots.FindAll(Home);
-        var count = HouseholdsAHome(homes);
+        int wanted = HouseholdsWanted(plan, homes.Count);
+        var count = wanted > 0 ? HouseholdsAHome(homes, wanted, p => Tall(plan, p)) : HouseholdsAHome(homes);
         int household = 0, people = 0;
         for (int k = 0; k < homes.Count; k++)
         {

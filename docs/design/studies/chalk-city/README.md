@@ -256,6 +256,51 @@ Pictures (`dotnet run --project core/Islands -c Release -- above 6:chalk --png d
 | `chalk-seed6-c112-before-at76_-30.png` | `chalk-seed6-c112-after-at76_-30.png` | Towa Stone, where Kerul Street, Haril Street and Logopas Street crossed and joined |
 | `chalk-seed6-c112-before-at113_101.png` | `chalk-seed6-c112-after-at113_101.png` | Pewalith Stone, C97's Pewalith Well |
 
+## Squares that read as squares, lanes as corridors (C114)
+
+The user (2026-12-04), on C112's stills: the squares hardly read as squares, Towa's and Pewalith's paving patchy on the
+slope with grass through it, and the three-floor houses standing back behind grass banks instead of fronting the lane
+("narrow corridors between tall buildings"). Built as chalk's plan rules (`CityPlanRules`: `edgeTrades`,
+`mostHouseholds` 2, `tallDepth` 16 m with `tallMiddleOnly`, `buildingLine` 2 m, `doorStep` 0.5 m, `squareRise` 2 m,
+`squareStep` 0.5 m), never a check of the city's kind; every other kind's rules ask for none, so bone's plans are
+unchanged to the byte (`city 13 bone`, `city 15 bone`, `city 1 bone`, the cost line aside).
+
+- **Square-edge shops:** every home still on a square's edge after C112's trades is made the kit's workshop: all 18 plots
+  on Tonos's squares' edges are workshops (7 before), 20 workshops in all (9 before), and every workplace has its workers.
+- **Households:** the homes lost are made up by two households to a home, the three-floor houses first: 239 households
+  of 239 wanted in 220 homes, 19 of them holding two (240 homes of one before); 370 people (373).
+- **The floor mix:** a flint house stands three floors only on a plot at least 16 m deep and of middle standing: 79
+  of three floors and 82 of two (56 on a shallow plot, 37 in the high quarter); the poor's 59 lean-to cottages one
+  (180 of three before).
+- **Fronting the lane:** every home's front stands 0.5 to 1.7 m off the edge of its street or square (the building
+  line 2 m; before, 22 stood 3.5 to 9.5 m back, most on a lane the plan had since taken away), its floor -0.28 to 0.50 m
+  off the street at its door (before, 133 of 240 more than 0.5 m off it, from 3.7 m under to 5.7 m over): 27 houses
+  housed again on the line, 127 set down to their street on a plot bed, 36 raised to it (play carries a floor down to
+  the ground). The lanes stay 2.4 m.
+- **Levelled squares:** a square is no wider than keeps its ground within 2 m (Tari Stone 12 to 8 m, Sano 18 to 16 m and
+  others; down to what its roads ask, so Towa and Pewalith stay 24 m), and its ground is one level surface at its top,
+  stepped 0.5 m a step where it stood farther off, no street's bank or plot bed cutting into it, and the streets ending
+  on it brought to its top within 3 m: 8 of the 20 squares level whole, every other square level over 21% (Famegol Stone,
+  Towa Stone) to 98% (Sulith Stone) of its ground and stepped over the rest. **Not yet:** the island's main street from the landing still
+  cuts its own way through Towa Stone and Pegok Stone (C115).
+
+- **Checked (a 4-core cloud machine with .NET 8, no Unity):** bone's plans byte for byte; the island maker's whole long
+  set; the core's whole plain set and the tools' tests; the lint (the report on the branch's last commit gives the
+  numbers).
+- **What else moved:** settling Tonos with its island takes about 11.8 s here (11.5 s on `develop`). Wogor Street's terrace stair
+  now lands on Tomen Stone's stepped edge (the `above` tool counts it a 1.5 m gap).
+
+Pictures (`dotnet run --project core/Islands -c Release -- above 6:chalk --png docs/design/studies/chalk-city <tag> --at 0,0
+--at 76,-30 --at 113,101`, before from `origin/develop`, after from this branch; 120 m across, houses brown, the squares
+pale blue, the sarsens magenta dots). They show the plan from above: the squares' new levels and the houses' fronts
+at their street's height show only at street height, in the Mac's stills.
+
+| Before | After | What it shows |
+|---|---|---|
+| `chalk-seed6-c114-before-at0_0.png` | `chalk-seed6-c114-after-at0_0.png` | the market and the squares by it |
+| `chalk-seed6-c114-before-at76_-30.png` | `chalk-seed6-c114-after-at76_-30.png` | Towa Stone and Pegok Stone, the island's main street through them |
+| `chalk-seed6-c114-before-at113_101.png` | `chalk-seed6-c114-after-at113_101.png` | Pewalith Stone, Tari Stone (narrower) and Tomen Stone |
+
 ## Decisions made
 
 - **Tonos is the working chalk city**, as Mawas was bone's. The game's world stays as it is (question 1).
