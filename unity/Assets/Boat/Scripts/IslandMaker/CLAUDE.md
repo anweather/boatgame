@@ -380,7 +380,8 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
 - **The plan's rules and the one list of buildings (C104; the study `docs/design/studies/city-kind/`, round 3):**
   `CityPlanRules.All`, one a `CityLayout` (`Of(layout)`, a theme's `Rules`, a plan's and a `CityWork`'s `Rules`): the
   streets' half widths by rank (`majorHalf`, `minorHalf`, `laneHalf`: 4, 3 and 1.5 for every shape, as C94 ruled), the
-  places (`wellShrine`, `gateYards`, `innFire`), the `wall`, the `terrace` and the roles it `lays`; before, constants in
+  places (`wellShrine`, `gateYards`, `innFire`), the `wall`, the `terrace` (the chalk city's 10 m, C107, the user's "taller
+  terraces": 4.35 m on Tonos before, a twentieth of the peak, where a plan names none) and the roles it `lays`; before, constants in
   `CityLayouts` and fields of the theme. A town's theme takes `ForTown` (the widths and terrace, no places or wall, as
   before). Held by its own catalog so the island cache keeps them by place, never copied (`IslandsKeptTests`); a plan
   stores no rules of its own. A theme's `buildings` are its kit's laid needs in the kit's order (`CityThemes.Built` over
@@ -399,6 +400,18 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   (as before); the plan's other streets are `laid`, at the heights of their graded line. Every plot fronts a street
   (within 10 m), lies within 260 m of a major road and 600 m of the market; no dead end is over 120 m but by design (a
   rib, a girth, a gallery or a boardwalk ending at the water or the cliff).
+- **Tonos on 10 m terraces (C107, the user: "taller terraces"):** chalk's plan rules cut its ground in 10 m terraces,
+  their banks cliffs the plan crosses by stairs; Tonos houses 239 homes of 239 (190 at 4.35 m). With them: the chalk cross
+  street leaves the market at least `CrossOffGreat` (60 degrees) off the road to the great building where one of its
+  bearings allows (`Chalk`; at 30 degrees the two ran side by side and forked); a workshop with none beside it takes the
+  plot of the house next to it for its row mate, the house laid again on an open plot (`RowOnAHouse`, only where no two
+  workshops stand in a row); a street is cut back at a terrace's edge only where its end falls (`AtTheTerraceEdge`: a
+  steep climb at a lane's end made a stair whose head was below its foot); and after the road joins and the wall, a plot
+  left with no street (`CityJoins.Mend` cut it back) gets a footpath from its front square onto a street within
+  `FrontingMost` (20 m) or onto a street's end along it, near no other street (`Fronting`, `FrontingTries`), else a home is
+  laid again on an open plot and another building moves to a street within `MoveMost` (`Moved`); a building other than a
+  home on the wall's line moves inside or outside it (on the wall's list) or is left out and said why (Fapa's windmill,
+  seed 15). The bone cities lay as before (`city 13 bone`, `city 1 bone`, `city 15 bone`).
 - **The slip is served last (C94):** `Ensure` gives the works it must keep a major road in the order they were laid but
   the shipyard last, so works no road can reach (Rik's bone store and drying racks beside its slip) give their ground
   first and the slip's spur then finds a way through it (`Served`); at 8 m major roads Rik's spine slip was otherwise let
@@ -862,7 +875,8 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   before it and the cliff is `RockMost` (8 m) or less, the last one to the water as C55's; the way keeps C55's other
   stops (the built ground, the waterfront and `WaterfrontClear`, a stream, a lake, another run). Its coastal tower
   stands at the water as C55's, `terraces` the cliffs it stepped down. Only Tonos (chalk, seed 6) of the 24 has such an
-  end: carried 27 m down 2 terraces. Study `docs/design/studies/K37/`.
+  end: carried 27 m down 2 terraces. Study `docs/design/studies/K37/`. Since chalk's 10 m terraces (C107) Tonos's ends no
+  longer step down; Sagorith (chalk, seed 5) carries one down 2 terraces and is the test's example.
 - **Homes by the yard (K39, the owner: "shipwrights' houses by the slips"):** `CityLayouts.YardRow`, after the house rounds in `Houses`:
   up to `YardHomes` (12) house plots along the streets within `YardRowReach` (60 m) of the yard's middle, `YardRowAlong`
   (50 m) either way of the point nearest it (`CityWork.FrontAlong`'s and `HouseForms.FrontAlong`'s `to`), marked
