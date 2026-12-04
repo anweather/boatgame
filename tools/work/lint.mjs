@@ -13,6 +13,7 @@ import { sealedFindings, cutFindings } from './rules/assemblies.mjs';
 import { folderFindings } from './rules/modulefolders.mjs';
 import { handedFindings } from './rules/handed.mjs';
 import { cityIdFindings, byTypeFindings, knownText as cityIdsKnownText, CatalogFile, KnownFile as cityIdsKnownFile, Fails as cityIdsFail } from './rules/cityids.mjs';
+import { referenceRule, knownText as referencesKnownText, KnownFile as referencesKnownFile } from './rules/references.mjs';
 import { materialRule, knownText as materialsKnownText, KnownFile as materialsKnownFile } from './rules/materials.mjs';
 import { check as chemistryFindings, piece as chemistryPiece } from '../make/chemistry.mjs';
 import { developBranch, developTip, retiredBranches } from '../lib/branches.mjs';
@@ -54,6 +55,10 @@ Rules:
                kit's shader found by name, a material made from the kit's or Lit, a colour written to a material or a static
                colour named for a substance; a warning while tools/work/materials-known.txt lists its file at that count or
                more, an error for a file not listed or a count grown; --materials-known writes that list afresh (the curator's)
+  reference    an assembly reference nothing in the module uses (tools/work/rules/references.mjs, M01): an .asmdef under
+               unity/Assets/Boat/ referencing another of ours whose types no file of the assembly names; an error unless
+               tools/work/references-known.txt lists it, a list that may only shrink (a listed one gone is a note);
+               --references-known writes that list afresh (the curator's)
   module       a reference from one module to another that tools/work/modules.txt does not allow (R01, D22) and that is not
                among the old ones in tools/work/modules-known.txt, or an old one used more times than its line there holds (R20):
                an error wherever it is; one used fewer times is a note; the old ones' count is printed
@@ -295,6 +300,15 @@ function main() {
   const cut = cutFindings(new Map([...texts].filter(([p]) => /^unity\/Assets\/Boat\/(Scripts|Editor)\//.test(p))), asmdefs, readFileSync(join(root, 'tools', 'work', 'modules.txt'), 'utf8'));
   errors.push(...cut.errors);
   console.log(`the cut assemblies (tools/work/modules.txt's rows with an .asmdef, R17): ${cut.cut.length} (${cut.cut.join(', ')}), ${cut.errors.length} not as their rows say`);
+  const defs = new Map();
+  for (const p of (staged ? git('ls-files') : git('ls-files', '--cached', '--others', '--exclude-standard')).split('\n').filter((x) => x.startsWith('unity/Assets/Boat/') && /\.asm(def|ref)$/.test(x))) {
+    try { defs.set(p, staged ? git('show', ':' + p) : readFileSync(join(root, p), 'utf8')); } catch { }
+  }
+  const refs = referenceRule(new Map([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/'))), defs, readFileSync(join(root, referencesKnownFile), 'utf8'));
+  if (args.includes('--references-known')) writeFileSync(join(root, referencesKnownFile), referencesKnownText(refs.unused));
+  else errors.push(...refs.errors);
+  for (const g of refs.gone) console.log(`note: an unused assembly reference listed in ${referencesKnownFile} and gone from the code (its row comes out): ${g}`);
+  console.log(`assembly references nothing in the module uses (tools/work/rules/references.mjs, M01): ${refs.unused.length} of ${refs.read} read (${refs.known} listed in ${referencesKnownFile}), ${refs.errors.length} new`);
   const everyPath = (staged ? git('ls-files') : git('ls-files', '--cached', '--others', '--exclude-standard')).split('\n').filter(Boolean);
   const testsText = staged ? git('show', ':core/Tests.props') : readFileSync(join(root, 'core', 'Tests.props'), 'utf8');
   const folders = folderFindings({ paths: everyPath, texts, mapText: readFileSync(join(root, 'tools', 'work', 'modules.txt'), 'utf8'), testsText, cut: cut.cut });

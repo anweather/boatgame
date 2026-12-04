@@ -8,11 +8,14 @@ burnt, zapped: round 5), nor the patches' burn numbers (`PatchMaterial`).
 
 ## As a module (R25)
 
-- **Is:** `Boat.Materials` (M01), above `Boat.World` and below every module that draws a substance (the look, the land,
-  life, the boats, the meteor, the city, the player, the sound, the network, the menu: their rows in `tools/work/modules.txt`
-  list `materials`, and each `.asmdef` that references the land, the look or the boats references it).
+- **Is:** `Boat.Materials` (M01), a leaf (the user, 2026-12-03: "make sure the material library doesn't create a
+  spiderweb of coupling"): it references no assembly of ours, and only an assembly that names a library type references it,
+  today the look, the land, the boats, the meteor, the player, the scene's parts (`Boat.Parts`), the land's tests and its own
+  (8 of the 24 M01 first gave it). Their module rows in `tools/work/modules.txt` list `materials`, no other. A module never
+  reaches another through the library. The lint's `reference` rule (`tools/work/rules/references.mjs`) fails a reference to it,
+  or to any of ours, that nothing in the assembly uses.
 - **Faces:** `Swatches.Of(substance, kind, form, variant)`, `KitPalette.SwatchOf(look)`, `SubstanceFamily.Of(substance)`,
-  `SubstanceKind`'s kinds. **May reference:** `Boat.World` (and the patches, later). No DI framework, no shared "Common".
+  `SubstanceKind`'s kinds. **May reference:** `Boat.World` by its row (it uses none of it yet, so its `.asmdef` names none); the patches only when a round needs them. No DI framework, no shared "Common".
 - **Shaders:** none yet (round 2 brings the kit's). **Tests:** `Tests/SwatchTests.cs`, run by the core
   (`core/Tests.Materials/`, its row in `core/Tests.props`) and by the Editor (`Boat.Materials.Tests`). **Scene part:**
   none (the kit's is the land's `BuildingKitPart`, which reads each look's colour and gloss from here).
