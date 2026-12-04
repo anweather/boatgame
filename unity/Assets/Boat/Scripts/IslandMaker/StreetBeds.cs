@@ -347,7 +347,7 @@ public sealed class StreetBeds
         if (rest > PastTheFoot) return;
         int cut = foot;
         while (cut >= 1 && Steep(pts, cut)) cut--;
-        if (cut < 1) return;
+        if (cut < 1 || pts[cut].y <= pts[foot].y) return;
         float length = 0f;
         for (int j = 1; j <= cut; j++) length += new Vector2(pts[j].x - pts[j - 1].x, pts[j].z - pts[j - 1].z).magnitude;
         if (plan.waterfront.Exists(e => e.street == s && e.from < length - 1e-3f && e.to > length + 1e-3f)) return;
