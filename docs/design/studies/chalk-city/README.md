@@ -208,6 +208,10 @@ cost line aside).
 - **Homes:** 240 of 239 wanted (180 flint houses, 60 lean-to cottages; 239 before): the squares took houses, the houses were laid
   again on the open plots and round the squares reserved before the houses were laid.
 
+- **Checked (on 8453768, a 4-core cloud machine with .NET 8, no Unity):** `city 13 bone`, `city 15 bone` and `city 1
+  bone` the same to the byte but the cost line; the island maker's whole long set 227 passed, 2 skipped, 0 failed
+  (`develop` before: 220, 2, 0; seven new tests in `CitySquaresTests`); the core's whole plain set (`check/picked.mjs
+  origin/develop --all --run`, 29 projects) and the tools' tests passed (335, 22 skipped, 0 failed); the lint, no errors.
 - **What else moved:** laying Tonos's plan takes about 9.6 s of processor time (5.5 s before). The other chalk samples
   house fewer (Sagorith 195 to 188, Sus 246 to 228, Lor 122 to 115, all short before too); Fapa (seed 15) has no
   houses outside its bank now, so Wolo (seed 2, 31 outside) is the wall tests' chalk sample of them. Two faults the
