@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A city's squares where its streets meet (C112, the user on Tonos's market: the roads all collide in the middle, "pretty terrible"; lay it as European city maps do): for a city whose plan rules ask for them (CityPlanRules.squareArms, squareRank, squareArm), wherever that many arms of streets of that rank or above meet off the market a square opens (a place of use Sarsen, sized by its arms, never as great as the market), with a standing sarsen at its middle (and, C115, where a cut leaves two streets crossing outside every square, a square at the crossing: Crossed); every street that runs into a square or the market ends on its edge, never through it, the island's own main street from the landing too, its way in the island's ground kept whole and raised with its pieces, and to the shore's line within a square (Raised, C115), and a small square a square covers whole (C119; its middle before), or that stands on no street once the cuts are done, is taken up (Covered) (Cut: two pieces of one street that would lie on one another kept as the longer, Apart, but the island's own way's, whose switchbacks lie by one another as they are), the square joining them as the market does and fronting the plots on its edge (Fronts); and the plots round its edge are its shops and works, a house there trading plots with a shop or works farther off (Front) and, where the plan rules say (edgeTrades, C114), every home still on its edge made the kit's workshop (Trade); a square is no wider than keeps its ground within the rules' squareRise (Fitted, down to what its roads ask) and its ground is levelled at one height, its top (Level: the middle of the most of its ground that lies within squareRise of one height; StreetBeds.Level); and (C119, the user after C115's stills: three squares ran together into one torn paved field at the landing) squares are whole (Square): one that would overlap another is merged into it, one disc holding both meetings with one sarsen and one ring of shops, or where that would be too great laid beside it; one whose ground at its meeting is not flat is moved, its meeting kept inside it, to the flat ground nearest it on the terrace most of its streets reach (ArmsLevel, Disc); and the landing's harbour square, the first laid within CityPlaces.QuayWithin of the quay, holds the quay on its edge so the quay opens straight into it (no merge that would lose the quay to a building's room, Opens).
+// A city's squares where its streets meet (C112, the user on Tonos's market: the roads all collide in the middle, "pretty terrible"; lay it as European city maps do): for a city whose plan rules ask for them (CityPlanRules.squareArms, squareRank, squareArm), wherever that many arms of streets of that rank or above meet off the market a square opens (a place of use Sarsen, sized by its arms, never as great as the market), with a standing sarsen at its middle (and, C115, where a cut leaves two streets crossing outside every square, a square at the crossing: Crossed); every street that runs into a square or the market ends on its edge, never through it, the island's own main street from the landing too, its way in the island's ground kept whole and raised with its pieces, and to the shore's line within a square (Raised, C115), and a small square a square covers whole (C119; its middle before), or that stands on no street once the cuts are done, is taken up (Covered) (Cut: two pieces of one street that would lie on one another kept as the longer, Apart, but the island's own way's, whose switchbacks lie by one another as they are), the square joining them as the market does and fronting the plots on its edge (Fronts); and the plots round its edge are its shops and works, a house there trading plots with a shop or works farther off (Front) and, where the plan rules say (edgeTrades, C114), every home still on its edge made the kit's workshop (Trade); a square is no wider than keeps its ground within the rules' squareRise (Fitted, down to what its roads ask) and its ground is levelled at one height, its top (Level: the middle of the most of its ground that lies within squareRise of one height; StreetBeds.Level); and (C119, the user after C115's stills: three squares ran together into one torn paved field at the landing) squares are whole (Square): one that would overlap another is merged into it, one disc holding both meetings with one sarsen and one ring of shops, or where that would be too great laid beside it; one whose ground at its meeting is not flat is moved, its meeting kept inside it, to the flat ground nearest it on the terrace most of its streets reach (ArmsLevel, Disc); and the landing's harbour square, the first laid within CityPlaces.QuayWithin of the quay (where no meeting lays one, one at the street nearest the quay, AtTheQuay), holds the quay on its edge so the quay opens straight into it (no merge that would lose the quay to a building's room, Opens).
 public static class CitySquares
 {
     public const string Stone = "sarsen", CornerSign = "street corner";
@@ -197,7 +197,26 @@ public static class CitySquares
             }
             if (Square(w, m, at, name, meetings, rim) != null) laid++;
         }
+        if (w.harbour == null && AtTheQuay(w, meetings) != null) laid++;
         return laid;
+    }
+
+    static CityArea AtTheQuay(CityWork w, List<CityPlaces.Meeting> meetings)
+    {
+        var plan = w.plan;
+        var near = plan.streets.FindAll(s => s.kind != CityStreetKind.Bridge && s.way.points.Count >= 2 && s.way.Nearest(plan.quay, out _) <= CityPlaces.QuayWithin);
+        if (near.Count == 0) return null;
+        near.Sort((a, b) => a.way.Nearest(plan.quay, out _).CompareTo(b.way.Nearest(plan.quay, out _)));
+        var at = plan.quay;
+        float least = float.MaxValue;
+        foreach (var p in CityStreetSurface.Line(near[0]))
+            if ((p - plan.quay).magnitude < least && (p - plan.market).magnitude > plan.marketRadius + Most(plan))
+            {
+                least = (p - plan.quay).magnitude;
+                at = p;
+            }
+        if (least > CityPlaces.QuayWithin || At(plan, at) != null) return null;
+        return Square(w, CityPlaces.MeetingAt(near, at), at, null, meetings);
     }
 
     public static CityArea Square(CityWork w, CityPlaces.Meeting m, Vector2 at, string name, List<CityPlaces.Meeting> meetings = null, List<Vector2> rim = null)
