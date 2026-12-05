@@ -14,7 +14,25 @@ public class ViewTaker : MonoBehaviour
 
     const string TheViews = "the views";
 
-    public const int Width = 1280, Height = 720;
+    public const int ShownWidth = 1280, ShownHeight = 720;
+    public const string SavedFlag = "-views-saved";
+
+    public static int Width { get; private set; } = ShownWidth;
+    public static int Height { get; private set; } = ShownHeight;
+
+    public static void SaveAs(int width, int height)
+    {
+        Width = width;
+        Height = height;
+    }
+
+    public static void SaveAs(string[] args)
+    {
+        int k = System.Array.IndexOf(args, SavedFlag);
+        var size = k >= 0 && k + 1 < args.Length ? args[k + 1].Split('x') : null;
+        if (size != null && size.Length == 2 && int.TryParse(size[0], NumberStyles.Integer, Inv, out int w) && int.TryParse(size[1], NumberStyles.Integer, Inv, out int h)) SaveAs(w, h);
+        else SaveAs(ShownWidth, ShownHeight);
+    }
     public const double Clock = 2400.0;
     public const float SettleSeconds = 3f;
     public const int SettleFrames = 90;
@@ -35,6 +53,7 @@ public class ViewTaker : MonoBehaviour
     {
         Finished = false;
         Said = "";
+        SaveAs(System.Environment.GetCommandLineArgs());
         var go = new GameObject("View taker");
         var t = go.AddComponent<ViewTaker>();
         t.file = file;
@@ -404,6 +423,16 @@ public class ViewTaker : MonoBehaviour
                     var a2 = c2 + away * N(n, 0);
                     w.eye = new Vector3(a2.x, sea + N(n, 1), a2.y);
                     w.island = new Vector3(c2.x, 0f, c2.y);
+                    break;
+                }
+            case "valley":
+                {
+                    var isle = IslandPlan.Valley(seed);
+                    if (isle == null) { why = "no valley isle handed in"; return false; }
+                    var at = isle.centre + new Vector2(N(n, 0), N(n, 1));
+                    w.eye = new Vector3(at.x, 0f, at.y);
+                    w.eye.y = Ground(isle, w.eye, sea) + N(n, 2);
+                    w.island = new Vector3(isle.centre.x, 0f, isle.centre.y);
                     break;
                 }
             case "xyz":

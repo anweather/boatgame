@@ -39,7 +39,7 @@ public class MadeIslandsBackgroundTests
         IslandPlan.Near(1, city, 3000f, near);
         var all = new List<IslandPlan>();
         IslandPlan.Near(1, city + new Vector2(30000f, 0f), 40000f, all);
-        var handMade = new[] { IslandPlan.Home(1).seed, IslandPlan.Wreck(1).seed, IslandPlan.Forest(1).seed };
+        var handMade = new[] { IslandPlan.Home(1).seed, IslandPlan.Wreck(1).seed, IslandPlan.Forest(1).seed, IslandPlan.Valley(1)?.seed ?? IslandPlan.Home(1).seed };
         var sourced = all.FindAll(p => System.Array.IndexOf(handMade, p.seed) < 0);
         int standIns = sourced.FindAll(p => p.outline).Count;
         var first = near.Find(p => (p.centre - city).magnitude < 1f);

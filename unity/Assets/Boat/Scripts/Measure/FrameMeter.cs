@@ -456,6 +456,7 @@ public class FrameMeter : MonoBehaviour
         views.AddRange(asked);
         views.AddRange(BenchViews.AskedSails(args));
         views.AddRange(BenchViews.AskedCities(args));
+        views.AddRange(BenchViews.AskedIsles(args));
         string shots = Text("-bench-shots");
         if (shots != null) Directory.CreateDirectory(shots);
         bool skylined = System.Array.IndexOf(args, CitiesInWorld.SkylineOffFlag) < 0;

@@ -113,4 +113,18 @@ public class ValleyIsleTests
         Assert.That(valley.made.GroundAt(shore - shore.normalized * 2f), Is.EqualTo(MadeLook.Beach), "beach 2 m in from the shore");
         Assert.That(Mathf.Abs(Mathf.DeltaAngle(Bearing(IslandPlan.ValleyCentre, World.HomeCentre), IslandPlan.ValleyLanding)), Is.LessThan(1f), "the landing faces home");
     }
+    [Test]
+    public void ThePlaysLandingIsTheBeachTheCheckFindsAtItsBearing()
+    {
+        var valley = WithTheValley().Valley(1);
+        Func<Vector2, float> height = p => valley.Height(valley.centre + p);
+        Func<Vector2, IslandGround> under = p => MadeGround.GroundOf(valley.made.GroundAt(p));
+        IslandCheck.Landable(height, under, IslandShape.Compass(IslandPlan.ValleyLanding), valley.half - 6f, out var shore);
+        var played = IslandPlan.ValleyShore(valley);
+        TestContext.Out?.WriteLine($"SHORE in play at ({played.x:0}, {played.y:0}), the check's at ({valley.centre.x + shore.x:0}, {valley.centre.y + shore.y:0})");
+        Assert.That((played - (valley.centre + shore)).magnitude, Is.LessThanOrEqualTo(IslandCheck.MarchStep + IslandPlan.ValleyShoreStep), "the same shore");
+        Assert.That(valley.Height(played), Is.GreaterThan(0f), "on land");
+        Assert.That(valley.Height(played + IslandPlan.Compass(IslandPlan.ValleyLanding) * 2f), Is.LessThanOrEqualTo(0f), "the sea just off it");
+        Assert.That(valley.made.GroundAt(played - valley.centre - IslandPlan.Compass(IslandPlan.ValleyLanding) * 2f), Is.EqualTo(MadeLook.Beach), "beach 2 m in");
+    }
 }

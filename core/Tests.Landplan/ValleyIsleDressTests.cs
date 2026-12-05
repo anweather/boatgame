@@ -81,4 +81,22 @@ public class ValleyIsleDressTests
         Assert.That(a.nature.of, Is.SameAs(Natures.Of(a.biome.id)));
         Assert.That(a.nature.plants, Is.Not.Empty);
     }
+    [Test]
+    public void HandedInTheWorldHandsOutTheDressedIsleWithItsFivePlaces()
+    {
+        var world = new IslandWorld();
+        Assert.That(world.Valley(1), Is.Null, "no isle before its ground is handed in");
+        var handed = ValleyIsleDress.HandIn(world, IsleFileGroundTests.Folder());
+        var valley = world.Valley(1);
+        Assert.That(valley, Is.Not.Null, "the isle once handed in");
+        Assert.That(valley.made, Is.SameAs(world.ValleyGround));
+        Assert.That(handed.places.Select(p => (p.Id, p.at)), Is.EqualTo(Dress().places.Select(p => (p.Id, p.at))), "its five places as dressed");
+        Assert.That(handed.places.Count(p => p.site != null && p.site.tier == SiteTier.Major), Is.EqualTo(ValleyIsleDress.Circles.Length), "a major site in each circle");
+        var ground = Dress().Ground;
+        foreach (var at in new[] { new Vector2(-900f, 0f), new Vector2(0f, 0f), new Vector2(385f, -380f), new Vector2(-729f, -498f) })
+        {
+            Assert.That(valley.made.LookAt(at), Is.EqualTo(ground.LookAt(at)), $"the dressed look at {at}");
+            Assert.That(valley.Height(valley.centre + at), Is.EqualTo(IslandPlan.MakeValley(1, ground).Height(valley.centre + at)), $"the height at {at}");
+        }
+    }
 }
