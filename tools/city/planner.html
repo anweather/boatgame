@@ -1,0 +1,1419 @@
+<!doctype html>
+<!-- The paper map (C132): a great city's island from its export (tools/city/plan-export.mjs) with relief, contours and the slope by the game's rules, where a layout of streets, squares, districts, edges, landmarks and gates is drawn, checked and saved as layout.json. One file, no build; works opened locally, on a web server or as a claude.ai artifact. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>City Paper Map</title>
+<meta name="description" content="A great city's island seen from above: draw and check its streets, squares, districts, edges, landmarks and gates by the game's own slope and stair rules (C132).">
+<style>
+:root {
+  --bg: #f4f1ea; --panel: #fbf9f4; --ink: #24211c; --muted: #6b645a; --line: #d8d1c4; --accent: #2f6f8f; --accent-ink: #ffffff;
+  --flag: #c0392b; --ok: #2e7d4f; --warn: #b7791f; --chip: #ece6da; --chip-on: #2f6f8f; --map: #dcd6ca;
+  --main: #fff4d6; --main-edge: #5a4a2a; --street: #f3ead6; --street-edge: #7a6a4a; --lane: #e6dcc6; --lane-edge: #8f7f5f;
+  --select: #e0337a; --square: #f7efdd; --square-edge: #6b5a3a;
+}
+:root[data-theme="dark"] {
+  --bg: #16181b; --panel: #1e2125; --ink: #ece8e1; --muted: #a39d93; --line: #353a40; --accent: #6fb3d2; --accent-ink: #0d1114;
+  --flag: #ff6b5b; --ok: #5cc98a; --warn: #e6b04f; --chip: #2a2e34; --chip-on: #6fb3d2; --map: #0f1113;
+  --select: #ff5ea0;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #16181b; --panel: #1e2125; --ink: #ece8e1; --muted: #a39d93; --line: #353a40; --accent: #6fb3d2; --accent-ink: #0d1114;
+    --flag: #ff6b5b; --ok: #5cc98a; --warn: #e6b04f; --chip: #2a2e34; --chip-on: #6fb3d2; --map: #0f1113;
+    --select: #ff5ea0;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--ink); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; display: flex; flex-direction: column; }
+header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 16px; border-bottom: 1px solid var(--line); background: var(--panel); }
+header h1 { font-size: 16px; margin: 0 12px 0 0; font-weight: 650; }
+header .where { color: var(--muted); margin-right: auto; }
+button, select, input, textarea { font: inherit; color: inherit; }
+button { background: var(--chip); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; cursor: pointer; min-height: 32px; }
+button:hover { border-color: var(--accent); }
+button.on { background: var(--chip-on); color: var(--accent-ink); border-color: var(--chip-on); }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+button:disabled { opacity: .45; cursor: default; }
+select, input[type=text], input[type=number], textarea { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; min-height: 30px; }
+textarea { width: 100%; min-height: 60px; resize: vertical; }
+main { flex: 1; display: grid; grid-template-columns: 1fr 360px; min-height: 0; }
+#mapwrap { position: relative; min-height: 0; background: var(--map); overflow: hidden; touch-action: none; }
+#map { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#tools { position: absolute; left: 8px; top: 8px; display: flex; flex-wrap: wrap; gap: 4px; max-width: calc(100% - 16px); }
+#tools button { background: var(--panel); }
+#tools button.on { background: var(--chip-on); color: var(--accent-ink); }
+#hint { position: absolute; left: 8px; bottom: 8px; right: 8px; color: var(--ink); background: color-mix(in srgb, var(--panel) 88%, transparent); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; font-size: 12px; pointer-events: none; }
+#legend { position: absolute; right: 8px; top: 8px; background: color-mix(in srgb, var(--panel) 92%, transparent); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font-size: 12px; }
+#legend .sw { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -2px; margin-right: 4px; border: 1px solid var(--line); }
+aside { border-left: 1px solid var(--line); background: var(--panel); overflow: auto; min-height: 0; }
+aside section { padding: 10px 16px; border-bottom: 1px solid var(--line); }
+aside h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 6px; }
+.row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 4px 0; }
+.row label { min-width: 64px; color: var(--muted); }
+.row input[type=text], .row select { flex: 1; min-width: 0; }
+.counts { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; }
+.counts b { text-align: right; font-variant-numeric: tabular-nums; }
+.bad { color: var(--flag); }
+.good { color: var(--ok); }
+#flags { list-style: none; padding: 0; margin: 0; max-height: 240px; overflow: auto; }
+#flags li { padding: 4px 6px; border-radius: 4px; cursor: pointer; font-size: 13px; }
+#flags li:hover { background: var(--chip); }
+#five { list-style: none; padding: 0; margin: 0; }
+#five li { padding: 3px 0; }
+#five .mark { display: inline-block; width: 1.4em; font-weight: 700; }
+table.st { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+table.st td, table.st th { padding: 2px 4px; border-bottom: 1px solid var(--line); text-align: right; }
+table.st td:first-child, table.st th:first-child { text-align: left; }
+.small { font-size: 12px; color: var(--muted); }
+#drop { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: color-mix(in srgb, var(--accent) 25%, transparent); border: 3px dashed var(--accent); font-size: 18px; font-weight: 600; z-index: 5; }
+#drop.show { display: flex; }
+#welcome { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 4; }
+#welcome .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 20px; max-width: 460px; }
+#welcome h2 { margin: 0 0 8px; font-size: 18px; }
+#welcome p { margin: 6px 0; }
+#error { color: var(--flag); white-space: pre-wrap; }
+.hidden { display: none !important; }
+@media (max-width: 760px) {
+  main { grid-template-columns: 1fr; grid-template-rows: 62vh auto; }
+  aside { border-left: 0; border-top: 1px solid var(--line); overflow: visible; }
+  header { padding: 8px 16px; }
+  header h1 { font-size: 15px; }
+  #legend { display: none; }
+  body { display: block; }
+  html, body { height: auto; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>City paper map</h1>
+  <span class="where" id="where">no island yet</span>
+  <button id="openExport" title="Pick the export's files: island.json, heights.png, ground.png, plan.json, rules.json (and heights-today.png, layout.json)">Open export…</button>
+  <button id="openLayout">Open layout…</button>
+  <button id="fromPlan" title="Start from the plan the game lays today">Today's plan</button>
+  <button id="newLayout">Empty</button>
+  <button id="save" class="primary">Save layout</button>
+  <button id="undo" title="Undo (Ctrl+Z)">Undo</button>
+  <button id="redo" title="Redo (Ctrl+Y)">Redo</button>
+  <button id="theme" title="Light or dark">◐</button>
+  <input type="file" id="exportFiles" multiple accept=".json,.png,application/json,image/png" class="hidden">
+  <input type="file" id="layoutFile" accept=".json,application/json" class="hidden">
+</header>
+<main>
+  <div id="mapwrap">
+    <canvas id="map"></canvas>
+    <div id="tools">
+      <button data-tool="select" class="on">Select</button>
+      <button data-tool="main">Main</button>
+      <button data-tool="street">Street</button>
+      <button data-tool="lane">Lane</button>
+      <button data-tool="square">Square</button>
+      <button data-tool="district">District</button>
+      <button data-tool="edge">Edge</button>
+      <button data-tool="landmark">Landmark</button>
+      <button data-tool="gate">Gate</button>
+      <button id="finish" class="hidden">Finish</button>
+      <button id="fit" title="Fit the city">Fit</button>
+    </div>
+    <div id="legend"></div>
+    <div id="hint">Drag to pan, wheel or pinch to zoom.</div>
+    <div id="drop">Drop the export's files or a layout</div>
+    <div id="welcome">
+      <div class="card">
+        <h2>Open a city's export</h2>
+        <p>Pick or drop the files of <code>world/cities/&lt;city&gt;/plan/</code>: <code>island.json</code>, <code>heights.png</code>, <code>ground.png</code>, <code>plan.json</code> and <code>rules.json</code> (with <code>heights-today.png</code> and a <code>layout.json</code> if there are).</p>
+        <p class="small">Opened from the repository on a local web server, the planner finds bone's export by itself. Made by <code>node tools/city/plan-export.mjs</code>.</p>
+        <div class="row"><button class="primary" id="welcomeOpen">Choose files…</button></div>
+        <p id="error"></p>
+      </div>
+    </div>
+  </div>
+  <aside>
+    <section id="viewSection">
+      <h2>The map</h2>
+      <div class="row"><label for="slopeFor">Slope for</label><select id="slopeFor"><option value="main">a main street</option><option value="street">a street</option><option value="lane" selected>a lane</option><option value="none">no slope shown</option></select></div>
+      <div class="row"><label for="groundFor">Ground</label><select id="groundFor"><option value="bare">the island before the city</option><option value="today">as laid today</option></select></div>
+      <div class="row">
+        <label><input type="checkbox" id="showContours" checked> contours</label>
+        <label><input type="checkbox" id="showToday"> today's plan</label>
+        <label><input type="checkbox" id="showNames" checked> names</label>
+      </div>
+    </section>
+    <section id="selSection">
+      <h2>Selected</h2>
+      <div id="sel" class="small">Nothing selected. Pick the Select tool and tap a street, square, district, edge, landmark or gate.</div>
+    </section>
+    <section>
+      <h2>Checks</h2>
+      <div class="counts" id="counts"></div>
+    </section>
+    <section>
+      <h2>The five</h2>
+      <ul id="five"></ul>
+    </section>
+    <section>
+      <h2>Flags <span id="flagCount"></span></h2>
+      <ul id="flags"></ul>
+    </section>
+    <section>
+      <h2>Notes</h2>
+      <textarea id="notes" placeholder="Notes kept with the layout"></textarea>
+      <p class="small" id="saved"></p>
+    </section>
+  </aside>
+</main>
+<script id="planner-core">
+var PlannerCore = (function () {
+  'use strict';
+
+  const FORMAT = 'boatgame-city-layout';
+  const KINDS = ['main', 'street', 'lane'];
+  const SQUARE_KINDS = ['market', 'square', 'quay', 'gate yard', 'shrine', 'well', 'green'];
+  const EDGE_KINDS = ['wall', 'shore', 'terrace', 'ridge', 'water', 'other'];
+  const LANDMARK_KINDS = ['great', 'tower', 'shipyard', 'tree', 'shrine', 'other'];
+  const ITEMS = ['streets', 'squares', 'districts', 'edges', 'landmarks', 'gates'];
+  const PREFIX = { streets: 's', squares: 'q', districts: 'd', edges: 'e', landmarks: 'l', gates: 'g' };
+  const NEAR = { street: 1, square: 2, gate: 10, landmark: 20, quay: 25 };
+  const AHEAD = 15;
+
+  async function inflate(bytes) {
+    if (typeof DecompressionStream === 'undefined') throw new Error('this browser cannot unpack PNG data (no DecompressionStream)');
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+
+  async function decodePng(bytes) {
+    const sig = [137, 80, 78, 71, 13, 10, 26, 10];
+    for (let i = 0; i < 8; i++) if (bytes[i] !== sig[i]) throw new Error('not a PNG');
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    let at = 8, width = 0, height = 0, depth = 0, colour = 0;
+    const parts = [];
+    while (at < bytes.length) {
+      const length = view.getUint32(at);
+      const type = String.fromCharCode(bytes[at + 4], bytes[at + 5], bytes[at + 6], bytes[at + 7]);
+      if (type === 'IHDR') {
+        width = view.getUint32(at + 8);
+        height = view.getUint32(at + 12);
+        depth = bytes[at + 16];
+        colour = bytes[at + 17];
+        if (bytes[at + 20] !== 0) throw new Error('interlaced PNGs are not read');
+      }
+      if (type === 'IDAT') parts.push(bytes.subarray(at + 8, at + 8 + length));
+      if (type === 'IEND') break;
+      at += length + 12;
+    }
+    const total = parts.reduce((n, p) => n + p.length, 0);
+    const joined = new Uint8Array(total);
+    let o = 0;
+    for (const p of parts) { joined.set(p, o); o += p.length; }
+    const raw = await inflate(joined);
+    const channels = { 0: 1, 2: 3, 4: 2, 6: 4 }[colour];
+    if (!channels || (depth !== 8 && depth !== 16)) throw new Error(`a PNG of colour type ${colour} and depth ${depth} is not read`);
+    const bpp = channels * depth / 8, stride = width * bpp;
+    const out = new Uint8Array(stride * height);
+    for (let y = 0; y < height; y++) {
+      const f = raw[y * (stride + 1)], src = y * (stride + 1) + 1, dst = y * stride;
+      for (let x = 0; x < stride; x++) {
+        const a = x >= bpp ? out[dst + x - bpp] : 0, b = y > 0 ? out[dst - stride + x] : 0, c = x >= bpp && y > 0 ? out[dst - stride + x - bpp] : 0;
+        let v = raw[src + x];
+        if (f === 1) v += a;
+        else if (f === 2) v += b;
+        else if (f === 3) v += (a + b) >> 1;
+        else if (f === 4) { const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c); v += pa <= pb && pa <= pc ? a : pb <= pc ? b : c; }
+        out[dst + x] = v & 255;
+      }
+    }
+    if (depth === 16) {
+      const values = new Uint16Array(width * height * channels);
+      for (let k = 0; k < values.length; k++) values[k] = (out[k * 2] << 8) | out[k * 2 + 1];
+      return { width, height, depth, channels, values };
+    }
+    return { width, height, depth, channels, values: out };
+  }
+
+  function makeGround(island, png) {
+    const g = island.grid, lowest = island.heights.lowest, step = island.heights.step;
+    if (png.width !== g.width || png.height !== g.height) throw new Error(`the heights are ${png.width} x ${png.height}, the island says ${g.width} x ${g.height}`);
+    const h = new Float32Array(g.width * g.height);
+    for (let k = 0; k < h.length; k++) h[k] = lowest + png.values[k * png.channels] * step;
+    function cellAt(i, j) {
+      i = Math.max(0, Math.min(g.width - 1, i));
+      j = Math.max(0, Math.min(g.height - 1, j));
+      return h[j * g.width + i];
+    }
+    function heightAt(x, z) {
+      const fi = (x - g.x0) / g.cell, fj = (g.z0 - z) / g.cell;
+      const i = Math.floor(fi), j = Math.floor(fj), u = fi - i, v = fj - j;
+      return (cellAt(i, j) * (1 - u) + cellAt(i + 1, j) * u) * (1 - v) + (cellAt(i, j + 1) * (1 - u) + cellAt(i + 1, j + 1) * u) * v;
+    }
+    function slopeCell(i, j) {
+      const dx = (cellAt(i + 1, j) - cellAt(i - 1, j)) / (2 * g.cell), dz = (cellAt(i, j - 1) - cellAt(i, j + 1)) / (2 * g.cell);
+      return Math.hypot(dx, dz);
+    }
+    function slopeAt(x, z) {
+      const d = g.cell;
+      return Math.hypot((heightAt(x + d, z) - heightAt(x - d, z)) / (2 * d), (heightAt(x, z + d) - heightAt(x, z - d)) / (2 * d));
+    }
+    return { grid: g, heights: h, cellAt, heightAt, slopeAt, slopeCell };
+  }
+
+  function r1(v) { return Math.round(v * 10) / 10; }
+
+  function emptyLayout(island) {
+    return { format: FORMAT, version: 1, city: island ? island.city : '', name: island ? island.name : '', seed: island ? island.seed : 0, notes: '', streets: [], squares: [], districts: [], edges: [], landmarks: [], gates: [] };
+  }
+
+  function pt(p) { return [r1(Number(p[0])), r1(Number(p[1]))]; }
+
+  function normalize(l) {
+    const out = emptyLayout();
+    out.city = String(l.city ?? '');
+    out.name = String(l.name ?? '');
+    out.seed = Number(l.seed ?? 0);
+    out.notes = String(l.notes ?? '');
+    for (const s of l.streets ?? []) {
+      const points = (s.points ?? []).map(pt);
+      const stretches = Math.max(0, points.length - 1);
+      out.streets.push({
+        id: String(s.id), name: String(s.name ?? ''), kind: KINDS.includes(s.kind) ? s.kind : 'lane', points,
+        stairs: [...new Set((s.stairs ?? []).map(Number).filter((k) => Number.isInteger(k) && k >= 0 && k < stretches))].sort((a, b) => a - b),
+        ends: [String((s.ends ?? [])[0] ?? ''), String((s.ends ?? [])[1] ?? '')],
+      });
+    }
+    for (const q of l.squares ?? []) out.squares.push({ id: String(q.id), name: String(q.name ?? ''), kind: SQUARE_KINDS.includes(q.kind) ? q.kind : 'square', at: pt(q.at), radius: r1(Math.max(1, Number(q.radius ?? 12))) });
+    for (const d of l.districts ?? []) out.districts.push({ id: String(d.id), name: String(d.name ?? ''), use: String(d.use ?? ''), colour: /^#[0-9a-f]{6}$/i.test(d.colour ?? '') ? d.colour.toLowerCase() : '#888888', points: (d.points ?? []).map(pt) });
+    for (const e of l.edges ?? []) out.edges.push({ id: String(e.id), name: String(e.name ?? ''), kind: EDGE_KINDS.includes(e.kind) ? e.kind : 'other', points: (e.points ?? []).map(pt) });
+    for (const m of l.landmarks ?? []) out.landmarks.push({ id: String(m.id), name: String(m.name ?? ''), kind: LANDMARK_KINDS.includes(m.kind) ? m.kind : 'other', at: pt(m.at) });
+    for (const g of l.gates ?? []) out.gates.push({ id: String(g.id), name: String(g.name ?? ''), at: pt(g.at) });
+    return out;
+  }
+
+  function serialize(l) {
+    const n = normalize(l);
+    const line = (v) => JSON.stringify(v);
+    const block = (name, list) => `  "${name}": [${list.length ? '\n' + list.map((x) => '    ' + line(x)).join(',\n') + '\n  ' : ''}]`;
+    return '{\n' + [`  "format": ${line(FORMAT)}`, '  "version": 1', `  "city": ${line(n.city)}`, `  "name": ${line(n.name)}`, `  "seed": ${n.seed}`, `  "notes": ${line(n.notes)}`, ...ITEMS.map((k) => block(k, n[k]))].join(',\n') + '\n}\n';
+  }
+
+  function parse(text) {
+    const l = JSON.parse(text);
+    if (l.format !== FORMAT) throw new Error(`not a layout (its format is ${JSON.stringify(l.format)})`);
+    return normalize(l);
+  }
+
+  function nextId(l, list) {
+    let most = 0;
+    for (const x of l[list]) { const m = /^[a-z](\d+)$/.exec(x.id); if (m) most = Math.max(most, Number(m[1])); }
+    return PREFIX[list] + (most + 1);
+  }
+
+  function simplify(points, tol) {
+    if (points.length < 3) return points.slice();
+    const keep = new Uint8Array(points.length);
+    keep[0] = keep[points.length - 1] = 1;
+    const stack = [[0, points.length - 1]];
+    while (stack.length) {
+      const [a, b] = stack.pop();
+      let far = -1, most = tol;
+      for (let k = a + 1; k < b; k++) { const d = toSegment(points[k], points[a], points[b]).d; if (d > most) { most = d; far = k; } }
+      if (far >= 0) { keep[far] = 1; stack.push([a, far], [far, b]); }
+    }
+    return points.filter((_, k) => keep[k]);
+  }
+
+  function hull(points) {
+    const p = points.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    if (p.length < 3) return p;
+    const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const lower = [], upper = [];
+    for (const q of p) { while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], q) <= 0) lower.pop(); lower.push(q); }
+    for (const q of p.slice().reverse()) { while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], q) <= 0) upper.pop(); upper.push(q); }
+    return lower.slice(0, -1).concat(upper.slice(0, -1));
+  }
+
+  function toSegment(p, a, b) {
+    const ax = b[0] - a[0], az = b[1] - a[1], l2 = ax * ax + az * az;
+    const t = l2 > 1e-9 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * ax + (p[1] - a[1]) * az) / l2)) : 0;
+    const x = a[0] + ax * t, z = a[1] + az * t;
+    return { d: Math.hypot(p[0] - x, p[1] - z), t, at: [x, z] };
+  }
+
+  function toLine(p, points) {
+    let best = { d: Infinity, k: -1, t: 0 };
+    for (let k = 1; k < points.length; k++) { const s = toSegment(p, points[k - 1], points[k]); if (s.d < best.d) best = { d: s.d, k: k - 1, t: s.t, at: s.at }; }
+    return best;
+  }
+
+  function lengthOf(points) { let t = 0; for (let k = 1; k < points.length; k++) t += Math.hypot(points[k][0] - points[k - 1][0], points[k][1] - points[k - 1][1]); return t; }
+
+  function inside(p, poly) {
+    let c = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const a = poly[i], b = poly[j];
+      if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c;
+    }
+    return c;
+  }
+
+  const PALETTE = ['#c8553d', '#2f7f9a', '#8a6fb0', '#5f8f3e', '#c99a2e', '#9a5f7f', '#3e8f7f', '#7f7f3e'];
+
+  function layoutFromPlan(plan, island, ground, rules) {
+    const l = emptyLayout(island);
+    const kindOf = (s) => s.rank === 'major' ? 'main' : s.rank === 'minor' ? 'street' : 'lane';
+    for (const s of plan.streets) {
+      if (s.kind === 'bridge') continue;
+      const points = simplify(s.points.map((q) => [q[0], q[1]]), 1.5).map(pt);
+      if (points.length < 2) continue;
+      const kind = kindOf(s);
+      const street = { id: nextId(l, 'streets'), name: s.name ?? '', kind, points, stairs: [], ends: ['', ''] };
+      if (s.kind === 'stair' || s.steps > 0) {
+        for (let k = 1; k < points.length; k++) {
+          const st = stretch(points[k - 1], points[k], ground);
+          if (s.kind === 'stair' || st.grade > rules.kinds[kind].grade + 1e-3) street.stairs.push(k - 1);
+        }
+      }
+      l.streets.push(street);
+    }
+    l.squares.push({ id: nextId(l, 'squares'), name: plan.quarters.find((q) => q.kind === 'market')?.name ?? 'the market', kind: 'market', at: pt(plan.market), radius: r1(plan.marketRadius) });
+    for (const a of plan.areas) {
+      if (a.kind !== 'place') continue;
+      const kind = /well/i.test(a.name ?? '') ? 'well' : /shrine/i.test(a.name ?? '') ? 'shrine' : /gate/i.test(a.name ?? '') ? 'gate yard' : 'square';
+      l.squares.push({ id: nextId(l, 'squares'), name: a.name ?? '', kind, at: pt(a.at), radius: r1(a.radius) });
+    }
+    const byQuarter = new Map();
+    for (const p of plan.plots) { if (!p.quarter) continue; if (!byQuarter.has(p.quarter)) byQuarter.set(p.quarter, []); byQuarter.get(p.quarter).push(p.at); }
+    let c = 0;
+    for (const q of plan.quarters) {
+      const at = byQuarter.get(q.name);
+      if (!at || at.length < 3) continue;
+      l.districts.push({ id: nextId(l, 'districts'), name: q.name, use: q.kind ?? '', colour: PALETTE[c++ % PALETTE.length], points: hull(at).map(pt) });
+    }
+    for (const run of plan.wall?.runs ?? []) l.edges.push({ id: nextId(l, 'edges'), name: 'the rib wall', kind: 'wall', points: simplify(run, 1).map(pt) });
+    for (const g of plan.wall?.gates ?? []) l.gates.push({ id: nextId(l, 'gates'), name: '', at: pt(g.at) });
+    if (plan.great) l.landmarks.push({ id: nextId(l, 'landmarks'), name: plan.great.name ?? plan.great.type, kind: 'great', at: pt(plan.great.at) });
+    if (plan.shipyard) l.landmarks.push({ id: nextId(l, 'landmarks'), name: plan.shipyard.name ?? plan.shipyard.type, kind: 'shipyard', at: pt(plan.shipyard.at) });
+    return l;
+  }
+
+  function stretch(a, b, ground) {
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const n = Math.max(1, Math.ceil(length));
+    const ha = ground.heightAt(a[0], a[1]), hb = ground.heightAt(b[0], b[1]);
+    let cut = 0, fill = 0, lowest = Infinity, lowAt = a;
+    for (let k = 0; k <= n; k++) {
+      const t = k / n, x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t;
+      const h = ground.heightAt(x, z), line = ha + (hb - ha) * t;
+      cut = Math.max(cut, h - line);
+      fill = Math.max(fill, line - h);
+      if (h < lowest) { lowest = h; lowAt = [x, z]; }
+    }
+    return { length, rise: hb - ha, grade: length > 1e-6 ? Math.abs(hb - ha) / length : 0, cut, fill, lowest, lowAt };
+  }
+
+  function stretchClass(st, kind, stair, rules) {
+    if (st.lowest < rules.streetLowest) return 'sea';
+    if (stair) return st.grade > rules.stair.pitch + 1e-3 ? 'too steep' : 'stair';
+    if (st.grade > rules.kinds[kind].grade + 1e-3) return 'steep';
+    if (st.cut > rules.cut + 1e-3) return 'cut';
+    if (st.fill > rules.fill + 1e-3) return 'fill';
+    return 'ok';
+  }
+
+  function flights(rise, rules) { return Math.max(1, Math.ceil(Math.abs(rise) / rules.stair.flightRise - 1e-6)); }
+
+  function halfOf(kind, rules) { return rules.kinds[kind].width / 2; }
+
+  function endReason(l, s, k, island, rules) {
+    const p = k === 0 ? s.points[0] : s.points[s.points.length - 1];
+    if (s.ends[k]) return { why: 'reason', text: s.ends[k] };
+    for (const o of l.streets) {
+      if (o === s || o.points.length < 2) continue;
+      if (toLine(p, o.points).d <= halfOf(o.kind, rules) + halfOf(s.kind, rules) + NEAR.street) return { why: 'street', text: o.name || o.id };
+    }
+    if (s.points.length > 3 && toLine(p, k === 0 ? s.points.slice(2) : s.points.slice(0, -2)).d <= 2 * halfOf(s.kind, rules) + NEAR.street) return { why: 'street', text: 'itself' };
+    for (const q of l.squares) if (Math.hypot(p[0] - q.at[0], p[1] - q.at[1]) <= q.radius + NEAR.square + halfOf(s.kind, rules)) return { why: 'square', text: q.name || q.id };
+    for (const g of l.gates) if (Math.hypot(p[0] - g.at[0], p[1] - g.at[1]) <= NEAR.gate) return { why: 'gate', text: g.name || 'a gate' };
+    for (const m of l.landmarks) if (Math.hypot(p[0] - m.at[0], p[1] - m.at[1]) <= NEAR.landmark) return { why: 'landmark', text: m.name || m.id };
+    if (island) for (const q of [island.quay, ...(island.landings ?? [])]) if (Math.hypot(p[0] - q[0], p[1] - q[1]) <= NEAR.quay) return { why: 'quay', text: 'the quay' };
+    return null;
+  }
+
+  function lookAhead(p, from, ground, rules) {
+    let dx = p[0] - from[0], dz = p[1] - from[1];
+    const n = Math.hypot(dx, dz) || 1;
+    dx /= n; dz /= n;
+    const h0 = ground.heightAt(p[0], p[1]);
+    if (h0 <= 0) return 'sea';
+    if (ground.slopeAt(p[0], p[1]) > rules.walkable) return "cliff";
+    for (const deg of [-30, 0, 30]) {
+      const r = deg * Math.PI / 180, ux = dx * Math.cos(r) - dz * Math.sin(r), uz = dx * Math.sin(r) + dz * Math.cos(r);
+      let last = h0;
+      for (let s = 1; s <= AHEAD; s++) {
+        const h = ground.heightAt(p[0] + ux * s, p[1] + uz * s);
+        if (h <= 0) return 'sea';
+        if (Math.abs(h - last) > rules.walkable) return "cliff";
+        last = h;
+      }
+    }
+    return null;
+  }
+
+  function armsAt(l, q, rules) {
+    let arms = 0;
+    const streets = [];
+    for (const s of l.streets) {
+      if (s.points.length < 2) continue;
+      const reach = q.radius + halfOf(s.kind, rules) + NEAR.square;
+      const near = toLine(q.at, s.points);
+      if (near.d > reach) continue;
+      streets.push(s);
+      const a = s.points[0], b = s.points[s.points.length - 1];
+      const ea = Math.hypot(a[0] - q.at[0], a[1] - q.at[1]) <= reach, eb = Math.hypot(b[0] - q.at[0], b[1] - q.at[1]) <= reach;
+      arms += ea && eb ? 2 : ea || eb ? 1 : 2;
+    }
+    return { arms, streets };
+  }
+
+  function mainNetworks(l, rules) {
+    const mains = l.streets.filter((s) => s.kind === 'main' && s.points.length > 1);
+    const group = mains.map((_, k) => k);
+    const find = (k) => (group[k] === k ? k : (group[k] = find(group[k])));
+    for (let a = 0; a < mains.length; a++)
+      for (let b = a + 1; b < mains.length; b++) {
+        const sa = mains[a], sb = mains[b];
+        const touch = [sa.points[0], sa.points[sa.points.length - 1]].some((p) => toLine(p, sb.points).d <= 2 * halfOf('main', rules) + NEAR.street) || [sb.points[0], sb.points[sb.points.length - 1]].some((p) => toLine(p, sa.points).d <= 2 * halfOf('main', rules) + NEAR.street);
+        if (touch) group[find(a)] = find(b);
+      }
+    const nets = new Map();
+    mains.forEach((s, k) => { const r = find(k); if (!nets.has(r)) nets.set(r, []); nets.get(r).push(s); });
+    for (const q of l.squares) {
+      const touching = [...nets.keys()].filter((r) => nets.get(r).some((s) => toLine(q.at, s.points).d <= q.radius + halfOf('main', rules) + NEAR.square));
+      for (let k = 1; k < touching.length; k++) {
+        const a = touching[0], b = touching[k];
+        if (a === b || !nets.has(b)) continue;
+        nets.get(a).push(...nets.get(b));
+        nets.delete(b);
+      }
+    }
+    return [...nets.values()];
+  }
+
+  function check(l, ground, rules, island) {
+    const flags = [], streets = [], ends = [];
+    const counts = { streets: l.streets.length, stretches: 0, stairs: 0, flights: 0, steep: 0, tooSteep: 0, cut: 0, fill: 0, sea: 0, cliffEnds: 0, seaEnds: 0, streetsAtCliffs: 0, streetsAtSea: 0, deadEnds: 0, gatesOff: 0 };
+    for (const s of l.streets) {
+      const info = { id: s.id, stretches: [], ends: [null, null] };
+      for (let k = 1; k < s.points.length; k++) {
+        const st = stretch(s.points[k - 1], s.points[k], ground);
+        const stair = s.stairs.includes(k - 1);
+        const cls = stretchClass(st, s.kind, stair, rules);
+        st.cls = cls;
+        st.stair = stair;
+        if (stair) { counts.stairs++; st.flights = flights(st.rise, rules); counts.flights += st.flights; }
+        info.stretches.push(st);
+        counts.stretches++;
+        const mid = [(s.points[k - 1][0] + s.points[k][0]) / 2, (s.points[k - 1][1] + s.points[k][1]) / 2];
+        const name = s.name || s.id;
+        if (cls === 'steep') { counts.steep++; flags.push({ kind: 'steep', id: s.id, stretch: k - 1, at: mid, text: `${name}, stretch ${k}: ${(st.grade * 100).toFixed(0)}% is steeper than a ${s.kind}'s ${(rules.kinds[s.kind].grade * 100).toFixed(0)}%: mark it a stair or ease it` }); }
+        if (cls === 'too steep') { counts.tooSteep++; flags.push({ kind: 'too steep', id: s.id, stretch: k - 1, at: mid, text: `${name}, stretch ${k}: ${(st.grade * 100).toFixed(0)}% is steeper than a stair's ${(rules.stair.pitch * 100).toFixed(0)}%: wind it or ease it` }); }
+        if (cls === 'cut') { counts.cut++; flags.push({ kind: 'cut', id: s.id, stretch: k - 1, at: mid, text: `${name}, stretch ${k}: cut ${st.cut.toFixed(1)} m into the ground, over ${rules.cut} m: add a point or go round` }); }
+        if (cls === 'fill') { counts.fill++; flags.push({ kind: 'fill', id: s.id, stretch: k - 1, at: mid, text: `${name}, stretch ${k}: raised ${st.fill.toFixed(1)} m over the ground, over ${rules.fill} m: add a point or go round` }); }
+        if (cls === 'sea') { counts.sea++; flags.push({ kind: 'sea', id: s.id, stretch: k - 1, at: st.lowAt, text: `${name}, stretch ${k}: runs into the sea (${st.lowest.toFixed(1)} m)` }); }
+      }
+      if (s.points.length >= 2) {
+        let atCliff = false, atSea = false;
+        for (const k of [0, 1]) {
+          const p = k === 0 ? s.points[0] : s.points[s.points.length - 1];
+          const from = k === 0 ? s.points[1] : s.points[s.points.length - 2];
+          const reason = endReason(l, s, k, island, rules);
+          const ahead = reason ? null : lookAhead(p, from, ground, rules);
+          const end = { id: s.id, end: k, at: p, reason, ahead };
+          info.ends[k] = end;
+          ends.push(end);
+          if (reason) continue;
+          const name = s.name || s.id;
+          if (ahead === 'cliff') { counts.cliffEnds++; atCliff = true; flags.push({ kind: 'cliff end', id: s.id, end: k, at: p, text: `${name} ends at a cliff with no reason: join it to a street, a square or a stair, or give its reason` }); }
+          else if (ahead === 'sea') { counts.seaEnds++; atSea = true; flags.push({ kind: 'sea end', id: s.id, end: k, at: p, text: `${name} ends at the sea with no reason: carry it to the quay or a landing, or give its reason` }); }
+          else counts.deadEnds++;
+        }
+        if (atCliff) counts.streetsAtCliffs++;
+        if (atSea) counts.streetsAtSea++;
+      }
+      streets.push(info);
+    }
+    for (const g of l.gates) {
+      const on = l.streets.some((s) => s.kind === 'main' && s.points.length > 1 && toLine(g.at, s.points).d <= halfOf('main', rules) + 2);
+      if (!on) { counts.gatesOff++; flags.push({ kind: 'gate', id: g.id, at: g.at, text: `${g.name || 'a gate'} stands on no main street` }); }
+    }
+    const nodes = l.squares.map((q) => ({ id: q.id, ...armsAt(l, q, rules) }));
+    const five = fiveOf(l, rules, island, nodes);
+    return { flags, streets, ends, counts, nodes, five };
+  }
+
+  function fiveOf(l, rules, island, nodes) {
+    const has = (k) => l.streets.some((s) => s.kind === k && s.points.length > 1);
+    const nets = mainNetworks(l, rules);
+    const greats = l.landmarks.filter((m) => m.kind === 'great');
+    const reaches = (net, p, within) => net.some((s) => toLine(p, s.points).d <= within);
+    const quayToGreat = island && greats.length > 0 && nets.some((net) => reaches(net, island.quay, NEAR.quay) && greats.some((m) => reaches(net, m.at, NEAR.landmark + 10)));
+    const named = l.districts.filter((d) => d.name && d.points.length >= 3);
+    const meeting = nodes.filter((n) => n.arms >= 3);
+    const out = [];
+    out.push({ key: 'paths', ok: has('main') && has('street') && has('lane') && !!quayToGreat, text: `main ${has('main') ? 'yes' : 'none'}, streets ${has('street') ? 'yes' : 'none'}, lanes ${has('lane') ? 'yes' : 'none'}; a main street from the quay to the great building: ${quayToGreat ? 'yes' : 'no'}` });
+    out.push({ key: 'edges', ok: l.edges.length > 0, text: `${l.edges.length} edge${l.edges.length === 1 ? '' : 's'}${l.edges.length ? ': ' + [...new Set(l.edges.map((e) => e.kind))].join(', ') : ''}` });
+    out.push({ key: 'districts', ok: named.length >= 2, text: `${named.length} named district${named.length === 1 ? '' : 's'}${named.length ? ': ' + named.map((d) => d.name).join(', ') : ''}` });
+    out.push({ key: 'nodes', ok: meeting.length >= 2, text: `${meeting.length} square${meeting.length === 1 ? '' : 's'} where three or more arms of street meet, of ${l.squares.length}` });
+    out.push({ key: 'landmarks', ok: greats.length > 0 && l.landmarks.length >= 2, text: `${l.landmarks.length} landmark${l.landmarks.length === 1 ? '' : 's'}${greats.length ? ', the great building among them' : ', no great building'}` });
+    return out;
+  }
+
+  function insertPoint(s, k, p) {
+    s.points.splice(k + 1, 0, pt(p));
+    s.stairs = s.stairs.flatMap((i) => (i < k ? [i] : i === k ? [i, i + 1] : [i + 1]));
+  }
+
+  function removePoint(s, k) {
+    if (s.points.length <= 2) return false;
+    s.points.splice(k, 1);
+    const gone = k === 0 ? 0 : k - 1;
+    s.stairs = [...new Set(s.stairs.filter((i) => i !== gone || k === s.points.length).map((i) => (i > gone ? i - 1 : i)).filter((i) => i >= 0 && i < s.points.length - 1))];
+    return true;
+  }
+
+  function reverse(s) {
+    s.points.reverse();
+    const n = s.points.length - 1;
+    s.stairs = s.stairs.map((i) => n - 1 - i).sort((a, b) => a - b);
+    s.ends.reverse();
+  }
+
+  return { FORMAT, KINDS, SQUARE_KINDS, EDGE_KINDS, LANDMARK_KINDS, ITEMS, PALETTE, inflate, decodePng, makeGround, emptyLayout, normalize, serialize, parse, nextId, simplify, hull, toLine, toSegment, lengthOf, inside, layoutFromPlan, stretch, stretchClass, check, insertPoint, removePoint, reverse, flights, pt };
+})();
+if (typeof globalThis !== 'undefined') globalThis.PlannerCore = PlannerCore;
+</script>
+<script id="planner-ui">
+(function () {
+  'use strict';
+  const C = PlannerCore;
+  const $ = (id) => document.getElementById(id);
+  const canvas = $('map'), ctx = canvas.getContext('2d');
+  const params = new URLSearchParams(location.search);
+  const MOST_HISTORY = 200, TAP = 6, HANDLE = 7, PICK = 7;
+  const state = {
+    island: null, rules: null, plan: null, grounds: {}, groundPixels: null, layout: null, result: null, from: '',
+    view: { cx: 0, cz: 0, s: 1 }, tool: 'select', sel: null, drawing: null, history: [], future: [], layers: {}, ready: false,
+  };
+  window.planner = state;
+
+  function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+  function store(key, value) { try { if (value === undefined) return localStorage.getItem(key); if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, value); } catch (e) { return null; } return null; }
+
+  const theme = store('cityplanner:theme');
+  if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+  $('theme').onclick = () => {
+    const now = document.documentElement.dataset.theme;
+    const next = now === 'light' ? 'dark' : now === 'dark' ? '' : 'light';
+    if (next) document.documentElement.dataset.theme = next; else delete document.documentElement.dataset.theme;
+    store('cityplanner:theme', next || null);
+    draw();
+  };
+
+  function showError(e) { $('error').textContent = String(e && e.message ? e.message : e); $('welcome').classList.remove('hidden'); }
+
+  async function bytesOf(blob) { return new Uint8Array(await blob.arrayBuffer()); }
+
+  async function imagePixels(blob) {
+    const url = URL.createObjectURL(blob);
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      const c = document.createElement('canvas');
+      c.width = img.naturalWidth; c.height = img.naturalHeight;
+      const x = c.getContext('2d');
+      x.drawImage(img, 0, 0);
+      return x.getImageData(0, 0, c.width, c.height);
+    } finally { URL.revokeObjectURL(url); }
+  }
+
+  async function takeExport(files) {
+    const island = JSON.parse(await files.island.text());
+    const rules = JSON.parse(await files.rules.text());
+    const plan = files.plan ? JSON.parse(await files.plan.text()) : null;
+    if (island.format !== 'boatgame-city-island') throw new Error('island.json is not a city island export');
+    const grounds = { bare: C.makeGround(island, await C.decodePng(await bytesOf(files.heights))) };
+    if (files.today) grounds.today = C.makeGround(island, await C.decodePng(await bytesOf(files.today)));
+    const groundPixels = files.ground ? await imagePixels(files.ground) : null;
+    Object.assign(state, { island, rules, plan, grounds, groundPixels, layers: {} });
+    $('groundFor').querySelector('option[value=today]').disabled = !grounds.today;
+    $('fromPlan').disabled = !plan;
+    $('showToday').disabled = !plan;
+    $('where').textContent = `${island.name} (${island.city}, seed ${island.seed}): ${island.grid.width} x ${island.grid.height} cells of ${island.grid.cell} m`;
+    $('welcome').classList.add('hidden');
+    let layout = null, from = '';
+    const wanted = params.get('layout');
+    if (wanted === 'today' && plan) { layout = null; }
+    else if (wanted === 'empty') { layout = C.emptyLayout(island); from = 'an empty layout'; }
+    else if (files.layout) { layout = C.parse(await files.layout.text()); from = 'layout.json'; }
+    else {
+      const draft = store(draftKey());
+      if (draft) { try { layout = C.parse(draft); from = 'your draft in this browser'; } catch (e) { layout = null; } }
+    }
+    if (!layout && plan) { startFromPlan(); }
+    else setLayout(layout ?? C.emptyLayout(island), from || 'an empty layout', 'bare');
+    fit();
+    state.ready = true;
+  }
+
+  function draftKey() { return state.island ? `cityplanner:draft:${state.island.city}:${state.island.seed}` : 'cityplanner:draft'; }
+
+  function startFromPlan() {
+    const ground = state.grounds.today ?? state.grounds.bare;
+    setLayout(C.layoutFromPlan(state.plan, state.island, ground, state.rules), "today's plan", state.grounds.today ? 'today' : 'bare');
+  }
+
+  function setLayout(layout, from, groundKey) {
+    if (state.layout) pushHistory();
+    state.layout = C.normalize(layout);
+    state.from = from;
+    state.sel = null;
+    state.drawing = null;
+    if (groundKey) $('groundFor').value = groundKey;
+    $('notes').value = state.layout.notes;
+    changed(false);
+  }
+
+  function groundKey() { return $('groundFor').value === 'today' && state.grounds.today ? 'today' : 'bare'; }
+  function ground() { return state.grounds[groundKey()]; }
+
+  function sortFiles(list) {
+    const files = {};
+    for (const f of list) {
+      const n = f.name.toLowerCase();
+      if (n === 'island.json') files.island = f;
+      else if (n === 'rules.json') files.rules = f;
+      else if (n === 'plan.json') files.plan = f;
+      else if (n === 'heights.png') files.heights = f;
+      else if (n === 'heights-today.png') files.today = f;
+      else if (n === 'ground.png') files.ground = f;
+      else if (n.endsWith('.json')) files.layout = f;
+    }
+    return files;
+  }
+
+  async function takeFiles(list) {
+    try {
+      const files = sortFiles(list);
+      if (files.island || files.rules || files.heights) {
+        const missing = ['island', 'rules', 'heights'].filter((k) => !files[k]);
+        if (missing.length) throw new Error(`the export needs ${missing.map((k) => ({ island: 'island.json', rules: 'rules.json', heights: 'heights.png' })[k]).join(', ')} too`);
+        await takeExport(files);
+      } else if (files.layout) {
+        if (!state.island) throw new Error('open the export first, then the layout');
+        setLayout(C.parse(await files.layout.text()), files.layout.name, 'bare');
+      }
+    } catch (e) { showError(e); }
+  }
+
+  async function fromUrl(base) {
+    const get = async (name, kind) => {
+      const r = await fetch(new URL(name, base));
+      if (!r.ok) throw new Error(`${name}: ${r.status}`);
+      return kind === 'blob' ? r.blob() : r.blob();
+    };
+    const files = {};
+    files.island = new File([await get('island.json')], 'island.json');
+    files.rules = new File([await get('rules.json')], 'rules.json');
+    files.heights = new File([await get('heights.png', 'blob')], 'heights.png');
+    for (const [k, n] of [['plan', 'plan.json'], ['today', 'heights-today.png'], ['ground', 'ground.png'], ['layout', 'layout.json']]) {
+      try { files[k] = new File([await get(n, 'blob')], n); } catch (e) { files[k] = undefined; }
+    }
+    await takeExport(files);
+  }
+
+  function pushHistory() {
+    state.history.push(C.serialize(state.layout));
+    if (state.history.length > MOST_HISTORY) state.history.shift();
+    state.future = [];
+  }
+
+  function edit(fn) {
+    pushHistory();
+    fn();
+    changed(true);
+  }
+
+  function undo() {
+    if (!state.history.length) return;
+    state.future.push(C.serialize(state.layout));
+    state.layout = C.parse(state.history.pop());
+    state.sel = null;
+    changed(true);
+  }
+
+  function redo() {
+    if (!state.future.length) return;
+    state.history.push(C.serialize(state.layout));
+    state.layout = C.parse(state.future.pop());
+    state.sel = null;
+    changed(true);
+  }
+
+  let pending = 0;
+  function changed(keep) {
+    state.layout = C.normalize(state.layout);
+    if (keep) store(draftKey(), C.serialize(state.layout));
+    $('undo').disabled = !state.history.length;
+    $('redo').disabled = !state.future.length;
+    recheck();
+    clearTimeout(pending);
+  }
+
+  function recheck() {
+    if (!state.layout || !state.rules) return;
+    state.result = C.check(state.layout, ground(), state.rules, state.island);
+    showChecks();
+    showSelected();
+    draw();
+  }
+
+  function itemOf(sel) { if (!sel || !state.layout) return null; return state.layout[sel.list].find((x) => x.id === sel.id) ?? null; }
+
+  const toScreen = (p) => [(p[0] - state.view.cx) * state.view.s + canvas.clientWidth / 2, (state.view.cz - p[1]) * state.view.s + canvas.clientHeight / 2];
+  const toWorld = (x, y) => [(x - canvas.clientWidth / 2) / state.view.s + state.view.cx, state.view.cz - (y - canvas.clientHeight / 2) / state.view.s];
+
+  function fit() {
+    if (!state.island) return;
+    const pts = [];
+    for (const s of state.layout?.streets ?? []) pts.push(...s.points);
+    for (const s of state.plan?.streets ?? []) for (const q of s.points) pts.push(q);
+    if (!pts.length) { const g = state.island.grid; pts.push([g.x0, g.z0], [g.x0 + g.width * g.cell, g.z0 - g.height * g.cell]); }
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (const p of pts) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); }
+    const pad = 40;
+    state.view.cx = (x0 + x1) / 2; state.view.cz = (z0 + z1) / 2;
+    state.view.s = Math.min(canvas.clientWidth / (x1 - x0 + pad * 2), canvas.clientHeight / (z1 - z0 + pad * 2));
+    draw();
+  }
+
+  function layer(name, make) { if (!state.layers[name]) state.layers[name] = make(); return state.layers[name]; }
+
+  function reliefLayer(key) {
+    return layer('relief:' + key, () => {
+      const g = state.island.grid, gr = state.grounds[key];
+      const c = document.createElement('canvas');
+      c.width = g.width; c.height = g.height;
+      const x = c.getContext('2d'), img = x.createImageData(g.width, g.height), gp = state.groundPixels;
+      const L = [-1, 1, 1.4], ln = Math.hypot(...L), ex = 3;
+      for (let j = 0; j < g.height; j++)
+        for (let i = 0; i < g.width; i++) {
+          const k = j * g.width + i, h = gr.cellAt(i, j);
+          const dx = (gr.cellAt(i + 1, j) - gr.cellAt(i - 1, j)) / (2 * g.cell) * ex, dz = (gr.cellAt(i, j - 1) - gr.cellAt(i, j + 1)) / (2 * g.cell) * ex;
+          const n = Math.hypot(dx, dz, 1);
+          const shade = Math.max(0, (-dx * L[0] - dz * L[1] + L[2]) / (n * ln));
+          let r, gg, b;
+          if (gp && gp.width === g.width && gp.height === g.height) { r = gp.data[k * 4]; gg = gp.data[k * 4 + 1]; b = gp.data[k * 4 + 2]; }
+          else if (h <= 0) { r = 70; gg = 120; b = 160; }
+          else { r = 170; gg = 165; b = 130; }
+          const f = h <= 0 ? 1 : 0.45 + 0.75 * shade;
+          img.data[k * 4] = Math.min(255, r * f); img.data[k * 4 + 1] = Math.min(255, gg * f); img.data[k * 4 + 2] = Math.min(255, b * f); img.data[k * 4 + 3] = 255;
+        }
+      x.putImageData(img, 0, 0);
+      return c;
+    });
+  }
+
+  function contourLayer(key) {
+    return layer('contours:' + key, () => {
+      const g = state.island.grid, gr = state.grounds[key], up = 2;
+      const w = g.width * up, h = g.height * up;
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const x = c.getContext('2d'), img = x.createImageData(w, h);
+      const hs = new Float32Array(w * h);
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) hs[j * w + i] = gr.heightAt(g.x0 + (i + 0.5) / up * g.cell - g.cell / 2, g.z0 - (j + 0.5) / up * g.cell + g.cell / 2);
+      const band = (v) => Math.floor(v / 2);
+      for (let j = 0; j < h - 1; j++)
+        for (let i = 0; i < w - 1; i++) {
+          const a = hs[j * w + i], r = hs[j * w + i + 1], d = hs[(j + 1) * w + i];
+          let alpha = 0, col = [50, 35, 20];
+          if ((a > 0) !== (r > 0) || (a > 0) !== (d > 0)) { alpha = 230; col = [20, 45, 90]; }
+          else if (a > 0 && (band(a) !== band(r) || band(a) !== band(d))) {
+            const top = Math.max(band(a), band(r), band(d)) * 2;
+            alpha = top % 10 === 0 ? 150 : 70;
+          }
+          if (!alpha) continue;
+          const k = (j * w + i) * 4;
+          img.data[k] = col[0]; img.data[k + 1] = col[1]; img.data[k + 2] = col[2]; img.data[k + 3] = alpha;
+        }
+      x.putImageData(img, 0, 0);
+      return c;
+    });
+  }
+
+  function slopeClasses(kind) {
+    const r = state.rules;
+    return [
+      { upTo: r.kinds[kind].grade, colour: null, name: `walkable for a ${kind} (to ${(r.kinds[kind].grade * 100).toFixed(0)}%)` },
+      { upTo: r.stair.pitch, colour: [230, 170, 40, 120], name: `needs a stair (to ${(r.stair.pitch * 100).toFixed(0)}%)` },
+      { upTo: r.walkable, colour: [220, 70, 40, 140], name: `too steep for a stair (to ${(r.walkable * 100).toFixed(0)}%)` },
+      { upTo: Infinity, colour: [120, 20, 60, 190], name: `a cliff to a walker (over ${(r.walkable * 100).toFixed(0)}%)` },
+    ];
+  }
+
+  function slopeLayer(key, kind) {
+    return layer(`slope:${key}:${kind}`, () => {
+      const g = state.island.grid, gr = state.grounds[key], classes = slopeClasses(kind);
+      const c = document.createElement('canvas');
+      c.width = g.width; c.height = g.height;
+      const x = c.getContext('2d'), img = x.createImageData(g.width, g.height);
+      for (let j = 0; j < g.height; j++)
+        for (let i = 0; i < g.width; i++) {
+          if (gr.cellAt(i, j) <= 0) continue;
+          const s = gr.slopeCell(i, j), cls = classes.find((q) => s <= q.upTo);
+          if (!cls.colour) continue;
+          const k = (j * g.width + i) * 4;
+          img.data.set(cls.colour, k);
+        }
+      x.putImageData(img, 0, 0);
+      return c;
+    });
+  }
+
+  function showLegend() {
+    const kind = $('slopeFor').value;
+    if (kind === 'none' || !state.rules) { $('legend').innerHTML = ''; return; }
+    $('legend').innerHTML = slopeClasses(kind).map((c) => `<div><span class="sw" style="background:${c.colour ? `rgba(${c.colour.slice(0, 3).join(',')},${c.colour[3] / 255})` : 'transparent'}"></span>${c.name}</div>`).join('') + '<div><span class="sw" style="background:transparent;border-color:#c0392b;border-radius:50%"></span>a flag</div>';
+  }
+
+  const KIND_STYLE = { main: ['--main', '--main-edge', 4], street: ['--street', '--street-edge', 3], lane: ['--lane', '--lane-edge', 2] };
+  const EDGE_STYLE = { wall: ['#5a4632', 4, []], shore: ['#2a5f8f', 3, []], terrace: ['#6b5a3a', 2, [2, 4]], ridge: ['#7a5a2a', 2, [8, 4]], water: ['#2a7f9f', 3, [6, 3]], other: ['#555555', 2, [4, 4]] };
+
+  function path(points, close) {
+    ctx.beginPath();
+    points.forEach((p, k) => { const [x, y] = toScreen(p); if (k) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+    if (close) ctx.closePath();
+  }
+
+  function draw() {
+    const dpr = window.devicePixelRatio || 1;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = css('--map');
+    ctx.fillRect(0, 0, w, h);
+    if (!state.island) return;
+    const g = state.island.grid, key = groundKey(), s = state.view.s;
+    const [gx, gy] = toScreen([g.x0 - g.cell / 2, g.z0 + g.cell / 2]);
+    const gw = g.width * g.cell * s, gh = g.height * g.cell * s;
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(reliefLayer(key), gx, gy, gw, gh);
+    const kind = $('slopeFor').value;
+    if (kind !== 'none') { ctx.imageSmoothingEnabled = s < 1.5; ctx.drawImage(slopeLayer(key, kind), gx, gy, gw, gh); }
+    if ($('showContours').checked) { ctx.imageSmoothingEnabled = true; ctx.drawImage(contourLayer(key), gx, gy, gw, gh); }
+    showLegend();
+    const L = state.layout;
+    if (!L) return;
+    for (const d of L.districts) {
+      if (d.points.length < 2) continue;
+      path(d.points, true);
+      ctx.fillStyle = d.colour + '2e';
+      ctx.fill();
+      ctx.strokeStyle = d.colour; ctx.lineWidth = 2; ctx.setLineDash([6, 4]); ctx.stroke(); ctx.setLineDash([]);
+    }
+    if ($('showToday').checked && state.plan) {
+      ctx.fillStyle = 'rgba(90,60,40,0.35)';
+      for (const p of state.plan.plots) {
+        const f = p.front, sd = [f[1], -f[0]], hw = p.width / 2, hd = p.depth / 2;
+        const c = [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([a, b]) => [p.at[0] + sd[0] * hw * a + f[0] * hd * b, p.at[1] + sd[1] * hw * a + f[1] * hd * b]);
+        path(c, true); ctx.fill();
+      }
+      ctx.strokeStyle = 'rgba(40,40,40,0.55)'; ctx.lineWidth = 1.5;
+      for (const st of state.plan.streets) { path(st.points); ctx.stroke(); }
+    }
+    for (const e of L.edges) {
+      if (e.points.length < 2) continue;
+      const [col, lw, dash] = EDGE_STYLE[e.kind];
+      path(e.points); ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.setLineDash(dash); ctx.stroke(); ctx.setLineDash([]);
+    }
+    for (const q of L.squares) {
+      const [x, y] = toScreen(q.at);
+      ctx.beginPath(); ctx.arc(x, y, Math.max(4, q.radius * s), 0, Math.PI * 2);
+      ctx.fillStyle = css('--square'); ctx.fill(); ctx.strokeStyle = css('--square-edge'); ctx.lineWidth = 1.5; ctx.stroke();
+    }
+    const info = new Map((state.result?.streets ?? []).map((x) => [x.id, x]));
+    for (const pass of ['edge', 'fill']) {
+      for (const k of ['lane', 'street', 'main']) {
+        const [fill, edge, least] = KIND_STYLE[k];
+        for (const st of L.streets) {
+          if (st.kind !== k || st.points.length < 2) continue;
+          const width = Math.max(least, state.rules.kinds[k].width * s);
+          path(st.points);
+          ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+          if (pass === 'edge') { ctx.strokeStyle = css(edge); ctx.lineWidth = width + 2; ctx.stroke(); }
+          else { ctx.strokeStyle = css(fill); ctx.lineWidth = width; ctx.stroke(); }
+        }
+      }
+    }
+    for (const st of L.streets) {
+      const si = info.get(st.id);
+      if (!si) continue;
+      const width = Math.max(KIND_STYLE[st.kind][2], state.rules.kinds[st.kind].width * s);
+      si.stretches.forEach((x, k) => {
+        const a = st.points[k], b = st.points[k + 1];
+        if (x.stair) {
+          const len = Math.hypot(b[0] - a[0], b[1] - a[1]), every = Math.max(state.rules.stair.tread * 2, 5 / s), n = Math.floor(len / every);
+          const ux = (b[0] - a[0]) / len, uz = (b[1] - a[1]) / len;
+          ctx.strokeStyle = x.cls === 'stair' ? '#3a2a1a' : css('--flag'); ctx.lineWidth = 1.2;
+          for (let i = 1; i < n; i++) {
+            const c = [a[0] + ux * every * i, a[1] + uz * every * i], [cx, cy] = toScreen(c);
+            ctx.beginPath(); ctx.moveTo(cx + uz * width / 2, cy + ux * width / 2); ctx.lineTo(cx - uz * width / 2, cy - ux * width / 2); ctx.stroke();
+          }
+        }
+        if (x.cls !== 'ok' && x.cls !== 'stair') { path([a, b]); ctx.strokeStyle = css('--flag'); ctx.lineWidth = 2; ctx.setLineDash([4, 3]); ctx.stroke(); ctx.setLineDash([]); }
+      });
+    }
+    for (const gt of L.gates) {
+      const [x, y] = toScreen(gt.at);
+      ctx.fillStyle = '#4a3622'; ctx.fillRect(x - 7, y - 4, 14, 8); ctx.strokeStyle = '#f4e8cc'; ctx.lineWidth = 1.5; ctx.strokeRect(x - 7, y - 4, 14, 8);
+    }
+    for (const m of L.landmarks) {
+      const [x, y] = toScreen(m.at);
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) { const r = i % 2 ? 4 : 10, a = -Math.PI / 2 + i * Math.PI / 5; ctx.lineTo(x + r * Math.cos(a), y + r * Math.sin(a)); }
+      ctx.closePath(); ctx.fillStyle = m.kind === 'great' ? '#d4a017' : '#c9c2b0'; ctx.fill(); ctx.strokeStyle = '#3a2a10'; ctx.lineWidth = 1.2; ctx.stroke();
+    }
+    const quay = toScreen(state.island.quay);
+    ctx.fillStyle = '#1f4f7a'; ctx.beginPath(); ctx.arc(quay[0], quay[1], 6, 0, Math.PI * 2); ctx.fill();
+    for (const l of state.island.landings ?? []) { const [x, y] = toScreen(l); ctx.fillStyle = '#1f4f7a'; ctx.fillRect(x - 3, y - 3, 6, 6); }
+    if ($('showNames').checked) drawNames(L);
+    ctx.lineWidth = 2.5; ctx.strokeStyle = css('--flag');
+    for (const f of state.result?.flags ?? []) { const [x, y] = toScreen(f.at); ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI * 2); ctx.stroke(); }
+    drawSelection();
+    drawDrawing();
+  }
+
+  function label(text, p, bold) {
+    const [x, y] = toScreen(p);
+    ctx.font = `${bold ? 600 : 500} 12px system-ui, sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.strokeText(text, x, y);
+    ctx.fillStyle = '#1d1a16'; ctx.fillText(text, x, y);
+  }
+
+  function centroid(points) { let x = 0, z = 0; for (const p of points) { x += p[0]; z += p[1]; } return [x / points.length, z / points.length]; }
+
+  function drawNames(L) {
+    const s = state.view.s;
+    for (const d of L.districts) if (d.name && d.points.length > 2) label(d.name.toUpperCase(), centroid(d.points), true);
+    for (const st of L.streets) {
+      if (!st.name || st.points.length < 2 || (st.kind === 'lane' && s < 2) || (st.kind === 'street' && s < 1)) continue;
+      let best = 0, at = st.points[0];
+      for (let k = 1; k < st.points.length; k++) { const a = st.points[k - 1], b = st.points[k], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l > best) { best = l; at = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; } }
+      if (best * s > 60) label(st.name, at);
+    }
+    for (const q of L.squares) if (q.name) label(q.name, [q.at[0], q.at[1] - q.radius - 6 / s]);
+    for (const m of L.landmarks) if (m.name) label(m.name, [m.at[0], m.at[1] + 16 / s], true);
+  }
+
+  function handlesOf(item, list) {
+    if (list === 'streets' || list === 'edges' || list === 'districts') return item.points;
+    return [item.at];
+  }
+
+  function drawSelection() {
+    const item = itemOf(state.sel);
+    if (!item) return;
+    const sc = css('--select');
+    ctx.strokeStyle = sc; ctx.lineWidth = 2;
+    if (state.sel.list === 'squares') { const [x, y] = toScreen(item.at); ctx.beginPath(); ctx.arc(x, y, Math.max(4, item.radius * state.view.s), 0, Math.PI * 2); ctx.stroke(); const [rx, ry] = toScreen([item.at[0] + item.radius, item.at[1]]); ctx.fillStyle = sc; ctx.fillRect(rx - 4, ry - 4, 8, 8); }
+    else if (item.points) { path(item.points, state.sel.list === 'districts'); ctx.stroke(); }
+    handlesOf(item, state.sel.list).forEach((p, k) => {
+      const [x, y] = toScreen(p);
+      ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2);
+      ctx.fillStyle = state.sel.point === k ? sc : '#ffffff'; ctx.fill(); ctx.strokeStyle = sc; ctx.stroke();
+    });
+  }
+
+  function drawDrawing() {
+    const d = state.drawing;
+    if (!d || !d.points.length) return;
+    ctx.strokeStyle = css('--select'); ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+    path(d.hover ? [...d.points, d.hover] : d.points, false); ctx.stroke(); ctx.setLineDash([]);
+    for (const p of d.points) { const [x, y] = toScreen(p); ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fillStyle = css('--select'); ctx.fill(); }
+  }
+
+  function screenDist(p, x, y) { const [a, b] = toScreen(p); return Math.hypot(a - x, b - y); }
+
+  function hit(x, y) {
+    const L = state.layout, w = toWorld(x, y), s = state.view.s;
+    for (const list of ['gates', 'landmarks']) for (const it of L[list]) if (screenDist(it.at, x, y) <= 11) return { list, id: it.id };
+    for (const q of L.squares) if (Math.hypot(w[0] - q.at[0], w[1] - q.at[1]) * s <= Math.max(6, q.radius * s)) return { list: 'squares', id: q.id };
+    let best = null, bd = Infinity;
+    for (const st of L.streets) {
+      if (st.points.length < 2) continue;
+      const d = C.toLine(w, st.points).d * s, reach = Math.max(PICK, state.rules.kinds[st.kind].width * s / 2);
+      if (d <= reach && d < bd) { bd = d; best = { list: 'streets', id: st.id }; }
+    }
+    if (best) return best;
+    for (const e of L.edges) if (e.points.length > 1 && C.toLine(w, e.points).d * s <= PICK) return { list: 'edges', id: e.id };
+    for (const d of L.districts) if (d.points.length > 2 && C.inside(w, d.points)) return { list: 'districts', id: d.id };
+    return null;
+  }
+
+  function snap(x, y, skip) {
+    let best = null, bd = 10;
+    for (const st of state.layout.streets) {
+      if (skip && st.id === skip) continue;
+      for (const p of st.points) { const d = screenDist(p, x, y); if (d < bd) { bd = d; best = p.slice(); } }
+    }
+    if (best) return best;
+    const w = toWorld(x, y);
+    bd = 6;
+    for (const st of state.layout.streets) {
+      if ((skip && st.id === skip) || st.points.length < 2) continue;
+      const near = C.toLine(w, st.points);
+      if (near.d * state.view.s < bd) { bd = near.d * state.view.s; best = near.at; }
+    }
+    return best ?? w;
+  }
+
+  const DRAWS = { main: 'streets', street: 'streets', lane: 'streets', edge: 'edges', district: 'districts' };
+  const PLACES = { square: 'squares', landmark: 'landmarks', gate: 'gates' };
+
+  function setTool(t) {
+    if (state.drawing) finishDrawing();
+    state.tool = t;
+    for (const b of document.querySelectorAll('#tools [data-tool]')) b.classList.toggle('on', b.dataset.tool === t);
+    $('finish').classList.toggle('hidden', !DRAWS[t]);
+    $('hint').textContent = t === 'select' ? 'Tap a thing to pick it; drag its white handles. Double-tap a street to add a point. Delete removes the picked point or thing.'
+      : DRAWS[t] ? `Tap to lay the ${t === 'district' ? "district's corners" : t + "'s points"}; Finish (or Enter, or a double-tap) ends it. Points snap to streets.`
+        : `Tap to place a ${t}.`;
+    draw();
+  }
+
+  function finishDrawing() {
+    const d = state.drawing;
+    state.drawing = null;
+    if (!d) return;
+    const least = d.list === 'districts' ? 3 : 2;
+    if (d.points.length < least) { draw(); return; }
+    edit(() => {
+      const L = state.layout, id = C.nextId(L, d.list);
+      if (d.list === 'streets') L.streets.push({ id, name: '', kind: d.kind, points: d.points, stairs: [], ends: ['', ''] });
+      if (d.list === 'edges') L.edges.push({ id, name: '', kind: 'other', points: d.points });
+      if (d.list === 'districts') L.districts.push({ id, name: '', use: '', colour: C.PALETTE[L.districts.length % C.PALETTE.length], points: d.points });
+      state.sel = { list: d.list, id };
+    });
+  }
+
+  function place(tool, p) {
+    edit(() => {
+      const L = state.layout, list = PLACES[tool], id = C.nextId(L, list);
+      if (list === 'squares') L.squares.push({ id, name: '', kind: 'square', at: p, radius: Math.min(15, state.rules.squares.placeMost) });
+      if (list === 'landmarks') L.landmarks.push({ id, name: '', kind: 'other', at: p });
+      if (list === 'gates') L.gates.push({ id, name: '', at: p });
+      state.sel = { list, id };
+    });
+  }
+
+  function deleteSelected() {
+    const item = itemOf(state.sel);
+    if (!item) return;
+    edit(() => {
+      if (state.sel.point != null && item.points && (state.sel.list === 'streets' ? item.points.length > 2 : item.points.length > (state.sel.list === 'districts' ? 3 : 2))) {
+        if (state.sel.list === 'streets') C.removePoint(item, state.sel.point); else item.points.splice(state.sel.point, 1);
+        state.sel.point = null;
+      } else {
+        state.layout[state.sel.list] = state.layout[state.sel.list].filter((x) => x.id !== item.id);
+        state.sel = null;
+      }
+    });
+  }
+
+  const pointers = new Map();
+  let gesture = null;
+
+  canvas.addEventListener('pointerdown', (ev) => {
+    if (!state.layout) return;
+    canvas.setPointerCapture(ev.pointerId);
+    pointers.set(ev.pointerId, [ev.offsetX, ev.offsetY]);
+    if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()];
+      gesture = { pinch: true, d: Math.hypot(a[0] - b[0], a[1] - b[1]), s: state.view.s, mid: toWorld((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) };
+      return;
+    }
+    const x = ev.offsetX, y = ev.offsetY;
+    gesture = { x, y, t: performance.now(), moved: false, view: { ...state.view } };
+    if (state.tool !== 'select') return;
+    const item = itemOf(state.sel);
+    if (item) {
+      if (state.sel.list === 'squares') {
+        if (screenDist([item.at[0] + item.radius, item.at[1]], x, y) <= HANDLE) { pushHistory(); gesture.radius = true; return; }
+      }
+      const hs = handlesOf(item, state.sel.list);
+      for (let k = 0; k < hs.length; k++) if (screenDist(hs[k], x, y) <= HANDLE) { pushHistory(); gesture.point = k; state.sel.point = k; draw(); return; }
+    }
+  });
+
+  canvas.addEventListener('pointermove', (ev) => {
+    if (!state.layout) return;
+    if (pointers.has(ev.pointerId)) pointers.set(ev.pointerId, [ev.offsetX, ev.offsetY]);
+    if (gesture?.pinch && pointers.size === 2) {
+      const [a, b] = [...pointers.values()];
+      const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      state.view.s = Math.max(0.05, Math.min(40, gesture.s * d / gesture.d));
+      const m = toWorld((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+      state.view.cx += gesture.mid[0] - m[0]; state.view.cz += gesture.mid[1] - m[1];
+      draw();
+      return;
+    }
+    if (state.drawing) { state.drawing.hover = snap(ev.offsetX, ev.offsetY); if (!gesture) draw(); }
+    if (!gesture || gesture.pinch) { if (state.drawing) draw(); return; }
+    const dx = ev.offsetX - gesture.x, dy = ev.offsetY - gesture.y;
+    if (Math.hypot(dx, dy) > TAP) gesture.moved = true;
+    if (!gesture.moved) return;
+    const item = itemOf(state.sel);
+    if (gesture.point != null && item) {
+      const p = state.sel.list === 'streets' ? snap(ev.offsetX, ev.offsetY, item.id) : toWorld(ev.offsetX, ev.offsetY);
+      if (item.points) item.points[gesture.point] = C.pt(p); else item.at = C.pt(p);
+      state.result = C.check(state.layout, ground(), state.rules, state.island);
+      draw();
+      return;
+    }
+    if (gesture.radius && item) {
+      const w = toWorld(ev.offsetX, ev.offsetY);
+      item.radius = Math.max(2, Math.round(Math.hypot(w[0] - item.at[0], w[1] - item.at[1]) * 10) / 10);
+      draw();
+      return;
+    }
+    state.view.cx = gesture.view.cx - dx / state.view.s;
+    state.view.cz = gesture.view.cz + dy / state.view.s;
+    draw();
+  });
+
+  function pointerEnd(ev) {
+    pointers.delete(ev.pointerId);
+    if (!gesture) return;
+    if (gesture.pinch) { if (pointers.size === 0) gesture = null; return; }
+    const g = gesture;
+    gesture = null;
+    if (g.point != null || g.radius) { if (g.moved) changed(true); else state.history.pop(); return; }
+    if (g.moved) return;
+    const x = ev.offsetX, y = ev.offsetY;
+    if (state.tool === 'select') {
+      const h = hit(x, y);
+      state.sel = h ? { ...h, point: null } : null;
+      showSelected();
+      draw();
+      return;
+    }
+    if (DRAWS[state.tool]) {
+      const p = C.pt(snap(x, y));
+      if (!state.drawing) state.drawing = { list: DRAWS[state.tool], kind: state.tool, points: [] };
+      const last = state.drawing.points[state.drawing.points.length - 1];
+      if (!last || Math.hypot(last[0] - p[0], last[1] - p[1]) > 0.5) state.drawing.points.push(p);
+      draw();
+      return;
+    }
+    if (PLACES[state.tool]) place(state.tool, C.pt(toWorld(x, y)));
+  }
+  canvas.addEventListener('pointerup', pointerEnd);
+  canvas.addEventListener('pointercancel', (ev) => { pointers.delete(ev.pointerId); gesture = null; });
+
+  canvas.addEventListener('dblclick', (ev) => {
+    if (!state.layout) return;
+    if (state.drawing) { finishDrawing(); return; }
+    if (state.tool !== 'select') return;
+    const item = itemOf(state.sel);
+    const w = toWorld(ev.offsetX, ev.offsetY);
+    if (!item || !item.points || item.points.length < 2) return;
+    const near = C.toLine(w, item.points);
+    if (near.d * state.view.s > 12) return;
+    edit(() => {
+      if (state.sel.list === 'streets') C.insertPoint(item, near.k, near.at); else item.points.splice(near.k + 1, 0, C.pt(near.at));
+      state.sel.point = near.k + 1;
+    });
+  });
+
+  canvas.addEventListener('wheel', (ev) => {
+    ev.preventDefault();
+    const before = toWorld(ev.offsetX, ev.offsetY);
+    state.view.s = Math.max(0.05, Math.min(40, state.view.s * Math.exp(-ev.deltaY * 0.0015)));
+    const after = toWorld(ev.offsetX, ev.offsetY);
+    state.view.cx += before[0] - after[0]; state.view.cz += before[1] - after[1];
+    draw();
+  }, { passive: false });
+
+  document.addEventListener('keydown', (ev) => {
+    if (ev.target.matches('input, textarea, select')) return;
+    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z') { ev.preventDefault(); if (ev.shiftKey) redo(); else undo(); return; }
+    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'y') { ev.preventDefault(); redo(); return; }
+    if (ev.key === 'Enter') finishDrawing();
+    if (ev.key === 'Escape') { if (state.drawing) { state.drawing = null; draw(); } else { state.sel = null; showSelected(); draw(); } }
+    if (ev.key === 'Delete' || ev.key === 'Backspace') {
+      if (state.drawing) { state.drawing.points.pop(); draw(); } else deleteSelected();
+    }
+  });
+
+  for (const b of document.querySelectorAll('#tools [data-tool]')) b.onclick = () => setTool(b.dataset.tool);
+  $('finish').onclick = finishDrawing;
+  $('fit').onclick = fit;
+  $('undo').onclick = undo;
+  $('redo').onclick = redo;
+  $('fromPlan').onclick = () => { if (state.plan) startFromPlan(); };
+  $('newLayout').onclick = () => { if (state.island) setLayout(C.emptyLayout(state.island), 'an empty layout', 'bare'); };
+  $('openExport').onclick = $('welcomeOpen').onclick = () => $('exportFiles').click();
+  $('openLayout').onclick = () => $('layoutFile').click();
+  $('exportFiles').onchange = (ev) => { takeFiles([...ev.target.files]); ev.target.value = ''; };
+  $('layoutFile').onchange = (ev) => { takeFiles([...ev.target.files]); ev.target.value = ''; };
+  $('save').onclick = save;
+  for (const id of ['slopeFor', 'showContours', 'showToday', 'showNames']) $(id).onchange = draw;
+  $('groundFor').onchange = recheck;
+  $('notes').onchange = () => edit(() => { state.layout.notes = $('notes').value; });
+
+  const wrap = $('mapwrap');
+  let dragDepth = 0;
+  wrap.addEventListener('dragenter', (ev) => { ev.preventDefault(); dragDepth++; $('drop').classList.add('show'); });
+  wrap.addEventListener('dragleave', () => { if (--dragDepth <= 0) { dragDepth = 0; $('drop').classList.remove('show'); } });
+  wrap.addEventListener('dragover', (ev) => ev.preventDefault());
+  wrap.addEventListener('drop', async (ev) => {
+    ev.preventDefault();
+    dragDepth = 0;
+    $('drop').classList.remove('show');
+    const files = [];
+    const items = [...(ev.dataTransfer.items ?? [])];
+    const entries = items.map((i) => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
+    if (entries.some((e) => e.isDirectory)) {
+      const walk = (e) => new Promise((res) => {
+        if (e.isFile) e.file((f) => { files.push(f); res(); }, () => res());
+        else e.createReader().readEntries(async (list) => { for (const x of list) await walk(x); res(); }, () => res());
+      });
+      for (const e of entries) await walk(e);
+    } else files.push(...ev.dataTransfer.files);
+    takeFiles(files);
+  });
+
+  async function save() {
+    if (!state.layout) return;
+    const text = C.serialize(state.layout);
+    const name = 'layout.json';
+    if (window.showSaveFilePicker) {
+      try {
+        const handle = await window.showSaveFilePicker({ suggestedName: name, types: [{ description: 'A city layout', accept: { 'application/json': ['.json'] } }] });
+        const w = await handle.createWritable();
+        await w.write(text);
+        await w.close();
+        $('saved').textContent = `Saved to ${handle.name}.`;
+        return;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    $('saved').textContent = 'Downloaded layout.json.';
+  }
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]); }
+
+  function showChecks() {
+    const r = state.result;
+    if (!r) return;
+    const c = r.counts;
+    const rows = [
+      ['streets', c.streets], ['stretches', c.stretches], ['stretches laid as stairs', `${c.stairs} (${c.flights} flights)`],
+      ['streets ending at a cliff', c.streetsAtCliffs, c.streetsAtCliffs > 0], ['streets ending at the sea', c.streetsAtSea, c.streetsAtSea > 0],
+      ['stretches too steep for their kind', c.steep, c.steep > 0], ['too steep for a stair', c.tooSteep, c.tooSteep > 0],
+      ['cut or raised too far', c.cut + c.fill, c.cut + c.fill > 0], ['in the sea', c.sea, c.sea > 0], ['gates on no main street', c.gatesOff, c.gatesOff > 0],
+      ['dead ends on open ground', c.deadEnds],
+    ];
+    $('counts').innerHTML = `<span class="small" style="grid-column:1/3">${esc(state.from)}, on ${groundKey() === 'today' ? 'the ground as laid today' : 'the island before the city'}</span>` + rows.map(([k, v, bad]) => `<span>${k}</span><b class="${bad ? 'bad' : ''}">${v}</b>`).join('');
+    $('five').innerHTML = r.five.map((f) => `<li><span class="mark ${f.ok ? 'good' : 'bad'}">${f.ok ? '✓' : '✗'}</span><b>${f.key}</b>: ${esc(f.text)}</li>`).join('');
+    $('flagCount').textContent = `(${r.flags.length})`;
+    $('flags').innerHTML = r.flags.map((f, k) => `<li data-k="${k}"><span class="bad">●</span> ${esc(f.text)}</li>`).join('') || '<li class="good">No flags.</li>';
+    for (const li of $('flags').querySelectorAll('li[data-k]')) li.onclick = () => {
+      const f = r.flags[Number(li.dataset.k)];
+      state.view.cx = f.at[0]; state.view.cz = f.at[1]; state.view.s = Math.max(state.view.s, 2.5);
+      const list = state.layout.streets.some((s) => s.id === f.id) ? 'streets' : 'gates';
+      state.sel = { list, id: f.id, point: null };
+      setTool('select');
+      showSelected();
+    };
+  }
+
+  function field(label, html) { return `<div class="row"><label>${label}</label>${html}</div>`; }
+  function options(list, now) { return list.map((k) => `<option${k === now ? ' selected' : ''}>${k}</option>`).join(''); }
+
+  function showSelected() {
+    const item = itemOf(state.sel), box = $('sel');
+    if (!item) { box.innerHTML = 'Nothing selected. Pick the Select tool and tap a street, square, district, edge, landmark or gate.'; return; }
+    const list = state.sel.list;
+    let html = field('name', `<input type="text" id="f-name" value="${esc(item.name)}">`);
+    if (list === 'streets') {
+      html += field('kind', `<select id="f-kind">${options(C.KINDS, item.kind)}</select>`);
+      const si = state.result?.streets.find((x) => x.id === item.id);
+      html += `<p class="small">${C.lengthOf(item.points).toFixed(0)} m, ${item.points.length} points; a ${item.kind} is ${state.rules.kinds[item.kind].width} m wide and climbs at most ${(state.rules.kinds[item.kind].grade * 100).toFixed(0)}% without steps.</p>`;
+      if (si) {
+        html += '<table class="st"><tr><th>stretch</th><th>m</th><th>grade</th><th>check</th><th>stair</th></tr>' + si.stretches.map((x, k) => `<tr><td>${k + 1}</td><td>${x.length.toFixed(0)}</td><td>${(x.grade * 100).toFixed(0)}%</td><td class="${x.cls === 'ok' || x.cls === 'stair' ? 'good' : 'bad'}">${x.cls}${x.stair ? `, ${x.flights} flight${x.flights > 1 ? 's' : ''}` : ''}</td><td><input type="checkbox" data-stair="${k}"${x.stair ? ' checked' : ''}></td></tr>`).join('') + '</table>';
+        html += ['start', 'end'].map((w, k) => {
+          const e = si.ends[k];
+          const said = !e ? '' : e.reason ? (e.reason.why === 'reason' ? '' : `meets ${e.reason.why} ${esc(e.reason.text)}`) : e.ahead ? `<span class="bad">at ${e.ahead === 'cliff' ? 'a cliff' : 'the sea'}</span>` : 'a dead end';
+          return field(`${w}`, `<input type="text" data-end="${k}" placeholder="why it ends here" value="${esc(item.ends[k])}"> <span class="small">${said}</span>`);
+        }).join('');
+      }
+      html += '<div class="row"><button id="f-reverse">Reverse</button>' + (state.sel.point != null ? '<button id="f-delpoint">Delete point</button>' : '') + '<button id="f-del">Delete street</button></div>';
+    } else if (list === 'squares') {
+      html += field('kind', `<select id="f-kind">${options(C.SQUARE_KINDS, item.kind)}</select>`);
+      html += field('radius', `<input type="number" id="f-radius" min="1" step="0.5" value="${item.radius}"> m`);
+      const n = state.result?.nodes.find((x) => x.id === item.id);
+      if (n) html += `<p class="small">${n.arms} arm${n.arms === 1 ? '' : 's'} of street meet here.</p>`;
+      html += '<div class="row"><button id="f-del">Delete square</button></div>';
+    } else if (list === 'districts') {
+      html += field('use', `<input type="text" id="f-use" value="${esc(item.use)}">`);
+      html += field('colour', `<input type="color" id="f-colour" value="${item.colour}">`);
+      html += '<div class="row">' + (state.sel.point != null ? '<button id="f-delpoint">Delete corner</button>' : '') + '<button id="f-del">Delete district</button></div>';
+    } else if (list === 'edges') {
+      html += field('kind', `<select id="f-kind">${options(C.EDGE_KINDS, item.kind)}</select>`);
+      html += '<div class="row">' + (state.sel.point != null ? '<button id="f-delpoint">Delete point</button>' : '') + '<button id="f-del">Delete edge</button></div>';
+    } else if (list === 'landmarks') {
+      html += field('kind', `<select id="f-kind">${options(C.LANDMARK_KINDS, item.kind)}</select>`);
+      html += '<div class="row"><button id="f-del">Delete landmark</button></div>';
+    } else {
+      html += '<div class="row"><button id="f-del">Delete gate</button></div>';
+    }
+    box.innerHTML = `<p class="small">${list.slice(0, -1)} ${item.id}</p>` + html;
+    const on = (id, ev, fn) => { const el = $(id); if (el) el.addEventListener(ev, fn); };
+    on('f-name', 'change', (e) => edit(() => { item.name = e.target.value; }));
+    on('f-kind', 'change', (e) => edit(() => { item.kind = e.target.value; }));
+    on('f-radius', 'change', (e) => edit(() => { item.radius = Number(e.target.value); }));
+    on('f-use', 'change', (e) => edit(() => { item.use = e.target.value; }));
+    on('f-colour', 'change', (e) => edit(() => { item.colour = e.target.value; }));
+    on('f-reverse', 'click', () => edit(() => C.reverse(item)));
+    on('f-del', 'click', () => { state.sel.point = null; deleteSelected(); });
+    on('f-delpoint', 'click', deleteSelected);
+    for (const cb of box.querySelectorAll('[data-stair]')) cb.onchange = () => edit(() => {
+      const k = Number(cb.dataset.stair);
+      item.stairs = cb.checked ? [...item.stairs, k] : item.stairs.filter((i) => i !== k);
+    });
+    for (const inp of box.querySelectorAll('[data-end]')) inp.onchange = () => edit(() => { item.ends[Number(inp.dataset.end)] = inp.value; });
+  }
+
+  new ResizeObserver(() => draw()).observe(wrap);
+  setTool('select');
+  showLegend();
+
+  const base = params.get('export') ?? '../../world/cities/bone/plan/';
+  fromUrl(new URL(base, location.href)).catch(() => { $('welcome').classList.remove('hidden'); });
+})();
+</script>
+</body>
+</html>

@@ -19,3 +19,41 @@ C131 to C134; the glossary's **paper map**).
 
 `PlanExportTests` (core, the island maker's tests) holds the committed heights to the core's at 100 sampled cells and the
 rules file's numbers to the core's; `plan-export.test.mjs` the command's arguments and that the files parse.
+
+## The planner (C132)
+
+`tools/city/planner.html` is the paper map: one HTML file, no build, no script from elsewhere. Opened from a local web
+server at the repository's root (`tools/city/planner.html`) it loads bone's export by itself (`?export=<folder>` for
+another, `?layout=today` to start from today's plan, `?layout=empty`); opened as a file, as a claude.ai artifact or on a
+website it asks for the export's files by a file chooser or a drop (a folder can be dropped too).
+
+- **The map:** the ground image shaded by the heights' relief, contours every 2 m (darker every 10 m) and the coast, and
+  the slope for a main street, a street or a lane by the rules: walkable for that kind (to its grade), needs a stair (to
+  the stair's pitch, 55%), too steep for a stair (to the walkable slope, 60%), a cliff to a walker (beyond). The ground is
+  the island before the city (a new layout's) or as laid today (today's plan's).
+- **The layout:** streets as lines by kind (main, street, lane), squares, districts as painted areas, edges (wall,
+  shore, terrace, ridge, water), landmarks (the great building among them) and gates. Tools: Select (tap, drag the
+  handles, double-tap a street to add a point, Delete), a tool for each thing; points snap to streets; undo and redo.
+  A street's stretches are listed with their grade and check, each can be marked a stair, and each end can be given its
+  reason.
+- **The checks, live:** each stretch steeper than its kind not marked a stair, steeper than a stair, cut deeper or raised
+  higher than the rules let a street, or running into the sea; each street end that meets no street, square, gate,
+  landmark or the quay and faces a cliff (ground steeper than the walkable slope within 15 m ahead) or the sea, without a
+  reason; each gate on no main street; and the five as a checklist (paths in order with a main street from the quay to
+  the great building, edges, two or more named districts, two or more squares where three arms of street meet, the great
+  building and another landmark).
+- **Today's plan** (the button) is the starting proposal: its streets by rank, the market and places as squares, the
+  quarters as districts (round their plots), the wall as an edge, its gates, the great building and the shipyard as
+  landmarks.
+- **Saving:** Save layout writes `layout.json` (the browser's file saving where it has it, else a download); Open layout
+  reads one back. The page keeps a draft in the browser's storage and offers it next time.
+
+The layout's format (`"format": "boatgame-city-layout"`, version 1), metres in the export's frame (x east, z north),
+numbers to 0.1 m: `streets` (`id`, `name`, `kind` main, street or lane, `points`, `stairs` the stretches laid as stairs
+by their index, `ends` the reasons at its start and end), `squares` (`kind`, `at`, `radius`), `districts` (`use`,
+`colour`, `points`), `edges` (`kind`, `points`), `landmarks` (`kind`, `at`), `gates` (`at`), and `notes`.
+
+`planner.test.mjs` runs the page's own logic (`planner-core.mjs` takes it out of the page): a layout edited, saved and
+loaded back is equal; stairs keep their stretches; the checks. `node tools/city/planner-pictures.mjs <folder>
+[today|layout|both]` takes the pictures headless (Playwright's Chromium, the page served from a local port) with the
+checks' counts (`counts.json`).

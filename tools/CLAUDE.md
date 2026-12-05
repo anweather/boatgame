@@ -58,7 +58,7 @@ from there.
 The rest, each in its area's file:
 
 - `views/film.mjs`, `views/film-weather.mjs`, `check/tour-spread.mjs`, `check/tour-editor.mjs`: below.
-- `city/plan-export.mjs` (C131): a great city's island, ground, today's plan and rules for its paper map: `city/README.md`.
+- `city/plan-export.mjs` (C131): a great city's island, ground, today's plan and rules for its paper map; `city/planner.html` (C132) the paper map, `city/planner-pictures.mjs` its pictures headless: `city/README.md`.
 - **No gizmos in films or pictures (T24):** `editor.play()` (`lib/editor.mjs`) turns the Game view's gizmos off
   (the speakers' icons) every time a tool begins Play mode, and leaves them off; `editor.gizmos(on)` sets them.
 - `measure/weather/weather.mjs`, `measure/weather/pace.mjs`, `measure/weather/storm.mjs`, `tools/measure/weather/weather.cs`:
