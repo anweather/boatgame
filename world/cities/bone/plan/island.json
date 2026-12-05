@@ -1,0 +1,23 @@
+{
+  "format": "boatgame-city-island",
+  "version": 1,
+  "seed": 13,
+  "city": "bone",
+  "name": "Mawas",
+  "which": "bone",
+  "island": "Whalefall (whalefall), Huge Crescent, 506 m x1.3, peak 21 m, 1 beach, cliffs 0.31, reef None",
+  "ground": "the island before its city is laid (IslandMaker.Fitted): x east, z north, metres; the grid's row 0 is its north edge",
+  "grid": { "x0": -780, "z0": 606, "cell": 2, "width": 768, "height": 640 },
+  "heights": { "file": "heights.png", "today": "heights-today.png", "lowest": -20, "step": 0.01 },
+  "todayGround": "heights-today.png: the same cells as the game lays the island with today's city (its streets cut in, its terraces and raised shore), the ground today's plan is judged on",
+  "groundImage": "ground.png",
+  "seaLevel": 0,
+  "quay": [-459.06,233.9],
+  "quayEnd": [-485.79,247.52],
+  "seaward": [-0.89,0.45],
+  "anchorage": [-519.65,264.77],
+  "landings": [[-259.23,123.7],[-203.18,79.75],[-141.89,43.03]],
+  "wind": [1,0],
+  "market": [-303.35,147.66],
+  "cityRadius": 300
+}

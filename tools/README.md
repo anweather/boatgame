@@ -15,5 +15,6 @@ backlog's "checks, in layers" (`docs/work/how-we-work.md`). Run them from the re
 | `atlas/` | the world's chart in a browser |
 | `loop/` | the loop prototype, played by the computer and by hand |
 | `nature/` | the field guide's page |
+| `city/` | a great city's paper map: its island exported (`city/plan-export.mjs`, C131), the planner (`city/planner.html`, C132) and its pictures |
 | `telemetry/` | what agent work cost, as commit trailers |
 | `analyzers/` | the game's own Roslyn analyzers, the lint's rules held by Unity's compiler (R17) |
