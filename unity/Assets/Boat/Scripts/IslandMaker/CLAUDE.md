@@ -28,8 +28,8 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   `CliffAt`, `ReefAt`, `beachBearings`, all round the island's middle at (0, 0). `Edge(a, b, x)` is a smooth step
   between edges: Unity's `Mathf.SmoothStep(from, to, t)` is not one (it interpolates from and to by t).
 - **`IslandDraft`**: a grid of heights and grounds; land area, highest, land at the edge.
-- **`IslandCheck`**: `Landings(shape)` (a ray every 3 degrees from the open sea: nothing shoaler than `Draft` until
-  the last `LastStretch` metres, the ground `InlandLook` in under `HighestBeach`, beach at the shore), `Faults`,
+- **`IslandCheck`**: `Landings(shape)`, or `Landings(height, ground, from)` over any ground (I21: the valley isle's file), (a ray every 3 degrees from the open sea: nothing shoaler than `Draft` until
+  the last `LastStretch` metres, the ground `InlandLook` in under `HighestBeach`, beach at the shore; `Landable` one ray), `Faults`,
   `Fit`.
 - **`IslandMaker`**: `For(seed, i, j)`, `Fitted(recipe)` (shape, check, next seed up to `Tries`, then cliffs and reef
   taken away and four beaches), `Sheet(seed, n)` (one of each biome in turn).

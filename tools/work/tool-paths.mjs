@@ -4,8 +4,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { root } from '../lib/machine.mjs';
 import { piece, ownFiles } from '../make/chemistry.mjs';
+import { folder as valleyIsle } from '../make/valley-isle.mjs';
 
-const vendored = (f) => f.startsWith(piece + '/') && !ownFiles.includes(f.slice(piece.length + 1));
+const vendored = (f) => (f.startsWith(piece + '/') && !ownFiles.includes(f.slice(piece.length + 1))) || f.startsWith(valleyIsle + '/');
 
 export const made = ['tools/atlas/out', 'tools/loop/out', 'tools/nature/out', 'tools/sealook/data.js', 'tools/sealook/refs'];
 export const elsewhere = ['tools/workers/', 'tools/probe.sh'];
