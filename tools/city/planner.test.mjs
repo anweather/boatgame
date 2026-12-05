@@ -1,4 +1,4 @@
-// The paper map (C132): the page is one file that loads no script from elsewhere and keeps the browser's storage in try/catch; its heights are read as the export wrote them; a layout made from today's plan, edited, saved and loaded back is equal; a stair keeps its stretch through points added and taken away; and the checks flag a street ending at a cliff or the sea, a stretch too steep for its kind, and say which of the five are present.
+// The paper map (C132) and bone's layout on it (C133): the page is one file that loads no script from elsewhere and keeps the browser's storage in try/catch; its heights are read as the export wrote them; a layout made from today's plan, edited, saved and loaded back is equal; a stair keeps its stretch through points added and taken away; and the checks flag a street ending at a cliff or the sea, a stretch too steep for its kind, and say which of the five are present.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -93,4 +93,13 @@ test('a stretch steeper than its kind is flagged until it is a stair, and an end
   assert.equal(r.flags.filter((f) => f.kind === 'steep' || f.kind === 'sea end').length, 0);
   assert.equal(r.counts.stairs, 2);
   assert.ok(bare);
+});
+
+test("bone's layout (world/cities/bone/plan/layout.json, C133) passes the planner's checks on the island before the city: no flags, the five whole", async () => {
+  const { island, rules, bare } = await loadExport(folder, C);
+  const l = C.parse(readFileSync(path.join(folder, 'layout.json'), 'utf8'));
+  const r = C.check(l, bare, rules, island);
+  assert.deepEqual(plain(r.flags.map((f) => f.text)), []);
+  assert.deepEqual(plain(r.five.filter((f) => !f.ok).map((f) => f.key)), []);
+  assert.equal(r.counts.streetsAtCliffs, 0);
 });
