@@ -155,6 +155,7 @@ public static class CitySquares
         (a.side, b.side) = (b.side, a.side);
         (a.quarter, b.quarter) = (b.quarter, a.quarter);
         (a.byYard, b.byYard) = (b.byYard, a.byYard);
+        (a.row, b.row) = (b.row, a.row);
         w.MarkPlot(a);
         w.MarkPlot(b);
         w.plan.plots.Add(a);
