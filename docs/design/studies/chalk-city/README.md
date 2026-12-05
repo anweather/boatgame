@@ -459,6 +459,57 @@ So its roof shows from 3 of the 8 spots (market-2 and quay-1 when the player tur
 it from none. Most of the spots face away from it, and from the rest the terraces' banks and the houses nearest the eye
 hide it: keeping those views open is C122's. Its thatch reads light gold against the blocks' olive roofs.
 
+## A second landmark: the windmills, 2026-12-05 (C129)
+
+The guide settles which: its silhouette is "windmills on the skyline" (`architecture.md`), and the plan's landmarks
+already named the post mill on the summit as the candidate "if it stands there". It did not: Tonos's one mill stood on
+the summit by the bank's gate (-8,-302), on the gate's side of the wool hall, a 9.3 m mill with sails 3.2 m long drawn as
+the plan's block. So the windmill was drawn bigger from its recipe and a second laid on the far side.
+
+- **The post mill** (`ChalkKit`, its plot 12 x 12, was 7 x 7, so its sails can be a mill's): four sarsen piers and
+  crossed oak sills under a trestle and a 0.6 m post, the oak body 3.2 x 4.6 m from 5 m up under a curved roof, a ladder
+  up to its door on the street side and the four sails, 5.6 m long, on the side away from it (as a post mill's ladder
+  and tail are behind and its sails before). 13.4 to 14.0 m high; the sails stand at the roof's age's turn (10 to 85
+  degrees), two furled to their bars on a mill with its `extra`, a trestle 0.8 m taller with `tall`. The four from the
+  core: `chalk-c129-windmill.png`. Kept: an oak body on a trestle and sarsen piers, four cloth sails. Chosen where the
+  guide is silent: the ladder, the furled pair, the sails' size. Not kept: no door leaf, no millstones inside (shut
+  rooms, as the wool hall's).
+- **Two in a town** (`CityLayouts.Works`): the miller on the summit, and a second on the highest free ground across the
+  town's middle from the first and 150 m or more from the great building. Tonos's first stands at (-39,-326), 14.8 m on
+  ground at 65 m over the gate; its second at (392,-108) on the hill over Halil Rows, its top 66.5 m up, 151 m from the
+  wool hall. Laying the bigger plot moved Tonos's plan: the first mill 38 m along the summit, three major spurs to works
+  (one before), 230 of 239 houses laid (225 before), and some streets renamed (C121's poor-1 is now on Mavan Street).
+
+**Seen from where, measured:** a ray from 1.6 m over every street point of each quarter to each mill's top (and its
+middle), against everything solid:
+
+| Quarter | Street points | The far (east) mill's top, its middle | The summit (west) mill's top, its middle |
+|---|---|---|---|
+| Halil Rows (poor) | 904 | 338, 198 | 159, 22 |
+| Tahon Fields (the gate's) | 462 | 146, 101 | 55, 4 |
+| Ralidul Hill | 927 | 474, 405 | 243, 179 |
+| Nimemeth Yards | 1,017 | 415, 308 | 329, 84 |
+| Zehos Market | 1,093 | 494, 432 | 115, 97 |
+| Sata Quay | 149 | 87, 66 | 7, 3 |
+
+**From C121's 8 spots,** at 10:00 in fair weather, the mills drawn over in flat cyan and counted (pixels at 1280 x 720):
+
+| Spot | As C121 looked: east, west | Turned to the east mill | Turned to the west mill |
+|---|---|---|---|
+| market-1 | 0, 0 | 0 (217 m, the terrace) | 0 |
+| market-2 | 0, 0 | 7 | 0 |
+| quay-1 | 0, 46 | 173 | 30 |
+| quay-2 | 0, 0 | 3 | 0 |
+| gate-1 | **84** (straight down the lane, 441 m), 0 | 77 | **9,806** (44 m), `chalk-seed6-c129-gate-1-toward-west.png` |
+| gate-2 | 0, 0 | 0 | 587 |
+| poor-1 | 0, 0 | 0 (90 m, the street's cut banks) | 0 |
+| poor-2 | 0, 0 | 0 | 0 |
+
+So from the gate a mill stands over you and the far one shows down the lane across the town (`chalk-seed6-c129-gate-1.png`).
+C121's two poor spots lie in sunken streets and see neither; from Sar Street in the Rows the far mill stands on the
+skyline (3,079 px, `chalk-seed6-c129-poor-5-toward-east.png`), and from Ragos Street at the Rows' foot (149 px). Pictures:
+`unity/Builds/pictures/C129/windmill/` and `.../city/after`.
+
 ## Decisions made
 
 - **Tonos is the working chalk city**, as Mawas was bone's. The game's world stays as it is (question 1).
