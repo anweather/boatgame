@@ -64,7 +64,8 @@ ruled away, and every line is read on eye-height stills (C121).
   - *The harbour square* the quay opens straight into (C119, not built; Fapath Stone at Tonos's landing, C115).
   - *The gates' yards* and *the wool hall's yard*, where main roads meet at the bank and the great building (C97).
 - **Landmarks:**
-  - *The wool hall*, the great building: 15.6 m high on the best ground in sight of the sea, the white horse over its
+  - *The wool hall*, the great building: 18 to 21 m high by its thatch's age (Tonos's 18.8 m, drawn from its recipe
+    since C124; its roof shows from 3 of C121's 8 spots) on the best ground in sight of the sea, the white horse over its
     door; from it a visitor looks down the whole street to the harbour (`architecture.md`).
   - *The shipyard's sheer legs*, 15 m, the tallest thing on the shore (`architecture.md`).
   - *The windmill*, a 9.3 m post mill on the summit, where the wind is (the guide's silhouette: "windmills on the
