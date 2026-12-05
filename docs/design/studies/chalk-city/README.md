@@ -368,46 +368,56 @@ plans print the same. Tonos has only its market well since C114 (its squares hol
 well pictured is Ran's (`chalk:4`, 113 m from its market). Pictures: `unity/Builds/pictures/C117/` on the Mac (not in
 git).
 
-## The town core in terraced rows: measured, not yet built (C118)
+## The town core laid in blocks (C118)
 
 The user (2026-12-04, `docs/work/RULINGS.md`, "Chalk's town core is terraced rows"), on C114's stills: the lanes still
 don't read as corridors, a house every 15 m across open grass; in the core houses join wall to wall along the lane, yards
-behind, fronts at the lane; detached houses only on the outskirts.
+behind, fronts at the lane; detached houses only on the outskirts. The first round built the measure (`CityRows`, the
+`rows` tool) and found the core's lanes 10 to 20 m apart, too close for rows (6% of 1,146 m of the lanes' sides within
+10 m of the market's or a square's edge fronted). The user's answer ("Lay blocks first", 2026-12-04): lay the core's
+streets before its houses, lanes about 35 m apart, cross lanes at the blocks' ends, then rows on both sides.
 
-**What is built:** the measure. Chalk's plan rules name its **town core** (`CityPlanRules.rowCore`, 10 m: the ground within
-10 m of the market's or a square's edge; every other kind names none), and `CityRows.Fronted` measures each core lane's
-two sides as play draws them, a metre at a time: the share of its length a building stands at the building line of
-(where another street, the market or a square meets it left out) and its widest gap, against a lane's mouth (its width
-and the building line either side, 6.4 m). Tool: `dotnet run --project core/Islands -c Release -- rows 6:chalk [--core m]
-[--all]`. Tonos's plan is unchanged (`city 6 chalk` the same but the cost line).
+**What is built** (`TownCore`, all of it chalk's plan rules' data: `rowCore` 80 m, `blockEvery` 35 m, `blockLong` 110 m;
+every other kind names none and lays as before, bone's plans the same to the byte):
 
-**What Tonos measures (develop at 3a8100a, the plan as C115 left it):**
+1. The core is the ground within `rowCore` of the market's edge (before: 10 m of the market's or a square's edge). Once the
+   major roads are laid, lanes run along the cross street `blockEvery` apart (a row, its yards, the next row's yards and
+   its row) and cross lanes square to them `blockLong` apart, each clipped to the core and kept off the market; Chalk's
+   cross streets every 90 m and its back lanes along the major roads are no longer laid inside the core.
+2. The core is then closed: no later minor street or lane (the joins, the cross lanes through rows, the knits, the
+   back lanes and side streets of the infill) is laid inside it, but one within 12 m of a building that is not a home
+   (its way to the street) and a building's own footpath.
+3. Once the works have their ground, rows of the flint house (7 m, side wall to side wall, each plot exactly the house's
+   width) are laid along both sides of the core's lanes, cross lanes and major roads, fronts at the building line, as
+   deep as half a block (14.3 m), sliding a metre at a time past a crossing so the next row starts at its corner. A row's
+   plot is never left open, made a play green or moved by a cross lane, and the poor houses are taken from the other
+   homes first (a lean-to cottage is 2 m narrower than a row's plot).
 
-| Core | Core streets (lanes) | Their sides measured | Fronted | Over 80% | No gap over a lane's mouth |
+**What Tonos measures** (`rows 6:chalk`, the core within 80 m of the market's edge):
+
+| | Core lanes | Over 80% fronted | No gap over a lane's mouth | Their sides fronted | Buildings in rows |
 |---|---|---|---|---|---|
-| 10 m | 91 (54) | 1,146 m | 6% | 14 | 43 |
-| 20 m | 134 (97) | 2,961 m | 7% | 9 | 47 |
+| develop (its core, 10 m of the market's or a square's edge) | 54 | 14 | 43 | 6% of 1,146 m | none |
+| this branch | 61 | 17 | 26 | 17% of 1,942 m | 51 |
 
-**Why rows did not get there (four tries, none kept):** a row was laid first in `CityLayouts.Houses`, before every other
-house, on both sides of each core street: plots of the flint house's 7 m every 8 m, the building drawn across the 1 m gap
-so neighbours share their side walls, the front at the lane's line, 26 m deep and shallower where that would not fit.
+Tonos houses its 239 households in 234 homes (5 holding two; 219 homes on develop). **Not met:** every core lane over
+80%. Why, from the misses counted while building (rows tried a metre at a time): the island's own main street from the
+landing winds through the core (no row stands across it), the terrace banks east and west of the market's terrace (a
+row's plot on a bank is a cliff), the quay's works and the market's own ground, and the crossings. The core is mostly one
+10 m terrace round the market, so the rest is the plan's order: the works, spurs and places laid before the rows keep
+their ground. Tries, the share of the core's lanes' sides fronted: core 60 m 30% (5 lanes over 80%), 80 m with blocks
+72 m long 27% (9), 100 m 19% (5), 80 m with 110 m blocks 25% (13); rows laid before the works 24% but they took the fish
+landing's ground and the inn's place by the quay.
 
-| Try | Row houses laid, left at the end | Core | Fronted |
-|---|---|---|---|
-| plots 26, 16 or 13 m deep | 88, 62 | 20 m | 12% of 2,912 m |
-| set back 0.4 m more where the first would not fit | 101, 77 | 20 m | 14% of 2,854 m |
-| also on main streets, 8 m deep, a second pass after the infill | 90, 74 | 10 m | 13% of 1,194 m |
-| a yard of at least 4 m behind (16 m deep) | 50, 36 | 10 m | 8% of 1,120 m |
+Pictures (`above 6:chalk --png <folder> <tag> --at 0,0 --at 0,60 --at -60,0`, develop's plan before, this branch's after;
+and the core 260 m across, cut from `meets 6:chalk --png <folder> <tag> --whole`):
 
-Of the first try's plots that would not go down, 7,324 tries met a street's ground, 1,981 another plot, 1,749 ground kept
-for a square, and 1,864 a terrace's bank. Tonos's core lanes run 10 to 20 m apart and cross every few metres (the
-plan's cross lanes, joins and back lanes, laid before the houses for the walk between doors), so a row with a yard behind
-has no room; and the core within 20 m holds 2,961 m of lane sides for 219 homes (80% of it is 2,369 m, about 296 houses
-at 8 m each, more than the city has). Filling the core needs its streets laid for rows: question 1 below.
-
-Pictures (`above 6:chalk --png docs/design/studies/chalk-city c118 --at 0,0 --at -11,90`, the plan unchanged, so one
-set): `chalk-seed6-c118-at0_0.png` (the market and the lanes round it) and `chalk-seed6-c118-at-11_90.png` (Famegol
-Stone and its lanes).
+| Before | After | What it shows |
+|---|---|---|
+| `chalk-seed6-c118-before-core.png` | `chalk-seed6-c118-after-core.png` | the core, 260 m round the market (rows drawn as one long building) |
+| `chalk-seed6-c118-before-at0_0.png` | `chalk-seed6-c118-after-at0_0.png` | the market and its lanes, 120 m |
+| `chalk-seed6-c118-before-at0_60.png` | `chalk-seed6-c118-after-at0_60.png` | the blocks inland of the market |
+| `chalk-seed6-c118-before-at-60_0.png` | `chalk-seed6-c118-after-at-60_0.png` | the blocks along the cross street |
 
 ## Decisions made
 
@@ -436,12 +446,12 @@ Stone and its lanes).
 
 **C118's**:
 
-1. **Lay chalk's core as blocks for rows?** The core's lanes are too many and too close for houses to line them (above).
-   *Recommended:* a task that lays the core's streets for rows before its houses: parallel lanes about two plot depths
-   apart (about 35 m: a row, its yards, the next row's yards and its row), the cross lanes, joins and back lanes kept out
-   of the blocks, the squares where they meet; then the rows on both sides, judged by `rows 6:chalk` (each core lane over
-   80%, no gap over a lane's mouth). The other choice: take out the core lanes no house fronts where the network keeps
-   one piece and the walks stay short, leaving yards and gardens in their place.
+1. *Answered* (the user, 2026-12-04): lay the core's blocks first. Built (above); 17 of 61 core lanes over 80%, 17% of
+   their sides fronted. **Next question:** the island's main street from the landing and the terrace banks keep rows
+   off most of the core. *Recommended:* lay the blocks along the terrace the market stands on (lanes along its contour,
+   cross lanes down the banks as stairs) and let the core's rows be laid before the works but the quay's (the fish
+   landing and the inn by the quay keep their ground by rule, not by order). The other choice: judge the core on the Mac's
+   eye-height stills of the market's terrace first, where the rows stand.
 
 **C112's** (the numbering below is C106's):
 

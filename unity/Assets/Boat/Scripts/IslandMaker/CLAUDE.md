@@ -4,7 +4,7 @@
 
 - **Is:** `Boat.IslandMaker` (T111): islands from recipes and biomes, and the great cities' plans (`City/`), knowing nothing of the game. Its game-facing files are `../MadeIslands/` (`Boat.MadeIslands`).
 - **Faces:** none: the game takes its islands through `../MadeIslands/`. **May reference:** `Boat.World`, `Boat.Materials` (M04: each city look is the material library's, in its kind or under its city's layer, `CityLooks`) (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
-- **Shaders:** none (the city's are in `Assets/Boat/Shaders/` until the city is cut). **Tests:** `core/Tests.Islandmaker/` (45 files), its Unity tests in `Tests/`, its own test assembly `Boat.IslandMaker.Tests` (R26): `MadeIslandStepsCostTests`, `IslandGrowthTests`, `MadeIslandsAsChartedTests`. **Scene part:** none.
+- **Shaders:** none (the city's are in `Assets/Boat/Shaders/` until the city is cut). **Tests:** `core/Tests.Islandmaker/` (51 files), its Unity tests in `Tests/`, its own test assembly `Boat.IslandMaker.Tests` (R26): `MadeIslandStepsCostTests`, `IslandGrowthTests`, `MadeIslandsAsChartedTests`. **Scene part:** none.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`; `dotnet run --project core/Islands -c Release -- <census|sheet|city ...>` (`../../../../../tools/CLAUDE.md`). The rest of this file is its detail and its gotchas.
 
 Plain C# built in the core (`core/World/World.csproj` takes every file here), and in Unity its own assembly,
@@ -762,18 +762,28 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   street. `CityPlanTests`' "a major road at the quay" accepts a square at the quay that a major road reaches. Tonos:
   Kerul Street in two pieces between the squares, 21 squares (Fapath Stone at the landing), 239 households in 219 homes;
   bone byte for byte. Pictures `docs/design/studies/chalk-city/` (C115).
-- **The town core, measured as corridors (C118, the user after C114's stills: in the core houses join wall to wall along
-  the lane; chalk's, by its plan rules):** `CityPlanRules.rowCore` (chalk's 10 m, every other kind 0) names a city's
-  **town core**, the ground within it of the market's or a square's edge (`CityRows.Core`), and its core streets, its own
-  minor streets and lanes with a point there (`CoreStreets`). `CityRows.Fronted(plan, street, reach)` walks a street's two
-  sides within the core a metre at a time (`Every`): a metre is measured unless another street, the market or a square
-  meets it (`Met`, within the building line and `Clear`), and fronted where a building's footprint (`BuildingWidth` by
-  `BuildingDepth` at `Building`) stands within the building line of its edge; it gives the share fronted and the widest
-  gap, against a lane's mouth (`Mouth`: the lane's width and the building line either side, 6.4 m). Tool `rows
-  [seed:which ...] [--core m] [--all]` (core/Islands). Tonos: 6% of 1,146 m of its core lanes' sides fronted (7% of
-  2,961 m within 20 m); rows laid first in `Houses` reached 14% at most (the study's four tries): the core's lanes run 10
-  to 20 m apart. Its plan is unchanged; laying the core for rows is the user's question (C118's). Tests `CityRowsTests`
-  (a made lane). Study `docs/design/studies/chalk-city/` (C118).
+- **The town core, laid in blocks (C118, the user after C114's stills: in the core houses join wall to wall along the
+  lane; and "Lay blocks first"; chalk's, by its plan rules):** `CityPlanRules.rowCore` (chalk's 80 m, every other kind 0)
+  names a city's **town core**, the ground within it of the market's edge (`CityRows.Core`, `TownCore.InCore`), and its
+  core streets, its own minor streets and lanes with a point there (`CoreStreets`). `TownCore.Lay` (after
+  `CityPlaces.Reserve`, before `JoinEnds`) lays lanes along the cross street (`CityWork.blockAlong`, set by `Chalk`)
+  `blockEvery` (35 m) apart and cross lanes square to them `blockLong` (110 m) apart, clipped to the core and off the
+  market, and closes the core (`CityWork.blocked`: `CityWork.Street` and `Lay` lay no minor street or lane there but
+  within `WorkReach` of a building that is not a home, `ByAWork`; `Fronting`'s footpaths are let through); `Chalk` lays
+  no cross street or back lane inside the core. `TownCore.Rows` (after `CitySquares.Reserve`, before `Houses`, so the
+  works keep their ground) lays the house along both sides of each core lane and major road, each plot exactly the
+  house's width (`CityPlot.row`; `CityWork.Fits` lets a row's plot share a cell with its neighbour's, `Overlaps` keeps
+  them off each other), its front at the building line, half a block deep (`DepthFor`), sliding `Slide` past a crossing.
+  `Houses` counts the rows as laid; a row's plot is never opened, made a green or moved by a cross lane (`CityOpen`,
+  `Through`), is swapped with its row flag (`CitySquares.Swap`), and `Rank` takes the poor from the other homes first
+  (`RowsLast`). A building moved to a street (`Moved`) is not stood with its door over the water. `CityRows.Fronted(plan,
+  street, reach)` walks a street's two sides within the core a metre at a time (`Every`): a metre is measured unless
+  another street, the market or a square meets it (`Met`), and fronted where a building's footprint stands within the
+  building line of its edge; it gives the share fronted and the widest gap, against a lane's mouth (`Mouth`, 6.4 m). Tool
+  `rows [seed:which ...] [--core m] [--all]` (core/Islands). Tonos: 51 buildings in rows, 17 of its 61 core lanes over 80%
+  fronted, 17% of 1,942 m of their sides (develop: 6% of 1,146 m within 10 m of the market's or a square's edge); 239
+  households in 234 homes; the island's main street from the landing and the terrace banks keep rows off most of it.
+  Tests `CityRowsTests` (a made lane), `TownCoreTests` (long). Study `docs/design/studies/chalk-city/` (C118).
 - **Streets level across, set into the hill (C85, the user at Mawas: "the roads don't lay out sideways on the hills ...
   the road should run on flat ground when they're running horizontally"; "the hills kinda cut through the grass"):**
   `StreetBeds.Lay`, last in `CityLayouts.Lay` (taken off first by `StreetBeds.Undo`, which gives the heights and steps
