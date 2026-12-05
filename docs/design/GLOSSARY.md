@@ -89,6 +89,13 @@ and the sailing word follows once in brackets.
   cuts its ground in and the roles it lays from its kit. Two kinds sharing a plan share its rules; a town after a city
   takes its widths and terrace only.
 
+**Paper map** (a city's) and its **layout**
+: A great city's island seen from above in a browser, where its streets, squares, quarters, edges, landmarks and gates
+  are drawn and moved by hand before the game lays them (C131 to C134; the ruling "Bone's layout on a paper map"). Its
+  **export** (`world/cities/<city>/plan/`, `tools/city/plan-export.mjs`) is the island's heights and ground before the
+  city is laid, today's plan and the rules a layout is checked by; its **layout** is the file the user settles
+  (`layout.json`), which the game then lays the city from.
+
 **City compendium**
 : The one place a great city is described (C34, `docs/design/cities/`): a folder a city theme with its region,
   materials, architecture, furniture, plan, people, goods, voice and open questions. Written first; the code follows it.
