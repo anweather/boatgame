@@ -289,9 +289,11 @@ unchanged to the byte (`city 13 bone`, `city 15 bone`, `city 1 bone`, the cost l
   stepped or banked over the rest (`CityCorridorsTests` prints each). **Not yet:** the island's main street from the
   landing still runs through Towa Stone and Pegok Stone (C115).
 
-- **Checked (a 4-core cloud machine with .NET 8, no Unity):** bone's plans byte for byte; the island maker's whole long
-  set; the core's whole plain set and the tools' tests; the lint (the report on the branch's last commit gives the
-  numbers).
+- **Checked (on fbef4f7, a 4-core cloud machine with .NET 8, no Unity):** `city 13 bone`, `city 15 bone` and `city 1
+  bone` the same to the byte but the cost line; the island maker's whole long set 233 passed, 2 skipped, 0 failed
+  (C112's report: 227, 2, 0; six new tests in `CityCorridorsTests`); the core's whole plain set (`check/picked.mjs
+  origin/develop --all --run`, 29 of 29 projects) and the tools' tests (357: 335 passed, 22 skipped, 0 failed); the
+  lint, no errors.
 - **What else moved:** settling Tonos with its island takes about 11.8 s here (11.5 s on `develop`). a street that ends on a square's
   edge is no longer cut back to a terrace stair there (Wogor Street on Tomen Stone reaches it by its own steps).
 
