@@ -117,9 +117,11 @@ public sealed class IslandShape
 
     public float BeachAt(Vector2 p) => GrownWins(p) ? grown.BeachAt(p - grownAt) : OwnBeachAt(p);
 
-    float OwnBeachAt(Vector2 p)
+    float OwnBeachAt(Vector2 p) => NearTheMiddle(p) ? AroundTheMiddle(p, BeachOnBearing) : BeachOnBearing(Bearing(p));
+
+    float BeachOnBearing(float bearing)
     {
-        float bearing = Bearing(p), most = 0f;
+        float most = 0f;
         foreach (var at in beachBearings)
         {
             float off = Mathf.Abs(Mathf.DeltaAngle(bearing, at)) / (recipe.beachArc * 0.5f);
@@ -128,14 +130,47 @@ public sealed class IslandShape
         return most;
     }
 
+    public const float MiddleWithin = 80f, MiddleSpread = 120f, MiddleStep = 2f;
+
+    public float MiddleReach => Mathf.Min(MiddleWithin, recipe.radius);
+
+    public float MiddleSpan(float r)
+    {
+        float within = MiddleReach;
+        if (r >= within) return 0f;
+        if (r * 4f <= within) return 360f;
+        return Mathf.Min(360f, MiddleSpread * (within / r - 1f));
+    }
+
+    bool NearTheMiddle(Vector2 p) => MiddleSpan(p.magnitude) >= MiddleStep;
+
+    float AroundTheMiddle(Vector2 p, System.Func<float, float> onBearing)
+    {
+        float bearing = Bearing(p), span = MiddleSpan(p.magnitude);
+        int most = Mathf.FloorToInt(span / MiddleStep);
+        float sum = 0f, weights = 0f;
+        for (int k = -most; k <= most; k++)
+        {
+            float off = k * MiddleStep, w = 1f - Mathf.Abs(off) / span;
+            sum += w * onBearing(bearing + off);
+            weights += w;
+        }
+        return sum / weights;
+    }
+
     public float CliffAt(Vector2 p, float beach) => GrownWins(p) ? grown.CliffAt(p - grownAt, beach) : OwnCliffAt(p, beach);
 
     float OwnCliffAt(Vector2 p, float beach)
     {
         if (recipe.cliffs <= 0f) return 0f;
-        var d = Compass(Bearing(p));
+        return (NearTheMiddle(p) ? AroundTheMiddle(p, CliffOnBearing) : CliffOnBearing(Bearing(p))) * (1f - beach);
+    }
+
+    float CliffOnBearing(float bearing)
+    {
+        var d = Compass(bearing);
         float v = (Fbm(d * 2.2f + new Vector2(61f, 13f)) + 1f) * 0.5f;
-        return Edge(-0.12f, 0.12f, recipe.cliffs - v) * (1f - beach);
+        return Edge(-0.12f, 0.12f, recipe.cliffs - v);
     }
 
     float Raised(Vector2 p, float inland, float size)
