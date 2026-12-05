@@ -256,6 +256,22 @@ Pictures (`dotnet run --project core/Islands -c Release -- above 6:chalk --png d
 | `chalk-seed6-c112-before-at76_-30.png` | `chalk-seed6-c112-after-at76_-30.png` | Towa Stone, where Kerul Street, Haril Street and Logopas Street crossed and joined |
 | `chalk-seed6-c112-before-at113_101.png` | `chalk-seed6-c112-after-at113_101.png` | Pewalith Stone, C97's Pewalith Well |
 
+## Chalk's hamlets land on its fish landing; its inn fire, well-heads and troughs magenta (C113)
+
+The user (2026-12-04, `docs/work/RULINGS.md`, "Chalk's countryside while its pieces are made"), on C110's questions 2
+and 3. Chalk's kit names its own fish landing for `SettlementRole.Landing` (`ChalkKit.City`'s `settlementPieces`): the oak
+stage on posts from the shore out over the beach, its steps, gutting table, baskets, capstan and net rack, the building
+type the city's waterfront already lays. A fishing hamlet finds it among chalk's building types and lays it as the city
+lays its plots (`CityHamlets`), so Tonos's three hamlets' landings are no longer magenta. Every other settlement role is
+still the checker (round 14).
+
+The inn's fire, the market's well-head and its troughs are drawn as a plain shape in the kit's footing only where the
+kit says so (`KitCity.plain`, `KitBuildings.DrawsPlain`): every kit keeps them (`KitCity.PlainKinds`) but chalk's, which
+has none until it designs its own, so they are the missing look's blocks of their plain shapes' sizes (`MissingSize`:
+1.4 x 0.8 x 1.4 m, 1.6 x 0.6 x 0.6 m and 1 x 0.3 x 1 m). The inn fire's light and flame (`CityLamps`) are unchanged.
+Bone keeps its plain shapes, so its plans print the same (`city 13 bone`, `city 1 bone`, `hinterland 13:bone 1:bone
+6:chalk`). Pictures: `unity/Builds/pictures/C113/` on the Mac (not in git).
+
 ## Squares that read as squares, lanes as corridors (C114)
 
 The user (2026-12-04), on C112's stills: the squares hardly read as squares, Towa's and Pewalith's paving patchy on the

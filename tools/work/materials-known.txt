@@ -8,9 +8,7 @@ Scripts/Boats/PatchesShown.cs 1
 Scripts/Boats/ShipLook.cs 1
 Scripts/City/Look/BoneCobbles.cs 3
 Scripts/City/Scene/CityGround.cs 1
-Scripts/City/Scene/CityLamps.cs 1
 Scripts/City/Scene/CityPeople.cs 3
-Scripts/IslandMaker/City/CitySkyline.cs 1
 Scripts/Land/Editor/SandPart.cs 1
 Scripts/Land/GamePost.cs 2
 Scripts/Land/LooseThings.cs 1

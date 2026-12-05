@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The great cities' building types and furniture as building kit recipes (C31, D18): eight cities a world can draw from (the chalk city on green downs, the terraced cone, the white grid on salt pans, the bone city on a whalefall, the city on the sleeping giant's back, the stilt city in the mangroves, the town in the mushroom caps, the cliff city of the birds), each with its building types and its furniture made from its own island's entries alone, and the shapes they share (a walled shell, an inside's floor and faces, a sign: a thing hung out and a board for a name in the city's own lettering). A city is asked for by its name, its biome, its great site's id or its city theme's id, a type by its name or its role; Make sizes a type to a plot's frontage and depth, Street gives a row of houses no two alike, from the seed. A part a city's kit does not have is its own placeholder, never another kit's (C109): Own gives the city's part or the placeholder asked for, People magenta figures (MissingPeople), DoorLamp and Missing a block of the part's size (MissingSize) in the missing look (CityLooks.Missing, the library's magenta-and-black checker). A country settlement asks its city's kit by role (C110): Settlement gives the kit's own piece for a SettlementRole (one of its types, its furniture or its fronts), else a block of the part's own size in the missing look; Play the kit's play thing, FieldWall its field wall along a field's edge (MissingRun: a block a length, each on its ground, where it has none); HomeOf its house or poor house by role.
+// The great cities' building types and furniture as building kit recipes (C31, D18): eight cities a world can draw from (the chalk city on green downs, the terraced cone, the white grid on salt pans, the bone city on a whalefall, the city on the sleeping giant's back, the stilt city in the mangroves, the town in the mushroom caps, the cliff city of the birds), each with its building types and its furniture made from its own island's entries alone, and the shapes they share (a walled shell, an inside's floor and faces, a sign: a thing hung out and a board for a name in the city's own lettering). A city is asked for by its name, its biome, its great site's id or its city theme's id, a type by its name or its role; Make sizes a type to a plot's frontage and depth, Street gives a row of houses no two alike, from the seed. A part a city's kit does not have is its own placeholder, never another kit's (C109): Own gives the city's part or the placeholder asked for, People magenta figures (MissingPeople), DoorLamp and Missing a block of the part's size (MissingSize) in the missing look (CityLooks.Missing, the library's magenta-and-black checker). A country settlement asks its city's kit by role (C110): Settlement gives the kit's own piece for a SettlementRole (one of its types, its furniture or its fronts), else a block of the part's own size in the missing look; Play the kit's play thing, FieldWall its field wall along a field's edge (MissingRun: a block a length, each on its ground, where it has none); HomeOf its house or poor house by role. The plain shapes in a kit's footing (the well-head, the trough, the inn's fire: KitCity.PlainKinds) stand only where its plain names them (DrawsPlain; C116: only bone's names them, so every other kit's are the missing look's blocks of their sizes until it designs its own).
 public static class FurnitureKind
 {
     public const string Seat = "seat", Bed = "bed", Table = "table", Store = "store", Lamp = "lamp", Hearth = "hearth", MarketStall = "stall", Sign = "sign", Water = "water", Tie = "tie";
@@ -80,6 +80,8 @@ public sealed class KitCity : IKit
     public System.Func<KitRecipe, string> doorStuff;
     public Dictionary<SettlementRole, string> settlementPieces = new();
     public System.Func<IReadOnlyList<float>, int, KitRecipe> fieldWall;
+    public static readonly string[] PlainKinds = { "well-head", "trough", "inn fire" };
+    public string[] plain = System.Array.Empty<string>();
     KitNeed[] needs;
 
     public KitCity(string id, string biome, string site, string title, string lettering, KitType[] types, KitType[] furniture)
@@ -179,6 +181,8 @@ public static class KitBuildings
 
     public const string DoorLampKind = "door lamp";
 
+    public static bool DrawsPlain(KitCity c, string kind) => System.Array.IndexOf(c != null ? c.plain : KitCity.PlainKinds, kind) >= 0;
+
     public static readonly KitPeople MissingPeople = new(CityLooks.Missing, new[] { new KitCloth(CityLooks.Missing) }, CityLooks.Missing, CityLooks.Missing);
 
     public static KitPeople People(string city) => Own(city, c => c.people, c => MissingPeople);
@@ -196,6 +200,9 @@ public static class KitBuildings
         "inn table" => new Vector3(1.8f, 0.75f, 0.7f),
         "bollard" => new Vector3(0.4f, 0.8f, 0.4f),
         "censer" => new Vector3(0.6f, 1f, 0.6f),
+        "well-head" => new Vector3(1.4f, 0.8f, 1.4f),
+        "trough" => new Vector3(1.6f, 0.6f, 0.6f),
+        "inn fire" => new Vector3(1f, 0.3f, 1f),
         CitySquares.Stone => new Vector3(1.4f, 3.6f, 0.9f),
         _ => Vector3.one,
     };
