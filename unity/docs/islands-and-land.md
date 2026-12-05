@@ -105,8 +105,22 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   north of the middle), no ways, the looks a plain palette (`IsleFileGround.Plain`) until the island maker dresses it.
   `IslandCheck.Landings(height, ground, from)` and `Landable` take any ground, so the landing check runs over the file:
   its landings at chem-core 0.1.1 are 81 degrees (over 51), 165 (over 102, from 114 to 216: the valley's south-east beach
-  lands at 135, 385 m east and south of the middle), 237, 273 and 0. Not placed in the world yet (I22).
+  lands at 135, 385 m east and south of the middle), 237, 273 and 0.
   `core/Tests.Landplan/IsleFileGroundTests`.
+  **Its place (I22, D55):** fixed from home, the same in every world: `IslandPlan.ValleyCentre`, 12,250 m at 315 degrees
+  from the home island's middle (`World.HomeCentre`, not the dock head, so no seed moves it), (-8,662, 8,962). The plan
+  is `IslandPlan.MakeValley(seed, ground)`: a `High` plan whose `made` is the file's ground and `half` the file's square
+  (1,296 m). `IslandWorld.ValleyGround` hands the ground in; with it, `IslandWorld.Valley(seed)` keeps the plan with the
+  seed's other kept islands and `Near` hands it out; without it there is no isle (play hands none yet: I24 hands it in).
+  Its place is kept either way, so the other islands are the same whether it is there or not: the plan's squares drop an
+  island within `ValleyClear` (250 m) of its reach (`ValleyReach` 1,840 m, the square's corner; `CrowdsValley`), and the
+  island maker lays its islands clear of it (`IslandWorld.HandMade(seed)`: the home island, the wreck cay, the forest
+  island and the valley isle's place, the one list the game, `NearestCity` and the core's tools hand `IslandLayout.All`).
+  No island of seeds 1 to 60 is dropped or moved but in seeds 40 and 47 (an island maker's island within `Apart`).
+  Its landing is the valley's beach, by bearing for this isle only: the ray in at `ValleyLanding` (135 degrees) lands at
+  (385, -385) m from its middle, world (-8,277, 8,577), facing home. `core/Tests.Landplan/ValleyIsleTests` (five seeds:
+  the same place, clear of every other island by 317 m or more with the cities' grown land, the other islands the same
+  with it and without).
 - **The forest island (B147; GLOSSARY: forest island).** `IslandPlan.Forest(seed)`, one plan a seed, kept (as
   `Wreck`): kind `IslandKind.Tall`, its ground made by `TallLand` (the same file), which `Shape` hands it to; no flax
   (`Flax.Grows` wants `High`), no palms, no reef, no land or sea breeze yet (`LandAndSeaBreeze.Share` gives a new kind

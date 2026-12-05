@@ -12,9 +12,7 @@ public class CityIslandsTests
 
     public const float FieldsLeast = 0.45f, BedsLeast = 0.4f, ShareLeast = 0.07f, ShareMost = 0.15f, NeckLeast = 0.85f, NeckStep = 8f;
 
-    static List<Vector3> Avoid(int seed) => new() { Hand(IslandPlan.Home(seed)), Hand(IslandPlan.Wreck(seed)), Hand(IslandPlan.Forest(seed)) };
-
-    static Vector3 Hand(IslandPlan p) => new Vector3(p.centre.x, p.centre.y, p.half);
+    static List<Vector3> Avoid(int seed) => IslandWorld.Current.HandMade(seed);
 
     [Test]
     public void NoLandTouchesOnceTheCitiesAreGrown([ValueSource(nameof(Seeds))] int seed)

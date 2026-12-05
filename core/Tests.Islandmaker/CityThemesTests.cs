@@ -14,8 +14,7 @@ public class CityThemesTests
         lock (worlds)
         {
             if (worlds.TryGetValue(seed, out var w)) return w;
-            var avoid = new List<Vector3>();
-            foreach (var p in new[] { IslandPlan.Home(seed), IslandPlan.Wreck(seed), IslandPlan.Forest(seed) }) avoid.Add(new Vector3(p.centre.x, p.centre.y, p.half));
+            var avoid = IslandWorld.Current.HandMade(seed);
             var placed = IslandLayout.All(seed, avoid);
             w = (placed, WorldSites.Make(seed, placed));
             worlds[seed] = w;

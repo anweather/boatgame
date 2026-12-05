@@ -1931,7 +1931,8 @@ and the sailing word follows once in brackets.
 : The 5e game's spell valley on its island (3 x 3 of its world squares, about 2.6 km across), brought into the boat's
   sea (I18 to I27). **The isle's file** is the island file the 5e game makes of it (`island.json`, `island.bin`: a
   height and a ground look a 1.5 m cell), copied into the boat checked by its hash (I20,
-  `unity/Assets/StreamingAssets/ValleyIsle/`). The **valley** is the middle square, which plays as the file has it.
+  `unity/Assets/StreamingAssets/ValleyIsle/`). The **valley** is the middle square, which plays as the file has it. The isle
+  stands 12.25 km north-west of home in every world (D55), its landing the valley's south-east beach.
 
 **Village**
 : Home: the players and the villagers, who work while the crew is at sea

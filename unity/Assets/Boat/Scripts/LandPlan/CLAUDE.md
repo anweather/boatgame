@@ -12,14 +12,16 @@ Unity object and nothing of the game above it; what the sea, the sky, the far fi
 the land. It references only `Boat.World` (and `Boat.Analyzers`); the core compiles it as the `landplan` module.
 
 - `IsleFileGround` (I21): the valley isle's ground read from its file (`unity/Assets/StreamingAssets/ValleyIsle/`), an
-  `IMadeGround` (`../../../../docs/islands-and-land.md`, "The valley isle's file").
+  `IMadeGround` (`../../../../docs/islands-and-land.md`, "The valley isle's file"); placed by I22 (D55): `IslandPlan.MakeValley`,
+  `ValleyCentre` (12,250 m at 315 degrees from home's middle), `IslandWorld.ValleyGround`, `Valley(seed)`, `HandMade(seed)`
+  (the hand-made islands and the valley's place, the one avoid list for `IslandLayout.All`), `CrowdsValley`; `ValleyIsleTests`.
 - `IslandPlan`, `IslandSource` (the island maker's islands handed in, `IIslandSource`), `HillPath`, `IslandRocks`,
   `ForestTrees`, `BeachPlants`, `InlandPlants`: the islands and what grows and lies on them
   (`../../../../docs/islands-and-land.md`).
 - `IslandWorld` (R30, the glossary's islands' world): the context that owns what `IslandPlan` kept in statics before
   it: the source and `SourceAlone`, the focus and `FocusSeed`, the counts (`Changes`, `Making`), the generation options
   (`IslandOptions`: rocks, beach plants and inland plants hidden; `-no-rocks` sets the current world's), the inland
-  plants' stands (`Keep`, `Drop`, `DenseAt`), and the kept home, wreck and forest islands, a seed at a time, at most
+  plants' stands (`Keep`, `Drop`, `DenseAt`), and the kept home, wreck, forest and valley islands, a seed at a time, at most
   `SeedsKept` (16) seeds, the oldest let go first, all by `Forget()`. `IslandPlan`'s statics (`Source`, `Focus`, `Home`,
   `For`, `Near` ...), `InlandPlants.Keep`/`Drop`/`DenseAt` and the builds without options (`BeachPlants.Build`,
   `InlandPlants.Build`, `IslandRocks.Build`) read `IslandWorld.Current`; `IslandWorld.Use(world)` puts another in its
