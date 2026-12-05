@@ -35,8 +35,7 @@ public static class LoopExport
         var home = IslandPlan.Home(seed);
         var wreck = IslandPlan.Wreck(seed);
         var forest = IslandPlan.Forest(seed);
-        var avoid = new List<Vector3>();
-        foreach (var p in new[] { home, wreck, forest }) avoid.Add(new Vector3(p.centre.x, p.centre.y, p.half));
+        var avoid = IslandWorld.Current.HandMade(seed);
         var placed = IslandLayout.All(seed, avoid);
         var ws = WorldSites.Make(seed, placed);
         var made = new Entry[placed.Count];

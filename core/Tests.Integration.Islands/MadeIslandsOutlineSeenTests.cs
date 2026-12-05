@@ -60,8 +60,7 @@ public class MadeIslandsOutlineSeenTests
         }
         MadeIslands.Stop();
         MadeIslands.Use();
-        var avoid = new List<Vector3>();
-        foreach (var p in new[] { IslandPlan.Home(1), IslandPlan.Wreck(1), IslandPlan.Forest(1) }) avoid.Add(new Vector3(p.centre.x, p.centre.y, p.half));
+        var avoid = IslandWorld.Current.HandMade(1);
         var placed = IslandLayout.All(1, avoid);
         var unseen = new List<string>();
         var taller = new List<string>();

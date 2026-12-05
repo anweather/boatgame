@@ -485,9 +485,7 @@ public sealed class MadeIslands : IIslandSource
         {
             if (worlds.TryGetValue(worldSeed, out var w)) return w;
             w = new Laid { seed = worldSeed };
-            var avoid = new List<Vector3>();
-            foreach (var p in new[] { world.Home(worldSeed), world.Wreck(worldSeed), world.Forest(worldSeed) }) avoid.Add(new Vector3(p.centre.x, p.centre.y, p.half));
-            var placed = IslandLayout.All(worldSeed, avoid);
+            var placed = IslandLayout.All(worldSeed, world.HandMade(worldSeed));
             foreach (var p in placed)
             {
                 var at = new Vector2Int(p.i, p.j);

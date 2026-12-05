@@ -32,3 +32,28 @@ All five have only sparse trees (about 2% of cells). The isle's two generated vi
 corner and the Grey Mere on the east coast, are outside the circles. The 5e generator's roads, ruins and villages are
 not in the island file: it carries heights, looks and the valley's things only. So the island maker can lay these areas
 out freshly.
+
+## The island maker's dress (I23)
+
+`plan.png` is the isle's plan as the island maker dresses it (`dotnet run --project core/Islands -c Release -- valley
+docs/design/studies/valley-isle/plan.png 960`): the file from above, 2.7 m a pixel, north up; the valley's square white
+(the middle of the 3 x 3, 864 m a side, nothing laid in it and its looks the file's own), the five circles red, and the
+site laid in each gold, numbered by its circle.
+
+- **Biome:** green downs, the best fit (`Biome.Fit`) for the isle's place by the maker's own climate: warmth 0.67 by its
+  latitude, strangeness 0.19 by its distance from home, wetness 0.60 (the isle's own: a reed lake, rivers, green). Its
+  nature: 8 plants, 4 stones, 7 animals. Its looks are drawn on the beaches and the green ground outside the valley; the
+  rock, the roads and the water keep the file's, so the ridge round the valley has no seam at the square's edge.
+- **The sites:** in each circle the maker's rule picks one site or sight its ground suits (a major site before a sight,
+  a sight before a minor site, then the one the most of the circle suits; no kind twice), laid at the suiting spot nearest
+  the circle's middle with its whole footprint inside the circle, on land, off the water and out of the valley:
+
+| # | Area | Laid | At (m) |
+|---|---|---|---|
+| 1 | West strip, north half | a windmill on the hill | −856, +589 |
+| 2 | North of the valley's ridge | an old mine | −273, +959 |
+| 3 | East, between the rock and the reed lake | temple ruins | +787, +395 |
+| 4 | West strip, south half | a stargazer's tower | −729, −498 |
+| 5 | South-west, near the bottom coast | a ruined keep | −460, −813 |
+
+Tests: `core/Tests.Landplan/ValleyIsleDressTests`. Nothing of it is drawn in play yet (I24 onward).

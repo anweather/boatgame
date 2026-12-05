@@ -8,9 +8,7 @@ public class IslandLayoutTests
 {
     static List<PlacedIsland> placed;
 
-    static List<Vector3> Avoid() => new() { Hand(IslandPlan.Home(1)), Hand(IslandPlan.Wreck(1)), Hand(IslandPlan.Forest(1)) };
-
-    static Vector3 Hand(IslandPlan p) => new Vector3(p.centre.x, p.centre.y, p.half);
+    static List<Vector3> Avoid() => IslandWorld.Current.HandMade(1);
 
     static List<PlacedIsland> All() => placed ??= IslandLayout.All(1, Avoid());
 
