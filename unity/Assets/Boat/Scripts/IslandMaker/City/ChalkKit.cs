@@ -6,6 +6,7 @@ public static class ChalkKit
     const string Id = "chalk";
     const string Flint = "chalk.flint", Chalk = "chalk.chalk", Sarsen = "chalk.sarsen", Oak = "chalk.oak", Ash = "chalk.ash", Straw = "chalk.straw", Wool = "chalk.wool";
     const float Plinth = 0.5f, Thick = KitBuildings.WallThick, Inset = 0.3f;
+    public const float WoolHallWalls = 6f, WoolHallBand = 1.6f, BandHigh = 0.3f, BandProud = 0.04f;
 
     public static readonly KitCity City = new KitCity(Id, "downs", "city", "the chalk city", "letters cut into a chalk block, the cuts filled with flint so they read black",
         new[]
@@ -86,18 +87,23 @@ public static class ChalkKit
 
     static void WoolHall(KitRecipe r)
     {
-        float w = r.frontage - Inset * 2f, d = r.depth - Inset * 2f, high = 6f;
+        var v = r.variant;
+        float w = r.frontage - Inset * 2f, d = r.depth - Inset * 2f, high = WoolHallWalls;
         float door = w * 0.5f, doorWide = 3.2f;
         var front = new[] { new KitOpening(door - doorWide * 0.5f, doorWide, 4f), new KitOpening(1.2f, 1f, 1.6f, 4.4f), new KitOpening(w - 2.2f, 1f, 1.6f, 4.4f) };
         var sides = new System.Collections.Generic.List<KitOpening>();
-        for (float z = 2f; z < d - 3f; z += 4f) sides.Add(new KitOpening(z, 1.1f, 2.2f, 2.4f));
-        KitBuildings.Shell(r, Flint, Chalk, Sarsen, Inset, Inset, w, d, high, 0.6f, Plinth, front, null, sides.ToArray(), sides.ToArray());
-        for (float y = 1.6f; y < high - 0.5f; y += 1.6f)
-            KitParts.Wall(r, Chalk, null, null, new Vector3(Inset, y, Inset + d - 0.6f), true, w, 0.3f, 0.62f, 0f);
+        for (float z = 2f; z < d - 3f; z += 4f) sides.Add(new KitOpening(z, 1.1f, 3f, 1.9f));
+        var side = sides.ToArray();
+        KitBuildings.Shell(r, Flint, Chalk, Sarsen, Inset, Inset, w, d, high, 0.6f, Plinth, front, null, side, side);
+        ChalkBands(r, new Vector3(Inset, r.floor, Inset), true, w, high, front, -1f);
+        ChalkBands(r, new Vector3(Inset, r.floor, Inset + d - 0.6f), true, w, high, new KitOpening[0], 1f);
+        ChalkBands(r, new Vector3(Inset, r.floor, Inset + 0.6f), false, d - 1.2f, high, side, -1f);
+        ChalkBands(r, new Vector3(Inset + w - 0.6f, r.floor, Inset + 0.6f), false, d - 1.2f, high, side, 1f);
         r.Door(Inset + door, doorWide, 4f, Inset);
-        float rise = w * 0.6f;
+        WhiteHorse(r, new Vector3(Inset + door, r.floor + 4.5f, Inset));
+        float rise = w * (0.75f + 0.08f * v.age);
         KitParts.ShingleRoof(r, Straw, Flint, new Vector3(Inset - 0.2f, high, Inset - 0.2f), w + 0.4f, d + 0.4f, rise, true);
-        KitParts.Tower(r, Oak, Oak, new Vector3(Inset + w * 0.5f, high + rise - 0.6f, Inset + d * 0.5f), 1.6f, 2.4f, 2.2f, TowerHead.Slats, 1.4f);
+        KitParts.Tower(r, Oak, Oak, new Vector3(Inset + w * 0.5f, high + rise - 0.9f, Inset + d * 0.5f), 2.4f, 3.6f, 3f, TowerHead.Slats, 1.8f);
         KitBuildings.Inner(r, Chalk, Chalk, Inset, Inset, w, d, 0.6f, high);
         for (float z = 4f; z < d - 2f; z += 4f)
         {
@@ -117,6 +123,46 @@ public static class ChalkKit
         r.Inside = false;
         r.Block(SolidShape.Box, Flint, new Vector3(Inset, 0f, Inset), new Vector3(Inset + w, high, Inset + d));
         r.Block(SolidShape.Prism, Straw, new Vector3(Inset - 0.2f, high, Inset - 0.2f), new Vector3(Inset + w + 0.2f, high + rise, Inset + d + 0.2f));
+    }
+
+    static void ChalkBands(KitRecipe r, Vector3 lo, bool alongX, float length, float high, KitOpening[] openings, float outward)
+    {
+        Vector3 a = alongX ? Vector3.right : Vector3.forward, n = alongX ? Vector3.forward : Vector3.right;
+        var from = lo + n * (outward < 0f ? -BandProud : 0f);
+        for (float y = WoolHallBand; y < high - 0.5f; y += WoolHallBand)
+        {
+            float x = 0f;
+            var cuts = new System.Collections.Generic.List<KitOpening>();
+            foreach (var o in openings)
+            {
+                float bottom = o.IsDoor ? 0f : o.sill;
+                if (bottom < y + BandHigh && bottom + o.high > y) cuts.Add(o);
+            }
+            cuts.Sort((p, q) => p.at.CompareTo(q.at));
+            foreach (var o in cuts)
+            {
+                if (o.at - x > 0.05f) KitParts.Wall(r, Chalk, null, null, from + a * x + Vector3.up * y, alongX, o.at - x, BandHigh, 0.6f + BandProud, 0f);
+                x = Mathf.Max(x, o.at + o.wide);
+            }
+            if (length - x > 0.05f) KitParts.Wall(r, Chalk, null, null, from + a * x + Vector3.up * y, alongX, length - x, BandHigh, 0.6f + BandProud, 0f);
+        }
+    }
+
+    static void WhiteHorse(KitRecipe r, Vector3 over)
+    {
+        r.Begin(KitPart.Panel, Oak);
+        float z = over.z - 0.08f;
+        r.Box(Oak, new Vector3(over.x - 1.3f, over.y, z), new Vector3(over.x + 1.3f, over.y + 1.3f, over.z));
+        float f = z - 0.06f;
+        void Piece(float x0, float y0, float x1, float y1) => r.Box(Chalk, new Vector3(over.x + x0, over.y + y0, f), new Vector3(over.x + x1, over.y + y1, z));
+        Piece(-0.75f, 0.55f, 0.55f, 0.85f);
+        Piece(0.45f, 0.75f, 0.65f, 1.05f);
+        Piece(0.55f, 0.95f, 0.95f, 1.12f);
+        Piece(-0.7f, 0.15f, -0.58f, 0.6f);
+        Piece(-0.45f, 0.15f, -0.33f, 0.6f);
+        Piece(0.2f, 0.15f, 0.32f, 0.6f);
+        Piece(0.42f, 0.15f, 0.54f, 0.6f);
+        Piece(-1.0f, 0.62f, -0.72f, 0.72f);
     }
 
     static void MarketHouse(KitRecipe r)

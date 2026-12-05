@@ -347,6 +347,10 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   blueprint and hand as a neighbour of its type within `Beside`, 12 m, where another fits); `CityBlocks.Recipe` lays the
   rib house so, any other recipe type mirrored by the seed. `kit.mjs --blueprints` pictures the eight and a street of
   twenty. The kelp hut has two forms (the user, 2026-11-27): the single hut and a pair sharing one porch across both doors on a plot 7.2 m wide or more (`BoneKit.HutFits`; its `extra`), each hut of the pair its own size and height; its `tall` a taller heap, so its four blueprints are two forms by two heights.
+- **Chalk's wool hall (C124):** `FromRecipe` names it, so Tonos's great building is drawn from `ChalkKit`'s recipe (18.8 m
+  high there; the names chalk shares with bone, the workshop, fishmonger, inn and fish landing, were already drawn so).
+  From C121's eight eye-height spots its roof shows from three: `docs/design/studies/chalk-city/`, "The wool hall at its
+  full height".
 - **Its frames in a build:** `node tools/measure/city/stand.mjs <log>` (after `make/build.mjs`).
 - **Every kind laid (C44, the user's "every kind laid"):** `CityBlocks.FromRecipe` holds all eighteen of the bone city's drawn
   types. A rib house's plot carries its form and hand from the plan (C47, `plot.form`, `plot.mirrored`); a kelp hut picks.
