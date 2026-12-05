@@ -15,6 +15,18 @@ the tide temple. Houses stand on stilts along the rings, with the channels betwe
 may stand on ground as low as 0.45 m above the sea (`WetLowest`), lower than any other city's 0.6 m, so long as no more
 than half of it is under the plot line.
 
+## The five (C120)
+
+How a player reads, remembers and finds the way round this city (the five ingredients,
+`docs/design/research_notes/town-design-five-ingredients.md`; the compendium's README, "A city's five"). Not named yet:
+**this city is not done until each line is filled**, pointing to its task or ruling, its gaps written as gaps.
+
+- **Paths, in order:** not yet.
+- **Edges:** not yet.
+- **Districts, and what sets each apart:** not yet.
+- **Nodes:** not yet.
+- **Landmarks:** not yet.
+
 ## Its people and its houses
 
 Kes has 1,027 people on seed 5: a house to five makes 205 houses wanted, 51 of them poor. It lays 154 stilt houses and

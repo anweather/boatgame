@@ -451,6 +451,70 @@ Pictures (this round's plan, `above 6:chalk --png ... --at 0,0 --at 0,60 --at -6
 `chalk-seed6-c118-r3-at0_0.png`, `-at0_60.png`, `-at-60_0.png`, `chalk-seed6-c118-r3-whole.png`; round 2's
 `chalk-seed6-c118-after-*.png` are its before.
 
+## Eye-height read by the five, 2026-12-05 (C121)
+
+The user (2026-12-05): design towns by the five ingredients (`docs/design/research_notes/town-design-five-ingredients.md`),
+and test it the player's way: from a street spot at eye height, can you tell which quarter this is, is there a landmark
+to steer by, and which way the main street lies. A fourth read from the same day's note
+(`docs/design/research_notes/exploration-closest-unexplored.md`): is there a corner or a gap in the skyline that
+promises somewhere unseen. This is the first read, on `develop` at aefd2a9, before the blocks along the market's
+terrace and the whole squares (C118, C119) land.
+
+**How the stills were taken.** Tonos (seed 6) in the city's own scene in the PC's Editor, as `tools/measure/city/city.mjs`
+lays it (`BOAT_CITY_AT=chalk:6`, Play mode, the player flown and looking, `editor.capture`), driven by a script in
+the session's scratchpad with its own spots (no change to the tool or the game). At 10:00 in the morning, fair weather held
+(`CityWalk.HoldFair`). The eye 1.6 m over the street's own laid height (or the ground, where higher), looking 40 m
+along the street. The spots come from the plan, so the seed fixes them: two on the major roads leaving the market,
+two at the quay, two on the lane through the bank's one gate, two in Halil Rows, the poor quarter. Each still's
+facts (the nearest plot's quarter; the wool hall's and the market sarsen's bearing and whether a straight line from
+the eye reaches them; the nearest major road) were measured in the scene; the four reads are by eye.
+
+| Still | Where (plan m) | Quarter? | Landmark? | Main street? | A corner or gap that promises more? |
+|---|---|---|---|---|---|
+| `chalk-seed6-c121-market-1.png` | Sur Street, 30 m north of the market, looking down at it (330,-316) | **No.** Two plain grey flint houses, the same as every other street's. The plan puts this in the works quarter, Nimemeth Yards, but nothing shows it. Only a cluster of magenta stall blocks far ahead hints at a market. | **No.** The wool hall is behind (131 m, out of sight over the crest). The market's sarsen is straight ahead in a clear line, but it is a thin magenta post. | **Yes, by width.** You stand on a major road, wide and straight, running down to the market. Nothing but its width sets it apart. | **Yes.** The street drops over a crest with the sea beyond, and a street sign shows a corner ahead. |
+| `chalk-seed6-c121-market-2.png` | the market's rim, looking out down Riru Street (320,-394) | **Partly.** Magenta stalls, the well-head, people and a lean-to porch say "market", but only through placeholders. The houses are the town's usual ones. | **No.** The sarsen is a magenta post beside you. The wool hall is behind (201 m) and hidden behind a building. | **Unclear.** Riru Street is a major road, but it looks no different from Sur Street, and nothing says which one is *the* main street. | **Yes.** The road bends round a tall house and climbs out of sight, with houses on the hill's skyline. |
+| `chalk-seed6-c121-quay-1.png` | the harbour square, Towa Stone, 12 m in from the quay, looking toward the market (445,-407) | **No.** Bare, rough grey-and-sand ground, magenta people and a toppled magenta block. The sea is behind you. Nothing says harbour. | **No.** Towa Stone's sarsen is a checked post. The wool hall (270 m) and the market's sarsen are both behind the rise. | **No.** No paving can be seen, and nothing shows a road leaving the square for the market. | **Weakly.** A rise ahead hides everything, and a few roofs show at its ends. |
+| `chalk-seed6-c121-quay-2.png` | Tos Lane at the fish landing, looking west along the shore (426,-455) | **No.** A lane over sand dunes. The fish landing is behind you, and the houses climbing the slope are the same as everywhere else. | **No.** Neither the wool hall nor the market can be seen. | **No.** The main street lies 34 m off to the right, out of sight. | **Yes.** The lane curves round a grassy hill, with houses up on the rise. |
+| `chalk-seed6-c121-gate-1.png` | Mon Lane, just inside the bank's gate, looking into town (5,-319) | **No.** The whole town lies below you as rows of the same grey house and brown roof. Magenta field walls lie to the left. | **No.** The wool hall is almost straight ahead (5 degrees off), but it is 293 m away, a low plain block, and hidden behind houses at 108 m. | **No.** The gate's road is a lane. The nearest major road is 243 m away. | **Yes,** a sure thing in view more than a gap: the town spread out below, with lanes winding down into it. |
+| `chalk-seed6-c121-gate-2.png` | Mon Lane, 66 m in from the gate, looking into town (54,-311) | **No.** Three-floor houses on a grass bank. The plan's fields quarter, Tahon Fields, looks like any other. | **No.** The wool hall is 21 degrees off, hidden by a house 17 m away. | **No.** As at gate-1. | **Yes.** The lane drops and curves right out of sight toward the sea. |
+| `chalk-seed6-c121-poor-1.png` | Satak Street in Halil Rows, the poor quarter, looking uphill (449,-177) | **No.** The two houses in view are the same three-floor flint houses as in the market and on the hill. The poor's one-floor cottages, which make up half the quarter, are out of the frame. | **No.** The wool hall (178 m) and the market are out of sight behind the ground. | **No.** The nearest major road is behind you. | **Yes.** A gap in the skyline between two houses at the crest, exactly as the exploration note describes. |
+| `chalk-seed6-c121-poor-2.png` | Newa Lane in Halil Rows, looking along the slope (471,-169) | **No.** Mostly grass, a street's cut bank, and one cottage high up. | **No.** The wool hall is behind you (148 degrees off). | **No.** The main street is out of sight. | **Yes.** The lane runs round the hillside toward a crest. |
+
+**In short:** quarter 0 of 8 (1 partly, only through placeholders), landmark 0 of 8, main street 1 of 8 (1 unclear),
+a corner or gap 7 of 8 (1 weak). Tonos's hills and bending lanes already pull a player on. But nothing at eye height
+says where you are or which way the middle of town lies. Every quarter is built of the same grey flint house. The
+wool hall, the great building, is a plain block about 3 m high (the plan's block, until its own round draws it) and
+can't be seen from any spot. The market's and squares' sarsens are thin magenta posts. A major road differs from a
+lane only by its width.
+
+**Measured, not just seen:** the quarters of the nearest plots, the bearings, and the straight lines from each eye to
+the wool hall (blocked at all 8) and to the market's sarsen (reached from market-1, market-2 and poor-2 only). The
+wool hall's height (a 3 m block over its 42 m ground). Tonos's bank has one gate, on Mon Lane, a lane, where this
+study's opening said four. Satak Street rides up to 7 m over the ground beneath it where it leaves Halil Rows (laid
+22.0 m over ground at 14.7 m). Not traced. **Seen by eye:** the four reads in the table.
+
+### Proposed tasks (for the curator to file)
+
+1. **One main street, unmistakable:** from the quay a wide, paved street climbs through the harbour square to the
+   market and on to the wool hall. It is paved in flint, lined with shop fronts and lamp posts, and wider than any
+   other. Minor streets are narrower and packed chalk. Lanes are chalk tracks (question 3 above, the streets'
+   surfaces).
+2. **The wool hall stands over the roofs:** the wool hall built at its full height, so its roof shows over the houses
+   from the market, the quay and the gate (C122 keeps the sight lines open; this is the building itself, round 8).
+3. **Quarters that look different:** in Halil Rows, low one-floor cottages packed close on narrow lanes. On Ralidul
+   Hill, tall houses standing apart with gardens. In Nimemeth Yards, yards, sheds and smoke. At Sata Quay, fish
+   racks, nets and boats. Each is told at a glance, where today every street shows the same grey house.
+4. **Edges between quarters:** a flint yard wall, a hedge or a terrace step that you cross where the harbour, the
+   market, the works and the poor quarter begin, so you feel you have entered somewhere else.
+5. **The harbour square as a landing:** stepping off the boat, a level, paved square with the main street plainly
+   leaving it uphill, not rough bare ground (partly C119's).
+6. **Squares as places:** the market and the squares are seen from the streets that enter them, by their stalls, their
+   sarsen standing stone and people at work. Today these are magenta blocks (chalk's stall and sarsen pieces).
+7. **A gate on a main road:** the bank's gate stands where a major road leaves the town, with its flint piers seen
+   from inside and out. Today the only gate is on a lane, 240 m from any major road, and draws nothing.
+8. **A second landmark on the far side:** a tall thing (the windmill by the gate, a beacon or a great tree) seen from
+   the poor quarter and the gate, so a player on the town's edge has something to steer by.
+
 ## Decisions made
 
 - **Tonos is the working chalk city**, as Mawas was bone's. The game's world stays as it is (question 1).

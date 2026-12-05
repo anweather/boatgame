@@ -15,6 +15,18 @@ uphill side, their backs against the next face up (`oneSide` in `CityLayouts`). 
 slope so the rows are about 22 m apart on the ground (`ContourRows`). One stair street climbs straight up the fall line from
 the quay to the top; the market's terrace rings it at the bottom.
 
+## The five (C120)
+
+How a player reads, remembers and finds the way round this city (the five ingredients,
+`docs/design/research_notes/town-design-five-ingredients.md`; the compendium's README, "A city's five"). Not named yet:
+**this city is not done until each line is filled**, pointing to its task or ruling, its gaps written as gaps.
+
+- **Paths, in order:** not yet.
+- **Edges:** not yet.
+- **Districts, and what sets each apart:** not yet.
+- **Nodes:** not yet.
+- **Landmarks:** not yet.
+
 ## Major roads, minor streets and lanes
 
 - **Major roads** (12 m wide, at most 1 in 12, as steps where steeper): the Stair, straight up the fall line from the
