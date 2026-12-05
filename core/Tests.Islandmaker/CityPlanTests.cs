@@ -247,7 +247,8 @@ public class CityPlanTests
         foreach (var (what, _, sites) in Cities())
         {
             var plan = sites.city;
-            Assert.GreaterOrEqual(plan.Houses, plan.housesWanted, $"{what}: houses for its people");
+            if (plan.Rules.mostHouseholds > 1) Assert.GreaterOrEqual(plan.plots.Where(CityPlans.Home).Sum(p => p.households.Length), plan.housesWanted, $"{what}: households housed");
+            else Assert.GreaterOrEqual(plan.Houses, plan.housesWanted, $"{what}: houses for its people");
             Assert.AreEqual(plan.poorWanted, plan.Count(BuildingRole.PoorHouse), $"{what}: its poor houses");
             foreach (var b in plan.theme.buildings)
                 if (plan.theme.Needed(b)) Assert.IsTrue(plan.plots.Exists(p => p.type == b), $"{what}: no {b.name} ({string.Join("; ", plan.absent)})");

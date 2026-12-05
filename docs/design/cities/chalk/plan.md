@@ -265,5 +265,13 @@ The user's answers of 2026-11-26 (the table of the nine: `docs/design/studies/ci
   chalk's round draws it (C109). The plots round its edge are its workshops first: a house there trades its plot with the
   nearest workshop farther off. Its name is the place's and "Stone" (Towa Stone). Chalk's lanes run narrow between the
   squares, 2.4 m, and a flint house whose plot holds it whole stands three floors (`tallFloors`).
+- **Squares that read as squares, lanes as corridors (C114, the user, 2026-12-04):** every plot left on a square's edge
+  is a workshop (`edgeTrades`), the homes lost made up by two households to a home (`mostHouseholds` 2, the three-floor
+  houses first), so Tonos still houses its 239 households. A flint house stands three floors only on a plot at least
+  16 m deep (`tallDepth`) and of middle standing (`tallMiddleOnly`): two on a shallow plot and in the high quarter; the
+  poor's lean-to cottage one. Every home's front stands within 2 m of its street's or square's edge (`buildingLine`) and
+  its floor within 0.5 m of the street at its door (`doorStep`): its ground set down to the street, or its floor raised
+  to it on its plinth. A square is no wider than keeps its ground within 2 m (`squareRise`, down to what its roads ask),
+  levelled at its top and stepped 0.5 m a step (`squareStep`) where it stood farther off.
 - **Squares promised:** 1: the market square where the main street and the cross street meet (the hurdle fold stands in it on market days, furniture.md). The plan lays it as a square (`CityArea` of kind `market`, the market's radius, at the
   market; `CityYard.Squares`), so play paves it as one; before C42 no city's plan laid its market as a square.

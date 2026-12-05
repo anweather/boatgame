@@ -272,6 +272,58 @@ has none until it designs its own, so they are the missing look's blocks of thei
 Bone keeps its plain shapes, so its plans print the same (`city 13 bone`, `city 1 bone`, `hinterland 13:bone 1:bone
 6:chalk`). Pictures: `unity/Builds/pictures/C113/` on the Mac (not in git).
 
+## Squares that read as squares, lanes as corridors (C114)
+
+The user (2026-12-04), on C112's stills: the squares hardly read as squares, Towa's and Pewalith's paving patchy on the
+slope with grass through it, and the three-floor houses standing back behind grass banks instead of fronting the lane
+("narrow corridors between tall buildings"). Built as chalk's plan rules (`CityPlanRules`: `edgeTrades`,
+`mostHouseholds` 2, `tallDepth` 16 m with `tallMiddleOnly`, `buildingLine` 2 m, `doorStep` 0.5 m, `squareRise` 2 m,
+`squareStep` 0.5 m), never a check of the city's kind; every other kind's rules ask for none, so bone's plans are
+unchanged to the byte (`city 13 bone`, `city 15 bone`, `city 1 bone`, the cost line aside).
+
+- **Square-edge shops:** every home still on a square's edge after C112's trades is made the kit's workshop: all 18 plots
+  on Tonos's squares' edges are workshops (7 before), 20 workshops in all (9 before), and every workplace has its workers.
+- **Households:** the homes lost are made up by two households to a home, the three-floor houses first: 239 households
+  of 239 wanted in 220 homes, 19 of them holding two (240 homes of one before); 370 people (373).
+- **The floor mix:** a flint house stands three floors only on a plot at least 16 m deep and of middle standing: 78
+  of three floors and 82 of two (56 on a shallow plot, 37 in the high quarter); the poor's 60 lean-to cottages one
+  (180 of three before).
+- **Fronting the lane:** every home's front stands 0.5 to 1.7 m off the edge of its street or square (the building
+  line 2 m; before, 22 stood 3.5 to 9.5 m back, most on a lane the plan had since taken away), its floor -0.28 to 0.50 m
+  off the street at its door (before, 133 of 240 more than 0.5 m off it, from 3.7 m under to 5.7 m over): 27 houses
+  housed again on the line, 129 set down to their street on a plot bed, 34 raised to it (play carries a floor down to
+  the ground). The lanes stay 2.4 m.
+- **Levelled squares:** a square is no wider than keeps its ground within 2 m (Tari Stone 12 to 8 m, Sano 18 to 16 m and
+  others; down to what its roads ask, so Towa and Pewalith stay 24 m). Its ground is one level surface at its top (the
+  height of the streets ending on its edge that most of the others lie within 3 m of, else the height most of its ground
+  lies within 2 m of; never under the shore's line), cut and filled level where the ground stood within 2 m of it,
+  stepped 0.5 m a step where it stood farther off, and banked down only where a street lower than it comes in; the
+  streets ending on it within 3 m of its top are brought to it, and no street ending on it is cut back to a terrace
+  stair. 6 of the 20 squares are level whole (Karun, Kelirith, Sulith, Torumul, Tose and Zeliwar Stones; Pegok Stone lies
+  all within the island's main street's reach); the rest are level over 6% (Sanek Stone, astride a terrace's bank) to
+  90% (Tamehor Stone) of their ground and
+  stepped or banked over the rest (`CityCorridorsTests` prints each). **Not yet:** the island's main street from the
+  landing still runs through Towa Stone and Pegok Stone (C115).
+
+- **Checked (on fbef4f7, a 4-core cloud machine with .NET 8, no Unity):** `city 13 bone`, `city 15 bone` and `city 1
+  bone` the same to the byte but the cost line; the island maker's whole long set 233 passed, 2 skipped, 0 failed
+  (C112's report: 227, 2, 0; six new tests in `CityCorridorsTests`); the core's whole plain set (`check/picked.mjs
+  origin/develop --all --run`, 29 of 29 projects) and the tools' tests (357: 335 passed, 22 skipped, 0 failed); the
+  lint, no errors.
+- **What else moved:** settling Tonos with its island takes about 11.8 s here (11.5 s on `develop`). a street that ends on a square's
+  edge is no longer cut back to a terrace stair there (Wogor Street on Tomen Stone reaches it by its own steps).
+
+Pictures (`dotnet run --project core/Islands -c Release -- above 6:chalk --png docs/design/studies/chalk-city <tag> --at 0,0
+--at 76,-30 --at 113,101`, before from `origin/develop`, after from this branch; 120 m across, houses brown, the squares
+pale blue, the sarsens magenta dots). They show the plan from above: the squares' new levels and the houses' fronts
+at their street's height show only at street height, in the Mac's stills.
+
+| Before | After | What it shows |
+|---|---|---|
+| `chalk-seed6-c114-before-at0_0.png` | `chalk-seed6-c114-after-at0_0.png` | the market and the squares by it |
+| `chalk-seed6-c114-before-at76_-30.png` | `chalk-seed6-c114-after-at76_-30.png` | Towa Stone and Pegok Stone, the island's main street through them |
+| `chalk-seed6-c114-before-at113_101.png` | `chalk-seed6-c114-after-at113_101.png` | Pewalith Stone, Tari Stone (narrower) and Tomen Stone |
+
 ## Decisions made
 
 - **Tonos is the working chalk city**, as Mawas was bone's. The game's world stays as it is (question 1).

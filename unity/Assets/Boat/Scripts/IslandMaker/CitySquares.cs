@@ -1,11 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A city's squares where its streets meet (C112, the user on Tonos's market: the roads all collide in the middle, "pretty terrible"; lay it as European city maps do): for a city whose plan rules ask for them (CityPlanRules.squareArms, squareRank, squareArm), wherever that many arms of streets of that rank or above meet off the market a square opens (a place of use Sarsen, sized by its arms, never as great as the market), with a standing sarsen at its middle; every street that runs into a square or the market ends on its edge, never through it (Cut: two pieces of one street that would lie on one another kept as the longer, Apart), the square joining them as the market does and fronting the plots on its edge (Fronts); and the plots round its edge are its shops and works, a house there trading plots with a shop or works farther off (Front).
+// A city's squares where its streets meet (C112, the user on Tonos's market: the roads all collide in the middle, "pretty terrible"; lay it as European city maps do): for a city whose plan rules ask for them (CityPlanRules.squareArms, squareRank, squareArm), wherever that many arms of streets of that rank or above meet off the market a square opens (a place of use Sarsen, sized by its arms, never as great as the market), with a standing sarsen at its middle; every street that runs into a square or the market ends on its edge, never through it (Cut: two pieces of one street that would lie on one another kept as the longer, Apart), the square joining them as the market does and fronting the plots on its edge (Fronts); and the plots round its edge are its shops and works, a house there trading plots with a shop or works farther off (Front) and, where the plan rules say (edgeTrades, C114), every home still on its edge made the kit's workshop (Trade); a square is no wider than keeps its ground within the rules' squareRise (Fitted, down to what its roads ask) and its ground is levelled at one height, its top (Level: the middle of the most of its ground that lies within squareRise of one height; StreetBeds.Level).
 public static class CitySquares
 {
     public const string Stone = "sarsen", CornerSign = "street corner";
     public const int MostPasses = 4;
+    public const float FitStep = 1f, SpreadEvery = 2f;
     public const float GreatestShare = 0.8f, WellOut = 0.4f, ApartFromEnds = 3f, LeastPiece = 2f, FrontReach = 6f, SwapWithin = 400f;
 
     public static bool IsSquare(CityArea a) => CityPlaces.IsPlace(a) && a.use == CityPlaces.Sarsen;
@@ -17,6 +18,67 @@ public static class CitySquares
     public static float Most(CityPlan plan) => Mathf.Min(CityPlaces.MostRadius, plan.marketRadius * GreatestShare);
 
     public static float RadiusFor(CityPlan plan, CityPlaces.Meeting m) => Mathf.Min(Mathf.Max(CityPlaces.RadiusFor(m), m.arms.Count * plan.Rules.squareArm), Most(plan));
+
+    public static float Fitted(CityWork w, CityPlaces.Meeting m)
+    {
+        float r = RadiusFor(w.plan, m), least = Mathf.Min(r, CityPlaces.RadiusFor(m)), rise = w.plan.Rules.squareRise;
+        if (rise <= 0f) return r;
+        while (r - FitStep >= least && Spread(w.H, m.at, r) > rise) r -= FitStep;
+        return r;
+    }
+
+    public static float Spread(System.Func<Vector2, float> ground, Vector2 at, float radius)
+    {
+        float lo = float.MaxValue, hi = float.MinValue;
+        for (float z = -radius; z <= radius + 1e-3f; z += SpreadEvery)
+            for (float x = -radius; x <= radius + 1e-3f; x += SpreadEvery)
+            {
+                if (x * x + z * z > radius * radius) continue;
+                float h = ground(at + new Vector2(x, z));
+                lo = Mathf.Min(lo, h);
+                hi = Mathf.Max(hi, h);
+            }
+        return hi - lo;
+    }
+
+    public static float Level(System.Func<Vector2, float> ground, Vector2 at, float radius, float rise)
+    {
+        var heights = new List<float>();
+        for (float z = -radius; z <= radius + 1e-3f; z += SpreadEvery)
+            for (float x = -radius; x <= radius + 1e-3f; x += SpreadEvery)
+                if (x * x + z * z <= radius * radius) heights.Add(ground(at + new Vector2(x, z)));
+        heights.Sort();
+        int from = 0, bestFrom = 0, bestTo = 0;
+        for (int to = 0; to < heights.Count; to++)
+        {
+            while (heights[to] - heights[from] > 2f * rise) from++;
+            if (to - from > bestTo - bestFrom) (bestFrom, bestTo) = (from, to);
+        }
+        return heights[(bestFrom + bestTo) / 2];
+    }
+
+    public static int Trade(CityWork w)
+    {
+        var plan = w.plan;
+        if (!plan.Rules.edgeTrades) return 0;
+        var type = System.Array.Find(plan.theme.buildings, b => b.workshop);
+        if (type == null) return 0;
+        int traded = 0;
+        foreach (var p in Fronting(plan))
+        {
+            if (!CityPlans.Home(p) || !Fits(type, p)) continue;
+            p.type = type;
+            p.zone = type.zone;
+            p.standing = Standing.Middle;
+            p.form = -1;
+            p.mirrored = false;
+            p.fallback = false;
+            p.byYard = false;
+            traded++;
+        }
+        if (traded > 0) plan.gave.Add($"{traded} homes on the squares' edges made workshops");
+        return traded;
+    }
 
     public static CityArea At(CityPlan plan, Vector2 p) => plan.areas.Find(a => IsSquare(a) && (a.at - p).magnitude <= a.radius);
 
@@ -103,7 +165,7 @@ public static class CitySquares
     {
         var plan = w.plan;
         foreach (var m in Find(plan))
-            if (!m.atMarket) w.MarkCircle(m.at, RadiusFor(plan, m), CityWork.Kept);
+            if (!m.atMarket) w.MarkCircle(m.at, Fitted(w, m), CityWork.Kept);
     }
 
     public static int Lay(CityWork w)
@@ -116,7 +178,7 @@ public static class CitySquares
         {
             if (m.atMarket || (m.at - plan.market).magnitude < plan.marketRadius) continue;
             var held = At(plan, m.at);
-            float r = RadiusFor(plan, m);
+            float r = Fitted(w, m);
             if (held != null && held.radius + 0.01f >= r) continue;
             var old = held ?? CityPlaces.PlaceAt(plan, m.at);
             string name = null;

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A city's streets set into the island's ground (C85, the user at the bone city: "the road should run on flat ground when they're running horizontally"): each street on land has a bed, the plan's ground (IslandShape.Height) cut down level across its width at its line's height and Shoulder beside it, never heaped (a heap's edge read as a cliff to the plots beside it), with a bank up into the hill on its high side at Bank (0.6 m a metre, so two banks meeting at a corner stay under the 0.9 that IslandShape.LandAt calls a cliff) until it meets the island's own ground, but not within PlotRoom of a plot's building or a wall's tower or turret (Keep: a bank cut up beside a steep street read as a cliff under the houses there), where the hill stands at the street's edge; on its low side the ground is left as it lies (heaped banks reached over plots and cliff tops) and only the drawn grid (Drawn) is raised to the street, play drawing its side down to the ground, the low wall; a street up a hill climbs with its line and stays level side to side. Before the beds are laid each street's climb is smoothed along it (Smooth, SmoothPasses of a quarter, a half and a quarter; its ends, its stretches on the waterfront's fills, Kept, and the island's own ways as they are), so a step where its grade could not be kept in the ground before is a steeper stretch and not a stair the ground's grid cannot follow, then each is brought to the height of the streets laid before it wherever it meets or crosses one (Meet: a point of its line within MeetWithin of another's edge and no more than MeetMost above or below it), ramped back along it at half its grade, the island's own ways and the streets on the waterfront's fills as they are, then by rank and length, so the beds of two streets that meet agree; after it none is left under the sea's line where it or the ground at its middle or either edge stood at it or over it (a lane on a neighbour's quay fill), and a stretch left steeper than its grade is counted with its steps (Dry). Where beds of two heights overlap the lower wins, so no ground stands above a street. StreetBeds holds an island's beds over a grid of Cell, applied last in IslandShape.Height; the ground's drawn grid carries them (Drawn): a grid point any of whose six triangles of the ground mesh reaches under a street (FromAround: the street's line within its half width of the hexagon they make) takes that street's height there, carried on along each piece of its line that reaches it (at most CarriedSlope a metre, and up only CarriedPast beyond the piece's end, down as far as its triangles reach: C107, Nerarin Lane's low end, where a point 2.5 m past it held 2 m down tipped its triangle 2.2 mm over the street), less DrawnUnder (the lowest, under several; never more than LineUnder under the sea's line where the ground stood at it), so no triangle under a street stands above it (a point in the sea too, under a street at the shore, but beside a walled quay, whose wall stands at the water: Banks.ByAWall) and the triangles under it lie level at its height and not on its bank. Play lays a street with a bed (CityStreet.level) level across at its line's height (CityPaving.Street). A street whose waterfront stretch drops off a terrace to the quay steeper than StairSteepest, with no more than PastTheFoot past the drop, ends at the terrace's edge with a terrace stair down (AtTheTerraceEdge, C88), and a plot a bed's cut leaves on a cliff is set down to its street on a plot bed of its own (SetDown, C89), cut level under its building and PlotRoom round it and banked beyond as a street's bed.
+// A city's streets set into the island's ground (C85, the user at the bone city: "the road should run on flat ground when they're running horizontally"): each street on land has a bed, the plan's ground (IslandShape.Height) cut down level across its width at its line's height and Shoulder beside it, never heaped (a heap's edge read as a cliff to the plots beside it), with a bank up into the hill on its high side at Bank (0.6 m a metre, so two banks meeting at a corner stay under the 0.9 that IslandShape.LandAt calls a cliff) until it meets the island's own ground, but not within PlotRoom of a plot's building or a wall's tower or turret (Keep: a bank cut up beside a steep street read as a cliff under the houses there), where the hill stands at the street's edge; on its low side the ground is left as it lies (heaped banks reached over plots and cliff tops) and only the drawn grid (Drawn) is raised to the street, play drawing its side down to the ground, the low wall; a street up a hill climbs with its line and stays level side to side. Before the beds are laid each street's climb is smoothed along it (Smooth, SmoothPasses of a quarter, a half and a quarter; its ends, its stretches on the waterfront's fills, Kept, and the island's own ways as they are), so a step where its grade could not be kept in the ground before is a steeper stretch and not a stair the ground's grid cannot follow, then each is brought to the height of the streets laid before it wherever it meets or crosses one (Meet: a point of its line within MeetWithin of another's edge and no more than MeetMost above or below it), ramped back along it at half its grade, the island's own ways and the streets on the waterfront's fills as they are, then by rank and length, so the beds of two streets that meet agree; after it none is left under the sea's line where it or the ground at its middle or either edge stood at it or over it (a lane on a neighbour's quay fill), and a stretch left steeper than its grade is counted with its steps (Dry). Where beds of two heights overlap the lower wins, so no ground stands above a street. StreetBeds holds an island's beds over a grid of Cell, applied last in IslandShape.Height; the ground's drawn grid carries them (Drawn): a grid point any of whose six triangles of the ground mesh reaches under a street (FromAround: the street's line within its half width of the hexagon they make) takes that street's height there, carried on along each piece of its line that reaches it (at most CarriedSlope a metre, and up only CarriedPast beyond the piece's end, down as far as its triangles reach: C107, Nerarin Lane's low end, where a point 2.5 m past it held 2 m down tipped its triangle 2.2 mm over the street), less DrawnUnder (the lowest, under several; never more than LineUnder under the sea's line where the ground stood at it), so no triangle under a street stands above it (a point in the sea too, under a street at the shore, but beside a walled quay, whose wall stands at the water: Banks.ByAWall) and the triangles under it lie level at its height and not on its bank. Play lays a street with a bed (CityStreet.level) level across at its line's height (CityPaving.Street). A street whose waterfront stretch drops off a terrace to the quay steeper than StairSteepest, with no more than PastTheFoot past the drop, ends at the terrace's edge with a terrace stair down (AtTheTerraceEdge, C88; not one that ends on a square's edge, which it reaches by its own steps, C114), and a plot a bed's cut leaves on a cliff is set down to its street on a plot bed of its own (SetDown, C89), cut level under its building and PlotRoom round it and banked beyond as a street's bed; where the plan rules give a door step (C114, chalk's), a home whose ground stands more than it over the street at its door is set down so too. A square whose plan rules level it (squareRise, C114) is laid at its top (Top: of the heights of the streets ending on its edge and of the middle of the most of its ground that lies within squareRise of one height, the one most of those ends lie within MeetMost of, then most of its ground within squareRise of), cut and filled level over its disc wherever the ground stands within squareRise of it and farther off stepped at squareStep (Stepped), a riser between each level, no ground over the sea's line stepped under it and banked beyond its edge at Bank as far (fading to nothing at twice it), so its paving lies on one level surface (Level), but where a street lower than it banks it down, never under the city's shore line (CityShore.Line); the streets that end on its edge within MeetMost of its top are brought to it as to another street's (Meet).
 public sealed class StreetBed
 {
     public float half;
@@ -47,6 +47,7 @@ public sealed class StreetBeds
     readonly List<CitySign> signs = new();
     readonly List<Vector2> signsAt = new();
     readonly List<(int index, Vector2 at)> landingsAt = new();
+    readonly List<(Vector2 at, float radius, float y, float rise, float step)> levels = new();
     readonly List<(CityThing thing, Vector2 at)> thingsAt = new();
     float line = float.NegativeInfinity;
     readonly Dictionary<long, List<(StreetBed bed, int segment)>> cells = new();
@@ -126,6 +127,29 @@ public sealed class StreetBeds
 
     public int PlotBeds { get; private set; }
 
+    public void Level(Vector2 at, float radius, float y, float rise, float step) => levels.Add((at, radius, y, rise, step));
+
+    float Stepped(float h, float y, float rise, float step)
+    {
+        float stepped = Mathf.Abs(h - y) <= rise ? y : step > 0f ? y + Mathf.Round((h - y) / step) * step : h;
+        return h >= line && stepped < line ? line : stepped;
+    }
+
+    float Levelled(Vector2 p, float h, out bool held)
+    {
+        float inside = OnASquare(p, h);
+        held = !float.IsNaN(inside);
+        if (held) return inside;
+        foreach (var (at, radius, y, rise, step) in levels)
+        {
+            float off = Mathf.Max(0f, (p - at).magnitude - radius), bank = off * Bank;
+            if (bank > rise) continue;
+            float change = Mathf.Clamp(h, y - bank, y + bank) - h, much = Mathf.Abs(change);
+            h += much <= rise ? change : change * Mathf.Max(0f, 2f - much / rise);
+        }
+        return h;
+    }
+
     public void SetDown(Vector2 at, Vector2 front, float width, float depth, float y)
     {
         var f = front.sqrMagnitude > 1e-6f ? front.normalized : Vector2.up;
@@ -145,6 +169,7 @@ public sealed class StreetBeds
         all.Clear();
         cells.Clear();
         kept.Clear();
+        levels.Clear();
         plotBeds.Clear();
         PlotBeds = 0;
         taken.Clear();
@@ -220,6 +245,8 @@ public sealed class StreetBeds
     float Shaped(Vector2 p, float h)
     {
         if (all.Count == 0 || h <= 0f) return h;
+        bool square = false;
+        if (levels.Count > 0) h = Levelled(p, h, out square);
         bool streets = cells.TryGetValue(Key(p), out var list), plots = plotBeds.TryGetValue(Key(p), out var under);
         if (!streets && !plots) return h;
         bool plot = kept.Count > 0 && Kept(p);
@@ -247,11 +274,21 @@ public sealed class StreetBeds
                 var d = p - at;
                 float u = Mathf.Max(0f, Mathf.Abs(Vector2.Dot(d, f)) - deep), v = Mathf.Max(0f, Mathf.Abs(d.x * f.y - d.y * f.x) - across);
                 float off = Mathf.Sqrt(u * u + v * v);
-                if (off <= 0f) { on = Mathf.Min(on, y); continue; }
+                if (off <= 0f) { if (!square) on = Mathf.Min(on, y); continue; }
                 float bank = off * Bank;
                 if (bank <= Deepest && !plot) hi = Mathf.Min(hi, y + bank);
             }
-        return Mathf.Min(h, Mathf.Min(hi, on));
+        float shaped = Mathf.Min(h, Mathf.Min(hi, on));
+        if (levels.Count == 0) return shaped;
+        float levelled = OnASquare(p, shaped);
+        return float.IsNaN(levelled) ? shaped : Mathf.Min(levelled, Mathf.Min(hi, on));
+    }
+
+    float OnASquare(Vector2 p, float h)
+    {
+        foreach (var (at, radius, y, rise, step) in levels)
+            if ((p - at).sqrMagnitude <= radius * radius) return Stepped(h, y, rise, step);
+        return float.NaN;
     }
 
     public static bool Beds(CityPlan plan, CityStreet s) => !plan.theme.afloat && s.kind != CityStreetKind.Bridge && s.kind != CityStreetKind.Walkway && s.way.points.Count > 1;
@@ -269,6 +306,15 @@ public sealed class StreetBeds
             if (!s.island) AtTheTerraceEdge(plan, s, shape.beds);
         foreach (var s in bedded)
             if (!s.island) Smooth(s.way.points, SmoothPasses, Kept(plan, s));
+        plan.levelled = 0;
+        if (plan.Rules.squareRise > 0f)
+            foreach (var a in plan.areas)
+                if (CitySquares.IsSquare(a))
+                {
+                    a.top = Mathf.Max(Top(shape, plan, a, bedded), CityShore.Line(shape, plan));
+                    shape.beds.Level(a.at, a.radius, a.top, plan.Rules.squareRise, plan.Rules.squareStep);
+                    plan.levelled++;
+                }
         Meet(plan, bedded);
         float line = CityShore.Line(shape, plan);
         shape.beds.line = line;
@@ -288,6 +334,29 @@ public sealed class StreetBeds
         if (plan.wall == null) return;
         foreach (var t in plan.wall.towers) shape.beds.Keep(t.at, t.facing, t.wide, t.wide);
         foreach (var t in plan.wall.turrets) shape.beds.Keep(t.at, t.facing, t.wide, t.wide);
+    }
+
+    static float Top(IslandShape shape, CityPlan plan, CityArea a, List<CityStreet> streets)
+    {
+        var ends = new List<float>();
+        foreach (var s in streets)
+            foreach (var pt in new[] { s.way.points[0], s.way.points[s.way.points.Count - 1] })
+                if (Mathf.Abs((new Vector2(pt.x, pt.z) - a.at).magnitude - a.radius) <= MeetWithin) ends.Add(pt.y);
+        var ground = new List<float>();
+        float rise = plan.Rules.squareRise, step = CitySquares.SpreadEvery;
+        for (float z = -a.radius; z <= a.radius + 1e-3f; z += step)
+            for (float x = -a.radius; x <= a.radius + 1e-3f; x += step)
+                if (x * x + z * z <= a.radius * a.radius) ground.Add(shape.Height(a.at + new Vector2(x, z)));
+        var tops = new List<float>(ends) { CitySquares.Level(shape.Height, a.at, a.radius, rise) };
+        float best = tops[tops.Count - 1];
+        int bestScore = -1;
+        foreach (float y in tops)
+        {
+            int met = ends.FindAll(e => Mathf.Abs(e - y) <= MeetMost).Count, on = ground.FindAll(g => Mathf.Abs(g - y) <= rise).Count;
+            int score = met * ground.Count + on;
+            if (score > bestScore) (best, bestScore) = (y, score);
+        }
+        return best;
     }
 
     static void Dry(IslandShape shape, CityStreet s, List<Vector3> before, float line)
@@ -343,7 +412,7 @@ public sealed class StreetBeds
         var pts = s.way.points;
         int n = pts.Count;
         var kept = Kept(plan, s);
-        if (n < 3) return;
+        if (n < 3 || CitySquares.OnADisc(plan, new Vector2(pts[n - 1].x, pts[n - 1].z), LandingOn)) return;
         int foot = n - 1;
         while (foot >= 1 && !(Steep(pts, foot) && (kept[foot] || kept[foot - 1] || foot == n - 1))) foot--;
         if (foot < 1) return;
@@ -445,16 +514,25 @@ public sealed class StreetBeds
         int moved = 0;
         foreach (var s in order)
         {
-            if (!Held(plan, s) && Ramp(s, set)) moved++;
+            if (!Held(plan, s) && Ramp(s, set, plan)) moved++;
             set.Add(s);
         }
         return moved;
     }
 
-    static float Met(List<CityStreet> set, CityStreet s, Vector3 at)
+    static float Met(List<CityStreet> set, CityStreet s, Vector3 at, CityPlan plan)
     {
         var e = new Vector2(at.x, at.z);
         float best = float.MaxValue, height = float.NaN;
+        foreach (var a in plan.areas)
+        {
+            if (!CitySquares.IsSquare(a) || float.IsNegativeInfinity(a.top)) continue;
+            float d = (e - a.at).magnitude - a.radius;
+            if (d > MeetWithin || d >= best || Mathf.Abs(a.top - at.y) > MeetMost) continue;
+            best = d;
+            height = a.top;
+        }
+
         foreach (var o in set)
         {
             if (o == s || !o.way.Near(e)) continue;
@@ -466,7 +544,7 @@ public sealed class StreetBeds
         return height;
     }
 
-    static bool Ramp(CityStreet s, List<CityStreet> set)
+    static bool Ramp(CityStreet s, List<CityStreet> set, CityPlan plan)
     {
         var pts = s.way.points;
         int n = pts.Count;
@@ -476,7 +554,7 @@ public sealed class StreetBeds
         for (int k = 0; k < n; k++)
         {
             if (k > 0) along[k] = along[k - 1] + new Vector2(pts[k].x - pts[k - 1].x, pts[k].z - pts[k - 1].z).magnitude;
-            float y = Met(set, s, pts[k]);
+            float y = Met(set, s, pts[k], plan);
             want[k] = float.IsNaN(y) ? float.NaN : y - pts[k].y;
             if (!float.IsNaN(y) && Mathf.Abs(want[k]) >= MeetLeast) any = true;
         }
