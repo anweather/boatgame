@@ -23,7 +23,7 @@ const points = [
   ['off the forest landing', 'Castaway.ForestOff(seed)'],
 ];
 
-const pre = 'var s = Sailor.Mine; var c = Castaway.Instance; var inv = System.Globalization.CultureInfo.InvariantCulture; var up = UnityEngine.Vector3.up; var sea = SeaInScene.Handed.InScene; var seed = Village.Instance.seed; Boat Canoe() => CanoeYard.Instance.LaunchNow();';
+const pre = 'var s = Sailor.Mine; var c = Castaway.Instance; var inv = System.Globalization.CultureInfo.InvariantCulture; var up = UnityEngine.Vector3.up; var sea = SeaInScene.Handed.InScene; var seed = Village.Instance.seed; Boat Canoe() => (Boat)CanoeYard.Instance.LaunchNow();';
 const ev = async (code) => editor.text(await editor.evaluate(`${pre} ${code}`));
 
 let ok = true;

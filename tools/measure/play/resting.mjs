@@ -80,7 +80,7 @@ async function night() {
   await ev('var sky = SkyInScene.Handed.InScene; sky.ShiftHour(UnityEngine.Mathf.Repeat(20f - sky.hour, 24f)); return 1;');
   await editor.frames(10);
   const bed = Number(await ev('for (int i = 0; i < places.Count; i++) if (places[i].kind == RestingPlaces.Kind.Bed) return i.ToString(); return "-1";'));
-  console.log(`  laid for the night: ${await ev('var raft = OwnRafts.Instance != null ? OwnRafts.Instance.Strike() : null; var canoe = CanoeYard.Instance != null ? CanoeYard.Instance.LaunchNow() : null; return (raft != null ? raft.name + (raft.Afloat.TiedTo != null ? " tied" : " not tied") : "no raft") + ", " + (canoe != null ? canoe.name + (canoe.Afloat.TiedTo != null ? " tied" : " not tied") : "no canoe");')}`);
+  console.log(`  laid for the night: ${await ev('var raft = OwnRafts.Instance != null ? OwnRafts.Instance.Strike() : null; var canoe = CanoeYard.Instance != null ? (Boat)CanoeYard.Instance.LaunchNow() : null; return (raft != null ? raft.name + (raft.Afloat.TiedTo != null ? " tied" : " not tied") : "no raft") + ", " + (canoe != null ? canoe.name + (canoe.Afloat.TiedTo != null ? " tied" : " not tied") : "no canoe");')}`);
   await editor.frames(60);
   const tiedCode = 'var sb = new System.Text.StringBuilder(); foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) { if (b.Stowed || !b.gameObject.activeInHierarchy || b.Afloat.TiedTo == null && b.name != "Village canoe") continue; var p = b.transform.position; sb.Append(string.Format(inv, "{0}={1:0.0},{2:0.0};", b.name, p.x, p.z)); } return sb.ToString();';
   const tiedBefore = (await ev(tiedCode)).split(';').filter(Boolean);
