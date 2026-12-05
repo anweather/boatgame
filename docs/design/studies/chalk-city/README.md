@@ -774,6 +774,34 @@ C121's two poor spots lie in sunken streets and see neither; from Sar Street in 
 skyline (3,079 px, `chalk-seed6-c129-poor-5-toward-east.png`), and from Ragos Street at the Rows' foot (149 px). Pictures:
 `unity/Builds/pictures/C129/windmill/` and `.../city/after`.
 
+## Rows and whole squares on the two windmills, 2026-12-05 (C118, C119 round 5)
+
+Develop's two windmills (C129) merged into rows and whole squares (C118, C119 round 4) broke four long tests that pass
+on each side alone. The causes, each where the mills' bigger plot and second road met the rows' and squares' rules:
+
+- **Tonos's Riru Street had 1 sign of 2, and its major roads fell apart.** The far mill's works road makes a meeting on
+  the summit, Karun Stone, which C119 levels whole with its own stair down to Riru Street (a major road from the
+  terrace below). The stair moved the street's corner sign to its head on the square, but the street now ends at its
+  foot; and the major roads' grouping counted a square only by distance, not by its stair. Now the sign goes to the
+  street's new end, and a street a square's stair serves reaches that square (`SquareStairs.Serves`).
+- **Sagorith's wall ended inland at an 11 m sea cliff (seed 5).** The great building's link road, laid after the core's
+  rows, was cut by the rows into a loose piece, so the major roads stood in two groups; every works road after it was
+  refused, and Sagorith lost its far mill, which had held the town's east edge out. `Link` now keeps a try only where
+  the major roads stay joined. Sagorith: both mills, its wall at the water at both ends (the east one down 2 terraces).
+- **Kara's wall has a tower at one flank of 2 (seed 51): not mended.** Kara's mill on its 12 x 12 plot needs a 160 m
+  works road of its own (the 7 x 7 one fronted a road). With the rows that road gives the houses enough frontage that
+  Kara skips its back-lane round (183 streets, 321 before), so its north-east outskirts are never laid and its wall's
+  east end stops inland at a cliff, which the wall's rules allow. The second mill plays no part (without it the same).
+  It is the plot shift the user kept for C129; the test's sample (seed 51 among `CliffTopped`) is the curator's to pick
+  again or keep.
+- **Sulith and Zeliwar Stones** are the same two squares, level, with the same four stairs: the mills' two new squares
+  come first in the naming, so they are Haho and Wolo Stones now.
+
+Tonos: 239 homes of 239; the market's terrace's 9 lanes 76% fronted of 640 m (3 over 80%, 3 with no gap over a lane's
+mouth: the merge's shift, 78% and 4 before it); 5 of 17 squares level whole with 5 stairs (Karun Stone's Riru Street,
+Haho Stone's Ragos and Tomus Streets, Wolo Stone's Wogor Street and Rava Lane), Famegol Stone (by the far mill) and Sano
+Stone level with none needed. Bone's plans byte for byte. Seeds 4 and 9 retaken.
+
 ## Decisions made
 
 - **Tonos is the working chalk city**, as Mawas was bone's. The game's world stays as it is (question 1).
