@@ -1,4 +1,4 @@
-// The material library's Unity half and its face (M02): the face is filled before any scene and read unfilled throws naming its filler; the library hands each look its painted material at home and dry, and a themed or wet one made once from it with KitPalette's colour; the missing part's checker (C109) made once from the stone's; a city's material (M04) made new from a look's painted one, averaging a colour or in one; through the face a module gets the scene's own library's materials, the ones the scene part laid from each look's swatch.
+// The material library's Unity half and its face (M02): the face is filled before any scene and read unfilled throws naming its filler; the library hands each look its painted material at home and dry, and a themed or wet one made once from it with KitPalette's colour; the missing part's checker (C109) made once from the stone's; a city's material (M04) made new from a look's painted one, averaging a colour (a light one over a dark painting too, B379) or in one; through the face a module gets the scene's own library's materials, the ones the scene part laid from each look's swatch.
 using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
@@ -92,6 +92,36 @@ public class MaterialLibraryTests
             foreach (var m in new[] { averaging, coloured, door }) if (m != null) Object.DestroyImmediate(m);
             Object.DestroyImmediate(go);
             Object.DestroyImmediate(painted);
+        }
+    }
+
+    [Test]
+    public void ALightLookOverADarkPaintingAveragesItsOwnColour()
+    {
+        var go = new GameObject("Material library test");
+        var bark = Paint.Bark();
+        var painted = new Material(Shader.Find("Boat/Kit")) { color = KitPalette.SwatchOf(KitLook.Thatch).colour };
+        painted.SetTexture("_BaseMap", bark);
+        Material straw = null;
+        try
+        {
+            var library = go.AddComponent<MaterialLibrary>();
+            library.looks = new Material[KitPalette.Looks];
+            library.looks[(int)KitLook.Thatch] = painted;
+            var gold = new Color(0.8f, 0.68f, 0.34f);
+            straw = library.Averaging(KitLook.Thatch, gold, 32, "straw (chalk.straw)");
+            Assert.Greater(straw.GetColor("_BaseColor").r, 1f, "the bark's painting is darker than the gold");
+            var afar = StandInLooks.Afar(straw, 32);
+            Assert.AreEqual(gold.r, afar.r, 0.01f, "the straw's red from afar");
+            Assert.AreEqual(gold.g, afar.g, 0.01f, "the straw's green from afar");
+            Assert.AreEqual(gold.b, afar.b, 0.01f, "the straw's blue from afar");
+        }
+        finally
+        {
+            if (straw != null) Object.DestroyImmediate(straw);
+            Object.DestroyImmediate(go);
+            Object.DestroyImmediate(painted);
+            Object.DestroyImmediate(bark);
         }
     }
 
