@@ -330,20 +330,25 @@ public class CityKindsTests
     }
 
     [Test]
-    public void ChalksInnFireWellHeadsAndTroughsAreTheCheckerAndBonesKeepTheirPlainShapes()
+    public void EveryKitButBonesInnFireWellHeadsAndTroughsAreTheCheckerAndBonesKeepTheirPlainShapes()
     {
+        Assert.AreEqual(9, KitBuildings.All.Length, "the kits this test walks");
         foreach (var kind in KitCity.PlainKinds)
         {
             Assert.IsTrue(KitBuildings.DrawsPlain(KitBuildings.City("bone"), kind), $"bone's {kind} keeps its plain shape in its footing");
-            Assert.IsFalse(KitBuildings.DrawsPlain(KitBuildings.City("chalk"), kind), $"chalk's {kind} is not a plain shape");
-            Assert.IsNull(KitBuildings.Face("chalk").StreetPiece(kind), $"chalk has no {kind} of its own yet");
-            var r = KitBuildings.Missing("chalk", kind);
-            AllMissing(r, $"chalk's {kind}");
-            var size = KitBuildings.MissingSize(kind);
-            Assert.AreEqual((size.x, size.z), (r.frontage, r.depth), $"chalk's {kind}: a block of the part's size");
-            Assert.AreNotEqual(Vector3.one, size, $"the {kind}'s block is its plain shape's size");
+            foreach (var kit in KitBuildings.All)
+            {
+                if (kit.id == "bone") continue;
+                Assert.IsFalse(KitBuildings.DrawsPlain(kit, kind), $"{kit.id}'s {kind} is not a plain shape until {kit.id} designs its own");
+                Assert.IsNull(KitBuildings.Face(kit.id).StreetPiece(kind), $"{kit.id} has no {kind} of its own yet");
+                var r = KitBuildings.Missing(kit.id, kind);
+                AllMissing(r, $"{kit.id}'s {kind}");
+                var size = KitBuildings.MissingSize(kind);
+                Assert.AreEqual((kit.id, size.x, size.z), (r.city, r.frontage, r.depth), $"{kit.id}'s {kind}: a block of the part's size");
+                Assert.AreNotEqual(Vector3.one, size, $"the {kind}'s block is its plain shape's size");
+            }
         }
-        Assert.IsFalse(KitBuildings.DrawsPlain(KitBuildings.City("chalk"), "stall"));
+        Assert.IsFalse(KitBuildings.DrawsPlain(KitBuildings.City("bone"), "stall"), "a stall is never a plain shape");
         Assert.IsTrue(KitBuildings.DrawsPlain(null, "well-head"), "with no kit, the plain shapes as before");
     }
 
