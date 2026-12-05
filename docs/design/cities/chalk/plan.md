@@ -70,7 +70,7 @@ ruled away, and every line is read on eye-height stills (C121).
   - *The shipyard's sheer legs*, 15 m, the tallest thing on the shore (`architecture.md`).
   - *The windmills*, post mills 13.4 to 14 m high (the guide's silhouette: "windmills on the skyline"; C129): one on the
     summit, where the wind is, over the gate (Tonos's 14.8 m on ground at 65 m); the second, the far side's landmark, on
-    the highest free ground across the town's middle from the first and 150 m or more from the great building (Tonos's
+    the highest free ground within the town's radius across its middle from the first and 150 m or more from the great building (Tonos's
     on the hill over Halil Rows, 151 m from the wool hall, its top 66.5 m up: in sight from 37 % of the poor quarter's
     street points and 45 % of the market's). `docs/design/studies/chalk-city/`, "A second landmark".
   - *The coastal towers* at the bank's ends (C55; proposed, no recipe yet).

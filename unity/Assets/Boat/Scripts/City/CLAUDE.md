@@ -352,7 +352,7 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   From C121's eight eye-height spots its roof shows from three: `docs/design/studies/chalk-city/`, "The wool hall at its
   full height".
 - **Chalk's windmills (C129):** `FromRecipe` names the windmill, and the plan lays two (`CityLayouts.Works`: the miller
-  on the summit, and a second on the highest free ground across the town's middle from it, `MillFromGreat` or more from
+  on the summit, and a second on the highest free ground within the town's radius across its middle from it, `MillFromGreat` or more from
   the great building), each a 12 x 12 plot for the post mill's sails. `docs/design/studies/chalk-city/`, "A second
   landmark".
 - **Its frames in a build:** `node tools/measure/city/stand.mjs <log>` (after `make/build.mjs`).

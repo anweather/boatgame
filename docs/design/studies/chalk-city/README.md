@@ -474,8 +474,9 @@ the plan's block. So the windmill was drawn bigger from its recipe and a second 
   core: `chalk-c129-windmill.png`. Kept: an oak body on a trestle and sarsen piers, four cloth sails. Chosen where the
   guide is silent: the ladder, the furled pair, the sails' size. Not kept: no door leaf, no millstones inside (shut
   rooms, as the wool hall's).
-- **Two in a town** (`CityLayouts.Works`): the miller on the summit, and a second on the highest free ground across the
-  town's middle from the first and 150 m or more from the great building. Tonos's first stands at (-39,-326), 14.8 m on
+- **Two in a town** (`CityLayouts.Works`): the miller on the summit, and a second on the highest free ground within the
+  town's radius across its middle from the first and 150 m or more from the great building (inside the radius since
+  seed 5's, on the rim, kept its bank's end from the beach). Tonos's first stands at (-39,-326), 14.8 m on
   ground at 65 m over the gate; its second at (392,-108) on the hill over Halil Rows, its top 66.5 m up, 151 m from the
   wool hall. Laying the bigger plot moved Tonos's plan: the first mill 38 m along the summit, three major spurs to works
   (one before), 230 of 239 houses laid (225 before), and some streets renamed (C121's poor-1 is now on Mavan Street).
