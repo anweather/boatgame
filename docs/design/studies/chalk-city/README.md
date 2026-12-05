@@ -521,6 +521,30 @@ C118's final branch, after from this one; 120 m across):
 | `chalk-seed6-c119-before-at48_-48.png` | `chalk-seed6-c119-after-at48_-48.png` | between the landing and the market |
 | `chalk-seed6-c119-before-at113_101.png` | `chalk-seed6-c119-after-at113_101.png` | Pewalith Stone and Karun Stone |
 
+### Round 3: a square's streets from another terrace (C119)
+
+The user's answer (2026-12-05, "Chalk round 3 answers"): a street from another terrace stops at its own terrace's edge
+and runs along it to where a stair fits; a square is levelled whole only where every such street has its stair, otherwise
+it stays stepped.
+
+**Built** (`SquareStairs`, in `StreetBeds.Lay`; chalk's only, bone's plans the same to the byte but the cost line): each
+square is levelled whole first; each street ending on its edge from more than 3 m (`MeetMost`) higher is cut back to its
+terrace's edge with a C100 stair down to the square, fitted on the levelled ground, else carried along the edge
+(`TerraceAlong`); not where a lane ends on the piece the cut would take. Only where all of a square's such streets have
+their stair is it kept whole; else every one is put back and the square stepped. A stair lost later on the ground as
+laid sends its square back to stepped and the beds are laid once more.
+
+**Tonos:** 29 streets reach a square from another terrace: 14 from a lower terrace (a terrace stair is laid down from its
+street, so none), 12 with no stair that fits or with a lane ending on the piece the cut would take, and 3 whose stair
+fits (Ragos and Vik Streets onto Zeliwar Stone, before a lane on each) on squares that another street keeps stepped. So
+no square with such a street is levelled whole; 1 of 15 is levelled whole by the rule (it has none) and 4 of 15 stand
+level whole on the ground. Tries on the way: fitted before the square was levelled, 3 stairs stood on a 10 m cut (Pok
+Street's, Satak Lane's onto Pewalith Stone); with lanes ending on the cut piece allowed, Sulith Stone was whole with Wogor
+Street's and Niruk Lane's stairs, but Kawal and Rava Lanes were left 6.3 m short of any street.
+
+Pictures (`above 6:chalk --png ... c119-r3 --at 113,99 --at -204,170 --at -163,190`): `chalk-seed6-c119-r3-at113_99.png`
+(Pewalith Stone), `-at-204_170.png` (Sulith Stone), `-at-163_190.png` (Zeliwar Stone).
+
 ## Decisions made
 
 - **Tonos is the working chalk city**, as Mawas was bone's. The game's world stays as it is (question 1).
@@ -553,7 +577,12 @@ C118's final branch, after from this one; 120 m across):
    terrace, a C100 stair fits 1. **Next question:** *Recommended:* let such a street stop at its own terrace's edge and
    be carried along that edge to where a stair fits (as C100's `TerraceAlong` does for a rib), the square levelled whole
    only where every such street has its stair, else stepped as now. The other choice: a square on a bank laid as two
-   squares, one on each terrace, joined by one broad stair between them.
+   squares, one on each terrace, joined by one broad stair between them. *Answered* (the user, 2026-12-05): as
+   recommended; built in round 3 (above): no square on Tonos with such a street gets all its stairs. **Next
+   question:** 14 of the 29 come up from a lower terrace, which a terrace stair (laid down from its street) cannot serve.
+   *Recommended:* let a square's stair run up from a lower street's end to the square's edge (a stair belonging to the
+   square), and let a lane that ends on a piece a cut would take be cut back with it to the stair's head. The other
+   choice: the two-squares-and-a-stair plan above, for squares on a bank.
 2. *Answered* (the user, 2026-12-04): judge the landing on the Mac's eye-height stills first. Since the blocks, the
    landing has one square, Haho Stone at the quay; the stills of it are the Mac's.
 
