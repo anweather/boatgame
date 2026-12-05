@@ -13,26 +13,26 @@ public class IslandSeedsTests
     static readonly string[] Kept =
     {
         "",
-        "2d725dee0e90755e",
-        "3791bbd64cb172d9",
-        "e380f24215ed26e0",
-        "7e8f5b74bf4ea2b1",
-        "84c83bbcbacc389f",
-        "eb5ead807dd7e146",
+        "ebb2ec766bbf1429",
+        "a876a5a4c33fbcad",
+        "94522a276d7adbb9",
+        "462609e56b04fc4f",
+        "9067d5ece3a2f810",
+        "4aada9bea9a75762",
         "337318dfbd3119dd",
-        "49ca36b03fe4260c",
-        "32b571297e6a4b8a",
-        "9c40d378f655d03b",
+        "94216b383b78a3e7",
+        "69461c96ff210750",
+        "3427f1ddc372f486",
         "f8d620f517946d50",
         "3a8cf5532a9767aa",
         "3cfb87b392d2ecbc",
-        "d5c14e0a4672e77f",
+        "417f6e93bb58ea2d",
         "756cb4fb697e7741",
         "5caf4942ddb122ec",
-        "0785687ec66e4def",
-        "69bd791f98a2464a",
+        "57ba58212dedb5a1",
+        "20698ab7f518b4d5",
         "6eeeabf5e833b341",
-        "9d2a4e62ba705ade"
+        "f3c5fffbd525f4aa"
     };
 
     public static string KeptPrint(int seed) => Kept[seed];

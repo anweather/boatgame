@@ -10,7 +10,7 @@ C131 to C134; the glossary's **paper map**).
 
 | File | What it holds |
 |---|---|
-| `island.json` | the island's grid (`x0`, `z0` the north-west cell's middle, `cell` metres, `width`, `height`; x east, z north, row 0 the north edge), the heights' scale (`lowest` + value x `step` metres), sea level 0, the quay, its seaward end, the anchorage, the landings, the market and the wind |
+| `island.json` | the island's grid (`x0`, `z0` the north-west cell's middle, `cell` metres, `width`, `height`; x east, z north, row 0 the north edge), the heights' scale (`lowest` + value x `step` metres), sea level 0, the quay (the layout's quay square where the folder holds a `layout.json`, `quayFrom` saying which, the city's own as `planQuay`; B380), its seaward end, the anchorage, the landings, the market and the wind |
 | `heights.png` | the island's ground before the city is laid (`IslandMaker.Fitted`), 16-bit grey, a cell a pixel: the ground a new layout is drawn and checked on |
 | `heights-today.png` | the same cells as the game lays them with today's city (its streets cut in, its banks, terraces and raised shore): the ground today's plan is judged on |
 | `ground.png` | the same cells coloured by the biome's ground looks (beach, low, mid, high, cliff), the sea by its depth |
@@ -40,7 +40,8 @@ website it asks for the export's files by a file chooser or a drop (a folder can
   higher than the rules let a street, or running into the sea; each street end that meets no street, square, gate,
   landmark or the quay and faces a cliff (ground steeper than the walkable slope within 15 m ahead) or the sea, without a
   reason; each gate on no main street; and the five as a checklist (paths in order with a main street from the quay to
-  the great building, edges, two or more named districts, two or more squares where three arms of street meet, the great
+  the great building (the quay is the layout's quay square where it has one, else the export's: the paper layout decides
+  bone's quay, B380), edges, two or more named districts, two or more squares where three arms of street meet, the great
   building and another landmark).
 - **Today's plan** (the button) is the starting proposal: its streets by rank, the market and places as squares, the
   quarters as districts (round their plots), the wall as an edge, its gates, the great building and the shipyard as

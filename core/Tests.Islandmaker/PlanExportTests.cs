@@ -1,4 +1,4 @@
-// The paper map's export of bone's island (C131, world/cities/bone/plan/): its heights before the city is laid and as laid today are the core's at 100 sampled cells, and its rules file's numbers are the core's own.
+// The paper map's export of bone's island (C131, world/cities/bone/plan/): its heights before the city is laid and as laid today are the core's at 100 sampled cells, its rules file's numbers are the core's own, and its quay is the layout's quay square where there is a layout.
 using System.IO;
 using System.Text.Json;
 using NUnit.Framework;
@@ -83,5 +83,17 @@ public class PlanExportTests
         Assert.AreEqual(CityPlans.StreetLowest, Num(r, "streetLowest"), 0.005f);
         Assert.AreEqual(CityLayouts.PlotFront, Num(r, "plot", "front"), 0.005f);
         Assert.AreEqual(CityLayouts.PlotDeep, Num(r, "plot", "deep"), 0.005f);
+    }
+
+    [Test]
+    public void TheQuayIsTheLayoutsQuaySquareWhereTheFolderHoldsALayout()
+    {
+        var quay = PlanExport.LayoutQuay(Folder);
+        Assert.AreEqual(new Vector2(-440f, 226f), quay);
+        var island = Read(PlanExport.IslandFile);
+        Assert.AreEqual(PlanExport.Layout, island.GetProperty("quayFrom").GetString());
+        Assert.AreEqual(quay.Value.x, island.GetProperty("quay")[0].GetSingle(), 0.005f);
+        Assert.AreEqual(quay.Value.y, island.GetProperty("quay")[1].GetSingle(), 0.005f);
+        Assert.IsNull(PlanExport.LayoutQuay(Path.Combine(Folder, "no such folder")));
     }
 }
