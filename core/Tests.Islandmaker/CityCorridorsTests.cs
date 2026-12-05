@@ -86,7 +86,7 @@ public class CityCorridorsTests
                 for (float x = -a.radius; x <= a.radius; x += Every)
                 {
                     var q = a.at + new Vector2(x, z);
-                    if (x * x + z * z > a.radius * a.radius || squares.First(o => (q - o.at).sqrMagnitude <= o.radius * o.radius) != a || plan.streets.Exists(s => s.way.Near(q) && s.way.Nearest(q, out _) <= s.way.halfWidth + StreetBeds.Shoulder)) continue;
+                    if (x * x + z * z > a.radius * a.radius || (squares.FirstOrDefault(o => (q - o.at).sqrMagnitude <= o.radius * o.radius) ?? a) != a || plan.streets.Exists(s => s.way.Near(q) && s.way.Nearest(q, out _) <= s.way.halfWidth + StreetBeds.Shoulder)) continue;
                     float h = shape.Height(q);
                     all++;
                     float off = h - a.top, onStep = Mathf.Abs(off - Mathf.Round(off / plan.Rules.squareStep) * plan.Rules.squareStep);
