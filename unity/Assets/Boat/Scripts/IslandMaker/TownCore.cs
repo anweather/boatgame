@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A town core laid in blocks before its houses (C118, the user, 2026-12-04, "Lay blocks first"; chalk's, by its plan rules): within rowCore of the market's edge, lanes along the cross street every blockEvery (a row, its yard, the next row's yard and its row), cross lanes square to them at the blocks' ends every blockLong, none inside a block and no later street or lane inside the core but one within WorkReach of a building that is not a home (its way to the street, ByAWork); and a home lost later is built again on an open plot only while its homes and shops (Dwellings, the shopkeepers living over their shops) are short of the households wanted, so the open ground the rows leave stays open; then, once the works have their ground, rows of the city's house, side wall to side wall, along both sides of each of those lanes and each major road in the core, their fronts at the building line and as deep as half the block (Rows). A kind whose plan rules name no blocks lays none.
+// A town core laid in blocks before its houses (C118, the user, 2026-12-04, "Lay blocks first"; chalk's, by its plan rules): within rowCore of the market's edge, lanes along the cross street every blockEvery (a row, its yard, the next row's yard and its row), cross lanes square to them at the blocks' ends every blockLong, none inside a block and no later street or lane inside the core but one within WorkReach of a building that is not a home (its way to the street, ByAWork); then, once the works have their ground, rows of the city's house, side wall to side wall, along both sides of each of those lanes and each major road in the core, their fronts at the building line and as deep as half the block (Rows). A kind whose plan rules name no blocks lays none.
 public static class TownCore
 {
     public const float Overlap = 0.3f, SetBack = 0.5f, Closed = 4f, Slide = 1f, WorkReach = 12f;
@@ -53,8 +53,6 @@ public static class TownCore
         plan.gave.Add($"{laid} houses in rows along the core's lanes and major roads");
         return laid;
     }
-
-    public static int Dwellings(CityPlan plan) => plan.Houses + (InPlay(plan) ? plan.Count(BuildingRole.Shop) : 0);
 
     public static bool ByAWork(CityPlan plan, Vector2 p)
     {

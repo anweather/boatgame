@@ -325,7 +325,7 @@ public static class CityLayouts
         foreach (var street in took) FormsAgain(w, house, street, what);
         foreach (var q in plan.open.ToArray())
         {
-            if (TownCore.Dwellings(plan) >= plan.housesWanted) break;
+            if (plan.Houses >= plan.housesWanted) break;
             if (q.type != house || q.fallback || OnACliff(w.shape, q) || !fits(q) || plan.wall != null && CityWalls.Crowds(plan.wall, q) || plan.furniture.Exists(t => Within(q, t.at) || AtItsDoor(q, t.at)) || !FormsKept(plan, q) || !OnTheLine(plan, q)) continue;
             plan.open.Remove(q);
             plan.plots.Add(q);
@@ -358,7 +358,7 @@ public static class CityLayouts
         var house = plan.theme.Of(BuildingRole.House);
         foreach (var q in plan.open.ToArray())
         {
-            if (TownCore.Dwellings(plan) >= plan.housesWanted) break;
+            if (plan.Houses >= plan.housesWanted) break;
             if (q.type != house || q.fallback || OnACliff(w.shape, q) || !FormsKept(plan, q) || !OnTheLine(plan, q) || plan.wall != null && CityWalls.Crowds(plan.wall, q)) continue;
             plan.open.Remove(q);
             plan.plots.Add(q);
