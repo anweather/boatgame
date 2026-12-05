@@ -400,7 +400,8 @@ and the sailing word follows once in brackets.
   `CitySquares`, `CityPlanRules.squareArms`; chalk's, the user: "as European city maps do"): a named open place, a
   `CityArea` of kind `place` with the use `sarsen` ("Towa Stone"), sized by its arms (3 m of radius an arm, at least as
   wide as its roads ask, never as great as the market), a tall rough standing **sarsen** at its middle, read from afar.
-  Every street that runs into it, or into the market, ends on its edge and never through it; its frontage is shops and
+  Every street that runs into it, or into the market, ends on its edge and never through it (since C115 the main street
+  from the landing too); its frontage is shops and
   works where the city has them to give, and since C114 every home left on its edge is made a workshop. Since C114 it
   is no wider than keeps its ground within 2 m (`squareRise`, down to what its roads ask), and its ground is one level
   surface at its **top**, stepped half a metre a step (`squareStep`) where it stood farther off,

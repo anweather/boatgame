@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A city's squares where its streets meet (C112, the user on Tonos's market: the roads all collide in the middle, "pretty terrible"; lay it as European city maps do): for a city whose plan rules ask for them (CityPlanRules.squareArms, squareRank, squareArm), wherever that many arms of streets of that rank or above meet off the market a square opens (a place of use Sarsen, sized by its arms, never as great as the market), with a standing sarsen at its middle; every street that runs into a square or the market ends on its edge, never through it (Cut: two pieces of one street that would lie on one another kept as the longer, Apart), the square joining them as the market does and fronting the plots on its edge (Fronts); and the plots round its edge are its shops and works, a house there trading plots with a shop or works farther off (Front) and, where the plan rules say (edgeTrades, C114), every home still on its edge made the kit's workshop (Trade); a square is no wider than keeps its ground within the rules' squareRise (Fitted, down to what its roads ask) and its ground is levelled at one height, its top (Level: the middle of the most of its ground that lies within squareRise of one height; StreetBeds.Level).
+// A city's squares where its streets meet (C112, the user on Tonos's market: the roads all collide in the middle, "pretty terrible"; lay it as European city maps do): for a city whose plan rules ask for them (CityPlanRules.squareArms, squareRank, squareArm), wherever that many arms of streets of that rank or above meet off the market a square opens (a place of use Sarsen, sized by its arms, never as great as the market), with a standing sarsen at its middle (and, C115, where a cut leaves two streets crossing outside every square, a square at the crossing: Crossed); every street that runs into a square or the market ends on its edge, never through it, the island's own main street from the landing too, its way in the island's ground kept whole and raised with its pieces, and to the shore's line within a square (Raised, C115), and a small square whose middle a square covers, or that stands on no street once the cuts are done, is taken up (Covered) (Cut: two pieces of one street that would lie on one another kept as the longer, Apart, but the island's own way's, whose switchbacks lie by one another as they are), the square joining them as the market does and fronting the plots on its edge (Fronts); and the plots round its edge are its shops and works, a house there trading plots with a shop or works farther off (Front) and, where the plan rules say (edgeTrades, C114), every home still on its edge made the kit's workshop (Trade); a square is no wider than keeps its ground within the rules' squareRise (Fitted, down to what its roads ask) and its ground is levelled at one height, its top (Level: the middle of the most of its ground that lies within squareRise of one height; StreetBeds.Level).
 public static class CitySquares
 {
     public const string Stone = "sarsen", CornerSign = "street corner";
@@ -196,6 +196,36 @@ public static class CitySquares
         return laid;
     }
 
+    public static int Crossed(CityWork w)
+    {
+        var plan = w.plan;
+        if (!plan.Rules.Squares) return 0;
+        plan.places ??= new CityPlaces.Said();
+        var streets = Streets(plan);
+        var lines = streets.ConvertAll(CityStreetSurface.Line);
+        int laid = 0;
+        for (int i = 0; i < lines.Count; i++)
+            for (int j = i + 1; j < lines.Count; j++)
+                foreach (var (at, _) in CityStreetSurface.Crossings(lines[i], lines[j]))
+                {
+                    if (OnADisc(plan, at, 0f)) continue;
+                    var m = CityPlaces.MeetingAt(streets, at);
+                    var old = CityPlaces.PlaceAt(plan, at);
+                    string name = null;
+                    if (old != null)
+                    {
+                        plan.areas.Remove(old);
+                        plan.places.places--;
+                        name = CityPlaces.Renamed(old.name, CityPlaces.WordOf(CityPlaces.Sarsen));
+                    }
+                    CityPlaces.Put(w, plan.places, m, at, Fitted(w, m), CityPlaces.Sarsen, name);
+                    laid++;
+                }
+        return laid;
+    }
+
+    public static int Covered(CityPlan plan) => plan.areas.RemoveAll(a => (a.kind == CityJoins.Joint || a.kind == CityJoins.LaneJoint) && (plan.areas.Exists(q => IsSquare(q) && (a.at - q.at).magnitude < q.radius) || !plan.streets.Exists(s => s.way.Nearest(a.at, out _) <= a.radius + s.way.halfWidth)));
+
     public static int Cut(CityWork w)
     {
         var plan = w.plan;
@@ -205,10 +235,10 @@ public static class CitySquares
         for (int i = 0; i < plan.streets.Count; i++)
         {
             var s = plan.streets[i];
-            if (s.kind == CityStreetKind.Bridge || s.island || s.way.points.Count < 2 || plan.waterfront.Exists(e => e.street == s)) continue;
+            if (s.kind == CityStreetKind.Bridge || s.way.points.Count < 2 || plan.waterfront.Exists(e => e.street == s)) continue;
             var pieces = Outside(s.way.points, discs);
             if (pieces == null) continue;
-            Apart(pieces, s.way.halfWidth);
+            if (!s.island) Apart(pieces, s.way.halfWidth);
             plan.streets.RemoveAt(i);
             var made = new List<CityStreet>();
             foreach (var piece in pieces)
@@ -218,12 +248,44 @@ public static class CitySquares
                 way.Seal();
                 made.Add(new CityStreet { name = s.name, kind = s.kind, rank = s.rank, way = way, cut = s.cut, island = s.island, borrowed = s.borrowed, level = s.level });
             }
+            if (s.island)
+                foreach (var m in made) w.islandWays[m.way] = w.islandWays.TryGetValue(s.way, out var whole) ? whole : s.way;
             plan.streets.InsertRange(i, made);
             Moved(w, s, made);
             i += made.Count - 1;
             cut++;
         }
         return cut;
+    }
+
+    public static int Raised(CityWork w)
+    {
+        int raised = 0;
+        float line = CityShore.Line(w.shape, w.plan);
+        foreach (var (piece, whole) in w.islandWays)
+        {
+            var before = new List<Vector3>(whole.points);
+            bool moved = false;
+            for (int k = 0; k < whole.points.Count; k++)
+            {
+                var p = whole.points[k];
+                if (p.y < line && OnADisc(w.plan, new Vector2(p.x, p.z), 0f))
+                {
+                    whole.points[k] = p = new Vector3(p.x, line, p.z);
+                    moved = true;
+                }
+                foreach (var q in piece.points)
+                    if ((q.x - p.x) * (q.x - p.x) + (q.z - p.z) * (q.z - p.z) < 1e-6f && q.y > p.y)
+                    {
+                        whole.points[k] = new Vector3(p.x, q.y, p.z);
+                        moved = true;
+                    }
+            }
+            if (!moved) continue;
+            w.shape.beds.Hold(whole, before);
+            raised++;
+        }
+        return raised;
     }
 
     static void Moved(CityWork w, CityStreet from, List<CityStreet> to)

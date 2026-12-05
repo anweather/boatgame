@@ -723,7 +723,7 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   flint house `tallFloors` 3 floors where its plot holds the whole house (`CityPlans.Holds`, `StoreysOf(plan, p)`).
   Tonos: 20 squares (8.7 to 24 m round), every meeting of three or more streets one, no street through a square, 240
   homes of 239 wanted, 7 of its 19 plots on a square's edge workshops (its 9 but a pair in a row), its plan 9.6 s to lay (5.5
-  before); the island's own main street still runs through Towa Stone and the market (C112's question 2); bone's plans byte
+  before); the island's own main street ran through Towa Stone and the market until C115 (C112's question 2); bone's plans byte
   for byte the same. Tests
   `CitySquaresTests` (long). Pictures `docs/design/studies/chalk-city/` (C112).
 - **Squares that read as squares, lanes as corridors (C114, the user after C112's stills; chalk's, by its plan
@@ -751,8 +751,17 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   82 flint houses of two floors and 78 of three, 60 lean-to cottages; all 18 plots on its squares' edges workshops (20 in
   all); every home's front 0.5 to 1.7 m off its street, its floor -0.28 to 0.50 m off it at its door (27 housed again
   off the line, 129 set down, 34 raised); 6 of its 20 squares level whole, the rest 6% (Sanek Stone) to 90% level and stepped or banked over the rest; the island's own main street
-  still cuts its own way through Towa Stone and Pegok Stone (C115). Tests `CityCorridorsTests` (long). Pictures
+  ends on the squares' edges since C115. Tests `CityCorridorsTests` (long). Pictures
   `docs/design/studies/chalk-city/` (C114).
+- **The main street from the landing ends at the squares' edges (C115):** `CitySquares.Cut` cuts the island's own main
+  street as the others (never dropping a piece of it by `Apart`: its switchbacks lie by one another), its pieces mapped to
+  the island's way (`CityWork.islandWays`); after `CityShore.Raise`, `CitySquares.Raised` raises that way (which stays
+  whole in the ground) with its pieces, and to the shore's line within a square, held by `StreetBeds.Hold` until `Undo`.
+  `CitySquares.Crossed` (in `Squared`'s passes) squares any crossing of two streets the cut leaves outside a square, and
+  `Covered` (after `Squared` and after `CityJoins.Sweep`) takes up a small square a square covers or that stands on no
+  street. `CityPlanTests`' "a major road at the quay" accepts a square at the quay that a major road reaches. Tonos:
+  Kerul Street in two pieces between the squares, 21 squares (Fapath Stone at the landing), 239 households in 219 homes;
+  bone byte for byte. Pictures `docs/design/studies/chalk-city/` (C115).
 - **Streets level across, set into the hill (C85, the user at Mawas: "the roads don't lay out sideways on the hills ...
   the road should run on flat ground when they're running horizontally"; "the hills kinda cut through the grass"):**
   `StreetBeds.Lay`, last in `CityLayouts.Lay` (taken off first by `StreetBeds.Undo`, which gives the heights and steps

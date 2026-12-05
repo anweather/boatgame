@@ -313,6 +313,7 @@ public sealed class CityWork
     public float narrow, shallow;
     public int spare;
     public readonly Dictionary<CityStreet, List<CityPlot>> formed = new();
+    public readonly Dictionary<Way, Way> islandWays = new();
     public readonly HashSet<CityStreet> joining = new();
 
     public CityPlanRules Rules => theme.Rules;

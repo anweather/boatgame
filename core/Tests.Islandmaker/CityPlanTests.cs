@@ -190,7 +190,8 @@ public class CityPlanTests
             bool AtMarket(CityStreet s) => s.way.Nearest(plan.market, out _) <= plan.marketRadius + s.way.halfWidth + CityLayouts.JoinWithin;
             Assert.AreEqual(1, CityLayouts.MajorGroups(plan).Count, $"{what}: the major roads fall apart");
             Assert.IsTrue(majors.Any(AtMarket), what);
-            Assert.IsTrue(majors.Any(s => s.way.Nearest(plan.quay, out _) <= s.way.halfWidth + CityLayouts.FrontWithin + 12f), $"{what}: no major road at the quay");
+            bool squareAtTheQuay = plan.areas.Exists(a => CitySquares.IsSquare(a) && (plan.quay - a.at).magnitude <= a.radius + CityLayouts.FrontWithin + 12f && majors.Any(s => s.way.Nearest(a.at, out _) <= a.radius + s.way.halfWidth + CityLayouts.JoinWithin));
+            Assert.IsTrue(majors.Any(s => s.way.Nearest(plan.quay, out _) <= s.way.halfWidth + CityLayouts.FrontWithin + 12f) || squareAtTheQuay, $"{what}: no major road at the quay, nor a square a major road reaches");
             Assert.IsTrue(CityLayouts.FrontsRank(plan, plan.great, RoadRank.Major), $"{what}: the great building is off the major roads");
             float fromQuay = (plan.market - plan.quay).magnitude;
             Assert.That(fromQuay, Is.InRange(CityLayouts.MarketFromQuayLeast, CityLayouts.MarketFromQuayMost), what);
