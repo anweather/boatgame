@@ -187,11 +187,11 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   kind (`CityFurniture.PieceOf`; the bone city: the kelp stall, the oil lamp, the jawbone bench, the bone bollard, as
   `furniture.md` proposes), on the ground at its place, its front the way the plan faces it. The kit has no well-head
   or trough: a vertebra ring and a vertebra box (the guide is silent on their shapes). These plain shapes (the well-head,
-  the trough, the inn's fire) stand only for a kit whose `plain` names them (`KitBuildings.DrawsPlain`; every kit's but
-  chalk's, C113), else the missing block below.
+  the trough, the inn's fire) stand only for a kit whose `plain` names them (`KitBuildings.DrawsPlain`; only bone's,
+  C116), else the missing block below.
 - **A piece the kit does not have (C109):** where a city's kit has no piece for a kind the plan places and no plain shape
   is drawn for it (chalk's stalls, lamp posts, benches and bollards; since C110 the inn's tables, benches and lamp, which
-  have no plain shape any more; since C113 chalk's inn fire, well-heads and troughs), a block of the part's size stands in its place in
+  have no plain shape any more; since C116 every kit's but bone's inn fire, well-heads and troughs), a block of the part's size stands in its place in
   the missing look, magenta checked with black (`KitBuildings.Missing`, the material library's `Missing`; `KitDrawn`
   gives its faces the checker's UVs), never another kit's piece; a city with no people's looks draws its people as
   magenta figures (`CityPeople`, `KitBuildings.People`). So what still needs a material is seen at a glance.
