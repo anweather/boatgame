@@ -486,7 +486,7 @@ middle), against everything solid:
 
 | Quarter | Street points | The far (east) mill's top, its middle | The summit (west) mill's top, its middle |
 |---|---|---|---|
-| Halil Rows (poor) | 904 | 338, 198 | 159, 22 |
+| Halil Rows (poor) | 904 | 338, 198 | 130, 22 |
 | Tahon Fields (the gate's) | 462 | 146, 101 | 55, 4 |
 | Ralidul Hill | 927 | 474, 405 | 243, 179 |
 | Nimemeth Yards | 1,017 | 415, 308 | 329, 84 |
