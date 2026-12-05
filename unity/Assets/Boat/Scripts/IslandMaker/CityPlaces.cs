@@ -335,10 +335,10 @@ public static class CityPlaces
 
     public sealed class Said
     {
-        public int places, housesOff, openOff, shrunk, grown, named, gates;
+        public int places, housesOff, openOff, shrunk, grown, named, gates, merged;
         public readonly List<string> lines = new();
 
-        public override string ToString() => $"{places} places where the main roads meet, {housesOff} houses and {openOff} open plots taken off for them, {shrunk} shrunk for a building they may not take, {grown} grown where a meeting narrowed, {gates} gates' yards";
+        public override string ToString() => $"{places} places where the main roads meet, {housesOff} houses and {openOff} open plots taken off for them, {shrunk} shrunk for a building they may not take, {grown} grown where a meeting narrowed, {gates} gates' yards{(merged > 0 ? $", {merged} squares merged into another they overlapped" : "")}";
     }
 
     public static Said Lay(CityWork w, Said said = null)
@@ -380,10 +380,9 @@ public static class CityPlaces
         return said;
     }
 
-    public static CityArea Put(CityWork w, Said said, Meeting m, Vector2 at, float r, string use, string name = null)
+    public static float Room(CityPlan plan, Meeting m, Vector2 at, float r)
     {
-        var plan = w.plan;
-        float least = 2f * Halves(m), wanted = r;
+        float least = 2f * Halves(m);
         foreach (var p in plan.plots)
         {
             if (p.type.role == BuildingRole.House || p.type.role == BuildingRole.PoorHouse) continue;
@@ -396,6 +395,14 @@ public static class CityPlaces
                 float off = RectOff(a.at, a.front, a.width, a.depth, at);
                 if (off < r) r = Mathf.Max(least, off);
             }
+        return r;
+    }
+
+    public static CityArea Put(CityWork w, Said said, Meeting m, Vector2 at, float r, string use, string name = null)
+    {
+        var plan = w.plan;
+        float wanted = r;
+        r = Room(plan, m, at, r);
         if (r < wanted - 0.01f) said.shrunk++;
         foreach (var p in plan.plots.ToArray())
             if ((p.type.role == BuildingRole.House || p.type.role == BuildingRole.PoorHouse) && RectOff(p.at, p.front, p.width, p.depth, at) < r)

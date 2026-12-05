@@ -402,6 +402,12 @@ and the sailing word follows once in brackets.
   the wall. Main roads meet only at a place or the market, never forking under about 60 degrees. Not a **small square**
   (a disc where streets of any rank meet, with no use).
 
+**Harbour square** (a chalk city's, at its landing)
+: The sarsen square laid first within 60 m of the quay (C119, `CitySquares`, the user: "the landing keeps its harbour
+  square: the quay opens straight into it"): its disc holds the quay on its edge, so the quay opens into it with no
+  ground between, and a square that would overlap it is merged into it only where the merged square still holds the quay
+  clear of every building's room, else laid beside it.
+
 **Sarsen square** (where a chalk city's streets meet)
 : Where three or more arms of a city's streets meet off the market, in a city whose plan rules ask for squares (C112,
   `CitySquares`, `CityPlanRules.squareArms`; chalk's, the user: "as European city maps do"): a named open place, a

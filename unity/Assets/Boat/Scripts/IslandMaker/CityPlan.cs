@@ -314,6 +314,9 @@ public sealed class CityWork
     public int spare;
     public readonly Dictionary<CityStreet, List<CityPlot>> formed = new();
     public readonly Dictionary<Way, Way> islandWays = new();
+    public readonly Dictionary<CityArea, List<Vector2>> meets = new();
+    public readonly Dictionary<CityArea, List<Vector2>> rims = new();
+    public CityArea harbour;
     public readonly HashSet<CityStreet> joining = new();
 
     public CityPlanRules Rules => theme.Rules;

@@ -774,6 +774,27 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   2,961 m within 20 m); rows laid first in `Houses` reached 14% at most (the study's four tries): the core's lanes run 10
   to 20 m apart. Its plan is unchanged; laying the core for rows is the user's question (C118's). Tests `CityRowsTests`
   (a made lane). Study `docs/design/studies/chalk-city/` (C118).
+- **Squares whole (C119, the user after C115's stills: Towa, Fapath and Pegok ran together into one torn paved field at
+  the landing; chalk's, by its plan rules, so bone's plans are unchanged to the byte):** `CitySquares.Square` lays every
+  square of `Lay` and `Crossed`. Its disc (`Disc`) holds its meeting `MeetInside` (3 m) inside its edge, and every other
+  meeting of the first `Find` within its wanted radius (`CityWork.meets` keeps them by square); where its ground at its
+  meeting is not flat within `squareRise` at any radius down to its roads' ask, it is moved, its meetings kept inside, to
+  the nearest flat disc (`Flat`, rings `MoveStep` 2 m apart) on the terrace most of its streets reach (`ArmsLevel`: the
+  height the most arms' streets lie within `squareRise` of, `Level` of its ground within it), else on any terrace, else
+  left where it was. A square whose disc would overlap another is **merged** into it: one disc holding both squares'
+  meetings (`Need`), the older's name, at most `Most` (the harbour's `HarbourMost`, 0.95 of the market's), counted in
+  `places.merged`; where that is too great it is laid **beside** it (`Beside`: as wide as the room between, else its
+  least radius just outside, its meeting inside), else not at all. The first square laid within `CityPlaces.QuayWithin`
+  of the quay is the **harbour square** (`CityWork.harbour`): its disc holds the quay on its edge (`Nearest`: moved from
+  its meeting toward the quay only as far as that asks, `Smallest` where no such move holds it), and a merge into it is
+  taken only where the merged square holds the quay clear of every building's room (`Opens`, `CityPlaces.Room`, Put's
+  shrinking). Tonos: 21 squares, none overlapping another or the market (Towa and Fapath, Towa and Pegok overlapped by 17
+  and 1 m), Towa Stone moved 12 m to hold the quay on its edge (11.6 m off before), Pegok Stone (the meeting of Maru, Los
+  and Kerul Streets, 16.6 m) and Fapath Stone (the crossing at the landing, 3 m) laid beside it, as merged with it they
+  would be too great or lose the quay (Pegok's to the fish landing's room); Pewalith Stone merged with the crossing north of it; 7 of 21 squares
+  level whole (6 before): most of the rest have their meeting on a terrace's 10 m bank, so no flat disc holds it
+  (C119's question). Tests `CitySquaresWholeTests` (long).
+  Pictures `docs/design/studies/chalk-city/` (C119).
 - **Streets level across, set into the hill (C85, the user at Mawas: "the roads don't lay out sideways on the hills ...
   the road should run on flat ground when they're running horizontally"; "the hills kinda cut through the grass"):**
   `StreetBeds.Lay`, last in `CityLayouts.Lay` (taken off first by `StreetBeds.Undo`, which gives the heights and steps

@@ -399,6 +399,50 @@ Pictures (`above 6:chalk --png docs/design/studies/chalk-city c118 --at 0,0 --at
 set): `chalk-seed6-c118-at0_0.png` (the market and the lanes round it) and `chalk-seed6-c118-at-11_90.png` (Famegol
 Stone and its lanes).
 
+## Chalk's squares whole (C119)
+
+The user (2026-12-04, `docs/work/RULINGS.md`, "Chalk's town core is terraced rows, and its squares are whole"), on
+C115's stills: Towa, Fapath and Pegok Stones ran together into one torn paved field at the landing. Built in
+`CitySquares.Square` (chalk's only, through its plan rules' squares; bone's plans unchanged to the byte):
+
+- **Overlapping squares merge:** a square whose disc would overlap another's is merged into it, one disc holding both
+  meetings 3 m inside its edge, with one sarsen and one ring of shops (the older's name), at most the squares' greatest
+  (24 m; the harbour square's 28.5 m); where that is too great it is laid beside it, as wide as the room between or its
+  least just outside, else not at all.
+- **The harbour square holds the quay:** the first square laid within 60 m of the quay holds the quay on its edge, moved
+  from its meeting toward the quay only as far as that asks; a square merges into it only where the merged square still
+  holds the quay clear of every building's room.
+- **Off a bank where it can be:** a square whose ground at its meeting is not flat within 2 m at any radius down to its
+  roads' ask is moved, its meeting kept inside, to the nearest flat disc on the terrace most of its streets reach, else
+  on any, else stays.
+
+| Tonos | Before (C118, the plan as C115 left it) | After |
+|---|---|---|
+| Squares | 21 | 21 |
+| Overlapping another or the market | 2 (Towa and Fapath by 16.9 m, Towa and Pegok by 1.1 m) | 0 |
+| The quay off the harbour square's edge | 11.6 m (Towa Stone) | inside it, 0.5 m (Towa Stone, moved 12 m) |
+| Level whole (`CityCorridorsTests`) | 6 | 7 |
+| Households, homes | 239 in 219 | 239 in 221 |
+| Slivers under 60 degrees (`above`) | 0 | 1 (Talin Lane on itself, 39 degrees, at 69,-17) |
+
+At the landing Towa Stone now holds the quay, Pegok Stone (the meeting of Maru, Los and Kerul Streets, 16.6 m) and
+Fapath Stone (the crossing of the main street's switchback and Lodus Street, 3 m) stand beside it, not over it: merged
+with it they would be too great or lose the quay (Pegok's to the fish landing's room). Pewalith Stone took in the crossing
+north of it (24 m to 15.6 m, moved 11 m).
+
+**Not done: none across a bank, each flat.** 14 of 21 squares are still not level whole. While building, the ground
+under those at their meetings spanned 6 to 19 m (a 10 m terrace's bank under most): no flat disc holds the meeting, and a
+square moved off it would leave the streets meeting outside it (question 1).
+
+Pictures (`above 6:chalk --png docs/design/studies/chalk-city <tag> --at 76,-30 --at 48,-48 --at 113,101`, before from
+C118's branch, after from this one; 120 m across):
+
+| Before | After | What it shows |
+|---|---|---|
+| `chalk-seed6-c119-before-at76_-30.png` | `chalk-seed6-c119-after-at76_-30.png` | the landing: Towa, Fapath and Pegok Stones |
+| `chalk-seed6-c119-before-at48_-48.png` | `chalk-seed6-c119-after-at48_-48.png` | Pegok Stone beside Towa |
+| `chalk-seed6-c119-before-at113_101.png` | `chalk-seed6-c119-after-at113_101.png` | Pewalith Stone, Tari and Tomen Stones |
+
 ## Decisions made
 
 - **Tonos is the working chalk city**, as Mawas was bone's. The game's world stays as it is (question 1).
@@ -423,6 +467,17 @@ Stone and its lanes).
 - **Each round updates chalk's guide in the same commit.**
 
 ## Questions for the user
+
+**C119's**:
+
+1. **Squares whose streets meet on a terrace's bank:** most of Tonos's 14 stepped squares stand where streets from two terraces
+   meet on the 10 m bank between them, so they are stepped, not flat. *Recommended:* a task that, for such a meeting,
+   lays the square on the terrace most of its streets reach and carries the other terrace's streets to its edge by a
+   stair (C100's flights), so the streets no longer meet on the bank; judged by every square level whole.
+2. **Squares side by side at the landing:** Pegok Stone and Fapath Stone stand beside Towa Stone, not merged, so the
+   landing still has three squares close together (none overlapping). *Recommended:* judge on the Mac's stills; if it
+   still reads as one torn field, let the harbour square grow to the market's size or the fish landing move along the
+   quay so they can merge.
 
 **C118's**:
 

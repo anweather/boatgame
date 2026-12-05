@@ -1314,7 +1314,9 @@ public static class CityLayouts
         bool AtSquare(CityStreet a, CityStreet b)
         {
             foreach (var q in squares)
-                if (a.way.Nearest(q.at, out _) <= q.radius + a.way.halfWidth + JoinWithin && b.way.Nearest(q.at, out _) <= q.radius + b.way.halfWidth + JoinWithin) return true;
+                if (a.way.Nearest(q.at, out _) <= q.radius + a.way.halfWidth + JoinWithin)
+                    foreach (var r in squares)
+                        if ((r == q || (r.at - q.at).magnitude <= r.radius + q.radius + JoinWithin) && b.way.Nearest(r.at, out _) <= r.radius + b.way.halfWidth + JoinWithin) return true;
             return false;
         }
         for (int a = 0; a < majors.Count; a++)
