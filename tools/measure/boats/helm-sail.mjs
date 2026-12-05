@@ -127,7 +127,7 @@ try {
   await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && OwnRafts.Instance != null && Islands.Instance.Ready && Sailor.Mine != null && SkyInScene.Handed.InScene != null' });
   const find = {
     ship: 'OwnRafts.Instance.LayShip(); var b = OwnRafts.Instance.ship;',
-    canoe: 'var b = CanoeYard.Instance.LaunchNow();',
+    canoe: 'var b = (Boat)CanoeYard.Instance.LaunchNow();',
     raft: 'Boat b = null; foreach (var x in Every<Boat>.All) if (x.IsTheRaft) b = x;',
   }[kind];
   const found = editor.text(await editor.evaluate(`SkyInScene.Handed.InScene.SetHour(10f); SkyInScene.Handed.InScene.driveSea = false; var w = SeaInScene.Handed.InScene.weather; w.windStrength = 2f; w.gusts = 0f; SeaInScene.Handed.InScene.weather = w; ${find} System.AppDomain.CurrentDomain.SetData("helm.boat", b); return b != null ? b.name : "none";`, { timeoutSeconds: 120 }));

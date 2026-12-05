@@ -17,7 +17,7 @@ const film = args.includes('--film');
 const seconds = Number(flag('--seconds', '60'));
 mkdirSync(out, { recursive: true });
 
-const boats = { ship: { find: 'OwnRafts.Instance.LayShip()', aim: 8, tall: 30 }, canoe: { find: 'UnityEngine.Object.FindFirstObjectByType<CanoeYard>().LaunchNow()', aim: 1.2, tall: 4 } };
+const boats = { ship: { find: 'OwnRafts.Instance.LayShip()', aim: 8, tall: 30 }, canoe: { find: '(Boat)UnityEngine.Object.FindFirstObjectByType<CanoeYard>().LaunchNow()', aim: 1.2, tall: 4 } };
 const found = (name) => `UnityEngine.GameObject.Find("${name === 'ship' ? 'Ship' : 'Village canoe'}").GetComponent<Boat>()`;
 
 const ready = `
