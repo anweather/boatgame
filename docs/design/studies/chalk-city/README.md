@@ -583,6 +583,54 @@ Street's and Niruk Lane's stairs, but Kawal and Rava Lanes were left 6.3 m short
 Pictures (`above 6:chalk --png ... c119-r3 --at 113,99 --at -204,170 --at -163,190`): `chalk-seed6-c119-r3-at113_99.png`
 (Pewalith Stone), `-at-204_170.png` (Sulith Stone), `-at-163_190.png` (Zeliwar Stone).
 
+### Round 4: a square's own stair, lanes cut back to the stair's head (C119)
+
+The user's answers (2026-12-05, `docs/work/RULINGS.md`, "Chalk round 4 answers"): a square gets its own stair from its
+edge down to a lower street's end; a lane ending on ground the cut removes is cut back to the stair's head.
+
+**Built** (`SquareStairs`; chalk's only, bone's plans the same to the byte but the cost line): a street from a lower
+terrace is cut back where it leaves its own terrace going up, and a stair runs from the square's edge down to its new end
+(`CityStair.square`); a cut is tried a point further back at a time, up to 20 m, until its stair fits; a lane ending on
+the piece a cut takes is cut back to the stair's head (`ToTheHead`). The rest as round 3: a square whole only where every
+such street has its stair.
+
+**Tonos** (on C118's round 4 plan): 3 of 15 squares levelled whole (round 3: 1): Sulith Stone (Wogor Street's and Niruk
+Lane's stairs), Zeliwar Stone (Ragos and Vik Streets') and the one with no such street; 4 lanes cut back to a stair's
+head. What keeps the rest stepped, street by street:
+
+| Square | Street | From | Its stair |
+|---|---|---|---|
+| Towa | Riru Street | below | fits |
+| Towa | Ravath Street | below | a tread 0.42 m under the ground (off the edge, flight 2) |
+| Pewalith | Pok Street, Satak Lane | above | fit |
+| Pewalith | Tometh Street | above | a street, not a lane, ends on every cut |
+| Tari | Los Street | above | fits |
+| Tari | Sal Street | below | a tread 3.87 m under the ground |
+| Kegok | Pemur Street | above | fits |
+| Kegok | Woho Street | above and below | its foot 1.1 m off the ground; a tread 0.38 m under |
+| Tadugok | Pes Street | above | fits; the square still not whole (not traced) |
+| Hak | Pes Street | below | a tread 0.31 m under the ground |
+| Sano | Toth Street | below | a tread 0.27 m under the ground |
+| Karun | Pok Street; Toth Street | below; above | its foot 3.9 m off the ground; a building or street in its way |
+| Nera | Nevath Street; Zekimuk Lane | below; above | treads 6.2 and 6.1 m over the ground |
+| Perak | Nevath Street; Los Street | below; above | treads 8.2 to 8.7 and 6.7 m over the ground |
+| Famegol | Tor Street | below | a street, not a lane, ends on every cut |
+| Haho | Kerul Street | above | no rise to cut at (the harbour square, 1.5 m, below the 6.1 m street's terrace) |
+| Nera | Havar Lane | below | no rise to cut at |
+
+Two lanes cut back to one stair's head (Kawal and Rava Lanes, Wogor Street's onto Sulith Stone) first lay on each other
+and on the street's end (3 m2 of street on street); a small square is now laid at a stair's head where lanes are cut back
+to it, each lane ending on its edge (`SquareStairs.TakeUp` takes these up with the beds). Most stairs from below bury
+their first treads where the square's own bank meets the lower street's ground.
+
+**The crowd at 21:00 (round 3's CrowdTests failure):** two people sat 0.49 m apart on and beside a bench 348 m north of
+the market. A bench seat held only the 0.5 m cell its point falls in, and the next person was stood at the middle of the
+cell beside it (`CityCrowd.Seat`, `Claim`), which can lie under 0.5 m from the seat: the crowd's, exposed by C119's
+square moving that bench. Fixed here: a seat holds every cell whose middle lies within a cell's width of it (`Around`).
+
+Pictures (`above 6:chalk --png ... c119-r4 --at -204,170 --at -163,190 --at 113,99`): `chalk-seed6-c119-r4-at-204_170.png`
+(Sulith Stone), `-at-163_190.png` (Zeliwar Stone), `-at113_99.png` (Pewalith Stone).
+
 ## Eye-height read by the five, 2026-12-05 (C121)
 
 The user (2026-12-05): design towns by the five ingredients (`docs/design/research_notes/town-design-five-ingredients.md`),

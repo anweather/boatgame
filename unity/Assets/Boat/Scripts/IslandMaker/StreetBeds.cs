@@ -325,11 +325,12 @@ public sealed class StreetBeds
         foreach (var s in bedded)
             if (!s.island) Smooth(s.way.points, SmoothPasses, Kept(plan, s));
         plan.levelled = 0;
+        SquareStairs.TakeUp(plan);
         var refused = plan.squareStairs?.refused;
         plan.squareStairs = plan.Rules.squareRise > 0f ? new SquareStairs.Said() : null;
         if (refused != null) plan.squareStairs?.refused.AddRange(refused);
         if (plan.Rules.squareRise > 0f)
-            foreach (var a in plan.areas)
+            foreach (var a in plan.areas.ToArray())
                 if (CitySquares.IsSquare(a))
                 {
                     a.top = Mathf.Max(Top(shape, plan, a, bedded), CityShore.Line(shape, plan));
@@ -440,6 +441,7 @@ public sealed class StreetBeds
             for (int k = shape.beds.thingsAt.Count - 1; k >= 0; k--) shape.beds.thingsAt[k].thing.at = shape.beds.thingsAt[k].at;
             plan.stairs.Clear();
             plan.cutBack.Clear();
+            SquareStairs.TakeUp(plan);
         }
         shape.beds.Clear();
     }

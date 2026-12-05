@@ -853,6 +853,21 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   lower one, 12 with no stair that fits or a lane ending on the piece a cut would take, 3 whose stair fits on a square
   another street keeps stepped; so no square with such a street is whole: 1 of 15 levelled whole by the rule (it has none),
   4 of 15 level whole on the ground. `CitySquaresWholeTests.ASquareIsLevelledWholeOnlyWhereEveryStreetFromAnotherTerraceHasItsStair`.
+  **Round 4 (the user, 2026-12-05: "a square gets its own stair from its edge down to a lower street's end; a lane ending
+  on ground the cut removes is cut back to the stair's head"):** a street from more than `MeetMost` lower is cut back
+  where it leaves its own terrace going up, and the square's own stair (`CityStair.square`) runs from the square's edge
+  at its top down to the street's new end (its foot; `StairsOnTheGroundAsLaid` takes the foot's height from the street's
+  end, never carries it along a terrace, and moves no quay landing for it). For either kind the cut is tried a point
+  further back at a time up to `OwnBack` until the stair fits (`StairAt`). A lane ending on the piece the cut takes
+  (`CutBack`) is cut back to the stair's head (`ToTheHead`: its points on the piece dropped, the head its new end), put
+  back with the rest where its square stays stepped, and a small square (`CityJoins.LaneJoint`, `HeadPad` past the
+  street's half width) laid at the head for them to end on (`said.joints`, taken up by `TakeUp` with the beds); where a
+  street that is not a lane ends there the cut is not made.
+  `TerraceStairFitCityTests` takes a square's stair as starting on its square's edge with its street ending at its foot.
+  Tonos (on C118's round 4): 3 of 15 squares levelled whole (1 before), 4 stairs on them (Sulith Stone's Wogor Street
+  and Niruk Lane, Zeliwar Stone's Ragos and Vik Streets) and 4 lanes cut back to a stair's head; of the 14 streets from a
+  lower terrace only Riru Street's stair onto Towa Stone fits (Towa stays stepped: Ravath Street's does not), most
+  burying their first treads in the square's bank (0.3 to 3.9 m) or standing 6 to 9 m over a falling bank (Nera, Perak).
 - **Streets level across, set into the hill (C85, the user at Mawas: "the roads don't lay out sideways on the hills ...
   the road should run on flat ground when they're running horizontally"; "the hills kinda cut through the grass"):**
   `StreetBeds.Lay`, last in `CityLayouts.Lay` (taken off first by `StreetBeds.Undo`, which gives the heights and steps

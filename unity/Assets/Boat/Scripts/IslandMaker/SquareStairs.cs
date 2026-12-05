@@ -4,7 +4,7 @@ using UnityEngine;
 // A square's streets from another terrace (C119, the user, 2026-12-05: "a street from another terrace stops at its own terrace's edge and runs along it to where a stair fits; a square is levelled whole only where every such street has its stair, otherwise it stays stepped"; and round 4: "a square gets its own stair from its edge down to a lower street's end; a lane ending on ground the cut removes is cut back to the stair's head"): a street ending on a square's edge whose own height, OwnBack along it from the edge, stands more than StreetBeds.MeetMost over the square's top is cut back to where it leaves its own terrace (OnItsOwn under that height), and a terrace stair runs from there down to the square's edge; one whose own height stands that much under the top is cut back to where it leaves its own terrace upward, and the square's own stair (CityStair.square) runs from its edge down to the street's new end; the cut is tried a point further back at a time up to OwnBack until the stair fits the ground (TerraceStairFit), and a stair down to the square that still does not is carried along its terrace's edge to where one does (TerraceAlong); a lane ending on the piece the cut takes away (an end off the square within StreetBeds.MeetWithin of it) is cut back to the stair's head (ToTheHead), and where another street but a lane ends there the cut is not made. Only where every such street of a square has its stair is the square levelled whole and its stairs kept; else every one of its streets and lanes is put back as it was and the square is stepped.
 public static class SquareStairs
 {
-    public const float OwnBack = 20f, OnItsOwn = 0.5f, EdgeSlack = 0.5f, SignOn = 0.01f;
+    public const float HeadPad = 1f, OwnBack = 20f, OnItsOwn = 0.5f, EdgeSlack = 0.5f, SignOn = 0.01f;
 
     public sealed class Said
     {
@@ -12,6 +12,7 @@ public static class SquareStairs
         public readonly List<CityStreet> held = new();
         public readonly Dictionary<CityStreet, Vector2> served = new();
         public readonly List<Vector2> refused = new();
+        public readonly List<CityArea> joints = new();
     }
 
     public static bool Lay(IslandShape shape, CityPlan plan, CityArea a, List<CityStreet> streets, Said said = null)
@@ -23,6 +24,7 @@ public static class SquareStairs
         }
         var made = new List<(CityStreet s, List<Vector3> was, CityStair t, Vector3 end)>();
         var lanes = new List<(CityStreet s, List<Vector3> was)>();
+        var heads = new List<(Vector2 at, float radius)>();
         bool all = true;
         int fromBelow = 0, unfit = 0, carried = 0, others = 0;
         foreach (var s in streets)
@@ -108,6 +110,7 @@ public static class SquareStairs
             }
             made.Add((s, was, stair, line[line.Count - 1]));
             lanes.AddRange(moved);
+            if (moved.Count > 0) heads.Add((new Vector2(stair.top.x, stair.top.z), s.way.halfWidth + HeadPad));
         }
         if (said != null)
         {
@@ -121,6 +124,12 @@ public static class SquareStairs
             foreach (var (s, was, _, _) in made) Put(s, was);
             foreach (var (o, was) in lanes) Put(o, was);
             return false;
+        }
+        foreach (var (at, radius) in heads)
+        {
+            var joint = new CityArea { kind = CityJoins.LaneJoint, at = at, radius = radius };
+            plan.areas.Add(joint);
+            said?.joints.Add(joint);
         }
         foreach (var m in made)
         {
@@ -157,6 +166,13 @@ public static class SquareStairs
                 lost = true;
             }
         return lost;
+    }
+
+    public static void TakeUp(CityPlan plan)
+    {
+        if (plan.squareStairs == null) return;
+        foreach (var j in plan.squareStairs.joints) plan.areas.Remove(j);
+        plan.squareStairs.joints.Clear();
     }
 
     public static bool Holds(CityPlan plan, CityStreet s) => plan.squareStairs != null && plan.squareStairs.held.Contains(s);
@@ -196,7 +212,13 @@ public static class SquareStairs
         bool atEnd = Along(line, cut, line.Count - 1, pts[pts.Count - 1]) <= reach;
         if (!atEnd) pts.Reverse();
         while (pts.Count > 2 && Along(line, cut, line.Count - 1, pts[pts.Count - 1]) <= reach) pts.RemoveAt(pts.Count - 1);
-        pts.Add(new Vector3(head.x, pts[pts.Count - 1].y, head.z));
+        var last = pts[pts.Count - 1];
+        var to = new Vector2(head.x - last.x, head.z - last.z);
+        if (to.magnitude > half + HeadPad)
+        {
+            var end = new Vector2(head.x, head.z) - to.normalized * (half + HeadPad);
+            pts.Add(new Vector3(end.x, last.y, end.y));
+        }
         if (!atEnd) pts.Reverse();
         o.way.Seal();
     }
