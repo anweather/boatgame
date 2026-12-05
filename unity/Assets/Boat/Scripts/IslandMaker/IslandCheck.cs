@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -12,17 +13,18 @@ public static class IslandCheck
 {
     public const float BearingStep = 3f, MarchStep = 2f, Draft = 0.8f, LastStretch = 40f, InlandLook = 10f, HighestBeach = 2.8f, MostlyRock = 900f;
 
-    public static List<Landing> Landings(IslandShape shape)
+    public static List<Landing> Landings(IslandShape shape) => Landings(shape.Height, p => shape.GroundAt(p), shape.recipe.Reach);
+
+    public static List<Landing> Landings(Func<Vector2, float> height, Func<Vector2, IslandGround> ground, float from)
     {
         var found = new List<Landing>();
         int n = Mathf.RoundToInt(360f / BearingStep);
         var good = new bool[n];
         var shores = new Vector2[n];
-        float from = shape.recipe.Reach;
         for (int k = 0; k < n; k++)
         {
             var way = IslandShape.Compass(k * BearingStep);
-            good[k] = Landable(shape, way, from, out shores[k]);
+            good[k] = Landable(height, ground, way, from, out shores[k]);
         }
         int start = 0;
         while (start < n && good[start]) start++;
@@ -44,7 +46,7 @@ public static class IslandCheck
         return found;
     }
 
-    static bool Landable(IslandShape shape, Vector2 way, float from, out Vector2 shore)
+    public static bool Landable(Func<Vector2, float> height, Func<Vector2, IslandGround> ground, Vector2 way, float from, out Vector2 shore)
     {
         shore = Vector2.zero;
         float shoalestBeforeLast = float.MinValue;
@@ -52,7 +54,7 @@ public static class IslandCheck
         float t = from;
         for (; t > 0f; t -= MarchStep)
         {
-            float h = shape.Height(way * t);
+            float h = height(way * t);
             if (h > 0f) break;
             samples.Add(h);
         }
@@ -62,10 +64,10 @@ public static class IslandCheck
         for (int k = 0; k < samples.Count - last; k++) shoalestBeforeLast = Mathf.Max(shoalestBeforeLast, samples[k]);
         if (shoalestBeforeLast > -Draft) return false;
         var inland = way * (t - InlandLook);
-        float up = shape.Height(inland);
+        float up = height(inland);
         if (up > HighestBeach || up <= 0f) return false;
-        var ground = shape.GroundAt(way * (t - 2f));
-        return ground == IslandGround.Beach || ground == IslandGround.Road;
+        var under = ground(way * (t - 2f));
+        return under == IslandGround.Beach || under == IslandGround.Road;
     }
 
     public static List<string> Faults(IslandShape shape, IslandDraft draft)

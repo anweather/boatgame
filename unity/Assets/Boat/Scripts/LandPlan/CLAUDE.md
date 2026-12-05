@@ -11,6 +11,8 @@
 Unity object and nothing of the game above it; what the sea, the sky, the far field, the shapes and the land may know of
 the land. It references only `Boat.World` (and `Boat.Analyzers`); the core compiles it as the `landplan` module.
 
+- `IsleFileGround` (I21): the valley isle's ground read from its file (`unity/Assets/StreamingAssets/ValleyIsle/`), an
+  `IMadeGround` (`../../../../docs/islands-and-land.md`, "The valley isle's file").
 - `IslandPlan`, `IslandSource` (the island maker's islands handed in, `IIslandSource`), `HillPath`, `IslandRocks`,
   `ForestTrees`, `BeachPlants`, `InlandPlants`: the islands and what grows and lies on them
   (`../../../../docs/islands-and-land.md`).

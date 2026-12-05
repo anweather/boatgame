@@ -96,6 +96,17 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   or in LFS: git stores it deflated anyway (0.9 MB in the pack for the 8.9 MB file, the same as a deflated copy), the
   game reads it with no zlib and the hashes are the 5e manifest's own; in StreamingAssets Unity imports nothing of it
   and the build ships it as it is. The boat builds from its own copy: nothing reads the 5e repository at build time.
+  **Its ground (I21):** `IsleFileGround` (`Scripts/LandPlan/IsleFileGround.cs`, an `IMadeGround`, `IslandSource.cs`):
+  `IsleFileGround.Read(folder)` (or `Of(header, rows)`) checks the header against the rows (the cells, the looks' names in
+  `MadeLook`'s order, the highest and lowest) and answers the plan's questions: `Shape` the height between the cells'
+  middles, `rock` 1 on a cliff cell, `ashore` metres in from the sea joined to the file's edge (negative out at sea, a
+  chamfer distance worked out once), no coral; `GroundAt` and `UnderAt` the look of the cell a point is in (sand between
+  the cells' middles toward a beach cell), `Peak` the highest cell (165.375 m at chem-core 0.1.1, 251 m east and 247 m
+  north of the middle), no ways, the looks a plain palette (`IsleFileGround.Plain`) until the island maker dresses it.
+  `IslandCheck.Landings(height, ground, from)` and `Landable` take any ground, so the landing check runs over the file:
+  its landings at chem-core 0.1.1 are 81 degrees (over 51), 165 (over 102, from 114 to 216: the valley's south-east beach
+  lands at 135, 385 m east and south of the middle), 237, 273 and 0. Not placed in the world yet (I22).
+  `core/Tests.Landplan/IsleFileGroundTests`.
 - **The forest island (B147; GLOSSARY: forest island).** `IslandPlan.Forest(seed)`, one plan a seed, kept (as
   `Wreck`): kind `IslandKind.Tall`, its ground made by `TallLand` (the same file), which `Shape` hands it to; no flax
   (`Flax.Grows` wants `High`), no palms, no reef, no land or sea breeze yet (`LandAndSeaBreeze.Share` gives a new kind
