@@ -190,6 +190,7 @@ public static class CityLayouts
         CityYard.Squares(plan);
         plan.slip = CityYard.Lay(shape, plan);
         CityShore.Raise(shape, plan);
+        CitySquares.Raised(w);
         plan.doorQuays = CityYard.DoorQuays(shape, plan);
         plan.wall = CityWalls.Lay(shape, plan, line => w.Lay(line, CityStreetKind.Lane, RoadRank.Lane, null));
         CityJoins.InsideTheWall(w);
@@ -206,7 +207,11 @@ public static class CityLayouts
         Squared(w);
         if (plan.Rules.FrontsAtTheLine) plan.offTheLine = HousedElsewhere(w, p => OffTheLine(plan, p), "the building line", q => !OffTheLine(plan, q));
         if (CitySquares.Trade(w) > 0) PoorAgain(w);
-        if (plan.Rules.Squares) CityJoins.Sweep(plan, plan.joins);
+        if (plan.Rules.Squares)
+        {
+            CityJoins.Sweep(plan, plan.joins);
+            CitySquares.Covered(plan);
+        }
         StreetBeds.Lay(shape, plan);
         OnTheBeds(w);
         StairsOnTheGroundAsLaid(w);
@@ -336,12 +341,13 @@ public static class CityLayouts
         plan.squaresCut += CitySquares.Cut(w);
         for (int pass = 0; pass < CitySquares.MostPasses; pass++)
         {
-            int laid = CitySquares.Lay(w);
+            int laid = CitySquares.Lay(w) + CitySquares.Crossed(w);
             if (laid == 0) break;
             plan.squares += laid;
             plan.squaresCut += CitySquares.Cut(w);
             HousedAgain(w);
         }
+        CitySquares.Covered(plan);
     }
 
     static void HousedAgain(CityWork w)

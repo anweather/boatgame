@@ -273,5 +273,7 @@ The user's answers of 2026-11-26 (the table of the nine: `docs/design/studies/ci
   its floor within 0.5 m of the street at its door (`doorStep`): its ground set down to the street, or its floor raised
   to it on its plinth. A square is no wider than keeps its ground within 2 m (`squareRise`, down to what its roads ask),
   levelled at its top and stepped 0.5 m a step (`squareStep`) where it stood farther off.
+- **The main street from the landing ends at the squares' edges (C115):** as every other street; where its switchbacks
+  cross another street outside a square, a square opens there (Fapath Stone at Tonos's landing).
 - **Squares promised:** 1: the market square where the main street and the cross street meet (the hurdle fold stands in it on market days, furniture.md). The plan lays it as a square (`CityArea` of kind `market`, the market's radius, at the
   market; `CityYard.Squares`), so play paves it as one; before C42 no city's plan laid its market as a square.

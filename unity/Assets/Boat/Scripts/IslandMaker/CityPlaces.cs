@@ -84,6 +84,13 @@ public static class CityPlaces
         return found;
     }
 
+    public static Meeting MeetingAt(List<CityStreet> streets, Vector2 at)
+    {
+        var m = new Meeting { at = at };
+        ReadArms(m, streets, streets.ConvertAll(CityStreetSurface.Line), ArmsOut);
+        return m;
+    }
+
     static void ReadArms(Meeting m, List<CityStreet> majors, List<List<Vector2>> lines, float radius)
     {
         var bearings = new List<(float bearing, CityStreet street)>();

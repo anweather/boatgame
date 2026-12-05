@@ -324,6 +324,40 @@ at their street's height show only at street height, in the Mac's stills.
 | `chalk-seed6-c114-before-at76_-30.png` | `chalk-seed6-c114-after-at76_-30.png` | Towa Stone and Pegok Stone, the island's main street through them |
 | `chalk-seed6-c114-before-at113_101.png` | `chalk-seed6-c114-after-at113_101.png` | Pewalith Stone, Tari Stone (narrower) and Tomen Stone |
 
+## The main street from the landing ends at the squares' edges (C115)
+
+The user (2026-12-04, C112's question 2): the main street from the landing ends on a square's edge as the others do.
+`CitySquares.Cut` now cuts the island's own main street too (Kerul Street on Tonos); bone has no squares, so its plans
+are unchanged to the byte (`city 13 bone`, `city 15 bone`, `city 1 bone`, the cost line aside).
+
+- **What is left of Kerul Street:** two pieces between the squares, 28 m (Pegok Stone to the market) and 8 m (Towa Stone
+  to Pegok Stone); it no longer runs through Towa Stone, Pegok Stone or into the market's middle. The island's way stays
+  in the ground whole, raised with its pieces where the waterfront raises them, and to the shore's line within a square
+  (`CitySquares.Raised`; `StreetBeds.Hold`, which `Undo` puts back), so the ground under the city's streets keeps over
+  the sea's reach (C108's shore rule, which broke on Wolo, seed 2, when the way was left at its old heights).
+- **Crossings the cut leaves:** at the landing the main street's switchback crossed Lodus Street outside any square; a
+  crossing of two streets the cut leaves outside a square is squared there (`CitySquares.Crossed`): **Fapath Stone**,
+  24 m round, at the landing beside Towa Stone. A small square whose middle a square covers, or that stands on no street
+  once the cuts are done, is taken up (`Covered`). The island's own way's pieces are never dropped as lying on one
+  another (`Apart`): its switchbacks lie by one another as they are.
+- **The quay:** the main street's landing end now lies inside Towa Stone, 11 m from the quay's middle; the plan's rule
+  "a major road at the quay" is restated for a city with squares as "a major road, or a square a major road reaches,
+  at the quay" (`CityPlanTests`). Question for the user below.
+- **Tonos:** 21 squares (20 before), 239 households in 219 homes (220), every plot on a square's edge a workshop.
+- **Checked (on 5c33c00, the same code as this branch's tip, a 4-core cloud machine with .NET 8, no Unity):** `city 13
+  bone`, `city 15 bone` and `city 1 bone` the same to the byte but the cost line; the island maker's whole long set 233
+  passed, 2 skipped, 0 failed (C112's two squares tests now hold the main street too); the core's whole plain set
+  (`check/picked.mjs origin/develop --all --run`, 29 of 29 projects) and the tools' tests (357: 335 passed, 22 skipped, 0
+  failed); the lint, no errors.
+
+Pictures (as C114's, before from C114's branch, after from this one; 120 m across):
+
+| Before | After | What it shows |
+|---|---|---|
+| `chalk-seed6-c115-before-at0_0.png` | `chalk-seed6-c115-after-at0_0.png` | the market: Kerul Street no longer runs to its middle |
+| `chalk-seed6-c115-before-at76_-30.png` | `chalk-seed6-c115-after-at76_-30.png` | Towa Stone and the landing: the main street cut at its edge, Fapath Stone at the landing |
+| `chalk-seed6-c115-before-at48_-48.png` | `chalk-seed6-c115-after-at48_-48.png` | Pegok Stone, between Towa Stone and the market |
+
 ## Decisions made
 
 - **Tonos is the working chalk city**, as Mawas was bone's. The game's world stays as it is (question 1).

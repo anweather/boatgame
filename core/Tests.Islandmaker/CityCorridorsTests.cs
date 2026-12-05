@@ -1,4 +1,4 @@
-// Chalk's squares read as squares and its lanes as corridors (C114, the user after C112's stills: the squares hardly read as squares, the paving patchy on the slope with grass through it, the three-floor houses standing back behind grass banks): on Tonos every plot on a square's edge is a shop or a works, the homes lost made up by two households to a home so it still houses its 239 households; its flint houses mix two and three floors, two on a shallow plot, in the high quarter and for the poor; every home's front stands within the building line of a street's or a square's edge with its floor within a door step of the street there; every square's ground is levelled at its top, or where it stood farther off stepped a step at a time (but by the island's own main street, which cuts its own way through Towa Stone and Pegok Stone until C115); and a city whose rules ask for none of this lays its homes as before.
+// Chalk's squares read as squares and its lanes as corridors (C114, the user after C112's stills: the squares hardly read as squares, the paving patchy on the slope with grass through it, the three-floor houses standing back behind grass banks): on Tonos every plot on a square's edge is a shop or a works, the homes lost made up by two households to a home so it still houses its 239 households; its flint houses mix two and three floors, two on a shallow plot, in the high quarter and for the poor; every home's front stands within the building line of a street's or a square's edge with its floor within a door step of the street there; every square's ground is levelled at its top, or where it stood farther off stepped a step at a time (where two squares overlap, the first laid's ground; C115: the island's main street from the landing too ends on a square's edge); and a city whose rules ask for none of this lays its homes as before.
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -86,7 +86,7 @@ public class CityCorridorsTests
                 for (float x = -a.radius; x <= a.radius; x += Every)
                 {
                     var q = a.at + new Vector2(x, z);
-                    if (x * x + z * z > a.radius * a.radius || plan.streets.Exists(s => s.way.Near(q) && s.way.Nearest(q, out _) <= s.way.halfWidth + (s.island ? Way.WidestBank : StreetBeds.Shoulder))) continue;
+                    if (x * x + z * z > a.radius * a.radius || squares.First(o => (q - o.at).sqrMagnitude <= o.radius * o.radius) != a || plan.streets.Exists(s => s.way.Near(q) && s.way.Nearest(q, out _) <= s.way.halfWidth + StreetBeds.Shoulder)) continue;
                     float h = shape.Height(q);
                     all++;
                     float off = h - a.top, onStep = Mathf.Abs(off - Mathf.Round(off / plan.Rules.squareStep) * plan.Rules.squareStep);
