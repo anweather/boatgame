@@ -13,6 +13,18 @@ the tail; nothing cut into the giant." The spine walk runs along the island's lo
 and run out each side until the ground falls under 1.5 m, where the flank goes down into the sea. Houses are lashed in
 rows along each girth.
 
+## The five (C120)
+
+How a player reads, remembers and finds the way round this city (the five ingredients,
+`docs/design/research_notes/town-design-five-ingredients.md`; the compendium's README, "A city's five"). Not named yet:
+**this city is not done until each line is filled**, pointing to its task or ruling, its gaps written as gaps.
+
+- **Paths, in order:** not yet.
+- **Edges:** not yet.
+- **Districts, and what sets each apart:** not yet.
+- **Nodes:** not yet.
+- **Landmarks:** not yet.
+
 ## Its people and its houses
 
 Per has 1,456 people on seed 1: a house to five makes 291 houses wanted, 73 of them poor. It lays 219 girth houses and
