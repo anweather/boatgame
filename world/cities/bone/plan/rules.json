@@ -8,8 +8,8 @@
     "street": { "rank": "minor", "width": 6, "grade": 0.12 },
     "lane": { "rank": "lane", "width": 3, "grade": 0.2 }
   },
-  "walkable": 0.2,
-  "pathSteepest": 0.6,
+  "walkable": 0.6,
+  "streetSteepest": 0.2,
   "cliff": 0.9,
   "cut": 3,
   "fill": 2.5,

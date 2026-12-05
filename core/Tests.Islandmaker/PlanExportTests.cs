@@ -1,4 +1,4 @@
-// The paper map's export of bone's island (C131, world/cities/bone/plan/): its heights are the core's at 100 sampled cells, and its rules file's numbers are the core's own.
+// The paper map's export of bone's island (C131, world/cities/bone/plan/): its heights before the city is laid and as laid today are the core's at 100 sampled cells, and its rules file's numbers are the core's own.
 using System.IO;
 using System.Text.Json;
 using NUnit.Framework;
@@ -20,25 +20,33 @@ public class PlanExportTests
     }
 
     [Test]
-    public void TheHeightsAreTheCoresAtAHundredCells()
+    public void TheHeightsAreTheCoresAtAHundredCells() => HeldAtAHundredCells(PlanExport.Heights, PlanExport.Bare(PlanExport.Island(Seed, City, out _)));
+
+    [Test, Category("Long")]
+    public void TodaysHeightsAreTheLaidCitysAtAHundredCells()
+    {
+        var island = PlanExport.Island(Seed, City, out var ws);
+        HeldAtAHundredCells(PlanExport.HeightsToday, IslandsKeptInTheCore.Settled(Seed, island, SiteGrant.City, ws.OrderOf(island)).shape);
+    }
+
+    static void HeldAtAHundredCells(string file, IslandShape shape)
     {
         var island = Read(PlanExport.IslandFile);
         var g = island.GetProperty("grid");
         var grid = new PlanExport.Grid { x0 = Num(g, "x0"), z0 = Num(g, "z0"), cell = Num(g, "cell"), width = g.GetProperty("width").GetInt32(), height = g.GetProperty("height").GetInt32() };
         Assert.AreEqual(PlanExport.HeightLowest, Num(island, "heights", "lowest"));
         Assert.AreEqual(PlanExport.HeightStep, Num(island, "heights", "step"), 1e-6f);
-        var values = PlanExport.ReadGrey16(Path.Combine(Folder, PlanExport.Heights), out int width, out int height);
+        var values = PlanExport.ReadGrey16(Path.Combine(Folder, file), out int width, out int height);
         Assert.AreEqual(grid.width, width);
         Assert.AreEqual(grid.height, height);
-        var bare = PlanExport.Bare(PlanExport.Island(Seed, City, out _));
         int land = 0;
         for (int k = 0; k < Samples; k++)
         {
             int i = (int)(Seeded.Unit(Seed, k, 1) * width), j = (int)(Seeded.Unit(Seed, k, 2) * height);
             var p = grid.At(i, j);
-            float core = Mathf.Clamp(bare.Height(p), PlanExport.HeightLowest, PlanExport.Decode(ushort.MaxValue));
-            float file = PlanExport.Decode(values[j * width + i]);
-            Assert.AreEqual(core, file, PlanExport.HeightStep * 0.5f + 1e-4f, $"cell {i},{j} at {p.x:0},{p.y:0}");
+            float core = Mathf.Clamp(shape.Height(p), PlanExport.HeightLowest, PlanExport.Decode(ushort.MaxValue));
+            float exported = PlanExport.Decode(values[j * width + i]);
+            Assert.AreEqual(core, exported, PlanExport.HeightStep * 0.5f + 1e-4f, $"cell {i},{j} at {p.x:0},{p.y:0}");
             if (core > 0f) land++;
         }
         Assert.Greater(land, Samples / 5, "a fair share of the samples on land");
@@ -55,8 +63,8 @@ public class PlanExportTests
             Assert.AreEqual(rules.HalfOf(rank) * 2f, Num(r, "kinds", kind, "width"), 0.005f, kind);
             Assert.AreEqual(CityLayouts.GradeOf(rank), Num(r, "kinds", kind, "grade"), 0.005f, kind);
         }
-        Assert.AreEqual(CityLayouts.GradeOf(RoadRank.Lane), Num(r, "walkable"), 0.005f);
-        Assert.AreEqual(HillPath.Walkable, Num(r, "pathSteepest"), 0.005f);
+        Assert.AreEqual(HillPath.Walkable, Num(r, "walkable"), 0.005f);
+        Assert.AreEqual(CityLayouts.GradeOf(RoadRank.Lane), Num(r, "streetSteepest"), 0.005f);
         Assert.AreEqual(CityPlans.CliffSlope, Num(r, "cliff"), 0.005f);
         Assert.AreEqual(WayFinder.MostCut, Num(r, "cut"), 0.005f);
         Assert.AreEqual(WayFinder.MostFill, Num(r, "fill"), 0.005f);

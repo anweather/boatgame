@@ -21,11 +21,11 @@ test("bone's export holds the island, its ground, today's plan and the rules", (
   assert.equal(island.format, 'boatgame-city-island');
   assert.equal(island.seed, 13);
   assert.equal(island.name, 'Mawas');
-  for (const f of [island.heights.file, island.groundImage]) assert.deepEqual([...readFileSync(path.join(folder, f)).subarray(1, 4)], [80, 78, 71]);
+  for (const f of [island.heights.file, island.heights.today, island.groundImage]) assert.deepEqual([...readFileSync(path.join(folder, f)).subarray(1, 4)], [80, 78, 71]);
   assert.equal(plan.format, 'boatgame-city-plan');
   assert.ok(plan.streets.length > 100);
   assert.ok(plan.wall.gates.length > 0);
   assert.equal(rules.format, 'boatgame-city-rules');
   assert.ok(rules.kinds.main.grade < rules.kinds.street.grade && rules.kinds.street.grade < rules.kinds.lane.grade);
-  assert.ok(rules.stair.pitch > rules.walkable && rules.stair.pitch < rules.cliff);
+  assert.ok(rules.streetSteepest < rules.stair.pitch && rules.stair.pitch < rules.walkable && rules.walkable < rules.cliff);
 });

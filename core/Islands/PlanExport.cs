@@ -1,4 +1,4 @@
-// The island tool's `planexport <seed> <city> <folder>` (C131): a great city's island for the paper map (C132): its ground before the city is laid as a 16-bit height grid and a ground colour image, where they lie (island.json), the city as the core lays it today (plan.json) and the rules a layout is checked by, taken from the core's own numbers (rules.json).
+// The island tool's `planexport <seed> <city> <folder>` (C131): a great city's island for the paper map (C132): its ground before the city is laid and as laid today as 16-bit height grids, and a ground colour image, where they lie (island.json), the city as the core lays it today (plan.json) and the rules a layout is checked by, taken from the core's own numbers (rules.json).
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -11,7 +11,7 @@ using UnityEngine;
 public static class PlanExport
 {
     public const float Cell = 2f, Margin = 150f, HeightLowest = -20f, HeightStep = 0.01f;
-    public const string Heights = "heights.png", Ground = "ground.png", IslandFile = "island.json", PlanFile = "plan.json", RulesFile = "rules.json";
+    public const string Heights = "heights.png", HeightsToday = "heights-today.png", Ground = "ground.png", IslandFile = "island.json", PlanFile = "plan.json", RulesFile = "rules.json";
 
     public sealed class Grid
     {
@@ -69,10 +69,11 @@ public static class PlanExport
         Directory.CreateDirectory(folder);
         var island = Island(seed, which, out var ws);
         var bare = Bare(island);
-        var (_, sites) = IslandsKeptInTheCore.Settled(seed, island, SiteGrant.City, ws.OrderOf(island));
+        var (laid, sites) = IslandsKeptInTheCore.Settled(seed, island, SiteGrant.City, ws.OrderOf(island));
         var plan = sites.city;
         var grid = GridOf(plan);
         var heights = new ushort[grid.width * grid.height];
+        var today = new ushort[grid.width * grid.height];
         var ground = new Picture(grid.width, grid.height);
         for (int j = 0; j < grid.height; j++)
             for (int i = 0; i < grid.width; i++)
@@ -80,10 +81,12 @@ public static class PlanExport
                 var p = grid.At(i, j);
                 float h = bare.Height(p);
                 heights[j * grid.width + i] = Encode(h);
+                today[j * grid.width + i] = Encode(laid.Height(p));
                 var c = Colour(bare, p, h);
                 ground.Set(i, j, c.r, c.g, c.b);
             }
         SaveGrey16(Path.Combine(folder, Heights), grid.width, grid.height, heights);
+        SaveGrey16(Path.Combine(folder, HeightsToday), grid.width, grid.height, today);
         ground.Save(Path.Combine(folder, Ground));
         File.WriteAllText(Path.Combine(folder, IslandFile), IslandJson(seed, which, bare, grid, plan));
         File.WriteAllText(Path.Combine(folder, PlanFile), PlanJson(seed, plan));
@@ -179,7 +182,7 @@ public static class PlanExport
         sb.Append($"  \"format\": \"boatgame-city-island\",\n  \"version\": 1,\n  \"seed\": {seed},\n  \"city\": {Q(plan.theme.id)},\n  \"name\": {Q(plan.name)},\n  \"which\": {Q(which)},\n");
         sb.Append($"  \"island\": {Q(bare.recipe.Line())},\n  \"ground\": \"the island before its city is laid (IslandMaker.Fitted): x east, z north, metres; the grid's row 0 is its north edge\",\n");
         sb.Append($"  \"grid\": {{ \"x0\": {F(grid.x0)}, \"z0\": {F(grid.z0)}, \"cell\": {F(grid.cell)}, \"width\": {grid.width}, \"height\": {grid.height} }},\n");
-        sb.Append($"  \"heights\": {{ \"file\": {Q(Heights)}, \"lowest\": {F(HeightLowest)}, \"step\": {HeightStep.ToString("0.###", CultureInfo.InvariantCulture)} }},\n");
+        sb.Append($"  \"heights\": {{ \"file\": {Q(Heights)}, \"today\": {Q(HeightsToday)}, \"lowest\": {F(HeightLowest)}, \"step\": {HeightStep.ToString("0.###", CultureInfo.InvariantCulture)} }},\n  \"todayGround\": \"heights-today.png: the same cells as the game lays the island with today's city (its streets cut in, its terraces and raised shore), the ground today's plan is judged on\",\n");
         sb.Append($"  \"groundImage\": {Q(Ground)},\n  \"seaLevel\": 0,\n");
         sb.Append($"  \"quay\": {P(plan.quay)},\n  \"quayEnd\": {P(plan.quayEnd)},\n  \"seaward\": {P(plan.seaward)},\n  \"anchorage\": {P(plan.anchorage)},\n");
         sb.Append($"  \"landings\": {Line(plan.quayLandings)},\n  \"wind\": {P(plan.wind)},\n  \"market\": {P(plan.market)},\n  \"cityRadius\": {F(plan.radius)}\n}}\n");
@@ -217,7 +220,7 @@ public static class PlanExport
         sb.Append($"    \"main\": {{ \"rank\": \"major\", \"width\": {F(r.HalfOf(RoadRank.Major) * 2f)}, \"grade\": {F(CityLayouts.GradeOf(RoadRank.Major))} }},\n");
         sb.Append($"    \"street\": {{ \"rank\": \"minor\", \"width\": {F(r.HalfOf(RoadRank.Minor) * 2f)}, \"grade\": {F(CityLayouts.GradeOf(RoadRank.Minor))} }},\n");
         sb.Append($"    \"lane\": {{ \"rank\": \"lane\", \"width\": {F(r.HalfOf(RoadRank.Lane) * 2f)}, \"grade\": {F(CityLayouts.GradeOf(RoadRank.Lane))} }}\n  }},\n");
-        sb.Append($"  \"walkable\": {F(CityLayouts.GradeOf(RoadRank.Lane))},\n  \"pathSteepest\": {F(HillPath.Walkable)},\n  \"cliff\": {F(CityPlans.CliffSlope)},\n  \"cut\": {F(WayFinder.MostCut)},\n  \"fill\": {F(WayFinder.MostFill)},\n");
+        sb.Append($"  \"walkable\": {F(HillPath.Walkable)},\n  \"streetSteepest\": {F(CityLayouts.GradeOf(RoadRank.Lane))},\n  \"cliff\": {F(CityPlans.CliffSlope)},\n  \"cut\": {F(WayFinder.MostCut)},\n  \"fill\": {F(WayFinder.MostFill)},\n");
         sb.Append($"  \"stair\": {{ \"riser\": {F(TerraceStairFit.Riser)}, \"tread\": {F(TerraceStairFit.Tread)}, \"pitch\": {pitch.ToString("0.####", CultureInfo.InvariantCulture)}, \"wide\": {F(TerraceStairFit.Wide)}, \"mostSteps\": {TerraceStairFit.MostSteps}, \"flightRise\": {F(TerraceStairFit.MostSteps * TerraceStairFit.Riser)}, \"footOffMost\": {F(TerraceStairFit.FootOffMost)} }},\n");
         sb.Append($"  \"squares\": {{ \"market\": {F(plan.marketRadius)}, \"placeMost\": {F(CityPlaces.MostRadius)}, \"jointMost\": {F(CityJoins.JointMost)}, \"gateYard\": {F(CityPlaces.GateYard)} }},\n");
         sb.Append($"  \"terrace\": {F(r.terrace)},\n  \"streetLowest\": {F(CityPlans.StreetLowest)},\n  \"plot\": {{ \"front\": {F(CityLayouts.PlotFront)}, \"deep\": {F(CityLayouts.PlotDeep)} }}\n}}\n");
