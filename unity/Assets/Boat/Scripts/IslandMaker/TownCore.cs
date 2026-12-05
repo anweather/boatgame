@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A town core laid in blocks before its houses (C118, the user, 2026-12-04, "Lay blocks first", and 2026-12-05, round 3: "lay the blocks along the market's own terrace, lanes on its contour, cross lanes down the banks as stairs"; chalk's, by its plan rules): within rowCore of the market's edge, lanes square to the hill's fall (Fall: the plane fitted to the island's own ground over the core, so they lie along the terraces' contour) every blockEvery (a row, its yard, the next row's yard and its row), kept to the market's own terrace (OnTheMarketsTerrace: within TerraceSlack of the market's height and flat, Tread), and cross lanes down the fall line at the blocks' ends every blockLong, a piece on each terrace with a terrace stair between them down each bank (CityPlan.bankStairs, which StreetBeds puts in the plan's stairs where the pieces still end there); none inside a block and no later street or lane on the market's terrace in the core but one within WorkReach of a building that is not a home (its way to the street, ByAWork); then, before the works are placed, rows of the city's house, side wall to side wall, along both sides of each of those lanes and each major road in the core, their fronts at the building line and as deep as half the block (Rows), never on the quay's ground (QuaysGround: within QuayKeep of the quay or ShoreKeep of the sea, which the fish landing and the inn by the quay keep by rule). A kind whose plan rules name no blocks lays none.
+// A town core laid in blocks before its houses (C118, the user, 2026-12-04, "Lay blocks first", and 2026-12-05, round 3: "lay the blocks along the market's own terrace, lanes on its contour, cross lanes down the banks as stairs"; chalk's, by its plan rules): within rowCore of the market's edge, lanes square to the hill's fall (Fall: the plane fitted to the island's own ground over the core, so they lie along the terraces' contour) every blockEvery (a row, its yard, the next row's yard and its row), kept to the market's own terrace (OnTheMarketsTerrace: within TerraceSlack of the market's height and flat, Tread), and cross lanes down the fall line at the blocks' ends every blockLong, a piece on each terrace with a terrace stair between them down each bank (CityPlan.bankStairs, which StreetBeds puts in the plan's stairs where the pieces still end there); none inside a block and no later street or lane on the market's terrace in the core but one within WorkReach of a building that is not a home (its way to the street, ByAWork); then, before the works are placed, rows of the city's house, side wall to side wall, along both sides of each of those lanes and each major road in the core, their fronts at the building line and as deep as half the block (Rows), never on the quay's ground (QuaysGround: within QuayKeep of the quay or ShoreKeep of the sea, which the fish landing and the inn by the quay keep by rule); and last, before the street beds, the gaps along the market's terrace's lanes as laid at the end (CityPlan.terraceLanes, CityRows.TerraceLanes; the user, 2026-12-05: the 80% is theirs alone) filled with row plots as narrow as 4.5 m and as shallow as a corner needs, an end house's yard given up to the house facing the lane beside it (Yard, Trimmed). A kind whose plan rules name no blocks lays none.
 public static class TownCore
 {
-    public const float Overlap = 0.3f, SetBack = 0.5f, Closed = 4f, Slide = 1f, WorkReach = 12f, FallCell = 8f, TerraceSlack = 2f, TreadReach = 3f, TreadSlope = 0.2f, QuayKeep = 40f, ShoreKeep = 16f, BankDrop = 3f, BankAcross = 40f;
+    public const float Overlap = 0.3f, SetBack = 0.5f, Closed = 4f, Slide = 1f, WorkReach = 12f, FallCell = 8f, TerraceSlack = 2f, TreadReach = 3f, TreadSlope = 0.2f, QuayKeep = 40f, ShoreKeep = 16f, BankDrop = 3f, BankAcross = 40f, YardKept = 0.5f, CornerShare = 0.6f;
 
     public static bool InPlay(CityPlan plan) => plan.theme != null && plan.Rules.Blocks;
 
@@ -43,13 +43,17 @@ public static class TownCore
                     if (top.y - foot.y >= BankDrop && new Vector2(top.x - foot.x, top.z - foot.z).magnitude <= BankAcross) plan.bankStairs.Add(new CityStair { street = pieces[k], top = top, foot = foot });
                 }
                 cross.AddRange(pieces);
+                foreach (var c in pieces.FindAll(c => OnTheMarketsTerrace(w, CityRows.Middle(c), terrace))) plan.terraceLanes.Add(Line(c));
             }
         w.blocked = p => (p - plan.market).magnitude <= reach - Closed && OnTheMarketsTerrace(w, p, terrace) && !ByAWork(plan, p);
+        plan.terraceLanes.InsertRange(0, lanes.ConvertAll(Line));
         w.coreLanes.AddRange(lanes);
         w.coreLanes.AddRange(cross);
         plan.gave.Add($"the town core laid in blocks first, along the market's terrace: {lanes.Count} lanes on its contour {every:0} m apart and {cross.Count} cross lanes down the banks at their ends");
         return lanes.Count;
     }
+
+    static List<Vector2> Line(CityStreet s) => s.way.points.ConvertAll(p => new Vector2(p.x, p.z));
 
     public static Vector2 Fall(IslandShape shape, Vector2 middle, float reach)
     {
@@ -108,11 +112,13 @@ public static class TownCore
 
     public static float DepthFor(CityPlan plan, CityStreet s) => (plan.Rules.blockEvery - plan.Rules.laneHalf - s.way.halfWidth) * 0.5f - CityPlans.StreetClear - CityPlans.PlotGap - CityPlans.PlotGap * 0.5f;
 
-    public static int Rows(CityWork w, CityStreet s, BuildingType house)
+    public static int Rows(CityWork w, CityStreet s, BuildingType house) => Rows(w, s, house, house == null ? 0f : house.width, null);
+
+    public static int Rows(CityWork w, CityStreet s, BuildingType house, float pitch, System.Func<CityPlot, bool> ok)
     {
         var plan = w.plan;
         if (house == null) return 0;
-        float pitch = house.width, deep = Mathf.Max(house.depth, DepthFor(plan, s));
+        float deep = Mathf.Max(house.depth, DepthFor(plan, s));
         float front = s.way.halfWidth + CityPlans.StreetClear + CityPlans.PlotGap;
         int laid = 0;
         foreach (int side in new[] { 1, -1 })
@@ -121,11 +127,11 @@ public static class TownCore
                 step = Slide;
                 var p = At(s, t, out var dir);
                 var normal = new Vector2(-dir.y, dir.x) * side;
-                foreach (float back in new[] { 0f, SetBack })
+                foreach (var (back, depth) in ok == null ? new[] { (0f, deep), (SetBack, deep - SetBack) } : new[] { (0f, deep), (SetBack, deep - SetBack), (0f, house.depth), (0f, house.depth * CornerShare), (0f, house.depth * CornerShare * CornerShare) })
                 {
-                    var at = p + normal * (front + back + deep * 0.5f);
+                    var at = p + normal * (front + back + (depth + back) * 0.5f);
                     if (!InCore(plan, at)) break;
-                    var put = Put(w, house, at, -normal, pitch, deep - back);
+                    var put = Put(w, house, at, -normal, pitch, depth, ok);
                     if (put == null) continue;
                     put.street = s;
                     put.side = side;
@@ -145,13 +151,49 @@ public static class TownCore
         return false;
     }
 
-    static CityPlot Put(CityWork w, BuildingType house, Vector2 at, Vector2 front, float width, float depth)
+    static CityPlot Put(CityWork w, BuildingType house, Vector2 at, Vector2 front, float width, float depth, System.Func<CityPlot, bool> ok)
     {
         if (QuaysGround(w, at)) return null;
         var p = new CityPlot { type = house, at = at, front = front.normalized, width = width, depth = depth, row = true };
+        var over = new List<CityPlot>();
         foreach (var q in w.plan.plots)
-            if ((q.at - at).magnitude < width + depth + q.width + q.depth && Overlaps(p, q)) return null;
-        return w.PutBack(p);
+            if ((q.at - at).magnitude < width + depth + q.width + q.depth && Overlaps(p, q)) over.Add(q);
+        if (ok != null)
+            foreach (var q in w.plan.open)
+                if ((q.at - at).magnitude < width + depth + q.width + q.depth && Overlaps(p, q)) return null;
+        if (over.Count > 0 && (ok == null || !over.TrueForAll(q => Yard(q) > 0f && !Overlaps(p, Trimmed(q))))) return null;
+        if (ok != null && !ok(p)) return null;
+        var kept = new List<(CityPlot q, Vector2 at, float depth)>();
+        foreach (var q in over)
+        {
+            kept.Add((q, q.at, q.depth));
+            w.Unplace(q);
+            var t = Trimmed(q);
+            q.at = t.at;
+            q.depth = t.depth;
+        }
+        foreach (var (q, _, _) in kept) w.PutBack(q);
+        var r = kept.TrueForAll(k => w.plan.plots.Contains(k.q)) ? w.PutBack(p) : null;
+        if (r == null)
+        {
+            foreach (var (q, was, deep) in kept)
+            {
+                w.Unplace(q);
+                q.at = was;
+                q.depth = deep;
+            }
+            foreach (var (q, _, _) in kept) w.PutBack(q);
+            return null;
+        }
+        return r;
+    }
+
+    static float Yard(CityPlot q) => q.row && CityPlans.Home(q) ? q.depth - q.BuildingDepth - YardKept : 0f;
+
+    static CityPlot Trimmed(CityPlot q)
+    {
+        float depth = q.depth - Mathf.Max(0f, Yard(q));
+        return new CityPlot { type = q.type, at = q.at + q.front * ((q.depth - depth) * 0.5f), front = q.front, width = q.width, depth = depth, form = q.form };
     }
 
     public static bool Overlaps(CityPlot a, CityPlot b)

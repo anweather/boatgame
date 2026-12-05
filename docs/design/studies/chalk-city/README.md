@@ -451,6 +451,44 @@ Pictures (this round's plan, `above 6:chalk --png ... --at 0,0 --at 0,60 --at -6
 `chalk-seed6-c118-r3-at0_0.png`, `-at0_60.png`, `-at-60_0.png`, `chalk-seed6-c118-r3-whole.png`; round 2's
 `chalk-seed6-c118-after-*.png` are its before.
 
+### Round 4: the market's terrace's lanes fronted (C118)
+
+The user's answers (2026-12-05, `docs/work/RULINGS.md`, "Chalk round 4 answers"): the 80% of a lane fronted wall to wall
+is the market's terrace's lanes' only, and the other terraces keep detached houses; a street run straight down a terrace
+bank becomes a stair in its own task (C130), so C118 lands with `StreetBedsCityTests` (6, chalk) failing.
+
+**What changed** (chalk's only; bone's three plans the same to the byte but the cost line):
+
+1. The lines of the lanes laid on the market's terrace are kept (`CityPlan.terraceLanes`), and the plan's lanes along
+   them at the end are its terrace's lanes (`CityRows.TerraceLanes`): a laid lane is cut and renamed later, so the 5
+   contour lanes and 2 cross pieces laid are 9 lanes at the end.
+2. Their gaps are filled last, before the street beds (`CityLayouts.RowsFilled`): rows laid again along each with the
+   late plan's checks, from 7 m down to 4.5 m wide and down to about a third of the house's depth at a corner, an end
+   house's yard given up to the house facing the lane beside it, never a home on a square's edge; as many outskirts
+   homes are left open as houses laid (the houses first, then the lean-to cottages), those past it are the kit's
+   workshops up to the workshops wanted, and the rest are taken up again where they front least, so the 239 households
+   keep 239 homes.
+3. A home built again on an open plot after the plots are set down on their beds is set down to its door too (the fill
+   moved which outskirts plots stand open, and one flint house 382 m west of the market stood 1.3 m over its street).
+
+**What Tonos measures** (`rows 6:chalk --terrace`):
+
+| | Lanes | Over 80% fronted | No gap over a lane's mouth | Their sides fronted |
+|---|---|---|---|---|
+| round 3 | 9 | 1 | 0 | 49% of 640 m |
+| this round | 9 | 4 | 3 | 78% of 640 m |
+
+26 row buildings laid in the gaps (23 houses, 23 outskirts homes opened, 3 workshops; 6 more fitted and taken up
+again); 79 buildings in the core's rows (54). The core's 41 lanes in all: 39% of 1,519 m fronted (25%). **Not met:**
+every one of the terrace's lanes over 80%. What stands in the gaps left (`rows 6:chalk --terrace --gaps`, and the
+refusals counted while building): Talin Lane runs along the market's rim, where its stalls, trough and small squares
+stand (73%); Talin's and Falol's short pieces end where a plot would lie across the next street (63% and 48%); on Pol
+Lane two blocks' end houses stand 3 and 5 m off the lane where it bends (63%, a 17 m gap); Pol's short piece 74%. Falol
+Lane (81%) and Mok Lane (86%) are over 80% with one gap of 8 m each.
+
+Pictures (`above 6:chalk --png ... --at 0,0 --at 0,60 --at -60,0` and `meets ... --whole`):
+`chalk-seed6-c118-r4-at0_0.png`, `-at0_60.png`, `-at-60_0.png`, `chalk-seed6-c118-r4-whole.png`; round 3's are its before.
+
 ## Eye-height read by the five, 2026-12-05 (C121)
 
 The user (2026-12-05): design towns by the five ingredients (`docs/design/research_notes/town-design-five-ingredients.md`),

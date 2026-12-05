@@ -783,7 +783,7 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   street, reach)` walks a street's two sides within the core a metre at a time (`Every`): a metre is measured unless
   another street, the market or a square meets it (`Met`), and fronted where a building's footprint stands within the
   building line of its edge; it gives the share fronted and the widest gap, against a lane's mouth (`Mouth`, 6.4 m). Tool
-  `rows [seed:which ...] [--core m] [--all]` (core/Islands). Tonos (round 3): 54 buildings in rows, 6 of its 41 core lanes over 80%
+  `rows [seed:which ...] [--core m] [--all] [--terrace] [--gaps]` (core/Islands). Tonos (round 3): 54 buildings in rows, 6 of its 41 core lanes over 80%
   fronted, 25% of 1,519 m of their sides (round 2, along the cross street: 17% of 1,942 m; develop: 6% of 1,146 m within
   10 m of the market's or a square's edge); 239 households in 239 homes, 5 plots open; the market's terrace holds 4 lanes,
   the rest of the core stands on other terraces. A cross lane is cut at each bank into a piece on each terrace, with a
@@ -791,6 +791,25 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   Falol Lane's, does not fit and is cut back). The inn is never taken from a row house; chalk's works are served again
   after `CityPlaces.Unfork` (`Ensure`); a city with blocks that would leave no plot open leaves `KeptOpenLeast` (4) of its
   outskirts' homes open and sizes its households to the homes left (`HouseholdsSized`, `CityOpen.KeptOpen`).
+  **Round 4 (the user, 2026-12-05: the 80% is the market's terrace's lanes' only; the other terraces keep detached
+  houses):** `TownCore.Lay` keeps the lines of the lanes it laid on the market's terrace (`CityPlan.terraceLanes`: the
+  contour lanes and the cross lanes' pieces there), and `CityRows.TerraceLanes` finds the plan's lanes lying along them
+  at the end (`OnALine` 1.5 m, more than half their points: a laid lane is cut into pieces and renamed later). Last before
+  `StreetBeds.Lay`, `CityLayouts.RowsFilled` fills their gaps: `TownCore.Rows` again on each with a late check (off a
+  cliff, a street, the building line, the wall, the furniture, the signs and the squares and places), from the house's
+  width down to `RowFillNarrowest` (4.5 m) a metre at a time and down to `CornerShare` of its depth twice, an end row
+  house's yard (all of its plot behind its building but `YardKept`) given up where that lets a house face the lane
+  beside it (`Yard`, `Trimmed`), never a home on a square's edge (`CitySquares.FrontReach`); then as many outskirts homes
+  left open as houses laid (`CityOpen.KeptOpen`, the houses first, then the lean-to cottages, the poor ranked again), those
+  past it made the kit's workshops up to the workshops wanted (`WorkshopsWanted`), and the rest taken up again, each time
+  the one whose loss leaves the terrace's lanes most fronted (`TerraceFronted`), so the households stay 239. A home built
+  again on an open plot after the plots are set down on their beds (`FrontsBuiltAgain`) is set down to its door too (a
+  flint house 382 m west of the market stood 1.3 m over its street so). Tool `rows ... --terrace [--gaps]` (the terrace's
+  lanes, and every gap over a lane's mouth with the buildings by it). Tonos: 9 lanes on the market's terrace (640 m of
+  sides), 49% fronted before the fill, 78% after (4 lanes over 80%, 3 with no gap over 6.4 m); 26 row buildings laid (23
+  houses, 23 outskirts homes opened, 3 workshops; 6 more fitted, taken up again), 239 homes. The gaps left: the market's
+  stalls and small squares beside Talin Lane, lane ends where a plot would lie across the next street (Talin's and
+  Falol's short pieces), and on Pol Lane two blocks' end houses 3 and 5 m off the lane where it bends (a 17 m gap).
   Tests `CityRowsTests` (a made lane), `TownCoreTests` (long). Study `docs/design/studies/chalk-city/` (C118).
 - **Streets level across, set into the hill (C85, the user at Mawas: "the roads don't lay out sideways on the hills ...
   the road should run on flat ground when they're running horizontally"; "the hills kinda cut through the grass"):**

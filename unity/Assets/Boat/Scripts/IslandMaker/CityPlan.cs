@@ -146,6 +146,7 @@ public sealed class CityPlan
     public readonly List<CityThing> furniture = new();
     public readonly List<CitySign> signs = new();
     public readonly List<CityStair> stairs = new(), cutBack = new(), bankStairs = new();
+    public readonly List<List<Vector2>> terraceLanes = new();
     public readonly List<Vector2> quayLandings = new();
     public readonly List<List<CityThing>> landingBollards = new();
     public readonly List<(Vector2 from, Vector2 to)> toTheQuay = new();
