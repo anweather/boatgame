@@ -419,6 +419,38 @@ and the core 260 m across, cut from `meets 6:chalk --png <folder> <tag> --whole`
 | `chalk-seed6-c118-before-at0_60.png` | `chalk-seed6-c118-after-at0_60.png` | the blocks inland of the market |
 | `chalk-seed6-c118-before-at-60_0.png` | `chalk-seed6-c118-after-at-60_0.png` | the blocks along the cross street |
 
+### Round 3: the blocks along the market's own terrace (C118)
+
+The user's answers (2026-12-05, `docs/work/RULINGS.md`, "Chalk round 3 answers"): lay the blocks along the market's own
+terrace, lanes on its contour, cross lanes down the banks as stairs; the core's rows go before the works, but the quay's
+fish landing and inn keep their ground by rule; fewer households, not shop-as-home.
+
+**What changed** (`TownCore`, chalk's plan rules only; bone's plans the same to the byte but the cost line):
+
+1. The lanes run square to the hill's fall (`TownCore.Fall`: a plane fitted to the island's own ground over the core),
+   so along the terraces' contour, 35 m apart, and only on the market's own terrace (within 2 m of the market's height
+   and flat). Tried first: lanes traced along the level lines of the island's own ground; on Tonos the market stands on
+   the city's levelled platform, where those lines curl round small rises and run off, so 5 of 12 were laid; not kept.
+2. The cross lanes run down the fall line 110 m apart, cut at each bank into a piece on each terrace, with a terrace
+   stair (C100's, `plan.bankStairs`, put in the plan by `StreetBeds.Lay`) from the upper piece's end to the lower's start.
+3. The rows are laid before the works, never on the quay's ground (within 40 m of the quay or 16 m of the sea); the inn
+   is never taken from a row house (it lost its tables before its door); the works a spur is re-laid away from are
+   served again after it (`Ensure` again, chalk's only: the fish landing lost its street to `CityPlaces.Unfork`).
+4. Where a city with blocks would house everyone and leave no plot open, homes on the outskirts are left open plots and
+   its households are sized to the homes left (`HouseholdsSized`, at least 4); on Tonos today it is not needed: 5 plots
+   stay open with 239 households in 239 homes.
+
+**Tonos now** (`rows 6:chalk`): 41 core streets, 6 over 80% fronted, 11 with no gap over a lane's mouth, 25% of 1,519 m of
+their sides fronted, 54 buildings in rows (round 2: 61, 17, 26, 17% of 1,942 m, 51). The market's terrace reaches about
+70 m either way down the fall from the market, so it holds 4 lanes; the core's other lanes are the outskirts' own,
+on other terraces, with detached houses. One cross lane crosses a bank in the core (Falol Lane, east of the market):
+its stair does not fit (its second flight 0.46 m under the ground, the terrace's edge blocked by the lane itself both
+ways), so it is cut back with none. **Not met:** every core lane over 80%.
+
+Pictures (this round's plan, `above 6:chalk --png ... --at 0,0 --at 0,60 --at -60,0` and `meets ... --whole`):
+`chalk-seed6-c118-r3-at0_0.png`, `-at0_60.png`, `-at-60_0.png`, `chalk-seed6-c118-r3-whole.png`; round 2's
+`chalk-seed6-c118-after-*.png` are its before.
+
 ## Chalk's squares whole (C119)
 
 The user (2026-12-04, `docs/work/RULINGS.md`, "Chalk's town core is terraced rows, and its squares are whole"), on
@@ -532,7 +564,11 @@ C118's final branch, after from this one; 120 m across):
    off most of the core. *Recommended:* lay the blocks along the terrace the market stands on (lanes along its contour,
    cross lanes down the banks as stairs) and let the core's rows be laid before the works but the quay's (the fish
    landing and the inn by the quay keep their ground by rule, not by order). The other choice: judge the core on the Mac's
-   eye-height stills of the market's terrace first, where the rows stand.
+   eye-height stills of the market's terrace first, where the rows stand. *Answered* (the user, 2026-12-05): as
+   recommended; built in round 3 (above): 25% fronted, 6 of 41 core lanes over 80%. **Next question:** the market's
+   terrace holds only 4 lanes; most core lanes stand on other terraces. *Recommended:* measure the core as the market's
+   terrace (the rows' ground) and let the outskirts' terraces keep detached houses; or lay blocks on every terrace in the
+   core, each along its own contour.
 
 **C112's** (the numbering below is C106's):
 
