@@ -127,7 +127,7 @@ return "aboard " + b.name + ", " + (s.Robot != null ? "the robot figure" : "the 
     ok &&= r.ok;
   }
   if (!only || only.includes('canoe')) {
-    await ev('s.TestLetGo(); s.TestMove(UnityEngine.Vector2.zero); var c = CanoeYard.Instance.LaunchNow(); s.Board(c); return 1;');
+    await ev('s.TestLetGo(); s.TestMove(UnityEngine.Vector2.zero); var c = (Boat)CanoeYard.Instance.LaunchNow(); s.Board(c); return 1;');
     await wait(1500);
     await ev('s.TestRest(); return 1;');
     await wait(2500);
