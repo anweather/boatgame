@@ -45,8 +45,7 @@
   `Boat.Materials`. `KitDrawn` and `CityHouses` take the kit's paints and their materials from the face (`Averaging`,
   `Coloured`), so `KitPaints` is gone. People's dark is `Substance.Hair`, the city's darker skin `SubstanceKind.DarkSkin`.
   Round 5 (trees, thatch, ground, states, glows) is next.
-- **What to take next:** `node tools/work/backlog.mjs next`; the PC's builders `take pc` (or `pc2`). The Mac is paused by
-  the user.
+- **What to take next:** `node tools/work/backlog.mjs next`; from 2026-12-03 the Mac holds the Unity lane alone (the PC is the user's); "pc" tasks are core work for the cloud, Unity checks and merges for the Mac.
 
 ## Read first
 
@@ -117,7 +116,7 @@ All ADRs are in `docs/design/adr/` (index `docs/design/DECISIONS.md`). The ones 
 
 - **The PC**: `C:\Users\Andrew\Development\boatgame` (the builder in Unity), `boatgame-2` (a second clone, light work and
   core builds), the nightly's own clone `C:\Users\Andrew\Nightly\boatgame` (03:00, and after each batch).
-- **The Mac**: its own clone and Editor; paused.
+- **The Mac**: its own clone and Editor; the Unity lane from 2026-12-03.
 - **Cloud sessions**: build what the core covers without Unity, push `feature/...`, `bugfix/...` or `chore/...` branches, never merge; a Unity
   machine merges them in a batch. A session with no `gh` writes its report in its branch's last commit
   (`docs/work/how-we-work.md`, "The backlog is GitHub's issues").
@@ -471,4 +470,4 @@ moved). Not reached: F30, B121, T94's leftovers.
   answers of 2026-11-29; the reach and the burst's heat to move onto the 5e meteor spell at a later tag). Not yet in Unity or in play; the valley
   island, how the rules meet the patches, and the strike's Unity side (the wave bank taking the ring, the patches the
   heat, a hand aiming it) come after.
-- **The Mac is paused** by the user (moved to another project); no Mac batch until the user says.
+- **The Mac holds the Unity lane** from 2026-12-03 (the PC is the user's for a mod project).
