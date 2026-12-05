@@ -806,7 +806,10 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   off before); Pegok Stone (the meeting of Maru, Los and Kerul Streets, 16.6 m) and Fapath Stone (the crossing at the
   landing, 3 m) stand beside it, as merged with it they would be too great or lose the quay (Pegok's to the fish
   landing's room); none merges on Tonos; 7 of 21 squares level whole (6 before): most of the rest have their meeting on
-  a terrace's 10 m bank, so no flat disc holds it (C119's question). Tests `CitySquaresWholeTests` (long).
+  a terrace's 10 m bank, so no flat disc holds it (C119's question). Since C118's blocks the streets that met at the
+  landing are gone; where no meeting lays a square within `CityPlaces.QuayWithin` of the quay, `AtTheQuay` lays one
+  through `Square` at the point of the street nearest the quay (Tonos: Haho Stone, the quay 0.2 m inside its edge; 15
+  squares, 5 level whole). Tests `CitySquaresWholeTests` (long).
   Pictures `docs/design/studies/chalk-city/` (C119).
 - **Streets level across, set into the hill (C85, the user at Mawas: "the roads don't lay out sideways on the hills ...
   the road should run on flat ground when they're running horizontally"; "the hills kinda cut through the grass"):**

@@ -457,14 +457,37 @@ can.
 under those at their meetings spanned 6 to 19 m (a 10 m terrace's bank under most): no flat disc holds the meeting, and a
 square moved off it would leave the streets meeting outside it (question 1).
 
+**Second round, on C118's blocks (the user's answers, 2026-12-04: "Square on one terrace", "Judge on stills first").**
+With the core laid in blocks (C118) the streets that met by the landing are gone: on C118's branch Tonos has 15 squares,
+none within 60 m of the quay (the nearest, Zeliwar Stone, about 100 m off it), none overlapping, 6 level whole. Built:
+
+- **A harbour square at the quay** (`CitySquares.AtTheQuay`): where no meeting lays a square within 60 m of the quay,
+  one is laid through `Square` at the point of the street nearest the quay, so it holds the quay on its edge. Haho Stone
+  (12 m) now holds Tonos's quay 0.2 m inside its edge. The landing is not moved and no harbour square is grown.
+- **Square on one terrace: tried, not kept.** Each square levelled whole at the height most of its streets' ends reach,
+  and a stair (C100's flights, `TerraceStairFit`) from each street that ends on its edge from another terrace: 9 such
+  streets on Tonos (onto Pewalith, Nera, Tadugok, Perak and Karun Stones, 3 to 19 m up or down), and a stair fits only
+  1 of them (Toth Street onto Karun Stone, 5 m): the others' first flight stands 7 to 12 m over the square's floor along
+  its edge, or its treads 0.2 to 0.7 m under the street's own cut where it runs off the edge down the street. Kept, it
+  would have left 8 streets ending at a 3 to 12 m wall at a square's edge, with no stair play could lay, so it is not in
+  this branch (question 1).
+
+| Tonos | C118's branch | After |
+|---|---|---|
+| Squares | 15 | 15 |
+| Overlapping another or the market | 0 | 0 |
+| The quay off the harbour square's edge | no square within 60 m (about 100 m) | inside it, 0.2 m (Haho Stone) |
+| Level whole (`CityCorridorsTests`) | 6 | 5 |
+| Households, homes | 239 in 234 | 239 in 232 |
+
 Pictures (`above 6:chalk --png docs/design/studies/chalk-city <tag> --at 76,-30 --at 48,-48 --at 113,101`, before from
-C118's branch, after from this one; 120 m across):
+C118's final branch, after from this one; 120 m across):
 
 | Before | After | What it shows |
 |---|---|---|
-| `chalk-seed6-c119-before-at76_-30.png` | `chalk-seed6-c119-after-at76_-30.png` | the landing: Towa, Fapath and Pegok Stones |
-| `chalk-seed6-c119-before-at48_-48.png` | `chalk-seed6-c119-after-at48_-48.png` | Pegok Stone beside Towa |
-| `chalk-seed6-c119-before-at113_101.png` | `chalk-seed6-c119-after-at113_101.png` | Pewalith Stone, Tari and Tomen Stones |
+| `chalk-seed6-c119-before-at76_-30.png` | `chalk-seed6-c119-after-at76_-30.png` | the landing: after, Haho Stone holding the quay |
+| `chalk-seed6-c119-before-at48_-48.png` | `chalk-seed6-c119-after-at48_-48.png` | between the landing and the market |
+| `chalk-seed6-c119-before-at113_101.png` | `chalk-seed6-c119-after-at113_101.png` | Pewalith Stone and Karun Stone |
 
 ## Decisions made
 
@@ -493,14 +516,14 @@ C118's branch, after from this one; 120 m across):
 
 **C119's**:
 
-1. **Squares whose streets meet on a terrace's bank:** most of Tonos's 14 stepped squares stand where streets from two terraces
-   meet on the 10 m bank between them, so they are stepped, not flat. *Recommended:* a task that, for such a meeting,
-   lays the square on the terrace most of its streets reach and carries the other terrace's streets to its edge by a
-   stair (C100's flights), so the streets no longer meet on the bank; judged by every square level whole.
-2. **Squares side by side at the landing:** Pegok Stone and Fapath Stone stand beside Towa Stone, not merged, so the
-   landing still has three squares close together (none overlapping). *Recommended:* judge on the Mac's stills; if it
-   still reads as one torn field, let the harbour square grow to the market's size or the fish landing move along the
-   quay so they can merge.
+1. *Answered* (the user, 2026-12-04): a square sits on the terrace most of its streets reach, the other terrace's
+   streets reach its edge by a stair. Tried (above): of the 9 streets on Tonos that reach a square from another
+   terrace, a C100 stair fits 1. **Next question:** *Recommended:* let such a street stop at its own terrace's edge and
+   be carried along that edge to where a stair fits (as C100's `TerraceAlong` does for a rib), the square levelled whole
+   only where every such street has its stair, else stepped as now. The other choice: a square on a bank laid as two
+   squares, one on each terrace, joined by one broad stair between them.
+2. *Answered* (the user, 2026-12-04): judge the landing on the Mac's eye-height stills first. Since the blocks, the
+   landing has one square, Haho Stone at the quay; the stills of it are the Mac's.
 
 **C118's**:
 
