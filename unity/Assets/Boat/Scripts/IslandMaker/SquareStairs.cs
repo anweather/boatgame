@@ -134,8 +134,9 @@ public static class SquareStairs
         foreach (var m in made)
         {
             plan.stairs.Add(m.t);
+            var streetEnd = m.s.way.points[m.s.way.points.Count - 1];
             foreach (var g in plan.signs)
-                if (g.words == m.s.name && (g.at - new Vector2(m.end.x, m.end.z)).magnitude < SignOn) shape.beds.MoveSign(g, new Vector2(m.t.top.x, m.t.top.z));
+                if (g.words == m.s.name && (g.at - new Vector2(m.end.x, m.end.z)).magnitude < SignOn) shape.beds.MoveSign(g, new Vector2(streetEnd.x, streetEnd.z));
         }
         if (said != null)
         {
@@ -174,6 +175,8 @@ public static class SquareStairs
         foreach (var j in plan.squareStairs.joints) plan.areas.Remove(j);
         plan.squareStairs.joints.Clear();
     }
+
+    public static bool Serves(CityPlan plan, CityStreet s, CityArea square) => plan.squareStairs != null && plan.squareStairs.served.TryGetValue(s, out var at) && at == square.at;
 
     public static bool Holds(CityPlan plan, CityStreet s) => plan.squareStairs != null && plan.squareStairs.held.Contains(s);
 

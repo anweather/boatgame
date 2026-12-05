@@ -868,6 +868,16 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   and Niruk Lane, Zeliwar Stone's Ragos and Vik Streets) and 4 lanes cut back to a stair's head; of the 14 streets from a
   lower terrace only Riru Street's stair onto Towa Stone fits (Towa stays stepped: Ravath Street's does not), most
   burying their first treads in the square's bank (0.3 to 3.9 m) or standing 6 to 9 m over a falling bank (Nera, Perak).
+  **Round 5 (on develop's two windmills, C129):** a square's own stair from below moves its street's corner sign to the
+  street's new end, the stair's foot (it went to the stair's head on the square, so the street kept 1 sign of 2: Tonos's
+  Riru Street, whose stair onto Karun Stone the far mill's works road first made); `MajorGroups` takes a street a square's
+  stair serves (`SquareStairs.Serves`) as reaching that square, so a major road cut back to such a stair stays joined
+  through it; and `Link` (the great building's link and the quay road) keeps a try only where the major roads stay as
+  joined as before it, as a works spur does (Sagorith's great-building link, laid after the core's rows, was cut by
+  them into a loose piece, and every works spur after it was refused, its far mill with them). Tonos: 239 homes, 5 of 17
+  squares level whole with 5 stairs (Karun Stone's new one, and round 4's four, on the squares now named Haho and Wolo:
+  the two mills' squares come first in the naming), the market's terrace 76% fronted (3 lanes over 80%, as the merge
+  laid it); Sagorith both mills, its wall's ends at the water; bone's plans byte for byte.
 - **Streets level across, set into the hill (C85, the user at Mawas: "the roads don't lay out sideways on the hills ...
   the road should run on flat ground when they're running horizontally"; "the hills kinda cut through the grass"):**
   `StreetBeds.Lay`, last in `CityLayouts.Lay` (taken off first by `StreetBeds.Undo`, which gives the heights and steps

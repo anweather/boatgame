@@ -1439,12 +1439,13 @@ public static class CityLayouts
             return false;
         }
         var squares = plan.areas.FindAll(CitySquares.IsSquare);
+        bool Reaches(CityStreet s, CityArea q) => s.way.Nearest(q.at, out _) <= q.radius + s.way.halfWidth + JoinWithin || SquareStairs.Serves(plan, s, q);
         bool AtSquare(CityStreet a, CityStreet b)
         {
             foreach (var q in squares)
-                if (a.way.Nearest(q.at, out _) <= q.radius + a.way.halfWidth + JoinWithin)
+                if (Reaches(a, q))
                     foreach (var r in squares)
-                        if ((r == q || (r.at - q.at).magnitude <= r.radius + q.radius + JoinWithin) && b.way.Nearest(r.at, out _) <= r.radius + b.way.halfWidth + JoinWithin) return true;
+                        if ((r == q || (r.at - q.at).magnitude <= r.radius + q.radius + JoinWithin) && Reaches(b, r)) return true;
             return false;
         }
         for (int a = 0; a < majors.Count; a++)
@@ -1475,13 +1476,14 @@ public static class CityLayouts
         List<Vector2> nearest = null;
         float least = float.MaxValue;
         bool Keep(Vector2 p) => w.Inside(p, 1.6f) && w.Land(p, CityPlans.WetLowest);
+        int groups = MajorGroups(plan).Count;
         foreach (var to in new CityPlaces.Joiner(plan).From(from, null, QuayRoadTries))
         {
             int before = plan.streets.Count;
             var dir = (to - from).sqrMagnitude > 1f ? (to - from).normalized : -plan.seaward;
             var line = CityWork.Line(from + dir * off, to);
             w.Street(line, CityStreetKind.Main, RoadRank.Major, null, Keep);
-            if (done())
+            if (done() && MajorGroups(plan).Count <= groups)
             {
                 for (int k = before; k < plan.streets.Count; k++) w.joining.Add(plan.streets[k]);
                 return;
