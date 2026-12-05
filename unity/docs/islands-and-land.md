@@ -121,6 +121,13 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   (385, -385) m from its middle, world (-8,277, 8,577), facing home. `core/Tests.Landplan/ValleyIsleTests` (five seeds:
   the same place, clear of every other island by 317 m or more with the cities' grown land, the other islands the same
   with it and without).
+  **Its dress (I23):** `ValleyIsleDress.Of(ground)` (`Scripts/MadeIslands/ValleyIsleDress.cs`): the biome by the maker's
+  climate at the isle's place (green downs), its nature (`IslandNature.For`), its looks on the beaches and the green
+  ground outside the valley (`Dressed`; `IsleFileGround.Dressed(outside, keptHalf)`: another palette outside a kept
+  middle square, the valley's 864 m keeping the file's), and in each of the user's five circles (`ValleyIsleDress.Circles`,
+  `docs/design/studies/valley-isle/`) one site or sight its ground suits (`places`). `Ground` is the dressed ground to
+  hand in as `IslandWorld.ValleyGround`. Nothing changes a height. The plan's picture: `dotnet run --project core/Islands
+  -c Release -- valley <png> [pixels]`. `core/Tests.Landplan/ValleyIsleDressTests`.
 - **The forest island (B147; GLOSSARY: forest island).** `IslandPlan.Forest(seed)`, one plan a seed, kept (as
   `Wreck`): kind `IslandKind.Tall`, its ground made by `TallLand` (the same file), which `Shape` hands it to; no flax
   (`Flax.Grows` wants `High`), no palms, no reef, no land or sea breeze yet (`LandAndSeaBreeze.Share` gives a new kind

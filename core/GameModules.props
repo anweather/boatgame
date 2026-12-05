@@ -232,6 +232,7 @@
     <GameModuleFile Include="$(Game)MadeIslands/HomeLaneFilled.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/MadeIslands.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/NearestCity.cs"                          Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/ValleyIsleDress.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)CityKinds/CityKinds.cs"                              Module="citykind" />
     <GameModuleFile Include="$(Game)Chart/Chart.cs"                                      Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartDrawing.cs"                               Module="chart" />
