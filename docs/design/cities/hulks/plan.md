@@ -17,6 +17,18 @@ is 600 m across like every city (the code's 3.1 minutes at the walking pace of 3
 eight minutes end to end: an open question for every city). Nothing is cut or levelled; every street is a plank walkway
 at the deck height (`Freeboard`, 1.5 m over the sea).
 
+## The five (C120)
+
+How a player reads, remembers and finds the way round this city (the five ingredients,
+`docs/design/research_notes/town-design-five-ingredients.md`; the compendium's README, "A city's five"). Not named yet:
+**this city is not done until each line is filled**, pointing to its task or ruling, its gaps written as gaps.
+
+- **Paths, in order:** not yet.
+- **Edges:** not yet.
+- **Districts, and what sets each apart:** not yet.
+- **Nodes:** not yet.
+- **Landmarks:** not yet.
+
 ## Houses for its people
 
 Every city lays a house for every five of its people, a quarter of them poor, the shops and the inn on top (C32). Magoth

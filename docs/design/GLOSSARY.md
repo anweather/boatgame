@@ -764,6 +764,15 @@ and the sailing word follows once in brackets.
 **Field patch**, **plot** and **hedgerow**
 : Farmland on an island (D30): a ragged patch of plots, each its own crop, a hedgerow along every edge.
 
+**The five** (a city's): **path**, **edge**, **district**, **node**, **landmark**
+: How a player reads, remembers and finds the way round a city or town (the user, 2026-12-05, C120; after Kevin Lynch,
+  `docs/design/research_notes/town-design-five-ingredients.md`): its **paths**, every way people move, in order from
+  the main street to the lanes and stairs (here not the **way**'s path, a kind of way cut into an island); its
+  **edges**, lines that end one area and start another (a bank, the shore, a change of level); its **districts**, the
+  quarters, each known at a glance; its **nodes**, where paths meet and the player chooses (the market, the squares, the
+  gates' yards); its **landmarks**, what stands out and orients (the great building first). Each city's `plan.md` names
+  its five; a city missing one is not done.
+
 **Fishing line**, its **float** and a **twitch**
 : A line trailed from the stern, held or made fast, with a float on it in the wake (not the canoe's float).
   Where fish are under it the float **twitches** and bobs (more where birds are fishing): a chance moment
@@ -1943,6 +1952,12 @@ and the sailing word follows once in brackets.
   within reach; the tagged hider wears a sandy handprint on the back and sits by the post. A hider who strikes the
   post before being tagged is **home free**. Out of bounds (off the home island, aboard, or 30 m out to sea) is as good
   as tagged. Those home free win; if none got home, the last one tagged does.
+
+**Valley isle** and **the isle's file**
+: The 5e game's spell valley on its island (3 x 3 of its world squares, about 2.6 km across), brought into the boat's
+  sea (I18 to I27). **The isle's file** is the island file the 5e game makes of it (`island.json`, `island.bin`: a
+  height and a ground look a 1.5 m cell), copied into the boat checked by its hash (I20,
+  `unity/Assets/StreamingAssets/ValleyIsle/`). The **valley** is the middle square, which plays as the file has it.
 
 **Village**
 : Home: the players and the villagers, who work while the crew is at sea

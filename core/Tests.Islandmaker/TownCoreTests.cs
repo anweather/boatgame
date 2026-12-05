@@ -1,4 +1,4 @@
-// Chalk's town core laid in blocks before its houses (C118, the user, 2026-12-04, "Lay blocks first"): on Tonos the core's lanes run along the market's terrace on its contour a block apart (round 3, 2026-12-05) with rows of houses along them, each row's houses side wall to side wall at the building line, no two buildings over one another, no lane but the blocks' own laid inside the core after them; and the rows measure (CityRows) printed, each core lane's share fronted and its widest gap.
+// Chalk's town core laid in blocks before its houses (C118, the user, 2026-12-04, "Lay blocks first"): on Tonos the core's lanes run along the market's terrace on its contour a block apart (round 3, 2026-12-05) with rows of houses along them, each row's houses side wall to side wall at the building line, no two buildings over one another, no lane but the blocks' own laid inside the core after them; and the rows measure (CityRows) printed, each core lane's share fronted and its widest gap; the market's terrace's lanes (the user, 2026-12-05: the 80% is theirs alone), their gaps filled last and each lane's share printed, the homes still as many as the households.
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
@@ -42,5 +42,26 @@ public class TownCoreTests
             if (f.widestGap <= mouth) closed++;
         }
         TestContext.Out?.WriteLine($"{core.Count} core lanes: {over} fronted over 80%, {closed} with no gap wider than a lane's mouth ({mouth:0.0} m)");
+    }
+
+    [Test]
+    public void TonosMarketTerracesLanesAreMeasuredAndItsGapsHousesAreAsManyHomesLeftOpen()
+    {
+        var plan = Tonos();
+        var lanes = CityRows.TerraceLanes(plan);
+        float measured = 0f, fronted = 0f, mouth = CityRows.Mouth(plan);
+        int over = 0, closed = 0;
+        foreach (var s in lanes)
+        {
+            var f = CityRows.Fronted(plan, s);
+            measured += f.measured;
+            fronted += f.fronted;
+            if (f.Share > 0.8f) over++;
+            if (f.widestGap <= mouth) closed++;
+            TestContext.Out?.WriteLine($"  {s.name} ({s.Length:0} m): fronted {f.Share * 100f:0}% of {f.measured:0} m, widest gap {f.widestGap:0} m");
+        }
+        TestContext.Out?.WriteLine($"{lanes.Count} lanes on the market's terrace: {over} fronted over 80%, {closed} with no gap wider than a lane's mouth; in all {fronted / measured * 100f:0}% of {measured:0} m; {plan.plots.Count(CityPlans.Home)} homes");
+        Assert.GreaterOrEqual(lanes.Count, 6);
+        Assert.AreEqual(plan.housesWanted, plan.plots.Count(CityPlans.Home), "the gaps' houses are as many homes left open on the outskirts");
     }
 }

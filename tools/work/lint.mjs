@@ -16,6 +16,7 @@ import { cityIdFindings, byTypeFindings, knownText as cityIdsKnownText, CatalogF
 import { referenceRule, knownText as referencesKnownText, KnownFile as referencesKnownFile } from './rules/references.mjs';
 import { materialRule, knownText as materialsKnownText, KnownFile as materialsKnownFile } from './rules/materials.mjs';
 import { check as chemistryFindings, piece as chemistryPiece } from '../make/chemistry.mjs';
+import { check as valleyIsleFindings, folder as valleyIsleFolder } from '../make/valley-isle.mjs';
 import { developBranch, developTip, retiredBranches } from '../lib/branches.mjs';
 import { retiredFindings } from './rules/branchnames.mjs';
 
@@ -67,7 +68,9 @@ Rules:
                error on any line, old or new, in any file git holds or would add
   vendored     the spell chemistry's piece (packages/com.anweather.chemistry-core, D41) is read only: its files are those
                the last sync took from the 5e game, and the game's chemistry rules are the 5e ones with only the game's own
-               added (tools/make/chemistry.mjs check); its code is not the game's, so the other rules skip it`;
+               added (tools/make/chemistry.mjs check); its code is not the game's, so the other rules skip it
+  valley isle  the valley isle's file (unity/Assets/StreamingAssets/ValleyIsle, I20) is the bytes its record names, as the
+               5e game's tool made them (tools/make/valley-isle.mjs check)`;
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const kinds = ['.cs', '.shader', '.hlsl', '.compute'];
@@ -344,6 +347,9 @@ function main() {
   const vendored = chemistryFindings(root);
   errors.push(...vendored);
   console.log(`the chemistry piece (${chemistryPiece}): ${vendored.length ? `${vendored.length} problems` : 'as synced'}`);
+  const isle = valleyIsleFindings(root);
+  errors.push(...isle);
+  console.log(`the valley isle's file (${valleyIsleFolder}): ${isle.length ? `${isle.length} problems` : 'as synced'}`);
   const twice = twiceFindings([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/')));
   errors.push(...twice.errors);
   console.log(`the numbers typed in both the far haze and the sky's shaders (F25): ${twice.twice.length}`);

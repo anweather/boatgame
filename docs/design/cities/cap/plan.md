@@ -18,6 +18,18 @@ hung 12 m up. The great building, the queen cap hall, stands on the best ground 
 runs to it from the market. (`caps.majors` words it "a ring: a road round the queen cap that every cap's lane joins";
 the code draws the ring round the market.)
 
+## The five (C120)
+
+How a player reads, remembers and finds the way round this city (the five ingredients,
+`docs/design/research_notes/town-design-five-ingredients.md`; the compendium's README, "A city's five"). Not named yet:
+**this city is not done until each line is filled**, pointing to its task or ruling, its gaps written as gaps.
+
+- **Paths, in order:** not yet.
+- **Edges:** not yet.
+- **Districts, and what sets each apart:** not yet.
+- **Nodes:** not yet.
+- **Landmarks:** not yet.
+
 ## Houses for its people
 
 Every city lays a house for every five of its people, a quarter of them poor, the shops and the inn on top (C32).

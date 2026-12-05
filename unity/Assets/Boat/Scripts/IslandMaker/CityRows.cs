@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A city's town core and how well its lanes read as corridors (C118, the user after C114's stills: "the lanes still don't read as corridors"; in the core houses join wall to wall along the lane): for a city whose plan rules name a core (CityPlanRules.rowCore), its core is the ground within rowCore of the market's edge, which TownCore lays in blocks and its core streets the minor streets and lanes of the city's own with a point there; Fronted measures a street's two sides within the core as play draws them, every metre: the share of its length a building stands at the building line of (a metre where another street, the market or a square meets it left out) and its widest gap, against a lane's mouth (Mouth: the lane's width and the building line either side).
+// A city's town core and how well its lanes read as corridors (C118, the user after C114's stills: "the lanes still don't read as corridors"; in the core houses join wall to wall along the lane): for a city whose plan rules name a core (CityPlanRules.rowCore), its core is the ground within rowCore of the market's edge, which TownCore lays in blocks and its core streets the minor streets and lanes of the city's own with a point there; Fronted measures a street's two sides within the core as play draws them, every metre: the share of its length a building stands at the building line of (a metre where another street, the market or a square meets it left out) and its widest gap, against a lane's mouth (Mouth: the lane's width and the building line either side), and every gap (Gap); TerraceLanes are the lanes of the plan lying along the lines TownCore laid on the market's terrace (within OnALine of them at more than half their points: a laid lane is cut into pieces later), the ones the share wanted is judged on.
 public static class CityRows
 {
-    public const float Every = 1f, Clear = 0.5f;
+    public const float Every = 1f, Clear = 0.5f, OnALine = 1.5f;
 
     public readonly struct Frontage
     {
@@ -45,6 +45,29 @@ public static class CityRows
 
     public static List<CityStreet> CoreStreets(CityPlan plan, float reach) => plan.streets.FindAll(s => CoreStreet(plan, s, reach));
 
+    public static List<CityStreet> TerraceLanes(CityPlan plan) => plan.streets.FindAll(s => s.rank == RoadRank.Lane && !s.island && s.way.points.Count >= 2 && OnATerraceLane(plan, s));
+
+    static bool OnATerraceLane(CityPlan plan, CityStreet s)
+    {
+        int on = 0;
+        foreach (var p in s.way.points)
+            if (NearALine(plan.terraceLanes, new Vector2(p.x, p.z))) on++;
+        return on * 2 > s.way.points.Count;
+    }
+
+    static bool NearALine(List<List<Vector2>> lines, Vector2 p)
+    {
+        foreach (var line in lines)
+            for (int k = 1; k < line.Count; k++)
+            {
+                var a = line[k - 1];
+                var d = line[k] - a;
+                float t = d.sqrMagnitude > 1e-8f ? Mathf.Clamp01(Vector2.Dot(p - a, d) / d.sqrMagnitude) : 0f;
+                if ((a + d * t - p).magnitude <= OnALine) return true;
+            }
+        return false;
+    }
+
     public static Vector2 Middle(CityStreet s)
     {
         float half = s.Length * 0.5f, walked = 0f;
@@ -62,7 +85,9 @@ public static class CityRows
 
     public static Frontage Fronted(CityPlan plan, CityStreet s) => Fronted(plan, s, plan.Rules.rowCore);
 
-    public static Frontage Fronted(CityPlan plan, CityStreet s, float reach)
+    public static Frontage Fronted(CityPlan plan, CityStreet s, float reach) => Fronted(plan, s, reach, null);
+
+    public static Frontage Fronted(CityPlan plan, CityStreet s, float reach, List<(Vector2 from, float length)> gaps)
     {
         float line = Mathf.Max(plan.Rules.buildingLine, CityPlans.StreetClear + CityPlans.PlotGap) + Clear, half = s.way.halfWidth;
         var near = new List<CityPlot>();
@@ -92,16 +117,14 @@ public static class CityRows
                     var edge = c + normal * half;
                     if (!Core(plan, c, reach) || Met(plan, s, edge + normal * Clear, line))
                     {
-                        if (run > widest) { widest = run; widestAt = runFrom; }
-                        run = 0f;
+                        Gap(ref run, ref widest, ref widestAt, runFrom, gaps);
                         continue;
                     }
                     measured += Every;
                     if (Building(near, edge, normal, line))
                     {
                         fronted += Every;
-                        if (run > widest) { widest = run; widestAt = runFrom; }
-                        run = 0f;
+                        Gap(ref run, ref widest, ref widestAt, runFrom, gaps);
                     }
                     else
                     {
@@ -111,9 +134,16 @@ public static class CityRows
                 }
                 carry = Mathf.Repeat(carry - len, Every);
             }
-            if (run > widest) { widest = run; widestAt = runFrom; }
+            Gap(ref run, ref widest, ref widestAt, runFrom, gaps);
         }
         return new Frontage(measured, fronted, widest, widestAt);
+    }
+
+    static void Gap(ref float run, ref float widest, ref Vector2 widestAt, Vector2 runFrom, List<(Vector2 from, float length)> gaps)
+    {
+        if (run > 0f) gaps?.Add((runFrom, run));
+        if (run > widest) { widest = run; widestAt = runFrom; }
+        run = 0f;
     }
 
     static bool Met(CityPlan plan, CityStreet s, Vector2 p, float line)

@@ -20,7 +20,7 @@ public sealed class CityOrder
 
 public static class CityLayouts
 {
-    public const float FrontWithin = 10f, JoinWithin = 3f, JoinReach = 90f, DeadEndMost = 120f, MajorWalk = 260f, MarketWalk = 600f;
+    public const float RowFillNarrower = 1f, RowFillNarrowest = 4.5f, FrontWithin = 10f, JoinWithin = 3f, JoinReach = 90f, DeadEndMost = 120f, MajorWalk = 260f, MarketWalk = 600f;
     public const float MarketFromQuay = 100f, MarketFromQuayLeast = 30f, MarketFromQuayMost = 250f, InnFromQuay = 160f, WaterTouch = 8f, SacredApart = 25f, QuietApart = 40f, HighShare = 0.2f;
     public const int GreatTries = 60, YardTries = 5, QuayRoadTries = 12, SpurTries = 3, JoinEvery = 2;
     public const float MajorJoinReach = 80f, SpurLead = 24f;
@@ -216,6 +216,7 @@ public static class CityLayouts
             CityJoins.Sweep(plan, plan.joins);
             CitySquares.Covered(plan);
         }
+        RowsFilled(w);
         StreetBeds.Lay(shape, plan);
         OnTheBeds(w);
         StairsOnTheGroundAsLaid(w);
@@ -234,6 +235,98 @@ public static class CityLayouts
         HouseholdsSized(w);
         plan.people = CityPlans.Households(plan, seed);
         return plan;
+    }
+
+    static int RowsFilled(CityWork w)
+    {
+        var plan = w.plan;
+        if (!TownCore.InPlay(plan) || w.afloat) return 0;
+        var house = plan.theme.Of(BuildingRole.House);
+        var reach = w.reach;
+        w.reach = null;
+        bool Clear(CityPlot q) => !OnACliff(w.shape, q) && !Across(plan, q) && OnTheLine(plan, q) && !(plan.wall != null && CityWalls.Crowds(plan.wall, q)) && !plan.furniture.Exists(t => Within(q, t.at) || AtItsDoor(q, t.at)) && !plan.signs.Exists(t => Within(q, t.at)) && !plan.areas.Exists(a => OnTheArea(a, q) || CitySquares.IsSquare(a) && CityPlaces.RectOff(q.at, q.front, q.width, q.depth, a.at) <= a.radius + CitySquares.FrontReach);
+        var laid = new List<CityPlot>();
+        foreach (var s in CityRows.TerraceLanes(plan))
+            foreach (float pitch in RowFillPitches(house))
+            {
+                int before = plan.plots.Count;
+                TownCore.Rows(w, s, house, pitch, Clear);
+                for (int k = before; k < plan.plots.Count; k++)
+                {
+                    LikeItsNeighbours(plan, plan.plots[k]);
+                    laid.Add(plan.plots[k]);
+                }
+            }
+        w.reach = reach;
+        if (laid.Count == 0) return 0;
+        int opened = CityOpen.KeptOpen(w, house, laid.Count);
+        var poor = plan.theme.Of(BuildingRole.PoorHouse);
+        if (opened < laid.Count && poor != null)
+        {
+            opened += CityOpen.KeptOpen(w, poor, laid.Count - opened);
+            PoorAgain(w);
+        }
+        var workshop = System.Array.Find(plan.theme.buildings, b => b.workshop);
+        int room = workshop == null ? 0 : Mathf.Max(0, WorkshopsWanted(plan) - plan.plots.FindAll(q => q.type.workshop).Count);
+        var spare = laid.GetRange(opened, laid.Count - opened);
+        int taken = 0;
+        while (spare.Count > room)
+        {
+            CityPlot least = null;
+            float most = float.MinValue;
+            foreach (var p in spare)
+            {
+                w.Unplace(p);
+                float left = TerraceFronted(plan);
+                w.PutBack(p);
+                if (left > most) { most = left; least = p; }
+            }
+            spare.Remove(least);
+            w.Unplace(least);
+            taken++;
+        }
+        foreach (var p in spare)
+        {
+            p.type = workshop;
+            p.zone = workshop.zone;
+            p.standing = Standing.Middle;
+        }
+        int made = spare.Count;
+        plan.gave.Add($"{opened + made} row buildings laid in the gaps along the market's terrace's lanes: {opened} houses, as many homes on the outskirts left open plots for them, and {made} workshops ({taken} more fitted, taken up again)");
+        return opened + made;
+    }
+
+    static float TerraceFronted(CityPlan plan)
+    {
+        float fronted = 0f;
+        foreach (var s in CityRows.TerraceLanes(plan)) fronted += CityRows.Fronted(plan, s).fronted;
+        return fronted;
+    }
+
+    static IEnumerable<float> RowFillPitches(BuildingType house)
+    {
+        for (float pitch = house.width; pitch >= RowFillNarrowest - 1e-3f; pitch -= RowFillNarrower) yield return pitch;
+    }
+
+    static bool OnTheArea(CityArea a, CityPlot q)
+    {
+        foreach (var c in q.Points(CityPlans.Cell))
+        {
+            var d = c - a.at;
+            if (a.radius > 0f ? d.magnitude <= a.radius : Mathf.Abs(Vector2.Dot(d, new Vector2(a.front.y, -a.front.x))) <= a.width * 0.5f && Mathf.Abs(Vector2.Dot(d, a.front)) <= a.depth * 0.5f) return true;
+        }
+        return false;
+    }
+
+    static void LikeItsNeighbours(CityPlan plan, CityPlot p)
+    {
+        CityPlot like = null;
+        foreach (var q in plan.plots)
+            if (q != p && q.type == p.type && (like == null || (q.at - p.at).sqrMagnitude < (like.at - p.at).sqrMagnitude)) like = q;
+        if (like == null) return;
+        p.zone = like.zone;
+        p.standing = like.standing;
+        p.quarter = like.quarter;
     }
 
     static void HouseholdsSized(CityWork w)
@@ -556,6 +649,12 @@ public static class CityLayouts
                 plan.gave.Add($"a {p.type.name} taken off a street bed's cut face");
             }
         FrontsBuiltAgain(w, was);
+        foreach (var p in plan.plots)
+            if (!was.Contains(p) && !p.type.floating && OverItsDoor(shape, plan, p) && DoorHeight(shape, plan, p, out float door))
+            {
+                shape.beds.SetDown(p.Building, p.front, p.BuildingWidth, p.BuildingDepth, door);
+                plan.doorsSetDown++;
+            }
         foreach (var p in plan.plots)
             if (!p.type.floating) p.floor = Mathf.Max(p.floor, line);
         plan.doorsRaised = 0;

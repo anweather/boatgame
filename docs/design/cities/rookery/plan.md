@@ -19,6 +19,18 @@ contour along the foot. Houses stand on one side of a gallery only, the rock's s
 drop and its rail. A rope lift stands at an end of every gallery, facing the sea. Every building but the great hall and
 the sacred ground is cut 8 m back into the rock (`cutInto`; the great hall 24 m).
 
+## The five (C120)
+
+How a player reads, remembers and finds the way round this city (the five ingredients,
+`docs/design/research_notes/town-design-five-ingredients.md`; the compendium's README, "A city's five"). Not named yet:
+**this city is not done until each line is filled**, pointing to its task or ruling, its gaps written as gaps.
+
+- **Paths, in order:** not yet.
+- **Edges:** not yet.
+- **Districts, and what sets each apart:** not yet.
+- **Nodes:** not yet.
+- **Landmarks:** not yet.
+
 ## Houses for its people
 
 Every city lays a house for every five of its people, a quarter of them poor, the shops and the inn on top (C32). Fan
