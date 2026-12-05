@@ -29,3 +29,4 @@ moves only when the user releases. Where the work stands: `docs/work/HANDOFF.md`
 | `unity/CLAUDE.md` | The Unity project's map, and its topic files in `unity/docs/` |
 | `core/` | The game's code built and tested with .NET alone, no Unity |
 | `tools/CLAUDE.md` | The tools and the checks |
+| `world/` | Data made from the world for planning by hand: a great city's paper map export (`world/cities/<city>/plan/`, `tools/city/README.md`) |

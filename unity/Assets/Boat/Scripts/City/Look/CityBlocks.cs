@@ -47,7 +47,7 @@ public sealed class CityBlocks
         public bool WalkedInto => recipe.open && !recipe.Walled;
     }
 
-    public static readonly HashSet<string> FromRecipe = new() { "rib house", "kelp hut", "workshop", "rib hall", "rib bay market", "spine slip", "try-works", "baleen screen-house", "oil store", "kelp drying racks", "bone carver", "oil seller", "baleen maker", "fishmonger", "inn", "bone store", "bone garden", "fish landing" };
+    public static readonly HashSet<string> FromRecipe = new() { "rib house", "kelp hut", "workshop", "rib hall", "rib bay market", "spine slip", "try-works", "baleen screen-house", "oil store", "kelp drying racks", "bone carver", "oil seller", "baleen maker", "fishmonger", "inn", "bone store", "bone garden", "fish landing", "wool hall", "windmill" };
     public const float MarketClear = 1f, KitFloorOverStreet = 0.3f;
     public const int PlotSeedFrom = 83, MirroredFrom = 87;
 

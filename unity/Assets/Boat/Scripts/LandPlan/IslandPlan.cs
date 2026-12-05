@@ -230,6 +230,40 @@ public sealed class IslandPlan
 
     public static bool Crowds(Vector2 forestCentre, IslandPlan p) => (p.centre - forestCentre).magnitude - p.half - ForestHalf < ForestClear;
 
+    public const float ValleyAway = 12250f, ValleyBearing = 315f, ValleyHalf = 1296f, ValleyReach = 1840f, ValleyClear = 250f, ValleyLanding = 135f;
+
+    public static readonly Vector2 ValleyCentre = World.HomeCentre + Compass(ValleyBearing) * ValleyAway;
+
+    public static IslandPlan MakeValley(int worldSeed, IMadeGround ground)
+    {
+        var p = new IslandPlan
+        {
+            kind = IslandKind.High, seed = worldSeed * 59 + 31, centre = ValleyCentre,
+            radius = ValleyHalf * 0.9f, hills = 1, peak = ground.Peak, reefAt = 0f, breaks = 0, palms = 0f, rocks = 0,
+            made = ground,
+        };
+        p.Finish();
+        p.half = ValleyHalf;
+        return p;
+    }
+
+    public static bool CrowdsValley(IslandPlan p) => (p.centre - ValleyCentre).magnitude - p.half - ValleyReach < ValleyClear;
+
+    public static IslandPlan Valley(int worldSeed) => IslandWorld.Current.Valley(worldSeed);
+
+    public const float ValleyShoreStep = 1f;
+
+    public static Vector2 ValleyShore(IslandPlan valley)
+    {
+        var way = Compass(ValleyLanding);
+        for (float t = valley.half - 6f; t > 0f; t -= ValleyShoreStep)
+        {
+            var at = valley.centre + way * t;
+            if (valley.Height(at) > 0f) return at;
+        }
+        return valley.centre;
+    }
+
     // Where the village stands: on the shore near the gap, 40 m in from the water, on the most level
     // ground there is there; and its dock, straight out from it to water 1.8 m deep.
     void Settle()

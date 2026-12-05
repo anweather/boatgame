@@ -27,7 +27,7 @@
 | D23 | [Chance is rare, and seen when it happens](adr/0023-chance-is-rare-and-seen.md) | Accepted, amended by D40 |
 | D24 | [There is combat: the hands and the hull fight](adr/0024-combat-the-hands-and-the-hull-fight.md) | Accepted |
 | D25 | [Goals are asks made of deeds, and coins pay for them](adr/0025-goals-are-asks-made-of-deeds.md) | Accepted |
-| D26 | [Islands are made from recipes and biomes, and every island has a beach](adr/0026-islands-are-made-from-recipes-and-biomes.md) | Accepted |
+| D26 | [Islands are made from recipes and biomes, and every island has a beach](adr/0026-islands-are-made-from-recipes-and-biomes.md) | Accepted, amended by D55 |
 | D27 | [Combat reopened: hunting, being hunted, and perhaps boats](adr/0027-combat-reopened.md) | Accepted: creatures and boats |
 | D28 | [Every island has sites in three tiers, and a reason to go there](adr/0028-every-island-has-sites-in-three-tiers.md) | Accepted |
 | D29 | [Great sites are spread over the world, five great cities are joined by sea lanes, and a great site shapes its island](adr/0029-great-sites-shape-the-world-and-their-islands.md) | Accepted |
@@ -47,3 +47,4 @@
 | D41 | [The spell chemistry's rules are the game's, taken from the 5e game as a read-only piece, every chance counted](adr/0041-the-spell-chemistry-is-a-piece-taken-from-the-5e-game.md) | Accepted |
 | D53 | [Every thing has stand-ins at distance, made from its own recipe](adr/0053-every-thing-has-stand-ins-made-from-its-own-recipe.md) | Accepted |
 | D54 | [Git flow: develop is the development line, main holds releases, feature/, bugfix/ and chore/ branches from develop](adr/0054-git-flow-develop-and-main.md) | Accepted |
+| D55 | [The valley isle is fixed from home, the fifth island not made from a recipe](adr/0055-the-valley-isle-is-fixed-from-home.md) | Accepted |

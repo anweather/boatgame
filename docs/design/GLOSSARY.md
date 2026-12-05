@@ -89,6 +89,13 @@ and the sailing word follows once in brackets.
   cuts its ground in and the roles it lays from its kit. Two kinds sharing a plan share its rules; a town after a city
   takes its widths and terrace only.
 
+**Paper map** (a city's) and its **layout**
+: A great city's island seen from above in a browser, where its streets, squares, quarters, edges, landmarks and gates
+  are drawn and moved by hand before the game lays them (C131 to C134; the ruling "Bone's layout on a paper map"). Its
+  **export** (`world/cities/<city>/plan/`, `tools/city/plan-export.mjs`) is the island's heights and ground before the
+  city is laid, today's plan and the rules a layout is checked by; its **layout** is the file the user settles
+  (`layout.json`), which the game then lays the city from.
+
 **City compendium**
 : The one place a great city is described (C34, `docs/design/cities/`): a folder a city theme with its region,
   materials, architecture, furniture, plan, people, goods, voice and open questions. Written first; the code follows it.
@@ -1957,7 +1964,8 @@ and the sailing word follows once in brackets.
 : The 5e game's spell valley on its island (3 x 3 of its world squares, about 2.6 km across), brought into the boat's
   sea (I18 to I27). **The isle's file** is the island file the 5e game makes of it (`island.json`, `island.bin`: a
   height and a ground look a 1.5 m cell), copied into the boat checked by its hash (I20,
-  `unity/Assets/StreamingAssets/ValleyIsle/`). The **valley** is the middle square, which plays as the file has it.
+  `unity/Assets/StreamingAssets/ValleyIsle/`). The **valley** is the middle square, which plays as the file has it. The isle
+  stands 12.25 km north-west of home in every world (D55), its landing the valley's south-east beach.
 
 **Village**
 : Home: the players and the villagers, who work while the crew is at sea

@@ -1,0 +1,68 @@
+{
+  "format": "boatgame-city-layout",
+  "version": 1,
+  "city": "bone",
+  "name": "Mawas",
+  "seed": 13,
+  "notes": "",
+  "streets": [
+    {"id":"s1","name":"Kevak Spine","kind":"main","points":[[-440,226],[-398,170],[-388,102],[-388,66],[-398,0],[-400,-10],[-352,-58],[-312,-110],[-300,-120],[-232,-124],[-164,-134],[-140,-140]],"stairs":[],"ends":["",""]},
+    {"id":"s2","name":"Samuta Street","kind":"main","points":[[-440,226],[-372,224],[-330,172],[-322,160]],"stairs":[],"ends":["",""]},
+    {"id":"s3","name":"Tava Road","kind":"main","points":[[-322,160],[-282,104],[-248,44],[-230,20],[-196,-40],[-156,-92],[-160,-92],[-156,-96],[-164,-96],[-140,-140]],"stairs":[],"ends":["",""]},
+    {"id":"s4","name":"Jaw Road","kind":"main","points":[[-140,-140],[-136,-208],[-140,-232],[-140,-300]],"stairs":[],"ends":["","the road out, south over the island"]},
+    {"id":"s5","name":"Har Road","kind":"main","points":[[-140,-140],[-72,-140],[-4,-144],[20,-150],[88,-150],[140,-160],[195,-172]],"stairs":[],"ends":["","the road out, east over the skull"]},
+    {"id":"s6","name":"Fane Street","kind":"street","points":[[-322,160],[-274,112],[-250,80],[-194,42],[-175,30]],"stairs":[],"ends":["",""]},
+    {"id":"s7","name":"Newa Street","kind":"street","points":[[-440,226],[-444,158],[-462,120],[-510,72],[-538,40],[-578,-16],[-596,-48]],"stairs":[],"ends":["",""]},
+    {"id":"s8","name":"Salok Street","kind":"street","points":[[-400,-10],[-464,14],[-524,-16],[-584,-46],[-596,-48]],"stairs":[],"ends":["",""]},
+    {"id":"s9","name":"Pos Rib","kind":"street","points":[[-390.2,116.8],[-322,106],[-276.1,93.6]],"stairs":[],"ends":["",""]},
+    {"id":"s10","name":"Kedur Rib","kind":"street","points":[[-392.2,38.6],[-324,40],[-256,38],[-240.8,34.4]],"stairs":[],"ends":["",""]},
+    {"id":"s11","name":"Moth Rib","kind":"street","points":[[-400,-10],[-332,-10],[-264,-18],[-200.6,-31.9]],"stairs":[],"ends":["",""]},
+    {"id":"s12","name":"Hamer Rib","kind":"street","points":[[-391.8,128],[-452,102],[-501,81]],"stairs":[],"ends":["",""]},
+    {"id":"s13","name":"Rarath Street","kind":"street","points":[[-239.7,-123.5],[-192,-172],[-146,-224],[-140,-232]],"stairs":[],"ends":["",""]},
+    {"id":"s14","name":"San Street","kind":"street","points":[[-140,-232],[-72,-232],[-40,-230],[2,-178],[20,-150]],"stairs":[],"ends":["",""]},
+    {"id":"s15","name":"Pon Street","kind":"street","points":[[-175,30],[-128,-16],[-80,-60],[-24,-98],[20,-150]],"stairs":[],"ends":["",""]},
+    {"id":"s16","name":"Riserus Street","kind":"street","points":[[-51.5,-79.3],[16,-84],[60,-95],[116,-134],[162,-164.8]],"stairs":[],"ends":["",""]},
+    {"id":"s17","name":"Logo Lane","kind":"lane","points":[[-326.9,106.8],[-316.3,39.8]],"stairs":[],"ends":["",""]},
+    {"id":"s18","name":"Mos Lane","kind":"lane","points":[[-323.9,40],[-309.5,-12.6]],"stairs":[],"ends":["",""]},
+    {"id":"s19","name":"Nel Lane","kind":"lane","points":[[-446.4,104.4],[-472,44],[-489.3,1.4]],"stairs":[],"ends":["",""]},
+    {"id":"s20","name":"Keri Lane","kind":"lane","points":[[-305.5,-115.4],[-258,-64],[-230.1,-25.4]],"stairs":[],"ends":["",""]},
+    {"id":"s21","name":"Pera Lane","kind":"lane","points":[[-40,-230],[-40,-162],[-38.6,-142]],"stairs":[],"ends":["",""]},
+    {"id":"s22","name":"Mori Lane","kind":"lane","points":[[-88,-52.7],[-156,-52],[-182.4,-57.7]],"stairs":[],"ends":["",""]},
+    {"id":"s23","name":"Tomu Lane","kind":"lane","points":[[-255.3,87.1],[-232,24],[-230.7,21]],"stairs":[],"ends":["",""]},
+    {"id":"s24","name":"Wodun Stair","kind":"lane","points":[[-392.4,36.7],[-405.3,42.9],[-418.3,49],[-431.2,55.2],[-444.2,61.4],[-457.1,67.5],[-470.1,73.7],[-483,79.8],[-496,86]],"stairs":[3],"ends":["",""]}
+  ],
+  "squares": [
+    {"id":"q1","name":"Samuta Quay","kind":"quay","at":[-440,226],"radius":12},
+    {"id":"q2","name":"Tava Bay","kind":"market","at":[-322,160],"radius":26},
+    {"id":"q3","name":"Virith Well","kind":"well","at":[-400,-10],"radius":14},
+    {"id":"q4","name":"Perith Skull","kind":"square","at":[-140,-140],"radius":20},
+    {"id":"q5","name":"Tanes Gate","kind":"gate yard","at":[-140,-232],"radius":12},
+    {"id":"q6","name":"Har Shrine","kind":"shrine","at":[20,-150],"radius":14},
+    {"id":"q7","name":"Fane Landing","kind":"square","at":[-175,30],"radius":12},
+    {"id":"q8","name":"Salok Yard","kind":"square","at":[-596,-48],"radius":14}
+  ],
+  "districts": [
+    {"id":"d1","name":"Samuta Quay","use":"the harbour: the quay, the fishers, the spine slip","colour":"#2f7f9a","points":[[-470,250],[-400,250],[-385,200],[-420,168],[-470,180]]},
+    {"id":"d2","name":"Tava Bay","use":"the market: the shops, the inn, the bone carver","colour":"#c99a2e","points":[[-385,200],[-335,215],[-280,150],[-300,112],[-365,122],[-405,150]]},
+    {"id":"d3","name":"Pos Ribs","use":"the middle: rib houses on the ribs down the bay flank","colour":"#5f8f3e","points":[[-410,135],[-300,110],[-240,40],[-212,-40],[-300,-62],[-385,-5],[-410,60]]},
+    {"id":"d4","name":"Newa Tail","use":"the poor: kelp huts on the west flank, downwind","colour":"#9a5f7f","points":[[-450,160],[-418,132],[-410,30],[-408,-28],[-500,-12],[-575,-8],[-560,60],[-500,112]]},
+    {"id":"d5","name":"Salok Try-works","use":"the works: the try-works, the oil and bone stores, downwind on the west shore","colour":"#c8553d","points":[[-575,-8],[-500,-12],[-515,-85],[-600,-100],[-628,-50]]},
+    {"id":"d6","name":"Fane Wrack","use":"the kelp: drying racks and the fish landing on the low bay shore","colour":"#3e8f7f","points":[[-288,108],[-230,96],[-150,46],[-118,18],[-150,-10],[-212,26],[-245,62]]},
+    {"id":"d7","name":"Perith Skull","use":"the high: the rib hall and the best rib houses, upwind on the skull","colour":"#8a6fb0","points":[[-300,-92],[-215,-62],[-120,-96],[20,-112],[160,-128],[170,-200],[20,-250],[-140,-258],[-260,-205],[-320,-125]]}
+  ],
+  "edges": [
+    {"id":"e1","name":"the bay shore","kind":"shore","points":[[-263.9,115.8],[-249.6,97.5],[-233.8,81.4],[-216,68.1],[-199.6,55.2],[-182.8,43.7],[-163.5,36.6],[-145,30.2],[-127.8,22.2],[-109.6,17],[-91.4,11.7],[-72.6,9.4],[-53.6,7.1],[-34,4.8],[-13.8,4.7],[1.6,20.9]]},
+    {"id":"e2","name":"the skull's brow","kind":"ridge","points":[[-300,-58],[-280,-64],[-260,-73],[-240,-89],[-220,-95],[-200,-96],[-180,-107],[-160,-113],[-140,-115],[-120,-121],[-100,-127],[-80,-128],[-60,-125],[-40,-124],[-20,-125],[0,-124],[20,-123],[40,-119],[60,-117],[80,-114],[100,-107],[120,-106],[140,-97],[160,-90]]},
+    {"id":"e3","name":"the rib wall","kind":"wall","points":[[-618,-108],[-480,-172],[-330,-236],[-140,-262],[40,-262],[150,-205],[175,-170],[190,-100],[195,54]]}
+  ],
+  "landmarks": [
+    {"id":"l1","name":"the rib hall","kind":"great","at":[-105,-125]},
+    {"id":"l2","name":"the spine slip","kind":"shipyard","at":[-430,245]},
+    {"id":"l3","name":"the try-works' chimney","kind":"other","at":[-610,-62]},
+    {"id":"l4","name":"the west tower","kind":"tower","at":[-618,-108]}
+  ],
+  "gates": [
+    {"id":"g1","name":"the Jaw Gate","at":[-140,-262]},
+    {"id":"g2","name":"the Har Gate","at":[175.5,-167.7]}
+  ]
+}

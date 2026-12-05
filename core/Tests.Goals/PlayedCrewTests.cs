@@ -40,8 +40,7 @@ public class PlayedCrewTests
             this.peopledOnly = peopledOnly;
             var home = IslandPlan.Home(seed).centre;
             var lane = HomeLane.Of(seed);
-            var avoid = new List<Vector3>();
-            foreach (var p in new[] { IslandPlan.Home(seed), IslandPlan.Wreck(seed), IslandPlan.Forest(seed) }) avoid.Add(new Vector3(p.centre.x, p.centre.y, p.half));
+            var avoid = IslandWorld.Current.HandMade(seed);
             var islands = new List<Vector2>();
             var goodsAt = new Dictionary<Vector2, string[]>();
             foreach (var p in IslandLayout.All(seed, avoid))

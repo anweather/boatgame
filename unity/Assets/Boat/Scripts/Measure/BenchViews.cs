@@ -208,6 +208,35 @@ public static class BenchViews
 
     public static List<BenchView> AskedSails(string[] args) => Asked(args, "-bench-sail", true);
 
+    public const string IslesFlag = "-bench-isles";
+    public const float IsleOff = 1000f, IsleBeachIn = 12f, IsleInland = 400f;
+    public static readonly string[] IslePlaces = { "valley-off", "valley-beach", "valley-inland", "forest-off", "forest-beach", "forest-inland" };
+
+    public static List<BenchView> AskedIsles(string[] args)
+    {
+        var asked = new List<BenchView>();
+        if (System.Array.IndexOf(args, IslesFlag) < 0) return asked;
+        foreach (var place in IslePlaces) asked.Add(new BenchView { name = place, clock = 2400, hour = 15.5f, place = place, weather = Fair });
+        return asked;
+    }
+
+    public static bool IsleLanding(string isle, int seed, out IslandPlan plan, out Vector2 shore, out Vector2 inward)
+    {
+        if (isle == "valley")
+        {
+            plan = IslandPlan.Valley(seed);
+            shore = inward = default;
+            if (plan == null) return false;
+            shore = IslandPlan.ValleyShore(plan);
+            inward = -IslandPlan.Compass(IslandPlan.ValleyLanding);
+            return true;
+        }
+        plan = IslandPlan.Forest(seed);
+        shore = plan.tall.landing;
+        inward = (plan.tall.landing - plan.tall.landingWater).normalized;
+        return true;
+    }
+
     public const string CityFlag = "-bench-city", CityHoursFlag = "-bench-city-hours";
     public const float CityEyeOver = 3f, CityLooksUp = 1f, CitySettleMost = 120f, CityShownWithin = 2500f;
 
@@ -334,6 +363,19 @@ public static class BenchViews
                     if (!Flax.Landing(isle, out var stand, out var water)) goto default;
                     var to = new Vector2(stand.x - water.x, stand.z - water.z).normalized;
                     at = On(isle, new Vector2(stand.x, stand.z) - to * 3.5f, 1.6f); yaw = Yaw(to); pitch = -8f; break;
+                }
+            case "valley-off":
+            case "valley-beach":
+            case "valley-inland":
+            case "forest-off":
+            case "forest-beach":
+            case "forest-inland":
+                {
+                    int dash = place.IndexOf('-');
+                    if (!IsleLanding(place.Substring(0, dash), seed, out var isle, out var shore, out var inward)) goto default;
+                    string where = place.Substring(dash + 1);
+                    var from = where == "off" ? shore - inward * IsleOff : shore + inward * (where == "beach" ? IsleBeachIn : IsleInland);
+                    at = On(isle, from, where == "off" ? 3f : 1.6f); yaw = Yaw(inward); pitch = where == "off" ? 3f : 2f; break;
                 }
             default:
                 at = Vector3.zero; yaw = pitch = 0f; break;

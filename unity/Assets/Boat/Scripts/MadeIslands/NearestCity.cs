@@ -1,14 +1,11 @@
-using System.Collections.Generic;
 using UnityEngine;
 
-// The nearest great city to home (K17, D34), for the weather's home lane (HomeLane, the world's face INearestCity, handed over by HomeLaneFilled): the islands laid out as play lays them (IslandLayout, round the home island, the wreck's cay and the forest island), the great cities granted as play grants them (WorldSites), and the one nearest the home island's middle.
+// The nearest great city to home (K17, D34), for the weather's home lane (HomeLane, the world's face INearestCity, handed over by HomeLaneFilled): the islands laid out as play lays them (IslandLayout, round the home island, the wreck's cay, the forest island and the valley isle's place), the great cities granted as play grants them (WorldSites), and the one nearest the home island's middle.
 public sealed class NearestCity : INearestCity
 {
     public bool Find(int worldSeed, Vector2 home, out Vector2 city)
     {
-        var avoid = new List<Vector3>();
-        foreach (var p in new[] { IslandPlan.Home(worldSeed), IslandPlan.Wreck(worldSeed), IslandPlan.Forest(worldSeed) }) avoid.Add(new Vector3(p.centre.x, p.centre.y, p.half));
-        var sites = WorldSites.Make(worldSeed, IslandLayout.All(worldSeed, avoid));
+        var sites = WorldSites.Make(worldSeed, IslandLayout.All(worldSeed, IslandWorld.Current.HandMade(worldSeed)));
         city = home;
         float best = float.MaxValue;
         foreach (var key in sites.cityKeys)

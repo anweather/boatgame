@@ -114,8 +114,7 @@ public class MadeLookTests
         const int Seed = 1;
         MadeIslands.Use();
         var home = IslandPlan.Home(Seed);
-        var avoid = new List<Vector3>();
-        foreach (var p in new[] { home, IslandPlan.Wreck(Seed), IslandPlan.Forest(Seed) }) avoid.Add(new Vector3(p.centre.x, p.centre.y, p.half));
+        var avoid = IslandWorld.Current.HandMade(Seed);
         var placed = IslandLayout.All(Seed, avoid);
         var sites = WorldSites.Make(Seed, placed);
         var cities = sites.cityKeys.Take(4).Select(k => placed.Find(p => p.key == k)).ToList();

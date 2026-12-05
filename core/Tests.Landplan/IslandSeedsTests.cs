@@ -96,8 +96,7 @@ public class IslandSeedsTests
         world.Near(seed, world.Home(seed).DockHead, 20000f, near);
         foreach (var p in near) d.Object(p);
         foreach (var p in new[] { world.Home(seed), world.Wreck(seed) }) Ground(d, world.Options, seed, p);
-        var avoid = new List<Vector3>();
-        foreach (var p in new[] { world.Home(seed), world.Wreck(seed), world.Forest(seed) }) avoid.Add(new Vector3(p.centre.x, p.centre.y, p.half));
+        var avoid = world.HandMade(seed);
         foreach (var p in IslandLayout.All(seed, avoid))
         {
             d.Int(p.key); d.Int(p.i); d.Int(p.j); d.Int(p.k); d.Object(p.centre); d.Int((int)p.sea); d.Int(p.recipe.seed);

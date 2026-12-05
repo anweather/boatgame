@@ -64,11 +64,15 @@ ruled away, and every line is read on eye-height stills (C121).
   - *The harbour square* the quay opens straight into (C119, not built; Fapath Stone at Tonos's landing, C115).
   - *The gates' yards* and *the wool hall's yard*, where main roads meet at the bank and the great building (C97).
 - **Landmarks:**
-  - *The wool hall*, the great building: 15.6 m high on the best ground in sight of the sea, the white horse over its
+  - *The wool hall*, the great building: 18 to 21 m high by its thatch's age (Tonos's 18.8 m, drawn from its recipe
+    since C124; its roof shows from 3 of C121's 8 spots) on the best ground in sight of the sea, the white horse over its
     door; from it a visitor looks down the whole street to the harbour (`architecture.md`).
   - *The shipyard's sheer legs*, 15 m, the tallest thing on the shore (`architecture.md`).
-  - *The windmill*, a 9.3 m post mill on the summit, where the wind is (the guide's silhouette: "windmills on the
-    skyline").
+  - *The windmills*, post mills 13.4 to 14 m high (the guide's silhouette: "windmills on the skyline"; C129): one on the
+    summit, where the wind is, over the gate (Tonos's 14.8 m on ground at 65 m); the second, the far side's landmark, on
+    the highest free ground within the town's radius across its middle from the first and 150 m or more from the great building (Tonos's
+    on the hill over Halil Rows, 151 m from the wool hall, its top 66.5 m up: in sight from 37 % of the poor quarter's
+    street points and 45 % of the market's). `docs/design/studies/chalk-city/`, "A second landmark".
   - *The coastal towers* at the bank's ends (C55; proposed, no recipe yet).
   - *The white horse* cut in the turf, about 100 m long, on the hill facing the sea (C106, "Decisions made"; not
     built).
@@ -85,8 +89,8 @@ ruled away, and every line is read on eye-height stills (C121).
   - *Nodes:* the stills showed weak squares (C118, C119 in hand); nothing makes a node the best lit spot near it (the
     cresset lamp posts run along the major roads only, C106, not built).
   - *Landmarks:* nothing keeps a view from the market, the gates or the quay to the wool hall clear of tall houses
-    (C122, later); no second landmark is chosen for the far side of the city (the windmill could be it, if it stands
-    there); the white horse and the towers are not built.
+    (C122, later); the far side's landmark is the second windmill (C129), but the C121 spots in the poor quarter, in
+    its hollow, do not see it; the white horse and the towers are not built.
 
 ## Major roads, minor streets and lanes
 

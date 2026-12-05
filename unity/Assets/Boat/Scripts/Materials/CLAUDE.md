@@ -28,7 +28,7 @@ patches' burn numbers (`PatchMaterial`).
   or to any of ours, that nothing in the assembly uses.
 - **Faces:** `Swatches.Of(substance, kind, form, variant)`, `KitPalette.SwatchOf(look)` and `SwatchOf(look, kind)` (M04: a kit look in a kind, by its `RecipeOf`), `SubstanceFamily.Of(substance)`,
   `SubstanceKind`'s kinds; `StandInLooks` (M03: `MeanOf(texture, side)` a texture's mean in linear light, kept a texture and
-  side; `Afar(material, side)` the colour it averages to from afar; `Paletted(from, palette, name)` a stand-in level's one
+  side; `Afar(material, side)` the colour it averages to from afar; `Under(wanted, mean)` the colour a material is given to average a wanted one, past one where the painting is darker than the look (B379: chalk's gold straw over the dark bark painting was clamped to olive); `Paletted(from, palette, name)` a stand-in level's one
   material), read by the boats' stand-ins (side 16) and the city's plain and block levels (side 32); and the materials' face (M02, as `WaterFaces` is the hull's water), `MaterialFaces.Materials`
   (`IMaterials`): `For(look, theme, wet)` the material a kit look is drawn with, `Made` every one handed out; since M04 `Averaging(look, average,
   side, name)` a look's material coloured to average a city look's colour over its painting (KitDrawn's) and `Coloured(look,
