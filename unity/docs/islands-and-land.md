@@ -111,7 +111,7 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   from the home island's middle (`World.HomeCentre`, not the dock head, so no seed moves it), (-8,662, 8,962). The plan
   is `IslandPlan.MakeValley(seed, ground)`: a `High` plan whose `made` is the file's ground and `half` the file's square
   (1,296 m). `IslandWorld.ValleyGround` hands the ground in; with it, `IslandWorld.Valley(seed)` keeps the plan with the
-  seed's other kept islands and `Near` hands it out; without it there is no isle (play hands none yet: I24 hands it in).
+  seed's other kept islands and `Near` hands it out; without it there is no isle (play hands it in since I24).
   Its place is kept either way, so the other islands are the same whether it is there or not: the plan's squares drop an
   island within `ValleyClear` (250 m) of its reach (`ValleyReach` 1,840 m, the square's corner; `CrowdsValley`), and the
   island maker lays its islands clear of it (`IslandWorld.HandMade(seed)`: the home island, the wreck cay, the forest
@@ -128,6 +128,16 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   `docs/design/studies/valley-isle/`) one site or sight its ground suits (`places`). `Ground` is the dressed ground to
   hand in as `IslandWorld.ValleyGround`. Nothing changes a height. The plan's picture: `dotnet run --project core/Islands
   -c Release -- valley <png> [pixels]`. `core/Tests.Landplan/ValleyIsleDressTests`.
+  **In play (I24):** `ValleyIsleInPlay` (`Scripts/MadeIslands/`, before the scene loads, in every world, the island
+  maker's islands on or off) reads the file from StreamingAssets, dresses it and hands it in
+  (`ValleyIsleDress.HandIn(IslandWorld.Current, folder)`), logging `VALLEY ISLE handed in ... in <s> s`. Its landing in
+  play is `IslandPlan.ValleyShore(valley)`: the ray in at `ValleyLanding` marched 1 m at a time to the first land, the
+  check's shore within 3 m (`ValleyIsleTests`). The testing jump `Castaway.SkipToValley` (the Debug page's "Go to the
+  valley isle", shown only when the isle is handed in) puts the crossing's boat `ValleyOff` (300 m) off that shore,
+  heading in, with a fair wind toward the beach. The views take `valley:<east>,<north>,<up>` (metres from its middle,
+  over the ground; `tools/views/near/valley-isle-views.txt`), and the bench `-bench-isles` (the valley isle and the
+  forest island each 1 km off its landing, on its beach and 400 m inland). The sites the dress lays are in its plan
+  only: like a made island's minor and major sites, nothing draws them in play yet.
 - **The forest island (B147; GLOSSARY: forest island).** `IslandPlan.Forest(seed)`, one plan a seed, kept (as
   `Wreck`): kind `IslandKind.Tall`, its ground made by `TallLand` (the same file), which `Shape` hands it to; no flax
   (`Flax.Grows` wants `High`), no palms, no reef, no land or sea breeze yet (`LandAndSeaBreeze.Share` gives a new kind

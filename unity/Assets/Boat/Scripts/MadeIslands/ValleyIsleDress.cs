@@ -104,6 +104,13 @@ public sealed class ValleyIsleDress
 
     public static ValleyIsleDress Of(IsleFileGround ground) => new ValleyIsleDress(ground);
 
+    public static ValleyIsleDress HandIn(IslandWorld world, string folder)
+    {
+        var dress = Of(IsleFileGround.Read(folder));
+        world.ValleyGround = dress.Ground;
+        return dress;
+    }
+
     ValleyPlace Lay(int c, HashSet<string> used)
     {
         var circle = Circles[c];

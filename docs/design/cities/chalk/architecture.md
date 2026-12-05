@@ -35,7 +35,7 @@ The plan's types (`chalk.buildings` and `Finish`; size in metres, a plot's front
 | shipyard slip | shipyard | the yard that holds the ship | 16 x 40 | 1 | a front (noisy, on the water) |
 | tithe barn | works | the grain store | 10 x 30 | 1 | a front |
 | loom hall | works (weaver) | weaving | 10 x 28 | 1 | a front |
-| windmill | works (miller, noisy) | grinding grain | 7 x 7 | 3 | a front |
+| windmill | works (miller, noisy) | grinding grain | 12 x 12 | 3 | a front |
 | tannery | works (tanner, smoky) | hides | 10 x 14 | 1 | a front |
 | tar shed | works (shipwright, smoky, noisy) | boiling tar | 8 x 12 | 1 | a front |
 | bakery | shop: a loaf | bread | 8 x 12 | 2 | open |
@@ -62,7 +62,7 @@ The kit's recipes (`ChalkKit.City`, the plot in metres):
 | shipyard slip | 16 x 40 | 15.6 x 39.7, 15.1 high | the yard that holds the ship: a chalk slip with oak ground ways, keel blocks and bilge shores, an open thatched oak frame over her, baulks and plank by the street, ash sheer legs over the harbour |
 | tithe barn | 10 x 30 | 9.9 x 29.8, 8.9 high | oak aisles under a thatch that comes down nearly to the ground; the grain store |
 | loom hall | 10 x 28 | 9.8 x 27.9, 6.0 high | a long low flint hall roofed as a row of thatched cross gables, tall windows down its north side |
-| windmill | 7 x 7 | 5.0 x 5.5, 9.3 high | a post mill: an oak body on a trestle and sarsen piers, four cloth sails |
+| windmill | 12 x 12 | 9.9 to 11.2 x 8.9, 13.4 to 14.0 high by its sails' turn | a post mill: an oak body on a trestle and sarsen piers, four cloth sails (two furled on some) on the side away from its ladder; two in a town, on the summit and across the town from it (C129) |
 | tannery | 10 x 14 | 9.6 x 13.6, 4.8 high | a yard in a low flint wall: chalk-lined tan pits either side of the path, an open thatched shed at the back where hides and fleeces hang from ash rails |
 | tar shed | 8 x 12 | 7.7 x 11.3, 6.7 high | a round flint kiln capped in chalk in the yard, tarred barrels, oak billets, and a flint shed open at the front, roofed in oak boards, its copper under a tall chalk stack |
 | bakery | 8 x 12 | 7.8 x 11.7, 8.4 high | a flint house of a floor and a half with its eaves to the street, a low bakehouse wing behind ending in the domed chalk oven under its stack, ash faggots beside it |

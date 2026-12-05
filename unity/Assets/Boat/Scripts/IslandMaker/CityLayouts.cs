@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// How each theme lays its great city (C30): roads in three ranks laid in order (the major roads first, a simple shape held in the head and different in each theme, wide and gentle and joining the quay, the market and the great building; then the minor streets that serve the plots; then the lanes, alleys, stairs and footpaths), then the plots by zone (what needs the water on the water, what stinks or smokes downwind of where people live or by the theme's own twist, stores between the quay and the market, each trade where it needs to be, the great building on the best ground in sight of the sea, sacred ground set apart, the inn by the quay, the houses along the streets, the rich high, dry and upwind and the poor low, wet and downwind), then the furniture and the signs. Before the spare house plots are left open (C67), a house whose ground a street laid after it has banked into a cliff is taken out and the houses filled in again as before. Since C84, once the streets are named, they are made to meet as one surface (CityJoins) and the quay landings are chosen again on them; a major road demoted to a minor street takes its width.
+// How each theme lays its great city (C30): roads in three ranks laid in order (the major roads first, a simple shape held in the head and different in each theme, wide and gentle and joining the quay, the market and the great building; then the minor streets that serve the plots; then the lanes, alleys, stairs and footpaths), then the plots by zone (what needs the water on the water, what stinks or smokes downwind of where people live or by the theme's own twist, stores between the quay and the market, each trade where it needs to be (the miller on the summit, and a second mill on the highest free ground within the town's radius across its middle from the first, MillFromGreat or more from the great building, C129: a landmark for the town's far side), the great building on the best ground in sight of the sea, sacred ground set apart, the inn by the quay, the houses along the streets, the rich high, dry and upwind and the poor low, wet and downwind), then the furniture and the signs. Before the spare house plots are left open (C67), a house whose ground a street laid after it has banked into a cliff is taken out and the houses filled in again as before. Since C84, once the streets are named, they are made to meet as one surface (CityJoins) and the quay landings are chosen again on them; a major road demoted to a minor street takes its width.
 public enum RoadRank
 {
     Major,
@@ -1549,7 +1549,9 @@ public static class CityLayouts
         return best;
     }
 
-    static Vector2 Summit(CityWork w, float within)
+    public const float MillFromGreat = 150f;
+
+    static Vector2 Summit(CityWork w, float within, Vector2? across = null, Vector2? great = null)
     {
         var plan = w.plan;
         Vector2 best = plan.centre;
@@ -1559,6 +1561,8 @@ public static class CityLayouts
             {
                 var p = plan.centre + new Vector2(x, y);
                 if (w.State(p) != CityWork.Free) continue;
+                if (across is { } a && (Vector2.Dot(p - plan.centre, a - plan.centre) >= 0f || (p - plan.centre).magnitude > plan.radius)) continue;
+                if (great is { } g && (p - g).magnitude < MillFromGreat) continue;
                 float h = w.shape.Natural(p);
                 if (h > most)
                 {
@@ -1703,7 +1707,11 @@ public static class CityLayouts
         {
             if (b.water || b.workshop) continue;
             if (b.smoky) Place(w, b, smokyAt, null, null, 160f);
-            else if (b.trade == "miller") Place(w, b, Summit(w, plan.radius * 1.5f), null, null, 60f);
+            else if (b.trade == "miller")
+            {
+                var first = Place(w, b, Summit(w, plan.radius * 1.5f), null, null, 60f);
+                if (first != null) Place(w, b, Summit(w, plan.radius * 1.5f, first.at, plan.great?.at), null, null, 60f);
+            }
             else if (b.trade == "smith") Place(w, b, downShore, p => NearWater(w, p, 80f), null, 160f);
             else if (b.trade == "weaver") Place(w, b, Vector2.Lerp(plan.market, plan.centre - plan.wind * plan.radius * 0.3f, 0.5f), null, Vector2.up, 160f);
             else Place(w, b, Vector2.Lerp(plan.market, smokyAt, 0.5f), null, null, 160f);
