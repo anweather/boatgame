@@ -26,7 +26,7 @@ const span = (xs) => xs.length ? Math.max(...xs) - Math.min(...xs) : NaN;
 
 const pre = `var s = Sailor.Mine; var inv = System.Globalization.CultureInfo.InvariantCulture; var b = s.boat;
 UnityEngine.Vector3 Wrist(int i) => s.Robot != null ? s.Robot.HandAt(i) : s.GetComponentInChildren<Arms>(true).Hand(i).position;
-string Gap(int i) { var h = s.Holding[i]; if (h == null || b == null) return "-"; var w = Wrist(i); var (la, lb, _) = h.Boat != null ? h.Boat.GripLine(h) : (h.transform.position, h.transform.position, 0f); var on = Grips.Nearest(la, lb, w); var local = b.transform.InverseTransformPoint(w); return string.Format(inv, "{0:0.000},{1:0.000},{2:0.000},{3:0.000}", (on - w).magnitude, local.x, local.y, local.z); }`;
+string Gap(int i) { var h = s.Holding[i]; if (h == null || b == null) return "-"; var w = Wrist(i); var (la, lb, _) = h.Boat != null ? h.Boat.Gear.GripLine(h) : (h.transform.position, h.transform.position, 0f); var on = Grips.Nearest(la, lb, w); var local = b.transform.InverseTransformPoint(w); return string.Format(inv, "{0:0.000},{1:0.000},{2:0.000},{3:0.000}", (on - w).magnitude, local.x, local.y, local.z); }`;
 const ev = async (code) => editor.text(await editor.evaluate(`${pre} ${code}`));
 const name = (hold) => hold.map((g) => g.toLowerCase()).join('+');
 
