@@ -747,6 +747,15 @@ and the sailing word follows once in brackets.
 **Field patch**, **plot** and **hedgerow**
 : Farmland on an island (D30): a ragged patch of plots, each its own crop, a hedgerow along every edge.
 
+**The five** (a city's): **path**, **edge**, **district**, **node**, **landmark**
+: How a player reads, remembers and finds the way round a city or town (the user, 2026-12-05, C120; after Kevin Lynch,
+  `docs/design/research_notes/town-design-five-ingredients.md`): its **paths**, every way people move, in order from
+  the main street to the lanes and stairs (here not the **way**'s path, a kind of way cut into an island); its
+  **edges**, lines that end one area and start another (a bank, the shore, a change of level); its **districts**, the
+  quarters, each known at a glance; its **nodes**, where paths meet and the player chooses (the market, the squares, the
+  gates' yards); its **landmarks**, what stands out and orients (the great building first). Each city's `plan.md` names
+  its five; a city missing one is not done.
+
 **Fishing line**, its **float** and a **twitch**
 : A line trailed from the stern, held or made fast, with a float on it in the wake (not the canoe's float).
   Where fish are under it the float **twitches** and bobs (more where birds are fishing): a chance moment

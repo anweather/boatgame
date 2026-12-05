@@ -18,6 +18,18 @@ held one square house fronting its dike; since C32 a whole cell holds two courty
 9 m and fronting its own dike, and a half cell beside the major dikes and the works holds one, so the city houses its
 people (below). The pans keep to the lowest cells the houses leave. The city is 600 m across.
 
+## The five (C120)
+
+How a player reads, remembers and finds the way round this city (the five ingredients,
+`docs/design/research_notes/town-design-five-ingredients.md`; the compendium's README, "A city's five"). Not named yet:
+**this city is not done until each line is filled**, pointing to its task or ruling, its gaps written as gaps.
+
+- **Paths, in order:** not yet.
+- **Edges:** not yet.
+- **Districts, and what sets each apart:** not yet.
+- **Nodes:** not yet.
+- **Landmarks:** not yet.
+
 ## Major roads, minor streets and lanes
 
 The theme's major shape is a square (`zoning` line in the `city` tool: "the quay dike to the market and the ring of

@@ -16,6 +16,18 @@ back at 50 m out, 35 m back at 95 m out), so from above the city is the skeleton
 side of each rib, so between two ribs there is one row of houses, their backs to the next rib. Near the market (its
 radius and half a rib more) no rib is laid: the market is the widest bay.
 
+## The five (C120)
+
+How a player reads, remembers and finds the way round this city (the five ingredients,
+`docs/design/research_notes/town-design-five-ingredients.md`; the compendium's README, "A city's five"). Not named yet:
+**this city is not done until each line is filled**, pointing to its task or ruling, its gaps written as gaps.
+
+- **Paths, in order:** not yet.
+- **Edges:** not yet.
+- **Districts, and what sets each apart:** not yet.
+- **Nodes:** not yet.
+- **Landmarks:** not yet.
+
 ## Its people and its houses
 
 On seed 13 Mawas has 1,478 people: a house to five makes 295 houses wanted, 74 of them poor. It lays 222 rib houses
