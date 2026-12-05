@@ -37,6 +37,7 @@ public static class DebugMenu
         {
             Add("Go to the village", cast.SkipToVillage, shuts: true);
             Add("Go to the forest island", cast.SkipToForest, shuts: true);
+            if (Castaway.ValleyHere(cast.seed)) Add("Go to the valley isle", cast.SkipToValley, shuts: true);
             Add("Go to the open sea", cast.SkipToOpenSea, shuts: true);
         }
         var cities = CitiesInWorld.Instance;
@@ -122,6 +123,7 @@ public static class DebugMenu
         Add("Jump to the flax", cast.SkipToFlax, shuts: true);
         Add("Jump to a glass sea, " + Castaway.GlassNames[cast.GlassNext], cast.SkipToGlass, shuts: true);
         Add("Jump to the forest island", cast.SkipToForest, shuts: true);
+        if (Castaway.ValleyHere(cast.seed)) Add("Jump to the valley isle", cast.SkipToValley, shuts: true);
         Add("Jump to the crossing", cast.SkipToCrossing, shuts: true);
     }
 
