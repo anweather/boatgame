@@ -299,7 +299,7 @@ public sealed class BoatGear
         anchorRest = anchor.cleat + new Vector3(Mathf.Min(0.35f, beamHalf * 0.4f), -0.14f, -0.15f);
         var stone = GameObject.CreatePrimitive(PrimitiveType.Sphere);
         stone.name = "Anchor stone";
-        Object.Destroy(stone.GetComponent<Collider>());
+        BoatRig.Gone(stone.GetComponent<Collider>());
         stone.transform.SetParent(look, false);
         stone.transform.localPosition = anchorRest;
         stone.transform.localScale = new Vector3(0.42f, 0.3f, 0.34f);
