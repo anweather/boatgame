@@ -324,11 +324,15 @@ and the sailing word follows once in brackets.
   it, so no grass bank stands between the house and its lane.
 
 **Town core** (a city's)
-: The ground within the plan rules' `rowCore` of the market's or a square's edge, in a city whose rules name one (C118,
-  `CityRows`; chalk's 10 m, the user: "in the core, houses join wall to wall along the lane ... detached only on the
-  outskirts"); its **core lanes** are the city's own minor streets and lanes with a point in it, each measured as a
-  corridor: the share of its two sides a building stands at the building line of, and its widest gap against a lane's
-  mouth. The rest of the city is its **outskirts**. Not the **core** (the .NET build).
+: The ground within the plan rules' `rowCore` of the market's edge, in a city whose rules name one (C118,
+  `CityRows`, `TownCore`; chalk's 80 m, the user: "in the core, houses join wall to wall along the lane ... detached only
+  on the outskirts"; before the user's "Lay blocks first", 10 m of the market's or a square's edge). It is laid in
+  **blocks** before its houses: lanes along the cross street `blockEvery` apart (chalk's 35 m: a **row**, its yards, the
+  next row's yards and its row), **cross lanes** at the blocks' ends `blockLong` apart (110 m), and no later street or
+  lane inside; a **row** is the city's houses side wall to side wall along a lane, their fronts at the building line. Its
+  **core lanes** are the city's own minor streets and lanes with a point in it, each measured as a corridor: the share
+  of its two sides a building stands at the building line of, and its widest gap against a lane's mouth. The rest of the
+  city is its **outskirts**. Not the **core** (the .NET build).
 
 **Borrowed recipe**
 : A city building type raised from another type's kit recipe of its own city (C32, `BuildingType.kit`). Ended by C36:

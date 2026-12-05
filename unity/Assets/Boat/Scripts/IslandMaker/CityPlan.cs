@@ -316,6 +316,7 @@ public sealed class CityWork
     public readonly Dictionary<CityStreet, List<CityPlot>> formed = new();
     public readonly Dictionary<Way, Way> islandWays = new();
     public readonly HashSet<CityStreet> joining = new();
+    public readonly List<CityStreet> coreLanes = new();
 
     public CityPlanRules Rules => theme.Rules;
 
