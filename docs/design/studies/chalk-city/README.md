@@ -328,6 +328,11 @@ are unchanged to the byte (`city 13 bone`, `city 15 bone`, `city 1 bone`, the co
   "a major road at the quay" is restated for a city with squares as "a major road, or a square a major road reaches,
   at the quay" (`CityPlanTests`). Question for the user below.
 - **Tonos:** 21 squares (20 before), 239 households in 219 homes (220), every plot on a square's edge a workshop.
+- **Checked (on 5c33c00, the same code as this branch's tip, a 4-core cloud machine with .NET 8, no Unity):** `city 13
+  bone`, `city 15 bone` and `city 1 bone` the same to the byte but the cost line; the island maker's whole long set 233
+  passed, 2 skipped, 0 failed (C112's two squares tests now hold the main street too); the core's whole plain set
+  (`check/picked.mjs origin/develop --all --run`, 29 of 29 projects) and the tools' tests (357: 335 passed, 22 skipped, 0
+  failed); the lint, no errors.
 
 Pictures (as C114's, before from C114's branch, after from this one; 120 m across):
 
