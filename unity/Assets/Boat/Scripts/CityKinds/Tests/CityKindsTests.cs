@@ -332,16 +332,20 @@ public class CityKindsTests
     }
 
     [Test]
-    public void EveryKitButBonesInnFireWellHeadsAndTroughsAreTheCheckerAndBonesKeepTheirPlainShapes()
+    public void EveryKitButBonesInnFireWellHeadsAndTroughsAreTheCheckerBonesPlainAndChalksWellItsSarsen()
     {
         Assert.AreEqual(9, KitBuildings.All.Length, "the kits this test walks");
+        NoneMissing(KitBuildings.Furniture("chalk", KitBuildings.Face("chalk").StreetPiece("well-head")), "well-head", "chalk's street and market wells are its own well-head");
+        StringAssert.Contains("sarsen", KitBuildings.City("chalk").Piece("well-head").tells, "the sarsen well-head");
         foreach (var kind in KitCity.PlainKinds)
         {
             Assert.IsTrue(KitBuildings.DrawsPlain(KitBuildings.City("bone"), kind), $"bone's {kind} keeps its plain shape in its footing");
+            Assert.IsNull(KitBuildings.Face("bone").StreetPiece(kind), $"bone's {kind} is its plain shape, not a piece");
             foreach (var kit in KitBuildings.All)
             {
                 if (kit.id == "bone") continue;
                 Assert.IsFalse(KitBuildings.DrawsPlain(kit, kind), $"{kit.id}'s {kind} is not a plain shape until {kit.id} designs its own");
+                if (kit.id == "chalk" && kind == "well-head") continue;
                 Assert.IsNull(KitBuildings.Face(kit.id).StreetPiece(kind), $"{kit.id} has no {kind} of its own yet");
                 var r = KitBuildings.Missing(kit.id, kind);
                 AllMissing(r, $"{kit.id}'s {kind}");
