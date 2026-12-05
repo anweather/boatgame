@@ -14,7 +14,7 @@ pictures and the lists of views, `measure/` the measurers by area, `lib/` what t
 first line and with `--help`. Run them from the repo's root (`node tools/<folder>/<name>.mjs`); from `unity/`,
 `node ../tools/<folder>/<name>.mjs`. Below, a tool is named by its path inside `tools/`. A tool's path named anywhere
 live that is not there fails the tools' tests (`work/tool-paths.mjs`), and so does a doc's path or a Markdown link to a doc
-that is not there (`work/doc-paths.mjs`, T77). The city compendium (`docs/design/cities/`) must hold a folder for every city theme in the code, each
+that is not there (`work/doc-paths.mjs`, T77), and so does a game type or member the C# of `measure/play/` names that the game no longer declares (`work/play-names.mjs`, T149: `hands.mjs` named `Boat.GripLine` after it moved to `BoatGear`). The city compendium (`docs/design/cities/`) must hold a folder for every city theme in the code, each
 with every file and a `voice.json` that parses and holds every key, its `days` block too, and a `days.md` (`work/cities.mjs`, C34, K31).
 
 ## Every tool
