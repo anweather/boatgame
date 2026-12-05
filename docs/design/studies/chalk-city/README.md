@@ -408,7 +408,8 @@ C115's stills: Towa, Fapath and Pegok Stones ran together into one torn paved fi
 - **Overlapping squares merge:** a square whose disc would overlap another's is merged into it, one disc holding both
   meetings 3 m inside its edge, with one sarsen and one ring of shops (the older's name), at most the squares' greatest
   (24 m; the harbour square's 28.5 m); where that is too great it is laid beside it, as wide as the room between or its
-  least just outside, else not at all.
+  least just outside, else not at all. A merged or grown square also keeps inside it the street ends already cut on the
+  old square's edge.
 - **The harbour square holds the quay:** the first square laid within 60 m of the quay holds the quay on its edge, moved
   from its meeting toward the quay only as far as that asks; a square merges into it only where the merged square still
   holds the quay clear of every building's room.
@@ -422,13 +423,15 @@ C115's stills: Towa, Fapath and Pegok Stones ran together into one torn paved fi
 | Overlapping another or the market | 2 (Towa and Fapath by 16.9 m, Towa and Pegok by 1.1 m) | 0 |
 | The quay off the harbour square's edge | 11.6 m (Towa Stone) | inside it, 0.5 m (Towa Stone, moved 12 m) |
 | Level whole (`CityCorridorsTests`) | 6 | 7 |
-| Households, homes | 239 in 219 | 239 in 221 |
-| Slivers under 60 degrees (`above`) | 0 | 1 (Talin Lane on itself, 39 degrees, at 69,-17) |
+| Households, homes | 239 in 219 | 239 in 222 |
+| Merged | | 0 (each overlap laid beside) |
+| Slivers under 60 degrees (`above`) | 0 | 0 (a small square at a square's edge is kept unless the square covers it whole) |
 
 At the landing Towa Stone now holds the quay, Pegok Stone (the meeting of Maru, Los and Kerul Streets, 16.6 m) and
 Fapath Stone (the crossing of the main street's switchback and Lodus Street, 3 m) stand beside it, not over it: merged
-with it they would be too great or lose the quay (Pegok's to the fish landing's room). Pewalith Stone took in the crossing
-north of it (24 m to 15.6 m, moved 11 m).
+with it they would be too great or lose the quay (Pegok's to the fish landing's room). No pair of Tonos's squares merges
+within the size a square may have while keeping its streets' ends and the quay; the rule is there for a city where one
+can.
 
 **Not done: none across a bank, each flat.** 14 of 21 squares are still not level whole. While building, the ground
 under those at their meetings spanned 6 to 19 m (a 10 m terrace's bank under most): no flat disc holds the meeting, and a

@@ -788,12 +788,15 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   of the quay is the **harbour square** (`CityWork.harbour`): its disc holds the quay on its edge (`Nearest`: moved from
   its meeting toward the quay only as far as that asks, `Smallest` where no such move holds it), and a merge into it is
   taken only where the merged square holds the quay clear of every building's room (`Opens`, `CityPlaces.Room`, Put's
-  shrinking). Tonos: 21 squares, none overlapping another or the market (Towa and Fapath, Towa and Pegok overlapped by 17
-  and 1 m), Towa Stone moved 12 m to hold the quay on its edge (11.6 m off before), Pegok Stone (the meeting of Maru, Los
-  and Kerul Streets, 16.6 m) and Fapath Stone (the crossing at the landing, 3 m) laid beside it, as merged with it they
-  would be too great or lose the quay (Pegok's to the fish landing's room); Pewalith Stone merged with the crossing north of it; 7 of 21 squares
-  level whole (6 before): most of the rest have their meeting on a terrace's 10 m bank, so no flat disc holds it
-  (C119's question). Tests `CitySquaresWholeTests` (long).
+  shrinking). A merge also keeps inside it the street ends already cut on the edge of the square it takes in (`EndsOn`,
+  `CityWork.rims`), as a square grown in `Lay` or `Crossed` keeps the old one's, so no street is left short of it. A small
+  square (`CityJoins.Sweep`'s) is taken up by `Covered` only where a square covers it whole (its middle before C119),
+  so a sliver at a square's edge keeps its small square. Tonos: 21 squares, none overlapping another or the market
+  (Towa and Fapath, Towa and Pegok overlapped by 17 and 1 m); Towa Stone moved 12 m to hold the quay on its edge (11.6 m
+  off before); Pegok Stone (the meeting of Maru, Los and Kerul Streets, 16.6 m) and Fapath Stone (the crossing at the
+  landing, 3 m) stand beside it, as merged with it they would be too great or lose the quay (Pegok's to the fish
+  landing's room); none merges on Tonos; 7 of 21 squares level whole (6 before): most of the rest have their meeting on
+  a terrace's 10 m bank, so no flat disc holds it (C119's question). Tests `CitySquaresWholeTests` (long).
   Pictures `docs/design/studies/chalk-city/` (C119).
 - **Streets level across, set into the hill (C85, the user at Mawas: "the roads don't lay out sideways on the hills ...
   the road should run on flat ground when they're running horizontally"; "the hills kinda cut through the grass"):**
