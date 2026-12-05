@@ -219,6 +219,14 @@ public static class CityLayouts
         StreetBeds.Lay(shape, plan);
         OnTheBeds(w);
         StairsOnTheGroundAsLaid(w);
+        if (SquareStairs.Lost(plan))
+        {
+            StreetBeds.Undo(shape, plan);
+            CitySquares.Raised(w);
+            StreetBeds.Lay(shape, plan);
+            OnTheBeds(w);
+            StairsOnTheGroundAsLaid(w);
+        }
         CityWalls.OnTheGroundAsLaid(shape, plan.wall);
         CityWalls.CliffTopsOnTheGroundAsLaid(shape, plan);
         NoFrontWhollyOpen(w);

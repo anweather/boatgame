@@ -819,6 +819,21 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   through `Square` at the point of the street nearest the quay (Tonos: Haho Stone, the quay 0.2 m inside its edge; 15
   squares, 5 level whole). Tests `CitySquaresWholeTests` (long).
   Pictures `docs/design/studies/chalk-city/` (C119).
+  **Round 3 (the user, 2026-12-05: "a street from another terrace stops at its own terrace's edge and runs along it to
+  where a stair fits; a square is levelled whole only where every such street has its stair, otherwise it stays
+  stepped"):** `SquareStairs.Lay`, in `StreetBeds.Lay` once a square's top is known: the square is first levelled whole
+  (`StreetBeds.Level(..., whole)`: its whole disc at its top); a street ending on its edge whose height `OwnBack` (20 m)
+  back along it stands more than `StreetBeds.MeetMost` over the top is cut back to where it leaves its terrace and given a
+  terrace stair down to the edge, fitted on the levelled ground (`TerraceStairFit`), else carried along its terrace's edge
+  (`TerraceAlong`); never where another street ends on the piece cut away (`Met`). A street from a lower terrace has none
+  (a terrace stair is laid down from its street). Only where every such street has its stair is the square kept whole and
+  its stairs kept (`CityArea.whole`, `SquareStairs.Said`, `plan.squareStairs`; `Meet` does not move a street so cut,
+  `Holds`); else its streets are put back and it is stepped (`KeepStepped`). Where a kept stair is lost on the ground as
+  laid (`StairsOnTheGroundAsLaid`), the square is refused and the beds laid once more (`SquareStairs.Lost`, the island's
+  main street raised again by `CitySquares.Raised`). Tonos: 29 streets reach a square from another terrace, 14 from a
+  lower one, 12 with no stair that fits or a lane ending on the piece a cut would take, 3 whose stair fits on a square
+  another street keeps stepped; so no square with such a street is whole: 1 of 15 levelled whole by the rule (it has none),
+  4 of 15 level whole on the ground. `CitySquaresWholeTests.ASquareIsLevelledWholeOnlyWhereEveryStreetFromAnotherTerraceHasItsStair`.
 - **Streets level across, set into the hill (C85, the user at Mawas: "the roads don't lay out sideways on the hills ...
   the road should run on flat ground when they're running horizontally"; "the hills kinda cut through the grass"):**
   `StreetBeds.Lay`, last in `CityLayouts.Lay` (taken off first by `StreetBeds.Undo`, which gives the heights and steps

@@ -47,7 +47,7 @@ public sealed class StreetBeds
     readonly List<CitySign> signs = new();
     readonly List<Vector2> signsAt = new();
     readonly List<(int index, Vector2 at)> landingsAt = new();
-    readonly List<(Vector2 at, float radius, float y, float rise, float step)> levels = new();
+    readonly List<(Vector2 at, float radius, float y, float rise, float step, bool whole)> levels = new();
     readonly List<(CityThing thing, Vector2 at)> thingsAt = new();
     float line = float.NegativeInfinity;
     readonly Dictionary<long, List<(StreetBed bed, int segment)>> cells = new();
@@ -127,11 +127,24 @@ public sealed class StreetBeds
 
     public int PlotBeds { get; private set; }
 
-    public void Level(Vector2 at, float radius, float y, float rise, float step) => levels.Add((at, radius, y, rise, step));
+    public void Level(Vector2 at, float radius, float y, float rise, float step, bool whole = false) => levels.Add((at, radius, y, rise, step, whole));
 
-    float Stepped(float h, float y, float rise, float step)
+    public void MoveSign(CitySign g, Vector2 to)
     {
-        float stepped = Mathf.Abs(h - y) <= rise ? y : step > 0f ? y + Mathf.Round((h - y) / step) * step : h;
+        signs.Add(g);
+        signsAt.Add(g.at);
+        g.at = to;
+    }
+
+    public void KeepStepped(Vector2 at)
+    {
+        int k = levels.FindLastIndex(l => l.at == at);
+        if (k >= 0) levels[k] = (levels[k].at, levels[k].radius, levels[k].y, levels[k].rise, levels[k].step, false);
+    }
+
+    float Stepped(float h, float y, float rise, float step, bool whole)
+    {
+        float stepped = whole || Mathf.Abs(h - y) <= rise ? y : step > 0f ? y + Mathf.Round((h - y) / step) * step : h;
         return h >= line && stepped < line ? line : stepped;
     }
 
@@ -140,7 +153,7 @@ public sealed class StreetBeds
         float inside = OnASquare(p, h);
         held = !float.IsNaN(inside);
         if (held) return inside;
-        foreach (var (at, radius, y, rise, step) in levels)
+        foreach (var (at, radius, y, rise, step, _) in levels)
         {
             float off = Mathf.Max(0f, (p - at).magnitude - radius), bank = off * Bank;
             if (bank > rise) continue;
@@ -286,8 +299,8 @@ public sealed class StreetBeds
 
     float OnASquare(Vector2 p, float h)
     {
-        foreach (var (at, radius, y, rise, step) in levels)
-            if ((p - at).sqrMagnitude <= radius * radius) return Stepped(h, y, rise, step);
+        foreach (var (at, radius, y, rise, step, whole) in levels)
+            if ((p - at).sqrMagnitude <= radius * radius) return Stepped(h, y, rise, step, whole);
         return float.NaN;
     }
 
@@ -312,12 +325,17 @@ public sealed class StreetBeds
         foreach (var s in bedded)
             if (!s.island) Smooth(s.way.points, SmoothPasses, Kept(plan, s));
         plan.levelled = 0;
+        var refused = plan.squareStairs?.refused;
+        plan.squareStairs = plan.Rules.squareRise > 0f ? new SquareStairs.Said() : null;
+        if (refused != null) plan.squareStairs?.refused.AddRange(refused);
         if (plan.Rules.squareRise > 0f)
             foreach (var a in plan.areas)
                 if (CitySquares.IsSquare(a))
                 {
                     a.top = Mathf.Max(Top(shape, plan, a, bedded), CityShore.Line(shape, plan));
-                    shape.beds.Level(a.at, a.radius, a.top, plan.Rules.squareRise, plan.Rules.squareStep);
+                    shape.beds.Level(a.at, a.radius, a.top, plan.Rules.squareRise, plan.Rules.squareStep, true);
+                    a.whole = SquareStairs.Lay(shape, plan, a, bedded, plan.squareStairs);
+                    if (!a.whole) shape.beds.KeepStepped(a.at);
                     plan.levelled++;
                 }
         Meet(plan, bedded);
@@ -539,7 +557,7 @@ public sealed class StreetBeds
         int moved = 0;
         foreach (var s in order)
         {
-            if (!Held(plan, s) && Ramp(s, set, plan)) moved++;
+            if (!Held(plan, s) && !SquareStairs.Holds(plan, s) && Ramp(s, set, plan)) moved++;
             set.Add(s);
         }
         return moved;
