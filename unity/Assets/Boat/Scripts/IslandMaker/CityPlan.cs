@@ -145,7 +145,7 @@ public sealed class CityPlan
     public readonly List<CityQuarter> quarters = new();
     public readonly List<CityThing> furniture = new();
     public readonly List<CitySign> signs = new();
-    public readonly List<CityStair> stairs = new(), cutBack = new();
+    public readonly List<CityStair> stairs = new(), cutBack = new(), bankStairs = new();
     public readonly List<Vector2> quayLandings = new();
     public readonly List<List<CityThing>> landingBollards = new();
     public readonly List<(Vector2 from, Vector2 to)> toTheQuay = new();
@@ -308,7 +308,7 @@ public sealed class CityWork
     readonly Dictionary<CityPlot, List<int>> marked = new();
     readonly HashSet<int> rowCells = new();
     public bool wet, afloat, nearestSpur;
-    public Vector2 greatAt, headward = Vector2.up, blockAlong;
+    public Vector2 greatAt, headward = Vector2.up;
     public System.Func<Vector2, bool> reach, blocked;
     public System.Func<CityStreet, bool> serves = _ => true;
     public float narrow, shallow;

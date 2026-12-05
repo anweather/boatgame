@@ -37,7 +37,7 @@ public sealed class StreetBeds
 {
     public const float Cell = 16f, Shoulder = 0.5f, Bank = 0.6f, Deepest = 8f, PlotRoom = 2.5f, MeetWithin = 2f, MeetMost = 3f, MeetLeast = 0.01f, RampLeast = 6f;
     public const int SmoothPasses = 8;
-    public const float StairSteepest = 0.55f, PastTheFoot = 16f, LandingOn = 0.5f;
+    public const float StairSteepest = 0.55f, PastTheFoot = 16f, LandingOn = 0.5f, BankStairOn = 8f;
     public const float CarriedSlope = 1f, CarriedPast = 2f, DrawnUnder = 0.05f, LineUnder = 0.09f;
     public const float Reach = Shoulder + Deepest / Bank + 2f;
 
@@ -304,6 +304,11 @@ public sealed class StreetBeds
         plan.cutBack.Clear();
         foreach (var s in bedded)
             if (!s.island) AtTheTerraceEdge(plan, s, shape.beds);
+        foreach (var t in plan.bankStairs)
+        {
+            var s = bedded.Find(b => !b.island && !plan.stairs.Exists(x => x.street == b) && BankStairAt(b, t.top));
+            if (s != null) plan.stairs.Add(new CityStair { street = s, top = s.way.points[s.way.points.Count - 1], foot = t.foot });
+        }
         foreach (var s in bedded)
             if (!s.island) Smooth(s.way.points, SmoothPasses, Kept(plan, s));
         plan.levelled = 0;
@@ -334,6 +339,12 @@ public sealed class StreetBeds
         if (plan.wall == null) return;
         foreach (var t in plan.wall.towers) shape.beds.Keep(t.at, t.facing, t.wide, t.wide);
         foreach (var t in plan.wall.turrets) shape.beds.Keep(t.at, t.facing, t.wide, t.wide);
+    }
+
+    static bool BankStairAt(CityStreet s, Vector3 top)
+    {
+        var end = s.way.points[s.way.points.Count - 1];
+        return new Vector2(end.x - top.x, end.z - top.z).magnitude <= BankStairOn && Mathf.Abs(end.y - top.y) <= MeetMost;
     }
 
     static float Top(IslandShape shape, CityPlan plan, CityArea a, List<CityStreet> streets)

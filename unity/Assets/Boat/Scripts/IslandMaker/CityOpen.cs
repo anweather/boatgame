@@ -378,6 +378,27 @@ public static class CityOpen
         return (green.at + front * start, green.at + front * back + side * (lean * green.width * 0.28f));
     }
 
+    public static int KeptOpen(CityWork w, BuildingType house, int most)
+    {
+        var plan = w.plan;
+        var fronts = new Dictionary<(CityStreet, int), int>();
+        foreach (var p in plan.plots)
+            if ((p.type == house || p.type.role == BuildingRole.PoorHouse) && p.street != null)
+                fronts[(p.street, p.side)] = fronts.GetValueOrDefault((p.street, p.side)) + 1;
+        var homes = plan.plots.FindAll(p => p.type == house && p.street != null && !p.row && !p.byYard && p.street.kind != CityStreetKind.Main && p.street.rank != RoadRank.Major);
+        homes.Sort((a, b) => (b.at - plan.market).sqrMagnitude.CompareTo((a.at - plan.market).sqrMagnitude));
+        int opened = 0;
+        foreach (var p in homes)
+        {
+            if (opened >= most) break;
+            if (fronts[(p.street, p.side)] <= LeastFront || house.forms != null && !HouseForms.Spared(plan, new List<CityPlot> { p })) continue;
+            fronts[(p.street, p.side)]--;
+            Open(w, p);
+            opened++;
+        }
+        return opened;
+    }
+
     static void Plots(CityWork w, BuildingType house, int keep)
     {
         var plan = w.plan;

@@ -766,12 +766,15 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   lane; and "Lay blocks first"; chalk's, by its plan rules):** `CityPlanRules.rowCore` (chalk's 80 m, every other kind 0)
   names a city's **town core**, the ground within it of the market's edge (`CityRows.Core`, `TownCore.InCore`), and its
   core streets, its own minor streets and lanes with a point there (`CoreStreets`). `TownCore.Lay` (after
-  `CityPlaces.Reserve`, before `JoinEnds`) lays lanes along the cross street (`CityWork.blockAlong`, set by `Chalk`)
-  `blockEvery` (35 m) apart and cross lanes square to them `blockLong` (110 m) apart, clipped to the core and off the
-  market, and closes the core (`CityWork.blocked`: `CityWork.Street` and `Lay` lay no minor street or lane there but
+  `CityPlaces.Reserve`, before `JoinEnds`) lays lanes square to the hill's fall (`TownCore.Fall`: the plane fitted to the
+  island's own ground over the core, so they run along the terraces' contour; round 3, the user: "lanes on its contour")
+  `blockEvery` (35 m) apart, kept to the market's own terrace (`OnTheMarketsTerrace`: within `TerraceSlack` 2 m of the
+  market's height and flat, `Tread`), and cross lanes down the fall line `blockLong` (110 m) apart, clipped to the core and
+  off the market, through the banks by their own steps, and closes the market's terrace in the core (`CityWork.blocked`: `CityWork.Street` and `Lay` lay no minor street or lane there but
   within `WorkReach` of a building that is not a home, `ByAWork`; `Fronting`'s footpaths are let through); `Chalk` lays
-  no cross street or back lane inside the core. `TownCore.Rows` (after `CitySquares.Reserve`, before `Houses`, so the
-  works keep their ground) lays the house along both sides of each core lane and major road, each plot exactly the
+  no cross street or back lane inside the core. `TownCore.Rows` (round 3, the user: "the core's rows go before the works"; after
+  `CitySquares.Reserve`, before `Works`, never on the quay's ground, `QuaysGround`: within `QuayKeep` 40 m of the quay or
+  `ShoreKeep` 16 m of the sea, so the quay's fish landing and inn keep theirs by rule) lays the house along both sides of each core lane and major road, each plot exactly the
   house's width (`CityPlot.row`; `CityWork.Fits` lets a row's plot share a cell with its neighbour's, `Overlaps` keeps
   them off each other), its front at the building line, half a block deep (`DepthFor`), sliding `Slide` past a crossing.
   `Houses` counts the rows as laid; a row's plot is never opened, made a green or moved by a cross lane (`CityOpen`,
@@ -780,9 +783,14 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   street, reach)` walks a street's two sides within the core a metre at a time (`Every`): a metre is measured unless
   another street, the market or a square meets it (`Met`), and fronted where a building's footprint stands within the
   building line of its edge; it gives the share fronted and the widest gap, against a lane's mouth (`Mouth`, 6.4 m). Tool
-  `rows [seed:which ...] [--core m] [--all]` (core/Islands). Tonos: 51 buildings in rows, 17 of its 61 core lanes over 80%
-  fronted, 17% of 1,942 m of their sides (develop: 6% of 1,146 m within 10 m of the market's or a square's edge); 239
-  households in 234 homes; the island's main street from the landing and the terrace banks keep rows off most of it.
+  `rows [seed:which ...] [--core m] [--all]` (core/Islands). Tonos (round 3): 54 buildings in rows, 6 of its 41 core lanes over 80%
+  fronted, 25% of 1,519 m of their sides (round 2, along the cross street: 17% of 1,942 m; develop: 6% of 1,146 m within
+  10 m of the market's or a square's edge); 239 households in 239 homes, 5 plots open; the market's terrace holds 4 lanes,
+  the rest of the core stands on other terraces. A cross lane is cut at each bank into a piece on each terrace, with a
+  terrace stair between (`CityPlan.bankStairs`, put in `plan.stairs` by `StreetBeds.Lay` and fitted as C100's; Tonos's one,
+  Falol Lane's, does not fit and is cut back). The inn is never taken from a row house; chalk's works are served again
+  after `CityPlaces.Unfork` (`Ensure`); a city with blocks that would leave no plot open leaves `KeptOpenLeast` (4) of its
+  outskirts' homes open and sizes its households to the homes left (`HouseholdsSized`, `CityOpen.KeptOpen`).
   Tests `CityRowsTests` (a made lane), `TownCoreTests` (long). Study `docs/design/studies/chalk-city/` (C118).
 - **Streets level across, set into the hill (C85, the user at Mawas: "the roads don't lay out sideways on the hills ...
   the road should run on flat ground when they're running horizontally"; "the hills kinda cut through the grass"):**

@@ -1,4 +1,4 @@
-// Chalk's town core laid in blocks before its houses (C118, the user, 2026-12-04, "Lay blocks first"): on Tonos the core's lanes run along the cross street a block apart with rows of houses along them, each row's houses side wall to side wall at the building line, no two buildings over one another, no lane but the blocks' own laid inside the core after them; and the rows measure (CityRows) printed, each core lane's share fronted and its widest gap.
+// Chalk's town core laid in blocks before its houses (C118, the user, 2026-12-04, "Lay blocks first"): on Tonos the core's lanes run along the market's terrace on its contour a block apart (round 3, 2026-12-05) with rows of houses along them, each row's houses side wall to side wall at the building line, no two buildings over one another, no lane but the blocks' own laid inside the core after them; and the rows measure (CityRows) printed, each core lane's share fronted and its widest gap.
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
