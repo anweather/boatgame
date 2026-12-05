@@ -1,4 +1,4 @@
-// How well a city's core lanes read as corridors (C118): on a made lane opening off a chalk square, Fronted counts the metres of its two sides a building stands at the building line of, leaves out where the square meets it, and finds the widest gap, a row of houses with a 16 m gap on one side read as such; the core is the ground within the plan rules' rowCore of a square, a lane far off is not in it, and a kind whose rules name no core has none.
+// How well a city's core lanes read as corridors (C118): on a made lane opening off a chalk market, Fronted counts the metres of its two sides a building stands at the building line of, leaves out where the market meets it, and finds the widest gap, a row of houses with a 16 m gap on one side read as such; the core is the ground within the plan rules' rowCore of the market's edge, a lane far off is not in it, and a kind whose rules name no core has none.
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
@@ -11,8 +11,7 @@ public class CityRowsTests
     {
         var chalk = CityThemes.Find("chalk");
         var house = chalk.Of(BuildingRole.House);
-        var plan = new CityPlan { theme = chalk, name = "made", radius = CityPlans.Radius, marketRadius = CityPlans.MarketRadius, market = new Vector2(1000f, 1000f), centre = Vector2.zero };
-        plan.areas.Add(new CityArea { kind = CityPlaces.Kind, use = CityPlaces.Sarsen, at = Vector2.zero, radius = 10f, name = "Made Stone" });
+        var plan = new CityPlan { theme = chalk, name = "made", radius = CityPlans.Radius, marketRadius = 10f, market = Vector2.zero, centre = Vector2.zero };
         CityStreet Lane(Vector2 from, Vector2 to)
         {
             var way = new Way { kind = WayKind.Path, halfWidth = plan.Rules.laneHalf };
@@ -34,7 +33,7 @@ public class CityRowsTests
         var (plan, lane) = Made();
         var f = CityRows.Fronted(plan, lane, Reach);
         TestContext.Out?.WriteLine($"measured {f.measured:0} m, fronted {f.fronted:0} m ({f.Share * 100f:0}%), widest gap {f.widestGap:0} m at {f.gapAt.x:0},{f.gapAt.y:0}");
-        Assert.That(f.measured, Is.InRange(90f, 96f), "the two sides from the square's edge and the building line to the lane's end");
+        Assert.That(f.measured, Is.InRange(90f, 96f), "the two sides from the market's edge and the building line to the lane's end");
         Assert.That(f.Share, Is.InRange(0.68f, 0.78f));
         Assert.That(f.widestGap, Is.InRange(15f, 18f));
         Assert.That(f.gapAt.x, Is.InRange(43f, 45f));
@@ -43,7 +42,7 @@ public class CityRowsTests
     }
 
     [Test]
-    public void TheCoreIsTheGroundByTheSquaresAndOnlyAKindThatNamesOneHasIt()
+    public void TheCoreIsTheGroundRoundTheMarketAndOnlyAKindThatNamesOneHasIt()
     {
         var (plan, lane) = Made();
         Assert.IsTrue(CityRows.InPlay(plan));
@@ -51,6 +50,11 @@ public class CityRowsTests
         Assert.AreEqual(new[] { lane }, CityRows.CoreStreets(plan, plan.Rules.rowCore).ToArray());
         Assert.IsTrue(CityRows.Core(plan, new Vector2(10f + plan.Rules.rowCore - 0.5f, 0f)));
         Assert.IsFalse(CityRows.Core(plan, new Vector2(10f + plan.Rules.rowCore + 0.5f, 0f)));
-        foreach (var rules in CityPlanRules.All.Where(r => r.layout != CityLayout.StreetAndPlots)) Assert.AreEqual(0f, rules.rowCore, $"{rules.layout} names no core");
+        foreach (var rules in CityPlanRules.All.Where(r => r.layout != CityLayout.StreetAndPlots))
+        {
+            Assert.AreEqual(0f, rules.rowCore, $"{rules.layout} names no core");
+            Assert.IsFalse(rules.Blocks, $"{rules.layout} lays no blocks");
+        }
+        Assert.IsTrue(plan.Rules.Blocks, "chalk lays its core in blocks");
     }
 }

@@ -1,4 +1,4 @@
-// The island tool's `rows [seed:which ...] [--core m] [--all]` (C118): lays each city and prints its core streets (CityRows: within the plan rules' rowCore, or --core metres, of the market's or a square's edge), each with the share of its two sides' length a building fronts at the building line and its widest gap, and the summary: how many hold over the share wanted and how many have no gap wider than a lane's mouth; --all prints every street of the core, not only those short.
+// The island tool's `rows [seed:which ...] [--core m] [--all]` (C118): lays each city and prints its core streets (CityRows: within the plan rules' rowCore, or --core metres, of the market's edge, the ground TownCore lays in blocks), each with the share of its two sides' length a building fronts at the building line and its widest gap, and the summary: how many hold over the share wanted and how many have no gap wider than a lane's mouth; --all prints every street of the core, not only those short.
 using System;
 using System.Globalization;
 using System.Linq;
@@ -28,7 +28,7 @@ public static class RowsTool
             float reach = core >= 0f ? core : plan.Rules.rowCore;
             float mouth = CityRows.Mouth(plan);
             var streets = CityRows.CoreStreets(plan, reach);
-            Console.WriteLine($"## {plan.name} ({plan.theme.id}, seed {seed}): the core within {reach:0} m of the market's or a square's edge; a lane's mouth {mouth:0.0} m; {plan.plots.Count(CityPlans.Home)} homes");
+            Console.WriteLine($"## {plan.name} ({plan.theme.id}, seed {seed}): the core within {reach:0} m of the market's edge; a lane's mouth {mouth:0.0} m; {plan.plots.Count(CityPlans.Home)} homes, {plan.plots.Count(p => p.row)} buildings in the core's rows");
             int good = 0, closed = 0, lanes = 0;
             float measured = 0f, fronted = 0f;
             foreach (var s in streets.OrderBy(s => (CityRows.Middle(s) - plan.market).magnitude))

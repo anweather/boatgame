@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A city's town core and how well its lanes read as corridors (C118, the user after C114's stills: "the lanes still don't read as corridors"; in the core houses join wall to wall along the lane): for a city whose plan rules name a core (CityPlanRules.rowCore), its core is the ground within rowCore of the market's or a square's edge and its core streets the minor streets and lanes of the city's own with a point there; Fronted measures a street's two sides within the core as play draws them, every metre: the share of its length a building stands at the building line of (a metre where another street, the market or a square meets it left out) and its widest gap, against a lane's mouth (Mouth: the lane's width and the building line either side).
+// A city's town core and how well its lanes read as corridors (C118, the user after C114's stills: "the lanes still don't read as corridors"; in the core houses join wall to wall along the lane): for a city whose plan rules name a core (CityPlanRules.rowCore), its core is the ground within rowCore of the market's edge, which TownCore lays in blocks and its core streets the minor streets and lanes of the city's own with a point there; Fronted measures a street's two sides within the core as play draws them, every metre: the share of its length a building stands at the building line of (a metre where another street, the market or a square meets it left out) and its widest gap, against a lane's mouth (Mouth: the lane's width and the building line either side).
 public static class CityRows
 {
     public const float Every = 1f, Clear = 0.5f;
@@ -30,10 +30,7 @@ public static class CityRows
 
     public static bool Core(CityPlan plan, Vector2 p, float reach)
     {
-        if ((p - plan.market).magnitude <= plan.marketRadius + reach) return true;
-        foreach (var a in plan.areas)
-            if (CitySquares.IsSquare(a) && (p - a.at).magnitude <= a.radius + reach) return true;
-        return false;
+        return (p - plan.market).magnitude <= plan.marketRadius + reach;
     }
 
     public static bool CoreStreet(CityPlan plan, CityStreet s) => InPlay(plan) && CoreStreet(plan, s, plan.Rules.rowCore);
