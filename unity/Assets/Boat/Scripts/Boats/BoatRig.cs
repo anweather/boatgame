@@ -130,7 +130,7 @@ public sealed class BoatRig
         Build(look);
     }
 
-    static void Gone(Object thing)
+    internal static void Gone(Object thing)
     {
         if (Application.isPlaying) Object.Destroy(thing);
         else Object.DestroyImmediate(thing);

@@ -533,7 +533,7 @@ their tests. `FrameMeter.Record` turns its pictures the right way up itself wher
   `measure/land/hands-ashore.mjs`, `measure/play/rest.mjs`, `measure/play/footing.mjs`, `measure/play/wading.mjs`, `measure/play/view-clear.mjs`, `measure/play/looking-down.mjs`, the hurry tools,
   `measure/play/seated.mjs`, `measure/land/beach.mjs`, `measure/land/shrine.mjs`, `measure/boats/rudder.mjs`, `measure/boats/sail.mjs`, `measure/land/kit.mjs`): each becomes a guard the day a
   playtest finds its thing broken.
-- The Editor's console is cleared before each guard, so `errors` counts only what the guards' own runs logged. Each is named with the first line of our code in its stack (`[RobotBody:Reach ... RobotBody.cs:503]`, T61).
+- The Editor's console is cleared before each guard, so `errors` counts only what the guards' own runs logged. Outside the guards too, a tool's `editor.gameErrors()` (`lib/editor.mjs`) counts only the errors logged since that tool began, read by each entry's time (B377: `measure/boats/helm-sail.mjs` failed right after the Editor's tests on errors they had left; `{ since: null }` reads them all). Each is named with the first line of our code in its stack (`[RobotBody:Reach ... RobotBody.cs:503]`, T61).
 
 ## The game's own pictures (T52)
 
