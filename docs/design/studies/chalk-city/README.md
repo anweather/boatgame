@@ -358,6 +358,16 @@ Pictures (as C114's, before from C114's branch, after from this one; 120 m acros
 | `chalk-seed6-c115-before-at76_-30.png` | `chalk-seed6-c115-after-at76_-30.png` | Towa Stone and the landing: the main street cut at its edge, Fapath Stone at the landing |
 | `chalk-seed6-c115-before-at48_-48.png` | `chalk-seed6-c115-after-at48_-48.png` | Pegok Stone, between Towa Stone and the market |
 
+## Chalk's wells are its sarsen well-head (C117)
+
+The user (2026-12-04, `docs/work/RULINGS.md`, "Chalk's street and market wells use its sarsen well-head"). Chalk's kit
+names its own piece for the plan's `well-head` (`ChalkKit.City`'s `streetPieces`: its "well-head", a sarsen ring with an
+oak windlass and its rope, the piece its inn's yard already holds), so the market's well and every street well are drawn
+as it, where they were the checker. Its troughs and the inn's fire stay the checker (its `plain` still empty), bone's
+plans print the same. Tonos has only its market well since C114 (its squares hold a sarsen, not a well), so the street
+well pictured is Ran's (`chalk:4`, 113 m from its market). Pictures: `unity/Builds/pictures/C117/` on the Mac (not in
+git).
+
 ## Decisions made
 
 - **Tonos is the working chalk city**, as Mawas was bone's. The game's world stays as it is (question 1).
