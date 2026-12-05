@@ -2,7 +2,7 @@
 // The valley isle's file (I20): sync copies the isle's file (island.json and island.bin), made by the 5e game's own tool at a tag, into unity/Assets/StreamingAssets/ValleyIsle, only when each file's bytes and SHA-256 are those the tag's manifest names, and keeps the manifest with where it came from beside them; check says whether the copies are still those the sync took.
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -63,7 +63,7 @@ function sync(clone, tag, made) {
   const manifest = JSON.parse(git('show', `${commit}:${manifestIn5e}`).toString('utf8'));
   let work;
   if (!made) {
-    work = mkdtempSync(join(tmpdir(), 'valley-isle-'));
+    work = mkdtempSync(join(realpathSync(tmpdir()), 'valley-isle-'));
     const tree = join(work, 'tree');
     mkdirSync(tree);
     execFileSync('tar', ['-x', '-C', tree], { input: git('archive', commit), maxBuffer: 1 << 30 });
