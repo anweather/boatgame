@@ -162,6 +162,7 @@ public static class CityLayouts
         CityMajors.Apart(w);
         plan.unforked += CityPlaces.Unfork(w, (from, to) => Spur(w, from, to));
         CitySquares.Reserve(w);
+        TownCore.Rows(w);
         Houses(w);
         Rank(w);
         Shops(w);
@@ -2536,6 +2537,15 @@ public static class CityLayouts
 
     static int Fronting(CityWork w, int tries = 1)
     {
+        var blocked = w.blocked;
+        w.blocked = null;
+        int lanes = Footpaths(w, tries);
+        w.blocked = blocked;
+        return lanes;
+    }
+
+    static int Footpaths(CityWork w, int tries)
+    {
         var plan = w.plan;
         int lanes = 0;
         var drop = new List<CityPlot>();
@@ -2580,7 +2590,7 @@ public static class CityLayouts
             w.Unplace(p);
             bool walled = plan.wall != null && plan.wall.Stands;
             bool inside = !walled || plan.wall.Inside(p.at) || CityWalls.Crowds(plan.wall, p);
-            bool Fit(CityPlot q, bool within) => Fronts(plan, q) && !off(q) && (!walled || !CityWalls.Crowds(plan.wall, q) && plan.wall.Inside(q.at) == within);
+            bool Fit(CityPlot q, bool within) => Fronts(plan, q) && !off(q) && !CityYard.OverWater(w.shape, plan, q) && (!walled || !CityWalls.Crowds(plan.wall, q) && plan.wall.Inside(q.at) == within);
             var put = NearAStreet(w, p, q => Fit(q, inside && !(walled && plan.wall.outside.Contains(p))));
             if (put == null && walled)
             {

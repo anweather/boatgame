@@ -319,6 +319,7 @@ public sealed class CityWork
     public readonly Dictionary<CityArea, List<Vector2>> rims = new();
     public CityArea harbour;
     public readonly HashSet<CityStreet> joining = new();
+    public readonly List<CityStreet> coreLanes = new();
 
     public CityPlanRules Rules => theme.Rules;
 
