@@ -13,7 +13,7 @@ const seconds = flag('--seconds', 40);
 const astern = flag('--astern', 0);
 const r = async (code) => editor.text(await editor.evaluate(code));
 
-const canoe = `var inv = System.Globalization.CultureInfo.InvariantCulture; var canoe = CanoeYard.Instance.LaunchNow(); var body = canoe.Body; var sea = SeaInScene.Handed.InScene; var s = Sailor.Mine;`;
+const canoe = `var inv = System.Globalization.CultureInfo.InvariantCulture; var canoe = (Boat)CanoeYard.Instance.LaunchNow(); var body = canoe.Body; var sea = SeaInScene.Handed.InScene; var s = Sailor.Mine;`;
 const meter = `${canoe}
 var acc = new double[8]; acc[7] = -1; float begun = GameClock.Time; System.AppDomain.CurrentDomain.SetData("roll.acc", acc);
 var old = (UnityEngine.Events.UnityAction)System.AppDomain.CurrentDomain.GetData("roll.hook"); if (old != null) UnityEngine.Application.onBeforeRender -= old;

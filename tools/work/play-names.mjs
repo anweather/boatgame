@@ -1,15 +1,15 @@
 #!/usr/bin/env node
-// The play measures' names (T149): every game type the C# that tools/measure/play runs in the Editor names, and every member it names through a game type's name (Boat.Gear, or h.Boat.Gear through a property named for its type), is declared in the game's code; prints each that is not, or "play names: all there".
+// The measures' names (T149, T150): every game type the C# that tools/measure runs in the Editor names, and every member it names through a game type's name (Boat.Gear, or h.Boat.Gear through a property named for its type), is declared in the game's code; prints each that is not, or "measure names: all there".
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const gameRoot = path.join(root, 'unity/Assets');
-const playRoot = path.join(root, 'tools/measure/play');
+const measureRoot = path.join(root, 'tools/measure');
 
 const outside = new Set([
-  'UnityEngine', 'UnityEditor', 'System', 'Unity', 'TMPro', 'NUnit', 'Mathf', 'Vector2', 'Vector3', 'Vector4', 'Quaternion', 'Color', 'Time',
+  'UnityEngine', 'UnityEditor', 'UnityEditorInternal', 'System', 'Unity', 'TMPro', 'NUnit', 'Mathf', 'Vector2', 'Vector3', 'Vector4', 'Quaternion', 'Color', 'Time',
   'Debug', 'Object', 'GameObject', 'Transform', 'Camera', 'Physics', 'Application', 'Screen', 'Math', 'String', 'Array', 'Enumerable', 'Linq',
   'List', 'Dictionary', 'HashSet', 'StringBuilder', 'Func', 'Action', 'Convert', 'Environment', 'Path', 'File', 'Directory', 'DateTime',
   'TimeSpan', 'Stopwatch', 'CultureInfo', 'Type', 'GC', 'Random', 'Rigidbody', 'Collider', 'Renderer', 'Material', 'Shader', 'Texture2D',
@@ -42,11 +42,20 @@ const csFiles = (dir) => readdirSync(dir, { withFileTypes: true, recursive: true
 
 const stripComments = (code) => code.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:"])\/\/.*$/gm, '$1');
 
+const notTypes = new Set(['return', 'new', 'else', 'case', 'throw', 'await', 'yield', 'goto', 'in', 'out', 'ref', 'is', 'as', 'using', 'var']);
+
 export function gameTypes(texts) {
   const types = new Map();
   const nested = new Set();
+  const typed = new Map();
   for (const text of texts) {
     const code = stripComments(text);
+    for (const m of code.matchAll(/\b([A-Za-z_][\w.]*(?:<[^;{}()]*?>)?(?:\[\])?\??)\s+([A-Z]\w*)\s*(?:\{|=>|;|=(?!=))/g)) {
+      if (notTypes.has(m[1])) continue;
+      const seen = typed.get(m[2]) ?? new Set();
+      seen.add(m[1].replace(/<.*$/, '').split('.').pop());
+      typed.set(m[2], seen);
+    }
     for (const m of code.matchAll(/^([ \t]*)(?:[\w ]*?\b)?(?:class|struct|enum|interface|record)\s+(\w+)(?:\s*<[^>{]*>)?(?:\s*\([^)]*\))?(?:\s*:\s*([\w<>.,\s]+?))?\s*(?:where\b|\{|;|$)/gm)) {
       if (m[1]) { nested.add(m[2]); continue; }
       const t = types.get(m[2]) ?? { texts: [], bases: new Set() };
@@ -60,7 +69,12 @@ export function gameTypes(texts) {
     t.names = new Set();
     for (const text of t.texts) for (const m of text.matchAll(/(?<![.\w])([A-Za-z_]\w*)/g)) t.names.add(m[1]);
   }
-  return { types, nested };
+  return { types, nested, typed };
+}
+
+export function namedForItsType({ typed }, name) {
+  const seen = typed?.get(name);
+  return !seen || seen.has(name);
 }
 
 export function declares({ types }, type, member, seen = new Set()) {
@@ -85,6 +99,8 @@ export function strings(text) {
   return out;
 }
 
+const python = /^\s*(?:from\s+\S+\s+)?import\s+\w/m;
+
 export const locals = (csharp) => new Set([...csharp.matchAll(/\bvar\s+(?:\(([^)]*)\)|(\w+))/g)]
   .flatMap((m) => (m[1] ?? m[2]).split(',').map((n) => n.trim().split(/\s+/).pop())));
 
@@ -97,6 +113,8 @@ export function unknownNames(file, csharp, game, own = locals(csharp)) {
     if (!known(name)) found.add(`${file}: the type ${name}`);
   }
   for (const m of code.matchAll(/(?<![\w])([A-Z]\w*)\s*\.\s*([A-Za-z_]\w*)/g)) {
+    const throughAProperty = /\.\s*$/.test(code.slice(0, m.index));
+    if (throughAProperty && !namedForItsType(game, m[1])) continue;
     if (game.types.has(m[1]) && !own.has(m[1]) && !game.nested.has(m[1]) && !declares(game, m[1], m[2])) found.add(`${file}: ${m[1]}.${m[2]}`);
   }
   return [...found];
@@ -105,11 +123,13 @@ export function unknownNames(file, csharp, game, own = locals(csharp)) {
 export function missingHere() {
   const game = gameTypes(csFiles(gameRoot).map((f) => readFileSync(f, 'utf8')));
   const out = [];
-  for (const name of readdirSync(playRoot).sort()) {
-    const text = readFileSync(path.join(playRoot, name), 'utf8');
-    const file = `tools/measure/play/${name}`;
+  const names = readdirSync(measureRoot, { recursive: true }).map((n) => n.split(path.sep).join('/')).sort();
+  for (const name of names) {
+    if (!name.endsWith('.mjs') && !name.endsWith('.cs')) continue;
+    const text = readFileSync(path.join(measureRoot, name), 'utf8');
+    const file = `tools/measure/${name}`;
     if (name.endsWith('.mjs')) {
-      const csharp = strings(text);
+      const csharp = strings(text.replace(/^\s*\/\/.*$/gm, '')).filter((c) => !python.test(c));
       const own = locals(csharp.join('\n'));
       for (const s of csharp) out.push(...unknownNames(file, s, game, own));
     }
@@ -121,6 +141,6 @@ export function missingHere() {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const gone = missingHere();
   for (const g of gone) console.log(g);
-  console.log(gone.length ? `play names: ${gone.length} not there` : 'play names: all there');
+  console.log(gone.length ? `measure names: ${gone.length} not there` : 'measure names: all there');
   process.exit(gone.length ? 1 : 0);
 }

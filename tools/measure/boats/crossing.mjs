@@ -26,7 +26,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const pre = `var s = Sailor.Mine; var c = Castaway.Instance; var p = Probe.Instance; var inv = System.Globalization.CultureInfo.InvariantCulture; var up = UnityEngine.Vector3.up; var sea = SeaInScene.Handed.InScene; var seed = Village.Instance.seed;
 Boat TheRaft() { foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.IsTheRaft && !b.Stowed) return b; return null; }
-Boat Raft() => ${canoe ? 'CanoeYard.Instance.LaunchNow()' : 'TheRaft()'};`;
+Boat Raft() => ${canoe ? '(Boat)CanoeYard.Instance.LaunchNow()' : 'TheRaft()'};`;
 const ev = async (code) => editor.text(await editor.evaluate(`${pre} ${code}`));
 
 let ok = true;
