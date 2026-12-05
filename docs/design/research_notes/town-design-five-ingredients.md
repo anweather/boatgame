@@ -21,6 +21,14 @@ it into tasks, and each city's `plan.md` and `architecture.md` are where it land
 5. **Landmark.** Something that stands out and orients: a tower, a statue, a building seen from afar, anything
    memorable. It can be a destination, or only a way to know where you are.
 
+## The post's drawing
+
+The post's map (by Jesús Machina) shows all five in one town: a wall round the outside and a river through it as
+edges; main streets crossing it with lanes off them as paths; three or four districts, each with its own block
+shapes and sizes; nodes where the main streets cross; and two landmarks, a tall building in the middle and a church
+on the river's island. A small key map beside it shows the same town as colour patches: districts, roads, nodes and
+landmarks. That key map is the shape of the "five" section each city's plan should carry.
+
 ## What we have, and the gaps
 
 What the cities already hold, from the compendium (`docs/design/cities/`). The gaps are first reads, to be checked on

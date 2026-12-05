@@ -101,9 +101,23 @@ shape). Mend the recipe here until its shape reads as the guide's lines; then Un
 game's light, the kind in its city. The drawing is `core/Islands/KitRaster.cs`, the tool `KindPicture.cs`, the tests
 `core/Tests.Islandmaker/KindPictureTests.cs`.
 
+## A city's five come first (C120, the user, 2026-12-05)
+
+A city is read, remembered and found the way round by five ingredients: its **paths** in order, its **edges**, its
+**districts** and what sets each apart, its **nodes** and its **landmarks** (`docs/design/research_notes/town-design-five-ingredients.md`;
+the compendium's README, "A city's five"). Its `plan.md`'s "The five" names each, pointing to its task or ruling, its
+gaps written as gaps. **A city missing one is not done**, however good its kinds.
+
+- **Read the five before a kind**, and say which of them the kind serves: a house that lines the main street or a lane
+  (a path's rank is read by what lines it), a bank, gate or tower (an edge), a quarter's own house (a district), a
+  square's or market's piece (a node), the great building or a tall work (a landmark). A kind that weakens one (a house
+  that hides the great building from the market, a lane front that looks like the main street's) is said, not hidden.
+- **A city's plan with a line "not yet" is filled before its city is called done**, from what it holds; a gap found
+  on the way goes in the line's gaps and the report's "Found on the way", never invented to close it.
+
 ## Each kind
 
-1. **Read its lines in the guide.** `architecture.md` for a building type (its row in the table and any paragraph on
+1. **Read its lines in the guide.** The plan's "The five" first (above), then `architecture.md` for a building type (its row in the table and any paragraph on
    it), `furniture.md` for a piece or the street's things, `materials.md` for what each part is made of and its colour.
    Copy the lines that describe the kind: they are the checklist, one line each, read back at step 5.
 2. **Find its recipe.** The kit city's types and furniture are in

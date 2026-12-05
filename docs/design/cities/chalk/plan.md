@@ -17,6 +17,77 @@ out to the city's edge. Every plot is 9 m wide and 26 m deep (`PlotFront`, `Plot
 back lane runs behind each row of plots. Round the whole, the bank, with gates where the roads go out. Where the city is
 short of houses, its plots narrow to 8 m (`chalk.leastFront`) and a second row stands on the back lanes (below).
 
+## The five (C120)
+
+How a player reads, remembers and finds the way round the chalk city: the five ingredients
+(`docs/design/research_notes/town-design-five-ingredients.md`; the user, 2026-12-05, `docs/work/RULINGS.md`, "Towns by
+the five ingredients"). Filled from what the city holds today, each line pointing to its task or ruling; what is
+missing is written as a gap. **A city missing one is not done:** chalk is not done until its gaps below are closed or
+ruled away, and every line is read on eye-height stills (C121).
+
+- **Paths, in order:**
+  1. *The main street*, from the landing up through the harbour square and the market to the wool hall: a major road,
+     8 m, at most 1 in 12, the one street cut into the ground (C94's widths; the layout rule above); it ends on each
+     square's edge and never crosses one (C115). The walk from the quay to the wool hall stays about 600 m (C106,
+     "Decisions made").
+  2. *The cross street* along the hill at the market, and the major roads' spurs to a works and out through the gates:
+     8 m, each joining two places the city needs joined (C97).
+  3. *Side streets*, minor, 6 m, at most 1 in 8, every 90 m off the majors and laid to fit the houses (C32, C94); each
+     named on a corner sign (C35, C37).
+  4. *Lanes*: back lanes behind every row and cross lanes between the streets, 2.4 m, at most 1 in 5, narrow
+     corridors between the squares (C112, C114), named in speech, never signed (C37). In the town core, parallel lanes
+     about 35 m apart, row, yard, yard, row, laid before the houses (C118; ruled, not built).
+  5. *Stairs*: where a way is steeper than its rank allows, and up the 10 m terraces' banks (C100, C107); a square's
+     other terrace reaches it by a stair (C119; ruled, not built).
+  - What sets the ranks apart today is width, grade and signs; every home's front within 2 m of its street's edge
+    (C114), and in the core houses wall to wall along the lane (C118, not built).
+- **Edges:**
+  - *The bank and ditch* round the land side, with a gate where each road leaves (C52), carried down to the water and
+    ending in a coastal tower (C55) or, at an inner end, a turret (C58). Laid in the plan; its kit pieces (a turf bank
+    with a hawthorn hedge, flint gate piers, the tower and turret) are designed and not built (C106, "Decisions made").
+  - *The shore*: the quay, the waterfront's works on the water and the streets raised clear of the waves (C41).
+  - *The terraces' banks*: Tonos stands on 10 m terraces, their banks cliffs the plan crosses by stairs (C107); no
+    square lies across one (C119).
+- **Districts, and what sets each apart:** the theme's quarters, named and never signed, people say them (Rik's names:
+  Tavar Market, Poriduth Quay, Salirik Rows, Lomunos Hill, Sudur Yards, Towan Fields; "Zoning and its reasons"
+  below). Zoned by the wind: the Hill high, dry and upwind, its flint houses two floors (C114); the Rows low and
+  downwind, lean-to cottages of one floor; the Yards downwind on the shore (tannery, tar sheds, the slip); the Market a
+  ring of workshops and shops round its square (C114); the Quay the fish landing, warehouses and inn; the Fields
+  gardens and orchards inside the bank. The core in terraced rows, detached houses only on the outskirts (C118, not
+  built).
+- **Nodes:**
+  - *The market square*, where the main street and the cross street meet: the greatest square (its radius 30 m), a
+    sarsen at its middle, its sarsen well-head 12 m off, the hurdle fold on market days, every plot on its edge a workshop or shop
+    (C42, C112, C114, C117).
+  - *The sarsen squares*, where three or more streets meet, each named for its stone ("Towa Stone"), its radius at most
+    24 m, on one terrace, ringed by workshops (C112, C114); overlapping ones merge into one (C119, not built).
+  - *The harbour square* the quay opens straight into (C119, not built; Fapath Stone at Tonos's landing, C115).
+  - *The gates' yards* and *the wool hall's yard*, where main roads meet at the bank and the great building (C97).
+- **Landmarks:**
+  - *The wool hall*, the great building: 15.6 m high on the best ground in sight of the sea, the white horse over its
+    door; from it a visitor looks down the whole street to the harbour (`architecture.md`).
+  - *The shipyard's sheer legs*, 15 m, the tallest thing on the shore (`architecture.md`).
+  - *The windmill*, a 9.3 m post mill on the summit, where the wind is (the guide's silhouette: "windmills on the
+    skyline").
+  - *The coastal towers* at the bank's ends (C55; proposed, no recipe yet).
+  - *The white horse* cut in the turf, about 100 m long, on the hill facing the sea (C106, "Decisions made"; not
+    built).
+  - *The sarsen stones* at each square's middle, small landmarks a player meets street by street (C112; drawn magenta
+    until chalk's round draws them, C109).
+- **Gaps:**
+  - *Paths:* the ranks differ by width only; what each is paved with is unruled (C106's question 3), so at eye height
+    a main street may not read apart from a side street. Unproved on stills (C121).
+  - *Edges:* none inside the city, between quarters or between the working shore and the houses; whether a terrace
+    bank reads as an edge is unproved (C121). The bank, gates, towers and turrets are not drawn yet.
+  - *Districts:* the quarters are named but nothing says each must differ in house size, density, street shape or
+    sound; the Market, Quay and Fields are set apart by what stands there, the Hill and the Rows only by the house's
+    floors and kind. Districts need room (I28, later). Unproved on stills (C121).
+  - *Nodes:* the stills showed weak squares (C118, C119 in hand); nothing makes a node the best lit spot near it (the
+    cresset lamp posts run along the major roads only, C106, not built).
+  - *Landmarks:* nothing keeps a view from the market, the gates or the quay to the wool hall clear of tall houses
+    (C122, later); no second landmark is chosen for the far side of the city (the windmill could be it, if it stands
+    there); the white horse and the towers are not built.
+
 ## Major roads, minor streets and lanes
 
 | Rank | Here | Width | Steepest (the rule) | Tonos, seed 6 (C107) | Rik, seed 1, at 12, 8 and 4 m (before C67) |

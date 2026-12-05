@@ -80,13 +80,31 @@ places of commerce or markets ... think about why the roads are doing what they'
   places; never to a road's nearest point only because it is nearest (the user, seeing C97's pictures: "fix the
   cause"). So no two main roads fork under about 60 degrees and no place need be over 30 m round.
 
+## A city's five (C120)
+
+The user (2026-12-05, `docs/work/RULINGS.md`, "Towns by the five ingredients"): every city is designed by how a player
+reads, remembers and finds the way round it, by five ingredients (`docs/design/research_notes/town-design-five-ingredients.md`):
+
+- **Paths**, in order: the main street first, then the other major roads, the minor streets, the lanes and stairs, each
+  rank plain at a glance;
+- **Edges**: the lines that end one area and start another (a bank or wall, the shore, a change of level), inside the
+  city too;
+- **Districts**, and what sets each apart: a player dropped anywhere knows which quarter this is;
+- **Nodes**: where paths meet and the player chooses (the market, the squares, the gates' yards);
+- **Landmarks**: what stands out and orients, the great building first.
+
+Each city's `plan.md` names its five in a section of that name ("The five"), each line pointing to the task or ruling
+that lays it and its gaps written as gaps, never invented. **A city missing one is not done.** The proof is the
+player's, not the plan's: eye-height stills from street spots show which district this is, a landmark to steer by and
+which way the main street lies (C121). Chalk's is the first filled; the other cities' lines say "not yet".
+
 ## How to add a new city
 
 1. **Copy `_template/`** to a folder named by the new city's short id (one lowercase word), and give it its name in
    words at the top of its `README.md`.
 2. **Fill each file**, top to bottom, in this order: `region.md` (the ground first: a city comes from its island),
-   `materials.md`, `architecture.md`, `plan.md`, `furniture.md`, `people.md`, `days.md`, `goods.md`, `voice.md` and
-   `voice.json`, `open-questions.md`, and last its `README.md`. Make it unlike the nine: its own ground, shape,
+   `materials.md`, `architecture.md`, `plan.md` (its five whole: "A city's five" above), `furniture.md`, `people.md`,
+   `days.md`, `goods.md`, `voice.md` and `voice.json`, `open-questions.md`, and last its `README.md`. Make it unlike the nine: its own ground, shape,
    trade, furniture and voice, and one thing done only there. Add its line to the table above.
 3. **Have the owner read it.** The compendium is the owner's word once agreed.
 4. **Then the code follows it:**
