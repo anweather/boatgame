@@ -762,6 +762,18 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   street. `CityPlanTests`' "a major road at the quay" accepts a square at the quay that a major road reaches. Tonos:
   Kerul Street in two pieces between the squares, 21 squares (Fapath Stone at the landing), 239 households in 219 homes;
   bone byte for byte. Pictures `docs/design/studies/chalk-city/` (C115).
+- **The town core, measured as corridors (C118, the user after C114's stills: in the core houses join wall to wall along
+  the lane; chalk's, by its plan rules):** `CityPlanRules.rowCore` (chalk's 10 m, every other kind 0) names a city's
+  **town core**, the ground within it of the market's or a square's edge (`CityRows.Core`), and its core streets, its own
+  minor streets and lanes with a point there (`CoreStreets`). `CityRows.Fronted(plan, street, reach)` walks a street's two
+  sides within the core a metre at a time (`Every`): a metre is measured unless another street, the market or a square
+  meets it (`Met`, within the building line and `Clear`), and fronted where a building's footprint (`BuildingWidth` by
+  `BuildingDepth` at `Building`) stands within the building line of its edge; it gives the share fronted and the widest
+  gap, against a lane's mouth (`Mouth`: the lane's width and the building line either side, 6.4 m). Tool `rows
+  [seed:which ...] [--core m] [--all]` (core/Islands). Tonos: 6% of 1,146 m of its core lanes' sides fronted (7% of
+  2,961 m within 20 m); rows laid first in `Houses` reached 14% at most (the study's four tries): the core's lanes run 10
+  to 20 m apart. Its plan is unchanged; laying the core for rows is the user's question (C118's). Tests `CityRowsTests`
+  (a made lane). Study `docs/design/studies/chalk-city/` (C118).
 - **Streets level across, set into the hill (C85, the user at Mawas: "the roads don't lay out sideways on the hills ...
   the road should run on flat ground when they're running horizontally"; "the hills kinda cut through the grass"):**
   `StreetBeds.Lay`, last in `CityLayouts.Lay` (taken off first by `StreetBeds.Undo`, which gives the heights and steps

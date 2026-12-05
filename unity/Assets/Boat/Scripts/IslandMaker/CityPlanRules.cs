@@ -1,15 +1,15 @@
-// A great city's plan rules, the plan's own data by its shape (C104; the study docs/design/studies/city-kind/, round 3): for each CityLayout, its streets' half widths by rank (8, 6 and 3 m for every shape, C94), its places (a well made a shrine, a yard inside each gate, a fire by the inn's door), its wall (a WallStyle, or none), the terrace it cuts its ground in, the roles it lays from its city's kit, and (C112, chalk's) its lanes' half width, the squares it opens where squareArms or more arms of streets of squareRank or above meet (squareArm metres of radius an arm, CitySquares), and the floors of a house whose plot holds it whole (tallFloors); and (C114, chalk's) a tall house only on a plot at least tallDepth deep and, with tallMiddleOnly, of middle standing (the high quarter's and the poor's stay low), the homes on a square's edge made the kit's workshops (edgeTrades) with the homes lost made up by up to mostHouseholds households a home, every home's front within buildingLine of a street's or a square's edge and its floor within doorStep of the street at its door, and a square no wider than keeps its ground within squareRise and levelled at one height, stepped squareStep a step where its ground stands farther off; a town laid after a city takes its widths and terrace but none of its places or wall (ForTown), as before; a kit's Must and the plan's lays are held to each other by CityKindsTests. Held by its own catalog, which the island cache keeps by place (KeptGraph.Catalogs), so a plan's rules are never copied.
+// A great city's plan rules, the plan's own data by its shape (C104; the study docs/design/studies/city-kind/, round 3): for each CityLayout, its streets' half widths by rank (8, 6 and 3 m for every shape, C94), its places (a well made a shrine, a yard inside each gate, a fire by the inn's door), its wall (a WallStyle, or none), the terrace it cuts its ground in, the roles it lays from its city's kit, and (C112, chalk's) its lanes' half width, the squares it opens where squareArms or more arms of streets of squareRank or above meet (squareArm metres of radius an arm, CitySquares), and the floors of a house whose plot holds it whole (tallFloors); and (C114, chalk's) a tall house only on a plot at least tallDepth deep and, with tallMiddleOnly, of middle standing (the high quarter's and the poor's stay low), the homes on a square's edge made the kit's workshops (edgeTrades) with the homes lost made up by up to mostHouseholds households a home, every home's front within buildingLine of a street's or a square's edge and its floor within doorStep of the street at its door, and a square no wider than keeps its ground within squareRise and levelled at one height, stepped squareStep a step where its ground stands farther off; and (C118, chalk's) its town core, the ground within rowCore of the market's or a square's edge, whose lanes CityRows measures as corridors; a town laid after a city takes its widths and terrace but none of its places or wall (ForTown), as before; a kit's Must and the plan's lays are held to each other by CityKindsTests. Held by its own catalog, which the island cache keeps by place (KeptGraph.Catalogs), so a plan's rules are never copied.
 public sealed class CityPlanRules
 {
     public readonly CityLayout layout;
-    public readonly float majorHalf, minorHalf, laneHalf, terrace, squareArm, tallDepth, buildingLine, doorStep, squareRise, squareStep;
+    public readonly float majorHalf, minorHalf, laneHalf, terrace, squareArm, tallDepth, buildingLine, doorStep, squareRise, squareStep, rowCore;
     public readonly bool wellShrine, gateYards, innFire, edgeTrades, tallMiddleOnly;
     public readonly int squareArms, tallFloors, mostHouseholds;
     public readonly RoadRank squareRank;
     public readonly WallStyle wall;
     public readonly BuildingRole[] lays;
 
-    public CityPlanRules(CityLayout layout, float terrace = 0f, bool wellShrine = false, bool gateYards = false, bool innFire = false, WallStyle wall = null, float laneHalf = 1.5f, int squareArms = 0, RoadRank squareRank = RoadRank.Minor, float squareArm = 0f, int tallFloors = 0, float tallDepth = 0f, bool tallMiddleOnly = false, bool edgeTrades = false, int mostHouseholds = 1, float buildingLine = 0f, float doorStep = 0f, float squareRise = 0f, float squareStep = 0f)
+    public CityPlanRules(CityLayout layout, float terrace = 0f, bool wellShrine = false, bool gateYards = false, bool innFire = false, WallStyle wall = null, float laneHalf = 1.5f, int squareArms = 0, RoadRank squareRank = RoadRank.Minor, float squareArm = 0f, int tallFloors = 0, float tallDepth = 0f, bool tallMiddleOnly = false, bool edgeTrades = false, int mostHouseholds = 1, float buildingLine = 0f, float doorStep = 0f, float squareRise = 0f, float squareStep = 0f, float rowCore = 0f)
     {
         this.layout = layout;
         majorHalf = 4f;
@@ -27,6 +27,7 @@ public sealed class CityPlanRules
         this.doorStep = doorStep;
         this.squareRise = squareRise;
         this.squareStep = squareStep;
+        this.rowCore = rowCore;
         this.terrace = terrace;
         this.wellShrine = wellShrine;
         this.gateYards = gateYards;
@@ -39,7 +40,7 @@ public sealed class CityPlanRules
 
     public static readonly CityPlanRules[] All =
     {
-        new CityPlanRules(CityLayout.StreetAndPlots, terrace: 10f, innFire: true, wall: CityWalls.Chalk, laneHalf: Chalk.LaneHalf, squareArms: Chalk.SquareArms, squareRank: RoadRank.Minor, squareArm: Chalk.SquareArm, tallFloors: Chalk.TallFloors, tallDepth: Chalk.TallDepth, tallMiddleOnly: true, edgeTrades: true, mostHouseholds: Chalk.MostHouseholds, buildingLine: Chalk.BuildingLine, doorStep: Chalk.DoorStep, squareRise: Chalk.SquareRise, squareStep: Chalk.SquareStep),
+        new CityPlanRules(CityLayout.StreetAndPlots, terrace: 10f, innFire: true, wall: CityWalls.Chalk, laneHalf: Chalk.LaneHalf, squareArms: Chalk.SquareArms, squareRank: RoadRank.Minor, squareArm: Chalk.SquareArm, tallFloors: Chalk.TallFloors, tallDepth: Chalk.TallDepth, tallMiddleOnly: true, edgeTrades: true, mostHouseholds: Chalk.MostHouseholds, buildingLine: Chalk.BuildingLine, doorStep: Chalk.DoorStep, squareRise: Chalk.SquareRise, squareStep: Chalk.SquareStep, rowCore: Chalk.RowCore),
         new CityPlanRules(CityLayout.ContourTerraces, terrace: 4.5f),
         new CityPlanRules(CityLayout.DikesAndPans),
         new CityPlanRules(CityLayout.SpineAndRibs, terrace: 3f, wellShrine: true, gateYards: true, wall: CityWalls.Bone),
@@ -60,7 +61,7 @@ public sealed class CityPlanRules
 
     static class Chalk
     {
-        public const float LaneHalf = 1.2f, SquareArm = 3f, TallDepth = 16f, BuildingLine = 2f, DoorStep = 0.5f, SquareRise = 2f, SquareStep = 0.5f;
+        public const float LaneHalf = 1.2f, SquareArm = 3f, TallDepth = 16f, BuildingLine = 2f, DoorStep = 0.5f, SquareRise = 2f, SquareStep = 0.5f, RowCore = 10f;
         public const int SquareArms = 3, TallFloors = 3, MostHouseholds = 2;
     }
 }

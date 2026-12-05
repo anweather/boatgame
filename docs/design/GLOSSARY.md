@@ -323,6 +323,13 @@ and the sailing word follows once in brackets.
   step** (`doorStep`, chalk's 0.5 m) of the street at its door, its ground set down to the street or its floor raised to
   it, so no grass bank stands between the house and its lane.
 
+**Town core** (a city's)
+: The ground within the plan rules' `rowCore` of the market's or a square's edge, in a city whose rules name one (C118,
+  `CityRows`; chalk's 10 m, the user: "in the core, houses join wall to wall along the lane ... detached only on the
+  outskirts"); its **core lanes** are the city's own minor streets and lanes with a point in it, each measured as a
+  corridor: the share of its two sides a building stands at the building line of, and its widest gap against a lane's
+  mouth. The rest of the city is its **outskirts**. Not the **core** (the .NET build).
+
 **Borrowed recipe**
 : A city building type raised from another type's kit recipe of its own city (C32, `BuildingType.kit`). Ended by C36:
   every type of every theme is raised from a recipe of its own name, different in shape from its city's others

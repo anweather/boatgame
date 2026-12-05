@@ -358,6 +358,47 @@ Pictures (as C114's, before from C114's branch, after from this one; 120 m acros
 | `chalk-seed6-c115-before-at76_-30.png` | `chalk-seed6-c115-after-at76_-30.png` | Towa Stone and the landing: the main street cut at its edge, Fapath Stone at the landing |
 | `chalk-seed6-c115-before-at48_-48.png` | `chalk-seed6-c115-after-at48_-48.png` | Pegok Stone, between Towa Stone and the market |
 
+## The town core in terraced rows: measured, not yet built (C118)
+
+The user (2026-12-04, `docs/work/RULINGS.md`, "Chalk's town core is terraced rows"), on C114's stills: the lanes still
+don't read as corridors, a house every 15 m across open grass; in the core houses join wall to wall along the lane, yards
+behind, fronts at the lane; detached houses only on the outskirts.
+
+**What is built:** the measure. Chalk's plan rules name its **town core** (`CityPlanRules.rowCore`, 10 m: the ground within
+10 m of the market's or a square's edge; every other kind names none), and `CityRows.Fronted` measures each core lane's
+two sides as play draws them, a metre at a time: the share of its length a building stands at the building line of
+(where another street, the market or a square meets it left out) and its widest gap, against a lane's mouth (its width
+and the building line either side, 6.4 m). Tool: `dotnet run --project core/Islands -c Release -- rows 6:chalk [--core m]
+[--all]`. Tonos's plan is unchanged (`city 6 chalk` the same but the cost line).
+
+**What Tonos measures (develop at 3a8100a, the plan as C115 left it):**
+
+| Core | Core streets (lanes) | Their sides measured | Fronted | Over 80% | No gap over a lane's mouth |
+|---|---|---|---|---|---|
+| 10 m | 91 (54) | 1,146 m | 6% | 14 | 43 |
+| 20 m | 134 (97) | 2,961 m | 7% | 9 | 47 |
+
+**Why rows did not get there (four tries, none kept):** a row was laid first in `CityLayouts.Houses`, before every other
+house, on both sides of each core street: plots of the flint house's 7 m every 8 m, the building drawn across the 1 m gap
+so neighbours share their side walls, the front at the lane's line, 26 m deep and shallower where that would not fit.
+
+| Try | Row houses laid, left at the end | Core | Fronted |
+|---|---|---|---|
+| plots 26, 16 or 13 m deep | 88, 62 | 20 m | 12% of 2,912 m |
+| set back 0.4 m more where the first would not fit | 101, 77 | 20 m | 14% of 2,854 m |
+| also on main streets, 8 m deep, a second pass after the infill | 90, 74 | 10 m | 13% of 1,194 m |
+| a yard of at least 4 m behind (16 m deep) | 50, 36 | 10 m | 8% of 1,120 m |
+
+Of the first try's plots that would not go down, 7,324 tries met a street's ground, 1,981 another plot, 1,749 ground kept
+for a square, and 1,864 a terrace's bank. Tonos's core lanes run 10 to 20 m apart and cross every few metres (the
+plan's cross lanes, joins and back lanes, laid before the houses for the walk between doors), so a row with a yard behind
+has no room; and the core within 20 m holds 2,961 m of lane sides for 219 homes (80% of it is 2,369 m, about 296 houses
+at 8 m each, more than the city has). Filling the core needs its streets laid for rows: question 1 below.
+
+Pictures (`above 6:chalk --png docs/design/studies/chalk-city c118 --at 0,0 --at -11,90`, the plan unchanged, so one
+set): `chalk-seed6-c118-at0_0.png` (the market and the lanes round it) and `chalk-seed6-c118-at-11_90.png` (Famegol
+Stone and its lanes).
+
 ## Decisions made
 
 - **Tonos is the working chalk city**, as Mawas was bone's. The game's world stays as it is (question 1).
@@ -382,6 +423,15 @@ Pictures (as C114's, before from C114's branch, after from this one; 120 m acros
 - **Each round updates chalk's guide in the same commit.**
 
 ## Questions for the user
+
+**C118's**:
+
+1. **Lay chalk's core as blocks for rows?** The core's lanes are too many and too close for houses to line them (above).
+   *Recommended:* a task that lays the core's streets for rows before its houses: parallel lanes about two plot depths
+   apart (about 35 m: a row, its yards, the next row's yards and its row), the cross lanes, joins and back lanes kept out
+   of the blocks, the squares where they meet; then the rows on both sides, judged by `rows 6:chalk` (each core lane over
+   80%, no gap over a lane's mouth). The other choice: take out the core lanes no house fronts where the network keeps
+   one piece and the walks stay short, leaving yards and gardens in their place.
 
 **C112's** (the numbering below is C106's):
 
