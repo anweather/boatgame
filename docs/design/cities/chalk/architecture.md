@@ -57,7 +57,7 @@ The kit's recipes (`ChalkKit.City`, the plot in metres):
 |---|---|---|---|
 | flint house | 7 x 12 | 6.9 x 11.6, 9.1 high | two floors of flint on a sarsen plinth, chalk corners, steep straw thatch with its gable to the street |
 | lean-to cottage | 5 x 7 | 5.0 x 6.8, 4.7 high | one low room of flint with its thatch's eaves to the street and no chimney, a hurdle lean-to at its back for the fuel and the pig |
-| wool hall | 14 x 40 | 13.9 x 39.8, 15.6 high | a long flint hall with chalk bands and a louvre on its thatch, the market's covered half |
+| wool hall | 14 x 40 | 13.9 x 39.8, 18.2 to 21.4 high by its thatch's age | a long flint hall with chalk bands all round and a louvre on its thatch, the white horse over its door, the market's covered half |
 | market house | 12 x 8 | 11.9 x 7.9, 7.2 high | an open oak frame on sarsen pads under a hipped thatch, stalls beneath (the market's; no type of the plan) |
 | shipyard slip | 16 x 40 | 15.6 x 39.7, 15.1 high | the yard that holds the ship: a chalk slip with oak ground ways, keel blocks and bilge shores, an open thatched oak frame over her, baulks and plank by the street, ash sheer legs over the harbour |
 | tithe barn | 10 x 30 | 9.9 x 29.8, 8.9 high | oak aisles under a thatch that comes down nearly to the ground; the grain store |

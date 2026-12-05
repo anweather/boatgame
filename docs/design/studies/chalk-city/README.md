@@ -432,6 +432,33 @@ study's opening said four. Satak Street rides up to 7 m over the ground beneath 
 8. **A second landmark on the far side:** a tall thing (the windmill by the gate, a beacon or a great tree) seen from
    the poor quarter and the gate, so a player on the town's edge has something to steer by.
 
+## The wool hall at its full height, 2026-12-05 (C124)
+
+The wool hall is now drawn from its recipe in Tonos (`CityBlocks.FromRecipe`), not as the plan's 3 m block. Its recipe
+was held to the guide (`docs/design/cities/chalk/architecture.md`): a chalk band every 1.6 m up on all four walls (only
+the back had them), the white horse over its door (chalk on an oak board), tall windows down both sides, its thatch as
+steep as the guide's roof line (0.75 + 0.08 x the roof's age of its width; 0.6 before) and a broader oak louvre. It stands
+18.2 to 21.4 m by the roof's age (15.6 before); Tonos's is 18.8 m (its parts from 41.4 to 60.2 m up, on ground at 42 m).
+The four variations, from the core: `chalk-c124-wool-hall.png`.
+
+**From C121's 8 spots,** the same eye (1.6 m over the street) and place, at 10:00 in fair weather. The roof was measured,
+not only seen: a second still with the hall's thatch and louvre drawn over in flat cyan, its pixels counted.
+
+| Spot | Looking as C121 did | Turned to face the hall | The hall's top over the eye, how far |
+|---|---|---|---|
+| market-1 | behind (169 degrees off) | hidden by the terrace and its houses | 44.8 m, 131 m |
+| market-2 | behind (164 degrees off) | **shows**: its gold thatch and louvre over the roofs at the head of the stair (1,648 px), `chalk-seed6-c124-market-2-toward.png` | 46.6 m, 201 m |
+| quay-1 | 74 degrees off, out of the frame | **shows** over the houses beside one in front (652 px), `chalk-seed6-c124-quay-1-toward.png` | 49.7 m, 271 m |
+| quay-2 | 57 degrees off, out of the frame | hidden by the slope | 57.1 m, 299 m |
+| gate-1 | **a sliver** of the ridge and louvre between houses (71 px) | the same (78 px) | -6.7 m, 293 m |
+| gate-2 | hidden by a house 17 m off | hidden | 5.2 m, 246 m |
+| poor-1 | 51 degrees off, out of the frame | hidden by the ground | 34.2 m, 178 m |
+| poor-2 | behind (149 degrees off) | hidden by the ground | 39.2 m, 201 m |
+
+So its roof shows from 3 of the 8 spots (market-2 and quay-1 when the player turns to it, gate-1 barely), where C121 found
+it from none. Most of the spots face away from it, and from the rest the terraces' banks and the houses nearest the eye
+hide it: keeping those views open is C122's. Its thatch reads light gold against the blocks' olive roofs.
+
 ## Decisions made
 
 - **Tonos is the working chalk city**, as Mawas was bone's. The game's world stays as it is (question 1).
