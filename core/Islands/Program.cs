@@ -9,6 +9,7 @@ public static class Program
     public static int Main(string[] args)
     {
         string what = args.Length > 0 ? args[0] : "census";
+        if (what == "planexport") return PlanExport.Run(args);
         if (what == "buildings") return BuildingSheet.Run(args);
         if (what == "kind") return KindPicture.Run(args);
         if (what == "rooms") return RoomsTool.Run(args);
