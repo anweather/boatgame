@@ -406,15 +406,21 @@ public static class CityLayouts
     static void StairsOnTheGroundAsLaid(CityWork w)
     {
         var plan = w.plan;
-        foreach (var t in plan.stairs) t.top = new Vector3(t.top.x, t.street.way.points[t.street.way.points.Count - 1].y, t.top.z);
+        foreach (var t in plan.stairs)
+        {
+            var end = t.street.way.points[t.street.way.points.Count - 1];
+            if (t.square != null) t.foot = new Vector3(t.foot.x, end.y, t.foot.z);
+            else t.top = new Vector3(t.top.x, end.y, t.top.z);
+        }
         foreach (var t in TerraceStairFit.Unfit(plan, w.shape.Height))
         {
             plan.stairs.Remove(t);
-            var c = TerraceAlong.Search(plan, t, w.shape.Height, out _);
+            var c = t.square != null ? null : TerraceAlong.Search(plan, t, w.shape.Height, out _);
             if (c != null && CarriedAlong(w, t, c)) plan.stairs.Add(c.stair);
             else plan.cutBack.Add(t);
         }
-        foreach (var t in plan.cutBack) LandingToTheQuay(w, t);
+        foreach (var t in plan.cutBack)
+            if (t.square == null) LandingToTheQuay(w, t);
     }
 
     static bool CarriedAlong(CityWork w, CityStair t, TerraceAlong.Carried c)

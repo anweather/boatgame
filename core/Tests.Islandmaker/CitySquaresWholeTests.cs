@@ -65,6 +65,6 @@ public class CitySquaresWholeTests
         var said = plan.squareStairs;
         Assert.IsNotNull(said);
         foreach (var s in said.held) Assert.IsTrue(plan.stairs.Exists(t => t.street == s), $"{s.name} lost its stair down to the square it reaches");
-        TestContext.Out?.WriteLine($"{plan.name}: {said.whole} of {said.squares} squares levelled whole; {said.streets} streets reach a square from another terrace: {said.stairs} with a stair on the whole squares ({said.carried} carried along their terrace), {said.fromBelow} from a lower terrace, {said.unfit} with no stair that fits; {plan.stairs.Count} stairs kept in the plan, {plan.cutBack.Count} cut back with none");
+        TestContext.Out?.WriteLine($"{plan.name}: {said.whole} of {said.squares} squares levelled whole; {said.streets} streets reach a square from another terrace: {said.stairs} with a stair on the whole squares ({said.carried} carried along their terrace, {said.fromItsEdge} a square's own from its edge down to a lower street's end), {said.fromBelow} from a lower terrace in all, {said.unfit} with no stair that fits, {said.lanesCut} lanes cut back to a stair's head; {plan.stairs.Count} stairs kept in the plan, {plan.cutBack.Count} cut back with none");
     }
 }

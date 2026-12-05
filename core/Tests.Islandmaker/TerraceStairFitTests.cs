@@ -132,7 +132,9 @@ public class TerraceStairFitCityTests
         foreach (var t in plan.stairs.Concat(plan.cutBack))
         {
             var end = t.street.way.points[t.street.way.points.Count - 1];
-            Assert.Less(new Vector2(end.x - t.top.x, end.z - t.top.z).magnitude, 1e-3f, $"{plan.name}'s {t.street.name} ends at its terrace's edge");
+            var head = t.square != null ? t.foot : t.top;
+            Assert.Less(new Vector2(end.x - head.x, end.z - head.z).magnitude, 1e-3f, $"{plan.name}'s {t.street.name} ends at {(t.square != null ? "its square's stair's foot" : "its terrace's edge")}");
+            if (t.square != null) Assert.AreEqual(t.square.radius, (new Vector2(t.top.x, t.top.z) - t.square.at).magnitude, 1e-2f, $"{plan.name}'s {t.street.name}: its square's stair starts on the square's edge");
             Assert.Greater(t.top.y, t.foot.y, t.street.name);
         }
         Assert.IsEmpty(plan.stairs.Intersect(plan.cutBack));

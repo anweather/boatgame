@@ -41,6 +41,7 @@ public sealed class CityStair
     public CityStreet street;
     public Vector3 top, foot;
     public Vector3? carriedFrom;
+    public CityArea square;
 }
 
 public sealed class CityEdge
