@@ -120,7 +120,7 @@ public struct BenchView
     public float valleyFire;
     public float city;
     public bool beside;
-    public string place, arrive;
+    public string place, arrive, cast;
     public ViewWeather weather;
 }
 
@@ -177,6 +177,10 @@ public static class BenchViews
         new() { name = "arrive-wreck",  clock = 2400, hour = 15.5f, arrive = "wreck",  weather = Fair },
         new() { name = "arrive-forest", clock = 2400, hour = 15.5f, arrive = "forest", weather = Fair },
         new() { name = "village-weather", clock = 2400, hour = 15.5f, place = "village-day", ownSky = true, weather = Fair },
+        new() { name = "cast-meteor",   clock = 2400, hour = 15.5f, at = new Vector3(0f, 4f, 0f), yaw = 150f, pitch = 8f, cast = "meteor", weather = Fair },
+        new() { name = "cast-wave",     clock = 2400, hour = 15.5f, at = new Vector3(0f, 4f, 0f), yaw = 150f, pitch = 8f, cast = "wave", weather = Fair },
+        new() { name = "cast-bolt",     clock = 2400, hour = 15.5f, at = new Vector3(0f, 4f, 0f), yaw = 150f, pitch = 8f, cast = "lightning", weather = Fair },
+        new() { name = "cast-berg",     clock = 2400, hour = 15.5f, at = new Vector3(0f, 4f, 0f), yaw = 150f, pitch = 8f, cast = "iceberg", weather = Fair },
         new() { name = "under-way",     clock = 2400, hour = 15.5f, aboard = true, underWay = true, ownSky = true, weather = Fair },
     };
 

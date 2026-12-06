@@ -106,6 +106,7 @@ public sealed class SeaAhead : IWaterSurface, IBreakingWater, System.IDisposable
             breaking = false;
             for (int i = 0; i < n; i++) into[i] = broke[i];
             if (!SeaHeightSources.CanBreak) return;
+            using var cost = Cost.Of("SeaHeightSources.Breaking");
             double world = GameClock.World;
             for (int i = 0; i < n; i++) into[i] = Mathf.Max(into[i], SeaHeightSources.BreakingAt(asked[i], world));
             return;

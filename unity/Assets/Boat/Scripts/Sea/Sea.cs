@@ -149,6 +149,7 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
             for (int i = 0; i < n; i++) into[i] = 0f;
         else BreakersForJobs.Many(Waves, originX, originZ, weather.windStrength, at, n, into);
         if (!SeaHeightSources.CanBreak) return;
+        using var cost = Cost.Of("SeaHeightSources.Breaking");
         double world = GameClock.World;
         for (int i = 0; i < n; i++) into[i] = Mathf.Max(into[i], SeaHeightSources.BreakingAt(at[i], world));
     }

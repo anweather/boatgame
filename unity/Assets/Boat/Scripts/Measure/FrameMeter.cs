@@ -499,7 +499,7 @@ public class FrameMeter : MonoBehaviour
         for (int n = 0; n < views.Count; n++)
         {
             var v = views[n];
-            bool wanted = n >= BenchViews.All.Length || (only != null ? only.Contains("," + v.name + ",") : v.arrive == null && !v.ship && !v.valley);
+            bool wanted = n >= BenchViews.All.Length || (only != null ? only.Contains("," + v.name + ",") : v.arrive == null && !v.ship && !v.valley && v.cast == null);
             if (!wanted) continue;
             benching = v.name;
             Set(v);
@@ -520,6 +520,7 @@ public class FrameMeter : MonoBehaviour
             Begin();
             Cost.Report();
             if (v.arrive != null) yield return Arrive(v);
+            else if (v.cast != null) yield return BenchCast.Run(v, benchFile);
             else yield return GameClock.WaitReal(seconds);
             var t = Stop();
             counted.AppendLine(Counted(v.name));

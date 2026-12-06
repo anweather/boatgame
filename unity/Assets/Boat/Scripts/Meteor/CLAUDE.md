@@ -253,6 +253,9 @@ should resolve it; today that is the host.
 - `dotnet test core/Tests.Chemistry --filter MeteorPlayTests` (with the strike's own `MeteorStrikeTests`);
   `dotnet test core/Tests.Boats --filter MeteorHolesTests` (the ship torn mid-deck and near the rail, the goldens
   of the torn set and the patches' hash).
+- The frame rate of each cast (B378): `node tools/measure/bench.mjs 1920 1080 <out.csv> -bench-views
+  fair-sea,cast-meteor` (`cast-wave`, `cast-bolt`, `cast-berg`) on a build with no Editor open (`../../../../../tools/CLAUDE.md`
+  "Frame rate").
 - `node tools/measure/boats/hull-holes.mjs <folder> --only meteor`: the ship struck mid-deck and near her rail in
   Play mode, what each broke, charred and lit, her leak and her bilge 25 s on, stills from her deck, alongside at 5 m
   and at 30 m, and a contact sheet.

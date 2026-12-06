@@ -150,6 +150,7 @@ public class Icebergs : MonoBehaviour
 
     IcebergBody Raise(MeteorCast cast, bool check)
     {
+        using var cost = Cost.Of("Icebergs.Raise");
         var plan = Iceberg.Of(cast, Rules, Tps);
         if (check)
         {
@@ -258,7 +259,11 @@ public class Icebergs : MonoBehaviour
         shown[berg] = s;
     }
 
-    static void Groan(Vector3 at) => Sounds.Once("Gong", at, 0.7f, GroanPitch, 20f, 1500f);
+    public const string GroanSound = "Gong";
+
+    static void Groan(Vector3 at) => Sounds.Once(GroanSound, at, 0.7f, GroanPitch, 20f, 1500f);
+
+    public static void Ready() => Sounds.Ready(GroanSound);
 
     void Ring(double x, double z, long tick, double height, double radius)
     {

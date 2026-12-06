@@ -159,8 +159,11 @@ public static class SeaSampler
         for (int i = 0; i < n; i++)
         {
             float4 r = result[i];
-            height[i] = level + r.w + pools.Dip(places[i], world) + SeaHeightSources.HeightAt(places[i], world);
-            velocity[i] = new Vector3(r.x, r.y, r.z) + pools.Flow(places[i], world) + SeaHeightSources.FlowAt(places[i], world);
+            height[i] = level + r.w + pools.Dip(places[i], world);
+            velocity[i] = new Vector3(r.x, r.y, r.z) + pools.Flow(places[i], world);
         }
+        if (SeaHeightSources.Count == 0) return;
+        using var cost = Cost.Of("SeaHeightSources.Sampled");
+        SeaHeightSources.AddTo(places, n, world, height, velocity);
     }
 }

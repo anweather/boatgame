@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Water added to the sea for a while by something that is not a wave of the wave set (D41's ring wave, X23's rogue wave): each source gives its height and its water's motion at a place and a moment of the world's clock, the sea's samples (SeaSampler, so every hull floats on it) add them to the waves', and a source that is over leaves by itself; where two meet their heights add. A source drawn as a ring hands the sea's shader its ring (SeaRingWaves.hlsl, at most MostDrawn at once: its middle, crests, a rogue's sector, the depth it dies under and the steepness it breaks over); the rest is felt but not drawn. The breaking: the sources' steepness at a place adds as their heights do, and where a source that can break (BreaksOver over 0, the rogue) stands there, the sum past its BreaksOver breaks, harder the steeper (BreakingAt, which the sea adds to its own breaking crests, B286); a source that cannot break alone (a meteor's ring) still steepens one that can. How a source's break comes aboard a deck (DeckBreak, X23's steeper wall: the rogue's numbers in strikes.json): the water a metre of gunwale facing it takes in a second, how far over a gunwale it reaches, its surge's share of its crests' speed and how high its spray is thrown; the sea takes the heavier of that and its own crests' while one that can break is in it. Rise leaves the sources out: the height they add at a place, for a resting boat's guard (Boat.SeaRisesAtMost).
+// Water added to the sea for a while by something that is not a wave of the wave set (D41's ring wave, X23's rogue wave): each source gives its height and its water's motion at a place and a moment of the world's clock, the sea's samples (SeaSampler, so every hull floats on it) add them to the waves', and a source that is over leaves by itself; where two meet their heights add. A source drawn as a ring hands the sea's shader its ring (SeaRingWaves.hlsl, at most MostDrawn at once: its middle, crests, a rogue's sector, the depth it dies under and the steepness it breaks over); the rest is felt but not drawn. The breaking: the sources' steepness at a place adds as their heights do, and where a source that can break (BreaksOver over 0, the rogue) stands there, the sum past its BreaksOver breaks, harder the steeper (BreakingAt, which the sea adds to its own breaking crests, B286); a source that cannot break alone (a meteor's ring) still steepens one that can. How a source's break comes aboard a deck (DeckBreak, X23's steeper wall: the rogue's numbers in strikes.json): the water a metre of gunwale facing it takes in a second, how far over a gunwale it reaches, its surge's share of its crests' speed and how high its spray is thrown; the sea takes the heavier of that and its own crests' while one that can break is in it. Rise leaves the sources out: the height they add at a place, for a resting boat's guard (Boat.SeaRisesAtMost). A hull's many samples take every source's height and flow at once (AddTo, B378), each source reading what lies under a place once a sample.
 public interface ISeaHeightSource
 {
     bool Over(double world);
@@ -12,6 +12,15 @@ public interface ISeaHeightSource
     float BreaksOver { get; }
     Vector3 CrestVelocity { get; }
     DeckBreak Deck { get; }
+    void AddAt(Vector3 at, double world, ref SeaSourceSample sample);
+}
+
+public struct SeaSourceSample
+{
+    public float height;
+    public Vector3 flow;
+    public bool groundKnown;
+    public float ground;
 }
 
 public readonly struct DeckBreak
@@ -62,6 +71,19 @@ public static class SeaHeightSources
         float sum = 0f;
         for (int i = 0; i < now.Count; i++) sum += now[i].HeightAt(at, world);
         return sum;
+    }
+
+    public static void AddTo(Vector3[] places, int n, double world, float[] height, Vector3[] velocity)
+    {
+        var now = sources;
+        if (now.Count == 0) return;
+        for (int i = 0; i < n; i++)
+        {
+            var sample = new SeaSourceSample();
+            for (int s = 0; s < now.Count; s++) now[s].AddAt(places[i], world, ref sample);
+            height[i] += sample.height;
+            velocity[i] += sample.flow;
+        }
     }
 
     public static Vector3 FlowAt(Vector3 at, double world)
