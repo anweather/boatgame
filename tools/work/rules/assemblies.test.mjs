@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { sealedFindings, cutFindings } from './assemblies.mjs';
+import { sealedFindings, cutFindings, pieceFindings } from './assemblies.mjs';
 
 const look = 'unity/Assets/Boat/Scripts/City/Look/';
 const files = (more) => new Map([
@@ -72,4 +72,29 @@ test('the repository\'s cut assemblies hold their rows', () => {
   const r = cutFindings(cs, defs, readFileSync(root + 'tools/work/modules.txt', 'utf8'));
   assert.deepEqual(r.errors, []);
   for (const a of ['Boat.World', 'Boat.Games', 'Boat.Goals', 'Boat.Patches', 'Boat.Save', 'Boat.Talk']) assert.ok(r.cut.includes(a), `${a} is cut`);
+});
+
+test('the chemistry piece\'s assemblies each have their row and reference no more than it lets (I25)', () => {
+  const rows = `module world uses
+module chemistry uses
+assembly Boat.World Scripts/World/ world
+assembly Chem.Land -
+assembly Chemistry - chemistry +Chem.Land`;
+  const at = 'packages/com.anweather.chemistry-core/Runtime/';
+  const good = new Map([[`${at}Land/Chem.Land.asmdef`, asm('Chem.Land', [])], [`${at}Chemistry.asmdef`, asm('Chemistry', ['Chem.Land'])]]);
+  assert.deepEqual(pieceFindings(good, rows), { errors: [], named: ['Chem.Land', 'Chemistry'] });
+  const reach = pieceFindings(new Map([...good, [`${at}Chemistry.asmdef`, asm('Chemistry', ['Chem.Land', 'Boat.World'])]]), rows).errors;
+  assert.equal(reach.length, 1);
+  assert.match(reach[0], /references Boat\.World, beyond what its row/);
+  const unnamed = pieceFindings(new Map([...good, [`${at}Extra.asmdef`, asm('Chem.Extra', [])]]), rows).errors;
+  assert.match(unnamed[0], /Chem\.Extra has no row in tools\/work\/modules\.txt/);
+});
+
+test('the repository\'s chemistry piece holds its rows', () => {
+  const root = fileURLToPath(new URL('../../../', import.meta.url));
+  const tracked = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', 'packages/com.anweather.chemistry-core'], { cwd: root, encoding: 'utf8' }).split('\n');
+  const defs = new Map(tracked.filter((f) => f.endsWith('.asmdef')).map((f) => [f, readFileSync(root + f, 'utf8')]));
+  const r = pieceFindings(defs, readFileSync(root + 'tools/work/modules.txt', 'utf8'));
+  assert.deepEqual(r.errors, []);
+  assert.deepEqual(r.named.sort(), ['Chem.Land', 'Chemistry']);
 });
