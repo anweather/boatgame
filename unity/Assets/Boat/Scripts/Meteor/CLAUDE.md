@@ -259,10 +259,15 @@ should resolve it; today that is the host.
 - `node tools/measure/boats/hull-holes.mjs <folder> --only meteor`: the ship struck mid-deck and near her rail in
   Play mode, what each broke, charred and lit, her leak and her bilge 25 s on, stills from her deck, alongside at 5 m
   and at 30 m, and a contact sheet.
-- `node tools/measure/meteor/meteor.mjs [--pictures <folder>]`: in Play mode on a flat sea, a cast onto the raft (the
-  blow drives her down, a smaller ring, her heat counted), one into the sea ahead of her (the rock in the sky, a splash,
-  the ring reaching her when `WaveGroup.ArrivesAt` says and her rise matching its height, about 2 cm apart), one from
-  the eyes (the dev cast) and one onto the home island (the burst, no ring); then the shelves: both laid, a charm
-  taken off the home shelf, aimed and cast by the other hand (once while one falls), a second copy into the other
-  hand without a cast, both laid on the ground, one picked up again, one let go over the sea (sinks, gone), the
-  shelf handing out another, and the wave's peg giving nothing; pictures of each.
+- `node tools/measure/meteor/meteor.mjs [--pictures <folder>] [--pair <folder>] [--size WxH] [--hour <h>]`: in Play
+  mode on a flat sea, a cast onto the raft (the blow drives her down, a smaller ring, her heat counted), one into the
+  sea ahead of her (the rock in the sky, a splash, the ring reaching her when `WaveGroup.ArrivesAt` says and her rise
+  matching its height, 3 to 8 cm apart (root mean square) as she rises and sinks a little past it, every frame
+  recorded from before it lands), one from the eyes (the dev cast, where the eyes' line meets the sea) and one onto the
+  home island (the burst, no ring); then the shelves: both laid, a charm taken off the home shelf, aimed and cast by the
+  other hand, opened and closed again a few frames later while the rock falls (no second cast), landing on the aim
+  ring's middle, a second copy into the other hand without a cast, both laid on the ground, one picked up again, one
+  let go over the sea (sinks, gone), the shelf handing out another, and the iceberg's peg giving its charm; pictures of
+  each, and `--pair` the aim ring and the landing from the player's eyes (X27). X27 found its three failures in the demo
+  film (T145) were its own timing, not the game's: a slow picture between the cast and the second close let the rest
+  pass (a second close then casts again, as it should), and its raft samples, one a round trip, missed the ring.
