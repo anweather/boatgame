@@ -351,7 +351,7 @@ public class FrameMeter : MonoBehaviour
         var eye = shown.Ground(ox, oy) + Vector3.up * BenchViews.ValleyEyeOver;
         cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(fire - eye));
         cam.fieldOfView = 60f;
-        Debug.Log(string.Format(CultureInfo.InvariantCulture, "BENCH {0}: the valley's meadow at cell {1},{2}; {3} chunks awake, {4} cells burning after {5:0} s", v.name, meadow.x, meadow.y, shown.Valley.Awake, shown.Look.BurningCount, v.valleyFire));
+        Debug.Log(string.Format(CultureInfo.InvariantCulture, "BENCH {0}: the valley's meadow at cell {1},{2}; {3} chunks awake ({4} kept by fire), {5} cells burning after {6:0} s", v.name, meadow.x, meadow.y, shown.Valley.Awake, shown.Valley.KeptByFire, shown.Look.BurningCount, v.valleyFire));
     }
 
     static void UnderSail()

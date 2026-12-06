@@ -1,4 +1,4 @@
-// The valley isle as a chemistry world (I26a, D41), without Unity: the isle's 1728 x 1728 cells made as the core's ground by the user's ruling on each look, every chunk asleep; a player on the 135-degree landing beach wakes the chunks within the valley's reach (4 chunks, kept to 6) and no others; grass lit beside them burns and spreads the same on every run and thread, drawing nothing from the dice; walked away from, the fire freezes, and goes on when they come back.
+// The valley isle as a chemistry world (I26a, D41), without Unity: the isle's 1728 x 1728 cells made as the core's ground by the user's ruling on each look, every chunk asleep; a player on the 135-degree landing beach wakes the chunks within the valley's reach (4 chunks, kept to 6) and no others; grass lit beside them burns and spreads the same on every run and thread, whole or a tick in slices, every chance site counted and nothing drawn from the dice in five minutes of fire; fire keeps chunks awake past the keep, at most the cap's, so a fire burns on past the players' area and, walked away from, burns on in the cap's chunks; only the host or a lone player steps it.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -148,7 +148,7 @@ public class ValleyChemistryTests
     }
 
     [Test, Category("Smoke")]
-    public void TheValleysReachIsTwiceTheCoresWithNoLingerNorWeatherAndSimJsonUnchanged()
+    public void TheValleysReachIsTwiceTheCoresFireKeepsTheCapsChunksNoWeatherAndSimJsonUnchanged()
     {
         var rules = ValleyChemistry.ReadRules(RulesFolder());
         var plain = Rules.FromJson(ValleyChemistry.RuleFiles.ToDictionary(f => f, f => File.ReadAllText(Path.Combine(RulesFolder(), f))));
@@ -156,7 +156,10 @@ public class ValleyChemistryTests
         Assert.That(rules.Sim.Streaming.Keep, Is.EqualTo(6));
         Assert.That(rules.Sim.Streaming.Reach, Is.EqualTo(2 * plain.Sim.Streaming.Reach), "twice the core's reach");
         Assert.That(rules.Sim.Streaming.Keep, Is.EqualTo(2 * plain.Sim.Streaming.Keep), "twice the core's keep");
-        Assert.That(rules.Sim.Streaming.LingerChunks, Is.Zero, "no chunk lingers past the keep");
+        Assert.That(rules.Sim.Streaming.LingerChunks, Is.EqualTo(ValleyChemistry.FireKeepsChunks), "fire keeps at most the cap's chunks past the keep");
+        Assert.That(rules.Sim.Streaming.LingerTicks, Is.EqualTo(plain.Sim.Streaming.LingerTicks), "each for sim.json's linger");
+        Assert.That(rules.Sim.Streaming.CatchUpTicks, Is.EqualTo(plain.Sim.Streaming.CatchUpTicks), "sim.json's catch-up");
+        Assert.That(rules.Sim.Streaming.PacksPerTick, Is.EqualTo(plain.Sim.Streaming.PacksPerTick), "sim.json's packing");
         Assert.That(rules.Sim.Weather.CalmPeriods, Is.EqualTo(int.MaxValue), "the 5e game's weather never acts on the valley");
         Assert.That(plain.Sim.Weather.CalmPeriods, Is.EqualTo(2), "sim.json's own calm unchanged");
         Assert.That(Cells().Version, Is.EqualTo("valley-isle:" + ValleyCells.InputsOf(File.ReadAllText(Path.Combine(IsleFolder(), IsleFileGround.HeaderName)))));
@@ -235,8 +238,93 @@ public class ValleyChemistryTests
         Assert.That(first, Is.EqualTo(FireGolden));
     }
 
+    [Test, Category("Smoke")]
+    public void EveryChanceSiteInThePlayRulesIsCounted()
+    {
+        var plain = Rules.FromJson(ValleyChemistry.RuleFiles.ToDictionary(f => f, f => File.ReadAllText(Path.Combine(RulesFolder(), f))));
+        var valley = ValleyChemistry.ReadRules(RulesFolder());
+        foreach (var rules in new[] { plain, valley })
+        {
+            for (int i = 0; i < ChanceSites.Count; i++)
+                Assert.That(rules.Sim.Chance.AdapterOf((ChanceSite)i), Is.EqualTo(ChanceParams.Counted), ChanceSites.NameOf((ChanceSite)i) + " is counted (D23)");
+            Assert.That(ValleyChemistry.DiceSites(rules), Is.Zero);
+        }
+    }
+
+    [Test, Category("Smoke")]
+    public void OnlyTheHostOrALonePlayerStepsIt()
+    {
+        Assert.That(ValleyChemistry.SteppedHere(together: false, hosting: false), Is.True, "alone");
+        Assert.That(ValleyChemistry.SteppedHere(together: true, hosting: true), Is.True, "the host");
+        Assert.That(ValleyChemistry.SteppedHere(together: true, hosting: false), Is.False, "a joiner");
+    }
+
     [Test]
-    public void WalkedAwayFromAFireFreezesAndGoesOnOnReturn()
+    public void ATickInSlicesIsTheTickWhole()
+    {
+        var players = new[] { Landing() };
+        var whole = Run(Lit(out _), players, 90);
+        var sliced = Lit(out _);
+        int ticks = 0, slices = 0;
+        while (ticks < 90)
+        {
+            slices++;
+            if (sliced.StepSome(players, () => true)) ticks++;
+        }
+        TestContext.Out?.WriteLine($"VALLEY CHEMISTRY 90 ticks of fire whole, hash {whole.world.CellHash()}; in {slices} slices, hash {sliced.world.CellHash()}");
+        Assert.That(slices, Is.GreaterThan(ticks), "a tick is cut");
+        Assert.That(sliced.world.Tick, Is.EqualTo(whole.world.Tick));
+        Assert.That(sliced.world.CellHash(), Is.EqualTo(whole.world.CellHash()));
+    }
+
+    public static readonly Vector2 EdgeEye = new Vector2(-254f, -592f), EdgeFire = new Vector2(-640f, -592f);
+    public const int PastTheEdgeTicks = 2880, KeepEdgeCell = 256;
+
+    [Test, Category("Long")]
+    public void AFireBurnsOnPastTheKeepInAtMostTheCapsChunksAndDrawsNoDice()
+    {
+        var v = Make();
+        var eye = new[] { IslandPlan.ValleyCentre + EdgeEye };
+        v.Step(eye);
+        var (x, y) = v.CellOf(IslandPlan.ValleyCentre + EdgeFire);
+        Assert.That(v.MeadowNear(x, y, out var fire), "a meadow by I26b's fire above the edge");
+        v.Light(fire.x, fire.y);
+        var home = ChunkOf(v.CellOf(eye[0]));
+        Assert.That(home.cx - ValleyChemistry.KeepChunks, Is.EqualTo(KeepEdgeCell / Chunks.Size), "the keep's west edge");
+        int mostBeyond = 0, mostKept = 0, mostAwake = 0;
+        double began = CpuMs();
+        for (int t = 0; t < PastTheEdgeTicks; t++)
+        {
+            v.Step(eye);
+            int beyond = v.world.ActiveChunks.Count(c => Math.Max(Math.Abs(c.cx - home.cx), Math.Abs(c.cy - home.cy)) > ValleyChemistry.KeepChunks);
+            mostBeyond = Math.Max(mostBeyond, beyond);
+            mostKept = Math.Max(mostKept, v.KeptByFire);
+            mostAwake = Math.Max(mostAwake, v.Awake);
+        }
+        double tick = (CpuMs() - began) / PastTheEdgeTicks;
+        var made = new Cell();
+        int west = int.MaxValue, past = 0;
+        for (int cy = 0; cy < v.cells.H; cy++)
+            for (int cx = 0; cx < v.cells.W; cx++)
+            {
+                var c = v.world.At(cx, cy);
+                v.cells.Make(cx, cy, made);
+                if (c.Fire == 0 && c.T == made.T) continue;
+                west = Math.Min(west, cx);
+                if (cx < KeepEdgeCell) past++;
+            }
+        TestContext.Out?.WriteLine($"VALLEY CHEMISTRY I26b's fire above the edge (cell {fire}, the eye's chunk {home}, the keep's west edge cell {KeepEdgeCell}) run {PastTheEdgeTicks} ticks: caught west to cell {west}, {past} cells past the keep's edge; at most {mostBeyond} chunks awake past the keep, {mostKept} kept by fire (cap {ValleyChemistry.FireKeepsChunks}), {mostAwake} awake in all; a tick {tick:0.00} ms of CPU; rng {v.world.RngState}, dice sites {v.DiceSites()}, hash {v.world.CellHash()}");
+        Assert.That(past, Is.GreaterThan(0), "the fire burns on past the keep's edge");
+        Assert.That(west, Is.LessThan(KeepEdgeCell - Chunks.Size / 2), "well past it, not stopped at the edge");
+        Assert.That(mostBeyond, Is.LessThanOrEqualTo(ValleyChemistry.FireKeepsChunks));
+        Assert.That(mostKept, Is.LessThanOrEqualTo(ValleyChemistry.FireKeepsChunks));
+        Assert.That(v.world.Tick, Is.GreaterThanOrEqualTo(5 * 60 * 6), "five minutes of fire");
+        Assert.That(v.world.RngState, Is.EqualTo(ValleyChemistry.Seed), "the dice' stream untouched");
+        Assert.That(v.DiceSites(), Is.Zero);
+    }
+
+    [Test]
+    public void WalkedAwayFromAFireItBurnsOnInTheCapsChunksAndGoesOnOnReturn()
     {
         var made = new Cell();
         Assert.That(Meadow(Make(), BroadMeadow.x, BroadMeadow.y, made), "the valley's broad meadow is grass");
@@ -249,22 +337,26 @@ public class ValleyChemistryTests
         Run(v, here, 299);
         int left = Caught(v, fire, 300);
         Run(v, away, 120);
-        int awakeAway = v.Awake;
-        string frozen = v.world.CellHash();
-        int burningFrozen = Burning(v, fire, 300);
-        int caughtFrozen = Caught(v, fire, 300);
+        int awakeAway = v.Awake, keptAway = v.KeptByFire;
+        string gone = v.world.CellHash();
+        int caughtAway = Caught(v, fire, 300);
         Run(v, away, 600);
-        string still = v.world.CellHash();
+        string later = v.world.CellHash();
+        int caughtLater = Caught(v, fire, 300), awakeLater = v.Awake;
+        double worst = 0;
         double began = CpuMs();
-        Run(v, here, 300);
+        for (int t = 0; t < 300; t++)
+        {
+            double one = CpuMs();
+            v.Step(here);
+            worst = Math.Max(worst, CpuMs() - one);
+        }
         double tick = (CpuMs() - began) / 300;
-        string back = v.world.CellHash();
         int caughtBack = Caught(v, fire, 300);
-        TestContext.Out?.WriteLine($"VALLEY CHEMISTRY a meadow lit at cell {fire} beside a player, walked away at tick 300 with {left} cells caught; 120 ticks after (tick {v.world.Tick - 900}) {caughtFrozen} caught, {burningFrozen} still burning, {awakeAway} chunks awake; 600 ticks on the hash {frozen} then {still}; back 300 ticks: {caughtBack} caught, {v.Awake} awake, a tick {tick:0.00} ms of CPU, hash {back}");
-        Assert.That(awakeAway, Is.Zero, "nothing awake with nobody near: no chunk lingers");
-        Assert.That(burningFrozen, Is.GreaterThan(0), "still alight as it froze");
-        Assert.That(still, Is.EqualTo(frozen), "frozen while nobody is near");
-        Assert.That(back, Is.Not.EqualTo(frozen), "it goes on when they come back");
-        Assert.That(caughtBack, Is.GreaterThan(caughtFrozen), "and spreads on");
+        TestContext.Out?.WriteLine($"VALLEY CHEMISTRY a meadow lit at cell {fire} beside a player, walked away at tick 300 with {left} cells caught; 120 ticks after, {caughtAway} caught, {awakeAway} chunks awake ({keptAway} kept by fire, cap {ValleyChemistry.FireKeepsChunks}); 600 ticks on {caughtLater} caught, {awakeLater} awake, the hash {gone} then {later}; back 300 ticks: {caughtBack} caught, {v.Awake} awake, a tick {tick:0.00} ms of CPU, the dearest {worst:0} ms (the woken chunks' catch-up)");
+        Assert.That(awakeAway, Is.InRange(1, ValleyChemistry.FireKeepsChunks), "the burning chunks kept awake, at most the cap's");
+        Assert.That(later, Is.Not.EqualTo(gone), "it burns on with nobody near");
+        Assert.That(caughtLater, Is.GreaterThan(caughtAway));
+        Assert.That(caughtBack, Is.GreaterThan(caughtLater), "and goes on when they come back");
     }
 }

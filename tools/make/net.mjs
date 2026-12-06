@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// Two copies of the build on this machine, one hosting and one joining it, for some seconds: do they agree? (node tools/make/build.mjs first.) With --three a second joiner joins too (three players). Modes: dock (three players: the rafts moored at the village dock), pull, warp, build, edge, save, tie, breeze, gust, washup, flax, sail, glass, jump, torch, prints, castles, shelf, rest, hands, ashore, sandhands, hurry, spar, lash, land, leave, haul, canoe, ship, shiprow, shipwheel (B359, B371: a guest sails the ship from her wheel, the host sets the stroke at her oar place), boats, skips, version, washupfar, own, moored, fly, citysail (C68: both on seed 13 with generated islands, the host jumps the crew five minutes off Mawas), citytwo (C77: the host alone started with generated islands and the sail-in to Mawas, the joiner taking both from the host; at the city each pushes ten doors by hand), cityaway (C80: citytwo, then the host carried 6 km off until its city is let go while the joiner pushes ten more doors, and back), meteor (D41: the raft, the charm shelf, then two onto the ship that tear her; both copies must log the same rings and the same patches), rogue (X23: the joiner casts a rogue wave, the host drops a meteor into it; both copies must log the same heights), lightning (X24: on the ship, the joiner's bolt takes her main mast, the host's her soaked fore mast, the joiner's the open water; both copies must log the same bolts and the same patches), iceberg (X25: the joiner casts a berg off the ship, the host drifts it by its wind; both copies must log the same berg and the same place every half minute of its drift), standins (F48: the host's ship under sail seen by each from 400 m, 1.5 and 4 km, NET STANDINS lines and pictures); "online" meets through Relay and tries the voices.
+// Two copies of the build on this machine, one hosting and one joining it, for some seconds: do they agree? (node tools/make/build.mjs first.) With --three a second joiner joins too (three players). Modes: dock (three players: the rafts moored at the village dock), pull, warp, build, edge, save, tie, breeze, gust, washup, flax, sail, glass, jump, torch, prints, castles, shelf, rest, hands, ashore, sandhands, hurry, spar, lash, land, leave, haul, canoe, ship, shiprow, shipwheel (B359, B371: a guest sails the ship from her wheel, the host sets the stroke at her oar place), boats, skips, version, washupfar, own, moored, fly, citysail (C68: both on seed 13 with generated islands, the host jumps the crew five minutes off Mawas), citytwo (C77: the host alone started with generated islands and the sail-in to Mawas, the joiner taking both from the host; at the city each pushes ten doors by hand), cityaway (C80: citytwo, then the host carried 6 km off until its city is let go while the joiner pushes ten more doors, and back), meteor (D41: the raft, the charm shelf, then two onto the ship that tear her; both copies must log the same rings and the same patches), rogue (X23: the joiner casts a rogue wave, the host drops a meteor into it; both copies must log the same heights), lightning (X24: on the ship, the joiner's bolt takes her main mast, the host's her soaked fore mast, the joiner's the open water; both copies must log the same bolts and the same patches), iceberg (X25: the joiner casts a berg off the ship, the host drifts it by its wind; both copies must log the same berg and the same place every half minute of its drift), standins (F48: the host's ship under sail seen by each from 400 m, 1.5 and 4 km, NET STANDINS lines and pictures), valley (I26c: both fly to the valley isle's landing and the host lights its meadow; the host's cell hash must change as it burns, the joiner must have no world); "online" meets through Relay and tries the voices.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { freshFolder, here, startGame, stopGames, toolSaves } from '../lib/machine.mjs';
 import * as reports from '../lib/reports.mjs';
 import { take } from '../lib/lock.mjs';
 
-const usage = `node tools/make/net.mjs <folder> [seconds, default 40] [local|online] [dock|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|trunks|castles|shelf|rest|hands|ashore|sandhands|hurry|sleep|games|chart|fire|city|citywalk|citydoors|spar|lash|land|leave|haul|canoe|ship|shiprow|shipwheel|boats|skips|version|washupfar|switches|own|moored|fly|far|farswap|citysail|citytwo|cityaway|meteor|rogue|lightning|iceberg|standins] [--three]
+const usage = `node tools/make/net.mjs <folder> [seconds, default 40] [local|online] [dock|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|trunks|castles|shelf|rest|hands|ashore|sandhands|hurry|sleep|games|chart|fire|city|citywalk|citydoors|spar|lash|land|leave|haul|canoe|ship|shiprow|shipwheel|boats|skips|version|washupfar|switches|own|moored|fly|far|farswap|citysail|citytwo|cityaway|meteor|rogue|lightning|iceberg|standins|valley] [--three]
 The joiner takes the tiller and puts it hard over. Printed: how far apart the two have the raft at the same
 moment of the shared clock, whether each sees both players, the host's rudder and each one's blade as drawn.
 The reports, the logs and a few pictures from each are left in the folder. The save folder and the build's
@@ -78,6 +78,7 @@ const flags = {
   meteor: { joiner: ['-net-test-meteor'], hoster: ['-net-test-meteor'], aboard: true },
   rogue: { joiner: ['-net-test-rogue'], hoster: ['-net-test-rogue'], aboard: true },
   lightning: { joiner: ['-net-test-lightning'], hoster: ['-net-test-lightning'], aboard: true },
+  valley: { joiner: ['-net-test-valley'], hoster: ['-net-test-valley'], aboard: false },
   iceberg: { joiner: ['-net-test-iceberg'], hoster: ['-net-test-iceberg'], aboard: true },
 }[mode ?? 'undefined'] ?? { joiner: ['-net-test-tiller'], hoster: [], aboard: true };
 
@@ -154,6 +155,19 @@ try {
       const both = charmed(logs.host) && charmed(logs.client);
       console.log(`the charms: ${both ? 'each player took a meteor charm off the home shelf and cast it' : 'a player did NOT take or cast a charm'}`);
       if (!same || !both || shared.length === 0 || agree.length < shared.length || !torn) code = 1;
+    }
+    if (mode === 'valley') {
+      for (const l of reports.linesOf(logs.host).filter((l) => l.includes('NET VALLEY') || l.includes('VALLEY CHEM'))) console.log(`the host: ${l}`);
+      for (const l of reports.linesOf(logs.client).filter((l) => l.includes('NET VALLEY') || l.includes('VALLEY CHEM'))) console.log(`the joiner: ${l}`);
+      const lit = reports.linesOf(logs.host).some((l) => l.includes('NET VALLEY the host lights'));
+      const after = reports.linesOf(logs.host).filter((l) => l.includes('NET VALLEY the host lights') || l.includes('NET VALLEY clock=')).join('\n').split('NET VALLEY the host lights')[1] ?? '';
+      const hashes = new Set([...after.matchAll(/host steps=\d+ hash=(\w+)/g)].map((m) => m[1]));
+      const both = [...after.matchAll(/characters=(\d+)/g)].some((m) => Number(m[1]) >= 2);
+      const counted = [...after.matchAll(/rng=(\d+) dice=(\d+)/g)].every((m) => m[1] === '1' && m[2] === '0');
+      const none = reports.linesOf(logs.client).some((l) => l.includes('VALLEY CHEM a joiner: no world here')) && !reports.linesOf(logs.client).some((l) => l.includes('VALLEY CHEM made')) && !reports.linesOf(logs.client).some((l) => /NET VALLEY clock=\d+ joiner world=made/.test(l));
+      console.log(`the host: ${lit ? `lit the meadow; its cell hash took ${hashes.size} values after${both ? ', both players its characters' : ', NOT both players its characters'}${counted ? ', the dice untouched' : ', the dice DRAWN'}` : 'did NOT light the meadow'}`);
+      console.log(`the joiner: ${none ? 'no world, nothing made, stepped or drawn' : 'MADE a world'}`);
+      if (!lit || hashes.size < 2 || !both || !counted || !none) code = 1;
     }
     if (mode === 'rogue') {
       const heights = (log) => reports.linesOf(log).filter((l) => l.includes('NET ROGUE wave') || l.includes('NET ROGUE sum')).map((l) => l.slice(l.indexOf('NET ROGUE')));
