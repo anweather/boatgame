@@ -40,8 +40,9 @@ chemistry core (`packages/com.anweather.chemistry-core`), proved without Unity, 
   is handed in. **Only on the host or a lone player** (`Peers.Net`, I26c): a joiner makes, steps and draws nothing
   (logged once, "VALLEY CHEM a joiner: no world here"), and drops a world it made alone before joining; the host's
   characters are every player's place (`Crews.Shared`). Sending the cells to joiners is I27. It makes the chemistry when a player first comes within 600 m of the isle's reach (about 0.1 s, its
-  file and the rules read again from StreamingAssets), then steps it 6 times a second of the game clock, a tick in slices within `StepBudgetMs` (3 ms) a frame (at most 2
-  ticks owed, the rest dropped; none while `Held`; its cost line `ValleyChemShown.Step`, the changed chunks' packing
+  file and the rules read again from StreamingAssets), then steps it 6 times a second of the game clock, a tick in slices within `StepBudgetMs` (3 ms) a frame, or `StepShare` (15%) of the last frame's
+  time when frames are slow (so it keeps its 6 ticks a second at 10 frames a second; two builds on the Mac at 3 ms alone
+  stepped 3 a second) (at most 2 ticks owed, the rest dropped; none while `Held`; its cost line `ValleyChemShown.Step`, the changed chunks' packing
   `ValleyChemShown.Look`) with the players' places (`Crews.Shared`'s feet, else `Crews.Here`) and a measurer's
   `Watched` place as its characters. After each step the changed chunks are sent (24 a frame at most) into one texture
   of the whole isle, 1728 x 1728 RGBA32 (12 MB on the graphics card), each chunk a 64 x 64 upload copied into its place

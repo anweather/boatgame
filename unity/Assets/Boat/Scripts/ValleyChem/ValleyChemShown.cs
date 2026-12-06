@@ -4,11 +4,11 @@ using System.IO;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// The valley isle's chemistry in play, drawn (I26b, D41): made when a player first comes within WakeBeyond of the isle (its file and the game's rules read from StreamingAssets), then stepped TicksASecond times a second of the game clock with the players' places as its characters (and a measurer's Watched place), a tick in slices within StepBudgetMs a frame (I26c; at most MostOwedTicks owed, the rest dropped), none while Held; only on the host or a lone player (a joiner makes, steps and draws nothing, and drops a world it made alone; sharing is I27); after each step the cells that changed are packed (ValleyCellLook) and only the changed chunks sent, SentAFrame a frame, into a texture of the whole isle's cells that the ground and its grass read (GroundCells, ValleyCells.hlsl, with the isle's place); flames and smoke at the burning and smoking cells near the eye, a few at a time every EmitsEvery, standing on the isle file's heights (the cells carry none), and one light at the fire's middle (the flame's and smoke's looks from FireLooks). The Debug page lights a fire here, wets the ground here and douses every fire (MenuRows.Debug, alone only). One a scene, made as the scene loads, wherever the valley isle is handed in.
+// The valley isle's chemistry in play, drawn (I26b, D41): made when a player first comes within WakeBeyond of the isle (its file and the game's rules read from StreamingAssets), then stepped TicksASecond times a second of the game clock with the players' places as its characters (and a measurer's Watched place), a tick in slices within StepBudgetMs a frame, or StepShare of the last frame's time when frames are slow (I26c; at most MostOwedTicks owed, the rest dropped), none while Held; only on the host or a lone player (a joiner makes, steps and draws nothing, and drops a world it made alone; sharing is I27); after each step the cells that changed are packed (ValleyCellLook) and only the changed chunks sent, SentAFrame a frame, into a texture of the whole isle's cells that the ground and its grass read (GroundCells, ValleyCells.hlsl, with the isle's place); flames and smoke at the burning and smoking cells near the eye, a few at a time every EmitsEvery, standing on the isle file's heights (the cells carry none), and one light at the fire's middle (the flame's and smoke's looks from FireLooks). The Debug page lights a fire here, wets the ground here and douses every fire (MenuRows.Debug, alone only). One a scene, made as the scene loads, wherever the valley isle is handed in.
 public class ValleyChemShown : MonoBehaviour
 {
     public const float TicksASecond = 6f, EmitsEvery = 0.1f, FlamesWithin = 300f, WakeBeyond = 600f, HereAhead = 5f;
-    public const double StepBudgetMs = 3.0;
+    public const double StepBudgetMs = 3.0, StepShare = 0.15, LongestFrameMs = 200.0;
     public const int MostOwedTicks = 2, FiveMinutes = 1800, FlamesAtOnce = 70, SmokesAtOnce = 18, SentAFrame = 24, WetReach = 5, WetPower = 6;
 
     public static ValleyChemShown Instance { get; private set; }
@@ -36,7 +36,7 @@ public class ValleyChemShown : MonoBehaviour
     ParticleSystem flames, smoke;
     Light glow;
     float due, nextEmit;
-    double sliceFrom;
+    double sliceFrom, lastSlices, budgetMs = StepBudgetMs;
     int turn;
     bool saidJoiner;
     System.Func<bool> over;
@@ -148,13 +148,15 @@ public class ValleyChemShown : MonoBehaviour
         Debug.Log("VALLEY CHEM dropped: this copy joined another's game");
     }
 
-    bool Over() => (GameClock.WorkerSeconds - sliceFrom) * 1000.0 >= StepBudgetMs;
+    bool Over() => (GameClock.WorkerSeconds - sliceFrom) * 1000.0 >= budgetMs;
 
     void Slices()
     {
         using var cost = Cost.Of("ValleyChemShown.Step");
         due = Mathf.Min(due + GameClock.Step * TicksASecond, MostOwedTicks);
         sliceFrom = GameClock.WorkerSeconds;
+        budgetMs = lastSlices > 0.0 ? System.Math.Max(StepBudgetMs, StepShare * System.Math.Min((sliceFrom - lastSlices) * 1000.0, LongestFrameMs)) : StepBudgetMs;
+        lastSlices = sliceFrom;
         over ??= Over;
         while (true)
         {
