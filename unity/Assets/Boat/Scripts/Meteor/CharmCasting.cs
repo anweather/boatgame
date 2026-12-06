@@ -1,11 +1,22 @@
 using UnityEngine;
 
-// How a held charm is used (X28; the user, 2026-12-06: "pick up, stay in hands, use hands to cast" and "Throw and drop are same button. Just press or hold and release"): the gather of a cast, its share and its three stages (begun, half, full) over GatherSeconds, cast only when full; the holding hand's own button, a tap under TapSeconds a drop and a longer hold a throw, its speed growing with the hold over ThrowWindUp from ThrowLeast to ThrowMost along the look lifted a little, its flight stepped under gravity; and the hand's icon, the charm's symbol painted into a square of pixels. Plain sums, the same on every peer.
+// How a held charm is used (X28; the user, 2026-12-06: "pick up, stay in hands, use hands to cast" and "Throw and drop are same button. Just press or hold and release"): the gather of a cast, its share and its three stages (begun, half, full) over GatherSeconds, cast only when full; the holding hand's own button, a tap under TapSeconds a drop and a longer hold a throw, its speed growing with the hold over ThrowWindUp from ThrowLeast to ThrowMost along the look lifted a little, its flight stepped under gravity; the gather's glow as the caster's own eyes see it, a ball kept to EyesShare of the view at full (X29; the user, 2026-12-06: "Smaller from the eyes"), its light EyesLight of what the others see; and the hand's icon, the charm's symbol painted into a square of pixels. Plain sums, the same on every peer.
 public static class CharmCasting
 {
     public const float GatherSeconds = 1.2f, TapSeconds = 0.25f, ThrowWindUp = 1f, ThrowLeast = 4f, ThrowMost = 14f, ThrowLift = 0.25f, Gravity = 9.81f, FliesAtMost = 8f;
 
+    public const float EyesShare = 0.04f, EyesLight = 0.35f;
+
     public enum Stage { None, Begun, Half, Full }
+
+    public static float EyesSizeMost(float distance, float fieldOfView, float aspect, float share = EyesShare) =>
+        2f * distance * Mathf.Tan(fieldOfView * 0.5f * Mathf.Deg2Rad) * Mathf.Sqrt(4f * aspect * share / Mathf.PI);
+
+    public static float ShareOfView(float size, float distance, float fieldOfView, float aspect)
+    {
+        float r = size * 0.5f / (distance * Mathf.Tan(fieldOfView * 0.5f * Mathf.Deg2Rad));
+        return Mathf.PI * r * r / (4f * aspect);
+    }
 
     public static float Share(float gatheredFor) => Mathf.Clamp01(gatheredFor / GatherSeconds);
 

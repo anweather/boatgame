@@ -31,8 +31,12 @@ visibly in the hand, release fires.
   - full: the glow at six times the stone, the light at its brightest, a higher
     chime and the strongest rumble; the glow, the light, the aim ring and the
     hand's icon then beat twice a second until you let go.
-  - From your own eyes the glow is kept 15 cm short of them (`CharmGlow.NearEyes`),
-    so a hand held close fills the low part of the view without washing it all.
+  - From your own eyes the glow is smaller (X29; the user, 2026-12-06: "Smaller from
+    the eyes"): it grows the same way but at full covers about 4% of your view
+    (`CharmCasting.EyesShare`, whatever the hand's distance), and its light is about a
+    third as bright (`CharmCasting.EyesLight`), so the sea and the aim ring stay clear.
+    Every other player still sees it at two to six times the stone, as above (kept
+    15 cm short of their eyes, `CharmGlow.NearEyes`).
   - All the while the aim ring is wider (1.5 to 3 times) and the hand's icon fills.
 - **Let the hand go once the gather is full** and the spell is cast where the ring
   was: the glow flashes and goes, the pad gives one more rumble.
@@ -68,7 +72,8 @@ visibly in the hand, release fires.
 - `node tools/measure/meteor/charm.mjs [--pictures <folder>] [--size WxH] [--hour <h>]`:
   in Play mode, a charm taken stays in the palm, a full gather casts once, an early
   release cancels, a tap drops, three holds throw farther each, and each of the four
-  charms gathers and casts; pictures of each and a contact sheet.
+  charms gathers and casts; the full glow's share of the view from the eyes (under 8%);
+  pictures of each and a contact sheet, the game view's (ScreenCapture) with the hand's icon.
 - `node tools/measure/meteor/meteor.mjs` (the shelves and the meteor charm) and
-  `node tools/make/net.mjs <folder> 120 local meteor` (each player sees the other's
+  `node tools/make/net.mjs <folder> 150 local meteor` (each player sees the other's
   gather).
