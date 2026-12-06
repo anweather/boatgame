@@ -32,6 +32,7 @@ public class SpellCharm : MonoBehaviour, ICharm
     {
         var charm = new GameObject(kind == "wave" ? "Wave charm" : kind == "lightning" ? "Lightning charm" : kind == "iceberg" ? "Iceberg charm" : "Meteor charm").AddComponent<SpellCharm>();
         charm.Kind = kind;
+        if (kind == "iceberg") Icebergs.Ready();
         charm.stone = CharmHands.Stone(kind, "Stone").transform;
         charm.stone.SetParent(charm.transform, false);
         charm.stoneSize = charm.stone.localScale;

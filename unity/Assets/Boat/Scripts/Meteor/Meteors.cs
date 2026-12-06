@@ -41,6 +41,7 @@ public class Meteors : MonoBehaviour
 
     void Awake()
     {
+        using var cost = Cost.Of("Meteors.Awake");
         Instance = this;
         string folder = RulesFolder;
         var spell = MeteorSpell.FromRules(File.ReadAllText(Path.Combine(folder, MeteorSpell.SpellsFile)), File.ReadAllText(Path.Combine(folder, MeteorSpell.SimFile)));

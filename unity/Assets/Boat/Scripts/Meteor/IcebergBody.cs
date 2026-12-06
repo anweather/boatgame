@@ -33,6 +33,7 @@ public class IcebergBody : MonoBehaviour
 
     void Build(StrikeRules rules, Vector2 downwind)
     {
+        using var cost = Cost.Of("IcebergBody.Build");
         Body = gameObject.AddComponent<Rigidbody>();
         Body.isKinematic = true;
         Body.interpolation = RigidbodyInterpolation.Interpolate;

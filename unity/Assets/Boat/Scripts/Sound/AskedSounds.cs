@@ -98,6 +98,12 @@ public sealed class AskedSounds : Sounds.IAnswer
 
     public void Lifted(float lift) => Voices.Lifted(lift);
 
+    public void Ready(string name)
+    {
+        if (clips.TryGetValue(name, out var clip) && clip != null) return;
+        if (recipes.TryGetValue(name, out var made)) Noise.Ahead(name, made.make);
+    }
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void Answer() => Sounds.AnsweredBy(new AskedSounds());
 

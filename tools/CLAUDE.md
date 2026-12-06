@@ -413,6 +413,11 @@ shows what changed.
   folder: build again with `make/build.mjs` before any kept number) also adds `|<marker>:<ms>,...|`, every profiler marker
   timed over 0.5 ms in the last eight frames whose name holds Present, WaitFor, Shader, PipelineState, Upload,
   CreateGPUProgram, AwakeFromLoad, GC.Collect, Readback, Flush, Fence or Residen (`FRAME PHASES watching` in the log).
+- **A charm's cast (B378):** `-bench-views fair-sea,cast-meteor` (also `cast-wave`, `cast-bolt`, `cast-berg`; named
+  only) casts that charm's spell from the view's eye 80 m ahead on the sea and times every frame 5 s before, through the
+  cast and 30 s after (`Measure/BenchCast.cs`): `<out>.casts.txt` gives each stretch's frame and main-thread mean, p95
+  and worst and our dearest costs, `<out>.cast-frames.csv` every frame. Run each cast in a game of its own (its first
+  making counts). The table of 2026-12-06: `docs/design/reports/charm-casts-frame-rate-2026-12-06.md`.
 - **Sailing toward a generated island (I15):** `-bench-sail "<name>@<x>,<z>;..."` flies the eye from 15 km to 0.5 km off
   its reach at 120 m/s (`-bench-sail-speed`), and each 250 m writes to `<out>.seen.txt` whether anything of it was drawn
   (its far shape or its raised ground) and how many pixels it stands over the horizon (`Reach.PixelsOver`), against

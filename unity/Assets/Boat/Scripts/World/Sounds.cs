@@ -8,6 +8,8 @@ public static class Sounds
         void Once(string name, Vector3? at, float volume, float pitch, float near, float far);
 
         void Lifted(float lift);
+
+        void Ready(string name);
     }
 
     static IAnswer answer;
@@ -19,6 +21,8 @@ public static class Sounds
     public static void Once(string name, Vector3? at, float volume, float pitch = 1f, float near = 2f, float far = 120f) => answer?.Once(name, at, volume, pitch, near, far);
 
     public static void Lifted(float lift) => answer?.Lifted(lift);
+
+    public static void Ready(string name) => answer?.Ready(name);
 
     public const float ShelterFrom = 15f, ShelterHalves = 10f, ShelterStep = 4f;
 

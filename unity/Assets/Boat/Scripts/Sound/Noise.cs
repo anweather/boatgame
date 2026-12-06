@@ -37,7 +37,46 @@ public static class Noise
         return Clip(name, data);
     }
 
-    public static AudioClip Once(string name, float seconds, uint seed, Sample make) => Clip(name, Make((int)(seconds * Rate), seed, make));
+    public static AudioClip Once(string name, float seconds, uint seed, Sample make)
+    {
+        if (readying)
+        {
+            readied = Make((int)(seconds * Rate), seed, make);
+            return null;
+        }
+        if (ahead.TryGetValue(name, out var early))
+        {
+            ahead.Remove(name);
+            if (early.IsCompleted && !early.IsFaulted && early.Result != null) return Clip(name, early.Result);
+        }
+        return Clip(name, Make((int)(seconds * Rate), seed, make));
+    }
+
+    static readonly System.Collections.Generic.Dictionary<string, System.Threading.Tasks.Task<float[]>> ahead = new();
+
+    [System.ThreadStatic] static bool readying;
+    [System.ThreadStatic] static float[] readied;
+
+    public static bool MadeAhead(string name) => ahead.ContainsKey(name);
+
+    public static void Ahead(string name, System.Func<AudioClip> once)
+    {
+        if (ahead.ContainsKey(name)) return;
+        ahead[name] = System.Threading.Tasks.Task.Run(() =>
+        {
+            readying = true;
+            readied = null;
+            try
+            {
+                once();
+                return readied;
+            }
+            finally
+            {
+                readying = false;
+            }
+        });
+    }
 
     public static float[] Make(int n, uint seed, Sample make)
     {
