@@ -67,7 +67,7 @@ b.Afloat.MakeFast(null, 0f); b.Anchor.Stow(); b.Body.position = at; b.Body.rotat
     rows.push(await measure(what));
   };
   await row('raft oars', 's.TestGrab(0, Grip.Oar); s.TestGrab(1, Grip.Oar);', 1);
-  await ev('s.TestLetGo(); s.TestMove(UnityEngine.Vector2.zero); var c = CanoeYard.Instance.LaunchNow(); s.Board(c); return 1;');
+  await ev('s.TestLetGo(); s.TestMove(UnityEngine.Vector2.zero); var c = (Boat)CanoeYard.Instance.LaunchNow(); s.Board(c); return 1;');
   await wait(1500);
   await ev('s.TestRest(); return 1;');
   await wait(2500);

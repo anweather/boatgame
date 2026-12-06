@@ -14,7 +14,7 @@ pictures and the lists of views, `measure/` the measurers by area, `lib/` what t
 first line and with `--help`. Run them from the repo's root (`node tools/<folder>/<name>.mjs`); from `unity/`,
 `node ../tools/<folder>/<name>.mjs`. Below, a tool is named by its path inside `tools/`. A tool's path named anywhere
 live that is not there fails the tools' tests (`work/tool-paths.mjs`), and so does a doc's path or a Markdown link to a doc
-that is not there (`work/doc-paths.mjs`, T77). The city compendium (`docs/design/cities/`) must hold a folder for every city theme in the code, each
+that is not there (`work/doc-paths.mjs`, T77), and so does a game type or member the C# of `measure/` names that the game no longer declares (`work/play-names.mjs`, T149: `hands.mjs` named `Boat.GripLine` after it moved to `BoatGear`; all of `measure/` since T150; a member read through a property is checked only when a property of that name is declared of the type it is named for, as `Boat Boat`, not `BoatHelm Helm`; a string of Python and a whole-line comment are not read). It checks names, not types: `crossing.mjs` passed the canoe `LaunchNow` hands back (`ILandBoat` since the code split) as a `Boat` uncaught, so each measure that boards or steers it casts it, `(Boat)CanoeYard.Instance.LaunchNow()` (T150). The city compendium (`docs/design/cities/`) must hold a folder for every city theme in the code, each
 with every file and a `voice.json` that parses and holds every key, its `days` block too, and a `days.md` (`work/cities.mjs`, C34, K31).
 
 ## Every tool
@@ -533,7 +533,7 @@ their tests. `FrameMeter.Record` turns its pictures the right way up itself wher
   `measure/land/hands-ashore.mjs`, `measure/play/rest.mjs`, `measure/play/footing.mjs`, `measure/play/wading.mjs`, `measure/play/view-clear.mjs`, `measure/play/looking-down.mjs`, the hurry tools,
   `measure/play/seated.mjs`, `measure/land/beach.mjs`, `measure/land/shrine.mjs`, `measure/boats/rudder.mjs`, `measure/boats/sail.mjs`, `measure/land/kit.mjs`): each becomes a guard the day a
   playtest finds its thing broken.
-- The Editor's console is cleared before each guard, so `errors` counts only what the guards' own runs logged. Each is named with the first line of our code in its stack (`[RobotBody:Reach ... RobotBody.cs:503]`, T61).
+- The Editor's console is cleared before each guard, so `errors` counts only what the guards' own runs logged. Outside the guards too, a tool's `editor.gameErrors()` (`lib/editor.mjs`) counts only the errors logged since that tool began, read by each entry's time (B377: `measure/boats/helm-sail.mjs` failed right after the Editor's tests on errors they had left; `{ since: null }` reads them all). Each is named with the first line of our code in its stack (`[RobotBody:Reach ... RobotBody.cs:503]`, T61).
 
 ## The game's own pictures (T52)
 

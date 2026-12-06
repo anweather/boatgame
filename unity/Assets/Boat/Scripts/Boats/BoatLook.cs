@@ -17,7 +17,7 @@ public sealed class BoatLook
     internal void Build(Mesh shape)
     {
         var old = Here.Find("Look");
-        if (old != null) Object.Destroy(old.gameObject);
+        if (old != null) BoatRig.Gone(old.gameObject);
         var look = new GameObject("Look").transform;
         look.SetParent(Here, false);
 
@@ -42,7 +42,7 @@ public sealed class BoatLook
 
             var water = GameObject.CreatePrimitive(PrimitiveType.Quad);
             water.name = "Bilge water";
-            Object.Destroy(water.GetComponent<Collider>());
+            BoatRig.Gone(water.GetComponent<Collider>());
             water.GetComponent<MeshRenderer>().sharedMaterial = Design.levels && boat.belowDeckWaterMaterial != null ? boat.belowDeckWaterMaterial : boat.waterMaterial != null ? boat.waterMaterial : boat.hullMaterial;
             water.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             bilgeVisual = water.transform;
@@ -198,7 +198,7 @@ public sealed class BoatLook
     {
         var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         go.name = name;
-        Object.Destroy(go.GetComponent<Collider>());
+        BoatRig.Gone(go.GetComponent<Collider>());
         go.transform.SetParent(parent, false);
         go.transform.localPosition = at;
         go.transform.localRotation = turn;
@@ -211,7 +211,7 @@ public sealed class BoatLook
     {
         var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
         go.name = name;
-        Object.Destroy(go.GetComponent<Collider>());
+        BoatRig.Gone(go.GetComponent<Collider>());
         go.transform.SetParent(parent, false);
         go.transform.localPosition = at;
         go.transform.localScale = size;

@@ -1,4 +1,4 @@
-// The game's sealed assemblies (T111, the user: "build and test independently"): a folder with an assembly definition named in Sealed holds a part of the game the rest of the game may not name but from the folders the row allows (the city's own code, which lays it through its scene's part, and for the city's scene the scene builder and its tests, the scene's part: T114; the measurers and the two-player runs, which name everything and nothing names, R23; the network, which only they, the Editor and its tests may name, the game reaching it through its faces, R23), so a change inside it cannot break a file outside; the compiler already stops the assembly naming the game, and this stops the game naming it. Every type a sealed folder defines, named by a game file under unity/Assets/Boat outside the row's own and allowed folders, is an error. And every cut assembly (R17: a row of tools/work/modules.txt whose folder holds its .asmdef) is held to its row: its .asmdef references no more than the row lets it (no package it does not list: no Netcode outside Net), it references Boat.Analyzers, and every file of it lies in its folder and no other file does (an upward crossing is the compiler's to refuse: the scanner reads some names as types that are not, CityPaving's constant PathStep).
+// The game's sealed assemblies (T111, the user: "build and test independently"): a folder with an assembly definition named in Sealed holds a part of the game the rest of the game may not name but from the folders the row allows (the city's own code, which lays it through its scene's part, and for the city's scene the scene builder and its tests, the scene's part: T114; the measurers and the two-player runs, which name everything and nothing names, R23; the network, which only they, the Editor and its tests may name, the game reaching it through its faces, R23), so a change inside it cannot break a file outside; the compiler already stops the assembly naming the game, and this stops the game naming it. Every type a sealed folder defines, named by a game file under unity/Assets/Boat outside the row's own and allowed folders, is an error. And every cut assembly (R17: a row of tools/work/modules.txt whose folder holds its .asmdef) is held to its row: its .asmdef references no more than the row lets it (no package it does not list: no Netcode outside Net), it references Boat.Analyzers, and every file of it lies in its folder and no other file does (an upward crossing is the compiler's to refuse: the scanner reads some names as types that are not, CityPaving's constant PathStep). And each assembly of the spell chemistry's piece (packages/com.anweather.chemistry-core, D41) has its row in tools/work/modules.txt, with no folder of the game's, and references no more than the row lets it (I25).
 import { typesDefined, namedTypes } from '../../lib/picked.mjs';
 import { readMap, boat } from './modules.mjs';
 import { readPlan, planReport } from './assembly-plan.mjs';
@@ -64,4 +64,22 @@ export function cutFindings(files, asmdefs, mapText) {
     for (const f of row.swallowed) errors.push(`${boat}${f.split(' ')[0]}: assembly: inside ${a.name}'s folder ${a.home} but of ${f.split(' ')[1].slice(1, -1)}: move it out, or give its folder an .asmref`);
   }
   return { errors, cut };
+}
+
+export function pieceFindings(asmdefs, mapText) {
+  const plan = readPlan(mapText, readMap(mapText));
+  const errors = [];
+  const named = [];
+  for (const [at, text] of asmdefs) {
+    let def;
+    try { def = JSON.parse(text); } catch { errors.push(`${at}: assembly: not JSON`); continue; }
+    named.push(def.name);
+    const row = plan.assemblies.find((a) => a.name === def.name);
+    if (!row) { errors.push(`${at}: assembly: ${def.name} has no row in tools/work/modules.txt: give the piece's assembly its row (I25)`); continue; }
+    if (row.home) errors.push(`${at}: assembly: ${def.name}'s row in tools/work/modules.txt names a folder under the game, ${row.home}; the piece's is -`);
+    const may = plan.refs.get(def.name);
+    const beyond = (def.references ?? []).filter((r) => !may.has(r));
+    if (beyond.length) errors.push(`${at}: assembly: references ${beyond.join(', ')}, beyond what its row in tools/work/modules.txt lets it (${[...may].join(', ') || 'nothing'})`);
+  }
+  return { errors, named };
 }

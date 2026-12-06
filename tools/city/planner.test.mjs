@@ -103,3 +103,18 @@ test("bone's layout (world/cities/bone/plan/layout.json, C133) passes the planne
   assert.deepEqual(plain(r.five.filter((f) => !f.ok).map((f) => f.key)), []);
   assert.equal(r.counts.streetsAtCliffs, 0);
 });
+
+test("bone's quay is its layout's (Samuta Quay at -440, 226), not the generated plan's (8.3, 21.7 since B380's smoothing; -459.1, 233.9 before): the main street from it reaches the rib hall", async () => {
+  const { island, rules, bare } = await loadExport(folder, C);
+  const l = C.parse(readFileSync(path.join(folder, 'layout.json'), 'utf8'));
+  assert.deepEqual(plain(C.quayOf(l, island)), [-440, 226]);
+  assert.deepEqual(plain(island.quay), [-440, 226]);
+  assert.equal(island.quayFrom, 'layout.json');
+  assert.deepEqual(plain(island.planQuay), [8.32, 21.67]);
+  const paths = (x, isl) => C.check(x, bare, rules, isl).five.find((f) => f.key === 'paths');
+  assert.equal(paths(l, island).ok, true);
+  const withoutQuay = C.normalize({ ...l, squares: l.squares.filter((q) => q.kind !== 'quay') });
+  assert.equal(paths(withoutQuay, { ...island, quay: island.planQuay }).ok, false);
+  assert.equal(paths(withoutQuay, { ...island, quay: [-459.06, 233.9] }).ok, true);
+  assert.deepEqual(plain(C.quayOf(C.emptyLayout(island), island)), [-440, 226]);
+});

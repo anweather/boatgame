@@ -167,11 +167,18 @@ export const withWhere = (e) => {
   return `${e.message ?? ''}${where ? ` [${where.trim()}]` : ''}`;
 };
 
-export async function gameErrors() {
+export const toolBegan = new Date();
+
+export function ownErrors(entries, since = toolBegan) {
+  const mine = entries.filter((e) => !notOurs(e) && !(since && e.timestampUtc && new Date(e.timestampUtc) < since));
+  return { ours: mine.filter((e) => !renderGraphs(e)).map(withWhere), renderGraph: mine.filter(renderGraphs).length };
+}
+
+export async function gameErrors({ since = toolBegan } = {}) {
   const r = await command('console get', ['--level', 'error'], { timeoutSeconds: 60 });
   let entries = [];
-  try { entries = (JSON.parse(r.out).entries ?? []).filter((e) => !notOurs(e)); } catch { }
-  return { ours: entries.filter((e) => !renderGraphs(e)).map(withWhere), renderGraph: entries.filter(renderGraphs).length };
+  try { entries = JSON.parse(r.out).entries ?? []; } catch { }
+  return ownErrors(entries, since);
 }
 
 export async function allLogs() {

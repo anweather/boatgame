@@ -426,6 +426,11 @@ var PlannerCore = (function () {
 
   function halfOf(kind, rules) { return rules.kinds[kind].width / 2; }
 
+  function quayOf(l, island) {
+    const q = l?.squares?.find((x) => x.kind === 'quay');
+    return q ? q.at : island?.quay ?? null;
+  }
+
   function endReason(l, s, k, island, rules) {
     const p = k === 0 ? s.points[0] : s.points[s.points.length - 1];
     if (s.ends[k]) return { why: 'reason', text: s.ends[k] };
@@ -437,7 +442,8 @@ var PlannerCore = (function () {
     for (const q of l.squares) if (Math.hypot(p[0] - q.at[0], p[1] - q.at[1]) <= q.radius + NEAR.square + halfOf(s.kind, rules)) return { why: 'square', text: q.name || q.id };
     for (const g of l.gates) if (Math.hypot(p[0] - g.at[0], p[1] - g.at[1]) <= NEAR.gate) return { why: 'gate', text: g.name || 'a gate' };
     for (const m of l.landmarks) if (Math.hypot(p[0] - m.at[0], p[1] - m.at[1]) <= NEAR.landmark) return { why: 'landmark', text: m.name || m.id };
-    if (island) for (const q of [island.quay, ...(island.landings ?? [])]) if (Math.hypot(p[0] - q[0], p[1] - q[1]) <= NEAR.quay) return { why: 'quay', text: 'the quay' };
+    const quay = quayOf(l, island);
+    for (const q of [...(quay ? [quay] : []), ...(island?.landings ?? [])]) if (Math.hypot(p[0] - q[0], p[1] - q[1]) <= NEAR.quay) return { why: 'quay', text: 'the quay' };
     return null;
   }
 
@@ -558,7 +564,8 @@ var PlannerCore = (function () {
     const nets = mainNetworks(l, rules);
     const greats = l.landmarks.filter((m) => m.kind === 'great');
     const reaches = (net, p, within) => net.some((s) => toLine(p, s.points).d <= within);
-    const quayToGreat = island && greats.length > 0 && nets.some((net) => reaches(net, island.quay, NEAR.quay) && greats.some((m) => reaches(net, m.at, NEAR.landmark + 10)));
+    const quay = quayOf(l, island);
+    const quayToGreat = !!quay && greats.length > 0 && nets.some((net) => reaches(net, quay, NEAR.quay) && greats.some((m) => reaches(net, m.at, NEAR.landmark + 10)));
     const named = l.districts.filter((d) => d.name && d.points.length >= 3);
     const meeting = nodes.filter((n) => n.arms >= 3);
     const out = [];
@@ -590,7 +597,7 @@ var PlannerCore = (function () {
     s.ends.reverse();
   }
 
-  return { FORMAT, KINDS, SQUARE_KINDS, EDGE_KINDS, LANDMARK_KINDS, ITEMS, PALETTE, inflate, decodePng, makeGround, emptyLayout, normalize, serialize, parse, nextId, simplify, hull, toLine, toSegment, lengthOf, inside, layoutFromPlan, stretch, stretchClass, check, insertPoint, removePoint, reverse, flights, pt };
+  return { FORMAT, KINDS, SQUARE_KINDS, EDGE_KINDS, LANDMARK_KINDS, ITEMS, PALETTE, inflate, decodePng, makeGround, emptyLayout, normalize, serialize, parse, nextId, simplify, hull, toLine, toSegment, lengthOf, inside, layoutFromPlan, quayOf, stretch, stretchClass, check, insertPoint, removePoint, reverse, flights, pt };
 })();
 if (typeof globalThis !== 'undefined') globalThis.PlannerCore = PlannerCore;
 </script>
@@ -987,7 +994,7 @@ if (typeof globalThis !== 'undefined') globalThis.PlannerCore = PlannerCore;
       for (let i = 0; i < 10; i++) { const r = i % 2 ? 4 : 10, a = -Math.PI / 2 + i * Math.PI / 5; ctx.lineTo(x + r * Math.cos(a), y + r * Math.sin(a)); }
       ctx.closePath(); ctx.fillStyle = m.kind === 'great' ? '#d4a017' : '#c9c2b0'; ctx.fill(); ctx.strokeStyle = '#3a2a10'; ctx.lineWidth = 1.2; ctx.stroke();
     }
-    const quay = toScreen(state.island.quay);
+    const quay = toScreen(C.quayOf(L, state.island));
     ctx.fillStyle = '#1f4f7a'; ctx.beginPath(); ctx.arc(quay[0], quay[1], 6, 0, Math.PI * 2); ctx.fill();
     for (const l of state.island.landings ?? []) { const [x, y] = toScreen(l); ctx.fillStyle = '#1f4f7a'; ctx.fillRect(x - 3, y - 3, 6, 6); }
     if ($('showNames').checked) drawNames(L);

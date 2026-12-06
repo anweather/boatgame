@@ -157,6 +157,10 @@ machine with .NET 8 or later and git but no Unity can work on them.
   module only through a reach the map does not allow is missed by a round and caught by the whole long set, which runs
   after the merge (the after-batch run, the nightly, `make/nightly.mjs`) and on `picked.mjs --all --long`; a failure there
   is bisected over the batch.
+- **A city-plan change retakes the seeds it moves (B381, 2026-12-05):** `IslandSeedsTests` pins every seed's islands,
+  and a chalk plan change moved seeds 4 and 9 over four merges (C107, C112, C114, C129) with nobody retaking them. A task
+  that changes a city's plan runs the long seeds test (`IslandSeedsTests`) and, where a seed moved by its intent, retakes
+  that seed's value in its own commit, naming itself; a seed moved by no intent is a fault to report.
 - **A long class that passed on the same inputs is not run again (T128, the user, 2026-11-29: "Why not work on test
   optimizations more?"):** `picked.mjs --long` (a round, and `--all --long`, the after-batch run's long step) keeps a
   **pass record** in `.cache/long-passed.json` (`tools/lib/longpass.mjs`, never committed): for each long class a hash of

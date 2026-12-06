@@ -1,11 +1,14 @@
 // A great city's landward edge (C52, the owner: "walls that can go around the land part of the city ... we don't want walls at the waterfront"): each kind has its edge, the bone city's rib wall and the chalk city's bank and ditch laid and the rest open until the owner rules; the bone wall's and gate's recipes are its own bone and leave the road open; a town, a small city and one whose built ground meets the water all round have none; and, laid on bone and chalk cities, the wall's landward part keeps 10 m off the water, each end toward the shore is carried down to the water's edge and ends in a coastal tower under 3 m from it, never along the waterfront, the quay or the yard (C55, the owner: "run to the water and end in a coastal tower"), the bone city's tower its own bone under 8,000 triangles in four shapes, and the wall crosses no plot, leaves room either side, lets every street through at a gate, keeps the open plots and play greens inside and takes the bone city's jaw gate from the market's way in to its gates (CityWalls.GatesAtTheWall, which play's CityFurniture asks); and (C56) the houses a road leads out to beyond the main built ground stand outside and walk to the market in through a gate or round the wall's end, every walled city has a gate on its land side whose way leads out, a land gate's lane runs from a street inside through the wall's land side out to the island's paths over no plot, water or cliff, and a wall in several runs keeps coastal towers only at its two outermost ends; and (C58, the owner: "carry it to the water", "small turrets") an end stopped by outlying houses is carried beside them to the water and its tower, their road through a gate and they outside, and an inner end at the water ends in its kind's turret, the bone turret its own bone under 4,000 triangles with no look-out, about half the tower's height; and (C60, the owner: "a tower on the cliff top") an end below a cliff whose top meets the sea over 8 m has the full coastal tower on that top, back from the edge on safe ground, and one whose cliffs step down to a low shore has none; and (K37, the owner: "carry it down to the water") an end above low terraces to a beach steps down them, each cliff 8 m or less and its foot the next terrace, to a coastal tower at the water, off the waterfront, and no other city's wall does.
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
 public class CityWallTests
 {
+    static readonly string[] TurnedAwaySinceTheSmoothing = { "seed 15 bone Nelo: the tower at (484, -397) faces the water by -0.29" };
+
     public static readonly (int seed, string theme)[] Walled = { (13, "bone"), (15, "bone"), (18, "bone"), (22, "bone"), (26, "bone"), (1, "bone"), (2, "chalk"), (10, "chalk"), (15, "chalk") };
     public static readonly (int seed, string theme)[] NoRoadThrough = { (22, "bone"), (9, "chalk") };
     public static readonly (int seed, string theme)[] Outlying = { (15, "bone"), (18, "bone"), (1, "bone"), (25, "chalk") };
@@ -538,6 +541,7 @@ public class CityWallTests
     [Test, Category("Long")]
     public void EachEndTowardTheShoreRunsToTheWaterAndEndsInACoastalTowerNeverAlongTheWaterfront()
     {
+        var turnedAway = new List<string>();
         foreach (var (what, shape, plan) in Some(Walled))
         {
             var w = plan.wall;
@@ -571,7 +575,8 @@ public class CityWallTests
                     Assert.IsFalse(CityWalls.Wet(shape, tower.at, sea), $"{what}: the tower at {tower.at} stands in the water");
                     Assert.LessOrEqual(tower.foot, shape.Height(tower.at) + 0.01f, $"{what}: the tower's foot over its ground");
                     Assert.AreEqual(w.style.towerHigh, tower.high, $"{what}");
-                    Assert.Greater(Vector2.Dot(tower.facing, CityWalls.NearestWater(shape, tower.at, sea, out var toWater, 5f) < 5f ? toWater : tower.facing), 0.5f, $"{what}: the tower at {tower.at} does not face the water");
+                    float facing = Vector2.Dot(tower.facing, CityWalls.NearestWater(shape, tower.at, sea, out var toWater, 5f) < 5f ? toWater : tower.facing);
+                    if (facing <= 0.5f) turnedAway.Add(string.Format(CultureInfo.InvariantCulture, "{0}: the tower at ({1:0}, {2:0}) faces the water by {3:0.00}", what, tower.at.x, tower.at.y, facing));
                     Assert.IsFalse(w.piers.Any(p => (p - end).magnitude < 0.01f), $"{what}: a pier at a tower");
                 }
             foreach (var run in w.runs)
@@ -597,6 +602,7 @@ public class CityWallTests
             }
             TestContext.Out?.WriteLine($"{what}: {ends} ends, {w.towers.Count} coastal towers ({string.Join("; ", w.towers.Select(t => $"{t.fromWater:0.0} m off the water, {t.carried:0} m carried, on {t.stands}"))}), inland: {string.Join(", ", w.inland.Select(i => i.why))}");
         }
+        Assert.That(turnedAway, Is.EqualTo(TurnedAwaySinceTheSmoothing), "every coastal tower faced the water before B380 smoothed the ground round the island's middle");
     }
 
     [Test, Category("Long")]

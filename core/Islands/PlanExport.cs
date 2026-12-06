@@ -6,12 +6,13 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Text;
+using System.Text.Json;
 using UnityEngine;
 
 public static class PlanExport
 {
     public const float Cell = 2f, Margin = 150f, HeightLowest = -20f, HeightStep = 0.01f;
-    public const string Heights = "heights.png", HeightsToday = "heights-today.png", Ground = "ground.png", IslandFile = "island.json", PlanFile = "plan.json", RulesFile = "rules.json";
+    public const string Layout = "layout.json", Heights = "heights.png", HeightsToday = "heights-today.png", Ground = "ground.png", IslandFile = "island.json", PlanFile = "plan.json", RulesFile = "rules.json";
 
     public sealed class Grid
     {
@@ -88,7 +89,7 @@ public static class PlanExport
         SaveGrey16(Path.Combine(folder, Heights), grid.width, grid.height, heights);
         SaveGrey16(Path.Combine(folder, HeightsToday), grid.width, grid.height, today);
         ground.Save(Path.Combine(folder, Ground));
-        File.WriteAllText(Path.Combine(folder, IslandFile), IslandJson(seed, which, bare, grid, plan));
+        File.WriteAllText(Path.Combine(folder, IslandFile), IslandJson(seed, which, bare, grid, plan, LayoutQuay(folder)));
         File.WriteAllText(Path.Combine(folder, PlanFile), PlanJson(seed, plan));
         File.WriteAllText(Path.Combine(folder, RulesFile), RulesJson(plan));
         Console.WriteLine($"{plan.name} ({plan.theme.id}, seed {seed}): {grid.width} x {grid.height} cells of {grid.cell:0} m, {plan.streets.Count} streets, {plan.plots.Count} plots, to {folder}");
@@ -176,7 +177,22 @@ public static class PlanExport
 
     static string Word(object e) => e.ToString().ToLowerInvariant();
 
-    static string IslandJson(int seed, string which, IslandShape bare, Grid grid, CityPlan plan)
+    public static Vector2? LayoutQuay(string folder)
+    {
+        var file = Path.Combine(folder, Layout);
+        if (!File.Exists(file)) return null;
+        using var doc = JsonDocument.Parse(File.ReadAllText(file));
+        if (!doc.RootElement.TryGetProperty("squares", out var squares)) return null;
+        foreach (var q in squares.EnumerateArray())
+            if (q.TryGetProperty("kind", out var kind) && kind.GetString() == "quay")
+            {
+                var at = q.GetProperty("at");
+                return new Vector2(at[0].GetSingle(), at[1].GetSingle());
+            }
+        return null;
+    }
+
+    static string IslandJson(int seed, string which, IslandShape bare, Grid grid, CityPlan plan, Vector2? layoutQuay)
     {
         var sb = new StringBuilder("{\n");
         sb.Append($"  \"format\": \"boatgame-city-island\",\n  \"version\": 1,\n  \"seed\": {seed},\n  \"city\": {Q(plan.theme.id)},\n  \"name\": {Q(plan.name)},\n  \"which\": {Q(which)},\n");
@@ -184,7 +200,7 @@ public static class PlanExport
         sb.Append($"  \"grid\": {{ \"x0\": {F(grid.x0)}, \"z0\": {F(grid.z0)}, \"cell\": {F(grid.cell)}, \"width\": {grid.width}, \"height\": {grid.height} }},\n");
         sb.Append($"  \"heights\": {{ \"file\": {Q(Heights)}, \"today\": {Q(HeightsToday)}, \"lowest\": {F(HeightLowest)}, \"step\": {HeightStep.ToString("0.###", CultureInfo.InvariantCulture)} }},\n  \"todayGround\": \"heights-today.png: the same cells as the game lays the island with today's city (its streets cut in, its terraces and raised shore), the ground today's plan is judged on\",\n");
         sb.Append($"  \"groundImage\": {Q(Ground)},\n  \"seaLevel\": 0,\n");
-        sb.Append($"  \"quay\": {P(plan.quay)},\n  \"quayEnd\": {P(plan.quayEnd)},\n  \"seaward\": {P(plan.seaward)},\n  \"anchorage\": {P(plan.anchorage)},\n");
+        sb.Append($"  \"quay\": {P(layoutQuay ?? plan.quay)},\n  \"quayFrom\": {Q(layoutQuay.HasValue ? Layout : PlanFile)},\n  \"planQuay\": {P(plan.quay)},\n  \"quayEnd\": {P(plan.quayEnd)},\n  \"seaward\": {P(plan.seaward)},\n  \"anchorage\": {P(plan.anchorage)},\n");
         sb.Append($"  \"landings\": {Line(plan.quayLandings)},\n  \"wind\": {P(plan.wind)},\n  \"market\": {P(plan.market)},\n  \"cityRadius\": {F(plan.radius)}\n}}\n");
         return sb.ToString();
     }

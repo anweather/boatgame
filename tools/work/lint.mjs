@@ -9,7 +9,7 @@ import { farFindings, bendFindings, screenFindings, twiceFindings, MostFarPixelR
 import { readRows, layerOf } from './rules/layers.mjs';
 import { blanked } from './rules/csharp.mjs';
 import { reachFindings } from './rules/modules.mjs';
-import { sealedFindings, cutFindings } from './rules/assemblies.mjs';
+import { sealedFindings, cutFindings, pieceFindings } from './rules/assemblies.mjs';
 import { folderFindings } from './rules/modulefolders.mjs';
 import { handedFindings } from './rules/handed.mjs';
 import { cityIdFindings, byTypeFindings, knownText as cityIdsKnownText, CatalogFile, KnownFile as cityIdsKnownFile, Fails as cityIdsFail } from './rules/cityids.mjs';
@@ -32,7 +32,8 @@ Rules:
   assembly     a sealed assembly's types (tools/work/rules/assemblies.mjs: the city's look, Scripts/City/Look/) named only
                by the folders its row allows (T111)
                and each cut assembly held to its row in tools/work/modules.txt: its .asmdef's references, Boat.Analyzers,
-               its files in its folder (R17)
+               its files in its folder (R17); and each assembly of the chemistry piece has its row there and references no
+               more than it lets (I25)
   comment      no comments in C# or shader code (the game's, unity/Assets/Boat, and the .NET build's, core/), but for
                one at the top of the file, above its first type
   clock        the game tells the time by GameClock (D17): no direct read of Unity's Time, real time, DateTime.Now
@@ -303,6 +304,13 @@ function main() {
   const cut = cutFindings(new Map([...texts].filter(([p]) => /^unity\/Assets\/Boat\/(Scripts|Editor)\//.test(p))), asmdefs, readFileSync(join(root, 'tools', 'work', 'modules.txt'), 'utf8'));
   errors.push(...cut.errors);
   console.log(`the cut assemblies (tools/work/modules.txt's rows with an .asmdef, R17): ${cut.cut.length} (${cut.cut.join(', ')}), ${cut.errors.length} not as their rows say`);
+  const pieceDefs = new Map();
+  for (const p of (staged ? git('ls-files') : git('ls-files', '--cached', '--others', '--exclude-standard')).split('\n').filter((x) => x.startsWith(chemistryPiece + '/') && x.endsWith('.asmdef'))) {
+    try { pieceDefs.set(p, staged ? git('show', ':' + p) : readFileSync(join(root, p), 'utf8')); } catch { }
+  }
+  const pieceAsm = pieceFindings(pieceDefs, readFileSync(join(root, 'tools', 'work', 'modules.txt'), 'utf8'));
+  errors.push(...pieceAsm.errors);
+  console.log(`the chemistry piece's assemblies (tools/work/modules.txt's rows, I25): ${pieceAsm.named.length} (${pieceAsm.named.join(', ')}), ${pieceAsm.errors.length} not as their rows say`);
   const defs = new Map();
   for (const p of (staged ? git('ls-files') : git('ls-files', '--cached', '--others', '--exclude-standard')).split('\n').filter((x) => x.startsWith('unity/Assets/Boat/') && /\.asm(def|ref)$/.test(x))) {
     try { defs.set(p, staged ? git('show', ':' + p) : readFileSync(join(root, p), 'utf8')); } catch { }

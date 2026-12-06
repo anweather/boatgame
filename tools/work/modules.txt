@@ -10,7 +10,8 @@
 #            once as a swatch, its kinds, forms and variants as layers over it, the kit's looks and the paintings; a leaf: only a module that names a library type uses it (the trim, M01)
 #   patches  the patches' rules (D38): wet, heat and fire on a thing's surface in small squares of a material, knowing nothing of what they cover
 #   chemistry the spell chemistry's rules (D41): the 5e game's chemistry core, a piece vendored read only at
-#            packages/com.anweather.chemistry-core, using no game code; none of the game's files is in it yet
+#            packages/com.anweather.chemistry-core, using no game code; none of the game's files is in it yet. Its two
+#            assemblies are the package's own, Chem.Land and Chemistry (taken into the Unity project, I25), named by no game one yet
 #   strike   a meteor's strike past the chemistry cells (D41): where a cast lands, its splash, steam and ring wave in the
 #            sea, its heat and blow on a boat's patches, as plain sums using no other module
 #   meteor   a meteor cast in play (D41): its aim, its fall, the strike's ring in the sea, its splash, steam, burst and
@@ -90,7 +91,8 @@ module tests    uses *
 # every file of it in its folder. node tools/work/modules.mjs --assemblies reports them.
 assembly Boat.World       Scripts/World/        world
 assembly Boat.CityKindFaces Scripts/CityKinds/Faces/ citykindfaces
-assembly Boat.Chemistry   -                     chemistry
+assembly Chem.Land        -
+assembly Chemistry        -                     chemistry +Chem.Land
 assembly Boat.Strike      Scripts/Strike/       strike
 assembly Boat.Games       Scripts/Games/        games
 assembly Boat.Goals       Scripts/Goals/        goals
