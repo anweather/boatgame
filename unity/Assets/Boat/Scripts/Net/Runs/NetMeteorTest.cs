@@ -2,7 +2,7 @@ using System.Globalization;
 using Unity.Netcode;
 using UnityEngine;
 
-// A test of a meteor cast playing together (D41, D19; tools/make/net.mjs <folder> 120 local meteor), on both copies (-net-test-meteor; it adds itself). Both aboard the raft. The joiner casts one into the sea 30 m off the raft's bow (a crew member's cast goes to the keeper, who sends it to everyone), then the host lowers the raft's sail and casts one onto her. Each copy logs each cast it hears and each strike it shows, with its ring's heights at three fixed places and ticks (whole-number sums of where and when it landed and on what), so the two copies' NET METEOR ring lines must be the same; and the raft's height when the sea ring passes her. Then the charm shelf (X22): both stand at the home shelf side by side, each takes a meteor charm off it with the right hand (each its own copy, on its own copy of the game), looks at the other and pictures it, and casts it into the sea with the left hand, 16 m apart; both copies must show all four strikes the same. Then the ship (X26; the user, 2026-12-01: a meteor on a ship tears holes in her): the host lays her at her pier and both board her; the joiner casts one onto her deck amidships, the host one near her port rail; the keeper tears and heats her patches and they go to the joiner as the patches' changes do, so both copies' NET METEOR step lines (the patches' hash, burning and broken every 40th patch step) must be the same, and all six rings.
+// A test of a meteor cast playing together (D41, D19; tools/make/net.mjs <folder> 120 local meteor), on both copies (-net-test-meteor; it adds itself). Both aboard the raft. The joiner casts one into the sea 30 m off the raft's bow (a crew member's cast goes to the keeper, who sends it to everyone), then the host lowers the raft's sail and casts one onto her. Each copy logs each cast it hears and each strike it shows, with its ring's heights at three fixed places and ticks (whole-number sums of where and when it landed and on what), so the two copies' NET METEOR ring lines must be the same; and the raft's height when the sea ring passes her. Then the charm shelf (X22): both stand at the home shelf side by side, each takes a meteor charm off it with the right hand (each its own copy, on its own copy of the game), looks at the other and pictures it, and casts it into the sea with the left hand, gathered and let go once full (X28), 16 m apart, the host first and the joiner after, each looking at the other and picturing her gather while she gathers, which each must see (CharmHands.GathersSeen); both copies must show all four strikes the same. Then the ship (X26; the user, 2026-12-01: a meteor on a ship tears holes in her): the host lays her at her pier and both board her; the joiner casts one onto her deck amidships, the host one near her port rail; the keeper tears and heats her patches and they go to the joiner as the patches' changes do, so both copies' NET METEOR step lines (the patches' hash, burning and broken every 40th patch step) must be the same, and all six rings.
 public class NetMeteorTest : MonoBehaviour
 {
     const double Begin = 20.0;
@@ -183,23 +183,47 @@ public class NetMeteorTest : MonoBehaviour
         }
         if (step == 23 && t > 34.0)
         {
-            var aim = at.position + at.right * 25f + at.forward * (host ? 4f : 12f);
-            s.TestLook(() => new Vector3(aim.x, 0f, aim.z));
-            s.TestHands(false, true);
+            if (host) Aim(s, at, host);
+            else LookAtTheOther(s);
+            step = host ? 24 : 230;
+            return;
+        }
+        if (step == 230 && t > 36.9)
+        {
+            Seen(who, "host");
+            step = 231;
+            return;
+        }
+        if (step == 231 && t > 38.0)
+        {
+            Aim(s, at, host);
             step = 24;
             return;
         }
-        if (step == 24 && t > 36.0)
+        if (step == 24 && t > (host ? 36.0 : 40.0))
         {
             s.TestHands(true, true);
+            step = 240;
+            return;
+        }
+        if (step == 240 && t > (host ? 37.6 : 41.6))
+        {
+            s.TestHands(false, true);
             step = 25;
             return;
         }
-        if (step == 25 && t > 38.5)
+        if (step == 25 && t > (host ? 38.5 : 42.5))
         {
             var c = CharmHands.Held(1) as SpellCharm;
             Debug.Log($"NET METEOR CHARM {who} cast {(c != null ? c.Casts : -1)} from the charm");
             Picture(who + "-charm-cast.png");
+            if (host) LookAtTheOther(s);
+            step = host ? 250 : 26;
+            return;
+        }
+        if (step == 250 && t > 40.9)
+        {
+            Seen(who, "joiner");
             step = 26;
             return;
         }
@@ -209,6 +233,27 @@ public class NetMeteorTest : MonoBehaviour
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET METEOR charms done: {0} casts heard, {1} strikes shown", Meteors.Instance != null ? Meteors.Instance.Heards : 0, shown));
             step = 27;
         }
+    }
+
+    static void Aim(Sailor s, Transform at, bool host)
+    {
+        var aim = at.position + at.right * 25f + at.forward * (host ? 4f : 12f);
+        s.TestLook(() => new Vector3(aim.x, 0f, aim.z));
+        s.TestHands(false, true);
+    }
+
+    static void LookAtTheOther(Sailor s)
+    {
+        NetSailor other = null;
+        foreach (var o in NetSailor.All)
+            if (o != null && !o.IsOwner) other = o;
+        if (other != null) s.TestLook(() => other.Eyes + Vector3.down * 0.4f);
+    }
+
+    static void Seen(string who, string other)
+    {
+        Debug.Log($"NET METEOR CHARM {who} sees {CharmHands.GathersSeen} gather by the {other} ({CharmHands.SeenGathers.Count} gathering now)");
+        Picture($"{who}-sees-the-{other}-gather.png");
     }
 
     static void Picture(string name)

@@ -41,7 +41,7 @@ Nobody has listened to it yet: the levels are sane by number only.
   `Sounds.Lifted`. The sound module answers (`AskedSounds`, registered at load
   in a build and in the Editor): each name's recipe and the voice group it plays
   in (the bell's `Bell: rung` and `Bell: flat`, the switches' `Gong`, `Offering`
-  and `Calm stone`, the peg's `Peg: knock`, the hurry's told `Hurry: sign`, `Hurry: light` and `Hurry: wind`, C72), the clip made once on the first ask.
+  and `Calm stone`, the peg's `Peg: knock`, the hurry's told `Hurry: sign`, `Hurry: light` and `Hurry: wind`, C72; a charm's gather `Charm: swell`, `Charm: chime` and `Charm: fizz`, X28), the clip made once on the first ask.
   A name it does not know is a warning, not a sound. A new one-shot is a recipe
   in `AskedSounds` and a call where it happens. `AskedSoundsTests`.
 - Thunder (`Lightning`, the sky's) is asked for by name too (R04): `Thunder: rumble` and `Thunder: crack`, their

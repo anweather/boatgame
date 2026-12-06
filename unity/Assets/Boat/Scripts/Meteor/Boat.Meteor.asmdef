@@ -1,7 +1,7 @@
 {
     "name": "Boat.Meteor",
     "rootNamespace": "",
-    "references": ["Boat.Materials", "Boat.World", "Boat.LandPlan", "Boat.Save", "Boat.Sky", "Boat.Air", "Boat.Far", "Boat.Sea", "Boat.Look", "Boat.Land", "Boat.Boats", "Boat.Patches", "Boat.BoatPlan", "Boat.Strike", "Unity.RenderPipelines.Core.Runtime", "Boat.Analyzers"],
+    "references": ["Boat.Materials", "Boat.World", "Boat.LandPlan", "Boat.Save", "Boat.Sky", "Boat.Air", "Boat.Far", "Boat.Sea", "Boat.Look", "Boat.Land", "Boat.Boats", "Boat.Patches", "Boat.BoatPlan", "Boat.Strike", "Unity.InputSystem", "Unity.RenderPipelines.Core.Runtime", "Boat.Analyzers"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

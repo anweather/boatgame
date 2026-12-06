@@ -17,7 +17,7 @@ point below.
   tests in `core/Tests/`, run by the chemistry project (below, "Checks"). **Scene part:** none; `Editor/MeteorDev.cs`
   (a development menu item) compiles into `Boat.Parts` by its `.asmref`.
 - **Prove a change:** `node tools/work/lint.mjs`, `node tools/make/compile.mjs`, `node tools/check/picked.mjs --run`,
-  `node tools/measure/meteor/meteor.mjs`, and two players (`make/net.mjs <folder> 60 local meteor`) for a send.
+  `node tools/measure/meteor/meteor.mjs`, `node tools/measure/meteor/charm.mjs` for the hands, and two players (`make/net.mjs <folder> 60 local meteor`) for a send.
 
 ## What is where
 
@@ -43,9 +43,11 @@ point below.
   rigidbody, the rogue waves and their crests aboard, `METEOR` and `ROGUE` log lines), `MeteorTargets` (`IStrikeTargets` over `Every<Boat>` and `Islands`: the ship as her `PatchesShown` patches, any other boat as a 0.5 m grid of points), `RingInSea`
   (a wave group as an `ISeaHeightSource`, taken down in the shallows: under `shallowShare` of its length, to nothing at
   the shore, so it never stands on land), `MeteorLooks` (the rock, the splash column, the steam, the burst, with the
-  village's flame and smoke shaders), `SpellCharm` (the meteor's and the wave's charm), `CharmShelf` and `CharmHands` (below), `Editor/MeteorDev` (the
+  village's flame and smoke shaders), `SpellCharm` (every charm in a hand, X28: held, gathered, cast, dropped, thrown), `CharmGlow` (a gather seen),
+  `CharmShelf` and `CharmHands` (below), `Editor/MeteorDev` (the
   dev cast below).
-- **Plain C# too:** `CharmShelfPlan`, the charm shelf's kinds, size, slots, places and how long a charm let go lasts
+- **Plain C# too:** `CharmCasting` (X28), the gather's stages, the tap and the throw, the hand's icon
+  (`core/Tests/CharmCastingTests.cs`); `CharmShelfPlan`, the charm shelf's kinds, size, slots, places and how long a charm let go lasts
   (`core/Tests/CharmShelfTests.cs`, in `core/Tests.Chemistry` with the module's other plain code); where the shelves
   stand against the real ship and home island: `Editor/Tests/CharmShelfPlaceTests.cs` (Unity only).
 - **The sea's extension point** (in `../Sea/`, the sea's own): `SeaHeightSources`, a list of `ISeaHeightSource`
@@ -64,14 +66,21 @@ this folder, the way the dock's bell is struck: look and close a hand.
   gets its own copy (`SpellCharm.InHand`); the shelf keeps its own. Each player takes hers on her own copy of the
   game, so two players can each hold a meteor charm. A charm has no collider and no body, so it moves nothing in the
   world's physics, and it is never saved.
-- **Holding it:** it stays in that hand while the hand is held, seated in that hand's palm (`ILandCrew.Palm`, from the
-  body's own hand bones, `RobotBody.PalmAt`), so it moves with the hand. Opening the hand lays it under the hand on a deck
-  or the ground, where looking at it and closing a free hand takes it again (no copy made); left there it fades after
-  `CharmShelfPlan.LaidLasts` (2 minutes). Let go over the water it sinks and is gone. Either way the shelf has
-  another. A handle or loose thing looked at wins the hand, as a handle wins over a bundle.
+- **Holding it (X28, `../../../../docs/charms.md`):** it stays in that hand's palm with the button let go (`ILandCrew.Palm`,
+  from the body's own hand bones, `RobotBody.PalmAt`), so it moves with the hand, until it is dropped or thrown; the
+  hand's icon (`SpellCharm.OnGUI`, `CharmCasting.Icon`: the charm's symbol) shows low on that hand's side. Its own
+  hand's button, once let up after the take: a tap (`CharmCasting.TapSeconds`, 0.25 s) drops it under the hand on a
+  deck or the ground, where looking at it and closing a free hand takes it again (no copy made); left there it fades
+  after `CharmShelfPlan.LaidLasts` (2 minutes); over the water it sinks and is gone. Held longer and let go it is
+  thrown along the look (`CharmCasting.ThrowVelocity`, 4 to 14 m/s over a second's more hold), stepped under gravity
+  each frame and lying or sinking where it comes down. Either way the shelf has another. A handle or loose thing that
+  hand takes, a jolt or a knock-down (`Shocked.HandsOpen`) drops it too.
 - **Using it:** holding it, the place where the look meets the sea or the ground (boats and sails looked through)
   shows as an orange ring the burst's size, where it will land (past 120 m, where it falls short). **Close the
-  other, empty hand** to cast it there; one at a time, the next once the last has landed and half a second more.
+  other, empty hand** to start the **gather** (X28, `CharmGlow`: over `CharmCasting.GatherSeconds`, 1.2 s, in that casting hand a halo
+  and a light of the charm's colour grow, a swell at the start and a chime at half and at full, the pad rumbling at
+  each stage (`CharmHands.Rumble`), the ring widening, beating once full); **let it go once full** to cast it there,
+  before that to cancel it; one at a time, the next once the last has landed and half a second more.
 - **Its look:** the village's flame shader tinted orange (`MeteorLooks.CharmMaterial`), the rock's too.
 - For development, **Boat > Dev > Cast a Meteor Where the Eyes Look** in Play mode, or `Meteors.Here.Cast(from,
   aim)` / `CastAtLook(Camera.main)` from a tool, still cast without the charm; neither is in a build.
@@ -197,8 +206,11 @@ add more spells via charms." Where: "Home. Then boat. Raft doesn't get one. It g
   as `SpellCharm.InHand(hand, kind)`) and its name in `CharmHands.Gives`. A fifth kind is a name in `CharmShelfPlan.Kinds` and
   its marks in `CharmShelfPlan.Symbol` too (the board's pegs are spaced by the count; `CharmShelfTests` hold that they
   fit, and `CharmShelfPlaceTests` that the board still fits the cabin).
-- **What waits:** the other players' held charms are not drawn on your copy (a charm is each copy's own; only its
-  cast is shared).
+- **Playing together (X28):** the other players' held charms are not drawn on your copy (a charm is each copy's own),
+  but a gather is: its start, its cast or its cancel go to every peer as `Shared.Send.Charm(kind, hand, aim, 0,
+  Meteors.GatherBegun / GatherCast / GatherCancelled, who)`, and each other peer shows the glow at that player's hand
+  (`CharmHands.HeardGather`, `CharmGlow.Seen`, kept beside her eyes as she turns; `CHARM ... gather ... seen here`
+  lines).
 
 ## Holes where it lands (X26; the user, 2026-12-01: "Yes, holes where it lands")
 

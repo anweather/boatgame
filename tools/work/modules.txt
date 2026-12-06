@@ -124,7 +124,7 @@ assembly Boat.CityLook    Scripts/City/Look/    +Boat.World +Boat.Materials +Boa
 assembly Boat.CityFaces   Scripts/City/Faces/   +Boat.World +Boat.IslandMaker
 assembly Boat.CityScene   Scripts/City/Scene/   +Boat.World +Boat.Materials +Boat.IslandMaker +Boat.CityLook +Boat.CityFaces +Boat.CityKindFaces
 assembly Boat.City        Scripts/City/Game/    city +Boat.CityLook +Boat.CityFaces +Boat.CityScene +Boat.MadeIslands
-assembly Boat.Meteor      Scripts/Meteor/       meteor +Unity.RenderPipelines.Core.Runtime
+assembly Boat.Meteor      Scripts/Meteor/       meteor +Unity.InputSystem +Unity.RenderPipelines.Core.Runtime
 assembly Boat.Player      Scripts/Play/         player +Unity.InputSystem +Unity.RenderPipelines.Core.Runtime
 assembly Boat.Sound       Scripts/Sound/        sound +Boat.Look +Unity.Mathematics
 assembly Boat.Menu        Scripts/Menu/         menu +Boat.IslandMaker +Boat.CityScene +Unity.InputSystem +Unity.RenderPipelines.Universal.Runtime

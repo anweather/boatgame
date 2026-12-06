@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The iceberg charm (X25, docs/design/spells/iceberg.md), checked in the open Editor's Play mode: the ship laid in water deep enough for a berg's keel, a berg cast 150 m off her: it rises in 8 s with its ring, refused within 15 m of her; its size against hers (its waterline's length and width, its top and its keel, drawn, against her length, beam and main mast's truck), its triangles at each level and its colliders; it drifts down the keeper's wind at 2% of it. Then the ship run onto its spur at 3 knots (a scrape: no patch broken) and at 8 knots (one patch broken at the contact, her leak, those standing thrown down, how fast she comes off it); then the iceberg charm off the home shelf: its outline, grey near a boat, cast by closing the other hand; then the berg calved early: its pieces part and sink and it is gone. With --film <folder>: stills of the berg beside the ship (from her deck and from above), films of each strike and of the calving, and a contact sheet.
+// The iceberg charm (X25, docs/design/spells/iceberg.md), checked in the open Editor's Play mode: the ship laid in water deep enough for a berg's keel, a berg cast 150 m off her: it rises in 8 s with its ring, refused within 15 m of her; its size against hers (its waterline's length and width, its top and its keel, drawn, against her length, beam and main mast's truck), its triangles at each level and its colliders; it drifts down the keeper's wind at 2% of it. Then the ship run onto its spur at 3 knots (a scrape: no patch broken) and at 8 knots (one patch broken at the contact, her leak, those standing thrown down, how fast she comes off it); then the iceberg charm off the home shelf: its outline, grey near a boat, gathered by closing the other hand and cast as it is let go once full (X28); then the berg calved early: its pieces part and sink and it is gone. With --film <folder>: stills of the berg beside the ship (from her deck and from above), films of each strike and of the calving, and a contact sheet.
 import { mkdirSync, rmSync, readdirSync, copyFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
@@ -198,12 +198,12 @@ return string.Format(inv, "{0:0.0} {1:0.0} {2:0.0} {3:0.0} {4:0.0} {5:0.0} {6:0.
     if (filmTo) { const f = path.join(filmTo, 'stills', 'iceberg-charm-outline.png'); await editor.capture(f); stills.push(f); }
     console.log(`     held and aimed off the home shore: ${aiming}`);
     const raisedBefore = Number(await r(`${pre} return I.Raised.ToString();`));
-    await r(`${pre} s.TestHands(true, true); return 1;`);
-    await editor.seconds(1);
+    await r(`${pre} var c = CharmHands.Held(1) as SpellCharm; float t0 = GameClock.Time; s.TestHands(true, true); UnityEngine.Events.UnityAction hook = null; hook = () => { if ((c != null && c.Stage == CharmCasting.Stage.Full) || GameClock.Time - t0 > CharmCasting.GatherSeconds + 1f) { s.TestHands(false, true); UnityEngine.Application.onBeforeRender -= hook; } }; UnityEngine.Application.onBeforeRender += hook; return 1;`);
+    await editor.seconds(2.5);
     const after = await r(`${pre} var c = SpellCharm.Last; return c.Casts + " " + I.Raised + " " + I.Refusals + " " + I.LastRefusal.Replace(' ', '_');`);
     const [casts, raisedNow] = after.split(' ').map(Number);
     const outlined = aiming.startsWith('True');
-    check(outlined && ((aiming.includes('clear') && casts === 1 && raisedNow === raisedBefore + 1) || (!aiming.includes('clear') && casts === 0 && raisedNow === raisedBefore)), `held, its outline lies on the sea where it will rise, white or grey (${aiming}); closing the other hand casts it where it is clear (${after})`);
+    check(outlined && ((aiming.includes('clear') && casts === 1 && raisedNow === raisedBefore + 1) || (!aiming.includes('clear') && casts === 0 && raisedNow === raisedBefore)), `held, its outline lies on the sea where it will rise, white or grey (${aiming}); closing the other hand gathers and letting it go once full casts it where it is clear (${after})`);
     await gameSeconds(3);
     await r(`${pre} s.TestHands(false, false); s.TestLook(() => null); return 1;`);
   }

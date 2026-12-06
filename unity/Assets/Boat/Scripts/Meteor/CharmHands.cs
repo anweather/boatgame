@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 // The charms a hand holds (X22; the user, 2026-11-30: "You pull something off it and you get a copy of the charm. That way two people could meteor."): it lays the charm boards (CharmShelf) once their places are there, the home one when the village is built and the ship's in her cabin, and takes the charm the look rests on, within arm's reach, into a free hand that closes: off a shelf a fresh copy (each player her own, made on her own copy of the game), or a charm lying where it was let go. Each kind's look and copy are named here by CharmShelfPlan.Kinds (Stone, Copy); a kind with no copy yet (Gives) has its peg and symbol but hands out nothing, and closing a hand on it does nothing else. One charm a hand; a hand that took one this frame does nothing else with that close. Not saved: a charm let go fades or sinks (CharmShelfPlan), and the shelves hand out more.
 [DefaultExecutionOrder(990)]
@@ -21,6 +22,17 @@ public class CharmHands : MonoBehaviour
     public int LookedSlot { get; private set; } = -1;
     public ICharm LookedCharm { get; private set; }
     public int Copies { get; private set; }
+
+    public const float RumbleFor = 0.12f;
+
+    public static readonly Dictionary<int, CharmGlow> SeenGathers = new Dictionary<int, CharmGlow>();
+
+    public static int GathersSeen { get; private set; }
+
+    static float rumbleUntil = -1f;
+    static Texture2D disc;
+
+    public static Texture2D Disc => disc != null ? disc : disc = Round(64);
 
     public static bool LookingAtOne => Instance != null && (Instance.LookedShelf != null || Instance.LookedCharm != null);
 
@@ -54,6 +66,53 @@ public class CharmHands : MonoBehaviour
         return look;
     }
 
+    public static void Rumble(CharmCasting.Stage stage)
+    {
+        var pad = Gamepad.current;
+        if (pad == null) return;
+        float low = stage switch { CharmCasting.Stage.Begun => 0.15f, CharmCasting.Stage.Half => 0.35f, CharmCasting.Stage.Full => 0.7f, _ => 0f };
+        pad.SetMotorSpeeds(low, low * 0.7f);
+        rumbleUntil = low > 0f ? GameClock.Time + RumbleFor * (1f + (int)stage * 0.5f) : -1f;
+    }
+
+    public static void HeardGather(CharmKind kind, Vector3 hand, int what, int who)
+    {
+        foreach (var c in Crews.Shared)
+            if (Crews.Alive(c) && c.IsOwner && c.Who == who) return;
+        SeenGathers.TryGetValue(who, out var glow);
+        if (what == Meteors.GatherBegun)
+        {
+            IShared gatherer = null;
+            foreach (var c in Crews.Shared)
+                if (Crews.Alive(c) && c.Who == who) gatherer = c;
+            if (gatherer == null) return;
+            if (glow != null) Destroy(glow.gameObject);
+            SeenGathers[who] = CharmGlow.Seen(gatherer, CharmShelfPlan.Kinds[(int)kind], hand);
+            GathersSeen++;
+            Debug.Log($"CHARM a {CharmShelfPlan.Kinds[(int)kind]} gather by player {who} seen here ({GathersSeen} seen)");
+            return;
+        }
+        if (glow == null) return;
+        glow.End(what == Meteors.GatherCast);
+        SeenGathers.Remove(who);
+        Debug.Log($"CHARM player {who}'s {CharmShelfPlan.Kinds[(int)kind]} gather {(what == Meteors.GatherCast ? "cast" : "let go")} seen here");
+    }
+
+    static Texture2D Round(int n)
+    {
+        var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { hideFlags = HideFlags.DontSave, wrapMode = TextureWrapMode.Clamp };
+        var px = new Color32[n * n];
+        for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float r = new Vector2(x + 0.5f - n * 0.5f, y + 0.5f - n * 0.5f).magnitude / (n * 0.5f);
+                px[y * n + x] = new Color(1f, 1f, 1f, Mathf.Clamp01(1f - r) * Mathf.Clamp01(1f - r));
+            }
+        t.SetPixels32(px);
+        t.Apply(false, true);
+        return t;
+    }
+
     public static bool Gives(string kind) => kind == "meteor" || kind == "wave" || kind == "lightning" || kind == "iceberg";
 
     static ICharm Copy(string kind, int hand) => kind switch
@@ -79,12 +138,20 @@ public class CharmHands : MonoBehaviour
         if (Instance != this) return;
         Instance = null;
         held[0] = held[1] = null;
+        SeenGathers.Clear();
+        if (rumbleUntil >= 0f && Gamepad.current != null) Gamepad.current.ResetHaptics();
+        rumbleUntil = -1f;
     }
 
     void LateUpdate()
     {
         using var cost = Cost.Of("CharmHands.LateUpdate");
         LayShelves();
+        if (rumbleUntil >= 0f && GameClock.Time >= rumbleUntil)
+        {
+            rumbleUntil = -1f;
+            if (Gamepad.current != null) Gamepad.current.ResetHaptics();
+        }
         LookedShelf = null;
         LookedSlot = -1;
         LookedCharm = null;

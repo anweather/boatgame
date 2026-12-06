@@ -120,6 +120,7 @@ Read an eval's answer with `--result-only`. More: `docs/editor-driving.md`.
   bench, the graphics lock, the tests, the .NET build).
 - `docs/editor-driving.md`: a `unity` command hangs or misbehaves.
 - `docs/game-clock.md`: anything timed.
+- `docs/charms.md`: a spell's charm in the hand: taking it, the gather and the cast, dropping and throwing it.
 - `docs/sea-and-waves.md`: the waves, surf, foam, wake, spray, whirlpools.
 - `docs/weather-and-storms.md`: wind, storms, the pace's settings and flags.
 - `docs/sky-and-light.md`: clouds, the day, the Editor's view, shaders.

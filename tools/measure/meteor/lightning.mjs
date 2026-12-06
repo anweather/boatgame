@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The lightning charm (X24, docs/design/spells/lightning.md), checked in the open Editor's Play mode: the ship laid in open water with the raft 70 m off her beam. A bolt aimed 12 m off her beam: it gathers 3 s with the glow on her main mast's head, takes it, and her dry head catches at once; her mast mended and her patches cleared, the same with her main mast soaked: it bursts, its top metre blown off, no flame. Then this player swimming 45 m off her, a bolt on the water 5, 15 and 30 m off: knocked down, jolted with a charm let go, nothing. Then a bolt aimed 20 m off the raft: it finds her mast. Then the lightning charm off the home shelf: its ring the striking distance, cast by closing the other hand. With --film <folder>: films of each strike (mp4s and their frames) and stills.
+// The lightning charm (X24, docs/design/spells/lightning.md), checked in the open Editor's Play mode: the ship laid in open water with the raft 70 m off her beam. A bolt aimed 12 m off her beam: it gathers 3 s with the glow on her main mast's head, takes it, and her dry head catches at once; her mast mended and her patches cleared, the same with her main mast soaked: it bursts, its top metre blown off, no flame. Then this player swimming 45 m off her, a bolt on the water 5, 15 and 30 m off: knocked down, jolted with a charm let go, nothing. Then a bolt aimed 20 m off the raft: it finds her mast. Then the lightning charm off the home shelf: its ring the striking distance, gathered by closing the other hand and cast as it is let go once full (X28). With --film <folder>: films of each strike (mp4s and their frames) and stills.
 import { mkdirSync, rmSync, readdirSync, copyFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
@@ -213,11 +213,11 @@ return string.Format(inv, "the ship at ({0:0}, {1:0}), the raft 70 m off her por
   const aiming = await r(`${pre} var c = CharmHands.Held(1) as SpellCharm; if (c == null) return "nothing held"; return c.Aiming + " " + (c.AimAt - UnityEngine.Camera.main.transform.position).magnitude.ToString("0", inv);`);
   if (filmTo) await editor.capture(path.join(filmTo, 'stills', 'lightning-charm-aim-ring.png'));
   const gathered = Number(await r(`${pre} return L.Gathered.ToString();`));
-  await r(`${pre} s.TestHands(true, true); return 1;`);
-  await editor.seconds(1);
+  await r(`${pre} var c = CharmHands.Held(1) as SpellCharm; float t0 = GameClock.Time; s.TestHands(true, true); UnityEngine.Events.UnityAction hook = null; hook = () => { if ((c != null && c.Stage == CharmCasting.Stage.Full) || GameClock.Time - t0 > CharmCasting.GatherSeconds + 1f) { s.TestHands(false, true); UnityEngine.Application.onBeforeRender -= hook; } }; UnityEngine.Application.onBeforeRender += hook; return 1;`);
+  await editor.seconds(2.5);
   const after = await r(`${pre} var c = SpellCharm.Last; return c.Casts + " " + L.Gathered;`);
   const [casts, nowGathered] = after.split(' ').map(Number);
-  check(aiming.startsWith('True') && casts === 1 && nowGathered === gathered + 1, `held, its pale ring the striking distance on the sea (aiming, metres off: ${aiming}); closing the other hand casts it: ${casts} cast, ${nowGathered - gathered} gathering`);
+  check(aiming.startsWith('True') && casts === 1 && nowGathered === gathered + 1, `held, its pale ring the striking distance on the sea (aiming, metres off: ${aiming}); closing the other hand gathers and letting it go once full casts it: ${casts} cast, ${nowGathered - gathered} gathering`);
   await gameSeconds(4);
   await r(`${pre} s.TestHands(false, false); s.TestLook(() => null); return 1;`);
   }

@@ -61,7 +61,7 @@ public class Meteors : MonoBehaviour
 
     public static double GroundYAt(double x, double z) => MeteorTargets.OverLand(x, z, out float ground) ? ground : SeaAt(x, z);
 
-    public const int CastSent = -1;
+    public const int CastSent = -1, GatherBegun = -20, GatherCast = -21, GatherCancelled = -22;
 
     public MeteorFlight Cast(Vector3 from, Vector3 aim, int charge = 1)
     {
@@ -87,6 +87,11 @@ public class Meteors : MonoBehaviour
     public static void Heard(CharmKind kind, Vector3 from, Vector3 aim, long tick, int on, ulong boat)
     {
         if (!Application.isPlaying) return;
+        if (on == GatherBegun || on == GatherCast || on == GatherCancelled)
+        {
+            CharmHands.HeardGather(kind, from, on, (int)boat);
+            return;
+        }
         var cast = new MeteorCast(from.x, from.z, aim.x, aim.z, tick);
         if (kind == CharmKind.Wave)
         {

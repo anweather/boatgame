@@ -1329,8 +1329,19 @@ and the sailing word follows once in brackets.
   other's.
 **Meteor charm**
 : A small glowing orange stone a hand holds to cast a meteor (D41, D7; the user, 2026-11-29): looked at and taken
-  with a closed hand, it shows where the look meets the sea or the ground as a ring the burst's size, and the other,
-  empty hand closing casts the meteor there. Taken off a **charm shelf**, a copy for each hand that takes one.
+  with a closed hand, it stays in that palm until it is dropped or thrown (X28), shows where the look meets the sea or
+  the ground as a ring the burst's size, and the other, empty hand closed **gathers** it and let go once full casts the
+  meteor there. Taken off a **charm shelf**, a copy for each hand that takes one. The wave, lightning and iceberg
+  charms are held and cast the same way.
+
+**Gather** (a charm's), and **dropping** or **throwing** a charm
+: The wind-up of a charm's cast (X28; the user, 2026-12-06: "Should have using a charm be more obvious"): the other,
+  empty hand closed starts it, and over 1.2 s a glow grows in that hand with a light, a swell and a chime at half
+  and at full, the pad rumbling at each, the aim ring widening and the hand's icon (the charm's symbol, low on the
+  screen) filling; let go once full it casts, let go before it cancels. Every peer sees it at the caster's hand. The
+  hand holding the charm drops it with a tap of its own button and throws it along the look by holding the button
+  and letting go, farther the longer the hold (the user: "Throw and drop are same button. Just press or hold and
+  release"); no new button (D7).
 
 **Meteor strike** (a strike), its **burst** and **blow**
 : Where a cast meteor lands and what it does there, past the chemistry cells (D41, the module `strike`): the rock falls
