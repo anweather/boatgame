@@ -180,6 +180,7 @@ public class ViewTaker : MonoBehaviour
         Weather(v, w.eye);
         if (v.Rocks && v.place == "deck") sky.driveSea = false;
         GameObject thing = Near(v, w);
+        if (v.cells != null) Cells(v, w);
         int frames = 0;
         float until = GameClock.Time + 60f;
         while (frames++ < 30) yield return null;
@@ -240,6 +241,38 @@ public class ViewTaker : MonoBehaviour
         if (w.raft != null && w.raft.Sail != null) w.raft.Sail.set = 1f;
         if (v.flown && Sailor.Mine != null) { Sailor.Mine.TestLook(() => null); Sailor.Mine.Fly(false); }
         if (v.swimmer && Sailor.Mine != null) { Sailor.Mine.TestLook(() => null); Sailor.Mine.TestDepth(null); }
+        if (v.cells != null && ValleyChemShown.Instance is { } shown)
+        {
+            shown.Held = false;
+            shown.Watched = null;
+        }
+    }
+
+    void Cells(ViewSpec v, Where w)
+    {
+        var shown = ValleyChemShown.Instance;
+        if (shown == null)
+        {
+            Say($"{v.name}: no valley chemistry in this scene");
+            return;
+        }
+        shown.Watched = new Vector2(w.eye.x, w.eye.z);
+        shown.Held = true;
+        shown.Make();
+        shown.Step();
+        var (x, y) = shown.Valley.CellOf(IslandPlan.ValleyCentre + v.cellsAt);
+        string did = "nothing done";
+        if (v.cells == "fire" && shown.Valley.MeadowNear(x, y, out var meadow))
+        {
+            int lit = 0;
+            shown.Deed(() => lit = shown.Valley.Light(meadow.x, meadow.y));
+            did = $"a fire lit at cell {meadow.x},{meadow.y} ({lit} cells)";
+        }
+        else if (v.cells == "wet") shown.Deed(() => shown.Valley.Wet(x, y, ValleyChemShown.WetReach, ValleyChemShown.WetPower));
+        if (v.cells == "wet") did = $"wet at cell {x},{y}";
+        double began = GameClock.WorkerSeconds;
+        int ticks = shown.RunAhead(v.cellsSeconds);
+        Say(string.Format(Inv, "{0}: the valley's cells: {1}, run {2} ticks in {3:0.0} s; {4} chunks awake, {5} cells burning", v.name, did, ticks, GameClock.WorkerSeconds - began, shown.Valley.Awake, shown.Look.BurningCount));
     }
 
     IEnumerator Film(ViewSpec v, Where w, float yaw)

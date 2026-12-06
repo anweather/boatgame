@@ -60,6 +60,73 @@ public sealed class ValleyChemistry
 
     public int Awake => world.ActiveChunks.Count;
 
+    public const int LightReach = 1, MeadowReach = 40;
+    public const string Fire = "fire", Water = "water", Meadow = "grass";
+
+    public int Light(int x, int y)
+    {
+        int lit = 0;
+        for (int dy = -LightReach; dy <= LightReach; dy++)
+            for (int dx = -LightReach; dx <= LightReach; dx++)
+            {
+                world.Apply(x + dx, y + dy, Fire);
+                if (world.IsActiveAt(x + dx, y + dy) && world.At(x + dx, y + dy).Fire > 0) lit++;
+            }
+        return lit;
+    }
+
+    public int Wet(int x, int y, int reach, int power)
+    {
+        int wet = 0;
+        for (int dy = -reach; dy <= reach; dy++)
+            for (int dx = -reach; dx <= reach; dx++)
+            {
+                if (dx * dx + dy * dy > reach * reach || !world.IsActiveAt(x + dx, y + dy)) continue;
+                world.Apply(x + dx, y + dy, Water, power);
+                wet++;
+            }
+        return wet;
+    }
+
+    public int DouseAll()
+    {
+        var burning = new List<(int x, int y)>();
+        foreach (var (cx, cy) in world.ActiveChunks)
+        {
+            var all = world.ChunkCells(cx, cy);
+            for (int i = 0; i < all.Length; i++)
+                if (all[i].Fire > 0) burning.Add(((cx << Chunks.Shift) + (i & Chunks.Mask), (cy << Chunks.Shift) + (i >> Chunks.Shift)));
+        }
+        foreach (var (x, y) in burning) world.Apply(x, y, Water);
+        return burning.Count;
+    }
+
+    public bool MeadowNear(int x, int y, out (int x, int y) at)
+    {
+        var made = new Cell();
+        for (int r = 0; r < MeadowReach; r++)
+            for (int dy = -r; dy <= r; dy++)
+                for (int dx = -r; dx <= r; dx++)
+                {
+                    if (Math.Max(Math.Abs(dx), Math.Abs(dy)) != r || !AllMeadow(x + dx, y + dy, made)) continue;
+                    at = (x + dx, y + dy);
+                    return true;
+                }
+        at = (x, y);
+        return false;
+    }
+
+    bool AllMeadow(int x, int y, Cell made)
+    {
+        for (int dy = -LightReach; dy <= LightReach; dy++)
+            for (int dx = -LightReach; dx <= LightReach; dx++)
+            {
+                cells.Make(x + dx, y + dy, made);
+                if (made.T != Meadow) return false;
+            }
+        return true;
+    }
+
     public void Step(IReadOnlyList<Vector2> players)
     {
         near.Clear();

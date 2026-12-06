@@ -475,4 +475,11 @@ moved). Not reached: F30, B121, T94's leftovers.
   as the chemistry core's ground by the user's ruling on each look, 729 chunks asleep as made; the chunks within 4 of a
   player woken (81 at most), kept to 6, none lingering past it and none of the 5e weather; proved by
   `core/Tests.Valleychem`. Not drawn or played yet (I26b).
+- **The valley isle's burning and wet cells drawn** (I26b, 2026-12-05, `feature/I26b-burning-and-wet-cells-drawn`, the
+  Mac): `ValleyChemShown` makes the isle's chemistry when a player nears it and steps it six times a second with the
+  players' places; the changed chunks go into one texture of the whole isle that the ground and its grass read (burning
+  aglow, scorched charred, wet darker and glossy, grass gone where burnt), flames and smoke at the burning cells near the
+  eye and one light at the fire's middle; the Debug page lights, wets and douses there; views take `cells=` and the
+  bench has `valley-meadow` and `valley-fire` (`Scripts/ValleyChem/CLAUDE.md`). One player only, no frame budget yet
+  (I26c).
 - **The Mac holds the Unity lane** from 2026-12-03 (the PC is the user's for a mod project).

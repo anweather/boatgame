@@ -1,4 +1,4 @@
-// The views the game takes pictures of (T52, ViewList): every views file in tools/ reads, each view's weather goes where it should, the pictures a rocking view and a view taken apart make, and a mistake in a line is said rather than passed over.
+// The views the game takes pictures of (T52, ViewList): every views file in tools/ reads, each view's weather goes where it should, the pictures a rocking view and a view taken apart make, what a valley view does to the isle's cells, and a mistake in a line is said rather than passed over.
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
@@ -16,7 +16,7 @@ public class ViewListTests
     [Test]
     public void EveryViewsFileReads()
     {
-        foreach (var name in new[] { "check/golden-views.txt", "views/far/horizon-views.txt", "views/near/near-views.txt", "views/far/f32-film-views.txt", "views/far/f33-height-views.txt", "views/near/l13-views.txt", "views/sky/f37-flying-views.txt", "views/far/f36-fog-bank-views.txt", "measure/land/survey-views.txt" })
+        foreach (var name in new[] { "check/golden-views.txt", "views/far/horizon-views.txt", "views/near/near-views.txt", "views/far/f32-film-views.txt", "views/far/f33-height-views.txt", "views/near/l13-views.txt", "views/near/valley-fire-views.txt", "views/sky/f37-flying-views.txt", "views/far/f36-fog-bank-views.txt", "measure/land/survey-views.txt" })
         {
             var file = Path.Combine(Repo(), "tools", name);
             if (!File.Exists(file)) continue;
@@ -70,6 +70,19 @@ public class ViewListTests
         Assert.That(v.flown, Is.False);
         Assert.That(ViewList.Parse("a 12 sea:300,2 out 0 60 as=flown - -").Single().swimmer, Is.False);
         Assert.Throws<System.FormatException>(() => ViewList.Parse("a 12 sea:300,2 out 0 60 as=diver - -"));
+    }
+
+    [Test, Category("Smoke")]
+    public void AValleyViewSaysWhatIsDoneToTheCellsWhereAndForHowLong()
+    {
+        var v = ViewList.Parse("valley-fire-20 12 valley:150,-200,1.7 315 2 60 as=flown,cells=fire@180:-230:20 - -").Single();
+        Assert.That(v.cells, Is.EqualTo("fire"));
+        Assert.That(v.cellsAt.x, Is.EqualTo(180f));
+        Assert.That(v.cellsAt.y, Is.EqualTo(-230f));
+        Assert.That(v.cellsSeconds, Is.EqualTo(20f));
+        Assert.That(ViewList.Parse("a 12 sea:300,2 out 0 60 - - -").Single().cells, Is.Null);
+        Assert.Throws<System.FormatException>(() => ViewList.Parse("a 12 sea:300,2 out 0 60 cells=flood@1:2:3 - -"));
+        Assert.Throws<System.FormatException>(() => ViewList.Parse("a 12 sea:300,2 out 0 60 cells=fire@1:2 - -"));
     }
 
     [Test]

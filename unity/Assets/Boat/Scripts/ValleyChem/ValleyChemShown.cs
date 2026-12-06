@@ -1,0 +1,355 @@
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+// The valley isle's chemistry in play, drawn (I26b, D41): made when a player first comes within WakeBeyond of the isle (its file and the game's rules read from StreamingAssets), then stepped TicksASecond times a second of the game clock with the players' places as its characters (and a measurer's Watched place), at most MostTicksAFrame a frame, none while Held; after each step the cells that changed are packed (ValleyCellLook) and only the changed chunks sent, SentAFrame a frame, into a texture of the whole isle's cells that the ground and its grass read (GroundCells, ValleyCells.hlsl, with the isle's place); flames and smoke at the burning and smoking cells near the eye, a few at a time every EmitsEvery, standing on the isle file's heights (the cells carry none), and one light at the fire's middle (the flame's and smoke's looks from FireLooks). The Debug page lights a fire here, wets the ground here and douses every fire (MenuRows.Debug, alone only). One a scene, made as the scene loads, wherever the valley isle is handed in.
+public class ValleyChemShown : MonoBehaviour
+{
+    public const float TicksASecond = 6f, EmitsEvery = 0.1f, FlamesWithin = 300f, WakeBeyond = 600f, HereAhead = 5f;
+    public const int MostTicksAFrame = 2, FlamesAtOnce = 70, SmokesAtOnce = 18, SentAFrame = 24, WetReach = 5, WetPower = 6;
+
+    public static ValleyChemShown Instance { get; private set; }
+
+    public ValleyChemistry Valley { get; private set; }
+
+    public ValleyCellLook Look { get; private set; }
+
+    public Vector2? Watched { get; set; }
+
+    public bool Held { get; set; }
+
+    public double MadeSeconds { get; private set; }
+
+    public int Steps { get; private set; }
+
+    readonly List<Vector2> places = new();
+    readonly Queue<(int cx, int cy)> owed = new();
+    readonly HashSet<(int cx, int cy)> owing = new();
+    readonly List<(int x, int y)> picked = new();
+    readonly List<Texture2D> staging = new();
+    Texture2D cells;
+    ParticleSystem flames, smoke;
+    Light glow;
+    float due, nextEmit;
+    int turn;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Begin()
+    {
+        SceneManager.sceneLoaded -= Loaded;
+        SceneManager.sceneLoaded += Loaded;
+        MenuRows.Debug.Remove(LightRow);
+        MenuRows.Debug.Remove(WetRow);
+        MenuRows.Debug.Remove(DouseRow);
+        MenuRows.Debug.Add(LightRow);
+        MenuRows.Debug.Add(WetRow);
+        MenuRows.Debug.Add(DouseRow);
+        Loaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
+    }
+
+    static void Loaded(Scene scene, LoadSceneMode mode)
+    {
+        if (Instance != null || IslandWorld.Current.ValleyGround == null) return;
+        var go = new GameObject("Valley chemistry");
+        SceneManager.MoveGameObjectToScene(go, scene);
+        go.AddComponent<ValleyChemShown>();
+    }
+
+    static (string, System.Action) LightRow() => Instance != null && Instance.Valley != null ? ("Light a fire here (the valley isle)", () => Instance.Deed(Instance.LightHere)) : (null, null);
+
+    static (string, System.Action) WetRow() => Instance != null && Instance.Valley != null ? ("Wet the ground here (the valley isle)", () => Instance.Deed(Instance.WetHere)) : (null, null);
+
+    static (string, System.Action) DouseRow() => Instance != null && Instance.Valley != null && Instance.Look.BurningCount > 0 ? ("Put the valley isle's fires out", () => Instance.Deed(() => Instance.Valley.DouseAll())) : (null, null);
+
+    void OnEnable() => Instance = this;
+
+    void OnDisable()
+    {
+        if (Instance == this) Instance = null;
+    }
+
+    void OnDestroy()
+    {
+        GroundCells.Hide();
+        if (cells != null) Destroy(cells);
+        foreach (var t in staging) Destroy(t);
+    }
+
+    static Vector2 Flat(Vector3 p) => new(p.x, p.z);
+
+    void Gather()
+    {
+        places.Clear();
+        foreach (var s in Crews.Shared)
+            if (Crews.Alive(s) && s.IsSpawned) places.Add(Flat(s.Feet));
+        if (places.Count == 0 && Crews.Here is { } here) places.Add(Flat(here.transform.position));
+        if (Watched is { } w) places.Add(w);
+    }
+
+    bool AnyNear()
+    {
+        foreach (var p in places)
+            if ((p - IslandPlan.ValleyCentre).magnitude < IslandPlan.ValleyReach + WakeBeyond) return true;
+        return false;
+    }
+
+    void Update()
+    {
+        using var cost = Cost.Of("ValleyChemShown.Update");
+        Gather();
+        if (Valley == null)
+        {
+            if (!AnyNear()) return;
+            Make();
+        }
+        if (!Held)
+        {
+            due += GameClock.Step * TicksASecond;
+            int steps = 0;
+            while (due >= 1f && steps < MostTicksAFrame)
+            {
+                due -= 1f;
+                steps++;
+                Step();
+            }
+            if (due > 1f) due = 0f;
+        }
+        Send();
+        if (GameClock.Reached(nextEmit))
+        {
+            nextEmit = GameClock.Next(EmitsEvery);
+            Emit();
+        }
+    }
+
+    public void Make()
+    {
+        using var cost = Cost.Of("ValleyChemShown.Make");
+        double began = GameClock.WorkerSeconds;
+        Valley = ValleyChemistry.Read(Path.Combine(Application.streamingAssetsPath, "Chemistry"), Path.Combine(Application.streamingAssetsPath, "ValleyIsle"));
+        Look = new ValleyCellLook(Valley);
+        int w = Valley.cells.W, h = Valley.cells.H;
+        if (cells == null)
+        {
+            cells = new Texture2D(w, h, TextureFormat.RGBA32, false, true) { name = "Valley cells", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
+            cells.SetPixelData(new byte[w * h * ValleyCellLook.Channels], 0);
+            cells.Apply(false, true);
+        }
+        else Graphics.CopyTexture(Blank(w, h), cells);
+        owed.Clear();
+        owing.Clear();
+        float m = Valley.CellMetres;
+        var west = IslandPlan.ValleyCentre.x - w * m * 0.5f;
+        var north = IslandPlan.ValleyCentre.y + h * m * 0.5f;
+        GroundCells.Show(cells, west, north, w * m, h * m);
+        if (flames == null) Parts();
+        flames.Clear();
+        smoke.Clear();
+        MadeSeconds = GameClock.WorkerSeconds - began;
+        Steps = 0;
+        Debug.Log(string.Format(CultureInfo.InvariantCulture, "VALLEY CHEM made: {0} x {1} cells, {2} chunks, in {3:0.00} s; copy texture {4}", w, h, Valley.world.ChunkCoords.Count, MadeSeconds, SystemInfo.copyTextureSupport));
+    }
+
+    static Texture2D Blank(int w, int h)
+    {
+        var t = new Texture2D(w, h, TextureFormat.RGBA32, false, true) { hideFlags = HideFlags.DontSave };
+        t.SetPixelData(new byte[w * h * ValleyCellLook.Channels], 0);
+        t.Apply(false, true);
+        Destroy(t, 1f);
+        return t;
+    }
+
+    public void Step()
+    {
+        using var cost = Cost.Of("ValleyChemShown.Step");
+        Gather();
+        Valley.Step(places);
+        Steps++;
+        Owe(Look.Look());
+    }
+
+    void Owe(IReadOnlyList<(int cx, int cy)> changed)
+    {
+        foreach (var c in changed)
+            if (owing.Add(c)) owed.Enqueue(c);
+    }
+
+    void Send()
+    {
+        using var cost = Cost.Of("ValleyChemShown.Send");
+        int sent = 0;
+        while (owed.Count > 0 && sent < SentAFrame)
+        {
+            var c = owed.Dequeue();
+            owing.Remove(c);
+            var bytes = Look.BytesOf(c.cx, c.cy);
+            if (bytes == null) continue;
+            if (staging.Count <= sent) staging.Add(new Texture2D(ValleyCellLook.ChunkSide, ValleyCellLook.ChunkSide, TextureFormat.RGBA32, false, true) { name = "Valley cells' chunk", hideFlags = HideFlags.DontSave });
+            var st = staging[sent++];
+            st.SetPixelData(bytes, 0);
+            st.Apply(false, false);
+            Graphics.CopyTexture(st, 0, 0, 0, 0, ValleyCellLook.ChunkSide, ValleyCellLook.ChunkSide, cells, 0, 0, c.cx * ValleyCellLook.ChunkSide, c.cy * ValleyCellLook.ChunkSide);
+        }
+    }
+
+    public int RunAhead(float seconds)
+    {
+        using var cost = Cost.Of("ValleyChemShown.RunAhead");
+        if (Valley == null) return 0;
+        int ticks = Mathf.RoundToInt(seconds * TicksASecond);
+        for (int t = 0; t < ticks; t++) Step();
+        return ticks;
+    }
+
+    public void Deed(System.Action deed)
+    {
+        if (Valley == null) return;
+        deed();
+        Owe(Look.Look());
+    }
+
+    bool Here(out (int x, int y) cell)
+    {
+        var me = Crews.Here;
+        var at = me != null ? me.transform.position + Vector3.ProjectOnPlane(me.transform.forward, Vector3.up).normalized * HereAhead : (Camera.main != null ? Camera.main.transform.position : Vector3.zero);
+        cell = Valley.CellOf(Flat(at));
+        return cell.x >= 0 && cell.y >= 0 && cell.x < Valley.cells.W && cell.y < Valley.cells.H;
+    }
+
+    public void LightHere()
+    {
+        if (!Here(out var cell)) return;
+        int lit = Valley.Light(cell.x, cell.y);
+        Debug.Log(string.Format(CultureInfo.InvariantCulture, "VALLEY CHEM lit here: cell ({0}, {1}), {2} cells alight", cell.x, cell.y, lit));
+    }
+
+    public void WetHere()
+    {
+        if (!Here(out var cell)) return;
+        int wet = Valley.Wet(cell.x, cell.y, WetReach, WetPower);
+        Debug.Log(string.Format(CultureInfo.InvariantCulture, "VALLEY CHEM wet here: cell ({0}, {1}), {2} cells", cell.x, cell.y, wet));
+    }
+
+    public Vector3 Ground(int x, int y)
+    {
+        var at = Valley.MetresOf(x, y);
+        return new Vector3(at.x, Mathf.Max(0f, Valley.cells.ground.HeightOf(x, y)), at.y);
+    }
+
+    void Parts()
+    {
+        flames = Particles("Valley flames", 900, false);
+        smoke = Particles("Valley smoke", 400, true);
+        var lightGo = new GameObject("Valley fire's light");
+        lightGo.transform.SetParent(transform, false);
+        glow = lightGo.AddComponent<Light>();
+        glow.type = LightType.Point;
+        glow.color = new Color(1f, 0.55f, 0.2f);
+        glow.shadows = LightShadows.None;
+        glow.enabled = false;
+    }
+
+    static void Dressed(ParticleSystem ps, Shader shader)
+    {
+        var r = ps.GetComponent<ParticleSystemRenderer>();
+        if (r.sharedMaterial == null && shader != null) r.sharedMaterial = new Material(shader) { hideFlags = HideFlags.DontSave };
+    }
+
+    ParticleSystem Particles(string name, int most, bool isSmoke)
+    {
+        var go = new GameObject(name);
+        go.transform.SetParent(transform, false);
+        var ps = go.AddComponent<ParticleSystem>();
+        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        ps.useAutoRandomSeed = false;
+        ps.randomSeed = (uint)(name.Length * 7919 + 3);
+        var main = ps.main;
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.maxParticles = most;
+        main.playOnAwake = false;
+        var emission = ps.emission;
+        emission.rateOverTime = 0f;
+        var shape = ps.shape;
+        shape.enabled = false;
+        var fade = ps.colorOverLifetime;
+        fade.enabled = true;
+        var g = new Gradient();
+        if (isSmoke)
+            g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.12f), new GradientAlphaKey(0.6f, 0.6f), new GradientAlphaKey(0f, 1f) });
+        else
+            g.SetKeys(new[] { new GradientColorKey(new Color(1f, 0.92f, 0.62f), 0f), new GradientColorKey(new Color(1f, 0.55f, 0.15f), 0.3f), new GradientColorKey(new Color(0.75f, 0.18f, 0.05f), 0.75f), new GradientColorKey(new Color(0.3f, 0.06f, 0.02f), 1f) },
+                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.08f), new GradientAlphaKey(0.75f, 0.55f), new GradientAlphaKey(0f, 1f) });
+        fade.color = g;
+        var grow = ps.sizeOverLifetime;
+        grow.enabled = true;
+        grow.size = isSmoke
+            ? new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.6f), new Keyframe(0.3f, 1f), new Keyframe(1f, 2.6f)))
+            : new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.5f), new Keyframe(0.15f, 1f), new Keyframe(1f, 0.1f)));
+        var r = go.GetComponent<ParticleSystemRenderer>();
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        if (!isSmoke)
+        {
+            r.renderMode = ParticleSystemRenderMode.Stretch;
+            r.velocityScale = 0.22f;
+            r.lengthScale = 1.5f;
+            var noise = ps.noise;
+            noise.enabled = true;
+            noise.strength = 0.6f;
+            noise.frequency = 1.2f;
+            noise.scrollSpeed = 0.8f;
+            noise.quality = ParticleSystemNoiseQuality.Low;
+        }
+        ps.Play();
+        return ps;
+    }
+
+    void Emit()
+    {
+        using var cost = Cost.Of("ValleyChemShown.Emit");
+        if (Look == null || flames == null) return;
+        Dressed(flames, FireLooks.Flame);
+        Dressed(smoke, FireLooks.Smoke);
+        var cam = Camera.main;
+        var eye = cam != null ? Flat(cam.transform.position) : places.Count > 0 ? places[0] : IslandPlan.ValleyCentre;
+        var ep = new ParticleSystem.EmitParams();
+        float m = Valley.CellMetres;
+        Look.PickBurning(eye, FlamesWithin, FlamesAtOnce, turn, picked);
+        foreach (var (x, y) in picked)
+        {
+            uint hash = (uint)(x * 73856093) ^ (uint)(y * 19349663) ^ (uint)(turn * 40503);
+            float u = (hash & 1023) / 1023f, v = ((hash >> 10) & 1023) / 1023f, k = ((hash >> 20) & 1023) / 1023f;
+            ep.position = Ground(x, y) + new Vector3((u - 0.5f) * m, 0.1f, (v - 0.5f) * m);
+            ep.velocity = Vector3.up * (1.6f + 1.2f * k);
+            ep.startSize = 0.7f + 0.6f * u;
+            ep.startLifetime = 0.6f + 0.5f * v;
+            ep.startColor = Color.white;
+            flames.Emit(ep, 3);
+        }
+        Look.PickSmoking(eye, FlamesWithin, SmokesAtOnce, turn, picked);
+        foreach (var (x, y) in picked)
+        {
+            uint hash = (uint)(x * 83492791) ^ (uint)(y * 2654435761u) ^ (uint)(turn * 7919);
+            float u = (hash & 1023) / 1023f, v = ((hash >> 10) & 1023) / 1023f;
+            ep.position = Ground(x, y) + new Vector3((u - 0.5f) * m, 1.2f, (v - 0.5f) * m);
+            ep.velocity = Vector3.up * (1.0f + 0.6f * v);
+            ep.startSize = 2.2f + 1.4f * u;
+            ep.startLifetime = 5f + 3f * v;
+            ep.startColor = new Color(0.3f, 0.28f, 0.26f, 0.75f);
+            smoke.Emit(ep, 1);
+        }
+        turn++;
+        int burning = Look.BurningCount;
+        glow.enabled = burning > 0;
+        if (burning > 0)
+        {
+            var mid = Look.Middle();
+            var (cx, cy) = Valley.CellOf(mid);
+            glow.transform.position = Ground(Mathf.Clamp(cx, 0, Valley.cells.W - 1), Mathf.Clamp(cy, 0, Valley.cells.H - 1)) + Vector3.up * 3f;
+            glow.intensity = Mathf.Min(1.2f + burning * 0.004f, 4f);
+            glow.range = Mathf.Min(14f + burning * 0.05f, 60f);
+        }
+    }
+}
