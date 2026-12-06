@@ -4,11 +4,12 @@ using System.IO;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// The valley isle's chemistry in play, drawn (I26b, D41): made when a player first comes within WakeBeyond of the isle (its file and the game's rules read from StreamingAssets), then stepped TicksASecond times a second of the game clock with the players' places as its characters (and a measurer's Watched place), at most MostTicksAFrame a frame, none while Held; after each step the cells that changed are packed (ValleyCellLook) and only the changed chunks sent, SentAFrame a frame, into a texture of the whole isle's cells that the ground and its grass read (GroundCells, ValleyCells.hlsl, with the isle's place); flames and smoke at the burning and smoking cells near the eye, a few at a time every EmitsEvery, standing on the isle file's heights (the cells carry none), and one light at the fire's middle (the flame's and smoke's looks from FireLooks). The Debug page lights a fire here, wets the ground here and douses every fire (MenuRows.Debug, alone only). One a scene, made as the scene loads, wherever the valley isle is handed in.
+// The valley isle's chemistry in play, drawn (I26b, D41): made when a player first comes within WakeBeyond of the isle (its file and the game's rules read from StreamingAssets), then stepped TicksASecond times a second of the game clock with the players' places as its characters (and a measurer's Watched place), a tick in slices within StepBudgetMs a frame, or StepShare of the last frame's time when frames are slow (I26c; at most MostOwedTicks owed, the rest dropped), none while Held; only on the host or a lone player (a joiner makes, steps and draws nothing, and drops a world it made alone; sharing is I27); after each step the cells that changed are packed (ValleyCellLook) and only the changed chunks sent, SentAFrame a frame, into a texture of the whole isle's cells that the ground and its grass read (GroundCells, ValleyCells.hlsl, with the isle's place); flames and smoke at the burning and smoking cells near the eye, a few at a time every EmitsEvery, standing on the isle file's heights (the cells carry none), and one light at the fire's middle (the flame's and smoke's looks from FireLooks). The Debug page lights a fire here, wets the ground here and douses every fire (MenuRows.Debug, alone only). One a scene, made as the scene loads, wherever the valley isle is handed in.
 public class ValleyChemShown : MonoBehaviour
 {
     public const float TicksASecond = 6f, EmitsEvery = 0.1f, FlamesWithin = 300f, WakeBeyond = 600f, HereAhead = 5f;
-    public const int MostTicksAFrame = 2, FlamesAtOnce = 70, SmokesAtOnce = 18, SentAFrame = 24, WetReach = 5, WetPower = 6;
+    public const double StepBudgetMs = 3.0, StepShare = 0.15, LongestFrameMs = 200.0;
+    public const int MostOwedTicks = 2, FiveMinutes = 1800, FlamesAtOnce = 70, SmokesAtOnce = 18, SentAFrame = 24, WetReach = 5, WetPower = 6;
 
     public static ValleyChemShown Instance { get; private set; }
 
@@ -24,6 +25,8 @@ public class ValleyChemShown : MonoBehaviour
 
     public int Steps { get; private set; }
 
+    public int Characters => places.Count;
+
     readonly List<Vector2> places = new();
     readonly Queue<(int cx, int cy)> owed = new();
     readonly HashSet<(int cx, int cy)> owing = new();
@@ -33,7 +36,10 @@ public class ValleyChemShown : MonoBehaviour
     ParticleSystem flames, smoke;
     Light glow;
     float due, nextEmit;
+    double sliceFrom, lastSlices, budgetMs = StepBudgetMs;
     int turn;
+    bool saidJoiner;
+    System.Func<bool> over;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
@@ -98,30 +104,87 @@ public class ValleyChemShown : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("ValleyChemShown.Update");
+        if (!ValleyChemistry.SteppedHere(Peers.Net.Together, Peers.Net.Hosting))
+        {
+            Joiner();
+            return;
+        }
         Gather();
         if (Valley == null)
         {
             if (!AnyNear()) return;
             Make();
         }
-        if (!Held)
-        {
-            due += GameClock.Step * TicksASecond;
-            int steps = 0;
-            while (due >= 1f && steps < MostTicksAFrame)
-            {
-                due -= 1f;
-                steps++;
-                Step();
-            }
-            if (due > 1f) due = 0f;
-        }
+        if (!Held) Slices();
         Send();
         if (GameClock.Reached(nextEmit))
         {
             nextEmit = GameClock.Next(EmitsEvery);
             Emit();
         }
+    }
+
+    void Joiner()
+    {
+        if (!saidJoiner)
+        {
+            saidJoiner = true;
+            Debug.Log("VALLEY CHEM a joiner: no world here, nothing stepped or drawn (the host steps the valley isle's chemistry; its cells are not sent yet)");
+        }
+        if (Valley != null) Drop();
+    }
+
+    void Drop()
+    {
+        Valley = null;
+        Look = null;
+        owed.Clear();
+        owing.Clear();
+        due = 0f;
+        GroundCells.Hide();
+        if (flames != null) flames.Clear();
+        if (smoke != null) smoke.Clear();
+        if (glow != null) glow.enabled = false;
+        Debug.Log("VALLEY CHEM dropped: this copy joined another's game");
+    }
+
+    bool Over() => (GameClock.WorkerSeconds - sliceFrom) * 1000.0 >= budgetMs;
+
+    void Slices()
+    {
+        using var cost = Cost.Of("ValleyChemShown.Step");
+        due = Mathf.Min(due + GameClock.Step * TicksASecond, MostOwedTicks);
+        sliceFrom = GameClock.WorkerSeconds;
+        budgetMs = lastSlices > 0.0 ? System.Math.Max(StepBudgetMs, StepShare * System.Math.Min((sliceFrom - lastSlices) * 1000.0, LongestFrameMs)) : StepBudgetMs;
+        lastSlices = sliceFrom;
+        over ??= Over;
+        while (true)
+        {
+            if (!Valley.world.TickInProgress)
+            {
+                if (due < 1f || Over()) return;
+                due -= 1f;
+            }
+            if (!Valley.StepSome(places, over)) return;
+            Stepped();
+        }
+    }
+
+    void Stepped()
+    {
+        Steps++;
+        using (Cost.Of("ValleyChemShown.Look")) Owe(Look.Look());
+        if (Steps % FiveMinutes == 0) Debug.Log("VALLEY CHEM " + Said());
+    }
+
+    public string Said() => string.Format(CultureInfo.InvariantCulture, "step {0} (tick {1}): rng {2} (seed {3}), dice sites {4}; {5} chunks awake, {6} kept by fire (at most {7}), {8} cells burning, hash {9}",
+        Steps, Valley.world.Tick, Valley.Rng, ValleyChemistry.Seed, Valley.DiceSites(), Valley.Awake, Valley.KeptByFire, ValleyChemistry.FireKeepsChunks, Look.BurningCount, Valley.Hash());
+
+    void Finish()
+    {
+        if (!Valley.world.TickInProgress) return;
+        Valley.world.FinishTick();
+        Stepped();
     }
 
     public void Make()
@@ -149,6 +212,7 @@ public class ValleyChemShown : MonoBehaviour
         smoke.Clear();
         MadeSeconds = GameClock.WorkerSeconds - began;
         Steps = 0;
+        due = 0f;
         Debug.Log(string.Format(CultureInfo.InvariantCulture, "VALLEY CHEM made: {0} x {1} cells, {2} chunks, in {3:0.00} s; copy texture {4}", w, h, Valley.world.ChunkCoords.Count, MadeSeconds, SystemInfo.copyTextureSupport));
     }
 
@@ -163,11 +227,10 @@ public class ValleyChemShown : MonoBehaviour
 
     public void Step()
     {
-        using var cost = Cost.Of("ValleyChemShown.Step");
+        Finish();
         Gather();
         Valley.Step(places);
-        Steps++;
-        Owe(Look.Look());
+        Stepped();
     }
 
     void Owe(IReadOnlyList<(int cx, int cy)> changed)
@@ -200,12 +263,14 @@ public class ValleyChemShown : MonoBehaviour
         if (Valley == null) return 0;
         int ticks = Mathf.RoundToInt(seconds * TicksASecond);
         for (int t = 0; t < ticks; t++) Step();
+        Debug.Log(string.Format(CultureInfo.InvariantCulture, "VALLEY CHEM run ahead {0:0} s: {1}", seconds, Said()));
         return ticks;
     }
 
     public void Deed(System.Action deed)
     {
         if (Valley == null) return;
+        Finish();
         deed();
         Owe(Look.Look());
     }

@@ -11,11 +11,19 @@ chemistry core (`packages/com.anweather.chemistry-core`), proved without Unity, 
 - `ValleyChemistry`: the game's rules (`StreamingAssets/Chemistry`, `ReadRules`) with the valley's own settings
   (`ValleyRules`), a world of 1728 x 1728 cells (27 x 27 chunks) made from `ValleyCells` with every chunk asleep;
   `CellOf` turns world metres into the isle's cells around `IslandPlan.ValleyCentre`, `MetresOf` back; `Step(players)`
-  plans with the core's `ChunkPlanner`, applies the switches and steps the world once (six steps a second of play).
+  plans with the core's `ChunkPlanner`, applies the switches and steps the world once (six steps a second of play);
+  `StepSome(players, over)` does the same a slice at a time (the core's `World.StepSome`), planning only between whole
+  ticks, so a tick cut into slices is the tick whole (I26c). `SteppedHere(together, hosting)`: only the host or a lone
+  player steps it. `DiceSites` counts the chance sites the rules leave to the dice (0: every site is `counted`, D23).
 - **The valley's settings**, set on its rules and not in `sim.json`: a chunk wakes within 4 chunks of a player (about
-  400 m) and stays awake to 6 (about 580 m), twice the core's (the user, 2026-12-05); no chunk lingers past the keep
-  (`LingerChunks` 0: the core's linger would carry a fire away from everyone 16 chunks at a time, 5 minutes each), so
-  a fire freezes at the last awake chunk and goes on when someone comes back; the 5e game's own weather (rain,
+  400 m) and stays awake to 6 (about 580 m), twice the core's (the user, 2026-12-05). **Fire keeps chunks awake** (the
+  user, 2026-12-06, I26c): past the keep, a chunk still changing stays awake and wakes the neighbour its edge burns into
+  (the core's linger), the nearest `FireKeepsChunks` (24) at most, each for sim.json's `lingerTicks` (5 minutes), so a
+  fire burns on past the players' area, and burns on in those chunks when they walk away; past the cap, or once a chunk
+  has lingered 5 minutes, it freezes until someone comes back (then sim.json's catch-up, at most 720 ticks a chunk).
+  Why 24: a fire burning out of the keep needs a chunk a side it crosses (13 to a side of the 13 x 13 keep); 24 is
+  about a side and a half, about 30% more than the 81 chunks a player wakes, where a tick costs about 5 ms on .NET (I26b
+  saw 12-13 ms in a build); a fire past the keep for 8 minutes held at most 19. The 5e game's own weather (rain,
   storms, meteor showers) never acts (`CalmPeriods` for ever). With nobody given, everything sleeps and the world steps
   with nothing awake.
 - `ValleyChemistry`'s deeds (I26b): `Light(x, y)` (fire on the 3 x 3 round a cell), `Wet(x, y, reach, power)` (water on a
@@ -29,9 +37,13 @@ chemistry core (`packages/com.anweather.chemistry-core`), proved without Unity, 
   (170; 80 once green shoots come). It lists the burning and smoking cells by chunk (`PickBurning`, `PickSmoking`: a few
   at a time near the eye, by a stride that turns) and finds the fire's middle (`Middle`).
 - `ValleyChemShown` (the Unity part, I26b; not built by the core): one a scene, made as a scene loads wherever the isle
-  is handed in. It makes the chemistry when a player first comes within 600 m of the isle's reach (about 0.1 s, its
-  file and the rules read again from StreamingAssets), then steps it 6 times a second of the game clock (at most 2 a
-  frame, none while `Held`) with the players' places (`Crews.Shared`'s feet, else `Crews.Here`) and a measurer's
+  is handed in. **Only on the host or a lone player** (`Peers.Net`, I26c): a joiner makes, steps and draws nothing
+  (logged once, "VALLEY CHEM a joiner: no world here"), and drops a world it made alone before joining; the host's
+  characters are every player's place (`Crews.Shared`). Sending the cells to joiners is I27. It makes the chemistry when a player first comes within 600 m of the isle's reach (about 0.1 s, its
+  file and the rules read again from StreamingAssets), then steps it 6 times a second of the game clock, a tick in slices within `StepBudgetMs` (3 ms) a frame, or `StepShare` (15%) of the last frame's
+  time when frames are slow (so it keeps its 6 ticks a second at 10 frames a second; two builds on the Mac at 3 ms alone
+  stepped 3 a second) (at most 2 ticks owed, the rest dropped; none while `Held`; its cost line `ValleyChemShown.Step`, the changed chunks' packing
+  `ValleyChemShown.Look`) with the players' places (`Crews.Shared`'s feet, else `Crews.Here`) and a measurer's
   `Watched` place as its characters. After each step the changed chunks are sent (24 a frame at most) into one texture
   of the whole isle, 1728 x 1728 RGBA32 (12 MB on the graphics card), each chunk a 64 x 64 upload copied into its place
   (`Graphics.CopyTexture`); `GroundCells` (`Scripts/World/`) sets it and its place for the drawing, and the ground
@@ -51,17 +63,21 @@ chemistry core (`packages/com.anweather.chemistry-core`), proved without Unity, 
 - **Its measurers:** the views take `cells=fire|wet|none@<east>:<north>:<seconds>` (`ViewList`, `ViewTaker`): the
   chemistry made fresh around the view's eye, a fire lit on the meadow nearest that place (metres from the isle's
   middle) or the ground wet there, run that many seconds at once and held still for the picture
-  (`tools/views/near/valley-fire-views.txt`). The bench's `valley-meadow` and `valley-fire` (the landing's meadow seen
-  from 40 m, before it is lit and 60 s after, the fire left burning), only when named (`-bench-views`).
-- Not here yet: the host and joiners (I26c), torches, meteors, rain, a frame budget (the first step wakes 81 chunks in
-  one frame), saving a burn (the isle comes back fresh on a reload).
+  (`tools/views/near/valley-fire-views.txt`). The bench's `valley-meadow`, `valley-fire` and `valley-blaze` (the landing's meadow seen
+  from 40 m, before it is lit, 60 s and 300 s after, the fire left burning), only when named (`-bench-views`). Two
+  players: `node tools/make/net.mjs <folder> 90 local valley` (`NetValleyTest`: the host lights the landing's meadow, its
+  cell hash must change; the joiner must have no world).
+- **Its logs:** every 5 minutes of steps and after a run ahead, "VALLEY CHEM step n (tick t): rng r (seed 1), dice sites
+  0; chunks awake, kept by fire (at most 24), cells burning, hash" (the dice' stream must stay the seed).
+- Not here yet: sending the cells to joiners, torches, meteors, rain (I27), saving a burn (the isle comes back fresh on
+  a reload). The first step still wakes 81 chunks in one frame (the plan and its catch-up are not sliced).
 
 ## As a module (R25)
 
 - **Is:** `Boat.ValleyChem`, the module `valleychem` (`uses world landplan chemistry`): the first game assembly that
   names the chemistry's assemblies (`Chemistry`, `Chem.Land`).
-- **Faces:** `ValleyChemShown.Instance` (its `Valley`, `Look`, `Watched`, `Held`, `Make`, `Step`, `RunAhead`, `Deed`),
-  named by the measurers only. **May reference:** `Boat.World`, `Boat.LandPlan`, `Chemistry`, `Chem.Land` and
+- **Faces:** `ValleyChemShown.Instance` (its `Valley`, `Look`, `Watched`, `Held`, `Make`, `Step`, `RunAhead`, `Deed`,
+  `Steps`, `Characters`, `Said`), named by the measurers and the two-player run (`Net/Runs/NetValleyTest`) only. **May reference:** `Boat.World`, `Boat.LandPlan`, `Chemistry`, `Chem.Land` and
   `Boat.Analyzers`; it reaches the drawing through the world's faces (`GroundCells`, `FireLooks`).
 - **Shaders:** none of its own (the cells' include is the world's, `Scripts/World/Shaders/ValleyCells.hlsl`, so the land and
   the look may read it). **Tests:** `core/Tests.Valleychem/ValleyChemistryTests.cs` and `ValleyCellLookTests.cs` (the
@@ -71,7 +87,7 @@ chemistry core (`packages/com.anweather.chemistry-core`), proved without Unity, 
 - **Prove a change:** `node tools/work/lint.mjs`, `node tools/make/compile.mjs`,
   `dotnet test core/Tests.Valleychem` and its long test (`--settings core/Tests/long.runsettings`); a change to the
   drawing: `node tools/views/views.mjs tools/views/near/valley-fire-views.txt <folder>` and the bench's
-  `valley-meadow,valley-fire` (`-bench-views`).
+  `valley-meadow,valley-fire,valley-blaze` (`-bench-views`); the host or joiners: `net.mjs ... valley`.
 - **Gotchas:** the core's own world is `Chem.World`; the game's `World` wins a bare name in a file here, so name the
   core's by an alias (`using CellWorld = Chem.World;`). A test's first `Step` wakes 81 chunks and holds about 46 MB more
   (their cells unpacked with the ring round them). The core's `Chem` namespace is hidden by any member named `Chem`, so

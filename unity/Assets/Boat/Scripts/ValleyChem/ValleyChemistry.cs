@@ -6,12 +6,12 @@ using Chem;
 using UnityEngine;
 using CellWorld = Chem.World;
 
-// The valley isle as a chemistry world (I26a, D41): the game's chemistry rules over the isle's cells (ValleyCells), every chunk asleep as it is made, world metres turned to the isle's cells around IslandPlan.ValleyCentre, and a step that wakes the chunks near the players (the core's ChunkPlanner) and then steps the world once. The valley's own reach, twice the core's (the user, 2026-12-05): a chunk wakes within 4 chunks of a player (about 400 m) and stays awake to 6 (about 580 m); sim.json is not changed. Beyond, a fire freezes until someone comes back: no chunk lingers past the keep (the core's linger would carry a fire on, 16 chunks at a time, each for 5 minutes more, away from everyone). The 5e game's own weather (its rain, storms and meteor showers) never acts on the valley: its calm lasts for ever, so the cells change only by what is done to them.
+// The valley isle as a chemistry world (I26a, D41): the game's chemistry rules over the isle's cells (ValleyCells), every chunk asleep as it is made, world metres turned to the isle's cells around IslandPlan.ValleyCentre, and a step that wakes the chunks near the players (the core's ChunkPlanner) and then steps the world once, whole or in slices (StepSome, I26c). The valley's own reach, twice the core's (the user, 2026-12-05): a chunk wakes within 4 chunks of a player (about 400 m) and stays awake to 6 (about 580 m); sim.json is not changed. Fire keeps chunks awake (the user, 2026-12-06): past the keep a chunk still changing stays awake and wakes the neighbour its edge burns into, the nearest FireKeepsChunks of them at most, each for sim.json's lingerTicks (5 minutes); beyond the cap a fire freezes until someone comes back. Only the host or a lone player steps it (SteppedHere, I26c), every chance site counted (D23: DiceSites 0, the dice' stream untouched). The 5e game's own weather (its rain, storms and meteor showers) never acts on the valley: its calm lasts for ever, so the cells change only by what is done to them.
 public sealed class ValleyChemistry
 {
     public static readonly string[] RuleFiles = { "materials.json", "reactions.json", "sim.json", "elements.json", "spells.json", "groups.json" };
 
-    public const int WakeChunks = 4, KeepChunks = 6, LingerChunks = 0;
+    public const int WakeChunks = 4, KeepChunks = 6, FireKeepsChunks = 24;
 
     public const uint Seed = 1;
 
@@ -39,7 +39,7 @@ public sealed class ValleyChemistry
         StreamingParams reach = rules.Sim.Streaming;
         reach.Reach = WakeChunks;
         reach.Keep = KeepChunks;
-        reach.LingerChunks = LingerChunks;
+        reach.LingerChunks = FireKeepsChunks;
         WeatherParams sky = rules.Sim.Weather;
         sky.CalmPeriods = NoWeatherOfItsOwn;
         return rules;
@@ -59,6 +59,24 @@ public sealed class ValleyChemistry
     public Vector2 MetresOf(int x, int y) => IslandPlan.ValleyCentre + cells.ground.Middle(x, y);
 
     public int Awake => world.ActiveChunks.Count;
+
+    public int KeptByFire => planner.Lingering.Count;
+
+    public string Hash() => world.CellHash();
+
+    public uint Rng => world.RngState;
+
+    public static bool SteppedHere(bool together, bool hosting) => !together || hosting;
+
+    public static int DiceSites(Rules rules)
+    {
+        int dice = 0;
+        for (int i = 0; i < ChanceSites.Count; i++)
+            if (rules.Sim.Chance.AdapterOf((ChanceSite)i) == ChanceParams.Dice) dice++;
+        return dice;
+    }
+
+    public int DiceSites() => DiceSites(world.Rules);
 
     public const int LightReach = 1, MeadowReach = 40;
     public const string Fire = "fire", Water = "water", Meadow = "grass";
@@ -129,6 +147,19 @@ public sealed class ValleyChemistry
 
     public void Step(IReadOnlyList<Vector2> players)
     {
+        world.FinishTick();
+        Plan(players);
+        world.Step();
+    }
+
+    public bool StepSome(IReadOnlyList<Vector2> players, Func<bool> over)
+    {
+        if (!world.TickInProgress) Plan(players);
+        return world.StepSome(over);
+    }
+
+    void Plan(IReadOnlyList<Vector2> players)
+    {
         near.Clear();
         if (players != null)
             foreach (var p in players) near.Add(CellOf(p));
@@ -137,6 +168,5 @@ public sealed class ValleyChemistry
             if (Awake > 0) world.SetAllActive(false);
         }
         else ChunkStreaming.Apply(world, planner.Plan(world, near));
-        world.Step();
     }
 }

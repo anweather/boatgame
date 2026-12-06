@@ -172,6 +172,7 @@ public static class BenchViews
         new() { name = "ship-holed",    clock = 2400, hour = 15.5f, ship = true, beside = true, holes = 9, weather = Fair },
         new() { name = "valley-meadow", clock = 2400, hour = 15.5f, valley = true, weather = Fair },
         new() { name = "valley-fire",   clock = 2400, hour = 15.5f, valley = true, valleyFire = 60f, weather = Fair },
+        new() { name = "valley-blaze",  clock = 2400, hour = 15.5f, valley = true, valleyFire = 300f, weather = Fair },
         new() { name = "arrive-home",   clock = 2400, hour = 15.5f, arrive = "home",   weather = Fair },
         new() { name = "arrive-wreck",  clock = 2400, hour = 15.5f, arrive = "wreck",  weather = Fair },
         new() { name = "arrive-forest", clock = 2400, hour = 15.5f, arrive = "forest", weather = Fair },
