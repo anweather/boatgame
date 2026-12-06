@@ -1092,6 +1092,15 @@ that would stand on or across a face (the ground under its foot, or within `Face
 reached the ground (measured against the island's collider and the drawn mesh) but read as columns hanging in the air. Walked in play
 (C91, both ways): Perinen's Mapatar Rib and Rik's Kame Rib.
 
+**Drawn by the city's kit (C137, the user, seeing C119's stills of Tonos: "Draw real flights"):** `Look/CityStairs`
+draws each laid stair as its kit's stair (`KitStair`, `KitCity.stair`; `unity/docs/building-kit.md`): bone's vertebra
+stair as above, on the drawn ground; chalk's of flint with chalk treads and chalk-block edges, cut into the bank: the very
+flights the plan laid and cut the drawn ground under (`CityStair.laid`, `StairBed`), each plan step drawn as two of
+0.15 m over 0.275 m, cheek walls down each side to under the ground, landings as flint blocks under chalk slabs with
+parapets where the plan kerbs them, the colliders the same ramp and floors (a walker's feet ride the ramp, which passes
+through every tread's middle, so they are never more than half a drawn riser, 0.075 m, off the tread under them). Tonos
+(seed 6) on C137: its 5 stairs drawn, 7 flights, 7 landings, 154 drawn treads; walked down and up each in play.
+
 **When a stair fits (the rules the plan must meet; play lays only a stair that fits, `TerraceFlights.Way.Fits`):**
 
 - **The foot on land or a quay:** the ground where the last flight ends is above the sea's line and within 1 m of the

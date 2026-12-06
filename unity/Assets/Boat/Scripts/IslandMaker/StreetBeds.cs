@@ -51,10 +51,17 @@ public sealed class StreetBeds
     readonly List<(CityThing thing, Vector2 at)> thingsAt = new();
     float line = float.NegativeInfinity;
     readonly Dictionary<long, List<(StreetBed bed, int segment)>> cells = new();
+    readonly List<StairBed> stairs = new();
 
     public int Count => all.Count;
 
     public IReadOnlyList<StreetBed> All => all;
+
+    public IReadOnlyList<StairBed> Stairs => stairs;
+
+    public void AddStair(StairBed b) => stairs.Add(b);
+
+    public void ClearStairs() => stairs.Clear();
 
     static long Key(int i, int j) => ((long)i << 32) ^ (uint)j;
 
@@ -191,12 +198,22 @@ public sealed class StreetBeds
         signsAt.Clear();
         landingsAt.Clear();
         thingsAt.Clear();
+        stairs.Clear();
         line = float.NegativeInfinity;
     }
 
     public float Apply(Vector2 p, float h) => Shaped(p, h);
 
     public float Drawn(Vector2 p, float h, float grid, bool byAWall = false)
+    {
+        float drawn = Streets(p, h, grid, byAWall);
+        if (stairs.Count == 0 || (h <= 0f && byAWall)) return drawn;
+        foreach (var b in stairs)
+            if (b.Reaches(p, grid)) drawn = Mathf.Min(drawn, b.Cut(p));
+        return drawn;
+    }
+
+    float Streets(Vector2 p, float h, float grid, bool byAWall)
     {
         if (all.Count == 0 || (h <= 0f && byAWall) || !cells.TryGetValue(Key(p), out var list)) return h;
         float top = float.MaxValue;

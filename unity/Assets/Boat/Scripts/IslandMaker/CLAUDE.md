@@ -878,6 +878,15 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   squares level whole with 5 stairs (Karun Stone's new one, and round 4's four, on the squares now named Haho and Wolo:
   the two mills' squares come first in the naming), the market's terrace 76% fronted (3 lanes over 80%, as the merge
   laid it); Sagorith both mills, its wall's ends at the water; bone's plans byte for byte.
+- **Stairs cut into the bank (C137, the user: "Draw real flights"):** last in `CityLayouts.Lay`, `StairBeds.Lay` lays each
+  plan stair of a kit whose stair is cut (`KitStair.Cuts`: chalk's; not bone's, laid on the ground as drawn) by
+  `TerraceFlights` on the plan's ground and keeps it (`CityStair.laid`, so play draws the very flights cut for), each of its
+  flights and landings a `StairBed` in the beds (`StreetBeds.Stairs`): the drawn grid (`StreetBeds.Drawn`) at a point
+  within a grid step of one (`Reaches`, so every triangle reaching it) is cut to `CutUnder` (0.25 m) under its lowest drawn
+  tread there (the pitch line less half a drawn riser) but no more than `FootUnder` (3 cm) under its foot, or `FloorUnder`
+  (4 cm) under a landing's floor (a 0.1 m ledge at the ramp's foot or the landing's edge stopped the walker); the plan's own ground is left as it is,
+  so the plan (and bone's, byte for byte) does not move. `KitStairTests.TheDrawnGroundIsCutUnderEveryTread` (7 of 74
+  treads under the ground without it). The stair rules (C91, C100, C119) are unchanged.
 - **Streets level across, set into the hill (C85, the user at Mawas: "the roads don't lay out sideways on the hills ...
   the road should run on flat ground when they're running horizontally"; "the hills kinda cut through the grass"):**
   `StreetBeds.Lay`, last in `CityLayouts.Lay` (taken off first by `StreetBeds.Undo`, which gives the heights and steps

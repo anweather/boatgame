@@ -231,6 +231,7 @@ public static class CityLayouts
         CityWalls.OnTheGroundAsLaid(shape, plan.wall);
         CityWalls.CliffTopsOnTheGroundAsLaid(shape, plan);
         NoFrontWhollyOpen(w);
+        StairBeds.Lay(shape, plan);
         if (System.Environment.GetEnvironmentVariable("DBG") != null) foreach (var st in plan.streets) if (st.rank == RoadRank.Major) System.Console.WriteLine($"DBG final {st.name} {End(st, true) - plan.market} -> {End(st, false) - plan.market}");
         HouseholdsSized(w);
         plan.people = CityPlans.Households(plan, seed);

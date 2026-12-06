@@ -80,6 +80,7 @@ public sealed class KitCity : IKit
     public System.Func<KitRecipe, string> doorStuff;
     public Dictionary<SettlementRole, string> settlementPieces = new();
     public System.Func<IReadOnlyList<float>, int, KitRecipe> fieldWall;
+    public KitStair stair;
     public static readonly string[] PlainKinds = { "well-head", "trough", "inn fire" };
     public string[] plain = System.Array.Empty<string>();
     KitNeed[] needs;
