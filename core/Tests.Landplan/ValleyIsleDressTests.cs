@@ -1,4 +1,4 @@
-// The island maker's dress of the valley isle (I23, D55): nothing laid inside the valley (every place's footprint, and the looks there the file's own), each of the user's five circles holding its site or sight with its footprint inside the circle, on land and fitting its need, the biome the place calls for and its nature, and the same dress every time.
+// The island maker's dress of the valley isle (I23, D55): nothing laid inside the valley (every place's footprint, and the looks there the file's own), each of the user's five circles holding its site or sight with its footprint inside the circle, on land and fitting its need, the biome the place calls for and its nature, the same dress every time, and the valley's ground blending into the dress over a band outside its square with no step (I30).
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
@@ -31,7 +31,7 @@ public class ValleyIsleDressTests
                     Assert.That(ground.LookAt(at), Is.EqualTo(plain.LookAt(at)), $"the valley's look at {at} is the file's");
                     inside++;
                 }
-                else if (look != MadeLook.Sea)
+                else if (look != MadeLook.Sea && !InTheBand(at))
                 {
                     var want = ValleyIsleDress.Dressed(look) ? d.biome.Look(MadeGround.GroundOf(look)).colour : plain.LookAt(at);
                     Assert.That(ground.LookAt(at), Is.EqualTo(want), $"the land's look at {at}");
@@ -40,6 +40,33 @@ public class ValleyIsleDressTests
                 Assert.That(ground.HeightAt(at), Is.EqualTo(plain.HeightAt(at)), "the dress shapes no ground");
             }
         TestContext.Out?.WriteLine($"looks checked: {inside} in the valley, {outside} on the land outside it");
+    }
+
+    static bool InTheBand(Vector2 at) => Mathf.Max(Mathf.Abs(at.x), Mathf.Abs(at.y)) < ValleyIsleDress.ValleyHalf + ValleyIsleDress.Blend;
+
+    [Test]
+    public void TheValleysGroundBlendsIntoTheDressOverABand()
+    {
+        var d = Dress();
+        var ground = d.Ground;
+        var plain = IsleFileGroundTests.Isle();
+        var file = plain.Look(MadeLook.Field);
+        var dressed = d.biome.Look(MadeGround.GroundOf(MadeLook.Field)).colour;
+        float far = ValleyIsleDress.ValleyHalf + ValleyIsleDress.Blend, most = 0f;
+        Color before = ground.Look(MadeLook.Field, new Vector2(-ValleyIsleDress.ValleyHalf, 0f));
+        Assert.That(before, Is.EqualTo(file), "the file's at the valley's edge");
+        for (float x = ValleyIsleDress.ValleyHalf; x <= far + 10f; x += 1f)
+        {
+            var c = ground.Look(MadeLook.Field, new Vector2(-x, 0f));
+            most = Mathf.Max(most, Mathf.Max(Mathf.Abs(c.r - before.r), Mathf.Max(Mathf.Abs(c.g - before.g), Mathf.Abs(c.b - before.b))));
+            before = c;
+        }
+        Assert.That(ground.Look(MadeLook.Field, new Vector2(-far, 0f)), Is.EqualTo(dressed), "the dress's at the band's far side");
+        Assert.That(ground.Look(MadeLook.Field, new Vector2(-far, far * 0.5f)), Is.EqualTo(dressed), "the band runs round the valley's square");
+        float jump = Mathf.Max(Mathf.Abs(file.r - dressed.r), Mathf.Max(Mathf.Abs(file.g - dressed.g), Mathf.Abs(file.b - dressed.b)));
+        TestContext.Out?.WriteLine($"BAND {ValleyIsleDress.Blend:0} m: the green's step was {jump:0.000} a channel at once, now at most {most:0.0000} a metre");
+        Assert.That(jump, Is.GreaterThan(0.01f), "the file's green and the dress's differ");
+        Assert.That(most, Is.LessThan(jump / ValleyIsleDress.Blend * 2f), "no step: at most twice the even share a metre");
     }
 
     [Test]

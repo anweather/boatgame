@@ -26,6 +26,7 @@ public sealed class RaisedIsland
     public GameObject root;
     public Renderer ground;
     public MeshCollider collider;
+    public readonly List<MeshCollider> colliders = new();
     public bool solid;
     public int collided;
     public readonly List<Renderer> near = new(), far = new();

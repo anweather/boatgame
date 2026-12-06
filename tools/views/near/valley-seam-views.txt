@@ -1,0 +1,4 @@
+# I30: the valley isle's west edge, where the valley's own ground meets the island maker's dress (the valley's square at 432 m west of its middle), at noon in a fair sky held: along the edge at eye height (I24's valley-west-edge-along, the same place) and from 150 m above looking down on it. Taken with views.mjs --game -views-saved --game 1920x1080.
+# name  hour  place  yaw  pitch  fov  weather  with  near
+valley-west-edge-along  12  valley:-432,-320,1.7  0  -2  60  as=flown,humidity=0.2,overcast=0,mid=0  -  -
+valley-west-edge-above  12  valley:-432,-420,150  0  -55  60  humidity=0.2,overcast=0,mid=0  -  -

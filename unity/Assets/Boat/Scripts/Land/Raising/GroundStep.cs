@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -14,6 +15,8 @@ public sealed class GroundStep : RaisingStep
         public Vector3[] farVerts, farNormals;
         public Color[] farColors;
         public Vector4[] farLooks, farOvers;
+        public GroundTiles.Tile[] tiles;
+        public Mesh[] solids;
         public Mesh mesh, far;
         public Renderer farPart;
     }
@@ -83,7 +86,8 @@ public sealed class GroundStep : RaisingStep
         island.colorBytes = new Color32[n * n];
         for (int k = 0; k < n * n; k++) island.colorBytes[k] = island.colors[k];
         var g = island.Of<Made>();
-        g.tris = Grid(n);
+        g.tris = GroundTiles.Grid(n, n);
+        g.tiles = GroundTiles.Across(n) > 1 ? GroundTiles.Cut(island.verts, n) : null;
         Pack(island, g);
         island.layers = GroundLayers.Make(island.heights, n, step, plan.half, GroundLayers.WeatherFrom(island.worldSeed), plan.seed);
         int m = (n - 1) / 4 + 1;
@@ -103,7 +107,7 @@ public sealed class GroundStep : RaisingStep
                 g.farLooks[j * m + i] = island.looks[from];
                 g.farOvers[j * m + i] = new Vector4(0f, 0f, 0f, island.overs[from].w);
             }
-        g.farTris = Grid(m);
+        g.farTris = GroundTiles.Grid(m, m);
     }
 
     static void Pack(RaisedIsland island, Made g)
@@ -158,6 +162,7 @@ public sealed class GroundStep : RaisingStep
         var g = island.Of<Made>();
         var material = island.owner.material;
         g.mesh = PackedMesh("Island", g);
+        g.solids = Tiles(g);
         g.packed = null;
         g.packedLooks = null;
         var ground = RaisedIsland.Part(island.root.transform, "Ground", g.mesh, material);
@@ -182,32 +187,50 @@ public sealed class GroundStep : RaisingStep
         g.farLooks = g.farOvers = null;
     }
 
-    public override Mesh Solid(RaisedIsland island) => island.Of<Made>().mesh;
+    static Mesh[] Tiles(Made g)
+    {
+        if (g.tiles == null) return new[] { g.mesh };
+        var solids = new Mesh[g.tiles.Length];
+        for (int k = 0; k < solids.Length; k++)
+        {
+            var t = g.tiles[k];
+            solids[k] = new Mesh { name = $"Island, tile {k + 1} of {solids.Length}", indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.DontSave };
+            solids[k].SetVertices(t.verts);
+            solids[k].SetIndices(t.tris, MeshTopology.Triangles, 0, false);
+            solids[k].bounds = g.bounds;
+        }
+        g.tiles = null;
+        return solids;
+    }
+
+    public override IEnumerable<Mesh> Solids(RaisedIsland island) => island.Of<Made>().solids;
 
     public override void Collide(RaisedIsland island)
     {
-        island.collider = island.ground.gameObject.AddComponent<MeshCollider>();
-        island.collider.sharedMesh = island.Of<Made>().mesh;
+        island.colliders.Clear();
+        var solids = island.Of<Made>().solids;
+        var on = island.ground.gameObject;
+        if (solids.Length > 1)
+        {
+            on = new GameObject("Ground, solid") { hideFlags = HideFlags.DontSave | HideFlags.NotEditable };
+            on.transform.SetParent(island.ground.transform, false);
+        }
+        foreach (var solid in solids)
+        {
+            var c = on.AddComponent<MeshCollider>();
+            c.sharedMesh = solid;
+            island.colliders.Add(c);
+        }
+        island.collider = island.colliders[0];
     }
 
     public override void Drop(RaisedIsland island)
     {
         var g = island.Of<Made>();
+        if (g.solids != null)
+            foreach (var solid in g.solids)
+                if (solid != g.mesh) RaisedIsland.Destroy(solid);
         RaisedIsland.Destroy(g.mesh);
         RaisedIsland.Destroy(g.far);
-    }
-
-    static int[] Grid(int n)
-    {
-        var tris = new int[(n - 1) * (n - 1) * 6];
-        int t = 0;
-        for (int j = 0; j + 1 < n; j++)
-            for (int i = 0; i + 1 < n; i++)
-            {
-                int a = j * n + i, b = a + 1, c = a + n, d = c + 1;
-                tris[t++] = a; tris[t++] = c; tris[t++] = b;
-                tris[t++] = b; tris[t++] = c; tris[t++] = d;
-            }
-        return tris;
     }
 }

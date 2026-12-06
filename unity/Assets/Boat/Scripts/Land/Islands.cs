@@ -190,7 +190,7 @@ public partial class Islands : MonoBehaviour
     {
         if (c == null) return false;
         foreach (var b in built.Values)
-            if (b.collider == c) return true;
+            if (c is MeshCollider m && b.colliders.Contains(m)) return true;
         return false;
     }
 
@@ -374,7 +374,8 @@ public partial class Islands : MonoBehaviour
         {
             var ids = new List<EntityId>();
             foreach (var s in RaisingStep.ByRaise)
-                if (s.Solid(b) is { } mesh) ids.Add(mesh.GetEntityId());
+                foreach (var mesh in s.Solids(b))
+                    if (mesh != null) ids.Add(mesh.GetEntityId());
             b.baking = Task.Run(() =>
             {
                 foreach (var id in ids) Physics.BakeMesh(id, false);
