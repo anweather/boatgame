@@ -19,7 +19,7 @@ public abstract class RaisingStep
     public virtual void Make(RaisedIsland island) { }
     public virtual void Raise(RaisedIsland island) { }
     public virtual IEnumerable Later(RaisedIsland island) { yield break; }
-    public virtual Mesh Solid(RaisedIsland island) => null;
+    public virtual IEnumerable<Mesh> Solids(RaisedIsland island) => System.Array.Empty<Mesh>();
     public virtual void Collide(RaisedIsland island) { }
     public virtual void Looked(Islands islands, Vector2 eye) { }
     public virtual bool HidesNear(RaisedIsland island, float away) => false;

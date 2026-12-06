@@ -42,7 +42,7 @@ public sealed class RocksStep : RaisingStep
         rocks.tris = rocks.farTris = null;
     }
 
-    public override Mesh Solid(RaisedIsland island) => island.Of<Made>().mesh;
+    public override System.Collections.Generic.IEnumerable<Mesh> Solids(RaisedIsland island) => new[] { island.Of<Made>().mesh };
 
     public override void Collide(RaisedIsland island)
     {

@@ -79,6 +79,14 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   ground's vertices as the mesh holds them (position, normal, colour and the made island's look, one interleaved
   buffer, `GroundStep.Packed`, `PackedLooks`) and its bounds, so `GroundStep.Raise` on the main thread is one copy into
   the mesh (`SetVertexBufferData`, no bounds worked out there); the mesh is the same as before, vertex for vertex.
+- **The ground's collider in tiles (I31):** a ground grid whose mesh is over the physics' fast midphase limit (Unity
+  counts it in indices, 2,097,152: the valley isle's 649 x 649 points, 839,808 triangles, tripped it, as did a large made
+  island's 949 x 949) is collided as square tiles of whole quads (`GroundTiles`, `Scripts/LandPlan/GroundTiles.cs`; cut
+  on the worker in `GroundStep.Make`), neighbours sharing their edge row of points, the drawn mesh still one; the tiles'
+  `MeshCollider`s sit on a child `Ground, solid` with no `MeshFilter` (a `MeshCollider` added beside one takes and cooks
+  its mesh first) and are all in `RaisedIsland.colliders` (`Islands.IsGround`). The valley isle: 4 tiles of 209,952
+  triangles; baking them 182 ms against 211 for the whole, making them 4 ms on the main thread. A smaller island stays
+  one collider on its ground, as before. `core/Tests.Landplan/GroundTilesTests`.
 - `Land.shader`: the ground coloured by height and slope: sand, grass, rock,
   reef. Its patterns and noise are read at the place on the island from its middle (`local`), not the world's, so
   they keep their precision far out at sea. It has a depth pass because the sea reads the camera's depth to see the
