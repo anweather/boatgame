@@ -129,6 +129,16 @@ piece outside its plot). Sheets: `docs/design/studies/cities-C36/` (C36, with `r
   rise passes half its span, hanging when negative), `Stair` (risers of `Riser`, 0.18 m, between two levels, cheeks),
   `Bridge` (a sagging span of planks with rails and end posts), `Tower` (`TowerHead`: slats, a cap, a dome, open, none;
   a cap or dome wider than the shaft with `topScale`), `Screen` (panes in a frame, or plates with none). None knows a city.
+- **A city's terrace stair (`KitStair`, C137, the user: "Draw real flights"):** the kit's own data (`KitCity.stair`), never a
+  check of the city's kind. `Laid` keeps a kit's own flight and landing recipes laid on the drawn ground and carried down
+  (bone's vertebra stair, C91); `Stone(body, tread, edge)` draws each of the plan's steps (0.3 m up, 0.55 m along) as two
+  steps of `Rise` 0.15 m over `Going` 0.275 m, each a block of the body stone from under the ground to its tread, a slab
+  of the tread stone on top with a nosing, the top one run onto the landing; a cheek wall of the body stone `Cheek`
+  0.35 m thick down each side, `CheekOver` 0.45 m over the treads (0.95 m where the plan rails the flight) and never under
+  the ground beside it, coped and ended in the edge stone; each landing a block under a slab at the plan's floor, with a
+  parapet of `Parapet` 0.55 m along each edge the plan kerbs. Chalk's is flint, chalk treads and chalk-block edges; a kit
+  with none draws the stone stair in the missing look (C109). A stone stair is cut into the bank: the plan cuts the drawn
+  ground under it (`StairBed`, `IslandMaker/CLAUDE.md`).
 - **`CityLook`** (`CityLooks.All`): each a biome entry by name (`LookSource`: a stone or a plant in `Natures`, a ground in
   `Biomes`, a good the biome trades) with the kit look it is painted as; its colour (`Colour`) lands on the entry's: since M04 it is the material library's
   swatch for that kit look, in its kind (the chalk city's flint, chalk, sarsen, oak, ash, wool; the date palm a palm) or

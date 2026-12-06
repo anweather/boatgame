@@ -42,6 +42,7 @@ public sealed class CityStair
     public Vector3 top, foot;
     public Vector3? carriedFrom;
     public CityArea square;
+    public TerraceFlights.Way laid;
 }
 
 public sealed class CityEdge

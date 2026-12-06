@@ -6,7 +6,6 @@ Scripts/City/Look/CityFarmsteads.cs 12
 Scripts/City/Look/CityFieldWalls.cs 6
 Scripts/City/Look/CityFronts.cs 17
 Scripts/City/Look/CityHamlets.cs 14
-Scripts/City/Look/CityStairs.cs 3
 Scripts/City/Look/CityVillages.cs 5
 Scripts/City/Scene/CityGround.cs 15
 Scripts/City/Scene/CityHouses.cs 4

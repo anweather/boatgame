@@ -38,6 +38,7 @@ public static class BoneFace
         c.glow = new KitGlow(BoneKit.SidesLow, BoneKit.SidesTop);
         c.rooms = new KitRooms(BoneRooms.Furnished, BoneRooms.Home, BoneRooms.Furnish);
         c.doorStuff = BoneDoors.WordOf;
+        c.stair = KitStair.Laid((f, seed) => BoneKit.Flight(f.steps, seed, f.head, f.foot, f.rail), (l, seed) => BoneKit.Landing(l.wide, l.deep, seed, l.rail));
         c.settlementPieces = new System.Collections.Generic.Dictionary<SettlementRole, string>
         {
             [SettlementRole.Landing] = "fish landing",

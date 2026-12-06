@@ -56,6 +56,7 @@ public static class ChalkKit
     {
         settlementPieces = new System.Collections.Generic.Dictionary<SettlementRole, string> { [SettlementRole.Landing] = "fish landing" },
         streetPieces = new System.Collections.Generic.Dictionary<string, string> { ["well-head"] = "well-head" },
+        stair = KitStair.Stone(Flint, Chalk, Chalk),
     };
 
     static void FlintHouse(KitRecipe r)

@@ -176,6 +176,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/KitRoomPlan.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/KitShell.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/KitSolid.cs"                        Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/KitStair.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/KitWorkshop.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/RookeryKit.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/SaltKit.cs"                         Module="islandmaker" />
@@ -226,6 +227,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/SitePlanner.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Sites.cs"                                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/SquareStairs.cs"                         Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/StairBed.cs"                             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/StreetBeds.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/TerraceAlong.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/TerraceStairFit.cs"                      Module="islandmaker" />

@@ -311,7 +311,7 @@ public static class TerraceFlights
         return boxes;
     }
 
-    static Vector3 Local(Landing l, Vector3 p)
+    public static Vector3 Local(Landing l, Vector3 p)
     {
         var d = p - l.Corner;
         return new Vector3(Vector3.Dot(d, l.Turn * Vector3.right), d.y, Vector3.Dot(d, l.Turn * Vector3.forward));
