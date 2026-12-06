@@ -1,7 +1,7 @@
 # The valley's chemistry
 
 Code in `Assets/Boat/Scripts/ValleyChem/`: the valley isle as a chemistry world (I26a, D41, D55), plain C# over the
-chemistry core (`packages/com.anweather.chemistry-core`), proved without Unity.
+chemistry core (`packages/com.anweather.chemistry-core`), proved without Unity, and its drawing in play (I26b).
 
 - `ValleyCells`: the isle's file (`StreamingAssets/ValleyIsle`, read by `IsleFileGround`) as the core's source
   (`IChunkSource`). Each cell's look made as the core's ground by the user's ruling (RULINGS.md, "The valley isle's
@@ -18,20 +18,62 @@ chemistry core (`packages/com.anweather.chemistry-core`), proved without Unity.
   a fire freezes at the last awake chunk and goes on when someone comes back; the 5e game's own weather (rain,
   storms, meteor showers) never acts (`CalmPeriods` for ever). With nobody given, everything sleeps and the world steps
   with nothing awake.
-- Not here yet: drawing the cells (I26b), Unity play and its host, torches, meteors, rain, joiners, saving a burn (the
-  isle comes back fresh on a reload).
+- `ValleyChemistry`'s deeds (I26b): `Light(x, y)` (fire on the 3 x 3 round a cell), `Wet(x, y, reach, power)` (water on a
+  round of cells), `DouseAll()` (water on every burning cell awake), `MeadowNear(x, y)` (the nearest cell whose 3 x 3 is
+  all grass, within 40); a deed acts only on awake cells.
+- `ValleyCellLook` (plain, I26b): each cell packed into four bytes (r burning, g wet, b scorched, a smoke) a chunk at a
+  time: only the awake chunks the core's chunk hashes say changed (`RefreshChunkHashes`) and those still drying (every
+  6 ticks), and of those only the ones whose bytes moved are handed on (`Look()`). Wet is standing water on dry ground
+  (128 and up, deeper more) or the damp it leaves (1 to 127, fading as it dries); the sea's, lakes' and rivers' own
+  water is never wet ground. Scorched is the ash a burnt cell keeps (255), or grass or brush burnt to dirt without it
+  (170; 80 once green shoots come). It lists the burning and smoking cells by chunk (`PickBurning`, `PickSmoking`: a few
+  at a time near the eye, by a stride that turns) and finds the fire's middle (`Middle`).
+- `ValleyChemShown` (the Unity part, I26b; not built by the core): one a scene, made as a scene loads wherever the isle
+  is handed in. It makes the chemistry when a player first comes within 600 m of the isle's reach (about 0.1 s, its
+  file and the rules read again from StreamingAssets), then steps it 6 times a second of the game clock (at most 2 a
+  frame, none while `Held`) with the players' places (`Crews.Shared`'s feet, else `Crews.Here`) and a measurer's
+  `Watched` place as its characters. After each step the changed chunks are sent (24 a frame at most) into one texture
+  of the whole isle, 1728 x 1728 RGBA32 (12 MB on the graphics card), each chunk a 64 x 64 upload copied into its place
+  (`Graphics.CopyTexture`); `GroundCells` (`Scripts/World/`) sets it and its place for the drawing, and the ground
+  (`Land.shader`) and its grass (`Grass.shader`) read it (`Scripts/World/Shaders/ValleyCells.hlsl`): burning ground
+  aglow and flickering, scorched charred black with grey ash, wet darker and, where water stands, dark and glossy, the
+  grass gone where the ground burnt and darker where wet; nothing changes where the texture is 0, and nothing at all
+  until the chemistry is made. A sleeping chunk keeps what it last showed, so a frozen fire still glows. Every 0.1 s up
+  to 70 burning cells within 300 m of the eye get flames (3 each) and 18 smoking cells smoke, and one point light
+  stands 3 m over the fire's middle (brighter and wider the more burns). The flame's and smoke's shaders come from
+  `FireLooks` (`Scripts/World/`, filled by the village). **Heights:** the cells carry none (I26a gives every cell
+  height 0), so the core's fire and water know no slope (water poured on a hillside does not run down it) and the
+  drawing stands the flames, smoke and light on the isle file's own heights (`IsleFileGround.HeightOf`); the texture is
+  read by x and z, so it needs none.
+- **Its Debug rows** (`MenuRows.Debug`, alone only, once the chemistry is made): "Light a fire here (the valley isle)"
+  (5 m ahead of the player), "Wet the ground here" (a round of 5 cells, 6 of water each) and "Put the valley isle's
+  fires out" (while something burns).
+- **Its measurers:** the views take `cells=fire|wet|none@<east>:<north>:<seconds>` (`ViewList`, `ViewTaker`): the
+  chemistry made fresh around the view's eye, a fire lit on the meadow nearest that place (metres from the isle's
+  middle) or the ground wet there, run that many seconds at once and held still for the picture
+  (`tools/views/near/valley-fire-views.txt`). The bench's `valley-meadow` and `valley-fire` (the landing's meadow seen
+  from 40 m, before it is lit and 60 s after, the fire left burning), only when named (`-bench-views`).
+- Not here yet: the host and joiners (I26c), torches, meteors, rain, a frame budget (the first step wakes 81 chunks in
+  one frame), saving a burn (the isle comes back fresh on a reload).
 
 ## As a module (R25)
 
 - **Is:** `Boat.ValleyChem`, the module `valleychem` (`uses world landplan chemistry`): the first game assembly that
   names the chemistry's assemblies (`Chemistry`, `Chem.Land`).
-- **Faces:** none yet; the game will call `ValleyChemistry.Step` with the players' places. **May reference:**
-  `Boat.LandPlan`, `Chemistry`, `Chem.Land` and `Boat.Analyzers` (it names no type of `Boat.World` yet, so it does not reference it).
-- **Shaders:** none. **Tests:** `core/Tests.Valleychem/ValleyChemistryTests.cs` (the project `Tests.Valleychem`,
-  which references `core/Chemistry`); no Unity tests. `core/World/World.csproj` compiles this folder and so references
+- **Faces:** `ValleyChemShown.Instance` (its `Valley`, `Look`, `Watched`, `Held`, `Make`, `Step`, `RunAhead`, `Deed`),
+  named by the measurers only. **May reference:** `Boat.World`, `Boat.LandPlan`, `Chemistry`, `Chem.Land` and
+  `Boat.Analyzers`; it reaches the drawing through the world's faces (`GroundCells`, `FireLooks`).
+- **Shaders:** none of its own (the cells' include is the world's, `Scripts/World/Shaders/ValleyCells.hlsl`, so the land and
+  the look may read it). **Tests:** `core/Tests.Valleychem/ValleyChemistryTests.cs` and `ValleyCellLookTests.cs` (the
+  project `Tests.Valleychem`, which references `core/Chemistry`); no Unity tests. `core/World/World.csproj` compiles its
+  plain files by name (`ValleyCells`, `ValleyChemistry`, `ValleyCellLook`; not `ValleyChemShown`) and so references
   `core/Chemistry`.
 - **Prove a change:** `node tools/work/lint.mjs`, `node tools/make/compile.mjs`,
-  `dotnet test core/Tests.Valleychem` and its long test (`--settings core/Tests/long.runsettings`).
+  `dotnet test core/Tests.Valleychem` and its long test (`--settings core/Tests/long.runsettings`); a change to the
+  drawing: `node tools/views/views.mjs tools/views/near/valley-fire-views.txt <folder>` and the bench's
+  `valley-meadow,valley-fire` (`-bench-views`).
 - **Gotchas:** the core's own world is `Chem.World`; the game's `World` wins a bare name in a file here, so name the
   core's by an alias (`using CellWorld = Chem.World;`). A test's first `Step` wakes 81 chunks and holds about 46 MB more
-  (their cells unpacked with the ring round them).
+  (their cells unpacked with the ring round them). The core's `Chem` namespace is hidden by any member named `Chem`, so
+  `ValleyChemShown` calls its world `Valley`; a constant named as a game type (`Standing`) makes the core's survey think
+  the module uses that type's module.

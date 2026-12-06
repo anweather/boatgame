@@ -217,7 +217,9 @@
     <Compile Include="$(Game)City/Game/TalkTowns.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/CityIndoors.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Chart/*.cs" Link="Game/Chart/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)ValleyChem/*.cs" Link="Game/ValleyChem/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)ValleyChem/ValleyCells.cs" Link="Game/ValleyChem/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)ValleyChem/ValleyChemistry.cs" Link="Game/ValleyChem/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)ValleyChem/ValleyCellLook.cs" Link="Game/ValleyChem/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Strike/*.cs" Link="Game/Strike/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Meteor/MeteorSpell.cs" Link="Game/Meteor/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Meteor/MeteorFall.cs" Link="Game/Meteor/%(Filename)%(Extension)" />

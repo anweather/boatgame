@@ -116,6 +116,8 @@ public struct BenchView
     public float yaw, pitch;
     public bool aboard, torch, castles, ship, sail, past, ownSky, underWay;
     public int fire, holes;
+    public bool valley;
+    public float valleyFire;
     public float city;
     public bool beside;
     public string place, arrive;
@@ -168,6 +170,8 @@ public static class BenchViews
         new() { name = "ship-fire",     clock = 2400, hour = 15.5f, ship = true, fire = 500, weather = Fair },
         new() { name = "ship-side",     clock = 2400, hour = 15.5f, ship = true, beside = true, weather = Fair },
         new() { name = "ship-holed",    clock = 2400, hour = 15.5f, ship = true, beside = true, holes = 9, weather = Fair },
+        new() { name = "valley-meadow", clock = 2400, hour = 15.5f, valley = true, weather = Fair },
+        new() { name = "valley-fire",   clock = 2400, hour = 15.5f, valley = true, valleyFire = 60f, weather = Fair },
         new() { name = "arrive-home",   clock = 2400, hour = 15.5f, arrive = "home",   weather = Fair },
         new() { name = "arrive-wreck",  clock = 2400, hour = 15.5f, arrive = "wreck",  weather = Fair },
         new() { name = "arrive-forest", clock = 2400, hour = 15.5f, arrive = "forest", weather = Fair },
@@ -176,6 +180,7 @@ public static class BenchViews
     };
 
     public const float HoleAlong = 1.5f, BesideBy = 5f;
+    public const float ValleyFireOff = 40f, ValleyEyeOver = 3f;
     public const float ArriveFrom = 5200f, ArriveTo = 1400f, ArriveSpeed = 60f;
 
     public static float ArriveSeconds => (ArriveFrom - ArriveTo) / ArriveSpeed;

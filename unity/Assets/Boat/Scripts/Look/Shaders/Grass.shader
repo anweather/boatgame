@@ -5,6 +5,7 @@
 // great city's buildings' floors, IslandPlan.built).
 // On the forest island (B149, GroundPalette) short and sparse, in the moss's colours.
 // On a generated island (F42) in its ground's toned look at each point, grained as the ground is (MadeTurf).
+// None where the valley isle's ground burnt or water stands on it, darker where it is wet (I26b, ValleyCells.hlsl).
 Shader "Boat/Grass"
 {
     Properties
@@ -44,6 +45,7 @@ Shader "Boat/Grass"
             #include "../../Air/Shaders/CloudShadow.hlsl"
             #include "GroundLayers.hlsl"
             #include "GrassWind.hlsl"
+            #include "../../World/Shaders/ValleyCells.hlsl"
 
             TEXTURE2D(_PalmShade);
             TEXTURE2D(_GrassOff);
@@ -149,6 +151,8 @@ Shader "Boat/Grass"
             {
                 float2 q = input.local;
                 clip(0.5 - SAMPLE_TEXTURE2D_LOD(_GrassOff, sampler_LinearClamp, (q - _GrassOffRect.xy) * _GrassOffRect.zw, 0).r);
+                half4 cellsHere = ValleyCellsAt(input.positionWS.xz);
+                clip(0.3 - max(max(cellsHere.b, cellsHere.r), cellsHere.g - 0.45));
                 float h = input.grow.y;
                 float3 view = input.positionWS - _WorldSpaceCameraPos;
                 float drop = input.slab;
@@ -170,6 +174,7 @@ Shader "Boat/Grass"
                 float3 p = input.positionWS;
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
                 half3 c = input.turf * (0.85 + 0.3 * best.s) * lerp(0.62, 1.12, saturate(h / best.top));
+                c *= 1.0 - 0.5 * saturate(cellsHere.g * 2.0);
                 half3 lit = light.color * (input.grow.z * light.shadowAttenuation) + input.ambient;
                 return half4(Aired(c * lit, input.positionWS), 1.0);
             }

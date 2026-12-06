@@ -17,6 +17,11 @@ public sealed class ViewSpec
     public float loose = 1f;
     public string layer = "all";
     public bool flown, swimmer, apart, high, noSea, drift, lossless;
+    public string cells;
+    public Vector2 cellsAt;
+    public float cellsSeconds;
+
+    public static readonly string[] CellDeeds = { "none", "fire", "wet" };
 
     public const float RockPeriod = 6f;
     public const int RockMoments = 3;
@@ -166,6 +171,16 @@ public static class ViewList
                 case "nosea": v.noSea = value != "0"; break;
                 case "aboard": v.aboard = Number(value, v.name); break;
                 case "high": v.high = value != "0"; break;
+                case "cells":
+                    {
+                        var p = value.Split('@');
+                        var q = p.Length == 2 ? p[1].Split(':') : null;
+                        if (q == null || q.Length != 3 || System.Array.IndexOf(ViewSpec.CellDeeds, p[0]) < 0) throw new System.FormatException($"{v.name}: cells=none|fire|wet@<east>:<north>:<seconds>: {value}");
+                        v.cells = p[0];
+                        v.cellsAt = new Vector2(Number(q[0], v.name), Number(q[1], v.name));
+                        v.cellsSeconds = Number(q[2], v.name);
+                        break;
+                    }
                 default:
                     if (typeof(WeatherCells.Local).GetField(key) == null) throw new System.FormatException($"{v.name}: no such weather: {key}");
                     v.sky[key] = Number(value, v.name);

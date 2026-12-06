@@ -270,6 +270,7 @@ public class FrameMeter : MonoBehaviour
             if (helm.overview != null) helm.overview.enabled = false;
         }
         if (v.underWay) UnderSail();
+        if (ValleyChemShown.Instance != null) ValleyChemShown.Instance.Watched = null;
         if (v.aboard) return;
         var cam = Camera.main;
         if (v.arrive != null)
@@ -306,6 +307,11 @@ public class FrameMeter : MonoBehaviour
             cam.fieldOfView = 60f;
             return;
         }
+        if (v.valley)
+        {
+            ValleyBench(v, cam, sky != null ? sky.seed : 1);
+            return;
+        }
         if (v.place != null)
         {
             BenchViews.Place(v.place, sky != null ? sky.seed : 1, out var at, out float yaw, out float pitch);
@@ -318,6 +324,34 @@ public class FrameMeter : MonoBehaviour
         float level = Mathf.Max(sea != null ? sea.level : 0f, IslandPlan.Home(sky != null ? sky.seed : 1).Height(new Vector2(v.at.x, v.at.z)));
         cam.transform.SetPositionAndRotation(new Vector3(v.at.x, level + v.at.y, v.at.z), Quaternion.Euler(-v.pitch, v.yaw, 0f));
         cam.fieldOfView = 60f;
+    }
+
+    static void ValleyBench(BenchView v, Camera cam, int seed)
+    {
+        var shown = ValleyChemShown.Instance;
+        if (shown == null || !BenchViews.IsleLanding("valley", seed, out _, out var shore, out var inward))
+        {
+            Debug.LogWarning("BENCH " + v.name + ": no valley isle or chemistry in this scene");
+            return;
+        }
+        shown.Watched = shore;
+        shown.Held = false;
+        shown.Make();
+        shown.Step();
+        var landing = shown.Valley.CellOf(shore);
+        shown.Valley.MeadowNear(landing.x, landing.y, out var meadow);
+        var fire = shown.Ground(meadow.x, meadow.y);
+        if (v.valleyFire > 0f)
+        {
+            shown.Deed(() => shown.Valley.Light(meadow.x, meadow.y));
+            shown.RunAhead(v.valleyFire);
+        }
+        var off = new Vector2(fire.x, fire.z) - inward * BenchViews.ValleyFireOff;
+        var (ox, oy) = shown.Valley.CellOf(off);
+        var eye = shown.Ground(ox, oy) + Vector3.up * BenchViews.ValleyEyeOver;
+        cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(fire - eye));
+        cam.fieldOfView = 60f;
+        Debug.Log(string.Format(CultureInfo.InvariantCulture, "BENCH {0}: the valley's meadow at cell {1},{2}; {3} chunks awake, {4} cells burning after {5:0} s", v.name, meadow.x, meadow.y, shown.Valley.Awake, shown.Look.BurningCount, v.valleyFire));
     }
 
     static void UnderSail()
@@ -465,7 +499,7 @@ public class FrameMeter : MonoBehaviour
         for (int n = 0; n < views.Count; n++)
         {
             var v = views[n];
-            bool wanted = n >= BenchViews.All.Length || (only != null ? only.Contains("," + v.name + ",") : v.arrive == null && !v.ship);
+            bool wanted = n >= BenchViews.All.Length || (only != null ? only.Contains("," + v.name + ",") : v.arrive == null && !v.ship && !v.valley);
             if (!wanted) continue;
             benching = v.name;
             Set(v);

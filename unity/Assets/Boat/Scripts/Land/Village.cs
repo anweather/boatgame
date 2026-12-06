@@ -53,7 +53,12 @@ public class Village : MonoBehaviour
     static readonly int FireAtId = Shader.PropertyToID("_FireAt"), FireColorId = Shader.PropertyToID("_FireColor");
     GameObject shrine;
 
-    void OnEnable() => Instance = this;
+    void OnEnable()
+    {
+        Instance = this;
+        FireLooks.Flame = flame;
+        FireLooks.Smoke = smoke;
+    }
 
     void OnDestroy()
     {

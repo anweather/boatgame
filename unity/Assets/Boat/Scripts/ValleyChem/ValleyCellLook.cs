@@ -1,0 +1,210 @@
+using System;
+using System.Collections.Generic;
+using Chem;
+using UnityEngine;
+
+// The valley isle's cells as they are drawn (I26b): each cell packed into four bytes (burning, wet, scorched, smoke), a chunk at a time, only the awake chunks that changed since the last look (the core's chunk hashes made stale by a touched cell) and those still drying (every DryingEvery ticks), and of those only the ones whose bytes moved are handed on to be sent; the burning and smoking cells listed by chunk, so a few at a time near the eye can be picked for flames and smoke, and the fire's middle found. Wet is standing water on dry ground (more the deeper) or the damp it leaves (fading as it dries); scorched is the ash a burnt cell keeps, or burnt ground without it (grass or brush gone to dirt, less once green shoots come); the sea's, the lakes' and the rivers' own water is not wet ground.
+public sealed class ValleyCellLook
+{
+    public const int Channels = 4, ChunkSide = Chunks.Size, ChunkBytes = Chunks.Area * Channels, DryingEvery = 6;
+    public const int Fire = 0, Wet = 1, Scorch = 2, Smoke = 3;
+    public const byte Ash = 255, Burnt = 170, Shoots = 80, Pooled = 128;
+    public const int FireStep = 53, FireFrom = 96, WaterStep = 16, SmokeStep = 60;
+
+    public readonly ValleyChemistry chem;
+    readonly int side;
+    readonly Dictionary<int, byte[]> kept = new Dictionary<int, byte[]>();
+    readonly Dictionary<int, List<int>> burning = new Dictionary<int, List<int>>(), smoking = new Dictionary<int, List<int>>();
+    readonly HashSet<int> drying = new HashSet<int>();
+    readonly SortedSet<int> marked = new SortedSet<int>();
+    readonly List<(int cx, int cy)> changed = new List<(int cx, int cy)>();
+    readonly byte[] scratch = new byte[ChunkBytes];
+    readonly List<int> burningScratch = new List<int>(), smokingScratch = new List<int>();
+    readonly string ash, smoke;
+    int driedAt;
+
+    public ValleyCellLook(ValleyChemistry chem)
+    {
+        this.chem = chem ?? throw new ArgumentNullException(nameof(chem));
+        side = chem.cells.W / Chunks.Size;
+        ash = chem.world.Rules.Sim.Fire.Ash;
+        smoke = chem.world.Rules.Sim.Fire.Smoke;
+    }
+
+    public int BurningCount { get; private set; }
+
+    public int SmokingCount { get; private set; }
+
+    public IReadOnlyList<(int cx, int cy)> Changed => changed;
+
+    public int Kept => kept.Count;
+
+    int Key(int cx, int cy) => cy * side + cx;
+
+    public byte[] BytesOf(int cx, int cy) => kept.TryGetValue(Key(cx, cy), out var b) ? b : null;
+
+    public byte At(int x, int y, int channel)
+    {
+        var b = BytesOf(Chunks.ChunkOf(x), Chunks.ChunkOf(y));
+        return b == null ? (byte)0 : b[((Chunks.LocalOf(y) << Chunks.Shift) + Chunks.LocalOf(x)) * Channels + channel];
+    }
+
+    public IReadOnlyList<(int cx, int cy)> Look()
+    {
+        changed.Clear();
+        var w = chem.world;
+        foreach (var e in w.RefreshChunkHashes()) marked.Add(Key(e.X, e.Y));
+        if (drying.Count > 0 && w.Tick - driedAt >= DryingEvery)
+        {
+            driedAt = w.Tick;
+            foreach (int k in drying) marked.Add(k);
+        }
+        foreach (int k in marked)
+        {
+            int cx = k % side, cy = k / side;
+            if (!w.IsActive(cx, cy)) continue;
+            if (Pack(cx, cy)) changed.Add((cx, cy));
+        }
+        marked.Clear();
+        return changed;
+    }
+
+    bool Pack(int cx, int cy)
+    {
+        var w = chem.world;
+        int tick = w.Tick, damp = w.Rules.Sim.DampTicks, k = Key(cx, cy);
+        var cells = w.ChunkCells(cx, cy);
+        bool wet = false;
+        burningScratch.Clear();
+        smokingScratch.Clear();
+        int x0 = cx << Chunks.Shift, y0 = cy << Chunks.Shift;
+        for (int i = 0; i < Chunks.Area; i++)
+        {
+            var c = cells[i];
+            int x = x0 + (i & Chunks.Mask), y = y0 + (i >> Chunks.Shift);
+            var made = ValleyCells.Of(chem.cells.ground.LookOf(x, y));
+            wet |= Pack(c, made, tick, damp, ash, smoke, scratch, i * Channels);
+            if (c.Fire > 0) burningScratch.Add(i);
+            if (c.Gas == smoke && c.GasAmt > 0) smokingScratch.Add(i);
+        }
+        if (wet) drying.Add(k);
+        else drying.Remove(k);
+        BurningCount += Keep(burning, k, burningScratch);
+        SmokingCount += Keep(smoking, k, smokingScratch);
+        if (!kept.TryGetValue(k, out var was))
+        {
+            if (Blank(scratch)) return false;
+            kept[k] = was = new byte[ChunkBytes];
+        }
+        else if (scratch.AsSpan().SequenceEqual(was)) return false;
+        Buffer.BlockCopy(scratch, 0, was, 0, ChunkBytes);
+        return true;
+    }
+
+    static bool Blank(byte[] b)
+    {
+        foreach (byte v in b)
+            if (v != 0) return false;
+        return true;
+    }
+
+    static int Keep(Dictionary<int, List<int>> by, int k, List<int> now)
+    {
+        int had = by.TryGetValue(k, out var list) ? list.Count : 0;
+        if (now.Count == 0)
+        {
+            by.Remove(k);
+            return -had;
+        }
+        if (list == null) by[k] = list = new List<int>(now.Count);
+        list.Clear();
+        list.AddRange(now);
+        return now.Count - had;
+    }
+
+    public static bool Pack(Cell c, ValleyCells.Ground made, int tick, int dampTicks, string ash, string smoke, byte[] into, int at)
+    {
+        into[at + Fire] = c.Fire > 0 ? (byte)Math.Min(255, FireFrom + FireStep * c.Fire) : (byte)0;
+        bool damp = false;
+        byte wet = 0;
+        if (made.water == 0)
+        {
+            if (c.Water > 0 && !c.Frozen) wet = (byte)Math.Min(255, Pooled + WaterStep * c.Water);
+            else if (tick < c.DampUntil)
+            {
+                damp = true;
+                wet = (byte)(1 + 126L * Math.Min(c.DampUntil - tick, dampTicks) / Math.Max(1, dampTicks));
+            }
+        }
+        into[at + Wet] = wet;
+        byte scorch = 0;
+        if (c.Cover != null && c.Cover == ash) scorch = Ash;
+        else if (c.T != made.terrain && Burns(made.terrain)) scorch = c.T == "sprouts" ? Shoots : Burnt;
+        into[at + Scorch] = scorch;
+        into[at + Smoke] = c.Gas == smoke && c.GasAmt > 0 ? (byte)Math.Min(255, SmokeStep * c.GasAmt) : (byte)0;
+        return damp;
+    }
+
+    static bool Burns(string terrain) => terrain == "grass" || terrain == "brush";
+
+    public (int x, int y) CellOf(int k, int i) => ((k % side << Chunks.Shift) + (i & Chunks.Mask), (k / side << Chunks.Shift) + (i >> Chunks.Shift));
+
+    public Vector2 Middle()
+    {
+        double sx = 0, sy = 0;
+        int n = 0;
+        foreach (var pair in burning)
+            foreach (int i in pair.Value)
+            {
+                var (x, y) = CellOf(pair.Key, i);
+                sx += x;
+                sy += y;
+                n++;
+            }
+        if (n == 0) return Vector2.zero;
+        return chem.MetresOf((int)Math.Round(sx / n), (int)Math.Round(sy / n));
+    }
+
+    public int PickBurning(Vector2 eye, float within, int most, int turn, List<(int x, int y)> into) => Pick(burning, BurningCount, eye, within, most, turn, into);
+
+    public int PickSmoking(Vector2 eye, float within, int most, int turn, List<(int x, int y)> into) => Pick(smoking, SmokingCount, eye, within, most, turn, into);
+
+    int Pick(Dictionary<int, List<int>> by, int count, Vector2 eye, float within, int most, int turn, List<(int x, int y)> into)
+    {
+        into.Clear();
+        if (count == 0 || most <= 0) return 0;
+        var (ex, ey) = chem.CellOf(eye);
+        int reach = Mathf.CeilToInt(within / chem.CellMetres), chunkReach = reach / Chunks.Size + 1;
+        int ecx = Chunks.ChunkOf(ex), ecy = Chunks.ChunkOf(ey);
+        long r2 = (long)reach * reach;
+        int near = 0;
+        foreach (var pair in by)
+        {
+            int cx = pair.Key % side, cy = pair.Key / side;
+            if (Math.Abs(cx - ecx) > chunkReach || Math.Abs(cy - ecy) > chunkReach) continue;
+            foreach (int i in pair.Value)
+            {
+                var (x, y) = CellOf(pair.Key, i);
+                long dx = x - ex, dy = y - ey;
+                if (dx * dx + dy * dy <= r2) near++;
+            }
+        }
+        if (near == 0) return 0;
+        int stride = Math.Max(1, near / most), seen = 0, from = turn % stride;
+        foreach (var pair in by)
+        {
+            int cx = pair.Key % side, cy = pair.Key / side;
+            if (Math.Abs(cx - ecx) > chunkReach || Math.Abs(cy - ecy) > chunkReach) continue;
+            foreach (int i in pair.Value)
+            {
+                var (x, y) = CellOf(pair.Key, i);
+                long dx = x - ex, dy = y - ey;
+                if (dx * dx + dy * dy > r2) continue;
+                if (seen++ % stride != from) continue;
+                into.Add((x, y));
+                if (into.Count >= most) return near;
+            }
+        }
+        return near;
+    }
+}

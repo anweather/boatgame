@@ -13,6 +13,7 @@
 // coordinates holds the look's colour (a: on land), and a river or a lake (the colour's a at 0) is drawn as still water.
 // Its green looks toned to the home island's and grained by its layers (F42, a over 1: MadeLooks.Toned, MadeTurf).
 // An island's near and far ground and rocks cross-fade by the LoD dither at their line (F51, SmallLevels, LOD_FADE_CROSSFADE).
+// The valley isle's cells drawn on it (I26b, ValleyCells.hlsl): burning ground aglow, scorched charred, wet darker and glossy.
 Shader "Boat/Land"
 {
     Properties
@@ -49,6 +50,7 @@ Shader "Boat/Land"
         #include "../../Look/Shaders/GrassWind.hlsl"
         #include "../../Air/Shaders/Air.hlsl"
         #include "SandPatch.hlsl"
+        #include "../../World/Shaders/ValleyCells.hlsl"
 
         float _SeaLevel, _SeaUnder;
         TEXTURE2D(_SeaSmall0); SAMPLER(sampler_SeaSmall0);
@@ -313,6 +315,17 @@ Shader "Boat/Land"
                 color *= lerp(1.0, 0.72, damp);
                 color = lerp(color, color * 0.35, puddle);
 
+                half3 cellGlow = half3(0.0, 0.0, 0.0);
+                float cellSheen = 0.0;
+                half4 cellsHere = ValleyCellsAt(p.xz);
+                [branch] if (any(cellsHere > 0.0))
+                {
+                    ValleyGround onCells = ValleyCellsOnGround(cellsHere, color, p.xz, _Time.y);
+                    color = onCells.color;
+                    cellGlow = onCells.glow;
+                    cellSheen = onCells.sheen;
+                }
+
                 float sandy = (1.0 - green) * (1.0 - bare) * (1.0 - worn) * (1.0 - coral) * (1.0 - water);
                 n = normalize(lerp(n, float3(0.0, 1.0, 0.0), water));
                 n = normalize(lerp(n, SandNormal(n, sandShape.steepen), sandy * smoothstep(0.5, 0.75, n.y)));
@@ -334,7 +347,7 @@ Shader "Boat/Land"
                     float3 toward = normalize(p - _WorldSpaceCameraPos);
                     return half4(lerp(UnderWater(toward, _Time.y), color * lit, AirSeen(length(p - _WorldSpaceCameraPos))), 1.0);
                 }
-                return half4(Aired(DulledFar(color * lit + glint * sheen, p, _MadeLook), p), 1.0);
+                return half4(Aired(DulledFar(color * lit + glint * max(sheen, cellSheen) + cellGlow, p, _MadeLook), p), 1.0);
             }
             ENDHLSL
         }

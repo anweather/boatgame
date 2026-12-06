@@ -13,7 +13,8 @@
 #            packages/com.anweather.chemistry-core, using no game code; none of the game's files is in it yet. Its two
 #            assemblies are the package's own, Chem.Land and Chemistry (taken into the Unity project, I25), named first by Boat.ValleyChem (I26a)
 #   valleychem the valley isle as a chemistry world (I26a, D41): its cells as the core's ground by their looks, waking near
-#            the players (4 chunks, kept to 6), stepped once a tick; the first game module that names the chemistry's assemblies
+#            the players (4 chunks, kept to 6), stepped once a tick; the first game module that names the chemistry's assemblies;
+#            in play (I26b) stepped six times a second, its burning, wet and scorched cells drawn on the ground through the world's faces
 #   strike   a meteor's strike past the chemistry cells (D41): where a cast lands, its splash, steam and ring wave in the
 #            sea, its heat and blow on a boat's patches, as plain sums using no other module
 #   meteor   a meteor cast in play (D41): its aim, its fall, the strike's ring in the sea, its splash, steam, burst and

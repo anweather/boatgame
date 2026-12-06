@@ -190,6 +190,7 @@ Scripts/Play/Shaders/ChartSheet.shader near
 Scripts/Materials/Shaders/Kit.shader          middle
 Scripts/Materials/Shaders/KitPatches.hlsl     middle
 Scripts/World/Shaders/KitIndoors.hlsl          middle
+Scripts/World/Shaders/ValleyCells.hlsl         middle
 Scripts/City/Game/Shaders/CityWindows.shader middle
 Scripts/Land/Shaders/PatchCells.compute       middle
 Scripts/Sky/Shaders/Bolt.shader              sky
