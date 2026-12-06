@@ -92,6 +92,7 @@ public class ValleyChemShown : MonoBehaviour
             if (Crews.Alive(s) && s.IsSpawned) places.Add(Flat(s.Feet));
         if (places.Count == 0 && Crews.Here is { } here) places.Add(Flat(here.transform.position));
         if (Watched is { } w) places.Add(w);
+        if (Valley != null) Valley.Wind = WindOverLand.Now;
     }
 
     bool AnyNear()

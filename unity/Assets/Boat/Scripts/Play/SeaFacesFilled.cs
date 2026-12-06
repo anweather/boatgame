@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The game filling the sea's, the sky's and the far view's faces (R19, as City/Game/CityFacesFilled fills the city's): once the game's assemblies load, after each face's reset and before any scene (R31), and in the Editor as it loads, the hulls (every Hull), the crew (Sailor.Mine, every Sailor, ThirdPersonView.Draws) and the islands (Islands.Instance's seed and surf beds) for the sea, the sea's level (SeaInScene) for the sky, and the islands' seed for the far view. Only this file crosses from those three to the game.
+// The game filling the sea's, the sky's and the far view's faces (R19, as City/Game/CityFacesFilled fills the city's): once the game's assemblies load, after each face's reset and before any scene (R31), and in the Editor as it loads, the hulls (every Hull), the crew (Sailor.Mine, every Sailor, ThirdPersonView.Draws) and the islands (Islands.Instance's seed and surf beds) for the sea, the sea's level (SeaInScene) for the sky, and the islands' seed for the far view, and the sea's wind as the wind over the land (WindOverLand, I33). Only this file crosses from those three to the game.
 public static class SeaFacesFilled
 {
     static readonly ISea theSea = SeaInScene.Handed;
@@ -16,6 +16,14 @@ public static class SeaFacesFilled
         SeaFaces.Fill(new HullsFace(), new CrewFace(), islands);
         SkyFaces.Fill(new SeaFace());
         FarFaces.Fill(islands);
+        WindOverLand.Toward = WindNow;
+    }
+
+    static Vector2 WindNow()
+    {
+        if (!theSea.Here) return Vector2.zero;
+        var wind = theSea.Weather.Wind;
+        return new Vector2(wind.x, wind.z);
     }
 
     sealed class HullsFace : ISeaHulls

@@ -11,7 +11,8 @@ It is not the weather, the sea or anything drawn: only what everything may use.
   `INearestCity`; the made islands' `NearestCity` answers it, `HomeLane` asks it), the fire's looks (`FireLooks`, I26b: the
   flame's and smoke's shaders, the village hands them in, the valley isle's chemistry asks), the chemistry's cells on the
   ground (`GroundCells`, I26b: the one writer of the cells' texture and its place into the drawing; the valley isle's
-  chemistry shows them, the ground and the grass read them).
+  chemistry shows them, the ground and the grass read them), the wind over the land (`WindOverLand`, I33: the sea's wind,
+  filled by `SeaFacesFilled`; the valley isle's chemistry asks, its fire running downwind).
 - **May reference:** nothing but `Boat.Analyzers`. Everything references it, so a change to its public face recompiles every
   assembly.
 - **Shaders:** `Shaders/KitIndoors.hlsl` (the rooms' light, which the material library's `Kit.shader` and the boats' `Sail.shader` reach by

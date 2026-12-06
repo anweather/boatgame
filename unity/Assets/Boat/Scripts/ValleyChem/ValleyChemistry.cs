@@ -79,7 +79,7 @@ public sealed class ValleyChemistry
     public int DiceSites() => DiceSites(world.Rules);
 
     public const int LightReach = 1, MeadowReach = 40;
-    public const string Fire = "fire", Water = "water", Meadow = "grass";
+    public const string Fire = "fire", Water = "water";
 
     public int Light(int x, int y)
     {
@@ -140,7 +140,7 @@ public sealed class ValleyChemistry
             for (int dx = -LightReach; dx <= LightReach; dx++)
             {
                 cells.Make(x + dx, y + dy, made);
-                if (made.T != Meadow) return false;
+                if (!ValleyCells.IsGrass(made.T)) return false;
             }
         return true;
     }
@@ -158,8 +158,47 @@ public sealed class ValleyChemistry
         return world.StepSome(over);
     }
 
+    public const float FullWind = 8f;
+    public const int Thousand = 1000;
+
+    public Vector2 Wind { get; set; }
+
+    int owedAcross, owedAlong;
+
+    public static (int across, int along, int acrossDir, int alongDir) WindShares(Vector2 toward)
+    {
+        float speed = toward.magnitude;
+        if (speed < 1e-3f) return (0, 0, -1, -1);
+        int windy = Mathf.RoundToInt(Thousand * Mathf.Clamp01(speed / FullWind));
+        float east = Mathf.Abs(toward.x), north = Mathf.Abs(toward.y);
+        int across = Mathf.RoundToInt(windy * east / (east + north));
+        return (across, windy - across, toward.x >= 0 ? East : West, toward.y >= 0 ? North : South);
+    }
+
+    public const int North = 0, East = 1, South = 2, West = 3;
+
+    void Blow()
+    {
+        if (world.Wind is { ticks: > 1 }) return;
+        var (across, along, acrossDir, alongDir) = WindShares(Wind);
+        owedAcross += across;
+        owedAlong += along;
+        if (owedAcross >= owedAlong && owedAcross >= Thousand)
+        {
+            owedAcross -= Thousand;
+            world.Wind = (acrossDir, 1);
+        }
+        else if (owedAlong >= Thousand)
+        {
+            owedAlong -= Thousand;
+            world.Wind = (alongDir, 1);
+        }
+        else world.Wind = null;
+    }
+
     void Plan(IReadOnlyList<Vector2> players)
     {
+        Blow();
         near.Clear();
         if (players != null)
             foreach (var p in players) near.Add(CellOf(p));
