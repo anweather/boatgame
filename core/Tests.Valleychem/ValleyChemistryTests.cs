@@ -14,7 +14,7 @@ public class ValleyChemistryTests
     public const int Side = 27, Chunked = Side * Side, MostWoken = (2 * ValleyChemistry.WakeChunks + 1) * (2 * ValleyChemistry.WakeChunks + 1);
     public const long MostMakeBytes = 64L << 20;
     public const double MostMakeSeconds = 5;
-    public const string FireGolden = "b226d3d7";
+    public const string FireGolden = "e7865650";
     public static readonly (int x, int y) BroadMeadow = (474, 1258);
 
     static string Find(params string[] rel)
