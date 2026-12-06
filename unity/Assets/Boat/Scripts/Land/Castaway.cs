@@ -640,7 +640,7 @@ public class Castaway : MonoBehaviour
         PutAboard(TheCrossingsBoat(raft), at, Quaternion.LookRotation(to.sqrMagnitude > 0.01f ? to.normalized : Vector3.forward, Vector3.up));
     }
 
-    public const float ValleyOff = 300f;
+    public const float ValleyOff = IslandPlan.ValleyOff;
 
     public static bool ValleyHere(int seed) => IslandPlan.Valley(seed) != null;
 
@@ -652,7 +652,9 @@ public class Castaway : MonoBehaviour
 
     public static Vector3 ValleyLanding(int seed)
     {
-        var off = ValleyShore(seed) + new Vector3(IslandPlan.Compass(IslandPlan.ValleyLanding).x, 0f, IslandPlan.Compass(IslandPlan.ValleyLanding).y) * ValleyOff;
+        var valley = IslandPlan.Valley(seed);
+        var way = IslandPlan.Compass(IslandPlan.ValleyApproach(valley, IslandPlan.ValleyShore(valley)));
+        var off = ValleyShore(seed) + new Vector3(way.x, 0f, way.y) * ValleyOff;
         return new Vector3(off.x, 0.2f, off.z);
     }
 
