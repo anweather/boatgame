@@ -580,6 +580,8 @@ and the sailing word follows once in brackets.
   of 64 by 64, stepped six **ticks** a second; a chemistry cell is neither a weather cell nor a patch. A **material
   kind** is one row of the rules' materials (raw land wood, a boat's seasoned plank, tarred plank, hut thatch beside the
   5e thatch roof): where two things burn differently, they are two kinds, not one rule bent. Every chance in them is **counted**.
+  Only the chunks near a player are stepped: a chunk **wakes** within a reach of a player and is **kept** awake out to a
+  wider one, then sleeps, and a fire in it freezes until someone comes back (on the valley isle, 4 and 6 chunks, I26a).
 
 **Chart**
 : A map the players make. It is a thing to carry: it can be copied, given

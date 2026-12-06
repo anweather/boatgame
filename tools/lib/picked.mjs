@@ -129,6 +129,8 @@ export function closure(start, edges) {
   return seen;
 }
 
+export const isPiece = (f) => f.startsWith('packages/');
+
 export function survey({ tracked, read, map }) {
   const projects = tracked.filter((f) => /^core\/[^/]+\/[^/]+\.csproj$/.test(f));
   const byProject = new Map(projects.map((p) => [p, compiled(p, read(p), tracked)]));
@@ -138,7 +140,7 @@ export function survey({ tracked, read, map }) {
   const testFiles = new Set(byProject.get(testProject) ?? []);
   const units = new Map();
   for (const f of inTests) {
-    if (/\/UnityMath\//.test(f)) continue;
+    if (/\/UnityMath\//.test(f) || isPiece(f)) continue;
     const text = read(f);
     const isTest = testFiles.has(f);
     const game = f.startsWith(boat) && !isTest;

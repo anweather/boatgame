@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TestModule>valleychem</TestModule>
+  </PropertyGroup>
+  <Import Project="../Tests.props" />
+  <ItemGroup>
+    <BoatModule Include="world;landplan;valleychem" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Chemistry/Chemistry.csproj" />
+  </ItemGroup>
+</Project>

@@ -259,3 +259,13 @@ test('the long tests a change runs: a picked project\'s long classes that read a
   assert.equal(pickLong([], { everything: 'a file in no module', projects: [], smoke: [], why: [] }, f).everything, 'a file in no module');
   assert.equal(longWhere(['A', 'B']), 'NUnit.Where=cat == Long && (class == A || class == B)');
 });
+
+test('a vendored piece the core references is not surveyed: its type names are not uses of the game\'s (I26a)', () => {
+  const base = { ...files };
+  base['core/World/World.csproj'] = base['core/World/World.csproj'].replace('</Project>', '<ItemGroup><ProjectReference Include="../Piece/Piece.csproj" /></ItemGroup></Project>');
+  base['core/Piece/Piece.csproj'] = '<Project><ItemGroup><Compile Include="../../packages/piece/Runtime/*.cs" /></ItemGroup></Project>';
+  base['packages/piece/Runtime/Village.cs'] = 'namespace Piece { public sealed class Village { Storms storms; Deed deed; } public sealed class Hut { } }';
+  const s = survey({ tracked: Object.keys(base), read: (f) => base[f], map: readMap(modulesText) });
+  assert.equal(s.units.has('packages/piece/Runtime/Village.cs'), false);
+  assert.ok(s.units.has(boat + 'Scripts/Land/Hut.cs'));
+});

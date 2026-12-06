@@ -11,7 +11,9 @@
 #   patches  the patches' rules (D38): wet, heat and fire on a thing's surface in small squares of a material, knowing nothing of what they cover
 #   chemistry the spell chemistry's rules (D41): the 5e game's chemistry core, a piece vendored read only at
 #            packages/com.anweather.chemistry-core, using no game code; none of the game's files is in it yet. Its two
-#            assemblies are the package's own, Chem.Land and Chemistry (taken into the Unity project, I25), named by no game one yet
+#            assemblies are the package's own, Chem.Land and Chemistry (taken into the Unity project, I25), named first by Boat.ValleyChem (I26a)
+#   valleychem the valley isle as a chemistry world (I26a, D41): its cells as the core's ground by their looks, waking near
+#            the players (4 chunks, kept to 6), stepped once a tick; the first game module that names the chemistry's assemblies
 #   strike   a meteor's strike past the chemistry cells (D41): where a cast lands, its splash, steam and ring wave in the
 #            sea, its heat and blow on a boat's patches, as plain sums using no other module
 #   meteor   a meteor cast in play (D41): its aim, its fall, the strike's ring in the sea, its splash, steam, burst and
@@ -54,6 +56,7 @@ module world    uses
 module chemistry uses
 module strike   uses
 module landplan uses world
+module valleychem uses world landplan chemistry
 module patches  uses world
 module materials uses world
 module goals    uses world
@@ -100,6 +103,7 @@ assembly Boat.Patches     Scripts/Patches/      patches
 assembly Boat.Materials   Scripts/Materials/    materials
 assembly Boat.Save        Scripts/Save/         save
 assembly Boat.LandPlan    Scripts/LandPlan/     landplan
+assembly Boat.ValleyChem  Scripts/ValleyChem/   valleychem +Chemistry +Chem.Land
 assembly Boat.Talk        Scripts/Talk/         talk
 assembly Boat.IslandMaker Scripts/IslandMaker/  islandmaker
 assembly Boat.CityKinds  Scripts/CityKinds/    citykind
@@ -240,6 +244,7 @@ Scripts/IslandMaker/               islandmaker
 Scripts/CityKinds/                 citykind
 Scripts/CityKinds/Faces/           citykindfaces
 Scripts/LandPlan/                  landplan
+Scripts/ValleyChem/                valleychem
 Scripts/BoatPlan/                  boatplan
 Scripts/MadeIslands/               islandmaker
 Scripts/World/                     world

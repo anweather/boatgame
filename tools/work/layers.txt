@@ -93,6 +93,7 @@ Scripts/Far/ForestFar.cs         far
 Scripts/Land/ForestStand.cs       middle
 Scripts/Far/IslandFar.cs         far
 Scripts/LandPlan/                middle
+Scripts/ValleyChem/              middle
 Scripts/LandPlan/HomeLane.cs     shared
 Scripts/LandPlan/WeatherSteering.cs shared
 Scripts/Land/Islands.cs           middle

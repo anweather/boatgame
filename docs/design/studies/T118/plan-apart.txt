@@ -13,6 +13,7 @@ assembly Boat.Patches     Scripts/Patches/      patches
 assembly Boat.Materials   Scripts/Materials/    materials
 assembly Boat.Save        Scripts/Save/         save
 assembly Boat.LandPlan    Scripts/LandPlan/     landplan
+assembly Boat.ValleyChem  Scripts/ValleyChem/   valleychem
 assembly Boat.Talk        Scripts/Talk/         talk
 assembly Boat.IslandMaker Scripts/IslandMaker/  islandmaker
 assembly Boat.CityKinds  Scripts/CityKinds/    citykind

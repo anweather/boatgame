@@ -470,4 +470,9 @@ moved). Not reached: F30, B121, T94's leftovers.
   answers of 2026-11-29; the reach and the burst's heat to move onto the 5e meteor spell at a later tag). Not yet in Unity or in play; the valley
   island, how the rules meet the patches, and the strike's Unity side (the wave bank taking the ring, the patches the
   heat, a hand aiming it) come after.
+- **The valley isle as a chemistry world** (I26a, 2026-12-06, `feature/I26a-valley-chemistry-world`, built in the cloud
+  without Unity): the module `valleychem` (`Scripts/ValleyChem/`, `Boat.ValleyChem`): the isle's 1728 x 1728 cells made
+  as the chemistry core's ground by the user's ruling on each look, 729 chunks asleep as made; the chunks within 4 of a
+  player woken (81 at most), kept to 6, none lingering past it and none of the 5e weather; proved by
+  `core/Tests.Valleychem`. Not drawn or played yet (I26b).
 - **The Mac holds the Unity lane** from 2026-12-03 (the PC is the user's for a mod project).
