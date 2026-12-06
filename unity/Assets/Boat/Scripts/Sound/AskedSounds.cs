@@ -51,6 +51,21 @@ public sealed class AskedSounds : Sounds.IAnswer
             Noise.Knock(m.t, 620f, 0.08f) + 0.6f * Noise.Knock(m.t, 930f, 0.05f) + 0.5f * m.White() * Noise.Decay(m.t, 0.003f))),
         ["Peg: knock"] = new Made("Peg", () => Noise.Once("Peg: knock", 0.3f, 443u, (ref Maker m) =>
             Noise.Knock(m.t, 520f, 0.04f) + 0.5f * Noise.Knock(m.t, 830f, 0.025f) + 0.4f * m.White() * Noise.Decay(m.t, 0.003f))),
+        ["Charm: swell"] = new Made("Charm", () => Noise.Once("Charm: swell", 0.8f, 471u, (ref Maker m) =>
+        {
+            m.a += (m.White() - m.a) * 0.04f;
+            float rise = Mathf.Clamp01(m.t / 0.8f);
+            float swell = Mathf.Sin(rise * Mathf.PI) * (0.4f + 0.6f * rise);
+            float f = 320f + 260f * rise * rise;
+            return swell * (0.35f * Mathf.Sin(m.t * Mathf.PI * 2f * f) + 0.2f * Mathf.Sin(m.t * Mathf.PI * 2f * f * 1.5f) + 0.5f * m.a);
+        })),
+        ["Charm: chime"] = new Made("Charm", () => Noise.Once("Charm: chime", 0.9f, 473u, (ref Maker m) =>
+            0.6f * Noise.Knock(m.t, 880f, 0.5f) + 0.4f * Noise.Knock(m.t, 1320f * 1.01f, 0.3f) + 0.25f * Noise.Knock(m.t, 1760f, 0.18f))),
+        ["Charm: fizz"] = new Made("Charm", () => Noise.Once("Charm: fizz", 0.5f, 479u, (ref Maker m) =>
+        {
+            m.a += (m.White() - m.a) * 0.3f;
+            return 0.5f * (m.White() - m.a) * Noise.Decay(m.t, 0.15f) + 0.3f * Noise.Knock(m.t, 210f, 0.08f);
+        })),
         ["Door: baleen"] = new Made("Door", () => Noise.Once("Door: baleen", 0.7f, 451u, (ref Maker m) =>
         {
             m.a += (m.White() - m.a) * 0.05f;

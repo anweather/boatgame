@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// A meteor cast in play (D41), checked in the open Editor's Play mode on a flat sea: one cast from the raft into the sea ahead of her (the rock falling for the spell's fall, the splash, the steam, the ring wave), the raft's rise as the ring passes under her against the ring's own height there and its arrival against WaveGroup.ArrivesAt; one cast from the eyes where the look meets the sea (Meteors.CastAtLook, the dev cast); one onto the raft herself (the blow on her hull, a smaller ring); one onto the home island's ground (the burst, the cells' cast waiting). Then the charm shelves (X22): one at home and one in the ship's cabin; at the home shelf a meteor charm taken by looking at it and closing a hand (a copy; the shelf keeps its own), its aim ring on the sea, a cast by closing the other hand (one at a time), a second copy into the other hand without a cast, each charm in its own hand's palm, both laid on the ground, one picked up again, one let go over the sea (it sinks, gone), the shelf handing out another, and the iceberg's peg giving the other hand its charm (X25) without a cast. With --pictures <folder>: the rock falling, the splash, the steam and the ring, the ring with the raft on it, the shelf, the aim ring, the charm's cast and its splash; with --pair <folder> (X27) the aim ring and its landing from the player's eyes at --size, the hour held by --hour in fair weather. The raft's rise and the charm's second close are recorded each frame in the game, so a slow picture moves neither.
+// A meteor cast in play (D41), checked in the open Editor's Play mode on a flat sea: one cast from the raft into the sea ahead of her (the rock falling for the spell's fall, the splash, the steam, the ring wave), the raft's rise as the ring passes under her against the ring's own height there and its arrival against WaveGroup.ArrivesAt; one cast from the eyes where the look meets the sea (Meteors.CastAtLook, the dev cast); one onto the raft herself (the blow on her hull, a smaller ring); one onto the home island's ground (the burst, the cells' cast waiting). Then the charm shelves (X22): one at home and one in the ship's cabin; at the home shelf a meteor charm taken by looking at it and closing a hand (a copy; the shelf keeps its own), its aim ring on the sea, a gather by closing the other hand and a cast as it is let go once full (X28, one at a time), a second copy into the other hand without a cast, each charm in its own hand's palm, both laid on the ground by a tap of each hand, one picked up again, one dropped over the sea by a tap (it sinks, gone), the shelf handing out another, and the iceberg's peg giving the other hand its charm (X25) without a cast. With --pictures <folder>: the rock falling, the splash, the steam and the ring, the ring with the raft on it, the shelf, the aim ring, the charm's cast and its splash; with --pair <folder> (X27) the aim ring and its landing from the player's eyes at --size, the hour held by --hour in fair weather. The raft's rise and the charm's second close are recorded each frame in the game, so a slow picture moves neither.
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import * as editor from '../../lib/editor.mjs';
@@ -156,6 +156,10 @@ await editor.until('return CharmHands.Instance != null && CharmHands.Instance.Ho
 const shelves = await ev(`var h = CharmHands.Instance; return h.Home.transform.parent == null ? "home " + (h.Cabin.transform.parent == OwnRafts.Instance.ship.transform ? "cabin" : "astray") : "astray";`);
 check(shelves === 'home cabin', `a charm shelf stands at home and one rides in the ship's cabin: ${shelves}`);
 const charm = (code) => ev(`var h = CharmHands.Instance; var shelf = h.Home; var s = Sailor.Mine; ${code}`);
+const tap = async (left, right) => {
+  await charm(`System.AppDomain.CurrentDomain.SetData("x28.tap", null); s.TestHands(${left}, ${right}); float t0 = GameClock.Time; UnityEngine.Events.UnityAction hook = null; hook = () => { if (GameClock.Time - t0 < 0.1f) return; s.TestHands(false, false); System.AppDomain.CurrentDomain.SetData("x28.tap", "1"); UnityEngine.Application.onBeforeRender -= hook; }; UnityEngine.Application.onBeforeRender += hook; return 1;`);
+  await editor.until('return System.AppDomain.CurrentDomain.GetData("x28.tap") != null;', { seconds: 10, every: 50 });
+};
 await charm('var at = shelf.transform.TransformPoint(new UnityEngine.Vector3(0f, 0f, -1.1f)); s.Strand(at + UnityEngine.Vector3.up * 0.3f, shelf.transform.eulerAngles.y); return 1;');
 await wait(2500);
 await charm('var p = shelf.SlotAt(0); s.TestLook(() => p); return 1;');
@@ -173,17 +177,18 @@ check(aim[0] === 1 && aim[3] > 15 && aim[3] < 40, `holding it, the look's point 
 await picture('7-charm-aim-ring');
 await still('pair-1-the-aim-ring');
 const ringShown = numbers(await charm('var c = SpellCharm.Last; var line = c.GetComponentInChildren<UnityEngine.LineRenderer>(); double x = 0, z = 0; for (int i = 0; i < line.positionCount; i++) { var p = line.GetPosition(i); x += p.x; z += p.z; } return (line.enabled ? 1 : 0) + " " + F(x / line.positionCount) + " " + F(z / line.positionCount);'));
-await charm(`var c = SpellCharm.Last; var rec = new System.Collections.Generic.List<string>(); System.AppDomain.CurrentDomain.SetData("x27.close", rec); int f0 = UnityEngine.Time.frameCount; float t0 = GameClock.Time;
-UnityEngine.Events.UnityAction hook = null; hook = () => { int k = UnityEngine.Time.frameCount - f0;
- if (k >= 2 && rec.Count == 0) { rec.Add(c.Casts + " " + F(c.CastAt.x) + " " + F(c.CastAt.z) + " " + m.Play.Flying.Count + " " + F(t0)); s.TestHands(false, true); }
- else if (k >= 5 && rec.Count == 1) { rec.Add(c.Casts.ToString()); s.TestHands(true, true); }
- else if (k >= 8 && rec.Count == 2) { rec.Add(c.Casts + " " + (c.Ready ? 1 : 0) + " " + m.Play.Flying.Count + " " + F(GameClock.Time - t0)); UnityEngine.Application.onBeforeRender -= hook; } };
+await charm(`var c = SpellCharm.Last; var rec = new System.Collections.Generic.List<string>(); System.AppDomain.CurrentDomain.SetData("x27.close", rec); int fk = 0, phase = 0; float t0 = 0f;
+UnityEngine.Events.UnityAction hook = null; hook = () => { int k = UnityEngine.Time.frameCount - fk;
+ if (phase == 0 && c.Stage == CharmCasting.Stage.Full) { s.TestHands(false, true); phase = 1; fk = UnityEngine.Time.frameCount; t0 = GameClock.Time; }
+ else if (phase == 1 && k >= 2) { rec.Add(c.Casts + " " + F(c.CastAt.x) + " " + F(c.CastAt.z) + " " + m.Play.Flying.Count + " " + F(t0)); s.TestHands(true, true); phase = 2; fk = UnityEngine.Time.frameCount; }
+ else if (phase == 2 && k >= 3) { rec.Add(c.Casts + " " + (c.Gathered >= 0f ? 1 : 0)); s.TestHands(false, true); phase = 3; fk = UnityEngine.Time.frameCount; }
+ else if (phase == 3 && k >= 3) { rec.Add(c.Casts + " " + (c.Ready ? 1 : 0) + " " + m.Play.Flying.Count + " " + F(GameClock.Time - t0)); UnityEngine.Application.onBeforeRender -= hook; } };
 s.TestHands(true, true); UnityEngine.Application.onBeforeRender += hook; return 1;`);
 await editor.until('return ((System.Collections.Generic.List<string>)System.AppDomain.CurrentDomain.GetData("x27.close")).Count >= 3;', { seconds: 30, every: 100 });
 const closes = (await ev('return string.Join("|", (System.Collections.Generic.List<string>)System.AppDomain.CurrentDomain.GetData("x27.close"));')).split('|').map((row) => numbers(row));
-const [cast, , second] = closes;
+const [cast, again2, second] = closes;
 const castFrom = cast[4];
-check(cast[0] === 1 && cast[3] === 1 && second[0] === 1 && second[1] === 0 && second[2] === 1, `closing the empty left hand casts it there, once: opened and closed again ${second[3].toFixed(2)} s on, while it falls, it casts nothing (${second[0]} cast, ${second[2]} falling)`);
+check(cast[0] === 1 && cast[3] === 1 && again2[1] === 0 && second[0] === 1 && second[1] === 0 && second[2] === 1, `closing the empty left hand gathers and letting it go once full casts it there, once: closed and opened again ${second[3].toFixed(2)} s on, while it falls, it gathers and casts nothing (${second[0]} cast, ${second[2]} falling)`);
 await editor.until(`return GameClock.Time >= ${castFrom + 0.9}f;`, { seconds: 30, every: 50 });
 await picture('8-charm-cast-rock');
 await landing(50);
@@ -206,9 +211,11 @@ check(both === bothWant, `looking at the shelf, the left hand closing takes a se
 const inHands = numbers(await charm('string o = ""; for (int i = 0; i < 2; i++) o += (i > 0 ? " " : "") + F((CharmHands.Held(i).transform.position - s.Robot.HandAt(i)).magnitude); return o;'));
 check(inHands.every((d) => d < 0.1), `each held charm sits in its own hand, within 10 cm of the wrist, not out between the hands (left ${inHands[0]} m, right ${inHands[1]} m)`);
 await charm('s.TestLook(() => null); s.TestHands(false, false); return 1;');
+await wait(400);
+await tap(true, true);
 await wait(800);
 const lying = await charm('return CharmHands.Lying.Count + " " + (CharmHands.Held(0) == null && CharmHands.Held(1) == null);');
-check(lying === '2 True', `opening both hands on the ground lays both there (${lying})`);
+check(lying === '2 True', `a tap of each hand on the ground lays both there (${lying})`);
 await charm('var c = CharmHands.Lying[0]; var p = c.transform.position; s.TestLook(() => p); return 1;');
 await wait(1200);
 await charm('s.TestHands(false, true); return 1;');
@@ -218,11 +225,13 @@ check(again === '1 True 2', `one lying looked at and a hand closed picks it up a
 await charm('var plan = IslandPlan.Home(Village.Instance.seed); for (float d = 2f; d < 60f; d += 1f) { var p = shelf.transform.position + shelf.transform.forward * d; if (plan.Height(new UnityEngine.Vector2(p.x, p.z)) < -1.2f) { s.Strand(new UnityEngine.Vector3(p.x, 0f, p.z), shelf.transform.eulerAngles.y + 180f); return 1; } } return 0;');
 await wait(2500);
 await charm('s.TestHands(false, false); return 1;');
-await wait(500);
+await wait(400);
+await tap(false, true);
+await wait(300);
 const sinking = await charm('int n = 0; foreach (var c in UnityEngine.Object.FindObjectsByType<SpellCharm>(UnityEngine.FindObjectsSortMode.None)) if (c.Sinking) n++; return n == 1 && CharmHands.Held(1) == null ? "sinking" : "not " + n;');
 await wait(3000);
 const gone = await charm('int n = 0; foreach (var c in UnityEngine.Object.FindObjectsByType<SpellCharm>(UnityEngine.FindObjectsSortMode.None)) if (c.Sinking) n++; return n.ToString();');
-check(sinking === 'sinking' && gone === '0', `let go over the sea it sinks and is gone (${sinking}, ${gone} left sinking)`);
+check(sinking === 'sinking' && gone === '0', `dropped over the sea by a tap it sinks and is gone (${sinking}, ${gone} left sinking)`);
 await charm('var at = shelf.transform.TransformPoint(new UnityEngine.Vector3(0f, 0f, -1.1f)); s.Strand(at + UnityEngine.Vector3.up * 0.3f, shelf.transform.eulerAngles.y); return 1;');
 await wait(2500);
 await charm('var p = shelf.SlotAt(0); s.TestLook(() => p); return 1;');
