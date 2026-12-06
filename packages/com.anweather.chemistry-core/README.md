@@ -8,7 +8,7 @@ uses no game code. `../../docs/design/adr/0041-the-spell-chemistry-is-a-piece-ta
 
 - `package.json`, `Runtime/*.cs` (the `Chemistry` assembly: the world of cells, the rules, the chance port, lockstep)
   and `Runtime/Land/` (`Chem.Land`: maps, chunks, the land's generators), with their `.meta` files, exactly as the 5e
-  game has them at the tag in `Vendored~/vendored.json` (`chem-core-0.1.0`, 8094f6e5), each file's hash beside it. Not
+  game has them at the tag in `Vendored~/vendored.json` (`chem-core-0.1.1`, e6b869eb), each file's hash beside it. Not
   taken: the 5e game's modes (`Runtime/Play`, `Golf`, `Dragon`) and its `CLAUDE.md`.
 - `Vendored~/rules/`: the 5e game's six rule files the game takes (materials, reactions, sim, elements, spells, groups) at that tag, as they are. Unity does not read a folder ending in `~`.
 - This README is the game's own; nothing else here is.
@@ -35,11 +35,12 @@ numbers come through the conversion below; one burning cell lights the next in s
 a strip of each kind at the patches' metres a second (within 15%; the cells' ragged eighth makes them 5 to 7% faster);
 the boat's plank burns slower than the land's raw wood.
 
-The Unity project does not take the piece yet. Taking it is a line in `unity/Packages/manifest.json`,
-`"com.anweather.chemistry-core": "file:../../packages/com.anweather.chemistry-core"` (it needs Newtonsoft 3.2.2, which
-the project already resolves). The two asmdefs name `Prototype.Analyzers`, the 5e game's own analyzers, which this game
-does not have: Unity drops a missing reference without a word (as the 5e game's Punchy bridge found), and the 5e
-game's plan is to drop it there.
+The Unity project takes the piece (I25): `unity/Packages/manifest.json` names it,
+`"com.anweather.chemistry-core": "file:../../packages/com.anweather.chemistry-core"`, on Newtonsoft 3.2.2, which the
+project already resolves. Its two assemblies, `Chem.Land` and `Chemistry` (which references `Chem.Land`), compile with
+the game and go into a player build; since 0.1.1 they name no analyzers. In `tools/work/modules.txt` they are the
+chemistry module's rows, and no game assembly references them yet: the first to is the live chemistry over the valley
+isle's cells (I26), by a row that lets it.
 
 ## The game's own, beside the 5e rules
 
