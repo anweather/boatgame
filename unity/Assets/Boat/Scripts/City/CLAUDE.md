@@ -1099,7 +1099,13 @@ flights the plan laid and cut the drawn ground under (`CityStair.laid`, `StairBe
 0.15 m over 0.275 m, cheek walls down each side to under the ground, landings as flint blocks under chalk slabs with
 parapets where the plan kerbs them, the colliders the same ramp and floors (a walker's feet ride the ramp, which passes
 through every tread's middle, so they are never more than half a drawn riser, 0.075 m, off the tread under them). Tonos
-(seed 6) on C137: its 5 stairs drawn, 7 flights, 7 landings, 154 drawn treads; walked down and up each in play.
+(seed 6) on C137: its 5 stairs drawn, 7 flights, 7 landings, 154 drawn treads; walked down and up each in play (the feet
+-0.07 to +0.07 m off the tread under them going up). **Not clean yet:** the first one or two drawn treads at a flight's
+foot where the ground rises beside it (Tonos's Rava Lane 0.13 m, Ran's Woki Street 0.54 m; 2 of 154 and 5 of 320): the
+drawn ground's grid (3 to 4 m) cannot make the corner where flat ground meets the foot, and cutting deep enough there
+would sink the flight's lower half in a hollow. Ran's Nihol Lane (seed 4, its only waterfront terrace stair) is drawn
+but its street's own paving runs down past it and its foot stands 0.9 m over the ground (a 2.3 m ramp meets it): walked
+down and up.
 
 **When a stair fits (the rules the plan must meet; play lays only a stair that fits, `TerraceFlights.Way.Fits`):**
 

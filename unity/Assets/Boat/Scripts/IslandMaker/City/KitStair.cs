@@ -1,13 +1,14 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A city kit's terrace stair (C137, the user, seeing C119's stills: "Draw real flights"): how each of the plan's stairs (TerraceFlights' flights and landings) is drawn, data in the kit (KitCity.stair), never a check of the city's kind. Laid, the bone kit's own vertebra stair laid on the drawn ground and carried down to it (C91). Stone, a stair of a kit's stones cut into the bank (the plan's ground cut under it, StairBed): each of the plan's steps (BoneKit.StairRiser up, StairTread along) drawn as DrawnEachStep steps of Rise over Going, each a solid block of the body stone from Footed under the ground below it to its tread, a slab of the tread stone on top with a Nosing over its riser, the top tread run on Overlap onto the landing; a cheek wall of the body stone Cheek thick down each side, CheekOver over its treads (RailedOver where the plan rails the flight) and never under the ground beside it, coped in the edge stone, its end blocks of the edge stone; each landing a block of the body stone under a slab of the tread stone at the landing's floor, a parapet along each edge the plan kerbs, Parapet high and never under the ground beside it. Missing, the stone stair in the missing look for a kit with none of its own (C109).
+// A city kit's terrace stair (C137, the user, seeing C119's stills: "Draw real flights"): how each of the plan's stairs (TerraceFlights' flights and landings) is drawn, data in the kit (KitCity.stair), never a check of the city's kind. Laid, the bone kit's own vertebra stair laid on the drawn ground and carried down to it (C91). Stone, a stair of a kit's stones cut into the bank (the plan's ground cut under it, StairBed): each of the plan's steps (BoneKit.StairRiser up, StairTread along) drawn as DrawnEachStep steps of Rise over Going, each a solid block of the body stone from Footed under the ground below it to its tread, a slab of the tread stone on top with a Nosing over its riser, the top tread run on Overlap onto the landing; a cheek wall of the body stone Cheek thick down each side, CheekOver over its treads (RailedOver where the plan rails the flight) and never under the ground beside it, coped in the edge stone, its end blocks of the edge stone; each landing a block of the body stone under a slab of the tread stone at the landing's floor, a parapet along each edge the plan kerbs, Parapet high and never under the ground beside it. Where the ground as drawn lies lower than the head landing on the way from the street (MeetTheGround) or than the foot (FootRamp, no steeper than RampSlope), a ramp of the tread stone meets it, its collider with it (a ledge there stopped the walker). Missing, the stone stair in the missing look for a kit with none of its own (C109).
 public sealed class KitStair
 {
     public const int DrawnEachStep = 2;
     public const float Rise = BoneKit.StairRiser / DrawnEachStep, Going = BoneKit.StairTread / DrawnEachStep, Wide = BoneKit.StairWide;
     public const float Cheek = 0.35f, CheekOver = 0.45f, RailedOver = 0.95f, Coping = 0.08f, Slab = 0.06f, Nosing = 0.03f, Footed = 0.3f, Overlap = 0.15f, Parapet = 0.55f, Beside = 0.05f, OverTheGround = 0.05f;
     public const int RampLooks = 12;
+    public const float RampSlope = 0.5f, RampLongest = 8f, RampSearch = 0.25f;
     public const string FlightType = "stone stair", LandingType = "stone landing";
 
     public readonly string body, tread, edge;
@@ -80,10 +81,14 @@ public sealed class KitStair
     public static (Vector3 from, Vector3 to)? FootRamp(TerraceFlights.Flight f, System.Func<Vector2, float> ground)
     {
         if (!f.foot) return null;
-        var end = f.footAt - f.Up * TerraceFlights.PastTheFoot;
-        float under = ground(end) - f.y0;
+        float from = BoneKit.StairTread * 0.5f, d = TerraceFlights.PastTheFoot, under = ground(f.footAt - f.Up * d) - f.y0;
         if (under > -TerraceFlights.RampFrom) return null;
-        return (new Vector3(Wide * 0.5f, under, -TerraceFlights.PastTheFoot), new Vector3(Wide * 0.5f, 0f, -BoneKit.StairTread * 0.5f));
+        while (-under > RampSlope * (d - from) && d < RampLongest)
+        {
+            d += RampSearch;
+            under = Mathf.Min(0f, ground(f.footAt - f.Up * d) - f.y0);
+        }
+        return (new Vector3(Wide * 0.5f, under, -d), new Vector3(Wide * 0.5f, 0f, -from));
     }
 
     public static (Vector3 centre, Vector3 size, Quaternion turn) RampBox(Vector3 from, Vector3 to, float wide)
