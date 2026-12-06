@@ -133,7 +133,8 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   **Its dress (I23):** `ValleyIsleDress.Of(ground)` (`Scripts/MadeIslands/ValleyIsleDress.cs`): the biome by the maker's
   climate at the isle's place (green downs), its nature (`IslandNature.For`), its looks on the beaches and the green
   ground outside the valley (`Dressed`; `IsleFileGround.Dressed(outside, keptHalf)`: another palette outside a kept
-  middle square, the valley's 864 m keeping the file's), and in each of the user's five circles (`ValleyIsleDress.Circles`,
+  middle square, the valley's 864 m keeping the file's, blended into the dress over `ValleyIsleDress.Blend` (60 m) outside
+  it with a smoothstep, so no straight seam of green shows at the valley's edge, I30; `tools/views/near/valley-seam-views.txt`), and in each of the user's five circles (`ValleyIsleDress.Circles`,
   `docs/design/studies/valley-isle/`) one site or sight its ground suits (`places`). `Ground` is the dressed ground to
   hand in as `IslandWorld.ValleyGround`. Nothing changes a height. The plan's picture: `dotnet run --project core/Islands
   -c Release -- valley <png> [pixels]`. `core/Tests.Landplan/ValleyIsleDressTests`.

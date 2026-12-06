@@ -3,7 +3,7 @@ using System.IO;
 using System.Text.RegularExpressions;
 using UnityEngine;
 
-// The ground of an island read from its island file (I21; the glossary's isle's file): the 5e game's island.json (the grid, its cell and height units, the looks' names) and island.bin (an int16 height a cell in height units over the sea, then a MadeLook byte a cell, each plane row by row from the north-west corner), answering the islands' plan's questions as a made island's ground does (IMadeGround): heights between the cells' middles, the look of the cell a point is in, how far inland (from the sea joined to the file's edge), cliff as rock. Local is metres east (x) and north (y) of the island's middle; past the file's edge its edge cells stand. No ways, no reef; its looks a plain palette until the island maker dresses it (I23, Dressed: another palette outside a kept middle square, the valley keeping the plain one).
+// The ground of an island read from its island file (I21; the glossary's isle's file): the 5e game's island.json (the grid, its cell and height units, the looks' names) and island.bin (an int16 height a cell in height units over the sea, then a MadeLook byte a cell, each plane row by row from the north-west corner), answering the islands' plan's questions as a made island's ground does (IMadeGround): heights between the cells' middles, the look of the cell a point is in, how far inland (from the sea joined to the file's edge), cliff as rock. Local is metres east (x) and north (y) of the island's middle; past the file's edge its edge cells stand. No ways, no reef; its looks a plain palette until the island maker dresses it (I23, Dressed: another palette outside a kept middle square, the valley keeping the plain one, blended into it over a band outside, I30).
 public sealed class IsleFileGround : IMadeGround
 {
     public const string HeaderName = "island.json", RowsName = "island.bin";
@@ -13,7 +13,7 @@ public sealed class IsleFileGround : IMadeGround
     readonly short[] heights;
     readonly byte[] looks;
     readonly Color[] palette, outside;
-    readonly float keptHalf;
+    readonly float keptHalf, blend;
     float[] inland;
 
     public static readonly Color[] Plain =
@@ -43,17 +43,26 @@ public sealed class IsleFileGround : IMadeGround
         this.palette = palette ?? Plain;
     }
 
-    IsleFileGround(IsleFileGround of, Color[] outside, float keptHalf)
+    IsleFileGround(IsleFileGround of, Color[] outside, float keptHalf, float blend)
         : this(of.w, of.h, of.cell, of.unit, of.highest, of.lowest, of.heights, of.looks, of.palette)
     {
         this.outside = outside;
         this.keptHalf = keptHalf;
+        this.blend = blend;
         inland = of.Inland();
     }
 
-    public IsleFileGround Dressed(Color[] outside, float keptHalf) => new IsleFileGround(this, outside, keptHalf);
+    public IsleFileGround Dressed(Color[] outside, float keptHalf, float blend = 0f) => new IsleFileGround(this, outside, keptHalf, blend);
 
-    public bool Kept(Vector2 local) => outside == null || Mathf.Abs(local.x) <= keptHalf && Mathf.Abs(local.y) <= keptHalf;
+    public float Kept(Vector2 local)
+    {
+        if (outside == null) return 1f;
+        float past = Mathf.Max(Mathf.Abs(local.x), Mathf.Abs(local.y)) - keptHalf;
+        if (past <= 0f) return 1f;
+        if (past >= blend) return 0f;
+        float u = 1f - past / blend;
+        return u * u * (3f - 2f * u);
+    }
 
     public static IsleFileGround Read(string folder, Color[] palette = null) =>
         Of(File.ReadAllText(Path.Combine(folder, HeaderName)), File.ReadAllBytes(Path.Combine(folder, RowsName)), palette);
@@ -165,7 +174,11 @@ public sealed class IsleFileGround : IMadeGround
 
     public Color Look(MadeLook look) => (outside ?? palette)[(int)look];
 
-    public Color Look(MadeLook look, Vector2 local) => Kept(local) ? palette[(int)look] : outside[(int)look];
+    public Color Look(MadeLook look, Vector2 local)
+    {
+        float kept = Kept(local);
+        return kept >= 1f ? palette[(int)look] : kept <= 0f ? outside[(int)look] : Color.Lerp(outside[(int)look], palette[(int)look], kept);
+    }
 
     public Color LookAt(Vector2 local) => Look(GroundAt(local), local);
 
