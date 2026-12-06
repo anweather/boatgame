@@ -139,13 +139,15 @@ public sealed class ValleyCellLook
         into[at + Wet] = wet;
         byte scorch = 0;
         if (c.Cover != null && c.Cover == ash) scorch = Ash;
-        else if (c.T != made.terrain && Burns(made.terrain)) scorch = c.T == "sprouts" ? Shoots : Burnt;
+        else if (BurntAway(c.T, made.terrain)) scorch = c.T == "sprouts" ? Shoots : Burnt;
         into[at + Scorch] = scorch;
         into[at + Smoke] = c.Gas == smoke && c.GasAmt > 0 ? (byte)Math.Min(255, SmokeStep * c.GasAmt) : (byte)0;
         return damp;
     }
 
-    static bool Burns(string terrain) => terrain == "grass" || terrain == "brush";
+    static bool Burns(string terrain) => ValleyCells.IsGrass(terrain) || terrain == "brush";
+
+    public static bool BurntAway(string now, string made) => now != made && Burns(made) && !(ValleyCells.IsGrass(now) && ValleyCells.IsGrass(made));
 
     public (int x, int y) CellOf(int k, int i) => ((k % side << Chunks.Shift) + (i & Chunks.Mask), (k / side << Chunks.Shift) + (i >> Chunks.Shift));
 

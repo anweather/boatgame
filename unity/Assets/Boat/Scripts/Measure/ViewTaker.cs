@@ -272,7 +272,8 @@ public class ViewTaker : MonoBehaviour
         if (v.cells == "wet") did = $"wet at cell {x},{y}";
         double began = GameClock.WorkerSeconds;
         int ticks = shown.RunAhead(v.cellsSeconds);
-        Say(string.Format(Inv, "{0}: the valley's cells: {1}, run {2} ticks in {3:0.0} s; {4} chunks awake, {5} cells burning", v.name, did, ticks, GameClock.WorkerSeconds - began, shown.Valley.Awake, shown.Look.BurningCount));
+        var wind = shown.Valley.Wind;
+        Say(string.Format(Inv, "{0}: the valley's cells: {1}, run {2} ticks in {3:0.0} s; {4} chunks awake, {5} cells burning; the wind toward {6:0} degrees at {7:0.0} m/s", v.name, did, ticks, GameClock.WorkerSeconds - began, shown.Valley.Awake, shown.Look.BurningCount, (Mathf.Atan2(wind.x, wind.y) * Mathf.Rad2Deg + 360f) % 360f, wind.magnitude));
     }
 
     IEnumerator Film(ViewSpec v, Where w, float yaw)

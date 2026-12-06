@@ -78,6 +78,10 @@ isle's cells (I26), by a row that lets it.
   neighbour cell, under a centimetre a second. Lit at its middle, 96 m of plank has only the lit cell alight after
   100 s; of raw wood, all of it is burnt.
 
+- **Two more grasses** (I33): `dry-grass` (catch 0.5, alight 7 ticks) and `lush-grass` (catch 0.22, alight 10, a damp
+  spell cuts it 0.6) beside the 5e game's `grass` (0.35, 8), for the valley isle's grass dry or lush by place
+  (`unity/Assets/Boat/Scripts/ValleyChem/CLAUDE.md`), so its fire runs ragged, not square.
+
 - **Two thatches, by name** (the user, 2026-11-29: two kinds). `thatch` is the 5e game's **Thatch roof**: loose and
   dry, it flares (catch 0.6, alight 3 s, heat 2.5), a roof meant to go up at a spark. `hut-thatch` is the boat game's
   **Hut thatch (packed, slower than a thatch roof)**: the village hut's packed thatch of `patches.json` (15 s alight,

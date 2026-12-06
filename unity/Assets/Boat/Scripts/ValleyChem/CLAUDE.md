@@ -6,8 +6,15 @@ chemistry core (`packages/com.anweather.chemistry-core`), proved without Unity, 
 - `ValleyCells`: the isle's file (`StreamingAssets/ValleyIsle`, read by `IsleFileGround`) as the core's source
   (`IChunkSource`). Each cell's look made as the core's ground by the user's ruling (RULINGS.md, "The valley isle's
   chemistry", 2026-12-05): Low, Mid and Field grass, High brush, Beach sand, Cliff stone, Road dirt, Lake (`pit`),
-  River (`river`) and Sea (`pit`) under 4 of water. Its `Version` is `valley-isle:` and the file's `inputs`, so a
-  world made from another file is another world. Heights are not taken yet.
+  River (`river`) and Sea (`pit`) under 4 of water. **The grass is dry or lush by place** (I33, the user, 2026-12-06:
+  "Ragged"): each grass cell's `Wetness` is value noise fixed by the seed and the cell (patches of 15 cells, tufts of 4
+  and the cell's own, 2 : 1 : 1, in 65,536ths), Low grass 5,000 wetter and Field grass 5,000 drier; under `DryBelow`
+  (25,000) it is the game's `dry-grass` (catch 0.5, alight 7 ticks), from `LushFrom` (41,000) `lush-grass` (catch 0.22,
+  alight 10, a damp spell cuts it 0.6), else the 5e game's `grass` (0.35, 8): about 17%, 62% and 22% of the isle's
+  grass. Nothing is drawn: the same seed and cell give the same grass (`GrassAt`, `At`), and the core's counted chance
+  does the rest, so a fire runs fast through the dry patches, stalls on the lush ones and comes out ragged, not square
+  (`AMeadowFireBurnsARaggedFrontLongerDownwind`). Its `Version` is `valley-isle:`, the file's `inputs` and
+  `:grass-<seed>`, so a world made from another file or seed is another world. Heights are not taken yet.
 - `ValleyChemistry`: the game's rules (`StreamingAssets/Chemistry`, `ReadRules`) with the valley's own settings
   (`ValleyRules`), a world of 1728 x 1728 cells (27 x 27 chunks) made from `ValleyCells` with every chunk asleep;
   `CellOf` turns world metres into the isle's cells around `IslandPlan.ValleyCentre`, `MetresOf` back; `Step(players)`
@@ -26,6 +33,13 @@ chemistry core (`packages/com.anweather.chemistry-core`), proved without Unity, 
   saw 12-13 ms in a build); a fire past the keep for 8 minutes held at most 19. The 5e game's own weather (rain,
   storms, meteor showers) never acts (`CalmPeriods` for ever). With nobody given, everything sleeps and the world steps
   with nothing awake.
+- **The wind** (I33): `Wind` is the wind over the isle (toward east, north, in m/s; `ValleyChemShown` hands in the sea's,
+  `WindOverLand`). Before each tick `Blow` gives the core its wind (`world.Wind` for that tick, the core's 4 ways) on
+  the wind's share of ticks, its speed over `FullWind` (8 m/s, a fresh wind: every tick), split between its east-west
+  and north-south ways by how much it blows along each, counted (`WindShares`, owed in thousandths: no draw). The core
+  adds its `downwindBonus` to the catch of the cell downwind, so the front runs longer downwind (a light wind east,
+  4 m/s: 72 cells east in a minute to 49 west; still, 45 and 49) and smoke drifts that way. A spell's own wind (more
+  than one tick) is left alone.
 - `ValleyChemistry`'s deeds (I26b): `Light(x, y)` (fire on the 3 x 3 round a cell), `Wet(x, y, reach, power)` (water on a
   round of cells), `DouseAll()` (water on every burning cell awake), `MeadowNear(x, y)` (the nearest cell whose 3 x 3 is
   all grass, within 40); a deed acts only on awake cells.
@@ -78,7 +92,7 @@ chemistry core (`packages/com.anweather.chemistry-core`), proved without Unity, 
   names the chemistry's assemblies (`Chemistry`, `Chem.Land`).
 - **Faces:** `ValleyChemShown.Instance` (its `Valley`, `Look`, `Watched`, `Held`, `Make`, `Step`, `RunAhead`, `Deed`,
   `Steps`, `Characters`, `Said`), named by the measurers and the two-player run (`Net/Runs/NetValleyTest`) only. **May reference:** `Boat.World`, `Boat.LandPlan`, `Chemistry`, `Chem.Land` and
-  `Boat.Analyzers`; it reaches the drawing through the world's faces (`GroundCells`, `FireLooks`).
+  `Boat.Analyzers`; it reaches the drawing through the world's faces (`GroundCells`, `FireLooks`) and the wind through `WindOverLand`.
 - **Shaders:** none of its own (the cells' include is the world's, `Scripts/World/Shaders/ValleyCells.hlsl`, so the land and
   the look may read it). **Tests:** `core/Tests.Valleychem/ValleyChemistryTests.cs` and `ValleyCellLookTests.cs` (the
   project `Tests.Valleychem`, which references `core/Chemistry`); no Unity tests. `core/World/World.csproj` compiles its

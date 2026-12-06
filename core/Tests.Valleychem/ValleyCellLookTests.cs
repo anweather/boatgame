@@ -71,6 +71,21 @@ public class ValleyCellLookTests
         Assert.That(bytes, Is.All.Zero);
     }
 
+    [Test, Category("Smoke")]
+    public void EveryKindOfGrassUnburntIsNotScorchedAndBurntAwayIs()
+    {
+        foreach (string made in new[] { ValleyCells.DryGrass, ValleyCells.Grass, ValleyCells.LushGrass })
+        {
+            foreach (string now in new[] { ValleyCells.DryGrass, ValleyCells.Grass, ValleyCells.LushGrass })
+                Assert.That(ValleyCellLook.BurntAway(now, made), Is.False, $"{now} where {made} was made");
+            Assert.That(ValleyCellLook.BurntAway("dirt", made), Is.True, $"dirt where {made} was made");
+            Assert.That(ValleyCellLook.BurntAway("sprouts", made), Is.True, $"shoots where {made} was made");
+        }
+        Assert.That(ValleyCellLook.BurntAway("dirt", "brush"), Is.True);
+        Assert.That(ValleyCellLook.BurntAway("dirt", "dirt"), Is.False);
+        Assert.That(ValleyCellLook.BurntAway("mud", "sand"), Is.False, "sand does not burn");
+    }
+
     [Test]
     public void AFireIsSentBurningInItsChunkOnlyAndLeavesScorch()
     {

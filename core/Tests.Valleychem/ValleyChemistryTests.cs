@@ -14,7 +14,7 @@ public class ValleyChemistryTests
     public const int Side = 27, Chunked = Side * Side, MostWoken = (2 * ValleyChemistry.WakeChunks + 1) * (2 * ValleyChemistry.WakeChunks + 1);
     public const long MostMakeBytes = 64L << 20;
     public const double MostMakeSeconds = 5;
-    public const string FireGolden = "e7865650";
+    public const string FireGolden = "bfe5cffa";
     public static readonly (int x, int y) BroadMeadow = (474, 1258);
 
     static string Find(params string[] rel)
@@ -55,7 +55,7 @@ public class ValleyChemistryTests
             for (int dx = -1; dx <= 1; dx++)
             {
                 v.cells.Make(x + dx, y + dy, made);
-                if (made.T != "grass") return false;
+                if (!ValleyCells.IsGrass(made.T)) return false;
             }
         return true;
     }
@@ -114,6 +114,14 @@ public class ValleyChemistryTests
         return v;
     }
 
+    public static readonly Vector2 LightWind = new Vector2(3f, -2f);
+
+    static ValleyChemistry Blown(ValleyChemistry v)
+    {
+        v.Wind = LightWind;
+        return v;
+    }
+
     static ValleyChemistry Run(ValleyChemistry v, IReadOnlyList<Vector2> players, int ticks)
     {
         for (int t = 0; t < ticks; t++) v.Step(players);
@@ -143,7 +151,9 @@ public class ValleyChemistryTests
             for (int x = 0; x < ground.w; x += 41)
             {
                 Cells().Make(x, y, made);
-                Assert.That(made.T, Is.EqualTo(want[ground.LookOf(x, y)].t), $"cell {x},{y}");
+                var look = ground.LookOf(x, y);
+                if (want[look].t == ValleyCells.Grass) Assert.That(made.T, Is.EqualTo(Cells().GrassAt(look, x, y)), $"cell {x},{y}: the grass of its place");
+                else Assert.That(made.T, Is.EqualTo(want[look].t), $"cell {x},{y}");
             }
     }
 
@@ -162,7 +172,7 @@ public class ValleyChemistryTests
         Assert.That(rules.Sim.Streaming.PacksPerTick, Is.EqualTo(plain.Sim.Streaming.PacksPerTick), "sim.json's packing");
         Assert.That(rules.Sim.Weather.CalmPeriods, Is.EqualTo(int.MaxValue), "the 5e game's weather never acts on the valley");
         Assert.That(plain.Sim.Weather.CalmPeriods, Is.EqualTo(2), "sim.json's own calm unchanged");
-        Assert.That(Cells().Version, Is.EqualTo("valley-isle:" + ValleyCells.InputsOf(File.ReadAllText(Path.Combine(IsleFolder(), IsleFileGround.HeaderName)))));
+        Assert.That(Cells().Version, Is.EqualTo("valley-isle:" + ValleyCells.InputsOf(File.ReadAllText(Path.Combine(IsleFolder(), IsleFileGround.HeaderName))) + ":grass-" + ValleyChemistry.Seed));
     }
 
     [Test]
@@ -220,13 +230,13 @@ public class ValleyChemistryTests
     {
         var players = new[] { Landing() };
         double began = CpuMs();
-        var once = Run(Lit(out var fire), players, 599);
+        var once = Run(Blown(Lit(out var fire)), players, 599);
         double tick = (CpuMs() - began) / 600;
         string first = once.world.CellHash();
         int caught = Caught(once, fire, 200);
-        string second = Run(Lit(out _), players, 599).world.CellHash();
+        string second = Run(Blown(Lit(out _)), players, 599).world.CellHash();
         string other = null;
-        var thread = new Thread(() => other = Run(Lit(out _), players, 599).world.CellHash());
+        var thread = new Thread(() => other = Run(Blown(Lit(out _)), players, 599).world.CellHash());
         thread.Start();
         thread.Join();
         TestContext.Out?.WriteLine($"VALLEY CHEMISTRY grass lit at cell {fire} beside the landing, tick {once.world.Tick}: {caught} cells caught, {Burning(once, fire, 200)} burning, {once.Awake} chunks awake, a tick {tick:0.00} ms of CPU; hash {first}, again {second}, on another thread {other}; rng {once.world.RngState}");
@@ -276,6 +286,124 @@ public class ValleyChemistryTests
         Assert.That(sliced.world.Tick, Is.EqualTo(whole.world.Tick));
         Assert.That(sliced.world.CellHash(), Is.EqualTo(whole.world.CellHash()));
     }
+
+    [Test, Category("Smoke")]
+    public void TheGrassIsDryOrLushByPlaceFixedByTheSeed()
+    {
+        var ground = Cells().ground;
+        var again = ValleyCells.Read(IsleFolder());
+        var other = new ValleyCells(ground, ValleyCells.InputsOf(File.ReadAllText(Path.Combine(IsleFolder(), IsleFileGround.HeaderName))), ValleyChemistry.Seed + 1);
+        var kinds = new Dictionary<string, int> { [ValleyCells.DryGrass] = 0, [ValleyCells.Grass] = 0, [ValleyCells.LushGrass] = 0 };
+        var lushBy = new Dictionary<MadeLook, (int lush, int all)>();
+        int grass = 0, differ = 0;
+        for (int y = 0; y < ground.h; y += 7)
+            for (int x = 0; x < ground.w; x += 5)
+            {
+                var look = ground.LookOf(x, y);
+                if (ValleyCells.Of(look).terrain != ValleyCells.Grass) continue;
+                string kind = Cells().At(x, y).terrain;
+                Assert.That(again.At(x, y).terrain, Is.EqualTo(kind), "the same seed, the same grass");
+                if (other.At(x, y).terrain != kind) differ++;
+                kinds[kind]++;
+                grass++;
+                lushBy.TryGetValue(look, out var n);
+                lushBy[look] = (n.lush + (kind == ValleyCells.LushGrass ? 1 : 0), n.all + 1);
+            }
+        string shares = string.Join(", ", kinds.Select(k => $"{k.Key} {100.0 * k.Value / grass:0}%"));
+        string byLook = string.Join(", ", lushBy.Select(k => $"{k.Key} {100.0 * k.Value.lush / k.Value.all:0}% lush"));
+        TestContext.Out?.WriteLine($"VALLEY CHEMISTRY the grass: {grass} cells sampled: {shares}; {byLook}; {100.0 * differ / grass:0}% another kind under seed {ValleyChemistry.Seed + 1}; made {other.Version}");
+        foreach (var k in kinds) Assert.That((double)k.Value / grass, Is.InRange(0.1, 0.75), k.Key + "'s share");
+        Assert.That((double)differ / grass, Is.GreaterThan(0.2), "another seed, other grass");
+        double Lush(MadeLook look) => (double)lushBy[look].lush / lushBy[look].all;
+        Assert.That(Lush(MadeLook.Low), Is.GreaterThan(Lush(MadeLook.Mid)), "the low grass is wetter");
+        if (lushBy.ContainsKey(MadeLook.Field)) Assert.That(Lush(MadeLook.Mid), Is.GreaterThan(Lush(MadeLook.Field)), "the fields' grass drier");
+    }
+
+    [Test, Category("Smoke")]
+    public void TheWindBlowsOnItsShareOfTicksTowardItsTwoWays()
+    {
+        Assert.That(ValleyChemistry.WindShares(Vector2.zero), Is.EqualTo((0, 0, -1, -1)), "still");
+        Assert.That(ValleyChemistry.WindShares(new Vector2(4f, 0f)), Is.EqualTo((500, 0, ValleyChemistry.East, ValleyChemistry.North)), "a light wind east, half the ticks");
+        Assert.That(ValleyChemistry.WindShares(new Vector2(0f, -16f)), Is.EqualTo((0, 1000, ValleyChemistry.East, ValleyChemistry.South)), "a strong wind south, every tick");
+        Assert.That(ValleyChemistry.WindShares(new Vector2(-3f, 3f)), Is.EqualTo((265, 265, ValleyChemistry.West, ValleyChemistry.North)), "north-west, shared");
+    }
+
+    public const int FireMinute = 360, FireSeen = 100;
+
+    static bool[,] BurntInAMinute(Vector2 wind, out string hash)
+    {
+        var v = Make();
+        var here = new[] { v.MetresOf(BroadMeadow.x, BroadMeadow.y) };
+        v.Wind = wind;
+        v.Step(here);
+        Light(v, BroadMeadow);
+        Run(v, here, FireMinute - 1);
+        hash = v.world.CellHash();
+        Assert.That(v.world.RngState, Is.EqualTo(ValleyChemistry.Seed), "the dice' stream untouched");
+        var made = new Cell();
+        var burnt = new bool[2 * FireSeen + 1, 2 * FireSeen + 1];
+        for (int dy = -FireSeen; dy <= FireSeen; dy++)
+            for (int dx = -FireSeen; dx <= FireSeen; dx++)
+            {
+                int x = BroadMeadow.x + dx, y = BroadMeadow.y + dy;
+                var c = v.world.At(x, y);
+                v.cells.Make(x, y, made);
+                burnt[dx + FireSeen, dy + FireSeen] = c.Fire > 0 || c.T != made.T;
+            }
+        return burnt;
+    }
+
+    static (int north, int east, int south, int west) Reaches(bool[,] burnt)
+    {
+        int n = 0, e = 0, s = 0, w = 0;
+        for (int dy = -FireSeen; dy <= FireSeen; dy++)
+            for (int dx = -FireSeen; dx <= FireSeen; dx++)
+            {
+                if (!burnt[dx + FireSeen, dy + FireSeen]) continue;
+                n = Math.Max(n, -dy);
+                s = Math.Max(s, dy);
+                e = Math.Max(e, dx);
+                w = Math.Max(w, -dx);
+            }
+        return (n, e, s, w);
+    }
+
+    static double Ragged(bool[,] burnt, int side)
+    {
+        var (n, e, s, w) = Reaches(burnt);
+        int from = side % 2 == 0 ? -w : -n, to = side % 2 == 0 ? e : s;
+        int quarter = (to - from) / 4;
+        var edge = new List<int>();
+        for (int a = from + quarter; a <= to - quarter; a++)
+        {
+            int far = -1;
+            for (int d = 0; d <= FireSeen; d++)
+            {
+                int dx = side switch { 0 => a, 1 => d, 2 => a, _ => -d }, dy = side switch { 0 => -d, 1 => a, 2 => d, _ => a };
+                if (burnt[dx + FireSeen, dy + FireSeen]) far = d;
+            }
+            if (far >= 0) edge.Add(far);
+        }
+        double mean = edge.Average();
+        return Math.Sqrt(edge.Sum(d => (d - mean) * (d - mean)) / edge.Count);
+    }
+
+    [Test]
+    public void AMeadowFireBurnsARaggedFrontLongerDownwind()
+    {
+        var still = BurntInAMinute(Vector2.zero, out string stillHash);
+        var blown = BurntInAMinute(new Vector2(4f, 0f), out string blownHash);
+        var s = Reaches(still);
+        var b = Reaches(blown);
+        var ragged = Enumerable.Range(0, 4).Select(side => Ragged(still, side)).ToArray();
+        TestContext.Out?.WriteLine($"VALLEY CHEMISTRY a minute of fire on the broad meadow, still: reaches north {s.north}, east {s.east}, south {s.south}, west {s.west} cells, each side's front out of line by {string.Join(", ", ragged.Select(r => r.ToString("0.0")))} cells (north, east, south, west), hash {stillHash}; a light wind east (4 m/s): north {b.north}, east {b.east}, south {b.south}, west {b.west}, hash {blownHash}");
+        foreach (double r in ragged) Assert.That(r, Is.GreaterThan(RaggedCells), "a ragged front, not a square's straight side");
+        Assert.That(Math.Max(s.east, s.west), Is.LessThan(1.4 * Math.Min(s.east, s.west)), "still, as far east as west");
+        Assert.That(b.east, Is.GreaterThan(1.3 * b.west), "longer downwind");
+        Assert.That(b.east, Is.GreaterThan(1.2 * s.east), "the wind drives it on");
+    }
+
+    public const double RaggedCells = 2;
 
     public static readonly Vector2 EdgeEye = new Vector2(-254f, -592f), EdgeFire = new Vector2(-640f, -592f);
     public const int PastTheEdgeTicks = 2880, KeepEdgeCell = 256;

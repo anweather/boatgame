@@ -40,19 +40,60 @@ public sealed class ValleyCells : IChunkSource
 
     public static Ground Of(MadeLook look) => ByLook[(int)look];
 
-    public readonly IsleFileGround ground;
+    public const string Grass = "grass", DryGrass = "dry-grass", LushGrass = "lush-grass";
+    public const int Whole = 65536, PatchCells = 15, TuftCells = 4, DryBelow = 25000, LushFrom = 41000;
+    const int PatchSalt = 0x67726173, TuftSalt = 0x74756674, CellSalt = 0x63656c6c;
 
-    public ValleyCells(IsleFileGround ground, string inputs)
+    public static bool IsGrass(string terrain) => terrain == Grass || terrain == DryGrass || terrain == LushGrass;
+
+    public static int WetnessOfLook(MadeLook look) => look switch
+    {
+        MadeLook.Low => 5000,
+        MadeLook.Field => -5000,
+        _ => 0,
+    };
+
+    public readonly IsleFileGround ground;
+    public readonly uint seed;
+
+    public ValleyCells(IsleFileGround ground, string inputs, uint seed = ValleyChemistry.Seed)
     {
         this.ground = ground ?? throw new ArgumentNullException(nameof(ground));
         if (string.IsNullOrEmpty(inputs)) throw new ArgumentException("the isle's file names no inputs", nameof(inputs));
-        Version = "valley-isle:" + inputs;
+        this.seed = seed;
+        Version = "valley-isle:" + inputs + ":grass-" + seed;
     }
 
-    public static ValleyCells Read(string folder)
+    public static ValleyCells Read(string folder, uint seed = ValleyChemistry.Seed)
     {
         string header = File.ReadAllText(Path.Combine(folder, IsleFileGround.HeaderName));
-        return new ValleyCells(IsleFileGround.Of(header, File.ReadAllBytes(Path.Combine(folder, IsleFileGround.RowsName))), InputsOf(header));
+        return new ValleyCells(IsleFileGround.Of(header, File.ReadAllBytes(Path.Combine(folder, IsleFileGround.RowsName))), InputsOf(header), seed);
+    }
+
+    public int Wetness(int x, int y) => (2 * Noise(PatchSalt, PatchCells, x, y) + Noise(TuftSalt, TuftCells, x, y) + (int)Corner(CellSalt, x, y)) / 4;
+
+    int Noise(int salt, int span, int x, int y)
+    {
+        int gx = Math.DivRem(x, span, out int fx), gy = Math.DivRem(y, span, out int fy);
+        long top = Corner(salt, gx, gy) * (span - fx) + Corner(salt, gx + 1, gy) * fx;
+        long bottom = Corner(salt, gx, gy + 1) * (span - fx) + Corner(salt, gx + 1, gy + 1) * fx;
+        return (int)((top * (span - fy) + bottom * fy) / (span * span));
+    }
+
+    long Corner(int salt, int gx, int gy) => WorldHash.Hash4(unchecked((int)seed), salt, gx, gy) & (Whole - 1);
+
+    public string GrassAt(MadeLook look, int x, int y)
+    {
+        int wet = Wetness(x, y) + WetnessOfLook(look);
+        return wet < DryBelow ? DryGrass : wet >= LushFrom ? LushGrass : Grass;
+    }
+
+    public Ground At(int x, int y)
+    {
+        if (x < 0 || y < 0 || x >= W || y >= H) return Of(MadeLook.Sea);
+        var look = ground.LookOf(x, y);
+        var made = Of(look);
+        return made.terrain == Grass ? new Ground(GrassAt(look, x, y), made.water) : made;
     }
 
     public static string InputsOf(string header)
@@ -70,7 +111,7 @@ public sealed class ValleyCells : IChunkSource
 
     public void Make(int x, int y, Cell cell)
     {
-        var made = x >= 0 && y >= 0 && x < W && y < H ? Of(ground.LookOf(x, y)) : Of(MadeLook.Sea);
+        var made = At(x, y);
         cell.T = made.terrain;
         cell.Water = made.water;
     }
