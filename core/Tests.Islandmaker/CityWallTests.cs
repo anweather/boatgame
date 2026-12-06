@@ -11,9 +11,9 @@ public class CityWallTests
 
     public static readonly (int seed, string theme)[] Walled = { (13, "bone"), (15, "bone"), (18, "bone"), (22, "bone"), (26, "bone"), (1, "bone"), (2, "chalk"), (10, "chalk"), (15, "chalk") };
     public static readonly (int seed, string theme)[] NoRoadThrough = { (22, "bone"), (9, "chalk") };
-    public static readonly (int seed, string theme)[] Outlying = { (15, "bone"), (18, "bone"), (1, "bone"), (2, "chalk") };
+    public static readonly (int seed, string theme)[] Outlying = { (15, "bone"), (18, "bone"), (1, "bone"), (25, "chalk") };
     public static readonly (int seed, string theme)[] Turreted = { (48, "bone"), (8, "chalk") };
-    public static readonly (int seed, string theme)[] CliffTopped = { (1, "bone"), (47, "chalk"), (3, "bone"), (24, "chalk"), (30, "chalk") };
+    public static readonly (int seed, string theme)[] CliffTopped = { (1, "bone"), (39, "chalk"), (3, "bone"), (24, "chalk"), (30, "chalk") };
     public static readonly (int seed, string theme)[] Terraced = { (5, "chalk") };
     public static readonly (int seed, string theme, string why)[] Unwalled = { (9, "bone", "too little landward side"), (4, "chalk", "no landward side") };
 
@@ -323,43 +323,46 @@ public class CityWallTests
             Assert.IsEmpty(w.inland, $"{what}: an end left inland");
             Assert.AreEqual(2, w.towers.Count, $"{what}: a tower at both flanks");
             Assert.IsFalse(w.towers.Any(t => t.cliffTop), $"{what}: a tower on a cliff top");
-            var down = w.towers.SingleOrDefault(t => t.terraces > 0);
-            Assert.IsNotNull(down, $"{what}: no tower down its terraces");
-            Assert.IsFalse(down.past, what);
-            Assert.AreEqual(w.style.towerHigh, down.high, what);
-            Assert.Less(CityWalls.FromWater(shape, down.at, sea, 5f), 3f, $"{what}: the tower at {down.at} away from the water");
-            Assert.IsFalse(CityWalls.Wet(shape, down.at, sea), $"{what}: the tower at {down.at} in the water");
-            var run = down.run;
-            int n = down.atStart ? run.shoreStart : run.shoreEnd;
-            var carried = down.atStart ? run.line.Take(n + 1).Reverse().ToList() : run.line.Skip(run.line.Count - 1 - n).ToList();
-            int steps = 0;
-            float above = shape.Height(carried[0]), top = float.NaN;
-            for (int k = 1; k < carried.Count; k++)
-                for (float t = 0f; t < 1f; t += 0.05f)
-                {
-                    var p = Vector2.Lerp(carried[k - 1], carried[k], t);
-                    Assert.IsFalse(CityWalls.NearTheWaterfront(plan, p), $"{what}: the wall at {p} by the waterfront");
-                    Assert.IsFalse(CityWalls.Wet(shape, p, sea), $"{what}: the wall at {p} in the water");
-                    float h = shape.Height(p);
-                    if (shape.GroundAt(p) == IslandGround.Cliff)
+            var downs = w.towers.Where(t => t.terraces > 0).ToList();
+            Assert.IsNotEmpty(downs, $"{what}: no tower down its terraces");
+            foreach (var down in downs)
+            {
+                Assert.IsFalse(down.past, what);
+                Assert.AreEqual(w.style.towerHigh, down.high, what);
+                Assert.Less(CityWalls.FromWater(shape, down.at, sea, 5f), 3f, $"{what}: the tower at {down.at} away from the water");
+                Assert.IsFalse(CityWalls.Wet(shape, down.at, sea), $"{what}: the tower at {down.at} in the water");
+                var run = down.run;
+                int n = down.atStart ? run.shoreStart : run.shoreEnd;
+                var carried = down.atStart ? run.line.Take(n + 1).Reverse().ToList() : run.line.Skip(run.line.Count - 1 - n).ToList();
+                int steps = 0;
+                float above = shape.Height(carried[0]), top = float.NaN;
+                for (int k = 1; k < carried.Count; k++)
+                    for (float t = 0f; t < 1f; t += 0.05f)
                     {
-                        top = float.IsNaN(top) ? h : Mathf.Max(top, h);
-                        continue;
-                    }
-                    if (!float.IsNaN(top))
-                    {
-                        if (h > sea + CityWalls.CliffFoot)
+                        var p = Vector2.Lerp(carried[k - 1], carried[k], t);
+                        Assert.IsFalse(CityWalls.NearTheWaterfront(plan, p), $"{what}: the wall at {p} by the waterfront");
+                        Assert.IsFalse(CityWalls.Wet(shape, p, sea), $"{what}: the wall at {p} in the water");
+                        float h = shape.Height(p);
+                        if (shape.GroundAt(p) == IslandGround.Cliff)
                         {
-                            Assert.Less(h, above, $"{what}: a cliff at {p} climbs");
-                            Assert.LessOrEqual(top - h, CityWalls.RockMost, $"{what}: a cliff at {p} of {top - h:0.0} m");
-                            steps++;
+                            top = float.IsNaN(top) ? h : Mathf.Max(top, h);
+                            continue;
                         }
-                        top = float.NaN;
+                        if (!float.IsNaN(top))
+                        {
+                            if (h > sea + CityWalls.CliffFoot)
+                            {
+                                Assert.Less(h, above, $"{what}: a cliff at {p} climbs");
+                                Assert.LessOrEqual(top - h, CityWalls.RockMost, $"{what}: a cliff at {p} of {top - h:0.0} m");
+                                steps++;
+                            }
+                            top = float.NaN;
+                        }
+                        above = h;
                     }
-                    above = h;
-                }
-            Assert.Greater(steps, 0, $"{what}: no terrace stepped down");
-            TestContext.Out?.WriteLine($"{what}: carried {down.carried:0} m down {down.terraces} terraces ({steps} cliffs crossed, the end {shape.Height(carried[0]) - sea:0.0} m over the sea) to a coastal tower {down.fromWater:0.0} m from the water; wall {w.Length:0} m, {w.piers.Count} piers");
+                Assert.Greater(steps, 0, $"{what}: no terrace stepped down");
+                TestContext.Out?.WriteLine($"{what}: carried {down.carried:0} m down {down.terraces} terraces ({steps} cliffs crossed, the end {shape.Height(carried[0]) - sea:0.0} m over the sea) to a coastal tower {down.fromWater:0.0} m from the water; wall {w.Length:0} m, {w.piers.Count} piers");
+            }
         }
     }
 

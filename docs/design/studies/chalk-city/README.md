@@ -368,6 +368,269 @@ plans print the same. Tonos has only its market well since C114 (its squares hol
 well pictured is Ran's (`chalk:4`, 113 m from its market). Pictures: `unity/Builds/pictures/C117/` on the Mac (not in
 git).
 
+## The town core laid in blocks (C118)
+
+The user (2026-12-04, `docs/work/RULINGS.md`, "Chalk's town core is terraced rows"), on C114's stills: the lanes still
+don't read as corridors, a house every 15 m across open grass; in the core houses join wall to wall along the lane, yards
+behind, fronts at the lane; detached houses only on the outskirts. The first round built the measure (`CityRows`, the
+`rows` tool) and found the core's lanes 10 to 20 m apart, too close for rows (6% of 1,146 m of the lanes' sides within
+10 m of the market's or a square's edge fronted). The user's answer ("Lay blocks first", 2026-12-04): lay the core's
+streets before its houses, lanes about 35 m apart, cross lanes at the blocks' ends, then rows on both sides.
+
+**What is built** (`TownCore`, all of it chalk's plan rules' data: `rowCore` 80 m, `blockEvery` 35 m, `blockLong` 110 m;
+every other kind names none and lays as before, bone's plans the same to the byte):
+
+1. The core is the ground within `rowCore` of the market's edge (before: 10 m of the market's or a square's edge). Once the
+   major roads are laid, lanes run along the cross street `blockEvery` apart (a row, its yards, the next row's yards and
+   its row) and cross lanes square to them `blockLong` apart, each clipped to the core and kept off the market; Chalk's
+   cross streets every 90 m and its back lanes along the major roads are no longer laid inside the core.
+2. The core is then closed: no later minor street or lane (the joins, the cross lanes through rows, the knits, the
+   back lanes and side streets of the infill) is laid inside it, but one within 12 m of a building that is not a home
+   (its way to the street) and a building's own footpath.
+3. Once the works have their ground, rows of the flint house (7 m, side wall to side wall, each plot exactly the house's
+   width) are laid along both sides of the core's lanes, cross lanes and major roads, fronts at the building line, as
+   deep as half a block (14.3 m), sliding a metre at a time past a crossing so the next row starts at its corner. A row's
+   plot is never left open, made a play green or moved by a cross lane, and the poor houses are taken from the other
+   homes first (a lean-to cottage is 2 m narrower than a row's plot).
+
+**What Tonos measures** (`rows 6:chalk`, the core within 80 m of the market's edge):
+
+| | Core lanes | Over 80% fronted | No gap over a lane's mouth | Their sides fronted | Buildings in rows |
+|---|---|---|---|---|---|
+| develop (its core, 10 m of the market's or a square's edge) | 54 | 14 | 43 | 6% of 1,146 m | none |
+| this branch | 61 | 17 | 26 | 17% of 1,942 m | 51 |
+
+Tonos houses its 239 households in 234 homes (5 holding two; 219 homes on develop). **Not met:** every core lane over
+80%. Why, from the misses counted while building (rows tried a metre at a time): the island's own main street from the
+landing winds through the core (no row stands across it), the terrace banks east and west of the market's terrace (a
+row's plot on a bank is a cliff), the quay's works and the market's own ground, and the crossings. The core is mostly one
+10 m terrace round the market, so the rest is the plan's order: the works, spurs and places laid before the rows keep
+their ground. Tries, the share of the core's lanes' sides fronted: core 60 m 30% (5 lanes over 80%), 80 m with blocks
+72 m long 27% (9), 100 m 19% (5), 80 m with 110 m blocks 25% (13); rows laid before the works 24% but they took the fish
+landing's ground and the inn's place by the quay.
+
+Pictures (`above 6:chalk --png <folder> <tag> --at 0,0 --at 0,60 --at -60,0`, develop's plan before, this branch's after;
+and the core 260 m across, cut from `meets 6:chalk --png <folder> <tag> --whole`):
+
+| Before | After | What it shows |
+|---|---|---|
+| `chalk-seed6-c118-before-core.png` | `chalk-seed6-c118-after-core.png` | the core, 260 m round the market (rows drawn as one long building) |
+| `chalk-seed6-c118-before-at0_0.png` | `chalk-seed6-c118-after-at0_0.png` | the market and its lanes, 120 m |
+| `chalk-seed6-c118-before-at0_60.png` | `chalk-seed6-c118-after-at0_60.png` | the blocks inland of the market |
+| `chalk-seed6-c118-before-at-60_0.png` | `chalk-seed6-c118-after-at-60_0.png` | the blocks along the cross street |
+
+### Round 3: the blocks along the market's own terrace (C118)
+
+The user's answers (2026-12-05, `docs/work/RULINGS.md`, "Chalk round 3 answers"): lay the blocks along the market's own
+terrace, lanes on its contour, cross lanes down the banks as stairs; the core's rows go before the works, but the quay's
+fish landing and inn keep their ground by rule; fewer households, not shop-as-home.
+
+**What changed** (`TownCore`, chalk's plan rules only; bone's plans the same to the byte but the cost line):
+
+1. The lanes run square to the hill's fall (`TownCore.Fall`: a plane fitted to the island's own ground over the core),
+   so along the terraces' contour, 35 m apart, and only on the market's own terrace (within 2 m of the market's height
+   and flat). Tried first: lanes traced along the level lines of the island's own ground; on Tonos the market stands on
+   the city's levelled platform, where those lines curl round small rises and run off, so 5 of 12 were laid; not kept.
+2. The cross lanes run down the fall line 110 m apart, cut at each bank into a piece on each terrace, with a terrace
+   stair (C100's, `plan.bankStairs`, put in the plan by `StreetBeds.Lay`) from the upper piece's end to the lower's start.
+3. The rows are laid before the works, never on the quay's ground (within 40 m of the quay or 16 m of the sea); the inn
+   is never taken from a row house (it lost its tables before its door); the works a spur is re-laid away from are
+   served again after it (`Ensure` again, chalk's only: the fish landing lost its street to `CityPlaces.Unfork`).
+4. Where a city with blocks would house everyone and leave no plot open, homes on the outskirts are left open plots and
+   its households are sized to the homes left (`HouseholdsSized`, at least 4); on Tonos today it is not needed: 5 plots
+   stay open with 239 households in 239 homes.
+
+**Tonos now** (`rows 6:chalk`): 41 core streets, 6 over 80% fronted, 11 with no gap over a lane's mouth, 25% of 1,519 m of
+their sides fronted, 54 buildings in rows (round 2: 61, 17, 26, 17% of 1,942 m, 51). The market's terrace reaches about
+70 m either way down the fall from the market, so it holds 4 lanes; the core's other lanes are the outskirts' own,
+on other terraces, with detached houses. One cross lane crosses a bank in the core (Falol Lane, east of the market):
+its stair does not fit (its second flight 0.46 m under the ground, the terrace's edge blocked by the lane itself both
+ways), so it is cut back with none. **Not met:** every core lane over 80%.
+
+Pictures (this round's plan, `above 6:chalk --png ... --at 0,0 --at 0,60 --at -60,0` and `meets ... --whole`):
+`chalk-seed6-c118-r3-at0_0.png`, `-at0_60.png`, `-at-60_0.png`, `chalk-seed6-c118-r3-whole.png`; round 2's
+`chalk-seed6-c118-after-*.png` are its before.
+
+### Round 4: the market's terrace's lanes fronted (C118)
+
+The user's answers (2026-12-05, `docs/work/RULINGS.md`, "Chalk round 4 answers"): the 80% of a lane fronted wall to wall
+is the market's terrace's lanes' only, and the other terraces keep detached houses; a street run straight down a terrace
+bank becomes a stair in its own task (C130), so C118 lands with `StreetBedsCityTests` (6, chalk) failing.
+
+**What changed** (chalk's only; bone's three plans the same to the byte but the cost line):
+
+1. The lines of the lanes laid on the market's terrace are kept (`CityPlan.terraceLanes`), and the plan's lanes along
+   them at the end are its terrace's lanes (`CityRows.TerraceLanes`): a laid lane is cut and renamed later, so the 5
+   contour lanes and 2 cross pieces laid are 9 lanes at the end.
+2. Their gaps are filled last, before the street beds (`CityLayouts.RowsFilled`): rows laid again along each with the
+   late plan's checks, from 7 m down to 4.5 m wide and down to about a third of the house's depth at a corner, an end
+   house's yard given up to the house facing the lane beside it, never a home on a square's edge; as many outskirts
+   homes are left open as houses laid (the houses first, then the lean-to cottages), those past it are the kit's
+   workshops up to the workshops wanted, and the rest are taken up again where they front least, so the 239 households
+   keep 239 homes.
+3. A home built again on an open plot after the plots are set down on their beds is set down to its door too (the fill
+   moved which outskirts plots stand open, and one flint house 382 m west of the market stood 1.3 m over its street).
+
+**What Tonos measures** (`rows 6:chalk --terrace`):
+
+| | Lanes | Over 80% fronted | No gap over a lane's mouth | Their sides fronted |
+|---|---|---|---|---|
+| round 3 | 9 | 1 | 0 | 49% of 640 m |
+| this round | 9 | 4 | 3 | 78% of 640 m |
+
+26 row buildings laid in the gaps (23 houses, 23 outskirts homes opened, 3 workshops; 6 more fitted and taken up
+again); 79 buildings in the core's rows (54). The core's 41 lanes in all: 39% of 1,519 m fronted (25%). **Not met:**
+every one of the terrace's lanes over 80%. What stands in the gaps left (`rows 6:chalk --terrace --gaps`, and the
+refusals counted while building): Talin Lane runs along the market's rim, where its stalls, trough and small squares
+stand (73%); Talin's and Falol's short pieces end where a plot would lie across the next street (63% and 48%); on Pol
+Lane two blocks' end houses stand 3 and 5 m off the lane where it bends (63%, a 17 m gap); Pol's short piece 74%. Falol
+Lane (81%) and Mok Lane (86%) are over 80% with one gap of 8 m each.
+
+Pictures (`above 6:chalk --png ... --at 0,0 --at 0,60 --at -60,0` and `meets ... --whole`):
+`chalk-seed6-c118-r4-at0_0.png`, `-at0_60.png`, `-at-60_0.png`, `chalk-seed6-c118-r4-whole.png`; round 3's are its before.
+
+## Chalk's squares whole (C119)
+
+The user (2026-12-04, `docs/work/RULINGS.md`, "Chalk's town core is terraced rows, and its squares are whole"), on
+C115's stills: Towa, Fapath and Pegok Stones ran together into one torn paved field at the landing. Built in
+`CitySquares.Square` (chalk's only, through its plan rules' squares; bone's plans unchanged to the byte):
+
+- **Overlapping squares merge:** a square whose disc would overlap another's is merged into it, one disc holding both
+  meetings 3 m inside its edge, with one sarsen and one ring of shops (the older's name), at most the squares' greatest
+  (24 m; the harbour square's 28.5 m); where that is too great it is laid beside it, as wide as the room between or its
+  least just outside, else not at all. A merged or grown square also keeps inside it the street ends already cut on the
+  old square's edge.
+- **The harbour square holds the quay:** the first square laid within 60 m of the quay holds the quay on its edge, moved
+  from its meeting toward the quay only as far as that asks; a square merges into it only where the merged square still
+  holds the quay clear of every building's room.
+- **Off a bank where it can be:** a square whose ground at its meeting is not flat within 2 m at any radius down to its
+  roads' ask is moved, its meeting kept inside, to the nearest flat disc on the terrace most of its streets reach, else
+  on any, else stays.
+
+| Tonos | Before (C118, the plan as C115 left it) | After |
+|---|---|---|
+| Squares | 21 | 21 |
+| Overlapping another or the market | 2 (Towa and Fapath by 16.9 m, Towa and Pegok by 1.1 m) | 0 |
+| The quay off the harbour square's edge | 11.6 m (Towa Stone) | inside it, 0.5 m (Towa Stone, moved 12 m) |
+| Level whole (`CityCorridorsTests`) | 6 | 7 |
+| Households, homes | 239 in 219 | 239 in 222 |
+| Merged | | 0 (each overlap laid beside) |
+| Slivers under 60 degrees (`above`) | 0 | 0 (a small square at a square's edge is kept unless the square covers it whole) |
+
+At the landing Towa Stone now holds the quay, Pegok Stone (the meeting of Maru, Los and Kerul Streets, 16.6 m) and
+Fapath Stone (the crossing of the main street's switchback and Lodus Street, 3 m) stand beside it, not over it: merged
+with it they would be too great or lose the quay (Pegok's to the fish landing's room). No pair of Tonos's squares merges
+within the size a square may have while keeping its streets' ends and the quay; the rule is there for a city where one
+can.
+
+**Not done: none across a bank, each flat.** 14 of 21 squares are still not level whole. While building, the ground
+under those at their meetings spanned 6 to 19 m (a 10 m terrace's bank under most): no flat disc holds the meeting, and a
+square moved off it would leave the streets meeting outside it (question 1).
+
+**Second round, on C118's blocks (the user's answers, 2026-12-04: "Square on one terrace", "Judge on stills first").**
+With the core laid in blocks (C118) the streets that met by the landing are gone: on C118's branch Tonos has 15 squares,
+none within 60 m of the quay (the nearest, Zeliwar Stone, about 100 m off it), none overlapping, 6 level whole. Built:
+
+- **A harbour square at the quay** (`CitySquares.AtTheQuay`): where no meeting lays a square within 60 m of the quay,
+  one is laid through `Square` at the point of the street nearest the quay, so it holds the quay on its edge. Haho Stone
+  (12 m) now holds Tonos's quay 0.2 m inside its edge. The landing is not moved and no harbour square is grown.
+- **Square on one terrace: tried, not kept.** Each square levelled whole at the height most of its streets' ends reach,
+  and a stair (C100's flights, `TerraceStairFit`) from each street that ends on its edge from another terrace: 9 such
+  streets on Tonos (onto Pewalith, Nera, Tadugok, Perak and Karun Stones, 3 to 19 m up or down), and a stair fits only
+  1 of them (Toth Street onto Karun Stone, 5 m): the others' first flight stands 7 to 12 m over the square's floor along
+  its edge, or its treads 0.2 to 0.7 m under the street's own cut where it runs off the edge down the street. Kept, it
+  would have left 8 streets ending at a 3 to 12 m wall at a square's edge, with no stair play could lay, so it is not in
+  this branch (question 1).
+
+| Tonos | C118's branch | After |
+|---|---|---|
+| Squares | 15 | 15 |
+| Overlapping another or the market | 0 | 0 |
+| The quay off the harbour square's edge | no square within 60 m (about 100 m) | inside it, 0.2 m (Haho Stone) |
+| Level whole (`CityCorridorsTests`) | 6 | 5 |
+| Households, homes | 239 in 234 | 239 in 232 |
+
+Pictures (`above 6:chalk --png docs/design/studies/chalk-city <tag> --at 76,-30 --at 48,-48 --at 113,101`, before from
+C118's final branch, after from this one; 120 m across):
+
+| Before | After | What it shows |
+|---|---|---|
+| `chalk-seed6-c119-before-at76_-30.png` | `chalk-seed6-c119-after-at76_-30.png` | the landing: after, Haho Stone holding the quay |
+| `chalk-seed6-c119-before-at48_-48.png` | `chalk-seed6-c119-after-at48_-48.png` | between the landing and the market |
+| `chalk-seed6-c119-before-at113_101.png` | `chalk-seed6-c119-after-at113_101.png` | Pewalith Stone and Karun Stone |
+
+### Round 3: a square's streets from another terrace (C119)
+
+The user's answer (2026-12-05, "Chalk round 3 answers"): a street from another terrace stops at its own terrace's edge
+and runs along it to where a stair fits; a square is levelled whole only where every such street has its stair, otherwise
+it stays stepped.
+
+**Built** (`SquareStairs`, in `StreetBeds.Lay`; chalk's only, bone's plans the same to the byte but the cost line): each
+square is levelled whole first; each street ending on its edge from more than 3 m (`MeetMost`) higher is cut back to its
+terrace's edge with a C100 stair down to the square, fitted on the levelled ground, else carried along the edge
+(`TerraceAlong`); not where a lane ends on the piece the cut would take. Only where all of a square's such streets have
+their stair is it kept whole; else every one is put back and the square stepped. A stair lost later on the ground as
+laid sends its square back to stepped and the beds are laid once more.
+
+**Tonos:** 29 streets reach a square from another terrace: 14 from a lower terrace (a terrace stair is laid down from its
+street, so none), 12 with no stair that fits or with a lane ending on the piece the cut would take, and 3 whose stair
+fits (Ragos and Vik Streets onto Zeliwar Stone, before a lane on each) on squares that another street keeps stepped. So
+no square with such a street is levelled whole; 1 of 15 is levelled whole by the rule (it has none) and 4 of 15 stand
+level whole on the ground. Tries on the way: fitted before the square was levelled, 3 stairs stood on a 10 m cut (Pok
+Street's, Satak Lane's onto Pewalith Stone); with lanes ending on the cut piece allowed, Sulith Stone was whole with Wogor
+Street's and Niruk Lane's stairs, but Kawal and Rava Lanes were left 6.3 m short of any street.
+
+Pictures (`above 6:chalk --png ... c119-r3 --at 113,99 --at -204,170 --at -163,190`): `chalk-seed6-c119-r3-at113_99.png`
+(Pewalith Stone), `-at-204_170.png` (Sulith Stone), `-at-163_190.png` (Zeliwar Stone).
+
+### Round 4: a square's own stair, lanes cut back to the stair's head (C119)
+
+The user's answers (2026-12-05, `docs/work/RULINGS.md`, "Chalk round 4 answers"): a square gets its own stair from its
+edge down to a lower street's end; a lane ending on ground the cut removes is cut back to the stair's head.
+
+**Built** (`SquareStairs`; chalk's only, bone's plans the same to the byte but the cost line): a street from a lower
+terrace is cut back where it leaves its own terrace going up, and a stair runs from the square's edge down to its new end
+(`CityStair.square`); a cut is tried a point further back at a time, up to 20 m, until its stair fits; a lane ending on
+the piece a cut takes is cut back to the stair's head (`ToTheHead`). The rest as round 3: a square whole only where every
+such street has its stair.
+
+**Tonos** (on C118's round 4 plan): 3 of 15 squares levelled whole (round 3: 1): Sulith Stone (Wogor Street's and Niruk
+Lane's stairs), Zeliwar Stone (Ragos and Vik Streets') and the one with no such street; 4 lanes cut back to a stair's
+head. What keeps the rest stepped, street by street:
+
+| Square | Street | From | Its stair |
+|---|---|---|---|
+| Towa | Riru Street | below | fits |
+| Towa | Ravath Street | below | a tread 0.42 m under the ground (off the edge, flight 2) |
+| Pewalith | Pok Street, Satak Lane | above | fit |
+| Pewalith | Tometh Street | above | a street, not a lane, ends on every cut |
+| Tari | Los Street | above | fits |
+| Tari | Sal Street | below | a tread 3.87 m under the ground |
+| Kegok | Pemur Street | above | fits |
+| Kegok | Woho Street | above and below | its foot 1.1 m off the ground; a tread 0.38 m under |
+| Tadugok | Pes Street | above | fits; the square still not whole (not traced) |
+| Hak | Pes Street | below | a tread 0.31 m under the ground |
+| Sano | Toth Street | below | a tread 0.27 m under the ground |
+| Karun | Pok Street; Toth Street | below; above | its foot 3.9 m off the ground; a building or street in its way |
+| Nera | Nevath Street; Zekimuk Lane | below; above | treads 6.2 and 6.1 m over the ground |
+| Perak | Nevath Street; Los Street | below; above | treads 8.2 to 8.7 and 6.7 m over the ground |
+| Famegol | Tor Street | below | a street, not a lane, ends on every cut |
+| Haho | Kerul Street | above | no rise to cut at (the harbour square, 1.5 m, below the 6.1 m street's terrace) |
+| Nera | Havar Lane | below | no rise to cut at |
+
+Two lanes cut back to one stair's head (Kawal and Rava Lanes, Wogor Street's onto Sulith Stone) first lay on each other
+and on the street's end (3 m2 of street on street); a small square is now laid at a stair's head where lanes are cut back
+to it, each lane ending on its edge (`SquareStairs.TakeUp` takes these up with the beds). Most stairs from below bury
+their first treads where the square's own bank meets the lower street's ground.
+
+**The crowd at 21:00 (round 3's CrowdTests failure):** two people sat 0.49 m apart on and beside a bench 348 m north of
+the market. A bench seat held only the 0.5 m cell its point falls in, and the next person was stood at the middle of the
+cell beside it (`CityCrowd.Seat`, `Claim`), which can lie under 0.5 m from the seat: the crowd's, exposed by C119's
+square moving that bench. Fixed here: a seat holds every cell whose middle lies within a cell's width of it (`Around`).
+
+Pictures (`above 6:chalk --png ... c119-r4 --at -204,170 --at -163,190 --at 113,99`): `chalk-seed6-c119-r4-at-204_170.png`
+(Sulith Stone), `-at-163_190.png` (Zeliwar Stone), `-at113_99.png` (Pewalith Stone).
+
 ## Eye-height read by the five, 2026-12-05 (C121)
 
 The user (2026-12-05): design towns by the five ingredients (`docs/design/research_notes/town-design-five-ingredients.md`),
@@ -511,6 +774,34 @@ C121's two poor spots lie in sunken streets and see neither; from Sar Street in 
 skyline (3,079 px, `chalk-seed6-c129-poor-5-toward-east.png`), and from Ragos Street at the Rows' foot (149 px). Pictures:
 `unity/Builds/pictures/C129/windmill/` and `.../city/after`.
 
+## Rows and whole squares on the two windmills, 2026-12-05 (C118, C119 round 5)
+
+Develop's two windmills (C129) merged into rows and whole squares (C118, C119 round 4) broke four long tests that pass
+on each side alone. The causes, each where the mills' bigger plot and second road met the rows' and squares' rules:
+
+- **Tonos's Riru Street had 1 sign of 2, and its major roads fell apart.** The far mill's works road makes a meeting on
+  the summit, Karun Stone, which C119 levels whole with its own stair down to Riru Street (a major road from the
+  terrace below). The stair moved the street's corner sign to its head on the square, but the street now ends at its
+  foot; and the major roads' grouping counted a square only by distance, not by its stair. Now the sign goes to the
+  street's new end, and a street a square's stair serves reaches that square (`SquareStairs.Serves`).
+- **Sagorith's wall ended inland at an 11 m sea cliff (seed 5).** The great building's link road, laid after the core's
+  rows, was cut by the rows into a loose piece, so the major roads stood in two groups; every works road after it was
+  refused, and Sagorith lost its far mill, which had held the town's east edge out. `Link` now keeps a try only where
+  the major roads stay joined. Sagorith: both mills, its wall at the water at both ends (the east one down 2 terraces).
+- **Kara's wall has a tower at one flank of 2 (seed 51): not mended.** Kara's mill on its 12 x 12 plot needs a 160 m
+  works road of its own (the 7 x 7 one fronted a road). With the rows that road gives the houses enough frontage that
+  Kara skips its back-lane round (183 streets, 321 before), so its north-east outskirts are never laid and its wall's
+  east end stops inland at a cliff, which the wall's rules allow. The second mill plays no part (without it the same).
+  It is the plot shift the user kept for C129; the test's sample (seed 51 among `CliffTopped`) is the curator's to pick
+  again or keep.
+- **Sulith and Zeliwar Stones** are the same two squares, level, with the same four stairs: the mills' two new squares
+  come first in the naming, so they are Haho and Wolo Stones now.
+
+Tonos: 239 homes of 239; the market's terrace's 9 lanes 76% fronted of 640 m (3 over 80%, 3 with no gap over a lane's
+mouth: the merge's shift, 78% and 4 before it); 5 of 17 squares level whole with 5 stairs (Karun Stone's Riru Street,
+Haho Stone's Ragos and Tomus Streets, Wolo Stone's Wogor Street and Rava Lane), Famegol Stone (by the far mill) and Sano
+Stone level with none needed. Bone's plans byte for byte. Seeds 4 and 9 retaken.
+
 ## Decisions made
 
 - **Tonos is the working chalk city**, as Mawas was bone's. The game's world stays as it is (question 1).
@@ -535,6 +826,35 @@ skyline (3,079 px, `chalk-seed6-c129-poor-5-toward-east.png`), and from Ragos St
 - **Each round updates chalk's guide in the same commit.**
 
 ## Questions for the user
+
+**C119's**:
+
+1. *Answered* (the user, 2026-12-04): a square sits on the terrace most of its streets reach, the other terrace's
+   streets reach its edge by a stair. Tried (above): of the 9 streets on Tonos that reach a square from another
+   terrace, a C100 stair fits 1. **Next question:** *Recommended:* let such a street stop at its own terrace's edge and
+   be carried along that edge to where a stair fits (as C100's `TerraceAlong` does for a rib), the square levelled whole
+   only where every such street has its stair, else stepped as now. The other choice: a square on a bank laid as two
+   squares, one on each terrace, joined by one broad stair between them. *Answered* (the user, 2026-12-05): as
+   recommended; built in round 3 (above): no square on Tonos with such a street gets all its stairs. **Next
+   question:** 14 of the 29 come up from a lower terrace, which a terrace stair (laid down from its street) cannot serve.
+   *Recommended:* let a square's stair run up from a lower street's end to the square's edge (a stair belonging to the
+   square), and let a lane that ends on a piece a cut would take be cut back with it to the stair's head. The other
+   choice: the two-squares-and-a-stair plan above, for squares on a bank.
+2. *Answered* (the user, 2026-12-04): judge the landing on the Mac's eye-height stills first. Since the blocks, the
+   landing has one square, Haho Stone at the quay; the stills of it are the Mac's.
+
+**C118's**:
+
+1. *Answered* (the user, 2026-12-04): lay the core's blocks first. Built (above); 17 of 61 core lanes over 80%, 17% of
+   their sides fronted. **Next question:** the island's main street from the landing and the terrace banks keep rows
+   off most of the core. *Recommended:* lay the blocks along the terrace the market stands on (lanes along its contour,
+   cross lanes down the banks as stairs) and let the core's rows be laid before the works but the quay's (the fish
+   landing and the inn by the quay keep their ground by rule, not by order). The other choice: judge the core on the Mac's
+   eye-height stills of the market's terrace first, where the rows stand. *Answered* (the user, 2026-12-05): as
+   recommended; built in round 3 (above): 25% fronted, 6 of 41 core lanes over 80%. **Next question:** the market's
+   terrace holds only 4 lanes; most core lanes stand on other terraces. *Recommended:* measure the core as the market's
+   terrace (the rows' ground) and let the outskirts' terraces keep detached houses; or lay blocks on every terrace in the
+   core, each along its own contour.
 
 **C112's** (the numbering below is C106's):
 

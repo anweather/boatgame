@@ -37,7 +37,7 @@ public sealed class StreetBeds
 {
     public const float Cell = 16f, Shoulder = 0.5f, Bank = 0.6f, Deepest = 8f, PlotRoom = 2.5f, MeetWithin = 2f, MeetMost = 3f, MeetLeast = 0.01f, RampLeast = 6f;
     public const int SmoothPasses = 8;
-    public const float StairSteepest = 0.55f, PastTheFoot = 16f, LandingOn = 0.5f;
+    public const float StairSteepest = 0.55f, PastTheFoot = 16f, LandingOn = 0.5f, BankStairOn = 8f;
     public const float CarriedSlope = 1f, CarriedPast = 2f, DrawnUnder = 0.05f, LineUnder = 0.09f;
     public const float Reach = Shoulder + Deepest / Bank + 2f;
 
@@ -47,7 +47,7 @@ public sealed class StreetBeds
     readonly List<CitySign> signs = new();
     readonly List<Vector2> signsAt = new();
     readonly List<(int index, Vector2 at)> landingsAt = new();
-    readonly List<(Vector2 at, float radius, float y, float rise, float step)> levels = new();
+    readonly List<(Vector2 at, float radius, float y, float rise, float step, bool whole)> levels = new();
     readonly List<(CityThing thing, Vector2 at)> thingsAt = new();
     float line = float.NegativeInfinity;
     readonly Dictionary<long, List<(StreetBed bed, int segment)>> cells = new();
@@ -127,11 +127,24 @@ public sealed class StreetBeds
 
     public int PlotBeds { get; private set; }
 
-    public void Level(Vector2 at, float radius, float y, float rise, float step) => levels.Add((at, radius, y, rise, step));
+    public void Level(Vector2 at, float radius, float y, float rise, float step, bool whole = false) => levels.Add((at, radius, y, rise, step, whole));
 
-    float Stepped(float h, float y, float rise, float step)
+    public void MoveSign(CitySign g, Vector2 to)
     {
-        float stepped = Mathf.Abs(h - y) <= rise ? y : step > 0f ? y + Mathf.Round((h - y) / step) * step : h;
+        signs.Add(g);
+        signsAt.Add(g.at);
+        g.at = to;
+    }
+
+    public void KeepStepped(Vector2 at)
+    {
+        int k = levels.FindLastIndex(l => l.at == at);
+        if (k >= 0) levels[k] = (levels[k].at, levels[k].radius, levels[k].y, levels[k].rise, levels[k].step, false);
+    }
+
+    float Stepped(float h, float y, float rise, float step, bool whole)
+    {
+        float stepped = whole || Mathf.Abs(h - y) <= rise ? y : step > 0f ? y + Mathf.Round((h - y) / step) * step : h;
         return h >= line && stepped < line ? line : stepped;
     }
 
@@ -140,7 +153,7 @@ public sealed class StreetBeds
         float inside = OnASquare(p, h);
         held = !float.IsNaN(inside);
         if (held) return inside;
-        foreach (var (at, radius, y, rise, step) in levels)
+        foreach (var (at, radius, y, rise, step, _) in levels)
         {
             float off = Mathf.Max(0f, (p - at).magnitude - radius), bank = off * Bank;
             if (bank > rise) continue;
@@ -286,8 +299,8 @@ public sealed class StreetBeds
 
     float OnASquare(Vector2 p, float h)
     {
-        foreach (var (at, radius, y, rise, step) in levels)
-            if ((p - at).sqrMagnitude <= radius * radius) return Stepped(h, y, rise, step);
+        foreach (var (at, radius, y, rise, step, whole) in levels)
+            if ((p - at).sqrMagnitude <= radius * radius) return Stepped(h, y, rise, step, whole);
         return float.NaN;
     }
 
@@ -304,15 +317,26 @@ public sealed class StreetBeds
         plan.cutBack.Clear();
         foreach (var s in bedded)
             if (!s.island) AtTheTerraceEdge(plan, s, shape.beds);
+        foreach (var t in plan.bankStairs)
+        {
+            var s = bedded.Find(b => !b.island && !plan.stairs.Exists(x => x.street == b) && BankStairAt(b, t.top));
+            if (s != null) plan.stairs.Add(new CityStair { street = s, top = s.way.points[s.way.points.Count - 1], foot = t.foot });
+        }
         foreach (var s in bedded)
             if (!s.island) Smooth(s.way.points, SmoothPasses, Kept(plan, s));
         plan.levelled = 0;
+        SquareStairs.TakeUp(plan);
+        var refused = plan.squareStairs?.refused;
+        plan.squareStairs = plan.Rules.squareRise > 0f ? new SquareStairs.Said() : null;
+        if (refused != null) plan.squareStairs?.refused.AddRange(refused);
         if (plan.Rules.squareRise > 0f)
-            foreach (var a in plan.areas)
+            foreach (var a in plan.areas.ToArray())
                 if (CitySquares.IsSquare(a))
                 {
                     a.top = Mathf.Max(Top(shape, plan, a, bedded), CityShore.Line(shape, plan));
-                    shape.beds.Level(a.at, a.radius, a.top, plan.Rules.squareRise, plan.Rules.squareStep);
+                    shape.beds.Level(a.at, a.radius, a.top, plan.Rules.squareRise, plan.Rules.squareStep, true);
+                    a.whole = SquareStairs.Lay(shape, plan, a, bedded, plan.squareStairs);
+                    if (!a.whole) shape.beds.KeepStepped(a.at);
                     plan.levelled++;
                 }
         Meet(plan, bedded);
@@ -334,6 +358,12 @@ public sealed class StreetBeds
         if (plan.wall == null) return;
         foreach (var t in plan.wall.towers) shape.beds.Keep(t.at, t.facing, t.wide, t.wide);
         foreach (var t in plan.wall.turrets) shape.beds.Keep(t.at, t.facing, t.wide, t.wide);
+    }
+
+    static bool BankStairAt(CityStreet s, Vector3 top)
+    {
+        var end = s.way.points[s.way.points.Count - 1];
+        return new Vector2(end.x - top.x, end.z - top.z).magnitude <= BankStairOn && Mathf.Abs(end.y - top.y) <= MeetMost;
     }
 
     static float Top(IslandShape shape, CityPlan plan, CityArea a, List<CityStreet> streets)
@@ -411,6 +441,7 @@ public sealed class StreetBeds
             for (int k = shape.beds.thingsAt.Count - 1; k >= 0; k--) shape.beds.thingsAt[k].thing.at = shape.beds.thingsAt[k].at;
             plan.stairs.Clear();
             plan.cutBack.Clear();
+            SquareStairs.TakeUp(plan);
         }
         shape.beds.Clear();
     }
@@ -528,7 +559,7 @@ public sealed class StreetBeds
         int moved = 0;
         foreach (var s in order)
         {
-            if (!Held(plan, s) && Ramp(s, set, plan)) moved++;
+            if (!Held(plan, s) && !SquareStairs.Holds(plan, s) && Ramp(s, set, plan)) moved++;
             set.Add(s);
         }
         return moved;

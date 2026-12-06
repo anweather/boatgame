@@ -4,7 +4,7 @@
 
 - **Is:** `Boat.IslandMaker` (T111): islands from recipes and biomes, and the great cities' plans (`City/`), knowing nothing of the game. Its game-facing files are `../MadeIslands/` (`Boat.MadeIslands`).
 - **Faces:** none: the game takes its islands through `../MadeIslands/`. **May reference:** `Boat.World`, `Boat.Materials` (M04: each city look is the material library's, in its kind or under its city's layer, `CityLooks`) (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
-- **Shaders:** none (the city's are in `Assets/Boat/Shaders/` until the city is cut). **Tests:** `core/Tests.Islandmaker/` (45 files), its Unity tests in `Tests/`, its own test assembly `Boat.IslandMaker.Tests` (R26): `MadeIslandStepsCostTests`, `IslandGrowthTests`, `MadeIslandsAsChartedTests`. **Scene part:** none.
+- **Shaders:** none (the city's are in `Assets/Boat/Shaders/` until the city is cut). **Tests:** `core/Tests.Islandmaker/` (51 files), its Unity tests in `Tests/`, its own test assembly `Boat.IslandMaker.Tests` (R26): `MadeIslandStepsCostTests`, `IslandGrowthTests`, `MadeIslandsAsChartedTests`. **Scene part:** none.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`; `dotnet run --project core/Islands -c Release -- <census|sheet|city ...>` (`../../../../../tools/CLAUDE.md`). The rest of this file is its detail and its gotchas.
 
 Plain C# built in the core (`core/World/World.csproj` takes every file here), and in Unity its own assembly,
@@ -762,6 +762,122 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   street. `CityPlanTests`' "a major road at the quay" accepts a square at the quay that a major road reaches. Tonos:
   Kerul Street in two pieces between the squares, 21 squares (Fapath Stone at the landing), 239 households in 219 homes;
   bone byte for byte. Pictures `docs/design/studies/chalk-city/` (C115).
+- **The town core, laid in blocks (C118, the user after C114's stills: in the core houses join wall to wall along the
+  lane; and "Lay blocks first"; chalk's, by its plan rules):** `CityPlanRules.rowCore` (chalk's 80 m, every other kind 0)
+  names a city's **town core**, the ground within it of the market's edge (`CityRows.Core`, `TownCore.InCore`), and its
+  core streets, its own minor streets and lanes with a point there (`CoreStreets`). `TownCore.Lay` (after
+  `CityPlaces.Reserve`, before `JoinEnds`) lays lanes square to the hill's fall (`TownCore.Fall`: the plane fitted to the
+  island's own ground over the core, so they run along the terraces' contour; round 3, the user: "lanes on its contour")
+  `blockEvery` (35 m) apart, kept to the market's own terrace (`OnTheMarketsTerrace`: within `TerraceSlack` 2 m of the
+  market's height and flat, `Tread`), and cross lanes down the fall line `blockLong` (110 m) apart, clipped to the core and
+  off the market, through the banks by their own steps, and closes the market's terrace in the core (`CityWork.blocked`: `CityWork.Street` and `Lay` lay no minor street or lane there but
+  within `WorkReach` of a building that is not a home, `ByAWork`; `Fronting`'s footpaths are let through); `Chalk` lays
+  no cross street or back lane inside the core. `TownCore.Rows` (round 3, the user: "the core's rows go before the works"; after
+  `CitySquares.Reserve`, before `Works`, never on the quay's ground, `QuaysGround`: within `QuayKeep` 40 m of the quay or
+  `ShoreKeep` 16 m of the sea, so the quay's fish landing and inn keep theirs by rule) lays the house along both sides of each core lane and major road, each plot exactly the
+  house's width (`CityPlot.row`; `CityWork.Fits` lets a row's plot share a cell with its neighbour's, `Overlaps` keeps
+  them off each other), its front at the building line, half a block deep (`DepthFor`), sliding `Slide` past a crossing.
+  `Houses` counts the rows as laid; a row's plot is never opened, made a green or moved by a cross lane (`CityOpen`,
+  `Through`), is swapped with its row flag (`CitySquares.Swap`), and `Rank` takes the poor from the other homes first
+  (`RowsLast`). A building moved to a street (`Moved`) is not stood with its door over the water. `CityRows.Fronted(plan,
+  street, reach)` walks a street's two sides within the core a metre at a time (`Every`): a metre is measured unless
+  another street, the market or a square meets it (`Met`), and fronted where a building's footprint stands within the
+  building line of its edge; it gives the share fronted and the widest gap, against a lane's mouth (`Mouth`, 6.4 m). Tool
+  `rows [seed:which ...] [--core m] [--all] [--terrace] [--gaps]` (core/Islands). Tonos (round 3): 54 buildings in rows, 6 of its 41 core lanes over 80%
+  fronted, 25% of 1,519 m of their sides (round 2, along the cross street: 17% of 1,942 m; develop: 6% of 1,146 m within
+  10 m of the market's or a square's edge); 239 households in 239 homes, 5 plots open; the market's terrace holds 4 lanes,
+  the rest of the core stands on other terraces. A cross lane is cut at each bank into a piece on each terrace, with a
+  terrace stair between (`CityPlan.bankStairs`, put in `plan.stairs` by `StreetBeds.Lay` and fitted as C100's; Tonos's one,
+  Falol Lane's, does not fit and is cut back). The inn is never taken from a row house; chalk's works are served again
+  after `CityPlaces.Unfork` (`Ensure`); a city with blocks that would leave no plot open leaves `KeptOpenLeast` (4) of its
+  outskirts' homes open and sizes its households to the homes left (`HouseholdsSized`, `CityOpen.KeptOpen`).
+  **Round 4 (the user, 2026-12-05: the 80% is the market's terrace's lanes' only; the other terraces keep detached
+  houses):** `TownCore.Lay` keeps the lines of the lanes it laid on the market's terrace (`CityPlan.terraceLanes`: the
+  contour lanes and the cross lanes' pieces there), and `CityRows.TerraceLanes` finds the plan's lanes lying along them
+  at the end (`OnALine` 1.5 m, more than half their points: a laid lane is cut into pieces and renamed later). Last before
+  `StreetBeds.Lay`, `CityLayouts.RowsFilled` fills their gaps: `TownCore.Rows` again on each with a late check (off a
+  cliff, a street, the building line, the wall, the furniture, the signs and the squares and places), from the house's
+  width down to `RowFillNarrowest` (4.5 m) a metre at a time and down to `CornerShare` of its depth twice, an end row
+  house's yard (all of its plot behind its building but `YardKept`) given up where that lets a house face the lane
+  beside it (`Yard`, `Trimmed`), never a home on a square's edge (`CitySquares.FrontReach`); then as many outskirts homes
+  left open as houses laid (`CityOpen.KeptOpen`, the houses first, then the lean-to cottages, the poor ranked again), those
+  past it made the kit's workshops up to the workshops wanted (`WorkshopsWanted`), and the rest taken up again, each time
+  the one whose loss leaves the terrace's lanes most fronted (`TerraceFronted`), so the households stay 239. A home built
+  again on an open plot after the plots are set down on their beds (`FrontsBuiltAgain`) is set down to its door too (a
+  flint house 382 m west of the market stood 1.3 m over its street so). Tool `rows ... --terrace [--gaps]` (the terrace's
+  lanes, and every gap over a lane's mouth with the buildings by it). Tonos: 9 lanes on the market's terrace (640 m of
+  sides), 49% fronted before the fill, 78% after (4 lanes over 80%, 3 with no gap over 6.4 m); 26 row buildings laid (23
+  houses, 23 outskirts homes opened, 3 workshops; 6 more fitted, taken up again), 239 homes. The gaps left: the market's
+  stalls and small squares beside Talin Lane, lane ends where a plot would lie across the next street (Talin's and
+  Falol's short pieces), and on Pol Lane two blocks' end houses 3 and 5 m off the lane where it bends (a 17 m gap).
+  Tests `CityRowsTests` (a made lane), `TownCoreTests` (long). Study `docs/design/studies/chalk-city/` (C118).
+- **Squares whole (C119, the user after C115's stills: Towa, Fapath and Pegok ran together into one torn paved field at
+  the landing; chalk's, by its plan rules, so bone's plans are unchanged to the byte):** `CitySquares.Square` lays every
+  square of `Lay` and `Crossed`. Its disc (`Disc`) holds its meeting `MeetInside` (3 m) inside its edge, and every other
+  meeting of the first `Find` within its wanted radius (`CityWork.meets` keeps them by square); where its ground at its
+  meeting is not flat within `squareRise` at any radius down to its roads' ask, it is moved, its meetings kept inside, to
+  the nearest flat disc (`Flat`, rings `MoveStep` 2 m apart) on the terrace most of its streets reach (`ArmsLevel`: the
+  height the most arms' streets lie within `squareRise` of, `Level` of its ground within it), else on any terrace, else
+  left where it was. A square whose disc would overlap another is **merged** into it: one disc holding both squares'
+  meetings (`Need`), the older's name, at most `Most` (the harbour's `HarbourMost`, 0.95 of the market's), counted in
+  `places.merged`; where that is too great it is laid **beside** it (`Beside`: as wide as the room between, else its
+  least radius just outside, its meeting inside), else not at all. The first square laid within `CityPlaces.QuayWithin`
+  of the quay is the **harbour square** (`CityWork.harbour`): its disc holds the quay on its edge (`Nearest`: moved from
+  its meeting toward the quay only as far as that asks, `Smallest` where no such move holds it), and a merge into it is
+  taken only where the merged square holds the quay clear of every building's room (`Opens`, `CityPlaces.Room`, Put's
+  shrinking). A merge also keeps inside it the street ends already cut on the edge of the square it takes in (`EndsOn`,
+  `CityWork.rims`), as a square grown in `Lay` or `Crossed` keeps the old one's, so no street is left short of it. A small
+  square (`CityJoins.Sweep`'s) is taken up by `Covered` only where a square covers it whole (its middle before C119),
+  so a sliver at a square's edge keeps its small square. Tonos: 21 squares, none overlapping another or the market
+  (Towa and Fapath, Towa and Pegok overlapped by 17 and 1 m); Towa Stone moved 12 m to hold the quay on its edge (11.6 m
+  off before); Pegok Stone (the meeting of Maru, Los and Kerul Streets, 16.6 m) and Fapath Stone (the crossing at the
+  landing, 3 m) stand beside it, as merged with it they would be too great or lose the quay (Pegok's to the fish
+  landing's room); none merges on Tonos; 7 of 21 squares level whole (6 before): most of the rest have their meeting on
+  a terrace's 10 m bank, so no flat disc holds it (C119's question). Since C118's blocks the streets that met at the
+  landing are gone; where no meeting lays a square within `CityPlaces.QuayWithin` of the quay, `AtTheQuay` lays one
+  through `Square` at the point of the street nearest the quay (Tonos: Haho Stone, the quay 0.2 m inside its edge; 15
+  squares, 5 level whole). Tests `CitySquaresWholeTests` (long).
+  Pictures `docs/design/studies/chalk-city/` (C119).
+  **Round 3 (the user, 2026-12-05: "a street from another terrace stops at its own terrace's edge and runs along it to
+  where a stair fits; a square is levelled whole only where every such street has its stair, otherwise it stays
+  stepped"):** `SquareStairs.Lay`, in `StreetBeds.Lay` once a square's top is known: the square is first levelled whole
+  (`StreetBeds.Level(..., whole)`: its whole disc at its top); a street ending on its edge whose height `OwnBack` (20 m)
+  back along it stands more than `StreetBeds.MeetMost` over the top is cut back to where it leaves its terrace and given a
+  terrace stair down to the edge, fitted on the levelled ground (`TerraceStairFit`), else carried along its terrace's edge
+  (`TerraceAlong`); never where another street ends on the piece cut away (`Met`). A street from a lower terrace has none
+  (a terrace stair is laid down from its street). Only where every such street has its stair is the square kept whole and
+  its stairs kept (`CityArea.whole`, `SquareStairs.Said`, `plan.squareStairs`; `Meet` does not move a street so cut,
+  `Holds`); else its streets are put back and it is stepped (`KeepStepped`). Where a kept stair is lost on the ground as
+  laid (`StairsOnTheGroundAsLaid`), the square is refused and the beds laid once more (`SquareStairs.Lost`, the island's
+  main street raised again by `CitySquares.Raised`). Tonos: 29 streets reach a square from another terrace, 14 from a
+  lower one, 12 with no stair that fits or a lane ending on the piece a cut would take, 3 whose stair fits on a square
+  another street keeps stepped; so no square with such a street is whole: 1 of 15 levelled whole by the rule (it has none),
+  4 of 15 level whole on the ground. `CitySquaresWholeTests.ASquareIsLevelledWholeOnlyWhereEveryStreetFromAnotherTerraceHasItsStair`.
+  **Round 4 (the user, 2026-12-05: "a square gets its own stair from its edge down to a lower street's end; a lane ending
+  on ground the cut removes is cut back to the stair's head"):** a street from more than `MeetMost` lower is cut back
+  where it leaves its own terrace going up, and the square's own stair (`CityStair.square`) runs from the square's edge
+  at its top down to the street's new end (its foot; `StairsOnTheGroundAsLaid` takes the foot's height from the street's
+  end, never carries it along a terrace, and moves no quay landing for it). For either kind the cut is tried a point
+  further back at a time up to `OwnBack` until the stair fits (`StairAt`). A lane ending on the piece the cut takes
+  (`CutBack`) is cut back to the stair's head (`ToTheHead`: its points on the piece dropped, the head its new end), put
+  back with the rest where its square stays stepped, and a small square (`CityJoins.LaneJoint`, `HeadPad` past the
+  street's half width) laid at the head for them to end on (`said.joints`, taken up by `TakeUp` with the beds); where a
+  street that is not a lane ends there the cut is not made.
+  `TerraceStairFitCityTests` takes a square's stair as starting on its square's edge with its street ending at its foot.
+  Tonos (on C118's round 4): 3 of 15 squares levelled whole (1 before), 4 stairs on them (Sulith Stone's Wogor Street
+  and Niruk Lane, Zeliwar Stone's Ragos and Vik Streets) and 4 lanes cut back to a stair's head; of the 14 streets from a
+  lower terrace only Riru Street's stair onto Towa Stone fits (Towa stays stepped: Ravath Street's does not), most
+  burying their first treads in the square's bank (0.3 to 3.9 m) or standing 6 to 9 m over a falling bank (Nera, Perak).
+  **Round 5 (on develop's two windmills, C129):** a square's own stair from below moves its street's corner sign to the
+  street's new end, the stair's foot (it went to the stair's head on the square, so the street kept 1 sign of 2: Tonos's
+  Riru Street, whose stair onto Karun Stone the far mill's works road first made); `MajorGroups` takes a street a square's
+  stair serves (`SquareStairs.Serves`) as reaching that square, so a major road cut back to such a stair stays joined
+  through it; and `Link` (the great building's link and the quay road) keeps a try only where the major roads stay as
+  joined as before it, as a works spur does (Sagorith's great-building link, laid after the core's rows, was cut by
+  them into a loose piece, and every works spur after it was refused, its far mill with them). Tonos: 239 homes, 5 of 17
+  squares level whole with 5 stairs (Karun Stone's new one, and round 4's four, on the squares now named Haho and Wolo:
+  the two mills' squares come first in the naming), the market's terrace 76% fronted (3 lanes over 80%, as the merge
+  laid it); Sagorith both mills, its wall's ends at the water; bone's plans byte for byte.
 - **Streets level across, set into the hill (C85, the user at Mawas: "the roads don't lay out sideways on the hills ...
   the road should run on flat ground when they're running horizontally"; "the hills kinda cut through the grass"):**
   `StreetBeds.Lay`, last in `CityLayouts.Lay` (taken off first by `StreetBeds.Undo`, which gives the heights and steps

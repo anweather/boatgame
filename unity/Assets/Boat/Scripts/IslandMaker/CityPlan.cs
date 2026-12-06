@@ -41,6 +41,7 @@ public sealed class CityStair
     public CityStreet street;
     public Vector3 top, foot;
     public Vector3? carriedFrom;
+    public CityArea square;
 }
 
 public sealed class CityEdge
@@ -72,7 +73,7 @@ public sealed class CityPlot
     public string quarter, name, sign;
     public int form = -1, side, dwellers, storeys;
     public int[] households;
-    public bool mirrored, fallback, byYard;
+    public bool mirrored, fallback, byYard, row;
     public CityStreet street;
     public string use;
 
@@ -104,6 +105,7 @@ public sealed class CityArea
     public Vector2 at, front = Vector2.up;
     public float width, depth, radius, top = float.NegativeInfinity;
     public int plots;
+    public bool whole;
     public string quarter, name, use;
     public readonly List<CityThing> things = new();
 }
@@ -145,7 +147,8 @@ public sealed class CityPlan
     public readonly List<CityQuarter> quarters = new();
     public readonly List<CityThing> furniture = new();
     public readonly List<CitySign> signs = new();
-    public readonly List<CityStair> stairs = new(), cutBack = new();
+    public readonly List<CityStair> stairs = new(), cutBack = new(), bankStairs = new();
+    public readonly List<List<Vector2>> terraceLanes = new();
     public readonly List<Vector2> quayLandings = new();
     public readonly List<List<CityThing>> landingBollards = new();
     public readonly List<(Vector2 from, Vector2 to)> toTheQuay = new();
@@ -153,6 +156,7 @@ public sealed class CityPlan
     public CityWall wall;
     public CityJoins.Said joins;
     public CityPlaces.Said places;
+    public SquareStairs.Said squareStairs;
     public readonly List<string> gave = new(), absent = new();
     public readonly List<CityEdge> waterfront = new();
     public readonly List<List<Vector2>> movedLines = new();
@@ -306,15 +310,20 @@ public sealed class CityWork
     readonly float[] heights;
     readonly bool[] lakes, known;
     readonly Dictionary<CityPlot, List<int>> marked = new();
+    readonly HashSet<int> rowCells = new();
     public bool wet, afloat, nearestSpur;
     public Vector2 greatAt, headward = Vector2.up;
-    public System.Func<Vector2, bool> reach;
+    public System.Func<Vector2, bool> reach, blocked;
     public System.Func<CityStreet, bool> serves = _ => true;
     public float narrow, shallow;
     public int spare;
     public readonly Dictionary<CityStreet, List<CityPlot>> formed = new();
     public readonly Dictionary<Way, Way> islandWays = new();
+    public readonly Dictionary<CityArea, List<Vector2>> meets = new();
+    public readonly Dictionary<CityArea, List<Vector2>> rims = new();
+    public CityArea harbour;
     public readonly HashSet<CityStreet> joining = new();
+    public readonly List<CityStreet> coreLanes = new();
 
     public CityPlanRules Rules => theme.Rules;
 
@@ -417,6 +426,7 @@ public sealed class CityWork
             mine.Add(c);
         }
         marked[p] = mine;
+        if (p.row) rowCells.UnionWith(mine);
     }
 
     public bool Fits(CityPlot p)
@@ -433,7 +443,7 @@ public sealed class CityWork
             {
                 var q = p.at + p.Side * (p.width * (i / (float)nw - 0.5f)) + p.front * (p.depth * (j / (float)nd - 0.5f));
                 int c = Index(q);
-                if (c < 0 || cells[c] != Free) return false;
+                if (c < 0 || cells[c] != Free && !(p.row && cells[c] == Plot && rowCells.Contains(c))) return false;
                 float h = H(q, out bool lake);
                 if (afloat)
                 {
@@ -587,7 +597,7 @@ public sealed class CityWork
             var p = line[k];
             var d = line[Mathf.Min(line.Count - 1, k + 1)] - line[Mathf.Max(0, k - 1)];
             var n = d.sqrMagnitude > 1e-6f ? new Vector2(-d.y, d.x).normalized * half : Vector2.zero;
-            bool ok = (keep == null ? Inside(p) : keep(p)) && Land(p) && State(p) != Plot && State(p + n) != Plot && State(p - n) != Plot;
+            bool ok = (keep == null ? Inside(p) : keep(p)) && Land(p) && State(p) != Plot && State(p + n) != Plot && State(p - n) != Plot && (blocked == null || rank == RoadRank.Major || !blocked(p));
             if (ok) piece.Add(p);
             else Close();
         }
@@ -606,7 +616,7 @@ public sealed class CityWork
         way.halfWidth = Rules.HalfOf(rank);
         way.laid = true;
         way.Seal();
-        if (Blocked(way)) return null;
+        if (Blocked(way) || blocked != null && rank != RoadRank.Major && way.points.Exists(q => blocked(new Vector2(q.x, q.z)))) return null;
         var s = new CityStreet { name = name, kind = kind, rank = rank, way = way };
         Add(s);
         return s;

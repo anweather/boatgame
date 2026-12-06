@@ -1,12 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A city's squares where its streets meet (C112, the user on Tonos's market: the roads all collide in the middle, "pretty terrible"; lay it as European city maps do): for a city whose plan rules ask for them (CityPlanRules.squareArms, squareRank, squareArm), wherever that many arms of streets of that rank or above meet off the market a square opens (a place of use Sarsen, sized by its arms, never as great as the market), with a standing sarsen at its middle (and, C115, where a cut leaves two streets crossing outside every square, a square at the crossing: Crossed); every street that runs into a square or the market ends on its edge, never through it, the island's own main street from the landing too, its way in the island's ground kept whole and raised with its pieces, and to the shore's line within a square (Raised, C115), and a small square whose middle a square covers, or that stands on no street once the cuts are done, is taken up (Covered) (Cut: two pieces of one street that would lie on one another kept as the longer, Apart, but the island's own way's, whose switchbacks lie by one another as they are), the square joining them as the market does and fronting the plots on its edge (Fronts); and the plots round its edge are its shops and works, a house there trading plots with a shop or works farther off (Front) and, where the plan rules say (edgeTrades, C114), every home still on its edge made the kit's workshop (Trade); a square is no wider than keeps its ground within the rules' squareRise (Fitted, down to what its roads ask) and its ground is levelled at one height, its top (Level: the middle of the most of its ground that lies within squareRise of one height; StreetBeds.Level).
+// A city's squares where its streets meet (C112, the user on Tonos's market: the roads all collide in the middle, "pretty terrible"; lay it as European city maps do): for a city whose plan rules ask for them (CityPlanRules.squareArms, squareRank, squareArm), wherever that many arms of streets of that rank or above meet off the market a square opens (a place of use Sarsen, sized by its arms, never as great as the market), with a standing sarsen at its middle (and, C115, where a cut leaves two streets crossing outside every square, a square at the crossing: Crossed); every street that runs into a square or the market ends on its edge, never through it, the island's own main street from the landing too, its way in the island's ground kept whole and raised with its pieces, and to the shore's line within a square (Raised, C115), and a small square a square covers whole (C119; its middle before), or that stands on no street once the cuts are done, is taken up (Covered) (Cut: two pieces of one street that would lie on one another kept as the longer, Apart, but the island's own way's, whose switchbacks lie by one another as they are), the square joining them as the market does and fronting the plots on its edge (Fronts); and the plots round its edge are its shops and works, a house there trading plots with a shop or works farther off (Front) and, where the plan rules say (edgeTrades, C114), every home still on its edge made the kit's workshop (Trade); a square is no wider than keeps its ground within the rules' squareRise (Fitted, down to what its roads ask) and its ground is levelled at one height, its top (Level: the middle of the most of its ground that lies within squareRise of one height; StreetBeds.Level); and (C119, the user after C115's stills: three squares ran together into one torn paved field at the landing) squares are whole (Square): one that would overlap another is merged into it, one disc holding both meetings with one sarsen and one ring of shops, or where that would be too great laid beside it; one whose ground at its meeting is not flat is moved, its meeting kept inside it, to the flat ground nearest it on the terrace most of its streets reach (ArmsLevel, Disc); and the landing's harbour square, the first laid within CityPlaces.QuayWithin of the quay (where no meeting lays one, one at the street nearest the quay, AtTheQuay), holds the quay on its edge so the quay opens straight into it (no merge that would lose the quay to a building's room, Opens).
 public static class CitySquares
 {
     public const string Stone = "sarsen", CornerSign = "street corner";
     public const int MostPasses = 4;
-    public const float FitStep = 1f, SpreadEvery = 2f;
+    public const float FitStep = 1f, SpreadEvery = 2f, MoveStep = 2f, MeetInside = 3f, HarbourShare = 0.95f, TowardStep = 0.02f, SearchMost = 30f, SearchStep = 1f;
+    public const int MostMerges = 8;
     public const float GreatestShare = 0.8f, WellOut = 0.4f, ApartFromEnds = 3f, LeastPiece = 2f, FrontReach = 6f, SwapWithin = 400f;
 
     public static bool IsSquare(CityArea a) => CityPlaces.IsPlace(a) && a.use == CityPlaces.Sarsen;
@@ -155,6 +156,7 @@ public static class CitySquares
         (a.side, b.side) = (b.side, a.side);
         (a.quarter, b.quarter) = (b.quarter, a.quarter);
         (a.byYard, b.byYard) = (b.byYard, a.byYard);
+        (a.row, b.row) = (b.row, a.row);
         w.MarkPlot(a);
         w.MarkPlot(b);
         w.plan.plots.Add(a);
@@ -174,26 +176,260 @@ public static class CitySquares
         if (!plan.Rules.Squares) return 0;
         plan.places ??= new CityPlaces.Said();
         int laid = 0;
-        foreach (var m in Find(plan))
+        var meetings = Find(plan);
+        foreach (var m in meetings)
         {
             if (m.atMarket || (m.at - plan.market).magnitude < plan.marketRadius) continue;
             var held = At(plan, m.at);
             float r = Fitted(w, m);
             if (held != null && held.radius + 0.01f >= r) continue;
             var old = held ?? CityPlaces.PlaceAt(plan, m.at);
+            var rim = old != null ? EndsOn(plan, old) : null;
             string name = null;
             var at = m.at;
             if (old != null)
             {
                 plan.areas.Remove(old);
                 plan.places.places--;
+                w.meets.Remove(old);
                 name = CityPlaces.Renamed(old.name, CityPlaces.WordOf(CityPlaces.Sarsen));
                 at = old.at;
             }
-            CityPlaces.Put(w, plan.places, m, at, r, CityPlaces.Sarsen, name);
-            laid++;
+            if (Square(w, m, at, name, meetings, rim) != null) laid++;
         }
+        if (w.harbour == null && AtTheQuay(w, meetings) != null) laid++;
         return laid;
+    }
+
+    static CityArea AtTheQuay(CityWork w, List<CityPlaces.Meeting> meetings)
+    {
+        var plan = w.plan;
+        var near = plan.streets.FindAll(s => s.kind != CityStreetKind.Bridge && s.way.points.Count >= 2 && s.way.Nearest(plan.quay, out _) <= CityPlaces.QuayWithin);
+        if (near.Count == 0) return null;
+        near.Sort((a, b) => a.way.Nearest(plan.quay, out _).CompareTo(b.way.Nearest(plan.quay, out _)));
+        var at = plan.quay;
+        float least = float.MaxValue;
+        foreach (var p in CityStreetSurface.Line(near[0]))
+            if ((p - plan.quay).magnitude < least && (p - plan.market).magnitude > plan.marketRadius + Most(plan))
+            {
+                least = (p - plan.quay).magnitude;
+                at = p;
+            }
+        if (least > CityPlaces.QuayWithin || At(plan, at) != null) return null;
+        return Square(w, CityPlaces.MeetingAt(near, at), at, null, meetings);
+    }
+
+    public static CityArea Square(CityWork w, CityPlaces.Meeting m, Vector2 at, string name, List<CityPlaces.Meeting> meetings = null, List<Vector2> rim = null)
+    {
+        var plan = w.plan;
+        var keep = new List<Vector2> { m.at };
+        if ((at - m.at).sqrMagnitude > 1e-4f) keep.Add(at);
+        foreach (var other in meetings ?? new List<CityPlaces.Meeting>())
+            if (other != m && !other.atMarket && (other.at - m.at).magnitude <= RadiusFor(plan, m) - MeetInside) keep.Add(other.at);
+        bool harbour = w.harbour == null && (m.at - plan.quay).magnitude <= CityPlaces.QuayWithin;
+        var edges = harbour ? new List<Vector2> { plan.quay } : new List<Vector2>();
+        if (rim != null) edges.AddRange(rim);
+        float wanted = RadiusFor(plan, m), least = Mathf.Min(wanted, CityPlaces.RadiusFor(m)), level = ArmsLevel(w, m, wanted);
+        for (int guard = 0; guard < MostMerges; guard++)
+        {
+            float most = harbour ? HarbourMost(plan) : Most(plan);
+            least = Mathf.Min(most, Mathf.Max(least, Need(keep, edges)));
+            var (c, r) = Disc(w, keep, edges, wanted, least, level);
+            var over = plan.areas.Find(a => IsSquare(a) && (a.at - c).magnitude < a.radius + r);
+            if (over == null) return Laid(w, m, keep, edges, c, r, name, harbour);
+            var both = new List<Vector2>(keep);
+            both.AddRange(w.meets.TryGetValue(over, out var theirs) ? theirs : new List<Vector2> { over.at });
+            var bothEdges = new List<Vector2>(edges);
+            if (w.rims.TryGetValue(over, out var rims)) bothEdges.AddRange(rims);
+            bothEdges.AddRange(EndsOn(plan, over));
+            bool bothHarbour = harbour || over == w.harbour;
+            if (Need(both, bothEdges) > (bothHarbour ? HarbourMost(plan) : Most(plan)) || bothHarbour && !Opens(w, m, both, bothEdges, over))
+                return Beside(w, m, keep, edges, c, least, over, name, harbour);
+            plan.areas.Remove(over);
+            plan.places.places--;
+            plan.places.merged++;
+            w.meets.Remove(over);
+            w.rims.Remove(over);
+            if (over == w.harbour) w.harbour = null;
+            harbour = bothHarbour;
+            name = over.name;
+            keep = both;
+            edges = bothEdges;
+            wanted = Mathf.Min(harbour ? HarbourMost(plan) : Most(plan), Mathf.Max(wanted, over.radius));
+            least = Mathf.Min(wanted, Mathf.Max(least, Need(keep)));
+        }
+        return null;
+    }
+
+    static List<Vector2> EndsOn(CityPlan plan, CityArea square)
+    {
+        var ends = new List<Vector2>();
+        foreach (var s in plan.streets)
+        {
+            if (s.way.points.Count < 2) continue;
+            foreach (bool first in new[] { true, false })
+            {
+                var e = CityLayouts.End(s, first);
+                if ((e - square.at).magnitude <= square.radius + ApartFromEnds) ends.Add(e);
+            }
+        }
+        return ends;
+    }
+
+    static CityArea Beside(CityWork w, CityPlaces.Meeting m, List<Vector2> keep, List<Vector2> edges, Vector2 c, float least, CityArea over, string name, bool harbour)
+    {
+        float apart = (c - over.at).magnitude - over.radius;
+        if (apart >= least && keep.TrueForAll(k => (k - c).magnitude <= apart - MeetInside)) return Laid(w, m, keep, edges, c, apart, name, harbour);
+        var mid = Mean(keep);
+        var away = mid - over.at;
+        if (away.sqrMagnitude < 1e-4f) return null;
+        var beside = mid + away.normalized * (least - Need(keep));
+        bool clear = (beside - over.at).magnitude >= over.radius + least && keep.TrueForAll(k => (k - beside).magnitude <= least - MeetInside) && !w.plan.areas.Exists(a => IsSquare(a) && a != over && (a.at - beside).magnitude < a.radius + least);
+        return clear ? Laid(w, m, keep, edges, beside, least, name, harbour) : null;
+    }
+
+    static bool Opens(CityWork w, CityPlaces.Meeting m, List<Vector2> keep, List<Vector2> edges, CityArea over)
+    {
+        var plan = w.plan;
+        float wanted = Mathf.Min(HarbourMost(plan), Mathf.Max(RadiusFor(plan, m), over.radius)), least = Mathf.Min(wanted, Need(keep, edges));
+        var (c, r) = Disc(w, keep, edges, wanted, least, ArmsLevel(w, m, wanted));
+        return (plan.quay - c).magnitude <= CityPlaces.Room(plan, m, c, r) + 1e-3f;
+    }
+
+    public static float HarbourMost(CityPlan plan) => Mathf.Min(CityPlaces.MostRadius, plan.marketRadius * HarbourShare);
+
+    static CityArea Laid(CityWork w, CityPlaces.Meeting m, List<Vector2> keep, List<Vector2> edges, Vector2 c, float r, string name, bool harbour)
+    {
+        var square = CityPlaces.Put(w, w.plan.places, m, c, r, CityPlaces.Sarsen, name);
+        w.meets[square] = keep;
+        w.rims[square] = edges;
+        if (harbour) w.harbour = square;
+        return square;
+    }
+
+    static Vector2 Mean(List<Vector2> points)
+    {
+        var sum = Vector2.zero;
+        foreach (var p in points) sum += p;
+        return sum / points.Count;
+    }
+
+    static float Need(List<Vector2> keep)
+    {
+        var mid = Mean(keep);
+        float most = 0f;
+        foreach (var k in keep) most = Mathf.Max(most, (k - mid).magnitude);
+        return most + MeetInside;
+    }
+
+    static float Need(List<Vector2> keep, List<Vector2> edges) => edges.Count == 0 ? Need(keep) : edges.Count == 1 ? Smallest(keep, edges[0]).radius : Smallest(keep, edges).radius;
+
+    static (Vector2 at, float radius) Smallest(List<Vector2> keep, List<Vector2> edges)
+    {
+        var all = new List<Vector2>(keep);
+        all.AddRange(edges);
+        var mid = Mean(all);
+        var best = (at: mid, radius: float.MaxValue);
+        for (float z = -SearchMost; z <= SearchMost; z += SearchStep)
+            for (float x = -SearchMost; x <= SearchMost; x += SearchStep)
+            {
+                var c = mid + new Vector2(x, z);
+                float r = 0f;
+                foreach (var e in edges) r = Mathf.Max(r, (e - c).magnitude);
+                foreach (var p in keep) r = Mathf.Max(r, (p - c).magnitude + MeetInside);
+                if (r < best.radius - 1e-4f) best = (c, r);
+            }
+        return best;
+    }
+
+    static Vector2 Nearest(List<Vector2> keep, Vector2 edge, float r, System.Func<Vector2, float, bool> holds)
+    {
+        var mid = Mean(keep);
+        for (float t = 0f; t <= 1.001f; t += TowardStep)
+        {
+            var c = Vector2.Lerp(mid, edge, t);
+            if (holds(c, r)) return c;
+        }
+        return Smallest(keep, edge).at;
+    }
+
+    static (Vector2 at, float radius) Smallest(List<Vector2> keep, Vector2 edge)
+    {
+        var mid = Mean(keep);
+        var best = (at: mid, radius: float.MaxValue);
+        for (float t = 0f; t <= 1.001f; t += TowardStep)
+        {
+            var c = Vector2.Lerp(mid, edge, t);
+            float r = (edge - c).magnitude;
+            foreach (var p in keep) r = Mathf.Max(r, (p - c).magnitude + MeetInside);
+            if (r < best.radius - 1e-4f) best = (c, r);
+        }
+        return best;
+    }
+
+    public static float ArmsLevel(CityWork w, CityPlaces.Meeting m, float radius)
+    {
+        var heights = new List<float>();
+        foreach (var arm in m.arms)
+        {
+            var dir = new Vector2(Mathf.Cos(arm.bearing * Mathf.Deg2Rad), Mathf.Sin(arm.bearing * Mathf.Deg2Rad));
+            arm.street.way.Nearest(m.at + dir * radius, out float h);
+            heights.Add(h);
+        }
+        if (heights.Count == 0) return w.H(m.at);
+        heights.Sort();
+        int best = 0, bestCount = 0;
+        for (int i = 0; i < heights.Count; i++)
+        {
+            int n = heights.FindAll(h => Mathf.Abs(h - heights[i]) <= w.plan.Rules.squareRise).Count;
+            if (n > bestCount) (best, bestCount) = (i, n);
+        }
+        return heights[best];
+    }
+
+    static (Vector2 at, float radius) Disc(CityWork w, List<Vector2> keep, List<Vector2> edges, float wanted, float least, float level)
+    {
+        float rise = w.plan.Rules.squareRise;
+        var mid = Mean(keep);
+        least = Mathf.Max(least, Need(keep, edges));
+        wanted = Mathf.Max(wanted, least);
+        bool Holds(Vector2 c, float r) => keep.TrueForAll(p => (p - c).magnitude <= r - MeetInside) && edges.TrueForAll(e => (e - c).magnitude <= r + 1e-3f);
+        if (edges.Count == 1 && !Holds(mid, wanted)) mid = Nearest(keep, edges[0], wanted, Holds);
+        else if (edges.Count > 1 && !Holds(mid, wanted)) mid = Smallest(keep, edges).at;
+        if (rise <= 0f) return (mid, wanted);
+        for (float r = wanted; r >= least - 1e-3f; r -= FitStep)
+            if (Holds(mid, r) && Flat(w.H, mid, r, rise)) return (mid, r);
+        foreach (bool onItsTerrace in new[] { true, false })
+            for (float r = wanted; r >= least - 1e-3f; r -= MoveStep)
+                for (float ring = MoveStep; ring <= r; ring += MoveStep)
+                {
+                    int around = Mathf.Max(6, Mathf.CeilToInt(2f * Mathf.PI * ring / MoveStep));
+                    for (int k = 0; k < around; k++)
+                    {
+                        float a = k * 2f * Mathf.PI / around;
+                        var c = mid + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * ring;
+                        if (!Holds(c, r)) continue;
+                        if (!Flat(w.H, c, r, rise)) continue;
+                        if (onItsTerrace && Mathf.Abs(Level(w.H, c, r, rise) - level) > rise) continue;
+                        return (c, r);
+                    }
+                }
+        return (mid, Holds(mid, least) ? least : wanted);
+    }
+
+    public static bool Flat(System.Func<Vector2, float> ground, Vector2 at, float radius, float rise)
+    {
+        float lo = float.MaxValue, hi = float.MinValue;
+        for (float z = -radius; z <= radius + 1e-3f; z += SpreadEvery)
+            for (float x = -radius; x <= radius + 1e-3f; x += SpreadEvery)
+            {
+                if (x * x + z * z > radius * radius) continue;
+                float h = ground(at + new Vector2(x, z));
+                lo = Mathf.Min(lo, h);
+                hi = Mathf.Max(hi, h);
+                if (hi - lo > rise) return false;
+            }
+        return true;
     }
 
     public static int Crossed(CityWork w)
@@ -211,20 +447,21 @@ public static class CitySquares
                     if (OnADisc(plan, at, 0f)) continue;
                     var m = CityPlaces.MeetingAt(streets, at);
                     var old = CityPlaces.PlaceAt(plan, at);
+                    var rim = old != null ? EndsOn(plan, old) : null;
                     string name = null;
                     if (old != null)
                     {
                         plan.areas.Remove(old);
                         plan.places.places--;
+                        w.meets.Remove(old);
                         name = CityPlaces.Renamed(old.name, CityPlaces.WordOf(CityPlaces.Sarsen));
                     }
-                    CityPlaces.Put(w, plan.places, m, at, Fitted(w, m), CityPlaces.Sarsen, name);
-                    laid++;
+                    if (Square(w, m, at, name, null, rim) != null) laid++;
                 }
         return laid;
     }
 
-    public static int Covered(CityPlan plan) => plan.areas.RemoveAll(a => (a.kind == CityJoins.Joint || a.kind == CityJoins.LaneJoint) && (plan.areas.Exists(q => IsSquare(q) && (a.at - q.at).magnitude < q.radius) || !plan.streets.Exists(s => s.way.Nearest(a.at, out _) <= a.radius + s.way.halfWidth)));
+    public static int Covered(CityPlan plan) => plan.areas.RemoveAll(a => (a.kind == CityJoins.Joint || a.kind == CityJoins.LaneJoint) && (plan.areas.Exists(q => IsSquare(q) && (a.at - q.at).magnitude + a.radius <= q.radius) || !plan.streets.Exists(s => s.way.Nearest(a.at, out _) <= a.radius + s.way.halfWidth)));
 
     public static int Cut(CityWork w)
     {
