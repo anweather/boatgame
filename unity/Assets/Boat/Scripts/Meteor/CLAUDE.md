@@ -17,7 +17,7 @@ point below.
   tests in `core/Tests/`, run by the chemistry project (below, "Checks"). **Scene part:** none; `Editor/MeteorDev.cs`
   (a development menu item) compiles into `Boat.Parts` by its `.asmref`.
 - **Prove a change:** `node tools/work/lint.mjs`, `node tools/make/compile.mjs`, `node tools/check/picked.mjs --run`,
-  `node tools/measure/meteor/meteor.mjs`, `node tools/measure/meteor/charm.mjs` for the hands, and two players (`make/net.mjs <folder> 60 local meteor`) for a send.
+  `node tools/measure/meteor/meteor.mjs`, `node tools/measure/meteor/charm.mjs` for the hands, and two players (`make/net.mjs <folder> 150 local meteor`) for a send.
 
 ## What is where
 
@@ -256,7 +256,7 @@ should resolve it; today that is the host.
 
 ## Checks
 
-- `node tools/make/net.mjs <folder> 120 local meteor` (`Net/NetMeteorTest`, after `node tools/make/build.mjs`): the
+- `node tools/make/net.mjs <folder> 150 local meteor` (`Net/NetMeteorTest`, after `node tools/make/build.mjs`): the
   joiner casts into the sea, the host onto the raft; then both stand at the home shelf, each takes a meteor charm
   and casts it into the sea; then both board the ship, the joiner casts onto her deck amidships and the host near her
   port rail; both copies must log the same six strikes and ring heights, each a charm taken and cast, and the same

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// A charm's gather seen (X28; the user, 2026-12-06: "Should have using a charm be more obvious"): a halo of the charm's own glow in the casting hand, the one the player sees reach out, growing from twice the stone's size to six times it over the gather (CharmCasting), with a light in the charm's colour growing beside it, a swell heard at the start and a chime at half and a higher one at full, where halo and light then beat until it is cast (never nearer the eyes than NearEyes, so a hand held close does not wash the view); cast, it flashes and goes; cancelled, it fizzles and shrinks away. On the gatherer's copy it sits in her casting hand; on every other peer (Heard) it sits at the gatherer's hand, kept beside her eyes as she turns, so the others see the gather and the cast (one heard begun and never ended goes after SeenAtMost).
+// A charm's gather seen (X28; the user, 2026-12-06: "Should have using a charm be more obvious"): a halo of the charm's own glow in the casting hand, the one the player sees reach out, growing from twice the stone's size to six times it over the gather (CharmCasting), with a light in the charm's colour growing beside it, a swell heard at the start and a chime at half and a higher one at full, where halo and light then beat until it is cast (from the gatherer's own eyes kept small, X29: the ball scaled so that at full it covers CharmCasting.EyesShare of her view, its light CharmCasting.EyesLight as bright, so the sea and the aim ring stay clear; seen by the others, never nearer their eyes than NearEyes); cast, it flashes and goes; cancelled, it fizzles and shrinks away. On the gatherer's copy it sits in her casting hand; on every other peer (Heard) it sits at the gatherer's hand, kept beside her eyes as she turns, so the others see the gather and the cast (one heard begun and never ended goes after SeenAtMost).
 public class CharmGlow : MonoBehaviour
 {
     public const string Swell = "Charm: swell", Chime = "Charm: chime", Fizz = "Charm: fizz";
@@ -124,7 +124,16 @@ public class CharmGlow : MonoBehaviour
     void Lit(float size, float intensity, float range)
     {
         var eyes = Camera.main;
-        if (eyes != null) size = Mathf.Min(size, Mathf.Max(stone, (Vector3.Distance(transform.position, eyes.transform.position) - NearEyes) * 2f));
+        if (eyes != null)
+        {
+            float off = Vector3.Distance(transform.position, eyes.transform.position);
+            if (Follows == null)
+            {
+                size *= Mathf.Min(1f, CharmCasting.EyesSizeMost(off, eyes.fieldOfView, eyes.aspect) / (stone * HaloMost));
+                intensity *= CharmCasting.EyesLight;
+            }
+            else size = Mathf.Min(size, Mathf.Max(stone, (off - NearEyes) * 2f));
+        }
         halo.localScale = new Vector3(size, size, size);
         glow.intensity = Mathf.Max(intensity, 0f);
         glow.range = range;
