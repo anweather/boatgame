@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The island maker's dress for the valley isle (I23, D55): the land outside the valley, never the valley itself, dressed as a made island is: the biome its place calls for by the maker's own climate (warmth by latitude, strangeness by distance from home, wetness the isle's own), that biome's nature, its looks on the beaches and the green ground outside the valley (the rock, the roads and the water keep the file's, so the ridge round the valley has no seam at the valley's edge), and in each of the user's five circles (docs/design/studies/valley-isle/) one site or sight whose need the circle's ground meets (a major site before a sight, a sight before a minor site, then the one the most of the circle suits; no kind twice), laid at the suiting spot nearest the circle's middle, its whole footprint inside the circle and clear of the valley, the sea and the water.
+// The island maker's dress for the valley isle (I23, D55): the land outside the valley, never the valley itself, dressed as a made island is: the biome its place calls for by the maker's own climate (warmth by latitude, strangeness by distance from home, wetness the isle's own), that biome's nature, its looks on the beaches and the green ground outside the valley (the rock, the roads and the water keep the file's, so the ridge round the valley has no seam at the valley's edge; the green blends from the file's into the dress over a band of Blend metres outside the valley, I30), and in each of the user's five circles (docs/design/studies/valley-isle/) one site or sight whose need the circle's ground meets (a major site before a sight, a sight before a minor site, then the one the most of the circle suits; no kind twice), laid at the suiting spot nearest the circle's middle, its whole footprint inside the circle and clear of the valley, the sea and the water.
 public sealed class ValleyPlace
 {
     public int circle;
@@ -35,7 +35,7 @@ public readonly struct ValleyCircle
 
 public sealed class ValleyIsleDress
 {
-    public const float MajorWeight = 3f, SightWeight = 2f, MinorWeight = 1f, ValleyHalf = 432f, Step = 12f, IsleWetness = 0.6f, FlatMost = 0.08f, SlopeLeast = 0.1f, SlopeMost = 0.5f, InlandLeast = 60f, ShoreMost = 40f, SummitAround = 40f, WaterNear = 12f, SightLeast = 6f, SightMost = 30f;
+    public const float MajorWeight = 3f, SightWeight = 2f, MinorWeight = 1f, ValleyHalf = 432f, Blend = 60f, Step = 12f, IsleWetness = 0.6f, FlatMost = 0.08f, SlopeLeast = 0.1f, SlopeMost = 0.5f, InlandLeast = 60f, ShoreMost = 40f, SummitAround = 40f, WaterNear = 12f, SightLeast = 6f, SightMost = 30f;
 
     public static readonly ValleyCircle[] Circles =
     {
@@ -100,7 +100,7 @@ public sealed class ValleyIsleDress
 
     public const int Seed = 1728;
 
-    public IsleFileGround Ground => ground.Dressed(outside, ValleyHalf);
+    public IsleFileGround Ground => ground.Dressed(outside, ValleyHalf, Blend);
 
     public static ValleyIsleDress Of(IsleFileGround ground) => new ValleyIsleDress(ground);
 

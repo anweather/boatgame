@@ -55,6 +55,7 @@
     <Compile Include="$(Game)Look/FrondPlan.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/PalmGroves.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/GroundLayers.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/GroundTiles.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/GrassPlan.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/GroundPalette.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/BeachPlants.cs" Link="Game/%(Filename)%(Extension)" />

@@ -42,6 +42,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/ForestKindsTests.cs" Project="landplan" />
     <BoatTest Include="$(Game)LandPlan/Tests/ForestTreeTests.cs" Project="landplan" />
     <BoatTest Include="$(Game)LandPlan/Tests/InlandPlantTests.cs" Project="integration.islands" Why="the inland plants (landplan), and how dense they stand reaching the walking pace (player's Footing)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/GroundTilesTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/IslandRocksTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/IslandSeedsTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/IslandWorldTests.cs" Project="landplan" />
@@ -246,6 +247,9 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CityPlacesTests.cs" Project="islandmaker" Why="it uses CityPlanTests" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CitySquaresTests.cs" Project="islandmaker" Why="it uses CityPlanTests" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CityCorridorsTests.cs" Project="islandmaker" Why="it uses CityPlanTests" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CitySquaresWholeTests.cs" Project="islandmaker" Why="it uses CityPlanTests" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CityRowsTests.cs" Project="islandmaker" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/TownCoreTests.cs" Project="islandmaker" Why="it uses CityPlanTests" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/StreetBedsTests.cs" Project="islandmaker" Why="it uses CityPlanTests" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CityOpenTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/PlanExportTests.cs" Project="islandmaker" />

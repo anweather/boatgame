@@ -293,7 +293,8 @@ half of drawing them: what a scene needs each moment, from their days.
 - **A day is prepared once** (`Day(day, sky, stock)`, `CrowdDay`, kept; about half a second for 1,500 people beside
   their days' own second) for the whole town in the people's order, so every machine makes the same from the seed and
   the time and a late joiner lacks nothing: each stay a **stand** (a cell of the walk grid, `cellMetres` 0.5, no two
-  people's in one over the same hours; the stays after it at the same place keep it); each walk its way from stand to
+  people's in one over the same hours; the stays after it at the same place keep it; a bench seat holds every cell whose
+  middle lies within `cellMetres` of it, `Around`, C119: on Tonos a sitter and a stand in the next cell were 0.49 m apart); each walk its way from stand to
   stand (or a door's step, `doorStepMetres` out of a door, for a stay indoors) along Folk's street points, each moved to
   the right of the way by the person's own share of the street's half width (`sideShare` ± `sideGive`), and any stretch
   that would cross a building, the wall or the water taken round it on the grid; a walk eased forward or back by up to

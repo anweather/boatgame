@@ -79,6 +79,14 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   ground's vertices as the mesh holds them (position, normal, colour and the made island's look, one interleaved
   buffer, `GroundStep.Packed`, `PackedLooks`) and its bounds, so `GroundStep.Raise` on the main thread is one copy into
   the mesh (`SetVertexBufferData`, no bounds worked out there); the mesh is the same as before, vertex for vertex.
+- **The ground's collider in tiles (I31):** a ground grid whose mesh is over the physics' fast midphase limit (Unity
+  counts it in indices, 2,097,152: the valley isle's 649 x 649 points, 839,808 triangles, tripped it, as did a large made
+  island's 949 x 949) is collided as square tiles of whole quads (`GroundTiles`, `Scripts/LandPlan/GroundTiles.cs`; cut
+  on the worker in `GroundStep.Make`), neighbours sharing their edge row of points, the drawn mesh still one; the tiles'
+  `MeshCollider`s sit on a child `Ground, solid` with no `MeshFilter` (a `MeshCollider` added beside one takes and cooks
+  its mesh first) and are all in `RaisedIsland.colliders` (`Islands.IsGround`). The valley isle: 4 tiles of 209,952
+  triangles; baking them 182 ms against 211 for the whole, making them 4 ms on the main thread. A smaller island stays
+  one collider on its ground, as before. `core/Tests.Landplan/GroundTilesTests`.
 - `Land.shader`: the ground coloured by height and slope: sand, grass, rock,
   reef. Its patterns and noise are read at the place on the island from its middle (`local`), not the world's, so
   they keep their precision far out at sea. It has a depth pass because the sea reads the camera's depth to see the
@@ -117,24 +125,30 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   island maker lays its islands clear of it (`IslandWorld.HandMade(seed)`: the home island, the wreck cay, the forest
   island and the valley isle's place, the one list the game, `NearestCity` and the core's tools hand `IslandLayout.All`).
   No island of seeds 1 to 60 is dropped or moved but in seeds 40 and 47 (an island maker's island within `Apart`).
-  Its landing is the valley's beach, by bearing for this isle only: the ray in at `ValleyLanding` (135 degrees) lands at
-  (385, -385) m from its middle, world (-8,277, 8,577), facing home. `core/Tests.Landplan/ValleyIsleTests` (five seeds:
+  Its landing is the valley's beach, by bearing for this isle only: the ray in at `ValleyLanding` (135 degrees) first meets
+  land on the spit at the inlet's mouth, (385, -385) m from its middle; the landing is the inlet's inner beach past it (I29,
+  the user's ruling of 2026-12-05), (219, -219) m, world (-8,443, 8,743), facing home. `core/Tests.Landplan/ValleyIsleTests` (five seeds:
   the same place, clear of every other island by 317 m or more with the cities' grown land, the other islands the same
   with it and without).
   **Its dress (I23):** `ValleyIsleDress.Of(ground)` (`Scripts/MadeIslands/ValleyIsleDress.cs`): the biome by the maker's
   climate at the isle's place (green downs), its nature (`IslandNature.For`), its looks on the beaches and the green
   ground outside the valley (`Dressed`; `IsleFileGround.Dressed(outside, keptHalf)`: another palette outside a kept
-  middle square, the valley's 864 m keeping the file's), and in each of the user's five circles (`ValleyIsleDress.Circles`,
+  middle square, the valley's 864 m keeping the file's, blended into the dress over `ValleyIsleDress.Blend` (60 m) outside
+  it with a smoothstep, so no straight seam of green shows at the valley's edge, I30; `tools/views/near/valley-seam-views.txt`), and in each of the user's five circles (`ValleyIsleDress.Circles`,
   `docs/design/studies/valley-isle/`) one site or sight its ground suits (`places`). `Ground` is the dressed ground to
   hand in as `IslandWorld.ValleyGround`. Nothing changes a height. The plan's picture: `dotnet run --project core/Islands
   -c Release -- valley <png> [pixels]`. `core/Tests.Landplan/ValleyIsleDressTests`.
   **In play (I24):** `ValleyIsleInPlay` (`Scripts/MadeIslands/`, before the scene loads, in every world, the island
   maker's islands on or off) reads the file from StreamingAssets, dresses it and hands it in
   (`ValleyIsleDress.HandIn(IslandWorld.Current, folder)`), logging `VALLEY ISLE handed in ... in <s> s`. Its landing in
-  play is `IslandPlan.ValleyShore(valley)`: the ray in at `ValleyLanding` marched 1 m at a time to the first land, the
-  check's shore within 3 m (`ValleyIsleTests`). The testing jump `Castaway.SkipToValley` (the Debug page's "Go to the
-  valley isle", shown only when the isle is handed in) puts the crossing's boat `ValleyOff` (300 m) off that shore,
-  heading in, with a fair wind toward the beach. The views take `valley:<east>,<north>,<up>` (metres from its middle,
+  play is `IslandPlan.ValleyShore(valley)`: the ray in at `ValleyLanding` marched 1 m at a time, the land met after its
+  last stretch of the file's open sea (`MadeLook.Sea`; a lake does not count): the inlet's inner beach, not the spit
+  (I29). The spit stands across that bearing, so a boat comes in on `IslandPlan.ValleyApproach`: the bearing nearest
+  135 whose way from the beach out to `ValleyOff` (300 m) is all at least `ValleyApproachDepth` (1.6 m) deep past the
+  last 40 m (114 degrees). The testing jump `Castaway.SkipToValley` (the Debug page's "Go to the valley isle", shown only
+  when the isle is handed in) puts the crossing's boat `ValleyOff` off that shore on that bearing, heading in, with a
+  fair wind toward the beach. The plan's picture marks the landing magenta, the boat's way in cyan and the spit an
+  orange ring. The maker's islands keep their arc's middle. The views take `valley:<east>,<north>,<up>` (metres from its middle,
   over the ground; `tools/views/near/valley-isle-views.txt`), and the bench `-bench-isles` (the valley isle and the
   forest island each 1 km off its landing, on its beach and 400 m inland). The sites the dress lays are in its plan
   only: like a made island's minor and major sites, nothing draws them in play yet.

@@ -330,6 +330,17 @@ and the sailing word follows once in brackets.
   step** (`doorStep`, chalk's 0.5 m) of the street at its door, its ground set down to the street or its floor raised to
   it, so no grass bank stands between the house and its lane.
 
+**Town core** (a city's)
+: The ground within the plan rules' `rowCore` of the market's edge, in a city whose rules name one (C118,
+  `CityRows`, `TownCore`; chalk's 80 m, the user: "in the core, houses join wall to wall along the lane ... detached only
+  on the outskirts"; before the user's "Lay blocks first", 10 m of the market's or a square's edge). It is laid in
+  **blocks** before its houses: lanes along the cross street `blockEvery` apart (chalk's 35 m: a **row**, its yards, the
+  next row's yards and its row), **cross lanes** at the blocks' ends `blockLong` apart (110 m), and no later street or
+  lane inside; a **row** is the city's houses side wall to side wall along a lane, their fronts at the building line. Its
+  **core lanes** are the city's own minor streets and lanes with a point in it, each measured as a corridor: the share
+  of its two sides a building stands at the building line of, and its widest gap against a lane's mouth. The rest of the
+  city is its **outskirts**. Not the **core** (the .NET build).
+
 **Borrowed recipe**
 : A city building type raised from another type's kit recipe of its own city (C32, `BuildingType.kit`). Ended by C36:
   every type of every theme is raised from a recipe of its own name, different in shape from its city's others
@@ -401,6 +412,12 @@ and the sailing word follows once in brackets.
   `CityArea` of kind `place`; paved in play as a small square is); and a gate's yard, inside a gate where a road leaves
   the wall. Main roads meet only at a place or the market, never forking under about 60 degrees. Not a **small square**
   (a disc where streets of any rank meet, with no use).
+
+**Harbour square** (a chalk city's, at its landing)
+: The sarsen square laid first within 60 m of the quay (C119, `CitySquares`, the user: "the landing keeps its harbour
+  square: the quay opens straight into it"): its disc holds the quay on its edge, so the quay opens into it with no
+  ground between, and a square that would overlap it is merged into it only where the merged square still holds the quay
+  clear of every building's room, else laid beside it.
 
 **Sarsen square** (where a chalk city's streets meet)
 : Where three or more arms of a city's streets meet off the market, in a city whose plan rules ask for squares (C112,

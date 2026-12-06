@@ -1,4 +1,4 @@
-// The island tool's picture of the valley isle's plan (I23): `valley [png] [pixels]` draws the isle's file from above in the island maker's dress (the biome's looks outside the valley, the file's inside, shaded by height), the valley's square, the user's five circles and the site or sight laid in each, numbered by its circle, and prints what was laid where.
+// The island tool's picture of the valley isle's plan (I23): `valley [png] [pixels]` draws the isle's file from above in the island maker's dress (the biome's looks outside the valley, the file's inside, shaded by height), the valley's square, the user's five circles and the site or sight laid in each, numbered by its circle, the landing (I29: the inlet's inner beach, magenta, the boat's way in cyan, and the first land on its bearing, the spit, an orange ring), and prints what was laid where.
 using System;
 using System.IO;
 using UnityEngine;
@@ -55,8 +55,24 @@ public static class ValleyTool
             pic.Number(Px(p.at.x) + 6, Py(p.at.y) - 6, p.circle + 1, 2);
             Console.WriteLine($"circle {p.circle + 1}: {(p.site != null ? "site" : "sight")} {p.Id}, {p.Name}, at ({p.at.x:0}, {p.at.y:0}) m, {p.radius:0} m round");
         }
+        var valley = IslandPlan.MakeValley(1, ground);
+        var way = IslandPlan.Compass(IslandPlan.ValleyLanding);
+        IslandCheck.Landable(q => valley.Height(valley.centre + q), q => MadeGround.GroundOf(ground.GroundAt(q)), way, valley.half - 6f, out var first);
+        var shore = IslandPlan.ValleyShore(valley);
+        float approach = IslandPlan.ValleyApproach(valley, shore);
+        var landing = shore - valley.centre;
+        var off = IslandPlan.Compass(approach);
+        for (float r = 0f; r <= IslandPlan.ValleyOff; r += metres * 0.5f)
+            if ((int)(r / 12f) % 2 == 0) pic.Set(Px(landing.x + off.x * r), Py(landing.y + off.y * r), 0.2f, 0.95f, 1f);
+        for (int k = 0; k < 360; k++)
+        {
+            float a = k * Mathf.PI / 180f;
+            pic.Set(Px(first.x) + Mathf.RoundToInt(Mathf.Cos(a) * 7f), Py(first.y) + Mathf.RoundToInt(Mathf.Sin(a) * 7f), 1f, 0.55f, 0.1f);
+        }
+        pic.Dot(Px(landing.x), Py(landing.y), 4, 1f, 0.1f, 0.9f);
+        Console.WriteLine($"landing: the first land on the {IslandPlan.ValleyLanding:0}-degree ray (the spit, before I29) at ({first.x:0}, {first.y:0}) m; the landing (I29) the inlet's inner beach at ({landing.x:0}, {landing.y:0}) m, a boat coming in at {approach:0} degrees from {IslandPlan.ValleyOff:0} m out");
         pic.Save(png);
-        Console.WriteLine($"{png}: {px} x {px}, {metres:0.0} m a pixel, north up; the valley's square white, the circles red, a site gold, a sight blue");
+        Console.WriteLine($"{png}: {px} x {px}, {metres:0.0} m a pixel, north up; the valley's square white, the circles red, a site gold, a sight blue; the first land on the landing's bearing an orange ring, the landing magenta, the boat's way in cyan");
         return 0;
     }
 }

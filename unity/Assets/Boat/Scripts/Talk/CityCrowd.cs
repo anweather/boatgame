@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The city's people moment by moment (K33): what a scene needs to show them, read from their days (Folk) and never stepped. For a town, a game time and an eye's place, the people within a reach (the nearest CrowdSettings.nearest), each a CrowdFigure: a place on the ground, a heading, a pace and a pose (walking, carrying their trade's thing or what they bought, standing, at work by their trade's place, sitting on a bench or at a door, a child at play on a play green or an open plot, buying or keeping at a market stall, at their home craft before their door (K35: its thing in hand); at home indoors or asleep, and then not shown). A game day is prepared once for the whole town in the people's order, so every machine makes the same from the seed and the time: each stay gets a stand of its own (a cell of a walk grid, cellMetres, no two people in one over the same hours), each walk its way from stand to stand by Folk's streets, kept to the street's side (each person their own distance from the middle), out of a door to the street, through a gate in the wall, and round a building, the wall or the water where the street's way would cross it; a walk's pace is its way's length over Folk's hours for it. The grid's free cells are the dry ground (TownGround's lattice; the streets always) off every building's footprint, the wall and its ditch, by bodyMetres and half a cell's diagonal. Who is near is found from a grid of indexMetres a bucketHours slot.
+// The city's people moment by moment (K33): what a scene needs to show them, read from their days (Folk) and never stepped. For a town, a game time and an eye's place, the people within a reach (the nearest CrowdSettings.nearest), each a CrowdFigure: a place on the ground, a heading, a pace and a pose (walking, carrying their trade's thing or what they bought, standing, at work by their trade's place, sitting on a bench or at a door, a child at play on a play green or an open plot, buying or keeping at a market stall, at their home craft before their door (K35: its thing in hand); at home indoors or asleep, and then not shown). A game day is prepared once for the whole town in the people's order, so every machine makes the same from the seed and the time: each stay gets a stand of its own (a cell of a walk grid, cellMetres, no two people in one over the same hours; a bench seat holds every cell whose middle lies within a cell's width of it, Around, so nobody is stood beside a sitter closer than that: C119, two on Tonos at 21:00 0.49 m apart), each walk its way from stand to stand by Folk's streets, kept to the street's side (each person their own distance from the middle), out of a door to the street, through a gate in the wall, and round a building, the wall or the water where the street's way would cross it; a walk's pace is its way's length over Folk's hours for it. The grid's free cells are the dry ground (TownGround's lattice; the streets always) off every building's footprint, the wall and its ditch, by bodyMetres and half a cell's diagonal. Who is near is found from a grid of indexMetres a bucketHours slot.
 public enum CrowdPose
 {
     Walking,
@@ -362,8 +362,9 @@ public sealed class CityCrowd
                 if (!Free(p)) continue;
                 int key = k * 2 + s;
                 if (seats.TryGetValue(key, out var l) && Overlaps(l, from, to)) continue;
-                if (claims.TryGetValue(Cell(p), out var taken) && Overlaps(taken, from, to)) continue;
-                AddClaim(p, from, to);
+                var round = Around(p);
+                if (round.Exists(c => claims.TryGetValue(c, out var taken) && Overlaps(taken, from, to))) continue;
+                foreach (int c in round) AddClaim(Centre(c), from, to);
                 if (l == null) seats[key] = l = new List<(float, float)>();
                 l.Add((from, to));
                 at = p;
@@ -694,6 +695,24 @@ public sealed class CityCrowd
         piece.heading = look.sqrMagnitude > 0.04f ? look.normalized : new Vector2(Mathf.Cos(a), Mathf.Sin(a));
         if (stall != null) piece.heading = piece.pose == CrowdPose.Keeping ? stall.facing : -stall.facing;
         return piece;
+    }
+
+    List<int> Around(Vector2 p)
+    {
+        var round = new List<int>();
+        int c0 = Cell(p);
+        if (c0 < 0) return round;
+        round.Add(c0);
+        int i0 = c0 % across, j0 = c0 / across;
+        for (int dj = -1; dj <= 1; dj++)
+            for (int di = -1; di <= 1; di++)
+            {
+                int i = i0 + di, j = j0 + dj;
+                if ((di == 0 && dj == 0) || i < 0 || j < 0 || i >= across || j >= up) continue;
+                int c = j * across + i;
+                if ((Centre(c) - p).magnitude < settings.cellMetres) round.Add(c);
+            }
+        return round;
     }
 
     void AddClaim(Vector2 at, float from, float to)

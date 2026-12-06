@@ -251,17 +251,42 @@ public sealed class IslandPlan
 
     public static IslandPlan Valley(int worldSeed) => IslandWorld.Current.Valley(worldSeed);
 
-    public const float ValleyShoreStep = 1f;
+    public const float ValleyShoreStep = 1f, ValleyOff = 300f, ValleyApproachNear = 40f, ValleyApproachDepth = 1.6f, ValleyApproachMost = 60f;
 
     public static Vector2 ValleyShore(IslandPlan valley)
     {
         var way = Compass(ValleyLanding);
+        var shore = valley.centre;
+        bool afloat = false;
         for (float t = valley.half - 6f; t > 0f; t -= ValleyShoreStep)
         {
             var at = valley.centre + way * t;
-            if (valley.Height(at) > 0f) return at;
+            if (valley.Height(at) > 0f)
+            {
+                if (afloat) shore = at;
+                afloat = false;
+            }
+            else if (valley.made.GroundAt(at - valley.centre) == MadeLook.Sea) afloat = true;
         }
-        return valley.centre;
+        return shore;
+    }
+
+    public static float ValleyApproach(IslandPlan valley, Vector2 shore)
+    {
+        for (float turn = 0f; turn <= ValleyApproachMost; turn += 1f)
+        {
+            if (ClearWayIn(valley, shore, ValleyLanding - turn)) return ValleyLanding - turn;
+            if (ClearWayIn(valley, shore, ValleyLanding + turn)) return ValleyLanding + turn;
+        }
+        return ValleyLanding;
+    }
+
+    static bool ClearWayIn(IslandPlan valley, Vector2 shore, float bearing)
+    {
+        var way = Compass(bearing);
+        for (float r = ValleyApproachNear; r <= ValleyOff; r += ValleyShoreStep)
+            if (valley.Height(shore + way * r) > -ValleyApproachDepth) return false;
+        return true;
     }
 
     // Where the village stands: on the shore near the gap, 40 m in from the water, on the most level
