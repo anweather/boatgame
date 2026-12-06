@@ -124,27 +124,27 @@ public static class ViewList
             switch (key)
             {
                 case "storm":
-                    {
-                        int at = value.IndexOf('@'), colon = value.IndexOf(':');
-                        if (at < 0 || colon < at) throw new System.FormatException($"{v.name}: storm=<km>@<bearing>:<size>: {value}");
-                        v.storm = true;
-                        v.stormKm = Number(value.Substring(0, at), v.name);
-                        v.stormBearing = Number(value.Substring(at + 1, colon - at - 1), v.name);
-                        v.stormSize = Number(value.Substring(colon + 1), v.name);
-                        break;
-                    }
+                {
+                    int at = value.IndexOf('@'), colon = value.IndexOf(':');
+                    if (at < 0 || colon < at) throw new System.FormatException($"{v.name}: storm=<km>@<bearing>:<size>: {value}");
+                    v.storm = true;
+                    v.stormKm = Number(value.Substring(0, at), v.name);
+                    v.stormBearing = Number(value.Substring(at + 1, colon - at - 1), v.name);
+                    v.stormSize = Number(value.Substring(colon + 1), v.name);
+                    break;
+                }
                 case "flash":
                 case "bolt":
-                    {
-                        v.flash = true;
-                        v.bolt = key == "bolt";
-                        if (value == "off") { v.flashOff = true; break; }
-                        int at = value.IndexOf('@');
-                        if (at < 0) throw new System.FormatException($"{v.name}: {key}=<km>@<bearing>|off: {value}");
-                        v.flashKm = Number(value.Substring(0, at), v.name);
-                        v.flashBearing = Number(value.Substring(at + 1), v.name);
-                        break;
-                    }
+                {
+                    v.flash = true;
+                    v.bolt = key == "bolt";
+                    if (value == "off") { v.flashOff = true; break; }
+                    int at = value.IndexOf('@');
+                    if (at < 0) throw new System.FormatException($"{v.name}: {key}=<km>@<bearing>|off: {value}");
+                    v.flashKm = Number(value.Substring(0, at), v.name);
+                    v.flashBearing = Number(value.Substring(at + 1), v.name);
+                    break;
+                }
                 case "fog": v.fog = Number(value, v.name); break;
                 case "wind": v.wind = Number(value, v.name); break;
                 case "world": v.worldKm = value == "flat" ? 0f : Number(value, v.name); break;
@@ -172,15 +172,15 @@ public static class ViewList
                 case "aboard": v.aboard = Number(value, v.name); break;
                 case "high": v.high = value != "0"; break;
                 case "cells":
-                    {
-                        var p = value.Split('@');
-                        var q = p.Length == 2 ? p[1].Split(':') : null;
-                        if (q == null || q.Length != 3 || System.Array.IndexOf(ViewSpec.CellDeeds, p[0]) < 0) throw new System.FormatException($"{v.name}: cells=none|fire|wet@<east>:<north>:<seconds>: {value}");
-                        v.cells = p[0];
-                        v.cellsAt = new Vector2(Number(q[0], v.name), Number(q[1], v.name));
-                        v.cellsSeconds = Number(q[2], v.name);
-                        break;
-                    }
+                {
+                    var p = value.Split('@');
+                    var q = p.Length == 2 ? p[1].Split(':') : null;
+                    if (q == null || q.Length != 3 || System.Array.IndexOf(ViewSpec.CellDeeds, p[0]) < 0) throw new System.FormatException($"{v.name}: cells=none|fire|wet@<east>:<north>:<seconds>: {value}");
+                    v.cells = p[0];
+                    v.cellsAt = new Vector2(Number(q[0], v.name), Number(q[1], v.name));
+                    v.cellsSeconds = Number(q[2], v.name);
+                    break;
+                }
                 default:
                     if (typeof(WeatherCells.Local).GetField(key) == null) throw new System.FormatException($"{v.name}: no such weather: {key}");
                     v.sky[key] = Number(value, v.name);

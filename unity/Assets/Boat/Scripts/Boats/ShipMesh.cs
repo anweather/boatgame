@@ -123,11 +123,11 @@ public static class ShipMesh
         {
             case ShipParts.Kind.Strake:
             case ShipParts.Kind.Wale:
-                {
-                    float bottom = HullPlan.BottomAt(ShipPlan.Lines, p.at.z), top = ShipParts.Sheer(p.at.z);
-                    int k = Mathf.Clamp(Mathf.FloorToInt((p.at.y - bottom) / Mathf.Max(top - bottom, 0.01f) * ShipParts.Strakes), 0, ShipParts.Strakes - 1);
-                    return k * 2 + side;
-                }
+            {
+                float bottom = HullPlan.BottomAt(ShipPlan.Lines, p.at.z), top = ShipParts.Sheer(p.at.z);
+                int k = Mathf.Clamp(Mathf.FloorToInt((p.at.y - bottom) / Mathf.Max(top - bottom, 0.01f) * ShipParts.Strakes), 0, ShipParts.Strakes - 1);
+                return k * 2 + side;
+            }
             case ShipParts.Kind.CastleSide:
                 return 100 + Mathf.FloorToInt((p.at.y - ShipParts.Sheer(p.at.z)) / ShipParts.CastlePlank) * 2 + side;
             case ShipParts.Kind.Board:

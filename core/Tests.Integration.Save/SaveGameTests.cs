@@ -187,8 +187,19 @@ public class SaveGameTests
     {
         var e = new SaveGame
         {
-            version = version, when = When, world = World, hourShift = 1.25f, raftThere = true, raftAt = RaftAt, raftTurn = RaftTurn,
-            sailSet = 0.5f, sheet = 60f, aboard = true, feet = Feet, standing = Standing, yaw = 33.5f,
+            version = version,
+            when = When,
+            world = World,
+            hourShift = 1.25f,
+            raftThere = true,
+            raftAt = RaftAt,
+            raftTurn = RaftTurn,
+            sailSet = 0.5f,
+            sheet = 60f,
+            aboard = true,
+            feet = Feet,
+            standing = Standing,
+            yaw = 33.5f,
             castaway = new SaveGame.Beginning { begun = true, storm = true, mast = true, logs = 4, partAt = PartAt, partTurn = PartTurn, partLaid = new[] { true, false } },
         };
         if (version >= 4) e.castaway.breeze = true;

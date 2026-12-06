@@ -165,23 +165,23 @@ public static class InlandPlants
         {
             case Kind.Bush:
             case Kind.FloweringBush:
-                {
-                    float wide = Mathf.Lerp(1f, 2.2f, a);
-                    size = new Vector3(wide, Mathf.Lerp(0.6f, 1.4f, b), wide * Mathf.Lerp(0.8f, 1.2f, c));
-                    break;
-                }
+            {
+                float wide = Mathf.Lerp(1f, 2.2f, a);
+                size = new Vector3(wide, Mathf.Lerp(0.6f, 1.4f, b), wide * Mathf.Lerp(0.8f, 1.2f, c));
+                break;
+            }
             case Kind.Screwpine:
-                {
-                    float wide = Mathf.Lerp(2.5f, 4.5f, a);
-                    size = new Vector3(wide, Mathf.Lerp(3f, 6f, b), wide * Mathf.Lerp(0.85f, 1.15f, c));
-                    break;
-                }
+            {
+                float wide = Mathf.Lerp(2.5f, 4.5f, a);
+                size = new Vector3(wide, Mathf.Lerp(3f, 6f, b), wide * Mathf.Lerp(0.85f, 1.15f, c));
+                break;
+            }
             case Kind.Fern:
-                {
-                    float wide = Mathf.Lerp(0.8f, 1.6f, a);
-                    size = new Vector3(wide, Mathf.Lerp(0.5f, 1.1f, b), wide * Mathf.Lerp(0.85f, 1.15f, c));
-                    break;
-                }
+            {
+                float wide = Mathf.Lerp(0.8f, 1.6f, a);
+                size = new Vector3(wide, Mathf.Lerp(0.5f, 1.1f, b), wide * Mathf.Lerp(0.85f, 1.15f, c));
+                break;
+            }
             default:
                 size = new Vector3(Mathf.Lerp(2.5f, 4f, a), Mathf.Lerp(1.2f, 2.5f, b), Mathf.Lerp(3f, 5f, c));
                 break;

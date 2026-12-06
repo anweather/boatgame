@@ -473,7 +473,12 @@ public static class Storms
         bool together = Together(ground, homeAt, seas, n);
         return new Times
         {
-            ground = ground, seas = seas, kept = Kept(Home(ground, homeAt, n), n) * lane.Kept(ground), over = over, period = period, together = together,
+            ground = ground,
+            seas = seas,
+            kept = Kept(Home(ground, homeAt, n), n) * lane.Kept(ground),
+            over = over,
+            period = period,
+            together = together,
             gap = Gap(over, period, n.signMinutes),
             phase = together ? 0.0 : (((i - j) % 3 + 3) % 3) / 3.0,
         };
@@ -582,8 +587,16 @@ public static class Storms
                     into.Add(new Raised
                     {
                         key = Key(seed, c, j, g),
-                        ground = ground, way = Way(seed, t.together ? TogetherKey : c, t.together ? TogetherKey : j, g, steering), home = homeAt, overheadAt = overheadAt, size = size, over = t.over,
-                        speed = Speed(size) * (1f - t.seas), guard = guard, homeShare = n.homeShare, lane = lane,
+                        ground = ground,
+                        way = Way(seed, t.together ? TogetherKey : c, t.together ? TogetherKey : j, g, steering),
+                        home = homeAt,
+                        overheadAt = overheadAt,
+                        size = size,
+                        over = t.over,
+                        speed = Speed(size) * (1f - t.seas),
+                        guard = guard,
+                        homeShare = n.homeShare,
+                        lane = lane,
                     });
                 }
             }
@@ -608,8 +621,16 @@ public static class Storms
             }
         into.sites[2 * ni + 2] = new Site
         {
-            at = Where(seed, ci, cj) + moved, ground = Where(seed, ci, cj) + moved, storm = 1f, towers = 1f, cirrus = 1f, high = 1f, mid = 1f, size = size,
-            flash = Flash(size, 1f, 1f), key = Key(seed, Column(ci, cj), cj, 0),
+            at = Where(seed, ci, cj) + moved,
+            ground = Where(seed, ci, cj) + moved,
+            storm = 1f,
+            towers = 1f,
+            cirrus = 1f,
+            high = 1f,
+            mid = 1f,
+            size = size,
+            flash = Flash(size, 1f, 1f),
+            key = Key(seed, Column(ci, cj), cj, 0),
         };
     }
 

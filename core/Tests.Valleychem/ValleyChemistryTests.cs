@@ -133,9 +133,16 @@ public class ValleyChemistryTests
     {
         var want = new Dictionary<MadeLook, (string t, bool water)>
         {
-            [MadeLook.Low] = ("grass", false), [MadeLook.Mid] = ("grass", false), [MadeLook.Field] = ("grass", false),
-            [MadeLook.High] = ("brush", false), [MadeLook.Beach] = ("sand", false), [MadeLook.Cliff] = ("stone", false),
-            [MadeLook.Road] = ("dirt", false), [MadeLook.Lake] = ("pit", true), [MadeLook.River] = ("river", true), [MadeLook.Sea] = ("pit", true),
+            [MadeLook.Low] = ("grass", false),
+            [MadeLook.Mid] = ("grass", false),
+            [MadeLook.Field] = ("grass", false),
+            [MadeLook.High] = ("brush", false),
+            [MadeLook.Beach] = ("sand", false),
+            [MadeLook.Cliff] = ("stone", false),
+            [MadeLook.Road] = ("dirt", false),
+            [MadeLook.Lake] = ("pit", true),
+            [MadeLook.River] = ("river", true),
+            [MadeLook.Sea] = ("pit", true),
         };
         var rules = ValleyChemistry.ReadRules(RulesFolder());
         foreach (MadeLook look in Enum.GetValues(typeof(MadeLook)))

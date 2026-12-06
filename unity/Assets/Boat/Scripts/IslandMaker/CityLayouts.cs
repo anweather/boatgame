@@ -1932,26 +1932,26 @@ public static class CityLayouts
         }
         if (b.water || w.afloat)
             foreach (var from in new[] { plan.centre, plan.market, plan.quay - plan.seaward * 20f })
-            for (float a = 0f; a < 360f; a += ShoreEvery)
-            {
-                var dir = IslandShape.Compass(a);
-                bool land = false;
-                for (float t = 0f; t <= plan.radius * 1.3f; t += 2f)
+                for (float a = 0f; a < 360f; a += ShoreEvery)
                 {
-                    var p = from + dir * t;
-                    bool here = w.H(p) >= 0f;
-                    if (land && !here)
+                    var dir = IslandShape.Compass(a);
+                    bool land = false;
+                    for (float t = 0f; t <= plan.radius * 1.3f; t += 2f)
                     {
-                        foreach (float inland in ShoreSteps)
+                        var p = from + dir * t;
+                        bool here = w.H(p) >= 0f;
+                        if (land && !here)
                         {
-                            var at = p - dir * (depth * 0.5f + inland);
-                            spots.Add((Score(at) + inland, at, -dir));
+                            foreach (float inland in ShoreSteps)
+                            {
+                                var at = p - dir * (depth * 0.5f + inland);
+                                spots.Add((Score(at) + inland, at, -dir));
+                            }
+                            break;
                         }
-                        break;
+                        land |= here;
                     }
-                    land |= here;
                 }
-            }
         spots.Sort((x, y) => x.score.CompareTo(y.score));
         var seen = new HashSet<(int, int, int)>();
         spots = spots.FindAll(x => seen.Add((Mathf.RoundToInt(x.at.x / SpotApart), Mathf.RoundToInt(x.at.y / SpotApart), Mathf.RoundToInt(Mathf.Atan2(x.front.y, x.front.x) * 4f))));

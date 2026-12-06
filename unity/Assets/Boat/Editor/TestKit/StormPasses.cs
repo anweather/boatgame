@@ -105,7 +105,10 @@ public static class StormPasses
                     foreach (var place in places)
                         rows.Add(new Row
                         {
-                            seed = seed, switches = SwitchesSaid(homeOff, seasOff), place = place.name, at = place.at,
+                            seed = seed,
+                            switches = SwitchesSaid(homeOff, seasOff),
+                            place = place.name,
+                            at = place.at,
                             passes = Passes(seed, place.at, 0.0, span, p),
                             overhead = overhead ? WeatherAhead.Storms(seed, place.at, 0.0, span, p).Count : -1,
                         });

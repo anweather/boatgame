@@ -137,10 +137,17 @@ public sealed class IslandPlan
         {
             var p = new IslandPlan
             {
-                kind = IslandKind.High, seed = worldSeed, centre = World.HomeCentre,
-                radius = 118f, rough = 0.3f, hills = 3, peak = 27f, ridge = Seeded.Unit(worldSeed, 0, 0, 40) * Mathf.PI,
+                kind = IslandKind.High,
+                seed = worldSeed,
+                centre = World.HomeCentre,
+                radius = 118f,
+                rough = 0.3f,
+                hills = 3,
+                peak = 27f,
+                ridge = Seeded.Unit(worldSeed, 0, 0, 40) * Mathf.PI,
                 // (The gap is on the north-east: the way the wreck island lies, and the village's dock faces.)
-                reefAt = 190f, gapBearing = 131f,
+                reefAt = 190f,
+                gapBearing = 131f,
             };
             p.Finish();
             p.Settle();
@@ -177,8 +184,16 @@ public sealed class IslandPlan
             var from = new Vector2(Mathf.Sin(WreckBearing * Mathf.Deg2Rad), Mathf.Cos(WreckBearing * Mathf.Deg2Rad));
             var p = new IslandPlan
             {
-                kind = IslandKind.Cay, seed = worldSeed * 31 + 17, centre = to + from * (WreckAway + 46f),
-                radius = 46f, rough = 0.2f, hills = 0, reefAt = 0f, lagoon = 2.4f, palms = 0.5f, rocks = 3,
+                kind = IslandKind.Cay,
+                seed = worldSeed * 31 + 17,
+                centre = to + from * (WreckAway + 46f),
+                radius = 46f,
+                rough = 0.2f,
+                hills = 0,
+                reefAt = 0f,
+                lagoon = 2.4f,
+                palms = 0.5f,
+                rocks = 3,
             };
             p.Finish();
             // The beach that faces the village: out from the middle to water half a metre deep (the raft's
@@ -216,10 +231,24 @@ public sealed class IslandPlan
             float turn = Mathf.Atan2(along.y, along.x);
             var p = new IslandPlan
             {
-                kind = IslandKind.Tall, seed = worldSeed * 53 + 29, centre = ForestCentreFrom(home),
-                radius = TallLand.Wide * 0.5f, stretch = TallLand.Long / TallLand.Wide, turn = turn, rough = 0.06f,
-                hills = 1, peak = TallLand.Peak, ridge = turn, reefAt = 0f, lagoon = 4f, deep = TallLand.Deep,
-                breaks = 0, beachMin = 0f, beachMax = TallLand.BeachRun, palms = 0f, rocks = 0,
+                kind = IslandKind.Tall,
+                seed = worldSeed * 53 + 29,
+                centre = ForestCentreFrom(home),
+                radius = TallLand.Wide * 0.5f,
+                stretch = TallLand.Long / TallLand.Wide,
+                turn = turn,
+                rough = 0.06f,
+                hills = 1,
+                peak = TallLand.Peak,
+                ridge = turn,
+                reefAt = 0f,
+                lagoon = 4f,
+                deep = TallLand.Deep,
+                breaks = 0,
+                beachMin = 0f,
+                beachMax = TallLand.BeachRun,
+                palms = 0f,
+                rocks = 0,
             };
             p.Finish();
             p.half = ForestHalf;
@@ -238,8 +267,16 @@ public sealed class IslandPlan
     {
         var p = new IslandPlan
         {
-            kind = IslandKind.High, seed = worldSeed * 59 + 31, centre = ValleyCentre,
-            radius = ValleyHalf * 0.9f, hills = 1, peak = ground.Peak, reefAt = 0f, breaks = 0, palms = 0f, rocks = 0,
+            kind = IslandKind.High,
+            seed = worldSeed * 59 + 31,
+            centre = ValleyCentre,
+            radius = ValleyHalf * 0.9f,
+            hills = 1,
+            peak = ground.Peak,
+            reefAt = 0f,
+            breaks = 0,
+            palms = 0f,
+            rocks = 0,
             made = ground,
         };
         p.Finish();
@@ -346,7 +383,9 @@ public sealed class IslandPlan
         {
             seed = (int)(U(1) * 1e9f),
             centre = new Vector2((i + 0.5f) * Square + (U(2) - 0.5f) * 2f * Wander - Square * 0.5f, (j + 0.5f) * Square + (U(3) - 0.5f) * 2f * Wander - Square * 0.5f),
-            turn = U(4) * Mathf.PI, ridge = U(5) * Mathf.PI, gapBearing = U(6) * 360f,
+            turn = U(4) * Mathf.PI,
+            ridge = U(5) * Mathf.PI,
+            gapBearing = U(6) * 360f,
         };
         float kind = U(7), size = U(8);
         if (kind < 0.4f)

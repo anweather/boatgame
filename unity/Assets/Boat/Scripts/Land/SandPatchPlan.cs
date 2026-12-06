@@ -124,7 +124,11 @@ public static class SandPatchPlan
 
     public static Stamp Furrow(Vector3 keel, Vector3 forward, float beam) => new()
     {
-        kind = Kind.Furrow, at = new Vector2(keel.x, keel.z), way = new Vector2(forward.x, forward.z).normalized, radius = Mathf.Max(beam * 0.25f, 0.12f), amount = keel.y,
+        kind = Kind.Furrow,
+        at = new Vector2(keel.x, keel.z),
+        way = new Vector2(forward.x, forward.z).normalized,
+        radius = Mathf.Max(beam * 0.25f, 0.12f),
+        amount = keel.y,
     };
 
     public static float Reach(in Stamp s) => s.kind switch

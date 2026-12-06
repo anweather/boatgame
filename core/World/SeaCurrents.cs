@@ -36,7 +36,12 @@ public sealed class SeaCurrents
                 if (Vector2.Dot(Stream(middle), across) < 0f) across = -across;
                 channels.Add(new Channel
                 {
-                    a = a.centre, b = b.centre, ra = ra, rb = rb, gap = gap, way = across,
+                    a = a.centre,
+                    b = b.centre,
+                    ra = ra,
+                    rb = rb,
+                    gap = gap,
+                    way = across,
                     half = Mathf.Min(ra, rb) * 0.8f + gap * 0.5f,
                     speed = ChannelSpeed * Mathf.Clamp(ChannelNarrow / gap, 0.6f, 1.6f),
                 });

@@ -98,7 +98,12 @@ public class WeatherHereTests
 
             public WeatherHere.FirstBreeze FirstBreezeNow => new WeatherHere.FirstBreeze
             {
-                toward = breezeToward, strength = breezeStrength, until = breezeUntil, gustStrikes = gustStrikes, gustStrength = gustStrength, gustLeaves = gustLeaves,
+                toward = breezeToward,
+                strength = breezeStrength,
+                until = breezeUntil,
+                gustStrikes = gustStrikes,
+                gustStrength = gustStrength,
+                gustLeaves = gustLeaves,
             };
         }
 

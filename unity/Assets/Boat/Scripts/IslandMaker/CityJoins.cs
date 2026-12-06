@@ -270,36 +270,36 @@ public static class CityJoins
             foreach (var (at, radius, why) in stuck) Lay(at, radius, Joint, why);
         for (int pass = 0; pass < SweepPasses && said.joints + Grown != before; pass++)
         {
-        before = said.joints + Grown;
-        var surface = new CityStreetSurface(plan);
-        foreach (var m in surface.meetings)
-        {
-            bool sliver = m.degrees < CityStreetSurface.SquareLeast && !m.squared && !m.ends;
-            bool crossing = !m.end && !m.squared;
-            if (!sliver && !crossing) continue;
-            Lay(m.at, CityStreetSurface.HalfOf(m.street) + CityStreetSurface.HalfOf(m.other) + JointPad, m.street.rank == RoadRank.Lane && m.other.rank == RoadRank.Lane ? LaneJoint : Joint, $"{Named(m.street)} {(m.end ? "ends on" : "crosses")} {Named(m.other)} at {m.degrees:0} degrees");
-        }
-        foreach (var g in surface.gaps) Lay(g.at, CityStreetSurface.HalfOf(g.street) + g.metres + JointPad, g.street.rank == RoadRank.Lane ? LaneJoint : Joint, $"{Named(g.street)} ends {g.metres:0.0} m short");
-        var cells = surface.OverlapCells();
-        var used = new bool[cells.Count];
-        for (int i = 0; i < cells.Count; i++)
-        {
-            if (used[i]) continue;
-            var group = new List<Vector2> { cells[i] };
-            used[i] = true;
-            for (int g = 0; g < group.Count; g++)
-                for (int j = 0; j < cells.Count; j++)
-                    if (!used[j] && (cells[j] - group[g]).sqrMagnitude <= CityStreetSurface.Cell * CityStreetSurface.Cell * 2.1f) { used[j] = true; group.Add(cells[j]); }
-            foreach (var ball in Balls(group, JointMost - JointPad))
+            before = said.joints + Grown;
+            var surface = new CityStreetSurface(plan);
+            foreach (var m in surface.meetings)
             {
-                var mid = Vector2.zero;
-                foreach (var c in ball) mid += c;
-                mid /= ball.Count;
-                float r = 0f;
-                foreach (var c in ball) r = Mathf.Max(r, (c - mid).magnitude);
-                Lay(mid, r + JointPad, Joint, $"{ball.Count * CityStreetSurface.Cell * CityStreetSurface.Cell:0.0} m2 of two streets on one another");
+                bool sliver = m.degrees < CityStreetSurface.SquareLeast && !m.squared && !m.ends;
+                bool crossing = !m.end && !m.squared;
+                if (!sliver && !crossing) continue;
+                Lay(m.at, CityStreetSurface.HalfOf(m.street) + CityStreetSurface.HalfOf(m.other) + JointPad, m.street.rank == RoadRank.Lane && m.other.rank == RoadRank.Lane ? LaneJoint : Joint, $"{Named(m.street)} {(m.end ? "ends on" : "crosses")} {Named(m.other)} at {m.degrees:0} degrees");
             }
-        }
+            foreach (var g in surface.gaps) Lay(g.at, CityStreetSurface.HalfOf(g.street) + g.metres + JointPad, g.street.rank == RoadRank.Lane ? LaneJoint : Joint, $"{Named(g.street)} ends {g.metres:0.0} m short");
+            var cells = surface.OverlapCells();
+            var used = new bool[cells.Count];
+            for (int i = 0; i < cells.Count; i++)
+            {
+                if (used[i]) continue;
+                var group = new List<Vector2> { cells[i] };
+                used[i] = true;
+                for (int g = 0; g < group.Count; g++)
+                    for (int j = 0; j < cells.Count; j++)
+                        if (!used[j] && (cells[j] - group[g]).sqrMagnitude <= CityStreetSurface.Cell * CityStreetSurface.Cell * 2.1f) { used[j] = true; group.Add(cells[j]); }
+                foreach (var ball in Balls(group, JointMost - JointPad))
+                {
+                    var mid = Vector2.zero;
+                    foreach (var c in ball) mid += c;
+                    mid /= ball.Count;
+                    float r = 0f;
+                    foreach (var c in ball) r = Mathf.Max(r, (c - mid).magnitude);
+                    Lay(mid, r + JointPad, Joint, $"{ball.Count * CityStreetSurface.Cell * CityStreetSurface.Cell:0.0} m2 of two streets on one another");
+                }
+            }
         }
     }
 

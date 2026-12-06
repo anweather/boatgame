@@ -215,8 +215,17 @@ public class PlayedCrewTests
         int n = r.crewDaily.Count;
         var row = new Row
         {
-            who = who, seed = seed, hours = c.played / Hour, worldHours = c.now / Hour, t = c.tally.Copy(), held = c.HeldCoins, goods = c.HeldGoodsWorth, world = r.world,
-            chests = new int[Places.Length], hands = c.hands.hands.Count, harmWaiting = c.harm.Count,
+            who = who,
+            seed = seed,
+            hours = c.played / Hour,
+            worldHours = c.now / Hour,
+            t = c.tally.Copy(),
+            held = c.HeldCoins,
+            goods = c.HeldGoodsWorth,
+            world = r.world,
+            chests = new int[Places.Length],
+            hands = c.hands.hands.Count,
+            harmWaiting = c.harm.Count,
             shareEnd = n == 0 ? 0 : (int)(r.crewDaily[n - 1] * 100 / r.world),
             climb = n == 0 ? 0 : (int)((r.crewDaily[n - 1] - r.crewDaily[System.Math.Max(0, n - 31)]) * 100 / r.world),
             idle = r.e.At(Home).works.Idle,

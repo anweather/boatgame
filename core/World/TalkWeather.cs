@@ -21,8 +21,16 @@ public static partial class TalkTowns
         var pace = PaceSettings.Default;
         return WeatherHereNow.Of(new WeatherHereNow.Asked
         {
-            seed = seed, at = at, world = world, weather = pace.Weather(world), hour = hour, latitude = Sky.DefaultLatitude, drift = 1f, pace = pace,
-            skyLight = new WeatherHereNow.SkyLight { horizon = new Vector3(0.6f, 0.7f, 0.8f), adapt = 1f }, sunThroughCloud = 1f,
+            seed = seed,
+            at = at,
+            world = world,
+            weather = pace.Weather(world),
+            hour = hour,
+            latitude = Sky.DefaultLatitude,
+            drift = 1f,
+            pace = pace,
+            skyLight = new WeatherHereNow.SkyLight { horizon = new Vector3(0.6f, 0.7f, 0.8f), adapt = 1f },
+            sunThroughCloud = 1f,
             firstBreeze = new WeatherHere.FirstBreeze { until = double.NegativeInfinity, gustStrikes = double.NaN },
         });
     }

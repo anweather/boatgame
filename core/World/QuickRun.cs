@@ -351,14 +351,30 @@ public static partial class QuickRun
     public static BoatDesign ShipOf247 => new()
     {
         name = "Ship (B247)",
-        length = 20f, beam = 5.5f, depth = 1.25f,
-        sectionSquareness = 2.6f, endSharpness = 1.5f, sheer = 0.2f, keelDepth = 1.3f, keelLength = 0.8f,
-        mass = 14000f, centreOfMassHeight = 0.05f,
+        length = 20f,
+        beam = 5.5f,
+        depth = 1.25f,
+        sectionSquareness = 2.6f,
+        endSharpness = 1.5f,
+        sheer = 0.2f,
+        keelDepth = 1.3f,
+        keelLength = 0.8f,
+        mass = 14000f,
+        centreOfMassHeight = 0.05f,
         slips = 0.1f,
-        rowers = 4, pushPerRower = 160f, strokeSpeed = 3.6f, strokePeriod = 2.2f,
+        rowers = 4,
+        pushPerRower = 160f,
+        strokeSpeed = 3.6f,
+        strokePeriod = 2.2f,
         rudderArea = 1.6f,
-        sailArea = 300f, sailHeight = 6f, mastForward = 0.5f, squareSail = true,
-        masts = 3, mastSpread = 6f, planingDrag = 0.008f, deckBelow = 0.45f,
+        sailArea = 300f,
+        sailHeight = 6f,
+        mastForward = 0.5f,
+        squareSail = true,
+        masts = 3,
+        mastSpread = 6f,
+        planingDrag = 0.008f,
+        deckBelow = 0.45f,
     };
 
     public const float ShipMeasured = 300f, PlanSettle = 600f, PlanMeasured = 900f;
@@ -460,11 +476,14 @@ public static partial class QuickRun
         float time = (steps - settled) * Dt;
         var r = new ShipWay
         {
-            design = d.name, course = name, off = off,
+            design = d.name,
+            course = name,
+            off = off,
             knots = moved.magnitude / time * 1.94384f,
             heel = (float)(heel / n),
             leeway = Mathf.Abs(Vector3.SignedAngle(heading, moved, Vector3.up)),
-            water = water, strain = strain,
+            water = water,
+            strain = strain,
         };
         r.line = string.Format(Inv, "{10} {0} {1} ({2:0} degrees off a wind level {3:0.0}, {4:0} m/s){11}: {5:0.0} knots, heeled {6:0.0} deg, leeway {7:0} deg, at most {8:P0} water, the mast's strain {9:P0}",
             d.name, name, off, wind, w.WindSpeed, r.knots, r.heel, r.leeway, r.water, r.strain, held ? "B270" : "B260", held ? string.Format(Inv, ", the wheel held at {0:+0.0;-0.0;0.0} degrees for the last {1}", helm / helmed, measured == 300f ? "5 minutes" : string.Format(Inv, "{0:0} s", measured)) : "");
@@ -1124,11 +1143,15 @@ public static partial class QuickRun
         ship.step.SetAll(1f);
         Pull(rowers, 1f, 1f);
         var sails = ship.step.Sails;
-        var r = new Rowed { players = players, knots = RowAlong(ship, want, RowSettle * 1.25f, ShipMeasured, () =>
+        var r = new Rowed
+        {
+            players = players,
+            knots = RowAlong(ship, want, RowSettle * 1.25f, ShipMeasured, () =>
         {
             foreach (var sail in sails) sail.sheet = Mathf.MoveTowards(sail.sheet, sail.BestSheet(), 40f * Dt);
             ship.bailing = ship.step.Bilge.Fill > 0.01f ? 2 : 0;
-        }) };
+        })
+        };
         r.line = string.Format(Inv, "B273 {0} {1:0} degrees off a wind level {2:0.0}, every sail set and {3} rowing: {4:0.0} knots made good along her heading",
             d.name, off, wind, AtTheOars(players), r.knots);
         return r;

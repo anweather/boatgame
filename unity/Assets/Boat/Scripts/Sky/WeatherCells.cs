@@ -212,8 +212,12 @@ public static class WeatherCells
                 * Mathf.Lerp(0.65f, 1f, Seeded.Cell(seed, slot, g, 6)) * kept;
             AddLow(seed, into, new Low
             {
-                at = at + image, depth = depth, wobbleWarm = Seeded.Cell(seed, slot, g, 9) * 100f, wobbleCold = Seeded.Cell(seed, slot, g, 10) * 100f,
-                bendWarm = Mathf.Lerp(2000f, 9000f, Seeded.Cell(seed, slot, g, 7)), bendCold = Mathf.Lerp(2000f, 9000f, Seeded.Cell(seed, slot, g, 8)),
+                at = at + image,
+                depth = depth,
+                wobbleWarm = Seeded.Cell(seed, slot, g, 9) * 100f,
+                wobbleCold = Seeded.Cell(seed, slot, g, 10) * 100f,
+                bendWarm = Mathf.Lerp(2000f, 9000f, Seeded.Cell(seed, slot, g, 7)),
+                bendCold = Mathf.Lerp(2000f, 9000f, Seeded.Cell(seed, slot, g, 8)),
             }, time, slot, g, quiet);
         }
         float hp = LowLife * Mathf.Lerp(1.2f, 1.6f, Seeded.Cell(seed, slot, 0, 20));

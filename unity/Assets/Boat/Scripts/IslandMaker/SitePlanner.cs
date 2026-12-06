@@ -283,7 +283,9 @@ public static class SitePlanner
         float U(int k) => Seeded.Plan(shape.recipe.seed, 700 + salt * 13 + k);
         var site = new IslandSite
         {
-            type = type, at = p, height = d.heights[best],
+            type = type,
+            at = p,
+            height = d.heights[best],
             rooms = type.rooms.x + (int)(U(1) * (type.rooms.y - type.rooms.x + 1)),
             levels = type.levels.x + (int)(U(2) * (type.levels.y - type.levels.x + 1)),
         };

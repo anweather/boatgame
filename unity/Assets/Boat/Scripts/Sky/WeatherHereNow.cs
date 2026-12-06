@@ -101,7 +101,15 @@ public struct WeatherHereNow
         var pace = a.pace;
         var n = new WeatherHereNow
         {
-            at = a.at, world = a.world, weather = a.weather, hour = a.hour, hourByHand = a.hourByHand, seed = a.seed, forced = a.force != null, drivesSea = a.drivesSea, systems = s,
+            at = a.at,
+            world = a.world,
+            weather = a.weather,
+            hour = a.hour,
+            hourByHand = a.hourByHand,
+            seed = a.seed,
+            forced = a.force != null,
+            drivesSea = a.drivesSea,
+            systems = s,
             firstBreeze = a.firstBreeze,
         };
         var toward = WeatherCells.Steering(a.seed) * 8f;

@@ -150,12 +150,12 @@ public static class BeachPlants
                 turn = down + (d - 0.5f) * 70f;
                 break;
             case Kind.SeaGrass:
-                {
-                    float wide = Mathf.Lerp(0.35f, 0.9f, a);
-                    size = new Vector3(wide, Mathf.Lerp(0.3f, 0.7f, b), wide * Mathf.Lerp(0.8f, 1.2f, c));
-                    turn = d * 360f;
-                    break;
-                }
+            {
+                float wide = Mathf.Lerp(0.35f, 0.9f, a);
+                size = new Vector3(wide, Mathf.Lerp(0.3f, 0.7f, b), wide * Mathf.Lerp(0.8f, 1.2f, c));
+                turn = d * 360f;
+                break;
+            }
             case Kind.Driftwood:
                 size = new Vector3(Mathf.Lerp(0.1f, 0.3f, a), Mathf.Lerp(0.1f, 0.3f, a), Mathf.Lerp(0.8f, 3f, b * b));
                 turn = down + 90f + (c - 0.5f) * 50f;
@@ -165,12 +165,12 @@ public static class BeachPlants
                 turn = down + 90f + (c - 0.5f) * 30f;
                 break;
             default:
-                {
-                    float wide = Mathf.Lerp(0.3f, 0.8f, a);
-                    size = new Vector3(wide, 0.03f, wide * Mathf.Lerp(0.7f, 1.3f, b));
-                    turn = down + 90f + (c - 0.5f) * 60f;
-                    break;
-                }
+            {
+                float wide = Mathf.Lerp(0.3f, 0.8f, a);
+                size = new Vector3(wide, 0.03f, wide * Mathf.Lerp(0.7f, 1.3f, b));
+                turn = down + 90f + (c - 0.5f) * 60f;
+                break;
+            }
         }
         turn = Mathf.Repeat(turn, 360f);
         return new Piece { kind = kind, at = new Vector3(local.x, h, local.y), size = size, turn = turn, shape = Mathf.Min((int)(U(plan, index, 8) * 4f), 3) };
