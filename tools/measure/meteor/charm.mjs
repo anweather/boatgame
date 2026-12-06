@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// A charm in the hand (X28), checked in the open Editor's Play mode at the home charm shelf: a meteor charm taken off the shelf stays in the palm once the hand opens; closing the other hand gathers at it (the glow, the light, the ring widening) and letting go once full casts it, once; letting go half way cancels it, no cast; a tap of its own hand drops it on the ground; held and let go it is thrown, farther the longer the hold (three holds at the same look); then each of the four charms (meteor, big wave, lightning, iceberg) gathers and casts the same way. Every hold and release is stepped in the game by its clock (an onBeforeRender hook), so a slow picture moves none of them, and the clock stands still for each picture. With --pictures <folder>: the gather at its start, half way and full (over the shoulder, close by the hand, and the full one from the eyes with the hand's icon), the cancel, the drop, the throw in flight and where it came down, at --size, and a contact sheet.
+// A charm in the hand (X28, X29), checked in the open Editor's Play mode at the home charm shelf: a meteor charm taken off the shelf stays in the palm once the hand opens; closing the other hand gathers at it (the glow, the light, the ring widening; from the eyes the full glow covers under 8% of the view, X29, measured by the pixels its ball changes) and letting go once full casts it, once; letting go half way cancels it, no cast; a tap of its own hand drops it on the ground; held and let go it is thrown, farther the longer the hold (three holds at the same look); then each of the four charms (meteor, big wave, lightning, iceberg) gathers and casts the same way. Every hold and release is stepped in the game by its clock (an onBeforeRender hook), so a slow picture moves none of them, and the clock stands still for each picture. With --pictures <folder>: the gather at its start, half way and full (over the shoulder, close by the hand and from the eyes, and at full the game view by ScreenCapture, which holds the hand's icon drawn over it), the cancel, the drop, the throw in flight and where it came down, at --size, and a contact sheet.
 import { existsSync, mkdirSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
@@ -43,6 +43,11 @@ UnityEngine.Application.onBeforeRender += hook; return 1;`);
   return ev('return (string)System.AppDomain.CurrentDomain.GetData("x28.done");');
 }
 const go = () => ev('UnityEngine.Time.timeScale = 1f; return 1;');
+
+const glowShareOfView = `var c = CharmHands.Held(1) as SpellCharm; var halo = c.Glow.transform.GetChild(0).gameObject; var g = new UnityEngine.GameObject("Glow share"); var cam = g.AddComponent<UnityEngine.Camera>(); cam.CopyFrom(UnityEngine.Camera.main); var rt = new UnityEngine.RenderTexture(${width}, ${height}, 24); cam.targetTexture = rt; var tex = new UnityEngine.Texture2D(${width}, ${height}, UnityEngine.TextureFormat.RGB24, false);
+UnityEngine.Color32[] Take() { cam.Render(); UnityEngine.RenderTexture.active = rt; tex.ReadPixels(new UnityEngine.Rect(0, 0, ${width}, ${height}), 0, 0); tex.Apply(); UnityEngine.RenderTexture.active = null; return tex.GetPixels32(); }
+var lit = Take(); halo.SetActive(false); var bare = Take(); halo.SetActive(true); int n = 0; for (int i = 0; i < lit.Length; i++) { int d = System.Math.Max(System.Math.Abs(lit[i].r - bare[i].r), System.Math.Max(System.Math.Abs(lit[i].g - bare[i].g), System.Math.Abs(lit[i].b - bare[i].b))); if (d > 20) n++; }
+cam.targetTexture = null; UnityEngine.Object.Destroy(rt); UnityEngine.Object.Destroy(tex); UnityEngine.Object.Destroy(g); return F((double)n / lit.Length);`;
 
 const shots = [];
 const places = {
@@ -135,6 +140,7 @@ try {
     const said = await frames(`var c = CharmHands.Held(1) as SpellCharm; ${begin}`, `if (c != null && ${until}) { UnityEngine.Time.timeScale = 0f; done = c.Stage + " " + F(c.Gathered) + " " + F(c.Glow.transform.GetChild(0).localScale.x) + " " + F(c.GetComponentInChildren<UnityEngine.Light>().intensity) + " " + c.Casts; }`);
     await shot(`${name}-shoulder`, 'shoulder', `${label}, over the shoulder`);
     await shot(`${name}-close`, 'close', `${label}, by the hand`);
+    await shot(`${name}-eyes`, null, `${label}, from the eyes`);
     return said.split(' ');
   };
   const g0 = await stage('1-gather-start', 'c.Gathered >= 0.02f', 'the gather at its start', 's.TestHands(true, false);');
@@ -143,7 +149,8 @@ try {
   await go();
   const gFull = await stage('3-gather-full', 'c.Gathered >= CharmCasting.GatherSeconds + 0.15f', 'the gather full');
   const iconsBefore = Number(await ev('return SpellCharm.IconsDrawn.ToString();'));
-  await shot('3-gather-full-eyes', null, 'the gather full, from the eyes');
+  const glowShare = Number(await ev(glowShareOfView));
+  check(glowShare > 0 && glowShare < 0.08, `from the eyes the full gather's glow covers ${(glowShare * 100).toFixed(1)}% of the view (under 8%)`);
   await screen('3-gather-full-screen', 'the gather full, the game view with the hand icon');
   await wait(500);
   const icons = Number(await ev('return SpellCharm.IconsDrawn.ToString();')) - iconsBefore;

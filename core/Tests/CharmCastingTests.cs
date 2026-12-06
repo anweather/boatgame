@@ -1,4 +1,4 @@
-// How a held charm is used (X28, CharmCasting): the gather's three stages and its cast only when full, a tap a drop and a longer hold a throw that flies farther the longer the hold up to its most, and each charm's icon its symbol's paints.
+// How a held charm is used (X28, CharmCasting): the gather's three stages and its cast only when full, a tap a drop and a longer hold a throw that flies farther the longer the hold up to its most, the gather's glow kept small from the caster's own eyes (X29), and each charm's icon its symbol's paints.
 using NUnit.Framework;
 using UnityEngine;
 
@@ -16,6 +16,21 @@ public class CharmCastingTests
         Assert.That(CharmCasting.Casts(CharmCasting.GatherSeconds), Is.True);
         Assert.That(CharmCasting.Share(CharmCasting.GatherSeconds * 0.5f), Is.EqualTo(0.5f).Within(1e-6f));
         Assert.That(CharmCasting.Share(5f), Is.EqualTo(1f));
+    }
+
+    [Test]
+    public void FromTheEyesTheFullGlowKeepsToItsShareOfTheView()
+    {
+        float most = CharmShelfPlan.StoneSize * 6f;
+        foreach (var d in new[] { 0.3f, 0.5f, 0.8f })
+        {
+            float eyes = CharmCasting.EyesSizeMost(d, 60f, 16f / 9f);
+            Assert.That(CharmCasting.ShareOfView(eyes, d, 60f, 16f / 9f), Is.EqualTo(CharmCasting.EyesShare).Within(1e-5f), $"{d} m off");
+            Assert.That(eyes, Is.LessThan(most), $"{d} m off the eyes the six-fold glow is cut down");
+            Assert.That(CharmCasting.ShareOfView(most, d, 60f, 16f / 9f), Is.GreaterThan(0.08f), $"{d} m off the uncut glow fills more than 8% of the view");
+        }
+        Assert.That(CharmCasting.EyesSizeMost(1f, 60f, 16f / 9f), Is.GreaterThan(CharmCasting.EyesSizeMost(0.5f, 60f, 16f / 9f)));
+        Assert.That(CharmCasting.EyesShare, Is.LessThan(0.08f));
     }
 
     [Test]
