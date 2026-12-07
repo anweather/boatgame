@@ -205,9 +205,11 @@ public class ViewTaker : MonoBehaviour
             bool apart = v.apart && thing != null;
             if (apart || v.noSea) GameClock.Hold(true);
             if (apart || v.noSea) CloudFeature.Still = true;
+            if (v.waves && theSea.InScene != null) theSea.InScene.SettleWaves();
             yield return null;
             yield return Shot(v, name);
             Record(v, name, apart);
+            if (v.waves) WriteWaves(Path.Combine(folder, name + "-waves.txt"));
             if (v.noSea && theSea.Here)
             {
                 Seen(theSea.InScene.gameObject, false);
@@ -300,7 +302,7 @@ public class ViewTaker : MonoBehaviour
             if (drifts) w.eye = frame < arriving ? IslandSurvey.Arriving(w.survey, frame / (float)arriving, sea, v.fov) : IslandSurvey.Eye(w.survey, v.FilmFrames > 1 ? (frame - arriving) / (v.FilmFrames - 1f) : 0f, sea, v.fov);
             yield return null;
             if (!drifts) w.eye = start + v.FlownIn(frame, yaw);
-            if (drifts || (!v.swimmer && (!v.flown || v.fly != null || v.turn != null || v.slide != null))) Put(v, w, yaw + v.TurnedBy(frame), 0);
+            if (drifts || (!v.swimmer && (!v.flown || v.Moves))) Put(v, w, yaw + v.TurnedBy(frame), 0);
             DrawOffScreen();
             yield return new WaitForEndOfFrame();
             Save(Path.Combine(dir, v.FilmFrame(frame)), !v.lossless);
@@ -311,6 +313,21 @@ public class ViewTaker : MonoBehaviour
         GameClock.StepEachFrame(0f);
         GameClock.AskSource(TheViews, GameClock.Rank.Measurer, () => Clock);
         Say(string.Format(Inv, "{0}: a film of {1} frames at {2:0} a second of the game's time in {3}", v.name, frame, ViewSpec.FilmRate, v.FilmFolder));
+    }
+
+    void WriteWaves(string path)
+    {
+        var sea = theSea.InScene;
+        if (sea == null) return;
+        var waves = sea.Waves;
+        var text = new StringBuilder("toward_deg length_m height_m tag\n");
+        var drawn = waves.waves;
+        for (int i = 0; i < waves.drawn; i++)
+        {
+            var wave = drawn[i];
+            text.AppendLine(string.Format(Inv, "{0:0.0} {1:0.00} {2:0.0000} {3:0}", (Mathf.Atan2(wave.dir.x, wave.dir.y) * Mathf.Rad2Deg + 360f) % 360f, 2f * Mathf.PI / wave.k, wave.a, wave.tag));
+        }
+        File.WriteAllText(path, text.ToString());
     }
 
     void Record(ViewSpec v, string name, bool apart)

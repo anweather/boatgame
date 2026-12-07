@@ -1,0 +1,7 @@
+# F23: rising from the deck to 500 m over the open sea and down again in 40 s, looking 20 degrees down, at noon, at
+# sunset and at midnight (the camera set there, so its pitch holds from the deck): the far sea's waves handed from the mesh to the pattern with no line, for the user.
+# node tools/views/views.mjs tools/views/far/f23-film-views.txt <folder>
+# name  hour  place  yaw  pitch  fov  weather  with  near
+rise-noon       12      sea:2000,2   out   -20   60  film=40,rise=498   -   -
+rise-sunset     17.9    sea:2000,2   out   -20   60  film=40,rise=498   -   -
+rise-midnight   0       sea:2000,2   out   -20   60  film=40,rise=498   -   -

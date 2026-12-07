@@ -225,6 +225,36 @@ copies before: `EarthBent`, the far island's clip and the sky's deck), no other 
 drop is written only in the world's shapes. The sea's drawn edge against the horizon: `tools/views/far/sea-edge-views.txt` (the sea
 alone on magenta, `layer=sea`, at four radii and five heights) and `python tools/views/sea_edge.py <take>`.
 
+## The far sea keeps its waves from height (F23)
+
+From 60 m up and higher the mesh under the eye is too coarse to carry the wind sea (its rows thin with the distance in
+three dimensions, and each wave shorter than two rows fades out of it), so the sea from height was one smooth field with
+only the cloud shadows on it (the horizon's `flat` rule failed every raised view). Now the pixel draws what the mesh
+lets go: `SeaFar.hlsl`'s `FarWaves` sums the same drawn waves (`_SeaWaveSetA`/`B`, their phases, the swells' share,
+the seam's turn and `SeaRough`), not all 64 but those `FarWaves.Pick` hands it each frame (`_SeaFarPick`): the swells and
+the steepest of the wind sea, 12 in all, 6 at the lower detail (menu 0), as a pixel's sum of all 64 cost a 500 m view
+nearly half its frame rate; each by as much as the pixel resolves along that wave's own way (the pixel's footprint along the wave,
+`length(d.ddx, d.ddy)` of the resting place: full at three pixels a wavelength, none under one and a half) less what the
+mesh carries at that place (`SeaSpacing`, the mesh's own rule), and adds its slope to the surface's: so mesh and pattern
+add up to the one sea, with no line where the mesh hands over and no step when the mesh is made again at a new height
+(`FarWavesTests`), and a wave too short for the pixel is never drawn, so nothing tiles or crawls; far off it thins into
+the haze by itself. The slopes it draws come out of the roughness the light spreads over (`mss`, down to a quarter of
+it), so the sea is not made rougher twice. The whitecaps from height are a scatter (`FarCaps`): ragged caps about 3 m
+across (`FarWaves.CapRadius`, longer across the wind than along it) in three turned grids of cells about 27 m
+(`CapCell`, `CapLayers`), as many as Monahan's cover for the wind there (`FarWhiteCover`, more seen glancing), set on the
+crests; at most 0.7 of the cells hold one (`CapShareMost`), the rest of the cover laid evenly (`BeyondCaps`); where a
+cap is smaller than a pixel the cells are counted, not drawn, so the speckle's mean is still the cover. It comes in as
+the eye rises off the deck (`FarWaves.EyeShare`, from 4 m to 30 m; nothing changes from the deck). The
+plan's numbers are `FarWaves.cs` (plain C#, in the core), set each frame as `_SeaFarWaves`, `_SeaFarPixels` and
+`_SeaFarCaps`. Pictures: `tools/views/far/f23-crest-views.txt` (500 m straight down at three winds, the drawn waves
+written beside each, `waves=1`) and `python3 tools/views/far/crests.py <take> <view>` (the picture's crests against the
+sea's: at winds 1, 2.5 and 4 the swell within 3 degrees and 13%, the wind sea within 7.5 degrees and 19%); `tools/views/far/f23-film-views.txt` (rising from the deck to 500 m and down, `rise=`).
+
+The far sea at midnight is not black: from 250 and 500 m it reads as the near sea does (27 to 30 of 255 at the guard's
+size). What the `black` rule caught there is a far island (13 to 14 km off) against it: clear air (`ClearReach` 60 km)
+leaves most of the island's own colour, and its own light at midnight (its albedo under the night sky's ambient) is
+near none, so it stands as a silhouette.
+
 ## The sea at the world's seam (W11)
 
 The wind's sea (the bank) is made of whole counts of waves round the world (W02), so it is the same at x and at x

@@ -449,6 +449,14 @@ Shader "Boat/Sea"
                     squeeze = (s0.w + s1.w + s2.w) * steep;
                 }
                 float mss = max(whole * (1.0 - 0.85 * seen), lerp(0.0004, 0.00003, glass));
+                float farShare = FarWavesShare(), farCrest = 0.0, farSlopes = 0.0;
+                float2 farDx = ddx(input.local.zw), farDy = ddy(input.local.zw);
+                [branch] if (farShare > 0.0)
+                {
+                    slope += FarWaves(input.local.zw, farDx, farDy, farCrest, farSlopes) * farShare;
+                    mss = max(mss - farSlopes * farShare * farShare, mss * FarRoughKept);
+                }
+                farCrest = (farCrest * farShare + input.surf.y) / max(_SeaHs * 0.5, 0.1);
 
                 // And the wake: bow waves, rings, the trail astern.
                 float wakeFoam;
@@ -680,7 +688,9 @@ Shader "Boat/Sea"
                 // as a sea in that wind is (Monahan's whitecap cover, and more of it seen at a glancing
                 // look), in the lumps of the old ripple picture. So the water under a storm some
                 // kilometres off is a pale, streaked band under its dark cloud.
-                foam = max(foam, FarWhite(wind, a1.z, input.surf.z));
+                float farWhite = FarWhite(wind, a1.z, input.surf.z);
+                [branch] if (farShare > 0.0) farWhite = lerp(farWhite, FarCaps(input.local.zw + _SeaOrigin.xy, _SeaWind.xy, farDx, farDy, FarWhiteCover(wind, 1.0 - smoothstep(0.05, 0.4, v.y)), farCrest), farShare);
+                foam = max(foam, farWhite);
                 foam *= 1.0 - glass;
                 float breakDepth = max(_SeaHs * 0.9, 0.35);
                 float breaking = saturate((breakDepth - depth) / breakDepth) * saturate(depth * 4.0);
