@@ -266,7 +266,7 @@ should resolve it; today that is the host.
   `dotnet test core/Tests.Boats --filter MeteorHolesTests` (the ship torn mid-deck and near the rail, the goldens
   of the torn set and the patches' hash).
 - The frame rate of each cast (B378): `node tools/measure/bench.mjs 1920 1080 <out.csv> -bench-views
-  fair-sea,cast-meteor` (`cast-wave`, `cast-bolt`, `cast-berg`) on a build with no Editor open (`../../../../../tools/CLAUDE.md`
+  fair-sea,cast-meteor` (`cast-wave`, `cast-bolt`, `cast-berg`) on a build with no Editor open (the PC's, T151: every cast's whole frame 3.6 to 4.6 ms at p95, docs/design/reports/charm-casts-pc-2026-12-07.md) (`../../../../../tools/CLAUDE.md`
   "Frame rate"). Since B385 its `.casts.txt` also says the cast's own main-thread time on its worst frame (the cast's
   call and its frame's rest, or the most the cast's own parts, `BenchCast.Own`, took in one frame after it) and the
   first aim's frame; the bar is 4 ms (the user, 2026-12-06). What keeps a cast under it (B385): the meteors' rules are
