@@ -16,11 +16,11 @@ public static class BoatPatches
         foreach (var m in ShipPlan.Masts)
         {
             if (n == m.name) return (Part.Mast, m.index);
-            if (n.StartsWith(m.name + ", the ")) return (Part.Sail, m.index);
+            if (n.StartsWith(m.name + ", the ", System.StringComparison.Ordinal)) return (Part.Sail, m.index);
         }
-        if (n.EndsWith(MastName)) return (Part.Mast, 0);
-        if (n.EndsWith(SailName)) return (Part.Sail, 0);
-        if (n.EndsWith(PortSide) || n.EndsWith(StarboardSide)) return (n.StartsWith(FloatName + ",") ? Part.Float : Part.Hull, -1);
+        if (n.EndsWith(MastName, System.StringComparison.Ordinal)) return (Part.Mast, 0);
+        if (n.EndsWith(SailName, System.StringComparison.Ordinal)) return (Part.Sail, 0);
+        if (n.EndsWith(PortSide, System.StringComparison.Ordinal) || n.EndsWith(StarboardSide, System.StringComparison.Ordinal)) return (n.StartsWith(FloatName + ",", System.StringComparison.Ordinal) ? Part.Float : Part.Hull, -1);
         return (Part.Other, -1);
     }
 
