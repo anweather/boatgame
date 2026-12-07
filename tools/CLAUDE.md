@@ -684,7 +684,9 @@ and the meteor's are in their modules too), and is counted.
 - **Only what needs Unity (T21):** `check/tests.mjs` runs by default only the classes `dotnet test core` does not build
   (the Editor test files `core/Tests/Tests.csproj` names, a class a file: `tools/lib/testset.mjs`), and leaves out
   every `[Category("Long")]` test (on its class or its method; the count line says how many). `--all` runs every
-  class and every long test; `--only A,B` the classes named, long ones too. Each class is its own `script eval`, given
+  class and every long test, but on macOS not the long tests of `FogTests` and `HomeWindTests` (Andrew, 2026-12-07: they
+  pass the Editor's 600 s on a loaded Mac; the PC runs them; `longLeftOutOn` in `tools/lib/testset.mjs`, the count line
+  names them); `--only A,B` the classes named, long ones too. Each class is its own `script eval`, given
   10 quiet minutes: past them the class is called hung, with how to kill the Editor by its pid. The run warns when
   the Editor has been up over 3 hours (it slows over hours of driving): restart it first. Times on the PC (2026-11-20, a fresh Editor): before T21 one call ran all 66 classes and every long test in 12.2 min; now the default runs 23 of 67 classes in 0.6 min, `--all` all 67 in 12.6.
 - **A batch** (`docs/work/how-we-work.md`, "Unity tasks in a batch too"): `node tools/work/stack.mjs list <base>` lists the

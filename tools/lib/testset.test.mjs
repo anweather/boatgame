@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { coreClasses, chosen, pidOf, hoursUp } from './testset.mjs';
+import { coreClasses, chosen, pidOf, hoursUp, longToo, longLeftOutOn } from './testset.mjs';
 import { root } from './machine.mjs';
 
 test('the core builds the Editor test files Tests.csproj names, in Editor/Tests/ or a module\'s Tests/ (R26)', () => {
@@ -29,4 +29,16 @@ test('the Editor\'s pid from unity status, and how long it has been up', () => {
   assert.equal(pidOf(status, '/elsewhere'), null);
   assert.equal(hoursUp(new Date('2026-11-20T10:00:00Z'), new Date('2026-11-20T13:30:00Z')), 3.5);
   assert.equal(hoursUp(null), null);
+});
+
+test('--all on a Mac leaves out FogTests\' and HomeWindTests\' long tests; the PC runs them; --only runs them anywhere', () => {
+  assert.deepEqual(longLeftOutOn.darwin, ['FogTests', 'HomeWindTests']);
+  for (const name of ['FogTests', 'HomeWindTests']) {
+    assert.equal(longToo(name, { all: true, platform: 'darwin' }), false);
+    assert.equal(longToo(name, { all: true, platform: 'win32' }), true);
+    assert.equal(longToo(name, { only: [name], platform: 'darwin' }), true);
+  }
+  assert.equal(longToo('SaveTests', { all: true, platform: 'darwin' }), true);
+  assert.equal(longToo('SaveTests', { platform: 'darwin' }), false);
+  assert.equal(longToo('SaveTests', { platform: 'win32' }), false);
 });
