@@ -3,7 +3,7 @@
 Code in `Assets/Boat/Scripts/Measure/`: what the tools drive in a build or in Play mode and the player never meets: the
 measurer (`Probe`), the scripted run (`TourRunner`), the frame meter and the bench (`FrameMeter`, `BenchViews`), the
 game's own pictures (`ViewTaker`, `ViewList`), the island survey (`IslandSurvey`, `SurveyLook`), the ship's check
-(`ShipCheck`), the ears' meter (`SoundMeter`), a beach of loose things (`LooseManyTest`), and the great city's
+(`ShipCheck`), a charm cast by the hands aboard (`CastAboard`, T153), the ears' meter (`SoundMeter`), a beach of loose things (`LooseManyTest`), and the great city's
 measurers (`CityChecks`, `CityWalk`, `CityVisit`, `CityStay`, `CityPassage`, `PassageHelm`, `CityDoorsTwo`). Each
 tool's use is in `../../../../../tools/CLAUDE.md`.
 
