@@ -1,0 +1,9 @@
+# T154: the horizon filmed from 10 and 20 m over the sea 1.5 km out from the dock's head, flown, zoomed to about 15 degrees
+# wide (fov 8.5 high at 16:9) and turned slowly through 360 degrees in 60 s (turn=6), at midday and in the late afternoon,
+# in the seed's own weather; 60 frames a second of the game's time. The user looks at them for a fault on the horizon.
+# node tools/views/views.mjs tools/views/far/t154-horizon-film-views.txt <folder> --size 1920x1080 --game -views-saved --game 1920x1080
+# name  hour  place  yaw  pitch  fov  weather  with  near
+horizon-10m-midday      12    sea:1500,10   out   0   8.5   as=flown,film=60,turn=6   -   -
+horizon-20m-midday      12    sea:1500,20   out   0   8.5   as=flown,film=60,turn=6   -   -
+horizon-10m-afternoon   17    sea:1500,10   out   0   8.5   as=flown,film=60,turn=6   -   -
+horizon-20m-afternoon   17    sea:1500,20   out   0   8.5   as=flown,film=60,turn=6   -   -
