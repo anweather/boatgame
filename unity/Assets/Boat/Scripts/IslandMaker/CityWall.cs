@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A great city's landward edge (C52, the owner: "walls that can go around the land part of the city ... we don't want walls at the waterfront"): a line round the city's built ground from shore to shore, laid after everything else is placed, a sweep of bearings from the market taking the farthest plot, square, green or street among the houses on each and standing off it by the kind's clear room, moved out to a ridge's crest or a cliff within reach (Follow), kept ShoreClear off the sea, a lake or a stream and WaterfrontClear off the waterfront, the quay and the yard, and cut where it would come nearer, enclosing a short street that ends outside (a stub) and opening a gate where a road leaves; each end of a run toward the shore (C55, the owner: "run to the water and end in a coastal tower") carried on down the ground to the high-water line (ToTheShore: the shortest way within ShoreTurnMost of its line that crosses no built ground, waterfront, stream, lake or other run, down a sea cliff of up to RockMost onto the rock at its foot, its last metres turned square onto the water) and ended in its kind's coastal tower (CityWallTower) standing at the water, an end that cannot reach the sea that way left where it is with its reason (CityWall.inland: a cliff, a stream, a higher sea cliff, the waterfront) or joined to a run within JoinReach; its kind is the theme's (WallStyle: the bone city's rib wall, the chalk city's bank and ditch; the rest open until the owner rules), and a town, a city under HousesLeast homes or one with under LengthLeast of landward side has none (CityWall.none says why); and its line kept simple (C56, the owner: houses a road leads out to stay outside, every walled city has a gate inland): laid round the main built ground only (the built cover closed by MainClose and opened by MainReach), the houses BeyondReach beyond it that the first line would wrap left outside (CityWall.outside) with a gate where their road crosses, a land gate and its lane laid where no gate on the land side has a way leading LeadsOutLeast out from the wall (LandGate, LeadsOut; C107: Malok's one gate's lane ran on beside the wall, never 12 m out), and only the two outermost ends toward the sea keeping a coastal tower (Flanks); and (C58, the owner: "carry it to the water", "small turrets") an end stopped by outlying houses carried on beside them to the water past their road's gate (PastTheOutlying: a search on the grid keeping their room, the few at their root it cannot pass taken back in), and each inner end at the water ending in its kind's turret (CityWall.turrets); and (C60, the owner: "a tower on the cliff top") an end left at the foot of a cliff whose top runs out to a sea cliff over RockMost given the full coastal tower on that top, set back from the edge where its drum's ground falls under DrumFallMost (OnTheCliffTop, CityWallTower.cliffTop), the cliff standing for the wall between. C112: once the street beds are cut, a cliff-top tower whose foot a bed's cut face has made unsafe is set back again along its own line (CliffTopsOnTheGroundAsLaid; Lor's, beside Keho Lane), a safe one left where it stands.
+// A great city's landward edge (C52, the owner: "walls that can go around the land part of the city ... we don't want walls at the waterfront"): a line round the city's built ground from shore to shore, laid after everything else is placed, a sweep of bearings from the market taking the farthest plot, square, green or street among the houses on each and standing off it by the kind's clear room, moved out to a ridge's crest or a cliff within reach (Follow), kept ShoreClear off the sea, a lake or a stream and WaterfrontClear off the waterfront, the quay and the yard, and cut where it would come nearer, enclosing a short street that ends outside (a stub) and opening a gate where a road leaves; each end of a run toward the shore (C55, the owner: "run to the water and end in a coastal tower") carried on down the ground to the high-water line (ToTheShore: the shortest way within ShoreTurnMost of its line that crosses no built ground, waterfront, stream, lake or other run, down a sea cliff of up to RockMost onto the rock at its foot, its last metres turned square onto the water) and ended in its kind's coastal tower (CityWallTower) standing at the water, an end that cannot reach the sea that way left where it is with its reason (CityWall.inland: a cliff, a stream, a higher sea cliff, the waterfront) or joined to a run within JoinReach; its kind is the theme's (WallStyle: the bone city's rib wall, the chalk city's bank and ditch; the rest open until the owner rules), and a town, a city under HousesLeast homes or one with under LengthLeast of landward side has none (CityWall.none says why); and its line kept simple (C56, the owner: houses a road leads out to stay outside, every walled city has a gate inland): laid round the main built ground only (the built cover closed by MainClose and opened by MainReach), the houses BeyondReach beyond it that the first line would wrap left outside (CityWall.outside) with a gate where their road crosses, a land gate and its lane laid where no gate on the land side has a way leading LeadsOutLeast out from the wall (LandGate, LeadsOut; C107: Malok's one gate's lane ran on beside the wall, never 12 m out), and only the two outermost ends toward the sea keeping a coastal tower (Flanks); and (C58, the owner: "carry it to the water", "small turrets") an end stopped by outlying houses carried on beside them to the water past their road's gate (PastTheOutlying: a search on the grid keeping their room, the few at their root it cannot pass taken back in), and each inner end at the water ending in its kind's turret (CityWall.turrets); and (C60, the owner: "a tower on the cliff top") an end left at the foot of a cliff whose top runs out to a sea cliff over RockMost given the full coastal tower on that top, set back from the edge where its drum's ground falls under DrumFallMost (OnTheCliffTop, CityWallTower.cliffTop), the cliff standing for the wall between. C112: once the street beds are cut, a cliff-top tower whose foot a bed's cut face has made unsafe is set back again along its own line (CliffTopsOnTheGroundAsLaid; Lor's, beside Keho Lane), a safe one left where it stands. C128 (the user, 2026-12-05: chalk's gates on its main roads): a gate on no major road, a major road's gate within FoldGates of it, has its street led round outside the wall to that road (ToTheMainRoads, Folded: the street cut back inside to where it meets a major road and outside to where a lane of at most FoldJoin joins it to the major road outside), so arriving overland leads in through a main road's gate; GatesOffTheMainRoads and MainRoadsUngated say what is left.
 public enum WallKind
 {
     Open,
@@ -162,6 +162,7 @@ public static class CityWalls
     public const float PastNear = 60f, PastReach = 150f, PastLongest = 400f, PastFromEnd = 8f, PastRunClear = 1.5f, PastShoreCost = 8f;
     public const int PastTakeMost = 4;
     public const float TurretShare = 1.5f;
+    public const float FoldGates = 160f, FoldReach = 80f, FoldJoin = 40f, FoldClear = 4f;
     public const int SuburbHomes = 4;
     public const float WatchEvery = 150f, WatchClear = 40f, WatchSearch = 30f, WatchFallMost = 2f, WatchStreetClear = 1f, WatchSample = 1f, WatchStraight = 6f, WatchBend = 10f;
     public const float CliffBack = 2f, CliffBackMost = 12f, DrumFallMost = 1f;
@@ -281,6 +282,11 @@ public static class CityWalls
             }
         Flanks(shape, plan, wall, sea);
         Gates(shape, plan, wall);
+        if (ToTheMainRoads(plan, wall, lane) > 0)
+        {
+            wall.gates.Clear();
+            Gates(shape, plan, wall);
+        }
         if (!wall.gates.Exists(g => OnTheLandSide(wall, g.at) && LeadsOut(wall, g)) && LandGate(shape, plan, wall, sea, lane))
         {
             wall.gates.Clear();
@@ -295,6 +301,123 @@ public static class CityWalls
             }
         Watchtowers(shape, plan, wall);
         return wall;
+    }
+
+    public static int ToTheMainRoads(CityPlan plan, CityWall wall, System.Func<List<Vector2>, CityStreet> lane)
+    {
+        if (lane == null || !plan.Rules.Ordered) return 0;
+        var majors = plan.streets.FindAll(s => s.rank == RoadRank.Major && s.kind != CityStreetKind.Bridge && s.way.points.Count >= 2);
+        int folded = 0;
+        foreach (var g in wall.gates.ToArray())
+        {
+            if (g.streets.Exists(s => s.rank == RoadRank.Major)) continue;
+            if (!wall.gates.Exists(o => o != g && o.streets.Exists(s => s.rank == RoadRank.Major) && (o.at - g.at).magnitude <= FoldGates)) continue;
+            foreach (var s in g.streets.ToArray())
+                if (s != wall.landGate && Folded(plan, wall, s, g, majors, lane)) folded++;
+        }
+        if (folded > 0) plan.gave.Add($"{folded} streets through a gate on no main road led outside the wall to a main road's gate instead");
+        return folded;
+    }
+
+    static bool Folded(CityPlan plan, CityWall wall, CityStreet s, CityGate g, List<CityStreet> majors, System.Func<List<Vector2>, CityStreet> lane)
+    {
+        if (!plan.streets.Contains(s)) return false;
+        var pts = s.way.points;
+        var line = pts.ConvertAll(q => new Vector2(q.x, q.z));
+        int cross = -1;
+        for (int k = 1; k < line.Count && cross < 0; k++)
+            foreach (var run in wall.runs)
+                foreach (var (p, q) in run.Segments())
+                    if (cross < 0 && Cross(line[k - 1], line[k], p, q, out var x) && (x - g.at).magnitude <= g.width + Step) cross = k;
+        if (cross < 0) return false;
+        int inward = wall.Inside(line[cross - 1]) ? -1 : 1;
+        int first = inward < 0 ? cross - 1 : cross;
+        int inAt = -1;
+        float walked = 0f;
+        for (int k = first; k >= 0 && k < line.Count && walked <= FoldReach && inAt < 0; k += inward)
+        {
+            if (k != first) walked += (line[k] - line[k - inward]).magnitude;
+            if (!wall.Inside(line[k])) continue;
+            foreach (var m in majors)
+                if (m.way.Near(line[k]) && m.way.Nearest(line[k], out _) <= m.way.halfWidth + s.way.halfWidth + CityLayouts.JoinWithin) { inAt = k; break; }
+        }
+        if (inAt < 0) return false;
+        int outAt = -1;
+        var to = Vector2.zero;
+        float best = float.MaxValue;
+        walked = 0f;
+        int start = inward < 0 ? cross : cross - 1;
+        for (int k = start; k >= 0 && k < line.Count && walked <= FoldReach; k -= inward)
+        {
+            if (k != start) walked += (line[k] - line[k + inward]).magnitude;
+            if (wall.Inside(line[k]) || wall.Nearest(line[k]) < FoldClear) continue;
+            foreach (var m in majors)
+            {
+                if (!m.way.NearestWithin(line[k], FoldJoin, out float d, out _, out var at) || d >= best || wall.Inside(at) || wall.Nearest(at) < FoldClear) continue;
+                bool over = false;
+                foreach (var run in wall.runs)
+                    foreach (var (p, q) in run.Segments())
+                        if (Cross(line[k], at, p, q, out _)) over = true;
+                if (over) continue;
+                best = d;
+                outAt = k;
+                to = at;
+            }
+        }
+        if (outAt < 0) return false;
+        int lo = Mathf.Min(inAt, outAt), hi = Mathf.Max(inAt, outAt);
+        if ((to - line[outAt]).magnitude > s.way.halfWidth + CityLayouts.JoinWithin && lane(CityWork.Line(line[outAt], to)) == null) return false;
+        var pieces = new List<CityStreet>();
+        foreach (var (from, end) in new[] { (0, lo), (hi, pts.Count - 1) })
+        {
+            if (end - from < 1) continue;
+            var way = new Way { kind = s.way.kind, halfWidth = s.way.halfWidth, grade = s.way.grade, steps = s.way.steps, laid = s.way.laid, hinterland = s.way.hinterland };
+            way.points.AddRange(pts.GetRange(from, end - from + 1));
+            way.Seal();
+            pieces.Add(new CityStreet { name = s.name, kind = s.kind, rank = s.rank, way = way, cut = s.cut, island = s.island, borrowed = s.borrowed, level = s.level, main = s.main });
+        }
+        int i = plan.streets.IndexOf(s);
+        plan.streets.RemoveAt(i);
+        plan.streets.InsertRange(i, pieces);
+        foreach (var p in plan.plots)
+            if (p.street == s) p.street = Nearest(pieces, p.at);
+        foreach (var p in plan.open)
+            if (p.street == s) p.street = Nearest(pieces, p.at);
+        return true;
+    }
+
+    static CityStreet Nearest(List<CityStreet> streets, Vector2 p)
+    {
+        CityStreet near = null;
+        float best = float.MaxValue;
+        foreach (var s in streets)
+        {
+            float d = s.way.Nearest(p, out _);
+            if (d < best) { best = d; near = s; }
+        }
+        return near;
+    }
+
+    public static List<CityGate> GatesOffTheMainRoads(CityPlan plan) => plan.wall == null || !plan.wall.Stands ? new List<CityGate>() : plan.wall.gates.FindAll(g => !g.streets.Exists(s => s.rank == RoadRank.Major));
+
+    public static List<(CityStreet street, Vector2 at)> MainRoadsUngated(CityPlan plan)
+    {
+        var ungated = new List<(CityStreet, Vector2)>();
+        if (plan.wall == null || !plan.wall.Stands) return ungated;
+        foreach (var s in plan.streets)
+        {
+            if (s.rank != RoadRank.Major || s.kind == CityStreetKind.Bridge) continue;
+            var pts = s.way.points;
+            for (int k = 1; k < pts.Count; k++)
+            {
+                var a = new Vector2(pts[k - 1].x, pts[k - 1].z);
+                var b = new Vector2(pts[k].x, pts[k].z);
+                foreach (var run in plan.wall.runs)
+                    foreach (var (p, q) in run.Segments())
+                        if (Cross(a, b, p, q, out var x) && !plan.wall.gates.Exists(g => g.streets.Contains(s) && Mathf.Abs(Vector2.Dot(x - g.at, g.along)) <= g.width * 0.5f + 0.5f)) ungated.Add((s, x));
+            }
+        }
+        return ungated;
     }
 
     public static bool LeadsOut(CityWall wall, CityGate g)

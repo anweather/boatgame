@@ -1009,6 +1009,14 @@ and the sailing word follows once in brackets.
   shape held in the head; the minor streets (8 m, 1 in 8) serve the plots; the lanes (4 m, 1 in 5) are the alleys, stairs
   and footpaths. Laid in that order.
 
+**Street order**: **main street**, **street**, **lane** (a city's)
+: How a player reads a city's ways at eye height (C123, the user's town design by the five): its one **main street**, the
+  walk from the quay through the harbour square to the market and on to the great building (`CityStreet.main`), wider
+  than any other street, flint set in chalk and fronted by shops and works in the chalk city; its **streets** (the other
+  major roads and the minor streets, by their rank's width, packed chalk); its **lanes** (a chalk track). Each order's
+  width, floor and what fronts it is the plan rules' data (`CityStreetOrder`); a kind with none keeps its **road ranks**
+  alone. Not the island's **way** kind of the same name.
+
 **The islands' plan** (the `landplan` module)
 : Where the islands, their paths, rocks, trees and plants are, as plain sums of the seed (`IslandPlan`, `HillPath`,
   `IslandRocks`, `ForestTrees`, `BeachPlants`, `InlandPlants`): the land's face, which the sea, the sky, the far

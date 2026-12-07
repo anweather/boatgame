@@ -416,6 +416,21 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   Lane), a land gate is laid where no land-side gate's way leads 20 m out (Malok), a cliff-top tower stands where its
   drum's ground falls under 1 m, and the street beds' banks keep off the wall's towers and turrets (Lor's and Peloth's
   towers stood 0.34 and 0.37 m lower than their `overSea` said; both are `CliffTopped` samples again). The bone cities lay as before (`city 13 bone`, `city 1 bone`, `city 15 bone`).
+- **One main street, gates on the main roads, the terrace's lanes to their ends (C123, C128, C135):** a theme whose plan
+  rules give a street order (`CityPlanRules.mainStreet`, `street`, `lane`, `CityStreetOrder`: chalk's only) lays its main
+  street from the landing to the market and on to the great building at the order's width (`MainHalf`, 10 m; `MainStreet`),
+  marks the walker's way from the quay to the great building's door the main street before the wall (`CityMainStreet.Mark`,
+  `MainMarked`: by `CityNetwork.RouteNodes`, the narrower ranks dearer), widened where no plot stands; then fills its gaps
+  with workshops (`MainFilled`, `TownCore.Rows` and `Gaps` outside the core) and trades its homes for workshops
+  (`MainShops`), and last gives each street its order's floor (`CityStreet.floor`, `CityMainStreet.Floors`), which play
+  draws (`CityPaving.SurfaceOf`). The wall leads a lane's crossing on no major road round outside it to a major road's gate
+  within `FoldGates` (`CityWalls.ToTheMainRoads`; `GatesOffTheMainRoads`, `MainRoadsUngated`). The rows' measure leaves out a
+  lane's metres beside the market's stalls and troughs and the small squares (`CityRows.Unhoused`), and the row filler first
+  draws a row house standing back off a gap to the building line (`TownCore.Closer`), then fills each gap (`Gaps`). Tonos:
+  the main street 326 m, 94% on it, 10 m, fronted 32% (11% before) and 71% of that by shops and works; 6 gates, all on major
+  roads (a seventh on Mon Lane before); the terrace's lanes 80.4% fronted. Bone's plans byte for byte. Tool `mainstreet
+  [seed:which] [--pieces] [--street <name>] [--near x,y]`; `rows ... --main`. Tests `CityMainStreetTests`,
+  `CityWallTests.TonosGatesStandOnItsMainRoadsAndEachMainRoadAtTheWallHasAGate`, `TownCoreTests`.
 - **The slip is served last (C94):** `Ensure` gives the works it must keep a major road in the order they were laid but
   the shipyard last, so works no road can reach (Rik's bone store and drying racks beside its slip) give their ground
   first and the slip's spur then finds a way through it (`Served`); at 8 m major roads Rik's spine slip was otherwise let

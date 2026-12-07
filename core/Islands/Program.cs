@@ -20,6 +20,7 @@ public static class Program
         if (what == "plots") return PlotsTool.Run(args);
         if (what == "above") return AboveTool.Run(args);
         if (what == "rows") return RowsTool.Run(args);
+        if (what == "mainstreet") return MainStreetTool.Run(args);
         if (what == "meets") return MeetsTool.Run(args);
         if (what == "level") return LevelTool.Run(args);
         if (what == "edges") return EdgesTool.Run(args);

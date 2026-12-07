@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A city plan's streets as one network a person walks (C35): a point every few metres along each street and bridge, two streets joined where they meet (within their half widths and CityLayouts.JoinWithin), every street that reaches the market or a square (CitySquares) joined across it; the island's own paths count where they come within the city's reach (ReachShare of its radius), and those wholly beyond are the island's other sites' paths, not the city's. Its pieces (the market's first), how far each other piece lies from it, the walk by the streets from a point within a bound, and the walk between two doors beside the straight line between them.
+// A city plan's streets as one network a person walks (C35): a point every few metres along each street and bridge, two streets joined where they meet (within their half widths and CityLayouts.JoinWithin), every street that reaches the market or a square (CitySquares) joined across it; the island's own paths count where they come within the city's reach (ReachShare of its radius), and those wholly beyond are the island's other sites' paths, not the city's. Its pieces (the market's first), how far each other piece lies from it, the walk by the streets from a point within a bound, and the walk between two doors beside the straight line between them. RouteNodes walks it with a cost a metre by street (C123's main street).
 public sealed class CityNetwork
 {
     public const float Every = 2f, LeastApart = 30f, ReachShare = 1.5f, OwnShare = 1.05f;
@@ -271,7 +271,9 @@ public sealed class CityNetwork
         return dist;
     }
 
-    public List<Vector2> Route(int from, int to)
+    public List<Vector2> Route(int from, int to) => RouteNodes(from, to, null).ConvertAll(n => nodes[n]);
+
+    public List<int> RouteNodes(int from, int to, System.Func<CityStreet, float> cost)
     {
         var dist = new float[nodes.Count];
         var prev = new int[nodes.Count];
@@ -286,7 +288,7 @@ public sealed class CityNetwork
             if (n == to) break;
             foreach (var (m, c) in edges[n])
             {
-                float e = d + c;
+                float e = d + (cost == null ? c : c * Mathf.Max(cost(streetOf[n]), cost(streetOf[m])));
                 if (e >= dist[m]) continue;
                 if (!float.IsPositiveInfinity(dist[m])) open.Remove((dist[m], m));
                 dist[m] = e;
@@ -294,9 +296,9 @@ public sealed class CityNetwork
                 open.Add((e, m));
             }
         }
-        var route = new List<Vector2>();
+        var route = new List<int>();
         if (float.IsPositiveInfinity(dist[to])) return route;
-        for (int n = to; n >= 0; n = prev[n]) route.Add(nodes[n]);
+        for (int n = to; n >= 0; n = prev[n]) route.Add(n);
         route.Reverse();
         return route;
     }

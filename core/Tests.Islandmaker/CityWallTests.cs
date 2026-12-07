@@ -705,6 +705,19 @@ public class CityWallTests
     }
 
     [Test, Category("Long")]
+    public void TonosGatesStandOnItsMainRoadsAndEachMainRoadAtTheWallHasAGate()
+    {
+        CityPlanTests.OnlyInPlay(6, "chalk");
+        var plan = CityPlanTests.Settle(6, "chalk").sites.city;
+        var w = plan.wall;
+        Assert.IsTrue(w.Stands, w.none);
+        foreach (var g in w.gates) TestContext.Out?.WriteLine($"{plan.name}: a gate at {g.at - plan.market}, {g.width:0.#} m, {string.Join(", ", g.streets.Select(s => $"{s.name} ({s.rank})"))}");
+        Assert.IsNotEmpty(w.gates);
+        Assert.IsEmpty(CityWalls.GatesOffTheMainRoads(plan).Select(g => g.at - plan.market), "every gate stands on a main road");
+        Assert.IsEmpty(CityWalls.MainRoadsUngated(plan).Select(u => $"{u.street.name} at {u.at - plan.market}"), "every main road at the wall leaves through a gate");
+    }
+
+    [Test, Category("Long")]
     public void WhereNoRoadCrossesTheWallALandGateIsLaidWithALaneFromAStreetInsideOutToTheIslandsPaths()
     {
         foreach (var (what, shape, plan) in Some(NoRoadThrough))
