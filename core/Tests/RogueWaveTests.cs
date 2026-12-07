@@ -248,4 +248,35 @@ public class RogueWaveTests
         Assert.That(other, Is.EqualTo(first));
         Assert.That(first, Is.EqualTo(RogueGolden));
     }
+
+    [Test]
+    public void AGroupMissesAHullOnlyWhereItAddsNothingThere()
+    {
+        var r = Rules();
+        var groups = new[]
+        {
+            ("a rogue", Cast(-200, -250, 30, 10)),
+            ("a meteor's ring", new WaveGroup(30, 10, 600, Tps, 1.0, r.WaveLength, 6.75, r.WaveRingLengths, r.WaveFadeSeconds, r.WaveEndsBelow)),
+        };
+        const double Moment = 0.3, Long = 14, Wide = 6;
+        foreach (var (name, w) in groups)
+        {
+            int boxes = 0, missed = 0, wrong = 0;
+            for (long t = w.StartTick - 12; t <= w.EndTick + 12; t += 12)
+                for (double x = w.X - 260; x <= w.X + 260; x += 23)
+                    for (double z = w.Z - 260; z <= w.Z + 260; z += 23)
+                    {
+                        boxes++;
+                        if (!w.Misses(x, z, x + Long, z + Wide, t - Moment, t + Moment)) continue;
+                        missed++;
+                        foreach (double tick in new[] { t - Moment, t, t + Moment })
+                            for (double px = x; px <= x + Long; px += Long / 6)
+                                for (double pz = z; pz <= z + Wide; pz += Wide / 3)
+                                    if (w.HeightUmAt(px, pz, tick) != 0) wrong++;
+                    }
+            TestContext.Out?.WriteLine($"{name}: {missed} of {boxes} hulls' boxes missed, {wrong} places in them with a height");
+            Assert.That(wrong, Is.Zero, $"{name}: a box it misses has no height in it");
+            Assert.That(missed, Is.GreaterThan(boxes / 2), $"{name}: most boxes are away from its crests at any moment");
+        }
+    }
 }

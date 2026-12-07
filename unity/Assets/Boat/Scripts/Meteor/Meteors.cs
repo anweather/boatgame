@@ -39,13 +39,96 @@ public class Meteors : MonoBehaviour
 
     public static string RulesFolder => Path.Combine(Application.streamingAssetsPath, "Chemistry");
 
+    static System.Threading.Tasks.Task<(StrikeSpell spell, StrikeRules rules)> readAhead;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void ReadAhead()
+    {
+        string folder = RulesFolder;
+        readAhead = System.Threading.Tasks.Task.Run(() =>
+        {
+            var read = Warmed(Read(folder));
+            var (meteor, meteorLeft) = Compiled(typeof(Meteors).Assembly);
+            var (strike, strikeLeft) = Compiled(typeof(WaveGroup).Assembly);
+            Debug.Log($"METEOR rules read and {meteor + strike} methods of the casts compiled ahead, off the main thread ({meteorLeft + strikeLeft} left to compile at their first call)");
+            return read;
+        });
+    }
+
+    public static (int ready, int left) Compiled(System.Reflection.Assembly assembly)
+    {
+        const System.Reflection.BindingFlags Declared = System.Reflection.BindingFlags.DeclaredOnly | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
+        int ready = 0, left = 0;
+        System.Type[] types;
+        try
+        {
+            types = assembly.GetTypes();
+        }
+        catch (System.Reflection.ReflectionTypeLoadException e)
+        {
+            types = e.Types;
+        }
+        var closed = new List<System.Type>();
+        foreach (var type in types)
+        {
+            if (type == null || type.ContainsGenericParameters) continue;
+            closed.Add(type);
+            foreach (var field in type.GetFields(Declared))
+                if (field.FieldType.IsGenericType && !field.FieldType.ContainsGenericParameters && !closed.Contains(field.FieldType)) closed.Add(field.FieldType);
+        }
+        foreach (var type in closed)
+        {
+            var methods = new List<System.Reflection.MethodBase>(type.GetMethods(Declared));
+            methods.AddRange(type.GetConstructors(Declared));
+            foreach (var method in methods)
+            {
+                if (method.IsAbstract || method.ContainsGenericParameters || method.GetMethodBody() == null) continue;
+                try
+                {
+                    System.Runtime.CompilerServices.RuntimeHelpers.PrepareMethod(method.MethodHandle);
+                    ready++;
+                }
+                catch (System.Exception e) when (e is System.ArgumentException || e is System.NotSupportedException || e is System.TypeLoadException || e is System.BadImageFormatException)
+                {
+                    left++;
+                }
+            }
+        }
+        return (ready, left);
+    }
+
+    public static (StrikeSpell spell, StrikeRules rules) Read(string folder)
+    {
+        var spell = MeteorSpell.FromRules(File.ReadAllText(Path.Combine(folder, MeteorSpell.SpellsFile)), File.ReadAllText(Path.Combine(folder, MeteorSpell.SimFile)));
+        var rules = StrikeRules.FromJson(File.ReadAllText(Path.Combine(folder, StrikeRules.FileName)));
+        return (spell, rules);
+    }
+
+    static (StrikeSpell spell, StrikeRules rules) Warmed((StrikeSpell spell, StrikeRules rules) read)
+    {
+        var cast = new MeteorCast(0.0, 0.0, 0.0, 100.0, 0);
+        MeteorStrike.Landing(cast, read.rules);
+        RogueWave.Focus(cast, read.rules);
+        RogueWave.Of(cast, read.rules, read.spell.TicksPerSecond).HeightAt(0.0, 0.0, 6.0);
+        LightningStrike.Aim(cast, read.rules);
+        LightningStrike.StrikeTick(cast, read.rules);
+        var berg = Iceberg.Of(cast, read.rules, read.spell.TicksPerSecond);
+        System.Linq.Enumerable.Count(berg.Outline(berg.X, berg.Z));
+        return read;
+    }
+
+    static (StrikeSpell spell, StrikeRules rules) RulesRead()
+    {
+        var ahead = readAhead;
+        if (ahead != null && !ahead.IsFaulted && !ahead.IsCanceled) return ahead.Result;
+        return Read(RulesFolder);
+    }
+
     void Awake()
     {
         using var cost = Cost.Of("Meteors.Awake");
         Instance = this;
-        string folder = RulesFolder;
-        var spell = MeteorSpell.FromRules(File.ReadAllText(Path.Combine(folder, MeteorSpell.SpellsFile)), File.ReadAllText(Path.Combine(folder, MeteorSpell.SimFile)));
-        var rules = StrikeRules.FromJson(File.ReadAllText(Path.Combine(folder, StrikeRules.FileName)));
+        var (spell, rules) = RulesRead();
         Patches = new StrikePatches(MeteorTargets.PatchesOf);
         Play = new MeteorPlay(spell, rules, Patches);
     }
@@ -232,11 +315,23 @@ public class Meteors : MonoBehaviour
         using var cost = Cost.Of("Meteors.Update");
         double world = GameClock.World;
         double tick = world * Play.Spell.TicksPerSecond;
-        foreach (var flight in Play.Flying) Place(flight, tick);
-        if (Play.Flying.Count > 0 && Shared.Keeper)
+        Looks();
+        if (rocks.Count > Play.Flying.Count)
+            using (Cost.Of("Meteors.Rocks"))
+                foreach (var gone in new List<MeteorFlight>(rocks.Keys))
+                {
+                    if (Contains(Play.Flying, gone)) continue;
+                    if (rocks[gone] != null) Destroy(rocks[gone]);
+                    rocks.Remove(gone);
+                }
+        using (Cost.Of("Meteors.Place"))
+            foreach (var flight in Play.Flying) Place(flight, tick);
+        if (Play.Flying.Count > 0 && Shared.Keeper && Landing(Play.TickAt(world)))
         {
-            var targets = MeteorTargets.Now();
-            var landed = Play.Land(Play.TickAt(world), targets);
+            var targets = MeteorTargets.Near(landings);
+            List<MeteorStrike> landed;
+            using (Cost.Of("Meteors.Land"))
+                landed = Play.Land(Play.TickAt(world), targets);
             for (int i = 0; i < landed.Count; i++)
             {
                 Show(landed[i], targets);
@@ -247,13 +342,6 @@ public class Meteors : MonoBehaviour
                 Shared.Send.Charm((int)CharmKind.Meteor, new Vector3((float)cast.FromX, 0f, (float)cast.FromZ), new Vector3((float)cast.AimX, 0f, (float)cast.AimZ), cast.Tick, (int)landed[i].On, id);
             }
         }
-        if (rocks.Count > Play.Flying.Count)
-            foreach (var gone in new List<MeteorFlight>(rocks.Keys))
-            {
-                if (Contains(Play.Flying, gone)) continue;
-                if (rocks[gone] != null) Destroy(rocks[gone]);
-                rocks.Remove(gone);
-            }
         if (GameClock.Reached(nextCrest))
         {
             nextCrest = GameClock.Next(CrestEvery);
@@ -271,30 +359,59 @@ public class Meteors : MonoBehaviour
         return false;
     }
 
+    readonly List<(double x, double z, double reach)> landings = new();
+
+    bool Landing(long tick)
+    {
+        landings.Clear();
+        foreach (var flight in Play.Flying)
+        {
+            if (flight.Fall.LandsAt > tick) continue;
+            var (x, z, _) = MeteorStrike.Landing(flight.Cast, Play.Rules);
+            landings.Add((x, z, MeteorStrike.BurstRadiusOf(Play.Spell, flight.Cast.Charge, Play.Rules)));
+        }
+        return landings.Count > 0;
+    }
+
+    readonly List<(MeteorStrike strike, Vector3 at)> unseen = new();
+
+    void Looks()
+    {
+        if (unseen.Count == 0) return;
+        using var cost = Cost.Of("Meteors.Looks");
+        float tps = Play.Spell.TicksPerSecond;
+        foreach (var (strike, at) in unseen)
+            switch (strike.On)
+            {
+                case StrikeOn.Sea:
+                    MeteorLooks.Splash(at, (float)strike.Splash.Radius, (float)strike.Splash.Height, strike.Splash.Ticks / tps);
+                    MeteorLooks.Steam(at, (float)strike.Steam.Radius, strike.Steam.LifeTicks / tps);
+                    break;
+                case StrikeOn.Boat:
+                    MeteorLooks.Burst(at, (float)strike.BurstRadius);
+                    MeteorLooks.Splash(at, (float)strike.BurstRadius * 0.6f, (float)Play.Rules.SplashHeight * 0.4f, (float)Play.Rules.SplashSeconds);
+                    break;
+                case StrikeOn.Cells:
+                    MeteorLooks.Burst(at, (float)strike.BurstRadius);
+                    Debug.Log($"METEOR on the cells at ({strike.Cells.X}, {strike.Cells.Y}) tick {strike.Cells.Tick}: the CellsCast waits for the chemistry cells in play");
+                    break;
+            }
+        unseen.Clear();
+    }
+
     void Show(MeteorStrike strike, MeteorTargets targets)
     {
+        using var cost = Cost.Of("Meteors.Show");
         Landed++;
         LastStrike = strike;
         Strikes.Add(strike);
-        float tps = Play.Spell.TicksPerSecond;
         var at = new Vector3((float)strike.X, (float)GroundYAt(strike.X, strike.Z), (float)strike.Z);
-        switch (strike.On)
+        if (strike.On == StrikeOn.Boat)
         {
-            case StrikeOn.Sea:
-                MeteorLooks.Splash(at, (float)strike.Splash.Radius, (float)strike.Splash.Height, strike.Splash.Ticks / tps);
-                MeteorLooks.Steam(at, (float)strike.Steam.Radius, strike.Steam.LifeTicks / tps);
-                break;
-            case StrikeOn.Boat:
-                var struck = targets.BoatOf(strike.Boat);
-                if (struck != null) at = new Vector3(at.x, struck.transform.TransformPoint(new Vector3(0f, MastLightning.DeckOf(struck.design), 0f)).y, at.z);
-                MeteorLooks.Burst(at, (float)strike.BurstRadius);
-                MeteorLooks.Splash(at, (float)strike.BurstRadius * 0.6f, (float)Play.Rules.SplashHeight * 0.4f, (float)Play.Rules.SplashSeconds);
-                break;
-            case StrikeOn.Cells:
-                MeteorLooks.Burst(at, (float)strike.BurstRadius);
-                Debug.Log($"METEOR on the cells at ({strike.Cells.X}, {strike.Cells.Y}) tick {strike.Cells.Tick}: the CellsCast waits for the chemistry cells in play");
-                break;
+            var struck = targets.BoatOf(strike.Boat);
+            if (struck != null) at = new Vector3(at.x, struck.transform.TransformPoint(new Vector3(0f, MastLightning.DeckOf(struck.design), 0f)).y, at.z);
         }
+        unseen.Add((strike, at));
         if (strike.Wave != null) SeaHeightSources.Add(new RingInSea(new RingRise(strike.Wave), Play.Rules.WaveShallowShare));
         foreach (var hit in strike.Boats)
         {

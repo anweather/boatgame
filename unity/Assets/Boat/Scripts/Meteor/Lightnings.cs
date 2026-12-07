@@ -50,6 +50,12 @@ public class Lightnings : MonoBehaviour
 
     void Awake() => Instance = this;
 
+    public static void Ready()
+    {
+        MeteorLooks.ReadyHum();
+        if (Application.isPlaying) _ = Here;
+    }
+
     void OnDestroy()
     {
         if (Instance == this) Instance = null;

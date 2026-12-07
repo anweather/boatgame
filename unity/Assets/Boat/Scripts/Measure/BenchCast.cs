@@ -18,7 +18,18 @@ public static class BenchCast
     };
 
     static readonly StringBuilder summary = new();
-    static readonly StringBuilder frames = new StringBuilder().AppendLine("view,stretch,t_s,ms,main_ms,gpu_ms,dearest");
+    static readonly StringBuilder frames = new StringBuilder().AppendLine("view,stretch,t_s,ms,main_ms,gpu_ms,cast_ms,dearest");
+
+    public static readonly string[] Own = { "Meteors.Update", "Icebergs.Update", "IcebergBody.FixedUpdate", "IcebergBody.LateUpdate", "Lightnings.Update", "SeaHeightSources.Sampled", "SeaHeightSources.Breaking" };
+
+    static bool IsOwn(string name) => System.Array.IndexOf(Own, name) >= 0;
+
+    static float worstOwn, worstOwnAt;
+
+    public const float OwnSaidFrom = 2f;
+
+    static readonly WaitForEndOfFrame EndOfFrame = new();
+    static string worstOwnIn;
 
     public static IEnumerator Run(BenchView v, string benchFile)
     {
@@ -30,8 +41,13 @@ public static class BenchCast
         float madeFrom = GameClock.RealSeconds;
         bool made = Meteors.Instance == null;
         _ = Meteors.Here;
-        if (v.cast == "iceberg") Icebergs.Ready();
         float madeMs = (GameClock.RealSeconds - madeFrom) * 1000f;
+        yield return null;
+        float takenFrom = GameClock.RealSeconds;
+        if (v.cast == "iceberg") Icebergs.Ready();
+        if (v.cast == "lightning") Lightnings.Ready();
+        float takenMs = (GameClock.RealSeconds - takenFrom) * 1000f;
+        if (v.cast == "iceberg") Icebergs.Refusal(Icebergs.Planned(from, aim));
         var stretches = new List<(string name, List<float> ms, List<float> main, string costs)>();
         yield return Stretch(v.name, "before", Before, stretches);
         Cost.DearestSince(ref atCast, 0, double.MaxValue, false);
@@ -41,10 +57,13 @@ public static class BenchCast
             said = Cast(v.cast, from, aim);
         float castMs = (GameClock.RealSeconds - castFrom) * 1000f;
         string castCosts = Cost.DearestSince(ref atCast, 6, 0.05, true);
+        worstOwn = 0f;
+        worstOwnIn = null;
         yield return Stretch(v.name, "during", During(v.cast), stretches);
         yield return Stretch(v.name, "after", After, stretches);
         var inv = CultureInfo.InvariantCulture;
         summary.AppendLine($"== {v.name}: {said}, from ({from.x:0.0}, {from.y:0.0}, {from.z:0.0}) at ({aim.x:0.0}, {aim.z:0.0}), {Ahead:0} m ahead; the cast's own call {castMs:0.00} ms {castCosts}{(made ? $"; the meteors made first, as a charm's aim makes them, {madeMs:0.00} ms" : "")}");
+        summary.AppendLine(string.Format(inv, "        the cast's own main-thread time on its worst frame: {0:0.00} ms (the cast's call {1:0.00} ms; after it, {2:0.00} ms in one frame, {3} {4:0.0} s in){5}", Mathf.Max(castMs, worstOwn), castMs, worstOwn, worstOwnIn ?? "none", worstOwnAt, (made ? string.Format(inv, "; the first aim's frame {0:0.00} ms", madeMs) : "") + string.Format(inv, "; the charm taken {0:0.00} ms", takenMs)));
         foreach (var (name, ms, main, costs) in stretches)
         {
             var (mean, p95, worst, over) = Spread(ms);
@@ -97,16 +116,23 @@ public static class BenchCast
         var inv = CultureInfo.InvariantCulture;
         Cost.Report();
         float start = GameClock.RealSeconds;
-        yield return null;
+        yield return EndOfFrame;
         while (GameClock.RealSeconds - start < seconds)
         {
             float took = GameClock.FrameTookSeconds * 1000f;
             ms.Add(took);
             bool got = FrameTimingManager.GetLatestTimings(1, timing) > 0;
             if (got) main.Add((float)timing[0].cpuMainThreadFrameTime);
-            string dearest = took > FrameMeter.LongFrameMs ? Cost.DearestSince(ref since, 4, 0.5, true) : Cost.DearestSince(ref since, 0, double.MaxValue, false);
-            frames.AppendLine(string.Format(inv, "{0},{1},{2:0.000},{3:0.00},{4:0.00},{5:0.00},{6}", view, name, GameClock.RealSeconds - start, took, got ? timing[0].cpuMainThreadFrameTime : -1.0, got ? timing[0].gpuFrameTime : -1.0, dearest));
-            yield return null;
+            float own = name == "before" ? 0f : (float)Cost.SpentSince(since, IsOwn);
+            if (own > worstOwn)
+            {
+                worstOwn = own;
+                worstOwnIn = name;
+                worstOwnAt = GameClock.RealSeconds - start;
+            }
+            string dearest = own >= OwnSaidFrom ? Cost.DearestSince(ref since, 10, 0.1, true) : took > FrameMeter.LongFrameMs ? Cost.DearestSince(ref since, 4, 0.5, true) : Cost.DearestSince(ref since, 0, double.MaxValue, false);
+            frames.AppendLine(string.Format(inv, "{0},{1},{2:0.000},{3:0.00},{4:0.00},{5:0.00},{6:0.00},{7}", view, name, GameClock.RealSeconds - start, took, got ? timing[0].cpuMainThreadFrameTime : -1.0, got ? timing[0].gpuFrameTime : -1.0, own, dearest));
+            yield return EndOfFrame;
         }
         into.Add((name, ms, main, Indented(Cost.Report(), 6)));
     }

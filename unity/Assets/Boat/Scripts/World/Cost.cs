@@ -40,6 +40,19 @@ public static class Cost
         return DearestSince(ref since, most, atLeast, say);
     }
 
+    public static double SpentSince(long[] since, System.Func<string, bool> counted)
+    {
+        double ms = 0.0;
+        for (int i = 0; i < names.Count; i++)
+        {
+            if (!counted(names[i])) continue;
+            long spent = ticks[i] - (i < since.Length ? since[i] : 0L);
+            if (spent < 0) spent = ticks[i];
+            ms += spent * 1000.0 / Stopwatch.Frequency;
+        }
+        return ms;
+    }
+
     public static string DearestSince(ref long[] since, int most, double atLeast, bool say)
     {
         if (since.Length < ticks.Length) System.Array.Resize(ref since, ticks.Length);

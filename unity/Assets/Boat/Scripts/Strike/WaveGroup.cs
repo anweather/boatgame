@@ -117,6 +117,28 @@ public sealed class WaveGroup
 
     public bool Over(long tick) => tick >= EndTick;
 
+    public const double MissMargin = 1.0;
+
+    public bool Misses(double minX, double minZ, double maxX, double maxZ, double fromTick, double toTick)
+    {
+        long from = (long)Math.Round((fromTick - StartTick) * 1000.0), to = (long)Math.Round((toTick - StartTick) * 1000.0);
+        if (to < 0 || StartTick + Math.Max(0L, from) / 1000 >= EndTick) return true;
+        double x0 = (minX - X) * 1e3, x1 = (maxX - X) * 1e3, z0 = (minZ - Z) * 1e3, z1 = (maxZ - Z) * 1e3;
+        double nearX = x0 > 0.0 ? x0 : x1 < 0.0 ? -x1 : 0.0, nearZ = z0 > 0.0 ? z0 : z1 < 0.0 ? -z1 : 0.0;
+        double farX = Math.Max(Math.Abs(x0), Math.Abs(x1)), farZ = Math.Max(Math.Abs(z0), Math.Abs(z1));
+        double near = Math.Sqrt(nearX * nearX + nearZ * nearZ), far = Math.Sqrt(farX * farX + farZ * farZ);
+        double margin = MissMargin * 1e3;
+        if (nearX > reachMm + margin || nearZ > reachMm + margin) return true;
+        double first = AlongMm(Math.Max(0L, from)), last = AlongMm(Math.Max(0L, to));
+        if (!RunsIn) return far < startMm + first - halfWidthMm - margin || near > startMm + last + halfWidthMm + margin;
+        double a0 = x0 * Focus.WayX + z0 * Focus.WayZ, a1 = x1 * Focus.WayX + z0 * Focus.WayZ, a2 = x0 * Focus.WayX + z1 * Focus.WayZ, a3 = x1 * Focus.WayX + z1 * Focus.WayZ;
+        double alongLeast = Math.Min(Math.Min(a0, a1), Math.Min(a2, a3)), alongMost = Math.Max(Math.Max(a0, a1), Math.Max(a2, a3));
+        double low = alongLeast < 0.0 ? -far : Leaned(alongLeast), high = alongMost > 0.0 ? far : -Leaned(alongMost);
+        return high < startMm - last - halfWidthMm - margin || low > startMm - first + halfWidthMm + margin;
+    }
+
+    double Leaned(double along) => along * along / Math.Sqrt(along * along + (double)bendMm * bendMm);
+
     public double HeightAt(double x, double z, double tick) => HeightUmAt(x, z, tick) / 1e6;
 
     public long HeightUmAt(double x, double z, double tick) => At(x, z, tick, out long amplitude, out long crest) ? amplitude * crest >> Q : 0;
