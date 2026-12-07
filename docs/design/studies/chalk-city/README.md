@@ -802,6 +802,65 @@ mouth: the merge's shift, 78% and 4 before it); 5 of 17 squares level whole with
 Haho Stone's Ragos and Tomus Streets, Wolo Stone's Wogor Street and Rava Lane), Famegol Stone (by the far mill) and Sano
 Stone level with none needed. Bone's plans byte for byte. Seeds 4 and 9 retaken.
 
+## One main street, gates on the main roads, the terrace's lanes to their ends, 2026-12-07 (C123, C128, C135)
+
+From C121's eye-height read and the user's town design by the five. Built in the core's plan (cloud); the stills are the
+PC's. Measured with `mainstreet 6:chalk --pieces` (new) and `rows 6:chalk --terrace --all`, on `develop` at 944ed37 before.
+Bone's three plans (`city 13 bone`, `city 1 bone`, `city 15 bone`) print the same to the byte, the cost line aside.
+
+**The street order as data (C123).** Chalk's plan rules carry its order (`CityStreetOrder`): the *main street* 10 m wide,
+flint set in chalk, fronted by shops; a *street* (the other major roads and the minor streets) by its rank's width (8 or
+6 m), packed chalk, fronted by homes; a *lane* 2.4 m, a chalk track, fronted by homes. The main street from the landing
+to the market and on to the wool hall is laid at its width; late in the plan, before the wall, the walk from the quay to
+the wool hall's door (by the streets and squares, the narrower ranks dearer) is marked the main street and widened where
+no plot stands; its gaps are filled with rows of workshops, the street's own, and its homes traded for workshops; every
+street is given its order's floor, which play draws (the main street paved and kerbed, the packed chalk streets and the
+chalk tracks trodden, until chalk's own street surface is drawn).
+
+| Tonos's main street | before | after |
+|---|---|---|
+| the walk, quay to market to wool hall | 327 m | 326 m |
+| on the main street | none marked (the island's Kerul Street 121 m, its 6 m piece, Sur Street 180 m, Zehor Street 20 m) | 94%: Kerul Street 127 m and Sur Street 180 m; the last 19 m on Zehor Street, a 6 m minor street, to the hall's door |
+| width | 10 m on the island's piece, 8 m on Sur Street, 6 m at the door | 10 m on all of Kerul and Sur Streets; the widest other street 8 m |
+| floor | paved as every major and minor street | flint set in chalk; every other street packed chalk, every lane a chalk track |
+| fronted at the building line | 11% of 348 m | 32% of 366 m |
+| of that, shops and works | 0% | 71% (11 row workshops laid along it, 4 workshops traded plots with its houses) |
+
+Tonos has 40 workshops, 29 the households want and 11 the main street's own (question 1 below). What still stands in the
+main street's gaps: the terraces' banks Sur Street climbs and the island's main street's switchback at the landing,
+where no plot fits (`rows 6:chalk --main --gaps`).
+
+**Gates on the main roads (C128).** Since the windmills' works roads (C129), Tonos's bank had 7 gates: 6 on three major
+roads that go out through one gate and come back in by another (Riru, Nilonen and Hamu Streets, each twice) and one on
+Mon Lane, the island's path west, 4.4 m wide, 51 m from Hamu Street's gate. A lane's crossing on no major road, a major
+road's gate within 160 m, is now led round outside the bank to the major road (`CityWalls.ToTheMainRoads`): Mon Lane is
+cut back inside to where it meets Hamu Street, and the island's path outside (Suneth Lane) is joined to Hamu Street
+outside its gate by a 27 m lane, so arriving overland from the west leads in through Hamu Street's gate at (-325,105).
+Now 6 gates, every one on a major road; no major road crosses the bank without one (`CityWallTests`).
+
+**The terrace's lanes to their ends (C135).** The measure leaves out a lane's metres beside the market's stalls and
+troughs (within 12 m of its edge) and beside a small square, where no house stands by design. The row filler then draws
+an end house standing back off a gap at a bend or a crossing up to 6 m forward to the building line, and fills each gap
+left with row plots as wide as it holds. Pol Lane's bend (Rino Lane today, its 50 m piece): the two end houses brought
+to the lane, 63% to 77%, its widest gap 17 m to 6 m.
+
+| The market's terrace's lanes, by the changed measure | before | after |
+|---|---|---|
+| Woho Lane (the market's rim, Talin's), 73 m | 82% | 80% |
+| Woho Lane, 20 m | 67% | 66% |
+| Vik Lane (Falol's), 64 m | 76% | 83% |
+| Rino Lane, 82 m | 81% | 81% |
+| Wovak Lane, 36 m | 86% | 86% |
+| Rino Lane (Pol Lane's bend), 50 m | 63% | 77% |
+| Kas Lane, 45 m | 92% | 92% |
+| Vik Lane, 17 m | 48% | 48% |
+| Rino Lane, 22 m | 74% | 74% |
+| Vik Lane, 6 m (a new piece, nothing measured) | - | - |
+| in all | 77.8% of 627 m, 4 over 80% | **80.4% of 624 m, 5 over 80%** |
+
+By the old measure the same lanes were 76% of 640 m before (C118 round 5). Still short: the short pieces of Woho and
+Vik Lanes at their crossings (66% and 48%), where a plot would lie across the next street or over a terrace's edge.
+
 ## Decisions made
 
 - **Tonos is the working chalk city**, as Mawas was bone's. The game's world stays as it is (question 1).
