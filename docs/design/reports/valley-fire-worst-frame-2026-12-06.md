@@ -89,3 +89,35 @@ The main thread's mean fell 25 to 30% in every view (10.0 to 7.1 ms on `valley-f
 faster: a blaze tick still costs about 30 ms of main thread, and the core's prune frame was dearer (14.8 ms). The
 backend was set back to Mono, nothing of it committed. Only these three views were run on it; the tour, the golden
 views and the two-player run were not.
+
+## The core's cuts, chem-core 0.1.2 (I35, 2026-12-07)
+
+The 5e game's chem-core-0.1.2 (8489ba65) synced in (`tools/make/chemistry.mjs sync`), with the four cuts above: the
+counted chance's prune a 64th of its table a tick, the burning cells collected a slice at a time (a tick stage of its
+own, `Collect`; `ValleyChemShown.Stages` 11), a woken chunk's catch-up resumable (`SetActiveSome`, `CatchUpSome`) and
+the chunk hashes refreshable in parts (not needed: the look reads none). The valley now wakes a chunk with
+`SetActiveSome`, its first catch-up tick in the switch, and the rest a tick a part (`Part.CatchUp`, its own cost line)
+before the next switch, under the same budget as every other part.
+
+The same Mac (Apple M2 Pro, Metal, 1920x1080, no Editor open), the same views and commands as above. "Before" is
+develop (B385's build at eee5c1e9, the same code as develop's 9b8b686a), "after" this branch.
+
+| View | Build | Step, worst frame (ms) | Look, worst frame (ms) | Frame mean (ms) | Main thread mean / p95 / worst (ms) | Worst frame (ms) | Ticks a second |
+|---|---|---|---|---|---|---|---|
+| valley-fire | before | 3.56 | 1.50 | 28.09 | 9.96 / 13.04 / 15.75 | 33.92 | 5.98 |
+| valley-fire | after | **3.64** | **1.29** | 28.10 | 10.03 / 13.12 / 18.38 | 34.34 | 5.98 |
+| valley-blaze | before | 13.57 (the tick's start, 13.57) | 3.50 | 28.15 | 10.58 / 13.16 / 20.63 | 34.08 | 3.49 |
+| valley-blaze | after | **4.03** (the tick's start 0.95 at most) | **1.57** | 28.17 | 10.56 / 13.02 / 15.53 | 34.53 | 3.60 |
+| valley-wake (first wake) | before | 5.90 (the first plan, 5.16) | 3.52 | 28.05 | 9.30 / 12.51 / 15.82 | 33.99 | 5.20 |
+| valley-wake (first wake) | after | **4.09** (a wake's part; the first plan 3.73) | **3.16** | 28.08 | 9.40 / 13.23 / 15.00 | 33.71 | 5.09 |
+
+Outputs: `unity/Builds/I35/` in the I35 worktree (`before*`, `after*`: the tables, costs and logs).
+
+- **Every Step and Look worst is under the 4.2 ms bar.** The blaze's one dear frame (the prune at a tick's start,
+  13.6 ms on develop) is gone: the tick's start is under 1 ms. The first wake's dearest frame is 4.1 ms.
+- **The pace is unchanged:** the blaze still steps about 3.6 ticks a second under the 4 ms cap (a blaze tick is about
+  30 ms of main thread here, above), the fire and the wake about 6 and 5. The frame means are unmoved (28.1).
+- **The same world:** the cell hash whole and in parts is the same for the first wake (419e9fd7), 90 ticks of fire
+  (773ad573), the landing's 600 ticks (bfe5cffa, the golden) and the fire walked away from for 1,900 ticks and back
+  (b72e161b, as before: 12 chunks caught up, 5,336 ticks of catch-up in 5,324 parts besides their switches); RngState
+  the seed (1); the bench's run-ahead hashes as before (eec34131, a44b624e).
