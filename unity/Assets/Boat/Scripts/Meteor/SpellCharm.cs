@@ -41,6 +41,7 @@ public class SpellCharm : MonoBehaviour, ICharm
     Vector3 sinkFrom, going;
     Transform thrower;
     Texture2D icon;
+    readonly Vector3[] ringAt = new Vector3[(int)RingSteps];
 
     public static SpellCharm InHand(int hand, string kind = "meteor")
     {
@@ -233,7 +234,7 @@ public class SpellCharm : MonoBehaviour, ICharm
         var from = eyes.position;
         var look = eyes.forward;
         double groundAlong = Meteors.GroundAlong(from, look);
-        Aiming = MeteorAim.Point((from.x, from.y, from.z), (look.x, look.y, look.z), (x, z) => Meteors.SeaAt(x, z), groundAlong, out var p, out _);
+        Aiming = MeteorAim.Point((from.x, from.y, from.z), (look.x, look.y, look.z), Meteors.SeaHeight, Meteors.SeasAlong, groundAlong, out var p, out _);
         ring.enabled = Aiming;
         if (!Aiming) return;
         var meteors = Meteors.Here;
@@ -253,9 +254,9 @@ public class SpellCharm : MonoBehaviour, ICharm
         for (int i = 0; i < RingSteps; i++)
         {
             float a = i * Mathf.PI * 2f / RingSteps;
-            float px = AimAt.x + Mathf.Cos(a) * radius, pz = AimAt.z + Mathf.Sin(a) * radius;
-            ring.SetPosition(i, new Vector3(px, (float)Meteors.GroundYAt(px, pz) + 0.15f, pz));
+            ringAt[i] = new Vector3(AimAt.x + Mathf.Cos(a) * radius, 0f, AimAt.z + Mathf.Sin(a) * radius);
         }
+        LayRing();
     }
 
     void AimBerg(Vector3 from, Vector3 aim)
@@ -267,7 +268,15 @@ public class SpellCharm : MonoBehaviour, ICharm
         ringWidth = Mathf.Max(0.3f, Vector3.Distance(from, AimAt) * 0.004f);
         ring.widthMultiplier = ringWidth;
         int i = 0;
-        foreach (var (x, z) in plan.Outline(plan.X, plan.Z, 0.0, (int)RingSteps)) ring.SetPosition(i++, new Vector3((float)x, (float)Meteors.GroundYAt(x, z) + 0.15f, (float)z));
+        foreach (var (x, z) in plan.Outline(plan.X, plan.Z, 0.0, (int)RingSteps)) ringAt[i++] = new Vector3((float)x, 0f, (float)z);
+        LayRing();
+    }
+
+    void LayRing()
+    {
+        Meteors.GroundYsAt(ringAt, ringAt.Length);
+        for (int i = 0; i < ringAt.Length; i++) ringAt[i].y += 0.15f;
+        ring.SetPositions(ringAt);
     }
 
     void Cast(Vector3 from)
