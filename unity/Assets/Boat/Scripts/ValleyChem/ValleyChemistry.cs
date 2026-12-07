@@ -6,7 +6,7 @@ using Chem;
 using UnityEngine;
 using CellWorld = Chem.World;
 
-// The valley isle as a chemistry world (I26a, D41): the game's chemistry rules over the isle's cells (ValleyCells), every chunk asleep as it is made, world metres turned to the isle's cells around IslandPlan.ValleyCentre, and a step that wakes the chunks near the players (the core's ChunkPlanner) and then steps the world once, whole or in slices (StepSome, I26c). The valley's own reach, twice the core's (the user, 2026-12-05): a chunk wakes within 4 chunks of a player (about 400 m) and stays awake to 6 (about 580 m); sim.json is not changed. Fire keeps chunks awake (the user, 2026-12-06): past the keep a chunk still changing stays awake and wakes the neighbour its edge burns into, the nearest FireKeepsChunks of them at most, each for sim.json's lingerTicks (5 minutes); beyond the cap a fire freezes until someone comes back. Only the host or a lone player steps it (SteppedHere, I26c), every chance site counted (D23: DiceSites 0, the dice' stream untouched). The 5e game's own weather (its rain, storms and meteor showers) never acts on the valley: its calm lasts for ever, so the cells change only by what is done to them.
+// The valley isle as a chemistry world (I26a, D41): the game's chemistry rules over the isle's cells (ValleyCells), every chunk asleep as it is made, world metres turned to the isle's cells around IslandPlan.ValleyCentre, and a step that wakes the chunks near the players (the core's ChunkPlanner) and then steps the world once, whole or a part at a time (StepOne, I32): the plan, each chunk the waking unpacks and each it switches on or off, one a part, then the core's slices of the tick, so the first wake's 81 chunks and a woken chunk's catch-up are not one frame, and a tick a part at a time is the tick whole. The valley's own reach, twice the core's (the user, 2026-12-05): a chunk wakes within 4 chunks of a player (about 400 m) and stays awake to 6 (about 580 m); sim.json is not changed. Fire keeps chunks awake (the user, 2026-12-06): past the keep a chunk still changing stays awake and wakes the neighbour its edge burns into, the nearest FireKeepsChunks of them at most, each for sim.json's lingerTicks (5 minutes); beyond the cap a fire freezes until someone comes back. A deed (Light, Wet, DouseAll) notes the chunks it touched for the look. Only the host or a lone player steps it (SteppedHere, I26c), every chance site counted (D23: DiceSites 0, the dice' stream untouched). The 5e game's own weather (its rain, storms and meteor showers) never acts on the valley: its calm lasts for ever, so the cells change only by what is done to them.
 public sealed class ValleyChemistry
 {
     public static readonly string[] RuleFiles = { "materials.json", "reactions.json", "sim.json", "elements.json", "spells.json", "groups.json" };
@@ -81,6 +81,17 @@ public sealed class ValleyChemistry
     public const int LightReach = 1, MeadowReach = 40;
     public const string Fire = "fire", Water = "water";
 
+    readonly HashSet<(int cx, int cy)> touched = new HashSet<(int cx, int cy)>();
+
+    public IReadOnlyCollection<(int cx, int cy)> Touched => touched;
+
+    public void Looked() => touched.Clear();
+
+    void Touch(int x, int y)
+    {
+        if (x >= 0 && y >= 0 && x < cells.W && y < cells.H) touched.Add((Chunks.ChunkOf(x), Chunks.ChunkOf(y)));
+    }
+
     public int Light(int x, int y)
     {
         int lit = 0;
@@ -88,6 +99,7 @@ public sealed class ValleyChemistry
             for (int dx = -LightReach; dx <= LightReach; dx++)
             {
                 world.Apply(x + dx, y + dy, Fire);
+                Touch(x + dx, y + dy);
                 if (world.IsActiveAt(x + dx, y + dy) && world.At(x + dx, y + dy).Fire > 0) lit++;
             }
         return lit;
@@ -101,6 +113,7 @@ public sealed class ValleyChemistry
             {
                 if (dx * dx + dy * dy > reach * reach || !world.IsActiveAt(x + dx, y + dy)) continue;
                 world.Apply(x + dx, y + dy, Water, power);
+                Touch(x + dx, y + dy);
                 wet++;
             }
         return wet;
@@ -115,7 +128,11 @@ public sealed class ValleyChemistry
             for (int i = 0; i < all.Length; i++)
                 if (all[i].Fire > 0) burning.Add(((cx << Chunks.Shift) + (i & Chunks.Mask), (cy << Chunks.Shift) + (i >> Chunks.Shift)));
         }
-        foreach (var (x, y) in burning) world.Apply(x, y, Water);
+        foreach (var (x, y) in burning)
+        {
+            world.Apply(x, y, Water);
+            Touch(x, y);
+        }
         return burning.Count;
     }
 
@@ -145,17 +162,62 @@ public sealed class ValleyChemistry
         return true;
     }
 
-    public void Step(IReadOnlyList<Vector2> players)
+    public enum Part { Plan, Unpack, Switch, Begin, Slice }
+
+    readonly List<ChunkSwitch> switches = new List<ChunkSwitch>();
+    readonly List<(int cx, int cy)> unpacks = new List<(int cx, int cy)>();
+    readonly HashSet<(int cx, int cy)> unpacking = new HashSet<(int cx, int cy)>();
+    int switchAt, unpackAt;
+    bool planned;
+
+    static readonly Func<bool> Once = () => true;
+    static readonly Func<bool> Never = () => false;
+
+    public bool Busy => planned || world.TickInProgress;
+
+    public Part Coming => !Busy ? Part.Plan : unpackAt < unpacks.Count ? Part.Unpack : switchAt < switches.Count ? Part.Switch : world.TickInProgress ? Part.Slice : Part.Begin;
+
+    public int Waking => unpacks.Count - unpackAt + switches.Count - switchAt;
+
+    public bool StepOne(IReadOnlyList<Vector2> players)
     {
-        world.FinishTick();
-        Plan(players);
-        world.Step();
+        switch (Coming)
+        {
+            case Part.Plan:
+                Plan(players);
+                return false;
+            case Part.Unpack:
+                var (cx, cy) = unpacks[unpackAt++];
+                if (world.IsPacked(cx, cy)) world.Unpack(cx, cy);
+                return false;
+            case Part.Switch:
+                var s = switches[switchAt++];
+                if (world.HasChunk(s.CX, s.CY)) world.SetActive(s.CX, s.CY, s.Active);
+                return false;
+            case Part.Begin:
+                planned = false;
+                return world.StepSome(Once);
+            default:
+                return world.StepSome(Once);
+        }
     }
 
     public bool StepSome(IReadOnlyList<Vector2> players, Func<bool> over)
     {
-        if (!world.TickInProgress) Plan(players);
-        return world.StepSome(over);
+        while (true)
+        {
+            if (StepOne(players)) return true;
+            if (over()) return false;
+        }
+    }
+
+    public bool Finish() => Busy && StepSome(null, Never);
+
+    public void Step(IReadOnlyList<Vector2> players)
+    {
+        Finish();
+        Plan(players);
+        StepSome(players, Never);
     }
 
     public const float FullWind = 8f;
@@ -200,12 +262,28 @@ public sealed class ValleyChemistry
     {
         Blow();
         near.Clear();
+        switches.Clear();
+        unpacks.Clear();
+        unpacking.Clear();
+        switchAt = unpackAt = 0;
+        planned = true;
         if (players != null)
             foreach (var p in players) near.Add(CellOf(p));
         if (near.Count == 0)
         {
             if (Awake > 0) world.SetAllActive(false);
+            return;
         }
-        else ChunkStreaming.Apply(world, planner.Plan(world, near));
+        switches.AddRange(planner.Plan(world, near));
+        foreach (var s in switches)
+        {
+            if (!s.Active || !world.HasChunk(s.CX, s.CY) || world.IsActive(s.CX, s.CY)) continue;
+            for (int dy = -1; dy <= 1; dy++)
+                for (int dx = -1; dx <= 1; dx++)
+                {
+                    int cx = s.CX + dx, cy = s.CY + dy;
+                    if (world.HasChunk(cx, cy) && world.IsPacked(cx, cy) && unpacking.Add((cx, cy))) unpacks.Add((cx, cy));
+                }
+        }
     }
 }

@@ -19,8 +19,14 @@ chemistry core (`packages/com.anweather.chemistry-core`), proved without Unity, 
   (`ValleyRules`), a world of 1728 x 1728 cells (27 x 27 chunks) made from `ValleyCells` with every chunk asleep;
   `CellOf` turns world metres into the isle's cells around `IslandPlan.ValleyCentre`, `MetresOf` back; `Step(players)`
   plans with the core's `ChunkPlanner`, applies the switches and steps the world once (six steps a second of play);
-  `StepSome(players, over)` does the same a slice at a time (the core's `World.StepSome`), planning only between whole
-  ticks, so a tick cut into slices is the tick whole (I26c). `SteppedHere(together, hosting)`: only the host or a lone
+  `StepOne(players)` does one part of it (I32): the plan (`Part.Plan`), then each chunk the plan's waking unpacks
+  (`Unpack`, the chunk and the eight round each woken one, the core's `World.Unpack`), each switch on or off (`Switch`,
+  where a stopped chunk's catch-up runs), the tick's start (`Begin`) and the core's slices (`Slice`, `World.StepSome`
+  a slice at a time); `StepSome(players, over)` runs parts until `over`, `Finish()` the rest of a tick begun (a deed
+  first finishes it), `Coming` names the next part. Unpacking ahead of the switch changes memory and time only, and the
+  switches go in the plan's order, so the first wake cut into 1 plan, 121 unpacks and 81 switches is the wake whole, and a
+  tick a part at a time the tick whole (`TheFirstWakeIsCutAChunkAPartAndIsTheWakeWhole`,
+  `WalkedAwayAndBackAPartAtATimeIsTheSameAsWhole`). `SteppedHere(together, hosting)`: only the host or a lone
   player steps it. `DiceSites` counts the chance sites the rules leave to the dice (0: every site is `counted`, D23).
 - **The valley's settings**, set on its rules and not in `sim.json`: a chunk wakes within 4 chunks of a player (about
   400 m) and stays awake to 6 (about 580 m), twice the core's (the user, 2026-12-05). **Fire keeps chunks awake** (the
@@ -44,8 +50,11 @@ chemistry core (`packages/com.anweather.chemistry-core`), proved without Unity, 
   round of cells), `DouseAll()` (water on every burning cell awake), `MeadowNear(x, y)` (the nearest cell whose 3 x 3 is
   all grass, within 40); a deed acts only on awake cells.
 - `ValleyCellLook` (plain, I26b): each cell packed into four bytes (r burning, g wet, b scorched, a smoke) a chunk at a
-  time: only the awake chunks the core's chunk hashes say changed (`RefreshChunkHashes`) and those still drying (every
-  6 ticks), and of those only the ones whose bytes moved are handed on (`Look()`). Wet is standing water on dry ground
+  time. After each tick `Ticked()` marks the awake chunks live this tick or the last (the core's `LastLive`: something
+  burning, smoking, flowing, cooling or growing in it), those a deed touched (`ValleyChemistry.Touched`) and those still
+  drying (every 6 ticks); `LookSome(over)` packs the marked a chunk at a time until `over`, and hands on only the ones
+  whose bytes moved; `Look()` is both, whole. (Before I32 it asked the core's chunk hashes, `RefreshChunkHashes`, which
+  hashes every touched chunk at once, 2 to 5 ms a tick on .NET in a fire and all 729 on the first look, 0.3 s.) Wet is standing water on dry ground
   (128 and up, deeper more) or the damp it leaves (1 to 127, fading as it dries); the sea's, lakes' and rivers' own
   water is never wet ground. Scorched is the ash a burnt cell keeps (255), or grass or brush burnt to dirt without it
   (170; 80 once green shoots come). It lists the burning and smoking cells by chunk (`PickBurning`, `PickSmoking`: a few
@@ -54,10 +63,14 @@ chemistry core (`packages/com.anweather.chemistry-core`), proved without Unity, 
   is handed in. **Only on the host or a lone player** (`Peers.Net`, I26c): a joiner makes, steps and draws nothing
   (logged once, "VALLEY CHEM a joiner: no world here"), and drops a world it made alone before joining; the host's
   characters are every player's place (`Crews.Shared`). Sending the cells to joiners is I27. It makes the chemistry when a player first comes within 600 m of the isle's reach (about 0.1 s, its
-  file and the rules read again from StreamingAssets), then steps it 6 times a second of the game clock, a tick in slices within `StepBudgetMs` (3 ms) a frame, or `StepShare` (15%) of the last frame's
+  file and the rules read again from StreamingAssets), then steps it 6 times a second of the game clock, a tick a part at a time within `StepBudgetMs` (3 ms) a frame, or `StepShare` (15%) of the last frame's
   time when frames are slow (so it keeps its 6 ticks a second at 10 frames a second; two builds on the Mac at 3 ms alone
-  stepped 3 a second) (at most 2 ticks owed, the rest dropped; none while `Held`; its cost line `ValleyChemShown.Step`, the changed chunks' packing
-  `ValleyChemShown.Look`) with the players' places (`Crews.Shared`'s feet, else `Crews.Here`) and a measurer's
+  stepped 3 a second), but never more than `StepMostMs` (4 ms, I32: the worst frame inside its budget; at 10 frames a
+  second that costs the pace, about 2 to 3 ticks a second on Mono), less `LookLeastMs` (0.5 ms) kept for the look (at most 2 ticks owed, the rest dropped; none while `Held`). A part
+  starts only when the dearest of the last 16 of its kind (a slice's kind its stage) fits what is left, or nothing ran yet this frame (I32), so the
+  frame's step stays inside its budget but for a part dearer than the budget alone. Its cost lines: `ValleyChemShown.Step`
+  (all of it), inside it `.Plan`, `.Wake` (unpacks and switches), `.Begin` (the core's tick start) and `.Slice`; the
+  look's packing, after it in what the step left (at least 0.5 ms), `ValleyChemShown.Look` with the players' places (`Crews.Shared`'s feet, else `Crews.Here`) and a measurer's
   `Watched` place as its characters. After each step the changed chunks are sent (24 a frame at most) into one texture
   of the whole isle, 1728 x 1728 RGBA32 (12 MB on the graphics card), each chunk a 64 x 64 upload copied into its place
   (`Graphics.CopyTexture`); `GroundCells` (`Scripts/World/`) sets it and its place for the drawing, and the ground
@@ -78,13 +91,18 @@ chemistry core (`packages/com.anweather.chemistry-core`), proved without Unity, 
   chemistry made fresh around the view's eye, a fire lit on the meadow nearest that place (metres from the isle's
   middle) or the ground wet there, run that many seconds at once and held still for the picture
   (`tools/views/near/valley-fire-views.txt`). The bench's `valley-meadow`, `valley-fire` and `valley-blaze` (the landing's meadow seen
-  from 40 m, before it is lit, 60 s and 300 s after, the fire left burning), only when named (`-bench-views`). Two
+  from 40 m, before it is lit, 60 s and 300 s after, the fire left burning), and `valley-wake` (I32: the chemistry made
+  fresh and held through the settle, let go as the measuring starts, so the first wake is in the measured frames), only
+  when named (`-bench-views`); each says how many times the valley stepped ("BENCH <view>: the valley stepped"). Two
   players: `node tools/make/net.mjs <folder> 90 local valley` (`NetValleyTest`: the host lights the landing's meadow, its
   cell hash must change; the joiner must have no world).
-- **Its logs:** every 5 minutes of steps and after a run ahead, "VALLEY CHEM step n (tick t): rng r (seed 1), dice sites
-  0; chunks awake, kept by fire (at most 24), cells burning, hash" (the dice' stream must stay the seed).
+- **Its logs:** every 5 minutes of steps, "VALLEY CHEM step n (tick t): rng r (seed 1), dice sites 0; chunks awake, kept
+  by fire (at most 24), cells burning" (the dice' stream must stay the seed); after a run ahead the same with the cell
+  hash (the whole isle's, 0.26 s on .NET: not said in play since I32).
 - Not here yet: sending the cells to joiners, torches, meteors, rain (I27), saving a burn (the isle comes back fresh on
-  a reload). The first step still wakes 81 chunks in one frame (the plan and its catch-up are not sliced).
+  a reload). **What only the core can cut** (I32, `docs/design/reports/valley-fire-worst-frame-2026-12-06.md`): a
+  woken chunk's catch-up (up to 720 ticks of it inside one `SetActive`), the tick's start (`BeginTick` reads every awake
+  cell for the burning list) and the making (`ValleyChemShown.Make`, the isle's world built in one frame).
 
 ## As a module (R25)
 

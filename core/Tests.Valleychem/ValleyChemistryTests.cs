@@ -1,4 +1,4 @@
-// The valley isle as a chemistry world (I26a, D41), without Unity: the isle's 1728 x 1728 cells made as the core's ground by the user's ruling on each look, every chunk asleep; a player on the 135-degree landing beach wakes the chunks within the valley's reach (4 chunks, kept to 6) and no others; grass lit beside them burns and spreads the same on every run and thread, whole or a tick in slices, every chance site counted and nothing drawn from the dice in five minutes of fire; fire keeps chunks awake past the keep, at most the cap's, so a fire burns on past the players' area and, walked away from, burns on in the cap's chunks; only the host or a lone player steps it.
+// The valley isle as a chemistry world (I26a, D41), without Unity: the isle's 1728 x 1728 cells made as the core's ground by the user's ruling on each look, every chunk asleep; a player on the 135-degree landing beach wakes the chunks within the valley's reach (4 chunks, kept to 6) and no others; grass lit beside them burns and spreads the same on every run and thread, whole, a tick in slices or a part at a time (the first wake a chunk a part, a fire walked away from and back to), every chance site counted and nothing drawn from the dice in five minutes of fire; fire keeps chunks awake past the keep, at most the cap's, so a fire burns on past the players' area and, walked away from, burns on in the cap's chunks; only the host or a lone player steps it.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -232,6 +232,13 @@ public class ValleyChemistryTests
         Assert.That(v.world.ChunkHash(far.cx, far.cy), Is.EqualTo(farBefore));
     }
 
+    static ValleyChemistry Sliced(ValleyChemistry v, IReadOnlyList<Vector2> players, int ticks)
+    {
+        for (int t = 0; t < ticks;)
+            if (v.StepOne(players)) t++;
+        return v;
+    }
+
     [Test, Category("Long")]
     public void GrassLitBesideAPlayerBurnsTheSameEverywhere()
     {
@@ -241,6 +248,8 @@ public class ValleyChemistryTests
         double tick = (CpuMs() - began) / 600;
         string first = once.world.CellHash();
         int caught = Caught(once, fire, 200);
+        string sliced = Sliced(Blown(Lit(out _)), players, 599).world.CellHash();
+        Assert.That(sliced, Is.EqualTo(first), "a part at a time, the same");
         string second = Run(Blown(Lit(out _)), players, 599).world.CellHash();
         string other = null;
         var thread = new Thread(() => other = Run(Blown(Lit(out _)), players, 599).world.CellHash());
@@ -292,6 +301,53 @@ public class ValleyChemistryTests
         Assert.That(slices, Is.GreaterThan(ticks), "a tick is cut");
         Assert.That(sliced.world.Tick, Is.EqualTo(whole.world.Tick));
         Assert.That(sliced.world.CellHash(), Is.EqualTo(whole.world.CellHash()));
+    }
+
+    [Test]
+    public void TheFirstWakeIsCutAChunkAPartAndIsTheWakeWhole()
+    {
+        var players = new[] { Landing() };
+        var whole = Make();
+        whole.Step(players);
+        var cut = Make();
+        var parts = new Dictionary<ValleyChemistry.Part, int>();
+        int mostWokenAtOnce = 0, mostUnpackedAtOnce = 0;
+        bool ticked = false;
+        while (!ticked)
+        {
+            var part = cut.Coming;
+            parts[part] = parts.TryGetValue(part, out int n) ? n + 1 : 1;
+            int awake = cut.Awake, unpacked = cut.world.UnpackedCount;
+            ticked = cut.StepOne(players);
+            if (part == ValleyChemistry.Part.Switch) mostWokenAtOnce = Math.Max(mostWokenAtOnce, cut.Awake - awake);
+            if (part == ValleyChemistry.Part.Unpack) mostUnpackedAtOnce = Math.Max(mostUnpackedAtOnce, cut.world.UnpackedCount - unpacked);
+        }
+        TestContext.Out?.WriteLine($"VALLEY CHEMISTRY the first wake in parts: {string.Join(", ", parts.Select(p => p.Key + " " + p.Value))}; at most {mostWokenAtOnce} chunk woken and {mostUnpackedAtOnce} unpacked a part; {cut.Awake} awake, hash {cut.world.CellHash()}, whole {whole.world.CellHash()}");
+        Assert.That(parts[ValleyChemistry.Part.Plan], Is.EqualTo(1));
+        Assert.That(parts[ValleyChemistry.Part.Switch], Is.EqualTo(MostWoken), "each chunk woken in a part of its own");
+        Assert.That(parts[ValleyChemistry.Part.Unpack], Is.EqualTo(cut.world.UnpackedCount), "each chunk unpacked in a part of its own");
+        Assert.That(mostWokenAtOnce, Is.EqualTo(1));
+        Assert.That(mostUnpackedAtOnce, Is.EqualTo(1));
+        Assert.That(cut.Awake, Is.EqualTo(whole.Awake));
+        Assert.That(cut.world.Tick, Is.EqualTo(whole.world.Tick));
+        Assert.That(cut.world.CellHash(), Is.EqualTo(whole.world.CellHash()));
+        Assert.That(cut.Busy, Is.False);
+    }
+
+    [Test]
+    public void ADeedMidWakeFinishesTheTickFirst()
+    {
+        var players = new[] { Landing() };
+        var whole = Make();
+        whole.Step(players);
+        var cut = Make();
+        for (int i = 0; i < 40; i++) cut.StepOne(players);
+        Assert.That(cut.Busy, "mid wake");
+        Assert.That(cut.Finish(), Is.True, "the tick finished");
+        Assert.That(cut.Busy, Is.False);
+        Assert.That(cut.world.Tick, Is.EqualTo(whole.world.Tick));
+        Assert.That(cut.world.CellHash(), Is.EqualTo(whole.world.CellHash()));
+        Assert.That(cut.Finish(), Is.False, "nothing left to finish");
     }
 
     [Test, Category("Smoke")]
@@ -456,6 +512,32 @@ public class ValleyChemistryTests
         Assert.That(v.world.Tick, Is.GreaterThanOrEqualTo(5 * 60 * 6), "five minutes of fire");
         Assert.That(v.world.RngState, Is.EqualTo(ValleyChemistry.Seed), "the dice' stream untouched");
         Assert.That(v.DiceSites(), Is.Zero);
+    }
+
+    public const int AwayPastTheLinger = 1900;
+
+    [Test, Category("Long")]
+    public void WalkedAwayAndBackAPartAtATimeIsTheSameAsWhole()
+    {
+        var hashes = new List<string>();
+        foreach (bool cut in new[] { false, true })
+        {
+            var v = Make();
+            var here = new[] { v.MetresOf(BroadMeadow.x, BroadMeadow.y) };
+            var away = new[] { here[0] + new Vector2(3000f, 3000f) };
+            Func<ValleyChemistry, Vector2[], int, ValleyChemistry> run = cut ? Sliced : Run;
+            run(v, here, 1);
+            Light(v, BroadMeadow);
+            run(v, here, 299);
+            run(v, away, AwayPastTheLinger);
+            run(v, here, 120);
+            int caughtUp = v.world.ActiveChunks.Count(c => v.world.CaughtUp(c.cx, c.cy) > 0);
+            hashes.Add(v.world.CellHash());
+            TestContext.Out?.WriteLine($"VALLEY CHEMISTRY walked away {AwayPastTheLinger} ticks and back {(cut ? "a part at a time" : "whole")}: {v.Awake} awake, {caughtUp} caught up on waking, rng {v.Rng}, hash {hashes[^1]}");
+            Assert.That(caughtUp, Is.GreaterThan(0), "chunks left burning past their linger caught up when woken");
+            Assert.That(v.Rng, Is.EqualTo(ValleyChemistry.Seed));
+        }
+        Assert.That(hashes[1], Is.EqualTo(hashes[0]), "the fire left, caught up and woken again a part at a time burns as whole");
     }
 
     [Test]

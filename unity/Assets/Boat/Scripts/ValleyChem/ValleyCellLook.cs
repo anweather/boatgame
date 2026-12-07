@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using Chem;
 using UnityEngine;
 
-// The valley isle's cells as they are drawn (I26b): each cell packed into four bytes (burning, wet, scorched, smoke), a chunk at a time, only the awake chunks that changed since the last look (the core's chunk hashes made stale by a touched cell) and those still drying (every DryingEvery ticks), and of those only the ones whose bytes moved are handed on to be sent; the burning and smoking cells listed by chunk, so a few at a time near the eye can be picked for flames and smoke, and the fire's middle found. Wet is standing water on dry ground (more the deeper) or the damp it leaves (fading as it dries); scorched is the ash a burnt cell keeps, or burnt ground without it (grass or brush gone to dirt, less once green shoots come); the sea's, the lakes' and the rivers' own water is not wet ground.
+// The valley isle's cells as they are drawn (I26b): each cell packed into four bytes (burning, wet, scorched, smoke), a chunk at a time, as many as a frame's budget allows (LookSome, I32): only the awake chunks live this tick or the last (the core's LastLive: burning, smoking, flowing, cooling, growing), those a deed touched and those still drying (every DryingEvery ticks), and of those only the ones whose bytes moved are handed on to be sent; the burning and smoking cells listed by chunk, so a few at a time near the eye can be picked for flames and smoke, and the fire's middle found. Wet is standing water on dry ground (more the deeper) or the damp it leaves (fading as it dries); scorched is the ash a burnt cell keeps, or burnt ground without it (grass or brush gone to dirt, less once green shoots come); the sea's, the lakes' and the rivers' own water is not wet ground.
 public sealed class ValleyCellLook
 {
-    public const int Channels = 4, ChunkSide = Chunks.Size, ChunkBytes = Chunks.Area * Channels, DryingEvery = 6;
+    public const int Channels = 4, ChunkSide = Chunks.Size, ChunkBytes = Chunks.Area * Channels, DryingEvery = 6, LiveTicks = 1;
     public const int Fire = 0, Wet = 1, Scorch = 2, Smoke = 3;
     public const byte Ash = 255, Burnt = 170, Shoots = 80, Pooled = 128;
     public const int FireStep = 53, FireFrom = 96, WaterStep = 16, SmokeStep = 60;
@@ -49,24 +49,44 @@ public sealed class ValleyCellLook
         return b == null ? (byte)0 : b[((Chunks.LocalOf(y) << Chunks.Shift) + Chunks.LocalOf(x)) * Channels + channel];
     }
 
-    public IReadOnlyList<(int cx, int cy)> Look()
+    public int Marked => marked.Count;
+
+    static readonly Func<bool> Never = () => false;
+
+    public void Ticked()
     {
-        changed.Clear();
         var w = chem.world;
-        foreach (var e in w.RefreshChunkHashes()) marked.Add(Key(e.X, e.Y));
+        foreach (var (cx, cy) in w.ActiveChunks)
+            if (w.Tick - w.LastLive(cx, cy) <= LiveTicks) marked.Add(Key(cx, cy));
+        foreach (var (cx, cy) in chem.Touched) marked.Add(Key(cx, cy));
+        chem.Looked();
         if (drying.Count > 0 && w.Tick - driedAt >= DryingEvery)
         {
             driedAt = w.Tick;
             foreach (int k in drying) marked.Add(k);
         }
-        foreach (int k in marked)
+    }
+
+    public IReadOnlyList<(int cx, int cy)> LookSome(Func<bool> over)
+    {
+        changed.Clear();
+        var w = chem.world;
+        while (marked.Count > 0)
         {
+            int k = marked.Min;
+            marked.Remove(k);
             int cx = k % side, cy = k / side;
             if (!w.IsActive(cx, cy)) continue;
             if (Pack(cx, cy)) changed.Add((cx, cy));
+            if (over()) break;
         }
-        marked.Clear();
         return changed;
+    }
+
+    public IReadOnlyList<(int cx, int cy)> Look()
+    {
+        Ticked();
+        return LookSome(Never);
     }
 
     bool Pack(int cx, int cy)
