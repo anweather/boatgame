@@ -530,11 +530,20 @@ public class ValleyChemistryTests
             Light(v, BroadMeadow);
             run(v, here, 299);
             run(v, away, AwayPastTheLinger);
-            run(v, here, 120);
-            int caughtUp = v.world.ActiveChunks.Count(c => v.world.CaughtUp(c.cx, c.cy) > 0);
+            int catchUpParts = 0;
+            if (cut)
+                for (int t = 0; t < 120;)
+                {
+                    if (v.Coming == ValleyChemistry.Part.CatchUp) catchUpParts++;
+                    if (v.StepOne(here)) t++;
+                }
+            else run(v, here, 120);
+            var caught = v.world.ActiveChunks.Where(c => v.world.CaughtUp(c.cx, c.cy) > 0).ToList();
+            int caughtUp = caught.Count, caughtTicks = caught.Sum(c => v.world.CaughtUp(c.cx, c.cy));
             hashes.Add(v.world.CellHash());
-            TestContext.Out?.WriteLine($"VALLEY CHEMISTRY walked away {AwayPastTheLinger} ticks and back {(cut ? "a part at a time" : "whole")}: {v.Awake} awake, {caughtUp} caught up on waking, rng {v.Rng}, hash {hashes[^1]}");
+            TestContext.Out?.WriteLine($"VALLEY CHEMISTRY walked away {AwayPastTheLinger} ticks and back {(cut ? "a part at a time" : "whole")}: {v.Awake} awake, {caughtUp} caught up on waking ({caughtTicks} ticks, {catchUpParts} catch-up parts), rng {v.Rng}, hash {hashes[^1]}");
             Assert.That(caughtUp, Is.GreaterThan(0), "chunks left burning past their linger caught up when woken");
+            if (cut) Assert.That(catchUpParts, Is.EqualTo(caughtTicks - caughtUp), "a woken chunk's catch-up a tick a part, its first in its switch");
             Assert.That(v.Rng, Is.EqualTo(ValleyChemistry.Seed));
         }
         Assert.That(hashes[1], Is.EqualTo(hashes[0]), "the fire left, caught up and woken again a part at a time burns as whole");
