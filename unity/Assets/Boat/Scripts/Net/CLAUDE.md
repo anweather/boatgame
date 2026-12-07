@@ -42,6 +42,13 @@ GameObjects, one player hosting.
   clear of R03).
 - `NetSession`: host or join, by address or by a Relay join code; the debug
   panel's buttons, and command-line flags for tests.
+- **A crew member's clock follows the host's** (`HostClockFollow`, plain, `core/Tests.Net/HostClockFollowTests.cs`; B386):
+  from the host's last anchor (`hostClock`), run on by the network's time no more than `MostAhead` (0.2 s) past the last
+  network moment the host was heard at (`hostHeard`, sent every tick), and never stepped back by a small amount. The
+  host's clock is Unity's game time, which drops what a frame takes past 0.1 s (the Maximum Allowed Timestep), so a
+  host's hitch of half a second left its clock half a second behind the network's; before B386 the crew member ran on
+  meanwhile with the raft held at its last place, up to 1.5 m (2.11 m in one X28 run) off the host's at the same shared
+  moment, and was then set back by the next anchor.
 - `NetWorld`: the host's clock, hurried time and hand-set wind, for everyone;
   also the starting wind, the gust's moment and place and the new mast
   (`../Land/CLAUDE.md`), loose things (`LooseShared`, the pulls list and their RPCs)
@@ -80,10 +87,14 @@ agree: at each moment of the joiner's report against the host's at the same cloc
 its heading within 10 degrees and its rudder within 10 of the host's (the host's between its two reports), every
 player within 2 m of the way the host had it between those two reports (a boarding or a deed's put is a step, not a
 slide), the hour within 0.05 h of the host's span (the gong moves the day on at one shared moment, B276) (`reports.agree`, T55; a moment across a skip or a raft's jump left out);
-one over fails the run (exit 1). Before T55 it passed whenever both wrote a report. Each copy writes its report every real second and, while the game is hurried, at every half second of the shared clock (B350; unhurried, a joiner's first frame after taking the host's clock would report its players not yet placed): hurried at 6 to 7 times, a report a real second left the host's rows 6 to 7 game seconds apart, and the raft rolling and yawing in a swell between two of them, taken as a straight line, stood 2.25 m and 11.4 degrees off the joiner's, though the two copies at the same moment were within 1.23 m. It passes `-aboard`, copies the save folder and the settings aside
+one over fails the run (exit 1), as does any printed line saying FAIL (`reports.failing`, B386: a pennant's FAIL
+once exited 0). Before T55 it passed whenever both wrote a report. Each copy writes its report every real second and, while the game is hurried, at every half second of the shared clock (B350; unhurried, a joiner's first frame after taking the host's clock would report its players not yet placed): hurried at 6 to 7 times, a report a real second left the host's rows 6 to 7 game seconds apart, and the raft rolling and yawing in a swell between two of them, taken as a straight line, stood 2.25 m and 11.4 degrees off the joiner's, though the two copies at the same moment were within 1.23 m. It passes `-aboard`, copies the save folder and the settings aside
 before and puts them back after, and takes the graphics lock. `stopGames`
 stops only this clone's build, by its path, never another clone's.
 
+- `--raft-log` (B386): each copy also writes the raft's place at every network tick, with its frame, the shared clock and
+  how long since the host was heard (`Runs/NetRaftLog`, `-net-raft-log <file>`, off unless asked), into `host-raft.txt`
+  and `client-raft.txt`.
 - `make/net.mjs <folder> 30`: the everyday check: two players and a rudder at 35
   degrees.
 - `build` (90): the two build the raft together by script

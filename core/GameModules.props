@@ -425,6 +425,7 @@
     <GameModuleFile Include="$(Game)Play/ViewClear.cs"                                   Module="player" />
     <GameModuleFile Include="$(Game)Sound/Muffle.cs"                                     Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SurfHeard.cs"                                  Module="sound" />
+    <GameModuleFile Include="$(Game)Net/HostClockFollow.cs"                              Module="net" />
     <GameModuleFile Include="$(Game)Net/NetVersion.cs"                                   Module="net" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)Weather/Program.cs"              Module="measure" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/Passage.cs"                Module="measure" />

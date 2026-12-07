@@ -454,3 +454,16 @@ test('the doors the joiner pushed while the host was away are open on both as th
   assert.match(shut.join('\n'), /9 of 10 open on both machines \(109: open on the joiner, shut on the host\)/);
   assert.ok(reports.cityAway({ host: host('open'), client: crew('locked') }).some((l) => l.startsWith('FAIL')));
 });
+
+test('a printed FAIL line fails the two-player run, whatever printed it (B386)', () => {
+  assert.equal(reports.failing("pennant: every boat's pennant on the joiner's screen against the host's: in a breeze at most 10.9 degrees (FAIL, the limit 10)"), true);
+  assert.equal(reports.failing('FAIL the guest never pushed a door'), true);
+  assert.equal(reports.failing('the meteors: both copies show the same six strikes and rings'), false);
+  assert.equal(reports.failing('FAILED'), false);
+  const pennant = reports.pennant(...['10.9', '0.0'].map((p, i) => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((c) => `t=1.0 ${i ? 'client' : 'host'} listening=True clients=2 clock=${c + 10}.00 world=1 hour=1 times=1.0 | Log raft at (1.00,0.00,2.00) water=0.00 heading=10 rudder=0 roll=0.0 blade=0.0 pennant=${p}/0.0 | wind toward 90.00 at 3.000 breeze none`).join('\n')));
+  assert.equal(pennant.ok, false);
+  assert.ok(pennant.lines.some(reports.failing));
+  const net = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'make', 'net.mjs'), 'utf8');
+  const judged = net.slice(net.indexOf('const r = reports.compare('), net.indexOf('} catch (e) {'));
+  assert.ok(judged.length > 0 && !judged.includes('console.log('), 'net.mjs prints its verdicts only through say, which fails the run on a FAIL line');
+});
