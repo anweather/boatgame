@@ -335,9 +335,9 @@ public class FrameMeter : MonoBehaviour
             return;
         }
         shown.Watched = shore;
-        shown.Held = false;
+        shown.Held = v.valleyWake;
         shown.Make();
-        shown.Step();
+        if (!v.valleyWake) shown.Step();
         var landing = shown.Valley.CellOf(shore);
         shown.Valley.MeadowNear(landing.x, landing.y, out var meadow);
         var fire = shown.Ground(meadow.x, meadow.y);
@@ -519,6 +519,7 @@ public class FrameMeter : MonoBehaviour
             if (profileFirst) StartCoroutine(Profiled(v.name));
             Begin();
             Cost.Report();
+            if (v.valleyWake && ValleyChemShown.Instance != null) ValleyChemShown.Instance.Held = false;
             if (v.arrive != null) yield return Arrive(v);
             else if (v.cast != null) yield return BenchCast.Run(v, benchFile);
             else yield return GameClock.WaitReal(seconds);

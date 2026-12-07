@@ -116,7 +116,7 @@ public struct BenchView
     public float yaw, pitch;
     public bool aboard, torch, castles, ship, sail, past, ownSky, underWay;
     public int fire, holes;
-    public bool valley;
+    public bool valley, valleyWake;
     public float valleyFire;
     public float city;
     public bool beside;
@@ -173,6 +173,7 @@ public static class BenchViews
         new() { name = "valley-meadow", clock = 2400, hour = 15.5f, valley = true, weather = Fair },
         new() { name = "valley-fire",   clock = 2400, hour = 15.5f, valley = true, valleyFire = 60f, weather = Fair },
         new() { name = "valley-blaze",  clock = 2400, hour = 15.5f, valley = true, valleyFire = 300f, weather = Fair },
+        new() { name = "valley-wake",   clock = 2400, hour = 15.5f, valley = true, valleyWake = true, weather = Fair },
         new() { name = "arrive-home",   clock = 2400, hour = 15.5f, arrive = "home",   weather = Fair },
         new() { name = "arrive-wreck",  clock = 2400, hour = 15.5f, arrive = "wreck",  weather = Fair },
         new() { name = "arrive-forest", clock = 2400, hour = 15.5f, arrive = "forest", weather = Fair },
