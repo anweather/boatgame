@@ -170,19 +170,46 @@ public static class CityWalls
 
     public static readonly WallStyle Bone = new WallStyle
     {
-        kind = WallKind.Wall, name = "rib wall", gate = "jaw gate", pier = "vertebra pier",
-        high = BoneWall.RibTop, thick = BoneWall.Deep, clear = 4f, gateHigh = BoneWall.JawRise, pierWide = BoneWall.PierWide, postEvery = BoneWall.RibEvery,
-        tower = BoneWall.TowerName, towerHigh = BoneWall.TowerHigh, towerWide = BoneWall.TowerWide,
-        turret = BoneWall.TurretName, turretHigh = BoneWall.TurretHigh, turretWide = BoneWall.TurretWide,
-        watchtower = BoneWall.WatchtowerName, watchHigh = BoneWall.WatchHigh, watchWide = BoneWall.WatchWide,
+        kind = WallKind.Wall,
+        name = "rib wall",
+        gate = "jaw gate",
+        pier = "vertebra pier",
+        high = BoneWall.RibTop,
+        thick = BoneWall.Deep,
+        clear = 4f,
+        gateHigh = BoneWall.JawRise,
+        pierWide = BoneWall.PierWide,
+        postEvery = BoneWall.RibEvery,
+        tower = BoneWall.TowerName,
+        towerHigh = BoneWall.TowerHigh,
+        towerWide = BoneWall.TowerWide,
+        turret = BoneWall.TurretName,
+        turretHigh = BoneWall.TurretHigh,
+        turretWide = BoneWall.TurretWide,
+        watchtower = BoneWall.WatchtowerName,
+        watchHigh = BoneWall.WatchHigh,
+        watchWide = BoneWall.WatchWide,
     };
 
     public static readonly WallStyle Chalk = new WallStyle
     {
-        kind = WallKind.Bank, name = "bank and ditch", gate = "bank gate", pier = "flint gate pier",
-        high = 2.4f, thick = 4f, outer = 3f, outerDeep = 1.2f, clear = 4f, gateHigh = 2.8f, pierWide = 1.2f,
-        tower = Coastal, towerHigh = 7.5f, towerWide = 4.5f,
-        turret = Turret, turretHigh = 3.8f, turretWide = 4.2f,
+        kind = WallKind.Bank,
+        name = "bank and ditch",
+        gate = "bank gate",
+        pier = "flint gate pier",
+        high = 2.4f,
+        thick = 4f,
+        outer = 3f,
+        outerDeep = 1.2f,
+        clear = 4f,
+        gateHigh = 2.8f,
+        pierWide = 1.2f,
+        tower = Coastal,
+        towerHigh = 7.5f,
+        towerWide = 4.5f,
+        turret = Turret,
+        turretHigh = 3.8f,
+        turretWide = 4.2f,
     };
 
     public static readonly WallStyle Open = new WallStyle { kind = WallKind.Open, name = "open" };
@@ -433,8 +460,15 @@ public static class CityWalls
                     if (outIn != inIn ? outIn : Vector2.Dot(n, p - plan.market) < 0f) n = -n;
                     wall.watchtowers.Add(new CityWallTower
                     {
-                        at = p, facing = n, high = style.watchHigh, wide = style.watchWide, foot = foot, ground = shape.Height(p),
-                        stands = shape.GroundAt(p), run = run, fromEnd = run.closed ? -1f : Mathf.Min(along[best], length - along[best]),
+                        at = p,
+                        facing = n,
+                        high = style.watchHigh,
+                        wide = style.watchWide,
+                        foot = foot,
+                        ground = shape.Height(p),
+                        stands = shape.GroundAt(p),
+                        run = run,
+                        fromEnd = run.closed ? -1f : Mathf.Min(along[best], length - along[best]),
                     });
                 }
                 a = b;
@@ -707,8 +741,18 @@ public static class CityWalls
                 }
                 wall.turrets.Add(new CityWallTower
                 {
-                    at = at, facing = t.facing, high = wall.style.turretHigh, wide = wall.style.turretWide, foot = foot, ground = t.ground,
-                    fromWater = t.fromWater, carried = t.carried, stands = t.stands, run = t.run, atStart = t.atStart, past = t.past,
+                    at = at,
+                    facing = t.facing,
+                    high = wall.style.turretHigh,
+                    wide = wall.style.turretWide,
+                    foot = foot,
+                    ground = t.ground,
+                    fromWater = t.fromWater,
+                    carried = t.carried,
+                    stands = t.stands,
+                    run = t.run,
+                    atStart = t.atStart,
+                    past = t.past,
                 });
             }
         wall.towers.RemoveAll(t => t != lo && t != hi);
@@ -987,8 +1031,18 @@ public static class CityWalls
         for (int k = 0; k < 16; k++) foot = Mathf.Min(foot, shape.Height(at + IslandShape.Compass(k * 22.5f) * style.towerWide * 0.5f));
         wall.towers.Add(new CityWallTower
         {
-            at = at, facing = facing, high = style.towerHigh, wide = style.towerWide, foot = foot, ground = shape.Height(at),
-            fromWater = FromWater(shape, at, sea), carried = carried, stands = shape.GroundAt(at), run = run, atStart = atStart, past = past,
+            at = at,
+            facing = facing,
+            high = style.towerHigh,
+            wide = style.towerWide,
+            foot = foot,
+            ground = shape.Height(at),
+            fromWater = FromWater(shape, at, sea),
+            carried = carried,
+            stands = shape.GroundAt(at),
+            run = run,
+            atStart = atStart,
+            past = past,
         });
     }
 

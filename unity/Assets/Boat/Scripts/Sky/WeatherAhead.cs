@@ -34,9 +34,22 @@ public static partial class WeatherAhead
         var fog = global::Fog.At(seed, place, weather, pace);
         return new Moment
         {
-            world = world, weather = weather, hour = hour, sunHeight = Sky.SunDirection(hour, latitude).y,
-            strength = WeatherHere.FeltStrength(wind, l, still), seaStrength = WeatherHere.SeaStrength(wind, l, still), storm = l.storm, wind = wind, own = own, ownStrength = WeatherHere.FeltStrength(own, l, still), breeze = breeze, calm = calm,
-            still = still, fog = fog.fog, see = global::Fog.SeeFar(fog, pace), local = l,
+            world = world,
+            weather = weather,
+            hour = hour,
+            sunHeight = Sky.SunDirection(hour, latitude).y,
+            strength = WeatherHere.FeltStrength(wind, l, still),
+            seaStrength = WeatherHere.SeaStrength(wind, l, still),
+            storm = l.storm,
+            wind = wind,
+            own = own,
+            ownStrength = WeatherHere.FeltStrength(own, l, still),
+            breeze = breeze,
+            calm = calm,
+            still = still,
+            fog = fog.fog,
+            see = global::Fog.SeeFar(fog, pace),
+            local = l,
         };
     }
 
@@ -120,7 +133,9 @@ public static partial class WeatherAhead
         foreach (var spell in WeatherKinds.Spells(global::Storms.Weather, seed, place, fromWorld, seconds, pace, 0f, step))
             found.Add(new Storm
             {
-                arrives = spell.comes, leaves = spell.goes, most = spell.most,
+                arrives = spell.comes,
+                leaves = spell.goes,
+                most = spell.most,
                 size = SizeAt(seed, place, double.IsNaN(spell.goes) ? spell.comes + 60.0 : 0.5 * (spell.comes + spell.goes), pace),
             });
         return found;

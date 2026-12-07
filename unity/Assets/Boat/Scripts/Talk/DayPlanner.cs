@@ -428,7 +428,17 @@ public static class DayPlanner
 
     static DayPart PartOf(Stay s, float from, float to, Doing doing = Doing.Home, bool keep = true) => new DayPart
     {
-        from = from, to = to, doing = keep ? s.want.doing : doing, why = keep ? s.want.why : "hold", good = s.want.good, name = s.want.name, at = s.at, end = s.at, spot = s.spot, reacts = s.want.reacts, outside = keep && s.want.outside,
+        from = from,
+        to = to,
+        doing = keep ? s.want.doing : doing,
+        why = keep ? s.want.why : "hold",
+        good = s.want.good,
+        name = s.want.name,
+        at = s.at,
+        end = s.at,
+        spot = s.spot,
+        reacts = s.want.reacts,
+        outside = keep && s.want.outside,
     };
 
     static void Close(PersonDay day, Stay s, float from, float to, float still, CityDay c)
@@ -512,8 +522,19 @@ public static class DayPlanner
             Close(day, cur, curFrom, depart, still, c);
             day.parts.Add(new DayPart
             {
-                from = depart, to = arrive, doing = Doing.Walk, toward = next.want.doing, why = next.want.why, good = next.want.good, name = next.want.name,
-                at = cur.at, end = next.at, spot = next.spot, path = path, along = along, reacts = next.want.reacts,
+                from = depart,
+                to = arrive,
+                doing = Doing.Walk,
+                toward = next.want.doing,
+                why = next.want.why,
+                good = next.want.good,
+                name = next.want.name,
+                at = cur.at,
+                end = next.at,
+                spot = next.spot,
+                path = path,
+                along = along,
+                reacts = next.want.reacts,
             });
             cur = next;
             curFrom = arrive;
@@ -538,7 +559,13 @@ public static class DayPlanner
 
     static DayPart Lingering(Vector2 at, TalkSpot spot, float from, float to) => new DayPart
     {
-        from = from, to = to, doing = Doing.Linger, why = "rest", at = at, end = at, spot = spot,
+        from = from,
+        to = to,
+        doing = Doing.Linger,
+        why = "rest",
+        at = at,
+        end = at,
+        spot = spot,
     };
 
     static DayPart WalkPart(Folk f, DayPart like, Vector2 from, Vector2 to, float start, bool toHome)
@@ -547,7 +574,15 @@ public static class DayPlanner
         var along = TownRoutes.Along(path);
         return new DayPart
         {
-            from = start, to = start + along[along.Length - 1] / f.settings.MetresAnHour, doing = Doing.Walk, toward = like.toward, why = like.why, at = from, end = to, path = path, along = along,
+            from = start,
+            to = start + along[along.Length - 1] / f.settings.MetresAnHour,
+            doing = Doing.Walk,
+            toward = like.toward,
+            why = like.why,
+            at = from,
+            end = to,
+            path = path,
+            along = along,
         };
     }
 

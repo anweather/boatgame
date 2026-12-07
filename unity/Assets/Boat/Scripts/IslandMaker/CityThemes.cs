@@ -169,9 +169,19 @@ public static class CityThemes
             if (!n.laid) continue;
             list.Add(new BuildingType(n.name, n.role, n.frontage, n.depth, n.floors)
             {
-                zone = n.zone, sign = n.sign, word = n.word, trade = n.trade, berth = n.berth,
-                smoky = n.smoky, noisy = n.noisy, water = n.water, wades = n.wades, floating = n.floating,
-                kit = n.name, kitCity = t.kit, workshop = n.name == Workshop,
+                zone = n.zone,
+                sign = n.sign,
+                word = n.word,
+                trade = n.trade,
+                berth = n.berth,
+                smoky = n.smoky,
+                noisy = n.noisy,
+                water = n.water,
+                wades = n.wades,
+                floating = n.floating,
+                kit = n.name,
+                kitCity = t.kit,
+                workshop = n.name == Workshop,
             });
         }
         return list.ToArray();

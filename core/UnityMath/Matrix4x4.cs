@@ -17,10 +17,18 @@ namespace UnityEngine
             Vector3 z = rotation * new Vector3(0f, 0f, scale.z);
             return new Matrix4x4
             {
-                m00 = x.x, m10 = x.y, m20 = x.z,
-                m01 = y.x, m11 = y.y, m21 = y.z,
-                m02 = z.x, m12 = z.y, m22 = z.z,
-                m03 = position.x, m13 = position.y, m23 = position.z,
+                m00 = x.x,
+                m10 = x.y,
+                m20 = x.z,
+                m01 = y.x,
+                m11 = y.y,
+                m21 = y.z,
+                m02 = z.x,
+                m12 = z.y,
+                m22 = z.z,
+                m03 = position.x,
+                m13 = position.y,
+                m23 = position.z,
                 m33 = 1f,
             };
         }

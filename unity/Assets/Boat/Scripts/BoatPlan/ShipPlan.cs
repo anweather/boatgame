@@ -175,9 +175,16 @@ public static class ShipPlan
     public static readonly BoatDesign Lines = new BoatDesign
     {
         name = "Ship's lines",
-        length = Length, beam = Breadth, depth = Depth,
-        sectionSquareness = Squareness, endSharpness = Ends, sheer = Sheer, transom = Transom,
-        keelDepth = KeelDepth, keelLength = KeelLength, deckBelow = -MainDeck,
+        length = Length,
+        beam = Breadth,
+        depth = Depth,
+        sectionSquareness = Squareness,
+        endSharpness = Ends,
+        sheer = Sheer,
+        transom = Transom,
+        keelDepth = KeelDepth,
+        keelLength = KeelLength,
+        deckBelow = -MainDeck,
     };
 
     public static float Inside(float z, float y) => HullPlan.HalfWidthAt(Lines, z, y) - Wall;

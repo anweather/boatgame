@@ -405,9 +405,21 @@ public class FishingTests
         int salted = f.hold.Count(x => x.Salt(ref salt, dayStart + end));
         return new DayRow
         {
-            who = f.name, dayMinutes = dayMinutes, day = day, caught = f.caught, parted = f.parted, thrown = f.thrown, stolen = f.stolen,
-            kg = f.kg, first = f.firstAt, down = f.down / hourSeconds, moved = f.moved / hourSeconds, fought = f.fought / hourSeconds,
-            spoiled = spoiled, salted = salted, salt = saltNeeded,
+            who = f.name,
+            dayMinutes = dayMinutes,
+            day = day,
+            caught = f.caught,
+            parted = f.parted,
+            thrown = f.thrown,
+            stolen = f.stolen,
+            kg = f.kg,
+            first = f.firstAt,
+            down = f.down / hourSeconds,
+            moved = f.moved / hourSeconds,
+            fought = f.fought / hourSeconds,
+            spoiled = spoiled,
+            salted = salted,
+            salt = saltNeeded,
             kinds = string.Join(", ", f.hold.GroupBy(x => x.kind.name).OrderByDescending(x => x.Count()).Select(x => $"{x.Count()} {x.Key}")),
         };
     }

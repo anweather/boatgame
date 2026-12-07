@@ -112,9 +112,19 @@ public class WeatherHereNowTests
         var pace = PaceSettings.Default;
         return new WeatherHereNow.Asked
         {
-            seed = Seed, at = at, world = world, weather = pace.Weather(world), hour = 15.5f, latitude = Sky.DefaultLatitude, drift = 1f, pace = pace,
-            drivesSea = true, seaBefore = new SeaWeather { windStrength = 1f, windToward = Vector2.up, swellHeight = 0.5f, swellLength = 80f, swellToward = Vector2.right },
-            firstBreeze = breeze, skyLight = new WeatherHereNow.SkyLight { horizon = new Vector3(0.6f, 0.7f, 0.8f), adapt = 1f }, sunThroughCloud = 1f,
+            seed = Seed,
+            at = at,
+            world = world,
+            weather = pace.Weather(world),
+            hour = 15.5f,
+            latitude = Sky.DefaultLatitude,
+            drift = 1f,
+            pace = pace,
+            drivesSea = true,
+            seaBefore = new SeaWeather { windStrength = 1f, windToward = Vector2.up, swellHeight = 0.5f, swellLength = 80f, swellToward = Vector2.right },
+            firstBreeze = breeze,
+            skyLight = new WeatherHereNow.SkyLight { horizon = new Vector3(0.6f, 0.7f, 0.8f), adapt = 1f },
+            sunThroughCloud = 1f,
         };
     }
 

@@ -172,8 +172,14 @@ public static class PalmGroves
         int coconuts = height < BearsFrom ? 0 : Mathf.Min(4, 1 + Mathf.FloorToInt(V(plan, salt, 9) * (age > 0.85f ? 2.5f : 4f)));
         var palm = new Palm
         {
-            at = new Vector3(foot.x, h - Sink, foot.y), height = height, lean = height * share, leanTurn = leanTurn, crown = crown, coastal = coastal,
-            coconuts = coconuts, grove = grove,
+            at = new Vector3(foot.x, h - Sink, foot.y),
+            height = height,
+            lean = height * share,
+            leanTurn = leanTurn,
+            crown = crown,
+            coastal = coastal,
+            coconuts = coconuts,
+            grove = grove,
         };
         Drawn(ref palm, worldSeed);
         return palm;

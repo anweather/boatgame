@@ -142,8 +142,11 @@ public static class Whirlpools
 
     static Whirlpool Made(int worldSeed, int i, int j, int k, Whirlpool.Where where, Vector2 at) => new Whirlpool
     {
-        where = where, centre = at, seed = (int)(Unit(worldSeed, i, j, 20 + k) * 1e9f),
-        turning = Unit(worldSeed, i, j, 30 + k) < 0.5f ? 1f : -1f, phase = Unit(worldSeed, i, j, 40 + k),
+        where = where,
+        centre = at,
+        seed = (int)(Unit(worldSeed, i, j, 20 + k) * 1e9f),
+        turning = Unit(worldSeed, i, j, 30 + k) < 0.5f ? 1f : -1f,
+        phase = Unit(worldSeed, i, j, 40 + k),
     };
 
     public static void Near(int worldSeed, Vector2 xz, float range, List<Whirlpool> into)

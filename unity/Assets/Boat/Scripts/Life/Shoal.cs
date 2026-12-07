@@ -44,15 +44,22 @@ public sealed class Shoal
                 float deep = lagoon ? Mathf.Min(-bed * 0.55f, 2.2f) : 2f + 3f * Seeded.Shoal(plan.seed, 730 + i);
                 Add(into, xz, within, new Shoal
                 {
-                    seed = plan.seed * 31 + i, kind = lagoon ? FishKind.Reef : FishKind.Bait,
-                    home = new Vector3(plan.centre.x + way.x * r, -deep, plan.centre.y + way.y * r), range = lagoon ? 7f : 16f, bed = bed,
+                    seed = plan.seed * 31 + i,
+                    kind = lagoon ? FishKind.Reef : FishKind.Bait,
+                    home = new Vector3(plan.centre.x + way.x * r, -deep, plan.centre.y + way.y * r),
+                    range = lagoon ? 7f : 16f,
+                    bed = bed,
                 });
                 if (!lagoon && (i & 1) == 0)
                     Add(into, xz, within, new Shoal
                     {
-                        seed = plan.seed * 31 + 100 + i, kind = FishKind.Jack,
-                        home = new Vector3(plan.centre.x + way.x * (r + 18f), -deep - 1f, plan.centre.y + way.y * (r + 18f)), range = 40f, bed = bed,
-                        every = 45f + 40f * Seeded.Shoal(plan.seed, 750 + i), strikeFor = 20f,
+                        seed = plan.seed * 31 + 100 + i,
+                        kind = FishKind.Jack,
+                        home = new Vector3(plan.centre.x + way.x * (r + 18f), -deep - 1f, plan.centre.y + way.y * (r + 18f)),
+                        range = 40f,
+                        bed = bed,
+                        every = 45f + 40f * Seeded.Shoal(plan.seed, 750 + i),
+                        strikeFor = 20f,
                     });
             }
             int clouds = 10 + (int)(Seeded.Shoal(plan.seed, 780) * 8f);
@@ -67,8 +74,11 @@ public sealed class Shoal
                     if (coral < 0.55f || bed > -1.3f || bed < -7f) continue;
                     Add(into, xz, within, new Shoal
                     {
-                        seed = plan.seed * 31 + 300 + i, kind = parrot ? FishKind.Parrot : FishKind.Damsel,
-                        home = new Vector3(plan.centre.x + way.x * r, bed + (parrot ? 0.9f : 0.7f), plan.centre.y + way.y * r), range = parrot ? 9f : 1.2f, bed = bed,
+                        seed = plan.seed * 31 + 300 + i,
+                        kind = parrot ? FishKind.Parrot : FishKind.Damsel,
+                        home = new Vector3(plan.centre.x + way.x * r, bed + (parrot ? 0.9f : 0.7f), plan.centre.y + way.y * r),
+                        range = parrot ? 9f : 1.2f,
+                        bed = bed,
                     });
                     break;
                 }
@@ -78,9 +88,13 @@ public sealed class Shoal
                 float bearing = Seeded.Shoal(plan.seed, 771) * Mathf.PI * 2f, r = plan.half + 40f;
                 Add(into, xz, within, new Shoal
                 {
-                    seed = plan.seed * 31 + 200, kind = FishKind.Shark,
-                    home = new Vector3(plan.centre.x + Mathf.Sin(bearing) * r, -6f, plan.centre.y + Mathf.Cos(bearing) * r), range = 90f, bed = -30f,
-                    every = 130f + 90f * Seeded.Shoal(plan.seed, 772), strikeFor = 30f,
+                    seed = plan.seed * 31 + 200,
+                    kind = FishKind.Shark,
+                    home = new Vector3(plan.centre.x + Mathf.Sin(bearing) * r, -6f, plan.centre.y + Mathf.Cos(bearing) * r),
+                    range = 90f,
+                    bed = -30f,
+                    every = 130f + 90f * Seeded.Shoal(plan.seed, 772),
+                    strikeFor = 30f,
                 });
             }
         }
@@ -100,8 +114,13 @@ public sealed class Shoal
                 if (Seeded.Shoal(cell, 5) < 0.33f)
                     Add(into, xz, within, new Shoal
                     {
-                        seed = cell + 1, kind = FishKind.Jack, home = new Vector3(at.x + 25f, -deep - 2f, at.y), range = 50f, bed = -200f,
-                        every = 50f + 40f * Seeded.Shoal(cell, 6), strikeFor = 20f,
+                        seed = cell + 1,
+                        kind = FishKind.Jack,
+                        home = new Vector3(at.x + 25f, -deep - 2f, at.y),
+                        range = 50f,
+                        bed = -200f,
+                        every = 50f + 40f * Seeded.Shoal(cell, 6),
+                        strikeFor = 20f,
                     });
             }
     }

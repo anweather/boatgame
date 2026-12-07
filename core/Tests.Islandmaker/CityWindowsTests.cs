@@ -52,25 +52,25 @@ public class CityWindowsTests
     public void ARibHouseGlowsThroughBothItsKelpSidesAboveTheGround()
     {
         foreach (var (wide, deepPlot) in new[] { (5f, 9f), (9f, 7f) })
-        for (int v = 0; v < 8; v++)
-        {
-            var r = KitBuildings.Make("bone", "rib house", wide, deepPlot, 7, v);
-            Assert.That(r.glows.Count, Is.GreaterThanOrEqualTo(4), $"variation {v}: a glow up each side");
-            Assert.That(r.glows.All(g => g.look == CityLooks.Glow), $"variation {v}");
-            float lowest = r.glows.Min(g => { g.Bounds(out var lo, out _); return lo.y; });
-            Assert.That(lowest, Is.GreaterThan(BoneKit.SidesLow - 0.2f), $"variation {v}: clear of the ground and the renewed band");
-            var mid = r.glows.Average(g => g.at.x);
-            var deep = r.glows.Average(g => g.at.z);
-            bool alongZ = r.glows.Max(g => g.at.x) - r.glows.Min(g => g.at.x) > r.glows.Max(g => g.at.z) - r.glows.Min(g => g.at.z);
-            Assert.That(alongZ ? r.glows.Any(g => g.at.x < mid) && r.glows.Any(g => g.at.x > mid) : r.glows.Any(g => g.at.z < deep) && r.glows.Any(g => g.at.z > deep), $"variation {v}: both sides");
-            foreach (var door in r.doors)
-                foreach (var g in r.glows)
-                {
-                    g.Bounds(out var lo, out var hi);
-                    if (hi.z - lo.z > 1.5f || hi.z > r.depth * 0.5f) continue;
-                    Assert.That(hi.x <= door.at.x - door.wide * 0.5f || lo.x >= door.at.x + door.wide * 0.5f, $"variation {v}: a glow over the door at {door.at.x:0.00}, {lo.x:0.00} to {hi.x:0.00}");
-                }
-        }
+            for (int v = 0; v < 8; v++)
+            {
+                var r = KitBuildings.Make("bone", "rib house", wide, deepPlot, 7, v);
+                Assert.That(r.glows.Count, Is.GreaterThanOrEqualTo(4), $"variation {v}: a glow up each side");
+                Assert.That(r.glows.All(g => g.look == CityLooks.Glow), $"variation {v}");
+                float lowest = r.glows.Min(g => { g.Bounds(out var lo, out _); return lo.y; });
+                Assert.That(lowest, Is.GreaterThan(BoneKit.SidesLow - 0.2f), $"variation {v}: clear of the ground and the renewed band");
+                var mid = r.glows.Average(g => g.at.x);
+                var deep = r.glows.Average(g => g.at.z);
+                bool alongZ = r.glows.Max(g => g.at.x) - r.glows.Min(g => g.at.x) > r.glows.Max(g => g.at.z) - r.glows.Min(g => g.at.z);
+                Assert.That(alongZ ? r.glows.Any(g => g.at.x < mid) && r.glows.Any(g => g.at.x > mid) : r.glows.Any(g => g.at.z < deep) && r.glows.Any(g => g.at.z > deep), $"variation {v}: both sides");
+                foreach (var door in r.doors)
+                    foreach (var g in r.glows)
+                    {
+                        g.Bounds(out var lo, out var hi);
+                        if (hi.z - lo.z > 1.5f || hi.z > r.depth * 0.5f) continue;
+                        Assert.That(hi.x <= door.at.x - door.wide * 0.5f || lo.x >= door.at.x + door.wide * 0.5f, $"variation {v}: a glow over the door at {door.at.x:0.00}, {lo.x:0.00} to {hi.x:0.00}");
+                    }
+            }
     }
 
     [Test]

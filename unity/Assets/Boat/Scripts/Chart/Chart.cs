@@ -265,8 +265,13 @@ public sealed class Chart
         var centre = new Vector2(World.Near(plan.centre.x, near.x), plan.centre.y);
         var island = new ChartedIsland
         {
-            key = key, x = Mathf.RoundToInt(centre.x), y = Mathf.RoundToInt(centre.y), half = Mathf.CeilToInt(plan.half),
-            top = Mathf.RoundToInt(TopOf(plan)), width = Mathf.RoundToInt(WidthOf(plan)), named = learned.ContainsKey(key),
+            key = key,
+            x = Mathf.RoundToInt(centre.x),
+            y = Mathf.RoundToInt(centre.y),
+            half = Mathf.CeilToInt(plan.half),
+            top = Mathf.RoundToInt(TopOf(plan)),
+            width = Mathf.RoundToInt(WidthOf(plan)),
+            named = learned.ContainsKey(key),
         };
         islands[key] = island;
         return island;

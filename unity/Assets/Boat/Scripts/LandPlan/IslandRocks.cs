@@ -369,35 +369,35 @@ public static class IslandRocks
         switch (kind)
         {
             case Kind.Outcrop:
-                {
-                    float wide = Mathf.Lerp(3f, 7f, a * a);
-                    return new Vector3(wide, wide * Mathf.Lerp(0.6f, 1.1f, b), wide * Mathf.Lerp(0.6f, 0.9f, c));
-                }
+            {
+                float wide = Mathf.Lerp(3f, 7f, a * a);
+                return new Vector3(wide, wide * Mathf.Lerp(0.6f, 1.1f, b), wide * Mathf.Lerp(0.6f, 0.9f, c));
+            }
             case Kind.Boulder:
-                {
-                    float wide = Mathf.Lerp(1f, 2.6f, a);
-                    return new Vector3(wide, wide * Mathf.Lerp(0.5f, 0.8f, b), wide * Mathf.Lerp(0.7f, 1f, c));
-                }
+            {
+                float wide = Mathf.Lerp(1f, 2.6f, a);
+                return new Vector3(wide, wide * Mathf.Lerp(0.5f, 0.8f, b), wide * Mathf.Lerp(0.7f, 1f, c));
+            }
             case Kind.Scree:
-                {
-                    float wide = Mathf.Lerp(0.5f, 1.4f, a);
-                    return new Vector3(wide, wide * Mathf.Lerp(0.45f, 0.7f, b), wide * Mathf.Lerp(0.7f, 1f, c));
-                }
+            {
+                float wide = Mathf.Lerp(0.5f, 1.4f, a);
+                return new Vector3(wide, wide * Mathf.Lerp(0.45f, 0.7f, b), wide * Mathf.Lerp(0.7f, 1f, c));
+            }
             case Kind.Column:
-                {
-                    float wide = Mathf.Lerp(0.9f, 2f, a);
-                    return new Vector3(wide, wide * Mathf.Lerp(1.8f, 4.5f, b), wide);
-                }
+            {
+                float wide = Mathf.Lerp(0.9f, 2f, a);
+                return new Vector3(wide, wide * Mathf.Lerp(1.8f, 4.5f, b), wide);
+            }
             case Kind.Block:
-                {
-                    float wide = Mathf.Lerp(1f, 3.4f, a * a);
-                    return new Vector3(wide, wide * Mathf.Lerp(0.45f, 0.85f, b), wide * Mathf.Lerp(0.55f, 0.95f, c));
-                }
+            {
+                float wide = Mathf.Lerp(1f, 3.4f, a * a);
+                return new Vector3(wide, wide * Mathf.Lerp(0.45f, 0.85f, b), wide * Mathf.Lerp(0.55f, 0.95f, c));
+            }
             default:
-                {
-                    float wide = Mathf.Lerp(0.35f, 1.5f, a * a);
-                    return new Vector3(wide, wide * Mathf.Lerp(0.4f, 0.6f, b), wide * Mathf.Lerp(0.7f, 1f, c));
-                }
+            {
+                float wide = Mathf.Lerp(0.35f, 1.5f, a * a);
+                return new Vector3(wide, wide * Mathf.Lerp(0.4f, 0.6f, b), wide * Mathf.Lerp(0.7f, 1f, c));
+            }
         }
     }
 

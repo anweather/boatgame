@@ -350,7 +350,11 @@ public static class ShipParts
 
     static Floor HullFloor(string name, ShipPlan.Deck deck, float y, float aft, float fore) => new Floor
     {
-        name = name, deck = deck, y = y, aft = aft, fore = fore,
+        name = name,
+        deck = deck,
+        y = y,
+        aft = aft,
+        fore = fore,
         half = z => y >= HullPlan.TopAt(D, z) ? Half(z) - ShipPlan.Wall : ShipPlan.Inside(z, y),
     };
 

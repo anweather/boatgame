@@ -312,8 +312,15 @@ public class PeopleTests
 
     static readonly CityDay Nocturnal = new CityDay
     {
-        id = "nocturnal", wake = 17f, sleep = 8f, work = new[] { new DaySpan(19f, 3f) }, market = new[] { new DaySpan(23.5f, 1.5f) }, oldWorkTo = 23f,
-        duskFrom = 3.5f, duskTo = 7f, duskShare = 0.3f,
+        id = "nocturnal",
+        wake = 17f,
+        sleep = 8f,
+        work = new[] { new DaySpan(19f, 3f) },
+        market = new[] { new DaySpan(23.5f, 1.5f) },
+        oldWorkTo = 23f,
+        duskFrom = 3.5f,
+        duskTo = 7f,
+        duskShare = 0.3f,
     };
 
     [Test]
