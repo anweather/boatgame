@@ -129,19 +129,28 @@ namespace Chem
 
         public event Action<ChunkSwitch> ChunkSwitched;
 
-        public void SetActive(int cx, int cy, bool active)
+        public void SetActive(int cx, int cy, bool active) => SetActiveSome(cx, cy, active, Never);
+
+        public bool SetActiveSome(int cx, int cy, bool active, Func<bool> stop)
         {
+            if (stop == null) throw new ArgumentNullException(nameof(stop));
             FinishTick();
             var ch = ChunkOrThrow(cx, cy);
-            if (ch.Active == active) return;
+            if (ch.Active == active) return true;
             ch.Active = active;
             if (active)
             {
                 UnpackAround(ch);
                 MakeFit(ch);
-                Resume(ch);
+                if (!Resume(ch, stop)) return false;
             }
             else Stop(ch);
+            Switched(ch, active);
+            return true;
+        }
+
+        void Switched(Chunk ch, bool active)
+        {
             spans = null;
             activeCoords = null;
             ChunkSwitched?.Invoke(new ChunkSwitch(ch.X, ch.Y, active));

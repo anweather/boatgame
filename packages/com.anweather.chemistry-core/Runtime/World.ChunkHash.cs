@@ -53,24 +53,40 @@ namespace Chem
         public IReadOnlyList<ChunkHashEntry> RefreshChunkHashes()
         {
             if (staleHashes.Count == 0) return Array.Empty<ChunkHashEntry>();
-            staleHashes.Sort(ByRowThenColumn);
             var changed = new List<ChunkHashEntry>();
-            foreach (var ch in staleHashes)
-            {
-                ch.HashStale = false;
-                var made = MakeChunkHash(ch);
-                if (made.Held == ch.HashHeld && made.Hash == ch.HashValue) continue;
-                unchecked
-                {
-                    if (ch.HashHeld) chunkDigest -= DigestPart(ch.X, ch.Y, ch.HashValue);
-                    if (made.Held) chunkDigest += DigestPart(ch.X, ch.Y, made.Hash);
-                }
-                ch.HashHeld = made.Held;
-                ch.HashValue = made.Hash;
-                changed.Add(made);
-            }
-            staleHashes.Clear();
+            RefreshChunkHashes(Never, changed);
             return changed;
+        }
+
+        public bool RefreshChunkHashes(Func<bool> stop, List<ChunkHashEntry> changed)
+        {
+            if (stop == null) throw new ArgumentNullException(nameof(stop));
+            if (changed == null) throw new ArgumentNullException(nameof(changed));
+            if (staleHashes.Count == 0) return true;
+            staleHashes.Sort(ByRowThenColumn);
+            int done = 0;
+            while (done < staleHashes.Count)
+            {
+                Refresh(staleHashes[done++], changed);
+                if (done < staleHashes.Count && stop()) break;
+            }
+            staleHashes.RemoveRange(0, done);
+            return staleHashes.Count == 0;
+        }
+
+        void Refresh(Chunk ch, List<ChunkHashEntry> changed)
+        {
+            ch.HashStale = false;
+            var made = MakeChunkHash(ch);
+            if (made.Held == ch.HashHeld && made.Hash == ch.HashValue) return;
+            unchecked
+            {
+                if (ch.HashHeld) chunkDigest -= DigestPart(ch.X, ch.Y, ch.HashValue);
+                if (made.Held) chunkDigest += DigestPart(ch.X, ch.Y, made.Hash);
+            }
+            ch.HashHeld = made.Held;
+            ch.HashValue = made.Hash;
+            changed.Add(made);
         }
 
         public ChunkHashEntry CachedChunkHash(int cx, int cy)

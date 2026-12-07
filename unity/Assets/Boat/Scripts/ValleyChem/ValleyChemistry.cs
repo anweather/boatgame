@@ -162,7 +162,7 @@ public sealed class ValleyChemistry
         return true;
     }
 
-    public enum Part { Plan, Unpack, Switch, Begin, Slice }
+    public enum Part { Plan, Unpack, Switch, CatchUp, Begin, Slice }
 
     readonly List<ChunkSwitch> switches = new List<ChunkSwitch>();
     readonly List<(int cx, int cy)> unpacks = new List<(int cx, int cy)>();
@@ -173,9 +173,9 @@ public sealed class ValleyChemistry
     static readonly Func<bool> Once = () => true;
     static readonly Func<bool> Never = () => false;
 
-    public bool Busy => planned || world.TickInProgress;
+    public bool Busy => planned || world.TickInProgress || world.CatchUpPending;
 
-    public Part Coming => !Busy ? Part.Plan : unpackAt < unpacks.Count ? Part.Unpack : switchAt < switches.Count ? Part.Switch : world.TickInProgress ? Part.Slice : Part.Begin;
+    public Part Coming => !Busy ? Part.Plan : unpackAt < unpacks.Count ? Part.Unpack : world.CatchUpPending ? Part.CatchUp : switchAt < switches.Count ? Part.Switch : world.TickInProgress ? Part.Slice : Part.Begin;
 
     public int Waking => unpacks.Count - unpackAt + switches.Count - switchAt;
 
@@ -192,7 +192,10 @@ public sealed class ValleyChemistry
                 return false;
             case Part.Switch:
                 var s = switches[switchAt++];
-                if (world.HasChunk(s.CX, s.CY)) world.SetActive(s.CX, s.CY, s.Active);
+                if (world.HasChunk(s.CX, s.CY)) world.SetActiveSome(s.CX, s.CY, s.Active, Once);
+                return false;
+            case Part.CatchUp:
+                world.CatchUpSome(Once);
                 return false;
             case Part.Begin:
                 planned = false;
