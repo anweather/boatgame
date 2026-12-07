@@ -894,6 +894,20 @@ Seed 24's chalk city has one such loop (Fari and Zelith Streets, gates at (310,3
 line crossed the island's lanes three times more (Tos and Mome Lanes), so it is left as it was. The other chalk cities of
 the wall tests (seeds 2, 4, 5, 8, 9, 10, 15, 25, 30, 39) and bone's (13, 1, 15) lay byte for byte as before.
 
+The plan from above, before and after (streets red for the major roads, orange minor, grey lanes; the bank green, its
+gates ringed; drawn from `planexport 6 chalk`'s plan.json): `chalk-seed6-c138-plan-before.png`,
+`chalk-seed6-c138-plan-after.png`.
+
+Questions for the user (C138):
+
+1. **Tonos has one gate now**, Hamu Street's on the west, where the summit mill's road and the island's path west go
+   out; arriving from any other side walks round to it. *Recommended:* keep one: no main road leaves the town
+   elsewhere, and a gate on no road would be C128's fault again. The other choice: a task that runs a main road out
+   through the bank on the east (Nilonen Street on toward the hinterland) for a second gate.
+2. **Seed 24's chalk city keeps its loop** (Fari and Zelith Streets out of one gate and back in by another), because the
+   bank laid round it crossed three of the island's lanes. *Recommended:* leave it until seed 24's city is played; the
+   other choice is to take it in anyway and lead those lanes round to a main road's gate, as C128 does.
+
 ## Decisions made
 
 - **Tonos is the working chalk city**, as Mawas was bone's. The game's world stays as it is (question 1).
