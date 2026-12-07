@@ -42,6 +42,27 @@ public class SpellCharm : MonoBehaviour, ICharm
     Transform thrower;
     Texture2D icon;
 
+    public const int IconSize = 48;
+    static readonly System.Collections.Generic.Dictionary<string, System.Threading.Tasks.Task<Color[]>> iconsAhead = new();
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void IconsAhead()
+    {
+        foreach (var kind in CharmShelfPlan.Kinds)
+            if (!iconsAhead.ContainsKey(kind)) iconsAhead[kind] = System.Threading.Tasks.Task.Run(() => CharmCasting.Icon(kind, IconSize));
+    }
+
+    static Color[] IconOf(string kind) =>
+        iconsAhead.TryGetValue(kind, out var early) && early.IsCompleted && !early.IsFaulted ? early.Result : CharmCasting.Icon(kind, IconSize);
+
+    void MakeIcon()
+    {
+        if (icon != null) return;
+        icon = new Texture2D(IconSize, IconSize, TextureFormat.RGBA32, false) { hideFlags = HideFlags.DontSave, wrapMode = TextureWrapMode.Clamp };
+        icon.SetPixels(IconOf(Kind));
+        icon.Apply(false, true);
+    }
+
     public static SpellCharm InHand(int hand, string kind = "meteor")
     {
         var charm = new GameObject(kind == "wave" ? "Wave charm" : kind == "lightning" ? "Lightning charm" : kind == "iceberg" ? "Iceberg charm" : "Meteor charm").AddComponent<SpellCharm>();
@@ -54,6 +75,7 @@ public class SpellCharm : MonoBehaviour, ICharm
         charm.ring.sharedMaterial = kind == "wave" ? MeteorLooks.WaveCharmMaterial : kind == "lightning" ? MeteorLooks.BoltCharmMaterial : kind == "iceberg" ? MeteorLooks.BergCharmMaterial : MeteorLooks.CharmMaterial;
         charm.ring.startColor = charm.ring.endColor = charm.Shown;
         charm.Glow = CharmGlow.On(charm.transform, kind);
+        charm.MakeIcon();
         charm.TakeInto(hand);
         return charm;
     }
@@ -399,13 +421,7 @@ public class SpellCharm : MonoBehaviour, ICharm
     {
         using var cost = Cost.Of("SpellCharm.OnGUI");
         if (Hand < 0 || Event.current.type != EventType.Repaint) return;
-        if (icon == null)
-        {
-            const int n = 48;
-            icon = new Texture2D(n, n, TextureFormat.RGBA32, false) { hideFlags = HideFlags.DontSave, wrapMode = TextureWrapMode.Clamp };
-            icon.SetPixels(CharmCasting.Icon(Kind, n));
-            icon.Apply(false, true);
-        }
+        MakeIcon();
         float size = Mathf.Round(Screen.height * 0.06f);
         float share = gatherFrom >= 0f ? CharmCasting.Share(Gathered) : 0f;
         bool full = Stage == CharmCasting.Stage.Full;
