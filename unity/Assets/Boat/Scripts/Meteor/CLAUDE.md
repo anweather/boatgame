@@ -267,7 +267,17 @@ should resolve it; today that is the host.
   of the torn set and the patches' hash).
 - The frame rate of each cast (B378): `node tools/measure/bench.mjs 1920 1080 <out.csv> -bench-views
   fair-sea,cast-meteor` (`cast-wave`, `cast-bolt`, `cast-berg`) on a build with no Editor open (`../../../../../tools/CLAUDE.md`
-  "Frame rate").
+  "Frame rate"). Since B385 its `.casts.txt` also says the cast's own main-thread time on its worst frame (the cast's
+  call and its frame's rest, or the most the cast's own parts, `BenchCast.Own`, took in one frame after it) and the
+  first aim's frame; the bar is 4 ms (the user, 2026-12-06). What keeps a cast under it (B385): the meteors' rules are
+  read and parsed on a worker when the game starts, the plain sums run once there too (`Meteors.ReadAhead`); the
+  lightning's hum is made on a worker when its charm comes into a hand (`Lightnings.Ready`, as the iceberg's groan);
+  an iceberg is made a piece a frame after its cast (`IcebergBody.MakeNext`: the cast's frame makes only its body,
+  its pieces' meshes and hulls and its growlers follow, while it is still under the sea; `MakeAll` for a measure that
+  reads it at once), its glow and groan come with its first piece and its rising splashes the frame after the rise;
+  a meteor's splashes and steam are drawn the frame after it lands (`Meteors.Looks`; its blows and ring that tick),
+  and its targets gathered only when a flight lands, the boats near it (`MeteorTargets.Near`); a ring skips a hull's samples its crests cannot reach this moment (`WaveGroup.Misses`, the hull's
+  box against the ring's band, `SeaHeightSources.AddTo`; `RogueWaveTests.AGroupMissesAHullOnlyWhereItAddsNothingThere`).
 - `node tools/measure/boats/hull-holes.mjs <folder> --only meteor`: the ship struck mid-deck and near her rail in
   Play mode, what each broke, charred and lit, her leak and her bilge 25 s on, stills from her deck, alongside at 5 m
   and at 30 m, and a contact sheet.

@@ -111,6 +111,7 @@ public static class MeteorLooks
 
     public static GameObject Cloud(Vector3 over, float seconds)
     {
+        using var cost = Cost.Of("MeteorLooks.Cloud");
         var holder = Holder("Lightning cloud", new Vector3(over.x, over.y + CloudOver, over.z), seconds + 6f);
         var cloud = Specks(holder, DarkCloud, 900);
         var main = cloud.main;
@@ -144,6 +145,7 @@ public static class MeteorLooks
 
     public static GameObject Glow(bool onWater)
     {
+        using var cost = Cost.Of("MeteorLooks.Glow");
         var glow = new GameObject(onWater ? "Lightning shimmer" : "St Elmo's fire");
         var specks = Specks(glow, Elmo, 300);
         var main = specks.main;
@@ -191,21 +193,38 @@ public static class MeteorLooks
     }
 
     static AudioClip hum;
+    static System.Threading.Tasks.Task<float[]> humAhead;
+
+    public const int HumRate = 22050;
+
+    public static void ReadyHum()
+    {
+        if (hum != null || humAhead != null) return;
+        humAhead = System.Threading.Tasks.Task.Run(HumSamples);
+    }
+
+    public static float[] HumSamples()
+    {
+        var data = new float[HumRate * 2];
+        for (int i = 0; i < data.Length; i++)
+        {
+            float t = i / (float)HumRate;
+            float buzz = Mathf.Sin(2f * Mathf.PI * 100f * t) * 0.5f + Mathf.Sin(2f * Mathf.PI * 200f * t) * 0.3f + Mathf.Sin(2f * Mathf.PI * 300f * t) * 0.15f;
+            data[i] = buzz * (0.75f + 0.25f * Mathf.Sin(2f * Mathf.PI * 4f * t)) * 0.6f;
+        }
+        return data;
+    }
 
     static AudioClip Hum
     {
         get
         {
             if (hum != null) return hum;
-            const int rate = 22050;
-            var data = new float[rate * 2];
-            for (int i = 0; i < data.Length; i++)
-            {
-                float t = i / (float)rate;
-                float buzz = Mathf.Sin(2f * Mathf.PI * 100f * t) * 0.5f + Mathf.Sin(2f * Mathf.PI * 200f * t) * 0.3f + Mathf.Sin(2f * Mathf.PI * 300f * t) * 0.15f;
-                data[i] = buzz * (0.75f + 0.25f * Mathf.Sin(2f * Mathf.PI * 4f * t)) * 0.6f;
-            }
-            hum = AudioClip.Create("Lightning hum", data.Length, 1, rate, false);
+            using var cost = Cost.Of("MeteorLooks.Hum");
+            var ahead = humAhead;
+            humAhead = null;
+            var data = ahead != null && ahead.IsCompleted && !ahead.IsFaulted && ahead.Result != null ? ahead.Result : HumSamples();
+            hum = AudioClip.Create("Lightning hum", data.Length, 1, HumRate, false);
             hum.hideFlags = HideFlags.DontSave;
             hum.SetData(data, 0);
             return hum;
@@ -249,6 +268,7 @@ public static class MeteorLooks
 
     public static void Splash(Vector3 at, float radius, float height, float seconds)
     {
+        using var cost = Cost.Of("MeteorLooks.Splash");
         var holder = Holder("Meteor splash", at, seconds + 1f);
         var column = Specks(holder, Smoke, 1500);
         var main = column.main;
@@ -273,6 +293,7 @@ public static class MeteorLooks
 
     public static void Steam(Vector3 at, float radius, float seconds)
     {
+        using var cost = Cost.Of("MeteorLooks.Steam");
         var holder = Holder("Meteor steam", at, seconds + 8f);
         var steam = Specks(holder, Smoke, 600);
         var main = steam.main;

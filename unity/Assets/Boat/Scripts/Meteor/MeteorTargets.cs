@@ -98,6 +98,28 @@ public sealed class MeteorTargets : IStrikeTargets
         return targets;
     }
 
+    public static MeteorTargets Near(IReadOnlyList<(double x, double z, double reach)> landings)
+    {
+        var targets = new MeteorTargets();
+        foreach (var b in Every<Boat>.All)
+            if (b != null && b.isActiveAndEnabled && !b.Stowed && Reached(b, landings)) targets.boats.Add(Of(b));
+        return targets;
+    }
+
+    public static bool Reached(Boat boat, IReadOnlyList<(double x, double z, double reach)> landings)
+    {
+        var at = boat.transform.position;
+        double size = 2.0 * Mathf.Max(boat.design.length, boat.design.beam) + NearMargin;
+        foreach (var (x, z, reach) in landings)
+        {
+            double dx = at.x - x, dz = at.z - z, within = reach + size;
+            if (dx * dx + dz * dz <= within * within) return true;
+        }
+        return false;
+    }
+
+    public const double NearMargin = 10.0;
+
     public Boat BoatOf(int id)
     {
         foreach (var b in boats)

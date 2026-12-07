@@ -13,6 +13,7 @@ public interface ISeaHeightSource
     Vector3 CrestVelocity { get; }
     DeckBreak Deck { get; }
     void AddAt(Vector3 at, double world, ref SeaSourceSample sample);
+    bool Misses(Vector3 least, Vector3 most, double world);
 }
 
 public struct SeaSourceSample
@@ -76,11 +77,23 @@ public static class SeaHeightSources
     public static void AddTo(Vector3[] places, int n, double world, float[] height, Vector3[] velocity)
     {
         var now = sources;
-        if (now.Count == 0) return;
+        if (now.Count == 0 || n <= 0) return;
+        var least = places[0];
+        var most = places[0];
+        for (int i = 1; i < n; i++)
+        {
+            least = Vector3.Min(least, places[i]);
+            most = Vector3.Max(most, places[i]);
+        }
+        ulong reaching = now.Count > 64 ? ulong.MaxValue : 0UL;
+        for (int s = 0; s < now.Count && s < 64; s++)
+            if (!now[s].Misses(least, most, world)) reaching |= 1UL << s;
+        if (reaching == 0UL) return;
         for (int i = 0; i < n; i++)
         {
             var sample = new SeaSourceSample();
-            for (int s = 0; s < now.Count; s++) now[s].AddAt(places[i], world, ref sample);
+            for (int s = 0; s < now.Count; s++)
+                if (s >= 64 || (reaching & (1UL << s)) != 0UL) now[s].AddAt(places[i], world, ref sample);
             height[i] += sample.height;
             velocity[i] += sample.flow;
         }

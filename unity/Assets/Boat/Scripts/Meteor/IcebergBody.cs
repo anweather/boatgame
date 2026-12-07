@@ -6,6 +6,8 @@ public class IcebergBody : MonoBehaviour
 {
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
 
+    public const int FramesBeforeMaking = 2;
+
     public const float RiseFrom = 6f, MostTilt = 1f, PartTo = 14f, SinkTilt = 25f, GrowlerFloat = 0.25f;
 
     public Iceberg Plan { get; private set; }
@@ -21,6 +23,11 @@ public class IcebergBody : MonoBehaviour
     readonly List<Collider> colliders = new();
     readonly List<(Transform t, Vector2 off)> growlers = new();
     Vector3[] pieceMiddles;
+    PhysicsMaterial ice;
+    StrikeRules madeBy;
+    Vector2 madeDownwind;
+    int spurPiece, made;
+    int waiting;
 
     public static IcebergBody Make(Iceberg plan, StrikeRules rules, Vector2 downwind)
     {
@@ -37,13 +44,13 @@ public class IcebergBody : MonoBehaviour
         Body = gameObject.AddComponent<Rigidbody>();
         Body.isKinematic = true;
         Body.interpolation = RigidbodyInterpolation.Interpolate;
-        var ice = new PhysicsMaterial("Ice") { bounciness = (float)rules.IcebergBounce, bounceCombine = PhysicsMaterialCombine.Maximum, dynamicFriction = 0.05f, staticFriction = 0.1f, frictionCombine = PhysicsMaterialCombine.Minimum };
+        ice = new PhysicsMaterial("Ice") { bounciness = (float)rules.IcebergBounce, bounceCombine = PhysicsMaterialCombine.Maximum, dynamicFriction = 0.05f, staticFriction = 0.1f, frictionCombine = PhysicsMaterialCombine.Minimum };
+        madeBy = rules;
+        madeDownwind = downwind;
         int count = (int)rules.IcebergPieces;
         pieces = new Transform[count];
         pieceMiddles = new Vector3[count];
         drawn = new MeshRenderer[count, 3];
-        var (spurFrom, spurTo, _) = Plan.SpurPlace();
-        int spurPiece = 0;
         double nearest = double.MaxValue;
         foreach (var l in Plan.Lumps)
             if (System.Math.Abs(l.Along) < nearest)
@@ -56,41 +63,74 @@ public class IcebergBody : MonoBehaviour
             var piece = new GameObject("Piece " + p).transform;
             piece.SetParent(transform, false);
             pieces[p] = piece;
-            int n = 0;
-            foreach (var l in Plan.Lumps)
-            {
-                if (l.Piece != p) continue;
-                var (x, z) = Plan.Local(l.Along, l.Across);
-                pieceMiddles[p] += new Vector3((float)x, 0f, (float)z);
-                n++;
-                var hull = piece.gameObject.AddComponent<MeshCollider>();
-                hull.sharedMesh = IcebergShape.Hull(Plan, l);
-                hull.convex = true;
-                hull.sharedMaterial = ice;
-                colliders.Add(hull);
-            }
-            if (n > 0) pieceMiddles[p] /= n;
-            for (int level = 0; level < 3; level++)
-            {
-                var shape = new GameObject(((IcebergShape.Level)level).ToString());
-                shape.transform.SetParent(piece, false);
-                shape.AddComponent<MeshFilter>().sharedMesh = IcebergShape.Piece(Plan, p, (IcebergShape.Level)level, p == spurPiece);
-                var r = shape.AddComponent<MeshRenderer>();
-                r.sharedMaterials = IcebergShape.Materials(false);
-                r.enabled = level == 0;
-                drawn[p, level] = r;
-            }
-            if (p != spurPiece) continue;
-            var spur = piece.gameObject.AddComponent<MeshCollider>();
-            spur.sharedMesh = IcebergShape.SpurHull(Plan);
-            spur.convex = true;
-            spur.sharedMaterial = ice;
-            colliders.Add(spur);
         }
-        var way = downwind.sqrMagnitude > 1e-4f ? downwind.normalized : new Vector2((float)Plan.WayX, (float)Plan.WayZ);
+        Shown = IcebergShape.Level.Whole;
+        Place = new Vector3((float)Plan.X, -1000f, (float)Plan.Z);
+        transform.position = Place;
+        Physics.SyncTransforms();
+        waiting = FramesBeforeMaking;
+    }
+
+    public bool AllMade => made > pieces.Length;
+
+    public int Steps => made;
+
+    public void MakeNext()
+    {
+        if (AllMade) return;
+        using var cost = Cost.Of("IcebergBody.MakeNext");
+        if (made < pieces.Length) MakePiece(made);
+        else MakeGrowlers();
+        made++;
+    }
+
+    public void MakeAll()
+    {
+        while (!AllMade) MakeNext();
+    }
+
+    void MakePiece(int p)
+    {
+        var piece = pieces[p];
+        int n = 0;
+        foreach (var l in Plan.Lumps)
+        {
+            if (l.Piece != p) continue;
+            var (x, z) = Plan.Local(l.Along, l.Across);
+            pieceMiddles[p] += new Vector3((float)x, 0f, (float)z);
+            n++;
+            Hull(piece, IcebergShape.Hull(Plan, l));
+        }
+        if (n > 0) pieceMiddles[p] /= n;
+        for (int level = 0; level < 3; level++)
+        {
+            var shape = new GameObject(((IcebergShape.Level)level).ToString());
+            shape.transform.SetParent(piece, false);
+            shape.AddComponent<MeshFilter>().sharedMesh = IcebergShape.Piece(Plan, p, (IcebergShape.Level)level, p == spurPiece);
+            var r = shape.AddComponent<MeshRenderer>();
+            r.sharedMaterials = IcebergShape.Materials(Cracked);
+            r.enabled = level == (int)Shown;
+            drawn[p, level] = r;
+        }
+        if (p == spurPiece) Hull(piece, IcebergShape.SpurHull(Plan));
+    }
+
+    void Hull(Transform piece, Mesh mesh)
+    {
+        var hull = piece.gameObject.AddComponent<MeshCollider>();
+        hull.sharedMesh = mesh;
+        hull.convex = true;
+        hull.sharedMaterial = ice;
+        hull.enabled = !PiecesFell;
+        colliders.Add(hull);
+    }
+
+    void MakeGrowlers()
+    {
+        var way = madeDownwind.sqrMagnitude > 1e-4f ? madeDownwind.normalized : new Vector2((float)Plan.WayX, (float)Plan.WayZ);
         var side = new Vector2(-way.y, way.x);
-        int many = (int)rules.IcebergGrowlers;
-        float within = (float)rules.IcebergGrowlersWithin;
+        int many = (int)madeBy.IcebergGrowlers;
+        float within = (float)madeBy.IcebergGrowlersWithin;
         long key = Iceberg.PlaceKey(Plan.X, Plan.Z);
         for (int i = 0; i < many; i++)
         {
@@ -101,12 +141,9 @@ public class IcebergBody : MonoBehaviour
             g.transform.SetParent(transform.parent, false);
             g.AddComponent<MeshFilter>().sharedMesh = IcebergShape.Growler(Plan, (int)(key & 0xFFFFFF) + i * 131, size);
             g.AddComponent<MeshRenderer>().sharedMaterials = IcebergShape.Materials(false);
+            g.SetActive(false);
             growlers.Add((g.transform, way * along + side * across));
         }
-        Shown = IcebergShape.Level.Whole;
-        Place = new Vector3((float)Plan.X, -1000f, (float)Plan.Z);
-        transform.position = Place;
-        Physics.SyncTransforms();
     }
 
     void OnDestroy()
@@ -145,7 +182,10 @@ public class IcebergBody : MonoBehaviour
     void FixedUpdate()
     {
         using var cost = Cost.Of("IcebergBody.FixedUpdate");
-        var (at, tilt) = Where(Icebergs.TickNow);
+        Vector3 at;
+        Quaternion tilt;
+        using (Cost.Of("IcebergBody.Where"))
+            (at, tilt) = Where(Icebergs.TickNow);
         Place = at;
         Body.MovePosition(at);
         Body.MoveRotation(tilt);
@@ -154,6 +194,8 @@ public class IcebergBody : MonoBehaviour
     void LateUpdate()
     {
         using var cost = Cost.Of("IcebergBody.LateUpdate");
+        if (waiting > 0) waiting--;
+        else MakeNext();
         double tick = Icebergs.TickNow;
         bool cracking = Plan.Cracking(tick);
         if (cracking != Cracked)
@@ -186,7 +228,7 @@ public class IcebergBody : MonoBehaviour
             Shown = level;
             for (int p = 0; p < pieces.Length; p++)
                 for (int l = 0; l < 3; l++)
-                    drawn[p, l].enabled = l == (int)level;
+                    if (drawn[p, l] != null) drawn[p, l].enabled = l == (int)level;
         }
         bool afloat = Plan.Risen(tick) && sink < 0.9;
         foreach (var (t, off) in growlers)
@@ -197,10 +239,15 @@ public class IcebergBody : MonoBehaviour
         }
     }
 
-    public bool Showing(IcebergShape.Level level) => drawn[0, (int)level].enabled;
+    public bool Showing(IcebergShape.Level level)
+    {
+        MakeAll();
+        return drawn[0, (int)level].enabled;
+    }
 
     public int Triangles(IcebergShape.Level level)
     {
+        MakeAll();
         int n = 0;
         for (int p = 0; p < pieces.Length; p++)
         {
@@ -212,6 +259,7 @@ public class IcebergBody : MonoBehaviour
 
     public Bounds Drawn()
     {
+        MakeAll();
         var b = new Bounds(Place, Vector3.zero);
         for (int p = 0; p < pieces.Length; p++)
         {

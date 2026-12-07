@@ -151,10 +151,10 @@ public class Icebergs : MonoBehaviour
     IcebergBody Raise(MeteorCast cast, bool check)
     {
         using var cost = Cost.Of("Icebergs.Raise");
-        var plan = Iceberg.Of(cast, Rules, Tps);
+        var plan = Planned(cast);
         if (check)
         {
-            string why = Refusal(plan);
+            string why = RefusalCosted(plan);
             if (why != null)
             {
                 Refusals++;
@@ -167,16 +167,19 @@ public class Icebergs : MonoBehaviour
         var live = Bergs.FindAll(b => !b.Plan.Calved(cast.Tick));
         if (live.Count >= (int)Rules.IcebergMost && live[0].Plan.CalveAt(cast.Tick)) Debug.Log($"ICEBERG the oldest, of tick {live[0].Plan.Cast.Tick}, calves at tick {cast.Tick}: {Rules.IcebergMost:0} at once at most");
         var wind = theSea.Here ? theSea.Weather.Wind : Vector3.zero;
-        var berg = IcebergBody.Make(plan, Rules, new Vector2(wind.x, wind.z));
+        IcebergBody berg;
+        using (Cost.Of("IcebergBody.Make"))
+            berg = IcebergBody.Make(plan, Rules, new Vector2(wind.x, wind.z));
         berg.transform.SetParent(transform, true);
         Bergs.Add(berg);
         Last = berg;
         Raised++;
-        if (!Shared.Together) Blow(berg, cast.Tick);
-        var glow = MeteorLooks.Glow(true);
-        glow.transform.position = new Vector3((float)plan.X, IcebergBody.SeaAt((float)plan.X, (float)plan.Z) + 0.3f, (float)plan.Z);
-        shown[berg] = (false, 0, glow);
-        Groan(glow.transform.position);
+        if (!Shared.Together)
+            using (Cost.Of("Icebergs.Blow"))
+                Blow(berg, cast.Tick);
+        shown[berg] = (false, 0, null);
+        unlit.Add(berg);
+        using var said = Cost.Of("Icebergs.Said");
         Debug.Log($"ICEBERG raised at tick {cast.Tick} at ({plan.X:0.0}, {plan.Z:0.0}){(plan.Short ? ", short" : "")}: its long way ({plan.WayX:0.000}, {plan.WayZ:0.000}), {plan.Lumps.Length} lumps, {plan.Length:0} by {plan.Width:0} m, {plan.Top:0} m over the sea and {plan.Keel:0} m under, its spur on the {(plan.Spur > 0 ? "right" : "left")}; risen at tick {plan.RisenAt}, cracking from {plan.CracksAt}, calving at {plan.CalvesAt}");
         return berg;
     }
@@ -199,6 +202,7 @@ public class Icebergs : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("Icebergs.Update");
+        Splashes();
         Bergs.RemoveAll(b => b == null);
         if (Bergs.Count == 0) return;
         double tick = TickNow;
@@ -213,15 +217,44 @@ public class Icebergs : MonoBehaviour
                 if (Shared.Together) SendLeg(berg, WholeTick);
                 else Blow(berg, WholeTick);
             }
-            Show(berg, tick);
+            if (unlit.Contains(berg) && berg.Steps > 0) Light(berg);
+            using (Cost.Of("Icebergs.Show"))
+                Show(berg, tick);
             if (!plan.Gone(tick)) continue;
             Debug.Log($"ICEBERG of tick {plan.Cast.Tick} gone at tick {(long)tick}: its pieces sunk and melted");
             if (shown.TryGetValue(berg, out var s) && s.glow != null) Destroy(s.glow);
             shown.Remove(berg);
+            unlit.Remove(berg);
             Destroy(berg.gameObject);
             Bergs.RemoveAt(i);
         }
-        WatchDeck();
+        using (Cost.Of("Icebergs.WatchDeck"))
+            WatchDeck();
+    }
+
+    readonly List<IcebergBody> unlit = new();
+    readonly List<Vector3> splashes = new();
+
+    void Splashes()
+    {
+        if (splashes.Count == 0) return;
+        using var cost = Cost.Of("Icebergs.Splashes");
+        foreach (var at in splashes) MeteorLooks.Splash(new Vector3(at.x, IcebergBody.SeaAt(at.x, at.z), at.z), 6f, 7f, 2.5f);
+        splashes.Clear();
+    }
+
+    void Light(IcebergBody berg)
+    {
+        using var cost = Cost.Of("Icebergs.Light");
+        unlit.Remove(berg);
+        var plan = berg.Plan;
+        var glow = MeteorLooks.Glow(true);
+        glow.transform.position = new Vector3((float)plan.X, IcebergBody.SeaAt((float)plan.X, (float)plan.Z) + 0.3f, (float)plan.Z);
+        var s = shown.TryGetValue(berg, out var was) ? was : (false, 0, null);
+        if (s.risen) Destroy(glow);
+        else s.glow = glow;
+        shown[berg] = s;
+        Groan(glow.transform.position);
     }
 
     void Show(IcebergBody berg, double tick)
@@ -235,8 +268,10 @@ public class Icebergs : MonoBehaviour
             s.glow = null;
             var at = berg.Place;
             Ring(at.x, at.z, plan.RisenAt, Rules.IcebergRingHeight, plan.Width * 0.5);
-            foreach (var (x, z) in plan.Outline(at.x, at.z, 2.0, 10)) MeteorLooks.Splash(new Vector3((float)x, IcebergBody.SeaAt((float)x, (float)z), (float)z), 6f, 7f, 2.5f);
-            Debug.Log($"ICEBERG of tick {plan.Cast.Tick} risen at tick {plan.RisenAt} at ({at.x:0.0}, {at.z:0.0}): its ring {Rules.IcebergRingHeight:0.0} m high, {Rules.IcebergRingLength:0} m long; drawn {berg.Drawn().size.x:0.0} by {berg.Drawn().size.z:0.0} m in the world's axes, its top {berg.Drawn().max.y - IcebergBody.SeaAt(at.x, at.z):0.0} m over the sea");
+            foreach (var (x, z) in plan.Outline(at.x, at.z, 2.0, 10)) splashes.Add(new Vector3((float)x, 0f, (float)z));
+            using var said = Cost.Of("Icebergs.RisenSaid");
+            var drawn = berg.Drawn();
+            Debug.Log($"ICEBERG of tick {plan.Cast.Tick} risen at tick {plan.RisenAt} at ({at.x:0.0}, {at.z:0.0}): its ring {Rules.IcebergRingHeight:0.0} m high, {Rules.IcebergRingLength:0} m long; drawn {drawn.size.x:0.0} by {drawn.size.z:0.0} m in the world's axes, its top {drawn.max.y - IcebergBody.SeaAt(at.x, at.z):0.0} m over the sea");
         }
         if (s.calved == 0 && plan.Cracking(tick))
         {
@@ -261,9 +296,33 @@ public class Icebergs : MonoBehaviour
 
     public const string GroanSound = "Gong";
 
-    static void Groan(Vector3 at) => Sounds.Once(GroanSound, at, 0.7f, GroanPitch, 20f, 1500f);
+    static void Groan(Vector3 at)
+    {
+        using var cost = Cost.Of("Icebergs.Groan");
+        Sounds.Once(GroanSound, at, 0.7f, GroanPitch, 20f, 1500f);
+    }
 
-    public static void Ready() => Sounds.Ready(GroanSound);
+    static Iceberg Planned(MeteorCast cast)
+    {
+        using var cost = Cost.Of("Icebergs.Plan");
+        return Iceberg.Of(cast, Rules, Tps);
+    }
+
+    static string RefusalCosted(Iceberg plan)
+    {
+        using var cost = Cost.Of("Icebergs.Refusal");
+        return Refusal(plan);
+    }
+
+    public static void Ready()
+    {
+        Sounds.Ready(GroanSound);
+        if (!Application.isPlaying) return;
+        _ = EqualityComparer<IcebergBody>.Default;
+        Here.WatchDeck();
+        IcebergShape.Materials(false);
+        IcebergShape.Materials(true);
+    }
 
     void Ring(double x, double z, long tick, double height, double radius)
     {

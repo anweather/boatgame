@@ -24,9 +24,10 @@ public sealed class RingRise
 
     public double SteepnessAt(double x, double z, double world) => Wave.SteepnessAt(x, z, TickAt(world));
 
-    public (double x, double y, double z) FlowAt(double x, double z, double world)
+    public (double x, double y, double z) FlowAt(double x, double z, double world) => FlowAt(x, z, world, HeightAt(x, z, world));
+
+    public (double x, double y, double z) FlowAt(double x, double z, double world, double h)
     {
-        double h = HeightAt(x, z, world);
         double up = (HeightAt(x, z, world + Moment) - HeightAt(x, z, world - Moment)) / (2.0 * Moment);
         var (wx, wz) = Wave.WayAt(x, z);
         double along = frequency * h;

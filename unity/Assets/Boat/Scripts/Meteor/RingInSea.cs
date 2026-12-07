@@ -79,13 +79,17 @@ public sealed class RingInSea : ISeaHeightSource
 
     public void AddAt(Vector3 at, double world, ref SeaSourceSample sample)
     {
-        float h = (float)Rise.HeightAt(at.x, at.z, world);
+        double exact = Rise.HeightAt(at.x, at.z, world);
+        float h = (float)exact;
         sample.height += h == 0f ? 0f : h * Shallows(at, ref sample);
         if (!Rise.Started(world)) return;
-        var (x, y, z) = Rise.FlowAt(at.x, at.z, world);
+        var (x, y, z) = Rise.FlowAt(at.x, at.z, world, exact);
         if (x == 0.0 && y == 0.0 && z == 0.0) return;
         sample.flow += new Vector3((float)x, (float)y, (float)z) * Shallows(at, ref sample);
     }
+
+    public bool Misses(Vector3 least, Vector3 most, double world) =>
+        Rise.Wave.Misses(least.x, least.z, most.x, most.z, Rise.TickAt(world - RingRise.Moment), Rise.TickAt(world + RingRise.Moment));
 
     public float HeightAt(Vector3 at, double world)
     {
