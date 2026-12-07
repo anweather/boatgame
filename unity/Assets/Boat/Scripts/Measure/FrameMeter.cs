@@ -26,7 +26,7 @@ public class FrameMeter : MonoBehaviour
 
     public bool show = false;
 
-    public struct Times { public double frame, main, render, gpu, worst, p99, overLongShare, garbageThread, garbageProfiler, garbageHeap, seconds; public int frames, collections; }
+    public struct Times { public double frame, main, mainP95, mainWorst, render, gpu, worst, p99, overLongShare, garbageThread, garbageProfiler, garbageHeap, seconds; public int frames, collections; }
 
     public const float LongFrameMs = 1000f / 60f;
 
@@ -126,7 +126,7 @@ public class FrameMeter : MonoBehaviour
             }
             MatchTimings();
             lastGc = gcNow;
-            if (got) { sumMain += timing[0].cpuMainThreadFrameTime; sumRender += timing[0].cpuRenderThreadFrameTime; sumGpu += timing[0].gpuFrameTime; timed++; }
+            if (got) { mains.Add((float)timing[0].cpuMainThreadFrameTime); sumMain += timing[0].cpuMainThreadFrameTime; sumRender += timing[0].cpuRenderThreadFrameTime; sumGpu += timing[0].gpuFrameTime; timed++; }
         }
     }
 
@@ -176,6 +176,7 @@ public class FrameMeter : MonoBehaviour
 
     List<float> measuring;
     double sumMain, sumRender, sumGpu;
+    readonly List<float> mains = new(4096);
     int timed;
     string benching;
     float began;
@@ -212,7 +213,7 @@ public class FrameMeter : MonoBehaviour
     public void Begin()
     {
         measuring = new List<float>(4096);
-        sumMain = sumRender = sumGpu = 0.0; timed = 0;
+        sumMain = sumRender = sumGpu = 0.0; timed = 0; mains.Clear();
         if (!allocated.Valid) allocated = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Memory, "GC Allocated In Frame");
         allocatedSum = 0; heapGrew = 0; heapFrames = 0; heapWas = System.GC.GetTotalMemory(false); threadFrom = System.GC.GetAllocatedBytesForCurrentThread(); collectionsFrom = System.GC.CollectionCount(0);
         begunThisFrame = true;
@@ -233,6 +234,7 @@ public class FrameMeter : MonoBehaviour
         t.worst = m[^1];
         t.overLongShare = 100.0 * overLong / m.Count;
         t.p99 = m[Mathf.Min(m.Count - 1, (int)(m.Count * 0.99f))];
+        if (mains.Count > 0) { mains.Sort(); t.mainP95 = mains[Mathf.Min(mains.Count - 1, (int)(mains.Count * 0.95f))]; t.mainWorst = mains[^1]; }
         if (timed > 0) { t.main = sumMain / timed; t.render = sumRender / timed; t.gpu = sumGpu / timed; }
         t.garbageThread = (System.GC.GetAllocatedBytesForCurrentThread() - threadFrom) / (double)m.Count;
         t.garbageProfiler = allocated.Valid ? allocatedSum / (double)m.Count : -1.0;
@@ -520,10 +522,12 @@ public class FrameMeter : MonoBehaviour
             Begin();
             Cost.Report();
             if (v.valleyWake && ValleyChemShown.Instance != null) ValleyChemShown.Instance.Held = false;
+            int valleySteps = v.valley && ValleyChemShown.Instance != null ? ValleyChemShown.Instance.Steps : 0;
             if (v.arrive != null) yield return Arrive(v);
             else if (v.cast != null) yield return BenchCast.Run(v, benchFile);
             else yield return GameClock.WaitReal(seconds);
             var t = Stop();
+            if (v.valley && ValleyChemShown.Instance != null && t.seconds > 0) Debug.Log(string.Format(CultureInfo.InvariantCulture, "BENCH {0}: the valley stepped {1} times in {2:0.0} s ({3:0.00} a second); the main thread p95 {4:0.00} ms, worst {5:0.00} ms", v.name, ValleyChemShown.Instance.Steps - valleySteps, t.seconds, (ValleyChemShown.Instance.Steps - valleySteps) / t.seconds, t.mainP95, t.mainWorst));
             counted.AppendLine(Counted(v.name));
             File.WriteAllText(Path.ChangeExtension(benchFile, ".counts.txt"), counted.ToString());
             if (shots != null)
