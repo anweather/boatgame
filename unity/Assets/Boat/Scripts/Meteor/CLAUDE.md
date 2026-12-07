@@ -278,6 +278,16 @@ should resolve it; today that is the host.
   a meteor's splashes and steam are drawn the frame after it lands (`Meteors.Looks`; its blows and ring that tick),
   and its targets gathered only when a flight lands, the boats near it (`MeteorTargets.Near`); a ring skips a hull's samples its crests cannot reach this moment (`WaveGroup.Misses`, the hull's
   box against the ring's band, `SeaHeightSources.AddTo`; `RogueWaveTests.AGroupMissesAHullOnlyWhereItAddsNothingThere`).
+- **Cast by the hands aboard (T153):** `node tools/measure/meteor/cast-aboard.mjs <folder> [--boats raft,ship] [--kinds
+  ...]` starts the build afresh for each boat and charm (`-aboard -cast-aboard <boat> <kind> <out.csv>`,
+  `Measure/CastAboard`): the player on the raft or the ship laid at her pier, a charm put in the right hand, looked at
+  the sea 60 m off, gathered by the left and let go once full, twice; every frame's time with the frame's phases, our
+  dearest costs, the collections and the bytes made, from the take to 3 s after each cast. What it found
+  (`docs/design/reports/charm-casts-aboard-2026-12-07.md`): a meteor landing within about 90 m of the ship took 85 ms
+  in one frame making her patches' view for the strike (`MeteorTargets.Of`: `BoatPatches.RoleOf`'s culture-aware
+  string tests over her 15,708 patches; ordinal since T153, 3 ms); and a held charm's aim (`SpellCharm.Aim`,
+  `MeteorAim.Point`'s 0.5 m steps of the sea's height) costs 3 to 7 ms a frame looking 60 m off and about 19 ms when
+  the look meets no sea within 400 m (at or over the horizon, as a rocking deck lifts it).
 - `node tools/measure/boats/hull-holes.mjs <folder> --only meteor`: the ship struck mid-deck and near her rail in
   Play mode, what each broke, charred and lit, her leak and her bilge 25 s on, stills from her deck, alongside at 5 m
   and at 30 m, and a contact sheet.
