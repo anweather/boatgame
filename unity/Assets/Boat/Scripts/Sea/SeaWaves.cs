@@ -183,13 +183,7 @@ public sealed partial class SeaWaves
         Remembered(pasts, into, scratch);
     }
 
-    public void RememberedAtOnce(System.Func<double, SeaWeather> past, double time, float[] into, float[] scratch, SeaWeather[] pasts)
-    {
-        System.Threading.Tasks.Parallel.For(0, lags.Length, j => pasts[j] = past(System.Math.Max(0.0, time - lags[j])));
-        Remembered(pasts, into, scratch);
-    }
-
-    void Remembered(SeaWeather[] pasts, float[] into, float[] scratch)
+    public void Remembered(SeaWeather[] pasts, float[] into, float[] scratch)
     {
         System.Array.Clear(into, 0, into.Length);
         var m = Memory;

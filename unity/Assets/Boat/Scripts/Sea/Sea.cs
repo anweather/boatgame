@@ -409,7 +409,8 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
     void Remember(long tick, float[] into)
     {
         using var cost = Cost.Of("Sea.Remember");
-        waves.RememberedAtOnce(past, tick * Tick, into, scratch, pasts);
+        SeaPastsAtOnce.Fill(past, tick * Tick, pasts);
+        waves.Remembered(pasts, into, scratch);
     }
 
     static bool Same(in SeaWeather a, in SeaWeather b) =>
