@@ -208,6 +208,7 @@
     <BoatTest Include="$(Game)Sound/Tests/MuffleTests.cs" Project="sound" />
     <BoatTest Include="$(Game)Sound/Tests/SurfHeardTests.cs" Project="sound" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Net/NetVersionTests.cs" Project="net" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Net/HostClockFollowTests.cs" Project="net" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Measure/ViewListTests.cs" Project="measure" />
     <BoatTest Include="$(CoreTests)EditorNumbersTests.cs" Project="editor" />
     <BoatTest Include="$(CoreTests)SceneIdsTests.cs" Project="editor" />

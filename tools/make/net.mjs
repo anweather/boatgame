@@ -11,10 +11,12 @@ The joiner takes the tiller and puts it hard over. Printed: how far apart the tw
 moment of the shared clock, whether each sees both players, the host's rudder and each one's blade as drawn.
 The reports, the logs and a few pictures from each are left in the folder. The save folder and the build's
 settings are copied aside first and put back after. --three: a second joiner too (client2.txt, client2.log,
-client2film), set beside the host as the first is.`;
+client2film), set beside the host as the first is. --raft-log: each copy also writes the raft's place at every network
+tick (host-raft.txt, client-raft.txt; B386). Any printed line saying FAIL fails the run (exit 1).`;
 
 const three = process.argv.includes('--three');
-const [folder, secondsArg, howArg, mode] = process.argv.slice(2).filter((a) => a !== '--three');
+const raftLog = process.argv.includes('--raft-log');
+const [folder, secondsArg, howArg, mode] = process.argv.slice(2).filter((a) => a !== '--three' && a !== '--raft-log');
 if (!folder || folder === '--help' || folder === '-h') { console.log(usage); process.exit(folder ? 0 : 1); }
 const run = Number(secondsArg ?? 40);
 const how = howArg ?? 'local';
@@ -85,10 +87,11 @@ const flags = {
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const out = path.resolve(folder);
 mkdirSync(out, { recursive: true });
-for (const n of ['host.txt', 'client.txt', 'host.log', 'client.log', 'hostfilm', 'clientfilm', 'client2.txt', 'client2.log', 'client2film']) rmSync(path.join(out, n), { recursive: true, force: true });
+for (const n of ['host.txt', 'client.txt', 'host.log', 'client.log', 'hostfilm', 'clientfilm', 'client2.txt', 'client2.log', 'client2film', 'host-raft.txt', 'client-raft.txt', 'client2-raft.txt']) rmSync(path.join(out, n), { recursive: true, force: true });
 if (!existsSync(here.game)) { console.log('no build: node tools/make/build.mjs first'); process.exit(1); }
 
 const at = (n) => path.join(out, n);
+const raftAt = (who) => (raftLog ? ['-net-raft-log', at(`${who}-raft.txt`)] : []);
 const common = [...(flags.aboard ? ['-aboard'] : []), '-screen-width', '1280', '-screen-height', '720', '-screen-fullscreen', '0'];
 const read = (n) => (existsSync(at(n)) ? readFileSync(at(n), 'utf8') : '');
 const joinerSaves = flags.joinerSave ? freshFolder(path.join(toolSaves, 'net-joiner-own')) : null;
@@ -97,10 +100,11 @@ const joinerOwn = joinerSaves ? ['-save-folder', joinerSaves] : [];
 await take('net.mjs');
 const games = [];
 let code = 0;
+const say = (line) => { console.log(line); if (reports.failing(line)) code = 1; };
 try {
   if (how === 'online') {
     writeFileSync(at('voice.wav'), reports.voiceWav());
-    games.push(startGame([...common, ...flags.hoster, '-host-online', '-net-voice-inject', at('voice.wav'), '-net-film', at('hostfilm'), '-net-report', at('host.txt'), '-logFile', at('host.log')]));
+    games.push(startGame([...common, ...flags.hoster, '-host-online', '-net-voice-inject', at('voice.wav'), '-net-film', at('hostfilm'), ...raftAt('host'), '-net-report', at('host.txt'), '-logFile', at('host.log')]));
     let join = '';
     for (let n = 0; n <= 60 && !join; n++) { await wait(1000); join = reports.joinCode(read('host.log')); }
     if (!join) {
@@ -109,13 +113,13 @@ try {
       throw Object.assign(new Error('no join code'), { quiet: true });
     }
     console.log(`join code ${join}`);
-    games.push(startGame([...common, '-join-code', join, ...flags.joiner, '-net-film', at('clientfilm'), '-net-report', at('client.txt'), '-logFile', at('client.log')]));
-    if (three) { await wait(4000); games.push(startGame([...common, '-join-code', join, ...flags.joiner, '-net-film', at('client2film'), '-net-report', at('client2.txt'), '-logFile', at('client2.log')])); }
+    games.push(startGame([...common, '-join-code', join, ...flags.joiner, '-net-film', at('clientfilm'), ...raftAt('client'), '-net-report', at('client.txt'), '-logFile', at('client.log')]));
+    if (three) { await wait(4000); games.push(startGame([...common, '-join-code', join, ...flags.joiner, '-net-film', at('client2film'), ...raftAt('client2'), '-net-report', at('client2.txt'), '-logFile', at('client2.log')])); }
   } else {
-    games.push(startGame([...common, ...flags.hoster, '-host-local', '-net-film', at('hostfilm'), '-net-report', at('host.txt'), '-logFile', at('host.log')]));
+    games.push(startGame([...common, ...flags.hoster, '-host-local', '-net-film', at('hostfilm'), ...raftAt('host'), '-net-report', at('host.txt'), '-logFile', at('host.log')]));
     await wait(6000);
-    games.push(startGame([...common, '-join-address', '127.0.0.1', ...flags.joiner, ...joinerOwn, '-net-film', at('clientfilm'), '-net-report', at('client.txt'), '-logFile', at('client.log')]));
-    if (three) { await wait(4000); games.push(startGame([...common, '-join-address', '127.0.0.1', ...flags.joiner, '-net-film', at('client2film'), '-net-report', at('client2.txt'), '-logFile', at('client2.log')])); }
+    games.push(startGame([...common, '-join-address', '127.0.0.1', ...flags.joiner, ...joinerOwn, '-net-film', at('clientfilm'), ...raftAt('client'), '-net-report', at('client.txt'), '-logFile', at('client.log')]));
+    if (three) { await wait(4000); games.push(startGame([...common, '-join-address', '127.0.0.1', ...flags.joiner, '-net-film', at('client2film'), ...raftAt('client2'), '-net-report', at('client2.txt'), '-logFile', at('client2.log')])); }
   }
   await wait(run * 1000);
   stopGames(games);
@@ -124,105 +128,105 @@ try {
   const texts = { host: read('host.txt'), client: read('client.txt'), ...(three ? { client2: read('client2.txt') } : {}) };
   const logs = { host: read('host.log'), client: read('client.log'), ...(three ? { client2: read('client2.log') } : {}) };
   const r = reports.compare(texts.host, texts.client);
-  for (const l of r.lines) console.log(flags.apart ? `(the session is hurried and then ended: not judged) ${l}` : l);
+  for (const l of r.lines) say(flags.apart ? `(the session is hurried and then ended: not judged) ${l}` : l);
   if (!r.ok && !flags.apart) code = 1;
-  for (const l of reports.pennant(texts.host, texts.client).lines) console.log(l);
+  for (const l of reports.pennant(texts.host, texts.client).lines) say(l);
   if (three) {
     const r2 = reports.compare(texts.host, texts.client2);
-    for (const l of r2.lines) console.log(`the second joiner: ${l}`);
-    for (const l of reports.pennant(texts.host, texts.client2).lines) console.log(`the second joiner: ${l}`);
+    for (const l of r2.lines) say(`the second joiner: ${l}`);
+    for (const l of reports.pennant(texts.host, texts.client2).lines) say(`the second joiner: ${l}`);
     if (!r2.ok) code = 1;
   }
   {
     const more = { warp: () => reports.warp(texts), build: () => reports.build(logs.host, logs.client), tie: () => reports.tie(logs, texts), save: () => reports.save(logs, texts), sleep: () => reports.sleep(logs), games: () => reports.games(logs), chart: () => reports.chart(logs), fire: () => reports.fire(logs), breeze: () => reports.breeze(logs, texts), gust: () => reports.gust(logs), washup: () => reports.washup(logs, texts), flax: () => reports.flax(logs), sail: () => reports.sail(logs), glass: () => reports.glass(logs, texts), jump: () => reports.jump(logs), torch: () => reports.torch(logs), prints: () => reports.prints(logs), trunks: () => reports.trunks(logs), castles: () => reports.castles(logs), shelf: () => reports.shelf(logs), rest: () => reports.rest(logs), hands: () => reports.hands(logs), ashore: () => reports.hands(logs), sandhands: () => reports.sandHands(logs), hurry: () => reports.hurry(logs), own: () => reports.own(logs), moored: () => reports.own(logs), dock: () => reports.dock(logs), haul: () => reports.haul(logs), canoe: () => reports.canoe(logs), ship: () => reports.ship(logs), shiprow: () => reports.shipRow(logs), shipwheel: () => reports.shipWheel(logs), boats: () => reports.boats(logs), skips: () => reports.skips(logs), version: () => reports.version(logs), washupfar: () => reports.washup(logs, texts), switches: () => reports.switches(logs), fly: () => reports.fly(logs), edge: () => reports.edge(logs, texts) }[mode];
-    if (more) for (const l of more()) console.log(l);
-    if (mode === 'standins') for (const l of reports.linesOf(logs.host + logs.client).filter((l) => l.includes('NET STANDINS'))) console.log(l);
-    if (mode === 'land' || mode === 'spar' || mode === 'lash') for (const l of reports.linesOf(logs.host + logs.client).filter((l) => l.includes(mode === 'land' ? 'NET LAND' : mode === 'lash' ? 'NET LASH' : 'NET SPAR') || l.includes('NET STEP') || l.includes('NET refused'))) console.log(l);
+    if (more) for (const l of more()) say(l);
+    if (mode === 'standins') for (const l of reports.linesOf(logs.host + logs.client).filter((l) => l.includes('NET STANDINS'))) say(l);
+    if (mode === 'land' || mode === 'spar' || mode === 'lash') for (const l of reports.linesOf(logs.host + logs.client).filter((l) => l.includes(mode === 'land' ? 'NET LAND' : mode === 'lash' ? 'NET LASH' : 'NET SPAR') || l.includes('NET STEP') || l.includes('NET refused'))) say(l);
     if (mode === 'meteor') {
       const rings = (log) => reports.linesOf(log).filter((l) => l.includes('NET METEOR ring')).map((l) => l.slice(l.indexOf('NET METEOR ring')));
-      for (const l of reports.linesOf(logs.host).filter((l) => l.includes('NET METEOR'))) console.log(`the host: ${l}`);
-      for (const l of reports.linesOf(logs.client).filter((l) => l.includes('NET METEOR'))) console.log(`the joiner: ${l}`);
+      for (const l of reports.linesOf(logs.host).filter((l) => l.includes('NET METEOR'))) say(`the host: ${l}`);
+      for (const l of reports.linesOf(logs.client).filter((l) => l.includes('NET METEOR'))) say(`the joiner: ${l}`);
       const same = rings(logs.host).length === 6 && rings(logs.host).join('|') === rings(logs.client).join('|');
-      console.log(`the meteors: ${same ? 'both copies show the same six strikes and rings' : `the copies DISAGREE on the strikes or their rings (host ${rings(logs.host).length}, joiner ${rings(logs.client).length})`}`);
+      say(`the meteors: ${same ? 'both copies show the same six strikes and rings' : `the copies DISAGREE on the strikes or their rings (host ${rings(logs.host).length}, joiner ${rings(logs.client).length})`}`);
       const steps = (log) => new Map(reports.linesOf(log).map((l) => /NET METEOR step=(\d+) \w+ hash=(\w+) burning=(\d+) broken=(\d+)/.exec(l)).filter(Boolean).map((m) => [m[1], `${m[2]} ${m[3]} ${m[4]}`]));
       const hs = steps(logs.host), js = steps(logs.client);
       const shared = [...hs.keys()].filter((k) => js.has(k));
       const agree = shared.filter((k) => hs.get(k) === js.get(k));
       const last = shared.length ? hs.get(shared[shared.length - 1]) : '';
       const torn = Number(last.split(' ')[2] || 0) > 0;
-      console.log(`the ship's patches: ${agree.length} of ${shared.length} patch steps logged on both the same (hash, burning, broken at the last: ${last})${torn ? '' : '; NOTHING broken'}`);
-      if (shared.length === 0 && run < 150) console.log(`the ship's part needs 150 s (this run was ${run} s): node tools/make/net.mjs <folder> 150 local meteor`);
+      say(`the ship's patches: ${agree.length} of ${shared.length} patch steps logged on both the same (hash, burning, broken at the last: ${last})${torn ? '' : '; NOTHING broken'}`);
+      if (shared.length === 0 && run < 150) say(`the ship's part needs 150 s (this run was ${run} s): node tools/make/net.mjs <folder> 150 local meteor`);
       const charmed = (log) => reports.linesOf(log).some((l) => l.includes('NET METEOR CHARM') && l.includes('holds meteor')) && reports.linesOf(log).some((l) => l.includes('NET METEOR CHARM') && l.includes('cast 1 from the charm'));
       const both = charmed(logs.host) && charmed(logs.client);
-      console.log(`the charms: ${both ? 'each player took a meteor charm off the home shelf and cast it' : 'a player did NOT take or cast a charm'}`);
+      say(`the charms: ${both ? 'each player took a meteor charm off the home shelf and cast it' : 'a player did NOT take or cast a charm'}`);
       const sawGather = (log) => reports.linesOf(log).some((l) => /NET METEOR CHARM \w+ sees [1-9]\d* gather by the \w+ \(1 gathering now\)/.test(l));
       const gathers = sawGather(logs.host) && sawGather(logs.client);
-      console.log(`the gathers: ${gathers ? 'each saw the other gather at her hand while she gathered (X28)' : 'a player did NOT see the other gather'}`);
+      say(`the gathers: ${gathers ? 'each saw the other gather at her hand while she gathered (X28)' : 'a player did NOT see the other gather'}`);
       if (!same || !both || !gathers || shared.length === 0 || agree.length < shared.length || !torn) code = 1;
     }
     if (mode === 'valley') {
-      for (const l of reports.linesOf(logs.host).filter((l) => l.includes('NET VALLEY') || l.includes('VALLEY CHEM'))) console.log(`the host: ${l}`);
-      for (const l of reports.linesOf(logs.client).filter((l) => l.includes('NET VALLEY') || l.includes('VALLEY CHEM'))) console.log(`the joiner: ${l}`);
+      for (const l of reports.linesOf(logs.host).filter((l) => l.includes('NET VALLEY') || l.includes('VALLEY CHEM'))) say(`the host: ${l}`);
+      for (const l of reports.linesOf(logs.client).filter((l) => l.includes('NET VALLEY') || l.includes('VALLEY CHEM'))) say(`the joiner: ${l}`);
       const lit = reports.linesOf(logs.host).some((l) => l.includes('NET VALLEY the host lights'));
       const after = reports.linesOf(logs.host).filter((l) => l.includes('NET VALLEY the host lights') || l.includes('NET VALLEY clock=')).join('\n').split('NET VALLEY the host lights')[1] ?? '';
       const hashes = new Set([...after.matchAll(/host steps=\d+ hash=(\w+)/g)].map((m) => m[1]));
       const both = [...after.matchAll(/characters=(\d+)/g)].some((m) => Number(m[1]) >= 2);
       const counted = [...after.matchAll(/rng=(\d+) dice=(\d+)/g)].every((m) => m[1] === '1' && m[2] === '0');
       const none = reports.linesOf(logs.client).some((l) => l.includes('VALLEY CHEM a joiner: no world here')) && !reports.linesOf(logs.client).some((l) => l.includes('VALLEY CHEM made')) && !reports.linesOf(logs.client).some((l) => /NET VALLEY clock=\d+ joiner world=made/.test(l));
-      console.log(`the host: ${lit ? `lit the meadow; its cell hash took ${hashes.size} values after${both ? ', both players its characters' : ', NOT both players its characters'}${counted ? ', the dice untouched' : ', the dice DRAWN'}` : 'did NOT light the meadow'}`);
-      console.log(`the joiner: ${none ? 'no world, nothing made, stepped or drawn' : 'MADE a world'}`);
+      say(`the host: ${lit ? `lit the meadow; its cell hash took ${hashes.size} values after${both ? ', both players its characters' : ', NOT both players its characters'}${counted ? ', the dice untouched' : ', the dice DRAWN'}` : 'did NOT light the meadow'}`);
+      say(`the joiner: ${none ? 'no world, nothing made, stepped or drawn' : 'MADE a world'}`);
       if (!lit || hashes.size < 2 || !both || !counted || !none) code = 1;
     }
     if (mode === 'rogue') {
       const heights = (log) => reports.linesOf(log).filter((l) => l.includes('NET ROGUE wave') || l.includes('NET ROGUE sum')).map((l) => l.slice(l.indexOf('NET ROGUE')));
-      for (const l of reports.linesOf(logs.host).filter((l) => l.includes('NET ROGUE') || l.includes('ROGUE '))) console.log(`the host: ${l}`);
-      for (const l of reports.linesOf(logs.client).filter((l) => l.includes('NET ROGUE') || l.includes('ROGUE '))) console.log(`the joiner: ${l}`);
+      for (const l of reports.linesOf(logs.host).filter((l) => l.includes('NET ROGUE') || l.includes('ROGUE '))) say(`the host: ${l}`);
+      for (const l of reports.linesOf(logs.client).filter((l) => l.includes('NET ROGUE') || l.includes('ROGUE '))) say(`the joiner: ${l}`);
       const same = heights(logs.host).length === 4 && heights(logs.host).join('|') === heights(logs.client).join('|');
-      console.log(`the rogue: ${same ? 'both copies raised the same wave and have the same heights where it meets the meteor\'s ring' : 'the copies DISAGREE on the rogue or its heights'}`);
+      say(`the rogue: ${same ? 'both copies raised the same wave and have the same heights where it meets the meteor\'s ring' : 'the copies DISAGREE on the rogue or its heights'}`);
       if (!same) code = 1;
     }
     if (mode === 'lightning') {
       const bolts = (log) => reports.linesOf(log).filter((l) => l.includes('NET LIGHTNING bolt')).map((l) => l.slice(l.indexOf('NET LIGHTNING bolt')));
       const steps = (log) => new Map(reports.linesOf(log).map((l) => /NET LIGHTNING step=(\d+) \w+ hash=(\w+) burning=(\d+) broken=(\d+)/.exec(l)).filter(Boolean).map((m) => [m[1], `${m[2]} ${m[3]} ${m[4]}`]));
-      for (const l of reports.linesOf(logs.host).filter((l) => l.includes('NET LIGHTNING') && !l.includes('step=') || l.includes('LIGHTNING struck') || l.includes('LIGHTNING down'))) console.log(`the host: ${l}`);
-      for (const l of reports.linesOf(logs.client).filter((l) => l.includes('NET LIGHTNING') && !l.includes('step=') || l.includes('LIGHTNING struck') || l.includes('LIGHTNING heard'))) console.log(`the joiner: ${l}`);
+      for (const l of reports.linesOf(logs.host).filter((l) => l.includes('NET LIGHTNING') && !l.includes('step=') || l.includes('LIGHTNING struck') || l.includes('LIGHTNING down'))) say(`the host: ${l}`);
+      for (const l of reports.linesOf(logs.client).filter((l) => l.includes('NET LIGHTNING') && !l.includes('step=') || l.includes('LIGHTNING struck') || l.includes('LIGHTNING heard'))) say(`the joiner: ${l}`);
       const hb = bolts(logs.host), jb = bolts(logs.client);
       const same = hb.length === 3 && hb.join('|') === jb.join('|');
       const kinds = hb.map((l) => /struck (\w+) (-?\d+)/.exec(l)).filter(Boolean).map((m) => `${m[1]} ${m[2]}`).join(', ');
-      console.log(`the bolts: ${same ? `both copies drew the same three (${kinds})` : `the copies DISAGREE on the bolts (host ${hb.length}, joiner ${jb.length})`}`);
+      say(`the bolts: ${same ? `both copies drew the same three (${kinds})` : `the copies DISAGREE on the bolts (host ${hb.length}, joiner ${jb.length})`}`);
       const meant = kinds === 'Mast 0, Mast 1, Water -1';
-      console.log(`what they struck: ${meant ? 'her main mast, her soaked fore mast, the water' : `NOT as meant: ${kinds}`}`);
+      say(`what they struck: ${meant ? 'her main mast, her soaked fore mast, the water' : `NOT as meant: ${kinds}`}`);
       const hs = steps(logs.host), js = steps(logs.client);
       const shared = [...hs.keys()].filter((k) => js.has(k));
       const agree = shared.filter((k) => hs.get(k) === js.get(k));
       const last = shared.length ? hs.get(shared[shared.length - 1]) : '';
-      console.log(`the patches: ${agree.length} of ${shared.length} patch steps logged on both the same (hash, burning, broken at the last: ${last})`);
+      say(`the patches: ${agree.length} of ${shared.length} patch steps logged on both the same (hash, burning, broken at the last: ${last})`);
       if (!same || !meant || shared.length === 0 || agree.length < shared.length) code = 1;
     }
     if (mode === 'iceberg') {
       const lines = (log) => reports.linesOf(log).filter((l) => l.includes('NET ICEBERG berg') || l.includes('NET ICEBERG at tick')).map((l) => l.slice(l.indexOf('NET ICEBERG')));
-      for (const l of reports.linesOf(logs.host).filter((l) => l.includes('NET ICEBERG') || l.includes('ICEBERG raised') || l.includes('ICEBERG leg'))) console.log(`the host: ${l}`);
-      for (const l of reports.linesOf(logs.client).filter((l) => l.includes('NET ICEBERG') || l.includes('ICEBERG raised') || l.includes('ICEBERG heard'))) console.log(`the joiner: ${l}`);
+      for (const l of reports.linesOf(logs.host).filter((l) => l.includes('NET ICEBERG') || l.includes('ICEBERG raised') || l.includes('ICEBERG leg'))) say(`the host: ${l}`);
+      for (const l of reports.linesOf(logs.client).filter((l) => l.includes('NET ICEBERG') || l.includes('ICEBERG raised') || l.includes('ICEBERG heard'))) say(`the joiner: ${l}`);
       const h = lines(logs.host), j = lines(logs.client);
       const places = h.filter((l) => l.includes('at tick'));
       const shared = places.filter((l) => j.includes(l));
       const berg = h.find((l) => l.includes('berg 1'));
       const same = !!berg && j.includes(berg) && places.length >= 1 && shared.length === places.length && j.filter((l) => l.includes('at tick')).length >= places.length;
       const moved = places.length >= 2 && places[0].replace(/.*: \(/, '') !== places[places.length - 1].replace(/.*: \(/, '');
-      console.log(`the berg: ${same ? `both copies raised the same berg and have it in the same place at each of ${places.length} half minutes of its drift${moved ? ', drifting' : ', NOT drifting'}` : `the copies DISAGREE (host ${h.length} lines, joiner ${j.length}; ${shared.length} of ${places.length} places the same)`}`);
+      say(`the berg: ${same ? `both copies raised the same berg and have it in the same place at each of ${places.length} half minutes of its drift${moved ? ', drifting' : ', NOT drifting'}` : `the copies DISAGREE (host ${h.length} lines, joiner ${j.length}; ${shared.length} of ${places.length} places the same)`}`);
       if (!same) code = 1;
     }
     if (joinerSaves) {
-      for (const l of reports.linesOf(logs.host + logs.client).filter((l) => l.includes('NET LEAVE') && !l.includes('NET LEAVE frame'))) console.log(l);
-      for (const l of reports.linesOf(logs.client).filter((l) => l.includes('SAVE'))) console.log(`the joiner: ${l}`);
+      for (const l of reports.linesOf(logs.host + logs.client).filter((l) => l.includes('NET LEAVE') && !l.includes('NET LEAVE frame'))) say(l);
+      for (const l of reports.linesOf(logs.client).filter((l) => l.includes('SAVE'))) say(`the joiner: ${l}`);
       const after = existsSync(path.join(joinerSaves, 'save.json')) ? readFileSync(path.join(joinerSaves, 'save.json'), 'utf8') : '(gone)';
       const same = after === flags.joinerSave;
-      console.log(`the joiner's own save after it quit: ${same ? 'the same text as before it joined' : `CHANGED (${after.length} chars)`}`);
+      say(`the joiner's own save after it quit: ${same ? 'the same text as before it joined' : `CHANGED (${after.length} chars)`}`);
       if (!same) code = 1;
     }
-    if (mode === 'citydoors') for (const l of reports.cityDoors(logs)) { console.log(l); if (l.startsWith('FAIL')) code = 1; }
-    if (mode === 'citytwo' || mode === 'cityaway') for (const l of reports.cityTwo(logs)) { console.log(l); if (l.startsWith('FAIL')) code = 1; }
-    if (mode === 'cityaway') for (const l of reports.cityAway(logs)) { console.log(l); if (l.startsWith('FAIL')) code = 1; }
+    if (mode === 'citydoors') for (const l of reports.cityDoors(logs)) say(l);
+    if (mode === 'citytwo' || mode === 'cityaway') for (const l of reports.cityTwo(logs)) say(l);
+    if (mode === 'cityaway') for (const l of reports.cityAway(logs)) say(l);
     if (mode === 'citywalk') {
       const last = (log) => reports.linesOf(log).filter((l) => l.includes('CITY STREET ') && !l.includes('begun')).pop() ?? '';
       const xz = (t) => (t ? t.slice(1, -1).split(', ').map(Number) : null);
@@ -233,16 +237,16 @@ try {
       };
       const h = read(last(logs.host)), c = read(last(logs.client));
       const apart = (a, b) => (a && b ? Math.hypot(a[0] - b[0], a[1] - b[1]).toFixed(2) : 'not seen');
-      console.log(`the city walk: the host ${h.reached ? 'reached' : 'did NOT reach'} ${h.street ?? '?'}, the guest ${c.reached ? 'reached' : 'did NOT reach'} ${c.street ?? '?'}; the host where the guest sees it ${apart(h.me, c.other)} m off its own, the guest where the host sees it ${apart(c.me, h.other)} m off its own; the two ${apart(h.me, c.me)} m apart`);
+      say(`the city walk: the host ${h.reached ? 'reached' : 'did NOT reach'} ${h.street ?? '?'}, the guest ${c.reached ? 'reached' : 'did NOT reach'} ${c.street ?? '?'}; the host where the guest sees it ${apart(h.me, c.other)} m off its own, the guest where the host sees it ${apart(c.me, h.other)} m off its own; the two ${apart(h.me, c.me)} m apart`);
       if (!h.reached || !c.reached || h.street !== c.street || !c.other || !h.other) code = 1;
       const crowd = (log) => new Map(reports.linesOf(log).map((l) => l.match(/CITY CROWD person (\d+) at ([\d.]+) s: \(([-\d.]+), ([-\d.]+)\)/)).filter(Boolean).map((m) => [`${m[1]}@${m[2]}`, [Number(m[3]), Number(m[4])]]));
       const hc = crowd(logs.host), cc = crowd(logs.client);
       const both = [...hc.keys()].filter((k) => cc.has(k));
       const most = both.reduce((m, k) => Math.max(m, Math.hypot(hc.get(k)[0] - cc.get(k)[0], hc.get(k)[1] - cc.get(k)[1])), 0);
-      console.log(`the city's people: ${hc.size} places said by the host, ${cc.size} by the guest, ${both.length} of the same person at the same instant on both, the most apart ${most.toFixed(3)} m${both.length ? ` (${both.slice(0, 3).join(', ')} ...)` : ''}`);
+      say(`the city's people: ${hc.size} places said by the host, ${cc.size} by the guest, ${both.length} of the same person at the same instant on both, the most apart ${most.toFixed(3)} m${both.length ? ` (${both.slice(0, 3).join(', ')} ...)` : ''}`);
       if (both.length === 0 || most >= 0.5) code = 1;
     }
-    for (const l of reports.events(logs, out, path.sep)) console.log(l);
+    for (const l of reports.events(logs, out, path.sep)) say(l);
   }
 } catch (e) {
   if (!e.quiet) console.error(e.message);
