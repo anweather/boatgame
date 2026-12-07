@@ -31,9 +31,9 @@ test('the Editor\'s pid from unity status, and how long it has been up', () => {
   assert.equal(hoursUp(null), null);
 });
 
-test('--all on a Mac leaves out FogTests\' and HomeWindTests\' long tests; the PC runs them; --only runs them anywhere', () => {
-  assert.deepEqual(longLeftOutOn.darwin, ['FogTests', 'HomeWindTests']);
-  for (const name of ['FogTests', 'HomeWindTests']) {
+test('--all on a Mac leaves out FogTests\', HomeWindTests\' and WorldWrapTests\' long tests; the PC runs them; --only runs them anywhere', () => {
+  assert.deepEqual(longLeftOutOn.darwin, ['FogTests', 'HomeWindTests', 'WorldWrapTests']);
+  for (const name of ['FogTests', 'HomeWindTests', 'WorldWrapTests']) {
     assert.equal(longToo(name, { all: true, platform: 'darwin' }), false);
     assert.equal(longToo(name, { all: true, platform: 'win32' }), true);
     assert.equal(longToo(name, { only: [name], platform: 'darwin' }), true);
