@@ -1,4 +1,4 @@
-// The island tool's `mainstreet [seed:which ...] [--pieces] [--street <name>] [--near x,y]` (C123, C128): lays each city and prints its main street as a walker takes it from the quay through the harbour square to the market and the great building (CityMainStreet.Measure): its length, the share on the plan's main street, its narrowest, the widest other street, each order's floor, its sides fronted and by shops and works, and its pieces with --pieces, a named street's points with --street and the streets, plots, furniture and areas within 20 m of a point (from the market) with --near x,y; then its gates (CityWalls): each with the streets through it, the gates on no major road and the major roads' crossings of the wall with no gate.
+// The island tool's `mainstreet [seed:which ...] [--pieces] [--street <name>] [--near x,y]` (C123, C128): lays each city and prints its main street as a walker takes it from the quay through the harbour square to the market and the great building (CityMainStreet.Measure): its length, the share on the plan's main street, its narrowest, the widest other street, each order's floor, its sides fronted and by shops and works, and its pieces with --pieces, a named street's points with --street and the streets, plots, furniture and areas within 20 m of a point (from the market) with --near x,y; then its gates (CityWalls): each with the streets through it, the gates on no major road, the major roads' crossings of the wall with no gate and the roads out of one gate and back in by another (C138).
 using System;
 using System.Linq;
 using UnityEngine;
@@ -41,7 +41,7 @@ public static class MainStreetTool
             foreach (var g in w.gates) Console.WriteLine($"    at {g.at.x - plan.market.x:0},{g.at.y - plan.market.y:0}, {g.width:0.#} m: {string.Join(", ", g.streets.Select(s => $"{s.name ?? "(unnamed)"} ({s.rank}{(s.main ? ", main" : "")})"))}");
             var off = CityWalls.GatesOffTheMainRoads(plan);
             var ungated = CityWalls.MainRoadsUngated(plan);
-            Console.WriteLine($"  gates on no major road: {off.Count}; major roads' crossings of the wall with no gate: {ungated.Count}{string.Concat(ungated.Select(u => $"; {u.street.name} at {u.at.x - plan.market.x:0},{u.at.y - plan.market.y:0}"))}");
+            Console.WriteLine($"  gates on no major road: {off.Count}; major roads' crossings of the wall with no gate: {ungated.Count}{string.Concat(ungated.Select(u => $"; {u.street.name} at {u.at.x - plan.market.x:0},{u.at.y - plan.market.y:0}"))}; roads out of one gate and back in by another: {CityWalls.RoadsOutAndBackIn(plan)}; wall {plan.wall.Length:0} m, homes outside {plan.wall.outside.Count(p => CityPlans.Home(p))}");
         }
         return 0;
     }

@@ -45,7 +45,8 @@ ruled away, and every line is read on eye-height stills (C121).
     every home's front within 2 m of its street's edge (C114), and in the core houses wall to wall along the lane (C118).
 - **Edges:**
   - *The bank and ditch* round the land side, with a gate where each road leaves (C52), every gate on a major road
-    since C128 (a lane's crossing led round outside the bank to the nearest major road's gate), carried down to the water and
+    since C128 (a lane's crossing led round outside the bank to the nearest major road's gate), each road leaving by one
+    gate since C138 (a road that went out by one gate and back in by another taken inside the bank), carried down to the water and
     ending in a coastal tower (C55) or, at an inner end, a turret (C58). Laid in the plan; its kit pieces (a turf bank
     with a hawthorn hedge, flint gate piers, the tower and turret) are designed and not built (C106, "Decisions made").
   - *The shore*: the quay, the waterfront's works on the water and the streets raised clear of the waves (C41).

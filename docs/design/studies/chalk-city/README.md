@@ -861,6 +861,39 @@ to the lane, 63% to 77%, its widest gap 17 m to 6 m.
 By the old measure the same lanes were 76% of 640 m before (C118 round 5). Still short: the short pieces of Woho and
 Vik Lanes at their crossings (66% and 48%), where a plot would lie across the next street or over a terrace's edge.
 
+## Roads leave by one gate each, 2026-12-07 (C138)
+
+The user, on C128's round: Tonos's 6 gates stood on 3 major roads that each went out through one gate and came back in
+by another; take those loops inside the wall, three gates at most. Read on the plan (`planexport 6 chalk`), they are not
+the windmills' works roads alone:
+
+- **Riru Street** is the chalk plan's cross street, laid from the market south-west at its grade across the 10 m
+  terraces; the way finder took it out 190 m past the houses, round to (-405,-218) and back through a square outside the
+  bank at (-355,-171), where Hamu Street (the summit mill's works road, since C129) and a second piece of Riru Street
+  meet it. Three gates opened on that one network: (-212,-227), (-296,-220) and (-367,-144).
+- **Nilonen Street** runs from Polis Road's meeting north-east out through (235,230), up a hairpin and west past the
+  lean-to cottages outside the bank (23 homes), back in through (98,395) to its end at (-79,380).
+- **Hamu Street**'s other gate, (-325,105), is its way out to the summit mill (-386,49) and the island's path west
+  (C128's lane to Suneth Lane): one gate, one way out.
+
+**The rule (`CityWalls.OutAndBackIn`, `TakeIn`, in `Lay`):** the city's streets outside the bank's line, joined where
+one ends on another or on a square or place outside, with every branch that ends outside taken off; a network left
+that reaches the line at two places or more (one on the bank itself) and runs over 60 m outside (C98's corner rule
+mends the shorter ones inside) has the line laid again round it, the outlying houses within 30 m of it taken in with
+it, kept only where the streets then cross the line fewer times. Laid on every walled city; only Tonos moves.
+
+| Tonos (`mainstreet 6:chalk`, `walls 6:chalk`) | before | after |
+|---|---|---|
+| gates | 6: Riru Street at (-212,-227) and (-296,-220), Nilonen Street at (235,230) and (98,395), Hamu Street at (-367,-144) and (-325,105) | 1: Hamu Street at (-325,105) |
+| roads out of one gate and back in by another | 3 | 0 |
+| the bank | 1,829 m | 1,673 m |
+| homes outside the bank (plots, areas) | 23 (24, 3) | 1 (2, 1) |
+| the main street | 326 m, 94% on it, fronted 32%, 71% of that shops and works | the same |
+
+Seed 24's chalk city has one such loop (Fari and Zelith Streets, gates at (310,315) and (266,206)); laid round it the
+line crossed the island's lanes three times more (Tos and Mome Lanes), so it is left as it was. The other chalk cities of
+the wall tests (seeds 2, 4, 5, 8, 9, 10, 15, 25, 30, 39) and bone's (13, 1, 15) lay byte for byte as before.
+
 ## Decisions made
 
 - **Tonos is the working chalk city**, as Mawas was bone's. The game's world stays as it is (question 1).

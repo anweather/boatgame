@@ -431,6 +431,22 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   roads (a seventh on Mon Lane before); the terrace's lanes 80.4% fronted. Bone's plans byte for byte. Tool `mainstreet
   [seed:which] [--pieces] [--street <name>] [--near x,y]`; `rows ... --main`. Tests `CityMainStreetTests`,
   `CityWallTests.TonosGatesStandOnItsMainRoadsAndEachMainRoadAtTheWallHasAGate`, `TownCoreTests`.
+- **Roads leave by one gate each (C138, the user, 2026-12-07: Tonos's 6 gates stood on 3 major roads that each went out
+  through one gate and came back in by another):** in `CityWalls.Lay`, once the line is laid and its outlying plots
+  settled, `OutAndBackIn` reads the city's streets outside the line (a point every 2 m, joined where an end comes within
+  their half widths and `JoinWithin` of another street, or onto a square or place outside), takes off every branch that
+  ends outside (a leaf at a time), and keeps each network left that reaches the line at two crossings or more
+  (`LoopGatesApart` 20 m apart), one of them on a run; one over `CityJoins.OutsideMost` (60 m, longer than C98's corner,
+  which `CityJoins.InsideTheWall` still cuts) is taken in: the line laid again with its streets as built ground and the
+  outlying things within `LoopTakeClose` (30 m) of it, or of one so taken, taken back in (`TakeIn`), kept only where the
+  streets (the island's paths too) then cross the line fewer times (`Crossings`), else put back as it was; up to
+  `LoopPasses` (3). `CityWall.loopsIn` counts them, `CityWalls.RoadsOutAndBackIn` counts what is left. Tonos: Riru
+  Street's loop south-west (out at one gate and in by two, with Hamu Street's end, through a square outside) and Nilonen
+  Street's north-east (through the lean-to cottages outside) taken in; 6 gates to 1 (Hamu Street's, to the summit's mill
+  and the island's path west), the bank 1,829 to 1,673 m, homes outside 23 to 1; the main street as before. Seed 24's
+  chalk city (Fari and Zelith Streets) is left as it was: its line laid round them crossed the island's lanes three
+  times more. The other chalk cities of the wall tests and the bone cities byte for byte. Tool `mainstreet` prints it;
+  test `CityWallTests.TonosRoadsLeaveByOneGateEachAndItHasThreeGatesAtMost`.
 - **The slip is served last (C94):** `Ensure` gives the works it must keep a major road in the order they were laid but
   the shipyard last, so works no road can reach (Rik's bone store and drying racks beside its slip) give their ground
   first and the slip's spur then finds a way through it (`Served`); at 8 m major roads Rik's spine slip was otherwise let
