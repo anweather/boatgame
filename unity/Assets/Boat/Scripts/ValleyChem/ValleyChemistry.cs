@@ -6,7 +6,7 @@ using Chem;
 using UnityEngine;
 using CellWorld = Chem.World;
 
-// The valley isle as a chemistry world (I26a, D41): the game's chemistry rules over the isle's cells (ValleyCells), every chunk asleep as it is made, world metres turned to the isle's cells around IslandPlan.ValleyCentre, and a step that wakes the chunks near the players (the core's ChunkPlanner) and then steps the world once, whole or a part at a time (StepOne, I32): the plan, each chunk the waking unpacks and each it switches on or off, one a part, then the core's slices of the tick, so the first wake's 81 chunks and a woken chunk's catch-up are not one frame, and a tick a part at a time is the tick whole. The valley's own reach, twice the core's (the user, 2026-12-05): a chunk wakes within 4 chunks of a player (about 400 m) and stays awake to 6 (about 580 m); sim.json is not changed. Fire keeps chunks awake (the user, 2026-12-06): past the keep a chunk still changing stays awake and wakes the neighbour its edge burns into, the nearest FireKeepsChunks of them at most, each for sim.json's lingerTicks (5 minutes); beyond the cap a fire freezes until someone comes back. A deed (Light, Wet, DouseAll) notes the chunks it touched for the look. Only the host or a lone player steps it (SteppedHere, I26c), every chance site counted (D23: DiceSites 0, the dice' stream untouched). The 5e game's own weather (its rain, storms and meteor showers) never acts on the valley: its calm lasts for ever, so the cells change only by what is done to them.
+// The valley isle as a chemistry world (I26a, D41): the game's chemistry rules over the isle's cells (ValleyCells), every chunk asleep as it is made, world metres turned to the isle's cells around IslandPlan.ValleyCentre, and a step that wakes the chunks near the players (the core's ChunkPlanner) and then steps the world once, whole or a part at a time (StepOne, I32): the plan, each chunk the waking unpacks and each it switches on or off, one a part, then the core's slices of the tick, so the first wake's 81 chunks and a woken chunk's catch-up are not one frame, and a tick a part at a time is the tick whole. The valley's own reach, twice the core's (the user, 2026-12-05): a chunk wakes within 4 chunks of a player (about 400 m) and stays awake to 6 (about 580 m); sim.json is not changed. Fire keeps chunks awake (the user, 2026-12-06): past the keep a chunk still changing stays awake and wakes the neighbour its edge burns into, the nearest FireKeepsChunks of them at most, each for sim.json's lingerTicks (5 minutes); beyond the cap a fire freezes until someone comes back. A deed (Light, Wet, DouseAll) notes the chunks it touched for the look. Only the host or a lone player steps it (SteppedHere, I26c), every chance site counted (D23: DiceSites 0, the dice' stream untouched). The 5e game's own weather (its rain, storms and meteor showers) never acts on the valley: its calm lasts for ever, so the cells change only by what is done to them. Past 4 m/s the wind throws embers (I36): on a counted share of ticks rising with its speed, one flies from a burning cell of the downwind front, picked by the core's counted chance, and lands further ahead the stronger the wind, lighting the grass or brush it falls on as a spot of its own.
 public sealed class ValleyChemistry
 {
     public static readonly string[] RuleFiles = { "materials.json", "reactions.json", "sim.json", "elements.json", "spells.json", "groups.json" };
@@ -267,9 +267,82 @@ public sealed class ValleyChemistry
         else world.Wind = null;
     }
 
+    public const float EmberWind = HalfWind, EmberWindSpan = 72f;
+    public const int EmberCellsPerMetre = 2;
+    public const string Brush = "brush";
+
+    int owedEmbers;
+    readonly Dictionary<int, (int ahead, int x, int y)> front = new Dictionary<int, (int ahead, int x, int y)>();
+    readonly List<int> frontLines = new List<int>();
+
+    public int EmbersThrown { get; private set; }
+    public int EmbersLit { get; private set; }
+    public int EmbersPastTheHead { get; private set; }
+    public long EmbersAheadSum { get; private set; }
+
+    public static int EmberShare(float speed) =>
+        speed <= EmberWind ? 0 : Mathf.Min(Thousand - 1, Mathf.RoundToInt(Thousand * (speed - EmberWind) / EmberWindSpan));
+
+    public static int EmberCells(float speed) => Mathf.RoundToInt(speed / EmberCellsPerMetre);
+
+    public static (int east, int south) Downwind(Vector2 toward)
+    {
+        float speed = toward.magnitude;
+        if (speed < 1e-3f) return (0, 0);
+        return (Mathf.RoundToInt(Thousand * toward.x / speed), Mathf.RoundToInt(-Thousand * toward.y / speed));
+    }
+
+    static int Thousandths(long v) => (int)Math.Floor((v + HalfShare) / (double)Thousand);
+
+    void Throw()
+    {
+        if (world.Wind is { ticks: > 1 }) return;
+        float speed = Wind.magnitude;
+        owedEmbers += EmberShare(speed);
+        if (owedEmbers < Thousand) return;
+        owedEmbers -= Thousand;
+        var (ux, uy) = Downwind(Wind);
+        front.Clear();
+        frontLines.Clear();
+        int most = int.MinValue;
+        foreach (var (cx, cy) in world.ActiveChunks)
+        {
+            if (world.IsSettled(cx, cy)) continue;
+            var all = world.ChunkCells(cx, cy);
+            for (int i = 0; i < all.Length; i++)
+            {
+                if (all[i].Fire <= 0) continue;
+                int x = (cx << Chunks.Shift) + (i & Chunks.Mask), y = (cy << Chunks.Shift) + (i >> Chunks.Shift);
+                int ahead = x * ux + y * uy, line = (int)Math.Floor((y * ux - x * uy) / (double)Thousand);
+                most = Math.Max(most, ahead);
+                if (front.TryGetValue(line, out var held) && held.ahead >= ahead) continue;
+                if (!front.ContainsKey(line)) frontLines.Add(line);
+                front[line] = (ahead, x, y);
+            }
+        }
+        if (frontLines.Count == 0) return;
+        frontLines.Sort();
+        var from = front[frontLines[world.Chance.Below(ChanceSite.FireSpread, 0, 0, frontLines.Count)]];
+        int near = EmberCells(speed);
+        int along = near + world.Chance.Below(ChanceSite.FireSpread, 0, 0, near + 1);
+        int across = world.Chance.Below(ChanceSite.FireSpread, 0, 0, near + 1) - near / 2;
+        int lx = from.x + Thousandths((long)ux * along - (long)uy * across), ly = from.y + Thousandths((long)uy * along + (long)ux * across);
+        EmbersThrown++;
+        if (!world.IsActiveAt(lx, ly)) return;
+        var lands = world.At(lx, ly);
+        if (lands.Fire > 0 || !(ValleyCells.IsGrass(lands.T) || lands.T == Brush)) return;
+        world.Apply(lx, ly, Fire, 1, -1, false);
+        if (world.At(lx, ly).Fire <= 0) return;
+        Touch(lx, ly);
+        EmbersLit++;
+        EmbersAheadSum += along;
+        if ((long)lx * ux + (long)ly * uy > most) EmbersPastTheHead++;
+    }
+
     void Plan(IReadOnlyList<Vector2> players)
     {
         Blow();
+        Throw();
         near.Clear();
         switches.Clear();
         unpacks.Clear();
