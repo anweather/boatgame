@@ -1,4 +1,4 @@
-# Cities from the ground up: one district first
+# Cities from the ground up: one quarter first
 
 The user's direction, 2026-12-08, after the Tonos rounds and a reference picture (a farm yard at golden hour: open
 timber sheds, a half-timbered thatched house, a stone wall, trees, mountains behind; RULINGS, "Tonos's quarters and the
@@ -7,11 +7,11 @@ town look").
 ## Why we pause
 
 We were scaling before we knew how to do it well: five city kinds, many seeds, each round retaking seeds, while one
-city still did not look right at eye height. So the seeds are set aside for now. One district of one city is made right
+city still did not look right at eye height. So the seeds are set aside for now. One quarter of one city is made right
 first, on ground we choose, then a whole city, then the kinds and the seeds.
 
 Paused 2026-12-08 (set `later`): C101, C105, C106, C122, C127, C130, C134, C136, B382, C139b, C139c, C140, C141, C142.
-C139a (chalk's missing kit pieces, with C126's edges) was already being built and finishes: its pieces serve any district.
+C139a (chalk's missing kit pieces, with C126's edges) was already being built and finishes: its pieces serve any quarter.
 
 ## The words (settled 2026-12-08)
 
@@ -51,4 +51,4 @@ A city is laid on a height map, and the ground's shape and stone decide how it i
 4. **The poor fishing quarter** on it, in a plain look (no city kind yet): a road along the river's curve, homes facing
    road and water (river, road, homes), cramped plots, fences, boats drawn up, nets drying, clutter. Judged at eye height.
 5. A second quarter beside it, and the edge between them.
-4. A whole small city on the same ground; then the ground varied (flat, steep, a river); then the kinds; then seeds.
+6. A whole small city on the same ground; then the ground varied (flat, steep, a river); then the kinds; then seeds.
