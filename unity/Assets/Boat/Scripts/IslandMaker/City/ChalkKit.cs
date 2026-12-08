@@ -1,10 +1,12 @@
 using UnityEngine;
 
-// The chalk city on the green downs (C31; the design's A.1): knapped flint walls with chalk-block corners on sarsen plinths, oak frames, ash poles, steep straw thatch with its gable to the street; every building type of its theme by its own name and shape (C36): the flint house on its plot and the lean-to cottage, the wool hall over the market, the market house, the shipyard slip that holds the ship under its thatched frame and sheer legs, the tithe barn, the loom hall under its row of cross gables, the post mill, the tannery's pit yard, the tar shed and its kiln, the bakery and its oven wing, the chandlery behind its forecourt, the open smithy, the fishmonger's stall under its pentice, the inn and its wing, the cider house and its casks, the warehouse on staddle stones, the burial ground behind its lych-gate and the fish landing's stage; and its furniture, oak settles, box beds stuffed with straw under wool, trestle tables, chests, chalk cresset lamps, flint hearths, wool-awned stalls, a sarsen well-head and mounting block, and its signs: a thing hung from an oak bracket over a board whose letters are cut into chalk and filled with flint. Its face so far (C113): its fish landing a country hamlet's landing; its sarsen well-head the street's and the market's wells (C117, its streetPieces); and, as every kit's but bone's (C116), no plain shapes, so its troughs and inn fire are the missing look's until it designs its own.
+// The chalk city on the green downs (C31; the design's A.1): knapped flint walls with chalk-block corners on sarsen plinths, oak frames, ash poles, steep straw thatch with its gable to the street; every building type of its theme by its own name and shape (C36): the flint house on its plot and the lean-to cottage, the wool hall over the market, the market house, the shipyard slip that holds the ship under its thatched frame and sheer legs, the tithe barn, the loom hall under its row of cross gables, the post mill, the tannery's pit yard, the tar shed and its kiln, the bakery and its oven wing, the chandlery behind its forecourt, the open smithy, the fishmonger's stall under its pentice, the inn and its wing, the cider house and its casks, the warehouse on staddle stones, the burial ground behind its lych-gate and the fish landing's stage; and its furniture, oak settles, box beds stuffed with straw under wool, trestle tables, chests, chalk cresset lamps, flint hearths, wool-awned stalls, a sarsen well-head and mounting block, and its signs: a thing hung from an oak bracket over a board whose letters are cut into chalk and filled with flint. Its face so far (C113): its fish landing a country hamlet's landing; its sarsen well-head the street's and the market's wells (C117, its streetPieces); and, as every kit's but bone's (C116), no plain shapes; and since C139a a plain piece of its own for every part it never had, so nothing in Tonos is the missing look: its street's stalls (the wool stall), cresset posts, sarsen benches, oak bollards, standing sarsens, sarsen troughs and the inn's oak forms, trestle tables and fire ring; its quarters' edges (C126: the flint yard wall, the quickset hedge, the chalk step); its country settlements' pieces by role (the yard wall, wheat, cabbages, hurdle fence, dung heap and the rest) and the village green's oak seesaw; its field wall of flint with a chalk coping; its door lamp the chalk cresset; and its people in undyed and dark wool.
 public static class ChalkKit
 {
     const string Id = "chalk";
-    const string Flint = "chalk.flint", Chalk = "chalk.chalk", Sarsen = "chalk.sarsen", Oak = "chalk.oak", Ash = "chalk.ash", Straw = "chalk.straw", Wool = "chalk.wool";
+    const string Flint = "chalk.flint", Chalk = "chalk.chalk", Sarsen = "chalk.sarsen", Oak = "chalk.oak", Ash = "chalk.ash", Straw = "chalk.straw", Wool = "chalk.wool", Hedge = "chalk.hedge", Greens = "chalk.greens";
+    public const string FieldWallName = "field wall";
+    public const float FieldStep = 2f, FieldWide = 0.6f, FieldHigh = 0.7f, FieldSunk = 0.25f;
     const float Plinth = 0.5f, Thick = KitBuildings.WallThick, Inset = 0.3f;
     public const float WoolHallWalls = 6f, WoolHallBand = 1.6f, BandHigh = 0.3f, BandProud = 0.04f;
 
@@ -60,9 +62,41 @@ public static class ChalkKit
             KitType.Piece("", "fish rack", 3f, 1f, FishRack, "ash poles in a row with rails across, split fish hung on them to dry in the wind off the sea"),
             KitType.Piece("", "net poles", 2.5f, 0.5f, NetPoles, "two ash poles and a rail, a net hung over it to dry and be mended"),
             KitType.Piece("", "boat drawn up", 1.4f, 4.5f, BoatDrawnUp, "a tarred rowing boat drawn up on the shingle above the tide, its thwart and oars in her"),
+            KitType.Piece("", "cresset post", 0.8f, 0.6f, CressetPost, "a chalk cresset on its sarsen foot under a little straw hood on two oak posts, along the major roads and by the inn"),
+            KitType.Piece("", "sarsen bench", 1.6f, 0.45f, SarsenBench, "an oak board on two sarsen blocks by the street; sit"),
+            KitType.Piece("", "oak form", 1.6f, 0.4f, OakForm, "a plain oak bench on splayed ash legs, set out by the inn's tables; sit"),
+            KitType.Piece("", "fire ring", 1f, 1f, FireRing, "a ring of flint nodules round a sarsen hearthstone, ash logs laid crossed in it, by the inn's door"),
+            KitType.Piece("", "sarsen trough", 1.6f, 0.6f, SarsenTrough, "a sarsen hollowed into a trough, the water dark in it"),
+            KitType.Piece("", "oak bollard", 0.4f, 0.4f, OakBollard, "an oak post on the quay, its head tarred and a rope's turn worn into it, where a boat is tied"),
+            KitType.Piece("", "standing sarsen", 1.4f, 0.9f, StandingSarsen, "a great grey sarsen stood on end in a square, packed at its foot with chalk"),
+            Sized(KitType.Piece("", "flint yard wall", 2f, 0.5f, FlintYardWall, "a wall of knapped flint on a sarsen course with chalk piers and a chalk coping, head high, between yards")),
+            KitType.Piece("", "quickset hedge", 2f, 0.9f, QuicksetHedge, "a hawthorn hedge laid on ash stakes, thick and shoulder high"),
+            KitType.Piece("", "chalk step", 2f, 0.6f, ChalkStep, "a kerb of squared chalk blocks on a sarsen course with a flint edge, a step where the ground drops"),
+            Sized(KitType.Piece("", "wheat tuft", 0.6f, 0.6f, WheatTuft, "a stand of wheat, knee to waist high")),
+            Sized(KitType.Piece("", "cabbages", 0.9f, 0.9f, Cabbages, "a clump of cabbage leaves round a head, grown in rows in a garden")),
+            Sized(KitType.Piece("", "hurdle fence", 4f, 0.4f, HurdleFence, "woven ash hurdles between oak stakes along a yard's edge")),
+            KitType.Piece("", "dung heap", 2.6f, 1.8f, DungHeap, "a low heap of old straw and dung behind the houses, chalk lumps thrown on it"),
+            KitType.Piece("", "oak seesaw", 3f, 0.6f, OakSeesaw, "an oak plank over a sarsen, a child at each end; sit"),
         })
     {
-        settlementPieces = new System.Collections.Generic.Dictionary<SettlementRole, string> { [SettlementRole.Landing] = "fish landing" },
+        settlementPieces = new System.Collections.Generic.Dictionary<SettlementRole, string>
+        {
+            [SettlementRole.Landing] = "fish landing",
+            [SettlementRole.YardWall] = "flint yard wall",
+            [SettlementRole.Crop] = "wheat tuft",
+            [SettlementRole.Greens] = "cabbages",
+            [SettlementRole.Fence] = "hurdle fence",
+            [SettlementRole.Midden] = "dung heap",
+            [SettlementRole.Rack] = "fish rack",
+            [SettlementRole.Line] = "washing line",
+            [SettlementRole.Tools] = "net poles",
+            [SettlementRole.Chest] = "oak chest",
+            [SettlementRole.Boat] = "boat drawn up",
+        },
+        fieldWall = FieldWall,
+        villagePlay = "oak seesaw",
+        doorLamp = "chalk cresset",
+        people = new KitPeople(Ash, new[] { new KitCloth(Wool), new KitCloth(Wool, 0.7f), new KitCloth(Wool, 0.45f) }, Flint, Chalk),
         streetPieces = new System.Collections.Generic.Dictionary<string, string>
         {
             ["well-head"] = "well-head",
@@ -74,6 +108,19 @@ public static class ChalkKit
             ["fish rack"] = "fish rack",
             ["net rack"] = "net poles",
             ["boat drawn up"] = "boat drawn up",
+            ["stall"] = "wool stall",
+            ["lamp post"] = "cresset post",
+            ["inn lamp"] = "cresset post",
+            ["bench"] = "sarsen bench",
+            ["inn bench"] = "oak form",
+            ["inn table"] = "trestle table",
+            ["inn fire"] = "fire ring",
+            ["trough"] = "sarsen trough",
+            ["bollard"] = "oak bollard",
+            [CitySquares.Stone] = "standing sarsen",
+            ["flint yard wall"] = "flint yard wall",
+            ["quickset hedge"] = "quickset hedge",
+            ["chalk step"] = "chalk step",
         },
         stair = KitStair.Stone(Flint, Chalk, Chalk),
     };
@@ -1012,6 +1059,179 @@ public static class ChalkKit
         foreach (var p in new[] { new Vector3(0.08f, 0f, 0.08f), new Vector3(s, 0f, 0.08f), new Vector3(0.08f, 0f, s + 0.02f), new Vector3(s, 0f, s + 0.02f) })
             KitParts.Post(r, Oak, p, high + 0.2f, 0.08f);
         KitParts.Lashing(r, new Vector3(s, high * 0.7f, 0.08f), 0.08f);
+    }
+
+    static KitType Sized(KitType t)
+    {
+        t.sized = true;
+        return t;
+    }
+
+    static void CressetPost(KitRecipe r)
+    {
+        KitBuildings.Slab(r, KitPart.Footing, Sarsen, new Vector3(0.2f, 0f, 0.1f), new Vector3(0.6f, 0.12f, 0.5f));
+        KitBuildings.Slab(r, KitPart.Wall, Chalk, new Vector3(0.26f, 0.12f, 0.16f), new Vector3(0.54f, 0.85f, 0.44f));
+        r.Begin(KitPart.Tub, Chalk);
+        foreach (float x in new[] { 0.33f, 0.47f })
+            foreach (float z in new[] { 0.23f, 0.37f })
+                r.Add(SolidShape.Dome, Chalk, new Vector3(x, 0.88f, z), new Vector3(0.11f, 0.06f, 0.11f), Quaternion.Euler(180f, 0f, 0f));
+        foreach (float x in new[] { 0.06f, 0.74f })
+            KitParts.Post(r, Oak, new Vector3(x, 0f, 0.3f), 1.75f, 0.09f);
+        KitParts.Beam(r, Oak, new Vector3(0.02f, 1.7f, 0.3f), new Vector3(0.78f, 1.7f, 0.3f), 0.1f, false);
+        KitParts.Pitch(r, Straw, new Vector3(0.4f, 1.74f, 0.3f), 0.78f, 0.58f, 0.3f, false);
+    }
+
+    static void SarsenBench(KitRecipe r)
+    {
+        foreach (float x in new[] { 0.1f, 1.18f })
+            KitBuildings.Slab(r, KitPart.Footing, Sarsen, new Vector3(x, 0f, 0.04f), new Vector3(x + 0.32f, 0.38f, 0.41f));
+        KitParts.Plank(r, Oak, new Vector3(0f, 0.38f, 0.02f), new Vector3(1.6f, 0.45f, 0.43f));
+        r.Rest(new Vector3(0.8f, 0.45f, 0.22f), 180f, false, 2);
+    }
+
+    static void OakForm(KitRecipe r)
+    {
+        KitParts.Plank(r, Oak, new Vector3(0f, 0.42f, 0.05f), new Vector3(1.6f, 0.47f, 0.35f));
+        KitBuildings.Legs(r, Ash, 0.15f, 0.1f, 1.45f, 0.3f, 0.42f, 0.05f);
+        r.Rest(new Vector3(0.8f, 0.47f, 0.2f), 180f, false, 2);
+    }
+
+    static void FireRing(KitRecipe r)
+    {
+        KitParts.RoundFloor(r, Sarsen, new Vector3(0.5f, 0f, 0.5f), 0.34f, 0.06f);
+        KitParts.Footing(r, Flint, new Vector3(0.5f, 0f, 0.5f), 0.4f, 0.16f, 3, 9);
+        KitParts.Beam(r, Ash, new Vector3(0.25f, 0.12f, 0.35f), new Vector3(0.75f, 0.12f, 0.65f), 0.08f);
+        KitParts.Beam(r, Ash, new Vector3(0.25f, 0.16f, 0.65f), new Vector3(0.75f, 0.16f, 0.35f), 0.08f);
+    }
+
+    static void SarsenTrough(KitRecipe r)
+    {
+        KitBuildings.Slab(r, KitPart.Footing, Sarsen, new Vector3(0f, 0f, 0f), new Vector3(1.6f, 0.15f, 0.6f));
+        KitBuildings.Slab(r, KitPart.Wall, Sarsen, new Vector3(0f, 0.15f, 0f), new Vector3(1.6f, 0.58f, 0.1f));
+        KitBuildings.Slab(r, KitPart.Wall, Sarsen, new Vector3(0f, 0.15f, 0.5f), new Vector3(1.6f, 0.6f, 0.6f));
+        KitBuildings.Slab(r, KitPart.Wall, Sarsen, new Vector3(0f, 0.15f, 0.1f), new Vector3(0.12f, 0.56f, 0.5f));
+        KitBuildings.Slab(r, KitPart.Wall, Sarsen, new Vector3(1.48f, 0.15f, 0.1f), new Vector3(1.6f, 0.6f, 0.5f));
+        KitBuildings.Slab(r, KitPart.Panel, CityLooks.Opening, new Vector3(0.12f, 0.15f, 0.1f), new Vector3(1.48f, 0.48f, 0.5f));
+    }
+
+    static void OakBollard(KitRecipe r)
+    {
+        KitParts.Post(r, Oak, new Vector3(0.2f, 0f, 0.2f), 0.72f, 0.3f);
+        KitParts.Lashing(r, new Vector3(0.2f, 0.5f, 0.2f), 0.3f);
+        r.Begin(KitPart.Tub, CityLooks.Tarred);
+        r.Add(SolidShape.Dome, CityLooks.Tarred, new Vector3(0.2f, 0.75f, 0.2f), new Vector3(0.32f, 0.1f, 0.32f), Quaternion.identity);
+    }
+
+    static void StandingSarsen(KitRecipe r)
+    {
+        r.Begin(KitPart.Footing, Sarsen);
+        r.Add(SolidShape.Box, Sarsen, new Vector3(0.72f, 1.55f, 0.45f), new Vector3(1.05f, 3.1f, 0.7f), Quaternion.Euler(2f, 7f, -3f));
+        r.Add(SolidShape.Dome, Sarsen, new Vector3(0.74f, 3.05f, 0.45f), new Vector3(1f, 0.9f, 0.66f), Quaternion.Euler(0f, 7f, -4f));
+        r.Add(SolidShape.Box, Sarsen, new Vector3(0.42f, 0.9f, 0.5f), new Vector3(0.45f, 1.8f, 0.6f), Quaternion.Euler(0f, 15f, 6f));
+        KitParts.Footing(r, Chalk, new Vector3(0.7f, 0f, 0.45f), 0.28f, 0.2f, 11, 6);
+    }
+
+    static void FlintYardWall(KitRecipe r)
+    {
+        float l = r.frontage, d = r.depth;
+        KitBuildings.Slab(r, KitPart.Footing, Sarsen, new Vector3(0f, 0f, 0f), new Vector3(l, 0.28f, d));
+        KitBuildings.Slab(r, KitPart.Wall, Flint, new Vector3(0f, 0.28f, 0.05f), new Vector3(l, 1.44f, d - 0.05f));
+        for (float x = 0.2f; x < l; x += 2f)
+            KitBuildings.Slab(r, KitPart.Wall, Chalk, new Vector3(Mathf.Max(0f, x - 0.2f), 0.28f, 0.02f), new Vector3(Mathf.Min(l, x + 0.2f), 1.44f, d - 0.02f));
+        r.Begin(KitPart.Wall, Chalk);
+        r.Add(SolidShape.Prism, Chalk, new Vector3(l * 0.5f, 1.52f, d * 0.5f), new Vector3(d, 0.16f, l), Quaternion.Euler(0f, 90f, 0f));
+        r.Shut("a wall between yards: walked along, not entered");
+    }
+
+    static void QuicksetHedge(KitRecipe r)
+    {
+        foreach (float x in new[] { 0.3f, 1f, 1.7f })
+            KitParts.Post(r, Ash, new Vector3(x, 0f, 0.45f), 0.5f, 0.07f);
+        r.Begin(KitPart.Panel, Hedge);
+        r.Add(SolidShape.Box, Hedge, new Vector3(1f, 0.8f, 0.45f), new Vector3(2.02f, 1.1f, 0.78f), Quaternion.identity);
+        for (int i = 0; i < 3; i++)
+            r.Add(SolidShape.Dome, Hedge, new Vector3(0.4f + i * 0.6f, 1.28f, 0.45f), new Vector3(0.78f, 0.44f, 0.84f - i % 2 * 0.06f), Quaternion.identity);
+        r.Shut("a hedge between plots: walked along, not entered");
+    }
+
+    static void ChalkStep(KitRecipe r)
+    {
+        KitBuildings.Slab(r, KitPart.Footing, Sarsen, new Vector3(0f, 0f, 0f), new Vector3(2f, 0.12f, 0.6f));
+        KitBuildings.Slab(r, KitPart.Wall, Chalk, new Vector3(0f, 0.12f, 0.04f), new Vector3(0.98f, 0.36f, 0.6f));
+        KitBuildings.Slab(r, KitPart.Wall, Chalk, new Vector3(1.02f, 0.12f, 0.02f), new Vector3(2f, 0.35f, 0.6f));
+        KitBuildings.Slab(r, KitPart.Plank, Flint, new Vector3(0f, 0.34f, 0f), new Vector3(2f, 0.4f, 0.12f));
+    }
+
+    static void WheatTuft(KitRecipe r)
+    {
+        r.Begin(KitPart.Panel, Straw);
+        float high = Mathf.Lerp(0.5f, 0.85f, Seeded.Unit(r.seed, 300));
+        int n = 7 + Mathf.FloorToInt(Seeded.Unit(r.seed, 301) * 5f);
+        var foot = new Vector3(r.frontage * 0.5f, 0f, r.depth * 0.5f);
+        for (int i = 0; i < n; i++)
+        {
+            float a = Seeded.Unit(r.seed, 310 + i) * 360f, lean = Seeded.Unit(r.seed, 330 + i), h = high * Mathf.Lerp(0.7f, 1f, Seeded.Unit(r.seed, 350 + i));
+            var turn = Quaternion.Euler(0f, a, 0f) * Quaternion.Euler(3f + lean * 9f, 0f, 0f);
+            var at = foot + Quaternion.Euler(0f, a, 0f) * new Vector3(0f, 0f, lean * 0.08f);
+            r.Add(SolidShape.Pyramid, Straw, at + turn * new Vector3(0f, h * 0.5f, 0f), new Vector3(0.04f, h, 0.03f), turn);
+            r.Add(SolidShape.Round, Straw, at + turn * new Vector3(0f, h * 0.9f, 0f), new Vector3(0.05f, h * 0.16f, 0.05f), turn);
+        }
+    }
+
+    static void Cabbages(KitRecipe r)
+    {
+        r.Begin(KitPart.Panel, Greens);
+        var foot = new Vector3(r.frontage * 0.5f, 0f, r.depth * 0.5f);
+        r.Add(SolidShape.Round, Greens, foot + Vector3.up * 0.14f, new Vector3(0.3f, 0.26f, 0.3f), Quaternion.identity);
+        int n = 5 + Mathf.FloorToInt(Seeded.Unit(r.seed, 400) * 3f);
+        for (int i = 0; i < n; i++)
+        {
+            float a = (i + Seeded.Unit(r.seed, 410 + i) * 0.6f) * 360f / n, lean = Mathf.Lerp(45f, 70f, Seeded.Unit(r.seed, 430 + i)), leaf = Mathf.Lerp(0.24f, 0.36f, Seeded.Unit(r.seed, 450 + i));
+            var turn = Quaternion.Euler(0f, a, 0f) * Quaternion.Euler(lean, 0f, 0f);
+            r.Add(SolidShape.Box, Greens, foot + turn * new Vector3(0f, leaf * 0.5f, 0f), new Vector3(leaf * 0.8f, leaf, 0.02f), turn);
+        }
+    }
+
+    static void HurdleFence(KitRecipe r)
+    {
+        float z = r.depth * 0.5f, l = r.frontage;
+        int panels = Mathf.Max(1, Mathf.RoundToInt(l / 2f));
+        KitParts.Screen(r, Ash, Ash, new Vector3(0.05f, 0.05f, z - 0.03f), true, l - 0.1f, 0.95f, panels * 4, 2, 0.05f);
+        for (int i = 0; i <= panels; i++)
+            KitParts.Post(r, Oak, new Vector3(Mathf.Lerp(0.06f, l - 0.06f, i / (float)panels), 0f, z), 1.1f, 0.08f);
+        r.Shut("a fence along a yard's edge: walked along, not entered");
+    }
+
+    static void DungHeap(KitRecipe r)
+    {
+        r.Begin(KitPart.Footing, Straw);
+        r.Add(SolidShape.Dome, Straw, new Vector3(r.frontage * 0.5f, 0.32f, r.depth * 0.5f), new Vector3(r.frontage - 0.2f, 0.64f, r.depth - 0.2f), Quaternion.Euler(0f, 20f, 0f));
+        KitParts.Footing(r, Chalk, new Vector3(r.frontage * 0.5f, 0.35f, r.depth * 0.5f), 0.55f, 0.2f, 5, 4);
+        KitParts.Beam(r, Ash, new Vector3(r.frontage * 0.7f, 0.3f, r.depth * 0.3f), new Vector3(r.frontage * 0.75f, 1.4f, r.depth * 0.4f), 0.05f);
+    }
+
+    static void OakSeesaw(KitRecipe r)
+    {
+        KitBuildings.Slab(r, KitPart.Footing, Sarsen, new Vector3(1.3f, 0f, 0.12f), new Vector3(1.7f, 0.38f, 0.48f));
+        r.Begin(KitPart.Plank, Oak);
+        r.Add(SolidShape.Box, Oak, new Vector3(1.5f, 0.6f, 0.3f), new Vector3(2.9f, 0.06f, 0.3f), Quaternion.Euler(0f, 0f, 9f));
+        foreach (float x in new[] { 0.35f, 2.65f })
+            KitParts.Post(r, Ash, new Vector3(x, x < 1.5f ? 0.45f : 0.7f, 0.3f), 0.35f, 0.04f);
+        r.Rest(new Vector3(0.4f, 0.45f, 0.3f), 90f, false);
+    }
+
+    public static KitRecipe FieldWall(System.Collections.Generic.IReadOnlyList<float> rise, int seed)
+    {
+        var r = new KitRecipe(Id, FieldWallName, BuildingRole.Furniture, true, rise.Count * FieldStep, FieldWide, seed);
+        r.Begin(KitPart.Wall, Flint);
+        for (int k = 0; k < rise.Count; k++)
+        {
+            float h = FieldHigh * Mathf.Lerp(0.85f, 1.1f, Seeded.Unit(seed, 9800 + k));
+            r.Add(SolidShape.Box, Flint, new Vector3((k + 0.5f) * FieldStep, rise[k] + (h - FieldSunk) * 0.5f, FieldWide * 0.5f), new Vector3(FieldStep + 0.04f, h + FieldSunk, FieldWide), Quaternion.identity);
+            r.Add(SolidShape.Prism, Chalk, new Vector3((k + 0.5f) * FieldStep, rise[k] + h + 0.06f, FieldWide * 0.5f), new Vector3(FieldWide * 0.8f, 0.14f, FieldStep - 0.06f), Quaternion.Euler(0f, 90f, 0f));
+        }
+        r.Shut("a low flint wall in the open between fields: walked along or stepped over, not entered");
+        return r;
     }
 
     static void Workshop(KitRecipe r) => KitWorkshop.Make(r, new WorkshopOf { wall = Flint, corner = Chalk, plinth = Sarsen, roof = Straw, frame = Oak, bench = Oak, stock = Ash, trade = Wool, kind = WorkshopRoof.Thatch, plinthHigh = 0.4f, rise = 2.2f, tradeShape = SolidShape.Box, tradeSize = new Vector3(1.1f, 0.8f, 0.8f) });

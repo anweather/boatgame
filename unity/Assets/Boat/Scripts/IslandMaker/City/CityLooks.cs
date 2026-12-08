@@ -73,6 +73,8 @@ public static class CityLooks
         L("chalk", "ash", "downs", Pl, "ash", "Pole", Ash, T(0.9090909, 0.9545454, 1)),
         L("chalk", "straw", "downs", Gr, "wheat", "Thatch", null, T(1.0810811, 1.0967742, 0.9444444)),
         L("chalk", "wool", "downs", Gd, "wool", "Cloth", Wool),
+        L("chalk", "hedge", "downs", Gr, "meadow", "Thatch", null, T(0.54054054, 0.9354838, 0.6111111)),
+        L("chalk", "greens", "downs", Gr, "green crop", "Thatch", null, T(0.4864865, 0.8709678, 0.55555554)),
 
         L("cone", "lava", "cone", St, "ropy lava", "Stone", null, T(0.57894737, 0.54054054, 0.5714286)),
         L("cone", "clinker", "cone", St, "clinker lava", "Stone", null, T(0.7894737, 0.64864863, 0.62857144)),
