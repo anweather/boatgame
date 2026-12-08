@@ -223,8 +223,8 @@ public sealed class ValleyChemistry
         StepSome(players, Never);
     }
 
-    public const float FullWind = 8f;
-    public const int Thousand = 1000;
+    public const float HalfWind = 4f;
+    public const int Thousand = 1000, HalfShare = Thousand / 2, MostShare = 700;
 
     public Vector2 Wind { get; set; }
 
@@ -234,10 +234,16 @@ public sealed class ValleyChemistry
     {
         float speed = toward.magnitude;
         if (speed < 1e-3f) return (0, 0, -1, -1);
-        int windy = Mathf.RoundToInt(Thousand * Mathf.Clamp01(speed / FullWind));
+        int windy = WindyShare(speed);
         float east = Mathf.Abs(toward.x), north = Mathf.Abs(toward.y);
         int across = Mathf.RoundToInt(windy * east / (east + north));
         return (across, windy - across, toward.x >= 0 ? East : West, toward.y >= 0 ? North : South);
+    }
+
+    public static int WindyShare(float speed)
+    {
+        if (speed <= HalfWind) return Mathf.RoundToInt(HalfShare * speed / HalfWind);
+        return Mathf.RoundToInt(MostShare - (MostShare - HalfShare) * HalfWind / speed);
     }
 
     public const int North = 0, East = 1, South = 2, West = 3;

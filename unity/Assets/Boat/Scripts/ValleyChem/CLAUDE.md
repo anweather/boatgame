@@ -43,8 +43,13 @@ chemistry core (`packages/com.anweather.chemistry-core`), proved without Unity, 
   with nothing awake.
 - **The wind** (I33): `Wind` is the wind over the isle (toward east, north, in m/s; `ValleyChemShown` hands in the sea's,
   `WindOverLand`). Before each tick `Blow` gives the core its wind (`world.Wind` for that tick, the core's 4 ways) on
-  the wind's share of ticks, its speed over `FullWind` (8 m/s, a fresh wind: every tick), split between its east-west
-  and north-south ways by how much it blows along each, counted (`WindShares`, owed in thousandths: no draw). The core
+  the wind's share of ticks (`WindyShare`), split between its east-west and north-south ways by how much it blows along
+  each, counted (`WindShares`, owed in thousandths: no draw). **Never every tick** (I34, the user, 2026-12-06: "Ragged
+  in all winds"): the share rises with the speed, half the ticks at `HalfWind` (4 m/s, rising evenly to it),
+  then toward `MostShare` (70%) and never past it: 600 at 8 m/s, 633 at 12, 650 at 16. At every tick (8 m/s and more
+  before I34) the downwind front ran a cell a tick and went smooth (out of line 2.2 cells at 8 m/s; 3.5 now, 3.3 at
+  16; `AMeadowFireStaysRaggedInEveryWind`). A diagonal wind's two downwind sides measure 2.5 to 2.9 cells out of line
+  at any speed, before I34 too (its front faces the corner, not a side). The core
   adds its `downwindBonus` to the catch of the cell downwind, so the front runs longer downwind (a light wind east,
   4 m/s: 72 cells east in a minute to 49 west; still, 45 and 49) and smoke drifts that way. A spell's own wind (more
   than one tick) is left alone.
