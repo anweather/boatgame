@@ -951,6 +951,76 @@ Questions for the user (C125):
    works; water butts and washing lines in the poor quarter. *Recommended:* draw them in chalk's round (the city-kind
    skill, one kind at a time); smoke over the works is the smoky works' own (tannery, tar shed, smithy), not dressing.
 
+## Edges between the quarters, 2026-12-08 (C126)
+
+C121's eye-height read: crossing from one quarter to the next nothing said so ("Edges between quarters: a flint yard
+wall, a hedge or a terrace step that you cross where the harbour, the market, the works and the poor quarter begin").
+Each quarter's look now names its edge piece and its rank (`CityQuarterLook.edge`, `edgeRank`), and chalk's rules the
+piece where the ground steps (`edgeStep`); the plan lays them last (`CityQuarterEdges`):
+
+| Quarter | Its edge piece (kit, drawn magenta until C139a) | Rank |
+|---|---|---|
+| Math Quay (harbour) | flint yard wall, 2 x 1.6 x 0.5 m a piece | 4 |
+| Hal Yards (works) | flint yard wall | 3 |
+| Zehos Market | chalk step, 2 x 0.4 x 0.6 m (the market's terrace a step up) | 2 |
+| Halil Rows (poor) | quickset hedge (hawthorn), 2 x 1.5 x 0.9 m | 1 |
+| Ralidul Hill (high) | quickset hedge | 0 |
+| Tahon Fields | none (its neighbour's) | |
+
+Where two quarters meet (the divide, the line where both middles are nearest: the plan's own `QuarterAt`), among the
+houses and off every street, square, doorway, building, the bank and the furniture, on dry ground that is no cliff, a
+piece every 2 m: the higher-ranked quarter's; a chalk step where the ground rises a metre or more across 4 m; none
+where it rises over 2.5 m (a terrace's bank already stands there: 71 m of divide on Tonos). Where a street crosses a
+divide that is built over at the street, a stub of two pieces stands square to it at its mouth.
+
+Tonos (`quarters 6:chalk`; the market at 346,-374, places below from it): **348 pieces, 696 m** in 72 runs (10 of
+them stubs at a street's mouth, 4 m each). The divides and what stands on them:
+
+| Divide | Edge |
+|---|---|
+| Market and Quay | flint yard wall 40 m in 6 runs and 2 stubs (Kerul Street, Rino Lane), a chalk step 6 m where the ground steps |
+| Market and Rows | chalk step 32 m in 2 runs (Pemur Lane) |
+| Market and Hill | chalk step 136 m in 9 runs down the market's west side and 3 stubs (Mon Lane, Ravath Lane either side) |
+| Market and Yards | flint yard wall 36 m in 3 runs and a stub (Sur Street), chalk step 64 m in 5 where the ground steps |
+| Quay and Rows | flint yard wall 4 m and a stub (Rinek Street) |
+| Rows and Yards | flint yard wall 60 m in 8 runs and a stub (Nirimu Street), chalk step 60 m in 6 where the ground steps |
+| Hill and Yards | flint yard wall 6 m |
+| Hill and Fields | quickset hedge 100 m in 7 runs and a stub (Sar Street), chalk step 12 m in 2 where the ground steps |
+| Yards and Fields | flint yard wall 100 m in 11 runs and a stub (Lodus Lane) |
+
+**Crossings:** 33 of the 34 streets that cross a divide inside the town pass an edge within 8 m of their side (24
+before the stubs at the mouths), every major road's among them; the one bare is Mon Lane from the Hill into the Fields
+(the divide there runs into a square and the lane's other side is the furniture's). Picture:
+`chalk-seed6-c126-quarter-edges.png` (each building in its quarter's colour: the market orange, the quay blue, the Rows
+brown, the Hill green, the Yards violet, the Fields pale; each quarter's middle a black ring; the edges a bar a piece,
+the flint yard wall red, the quickset hedge green, the chalk step white; each crossing a yellow ring, red without an
+edge). Bone's plans byte for byte (no edges in their rules); seeds 4 and 9 (chalk) retaken.
+
+**Stills for the PC** (`BOAT_CITY_AT=chalk:6`, 10:00, fair, the eye 1.6 m over the street, as C121's), two crossings
+and two more, each looking along the street across the divide:
+
+1. `c126-quay-market`: Kerul Street where it crosses from Math Quay into the market, at (393,-417) plan m; the eye 15
+   m back on the quay's side, looking along the street toward the market: the quay's flint yard wall stub at its mouth.
+2. `c126-market-yards`: Mon Lane where it crosses from the market into Hal Yards, at (299,-324); the eye 15 m back on
+   the market's side, looking into the Yards: the flint yard wall along the divide, 1.8 m off the lane's side.
+3. `c126-hill-fields`: Keho Lane from Ralidul Hill into Tahon Fields, at (204,-352): the quickset hedge.
+4. `c126-market-rows`: Pemur Lane from the market into Halil Rows, at (377,-284): the market's chalk step.
+
+Each with the nearest plot's quarter either side, read for "did I just cross into somewhere else?".
+
+Questions for the user (C126):
+
+1. **The divides are straight lines between the quarters' middles**, so an edge cuts across yards and gardens at any
+   angle and meets the streets wherever the line falls. *Recommended:* keep them for now and judge on the stills; the
+   other choice is a task that draws each quarter's outline along its own plots' backs and the streets, so an edge
+   follows the yards.
+2. **The market's edge is a chalk step** (0.4 m), its terrace kept a step up from the quarters round it; on flat ground
+   it is a kerb with nothing behind it. *Recommended:* keep it, it is the guide's terrace step; the other choice is a low
+   flint wall (0.8 m) like the yards' but lower.
+3. **A stub at a street's mouth** stands where the divide is built over: two pieces square to the street (Kerul, Sur,
+   Rinek Streets). *Recommended:* keep them, so every major road's crossing shows an edge; the other choice is an edge
+   only on the divide itself, 24 of 34 crossings.
+
 ## Decisions made
 
 - **Tonos is the working chalk city**, as Mawas was bone's. The game's world stays as it is (question 1).

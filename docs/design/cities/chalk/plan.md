@@ -52,6 +52,13 @@ ruled away, and every line is read on eye-height stills (C121).
   - *The shore*: the quay, the waterfront's works on the water and the streets raised clear of the waves (C41).
   - *The terraces' banks*: Tonos stands on 10 m terraces, their banks cliffs the plan crosses by stairs (C107); no
     square lies across one (C119).
+  - *Between the quarters* (C126): where two quarters meet, among the houses, a line of the higher quarter's edge
+    piece: the Quay's and the Yards' **flint yard wall** (1.6 m), the Market's **chalk step** (0.4 m, the market's
+    terrace kept a step up), the Rows' and the Hill's **quickset hedge** (hawthorn, 1.5 m); a chalk step wherever the
+    ground steps a metre or more across the line, and nothing where a terrace's bank already stands on it. Where a
+    street crosses the line and the line itself is built over, a stub of the edge stands at the street's mouth. Tonos:
+    about 700 m of edge, 33 of its 34 street crossings with an edge beside them. Its pieces are named for chalk's kit
+    and drawn magenta until chalk's round draws them (C139a).
 - **Districts, and what sets each apart:** the theme's quarters, named and never signed, people say them (Rik's names:
   Tavar Market, Poriduth Quay, Salirik Rows, Lomunos Hill, Sudur Yards, Towan Fields; "Zoning and its reasons"
   below). Zoned by the wind: the Hill high, dry and upwind, its flint houses two floors (C114); the Rows low and
@@ -85,8 +92,8 @@ ruled away, and every line is read on eye-height stills (C121).
 - **Gaps:**
   - *Paths:* the main street is wider, paved and shop-fronted (C123), but fronted on only about a third of its sides:
     the terraces' banks it climbs leave no room for a row. Unproved on stills (C123's, the PC's).
-  - *Edges:* none inside the city, between quarters or between the working shore and the houses; whether a terrace
-    bank reads as an edge is unproved (C121). The bank, gates, towers and turrets are not drawn yet.
+  - *Edges:* between the quarters laid since C126 (the working shore's edge is the Quay's yard wall), unproved on
+    stills (C126's, the PC's); their pieces and the bank, gates, towers and turrets are not drawn yet.
   - *Districts:* the quarters are named but nothing says each must differ in house size, density, street shape or
     sound; the Market, Quay and Fields are set apart by what stands there, the Hill and the Rows only by the house's
     floors and kind. Districts need room (I28, later). Unproved on stills (C121).

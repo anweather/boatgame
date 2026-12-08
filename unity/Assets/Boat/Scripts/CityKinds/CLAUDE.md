@@ -55,8 +55,8 @@ home ground are the theme's, and the test holds them so.
   "a missing kit part draws a magenta-and-black checker"), `People` (its own, else `MissingPeople`: magenta figures on
   today's body, the town life as before), `DoorLamp` (its own, else a magenta block of a lamp's size), `Missing(city,
   kind)` (a block of the part's size, `MissingSize`, in `CityLooks.Missing`: the street's stalls, lamp posts, benches and
-  bollards, place things; every kit's but bone's well-heads, troughs and inn fire, its `plain` empty, C116; chalk's well-heads its own sarsen well-head, its `streetPieces`, C117), `DrawsPlain(kit, kind)`
-  (the plain shapes a kit keeps: none by default, bone's `KitCity.PlainKinds`), `DoorStuff`, `PlayThing`. No glow, no rooms and no door's sound still draw nothing (nothing to
+  bollards, place things; every kit's but bone's well-heads, troughs and inn fire, its `plain` empty, C116; chalk's well-heads its own sarsen well-head, its `streetPieces`, C117; since C139a chalk has a piece of its own for every part Tonos lays, so it draws no checker: `CityKindsTests.EveryPieceTonosLaysIsChalksOwnNoneTheChecker`), `DrawsPlain(kit, kind)`
+  (the plain shapes a kit keeps: none by default, bone's `KitCity.PlainKinds`), `DoorStuff`, `PlayThing` (a kit's `villagePlay`, C139a: the piece a country village's green gets where the kit has no play thing by the name asked). A settlement piece marked `sized` is laid to the length its part asks (chalk's flint yard wall along a farmstead's yard). No glow, no rooms and no door's sound still draw nothing (nothing to
   see); `CityKindsTests.AKitsMissingPartIsTheMagentaCheckerNeverAnotherKits`.
 - **A yard's offer** is the catalog's join (`CityKinds.Yard`): the plan's `buildsShips` and `breaksShips` choose
   `YardOffers.Builds`, `Mends` or `Breaks`.

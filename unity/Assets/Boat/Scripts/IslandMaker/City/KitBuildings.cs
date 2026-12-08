@@ -21,7 +21,7 @@ public sealed class KitType
     public int floors = 1;
     public CityZone zone;
     public string sign, word, trade, berth;
-    public bool smoky, noisy, water, wades, floating, laid;
+    public bool smoky, noisy, water, wades, floating, laid, sized;
 
     public string Kind => kind.Length > 0 ? kind : name;
 
@@ -69,7 +69,7 @@ public sealed class KitCity : IKit
     public BuildingRole[] must = System.Array.Empty<BuildingRole>();
     public Dictionary<string, string> streetPieces = new();
     public KitPlaceThing[] placeThings = System.Array.Empty<KitPlaceThing>();
-    public string footing = CityLooks.Stone, doorLamp;
+    public string footing = CityLooks.Stone, doorLamp, villagePlay;
     public KitGround ground;
     public KitType[] play = System.Array.Empty<KitType>();
     public bool wallOfPieces;
@@ -213,6 +213,9 @@ public static class KitBuildings
         "woodpile" => new Vector3(2f, 1.2f, 0.8f),
         "water butt" => new Vector3(0.8f, 1f, 0.8f),
         "washing line" => new Vector3(4f, 1.9f, 0.2f),
+        "flint yard wall" => new Vector3(2f, 1.6f, 0.5f),
+        "quickset hedge" => new Vector3(2f, 1.5f, 0.9f),
+        "chalk step" => new Vector3(2f, 0.4f, 0.6f),
         _ => Vector3.one,
     };
 
@@ -244,7 +247,8 @@ public static class KitBuildings
     {
         if (piece == null) return null;
         if (System.Array.Exists(c.types, t => t.name == piece)) return Make(c.id, piece, frontage, depth, seed);
-        if (c.Piece(piece) != null) return Furniture(c.id, piece);
+        var own = c.Piece(piece);
+        if (own != null) return own.sized ? Front(c.id, own, frontage, seed) : Furniture(c.id, piece);
         var front = System.Array.Find(Fronts(c.id), t => t.name == piece) ?? HinterlandKind(c.id, piece);
         return front != null ? Front(c.id, front, frontage, seed) : null;
     }
@@ -253,7 +257,7 @@ public static class KitBuildings
     public const float PlayHigh = 1.2f;
 
     public static KitRecipe Play(string city, string thing, float frontage, float depth) =>
-        Own(city, c => PlayThing(c.id, thing), c => Missing(c.id, PlayKind, new Vector3(frontage, PlayHigh, depth)));
+        Own(city, c => PlayThing(c.id, thing) ?? (c.villagePlay != null ? Furniture(c.id, c.villagePlay) : null), c => Missing(c.id, PlayKind, new Vector3(frontage, PlayHigh, depth)));
 
     public static string HomeOf(string city, BuildingRole role) => City(city)?.OfRole(role)?.name;
 

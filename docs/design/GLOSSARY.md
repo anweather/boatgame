@@ -789,6 +789,14 @@ and the sailing word follows once in brackets.
   by its own work (the quay's fish racks, net racks and boats drawn up; the works' sheds, woodpiles and handcarts; the
   poor quarter's water butts and washing lines). Not the quarter's **edge** (C126).
 
+**Quarter's edge**
+: The line a player crosses from one quarter of a city into the next (C126, from C121's eye-height read; one of the
+  five's **edges**), held in its plan rules as each quarter's edge piece and its rank (`CityQuarterLook.edge`,
+  `edgeRank`): where two quarters meet, the higher's piece stands among the houses, off the streets (chalk's: the
+  quay's and the works' flint yard wall, the market's chalk step, the poor quarter's and the hill's quickset hedge),
+  a chalk step where the ground steps across it, nothing where a terrace's bank already does. Not the city's bank
+  round its land side (C52), nor the hinterland's field walls.
+
 **Fishing line**, its **float** and a **twitch**
 : A line trailed from the stern, held or made fast, with a float on it in the wake (not the canoe's float).
   Where fish are under it the float **twitches** and bobs (more where birds are fishing): a chance moment
