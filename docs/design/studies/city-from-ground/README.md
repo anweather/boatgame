@@ -13,11 +13,11 @@ first, on ground we choose, then a whole city, then the kinds and the seeds.
 Paused 2026-12-08 (set `later`): C101, C105, C106, C122, C127, C130, C134, C136, B382, C139b, C139c, C140, C141, C142.
 C139a (chalk's missing kit pieces, with C126's edges) was already being built and finishes: its pieces serve any district.
 
-## The words (to settle)
+## The words (settled 2026-12-08)
 
-Today "quarter", "district" and "zone" overlap (GLOSSARY: *The five*'s district is "the quarters"; *Quarter's look*;
-*Zone*, a plot's use). We need one word for a part of a city known at a glance, one for what a plot is for, and names
-for the city's subsystems. A city kind may call its parts by its own name in play; the work uses one word.
+A part of a city known at a glance is a **quarter** (the code's word; "district" is dropped from our docs). A **zone**
+stays what one plot is for (home, shop, works). A city kind may call its quarters by its own name in play; the work
+says quarter.
 
 ## The idea: the ground decides the city
 
@@ -41,11 +41,14 @@ A city is laid on a height map, and the ground's shape and stone decide how it i
 - **Farms level their ground:** on hills, stacked terraces with scars and retaining walls.
 - **Lived in, not clean:** clutter, things left out, wear (the reference picture's yard).
 
-## Order (proposed, to settle with the user)
+## Order (settled 2026-12-08)
 
-1. The words.
-2. One district on one fixed, hand-chosen height map (no seed), in a workbench scene: its ground worked (cuts,
-   scars, walls, terraces), its plots, fences, a road, a small square, clutter. Judged at eye height, at noon and
-   golden hour.
-3. A second district beside it, and the edge between them.
+1. The words: quarter.
+2. **The test ground:** a hand-shaped height map (a flat stretch, a hillside, a river bend) as data, in its own
+   workbench scene, no seed; eye-height views at noon and golden hour.
+3. **Earthwork:** a plot levelled on a slope cuts the hill (a scar uphill) and fills with a retaining wall downhill;
+   terraces stack.
+4. **The poor fishing quarter** on it, in a plain look (no city kind yet): a road along the river's curve, homes facing
+   road and water (river, road, homes), cramped plots, fences, boats drawn up, nets drying, clutter. Judged at eye height.
+5. A second quarter beside it, and the edge between them.
 4. A whole small city on the same ground; then the ground varied (flat, steep, a river); then the kinds; then seeds.
