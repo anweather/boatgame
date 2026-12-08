@@ -3,10 +3,6 @@
 hz-0000-storm haze the night sea brighter than the sky just over the line
 hz-0530-grey black the sea near black (4 of 255) under the dawn glow (24): its darkest specks under a tenth of the glow
 hz-2000-storm haze the night sea brighter than the sky just over the line
-alt-60m-level flat the far sea under the line a smooth streaky smear with no waves (the 250 m fault, milder)
-alt-60m-down30 flat the far sea under the line a smooth streaky smear with no waves (the 250 m fault, milder)
-over-home-500m flat the far sea a smooth smear with no waves
-over-forest-500m flat the far sea a smooth smear with no waves
 under-3m flat one flat colour, no water to be seen (T60)
 under-3m block seen from under the sea, a flat band standing on the line, not water (T60)
 under-10m flat one flat colour, no water to be seen (T60)
@@ -17,5 +13,3 @@ under-0.5m block a swimmer under the surface: the underside of the surface as a 
 under-30m block a swimmer at 25 m: near black, no seabed (F19)
 hz-1000-storm block a pale clipped-white band standing on the line either side of the storm, under cloudless sky (F24 mends it; fails since the drift rule, T66)
 hz-1600-storm block a pale clipped-white band standing on the line either side of the storm, under cloudless sky (F24 mends it; fails since the drift rule, T66)
-d0-alt-500m-level flat the far sea smooth from 500 m at the low detail (F23); 8.33 on the Mac in two takes, 7.25 on the PC
-w600-60m-noon flat reads 7.9 to 10.1 by the views taken before it; 8.19 alone on the tip (T65)

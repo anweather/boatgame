@@ -296,6 +296,7 @@
     <GameModuleFile Include="$(MSBuildThisFileDirectory)SeaLook/StormSea.cs"             Module="sea" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/CrossingSea.cs"            Module="sea" />
     <GameModuleFile Include="$(Game)Sea/Breakers.cs"                                     Module="sea" />
+    <GameModuleFile Include="$(Game)Sea/FarWaves.cs"                                     Module="sea" />
     <GameModuleFile Include="$(Game)Sea/OpenSea.cs"                                      Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaOfWeatherAhead.cs"                            Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaRings.cs"                                     Module="sea" />
