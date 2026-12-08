@@ -448,6 +448,15 @@ not a bright band (`SkyCommon.hlsl`, `DeckAlong`, `DeckGrey`, `HazeUnderDeck`; `
   glowing air (`FarCloudMeltsInto`: the air and the night's glow where the sky is open, the cloud's own light as the
   deck closes, by night only): the air under a night deck is lit only as the deck is, so an overcast night has
   neither a pale glow band at the line nor a dark one, and by day nothing changes.
+- **What the far band costs on the Mac (F29).** Bisected on the Mac (an M2 Pro, 2560x1440, each commit's own build
+  and bench, the Editor closed): the tenth F24 and F28 took is F24's (673a6e49), the march carried past 60 km to the
+  line. aboard-fair, fair-sea, swell-sea, sunset and the-storm went from 35.0, 29.4, 29.4, 23.0 and 47.1 fps
+  (63e5a537) to 26.3, 23.5, 23.6, 18.3 and 41.0 (-25, -20, -20, -20, -13%); F28's strides (6cbe0010) won back
+  29.6, 26.0, 26.0, 20.2 and 41.7, and F07 (b971118a, dae5a66e) cost nothing (1f540f27: 29.8, 26.2, 26.3, 20.5,
+  42.5). On develop of 2026-12-08 (9f1a3358) the band costs nothing the bench can tell: drawn, 25.8, 23.4, 23.3,
+  18.5, 37.5; not drawn at all (the march stopped at 60 km, as before F24), 25.4, 23.1, 23.3, 18.5, 37.9; the
+  Region reads' far mean taken only past the weather map's edge (a branch), 23.8 to 37.2, no better. The five views
+  stand within the Mac's lines, so the band is kept as F28 left it.
 - `tools/views/sky/sky-horizon-views.txt`: the horizon from the raft's height and the hilltop at noon and sunset;
   under a storm's deck at 15:30 toward the sun (the user's frame), a great storm, looking away, a great
   storm 15 km off in fair sky; the sun 7 degrees up under the deck (no rays) and under fair cumulus
