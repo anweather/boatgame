@@ -27,8 +27,9 @@ ruled away, and every line is read on eye-height stills (C121).
 
 - **Paths, in order:**
   1. *The main street*, from the landing up through the harbour square and the market to the wool hall: a major road,
-     8 m, at most 1 in 12, the one street cut into the ground (C94's widths; the layout rule above); it ends on each
-     square's edge and never crosses one (C115). The walk from the quay to the wool hall stays about 600 m (C106,
+     10 m since C123 (wider than any other street), at most 1 in 12, flint set in chalk, its gaps filled with workshops
+     and its homes traded for workshops so shops and works front it (the street order, `CityPlanRules`, C123); it ends
+     on each square's edge and never crosses one (C115). The walk from the quay to the wool hall stays about 600 m (C106,
      "Decisions made").
   2. *The cross street* along the hill at the market, and the major roads' spurs to a works and out through the gates:
      8 m, each joining two places the city needs joined (C97).
@@ -39,10 +40,13 @@ ruled away, and every line is read on eye-height stills (C121).
      about 35 m apart, row, yard, yard, row, laid before the houses (C118; ruled, not built).
   5. *Stairs*: where a way is steeper than its rank allows, and up the 10 m terraces' banks (C100, C107); a square's
      other terrace reaches it by a stair (C119; ruled, not built).
-  - What sets the ranks apart today is width, grade and signs; every home's front within 2 m of its street's edge
-    (C114), and in the core houses wall to wall along the lane (C118, not built).
+  - What sets the ranks apart: width, grade, signs and, since C123, the floor (the main street flint set in chalk,
+    the other streets packed chalk, the lanes a chalk track) and what fronts it (shops and works on the main street);
+    every home's front within 2 m of its street's edge (C114), and in the core houses wall to wall along the lane (C118).
 - **Edges:**
-  - *The bank and ditch* round the land side, with a gate where each road leaves (C52), carried down to the water and
+  - *The bank and ditch* round the land side, with a gate where each road leaves (C52), every gate on a major road
+    since C128 (a lane's crossing led round outside the bank to the nearest major road's gate), each road leaving by one
+    gate since C138 (a road that went out by one gate and back in by another taken inside the bank), carried down to the water and
     ending in a coastal tower (C55) or, at an inner end, a turret (C58). Laid in the plan; its kit pieces (a turf bank
     with a hawthorn hedge, flint gate piers, the tower and turret) are designed and not built (C106, "Decisions made").
   - *The shore*: the quay, the waterfront's works on the water and the streets raised clear of the waves (C41).
@@ -79,8 +83,8 @@ ruled away, and every line is read on eye-height stills (C121).
   - *The sarsen stones* at each square's middle, small landmarks a player meets street by street (C112; drawn magenta
     until chalk's round draws them, C109).
 - **Gaps:**
-  - *Paths:* the ranks differ by width only; what each is paved with is unruled (C106's question 3), so at eye height
-    a main street may not read apart from a side street. Unproved on stills (C121).
+  - *Paths:* the main street is wider, paved and shop-fronted (C123), but fronted on only about a third of its sides:
+    the terraces' banks it climbs leave no room for a row. Unproved on stills (C123's, the PC's).
   - *Edges:* none inside the city, between quarters or between the working shore and the houses; whether a terrace
     bank reads as an edge is unproved (C121). The bank, gates, towers and turrets are not drawn yet.
   - *Districts:* the quarters are named but nothing says each must differ in house size, density, street shape or

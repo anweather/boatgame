@@ -314,7 +314,7 @@ public class CityPlanTests
         {
             var plan = sites.city;
             var shops = plan.plots.Where(p => p.type.workshop).ToList();
-            Assert.That(shops.Count, Is.InRange(1, CityLayouts.WorkshopsWanted(plan)), what);
+            Assert.That(shops.Count, Is.InRange(1, CityLayouts.WorkshopsWanted(plan) + shops.Count(p => p.street != null && p.street.main)), what);
             foreach (var p in shops)
             {
                 Assert.AreEqual(CityZone.Craft, p.zone, what);

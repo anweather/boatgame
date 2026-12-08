@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A great city's plan (C30): its streets, its plots (each with its building type by name and size, the way it fronts, and whether it is open inside or only a front), its quarters, the market, the great building, the quay (dredged, or floating on the giant), the shipyard where its theme has one, the poor quarter, the street's furniture and the signs and what each carries, and since C52 its landward edge (CityWall); laid on the island's own ground by its theme's layout rule (CityLayouts), never in the sea, on a cliff or across a street. K35: a home's households (one to three people each, by the seed), and where the city's ground holds under LeastHouseholds homes, several households a home, the bigger homes first, and its storeys (one for every HouseholdsAStorey households).
+// A great city's plan (C30): its streets, its plots (each with its building type by name and size, the way it fronts, and whether it is open inside or only a front), its quarters, the market, the great building, the quay (dredged, or floating on the giant), the shipyard where its theme has one, the poor quarter, the street's furniture and the signs and what each carries, and since C52 its landward edge (CityWall); laid on the island's own ground by its theme's layout rule (CityLayouts), never in the sea, on a cliff or across a street. K35: a home's households (one to three people each, by the seed), and where the city's ground holds under LeastHouseholds homes, several households a home, the bigger homes first, and its storeys (one for every HouseholdsAStorey households). C123: a street of the city's one main street is marked (CityStreet.main) and carries its order's floor (CityStreet.floor).
 public enum CityStreetKind
 {
     Main,
@@ -24,7 +24,8 @@ public sealed class CityStreet
     public CityStreetKind kind;
     public RoadRank rank;
     public Way way;
-    public bool cut, island, borrowed, level;
+    public bool cut, island, borrowed, level, main;
+    public StreetFloor floor;
 
     public float Length => way.Length;
 }
@@ -161,7 +162,7 @@ public sealed class CityPlan
     public readonly List<string> gave = new(), absent = new();
     public readonly List<CityEdge> waterfront = new();
     public readonly List<List<Vector2>> movedLines = new();
-    public int squares, squaresCut, spurs, unforked, nearestSpurs, offTheWall, suburbs, offTheStreets, knits, rungs, lateRungs, raisedDoors, doorQuays, setDown, offTheBeds, offTheLine, doorsSetDown, doorsRaised, levelled;
+    public int lanesNarrowed, packed, gardens, dressed, squares, squaresCut, spurs, unforked, nearestSpurs, offTheWall, suburbs, offTheStreets, knits, rungs, lateRungs, raisedDoors, doorQuays, setDown, offTheBeds, offTheLine, doorsSetDown, doorsRaised, levelled;
     public float dropped, reach = float.NegativeInfinity, moved;
 
     public CityPlanRules Rules => theme.Rules;
@@ -265,7 +266,23 @@ public static class CityPlans
 
     public static bool Holds(CityPlot p) => p.width + 0.01f >= p.type.width && p.depth + 0.01f >= p.type.depth;
 
-    public static bool Tall(CityPlan plan, CityPlot p) => plan.theme != null && plan.Rules.tallFloors > 0 && p.type.role == BuildingRole.House && Holds(p) && p.depth + 0.01f >= plan.Rules.tallDepth && (!plan.Rules.tallMiddleOnly || p.standing == Standing.Middle);
+    public static bool Tall(CityPlan plan, CityPlot p)
+    {
+        if (plan.theme == null || plan.Rules.tallFloors <= 0 || p.type.role != BuildingRole.House || !Holds(p) || p.depth + 0.01f < plan.Rules.tallDepth) return false;
+        var look = LookAt(plan, p.at);
+        if (look != null && look.floors > 0) return look.floors >= plan.Rules.tallFloors;
+        return !plan.Rules.tallMiddleOnly || p.standing == Standing.Middle;
+    }
+
+    public static CityQuarter QuarterAt(CityPlan plan, Vector2 at)
+    {
+        CityQuarter best = null;
+        foreach (var q in plan.quarters)
+            if (best == null || (q.at - at).sqrMagnitude < (best.at - at).sqrMagnitude) best = q;
+        return best;
+    }
+
+    public static CityQuarterLook LookAt(CityPlan plan, Vector2 at) => plan.theme == null || !plan.Rules.Quartered ? null : plan.Rules.LookOf(QuarterAt(plan, at)?.kind);
 
     public static int StoreysOf(CityPlan plan, CityPlot p) => Tall(plan, p) ? System.Math.Max(plan.Rules.tallFloors, StoreysOf(p)) : StoreysOf(p);
 

@@ -30,7 +30,7 @@ public class CityJoinsTests
     public void EveryStreetIsAsWideAsItsRank([ValueSource(nameof(Laid))] (int seed, string which) city)
     {
         var surface = Surface(city.seed, city.which);
-        var odd = surface.streets.Where(s => !s.island && Mathf.Abs(s.way.halfWidth - surface.plan.Rules.HalfOf(s.rank)) > 0.01f).ToList();
+        var odd = surface.streets.Where(s => !s.island && !surface.plan.Rules.HalvesOf(s, CityQuarterLooks.KindOf(surface.plan, s)).Any(h => Mathf.Abs(s.way.halfWidth - h) <= 0.01f)).ToList();
         Assert.IsEmpty(odd, string.Join("; ", odd.Select(s => $"{s.name} ({s.rank}, {s.kind}) {s.way.halfWidth * 2f:0.0} m")));
     }
 

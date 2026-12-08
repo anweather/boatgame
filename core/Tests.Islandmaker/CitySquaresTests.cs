@@ -101,7 +101,11 @@ public class CitySquaresTests
         var plan = Plan(6, "chalk");
         var bone = CityPlanRules.Of(CityLayout.SpineAndRibs);
         Assert.Less(plan.Rules.laneHalf, bone.laneHalf, "chalk's lanes narrower than bone's");
-        foreach (var s in plan.streets.Where(s => s.rank == RoadRank.Lane && s.kind != CityStreetKind.Bridge && !s.island)) Assert.AreEqual(plan.Rules.laneHalf, s.way.halfWidth, 1e-4f, $"{s.name}");
+        foreach (var s in plan.streets.Where(s => s.rank == RoadRank.Lane && s.kind != CityStreetKind.Bridge && !s.island))
+        {
+            float quarters = plan.Rules.LaneHalfIn(CityQuarterLooks.KindOf(plan, s));
+            Assert.IsTrue(Mathf.Abs(s.way.halfWidth - plan.Rules.laneHalf) < 1e-4f || Mathf.Abs(s.way.halfWidth - quarters) < 1e-4f, $"{s.name}: {s.way.halfWidth} of {plan.Rules.laneHalf} or its quarter's {quarters}");
+        }
         var houses = plan.plots.Where(p => p.type.role == BuildingRole.House).ToList();
         int tall = houses.Count(p => p.storeys >= plan.Rules.tallFloors);
         TestContext.Out?.WriteLine($"{plan.name}: {tall} of {houses.Count} flint houses of {plan.Rules.tallFloors} floors");

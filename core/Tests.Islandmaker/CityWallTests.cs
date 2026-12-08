@@ -1,4 +1,4 @@
-// A great city's landward edge (C52, the owner: "walls that can go around the land part of the city ... we don't want walls at the waterfront"): each kind has its edge, the bone city's rib wall and the chalk city's bank and ditch laid and the rest open until the owner rules; the bone wall's and gate's recipes are its own bone and leave the road open; a town, a small city and one whose built ground meets the water all round have none; and, laid on bone and chalk cities, the wall's landward part keeps 10 m off the water, each end toward the shore is carried down to the water's edge and ends in a coastal tower under 3 m from it, never along the waterfront, the quay or the yard (C55, the owner: "run to the water and end in a coastal tower"), the bone city's tower its own bone under 8,000 triangles in four shapes, and the wall crosses no plot, leaves room either side, lets every street through at a gate, keeps the open plots and play greens inside and takes the bone city's jaw gate from the market's way in to its gates (CityWalls.GatesAtTheWall, which play's CityFurniture asks); and (C56) the houses a road leads out to beyond the main built ground stand outside and walk to the market in through a gate or round the wall's end, every walled city has a gate on its land side whose way leads out, a land gate's lane runs from a street inside through the wall's land side out to the island's paths over no plot, water or cliff, and a wall in several runs keeps coastal towers only at its two outermost ends; and (C58, the owner: "carry it to the water", "small turrets") an end stopped by outlying houses is carried beside them to the water and its tower, their road through a gate and they outside, and an inner end at the water ends in its kind's turret, the bone turret its own bone under 4,000 triangles with no look-out, about half the tower's height; and (C60, the owner: "a tower on the cliff top") an end below a cliff whose top meets the sea over 8 m has the full coastal tower on that top, back from the edge on safe ground, and one whose cliffs step down to a low shore has none; and (K37, the owner: "carry it down to the water") an end above low terraces to a beach steps down them, each cliff 8 m or less and its foot the next terrace, to a coastal tower at the water, off the waterfront, and no other city's wall does.
+// A great city's landward edge (C52, the owner: "walls that can go around the land part of the city ... we don't want walls at the waterfront"): each kind has its edge, the bone city's rib wall and the chalk city's bank and ditch laid and the rest open until the owner rules; the bone wall's and gate's recipes are its own bone and leave the road open; a town, a small city and one whose built ground meets the water all round have none; and, laid on bone and chalk cities, the wall's landward part keeps 10 m off the water, each end toward the shore is carried down to the water's edge and ends in a coastal tower under 3 m from it, never along the waterfront, the quay or the yard (C55, the owner: "run to the water and end in a coastal tower"), the bone city's tower its own bone under 8,000 triangles in four shapes, and the wall crosses no plot, leaves room either side, lets every street through at a gate, keeps the open plots and play greens inside and takes the bone city's jaw gate from the market's way in to its gates (CityWalls.GatesAtTheWall, which play's CityFurniture asks); and (C56) the houses a road leads out to beyond the main built ground stand outside and walk to the market in through a gate or round the wall's end, every walled city has a gate on its land side whose way leads out, a land gate's lane runs from a street inside through the wall's land side out to the island's paths over no plot, water or cliff, and a wall in several runs keeps coastal towers only at its two outermost ends; and (C58, the owner: "carry it to the water", "small turrets") an end stopped by outlying houses is carried beside them to the water and its tower, their road through a gate and they outside, and an inner end at the water ends in its kind's turret, the bone turret its own bone under 4,000 triangles with no look-out, about half the tower's height; and (C60, the owner: "a tower on the cliff top") an end below a cliff whose top meets the sea over 8 m has the full coastal tower on that top, back from the edge on safe ground, and one whose cliffs step down to a low shore has none; and (K37, the owner: "carry it down to the water") an end above low terraces to a beach steps down them, each cliff 8 m or less and its foot the next terrace, to a coastal tower at the water, off the waterfront, and no other city's wall does. And (C138) Tonos's roads leave by one gate each: no road goes out of one gate and back in by another, three gates at most, each on a main road.
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -702,6 +702,32 @@ public class CityWallTests
             Assert.IsTrue(land.Any(g => g.streets.Any(s => CityWalls.Along(s.way, 2f).Any(p => !w.Inside(p) && w.Nearest(p) >= 20f))), $"{what}: no land gate's way leads 20 m out from the wall");
             TestContext.Out?.WriteLine($"{what}: {w.gates.Count} gates, {land.Count} on the land side{(w.landGate != null ? $", one laid with its lane of {w.landGate.Length:0} m" : "")}");
         }
+    }
+
+    [Test, Category("Long")]
+    public void TonosGatesStandOnItsMainRoadsAndEachMainRoadAtTheWallHasAGate()
+    {
+        CityPlanTests.OnlyInPlay(6, "chalk");
+        var plan = CityPlanTests.Settle(6, "chalk").sites.city;
+        var w = plan.wall;
+        Assert.IsTrue(w.Stands, w.none);
+        foreach (var g in w.gates) TestContext.Out?.WriteLine($"{plan.name}: a gate at {g.at - plan.market}, {g.width:0.#} m, {string.Join(", ", g.streets.Select(s => $"{s.name} ({s.rank})"))}");
+        Assert.IsNotEmpty(w.gates);
+        Assert.IsEmpty(CityWalls.GatesOffTheMainRoads(plan).Select(g => g.at - plan.market), "every gate stands on a main road");
+        Assert.IsEmpty(CityWalls.MainRoadsUngated(plan).Select(u => $"{u.street.name} at {u.at - plan.market}"), "every main road at the wall leaves through a gate");
+    }
+
+    [Test, Category("Long")]
+    public void TonosRoadsLeaveByOneGateEachAndItHasThreeGatesAtMost()
+    {
+        CityPlanTests.OnlyInPlay(6, "chalk");
+        var plan = CityPlanTests.Settle(6, "chalk").sites.city;
+        var w = plan.wall;
+        Assert.IsTrue(w.Stands, w.none);
+        TestContext.Out?.WriteLine($"{plan.name}: {w.gates.Count} gates, {w.loopsIn} roads out and back in taken inside, the wall {w.Length:0} m");
+        Assert.That(w.gates.Count, Is.InRange(1, 3), "three gates at most");
+        Assert.IsEmpty(CityWalls.GatesOffTheMainRoads(plan).Select(g => g.at - plan.market), "every gate stands on a main road");
+        Assert.AreEqual(0, CityWalls.RoadsOutAndBackIn(plan), "no road goes out of one gate and back in by another");
     }
 
     [Test, Category("Long")]

@@ -52,10 +52,29 @@ public static class ChalkKit
                 "in the wool hall's back aisle, the tithe barn and the shipyard slip where bales are loaded", "drop a fleece in with both hands, then pull the lever down and hang on it; a pressed bale lifts out to be carried"),
             KitType.Piece("", "hurdle fold", 2.2f, 2.2f, HurdleFold, "a square fold of four woven ash hurdles, one left as the gate, where sheep wait to be sold or shorn",
                 "in the market square on market days, by the wool hall's doors and on the downs' edge of the town", "lift the gate hurdle with both hands to let the sheep in or out, and stand it back"),
+            KitType.Piece("", "water butt", 0.8f, 0.8f, WaterButt, "a tarred oak cask on end under the eaves, hooped in rope, catching the rain off the thatch"),
+            KitType.Piece("", "washing line", 4f, 0.2f, WashingLine, "a rope between two ash props with wool and linen pegged out to dry"),
+            KitType.Piece("", "works shed", 3f, 2.5f, WorksShed, "an oak-boarded shed open at the front under a straw thatch, where a works keeps its tools and stock"),
+            KitType.Piece("", "woodpile", 2f, 0.8f, Woodpile, "ash billets stacked between oak stakes against a wall, the works' fuel"),
+            KitType.Piece("", "handcart", 1.2f, 2.2f, Handcart, "an oak tray on two spoked wheels with ash shafts, left by a works' door"),
+            KitType.Piece("", "fish rack", 3f, 1f, FishRack, "ash poles in a row with rails across, split fish hung on them to dry in the wind off the sea"),
+            KitType.Piece("", "net poles", 2.5f, 0.5f, NetPoles, "two ash poles and a rail, a net hung over it to dry and be mended"),
+            KitType.Piece("", "boat drawn up", 1.4f, 4.5f, BoatDrawnUp, "a tarred rowing boat drawn up on the shingle above the tide, its thwart and oars in her"),
         })
     {
         settlementPieces = new System.Collections.Generic.Dictionary<SettlementRole, string> { [SettlementRole.Landing] = "fish landing" },
-        streetPieces = new System.Collections.Generic.Dictionary<string, string> { ["well-head"] = "well-head" },
+        streetPieces = new System.Collections.Generic.Dictionary<string, string>
+        {
+            ["well-head"] = "well-head",
+            ["water butt"] = "water butt",
+            ["washing line"] = "washing line",
+            ["shed"] = "works shed",
+            ["woodpile"] = "woodpile",
+            ["handcart"] = "handcart",
+            ["fish rack"] = "fish rack",
+            ["net rack"] = "net poles",
+            ["boat drawn up"] = "boat drawn up",
+        },
         stair = KitStair.Stone(Flint, Chalk, Chalk),
     };
 
@@ -833,6 +852,94 @@ public static class ChalkKit
         KitParts.Beam(r, Oak, new Vector3(0.1f, 1.3f, 0.9f), new Vector3(1.7f, 1.3f, 0.9f), 0.16f);
         KitParts.Lashing(r, new Vector3(0.9f, 1.3f, 0.9f), 0.17f, false);
         KitParts.Beam(r, CityLooks.Rope, new Vector3(0.9f, 0.3f, 0.9f), new Vector3(0.9f, 1.25f, 0.9f), 0.02f);
+    }
+
+    static void WaterButt(KitRecipe r)
+    {
+        KitParts.Tub(r, CityLooks.Tarred, new Vector3(0.4f, 0f, 0.4f), 0.7f, 0.95f);
+        KitParts.Lashing(r, new Vector3(0.4f, 0.2f, 0.4f), 0.72f);
+        KitParts.Lashing(r, new Vector3(0.4f, 0.75f, 0.4f), 0.72f);
+    }
+
+    static void WashingLine(KitRecipe r)
+    {
+        KitParts.Post(r, Ash, new Vector3(0.1f, 0f, 0.1f), 1.9f, 0.08f);
+        KitParts.Post(r, Ash, new Vector3(3.9f, 0f, 0.1f), 1.9f, 0.08f);
+        KitParts.Beam(r, CityLooks.Rope, new Vector3(0.1f, 1.8f, 0.1f), new Vector3(3.9f, 1.8f, 0.1f), 0.02f);
+        KitParts.Panel(r, Wool, new Vector3(0.5f, 1.05f, 0.08f), new Vector3(1.3f, 1.79f, 0.12f));
+        KitParts.Panel(r, CityLooks.Cloth, new Vector3(1.6f, 1.25f, 0.08f), new Vector3(2.3f, 1.79f, 0.12f));
+        KitParts.Panel(r, Wool, new Vector3(2.7f, 1.15f, 0.08f), new Vector3(3.5f, 1.79f, 0.12f));
+    }
+
+    static void WorksShed(KitRecipe r)
+    {
+        const float high = 1.9f;
+        foreach (float x in new[] { 0.1f, 2.9f })
+            KitParts.Post(r, Oak, new Vector3(x, 0f, 0.1f), high, 0.14f);
+        KitParts.Panel(r, Oak, new Vector3(0.05f, 0f, 2.3f), new Vector3(2.95f, high, 2.4f));
+        KitParts.Panel(r, Oak, new Vector3(0.05f, 0f, 0.6f), new Vector3(0.15f, high, 2.3f));
+        KitParts.Panel(r, Oak, new Vector3(2.85f, 0f, 0.6f), new Vector3(2.95f, high, 2.3f));
+        KitParts.Beam(r, Oak, new Vector3(0.05f, high - 0.08f, 0.1f), new Vector3(2.95f, high - 0.08f, 0.1f), 0.14f, false);
+        KitParts.Pitch(r, Straw, new Vector3(1.5f, high, 1.25f), 3f, 2.5f, 0.8f, false);
+        r.Block(SolidShape.Box, Oak, new Vector3(0.05f, 0f, 0.1f), new Vector3(2.95f, high, 2.4f));
+    }
+
+    static void Woodpile(KitRecipe r)
+    {
+        const float log = 0.24f;
+        foreach (float x in new[] { 0.08f, 1.92f })
+            KitParts.Post(r, Oak, new Vector3(x, 0f, 0.4f), 1.2f, 0.1f);
+        for (int row = 0; row < 4; row++)
+        {
+            float y = log * 0.5f + row * log * 0.9f;
+            for (int i = 0; i < 3 - row / 2; i++)
+                KitParts.Beam(r, Ash, new Vector3(0.15f, y, 0.13f + i * 0.22f + row % 2 * 0.1f), new Vector3(1.85f, y, 0.13f + i * 0.22f + row % 2 * 0.1f), log);
+        }
+    }
+
+    static void Handcart(KitRecipe r)
+    {
+        KitParts.Plank(r, Oak, new Vector3(0.15f, 0.5f, 0.1f), new Vector3(1.05f, 0.56f, 1.5f));
+        KitParts.Panel(r, Oak, new Vector3(0.15f, 0.56f, 0.1f), new Vector3(0.2f, 0.85f, 1.5f));
+        KitParts.Panel(r, Oak, new Vector3(1f, 0.56f, 0.1f), new Vector3(1.05f, 0.85f, 1.5f));
+        KitParts.Panel(r, Oak, new Vector3(0.2f, 0.56f, 0.1f), new Vector3(1f, 0.85f, 0.15f));
+        foreach (float x in new[] { 0.04f, 1.16f })
+            KitParts.Beam(r, Oak, new Vector3(x - 0.04f, 0.4f, 0.8f), new Vector3(x + 0.04f, 0.4f, 0.8f), 0.8f);
+        KitParts.Beam(r, Ash, new Vector3(0f, 0.4f, 0.8f), new Vector3(1.2f, 0.4f, 0.8f), 0.06f);
+        foreach (float x in new[] { 0.3f, 0.9f })
+            KitParts.Beam(r, Ash, new Vector3(x, 0.52f, 1.4f), new Vector3(x, 0.3f, 2.15f), 0.06f);
+        KitParts.Post(r, Ash, new Vector3(0.6f, 0f, 1.45f), 0.5f, 0.06f);
+    }
+
+    static void FishRack(KitRecipe r)
+    {
+        foreach (float x in new[] { 0.1f, 1.5f, 2.9f })
+            KitParts.Post(r, Ash, new Vector3(x, 0f, 0.5f), 1.8f, 0.1f);
+        foreach (float y in new[] { 1.2f, 1.7f })
+            KitParts.Beam(r, Ash, new Vector3(0.05f, y, 0.5f), new Vector3(2.95f, y, 0.5f), 0.06f);
+        for (int i = 0; i < 10; i++)
+        {
+            float x = 0.3f + i * 0.27f, y = i % 2 == 0 ? 1.7f : 1.2f;
+            KitParts.Panel(r, Sarsen, new Vector3(x - 0.06f, y - 0.42f, 0.47f), new Vector3(x + 0.06f, y - 0.04f, 0.53f));
+        }
+    }
+
+    static void NetPoles(KitRecipe r)
+    {
+        foreach (float x in new[] { 0.1f, 2.4f })
+            KitParts.Post(r, Ash, new Vector3(x, 0f, 0.25f), 2f, 0.1f);
+        KitParts.Beam(r, Ash, new Vector3(0.05f, 1.95f, 0.25f), new Vector3(2.45f, 1.95f, 0.25f), 0.08f);
+        KitParts.Screen(r, null, CityLooks.Rope, new Vector3(0.15f, 0.5f, 0.22f), true, 2.2f, 1.4f, 5, 3, 0.06f);
+    }
+
+    static void BoatDrawnUp(KitRecipe r)
+    {
+        r.Begin(KitPart.Plank, CityLooks.Tarred);
+        r.Add(SolidShape.Round, CityLooks.Tarred, new Vector3(0.7f, 0.3f, 2.25f), new Vector3(1.3f, 4.3f, 0.6f), Quaternion.Euler(90f, 0f, 0f));
+        KitParts.Plank(r, CityLooks.WornPlank, new Vector3(0.25f, 0.58f, 0.6f), new Vector3(1.15f, 0.62f, 3.9f));
+        KitParts.Plank(r, Oak, new Vector3(0.1f, 0.62f, 2.1f), new Vector3(1.3f, 0.7f, 2.4f));
+        KitParts.Beam(r, Ash, new Vector3(0.4f, 0.72f, 1.2f), new Vector3(0.45f, 0.72f, 3.6f), 0.06f);
+        KitParts.Beam(r, Ash, new Vector3(0.95f, 0.72f, 1.2f), new Vector3(1f, 0.72f, 3.6f), 0.06f);
     }
 
     static void MountingBlock(KitRecipe r)

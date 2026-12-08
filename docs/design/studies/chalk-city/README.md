@@ -802,6 +802,155 @@ mouth: the merge's shift, 78% and 4 before it); 5 of 17 squares level whole with
 Haho Stone's Ragos and Tomus Streets, Wolo Stone's Wogor Street and Rava Lane), Famegol Stone (by the far mill) and Sano
 Stone level with none needed. Bone's plans byte for byte. Seeds 4 and 9 retaken.
 
+## One main street, gates on the main roads, the terrace's lanes to their ends, 2026-12-07 (C123, C128, C135)
+
+From C121's eye-height read and the user's town design by the five. Built in the core's plan (cloud); the stills are the
+PC's. Measured with `mainstreet 6:chalk --pieces` (new) and `rows 6:chalk --terrace --all`, on `develop` at 944ed37 before.
+Bone's three plans (`city 13 bone`, `city 1 bone`, `city 15 bone`) print the same to the byte, the cost line aside.
+
+**The street order as data (C123).** Chalk's plan rules carry its order (`CityStreetOrder`): the *main street* 10 m wide,
+flint set in chalk, fronted by shops; a *street* (the other major roads and the minor streets) by its rank's width (8 or
+6 m), packed chalk, fronted by homes; a *lane* 2.4 m, a chalk track, fronted by homes. The main street from the landing
+to the market and on to the wool hall is laid at its width; late in the plan, before the wall, the walk from the quay to
+the wool hall's door (by the streets and squares, the narrower ranks dearer) is marked the main street and widened where
+no plot stands; its gaps are filled with rows of workshops, the street's own, and its homes traded for workshops; every
+street is given its order's floor, which play draws (the main street paved and kerbed, the packed chalk streets and the
+chalk tracks trodden, until chalk's own street surface is drawn).
+
+| Tonos's main street | before | after |
+|---|---|---|
+| the walk, quay to market to wool hall | 327 m | 326 m |
+| on the main street | none marked (the island's Kerul Street 121 m, its 6 m piece, Sur Street 180 m, Zehor Street 20 m) | 94%: Kerul Street 127 m and Sur Street 180 m; the last 19 m on Zehor Street, a 6 m minor street, to the hall's door |
+| width | 10 m on the island's piece, 8 m on Sur Street, 6 m at the door | 10 m on all of Kerul and Sur Streets; the widest other street 8 m |
+| floor | paved as every major and minor street | flint set in chalk; every other street packed chalk, every lane a chalk track |
+| fronted at the building line | 11% of 348 m | 32% of 366 m |
+| of that, shops and works | 0% | 71% (11 row workshops laid along it, 4 workshops traded plots with its houses) |
+
+Tonos has 40 workshops, 29 the households want and 11 the main street's own (question 1 below). What still stands in the
+main street's gaps: the terraces' banks Sur Street climbs and the island's main street's switchback at the landing,
+where no plot fits (`rows 6:chalk --main --gaps`).
+
+**Gates on the main roads (C128).** Since the windmills' works roads (C129), Tonos's bank had 7 gates: 6 on three major
+roads that go out through one gate and come back in by another (Riru, Nilonen and Hamu Streets, each twice) and one on
+Mon Lane, the island's path west, 4.4 m wide, 51 m from Hamu Street's gate. A lane's crossing on no major road, a major
+road's gate within 160 m, is now led round outside the bank to the major road (`CityWalls.ToTheMainRoads`): Mon Lane is
+cut back inside to where it meets Hamu Street, and the island's path outside (Suneth Lane) is joined to Hamu Street
+outside its gate by a 27 m lane, so arriving overland from the west leads in through Hamu Street's gate at (-325,105).
+Now 6 gates, every one on a major road; no major road crosses the bank without one (`CityWallTests`).
+
+**The terrace's lanes to their ends (C135).** The measure leaves out a lane's metres beside the market's stalls and
+troughs (within 12 m of its edge) and beside a small square, where no house stands by design. The row filler then draws
+an end house standing back off a gap at a bend or a crossing up to 6 m forward to the building line, and fills each gap
+left with row plots as wide as it holds. Pol Lane's bend (Rino Lane today, its 50 m piece): the two end houses brought
+to the lane, 63% to 77%, its widest gap 17 m to 6 m.
+
+| The market's terrace's lanes, by the changed measure | before | after |
+|---|---|---|
+| Woho Lane (the market's rim, Talin's), 73 m | 82% | 80% |
+| Woho Lane, 20 m | 67% | 66% |
+| Vik Lane (Falol's), 64 m | 76% | 83% |
+| Rino Lane, 82 m | 81% | 81% |
+| Wovak Lane, 36 m | 86% | 86% |
+| Rino Lane (Pol Lane's bend), 50 m | 63% | 77% |
+| Kas Lane, 45 m | 92% | 92% |
+| Vik Lane, 17 m | 48% | 48% |
+| Rino Lane, 22 m | 74% | 74% |
+| Vik Lane, 6 m (a new piece, nothing measured) | - | - |
+| in all | 77.8% of 627 m, 4 over 80% | **80.4% of 624 m, 5 over 80%** |
+
+By the old measure the same lanes were 76% of 640 m before (C118 round 5). Still short: the short pieces of Woho and
+Vik Lanes at their crossings (66% and 48%), where a plot would lie across the next street or over a terrace's edge.
+
+## Roads leave by one gate each, 2026-12-07 (C138)
+
+The user, on C128's round: Tonos's 6 gates stood on 3 major roads that each went out through one gate and came back in
+by another; take those loops inside the wall, three gates at most. Read on the plan (`planexport 6 chalk`), they are not
+the windmills' works roads alone:
+
+- **Riru Street** is the chalk plan's cross street, laid from the market south-west at its grade across the 10 m
+  terraces; the way finder took it out 190 m past the houses, round to (-405,-218) and back through a square outside the
+  bank at (-355,-171), where Hamu Street (the summit mill's works road, since C129) and a second piece of Riru Street
+  meet it. Three gates opened on that one network: (-212,-227), (-296,-220) and (-367,-144).
+- **Nilonen Street** runs from Polis Road's meeting north-east out through (235,230), up a hairpin and west past the
+  lean-to cottages outside the bank (23 homes), back in through (98,395) to its end at (-79,380).
+- **Hamu Street**'s other gate, (-325,105), is its way out to the summit mill (-386,49) and the island's path west
+  (C128's lane to Suneth Lane): one gate, one way out.
+
+**The rule (`CityWalls.OutAndBackIn`, `TakeIn`, in `Lay`):** the city's streets outside the bank's line, joined where
+one ends on another or on a square or place outside, with every branch that ends outside taken off; a network left
+that reaches the line at two places or more (one on the bank itself) and runs over 60 m outside (C98's corner rule
+mends the shorter ones inside) has the line laid again round it, the outlying houses within 30 m of it taken in with
+it, kept only where the streets then cross the line fewer times. Laid on every walled city; only Tonos moves.
+
+| Tonos (`mainstreet 6:chalk`, `walls 6:chalk`) | before | after |
+|---|---|---|
+| gates | 6: Riru Street at (-212,-227) and (-296,-220), Nilonen Street at (235,230) and (98,395), Hamu Street at (-367,-144) and (-325,105) | 1: Hamu Street at (-325,105) |
+| roads out of one gate and back in by another | 3 | 0 |
+| the bank | 1,829 m | 1,673 m |
+| homes outside the bank (plots, areas) | 23 (24, 3) | 1 (2, 1) |
+| the main street | 326 m, 94% on it, fronted 32%, 71% of that shops and works | the same |
+
+Seed 24's chalk city has one such loop (Fari and Zelith Streets, gates at (310,315) and (266,206)); laid round it the
+line crossed the island's lanes three times more (Tos and Mome Lanes), so it is left as it was. The other chalk cities of
+the wall tests (seeds 2, 4, 5, 8, 9, 10, 15, 25, 30, 39) and bone's (13, 1, 15) lay byte for byte as before.
+
+The plan from above, before and after (streets red for the major roads, orange minor, grey lanes; the bank green, its
+gates ringed; drawn from `planexport 6 chalk`'s plan.json): `chalk-seed6-c138-plan-before.png`,
+`chalk-seed6-c138-plan-after.png`.
+
+Questions for the user (C138):
+
+1. **Tonos has one gate now**, Hamu Street's on the west, where the summit mill's road and the island's path west go
+   out; arriving from any other side walks round to it. *Recommended:* keep one: no main road leaves the town
+   elsewhere, and a gate on no road would be C128's fault again. The other choice: a task that runs a main road out
+   through the bank on the east (Nilonen Street on toward the hinterland) for a second gate.
+2. **Seed 24's chalk city keeps its loop** (Fari and Zelith Streets out of one gate and back in by another), because the
+   bank laid round it crossed three of the island's lanes. *Recommended:* leave it until seed 24's city is played; the
+   other choice is to take it in anyway and lead those lanes round to a main road's gate, as C128 does.
+
+## Each quarter looks its own, 2026-12-08 (C125)
+
+C121's eye-height read told the quarter at 0 of 8 spots: every quarter was the same grey flint house. The plan's rules
+now hold each quarter's look as chalk's data (`CityPlanRules.quarters`, `CityQuarterLook`): its flint houses' floors,
+how far apart its homes stand and what fills the room between, its lanes' width, and the things that dress its streets
+by its own work. Tonos is laid by it (`CityQuarterLooks`: `Pack` and `Lanes` before the street beds, `Gardens` and
+`Dress` once the households are sized). Edges between the quarters are C126's.
+
+| Tonos (`quarters 6:chalk`) | before | after |
+|---|---|---|
+| **Halil Rows** (poor): floors | 1.53 on average (42 of 1, 10 of 2, 12 of 3) | 1.34 (42 of 1, 22 of 2, none of 3) |
+| its houses apart at the middle | 7.9 m, 2% within 1 m | 3.6 m, 20% within 1 m (23 homes slid toward their neighbour) |
+| its lanes | 2.4 m wide | 2.2 m on average (20 lanes at 2.0 m; the rest kept 2.4 where another street ends on them) |
+| its dressing | none | water butts 54, washing lines 53 |
+| **Ralidul Hill** (high): floors | 2.24 (29 of 2, 9 of 3) | 2.56 (15 of 2, 19 of 3: every deep plot that holds the house) |
+| its houses apart at the middle | 6.5 m | 11.0 m (4 homes left as apple garths, their households two to a tall home) |
+| its lanes | 2.4 m | 2.4 m |
+| **Hal Yards** (works): dressing | none | sheds 37, woodpiles 19, handcarts 18, each within 30 m of a works |
+| **Math Quay** (harbour): dressing | none | fish racks 7, net racks 6, boats drawn up 6, each within 40 m of the waterfront |
+| house size (footprint, every quarter) | poor 52 m2, hill 84, works 84, quay 51 | the same |
+| homes, households | 239 homes, 239 households | 235 homes, 239 households (4 homes of two) |
+
+The dressing is magenta in play (`KitBuildings.MissingSize`, the user's rule for what chalk has not drawn yet) until
+chalk draws its pieces. Bone's plans and every other city kind are as before (no looks in their rules). The other chalk
+cities move as Tonos does by their own quarters (seeds 4 and 9 retaken).
+
+**Stills for the PC (C121's eight, as C121 took them, `BOAT_CITY_AT=chalk:6`, 10:00, fair):** `market-1`, `market-2`,
+`quay-1`, `quay-2`, `gate-1`, `gate-2`, `poor-1`, `poor-2`, each read again for "which quarter?". The spots come from the
+plan, so they may have moved with C123, C138 and this; where one now falls on no street, the nearest street point.
+
+Questions for the user (C125):
+
+1. **The poor quarter's flint houses stay two floors among its one-floor cottages.** The plan lays a quarter of its
+   homes poor (60 cottages), and the quarter is drawn round them, so 22 flint houses of the middling stand in it.
+   *Recommended:* keep them, at two floors, so the rows read low; the other choice is more cottages than a quarter of
+   the homes, where the poor quarter lies.
+2. **The hill's gardens are few (4).** Most hill homes already stood 6 m or more apart; the look asks 9 m. *Recommended:*
+   keep 9 m and judge on the stills; the other choice is a hill house every other plot (about 15 gardens), its
+   households two to a home.
+3. **The dressing's pieces.** Fish racks, net racks and boats drawn up on the quay; sheds, woodpiles and handcarts in the
+   works; water butts and washing lines in the poor quarter. *Recommended:* draw them in chalk's round (the city-kind
+   skill, one kind at a time); smoke over the works is the smoky works' own (tannery, tar shed, smithy), not dressing.
+
 ## Decisions made
 
 - **Tonos is the working chalk city**, as Mawas was bone's. The game's world stays as it is (question 1).

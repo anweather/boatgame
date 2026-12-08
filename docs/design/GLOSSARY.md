@@ -782,6 +782,13 @@ and the sailing word follows once in brackets.
   gates' yards); its **landmarks**, what stands out and orients (the great building first). Each city's `plan.md` names
   its five; a city missing one is not done.
 
+**Quarter's look**, its **gap** and its **dressing**
+: What sets a city's quarter apart at eye height (C125, from C121's eye-height read), held in its plan rules as data
+  (`CityQuarterLook`): its houses' **floors**, how far **apart** its homes stand and the **gap** use that fills the room
+  between (Tonos's hill: an apple garth), its lanes' width, and its **dressing**, the things that stand along its streets
+  by its own work (the quay's fish racks, net racks and boats drawn up; the works' sheds, woodpiles and handcarts; the
+  poor quarter's water butts and washing lines). Not the quarter's **edge** (C126).
+
 **Fishing line**, its **float** and a **twitch**
 : A line trailed from the stern, held or made fast, with a float on it in the wake (not the canoe's float).
   Where fish are under it the float **twitches** and bobs (more where birds are fishing): a chance moment
@@ -1008,6 +1015,14 @@ and the sailing word follows once in brackets.
 : A city's ways by their part (C30): the major roads (12 m, 1 in 12) join the quay, the market and the great building in a
   shape held in the head; the minor streets (8 m, 1 in 8) serve the plots; the lanes (4 m, 1 in 5) are the alleys, stairs
   and footpaths. Laid in that order.
+
+**Street order**: **main street**, **street**, **lane** (a city's)
+: How a player reads a city's ways at eye height (C123, the user's town design by the five): its one **main street**, the
+  walk from the quay through the harbour square to the market and on to the great building (`CityStreet.main`), wider
+  than any other street, flint set in chalk and fronted by shops and works in the chalk city; its **streets** (the other
+  major roads and the minor streets, by their rank's width, packed chalk); its **lanes** (a chalk track). Each order's
+  width, floor and what fronts it is the plan rules' data (`CityStreetOrder`); a kind with none keeps its **road ranks**
+  alone. Not the island's **way** kind of the same name.
 
 **The islands' plan** (the `landplan` module)
 : Where the islands, their paths, rocks, trees and plants are, as plain sums of the seed (`IslandPlan`, `HillPath`,

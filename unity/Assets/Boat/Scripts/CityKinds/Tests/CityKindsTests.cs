@@ -358,6 +358,20 @@ public class CityKindsTests
         Assert.IsTrue(KitBuildings.DrawsPlain(null, "well-head"), "with no kit, the plain shapes as before");
     }
 
+    [Test]
+    public void ChalksQuartersDressingIsItsOwnPiecesNoneTheChecker()
+    {
+        var chalk = KitBuildings.Face("chalk");
+        var kinds = CityPlanRules.Of(CityLayout.StreetAndPlots).quarters.SelectMany(q => q.dressing).Distinct().ToList();
+        Assert.GreaterOrEqual(kinds.Count, 8, "the quarters' dressing this test walks");
+        foreach (var kind in kinds)
+        {
+            var piece = chalk.StreetPiece(kind);
+            Assert.IsNotNull(piece, $"chalk's {kind} is a piece of its own");
+            NoneMissing(KitBuildings.Furniture("chalk", piece), piece, $"chalk's {kind}");
+        }
+    }
+
     static void NoneMissing(KitRecipe r, string type, string what)
     {
         Assert.IsNotNull(r, what);

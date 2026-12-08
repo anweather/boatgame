@@ -190,12 +190,14 @@
     <GameModuleFile Include="$(Game)IslandMaker/CityJoins.cs"                            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityKeep.cs"                             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityLayouts.cs"                          Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/CityMainStreet.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityMajors.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityNetwork.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityOpen.cs"                             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityPlaces.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityPlan.cs"                             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityPlanRules.cs"                        Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/CityQuarterLooks.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityRegions.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityRows.cs"                             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityShore.cs"                            Module="islandmaker" />

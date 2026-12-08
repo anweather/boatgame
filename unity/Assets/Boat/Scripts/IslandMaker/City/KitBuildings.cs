@@ -205,6 +205,14 @@ public static class KitBuildings
         "trough" => new Vector3(1.6f, 0.6f, 0.6f),
         "inn fire" => new Vector3(1f, 0.3f, 1f),
         CitySquares.Stone => new Vector3(1.4f, 3.6f, 0.9f),
+        "fish rack" => new Vector3(3f, 1.8f, 1f),
+        "net rack" => new Vector3(2.5f, 2f, 0.5f),
+        "boat drawn up" => new Vector3(1.4f, 0.8f, 4.5f),
+        "shed" => new Vector3(3f, 2.4f, 2.5f),
+        "handcart" => new Vector3(1.2f, 0.9f, 2.2f),
+        "woodpile" => new Vector3(2f, 1.2f, 0.8f),
+        "water butt" => new Vector3(0.8f, 1f, 0.8f),
+        "washing line" => new Vector3(4f, 1.9f, 0.2f),
         _ => Vector3.one,
     };
 
