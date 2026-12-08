@@ -1,4 +1,4 @@
-// A great city's plan rules, the plan's own data by its shape (C104; the study docs/design/studies/city-kind/, round 3): for each CityLayout, its streets' half widths by rank (8, 6 and 3 m for every shape, C94), its places (a well made a shrine, a yard inside each gate, a fire by the inn's door), its wall (a WallStyle, or none), the terrace it cuts its ground in, the roles it lays from its city's kit, and (C112, chalk's) its lanes' half width, the squares it opens where squareArms or more arms of streets of squareRank or above meet (squareArm metres of radius an arm, CitySquares), and the floors of a house whose plot holds it whole (tallFloors); and (C114, chalk's) a tall house only on a plot at least tallDepth deep and, with tallMiddleOnly, of middle standing (the high quarter's and the poor's stay low), the homes on a square's edge made the kit's workshops (edgeTrades) with the homes lost made up by up to mostHouseholds households a home, every home's front within buildingLine of a street's or a square's edge and its floor within doorStep of the street at its door, and a square no wider than keeps its ground within squareRise and levelled at one height, stepped squareStep a step where its ground stands farther off; and (C118, chalk's) its town core, the ground within rowCore of the market's edge, laid in blocks before its houses (TownCore: lanes blockEvery apart, cross lanes at the blocks' ends blockLong apart, rows wall to wall along both sides), whose lanes CityRows measures as corridors; a town laid after a city takes its widths and terrace but none of its places or wall (ForTown), as before; a kit's Must and the plan's lays are held to each other by CityKindsTests. Held by its own catalog, which the island cache keeps by place (KeptGraph.Catalogs), so a plan's rules are never copied. C123 (chalk's): its street order (mainStreet, street, lane: CityStreetOrder, each with its width, its floor and what fronts it), the main street wider than any other (MainHalf).
+// A great city's plan rules, the plan's own data by its shape (C104; the study docs/design/studies/city-kind/, round 3): for each CityLayout, its streets' half widths by rank (8, 6 and 3 m for every shape, C94), its places (a well made a shrine, a yard inside each gate, a fire by the inn's door), its wall (a WallStyle, or none), the terrace it cuts its ground in, the roles it lays from its city's kit, and (C112, chalk's) its lanes' half width, the squares it opens where squareArms or more arms of streets of squareRank or above meet (squareArm metres of radius an arm, CitySquares), and the floors of a house whose plot holds it whole (tallFloors); and (C114, chalk's) a tall house only on a plot at least tallDepth deep and, with tallMiddleOnly, of middle standing (the high quarter's and the poor's stay low), the homes on a square's edge made the kit's workshops (edgeTrades) with the homes lost made up by up to mostHouseholds households a home, every home's front within buildingLine of a street's or a square's edge and its floor within doorStep of the street at its door, and a square no wider than keeps its ground within squareRise and levelled at one height, stepped squareStep a step where its ground stands farther off; and (C118, chalk's) its town core, the ground within rowCore of the market's edge, laid in blocks before its houses (TownCore: lanes blockEvery apart, cross lanes at the blocks' ends blockLong apart, rows wall to wall along both sides), whose lanes CityRows measures as corridors; a town laid after a city takes its widths and terrace but none of its places or wall (ForTown), as before; a kit's Must and the plan's lays are held to each other by CityKindsTests. Held by its own catalog, which the island cache keeps by place (KeptGraph.Catalogs), so a plan's rules are never copied. C123 (chalk's): its street order (mainStreet, street, lane: CityStreetOrder, each with its width, its floor and what fronts it), the main street wider than any other (MainHalf). C125 (chalk's): each quarter's look (CityQuarterLook: its houses' floors, how far apart its homes stand and what fills the gap, its lanes' half width, and the things that dress its streets), so a player dropped anywhere knows the quarter.
 public enum StreetFloor
 {
     ByRank,
@@ -31,6 +31,30 @@ public sealed class CityStreetOrder
     }
 }
 
+public sealed class CityQuarterLook
+{
+    public readonly string kind, gap;
+    public readonly int floors;
+    public readonly float apart, laneHalf, dressEvery, dressWithin;
+    public readonly string[] dressing;
+    public readonly CityZone? dressBy;
+
+    public CityQuarterLook(string kind, int floors = 0, float apart = 0f, string gap = null, float laneHalf = 0f, float dressEvery = 0f, CityZone? dressBy = null, float dressWithin = 0f, params string[] dressing)
+    {
+        this.dressBy = dressBy;
+        this.dressWithin = dressWithin;
+        this.kind = kind;
+        this.floors = floors;
+        this.apart = apart;
+        this.gap = gap;
+        this.laneHalf = laneHalf;
+        this.dressEvery = dressEvery;
+        this.dressing = dressing;
+    }
+
+    public bool Dressed => dressEvery > 0f && dressing.Length > 0;
+}
+
 public sealed class CityPlanRules
 {
     public readonly CityLayout layout;
@@ -41,8 +65,9 @@ public sealed class CityPlanRules
     public readonly WallStyle wall;
     public readonly BuildingRole[] lays;
     public readonly CityStreetOrder mainStreet, street, lane;
+    public readonly CityQuarterLook[] quarters;
 
-    public CityPlanRules(CityLayout layout, float terrace = 0f, bool wellShrine = false, bool gateYards = false, bool innFire = false, WallStyle wall = null, float laneHalf = 1.5f, int squareArms = 0, RoadRank squareRank = RoadRank.Minor, float squareArm = 0f, int tallFloors = 0, float tallDepth = 0f, bool tallMiddleOnly = false, bool edgeTrades = false, int mostHouseholds = 1, float buildingLine = 0f, float doorStep = 0f, float squareRise = 0f, float squareStep = 0f, float rowCore = 0f, float blockEvery = 0f, float blockLong = 0f, CityStreetOrder[] order = null)
+    public CityPlanRules(CityLayout layout, float terrace = 0f, bool wellShrine = false, bool gateYards = false, bool innFire = false, WallStyle wall = null, float laneHalf = 1.5f, int squareArms = 0, RoadRank squareRank = RoadRank.Minor, float squareArm = 0f, int tallFloors = 0, float tallDepth = 0f, bool tallMiddleOnly = false, bool edgeTrades = false, int mostHouseholds = 1, float buildingLine = 0f, float doorStep = 0f, float squareRise = 0f, float squareStep = 0f, float rowCore = 0f, float blockEvery = 0f, float blockLong = 0f, CityStreetOrder[] order = null, CityQuarterLook[] quarters = null)
     {
         this.layout = layout;
         majorHalf = 4f;
@@ -74,6 +99,7 @@ public sealed class CityPlanRules
             street = order[1];
             lane = order[2];
         }
+        this.quarters = quarters ?? System.Array.Empty<CityQuarterLook>();
         lays = new[] { BuildingRole.House, BuildingRole.PoorHouse, BuildingRole.Great, BuildingRole.Shipyard, BuildingRole.Works, BuildingRole.Shop, BuildingRole.Store, BuildingRole.Sacred };
     }
 
@@ -81,7 +107,7 @@ public sealed class CityPlanRules
 
     public static readonly CityPlanRules[] All =
     {
-        new CityPlanRules(CityLayout.StreetAndPlots, terrace: 10f, innFire: true, wall: CityWalls.Chalk, laneHalf: Chalk.LaneHalf, squareArms: Chalk.SquareArms, squareRank: RoadRank.Minor, squareArm: Chalk.SquareArm, tallFloors: Chalk.TallFloors, tallDepth: Chalk.TallDepth, tallMiddleOnly: true, edgeTrades: true, mostHouseholds: Chalk.MostHouseholds, buildingLine: Chalk.BuildingLine, doorStep: Chalk.DoorStep, squareRise: Chalk.SquareRise, squareStep: Chalk.SquareStep, rowCore: Chalk.RowCore, blockEvery: Chalk.BlockEvery, blockLong: Chalk.BlockLong, order: Chalk.Order),
+        new CityPlanRules(CityLayout.StreetAndPlots, terrace: 10f, innFire: true, wall: CityWalls.Chalk, laneHalf: Chalk.LaneHalf, squareArms: Chalk.SquareArms, squareRank: RoadRank.Minor, squareArm: Chalk.SquareArm, tallFloors: Chalk.TallFloors, tallDepth: Chalk.TallDepth, tallMiddleOnly: true, edgeTrades: true, mostHouseholds: Chalk.MostHouseholds, buildingLine: Chalk.BuildingLine, doorStep: Chalk.DoorStep, squareRise: Chalk.SquareRise, squareStep: Chalk.SquareStep, rowCore: Chalk.RowCore, blockEvery: Chalk.BlockEvery, blockLong: Chalk.BlockLong, order: Chalk.Order, quarters: Chalk.Quarters),
         new CityPlanRules(CityLayout.ContourTerraces, terrace: 4.5f),
         new CityPlanRules(CityLayout.DikesAndPans),
         new CityPlanRules(CityLayout.SpineAndRibs, terrace: 3f, wellShrine: true, gateYards: true, wall: CityWalls.Bone),
@@ -108,6 +134,21 @@ public sealed class CityPlanRules
 
     public bool Blocks => blockEvery > 0f && rowCore > 0f;
 
+    public bool Quartered => quarters.Length > 0;
+
+    public CityQuarterLook LookOf(string kind)
+    {
+        foreach (var q in quarters)
+            if (q.kind == kind) return q;
+        return null;
+    }
+
+    public float LaneHalfIn(string kind)
+    {
+        var look = LookOf(kind);
+        return look != null && look.laneHalf > 0f ? look.laneHalf : laneHalf;
+    }
+
     static class Chalk
     {
         public const float LaneHalf = 1.2f, SquareArm = 3f, TallDepth = 16f, BuildingLine = 2f, DoorStep = 0.5f, SquareRise = 2f, SquareStep = 0.5f, RowCore = 80f, BlockEvery = 35f, BlockLong = 110f;
@@ -119,6 +160,17 @@ public sealed class CityPlanRules
             new("main street", MainHalf, StreetFloor.Set, "flint set in chalk", StreetFronts.Shops),
             new("street", 0f, StreetFloor.Packed, "packed chalk", StreetFronts.Homes),
             new("lane", LaneHalf, StreetFloor.Track, "chalk track", StreetFronts.Homes),
+        };
+
+        public const int PoorFloors = 2, HillFloors = 3;
+        public const float PoorLaneHalf = 1f, PoorApart = 1f, HillApart = 9f, QuayDressEvery = 12f, WorksDressEvery = 18f, PoorDressEvery = 30f, WorkWithin = 30f, WaterWithin = 40f;
+
+        public static readonly CityQuarterLook[] Quarters =
+        {
+            new("poor", floors: PoorFloors, apart: PoorApart, laneHalf: PoorLaneHalf, dressEvery: PoorDressEvery, dressing: new[] { "water butt", "washing line" }),
+            new("high", floors: HillFloors, apart: HillApart, gap: "an apple garth"),
+            new("works", dressEvery: WorksDressEvery, dressBy: CityZone.Craft, dressWithin: WorkWithin, dressing: new[] { "shed", "woodpile", "shed", "handcart" }),
+            new("harbour", dressEvery: QuayDressEvery, dressBy: CityZone.Waterfront, dressWithin: WaterWithin, dressing: new[] { "fish rack", "net rack", "boat drawn up" }),
         };
     }
 }

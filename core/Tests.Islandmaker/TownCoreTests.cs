@@ -63,6 +63,6 @@ public class TownCoreTests
         TestContext.Out?.WriteLine($"{lanes.Count} lanes on the market's terrace: {over} fronted over 80%, {closed} with no gap wider than a lane's mouth; in all {fronted / measured * 100f:0}% of {measured:0} m; {plan.plots.Count(CityPlans.Home)} homes");
         Assert.GreaterOrEqual(lanes.Count, 6);
         Assert.Greater(fronted / measured, 0.8f, "the market's terrace's lanes are fronted over 80%, beside the market's stalls and the small squares left out");
-        Assert.AreEqual(plan.housesWanted, plan.plots.Count(CityPlans.Home), "the gaps' houses are as many homes left open on the outskirts");
+        Assert.AreEqual(plan.housesWanted, plan.plots.Count(CityPlans.Home) + plan.gardens, "the gaps' houses are as many homes left open on the outskirts, and the hill's gardens (C125) as many homes more");
     }
 }

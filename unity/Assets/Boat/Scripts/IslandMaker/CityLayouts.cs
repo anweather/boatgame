@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// How each theme lays its great city (C30): roads in three ranks laid in order (the major roads first, a simple shape held in the head and different in each theme, wide and gentle and joining the quay, the market and the great building; then the minor streets that serve the plots; then the lanes, alleys, stairs and footpaths), then the plots by zone (what needs the water on the water, what stinks or smokes downwind of where people live or by the theme's own twist, stores between the quay and the market, each trade where it needs to be (the miller on the summit, and a second mill on the highest free ground within the town's radius across its middle from the first, MillFromGreat or more from the great building, C129: a landmark for the town's far side), the great building on the best ground in sight of the sea, sacred ground set apart, the inn by the quay, the houses along the streets, the rich high, dry and upwind and the poor low, wet and downwind), then the furniture and the signs. Before the spare house plots are left open (C67), a house whose ground a street laid after it has banked into a cliff is taken out and the houses filled in again as before. Since C84, once the streets are named, they are made to meet as one surface (CityJoins) and the quay landings are chosen again on them; a major road demoted to a minor street takes its width. C123: for a theme with a street order, the main street from the landing to the market and on to the great building is laid at its order's width, the walker's way from the quay to the great building marked the main street before the wall and widened where no plot stands (MainMarked), its gaps filled with workshops and its homes traded for workshops (MainFilled, MainShops), and each street given its order's floor last (CityMainStreet.Floors).
+// How each theme lays its great city (C30): roads in three ranks laid in order (the major roads first, a simple shape held in the head and different in each theme, wide and gentle and joining the quay, the market and the great building; then the minor streets that serve the plots; then the lanes, alleys, stairs and footpaths), then the plots by zone (what needs the water on the water, what stinks or smokes downwind of where people live or by the theme's own twist, stores between the quay and the market, each trade where it needs to be (the miller on the summit, and a second mill on the highest free ground within the town's radius across its middle from the first, MillFromGreat or more from the great building, C129: a landmark for the town's far side), the great building on the best ground in sight of the sea, sacred ground set apart, the inn by the quay, the houses along the streets, the rich high, dry and upwind and the poor low, wet and downwind), then the furniture and the signs. Before the spare house plots are left open (C67), a house whose ground a street laid after it has banked into a cliff is taken out and the houses filled in again as before. Since C84, once the streets are named, they are made to meet as one surface (CityJoins) and the quay landings are chosen again on them; a major road demoted to a minor street takes its width. C123: for a theme with a street order, the main street from the landing to the market and on to the great building is laid at its order's width, the walker's way from the quay to the great building marked the main street before the wall and widened where no plot stands (MainMarked), its gaps filled with workshops and its homes traded for workshops (MainFilled, MainShops), and each street given its order's floor last (CityMainStreet.Floors). C125: each quarter laid to its plan rules' look last (CityQuarterLooks: its lanes' width before the street beds, its homes apart and its streets dressed once the households are sized).
 public enum RoadRank
 {
     Major,
@@ -219,6 +219,8 @@ public static class CityLayouts
         }
         RowsFilled(w);
         MainFilled(w);
+        CityQuarterLooks.Pack(w);
+        CityQuarterLooks.Lanes(w);
         StreetBeds.Lay(shape, plan);
         OnTheBeds(w);
         StairsOnTheGroundAsLaid(w);
@@ -237,6 +239,8 @@ public static class CityLayouts
         if (System.Environment.GetEnvironmentVariable("DBG") != null) foreach (var st in plan.streets) if (st.rank == RoadRank.Major) System.Console.WriteLine($"DBG final {st.name} {End(st, true) - plan.market} -> {End(st, false) - plan.market}");
         CityMainStreet.Floors(plan);
         HouseholdsSized(w);
+        CityQuarterLooks.Gardens(w);
+        CityQuarterLooks.Dress(w);
         plan.people = CityPlans.Households(plan, seed);
         return plan;
     }
