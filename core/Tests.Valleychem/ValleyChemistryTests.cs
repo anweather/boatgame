@@ -387,8 +387,18 @@ public class ValleyChemistryTests
     {
         Assert.That(ValleyChemistry.WindShares(Vector2.zero), Is.EqualTo((0, 0, -1, -1)), "still");
         Assert.That(ValleyChemistry.WindShares(new Vector2(4f, 0f)), Is.EqualTo((500, 0, ValleyChemistry.East, ValleyChemistry.North)), "a light wind east, half the ticks");
-        Assert.That(ValleyChemistry.WindShares(new Vector2(0f, -16f)), Is.EqualTo((0, 1000, ValleyChemistry.East, ValleyChemistry.South)), "a strong wind south, every tick");
-        Assert.That(ValleyChemistry.WindShares(new Vector2(-3f, 3f)), Is.EqualTo((265, 265, ValleyChemistry.West, ValleyChemistry.North)), "north-west, shared");
+        Assert.That(ValleyChemistry.WindShares(new Vector2(0f, -16f)), Is.EqualTo((0, 650, ValleyChemistry.East, ValleyChemistry.South)), "a strong wind south, most ticks");
+        Assert.That(ValleyChemistry.WindShares(new Vector2(-3f, 3f)), Is.EqualTo((256, 255, ValleyChemistry.West, ValleyChemistry.North)), "north-west, shared");
+        Assert.That(ValleyChemistry.WindShares(new Vector2(3f, -2f)).across + ValleyChemistry.WindShares(new Vector2(3f, -2f)).along, Is.EqualTo(451), "a light wind as I33 blew it");
+        int last = 0;
+        for (float speed = 0.5f; speed <= 40f; speed += 0.5f)
+        {
+            int share = ValleyChemistry.WindyShare(speed);
+            Assert.That(share, Is.GreaterThanOrEqualTo(last), $"rising at {speed} m/s");
+            Assert.That(share, Is.LessThan(ValleyChemistry.Thousand), $"never every tick, at {speed} m/s");
+            last = share;
+        }
+        Assert.That(new[] { 4f, 8f, 12f, 16f }.Select(ValleyChemistry.WindyShare), Is.EqualTo(new[] { 500, 600, 633, 650 }), "half the ticks in a light wind, rising to 70% in a gale");
     }
 
     public const int FireMinute = 360, FireSeen = 100;
@@ -467,6 +477,35 @@ public class ValleyChemistryTests
     }
 
     public const double RaggedCells = 2;
+
+    public const double RaggedInEveryWind = 3;
+
+    public static readonly Vector2[] EveryWind = { new Vector2(4f, 0f), new Vector2(8f, 0f), new Vector2(12f, 0f), new Vector2(16f, 0f), new Vector2(8.485f, 8.485f) };
+
+    [Test]
+    public void AMeadowFireStaysRaggedInEveryWind()
+    {
+        int lightEast = 0;
+        foreach (var wind in EveryWind)
+        {
+            var burnt = BurntInAMinute(wind, out string hash);
+            var r = Reaches(burnt);
+            var ragged = Enumerable.Range(0, 4).Select(side => Ragged(burnt, side)).ToArray();
+            TestContext.Out?.WriteLine($"VALLEY CHEMISTRY a minute of fire on the broad meadow, wind {wind.x:0.0},{wind.y:0.0} ({wind.magnitude:0.0} m/s), shares {ValleyChemistry.WindShares(wind)}: reaches north {r.north}, east {r.east}, south {r.south}, west {r.west}; out of line {string.Join(", ", ragged.Select(x => x.ToString("0.0")))} (north, east, south, west); hash {hash}");
+            Assert.That(r.east, Is.GreaterThan(r.west), "longer downwind");
+            if (wind.y > 0)
+            {
+                Assert.That(Math.Min(ragged[0], ragged[1]), Is.GreaterThan(RaggedCells), "a diagonal wind's two downwind sides ragged");
+                Assert.That(r.north, Is.GreaterThan(r.south), "longer downwind, north too");
+            }
+            else
+            {
+                Assert.That(ragged[1], Is.GreaterThanOrEqualTo(RaggedInEveryWind), $"the downwind front ragged at {wind.magnitude:0} m/s");
+                if (lightEast == 0) lightEast = r.east;
+                Assert.That(r.east, Is.GreaterThanOrEqualTo(lightEast), "a stronger wind drives it as far as a light one at least");
+            }
+        }
+    }
 
     public static readonly Vector2 EdgeEye = new Vector2(-254f, -592f), EdgeFire = new Vector2(-640f, -592f);
     public const int PastTheEdgeTicks = 2880, KeepEdgeCell = 256;
