@@ -213,6 +213,9 @@ public static class KitBuildings
         "woodpile" => new Vector3(2f, 1.2f, 0.8f),
         "water butt" => new Vector3(0.8f, 1f, 0.8f),
         "washing line" => new Vector3(4f, 1.9f, 0.2f),
+        "flint yard wall" => new Vector3(2f, 1.6f, 0.5f),
+        "quickset hedge" => new Vector3(2f, 1.5f, 0.9f),
+        "chalk step" => new Vector3(2f, 0.4f, 0.6f),
         _ => Vector3.one,
     };
 

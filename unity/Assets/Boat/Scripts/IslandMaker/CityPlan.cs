@@ -148,6 +148,7 @@ public sealed class CityPlan
     public readonly List<CityArea> areas = new();
     public readonly List<CityQuarter> quarters = new();
     public readonly List<CityThing> furniture = new();
+    public readonly List<CityQuarterEdge> quarterEdges = new();
     public readonly List<CitySign> signs = new();
     public readonly List<CityStair> stairs = new(), cutBack = new(), bankStairs = new();
     public readonly List<List<Vector2>> terraceLanes = new();
@@ -162,8 +163,8 @@ public sealed class CityPlan
     public readonly List<string> gave = new(), absent = new();
     public readonly List<CityEdge> waterfront = new();
     public readonly List<List<Vector2>> movedLines = new();
-    public int lanesNarrowed, packed, gardens, dressed, squares, squaresCut, spurs, unforked, nearestSpurs, offTheWall, suburbs, offTheStreets, knits, rungs, lateRungs, raisedDoors, doorQuays, setDown, offTheBeds, offTheLine, doorsSetDown, doorsRaised, levelled;
-    public float dropped, reach = float.NegativeInfinity, moved;
+    public int lanesNarrowed, packed, gardens, dressed, edged, squares, squaresCut, spurs, unforked, nearestSpurs, offTheWall, suburbs, offTheStreets, knits, rungs, lateRungs, raisedDoors, doorQuays, setDown, offTheBeds, offTheLine, doorsSetDown, doorsRaised, levelled;
+    public float dropped, reach = float.NegativeInfinity, moved, edgeBank;
 
     public CityPlanRules Rules => theme.Rules;
 
