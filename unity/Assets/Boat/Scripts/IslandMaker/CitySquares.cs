@@ -143,7 +143,7 @@ public static class CitySquares
 
     static bool Fits(BuildingType type, CityPlot p) => type.width <= p.width + 0.01f && type.depth <= p.depth + 0.01f;
 
-    static void Swap(CityWork w, CityPlot a, CityPlot b)
+    public static void Swap(CityWork w, CityPlot a, CityPlot b)
     {
         w.Unplace(a);
         w.Unplace(b);

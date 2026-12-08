@@ -1,10 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A city's town core and how well its lanes read as corridors (C118, the user after C114's stills: "the lanes still don't read as corridors"; in the core houses join wall to wall along the lane): for a city whose plan rules name a core (CityPlanRules.rowCore), its core is the ground within rowCore of the market's edge, which TownCore lays in blocks and its core streets the minor streets and lanes of the city's own with a point there; Fronted measures a street's two sides within the core as play draws them, every metre: the share of its length a building stands at the building line of (a metre where another street, the market or a square meets it left out) and its widest gap, against a lane's mouth (Mouth: the lane's width and the building line either side), and every gap (Gap); TerraceLanes are the lanes of the plan lying along the lines TownCore laid on the market's terrace (within OnALine of them at more than half their points: a laid lane is cut into pieces later), the ones the share wanted is judged on.
+// A city's town core and how well its lanes read as corridors (C118, the user after C114's stills: "the lanes still don't read as corridors"; in the core houses join wall to wall along the lane): for a city whose plan rules name a core (CityPlanRules.rowCore), its core is the ground within rowCore of the market's edge, which TownCore lays in blocks and its core streets the minor streets and lanes of the city's own with a point there; Fronted measures a street's two sides within the core as play draws them, every metre: the share of its length a building stands at the building line of (a metre where another street, the market or a square meets it left out) and its widest gap, against a lane's mouth (Mouth: the lane's width and the building line either side), and every gap (Gap); TerraceLanes are the lanes of the plan lying along the lines TownCore laid on the market's terrace (within OnALine of them at more than half their points: a laid lane is cut into pieces later), the ones the share wanted is judged on. C135: a lane's metres beside the market's stalls and troughs or a small square (Unhoused: within BesideMost of its edge, where no house stands by design) are left out of the measure, and each gap's ends and side are given (spans) for the rows to fill.
 public static class CityRows
 {
-    public const float Every = 1f, Clear = 0.5f, OnALine = 1.5f;
+    public const float Every = 1f, Clear = 0.5f, OnALine = 1.5f, BesideMost = 12f, MarketReach = 20f, ThingRoom = 3f;
+    public const string Stall = "stall", Trough = "trough";
 
     public readonly struct Frontage
     {
@@ -87,9 +88,12 @@ public static class CityRows
 
     public static Frontage Fronted(CityPlan plan, CityStreet s, float reach) => Fronted(plan, s, reach, null);
 
-    public static Frontage Fronted(CityPlan plan, CityStreet s, float reach, List<(Vector2 from, float length)> gaps)
+    public static Frontage Fronted(CityPlan plan, CityStreet s, float reach, List<(Vector2 from, float length)> gaps) => Fronted(plan, s, reach, gaps, null);
+
+    public static Frontage Fronted(CityPlan plan, CityStreet s, float reach, List<(Vector2 from, float length)> gaps, List<(Vector2 from, Vector2 to, Vector2 normal)> spans)
     {
-        float line = Mathf.Max(plan.Rules.buildingLine, CityPlans.StreetClear + CityPlans.PlotGap) + Clear, half = s.way.halfWidth;
+        float line = Line(plan), half = s.way.halfWidth;
+        var unhoused = Unhoused(plan);
         var near = new List<CityPlot>();
         var mid = Middle(s);
         float around = s.Length * 0.5f + 40f;
@@ -101,6 +105,8 @@ public static class CityRows
         {
             float run = 0f;
             var runFrom = mid;
+            var runTo = mid;
+            var runNormal = Vector2.zero;
             var pts = s.way.points;
             float carry = 0f;
             for (int k = 1; k < pts.Count; k++)
@@ -115,8 +121,9 @@ public static class CityRows
                 {
                     var c = a + along * t;
                     var edge = c + normal * half;
-                    if (!Core(plan, c, reach) || Met(plan, s, edge + normal * Clear, line))
+                    if (!Core(plan, c, reach) || Met(plan, s, edge + normal * Clear, line) || Beside(unhoused, edge, normal))
                     {
+                        Span(run, runFrom, runTo, runNormal, spans);
                         Gap(ref run, ref widest, ref widestAt, runFrom, gaps);
                         continue;
                     }
@@ -124,19 +131,50 @@ public static class CityRows
                     if (Building(near, edge, normal, line))
                     {
                         fronted += Every;
+                        Span(run, runFrom, runTo, runNormal, spans);
                         Gap(ref run, ref widest, ref widestAt, runFrom, gaps);
                     }
                     else
                     {
                         if (run == 0f) runFrom = edge;
+                        runTo = edge;
+                        runNormal = normal;
                         run += Every;
                     }
                 }
                 carry = Mathf.Repeat(carry - len, Every);
             }
+            Span(run, runFrom, runTo, runNormal, spans);
             Gap(ref run, ref widest, ref widestAt, runFrom, gaps);
         }
         return new Frontage(measured, fronted, widest, widestAt);
+    }
+
+    static void Span(float run, Vector2 from, Vector2 to, Vector2 normal, List<(Vector2 from, Vector2 to, Vector2 normal)> spans)
+    {
+        if (run > 0f) spans?.Add((from, to, normal));
+    }
+
+    public static List<(Vector2 at, float radius)> Unhoused(CityPlan plan)
+    {
+        var unhoused = new List<(Vector2, float)>();
+        if (!plan.Rules.Blocks) return unhoused;
+        foreach (var t in plan.furniture)
+            if ((t.kind == Stall || t.kind == Trough) && (t.at - plan.market).magnitude <= plan.marketRadius + MarketReach) unhoused.Add((t.at, ThingRoom));
+        foreach (var a in plan.areas)
+            if (CityJoins.IsJoint(a) && a.radius > 0f) unhoused.Add((a.at, a.radius));
+        return unhoused;
+    }
+
+    static bool Beside(List<(Vector2 at, float radius)> unhoused, Vector2 edge, Vector2 normal)
+    {
+        foreach (var (at, radius) in unhoused)
+        {
+            float ahead = Vector2.Dot(at - edge, normal);
+            if (ahead < 0f || ahead > BesideMost + radius) continue;
+            if (Mathf.Abs(Vector2.Dot(at - edge, new Vector2(normal.y, -normal.x))) <= radius) return true;
+        }
+        return false;
     }
 
     static void Gap(ref float run, ref float widest, ref Vector2 widestAt, Vector2 runFrom, List<(Vector2 from, float length)> gaps)
@@ -146,7 +184,9 @@ public static class CityRows
         run = 0f;
     }
 
-    static bool Met(CityPlan plan, CityStreet s, Vector2 p, float line)
+    public static float Line(CityPlan plan) => Mathf.Max(plan.Rules.buildingLine, CityPlans.StreetClear + CityPlans.PlotGap) + Clear;
+
+    public static bool Met(CityPlan plan, CityStreet s, Vector2 p, float line)
     {
         if ((p - plan.market).magnitude <= plan.marketRadius + line) return true;
         foreach (var a in plan.areas)
@@ -159,15 +199,17 @@ public static class CityRows
         return false;
     }
 
-    static bool Building(List<CityPlot> near, Vector2 edge, Vector2 normal, float line)
+    static bool Building(List<CityPlot> near, Vector2 edge, Vector2 normal, float line) => FrontedBy(near, edge, normal, line) != null;
+
+    public static CityPlot FrontedBy(List<CityPlot> near, Vector2 edge, Vector2 normal, float line)
     {
         for (float k = 0f; k <= line + 1e-3f; k += Clear)
         {
             var q = edge + normal * k;
             foreach (var p in near)
-                if (Within(p, q)) return true;
+                if (Within(p, q)) return p;
         }
-        return false;
+        return null;
     }
 
     public static bool Within(CityPlot p, Vector2 q)

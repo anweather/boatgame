@@ -148,6 +148,8 @@ public static class BenchViews
         new() { name = "island-ashore", clock = 2400, hour = 15.5f, at = new Vector3(0f, 6f, 300f), yaw = 200f, pitch = -6f, weather = Fair },
         new() { name = "hurricane",     clock = 660,  hour = 15.5f, at = new Vector3(0f, 6f, 0f), yaw = 321f, pitch = 4f, weather = ViewWeather.Under(6f, GreyVeil).WithStorm(28f, 321f, 0.75f) },
         new() { name = "looking-down",  clock = 2400, hour = 15.5f, at = new Vector3(0f, 4f, 0f), yaw = 150f, pitch = -35f, weather = ViewWeather.Fair(3f, FairCloud) },
+        new() { name = "sea-from-250",  clock = 2400, hour = 15.5f, at = new Vector3(0f, 250f, 0f), yaw = 150f, pitch = -5f, weather = Fair },
+        new() { name = "sea-from-500",  clock = 2400, hour = 15.5f, at = new Vector3(0f, 500f, 0f), yaw = 150f, pitch = -30f, weather = Fair },
         new() { name = "wreck-beach",   clock = 60,   hour = 10f,   place = "wreck-beach",   weather = TheFirstMorning },
         new() { name = "village-night", clock = 2400, hour = 21f,   place = "village-night", weather = Fair },
         new() { name = "dock-night",    clock = 2400, hour = 21f,   place = "dock-night",    weather = Fair },

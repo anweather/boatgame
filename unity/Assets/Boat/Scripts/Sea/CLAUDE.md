@@ -20,10 +20,10 @@ sound (`Scripts/Sound/`, laid by `SeaSoundPart`).
   `SeaInScene.Handed` is never missing (made with its type, no state of its own): with no sea in the scene it answers
   calm water at level 0, and what only a drawn sea answers (`SampleMany`, the breaking crests, `CrestVelocity`) throws, naming it.
 - **May reference:** `Boat.World`, `Boat.LandPlan`, `Boat.Air`, `Boat.Far`, `Boat.Sky`; Burst, Collections, Mathematics.
-- **Shaders:** `Shaders/`: `Sea.shader` with `SeaNear.hlsl` (the only sea code that reads the screen) and `SeaFar.hlsl`, `SeaWaves.hlsl`
+- **Shaders:** `Shaders/`: `Sea.shader` with `SeaNear.hlsl` (the only sea code that reads the screen) and `SeaFar.hlsl` (with, F23, the far sea's waves as a pattern from height, `FarWaves`, its plan `FarWaves.cs` in the core, `FarWavesTests`), `SeaWaves.hlsl`
   (the land's `WetSand` and the Editor's `SurfCheck.compute` include it), `SeaRingWaves.hlsl`, `SeaGust.hlsl` (the look's sway
   includes it), `FoamStreaks.hlsl`, `Underwater.hlsl` (the land and the reef include it), `Spray`, `Wake`, `Underwater`, `WindLine`,
-  and the computes `SeaFoam`, `SmallWaves`, `WetSand`. **Tests:** `core/Tests.Sea/` (10 files), and
+  and the computes `SeaFoam`, `SmallWaves`, `WetSand`. **Tests:** `core/Tests.Sea/` (11 files), and
   its Unity tests in `Tests/`, its own test assembly `Boat.Sea.Tests` (R26): `StormSwellTests`, `SwellBendTests`, `CalmWaterTests`, `WetSandBindingTests`.
 - **Scene part:** `Editor/SeaPart.cs` (the sea and what works on it) and `Editor/UnderSeaPart.cs`, in `Boat.Parts` by
   `Editor/Boat.Parts.asmref`; the parts load the computes by path (`Assets/Boat/Scripts/Sea/Shaders/...`).

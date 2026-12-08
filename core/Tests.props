@@ -122,6 +122,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/BreakingCrestsTests.cs" Project="sea" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/SeaLookTests.cs" Project="sea" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/SeaRingsTests.cs" Project="sea" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/FarWavesTests.cs" Project="sea" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/SurfShownTests.cs" Project="sea" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/SeaSeamTests.cs" Project="sea" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/WaveOwnersTests.cs" Project="sea" />
@@ -250,9 +251,12 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CityPlacesTests.cs" Project="islandmaker" Why="it uses CityPlanTests" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CitySquaresTests.cs" Project="islandmaker" Why="it uses CityPlanTests" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CityCorridorsTests.cs" Project="islandmaker" Why="it uses CityPlanTests" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CityQuartersTests.cs" Project="islandmaker" Why="it uses CityPlanTests" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CityQuarterEdgesTests.cs" Project="islandmaker" Why="it uses CityPlanTests" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CitySquaresWholeTests.cs" Project="islandmaker" Why="it uses CityPlanTests" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CityRowsTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/TownCoreTests.cs" Project="islandmaker" Why="it uses CityPlanTests" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CityMainStreetTests.cs" Project="islandmaker" Why="it uses CityPlanTests" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/StreetBedsTests.cs" Project="islandmaker" Why="it uses CityPlanTests" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CityOpenTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/PlanExportTests.cs" Project="islandmaker" />

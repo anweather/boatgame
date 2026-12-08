@@ -41,6 +41,21 @@ measures the piece's solids, for the city's own pieces the plot the kit gives it
 | cheese shelves | 1.6 x 0.5 x 1.8 | chalk, oak | four oak shelves of wheels between chalk-block ends | the cider house | |
 | wool press | 2.6 x 0.9 x 1.5 | oak, wool, sarsen | a slatted oak box a fleece is trodden into, a long oak lever on a post over it, a sarsen on the lever's end | the wool hall's back aisle, the tithe barn, the shipyard slip | |
 | hurdle fold | 2.2 x 2.2 x 1.2 | ash, oak | a square fold of four woven ash hurdles on oak posts, one hurdle the gate | the market square on market days, by the wool hall, the town's edge on the downs | |
+| cresset post | 0.8 x 0.6 x 2.1 | chalk, sarsen, oak, straw | a chalk cresset on its sarsen foot under a little straw hood on two oak posts | the major roads (the lamp posts), the inn's door | |
+| sarsen bench | 1.6 x 0.45 x 0.45 | sarsen, oak | an oak board on two sarsen blocks | the streets and squares (the benches) | sit 2 |
+| oak form | 1.6 x 0.4 x 0.47 | oak, ash | a plain oak bench on splayed ash legs | the inn's tables outside | sit 2 |
+| fire ring | 1.0 x 1.0 x 0.2 | sarsen, flint, ash | a ring of flint nodules round a sarsen hearthstone, ash logs crossed in it | the inn's door (the inn's fire) | |
+| sarsen trough | 1.6 x 0.6 x 0.6 | sarsen | a sarsen hollowed into a trough, the water dark in it | the market | |
+| oak bollard | 0.4 x 0.4 x 0.8 | oak, tar, rope | an oak post with a tarred head and a rope's turn worn into it | the quay | |
+| standing sarsen | 1.4 x 0.9 x 3.5 | sarsen, chalk | a great grey sarsen stood on end, packed at its foot with chalk | each square's stone | |
+| flint yard wall | 2.0 x 0.5 x 1.6 (a piece; a farmstead's to its length) | sarsen, flint, chalk | knapped flint on a sarsen course, chalk piers every 2 m, a chalk coping | between quarters (C126: the quay's and the works'), a farmstead's yard | |
+| quickset hedge | 2.0 x 0.9 x 1.5 | hawthorn (the downs' meadow green), ash | a laid hawthorn hedge on ash stakes | between quarters (C126: the poor quarter's and the hill's) | |
+| chalk step | 2.0 x 0.6 x 0.4 | sarsen, chalk, flint | squared chalk blocks on a sarsen course with a flint edge, facing down | the market's edge, and where the ground steps across a quarter's divide (C126) | |
+| wheat tuft | 0.6 x 0.6 x 0.9 | straw | a stand of wheat | the farmsteads' crops | |
+| cabbages | 0.9 x 0.9 x 0.4 | greens (the downs' green crop) | cabbage leaves round a head | the farmsteads' gardens | |
+| hurdle fence | 4.0 x 0.4 x 1.1 | ash, oak | woven ash hurdles between oak stakes | a village's green and yards | |
+| dung heap | 2.6 x 1.8 x 0.7 | straw, chalk, ash | old straw and dung, chalk lumps, a fork stuck in it | a village's midden | |
+| oak seesaw | 3.0 x 0.6 x 0.8 | sarsen, oak, ash | an oak plank over a sarsen, ash handles at its ends | a village's green | sit 1 |
 
 The settle seats two at 0.47 m facing out from its back; the box bed's one lies at 0.5 m; the mounting block's seat is
 0.45 m, the loom's bench 0.47 m, facing the loom.
@@ -80,10 +95,15 @@ hutch on its stiles, the chalk pillar lamp.
 ## The street's own things
 
 From the `city 1 3` tool, Rik's street furniture: 60 lamp posts (every 25 m along the major roads), 26 benches (every
-60 m), 12 stalls, 6 bollards along the quay, 3 troughs and 1 well-head in the market. Proposed for their look in this
-city: the lamp posts are oak posts carrying a chalk cresset under a little thatched hood; the benches are mounting
-blocks and oak settles set out of doors; the stalls are wool stalls; the troughs are hollowed sarsens; the bollards are
-oak.
+60 m), 12 stalls, 6 bollards along the quay, 3 troughs and 1 well-head in the market. Drawn as (C139a, chalk's
+`streetPieces`): the lamp posts are cresset posts, a chalk cresset under a little thatched hood on oak posts; the
+benches are sarsen benches; the stalls are wool stalls; the troughs are hollowed sarsens; the bollards are oak; the
+square's stone a standing sarsen; the inn's tables trestle tables, its benches oak forms and its fire a fire ring. The
+country settlements' pieces by role (`settlementPieces`): the farmstead's yard wall the flint yard wall to its length,
+its crops wheat tufts and its greens cabbages, the village's fence hurdles, its midden a dung heap and its green an oak
+seesaw, the hamlet's rack, line, tools, chest and boat the fish rack, washing line, net poles, oak chest and boat drawn
+up; the fields' walls low flint walls with a chalk coping; the door lamp a chalk cresset; the people in undyed, grey and
+dark wool. Nothing in Tonos is drawn in the missing look (CityKindsTests.EveryPieceTonosLaysIsChalksOwnNoneTheChecker).
 
 ## Signs
 

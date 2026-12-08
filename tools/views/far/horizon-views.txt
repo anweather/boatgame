@@ -2,14 +2,16 @@
 # tools/views/far/horizon-views.txt <folder>; the syntax: tools/CLAUDE.md, "The game's own pictures"), judged by the horizon's rules
 # (tools/check/guards/horizon-rules.mjs). Seed 1, the shared clock held at 2400 s. high=1 marks a view over 500 m, where D20
 # has a simpler level of detail take over later; straight down is 85 degrees for a player flown there (the look's limit).
+# The midnight views take a second picture with the sea not drawn (nosea=1): what stays the same under the line is land,
+# which the black rule leaves out (F23).
 # name  hour  place  yaw  pitch  fov  weather  with  near
 
 # 300 m off the dock at eye height: 8 hours by 5 weathers
-hz-0000-fair          0     sea:300,1.7    out     0     60  -                                             -       -
-hz-0000-grey          0     sea:300,1.7    out     0     60  humidity=0.8,overcast=0.8,mid=0.6             -       -
-hz-0000-fog           0     sea:300,1.7    out     0     60  fog=0.3                                       -       -
-hz-0000-storm         0     sea:300,1.7    0       0     60  humidity=0.3,storm=12@0:0.8,loose=1.6         -       -
-hz-0000-wind4         0     sea:300,1.7    out     0     60  wind=4,loose=1.6                              -       -
+hz-0000-fair          0     sea:300,1.7    out     0     60  nosea=1                                             -       -
+hz-0000-grey          0     sea:300,1.7    out     0     60  humidity=0.8,overcast=0.8,mid=0.6,nosea=1             -       -
+hz-0000-fog           0     sea:300,1.7    out     0     60  fog=0.3,nosea=1                                       -       -
+hz-0000-storm         0     sea:300,1.7    0       0     60  humidity=0.3,storm=12@0:0.8,loose=1.6,nosea=1         -       -
+hz-0000-wind4         0     sea:300,1.7    out     0     60  wind=4,loose=1.6,nosea=1                              -       -
 hz-0530-fair          5.5   sea:300,1.7    out     0     60  -                                             -       -
 hz-0530-grey          5.5   sea:300,1.7    out     0     60  humidity=0.8,overcast=0.8,mid=0.6             -       -
 hz-0530-fog           5.5   sea:300,1.7    out     0     60  fog=0.3                                       -       -
@@ -92,7 +94,7 @@ near-sail-sunset      17.9  deck           bow     3     70  rock=1,apart=1,loos
 near-mast-sunset      17.9  deck           bow     3     70  rock=1,apart=1,loose=3                        mast    -
 
 # ten of the above at the lowest detail (the menu's 0: drawn at 75% size)
-d0-hz-0000-fair       0     sea:300,1.7    out     0     60  detail=0                                      -       -
+d0-hz-0000-fair       0     sea:300,1.7    out     0     60  detail=0,nosea=1                                      -       -
 d0-hz-0618-fair       6.3   sea:300,1.7    out     0     60  detail=0                                      -       -
 d0-hz-1200-fair       12    sea:300,1.7    out     0     60  detail=0                                      -       -
 d0-hz-1754-fair       17.9  sea:300,1.7    out     0     60  detail=0                                      -       -
@@ -106,16 +108,16 @@ d0-near-figure-noon   12    sea:300,1.7    out     0     60  detail=0,rock=1,apa
 # from a height at sunset and at midnight, toward the sun (the moon at midnight) and away (F26)
 alt-60m-sunset-sun    17.9  sea:300,60     sun     0     60  as=flown                                      -       -
 alt-60m-sunset-away   17.9  sea:300,60     sun+180 0     60  as=flown                                      -       -
-alt-60m-0000-sun      0     sea:300,60     sun     0     60  as=flown                                      -       -
-alt-60m-0000-away     0     sea:300,60     sun+180 0     60  as=flown                                      -       -
+alt-60m-0000-sun      0     sea:300,60     sun     0     60  as=flown,nosea=1                                      -       -
+alt-60m-0000-away     0     sea:300,60     sun+180 0     60  as=flown,nosea=1                                      -       -
 alt-250m-sunset-sun   17.9  sea:300,250    sun     0     60  as=flown                                      -       -
 alt-250m-sunset-away  17.9  sea:300,250    sun+180 0     60  as=flown                                      -       -
-alt-250m-0000-sun     0     sea:300,250    sun     0     60  as=flown                                      -       -
-alt-250m-0000-away    0     sea:300,250    sun+180 0     60  as=flown                                      -       -
+alt-250m-0000-sun     0     sea:300,250    sun     0     60  as=flown,nosea=1                                      -       -
+alt-250m-0000-away    0     sea:300,250    sun+180 0     60  as=flown,nosea=1                                      -       -
 alt-500m-sunset-sun   17.9  sea:300,500    sun     0     60  as=flown                                      -       -
 alt-500m-sunset-away  17.9  sea:300,500    sun+180 0     60  as=flown                                      -       -
-alt-500m-0000-sun     0     sea:300,500    sun     0     60  as=flown                                      -       -
-alt-500m-0000-away    0     sea:300,500    sun+180 0     60  as=flown                                      -       -
+alt-500m-0000-sun     0     sea:300,500    sun     0     60  as=flown,nosea=1                                      -       -
+alt-500m-0000-away    0     sea:300,500    sun+180 0     60  as=flown,nosea=1                                      -       -
 
 # the other radii the menu gives (T62): the deck, 60 m and 500 m at noon and sunset at 600 km, 6,371 km and flat
 w600-deck-noon        12    sea:300,1.7    out     0     60  world=600                                     -       -

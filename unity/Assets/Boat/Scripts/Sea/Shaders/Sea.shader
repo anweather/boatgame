@@ -152,6 +152,7 @@ Shader "Boat/Sea"
                 float airDist : TEXCOORD3;
                 float4 local : TEXCOORD4; // the place from the sea mesh's middle (m): exact far from the world's; zw: where this water rests
                 float3 swell : TEXCOORD5;
+                float3 farLook : TEXCOORD6;
             };
 
             // A layer of the small waves: tiles of a size (m), turned by an angle (its cos and sin) so
@@ -358,6 +359,8 @@ Shader "Boat/Sea"
                 o.surf = float4(jacobian, offset.y, seenFrom, bedUnder);
                 o.local = float4(input.positionOS.xz + offset.xz, input.positionOS.xz);
                 o.airDist = o.positionCS.w;
+                float2 restWorld = input.positionOS.xz + _SeaOrigin.xy;
+                o.farLook = FarWavesShare() > 0.0 ? float3(SeaRough(restWorld), SeaSeamOther(restWorld), SeaShare(1.0, restWorld)) : float3(1.0, 0.0, 1.0);
                 return o;
             }
 
@@ -449,6 +452,14 @@ Shader "Boat/Sea"
                     squeeze = (s0.w + s1.w + s2.w) * steep;
                 }
                 float mss = max(whole * (1.0 - 0.85 * seen), lerp(0.0004, 0.00003, glass));
+                float farShare = FarWavesShare(), farCrest = 0.0, farSlopes = 0.0;
+                float2 farDx = ddx(input.local.zw), farDy = ddy(input.local.zw);
+                [branch] if (farShare > 0.0)
+                {
+                    slope += FarWaves(input.local.zw, farDx, farDy, input.farLook, farCrest, farSlopes) * farShare;
+                    mss = max(mss - farSlopes * farShare * farShare, mss * FarRoughKept);
+                }
+                farCrest = (farCrest * farShare + input.surf.y) / max(_SeaHs * 0.5, 0.1);
 
                 // And the wake: bow waves, rings, the trail astern.
                 float wakeFoam;
@@ -680,7 +691,9 @@ Shader "Boat/Sea"
                 // as a sea in that wind is (Monahan's whitecap cover, and more of it seen at a glancing
                 // look), in the lumps of the old ripple picture. So the water under a storm some
                 // kilometres off is a pale, streaked band under its dark cloud.
-                foam = max(foam, FarWhite(wind, a1.z, input.surf.z));
+                float farWhite = FarWhite(wind, a1.z, input.surf.z);
+                [branch] if (farShare > 0.0) farWhite = lerp(farWhite, FarCaps(input.local.zw + _SeaOrigin.xy, _SeaWind.xy, farDx, farDy, FarWhiteCover(wind, 1.0 - smoothstep(0.05, 0.4, v.y)), farCrest), farShare);
+                foam = max(foam, farWhite);
                 foam *= 1.0 - glass;
                 float breakDepth = max(_SeaHs * 0.9, 0.35);
                 float breaking = saturate((breakDepth - depth) / breakDepth) * saturate(depth * 4.0);

@@ -416,6 +416,71 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   Lane), a land gate is laid where no land-side gate's way leads 20 m out (Malok), a cliff-top tower stands where its
   drum's ground falls under 1 m, and the street beds' banks keep off the wall's towers and turrets (Lor's and Peloth's
   towers stood 0.34 and 0.37 m lower than their `overSea` said; both are `CliffTopped` samples again). The bone cities lay as before (`city 13 bone`, `city 1 bone`, `city 15 bone`).
+- **One main street, gates on the main roads, the terrace's lanes to their ends (C123, C128, C135):** a theme whose plan
+  rules give a street order (`CityPlanRules.mainStreet`, `street`, `lane`, `CityStreetOrder`: chalk's only) lays its main
+  street from the landing to the market and on to the great building at the order's width (`MainHalf`, 10 m; `MainStreet`),
+  marks the walker's way from the quay to the great building's door the main street before the wall (`CityMainStreet.Mark`,
+  `MainMarked`: by `CityNetwork.RouteNodes`, the narrower ranks dearer), widened where no plot stands; then fills its gaps
+  with workshops (`MainFilled`, `TownCore.Rows` and `Gaps` outside the core) and trades its homes for workshops
+  (`MainShops`), and last gives each street its order's floor (`CityStreet.floor`, `CityMainStreet.Floors`), which play
+  draws (`CityPaving.SurfaceOf`). The wall leads a lane's crossing on no major road round outside it to a major road's gate
+  within `FoldGates` (`CityWalls.ToTheMainRoads`; `GatesOffTheMainRoads`, `MainRoadsUngated`). The rows' measure leaves out a
+  lane's metres beside the market's stalls and troughs and the small squares (`CityRows.Unhoused`), and the row filler first
+  draws a row house standing back off a gap to the building line (`TownCore.Closer`), then fills each gap (`Gaps`). Tonos:
+  the main street 326 m, 94% on it, 10 m, fronted 32% (11% before) and 71% of that by shops and works; 6 gates, all on major
+  roads (a seventh on Mon Lane before); the terrace's lanes 80.4% fronted. Bone's plans byte for byte. Tool `mainstreet
+  [seed:which] [--pieces] [--street <name>] [--near x,y]`; `rows ... --main`. Tests `CityMainStreetTests`,
+  `CityWallTests.TonosGatesStandOnItsMainRoadsAndEachMainRoadAtTheWallHasAGate`, `TownCoreTests`.
+- **Roads leave by one gate each (C138, the user, 2026-12-07: Tonos's 6 gates stood on 3 major roads that each went out
+  through one gate and came back in by another):** in `CityWalls.Lay`, once the line is laid and its outlying plots
+  settled, `OutAndBackIn` reads the city's streets outside the line (a point every 2 m, joined where an end comes within
+  their half widths and `JoinWithin` of another street, or onto a square or place outside), takes off every branch that
+  ends outside (a leaf at a time), and keeps each network left that reaches the line at two crossings or more
+  (`LoopGatesApart` 20 m apart), one of them on a run; one over `CityJoins.OutsideMost` (60 m, longer than C98's corner,
+  which `CityJoins.InsideTheWall` still cuts) is taken in: the line laid again with its streets as built ground and the
+  outlying things within `LoopTakeClose` (30 m) of it, or of one so taken, taken back in (`TakeIn`), kept only where the
+  streets (the island's paths too) then cross the line fewer times (`Crossings`), else put back as it was; up to
+  `LoopPasses` (3). `CityWall.loopsIn` counts them, `CityWalls.RoadsOutAndBackIn` counts what is left. Tonos: Riru
+  Street's loop south-west (out at one gate and in by two, with Hamu Street's end, through a square outside) and Nilonen
+  Street's north-east (through the lean-to cottages outside) taken in; 6 gates to 1 (Hamu Street's, to the summit's mill
+  and the island's path west), the bank 1,829 to 1,673 m, homes outside 23 to 1; the main street as before. Seed 24's
+  chalk city (Fari and Zelith Streets) is left as it was: its line laid round them crossed the island's lanes three
+  times more. The other chalk cities of the wall tests and the bone cities byte for byte. Tool `mainstreet` prints it;
+  test `CityWallTests.TonosRoadsLeaveByOneGateEachAndItHasThreeGatesAtMost`.
+- **Each quarter looks its own (C125, from C121's eye-height read: every quarter showed the same grey flint house):** a
+  plan's rules may give each quarter kind a look (`CityPlanRules.quarters`, `CityQuarterLook`: chalk's only, so bone's
+  plans are byte for byte): its flint houses' `floors` (`CityPlans.Tall` takes it over the standing rule: the hill's 3
+  where the plot holds the house and is `tallDepth` deep, the poor quarter's 2 at most), how far `apart` its homes stand
+  and the `gap` use between, its lanes' `laneHalf` and its `dressing` every `dressEvery` metres within `dressWithin` of a
+  plot of its `dressBy` zone. A point's quarter is its nearest quarter's middle (`CityPlans.QuarterAt`, `LookAt`).
+  `CityQuarterLooks.Pack` (before the street beds) slides a home of a quarter with no gap use along its street's side
+  toward the last, up to `PackMost`, so the buildings stand `apart` (each plot narrowed to its building; never onto a
+  cliff, a street, a square, the wall's room, the furniture, a sign, another plot or below the shore's line);
+  `Lanes` narrows a lane to its quarter's half width where no other street ends on it and no home leaves the building
+  line; once the households are sized `Gardens` leaves open (the `gap` use) every home of a quarter with a gap use that
+  stands nearer than `apart` to the last kept along its side, while two households a home still house them; `Dress` stands
+  the dressing by `CityClear`. Play draws the dressing magenta (`KitBuildings.MissingSize`) until chalk draws its
+  pieces. Tonos: the poor quarter 1.53 to 1.34 floors, 7.9 to 3.6 m apart at the middle (23 homes packed), its lanes
+  2.4 to 2.2 m on average (20 narrowed); the hill 2.24 to 2.56 floors (9 to 19 of three), 6.5 to 11.0 m apart (4
+  gardens); the works 74 pieces (sheds, woodpiles, handcarts), the quay 19 (fish racks, net racks, boats drawn up), the
+  poor quarter 107 (water butts, washing lines); 239 households in 235 homes. Tool `quarters [seed:which ...]`; tests
+  `CityQuartersTests`.
+- **Edges between the quarters (C126, from C121's eye-height read: crossing from one quarter to the next nothing said
+  so):** a quarter's look may name its `edge` piece and `edgeRank`, the plan rules an `edgeStep` (chalk's only, so
+  bone's plans are byte for byte); `CityPlanRules.EdgeBetween(a, b)` is the higher-ranked quarter's piece. Last in `Lay`,
+  `CityQuarterEdges.Lay` walks each pair's divide (the line where both quarters' middles are nearest, `QuarterAt`'s own) a
+  `Step` (1 m) at a time within `RadiusShare` of the radius, and where it lies among the houses (`Among` 20 m of a building),
+  off every street (`StreetRoom` past its edge), square, doorway, mooring, building, the wall and the furniture, on dry
+  ground (`Above` the shore's line) that is no cliff, stands a piece every `Piece` (2 m), its facing across the divide;
+  where the ground steps `StepRise` (1 m) or more across 4 m the piece is `edgeStep`, facing down, and over `StepMost`
+  (2.5 m) the terrace's bank is the edge and none is laid (`plan.edgeBank` metres). Runs of one piece of `LeastPieces` (2)
+  or more are kept, each a `CityQuarterEdge` (`plan.quarterEdges`), each piece a `CityThing` in the furniture. Then
+  `Mouths`: a street that crosses a divide with no piece within `CrossReach` (8 m) of its side gets a stub of two pieces
+  square to it at its mouth, on each side that has room, slid up to `MouthSlide` (6 m) along it. `Crossings` reads each
+  street's crossing of a divide and its nearest piece. Play draws the pieces magenta (`KitBuildings.MissingSize`) until
+  chalk draws them. Tonos: 348 pieces, 696 m in 72 runs (10 stubs), 71 m of divide on a bank,
+  33 of 34 crossings edged (every major road's). Tool `quarters [seed:which ...] [--png <folder>]`; tests
+  `CityQuarterEdgesTests`.
 - **The slip is served last (C94):** `Ensure` gives the works it must keep a major road in the order they were laid but
   the shipyard last, so works no road can reach (Rik's bone store and drying racks beside its slip) give their ground
   first and the slip's spur then finds a way through it (`Served`); at 8 m major roads Rik's spine slip was otherwise let

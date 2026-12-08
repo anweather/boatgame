@@ -1,4 +1,4 @@
-// Chalk's squares read as squares and its lanes as corridors (C114, the user after C112's stills: the squares hardly read as squares, the paving patchy on the slope with grass through it, the three-floor houses standing back behind grass banks): on Tonos every plot on a square's edge is a shop or a works, the homes lost made up by two households to a home so it still houses its 239 households; its flint houses mix two and three floors, two on a shallow plot, in the high quarter and for the poor; every home's front stands within the building line of a street's or a square's edge with its floor within a door step of the street there; every square's ground is levelled at its top, or where it stood farther off stepped a step at a time (where two squares overlap, the first laid's ground; C115: the island's main street from the landing too ends on a square's edge); and a city whose rules ask for none of this lays its homes as before.
+// Chalk's squares read as squares and its lanes as corridors (C114, the user after C112's stills: the squares hardly read as squares, the paving patchy on the slope with grass through it, the three-floor houses standing back behind grass banks): on Tonos every plot on a square's edge is a shop or a works, the homes lost made up by two households to a home so it still houses its 239 households; its flint houses mix two and three floors, two on a shallow plot and for the poor, and (C125) by its quarter's look where it names floors (three on the hill, two at most in the poor quarter); every home's front stands within the building line of a street's or a square's edge with its floor within a door step of the street there; every square's ground is levelled at its top, or where it stood farther off stepped a step at a time (where two squares overlap, the first laid's ground; C115: the island's main street from the landing too ends on a square's edge); and a city whose rules ask for none of this lays its homes as before.
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -40,7 +40,9 @@ public class CityCorridorsTests
         var houses = plan.plots.Where(p => p.type.role == BuildingRole.House).ToList();
         foreach (var p in houses)
         {
-            bool low = p.depth + 0.01f < plan.Rules.tallDepth || p.standing != Standing.Middle || !CityPlans.Holds(p);
+            var look = CityPlans.LookAt(plan, p.at);
+            bool tallHere = look != null && look.floors > 0 ? look.floors >= plan.Rules.tallFloors : p.standing == Standing.Middle;
+            bool low = p.depth + 0.01f < plan.Rules.tallDepth || !tallHere || !CityPlans.Holds(p);
             Assert.AreEqual(low ? CityPlans.StoreysOf(p) : plan.Rules.tallFloors, p.storeys, $"a {p.type.name} {p.width:0.0} x {p.depth:0.0}, {p.standing}");
         }
         var mix = houses.GroupBy(p => p.storeys).OrderBy(g => g.Key).ToList();

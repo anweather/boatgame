@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// How each theme lays its great city (C30): roads in three ranks laid in order (the major roads first, a simple shape held in the head and different in each theme, wide and gentle and joining the quay, the market and the great building; then the minor streets that serve the plots; then the lanes, alleys, stairs and footpaths), then the plots by zone (what needs the water on the water, what stinks or smokes downwind of where people live or by the theme's own twist, stores between the quay and the market, each trade where it needs to be (the miller on the summit, and a second mill on the highest free ground within the town's radius across its middle from the first, MillFromGreat or more from the great building, C129: a landmark for the town's far side), the great building on the best ground in sight of the sea, sacred ground set apart, the inn by the quay, the houses along the streets, the rich high, dry and upwind and the poor low, wet and downwind), then the furniture and the signs. Before the spare house plots are left open (C67), a house whose ground a street laid after it has banked into a cliff is taken out and the houses filled in again as before. Since C84, once the streets are named, they are made to meet as one surface (CityJoins) and the quay landings are chosen again on them; a major road demoted to a minor street takes its width.
+// How each theme lays its great city (C30): roads in three ranks laid in order (the major roads first, a simple shape held in the head and different in each theme, wide and gentle and joining the quay, the market and the great building; then the minor streets that serve the plots; then the lanes, alleys, stairs and footpaths), then the plots by zone (what needs the water on the water, what stinks or smokes downwind of where people live or by the theme's own twist, stores between the quay and the market, each trade where it needs to be (the miller on the summit, and a second mill on the highest free ground within the town's radius across its middle from the first, MillFromGreat or more from the great building, C129: a landmark for the town's far side), the great building on the best ground in sight of the sea, sacred ground set apart, the inn by the quay, the houses along the streets, the rich high, dry and upwind and the poor low, wet and downwind), then the furniture and the signs. Before the spare house plots are left open (C67), a house whose ground a street laid after it has banked into a cliff is taken out and the houses filled in again as before. Since C84, once the streets are named, they are made to meet as one surface (CityJoins) and the quay landings are chosen again on them; a major road demoted to a minor street takes its width. C123: for a theme with a street order, the main street from the landing to the market and on to the great building is laid at its order's width, the walker's way from the quay to the great building marked the main street before the wall and widened where no plot stands (MainMarked), its gaps filled with workshops and its homes traded for workshops (MainFilled, MainShops), and each street given its order's floor last (CityMainStreet.Floors). C125: each quarter laid to its plan rules' look last (CityQuarterLooks: its lanes' width before the street beds, its homes apart and its streets dressed once the households are sized), and the edges between its quarters last (C126, CityQuarterEdges).
 public enum RoadRank
 {
     Major,
@@ -116,13 +116,13 @@ public static class CityLayouts
         {
             if (way.kind == WayKind.Bridge) continue;
             bool main = way.kind == WayKind.MainStreet && way.points.Count > 1 && (new Vector2(way.points[way.points.Count - 1].x, way.points[way.points.Count - 1].z) - site.at).magnitude < 20f;
-            w.Add(new CityStreet { kind = main ? CityStreetKind.Main : CityStreetKind.Lane, rank = main ? RoadRank.Major : RoadRank.Lane, way = way, cut = !way.laid, island = true, name = main ? w.Name(1, "Street") : null });
+            w.Add(new CityStreet { kind = main ? CityStreetKind.Main : CityStreetKind.Lane, rank = main ? RoadRank.Major : RoadRank.Lane, way = way, cut = !way.laid, island = true, name = main ? w.Name(1, "Street") : null, main = main && theme.Rules.Ordered });
         }
         var island = plan.streets.Find(s => s.rank == RoadRank.Major);
         if (island != null && !theme.afloat)
         {
             var end = End(island, false);
-            if ((end - plan.market).magnitude > plan.marketRadius + 4f) Major(w, end, plan.market - (plan.market - end).normalized * plan.marketRadius, null, theme.uncut);
+            if ((end - plan.market).magnitude > plan.marketRadius + 4f) MainStreet(w, Major(w, end, plan.market - (plan.market - end).normalized * plan.marketRadius, null, theme.uncut));
         }
         else Major(w, plan.quay + (plan.market - plan.quay).normalized * 8f, plan.market - (plan.market - plan.quay).normalized * plan.marketRadius, w.Name(1, theme.afloat ? "Gangway" : "Street"), theme.uncut || theme.afloat);
         if (!theme.afloat) w.MarkCircle(plan.market, plan.marketRadius, CityWork.Kept);
@@ -196,6 +196,7 @@ public static class CityLayouts
         CityShore.Raise(shape, plan);
         CitySquares.Raised(w);
         plan.doorQuays = CityYard.DoorQuays(shape, plan);
+        MainMarked(w);
         plan.wall = CityWalls.Lay(shape, plan, line => w.Lay(line, CityStreetKind.Lane, RoadRank.Lane, null));
         CityJoins.InsideTheWall(w);
         plan.offTheWall = OffTheWall(w);
@@ -217,6 +218,9 @@ public static class CityLayouts
             CitySquares.Covered(plan);
         }
         RowsFilled(w);
+        MainFilled(w);
+        CityQuarterLooks.Pack(w);
+        CityQuarterLooks.Lanes(w);
         StreetBeds.Lay(shape, plan);
         OnTheBeds(w);
         StairsOnTheGroundAsLaid(w);
@@ -233,7 +237,11 @@ public static class CityLayouts
         NoFrontWhollyOpen(w);
         StairBeds.Lay(shape, plan);
         if (System.Environment.GetEnvironmentVariable("DBG") != null) foreach (var st in plan.streets) if (st.rank == RoadRank.Major) System.Console.WriteLine($"DBG final {st.name} {End(st, true) - plan.market} -> {End(st, false) - plan.market}");
+        CityMainStreet.Floors(plan);
         HouseholdsSized(w);
+        CityQuarterLooks.Gardens(w);
+        CityQuarterLooks.Dress(w);
+        CityQuarterEdges.Lay(w);
         plan.people = CityPlans.Households(plan, seed);
         return plan;
     }
@@ -242,33 +250,124 @@ public static class CityLayouts
     {
         var plan = w.plan;
         if (!TownCore.InPlay(plan) || w.afloat) return 0;
+        return Filled(w, CityRows.TerraceLanes(plan), true, TerraceFronted, "along the market's terrace's lanes");
+    }
+
+    static int MainFilled(CityWork w)
+    {
+        var plan = w.plan;
+        if (!plan.Rules.Ordered || w.afloat || plan.Rules.mainStreet.fronts != StreetFronts.Shops) return 0;
+        int laid = Filled(w, plan.streets.FindAll(s => s.main && s.way.points.Count >= 2), false, MainFronted, "along the main street", true);
+        return laid + MainShops(w);
+    }
+
+    static float MainFronted(CityPlan plan)
+    {
+        float fronted = 0f;
+        foreach (var s in plan.streets)
+            if (s.main && s.way.points.Count >= 2) fronted += CityRows.Fronted(plan, s, float.PositiveInfinity).fronted;
+        return fronted;
+    }
+
+    static void MainMarked(CityWork w)
+    {
+        var plan = w.plan;
+        if (!plan.Rules.Ordered) return;
+        int marked = CityMainStreet.Mark(plan);
+        int widened = 0;
+        foreach (var s in plan.streets)
+            if (s.main && s.way.halfWidth < plan.Rules.MainHalf && !s.island && Widens(w, s)) widened++;
+        plan.gave.Add($"the main street from the quay through the market to the great building: {marked} pieces of it marked late, {widened} of them widened to {plan.Rules.MainHalf * 2f:0} m");
+    }
+
+    static bool Widens(CityWork w, CityStreet s)
+    {
+        var plan = w.plan;
+        float half = plan.Rules.MainHalf;
+        var pts = s.way.points;
+        for (int k = 1; k < pts.Count; k++)
+        {
+            var a = new Vector2(pts[k - 1].x, pts[k - 1].z);
+            var b = new Vector2(pts[k].x, pts[k].z);
+            float len = (b - a).magnitude;
+            if (len < 1e-4f) continue;
+            var n = new Vector2(-(b - a).y, (b - a).x) / len;
+            for (float t = 0f; t <= len; t += 1f)
+                foreach (int side in new[] { 1, -1 })
+                    for (float o = s.way.halfWidth; o <= half + CityPlans.StreetClear + 1e-3f; o += 0.5f)
+                    {
+                        var q = a + (b - a) * (t / len) + n * side * o;
+                        if (plan.plots.Exists(p => (p.at - q).magnitude < p.width + p.depth && CityRows.Within(p, q)) || plan.open.Exists(p => (p.at - q).magnitude < p.width + p.depth && CityRows.Within(p, q))) return false;
+                    }
+        }
+        s.way.halfWidth = half;
+        for (int k = 1; k < pts.Count; k++) w.Mark(new Vector2(pts[k - 1].x, pts[k - 1].z), new Vector2(pts[k].x, pts[k].z), half + CityPlans.StreetClear, CityWork.Road, CityWork.Free);
+        return true;
+    }
+
+    static int MainShops(CityWork w)
+    {
+        var plan = w.plan;
+        bool OnMain(CityPlot p) => p.street != null && p.street.main;
+        var homes = plan.plots.FindAll(p => CityPlans.Home(p) && OnMain(p));
+        var squares = CitySquares.Fronting(plan);
+        var trades = plan.plots.FindAll(p => p.type.workshop && !OnMain(p) && !squares.Contains(p) && !RowMate(plan, p));
+        int swapped = 0;
+        foreach (var home in homes)
+        {
+            int pick = -1;
+            for (int k = 0; k < trades.Count; k++)
+                if (trades[k].type.width <= home.width + 0.01f && trades[k].type.depth <= home.depth + 0.01f && home.type.width <= trades[k].width + 0.01f && home.type.depth <= trades[k].depth + 0.01f && (pick < 0 || (trades[k].at - home.at).sqrMagnitude < (trades[pick].at - home.at).sqrMagnitude)) pick = k;
+            if (pick < 0) continue;
+            var trade = trades[pick];
+            trades.RemoveAt(pick);
+            CitySquares.Swap(w, home, trade);
+            swapped++;
+        }
+        if (swapped > 0) plan.gave.Add($"{swapped} workshops traded plots with houses so they front the main street");
+        return swapped;
+    }
+
+    static int Filled(CityWork w, List<CityStreet> streets, bool core, System.Func<CityPlan, float> frontedOf, string where, bool shops = false)
+    {
+        var plan = w.plan;
         var house = plan.theme.Of(BuildingRole.House);
         var reach = w.reach;
         w.reach = null;
         bool Clear(CityPlot q) => !OnACliff(w.shape, q) && !Across(plan, q) && OnTheLine(plan, q) && !(plan.wall != null && CityWalls.Crowds(plan.wall, q)) && !plan.furniture.Exists(t => Within(q, t.at) || AtItsDoor(q, t.at)) && !plan.signs.Exists(t => Within(q, t.at)) && !plan.areas.Exists(a => OnTheArea(a, q) || CitySquares.IsSquare(a) && CityPlaces.RectOff(q.at, q.front, q.width, q.depth, a.at) <= a.radius + CitySquares.FrontReach);
         var laid = new List<CityPlot>();
-        foreach (var s in CityRows.TerraceLanes(plan))
+        foreach (var s in streets)
             foreach (float pitch in RowFillPitches(house))
             {
                 int before = plan.plots.Count;
-                TownCore.Rows(w, s, house, pitch, Clear);
+                TownCore.Rows(w, s, house, pitch, Clear, core);
                 for (int k = before; k < plan.plots.Count; k++)
                 {
                     LikeItsNeighbours(plan, plan.plots[k]);
                     laid.Add(plan.plots[k]);
                 }
             }
+        foreach (var s in streets)
+        {
+            int before = plan.plots.Count;
+            TownCore.Gaps(w, s, house, RowFillNarrowest, Clear, core, q => streets.Contains(q.street));
+            for (int k = before; k < plan.plots.Count; k++)
+            {
+                LikeItsNeighbours(plan, plan.plots[k]);
+                laid.Add(plan.plots[k]);
+            }
+        }
         w.reach = reach;
         if (laid.Count == 0) return 0;
-        int opened = CityOpen.KeptOpen(w, house, laid.Count);
+        int opened = shops ? 0 : CityOpen.KeptOpen(w, house, laid.Count);
         var poor = plan.theme.Of(BuildingRole.PoorHouse);
-        if (opened < laid.Count && poor != null)
+        if (!shops && opened < laid.Count && poor != null)
         {
             opened += CityOpen.KeptOpen(w, poor, laid.Count - opened);
             PoorAgain(w);
         }
         var workshop = System.Array.Find(plan.theme.buildings, b => b.workshop);
-        int room = workshop == null ? 0 : Mathf.Max(0, WorkshopsWanted(plan) - plan.plots.FindAll(q => q.type.workshop).Count);
+        int room = workshop == null ? 0 : shops ? laid.Count : Mathf.Max(0, WorkshopsWanted(plan) - plan.plots.FindAll(q => q.type.workshop).Count);
         var spare = laid.GetRange(opened, laid.Count - opened);
         int taken = 0;
         while (spare.Count > room)
@@ -278,7 +377,7 @@ public static class CityLayouts
             foreach (var p in spare)
             {
                 w.Unplace(p);
-                float left = TerraceFronted(plan);
+                float left = frontedOf(plan);
                 w.PutBack(p);
                 if (left > most) { most = left; least = p; }
             }
@@ -293,7 +392,7 @@ public static class CityLayouts
             p.standing = Standing.Middle;
         }
         int made = spare.Count;
-        plan.gave.Add($"{opened + made} row buildings laid in the gaps along the market's terrace's lanes: {opened} houses, as many homes on the outskirts left open plots for them, and {made} workshops ({taken} more fitted, taken up again)");
+        plan.gave.Add($"{opened + made} row buildings laid in the gaps {where}: {opened} houses, as many homes on the outskirts left open plots for them, and {made} {(shops ? "shops and workshops, the street's own" : "workshops")} ({taken} more fitted, taken up again)");
         return opened + made;
     }
 
@@ -951,6 +1050,16 @@ public static class CityLayouts
         return clear;
     }
 
+    static void MainStreet(CityWork w, CityStreet s)
+    {
+        if (s == null || !w.Rules.Ordered) return;
+        s.main = true;
+        if (s.way.halfWidth >= w.Rules.MainHalf) return;
+        s.way.halfWidth = w.Rules.MainHalf;
+        var pts = s.way.points;
+        for (int k = 1; k < pts.Count; k++) w.Mark(new Vector2(pts[k - 1].x, pts[k - 1].z), new Vector2(pts[k].x, pts[k].z), s.way.halfWidth + CityPlans.StreetClear, CityWork.Road, CityWork.Free);
+    }
+
     static CityStreet Major(CityWork w, Vector2 from, Vector2 to, string word, bool straight = false)
     {
         Way way = null;
@@ -1070,7 +1179,7 @@ public static class CityLayouts
     {
         var plan = w.plan;
         var up = (plan.market - plan.quay).sqrMagnitude > 1f ? (plan.market - plan.quay).normalized : -plan.seaward;
-        Major(w, plan.market, greatAt, "Street");
+        MainStreet(w, Major(w, plan.market, greatAt, "Street"));
         Vector2 best = Perp(up);
         float longest = 0f, offBest = -1f;
         var toGreat = (greatAt - plan.market).sqrMagnitude > 1f ? (greatAt - plan.market).normalized : up;
@@ -1537,6 +1646,7 @@ public static class CityLayouts
             {
                 s.rank = RoadRank.Minor;
                 s.way.halfWidth = w.Rules.minorHalf;
+                s.main = false;
             }
     }
 

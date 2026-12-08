@@ -1,0 +1,54 @@
+# Cities from the ground up: one quarter first
+
+The user's direction, 2026-12-08, after the Tonos rounds and a reference picture (a farm yard at golden hour: open
+timber sheds, a half-timbered thatched house, a stone wall, trees, mountains behind; RULINGS, "Tonos's quarters and the
+town look").
+
+## Why we pause
+
+We were scaling before we knew how to do it well: five city kinds, many seeds, each round retaking seeds, while one
+city still did not look right at eye height. So the seeds are set aside for now. One quarter of one city is made right
+first, on ground we choose, then a whole city, then the kinds and the seeds.
+
+Paused 2026-12-08 (set `later`): C101, C105, C106, C122, C127, C130, C134, C136, B382, C139b, C139c, C140, C141, C142.
+C139a (chalk's missing kit pieces, with C126's edges) was already being built and finishes: its pieces serve any quarter.
+
+## The words (settled 2026-12-08)
+
+A part of a city known at a glance is a **quarter** (the code's word; "district" is dropped from our docs). A **zone**
+stays what one plot is for (home, shop, works). A city kind may call its quarters by its own name in play; the work
+says quarter.
+
+## The idea: the ground decides the city
+
+A city is laid on a height map, and the ground's shape and stone decide how it is built:
+
+- **Flat, cheap land:** wide plots, a house with outbuildings on its land, fences round the property.
+- **Steep land:** earthwork. Levelling cuts into the hill and leaves a **scar** on the uphill side; filling the
+  downhill side needs a **retaining wall** holding the earth. Terraces stack: scar on one side, wall on the other, the
+  next terrace above. The world looks shaped by the people who live in it.
+- **Fences:** picket fences along roads, a fence round a holding: here the road stops and my land starts.
+- **Rivers:** roads follow the river's curve. Two layouts: river, road, then buildings; or buildings backing onto the
+  river, a road, more buildings across it.
+- **Main roads:** few of them for the city's size (Tonos had too many, meeting in too many squares). Main roads meet at
+  a **square**, and a square has its points of interest: an inn, shops, and a spectacle by the city's kind (a fountain,
+  a pillar, a crystal).
+- **Parks:** green, open ground in the homes' areas for children to play.
+- **Who lives where:** the wealthy apart and quiet; the middle near the shops and market; the poor near the works
+  (fishing, mining), where they work.
+- **Works shape the ground too:** a tunnel mine with timber props, or a strip mine taking the hill away, each scarring
+  the land round it. Fishing by boats with nets, or people fishing from a river bank.
+- **Farms level their ground:** on hills, stacked terraces with scars and retaining walls.
+- **Lived in, not clean:** clutter, things left out, wear (the reference picture's yard).
+
+## Order (settled 2026-12-08)
+
+1. The words: quarter.
+2. **The test ground:** a hand-shaped height map (a flat stretch, a hillside, a river bend) as data, in its own
+   workbench scene, no seed; eye-height views at noon and golden hour.
+3. **Earthwork:** a plot levelled on a slope cuts the hill (a scar uphill) and fills with a retaining wall downhill;
+   terraces stack.
+4. **The poor fishing quarter** on it, in a plain look (no city kind yet): a road along the river's curve, homes facing
+   road and water (river, road, homes), cramped plots, fences, boats drawn up, nets drying, clutter. Judged at eye height.
+5. A second quarter beside it, and the edge between them.
+6. A whole small city on the same ground; then the ground varied (flat, steep, a river); then the kinds; then seeds.

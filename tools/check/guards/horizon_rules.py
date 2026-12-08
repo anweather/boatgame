@@ -32,6 +32,7 @@ STEP_LEAST = 10.0
 OFF_BY = 10.0
 GAP_SHARE = 0.8
 RING_TO = 12
+SUN_NEAR_LINE = 15.0
 SMOOTH = 4
 
 
@@ -103,7 +104,7 @@ def smooth(vals, k=SMOOTH):
 
 
 class Picture:
-    def __init__(self, path, rows, fov, outline=None, sun_at=None):
+    def __init__(self, path, rows, fov, outline=None, sun_at=None, nosea=None, land_same=3.0):
         im = small(path)
         self.sun_at = sun_at
         self.p = luma(im)
@@ -113,6 +114,14 @@ class Picture:
         self.ys = [line_at(rows, x, W, H) for x in range(W)]
         self.seen = any(0.0 <= v <= 1.0 for v in rows)
         self.mask = grown(thing(outline), 1) if outline else bytearray(W * H)
+        self.land = bytearray(W * H)
+        if nosea and os.path.exists(nosea):
+            bare = luma(small(nosea))
+            for x in range(W):
+                for y in range(max(int(math.ceil(self.ys[x])), 0), H):
+                    i = y * W + x
+                    if abs(self.p[i] - bare[i]) <= land_same:
+                        self.land[i] = 1
 
     def rows_of(self, x, lo, hi):
         a, b = int(math.floor(self.ys[x] + lo * self.d)), int(math.ceil(self.ys[x] + hi * self.d))
@@ -130,7 +139,7 @@ class Picture:
 
 def black(pic, sun, haze):
     night = regime(sun) == "night"
-    round_it = median([pic.p[y * W + x] for x in range(W) for y in range(max(int(pic.ys[x] + BAND_DEGREES * pic.d), 0), H) if not pic.mask[y * W + x]]) if night else None
+    round_it = median([pic.p[y * W + x] for x in range(W) for y in range(max(int(pic.ys[x] + BAND_DEGREES * pic.d), 0), H) if not pic.mask[y * W + x] and not pic.land[y * W + x]]) if night else None
     dark = n = 0
     pixels = []
     for x in range(W):
@@ -138,7 +147,7 @@ def black(pic, sun, haze):
         ref = (round_it or 0.0) * BLACK_OF_NIGHT_SEA if night else haze[x] * BLACK_OF_HAZE
         for y in pic.rows_of(x, BLACK_FROM, BAND_DEGREES):
             i = y * W + x
-            if pic.mask[i]: continue
+            if pic.mask[i] or pic.land[i]: continue
             n += 1
             if pic.p[i] < ref:
                 dark += 1
@@ -180,11 +189,34 @@ def patches(flag):
         yield part
 
 
-def untextured(pic):
+def into_the_sun(pic):
+    if not pic.sun_at or not 0.0 <= pic.sun_at[0] <= 1.0:
+        return False
+    x = min(int(pic.sun_at[0] * W), W - 1)
+    return abs(pic.ys[x] - pic.sun_at[1] * H) / pic.d <= SUN_NEAR_LINE
+
+
+def far_band_excused(pic, sun, far_band):
+    return far_band and pic.seen and (regime(sun) == "night" or into_the_sun(pic))
+
+
+def under_line_at(eye, world_km, metres):
+    radius = world_km * 1000.0
+    dip = math.acos(radius / (radius + eye)) if radius > 0 else 0.0
+    bend = metres / (2.0 * radius) if radius > 0 else 0.0
+    return math.degrees(math.atan(eye / metres + bend) - dip)
+
+
+def far_band_to(far_band, eye, world_km):
+    return max(far_band[0], under_line_at(eye, world_km, far_band[1])) if eye > 0 else far_band[0]
+
+
+def untextured(pic, sun=1.0, far_band=None, eye=0.0, world_km=0.0):
     tex = texture(pic.p)
     region = bytearray(W * H)
+    sea_from = max(SEA_FROM, far_band_to(far_band, eye, world_km)) if far_band_excused(pic, sun, far_band) else SEA_FROM
     for x in range(W):
-        rng = pic.rows_of(x, SEA_FROM, SEA_TO) if pic.seen else range(H)
+        rng = pic.rows_of(x, sea_from, SEA_TO) if pic.seen else range(H)
         for y in rng:
             i = y * W + x
             if not pic.mask[i] and tex[i] < TEXTURE_STEP and pic.p[i] < CLIPPED and (pic.seen or pic.bluish[i] >= SEA_BLUE):
@@ -329,9 +361,10 @@ def near(with_path, without_path, outline_path, rows, fov):
 
 
 def measure_one(it):
-    pic = Picture(it["file"], it["rows"], it["fov"], it.get("outline"), it.get("sunAt"))
+    pic = Picture(it["file"], it["rows"], it["fov"], it.get("outline"), it.get("sunAt"), it.get("nosea"), it.get("landSame", 3.0))
     r = {"name": it["name"], "view": it["view"], "seen": pic.seen, "regime": regime(it["sun"])}
-    u = untextured(pic)
+    u = untextured(pic, it["sun"], it.get("farBand"), it.get("eye") or 0.0, it.get("world") or 0.0)
+    r["farBandExcused"] = bool(far_band_excused(pic, it["sun"], it.get("farBand")))
     r["flat"] = {"lit": u["lit"], "dark": u["dark"]}
     if pic.seen:
         haze, sea = pic.haze(), pic.sea()
@@ -474,11 +507,11 @@ def tamper(folder, out):
 
 
 def heat(item, rule, out):
-    pic = Picture(item["file"], item["rows"], item["fov"], item.get("outline"), item.get("sunAt"))
+    pic = Picture(item["file"], item["rows"], item["fov"], item.get("outline"), item.get("sunAt"), item.get("nosea"), item.get("landSame", 3.0))
     over = Image.new("RGB", (W, H), (0, 0, 0))
     put = lambda i, c: over.putpixel((i % W, i // W), c)
     if rule == "flat":
-        for i in untextured(pic)["pixels"]: put(i, (255, 0, 0))
+        for i in untextured(pic, item["sun"], item.get("farBand"), item.get("eye") or 0.0, item.get("world") or 0.0)["pixels"]: put(i, (255, 0, 0))
     elif rule == "block" and pic.seen:
         for i in block(pic, item.get("under") or 0.0)["pixels"]: put(i, (255, 0, 255))
     elif rule == "black" and pic.seen:

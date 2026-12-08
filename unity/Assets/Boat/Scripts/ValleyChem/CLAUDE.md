@@ -43,11 +43,30 @@ chemistry core (`packages/com.anweather.chemistry-core`), proved without Unity, 
   with nothing awake.
 - **The wind** (I33): `Wind` is the wind over the isle (toward east, north, in m/s; `ValleyChemShown` hands in the sea's,
   `WindOverLand`). Before each tick `Blow` gives the core its wind (`world.Wind` for that tick, the core's 4 ways) on
-  the wind's share of ticks, its speed over `FullWind` (8 m/s, a fresh wind: every tick), split between its east-west
-  and north-south ways by how much it blows along each, counted (`WindShares`, owed in thousandths: no draw). The core
+  the wind's share of ticks (`WindyShare`), split between its east-west and north-south ways by how much it blows along
+  each, counted (`WindShares`, owed in thousandths: no draw). **Never every tick** (I34, the user, 2026-12-06: "Ragged
+  in all winds"): the share rises with the speed, half the ticks at `HalfWind` (4 m/s, rising evenly to it),
+  then toward `MostShare` (70%) and never past it: 600 at 8 m/s, 633 at 12, 650 at 16. At every tick (8 m/s and more
+  before I34) the downwind front ran a cell a tick and went smooth (out of line 2.2 cells at 8 m/s; 3.5 now, 3.3 at
+  16; `AMeadowFireStaysRaggedInEveryWind`). A diagonal wind's two downwind sides measure 2.5 to 2.9 cells out of line
+  at any speed, before I34 too (its front faces the corner, not a side). The core
   adds its `downwindBonus` to the catch of the cell downwind, so the front runs longer downwind (a light wind east,
   4 m/s: 72 cells east in a minute to 49 west; still, 45 and 49) and smoke drifts that way. A spell's own wind (more
   than one tick) is left alone.
+- **Embers** (I36, the user, 2026-12-08: strong wind must push the fire further too): after I34 the reach downwind no
+  longer rose past 8 m/s (72 cells east in a minute at 4 m/s, 75 at 8 and at 16), and a bigger downwind bonus runs the
+  front smooth again (1.6 cells out of line at 8 m/s with the bonus doubled), so the wind throws embers instead. Before
+  each tick, after `Blow`, `Throw` owes `EmberShare` thousandths (none at `EmberWind`, 4 m/s, or less, so the golden's
+  3.6 m/s wind throws none; then `(speed - 4) / 72`: an ember every 18 ticks at 8 m/s, 9 at 12, 6 at 16); when one is
+  owed it finds the downwind front (each line across the wind's furthest burning cell, in the awake chunks not
+  settled), picks a line by the core's counted chance (`Below` on `FireSpread`: no draw, the dice' stream untouched)
+  and lands the ember `EmberCells` (speed / 2 cells) to twice that ahead along the true wind, any direction, and up
+  to half that across; it lights the grass or brush it falls on (`Apply`, not direct), a spot of its own that burns
+  out and joins the front. A minute on the broad meadow, east: 72, 89, 121, 156 cells at 4, 8, 12, 16 m/s, 20, 38 and
+  58 spots lit, 6 to 12 cells ahead of their front; the front out of line 4.0, 3.8, 9.2, 10.8; the diagonal at 12 m/s
+  91 north, 98 east (`AStrongerWindDrivesTheFireFurtherDownwind`, `EmberShare`'s numbers in
+  `EmbersFlyOnlyInAStrongWindMoreAndFurtherAsItRises`). `EmbersThrown`, `EmbersLit`, `EmbersAheadSum` and
+  `EmbersPastTheHead` count them. A spell's own wind throws none.
 - `ValleyChemistry`'s deeds (I26b): `Light(x, y)` (fire on the 3 x 3 round a cell), `Wet(x, y, reach, power)` (water on a
   round of cells), `DouseAll()` (water on every burning cell awake), `MeadowNear(x, y)` (the nearest cell whose 3 x 3 is
   all grass, within 40); a deed acts only on awake cells.
@@ -94,7 +113,9 @@ chemistry core (`packages/com.anweather.chemistry-core`), proved without Unity, 
   chemistry made fresh around the view's eye, a fire lit on the meadow nearest that place (metres from the isle's
   middle) or the ground wet there, run that many seconds at once and held still for the picture
   (`tools/views/near/valley-fire-views.txt`). The bench's `valley-meadow`, `valley-fire` and `valley-blaze` (the landing's meadow seen
-  from 40 m, before it is lit, 60 s and 300 s after, the fire left burning), and `valley-wake` (I32: the chemistry made
+  from 40 m, before it is lit, 60 s and 300 s after, the fire left burning, in the fair wind, 8 m/s over the land),
+  (I36: the same blaze in a 16 m/s wind, a `valley-gale` view with `ViewWeather.Fair(3.4286f, ...)` added for the
+  measuring and not kept, cost the same a frame, 3.3 ms, its worst one frame 4.2 ms, a core slice), and `valley-wake` (I32: the chemistry made
   fresh and held through the settle, let go as the measuring starts, so the first wake is in the measured frames), only
   when named (`-bench-views`); each says how many times the valley stepped ("BENCH <view>: the valley stepped"). Two
   players: `node tools/make/net.mjs <folder> 90 local valley` (`NetValleyTest`: the host lights the landing's meadow, its
