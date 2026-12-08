@@ -447,6 +447,24 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   chalk city (Fari and Zelith Streets) is left as it was: its line laid round them crossed the island's lanes three
   times more. The other chalk cities of the wall tests and the bone cities byte for byte. Tool `mainstreet` prints it;
   test `CityWallTests.TonosRoadsLeaveByOneGateEachAndItHasThreeGatesAtMost`.
+- **Each quarter looks its own (C125, from C121's eye-height read: every quarter showed the same grey flint house):** a
+  plan's rules may give each quarter kind a look (`CityPlanRules.quarters`, `CityQuarterLook`: chalk's only, so bone's
+  plans are byte for byte): its flint houses' `floors` (`CityPlans.Tall` takes it over the standing rule: the hill's 3
+  where the plot holds the house and is `tallDepth` deep, the poor quarter's 2 at most), how far `apart` its homes stand
+  and the `gap` use between, its lanes' `laneHalf` and its `dressing` every `dressEvery` metres within `dressWithin` of a
+  plot of its `dressBy` zone. A point's quarter is its nearest quarter's middle (`CityPlans.QuarterAt`, `LookAt`).
+  `CityQuarterLooks.Pack` (before the street beds) slides a home of a quarter with no gap use along its street's side
+  toward the last, up to `PackMost`, so the buildings stand `apart` (each plot narrowed to its building; never onto a
+  cliff, a street, a square, the wall's room, the furniture, a sign, another plot or below the shore's line);
+  `Lanes` narrows a lane to its quarter's half width where no other street ends on it and no home leaves the building
+  line; once the households are sized `Gardens` leaves open (the `gap` use) every home of a quarter with a gap use that
+  stands nearer than `apart` to the last kept along its side, while two households a home still house them; `Dress` stands
+  the dressing by `CityClear`. Play draws the dressing magenta (`KitBuildings.MissingSize`) until chalk draws its
+  pieces. Tonos: the poor quarter 1.53 to 1.34 floors, 7.9 to 3.6 m apart at the middle (23 homes packed), its lanes
+  2.4 to 2.2 m on average (20 narrowed); the hill 2.24 to 2.56 floors (9 to 19 of three), 6.5 to 11.0 m apart (4
+  gardens); the works 74 pieces (sheds, woodpiles, handcarts), the quay 19 (fish racks, net racks, boats drawn up), the
+  poor quarter 107 (water butts, washing lines); 239 households in 235 homes. Tool `quarters [seed:which ...]`; tests
+  `CityQuartersTests`.
 - **The slip is served last (C94):** `Ensure` gives the works it must keep a major road in the order they were laid but
   the shipyard last, so works no road can reach (Rik's bone store and drying racks beside its slip) give their ground
   first and the slip's spur then finds a way through it (`Served`); at 8 m major roads Rik's spine slip was otherwise let

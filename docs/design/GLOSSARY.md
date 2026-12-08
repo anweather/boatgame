@@ -782,6 +782,13 @@ and the sailing word follows once in brackets.
   gates' yards); its **landmarks**, what stands out and orients (the great building first). Each city's `plan.md` names
   its five; a city missing one is not done.
 
+**Quarter's look**, its **gap** and its **dressing**
+: What sets a city's quarter apart at eye height (C125, from C121's eye-height read), held in its plan rules as data
+  (`CityQuarterLook`): its houses' **floors**, how far **apart** its homes stand and the **gap** use that fills the room
+  between (Tonos's hill: an apple garth), its lanes' width, and its **dressing**, the things that stand along its streets
+  by its own work (the quay's fish racks, net racks and boats drawn up; the works' sheds, woodpiles and handcarts; the
+  poor quarter's water butts and washing lines). Not the quarter's **edge** (C126).
+
 **Fishing line**, its **float** and a **twitch**
 : A line trailed from the stern, held or made fast, with a float on it in the wake (not the canoe's float).
   Where fish are under it the float **twitches** and bobs (more where birds are fishing): a chance moment

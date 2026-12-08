@@ -908,6 +908,49 @@ Questions for the user (C138):
    bank laid round it crossed three of the island's lanes. *Recommended:* leave it until seed 24's city is played; the
    other choice is to take it in anyway and lead those lanes round to a main road's gate, as C128 does.
 
+## Each quarter looks its own, 2026-12-08 (C125)
+
+C121's eye-height read told the quarter at 0 of 8 spots: every quarter was the same grey flint house. The plan's rules
+now hold each quarter's look as chalk's data (`CityPlanRules.quarters`, `CityQuarterLook`): its flint houses' floors,
+how far apart its homes stand and what fills the room between, its lanes' width, and the things that dress its streets
+by its own work. Tonos is laid by it (`CityQuarterLooks`: `Pack` and `Lanes` before the street beds, `Gardens` and
+`Dress` once the households are sized). Edges between the quarters are C126's.
+
+| Tonos (`quarters 6:chalk`) | before | after |
+|---|---|---|
+| **Halil Rows** (poor): floors | 1.53 on average (42 of 1, 10 of 2, 12 of 3) | 1.34 (42 of 1, 22 of 2, none of 3) |
+| its houses apart at the middle | 7.9 m, 2% within 1 m | 3.6 m, 20% within 1 m (23 homes slid toward their neighbour) |
+| its lanes | 2.4 m wide | 2.2 m on average (20 lanes at 2.0 m; the rest kept 2.4 where another street ends on them) |
+| its dressing | none | water butts 54, washing lines 53 |
+| **Ralidul Hill** (high): floors | 2.24 (29 of 2, 9 of 3) | 2.56 (15 of 2, 19 of 3: every deep plot that holds the house) |
+| its houses apart at the middle | 6.5 m | 11.0 m (4 homes left as apple garths, their households two to a tall home) |
+| its lanes | 2.4 m | 2.4 m |
+| **Hal Yards** (works): dressing | none | sheds 37, woodpiles 19, handcarts 18, each within 30 m of a works |
+| **Math Quay** (harbour): dressing | none | fish racks 7, net racks 6, boats drawn up 6, each within 40 m of the waterfront |
+| house size (footprint, every quarter) | poor 52 m2, hill 84, works 84, quay 51 | the same |
+| homes, households | 239 homes, 239 households | 235 homes, 239 households (4 homes of two) |
+
+The dressing is magenta in play (`KitBuildings.MissingSize`, the user's rule for what chalk has not drawn yet) until
+chalk draws its pieces. Bone's plans and every other city kind are as before (no looks in their rules). The other chalk
+cities move as Tonos does by their own quarters (seeds 4 and 9 retaken).
+
+**Stills for the PC (C121's eight, as C121 took them, `BOAT_CITY_AT=chalk:6`, 10:00, fair):** `market-1`, `market-2`,
+`quay-1`, `quay-2`, `gate-1`, `gate-2`, `poor-1`, `poor-2`, each read again for "which quarter?". The spots come from the
+plan, so they may have moved with C123, C138 and this; where one now falls on no street, the nearest street point.
+
+Questions for the user (C125):
+
+1. **The poor quarter's flint houses stay two floors among its one-floor cottages.** The plan lays a quarter of its
+   homes poor (60 cottages), and the quarter is drawn round them, so 22 flint houses of the middling stand in it.
+   *Recommended:* keep them, at two floors, so the rows read low; the other choice is more cottages than a quarter of
+   the homes, where the poor quarter lies.
+2. **The hill's gardens are few (4).** Most hill homes already stood 6 m or more apart; the look asks 9 m. *Recommended:*
+   keep 9 m and judge on the stills; the other choice is a hill house every other plot (about 15 gardens), its
+   households two to a home.
+3. **The dressing's pieces.** Fish racks, net racks and boats drawn up on the quay; sheds, woodpiles and handcarts in the
+   works; water butts and washing lines in the poor quarter. *Recommended:* draw them in chalk's round (the city-kind
+   skill, one kind at a time); smoke over the works is the smoky works' own (tannery, tar shed, smithy), not dressing.
+
 ## Decisions made
 
 - **Tonos is the working chalk city**, as Mawas was bone's. The game's world stays as it is (question 1).
