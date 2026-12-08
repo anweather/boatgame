@@ -154,6 +154,26 @@ float4 Region2(float2 xz)
     return lerp(SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, uv, 0), mean, RegionBeyond(uv));
 }
 
+float4 Region2Soft(float2 xz)
+{
+    const float n = 128.0;
+    float2 uv = (xz - _CloudRegionRect.xy) * _CloudRegionRect.z;
+    float beyond = RegionBeyond(uv);
+    float4 mean = SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, saturate(uv), RegionWhole);
+    if (beyond >= 1.0) return mean;
+    float2 t = uv * n - 0.5;
+    float2 i = floor(t), f = t - i, f2 = f * f, f3 = f2 * f;
+    float2 w0 = (1.0 - 3.0 * f + 3.0 * f2 - f3) / 6.0, w1 = (4.0 - 6.0 * f2 + 3.0 * f3) / 6.0;
+    float2 w2 = (1.0 + 3.0 * f + 3.0 * f2 - 3.0 * f3) / 6.0, w3 = f3 / 6.0;
+    float2 g0 = w0 + w1, g1 = w2 + w3;
+    float2 h0 = (i - 0.5 + w1 / g0) / n, h1 = (i + 1.5 + w3 / g1) / n;
+    float4 near = (SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, float2(h0.x, h0.y), 0) * g0.x
+          + SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, float2(h1.x, h0.y), 0) * g1.x) * g0.y
+         + (SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, float2(h0.x, h1.y), 0) * g0.x
+          + SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, float2(h1.x, h1.y), 0) * g1.x) * g1.y;
+    return lerp(near, mean, beyond);
+}
+
 // The regional weather at a place. Its texels are a kilometre across and tall clouds take their height
 // from it, so it's read through a cubic (B-spline) filter, four blended reads: no creases and no
 // terraces, which would show as slabs and boxes in the towers.
@@ -306,6 +326,30 @@ float Noise2(float2 xz, float slice)
     return SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, float3(uv.x, slice, uv.y), 0).r;
 }
 
+static float SkyPixelSpread = 0.0;
+static const float SheetTexelsAPixel = 2.5;
+
+float SheetLod(float height, float3 d, float texelMetres)
+{
+    float across = abs(height - _WorldSpaceCameraPos.y) * SkyPixelSpread / max(d.y * d.y, 1e-6);
+    return max(0.0, log2(max(across / texelMetres, 1e-6)) + SheetTexelsAPixel);
+}
+
+static const float MidLayerTexel = 62.5;
+
+float MarchLod(float3 p, float dist, float texelMetres)
+{
+    if (dist <= 0.0) return 0.0;
+    float across = dist * dist * SkyPixelSpread / max(abs(p.y - _WorldSpaceCameraPos.y), 1.0);
+    return max(0.0, log2(max(across / texelMetres, 1e-6)));
+}
+
+float Noise2Lod(float2 xz, float slice, float lod)
+{
+    float2 uv = lerp(Smooth(xz, 64.0), xz, saturate(lod));
+    return SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, float3(uv.x, slice, uv.y), lod).r;
+}
+
 // Where clouds stand (Sky.cs, Footprints): r round cells, 1 in the middle of each and 0 at its rim; g
 // broad lumps. The size is how far the texture reaches before it repeats (it must divide 120 km).
 float2 Footprints(float2 xz, float size)
@@ -314,7 +358,7 @@ float2 Footprints(float2 xz, float size)
 }
 
 // Altocumulus: a thin, patchy sheet of small puffs in the middle sky, in patches tens of km across.
-float MidLayer(float3 p, float3 q)
+float MidLayer(float3 p, float3 q, float lod)
 {
     const float bottom = 5000.0, thick = 350.0;
     float h = (p.y - bottom) / thick;
@@ -322,8 +366,8 @@ float MidLayer(float3 p, float3 q)
     float amount = saturate((Noise2(q.xz / 40000.0, 0.91) - 0.55) * 4.0);
     if (amount < 0.01) return 0.0;
     float profile = saturate(h / 0.3) * saturate((1.0 - h) / 0.4);
-    float n = SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, q / 2000.0, 0).r * 0.6
-            + SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / 4000.0, 0).r * 0.4;
+    float n = SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, q / 2000.0, lod).r * 0.6
+            + SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / 4000.0, lod).r * 0.4;
     return saturate(Rescale(n, 1.0 - amount * profile * 0.8, 1.0, 0.0, 1.0)) * 0.6;
 }
 
@@ -331,7 +375,7 @@ float MidLayerAt(float2 xz)
 {
     float2 lean = _CloudWindDir * (5175.0 - _CloudBase) / (_CloudTop - _CloudBase) * 2500.0;
     float3 q = float3(xz.x + _CloudWind.x - lean.x, 5175.0 - _CloudWind.y * 0.3, xz.y + _CloudWind.z - lean.y);
-    return MidLayer(float3(xz.x, 5175.0, xz.y), q);
+    return MidLayer(float3(xz.x, 5175.0, xz.y), q, 0.0);
 }
 
 static const float StormDeck = 0.1;
@@ -631,7 +675,7 @@ float Density(float3 p, float dist, out float local, out float storm)
     float sheetBase = 0.2 * (1.0 - smoothstep(0.12, 0.75, rainSheet));
     storm = max(max(rg.b * lerp(0.35, 1.0, saturate(max(towers, rg.a - 0.5))), rg.a * 0.5), rainSheet * sqrt(rainSheet) * 0.8);
     // (The patches of middle puffs stand above the grey veil: where the veil is thick they're hidden by it.)
-    float sheets = max(MidLayer(p, q) * saturate(1.0 - front.g * 1.6), Anvil(q, layer, p.xz - lean + warp * StormWobble, dist >= 0.0));
+    float sheets = max(MidLayer(p, q, MarchLod(p, dist, MidLayerTexel)) * saturate(1.0 - front.g * 1.6), Anvil(q, layer, p.xz - lean + warp * StormWobble, dist >= 0.0));
     float boost = 1.0 + 1.5 * storm;
 
     // How damp the air is: the regional humidity; where the weather is overcast, damp enough to sheet over.
@@ -1014,8 +1058,8 @@ float CirrusCover(float3 d)
     float t = (CirrusHeight - _WorldSpaceCameraPos.y) / d.y;
     float2 xz = _WorldSpaceCameraPos.xz + d.xz * t + _CloudWind.xz * 2.0;
     float3 q = float3(xz.x / 30000.0, 0.37, xz.y / 10000.0);
-    float n = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q, 0).r * 0.7
-            + SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, q * float3(5, 1, 3), 0).r * 0.3;
+    float n = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q, SheetLod(CirrusHeight, d, 10000.0 / 64.0)).r * 0.7
+            + SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, q * float3(5, 1, 3), SheetLod(CirrusHeight, d, 10000.0 / 3.0 / 32.0)).r * 0.3;
     return saturate((n - (1.0 - _CirrusCover * 0.6)) * 3.0) * smoothstep(0.02, 0.2, d.y) * 0.55;
 }
 
@@ -1170,31 +1214,31 @@ float3 Veils(float3 d, float3 sun, float3 sky)
     float fade = smoothstep(0.0, 0.03, d.y);
 
     float2 xz = camera.xz + d.xz * ((9000.0 - camera.y) / d.y);
-    float4 w = Region2(xz);
+    float4 w = Region2Soft(xz);
     float2 dr = xz + _CloudWind.xz * 2.0;
     float3 lit = SunAt(9000.0, sun);
     float3 white = lit * 0.75 * (0.6 + 0.4 * Phase(mu, 0.5)) + _AmbientTop * 0.5;
     if (w.r > 0.01)
     {
-        float streak = Noise2(dr / float2(40000.0, 15000.0), 0.52);
+        float streak = Noise2Lod(dr / float2(40000.0, 15000.0), 0.52, SheetLod(9000.0, d, 15000.0 / 64.0));
         sky = lerp(sky, white, saturate(w.r * (0.7 + 0.3 * streak) * 0.5) * fade);
         float angle = acos(clamp(mu, -1.0, 1.0)) * 57.29578;
         float ring = exp(-pow((angle - 22.5) / 1.1, 2.0)) + 0.3 * exp(-pow(max(angle - 22.5, 0.0) / 3.0, 2.0)) * step(22.5, angle);
         sky += lit * float3(1.0, 0.94, 0.88) * ring * w.r * (1.0 - w.g) * 0.2 * fade;
         // Ripples where the veil is thin, in patches.
-        float thin = saturate(w.r * 5.0) * saturate((0.5 - w.r) * 5.0) * saturate((Noise2(dr / 20000.0, 0.9) - 0.4) * 4.0);
+        float thin = saturate(w.r * 5.0) * saturate((0.5 - w.r) * 5.0) * saturate((Noise2Lod(dr / 20000.0, 0.9, SheetLod(9000.0, d, 20000.0 / 64.0)) - 0.4) * 4.0);
         if (thin > 0.01)
         {
-            float n = SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, float3(dr.x / 2400.0, 0.3, dr.y / 2400.0), 0).r;
+            float n = SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, float3(dr.x / 2400.0, 0.3, dr.y / 2400.0), SheetLod(9000.0, d, 2400.0 / 32.0)).r;
             sky = lerp(sky, white, saturate((n - 0.4) * 3.0) * thin * 0.75 * fade);
         }
     }
 
     float2 xz2 = camera.xz + d.xz * ((4500.0 - camera.y) / d.y);
-    float mid = Region2(xz2).g;
+    float mid = Region2Soft(xz2).g;
     if (mid > 0.01)
     {
-        float lumps = Noise2((xz2 + _CloudWind.xz) / 12000.0, 0.44);
+        float lumps = Noise2Lod((xz2 + _CloudWind.xz) / 12000.0, 0.44, SheetLod(4500.0, d, 12000.0 / 64.0));
         float cover = saturate(mid * (0.8 + 0.4 * lumps) * 1.15);
         // Grey, brighter toward the sun (its light spread through the veil).
         float3 grey = _AmbientTop * (0.45 + 0.15 * lumps) + SunAt(4500.0, sun) * (0.06 + 0.5 * pow(saturate(mu), 24.0));

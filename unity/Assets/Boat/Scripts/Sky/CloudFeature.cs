@@ -212,7 +212,7 @@ public class CloudFeature : ScriptableRendererFeature
                     data.raysKept = raysKept;
                     data.raysBlend = quarter ? Mathf.Min(1f, raysBlend * 2.5f) : raysBlend;
                     data.texel = new Vector4(1f / w, 1f / h, w, h);
-                    data.blend = quarter ? Mathf.Min(1f, blend * 2.5f) : blend;
+                    data.blend = blend;
                     data.valid = valid ? 1f : 0f;
                     data.moved = view.at - before.at;
                     builder.UseTexture(traced, AccessFlags.Read);

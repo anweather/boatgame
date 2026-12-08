@@ -1164,15 +1164,15 @@ public partial class Sky : MonoBehaviour, IAirMaker
 
     static Texture3D Noise3D(string name, int size, System.Func<Vector3, float> f)
     {
-        var tex = new Texture3D(size, size, size, TextureFormat.R8, false)
+        var tex = new Texture3D(size, size, size, TextureFormat.R8, true)
         {
             name = name,
             wrapMode = TextureWrapMode.Repeat,
-            filterMode = FilterMode.Bilinear,
+            filterMode = FilterMode.Trilinear,
             hideFlags = HideFlags.DontSave,
         };
         tex.SetPixelData(CloudNoise.Volume(size, f), 0);
-        tex.Apply(false);
+        tex.Apply(true);
         return tex;
     }
 }
