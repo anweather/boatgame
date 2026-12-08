@@ -92,6 +92,34 @@ public class MeteorPlayTests
     }
 
     [Test]
+    public void TheAimAsksTheSeaManyStepsAtOnceAndOneAtATimeOnlyForTheLastCentimetres()
+    {
+        double Swell(double x, double z) => 0.8 * Math.Sin(x / 7.0) + 0.3 * Math.Sin(z / 3.0);
+        foreach (double far in new[] { 20.0, 60.0, 100.0, 250.0, 390.0 })
+        {
+            var look = (far, -2.5, 6.0);
+            int one = 0, batches = 0;
+            bool walked = MeteorAim.Point((0, 2.5, 0), look, Swell, double.NaN, out var slow, out _);
+            bool batched = MeteorAim.Point((0, 2.5, 0), look, (x, z) => { one++; return Swell(x, z); }, (xs, zs, n, into) =>
+            {
+                batches++;
+                for (int i = 0; i < n; i++) into[i] = Swell(xs[i], zs[i]);
+            }, double.NaN, out var fast, out _);
+            Assert.That(batched, Is.EqualTo(walked));
+            Assert.That(fast, Is.EqualTo(slow), $"looking {far} m off");
+            Assert.That(one, Is.LessThanOrEqualTo(10), "one at a time only for the centimetres");
+            Assert.That(batches, Is.LessThanOrEqualTo(4), "the steps a batch at a time");
+        }
+        int sky = 0;
+        Assert.That(MeteorAim.Point((0, 2.5, 0), (1, 0.02, 0), Swell, (xs, zs, n, into) =>
+        {
+            sky += n;
+            for (int i = 0; i < n; i++) into[i] = Swell(xs[i], zs[i]);
+        }, double.NaN, out _, out _), Is.False);
+        Assert.That(sky, Is.EqualTo(MeteorAim.MostSteps - 1), "a look over the horizon walks every step to the farthest");
+    }
+
+    [Test]
     public void TheRingInTheSeaIsTheRingWavesOwnAndItsDrawnNumbersMatchIt()
     {
         var rules = Rules();
