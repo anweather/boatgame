@@ -98,6 +98,7 @@
     <BoatTest Include="$(Game)Sky/Tests/CalmTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/LandCloudsTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/FogWallLookTests.cs" Project="sky" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/FogComingTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/CloudNoiseTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Sailing/CrossingSeaTests.cs" Project="integration.sailing" Why="the core's raft and canoe (boats, player's QuickRun) on the crossing's wind and sea (sky, sea), held to play's numbers (T28)" />
     <BoatTest Include="$(Game)Sky/Tests/FogTests.cs" Project="sky" />

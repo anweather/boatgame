@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // How fog looks (B66), in Play mode in the open Editor: a real fog brought over the raft off the village (WeatherAhead.FogIn) and the clock held at its thickest. tell: a dark post stood on the sea at distances along the view, and how far it is told from the fog (its contrast against the fog beside it). glow: the raft set on a line out from the village's fire at night, and how much brighter the fire's glow is than the fog round it at each distance. shots: pictures for the user: the grey wall coming over the water before the fog, in it by day (the village looming, the sun a pale disc), the fire through it at night.
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import * as editor from '../../lib/editor.mjs';
 import { here as machine, root } from '../../lib/machine.mjs';
@@ -29,7 +29,13 @@ node tools/measure/weather/fog.mjs bell [--runs 5] [--from 300]
     raft set --from m off on --runs bearings, headed across, and moved at 1.5 m/s toward the newest stroke heard over the rest
     (heard: over the rest; none heard, it holds its heading) until it is within 25 m of the bell, or 8 minutes go by
 node tools/measure/weather/fog.mjs shots <folder>
-    pictures: the grey wall coming, in the fog by day, the sun through it, the fire through it at night; and a contact sheet`;
+    pictures: the grey wall coming, in the fog by day, the sun through it, the fire through it at night; and a contact sheet
+node tools/measure/weather/fog.mjs bank <folder> [--hour 9] [--size 1920x1080] [--eye 2.2]
+    a fog bank seen coming (B111): a real fog brought over the raft and held at its thickest, the bearing whose edge is
+    crispest, and the eye flown at the raft's deck height (--eye m over the sea: the raft is not carried kilometres) 3 km,
+    1 km and 300 m off that edge, at it and 150 m inside, looking in; a picture at each
+    (the camera drawn into a picture of --size), bank.txt (the wall's distance on the view's bearing, the fog and the haze
+    where the raft is, whether a fog is coming) and a contact sheet`;
 const args = process.argv.slice(2);
 if (!args[0] || args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(args[0] ? 0 : 1); }
 const flag = (name, d) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : d; };
@@ -247,6 +253,67 @@ var at = v.Fire + way * 200f; at.y = SeaInScene.Handed.InScene.level; raft.trans
   await r(`${raftSeen('true')} return 1;`);
 }
 
+async function bankShot(file, w, h) {
+  if (existsSync(file)) execFileSync(machine.python, ['-c', `import os; os.remove(r"${file}")`]);
+  await r(`var cam = UnityEngine.Camera.main; cam.targetTexture = new UnityEngine.RenderTexture(${w}, ${h}, 24, UnityEngine.RenderTextureFormat.ARGB32) { name = "fog.mjs bank" }; return 1;`);
+  await editor.seconds(3);
+  await r(`var cam = UnityEngine.Camera.main; var rt = cam.targetTexture; var was = UnityEngine.RenderTexture.active; UnityEngine.RenderTexture.active = rt;
+var t = new UnityEngine.Texture2D(${w}, ${h}, UnityEngine.TextureFormat.RGB24, false); t.ReadPixels(new UnityEngine.Rect(0, 0, ${w}, ${h}), 0, 0); t.Apply(); UnityEngine.RenderTexture.active = was;
+System.IO.File.WriteAllBytes(@"${file}", UnityEngine.ImageConversion.EncodeToPNG(t)); cam.targetTexture = null; rt.Release(); UnityEngine.Object.Destroy(rt); UnityEngine.Object.Destroy(t); return 1;`);
+  return file;
+}
+
+async function bank(folder) {
+  const out = path.resolve(folder);
+  mkdirSync(out, { recursive: true });
+  const [w, h] = flag('--size', '1920x1080').split('x').map(Number);
+  const eyeOver = Number(flag('--eye', 2.2));
+  await start();
+  await r(`SkyInScene.Handed.InScene.SetHour(${Number(flag('--hour', 9))}f); return 1;`);
+  const f = await bring(30);
+  await r('GameClock.SetMultiplier(4f); return 1;');
+  await editor.until('return SkyInScene.Handed.InScene.FogHere >= 0.999f;', { seconds: 240, every: 500, what: 'the fog at its thickest over the raft' });
+  const held = Number(await r(`return GameClock.World.ToString("0.0", ${inv});`)) + 30;
+  await r(hold(held));
+  const edge = (await r(`var eye = UnityEngine.Camera.main.transform.position; var at = new UnityEngine.Vector2(eye.x, eye.z); double now = Pace.WeatherNow; var pace = Pace.Settings;
+int best = -1; float bestEdge = 0f, bestSpan = 1e9f;
+for (int k = 0; k < 16; k++)
+{
+    float a = k * UnityEngine.Mathf.PI / 8f; var way = new UnityEngine.Vector2(UnityEngine.Mathf.Sin(a), UnityEngine.Mathf.Cos(a));
+    float e = -1f, c = -1f;
+    for (float d = 0f; d < 9000f && c < 0f; d += 25f)
+    {
+        var fa = Fog.At(1, at + way * d, now, pace);
+        if (e < 0f && fa.fog < 0.5f) e = d;
+        if (e >= 0f && fa.fog <= 0f && fa.haze <= 0f) c = d;
+        if (e >= 0f && fa.fog >= 0.5f) { e = -1f; c = -1f; }
+    }
+    bool open = c >= 0f;
+    for (float d = c + 25f; open && d < c + 3500f; d += 100f) open = Fog.At(1, at + way * d, now, pace).fog <= 0f;
+    if (open && c - e < bestSpan) { bestSpan = c - e; bestEdge = e; best = k; }
+}
+return best + " " + bestEdge.ToString("0", ${inv}) + " " + bestSpan.ToString("0", ${inv}) + " " + at.x.ToString("0.0", ${inv}) + " " + at.y.ToString("0.0", ${inv});`)).split(' ').map(Number);
+  if (edge[0] < 0) throw new Error('no bearing from the raft with clear water past the fog\'s edge');
+  const lines = [`a fog brought over the raft (forecast ${f.comes} to ${f.goes} s), held at ${held} s of the world's clock; on the bearing ${edge[0] * 22.5} degrees its edge is ${edge[1]} m off and the air is clear ${edge[2]} m past it`];
+  const stops = [[3000, '1-3km-off'], [1000, '2-1km-off'], [300, '3-300m-off'], [0, '4-at-its-edge'], [-150, '5-inside']];
+  for (const [off, name] of stops) {
+    await r(`${raft} float a = ${edge[0]}f * UnityEngine.Mathf.PI / 8f; var way = new UnityEngine.Vector3(UnityEngine.Mathf.Sin(a), 0f, UnityEngine.Mathf.Cos(a));
+var eye = new UnityEngine.Vector3(${edge[3]}f, SeaInScene.Handed.InScene.level + ${eyeOver}f, ${edge[4]}f) + way * (${edge[1]}f + ${off}f);
+if (helm != null) { helm.Aboard(false); if (helm.overview != null) helm.overview.enabled = false; }
+s.enabled = true; s.Fly(true); float yaw = UnityEngine.Mathf.Atan2(-way.x, -way.z) * UnityEngine.Mathf.Rad2Deg; s.Strand(eye - UnityEngine.Vector3.up * s.standHeight, yaw);
+s.TestLook(() => UnityEngine.Camera.main.transform.position - way * 1000f + UnityEngine.Vector3.up * 10f); return 1;`);
+    await editor.seconds(off === stops[0][0] ? 20 : 8);
+    const said = await r(`var sky = SkyInScene.Handed.InScene; float a = ${edge[0]}f * UnityEngine.Mathf.PI / 8f + UnityEngine.Mathf.PI; int k = UnityEngine.Mathf.RoundToInt(a / (UnityEngine.Mathf.PI * 2f) * Sky.WallCount) % Sky.WallCount; float far; float t = sky.WallAt(k, out far);
+return "the wall " + far.ToString("0", ${inv}) + " m off on the view's bearing, drawn " + t.ToString("0.00", ${inv}) + "; here the fog " + sky.FogHere.ToString("0.00", ${inv}) + ", the haze " + sky.BankHere.haze.ToString("0.00", ${inv}) + ", drawn as " + sky.FogLook.ToString("0.00", ${inv}) + "; a fog coming " + sky.FogComing;`);
+    lines.push(`${name}: ${said}`);
+    console.log(`${name}: ${said}`);
+    console.log(await bankShot(path.join(out, `${name}.png`), w, h));
+  }
+  writeFileSync(path.join(out, 'bank.txt'), `${lines.join('\n')}\n`);
+  execFileSync(machine.python, [path.join(root, 'tools', 'views', 'sheet.py'), out], { stdio: 'ignore' });
+  console.log(path.join(out, 'sheet.png'));
+}
+
 async function heard(group, truth, label) {
   await editor.seconds(2);
   await r('var m = SoundMeter.Instance; SoundMeter.Measuring = true; m.BeginStretch(); return 1;');
@@ -417,6 +484,7 @@ try {
   else if (args[0] === 'reef') await reef();
   else if (args[0] === 'bell') await bell();
   else if (args[0] === 'shots') await shots(args[1] ?? 'fog-shots');
+  else if (args[0] === 'bank') await bank(args[1] ?? 'fog-bank');
   else { console.log(usage); process.exit(1); }
   await r(`GameClock.GiveUpSource("fog.mjs"); GameClock.GiveUpSpeed("fog.mjs"); GameClock.SetMultiplier(1f); ${raft} raft.GetComponent<UnityEngine.Rigidbody>().isKinematic = false; return 1;`).catch(() => { });
   if (args.includes('--stop')) await editor.stopPlay();

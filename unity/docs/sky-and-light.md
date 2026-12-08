@@ -604,8 +604,9 @@ where the camera is (`Sky.SeeHere`, `Fog.SeeFar`; `weather-and-storms.md`):
   so is each burning torch's (half as bright, 0.6 as wide). The glow's
   material (`_FogThrough` 1) is not faded with the shapes.
 - **The grey wall** (`FogWall`, `Boat/Fog Wall`): while a haze is up where
-  the camera is (`Sky.BankHere.haze`), 32 ways round it are each searched
-  out to 1.2 km for fog (`Fog.At`, two ways a frame), and a band 80 m high
+  the camera is (`Sky.BankHere.haze`), or from clear water while a fog's bank lies within 4.5 km (B111, `Fog.Coming`,
+  asked once a second, `ComingEvery`: the lattice's nine nearest banks, each plan's drift, within `Fog.BankSeenFrom`),
+  32 ways round it are each searched out to 4.5 km for fog (`Fog.At`, two ways a frame), and a band 80 m high
   stands on the water where the fog first reaches 0.5, in a grey a little
   darker than the fog's (`WallBright`), hazed by half the scene's fog
   (`WallHazed`), with ragged tops. It fades as the fog closes in round the
@@ -622,6 +623,11 @@ where the camera is (`Sky.SeeHere`, `Fog.SeeFar`; `weather-and-storms.md`):
   of 11 a turn, the 29 and 67 dropped): from 30 m over Mawas's quay, in the bank, the ragged line stood as tall blurred
   vertical columns over the sea, 9 to 14 degrees apart, a column spread of 9.6 of 255 (the user's "blurry vertical
   lines scanning across"); now the wall close round the eye stands WallHigh all round and thins by height alone.
+  Seen from kilometres off it stands taller (B111, `FogWallLook.Tall`: as it stood within 800 m, 2.5 times it from 3 km)
+  and its foot sits on the curved sea (`WorldShapes.Drop`), so from 3 km a soft-topped grey bank lies along the line
+  with the sea and the far isles behind it lost in it; at 1 km and 300 m it fills more of the line, at its edge it is
+  a grey wall and inside it the fog's own look (B66). It moves as the fog's edge does: it is drawn where `Fog.At`
+  says the fog is. `measure/weather/fog.mjs bank <folder>`: the series, 3 km, 1 km, 300 m off, at the edge and inside.
 - **Bench views** (`BenchViews`): `fog-sea`, `fog-island` and `fog-night`
   hold a fog at its thickest (`Sky.heldFog`).
 - `node tools/measure/weather/fog.mjs tell`: a fog brought over the raft and held at its

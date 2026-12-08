@@ -1,14 +1,15 @@
 using UnityEngine;
 
-// Fog as it looks (B66, GLOSSARY: fog), the sky's part: from how far the weather says you see where the camera is (Fog.SeeFar, B60) the haze thickens until a dark shape is lost at that distance, its colour goes a flat grey, the sun's light goes flat and the sky closes over so the sun is a pale disc; lights glow through it further than shapes are seen (GlowThrough); and before a fog comes its bank is drawn as a grey wall standing on the water where the fog lies (FogWall), from the same numbers on every machine.
+// Fog as it looks (B66, GLOSSARY: fog), the sky's part: from how far the weather says you see where the camera is (Fog.SeeFar, B60) the haze thickens until a dark shape is lost at that distance, its colour goes a flat grey, the sun's light goes flat and the sky closes over so the sun is a pale disc; lights glow through it further than shapes are seen (GlowThrough); and before a fog comes its bank is drawn as a grey wall standing on the water where the fog lies (FogWall), seen from clear water a few kilometres off (B111, Fog.Coming), from the same numbers on every machine.
 public partial class Sky
 {
     public Shader fogWall;
     public Fog.Amounts? heldFog;
 
     public const float Told = 1.7308f, SunLowest = 0.05f, SkyDepthInFog = 3f, ShapeOfLook = 1.5f, CatchUp = 0.5f, WallLow = -4f, WallHigh = 80f, WallBright = 0.72f, WallHazed = 0.5f, GlowReach = 2.5f, GlowWide = 0.08f, GlowLeast = 3f;
+    public const float ComingEvery = 1f;
     const int WallWays = 32, WallWaysAFrame = 2;
-    static readonly float[] WallSteps = { 80f, 160f, 250f, 350f, 470f, 600f, 750f, 900f, 1050f, 1200f };
+    static readonly float[] WallSteps = { 80f, 160f, 250f, 350f, 470f, 600f, 750f, 900f, 1050f, 1200f, 1500f, 1900f, 2400f, 3000f, 3700f, Fog.BankSeenFrom };
 
     public Fog.Amounts BankHere { get; private set; }
 
@@ -79,7 +80,10 @@ public partial class Sky
     Color[] wallColors;
     readonly float[] wallFar = new float[WallWays], wallThick = new float[WallWays], wallFarShown = new float[WallWays], wallThickShown = new float[WallWays];
     int wallNext;
-    bool wallAny;
+    bool wallAny, fogComing;
+    float nextComing;
+
+    public bool FogComing => fogComing;
 
     public float WallAt(int way, out float far)
     {
@@ -114,7 +118,14 @@ public partial class Sky
         if (cam == null) return;
         var eye = cam.transform.position;
         var at = new Vector2(eye.x, eye.z);
-        bool near = BankHere.haze > 0f && heldFog == null;
+        bool ownWeather = heldFog == null && force == null && held == null && !double.IsPositiveInfinity(breezeUntil);
+        if (!ownWeather) fogComing = false;
+        else if (GameClock.Reached(nextComing))
+        {
+            nextComing = GameClock.Time + ComingEvery;
+            fogComing = Fog.Coming(seed, at, Pace.WeatherNow, Pace.Settings, Fog.BankSeenFrom);
+        }
+        bool near = ownWeather && (BankHere.haze > 0f || fogComing);
         if (!near && !wallAny) return;
         if (near)
         {
@@ -195,10 +206,11 @@ public partial class Sky
         {
             int k = i % WallWays;
             float a = k * Mathf.PI * 2f / WallWays, r = Mathf.Max(wallFarShown[k], 30f), thick = wallThickShown[k];
-            var p = new Vector3(eye.x + Mathf.Sin(a) * r, level, eye.z + Mathf.Cos(a) * r);
-            float rolling = WallHigh * (0.6f + 0.4f * Mathf.Clamp01(thick)) * (1f + 0.18f * Mathf.Sin(a * 3f + seed) + 0.1f * Mathf.Sin(a * 7f + seed * 0.37f));
+            var p = new Vector3(eye.x + Mathf.Sin(a) * r, level - WorldShapes.Now.Drop(r, 0f), eye.z + Mathf.Cos(a) * r);
+            float tall = WallHigh * FogWallLook.Tall(r);
+            float rolling = tall * (0.6f + 0.4f * Mathf.Clamp01(thick)) * (1f + 0.18f * Mathf.Sin(a * 3f + seed) + 0.1f * Mathf.Sin(a * 7f + seed * 0.37f));
             float ragged = FogWallLook.Ragged(wallFarShown[k], eye.y - level, rolling);
-            float high = Mathf.Lerp(WallHigh, rolling, ragged);
+            float high = Mathf.Lerp(tall, rolling, ragged);
             wallPoints[i * 2] = p + Vector3.up * WallLow;
             wallPoints[i * 2 + 1] = p + Vector3.up * high;
             var c = new Color(ragged, 1f, 1f, SideFaded(wallThickShown, wallFarShown, k) * (1f - FogLook));

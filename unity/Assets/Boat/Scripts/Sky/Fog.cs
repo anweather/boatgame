@@ -12,7 +12,7 @@ public static class Fog
     public static readonly WeatherSetting FogKm = new("fogKm", 6f, 2f, 50f, "how far apart the fog banks' middles are, in km (each bank 1.2 times as wide)");
 
     public const float Clear = 30000f, HazeSee = 3000f, FogWind = 0.4f, WindFrom = 7f, WindGone = 10f, StormFrom = 0.1f, StormGone = 0.3f, RainAt = 0.2f, Look = 30f, Reach = 0.6f, Rim = 300f, SignRim = 600f, HazeOut = 1200f, EaseOut = 1800f, Apart = 900f, GateCell = 500f, GateLooks = 4f, WallClose = 0.3f,
-        Nuclei = 600f, Grows = 12f, Stagger = 10f, Thickens = 20f, Clears = 60f, Eases = 60f, WallSeen = 1000f, DawnHour = 6f, AfterRain = 0.3f, DawnFrom = -1f, DawnSpan = 0.7f;
+        Nuclei = 600f, Grows = 12f, Stagger = 10f, Thickens = 20f, Clears = 60f, Eases = 60f, WallSeen = 1000f, BankSeenFrom = 4500f, DawnHour = 6f, AfterRain = 0.3f, DawnFrom = -1f, DawnSpan = 0.7f;
 
     public const int Anywhere = 0, AtDawn = 1, AfterRainStops = 2;
 
@@ -98,6 +98,33 @@ public static class Fog
                 most = Mathf.Max(most, At(seed, place + new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * r, weather, pace).fog);
             }
         return most;
+    }
+
+    public static bool Coming(int seed, Vector2 xz, double weather, PaceSettings pace, float within)
+    {
+        if (double.IsNaN(weather) || pace[FogDays] <= 0f || pace.weatherPace <= 0f) return false;
+        xz = World.Wrap(xz);
+        double clock = Storms.Clock(weather, pace), period = Period(pace);
+        float spacing = Spacing(pace), row = spacing * 0.8660254f, reach = Reach * spacing, lead = pace[FogSignMinutes] * 60f;
+        float fj = xz.y / row;
+        long cj = (long)System.Math.Round(fj), ci = (long)System.Math.Round(xz.x / spacing - fj * 0.5f);
+        for (int k = 0; k < 9; k++)
+        {
+            long j = cj - 1 + k / 3, i = Column(ci - 1 + k % 3, j, spacing);
+            var site = Where(seed, ci - 1 + k % 3, j, spacing);
+            if ((site - xz).sqrMagnitude > (reach + within + 6000f) * (reach + within + 6000f)) continue;
+            double phase = (((i - j) % 3 + 3) % 3) / 3.0;
+            long g0 = (long)System.Math.Floor(clock / period - phase);
+            for (long g = g0 - 2; g <= g0 + 1; g++)
+            {
+                var plan = Plan(seed, i, j, g, Where(seed, i, j, spacing), pace);
+                if (double.IsNaN(plan.start)) continue;
+                float u = (float)(clock - plan.start);
+                if (u < -lead || u > ArriveMost + plan.lasts + Clears) continue;
+                if ((xz - (site + plan.drift * u)).magnitude - reach < within) return true;
+            }
+        }
+        return false;
     }
 
     struct Bank
