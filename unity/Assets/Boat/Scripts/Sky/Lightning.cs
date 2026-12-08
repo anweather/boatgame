@@ -72,6 +72,11 @@ public class Lightning : MonoBehaviour
 
     void OnEnable()
     {
+        if (Application.isPlaying)
+        {
+            Sounds.Ready(ThunderRumble);
+            Sounds.Ready(ThunderCrack);
+        }
         var lampGo = new GameObject("Lightning light") { hideFlags = HideFlags.DontSave };
         lampGo.transform.SetParent(transform, false);
         lamp = lampGo.AddComponent<Light>();
@@ -435,7 +440,7 @@ public class Lightning : MonoBehaviour
     }
 
     // Thunder's rumble: deep noise that swells at once and rolls away over seconds, in lumps.
-    public static AudioClip Rumble()
+    public static float[] RumbleSamples()
     {
         const int rate = 22050;
         var data = new float[rate * 8];
@@ -452,14 +457,11 @@ public class Lightning : MonoBehaviour
             peak = Mathf.Max(peak, Mathf.Abs(data[i]));
         }
         for (int i = 0; i < data.Length; i++) data[i] *= 0.9f / peak;
-        var clip = AudioClip.Create(ThunderRumble, data.Length, 1, rate, false);
-        clip.hideFlags = HideFlags.DontSave;
-        clip.SetData(data, 0);
-        return clip;
+        return data;
     }
 
     // A near strike's crack: a sharp tearing burst.
-    public static AudioClip Crack()
+    public static float[] CrackSamples()
     {
         const int rate = 22050;
         var data = new float[rate];
@@ -473,10 +475,7 @@ public class Lightning : MonoBehaviour
             peak = Mathf.Max(peak, Mathf.Abs(data[i]));
         }
         for (int i = 0; i < data.Length; i++) data[i] *= 0.9f / peak;
-        var clip = AudioClip.Create(ThunderCrack, data.Length, 1, rate, false);
-        clip.hideFlags = HideFlags.DontSave;
-        clip.SetData(data, 0);
-        return clip;
+        return data;
     }
 
     static float White(ref uint state)

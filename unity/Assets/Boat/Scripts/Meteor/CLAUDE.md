@@ -287,7 +287,12 @@ should resolve it; today that is the host.
   in one frame making her patches' view for the strike (`MeteorTargets.Of`: `BoatPatches.RoleOf`'s culture-aware
   string tests over her 15,708 patches; ordinal since T153, 3 ms); and a held charm's aim (`SpellCharm.Aim`,
   `MeteorAim.Point`'s 0.5 m steps of the sea's height) costs 3 to 7 ms a frame looking 60 m off and about 19 ms when
-  the look meets no sea within 400 m (at or over the horizon, as a rocking deck lifts it).
+  the look meets no sea within 400 m (at or over the horizon, as a rocking deck lifts it). Since B387 the aim asks the
+  sea's height a batch of steps at once on the worker threads (`MeteorAim.SeaAlong`, `Meteors.SeaAlong`: 64 steps, then
+  128, 256, the rest, sampled 64 at a time by `Sea.SampleMany`), one at a time only for its last centimetres, and the
+  ring's 48 heights in one batch (`Meteors.GroundYsAt`). Since B388 the thunder's rumble and crack are made on a worker
+  when the sky starts and when a lightning charm is taken (`Sounds.Ready`, `Lightning.RumbleSamples`), and the hand's
+  icon is worked out on a worker at the start (`SpellCharm.IconsAhead`) and put in its texture at the take.
 - `node tools/measure/boats/hull-holes.mjs <folder> --only meteor`: the ship struck mid-deck and near her rail in
   Play mode, what each broke, charred and lit, her leak and her bilge 25 s on, stills from her deck, alongside at 5 m
   and at 30 m, and a contact sheet.
