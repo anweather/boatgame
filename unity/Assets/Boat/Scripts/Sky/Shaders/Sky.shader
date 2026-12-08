@@ -139,6 +139,7 @@ Shader "Boat/Sky"
             half4 Frag(Varyings i) : SV_Target
             {
                 float3 d = normalize(i.direction);
+                SkyPixelSpread = length(fwidth(d));
                 half3 haze = FarHaze(d);
                 if (UnderTheHorizon(d)) return half4(haze, 1.0);
                 float3 sun = normalize(_SunDirection);

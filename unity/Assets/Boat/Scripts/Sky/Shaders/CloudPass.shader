@@ -1,9 +1,11 @@
 // The clouds traced at low resolution and kept from frame to frame (CloudFeature; the technique is the
 // shipped one, docs/design/reports/Realistic sky and weather.md, phase 2):
 //   0 Trace: march the clouds and the rain for each texel of a half-resolution view, starting each
-//     march at a different offset every frame (an animated interleaved-gradient pattern: fixed, not
-//     random, so it doesn't break D2);
-//   1 Resolve: blend the new trace into what was kept, found where it was last frame by the camera's
+//     march at a different offset every frame (a hash of the traced texel stepped on by the golden ratio
+//     each frame, B389: fixed, not random, so it doesn't break D2, and with no pattern a turning view
+//     could freeze onto the sky as rows of dashes);
+//   1 Resolve: blend the new trace (where a pixel was not traced this frame, the trace smoothed up to
+//     it, B389) into what was kept, found where it was last frame by the camera's
 //     turning and by its moving against the cloud seen there (the trace's distance to it, F37: flying,
 //     the clouds near move across the view), clamped to the new frame's neighbourhood so moving clouds
 //     don't smear. The grain averages out; the skybox (Sky.shader) looks the result up by direction.
@@ -57,20 +59,29 @@ Shader "Hidden/Boat/Cloud Pass"
             };
 
             static const float CloudsUnderTheHorizon = 0.02;
+            static const float JitterStep = 0.618034;
+
+            float Scattered(float2 at)
+            {
+                uint s = (uint)at.x + (uint)at.y * 65536u;
+                s = s * 747796405u + 2891336453u;
+                uint w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u;
+                return ((w >> 22u) ^ w) * (1.0 / 4294967296.0);
+            }
 
             Traced Trace(Varyings i)
             {
                 Traced o;
                 // The pixel of the kept picture this one is traced for: this frame's one of its block.
-                float2 whole = floor(i.uv * TracedSize()) * _CloudSparse.z + _CloudSparse.xy;
+                float2 block = floor(i.uv * TracedSize());
+                float2 whole = block * _CloudSparse.z + _CloudSparse.xy;
                 float3 d = ViewDirection((whole + 0.5) * _CloudTexel.xy);
                 o.clouds = float4(0.0, 0.0, 0.0, 1.0);
                 o.rays = float2(1.0, CloudSeenNowhere * 0.001);
                 if (UnderTheHorizon(d + float3(0.0, CloudsUnderTheHorizon, 0.0))) return o;
                 float3 sun = normalize(_SunDirection);
-                // Jimenez's interleaved gradient noise, moved on each frame.
-                float2 pixel = whole + 0.5 + _CloudFrame * 5.588238;
-                float jitter = frac(52.9829189 * frac(dot(pixel, float2(0.06711056, 0.00583715))));
+                SkyPixelSpread = 2.0 * _CloudViewTan.y * _CloudTexel.y;
+                float jitter = frac(Scattered(block) + _CloudFrame * JitterStep);
                 float3 air = UnderDeck(d, Atmosphere(d, sun), sun);
                 o.clouds = CloudsAndRain(d, sun, whole + 0.5, jitter, air);
                 float seen = CloudSeenAt * 0.001;
@@ -153,8 +164,7 @@ Shader "Hidden/Boat/Cloud Pass"
                 }
                 float4 kept = clamp(SAMPLE_TEXTURE2D_LOD(_CloudHistory, sampler_CloudHistory, before, 0), lo, hi);
                 float keptRays = SAMPLE_TEXTURE2D_LOD(_CloudRaysHistory, sampler_CloudRaysHistory, before, 0).r;
-                // Traced anew this frame: some of the new goes in. Not its turn: it keeps what it had.
-                o.clouds = traced ? lerp(kept, now, _CloudBlend) : kept;
+                o.clouds = lerp(kept, traced ? now : clamp(rough, lo, hi), _CloudBlend);
                 o.rays = traced ? lerp(keptRays, rays, _CloudRaysBlend) : keptRays;
                 return o;
             }

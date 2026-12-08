@@ -114,6 +114,24 @@ shaders in `Assets/Boat/Shaders/`. The day and the night: D15,
     against 0 at 1,000 m, 2 against 0 under the storm 70 km off and 2 against 0 under the one 30 km off (each before's
     worst an island's tower, 64 to 83); the sky's raggedness 3.16 against 2.68 at 400 m and 3.32 against 2.81 at 100 m
     at the film's tenth second, where the same sky still is 1.46 and 1.56 (flying still softens and roughens it some).
+  - **No dashes over the horizon, no combed edges (B389, the user, watching T154's zoomed pans: "little wavy guys").**
+    Three faults, each seen still and panning 6 degrees a second in a 15-degree view from 10 and 20 m: (1) the trace's
+    start offset was Jimenez's interleaved gradient noise moved 5.6 pixels a frame, read on the kept picture's pixels
+    though only every other one is traced a frame: along a traced row the offset crept by a ninth a pixel, so a small
+    far cloud came out as rows of dashes, and a pan near 6 pixels a frame held the pattern still on the sky, where the
+    history could not smooth it (the band of wavy dashes just over the line, the far band's ten long strides the
+    noisiest); now a hash of the traced texel (`Scattered`) stepped on by the golden ratio each frame (`JitterStep`).
+    (2) With one pixel in four traced, a pixel not traced kept its old value untouched, each of the four averaging its
+    own few samples (0.375 of each new one): combed, chequered cloud edges; now every pixel takes some of the new frame
+    each frame at `CloudFeature.blend`, a pixel not traced the trace smoothed up to it (clamped as the kept one is).
+    (3) The sheets drawn per pixel (the cirrus, the veils' streaks, ripples and the grey veil's lumps) and the middle
+    puffs in the march read their noise at full detail however far: near the line a pixel row spans hundreds of metres
+    of a sheet, so the noise aliased into fine horizontal lines and speckle. The noise textures have mips now, and each
+    read takes the mip of a pixel's footprint across the rows (`SheetLod`: the sheet's height over the eye, the pixel's
+    angle `SkyPixelSpread`, `fwidth` of the view in the skybox and a kept pixel's in the trace, over the view's rise
+    squared, `SheetTexelsAPixel` (2.5) mips finer; `MarchLod` for the middle puffs, by the march's distance); the
+    veils' weather map is read through the cubic filter (`Region2Soft`), so its 1 km texels leave no creases. Films:
+    `tools/views/far/b389-horizon-views.txt`, measured by `tools/views/horizon_dashes.py`.
   - Rays at sunrise and sunset (B62, B68; `SkyCommon.hlsl`, `RaysShade`):
     the clouds' shadows in the air and on the cirrus, from the sun 6
     degrees below the horizon to 15 up (gone by 20; none by moonlight).
