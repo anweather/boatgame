@@ -105,6 +105,13 @@ public sealed class CityPlanRules
 
     public float HalfOf(RoadRank rank) => rank == RoadRank.Major ? majorHalf : rank == RoadRank.Minor ? minorHalf : laneHalf;
 
+    public System.Collections.Generic.IEnumerable<float> HalvesOf(CityStreet s, string quarter)
+    {
+        yield return HalfOf(s.rank);
+        if (Ordered && s.main) yield return MainHalf;
+        if (s.rank == RoadRank.Lane) yield return LaneHalfIn(quarter);
+    }
+
     public static readonly CityPlanRules[] All =
     {
         new CityPlanRules(CityLayout.StreetAndPlots, terrace: 10f, innFire: true, wall: CityWalls.Chalk, laneHalf: Chalk.LaneHalf, squareArms: Chalk.SquareArms, squareRank: RoadRank.Minor, squareArm: Chalk.SquareArm, tallFloors: Chalk.TallFloors, tallDepth: Chalk.TallDepth, tallMiddleOnly: true, edgeTrades: true, mostHouseholds: Chalk.MostHouseholds, buildingLine: Chalk.BuildingLine, doorStep: Chalk.DoorStep, squareRise: Chalk.SquareRise, squareStep: Chalk.SquareStep, rowCore: Chalk.RowCore, blockEvery: Chalk.BlockEvery, blockLong: Chalk.BlockLong, order: Chalk.Order, quarters: Chalk.Quarters),
