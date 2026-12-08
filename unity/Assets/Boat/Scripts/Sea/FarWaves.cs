@@ -5,7 +5,7 @@ public static class FarWaves
 {
     public const float EyeFrom = 4f, EyeFull = 30f, MeshFrom = 2f, MeshFade = 0.5f, PixelsFrom = 1.5f, PixelsFade = 0.67f;
     public const int Picked = 12, LowDetailPicked = 6, SwellsPicked = 3, PickMost = 16;
-    public const float CapCell = 27f, CapRadius = 3f, CapLayers = 3f, CapShareMost = 0.7f, CapsOnCrests = 1.5f;
+    public const float CapCell = 22f, CapRadius = 3f, CapLayers = 2f, CapShareMost = 0.7f, CapsOnCrests = 1.5f;
 
     public static int Wanted(int detail) => detail <= 0 ? LowDetailPicked : Picked;
 
@@ -30,11 +30,34 @@ public static class FarWaves
         return n;
     }
 
-    public static void Packed(int[] picked, int count, Vector4[] into)
+    public static void Packed(Vector4[] waveA, Vector4[] waveB, int[] picked, int count, Vector4[] intoA, Vector4[] intoB)
     {
-        for (int i = 0; i < into.Length; i++)
-            into[i] = new Vector4(At(4 * i), At(4 * i + 1), At(4 * i + 2), At(4 * i + 3));
-        float At(int j) => j < count ? picked[j] : 0f;
+        System.Array.Sort(picked, 0, count, Longest.Of(waveA));
+        for (int j = 0; j < intoA.Length; j++)
+        {
+            if (j >= count)
+            {
+                intoA[j] = intoB[j] = Vector4.zero;
+                continue;
+            }
+            int i = picked[j];
+            intoA[j] = waveA[i];
+            intoB[j] = new Vector4(waveB[i].y, 2f * Mathf.PI / waveA[i].z, waveB[i].w > 0.5f ? 1f : 0f, i);
+        }
+    }
+
+    sealed class Longest : System.Collections.Generic.IComparer<int>
+    {
+        Vector4[] waves;
+        static readonly Longest Shared = new();
+
+        public static Longest Of(Vector4[] waves)
+        {
+            Shared.waves = waves;
+            return Shared;
+        }
+
+        public int Compare(int x, int y) => waves[x].z != waves[y].z ? waves[x].z.CompareTo(waves[y].z) : x.CompareTo(y);
     }
 
     public static float EyeShare(float eyeOverSea)

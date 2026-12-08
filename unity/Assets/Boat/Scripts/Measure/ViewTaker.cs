@@ -346,7 +346,8 @@ public class ViewTaker : MonoBehaviour
             sunAt.z > 0f ? string.Format(Inv, "\"sunAt\": [{0:0.0000}, {1:0.0000}]", sunAt.x, 1f - sunAt.y) : "\"sunAt\": null",
             string.Format(Inv, "\"under\": {0:0.00}", Underwater.UnderFor(cam.transform.position, Sailor.Mine)),
             "\"layer\": " + Q(v.layer), "\"with\": " + Q(v.with), "\"high\": " + (v.high ? "true" : "false"), "\"flown\": " + (v.flown ? "true" : "false"), "\"loose\": " + v.loose.ToString(Inv),
-            "\"without\": " + (apart ? Q(name + "-without.png") : "null"), "\"outline\": " + (apart ? Q(name + "-outline.png") : "null")) + "}");
+            "\"without\": " + (apart ? Q(name + "-without.png") : "null"), "\"outline\": " + (apart ? Q(name + "-outline.png") : "null"),
+            "\"nosea\": " + (v.noSea && sea != null ? Q(name + "-nosea.png") : "null")) + "}");
         try { File.WriteAllText(Path.Combine(folder, "pictures.json"), "[\n" + string.Join(",\n", pictures) + "\n]\n"); } catch (IOException) { }
     }
 

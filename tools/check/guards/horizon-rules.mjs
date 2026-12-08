@@ -26,6 +26,10 @@ export const limits = {
 
 export const rules = ['black', 'flat', 'haze', 'near', 'block'];
 
+export const farBandExcused = { from: 0.3, to: 2.0, past: 7000, lights: 'at night, and looking into the sun (the sun within 15 degrees of the line and in the picture)', why: 'from 0.3 degrees under the line to 2, or to where the sea is 7 km off where that is lower (2.9 degrees from 500 m on the 2,000 km world): past about 7 km the sea is smaller than a pixel along the view and, with no daylight on it or under the sun\'s glare, shows no wave a pixel could resolve: an honest smooth band, not a smear', ruling: 'RULINGS.md, F23: the far band is ignored at night and into the sun (the user, 2026-12-07)' };
+
+export const landNotCounted = { same: 3, why: 'a far island at night is a silhouette, darker than the sea round it, and right: black counts only the sea, the pixels under the line that change when the sea is not drawn (the view\'s -nosea picture, nosea=1), the land left out', ruling: 'RULINGS.md, F23: black counts sea and sky, not land (the user, 2026-12-07)' };
+
 export const fogBandAccepted = { views: ['hz-1000-fog', 'hz-1600-fog'], block: 0.35, ruling: "RULINGS.md, the fog's even band at the line is accepted (the user, 2026-12-02, F25)" };
 
 const blockLimit = (view) => (fogBandAccepted.views.includes(view) ? fogBandAccepted.block : limits.block);
@@ -135,7 +139,7 @@ export function measureFolder(folder, { asked = null } = {}) {
   const missing = missingViews(names, listed, said, (f) => existsSync(path.join(folder, f)));
   const gone = new Set(missing.map((m) => m.view));
   const pictures = withoutPictures(listed.filter((p) => !gone.has(p.view)));
-  const items = pictures.map((p) => ({ ...p, file: path.join(folder, p.file), without: p.without ? path.join(folder, p.without) : null, outline: p.outline ? path.join(folder, p.outline) : null }));
+  const items = pictures.map((p) => ({ ...p, file: path.join(folder, p.file), without: p.without ? path.join(folder, p.without) : null, outline: p.outline ? path.join(folder, p.outline) : null, nosea: p.nosea ? path.join(folder, p.nosea) : null, farBand: [farBandExcused.to, farBandExcused.past], landSame: landNotCounted.same }));
   const list = path.join(folder, 'measure-items.json'), out = path.join(folder, 'measures.json');
   writeFileSync(list, JSON.stringify(items, null, 1));
   const r = py(['measure', list, out]);

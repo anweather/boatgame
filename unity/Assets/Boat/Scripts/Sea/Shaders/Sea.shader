@@ -152,6 +152,7 @@ Shader "Boat/Sea"
                 float airDist : TEXCOORD3;
                 float4 local : TEXCOORD4; // the place from the sea mesh's middle (m): exact far from the world's; zw: where this water rests
                 float3 swell : TEXCOORD5;
+                float3 farLook : TEXCOORD6;
             };
 
             // A layer of the small waves: tiles of a size (m), turned by an angle (its cos and sin) so
@@ -358,6 +359,8 @@ Shader "Boat/Sea"
                 o.surf = float4(jacobian, offset.y, seenFrom, bedUnder);
                 o.local = float4(input.positionOS.xz + offset.xz, input.positionOS.xz);
                 o.airDist = o.positionCS.w;
+                float2 restWorld = input.positionOS.xz + _SeaOrigin.xy;
+                o.farLook = FarWavesShare() > 0.0 ? float3(SeaRough(restWorld), SeaSeamOther(restWorld), SeaShare(1.0, restWorld)) : float3(1.0, 0.0, 1.0);
                 return o;
             }
 
@@ -453,7 +456,7 @@ Shader "Boat/Sea"
                 float2 farDx = ddx(input.local.zw), farDy = ddy(input.local.zw);
                 [branch] if (farShare > 0.0)
                 {
-                    slope += FarWaves(input.local.zw, farDx, farDy, farCrest, farSlopes) * farShare;
+                    slope += FarWaves(input.local.zw, farDx, farDy, input.farLook, farCrest, farSlopes) * farShare;
                     mss = max(mss - farSlopes * farShare * farShare, mss * FarRoughKept);
                 }
                 farCrest = (farCrest * farShare + input.surf.y) / max(_SeaHs * 0.5, 0.1);

@@ -84,7 +84,7 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
         FineId = Shader.PropertyToID("_SeaFine"), FarId = Shader.PropertyToID("_SeaFar"), HsId = Shader.PropertyToID("_SeaHs"),
         SurfId = Shader.PropertyToID("_SeaSurf"), SurfPhaseId = Shader.PropertyToID("_SeaSurfPhase"), SurfWashId = Shader.PropertyToID("_SeaSurfWash"),
         SeamId = Shader.PropertyToID("_SeaSeam"), SeamTurnId = Shader.PropertyToID("_SeaWaveSeam"),
-        FarWavesId = Shader.PropertyToID("_SeaFarWaves"), FarCapsId = Shader.PropertyToID("_SeaFarCaps"), FarPixelsId = Shader.PropertyToID("_SeaFarPixels"), FarPickId = Shader.PropertyToID("_SeaFarPick");
+        FarWavesId = Shader.PropertyToID("_SeaFarWaves"), FarCapsId = Shader.PropertyToID("_SeaFarCaps"), FarPixelsId = Shader.PropertyToID("_SeaFarPixels"), FarAId = Shader.PropertyToID("_SeaFarA"), FarBId = Shader.PropertyToID("_SeaFarB");
     static float[] detailKept;
     static readonly int LaceId = Shader.PropertyToID("_SeaLace");
     static readonly int DetailKeptId = Shader.PropertyToID("_SeaDetailKept");
@@ -104,7 +104,7 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
     static readonly int StreakAId = Shader.PropertyToID("_SeaStreakA"), StreakBId = Shader.PropertyToID("_SeaStreakB");
 
     readonly int[] farPicked = new int[FarWaves.PickMost];
-    readonly Vector4[] farPick = new Vector4[FarWaves.PickMost / 4];
+    readonly Vector4[] farA = new Vector4[FarWaves.PickMost], farB = new Vector4[FarWaves.PickMost];
     readonly Vector4[] waveA = new Vector4[SeaWaves.MaxDrawn], waveB = new Vector4[SeaWaves.MaxDrawn], seamTurn = new Vector4[SeaWaves.MaxDrawn];
 
     /// <summary>The waves as they are now on the shared clock.</summary>
@@ -478,8 +478,9 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
         Shader.SetGlobalVectorArray(StormBendId, stormShown);
         Shader.SetGlobalInt(CountId, w.drawn);
         int farCount = FarWaves.Pick(waveA, waveB, w.drawn, Settings.Detail, farPicked);
-        FarWaves.Packed(farPicked, farCount, farPick);
-        Shader.SetGlobalVectorArray(FarPickId, farPick);
+        FarWaves.Packed(waveA, waveB, farPicked, farCount, farA, farB);
+        Shader.SetGlobalVectorArray(FarAId, farA);
+        Shader.SetGlobalVectorArray(FarBId, farB);
         Shader.SetGlobalVector(FarWavesId, FarWaves.Packed(farCount, true));
         Shader.SetGlobalVector(FarCapsId, FarWaves.Caps);
         Shader.SetGlobalVector(FarPixelsId, FarWaves.Pixels);

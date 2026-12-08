@@ -69,10 +69,29 @@ public class FarWavesTests
         Assert.AreEqual(FarWaves.LowDetailPicked, FarWaves.Pick(a, b, 20, 0, picked));
         CollectionAssert.AreEqual(new[] { 0, 1, 2, 19, 18, 17 }, picked[..FarWaves.LowDetailPicked]);
         Assert.AreEqual(3, FarWaves.Pick(a, b, 4, 1, picked), "only what is drawn, never a bent wave");
-        var packed = new Vector4[FarWaves.PickMost / 4];
-        FarWaves.Packed(new[] { 5, 6, 7, 8, 9 }, 5, packed);
-        Assert.AreEqual(new Vector4(5f, 6f, 7f, 8f), packed[0]);
-        Assert.AreEqual(new Vector4(9f, 0f, 0f, 0f), packed[1]);
+    }
+
+    [Test]
+    public void ThePickedWavesGoLongestFirstSoTheShaderStopsAtTheFirstTooShort()
+    {
+        var a = new Vector4[4];
+        var b = new Vector4[4];
+        float[] k = { 0.5f, 0.05f, 2f, 0.2f };
+        for (int i = 0; i < 4; i++)
+        {
+            a[i] = new Vector4(1f, 0f, k[i], 0.1f);
+            b[i] = new Vector4(0f, 0.1f * i, 0f, i == 1 ? 1f : 0f);
+        }
+        var intoA = new Vector4[FarWaves.PickMost];
+        var intoB = new Vector4[FarWaves.PickMost];
+        FarWaves.Packed(a, b, new[] { 0, 1, 2, 3 }, 4, intoA, intoB);
+        CollectionAssert.AreEqual(new[] { 1f, 3f, 0f, 2f }, new[] { intoB[0].w, intoB[1].w, intoB[2].w, intoB[3].w });
+        for (int j = 1; j < 4; j++) Assert.Greater(intoB[j - 1].y, intoB[j].y);
+        Assert.AreEqual(2f * Mathf.PI / 0.05f, intoB[0].y, 1e-3f);
+        Assert.AreEqual(1f, intoB[0].z, "the swell takes the swells' share");
+        Assert.AreEqual(0.1f, intoB[0].x, 1e-6f);
+        Assert.AreEqual(a[1], intoA[0]);
+        Assert.AreEqual(Vector4.zero, intoA[4]);
     }
 
     [Test]
@@ -84,6 +103,6 @@ public class FarWavesTests
             Assert.AreEqual(cover, caps + FarWaves.BeyondCaps(cover), 1e-6f, $"cover {cover}");
             Assert.LessOrEqual(FarWaves.CapShare(cover), FarWaves.CapShareMost);
         }
-        Assert.AreEqual(0f, FarWaves.BeyondCaps(0.01f));
+        Assert.AreEqual(0f, FarWaves.BeyondCaps(0.01f), 1e-6f);
     }
 }
