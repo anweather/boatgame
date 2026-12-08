@@ -68,6 +68,7 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
     // The bank's energies now; the sea a steady wind would raise (by hand); the remembered sea at this
     // tick and the next.
     readonly float[] energy = new float[SeaWaves.BankSize], target = new float[SeaWaves.BankSize], scratch = new float[SeaWaves.BankSize];
+    readonly SeaWeather[] pasts = new SeaWeather[SeaWaves.Lags.Length];
     float[] tickNow = new float[SeaWaves.BankSize], tickNext = new float[SeaWaves.BankSize];
     long mixedTick;
     SeaWeather mixedWeather, targetWeather;
@@ -408,7 +409,8 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
     void Remember(long tick, float[] into)
     {
         using var cost = Cost.Of("Sea.Remember");
-        waves.Remembered(past, tick * Tick, into, scratch);
+        SeaPastsAtOnce.Fill(past, tick * Tick, pasts);
+        waves.Remembered(pasts, into, scratch);
     }
 
     static bool Same(in SeaWeather a, in SeaWeather b) =>

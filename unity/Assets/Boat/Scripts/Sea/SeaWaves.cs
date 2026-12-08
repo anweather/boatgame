@@ -178,11 +178,18 @@ public sealed partial class SeaWaves
 
     public void Remembered(System.Func<double, SeaWeather> past, double time, float[] into, float[] scratch)
     {
+        var pasts = new SeaWeather[lags.Length];
+        for (int j = 0; j < lags.Length; j++) pasts[j] = past(System.Math.Max(0.0, time - lags[j]));
+        Remembered(pasts, into, scratch);
+    }
+
+    public void Remembered(SeaWeather[] pasts, float[] into, float[] scratch)
+    {
         System.Array.Clear(into, 0, into.Length);
         var m = Memory;
         for (int j = 0; j < Lags.Length; j++)
         {
-            WindSea(past(System.Math.Max(0.0, time - Lags[j])), scratch);
+            WindSea(pasts[j], scratch);
             for (int i = 0; i < into.Length; i++) into[i] += m[Band(i), j] * scratch[i];
         }
         Grown(into);

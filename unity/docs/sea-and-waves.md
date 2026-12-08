@@ -42,6 +42,11 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
     (`--sets 0` is the sea without them).
 - `Sea`: the surface. It mixes the wave set's energy; its mesh's place is the
   origin waves are measured from.
+  - Once a second of the world's clock it works out the remembered sea at the next whole second
+    (`Sea.Remember`, `SeaPastsAtOnce`, `SeaWaves.Remembered`): the sky's weather here at ten lags back over the last
+    minutes (`Sky.PastAt`, about 1 ms each), asked at once on the engine's worker threads (a job a lag), each thread with its own
+    scratch of the weather's systems, then mixed in the same order as one at a time, so the sea is the same to
+    the bit (T110: 10 to 14 ms in one frame before, the most common long frame aboard).
   - `Sea.Sample` asks about one place. `Sea.SampleMany` asks about many places
     at once on the worker threads (`SeaSampler`, a Burst job): use it for more
     than a few.
