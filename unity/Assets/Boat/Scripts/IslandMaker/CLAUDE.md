@@ -465,6 +465,22 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   gardens); the works 74 pieces (sheds, woodpiles, handcarts), the quay 19 (fish racks, net racks, boats drawn up), the
   poor quarter 107 (water butts, washing lines); 239 households in 235 homes. Tool `quarters [seed:which ...]`; tests
   `CityQuartersTests`.
+- **Edges between the quarters (C126, from C121's eye-height read: crossing from one quarter to the next nothing said
+  so):** a quarter's look may name its `edge` piece and `edgeRank`, the plan rules an `edgeStep` (chalk's only, so
+  bone's plans are byte for byte); `CityPlanRules.EdgeBetween(a, b)` is the higher-ranked quarter's piece. Last in `Lay`,
+  `CityQuarterEdges.Lay` walks each pair's divide (the line where both quarters' middles are nearest, `QuarterAt`'s own) a
+  `Step` (1 m) at a time within `RadiusShare` of the radius, and where it lies among the houses (`Among` 20 m of a building),
+  off every street (`StreetRoom` past its edge), square, doorway, mooring, building, the wall and the furniture, on dry
+  ground (`Above` the shore's line) that is no cliff, stands a piece every `Piece` (2 m), its facing across the divide;
+  where the ground steps `StepRise` (1 m) or more across 4 m the piece is `edgeStep`, facing down, and over `StepMost`
+  (2.5 m) the terrace's bank is the edge and none is laid (`plan.edgeBank` metres). Runs of one piece of `LeastPieces` (2)
+  or more are kept, each a `CityQuarterEdge` (`plan.quarterEdges`), each piece a `CityThing` in the furniture. Then
+  `Mouths`: a street that crosses a divide with no piece within `CrossReach` (8 m) of its side gets a stub of two pieces
+  square to it at its mouth, on each side that has room, slid up to `MouthSlide` (6 m) along it. `Crossings` reads each
+  street's crossing of a divide and its nearest piece. Play draws the pieces magenta (`KitBuildings.MissingSize`) until
+  chalk draws them. Tonos: 348 pieces, 696 m in 72 runs (10 stubs), 71 m of divide on a bank,
+  33 of 34 crossings edged (every major road's). Tool `quarters [seed:which ...] [--png <folder>]`; tests
+  `CityQuarterEdgesTests`.
 - **The slip is served last (C94):** `Ensure` gives the works it must keep a major road in the order they were laid but
   the shipyard last, so works no road can reach (Rik's bone store and drying racks beside its slip) give their ground
   first and the slip's spur then finds a way through it (`Served`); at 8 m major roads Rik's spine slip was otherwise let
