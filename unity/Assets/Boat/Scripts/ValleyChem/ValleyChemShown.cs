@@ -9,7 +9,7 @@ public class ValleyChemShown : MonoBehaviour
 {
     public const float TicksASecond = 6f, EmitsEvery = 0.1f, FlamesWithin = 300f, WakeBeyond = 600f, HereAhead = 5f;
     public const double StepBudgetMs = 3.0, StepMostMs = 4.0, StepShare = 0.15, LongestFrameMs = 200.0, LookLeastMs = 0.5;
-    public const int Remembered = 16, Stages = 10, MostOwedTicks = 2, FiveMinutes = 1800, FlamesAtOnce = 70, SmokesAtOnce = 18, SentAFrame = 24, WetReach = 5, WetPower = 6;
+    public const int Remembered = 16, Stages = 11, MostOwedTicks = 2, FiveMinutes = 1800, FlamesAtOnce = 70, SmokesAtOnce = 18, SentAFrame = 24, WetReach = 5, WetPower = 6;
 
     public static ValleyChemShown Instance { get; private set; }
 
@@ -43,7 +43,7 @@ public class ValleyChemShown : MonoBehaviour
     bool saidJoiner;
     System.Func<bool> lookOver;
 
-    static readonly string[] PartNames = { "ValleyChemShown.Plan", "ValleyChemShown.Wake", "ValleyChemShown.Wake", "ValleyChemShown.Begin", "ValleyChemShown.Slice" };
+    static readonly string[] PartNames = { "ValleyChemShown.Plan", "ValleyChemShown.Wake", "ValleyChemShown.Wake", "ValleyChemShown.CatchUp", "ValleyChemShown.Begin", "ValleyChemShown.Slice" };
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()

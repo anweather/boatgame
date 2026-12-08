@@ -1,4 +1,6 @@
 // Reads what the built game writes in a two-player check (its report lines and log lines) and makes the lines tools/make/net.mjs prints.
+export const failing = (line) => /\bFAIL\b/.test(line);
+
 export const linesOf = (text) => (text ?? '').split(/\r?\n/).filter((l, i, a) => l.length > 0 || i < a.length - 1);
 
 const f = (x, n) => x.toFixed(n);

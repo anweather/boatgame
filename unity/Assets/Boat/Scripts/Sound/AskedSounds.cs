@@ -39,8 +39,8 @@ public sealed class AskedSounds : Sounds.IAnswer
             float swell = Mathf.Sin(Mathf.Clamp01(m.t / 1.2f) * Mathf.PI);
             return swell * (0.8f * m.a + 0.12f * Mathf.Sin(m.t * Mathf.PI * 2f * (420f + 180f * m.t)));
         })),
-        [Lightning.ThunderRumble] = new Made("Thunder", Lightning.Rumble),
-        [Lightning.ThunderCrack] = new Made("Thunder", Lightning.Crack),
+        [Lightning.ThunderRumble] = new Made("Thunder", () => Noise.Once(Lightning.ThunderRumble, Lightning.RumbleSamples)),
+        [Lightning.ThunderCrack] = new Made("Thunder", () => Noise.Once(Lightning.ThunderCrack, Lightning.CrackSamples)),
         ["Bell: flat"] =new Made("Bell", () => Noise.Once("Bell: flat", 0.35f, 433u, (ref Maker m) =>
             Noise.Knock(m.t, 260f, 0.05f) + 0.5f * Noise.Knock(m.t, 410f, 0.03f) + 0.3f * m.White() * Noise.Decay(m.t, 0.004f))),
         ["Gong"] = new Made("Switch", () => Noise.Once("Gong", 4f, 437u, (ref Maker m) =>

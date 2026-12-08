@@ -1,4 +1,4 @@
-// Which EditMode test classes tools/check/tests.mjs runs (T21): by default only those the core does not build (core/Tests/Tests.csproj names the Editor's test files it builds, a class a file), so a file moved into the core leaves the Editor's run by itself; --all every class; --only the classes named. And how long the Editor has been up, from its pid.
+// Which EditMode test classes tools/check/tests.mjs runs (T21): by default only those the core does not build (core/Tests/Tests.csproj names the Editor's test files it builds, a class a file), so a file moved into the core leaves the Editor's run by itself; --all every class; --only the classes named; which run their long tests (--all leaves out the long tests of the classes longLeftOutOn names for this machine's platform: on macOS FogTests', HomeWindTests' and WorldWrapTests', past the Editor's 600 s on a loaded Mac, Andrew 2026-12-07; the PC runs them). And how long the Editor has been up, from its pid.
 import { execFileSync } from 'node:child_process';
 
 export function coreClasses(csproj) {
@@ -14,6 +14,13 @@ export function chosen(classes, core, { all = false, only = [] } = {}) {
     return classes.filter((n) => only.includes(n));
   }
   return all ? [...classes] : classes.filter((n) => !core.has(n));
+}
+
+export const longLeftOutOn = { darwin: ['FogTests', 'HomeWindTests', 'WorldWrapTests'] };
+
+export function longToo(name, { all = false, only = [], platform = process.platform } = {}) {
+  if (only.length > 0) return true;
+  return all && !(longLeftOutOn[platform] ?? []).includes(name);
 }
 
 export function pidOf(statusText, unityDir) {

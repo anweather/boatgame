@@ -5,7 +5,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { judge, table, guardResult, limits, fogBandAccepted, readKnown, missingViews, withoutPictures } from './horizon-rules.mjs';
+import { judge, table, guardResult, limits, fogBandAccepted, farBandExcused, landNotCounted, readKnown, missingViews, withoutPictures } from './horizon-rules.mjs';
 import { here, noBuildHere } from '../../lib/machine.mjs';
 
 const own = path.dirname(fileURLToPath(import.meta.url));
@@ -109,4 +109,38 @@ test("the audit's 74 clean deck-height pictures pass every rule but the faults n
   const failing = new Set(clean74.flatMap((p) => Object.entries(judge(p, p.measure)).filter(([, x]) => !x.pass).map(([k]) => `${p.name} ${k}`)));
   assert.deepEqual([...failing].sort(), [...named].sort());
   for (const p of clean74.filter((x) => failing.has(`${x.name} haze`))) assert.match(judge(p, p.measure).haze.what, /brighter/);
+});
+
+test("F23's rulings: the far band is not judged flat at night or into the sun, and a far island's silhouette at night is not the sea gone black", { skip: noBuildHere }, () => {
+  const out = mkdtempSync(path.join(os.tmpdir(), 'horizon-f23-'));
+  const abs = (f) => (f ? path.join(fixtures, f) : null);
+  const recs = JSON.parse(readFileSync(path.join(fixtures, 'f23.json'), 'utf8')).map((p) => ({ ...p, file: abs(p.file), nosea: abs(p.nosea) }));
+  const as = { farBand: [farBandExcused.to, farBandExcused.past], landSame: landNotCounted.same };
+  const night = recs.find((p) => p.name === 'f23-alt-500m-0000-away'), sunward = recs.find((p) => p.name === 'f23-alt-250m-sunset-sun');
+  const items = [
+    { ...night, ...as, name: 'ruled' },
+    { ...night, name: 'unruled', farBand: null, nosea: null },
+    { ...night, ...as, name: 'by-day', sun: 0.9, sunAt: null },
+    { ...night, ...as, name: 'void', file: path.join(out, 'void.png') },
+    { ...sunward, ...as, name: 'into-sun' },
+    { ...sunward, ...as, name: 'sun-unknown', sunAt: null },
+  ];
+  const py = (args) => { const r = spawnSync(here.python, ['-c', args], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); };
+  py(`from PIL import Image, ImageDraw; im = Image.open(${JSON.stringify(night.file)}); d = ImageDraw.Draw(im); d.rectangle([0, 195, 640, 230], fill=(0, 0, 0)); im.save(${JSON.stringify(path.join(out, 'void.png'))})`);
+  const list = path.join(out, 'items.json'), res = path.join(out, 'measures.json');
+  writeFileSync(list, JSON.stringify(items));
+  const r = spawnSync(here.python, [path.join(own, 'horizon_rules.py'), 'measure', list, res], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  const measures = JSON.parse(readFileSync(res, 'utf8'));
+  const verdict = (name) => judge(items.find((i) => i.name === name), measures.find((m) => m.name === name));
+  assert.equal(verdict('ruled').flat.pass, true, 'from 500 m at midnight the band past 7 km is not judged');
+  assert.equal(verdict('ruled').black.pass, true, 'the island off to the left is land: left out of black');
+  assert.equal(verdict('unruled').flat.pass, false, 'judged in full, the same far band fails flat');
+  assert.equal(verdict('unruled').black.pass, false, 'with no -nosea picture the island counts as black sea');
+  assert.equal(verdict('by-day').flat.pass, false, 'by day the far band is judged as before');
+  assert.equal(verdict('void').black.pass, false, 'a black void painted over the sea under the line is still black: it is not in the -nosea picture');
+  assert.equal(verdict('into-sun').flat.pass, true, 'looking into the low sun the far band is not judged');
+  assert.equal(verdict('sun-unknown').flat.pass, false, 'with the sun not in the picture the band is judged');
+  assert.match(farBandExcused.ruling, /RULINGS/);
+  assert.match(landNotCounted.ruling, /RULINGS/);
 });

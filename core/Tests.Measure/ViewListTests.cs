@@ -16,7 +16,7 @@ public class ViewListTests
     [Test]
     public void EveryViewsFileReads()
     {
-        foreach (var name in new[] { "check/golden-views.txt", "views/far/horizon-views.txt", "views/near/near-views.txt", "views/far/f32-film-views.txt", "views/far/f33-height-views.txt", "views/near/l13-views.txt", "views/near/valley-fire-views.txt", "views/sky/f37-flying-views.txt", "views/far/f36-fog-bank-views.txt", "measure/land/survey-views.txt" })
+        foreach (var name in new[] { "check/golden-views.txt", "views/far/horizon-views.txt", "views/near/near-views.txt", "views/far/f32-film-views.txt", "views/far/f33-height-views.txt", "views/near/l13-views.txt", "views/near/valley-fire-views.txt", "views/sky/f37-flying-views.txt", "views/far/f36-fog-bank-views.txt", "measure/land/survey-views.txt", "views/far/f23-crest-views.txt", "views/far/f23-film-views.txt" })
         {
             var file = Path.Combine(Repo(), "tools", name);
             if (!File.Exists(file)) continue;
@@ -157,5 +157,19 @@ public class ViewListTests
         var slid = ViewList.Parse("f36-slide 12 quay:0,30 0 0 60 film=5,slide=10 - -").Single().FlownIn(60, 0f);
         Assert.That(slid.x, Is.EqualTo(10f).Within(0.001f));
         Assert.That(slid.z, Is.EqualTo(0f).Within(0.001f));
+    }
+
+    [Test]
+    public void AFilmRisesAndComesDownAgain()
+    {
+        var v = ViewList.Parse("f23-rise 12 sea:2000,2 out -20 60 as=flown,film=60,rise=498,waves=1 - -").Single();
+        Assert.That(v.rise, Is.EqualTo(498f));
+        Assert.That(v.waves, Is.True);
+        Assert.That(v.Moves, Is.True);
+        Assert.That(v.FlownIn(0, 0f).y, Is.EqualTo(0f).Within(1e-4f));
+        Assert.That(v.FlownIn((v.FilmFrames - 1) / 2, 0f).y, Is.EqualTo(498f).Within(0.5f));
+        Assert.That(v.FlownIn(v.FilmFrames - 1, 0f).y, Is.EqualTo(0f).Within(0.01f));
+        Assert.That(v.FlownIn(900, 0f).x, Is.EqualTo(0f));
+        Assert.That(ViewList.Parse("one 12 sea:300,2 out 0 60 film=2 - -").Single().Moves, Is.False);
     }
 }

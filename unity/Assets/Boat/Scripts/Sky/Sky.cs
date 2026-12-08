@@ -215,7 +215,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     /// <summary>The weather at a place now (within about 90 km of the camera, where the systems are gathered).</summary>
     public WeatherCells.Local WeatherAt(Vector2 xz) => force ?? WeatherCells.At(seed, xz, driftNow, systems);
 
-    readonly WeatherCells.Systems pastSystems = new();
+    [System.ThreadStatic] static WeatherCells.Systems pastSystems;
     // The bake under way: the next row to do (-1 none), its corner and the clouds' drift.
     int bakeRow = -1;
     float bakeX0, bakeZ0;
@@ -781,7 +781,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     }
 
     public SeaWeather PastAt(SeaWeather seaNow, double time) =>
-        WeatherHere.Past(seaNow, time, seed, placeHere, drift, force, held, pastSystems, Pace.Settings, FirstBreezeNow);
+        WeatherHere.Past(seaNow, time, seed, placeHere, drift, force, held, pastSystems ??= new WeatherCells.Systems(), Pace.Settings, FirstBreezeNow);
 
     public float HourAt(double world) => dayByClock && Application.isPlaying ? Pace.Settings.HourAt(world, Shift) : hour;
 

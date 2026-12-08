@@ -162,7 +162,7 @@ public sealed class ValleyChemistry
         return true;
     }
 
-    public enum Part { Plan, Unpack, Switch, Begin, Slice }
+    public enum Part { Plan, Unpack, Switch, CatchUp, Begin, Slice }
 
     readonly List<ChunkSwitch> switches = new List<ChunkSwitch>();
     readonly List<(int cx, int cy)> unpacks = new List<(int cx, int cy)>();
@@ -173,9 +173,9 @@ public sealed class ValleyChemistry
     static readonly Func<bool> Once = () => true;
     static readonly Func<bool> Never = () => false;
 
-    public bool Busy => planned || world.TickInProgress;
+    public bool Busy => planned || world.TickInProgress || world.CatchUpPending;
 
-    public Part Coming => !Busy ? Part.Plan : unpackAt < unpacks.Count ? Part.Unpack : switchAt < switches.Count ? Part.Switch : world.TickInProgress ? Part.Slice : Part.Begin;
+    public Part Coming => !Busy ? Part.Plan : unpackAt < unpacks.Count ? Part.Unpack : world.CatchUpPending ? Part.CatchUp : switchAt < switches.Count ? Part.Switch : world.TickInProgress ? Part.Slice : Part.Begin;
 
     public int Waking => unpacks.Count - unpackAt + switches.Count - switchAt;
 
@@ -192,7 +192,10 @@ public sealed class ValleyChemistry
                 return false;
             case Part.Switch:
                 var s = switches[switchAt++];
-                if (world.HasChunk(s.CX, s.CY)) world.SetActive(s.CX, s.CY, s.Active);
+                if (world.HasChunk(s.CX, s.CY)) world.SetActiveSome(s.CX, s.CY, s.Active, Once);
+                return false;
+            case Part.CatchUp:
+                world.CatchUpSome(Once);
                 return false;
             case Part.Begin:
                 planned = false;
@@ -220,8 +223,8 @@ public sealed class ValleyChemistry
         StepSome(players, Never);
     }
 
-    public const float FullWind = 8f;
-    public const int Thousand = 1000;
+    public const float HalfWind = 4f;
+    public const int Thousand = 1000, HalfShare = Thousand / 2, MostShare = 700;
 
     public Vector2 Wind { get; set; }
 
@@ -231,10 +234,16 @@ public sealed class ValleyChemistry
     {
         float speed = toward.magnitude;
         if (speed < 1e-3f) return (0, 0, -1, -1);
-        int windy = Mathf.RoundToInt(Thousand * Mathf.Clamp01(speed / FullWind));
+        int windy = WindyShare(speed);
         float east = Mathf.Abs(toward.x), north = Mathf.Abs(toward.y);
         int across = Mathf.RoundToInt(windy * east / (east + north));
         return (across, windy - across, toward.x >= 0 ? East : West, toward.y >= 0 ? North : South);
+    }
+
+    public static int WindyShare(float speed)
+    {
+        if (speed <= HalfWind) return Mathf.RoundToInt(HalfShare * speed / HalfWind);
+        return Mathf.RoundToInt(MostShare - (MostShare - HalfShare) * HalfWind / speed);
     }
 
     public const int North = 0, East = 1, South = 2, West = 3;

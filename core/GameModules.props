@@ -298,6 +298,7 @@
     <GameModuleFile Include="$(MSBuildThisFileDirectory)SeaLook/StormSea.cs"             Module="sea" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/CrossingSea.cs"            Module="sea" />
     <GameModuleFile Include="$(Game)Sea/Breakers.cs"                                     Module="sea" />
+    <GameModuleFile Include="$(Game)Sea/FarWaves.cs"                                     Module="sea" />
     <GameModuleFile Include="$(Game)Sea/OpenSea.cs"                                      Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaOfWeatherAhead.cs"                            Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaRings.cs"                                     Module="sea" />
@@ -427,6 +428,7 @@
     <GameModuleFile Include="$(Game)Play/ViewClear.cs"                                   Module="player" />
     <GameModuleFile Include="$(Game)Sound/Muffle.cs"                                     Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SurfHeard.cs"                                  Module="sound" />
+    <GameModuleFile Include="$(Game)Net/HostClockFollow.cs"                              Module="net" />
     <GameModuleFile Include="$(Game)Net/NetVersion.cs"                                   Module="net" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)Weather/Program.cs"              Module="measure" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/Passage.cs"                Module="measure" />

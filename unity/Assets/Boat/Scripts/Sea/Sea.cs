@@ -68,6 +68,7 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
     // The bank's energies now; the sea a steady wind would raise (by hand); the remembered sea at this
     // tick and the next.
     readonly float[] energy = new float[SeaWaves.BankSize], target = new float[SeaWaves.BankSize], scratch = new float[SeaWaves.BankSize];
+    readonly SeaWeather[] pasts = new SeaWeather[SeaWaves.Lags.Length];
     float[] tickNow = new float[SeaWaves.BankSize], tickNext = new float[SeaWaves.BankSize];
     long mixedTick;
     SeaWeather mixedWeather, targetWeather;
@@ -83,7 +84,8 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
         CountId = Shader.PropertyToID("_SeaWaveCount"), OriginId = Shader.PropertyToID("_SeaOrigin"), LevelId = Shader.PropertyToID("_SeaLevel"),
         FineId = Shader.PropertyToID("_SeaFine"), FarId = Shader.PropertyToID("_SeaFar"), HsId = Shader.PropertyToID("_SeaHs"),
         SurfId = Shader.PropertyToID("_SeaSurf"), SurfPhaseId = Shader.PropertyToID("_SeaSurfPhase"), SurfWashId = Shader.PropertyToID("_SeaSurfWash"),
-        SeamId = Shader.PropertyToID("_SeaSeam"), SeamTurnId = Shader.PropertyToID("_SeaWaveSeam");
+        SeamId = Shader.PropertyToID("_SeaSeam"), SeamTurnId = Shader.PropertyToID("_SeaWaveSeam"),
+        FarWavesId = Shader.PropertyToID("_SeaFarWaves"), FarCapsId = Shader.PropertyToID("_SeaFarCaps"), FarPixelsId = Shader.PropertyToID("_SeaFarPixels"), FarAId = Shader.PropertyToID("_SeaFarA"), FarBId = Shader.PropertyToID("_SeaFarB");
     static float[] detailKept;
     static readonly int LaceId = Shader.PropertyToID("_SeaLace");
     static readonly int DetailKeptId = Shader.PropertyToID("_SeaDetailKept");
@@ -102,6 +104,8 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
     static readonly int GustId = Shader.PropertyToID("_SeaGust"), GustsId = Shader.PropertyToID("_SeaGusts");
     static readonly int StreakAId = Shader.PropertyToID("_SeaStreakA"), StreakBId = Shader.PropertyToID("_SeaStreakB");
 
+    readonly int[] farPicked = new int[FarWaves.PickMost];
+    readonly Vector4[] farA = new Vector4[FarWaves.PickMost], farB = new Vector4[FarWaves.PickMost];
     readonly Vector4[] waveA = new Vector4[SeaWaves.MaxDrawn], waveB = new Vector4[SeaWaves.MaxDrawn], seamTurn = new Vector4[SeaWaves.MaxDrawn];
 
     /// <summary>The waves as they are now on the shared clock.</summary>
@@ -358,6 +362,8 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
 
     void OnValidate() => settled = hasTarget = false;
 
+    public void SettleWaves() => settled = hasTarget = false;
+
     // The bank's energies at a time.
     void Mix(double now)
     {
@@ -408,7 +414,8 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
     void Remember(long tick, float[] into)
     {
         using var cost = Cost.Of("Sea.Remember");
-        waves.Remembered(past, tick * Tick, into, scratch);
+        SeaPastsAtOnce.Fill(past, tick * Tick, pasts);
+        waves.Remembered(pasts, into, scratch);
     }
 
     static bool Same(in SeaWeather a, in SeaWeather b) =>
@@ -472,6 +479,13 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
         for (int i = 0; i < stormShown.Length; i++) stormShown[i] = new Vector4(stormPacked[i * 4], stormPacked[i * 4 + 1], stormPacked[i * 4 + 2], stormPacked[i * 4 + 3]);
         Shader.SetGlobalVectorArray(StormBendId, stormShown);
         Shader.SetGlobalInt(CountId, w.drawn);
+        int farCount = FarWaves.Pick(waveA, waveB, w.drawn, Settings.Detail, farPicked);
+        FarWaves.Packed(waveA, waveB, farPicked, farCount, farA, farB);
+        Shader.SetGlobalVectorArray(FarAId, farA);
+        Shader.SetGlobalVectorArray(FarBId, farB);
+        Shader.SetGlobalVector(FarWavesId, FarWaves.Packed(farCount, true));
+        Shader.SetGlobalVector(FarCapsId, FarWaves.Caps);
+        Shader.SetGlobalVector(FarPixelsId, FarWaves.Pixels);
         Shader.SetGlobalVector(OriginId, new Vector4((float)originX, (float)originZ, 0f, 0f));
         Shader.SetGlobalFloat(LevelId, level);
         Shader.SetGlobalVector(FineId, new Vector4(fineStep, fineHalf, growth, Mathf.Max(meshHeight, 0f)));

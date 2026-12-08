@@ -34,6 +34,8 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     const string TheHost = "the host";
 
     readonly NetworkVariable<HostClock> hostClock = new(new HostClock { times = 1f });
+    readonly NetworkVariable<double> hostHeard = new();
+    readonly HostClockFollow following = new();
     readonly NetworkVariable<double> worldAhead = new();
     readonly NetworkVariable<float> hourShift = new();
     readonly NetworkVariable<HourNext> hourNext = new(new HourNext { at = double.PositiveInfinity });
@@ -65,6 +67,8 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     readonly System.Collections.Generic.HashSet<int> listed = new();
 
     public static NetWorld Instance { get; private set; }
+
+    public double HostHeardAgo => IsServer ? 0.0 : NetworkManager.ServerTime.Time - hostHeard.Value;
 
     void Awake()
     {
@@ -350,7 +354,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
 
     public override void OnNetworkSpawn()
     {
-        if (!IsServer) GameClock.UseHost(() => hostClock.Value.At(NetworkManager.ServerTime.Time));
+        if (!IsServer) GameClock.UseHost(() => following.At(hostClock.Value.now, hostClock.Value.server, hostClock.Value.times, hostHeard.Value, NetworkManager.ServerTime.Time));
     }
 
     public override void OnNetworkDespawn()
@@ -455,6 +459,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
                 if (Quaternion.Angle(mast.Turn, mastTurn.Value) > 1.5f) mastTurn.Value = mast.Turn;
             }
             double server = NetworkManager.ServerTime.Time;
+            hostHeard.Value = server;
             if (hostClock.Value.times != GameClock.Multiplier || System.Math.Abs(GameClock.Now - hostClock.Value.At(server)) > 0.02)
                 hostClock.Value = new HostClock { now = GameClock.Now, server = server, times = GameClock.Multiplier };
             if (System.Math.Abs(GameClock.Ahead - worldAhead.Value) > 0.02) worldAhead.Value = GameClock.Ahead;

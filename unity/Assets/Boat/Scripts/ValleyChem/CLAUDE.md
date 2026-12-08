@@ -21,7 +21,9 @@ chemistry core (`packages/com.anweather.chemistry-core`), proved without Unity, 
   plans with the core's `ChunkPlanner`, applies the switches and steps the world once (six steps a second of play);
   `StepOne(players)` does one part of it (I32): the plan (`Part.Plan`), then each chunk the plan's waking unpacks
   (`Unpack`, the chunk and the eight round each woken one, the core's `World.Unpack`), each switch on or off (`Switch`,
-  where a stopped chunk's catch-up runs), the tick's start (`Begin`) and the core's slices (`Slice`, `World.StepSome`
+  the core's `SetActiveSome`, with a woken chunk's first catch-up tick), the rest of that chunk's catch-up a tick a part
+  (`CatchUp`, the core's `CatchUpSome`, chem-core 0.1.2, I35: before the next switch, the chunk heard as switched when
+  it ends), the tick's start (`Begin`) and the core's slices (`Slice`, `World.StepSome`
   a slice at a time); `StepSome(players, over)` runs parts until `over`, `Finish()` the rest of a tick begun (a deed
   first finishes it), `Coming` names the next part. Unpacking ahead of the switch changes memory and time only, and the
   switches go in the plan's order, so the first wake cut into 1 plan, 121 unpacks and 81 switches is the wake whole, and a
@@ -41,8 +43,13 @@ chemistry core (`packages/com.anweather.chemistry-core`), proved without Unity, 
   with nothing awake.
 - **The wind** (I33): `Wind` is the wind over the isle (toward east, north, in m/s; `ValleyChemShown` hands in the sea's,
   `WindOverLand`). Before each tick `Blow` gives the core its wind (`world.Wind` for that tick, the core's 4 ways) on
-  the wind's share of ticks, its speed over `FullWind` (8 m/s, a fresh wind: every tick), split between its east-west
-  and north-south ways by how much it blows along each, counted (`WindShares`, owed in thousandths: no draw). The core
+  the wind's share of ticks (`WindyShare`), split between its east-west and north-south ways by how much it blows along
+  each, counted (`WindShares`, owed in thousandths: no draw). **Never every tick** (I34, the user, 2026-12-06: "Ragged
+  in all winds"): the share rises with the speed, half the ticks at `HalfWind` (4 m/s, rising evenly to it),
+  then toward `MostShare` (70%) and never past it: 600 at 8 m/s, 633 at 12, 650 at 16. At every tick (8 m/s and more
+  before I34) the downwind front ran a cell a tick and went smooth (out of line 2.2 cells at 8 m/s; 3.5 now, 3.3 at
+  16; `AMeadowFireStaysRaggedInEveryWind`). A diagonal wind's two downwind sides measure 2.5 to 2.9 cells out of line
+  at any speed, before I34 too (its front faces the corner, not a side). The core
   adds its `downwindBonus` to the catch of the cell downwind, so the front runs longer downwind (a light wind east,
   4 m/s: 72 cells east in a minute to 49 west; still, 45 and 49) and smoke drifts that way. A spell's own wind (more
   than one tick) is left alone.
@@ -69,7 +76,8 @@ chemistry core (`packages/com.anweather.chemistry-core`), proved without Unity, 
   second that costs the pace, about 2 to 3 ticks a second on Mono), less `LookLeastMs` (0.5 ms) kept for the look (at most 2 ticks owed, the rest dropped; none while `Held`). A part
   starts only when the dearest of the last 16 of its kind (a slice's kind its stage) fits what is left, or nothing ran yet this frame (I32), so the
   frame's step stays inside its budget but for a part dearer than the budget alone. Its cost lines: `ValleyChemShown.Step`
-  (all of it), inside it `.Plan`, `.Wake` (unpacks and switches), `.Begin` (the core's tick start) and `.Slice`; the
+  (all of it), inside it `.Plan`, `.Wake` (unpacks and switches), `.CatchUp`, `.Begin` (the core's tick start) and
+  `.Slice` (`Stages`, 11: the core's tick stages, `TickStageNumber`, a kind each); the
   look's packing, after it in what the step left (at least 0.5 ms), `ValleyChemShown.Look` with the players' places (`Crews.Shared`'s feet, else `Crews.Here`) and a measurer's
   `Watched` place as its characters. After each step the changed chunks are sent (24 a frame at most) into one texture
   of the whole isle, 1728 x 1728 RGBA32 (12 MB on the graphics card), each chunk a 64 x 64 upload copied into its place
@@ -100,9 +108,10 @@ chemistry core (`packages/com.anweather.chemistry-core`), proved without Unity, 
   by fire (at most 24), cells burning" (the dice' stream must stay the seed); after a run ahead the same with the cell
   hash (the whole isle's, 0.26 s on .NET: not said in play since I32).
 - Not here yet: sending the cells to joiners, torches, meteors, rain (I27), saving a burn (the isle comes back fresh on
-  a reload). **What only the core can cut** (I32, `docs/design/reports/valley-fire-worst-frame-2026-12-06.md`): a
-  woken chunk's catch-up (up to 720 ticks of it inside one `SetActive`), the tick's start (`BeginTick` reads every awake
-  cell for the burning list) and the making (`ValleyChemShown.Make`, the isle's world built in one frame).
+  a reload). The core's own cuts came in chem-core 0.1.2 (I35, the
+  report's section of 2026-12-07): the counted chance's prune a 64th a tick, the burning cells collected a slice at a
+  time (the stage `Collect`), the catch-up a tick a part; still whole: the making (`ValleyChemShown.Make`, the isle's
+  world built in one frame).
 
 ## As a module (R25)
 

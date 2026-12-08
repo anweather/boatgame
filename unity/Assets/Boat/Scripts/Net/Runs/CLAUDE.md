@@ -1,7 +1,7 @@
 # The two-player runs
 
 Code in `Assets/Boat/Scripts/Net/Runs/`: the two- and three-player tests `tools/make/net.mjs` starts by a flag
-(`Net*Test`, `NetGustTest`), the quit by the menu (`QuitByMenuTest`) and the city's doors film (`CityDoorsFilm`, whose
+(`Net*Test`, `NetGustTest`), the raft's place at every network tick (`NetRaftLog`, `-net-raft-log`, B386), the quit by the menu (`QuitByMenuTest`) and the city's doors film (`CityDoorsFilm`, whose
 two-player door test reads another machine's reach). What each mode does is in `../CLAUDE.md`.
 
 ## As a module (R25)

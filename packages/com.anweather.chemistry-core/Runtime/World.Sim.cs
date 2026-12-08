@@ -22,7 +22,7 @@ namespace Chem
             RunToEnd();
         }
 
-        enum TickStage { None, Burn, WaterCheck, Springs, Flow, Gas, Rest, Timers, Late, End }
+        enum TickStage { None, Burn, WaterCheck, Springs, Flow, Gas, Rest, Timers, Late, End, Collect }
 
         const int SliceSpans = 64, SliceBurns = 128, SliceChunks = 4;
 
@@ -38,7 +38,11 @@ namespace Chem
         public bool StepSome(Func<bool> stop)
         {
             if (stop == null) throw new ArgumentNullException(nameof(stop));
-            if (stage == TickStage.None) BeginTick();
+            if (stage == TickStage.None)
+            {
+                if (!CatchUpSome(stop)) return false;
+                BeginTick();
+            }
             while (true)
             {
                 if (RunSlice()) return true;
@@ -48,6 +52,7 @@ namespace Chem
 
         public void FinishTick()
         {
+            FinishCatchUp();
             if (stage == TickStage.None) return;
             RunToEnd();
         }
@@ -76,8 +81,8 @@ namespace Chem
             tickRows = Spans;
             tickChunks = activeChunks;
             UnpackActive(tickChunks);
-            CollectBurning(tickRows);
-            stage = TickStage.Burn;
+            burning.Clear();
+            stage = TickStage.Collect;
             stagePos = 0;
         }
 
@@ -85,6 +90,7 @@ namespace Chem
         {
             switch (stage)
             {
+                case TickStage.Collect:
                 case TickStage.Burn:
                 case TickStage.WaterCheck:
                 case TickStage.Springs:
@@ -128,6 +134,7 @@ namespace Chem
             int from = stagePos, to = Math.Min(count, stagePos + size);
             switch (stage)
             {
+                case TickStage.Collect: CollectBurning(tickRows, from, to); break;
                 case TickStage.Burn: BurnRange(from, to); break;
                 case TickStage.WaterCheck: CheckWater(tickChunks, from, to, Rules.HasLiquids); break;
                 case TickStage.Springs: Springs(tickRows, from, to, true); break;
@@ -141,6 +148,7 @@ namespace Chem
             if (stage == TickStage.WaterCheck) MarkStill(tickChunks);
             NextStage(stage switch
             {
+                TickStage.Collect => TickStage.Burn,
                 TickStage.Burn => TickStage.WaterCheck,
                 TickStage.WaterCheck => TickStage.Springs,
                 TickStage.Springs => TickStage.Flow,
@@ -452,15 +460,16 @@ namespace Chem
 
         void TickFire(RowSpan[] rows)
         {
-            CollectBurning(rows);
+            burning.Clear();
+            CollectBurning(rows, 0, rows.Length);
             BurnRange(0, burning.Count);
         }
 
-        void CollectBurning(RowSpan[] rows)
+        void CollectBurning(RowSpan[] rows, int from, int to)
         {
-            burning.Clear();
-            foreach (var s in rows)
+            for (int k = from; k < to; k++)
             {
+                var s = rows[k];
                 var cells = s.Chunk.ActiveCells;
                 for (int i = s.Start; i < s.End; i++) if (cells[i].Fire > 0) burning.Add((s.Chunk, i));
             }
