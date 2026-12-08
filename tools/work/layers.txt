@@ -150,6 +150,7 @@ Scripts/Sea/SeaAhead.cs          shared
 Scripts/Sound/SeaSound.cs          shared
 Scripts/Sea/SeaOfWeatherAhead.cs shared
 Scripts/Sea/SeaWaves.cs          shared
+Scripts/Sea/SeaPastsAtOnce.cs    shared
 Scripts/Sky/SeaWeather.cs        shared
 Scripts/Sea/SeaWavesForJobs.cs   shared
 Scripts/Sea/WaveBank.cs          shared

@@ -52,6 +52,21 @@ public static class Noise
         return Clip(name, Make((int)(seconds * Rate), seed, make));
     }
 
+    public static AudioClip Once(string name, System.Func<float[]> samples)
+    {
+        if (readying)
+        {
+            readied = samples();
+            return null;
+        }
+        if (ahead.TryGetValue(name, out var early))
+        {
+            ahead.Remove(name);
+            if (early.IsCompleted && !early.IsFaulted && early.Result != null) return Clip(name, early.Result);
+        }
+        return Clip(name, samples());
+    }
+
     static readonly System.Collections.Generic.Dictionary<string, System.Threading.Tasks.Task<float[]>> ahead = new();
 
     [System.ThreadStatic] static bool readying;

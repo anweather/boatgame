@@ -144,6 +144,48 @@ public class Meteors : MonoBehaviour
 
     public static double GroundYAt(double x, double z) => MeteorTargets.OverLand(x, z, out float ground) ? ground : SeaAt(x, z);
 
+    public const int AlongAtOnce = 64;
+    public static readonly System.Func<double, double, double> SeaHeight = (x, z) => SeaAt(x, z);
+    public static readonly MeteorAim.SeaAlong SeasAlong = SeaAlong;
+    static readonly Vector3[] alongAt = new Vector3[AlongAtOnce];
+    static readonly float[] alongHeight = new float[AlongAtOnce];
+    static readonly Vector3[] alongFlow = new Vector3[AlongAtOnce];
+
+    public static void SeaAlong(double[] x, double[] z, int n, double[] heights)
+    {
+        if (!SeaInScene.Handed.Here)
+        {
+            System.Array.Clear(heights, 0, n);
+            return;
+        }
+        for (int from = 0; from < n; from += AlongAtOnce)
+        {
+            int m = Mathf.Min(AlongAtOnce, n - from);
+            for (int i = 0; i < m; i++) alongAt[i] = new Vector3((float)x[from + i], 0f, (float)z[from + i]);
+            SeaInScene.Handed.SampleMany(alongAt, m, alongHeight, alongFlow);
+            for (int i = 0; i < m; i++) heights[from + i] = alongHeight[i];
+        }
+    }
+
+    public static void GroundYsAt(Vector3[] places, int n)
+    {
+        for (int from = 0; from < n; from += AlongAtOnce)
+        {
+            int m = Mathf.Min(AlongAtOnce, n - from);
+            if (SeaInScene.Handed.Here)
+            {
+                for (int i = 0; i < m; i++) alongAt[i] = new Vector3(places[from + i].x, 0f, places[from + i].z);
+                SeaInScene.Handed.SampleMany(alongAt, m, alongHeight, alongFlow);
+            }
+            else System.Array.Clear(alongHeight, 0, m);
+            for (int i = 0; i < m; i++)
+            {
+                var p = places[from + i];
+                places[from + i].y = MeteorTargets.OverLand(p.x, p.z, out float ground) ? ground : alongHeight[i];
+            }
+        }
+    }
+
     public const int CastSent = -1, GatherBegun = -20, GatherCast = -21, GatherCancelled = -22;
 
     public MeteorFlight Cast(Vector3 from, Vector3 aim, int charge = 1)
@@ -287,7 +329,7 @@ public class Meteors : MonoBehaviour
         var from = eyes.transform.position;
         var look = eyes.transform.forward;
         double groundAlong = GroundAlong(from, look);
-        if (!MeteorAim.Point((from.x, from.y, from.z), (look.x, look.y, look.z), (x, z) => SeaAt(x, z), groundAlong, out var point, out _))
+        if (!MeteorAim.Point((from.x, from.y, from.z), (look.x, look.y, look.z), SeaHeight, SeasAlong, groundAlong, out var point, out _))
         {
             Debug.Log("METEOR the look meets neither the sea nor the ground: no cast");
             return null;

@@ -53,6 +53,8 @@ public class Lightnings : MonoBehaviour
     public static void Ready()
     {
         MeteorLooks.ReadyHum();
+        Sounds.Ready(Lightning.ThunderRumble);
+        Sounds.Ready(Lightning.ThunderCrack);
         if (Application.isPlaying) _ = Here;
     }
 
