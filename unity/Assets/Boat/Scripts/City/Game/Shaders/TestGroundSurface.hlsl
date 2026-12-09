@@ -1,4 +1,4 @@
-// The test ground's surface (C143's overnight rounds): the ground's picture (its colour, and in its alpha how much of it is grass) grained by a fixed hash of the place at every scale from a blade to a hundred metres, each scale faded out where a pixel spans it so nothing shimmers; grass speckled with dark gaps and pale tips, its hue wandering between green, olive and straw; bare earth gritted with clods; the turf's normal bumped by the fine grain; and grass lit through by a low sun in front of the eye; a steep bare face grained in its own plane (not the picture from above, which smears down it), its value kept from the picture (darker at its foot and at the water's mark), sediment in beds, thin layers and joints, or granite (_TestGroundGranite) in curved sheets with their cracks, sparse cross joints and lichen, both streaked dark down the fall line and stained. a sandy shore (the green and blue of _TestGroundDepth, where the ground says it is rippled) in wind ripples a hand apart, wider swash ripples, runnels and a sheen where it is wet. Leaves (_Leafy, set on the leaves alone) broken by a fixed 3D hash into leaf and spray shades and cut away toward a lump's silhouette, so a crown's edge is ragged with sky through it; pale bark (_Bark: a birch's) marked with dark dashes and bands; bare ground strewn with fallen leaves (_TestGroundLitter). TestGroundPassFragment is LitForwardPass.hlsl's LitPassFragment with the grain before the lighting and the glow after it.
+// The test ground's surface (C143's overnight rounds): the ground's picture (its colour, and in its alpha how much of it is grass) grained by a fixed hash of the place at every scale from a blade to a hundred metres, each scale faded out where a pixel spans it so nothing shimmers; grass speckled with dark gaps and pale tips, its hue wandering between green, olive and straw; bare earth gritted with clods; the turf's normal bumped by the fine grain; and grass lit through by a low sun in front of the eye; a steep bare face grained in its own plane (not the picture from above, which smears down it), its value kept from the picture (darker at its foot and at the water's mark), sediment in beds, thin layers and joints, or granite (_TestGroundGranite) in curved sheets with their cracks, sparse cross joints and lichen, both streaked dark down the fall line and stained. a sandy shore (the green and blue of _TestGroundDepth, where the ground says it is rippled) in wind ripples a hand apart, wider swash ripples, runnels and a sheen where it is wet. Leaves (_Leafy, set on the leaves alone) broken by a fixed 3D hash into leaf and spray shades and cut away toward a lump's silhouette, so a crown's edge is ragged with sky through it; pale bark (_Bark: a birch's) marked with dark dashes and bands; bare ground strewn with fallen leaves (_TestGroundLitter). Past the square the ground's own look at its place (_TestGroundFar, a coarser picture), met by the square's picture folded back over the first 30 m (_TestGroundFold, set on the ground alone), never a band of the edge mirrored out to the haze. TestGroundPassFragment is LitForwardPass.hlsl's LitPassFragment with the grain before the lighting and the glow after it.
 #ifndef BOAT_TEST_GROUND_SURFACE_INCLUDED
 #define BOAT_TEST_GROUND_SURFACE_INCLUDED
 
@@ -8,6 +8,10 @@ float _TestGroundGranite;
 float _TestGroundLitter;
 float _Leafy;
 float _Bark;
+float4 _TestGroundFold;
+float4 _TestGroundFarArea;
+TEXTURE2D(_TestGroundFar);
+SAMPLER(sampler_TestGroundFar);
 float4 _TestGroundDepthArea;
 TEXTURE2D(_TestGroundDepth);
 SAMPLER(sampler_TestGroundDepth);
@@ -203,6 +207,27 @@ void TGGrain(float3 positionWS, inout float3 normalWS, inout half3 albedo, half 
     normalWS = normalize(normalWS + float3(-hx, 0, -hz) * bump);
 }
 
+float TGFolded(float v)
+{
+    float size = _TestGroundFold.x, band = _TestGroundFold.y;
+    if (v < 0.0) return band - abs(fmod(-v, 2.0 * band) - band);
+    if (v > size) return size - (band - abs(fmod(v - size, 2.0 * band) - band));
+    return v;
+}
+
+half4 TGPicture(float2 p)
+{
+    float across = _TestGroundFold.z * _TestGroundFold.w;
+    float2 uv = (float2(TGFolded(p.x), TGFolded(p.y)) / _TestGroundFold.w + 0.5) / _TestGroundFold.z;
+    half4 near = SAMPLE_TEXTURE2D_GRAD(_BaseMap, sampler_BaseMap, uv, ddx(p) / across, ddy(p) / across);
+    float size = _TestGroundFold.x;
+    float beyond = max(max(-p.x, p.x - size), max(-p.y, p.y - size));
+    if (beyond <= 0.0 || _TestGroundFold.y >= size) return near;
+    float2 farUv = (p - _TestGroundFarArea.xy) / _TestGroundFarArea.zw;
+    half4 far = SAMPLE_TEXTURE2D_GRAD(_TestGroundFar, sampler_TestGroundFar, farUv, ddx(p) / _TestGroundFarArea.z, ddy(p) / _TestGroundFarArea.w);
+    return lerp(near, far, saturate(beyond / 30.0));
+}
+
 half3 TGGlow(InputData inputData, half3 albedo, half grass)
 {
     Light sun = GetMainLight(inputData.shadowCoord, inputData.positionWS, inputData.shadowMask);
@@ -226,6 +251,12 @@ void TestGroundPassFragment(
     SurfaceData surfaceData;
     InitializeStandardLitSurfaceData(input.uv, surfaceData);
     half grass = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).a;
+    if (_TestGroundFold.x > 0.0)
+    {
+        half4 picture = TGPicture(input.positionWS.xz);
+        surfaceData.albedo = picture.rgb * _BaseColor.rgb;
+        grass = picture.a;
+    }
     surfaceData.alpha = 1.0;
     float3 normalWS = input.normalWS;
     if (_Leafy > 0.0) TGLeaves(input.positionWS, normalWS, surfaceData.albedo);

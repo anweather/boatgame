@@ -93,7 +93,7 @@ public static class TestGround
     };
 
 
-    public const float FallFrom = 410f, FallKnee = 25f, FallSlope = 0.18f, RidgeAt = 398f, RidgeWide = 22f, RidgeRise = 6f;
+    public const float FallFrom = 410f, FallKnee = 25f, FallSlope = 0.18f, FallMost = 32f, RidgeAt = 398f, RidgeWide = 22f, RidgeRise = 6f;
 
     public static readonly (Vector2 at, float half, float high, float facing)[] Crags =
     {
@@ -104,7 +104,7 @@ public static class TestGround
         (new Vector2(318f, 352f), 12f, 7f, 170f),
     };
 
-    public const float CragFace = 1.8f, CragBench = 11f, CragRim = 5f, CragLip = 2.5f;
+    public const float CragFace = 1.8f, CragBench = 11f, CragRim = 5f, CragLip = 2.5f, CragLedge = 2.2f, CragJoint = 3.4f;
 
     public static readonly (float wave, float rise, int salt)[] Hollows = { (70f, 4.2f, 81), (42f, 2.4f, 85), (22f, 1f, 91) };
 
@@ -161,7 +161,7 @@ public static class TestGround
             var (_, high, lip, back) = CragAt(c, x, z);
             if (high <= 0f) continue;
             float slabs = CragRim * Mathf.Clamp01(0.6f + 1.4f * Noise(x / 4f, z / 4f, 175) + 0.6f * Noise(x / 1.6f, z / 1.6f, 176));
-            float bare = Ease(Mathf.Clamp01((lip + CragFace * 0.8f) / 0.6f)) * (1f - Ease(Mathf.Clamp01((lip - CragFace * 0.55f - slabs) / 0.5f)));
+            float bare = Ease(Mathf.Clamp01((lip + CragLedge * 1.4f + CragFace * 0.8f) / 0.6f)) * (1f - Ease(Mathf.Clamp01((lip - CragFace * 0.55f - slabs) / 0.5f)));
             most = Mathf.Max(most, Mathf.Clamp01(bare * Mathf.Clamp01(high / 2.5f)));
         }
         return most;
@@ -401,7 +401,9 @@ public static class TestGround
             float narrows = half * (1f - 0.5f * Mathf.Clamp01(behind / (2.5f * CragBench)));
             float bench = most * (1f - Ease(Mathf.Clamp01((Mathf.Abs(across) / narrows - 0.4f) / 0.6f)));
             float lipped = Mathf.Exp(-behind / CragLip);
-            float face = Ease(Mathf.Clamp01(lip / CragFace + 0.5f));
+            float ledge = CragLedge * (0.6f + 0.8f * (0.5f + 0.5f * Noise(across / 5f, c, 191)));
+            float tier = 0.35f + 0.3f * (0.5f + 0.5f * Noise(across / 11f, c, 192));
+            float face = tier * Ease(Mathf.Clamp01((lip + ledge) / CragFace + 0.5f)) + (1f - tier) * Ease(Mathf.Clamp01(lip / CragFace + 0.5f));
             float top = high * lipped + bench * (Mathf.Exp(-behind / CragBench) - lipped);
             float talus = 0.22f * high * Mathf.Exp(-Mathf.Max(-back, 0f) / (0.9f * most));
             sum += face * Mathf.Max(top, 0f) + (1f - face) * talus;
@@ -421,7 +423,8 @@ public static class TestGround
         float ends = 1f - Ease(Mathf.Clamp01((Mathf.Abs(s) / half - 0.55f + 0.2f * Noise(s / 9f, c, 181)) / 0.45f));
         float tall = high * ends * (0.75f + 0.4f * (0.5f + 0.5f * Noise(s / 8f, c, 183)));
         float bow = 0.012f * s * s / half;
-        float jag = 2.2f * Noise(s / 7f, c, 185) + 0.9f * Noise(s / 2.6f, c, 186) + 0.35f * Noise(s / 0.9f, d / 1.5f, 187);
+        float joint = Mathf.Floor(s / CragJoint + 0.6f * Noise(d / 6f, c, 188));
+        float jag = 2.2f * Noise(s / 7f, c, 185) + 0.9f * Noise(s / 2.6f, c, 186) + 0.35f * Noise(s / 0.9f, d / 1.5f, 187) + 1.1f * Hash((int)joint, c, 189);
         return (s, Mathf.Max(0f, tall), d + bow + jag, d + bow);
     }
 
@@ -445,7 +448,8 @@ public static class TestGround
     {
         float u = z - FallFrom;
         if (u <= -FallKnee) return 0f;
-        return FallSlope * (u < FallKnee ? (u + FallKnee) * (u + FallKnee) / (4f * FallKnee) : u);
+        float fall = FallSlope * (u < FallKnee ? (u + FallKnee) * (u + FallKnee) / (4f * FallKnee) : u);
+        return FallMost * (1f - Mathf.Exp(-fall / FallMost));
     }
 
     static float Sq(float v) => v * v;

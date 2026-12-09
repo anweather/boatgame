@@ -1,11 +1,27 @@
 using UnityEngine;
 
-// The cloud builders' biome grounds behind the test grounds' one face (C143's overnight biomes): the tundra, the mountain and the coast, each its own core (TundraGround, MountainGround, CoastalGround) seen as an ITestGround: its heights, its water where it lies at its own level (a stream falling, a tarn, ponds, tide pools) or as the sea's plane, its cover put into the test ground's look (each biome's own colours in its palette's places: the tundra's moss in the wet place and its lichen in the sand's, the mountain's moss in the wet place and its gravel in the sand's), and what lies and stands on it as the test ground's stones, tufts and trees.
+// The cloud builders' biome grounds behind the test grounds' one face (C143's overnight biomes): the tundra, the mountain and the coast, each its own core (TundraGround, MountainGround, CoastalGround) seen as an ITestGround: its heights, its water where it lies at its own level (a stream falling, a tarn, ponds, tide pools) or as the sea's plane, its cover put into the test ground's look (each biome's own colours in its palette's places: the tundra's moss in the wet place and its lichen in the sand's, the mountain's moss in the wet place and its gravel in the sand's), and what lies and stands on it as the test ground's stones, tufts and trees; the fjord's and the mountain's steep rock stepped into cliff bands and ledges as it is drawn (Benched), so a wall is not one draped sheet.
 public static class BiomeGrounds
 {
     public const float FoldBand = 60f, NoPlane = -1000f;
 
     public static float Fold(float v, float size) => v < 0f ? Mathf.PingPong(-v, FoldBand) : v > size ? size - Mathf.PingPong(v - size, FoldBand) : v;
+
+    public const float BenchBand = 16f, BenchShare = 0.5f, BenchFrom = 0.9f, BenchFull = 1.5f;
+
+    public static float Benched(System.Func<float, float, float> height, float x, float z)
+    {
+        float y = height(x, z);
+        float dx = height(x + 2f, z) - height(x - 2f, z), dz = height(x, z + 2f) - height(x, z - 2f);
+        float steep = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((Mathf.Sqrt(dx * dx + dz * dz) / 4f - BenchFrom) / (BenchFull - BenchFrom)));
+        steep *= Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(0.45f + 1.3f * TestGround.Noise(x / 110f, z / 110f, 2403)));
+        if (steep <= 0f) return y;
+        float warped = y + 16f * TestGround.Noise(x / 90f, z / 90f, 2401) + 4f * TestGround.Noise(x / 23f, z / 23f, 2402);
+        float band = BenchBand * (1f + 0.45f * TestGround.Noise(x / 160f, z / 160f, 2404));
+        float t = warped / band, below = Mathf.Floor(t);
+        float stepped = (below + Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((t - below - 0.25f) / 0.25f))) * band;
+        return y + steep * BenchShare * (stepped - warped);
+    }
 
     public static TestStone Stone(Vector3 at, float size, float flat, float turn, float tone, int shape) =>
         new(at, size, Mathf.Clamp(flat, 0.2f, 1f), turn, tone, Mathf.Abs(shape) % TestGroundScatter.Shapes);
@@ -81,7 +97,9 @@ public sealed class MountainTestGround : ITestGround
     public TestPalette Palette => Colours;
     public const float ApronAcross = 700f, ApronAlongBelow = -1100f, ApronAlongAbove = 1800f;
 
-    public float Height(float x, float z) => MountainGround.Height(Mathf.Clamp(x, Size * 0.5f - ApronAcross, Size * 0.5f + ApronAcross), Mathf.Clamp(z, ApronAlongBelow, ApronAlongAbove));
+    public float Height(float x, float z) => BiomeGrounds.Benched(Held, Mathf.Clamp(x, Size * 0.5f - ApronAcross, Size * 0.5f + ApronAcross), Mathf.Clamp(z, ApronAlongBelow, ApronAlongAbove));
+
+    static float Held(float x, float z) => MountainGround.Height(Mathf.Clamp(x, MountainGround.Size * 0.5f - ApronAcross, MountainGround.Size * 0.5f + ApronAcross), Mathf.Clamp(z, ApronAlongBelow, ApronAlongAbove));
     public float Folded(float v) => BiomeGrounds.Fold(v, Size);
 
     public TestLook Look(float x, float z, float height, float slope, float hollow)
@@ -192,7 +210,7 @@ public sealed class CoastalTestGround : ITestGround
                     s.trees.Add(new TestTree(t.at, t.high, Mathf.Max(0.6f, t.size * 0.5f), t.high * 0.03f, 0.12f, t.turn, t.tone, TestTreeKind.Broadleaf, TestSpecies.Oak, 0.3f));
                     break;
                 default:
-                    var kind = t.kind == CoastalThingKind.Marram || t.kind == CoastalThingKind.Rush ? TestTuftKind.Rush : TestTuftKind.Tussock;
+                    var kind = t.kind == CoastalThingKind.Rush ? TestTuftKind.Rush : TestTuftKind.Tussock;
                     s.tufts.Add(new TestTuft(t.at, t.size, t.high, t.turn, t.tone, kind));
                     break;
             }
@@ -216,7 +234,7 @@ public sealed class FjordTestGround : ITestGround
     public float Size => FjordGround.Size;
     public float Water => FjordGround.Water;
     public TestPalette Palette => Colours;
-    public float Height(float x, float z) => FjordGround.Height(x, z);
+    public float Height(float x, float z) => FjordGround.Form(x, z) == FjordForm.Rock ? BiomeGrounds.Benched(FjordGround.Height, x, z) : FjordGround.Height(x, z);
     public float Folded(float v) => BiomeGrounds.Fold(v, Size);
 
     public float WaterAt(float x, float z)

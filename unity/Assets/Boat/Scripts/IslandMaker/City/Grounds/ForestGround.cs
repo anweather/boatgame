@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The forest's test ground (C143's overnight biomes, the user 2026-12-08: "forest (trees allowed: the ground and its trees)"): a slow brook wandering west to east along a flat valley floor 20 to 35 m either side of it, wooded hills rising from it to 20 to 40 m, cut by two side dells whose runs fall to the brook, rock showing on their steepest sides; a glade on the brook's south bank (the quarter's site: flat grass by the water); the floor under the trees leaf and needle litter, moss in the damp hollows and by the water; broadleaves on the valley floor, conifers taking over up the slopes, thinner and shorter on the ridges, saplings in the gaps and at the glade's edge. Metres, x east and z north from its south-west corner, the brook's water at 1 m; every unevenness a fixed hash of the place, never a seed; past the square the ground folded back and forth as the river valley's is.
+// The forest's test ground (C143's overnight biomes, the user 2026-12-08: "forest (trees allowed: the ground and its trees)"): a slow brook wandering west to east along a flat valley floor 20 to 35 m either side of it, wooded hills rising from it to 20 to 40 m, cut by two side dells whose runs fall to the brook, rock showing on their steepest sides; a glade on the brook's south bank (the quarter's site: flat grass by the water); the floor under the trees leaf and needle litter, moss in the damp hollows and by the water, low green undergrowth (bilberry, small plants) in drifts through it; broadleaves on the valley floor, conifers taking over up the slopes, thinner and shorter on the ridges, saplings in the gaps and at the glade's edge. Metres, x east and z north from its south-west corner, the brook's water at 1 m; every unevenness a fixed hash of the place, never a seed; past the square the ground folded back and forth as the river valley's is.
 public sealed class ForestGround : ITestGround
 {
     public const string Key = "forest";
-    public const float WaterLevel = 1f, FloorHigh = 1.7f, BrookHalf = 2.4f, BrookDeep = 0.9f, BankRun = 1.6f, Rise = 60f, FoldBand = 60f;
+    public const float WaterLevel = 1f, FloorHigh = 1.7f, BrookHalf = 2.4f, BrookDeep = 0.9f, BankRun = 1.6f, Rise = 60f, FoldBand = 60f, Undergrowth = 0.85f;
     public const float FieldStep = 2f, TreeCell = 5f, GladeReach = 34f;
 
     public static readonly Vector2[] Brook =
@@ -87,7 +87,9 @@ public sealed class ForestGround : ITestGround
         float rock = Ease(Mathf.Clamp01((slope - 0.55f) / 0.3f)) * Mathf.Clamp01(0.6f + 1.4f * TestGround.Noise(x / 5f, z / 5f, 642));
         float rest = 1f - bed;
         float shingle = Mathf.Min(rock, rest);
-        float floorShare = Mathf.Clamp01(wooded * 1.3f) * (rest - shingle);
+        float outsideSquare = Mathf.Max(Mathf.Max(-x, x - TestGround.Size), Mathf.Max(-z, z - TestGround.Size));
+        float drifts = Ease(Mathf.Clamp01((TestGround.Patch(x, z, 9f, 653) + 0.5f * (TestGround.Patch(x, z, 3.2f, 654) - 0.5f) - 0.5f) / 0.22f)) * (1f - Ease(Mathf.Clamp01(outsideSquare / 40f)));
+        float floorShare = Mathf.Clamp01(wooded * 1.3f) * (rest - shingle) * (1f - Undergrowth * drifts);
         float moss = 0.12f + damp * 0.55f + 0.45f * (TestGround.Patch(x, z, 7f, 643) - 0.45f) + 0.35f * (TestGround.Patch(x, z, 23f, 644) - 0.5f) + 0.25f * (TestGround.Patch(x, z, 2.5f, 645) - 0.5f);
         float outside = Mathf.Max(Mathf.Max(-x, x - TestGround.Size), Mathf.Max(-z, z - TestGround.Size));
         float far = Ease(Mathf.Clamp01((outside - ForestGroundScatter.Beyond + 40f) / 60f));
@@ -95,7 +97,7 @@ public sealed class ForestGround : ITestGround
         float earth = floorShare - mud;
         float bank = d < BrookHalf + BankRun + 1.2f ? 0.6f * (rest - shingle - mud - earth) : 0f;
         mud += bank;
-        float lush = 0.55f + 0.4f * damp + 0.2f * (TestGround.Patch(x, z, 28f, 651) - 0.5f);
+        float lush = 0.55f + 0.4f * damp + 0.2f * (TestGround.Patch(x, z, 28f, 651) - 0.5f) + 0.35f * drifts * wooded;
         float seeding = TestGround.Patch(x, z, 36f, 652) * 0.7f * (1f - wooded);
         return new TestLook(bed, mud, shingle, earth, Mathf.Clamp01(lush), seeding);
     }

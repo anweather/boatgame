@@ -37,6 +37,7 @@ public sealed class FieldGround : ITestGround
     public float WaterAt(float x, float z) => float.NegativeInfinity;
     public TestPalette Palette => Colours;
     public float Folded(float v) => Mathf.PingPong(v, TestGround.Size);
+    public float FoldBand => TestGround.Size;
 
     public float FromLane(float x, float z) => Field(ref laneField, laneLine, x, z);
 

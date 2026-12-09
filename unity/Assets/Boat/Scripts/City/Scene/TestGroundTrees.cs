@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The test ground's trees drawn (C143's overnight biomes): four meshes from the scatter's trees, the hedges (apart, so they are cut less than a crown), the needles (a spruce's or larch's whorls, apart so they are drawn solid), the bark (trunks flared at the foot and tapering, a broadleaf's limbs into its crown, a snag's broken top and stubs, logs and fallen branches lying along the ground) and the leaves (a spruce's or larch's many thin drooping whorls narrowing to its tip, each whorl's rim ragged; a broadleaf's, pine's or shrub's crown a cloud of lumps with smooth normals bent outward from the crown's middle; a mat (krummholz, juniper) low flattened lumps in a wedge rising to its lee end, all turned one way as the wind cut them; a hedge's shrub a few squashed lumps scattered through its height, speckled dark where the light gets in), coloured by species from a palette picture whose first row is bark and second leaves; trees past the square drawn with fewer whorls and lumps.
+// The test ground's trees drawn (C143's overnight biomes): four meshes from the scatter's trees, the hedges (apart, so they are cut less than a crown), the needles (a spruce's or larch's whorls, apart so they are drawn solid), the bark (trunks flared at the foot and tapering, a broadleaf's limbs into its crown, a snag's broken top and stubs, logs and fallen branches lying along the ground) and the leaves (a spruce's or larch's many thin drooping whorls narrowing to its tip, each whorl's rim ragged; a broadleaf's, pine's or shrub's crown a cloud of lumps with smooth normals bent outward from the crown's middle; a mat (krummholz, juniper) low flattened lumps in a wedge rising to its lee end, all turned one way as the wind cut them; a hedge's shrub a dark body under many small lumps on its skin, all lit as the one mass, its top flattened, speckled dark where the light gets in; a crown's lumps small and many, round one large dark one), coloured by species from a palette picture whose first row is bark and second leaves; trees past the square drawn with fewer whorls and lumps.
 public static class TestGroundTrees
 {
     public const int Columns = 20;
@@ -74,13 +74,13 @@ public static class TestGroundTrees
                     Snagged(bark, t, salt, near, barkUv);
                     continue;
                 case TestTreeKind.Shrub:
-                    Cloud(leaves, near ? round : coarse, t.foot + Vector3.up * t.height * 0.45f, t.crown, t.height * 0.45f, near ? 8 : 3, salt, leafUv, 0.3f);
+                    Cloud(leaves, coarse, t.foot + Vector3.up * t.height * 0.45f, t.crown, t.height * 0.45f, near ? 18 : 5, salt, leafUv, 0.3f);
                     continue;
                 case TestTreeKind.Mat:
                     Matted(leaves, near ? round : coarse, t, near ? 9 : 3, salt, leafUv);
                     continue;
                 case TestTreeKind.Hedge:
-                    Hedged(hedges, near ? round : coarse, t, near ? 8 : 3, salt, leafUv);
+                    Hedged(hedges, near ? round : coarse, coarse, t, near ? 40 : 6, salt, leafUv);
                     continue;
             }
             var turn = Quaternion.Euler(t.lean * 57f, t.turn, 0f);
@@ -163,7 +163,7 @@ public static class TestGroundTrees
         float bottom = t.height * t.clear, tall = t.height - bottom;
         float half = pine ? tall * 0.35f : tall * 0.5f;
         var middle = t.foot + up * (bottom + tall * (pine ? 0.6f : 0.52f));
-        int lumps = near ? 14 + (int)(U(salt, 0, 831) * 6f) : 5;
+        int lumps = near ? 34 + (int)(U(salt, 0, 831) * 12f) : 9;
         if (near && t.height > 6f)
             for (int k = 0; k < 3; k++)
             {
@@ -183,10 +183,10 @@ public static class TestGroundTrees
         {
             float a = (k / (float)lumps + 0.25f * H(salt, k, 841)) * Mathf.PI * 2f;
             float rise = H(salt, k, 842) * 0.75f;
-            float reach = 0.45f + 0.35f * U(salt, k, 843);
+            float reach = 0.55f + 0.38f * U(salt, k, 843);
             var off = Vector3.Scale(new Vector3(Mathf.Cos(a) * reach, rise, Mathf.Sin(a) * reach), scale);
             if (k == 0) off = Vector3.up * half * 0.15f;
-            float size = Mathf.Lerp(0.36f, 0.54f, U(salt, k, 844)) * Mathf.Max(wide, half);
+            float size = (k == 0 ? 0.62f : Mathf.Lerp(0.21f, 0.33f, U(salt, k, 844))) * Mathf.Max(wide, half);
             var at = middle + off - Vector3.up * sag * half * Mathf.Abs(off.x + off.z) / Mathf.Max(0.01f, wide);
             var spin = Quaternion.Euler(0f, H(salt, k, 845) * 180f, 0f);
             var squash = new Vector3(1f, Mathf.Lerp(0.6f, 0.9f, U(salt, k, 846)), 1f);
@@ -233,34 +233,54 @@ public static class TestGroundTrees
         }
     }
 
-    static void Hedged(Built into, Shape lump, TestTree t, int lumps, int salt, Vector2 uv)
+    static void Hedged(Built into, Shape lump, Shape small, TestTree t, int lumps, int salt, Vector2 uv)
     {
-        var middle = t.foot + Vector3.up * t.height * 0.5f;
         float turn = t.turn * Mathf.Deg2Rad;
         var runs = new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn));
-        var aside = new Vector3(-runs.z, 0f, runs.x);
+        var spin = Quaternion.Euler(0f, -t.turn, 0f);
+        var centre = t.foot + Vector3.up * t.height * 0.47f;
+        var reach = new Vector3(Hedge * 1.1f + t.crown * 0.3f, t.height * 0.47f, t.crown * 0.4f);
+        var body = new Body { centre = centre, spin = spin, reach = reach };
+        Blob(into, lump, centre - Vector3.up * t.height * 0.04f, spin, Vector3.Scale(reach, new Vector3(0.84f, 0.8f, 0.78f)), uv, 0.3f, salt, 0, body);
         for (int k = 0; k < lumps; k++)
         {
-            float along = Hedge * H(salt, k, 881), across = t.crown * 0.3f * H(salt, k, 882);
-            float r = t.crown * Mathf.Lerp(0.34f, 0.46f, U(salt, k, 884));
-            float low = r * 0.3f, high = Mathf.Max(low, t.height - r * 0.6f);
-            float up = (k + U(salt, k, 883)) / lumps;
-            var at = t.foot + runs * along + aside * across + Vector3.up * Mathf.Lerp(low, high, up);
-            var squash = new Vector3(Mathf.Lerp(1.2f, 1.5f, U(salt, k, 885)), Mathf.Lerp(0.7f, 0.9f, U(salt, k, 885)), 1f);
-            var spin = Quaternion.Euler(0f, -t.turn + H(salt, k, 886) * 25f, 0f);
-            int i0 = into.v.Count;
-            for (int q = 0; q < lump.points.Length; q++)
-            {
-                var p = spin * Vector3.Scale(lump.points[q], squash) * r;
-                var w = at + p;
-                var fromMiddle = new Vector3((w.x - middle.x) / Mathf.Max(0.01f, t.crown), (w.y - middle.y) / Mathf.Max(0.01f, t.height * 0.5f), (w.z - middle.z) / Mathf.Max(0.01f, t.crown));
-                into.v.Add(w);
-                into.n.Add((p.normalized * 0.2f + fromMiddle.normalized + Vector3.up * 0.3f).normalized);
-                float speck = H(salt * 19 + k, q, 887);
-                into.uv.Add(Shaded(uv, 0.4f + 0.3f * fromMiddle.normalized.y + 0.25f * (w.y - t.foot.y) / Mathf.Max(0.01f, t.height) + (speck > 0.55f ? -0.45f : 0.3f * speck)));
-            }
-            foreach (int f in lump.faces) into.tri.Add(i0 + f);
+            float a = U(salt, k, 881) * Mathf.PI * 2f, y = Mathf.Clamp(H(salt, k, 882) * 1.15f, -0.55f, 1f);
+            float flat = Mathf.Sqrt(Mathf.Max(0f, 1f - y * y));
+            var dir = new Vector3(Mathf.Cos(a) * flat, Mathf.Sqrt(Mathf.Abs(y)) * Mathf.Sign(y), Mathf.Sin(a) * flat);
+            var at = centre + spin * Vector3.Scale(dir, reach) * Mathf.Lerp(0.8f, 0.98f, U(salt, k, 883)) + runs * Hedge * 0.15f * H(salt, k, 884);
+            float r = t.crown * Mathf.Lerp(0.18f, 0.3f, U(salt, k, 885));
+            var size = new Vector3(r * Mathf.Lerp(1.1f, 1.4f, U(salt, k, 886)), r * Mathf.Lerp(0.75f, 0.95f, U(salt, k, 887)), r);
+            float shade = 0.42f + 0.28f * y + 0.2f * (at.y - t.foot.y) / Mathf.Max(0.01f, t.height);
+            Blob(into, small, at, spin * Quaternion.Euler(0f, 40f * H(salt, k, 888), 0f), size, uv, shade, salt * 19 + k, 0.3f, body);
         }
+    }
+
+    struct Body
+    {
+        public Vector3 centre, reach;
+        public Quaternion spin;
+
+        public Vector3 Normal(Vector3 w)
+        {
+            var local = Quaternion.Inverse(spin) * (w - centre);
+            return (spin * new Vector3(local.x / (reach.x * reach.x), local.y / (reach.y * reach.y), local.z / (reach.z * reach.z))).normalized;
+        }
+    }
+
+    static void Blob(Built into, Shape lump, Vector3 at, Quaternion spin, Vector3 size, Vector2 uv, float shade, int salt, float speckle, Body body)
+    {
+        int i0 = into.v.Count;
+        for (int q = 0; q < lump.points.Length; q++)
+        {
+            var p = spin * Vector3.Scale(lump.points[q], size);
+            var w = at + p;
+            var own = (spin * Vector3.Scale(lump.points[q], new Vector3(1f / size.x, 1f / size.y, 1f / size.z))).normalized;
+            into.v.Add(w);
+            into.n.Add((body.Normal(w) + own * 0.35f + Vector3.up * 0.25f).normalized);
+            float speck = H(salt, q, 887);
+            into.uv.Add(Shaded(uv, shade + 0.15f * lump.points[q].y + (speck > 0.6f ? -speckle : speckle * 0.5f * speck)));
+        }
+        foreach (int f in lump.faces) into.tri.Add(i0 + f);
     }
 
     static void Snagged(Built into, TestTree t, int salt, bool near, Vector2 uv)

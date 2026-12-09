@@ -12,6 +12,7 @@ public interface ITestGround
     float Height(float x, float z);
     TestLook Look(float x, float z, float height, float slope, float hollow);
     float Folded(float v);
+    float FoldBand => BiomeGrounds.FoldBand;
     TestGroundScatter Scatter();
     bool Granite => false;
     float Ragged => 0f;
