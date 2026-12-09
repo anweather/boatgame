@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// What lies and stands on the test ground drawn (C143's overnight rounds): the scatter of the ground in use (TestGrounds.Current) as meshes made when enabled, in the Editor too, never saved: each stone a rough faceted lump (an icosahedron pushed in and out by a fixed hash, flattened, turned and half sunk), each tuft a clump of thin blades leaning out from its foot (a tussock's arching, a rush's upright) or a fern's fronds arching out and down, coloured from small palette pictures by their tone, a blade darker at its foot and paler at its tip; the trees, snags, logs and shrubs by TestGroundTrees, the bark in its own material (no light through it) and the leaves in the tufts', made leafy (_Leafy: leaf shades and a ragged edge; a conifer's whorls apart and solid, as cutting them cost more than it showed), pale bark marked (_Bark); all cast shadows.
+// What lies and stands on the test ground drawn (C143's overnight rounds): the scatter of the ground in use (TestGrounds.Current) as meshes made when enabled, in the Editor too, never saved: each stone a rough faceted lump (an icosahedron pushed in and out by a fixed hash, flattened, turned and half sunk), each tuft a clump of thin blades leaning out from its foot (a tussock's arching, a rush's upright) or a fern's fronds arching out and down, coloured from small palette pictures by their tone, a blade darker at its foot and paler at its tip; the trees, snags, logs and shrubs by TestGroundTrees, the bark in its own material (no light through it) and the leaves in the tufts', made leafy (_Leafy: leaf shades and a ragged edge, a hedge's less, as its face is dense; a conifer's whorls apart and solid, as cutting them cost more than it showed), pale bark marked (_Bark); all cast shadows.
 [ExecuteAlways]
 public class TestGroundScattered : MonoBehaviour
 {
@@ -10,6 +10,7 @@ public class TestGroundScattered : MonoBehaviour
 
     const int Tones = 8, TuftColumns = 10, FernColumn = 8;
     const float Leafy = 1f;
+    const float HedgeLeafy = 0.6f;
     static readonly Color[] StoneTones =
     {
         new(0.42f, 0.4f, 0.36f), new(0.5f, 0.47f, 0.41f), new(0.35f, 0.33f, 0.3f), new(0.56f, 0.53f, 0.42f),
@@ -41,11 +42,12 @@ public class TestGroundScattered : MonoBehaviour
         Child("Tufts", TuftMesh(scatter.tufts), tufts, tuftPalette);
         if (scatter.trees.Count == 0) return;
         var ground = TestGrounds.Current;
-        var (trunks, leaves, needles) = TestGroundTrees.Make(scatter.trees, ground.Height, ground.Size);
+        var (trunks, leaves, needles, hedges) = TestGroundTrees.Make(scatter.trees, ground.Height, ground.Size);
         var treePalette = Palette("Test ground tree tones", TestGroundTrees.Columns, TestGroundTrees.Rows, TestGroundTrees.Colour);
         Child("Bark", trunks, bark != null ? bark : stones, treePalette, 0f, 1f);
         Child("Leaves", leaves, tufts, treePalette, Leafy);
         Child("Needles", needles, tufts, treePalette);
+        Child("Hedges", hedges, tufts, treePalette, HedgeLeafy);
     }
 
     static Color TuftColour(int i, int j)

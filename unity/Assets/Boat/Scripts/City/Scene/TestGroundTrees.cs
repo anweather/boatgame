@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The test ground's trees drawn (C143's overnight biomes): three meshes from the scatter's trees, the needles (a spruce's or larch's whorls, apart so they are drawn solid), the bark (trunks flared at the foot and tapering, a broadleaf's limbs into its crown, a snag's broken top and stubs, logs and fallen branches lying along the ground) and the leaves (a spruce's or larch's many thin drooping whorls narrowing to its tip, each whorl's rim ragged; a broadleaf's, pine's or shrub's crown a cloud of lumps with smooth normals bent outward from the crown's middle; a mat (krummholz, juniper) low flattened lumps in a wedge rising to its lee end, all turned one way as the wind cut them; a hedge's shrub a few squashed lumps scattered through its height, speckled dark where the light gets in), coloured by species from a palette picture whose first row is bark and second leaves; trees past the square drawn with fewer whorls and lumps.
+// The test ground's trees drawn (C143's overnight biomes): four meshes from the scatter's trees, the hedges (apart, so they are cut less than a crown), the needles (a spruce's or larch's whorls, apart so they are drawn solid), the bark (trunks flared at the foot and tapering, a broadleaf's limbs into its crown, a snag's broken top and stubs, logs and fallen branches lying along the ground) and the leaves (a spruce's or larch's many thin drooping whorls narrowing to its tip, each whorl's rim ragged; a broadleaf's, pine's or shrub's crown a cloud of lumps with smooth normals bent outward from the crown's middle; a mat (krummholz, juniper) low flattened lumps in a wedge rising to its lee end, all turned one way as the wind cut them; a hedge's shrub a few squashed lumps scattered through its height, speckled dark where the light gets in), coloured by species from a palette picture whose first row is bark and second leaves; trees past the square drawn with fewer whorls and lumps.
 public static class TestGroundTrees
 {
     public const int Columns = 20;
@@ -49,11 +49,12 @@ public static class TestGroundTrees
         public readonly List<int> tri = new();
     }
 
-    public static (Mesh bark, Mesh leaves, Mesh needles) Make(List<TestTree> trees, System.Func<float, float, float> height, float size)
+    public static (Mesh bark, Mesh leaves, Mesh needles, Mesh hedges) Make(List<TestTree> trees, System.Func<float, float, float> height, float size)
     {
         var bark = new Built();
         var leaves = new Built();
         var needles = new Built();
+        var hedges = new Built();
         var coarse = Lump(false);
         var round = Lump(true);
         int salt = 0;
@@ -79,7 +80,7 @@ public static class TestGroundTrees
                     Matted(leaves, near ? round : coarse, t, near ? 9 : 3, salt, leafUv);
                     continue;
                 case TestTreeKind.Hedge:
-                    Hedged(leaves, near ? round : coarse, t, near ? 8 : 3, salt, leafUv);
+                    Hedged(hedges, near ? round : coarse, t, near ? 8 : 3, salt, leafUv);
                     continue;
             }
             var turn = Quaternion.Euler(t.lean * 57f, t.turn, 0f);
@@ -93,7 +94,7 @@ public static class TestGroundTrees
             if (whorled) Whorls(needles, t, up, salt, near, leafUv);
             else Crowned(bark, leaves, near ? round : coarse, t, up, salt, near, barkUv, leafUv);
         }
-        return (Made("Test ground bark", bark), Made("Test ground leaves", leaves), Made("Test ground needles", needles));
+        return (Made("Test ground bark", bark), Made("Test ground leaves", leaves), Made("Test ground needles", needles), Made("Test ground hedges", hedges));
     }
 
     static Vector2 Uv(int column, int row) => new((column + 0.5f) / Columns, row == 0 ? 0.5f / Rows : 0.75f);
@@ -245,8 +246,8 @@ public static class TestGroundTrees
             float low = r * 0.3f, high = Mathf.Max(low, t.height - r * 0.6f);
             float up = (k + U(salt, k, 883)) / lumps;
             var at = t.foot + runs * along + aside * across + Vector3.up * Mathf.Lerp(low, high, up);
-            var squash = new Vector3(1f, Mathf.Lerp(0.7f, 0.9f, U(salt, k, 885)), 1f);
-            var spin = Quaternion.Euler(0f, H(salt, k, 886) * 180f, 0f);
+            var squash = new Vector3(Mathf.Lerp(1.2f, 1.5f, U(salt, k, 885)), Mathf.Lerp(0.7f, 0.9f, U(salt, k, 885)), 1f);
+            var spin = Quaternion.Euler(0f, -t.turn + H(salt, k, 886) * 25f, 0f);
             int i0 = into.v.Count;
             for (int q = 0; q < lump.points.Length; q++)
             {
@@ -254,7 +255,7 @@ public static class TestGroundTrees
                 var w = at + p;
                 var fromMiddle = new Vector3((w.x - middle.x) / Mathf.Max(0.01f, t.crown), (w.y - middle.y) / Mathf.Max(0.01f, t.height * 0.5f), (w.z - middle.z) / Mathf.Max(0.01f, t.crown));
                 into.v.Add(w);
-                into.n.Add((p.normalized * 0.5f + fromMiddle.normalized + Vector3.up * 0.2f).normalized);
+                into.n.Add((p.normalized * 0.2f + fromMiddle.normalized + Vector3.up * 0.3f).normalized);
                 float speck = H(salt * 19 + k, q, 887);
                 into.uv.Add(Shaded(uv, 0.4f + 0.3f * fromMiddle.normalized.y + 0.25f * (w.y - t.foot.y) / Mathf.Max(0.01f, t.height) + (speck > 0.55f ? -0.45f : 0.3f * speck)));
             }
