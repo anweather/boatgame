@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed class ForestGround : ITestGround
 {
     public const string Key = "forest";
-    public const float WaterLevel = 1f, FloorHigh = 1.7f, BrookHalf = 2.4f, BrookDeep = 0.9f, BankRun = 1.6f, Rise = 60f, FoldBand = 60f, Undergrowth = 0.85f;
+    public const float WaterLevel = 1f, FloorHigh = 1.7f, BrookHalf = 2.4f, BrookDeep = 0.9f, BankRun = 1.6f, Rise = 60f, FoldBand = 60f, Undergrowth = 0.6f;
     public const float FieldStep = 2f, TreeCell = 5f, GladeReach = 34f;
 
     public static readonly Vector2[] Brook =
@@ -88,7 +88,7 @@ public sealed class ForestGround : ITestGround
         float rest = 1f - bed;
         float shingle = Mathf.Min(rock, rest);
         float outsideSquare = Mathf.Max(Mathf.Max(-x, x - TestGround.Size), Mathf.Max(-z, z - TestGround.Size));
-        float drifts = Ease(Mathf.Clamp01((TestGround.Patch(x, z, 9f, 653) + 0.5f * (TestGround.Patch(x, z, 3.2f, 654) - 0.5f) - 0.45f) / 0.22f)) * Ease(Mathf.Clamp01((TestGround.Patch(x, z, 1.6f, 655) - 0.35f) / 0.2f)) * (1f - Ease(Mathf.Clamp01(outsideSquare / 40f)));
+        float drifts = Ease(Mathf.Clamp01((TestGround.Patch(x, z, 9f, 653) + 0.5f * (TestGround.Patch(x, z, 3.2f, 654) - 0.5f) - 0.45f) / 0.22f)) * Ease(Mathf.Clamp01((TestGround.Patch(x, z, 1.6f, 655) + 0.6f * (TestGround.Patch(x, z, 0.6f, 656) - 0.5f) - 0.4f) / 0.15f)) * (1f - Ease(Mathf.Clamp01(outsideSquare / 40f)));
         float floorShare = Mathf.Clamp01(wooded * 1.3f) * (rest - shingle) * (1f - Undergrowth * drifts);
         float moss = 0.12f + damp * 0.55f + 0.45f * (TestGround.Patch(x, z, 7f, 643) - 0.45f) + 0.35f * (TestGround.Patch(x, z, 23f, 644) - 0.5f) + 0.25f * (TestGround.Patch(x, z, 2.5f, 645) - 0.5f);
         float outside = Mathf.Max(Mathf.Max(-x, x - TestGround.Size), Mathf.Max(-z, z - TestGround.Size));

@@ -2,12 +2,13 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The test ground's trees drawn (C143's overnight biomes): four meshes from the scatter's trees, the hedges (apart, so they are cut less than a crown), the needles (a spruce's or larch's whorls, apart so they are drawn solid), the bark (trunks flared at the foot and tapering, a broadleaf's limbs into its crown, a snag's broken top and stubs, logs and fallen branches lying along the ground) and the leaves (a spruce's or larch's many thin drooping whorls narrowing to its tip, each whorl's rim ragged; a broadleaf's, pine's or shrub's crown a cloud of lumps with smooth normals bent outward from the crown's middle; a mat (krummholz, juniper) low flattened lumps in a wedge rising to its lee end, all turned one way as the wind cut them; a hedge's shrub a dark body under many small lumps on its skin, all lit as the one mass, its top flattened, speckled dark where the light gets in; a crown's lumps small and many, round one large dark one; near the square a broadleaf's, pine's or shrub's crown and a hedge's lumps drawn smaller and darker under hundreds of leaf sprays on the crown's skin, each a ragged star of lobes facing out at its own tilt, lit as the crown's one mass, so the outline and face are leaves with sky through them, not polyhedra), coloured by species from a palette picture whose first row is bark and second leaves (gorse dark green going gold where it flowers); trees past the square drawn with fewer whorls and lumps.
+// The test ground's trees drawn (C143's overnight biomes): four meshes from the scatter's trees, the hedges (apart, so they are cut less than a crown), the needles (a spruce's or larch's whorls, apart so they are drawn solid), the bark (trunks flared at the foot and tapering, a broadleaf's limbs into its crown, a snag's broken top and stubs, logs and fallen branches lying along the ground) and the leaves (a spruce's or larch's many thin drooping whorls narrowing to its tip, each whorl's rim ragged; a broadleaf's, pine's or shrub's crown a cloud of lumps with smooth normals bent outward from the crown's middle; a mat (krummholz, juniper) low flattened lumps in a wedge rising to its lee end, all turned one way as the wind cut them; a hedge's shrub a dark body under many small lumps on its skin, all lit as the one mass, its top flattened, speckled dark where the light gets in; a crown's lumps small and many, round one large dark one; near the square a broadleaf's, pine's or shrub's crown and a hedge's lumps drawn smaller and darker under hundreds of leaf sprays on the crown's skin, each a ragged star of lobes facing out at its own tilt, lit as the crown's one mass, so the outline and face are leaves with sky through them, not polyhedra; a near spruce's or larch's whorls cut leafy like the crowns, with narrow drooping sprays hung at each whorl's rim), coloured by species from a palette picture whose first row is bark and second leaves (gorse dark green going gold where it flowers); trees past the square drawn with fewer whorls and lumps.
 public static class TestGroundTrees
 {
     public const int Columns = 20;
     const int Snag = 16, Log = 17, Twig = 18;
     const float Hedge = 0.9f;
+    const int Fringes = 8;
 
     static readonly Color[] Bark =
     {
@@ -92,7 +93,7 @@ public static class TestGroundTrees
             if (t.height > 6f)
                 Cone(bark, t.foot + Vector3.down * 0.3f, t.foot + up * Mathf.Min(0.9f, t.girth * 4f), t.girth * 1.45f, t.girth * 1.02f, sides, barkUv);
             Cone(bark, t.foot + Vector3.down * 0.3f, t.foot + up * (t.height * trunkTop), t.girth, t.girth * 0.25f, sides, barkUv);
-            if (whorled) Whorls(needles, t, up, salt, near, leafUv);
+            if (whorled) Whorls(near ? leaves : needles, leaves, t, up, salt, near, leafUv);
             else Crowned(bark, leaves, near ? round : coarse, t, up, salt, near, barkUv, leafUv);
         }
         return (Made("Test ground bark", bark), Made("Test ground leaves", leaves), Made("Test ground needles", needles), Made("Test ground hedges", hedges));
@@ -106,7 +107,7 @@ public static class TestGroundTrees
 
     static float U(int a, int b, int salt) => TestGround.Hash(a, b, salt) * 0.5f + 0.5f;
 
-    static void Whorls(Built into, TestTree t, Vector3 up, int salt, bool near, Vector2 uv)
+    static void Whorls(Built into, Built fringe, TestTree t, Vector3 up, int salt, bool near, Vector2 uv)
     {
         int tiers = near ? 20 + (int)(U(salt, 0, 821) * 8f) : 8;
         int sides = near ? 10 : 6;
@@ -146,6 +147,17 @@ public static class TestGroundTrees
                 into.n.Add(normal);
                 into.uv.Add(Shaded(uv, tipShade));
             }
+            if (near)
+                for (int s = 0; s < Fringes; s++)
+                {
+                    float a = spin + (s + 0.5f + 0.4f * H(salt * 37 + s, k, 914)) * Mathf.PI * 2f / Fringes;
+                    var out_ = side * Mathf.Cos(a) + other * Mathf.Sin(a);
+                    float reach = wide * (0.7f + 0.3f * U(salt * 37 + s, k, 915));
+                    var tip = apex + out_ * reach - up * droop * (0.75f + 0.3f * U(salt * 37 + s, k, 916));
+                    var along = (out_ * reach - up * droop * 0.5f).normalized;
+                    float size = Mathf.Max(0.15f, wide * 0.42f);
+                    Spray(fringe, tip - along * size * 0.4f, Quaternion.LookRotation(up, along), new Vector3(size * 0.55f, size, size * 0.3f), (out_ * 0.9f + up * 0.45f).normalized, uv, 0.55f + 0.3f * height01 + 0.2f * H(salt * 37 + s, k, 917), salt * 41 + k * 13 + s, 5);
+                }
             int ring = near ? 2 : 1;
             for (int s = 0; s < sides; s++)
             {
@@ -180,7 +192,6 @@ public static class TestGroundTrees
 
     static void Sprays(Built into, Vector3 middle, Quaternion frame, Vector3 reachOf, int count, int salt, Vector2 uv, float sag, float spread)
     {
-        const int Lobes = 7;
         for (int k = 0; k < count; k++)
         {
             float a = U(salt, k, 901) * Mathf.PI * 2f;
@@ -196,25 +207,30 @@ public static class TestGroundTrees
             float size = spread * Mathf.Lerp(0.09f, 0.17f, U(salt, k, 908));
             var normal = (dir * 1.0f + Vector3.up * 0.25f + facing * 0.2f).normalized;
             float shade = 0.5f + 0.32f * dir.y + 0.3f * (reach - 1f) + 0.2f * H(salt, k, 909);
-            int i0 = into.v.Count;
-            into.v.Add(at);
+            Spray(into, at, spin, Vector3.one * size, normal, uv, shade, salt * 7 + k, 7);
+        }
+    }
+
+    static void Spray(Built into, Vector3 at, Quaternion spin, Vector3 size, Vector3 normal, Vector2 uv, float shade, int seed, int lobes)
+    {
+        int i0 = into.v.Count;
+        into.v.Add(at);
+        into.n.Add(normal);
+        into.uv.Add(Shaded(uv, shade - 0.12f));
+        for (int q = 0; q < lobes * 2; q++)
+        {
+            float ang = (q + 0.3f * H(seed, q, 910)) / (lobes * 2) * Mathf.PI * 2f;
+            float r = q % 2 == 0 ? Mathf.Lerp(0.5f, 1.1f, U(seed, q, 911)) : Mathf.Lerp(0.2f, 0.45f, U(seed, q, 912));
+            var local = Vector3.Scale(new Vector3(Mathf.Cos(ang) * r, Mathf.Sin(ang) * r, 0.25f * r * H(seed, q, 913)), size);
+            into.v.Add(at + spin * local);
             into.n.Add(normal);
-            into.uv.Add(Shaded(uv, shade - 0.12f));
-            for (int q = 0; q < Lobes * 2; q++)
-            {
-                float ang = (q + 0.3f * H(salt * 7 + k, q, 910)) / (Lobes * 2) * Mathf.PI * 2f;
-                float r = (q % 2 == 0 ? Mathf.Lerp(0.5f, 1.1f, U(salt * 7 + k, q, 911)) : Mathf.Lerp(0.2f, 0.45f, U(salt * 7 + k, q, 912))) * size;
-                var local = new Vector3(Mathf.Cos(ang) * r, Mathf.Sin(ang) * r, 0.25f * r * H(salt * 7 + k, q, 913));
-                into.v.Add(at + spin * local);
-                into.n.Add(normal);
-                into.uv.Add(Shaded(uv, shade + 0.12f * (q % 2 == 0 ? 1f : 0f)));
-            }
-            for (int q = 0; q < Lobes * 2; q++)
-            {
-                into.tri.Add(i0);
-                into.tri.Add(i0 + 1 + q);
-                into.tri.Add(i0 + 1 + (q + 1) % (Lobes * 2));
-            }
+            into.uv.Add(Shaded(uv, shade + 0.12f * (q % 2 == 0 ? 1f : 0f)));
+        }
+        for (int q = 0; q < lobes * 2; q++)
+        {
+            into.tri.Add(i0);
+            into.tri.Add(i0 + 1 + q);
+            into.tri.Add(i0 + 1 + (q + 1) % (lobes * 2));
         }
     }
 
