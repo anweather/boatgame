@@ -9,13 +9,25 @@ public sealed class WorkedGround : ITestGround
 
     readonly ITestGround ground;
     readonly Func<ITestGround, IEnumerable<EarthPad>> laid;
+    readonly Func<float, float, float> worn;
+    readonly Func<ITestGround, Func<float, float, float>, KitMesh> built;
+    readonly Func<ITestGround, IEnumerable<TestTree>> planted;
     GroundWorks works;
 
-    public WorkedGround(string key, ITestGround ground, Func<ITestGround, IEnumerable<EarthPad>> pads)
+    public WorkedGround(string key, ITestGround ground, Func<ITestGround, IEnumerable<EarthPad>> pads, Func<float, float, float> worn = null, Func<ITestGround, Func<float, float, float>, KitMesh> built = null, Func<ITestGround, IEnumerable<TestTree>> trees = null)
     {
         Key = key;
         this.ground = ground;
         laid = pads;
+        this.worn = worn;
+        this.built = built;
+        planted = trees;
+    }
+
+    public KitMesh Built()
+    {
+        _ = Works;
+        return built?.Invoke(ground, Height);
     }
 
     public string Key { get; }
@@ -44,7 +56,12 @@ public sealed class WorkedGround : ITestGround
         if (w.Cut > Worked) return ScarLook(x, z, w, ground.Look(x, z, w.natural, slope, hollow));
         if (w.wall) return Turfed(ground.Look(x, z, w.natural, 0f, hollow), 0.25f);
         if (w.Fill > Worked) return Turfed(ground.Look(x, z, w.natural, 0f, hollow), 0.55f + 0.3f * TestGround.Noise(x / 1.5f, z / 1.5f, 3153));
-        return ground.Look(x, z, height, slope, hollow);
+        var look = ground.Look(x, z, height, slope, hollow);
+        if (worn == null) return look;
+        float wear = worn(x, z);
+        if (wear <= 0f) return look;
+        float earth = Mathf.Max(look.earth, Mathf.Clamp01(wear * (1f + 0.25f * TestGround.Noise(x / 0.8f, z / 0.8f, 3171))));
+        return new TestLook(look.bed, look.mud, look.shingle, Mathf.Min(earth, 1f - look.bed - look.mud - look.shingle - look.rock), look.lush * (1f - 0.7f * wear), look.seeding * (1f - wear), look.rock, look.snow, look.sand);
     }
 
     static TestLook Turfed(TestLook under, float earth) => new(0f, 0f, 0.05f, Mathf.Clamp01(earth), under.lush * 0.85f, under.seeding);
@@ -53,7 +70,7 @@ public sealed class WorkedGround : ITestGround
     {
         float edge = Mathf.Clamp01((inside + 0.7f * TestGround.Noise(x / 1.8f, z / 1.8f, 3105) + 0.3f * TestGround.Noise(x / 0.6f, z / 0.6f, 3106)) / 1.4f);
         float worn = Mathf.Clamp01(bare * edge * (0.8f + 0.35f * TestGround.Noise(x / 3f, z / 3f, 3101) + 0.15f * TestGround.Noise(x / 0.9f, z / 0.9f, 3103)));
-        return new TestLook(0f, 0f, 0.08f * worn, worn * 0.92f, under.lush * 0.7f, under.seeding);
+        return new TestLook(0f, 0f, 0.08f * worn, Mathf.Clamp01(worn * 1.2f) * 0.92f, under.lush * 0.6f, under.seeding * (1f - worn));
     }
 
     static TestLook ScarLook(float x, float z, GroundWorked w, TestLook under)
@@ -70,8 +87,9 @@ public sealed class WorkedGround : ITestGround
         var under = ground.Scatter();
         var s = new TestGroundScatter();
         foreach (var st in under.stones) if (Untouched(st.at)) s.stones.Add(st);
-        foreach (var t in under.tufts) if (Untouched(t.at)) s.tufts.Add(t);
+        foreach (var t in under.tufts) if (Untouched(t.at) && (worn == null || worn(t.at.x, t.at.z) < 0.3f)) s.tufts.Add(t);
         foreach (var t in under.trees) if (Untouched(t.foot, 1.5f)) s.trees.Add(t);
+        if (planted != null) s.trees.AddRange(planted(ground));
         s.stones.AddRange(WallStones(Works, Height));
         s.stones.AddRange(ScarStones());
         return s;

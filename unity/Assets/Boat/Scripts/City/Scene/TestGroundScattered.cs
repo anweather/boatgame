@@ -40,6 +40,15 @@ public class TestGroundScattered : MonoBehaviour
         var tuftPalette = Palette("Test ground tuft tones", TuftColumns, 8, TuftColour);
         Child("Stones", StoneMesh(scatter.stones), stones, stonePalette);
         Child("Tufts", TuftMesh(scatter.tufts), tufts, tuftPalette);
+        var built = TestGrounds.Current.Built();
+        if (built != null)
+        {
+            var drawn = KitDrawn.Draw(transform, "Built", built, false);
+            foreach (var f in drawn.GetComponentsInChildren<MeshFilter>()) made.Add(f.sharedMesh);
+            foreach (var t in drawn.GetComponentsInChildren<Transform>()) t.gameObject.hideFlags = HideFlags.DontSave;
+            foreach (var mr in drawn.GetComponentsInChildren<MeshRenderer>()) mr.shadowCastingMode = ShadowCastingMode.On;
+            made.Add(drawn.gameObject);
+        }
         if (scatter.trees.Count == 0) return;
         var ground = TestGrounds.Current;
         var (trunks, leaves, needles, hedges) = TestGroundTrees.Make(scatter.trees, ground.Height, ground.Size);

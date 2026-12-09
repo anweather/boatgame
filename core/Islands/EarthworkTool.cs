@@ -8,6 +8,21 @@ public static class EarthworkTool
 {
     public static int Run(string[] args)
     {
+        if (args.Length > 1 && args[1] == "--time")
+        {
+            var g = TestGrounds.Of(args[2]);
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            float sum = 0f;
+            g.Height(1f, 1f);
+            Console.WriteLine($"made {watch.ElapsedMilliseconds} ms, size {g.Size}");
+            watch.Restart();
+            for (int i = 0; i < 200000; i++) sum += g.Height(140f + (i % 400) * 0.5f, 180f + (i / 400) * 0.25f);
+            Console.WriteLine($"200k heights {watch.ElapsedMilliseconds} ms");
+            watch.Restart();
+            for (int i = 0; i < 50000; i++) sum += g.Look(140f + (i % 400) * 0.5f, 180f + (i / 400) * 0.5f, 3f, 0.1f, 0f).earth;
+            Console.WriteLine($"50k looks {watch.ElapsedMilliseconds} ms {sum}");
+            return 0;
+        }
         string key = args.Length > 1 ? args[1] : "valley-earthwork";
         string into = args.Length > 2 ? args[2] : "earthwork.png";
         float F(int i, float d) => args.Length > i ? float.Parse(args[i], CultureInfo.InvariantCulture) : d;

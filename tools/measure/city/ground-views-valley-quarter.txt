@@ -1,0 +1,16 @@
+# The valley's poor fishing quarter (C145, FishingQuarter): the road along the river's north bank from x 132 to 344,
+# about z 193 at the bend; the rows of cottages climbing the hill behind on terraces; the landing at (254, 190) out to
+# (256, 172); the green at (271, 208). Each view as ground-views.txt says.
+#
+# name          eye-x eye-z eye-up   at-x at-z at-up   figure-x figure-z
+road-west         182   203    1.7    214  196   1.5        190      201
+road-east         300   207    1.7    268  197   1.5        292      205
+bank-up           230   185    1.7    231  222   3.5        234      190
+landing           255   176    1.7    252  212   3.0        256      182
+green             258   202    1.7    273  211   1.0        266      206
+lane-up           218   202    1.7    224  236   4.0        222      208
+terrace-down      238   236    1.7    236  198   0.0        240      232
+yards             196   214    1.7    208  222   1.2        200      214
+across            240   158    1.7    240  214   4.0        236      162
+above             240   140   45.0    240  220   0.0        240      180
+walk 150,214 168,207 182,203 200,198 216,195 232,193 250,193 262,196 270,204 274,210 284,203 300,207 318,216
