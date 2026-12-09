@@ -29,6 +29,7 @@ public sealed class ForestGround : ITestGround
     static readonly int fieldSide = Mathf.RoundToInt(TestGround.Size / FieldStep) + 1;
     static float[] brookField, dellField, dellAlong;
 
+    public bool Littered => true;
     string ITestGround.Key => Key;
     public float Size => TestGround.Size;
     public float Water => WaterLevel;

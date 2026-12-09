@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The test ground's trees drawn (C143's overnight biomes): two meshes from the scatter's trees, the bark (trunks flared at the foot and tapering, a broadleaf's limbs into its crown, a snag's broken top and stubs, logs and fallen branches lying along the ground) and the leaves (a spruce's or larch's many thin drooping whorls narrowing to its tip, each whorl's rim ragged; a broadleaf's, pine's or shrub's crown a cloud of lumps with smooth normals bent outward from the crown's middle; a mat (krummholz, juniper) low flattened lumps in a wedge rising to its lee end, all turned one way as the wind cut them; a hedge's shrub a few squashed lumps scattered through its height, speckled dark where the light gets in), coloured by species from a palette picture whose first row is bark and second leaves; trees past the square drawn with fewer whorls and lumps.
+// The test ground's trees drawn (C143's overnight biomes): three meshes from the scatter's trees, the needles (a spruce's or larch's whorls, apart so they are drawn solid), the bark (trunks flared at the foot and tapering, a broadleaf's limbs into its crown, a snag's broken top and stubs, logs and fallen branches lying along the ground) and the leaves (a spruce's or larch's many thin drooping whorls narrowing to its tip, each whorl's rim ragged; a broadleaf's, pine's or shrub's crown a cloud of lumps with smooth normals bent outward from the crown's middle; a mat (krummholz, juniper) low flattened lumps in a wedge rising to its lee end, all turned one way as the wind cut them; a hedge's shrub a few squashed lumps scattered through its height, speckled dark where the light gets in), coloured by species from a palette picture whose first row is bark and second leaves; trees past the square drawn with fewer whorls and lumps.
 public static class TestGroundTrees
 {
     public const int Columns = 20;
@@ -49,10 +49,11 @@ public static class TestGroundTrees
         public readonly List<int> tri = new();
     }
 
-    public static (Mesh bark, Mesh leaves) Make(List<TestTree> trees, System.Func<float, float, float> height, float size)
+    public static (Mesh bark, Mesh leaves, Mesh needles) Make(List<TestTree> trees, System.Func<float, float, float> height, float size)
     {
         var bark = new Built();
         var leaves = new Built();
+        var needles = new Built();
         var coarse = Lump(false);
         var round = Lump(true);
         int salt = 0;
@@ -89,10 +90,10 @@ public static class TestGroundTrees
             if (t.height > 6f)
                 Cone(bark, t.foot + Vector3.down * 0.3f, t.foot + up * Mathf.Min(0.9f, t.girth * 4f), t.girth * 1.45f, t.girth * 1.02f, sides, barkUv);
             Cone(bark, t.foot + Vector3.down * 0.3f, t.foot + up * (t.height * trunkTop), t.girth, t.girth * 0.25f, sides, barkUv);
-            if (whorled) Whorls(leaves, t, up, salt, near, leafUv);
+            if (whorled) Whorls(needles, t, up, salt, near, leafUv);
             else Crowned(bark, leaves, near ? round : coarse, t, up, salt, near, barkUv, leafUv);
         }
-        return (Made("Test ground bark", bark), Made("Test ground leaves", leaves));
+        return (Made("Test ground bark", bark), Made("Test ground leaves", leaves), Made("Test ground needles", needles));
     }
 
     static Vector2 Uv(int column, int row) => new((column + 0.5f) / Columns, row == 0 ? 0.5f / Rows : 0.75f);
@@ -241,7 +242,7 @@ public static class TestGroundTrees
         {
             float along = Hedge * H(salt, k, 881), across = t.crown * 0.3f * H(salt, k, 882);
             float r = t.crown * Mathf.Lerp(0.34f, 0.46f, U(salt, k, 884));
-            float low = r * 0.55f, high = Mathf.Max(low, t.height - r * 0.6f);
+            float low = r * 0.3f, high = Mathf.Max(low, t.height - r * 0.6f);
             float up = (k + U(salt, k, 883)) / lumps;
             var at = t.foot + runs * along + aside * across + Vector3.up * Mathf.Lerp(low, high, up);
             var squash = new Vector3(1f, Mathf.Lerp(0.7f, 0.9f, U(salt, k, 885)), 1f);

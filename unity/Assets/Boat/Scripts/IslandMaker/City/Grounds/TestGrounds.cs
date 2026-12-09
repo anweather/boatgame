@@ -16,6 +16,7 @@ public interface ITestGround
     bool Granite => false;
     float Ragged => 0f;
     bool Rippled => false;
+    bool Littered => false;
 }
 
 public readonly struct TestPalette
