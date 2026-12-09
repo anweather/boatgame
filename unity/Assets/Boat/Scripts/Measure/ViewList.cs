@@ -16,7 +16,7 @@ public sealed class ViewSpec
     public int? detail;
     public float loose = 1f;
     public string layer = "all";
-    public bool flown, swimmer, apart, high, noSea, again, drift, lossless, waves;
+    public bool flown, swimmer, apart, high, noSea, again, drift, lossless, waves, noLips;
     public float? rogue;
     public float rogueAhead;
     public string cells;
@@ -184,6 +184,7 @@ public static class ViewList
                 case "nosea": v.noSea = value != "0"; break;
                 case "rogue": v.rogue = Number(value, v.name); break;
                 case "rogueahead": v.rogueAhead = Number(value, v.name); break;
+                case "lips": v.noLips = value == "0"; break;
                 case "again": v.again = value != "0"; break;
                 case "aboard": v.aboard = Number(value, v.name); break;
                 case "high": v.high = value != "0"; break;

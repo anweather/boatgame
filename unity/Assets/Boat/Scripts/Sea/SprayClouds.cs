@@ -23,7 +23,10 @@ public class SprayClouds : MonoBehaviour
     [Tooltip("The least significant height that throws a plume at a cliff (m).")]
     public float plumeSea = 1.2f;
 
-    ParticleSystem clouds, plumes;
+    [Tooltip("Whitewater puffs a second from each point of a breaking crest's lip (CrestLips), at the hardest break.")]
+    public float curlsEach = 6f;
+
+    ParticleSystem clouds, plumes, curls;
     Material material;
     uint scatter = 2891336453u;
     Vector3[] lookAt = new Vector3[128], lookFlow = new Vector3[128];
@@ -53,14 +56,15 @@ public class SprayClouds : MonoBehaviour
         material.SetVector(NearFadeId, new Vector4(6f, 20f, 0f, 0f));
         clouds = Make("Spray clouds", 2500, 0.02f, 0.35f, AnimationCurve.Linear(0f, 0.55f, 1f, 1.9f), 0.35f);
         plumes = Make("Cliff plumes", 3000, 0.9f, 0.06f, AnimationCurve.EaseInOut(0f, 0.4f, 1f, 2.2f), 0f);
+        curls = Make("Crest curls", 2500, 0.6f, 0.3f, AnimationCurve.Linear(0f, 0.6f, 1f, 1.6f), 0f);
     }
 
     void OnDisable()
     {
-        foreach (var ps in new[] { clouds, plumes })
+        foreach (var ps in new[] { clouds, plumes, curls })
             if (ps != null) Destroy(ps.gameObject);
         if (material != null) Destroy(material);
-        clouds = plumes = null;
+        clouds = plumes = curls = null;
         shores.Clear();
         watched.Clear();
     }
@@ -129,6 +133,19 @@ public class SprayClouds : MonoBehaviour
     }
 
     public static float Gale(float strength, float from, float all) => Mathf.Clamp01((strength - from) / Mathf.Max(all - from, 0.01f));
+
+    public void Curl(Vector3 tip, Vector3 forward, Vector3 crestVelocity, float hs, float breaks, float dt)
+    {
+        if (curls == null) return;
+        float due = curlsEach * breaks * dt;
+        int puffs = Mathf.FloorToInt(due) + (Next() < due - Mathf.Floor(due) ? 1 : 0);
+        var side = new Vector3(-forward.z, 0f, forward.x);
+        float size = Mathf.Clamp(hs * 0.22f, 0.6f, 2.2f);
+        for (int k = 0; k < puffs; k++)
+            Puff(curls, tip + side * ((Next() - 0.5f) * 5f) + Vector3.up * (Next() * 0.3f),
+                crestVelocity * (0.8f + 0.2f * Next()) + forward * (0.3f + 1.2f * Next()) - Vector3.up * (0.5f + 1.5f * Next()),
+                0.9f + 0.8f * Next(), size * (0.7f + 0.6f * Next()), 0.5f + 0.25f * Next());
+    }
 
     void Update()
     {

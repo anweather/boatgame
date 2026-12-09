@@ -89,6 +89,7 @@ Shader "Boat/Sea"
             TEXTURE2D(_SeaDetail);
             SAMPLER(sampler_SeaDetail);
             float4 _SeaWind; // the way the wind blows toward (x, z), its strength (0 calm .. 4 gale), its speed (m/s)
+            float4 _SeaLean;
             float4 _SeaDriftA, _SeaDriftB, _SeaDriftC; // how far each layer of ripples has drifted (in tiles)
             // The small waves (SmallWaves.cs): three tiling squares worked out each frame, for slopes with a
             // variance of 1. rg the slope (x, z), b the height, a the squeeze (crests).
@@ -337,6 +338,20 @@ Shader "Boat/Sea"
                 return GustNoise(one) * 0.65 + GustNoise(two) * 0.35;
             }
 
+            float3 LeanedOver(float3 p, float2 rest, float jacobian, float lift, inout float3 n)
+            {
+                float strength = clamp(_SeaWind.z, 0.0, 5.999);
+                int rung = (int)strength;
+                float foldsAt = lerp(_SeaFoldBy7[rung], _SeaFoldBy7[rung + 1], strength - rung);
+                float breaking = saturate((foldsAt - jacobian) / 0.15);
+                float nearView = 1.0 - smoothstep(_SeaLean.w, _SeaLean.w * 1.5, distance(rest, _WorldSpaceCameraPos.xz));
+                float leaning = breaking * nearView;
+                if (leaning <= 0.0) return p;
+                p.xz += _SeaLean.xy * (_SeaLean.z * leaning * max(lift, 0.0));
+                n = normalize(n + float3(_SeaLean.x, 0.0, _SeaLean.y) * (0.6 * leaning));
+                return p;
+            }
+
             Varyings Vert(Attributes input)
             {
                 Varyings o;
@@ -350,6 +365,7 @@ Shader "Boat/Sea"
                 float ringWhite;
                 p.y += SeaRingWaves(p.xz, bedUnder, n, ringWhite);
                 jacobian -= 1.4 * ringWhite;
+                p = LeanedOver(p, rest.xz, jacobian, offset.y, n);
                 n = WorldBentNormal(n, p);
                 p = WorldBent(p);
                 float seenFrom = length(p - _WorldSpaceCameraPos);

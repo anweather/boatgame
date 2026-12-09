@@ -20,6 +20,7 @@ public class SeaPart : ScenePart
         sea.gameObject.AddComponent<WetSand>().compute = AssetDatabase.LoadAssetAtPath<ComputeShader>(Folder + "/Scripts/Sea/Shaders/WetSand.compute");
         sea.gameObject.AddComponent<Spray>().shader = Shader.Find("Boat/Spray");
         sea.gameObject.AddComponent<SprayClouds>().shader = Shader.Find("Boat/Spray");
+        sea.gameObject.AddComponent<CrestLips>().shader = Shader.Find("Boat/CrestLip");
         scene.Put("sea", sea);
     }
 }

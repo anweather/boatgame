@@ -35,6 +35,8 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
         swellLength = 90f,
         swellToward = new Vector2(1f, -0.2f),
     };
+    [Tooltip("A breaking crest near the view spills down a steepened face (B161): how far forward its top is carried for each metre it stands over the sea's level, and how far from the eye (m) the lean holds, gone by half as far again.")]
+    public float lean = 2f, leanNear = 120f;
     [Tooltip("The sea's level at rest (m).")]
     public float level;
     [Tooltip("No waves at all, the wind still blowing: for probing a hull on its own.")]
@@ -91,7 +93,7 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
     static readonly int DetailKeptId = Shader.PropertyToID("_SeaDetailKept");
     static readonly int DetailId = Shader.PropertyToID("_SeaDetail"), WindId = Shader.PropertyToID("_SeaWind"),
         DriftAId = Shader.PropertyToID("_SeaDriftA"), DriftBId = Shader.PropertyToID("_SeaDriftB"),
-        DriftCId = Shader.PropertyToID("_SeaDriftC"), MurkId = Shader.PropertyToID("_SeaMurk");
+        DriftCId = Shader.PropertyToID("_SeaDriftC"), MurkId = Shader.PropertyToID("_SeaMurk"), LeanId = Shader.PropertyToID("_SeaLean");
     // The small waves' texture, and how far each of the shader's five layers of it has drifted (in tiles).
     Texture2D detail, lace;
     readonly Vector2[] drifted = new Vector2[5];
@@ -522,6 +524,8 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
         Shader.SetGlobalTexture(LaceId, lace);
         if (detailKept != null) Shader.SetGlobalFloatArray(DetailKeptId, detailKept);
         Shader.SetGlobalVector(WindId, new Vector4(toward.x, toward.y, weather.windStrength, speed));
+        var crests = CrestLips.CrestWay(Breakers.CrestVelocity(Waves), toward);
+        Shader.SetGlobalVector(LeanId, new Vector4(crests.x, crests.y, flat || CrestLips.Hidden ? 0f : lean, leanNear));
         SetRough();
         CalmWater.Publish(this);
         Shader.SetGlobalVector(DriftAId, new Vector4(drifted[0].x, drifted[0].y, drifted[1].x, drifted[1].y));
