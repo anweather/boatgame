@@ -1,4 +1,4 @@
-// The test ground (C143): its flat stretch rolls gently, its hillside rises from it past a break of slope and is cut by gullies the rain carved (branching, deepening downhill, unevenly apart), its river bends along the hill's foot under the water, its width wandering, cut steep outside its bend with a shingle bar inside, with a usable flat strip between the bend and the hill, and past its edges the ground goes on as at the edge.
+// The test ground (C143): its flat stretch rolls gently, its hillside rises from it past a break of slope and is cut by gullies the rain carved (branching, deepening downhill, unevenly apart), its river bends along the hill's foot under the water, its width wandering, cut steep outside its bend with a shingle bar inside, with a usable flat strip between the bend and the hill, and past its edges the ground goes on unbroken, not drawn out.
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
@@ -230,11 +230,20 @@ public class TestGroundTests
     }
 
     [Test]
-    public void PastItsEdgesTheGroundGoesOnAsAtTheEdge()
+    public void PastItsEdgesTheGroundGoesOnUnbrokenNotDrawnOut()
     {
-        Assert.AreEqual(TestGround.Height(0f, 100f), TestGround.Height(-500f, 100f));
-        Assert.AreEqual(TestGround.Height(TestGround.Size, 380f), TestGround.Height(TestGround.Size + 900f, 380f));
-        Assert.AreEqual(TestGround.Height(200f, TestGround.Size), TestGround.Height(200f, TestGround.Size + 300f));
+        for (float a = 0f; a <= TestGround.Size; a += 5f)
+        {
+            Assert.AreEqual(TestGround.Height(-0.5f, a), TestGround.Height(0.5f, a), 0.35f, $"the west edge at {a}");
+            Assert.AreEqual(TestGround.Height(TestGround.Size - 0.5f, a), TestGround.Height(TestGround.Size + 0.5f, a), 0.35f, $"the east edge at {a}");
+            Assert.AreEqual(TestGround.Height(a, TestGround.Size - 0.5f), TestGround.Height(a, TestGround.Size + 0.5f), 0.35f, $"the north edge at {a}");
+        }
+        int drawnOut = 0;
+        for (float z = 260f; z <= TestGround.Size; z += 2f)
+            if (Mathf.Abs(TestGround.Height(TestGround.Size + 80f, z) - TestGround.Height(TestGround.Size + 160f, z) - (TestGround.Height(TestGround.Size + 80f, 260f) - TestGround.Height(TestGround.Size + 160f, 260f))) < 0.02f) drawnOut++;
+        Assert.Less(drawnOut, 40, "the hill past the east edge is not its edge drawn out in straight lines");
+        Assert.Less(TestGround.Height(-300f, 233f), TestGround.Water, "the river runs on west");
+        Assert.Less(TestGround.Height(800f, 230f), TestGround.Water, "and east");
         var lines = TestGround.Lines(2f, 1500f, 1.08f);
         Assert.AreEqual(-1500f, lines[0]);
         Assert.AreEqual(TestGround.Size + 1500f, lines[lines.Length - 1]);

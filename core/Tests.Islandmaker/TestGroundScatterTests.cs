@@ -1,4 +1,4 @@
-// What lies on the test ground (C143's overnight rounds): stones where water and slope put them, tussocks and rushes in the lush and wet grass, nothing under the water, nothing evenly spaced, the same every time.
+// What lies on the test ground (C143's overnight rounds): stones where water and slope put them, tussocks and rushes in the lush and wet grass, grass blades round the eye the same for any eye, nothing under the water, nothing evenly spaced, the same every time.
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
@@ -48,5 +48,25 @@ public class TestGroundScatterTests
         var again = TestGroundScatter.Make();
         Assert.AreEqual(scatter.stones.Count, again.stones.Count);
         Assert.AreEqual(scatter.tufts[100].at, again.tufts[100].at, "fixed, no seed");
+    }
+
+    [Test]
+    public void GrassBladesStandOnTheGrassAndTheSameBladeStandsForAnyEye()
+    {
+        var a = TestGroundBlades.Around(new Vector2(214f, 140f), 20f);
+        var b = TestGroundBlades.Around(new Vector2(214.8f, 140.6f), 20f);
+        TestContext.Out?.WriteLine($"{a.Count} blades round the eye");
+        Assert.Greater(a.Count, 20000, "a sward, not a few blades");
+        var seen = new HashSet<Vector3>();
+        foreach (var blade in b) seen.Add(blade.foot);
+        int shared = 0, near = 0;
+        foreach (var blade in a)
+        {
+            Assert.Greater(blade.foot.y, TestGround.Water, "no blade in the water");
+            if (Vector2.Distance(new Vector2(blade.foot.x, blade.foot.z), new Vector2(214.8f, 140.6f)) > 4f) continue;
+            near++;
+            if (seen.Contains(blade.foot)) shared++;
+        }
+        Assert.Greater(shared, near * 0.95f, "where two eyes' grass overlaps it is the same grass");
     }
 }

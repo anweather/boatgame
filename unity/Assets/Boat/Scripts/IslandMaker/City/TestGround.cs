@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The test ground (C143, the user 2026-12-08, "cities from the ground up"; made organic the same day): a hand-shaped height map 400 m square, no seed, where one quarter is made right before a whole city. A flat stretch in the south that rolls gently, a hillside rising from it past a small break of slope at its foot, its broad hollows rained on until gullies start part-way down, wander, join and fan out at its foot (Erosion: droplets started by a fixed hash), with a knoll or two, and a river bend along the hill's foot whose width wanders, cut steep on the outside of its bend with a shingle bar on the inside; every number below is chosen by hand and every unevenness is a fixed hash of the place, never a seed. Metres, x east and z north from its south-west corner; past its edges the ground goes on as at the nearest edge.
+// The test ground (C143, the user 2026-12-08, "cities from the ground up"; made organic the same day): a hand-shaped height map 400 m square, no seed, where one quarter is made right before a whole city. A flat stretch in the south that rolls gently, a hillside rising from it past a small break of slope at its foot, its broad hollows rained on until gullies start part-way down, wander, join and fan out at its foot (Erosion: droplets started by a fixed hash), with a knoll or two, and a river bend along the hill's foot whose width wanders, cut steep on the outside of its bend with a shingle bar on the inside; every number below is chosen by hand and every unevenness is a fixed hash of the place, never a seed. Metres, x east and z north from its south-west corner; past its edges the ground goes on in its own broad shape, its gullies folded back and forth from the edge and its river running on.
 public enum TestSurface { Grass, Earth, Bed, Mud, Shingle }
 
 public readonly struct TestRiverPoint
@@ -83,7 +83,7 @@ public static class TestGround
 
     public static readonly (float wave, float rise, int salt)[] Hollows = { (70f, 3.6f, 81), (30f, 1.5f, 91) };
 
-    public const float ErodeFrom = 150f, ErodeCell = 1f, MostCut = 3f;
+    public const float ErodeFrom = 150f, ErodeCell = 1f, MostCut = 3f, FoldBand = 60f;
     public const int ErodeWide = 401, ErodeLong = 251, Rains = 70000;
 
     public static readonly (float wave, float rise)[] Rolls = { (70f, 0.32f), (29f, 0.16f), (12f, 0.07f), (4.5f, 0.03f) };
@@ -96,13 +96,13 @@ public static class TestGround
 
     public static readonly Vector2[] River =
     {
-        new(-60f, 229f), new(0f, 228f), new(60f, 224f), new(115f, 210f), new(170f, 184f), new(215f, 168f),
-        new(260f, 170f), new(302f, 187f), new(345f, 212f), new(400f, 226f), new(460f, 229f),
+        new(-500f, 236f), new(-250f, 226f), new(-60f, 229f), new(0f, 228f), new(60f, 224f), new(115f, 210f), new(170f, 184f), new(215f, 168f),
+        new(260f, 170f), new(302f, 187f), new(345f, 212f), new(400f, 226f), new(460f, 229f), new(650f, 238f), new(900f, 226f),
     };
 
     const int RiverSteps = 16, BendSmooth = 10;
-    const float Cell = 16f, CellsFrom = -100f;
-    const int Cells = 38;
+    const float Cell = 16f, CellsFrom = -500f;
+    const int Cells = 88;
 
     static readonly Vector2[] riverLine = Curve(River, RiverSteps);
     static readonly float[] riverAlong = AlongOf(riverLine);
@@ -113,10 +113,8 @@ public static class TestGround
 
     public static float Height(float x, float z)
     {
-        x = Mathf.Clamp(x, 0f, Size);
-        z = Mathf.Clamp(z, 0f, Size);
         float land = Land(x, z);
-        var r = RiverAt(x, z);
+        var r = RiverAt(Mathf.Clamp(x, CellsFrom + Cell, CellsFrom + (Cells - 1) * Cell), Mathf.Clamp(z, 0f, Size));
         return r.from >= RiverReach ? land : Carved(land, r);
     }
 
@@ -130,8 +128,17 @@ public static class TestGround
         return Flat + rise * up + Bumps(Knolls, p) + Rolled(x, z, up) + Hollowed(x, z, up);
     }
 
+    public static float Folded(float v)
+    {
+        if (v < 0f) return Mathf.PingPong(-v, FoldBand);
+        if (v > Size) return Size - Mathf.PingPong(v - Size, FoldBand);
+        return v;
+    }
+
     public static float Gullied(float x, float z)
     {
+        x = Folded(x);
+        z = Folded(z);
         float gx = x / ErodeCell, gz = (z - ErodeFrom) / ErodeCell;
         if (gz <= 0f) return 0f;
         var cut = Erosion.Cut;
@@ -214,7 +221,7 @@ public static class TestGround
         mud = Mathf.Min(mud, rest - shingle);
         earth = Mathf.Min(earth, rest - shingle - mud);
         float byWater = r.from < RiverReach + 20f ? 1f - Mathf.Clamp01((past - 2f) / 30f) : 0f;
-        float lush = 0.45f + 1.6f * hollow + 0.45f * byWater - 0.002f * (height - Flat) + 0.18f * Noise(x / 9f, z / 9f, 31) + 0.04f * Noise(x / 1.6f, z / 1.6f, 41);
+        float lush = 0.45f + 0.9f * hollow + 0.45f * byWater - 0.002f * (height - Flat) + 0.18f * Noise(x / 9f, z / 9f, 31) + 0.04f * Noise(x / 1.6f, z / 1.6f, 41);
         return new TestLook(bed, mud, shingle, earth, Mathf.Clamp01(lush));
     }
 

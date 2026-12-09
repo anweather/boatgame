@@ -8,9 +8,9 @@ using UnityEngine.Rendering;
 public class TestGroundDrawn : MonoBehaviour
 {
     public const float Step = 1f, Beyond = 1600f, Grow = 1.05f, LookStep = 0.5f;
-    const float HollowReach = 6f, FoldBand = 60f;
+    const float HollowReach = 6f;
 
-    public static readonly Color LushGrass = new(0.2f, 0.36f, 0.1f), DryGrass = new(0.42f, 0.46f, 0.21f), Bed = new(0.22f, 0.2f, 0.15f);
+    public static readonly Color LushGrass = new(0.17f, 0.3f, 0.08f), DryGrass = new(0.34f, 0.37f, 0.16f), Bed = new(0.22f, 0.2f, 0.15f);
 
     public static Color Earth => KitPalette.SwatchOf(KitLook.Earth).colour;
     public static Color Wet => Earth * 0.5f;
@@ -99,12 +99,7 @@ public class TestGroundDrawn : MonoBehaviour
         GetComponent<MeshRenderer>().SetPropertyBlock(block);
     }
 
-    static float Folded(float v)
-    {
-        if (v < 0f) return Mathf.PingPong(-v, FoldBand);
-        if (v > TestGround.Size) return TestGround.Size - Mathf.PingPong(v - TestGround.Size, FoldBand);
-        return v;
-    }
+    static float Folded(float v) => TestGround.Folded(v);
 
     static float At(float[] fine, int m, int i, int j) => fine[Mathf.Clamp(j, 0, m - 1) * m + Mathf.Clamp(i, 0, m - 1)];
 }
