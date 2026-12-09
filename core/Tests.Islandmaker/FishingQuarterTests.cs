@@ -63,6 +63,7 @@ public class FishingQuarterTests
     {
         var plan = FishingQuarter.Plan(Valley);
         TestContext.Out?.WriteLine($"{plan.boats.Count} boats, {plan.racks.Count} racks, {plan.fences.Count} fences, {plan.lanes.Count} lanes, {plan.things.Count} things");
+        foreach (var l in plan.lanes) if (l.Length > 10) TestContext.Out?.WriteLine($"lane {l[1]} {l[5]} {l[l.Length - 1]}");
         Assert.Greater(plan.boats.Count, 5);
         Assert.Greater(plan.racks.Count, 3);
         Assert.Greater(plan.fences.Count, 20);

@@ -86,7 +86,7 @@ public static class EarthworkTool
                 Line(wall.from, wall.to, 1f, 0.1f, 0.1f);
                 Line(wall.from + wall.outward * GroundWorks.WallThick, wall.to + wall.outward * GroundWorks.WallThick, 1f, 0.1f, 0.1f);
                 wallMetres += wall.Length;
-                Console.WriteLine($"wall of pad {wall.pad}: {wall.Length:0.0} m, up to {wall.Highest:0.00} m high");
+                Console.WriteLine($"wall of pad {wall.pad}: {wall.Length:0.0} m, up to {wall.Highest:0.00} m high, from {wall.from.x:0.0},{wall.from.y:0.0} to {wall.to.x:0.0},{wall.to.y:0.0} out {wall.outward.x:0.00},{wall.outward.y:0.00}");
             }
             Console.WriteLine($"{works.Pads.Count} pads, {works.walls.Count} walls ({wallMetres:0} m), the deepest cut {mostCut:0.00} m, the deepest fill {mostFill:0.00} m");
         }

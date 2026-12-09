@@ -51,7 +51,18 @@ public static class FishingQuarter
     public const float RoadFrom = 132f, RoadTo = 344f, RoadWide = 4f, FromDryEdge = 8f, Verge = 1.4f, Apron = 1.6f, RowGap = 2.6f, GreenLong = 24f, GreenAt = 0.62f, LaneWide = 2.4f, RowPitch = 9.4f;
     public const int Rows = 6;
 
-    public static WorkedGround Make() => new(Key, new RiverValleyGround(), g => Plan(g).pads, Worn, (g, h) => QuarterPieces.Built(Plan(g), h), g => QuarterPieces.Trees(Plan(g), g.Height));
+    public static WorkedGround Make() => new(Key, new RiverValleyGround(), g => Plan(g).pads, Worn, (g, h) => QuarterPieces.Built(Plan(g), h), g => QuarterPieces.Trees(Plan(g), g.Height), g => Footings(Plan(g)));
+
+    public static IEnumerable<(Vector2[] line, bool stone, bool closed)> Footings(QuarterPlan plan)
+    {
+        foreach (var h in plan.houses)
+        {
+            float front = -h.pad.deep * 0.5f + Apron;
+            var foot = new[] { h.pad.World(new Vector2(-h.wide * 0.5f, front)), h.pad.World(new Vector2(h.wide * 0.5f, front)), h.pad.World(new Vector2(h.wide * 0.5f, front + h.deep)), h.pad.World(new Vector2(-h.wide * 0.5f, front + h.deep)) };
+            yield return (foot, !h.boards, true);
+        }
+        foreach (var f in plan.fences) yield return (f, false, false);
+    }
 
     static QuarterPlan made;
 
@@ -102,7 +113,7 @@ public static class FishingQuarter
             var b = plan.road[i + 1];
             var dir = (b - a).normalized;
             var north = new Vector2(-dir.y, dir.x);
-            plan.pads.Add(new EarthPad((a + b) * 0.5f, Vector2.Distance(a, b) + 0.6f, RoadWide, Bearing(north), (plan.roadFloor[i] + plan.roadFloor[i + 1]) * 0.5f, 1f));
+            plan.pads.Add(new EarthPad((a + b) * 0.5f, Vector2.Distance(a, b) + 0.6f, RoadWide, Bearing(north), (plan.roadFloor[i] + plan.roadFloor[i + 1]) * 0.5f, 0.1f));
         }
         float length = (plan.road.Count - 1) * 2f;
         float greenFrom = length * GreenAt;
@@ -169,6 +180,7 @@ public static class FishingQuarter
                 plan.houses.Add(house);
                 Dress(plan, house);
                 if (row == 0) Fence(plan, at, dir, north, s, plotWide, house, seed);
+                else plan.lanes.Add(new[] { house.Door - pad.Along * 0.2f, house.Door - pad.Along * (1.4f + 0.8f * U(seed, 427)) });
                 s += plotWide;
             }
         }
@@ -295,7 +307,7 @@ public static class FishingQuarter
         float lane = wornNear[j * wornWide + i];
         float road = wornNear[wornWide * wornDeep + j * wornWide + i];
         float trodden = 1f - Mathf.Clamp01((lane - 0.5f - 0.35f * TestGround.Noise(x / 2f, z / 2f, 491)) / 0.7f);
-        float bank = road > WornReach - 0.01f ? 0f : (1f - Mathf.Clamp01((road - 0.6f - 1.2f * TestGround.Noise(x / 3f, z / 3f, 493)) / 1.2f)) * 0.8f;
+        float bank = road > WornReach - 0.01f ? 0f : (1f - Mathf.Clamp01((road + 0.3f - 0.7f * TestGround.Noise(x / 2.5f, z / 2.5f, 493)) / 1.4f)) * 0.95f;
         return Mathf.Max(trodden * 0.9f, bank);
     }
 
