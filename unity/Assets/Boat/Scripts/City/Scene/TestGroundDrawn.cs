@@ -2,7 +2,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The test ground drawn (C143): the test ground in use (TestGrounds.Current, the river valley by default): its heights as one mesh, a metre apart on the ground and wider apart past its edges out to the haze, with a collider of the same mesh; coloured by a picture of half-metre points over the square, each the core's look there blended (river bed, mud and shingle at the water, earth on the steep and the worn lines, grass lush in the hollows and by the water and dry on the crowns), so no edge runs in steps, past the square each edge's last 60 m folded back and forth, so the ground beyond keeps its edge's look; the depth under the river's water a picture of its own for the water's shader (_TestGroundDepth, a metre a point, 3 m at its darkest); made when enabled, in the Editor too, and never saved into the scene.
+// The test ground drawn (C143): the test ground in use (TestGrounds.Current, the river valley by default): its heights as one mesh, a metre apart on the ground and wider apart past its edges out to the haze, with a collider of the same mesh; coloured by a picture of half-metre points over the square, each the core's look there blended (river bed, mud and shingle at the water, earth on the steep and the worn lines, grass lush in the hollows and by the water and dry on the crowns), so no edge runs in steps, past the square each edge's last 60 m folded back and forth, so the ground beyond keeps its edge's look; the depth under the water a picture of its own for the water's shader (_TestGroundDepth, a metre a point, 3 m at its darkest); water that lies at its own level (a stream falling, a tarn, a pond: ITestGround.WaterAt) drawn as a mesh of its own over the wet metres in the water's material; the square as large as the ground says (ITestGround.Size); made when enabled, in the Editor too, and never saved into the scene.
 [ExecuteAlways]
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider))]
 public class TestGroundDrawn : MonoBehaviour
@@ -18,8 +18,11 @@ public class TestGroundDrawn : MonoBehaviour
 
     public const float DeepestDrawn = 3f;
 
-    Mesh mesh;
+    public Material water;
+
+    Mesh mesh, waters;
     Texture2D look, depth;
+    GameObject watersShown;
 
     public Mesh Drawn => mesh;
 
@@ -30,6 +33,8 @@ public class TestGroundDrawn : MonoBehaviour
         if (mesh != null) DestroyImmediate(mesh);
         if (look != null) DestroyImmediate(look);
         if (depth != null) DestroyImmediate(depth);
+        if (waters != null) DestroyImmediate(waters);
+        if (watersShown != null) DestroyImmediate(watersShown);
         mesh = null;
         look = null;
         depth = null;
@@ -40,7 +45,8 @@ public class TestGroundDrawn : MonoBehaviour
         OnDisable();
         var ground = TestGrounds.Current;
         var palette = ground.Palette;
-        int m = Mathf.RoundToInt(TestGround.Size / LookStep) + 1;
+        float size = ground.Size;
+        int m = Mathf.RoundToInt(size / LookStep) + 1;
         var fine = new float[m * m];
         Parallel.For(0, m, j =>
         {
@@ -60,7 +66,7 @@ public class TestGroundDrawn : MonoBehaviour
             }
         });
 
-        var lines = TestGround.Lines(Step, Beyond, Grow);
+        var lines = TestGround.Lines(Step, Beyond, Grow, size);
         int n = lines.Length;
         var vertices = new Vector3[n * n];
         var uv = new Vector2[n * n];
@@ -69,7 +75,7 @@ public class TestGroundDrawn : MonoBehaviour
             {
                 float x = lines[i], z = lines[j];
                 int fi = Mathf.RoundToInt(x / LookStep), fj = Mathf.RoundToInt(z / LookStep);
-                bool inside = x >= 0f && x <= TestGround.Size && z >= 0f && z <= TestGround.Size && Mathf.Abs(fi * LookStep - x) < 1e-3f && Mathf.Abs(fj * LookStep - z) < 1e-3f;
+                bool inside = x >= 0f && x <= size && z >= 0f && z <= size && Mathf.Abs(fi * LookStep - x) < 1e-3f && Mathf.Abs(fj * LookStep - z) < 1e-3f;
                 float y = inside ? fine[fj * m + fi] : ground.Height(x, z);
                 int k = j * n + i;
                 vertices[k] = new Vector3(x, y, z);
@@ -95,12 +101,17 @@ public class TestGroundDrawn : MonoBehaviour
         look.Apply(true);
         GetComponent<MeshFilter>().sharedMesh = mesh;
         GetComponent<MeshCollider>().sharedMesh = mesh;
-        int side = Mathf.RoundToInt(TestGround.Size) + 1, every = Mathf.RoundToInt(1f / LookStep);
+        int side = Mathf.RoundToInt(size) + 1, every = Mathf.RoundToInt(1f / LookStep);
+        var surface = new float[side * side];
+        Parallel.For(0, side, j =>
+        {
+            for (int i = 0; i < side; i++) surface[j * side + i] = ground.WaterAt(i, j);
+        });
         var under = new Color32[side * side];
         for (int j = 0; j < side; j++)
             for (int i = 0; i < side; i++)
             {
-                float below = Mathf.Clamp01((ground.Water - fine[j * every * m + i * every]) / DeepestDrawn);
+                float below = Mathf.Clamp01((Mathf.Max(ground.Water, surface[j * side + i]) - fine[j * every * m + i * every]) / DeepestDrawn);
                 under[j * side + i] = new Color32((byte)Mathf.RoundToInt(below * 255f), 0, 0, 255);
             }
         depth = new Texture2D(side, side, TextureFormat.RGBA32, false, true) { name = "Test ground depth", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave };
@@ -111,6 +122,42 @@ public class TestGroundDrawn : MonoBehaviour
         var block = new MaterialPropertyBlock();
         block.SetTexture("_BaseMap", look);
         GetComponent<MeshRenderer>().SetPropertyBlock(block);
+        Waters(surface, fine, side, m, every);
+    }
+
+    void Waters(float[] surface, float[] fine, int side, int m, int every)
+    {
+        var v = new System.Collections.Generic.List<Vector3>();
+        var tri = new System.Collections.Generic.List<int>();
+        bool Wet(int i, int j) => surface[j * side + i] > fine[j * every * m + i * every];
+        for (int j = 0; j < side - 1; j++)
+            for (int i = 0; i < side - 1; i++)
+            {
+                if (!Wet(i, j) && !Wet(i + 1, j) && !Wet(i, j + 1) && !Wet(i + 1, j + 1)) continue;
+                float most = float.NegativeInfinity;
+                for (int k = 0; k < 4; k++) most = Mathf.Max(most, surface[(j + k / 2) * side + i + k % 2]);
+                int i0 = v.Count;
+                for (int k = 0; k < 4; k++)
+                {
+                    int a = i + k % 2, b = j + k / 2;
+                    float y = surface[b * side + a];
+                    v.Add(new Vector3(a, y > float.NegativeInfinity ? y : most, b));
+                }
+                tri.Add(i0); tri.Add(i0 + 2); tri.Add(i0 + 1);
+                tri.Add(i0 + 1); tri.Add(i0 + 2); tri.Add(i0 + 3);
+            }
+        if (v.Count == 0 || water == null) return;
+        waters = new Mesh { name = "Test ground waters", indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.DontSave };
+        waters.SetVertices(v);
+        waters.SetTriangles(tri, 0);
+        waters.RecalculateNormals();
+        waters.RecalculateBounds();
+        watersShown = new GameObject("Test ground waters", typeof(MeshFilter), typeof(MeshRenderer)) { hideFlags = HideFlags.DontSave };
+        watersShown.transform.SetParent(transform, false);
+        watersShown.GetComponent<MeshFilter>().sharedMesh = waters;
+        var r = watersShown.GetComponent<MeshRenderer>();
+        r.sharedMaterial = water;
+        r.shadowCastingMode = ShadowCastingMode.Off;
     }
 
     static float At(float[] fine, int m, int i, int j) => fine[Mathf.Clamp(j, 0, m - 1) * m + Mathf.Clamp(i, 0, m - 1)];

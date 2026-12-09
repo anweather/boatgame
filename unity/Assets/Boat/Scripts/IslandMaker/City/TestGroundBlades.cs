@@ -48,7 +48,7 @@ public static class TestGroundBlades
                 float cx = (i + 0.5f) * cell, cz = (j + 0.5f) * cell;
                 float d = Vector2.Distance(eye, new Vector2(cx, cz));
                 if (d < from || d > to) continue;
-                if (cx < 0f || cz < 0f || cx > TestGround.Size || cz > TestGround.Size) continue;
+                if (cx < 0f || cz < 0f || cx > ground.Size || cz > ground.Size) continue;
                 float h = ground.Height(cx, cz);
                 if (h < ground.Water + 0.05f) continue;
                 var look = ground.Look(cx, cz, h, TestGrounds.Slope(ground, cx, cz), TestGrounds.Hollow(ground, cx, cz));

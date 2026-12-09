@@ -335,6 +335,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c0753af315d70f846a3a8fdf6c2daf67, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Boat.CityScene::TestGroundDrawn
+  water: {fileID: 2100000, guid: d408c09cd61a45b489af6cf8974a7457, type: 2}
 --- !u!1 &3629890435087000
 GameObject:
   m_ObjectHideFlags: 0
