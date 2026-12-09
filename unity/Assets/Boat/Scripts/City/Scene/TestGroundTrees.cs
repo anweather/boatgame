@@ -308,12 +308,12 @@ public static class TestGroundTrees
             float flat = Mathf.Sqrt(Mathf.Max(0f, 1f - y * y));
             var dir = new Vector3(Mathf.Cos(a) * flat, Mathf.Sqrt(Mathf.Abs(y)) * Mathf.Sign(y), Mathf.Sin(a) * flat);
             var at = centre + spin * Vector3.Scale(dir, reach) * Mathf.Lerp(0.8f, 0.98f, U(salt, k, 883)) + runs * Hedge * 0.15f * H(salt, k, 884);
-            float r = t.crown * Mathf.Lerp(0.18f, 0.3f, U(salt, k, 885)) * (lumps >= 12 ? 0.75f : 1f);
+            float r = t.crown * Mathf.Lerp(0.18f, 0.3f, U(salt, k, 885)) * (lumps >= 12 ? 0.6f : 1f);
             var size = new Vector3(r * Mathf.Lerp(1.1f, 1.4f, U(salt, k, 886)), r * Mathf.Lerp(0.75f, 0.95f, U(salt, k, 887)), r);
             float shade = (lumps >= 12 ? 0.3f : 0.42f) + 0.28f * y + 0.2f * (at.y - t.foot.y) / Mathf.Max(0.01f, t.height);
             Blob(into, small, at, spin * Quaternion.Euler(0f, 40f * H(salt, k, 888), 0f), size, uv, shade, salt * 19 + k, 0.3f, body);
         }
-        if (lumps >= 12) Sprays(into, centre, spin, reach * 0.98f, (int)(reach.x * reach.y * 330f), salt, uv, 0f, t.crown * 0.85f);
+        if (lumps >= 12) Sprays(into, centre, spin, reach * 0.98f, (int)(reach.x * reach.y * 420f), salt, uv, 0f, t.crown * 0.85f);
     }
 
     struct Body
