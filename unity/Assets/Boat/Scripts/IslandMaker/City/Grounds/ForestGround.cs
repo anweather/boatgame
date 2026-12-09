@@ -22,7 +22,7 @@ public sealed class ForestGround : ITestGround
     public static readonly Vector2 Glade = new(214f, 152f);
 
     public static readonly TestPalette Colours = new(new Color(0.15f, 0.27f, 0.07f), new Color(0.3f, 0.32f, 0.14f), new Color(0.45f, 0.42f, 0.28f),
-        new Color(0.27f, 0.2f, 0.12f), new Color(0.11f, 0.17f, 0.05f), new Color(0.37f, 0.37f, 0.34f), new Color(0.14f, 0.12f, 0.085f));
+        new Color(0.22f, 0.17f, 0.115f), new Color(0.11f, 0.17f, 0.05f), new Color(0.37f, 0.37f, 0.34f), new Color(0.14f, 0.12f, 0.085f));
 
     static readonly Vector2[] brookLine = Curve(Brook, 12);
     static readonly Vector2[][] dellLines = { Curve(Dells[0], 12), Curve(Dells[1], 12) };
@@ -85,7 +85,10 @@ public sealed class ForestGround : ITestGround
         float rest = 1f - bed;
         float shingle = Mathf.Min(rock, rest);
         float floorShare = Mathf.Clamp01(wooded * 1.3f) * (rest - shingle);
-        float mud = floorShare * Mathf.Clamp01(damp * 0.7f + 0.3f * (TestGround.Patch(x, z, 7f, 643) - 0.4f));
+        float moss = damp * 0.55f + 0.45f * (TestGround.Patch(x, z, 7f, 643) - 0.45f) + 0.35f * (TestGround.Patch(x, z, 23f, 644) - 0.5f) + 0.25f * (TestGround.Patch(x, z, 2.5f, 645) - 0.5f);
+        float outside = Mathf.Max(Mathf.Max(-x, x - TestGround.Size), Mathf.Max(-z, z - TestGround.Size));
+        float far = Ease(Mathf.Clamp01((outside - ForestGroundScatter.Beyond + 40f) / 60f));
+        float mud = floorShare * Mathf.Clamp01(Mathf.Max(moss, far));
         float earth = floorShare - mud;
         float bank = d < BrookHalf + BankRun + 1.2f ? 0.6f * (rest - shingle - mud - earth) : 0f;
         mud += bank;

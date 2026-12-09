@@ -31,7 +31,11 @@ public class TestGroundPart : ScenePart
         scattered.tufts.SetFloat("_Grain", 0f);
         scattered.tufts.SetFloat("_Glow", 1.2f);
         UnityEditor.EditorUtility.SetDirty(scattered.stones);
+        scattered.bark = SceneKit.Mat("Test ground bark", shader, Color.white, 0.04f);
+        scattered.bark.SetFloat("_Glow", 0f);
+        scattered.bark.SetFloat("_Grain", 0f);
         UnityEditor.EditorUtility.SetDirty(scattered.tufts);
+        UnityEditor.EditorUtility.SetDirty(scattered.bark);
         scattered.Draw();
         var grass = new GameObject(GrassName).AddComponent<TestGroundGrass>();
         grass.blades = SceneKit.Mat("Test ground blades", shader, Color.white, 0.05f);

@@ -38,15 +38,18 @@ public readonly struct TestPalette
     }
 }
 
-public enum TestTreeKind { Conifer, Broadleaf }
+public enum TestTreeKind { Conifer, Broadleaf, Snag, Log, Shrub }
+
+public enum TestSpecies { Spruce, Pine, Larch, Oak, Beech, Birch, Alder, Holly }
 
 public readonly struct TestTree
 {
     public readonly Vector3 foot;
-    public readonly float height, crown, girth, lean, turn, tone;
+    public readonly float height, crown, girth, lean, turn, tone, clear;
     public readonly TestTreeKind kind;
+    public readonly TestSpecies species;
 
-    public TestTree(Vector3 foot, float height, float crown, float girth, float lean, float turn, float tone, TestTreeKind kind)
+    public TestTree(Vector3 foot, float height, float crown, float girth, float lean, float turn, float tone, TestTreeKind kind, TestSpecies species, float clear)
     {
         this.foot = foot;
         this.height = height;
@@ -56,7 +59,11 @@ public readonly struct TestTree
         this.turn = turn;
         this.tone = tone;
         this.kind = kind;
+        this.species = species;
+        this.clear = clear;
     }
+
+    public bool Living => kind == TestTreeKind.Conifer || kind == TestTreeKind.Broadleaf;
 }
 
 public static class TestGrounds
