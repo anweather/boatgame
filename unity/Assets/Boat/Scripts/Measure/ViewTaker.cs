@@ -206,8 +206,10 @@ public class ViewTaker : MonoBehaviour
             if (apart || v.noSea) GameClock.Hold(true);
             if (apart || v.noSea) CloudFeature.Still = true;
             if (v.waves && theSea.InScene != null) theSea.InScene.SettleWaves();
+            CrestLips.Hidden = v.noLips;
             yield return null;
             yield return Shot(v, name);
+            CrestLips.Hidden = false;
             Record(v, name, apart);
             if (v.waves) WriteWaves(Path.Combine(folder, name + "-waves.txt"));
             if (v.noSea && theSea.Here)
