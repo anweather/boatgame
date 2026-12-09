@@ -2,13 +2,13 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The test ground's trees drawn (C143's overnight biomes): four meshes from the scatter's trees, the hedges (apart, so they are cut less than a crown), the needles (a spruce's or larch's whorls, apart so they are drawn solid), the bark (trunks flared at the foot and tapering, a broadleaf's limbs into its crown, a snag's broken top and stubs, logs and fallen branches lying along the ground) and the leaves (a spruce's or larch's many thin drooping whorls narrowing to its tip, each whorl's rim ragged; a broadleaf's, pine's or shrub's crown a cloud of lumps with smooth normals bent outward from the crown's middle; a mat (krummholz, juniper) low flattened lumps in a wedge rising to its lee end, all turned one way as the wind cut them; a hedge's shrub a dark body under many small lumps on its skin, all lit as the one mass, its top flattened, speckled dark where the light gets in; a crown's lumps small and many, round one large dark one; near the square a broadleaf's, pine's or shrub's crown and a hedge's lumps drawn smaller and darker under hundreds of leaf sprays on the crown's skin, each a ragged star of lobes facing out at its own tilt, lit as the crown's one mass, so the outline and face are leaves with sky through them, not polyhedra; a near spruce's or larch's whorls cut leafy like the crowns, with narrow drooping sprays hung at each whorl's rim), coloured by species from a palette picture whose first row is bark and second leaves (gorse dark green going gold where it flowers); trees past the square drawn with fewer whorls and lumps.
+// The test ground's trees drawn (C143's overnight biomes): four meshes from the scatter's trees, the hedges (apart, so they are cut less than a crown), the needles (a spruce's or larch's whorls, apart so they are drawn solid), the bark (trunks flared at the foot and tapering, a broadleaf's limbs into its crown, a snag's broken top and stubs, logs and fallen branches lying along the ground) and the leaves (a spruce's or larch's many thin drooping whorls narrowing to its tip, each whorl's rim ragged; a broadleaf's, pine's or shrub's crown a cloud of lumps with smooth normals bent outward from the crown's middle; a mat (krummholz, juniper) low flattened lumps in a wedge rising to its lee end, all turned one way as the wind cut them; a hedge's shrub a dark body under many small lumps on its skin, all lit as the one mass, its top flattened, speckled dark where the light gets in; a crown's lumps small and many, round one large dark one; near the square a broadleaf's, pine's or shrub's crown and a hedge's lumps drawn smaller and darker under hundreds of leaf sprays on the crown's skin, each a ragged star of lobes facing out at its own tilt, lit as the crown's one mass, so the outline and face are leaves with sky through them, not polyhedra; a near spruce's or larch's whorls narrower and cut leafy like the crowns, with twelve narrow drooping sprays reaching past each whorl's rim, so it reads as branches, not stacked plates), coloured by species from a palette picture whose first row is bark and second leaves (gorse dark green going gold where it flowers); trees past the square drawn with fewer whorls and lumps.
 public static class TestGroundTrees
 {
     public const int Columns = 20;
     const int Snag = 16, Log = 17, Twig = 18;
     const float Hedge = 0.9f;
-    const int Fringes = 8;
+    const int Fringes = 12;
 
     static readonly Color[] Bark =
     {
@@ -120,7 +120,7 @@ public static class TestGroundTrees
             float f = (k + 0.5f) / tiers;
             float at = from + span * (f + 0.6f / tiers) + span * 0.25f / tiers * H(salt, k, 822);
             float envelope = Mathf.Pow(1f - f, 0.95f) * (f < 0.08f ? 0.8f : 1f) * (0.78f + 0.4f * U(salt, k, 823)) * sparse;
-            float wide = Mathf.Max(0.12f, t.crown * envelope * 0.9f);
+            float wide = Mathf.Max(0.12f, t.crown * envelope * 0.9f * (near ? 0.72f : 1f));
             float droop = Mathf.Min(wide * 0.6f, span * 1.3f / tiers + wide * 0.2f);
             var apex = t.foot + up * at;
             float spin = U(salt, k, 824) * Mathf.PI * 2f;
@@ -152,10 +152,10 @@ public static class TestGroundTrees
                 {
                     float a = spin + (s + 0.5f + 0.4f * H(salt * 37 + s, k, 914)) * Mathf.PI * 2f / Fringes;
                     var out_ = side * Mathf.Cos(a) + other * Mathf.Sin(a);
-                    float reach = wide * (0.7f + 0.3f * U(salt * 37 + s, k, 915));
+                    float reach = wide * (0.95f + 0.35f * U(salt * 37 + s, k, 915));
                     var tip = apex + out_ * reach - up * droop * (0.75f + 0.3f * U(salt * 37 + s, k, 916));
                     var along = (out_ * reach - up * droop * 0.5f).normalized;
-                    float size = Mathf.Max(0.15f, wide * 0.42f);
+                    float size = Mathf.Max(0.15f, wide * 0.6f);
                     Spray(fringe, tip - along * size * 0.4f, Quaternion.LookRotation(up, along), new Vector3(size * 0.55f, size, size * 0.3f), (out_ * 0.9f + up * 0.45f).normalized, uv, 0.55f + 0.3f * height01 + 0.2f * H(salt * 37 + s, k, 917), salt * 41 + k * 13 + s, 5);
                 }
             int ring = near ? 2 : 1;
