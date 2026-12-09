@@ -1241,6 +1241,28 @@ and the sailing word follows once in brackets.
   stones), read from the plan's footings, not from the screen (C145, the user: "built into the ground, not plopped").
   A **spoil heap** is the earth and stone a fresh cut threw out, heaped at its end.
 
+**Hedge bank**
+: A garden or field bound of earth faced with stone and grown over with turf and scrub, as on a windy coast
+  (`CoastalBound.HedgeBank`). Not a cut hedge, nor a dry-stone wall.
+
+**Ope**
+: A narrow passage between two cottages from a lane down to the water (the coastal hamlet's Pilchard and Withy Opes,
+  C145), ending at a **dipping place**: stone steps down to a stream where water is drawn.
+
+**Fish cellar**, **net loft** and **barking house**
+: A fishing hamlet's works by its landing (C145). A fish cellar is a stone store round a court where the catch is
+  salted and pressed in barrels, often with a loft above. A net loft is where nets are mended and kept. A barking house
+  holds the copper where nets are boiled in bark to tan them.
+
+**Capstan**, **slipway** and **the hard**
+: How a hamlet's boats come out of the sea (C145). The slipway is a paved ramp from the shingle's crest into the water.
+  The capstan at its head is a winch turned by hand with bars, to haul a boat up. The hard is the firm way down to them
+  from the lane.
+
+**Drying green** and **door path**
+: A drying green is a walled patch of grass among cottages where nets and washing are spread (C145). A door path is
+  the worn track from a dwelling's step to its way, wherever the step stands more than a metre off it.
+
 **Hill path**
 : The worn earth path from the home village up the island's hill to the **shrine** at its top (B81): it
   winds, across the slope in long legs with hairpin bends, never straight up, with rocks beside it.
