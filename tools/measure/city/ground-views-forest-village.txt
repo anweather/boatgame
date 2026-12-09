@@ -1,0 +1,12 @@
+# The forest hamlet in the glade (C145, ForestVillage drawn by ForestVillageDrawn): the sawyer's, feller's, hewer's and
+# carter's tofts along the track, x 180 to 235, z 130 to 145; the woodward's close (185, 205).
+#
+# name          eye-x eye-z eye-up   at-x at-z at-up   figure-x figure-z
+track             165   152    1.7    190  145   1.5        168      151
+sawyer            182   152    1.7    180  143   1.0        184      151
+house-foot        214   140    1.6    217  134   0.4        212      141
+carter            225   152    1.7    233  144   1.5        227      151
+woodward          180   192    1.7    185  205   2.0        181      195
+across            205   165    1.7    205  138   2.0        202      163
+above             205    90   50.0    205  150   0.0        205      130
+walk 140,154 160,151.5 176,150.5 188,151.4 195.5,154.6 203,160.2 211,157.6 222,153.8 237,156.5

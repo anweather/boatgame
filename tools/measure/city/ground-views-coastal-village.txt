@@ -1,0 +1,15 @@
+# The coast's cove hamlet (C145, CoastalVillage drawn by CoastalVillageDrawn): the cellar row and the Pilchard along
+# Cove Lane by the stream, x 245 to 280, z 195 to 220; the back row behind, x 270 to 292; the slipway and the cellars at
+# the cove, x 285 to 325, z 137 to 175; the hill houses at z 280; the headland house at (362, 194).
+#
+# name          eye-x eye-z eye-up   at-x at-z at-up   figure-x figure-z
+cove-lane         244   206    1.7    275  197   1.5        249      206
+house-foot        252   205    1.6    256  211   0.4        253      203
+back-row          280   228    1.7    288  212   1.5        282      224
+hill-houses       258   262    1.7    261  280   2.5        260      266
+slipway           292   172    1.7    297  137   0.0        294      167
+cellars           300   162    1.7    321  162   1.5        303      160
+headland          345   184    1.7    362  194   2.0        349      186
+across            240   170    1.7    265  215   2.0        243      174
+above             270   100   60.0    270  210   0.0        270      150
+walk 215,240 225,232 240,220 252,212 262,205 272,199 285,190 295,176 300,162

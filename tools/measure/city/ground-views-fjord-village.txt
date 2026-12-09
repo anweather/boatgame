@@ -1,0 +1,14 @@
+# The fjord's fishing village (C145, FjordVillage drawn by FjordVillageDrawn): boat sheds and the fish store along the
+# river's east bank at x 428 to 432, z 545 to 605; cottages crowded behind the shore lane, x 450 to 500, z 555 to 590;
+# the better houses on terraces under the east wall about (508, 655). Each view as ground-views.txt says.
+#
+# name          eye-x eye-z eye-up   at-x at-z at-up   figure-x figure-z
+lane              462   552    1.7    472  590   1.5        465      557
+shore             442   578    1.7    432  560   1.5        440      573
+sheds             446   612    1.7    430  592   1.5        442      606
+house-foot        462   557    1.6    459  561   0.4        464      556
+cottages          500   592    1.7    472  572   1.5        496      589
+terraces          492   628    1.7    508  655   3.0        495      632
+across            452   536    1.7    466  575   3.0        455      539
+above             465   505   50.0    465  585   0.0        465      560
+walk 440,560 452,566 462,568 472,568 482,569 492,574 498,590 502,610 505,630
