@@ -61,7 +61,29 @@ public sealed class TestGroundScatter
             all.stones.AddRange(row.stones);
             all.tufts.AddRange(row.tufts);
         }
+        all.Crags();
         return all;
+    }
+
+    void Crags()
+    {
+        for (int c = 0; c < TestGround.Outcrops.Length; c++)
+        {
+            var (at, reach) = TestGround.Outcrops[c];
+            int count = Mathf.RoundToInt(reach * 2.2f);
+            for (int k = 0; k < count; k++)
+            {
+                float a = (TestGround.Hash(c, k, 501) * 0.5f + 0.5f) * Mathf.PI * 2f;
+                float u = TestGround.Hash(c, k, 502) * 0.5f + 0.5f;
+                float r = reach * 0.9f * Mathf.Sqrt(u);
+                float x = at.x + Mathf.Cos(a) * r, z = at.y + Mathf.Sin(a) * r;
+                float big = 1f - r / reach;
+                float size = Mathf.Lerp(0.5f, 3.4f, big * (0.5f + 0.5f * (TestGround.Hash(c, k, 503) * 0.5f + 0.5f)));
+                float sink = 0.3f * size;
+                stones.Add(new TestStone(new Vector3(x, TestGround.Height(x, z) - sink, z), size, 0.55f + 0.35f * (TestGround.Hash(c, k, 504) * 0.5f + 0.5f),
+                    TestGround.Hash(c, k, 505) * 180f, 0.3f + 0.4f * (TestGround.Hash(c, k, 506) * 0.5f + 0.5f), Mathf.Abs((int)(TestGround.Hash(c, k, 507) * 1000f)) % Shapes));
+            }
+        }
     }
 
     void Place(int i, int j)

@@ -161,7 +161,10 @@ async function main() {
       if (made.status === 0) rmSync(frames, { recursive: true, force: true });
     }
   } finally {
-    if (kept !== null) await editor.tryEvaluate(shadows(Number(kept)));
+    if (kept !== null) {
+      await editor.tryEvaluate(shadows(Number(kept)));
+      await editor.tryEvaluate(`${hold('noon', 0, 1)} return 1;`);
+    }
     await editor.tryEvaluate(`UnityEditor.SceneManagement.EditorSceneManager.OpenScene("${world}", UnityEditor.SceneManagement.OpenSceneMode.Single); return 1;`, { timeoutSeconds: 120 });
     release();
   }
