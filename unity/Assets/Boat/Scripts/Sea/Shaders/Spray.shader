@@ -1,4 +1,4 @@
-// Spray and rain (Spray.cs): soft round specks, lit by the sun and the sky, drawn over the sea; far crest spray as thin torn wisps along their flight that fade into the air; rain and its sheets drawn as streaks along their fall, each parallel to the view so none fan out from a point.
+// Spray and rain (Spray.cs): soft round specks, lit by the sun and the sky, drawn over the sea; far crest spray as thin torn wisps along their flight that fade into the air; clouds of spray and cliff plumes (SprayClouds.cs) as lumpy soft puffs, brightest with the sun behind them and lit by lightning; rain and its sheets drawn as streaks along their fall, each parallel to the view so none fan out from a point.
 Shader "Boat/Spray"
 {
     SubShader
@@ -16,7 +16,7 @@ Shader "Boat/Spray"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile_local _ _FALLING _MIST
+            #pragma multi_compile_local _ _FALLING _MIST _CLOUD
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "../../Air/Shaders/Air.hlsl"
@@ -59,17 +59,38 @@ Shader "Boat/Spray"
                 o.positionCS = TransformWorldToHClip(world);
                 o.nearby = _NearFade.y > 0.0 ? saturate((distance(world, _WorldSpaceCameraPos) - _NearFade.x) / _NearFade.y) : 1.0;
                 // Water in the air takes the light there is: the sun's and the sky's.
+            #if defined(_CLOUD)
+                Light sun = GetMainLight();
+                half behind = pow(saturate(dot(normalize(world - _WorldSpaceCameraPos), sun.direction)), 4.0);
+                half3 lit = sun.color * (0.4 + 0.9 * behind) + SampleSH(half3(0, 1, 0)) * 2.3 + _SeaFlash.rgb * 1.2;
+            #else
                 half3 lit = GetMainLight().color * 0.45 + SampleSH(half3(0, 1, 0)) * 1.5 + _SeaFlash.rgb * 0.5;
+            #endif
                 o.color = half4(input.color.rgb * lit, input.color.a);
                 o.uv = input.uv.xy;
                 o.airDist = length(world - _WorldSpaceCameraPos);
                 return o;
             }
 
+            float Lump(float2 at)
+            {
+                float2 i = floor(at), f = frac(at);
+                float2 u = f * f * (3.0 - 2.0 * f);
+                float a = frac(sin(dot(i, float2(127.1, 311.7))) * 43758.5453);
+                float b = frac(sin(dot(i + float2(1, 0), float2(127.1, 311.7))) * 43758.5453);
+                float c = frac(sin(dot(i + float2(0, 1), float2(127.1, 311.7))) * 43758.5453);
+                float e = frac(sin(dot(i + float2(1, 1), float2(127.1, 311.7))) * 43758.5453);
+                return lerp(lerp(a, b, u.x), lerp(c, e, u.x), u.y);
+            }
+
             half4 Frag(Varyings input) : SV_Target
             {
                 float2 d = input.uv - 0.5;
-            #if defined(_MIST)
+            #if defined(_CLOUD)
+                half lumps = Lump(input.uv * 4.0) * 0.6 + Lump(input.uv * 9.0 + 5.3) * 0.4;
+                half body = saturate(1.0 - dot(d, d) * 4.0 * (1.3 - 0.6 * lumps));
+                return half4(AiredBy(input.color.rgb, input.airDist), input.color.a * body * body * (0.45 + 0.75 * lumps) * input.nearby);
+            #elif defined(_MIST)
                 half across = saturate(1.0 - d.y * d.y * 4.0);
                 half along = saturate(1.0 - d.x * d.x * 4.0);
                 half wisp = across * across * across * along;

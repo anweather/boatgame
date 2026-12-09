@@ -31,7 +31,7 @@ public class BenchViewTests
     public void TheForestViewsStandOnTheForestIslandWhereverItLies()
     {
         var middle = BenchViews.ForestMiddle(Seed);
-        foreach (var name in new[] { "forest-under", "forest-sea" })
+        foreach (var name in new[] { "forest-under", "forest-sea", "cliff-storm" })
         {
             var eye = Eye(Named(name));
             Assert.That((eye - middle).magnitude, Is.LessThan(BenchViews.ForestReach + 200f), $"{name} stands {(eye - middle).magnitude:0} m from the forest island's middle");

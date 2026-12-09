@@ -1,0 +1,11 @@
+# B160 and B161, the storm sea study's phases 2 and 3: water in the air (clouds of spray off breaking crests, a plume
+# where a crest meets a cliff) and a breaking crest that leans over. Each a film, as spray flies only while the clock runs.
+# In a gale from 4 m over the sea 400 m off the village's dock, and in a great storm (a storm overhead) from 12 m over
+# the sea 60 m off it (the raft is thrown about in the shallows there and goes over in a great storm), by day out to sea and toward the sun, and at night under lightning; the forest island's weather cliff from 150 m out in a great storm.
+# node tools/views/views.mjs tools/views/near/b160-spray-views.txt <folder>
+# name             hour  place                          yaw    pitch fov weather                                   with  near
+gale-sea           15.5  sea:400,4                      out    -2    70  wind=4.5,film=12                          -     -
+storm-sea          15.5  sea:60,12                    out    -2    70  wind=5.5,storm=0@0:1,film=12              -     -
+storm-sea-sun      15.5  sea:60,12                    sun    -2    70  wind=5.5,storm=0@0:1,film=12              -     -
+storm-sea-night    0     sea:60,12                    out    -2    70  wind=5.5,storm=0@0:1,film=12              -     -
+forest-cliff       15.5  xyz:2404.3,6,-5728.5           321.5  10    60  wind=5.5,storm=0@0:1,film=15              -     -

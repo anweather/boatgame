@@ -24,7 +24,8 @@ sound (`Scripts/Sound/`, laid by `SeaSoundPart`).
   (the land's `WetSand` and the Editor's `SurfCheck.compute` include it), `SeaRingWaves.hlsl`, `SeaGust.hlsl` (the look's sway
   includes it), `FoamStreaks.hlsl`, `Underwater.hlsl` (the land and the reef include it), `Spray`, `Wake`, `Underwater`, `WindLine`,
   and the computes `SeaFoam`, `SmallWaves`, `WetSand`. **Tests:** `core/Tests.Sea/` (11 files), and
-  its Unity tests in `Tests/`, its own test assembly `Boat.Sea.Tests` (R26): `StormSwellTests`, `SwellBendTests`, `CalmWaterTests`, `WetSandBindingTests`.
+  its Unity tests in `Tests/`, its own test assembly `Boat.Sea.Tests` (R26): `StormSwellTests`, `SwellBendTests`, `CalmWaterTests`, `WetSandBindingTests`, `SeaCliffsTests`.
+- **Water in the air:** `Spray` (specks, rain), `SprayClouds` (clouds off breaking crests, plumes at the cliffs `SeaCliffs` finds, B160).
 - **Scene part:** `Editor/SeaPart.cs` (the sea and what works on it) and `Editor/UnderSeaPart.cs`, in `Boat.Parts` by
   `Editor/Boat.Parts.asmref`; the parts load the computes by path (`Assets/Boat/Scripts/Sea/Shaders/...`).
 - **Prove a change:** `picked.mjs --run`, the lint (the screen read stays in `SeaNear.hlsl`), `compile.mjs build`, the quick

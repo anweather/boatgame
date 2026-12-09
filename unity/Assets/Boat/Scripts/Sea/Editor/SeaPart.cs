@@ -1,4 +1,4 @@
-// The sea's scene part (R02): the sea and what works on it round the view (D12): the wake, the small waves, the foam that stays, the wet sand, the spray and rain. Its numbers are set on the material here, not left to the shader's defaults, as a material keeps the numbers it was first given.
+// The sea's scene part (R02): the sea and what works on it round the view (D12): the wake, the small waves, the foam that stays, the wet sand, the spray and rain, the clouds of spray and the cliffs' plumes. Its numbers are set on the material here, not left to the shader's defaults, as a material keeps the numbers it was first given.
 using UnityEditor;
 using UnityEngine;
 using static SceneKit;
@@ -19,6 +19,7 @@ public class SeaPart : ScenePart
         sea.gameObject.AddComponent<SeaFoam>().compute = AssetDatabase.LoadAssetAtPath<ComputeShader>(Folder + "/Scripts/Sea/Shaders/SeaFoam.compute");
         sea.gameObject.AddComponent<WetSand>().compute = AssetDatabase.LoadAssetAtPath<ComputeShader>(Folder + "/Scripts/Sea/Shaders/WetSand.compute");
         sea.gameObject.AddComponent<Spray>().shader = Shader.Find("Boat/Spray");
+        sea.gameObject.AddComponent<SprayClouds>().shader = Shader.Find("Boat/Spray");
         scene.Put("sea", sea);
     }
 }

@@ -774,6 +774,28 @@ own breaking crests (`Sea.BreakingAt`, `BreakingMany`, `SeaAhead`), with a gale'
 about, so the water a rogue pours aboard is the boats' as a storm crest's is (B286). A resting boat's guard
 (`BoatAfloat.SeaRisesAtMost`) leaves the sources' rise out.
 
+## Water in the air as clouds, and plumes at the cliffs (B160)
+
+The storm sea study's phase 2 (`../../docs/design/studies/storm-sea-look.md`), for looks only, beside `Spray`'s specks:
+`SprayClouds` on the sea (`SeaPart`), drawn by `Boat/Spray` with `_CLOUD` (a lumpy soft puff, lit by the sky, the sun
+the brighter behind it, and lightning's `_SeaFlash`).
+
+- **Clouds off breaking crests:** from wind strength `cloudsFrom` (3.5), all by `cloudsAll` (5.5), up to `crestsLooked`
+  places a frame (at 60 a second) within `reach` (150 m) are asked how hard the sea breaks there (`Sea.BreakingMany`, the
+  foam's own measure, `Breakers`); a crest breaking `breaksAtLeast` (0.15) or more throws 2 to 5 puffs as big as the sea's
+  significant height, drawn stretched along their flight and blown down the wind for 3 to 6 s.
+- **Plumes at cliffs:** `SeaCliffs.Of(plan)` walks round an island's shore from its plan (on a worker, once an island,
+  every 2 s for the islands within `cliffReach`, 700 m): a foot where the land rises `RisesAtLeast` (3 m) within 4 m and
+  the water is `DeepAtLeast` (2 m) deep 6 m out, with the way it faces and how high it rises. The forest island has 334,
+  along its weather cliffs; the home island none (its shore nowhere rises 1.5 m within 4 m of the water: its waves
+  break as surf on sand and reef). Up to `feetWatched` (320) feet near the view have the sea's height sampled each frame;
+  when it peaks `plumeFrom` (0.35) of the significant height over the sea's level (that over `plumeSea`, 1.2 m), the
+  foot throws a plume up the cliff to `SprayClouds.PlumeHeight` (10 m and 6 times the crest, at most the cliff and
+  10 m more) and leaves a mist blowing down the wind; a foot is quiet 1.5 s after. The sea's height is the clock's, so
+  every machine sees the same crests reach the same cliffs (D2); where a puff starts is a fixed scatter.
+- Seen in `tools/views/near/b160-spray-views.txt` (films: a gale and a great storm out at sea, toward the sun, at
+  night, and the forest island's weather cliff); its frame rate at the bench's `cliff-storm` and the storm views.
+
 ## Whirlpools (B162)
 
 A danger between islands, read by its foam (the user, 2026-11-19): escaped,

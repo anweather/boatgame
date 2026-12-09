@@ -2842,6 +2842,7 @@ GameObject:
   - component: {fileID: 4915436364342010}
   - component: {fileID: 4915436364342011}
   - component: {fileID: 4915436364342012}
+  - component: {fileID: 4915436364342013}
   m_Layer: 0
   m_Name: Sea
   m_TagString: Untagged
@@ -3019,11 +3020,33 @@ MonoBehaviour:
   m_GameObject: {fileID: 4915436364342000}
   m_Enabled: 1
   m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8731eb05b93e84dff913e2a9ac29a88a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Boat.Sea::SprayClouds
+  shader: {fileID: 4800000, guid: a0732df7fcde90e45bb2ec2dff4e5f5a, type: 3}
+  cloudsFrom: 3.5
+  cloudsAll: 5.5
+  crestsLooked: 80
+  reach: 150
+  breaksAtLeast: 0.15
+  cliffReach: 700
+  feetWatched: 320
+  plumeFrom: 0.35
+  plumeSea: 1.2
+--- !u!114 &4915436364342009
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4915436364342000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b072dff43130677408c5d550b1aedfa2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Boat.Sound::SeaSound
   volume: 0.7
---- !u!114 &4915436364342009
+--- !u!114 &4915436364342010
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -3035,7 +3058,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 534818af3b6e9bc48894a2f8ff05e8b8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Boat.Sound::WorldSound
---- !u!114 &4915436364342010
+--- !u!114 &4915436364342011
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -3047,7 +3070,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1457cd3335404944abb29474ec03392d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Boat.Sound::DeedSound
---- !u!114 &4915436364342011
+--- !u!114 &4915436364342012
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -3064,7 +3087,7 @@ MonoBehaviour:
   water: {r: 0.03, g: 0.2, b: 0.24, a: 1}
   lightFalls: 8
   seeFor: 22
---- !u!114 &4915436364342012
+--- !u!114 &4915436364342013
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
