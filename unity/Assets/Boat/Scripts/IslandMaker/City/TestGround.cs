@@ -255,8 +255,8 @@ public static class TestGround
         mud = Mathf.Min(mud, rest - shingle);
         earth = Mathf.Min(earth, rest - shingle - mud);
         float byWater = r.from < RiverReach + 20f ? 1f - Mathf.Clamp01((past - 2f) / 30f) : 0f;
-        float lush = 0.45f + hollow * (0.15f + 0.75f * Patch(x, z, 30f, 151)) + 0.45f * byWater - 0.002f * (height - Flat) + 0.18f * Noise(x / 9f, z / 9f, 31) + 0.04f * Noise(x / 1.6f, z / 1.6f, 41);
-        lush += 0.3f * (Patch(x, z, 35f, 131) - 0.5f);
+        float lush = 0.45f + hollow * (0.05f + 0.25f * Patch(x, z, 30f, 151)) + 0.45f * byWater - 0.002f * (height - Flat) + 0.18f * Noise(x / 9f, z / 9f, 31) + 0.04f * Noise(x / 1.6f, z / 1.6f, 41);
+        lush += 0.3f * (Patch(x, z, 35f, 131) - 0.5f) + 0.2f * (Patch(x, z, 90f, 137) - 0.5f);
         float seeding = Patch(x, z, 48f, 141) * Mathf.Clamp01(1.2f - 1.5f * Mathf.Clamp01(lush)) * 0.9f;
         return new TestLook(bed, mud, shingle, earth, Mathf.Clamp01(lush), seeding);
     }
@@ -488,7 +488,7 @@ public static class TestGround
         public static readonly float[] Cut = Rained();
 
         const float Inertia = 0.3f, Capacity = 1f, LeastCapacity = 0.01f, Deposit = 0.2f, Erode = 0.08f, Evaporate = 0.004f, Gravity = 4f, MostLaid = 0.5f;
-        const int Steps = 160, Brush = 4, Smoothing = 3;
+        const int Steps = 160, Brush = 4, Smoothing = 5;
         const float HeadFrom = 12f, HeadRun = 40f;
 
         static float[] Rained()
