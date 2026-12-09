@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The city's test ground pictured (C143): in the open Editor, in edit mode (no Play mode), the test ground's scene (Scenes/Modules/CityTestGround.unity: the hand-shaped ground of TestGround, its river's water, the procedural sky, a 1.8 m figure, a camera; TestGroundPart) opened and each view of the views file (tools/measure/city/ground-views.txt) taken at noon and at golden hour (TestGroundLight: the sun held, at golden hour low behind what the eye looks at), the figure stood where the view says, the shadows drawn to 300 m for the picture (the pipeline's own distance put back after); each eye's ground read from the scene's collider against the core's height; a contact sheet of them all (ground-sheet.py), and the first view drawn ten times for a frame's time in the Editor; --film the views file's walk filmed at the eyes' height at a walker's pace (1.5 m/s, 24 pictures a second) at golden hour (--film-hour noon) into walk-<hour>.mp4 (ffmpeg) with a still from its middle. Into <folder>/<view>-<hour>.png. The scene is left unsaved and the sailing test opened again. --biome <key> pictures that test ground (TestGrounds: valley, the default, forest, ...) from its own views file (ground-views-<key>.txt), the river valley put back after. Takes the graphics lock.
+// The city's test ground pictured (C143): in the open Editor, in edit mode (no Play mode), the test ground's scene (Scenes/Modules/CityTestGround.unity: the hand-shaped ground of TestGround, its river's water, the procedural sky, a 1.8 m figure, a camera; TestGroundPart) opened and each view of the views file (tools/measure/city/ground-views.txt) taken at noon and at golden hour (TestGroundLight: the sun held, at golden hour low behind what the eye looks at), the figure stood where the view says (or, --no-figure, put out of every shot), the shadows drawn to 300 m for the picture (the pipeline's own distance put back after); each eye's ground read from the scene's collider against the core's height; a contact sheet of them all (ground-sheet.py), and the first view drawn ten times for a frame's time in the Editor; --film the views file's walk filmed at the eyes' height at a walker's pace (1.5 m/s, 24 pictures a second) at golden hour (--film-hour noon) into walk-<hour>.mp4 (ffmpeg) with a still from its middle. Into <folder>/<view>-<hour>.png. The scene is left unsaved and the sailing test opened again. --biome <key> pictures that test ground (TestGrounds: valley, the default, forest, ...) from its own views file (ground-views-<key>.txt), the river valley put back after. Takes the graphics lock.
 import { mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
@@ -8,7 +8,7 @@ import * as editor from '../../lib/editor.mjs';
 import { take, release } from '../../lib/lock.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const usage = 'node tools/measure/city/ground.mjs <folder> [--views <file>] [--only a,b] [--hours noon,golden] [--size 1600x900] [--film] [--film-only] [--film-hour golden|noon] [--no-sheet] [--biome valley|forest|...]';
+const usage = 'node tools/measure/city/ground.mjs <folder> [--views <file>] [--only a,b] [--hours noon,golden] [--size 1600x900] [--film] [--film-only] [--film-hour golden|noon] [--no-sheet] [--no-figure] [--biome valley|forest|...]';
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 const args = isMain ? process.argv.slice(2) : ['.'];
 if (isMain && (!args[0] || args.includes('--help'))) { console.log(usage); process.exit(args[0] ? 0 : 1); }
@@ -22,6 +22,7 @@ const [W, H] = flag('--size', '1600x900').split('x').map(Number);
 const filmOnly = args.includes('--film-only');
 const film = filmOnly || args.includes('--film');
 const filmHour = flag('--film-hour', 'golden');
+const noFigure = args.includes('--no-figure');
 const scene = 'Assets/Boat/Scenes/Modules/CityTestGround.unity';
 const world = 'Assets/Boat/Scenes/SailingTest.unity';
 const f = (v) => `${Number(v).toFixed(3)}f`;
@@ -63,7 +64,7 @@ const hold = (hour, fx, fz) => `TestGroundSky.Hold(TestGroundLight.Named("${hour
 const shootCode = (file, eye, at, figure, hour, quality = 'png', facing = [at[0] - eye[0], at[1] - eye[1]]) => `
   var cam = UnityEngine.GameObject.Find("Test ground camera").GetComponent<UnityEngine.Camera>();
   var fig = UnityEngine.GameObject.Find("Figure, 1.8 m");
-  fig.transform.position = new UnityEngine.Vector3(${f(figure[0])}, TestGrounds.Current.Height(${f(figure[0])}, ${f(figure[1])}) + 0.9f, ${f(figure[1])});
+  fig.transform.position = ${noFigure ? 'new UnityEngine.Vector3(0f, -1000f, 0f)' : `new UnityEngine.Vector3(${f(figure[0])}, TestGrounds.Current.Height(${f(figure[0])}, ${f(figure[1])}) + 0.9f, ${f(figure[1])})`};
   var eye = new UnityEngine.Vector3(${f(eye[0])}, TestGrounds.Current.Height(${f(eye[0])}, ${f(eye[1])}) + ${f(eye[2])}, ${f(eye[1])});
   var at = new UnityEngine.Vector3(${f(at[0])}, TestGrounds.Current.Height(${f(at[0])}, ${f(at[1])}) + ${f(at[2])}, ${f(at[1])});
   cam.transform.SetPositionAndRotation(eye, UnityEngine.Quaternion.LookRotation(at - eye));

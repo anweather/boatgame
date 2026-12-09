@@ -253,13 +253,21 @@ sheets in `docs/design/studies/city-from-ground/things/kit/`).
   (`ThingPieces.Look`: logs and straw in their old looks, stone as rubble, clay as cob, a mend fresh plank), its
   variation fixed by the house's seed (the hearth always the raised one, so its pot and kettle sit on it). A lived-in
   cottage of the fishing quarter or a village (one `CottageInteriors` lays out) is **hollow**: its openings
-  `KitOpening.Opened` (no dark door or glass; a window a cross of tarred bars), an earth floor (`kit.earthfloor`), its
-  things where `InteriorPlan` puts them, embers (`kit.ember`) in the hearth and a point light over them
+  `KitOpening.Opened` (no dark door or glass; a window a cross of tarred bars); its floor is the ground itself, made level
+  a hair over the floor's height inside the footing (`WorkedGround`'s `floors`, so a cut hillside never bulges through)
+  and drawn bare earth worn dark along the household's trodden ways (`ThingPieces.Ways`: door to hearth, hearth to each
+  box bed, door to the partition's gap, the plan's own lines and worn spots); its
+  things where `InteriorPlan` puts them, in their old, darker looks (`kit.oldplank`, `kit.oldlog`), embers (`kit.ember`) in the hearth and a point light over them
   (`KitMesh.hearths`, lit by `TestGroundScattered`, soft shadows, 4.5 m). Its walls are lined inside (`kit.lining`, the renderer
-  `KitDrawn.Sheltered`, which the kit's shader leaves clean of the ground's foot stain and the wash's weathering).
-  Every built thing clears its ground first (`WorkedGround.Clearing`, the earthwork's own step): no grass, stones or
-  trees inside a footprint (`Indoors`, `Depth`), a margin of trodden bare earth round each house fading into the grass
-  over some 1.4 to 2 m (`ClearReach`, `ClearRagged`), and a narrower one along every wall's and fence's foot
-  (`FootClear`); no tree stands within `ClearReach` of a house. The yards' things are drawn where `YardPlan` lays them, a washline as two
-  poles, a sagging line and cloth. Views `inside`, `in-door` and `yard` in each village's and the quarter's views file;
-  `things-interior --views` (core/Islands) prints them for the fullest cottage with a hearth and a window.
+  `KitDrawn.Sheltered`, which the kit's shader leaves clean of the ground's foot stain and the wash's weathering). Every
+  thing indoors carries the ` sheltered` suffix (`KitMesh.Sheltered`: drawn a shade darker, `ShelteredShade`, and on the
+  sheltered layer, so no foot stain), those within `ThingPieces.SootReach` of the hearth ` sooted` (`SootShare` toward
+  `KitMesh.Soot`); the wall over the hearth is smoked (`kit.smoked`), darkest under the roof. A two-room cottage has its
+  partition of old boards with its gap open (`ThingPieces.Partition`). A thatch is laid by `CottageRoof.Thatched`: coats
+  each standing proud of the last, a thick rounded eave of rolls each a little fuller or more sagged, a ridge roll, and
+  in a lived-in cottage the underside (`CottageRoof.Underneath`): sooted rafters, a ridge pole and tie beams under a
+  sooted slab. A yard thing on a slope stands raised level on chocks of stone or plank under its low corners
+  (`YardThing.chocked`); a washline carries sheets, shirts and small things in linen, undyed, madder and woad.
+  `things-interior --views` (core/Islands) prints them for the fullest cottage with a hearth and a window, and `gate-1` to
+  `gate-3`, straight out from the door of the lived-in home and the two with the most yard things; `ground.mjs --no-figure`
+  pictures them with the stand-in figure out of shot.

@@ -1,4 +1,4 @@
-// The interior plan's pictures and counts (C147) without the Editor: for the valley's fishing quarter and each of the five villages, every cottage furnished seen from above in its own frame (front wall at the bottom, the hearth's gable marked), its walls, door, windows and partition, each thing a box of its kind's colour and code, the trodden ways from the door; a stretch of the quarter as it stands in the world; a legend of the codes; and a line a cottage of who lives there and what they have. things-interior [folder] [--quiet].
+// The interior plan's pictures and counts (C147) without the Editor: for the valley's fishing quarter and each of the five villages, every cottage furnished seen from above in its own frame (front wall at the bottom, the hearth's gable marked), its walls, door, windows and partition, each thing a box of its kind's colour and code, the trodden ways from the door; a stretch of the quarter as it stands in the world; a legend of the codes; and a line a cottage of who lives there and what they have. things-interior [folder] [--quiet]; --views prints the eyes the test grounds picture each place by: inside the furnished cottage, at its door, a toy strayed in a yard, and from the gate of three homes (its own and the two with the most yard things), the figure stood behind each eye.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -313,10 +313,78 @@ public static class ThingsInteriorTool
             var yard = c.World(new Vector2(door + 2.5f, -7f));
             var front = c.World(new Vector2(c.wide * 0.5f, 0f));
             Console.WriteLine($"{place}: {c.name}, {lay.things.Count} things, hearth at {hearth.world.x:0.0} {hearth.world.y:0.0}");
-            Console.WriteLine($"inside       {eye.x,7:0.0} {eye.y,6:0.0}  1.6  {gaze.x,6:0.0} {gaze.y,6:0.0}  0.6  {outside.x,7:0.0} {outside.y,6:0.0}");
-            Console.WriteLine($"in-door      {outside.x,7:0.0} {outside.y,6:0.0}  1.6  {eye.x,6:0.0} {eye.y,6:0.0}  1.0  {yard.x,7:0.0} {yard.y,6:0.0}");
-            Console.WriteLine($"yard         {yard.x,7:0.0} {yard.y,6:0.0}  1.7  {front.x,6:0.0} {front.y,6:0.0}  1.0  {yard.x + 0.8f,7:0.0} {yard.y + 0.8f,6:0.0}");
+            Line("inside", eye, 1.6f, gaze, 0.6f, Behind(eye, gaze));
+            string key = place == CottageInteriors.Quarter ? YardSites.Quarter : place.Replace("-village", "");
+            var site = YardSites.Of(key);
+            var things = YardPlan.Lay(site);
+            var centre = c.World(new Vector2(c.wide * 0.5f, c.deep * 0.5f));
+            int home = Enumerable.Range(0, site.homes.Count).OrderBy(i => Vector2.Distance(site.homes[i].at, centre)).First();
+            var lived = site.homes[home];
+            outside = Clear(site, lived.door, lived.front, DoorBack);
+            Line("in-door", outside, 1.6f, lived.door - lived.front * 2f, 1.0f, Behind(outside, lived.door));
+            var toy = things.Where(t => ThingKinds.GroupOf(t.kind) == ThingGroup.Toys && t.kind != ThingKind.Swing).OrderBy(t => Vector2.Distance(t.at, centre)).Cast<YardThing?>().FirstOrDefault();
+            if (toy is YardThing strayed)
+            {
+                var owner = site.homes[strayed.home].at;
+                var away = (strayed.at - owner).normalized;
+                var side = new Vector2(-away.y, away.x);
+                var from = strayed.at + (away * 0.8f + side * 0.6f).normalized * 3.4f;
+                Line("yard", from, 1.6f, Vector2.Lerp(strayed.at, owner, 0.25f), 0.4f, Behind(from, strayed.at));
+            }
+            else Line("yard", yard, 1.7f, front, 1.0f, Behind(yard, front));
+            var homes = new List<int> { home };
+            homes.AddRange(Enumerable.Range(0, site.homes.Count).Where(i => i != home).OrderByDescending(i => things.Count(t => t.home == i)).ThenBy(i => i).Take(2));
+            int n = 0;
+            foreach (int i in homes)
+            {
+                var h = site.homes[i];
+                var from = Clear(site, h.door, h.front, GateBack);
+                Line($"gate-{++n}", from, 1.6f, Vector2.Lerp(h.door, h.at, 0.3f), 1.2f, Behind(from, h.at));
+            }
         }
         return 0;
+    }
+
+    const float GateBack = 6.5f, DoorBack = 3.4f;
+
+    static Vector2 Clear(YardSite site, Vector2 door, Vector2 front, float back)
+    {
+        var side = new Vector2(-front.y, front.x);
+        foreach (float shift in new[] { 0.6f, -0.6f, 1.6f, -1.6f, 0f })
+            for (float step = back; step > 2.5f; step -= 0.25f)
+            {
+                var p = door + front * step + side * shift;
+                if (!Walled(site, p)) return p;
+            }
+        return door + front * back;
+    }
+
+    static bool Walled(YardSite site, Vector2 p) =>
+        site.buildings.Any(b => b.Outside(p) < 0.6f) || site.homes.Any(h => new YardBuilding(h.at, h.front, h.wide, h.deep).Outside(p) < 0.6f);
+
+    static Vector2 Behind(Vector2 eye, Vector2 at) => eye + (eye - at).normalized * 2.5f;
+
+    static void Line(string name, Vector2 eye, float up, Vector2 at, float atUp, Vector2 figure) =>
+        Console.WriteLine(FormattableString.Invariant($"{name,-12} {eye.x,7:0.0} {eye.y,6:0.0} {up,4:0.0}  {at.x,6:0.0} {at.y,6:0.0} {atUp,4:0.0}  {figure.x,7:0.0} {figure.y,6:0.0}"));
+
+    static Vector2 Nearest(List<(Vector2[] line, float half)> ways, Vector2 p)
+    {
+        var best = new Vector2(float.NaN, float.NaN);
+        float bestD = float.MaxValue;
+        foreach (var (line, _) in ways)
+            for (int k = 1; k < line.Length; k++)
+            {
+                var a = line[k - 1];
+                var ab = line[k] - a;
+                float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-4f));
+                var q = a + ab * t;
+                float d = Vector2.Distance(p, q);
+                if (d < bestD)
+                {
+                    bestD = d;
+                    best = q;
+                }
+            }
+        return best;
     }
 }

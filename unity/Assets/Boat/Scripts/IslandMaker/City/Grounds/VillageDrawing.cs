@@ -137,7 +137,7 @@ public static class VillageGround
         VillageDrawing drawn = null;
         WornLines worn = null;
         VillageDrawing Drawn() => drawn ??= plan();
-        return new WorkedGround(key, new SpoilGround(ground, () => Drawn().heaps), g => Drawn().Worked(), (x, z) => (worn ??= new WornLines(Drawn().ways)).Worn(x, z), (g, h) => QuarterPieces.Village(Drawn(), h, key), null, g => Footings(Drawn()), h => Laid(Drawn(), h));
+        return new WorkedGround(key, new SpoilGround(ground, () => Drawn().heaps), g => Drawn().Worked(), (x, z) => (worn ??= new WornLines(Drawn().ways)).Worn(x, z), (g, h) => QuarterPieces.Village(Drawn(), h, key), null, g => Footings(Drawn()), h => Laid(Drawn(), h), g => Floors(Drawn()), () => Ways(key));
     }
 
     static TestGroundScatter Laid(VillageDrawing v, Func<float, float, float> height)
@@ -145,6 +145,22 @@ public static class VillageGround
         var s = FieldWalls.Scatter(v.bounds, height);
         CottageDress.Scatter(s, v.houses, height);
         return s;
+    }
+
+    public static IEnumerable<Vector2[]> Ways(string key)
+    {
+        foreach (var l in CottageInteriors.Of(key))
+            foreach (var w in ThingPieces.Ways(l)) yield return w;
+    }
+
+    public static IEnumerable<(Vector2[] line, float floor)> Floors(VillageDrawing v)
+    {
+        foreach (var h in v.houses)
+        {
+            var a = h.Across * (h.wide * 0.5f);
+            var f = h.front * (h.deep * 0.5f);
+            yield return (new[] { h.at - a - f, h.at + a - f, h.at + a + f, h.at - a + f }, h.floor);
+        }
     }
 
     public static IEnumerable<(Vector2[] line, bool stone, bool closed)> Footings(VillageDrawing v)

@@ -16,7 +16,7 @@ public static class QuarterPieces
         var lived = CottageInteriors.Of(FishingQuarter.Key);
         var seeds = new HashSet<int>(lived.Select(l => l.cottage.seed));
         foreach (var h in plan.houses) House(mesh, h, seeds.Contains(h.seed));
-        foreach (var l in lived) ThingPieces.Inside(mesh, l);
+        foreach (var l in lived) ThingPieces.Inside(mesh, l, plan.houses.First(h => h.seed == l.cottage.seed).eaves);
         ThingPieces.Yard(mesh, YardPlan.Lay(YardSites.Of(YardSites.Quarter)), height, YardSites.Quarter.GetHashCode() & 0xffff);
         for (int i = 0; i < plan.fences.Count; i++) Fence(mesh, plan.fences[i], plan.wattle[i], height, i);
         int n = 0;
@@ -34,7 +34,7 @@ public static class QuarterPieces
         var lived = key != null ? CottageInteriors.Of(key) : new List<InteriorLayout>();
         var seeds = new HashSet<int>(lived.Select(l => l.cottage.seed));
         foreach (var h in v.houses) Dressed(mesh, h, CottageDress.Below(h, height), seeds.Contains(h.seed));
-        foreach (var l in lived) ThingPieces.Inside(mesh, l);
+        foreach (var l in lived) ThingPieces.Inside(mesh, l, v.houses.First(h => h.seed == l.cottage.seed).eaves);
         string yard = key?.Replace("-village", "");
         if (yard != null && Array.IndexOf(YardSites.All, yard) >= 0) ThingPieces.Yard(mesh, YardPlan.Lay(YardSites.Of(yard)), height, yard.Length * 7919);
         int n = 0;
@@ -159,13 +159,13 @@ public static class QuarterPieces
             for (float x = 0f; x <= wide + 0.01f; x += wide / Mathf.Max(1, Mathf.Round(wide / 1.6f)))
                 KitParts.Post(r, CityLooks.Pole, new Vector3(Mathf.Clamp(x, 0.08f, wide - 0.08f), 0f, -0.05f), eaves, 0.14f);
         Seat(r, wide, deep, t, seed);
-        if (roof == CityLooks.Thatch) KitParts.Pitch(r, roof, new Vector3(wide * 0.5f, eaves - 0.05f, deep * 0.5f), wide + 0.7f, deep + 0.7f, rise, false);
+        if (roof == CityLooks.Thatch) CottageRoof.Thatched(r, U(seed, 9, 721) < 0.6f ? CityLooks.OldThatch : roof, wall, CityLooks.Lining, wide, deep, eaves, rise, t, seed, open);
         else KitParts.ShingleRoof(r, roof, wall, new Vector3(-0.35f, eaves - 0.05f, -0.35f), wide + 0.7f, deep + 0.7f, rise, false);
         if (chimney)
         {
             float cx = U(seed, 2, 703) < 0.5f ? 0.15f : wide - 0.85f;
             r.Begin(KitPart.Wall, CityLooks.Rubble);
-            r.Box(CityLooks.Rubble, new Vector3(cx, eaves - 0.3f, deep * 0.5f - 0.35f), new Vector3(cx + 0.7f, eaves + rise * 0.7f + 0.5f, deep * 0.5f + 0.35f));
+            r.Box(CityLooks.Rubble, new Vector3(cx, eaves - 0.3f, deep * 0.5f - 0.35f), new Vector3(cx + 0.7f, eaves + rise + (roof == CityLooks.Thatch ? 0.75f : 0.5f), deep * 0.5f + 0.35f));
         }
         r.Begin(KitPart.Floor, CityLooks.Stone);
         r.Box(CityLooks.Stone, new Vector3(doorAt - 0.1f, -0.25f, -0.6f), new Vector3(doorAt + 1f, 0.06f, 0f));
@@ -201,13 +201,17 @@ public static class QuarterPieces
             foreach (var (side, o) in openings) Frame(r, side, o, wide, deep, t, h.seed);
         Seat(r, wide, deep, t, h.seed, below, -0.03f);
         string gable = w is VillageWalling.Rubble or VillageWalling.RubbleAndLog ? CityLooks.Rubble : look;
-        if (h.roof == CityLooks.Thatch) KitParts.Pitch(r, U(h.seed, 9, 721) < 0.65f ? CityLooks.OldThatch : h.roof, new Vector3(wide * 0.5f, eaves - 0.05f, deep * 0.5f), wide + 0.7f, deep + 0.7f, h.rise, false);
-        else KitParts.ShingleRoof(r, h.roof, gable, new Vector3(-0.35f, eaves - 0.05f, -0.35f), wide + 0.7f, deep + 0.7f, h.rise, false);
+        if (h.roof == CityLooks.Thatch) CottageRoof.Thatched(r, U(h.seed, 9, 721) < 0.65f ? CityLooks.OldThatch : h.roof, gable, CityLooks.Lining, wide, deep, eaves, h.rise, t, h.seed, open);
+        else
+        {
+            KitParts.ShingleRoof(r, h.roof, gable, new Vector3(-0.35f, eaves - 0.05f, -0.35f), wide + 0.7f, deep + 0.7f, h.rise, false);
+            if (open) CottageRoof.Underneath(r, CityLooks.Lining, wide, deep, eaves - CottageRoof.UnderShingle, h.rise, t, CottageRoof.Pitch(deep, h.rise));
+        }
         if (h.chimney)
         {
             float cx = U(h.seed, 2, 703) < 0.5f ? 0.15f : wide - 0.85f;
             r.Begin(KitPart.Wall, CityLooks.Rubble);
-            r.Box(CityLooks.Rubble, new Vector3(cx, eaves - 0.3f, deep * 0.5f - 0.35f), new Vector3(cx + 0.7f, eaves + h.rise * 0.7f + 0.5f, deep * 0.5f + 0.35f));
+            r.Box(CityLooks.Rubble, new Vector3(cx, eaves - 0.3f, deep * 0.5f - 0.35f), new Vector3(cx + 0.7f, eaves + h.rise + (h.roof == CityLooks.Thatch ? 0.75f : 0.5f), deep * 0.5f + 0.35f));
         }
         if (open) Lined(r, wide, deep, t, eaves, openings);
         mesh.Add(r, new Vector3(CottageDress.Corner(h).x, h.floor, CottageDress.Corner(h).y), Quaternion.Euler(0f, h.Turn, 0f));

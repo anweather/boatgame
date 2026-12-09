@@ -13,7 +13,10 @@ headland          345   184    1.7    362  194   2.0        349      186
 across            240   170    1.7    265  215   2.0        243      174
 above             270   100   60.0    270  210   0.0        270      150
 walk 215,240 225,232 240,220 252,212 262,205 272,199 285,190 295,176 300,162
-# Hill House: inside it, at its door and in its yard (furniture-brief.md part 4)
-inside          261.3  279.7    1.6   264.3  279.7    0.6      264.6    285.9
-in-door         264.6  285.9    1.6   257.0  281.9    1.0      262.1    289.7
-yard              261    291    1.7   260.7  282.7    1.0      261.8    291.8
+# a lived-in cottage: inside it, at its door, a strayed toy in a yard, and from the gates of three homes (things-interior --views; the figure behind each eye)
+inside         261.3  279.7  1.6   264.3  279.7  0.6    258.8  279.7
+in-door        263.5  286.1  1.6   264.1  280.7  1.0    263.1  288.6
+yard           257.1  285.7  1.6   260.0  282.6  0.4    255.1  287.3
+gate-1         263.5  289.2  1.6   263.1  281.8  1.2    264.2  291.6
+gate-2         238.4  236.0  1.6   233.6  230.5  1.2    240.3  237.7
+gate-3         223.5  217.4  1.6   218.9  211.7  1.2    224.9  219.5

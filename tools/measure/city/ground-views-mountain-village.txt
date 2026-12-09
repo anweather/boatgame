@@ -13,7 +13,10 @@ spoil             397   570    3.0    406  597   1.5        399      573
 across            300   555    1.7    360  560   4.0        305      556
 above             360   470   70.0    360  570   0.0        360      520
 walk 330,540 340,545 352,550 358,560 360,570 370,578 385,590
-# middle farmhouse: inside it, at its door and in its yard (furniture-brief.md part 4)
-inside          365.8  552.6    1.6   365.3  550.4    0.6      359.2    552.9
-in-door         359.2  552.9    1.6   364.4  557.5    1.0      355.0    551.3
-yard              355    544    1.7   362.8  554.4    1.0      355.8    544.8
+# a lived-in cottage: inside it, at its door, a strayed toy in a yard, and from the gates of three homes (things-interior --views; the figure behind each eye)
+inside         365.8  552.6  1.6   365.3  550.4  0.6    366.3  555.1
+in-door        359.9  557.1  1.6   365.3  556.6  1.0    357.4  557.2
+yard           359.2  559.8  1.6   363.4  557.5  0.4    356.9  560.6
+gate-1         356.9  557.7  1.6   364.2  556.0  1.2    354.6  558.8
+gate-2         337.3  562.0  1.6   338.6  554.5  1.2    336.7  564.4
+gate-3         353.1  576.4  1.6   360.8  576.4  1.2    350.6  576.7

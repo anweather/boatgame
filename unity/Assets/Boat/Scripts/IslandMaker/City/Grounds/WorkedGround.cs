@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// A test ground with its earthwork done (C144): another ground's heights with its pads cut and filled (GroundWorks), its cover the ground's own but on the pads (worked earth, as bare as each pad says), on the scars (raw earth, stony at the foot, rock where the cut goes deep or the ground was rock) and over the fills (loose earth); what lay or stood where the ground was worked taken away, the hillside near the village (within TendedNear to TendedFar of its pads) grazed and worked: where it is not steep its rock, scree and heather give way to grass and soil and its loose stones are cleared, the rock left only where it is too steep to work; and the retaining walls laid as dry stone in courses, battered back, coped over the fill as a dry-stone wall is (FieldWalls.Cope). Drawn at half a metre, so a wall's step and a scar's edge are sharp.
+// A test ground with its earthwork done (C144): another ground's heights with its pads cut and filled (GroundWorks), its cover the ground's own but on the pads (worked earth, as bare as each pad says), on the scars (raw earth, stony at the foot, rock where the cut goes deep or the ground was rock) and over the fills (loose earth); what lay or stood where the ground was worked taken away, the hillside near the village (within TendedNear to TendedFar of its pads) grazed and worked: where it is not steep its rock, scree and heather give way to grass and soil and its loose stones are cleared, the rock left only where it is too steep to work; the ground inside a house made its floor, a hair over its floor's height (so a cut hillside never bulges through it), bare earth worn dark along the household's trodden ways (ThingPieces.Ways); and the retaining walls laid as dry stone in courses, battered back, coped over the fill as a dry-stone wall is (FieldWalls.Cope). Drawn at half a metre, so a wall's step and a scar's edge are sharp.
 public sealed class WorkedGround : ITestGround
 {
     public const float RockBelow = 2.2f, Worked = 0.03f, CourseLow = 0.12f, CourseHigh = 0.28f, StoneShort = 0.25f, StoneLong = 0.8f, FootUnder = 0.3f, FootProud = 0.1f, StainHigh = 0.8f, StainDark = 0.45f, CopingHigh = 0.05f, ScarCell = 0.45f;
@@ -15,12 +15,17 @@ public sealed class WorkedGround : ITestGround
     readonly Func<ITestGround, IEnumerable<TestTree>> planted;
     readonly Func<ITestGround, IEnumerable<(Vector2[] line, bool stone, bool closed)>> footed;
     readonly Func<Func<float, float, float>, TestGroundScatter> laidOn;
+    readonly Func<ITestGround, IEnumerable<(Vector2[] line, float floor)>> floored;
+    readonly Func<IEnumerable<Vector2[]>> trodIndoors;
+    WornLines indoorWays;
     GroundWorks works;
     List<(Vector2[] line, bool stone, bool closed)> feet;
     WornLines contact;
 
-    public WorkedGround(string key, ITestGround ground, Func<ITestGround, IEnumerable<EarthPad>> pads, Func<float, float, float> worn = null, Func<ITestGround, Func<float, float, float>, KitMesh> built = null, Func<ITestGround, IEnumerable<TestTree>> trees = null, Func<ITestGround, IEnumerable<(Vector2[] line, bool stone, bool closed)>> footings = null, Func<Func<float, float, float>, TestGroundScatter> stoned = null)
+    public WorkedGround(string key, ITestGround ground, Func<ITestGround, IEnumerable<EarthPad>> pads, Func<float, float, float> worn = null, Func<ITestGround, Func<float, float, float>, KitMesh> built = null, Func<ITestGround, IEnumerable<TestTree>> trees = null, Func<ITestGround, IEnumerable<(Vector2[] line, bool stone, bool closed)>> footings = null, Func<Func<float, float, float>, TestGroundScatter> stoned = null, Func<ITestGround, IEnumerable<(Vector2[] line, float floor)>> floors = null, Func<IEnumerable<Vector2[]>> indoorWays = null)
     {
+        trodIndoors = indoorWays;
+        floored = floors;
         footed = footings;
         laidOn = stoned;
         Key = key;
@@ -52,7 +57,61 @@ public sealed class WorkedGround : ITestGround
     public bool Littered => ground.Littered;
     public float MeshStep => 0.5f;
 
-    public float Height(float x, float z) => Works.Height(x, z);
+    public float Height(float x, float z)
+    {
+        float h = Works.Height(x, z);
+        if (floored == null) return h;
+        var floor = FloorUnder(x, z);
+        return float.IsNaN(floor) ? h : floor + FloorProud;
+    }
+
+    public const float FloorProud = 0.012f, FloorIn = 0.1f, FloorCell = 4f, WayHalf = 0.22f, WayReach = 0.55f, WayDark = 0.55f, FloorDamp = 0.08f;
+    List<(Vector2[] line, float floor, float turning)> floors;
+    Dictionary<long, List<int>> floorCells;
+
+    static long FloorKey(int i, int j) => ((long)i << 32) ^ (uint)j;
+
+    public float FloorUnder(float x, float z)
+    {
+        if (floorCells == null) Floors();
+        if (!floorCells.TryGetValue(FloorKey(Mathf.FloorToInt(x / FloorCell), Mathf.FloorToInt(z / FloorCell)), out var near)) return float.NaN;
+        var p = new Vector2(x, z);
+        foreach (int k in near)
+        {
+            var (line, floor, turning) = floors[k];
+            float out_ = float.MinValue;
+            for (int i = 0; i < line.Length; i++)
+            {
+                var a = line[i];
+                var e = line[(i + 1) % line.Length] - a;
+                out_ = Mathf.Max(out_, -(e.x * (p.y - a.y) - e.y * (p.x - a.x)) / Mathf.Max(e.magnitude, 1e-4f) * turning);
+            }
+            if (out_ < -FloorIn) return floor;
+        }
+        return float.NaN;
+    }
+
+    void Floors()
+    {
+        floors = new List<(Vector2[] line, float floor, float turning)>();
+        var cells = new Dictionary<long, List<int>>();
+        foreach (var (line, floor) in floored(ground))
+        {
+            if (line.Length < 3) continue;
+            int k = floors.Count;
+            floors.Add((line, floor, Turning(line)));
+            var lo = line.Aggregate(Vector2.Min);
+            var hi = line.Aggregate(Vector2.Max);
+            for (int i = Mathf.FloorToInt(lo.x / FloorCell); i <= Mathf.FloorToInt(hi.x / FloorCell); i++)
+                for (int j = Mathf.FloorToInt(lo.y / FloorCell); j <= Mathf.FloorToInt(hi.y / FloorCell); j++)
+                {
+                    long key = FloorKey(i, j);
+                    if (!cells.TryGetValue(key, out var list)) cells[key] = list = new List<int>();
+                    list.Add(k);
+                }
+        }
+        floorCells = cells;
+    }
 
     bool RockAt(float x, float z) => ground.Granite || TestGrounds.LookAt(ground, x, z).rock > 0.5f;
 
@@ -186,7 +245,7 @@ public sealed class WorkedGround : ITestGround
     {
         if (feet == null && footed == null && Works.walls.Count == 0) return look;
         float past = Contact.Past(x, z);
-        if (Indoors(new Vector2(x, z))) return new TestLook(0f, 0f, 0f, 1f, 0f, 0f);
+        if (Indoors(new Vector2(x, z))) return IndoorLook(x, z);
         if (past >= HaloBand) return look;
         float clear = Clearing(x, z, past);
         float band = 1f - Mathf.Clamp01((past - 0.1f) / (ContactBand + 0.4f * TestGround.Noise(x / 1.3f, z / 1.3f, 3175)));
@@ -202,6 +261,20 @@ public sealed class WorkedGround : ITestGround
         float wet = Mathf.Min(room, DripWet * drip * drip * (0.7f + 0.3f * TestGround.Noise(x / 0.4f, z / 0.4f, 3179)));
         if (past < Underfoot) earth = Mathf.Max(earth, room - wet + earth);
         return Bared(new TestLook(look.bed, look.mud + mud + wet, look.shingle, earth, lush, seeding, look.rock, look.snow, look.sand), clear);
+    }
+
+    TestLook IndoorLook(float x, float z)
+    {
+        float wear = 0f;
+        if (trodIndoors != null)
+        {
+            indoorWays ??= new WornLines(trodIndoors().Select(l => (l, WayHalf)));
+            float past = indoorWays.Past(x, z);
+            wear = 1f - Mathf.Clamp01((past - 0.15f * TestGround.Noise(x / 0.7f, z / 0.7f, 3211)) / WayReach);
+            wear *= wear * (3f - 2f * wear);
+        }
+        float mud = Mathf.Clamp01(FloorDamp + WayDark * wear * (0.8f + 0.25f * TestGround.Noise(x / 0.35f, z / 0.35f, 3213)));
+        return new TestLook(0f, mud, 0f, 1f - mud, 0f, 0f);
     }
 
     static TestLook Turfed(TestLook under, float earth) => new(0f, 0f, 0.05f, Mathf.Clamp01(earth), under.lush * 0.85f, under.seeding);
@@ -248,7 +321,7 @@ public sealed class WorkedGround : ITestGround
 
     public const float WallIn = 0.2f;
 
-    public const float ClearReach = 1.4f, ClearRagged = 0.6f, FootClear = 0.45f;
+    public const float ClearFull = 0.35f, ClearReach = 1.9f, ClearRagged = 0.5f, FootClear = 0.6f;
 
     List<(Vector2 lo, Vector2 hi, Vector2[] line, float turning)> rooms;
 
@@ -289,7 +362,7 @@ public sealed class WorkedGround : ITestGround
         float d = Depth(new Vector2(x, z));
         if (d <= 0f) return 1f;
         float reach = ClearReach + ClearRagged * TestGround.Noise(x / 1.6f, z / 1.6f, 3191);
-        float house = d >= reach ? 0f : 1f - Mathf.SmoothStep(0f, 1f, d / Mathf.Max(0.3f, reach));
+        float house = d >= reach ? 0f : 1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((d - ClearFull) / Mathf.Max(0.3f, reach - ClearFull)));
         float foot = 1f - Mathf.Clamp01(past / (FootClear * (0.6f + 0.6f * (0.5f + 0.5f * TestGround.Noise(x / 0.8f, z / 0.8f, 3193)))));
         return Mathf.Max(house, foot);
     }
