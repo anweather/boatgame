@@ -1,4 +1,4 @@
-// The test ground's river water (C143's overnight round 5): a still river, not a mirror: its surface rippled by a fixed hash of the place at three scales (stretched along the flow), each faded where a pixel spans it; the sky's light it reflects by the angle it is seen at, and low down the dark of the banks and the hill beyond (_Banks, a band above the horizon that wanders with the place); under it the river's body, turbid brown-green, the bed showing through where it is shallow and dark where it is deep (the depth under the water from the ground's own picture, _TestGroundDepth, set by TestGroundDrawn); the bank's shadow on it; the sun's glint broken by the ripples; the haze.
+// The test ground's river water (C143's overnight round 5): a still river, not a mirror: its surface rippled by a fixed hash of the place at three scales (stretched along the flow), each faded where a pixel spans it; the sky it reflects (its colour low and high from the hour, _TestGroundSkyLow and _TestGroundSkyHigh, set by TestGroundSky) by the angle it is seen at, and low down the dark of the banks and the hill beyond (_Banks, a band above the horizon that wanders with the place); under it the river's body, turbid brown-green, the bed showing through where it is shallow and dark where it is deep (the depth under the water from the ground's own picture, _TestGroundDepth, set by TestGroundDrawn); the bank's shadow on it; the sun's glint broken by the ripples; the haze.
 Shader "Boat/Test ground water"
 {
     Properties
@@ -36,6 +36,8 @@ Shader "Boat/Test ground water"
             TEXTURE2D(_TestGroundDepth);
             SAMPLER(sampler_TestGroundDepth);
             float4 _TestGroundDepthArea;
+            half4 _TestGroundSkyLow;
+            half4 _TestGroundSkyHigh;
 
             struct Attributes { float4 positionOS : POSITION; };
             struct Varyings { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; float fog : TEXCOORD1; };
@@ -99,7 +101,7 @@ Shader "Boat/Test ground water"
                 body *= lit;
 
                 float3 r = reflect(-view, n);
-                half3 sky = SampleSH(normalize(float3(r.x, max(r.y, 0.02), r.z))) * 1.15;
+                half3 sky = lerp(_TestGroundSkyLow.rgb, _TestGroundSkyHigh.rgb, sqrt(saturate(r.y))) * 0.85;
                 float skyline = 0.03 + 0.07 * WNoise(p.xz / 40.0 + 3.3) + 0.04 * WNoise(p.xz / 9.0 + 7.1);
                 half3 land = _Banks.rgb * (0.7 + 0.15 * sun.color);
                 half3 bank = lerp(land, sky, smoothstep(skyline - 0.03, skyline + 0.03, r.y)) * lerp(0.6, 1.0, shade);
