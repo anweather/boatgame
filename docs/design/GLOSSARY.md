@@ -461,6 +461,19 @@ and the sailing word follows once in brackets.
   holds two **summits** with a **col** between them, the dip where the ridge joining them is lowest, the ground falling
   from it both ways (to the hill and past the north edge).
 
+**Village plan** (a test ground's), its **pads**, a pad's **scar** and **retaining wall**
+: A village laid on a test ground as plain data (C145, `City/Villages/`): its lanes as centre lines with widths, its
+  plots with their bounds, its buildings, yards, works and clutter. Every building and level work stands on a **pad**:
+  its footprint and the level its earth is brought to, chosen from the ground under it (balanced, cut in or raised),
+  its floor a sill over that. Where the pad cuts into the hill the bank left uphill is its **scar**; where it is filled
+  above the ground below, a **batter** (a sloped bank, under 0.6 m) or a **retaining wall** holds it. Earthwork (C144)
+  cuts and fills the ground to the pads.
+**Toft**, **ride**, **sawpit**, **charcoal clamp** and **stump field** (a forest village's)
+: The forest hamlet's words (C145, `ForestVillage`). A **toft** is a cottage's own plot with its yard and garden behind
+  it. A **ride** is a track cut through a wood to drag felled timber out on a sledge, zig-zagging up a slope. A
+  **sawpit** is a trench under a log where one sawyer stands below and one above to saw it into planks. A **charcoal
+  clamp** is a dome of stacked wood covered in turf and earth, burnt slowly for days into charcoal, leaving a black
+  hearth on the ground where it stood. A **stump field** is ground just cleared of its trees, their stumps still in it.
 **Biome test ground**, and the mountain's: **cirque**, **tarn**, **arete**, **horn**, **talus**, **moraine**, **riegel**, **treeline**, **krummholz**
 : A test ground made for one biome, its quarter's site chosen on it (C143, the user, 2026-12-08: "Grounds overnight";
   `City/Grounds/`). The mountain's (`MountainGround`, 640 m square) is an alpine valley as ice left it: a **cirque**, the
@@ -471,6 +484,16 @@ and the sailing word follows once in brackets.
   terminal across it where the ice ended. A **riegel** is the rock step across a valley below a cirque, its knobs
   smoothed by the ice up-valley and plucked steep down-valley. The **treeline** is the height above which no tree
   stands; at it the trees grow as **krummholz**, low and pressed by the wind.
+**Pad** (a village plan's), and the mountain hamlet's **bank barn**, **hay terrace**, **leat**, **mule track**, **spoil heap** and **splitting floor**
+: A **pad** is a building's, a terrace's or a quarry floor's level ground in a village plan (C145): its footprint and its
+  wanted floor height, chosen from the ground under it; earthwork (C144) cuts the hill to it behind (the scar) and fills
+  under it in front, held by a retaining wall. The mountain hamlet (`City/Villages/MountainVillage`) on the mountain
+  ground's meadow bench: a **bank barn** is dug into the slope so its byre is entered from the downhill side and its hay
+  loft from the uphill one; a **hay terrace** a narrow strip of mown slope levelled behind a dry-stone wall, stacked one
+  over the next; a **leat** the channel that takes water off the stream at a weir and leads it along the slope to the
+  mill's wheel; a **mule track** a narrow path for laden animals that zig-zags up a slope in legs and hairpins; a **spoil
+  heap** the waste rock a quarry tips down the slope below it; a **splitting floor** the yard where slate is split into
+  roofing slates.
 **Fjord ground**, **trough**, **hanging valley**, **notch**, **couloir**, **scree cone**, **fan** and **delta plain** (a biome test ground's)
 : The fjord's test ground (C143's biome grounds, `FjordGround`): 800 m square, no seed. The **trough** is the U a glacier
   carved, drowned by the sea: walls rising 330 to 450 m from the water, steepest high up, rounding onto the shoulders.
@@ -479,6 +502,20 @@ and the sailing word follows once in brackets.
   cone** of fallen blocks lies at the angle of repose, largest at its toe. A **fan** is the gentler cone a stream builds
   where it leaves the wall (the fall's). The **delta plain** is the flat the river laid at the trough's head, a metre or
   two over the water, ending in a low bank onto tidal flats; the quarter's site is on it.
+**Village plan**, its **pads**, **scar**, **retaining wall**, **worn paths** and **clutter points**
+: A test ground's village laid as plain data before Unity draws it (C145, the user, 2026-12-09: "shape the earth and
+  create a village"): its lanes as centre lines with widths, plots with the bound on each side (a dry-stone wall, a
+  retaining wall, a wattle or paling fence, a hedge or none), buildings, yards, works and clutter. A **pad** is a building's
+  (or a terrace's) footprint with the floor height wanted on it, chosen from the ground under it: on the flat its highest
+  point and a footing, on a slope the middle of its ground, so the cut and the fill balance. Where a pad stands on a slope
+  the earthwork (C144) cuts it level into the hill, leaving a raw **scar** face uphill, and holds the fill downhill with a
+  **retaining wall**; terraces stack, a garden's above a house's. A **worn path** is the trodden line from a door to the
+  nearest way or yard. A **clutter point** is where a thing is left out (a woodpile, creels, a net heap, a boat drawn up),
+  each home's own few by a fixed hash of its place. The fjord's (`FjordVillage`): **boat sheds** with their doors to the
+  river, a **slipway** into its channel, a **fish store**, **net racks** and **fish racks** (open frames of poles the nets
+  and split fish dry on), **cottages** with **lean-tos** (a store under a one-sided roof against a wall) and **privies**,
+  walled **hay meadows** with **hay racks** (fences the cut hay is hung on to dry), and better houses on terraces up a
+  **zig-zag path** (legs across the slope joined by hairpin turns).
 **Sheet joints**, **water streaks**, the **water's mark** and a **wind-cut mat** (a biome test ground's)
 : How a bare rock face is drawn on a test ground (C143's overnight rounds, `TestGroundSurface.hlsl`, `TestGrounds.FaceShade`).
   Granite (the fjord's and the mountain's walls, `ITestGround.Granite`) splits in **sheet joints**, cracks curving along
@@ -834,6 +871,16 @@ and the sailing word follows once in brackets.
 
 **Field patch**, **plot** and **hedgerow**
 : Farmland on an island (D30): a ragged patch of plots, each its own crop, a hedgerow along every edge.
+
+**Field village** (the field ground's village plan), its **pads**, **frontages**, **clearings**, **wade** and **croft**
+: The farming village on the field ground (C145, `FieldVillage`), a plan of fixed data the PC draws: lanes as centre lines
+  with widths, plots with each side's bound (picket, hedge, dry wall, hurdle, rails, wall), buildings, yards, works,
+  trees and clutter points. A **pad** is a building's or yard's footprint with the floor wanted on it, chosen from its
+  ground (a little under the middle of its lowest and highest), and how deep it cuts (a **scar** uphill past 0.45 m) and
+  fills (a **retaining wall** past 0.45 m) for the earthwork (C144) to make. A **frontage** is a stretch of the sunken
+  lane whose bank and hedge are cut back so the plots open on it behind their picket fence; a **clearing** is ground
+  (every plot) where the ground's own hedges and field trees go. A **wade** is the sloped way into the green's pond where
+  beasts drink. A **croft** is a farm's small paddock by the lane, apart from its farmstead.
 
 **The five** (a city's): **path**, **edge**, **district**, **node**, **landmark**
 : How a player reads, remembers and finds the way round a city or town (the user, 2026-12-05, C120; after Kevin Lynch,
@@ -1226,6 +1273,28 @@ and the sailing word follows once in brackets.
   band** is the ground within about a metre of its foot (lusher grass, damp earth, plants tucked at the foot, fallen
   stones), read from the plan's footings, not from the screen (C145, the user: "built into the ground, not plopped").
   A **spoil heap** is the earth and stone a fresh cut threw out, heaped at its end.
+
+**Hedge bank**
+: A garden or field bound of earth faced with stone and grown over with turf and scrub, as on a windy coast
+  (`CoastalBound.HedgeBank`). Not a cut hedge, nor a dry-stone wall.
+
+**Ope**
+: A narrow passage between two cottages from a lane down to the water (the coastal hamlet's Pilchard and Withy Opes,
+  C145), ending at a **dipping place**: stone steps down to a stream where water is drawn.
+
+**Fish cellar**, **net loft** and **barking house**
+: A fishing hamlet's works by its landing (C145). A fish cellar is a stone store round a court where the catch is
+  salted and pressed in barrels, often with a loft above. A net loft is where nets are mended and kept. A barking house
+  holds the copper where nets are boiled in bark to tan them.
+
+**Capstan**, **slipway** and **the hard**
+: How a hamlet's boats come out of the sea (C145). The slipway is a paved ramp from the shingle's crest into the water.
+  The capstan at its head is a winch turned by hand with bars, to haul a boat up. The hard is the firm way down to them
+  from the lane.
+
+**Drying green** and **door path**
+: A drying green is a walled patch of grass among cottages where nets and washing are spread (C145). A door path is
+  the worn track from a dwelling's step to its way, wherever the step stands more than a metre off it.
 
 **Hill path**
 : The worn earth path from the home village up the island's hill to the **shrine** at its top (B81): it

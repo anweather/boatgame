@@ -123,6 +123,17 @@ public static class VillageGround
         VillageDrawing drawn = null;
         WornLines worn = null;
         VillageDrawing Drawn() => drawn ??= plan();
-        return new WorkedGround(key, ground, g => Drawn().pads, (x, z) => (worn ??= new WornLines(Drawn().ways)).Worn(x, z), (g, h) => QuarterPieces.Village(Drawn(), h));
+        return new WorkedGround(key, ground, g => Drawn().pads, (x, z) => (worn ??= new WornLines(Drawn().ways)).Worn(x, z), (g, h) => QuarterPieces.Village(Drawn(), h), null, g => Footings(Drawn()));
+    }
+
+    public static IEnumerable<(Vector2[] line, bool stone, bool closed)> Footings(VillageDrawing v)
+    {
+        foreach (var h in v.houses)
+        {
+            var a = h.Across * (h.wide * 0.5f);
+            var f = h.front * (h.deep * 0.5f);
+            yield return (new[] { h.at - a - f, h.at + a - f, h.at + a + f, h.at - a + f }, h.wall != CityLooks.WornPlank && h.wall != CityLooks.Log, true);
+        }
+        foreach (var (line, kind) in v.bounds) yield return (line, kind == VillageBound.DryStone, false);
     }
 }

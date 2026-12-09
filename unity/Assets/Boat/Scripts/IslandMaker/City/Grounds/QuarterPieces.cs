@@ -83,7 +83,7 @@ public static class QuarterPieces
             r.Add(SolidShape.Box, CityLooks.Rubble, new Vector3((x + to) * 0.5f, y + high + 0.08f, 0f), new Vector3((to - x) * 0.85f, 0.18f, 0.32f), Quaternion.Euler(0f, 0f, 8f * TestGround.Hash(k, seed, 773)));
             x = to;
         }
-        Put(mesh, r, a, baseY, FishingQuarter.Bearing(new Vector2(dir.y, -dir.x)));
+        Put(mesh, r, a, baseY, FishingQuarter.Bearing(new Vector2(-dir.y, dir.x)));
     }
 
     static void Paling(KitMesh mesh, Vector2[] line, Func<float, float, float> height, int seed)
@@ -106,7 +106,7 @@ public static class QuarterPieces
         }
         float yEnd = height(b.x, b.y) - baseY;
         foreach (float ry in new[] { 0.3f, 0.75f }) KitParts.Beam(r, CityLooks.WornPlank, new Vector3(0f, ry, 0f), new Vector3(length, yEnd + ry, 0f), 0.06f, false);
-        Put(mesh, r, a, baseY, FishingQuarter.Bearing(new Vector2(dir.y, -dir.x)));
+        Put(mesh, r, a, baseY, FishingQuarter.Bearing(new Vector2(-dir.y, dir.x)));
     }
 
     public static IEnumerable<TestTree> Trees(QuarterPlan plan, Func<float, float, float> height)
@@ -147,7 +147,8 @@ public static class QuarterPieces
             for (float x = 0f; x <= wide + 0.01f; x += wide / Mathf.Max(1, Mathf.Round(wide / 1.6f)))
                 KitParts.Post(r, CityLooks.Pole, new Vector3(Mathf.Clamp(x, 0.08f, wide - 0.08f), 0f, -0.05f), eaves, 0.14f);
         Seat(r, wide, deep, t, doorAt, boards, seed);
-        KitParts.Pitch(r, roof, new Vector3(wide * 0.5f, eaves - 0.05f, deep * 0.5f), wide + 0.7f, deep + 0.7f, rise, false);
+        if (roof == CityLooks.Thatch) KitParts.Pitch(r, roof, new Vector3(wide * 0.5f, eaves - 0.05f, deep * 0.5f), wide + 0.7f, deep + 0.7f, rise, false);
+        else KitParts.ShingleRoof(r, roof, wall, new Vector3(-0.35f, eaves - 0.05f, -0.35f), wide + 0.7f, deep + 0.7f, rise, false);
         if (chimney)
         {
             float cx = U(seed, 2, 703) < 0.5f ? 0.15f : wide - 0.85f;
@@ -213,7 +214,7 @@ public static class QuarterPieces
         float length = Vector2.Distance(a, b);
         if (length < 0.3f) return;
         var dir = (b - a) / length;
-        float turn = FishingQuarter.Bearing(new Vector2(dir.y, -dir.x));
+        float turn = FishingQuarter.Bearing(new Vector2(-dir.y, dir.x));
         float baseY = height(a.x, a.y);
         var r = Recipe("fence", seed);
         float every = wattle ? 0.6f : 1.3f + 0.3f * U(seed, 0, 711);
@@ -324,7 +325,7 @@ public static class QuarterPieces
             }
             r.Add(SolidShape.Box, CityLooks.Net, new Vector3((x0 + x1) * 0.5f, y - 0.05f, -0.06f), new Vector3(x1 - x0, 0.12f, 0.1f), Quaternion.identity);
         }
-        Put(mesh, r, from, y0, FishingQuarter.Bearing(new Vector2(dir.y, -dir.x)));
+        Put(mesh, r, from, y0, FishingQuarter.Bearing(new Vector2(-dir.y, dir.x)));
     }
 
     static void Thing(KitMesh mesh, QuarterThing kind, Vector2 at, float turn, Func<float, float, float> height, int seed)
