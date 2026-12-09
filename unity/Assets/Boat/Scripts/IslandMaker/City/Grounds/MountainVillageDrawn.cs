@@ -22,8 +22,9 @@ public static class MountainVillageDrawn
             var front = endOn ? r.Along * Mathf.Sign(Vector2.Dot(down, r.Along) + 1e-4f) : r.Across * Mathf.Sign(Vector2.Dot(down, r.Across) + 1e-4f);
             if (b.enteredFromUphill) front = -front;
             float wide = endOn ? r.depth : r.length, deep = endOn ? r.length : r.depth;
+            var walling = b.walling == MountainWalling.RubbleAndLog ? VillageWalling.RubbleAndLog : (VillageWalling?)null;
             string wall = b.walling == MountainWalling.Log || b.use is MountainUse.Woodshed or MountainUse.SplittingShed or MountainUse.FieldBarn ? CityLooks.Log : CityLooks.Rubble;
-            v.houses.Add(new VillageHouse(r.centre, front, wide, deep, pad.Floor, b.eaves, b.Rise, wall, RoofOf(b.covering), b.roof == MountainRoof.LeanTo, Lived(b.use), 9007 + n * 41));
+            v.houses.Add(new VillageHouse(r.centre, front, wide, deep, pad.Floor, b.eaves, b.Rise, wall, RoofOf(b.covering), b.roof == MountainRoof.LeanTo, Lived(b.use), 9007 + n * 41, walling));
         }
         foreach (var plot in MountainVillage.Plots)
             for (int i = 0; i < plot.boundary.Length && i < plot.edges.Length; i++)
@@ -33,7 +34,8 @@ public static class MountainVillageDrawn
                 var line = new[] { plot.boundary[i], plot.boundary[(i + 1) % plot.boundary.Length] };
                 v.bounds.Add((line, kind switch
                 {
-                    MountainEdge.DryStoneWall or MountainEdge.Hedge => VillageBound.DryStone,
+                    MountainEdge.DryStoneWall => VillageBound.DryStone,
+                    MountainEdge.Hedge => VillageBound.HedgeBank,
                     MountainEdge.PostAndRail => VillageBound.Rails,
                     _ => VillageBound.Wattle,
                 }));

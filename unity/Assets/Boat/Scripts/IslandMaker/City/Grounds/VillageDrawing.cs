@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // A village plan as the test grounds draw it (C145, the cloud's five village plans): what any plan gives (its pads levelled by the earthwork, its houses, its bounds, its worn ways, its boats, racks and things) in one shape, each plan's own adapter filling it; then the ground worked under it (WorkedGround: its pads cut and filled, its ways trodden) and its pieces built in the building kit's plain parts (QuarterPieces).
-public enum VillageBound { Rails, Wattle, Paling, DryStone }
+public enum VillageBound { Rails, Wattle, Paling, DryStone, HedgeBank }
 
 public readonly struct VillageHouse
 {
@@ -12,9 +12,11 @@ public readonly struct VillageHouse
     public readonly string wall, roof;
     public readonly bool lean, chimney;
     public readonly int seed;
+    public readonly VillageWalling walling;
 
-    public VillageHouse(Vector2 at, Vector2 front, float wide, float deep, float floor, float eaves, float rise, string wall, string roof, bool lean, bool chimney, int seed)
+    public VillageHouse(Vector2 at, Vector2 front, float wide, float deep, float floor, float eaves, float rise, string wall, string roof, bool lean, bool chimney, int seed, VillageWalling? walling = null)
     {
+        this.walling = walling ?? (wall == CityLooks.WornPlank ? VillageWalling.Plank : wall == CityLooks.Log ? VillageWalling.Log : VillageWalling.Rubble);
         this.at = at;
         this.front = front.normalized;
         this.wide = wide;
@@ -123,7 +125,14 @@ public static class VillageGround
         VillageDrawing drawn = null;
         WornLines worn = null;
         VillageDrawing Drawn() => drawn ??= plan();
-        return new WorkedGround(key, ground, g => Drawn().pads, (x, z) => (worn ??= new WornLines(Drawn().ways)).Worn(x, z), (g, h) => QuarterPieces.Village(Drawn(), h), null, g => Footings(Drawn()));
+        return new WorkedGround(key, ground, g => Drawn().pads, (x, z) => (worn ??= new WornLines(Drawn().ways)).Worn(x, z), (g, h) => QuarterPieces.Village(Drawn(), h), null, g => Footings(Drawn()), h => Laid(Drawn(), h));
+    }
+
+    static TestGroundScatter Laid(VillageDrawing v, Func<float, float, float> height)
+    {
+        var s = FieldWalls.Scatter(v.bounds, height);
+        CottageDress.Scatter(s, v.houses);
+        return s;
     }
 
     public static IEnumerable<(Vector2[] line, bool stone, bool closed)> Footings(VillageDrawing v)
@@ -132,8 +141,8 @@ public static class VillageGround
         {
             var a = h.Across * (h.wide * 0.5f);
             var f = h.front * (h.deep * 0.5f);
-            yield return (new[] { h.at - a - f, h.at + a - f, h.at + a + f, h.at - a + f }, h.wall != CityLooks.WornPlank && h.wall != CityLooks.Log, true);
+            yield return (new[] { h.at - a - f, h.at + a - f, h.at + a + f, h.at - a + f }, !CottageDress.Boards(h.walling), true);
         }
-        foreach (var (line, kind) in v.bounds) yield return (line, kind == VillageBound.DryStone, false);
+        foreach (var (line, kind) in v.bounds) yield return (line, FieldWalls.Laid(kind), false);
     }
 }
