@@ -98,6 +98,8 @@ public static class TestGrounds
         [FjordTestGround.Key] = new FjordTestGround(),
         [ValleyEarthwork.Key] = ValleyEarthwork.Make(),
         [FishingQuarter.Key] = FishingQuarter.Make(),
+        [FjordVillageDrawn.Key] = FjordVillageDrawn.Make(),
+        [CoastalVillageDrawn.Key] = CoastalVillageDrawn.Make(),
     };
 
     public static ITestGround Current { get; private set; } = all[Valley];
