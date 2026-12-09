@@ -22,7 +22,7 @@ public static class FjordVillageDrawn
             var front = endOn ? pad.Along * Mathf.Sign(Vector2.Dot(toDoor, pad.Along)) : pad.Across * Mathf.Sign(Vector2.Dot(toDoor, pad.Across));
             float wide = endOn ? pad.size.y : pad.size.x, deep = endOn ? pad.size.x : pad.size.y;
             float rise = Mathf.Min(wide, deep) * 0.5f * Mathf.Tan(b.pitch * Mathf.Deg2Rad);
-            v.houses.Add(new VillageHouse(pad.centre, front, wide, deep, pad.floor, b.eaves * Mathf.Max(1, b.floors), rise, WallOf(b.use), RoofOf(b.roof), b.roof == FjordRoof.Lean, Lived(b.use), 7001 + n * 31));
+            v.houses.Add(new VillageHouse(pad.centre, front, wide, deep, pad.floor, b.eaves, rise, WallOf(b.use), RoofOf(b.roof), b.roof == FjordRoof.Lean, Lived(b.use), 7001 + n * 31));
         }
         foreach (var plot in plan.plots)
             for (int i = 0; i < plot.edge.Length && i < plot.bounds.Length; i++)

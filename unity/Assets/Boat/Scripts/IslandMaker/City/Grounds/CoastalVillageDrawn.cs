@@ -18,7 +18,7 @@ public static class CoastalVillageDrawn
             float span = b.roof == CoastalRoofForm.LeanTo ? b.depth : b.depth * 0.5f;
             float rise = span * Mathf.Tan(b.pitch * Mathf.Deg2Rad);
             string wall = b.cover == CoastalRoofCover.Boards || b.use is CoastalUse.Pigsty or CoastalUse.Privy ? CityLooks.WornPlank : CityLooks.Rubble;
-            v.houses.Add(new VillageHouse(b.at, b.front, b.width, b.depth, b.Floor, b.eaves * Mathf.Max(1, b.storeys), rise, wall, RoofOf(b.cover), b.roof == CoastalRoofForm.LeanTo, Lived(b.use), 8003 + n * 37));
+            v.houses.Add(new VillageHouse(b.at, b.front, b.width, b.depth, b.Floor, b.eaves, rise, wall, RoofOf(b.cover), b.roof == CoastalRoofForm.LeanTo, Lived(b.use), 8003 + n * 37));
         }
         foreach (var plot in plan.plots)
             for (int i = 0; i < plot.corners.Length && i < plot.bounds.Length; i++)

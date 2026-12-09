@@ -1,0 +1,13 @@
+# The field village (C145, FieldVillage drawn by FieldVillageDrawn): the fork cottages and the smithy about (255, 185),
+# the row cottages (290, 190), the lane farm (171, 221), the hill farm (175, 284), the mill row (266, 90).
+#
+# name          eye-x eye-z eye-up   at-x at-z at-up   figure-x figure-z
+fork              240   200    1.7    255  188   1.5        243      198
+smithy            262   185    1.7    273  174   1.5        264      183
+row               275   205    1.7    290  190   1.5        278      203
+lane-farm         185   230    1.7    171  221   1.5        182      228
+hill-farm         190   275    1.7    175  284   1.5        187      276
+mill-row          272   110    1.7    266   90   1.5        271      106
+house-foot        250   195    1.6    253  188   0.4        248      196
+above             260    90   80.0    260  200   0.0        260      150
+walk 160,230 180,225 200,215 225,205 245,197 262,190 280,195 292,180
