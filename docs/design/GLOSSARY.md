@@ -660,6 +660,19 @@ and the sailing word follows once in brackets.
 **Cloud cap**
 : The cloud that lies over the forest island's peak and streams off downwind (B148, `ForestCap`, drawn by `ForestBeacon`): damp air carried over its ridge rises and heaps there while other clouds drift by, so it marks the island when the island itself is lost in haze or under the horizon. None in dry air, none under a storm's own cloud; when it is thick, rain hangs on the island's weather side under it.
 
+**Coastal ground** (a biome test ground), **wave-cut platform**, **tide pool**, **geo**, **sea stack**, **strandline**, **foredune**, **dune slack**, **marram**
+: The island coast's test ground (C143's biome grounds, `CoastalGround`): a cove 400 m square between two rocky
+  headlands, made by hand and a fixed hash, never a seed. A headland's **sea cliffs** stand where the sea reaches their
+  foot; where sand or land lies there they are old cliffs, grassed and scree-covered. At their foot the sea has cut a
+  **wave-cut platform**: a shelf of bare rock about the water level, wet and weedy low down, cut by surge channels along
+  its joints, holding **tide pools** (water held in hollows of the rock above the sea's level). A **geo** is a narrow
+  inlet the sea has cut into a cliff along a joint; a **sea stack** a pillar of the headland left standing on the
+  platform. The beach's **berm** is the top of the swash, its **strandline** the broken line of wrack and driftwood the
+  last high water left there; behind it the **foredune**, the first ridge of blown sand, held by **marram** (a tall,
+  stiff grass that grows up through the sand), then older dunes under **dune grass** (the sand fixed, a thin sward),
+  with a damp **dune slack** between them where rushes grow. A stretch of **shingle** (rounded pebbles) lies at the
+  stream's mouth and against the east headland. Its quarter's site is the flat behind the dunes, by the stream.
+
 **Colony**
 : The birds of one kind that spend the night on one island. They leave after
   dawn, fish by day and are home by dusk (D14).
