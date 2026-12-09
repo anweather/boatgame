@@ -44,6 +44,7 @@ public static class Program
         if (what == "ground-mountain") return MountainGroundTool.Run(args);
         if (what == "ground-coastal") return CoastalGroundTool.Run(args);
         if (what == "ground-fjord") return FjordGroundTool.Run(args);
+        if (what == "village-coastal") return CoastalVillageTool.Run(args);
         if (what == "citytable")
         {
             var chosen = args.Length > 1 ? args.Skip(1).ToArray() : new[] { "1:1", "1:2", "1:3", "1:4", "1:5", "6:chalk", "9:grid", "13:bone", "5:stilt", "4:caps" };

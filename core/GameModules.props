@@ -201,6 +201,8 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/TestGroundBlades.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/TestGroundLight.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/TestGroundScatter.cs"               Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Villages/CoastalVillage.cs"         Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Villages/CoastalVillageData.cs"     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityBare.cs"                             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityClear.cs"                            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityExtent.cs"                           Module="islandmaker" />

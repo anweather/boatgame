@@ -1215,6 +1215,35 @@ and the sailing word follows once in brackets.
 : How a great site shapes its island's ground (D29): a city's terraces in a bowl of hills and its dredged harbour, a
   castle's crag, a tower's knoll, a temple's platform, a city street's **embankment** (C41).
 
+**Pad** (a building's), **scar** and **retaining wall**
+: The level ground a building or a terraced garden stands on (C144, C145; the village plans' `CoastalPad`): its
+  footprint with a metre round it and the floor height wanted, chosen from the ground. Where the ground stands above the
+  pad, levelling cuts into it and leaves a **scar**, a raw face on the uphill side. Where the pad stands above the ground,
+  the fill is held by a **retaining wall**, or for a low fill by a grassed **bank**. Terraces stack: scar on one side,
+  wall on the other, the next pad above. A village plan records its pads and what each asks; the earthwork makes them.
+
+**Hedge bank**
+: A garden or field bound of earth faced with stone and grown over with turf and scrub, as on a windy coast
+  (`CoastalBound.HedgeBank`). Not a cut hedge, nor a dry-stone wall.
+
+**Ope**
+: A narrow passage between two cottages from a lane down to the water (the coastal hamlet's Pilchard and Withy Opes,
+  C145), ending at a **dipping place**: stone steps down to a stream where water is drawn.
+
+**Fish cellar**, **net loft** and **barking house**
+: A fishing hamlet's works by its landing (C145). A fish cellar is a stone store round a court where the catch is
+  salted and pressed in barrels, often with a loft above. A net loft is where nets are mended and kept. A barking house
+  holds the copper where nets are boiled in bark to tan them.
+
+**Capstan**, **slipway** and **the hard**
+: How a hamlet's boats come out of the sea (C145). The slipway is a paved ramp from the shingle's crest into the water.
+  The capstan at its head is a winch turned by hand with bars, to haul a boat up. The hard is the firm way down to them
+  from the lane.
+
+**Drying green** and **door path**
+: A drying green is a walled patch of grass among cottages where nets and washing are spread (C145). A door path is
+  the worn track from a dwelling's step to its way, wherever the step stands more than a metre off it.
+
 **Hill path**
 : The worn earth path from the home village up the island's hill to the **shrine** at its top (B81): it
   winds, across the slope in long legs with hairpin bends, never straight up, with rocks beside it.
