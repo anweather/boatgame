@@ -449,6 +449,12 @@ and the sailing word follows once in brackets.
   down to the quay (C88, `CityStair`, `CityPlan.stairs`; the bone city's vertebra stair): the plan says where its top and
   foot are; play does not lay it yet.
 
+**Test ground** (a city's)
+: Ground shaped by hand, not from a seed, where a quarter is made right before a whole city (C143, the user,
+  2026-12-08: "cities from the ground up"; `TestGround`): 400 m square, a gently rolling flat stretch, a hillside rising
+  from it cut by gullies the rain carved (branching, wandering, fanning out at its foot) and a river bend along the hill's foot, stones and tussocks lying where the ground puts them, uneven by a fixed hash and never a seed, in its own scene (`CityTestGround`) with its sky held at noon or at golden hour
+  (`TestGroundLight`: the sun low behind what the eye looks at, the shadows long toward it).
+
 **The sea's reach**, **embankment**, **boardwalk** and **mooring**
 : How high the sea runs up a great city's shore (C41, `CityShore`): the game has no tide, so it is the surf's highest
   run-up, 1.2 m (0.4 of a 4 m sea), less only inside a reef away from the channel the city dredged through it. No street,

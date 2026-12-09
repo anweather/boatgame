@@ -19,6 +19,8 @@ public static class SailingTestBuilder
         Lay(city.Path, city.Parts());
         var bench = ModuleScenes.Named("CityWorkbench");
         Lay(bench.Path, bench.Parts());
+        var ground = ModuleScenes.Named(ModuleScenes.TestGroundScene);
+        Lay(ground.Path, ground.Parts());
         EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true), new EditorBuildSettingsScene(city.Path, true) };
         AssetDatabase.SaveAssets();
         EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);

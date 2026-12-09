@@ -291,6 +291,52 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   net; not in the build. `tools/measure/city/kit.mjs` draws a kind there in the Editor without Play mode and renders the
   camera: a building type's four variations and five pictures 2.3 s, the whole run with the scene's opening 7 s (46 s in
   the city's scene in Play mode before). The city's scene stays for laying a kind in the streets.
+- **The test ground** (C143, the user 2026-12-08: one quarter made right first on made ground, no seed;
+  `docs/design/studies/city-from-ground/README.md`): `Scenes/Modules/CityTestGround.unity` (`Editor/TestGroundPart`, not
+  in the build). The ground is the core's `IslandMaker/City/TestGround` (plain numbers chosen by hand, `TestGroundTests`):
+  400 m square, x east and z north from its south-west corner. Organic (the user, 2026-12-08, after the first sheet: "no
+  pool-table flat and no smooth dome"), every unevenness a fixed hash of the place (`TestGround.Noise`, `Hash`, constant
+  salts), never a seed: a flat stretch about 2.5 m in the south rolling gently on every scale (`Rolls`: 70, 29, 12 and
+  4.5 m waves, 0.32 to 0.03 m, more on the hill), a hillside rising from a foot line about z 210 to 245 by 30 to 44 m over
+  110 to 150 m past a small break of slope at its foot (`Toe`: a 1.6 m rise, then a bench, then the slope), its broad
+  hollows (`Hollows`, warped noise) then rained on (C143's overnight round 1: `Gullied`, 70,000 droplets started by a fixed
+  hash, each eroding where it runs fast and laying down where it slows, on a 1 m grid from z 150, cut at most 3 m
+  (`MostCut`), smoothed): gullies that start part-way down, wander, join and fan out at the foot, unevenly apart
+  (`RainCarvesGulliesThatBranchDeepenDownhillAndStandUnevenlyApart`), with two knolls on it and a low one on the flat
+  (`Knolls`), its gully walls up to about 1.07 (97% of it under 0.8); a river bend whose width wanders 14 to 23 m (`HalfAt`, edges ragged by `Ragged`), its
+  water held at 1 m, deepest toward the outside of its bend (`Thalweg`), its outside bank cut steep (`CutBank`) and a
+  shingle bar 8 m wide on its inside (`BarWide`, `BarOver`), bulging 60 m south into the flat; a usable strip 26 m wide
+  (slope under 0.08) between its north bank and the hill at x 230 (where the fishing quarter is to go: river, road,
+  homes). Two worn lines (`Worn`). `TestGround.Look` gives each point's blend: river bed, mud along the water, shingle on
+  the bar, earth scarred by a noise past slope `EarthFrom` (0.8) and on the worn lines (wandering), grass lush in hollows and by the water and drier on
+  the crowns. The ground is drawn out 1.6 km past its edges, so the horizon is ground in haze.
+  `Scene/TestGroundDrawn` draws it in the Editor too ([ExecuteAlways], never saved): a metre apart in the square, wider
+  out, the same mesh its collider, coloured by a picture of half-metre points blended from `Look` (no sawtooth), each
+  edge's last 60 m folded back and forth beyond it (its alpha how much is grass); about 1.5 s to make. Drawn in its own
+  material (`Game/Shaders/TestGround.shader`, "Boat/Test ground": URP's Lit with `TestGroundSurface.hlsl`'s grain at every
+  scale from 3 cm to 140 m by a fixed hash, faded where a pixel spans it, the turf bumped, and grass lit through by a low
+  sun ahead of the eye, `_Glow`). Its stones and tufts (`IslandMaker/City/TestGroundScatter`, `TestGroundScatterTests`:
+  stones in the gullies, on steep ground, at the cut bank's foot and the bar's pebbles, a few field stones; tussocks in
+  the lush grass, rushes by the water; about 11,700 and 18,000) drawn by `Scene/TestGroundScattered` (two meshes, faceted
+  lumps and clumps of blades, shadows on). Grass blades round the camera (C143 round 2, `IslandMaker/City/TestGroundBlades`:
+  each blade of a cell placed by a fixed hash, so any eye sees the same blade; three to a 0.1 m cell to 6 m, four to a
+  0.2 m cell to 14 m, four to a 0.5 m cell out to 36 m, only on grass, taller where lush; about 80,000) drawn by
+  `Scene/TestGroundGrass`, made again as the test ground's camera begins to draw once it has moved 3 m. Past the square
+  the ground goes on in its own broad shape (its gullies folded back and forth from the edge, `TestGround.Folded`, as the
+  ground's picture is) and the river runs on to 900 m each way; before, the edge's heights were drawn out in straight
+  lines to the haze. A frame of the flat view in the Editor: 20 ms with the stones and tufts, 35 with the blades.
+  Round 3: the sward in patches (`TestGround.Patch`, warped noise with soft edges, 35 m across: lusher and drier swards;
+  48 m: seeding grass, paler with a few tall pale stems, `TestLook.seeding`, `TestBlade.seed`), rushes in rushy patches
+  only, the outside of the bend's cut bank bare earth (`face` in `Look`), gentler lush hollows; about 30 ms. `dotnet run --project core/Islands -c Release -- testground <png>` draws it from
+  above as a hillshade without the Editor (heights in about 0.4 s in .NET). The water a plane at its level; a 1.8 m figure.
+  `Scene/TestGroundSky.Hold(light, facing)` holds the sky at `TestGroundLight.Noon` (62 degrees up from the
+  south-south-west) or `Golden` (8 degrees up, behind what the eye looks at and 35 degrees to one side so slopes catch
+  it, warm, the sky's light raised so a backlit flat is not olive-dark), over Unity's procedural sky (the game's own sky
+  needs its weather and Play mode: not taken). `TestGroundSceneTests` reads the scene's collider
+  against the core (within 1 cm at the grid's points). `node tools/measure/city/ground.mjs <folder> [--film]` takes
+  `tools/measure/city/ground-views.txt` (ten views: the flat, the river from the flat, along and across the bank, the
+  strip, up and down the slope, across the hill, two above) at both hours and a contact sheet, about 10 s; `--film` the
+  views file's walk at golden hour (69 s of film, about 40 s to make).
 
 ## Drawing a kit recipe (C45, for C44 too)
 
