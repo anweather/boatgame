@@ -451,8 +451,8 @@ and the sailing word follows once in brackets.
 
 **Test ground** (a city's)
 : Ground shaped by hand, not from a seed, where a quarter is made right before a whole city (C143, the user,
-  2026-12-08: "cities from the ground up"; `TestGround`): 400 m square, a flat stretch, a hillside rising from it and a
-  river bend along the hill's foot, in its own scene (`CityTestGround`) with its sky held at noon or at golden hour
+  2026-12-08: "cities from the ground up"; `TestGround`): 400 m square, a gently rolling flat stretch, a hillside rising
+  from it cut by gullies and a river bend along the hill's foot, uneven by a fixed hash and never a seed, in its own scene (`CityTestGround`) with its sky held at noon or at golden hour
   (`TestGroundLight`: the sun low behind what the eye looks at, the shadows long toward it).
 
 **The sea's reach**, **embankment**, **boardwalk** and **mooring**
