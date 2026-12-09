@@ -41,7 +41,7 @@ public readonly struct TestTuft
 public sealed class TestGroundScatter
 {
     public const float Cell = 0.7f;
-    public const int Shapes = 6;
+    public const int Shapes = 6, Pebbles = 6;
     public readonly List<TestStone> stones = new();
     public readonly List<TestTuft> tufts = new();
 
@@ -74,6 +74,16 @@ public sealed class TestGroundScatter
         var river = TestGround.RiverAt(x, z);
         float roll = TestGround.Hash(i, j, 403) * 0.5f + 0.5f;
         float stone = StoneChance(x, z, slope, look, river);
+        if (look.shingle > 0.3f)
+            for (int k = 0; k < Pebbles; k++)
+            {
+                if (TestGround.Hash(i, j, 451 + k) * 0.5f + 0.5f > look.shingle) continue;
+                float px = (i + 0.5f + 0.5f * TestGround.Hash(i, j, 461 + k)) * Cell, pz = (j + 0.5f + 0.5f * TestGround.Hash(i, j, 471 + k)) * Cell;
+                float u = TestGround.Hash(i, j, 481 + k) * 0.5f + 0.5f, ph = TestGround.Height(px, pz);
+                if (ph < TestGround.Water - 0.1f) continue;
+                stones.Add(new TestStone(new Vector3(px, ph, pz), Mathf.Lerp(0.03f, 0.12f, u * u), 0.4f + 0.3f * u, u * 977f % 180f,
+                    TestGround.Hash(i, j, 491 + k) * 0.5f + 0.5f, k % Shapes));
+            }
         if (roll < stone)
         {
             bool pebble = look.shingle > 0.3f;
