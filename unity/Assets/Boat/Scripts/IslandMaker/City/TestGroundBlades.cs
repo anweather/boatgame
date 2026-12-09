@@ -39,6 +39,7 @@ public static class TestGroundBlades
 
     static void Lay(Vector2 eye, float from, float to, float cell, int perCell, int salt, List<TestBlade> into)
     {
+        var ground = TestGrounds.Current;
         int i0 = Mathf.FloorToInt((eye.x - to) / cell), i1 = Mathf.CeilToInt((eye.x + to) / cell);
         int j0 = Mathf.FloorToInt((eye.y - to) / cell), j1 = Mathf.CeilToInt((eye.y + to) / cell);
         for (int j = j0; j <= j1; j++)
@@ -48,9 +49,9 @@ public static class TestGroundBlades
                 float d = Vector2.Distance(eye, new Vector2(cx, cz));
                 if (d < from || d > to) continue;
                 if (cx < 0f || cz < 0f || cx > TestGround.Size || cz > TestGround.Size) continue;
-                float h = TestGround.Height(cx, cz);
-                if (h < TestGround.Water + 0.05f) continue;
-                var look = TestGround.Look(cx, cz, h, TestGround.Slope(cx, cz), TestGround.Hollow(cx, cz));
+                float h = ground.Height(cx, cz);
+                if (h < ground.Water + 0.05f) continue;
+                var look = ground.Look(cx, cz, h, TestGrounds.Slope(ground, cx, cz), TestGrounds.Hollow(ground, cx, cz));
                 float grass = look.Grass;
                 if (grass < 0.25f) continue;
                 float thin = to < 20f ? 1f : 1f - Mathf.Clamp01((d - to * 0.7f) / (to * 0.3f));
@@ -60,7 +61,7 @@ public static class TestGroundBlades
                     float u = Unit(i, j, k * 7 + 1, salt), v = Unit(i, j, k * 7 + 2, salt);
                     float x = (i + u) * cell, z = (j + v) * cell;
                     float tall = Mathf.Lerp(0.09f, 0.3f, look.lush) * (0.5f + 0.9f * Unit(i, j, k * 7 + 3, salt));
-                    into.Add(new TestBlade(new Vector3(x, TestGround.Height(x, z), z), tall, 0.15f + 0.45f * Unit(i, j, k * 7 + 4, salt),
+                    into.Add(new TestBlade(new Vector3(x, ground.Height(x, z), z), tall, 0.15f + 0.45f * Unit(i, j, k * 7 + 4, salt),
                         Unit(i, j, k * 7 + 5, salt) * 360f, Mathf.Clamp01(look.lush + 0.25f * (Unit(i, j, k * 7 + 6, salt) - 0.5f)), (0.006f + 0.006f * Unit(i, j, k * 7 + 7, salt)) * cell / Fine,
                         Unit(i, j, k * 7 + 8, salt) < look.seeding * 0.12f ? 1f : 0f));
                 }

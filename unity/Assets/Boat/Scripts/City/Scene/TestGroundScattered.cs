@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// What lies on the test ground drawn (C143's overnight rounds): the core's TestGroundScatter as two meshes made when enabled, in the Editor too, never saved: each stone a rough faceted lump (an icosahedron pushed in and out by a fixed hash, flattened, turned and half sunk), each tuft a clump of thin blades leaning out from its foot (a tussock's arching, a rush's upright), coloured from two small palette pictures by their tone, a blade darker at its foot and paler at its tip; both cast shadows.
+// What lies and stands on the test ground drawn (C143's overnight rounds): the scatter of the ground in use (TestGrounds.Current) as meshes made when enabled, in the Editor too, never saved: each stone a rough faceted lump (an icosahedron pushed in and out by a fixed hash, flattened, turned and half sunk), each tuft a clump of thin blades leaning out from its foot (a tussock's arching, a rush's upright), coloured from two small palette pictures by their tone, a blade darker at its foot and paler at its tip; each tree a tapering trunk of six sides under its crown (a conifer's tiers of cones narrowing to its tip, a broadleaf's heap of rough lumps), bark and leaves from a palette by its tone; all cast shadows.
 [ExecuteAlways]
 public class TestGroundScattered : MonoBehaviour
 {
@@ -31,11 +31,104 @@ public class TestGroundScattered : MonoBehaviour
     public void Draw()
     {
         OnDisable();
-        var scatter = TestGroundScatter.Make();
+        var scatter = TestGrounds.Current.Scatter();
         var stonePalette = Palette("Test ground stone tones", Tones, 1, (i, _) => { var c = StoneTones[i]; c.a = 0f; return c; });
         var tuftPalette = Palette("Test ground tuft tones", Tones, 8, TuftColour);
         Child("Stones", StoneMesh(scatter.stones), stones, stonePalette);
         Child("Tufts", TuftMesh(scatter.tufts), tufts, tuftPalette);
+        if (scatter.trees.Count > 0) Child("Trees", TreeMesh(scatter.trees), tufts, Palette("Test ground tree tones", Tones, 2, TreeColour));
+    }
+
+    static readonly Color[] Bark = { new(0.24f, 0.2f, 0.16f), new(0.32f, 0.3f, 0.26f), new(0.2f, 0.15f, 0.11f), new(0.38f, 0.35f, 0.3f) };
+    static readonly Color[] Needles = { new(0.07f, 0.12f, 0.055f), new(0.055f, 0.1f, 0.06f), new(0.09f, 0.13f, 0.055f), new(0.06f, 0.1f, 0.075f) };
+    static readonly Color[] Leaves = { new(0.12f, 0.2f, 0.05f), new(0.15f, 0.22f, 0.06f), new(0.1f, 0.17f, 0.05f), new(0.17f, 0.21f, 0.07f) };
+
+    static Color TreeColour(int i, int j)
+    {
+        var c = j == 0 ? Bark[i % 4] : i < Tones / 2 ? Needles[i % 4] : Leaves[i % 4];
+        c.a = j;
+        return c;
+    }
+
+    static Mesh TreeMesh(List<TestTree> list)
+    {
+        var lump = Lump(0);
+        var v = new List<Vector3>();
+        var n = new List<Vector3>();
+        var uv = new List<Vector2>();
+        var tri = new List<int>();
+        int salt = 0;
+        foreach (var t in list)
+        {
+            salt++;
+            bool conifer = t.kind == TestTreeKind.Conifer;
+            int tone = Mathf.Min(Tones / 2 - 1, (int)(t.tone * Tones / 2));
+            var bark = new Vector2((tone + 0.5f) / Tones, 0.25f);
+            var leaf = new Vector2(((conifer ? 0 : Tones / 2) + tone + 0.5f) / Tones, 0.75f);
+            var turn = Quaternion.Euler(t.lean * 57f, t.turn, 0f);
+            float trunkTop = conifer ? 0.95f : 0.7f;
+            Cone(v, n, uv, tri, t.foot + Vector3.down * 0.3f, t.foot + turn * Vector3.up * (t.height * trunkTop), t.girth, t.girth * 0.35f, 6, bark);
+            if (conifer)
+            {
+                int tiers = 7 + (int)(t.tone * 5f);
+                float from = Mathf.Lerp(0.25f, 0.45f, TestGround.Hash(salt, 1, 811) * 0.5f + 0.5f);
+                for (int k = 0; k < tiers; k++)
+                {
+                    float a = from + (1f - from) * k / tiers - 0.02f, b = from + (1f - from) * (k + 2.2f) / tiers;
+                    float wide = t.crown * (1f - 0.85f * k / tiers) * (0.7f + 0.6f * (TestGround.Hash(salt, k, 812) * 0.5f + 0.5f));
+                    var aside = new Vector3(TestGround.Hash(salt, k, 818), 0f, TestGround.Hash(salt, k, 819)) * wide * 0.15f;
+                    Cone(v, n, uv, tri, t.foot + aside + turn * Vector3.up * (t.height * a), t.foot + turn * Vector3.up * (t.height * Mathf.Min(1f, b)), wide, 0.05f, 7, leaf);
+                }
+                continue;
+            }
+            int lumps = 6 + (int)(t.tone * 5f);
+            var middle = t.foot + turn * Vector3.up * (t.height - t.crown * 1.1f);
+            for (int k = 0; k < lumps; k++)
+            {
+                var off = new Vector3(TestGround.Hash(salt, k, 813), 0.6f * TestGround.Hash(salt, k, 814), TestGround.Hash(salt, k, 815)) * t.crown * 0.75f;
+                float size = t.crown * Mathf.Lerp(0.9f, 1.4f, TestGround.Hash(salt, k, 816) * 0.5f + 0.5f);
+                var at = middle + off;
+                var spin = Quaternion.Euler(0f, TestGround.Hash(salt, k, 817) * 180f, 0f);
+                for (int q = 0; q < lump.Length; q += 3)
+                {
+                    var a = at + spin * (lump[q] * size);
+                    var b = at + spin * (lump[q + 1] * size);
+                    var c = at + spin * (lump[q + 2] * size);
+                    var face = Vector3.Cross(b - a, c - a).normalized;
+                    var outward = ((a + b + c) / 3f - middle).normalized;
+                    var normal = (face + outward).normalized;
+                    int i0 = v.Count;
+                    v.Add(a); v.Add(b); v.Add(c);
+                    n.Add(normal); n.Add(normal); n.Add(normal);
+                    uv.Add(leaf); uv.Add(leaf); uv.Add(leaf);
+                    tri.Add(i0); tri.Add(i0 + 1); tri.Add(i0 + 2);
+                }
+            }
+        }
+        return Made("Test ground trees", v, n, uv, tri);
+    }
+
+    static void Cone(List<Vector3> v, List<Vector3> n, List<Vector2> uv, List<int> tri, Vector3 foot, Vector3 top, float footRadius, float topRadius, int sides, Vector2 tone)
+    {
+        var up = (top - foot).normalized;
+        var side = Vector3.Cross(up, Vector3.forward).sqrMagnitude > 1e-4f ? Vector3.Cross(up, Vector3.forward).normalized : Vector3.right;
+        var other = Vector3.Cross(up, side);
+        int i0 = v.Count;
+        for (int s = 0; s < sides; s++)
+        {
+            float a = s * Mathf.PI * 2f / sides;
+            var out_ = side * Mathf.Cos(a) + other * Mathf.Sin(a);
+            var slope = (out_ * (top - foot).magnitude + up * (footRadius - topRadius)).normalized;
+            v.Add(foot + out_ * footRadius); v.Add(top + out_ * topRadius);
+            n.Add(slope); n.Add(slope);
+            uv.Add(tone); uv.Add(tone);
+        }
+        for (int s = 0; s < sides; s++)
+        {
+            int a = i0 + s * 2, b = i0 + (s + 1) % sides * 2;
+            tri.Add(a); tri.Add(a + 1); tri.Add(b);
+            tri.Add(b); tri.Add(a + 1); tri.Add(b + 1);
+        }
     }
 
     static Color TuftColour(int i, int j)
