@@ -455,6 +455,17 @@ and the sailing word follows once in brackets.
   from it cut by gullies the rain carved (branching, wandering, fanning out at its foot) and a river bend along the hill's foot, stones and tussocks lying where the ground puts them, uneven by a fixed hash and never a seed, in its own scene (`CityTestGround`) with its sky held at noon or at golden hour
   (`TestGroundLight`: the sun low behind what the eye looks at, the shadows long toward it).
 
+**Biome test ground**, and the mountain's: **cirque**, **tarn**, **arete**, **horn**, **talus**, **moraine**, **riegel**, **treeline**, **krummholz**
+: A test ground made for one biome, its quarter's site chosen on it (C143, the user, 2026-12-08: "Grounds overnight";
+  `City/Grounds/`). The mountain's (`MountainGround`, 640 m square) is an alpine valley as ice left it: a **cirque**, the
+  armchair hollow a glacier's head carved, holds a **tarn**, the small lake in its overdeepened floor; the cirque's rim
+  is an **arete**, a knife-edged crest where two cirques' walls meet, rising to a **horn**, a peak three or more cirques
+  cut. **Talus** (or scree) is the rock that falls from the walls and lies at its angle of rest (about 35 degrees) in
+  cones and aprons at their feet. A **moraine** is a ridge of rubble the ice dropped: lateral along the valley's sides,
+  terminal across it where the ice ended. A **riegel** is the rock step across a valley below a cirque, its knobs
+  smoothed by the ice up-valley and plucked steep down-valley. The **treeline** is the height above which no tree
+  stands; at it the trees grow as **krummholz**, low and pressed by the wind.
+
 **The sea's reach**, **embankment**, **boardwalk** and **mooring**
 : How high the sea runs up a great city's shore (C41, `CityShore`): the game has no tide, so it is the surf's highest
   run-up, 1.2 m (0.4 of a 4 m sea), less only inside a reef away from the channel the city dredged through it. No street,

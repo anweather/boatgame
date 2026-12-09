@@ -40,6 +40,7 @@ public static class Program
         if (what == "neck") return HinterlandTool.Neck(args);
         if (what == "valley") return ValleyTool.Run(args);
         if (what == "testground") return TestGroundTool.Run(args);
+        if (what == "ground-mountain") return MountainGroundTool.Run(args);
         if (what == "citytable")
         {
             var chosen = args.Length > 1 ? args.Skip(1).ToArray() : new[] { "1:1", "1:2", "1:3", "1:4", "1:5", "6:chalk", "9:grid", "13:bone", "5:stilt", "4:caps" };
