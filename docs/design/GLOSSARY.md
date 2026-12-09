@@ -2040,15 +2040,18 @@ and the sailing word follows once in brackets.
   between.
 
 **Tundra ground** (a biome test ground), and its **ice-wedge polygons**, **thaw ponds**, **pingo**, **beaded stream**,
-**braid plain** and **frost boils**
+**braid plain**, **bars** and **frost boils**
 : The tundra's test ground (C143's biome test grounds, `TundraGround`, `TundraGroundScatter`): a low arctic plain 400 m
-  square, no seed. **Ice-wedge polygons**: the plain cracked by frost into cells 5 to 25 m across, each bounded by a
-  trough over an ice wedge; **low-centred** where wet (rims either side of the trough, a wet or pooled middle),
+  square, no seed. **Ice-wedge polygons**: the plain cracked by frost into cells 10 to 30 m across, each bounded by a
+  trough over an ice wedge, a younger crack across some meeting the older at a T; **low-centred** where wet (rims either side of the trough, a wet or pooled middle),
   **high-centred** where the wedges have thawed (deep troughs, a dry domed middle). **Thaw ponds**: water in hollows
-  where ground ice melted, long across the wind, each at its own level. A **pingo**: a hill of ground pushed up by ice
-  in a drained thaw pond's basin, its summit cracked; an old one collapses to a ring round a pond. A **beaded stream**:
+  where ground ice melted, long across the wind, each at its own level, their shores **scalloped** (bay after round bay,
+  a point of land between each, where the shore thaws back a polygon at a time). A **pingo**: a steep cone of ground
+  pushed up by ice in a drained thaw pond's basin, its summit a **crater** where the ice core has thawed, cracked as the
+  ground stretched over the rising ice; an old one collapses to a ring round a pond. A **beaded stream**:
   a small stream running along the troughs, its pools (beads) where they meet. A **braid plain**: a meltwater stream's
-  gravel floor, its channels splitting and joining. **Frost boils**: bare round patches of earth the frost churns up,
+  gravel floor, its channels splitting and joining round **bars**: banks of gravel standing out of the water, each long
+  along the flow, blunt at its head upstream and tapering downstream. **Frost boils**: bare round patches of earth the frost churns up,
   stones pushed to their rims. Its covers: moss, **lichen** (pale, on dry ground and gravel), **sedge** (grassy, wet
   ground), shingle, sand, earth, mud, snow and water.
 

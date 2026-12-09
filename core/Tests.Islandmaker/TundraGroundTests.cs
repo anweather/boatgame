@@ -69,6 +69,123 @@ public class TundraGroundTests
     }
 
     [Test]
+    public void IceWedgePolygonsAreTenToThirtyMetresAcrossWithRimsAndTroughsThatRead()
+    {
+        const float step = 1f;
+        const int n = 400;
+        var open = new bool[n * n];
+        var height = new float[n * n];
+        for (int j = 0; j < n; j++)
+            for (int i = 0; i < n; i++)
+            {
+                float x = i + 0.5f, z = j + 0.5f;
+                var p = TundraGround.Place(x, z);
+                height[j * n + i] = p.ground;
+                open[j * n + i] = OnThePlain(x, z, p) && p.inner > 0.9f;
+            }
+        var seen = new bool[n * n];
+        var across = new List<float>();
+        var relief = new List<float>();
+        var todo = new Stack<int>();
+        for (int k = 0; k < n * n; k++)
+        {
+            if (!open[k] || seen[k]) continue;
+            int area = 0;
+            bool edge = false;
+            float low = float.MaxValue, high = float.MinValue;
+            todo.Push(k);
+            seen[k] = true;
+            while (todo.Count > 0)
+            {
+                int c = todo.Pop();
+                area++;
+                int ci = c % n, cj = c / n;
+                if (ci == 0 || cj == 0 || ci == n - 1 || cj == n - 1) edge = true;
+                foreach (var (di, dj) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+                {
+                    int ii = ci + di, jj = cj + dj;
+                    if (ii < 0 || jj < 0 || ii >= n || jj >= n) continue;
+                    int m = jj * n + ii;
+                    if (!open[m])
+                    {
+                        if (seen[m]) continue;
+                        float h = height[m];
+                        low = Mathf.Min(low, h);
+                        high = Mathf.Max(high, h);
+                        continue;
+                    }
+                    if (seen[m]) continue;
+                    seen[m] = true;
+                    todo.Push(m);
+                }
+                low = Mathf.Min(low, height[c]);
+                high = Mathf.Max(high, height[c]);
+            }
+            if (edge || area * step * step < 30f) continue;
+            across.Add(2f * Mathf.Sqrt(area * step * step / Mathf.PI) + 1.6f);
+            relief.Add(high - low);
+        }
+        across.Sort();
+        relief.Sort();
+        float Share(List<float> list, float q) => list[Mathf.Clamp((int)(q * list.Count), 0, list.Count - 1)];
+        TestContext.Out?.WriteLine($"{across.Count} polygons: across {Share(across, 0.1f):0} / {Share(across, 0.5f):0} / {Share(across, 0.9f):0} m (10th, middle, 90th); rim to trough {Share(relief, 0.1f):0.00} / {Share(relief, 0.5f):0.00} / {Share(relief, 0.9f):0.00} m");
+        Assert.Greater(across.Count, 120, "a net of polygons over the plain");
+        Assert.That(Share(across, 0.5f), Is.InRange(12f, 25f), "most 10 to 30 m across");
+        Assert.Greater(Share(across, 0.1f), 8f, "few smaller than 10 m");
+        Assert.Less(Share(across, 0.9f), 34f, "few larger than 30 m");
+        Assert.Greater(Share(across, 0.9f) / Share(across, 0.1f), 1.8f, "of differing sizes");
+        Assert.Greater(Share(relief, 0.5f), 0.4f, "a rim stands over its trough as high as a knee: it reads at eye height");
+        Assert.Less(Share(relief, 0.9f), 1.6f, "but never more than a person steps over");
+    }
+
+    [Test]
+    public void ThawPondsHaveScallopedShores()
+    {
+        var cusps = new List<int>();
+        for (int k = 0; k < TundraGround.Ponds.Length; k++)
+        {
+            var pond = TundraGround.Ponds[k];
+            if (pond.across < 15f) continue;
+            const int rays = 360;
+            var shore = new float[rays];
+            for (int a = 0; a < rays; a++)
+            {
+                var dir = new Vector2(Mathf.Cos(a * Mathf.Deg2Rad), Mathf.Sin(a * Mathf.Deg2Rad));
+                float r = 0f;
+                for (float t = 0.25f; t < 3f * pond.along; t += 0.25f)
+                {
+                    var q = pond.at + dir * t;
+                    var p = TundraGround.Place(q.x, q.y);
+                    if (!(p.water > p.ground)) break;
+                    r = t;
+                }
+                shore[a] = r;
+            }
+            int found = 0;
+            for (int a = 0; a < rays; a++)
+            {
+                float here = shore[a];
+                bool least = true;
+                float rise = 0f, fall = 0f;
+                for (int d = 1; d <= 12; d++)
+                {
+                    float before = shore[(a - d + rays) % rays], after = shore[(a + d) % rays];
+                    if (before < here || after < here) { least = false; break; }
+                    rise = Mathf.Max(rise, after - here);
+                    fall = Mathf.Max(fall, before - here);
+                }
+                if (least && Mathf.Min(rise, fall) > 0.6f) found++;
+            }
+            cusps.Add(found);
+        }
+        TestContext.Out?.WriteLine($"points of land between the bays round the ponds over 15 m across: {string.Join(", ", cusps)}");
+        Assert.GreaterOrEqual(cusps.Count, 3);
+        cusps.Sort();
+        Assert.GreaterOrEqual(cusps[cusps.Count - 1], 8, "the great pond's shore is bay after bay");
+        Assert.GreaterOrEqual(cusps[0], 3, "every large pond's shore is scalloped, none a smooth ellipse");
+    }
+
+    [Test]
     public void ThawPondsOfDifferingSizesEachHoldTheirOwnLevelAndNoWaterStandsOverItsShore()
     {
         const int n = 400;
@@ -154,6 +271,54 @@ public class TundraGroundTests
     }
 
     [Test]
+    public void ThePingoIsASteepConeWithACrackedCraterOnItsSummit()
+    {
+        var at = TundraGround.Pingo.at;
+        float reach = TundraGround.Pingo.reach;
+        float foot = 0f, rim = 0f, middle = TundraGround.Ground(at.x, at.y);
+        var flank = new List<float>();
+        const int rays = 72;
+        for (int a = 0; a < rays; a++)
+        {
+            var dir = new Vector2(Mathf.Cos(a * 2f * Mathf.PI / rays), Mathf.Sin(a * 2f * Mathf.PI / rays));
+            foot += TundraGround.Ground(at.x + dir.x * reach * 1.15f, at.y + dir.y * reach * 1.15f) / rays;
+            float best = float.MinValue;
+            for (float r = 0.1f; r < 0.32f; r += 0.01f) best = Mathf.Max(best, TundraGround.Ground(at.x + dir.x * r * reach, at.y + dir.y * r * reach));
+            rim += best / rays;
+            var high = at + dir * (0.33f * reach);
+            var low = at + dir * (0.7f * reach);
+            flank.Add((TundraGround.Ground(high.x, high.y) - TundraGround.Ground(low.x, low.y)) / (0.37f * reach));
+        }
+        flank.Sort();
+        float rise = rim - foot, mean = 0f;
+        foreach (float f in flank) mean += f / flank.Count;
+        var ring = new float[180];
+        for (int a = 0; a < ring.Length; a++)
+        {
+            float turn = a * 2f * Mathf.PI / ring.Length;
+            ring[a] = TundraGround.Ground(at.x + Mathf.Cos(turn) * 0.24f * reach, at.y + Mathf.Sin(turn) * 0.24f * reach);
+        }
+        int cracks = 0;
+        for (int a = 0; a < ring.Length; a++)
+        {
+            float here = ring[a], around = 0f;
+            bool least = true;
+            for (int d = 1; d <= 4; d++)
+            {
+                least &= ring[(a + d) % ring.Length] > here && ring[(a - d + ring.Length) % ring.Length] > here;
+                around = Mathf.Max(around, Mathf.Min(ring[(a + 4) % ring.Length], ring[(a - 4 + ring.Length) % ring.Length]));
+            }
+            if (least && around - here > 0.25f) cracks++;
+        }
+        TestContext.Out?.WriteLine($"the pingo: its rim {rise:0.0} m over its foot, its crater's floor {rim - middle:0.0} m under the rim, its flank {mean:0.00} on average ({flank[0]:0.00} to {flank[flank.Count - 1]:0.00}), {cracks} cracks crossed below the rim");
+        Assert.That(rise, Is.InRange(8f, 15f), "8 to 15 m high");
+        Assert.Greater(mean, 0.45f, "a steep cone, not a dome: its middle flank straight and steep");
+        Assert.Greater(flank[0], 0.3f, "steep all round");
+        Assert.Greater(rim - middle, 1.5f, "a crater on its summit");
+        Assert.GreaterOrEqual(cracks, 2, "the summit cracked");
+    }
+
+    [Test]
     public void TheStreamIsBraidedItsChannelsSplitAndJoinAndItFallsDownstream()
     {
         var counts = new List<int>();
@@ -183,6 +348,43 @@ public class TundraGroundTests
         Assert.Greater(braided, counts.Count / 2, "braided along most of it");
         Assert.Greater(changes, 10, "its channels split and join");
         Assert.Greater(TundraGround.Floor(sTo), TundraGround.Floor(sFrom) + 0.5f, "it falls toward the south-west");
+    }
+
+    [Test]
+    public void TheBraidsBarsStandOverTheWaterAndItsChannelsDifferInWidth()
+    {
+        var widths = new List<float>();
+        int dry = 0, high = 0;
+        float sFrom = TundraGround.SAt(new Vector2(5f, 96f)), sTo = TundraGround.SAt(new Vector2(395f, 262f));
+        for (float s = sFrom; s < sTo; s += 7f)
+        {
+            float half = TundraGround.HalfAt(s);
+            float run = 0f;
+            for (float u = -half; u <= half; u += 0.25f)
+            {
+                var point = TundraGround.StreamPoint(s, u);
+                var p = TundraGround.Place(point.x, point.y);
+                if (p.zone != TundraZone.Floor) { run = 0f; continue; }
+                bool wet = p.water > p.ground;
+                if (wet) run += 0.25f;
+                else
+                {
+                    if (run > 0.5f) widths.Add(run);
+                    run = 0f;
+                    if (Mathf.Abs(u) < 0.75f * p.edge)
+                    {
+                        dry++;
+                        if (p.ground - p.water > 0.25f) high++;
+                    }
+                }
+            }
+        }
+        widths.Sort();
+        float Share(float q) => widths[Mathf.Clamp((int)(q * widths.Count), 0, widths.Count - 1)];
+        TestContext.Out?.WriteLine($"{widths.Count} channels crossed: widths {Share(0.1f):0.0} / {Share(0.5f):0.0} / {Share(0.9f):0.0} m (10th, middle, 90th), the widest {widths[widths.Count - 1]:0} m; of the bars' ground {100f * high / dry:0}% over 0.25 m above the water");
+        Assert.Greater(Share(0.9f), 3f * Share(0.1f), "channels of differing widths");
+        Assert.Greater(widths[widths.Count - 1], 10f, "a main channel");
+        Assert.Greater(high, dry / 2, "bars that stand clear of the water");
     }
 
     [Test]
