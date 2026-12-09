@@ -33,7 +33,7 @@ public class TestGroundPart : ScenePart
         UnityEditor.EditorUtility.SetDirty(scattered.stones);
         scattered.bark = SceneKit.Mat("Test ground bark", shader, Color.white, 0.04f);
         scattered.bark.SetFloat("_Glow", 0f);
-        scattered.bark.SetFloat("_Grain", 0f);
+        scattered.bark.SetFloat("_Grain", 0.6f);
         UnityEditor.EditorUtility.SetDirty(scattered.tufts);
         UnityEditor.EditorUtility.SetDirty(scattered.bark);
         scattered.Draw();

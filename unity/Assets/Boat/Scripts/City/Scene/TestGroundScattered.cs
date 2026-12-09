@@ -41,7 +41,7 @@ public class TestGroundScattered : MonoBehaviour
         if (scatter.trees.Count == 0) return;
         var ground = TestGrounds.Current;
         var (trunks, leaves) = TestGroundTrees.Make(scatter.trees, ground.Height, TestGround.Size);
-        var treePalette = Palette("Test ground tree tones", TestGroundTrees.Columns, 2, TestGroundTrees.Colour);
+        var treePalette = Palette("Test ground tree tones", TestGroundTrees.Columns, TestGroundTrees.Rows, TestGroundTrees.Colour);
         Child("Bark", trunks, bark != null ? bark : stones, treePalette);
         Child("Leaves", leaves, tufts, treePalette);
     }

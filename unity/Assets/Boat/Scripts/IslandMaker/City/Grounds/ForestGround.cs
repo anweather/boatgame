@@ -85,7 +85,7 @@ public sealed class ForestGround : ITestGround
         float rest = 1f - bed;
         float shingle = Mathf.Min(rock, rest);
         float floorShare = Mathf.Clamp01(wooded * 1.3f) * (rest - shingle);
-        float moss = damp * 0.55f + 0.45f * (TestGround.Patch(x, z, 7f, 643) - 0.45f) + 0.35f * (TestGround.Patch(x, z, 23f, 644) - 0.5f) + 0.25f * (TestGround.Patch(x, z, 2.5f, 645) - 0.5f);
+        float moss = 0.12f + damp * 0.55f + 0.45f * (TestGround.Patch(x, z, 7f, 643) - 0.45f) + 0.35f * (TestGround.Patch(x, z, 23f, 644) - 0.5f) + 0.25f * (TestGround.Patch(x, z, 2.5f, 645) - 0.5f);
         float outside = Mathf.Max(Mathf.Max(-x, x - TestGround.Size), Mathf.Max(-z, z - TestGround.Size));
         float far = Ease(Mathf.Clamp01((outside - ForestGroundScatter.Beyond + 40f) / 60f));
         float mud = floorShare * Mathf.Clamp01(Mathf.Max(moss, far));

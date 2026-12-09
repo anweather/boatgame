@@ -26,11 +26,19 @@ public static class TestGroundTrees
         new(0.3f, 0.22f, 0.12f), new(0.2f, 0.2f, 0.1f), new(0.2f, 0.2f, 0.1f), new(0.2f, 0.2f, 0.1f),
     };
 
+    public const int Rows = 4;
+
     public static Color Colour(int i, int j)
     {
-        var c = j == 0 ? Bark[i] : Leaves[i];
-        c.a = j;
-        return c;
+        if (j == 0)
+        {
+            var b = Bark[i];
+            b.a = 0f;
+            return b;
+        }
+        var l = Leaves[i];
+        float lit = j == 1 ? 0.5f : j == 2 ? 1f : 1.45f;
+        return new Color(Mathf.Min(1f, l.r * lit * (j == 3 ? 1.12f : 1f)), Mathf.Min(1f, l.g * lit), Mathf.Min(1f, l.b * lit * (j == 3 ? 0.85f : 1f)), 1f);
     }
 
     sealed class Built
@@ -44,7 +52,8 @@ public static class TestGroundTrees
     {
         var bark = new Built();
         var leaves = new Built();
-        var lump = Icosahedron();
+        var coarse = Lump(false);
+        var round = Lump(true);
         int salt = 0;
         foreach (var t in trees)
         {
@@ -62,7 +71,7 @@ public static class TestGroundTrees
                     Snagged(bark, t, salt, near, barkUv);
                     continue;
                 case TestTreeKind.Shrub:
-                    Cloud(leaves, lump, t.foot + Vector3.up * t.height * 0.45f, t.crown, t.height * 0.45f, near ? 8 : 3, salt, leafUv, 0.3f);
+                    Cloud(leaves, near ? round : coarse, t.foot + Vector3.up * t.height * 0.45f, t.crown, t.height * 0.45f, near ? 8 : 3, salt, leafUv, 0.3f);
                     continue;
             }
             var turn = Quaternion.Euler(t.lean * 57f, t.turn, 0f);
@@ -74,12 +83,14 @@ public static class TestGroundTrees
                 Cone(bark, t.foot + Vector3.down * 0.3f, t.foot + up * Mathf.Min(0.9f, t.girth * 4f), t.girth * 1.45f, t.girth * 1.02f, sides, barkUv);
             Cone(bark, t.foot + Vector3.down * 0.3f, t.foot + up * (t.height * trunkTop), t.girth, t.girth * 0.25f, sides, barkUv);
             if (whorled) Whorls(leaves, t, up, salt, near, leafUv);
-            else Crowned(bark, leaves, lump, t, up, salt, near, barkUv, leafUv);
+            else Crowned(bark, leaves, near ? round : coarse, t, up, salt, near, barkUv, leafUv);
         }
         return (Made("Test ground bark", bark), Made("Test ground leaves", leaves));
     }
 
-    static Vector2 Uv(int column, int row) => new((column + 0.5f) / Columns, row == 0 ? 0.25f : 0.75f);
+    static Vector2 Uv(int column, int row) => new((column + 0.5f) / Columns, row == 0 ? 0.5f / Rows : 0.75f);
+
+    static Vector2 Shaded(Vector2 leaf, float shade) => new(leaf.x, (1.5f + 2f * Mathf.Clamp01(shade)) / Rows);
 
     static float H(int a, int b, int salt) => TestGround.Hash(a, b, salt);
 
@@ -88,7 +99,7 @@ public static class TestGroundTrees
     static void Whorls(Built into, TestTree t, Vector3 up, int salt, bool near, Vector2 uv)
     {
         int tiers = near ? 20 + (int)(U(salt, 0, 821) * 8f) : 8;
-        int sides = near ? 8 : 6;
+        int sides = near ? 10 : 6;
         float from = t.height * t.clear, span = t.height - from;
         float sparse = t.species == TestSpecies.Larch ? 0.8f : 1f;
         var side = Vector3.Cross(up, Vector3.forward).normalized;
@@ -103,25 +114,27 @@ public static class TestGroundTrees
             var apex = t.foot + up * at;
             float spin = U(salt, k, 824) * Mathf.PI * 2f;
             int i0 = into.v.Count;
+            float height01 = f;
             into.v.Add(apex);
             into.n.Add(up);
-            into.uv.Add(uv);
+            into.uv.Add(Shaded(uv, 0.05f));
             for (int s = 0; s < sides; s++)
             {
                 float a = spin + (s + 0.35f * H(salt * 31 + s, k, 825)) * Mathf.PI * 2f / sides;
                 var out_ = side * Mathf.Cos(a) + other * Mathf.Sin(a);
-                float reach = wide * (0.7f + 0.45f * U(salt * 31 + s, k, 826));
+                float reach = wide * ((s & 1) == 0 ? 0.85f + 0.35f * U(salt * 31 + s, k, 826) : 0.5f + 0.3f * U(salt * 31 + s, k, 826));
+                float tipShade = 0.55f + 0.3f * height01 + 0.25f * H(salt * 31 + s, k, 828) + ((s & 1) == 0 ? 0.1f : -0.1f);
                 float sag = droop * (0.75f + 0.5f * U(salt * 31 + s, k, 827));
                 var normal = (out_ * 0.9f + up * 0.45f).normalized;
                 if (near)
                 {
                     into.v.Add(apex + out_ * reach * 0.5f - up * sag * 0.22f);
                     into.n.Add((out_ * 0.6f + up * 0.8f).normalized);
-                    into.uv.Add(uv);
+                    into.uv.Add(Shaded(uv, tipShade * 0.55f));
                 }
                 into.v.Add(apex + out_ * reach - up * sag);
                 into.n.Add(normal);
-                into.uv.Add(uv);
+                into.uv.Add(Shaded(uv, tipShade));
             }
             int ring = near ? 2 : 1;
             for (int s = 0; s < sides; s++)
@@ -135,7 +148,7 @@ public static class TestGroundTrees
         }
     }
 
-    static void Crowned(Built bark, Built leaves, Vector3[] lump, TestTree t, Vector3 up, int salt, bool near, Vector2 barkUv, Vector2 leafUv)
+    static void Crowned(Built bark, Built leaves, Shape lump, TestTree t, Vector3 up, int salt, bool near, Vector2 barkUv, Vector2 leafUv)
     {
         bool pine = t.species == TestSpecies.Pine;
         float bottom = t.height * t.clear, tall = t.height - bottom;
@@ -154,7 +167,7 @@ public static class TestGroundTrees
         Cloud(leaves, lump, middle, t.crown, half, lumps, salt, leafUv, pine ? 0.1f : 0.25f);
     }
 
-    static void Cloud(Built into, Vector3[] lump, Vector3 middle, float wide, float half, int lumps, int salt, Vector2 uv, float sag)
+    static void Cloud(Built into, Shape lump, Vector3 middle, float wide, float half, int lumps, int salt, Vector2 uv, float sag)
     {
         var scale = new Vector3(wide, half, wide);
         for (int k = 0; k < lumps; k++)
@@ -169,16 +182,17 @@ public static class TestGroundTrees
             var spin = Quaternion.Euler(0f, H(salt, k, 845) * 180f, 0f);
             var squash = new Vector3(1f, Mathf.Lerp(0.6f, 0.9f, U(salt, k, 846)), 1f);
             int i0 = into.v.Count;
-            for (int q = 0; q < 12; q++)
+            for (int q = 0; q < lump.points.Length; q++)
             {
-                var p = spin * Vector3.Scale(lump[q], squash) * size;
+                var p = spin * Vector3.Scale(lump.points[q], squash) * size;
                 var w = at + p;
                 var fromMiddle = Vector3.Scale(w - middle, new Vector3(1f / wide, 1f / Mathf.Max(0.01f, half), 1f / wide));
                 into.v.Add(w);
                 into.n.Add((p.normalized * 0.45f + fromMiddle.normalized + Vector3.up * 0.25f).normalized);
-                into.uv.Add(uv);
+                float outer = fromMiddle.magnitude;
+                into.uv.Add(Shaded(uv, 0.45f + 0.3f * fromMiddle.normalized.y + 0.35f * (outer - 0.7f) + 0.22f * H(salt * 13 + k, q, 847)));
             }
-            foreach (int f in Faces) into.tri.Add(i0 + f);
+            foreach (int f in lump.faces) into.tri.Add(i0 + f);
         }
     }
 
@@ -237,17 +251,45 @@ public static class TestGroundTrees
         3, 9, 4, 3, 4, 2, 3, 2, 6, 3, 6, 8, 3, 8, 9, 4, 9, 5, 2, 4, 11, 6, 2, 10, 8, 6, 7, 9, 8, 1,
     };
 
-    static Vector3[] Icosahedron()
+    sealed class Shape
+    {
+        public Vector3[] points;
+        public int[] faces;
+    }
+
+    static Shape Lump(bool rounder)
     {
         float t = (1f + Mathf.Sqrt(5f)) * 0.5f;
-        var p = new[]
+        var p = new List<Vector3>
         {
-            new Vector3(-1, t, 0), new Vector3(1, t, 0), new Vector3(-1, -t, 0), new Vector3(1, -t, 0),
-            new Vector3(0, -1, t), new Vector3(0, 1, t), new Vector3(0, -1, -t), new Vector3(0, 1, -t),
-            new Vector3(t, 0, -1), new Vector3(t, 0, 1), new Vector3(-t, 0, -1), new Vector3(-t, 0, 1),
+            new(-1, t, 0), new(1, t, 0), new(-1, -t, 0), new(1, -t, 0),
+            new(0, -1, t), new(0, 1, t), new(0, -1, -t), new(0, 1, -t),
+            new(t, 0, -1), new(t, 0, 1), new(-t, 0, -1), new(-t, 0, 1),
         };
-        for (int i = 0; i < p.Length; i++) p[i] = p[i].normalized * (0.85f + 0.3f * U(i, 7, 861));
-        return p;
+        var faces = new List<int>(Faces);
+        if (rounder)
+        {
+            var middles = new Dictionary<long, int>();
+            int Middle(int a, int b)
+            {
+                long key = a < b ? (long)a << 32 | (uint)b : (long)b << 32 | (uint)a;
+                if (middles.TryGetValue(key, out int m)) return m;
+                p.Add((p[a].normalized + p[b].normalized) * 0.5f);
+                middles[key] = p.Count - 1;
+                return p.Count - 1;
+            }
+            var split = new List<int>();
+            for (int f = 0; f < faces.Count; f += 3)
+            {
+                int a = faces[f], b = faces[f + 1], c = faces[f + 2];
+                int ab = Middle(a, b), bc = Middle(b, c), ca = Middle(c, a);
+                split.AddRange(new[] { a, ab, ca, b, bc, ab, c, ca, bc, ab, bc, ca });
+            }
+            faces = split;
+        }
+        var points = new Vector3[p.Count];
+        for (int i = 0; i < p.Count; i++) points[i] = p[i].normalized * (0.85f + 0.3f * U(i, 7, 861));
+        return new Shape { points = points, faces = faces.ToArray() };
     }
 
     static Mesh Made(string name, Built b)
