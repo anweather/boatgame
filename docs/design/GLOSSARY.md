@@ -449,11 +449,17 @@ and the sailing word follows once in brackets.
   down to the quay (C88, `CityStair`, `CityPlan.stairs`; the bone city's vertebra stair): the plan says where its top and
   foot are; play does not lay it yet.
 
-**Test ground** (a city's)
+**Test ground** (a city's), its **crags**, **col** and **summits**
 : Ground shaped by hand, not from a seed, where a quarter is made right before a whole city (C143, the user,
   2026-12-08: "cities from the ground up"; `TestGround`): 400 m square, a gently rolling flat stretch, a hillside rising
-  from it cut by gullies the rain carved (branching, wandering, fanning out at its foot) and a river bend along the hill's foot, stones and tussocks lying where the ground puts them, uneven by a fixed hash and never a seed, in its own scene (`CityTestGround`) with its sky held at noon or at golden hour
-  (`TestGroundLight`: the sun low behind what the eye looks at, the shadows long toward it).
+  from it cut by gullies the rain carved (cut where the water gathers, deeper and wider the more ground drains to them, so
+  they differ in size and spacing, branch, and the small ones soak away before the hill's foot) and a river bend along the
+  hill's foot, stones and tussocks lying where the ground puts them, uneven by a fixed hash and never a seed, in its own scene (`CityTestGround`) with its sky held at noon or at golden hour
+  (`TestGroundLight`: the sun low behind what the eye looks at, the shadows long toward it). A **crag** (`TestGround.Crags`)
+  is a band of hard rock outcropping on the hillside as a face 5 to 11 m high, facing down the hill, its top bare rock
+  running back in slabs over a bench and its foot an apron of talus and fallen blocks; no gully starts on it. The crest
+  holds two **summits** with a **col** between them, the dip where the ridge joining them is lowest, the ground falling
+  from it both ways (to the hill and past the north edge).
 
 **Biome test ground**, and the mountain's: **cirque**, **tarn**, **arete**, **horn**, **talus**, **moraine**, **riegel**, **treeline**, **krummholz**
 : A test ground made for one biome, its quarter's site chosen on it (C143, the user, 2026-12-08: "Grounds overnight";
