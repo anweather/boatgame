@@ -19,7 +19,7 @@ public static class FieldVillageDrawn
             float floor = b.pad != null ? b.pad.floor : Mathf.Max(b.floorAtLeast, 0f);
             float rise = b.Ridge - b.eaves;
             string wall = b.wall is FieldVillage.WallOf.Board or FieldVillage.WallOf.Frame || b.open ? CityLooks.WornPlank : CityLooks.Rubble;
-            v.houses.Add(new VillageHouse(b.at, b.face, b.along, b.across, floor, b.eaves, rise, wall, RoofOf(b.cover), b.roof == FieldVillage.RoofForm.Lean, Lived(b.use), 10009 + n * 43));
+            v.houses.Add(new VillageHouse(b.at, b.face, b.along, b.across, floor, b.eaves, rise, wall, RoofOf(b.cover), b.roof == FieldVillage.RoofForm.Lean, Lived(b.use), 10009 + n * 43, Walling(b, wall, 10009 + n * 43)));
         }
         foreach (var plot in plan.plots)
             foreach (var side in plot.sides)
@@ -44,6 +44,15 @@ public static class FieldVillageDrawn
         FieldVillage.Cover.Shingle => CityLooks.WornPlank,
         _ => CityLooks.Thatch,
     };
+
+    static VillageWalling? Walling(FieldVillage.Building b, string wall, int seed)
+    {
+        if (b.wall == FieldVillage.WallOf.Cob) return VillageWalling.Cob;
+        if (wall != CityLooks.Rubble) return null;
+        if (b.use is FieldVillage.Use.Manor or FieldVillage.Use.MillHouse) return VillageWalling.Limewash;
+        bool lived = b.use is FieldVillage.Use.Farmhouse or FieldVillage.Use.Cottage;
+        return lived && TestGround.Hash(seed, 1, 955) > 0.1f ? VillageWalling.Limewash : VillageWalling.Rubble;
+    }
 
     static bool Lived(FieldVillage.Use use) => use is FieldVillage.Use.Farmhouse or FieldVillage.Use.Cottage or FieldVillage.Use.Smithy or FieldVillage.Use.MillHouse or FieldVillage.Use.Manor;
 }

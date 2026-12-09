@@ -13,13 +13,15 @@ public sealed class WorkedGround : ITestGround
     readonly Func<ITestGround, Func<float, float, float>, KitMesh> built;
     readonly Func<ITestGround, IEnumerable<TestTree>> planted;
     readonly Func<ITestGround, IEnumerable<(Vector2[] line, bool stone, bool closed)>> footed;
+    readonly Func<Func<float, float, float>, TestGroundScatter> laidOn;
     GroundWorks works;
     List<(Vector2[] line, bool stone, bool closed)> feet;
     WornLines contact;
 
-    public WorkedGround(string key, ITestGround ground, Func<ITestGround, IEnumerable<EarthPad>> pads, Func<float, float, float> worn = null, Func<ITestGround, Func<float, float, float>, KitMesh> built = null, Func<ITestGround, IEnumerable<TestTree>> trees = null, Func<ITestGround, IEnumerable<(Vector2[] line, bool stone, bool closed)>> footings = null)
+    public WorkedGround(string key, ITestGround ground, Func<ITestGround, IEnumerable<EarthPad>> pads, Func<float, float, float> worn = null, Func<ITestGround, Func<float, float, float>, KitMesh> built = null, Func<ITestGround, IEnumerable<TestTree>> trees = null, Func<ITestGround, IEnumerable<(Vector2[] line, bool stone, bool closed)>> footings = null, Func<Func<float, float, float>, TestGroundScatter> stoned = null)
     {
         footed = footings;
+        laidOn = stoned;
         Key = key;
         this.ground = ground;
         laid = pads;
@@ -157,6 +159,12 @@ public sealed class WorkedGround : ITestGround
         foreach (var t in under.trees) if (Untouched(t.foot, 1.5f)) s.trees.Add(t);
         if (planted != null) s.trees.AddRange(planted(ground));
         s.stones.AddRange(WallStones(Works, Height));
+        if (laidOn != null)
+        {
+            var walls = laidOn(Height);
+            s.stones.AddRange(walls.stones);
+            s.tufts.AddRange(walls.tufts);
+        }
         s.stones.AddRange(ScarStones());
         Footed(s);
         Spoil(s.stones);
@@ -194,8 +202,10 @@ public sealed class WorkedGround : ITestGround
                         var p = a + along * (d + 0.3f * v) + toward * (0.12f + 0.3f * v);
                         if (Tucked(p))
                         {
-                            var kind = v < 0.18f ? TestTuftKind.Fern : v < 0.45f ? TestTuftKind.Rush : TestTuftKind.Tussock;
-                            s.tufts.Add(new TestTuft(new Vector3(p.x, Height(p.x, p.y), p.y), 0.25f + 0.35f * v, 0.25f + 0.55f * u + (kind == TestTuftKind.Rush ? 0.3f : 0f), 360f * u, 0.3f + 0.5f * v, kind));
+                            var kind = closed ? (v < 0.3f ? TestTuftKind.Nettle : v < 0.5f ? TestTuftKind.Dock : v < 0.6f ? TestTuftKind.Fern : TestTuftKind.Tussock) : (v < 0.18f ? TestTuftKind.Fern : v < 0.3f ? TestTuftKind.Dock : v < 0.42f ? TestTuftKind.Nettle : v < 0.55f ? TestTuftKind.Rush : TestTuftKind.Tussock);
+                            float high = kind == TestTuftKind.Nettle ? 0.45f + 0.5f * u : kind == TestTuftKind.Dock ? 0.2f + 0.2f * u : 0.25f + 0.55f * u + (kind == TestTuftKind.Rush ? 0.3f : 0f);
+                            float wide = kind == TestTuftKind.Dock ? 0.45f + 0.4f * v : 0.25f + 0.35f * v;
+                            s.tufts.Add(new TestTuft(new Vector3(p.x, Height(p.x, p.y), p.y), wide, high, 360f * u, 0.3f + 0.5f * v, kind));
                         }
                     }
                     float fallen = stone ? (closed ? 0.05f : 0.08f + 0.3f * age * age) : 0f;
