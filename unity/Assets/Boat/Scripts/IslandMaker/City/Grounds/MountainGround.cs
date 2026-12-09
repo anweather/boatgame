@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The mountain test ground (C143's biome grounds, the user 2026-12-08): an alpine valley 640 m square, no seed, made as a glacier left it and as rock, rain and a stream have worked it since. A cirque in the south holds a tarn under its north-facing headwall, whose crest is a sharp arete with a horn at its west end; a rock step (the riegel) of ice-smoothed knobs drops north from the tarn's lip to a flat meadow bench, the floor of a lake the terminal moraine dammed and the stream has since cut down through; lateral moraines run along both sides. The walls are first given buttresses and couloirs, then rained on (droplets started by a fixed hash), then shed rock that rolls down and comes to rest at its angle of repose as talus cones and aprons; last the stream is cut from the tarn's outlet down the riegel and across the bench. Metres, x east and z north from its south-west corner; every unevenness is a fixed hash of the place, never a seed.
+// The mountain test ground (C143's biome grounds, the user 2026-12-08): an alpine valley 640 m square, no seed, made as a glacier left it and as rock, rain and a stream have worked it since. A cirque in the south holds a tarn under its north-facing headwall, whose crest is a sharp arete with a horn at its west end; a rock step (the riegel) of ice-smoothed knobs drops north from the tarn's lip to a flat meadow bench, the floor of a lake the terminal moraine dammed and the stream has since cut down through; lateral moraines run along both sides. The walls are first given buttresses and couloirs, then rained on (droplets started by a fixed hash), then shed rock that rolls down and comes to rest at its angle of repose as talus cones and aprons; the steep rock then steadied over its neighbours (Steadied), so the rain's pits and spikes on a face do not stand as teeth; last the stream is cut from the tarn's outlet down the riegel and across the bench. Metres, x east and z north from its south-west corner; every unevenness is a fixed hash of the place, never a seed.
 public enum MountainCover { Grass, Moss, Earth, Rock, Scree, Shingle, Snow, Mud, Water }
 
 public readonly struct MountainPlace
@@ -646,6 +646,7 @@ public static class MountainGround
             g.talus = new float[n];
             for (int k = 0; k < n; k++) g.talus[k] = h[k] - before[k];
             Smooth(g.talus, h, 3);
+            Steadied(h);
             g.height = h;
             g.CutStream();
             g.tarn = Fill(h);
@@ -743,6 +744,32 @@ public static class MountainGround
                 }
             }
             return wet;
+        }
+
+        const int SteadyPasses = 3;
+        const float SteadyFrom = 0.7f, SteadyOver = 0.5f, SteadyMost = 0.8f;
+
+        static void Steadied(float[] h)
+        {
+            int w = Wide;
+            for (int pass = 0; pass < SteadyPasses; pass++)
+            {
+                var was = (float[])h.Clone();
+                Parallel.For(1, w - 1, j =>
+                {
+                    for (int i = 1; i < w - 1; i++)
+                    {
+                        int k = j * w + i;
+                        float dx = (was[k + 1] - was[k - 1]) * 0.5f, dz = (was[k + w] - was[k - w]) * 0.5f;
+                        float steep = Mathf.Clamp01((Mathf.Sqrt(dx * dx + dz * dz) - SteadyFrom) / SteadyOver);
+                        if (steep <= 0f) continue;
+                        float sum = 0f;
+                        for (int b = -1; b <= 1; b++)
+                            for (int a = -1; a <= 1; a++) sum += was[k + b * w + a];
+                        h[k] = Mathf.Lerp(was[k], sum / 9f, steep * SteadyMost);
+                    }
+                });
+            }
         }
 
         const int Rains = 40000, RainSteps = 220, Brush = 5;

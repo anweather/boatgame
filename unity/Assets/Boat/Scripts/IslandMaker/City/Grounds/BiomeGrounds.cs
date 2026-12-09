@@ -1,13 +1,13 @@
 using UnityEngine;
 
-// The cloud builders' biome grounds behind the test grounds' one face (C143's overnight biomes): the tundra, the mountain and the coast, each its own core (TundraGround, MountainGround, CoastalGround) seen as an ITestGround: its heights, its water where it lies at its own level (a stream falling, a tarn, ponds, tide pools) or as the sea's plane, its cover put into the test ground's look (each biome's own colours in its palette's places: the tundra's moss in the wet place and its lichen in the sand's, the mountain's moss in the wet place and its gravel in the sand's), and what lies and stands on it as the test ground's stones, tufts and trees; the fjord's and the mountain's steep rock stepped into cliff bands and ledges as it is drawn (Benched), so a wall is not one draped sheet.
+// The cloud builders' biome grounds behind the test grounds' one face (C143's overnight biomes): the tundra, the mountain and the coast, each its own core (TundraGround, MountainGround, CoastalGround) seen as an ITestGround: its heights, its water where it lies at its own level (a stream falling, a tarn, ponds, tide pools) or as the sea's plane, its cover put into the test ground's look (each biome's own colours in its palette's places: the tundra's moss in the wet place and its lichen in the sand's, the mountain's moss in the wet place and its gravel in the sand's), and what lies and stands on it as the test ground's stones, tufts and trees; the fjord's and the mountain's steep rock stepped into cliff bands and ledges as it is drawn (Benched), so a wall is not one draped sheet: the beds dip a little, some bands stand out as cliffs and others barely show, and each block between joints (JointApart) steps at its own height, so the bands break along the wall.
 public static class BiomeGrounds
 {
     public const float FoldBand = 60f, NoPlane = -1000f;
 
     public static float Fold(float v, float size) => v < 0f ? Mathf.PingPong(-v, FoldBand) : v > size ? size - Mathf.PingPong(v - size, FoldBand) : v;
 
-    public const float BenchBand = 16f, BenchShare = 0.38f, BenchFrom = 0.9f, BenchFull = 1.5f;
+    public const float BenchBand = 16f, BenchShare = 0.38f, BenchFrom = 0.9f, BenchFull = 1.5f, JointApart = 9f, JointShift = 0.22f;
 
     public static float Benched(System.Func<float, float, float> height, float x, float z)
     {
@@ -18,9 +18,16 @@ public static class BiomeGrounds
         if (steep <= 0f) return y;
         float warped = y + 16f * TestGround.Noise(x / 90f, z / 90f, 2401) + 4f * TestGround.Noise(x / 23f, z / 23f, 2402);
         float band = BenchBand * (1f + 0.45f * TestGround.Noise(x / 160f, z / 160f, 2404));
-        float t = warped / band, below = Mathf.Floor(t);
+        warped += 0.14f * (x * 0.83f + z * 0.56f) * (1f + 0.5f * TestGround.Noise(x / 300f, z / 300f, 2406));
+        float along = (x * 0.8f + z * 0.6f) / JointApart + 0.7f * TestGround.Noise(x / 37f, z / 37f, 2407);
+        float across = (z * 0.8f - x * 0.6f) / (JointApart * 1.7f) + 0.5f * TestGround.Noise(x / 41f, z / 41f, 2408);
+        int ja = Mathf.FloorToInt(along), jb = Mathf.FloorToInt(across);
+        float sa = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((along - ja - 0.7f) / 0.3f)), sb = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((across - jb - 0.7f) / 0.3f));
+        float shift = Mathf.Lerp(Mathf.Lerp(TestGround.Hash(ja, jb, 2409), TestGround.Hash(ja + 1, jb, 2409), sa), Mathf.Lerp(TestGround.Hash(ja, jb + 1, 2409), TestGround.Hash(ja + 1, jb + 1, 2409), sa), sb);
+        float t = warped / band + JointShift * shift, below = Mathf.Floor(t);
         float stepped = (below + Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((t - below - 0.25f) / 0.25f))) * band;
-        return y + steep * BenchShare * (stepped - warped);
+        float strong = Mathf.Lerp(0.15f, 1.3f, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(TestGround.Hash((int)below, 0, 2410) * 2f + 0.1f)));
+        return y + steep * BenchShare * strong * (stepped - t * band);
     }
 
     public static TestStone Stone(Vector3 at, float size, float flat, float turn, float tone, int shape) =>
