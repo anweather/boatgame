@@ -457,6 +457,14 @@ not a bright band (`SkyCommon.hlsl`, `DeckAlong`, `DeckGrey`, `HazeUnderDeck`; `
   18.5, 37.5; not drawn at all (the march stopped at 60 km, as before F24), 25.4, 23.1, 23.3, 18.5, 37.9; the
   Region reads' far mean taken only past the weather map's edge (a branch), 23.8 to 37.2, no better. The five views
   stand within the Mac's lines, so the band is kept as F28 left it.
+  On 2026-12-09 a GPU trace (Xcode's Metal System Trace) of aboard-fair with each of F24's parts switched off in turn
+  (the far band, the far-mean reads, the cloud trace itself) left the frame at 25.6 to 25.7 fps every time: on today's
+  develop the clouds are not the cost. Bisected on develop's main line instead (aboard-fair, 27.7 fps the line):
+  29.8 at 1f540f27, 29.5 at 05bd87cb, 28.8 from the sea's seam fade (6c9853aa; taking its test out of the wave loop won
+  nothing), 27.6 from B301 (a08f50e6, the sea's discard inside the ship), 27.2 by 5b990b53, 25.6 today. B301's cost is
+  won back: an Apple GPU loses its hidden-surface removal over a whole draw whose shader can discard, so the sea's
+  discard is now its own variant (`SEA_KEPT_OUT`, `SeaKeptOut`), on for a camera within 300 m of the ship, chosen as
+  each camera begins to draw: aboard-fair 25.6 to 27.1. Not yet found: the seam fade's 0.7 and the 1.6 since 5b990b53.
 - `tools/views/sky/sky-horizon-views.txt`: the horizon from the raft's height and the hilltop at noon and sunset;
   under a storm's deck at 15:30 toward the sun (the user's frame), a great storm, looking away, a great
   storm 15 km off in fair sky; the sun 7 degrees up under the deck (no rays) and under fair cumulus
