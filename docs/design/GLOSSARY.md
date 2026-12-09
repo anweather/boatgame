@@ -365,6 +365,14 @@ and the sailing word follows once in brackets.
   point they walk to it from, kept reached from the door; the door's **keep** is the threshold and 1.1 m in from the
   doorway's face, the door's width, where nothing stands so a door's leaf can swing.
 
+**Interior plan**, a cottage's **hearth room**, **chamber** and **outer room**, the **warm corner** and a thing's **use-offset**
+: Since C147 (furniture-brief.md) a village cottage's inside is laid out by its household (`InteriorPlan`, `CottageHousehold`):
+  the **hearth room** holds the hearth on the chimney's gable; a long cottage is parted by a board partition into it and a
+  **chamber** beyond (more beds, the chest, stores, the loom), or, where the door stands far down a long house, an **outer
+  room** the door opens into (the work end: wash tub, barrel, sacks, ladder). The **warm corner** is the corner beside the
+  hearth where the box bed stands. A thing's **use-offset** is how far it stands from its neat place as someone left it:
+  pushed back, turned off square, tipped against a wall, its lid left open, sunk into the earth floor.
+
 **Ship's room**
 : The box a yard's recipe keeps clear for the ship's hull on her cradle (C36, `KitRecipe.ShipOn`, `HoldsShip`): her
   beam by her hull's height with its keel and rail by her length (`KitRecipe.ShipNeeds`, 7 x 6.1 x 28 m), nothing of
