@@ -8,6 +8,21 @@ public static class EarthworkTool
 {
     public static int Run(string[] args)
     {
+        if (args.Length > 1 && args[1] == "--time")
+        {
+            var g = TestGrounds.Of(args[2]);
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            float sum = 0f;
+            g.Height(1f, 1f);
+            Console.WriteLine($"made {watch.ElapsedMilliseconds} ms, size {g.Size}");
+            watch.Restart();
+            for (int i = 0; i < 200000; i++) sum += g.Height(140f + (i % 400) * 0.5f, 180f + (i / 400) * 0.25f);
+            Console.WriteLine($"200k heights {watch.ElapsedMilliseconds} ms");
+            watch.Restart();
+            for (int i = 0; i < 50000; i++) sum += g.Look(140f + (i % 400) * 0.5f, 180f + (i / 400) * 0.5f, 3f, 0.1f, 0f).earth;
+            Console.WriteLine($"50k looks {watch.ElapsedMilliseconds} ms {sum}");
+            return 0;
+        }
         string key = args.Length > 1 ? args[1] : "valley-earthwork";
         string into = args.Length > 2 ? args[2] : "earthwork.png";
         float F(int i, float d) => args.Length > i ? float.Parse(args[i], CultureInfo.InvariantCulture) : d;
@@ -71,7 +86,7 @@ public static class EarthworkTool
                 Line(wall.from, wall.to, 1f, 0.1f, 0.1f);
                 Line(wall.from + wall.outward * GroundWorks.WallThick, wall.to + wall.outward * GroundWorks.WallThick, 1f, 0.1f, 0.1f);
                 wallMetres += wall.Length;
-                Console.WriteLine($"wall of pad {wall.pad}: {wall.Length:0.0} m, up to {wall.Highest:0.00} m high");
+                Console.WriteLine($"wall of pad {wall.pad}: {wall.Length:0.0} m, up to {wall.Highest:0.00} m high, from {wall.from.x:0.0},{wall.from.y:0.0} to {wall.to.x:0.0},{wall.to.y:0.0} out {wall.outward.x:0.00},{wall.outward.y:0.00}");
             }
             Console.WriteLine($"{works.Pads.Count} pads, {works.walls.Count} walls ({wallMetres:0} m), the deepest cut {mostCut:0.00} m, the deepest fill {mostFill:0.00} m");
         }

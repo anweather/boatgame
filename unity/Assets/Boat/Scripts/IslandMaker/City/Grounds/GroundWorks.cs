@@ -95,12 +95,13 @@ public readonly struct GroundWorked
 
 public sealed class GroundWorks
 {
-    public const float EarthStands = 1.2f, RockStands = 3f, BankStands = 0.6f, WallFrom = 0.35f, WallThick = 1.3f, WallBack = 0.6f, WallBatter = 0.15f, EdgeStep = 0.5f, Influence = 16f, CellSize = 8f;
+    public const float EarthStands = 1.2f, RockStands = 3f, BankStands = 0.6f, WallFrom = 0.35f, WallThick = 1.3f, WallBack = 0.6f, WallBatter = 0.15f, EdgeStep = 0.5f, Influence = 16f, CellSize = 8f, ReachStep = 1f;
 
     readonly Func<float, float, float> natural;
     readonly Func<float, float, float> stands;
     readonly EarthPad[] pads;
     readonly float[][][] edges;
+    readonly float[] reach;
     readonly Dictionary<long, List<int>> cells = new();
 
     public IReadOnlyList<EarthPad> Pads => pads;
@@ -114,10 +115,12 @@ public sealed class GroundWorks
         list.Sort((a, b) => a.floor.CompareTo(b.floor));
         this.pads = list.ToArray();
         edges = new float[this.pads.Length][][];
+        reach = new float[this.pads.Length];
         for (int k = 0; k < this.pads.Length; k++)
         {
-            Index(k);
             edges[k] = Edges(k);
+            reach[k] = Reach(k);
+            Index(k);
             Walls(k);
         }
     }
@@ -158,7 +161,7 @@ public sealed class GroundWorks
         d = pad.Outside(p);
         walled = false;
         if (d <= 0f) return pad.floor;
-        if (d > Influence) return before;
+        if (d > reach[k]) return before;
         if (before >= pad.floor) return Mathf.Min(before, pad.floor + d * stands(p.x, p.y));
         if (pad.floor - Edge(k, p) > WallFrom)
         {
@@ -270,17 +273,46 @@ public sealed class GroundWorks
         return pads[k].floor - e[end == 0 ? 0 : e.Length - 1] > WallFrom;
     }
 
+    float Reach(int k)
+    {
+        var pad = pads[k];
+        reach[k] = Influence;
+        float most = WallThick;
+        for (int side = 0; side < 4; side++)
+        {
+            var a = pad.Corner(side);
+            var b = pad.Corner((side + 1) % 4);
+            var along = (b - a).normalized;
+            var outward = new Vector2(along.y, -along.x);
+            if (Vector2.Dot(outward, (a + b) * 0.5f - pad.centre) < 0f) outward = -outward;
+            float length = Vector2.Distance(a, b);
+            int n = Mathf.Max(1, Mathf.CeilToInt(length / ReachStep));
+            for (int i = 0; i <= n; i++)
+            {
+                var foot = Vector2.Lerp(a, b, i / (float)n);
+                var away = i == 0 ? (outward - along).normalized : i == n ? (outward + along).normalized : outward;
+                for (float d = ReachStep; d <= Influence; d += ReachStep)
+                {
+                    var p = foot + away * d;
+                    float before = Before(k, p.x, p.y);
+                    if (Mathf.Abs(Apply(k, p, before, out _, out _) - before) > 0.005f) most = Mathf.Max(most, d);
+                }
+            }
+        }
+        return Mathf.Min(Influence, most + ReachStep);
+    }
+
     void Index(int k)
     {
         var pad = pads[k];
-        float r = Mathf.Sqrt(pad.wide * pad.wide + pad.deep * pad.deep) * 0.5f + Influence;
+        float r = Mathf.Sqrt(pad.wide * pad.wide + pad.deep * pad.deep) * 0.5f + reach[k];
         int i0 = Mathf.FloorToInt((pad.centre.x - r) / CellSize), i1 = Mathf.FloorToInt((pad.centre.x + r) / CellSize);
         int j0 = Mathf.FloorToInt((pad.centre.y - r) / CellSize), j1 = Mathf.FloorToInt((pad.centre.y + r) / CellSize);
         for (int j = j0; j <= j1; j++)
             for (int i = i0; i <= i1; i++)
             {
                 var at = new Vector2(Mathf.Clamp(pad.centre.x, i * CellSize, (i + 1) * CellSize), Mathf.Clamp(pad.centre.y, j * CellSize, (j + 1) * CellSize));
-                if (pad.Outside(at) > Influence) continue;
+                if (pad.Outside(at) > reach[k]) continue;
                 long key = ((long)i << 32) ^ (uint)j;
                 if (!cells.TryGetValue(key, out var list)) cells[key] = list = new List<int>();
                 list.Add(k);

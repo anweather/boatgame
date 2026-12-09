@@ -1222,6 +1222,10 @@ and the sailing word follows once in brackets.
   fill held by a **retaining wall** of dry stone where it is deeper than a bank holds (0.35 m), else banked. Pads
   stacked up a slope are **terraces**: each one's wall stands on the one below. A wall's **cope** is its top course of
   stones set on edge.
+  A built thing's **footing** is its bottom course, sunk under the ground and standing proud of the wall; its **contact
+  band** is the ground within about a metre of its foot (lusher grass, damp earth, plants tucked at the foot, fallen
+  stones), read from the plan's footings, not from the screen (C145, the user: "built into the ground, not plopped").
+  A **spoil heap** is the earth and stone a fresh cut threw out, heaped at its end.
 
 **Hill path**
 : The worn earth path from the home village up the island's hill to the **shrine** at its top (B81): it

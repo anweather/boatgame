@@ -367,6 +367,19 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   --biome valley-earthwork`; from above without the Editor `dotnet run --project core/Islands -c Release -- earthwork
   <key> <png> [x0 z0 x1 z1 step]`. Rounds in `unity/Builds/pictures/villages/` (not in git).
 
+- **The fishing quarter and grounding (C145):** `Grounds/FishingQuarter` (plain, `FishingQuarterTests`) plans the
+  valley's poor fishing quarter (`valley-quarter`): a road levelled along the river on 2 m pads, cottages in rows up the
+  hill on cut and filled pads, fences, boats, net racks, a landing, clutter and a green; `Grounds/QuarterPieces` builds
+  them from the kit's plain parts (the shared looks `kit.rubble`, `kit.thatch`, `kit.net` ...), drawn by
+  `TestGroundScattered` through `ITestGround.Built`. Built into the ground, not plopped (the user): a cottage stands on a
+  footing sunk `Sunk` (0.3 m) and `FootProud` proud, its foot stained in four ragged bands (`kit.damp` to `kit.splash`)
+  fading up to about 0.75 m; `WorkedGround`'s footings (a plan's house outlines and fences, and its retaining walls'
+  feet and tops) make a contact band on the ground (`ContactBand`: lusher grass, damp on bare earth, no blades within
+  `Underfoot`), tufts tucked at every foot (`Hug`), fallen stones along stone lines (more by older ones) and a spoil heap
+  at each cut over `SpoilFrom`; a worn way (`WornLines`) gravels at its edge. `VillageDrawing` is the shape any village
+  plan is drawn from (`VillageGround.Make`). Views `ground-views-valley-quarter.txt`; rounds in
+  `unity/Builds/pictures/villages/` (not in git).
+
 ## Drawing a kit recipe (C45, for C44 too)
 
 - **In:** one or more `KitRecipe`s (`KitBuildings.Make(city, type, frontage, depth, seed, variant)` for a building,
