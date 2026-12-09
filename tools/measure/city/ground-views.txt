@@ -1,0 +1,17 @@
+# The test ground's views (C143, tools/measure/city/ground.mjs): metres on the ground (x east, z north from its south-west
+# corner, TestGround), each taken at noon and at golden hour. A view: its name, the eye's x z and its height over the
+# ground there, the point looked at x z and its height over the ground there, and where the 1.8 m figure stands (x z).
+# A walk: the film's way, x,z points walked at a walker's pace with the eyes 1.7 m over the ground.
+#
+# name          eye-x eye-z eye-up   at-x at-z at-up   figure-x figure-z
+flat              150    60    1.7    225  250   3.0        166       84
+flat-to-river     205   118    1.7    228  176   1.0        214      136
+bank-along        240   150    1.7    110  212   1.0        234      156
+bank-across       222   148    1.7    236  300   8.0        230      192
+strip             178   200    1.7    300  196   1.0        198      200
+up-slope          232   200    1.7    236  380  20.0        236      216
+down-slope        214   322    1.7    222  150   0.0        212      306
+hill              140   300    1.7    330  306   1.0        162      302
+above             430   -60  110.0    200  230   0.0        230      192
+above-hill        -70   340   60.0    230  210   0.0        230      192
+walk 168,108 214,140 236,151 258,158
