@@ -1996,6 +1996,19 @@ and the sailing word follows once in brackets.
   be passable only near high water; **slack water** is the still time
   between.
 
+**Tundra ground** (a biome test ground), and its **ice-wedge polygons**, **thaw ponds**, **pingo**, **beaded stream**,
+**braid plain** and **frost boils**
+: The tundra's test ground (C143's biome test grounds, `TundraGround`, `TundraGroundScatter`): a low arctic plain 400 m
+  square, no seed. **Ice-wedge polygons**: the plain cracked by frost into cells 5 to 25 m across, each bounded by a
+  trough over an ice wedge; **low-centred** where wet (rims either side of the trough, a wet or pooled middle),
+  **high-centred** where the wedges have thawed (deep troughs, a dry domed middle). **Thaw ponds**: water in hollows
+  where ground ice melted, long across the wind, each at its own level. A **pingo**: a hill of ground pushed up by ice
+  in a drained thaw pond's basin, its summit cracked; an old one collapses to a ring round a pond. A **beaded stream**:
+  a small stream running along the troughs, its pools (beads) where they meet. A **braid plain**: a meltwater stream's
+  gravel floor, its channels splitting and joining. **Frost boils**: bare round patches of earth the frost churns up,
+  stones pushed to their rims. Its covers: moss, **lichen** (pale, on dry ground and gravel), **sedge** (grassy, wet
+  ground), shingle, sand, earth, mud, snow and water.
+
 **Tag** and **home free**
 : Hide and seek's two ends for a hider (G4, `Games/HideAndSeek`). A **tag** is a seeker's empty hand closed on a hider
   within reach; the tagged hider wears a sandy handprint on the back and sits by the post. A hider who strikes the
