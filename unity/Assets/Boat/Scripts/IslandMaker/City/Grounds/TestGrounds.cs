@@ -88,6 +88,7 @@ public static class TestGrounds
         [MountainTestGround.Key] = new MountainTestGround(),
         [CoastalTestGround.Key] = new CoastalTestGround(),
         [FieldGround.Key] = new FieldGround(),
+        [FjordTestGround.Key] = new FjordTestGround(),
     };
 
     public static ITestGround Current { get; private set; } = all[Valley];

@@ -2,12 +2,13 @@ using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The test ground drawn (C143): the test ground in use (TestGrounds.Current, the river valley by default): its heights as one mesh, a metre apart on the ground and wider apart past its edges out to the haze, with a collider of the same mesh; coloured by a picture of half-metre points over the square, each the core's look there blended (river bed, mud and shingle at the water, earth on the steep and the worn lines, grass lush in the hollows and by the water and dry on the crowns), so no edge runs in steps, past the square each edge's last 60 m folded back and forth, so the ground beyond keeps its edge's look; the depth under the water a picture of its own for the water's shader (_TestGroundDepth, a metre a point, 3 m at its darkest); water that lies at its own level (a stream falling, a tarn, a pond: ITestGround.WaterAt) drawn as a mesh of its own over the wet metres in the water's material; the square as large as the ground says (ITestGround.Size); made when enabled, in the Editor too, and never saved into the scene.
+// The test ground drawn (C143): the test ground in use (TestGrounds.Current, the river valley by default): its heights as one mesh, a metre apart on the ground and wider apart past its edges out to the haze, with a collider of the same mesh; coloured by a picture of half-metre points over the square, each the core's look there blended (river bed, mud and shingle at the water, earth on the steep and the worn lines, grass lush in the hollows and by the water and dry on the crowns), so no edge runs in steps, past the square each edge's last 60 m folded back and forth, so the ground beyond keeps its edge's look; the depth under the water a picture of its own for the water's shader (_TestGroundDepth, a metre a point, 3 m at its darkest); water that lies at its own level (a stream falling, a tarn, a pond: ITestGround.WaterAt) drawn as a mesh of its own over the wet metres in the water's material; the square as large as the ground says (ITestGround.Size); a steep face's normals steadied over the 5 m round each point (the 1 m grid's columns down a cliff each faced their own way and striped it); made when enabled, in the Editor too, and never saved into the scene.
 [ExecuteAlways]
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider))]
 public class TestGroundDrawn : MonoBehaviour
 {
-    public const float Step = 1f, Beyond = 1600f, Grow = 1.05f, LookStep = 0.5f;
+    public const float Step = 1f, Beyond = 1600f, Grow = 1.05f, LookStep = 0.5f, SteadyFrom = 0.8f, SteadyFull = 0.55f;
+    public const int SteadyReach = 2;
     const float HollowReach = 6f;
 
     public static readonly Color LushGrass = new(0.17f, 0.3f, 0.08f), DryGrass = new(0.34f, 0.37f, 0.16f), Seeding = new(0.5f, 0.46f, 0.3f), Bed = new(0.22f, 0.2f, 0.15f);
@@ -95,6 +96,7 @@ public class TestGroundDrawn : MonoBehaviour
         mesh.uv = uv;
         mesh.triangles = triangles;
         mesh.RecalculateNormals();
+        mesh.normals = Steadied(mesh.normals, n);
         mesh.RecalculateBounds();
         look = new Texture2D(m, m, TextureFormat.RGBA32, true) { name = "Test ground look", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 8, hideFlags = HideFlags.DontSave };
         look.SetPixels32(colours);
@@ -161,4 +163,27 @@ public class TestGroundDrawn : MonoBehaviour
     }
 
     static float At(float[] fine, int m, int i, int j) => fine[Mathf.Clamp(j, 0, m - 1) * m + Mathf.Clamp(i, 0, m - 1)];
+
+    static Vector3[] Steadied(Vector3[] normals, int n)
+    {
+        var steadied = (Vector3[])normals.Clone();
+        System.Threading.Tasks.Parallel.For(0, n, j =>
+        {
+            for (int i = 0; i < n; i++)
+            {
+                var own = normals[j * n + i];
+                if (own.y >= SteadyFrom) continue;
+                var sum = Vector3.zero;
+                for (int dj = -SteadyReach; dj <= SteadyReach; dj++)
+                    for (int di = -SteadyReach; di <= SteadyReach; di++)
+                    {
+                        int a = Mathf.Clamp(i + di, 0, n - 1), b = Mathf.Clamp(j + dj, 0, n - 1);
+                        sum += normals[b * n + a];
+                    }
+                float steep = Mathf.Clamp01((SteadyFrom - own.y) / (SteadyFrom - SteadyFull));
+                steadied[j * n + i] = Vector3.Lerp(own, sum.normalized, steep).normalized;
+            }
+        });
+        return steadied;
+    }
 }
