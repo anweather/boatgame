@@ -2843,6 +2843,7 @@ GameObject:
   - component: {fileID: 4915436364342011}
   - component: {fileID: 4915436364342012}
   - component: {fileID: 4915436364342013}
+  - component: {fileID: 4915436364342014}
   m_Layer: 0
   m_Name: Sea
   m_TagString: Untagged
@@ -3055,10 +3056,22 @@ MonoBehaviour:
   m_GameObject: {fileID: 4915436364342000}
   m_Enabled: 1
   m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4231b590e4bf149ac941f58cc7e0d827, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Boat.Meteor::StormRoguesComing
+--- !u!114 &4915436364342011
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4915436364342000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 534818af3b6e9bc48894a2f8ff05e8b8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Boat.Sound::WorldSound
---- !u!114 &4915436364342011
+--- !u!114 &4915436364342012
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -3070,7 +3083,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1457cd3335404944abb29474ec03392d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Boat.Sound::DeedSound
---- !u!114 &4915436364342012
+--- !u!114 &4915436364342013
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -3087,7 +3100,7 @@ MonoBehaviour:
   water: {r: 0.03, g: 0.2, b: 0.24, a: 1}
   lightFalls: 8
   seeFor: 22
---- !u!114 &4915436364342013
+--- !u!114 &4915436364342014
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

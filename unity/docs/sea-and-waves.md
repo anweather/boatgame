@@ -774,6 +774,33 @@ own breaking crests (`Sea.BreakingAt`, `BreakingMany`, `SeaAhead`), with a gale'
 about, so the water a rogue pours aboard is the boats' as a storm crest's is (B286). A resting boat's guard
 (`BoatAfloat.SeaRisesAtMost`) leaves the sources' rise out.
 
+## A great storm's rogue waves (B163)
+
+`StormRogues` (`Scripts/Strike/`, the core's) cuts the sea into squares `Cell` (2 km) across and times `Slot` (10 min)
+long; the seed alone says which square and time holds one (half of them, `Share`), where in it and when (D2).
+`StormRoguesComing` (on the sea, `StormRoguesPart`) watches each second of the world's clock, on the keeper or alone: a
+rogue due within 1.5 km of the view comes only where the sea is a great storm's (its strength `GreatFrom` 4.9 and up),
+and `Meteors.StormRogue` raises it as the charm's rogue is raised (`WaveGroup.Rogue`, `RingInSea`, D41's sea sum) and
+sends it to every peer as a charm's cast (`StormRogueSent`, the sea's height in the cast's `from.y`), so the hulls float
+on and the sea draws the same wave on every machine. Its length is 16 times the sea's significant height (60 to 260 m),
+its crest 0.9 of it; it rises 3.5 lengths upwind on a 24-degree arc and runs in down the wind, standing higher as it
+gathers, peaks at its place and runs out, fading.
+
+| sea's Hs | length | the rogue alone, trough to crest | its crest | peaks after it rises |
+|---|---|---|---|---|
+| 6 m | 96 m | 10.2 m (1.69 Hs) | 5.4 m | 55 s |
+| 8 m | 128 m | 13.5 m (1.69 Hs) | 7.2 m | 63 s |
+| 10 m | 160 m | 17.0 m (1.70 Hs) | 9.0 m | 71 s |
+
+On the sea's own waves that is about twice the significant height. How often, in an hour of great storm: within 300 m of
+a boat 0.21 (one in about 4.7 hours), within 600 m 0.85, within 1 km 2.4 (one every 25 minutes), within 1.5 km 5.3.
+Its warning is the wave itself: a long wall seen rising across the sea upwind a minute before it arrives, growing as it
+comes. Not built (B163's spec): a longer lull in the sets before it, and the sea's sound changing.
+
+Checks: `core/Tests/StormRogueTests.cs` (the seed's places and times, the rate, the table);
+`tools/views/near/b163-rogue-views.txt` (the views' `rogue=<s>` raises one to peak s seconds in, `rogueahead=<m>` that
+far in front of the eye).
+
 ## Water in the air as clouds, and plumes at the cliffs (B160)
 
 The storm sea study's phase 2 (`../../docs/design/studies/storm-sea-look.md`), for looks only, beside `Spray`'s specks:

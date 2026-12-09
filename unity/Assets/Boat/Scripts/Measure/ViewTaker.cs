@@ -207,6 +207,7 @@ public class ViewTaker : MonoBehaviour
             if (apart || v.noSea) CloudFeature.Still = true;
             if (v.waves && theSea.InScene != null) theSea.InScene.SettleWaves();
             yield return null;
+            if (v.rogue is { } peaksIn && theSea.InScene != null) RogueAt(theSea.InScene, peaksIn, v.rogueAhead);
             yield return Shot(v, name);
             Record(v, name, apart);
             if (v.waves) WriteWaves(Path.Combine(folder, name + "-waves.txt"));
@@ -716,6 +717,18 @@ public class ViewTaker : MonoBehaviour
             sea.weather = sw;
         }
         else sky.driveSea = true;
+    }
+
+    static void RogueAt(Sea sea, float peaksIn, float ahead)
+    {
+        var look = Camera.main.transform.forward;
+        var eye = Camera.main.transform.position + new Vector3(look.x, 0f, look.z).normalized * ahead;
+        var wind = sea.WindAt(eye);
+        var way = new Vector2(wind.x, wind.z);
+        float hs = sea.Waves.SignificantHeight;
+        var meteors = Meteors.Here;
+        long risesAt = meteors.TickNow - (long)System.Math.Round((StormRogues.SecondsToPeak(hs) - peaksIn) * meteors.TicksPerSecond);
+        meteors.StormRogue(new Vector3(eye.x, 0f, eye.z), way.sqrMagnitude > 1e-6f ? way.normalized : Vector2.up, hs, risesAt);
     }
 
     static GameObject Near(ViewSpec v, Where w)

@@ -186,7 +186,7 @@ public class Meteors : MonoBehaviour
         }
     }
 
-    public const int CastSent = -1, GatherBegun = -20, GatherCast = -21, GatherCancelled = -22;
+    public const int CastSent = -1, GatherBegun = -20, GatherCast = -21, GatherCancelled = -22, StormRogueSent = -30;
 
     public MeteorFlight Cast(Vector3 from, Vector3 aim, int charge = 1)
     {
@@ -218,6 +218,11 @@ public class Meteors : MonoBehaviour
             return;
         }
         var cast = new MeteorCast(from.x, from.z, aim.x, aim.z, tick);
+        if (kind == CharmKind.Wave && on == StormRogueSent)
+        {
+            Here.RaiseStorm(from, aim, tick);
+            return;
+        }
         if (kind == CharmKind.Wave)
         {
             Here.Heards++;
@@ -248,6 +253,38 @@ public class Meteors : MonoBehaviour
             return true;
         }
         return Raise(new MeteorCast(from.x, from.z, aim.x, aim.z, tick)) != null;
+    }
+
+    public bool StormRogue(Vector3 focus, Vector2 wind, float hs, long risesAt)
+    {
+        var from = new Vector3(focus.x, hs, focus.z);
+        var way = new Vector3(wind.x, 0f, wind.y);
+        if (Shared.Together)
+        {
+            Shared.Send.Charm((int)CharmKind.Wave, from, way, risesAt, StormRogueSent, 0);
+            Debug.Log($"ROGUE storm at ({focus.x:0.0}, {focus.z:0.0}) rising at tick {risesAt}: sent to every peer");
+            return true;
+        }
+        return RaiseStorm(from, way, risesAt) != null;
+    }
+
+    public long TickNow => Play.TickAt(GameClock.World);
+
+    public int TicksPerSecond => Play.Spell.TicksPerSecond;
+
+    WaveGroup RaiseStorm(Vector3 from, Vector3 way, long risesAt)
+    {
+        if (!RogueAllowedAt(from.x, from.z))
+        {
+            Debug.Log($"ROGUE storm at ({from.x:0.0}, {from.z:0.0}): its place is on land, no wave");
+            return null;
+        }
+        var wave = StormRogues.At(from.x, from.z, risesAt, way.x, way.z, from.y, Play.Spell.TicksPerSecond);
+        var r = Play.Rules;
+        SeaHeightSources.Add(new RingInSea(new RingRise(wave), r.RogueShallowShare, new DeckBreak((float)r.RogueDeckInflow, (float)r.RogueDeckReach, (float)r.RogueDeckSurge, (float)r.RogueDeckSpray)));
+        Rogues.Add(wave);
+        Debug.Log($"ROGUE storm raised at tick {risesAt} at ({wave.X:0.0}, {wave.Z:0.0}), the sea {from.y:0.0} m: {wave.Length:0} m long, rising {wave.StartRadius:0} m upwind, peaking {StormRogues.Height(from.y):0.0} m over the sea {StormRogues.SecondsToPeak(from.y):0} s after it rises");
+        return wave;
     }
 
     public static bool RogueAllowedAt(double x, double z) => !MeteorTargets.OverLand(x, z, out _);

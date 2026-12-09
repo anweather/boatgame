@@ -36,6 +36,7 @@
     <GameModuleFile Include="$(Game)Strike/MeteorStrike.cs"                              Module="strike" />
     <GameModuleFile Include="$(Game)Strike/RogueWave.cs"                                 Module="strike" />
     <GameModuleFile Include="$(Game)Strike/StrikeRules.cs"                               Module="strike" />
+    <GameModuleFile Include="$(Game)Strike/StormRogues.cs"                               Module="strike" />
     <GameModuleFile Include="$(Game)Strike/StrikeTargets.cs"                             Module="strike" />
     <GameModuleFile Include="$(Game)Strike/WaveGroup.cs"                                 Module="strike" />
     <GameModuleFile Include="$(Game)LandPlan/BeachPlants.cs"                             Module="landplan" />
