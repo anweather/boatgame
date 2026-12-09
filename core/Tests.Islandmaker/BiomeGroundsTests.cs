@@ -5,7 +5,7 @@ using UnityEngine;
 public class BiomeGroundsTests
 {
     [Test]
-    public void EveryGroundsHeightIsFiniteOverTheSquareAndOutToTheHaze([Values("valley", "forest", "tundra", "mountain", "coastal", "field")] string key)
+    public void EveryGroundsHeightIsFiniteOverTheSquareAndOutToTheHaze([Values("valley", "forest", "tundra", "mountain", "coastal", "field", "fjord")] string key)
     {
         var g = TestGrounds.Of(key);
         var lines = TestGround.Lines(16f, 1600f, 1.05f, g.Size);

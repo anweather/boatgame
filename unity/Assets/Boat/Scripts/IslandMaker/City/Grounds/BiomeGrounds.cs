@@ -18,9 +18,9 @@ public sealed class TundraTestGround : ITestGround
 {
     public const string Key = "tundra";
 
-    public static readonly TestPalette Colours = new(new Color(0.3f, 0.33f, 0.14f), new Color(0.4f, 0.37f, 0.2f), new Color(0.56f, 0.52f, 0.38f),
-        new Color(0.3f, 0.25f, 0.18f), new Color(0.27f, 0.26f, 0.13f), new Color(0.45f, 0.43f, 0.4f), new Color(0.2f, 0.19f, 0.15f),
-        new Color(0.55f, 0.5f, 0.4f), new Color(0.88f, 0.9f, 0.93f), new Color(0.56f, 0.58f, 0.48f));
+    public static readonly TestPalette Colours = new(new Color(0.33f, 0.32f, 0.15f), new Color(0.42f, 0.36f, 0.2f), new Color(0.52f, 0.46f, 0.32f),
+        new Color(0.27f, 0.22f, 0.16f), new Color(0.3f, 0.26f, 0.12f), new Color(0.42f, 0.41f, 0.38f), new Color(0.2f, 0.19f, 0.15f),
+        new Color(0.43f, 0.42f, 0.39f), new Color(0.88f, 0.9f, 0.93f), new Color(0.5f, 0.51f, 0.43f));
 
     string ITestGround.Key => Key;
     public float Size => TundraGround.Size;
@@ -33,7 +33,8 @@ public sealed class TundraTestGround : ITestGround
     public TestLook Look(float x, float z, float height, float slope, float hollow)
     {
         var l = TundraGround.Look(x, z, height, slope, hollow);
-        return new TestLook(l.water, l.Moss, l.shingle, l.earth + l.mud, 0.85f, 0f, l.sand, l.snow, l.lichen);
+        float lush = Mathf.Clamp01(0.2f + 0.45f * l.Moss + 0.3f * l.sedge);
+        return new TestLook(l.water, l.Moss, l.shingle, l.earth + l.mud, lush, 0.35f, l.sand, l.snow, l.lichen * 0.7f);
     }
 
     public TestGroundScatter Scatter()
@@ -45,10 +46,10 @@ public sealed class TundraTestGround : ITestGround
             switch (p.kind)
             {
                 case TundraPlantKind.Willow:
-                    s.trees.Add(BiomeGrounds.Shrub(p.at, p.wide, p.high, p.turn, p.tone, TestSpecies.Birch));
+                    s.trees.Add(BiomeGrounds.Shrub(p.at, p.wide * 0.8f, Mathf.Min(p.high, 0.6f) * 0.7f, p.turn, p.tone * 0.4f, TestSpecies.Alder));
                     break;
                 case TundraPlantKind.Birch:
-                    s.trees.Add(BiomeGrounds.Shrub(p.at, p.wide, p.high, p.turn, p.tone, TestSpecies.Beech));
+                    s.trees.Add(BiomeGrounds.Shrub(p.at, p.wide * 0.8f, Mathf.Min(p.high, 0.5f) * 0.7f, p.turn, p.tone * 0.4f, TestSpecies.Beech));
                     break;
                 default:
                     s.tufts.Add(new TestTuft(p.at, p.wide, p.high, p.turn, p.tone, p.kind == TundraPlantKind.Tussock ? TestTuftKind.Tussock : TestTuftKind.Rush));
@@ -109,7 +110,7 @@ public sealed class MountainTestGround : ITestGround
             }
             var species = t.kind == MountainTreeKind.Pine ? TestSpecies.Pine : TestSpecies.Spruce;
             float clear = species == TestSpecies.Pine ? 0.55f : 0.1f + 0.2f * (TestGround.Hash(k, 4, 902) * 0.5f + 0.5f);
-            s.trees.Add(new TestTree(t.at, t.high, t.crown, t.high * 0.011f, t.lean, turn, t.tone, TestTreeKind.Conifer, species, clear));
+            s.trees.Add(new TestTree(t.at, t.high, t.crown, t.high * 0.011f, t.lean * Mathf.Deg2Rad, turn, t.tone, TestTreeKind.Conifer, species, clear));
         }
         return s;
     }
@@ -121,7 +122,7 @@ public sealed class CoastalTestGround : ITestGround
 
     public static readonly TestPalette Colours = new(new Color(0.2f, 0.31f, 0.09f), new Color(0.37f, 0.38f, 0.18f), new Color(0.46f, 0.48f, 0.34f),
         new Color(0.33f, 0.26f, 0.18f), new Color(0.2f, 0.19f, 0.15f), new Color(0.46f, 0.44f, 0.41f), new Color(0.42f, 0.38f, 0.3f),
-        new Color(0.36f, 0.35f, 0.33f), new Color(0.88f, 0.9f, 0.93f), new Color(0.74f, 0.67f, 0.52f));
+        new Color(0.36f, 0.35f, 0.33f), new Color(0.88f, 0.9f, 0.93f), new Color(0.64f, 0.58f, 0.45f));
 
     string ITestGround.Key => Key;
     public float Size => CoastalGround.Size;
@@ -139,10 +140,11 @@ public sealed class CoastalTestGround : ITestGround
     public TestLook Look(float x, float z, float height, float slope, float hollow)
     {
         var l = CoastalGround.Look(x, z, CoastalGround.At(x, z), slope, hollow);
-        float wetSand = l.sand * l.wet * 0.75f, wetStone = (l.rock + l.shingle) * l.wet * 0.35f;
+        float wetSand = l.sand * Mathf.Clamp01(l.wet * 1.4f) * 0.6f, wetStone = (l.rock + l.shingle) * l.wet * 0.35f;
         float weed = l.rock * l.weed;
         float duneSand = l.dune * 0.45f;
-        return new TestLook(l.water + wetSand, l.mud + weed + wetStone, l.shingle + l.scree - wetStone * 0.5f, l.earth, Mathf.Clamp01(l.lush * (1f - l.dune)), Mathf.Clamp01(l.dune * 2f),
+        float turf = 0.75f + 0.25f * (TestGround.Patch(x, z, 26f, 1501) - 0.5f) * 2f;
+        return new TestLook(l.water + wetSand, l.mud + weed + wetStone, l.shingle + l.scree - wetStone * 0.5f, l.earth, Mathf.Clamp01(l.lush * turf * (1f - l.dune)), Mathf.Clamp01(l.dune * 2f + 0.25f * (1f - l.lush)),
             l.rock - weed - wetStone * 0.5f, 0f, l.sand - wetSand + duneSand);
     }
 
@@ -173,6 +175,81 @@ public sealed class CoastalTestGround : ITestGround
                     var kind = t.kind == CoastalThingKind.Marram || t.kind == CoastalThingKind.Rush ? TestTuftKind.Rush : TestTuftKind.Tussock;
                     s.tufts.Add(new TestTuft(t.at, t.size, t.high, t.turn, t.tone, kind));
                     break;
+            }
+        return s;
+    }
+}
+
+public sealed class FjordTestGround : ITestGround
+{
+    public const string Key = "fjord";
+    public const float StreamWater = 0.75f;
+
+    public static readonly TestPalette Colours = new(new Color(0.2f, 0.3f, 0.1f), new Color(0.38f, 0.38f, 0.2f), new Color(0.5f, 0.47f, 0.33f),
+        new Color(0.26f, 0.19f, 0.17f), new Color(0.2f, 0.23f, 0.11f), new Color(0.44f, 0.43f, 0.4f), new Color(0.2f, 0.19f, 0.15f),
+        new Color(0.36f, 0.36f, 0.35f), new Color(0.9f, 0.91f, 0.94f), new Color(0.6f, 0.55f, 0.43f));
+
+    string ITestGround.Key => Key;
+    public float Size => FjordGround.Size;
+    public float Water => FjordGround.Water;
+    public TestPalette Palette => Colours;
+    public float Height(float x, float z) => FjordGround.Height(x, z);
+    public float Folded(float v) => BiomeGrounds.Fold(v, Size);
+
+    public float WaterAt(float x, float z)
+    {
+        float h = FjordGround.Height(x, z);
+        if (h <= FjordGround.Water || FjordGround.Form(x, z) == FjordForm.Rock) return float.NegativeInfinity;
+        var p = new Vector2(x, z);
+        float stream = FjordGround.Distance(FjordGround.HangingStream, p, out _, out _);
+        if (FjordGround.FanStream != null) stream = Mathf.Min(stream, FjordGround.Distance(FjordGround.FanStream, p, out _, out _));
+        if (stream >= FjordGround.StreamHalf) return float.NegativeInfinity;
+        return h + StreamWater * FjordGround.StreamDeep * (1f - stream / FjordGround.StreamHalf);
+    }
+
+    public TestLook Look(float x, float z, float height, float slope, float hollow) => FjordGround.Look(x, z, height, slope, hollow, FjordGround.Form(x, z)) switch
+    {
+        FjordCover.Water => new TestLook(1f, 0f, 0f, 0f, 0.5f),
+        FjordCover.Mud => new TestLook(0f, 0.7f, 0f, 0.3f, 0.5f),
+        FjordCover.Sand => new TestLook(0f, 0f, 0f, 0f, 0.5f, 0f, 0f, 0f, 1f),
+        FjordCover.Shingle => new TestLook(0f, 0f, 1f, 0f, 0.5f),
+        FjordCover.Heather => new TestLook(0f, 0.15f, 0f, 0.85f, 0.4f),
+        FjordCover.Moss => new TestLook(0f, 0.85f, 0f, 0f, 0.8f),
+        FjordCover.Scree => new TestLook(0f, 0f, 0.6f, 0f, 0.3f, 0f, 0.4f),
+        FjordCover.Rock => new TestLook(0f, 0f, 0f, 0f, 0.3f, 0f, 1f),
+        FjordCover.Slab => new TestLook(0f, 0f, 0.3f, 0f, 0.3f, 0f, 0.7f),
+        FjordCover.Snow => new TestLook(0f, 0f, 0f, 0f, 0.3f, 0f, 0f, 1f),
+        _ => new TestLook(0f, 0f, 0f, 0f, 0.55f),
+    };
+
+    public TestGroundScatter Scatter()
+    {
+        var made = FjordGroundScatter.Make();
+        var s = new TestGroundScatter();
+        foreach (var t in made.stones) s.stones.Add(BiomeGrounds.Stone(t.at, t.size, t.flat, t.turn, t.tone, t.shape));
+        foreach (var p in made.plants)
+            switch (p.kind)
+            {
+                case FjordPlantKind.Juniper:
+                    s.trees.Add(BiomeGrounds.Shrub(p.at, p.wide, p.high, p.turn, p.tone, TestSpecies.Spruce));
+                    break;
+                case FjordPlantKind.Fern:
+                    s.tufts.Add(new TestTuft(p.at, p.wide, p.high, p.turn, p.tone, TestTuftKind.Fern));
+                    break;
+                case FjordPlantKind.Rush:
+                    s.tufts.Add(new TestTuft(p.at, p.wide, p.high, p.turn, p.tone, TestTuftKind.Rush));
+                    break;
+                default:
+                    s.tufts.Add(new TestTuft(p.at, p.wide, p.high, p.turn, p.kind == FjordPlantKind.Heather ? p.tone * 0.3f : p.tone, TestTuftKind.Tussock));
+                    break;
+            }
+        foreach (var t in made.trees)
+            for (int k = 0; k < t.stems; k++)
+            {
+                float a = (t.turn + k * 137f) * Mathf.Deg2Rad, off = k == 0 ? 0f : 0.35f;
+                var foot = t.at + new Vector3(Mathf.Cos(a) * off, 0f, Mathf.Sin(a) * off);
+                float high = t.high * (k == 0 ? 1f : 0.8f), lean = (t.lean + 6f * k) * Mathf.Deg2Rad;
+                s.trees.Add(new TestTree(foot, high, t.crown * (k == 0 ? 1f : 0.7f), high * 0.012f, lean, t.turn + k * 137f, t.tone, TestTreeKind.Broadleaf, TestSpecies.Birch, 0.35f));
             }
         return s;
     }

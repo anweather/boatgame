@@ -4,8 +4,8 @@ using UnityEngine;
 public sealed class FieldGround : ITestGround
 {
     public const string Key = "field";
-    public const float WaterLevel = 1f, BrookHalf = 1.4f, BrookDeep = 0.55f, LaneHalf = 2f, LaneSunk = 0.65f, HedgeHalf = 1.1f, MarginTo = 4.5f;
-    public const float FieldEvery = 80f, From = -160f, To = 560f, FieldStep = 2f, FoldBand = 60f, GreenReach = 17f, GreenBlend = 8f;
+    public const float DrillApart = 0.7f, WaterLevel = 1f, BrookHalf = 1.4f, BrookDeep = 0.55f, LaneHalf = 2f, LaneSunk = 0.65f, HedgeHalf = 1.1f, MarginTo = 4.5f;
+    public const float FieldEvery = 80f, From = -20f, To = 420f, FieldStep = 2f, GreenReach = 17f, GreenBlend = 8f;
 
     public static readonly Vector2[] Lane =
     {
@@ -36,13 +36,15 @@ public sealed class FieldGround : ITestGround
     public float Water => WaterLevel;
     public float WaterAt(float x, float z) => float.NegativeInfinity;
     public TestPalette Palette => Colours;
-    public float Folded(float v) => v < 0f ? Mathf.PingPong(-v, FoldBand) : v > TestGround.Size ? TestGround.Size - Mathf.PingPong(v - TestGround.Size, FoldBand) : v;
+    public float Folded(float v) => Mathf.PingPong(v, TestGround.Size);
 
     public float FromLane(float x, float z) => Field(ref laneField, laneLine, x, z);
 
     public float FromBrook(float x, float z) => Field(ref brookField, brookLine, x, z);
 
-    public float Height(float x, float z)
+    public float Height(float x, float z) => HeightIn(Folded(x), Folded(z));
+
+    float HeightIn(float x, float z)
     {
         float b = FromBrook(x, z);
         float rolling = 2.4f * TestGround.Noise(x / 170f, z / 170f, 1101) + 1.1f * TestGround.Noise(x / 65f, z / 65f, 1102) + 0.25f * TestGround.Noise(x / 22f, z / 22f, 1103);
@@ -147,13 +149,15 @@ public sealed class FieldGround : ITestGround
             }
             case Use.Corn:
             {
-                float bare = tramline ? 0.75f : 0.22f * wave * wave + 0.08f;
-                return new TestLook(0f, 0f, 0f, bare * into, Mathf.Clamp01(0.75f + 0.2f * patchy), 0f);
+                float drill = 0.5f + 0.5f * Mathf.Sin(furrow * Mathf.PI * 2f / DrillApart);
+                float bare = tramline ? 0.8f : Mathf.Clamp01((0.55f - drill) * 2.2f) * 0.75f + 0.05f;
+                return new TestLook(0f, 0f, 0f, bare * into, Mathf.Clamp01(0.35f + 0.15f * patchy), Mathf.Clamp01(0.95f * into));
             }
             case Use.Stubble:
             {
-                float bare = tramline ? 0.5f : 0.3f * wave * wave;
-                return new TestLook(0f, 0f, 0f, bare * into, 0.05f, Mathf.Clamp01(0.95f * into));
+                float bare = tramline ? 0.45f : 0.12f + 0.2f * wave * wave;
+                float straw = Mathf.Clamp01(0.75f - bare) * into;
+                return new TestLook(0f, 0f, 0f, bare * into, 0.05f, 0.5f, 0f, 0f, straw);
             }
             case Use.Meadow:
                 return new TestLook(0f, 0f, 0f, 0f, Mathf.Clamp01(0.6f + 0.35f * patchy + 0.3f * damp), Mathf.Clamp01(0.55f + 0.4f * TestGround.Patch(x, z, 25f, 1122)));

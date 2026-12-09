@@ -465,6 +465,14 @@ and the sailing word follows once in brackets.
   terminal across it where the ice ended. A **riegel** is the rock step across a valley below a cirque, its knobs
   smoothed by the ice up-valley and plucked steep down-valley. The **treeline** is the height above which no tree
   stands; at it the trees grow as **krummholz**, low and pressed by the wind.
+**Fjord ground**, **trough**, **hanging valley**, **notch**, **couloir**, **scree cone**, **fan** and **delta plain** (a biome test ground's)
+: The fjord's test ground (C143's biome grounds, `FjordGround`): 800 m square, no seed. The **trough** is the U a glacier
+  carved, drowned by the sea: walls rising 330 to 450 m from the water, steepest high up, rounding onto the shoulders.
+  A **hanging valley** is a side valley whose floor stops some 200 m over the trough, its stream cut a **notch** in its
+  lip and falls from it down the wall. A **couloir** is a gully worn down the wall's fall line; under each one a **scree
+  cone** of fallen blocks lies at the angle of repose, largest at its toe. A **fan** is the gentler cone a stream builds
+  where it leaves the wall (the fall's). The **delta plain** is the flat the river laid at the trough's head, a metre or
+  two over the water, ending in a low bank onto tidal flats; the quarter's site is on it.
 
 **The sea's reach**, **embankment**, **boardwalk** and **mooring**
 : How high the sea runs up a great city's shore (C41, `CityShore`): the game has no tide, so it is the surf's highest
