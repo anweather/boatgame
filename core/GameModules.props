@@ -185,6 +185,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/MountainGroundScatter.cs"   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/MountainVillageDrawn.cs"    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/QuarterPieces.cs"           Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/SpoilGround.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/TestGrounds.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/TundraGround.cs"            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/TundraGroundScatter.cs"     Module="islandmaker" />

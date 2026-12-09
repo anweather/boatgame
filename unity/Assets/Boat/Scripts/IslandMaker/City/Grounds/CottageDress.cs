@@ -1,12 +1,13 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// How a village house is dressed (C145, the villages' house variety): its walling (bare rubble laid stone by stone, limewashed or cob render, logs, boards, or rubble below and logs above), its door and windows (more of them on a lived-in house, a second row on a tall one, few on a barn), and for a rubble house its faces as stones in rough courses with long and short quoins at the corners, a lintel over each opening and a sill under each window; for a turf roof, grass grown on it. The kit draws the walls behind and the render (QuarterPieces.Cottage); the stones and the grass go in the ground's scatter.
+// How a village house is dressed (C145, the villages' house variety): its walling (bare rubble laid stone by stone, limewashed or cob render, logs, boards, or rubble below and logs above), its door and windows (more of them on a lived-in house, a second row on a tall one, few on a barn, a boarded shed or barn a wide door and a vent high in an end), and for a rubble house its faces as stones in rough courses with long and short quoins at the corners, a lintel over each opening and a sill under each window; for a turf roof, grass grown on it; where the ground falls away from a house held on its pad its faces go on down to the ground as an underbuild, a washed or boarded house stood on a plinth of the same stones; a lived-in house's door reached over a worn threshold stone and, where the ground below is lower, steps of slabs down to it. The kit draws the walls behind and the render (QuarterPieces.Cottage); the stones and the grass go in the ground's scatter.
 public enum VillageWalling { Rubble, Limewash, Cob, Log, Plank, RubbleAndLog }
 
 public static class CottageDress
 {
-    public const float Window = 0.7f, Sill = 0.95f, WindowHigh = 0.75f, DoorWide = 0.9f, DoorHigh = 1.85f, Storey = 2.6f, LogFrom = 1.6f;
+    public const float BigDoorFrom = 4.2f, Window = 0.7f, Sill = 0.95f, WindowHigh = 0.75f, DoorWide = 0.9f, DoorHigh = 1.85f, Storey = 2.6f, LogFrom = 1.6f;
 
     static float U(int a, int b, int c) => 0.5f + 0.5f * TestGround.Hash(a, b, c);
 
@@ -35,6 +36,14 @@ public static class CottageDress
         int seed = h.seed;
         if (!h.chimney)
         {
+            if (Boards(h.walling) && h.wide > BigDoorFrom)
+            {
+                float w = Mathf.Min(h.wide - 1.2f, 2f + 0.8f * U(seed, 11, 705));
+                float at = Mathf.Clamp((h.wide - w) * (0.35f + 0.3f * U(seed, 12, 705)), 0.5f, h.wide - w - 0.5f);
+                list[0] = (0, new KitOpening(at, w, Mathf.Min(h.eaves - 0.3f, 2f + 0.35f * U(seed, 13, 705))));
+                if (h.deep > 4f) list.Add((U(seed, 14, 705) < 0.5f ? 2 : 3, new KitOpening((h.deep - 2f * t) * 0.5f - 0.3f, 0.6f, 0.35f, h.eaves - 0.7f)));
+                return list;
+            }
             if (h.wide > 4f) list.Add((0, new KitOpening(doorAt > h.wide * 0.5f ? 0.6f : h.wide - 1.1f, 0.45f, 0.4f, 1.3f)));
             return list;
         }
@@ -66,26 +75,76 @@ public static class CottageDress
 
     public static Vector2 Corner(VillageHouse h) => h.at - h.Across * (h.wide * 0.5f) + h.front * (h.deep * 0.5f);
 
-    public static void Scatter(TestGroundScatter s, IEnumerable<VillageHouse> houses)
+    public const float PlinthUnderWash = 0.14f, PlinthUnderBoards = 0.45f, StepRise = 0.17f, StepTread = 0.34f, Threshold = 0.13f;
+
+    public static void Scatter(TestGroundScatter s, IEnumerable<VillageHouse> houses, Func<float, float, float> height = null)
     {
         foreach (var h in houses)
         {
-            if (h.walling is VillageWalling.Rubble or VillageWalling.RubbleAndLog) Faces(s, h);
+            var below = Below(h, height);
+            if (h.walling is VillageWalling.Rubble or VillageWalling.RubbleAndLog) Faces(s, h, below, h.walling == VillageWalling.RubbleAndLog ? Mathf.Min(h.eaves, LogFrom) : h.eaves);
+            else Faces(s, h, below, Boards(h.walling) ? PlinthUnderBoards : PlinthUnderWash);
             if (h.roof == CityLooks.Turf) Grass(s, h);
+            if (h.chimney || !Boards(h.walling)) Step(s, h, below);
         }
     }
 
-    static Vector3 World(VillageHouse h, Vector3 local)
+    public static Func<Vector2, float> Below(VillageHouse h, Func<float, float, float> height)
+    {
+        if (height == null) return _ => 0f;
+        return local =>
+        {
+            var w = World(h, new Vector3(local.x, 0f, local.y));
+            return height(w.x, w.z) - h.floor;
+        };
+    }
+
+    public static Vector2 Outside(VillageHouse h, int side, float along, float off = 0.15f) => side switch
+    {
+        0 => new Vector2(along, -off),
+        1 => new Vector2(along, h.deep + off),
+        2 => new Vector2(-off, along),
+        _ => new Vector2(h.wide + off, along),
+    };
+
+    public static Vector3 World(VillageHouse h, Vector3 local)
     {
         var c = Corner(h);
         return new Vector3(c.x, h.floor, c.y) + Quaternion.Euler(0f, h.Turn, 0f) * local;
     }
 
-    static void Faces(TestGroundScatter s, VillageHouse h)
+    static void Step(TestGroundScatter s, VillageHouse h, Func<Vector2, float> below)
     {
-        var openings = Openings(h, DoorAt(h));
+        float doorAt = DoorAt(h);
+        float mid = doorAt + DoorWide * 0.5f;
+        int seed = h.seed;
+        float wide = DoorWide + 0.3f + 0.2f * U(seed, 1, 961);
+        float sill = Threshold * (0.85f + 0.3f * U(seed, 2, 961));
+        float ground = below(new Vector2(mid, -StepTread - 0.2f));
+        float top = 0.02f;
+        float z = -0.5f * (0.42f + 0.1f * U(seed, 3, 961)) + 0.06f;
+        int n = 0;
+        while (true)
+        {
+            float tread = n == 0 ? 0.42f + 0.1f * U(seed, 3, 961) : StepTread * (0.9f + 0.2f * U(seed, n, 963));
+            float bottom = Mathf.Max(top - sill - 0.15f, ground - 0.1f);
+            float high = top - bottom;
+            var c = World(h, new Vector3(mid + 0.04f * H(seed, n, 965), 0f, z));
+            float w = wide * (n == 0 ? 1f : 0.9f + 0.15f * U(seed, n, 967));
+            s.stones.Add(new TestStone(new Vector3(c.x, h.floor + bottom + high * 0.5f + high * 0.35f, c.z), w, high / w, h.Turn + 3f * H(seed, n, 969), 0.4f + 0.5f * U(seed, n, 971), TestGroundScatter.Shapes + (seed + n) % TestGroundScatter.Slabs, tread, 1.5f * H(seed, n, 973), true));
+            n++;
+            top -= StepRise * (0.9f + 0.2f * U(seed, n, 975));
+            z -= tread * 0.5f + StepTread * 0.5f;
+            ground = below(new Vector2(mid, z - StepTread * 0.5f - 0.1f));
+            if (top < ground + 0.08f || n > 6) break;
+        }
+    }
+
+    static void Faces(TestGroundScatter s, VillageHouse h, Func<Vector2, float> below, float top)
+    {
+        bool full = top >= h.eaves - 0.01f || h.walling == VillageWalling.RubbleAndLog;
+        var openings = full ? Openings(h, DoorAt(h)) : new List<(int side, KitOpening o)>();
         float t = Thick(h.walling);
-        float top = h.walling == VillageWalling.RubbleAndLog ? Mathf.Min(h.eaves, LogFrom) : h.eaves;
         bool gabled = h.roof != CityLooks.Thatch && !h.lean;
         float houseTone = 0.25f * H(h.seed, 9, 911);
         for (int side = 0; side < 4; side++)
@@ -95,8 +154,13 @@ public static class CottageDress
             float shift = alongX ? 0f : t;
             var holes = new List<KitOpening>();
             foreach (var (sd, o) in openings) if (sd == side) holes.Add(new KitOpening(o.at + shift, o.wide, o.high, o.sill));
-            bool end = !alongX && gabled && h.walling == VillageWalling.Rubble;
-            float y = -QuarterPieces.Sunk;
+            if (!full)
+                foreach (var (sd, o) in Openings(h, DoorAt(h)))
+                    if (sd == side && o.IsDoor) holes.Add(new KitOpening(o.at + shift, o.wide, 1f, -0.04f));
+            bool end = full && !alongX && gabled && h.walling == VillageWalling.Rubble;
+            float lowest = 0f;
+            for (float a = 0f; a <= length + 0.01f; a += 0.4f) lowest = Mathf.Min(lowest, below(Outside(h, side, Mathf.Min(a, length))));
+            float y = lowest - QuarterPieces.Sunk;
             int row = 0;
             while (true)
             {
@@ -118,17 +182,19 @@ public static class CottageDress
                     float lift = end ? h.rise * (1f - Mathf.Abs((from + to) * 0.5f - length * 0.5f) / (length * 0.5f + 0.35f)) : 0f;
                     if (y + course * 0.5f > top + lift - 0.02f) continue;
                     float high = course * (0.84f + 0.16f * U(id, h.seed, 925));
+                    if (y + high < below(Outside(h, side, Mathf.Clamp((from + to) * 0.5f, 0f, length))) - 0.12f) continue;
                     Cut(s, h, side, holes, from, to, y, high, row == 0, id, houseTone, length, t);
                 }
                 y += course;
                 row++;
             }
-            foreach (var o in holes)
-            {
-                float lintel = o.sill + o.high;
-                Stone(s, h, side, o.at - 0.18f, o.at + o.wide + 0.18f, lintel, 0.2f, 0.06f, 0.4f, 0.75f + 0.2f * houseTone, length, t);
-                if (!o.IsDoor) Stone(s, h, side, o.at - 0.06f, o.at + o.wide + 0.06f, o.sill - 0.08f, 0.08f, 0.09f, 0.3f, 0.8f, length, t);
-            }
+            if (full)
+                foreach (var o in holes)
+                {
+                    float lintel = o.sill + o.high;
+                    Stone(s, h, side, o.at - 0.18f, o.at + o.wide + 0.18f, lintel, 0.2f, 0.06f, 0.4f, 0.75f + 0.2f * houseTone, length, t);
+                    if (!o.IsDoor) Stone(s, h, side, o.at - 0.06f, o.at + o.wide + 0.06f, o.sill - 0.08f, 0.08f, 0.09f, 0.3f, 0.8f, length, t);
+                }
         }
     }
 
@@ -168,7 +234,7 @@ public static class CottageDress
         local.y = y + high * 0.5f;
         var w = World(h, local);
         float turn = h.Turn + (side < 2 ? 0f : -90f) + 2.5f * H((int)(mid * 97f), side, 931);
-        s.stones.Add(new TestStone(new Vector3(w.x, w.y + high * 0.35f, w.z), (to - from) * 0.97f, high / Mathf.Max(0.05f, (to - from) * 0.97f), turn, tone, TestGroundScatter.Shapes + Mathf.Abs((int)(mid * 31f) + side) % TestGroundScatter.Slabs, depth));
+        s.stones.Add(new TestStone(new Vector3(w.x, w.y + high * 0.35f, w.z), (to - from) * 0.97f, high / Mathf.Max(0.05f, (to - from) * 0.97f), turn, tone, TestGroundScatter.Shapes + Mathf.Abs((int)(mid * 31f) + side) % TestGroundScatter.Slabs, depth, 0f, true));
     }
 
     static void Grass(TestGroundScatter s, VillageHouse h)

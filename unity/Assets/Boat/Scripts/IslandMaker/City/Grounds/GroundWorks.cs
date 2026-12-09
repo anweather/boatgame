@@ -2,14 +2,16 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Earthwork on a test ground (C144, the user 2026-12-08: "levelling cuts into the hill and leaves a scar on the uphill side; filling the downhill side needs a retaining wall holding the earth; terraces stack"): pads, each a footprint (a turned rectangle) and a wanted floor height, worked into the ground in order of their floors, the lowest first, so a higher pad's wall stands on a lower one and never the other way. Inside a pad the ground is its floor. Uphill of it the ground is cut down to the floor and rises from its edge as a scar face as steep as the ground stands bare (earth or rock). Downhill the floor is filled out over the ground: a fill deeper than WallFrom at the pad's edge is held by a retaining wall WallThick across, its face battered, the ground stepping down to the ground before at its middle line; a shallower fill is banked as loose earth stands. Every height is the ground before and the pads near it, so the same pads give the same ground in any order asked.
+// Earthwork on a test ground (C144, the user 2026-12-08: "levelling cuts into the hill and leaves a scar on the uphill side; filling the downhill side needs a retaining wall holding the earth; terraces stack"): pads, each a footprint (a turned rectangle) and a wanted floor height, worked into the ground in order of their floors, the lowest first, so a higher pad's wall stands on a lower one and never the other way. Inside a pad the ground is its floor. Uphill of it the ground is cut down to the floor and rises from its edge as a scar face as steep as the ground stands bare (earth or rock). Downhill the floor is filled out over the ground: a fill deeper than WallFrom at the pad's edge is held by a retaining wall WallThick across, its face battered, the ground stepping down to the ground before at its middle line; a shallower fill is banked as loose earth stands. A pad held by what stands on it (a house whose own walls go down to the ground) is cut into the hill but never filled or walled: the ground falls away from its edge as it was. Every height is the ground before and the pads near it, so the same pads give the same ground in any order asked.
 public readonly struct EarthPad
 {
     public readonly Vector2 centre;
     public readonly float wide, deep, turn, floor, bare;
+    public readonly bool held;
 
-    public EarthPad(Vector2 centre, float wide, float deep, float turn, float floor, float bare = 1f)
+    public EarthPad(Vector2 centre, float wide, float deep, float turn, float floor, float bare = 1f, bool held = false)
     {
+        this.held = held;
         this.centre = centre;
         this.wide = wide;
         this.deep = deep;
@@ -163,6 +165,7 @@ public sealed class GroundWorks
         if (d <= 0f) return pad.floor;
         if (d > reach[k]) return before;
         if (before >= pad.floor) return Mathf.Min(before, pad.floor + d * stands(p.x, p.y));
+        if (pad.held) return before;
         if (pad.floor - Edge(k, p) > WallFrom)
         {
             walled = d <= WallThick;
@@ -243,6 +246,7 @@ public sealed class GroundWorks
     void Walls(int k)
     {
         var pad = pads[k];
+        if (pad.held) return;
         for (int s = 0; s < 4; s++)
         {
             var e = edges[k][s];

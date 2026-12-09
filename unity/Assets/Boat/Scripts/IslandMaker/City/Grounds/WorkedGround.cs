@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// A test ground with its earthwork done (C144): another ground's heights with its pads cut and filled (GroundWorks), its cover the ground's own but on the pads (worked earth, as bare as each pad says), on the scars (raw earth, stony at the foot, rock where the cut goes deep or the ground was rock) and over the fills (loose earth); what lay or stood where the ground was worked taken away, and the retaining walls laid as dry stone in courses, battered back, a coping of flat stones over the fill. Drawn at half a metre, so a wall's step and a scar's edge are sharp.
+// A test ground with its earthwork done (C144): another ground's heights with its pads cut and filled (GroundWorks), its cover the ground's own but on the pads (worked earth, as bare as each pad says), on the scars (raw earth, stony at the foot, rock where the cut goes deep or the ground was rock) and over the fills (loose earth); what lay or stood where the ground was worked taken away, the hillside near the village (within TendedNear to TendedFar of its pads) grazed and worked: where it is not steep its rock, scree and heather give way to grass and soil and its loose stones are cleared, the rock left only where it is too steep to work; and the retaining walls laid as dry stone in courses, battered back, coped over the fill as a dry-stone wall is (FieldWalls.Cope). Drawn at half a metre, so a wall's step and a scar's edge are sharp.
 public sealed class WorkedGround : ITestGround
 {
-    public const float RockBelow = 2.2f, Worked = 0.03f, CourseLow = 0.12f, CourseHigh = 0.3f, StoneShort = 0.35f, StoneLong = 1.1f, FootUnder = 0.3f, FootProud = 0.1f, StainHigh = 0.8f, StainDark = 0.45f, CopingHigh = 0.05f, Cope = 0.32f, ScarCell = 0.45f;
+    public const float RockBelow = 2.2f, Worked = 0.03f, CourseLow = 0.12f, CourseHigh = 0.3f, StoneShort = 0.35f, StoneLong = 1.1f, FootUnder = 0.3f, FootProud = 0.1f, StainHigh = 0.8f, StainDark = 0.45f, CopingHigh = 0.05f, ScarCell = 0.45f;
 
     readonly ITestGround ground;
     readonly Func<ITestGround, IEnumerable<EarthPad>> laid;
@@ -55,7 +55,7 @@ public sealed class WorkedGround : ITestGround
 
     bool RockAt(float x, float z) => ground.Granite || TestGrounds.LookAt(ground, x, z).rock > 0.5f;
 
-    public const float ContactBand = 1.3f, Underfoot = 0.22f, Hug = 0.72f;
+    public const float ContactBand = 1.3f, HaloBand = 2.9f, HaloLush = 0.5f, DripReach = 0.75f, DripWet = 0.5f, Underfoot = 0.22f, Hug = 0.72f;
 
     public List<(Vector2[] line, bool stone, bool closed)> Feet
     {
@@ -99,8 +99,77 @@ public sealed class WorkedGround : ITestGround
         if (w.Cut > Worked) return ScarLook(x, z, w, ground.Look(x, z, w.natural, slope, hollow));
         if (w.wall) return Turfed(ground.Look(x, z, w.natural, 0f, hollow), 1f);
         if (w.Fill > Worked) return Turfed(ground.Look(x, z, w.natural, 0f, hollow), 0.55f + 0.3f * TestGround.Noise(x / 1.5f, z / 1.5f, 3153));
-        return ground.Look(x, z, height, slope, hollow);
+        return Tend(ground.Look(x, z, height, slope, hollow), x, z, slope);
     }
+
+    public const float TendedNear = 22f, TendedFar = 55f, TendedCell = 2f, SteepFrom = 0.6f, SteepTo = 0.95f, HillFrom = 0.08f, HillTo = 0.2f, ClearedBelow = 1.1f;
+    float[] tended;
+    Vector2 tendedFrom;
+    int tendedWide, tendedDeep;
+
+    public float Tended(float x, float z)
+    {
+        if (tended == null) Tend();
+        int i = Mathf.FloorToInt((x - tendedFrom.x) / TendedCell), j = Mathf.FloorToInt((z - tendedFrom.y) / TendedCell);
+        if (i < 0 || j < 0 || i >= tendedWide || j >= tendedDeep) return 0f;
+        float d = tended[j * tendedWide + i] + 9f * TestGround.Noise(x / 17f, z / 17f, 3201);
+        float t = Mathf.Clamp01((TendedFar - d) / (TendedFar - TendedNear));
+        return t * t * (3f - 2f * t);
+    }
+
+    void Tend()
+    {
+        var pads = Works.Pads;
+        var lo = new Vector2(float.MaxValue, float.MaxValue);
+        var hi = new Vector2(float.MinValue, float.MinValue);
+        foreach (var p in pads)
+        {
+            float r = Mathf.Max(p.wide, p.deep) + TendedFar + 10f;
+            lo = Vector2.Min(lo, p.centre - Vector2.one * r);
+            hi = Vector2.Max(hi, p.centre + Vector2.one * r);
+        }
+        if (pads.Count == 0)
+        {
+            tended = new float[0];
+            return;
+        }
+        tendedFrom = lo;
+        tendedWide = Mathf.CeilToInt((hi.x - lo.x) / TendedCell);
+        tendedDeep = Mathf.CeilToInt((hi.y - lo.y) / TendedCell);
+        var grid = new float[tendedWide * tendedDeep];
+        for (int j = 0; j < tendedDeep; j++)
+            for (int i = 0; i < tendedWide; i++)
+            {
+                var c = lo + new Vector2((i + 0.5f) * TendedCell, (j + 0.5f) * TendedCell);
+                float best = float.MaxValue;
+                foreach (var p in pads) best = Mathf.Min(best, p.Outside(c));
+                grid[j * tendedWide + i] = best;
+            }
+        tended = grid;
+    }
+
+    float Kept(float x, float z, float slope)
+    {
+        float steep = Mathf.Clamp01((slope - SteepFrom) / (SteepTo - SteepFrom));
+        float hill = Mathf.Clamp01((slope - HillFrom) / (HillTo - HillFrom));
+        return Tended(x, z) * (1f - steep) * hill;
+    }
+
+    TestLook Tend(TestLook look, float x, float z, float slope)
+    {
+        float t = Kept(x, z, slope);
+        if (t <= 0f) return look;
+        float patch = Mathf.Clamp01(0.5f + 0.9f * TestGround.Noise(x / 4f, z / 4f, 3203));
+        return new TestLook(look.bed, look.mud * (1f - 0.5f * t), look.shingle * (1f - 0.9f * t), look.earth * (1f - 0.6f * t) + 0.14f * t * patch, Mathf.Lerp(look.lush, 0.6f, t), look.seeding, look.rock * (1f - t), look.snow, look.sand);
+    }
+
+    float SlopeAt(float x, float z)
+    {
+        float dx = ground.Height(x + 1f, z) - ground.Height(x - 1f, z), dz = ground.Height(x, z + 1f) - ground.Height(x, z - 1f);
+        return Mathf.Sqrt(dx * dx + dz * dz) * 0.5f;
+    }
+
+    bool Cleared(TestStone st) => st.size < ClearedBelow && Kept(st.at.x, st.at.z, SlopeAt(st.at.x, st.at.z)) > 0.45f;
 
     static TestLook Trodden(TestLook look, float wear, float x, float z)
     {
@@ -116,20 +185,20 @@ public sealed class WorkedGround : ITestGround
     {
         if (feet == null && footed == null && Works.walls.Count == 0) return look;
         float past = Contact.Past(x, z);
-        if (past >= ContactBand + 0.5f) return look;
+        if (past >= HaloBand) return look;
         float band = 1f - Mathf.Clamp01((past - 0.1f) / (ContactBand + 0.4f * TestGround.Noise(x / 1.3f, z / 1.3f, 3175)));
+        float halo = 1f - Mathf.Clamp01((past - ContactBand * 0.5f) / (HaloBand - ContactBand * 0.5f));
         float damp = band * band;
         float bare = look.earth + look.shingle;
         float mud = Mathf.Min(bare, 0.6f * damp);
         float earth = Mathf.Max(0f, look.earth - mud);
-        float lush = Mathf.Max(look.lush, damp);
+        float lush = Mathf.Max(look.lush, Mathf.Max(damp, Mathf.Lerp(look.lush, 1f, HaloLush * halo)));
         float seeding = Mathf.Max(look.seeding, band * 0.55f * (1f - wear));
-        if (past < Underfoot)
-        {
-            float room = Mathf.Max(0f, 1f - look.bed - look.mud - mud - look.shingle - look.rock - look.snow - look.sand);
-            earth = Mathf.Max(earth, room);
-        }
-        return new TestLook(look.bed, look.mud + mud, look.shingle, earth, lush, seeding, look.rock, look.snow, look.sand);
+        float drip = Mathf.Clamp01(1f - (past - 0.05f) / (DripReach + 0.35f * TestGround.Noise(x / 0.9f, z / 0.9f, 3177)));
+        float room = Mathf.Max(0f, 1f - look.bed - look.mud - mud - look.shingle - earth - look.rock - look.snow - look.sand);
+        float wet = Mathf.Min(room, DripWet * drip * drip * (0.7f + 0.3f * TestGround.Noise(x / 0.4f, z / 0.4f, 3179)));
+        if (past < Underfoot) earth = Mathf.Max(earth, room - wet + earth);
+        return new TestLook(look.bed, look.mud + mud + wet, look.shingle, earth, lush, seeding, look.rock, look.snow, look.sand);
     }
 
     static TestLook Turfed(TestLook under, float earth) => new(0f, 0f, 0.05f, Mathf.Clamp01(earth), under.lush * 0.85f, under.seeding);
@@ -154,7 +223,7 @@ public sealed class WorkedGround : ITestGround
     {
         var under = ground.Scatter();
         var s = new TestGroundScatter();
-        foreach (var st in under.stones) if (Untouched(st.at)) s.stones.Add(st);
+        foreach (var st in under.stones) if (Untouched(st.at) && !Cleared(st)) s.stones.Add(st);
         foreach (var t in under.tufts) if (Untouched(t.at) && (worn == null || worn(t.at.x, t.at.z) < 0.3f)) s.tufts.Add(t);
         foreach (var t in under.trees) if (Untouched(t.foot, 1.5f)) s.trees.Add(t);
         if (planted != null) s.trees.AddRange(planted(ground));
@@ -360,27 +429,15 @@ public sealed class WorkedGround : ITestGround
                 y += Mathf.Lerp(CourseLow, CourseHigh, 0.5f + 0.5f * TestGround.Hash(row, salt, 3141)) * 0.92f;
                 row++;
             }
-            float c = 0f;
-            int n = 0;
-            while (c < length)
-            {
-                float u = 0.5f + 0.5f * TestGround.Hash(n, salt, 3127);
-                float thick = 0.1f + 0.12f * u;
-                float at = c + thick * 0.5f;
-                float tone = 0.5f + 0.5f * TestGround.Hash(n, salt, 3129);
-                float high = Cope * (0.75f + 0.5f * (0.5f + 0.5f * TestGround.Hash(n, salt, 3145)));
-                float face = GroundWorks.WallThick - GroundWorks.WallBatter * Mathf.Max(0f, wall.top - Foot(wall, height, Mathf.Clamp(at, 0f, length)));
-                var p = wall.from + dir * at + wall.outward * (face - 0.3f);
-                stones.Add(Slab(p, wall.top - CopingHigh + high * 0.5f, thick, high, 0.5f + 0.1f * tone, yaw + 6f * TestGround.Hash(n, salt, 3143), tone, TestGroundScatter.Shapes + n % TestGroundScatter.Slabs));
-                c += thick * 1.02f + 0.015f;
-                n++;
-            }
+            var cope = new TestGroundScatter();
+            FieldWalls.Cope(cope, at => wall.from + dir * at + wall.outward * (GroundWorks.WallThick - GroundWorks.WallBatter * Mathf.Max(0f, wall.top - Foot(wall, height, Mathf.Clamp(at, 0f, length))) - 0.3f), dir, length, yaw, wall.top - CopingHigh + 0.05f, _ => 0f, salt * 7 + 1);
+            stones.AddRange(cope.stones);
         }
         return stones;
     }
 
     static TestStone Slab(Vector2 p, float mid, float length, float high, float deep, float turn, float tone, int shape) =>
-        new(new Vector3(p.x, mid + high * 0.35f, p.y), length, high / length, turn, tone, shape, deep);
+        new(new Vector3(p.x, mid + high * 0.35f, p.y), length, high / length, turn, tone, shape, deep, 0f, true);
 
     static float Foot(RetainingWall wall, Func<float, float, float> height, float along)
     {

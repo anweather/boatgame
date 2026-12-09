@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// What lies and stands on the test ground drawn (C143's overnight rounds): the scatter of the ground in use (TestGrounds.Current) as meshes made when enabled, in the Editor too, never saved: each stone a rough faceted lump (an icosahedron pushed in and out by a fixed hash, flattened, turned and half sunk), each tuft a clump of thin blades leaning out from its foot (a tussock's arching, a rush's upright) or a fern's fronds arching out and down, coloured from small palette pictures by their tone, a blade darker at its foot and paler at its tip; the trees, snags, logs and shrubs by TestGroundTrees, the bark in its own material (no light through it) and the leaves in the tufts', made leafy (_Leafy: leaf shades and a ragged edge, a hedge's less, as its face is dense; a conifer's whorls apart and solid past the square, as cutting them there cost more than it showed (near the square they are among the leaves)), pale bark marked (_Bark); all cast shadows.
+// What lies and stands on the test ground drawn (C143's overnight rounds): the scatter of the ground in use (TestGrounds.Current) as meshes made when enabled, in the Editor too, never saved: each stone a rough faceted lump (an icosahedron pushed in and out by a fixed hash, flattened, turned and half sunk), a stone laid by hand (TestStone.laid) paler and weathered, lichen or moss on most faces that look up and a few that do not, its edges softened in the light, leaning by its tilt, each tuft a clump of thin blades leaning out from its foot (a tussock's arching, a rush's upright) or a fern's fronds arching out and down, coloured from small palette pictures by their tone, a blade darker at its foot and paler at its tip; the trees, snags, logs and shrubs by TestGroundTrees, the bark in its own material (no light through it) and the leaves in the tufts', made leafy (_Leafy: leaf shades and a ragged edge, a hedge's less, as its face is dense; a conifer's whorls apart and solid past the square, as cutting them there cost more than it showed (near the square they are among the leaves)), pale bark marked (_Bark); all cast shadows.
 [ExecuteAlways]
 public class TestGroundScattered : MonoBehaviour
 {
@@ -16,6 +16,18 @@ public class TestGroundScattered : MonoBehaviour
         new(0.42f, 0.4f, 0.36f), new(0.5f, 0.47f, 0.41f), new(0.35f, 0.33f, 0.3f), new(0.56f, 0.53f, 0.42f),
         new(0.46f, 0.42f, 0.35f), new(0.38f, 0.37f, 0.35f), new(0.52f, 0.5f, 0.46f), new(0.44f, 0.41f, 0.32f),
     };
+    static readonly Color[] LaidTones =
+    {
+        new(0.58f, 0.57f, 0.53f), new(0.64f, 0.62f, 0.56f), new(0.52f, 0.51f, 0.48f), new(0.66f, 0.64f, 0.55f),
+        new(0.6f, 0.57f, 0.5f), new(0.55f, 0.55f, 0.53f), new(0.69f, 0.67f, 0.61f), new(0.57f, 0.54f, 0.46f),
+    };
+    static readonly Color[] LichenTones =
+    {
+        new(0.66f, 0.68f, 0.58f), new(0.72f, 0.72f, 0.62f), new(0.6f, 0.63f, 0.5f), new(0.74f, 0.64f, 0.38f),
+        new(0.34f, 0.4f, 0.2f), new(0.42f, 0.47f, 0.27f), new(0.7f, 0.71f, 0.66f), new(0.62f, 0.6f, 0.5f),
+    };
+    const int StoneRows = 3;
+    const float LaidLichen = 0.7f, LaidSideLichen = 0.16f, LaidRounding = 0.3f;
     static readonly Color[] TuftFoot = { new(0.2f, 0.27f, 0.1f), new(0.24f, 0.3f, 0.11f), new(0.3f, 0.3f, 0.14f), new(0.18f, 0.25f, 0.09f) };
     static readonly Color[] TuftTip = { new(0.5f, 0.56f, 0.26f), new(0.66f, 0.62f, 0.36f), new(0.42f, 0.52f, 0.2f), new(0.72f, 0.66f, 0.42f) };
     static readonly Color RushFoot = new(0.16f, 0.24f, 0.09f), RushTip = new(0.42f, 0.5f, 0.22f);
@@ -38,7 +50,7 @@ public class TestGroundScattered : MonoBehaviour
     {
         OnDisable();
         var scatter = TestGrounds.Current.Scatter();
-        var stonePalette = Palette("Test ground stone tones", Tones, 1, (i, _) => { var c = StoneTones[i]; c.a = 0f; return c; });
+        var stonePalette = Palette("Test ground stone tones", Tones, StoneRows, (i, j) => { var c = j == 0 ? StoneTones[i] : j == 1 ? LaidTones[i] : LichenTones[i]; c.a = 0f; return c; });
         var tuftPalette = Palette("Test ground tuft tones", TuftColumns, 8, TuftColour);
         Child("Stones", StoneMesh(scatter.stones), stones, stonePalette);
         Child("Tufts", TuftMesh(scatter.tufts), tufts, tuftPalette);
@@ -135,28 +147,47 @@ public class TestGroundScattered : MonoBehaviour
         var n = new List<Vector3>();
         var uv = new List<Vector2>();
         var tri = new List<int>();
+        int salt = 0;
         foreach (var st in list)
         {
+            salt++;
             var shape = shapes[st.shape];
-            var turn = Quaternion.Euler(0f, st.turn, 0f);
+            var turn = Quaternion.Euler(0f, st.turn, 0f) * Quaternion.Euler(0f, 0f, st.tilt);
             var scale = new Vector3(st.size, st.size * st.flat, st.deep > 0f ? st.deep : st.size * (0.7f + 0.3f * st.tone));
             var foot = st.at + Vector3.down * st.size * st.flat * 0.35f;
-            var tone = new Vector2((Mathf.Floor(st.tone * Tones) + 0.5f) / Tones, 0.5f);
+            float column = (Mathf.Floor(Mathf.Clamp01(st.tone) * Tones * 0.999f) + 0.5f) / Tones;
+            bool slab = st.shape >= TestGroundScatter.Shapes;
             for (int k = 0; k < shape.Length; k += 3)
             {
-                var a = foot + turn * Vector3.Scale(shape[k], scale);
-                var b = foot + turn * Vector3.Scale(shape[k + 1], scale);
-                var c = foot + turn * Vector3.Scale(shape[k + 2], scale);
-                var face = Vector3.Cross(b - a, c - a).normalized;
+                var la = turn * Vector3.Scale(shape[k], scale);
+                var lb = turn * Vector3.Scale(shape[k + 1], scale);
+                var lc = turn * Vector3.Scale(shape[k + 2], scale);
+                var face = Vector3.Cross(lb - la, lc - la).normalized;
                 int i0 = v.Count;
-                v.Add(a); v.Add(b); v.Add(c);
-                n.Add(face); n.Add(face); n.Add(face);
+                v.Add(foot + la); v.Add(foot + lb); v.Add(foot + lc);
+                if (st.laid && slab)
+                {
+                    n.Add(Rounded(face, turn * shape[k])); n.Add(Rounded(face, turn * shape[k + 1])); n.Add(Rounded(face, turn * shape[k + 2]));
+                }
+                else
+                {
+                    n.Add(face); n.Add(face); n.Add(face);
+                }
+                var tone = new Vector2(column, 0.5f / StoneRows);
+                if (st.laid)
+                {
+                    float h = 0.5f + 0.5f * TestGround.Hash(salt, k, 571);
+                    bool lichen = face.y > 0.55f ? h < LaidLichen : h < LaidSideLichen;
+                    tone = lichen ? new Vector2((Mathf.Floor((0.5f + 0.5f * TestGround.Hash(salt, k, 573)) * Tones * 0.999f) + 0.5f) / Tones, 2.5f / StoneRows) : new Vector2(column, 1.5f / StoneRows);
+                }
                 uv.Add(tone); uv.Add(tone); uv.Add(tone);
                 tri.Add(i0); tri.Add(i0 + 1); tri.Add(i0 + 2);
             }
         }
         return Made("Test ground stones", v, n, uv, tri);
     }
+
+    static Vector3 Rounded(Vector3 face, Vector3 corner) => (face + corner.normalized * LaidRounding).normalized;
 
     static Vector3[] Lump(int shape)
     {
