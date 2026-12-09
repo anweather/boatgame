@@ -11,6 +11,7 @@ public static class ThingsInteriorTool
 
     public static int Run(string[] args)
     {
+        if (args.Contains("--views")) return Views();
         string into = args.Length > 1 && !args[1].StartsWith("--") ? args[1] : "docs/design/studies/city-from-ground/things/interior";
         bool quiet = args.Contains("--quiet");
         Directory.CreateDirectory(into);
@@ -289,5 +290,30 @@ public static class ThingsInteriorTool
             Text(pic, x + 30, y + 3, kinds[i].ToString(), 2, Ink);
         }
         pic.Save(path);
+    }
+
+    static int Views()
+    {
+        foreach (var place in CottageInteriors.Places)
+        {
+            var lay = CottageInteriors.Of(place).Where(l => l.things.Any(t => t.kind == ThingKind.Hearth) && l.windows.Count > 0 && l.cottage.wide >= 5f)
+                .OrderByDescending(l => l.things.Count).FirstOrDefault();
+            if (lay == null) continue;
+            var c = lay.cottage;
+            var hearth = lay.things.First(t => t.kind == ThingKind.Hearth);
+            float door = (lay.door.from + lay.door.to) * 0.5f;
+            var hl = hearth.at;
+            float ex = hl.x < c.wide * 0.5f ? c.wide - c.thick - 0.35f : c.thick + 0.35f;
+            var eye = c.World(new Vector2(ex, c.thick + 0.35f));
+            var outside = c.World(new Vector2(door, -3.2f));
+            var gaze = c.World(new Vector2(hl.x, hl.y));
+            var yard = c.World(new Vector2(door + 2.5f, -7f));
+            var front = c.World(new Vector2(c.wide * 0.5f, 0f));
+            Console.WriteLine($"{place}: {c.name}, {lay.things.Count} things, hearth at {hearth.world.x:0.0} {hearth.world.y:0.0}");
+            Console.WriteLine($"inside       {eye.x,7:0.0} {eye.y,6:0.0}  1.6  {gaze.x,6:0.0} {gaze.y,6:0.0}  0.6  {outside.x,7:0.0} {outside.y,6:0.0}");
+            Console.WriteLine($"in-door      {outside.x,7:0.0} {outside.y,6:0.0}  1.6  {eye.x,6:0.0} {eye.y,6:0.0}  1.0  {yard.x,7:0.0} {yard.y,6:0.0}");
+            Console.WriteLine($"yard         {yard.x,7:0.0} {yard.y,6:0.0}  1.7  {front.x,6:0.0} {front.y,6:0.0}  1.0  {yard.x + 0.8f,7:0.0} {yard.y + 0.8f,6:0.0}");
+        }
+        return 0;
     }
 }

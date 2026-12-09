@@ -62,6 +62,7 @@ public class TestGroundScattered : MonoBehaviour
             foreach (var t in drawn.GetComponentsInChildren<Transform>()) t.gameObject.hideFlags = HideFlags.DontSave;
             foreach (var mr in drawn.GetComponentsInChildren<MeshRenderer>()) mr.shadowCastingMode = ShadowCastingMode.On;
             made.Add(drawn.gameObject);
+            Hearths(built);
             HandTheGround(built);
         }
         if (scatter.trees.Count == 0) return;
@@ -72,6 +73,26 @@ public class TestGroundScattered : MonoBehaviour
         Child("Leaves", leaves, tufts, treePalette, Leafy);
         Child("Needles", needles, tufts, treePalette);
         Child("Hedges", hedges, tufts, treePalette, HedgeLeafy);
+    }
+
+    public const float HearthRange = 4.5f, HearthBright = 2.2f;
+    static readonly Color HearthColour = new(1f, 0.56f, 0.26f);
+
+    void Hearths(KitMesh built)
+    {
+        foreach (var at in built.hearths)
+        {
+            var o = new GameObject("Hearth light") { hideFlags = HideFlags.DontSave };
+            o.transform.SetParent(transform, false);
+            o.transform.position = at;
+            var l = o.AddComponent<Light>();
+            l.type = LightType.Point;
+            l.color = HearthColour;
+            l.range = HearthRange;
+            l.intensity = HearthBright;
+            l.shadows = LightShadows.Soft;
+            made.Add(o);
+        }
     }
 
     const float GroundCell = 0.5f, GroundPad = 4f;
