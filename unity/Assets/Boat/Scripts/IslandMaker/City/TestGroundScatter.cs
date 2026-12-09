@@ -44,6 +44,7 @@ public sealed class TestGroundScatter
     public const int Shapes = 6, Pebbles = 6;
     public readonly List<TestStone> stones = new();
     public readonly List<TestTuft> tufts = new();
+    public readonly List<TestTree> trees = new();
 
     public static TestGroundScatter Make()
     {
