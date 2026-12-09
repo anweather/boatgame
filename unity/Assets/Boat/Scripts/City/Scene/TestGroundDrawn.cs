@@ -1,16 +1,20 @@
+using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The test ground drawn (C143): its heights (the core's TestGround) as one mesh, 2 m apart on the ground and wider apart past its edges out to the haze, coloured grass, earth or river bed a point (a texture of a texel a point), with a collider of the same mesh; made when enabled, in the Editor too, and never saved into the scene.
+// The test ground drawn (C143): its heights (the core's TestGround) as one mesh, a metre apart on the ground and wider apart past its edges out to the haze, with a collider of the same mesh; coloured by a picture of half-metre points over the square, each the core's look there blended (river bed, mud and shingle at the water, earth on the steep and the worn lines, grass lush in the hollows and by the water and dry on the crowns), so no edge runs in steps, past the square each edge's last 60 m folded back and forth, so the ground beyond keeps its edge's look; made when enabled, in the Editor too, and never saved into the scene.
 [ExecuteAlways]
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider))]
 public class TestGroundDrawn : MonoBehaviour
 {
-    public const float Step = 2f, Beyond = 1600f, Grow = 1.08f;
+    public const float Step = 1f, Beyond = 1600f, Grow = 1.05f, LookStep = 0.5f;
+    const float HollowReach = 6f, FoldBand = 60f;
 
-    public static readonly Color Grass = new(0.3f, 0.42f, 0.17f), Bed = new(0.25f, 0.22f, 0.17f);
+    public static readonly Color LushGrass = new(0.2f, 0.36f, 0.1f), DryGrass = new(0.42f, 0.46f, 0.21f), Bed = new(0.22f, 0.2f, 0.15f);
 
     public static Color Earth => KitPalette.SwatchOf(KitLook.Earth).colour;
+    public static Color Wet => Earth * 0.5f;
+    public static Color Shingle => Color.Lerp(KitPalette.SwatchOf(KitLook.Stone).colour, Earth, 0.25f);
 
     Mesh mesh;
     Texture2D look;
@@ -30,22 +34,45 @@ public class TestGroundDrawn : MonoBehaviour
     public void Draw()
     {
         OnDisable();
+        int m = Mathf.RoundToInt(TestGround.Size / LookStep) + 1;
+        var fine = new float[m * m];
+        Parallel.For(0, m, j =>
+        {
+            for (int i = 0; i < m; i++) fine[j * m + i] = TestGround.Height(i * LookStep, j * LookStep);
+        });
+        var colours = new Color32[m * m];
+        Color earth = Earth, wet = Wet, shingle = Shingle;
+        int reach = Mathf.RoundToInt(HollowReach / LookStep);
+        Parallel.For(0, m, j =>
+        {
+            for (int i = 0; i < m; i++)
+            {
+                float h = fine[j * m + i];
+                float dx = (At(fine, m, i + 1, j) - At(fine, m, i - 1, j)) / (2f * LookStep);
+                float dz = (At(fine, m, i, j + 1) - At(fine, m, i, j - 1)) / (2f * LookStep);
+                float around = (At(fine, m, i + reach, j) + At(fine, m, i - reach, j) + At(fine, m, i, j + reach) + At(fine, m, i, j - reach)) * 0.25f;
+                var l = TestGround.Look(i * LookStep, j * LookStep, h, Mathf.Sqrt(dx * dx + dz * dz), around - h);
+                var grass = Color.Lerp(DryGrass, LushGrass, l.lush);
+                var c = grass * l.Grass + earth * l.earth + wet * l.mud + shingle * l.shingle + Bed * l.bed;
+                c.a = 1f;
+                colours[j * m + i] = c;
+            }
+        });
+
         var lines = TestGround.Lines(Step, Beyond, Grow);
         int n = lines.Length;
-        var heights = new float[n * n];
-        for (int j = 0; j < n; j++)
-            for (int i = 0; i < n; i++)
-                heights[j * n + i] = TestGround.Height(lines[i], lines[j]);
         var vertices = new Vector3[n * n];
         var uv = new Vector2[n * n];
-        var colours = new Color32[n * n];
         for (int j = 0; j < n; j++)
             for (int i = 0; i < n; i++)
             {
+                float x = lines[i], z = lines[j];
+                int fi = Mathf.RoundToInt(x / LookStep), fj = Mathf.RoundToInt(z / LookStep);
+                bool inside = x >= 0f && x <= TestGround.Size && z >= 0f && z <= TestGround.Size && Mathf.Abs(fi * LookStep - x) < 1e-3f && Mathf.Abs(fj * LookStep - z) < 1e-3f;
+                float y = inside ? fine[fj * m + fi] : TestGround.Height(x, z);
                 int k = j * n + i;
-                vertices[k] = new Vector3(lines[i], heights[k], lines[j]);
-                uv[k] = new Vector2((i + 0.5f) / n, (j + 0.5f) / n);
-                colours[k] = ColourOf(TestGround.SurfaceOf(heights[k], SlopeAt(heights, lines, n, i, j)));
+                vertices[k] = new Vector3(x, y, z);
+                uv[k] = new Vector2((Folded(x) / LookStep + 0.5f) / m, (Folded(z) / LookStep + 0.5f) / m);
             }
         var triangles = new int[(n - 1) * (n - 1) * 6];
         int t = 0;
@@ -62,9 +89,9 @@ public class TestGroundDrawn : MonoBehaviour
         mesh.triangles = triangles;
         mesh.RecalculateNormals();
         mesh.RecalculateBounds();
-        look = new Texture2D(n, n, TextureFormat.RGBA32, false) { name = "Test ground look", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave };
+        look = new Texture2D(m, m, TextureFormat.RGBA32, true) { name = "Test ground look", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 8, hideFlags = HideFlags.DontSave };
         look.SetPixels32(colours);
-        look.Apply();
+        look.Apply(true);
         GetComponent<MeshFilter>().sharedMesh = mesh;
         GetComponent<MeshCollider>().sharedMesh = mesh;
         var block = new MaterialPropertyBlock();
@@ -72,18 +99,12 @@ public class TestGroundDrawn : MonoBehaviour
         GetComponent<MeshRenderer>().SetPropertyBlock(block);
     }
 
-    static float SlopeAt(float[] heights, float[] lines, int n, int i, int j)
+    static float Folded(float v)
     {
-        int i0 = Mathf.Max(0, i - 1), i1 = Mathf.Min(n - 1, i + 1), j0 = Mathf.Max(0, j - 1), j1 = Mathf.Min(n - 1, j + 1);
-        float dx = (heights[j * n + i1] - heights[j * n + i0]) / (lines[i1] - lines[i0]);
-        float dz = (heights[j1 * n + i] - heights[j0 * n + i]) / (lines[j1] - lines[j0]);
-        return Mathf.Sqrt(dx * dx + dz * dz);
+        if (v < 0f) return Mathf.PingPong(-v, FoldBand);
+        if (v > TestGround.Size) return TestGround.Size - Mathf.PingPong(v - TestGround.Size, FoldBand);
+        return v;
     }
 
-    static Color32 ColourOf(TestSurface surface) => surface switch
-    {
-        TestSurface.Bed => Bed,
-        TestSurface.Earth => Earth,
-        _ => Grass,
-    };
+    static float At(float[] fine, int m, int i, int j) => fine[Mathf.Clamp(j, 0, m - 1) * m + Mathf.Clamp(i, 0, m - 1)];
 }

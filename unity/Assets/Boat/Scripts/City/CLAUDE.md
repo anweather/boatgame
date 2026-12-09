@@ -294,16 +294,26 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
 - **The test ground** (C143, the user 2026-12-08: one quarter made right first on made ground, no seed;
   `docs/design/studies/city-from-ground/README.md`): `Scenes/Modules/CityTestGround.unity` (`Editor/TestGroundPart`, not
   in the build). The ground is the core's `IslandMaker/City/TestGround` (plain numbers chosen by hand, `TestGroundTests`):
-  400 m square, x east and z north from its south-west corner; a flat stretch at 2.5 m in the south, a hillside rising
-  from a foot line about z 200 to 245 by 30 to 44 m over 110 to 150 m (a smoothstep, so its foot and top are gentle,
-  steepest about 0.55), a spur and a hollow on it, and a river bend 18 m wide and 2.5 m deep, its water held at 1 m,
-  running along the hill's foot and bulging 60 m south into the flat, with a flat strip about 24 m wide between its north
-  bank and the hill at x 230 (where the fishing quarter is to go: river, road, homes). Past its edges the ground goes on as
-  at the edge, out 1.6 km, so the horizon is ground in haze. `Scene/TestGroundDrawn` draws it in the Editor too ([ExecuteAlways],
-  never saved): 2 m apart in the square, wider out, grass, earth (slopes over 0.7, the river's banks) or river bed a
-  point, the same mesh its collider; the water a plane at its level; a 1.8 m figure. `Scene/TestGroundSky.Hold(light,
-  facing)` holds the sky at `TestGroundLight.Noon` (62 degrees up from the south-south-west) or `Golden` (7 degrees up,
-  behind what the eye looks at, warm), over Unity's procedural sky. `TestGroundSceneTests` reads the scene's collider
+  400 m square, x east and z north from its south-west corner. Organic (the user, 2026-12-08, after the first sheet: "no
+  pool-table flat and no smooth dome"), every unevenness a fixed hash of the place (`TestGround.Noise`, `Hash`, constant
+  salts), never a seed: a flat stretch about 2.5 m in the south rolling gently on every scale (`Rolls`: 70, 29, 12 and
+  4.5 m waves, 0.32 to 0.03 m, more on the hill), a hillside rising from a foot line about z 210 to 245 by 30 to 44 m over
+  110 to 150 m past a small break of slope at its foot (`Toe`: a 1.6 m rise, then a bench, then the slope), cut by four
+  shallow gullies and six runnels down it (`Gullies`, mid-slope only) with two knolls on it and a low one on the flat
+  (`Knolls`), steepest about 0.73; a river bend whose width wanders 14 to 23 m (`HalfAt`, edges ragged by `Ragged`), its
+  water held at 1 m, deepest toward the outside of its bend (`Thalweg`), its outside bank cut steep (`CutBank`) and a
+  shingle bar 8 m wide on its inside (`BarWide`, `BarOver`), bulging 60 m south into the flat; a usable strip 26 m wide
+  (slope under 0.08) between its north bank and the hill at x 230 (where the fishing quarter is to go: river, road,
+  homes). Two worn lines (`Worn`). `TestGround.Look` gives each point's blend: river bed, mud along the water, shingle on
+  the bar, earth past slope `EarthFrom` (0.58) and on the worn lines, grass lush in hollows and by the water and drier on
+  the crowns. Past its edges the ground goes on as at the edge, out 1.6 km, so the horizon is ground in haze.
+  `Scene/TestGroundDrawn` draws it in the Editor too ([ExecuteAlways], never saved): a metre apart in the square, wider
+  out, the same mesh its collider, coloured by a picture of half-metre points blended from `Look` (no sawtooth), each
+  edge's last 60 m folded back and forth beyond it; about 1.5 s to make. The water a plane at its level; a 1.8 m figure.
+  `Scene/TestGroundSky.Hold(light, facing)` holds the sky at `TestGroundLight.Noon` (62 degrees up from the
+  south-south-west) or `Golden` (8 degrees up, behind what the eye looks at and 35 degrees to one side so slopes catch
+  it, warm, the sky's light raised so a backlit flat is not olive-dark), over Unity's procedural sky (the game's own sky
+  needs its weather and Play mode: not taken). `TestGroundSceneTests` reads the scene's collider
   against the core (within 1 cm at the grid's points). `node tools/measure/city/ground.mjs <folder> [--film]` takes
   `tools/measure/city/ground-views.txt` (ten views: the flat, the river from the flat, along and across the bank, the
   strip, up and down the slope, across the hill, two above) at both hours and a contact sheet, about 10 s; `--film` the
