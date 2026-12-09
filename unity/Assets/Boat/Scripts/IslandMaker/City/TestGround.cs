@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The test ground (C143, the user 2026-12-08, "cities from the ground up"; made organic the same day): a hand-shaped height map 400 m square, no seed, where one quarter is made right before a whole city. A flat stretch in the south that rolls gently, a hillside rising from it past a small break of slope at its foot, cut by shallow gullies and runnels and with a knoll or two, and a river bend along the hill's foot whose width wanders, cut steep on the outside of its bend with a shingle bar on the inside; every number below is chosen by hand and every unevenness is a fixed hash of the place, never a seed. Metres, x east and z north from its south-west corner; past its edges the ground goes on as at the nearest edge.
+// The test ground (C143, the user 2026-12-08, "cities from the ground up"; made organic the same day): a hand-shaped height map 400 m square, no seed, where one quarter is made right before a whole city. A flat stretch in the south that rolls gently, a hillside rising from it past a small break of slope at its foot, its broad hollows rained on until gullies start part-way down, wander, join and fan out at its foot (Erosion: droplets started by a fixed hash), with a knoll or two, and a river bend along the hill's foot whose width wanders, cut steep on the outside of its bend with a shingle bar on the inside; every number below is chosen by hand and every unevenness is a fixed hash of the place, never a seed. Metres, x east and z north from its south-west corner; past its edges the ground goes on as at the nearest edge.
 public enum TestSurface { Grass, Earth, Bed, Mud, Shingle }
 
 public readonly struct TestRiverPoint
@@ -57,7 +57,7 @@ public static class TestGround
     public const float RiverHalf = 9f, NarrowestHalf = 7f, WidestHalf = 11f, RiverDepth = 2.5f, Thalweg = 0.45f, Ragged = 0.6f;
     public const float PlainBank = 4.5f, CutBank = 2f, InnerBank = 6f, BarWide = 8f, BarOver = 0.3f, RiverReach = 30f;
     public const float Toe = 0.04f, ToeRun = 0.1f, ToeFrom = 0.14f;
-    public const float EarthFrom = 0.58f, Walkable = 0.8f, StripWanted = 24f;
+    public const float EarthFrom = 0.8f, Walkable = 0.8f, StripWanted = 24f;
 
     public static readonly Vector2[] Foot =
     {
@@ -81,11 +81,10 @@ public static class TestGround
         (new Vector2(58f, 120f), 22f, 0.7f),
     };
 
-    public static readonly (float x, float wander, float wide, float deep)[] Gullies =
-    {
-        (62f, 6f, 10f, 1.4f), (176f, 8f, 11f, 1.6f), (256f, 5f, 9f, 1.2f), (348f, 7f, 10f, 1.4f),
-        (24f, 3f, 3f, 0.4f), (112f, 4f, 3.5f, 0.5f), (142f, 3f, 3f, 0.35f), (210f, 3f, 3f, 0.45f), (302f, 4f, 3f, 0.45f), (378f, 3f, 3f, 0.35f),
-    };
+    public static readonly (float wave, float rise, int salt)[] Hollows = { (70f, 3.6f, 81), (30f, 1.5f, 91) };
+
+    public const float ErodeFrom = 150f, ErodeCell = 1f, MostCut = 3f;
+    public const int ErodeWide = 401, ErodeLong = 251, Rains = 70000;
 
     public static readonly (float wave, float rise)[] Rolls = { (70f, 0.32f), (29f, 0.16f), (12f, 0.07f), (4.5f, 0.03f) };
 
@@ -121,12 +120,25 @@ public static class TestGround
         return r.from >= RiverReach ? land : Carved(land, r);
     }
 
-    public static float Land(float x, float z)
+    public static float Land(float x, float z) => Shaped(x, z) + Gullied(x, z);
+
+    public static float Shaped(float x, float z)
     {
         float up = Up(x, z);
         var p = new Vector2(x, z);
         float rise = Along(Top, x) + Bumps(Shoulders, p);
-        return Flat + rise * up + Bumps(Knolls, p) - Cut(x, z, up) + Rolled(x, z, up);
+        return Flat + rise * up + Bumps(Knolls, p) + Rolled(x, z, up) + Hollowed(x, z, up);
+    }
+
+    public static float Gullied(float x, float z)
+    {
+        float gx = x / ErodeCell, gz = (z - ErodeFrom) / ErodeCell;
+        if (gz <= 0f) return 0f;
+        var cut = Erosion.Cut;
+        int i = Mathf.Min(Mathf.FloorToInt(gx), ErodeWide - 2), j = Mathf.Min(Mathf.FloorToInt(gz), ErodeLong - 2);
+        float fx = Mathf.Clamp01(gx - i), fz = Mathf.Clamp01(gz - j);
+        int k = j * ErodeWide + i;
+        return Mathf.Lerp(Mathf.Lerp(cut[k], cut[k + 1], fx), Mathf.Lerp(cut[k + ErodeWide], cut[k + ErodeWide + 1], fx), fz);
     }
 
     public static float Up(float x, float z)
@@ -194,20 +206,21 @@ public static class TestGround
         float mud = r.from < RiverReach ? 1f - Ease(Mathf.Clamp01((past - band) / 1.4f)) : 0f;
         mud = Mathf.Max(0f, mud - shingle);
         float wear = Worn01(x, z);
-        float steep = Ease(Mathf.Clamp01((slope - EarthFrom) / 0.2f));
+        float scar = Mathf.Clamp01(0.55f + 1.6f * Noise(x / 6f, z / 6f, 23) + 0.5f * Noise(x / 1.7f, z / 1.7f, 24));
+        float steep = Ease(Mathf.Clamp01((slope - EarthFrom) / 0.25f)) * scar;
         float earth = Mathf.Max(steep, wear);
         float rest = 1f - bed;
         shingle = Mathf.Min(shingle, rest);
         mud = Mathf.Min(mud, rest - shingle);
         earth = Mathf.Min(earth, rest - shingle - mud);
         float byWater = r.from < RiverReach + 20f ? 1f - Mathf.Clamp01((past - 2f) / 30f) : 0f;
-        float lush = 0.45f + 1.6f * hollow + 0.45f * byWater - 0.002f * (height - Flat) + 0.18f * Noise(x / 9f, z / 9f, 31) + 0.12f * Noise(x / 1.6f, z / 1.6f, 41);
+        float lush = 0.45f + 1.6f * hollow + 0.45f * byWater - 0.002f * (height - Flat) + 0.18f * Noise(x / 9f, z / 9f, 31) + 0.04f * Noise(x / 1.6f, z / 1.6f, 41);
         return new TestLook(bed, mud, shingle, earth, Mathf.Clamp01(lush));
     }
 
     public static float Worn01(float x, float z)
     {
-        var p = new Vector2(x, z);
+        var p = new Vector2(x + 2.5f * Noise(x / 17f, z / 17f, 53), z + 2.5f * Noise(x / 17f, z / 17f, 57));
         float best = float.MaxValue;
         foreach (var line in Worn)
             for (int i = 1; i < line.Length; i++)
@@ -297,20 +310,18 @@ public static class TestGround
         return sum;
     }
 
-    static float Cut(float x, float z, float up)
+    static float Hollowed(float x, float z, float up)
     {
-        float along = Ease(Mathf.Clamp01((up - 0.08f) / 0.15f)) * (1f - Ease(Mathf.Clamp01((up - 0.85f) / 0.15f)));
-        if (along <= 0f) return 0f;
-        float cut = 0f;
-        foreach (var (gx, wander, wide, deep) in Gullies)
+        float on = Ease(Mathf.Clamp01((up - 0.06f) / 0.2f));
+        if (on <= 0f) return 0f;
+        float sum = 0f;
+        foreach (var (wave, rise, salt) in Hollows)
         {
-            float centre = gx + wander * Mathf.Sin(z / 41f + gx * 0.1f) + 0.4f * wander * Mathf.Sin(z / 13f + gx);
-            float q = (x - centre) / wide;
-            if (q * q >= 1f) continue;
-            float s = 1f - q * q;
-            cut = Mathf.Max(cut, deep * s * s);
+            float wx = x + 0.4f * wave * Noise(x / (wave * 1.7f), z / (wave * 1.7f), salt + 1);
+            float wz = z + 0.4f * wave * Noise(x / (wave * 1.7f), z / (wave * 1.7f), salt + 2);
+            sum += rise * Noise(wx / wave, wz / wave, salt);
         }
-        return cut * along;
+        return sum * on;
     }
 
     static float Rolled(float x, float z, float up)
@@ -405,5 +416,131 @@ public static class TestGround
                 cells[j * Cells + i] = near.ToArray();
             }
         return cells;
+    }
+
+    static class Erosion
+    {
+        public static readonly float[] Cut = Rained();
+
+        const float Inertia = 0.3f, Capacity = 1f, LeastCapacity = 0.01f, Deposit = 0.2f, Erode = 0.08f, Evaporate = 0.004f, Gravity = 4f, MostLaid = 0.5f;
+        const int Steps = 160, Brush = 4, Smoothing = 3;
+        const float HeadFrom = 12f, HeadRun = 40f;
+
+        static float[] Rained()
+        {
+            int w = ErodeWide, l = ErodeLong;
+            var h = new float[w * l];
+            var stop = new bool[w * l];
+            var most = new float[w * l];
+            for (int j = 0; j < l; j++)
+                for (int i = 0; i < w; i++)
+                {
+                    float x = i * ErodeCell, z = ErodeFrom + j * ErodeCell;
+                    h[j * w + i] = Shaped(x, z);
+                    stop[j * w + i] = FromRiver(x, z) < RiverHalf + PlainBank;
+                    most[j * w + i] = MostCut * Ease(Mathf.Clamp01((Up(x, z) - 0.03f) / 0.25f));
+                }
+            var start = (float[])h.Clone();
+            var brush = new List<(int di, int dj, float weight)>();
+            float total = 0f;
+            for (int dj = -Brush; dj <= Brush; dj++)
+                for (int di = -Brush; di <= Brush; di++)
+                {
+                    float d = Mathf.Sqrt(di * di + dj * dj);
+                    if (d > Brush) continue;
+                    brush.Add((di, dj, Brush - d));
+                    total += Brush - d;
+                }
+            for (int b = 0; b < brush.Count; b++) brush[b] = (brush[b].di, brush[b].dj, brush[b].weight / total);
+
+            for (int r = 0; r < Rains; r++)
+            {
+                float px = (Hash(r, 1, 301) * 0.5f + 0.5f) * (w - 1), pz = (Hash(r, 2, 301) * 0.5f + 0.5f) * (l - 1);
+                if (Up(px * ErodeCell, ErodeFrom + pz * ErodeCell) < 0.04f) continue;
+                float dx = 0f, dz = 0f, speed = 1f, water = 1f, sediment = 0f;
+                for (int s = 0; s < Steps; s++)
+                {
+                    int ci = (int)px, cj = (int)pz;
+                    float ox = px - ci, oz = pz - cj;
+                    var (old, gx, gz) = Sample(h, w, ci, cj, ox, oz);
+                    dx = dx * Inertia - gx * (1f - Inertia);
+                    dz = dz * Inertia - gz * (1f - Inertia);
+                    float len = Mathf.Sqrt(dx * dx + dz * dz);
+                    if (len < 1e-6f) break;
+                    px += dx / len;
+                    pz += dz / len;
+                    if (px < 0f || pz < 0f || px >= w - 1 || pz >= l - 1) break;
+                    if (stop[(int)pz * w + (int)px])
+                    {
+                        Lay(h, w, ci, cj, ox, oz, sediment);
+                        break;
+                    }
+                    float now = Sample(h, w, (int)px, (int)pz, px - (int)px, pz - (int)pz).height;
+                    float drop = now - old;
+                    float can = Mathf.Max(-drop * speed * water * Capacity, LeastCapacity);
+                    if (sediment > can || drop > 0f)
+                    {
+                        float laid = drop > 0f ? Mathf.Min(drop, sediment) : (sediment - can) * Deposit;
+                        sediment -= laid;
+                        Lay(h, w, ci, cj, ox, oz, laid);
+                    }
+                    else
+                    {
+                        float taken = Mathf.Min((can - sediment) * Erode * Ease(Mathf.Clamp01((s - HeadFrom) / HeadRun)), -drop);
+                        foreach (var (di, dj, weight) in brush)
+                        {
+                            int bi = ci + di, bj = cj + dj;
+                            if (bi < 0 || bj < 0 || bi >= w || bj >= l) continue;
+                            int k = bj * w + bi;
+                            float bit = Mathf.Min(h[k] - start[k] + most[k], taken * weight);
+                            if (bit <= 0f) continue;
+                            h[k] -= bit;
+                            sediment += bit;
+                        }
+                    }
+                    speed = Mathf.Sqrt(Mathf.Max(0f, speed * speed - drop * Gravity));
+                    water *= 1f - Evaporate;
+                }
+            }
+            var cut = new float[w * l];
+            for (int k = 0; k < cut.Length; k++) cut[k] = Mathf.Min(h[k] - start[k], MostLaid);
+            Blur(cut, w, l, Smoothing);
+            for (int k = 0; k < cut.Length; k++)
+            {
+                int j = k / w;
+                cut[k] *= Mathf.Clamp01(j / 8f) * Mathf.Clamp01((l - 1 - j) / 4f);
+            }
+            return cut;
+        }
+
+        static void Blur(float[] f, int w, int l, int passes)
+        {
+            var t = new float[f.Length];
+            for (int p = 0; p < passes; p++)
+            {
+                for (int j = 0; j < l; j++)
+                    for (int i = 0; i < w; i++)
+                        t[j * w + i] = (f[j * w + Mathf.Max(0, i - 1)] + 2f * f[j * w + i] + f[j * w + Mathf.Min(w - 1, i + 1)]) * 0.25f;
+                for (int j = 0; j < l; j++)
+                    for (int i = 0; i < w; i++)
+                        f[j * w + i] = (t[Mathf.Max(0, j - 1) * w + i] + 2f * t[j * w + i] + t[Mathf.Min(l - 1, j + 1) * w + i]) * 0.25f;
+            }
+        }
+
+        static (float height, float gx, float gz) Sample(float[] h, int w, int i, int j, float ox, float oz)
+        {
+            int k = j * w + i;
+            float a = h[k], b = h[k + 1], c = h[k + w], d = h[k + w + 1];
+            return (a * (1 - ox) * (1 - oz) + b * ox * (1 - oz) + c * (1 - ox) * oz + d * ox * oz, (b - a) * (1 - oz) + (d - c) * oz, (c - a) * (1 - ox) + (d - b) * ox);
+        }
+
+        static void Lay(float[] h, int w, int i, int j, float ox, float oz, float amount)
+        {
+            int k = j * w + i;
+            h[k] += amount * (1 - ox) * (1 - oz);
+            h[k + 1] += amount * ox * (1 - oz);
+            h[k + w] += amount * (1 - ox) * oz;
+            h[k + w + 1] += amount * ox * oz;
+        }
     }
 }

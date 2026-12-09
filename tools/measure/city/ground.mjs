@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The city's test ground pictured (C143): in the open Editor, in edit mode (no Play mode), the test ground's scene (Scenes/Modules/CityTestGround.unity: the hand-shaped ground of TestGround, its river's water, the procedural sky, a 1.8 m figure, a camera; TestGroundPart) opened and each view of the views file (tools/measure/city/ground-views.txt) taken at noon and at golden hour (TestGroundLight: the sun held, at golden hour low behind what the eye looks at), the figure stood where the view says, the shadows drawn to 300 m for the picture (the pipeline's own distance put back after); each eye's ground read from the scene's collider against the core's height; a contact sheet of them all (ground-sheet.py); --film the views file's walk filmed at the eyes' height at a walker's pace (1.5 m/s, 24 pictures a second) at golden hour (--film-hour noon) into walk-<hour>.mp4 (ffmpeg) with a still from its middle. Into <folder>/<view>-<hour>.png. The scene is left unsaved and the sailing test opened again. Takes the graphics lock.
+// The city's test ground pictured (C143): in the open Editor, in edit mode (no Play mode), the test ground's scene (Scenes/Modules/CityTestGround.unity: the hand-shaped ground of TestGround, its river's water, the procedural sky, a 1.8 m figure, a camera; TestGroundPart) opened and each view of the views file (tools/measure/city/ground-views.txt) taken at noon and at golden hour (TestGroundLight: the sun held, at golden hour low behind what the eye looks at), the figure stood where the view says, the shadows drawn to 300 m for the picture (the pipeline's own distance put back after); each eye's ground read from the scene's collider against the core's height; a contact sheet of them all (ground-sheet.py), and the first view drawn ten times for a frame's time in the Editor; --film the views file's walk filmed at the eyes' height at a walker's pace (1.5 m/s, 24 pictures a second) at golden hour (--film-hour noon) into walk-<hour>.mp4 (ffmpeg) with a still from its middle. Into <folder>/<view>-<hour>.png. The scene is left unsaved and the sailing test opened again. Takes the graphics lock.
 import { mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
@@ -94,6 +94,18 @@ async function main() {
           const said = editor.text(await editor.evaluate(`var said = new System.Collections.Generic.List<string>(); ${readGround(v.eye[0], v.eye[1])} ${shootCode(file, v.eye, v.at, v.figure, hour)} return string.Join("; ", said);`, { timeoutSeconds: 120 }));
           console.log(`${v.name} at ${hour}: the ground under the eye ${said} -> ${file}`);
         }
+      }
+      if (chosen.length) {
+        const v = chosen[0];
+        const ms = editor.text(await editor.evaluate(`var cam = UnityEngine.GameObject.Find("Test ground camera").GetComponent<UnityEngine.Camera>();
+          var eye = new UnityEngine.Vector3(${f(v.eye[0])}, TestGround.Height(${f(v.eye[0])}, ${f(v.eye[1])}) + ${f(v.eye[2])}, ${f(v.eye[1])});
+          var at = new UnityEngine.Vector3(${f(v.at[0])}, TestGround.Height(${f(v.at[0])}, ${f(v.at[1])}) + ${f(v.at[2])}, ${f(v.at[1])});
+          cam.transform.SetPositionAndRotation(eye, UnityEngine.Quaternion.LookRotation(at - eye));
+          var rt = new UnityEngine.RenderTexture(${W}, ${H}, 24); cam.targetTexture = rt; cam.Render(); UnityEngine.GL.Flush();
+          var watch = System.Diagnostics.Stopwatch.StartNew(); for (int k = 0; k < 10; k++) cam.Render(); var tex = new UnityEngine.Texture2D(1, 1); UnityEngine.RenderTexture.active = rt; tex.ReadPixels(new UnityEngine.Rect(0, 0, 1, 1), 0, 0); UnityEngine.RenderTexture.active = null;
+          double took = watch.Elapsed.TotalMilliseconds / 10.0; cam.targetTexture = null; rt.Release(); UnityEngine.Object.DestroyImmediate(rt); UnityEngine.Object.DestroyImmediate(tex);
+          return took.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);`, { timeoutSeconds: 120 }));
+        console.log(`a frame of ${v.name} drawn in the Editor: ${ms} ms (ten drawn, the card waited for)`);
       }
       if (!args.includes('--no-sheet')) {
         const made = spawnSync('python', [path.join(here, 'ground-sheet.py'), folder, chosen.map((v) => v.name).join(','), hours.join(',')], { encoding: 'utf8' });
