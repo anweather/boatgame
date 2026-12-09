@@ -473,6 +473,13 @@ and the sailing word follows once in brackets.
   cone** of fallen blocks lies at the angle of repose, largest at its toe. A **fan** is the gentler cone a stream builds
   where it leaves the wall (the fall's). The **delta plain** is the flat the river laid at the trough's head, a metre or
   two over the water, ending in a low bank onto tidal flats; the quarter's site is on it.
+**Sheet joints**, **water streaks**, the **water's mark** and a **wind-cut mat** (a biome test ground's)
+: How a bare rock face is drawn on a test ground (C143's overnight rounds, `TestGroundSurface.hlsl`, `TestGrounds.FaceShade`).
+  Granite (the fjord's and the mountain's walls, `ITestGround.Granite`) splits in **sheet joints**, cracks curving along
+  the face a few metres apart, with a few cross joints down it; sediment lies in level beds. **Water streaks** are the dark
+  stripes running down a face where water seeps. A face is darker toward its foot, and the **water's mark** is the dark
+  band of a sea wall's first metres over the water. A **wind-cut mat** is a low shrub the wind keeps flat (the
+  krummholz, the juniper), rising toward its lee end, all turned the one way.
 
 **The sea's reach**, **embankment**, **boardwalk** and **mooring**
 : How high the sea runs up a great city's shore (C41, `CityShore`): the game has no tide, so it is the surf's highest
