@@ -467,7 +467,19 @@ public sealed class KitMesh
         return look.EndsWith(Far) ? look.Substring(0, look.Length - Far.Length) : look;
     }
 
-    public const string Worn = " worn", Fine = " fine";
+    public const string Worn = " worn", Fine = " fine", Sheltered = " sheltered", Sooted = " sooted";
+    public const float ShelteredShade = 0.88f, SootShare = 0.62f;
+    public static readonly Color Soot = new(0.07f, 0.055f, 0.045f);
+
+    public static bool IsSheltered(string look) => look.EndsWith(Sheltered) || look.EndsWith(Sooted);
+
+    public static string Unsheltered(string look) => look.EndsWith(Sheltered) ? look.Substring(0, look.Length - Sheltered.Length) : look.EndsWith(Sooted) ? look.Substring(0, look.Length - Sooted.Length) : look;
+
+    public static Color ShelteredOf(string look, Color c)
+    {
+        if (look.EndsWith(Sooted)) return new Color(Mathf.Lerp(c.r, Soot.r, SootShare), Mathf.Lerp(c.g, Soot.g, SootShare), Mathf.Lerp(c.b, Soot.b, SootShare), c.a);
+        return new Color(c.r * ShelteredShade, c.g * ShelteredShade, c.b * ShelteredShade, c.a);
+    }
 
     public static string ByStanding(string look, Standing standing) => standing == Standing.Low ? look + Worn : standing == Standing.High ? look + Fine : look;
 
@@ -497,6 +509,7 @@ public sealed class KitMesh
             float shade = ShadeOf(look);
             return new Color(c.r * shade, c.g * shade, c.b * shade, c.a);
         }
+        if (IsSheltered(look)) return ShelteredOf(look, ColourOf(Unsheltered(look)));
         if (look.EndsWith(Worn)) return WornOf(Unworn(look), ColourOf(Unworn(look)));
         if (look.EndsWith(Fine)) return FineOf(Unworn(look), ColourOf(Unworn(look)));
         if (look == CityLooks.Missing) return Swatches.Missing.colour;
@@ -507,7 +520,7 @@ public sealed class KitMesh
 
     public static string PaintOf(string look)
     {
-        look = Unworn(Outdoors(look));
+        look = Unworn(Unsheltered(Outdoors(look)));
         if (CityLooks.IsShared(look)) return CityLooks.SharedPaint(look).ToString();
         var l = CityLooks.Of(look);
         return l != null ? l.paint : "Stone";
