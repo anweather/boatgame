@@ -1,0 +1,7 @@
+# name light x z eye-height yaw pitch person-x,z
+site-to-cove noon 187 236 1.7 172 -3 183,218
+beach-east noon 190 110 1.7 76 -2 206,114
+platform-west noon 142 58 1.7 288 6 132,61
+east-top golden 352 160 1.7 255 -7 338,150
+above noon 200 -140 130 0 -27
+dune-path golden 228 182 1.7 200 -3 232,170
