@@ -82,10 +82,19 @@ public static class TestGround
         (new Vector2(58f, 120f), 22f, 0.7f),
     };
 
+    public static readonly (Vector2 at, float reach, float rise)[] Crest =
+    {
+        (new Vector2(150f, 372f), 34f, -7f),
+        (new Vector2(292f, 368f), 20f, 5f),
+        (new Vector2(40f, 362f), 28f, 3f),
+    };
+
+    public static readonly (Vector2 at, float reach)[] Outcrops = { (new Vector2(300f, 366f), 9f), (new Vector2(214f, 350f), 6f), (new Vector2(72f, 332f), 7f) };
+
     public static readonly (float wave, float rise, int salt)[] Hollows = { (70f, 3.6f, 81), (30f, 1.5f, 91) };
 
     public const float ErodeFrom = 150f, ErodeCell = 1f, MostCut = 3f, FoldBand = 60f;
-    public const int ErodeWide = 401, ErodeLong = 251, Rains = 70000;
+    public const int ErodeWide = 401, ErodeLong = 251, Rains = 95000;
 
     public static readonly (float wave, float rise)[] Rolls = { (70f, 0.32f), (29f, 0.16f), (12f, 0.07f), (4.5f, 0.03f) };
 
@@ -126,8 +135,25 @@ public static class TestGround
         float up = Up(x, z);
         var p = new Vector2(x, z);
         float rise = Along(Top, x) + Bumps(Shoulders, p);
-        return Flat + rise * up + Bumps(Knolls, p) + Rolled(x, z, up) + Hollowed(x, z, up);
+        return Flat + rise * up + Bumps(Knolls, p) + Bumps(Crest, p) + Crag(x, z) + Rolled(x, z, up) + Hollowed(x, z, up);
     }
+
+    public static float Outcrop01(float x, float z)
+    {
+        float most = 0f;
+        foreach (var (at, reach) in Outcrops)
+        {
+            float r = Vector2.Distance(new Vector2(x, z), at) / reach;
+            if (r >= 1.6f) continue;
+            float ragged = 0.25f * Noise(x / 2.2f, z / 2.2f, 173) + 0.15f * Noise(x / 0.9f, z / 0.9f, 174);
+            most = Mathf.Max(most, 1f - Ease(Mathf.Clamp01((r - 0.55f + ragged) / 0.6f)));
+        }
+        return most;
+    }
+
+    public static float GullyStrength(float x, float z) => 0.25f + 0.75f * Patch(x, z, 55f, 161);
+
+    public static float Rainy(float x, float z) => 0.4f + 0.6f * Patch(x, z, 75f, 171);
 
     public static float Folded(float v)
     {
@@ -218,12 +244,15 @@ public static class TestGround
         float steep = Ease(Mathf.Clamp01((slope - EarthFrom) / 0.25f)) * scar;
         float face = r.from < RiverReach && r.Outside > 0.25f ? Ease(Mathf.Clamp01((r.Outside - 0.25f) / 0.3f)) * (1f - Ease(Mathf.Clamp01((past - CutBank * 0.9f) / 0.8f))) : 0f;
         float earth = Mathf.Max(Mathf.Max(steep, wear), 0.9f * face);
+        float crag = Outcrop01(x, z);
+        shingle = Mathf.Max(shingle, 0.9f * crag);
+        earth *= 1f - crag;
         float rest = 1f - bed;
         shingle = Mathf.Min(shingle, rest);
         mud = Mathf.Min(mud, rest - shingle);
         earth = Mathf.Min(earth, rest - shingle - mud);
         float byWater = r.from < RiverReach + 20f ? 1f - Mathf.Clamp01((past - 2f) / 30f) : 0f;
-        float lush = 0.45f + 0.55f * hollow + 0.45f * byWater - 0.002f * (height - Flat) + 0.18f * Noise(x / 9f, z / 9f, 31) + 0.04f * Noise(x / 1.6f, z / 1.6f, 41);
+        float lush = 0.45f + hollow * (0.15f + 0.75f * Patch(x, z, 30f, 151)) + 0.45f * byWater - 0.002f * (height - Flat) + 0.18f * Noise(x / 9f, z / 9f, 31) + 0.04f * Noise(x / 1.6f, z / 1.6f, 41);
         lush += 0.3f * (Patch(x, z, 35f, 131) - 0.5f);
         float seeding = Patch(x, z, 48f, 141) * Mathf.Clamp01(1.2f - 1.5f * Mathf.Clamp01(lush)) * 0.9f;
         return new TestLook(bed, mud, shingle, earth, Mathf.Clamp01(lush), seeding);
@@ -250,7 +279,7 @@ public static class TestGround
                 best = Mathf.Min(best, Vector2.Distance(p, a + ab * t));
             }
         if (best > 3f) return 0f;
-        float wide = 0.55f + 0.25f * Noise(x / 4f, z / 4f, 51);
+        float wide = 0.3f + 0.6f * (0.5f + 0.5f * Noise(x / 26f, z / 26f, 52)) + 0.2f * Noise(x / 4f, z / 4f, 51);
         float broken = Ease(Mathf.Clamp01(0.75f + 0.8f * Noise(x / 7f, z / 7f, 61)));
         return (1f - Ease(Mathf.Clamp01((best - wide) / 0.8f))) * 0.85f * broken;
     }
@@ -325,6 +354,18 @@ public static class TestGround
         {
             float r = Vector2.Distance(p, at) / reach;
             sum += by * Mathf.Exp(-r * r);
+        }
+        return sum;
+    }
+
+    static float Crag(float x, float z)
+    {
+        float sum = 0f;
+        foreach (var (at, reach) in Outcrops)
+        {
+            float r = Vector2.Distance(new Vector2(x, z), at) / reach;
+            if (r >= 1.8f) continue;
+            sum += 1.6f * Mathf.Exp(-2f * r * r) * (0.7f + 0.6f * Noise(x / 2.5f, z / 2.5f, 171));
         }
         return sum;
     }
@@ -457,7 +498,7 @@ public static class TestGround
                     float x = i * ErodeCell, z = ErodeFrom + j * ErodeCell;
                     h[j * w + i] = Shaped(x, z);
                     stop[j * w + i] = FromRiver(x, z) < RiverHalf + PlainBank;
-                    most[j * w + i] = MostCut * Ease(Mathf.Clamp01((Up(x, z) - 0.03f) / 0.25f));
+                    most[j * w + i] = MostCut * GullyStrength(x, z) * Ease(Mathf.Clamp01((Up(x, z) - 0.03f) / 0.25f));
                 }
             var start = (float[])h.Clone();
             var brush = new List<(int di, int dj, float weight)>();
@@ -476,6 +517,7 @@ public static class TestGround
             {
                 float px = (Hash(r, 1, 301) * 0.5f + 0.5f) * (w - 1), pz = (Hash(r, 2, 301) * 0.5f + 0.5f) * (l - 1);
                 if (Up(px * ErodeCell, ErodeFrom + pz * ErodeCell) < 0.04f) continue;
+                if (Hash(r, 3, 301) * 0.5f + 0.5f > Rainy(px * ErodeCell, ErodeFrom + pz * ErodeCell)) continue;
                 float dx = 0f, dz = 0f, speed = 1f, water = 1f, sediment = 0f;
                 for (int s = 0; s < Steps; s++)
                 {

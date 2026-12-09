@@ -2,7 +2,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The test ground drawn (C143): its heights (the core's TestGround) as one mesh, a metre apart on the ground and wider apart past its edges out to the haze, with a collider of the same mesh; coloured by a picture of half-metre points over the square, each the core's look there blended (river bed, mud and shingle at the water, earth on the steep and the worn lines, grass lush in the hollows and by the water and dry on the crowns), so no edge runs in steps, past the square each edge's last 60 m folded back and forth, so the ground beyond keeps its edge's look; made when enabled, in the Editor too, and never saved into the scene.
+// The test ground drawn (C143): its heights (the core's TestGround) as one mesh, a metre apart on the ground and wider apart past its edges out to the haze, with a collider of the same mesh; coloured by a picture of half-metre points over the square, each the core's look there blended (river bed, mud and shingle at the water, earth on the steep and the worn lines, grass lush in the hollows and by the water and dry on the crowns), so no edge runs in steps, past the square each edge's last 60 m folded back and forth, so the ground beyond keeps its edge's look; the depth under the river's water a picture of its own for the water's shader (_TestGroundDepth, a metre a point, 3 m at its darkest); made when enabled, in the Editor too, and never saved into the scene.
 [ExecuteAlways]
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider))]
 public class TestGroundDrawn : MonoBehaviour
@@ -16,8 +16,10 @@ public class TestGroundDrawn : MonoBehaviour
     public static Color Wet => Earth * 0.5f;
     public static Color Shingle => Color.Lerp(KitPalette.SwatchOf(KitLook.Stone).colour, Earth, 0.25f);
 
+    public const float DeepestDrawn = 3f;
+
     Mesh mesh;
-    Texture2D look;
+    Texture2D look, depth;
 
     public Mesh Drawn => mesh;
 
@@ -27,8 +29,10 @@ public class TestGroundDrawn : MonoBehaviour
     {
         if (mesh != null) DestroyImmediate(mesh);
         if (look != null) DestroyImmediate(look);
+        if (depth != null) DestroyImmediate(depth);
         mesh = null;
         look = null;
+        depth = null;
     }
 
     public void Draw()
@@ -94,6 +98,19 @@ public class TestGroundDrawn : MonoBehaviour
         look.Apply(true);
         GetComponent<MeshFilter>().sharedMesh = mesh;
         GetComponent<MeshCollider>().sharedMesh = mesh;
+        int side = Mathf.RoundToInt(TestGround.Size) + 1, every = Mathf.RoundToInt(1f / LookStep);
+        var under = new Color32[side * side];
+        for (int j = 0; j < side; j++)
+            for (int i = 0; i < side; i++)
+            {
+                float below = Mathf.Clamp01((TestGround.Water - fine[j * every * m + i * every]) / DeepestDrawn);
+                under[j * side + i] = new Color32((byte)Mathf.RoundToInt(below * 255f), 0, 0, 255);
+            }
+        depth = new Texture2D(side, side, TextureFormat.RGBA32, false, true) { name = "Test ground depth", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave };
+        depth.SetPixels32(under);
+        depth.Apply(false);
+        Shader.SetGlobalTexture("_TestGroundDepth", depth);
+        Shader.SetGlobalVector("_TestGroundDepthArea", new Vector4(-0.5f, -0.5f, side, side));
         var block = new MaterialPropertyBlock();
         block.SetTexture("_BaseMap", look);
         GetComponent<MeshRenderer>().SetPropertyBlock(block);
