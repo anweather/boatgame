@@ -464,7 +464,13 @@ not a bright band (`SkyCommon.hlsl`, `DeckAlong`, `DeckGrey`, `HazeUnderDeck`; `
   nothing), 27.6 from B301 (a08f50e6, the sea's discard inside the ship), 27.2 by 5b990b53, 25.6 today. B301's cost is
   won back: an Apple GPU loses its hidden-surface removal over a whole draw whose shader can discard, so the sea's
   discard is now its own variant (`SEA_KEPT_OUT`, `SeaKeptOut`), on for a camera within 300 m of the ship, chosen as
-  each camera begins to draw: aboard-fair 25.6 to 27.1. Not yet found: the seam fade's 0.7 and the 1.6 since 5b990b53.
+  each camera begins to draw: aboard-fair 25.6 to 27.1. The rest, measured again with two rounds each: the seam fade
+  cost 0.8 at its own commit (05bd87cb 29.7 and 29.6, 6c9853aa 28.8 and 28.9), all of it its shader half (its seam
+  test stubbed out of the waves and the foam kernel, 29.5 and 29.6; its CPU half stubbed, 28.8 and 28.7); on
+  develop of 2026-12-09 the same stub wins nothing (27.0 and 27.0 against 26.9 and 27.0), so the cost has gone since,
+  most likely with the foam kernel's shares worked once a texel (0b64c183, not measured alone). The 1.6 after
+  5b990b53 has no one commit: bisected at 26.4, the steps run 27.2, 26.4 (c41b25c4), 26.2 to 26.4 through
+  2026-11-30, 26.2 (7509f97d), 25.7 (8445589e), 25.6, none past one round's noise (0.1 to 0.3).
 - `tools/views/sky/sky-horizon-views.txt`: the horizon from the raft's height and the hilltop at noon and sunset;
   under a storm's deck at 15:30 toward the sun (the user's frame), a great storm, looking away, a great
   storm 15 km off in fair sky; the sun 7 degrees up under the deck (no rays) and under fair cumulus
