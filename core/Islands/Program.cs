@@ -43,6 +43,7 @@ public static class Program
         if (what == "earthwork") return EarthworkTool.Run(args);
         if (what == "ground-tundra") return TundraGroundTool.Run(args);
         if (what == "ground-mountain") return MountainGroundTool.Run(args);
+        if (what == "village-mountain") return MountainVillageTool.Run(args);
         if (what == "ground-coastal") return CoastalGroundTool.Run(args);
         if (what == "ground-fjord") return FjordGroundTool.Run(args);
         if (what == "village-fjord") return FjordVillageTool.Run(args);
