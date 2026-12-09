@@ -681,10 +681,8 @@ public static class Storms
                 float d = (site.at - xz).magnitude;
                 if (d >= DeckEnds) continue;
                 float great = Greatness(site.size) * site.storm, deck = great * Spread(d, DeckFull, DeckEnds), rain = great * Spread(d, DeckFull * 0.8f, RainEnds);
-                l.overcast = Mathf.Max(l.overcast, deck * DeckOvercast);
-                l.humidity = Mathf.Max(l.humidity, deck * DeckHumidity);
-                l.mid = Mathf.Max(l.mid, deck);
-                l.rainSheet = Mathf.Max(l.rainSheet, rain * DeckRain);
+                l.spreadDeck = Mathf.Max(l.spreadDeck, deck);
+                l.spreadRain = Mathf.Max(l.spreadRain, rain);
             }
     }
 

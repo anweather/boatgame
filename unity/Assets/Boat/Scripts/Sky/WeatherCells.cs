@@ -90,6 +90,19 @@ public static class WeatherCells
         /// breaks into ripples, cirrocumulus), a grey middle veil (altostratus), a thick dark sheet
         /// that rains (nimbostratus), and a low featureless sheet (stratus; fog near 1).</summary>
         public float high, mid, rainSheet, stratus;
+        public float spreadDeck, spreadRain;
+
+        public readonly Local Seen
+        {
+            get
+            {
+                var l = this;
+                l.overcast = Mathf.Max(overcast, spreadDeck * Storms.DeckOvercast);
+                l.humidity = Mathf.Max(humidity, spreadDeck * Storms.DeckHumidity);
+                l.rainSheet = Mathf.Max(rainSheet, spreadRain * Storms.DeckRain);
+                return l;
+            }
+        }
         /// <summary>Cirrus streaks thickening, far ahead of a warm front: the first sign (0..1). The sky
         /// draws cirrus everywhere; this sets how much, from the weather where the camera is.</summary>
         public float cirrus;

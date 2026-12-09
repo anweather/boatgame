@@ -14,7 +14,7 @@ public class StormSpreadTests
         var l = new WeatherCells.Local();
         float sized = 0f, sizes = 0f;
         Storms.Add(heart + new Vector2(0f, km * 1000f), s, ref l, ref sized, ref sizes);
-        return l;
+        return l.Seen;
     }
 
     [Test]
@@ -39,6 +39,12 @@ public class StormSpreadTests
     [Test]
     public void ItsWindAndSeasStayWhereTheyWere()
     {
+        var s = new WeatherCells.Systems();
+        Storms.Hold(Seed, new Vector2(4000f, 4000f), 1f, s, true);
+        var bare = new WeatherCells.Local();
+        float sized = 0f, sizes = 0f;
+        Storms.Add(new Vector2(4000f, 16000f), s, ref bare, ref sized, ref sizes);
+        Assert.That(bare.overcast + bare.humidity + bare.rainSheet, Is.EqualTo(0f), "the weather's own fields, which the wind and its tables read, are as before 12 km out; only what is drawn (Seen) spreads");
         foreach (var km in new[] { 12f, 20f, 26f })
         {
             var l = At(1f, km);

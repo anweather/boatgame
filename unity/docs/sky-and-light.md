@@ -340,14 +340,16 @@ so from its heart the low deck ends 15 to 20 degrees up and the fair sky beyond 
 A great storm's own deck reached only 3 to 6 km from its heart (its site's ground is about 8 km across), so from 6 km
 out it was a small dark cloud in open sky. Now `Storms.Spreads` (in `Storms.Add`) lays a great storm's look out over
 tens of kilometres from where it is now (`site.at`), by how great it is (`Greatness`, none under size 0.72, all from
-0.82) and how far through its time it is (`site.storm`): overcast (`DeckOvercast` 0.85), cloud (`DeckHumidity` 0.9) and
-the grey middle veil, whole to `DeckFull` (5 km) and shading out to `DeckEnds` (30 km); its raining sheet (`rainSheet`,
-`DeckRain` 0.85) from 4 km out to `RainEnds` (20 km). These are the drawn fields only: the sky's deck and gloom, the
-rain, the sea's light (the weather map's overcast). Its share of a place (`storm`), its size and its dark, which set the
-wind and raise and roughen the seas (`_SeaStorms`), stay where they were, so the wind and seas are as before; the rain
-that wets the boats and puts out torches does follow the wider rain. A held storm in a view or test is held in a block
-`HeldSites` (11) across, so it reaches 25 km and more. From 6 km out toward one by day the sky is overcast and raining,
-from 12 km the deck's grey edge stands overhead, from 25 km a long low grey deck lies across the horizon.
+0.82) and how far through its time it is (`site.storm`), into fields of its own: `spreadDeck`, whole to `DeckFull`
+(5 km) and shading out to `DeckEnds` (30 km), and `spreadRain`, from 4 km out to `RainEnds` (20 km).
+`WeatherCells.Local.Seen` folds them in as overcast (`DeckOvercast` 0.85), cloud (`DeckHumidity` 0.9) and the raining
+sheet (`DeckRain` 0.85), and only what is drawn reads `Seen`: the sky's weather map (`Sky.Region`), the gloom, the
+sun's light and the air (`Sky`, `WeatherHereNow`), and the rain here (`now.rain`, so the rain that wets the boats and
+puts out torches does follow it). The weather's own fields stay as they were: the wind (the breeze reads the cloud),
+the seas and their roughness, the warning signs and the weather's tables (`core/Tests/editor-numbers.txt`) are
+unchanged; the veils, a storm's signs, do not spread. A held storm in a view or test is held in a block `HeldSites`
+(11) across, so it reaches 25 km and more. From 6 km out toward one by day the sky is overcast and raining, from 12 km
+the deck's grey edge stands overhead in rain, from 25 km a long low grey deck lies across the horizon.
 `StormSpreadTests`; `tools/views/far/b135-wide-storm-views.txt`. Not built: the anvil and the outflow cirrus wider still.
 
 ## A storm's deck that varies (B137)
