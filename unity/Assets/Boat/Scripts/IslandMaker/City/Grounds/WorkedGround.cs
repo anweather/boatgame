@@ -5,7 +5,7 @@ using UnityEngine;
 // A test ground with its earthwork done (C144): another ground's heights with its pads cut and filled (GroundWorks), its cover the ground's own but on the pads (worked earth, as bare as each pad says), on the scars (raw earth, stony at the foot, rock where the cut goes deep or the ground was rock) and over the fills (loose earth); what lay or stood where the ground was worked taken away, the hillside near the village (within TendedNear to TendedFar of its pads) grazed and worked: where it is not steep its rock, scree and heather give way to grass and soil and its loose stones are cleared, the rock left only where it is too steep to work; and the retaining walls laid as dry stone in courses, battered back, coped over the fill as a dry-stone wall is (FieldWalls.Cope). Drawn at half a metre, so a wall's step and a scar's edge are sharp.
 public sealed class WorkedGround : ITestGround
 {
-    public const float RockBelow = 2.2f, Worked = 0.03f, CourseLow = 0.12f, CourseHigh = 0.3f, StoneShort = 0.35f, StoneLong = 1.1f, FootUnder = 0.3f, FootProud = 0.1f, StainHigh = 0.8f, StainDark = 0.45f, CopingHigh = 0.05f, ScarCell = 0.45f;
+    public const float RockBelow = 2.2f, Worked = 0.03f, CourseLow = 0.12f, CourseHigh = 0.28f, StoneShort = 0.25f, StoneLong = 0.8f, FootUnder = 0.3f, FootProud = 0.1f, StainHigh = 0.8f, StainDark = 0.45f, CopingHigh = 0.05f, ScarCell = 0.45f;
 
     readonly ITestGround ground;
     readonly Func<ITestGround, IEnumerable<EarthPad>> laid;
