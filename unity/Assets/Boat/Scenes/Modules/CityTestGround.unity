@@ -381,6 +381,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Boat.CityScene::TestGroundScattered
   stones: {fileID: 2100000, guid: d09380404956d2d45ad8fed36597002e, type: 2}
   tufts: {fileID: 2100000, guid: 61217993606f4e640913c0a7e7ee9a11, type: 2}
+  bark: {fileID: 2100000, guid: 175fc499d6859d346af87fa8da608524, type: 2}
 --- !u!1 &4136263668185000
 GameObject:
   m_ObjectHideFlags: 0

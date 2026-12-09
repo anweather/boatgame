@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // What lies on the test ground (C143's overnight rounds): its stones and its tufts, each placed by a fixed hash of the place in a cell a little under a metre and kept by how likely the ground there makes it, never a seed. Stones gather where water and slope put them (the gullies' floors, steep ground, the foot of the cut bank, the shingle bar's pebbles) with a few field stones in the grass, sizes many small and few large; tussocks of grass in the lush grass and hollows, rushes by the water and in wet hollows, none on bare earth, worn lines or under the water.
-public enum TestTuftKind { Tussock, Rush }
+public enum TestTuftKind { Tussock, Rush, Fern }
 
 public readonly struct TestStone
 {
