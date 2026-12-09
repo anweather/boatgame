@@ -91,7 +91,7 @@ public class FieldWallsTests
         float Falling(float x, float z) => h.floor - 0.9f - 0.15f * Vector2.Dot(new Vector2(x, z) - h.at, h.front);
         var s = new TestGroundScatter();
         CottageDress.Scatter(s, new[] { h }, Falling);
-        Assert.IsTrue(s.stones.All(t => t.laid));
+        Assert.Greater(s.stones.Count(t => t.laid), s.stones.Count * 0.8f, "the faces laid, the trodden steps not");
         float lowest = s.stones.Min(t => t.at.y - t.size * t.flat * 0.85f);
         Assert.Less(lowest, h.floor - 0.9f, "an underbuild down to the ground");
         Assert.Less(s.stones.Max(t => t.at.y), h.floor + 0.6f, "a washed house's plinth only");

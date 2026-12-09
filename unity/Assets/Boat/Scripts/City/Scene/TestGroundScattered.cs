@@ -18,13 +18,13 @@ public class TestGroundScattered : MonoBehaviour
     };
     static readonly Color[] LaidTones =
     {
-        new(0.64f, 0.63f, 0.59f), new(0.7f, 0.68f, 0.62f), new(0.58f, 0.57f, 0.54f), new(0.71f, 0.69f, 0.61f),
-        new(0.66f, 0.63f, 0.56f), new(0.61f, 0.61f, 0.59f), new(0.75f, 0.73f, 0.67f), new(0.63f, 0.6f, 0.53f),
+        new(0.52f, 0.51f, 0.48f), new(0.57f, 0.55f, 0.5f), new(0.47f, 0.46f, 0.44f), new(0.58f, 0.56f, 0.49f),
+        new(0.54f, 0.51f, 0.45f), new(0.5f, 0.5f, 0.48f), new(0.61f, 0.59f, 0.54f), new(0.51f, 0.48f, 0.42f),
     };
     static readonly Color[] LichenTones =
     {
-        new(0.68f, 0.69f, 0.62f), new(0.73f, 0.73f, 0.66f), new(0.63f, 0.65f, 0.56f), new(0.7f, 0.66f, 0.52f),
-        new(0.46f, 0.5f, 0.34f), new(0.52f, 0.55f, 0.4f), new(0.74f, 0.74f, 0.7f), new(0.65f, 0.63f, 0.56f),
+        new(0.58f, 0.59f, 0.53f), new(0.63f, 0.63f, 0.57f), new(0.54f, 0.56f, 0.48f), new(0.6f, 0.57f, 0.45f),
+        new(0.4f, 0.44f, 0.3f), new(0.45f, 0.48f, 0.35f), new(0.64f, 0.64f, 0.6f), new(0.56f, 0.54f, 0.48f),
     };
     const int StoneRows = 3;
     const float LaidLichen = 0.6f, LaidSideLichen = 0.05f, LaidRounding = 0.3f;

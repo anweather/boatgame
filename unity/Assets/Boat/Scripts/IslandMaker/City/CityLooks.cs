@@ -67,7 +67,7 @@ public static class CityLooks
         { OldLimewash, (KitLook.Stone, T(1.46, 1.42, 1.3)) },
         { Cob, (KitLook.Stone, T(1.45, 1.28, 1.02)) },
         { OldThatch, (KitLook.Thatch, T(0.44, 0.41, 0.35)) },
-        { OldLog, (KitLook.Log, T(0.66, 0.62, 0.56)) },
+        { OldLog, (KitLook.Log, T(0.54, 0.52, 0.49)) },
     };
 
     public static KitLook SharedPaint(string id) => shared[id].paint;

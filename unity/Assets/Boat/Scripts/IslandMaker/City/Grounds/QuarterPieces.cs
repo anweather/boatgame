@@ -181,7 +181,7 @@ public static class QuarterPieces
         if (boards) Boarded(r, h, openings, plinth);
         if (w is VillageWalling.Limewash or VillageWalling.Cob)
             foreach (var (side, o) in openings) Frame(r, side, o, wide, deep, t, h.seed);
-        Seat(r, wide, deep, t, h.seed, below);
+        Seat(r, wide, deep, t, h.seed, below, -0.03f);
         string gable = w is VillageWalling.Rubble or VillageWalling.RubbleAndLog ? CityLooks.Rubble : look;
         if (h.roof == CityLooks.Thatch) KitParts.Pitch(r, U(h.seed, 9, 721) < 0.65f ? CityLooks.OldThatch : h.roof, new Vector3(wide * 0.5f, eaves - 0.05f, deep * 0.5f), wide + 0.7f, deep + 0.7f, h.rise, false);
         else KitParts.ShingleRoof(r, h.roof, gable, new Vector3(-0.35f, eaves - 0.05f, -0.35f), wide + 0.7f, deep + 0.7f, h.rise, false);
@@ -318,13 +318,13 @@ public static class QuarterPieces
 
     public const float Sunk = 0.3f, FootProud = 0.1f;
 
-    static void Seat(KitRecipe r, float wide, float deep, float t, int seed, Func<Vector2, float> below = null)
+    static void Seat(KitRecipe r, float wide, float deep, float t, int seed, Func<Vector2, float> below = null, float proud = FootProud)
     {
         r.Begin(KitPart.Footing, CityLooks.Damp);
-        Side(r, CityLooks.Damp, new Vector2(-FootProud, -FootProud), new Vector2(wide + FootProud, -FootProud), t, -Sunk, 0.1f, 0f, seed, -1f, 0f, below);
-        Side(r, CityLooks.Damp, new Vector2(wide + FootProud, -FootProud), new Vector2(wide + FootProud, deep + FootProud), t, -Sunk, 0.1f, 0f, seed + 1, -1f, 0f, below);
-        Side(r, CityLooks.Damp, new Vector2(wide + FootProud, deep + FootProud), new Vector2(-FootProud, deep + FootProud), t, -Sunk, 0.1f, 0f, seed + 2, -1f, 0f, below);
-        Side(r, CityLooks.Damp, new Vector2(-FootProud, deep + FootProud), new Vector2(-FootProud, -FootProud), t, -Sunk, 0.1f, 0f, seed + 3, -1f, 0f, below);
+        Side(r, CityLooks.Damp, new Vector2(-proud, -proud), new Vector2(wide + proud, -proud), t, -Sunk, 0.1f, 0f, seed, -1f, 0f, below);
+        Side(r, CityLooks.Damp, new Vector2(wide + proud, -proud), new Vector2(wide + proud, deep + proud), t, -Sunk, 0.1f, 0f, seed + 1, -1f, 0f, below);
+        Side(r, CityLooks.Damp, new Vector2(wide + proud, deep + proud), new Vector2(-proud, deep + proud), t, -Sunk, 0.1f, 0f, seed + 2, -1f, 0f, below);
+        Side(r, CityLooks.Damp, new Vector2(-proud, deep + proud), new Vector2(-proud, -proud), t, -Sunk, 0.1f, 0f, seed + 3, -1f, 0f, below);
     }
 
     static void Side(KitRecipe r, string look, Vector2 a, Vector2 b, float thick, float lo, float hi, float jag, int seed, float gapFrom, float gapTo, Func<Vector2, float> below = null)

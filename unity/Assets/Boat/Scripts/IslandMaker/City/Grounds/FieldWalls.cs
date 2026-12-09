@@ -121,7 +121,7 @@ public static class FieldWalls
                 float pick = U(run, salt, 3353);
                 mode = pick < 0.55f ? 0 : pick < 0.92f ? 1 : 2;
                 left = 0.7f + 2.4f * U(run, salt, 3355);
-                lean = (run % 2 == 0 ? 1f : -1f) * (20f + 22f * U(run, salt, 3357));
+                lean = (run % 2 == 0 ? 1f : -1f) * (14f + 16f * U(run, salt, 3357));
                 run++;
             }
             if (U(n, salt, 3359) < CopeMissing)
@@ -140,7 +140,7 @@ public static class FieldWalls
             else if (mode == 1)
             {
                 thick = 0.05f + 0.06f * U(n, salt, 3341);
-                high = Mathf.Lerp(CopeLow, CopeHigh, U(n, salt, 3343)) * 1.05f;
+                high = Mathf.Lerp(CopeLow, CopeHigh, U(n, salt, 3343)) * 0.85f;
                 tilt = lean + 7f * H(n, salt, 3345);
             }
             else

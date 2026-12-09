@@ -133,7 +133,7 @@ public static class CottageDress
             float high = top - bottom;
             var c = World(h, new Vector3(mid + 0.04f * H(seed, n, 965), 0f, z));
             float w = wide * (n == 0 ? 1f : 0.9f + 0.15f * U(seed, n, 967));
-            s.stones.Add(new TestStone(new Vector3(c.x, h.floor + bottom + high * 0.5f + high * 0.35f, c.z), w, high / w, h.Turn + 3f * H(seed, n, 969), 0.4f + 0.5f * U(seed, n, 971), TestGroundScatter.Shapes + (seed + n) % TestGroundScatter.Slabs, tread, 1.5f * H(seed, n, 973), true));
+            s.stones.Add(new TestStone(new Vector3(c.x, h.floor + bottom + high * 0.5f + high * 0.35f, c.z), w, high / w, h.Turn + 3f * H(seed, n, 969), 0.1f + 0.35f * U(seed, n, 971), TestGroundScatter.Shapes + (seed + n) % TestGroundScatter.Slabs, tread, 1.5f * H(seed, n, 973)));
             n++;
             top -= StepRise * (0.9f + 0.2f * U(seed, n, 975));
             z -= tread * 0.5f + StepTread * 0.5f;
@@ -183,7 +183,7 @@ public static class CottageDress
                     x = to;
                     float lift = end ? h.rise * (1f - Mathf.Abs((from + to) * 0.5f - length * 0.5f) / (length * 0.5f + 0.35f)) : 0f;
                     if (y + course * 0.5f > top + lift - 0.02f) continue;
-                    float high = course * (0.84f + 0.16f * U(id, h.seed, 925));
+                    float high = course * (0.62f + 0.38f * U(id, h.seed, 925));
                     if (y + high < below(Outside(h, side, Mathf.Clamp((from + to) * 0.5f, 0f, length))) - 0.12f) continue;
                     Cut(s, h, side, holes, from, to, y, high, row == 0, id, houseTone, length, t);
                 }
