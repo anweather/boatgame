@@ -5,7 +5,9 @@ using UnityEngine;
 public interface ITestGround
 {
     string Key { get; }
+    float Size { get; }
     float Water { get; }
+    float WaterAt(float x, float z);
     TestPalette Palette { get; }
     float Height(float x, float z);
     TestLook Look(float x, float z, float height, float slope, float hollow);
@@ -15,9 +17,14 @@ public interface ITestGround
 
 public readonly struct TestPalette
 {
-    public readonly Color lush, dry, seeding, earth, wet, shingle, bed;
+    public readonly Color lush, dry, seeding, earth, wet, shingle, bed, rock, snow, sand;
 
     public TestPalette(Color lush, Color dry, Color seeding, Color earth, Color wet, Color shingle, Color bed)
+        : this(lush, dry, seeding, earth, wet, shingle, bed, shingle, new Color(0.86f, 0.88f, 0.9f), seeding)
+    {
+    }
+
+    public TestPalette(Color lush, Color dry, Color seeding, Color earth, Color wet, Color shingle, Color bed, Color rock, Color snow, Color sand)
     {
         this.lush = lush;
         this.dry = dry;
@@ -26,15 +33,18 @@ public readonly struct TestPalette
         this.wet = wet;
         this.shingle = shingle;
         this.bed = bed;
+        this.rock = rock;
+        this.snow = snow;
+        this.sand = sand;
     }
 
     public Color Of(TestLook l)
     {
         var grass = Color.Lerp(Color.Lerp(dry, lush, l.lush), seeding, l.seeding * 0.55f);
         float g = l.Grass;
-        return new Color(grass.r * g + earth.r * l.earth + wet.r * l.mud + shingle.r * l.shingle + bed.r * l.bed,
-            grass.g * g + earth.g * l.earth + wet.g * l.mud + shingle.g * l.shingle + bed.g * l.bed,
-            grass.b * g + earth.b * l.earth + wet.b * l.mud + shingle.b * l.shingle + bed.b * l.bed, g);
+        return new Color(grass.r * g + earth.r * l.earth + wet.r * l.mud + shingle.r * l.shingle + bed.r * l.bed + rock.r * l.rock + snow.r * l.snow + sand.r * l.sand,
+            grass.g * g + earth.g * l.earth + wet.g * l.mud + shingle.g * l.shingle + bed.g * l.bed + rock.g * l.rock + snow.g * l.snow + sand.g * l.sand,
+            grass.b * g + earth.b * l.earth + wet.b * l.mud + shingle.b * l.shingle + bed.b * l.bed + rock.b * l.rock + snow.b * l.snow + sand.b * l.sand, g);
     }
 }
 
@@ -74,6 +84,10 @@ public static class TestGrounds
     {
         [Valley] = new RiverValleyGround(),
         [ForestGround.Key] = new ForestGround(),
+        [TundraTestGround.Key] = new TundraTestGround(),
+        [MountainTestGround.Key] = new MountainTestGround(),
+        [CoastalTestGround.Key] = new CoastalTestGround(),
+        [FieldGround.Key] = new FieldGround(),
     };
 
     public static ITestGround Current { get; private set; } = all[Valley];
@@ -124,7 +138,9 @@ public sealed class RiverValleyGround : ITestGround
     }
 
     public string Key => TestGrounds.Valley;
+    public float Size => TestGround.Size;
     public float Water => TestGround.Water;
+    public float WaterAt(float x, float z) => float.NegativeInfinity;
     public TestPalette Palette => Colours;
     public float Height(float x, float z) => TestGround.Height(x, z);
     public TestLook Look(float x, float z, float height, float slope, float hollow) => TestGround.Look(x, z, height, slope, hollow);

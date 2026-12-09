@@ -1,0 +1,15 @@
+# The mountain's test ground's views (C143's overnight biomes, tools/measure/city/ground.mjs --biome mountain): 640 m
+# square; the quarter's site on the bench at (313, 554); the valley runs north from the cirque (320, 245) and its tarn
+# (316, 258) under the headwall, the riegel's step about z 340 to 400, the horn at (196, 56).
+# As ground-views.txt: a view's name, the eye's x z and its height over the ground, the point looked at x z and its
+# height over the ground, and where the 1.8 m figure stands (x z).
+#
+# name          eye-x eye-z eye-up   at-x at-z at-up   figure-x figure-z
+site              300   575    1.7    318  150  20.0        312      560
+bench             330   470    1.7    315  580   0.0        326      490
+tarn              330   335    1.7    316  240   5.0        324      320
+riegel            325   430    1.7    305  355   0.0        318      418
+talus             380   250    1.7    450  170  10.0        390      244
+above             320   980  250.0    320  280   0.0        313      554
+above-low        -120   420  150.0    320  330   0.0        313      554
+walk 300,575 305,565 310,555 315,545

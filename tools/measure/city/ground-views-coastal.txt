@@ -1,0 +1,15 @@
+# The coast's test ground's views (C143's overnight biomes, tools/measure/city/ground.mjs --biome coastal): the sea to the
+# south at 0 m; the cove's beach between two headlands; the quarter's site at (187, 236) on the flat behind the dunes; the
+# wave-cut platforms under the cliffs, the stack at (126, 6); the path from the site through the dunes to the sand.
+# As ground-views.txt: a view's name, the eye's x z and its height over the ground, the point looked at x z and its
+# height over the ground, and where the 1.8 m figure stands (x z).
+#
+# name          eye-x eye-z eye-up   at-x at-z at-up   figure-x figure-z
+site-to-cove      187   236    1.7    195  177   0.0        183      218
+beach-east        190   110    1.7    248  124   0.5        206      114
+platform-west     142    58    1.7     85   76   6.0        132       61
+east-top          352   160    1.7    294  145   0.0        338      150
+dune-path         228   182    1.7    208  126   0.0        232      170
+above             200  -140  130.0    200  200   0.0        187      236
+above-low         -60   300   60.0    200  150   0.0        187      236
+walk 199,218 206,210 218,192 232,176

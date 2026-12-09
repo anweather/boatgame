@@ -800,6 +800,17 @@ and the sailing word follows once in brackets.
   blows at half strength and the crew rows in to the new mast; it is the
   same every game, and the same warning a real squall gives.
 
+**Field ground** (a biome test ground), its **headland**, **tramlines**, **ridge and furrow** and **sunken lane**
+: The worked farmland's test ground (C143's biome test grounds, `FieldGround`, `FieldGroundScatter`): old enclosed
+  fields on a slope falling south to a brook, made by hand and a fixed hash, never a seed. Each field (the land nearest
+  one of a jittered grid of seeds about 80 m apart, its edges warped) is worked one way: ploughed in furrows, young corn
+  in drill rows, stubble, pasture, hay meadow, or old **ridge and furrow** (pasture over the long low ridges an old
+  plough left, 7.5 m apart, a third of a metre high). Most of its edges carry a **hedgerow** on a low bank with a gap
+  now and then, an oak standing out of it; inside the hedge the **headland**, the uncut strip the plough turns on. A
+  cropped field has **tramlines**, the bare paired wheel tracks the tractor keeps to. A **sunken lane** winds between
+  the fields, worn below them between its hedge banks, gravel in its ruts and grass up its middle; the quarter's site is
+  a green by its bend.
+
 **Field patch**, **plot** and **hedgerow**
 : Farmland on an island (D30): a ragged patch of plots, each its own crop, a hedgerow along every edge.
 

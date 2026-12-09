@@ -23,9 +23,9 @@ public readonly struct TestRiverPoint
 
 public readonly struct TestLook
 {
-    public readonly float bed, mud, shingle, earth, lush, seeding;
+    public readonly float bed, mud, shingle, earth, lush, seeding, rock, snow, sand;
 
-    public TestLook(float bed, float mud, float shingle, float earth, float lush, float seeding = 0f)
+    public TestLook(float bed, float mud, float shingle, float earth, float lush, float seeding = 0f, float rock = 0f, float snow = 0f, float sand = 0f)
     {
         this.seeding = seeding;
         this.bed = bed;
@@ -33,9 +33,12 @@ public readonly struct TestLook
         this.shingle = shingle;
         this.earth = earth;
         this.lush = lush;
+        this.rock = rock;
+        this.snow = snow;
+        this.sand = sand;
     }
 
-    public float Grass => Mathf.Max(0f, 1f - bed - mud - shingle - earth);
+    public float Grass => Mathf.Max(0f, 1f - bed - mud - shingle - earth - rock - snow - sand);
 
     public TestSurface Most
     {
@@ -284,10 +287,12 @@ public static class TestGround
         return (1f - Ease(Mathf.Clamp01((best - wide) / 0.8f))) * 0.85f * broken;
     }
 
-    public static float[] Lines(float step, float beyond, float grow)
+    public static float[] Lines(float step, float beyond, float grow) => Lines(step, beyond, grow, Size);
+
+    public static float[] Lines(float step, float beyond, float grow, float size)
     {
         var inner = new List<float>();
-        int n = Mathf.RoundToInt(Size / step);
+        int n = Mathf.RoundToInt(size / step);
         for (int i = 0; i <= n; i++) inner.Add(i * step);
         var outer = new List<float>();
         float gap = step, at = 0f;
@@ -300,7 +305,7 @@ public static class TestGround
         var all = new List<float>();
         for (int i = outer.Count - 1; i >= 0; i--) all.Add(-outer[i]);
         all.AddRange(inner);
-        foreach (var o in outer) all.Add(Size + o);
+        foreach (var o in outer) all.Add(size + o);
         return all.ToArray();
     }
 

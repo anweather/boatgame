@@ -50,6 +50,9 @@ public class TestGroundPart : ScenePart
         water.transform.SetPositionAndRotation(new Vector3(TestGround.Size * 0.5f, TestGround.Water, TestGround.Size * 0.5f), Quaternion.Euler(90f, 0f, 0f));
         water.transform.localScale = new Vector3(across, across, 1f);
         water.GetComponent<MeshRenderer>().sharedMaterial = SceneKit.Mat("Test ground water", Shader.Find(WaterShaderName), new Color(0.13f, 0.22f, 0.22f));
+        var drawn = ground.GetComponent<TestGroundDrawn>();
+        drawn.water = water.GetComponent<MeshRenderer>().sharedMaterial;
+        drawn.Draw();
         var figure = GameObject.CreatePrimitive(PrimitiveType.Capsule);
         figure.name = FigureName;
         Object.DestroyImmediate(figure.GetComponent<Collider>());

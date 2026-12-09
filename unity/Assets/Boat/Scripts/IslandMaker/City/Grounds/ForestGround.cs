@@ -30,7 +30,9 @@ public sealed class ForestGround : ITestGround
     static float[] brookField, dellField, dellAlong;
 
     string ITestGround.Key => Key;
+    public float Size => TestGround.Size;
     public float Water => WaterLevel;
+    public float WaterAt(float x, float z) => float.NegativeInfinity;
     public TestPalette Palette => Colours;
     public float Folded(float v) => v < 0f ? Mathf.PingPong(-v, FoldBand) : v > TestGround.Size ? TestGround.Size - Mathf.PingPong(v - TestGround.Size, FoldBand) : v;
 
@@ -133,7 +135,7 @@ public sealed class ForestGround : ITestGround
         return f;
     }
 
-    static float Nearest(Vector2[] line, Vector2 p, out float fromEnd)
+    public static float Nearest(Vector2[] line, Vector2 p, out float fromEnd)
     {
         float best = float.MaxValue, at = 0f, walked = 0f, total = 0f;
         for (int s = 1; s < line.Length; s++) total += Vector2.Distance(line[s - 1], line[s]);
@@ -150,7 +152,7 @@ public sealed class ForestGround : ITestGround
         return best;
     }
 
-    static Vector2[] Curve(Vector2[] points, int steps)
+    public static Vector2[] Curve(Vector2[] points, int steps)
     {
         var line = new List<Vector2>();
         for (int i = 0; i < points.Length - 1; i++)

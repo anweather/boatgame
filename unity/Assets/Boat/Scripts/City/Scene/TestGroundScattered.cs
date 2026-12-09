@@ -40,7 +40,7 @@ public class TestGroundScattered : MonoBehaviour
         Child("Tufts", TuftMesh(scatter.tufts), tufts, tuftPalette);
         if (scatter.trees.Count == 0) return;
         var ground = TestGrounds.Current;
-        var (trunks, leaves) = TestGroundTrees.Make(scatter.trees, ground.Height, TestGround.Size);
+        var (trunks, leaves) = TestGroundTrees.Make(scatter.trees, ground.Height, ground.Size);
         var treePalette = Palette("Test ground tree tones", TestGroundTrees.Columns, TestGroundTrees.Rows, TestGroundTrees.Colour);
         Child("Bark", trunks, bark != null ? bark : stones, treePalette);
         Child("Leaves", leaves, tufts, treePalette);
