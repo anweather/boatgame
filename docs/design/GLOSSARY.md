@@ -1292,14 +1292,18 @@ and the sailing word follows once in brackets.
   cut's face, the **scar**, rises from its edge as steep as bare earth or rock stands; downhill it is **filled**, the
   fill held by a **retaining wall** of dry stone where it is deeper than a bank holds (0.35 m), else banked. Pads
   stacked up a slope are **terraces**: each one's wall stands on the one below. A wall's **cope** is its top course of
-  stones set on edge. A free-standing **dry-stone wall** (`FieldWalls`) is two faces of small flat stones in rough
+  stones set on edge, in runs: upright stones tall and short in turn (**cock and hen**), runs leaned one way then
+  the other, now and then a flat cap. A pad a house covers is **held** by the house: cut but never filled, the house's
+  own walls going on down to the ground where it falls away as its **underbuild**. A free-standing **dry-stone wall** (`FieldWalls`) is two faces of small flat stones in rough
   courses, battered in from a wide foot, tied by **through stones** across it and capped by a cope; a house of bare
   rubble has long and short **quoins** at its corners, a **lintel** stone over each opening and a **sill** under each
   window (`CottageDress`); a **limewashed** house is rendered and washed pale, a **cob** house earth-coloured.
   A built thing's **footing** is its bottom course, sunk under the ground and standing proud of the wall; its **contact
   band** is the ground within about a metre of its foot (lusher grass, damp earth, plants tucked at the foot, fallen
   stones), read from the plan's footings, not from the screen (C145, the user: "built into the ground, not plopped").
-  A **spoil heap** is the earth and stone a fresh cut threw out, heaped at its end.
+  A **spoil heap** is the earth and stone a fresh cut threw out, heaped at its end. The hillside a village **works**
+  (within some 20 to 55 m of its pads) is grass and soil where it is not steep, its loose stones cleared; rock is left
+  only where it is too steep to work.
 
 **Hedge bank**
 : A garden or field bound of earth faced with stone and grown over with turf and scrub, as on a windy coast

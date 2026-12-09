@@ -2,10 +2,10 @@
 # the row cottages (290, 190), the lane farm (171, 221), the hill farm (175, 284), the mill row (266, 90).
 #
 # name          eye-x eye-z eye-up   at-x at-z at-up   figure-x figure-z
-fork              241   201    1.7    255  188   1.5        244      199
+fork              235   201    1.7    255  188   1.5        238      200
 smithy            269   187    1.7    273  174   1.5        271      185
 row               273   209    1.7    290  190   1.5        276      207
-lane-farm         185   230    1.7    171  221   1.5        182      228
+lane-farm         181   230    2.2    167  218   1.5        180      229
 hill-farm         190   275    1.7    175  284   1.5        187      276
 mill-row          272   110    1.7    266   90   1.5        271      106
 house-foot        250   195    1.6    253  188   0.4        248      196
