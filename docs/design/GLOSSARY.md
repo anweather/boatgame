@@ -479,6 +479,20 @@ and the sailing word follows once in brackets.
   cone** of fallen blocks lies at the angle of repose, largest at its toe. A **fan** is the gentler cone a stream builds
   where it leaves the wall (the fall's). The **delta plain** is the flat the river laid at the trough's head, a metre or
   two over the water, ending in a low bank onto tidal flats; the quarter's site is on it.
+**Village plan**, its **pads**, **scar**, **retaining wall**, **worn paths** and **clutter points**
+: A test ground's village laid as plain data before Unity draws it (C145, the user, 2026-12-09: "shape the earth and
+  create a village"): its lanes as centre lines with widths, plots with the bound on each side (a dry-stone wall, a
+  retaining wall, a wattle or paling fence, a hedge or none), buildings, yards, works and clutter. A **pad** is a building's
+  (or a terrace's) footprint with the floor height wanted on it, chosen from the ground under it: on the flat its highest
+  point and a footing, on a slope the middle of its ground, so the cut and the fill balance. Where a pad stands on a slope
+  the earthwork (C144) cuts it level into the hill, leaving a raw **scar** face uphill, and holds the fill downhill with a
+  **retaining wall**; terraces stack, a garden's above a house's. A **worn path** is the trodden line from a door to the
+  nearest way or yard. A **clutter point** is where a thing is left out (a woodpile, creels, a net heap, a boat drawn up),
+  each home's own few by a fixed hash of its place. The fjord's (`FjordVillage`): **boat sheds** with their doors to the
+  river, a **slipway** into its channel, a **fish store**, **net racks** and **fish racks** (open frames of poles the nets
+  and split fish dry on), **cottages** with **lean-tos** (a store under a one-sided roof against a wall) and **privies**,
+  walled **hay meadows** with **hay racks** (fences the cut hay is hung on to dry), and better houses on terraces up a
+  **zig-zag path** (legs across the slope joined by hairpin turns).
 **Sheet joints**, **water streaks**, the **water's mark** and a **wind-cut mat** (a biome test ground's)
 : How a bare rock face is drawn on a test ground (C143's overnight rounds, `TestGroundSurface.hlsl`, `TestGrounds.FaceShade`).
   Granite (the fjord's and the mountain's walls, `ITestGround.Granite`) splits in **sheet joints**, cracks curving along
