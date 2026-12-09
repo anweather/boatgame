@@ -12,6 +12,8 @@ float _PatchOn;
 float _PatchFlicker;
 float4 _PatchCells;
 
+#include "KitGround.hlsl"
+
 static const half3 KitScorched = half3(0.22, 0.13, 0.07);
 static const half3 KitCharred = half3(0.035, 0.03, 0.025);
 static const half3 KitFlame = half3(1.0, 0.36, 0.08);
@@ -161,6 +163,7 @@ void KitPassFragment(
     InitializeStandardLitSurfaceData(input.uv, surfaceData);
     KitHole hole = (KitHole)0;
     ApplyKitPatches(input.positionWS, input.normalWS, surfaceData, hole);
+    ApplyKitGround(input.positionWS, input.normalWS, KitNoise(input.positionWS * float3(2.3, 0.9, 2.3)), KitNoise(input.positionWS * 0.7 + 3.1), surfaceData);
 
 #ifdef LOD_FADE_CROSSFADE
     LODFadeCrossFade(input.positionCS);

@@ -1268,7 +1268,10 @@ and the sailing word follows once in brackets.
   cut's face, the **scar**, rises from its edge as steep as bare earth or rock stands; downhill it is **filled**, the
   fill held by a **retaining wall** of dry stone where it is deeper than a bank holds (0.35 m), else banked. Pads
   stacked up a slope are **terraces**: each one's wall stands on the one below. A wall's **cope** is its top course of
-  stones set on edge.
+  stones set on edge. A free-standing **dry-stone wall** (`FieldWalls`) is two faces of small flat stones in rough
+  courses, battered in from a wide foot, tied by **through stones** across it and capped by a cope; a house of bare
+  rubble has long and short **quoins** at its corners, a **lintel** stone over each opening and a **sill** under each
+  window (`CottageDress`); a **limewashed** house is rendered and washed pale, a **cob** house earth-coloured.
   A built thing's **footing** is its bottom course, sunk under the ground and standing proud of the wall; its **contact
   band** is the ground within about a metre of its foot (lusher grass, damp earth, plants tucked at the foot, fallen
   stones), read from the plan's footings, not from the screen (C145, the user: "built into the ground, not plopped").
@@ -1276,7 +1279,8 @@ and the sailing word follows once in brackets.
 
 **Hedge bank**
 : A garden or field bound of earth faced with stone and grown over with turf and scrub, as on a windy coast
-  (`CoastalBound.HedgeBank`). Not a cut hedge, nor a dry-stone wall.
+  (`CoastalBound.HedgeBank`, drawn as `VillageBound.HedgeBank`: stone faces battered hard to 0.7 m, a turf hump with
+  grass and ferns on top). Not a cut hedge, nor a dry-stone wall.
 
 **Ope**
 : A narrow passage between two cottages from a lane down to the water (the coastal hamlet's Pilchard and Withy Opes,

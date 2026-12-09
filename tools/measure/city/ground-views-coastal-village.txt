@@ -3,10 +3,10 @@
 # the cove, x 285 to 325, z 137 to 175; the hill houses at z 280; the headland house at (362, 194).
 #
 # name          eye-x eye-z eye-up   at-x at-z at-up   figure-x figure-z
-cove-lane         244   206    1.7    275  197   1.5        249      206
+cove-lane         245   208    1.7    275  197   1.5        250      208
 house-foot        252   205    1.6    256  211   0.4        253      203
 back-row          280   228    1.7    288  212   1.5        282      224
-hill-houses       258   262    1.7    261  280   2.5        260      266
+hill-houses       258   257    1.7    261  280   2.5        260      261
 slipway           292   172    1.7    297  137   0.0        294      167
 cellars           300   162    1.7    321  162   1.5        303      160
 headland          345   184    1.7    362  194   2.0        349      186

@@ -8,7 +8,7 @@ public class TestGroundScattered : MonoBehaviour
 {
     public Material stones, tufts, bark;
 
-    const int Tones = 8, TuftColumns = 10, FernColumn = 8;
+    const int Tones = 8, TuftColumns = 12, FernColumn = 8, NettleColumn = 10, DockColumn = 11;
     const float Leafy = 1f;
     const float HedgeLeafy = 0.6f;
     static readonly Color[] StoneTones =
@@ -21,6 +21,7 @@ public class TestGroundScattered : MonoBehaviour
     static readonly Color RushFoot = new(0.16f, 0.24f, 0.09f), RushTip = new(0.42f, 0.5f, 0.22f);
     static readonly Color[] FernFoot = { new(0.06f, 0.11f, 0.03f), new(0.1f, 0.12f, 0.04f) };
     static readonly Color[] FernTip = { new(0.2f, 0.34f, 0.07f), new(0.3f, 0.33f, 0.1f) };
+    static readonly Color NettleFoot = new(0.07f, 0.1f, 0.035f), NettleTip = new(0.17f, 0.26f, 0.07f), DockFoot = new(0.16f, 0.12f, 0.05f), DockTip = new(0.26f, 0.32f, 0.1f);
 
     readonly List<Object> made = new();
 
@@ -28,6 +29,7 @@ public class TestGroundScattered : MonoBehaviour
 
     void OnDisable()
     {
+        KitGroundStain.Hide();
         foreach (var o in made) if (o != null) DestroyImmediate(o);
         made.Clear();
     }
@@ -48,6 +50,7 @@ public class TestGroundScattered : MonoBehaviour
             foreach (var t in drawn.GetComponentsInChildren<Transform>()) t.gameObject.hideFlags = HideFlags.DontSave;
             foreach (var mr in drawn.GetComponentsInChildren<MeshRenderer>()) mr.shadowCastingMode = ShadowCastingMode.On;
             made.Add(drawn.gameObject);
+            HandTheGround(built);
         }
         if (scatter.trees.Count == 0) return;
         var ground = TestGrounds.Current;
@@ -59,10 +62,40 @@ public class TestGroundScattered : MonoBehaviour
         Child("Hedges", hedges, tufts, treePalette, HedgeLeafy);
     }
 
+    const float GroundCell = 0.5f, GroundPad = 4f;
+    const int GroundMost = 2048;
+
+    void HandTheGround(KitMesh built)
+    {
+        var lo = new Vector2(float.MaxValue, float.MaxValue);
+        var hi = new Vector2(float.MinValue, float.MinValue);
+        foreach (var k in built.skins)
+            foreach (var p in k.vertices)
+            {
+                lo = Vector2.Min(lo, new Vector2(p.x, p.z));
+                hi = Vector2.Max(hi, new Vector2(p.x, p.z));
+            }
+        if (lo.x > hi.x) return;
+        lo -= Vector2.one * GroundPad;
+        hi += Vector2.one * GroundPad;
+        float cell = Mathf.Max(GroundCell, Mathf.Max(hi.x - lo.x, hi.y - lo.y) / GroundMost);
+        int w = Mathf.CeilToInt((hi.x - lo.x) / cell) + 1, h = Mathf.CeilToInt((hi.y - lo.y) / cell) + 1;
+        var ground = TestGrounds.Current;
+        var heights = new float[w * h];
+        for (int j = 0; j < h; j++)
+            for (int i = 0; i < w; i++) heights[j * w + i] = ground.Height(lo.x + i * cell, lo.y + j * cell);
+        var t = new Texture2D(w, h, TextureFormat.RFloat, false, true) { name = "Test ground heights for the kit", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
+        t.SetPixelData(heights, 0);
+        t.Apply(false);
+        made.Add(t);
+        float spanX = (w - 1) * cell, spanZ = (h - 1) * cell;
+        KitGroundStain.Show(t, new Vector2(lo.x - cell * 0.5f, lo.y - cell * 0.5f), new Vector2(spanX + cell, spanZ + cell));
+    }
+
     static Color TuftColour(int i, int j)
     {
         float up = j / 7f;
-        Color c = i >= FernColumn ? Color.Lerp(FernFoot[i - FernColumn], FernTip[i - FernColumn], Mathf.Sqrt(up)) : i == Tones - 1 ? Color.Lerp(RushFoot, RushTip, up) : Color.Lerp(TuftFoot[i % 4], TuftTip[(i + i / 4) % 4], up * up);
+        Color c = i == NettleColumn ? Color.Lerp(NettleFoot, NettleTip, Mathf.Sqrt(up)) : i == DockColumn ? Color.Lerp(DockFoot, DockTip, Mathf.Sqrt(up)) : i >= FernColumn ? Color.Lerp(FernFoot[i - FernColumn], FernTip[i - FernColumn], Mathf.Sqrt(up)) : i == Tones - 1 ? Color.Lerp(RushFoot, RushTip, up) : Color.Lerp(TuftFoot[i % 4], TuftTip[(i + i / 4) % 4], up * up);
         c.a = 1f;
         return c;
     }
@@ -195,6 +228,81 @@ public class TestGroundScattered : MonoBehaviour
         }
     }
 
+    static void Leaf(List<Vector3> v, List<Vector3> n, List<Vector2> uv, List<int> tri, Vector3 foot, Vector3 outward, float reach, float rise, float wide, float droop, float column)
+    {
+        var side = new Vector3(-outward.z, 0f, outward.x);
+        var p1 = foot + outward * reach * 0.35f + Vector3.up * rise;
+        var p2 = foot + outward * reach * 0.72f + Vector3.up * rise * 0.9f;
+        var tip = foot + outward * reach + Vector3.up * rise * droop;
+        var normal = (Vector3.up + outward * 0.25f).normalized;
+        int i0 = v.Count;
+        v.Add(foot); v.Add(p1 - side * wide); v.Add(p1 + side * wide); v.Add(p2 - side * wide * 0.8f); v.Add(p2 + side * wide * 0.8f); v.Add(tip);
+        for (int k = 0; k < 6; k++) n.Add(normal);
+        uv.Add(new Vector2(column, 0.15f)); uv.Add(new Vector2(column, 0.55f)); uv.Add(new Vector2(column, 0.55f)); uv.Add(new Vector2(column, 0.8f)); uv.Add(new Vector2(column, 0.8f)); uv.Add(new Vector2(column, 0.9f));
+        tri.Add(i0); tri.Add(i0 + 1); tri.Add(i0 + 2);
+        tri.Add(i0 + 1); tri.Add(i0 + 3); tri.Add(i0 + 2);
+        tri.Add(i0 + 2); tri.Add(i0 + 3); tri.Add(i0 + 4);
+        tri.Add(i0 + 3); tri.Add(i0 + 5); tri.Add(i0 + 4);
+    }
+
+    static void Nettle(List<Vector3> v, List<Vector3> n, List<Vector2> uv, List<int> tri, TestTuft t, ref int salt)
+    {
+        float column = (NettleColumn + 0.5f) / TuftColumns;
+        int stems = 3 + (int)(t.tone * 5f);
+        for (int s = 0; s < stems; s++)
+        {
+            salt++;
+            float a = TestGround.Hash(salt, 1, 551) * Mathf.PI + t.turn * Mathf.Deg2Rad;
+            var at = t.at + new Vector3(Mathf.Cos(a * 2f), 0f, Mathf.Sin(a * 2f)) * t.wide * 0.4f * (0.5f + 0.5f * TestGround.Hash(salt, 2, 551));
+            float high = t.high * (0.6f + 0.4f * (0.5f + 0.5f * TestGround.Hash(salt, 3, 551)));
+            var lean = new Vector3(TestGround.Hash(salt, 4, 551), 0f, TestGround.Hash(salt, 5, 551)) * 0.12f * high;
+            var stemSide = new Vector3(0.012f, 0f, 0f);
+            int i0 = v.Count;
+            v.Add(at - stemSide); v.Add(at + stemSide); v.Add(at + lean + Vector3.up * high);
+            for (int k = 0; k < 3; k++) n.Add(Vector3.up);
+            uv.Add(new Vector2(column, 0.1f)); uv.Add(new Vector2(column, 0.1f)); uv.Add(new Vector2(column, 0.7f));
+            tri.Add(i0); tri.Add(i0 + 2); tri.Add(i0 + 1);
+            tri.Add(i0); tri.Add(i0 + 1); tri.Add(i0 + 2);
+            int pairs = 4;
+            for (int k = 1; k <= pairs; k++)
+            {
+                float f = k / (pairs + 0.6f);
+                var node = at + lean * f + Vector3.up * high * f;
+                float turn = a + k * Mathf.PI * 0.5f;
+                float size = high * 0.22f * (1.1f - 0.5f * f);
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    var outward = new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn)) * side;
+                    Leaf(v, n, uv, tri, node, outward, size, size * 0.15f, size * 0.32f, -0.35f, column);
+                }
+            }
+        }
+    }
+
+    static void Dock(List<Vector3> v, List<Vector3> n, List<Vector2> uv, List<int> tri, TestTuft t, ref int salt)
+    {
+        float column = (DockColumn + 0.5f) / TuftColumns;
+        int leaves = 5 + (int)(t.tone * 4f);
+        for (int f = 0; f < leaves; f++)
+        {
+            salt++;
+            float a = (f / (float)leaves + 0.3f * TestGround.Hash(salt, 1, 561)) * Mathf.PI * 2f + t.turn * Mathf.Deg2Rad;
+            var outward = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+            float reach = t.wide * 0.5f * (0.7f + 0.3f * (0.5f + 0.5f * TestGround.Hash(salt, 2, 561)));
+            Leaf(v, n, uv, tri, t.at + Vector3.down * 0.02f, outward, reach, t.high * 0.45f, reach * 0.26f, 0.15f, column);
+        }
+        if (t.tone > 0.55f)
+        {
+            var stalk = t.at + Vector3.up * t.high * 1.6f;
+            int i0 = v.Count;
+            v.Add(t.at + new Vector3(-0.02f, 0f, 0f)); v.Add(t.at + new Vector3(0.02f, 0f, 0f)); v.Add(stalk + new Vector3(-0.04f, -t.high * 0.6f, 0f)); v.Add(stalk + new Vector3(0.04f, -t.high * 0.6f, 0f)); v.Add(stalk);
+            for (int k = 0; k < 5; k++) n.Add(Vector3.up);
+            for (int k = 0; k < 5; k++) uv.Add(new Vector2(column, 0.05f));
+            tri.Add(i0); tri.Add(i0 + 2); tri.Add(i0 + 1); tri.Add(i0 + 1); tri.Add(i0 + 2); tri.Add(i0 + 3); tri.Add(i0 + 2); tri.Add(i0 + 4); tri.Add(i0 + 3);
+            tri.Add(i0); tri.Add(i0 + 1); tri.Add(i0 + 2); tri.Add(i0 + 1); tri.Add(i0 + 3); tri.Add(i0 + 2); tri.Add(i0 + 2); tri.Add(i0 + 3); tri.Add(i0 + 4);
+        }
+    }
+
     static Mesh TuftMesh(List<TestTuft> list)
     {
         var v = new List<Vector3>();
@@ -207,6 +315,16 @@ public class TestGroundScattered : MonoBehaviour
             if (t.kind == TestTuftKind.Fern)
             {
                 Fern(v, n, uv, tri, t, ref salt);
+                continue;
+            }
+            if (t.kind == TestTuftKind.Nettle)
+            {
+                Nettle(v, n, uv, tri, t, ref salt);
+                continue;
+            }
+            if (t.kind == TestTuftKind.Dock)
+            {
+                Dock(v, n, uv, tri, t, ref salt);
                 continue;
             }
             bool rush = t.kind == TestTuftKind.Rush;

@@ -93,9 +93,13 @@ async function main() {
   try {
     await editor.ready();
     if (await editor.playing()) await editor.stopPlay();
-    await editor.evaluate(`UnityEditor.ShaderUtil.allowAsyncCompilation = false; UnityEditor.SceneManagement.EditorSceneManager.OpenScene("${scene}"); return 1;`, { timeoutSeconds: 120 });
+    await editor.evaluate(`UnityEditor.ShaderUtil.allowAsyncCompilation = false; UnityEditor.SceneManagement.EditorSceneManager.OpenScene("${scene}"); return 1;`, { timeoutSeconds: 900 });
     kept = editor.text(await editor.evaluate(shadows(300)));
-    if (biome !== 'valley') await editor.evaluate(useGround(biome), { timeoutSeconds: 300 });
+    if (biome !== 'valley') {
+      const drawFrom = Date.now();
+      await editor.evaluate(useGround(biome), { timeoutSeconds: 900 });
+      console.log(`${biome} drawn in ${((Date.now() - drawFrom) / 1000).toFixed(0)} s`);
+    }
     if (!filmOnly) {
       for (const v of chosen) {
         for (const hour of hours) {

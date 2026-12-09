@@ -18,7 +18,7 @@ public static class CoastalVillageDrawn
             float span = b.roof == CoastalRoofForm.LeanTo ? b.depth : b.depth * 0.5f;
             float rise = span * Mathf.Tan(b.pitch * Mathf.Deg2Rad);
             string wall = b.cover == CoastalRoofCover.Boards || b.use is CoastalUse.Pigsty or CoastalUse.Privy ? CityLooks.WornPlank : CityLooks.Rubble;
-            v.houses.Add(new VillageHouse(b.at, b.front, b.width, b.depth, b.Floor, b.eaves, rise, wall, RoofOf(b.cover), b.roof == CoastalRoofForm.LeanTo, Lived(b.use), 8003 + n * 37));
+            v.houses.Add(new VillageHouse(b.at, b.front, b.width, b.depth, b.Floor, b.eaves, rise, wall, RoofOf(b.cover), b.roof == CoastalRoofForm.LeanTo, Lived(b.use), 8003 + n * 37, Walling(b, wall, 8003 + n * 37)));
         }
         foreach (var plot in plan.plots)
             for (int i = 0; i < plot.corners.Length && i < plot.bounds.Length; i++)
@@ -28,7 +28,8 @@ public static class CoastalVillageDrawn
                 var line = new[] { plot.corners[i], plot.corners[(i + 1) % plot.corners.Length] };
                 v.bounds.Add((line, kind switch
                 {
-                    CoastalBound.DryStoneWall or CoastalBound.MortaredWall or CoastalBound.HedgeBank => VillageBound.DryStone,
+                    CoastalBound.DryStoneWall or CoastalBound.MortaredWall => VillageBound.DryStone,
+                    CoastalBound.HedgeBank => VillageBound.HedgeBank,
                     CoastalBound.Rails => VillageBound.Rails,
                     _ => VillageBound.Wattle,
                 }));
@@ -70,6 +71,15 @@ public static class CoastalVillageDrawn
         CoastalRoofCover.Boards => CityLooks.WornPlank,
         _ => CityLooks.Thatch,
     };
+
+    static VillageWalling? Walling(CoastalBuilding b, string wall, int seed)
+    {
+        if (wall != CityLooks.Rubble) return null;
+        if (b.standing is CoastalStanding.Better or CoastalStanding.Gentry) return VillageWalling.Limewash;
+        bool lived = b.use is CoastalUse.Cottage or CoastalUse.Alehouse or CoastalUse.House;
+        if (lived && b.standing == CoastalStanding.Middling) return TestGround.Hash(seed, 1, 953) > 0f ? VillageWalling.Limewash : VillageWalling.Rubble;
+        return lived && TestGround.Hash(seed, 2, 953) > 0.6f ? VillageWalling.Limewash : VillageWalling.Rubble;
+    }
 
     static bool Lived(CoastalUse use) => use is CoastalUse.Cottage or CoastalUse.House or CoastalUse.Alehouse or CoastalUse.BarkingHouse or CoastalUse.WashHouse;
 }
