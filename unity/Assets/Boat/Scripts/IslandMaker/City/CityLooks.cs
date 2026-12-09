@@ -37,8 +37,9 @@ public static class CityLooks
 {
     public const string Opening = "kit.opening", Window = "kit.window", Glow = "kit.glow", SmokeHole = "kit.smokehole", Rope = "kit.rope", Cloth = "kit.cloth", SailLook = "kit.sail";
     public const string WornPlank = "kit.wornplank", Tarred = "kit.tarred", FreshPlank = "kit.freshplank", Stone = "kit.stone";
+    public const string Thatch = "kit.thatch", Pole = "kit.pole", Log = "kit.log", Mat = "kit.mat", Rubble = "kit.rubble", Net = "kit.net", Damp = "kit.damp", Mossed = "kit.mossed", Dulled = "kit.dulled", Spattered = "kit.splash", Slate = "kit.slate", Turf = "kit.turf";
     public const string Missing = "kit.missing";
-    public static readonly string[] Shared = { Opening, Rope, Cloth, SailLook, WornPlank, Tarred, FreshPlank, Stone };
+    public static readonly string[] Shared = { Opening, Rope, Cloth, SailLook, WornPlank, Tarred, FreshPlank, Stone, Thatch, Pole, Log, Mat, Rubble, Net, Damp, Mossed, Dulled, Spattered, Slate, Turf };
 
     static readonly Dictionary<string, (KitLook paint, TintRatio layer)> shared = new()
     {
@@ -50,6 +51,18 @@ public static class CityLooks
         { Tarred, (KitLook.Tarred, T(1, 1.5000001, 2.1666666)) },
         { FreshPlank, (KitLook.FreshPlank, T(1.48, 1.4285715, 1.3125)) },
         { Stone, (KitLook.Stone, T(1.631579, 1.6216217, 1.6)) },
+        { Thatch, (KitLook.Thatch, T(0.62, 0.56, 0.46)) },
+        { Pole, (KitLook.Pole, T(1, 1, 1)) },
+        { Log, (KitLook.Log, T(1, 1, 1)) },
+        { Mat, (KitLook.Mat, T(1, 1, 1)) },
+        { Rubble, (KitLook.Stone, T(1.05, 1.02, 0.97)) },
+        { Net, (KitLook.Rope, T(0.55, 0.52, 0.5)) },
+        { Damp, (KitLook.Stone, T(0.46, 0.5, 0.38)) },
+        { Mossed, (KitLook.Stone, T(0.62, 0.68, 0.52)) },
+        { Dulled, (KitLook.Stone, T(0.78, 0.79, 0.7)) },
+        { Spattered, (KitLook.Stone, T(0.92, 0.9, 0.84)) },
+        { Slate, (KitLook.Stone, T(0.58, 0.62, 0.68)) },
+        { Turf, (KitLook.Thatch, T(0.42, 0.55, 0.3)) },
     };
 
     public static KitLook SharedPaint(string id) => shared[id].paint;

@@ -100,7 +100,7 @@ public class CityBuildingsTests
             (CityLooks.SailLook, 0.88f, 0.84f, 0.72f, "Sail"), (CityLooks.WornPlank, 0.6f, 0.55f, 0.46f, "WornPlank"), (CityLooks.Tarred, 0.3f, 0.18f, 0.13f, "Tarred"),
             (CityLooks.FreshPlank, 0.74f, 0.6f, 0.42f, "FreshPlank"), (CityLooks.Stone, 0.62f, 0.6f, 0.56f, "Stone"),
         };
-        Assert.AreEqual(CityLooks.Shared.Length, was.Length);
+        foreach (var w in was) Assert.IsTrue(CityLooks.IsShared(w.id), w.id + " is still shared");
         foreach (var w in was)
         {
             var c = KitMesh.ColourOf(w.id);

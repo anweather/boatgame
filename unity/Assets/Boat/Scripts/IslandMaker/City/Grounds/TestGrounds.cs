@@ -19,6 +19,7 @@ public interface ITestGround
     bool Rippled => false;
     bool Littered => false;
     float MeshStep => 1f;
+    KitMesh Built() => null;
 }
 
 public readonly struct TestPalette
@@ -96,6 +97,7 @@ public static class TestGrounds
         [FieldGround.Key] = new FieldGround(),
         [FjordTestGround.Key] = new FjordTestGround(),
         [ValleyEarthwork.Key] = ValleyEarthwork.Make(),
+        [FishingQuarter.Key] = FishingQuarter.Make(),
     };
 
     public static ITestGround Current { get; private set; } = all[Valley];
