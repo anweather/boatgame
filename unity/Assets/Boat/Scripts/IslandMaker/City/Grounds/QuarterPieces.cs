@@ -179,14 +179,15 @@ public static class QuarterPieces
         KitParts.Wall(r, look, null, CityLooks.Damp, new Vector3(wide - t, 0f, t), false, deep - 2f * t, eaves, t, plinth, CottageDress.On(openings, 3));
         if (w == VillageWalling.RubbleAndLog)
         {
-            r.Begin(KitPart.Wall, CityLooks.Log);
+            string logs = CottageDress.LogLook(h.seed);
+            r.Begin(KitPart.Wall, logs);
             for (float y = CottageDress.LogFrom; y < eaves - 0.05f; y += 0.24f)
             {
                 float d = Mathf.Min(0.24f, eaves - y);
-                r.Add(SolidShape.Round, CityLooks.Log, new Vector3(wide * 0.5f, y + d * 0.5f, -0.04f), new Vector3(d, wide + 0.5f, d * 1.1f), Quaternion.Euler(0f, 0f, 90f));
-                r.Add(SolidShape.Round, CityLooks.Log, new Vector3(wide * 0.5f, y + d * 0.5f, deep + 0.04f), new Vector3(d, wide + 0.5f, d * 1.1f), Quaternion.Euler(0f, 0f, 90f));
-                r.Add(SolidShape.Round, CityLooks.Log, new Vector3(-0.04f, y + d * 0.5f + 0.12f, deep * 0.5f), new Vector3(d * 1.1f, deep + 0.5f, d), Quaternion.Euler(90f, 0f, 0f));
-                r.Add(SolidShape.Round, CityLooks.Log, new Vector3(wide + 0.04f, y + d * 0.5f + 0.12f, deep * 0.5f), new Vector3(d * 1.1f, deep + 0.5f, d), Quaternion.Euler(90f, 0f, 0f));
+                r.Add(SolidShape.Round, logs, new Vector3(wide * 0.5f, y + d * 0.5f, -0.04f), new Vector3(d, wide + 0.5f, d * 1.1f), Quaternion.Euler(0f, 0f, 90f));
+                r.Add(SolidShape.Round, logs, new Vector3(wide * 0.5f, y + d * 0.5f, deep + 0.04f), new Vector3(d, wide + 0.5f, d * 1.1f), Quaternion.Euler(0f, 0f, 90f));
+                r.Add(SolidShape.Round, logs, new Vector3(-0.04f, y + d * 0.5f + 0.12f, deep * 0.5f), new Vector3(d * 1.1f, deep + 0.5f, d), Quaternion.Euler(90f, 0f, 0f));
+                r.Add(SolidShape.Round, logs, new Vector3(wide + 0.04f, y + d * 0.5f + 0.12f, deep * 0.5f), new Vector3(d * 1.1f, deep + 0.5f, d), Quaternion.Euler(90f, 0f, 0f));
             }
         }
         if (boards) Boarded(r, h, openings, plinth);
@@ -210,10 +211,10 @@ public static class QuarterPieces
     static void Boarded(KitRecipe r, VillageHouse h, List<(int side, KitOpening o)> openings, float plinth)
     {
         int seed = h.seed;
-        string look = U(seed, 1, 801) < 0.45f ? CityLooks.Tarred : CityLooks.WornPlank;
+        string look = h.walling == VillageWalling.Log ? CityLooks.WornPlank : U(seed, 1, 801) < 0.45f ? CityLooks.Tarred : CityLooks.WornPlank;
         float wide = h.wide, deep = h.deep, eaves = h.eaves, t = CottageDress.Thick(h.walling);
         r.Begin(KitPart.Plank, look);
-        for (int side = 0; side < 4; side++)
+        for (int side = 0; side < 4 && h.walling == VillageWalling.Plank; side++)
         {
             bool alongX = side < 2;
             float length = alongX ? wide : deep - 2f * t;

@@ -20,10 +20,12 @@ public static class CottageDress
         VillageWalling.Rubble => CityLooks.Dulled,
         VillageWalling.Limewash => U(seed, 4, 901) < 0.55f ? CityLooks.Limewash : CityLooks.OldLimewash,
         VillageWalling.Cob => CityLooks.Cob,
-        VillageWalling.Log => CityLooks.Log,
+        VillageWalling.Log => LogLook(seed),
         VillageWalling.RubbleAndLog => CityLooks.Dulled,
         _ => CityLooks.WornPlank,
     };
+
+    public static string LogLook(int seed) => U(seed, 5, 901) < 0.7f ? CityLooks.OldLog : CityLooks.Log;
 
     public static float Thick(VillageWalling w) => Boards(w) ? 0.12f : 0.5f;
 
