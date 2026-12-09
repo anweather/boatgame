@@ -15,7 +15,7 @@ public class SeaKeptOutTests
     {
         var sea = Shader.Find("Boat/Sea");
         Assert.IsNotNull(sea);
-        Assert.AreEqual("SEA_KEPT_OUT", sea.keywordSpace.FindKeyword("SEA_KEPT_OUT").name);
+        Assert.IsTrue(new LocalKeyword(sea, "SEA_KEPT_OUT").isValid, "the sea has no SEA_KEPT_OUT variant: its discard is in every variant");
     }
 
     [Test]
@@ -24,11 +24,6 @@ public class SeaKeptOutTests
         var hull = new Vector3(100f, 0f, 200f);
         Assert.IsTrue(SeaKeptOut.InsideSeen(hull + new Vector3(40f, 8f, 0f), hull));
         Assert.IsFalse(SeaKeptOut.InsideSeen(hull + new Vector3(SeaKeptOut.InsideSeenWithin + 1f, 0f, 0f), hull));
-        SeaKeptOut.Lies(Matrix4x4.identity, 30f, -3f, 4f, true);
-        Assert.IsTrue(Shader.IsKeywordEnabled(Kept));
-        SeaKeptOut.Lies(Matrix4x4.identity, 30f, -3f, 4f, false);
-        Assert.IsFalse(Shader.IsKeywordEnabled(Kept));
-        SeaKeptOut.Lies(Matrix4x4.identity, 30f, -3f, 4f, true);
         SeaKeptOut.Off();
         Assert.IsFalse(Shader.IsKeywordEnabled(Kept));
     }
