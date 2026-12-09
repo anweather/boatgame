@@ -1,10 +1,13 @@
-// The test ground's surface (C143's overnight rounds): the ground's picture (its colour, and in its alpha how much of it is grass) grained by a fixed hash of the place at every scale from a blade to a hundred metres, each scale faded out where a pixel spans it so nothing shimmers; grass speckled with dark gaps and pale tips, its hue wandering between green, olive and straw; bare earth gritted with clods; the turf's normal bumped by the fine grain; and grass lit through by a low sun in front of the eye; a steep bare face grained in its own plane (not the picture from above, which smears down it), its value kept from the picture (darker at its foot and at the water's mark), sediment in beds, thin layers and joints, or granite (_TestGroundGranite) in curved sheets with their cracks, sparse cross joints and lichen, both streaked dark down the fall line and stained. a sandy shore (the green and blue of _TestGroundDepth, where the ground says it is rippled) in wind ripples a hand apart, wider swash ripples, runnels and a sheen where it is wet. TestGroundPassFragment is LitForwardPass.hlsl's LitPassFragment with the grain before the lighting and the glow after it.
+// The test ground's surface (C143's overnight rounds): the ground's picture (its colour, and in its alpha how much of it is grass) grained by a fixed hash of the place at every scale from a blade to a hundred metres, each scale faded out where a pixel spans it so nothing shimmers; grass speckled with dark gaps and pale tips, its hue wandering between green, olive and straw; bare earth gritted with clods; the turf's normal bumped by the fine grain; and grass lit through by a low sun in front of the eye; a steep bare face grained in its own plane (not the picture from above, which smears down it), its value kept from the picture (darker at its foot and at the water's mark), sediment in beds, thin layers and joints, or granite (_TestGroundGranite) in curved sheets with their cracks, sparse cross joints and lichen, both streaked dark down the fall line and stained. a sandy shore (the green and blue of _TestGroundDepth, where the ground says it is rippled) in wind ripples a hand apart, wider swash ripples, runnels and a sheen where it is wet. Leaves (_Leafy, set on the leaves alone) broken by a fixed 3D hash into leaf and spray shades and cut away toward a lump's silhouette, so a crown's edge is ragged with sky through it; pale bark (_Bark: a birch's) marked with dark dashes and bands; bare ground strewn with fallen leaves (_TestGroundLitter). TestGroundPassFragment is LitForwardPass.hlsl's LitPassFragment with the grain before the lighting and the glow after it.
 #ifndef BOAT_TEST_GROUND_SURFACE_INCLUDED
 #define BOAT_TEST_GROUND_SURFACE_INCLUDED
 
 float _Grain;
 float _Glow;
 float _TestGroundGranite;
+float _TestGroundLitter;
+float _Leafy;
+float _Bark;
 float4 _TestGroundDepthArea;
 TEXTURE2D(_TestGroundDepth);
 SAMPLER(sampler_TestGroundDepth);
@@ -22,6 +25,23 @@ float TGNoise(float2 p)
     float2 f = frac(p);
     float2 u = f * f * (3.0 - 2.0 * f);
     return lerp(lerp(TGHash(i), TGHash(i + float2(1, 0)), u.x), lerp(TGHash(i + float2(0, 1)), TGHash(i + float2(1, 1)), u.x), u.y);
+}
+
+float TGHash3(float3 p)
+{
+    p = frac(p * 0.1031);
+    p += dot(p, p.zyx + 31.32);
+    return frac((p.x + p.y) * p.z);
+}
+
+float TGNoise3(float3 p)
+{
+    float3 i = floor(p);
+    float3 f = frac(p);
+    float3 u = f * f * (3.0 - 2.0 * f);
+    float a = lerp(lerp(TGHash3(i), TGHash3(i + float3(1, 0, 0)), u.x), lerp(TGHash3(i + float3(0, 1, 0)), TGHash3(i + float3(1, 1, 0)), u.x), u.y);
+    float b = lerp(lerp(TGHash3(i + float3(0, 0, 1)), TGHash3(i + float3(1, 0, 1)), u.x), lerp(TGHash3(i + float3(0, 1, 1)), TGHash3(i + float3(1, 1, 1)), u.x), u.y);
+    return lerp(a, b, u.z);
 }
 
 float TGSeen(float scale, float footprint)
@@ -102,6 +122,32 @@ void TGRipple(float2 p, float footprint, half sand, half wet, inout float3 norma
     albedo *= 1.0 - 0.2 * wet * smoothstep(0.55, 0.75, runnel) * TGSeen(1.6, footprint);
 }
 
+void TGLeaves(float3 positionWS, float3 normalWS, inout half3 albedo)
+{
+    float footprint = max(length(fwidth(positionWS)), 1e-4);
+    float3 viewDir = normalize(GetWorldSpaceViewDir(positionWS));
+    float3 facet = normalize(cross(ddy(positionWS), ddx(positionWS)));
+    float edge = 1.0 - saturate(abs(dot(facet, viewDir)));
+    float fine = TGSeen(0.12, footprint), sprays = TGSeen(0.5, footprint);
+    float leaf = lerp(0.5, TGNoise3(positionWS / 0.12), fine);
+    float spray = lerp(0.5, TGNoise3(positionWS / 0.5 + 3.1), sprays);
+    float leaves = leaf * 0.45 + spray * 0.55;
+    clip(leaves - _Leafy * (0.15 + 0.95 * edge * edge) * sprays);
+    albedo *= lerp(1.0, 0.45 + 1.1 * leaves, sprays);
+}
+
+void TGBark(float3 positionWS, inout half3 albedo)
+{
+    half lum = dot(albedo, half3(0.3, 0.59, 0.11));
+    float pale = smoothstep(0.15, 0.25, lum);
+    float footprint = max(length(fwidth(positionWS)), 1e-4);
+    float around = positionWS.x * 0.7 + positionWS.z * 0.7;
+    float dash = TGNoise(float2(around / 0.06, positionWS.y / 0.025) + 1.7);
+    float band = TGNoise(float2(around / 0.5, positionWS.y / 0.35) + 6.3);
+    float marks = smoothstep(0.72, 0.8, dash) * TGSeen(0.06, footprint) + smoothstep(0.75, 0.85, band) * 0.8 * TGSeen(0.35, footprint);
+    albedo = lerp(albedo, albedo * 0.18, saturate(marks) * pale);
+}
+
 void TGGrain(float3 positionWS, inout float3 normalWS, inout half3 albedo, half grass)
 {
     float2 p = positionWS.xz;
@@ -125,6 +171,16 @@ void TGGrain(float3 positionWS, inout float3 normalWS, inout half3 albedo, half 
 
     half3 bare = albedo * (1.0 + 0.6 * broad + 0.5 * middle + 0.6 * fine + 0.8 * blade);
     bare *= lerp(1.0, 0.55, saturate(TGNoise(p / 0.18 + 2.2) * 3.0 - 2.1) * TGSeen(0.18, footprint));
+    if (_TestGroundLitter > 0.0)
+    {
+        float2 r = p + 0.04 * float2(TGNoise(p / 0.07 + 3.3), TGNoise(p / 0.07 + 5.1));
+        float leaf = TGNoise(r / 0.045 + 7.7);
+        float kind = TGNoise(r / 0.11 + 1.9);
+        half3 tint = kind < 0.4 ? half3(1.35, 0.85, 0.5) : kind < 0.65 ? half3(1.25, 1.1, 0.55) : half3(0.55, 0.5, 0.45);
+        float strewn = smoothstep(0.45, 0.6, leaf) * TGSeen(0.045, footprint) * _TestGroundLitter * (0.6 + 0.4 * TGNoise(p / 3.0 + 2.0));
+        bare = lerp(bare, bare * tint, strewn);
+        bare *= 1.0 - 0.35 * smoothstep(0.75, 0.9, TGNoise(r / 0.6 + 8.8)) * TGSeen(0.6, footprint) * _TestGroundLitter;
+    }
     bare = lerp(bare, albedo * (1.0 + 0.25 * broad + 0.12 * middle + 0.2 * fine), shore.x * (1.0 - grass));
 
     albedo = lerp(albedo, lerp(bare, grassy, grass), _Grain);
@@ -172,6 +228,8 @@ void TestGroundPassFragment(
     half grass = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).a;
     surfaceData.alpha = 1.0;
     float3 normalWS = input.normalWS;
+    if (_Leafy > 0.0) TGLeaves(input.positionWS, normalWS, surfaceData.albedo);
+    if (_Bark > 0.0) TGBark(input.positionWS, surfaceData.albedo);
     TGGrain(input.positionWS, normalWS, surfaceData.albedo, grass);
     surfaceData.smoothness = lerp(surfaceData.smoothness, 0.8, TGShore(input.positionWS.xz).y);
     input.normalWS = normalWS;
