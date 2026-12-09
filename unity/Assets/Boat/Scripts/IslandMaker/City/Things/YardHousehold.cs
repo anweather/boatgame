@@ -111,7 +111,7 @@ public sealed class YardSite
     public readonly List<YardBuilding> buildings = new();
     public readonly List<(Vector2[] line, float half)> ways = new();
     public readonly List<Vector2[]> bounds = new();
-    public readonly List<(Vector2 at, float reach, Draft.ThingKind? kind)> laid = new();
+    public readonly List<(Vector2 at, float reach, ThingKind? kind)> laid = new();
     public readonly Func<float, float, float> height;
     public readonly Func<float, float, float> water;
 
