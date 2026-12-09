@@ -353,6 +353,20 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   strip, up and down the slope, across the hill, two above) at both hours and a contact sheet, about 10 s; `--film` the
   views file's walk at golden hour (69 s of film, about 40 s to make).
 
+- **Earthwork on a test ground (C144):** `IslandMaker/City/Grounds/GroundWorks` (plain, `GroundWorksTests`): pads
+  (`EarthPad`: a turned rectangle and its floor) worked in order of their floors, the lowest first: inside a pad its
+  floor; uphill the cut's scar rising from its edge as steep as the ground stands bare (`EarthStands` 1.2, `RockStands`
+  3); downhill a fill deeper than `WallFrom` (0.35 m) at the edge held by a retaining wall `WallThick` (1.3 m) across, the
+  ground stepping at its middle (`WallBack`), else banked at `BankStands` (0.6); `Terraces` stacks pads up a fall line,
+  each at the mean of the ground under it. `Grounds/WorkedGround` is another ground with its pads done, behind the same
+  face (`ITestGround`): its look on the pads (worn earth, ragged at the edge), the scars (raw earth, stones, rock where
+  deep) and the fills (turf); its scatter cleared off the worked ground, with stones on the scars and the walls as dry
+  stone (`WallStones`: slabs, `TestGroundScatter.Slabs`, in wandering courses, battered back, through and pinning stones,
+  a cope on edge); drawn at `MeshStep` 0.5 m (the other grounds 1 m) so a wall's step hides inside it. The valley's proof
+  is the ground `valley-earthwork` (`ValleyEarthwork`: a cut pad, a filled pad, three terraces): `ground.mjs <folder>
+  --biome valley-earthwork`; from above without the Editor `dotnet run --project core/Islands -c Release -- earthwork
+  <key> <png> [x0 z0 x1 z1 step]`. Rounds in `unity/Builds/pictures/villages/` (not in git).
+
 ## Drawing a kit recipe (C45, for C44 too)
 
 - **In:** one or more `KitRecipe`s (`KitBuildings.Make(city, type, frontage, depth, seed, variant)` for a building,

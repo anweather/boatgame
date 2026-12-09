@@ -1215,6 +1215,14 @@ and the sailing word follows once in brackets.
 : How a great site shapes its island's ground (D29): a city's terraces in a bowl of hills and its dredged harbour, a
   castle's crag, a tower's knoll, a temple's platform, a city street's **embankment** (C41).
 
+**Pad** (earthwork's), its **cut**, **scar**, **fill** and **retaining wall**; a **cope**
+: On a test ground (C144, the user 2026-12-08: "the world looks shaped by the people who live in it"), a **pad** is a
+  footprint levelled to a wanted floor (`EarthPad`, `GroundWorks`). Uphill of its floor the ground is **cut** and the
+  cut's face, the **scar**, rises from its edge as steep as bare earth or rock stands; downhill it is **filled**, the
+  fill held by a **retaining wall** of dry stone where it is deeper than a bank holds (0.35 m), else banked. Pads
+  stacked up a slope are **terraces**: each one's wall stands on the one below. A wall's **cope** is its top course of
+  stones set on edge.
+
 **Hill path**
 : The worn earth path from the home village up the island's hill to the **shrine** at its top (B81): it
   winds, across the slope in long legs with hairpin bends, never straight up, with rocks beside it.

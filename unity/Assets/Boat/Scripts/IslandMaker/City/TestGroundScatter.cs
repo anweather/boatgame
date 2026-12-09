@@ -7,11 +7,12 @@ public enum TestTuftKind { Tussock, Rush, Fern }
 public readonly struct TestStone
 {
     public readonly Vector3 at;
-    public readonly float size, flat, turn, tone;
+    public readonly float size, flat, turn, tone, deep;
     public readonly int shape;
 
-    public TestStone(Vector3 at, float size, float flat, float turn, float tone, int shape)
+    public TestStone(Vector3 at, float size, float flat, float turn, float tone, int shape, float deep = 0f)
     {
+        this.deep = deep;
         this.at = at;
         this.size = size;
         this.flat = flat;
@@ -41,7 +42,7 @@ public readonly struct TestTuft
 public sealed class TestGroundScatter
 {
     public const float Cell = 0.7f;
-    public const int Shapes = 6, Pebbles = 6;
+    public const int Shapes = 6, Slabs = 4, Pebbles = 6;
     public readonly List<TestStone> stones = new();
     public readonly List<TestTuft> tufts = new();
     public readonly List<TestTree> trees = new();
