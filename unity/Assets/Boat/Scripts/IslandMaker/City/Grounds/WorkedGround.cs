@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 // A test ground with its earthwork done (C144): another ground's heights with its pads cut and filled (GroundWorks), its cover the ground's own but on the pads (worked earth, as bare as each pad says), on the scars (raw earth, stony at the foot, rock where the cut goes deep or the ground was rock) and over the fills (loose earth); what lay or stood where the ground was worked taken away, the hillside near the village (within TendedNear to TendedFar of its pads) grazed and worked: where it is not steep its rock, scree and heather give way to grass and soil and its loose stones are cleared, the rock left only where it is too steep to work; and the retaining walls laid as dry stone in courses, battered back, coped over the fill as a dry-stone wall is (FieldWalls.Cope). Drawn at half a metre, so a wall's step and a scar's edge are sharp.
@@ -185,7 +186,9 @@ public sealed class WorkedGround : ITestGround
     {
         if (feet == null && footed == null && Works.walls.Count == 0) return look;
         float past = Contact.Past(x, z);
+        if (Indoors(new Vector2(x, z))) return new TestLook(0f, 0f, 0f, 1f, 0f, 0f);
         if (past >= HaloBand) return look;
+        float clear = Clearing(x, z, past);
         float band = 1f - Mathf.Clamp01((past - 0.1f) / (ContactBand + 0.4f * TestGround.Noise(x / 1.3f, z / 1.3f, 3175)));
         float halo = 1f - Mathf.Clamp01((past - ContactBand * 0.5f) / (HaloBand - ContactBand * 0.5f));
         float damp = band * band;
@@ -198,7 +201,7 @@ public sealed class WorkedGround : ITestGround
         float room = Mathf.Max(0f, 1f - look.bed - look.mud - mud - look.shingle - earth - look.rock - look.snow - look.sand);
         float wet = Mathf.Min(room, DripWet * drip * drip * (0.7f + 0.3f * TestGround.Noise(x / 0.4f, z / 0.4f, 3179)));
         if (past < Underfoot) earth = Mathf.Max(earth, room - wet + earth);
-        return new TestLook(look.bed, look.mud + mud + wet, look.shingle, earth, lush, seeding, look.rock, look.snow, look.sand);
+        return Bared(new TestLook(look.bed, look.mud + mud + wet, look.shingle, earth, lush, seeding, look.rock, look.snow, look.sand), clear);
     }
 
     static TestLook Turfed(TestLook under, float earth) => new(0f, 0f, 0.05f, Mathf.Clamp01(earth), under.lush * 0.85f, under.seeding);
@@ -237,7 +240,65 @@ public sealed class WorkedGround : ITestGround
         s.stones.AddRange(ScarStones());
         Footed(s);
         Spoil(s.stones);
+        s.tufts.RemoveAll(t => Bare(t.at));
+        s.stones.RemoveAll(t => !t.laid && Bare(t.at));
+        s.trees.RemoveAll(t => Depth(new Vector2(t.foot.x, t.foot.z)) < ClearReach);
         return s;
+    }
+
+    public const float WallIn = 0.2f;
+
+    public const float ClearReach = 1.4f, ClearRagged = 0.6f, FootClear = 0.45f;
+
+    List<(Vector2 lo, Vector2 hi, Vector2[] line, float turning)> rooms;
+
+    public float Depth(Vector2 p)
+    {
+        rooms ??= Feet.Where(f => f.closed && f.line.Length >= 3).Select(f => (f.line.Aggregate(Vector2.Min), f.line.Aggregate(Vector2.Max), f.line, Turning(f.line))).ToList();
+        float best = float.MaxValue;
+        foreach (var (lo, hi, line, turning) in rooms)
+        {
+            const float reach = ClearReach + ClearRagged + 0.5f;
+            if (p.x < lo.x - reach || p.y < lo.y - reach || p.x > hi.x + reach || p.y > hi.y + reach) continue;
+            float out_ = float.MinValue;
+            for (int i = 0; i < line.Length; i++)
+            {
+                var a = line[i];
+                var e = line[(i + 1) % line.Length] - a;
+                float cross = (e.x * (p.y - a.y) - e.y * (p.x - a.x)) / Mathf.Max(e.magnitude, 1e-4f);
+                out_ = Mathf.Max(out_, -cross * turning);
+            }
+            best = Mathf.Min(best, out_);
+        }
+        return best;
+    }
+
+    static float Turning(Vector2[] line)
+    {
+        float area = 0f;
+        for (int i = 0; i < line.Length; i++) area += line[i].x * line[(i + 1) % line.Length].y - line[(i + 1) % line.Length].x * line[i].y;
+        return Mathf.Sign(area);
+    }
+
+    public bool Indoors(Vector2 p) => Depth(p) < -WallIn;
+
+    bool Bare(Vector3 at) => Clearing(at.x, at.z, Contact.Past(at.x, at.z)) > 0.45f + 0.3f * (0.5f + 0.5f * TestGround.Hash((int)(at.x * 31f), (int)(at.z * 31f), 3197));
+
+    public float Clearing(float x, float z, float past)
+    {
+        float d = Depth(new Vector2(x, z));
+        if (d <= 0f) return 1f;
+        float reach = ClearReach + ClearRagged * TestGround.Noise(x / 1.6f, z / 1.6f, 3191);
+        float house = d >= reach ? 0f : 1f - Mathf.SmoothStep(0f, 1f, d / Mathf.Max(0.3f, reach));
+        float foot = 1f - Mathf.Clamp01(past / (FootClear * (0.6f + 0.6f * (0.5f + 0.5f * TestGround.Noise(x / 0.8f, z / 0.8f, 3193)))));
+        return Mathf.Max(house, foot);
+    }
+
+    static TestLook Bared(TestLook look, float c)
+    {
+        if (c <= 0f) return look;
+        float room = Mathf.Max(0f, 1f - look.bed - look.mud - look.shingle - look.rock - look.snow - look.sand);
+        return new TestLook(look.bed, look.mud, look.shingle, Mathf.Lerp(look.earth, room, c), look.lush * (1f - c), look.seeding * (1f - c), look.rock, look.snow, look.sand);
     }
 
     void Footed(TestGroundScatter s)

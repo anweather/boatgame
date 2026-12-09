@@ -4,16 +4,20 @@ using UnityEngine;
 public readonly struct KitOpening
 {
     public readonly float at, wide, high, sill;
+    public readonly bool open;
 
-    public KitOpening(float at, float wide, float high, float sill = 0f)
+    public KitOpening(float at, float wide, float high, float sill = 0f, bool open = false)
     {
         this.at = at;
         this.wide = wide;
         this.high = high;
         this.sill = sill;
+        this.open = open;
     }
 
     public bool IsDoor => sill <= 0f;
+
+    public KitOpening Opened() => new(at, wide, high, sill, true);
 }
 
 public enum TowerHead { Slats, Cap, Dome, Open, None }
@@ -157,6 +161,12 @@ public static class KitParts
                 if (o.at + o.wide < right - 0.01f) Piece(look, o.at + o.wide, right, Mathf.Max(bottom, o.IsDoor ? 0f : y), bottom + o.high, Course);
                 var l0 = At(o.at, Mathf.Max(bottom, o.IsDoor ? 0f : plinth), thick * 0.5f - OpeningInset * 0.5f);
                 var l1 = At(o.at + o.wide, bottom + o.high, thick * 0.5f + OpeningInset * 0.5f);
+                if (o.open)
+                {
+                    if (!o.IsDoor) Bars(r, l0, l1, a);
+                    y = Mathf.Max(bottom + o.high, plinth);
+                    continue;
+                }
                 r.Box(CityLooks.Opening, Vector3.Min(l0, l1), Vector3.Max(l0, l1));
                 if (!o.IsDoor) r.Window(Vector3.Min(l0, l1) - Vector3.one * WindowProud, Vector3.Max(l0, l1) + Vector3.one * WindowProud);
                 y = Mathf.Max(bottom + o.high, plinth);
@@ -180,6 +190,20 @@ public static class KitParts
             Piece(look, length - CornerLong, length - qb, y0, y1, Course, CornerTris);
         }
     }
+
+    public const float BarThick = 0.035f;
+
+    static void Bars(KitRecipe r, Vector3 l0, Vector3 l1, Vector3 along)
+    {
+        var lo = Vector3.Min(l0, l1);
+        var hi = Vector3.Max(l0, l1);
+        var mid = (lo + hi) * 0.5f;
+        float m = Vector3.Dot(mid, along);
+        r.Box(CityLooks.Tarred, Across(lo, along, m - BarThick * 0.5f), Across(hi, along, m + BarThick * 0.5f));
+        r.Box(CityLooks.Tarred, Across(lo, Vector3.up, mid.y - BarThick * 0.5f), Across(hi, Vector3.up, mid.y + BarThick * 0.5f));
+    }
+
+    static Vector3 Across(Vector3 v, Vector3 axis, float value) => v - Vector3.Scale(v, axis) + axis * value;
 
     public static void FlatRoof(KitRecipe r, string look, string edge, Vector3 lo, float wide, float deep, float thick, float parapet, float parapetThick)
     {

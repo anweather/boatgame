@@ -37,9 +37,9 @@ public static class CityLooks
 {
     public const string Opening = "kit.opening", Window = "kit.window", Glow = "kit.glow", SmokeHole = "kit.smokehole", Rope = "kit.rope", Cloth = "kit.cloth", SailLook = "kit.sail";
     public const string WornPlank = "kit.wornplank", Tarred = "kit.tarred", FreshPlank = "kit.freshplank", Stone = "kit.stone";
-    public const string Thatch = "kit.thatch", Pole = "kit.pole", Log = "kit.log", Mat = "kit.mat", Rubble = "kit.rubble", Net = "kit.net", Damp = "kit.damp", Mossed = "kit.mossed", Dulled = "kit.dulled", Spattered = "kit.splash", Slate = "kit.slate", Turf = "kit.turf", Limewash = "kit.limewash", OldLimewash = "kit.oldlimewash", Cob = "kit.cob", OldThatch = "kit.oldthatch", OldLog = "kit.oldlog";
+    public const string Thatch = "kit.thatch", Pole = "kit.pole", Log = "kit.log", Mat = "kit.mat", Rubble = "kit.rubble", Net = "kit.net", Damp = "kit.damp", Mossed = "kit.mossed", Dulled = "kit.dulled", Spattered = "kit.splash", Slate = "kit.slate", Turf = "kit.turf", Limewash = "kit.limewash", OldLimewash = "kit.oldlimewash", Cob = "kit.cob", OldThatch = "kit.oldthatch", OldLog = "kit.oldlog", Ember = "kit.ember", EarthFloor = "kit.earthfloor", Lining = "kit.lining";
     public const string Missing = "kit.missing";
-    public static readonly string[] Shared = { Opening, Rope, Cloth, SailLook, WornPlank, Tarred, FreshPlank, Stone, Thatch, Pole, Log, Mat, Rubble, Net, Damp, Mossed, Dulled, Spattered, Slate, Turf, Limewash, OldLimewash, Cob, OldThatch, OldLog };
+    public static readonly string[] Shared = { Opening, Rope, Cloth, SailLook, WornPlank, Tarred, FreshPlank, Stone, Thatch, Pole, Log, Mat, Rubble, Net, Damp, Mossed, Dulled, Spattered, Slate, Turf, Limewash, OldLimewash, Cob, OldThatch, OldLog, Ember, EarthFloor, Lining };
 
     static readonly Dictionary<string, (KitLook paint, TintRatio layer)> shared = new()
     {
@@ -67,6 +67,9 @@ public static class CityLooks
         { OldLimewash, (KitLook.Stone, T(1.46, 1.42, 1.3)) },
         { Cob, (KitLook.Stone, T(1.45, 1.28, 1.02)) },
         { OldThatch, (KitLook.Thatch, T(0.44, 0.41, 0.35)) },
+        { Ember, (KitLook.Cloth, T(2.6, 1.1, 0.35)) },
+        { EarthFloor, (KitLook.Stone, T(0.78, 0.66, 0.5)) },
+        { Lining, (KitLook.Stone, T(1.36, 1.3, 1.18)) },
         { OldLog, (KitLook.Log, T(0.54, 0.52, 0.49)) },
     };
 

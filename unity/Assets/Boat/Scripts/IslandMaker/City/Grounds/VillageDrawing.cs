@@ -137,7 +137,7 @@ public static class VillageGround
         VillageDrawing drawn = null;
         WornLines worn = null;
         VillageDrawing Drawn() => drawn ??= plan();
-        return new WorkedGround(key, new SpoilGround(ground, () => Drawn().heaps), g => Drawn().Worked(), (x, z) => (worn ??= new WornLines(Drawn().ways)).Worn(x, z), (g, h) => QuarterPieces.Village(Drawn(), h), null, g => Footings(Drawn()), h => Laid(Drawn(), h));
+        return new WorkedGround(key, new SpoilGround(ground, () => Drawn().heaps), g => Drawn().Worked(), (x, z) => (worn ??= new WornLines(Drawn().ways)).Worn(x, z), (g, h) => QuarterPieces.Village(Drawn(), h, key), null, g => Footings(Drawn()), h => Laid(Drawn(), h));
     }
 
     static TestGroundScatter Laid(VillageDrawing v, Func<float, float, float> height)

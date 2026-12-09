@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 // The fishing quarter's things as the building kit's plain parts (C145): each cottage rubble stone (or boards on a stone plinth) under a hipped thatch, a door and small windows, a chimney at one end, a step at its door (a village house's footing going down to the ground where it falls away, its step laid as stones, CottageDress; a boarded shed or barn battened over its boards, tarred or grey, its wide door's leaves ledged and braced, one sometimes stood open; frames round a washed house's openings tarred or worn and uneven); post-and-rail or wattle fences, each post on its own ground; boats of tarred planks drawn up, some turned over; net racks of poles with nets hung; a landing stage of planks on posts; woodpiles, barrels, crates, baskets, work tables, benches, pots, coils of rope and oars by the doors and the water; the green's swing and benches. All in the kit's plain looks (stone, planks, tarred planks, poles, logs, thatch, mat, rope), laid in one KitMesh in the ground's frame.
@@ -12,7 +13,11 @@ public static class QuarterPieces
     public static KitMesh Built(QuarterPlan plan, Func<float, float, float> height)
     {
         var mesh = new KitMesh();
-        foreach (var h in plan.houses) House(mesh, h);
+        var lived = CottageInteriors.Of(FishingQuarter.Key);
+        var seeds = new HashSet<int>(lived.Select(l => l.cottage.seed));
+        foreach (var h in plan.houses) House(mesh, h, seeds.Contains(h.seed));
+        foreach (var l in lived) ThingPieces.Inside(mesh, l);
+        ThingPieces.Yard(mesh, YardPlan.Lay(YardSites.Of(YardSites.Quarter)), height, YardSites.Quarter.GetHashCode() & 0xffff);
         for (int i = 0; i < plan.fences.Count; i++) Fence(mesh, plan.fences[i], plan.wattle[i], height, i);
         int n = 0;
         foreach (var (at, heading, over) in plan.boats) Boat(mesh, at, heading, over, height, n++);
@@ -23,10 +28,15 @@ public static class QuarterPieces
         return mesh;
     }
 
-    public static KitMesh Village(VillageDrawing v, Func<float, float, float> height)
+    public static KitMesh Village(VillageDrawing v, Func<float, float, float> height, string key = null)
     {
         var mesh = new KitMesh();
-        foreach (var h in v.houses) Dressed(mesh, h, CottageDress.Below(h, height));
+        var lived = key != null ? CottageInteriors.Of(key) : new List<InteriorLayout>();
+        var seeds = new HashSet<int>(lived.Select(l => l.cottage.seed));
+        foreach (var h in v.houses) Dressed(mesh, h, CottageDress.Below(h, height), seeds.Contains(h.seed));
+        foreach (var l in lived) ThingPieces.Inside(mesh, l);
+        string yard = key?.Replace("-village", "");
+        if (yard != null && Array.IndexOf(YardSites.All, yard) >= 0) ThingPieces.Yard(mesh, YardPlan.Lay(YardSites.Of(yard)), height, yard.Length * 7919);
         int n = 0;
         foreach (var (line, kind) in v.bounds)
             for (int i = 1; i < line.Length; i++)
@@ -125,13 +135,13 @@ public static class QuarterPieces
 
     const float Settle = 0.06f;
 
-    static void House(KitMesh mesh, QuarterHouse h)
+    static void House(KitMesh mesh, QuarterHouse h, bool open)
     {
         var corner = h.pad.World(new Vector2(-h.wide * 0.5f, -h.pad.deep * 0.5f + FishingQuarter.Apron));
-        Cottage(mesh, corner, h.pad.turn, h.pad.floor, h.wide, h.deep, h.eaves, h.rise, h.doorAt, h.boards ? CityLooks.WornPlank : CityLooks.Rubble, CityLooks.Thatch, h.chimney, h.seed);
+        Cottage(mesh, corner, h.pad.turn, h.pad.floor, h.wide, h.deep, h.eaves, h.rise, h.doorAt, h.boards ? CityLooks.WornPlank : CityLooks.Rubble, CityLooks.Thatch, h.chimney, h.seed, open);
     }
 
-    public static void Cottage(KitMesh mesh, Vector2 corner, float turn, float floor, float wide, float deep, float eaves, float rise, float doorAt, string wall, string roof, bool chimney, int seed)
+    public static void Cottage(KitMesh mesh, Vector2 corner, float turn, float floor, float wide, float deep, float eaves, float rise, float doorAt, string wall, string roof, bool chimney, int seed, bool open = false)
     {
         var r = new KitRecipe(City, "cottage", BuildingRole.PoorHouse, false, wide, deep, seed);
         bool boards = wall == CityLooks.WornPlank || wall == CityLooks.Log;
@@ -139,11 +149,11 @@ public static class QuarterPieces
         float plinth = boards ? 0.45f : 0f;
         float window = 0.6f + 0.15f * U(seed, 1, 701);
         float other = doorAt > wide * 0.5f ? Mathf.Max(0.35f, doorAt - 1.3f) : Mathf.Min(wide - window - 0.35f, doorAt + 1.6f);
-        var openings = new List<KitOpening> { new(doorAt, 0.9f, 1.85f) };
-        if (wide > 4.4f) openings.Add(new KitOpening(other, window, 0.6f, 1f));
+        var openings = new List<KitOpening> { new(doorAt, 0.9f, 1.85f, 0f, open) };
+        if (wide > 4.4f) openings.Add(new KitOpening(other, window, 0.6f, 1f, open));
         KitParts.Wall(r, wall, null, CityLooks.Damp, Vector3.zero, true, wide, eaves, t, plinth, openings.ToArray());
         KitParts.Wall(r, wall, null, CityLooks.Damp, new Vector3(0f, 0f, deep - t), true, wide, eaves, t, plinth);
-        KitParts.Wall(r, wall, null, CityLooks.Damp, new Vector3(0f, 0f, t), false, deep - 2f * t, eaves, t, plinth, new KitOpening((deep - 2f * t) * 0.5f - 0.3f, 0.55f, 0.5f, 1.1f));
+        KitParts.Wall(r, wall, null, CityLooks.Damp, new Vector3(0f, 0f, t), false, deep - 2f * t, eaves, t, plinth, new KitOpening((deep - 2f * t) * 0.5f - 0.3f, 0.55f, 0.5f, 1.1f, open));
         KitParts.Wall(r, wall, null, CityLooks.Damp, new Vector3(wide - t, 0f, t), false, deep - 2f * t, eaves, t, plinth);
         if (boards)
             for (float x = 0f; x <= wide + 0.01f; x += wide / Mathf.Max(1, Mathf.Round(wide / 1.6f)))
@@ -159,10 +169,17 @@ public static class QuarterPieces
         }
         r.Begin(KitPart.Floor, CityLooks.Stone);
         r.Box(CityLooks.Stone, new Vector3(doorAt - 0.1f, -0.25f, -0.6f), new Vector3(doorAt + 1f, 0.06f, 0f));
+        if (open)
+        {
+            var sided = new List<(int side, KitOpening o)>();
+            foreach (var o in openings) sided.Add((0, o));
+            sided.Add((2, new KitOpening((deep - 2f * t) * 0.5f - 0.3f, 0.55f, 0.5f, 1.1f, true)));
+            Lined(r, wide, deep, t, eaves, sided);
+        }
         mesh.Add(r, new Vector3(corner.x, floor, corner.y), Quaternion.Euler(0f, turn, 0f));
     }
 
-    static void Dressed(KitMesh mesh, VillageHouse h, Func<Vector2, float> below)
+    static void Dressed(KitMesh mesh, VillageHouse h, Func<Vector2, float> below, bool open)
     {
         var w = h.walling;
         bool boards = CottageDress.Boards(w);
@@ -171,6 +188,7 @@ public static class QuarterPieces
         float plinth = boards ? 0.45f : 0f;
         float doorAt = CottageDress.DoorAt(h);
         var openings = CottageDress.Openings(h, doorAt);
+        if (open) openings = openings.ConvertAll(p => (p.side, p.o.Opened()));
         var r = new KitRecipe(City, "cottage", BuildingRole.PoorHouse, false, h.wide, h.deep, h.seed);
         float wide = h.wide, deep = h.deep, eaves = h.eaves;
         KitParts.Wall(r, look, null, CityLooks.Damp, Vector3.zero, true, wide, eaves, t, plinth, CottageDress.On(openings, 0));
@@ -191,7 +209,20 @@ public static class QuarterPieces
             r.Begin(KitPart.Wall, CityLooks.Rubble);
             r.Box(CityLooks.Rubble, new Vector3(cx, eaves - 0.3f, deep * 0.5f - 0.35f), new Vector3(cx + 0.7f, eaves + h.rise * 0.7f + 0.5f, deep * 0.5f + 0.35f));
         }
+        if (open) Lined(r, wide, deep, t, eaves, openings);
         mesh.Add(r, new Vector3(CottageDress.Corner(h).x, h.floor, CottageDress.Corner(h).y), Quaternion.Euler(0f, h.Turn, 0f));
+    }
+
+    public const float LiningThick = 0.015f;
+
+    static void Lined(KitRecipe r, float wide, float deep, float t, float eaves, List<(int side, KitOpening o)> openings)
+    {
+        KitOpening[] On(int side, float shift) => openings.FindAll(p => p.side == side).ConvertAll(p => new KitOpening(p.o.at - shift, p.o.wide, p.o.high, p.o.sill, true)).ToArray();
+        float l = LiningThick, high = eaves - 0.02f;
+        KitParts.Wall(r, CityLooks.Lining, null, null, new Vector3(t, 0f, t), true, wide - 2f * t, high, l, 0f, On(0, t));
+        KitParts.Wall(r, CityLooks.Lining, null, null, new Vector3(t, 0f, deep - t - l), true, wide - 2f * t, high, l, 0f, On(1, t));
+        KitParts.Wall(r, CityLooks.Lining, null, null, new Vector3(t, 0f, t), false, deep - 2f * t, high, l, 0f, On(2, 0f));
+        KitParts.Wall(r, CityLooks.Lining, null, null, new Vector3(wide - t - l, 0f, t), false, deep - 2f * t, high, l, 0f, On(3, 0f));
     }
 
     public const float LogThick = 0.24f, LogPast = 0.22f;

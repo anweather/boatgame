@@ -16,6 +16,7 @@ public sealed class KitMesh
     }
 
     public readonly List<Skin> skins = new();
+    public readonly List<Vector3> hearths = new();
     readonly Dictionary<string, Skin> byLook = new();
     public int recipes, solids;
     public bool plainBones, leavesWithin, leavesApart, plain;
