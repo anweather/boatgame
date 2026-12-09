@@ -340,7 +340,9 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   as drawn (`BiomeGrounds.Benched`: about 16 m bands of varying pitch, only where a 110 m patch says, sheer between), the valley's land past its ridge falls at most `FallMost` (32 m; it fell under the water and drew a sea), its crags have joint blocks along their lip and a ledge part
   way up (`CragJoint`, `CragLedge`), the forest floor has drifts of low green undergrowth (`ForestGround.Undergrowth`),
   a hedge's shrub is a dark body under many small lumps lit as one mass, and a crown is many small lumps round a large
-  dark one; the coast's marram is drawn as tussock clumps.
+  dark one, its round lumps knobbly (0.74 to 1.26 of their radius); the coast's marram is drawn as tussock clumps; the far
+  mesh's cells grow 3% a line past the square (5% before); the bands are 0.38 of a step deep; the pingo's flank is in
+  patches of heath and lichen.
   `Scene/TestGroundSky.Hold(light, facing)` holds the sky at `TestGroundLight.Noon` (62 degrees up from the
   south-south-west) or `Golden` (8 degrees up, behind what the eye looks at and 35 degrees to one side so slopes catch
   it, warm, the sky's light raised so a backlit flat is not olive-dark), over Unity's procedural sky (the game's own sky

@@ -7,7 +7,7 @@ public static class BiomeGrounds
 
     public static float Fold(float v, float size) => v < 0f ? Mathf.PingPong(-v, FoldBand) : v > size ? size - Mathf.PingPong(v - size, FoldBand) : v;
 
-    public const float BenchBand = 16f, BenchShare = 0.5f, BenchFrom = 0.9f, BenchFull = 1.5f;
+    public const float BenchBand = 16f, BenchShare = 0.38f, BenchFrom = 0.9f, BenchFull = 1.5f;
 
     public static float Benched(System.Func<float, float, float> height, float x, float z)
     {

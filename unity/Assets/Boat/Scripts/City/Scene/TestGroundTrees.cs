@@ -239,12 +239,12 @@ public static class TestGroundTrees
         var runs = new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn));
         var spin = Quaternion.Euler(0f, -t.turn, 0f);
         var centre = t.foot + Vector3.up * t.height * 0.47f;
-        var reach = new Vector3(Hedge * 1.1f + t.crown * 0.3f, t.height * 0.47f, t.crown * 0.4f);
+        var reach = new Vector3(Hedge * 1.3f + t.crown * 0.3f, t.height * 0.47f, t.crown * 0.4f);
         var body = new Body { centre = centre, spin = spin, reach = reach };
         Blob(into, lump, centre - Vector3.up * t.height * 0.04f, spin, Vector3.Scale(reach, new Vector3(0.84f, 0.8f, 0.78f)), uv, 0.3f, salt, 0, body);
         for (int k = 0; k < lumps; k++)
         {
-            float a = U(salt, k, 881) * Mathf.PI * 2f, y = Mathf.Clamp(H(salt, k, 882) * 1.15f, -0.55f, 1f);
+            float a = U(salt, k, 881) * Mathf.PI * 2f, y = Mathf.Clamp(H(salt, k, 882) * 1.2f, -0.85f, 1f);
             float flat = Mathf.Sqrt(Mathf.Max(0f, 1f - y * y));
             var dir = new Vector3(Mathf.Cos(a) * flat, Mathf.Sqrt(Mathf.Abs(y)) * Mathf.Sign(y), Mathf.Sin(a) * flat);
             var at = centre + spin * Vector3.Scale(dir, reach) * Mathf.Lerp(0.8f, 0.98f, U(salt, k, 883)) + runs * Hedge * 0.15f * H(salt, k, 884);
@@ -375,7 +375,7 @@ public static class TestGroundTrees
             faces = split;
         }
         var points = new Vector3[p.Count];
-        for (int i = 0; i < p.Count; i++) points[i] = p[i].normalized * (0.85f + 0.3f * U(i, 7, 861));
+        for (int i = 0; i < p.Count; i++) points[i] = p[i].normalized * (rounder ? 0.74f + 0.52f * U(i, 7, 861) : 0.85f + 0.3f * U(i, 7, 861));
         return new Shape { points = points, faces = faces.ToArray() };
     }
 

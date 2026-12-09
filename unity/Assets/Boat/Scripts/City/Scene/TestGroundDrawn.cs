@@ -7,7 +7,7 @@ using UnityEngine.Rendering;
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider))]
 public class TestGroundDrawn : MonoBehaviour
 {
-    public const float Step = 1f, Beyond = 1600f, Grow = 1.05f, LookStep = 0.5f, FarStep = 3f, SteadyFrom = 0.8f, SteadyFull = 0.55f, SoftFrom = 0.5f;
+    public const float Step = 1f, Beyond = 1600f, Grow = 1.03f, LookStep = 0.5f, FarStep = 3f, SteadyFrom = 0.8f, SteadyFull = 0.55f, SoftFrom = 0.5f;
     public const int SteadyReach = 2;
     const float HollowReach = 6f;
 
