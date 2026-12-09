@@ -194,7 +194,7 @@ public static class QuarterPieces
             foreach (var (side, o) in openings) Frame(r, side, o, wide, deep, t, h.seed);
         Seat(r, wide, deep, t, h.seed, below);
         string gable = w is VillageWalling.Rubble or VillageWalling.RubbleAndLog ? CityLooks.Rubble : look;
-        if (h.roof == CityLooks.Thatch) KitParts.Pitch(r, h.roof, new Vector3(wide * 0.5f, eaves - 0.05f, deep * 0.5f), wide + 0.7f, deep + 0.7f, h.rise, false);
+        if (h.roof == CityLooks.Thatch) KitParts.Pitch(r, U(h.seed, 9, 721) < 0.65f ? CityLooks.OldThatch : h.roof, new Vector3(wide * 0.5f, eaves - 0.05f, deep * 0.5f), wide + 0.7f, deep + 0.7f, h.rise, false);
         else KitParts.ShingleRoof(r, h.roof, gable, new Vector3(-0.35f, eaves - 0.05f, -0.35f), wide + 0.7f, deep + 0.7f, h.rise, false);
         if (h.chimney)
         {

@@ -17,11 +17,11 @@ public static class CottageDress
 
     public static string Look(VillageWalling w, int seed) => w switch
     {
-        VillageWalling.Rubble => CityLooks.Damp,
+        VillageWalling.Rubble => CityLooks.Dulled,
         VillageWalling.Limewash => U(seed, 4, 901) < 0.55f ? CityLooks.Limewash : CityLooks.OldLimewash,
         VillageWalling.Cob => CityLooks.Cob,
         VillageWalling.Log => CityLooks.Log,
-        VillageWalling.RubbleAndLog => CityLooks.Damp,
+        VillageWalling.RubbleAndLog => CityLooks.Dulled,
         _ => CityLooks.WornPlank,
     };
 
