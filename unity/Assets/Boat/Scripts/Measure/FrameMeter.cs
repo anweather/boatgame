@@ -323,8 +323,9 @@ public class FrameMeter : MonoBehaviour
             if (v.castles) BuildCastles(cam.transform, yaw, sky != null ? sky.seed : 1, sea != null ? sea.level : 0f);
             return;
         }
-        float level = Mathf.Max(sea != null ? sea.level : 0f, IslandPlan.Home(sky != null ? sky.seed : 1).Height(new Vector2(v.at.x, v.at.z)));
-        cam.transform.SetPositionAndRotation(new Vector3(v.at.x, level + v.at.y, v.at.z), Quaternion.Euler(-v.pitch, v.yaw, 0f));
+        var over = BenchViews.Over(v, sky != null ? sky.seed : 1);
+        float level = Mathf.Max(sea != null ? sea.level : 0f, IslandPlan.Home(sky != null ? sky.seed : 1).Height(over));
+        cam.transform.SetPositionAndRotation(new Vector3(over.x, level + v.at.y, over.y), Quaternion.Euler(-v.pitch, v.yaw, 0f));
         cam.fieldOfView = 60f;
     }
 

@@ -119,7 +119,7 @@ public struct BenchView
     public bool valley, valleyWake;
     public float valleyFire;
     public float city;
-    public bool beside;
+    public bool beside, onForest;
     public string place, arrive, cast;
     public ViewWeather weather;
 }
@@ -163,8 +163,8 @@ public static class BenchViews
         new() { name = "fog-sea",       clock = 2400, hour = 15.5f, at = new Vector3(0f, 4f, 0f), yaw = 150f, pitch = 8f, weather = Fair.InFog() },
         new() { name = "fog-island",    clock = 2400, hour = 15.5f, at = new Vector3(0f, 3f, 0f), yaw = 0f, pitch = 2f, weather = Fair.WithStorm(20f, 20f, 0.5f).InFog() },
         new() { name = "fog-night",     clock = 2400, hour = 21f,   place = "village-night", torch = true, weather = Fair.InFog() },
-        new() { name = "forest-under",  clock = 2400, hour = 15.5f, at = new Vector3(2692f, 8.7f, 5970f), yaw = 141f, pitch = 8f, weather = Fair },
-        new() { name = "forest-sea",    clock = 2400, hour = 15.5f, at = new Vector3(2537f, 3f, 6409f), yaw = 169f, pitch = 6f, weather = Fair },
+        new() { name = "forest-under",  clock = 2400, hour = 15.5f, at = new Vector3(-3.1f, 8.7f, 206.9f), onForest = true, yaw = 141f, pitch = 8f, weather = Fair },
+        new() { name = "forest-sea",    clock = 2400, hour = 15.5f, at = new Vector3(-158.1f, 3f, 645.9f), onForest = true, yaw = 169f, pitch = 6f, weather = Fair },
         new() { name = "castles",       clock = 60,   hour = 10f,   place = "wreck-beach",   castles = true, weather = TheFirstMorning },
         new() { name = "seam-sea",      clock = 2400, hour = 15.5f, at = new Vector3(World.East, 4f, 0f), yaw = 150f, pitch = 8f, weather = Fair.WithSwell(1.1f, 177f) },
         new() { name = "seam-off",      clock = 2400, hour = 15.5f, at = new Vector3(World.East - World.SeamBand - 5000f, 4f, 0f), yaw = 150f, pitch = 8f, weather = Fair.WithSwell(1.1f, 177f) },
@@ -323,6 +323,14 @@ public static class BenchViews
         var at = p.centre + ArriveWay * from;
         return new Vector3(at.x, level + 3f, at.y);
     }
+
+    public static Vector2 ForestMiddle(int seed) => IslandPlan.Forest(seed).centre;
+
+    public static float ForestGround(Vector2 xz, int seed) => IslandPlan.Forest(seed).Height(xz);
+
+    public static float ForestReach => IslandPlan.ForestHalf;
+
+    public static Vector2 Over(BenchView v, int seed) => new Vector2(v.at.x, v.at.z) + (v.onForest ? IslandPlan.ForestCentreFrom(IslandPlan.Home(seed)) : Vector2.zero);
 
     public static void Place(string place, int seed, out Vector3 at, out float yaw, out float pitch)
     {
