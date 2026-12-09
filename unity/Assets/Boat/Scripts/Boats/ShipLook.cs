@@ -317,7 +317,7 @@ public class ShipLook : MonoBehaviour
         if (boat == null) return;
         var d = boat.design;
         if (boat.Stowed) SeaKeptOut.Off();
-        else SeaKeptOut.Lies(transform.worldToLocalMatrix, d.length, ShipMesh.HullBottom(d), ShipMesh.HullTop(d));
+        else SeaKeptOut.Lies(transform.worldToLocalMatrix, d.length, ShipMesh.HullBottom(d), ShipMesh.HullTop(d), Camera.main == null || SeaKeptOut.InsideSeen(Camera.main.transform.position, transform.position));
         foreach (var (m, drawn) in furled)
             if (drawn != null && m < boat.MastCount) drawn.enabled = !boat.Stowed && boat.SailOf(m).set < FurledBelow;
         ShowSetSails();

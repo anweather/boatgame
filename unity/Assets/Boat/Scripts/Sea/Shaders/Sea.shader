@@ -60,6 +60,7 @@ Shader "Boat/Sea"
             // Forward+ finds reflection probes per pixel: without these the sea reads a stale default sky
             // instead of the sky probe (Sky.cs), and never shows the sunset.
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
+            #pragma multi_compile_fragment _ SEA_KEPT_OUT
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BOX_PROJECTION
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -375,7 +376,9 @@ Shader "Boat/Sea"
             half4 Frag(Varyings input, bool front : SV_IsFrontFace) : SV_Target
             {
                 float3 p = input.positionWS;
+                #if defined(SEA_KEPT_OUT)
                 if (_SeaKeptOutSize.w > 0.5 && InsideAHull(p)) discard;
+                #endif
                 // From below (a dive): the sky shows through a round window overhead (light can't leave the
                 // water at a flatter angle than about 48 degrees from straight up, nor come in), rippling
                 // with the waves; outside it the surface is a dim mirror of the water under it.
