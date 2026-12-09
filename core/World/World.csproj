@@ -213,6 +213,7 @@
     <Compile Include="$(Game)IslandMaker/City/Grounds/*.cs" Link="Game/IslandMaker/City/Grounds/%(Filename)%(Extension)" />
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
     <Compile Include="$(Game)IslandMaker/City/Villages/*.cs" Link="Game/IslandMaker/City/Villages/%(Filename)%(Extension)" />
 =======
     <Compile Include="$(Game)IslandMaker/City/Villages/MountainVillage*.cs" Link="Game/IslandMaker/City/Villages/%(Filename)%(Extension)" />
@@ -220,6 +221,9 @@
 =======
     <Compile Include="$(Game)IslandMaker/City/Villages/*.cs" Link="Game/IslandMaker/City/Villages/%(Filename)%(Extension)" />
 >>>>>>> origin/feature/C145-cloud-field-village
+=======
+    <Compile Include="$(Game)IslandMaker/City/Villages/*.cs" Link="Game/IslandMaker/City/Villages/%(Filename)%(Extension)" />
+>>>>>>> origin/feature/C145-cloud-forest-village
     <Compile Include="$(Game)Goals/*.cs" Link="Game/Goals/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Patches/*.cs" Link="Game/Patches/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Games/*.cs" Link="Game/Games/%(Filename)%(Extension)" />

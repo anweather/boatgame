@@ -461,6 +461,19 @@ and the sailing word follows once in brackets.
   holds two **summits** with a **col** between them, the dip where the ridge joining them is lowest, the ground falling
   from it both ways (to the hill and past the north edge).
 
+**Village plan** (a test ground's), its **pads**, a pad's **scar** and **retaining wall**
+: A village laid on a test ground as plain data (C145, `City/Villages/`): its lanes as centre lines with widths, its
+  plots with their bounds, its buildings, yards, works and clutter. Every building and level work stands on a **pad**:
+  its footprint and the level its earth is brought to, chosen from the ground under it (balanced, cut in or raised),
+  its floor a sill over that. Where the pad cuts into the hill the bank left uphill is its **scar**; where it is filled
+  above the ground below, a **batter** (a sloped bank, under 0.6 m) or a **retaining wall** holds it. Earthwork (C144)
+  cuts and fills the ground to the pads.
+**Toft**, **ride**, **sawpit**, **charcoal clamp** and **stump field** (a forest village's)
+: The forest hamlet's words (C145, `ForestVillage`). A **toft** is a cottage's own plot with its yard and garden behind
+  it. A **ride** is a track cut through a wood to drag felled timber out on a sledge, zig-zagging up a slope. A
+  **sawpit** is a trench under a log where one sawyer stands below and one above to saw it into planks. A **charcoal
+  clamp** is a dome of stacked wood covered in turf and earth, burnt slowly for days into charcoal, leaving a black
+  hearth on the ground where it stood. A **stump field** is ground just cleared of its trees, their stumps still in it.
 **Biome test ground**, and the mountain's: **cirque**, **tarn**, **arete**, **horn**, **talus**, **moraine**, **riegel**, **treeline**, **krummholz**
 : A test ground made for one biome, its quarter's site chosen on it (C143, the user, 2026-12-08: "Grounds overnight";
   `City/Grounds/`). The mountain's (`MountainGround`, 640 m square) is an alpine valley as ice left it: a **cirque**, the

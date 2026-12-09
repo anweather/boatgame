@@ -49,6 +49,7 @@ public static class Program
         if (what == "village-fjord") return FjordVillageTool.Run(args);
         if (what == "village-coastal") return CoastalVillageTool.Run(args);
         if (what == "village-field") return FieldVillageTool.Run(args);
+        if (what == "village-forest") return ForestVillageTool.Run(args);
         if (what == "citytable")
         {
             var chosen = args.Length > 1 ? args.Skip(1).ToArray() : new[] { "1:1", "1:2", "1:3", "1:4", "1:5", "6:chalk", "9:grid", "13:bone", "5:stilt", "4:caps" };
