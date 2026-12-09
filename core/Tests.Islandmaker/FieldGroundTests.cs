@@ -53,7 +53,7 @@ public class FieldGroundTests
         foreach (var t in scatter.trees)
         {
             Assert.Greater(t.foot.y, FieldGround.WaterLevel - 0.1f, "never in the water");
-            if (t.kind == TestTreeKind.Shrub) shrubs++;
+            if (t.kind == TestTreeKind.Hedge) shrubs++;
             else count[t.species] = count.TryGetValue(t.species, out int c) ? c + 1 : 1;
         }
         TestContext.Out?.WriteLine($"{shrubs} hedge shrubs; trees {string.Join(", ", count)}; {scatter.stones.Count} stones, {scatter.tufts.Count} tufts");

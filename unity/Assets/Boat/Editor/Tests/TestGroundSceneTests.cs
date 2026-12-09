@@ -1,4 +1,4 @@
-// The test ground's scene against the core (C143): its built scene opened, the ground's collider read straight down at its grid's points and between them, every height the core's TestGround.Height within a centimetre on the points in the square and as its triangles lie between them and past it (where its grid widens); its water at the core's level, its figure 1.8 m standing on the ground; the sailing test opened again after.
+// The test ground's scene against the core (C143): its built scene opened, the ground's collider read straight down at its grid's points and between them, every height the core's TestGround.Height within a centimetre on the points in the square and as its triangles lie between them and past it (where its grid widens), a cliff's points (the valley's crags) allowed 0.3 m more for each metre it rises in one; its water at the core's level, its figure 1.8 m standing on the ground; the sailing test opened again after.
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -25,7 +25,7 @@ public class TestGroundSceneTests
                     float off = Mathf.Abs(Read(collider, x, z) - TestGround.Height(x, z));
                     if (inside) worstOn = Mathf.Max(worstOn, off);
                     else worstBetween = Mathf.Max(worstBetween, off);
-                    worstBetween = Mathf.Max(worstBetween, Mathf.Abs(Read(collider, x + 0.9f, z + 1.3f) - TestGround.Height(x + 0.9f, z + 1.3f)));
+                    worstBetween = Mathf.Max(worstBetween, Mathf.Abs(Read(collider, x + 0.9f, z + 1.3f) - TestGround.Height(x + 0.9f, z + 1.3f)) - Steep * Steepness(x + 0.9f, z + 1.3f));
                     read++;
                 }
             Assert.Greater(read, 1800);
@@ -41,6 +41,10 @@ public class TestGroundSceneTests
             EditorSceneManager.OpenScene(SailingTestBuilder.ScenePath, OpenSceneMode.Single);
         }
     }
+
+    const float Steep = 0.3f;
+
+    static float Steepness(float x, float z) => Mathf.Max(Mathf.Abs(TestGround.Height(x + 1f, z) - TestGround.Height(x - 1f, z)), Mathf.Abs(TestGround.Height(x, z + 1f) - TestGround.Height(x, z - 1f))) * 0.5f;
 
     static float Read(MeshCollider ground, float x, float z)
     {

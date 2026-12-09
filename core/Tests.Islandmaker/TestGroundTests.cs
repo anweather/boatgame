@@ -1,4 +1,4 @@
-// The test ground (C143): its flat stretch rolls gently, its hillside rises from it past a break of slope and is cut by gullies the rain carved (branching, deepening downhill, unevenly apart), its river bends along the hill's foot under the water, its width wandering, cut steep outside its bend with a shingle bar inside, with a usable flat strip between the bend and the hill, and past its edges the ground goes on unbroken, not drawn out.
+// The test ground (C143): its flat stretch rolls gently, its hillside rises from it past a break of slope and is cut by gullies the rain carved (branching, deepening downhill, unevenly apart), its crags stand as rock faces several metres high seen from the flat and their bare tops from above, its crest dips at a col between two summits, its river bends along the hill's foot under the water, its width wandering, cut steep outside its bend with a shingle bar inside, with a usable flat strip between the bend and the hill, and past its edges the ground goes on unbroken, not drawn out.
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
@@ -51,13 +51,13 @@ public class TestGroundTests
                 if (TestGround.FromRiver(x, z) > TestGround.RiverReach)
                 {
                     float slope = TestGround.Slope(x, z);
-                    steepest = Mathf.Max(steepest, slope);
+                    if (OffTheCrags(x, z)) steepest = Mathf.Max(steepest, slope);
                     points++;
                     if (slope < TestGround.Walkable) walkable++;
                 }
-        TestContext.Out?.WriteLine($"the hill's steepest {steepest:0.000}, {walkable} of {points} points walkable");
+        TestContext.Out?.WriteLine($"the hill's steepest off the crags {steepest:0.000}, {walkable} of {points} points walkable");
         Assert.Greater(steepest, 0.3f, "steep enough to need terraces");
-        Assert.Less(steepest, 1.4f, "a gully's wall, never a cliff");
+        Assert.Less(steepest, 1.4f, "off the crags a gully's wall, never a cliff");
         Assert.Greater(walkable, points * 0.97f, "the hillside walked, not climbed, but for the gullies' walls");
 
         var rise = new float[24];
@@ -74,6 +74,97 @@ public class TestGroundTests
         float toe = Mathf.Max(rise[2], rise[3], rise[4]), bench = Mathf.Min(rise[8], rise[9], rise[10], rise[11]);
         Assert.Greater(toe, bench * 1.3f, "a break of slope: the foot's rise, then a gentler bench");
         Assert.Greater(rise[23], bench, "then the hillside proper");
+    }
+
+    static bool OffTheCrags(float x, float z)
+    {
+        for (float dx = -2f; dx <= 2f; dx += 1f)
+            for (float dz = -2f; dz <= 2f; dz += 1f)
+                if (TestGround.Rock01(x + dx, z + dz) > 0.05f) return false;
+        return true;
+    }
+
+    [Test]
+    public void TheCragsAreRockFacesSeveralMetresHighSeenFromTheFlatAndTheirTopsFromAbove()
+    {
+        foreach (var (at, _, high, facing) in TestGround.Crags)
+        {
+            float a = facing * Mathf.Deg2Rad;
+            var down = new Vector2(Mathf.Sin(a), Mathf.Cos(a));
+            float tallest = 0f, steepest = 0f;
+            var faceAt = at;
+            for (float t = -10f; t <= 10f; t += 0.5f)
+            {
+                var p = at - down * t;
+                float rise = TestGround.Height(p.x - down.x * 3f, p.y - down.y * 3f) - TestGround.Height(p.x + down.x * 3f, p.y + down.y * 3f);
+                if (rise > tallest) { tallest = rise; faceAt = p; }
+                steepest = Mathf.Max(steepest, TestGround.Slope(p.x, p.y));
+            }
+            int rock = 0;
+            for (float t = -3f; t <= 3f; t += 0.5f)
+                if (TestGround.Surface(faceAt.x - down.x * t, faceAt.y - down.y * t) == TestSurface.Rock) rock++;
+            var foot = faceAt + down * 3f;
+            var top = faceAt - down * 3f;
+            var flat = new Vector2(at.x, 120f);
+            bool seen = InSight(flat, 1.7f, top, 0.3f);
+            var behind = faceAt - down * 30f;
+            int rimSeen = 0;
+            for (float t = 1f; t <= 8f; t += 0.5f)
+                for (float s = -6f; s <= 6f; s += 1f)
+                {
+                    var p = faceAt - down * t + new Vector2(down.y, -down.x) * s;
+                    if (TestGround.Rock01(p.x, p.y) > 0.5f && InSight(behind, 1.7f, p, 0.1f)) rimSeen++;
+                }
+            TestContext.Out?.WriteLine($"the crag at {at}: {tallest:0.0} m of rise over 6 m across its face, its steepest {steepest:0.0}, rock at {rock} of 13 points across it, its top in sight from the flat {seen}, {rimSeen} points of the bare rock on its top in sight from 30 m behind it");
+            Assert.Greater(tallest, Mathf.Max(4f, high * 0.6f), $"the crag at {at} stands several metres high");
+            Assert.Greater(steepest, 1.5f, $"the crag at {at} is a face, not a slope");
+            Assert.GreaterOrEqual(rock, 3, $"the crag at {at} is bare rock");
+            Assert.IsTrue(seen, $"the crag at {at} seen from eye height on the flat");
+            Assert.Greater(rimSeen, 10, $"the crag at {at}'s top seen from above it as bare rock");
+            Assert.Less(TestGround.Height(foot.x, foot.y), TestGround.Height(top.x, top.y), $"the crag at {at} faces down the hill");
+        }
+    }
+
+    static bool InSight(Vector2 from, float eye, Vector2 to, float over)
+    {
+        float y0 = TestGround.Height(from.x, from.y) + eye, y1 = TestGround.Height(to.x, to.y) + over;
+        float d = Vector2.Distance(from, to);
+        for (float t = 1f; t < d - 0.5f; t += 0.5f)
+        {
+            var p = Vector2.Lerp(from, to, t / d);
+            if (TestGround.Height(p.x, p.y) > Mathf.Lerp(y0, y1, t / d)) return false;
+        }
+        return true;
+    }
+
+    [Test]
+    public void TheCrestDipsAtAColBetweenTwoSummits()
+    {
+        float Crest(float x, out float at)
+        {
+            float best = float.MinValue;
+            at = 0f;
+            for (float z = 280f; z <= TestGround.Size; z += 1f)
+            {
+                float y = TestGround.Land(x, z);
+                if (y > best) { best = y; at = z; }
+            }
+            return best;
+        }
+        float west = float.MinValue, east = float.MinValue, col = float.MaxValue, colX = 0f, colZ = 0f;
+        for (float x = 30f; x <= 130f; x += 2f) west = Mathf.Max(west, Crest(x, out _));
+        for (float x = 250f; x <= 360f; x += 2f) east = Mathf.Max(east, Crest(x, out _));
+        for (float x = 150f; x <= 230f; x += 2f)
+        {
+            float y = Crest(x, out float z);
+            if (y < col) { col = y; colX = x; colZ = z; }
+        }
+        float south = TestGround.Land(colX, colZ - 40f), north = TestGround.Land(colX, colZ + 60f);
+        TestContext.Out?.WriteLine($"summits {west:0.0} and {east:0.0} m, the col {col:0.0} m at {colX}, {colZ}; 40 m south of it {south:0.0} m, 60 m north {north:0.0} m");
+        Assert.Greater(west, col + 8f, "the west summit stands over the col");
+        Assert.Greater(east, col + 8f, "the east summit stands over the col");
+        Assert.Greater(col, south + 5f, "the col is over the hill below it");
+        Assert.Greater(col, north, "and the ground falls past it: a dip between two summits, not a hilltop");
     }
 
     [Test]

@@ -2,11 +2,12 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The test ground's trees drawn (C143's overnight biomes): two meshes from the scatter's trees, the bark (trunks flared at the foot and tapering, a broadleaf's limbs into its crown, a snag's broken top and stubs, logs and fallen branches lying along the ground) and the leaves (a spruce's or larch's many thin drooping whorls narrowing to its tip, each whorl's rim ragged; a broadleaf's, pine's or shrub's crown a cloud of lumps with smooth normals bent outward from the crown's middle), coloured by species from a palette picture whose first row is bark and second leaves; trees past the square drawn with fewer whorls and lumps.
+// The test ground's trees drawn (C143's overnight biomes): four meshes from the scatter's trees, the hedges (apart, so they are cut less than a crown), the needles (a spruce's or larch's whorls, apart so they are drawn solid), the bark (trunks flared at the foot and tapering, a broadleaf's limbs into its crown, a snag's broken top and stubs, logs and fallen branches lying along the ground) and the leaves (a spruce's or larch's many thin drooping whorls narrowing to its tip, each whorl's rim ragged; a broadleaf's, pine's or shrub's crown a cloud of lumps with smooth normals bent outward from the crown's middle; a mat (krummholz, juniper) low flattened lumps in a wedge rising to its lee end, all turned one way as the wind cut them; a hedge's shrub a few squashed lumps scattered through its height, speckled dark where the light gets in), coloured by species from a palette picture whose first row is bark and second leaves; trees past the square drawn with fewer whorls and lumps.
 public static class TestGroundTrees
 {
     public const int Columns = 20;
     const int Snag = 16, Log = 17, Twig = 18;
+    const float Hedge = 0.9f;
 
     static readonly Color[] Bark =
     {
@@ -48,10 +49,12 @@ public static class TestGroundTrees
         public readonly List<int> tri = new();
     }
 
-    public static (Mesh bark, Mesh leaves) Make(List<TestTree> trees, System.Func<float, float, float> height, float size)
+    public static (Mesh bark, Mesh leaves, Mesh needles, Mesh hedges) Make(List<TestTree> trees, System.Func<float, float, float> height, float size)
     {
         var bark = new Built();
         var leaves = new Built();
+        var needles = new Built();
+        var hedges = new Built();
         var coarse = Lump(false);
         var round = Lump(true);
         int salt = 0;
@@ -73,6 +76,12 @@ public static class TestGroundTrees
                 case TestTreeKind.Shrub:
                     Cloud(leaves, near ? round : coarse, t.foot + Vector3.up * t.height * 0.45f, t.crown, t.height * 0.45f, near ? 8 : 3, salt, leafUv, 0.3f);
                     continue;
+                case TestTreeKind.Mat:
+                    Matted(leaves, near ? round : coarse, t, near ? 9 : 3, salt, leafUv);
+                    continue;
+                case TestTreeKind.Hedge:
+                    Hedged(hedges, near ? round : coarse, t, near ? 8 : 3, salt, leafUv);
+                    continue;
             }
             var turn = Quaternion.Euler(t.lean * 57f, t.turn, 0f);
             var up = turn * Vector3.up;
@@ -82,10 +91,10 @@ public static class TestGroundTrees
             if (t.height > 6f)
                 Cone(bark, t.foot + Vector3.down * 0.3f, t.foot + up * Mathf.Min(0.9f, t.girth * 4f), t.girth * 1.45f, t.girth * 1.02f, sides, barkUv);
             Cone(bark, t.foot + Vector3.down * 0.3f, t.foot + up * (t.height * trunkTop), t.girth, t.girth * 0.25f, sides, barkUv);
-            if (whorled) Whorls(leaves, t, up, salt, near, leafUv);
+            if (whorled) Whorls(needles, t, up, salt, near, leafUv);
             else Crowned(bark, leaves, near ? round : coarse, t, up, salt, near, barkUv, leafUv);
         }
-        return (Made("Test ground bark", bark), Made("Test ground leaves", leaves));
+        return (Made("Test ground bark", bark), Made("Test ground leaves", leaves), Made("Test ground needles", needles), Made("Test ground hedges", hedges));
     }
 
     static Vector2 Uv(int column, int row) => new((column + 0.5f) / Columns, row == 0 ? 0.5f / Rows : 0.75f);
@@ -191,6 +200,64 @@ public static class TestGroundTrees
                 into.n.Add((p.normalized * 0.45f + fromMiddle.normalized + Vector3.up * 0.25f).normalized);
                 float outer = fromMiddle.magnitude;
                 into.uv.Add(Shaded(uv, 0.45f + 0.3f * fromMiddle.normalized.y + 0.35f * (outer - 0.7f) + 0.22f * H(salt * 13 + k, q, 847)));
+            }
+            foreach (int f in lump.faces) into.tri.Add(i0 + f);
+        }
+    }
+
+    static void Matted(Built into, Shape lump, TestTree t, int lumps, int salt, Vector2 uv)
+    {
+        float turn = t.turn * Mathf.Deg2Rad;
+        var lee = new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn));
+        var side = new Vector3(-lee.z, 0f, lee.x);
+        float length = t.crown * 2f, width = t.crown * 1.1f;
+        for (int k = 0; k < lumps; k++)
+        {
+            float along = (k + 0.5f) / lumps - 0.5f + 0.3f / lumps * H(salt, k, 871);
+            float across = 0.35f * H(salt, k, 872) * (1f - Mathf.Abs(along));
+            float rise = Mathf.Lerp(0.35f, 1f, along + 0.5f) * (0.8f + 0.2f * U(salt, k, 873));
+            float r = width * Mathf.Lerp(0.45f, 0.65f, U(salt, k, 874));
+            float top = t.height * rise;
+            var at = t.foot + lee * along * length + side * across * width + Vector3.up * (top * 0.45f - 0.05f);
+            var squash = new Vector3(1.25f, Mathf.Clamp(top * 0.6f / r, 0.22f, 0.7f), 0.9f);
+            var spin = Quaternion.LookRotation(lee) * Quaternion.Euler(0f, 90f + 25f * H(salt, k, 875), 0f);
+            int i0 = into.v.Count;
+            for (int q = 0; q < lump.points.Length; q++)
+            {
+                var p = spin * Vector3.Scale(lump.points[q], squash) * r;
+                into.v.Add(at + p);
+                into.n.Add((p.normalized * 0.35f + Vector3.up * 0.9f + lee * 0.15f).normalized);
+                into.uv.Add(Shaded(uv, 0.3f + 0.5f * Mathf.Clamp01(p.y / Mathf.Max(0.01f, top * 0.5f) + 0.5f) + 0.35f * H(salt * 17 + k, q, 876)));
+            }
+            foreach (int f in lump.faces) into.tri.Add(i0 + f);
+        }
+    }
+
+    static void Hedged(Built into, Shape lump, TestTree t, int lumps, int salt, Vector2 uv)
+    {
+        var middle = t.foot + Vector3.up * t.height * 0.5f;
+        float turn = t.turn * Mathf.Deg2Rad;
+        var runs = new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn));
+        var aside = new Vector3(-runs.z, 0f, runs.x);
+        for (int k = 0; k < lumps; k++)
+        {
+            float along = Hedge * H(salt, k, 881), across = t.crown * 0.3f * H(salt, k, 882);
+            float r = t.crown * Mathf.Lerp(0.34f, 0.46f, U(salt, k, 884));
+            float low = r * 0.3f, high = Mathf.Max(low, t.height - r * 0.6f);
+            float up = (k + U(salt, k, 883)) / lumps;
+            var at = t.foot + runs * along + aside * across + Vector3.up * Mathf.Lerp(low, high, up);
+            var squash = new Vector3(Mathf.Lerp(1.2f, 1.5f, U(salt, k, 885)), Mathf.Lerp(0.7f, 0.9f, U(salt, k, 885)), 1f);
+            var spin = Quaternion.Euler(0f, -t.turn + H(salt, k, 886) * 25f, 0f);
+            int i0 = into.v.Count;
+            for (int q = 0; q < lump.points.Length; q++)
+            {
+                var p = spin * Vector3.Scale(lump.points[q], squash) * r;
+                var w = at + p;
+                var fromMiddle = new Vector3((w.x - middle.x) / Mathf.Max(0.01f, t.crown), (w.y - middle.y) / Mathf.Max(0.01f, t.height * 0.5f), (w.z - middle.z) / Mathf.Max(0.01f, t.crown));
+                into.v.Add(w);
+                into.n.Add((p.normalized * 0.2f + fromMiddle.normalized + Vector3.up * 0.3f).normalized);
+                float speck = H(salt * 19 + k, q, 887);
+                into.uv.Add(Shaded(uv, 0.4f + 0.3f * fromMiddle.normalized.y + 0.25f * (w.y - t.foot.y) / Mathf.Max(0.01f, t.height) + (speck > 0.55f ? -0.45f : 0.3f * speck)));
             }
             foreach (int f in lump.faces) into.tri.Add(i0 + f);
         }
