@@ -2,13 +2,14 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The test ground's trees drawn (C143's overnight biomes): four meshes from the scatter's trees, the hedges (apart, so they are cut less than a crown), the needles (a spruce's or larch's whorls, apart so they are drawn solid), the bark (trunks flared at the foot and tapering, a broadleaf's limbs into its crown, a snag's broken top and stubs, logs and fallen branches lying along the ground) and the leaves (a spruce's or larch's many thin drooping whorls narrowing to its tip, each whorl's rim ragged; a broadleaf's, pine's or shrub's crown a cloud of lumps with smooth normals bent outward from the crown's middle; a mat (krummholz, juniper) low flattened lumps in a wedge rising to its lee end, all turned one way as the wind cut them; a hedge's shrub a dark body under many small lumps on its skin, all lit as the one mass, its top flattened, speckled dark where the light gets in; a crown's lumps small and many, round one large dark one; near the square a broadleaf's, pine's or shrub's crown and a hedge's lumps drawn smaller and darker under hundreds of leaf sprays on the crown's skin, each a ragged star of lobes facing out at its own tilt, lit as the crown's one mass, so the outline and face are leaves with sky through them, not polyhedra; a near spruce's or larch's whorls narrower and cut leafy like the crowns, with twelve narrow drooping sprays reaching past each whorl's rim, so it reads as branches, not stacked plates), coloured by species from a palette picture whose first row is bark and second leaves (gorse dark green going gold where it flowers); trees past the square drawn with fewer whorls and lumps.
+// The test ground's trees drawn (C143's overnight biomes): four meshes from the scatter's trees, the hedges (apart, so they are cut less than a crown), the needles (a spruce's or larch's whorls, apart so they are drawn solid), the bark (trunks flared at the foot and tapering, a broadleaf's limbs into its crown, a snag's broken top and stubs, logs and fallen branches lying along the ground) and the leaves (a spruce's or larch's many thin drooping whorls narrowing to its tip, each whorl's rim ragged; a broadleaf's, pine's or shrub's crown a cloud of lumps with smooth normals bent outward from the crown's middle; a mat (krummholz, juniper) low flattened lumps in a wedge rising to its lee end, all turned one way as the wind cut them; a hedge's shrub a dark body under many small lumps on its skin, all lit as the one mass, its top flattened, speckled dark where the light gets in; a crown's lumps small and many, round one large dark one; near the square a broadleaf's, pine's or shrub's crown and a hedge's lumps drawn smaller and darker under hundreds of leaf sprays on the crown's skin, each a ragged star of lobes facing out at its own tilt, lit as the crown's one mass, so the outline and face are leaves with sky through them, not polyhedra (out to SprayPast past it, fewer and larger sprays over the coarse lumps, so the square's edge does not show); a near spruce's or larch's whorls narrower and cut leafy like the crowns, with twelve narrow drooping sprays reaching past each whorl's rim, so it reads as branches, not stacked plates), coloured by species from a palette picture whose first row is bark and second leaves (gorse dark green going gold where it flowers); trees past the square drawn with fewer whorls and lumps.
 public static class TestGroundTrees
 {
     public const int Columns = 20;
     const int Snag = 16, Log = 17, Twig = 18;
     const float Hedge = 0.9f;
     const int Fringes = 12;
+    const float SprayPast = 160f;
 
     static readonly Color[] Bark =
     {
@@ -63,6 +64,7 @@ public static class TestGroundTrees
         {
             salt++;
             bool near = t.foot.x > -10f && t.foot.x < size + 10f && t.foot.z > -10f && t.foot.z < size + 10f;
+            bool fringe = !near && t.foot.x > -SprayPast && t.foot.x < size + SprayPast && t.foot.z > -SprayPast && t.foot.z < size + SprayPast;
             int column = (int)t.species * 2 + (t.tone < 0.5f ? 0 : 1);
             var barkUv = Uv(t.kind == TestTreeKind.Snag ? Snag : t.kind == TestTreeKind.Log ? (t.girth < 0.08f ? Twig : Log) : column, 0);
             var leafUv = Uv(column, 1);
@@ -94,7 +96,7 @@ public static class TestGroundTrees
                 Cone(bark, t.foot + Vector3.down * 0.3f, t.foot + up * Mathf.Min(0.9f, t.girth * 4f), t.girth * 1.45f, t.girth * 1.02f, sides, barkUv);
             Cone(bark, t.foot + Vector3.down * 0.3f, t.foot + up * (t.height * trunkTop), t.girth, t.girth * 0.25f, sides, barkUv);
             if (whorled) Whorls(near ? leaves : needles, leaves, t, up, salt, near, leafUv);
-            else Crowned(bark, leaves, near ? round : coarse, t, up, salt, near, barkUv, leafUv);
+            else Crowned(bark, leaves, near ? round : coarse, t, up, salt, near, fringe, barkUv, leafUv);
         }
         return (Made("Test ground bark", bark), Made("Test ground leaves", leaves), Made("Test ground needles", needles), Made("Test ground hedges", hedges));
     }
@@ -170,7 +172,7 @@ public static class TestGroundTrees
         }
     }
 
-    static void Crowned(Built bark, Built leaves, Shape lump, TestTree t, Vector3 up, int salt, bool near, Vector2 barkUv, Vector2 leafUv)
+    static void Crowned(Built bark, Built leaves, Shape lump, TestTree t, Vector3 up, int salt, bool near, bool fringe, Vector2 barkUv, Vector2 leafUv)
     {
         bool pine = t.species == TestSpecies.Pine;
         float bottom = t.height * t.clear, tall = t.height - bottom;
@@ -187,7 +189,7 @@ public static class TestGroundTrees
                 Cone(bark, start, end, t.girth * 0.42f, t.girth * 0.1f, 4, barkUv);
             }
         Cloud(leaves, lump, middle, t.crown * (near ? 0.74f : 1f), half * (near ? 0.74f : 1f), lumps, salt, leafUv, pine ? 0.1f : 0.25f, near ? 0.15f : 0f);
-        if (near) Sprays(leaves, middle, Quaternion.identity, new Vector3(t.crown, half, t.crown), (int)(700f * Mathf.Clamp(t.crown / 3f, 0.6f, 1.8f)), salt, leafUv, pine ? 0.1f : 0.25f, Mathf.Max(t.crown, half) * (pine ? 0.45f : 0.7f));
+        if (near || fringe) Sprays(leaves, middle, Quaternion.identity, new Vector3(t.crown, half, t.crown), (int)((near ? 700f : 160f) * Mathf.Clamp(t.crown / 3f, 0.6f, 1.8f)), salt, leafUv, pine ? 0.1f : 0.25f, Mathf.Max(t.crown, half) * (pine ? 0.45f : 0.7f) * (near ? 1f : 1.8f));
     }
 
     static void Sprays(Built into, Vector3 middle, Quaternion frame, Vector3 reachOf, int count, int salt, Vector2 uv, float sag, float spread)
