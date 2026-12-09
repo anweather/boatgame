@@ -2,12 +2,12 @@ using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The test ground drawn (C143): the test ground in use (TestGrounds.Current, the river valley by default): its heights as one mesh, a metre apart on the ground and wider apart past its edges out to the haze, with a collider of the same mesh; coloured by a picture of half-metre points over the square, each the core's look there blended (river bed, mud and shingle at the water, earth on the steep and the worn lines, grass lush in the hollows and by the water and dry on the crowns), so no edge runs in steps, past the square each edge's last 60 m folded back and forth, so the ground beyond keeps its edge's look; the depth under the water a picture of its own for the water's shader (_TestGroundDepth, a metre a point, 3 m at its darkest), in its green and blue where a rippled ground (ITestGround.Rippled) has sand and wet sand, for the ground's ripples and sheen; water that lies at its own level (a stream falling, a tarn, a pond: ITestGround.WaterAt) drawn as a mesh of its own over the wet metres in the water's material; the square as large as the ground says (ITestGround.Size); a steep face darker toward its foot and at the water's mark (TestGrounds.FaceShade), a ground's cover read twice a few metres apart where it says its edges are ragged (ITestGround.Ragged: the fjord's and the mountain's snow and heather in soft torn edges, not strokes), and its bright cover (snow, foam) blurred over that reach at its edge, the bare face grained as granite where the ground says so (ITestGround.Granite, _TestGroundGranite); bare ground strewn with fallen leaves where it says so (ITestGround.Littered, _TestGroundLitter); a steep face's normals steadied over the 5 m round each point (the 1 m grid's columns down a cliff each faced their own way and striped it); made when enabled, in the Editor too, and never saved into the scene.
+// The test ground drawn (C143): the test ground in use (TestGrounds.Current, the river valley by default): its heights as one mesh, a metre apart on the ground and wider apart past its edges out to the haze, with a collider of the same mesh; coloured by a picture of half-metre points over the square, each the core's look there blended (river bed, mud and shingle at the water, earth on the steep and the worn lines, grass lush in the hollows and by the water and dry on the crowns), so no edge runs in steps, past the square the ground beyond the square coloured from its own look at its own place in a coarser picture (3 m a point, _TestGroundFar), met by the square's edge folded back over the first metres past it, or, where the ground mirrors its whole square beyond (the field), the square's picture mirrored with it; the depth under the water a picture of its own for the water's shader (_TestGroundDepth, a metre a point, 3 m at its darkest), in its green and blue where a rippled ground (ITestGround.Rippled) has sand and wet sand, for the ground's ripples and sheen; water that lies at its own level (a stream falling, a tarn, a pond: ITestGround.WaterAt) drawn as a mesh of its own over the wet metres in the water's material; the square as large as the ground says (ITestGround.Size); a steep face darker toward its foot and at the water's mark (TestGrounds.FaceShade), a ground's cover read twice a few metres apart where it says its edges are ragged (ITestGround.Ragged: the fjord's and the mountain's snow and heather in soft torn edges, not strokes), and its bright cover (snow, foam) blurred over that reach at its edge, the bare face grained as granite where the ground says so (ITestGround.Granite, _TestGroundGranite); bare ground strewn with fallen leaves where it says so (ITestGround.Littered, _TestGroundLitter); a steep face's normals steadied over the 5 m round each point (the 1 m grid's columns down a cliff each faced their own way and striped it); made when enabled, in the Editor too, and never saved into the scene.
 [ExecuteAlways]
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider))]
 public class TestGroundDrawn : MonoBehaviour
 {
-    public const float Step = 1f, Beyond = 1600f, Grow = 1.05f, LookStep = 0.5f, SteadyFrom = 0.8f, SteadyFull = 0.55f, SoftFrom = 0.5f;
+    public const float Step = 1f, Beyond = 1600f, Grow = 1.03f, LookStep = 0.5f, FarStep = 3f, SteadyFrom = 0.8f, SteadyFull = 0.55f, SoftFrom = 0.5f;
     public const int SteadyReach = 2;
     const float HollowReach = 6f;
 
@@ -22,7 +22,7 @@ public class TestGroundDrawn : MonoBehaviour
     public Material water;
 
     Mesh mesh, waters;
-    Texture2D look, depth;
+    Texture2D look, depth, far;
     GameObject watersShown;
 
     public Mesh Drawn => mesh;
@@ -34,11 +34,13 @@ public class TestGroundDrawn : MonoBehaviour
         if (mesh != null) DestroyImmediate(mesh);
         if (look != null) DestroyImmediate(look);
         if (depth != null) DestroyImmediate(depth);
+        if (far != null) DestroyImmediate(far);
         if (waters != null) DestroyImmediate(waters);
         if (watersShown != null) DestroyImmediate(watersShown);
         mesh = null;
         look = null;
         depth = null;
+        far = null;
     }
 
     public void Draw()
@@ -152,8 +154,41 @@ public class TestGroundDrawn : MonoBehaviour
         Shader.SetGlobalVector("_TestGroundDepthArea", new Vector4(-0.5f, -0.5f, side, side));
         var block = new MaterialPropertyBlock();
         block.SetTexture("_BaseMap", look);
+        block.SetVector("_TestGroundFold", new Vector4(size, ground.FoldBand, m, LookStep));
+        far = ground.FoldBand < size ? Far(ground, palette, size) : null;
+        block.SetTexture("_TestGroundFar", far != null ? far : Texture2D.grayTexture);
+        block.SetVector("_TestGroundFarArea", new Vector4(-Beyond, -Beyond, size + 2f * Beyond, size + 2f * Beyond));
         GetComponent<MeshRenderer>().SetPropertyBlock(block);
         Waters(surface, fine, side, m, every);
+    }
+
+    static Texture2D Far(ITestGround ground, TestPalette palette, float size)
+    {
+        float from = -Beyond, span = size + 2f * Beyond;
+        int n = Mathf.RoundToInt(span / FarStep) + 1;
+        var heights = new float[n * n];
+        Parallel.For(0, n, j =>
+        {
+            for (int i = 0; i < n; i++) heights[j * n + i] = ground.Height(from + i * FarStep, from + j * FarStep);
+        });
+        var colours = new Color32[n * n];
+        int reach = Mathf.Max(1, Mathf.RoundToInt(HollowReach / FarStep));
+        Parallel.For(0, n, j =>
+        {
+            for (int i = 0; i < n; i++)
+            {
+                float h = heights[j * n + i];
+                float dx = (At(heights, n, i + 1, j) - At(heights, n, i - 1, j)) / (2f * FarStep);
+                float dz = (At(heights, n, i, j + 1) - At(heights, n, i, j - 1)) / (2f * FarStep);
+                float around = (At(heights, n, i + reach, j) + At(heights, n, i - reach, j) + At(heights, n, i, j + reach) + At(heights, n, i, j - reach)) * 0.25f;
+                var c = Seen(ground, palette, from + i * FarStep, from + j * FarStep, h, Mathf.Sqrt(dx * dx + dz * dz), around - h);
+                colours[j * n + i] = float.IsNaN(c.r + c.g + c.b + c.a) ? new Color32(80, 80, 60, 128) : (Color32)c;
+            }
+        });
+        var texture = new Texture2D(n, n, TextureFormat.RGBA32, true) { name = "Test ground far look", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 8, hideFlags = HideFlags.DontSave };
+        texture.SetPixels32(colours);
+        texture.Apply(true);
+        return texture;
     }
 
     void Waters(float[] surface, float[] fine, int side, int m, int every)

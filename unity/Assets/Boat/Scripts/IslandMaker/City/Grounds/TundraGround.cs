@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// The tundra ground (C143's biome test grounds, the user 2026-12-08 "Grounds overnight"): a low arctic plain 400 m square, no seed, its scale in the near ground. Ice wedges crack it into polygons 10 to 30 m across, younger cracks meeting older ones at a T, low-centred and wet with rims where the ground is wet, high-centred with deep troughs where it drains; thaw ponds of differing sizes, long across the wind, their shores scalloped bay by bay, eat into the troughs; a drained thaw basin holds a pingo, a steep cone with a cracked and breached crater on its summit, and an old pingo has collapsed to a ring round a pond; a beaded stream drains the great pond along its troughs into a braided meltwater stream whose channels split and join round gravel bars standing over the water, cut a metre or two below the plain with a gravel terrace on its north-west side where the quarter stands; late snow lies in the lee of every rise and in the deepest troughs. Every number is chosen by hand and every unevenness is a fixed hash of the place, never a seed. Metres, x east and z north from its south-west corner; past its edges the ground goes on.
+// The tundra ground (C143's biome test grounds, the user 2026-12-08 "Grounds overnight"): a low arctic plain 400 m square, no seed, its scale in the near ground. Ice wedges crack it into polygons 10 to 30 m across, younger cracks meeting older ones at a T, low-centred and wet with rims where the ground is wet, high-centred with deep troughs where it drains; thaw ponds of differing sizes, long across the wind, their shores scalloped bay by bay, eat into the troughs; a drained thaw basin holds a pingo, a steep cone in patches of heath and lichen with a cracked and breached crater on its summit, and an old pingo has collapsed to a ring round a pond; a beaded stream drains the great pond along its troughs into a braided meltwater stream whose channels split and join round gravel bars standing over the water, cut a metre or two below the plain with a gravel terrace on its north-west side where the quarter stands; late snow lies in the lee of every rise and in the deepest troughs. Every number is chosen by hand and every unevenness is a fixed hash of the place, never a seed. Metres, x east and z north from its south-west corner; past its edges the ground goes on.
 public enum TundraCover { Moss, Lichen, Sedge, Shingle, Sand, Earth, Mud, Snow, Water }
 
 public enum TundraZone { Tundra, Floor, Bank, Terrace }
@@ -722,7 +722,8 @@ public static class TundraGround
             wet -= 0.3f * rim + 0.25f * (1f - p.lowness) * p.centre;
             sedge = Ease(Mathf.Clamp01((wet - 0.62f) / 0.18f));
             lichen = Ease(Mathf.Clamp01((0.12f - wet) / 0.15f));
-            earth = Mathf.Max(p.boil * 0.95f, p.pingo > 0.2f && (slope > 0.95f || hollow > 0.35f) ? 0.7f : 0f);
+            lichen *= 1f - p.pingo * Mathf.Clamp01(0.15f + 1.1f * TestGround.Patch(x, z, 7f, 962));
+            earth = Mathf.Max(p.boil * 0.95f, p.pingo > 0.2f ? (slope > 0.95f ? 0.7f : hollow > 0.35f ? 0.7f * TestGround.Patch(x, z, 5f, 963) : 0f) : 0f);
             float bankFace = p.shore * Ease(Mathf.Clamp01((slope - 0.3f) / 0.3f));
             mud = Mathf.Max(bankFace * 0.8f, p.pingo > 0.7f && hollow > 0.6f ? 0.6f : 0f);
             if (p.terrace > 0f)
