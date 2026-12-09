@@ -87,8 +87,8 @@ public class TestGroundScattered : MonoBehaviour
 
     static Mesh StoneMesh(List<TestStone> list)
     {
-        var shapes = new Vector3[TestGroundScatter.Shapes][];
-        for (int s = 0; s < shapes.Length; s++) shapes[s] = Lump(s);
+        var shapes = new Vector3[TestGroundScatter.Shapes + TestGroundScatter.Slabs][];
+        for (int s = 0; s < shapes.Length; s++) shapes[s] = s < TestGroundScatter.Shapes ? Lump(s) : Slab(s);
         var v = new List<Vector3>();
         var n = new List<Vector3>();
         var uv = new List<Vector2>();
@@ -97,7 +97,7 @@ public class TestGroundScattered : MonoBehaviour
         {
             var shape = shapes[st.shape];
             var turn = Quaternion.Euler(0f, st.turn, 0f);
-            var scale = new Vector3(st.size, st.size * st.flat, st.size * (0.7f + 0.3f * st.tone));
+            var scale = new Vector3(st.size, st.size * st.flat, st.deep > 0f ? st.deep : st.size * (0.7f + 0.3f * st.tone));
             var foot = st.at + Vector3.down * st.size * st.flat * 0.35f;
             var tone = new Vector2((Mathf.Floor(st.tone * Tones) + 0.5f) / Tones, 0.5f);
             for (int k = 0; k < shape.Length; k += 3)
@@ -131,6 +131,20 @@ public class TestGroundScattered : MonoBehaviour
             3, 9, 4, 3, 4, 2, 3, 2, 6, 3, 6, 8, 3, 8, 9, 4, 9, 5, 2, 4, 11, 6, 2, 10, 8, 6, 7, 9, 8, 1,
         };
         for (int i = 0; i < p.Length; i++) p[i] = p[i].normalized * (0.5f + 0.17f * TestGround.Hash(i, shape, 501));
+        var tris = new Vector3[f.Length];
+        for (int i = 0; i < f.Length; i++) tris[i] = p[f[i]];
+        return tris;
+    }
+
+    static Vector3[] Slab(int shape)
+    {
+        var p = new Vector3[8];
+        for (int i = 0; i < 8; i++)
+        {
+            var c = new Vector3((i & 1) == 0 ? -0.5f : 0.5f, (i & 2) == 0 ? -0.5f : 0.5f, (i & 4) == 0 ? -0.5f : 0.5f);
+            p[i] = new Vector3(c.x * (0.86f + 0.14f * TestGround.Hash(i, shape, 531)), c.y * (0.8f + 0.2f * TestGround.Hash(i, shape, 533)), c.z * (0.85f + 0.15f * TestGround.Hash(i, shape, 535)));
+        }
+        int[] f = { 0, 2, 1, 1, 2, 3, 4, 5, 6, 5, 7, 6, 0, 1, 4, 1, 5, 4, 2, 6, 3, 3, 6, 7, 0, 4, 2, 2, 4, 6, 1, 3, 5, 3, 7, 5 };
         var tris = new Vector3[f.Length];
         for (int i = 0; i < f.Length; i++) tris[i] = p[f[i]];
         return tris;

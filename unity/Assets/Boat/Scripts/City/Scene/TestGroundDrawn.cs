@@ -97,7 +97,7 @@ public class TestGroundDrawn : MonoBehaviour
         Shader.SetGlobalFloat("_TestGroundGranite", ground.Granite ? 1f : 0f);
         Shader.SetGlobalFloat("_TestGroundLitter", ground.Littered ? 1f : 0f);
 
-        var lines = TestGround.Lines(Step, Beyond, Grow, size);
+        var lines = TestGround.Lines(ground.MeshStep, Beyond, Grow, size);
         int n = lines.Length;
         var vertices = new Vector3[n * n];
         var uv = new Vector2[n * n];

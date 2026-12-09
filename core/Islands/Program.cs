@@ -40,6 +40,7 @@ public static class Program
         if (what == "neck") return HinterlandTool.Neck(args);
         if (what == "valley") return ValleyTool.Run(args);
         if (what == "testground") return TestGroundTool.Run(args);
+        if (what == "earthwork") return EarthworkTool.Run(args);
         if (what == "ground-tundra") return TundraGroundTool.Run(args);
         if (what == "ground-mountain") return MountainGroundTool.Run(args);
         if (what == "ground-coastal") return CoastalGroundTool.Run(args);
