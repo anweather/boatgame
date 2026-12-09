@@ -42,6 +42,7 @@ public static class Program
         if (what == "testground") return TestGroundTool.Run(args);
         if (what == "ground-tundra") return TundraGroundTool.Run(args);
         if (what == "ground-mountain") return MountainGroundTool.Run(args);
+        if (what == "village-mountain") return MountainVillageTool.Run(args);
         if (what == "ground-coastal") return CoastalGroundTool.Run(args);
         if (what == "ground-fjord") return FjordGroundTool.Run(args);
         if (what == "citytable")

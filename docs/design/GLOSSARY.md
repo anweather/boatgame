@@ -471,6 +471,16 @@ and the sailing word follows once in brackets.
   terminal across it where the ice ended. A **riegel** is the rock step across a valley below a cirque, its knobs
   smoothed by the ice up-valley and plucked steep down-valley. The **treeline** is the height above which no tree
   stands; at it the trees grow as **krummholz**, low and pressed by the wind.
+**Pad** (a village plan's), and the mountain hamlet's **bank barn**, **hay terrace**, **leat**, **mule track**, **spoil heap** and **splitting floor**
+: A **pad** is a building's, a terrace's or a quarry floor's level ground in a village plan (C145): its footprint and its
+  wanted floor height, chosen from the ground under it; earthwork (C144) cuts the hill to it behind (the scar) and fills
+  under it in front, held by a retaining wall. The mountain hamlet (`City/Villages/MountainVillage`) on the mountain
+  ground's meadow bench: a **bank barn** is dug into the slope so its byre is entered from the downhill side and its hay
+  loft from the uphill one; a **hay terrace** a narrow strip of mown slope levelled behind a dry-stone wall, stacked one
+  over the next; a **leat** the channel that takes water off the stream at a weir and leads it along the slope to the
+  mill's wheel; a **mule track** a narrow path for laden animals that zig-zags up a slope in legs and hairpins; a **spoil
+  heap** the waste rock a quarry tips down the slope below it; a **splitting floor** the yard where slate is split into
+  roofing slates.
 **Fjord ground**, **trough**, **hanging valley**, **notch**, **couloir**, **scree cone**, **fan** and **delta plain** (a biome test ground's)
 : The fjord's test ground (C143's biome grounds, `FjordGround`): 800 m square, no seed. The **trough** is the U a glacier
   carved, drowned by the sea: walls rising 330 to 450 m from the water, steepest high up, rounding onto the shoulders.
