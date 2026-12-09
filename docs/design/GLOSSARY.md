@@ -449,11 +449,17 @@ and the sailing word follows once in brackets.
   down to the quay (C88, `CityStair`, `CityPlan.stairs`; the bone city's vertebra stair): the plan says where its top and
   foot are; play does not lay it yet.
 
-**Test ground** (a city's)
+**Test ground** (a city's), its **crags**, **col** and **summits**
 : Ground shaped by hand, not from a seed, where a quarter is made right before a whole city (C143, the user,
   2026-12-08: "cities from the ground up"; `TestGround`): 400 m square, a gently rolling flat stretch, a hillside rising
-  from it cut by gullies the rain carved (branching, wandering, fanning out at its foot) and a river bend along the hill's foot, stones and tussocks lying where the ground puts them, uneven by a fixed hash and never a seed, in its own scene (`CityTestGround`) with its sky held at noon or at golden hour
-  (`TestGroundLight`: the sun low behind what the eye looks at, the shadows long toward it).
+  from it cut by gullies the rain carved (cut where the water gathers, deeper and wider the more ground drains to them, so
+  they differ in size and spacing, branch, and the small ones soak away before the hill's foot) and a river bend along the
+  hill's foot, stones and tussocks lying where the ground puts them, uneven by a fixed hash and never a seed, in its own scene (`CityTestGround`) with its sky held at noon or at golden hour
+  (`TestGroundLight`: the sun low behind what the eye looks at, the shadows long toward it). A **crag** (`TestGround.Crags`)
+  is a band of hard rock outcropping on the hillside as a face 5 to 11 m high, facing down the hill, its top bare rock
+  running back in slabs over a bench and its foot an apron of talus and fallen blocks; no gully starts on it. The crest
+  holds two **summits** with a **col** between them, the dip where the ridge joining them is lowest, the ground falling
+  from it both ways (to the hill and past the north edge).
 
 **Biome test ground**, and the mountain's: **cirque**, **tarn**, **arete**, **horn**, **talus**, **moraine**, **riegel**, **treeline**, **krummholz**
 : A test ground made for one biome, its quarter's site chosen on it (C143, the user, 2026-12-08: "Grounds overnight";
@@ -2047,15 +2053,18 @@ and the sailing word follows once in brackets.
   between.
 
 **Tundra ground** (a biome test ground), and its **ice-wedge polygons**, **thaw ponds**, **pingo**, **beaded stream**,
-**braid plain** and **frost boils**
+**braid plain**, **bars** and **frost boils**
 : The tundra's test ground (C143's biome test grounds, `TundraGround`, `TundraGroundScatter`): a low arctic plain 400 m
-  square, no seed. **Ice-wedge polygons**: the plain cracked by frost into cells 5 to 25 m across, each bounded by a
-  trough over an ice wedge; **low-centred** where wet (rims either side of the trough, a wet or pooled middle),
+  square, no seed. **Ice-wedge polygons**: the plain cracked by frost into cells 10 to 30 m across, each bounded by a
+  trough over an ice wedge, a younger crack across some meeting the older at a T; **low-centred** where wet (rims either side of the trough, a wet or pooled middle),
   **high-centred** where the wedges have thawed (deep troughs, a dry domed middle). **Thaw ponds**: water in hollows
-  where ground ice melted, long across the wind, each at its own level. A **pingo**: a hill of ground pushed up by ice
-  in a drained thaw pond's basin, its summit cracked; an old one collapses to a ring round a pond. A **beaded stream**:
+  where ground ice melted, long across the wind, each at its own level, their shores **scalloped** (bay after round bay,
+  a point of land between each, where the shore thaws back a polygon at a time). A **pingo**: a steep cone of ground
+  pushed up by ice in a drained thaw pond's basin, its summit a **crater** where the ice core has thawed, cracked as the
+  ground stretched over the rising ice; an old one collapses to a ring round a pond. A **beaded stream**:
   a small stream running along the troughs, its pools (beads) where they meet. A **braid plain**: a meltwater stream's
-  gravel floor, its channels splitting and joining. **Frost boils**: bare round patches of earth the frost churns up,
+  gravel floor, its channels splitting and joining round **bars**: banks of gravel standing out of the water, each long
+  along the flow, blunt at its head upstream and tapering downstream. **Frost boils**: bare round patches of earth the frost churns up,
   stones pushed to their rims. Its covers: moss, **lichen** (pale, on dry ground and gravel), **sedge** (grassy, wet
   ground), shingle, sand, earth, mud, snow and water.
 

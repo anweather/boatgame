@@ -25,7 +25,7 @@ public sealed class TundraTestGround : ITestGround
 
     public static readonly TestPalette Colours = new(new Color(0.33f, 0.32f, 0.15f), new Color(0.42f, 0.36f, 0.2f), new Color(0.52f, 0.46f, 0.32f),
         new Color(0.27f, 0.22f, 0.16f), new Color(0.3f, 0.26f, 0.12f), new Color(0.42f, 0.41f, 0.38f), new Color(0.2f, 0.19f, 0.15f),
-        new Color(0.43f, 0.42f, 0.39f), new Color(0.88f, 0.9f, 0.93f), new Color(0.5f, 0.51f, 0.43f));
+        new Color(0.43f, 0.42f, 0.39f), new Color(0.88f, 0.9f, 0.93f), new Color(0.45f, 0.44f, 0.36f));
 
     string ITestGround.Key => Key;
     public float Size => TundraGround.Size;

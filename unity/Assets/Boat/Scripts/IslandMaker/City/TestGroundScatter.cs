@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What lies on the test ground (C143's overnight rounds): its stones and its tufts, each placed by a fixed hash of the place in a cell a little under a metre and kept by how likely the ground there makes it, never a seed. Stones gather where water and slope put them (the gullies' floors, steep ground, the foot of the cut bank, the shingle bar's pebbles) with a few field stones in the grass, sizes many small and few large; tussocks of grass in the lush grass and hollows, rushes by the water and in wet hollows, none on bare earth, worn lines or under the water.
+// What lies on the test ground (C143's overnight rounds): its stones and its tufts, each placed by a fixed hash of the place in a cell a little under a metre and kept by how likely the ground there makes it, never a seed. Stones gather where water and slope put them (the gullies' floors, steep ground, the foot of the cut bank, the shingle bar's pebbles, the blocks fallen from the crags onto their talus, biggest nearest the face) with a few field stones in the grass, sizes many small and few large; tussocks of grass in the lush grass and hollows, rushes by the water and in wet hollows, none on bare earth, worn lines or under the water.
 public enum TestTuftKind { Tussock, Rush, Fern }
 
 public readonly struct TestStone
@@ -68,20 +68,23 @@ public sealed class TestGroundScatter
 
     void Crags()
     {
-        for (int c = 0; c < TestGround.Outcrops.Length; c++)
+        for (int c = 0; c < TestGround.Crags.Length; c++)
         {
-            var (at, reach) = TestGround.Outcrops[c];
-            int count = Mathf.RoundToInt(reach * 2.2f);
+            var (at, half, high, facing) = TestGround.Crags[c];
+            float a = facing * Mathf.Deg2Rad;
+            var down = new Vector2(Mathf.Sin(a), Mathf.Cos(a));
+            var side = new Vector2(down.y, -down.x);
+            int count = Mathf.RoundToInt(half * high * 0.9f);
             for (int k = 0; k < count; k++)
             {
-                float a = (TestGround.Hash(c, k, 501) * 0.5f + 0.5f) * Mathf.PI * 2f;
+                float s = TestGround.Hash(c, k, 501) * half * 1.1f;
                 float u = TestGround.Hash(c, k, 502) * 0.5f + 0.5f;
-                float r = reach * 0.9f * Mathf.Sqrt(u);
-                float x = at.x + Mathf.Cos(a) * r, z = at.y + Mathf.Sin(a) * r;
-                float big = 1f - r / reach;
-                float size = Mathf.Lerp(0.5f, 3.4f, big * (0.5f + 0.5f * (TestGround.Hash(c, k, 503) * 0.5f + 0.5f)));
-                float sink = 0.3f * size;
-                stones.Add(new TestStone(new Vector3(x, TestGround.Height(x, z) - sink, z), size, 0.55f + 0.35f * (TestGround.Hash(c, k, 504) * 0.5f + 0.5f),
+                var p = at + side * s + down * (u * u * 2.2f * high - 2f);
+                float scree = TestGround.Scree01(p.x, p.y);
+                if (scree < 0.15f || TestGround.Rock01(p.x, p.y) > 0.6f) continue;
+                float big = (TestGround.Hash(c, k, 503) * 0.5f + 0.5f) * scree;
+                float size = Mathf.Lerp(0.3f, 0.55f * high, big * big * big);
+                stones.Add(new TestStone(new Vector3(p.x, TestGround.Height(p.x, p.y) - 0.25f * size, p.y), size, 0.5f + 0.35f * (TestGround.Hash(c, k, 504) * 0.5f + 0.5f),
                     TestGround.Hash(c, k, 505) * 180f, 0.3f + 0.4f * (TestGround.Hash(c, k, 506) * 0.5f + 0.5f), Mathf.Abs((int)(TestGround.Hash(c, k, 507) * 1000f)) % Shapes));
             }
         }
