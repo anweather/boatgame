@@ -107,7 +107,7 @@ public static class ForestGroundScatter
         if (h < ForestGround.WaterLevel + 0.3f || g.FromBrook(x, z) < ForestGround.BrookHalf + 1.2f || TestGrounds.Slope(g, x, z) > 0.75f) return;
         float wooded = g.Wooded(x, z);
         float edge = 1f - Mathf.Abs(wooded - 0.45f) * 2.2f;
-        if (U(i, j, 753) < 0.06f * wooded * (0.4f + TestGround.Patch(x, z, 24f, 754)))
+        if (U(i, j, 753) < 0.1f * wooded * (0.4f + TestGround.Patch(x, z, 24f, 754)))
         {
             float length = Mathf.Lerp(3f, 13f, U(i, j, 755));
             float turn = U(i, j, 756) * 360f;
@@ -159,7 +159,7 @@ public static class ForestGroundScatter
         float clump = Mathf.Clamp01(0.1f + 1.8f * TestGround.Noise(x / 6f, z / 6f, 732) + 0.7f * TestGround.Noise(x / 2f, z / 2f, 733));
         float bracken = TestGround.Patch(x, z, 13f, 737);
         float fern = (look.earth + look.mud) * (0.04f + 0.4f * bracken * bracken + 0.3f * look.mud) * clump;
-        float tussock = look.Grass * (0.03f + 0.3f * look.lush * look.lush) * clump;
+        float tussock = look.Grass * (0.03f + 0.3f * look.lush * look.lush) * clump + 0.14f * look.mud * clump;
         float rush = wet > 0.4f ? (0.08f + 0.35f * wet) * rushy : 0f;
         float u2 = U(i, j, 734);
         if (roll > 1f - rush)
