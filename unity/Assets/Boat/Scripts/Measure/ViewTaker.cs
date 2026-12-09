@@ -212,8 +212,11 @@ public class ViewTaker : MonoBehaviour
             if (v.waves) WriteWaves(Path.Combine(folder, name + "-waves.txt"));
             if (v.noSea && theSea.Here)
             {
-                yield return null;
-                yield return Shot(v, name + "-again");
+                if (v.again)
+                {
+                    yield return null;
+                    yield return Shot(v, name + "-again");
+                }
                 Seen(theSea.InScene.gameObject, false);
                 yield return null;
                 yield return Shot(v, name + "-nosea");
