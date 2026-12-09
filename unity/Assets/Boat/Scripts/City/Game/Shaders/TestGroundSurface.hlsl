@@ -30,6 +30,20 @@ float TGOctave(float2 p, float scale, float footprint, float salt)
     return (TGNoise(p / scale + salt) - 0.5) * TGSeen(scale, footprint);
 }
 
+half3 TGFace(float2 face, half3 albedo)
+{
+    float onFace = max(length(fwidth(face)), 1e-4);
+    float beds = (TGNoise(float2(face.x / 40.0, face.y / 1.4) + 5.1) - 0.5) * TGSeen(1.4, onFace);
+    float thin = (TGNoise(float2(face.x / 11.0, face.y / 0.45) + 9.3) - 0.5) * TGSeen(0.45, onFace);
+    float joint = abs(TGNoise(float2(face.x / 1.3, face.y / 9.0) + 2.4) - 0.5);
+    float jointDark = (1.0 - smoothstep(0.0, 0.02, joint)) * TGSeen(1.3, onFace);
+    float stain = saturate((TGNoise(float2(face.x / 3.5, face.y / 45.0) + 7.7) - 0.5) * 2.5);
+    float grit = (TGNoise(face / 0.25 + 1.9) - 0.5) * TGSeen(0.25, onFace);
+    half3 even = lerp(albedo, normalize(albedo + 1e-3) * 0.48, 0.6);
+    half3 rock = even * (1.0 + 1.1 * beds + 0.6 * thin + 0.45 * grit);
+    return rock * (1.0 - 0.5 * jointDark) * (1.0 - 0.45 * stain);
+}
+
 void TGGrain(float3 positionWS, inout float3 normalWS, inout half3 albedo, half grass)
 {
     float2 p = positionWS.xz;
@@ -57,18 +71,11 @@ void TGGrain(float3 positionWS, inout float3 normalWS, inout half3 albedo, half 
     float cliff = saturate((0.62 - normalWS.y) / 0.22) * (1.0 - grass);
     if (cliff > 0.0)
     {
-        float2 across = normalize(normalWS.xz + float2(1e-5, 0.0));
-        float2 face = float2(dot(positionWS.xz, float2(-across.y, across.x)), positionWS.y);
-        float onFace = max(length(fwidth(face)), 1e-4);
-        float beds = (TGNoise(float2(face.x / 40.0, face.y / 1.4) + 5.1) - 0.5) * TGSeen(1.4, onFace);
-        float thin = (TGNoise(float2(face.x / 11.0, face.y / 0.45) + 9.3) - 0.5) * TGSeen(0.45, onFace);
-        float joint = abs(TGNoise(float2(face.x / 0.9, face.y / 7.0) + 2.4) - 0.5);
-        float jointDark = (1.0 - smoothstep(0.0, 0.05, joint)) * TGSeen(0.9, onFace);
-        float stain = saturate((TGNoise(float2(face.x / 3.5, face.y / 45.0) + 7.7) - 0.55) * 3.0);
-        float grit = (TGNoise(face / 0.25 + 1.9) - 0.5) * TGSeen(0.25, onFace);
-        half3 even = lerp(albedo, normalize(albedo + 1e-3) * 0.6, 0.75);
-        half3 rock = even * (1.0 + 1.3 * beds + 0.7 * thin + 0.45 * grit);
-        rock *= (1.0 - 0.6 * jointDark) * (1.0 - 0.4 * stain);
+        float2 facing = abs(normalWS.xz) + 1e-4;
+        facing /= facing.x + facing.y;
+        half3 rockX = TGFace(float2(positionWS.z, positionWS.y), albedo);
+        half3 rockZ = TGFace(float2(positionWS.x, positionWS.y), albedo);
+        half3 rock = rockX * facing.x + rockZ * facing.y;
         albedo = lerp(albedo, rock, cliff * _Grain);
     }
 

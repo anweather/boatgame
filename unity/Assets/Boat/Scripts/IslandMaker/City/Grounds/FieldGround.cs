@@ -72,6 +72,17 @@ public sealed class FieldGround : ITestGround
         return h;
     }
 
+    public static readonly Vector2 PathFrom = new(224f, 221f), PathTo = new(257f, 252f);
+
+    public static float Worn(float x, float z)
+    {
+        var p = new Vector2(x, z);
+        var ab = PathTo - PathFrom;
+        float t = Mathf.Clamp01(Vector2.Dot(p - PathFrom, ab) / ab.sqrMagnitude);
+        var on = PathFrom + ab * t + new Vector2(-ab.y, ab.x).normalized * 2.2f * Mathf.Sin(t * Mathf.PI * 1.7f);
+        return Vector2.Distance(p, on) + 0.2f * TestGround.Noise(x / 1.5f, z / 1.5f, 1124);
+    }
+
     public bool OnTheGreen(float x, float z) => Vector2.Distance(new Vector2(x, z), Green) < GreenReach + 2f * TestGround.Noise(x / 6f, z / 6f, 1107);
 
     public Vector2Int Cell(float x, float z, out Vector2 seed, out float edge, out Use use, out float furrow)
@@ -133,7 +144,11 @@ public sealed class FieldGround : ITestGround
             return new TestLook(0f, gravel * 0.25f, gravel * 0.6f, gravel * 0.15f, 0.45f, 0.2f);
         }
         if (l < LaneHalf + 1.4f) return new TestLook(0f, 0.25f, 0f, 0.25f, 0.6f, 0.4f);
-        if (OnTheGreen(x, z)) return new TestLook(0f, 0f, 0f, 0f, Mathf.Clamp01(0.55f + 0.3f * patchy), 0.05f);
+        if (OnTheGreen(x, z))
+        {
+            float trodden = Mathf.Clamp01(1f - (Worn(x, z) - 0.35f) / 0.5f) * 0.55f;
+            return new TestLook(0f, trodden * 0.3f, 0f, trodden * 0.7f, Mathf.Clamp01(0.62f + 0.3f * patchy), 0.02f);
+        }
         if (hedged && edge < HedgeHalf) return new TestLook(0f, 0.45f, 0f, 0.35f, 0.7f, 0.3f);
         if (edge < MarginTo || (l < LaneHalf + 4.5f)) return new TestLook(0f, 0f, 0f, 0.05f, Mathf.Clamp01(0.6f + 0.3f * patchy), 0.75f);
         float into = Ease(Mathf.Clamp01((edge - MarginTo) / 3f));
