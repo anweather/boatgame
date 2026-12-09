@@ -1,7 +1,7 @@
 # The sea kept out of the ship (B301): node tools/measure/boats/ship-dry.mjs. Each stand inside her taken as drawn and again with
 # the sea hidden in the same held moment (nosea=1); the pixels that differ are the sea seen there. Places ship:<x>,<y>,<z>,<heel degrees>
 # (in her frame, held resting at that heel); each looks down at a floor, clear of her ports and windows, and (F31) of
-# the open sea past her rail heeled and through the cabin's door: the hatch 76 degrees down, the cabin 66. The seas by
+# the open sea past her rail heeled and through the cabin's door: the hatch 80 degrees down (B391: heeled at 76 the sea past her lee rail showed in a corner), the cabin 66. The seas by
 # the wind's level: 0.5 calm, 2 about a metre, 3 fresh.
 # name  hour  place  yaw  pitch  fov  weather  with  near
 dry-lower-calm-0           10    ship:0.8,-1.2,-6.5,0.001 bow       -40 70  wind=0.5,nosea=1  -  -
@@ -10,12 +10,12 @@ dry-lower-metre-0          10    ship:0.8,-1.2,-6.5,0.001 bow       -40 70  wind
 dry-lower-metre-15         10    ship:0.8,-1.2,-6.5,15    bow       -40 70  wind=2,nosea=1  -  -
 dry-lower-fresh-0          10    ship:0.8,-1.2,-6.5,0.001 bow       -40 70  wind=3,nosea=1  -  -
 dry-lower-fresh-15         10    ship:0.8,-1.2,-6.5,15    bow       -40 70  wind=3,nosea=1  -  -
-dry-hatch-calm-0           10    ship:0,1.0,-0.4,0.001    bow+180   -76 70  wind=0.5,nosea=1  -  -
-dry-hatch-calm-15          10    ship:0,1.0,-0.4,15       bow+180   -76 70  wind=0.5,nosea=1  -  -
-dry-hatch-metre-0          10    ship:0,1.0,-0.4,0.001    bow+180   -76 70  wind=2,nosea=1  -  -
-dry-hatch-metre-15         10    ship:0,1.0,-0.4,15       bow+180   -76 70  wind=2,nosea=1  -  -
-dry-hatch-fresh-0          10    ship:0,1.0,-0.4,0.001    bow+180   -76 70  wind=3,nosea=1  -  -
-dry-hatch-fresh-15         10    ship:0,1.0,-0.4,15       bow+180   -76 70  wind=3,nosea=1  -  -
+dry-hatch-calm-0           10    ship:0,1.0,-0.4,0.001    bow+180   -80 70  wind=0.5,nosea=1  -  -
+dry-hatch-calm-15          10    ship:0,1.0,-0.4,15       bow+180   -80 70  wind=0.5,nosea=1  -  -
+dry-hatch-metre-0          10    ship:0,1.0,-0.4,0.001    bow+180   -80 70  wind=2,nosea=1  -  -
+dry-hatch-metre-15         10    ship:0,1.0,-0.4,15       bow+180   -80 70  wind=2,nosea=1  -  -
+dry-hatch-fresh-0          10    ship:0,1.0,-0.4,0.001    bow+180   -80 70  wind=3,nosea=1  -  -
+dry-hatch-fresh-15         10    ship:0,1.0,-0.4,15       bow+180   -80 70  wind=3,nosea=1  -  -
 dry-cabin-calm-0           10    ship:0.6,1.0,11.6,0.001  bow+180   -66 70  wind=0.5,nosea=1  -  -
 dry-cabin-calm-15          10    ship:0.6,1.0,11.6,15     bow+180   -66 70  wind=0.5,nosea=1  -  -
 dry-cabin-metre-0          10    ship:0.6,1.0,11.6,0.001  bow+180   -66 70  wind=2,nosea=1  -  -
