@@ -102,7 +102,7 @@ public sealed class WorkedGround : ITestGround
         return Tend(ground.Look(x, z, height, slope, hollow), x, z, slope);
     }
 
-    public const float TendedNear = 22f, TendedFar = 55f, TendedCell = 2f, SteepFrom = 0.6f, SteepTo = 0.95f, HillFrom = 0.08f, HillTo = 0.2f, ClearedBelow = 1.1f;
+    public const float TendedNear = 22f, TendedFar = 55f, TendedCell = 2f, SteepFrom = 0.6f, SteepTo = 0.95f, HillFrom = 0.08f, HillTo = 0.2f, ClearedBelow = 2f;
     float[] tended;
     Vector2 tendedFrom;
     int tendedWide, tendedDeep;
