@@ -835,6 +835,16 @@ and the sailing word follows once in brackets.
 **Field patch**, **plot** and **hedgerow**
 : Farmland on an island (D30): a ragged patch of plots, each its own crop, a hedgerow along every edge.
 
+**Field village** (the field ground's village plan), its **pads**, **frontages**, **clearings**, **wade** and **croft**
+: The farming village on the field ground (C145, `FieldVillage`), a plan of fixed data the PC draws: lanes as centre lines
+  with widths, plots with each side's bound (picket, hedge, dry wall, hurdle, rails, wall), buildings, yards, works,
+  trees and clutter points. A **pad** is a building's or yard's footprint with the floor wanted on it, chosen from its
+  ground (a little under the middle of its lowest and highest), and how deep it cuts (a **scar** uphill past 0.45 m) and
+  fills (a **retaining wall** past 0.45 m) for the earthwork (C144) to make. A **frontage** is a stretch of the sunken
+  lane whose bank and hedge are cut back so the plots open on it behind their picket fence; a **clearing** is ground
+  (every plot) where the ground's own hedges and field trees go. A **wade** is the sloped way into the green's pond where
+  beasts drink. A **croft** is a farm's small paddock by the lane, apart from its farmstead.
+
 **The five** (a city's): **path**, **edge**, **district**, **node**, **landmark**
 : How a player reads, remembers and finds the way round a city or town (the user, 2026-12-05, C120; after Kevin Lynch,
   `docs/design/research_notes/town-design-five-ingredients.md`): its **paths**, every way people move, in order from
