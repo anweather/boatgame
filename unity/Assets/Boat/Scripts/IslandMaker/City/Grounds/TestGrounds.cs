@@ -156,6 +156,7 @@ public static class TestGrounds
 public sealed class RiverValleyGround : ITestGround
 {
     static TestPalette? colours;
+    public static readonly Color Crag = new(0.3f, 0.3f, 0.28f);
 
     public static TestPalette Colours => colours ??= Made();
 
@@ -163,7 +164,8 @@ public sealed class RiverValleyGround : ITestGround
     {
         var earth = KitPalette.SwatchOf(KitLook.Earth).colour;
         var shingle = Color.Lerp(KitPalette.SwatchOf(KitLook.Stone).colour, earth, 0.25f);
-        return new TestPalette(new Color(0.17f, 0.3f, 0.08f), new Color(0.34f, 0.37f, 0.16f), new Color(0.5f, 0.46f, 0.3f), earth, new Color(earth.r * 0.5f, earth.g * 0.5f, earth.b * 0.5f), shingle, new Color(0.22f, 0.2f, 0.15f));
+        return new TestPalette(new Color(0.17f, 0.3f, 0.08f), new Color(0.34f, 0.37f, 0.16f), new Color(0.5f, 0.46f, 0.3f), earth, new Color(earth.r * 0.5f, earth.g * 0.5f, earth.b * 0.5f), shingle, new Color(0.22f, 0.2f, 0.15f),
+            Crag, new Color(0.86f, 0.88f, 0.9f), new Color(0.5f, 0.46f, 0.3f));
     }
 
     public string Key => TestGrounds.Valley;
