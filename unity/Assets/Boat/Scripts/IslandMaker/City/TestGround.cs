@@ -84,12 +84,12 @@ public static class TestGround
 
     public static readonly (Vector2 at, float reach, float rise)[] Crest =
     {
-        (new Vector2(150f, 372f), 34f, -7f),
-        (new Vector2(292f, 368f), 20f, 5f),
+        (new Vector2(150f, 374f), 40f, -10f),
+        (new Vector2(292f, 368f), 22f, 6.5f),
         (new Vector2(40f, 362f), 28f, 3f),
     };
 
-    public static readonly (Vector2 at, float reach)[] Outcrops = { (new Vector2(300f, 366f), 9f), (new Vector2(214f, 350f), 6f), (new Vector2(72f, 332f), 7f) };
+    public static readonly (Vector2 at, float reach)[] Outcrops = { (new Vector2(306f, 352f), 13f), (new Vector2(214f, 352f), 8f), (new Vector2(72f, 334f), 10f) };
 
     public static readonly (float wave, float rise, int salt)[] Hollows = { (70f, 3.6f, 81), (30f, 1.5f, 91) };
 
@@ -365,7 +365,7 @@ public static class TestGround
         {
             float r = Vector2.Distance(new Vector2(x, z), at) / reach;
             if (r >= 1.8f) continue;
-            sum += 1.6f * Mathf.Exp(-2f * r * r) * (0.7f + 0.6f * Noise(x / 2.5f, z / 2.5f, 171));
+            sum += 2.4f * Mathf.Exp(-2f * r * r) * (0.7f + 0.6f * Noise(x / 2.5f, z / 2.5f, 171));
         }
         return sum;
     }

@@ -140,7 +140,7 @@ public sealed class TestGroundScatter
         float grass = look.Grass;
         float wet = river.from < TestGround.RiverReach + 10f ? Mathf.Clamp01(1f - (river.PastEdge - 0.5f) / 6f) : 0f;
         wet = Mathf.Max(wet, Mathf.Clamp01((hollow - 0.15f) / 0.3f));
-        float clump = Mathf.Clamp01(0.5f + 1.4f * TestGround.Noise(x / 7f, z / 7f, 431) + 0.6f * TestGround.Noise(x / 2.2f, z / 2.2f, 432));
+        float clump = Mathf.Clamp01(0.15f + 1.9f * TestGround.Noise(x / 7f, z / 7f, 431) + 0.8f * TestGround.Noise(x / 2.2f, z / 2.2f, 432)) * (0.4f + 1.2f * TestGround.Patch(x, z, 22f, 434));
         float rushy = TestGround.Patch(x, z, 9f, 433);
         kind = wet > 0.35f && rushy > 0.4f ? TestTuftKind.Rush : TestTuftKind.Tussock;
         if (h < TestGround.Water + 0.05f || look.earth > 0.4f) return 0f;
