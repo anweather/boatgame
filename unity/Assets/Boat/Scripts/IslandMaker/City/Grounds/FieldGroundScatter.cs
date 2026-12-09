@@ -1,10 +1,10 @@
 using UnityEngine;
 
-// What stands and lies on the field's test ground (C143's overnight biomes): the hedges, shrubs of hawthorn and holly in a close row on each hedged field edge and along both banks of the lane, out to Beyond past the square, with a hedgerow oak, ash or birch standing out of them now and then; alders along the brook; a lone oak in a few pastures; clods on the ploughed fields, a few field stones; tussocks and thistles in the pastures and thick in the uncut margins, rushes in the wet by the brook. Each placed by a fixed hash of the place, never a seed.
+// What stands and lies on the field's test ground (C143's overnight biomes): the hedges, shrubs of hawthorn and holly in a close row on each hedged field edge, each turned along its edge and along both banks of the lane, out to Beyond past the square, with a hedgerow oak, ash or birch standing out of them now and then; alders along the brook; a lone oak in a few pastures; clods on the ploughed fields, a few field stones; tussocks and thistles in the pastures and thick in the uncut margins, rushes in the wet by the brook. Each placed by a fixed hash of the place, never a seed.
 public static class FieldGroundScatter
 {
     public static readonly Vector2 GreenOak = new(9f, 13f);
-    public const float Cell = 0.9f, HedgeCell = 1.3f, Beyond = 150f;
+    public const float Cell = 0.9f, HedgeCell = 1.5f, Beyond = 150f;
 
     public static TestGroundScatter Make(FieldGround g)
     {
@@ -78,11 +78,10 @@ public static class FieldGroundScatter
                 into.trees.Add(new TestTree(new Vector3(x, h, z), tall, tall * Mathf.Lerp(0.27f, 0.36f, U(i, j, 1216)), tall * Mathf.Lerp(0.014f, 0.022f, U(i, j, 1217)), 0.04f * TestGround.Hash(i, j, 1218), U(i, j, 1219) * 360f, tone, TestTreeKind.Broadleaf, species, 0.22f));
                 return;
             }
-            float high = Mathf.Lerp(1.7f, 3.1f, U(i, j, 1220)) * (0.75f + 0.5f * TestGround.Patch(x, z, 40f, 1221));
+            float high = Mathf.Lerp(1.5f, 2.5f, U(i, j, 1220)) * (0.75f + 0.5f * TestGround.Patch(x, z, 40f, 1221));
             var kind = U(i, j, 1222) < 0.2f ? TestSpecies.Holly : U(i, j, 1222) < 0.85f ? TestSpecies.Beech : TestSpecies.Alder;
-            float wide = Mathf.Lerp(0.75f, 1.1f, U(i, j, 1223));
-            into.trees.Add(new TestTree(new Vector3(x, h, z), high, wide, 0.06f, 0.04f * TestGround.Hash(i, j, 1224), U(i, j, 1225) * 360f, tone, TestTreeKind.Shrub, kind, 0f));
-            into.trees.Add(new TestTree(new Vector3(x, h - 0.15f, z), Mathf.Lerp(0.9f, 1.3f, U(i, j, 1231)), wide * 1.1f, 0.05f, 0f, U(i, j, 1232) * 360f, Mathf.Clamp01(tone + 0.2f), TestTreeKind.Shrub, kind, 0f));
+            float wide = Mathf.Lerp(0.95f, 1.3f, U(i, j, 1223));
+            into.trees.Add(new TestTree(new Vector3(x, h - 0.1f, z), high, wide, 0.06f, 0f, HedgeRuns(g, x, z, bank), tone, TestTreeKind.Hedge, kind, 0f));
             return;
         }
         if ((use == FieldGround.Use.Pasture || use == FieldGround.Use.Ridged) && edge > 18f && U(i, j, 1226) < 0.0016f)
@@ -90,6 +89,19 @@ public static class FieldGroundScatter
             float tall = Mathf.Lerp(13f, 21f, U(i, j, 1227));
             into.trees.Add(new TestTree(new Vector3(x, h, z), tall, tall * Mathf.Lerp(0.36f, 0.45f, U(i, j, 1228)), tall * 0.024f, 0.02f, U(i, j, 1229) * 360f, U(i, j, 1230), TestTreeKind.Broadleaf, TestSpecies.Oak, 0.2f));
         }
+    }
+
+    static float HedgeRuns(FieldGround g, float x, float z, bool bank)
+    {
+        const float d = 0.5f;
+        float Across(float px, float pz)
+        {
+            if (bank) return g.FromLane(px, pz);
+            g.Cell(px, pz, out _, out float e, out _, out _);
+            return e;
+        }
+        float gx = Across(x + d, z) - Across(x - d, z), gz = Across(x, z + d) - Across(x, z - d);
+        return Mathf.Atan2(gx, -gz) * Mathf.Rad2Deg;
     }
 
     static void Lie(FieldGround g, TestGroundScatter into, int i, int j)

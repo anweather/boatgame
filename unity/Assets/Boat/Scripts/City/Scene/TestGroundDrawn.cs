@@ -2,12 +2,12 @@ using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The test ground drawn (C143): the test ground in use (TestGrounds.Current, the river valley by default): its heights as one mesh, a metre apart on the ground and wider apart past its edges out to the haze, with a collider of the same mesh; coloured by a picture of half-metre points over the square, each the core's look there blended (river bed, mud and shingle at the water, earth on the steep and the worn lines, grass lush in the hollows and by the water and dry on the crowns), so no edge runs in steps, past the square each edge's last 60 m folded back and forth, so the ground beyond keeps its edge's look; the depth under the water a picture of its own for the water's shader (_TestGroundDepth, a metre a point, 3 m at its darkest); water that lies at its own level (a stream falling, a tarn, a pond: ITestGround.WaterAt) drawn as a mesh of its own over the wet metres in the water's material; the square as large as the ground says (ITestGround.Size); a steep face's normals steadied over the 5 m round each point (the 1 m grid's columns down a cliff each faced their own way and striped it); made when enabled, in the Editor too, and never saved into the scene.
+// The test ground drawn (C143): the test ground in use (TestGrounds.Current, the river valley by default): its heights as one mesh, a metre apart on the ground and wider apart past its edges out to the haze, with a collider of the same mesh; coloured by a picture of half-metre points over the square, each the core's look there blended (river bed, mud and shingle at the water, earth on the steep and the worn lines, grass lush in the hollows and by the water and dry on the crowns), so no edge runs in steps, past the square each edge's last 60 m folded back and forth, so the ground beyond keeps its edge's look; the depth under the water a picture of its own for the water's shader (_TestGroundDepth, a metre a point, 3 m at its darkest), in its green and blue where a rippled ground (ITestGround.Rippled) has sand and wet sand, for the ground's ripples and sheen; water that lies at its own level (a stream falling, a tarn, a pond: ITestGround.WaterAt) drawn as a mesh of its own over the wet metres in the water's material; the square as large as the ground says (ITestGround.Size); a steep face darker toward its foot and at the water's mark (TestGrounds.FaceShade), a ground's cover read twice a few metres apart where it says its edges are ragged (ITestGround.Ragged: the fjord's and the mountain's snow and heather in soft torn edges, not strokes), and its bright cover (snow, foam) blurred over that reach at its edge, the bare face grained as granite where the ground says so (ITestGround.Granite, _TestGroundGranite); a steep face's normals steadied over the 5 m round each point (the 1 m grid's columns down a cliff each faced their own way and striped it); made when enabled, in the Editor too, and never saved into the scene.
 [ExecuteAlways]
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider))]
 public class TestGroundDrawn : MonoBehaviour
 {
-    public const float Step = 1f, Beyond = 1600f, Grow = 1.05f, LookStep = 0.5f, SteadyFrom = 0.8f, SteadyFull = 0.55f;
+    public const float Step = 1f, Beyond = 1600f, Grow = 1.05f, LookStep = 0.5f, SteadyFrom = 0.8f, SteadyFull = 0.55f, SoftFrom = 0.5f;
     public const int SteadyReach = 2;
     const float HollowReach = 6f;
 
@@ -54,6 +54,8 @@ public class TestGroundDrawn : MonoBehaviour
             for (int i = 0; i < m; i++) fine[j * m + i] = ground.Height(i * LookStep, j * LookStep);
         });
         var colours = new Color32[m * m];
+        bool rippled = ground.Rippled;
+        var shore = rippled ? new Color32[m * m] : null;
         int reach = Mathf.RoundToInt(HollowReach / LookStep);
         Parallel.For(0, m, j =>
         {
@@ -63,9 +65,34 @@ public class TestGroundDrawn : MonoBehaviour
                 float dx = (At(fine, m, i + 1, j) - At(fine, m, i - 1, j)) / (2f * LookStep);
                 float dz = (At(fine, m, i, j + 1) - At(fine, m, i, j - 1)) / (2f * LookStep);
                 float around = (At(fine, m, i + reach, j) + At(fine, m, i - reach, j) + At(fine, m, i, j + reach) + At(fine, m, i, j - reach)) * 0.25f;
-                colours[j * m + i] = palette.Of(ground.Look(i * LookStep, j * LookStep, h, Mathf.Sqrt(dx * dx + dz * dz), around - h));
+                float x = i * LookStep, z = j * LookStep, slope = Mathf.Sqrt(dx * dx + dz * dz);
+                var c = Seen(ground, palette, x, z, h, slope, around - h);
+                if (rippled)
+                {
+                    var l = ground.Look(x, z, h, slope, around - h);
+                    shore[j * m + i] = new Color32(0, (byte)Mathf.RoundToInt(Mathf.Clamp01(l.sand + l.bed) * 255f), (byte)Mathf.RoundToInt(Mathf.Clamp01(l.bed) * 255f), 0);
+                }
+                if (slope > TestGrounds.FaceFrom)
+                {
+                    float highest = h, lowest = h;
+                    foreach (float r in TestGrounds.FaceReach)
+                    {
+                        int s = Mathf.RoundToInt(r / LookStep);
+                        for (int a = 0; a < 8; a++)
+                        {
+                            float v = At(fine, m, i + Around[a].x * s, j + Around[a].y * s);
+                            highest = Mathf.Max(highest, v);
+                            lowest = Mathf.Min(lowest, v);
+                        }
+                    }
+                    float shade = TestGrounds.FaceShade(x, z, slope, h, highest, lowest, ground.Water);
+                    c = new Color(c.r * shade, c.g * shade, c.b * shade, c.a);
+                }
+                colours[j * m + i] = c;
             }
         });
+        if (ground.Ragged > 0f) colours = Softened(colours, m, Mathf.RoundToInt(ground.Ragged / LookStep));
+        Shader.SetGlobalFloat("_TestGroundGranite", ground.Granite ? 1f : 0f);
 
         var lines = TestGround.Lines(Step, Beyond, Grow, size);
         int n = lines.Length;
@@ -114,7 +141,8 @@ public class TestGroundDrawn : MonoBehaviour
             for (int i = 0; i < side; i++)
             {
                 float below = Mathf.Clamp01((Mathf.Max(ground.Water, surface[j * side + i]) - fine[j * every * m + i * every]) / DeepestDrawn);
-                under[j * side + i] = new Color32((byte)Mathf.RoundToInt(below * 255f), 0, 0, 255);
+                var wet = rippled ? shore[j * every * m + i * every] : default;
+                under[j * side + i] = new Color32((byte)Mathf.RoundToInt(below * 255f), wet.g, wet.b, 255);
             }
         depth = new Texture2D(side, side, TextureFormat.RGBA32, false, true) { name = "Test ground depth", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave };
         depth.SetPixels32(under);
@@ -160,6 +188,49 @@ public class TestGroundDrawn : MonoBehaviour
         var r = watersShown.GetComponent<MeshRenderer>();
         r.sharedMaterial = water;
         r.shadowCastingMode = ShadowCastingMode.Off;
+    }
+
+    static readonly Vector2Int[] Around = { new(1, 0), new(-1, 0), new(0, 1), new(0, -1), new(1, 1), new(-1, 1), new(1, -1), new(-1, -1) };
+
+    static Color32[] Softened(Color32[] colours, int m, int reach)
+    {
+        var across = new Color32[colours.Length];
+        Parallel.For(0, m, j => Box(colours, across, m, reach, j * m, 1));
+        var both = new Color32[colours.Length];
+        Parallel.For(0, m, i => Box(across, both, m, reach, i, m));
+        var soft = new Color32[colours.Length];
+        Parallel.For(0, m * m, k =>
+        {
+            var a = colours[k];
+            var b = both[k];
+            float bright = Mathf.Max(a.r + a.g + a.b, b.r + b.g + b.b) / 765f;
+            float w = Mathf.Clamp01((bright - SoftFrom) / 0.15f);
+            soft[k] = Color32.Lerp(a, b, w);
+        });
+        return soft;
+    }
+
+    static void Box(Color32[] from, Color32[] into, int m, int reach, int start, int stride)
+    {
+        int r = 0, g = 0, b = 0, a = 0, count = 0;
+        for (int t = -reach; t < m + reach; t++)
+        {
+            int add = t + reach, drop = t - reach - 1;
+            if (add < m) { var c = from[start + add * stride]; r += c.r; g += c.g; b += c.b; a += c.a; count++; }
+            if (drop >= 0 && drop < m) { var c = from[start + drop * stride]; r -= c.r; g -= c.g; b -= c.b; a -= c.a; count--; }
+            if (t >= 0 && t < m) into[start + t * stride] = new Color32((byte)(r / count), (byte)(g / count), (byte)(b / count), (byte)(a / count));
+        }
+    }
+
+    static Color Seen(ITestGround ground, TestPalette palette, float x, float z, float h, float slope, float hollow)
+    {
+        float ragged = ground.Ragged;
+        if (ragged <= 0f) return palette.Of(ground.Look(x, z, h, slope, hollow));
+        var a = TestGrounds.Rag(x, z, ragged, 2301);
+        var b = TestGrounds.Rag(x, z, ragged, 2311);
+        var one = palette.Of(ground.Look(x + a.x, z + a.y, h, slope, hollow));
+        var two = palette.Of(ground.Look(x - b.x, z - b.y, h, slope, hollow));
+        return (one + two) * 0.5f;
     }
 
     static float At(float[] fine, int m, int i, int j) => fine[Mathf.Clamp(j, 0, m - 1) * m + Mathf.Clamp(i, 0, m - 1)];

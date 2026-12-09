@@ -10,6 +10,11 @@ public static class BiomeGrounds
     public static TestStone Stone(Vector3 at, float size, float flat, float turn, float tone, int shape) =>
         new(at, size, Mathf.Clamp(flat, 0.2f, 1f), turn, tone, Mathf.Abs(shape) % TestGroundScatter.Shapes);
 
+    public const float Lee = 70f;
+
+    public static TestTree Mat(Vector3 at, float crown, float high, float lee, float tone) =>
+        new(at, Mathf.Clamp(high, 0.3f, 0.9f), Mathf.Max(0.3f, crown), 0.02f, 0f, lee, tone, TestTreeKind.Mat, TestSpecies.Spruce, 0f);
+
     public static TestTree Shrub(Vector3 at, float wide, float high, float turn, float tone, TestSpecies species) =>
         new(at, Mathf.Max(0.15f, high), Mathf.Max(0.12f, wide * 0.5f), 0.02f, 0.05f, turn, tone, TestTreeKind.Shrub, species, 0f);
 }
@@ -67,6 +72,8 @@ public sealed class MountainTestGround : ITestGround
         new Color(0.3f, 0.24f, 0.17f), new Color(0.21f, 0.26f, 0.1f), new Color(0.43f, 0.42f, 0.4f), new Color(0.2f, 0.19f, 0.16f),
         new Color(0.38f, 0.37f, 0.36f), new Color(0.9f, 0.91f, 0.94f), new Color(0.47f, 0.45f, 0.41f));
 
+    public bool Granite => true;
+    public float Ragged => 3f;
     string ITestGround.Key => Key;
     public float Size => MountainGround.Size;
     public float Water => BiomeGrounds.NoPlane;
@@ -105,7 +112,7 @@ public sealed class MountainTestGround : ITestGround
             float turn = TestGround.Hash(k, 3, 901) * 180f;
             if (t.kind == MountainTreeKind.Krummholz)
             {
-                s.trees.Add(BiomeGrounds.Shrub(t.at, t.crown * 2f, t.high, turn, t.tone, TestSpecies.Spruce));
+                s.trees.Add(BiomeGrounds.Mat(t.at, t.crown * 1.3f, t.high * 0.5f, BiomeGrounds.Lee + 25f * TestGround.Hash(k, 5, 903), t.tone));
                 continue;
             }
             var species = t.kind == MountainTreeKind.Pine ? TestSpecies.Pine : TestSpecies.Spruce;
@@ -124,6 +131,7 @@ public sealed class CoastalTestGround : ITestGround
         new Color(0.33f, 0.26f, 0.18f), new Color(0.2f, 0.19f, 0.15f), new Color(0.46f, 0.44f, 0.41f), new Color(0.42f, 0.38f, 0.3f),
         new Color(0.36f, 0.35f, 0.33f), new Color(0.88f, 0.9f, 0.93f), new Color(0.64f, 0.58f, 0.45f));
 
+    public bool Rippled => true;
     string ITestGround.Key => Key;
     public float Size => CoastalGround.Size;
     public float Water => CoastalGround.Water;
@@ -144,8 +152,20 @@ public sealed class CoastalTestGround : ITestGround
         float weed = l.rock * l.weed;
         float duneSand = l.dune * 0.45f;
         float turf = 0.75f + 0.25f * (TestGround.Patch(x, z, 26f, 1501) - 0.5f) * 2f;
-        return new TestLook(l.water + wetSand, l.mud + weed + wetStone, l.shingle + l.scree - wetStone * 0.5f, l.earth, Mathf.Clamp01(l.lush * turf * (1f - l.dune)), Mathf.Clamp01(l.dune * 2f + 0.25f * (1f - l.lush)),
-            l.rock - weed - wetStone * 0.5f, 0f, l.sand - wetSand + duneSand);
+        float wrack = l.sand * Wrack(x, z, height);
+        return new TestLook(l.water + wetSand, l.mud + weed + wetStone + wrack, l.shingle + l.scree - wetStone * 0.5f, l.earth, Mathf.Clamp01(l.lush * turf * (1f - l.dune)), Mathf.Clamp01(l.dune * 2f + 0.25f * (1f - l.lush)),
+            l.rock - weed - wetStone * 0.5f, 0f, Mathf.Max(0f, l.sand - wetSand + duneSand - wrack));
+    }
+
+    public const float WrackAt = 1.35f, WrackWide = 0.07f;
+
+    public static float Wrack(float x, float z, float height)
+    {
+        float at = WrackAt + 0.25f * TestGround.Noise(x / 23f, z / 23f, 1511) + 0.08f * TestGround.Noise(x / 4f, z / 4f, 1512);
+        float wide = WrackWide * (0.6f + 0.6f * (TestGround.Noise(x / 11f, z / 11f, 1513) * 0.5f + 0.5f));
+        float band = Mathf.Clamp01(1f - Mathf.Abs(height - at) / wide);
+        float clumps = Mathf.Clamp01((TestGround.Noise(x / 1.7f, z / 1.7f, 1514) + 0.5f * TestGround.Noise(x / 0.6f, z / 0.6f, 1515) + 0.35f) * 2.5f);
+        return band * clumps * 0.9f;
     }
 
     public TestGroundScatter Scatter()
@@ -186,9 +206,12 @@ public sealed class FjordTestGround : ITestGround
     public const float StreamWater = 0.75f;
 
     public static readonly TestPalette Colours = new(new Color(0.2f, 0.3f, 0.1f), new Color(0.38f, 0.38f, 0.2f), new Color(0.5f, 0.47f, 0.33f),
-        new Color(0.26f, 0.19f, 0.17f), new Color(0.2f, 0.23f, 0.11f), new Color(0.44f, 0.43f, 0.4f), new Color(0.2f, 0.19f, 0.15f),
+        new Color(0.26f, 0.19f, 0.17f), new Color(0.2f, 0.23f, 0.11f), new Color(0.34f, 0.335f, 0.32f), new Color(0.2f, 0.19f, 0.15f),
         new Color(0.36f, 0.36f, 0.35f), new Color(0.9f, 0.91f, 0.94f), new Color(0.6f, 0.55f, 0.43f));
 
+    public bool Granite => true;
+    public float Ragged => 3f;
+    public bool Rippled => true;
     string ITestGround.Key => Key;
     public float Size => FjordGround.Size;
     public float Water => FjordGround.Water;
@@ -207,7 +230,23 @@ public sealed class FjordTestGround : ITestGround
         return h + StreamWater * FjordGround.StreamDeep * (1f - stream / FjordGround.StreamHalf);
     }
 
-    public TestLook Look(float x, float z, float height, float slope, float hollow) => FjordGround.Look(x, z, height, slope, hollow, FjordGround.Form(x, z)) switch
+    public const float FallNarrow = 2f, FallWidens = 8f, FallWet = 2.5f;
+
+    public TestLook Look(float x, float z, float height, float slope, float hollow)
+    {
+        var cover = Cover(x, z, height, slope, hollow);
+        if (height < FjordGround.Water + 1f) return cover;
+        float d = FjordGround.Distance(FjordGround.FallLine, new Vector2(x, z), out float along, out float length);
+        float wide = FallNarrow + FallWidens * Mathf.Clamp01(along / Mathf.Max(1f, length));
+        if (d > wide * FallWet) return cover;
+        float torn = 0.6f + 0.4f * TestGround.Noise(x / 1.5f, height / 4f, 2401) + 0.3f * TestGround.Noise(x / 0.6f, height / 9f, 2403);
+        float foam = Mathf.Clamp01((1f - d / wide) * 2f) * Mathf.Clamp01(torn);
+        float wet = (1f - foam) * Mathf.Clamp01(1f - (d - wide) / (wide * (FallWet - 1f)));
+        float rest = 1f - foam - wet;
+        return new TestLook(cover.bed * rest, cover.mud * rest + wet * 0.8f, cover.shingle * rest, cover.earth * rest, cover.lush, cover.seeding * rest, cover.rock * rest + wet * 0.2f, cover.snow * rest + foam, cover.sand * rest);
+    }
+
+    static TestLook Cover(float x, float z, float height, float slope, float hollow) => FjordGround.Look(x, z, height, slope, hollow, FjordGround.Form(x, z)) switch
     {
         FjordCover.Water => new TestLook(1f, 0f, 0f, 0f, 0.5f),
         FjordCover.Mud => new TestLook(0f, 0.7f, 0f, 0.3f, 0.5f),
@@ -231,7 +270,7 @@ public sealed class FjordTestGround : ITestGround
             switch (p.kind)
             {
                 case FjordPlantKind.Juniper:
-                    s.trees.Add(BiomeGrounds.Shrub(p.at, p.wide, p.high, p.turn, p.tone, TestSpecies.Spruce));
+                    s.trees.Add(BiomeGrounds.Mat(p.at, p.wide * 0.6f, p.high * 0.6f, BiomeGrounds.Lee + 40f * TestGround.Hash((int)p.at.x, (int)p.at.z, 904), p.tone));
                     break;
                 case FjordPlantKind.Fern:
                     s.tufts.Add(new TestTuft(p.at, p.wide, p.high, p.turn, p.tone, TestTuftKind.Fern));

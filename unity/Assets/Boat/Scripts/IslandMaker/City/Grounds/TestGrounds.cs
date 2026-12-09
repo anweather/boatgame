@@ -13,6 +13,9 @@ public interface ITestGround
     TestLook Look(float x, float z, float height, float slope, float hollow);
     float Folded(float v);
     TestGroundScatter Scatter();
+    bool Granite => false;
+    float Ragged => 0f;
+    bool Rippled => false;
 }
 
 public readonly struct TestPalette
@@ -48,7 +51,7 @@ public readonly struct TestPalette
     }
 }
 
-public enum TestTreeKind { Conifer, Broadleaf, Snag, Log, Shrub }
+public enum TestTreeKind { Conifer, Broadleaf, Snag, Log, Shrub, Mat, Hedge }
 
 public enum TestSpecies { Spruce, Pine, Larch, Oak, Beech, Birch, Alder, Holly }
 
@@ -117,6 +120,30 @@ public static class TestGrounds
         float around = (g.Height(x + h, z) + g.Height(x - h, z) + g.Height(x, z + h) + g.Height(x, z - h)) * 0.25f;
         return around - g.Height(x, z);
     }
+
+    public const float FaceFrom = 0.9f, FaceFull = 1.4f, FootDark = 0.45f, MarkHigh = 2.5f, MarkDark = 0.5f;
+    public static readonly float[] FaceReach = { 3f, 7f, 13f, 20f };
+
+    public static float FootShade(float above, float below) => 1f - FootDark * Mathf.Pow(Mathf.Clamp01(above / (above + below + 1f)), 1.5f);
+
+    public static float MarkShade(float x, float z, float aboveWater)
+    {
+        if (aboveWater < 0f) return 1f;
+        float top = MarkHigh * (0.6f + 0.4f * TestGround.Noise(x / 7f, z / 7f, 2211) + 0.2f * TestGround.Noise(x / 1.5f, z / 1.5f, 2213));
+        return aboveWater > top ? 1f : 1f - MarkDark * Mathf.Clamp01((top - aboveWater) / 0.4f);
+    }
+
+    public static float FaceShade(float x, float z, float slope, float height, float highest, float lowest, float water)
+    {
+        float face = Mathf.Clamp01((slope - FaceFrom) / (FaceFull - FaceFrom));
+        if (face <= 0f) return 1f;
+        float shade = FootShade(highest - height, height - lowest) * MarkShade(x, z, height - water);
+        return Mathf.Lerp(1f, shade, face);
+    }
+
+    public static Vector2 Rag(float x, float z, float reach, int salt) =>
+        reach * new Vector2(TestGround.Noise(x / 9f, z / 9f, salt) + 0.5f * TestGround.Noise(x / 2.5f, z / 2.5f, salt + 1),
+            TestGround.Noise(x / 9f, z / 9f, salt + 2) + 0.5f * TestGround.Noise(x / 2.5f, z / 2.5f, salt + 3));
 
     public static TestLook LookAt(ITestGround g, float x, float z)
     {
