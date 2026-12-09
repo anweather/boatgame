@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The test ground's grass round the eye drawn (C143's overnight round 2): the core's TestGroundBlades within Reach of the test ground's camera as one mesh, made again when the camera has moved more than Moved from where it was last made (looked at as each camera begins to draw, in the Editor too), each blade three triangles narrowing to its tip, bending out, its colour from a small palette by how lush it is, darker at its foot; never saved.
+// The test ground's grass round the eye drawn (C143's overnight round 2): the core's TestGroundBlades within Reach of the test ground's camera as one mesh, made again when the camera has moved more than Moved from where it was last made (looked at as each camera begins to draw, in the Editor too), each blade three triangles narrowing to its tip, bending out, a seeding stem taller, straighter and pale, its colour from a small palette by how lush it is, darker at its foot; never saved.
 [ExecuteAlways]
 public class TestGroundGrass : MonoBehaviour
 {
@@ -67,15 +67,16 @@ public class TestGroundGrass : MonoBehaviour
             var side = new Vector3(-face.z, 0f, face.x) * bl.wide;
             var foot = bl.foot + Vector3.down * 0.02f;
             var mid = foot + face * bl.high * bl.lean * 0.35f + Vector3.up * bl.high * 0.55f;
-            var tip = foot + face * bl.high * bl.lean + Vector3.up * bl.high * (1f - 0.3f * bl.lean);
+            float high = bl.high * (1f + 0.9f * bl.seed);
+            var tip = foot + face * high * bl.lean * (1f - 0.6f * bl.seed) + Vector3.up * high * (1f - 0.3f * bl.lean);
             int k = b * 5;
             v[k] = foot - side; v[k + 1] = foot + side; v[k + 2] = mid - side * 0.7f; v[k + 3] = mid + side * 0.7f; v[k + 4] = tip;
             var up = (Vector3.up + face * 0.3f).normalized;
             for (int q = 0; q < 5; q++) n[k + q] = up;
-            float x = (Mathf.Floor(bl.lush * 15.99f) + 0.5f) / 16f;
+            float x = bl.seed > 0f ? 0.5f / 16f : (Mathf.Floor(bl.lush * 15.99f) + 0.5f) / 16f;
             uv[k] = uv[k + 1] = new Vector2(x, 0.07f);
             uv[k + 2] = uv[k + 3] = new Vector2(x, 0.5f);
-            uv[k + 4] = new Vector2(x, 0.93f);
+            uv[k + 4] = new Vector2(x, bl.seed > 0f ? 1f : 0.93f);
             int t = b * 9;
             tri[t] = k; tri[t + 1] = k + 2; tri[t + 2] = k + 1;
             tri[t + 3] = k + 1; tri[t + 4] = k + 2; tri[t + 5] = k + 3;

@@ -10,7 +10,7 @@ public class TestGroundDrawn : MonoBehaviour
     public const float Step = 1f, Beyond = 1600f, Grow = 1.05f, LookStep = 0.5f;
     const float HollowReach = 6f;
 
-    public static readonly Color LushGrass = new(0.17f, 0.3f, 0.08f), DryGrass = new(0.34f, 0.37f, 0.16f), Bed = new(0.22f, 0.2f, 0.15f);
+    public static readonly Color LushGrass = new(0.17f, 0.3f, 0.08f), DryGrass = new(0.34f, 0.37f, 0.16f), Seeding = new(0.5f, 0.46f, 0.3f), Bed = new(0.22f, 0.2f, 0.15f);
 
     public static Color Earth => KitPalette.SwatchOf(KitLook.Earth).colour;
     public static Color Wet => Earth * 0.5f;
@@ -52,7 +52,7 @@ public class TestGroundDrawn : MonoBehaviour
                 float dz = (At(fine, m, i, j + 1) - At(fine, m, i, j - 1)) / (2f * LookStep);
                 float around = (At(fine, m, i + reach, j) + At(fine, m, i - reach, j) + At(fine, m, i, j + reach) + At(fine, m, i, j - reach)) * 0.25f;
                 var l = TestGround.Look(i * LookStep, j * LookStep, h, Mathf.Sqrt(dx * dx + dz * dz), around - h);
-                var grass = Color.Lerp(DryGrass, LushGrass, l.lush);
+                var grass = Color.Lerp(Color.Lerp(DryGrass, LushGrass, l.lush), Seeding, l.seeding * 0.55f);
                 var c = grass * l.Grass + earth * l.earth + wet * l.mud + shingle * l.shingle + Bed * l.bed;
                 c.a = l.Grass;
                 colours[j * m + i] = c;

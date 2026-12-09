@@ -109,10 +109,11 @@ public sealed class TestGroundScatter
         float wet = river.from < TestGround.RiverReach + 10f ? Mathf.Clamp01(1f - (river.PastEdge - 0.5f) / 6f) : 0f;
         wet = Mathf.Max(wet, Mathf.Clamp01((hollow - 0.15f) / 0.3f));
         float clump = Mathf.Clamp01(0.5f + 1.4f * TestGround.Noise(x / 7f, z / 7f, 431) + 0.6f * TestGround.Noise(x / 2.2f, z / 2.2f, 432));
-        kind = wet > 0.35f && TestGround.Noise(x / 3f, z / 3f, 433) > -0.3f ? TestTuftKind.Rush : TestTuftKind.Tussock;
+        float rushy = TestGround.Patch(x, z, 9f, 433);
+        kind = wet > 0.35f && rushy > 0.4f ? TestTuftKind.Rush : TestTuftKind.Tussock;
         if (h < TestGround.Water + 0.05f || look.earth > 0.4f) return 0f;
         float tussock = 0.05f + 0.55f * look.lush * look.lush;
-        float chance = (kind == TestTuftKind.Rush ? 0.12f + 0.5f * wet : tussock) * clump * Mathf.Max(grass, 0.6f * wet);
+        float chance = (kind == TestTuftKind.Rush ? (0.1f + 0.45f * wet) * rushy : tussock * clump) * Mathf.Max(grass, 0.6f * wet);
         return Mathf.Clamp01(chance);
     }
 }
