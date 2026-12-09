@@ -365,6 +365,15 @@ and the sailing word follows once in brackets.
   point they walk to it from, kept reached from the door; the door's **keep** is the threshold and 1.1 m in from the
   doorway's face, the door's width, where nothing stands so a door's leaf can swing.
 
+**Yard plan**, a household's **trade**, the **sunny wall**, the **lee wall**, **chocked** and **strayed**
+: Since C148 (`furniture-brief.md`, `City/Things/YardPlan.cs`) the things outside a village home are laid by who lives
+  there: its household (how many grown, old and children, fixed by the house's number) and its **trade** (fisher, farmer,
+  smith, miller, woodman, quarryman, baker, cottager, gentry: what the plan says the house is for). The **sunny wall** is
+  the house's wall that faces the sun most (from the south-south-west), where a bench stands; the **lee wall** the one
+  turned most from the prevailing wind (from the west-south-west), where the woodpile is stacked. A thing on ground
+  steeper than 1 in 8 is **chocked** (a wedge or a stone under its low side); steeper than 1 in 3 it is not laid. A toy
+  has **strayed** when it lies where it was left, toward the lane or into a corner.
+
 **Ship's room**
 : The box a yard's recipe keeps clear for the ship's hull on her cradle (C36, `KitRecipe.ShipOn`, `HoldsShip`): her
   beam by her hull's height with its keel and rail by her length (`KitRecipe.ShipNeeds`, 7 x 6.1 x 28 m), nothing of

@@ -214,6 +214,11 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/TestGroundBlades.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/TestGroundLight.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/TestGroundScatter.cs"               Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Things/ThingKindDraft.cs"           Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Things/YardHousehold.cs"            Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Things/YardPlan.cs"                 Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Things/YardSites.cs"                Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Things/YardSizes.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/CoastalVillage.cs"         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/CoastalVillageData.cs"     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/FieldVillage.cs"           Module="islandmaker" />
