@@ -1,4 +1,4 @@
-// The test ground's surface (C143's overnight rounds): the ground's picture (its colour, and in its alpha how much of it is grass) grained by a fixed hash of the place at every scale from a blade to a hundred metres, each scale faded out where a pixel spans it so nothing shimmers; grass speckled with dark gaps and pale tips, its hue wandering between green, olive and straw; bare earth gritted with clods; the turf's normal bumped by the fine grain; and grass lit through by a low sun in front of the eye. TestGroundPassFragment is LitForwardPass.hlsl's LitPassFragment with the grain before the lighting and the glow after it.
+// The test ground's surface (C143's overnight rounds): the ground's picture (its colour, and in its alpha how much of it is grass) grained by a fixed hash of the place at every scale from a blade to a hundred metres, each scale faded out where a pixel spans it so nothing shimmers; grass speckled with dark gaps and pale tips, its hue wandering between green, olive and straw; bare earth gritted with clods; the turf's normal bumped by the fine grain; and grass lit through by a low sun in front of the eye; a steep bare face grained in its own plane (its beds, thin layers, joints and stains along and up the face, not the picture from above, which smears down it). TestGroundPassFragment is LitForwardPass.hlsl's LitPassFragment with the grain before the lighting and the glow after it.
 #ifndef BOAT_TEST_GROUND_SURFACE_INCLUDED
 #define BOAT_TEST_GROUND_SURFACE_INCLUDED
 
@@ -53,6 +53,24 @@ void TGGrain(float3 positionWS, inout float3 normalWS, inout half3 albedo, half 
     bare *= lerp(1.0, 0.55, saturate(TGNoise(p / 0.18 + 2.2) * 3.0 - 2.1) * TGSeen(0.18, footprint));
 
     albedo = lerp(albedo, lerp(bare, grassy, grass), _Grain);
+
+    float cliff = saturate((0.62 - normalWS.y) / 0.22) * (1.0 - grass);
+    if (cliff > 0.0)
+    {
+        float2 across = normalize(normalWS.xz + float2(1e-5, 0.0));
+        float2 face = float2(dot(positionWS.xz, float2(-across.y, across.x)), positionWS.y);
+        float onFace = max(length(fwidth(face)), 1e-4);
+        float beds = (TGNoise(float2(face.x / 40.0, face.y / 1.4) + 5.1) - 0.5) * TGSeen(1.4, onFace);
+        float thin = (TGNoise(float2(face.x / 11.0, face.y / 0.45) + 9.3) - 0.5) * TGSeen(0.45, onFace);
+        float joint = abs(TGNoise(float2(face.x / 0.9, face.y / 7.0) + 2.4) - 0.5);
+        float jointDark = (1.0 - smoothstep(0.0, 0.05, joint)) * TGSeen(0.9, onFace);
+        float stain = saturate((TGNoise(float2(face.x / 3.5, face.y / 45.0) + 7.7) - 0.55) * 3.0);
+        float grit = (TGNoise(face / 0.25 + 1.9) - 0.5) * TGSeen(0.25, onFace);
+        half3 even = lerp(albedo, normalize(albedo + 1e-3) * 0.6, 0.75);
+        half3 rock = even * (1.0 + 1.3 * beds + 0.7 * thin + 0.45 * grit);
+        rock *= (1.0 - 0.6 * jointDark) * (1.0 - 0.4 * stain);
+        albedo = lerp(albedo, rock, cliff * _Grain);
+    }
 
     float e = 0.03;
     float hx = TGNoise((p + float2(e, 0)) / 0.12) - TGNoise((p - float2(e, 0)) / 0.12);

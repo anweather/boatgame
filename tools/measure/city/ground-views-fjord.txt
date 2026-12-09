@@ -1,0 +1,13 @@
+# The fjord's test ground's views (C143's overnight biomes, tools/measure/city/ground.mjs --biome fjord): 800 m square;
+# the trough runs north from the sea (the water at 0 m) to the delta plain at its head (z from about 512), the quarter's
+# site on the plain at (440, 568); the hanging valley's lip about (648, 362), 205 m up, its fall down the east wall.
+#
+# name          eye-x eye-z eye-up   at-x at-z at-up   figure-x figure-z
+site              440   575    1.7    400  200   0.0        436      560
+delta             425   660    1.7    440  540   0.0        430      645
+fall              500   560    1.7    645  365   0.0        512      548
+shore             405   528    1.7    400  300   0.0        410      520
+wall              395   560    1.7    290  480  40.0        385      548
+above             400  -320  260.0    410  460   0.0        440      568
+above-low         720   780  130.0    420  520   0.0        440      568
+walk 440,575 436,562 432,549 428,536

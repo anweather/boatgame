@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // What lies on the test ground (C143's overnight rounds): its stones and its tufts, each placed by a fixed hash of the place in a cell a little under a metre and kept by how likely the ground there makes it, never a seed. Stones gather where water and slope put them (the gullies' floors, steep ground, the foot of the cut bank, the shingle bar's pebbles) with a few field stones in the grass, sizes many small and few large; tussocks of grass in the lush grass and hollows, rushes by the water and in wet hollows, none on bare earth, worn lines or under the water.
-public enum TestTuftKind { Tussock, Rush }
+public enum TestTuftKind { Tussock, Rush, Fern }
 
 public readonly struct TestStone
 {
@@ -41,9 +41,10 @@ public readonly struct TestTuft
 public sealed class TestGroundScatter
 {
     public const float Cell = 0.7f;
-    public const int Shapes = 6;
+    public const int Shapes = 6, Pebbles = 6;
     public readonly List<TestStone> stones = new();
     public readonly List<TestTuft> tufts = new();
+    public readonly List<TestTree> trees = new();
 
     public static TestGroundScatter Make()
     {
@@ -61,7 +62,29 @@ public sealed class TestGroundScatter
             all.stones.AddRange(row.stones);
             all.tufts.AddRange(row.tufts);
         }
+        all.Crags();
         return all;
+    }
+
+    void Crags()
+    {
+        for (int c = 0; c < TestGround.Outcrops.Length; c++)
+        {
+            var (at, reach) = TestGround.Outcrops[c];
+            int count = Mathf.RoundToInt(reach * 2.2f);
+            for (int k = 0; k < count; k++)
+            {
+                float a = (TestGround.Hash(c, k, 501) * 0.5f + 0.5f) * Mathf.PI * 2f;
+                float u = TestGround.Hash(c, k, 502) * 0.5f + 0.5f;
+                float r = reach * 0.9f * Mathf.Sqrt(u);
+                float x = at.x + Mathf.Cos(a) * r, z = at.y + Mathf.Sin(a) * r;
+                float big = 1f - r / reach;
+                float size = Mathf.Lerp(0.5f, 3.4f, big * (0.5f + 0.5f * (TestGround.Hash(c, k, 503) * 0.5f + 0.5f)));
+                float sink = 0.3f * size;
+                stones.Add(new TestStone(new Vector3(x, TestGround.Height(x, z) - sink, z), size, 0.55f + 0.35f * (TestGround.Hash(c, k, 504) * 0.5f + 0.5f),
+                    TestGround.Hash(c, k, 505) * 180f, 0.3f + 0.4f * (TestGround.Hash(c, k, 506) * 0.5f + 0.5f), Mathf.Abs((int)(TestGround.Hash(c, k, 507) * 1000f)) % Shapes));
+            }
+        }
     }
 
     void Place(int i, int j)
@@ -74,6 +97,16 @@ public sealed class TestGroundScatter
         var river = TestGround.RiverAt(x, z);
         float roll = TestGround.Hash(i, j, 403) * 0.5f + 0.5f;
         float stone = StoneChance(x, z, slope, look, river);
+        if (look.shingle > 0.3f)
+            for (int k = 0; k < Pebbles; k++)
+            {
+                if (TestGround.Hash(i, j, 451 + k) * 0.5f + 0.5f > look.shingle) continue;
+                float px = (i + 0.5f + 0.5f * TestGround.Hash(i, j, 461 + k)) * Cell, pz = (j + 0.5f + 0.5f * TestGround.Hash(i, j, 471 + k)) * Cell;
+                float u = TestGround.Hash(i, j, 481 + k) * 0.5f + 0.5f, ph = TestGround.Height(px, pz);
+                if (ph < TestGround.Water - 0.1f) continue;
+                stones.Add(new TestStone(new Vector3(px, ph, pz), Mathf.Lerp(0.03f, 0.12f, u * u), 0.4f + 0.3f * u, u * 977f % 180f,
+                    TestGround.Hash(i, j, 491 + k) * 0.5f + 0.5f, k % Shapes));
+            }
         if (roll < stone)
         {
             bool pebble = look.shingle > 0.3f;
@@ -108,7 +141,7 @@ public sealed class TestGroundScatter
         float grass = look.Grass;
         float wet = river.from < TestGround.RiverReach + 10f ? Mathf.Clamp01(1f - (river.PastEdge - 0.5f) / 6f) : 0f;
         wet = Mathf.Max(wet, Mathf.Clamp01((hollow - 0.15f) / 0.3f));
-        float clump = Mathf.Clamp01(0.5f + 1.4f * TestGround.Noise(x / 7f, z / 7f, 431) + 0.6f * TestGround.Noise(x / 2.2f, z / 2.2f, 432));
+        float clump = Mathf.Clamp01(0.15f + 1.9f * TestGround.Noise(x / 7f, z / 7f, 431) + 0.8f * TestGround.Noise(x / 2.2f, z / 2.2f, 432)) * (0.4f + 1.2f * TestGround.Patch(x, z, 22f, 434));
         float rushy = TestGround.Patch(x, z, 9f, 433);
         kind = wet > 0.35f && rushy > 0.4f ? TestTuftKind.Rush : TestTuftKind.Tussock;
         if (h < TestGround.Water + 0.05f || look.earth > 0.4f) return 0f;

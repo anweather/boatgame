@@ -2,13 +2,13 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// What lies on the test ground drawn (C143's overnight rounds): the core's TestGroundScatter as two meshes made when enabled, in the Editor too, never saved: each stone a rough faceted lump (an icosahedron pushed in and out by a fixed hash, flattened, turned and half sunk), each tuft a clump of thin blades leaning out from its foot (a tussock's arching, a rush's upright), coloured from two small palette pictures by their tone, a blade darker at its foot and paler at its tip; both cast shadows.
+// What lies and stands on the test ground drawn (C143's overnight rounds): the scatter of the ground in use (TestGrounds.Current) as meshes made when enabled, in the Editor too, never saved: each stone a rough faceted lump (an icosahedron pushed in and out by a fixed hash, flattened, turned and half sunk), each tuft a clump of thin blades leaning out from its foot (a tussock's arching, a rush's upright) or a fern's fronds arching out and down, coloured from small palette pictures by their tone, a blade darker at its foot and paler at its tip; the trees, snags, logs and shrubs by TestGroundTrees, the bark in its own material (no light through it) and the leaves in the tufts'; all cast shadows.
 [ExecuteAlways]
 public class TestGroundScattered : MonoBehaviour
 {
-    public Material stones, tufts;
+    public Material stones, tufts, bark;
 
-    const int Tones = 8;
+    const int Tones = 8, TuftColumns = 10, FernColumn = 8;
     static readonly Color[] StoneTones =
     {
         new(0.42f, 0.4f, 0.36f), new(0.5f, 0.47f, 0.41f), new(0.35f, 0.33f, 0.3f), new(0.56f, 0.53f, 0.42f),
@@ -17,6 +17,8 @@ public class TestGroundScattered : MonoBehaviour
     static readonly Color[] TuftFoot = { new(0.2f, 0.27f, 0.1f), new(0.24f, 0.3f, 0.11f), new(0.3f, 0.3f, 0.14f), new(0.18f, 0.25f, 0.09f) };
     static readonly Color[] TuftTip = { new(0.5f, 0.56f, 0.26f), new(0.66f, 0.62f, 0.36f), new(0.42f, 0.52f, 0.2f), new(0.72f, 0.66f, 0.42f) };
     static readonly Color RushFoot = new(0.16f, 0.24f, 0.09f), RushTip = new(0.42f, 0.5f, 0.22f);
+    static readonly Color[] FernFoot = { new(0.06f, 0.11f, 0.03f), new(0.1f, 0.12f, 0.04f) };
+    static readonly Color[] FernTip = { new(0.2f, 0.34f, 0.07f), new(0.3f, 0.33f, 0.1f) };
 
     readonly List<Object> made = new();
 
@@ -31,17 +33,23 @@ public class TestGroundScattered : MonoBehaviour
     public void Draw()
     {
         OnDisable();
-        var scatter = TestGroundScatter.Make();
+        var scatter = TestGrounds.Current.Scatter();
         var stonePalette = Palette("Test ground stone tones", Tones, 1, (i, _) => { var c = StoneTones[i]; c.a = 0f; return c; });
-        var tuftPalette = Palette("Test ground tuft tones", Tones, 8, TuftColour);
+        var tuftPalette = Palette("Test ground tuft tones", TuftColumns, 8, TuftColour);
         Child("Stones", StoneMesh(scatter.stones), stones, stonePalette);
         Child("Tufts", TuftMesh(scatter.tufts), tufts, tuftPalette);
+        if (scatter.trees.Count == 0) return;
+        var ground = TestGrounds.Current;
+        var (trunks, leaves) = TestGroundTrees.Make(scatter.trees, ground.Height, ground.Size);
+        var treePalette = Palette("Test ground tree tones", TestGroundTrees.Columns, TestGroundTrees.Rows, TestGroundTrees.Colour);
+        Child("Bark", trunks, bark != null ? bark : stones, treePalette);
+        Child("Leaves", leaves, tufts, treePalette);
     }
 
     static Color TuftColour(int i, int j)
     {
         float up = j / 7f;
-        Color c = i == Tones - 1 ? Color.Lerp(RushFoot, RushTip, up) : Color.Lerp(TuftFoot[i % 4], TuftTip[(i + i / 4) % 4], up * up);
+        Color c = i >= FernColumn ? Color.Lerp(FernFoot[i - FernColumn], FernTip[i - FernColumn], Mathf.Sqrt(up)) : i == Tones - 1 ? Color.Lerp(RushFoot, RushTip, up) : Color.Lerp(TuftFoot[i % 4], TuftTip[(i + i / 4) % 4], up * up);
         c.a = 1f;
         return c;
     }
@@ -122,6 +130,42 @@ public class TestGroundScattered : MonoBehaviour
         return tris;
     }
 
+    static void Fern(List<Vector3> v, List<Vector3> n, List<Vector2> uv, List<int> tri, TestTuft t, ref int salt)
+    {
+        int fronds = 6 + (int)(t.tone * 6f);
+        float column = (FernColumn + (t.tone > 0.7f ? 1 : 0) + 0.5f) / TuftColumns;
+        for (int f = 0; f < fronds; f++)
+        {
+            salt++;
+            float a = (f / (float)fronds + 0.35f * TestGround.Hash(salt, 1, 521)) * Mathf.PI * 2f + t.turn * Mathf.Deg2Rad;
+            var outward = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+            var side = new Vector3(-outward.z, 0f, outward.x);
+            float reach = t.wide * 0.5f * (0.6f + 0.4f * (TestGround.Hash(salt, 2, 521) * 0.5f + 0.5f));
+            float rise = t.high * (0.6f + 0.4f * (TestGround.Hash(salt, 3, 521) * 0.5f + 0.5f));
+            float wide = reach * 0.2f;
+            var foot = t.at + Vector3.down * 0.03f;
+            var p1 = foot + outward * reach * 0.3f + Vector3.up * rise * 0.75f;
+            var p2 = foot + outward * reach * 0.68f + Vector3.up * rise;
+            var tip = foot + outward * reach + Vector3.up * rise * (0.45f + 0.3f * TestGround.Hash(salt, 4, 521));
+            var normal = (Vector3.up + outward * 0.3f).normalized;
+            int i0 = v.Count;
+            v.Add(foot - side * wide * 0.1f); v.Add(foot + side * wide * 0.1f);
+            v.Add(p1 - side * wide * 0.9f); v.Add(p1 + side * wide * 0.9f);
+            v.Add(p2 - side * wide * 0.75f); v.Add(p2 + side * wide * 0.75f);
+            v.Add(tip);
+            for (int k = 0; k < 7; k++) n.Add(normal);
+            uv.Add(new Vector2(column, 0.06f)); uv.Add(new Vector2(column, 0.06f));
+            uv.Add(new Vector2(column, 0.5f)); uv.Add(new Vector2(column, 0.5f));
+            uv.Add(new Vector2(column, 0.8f)); uv.Add(new Vector2(column, 0.8f));
+            uv.Add(new Vector2(column, 0.94f));
+            tri.Add(i0); tri.Add(i0 + 2); tri.Add(i0 + 1);
+            tri.Add(i0 + 1); tri.Add(i0 + 2); tri.Add(i0 + 3);
+            tri.Add(i0 + 2); tri.Add(i0 + 4); tri.Add(i0 + 3);
+            tri.Add(i0 + 3); tri.Add(i0 + 4); tri.Add(i0 + 5);
+            tri.Add(i0 + 4); tri.Add(i0 + 6); tri.Add(i0 + 5);
+        }
+    }
+
     static Mesh TuftMesh(List<TestTuft> list)
     {
         var v = new List<Vector3>();
@@ -131,9 +175,14 @@ public class TestGroundScattered : MonoBehaviour
         int salt = 0;
         foreach (var t in list)
         {
+            if (t.kind == TestTuftKind.Fern)
+            {
+                Fern(v, n, uv, tri, t, ref salt);
+                continue;
+            }
             bool rush = t.kind == TestTuftKind.Rush;
             int blades = rush ? 22 : 18 + (int)(t.tone * 14f);
-            float column = rush ? (Tones - 0.5f) / Tones : (Mathf.Floor(t.tone * (Tones - 1)) + 0.5f) / Tones;
+            float column = rush ? (Tones - 0.5f) / TuftColumns : (Mathf.Floor(t.tone * (Tones - 1)) + 0.5f) / TuftColumns;
             for (int b = 0; b < blades; b++)
             {
                 salt++;

@@ -1,0 +1,150 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// The test grounds by biome (C143, the user 2026-12-08: "If we solve one, move on to a new biome"): each a 400 m square of hand-shaped ground behind one face (ITestGround: its heights, its cover as a TestLook, the colours its cover is drawn in, its water's level, what lies on it and the trees that stand on it), chosen by its key (the river valley, "valley", by default; "forest", ...), so the one scene and the one views tool draw whichever is in use. Every unevenness is a fixed hash of the place, never a seed.
+public interface ITestGround
+{
+    string Key { get; }
+    float Size { get; }
+    float Water { get; }
+    float WaterAt(float x, float z);
+    TestPalette Palette { get; }
+    float Height(float x, float z);
+    TestLook Look(float x, float z, float height, float slope, float hollow);
+    float Folded(float v);
+    TestGroundScatter Scatter();
+}
+
+public readonly struct TestPalette
+{
+    public readonly Color lush, dry, seeding, earth, wet, shingle, bed, rock, snow, sand;
+
+    public TestPalette(Color lush, Color dry, Color seeding, Color earth, Color wet, Color shingle, Color bed)
+        : this(lush, dry, seeding, earth, wet, shingle, bed, shingle, new Color(0.86f, 0.88f, 0.9f), seeding)
+    {
+    }
+
+    public TestPalette(Color lush, Color dry, Color seeding, Color earth, Color wet, Color shingle, Color bed, Color rock, Color snow, Color sand)
+    {
+        this.lush = lush;
+        this.dry = dry;
+        this.seeding = seeding;
+        this.earth = earth;
+        this.wet = wet;
+        this.shingle = shingle;
+        this.bed = bed;
+        this.rock = rock;
+        this.snow = snow;
+        this.sand = sand;
+    }
+
+    public Color Of(TestLook l)
+    {
+        var grass = Color.Lerp(Color.Lerp(dry, lush, l.lush), seeding, l.seeding * 0.55f);
+        float g = l.Grass;
+        return new Color(grass.r * g + earth.r * l.earth + wet.r * l.mud + shingle.r * l.shingle + bed.r * l.bed + rock.r * l.rock + snow.r * l.snow + sand.r * l.sand,
+            grass.g * g + earth.g * l.earth + wet.g * l.mud + shingle.g * l.shingle + bed.g * l.bed + rock.g * l.rock + snow.g * l.snow + sand.g * l.sand,
+            grass.b * g + earth.b * l.earth + wet.b * l.mud + shingle.b * l.shingle + bed.b * l.bed + rock.b * l.rock + snow.b * l.snow + sand.b * l.sand, g);
+    }
+}
+
+public enum TestTreeKind { Conifer, Broadleaf, Snag, Log, Shrub }
+
+public enum TestSpecies { Spruce, Pine, Larch, Oak, Beech, Birch, Alder, Holly }
+
+public readonly struct TestTree
+{
+    public readonly Vector3 foot;
+    public readonly float height, crown, girth, lean, turn, tone, clear;
+    public readonly TestTreeKind kind;
+    public readonly TestSpecies species;
+
+    public TestTree(Vector3 foot, float height, float crown, float girth, float lean, float turn, float tone, TestTreeKind kind, TestSpecies species, float clear)
+    {
+        this.foot = foot;
+        this.height = height;
+        this.crown = crown;
+        this.girth = girth;
+        this.lean = lean;
+        this.turn = turn;
+        this.tone = tone;
+        this.kind = kind;
+        this.species = species;
+        this.clear = clear;
+    }
+
+    public bool Living => kind == TestTreeKind.Conifer || kind == TestTreeKind.Broadleaf;
+}
+
+public static class TestGrounds
+{
+    public const string Valley = "valley";
+
+    static readonly Dictionary<string, ITestGround> all = new()
+    {
+        [Valley] = new RiverValleyGround(),
+        [ForestGround.Key] = new ForestGround(),
+        [TundraTestGround.Key] = new TundraTestGround(),
+        [MountainTestGround.Key] = new MountainTestGround(),
+        [CoastalTestGround.Key] = new CoastalTestGround(),
+        [FieldGround.Key] = new FieldGround(),
+        [FjordTestGround.Key] = new FjordTestGround(),
+    };
+
+    public static ITestGround Current { get; private set; } = all[Valley];
+
+    public static IEnumerable<string> Keys => all.Keys;
+
+    public static ITestGround Of(string key) => all.TryGetValue(key, out var g) ? g : null;
+
+    public static ITestGround Use(string key)
+    {
+        Current = Of(key) ?? throw new KeyNotFoundException($"no test ground {key}");
+        return Current;
+    }
+
+    public static float Slope(ITestGround g, float x, float z)
+    {
+        const float h = 1f;
+        float dx = (g.Height(x + h, z) - g.Height(x - h, z)) / (2f * h);
+        float dz = (g.Height(x, z + h) - g.Height(x, z - h)) / (2f * h);
+        return Mathf.Sqrt(dx * dx + dz * dz);
+    }
+
+    public static float Hollow(ITestGround g, float x, float z)
+    {
+        const float h = 6f;
+        float around = (g.Height(x + h, z) + g.Height(x - h, z) + g.Height(x, z + h) + g.Height(x, z - h)) * 0.25f;
+        return around - g.Height(x, z);
+    }
+
+    public static TestLook LookAt(ITestGround g, float x, float z)
+    {
+        float h = g.Height(x, z);
+        return g.Look(x, z, h, Slope(g, x, z), Hollow(g, x, z));
+    }
+}
+
+public sealed class RiverValleyGround : ITestGround
+{
+    static TestPalette? colours;
+
+    public static TestPalette Colours => colours ??= Made();
+
+    static TestPalette Made()
+    {
+        var earth = KitPalette.SwatchOf(KitLook.Earth).colour;
+        var shingle = Color.Lerp(KitPalette.SwatchOf(KitLook.Stone).colour, earth, 0.25f);
+        return new TestPalette(new Color(0.17f, 0.3f, 0.08f), new Color(0.34f, 0.37f, 0.16f), new Color(0.5f, 0.46f, 0.3f), earth, new Color(earth.r * 0.5f, earth.g * 0.5f, earth.b * 0.5f), shingle, new Color(0.22f, 0.2f, 0.15f));
+    }
+
+    public string Key => TestGrounds.Valley;
+    public float Size => TestGround.Size;
+    public float Water => TestGround.Water;
+    public float WaterAt(float x, float z) => float.NegativeInfinity;
+    public TestPalette Palette => Colours;
+    public float Height(float x, float z) => TestGround.Height(x, z);
+    public TestLook Look(float x, float z, float height, float slope, float hollow) => TestGround.Look(x, z, height, slope, hollow);
+    public float Folded(float v) => TestGround.Folded(v);
+    public TestGroundScatter Scatter() => TestGroundScatter.Make();
+}

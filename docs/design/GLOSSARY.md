@@ -455,6 +455,25 @@ and the sailing word follows once in brackets.
   from it cut by gullies the rain carved (branching, wandering, fanning out at its foot) and a river bend along the hill's foot, stones and tussocks lying where the ground puts them, uneven by a fixed hash and never a seed, in its own scene (`CityTestGround`) with its sky held at noon or at golden hour
   (`TestGroundLight`: the sun low behind what the eye looks at, the shadows long toward it).
 
+**Biome test ground**, and the mountain's: **cirque**, **tarn**, **arete**, **horn**, **talus**, **moraine**, **riegel**, **treeline**, **krummholz**
+: A test ground made for one biome, its quarter's site chosen on it (C143, the user, 2026-12-08: "Grounds overnight";
+  `City/Grounds/`). The mountain's (`MountainGround`, 640 m square) is an alpine valley as ice left it: a **cirque**, the
+  armchair hollow a glacier's head carved, holds a **tarn**, the small lake in its overdeepened floor; the cirque's rim
+  is an **arete**, a knife-edged crest where two cirques' walls meet, rising to a **horn**, a peak three or more cirques
+  cut. **Talus** (or scree) is the rock that falls from the walls and lies at its angle of rest (about 35 degrees) in
+  cones and aprons at their feet. A **moraine** is a ridge of rubble the ice dropped: lateral along the valley's sides,
+  terminal across it where the ice ended. A **riegel** is the rock step across a valley below a cirque, its knobs
+  smoothed by the ice up-valley and plucked steep down-valley. The **treeline** is the height above which no tree
+  stands; at it the trees grow as **krummholz**, low and pressed by the wind.
+**Fjord ground**, **trough**, **hanging valley**, **notch**, **couloir**, **scree cone**, **fan** and **delta plain** (a biome test ground's)
+: The fjord's test ground (C143's biome grounds, `FjordGround`): 800 m square, no seed. The **trough** is the U a glacier
+  carved, drowned by the sea: walls rising 330 to 450 m from the water, steepest high up, rounding onto the shoulders.
+  A **hanging valley** is a side valley whose floor stops some 200 m over the trough, its stream cut a **notch** in its
+  lip and falls from it down the wall. A **couloir** is a gully worn down the wall's fall line; under each one a **scree
+  cone** of fallen blocks lies at the angle of repose, largest at its toe. A **fan** is the gentler cone a stream builds
+  where it leaves the wall (the fall's). The **delta plain** is the flat the river laid at the trough's head, a metre or
+  two over the water, ending in a low bank onto tidal flats; the quarter's site is on it.
+
 **The sea's reach**, **embankment**, **boardwalk** and **mooring**
 : How high the sea runs up a great city's shore (C41, `CityShore`): the game has no tide, so it is the surf's highest
   run-up, 1.2 m (0.4 of a 4 m sea), less only inside a reef away from the channel the city dredged through it. No street,
@@ -660,6 +679,19 @@ and the sailing word follows once in brackets.
 **Cloud cap**
 : The cloud that lies over the forest island's peak and streams off downwind (B148, `ForestCap`, drawn by `ForestBeacon`): damp air carried over its ridge rises and heaps there while other clouds drift by, so it marks the island when the island itself is lost in haze or under the horizon. None in dry air, none under a storm's own cloud; when it is thick, rain hangs on the island's weather side under it.
 
+**Coastal ground** (a biome test ground), **wave-cut platform**, **tide pool**, **geo**, **sea stack**, **strandline**, **foredune**, **dune slack**, **marram**
+: The island coast's test ground (C143's biome grounds, `CoastalGround`): a cove 400 m square between two rocky
+  headlands, made by hand and a fixed hash, never a seed. A headland's **sea cliffs** stand where the sea reaches their
+  foot; where sand or land lies there they are old cliffs, grassed and scree-covered. At their foot the sea has cut a
+  **wave-cut platform**: a shelf of bare rock about the water level, wet and weedy low down, cut by surge channels along
+  its joints, holding **tide pools** (water held in hollows of the rock above the sea's level). A **geo** is a narrow
+  inlet the sea has cut into a cliff along a joint; a **sea stack** a pillar of the headland left standing on the
+  platform. The beach's **berm** is the top of the swash, its **strandline** the broken line of wrack and driftwood the
+  last high water left there; behind it the **foredune**, the first ridge of blown sand, held by **marram** (a tall,
+  stiff grass that grows up through the sand), then older dunes under **dune grass** (the sand fixed, a thin sward),
+  with a damp **dune slack** between them where rushes grow. A stretch of **shingle** (rounded pebbles) lies at the
+  stream's mouth and against the east headland. Its quarter's site is the flat behind the dunes, by the stream.
+
 **Colony**
 : The birds of one kind that spend the night on one island. They leave after
   dawn, fish by day and are home by dusk (D14).
@@ -775,6 +807,17 @@ and the sailing word follows once in brackets.
   4 s and breaks the mast if its sail is up. After it the starting wind
   blows at half strength and the crew rows in to the new mast; it is the
   same every game, and the same warning a real squall gives.
+
+**Field ground** (a biome test ground), its **headland**, **tramlines**, **ridge and furrow** and **sunken lane**
+: The worked farmland's test ground (C143's biome test grounds, `FieldGround`, `FieldGroundScatter`): old enclosed
+  fields on a slope falling south to a brook, made by hand and a fixed hash, never a seed. Each field (the land nearest
+  one of a jittered grid of seeds about 80 m apart, its edges warped) is worked one way: ploughed in furrows, young corn
+  in drill rows, stubble, pasture, hay meadow, or old **ridge and furrow** (pasture over the long low ridges an old
+  plough left, 7.5 m apart, a third of a metre high). Most of its edges carry a **hedgerow** on a low bank with a gap
+  now and then, an oak standing out of it; inside the hedge the **headland**, the uncut strip the plough turns on. A
+  cropped field has **tramlines**, the bare paired wheel tracks the tractor keeps to. A **sunken lane** winds between
+  the fields, worn below them between its hedge banks, gravel in its ruts and grass up its middle; the quarter's site is
+  a green by its bend.
 
 **Field patch**, **plot** and **hedgerow**
 : Farmland on an island (D30): a ragged patch of plots, each its own crop, a hedgerow along every edge.
@@ -1995,6 +2038,19 @@ and the sailing word follows once in brackets.
 : The sea's level rising and falling on a fixed schedule. A gap in a reef may
   be passable only near high water; **slack water** is the still time
   between.
+
+**Tundra ground** (a biome test ground), and its **ice-wedge polygons**, **thaw ponds**, **pingo**, **beaded stream**,
+**braid plain** and **frost boils**
+: The tundra's test ground (C143's biome test grounds, `TundraGround`, `TundraGroundScatter`): a low arctic plain 400 m
+  square, no seed. **Ice-wedge polygons**: the plain cracked by frost into cells 5 to 25 m across, each bounded by a
+  trough over an ice wedge; **low-centred** where wet (rims either side of the trough, a wet or pooled middle),
+  **high-centred** where the wedges have thawed (deep troughs, a dry domed middle). **Thaw ponds**: water in hollows
+  where ground ice melted, long across the wind, each at its own level. A **pingo**: a hill of ground pushed up by ice
+  in a drained thaw pond's basin, its summit cracked; an old one collapses to a ring round a pond. A **beaded stream**:
+  a small stream running along the troughs, its pools (beads) where they meet. A **braid plain**: a meltwater stream's
+  gravel floor, its channels splitting and joining. **Frost boils**: bare round patches of earth the frost churns up,
+  stones pushed to their rims. Its covers: moss, **lichen** (pale, on dry ground and gravel), **sedge** (grassy, wet
+  ground), shingle, sand, earth, mud, snow and water.
 
 **Tag** and **home free**
 : Hide and seek's two ends for a hider (G4, `Games/HideAndSeek`). A **tag** is a seeker's empty hand closed on a hider

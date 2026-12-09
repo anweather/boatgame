@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The city's test ground pictured (C143): in the open Editor, in edit mode (no Play mode), the test ground's scene (Scenes/Modules/CityTestGround.unity: the hand-shaped ground of TestGround, its river's water, the procedural sky, a 1.8 m figure, a camera; TestGroundPart) opened and each view of the views file (tools/measure/city/ground-views.txt) taken at noon and at golden hour (TestGroundLight: the sun held, at golden hour low behind what the eye looks at), the figure stood where the view says, the shadows drawn to 300 m for the picture (the pipeline's own distance put back after); each eye's ground read from the scene's collider against the core's height; a contact sheet of them all (ground-sheet.py), and the first view drawn ten times for a frame's time in the Editor; --film the views file's walk filmed at the eyes' height at a walker's pace (1.5 m/s, 24 pictures a second) at golden hour (--film-hour noon) into walk-<hour>.mp4 (ffmpeg) with a still from its middle. Into <folder>/<view>-<hour>.png. The scene is left unsaved and the sailing test opened again. Takes the graphics lock.
+// The city's test ground pictured (C143): in the open Editor, in edit mode (no Play mode), the test ground's scene (Scenes/Modules/CityTestGround.unity: the hand-shaped ground of TestGround, its river's water, the procedural sky, a 1.8 m figure, a camera; TestGroundPart) opened and each view of the views file (tools/measure/city/ground-views.txt) taken at noon and at golden hour (TestGroundLight: the sun held, at golden hour low behind what the eye looks at), the figure stood where the view says, the shadows drawn to 300 m for the picture (the pipeline's own distance put back after); each eye's ground read from the scene's collider against the core's height; a contact sheet of them all (ground-sheet.py), and the first view drawn ten times for a frame's time in the Editor; --film the views file's walk filmed at the eyes' height at a walker's pace (1.5 m/s, 24 pictures a second) at golden hour (--film-hour noon) into walk-<hour>.mp4 (ffmpeg) with a still from its middle. Into <folder>/<view>-<hour>.png. The scene is left unsaved and the sailing test opened again. --biome <key> pictures that test ground (TestGrounds: valley, the default, forest, ...) from its own views file (ground-views-<key>.txt), the river valley put back after. Takes the graphics lock.
 import { mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
@@ -8,13 +8,14 @@ import * as editor from '../../lib/editor.mjs';
 import { take, release } from '../../lib/lock.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const usage = 'node tools/measure/city/ground.mjs <folder> [--views <file>] [--only a,b] [--hours noon,golden] [--size 1600x900] [--film] [--film-only] [--film-hour golden|noon] [--no-sheet]';
+const usage = 'node tools/measure/city/ground.mjs <folder> [--views <file>] [--only a,b] [--hours noon,golden] [--size 1600x900] [--film] [--film-only] [--film-hour golden|noon] [--no-sheet] [--biome valley|forest|...]';
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 const args = isMain ? process.argv.slice(2) : ['.'];
 if (isMain && (!args[0] || args.includes('--help'))) { console.log(usage); process.exit(args[0] ? 0 : 1); }
 const flag = (n, d) => { const i = args.indexOf(n); return i >= 0 && args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : d; };
 const folder = path.resolve(args[0]);
-const viewsFile = path.resolve(flag('--views', path.join(here, 'ground-views.txt')));
+const biome = flag('--biome', 'valley');
+const viewsFile = path.resolve(flag('--views', path.join(here, biome === 'valley' ? 'ground-views.txt' : `ground-views-${biome}.txt`)));
 const only = flag('--only', null)?.split(',');
 const hours = flag('--hours', 'noon,golden').split(',');
 const [W, H] = flag('--size', '1600x900').split('x').map(Number);
@@ -62,16 +63,23 @@ const hold = (hour, fx, fz) => `TestGroundSky.Hold(TestGroundLight.Named("${hour
 const shootCode = (file, eye, at, figure, hour, quality = 'png', facing = [at[0] - eye[0], at[1] - eye[1]]) => `
   var cam = UnityEngine.GameObject.Find("Test ground camera").GetComponent<UnityEngine.Camera>();
   var fig = UnityEngine.GameObject.Find("Figure, 1.8 m");
-  fig.transform.position = new UnityEngine.Vector3(${f(figure[0])}, TestGround.Height(${f(figure[0])}, ${f(figure[1])}) + 0.9f, ${f(figure[1])});
-  var eye = new UnityEngine.Vector3(${f(eye[0])}, TestGround.Height(${f(eye[0])}, ${f(eye[1])}) + ${f(eye[2])}, ${f(eye[1])});
-  var at = new UnityEngine.Vector3(${f(at[0])}, TestGround.Height(${f(at[0])}, ${f(at[1])}) + ${f(at[2])}, ${f(at[1])});
+  fig.transform.position = new UnityEngine.Vector3(${f(figure[0])}, TestGrounds.Current.Height(${f(figure[0])}, ${f(figure[1])}) + 0.9f, ${f(figure[1])});
+  var eye = new UnityEngine.Vector3(${f(eye[0])}, TestGrounds.Current.Height(${f(eye[0])}, ${f(eye[1])}) + ${f(eye[2])}, ${f(eye[1])});
+  var at = new UnityEngine.Vector3(${f(at[0])}, TestGrounds.Current.Height(${f(at[0])}, ${f(at[1])}) + ${f(at[2])}, ${f(at[1])});
   cam.transform.SetPositionAndRotation(eye, UnityEngine.Quaternion.LookRotation(at - eye));
   ${hold(hour, facing[0], facing[1])}
   var rt = new UnityEngine.RenderTexture(${W}, ${H}, 24); var was = UnityEngine.RenderTexture.active; cam.targetTexture = rt; cam.Render();
   UnityEngine.RenderTexture.active = rt; var tex = new UnityEngine.Texture2D(${W}, ${H}, UnityEngine.TextureFormat.RGB24, false); tex.ReadPixels(new UnityEngine.Rect(0, 0, ${W}, ${H}), 0, 0); tex.Apply();
   cam.targetTexture = null; UnityEngine.RenderTexture.active = was; System.IO.File.WriteAllBytes("${slash(file)}", ${quality === 'png' ? 'tex.EncodeToPNG()' : 'tex.EncodeToJPG(88)'}); UnityEngine.Object.DestroyImmediate(tex); rt.Release(); UnityEngine.Object.DestroyImmediate(rt);`;
 
-const readGround = (x, z) => `{ var g = UnityEngine.GameObject.Find("Test ground").GetComponent<UnityEngine.MeshCollider>(); UnityEngine.RaycastHit hit; float drawn = g.Raycast(new UnityEngine.Ray(new UnityEngine.Vector3(${f(x)}, 500f, ${f(z)}), UnityEngine.Vector3.down), out hit, 1000f) ? hit.point.y : float.NaN; said.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:0.00} m drawn, {1:0.00} the core's", drawn, TestGround.Height(${f(x)}, ${f(z)}))); }`;
+const readGround = (x, z) => `{ var g = UnityEngine.GameObject.Find("Test ground").GetComponent<UnityEngine.MeshCollider>(); UnityEngine.RaycastHit hit; float drawn = g.Raycast(new UnityEngine.Ray(new UnityEngine.Vector3(${f(x)}, 500f, ${f(z)}), UnityEngine.Vector3.down), out hit, 1000f) ? hit.point.y : float.NaN; said.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:0.00} m drawn, {1:0.00} the core's", drawn, TestGrounds.Current.Height(${f(x)}, ${f(z)}))); }`;
+
+const useGround = (key) => `TestGrounds.Use("${key}");
+  foreach (var d in UnityEngine.Object.FindObjectsByType<TestGroundDrawn>(UnityEngine.FindObjectsSortMode.None)) d.Draw();
+  foreach (var s in UnityEngine.Object.FindObjectsByType<TestGroundScattered>(UnityEngine.FindObjectsSortMode.None)) s.Draw();
+  foreach (var g in UnityEngine.Object.FindObjectsByType<TestGroundGrass>(UnityEngine.FindObjectsSortMode.None)) g.Make(new UnityEngine.Vector2(-9999f, -9999f));
+  var water = UnityEngine.GameObject.Find("Test ground water").transform; water.position = new UnityEngine.Vector3(water.position.x, TestGrounds.Current.Water, water.position.z);
+  return 1;`;
 
 const shadows = (metres) => `var urp = UnityEngine.Rendering.Universal.UniversalRenderPipeline.asset; float was = urp.shadowDistance; urp.shadowDistance = ${f(metres)}; return was.ToString(System.Globalization.CultureInfo.InvariantCulture);`;
 
@@ -87,6 +95,7 @@ async function main() {
     if (await editor.playing()) await editor.stopPlay();
     await editor.evaluate(`UnityEditor.ShaderUtil.allowAsyncCompilation = false; UnityEditor.SceneManagement.EditorSceneManager.OpenScene("${scene}"); return 1;`, { timeoutSeconds: 120 });
     kept = editor.text(await editor.evaluate(shadows(300)));
+    if (biome !== 'valley') await editor.evaluate(useGround(biome), { timeoutSeconds: 300 });
     if (!filmOnly) {
       for (const v of chosen) {
         for (const hour of hours) {
@@ -98,8 +107,8 @@ async function main() {
       if (chosen.length) {
         const v = chosen[0];
         const ms = editor.text(await editor.evaluate(`var cam = UnityEngine.GameObject.Find("Test ground camera").GetComponent<UnityEngine.Camera>();
-          var eye = new UnityEngine.Vector3(${f(v.eye[0])}, TestGround.Height(${f(v.eye[0])}, ${f(v.eye[1])}) + ${f(v.eye[2])}, ${f(v.eye[1])});
-          var at = new UnityEngine.Vector3(${f(v.at[0])}, TestGround.Height(${f(v.at[0])}, ${f(v.at[1])}) + ${f(v.at[2])}, ${f(v.at[1])});
+          var eye = new UnityEngine.Vector3(${f(v.eye[0])}, TestGrounds.Current.Height(${f(v.eye[0])}, ${f(v.eye[1])}) + ${f(v.eye[2])}, ${f(v.eye[1])});
+          var at = new UnityEngine.Vector3(${f(v.at[0])}, TestGrounds.Current.Height(${f(v.at[0])}, ${f(v.at[1])}) + ${f(v.at[2])}, ${f(v.at[1])});
           cam.transform.SetPositionAndRotation(eye, UnityEngine.Quaternion.LookRotation(at - eye));
           var rt = new UnityEngine.RenderTexture(${W}, ${H}, 24); cam.targetTexture = rt; cam.Render(); UnityEngine.GL.Flush();
           var watch = System.Diagnostics.Stopwatch.StartNew(); for (int k = 0; k < 10; k++) cam.Render(); var tex = new UnityEngine.Texture2D(1, 1); UnityEngine.RenderTexture.active = rt; tex.ReadPixels(new UnityEngine.Rect(0, 0, 1, 1), 0, 0); UnityEngine.RenderTexture.active = null;
@@ -138,12 +147,12 @@ async function main() {
         }
         await editor.evaluate(`var n = new float[] { ${ns.map((v) => f(v)).join(',')} };
           var cam = UnityEngine.GameObject.Find("Test ground camera").GetComponent<UnityEngine.Camera>();
-          UnityEngine.GameObject.Find("Figure, 1.8 m").transform.position = new UnityEngine.Vector3(${f(fig[0])}, TestGround.Height(${f(fig[0])}, ${f(fig[1])}) + 0.9f, ${f(fig[1])});
+          UnityEngine.GameObject.Find("Figure, 1.8 m").transform.position = new UnityEngine.Vector3(${f(fig[0])}, TestGrounds.Current.Height(${f(fig[0])}, ${f(fig[1])}) + 0.9f, ${f(fig[1])});
           ${hold(filmHour, ex - sx, ez - sz)}
           var rt = new UnityEngine.RenderTexture(${W}, ${H}, 24); var tex = new UnityEngine.Texture2D(${W}, ${H}, UnityEngine.TextureFormat.RGB24, false); var was = UnityEngine.RenderTexture.active;
           for (int k = 0; k < n.Length; k += 6) {
-            var eye = new UnityEngine.Vector3(n[k + 1], TestGround.Height(n[k + 1], n[k + 2]) + n[k + 3], n[k + 2]);
-            var to = new UnityEngine.Vector3(n[k + 4], TestGround.Height(n[k + 4], n[k + 5]) + 1.45f, n[k + 5]);
+            var eye = new UnityEngine.Vector3(n[k + 1], TestGrounds.Current.Height(n[k + 1], n[k + 2]) + n[k + 3], n[k + 2]);
+            var to = new UnityEngine.Vector3(n[k + 4], TestGrounds.Current.Height(n[k + 4], n[k + 5]) + 1.45f, n[k + 5]);
             cam.transform.SetPositionAndRotation(eye, UnityEngine.Quaternion.LookRotation(to - eye));
             cam.targetTexture = rt; cam.Render(); UnityEngine.RenderTexture.active = rt; tex.ReadPixels(new UnityEngine.Rect(0, 0, ${W}, ${H}), 0, 0); tex.Apply();
             cam.targetTexture = null; UnityEngine.RenderTexture.active = was;
@@ -161,7 +170,11 @@ async function main() {
       if (made.status === 0) rmSync(frames, { recursive: true, force: true });
     }
   } finally {
-    if (kept !== null) await editor.tryEvaluate(shadows(Number(kept)));
+    if (kept !== null) {
+      await editor.tryEvaluate(shadows(Number(kept)));
+      await editor.tryEvaluate(`${hold('noon', 0, 1)} return 1;`);
+      if (biome !== 'valley') await editor.tryEvaluate(useGround('valley'), { timeoutSeconds: 300 });
+    }
     await editor.tryEvaluate(`UnityEditor.SceneManagement.EditorSceneManager.OpenScene("${world}", UnityEditor.SceneManagement.OpenSceneMode.Single); return 1;`, { timeoutSeconds: 120 });
     release();
   }

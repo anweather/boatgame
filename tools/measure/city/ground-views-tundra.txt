@@ -1,0 +1,15 @@
+# The tundra's test ground's views (C143's overnight biomes, tools/measure/city/ground.mjs --biome tundra): the quarter's
+# site on the gravel terrace about (166, 196), north-west of the braided stream; the pingo at (122, 306), the great pond
+# at (262, 346), the beaded stream about x 270 to 280.
+# As ground-views.txt: a view's name, the eye's x z and its height over the ground, the point looked at x z and its
+# height over the ground, and where the 1.8 m figure stands (x z).
+#
+# name          eye-x eye-z eye-up   at-x at-z at-up   figure-x figure-z
+site              150   180    1.7    230  215   0.5        172      200
+braid             230   170    1.7    320  215   0.0        240      180
+pingo             180   330    1.7    122  306  10.0        165      325
+pond              225   325    1.7    262  346   0.0        238      332
+polygons          330   330    1.7    390  390   0.0        340      338
+above             430   -60  110.0    200  200   0.0        166      196
+above-low         -70   340   60.0    200  200   0.0        166      196
+walk 150,180 160,190 170,200 180,210
