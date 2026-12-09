@@ -227,6 +227,9 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/Things/ThingTools.cs"               Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Things/ThingToys.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Things/ThingYard.cs"                Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Things/CottageHousehold.cs"         Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Things/CottageInteriors.cs"         Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Things/InteriorPlan.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/CoastalVillage.cs"         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/CoastalVillageData.cs"     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/FieldVillage.cs"           Module="islandmaker" />

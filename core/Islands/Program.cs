@@ -52,6 +52,7 @@ public static class Program
         if (what == "village-forest") return ForestVillageTool.Run(args);
         if (what == "village-views") return VillageViewsTool.Run(args);
         if (what == "things-kit") return ThingsKitTool.Run(args);
+        if (what == "things-interior") return ThingsInteriorTool.Run(args);
         if (what == "citytable")
         {
             var chosen = args.Length > 1 ? args.Skip(1).ToArray() : new[] { "1:1", "1:2", "1:3", "1:4", "1:5", "6:chalk", "9:grid", "13:bone", "5:stilt", "4:caps" };
