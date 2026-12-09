@@ -309,7 +309,7 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   (slope under 0.08) between its north bank and the hill at x 230 (where the fishing quarter is to go: river, road,
   homes). Two worn lines (`Worn`). `TestGround.Look` gives each point's blend: river bed, mud along the water, shingle on
   the bar, earth scarred by a noise past slope `EarthFrom` (0.8) and on the worn lines (wandering), grass lush in hollows and by the water and drier on
-  the crowns. Past its edges the ground goes on as at the edge, out 1.6 km, so the horizon is ground in haze.
+  the crowns. The ground is drawn out 1.6 km past its edges, so the horizon is ground in haze.
   `Scene/TestGroundDrawn` draws it in the Editor too ([ExecuteAlways], never saved): a metre apart in the square, wider
   out, the same mesh its collider, coloured by a picture of half-metre points blended from `Look` (no sawtooth), each
   edge's last 60 m folded back and forth beyond it (its alpha how much is grass); about 1.5 s to make. Drawn in its own
@@ -318,7 +318,13 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   sun ahead of the eye, `_Glow`). Its stones and tufts (`IslandMaker/City/TestGroundScatter`, `TestGroundScatterTests`:
   stones in the gullies, on steep ground, at the cut bank's foot and the bar's pebbles, a few field stones; tussocks in
   the lush grass, rushes by the water; about 11,700 and 18,000) drawn by `Scene/TestGroundScattered` (two meshes, faceted
-  lumps and clumps of blades, shadows on). `dotnet run --project core/Islands -c Release -- testground <png>` draws it from
+  lumps and clumps of blades, shadows on). Grass blades round the camera (C143 round 2, `IslandMaker/City/TestGroundBlades`:
+  each blade of a cell placed by a fixed hash, so any eye sees the same blade; three to a 0.1 m cell to 6 m, four to a
+  0.2 m cell to 14 m, four to a 0.5 m cell out to 36 m, only on grass, taller where lush; about 80,000) drawn by
+  `Scene/TestGroundGrass`, made again as the test ground's camera begins to draw once it has moved 3 m. Past the square
+  the ground goes on in its own broad shape (its gullies folded back and forth from the edge, `TestGround.Folded`, as the
+  ground's picture is) and the river runs on to 900 m each way; before, the edge's heights were drawn out in straight
+  lines to the haze. A frame of the flat view in the Editor: 20 ms with the stones and tufts, 35 with the blades. `dotnet run --project core/Islands -c Release -- testground <png>` draws it from
   above as a hillshade without the Editor (heights in about 0.4 s in .NET). The water a plane at its level; a 1.8 m figure.
   `Scene/TestGroundSky.Hold(light, facing)` holds the sky at `TestGroundLight.Noon` (62 degrees up from the
   south-south-west) or `Golden` (8 degrees up, behind what the eye looks at and 35 degrees to one side so slopes catch

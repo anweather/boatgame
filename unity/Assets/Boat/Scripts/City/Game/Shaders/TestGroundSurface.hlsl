@@ -7,9 +7,9 @@ float _Glow;
 
 float TGHash(float2 p)
 {
-    p = frac(p * float2(123.34, 456.21));
-    p += dot(p, p + 45.32);
-    return frac(p.x * p.y);
+    float3 q = frac(float3(p.xyx) * 0.1031);
+    q += dot(q, q.yzx + 33.33);
+    return frac((q.x + q.y) * q.z);
 }
 
 float TGNoise(float2 p)
@@ -44,10 +44,10 @@ void TGGrain(float3 positionWS, inout float3 normalWS, inout half3 albedo, half 
     half3 deep = half3(0.09, 0.17, 0.05);
     half lum = dot(albedo, half3(0.3, 0.59, 0.11));
     half3 grassy = albedo;
-    grassy = lerp(grassy, straw * (0.7 + lum), saturate(1.2 * broad + 0.35 * middle) * 0.45);
+    grassy = lerp(grassy, straw * (0.7 + lum), saturate(1.2 * broad + 0.35 * middle) * 0.25);
     grassy = lerp(grassy, deep, saturate(-1.2 * broad - 0.4 * middle) * 0.4);
-    grassy *= 1.0 + 0.25 * middle + 0.15 * fine + 0.6 * blade;
-    grassy = lerp(grassy, straw * 1.1, saturate(blade * 3.0) * 0.25 * TGSeen(0.075, footprint));
+    grassy *= 1.0 + 0.3 * middle + 0.06 * fine + 0.15 * blade;
+    
 
     half3 bare = albedo * (1.0 + 0.6 * broad + 0.5 * middle + 0.6 * fine + 0.8 * blade);
     bare *= lerp(1.0, 0.55, saturate(TGNoise(p / 0.18 + 2.2) * 3.0 - 2.1) * TGSeen(0.18, footprint));

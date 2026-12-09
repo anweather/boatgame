@@ -1,9 +1,9 @@
-// The test ground's scene (C143, the user 2026-12-08: one quarter made right first on made ground, no seed): laid only into ModuleScenes' "CityTestGround", beside the building kit's looks: the hand-shaped ground (TestGround, drawn by TestGroundDrawn in its own material, Boat/Test ground) in grass, earth and a river bed, its stones and tufts (TestGroundScattered), the river's water a still plane at its level, a sun and the procedural sky held at noon (TestGroundSky), a figure 1.8 m high on the flat by the river bend for scale, and a camera (Test ground camera) the tools aim. No sea, weather, islands, boats, player or net: tools/measure/city/ground.mjs pictures it in the Editor, without Play mode.
+// The test ground's scene (C143, the user 2026-12-08: one quarter made right first on made ground, no seed): laid only into ModuleScenes' "CityTestGround", beside the building kit's looks: the hand-shaped ground (TestGround, drawn by TestGroundDrawn in its own material, Boat/Test ground) in grass, earth and a river bed, its stones and tufts (TestGroundScattered), grass blades round the camera (TestGroundGrass), the river's water a still plane at its level, a sun and the procedural sky held at noon (TestGroundSky), a figure 1.8 m high on the flat by the river bend for scale, and a camera (Test ground camera) the tools aim. No sea, weather, islands, boats, player or net: tools/measure/city/ground.mjs pictures it in the Editor, without Play mode.
 using UnityEngine;
 
 public class TestGroundPart : ScenePart
 {
-    public const string CameraName = "Test ground camera", GroundName = "Test ground", WaterName = "Test ground water", FigureName = "Figure, 1.8 m", ScatteredName = "Test ground stones and tufts", ShaderName = "Boat/Test ground";
+    public const string CameraName = "Test ground camera", GroundName = "Test ground", WaterName = "Test ground water", FigureName = "Figure, 1.8 m", ScatteredName = "Test ground stones and tufts", GrassName = "Test ground grass", ShaderName = "Boat/Test ground";
     public const float FigureHigh = 1.8f;
     public static readonly Vector2 FigureAt = new(230f, 192f);
 
@@ -33,6 +33,12 @@ public class TestGroundPart : ScenePart
         UnityEditor.EditorUtility.SetDirty(scattered.stones);
         UnityEditor.EditorUtility.SetDirty(scattered.tufts);
         scattered.Draw();
+        var grass = new GameObject(GrassName).AddComponent<TestGroundGrass>();
+        grass.blades = SceneKit.Mat("Test ground blades", shader, Color.white, 0.05f);
+        grass.blades.SetFloat("_Cull", 0f);
+        grass.blades.SetFloat("_Grain", 0f);
+        grass.blades.SetFloat("_Glow", 1.2f);
+        UnityEditor.EditorUtility.SetDirty(grass.blades);
         float across = TestGround.Size + 2f * TestGroundDrawn.Beyond;
         var water = GameObject.CreatePrimitive(PrimitiveType.Quad);
         water.name = WaterName;
