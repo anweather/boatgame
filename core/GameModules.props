@@ -183,6 +183,8 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/SaltKit.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/StiltKit.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/TerraceFlights.cs"                  Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/TestGround.cs"                      Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/TestGroundLight.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityBare.cs"                             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityClear.cs"                            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityExtent.cs"                           Module="islandmaker" />

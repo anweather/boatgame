@@ -291,6 +291,23 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   net; not in the build. `tools/measure/city/kit.mjs` draws a kind there in the Editor without Play mode and renders the
   camera: a building type's four variations and five pictures 2.3 s, the whole run with the scene's opening 7 s (46 s in
   the city's scene in Play mode before). The city's scene stays for laying a kind in the streets.
+- **The test ground** (C143, the user 2026-12-08: one quarter made right first on made ground, no seed;
+  `docs/design/studies/city-from-ground/README.md`): `Scenes/Modules/CityTestGround.unity` (`Editor/TestGroundPart`, not
+  in the build). The ground is the core's `IslandMaker/City/TestGround` (plain numbers chosen by hand, `TestGroundTests`):
+  400 m square, x east and z north from its south-west corner; a flat stretch at 2.5 m in the south, a hillside rising
+  from a foot line about z 200 to 245 by 30 to 44 m over 110 to 150 m (a smoothstep, so its foot and top are gentle,
+  steepest about 0.55), a spur and a hollow on it, and a river bend 18 m wide and 2.5 m deep, its water held at 1 m,
+  running along the hill's foot and bulging 60 m south into the flat, with a flat strip about 24 m wide between its north
+  bank and the hill at x 230 (where the fishing quarter is to go: river, road, homes). Past its edges the ground goes on as
+  at the edge, out 1.6 km, so the horizon is ground in haze. `Scene/TestGroundDrawn` draws it in the Editor too ([ExecuteAlways],
+  never saved): 2 m apart in the square, wider out, grass, earth (slopes over 0.7, the river's banks) or river bed a
+  point, the same mesh its collider; the water a plane at its level; a 1.8 m figure. `Scene/TestGroundSky.Hold(light,
+  facing)` holds the sky at `TestGroundLight.Noon` (62 degrees up from the south-south-west) or `Golden` (7 degrees up,
+  behind what the eye looks at, warm), over Unity's procedural sky. `TestGroundSceneTests` reads the scene's collider
+  against the core (within 1 cm at the grid's points). `node tools/measure/city/ground.mjs <folder> [--film]` takes
+  `tools/measure/city/ground-views.txt` (ten views: the flat, the river from the flat, along and across the bank, the
+  strip, up and down the slope, across the hill, two above) at both hours and a contact sheet, about 10 s; `--film` the
+  views file's walk at golden hour (69 s of film, about 40 s to make).
 
 ## Drawing a kit recipe (C45, for C44 too)
 

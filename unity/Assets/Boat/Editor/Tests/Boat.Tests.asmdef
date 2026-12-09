@@ -1,7 +1,7 @@
 {
     "name": "Boat.Tests",
     "rootNamespace": "",
-    "references": ["Boat.CityScene", "Boat.Parts", "Boat.Editor", "UnityEngine.TestRunner", "UnityEditor.TestRunner", "Boat.Analyzers"],
+    "references": ["Boat.CityScene", "Boat.IslandMaker", "Boat.Parts", "Boat.Editor", "UnityEngine.TestRunner", "UnityEditor.TestRunner", "Boat.Analyzers"],
     "includePlatforms": ["Editor"],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
