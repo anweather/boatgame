@@ -249,3 +249,13 @@ sheets in `docs/design/studies/city-from-ground/things/kit/`).
   196); the picture tool draws from it and the PC can make the meshes from it.
 - **Iron** is drawn in the hull's dark look (`Tarred`) and **clay** in trodden earth's (`Earth`): the kit has no iron
   or fired clay of its own.
+- **Drawn on the test grounds** (`ThingPieces`, furniture-brief.md part 4): each part a kit solid in a shared look
+  (`ThingPieces.Look`: logs and straw in their old looks, stone as rubble, clay as cob, a mend fresh plank), its
+  variation fixed by the house's seed (the hearth always the raised one, so its pot and kettle sit on it). A lived-in
+  cottage of the fishing quarter or a village (one `CottageInteriors` lays out) is **hollow**: its openings
+  `KitOpening.Opened` (no dark door or glass; a window a cross of tarred bars), an earth floor (`kit.earthfloor`), its
+  things where `InteriorPlan` puts them, embers (`kit.ember`) in the hearth and a point light over them
+  (`KitMesh.hearths`, lit by `TestGroundScattered`, soft shadows, 4.5 m). The ground inside its walls is bare earth with
+  no grass or stones (`WorkedGround.Indoors`). The yards' things are drawn where `YardPlan` lays them, a washline as two
+  poles, a sagging line and cloth. Views `inside`, `in-door` and `yard` in each village's and the quarter's views file;
+  `things-interior --views` (core/Islands) prints them for the fullest cottage with a hearth and a window.

@@ -1,4 +1,4 @@
-// The household things drawn in the kit (furniture-brief.md part 4): every part of every thing in a look the kit has, a lived-in cottage's openings open to see in through, its inside floored and its hearth lit within its walls, and the yards' things standing on their ground.
+// The household things drawn in the kit (furniture-brief.md part 4): every part of every thing in a look the kit has, a lived-in cottage's openings open to see in through, its inside floored and its hearth lit within its walls, its floor bare earth, and the yards' things standing on their ground.
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -52,5 +52,22 @@ public class ThingPiecesTests
         foreach (ThingKind k in ThingKinds.All)
             for (int seed = 0; seed < 40; seed++)
                 Assert.That(ThingPieces.Variation(k, seed, seed * 3), Is.InRange(0, ThingKit.Variations(k) - 1));
+    }
+
+    [Test]
+    public void TheFloorInsideALivedInCottageIsBareEarth()
+    {
+        var ground = FishingQuarter.Make();
+        foreach (var lay in CottageInteriors.Of(FishingQuarter.Key).Take(6))
+        {
+            var c = lay.cottage;
+            var middle = c.World(new Vector2(c.wide * 0.5f, c.deep * 0.5f));
+            var before = c.World(new Vector2(c.wide * 0.5f, -1f));
+            Assert.IsTrue(ground.Indoors(middle), c.name);
+            Assert.IsFalse(ground.Indoors(before), c.name);
+            var look = ground.Look(middle.x, middle.y, ground.Height(middle.x, middle.y), 0f, 0f);
+            Assert.AreEqual(0f, look.lush, 1e-4f, c.name);
+            Assert.AreEqual(0f, look.seeding, 1e-4f, c.name);
+        }
     }
 }

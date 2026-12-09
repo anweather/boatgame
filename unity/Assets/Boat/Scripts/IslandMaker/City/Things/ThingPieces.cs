@@ -50,8 +50,8 @@ public static class ThingPieces
     {
         var c = l.cottage;
         var r = new KitRecipe(City, "inside", BuildingRole.PoorHouse, false, c.wide, c.deep, c.seed);
-        r.Begin(KitPart.Floor, CityLooks.Dulled);
-        r.Box(CityLooks.Dulled, new Vector3(c.thick, 0f, c.thick), new Vector3(c.wide - c.thick, FloorHigh, c.deep - c.thick));
+        r.Begin(KitPart.Floor, CityLooks.EarthFloor);
+        r.Box(CityLooks.EarthFloor, new Vector3(c.thick, 0f, c.thick), new Vector3(c.wide - c.thick, FloorHigh, c.deep - c.thick));
         var turn = Quaternion.Euler(0f, c.turn, 0f);
         var corner = new Vector3(c.corner.x, c.floor, c.corner.y);
         for (int n = 0; n < l.things.Count; n++)

@@ -303,8 +303,11 @@ public static class ThingsInteriorTool
             var hearth = lay.things.First(t => t.kind == ThingKind.Hearth);
             float door = (lay.door.from + lay.door.to) * 0.5f;
             var hl = hearth.at;
-            float ex = hl.x < c.wide * 0.5f ? c.wide - c.thick - 0.35f : c.thick + 0.35f;
-            var eye = c.World(new Vector2(ex, c.thick + 0.35f));
+            var (lo, hi) = lay.rooms.Count > hearth.room ? lay.rooms[hearth.room] : (new Vector2(c.thick, c.thick), new Vector2(c.wide - c.thick, c.deep - c.thick));
+            var middle = (lo + hi) * 0.5f;
+            var back = middle + (middle - hl) * 0.6f;
+            var far = new Vector2(Mathf.Clamp(back.x, lo.x + 0.4f, hi.x - 0.4f), Mathf.Clamp(back.y, lo.y + 0.4f, hi.y - 0.4f));
+            var eye = c.World(far);
             var outside = c.World(new Vector2(door, -3.2f));
             var gaze = c.World(new Vector2(hl.x, hl.y));
             var yard = c.World(new Vector2(door + 2.5f, -7f));

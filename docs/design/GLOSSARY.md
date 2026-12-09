@@ -365,6 +365,12 @@ and the sailing word follows once in brackets.
   point they walk to it from, kept reached from the door; the door's **keep** is the threshold and 1.1 m in from the
   doorway's face, the door's width, where nothing stands so a door's leaf can swing.
 
+**Hollow cottage**
+: Since furniture-brief.md part 4 a lived-in cottage of the fishing quarter and the villages is drawn open
+  (`ThingPieces`, `KitOpening.Opened`): its doorway an open hole with a step, its windows open with a cross of tarred
+  bars, an earth floor inside, its things where the interior plan puts them, embers in its hearth and a hearth light.
+  A cottage no household lives in keeps its dark door and glass.
+
 **Interior plan**, a cottage's **hearth room**, **chamber** and **outer room**, the **warm corner** and a thing's **use-offset**
 : Since C147 (furniture-brief.md) a village cottage's inside is laid out by its household (`InteriorPlan`, `CottageHousehold`):
   the **hearth room** holds the hearth on the chimney's gable; a long cottage is parted by a board partition into it and a
