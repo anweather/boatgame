@@ -298,18 +298,28 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   pool-table flat and no smooth dome"), every unevenness a fixed hash of the place (`TestGround.Noise`, `Hash`, constant
   salts), never a seed: a flat stretch about 2.5 m in the south rolling gently on every scale (`Rolls`: 70, 29, 12 and
   4.5 m waves, 0.32 to 0.03 m, more on the hill), a hillside rising from a foot line about z 210 to 245 by 30 to 44 m over
-  110 to 150 m past a small break of slope at its foot (`Toe`: a 1.6 m rise, then a bench, then the slope), cut by four
-  shallow gullies and six runnels down it (`Gullies`, mid-slope only) with two knolls on it and a low one on the flat
-  (`Knolls`), steepest about 0.73; a river bend whose width wanders 14 to 23 m (`HalfAt`, edges ragged by `Ragged`), its
+  110 to 150 m past a small break of slope at its foot (`Toe`: a 1.6 m rise, then a bench, then the slope), its broad
+  hollows (`Hollows`, warped noise) then rained on (C143's overnight round 1: `Gullied`, 70,000 droplets started by a fixed
+  hash, each eroding where it runs fast and laying down where it slows, on a 1 m grid from z 150, cut at most 3 m
+  (`MostCut`), smoothed): gullies that start part-way down, wander, join and fan out at the foot, unevenly apart
+  (`RainCarvesGulliesThatBranchDeepenDownhillAndStandUnevenlyApart`), with two knolls on it and a low one on the flat
+  (`Knolls`), its gully walls up to about 1.07 (97% of it under 0.8); a river bend whose width wanders 14 to 23 m (`HalfAt`, edges ragged by `Ragged`), its
   water held at 1 m, deepest toward the outside of its bend (`Thalweg`), its outside bank cut steep (`CutBank`) and a
   shingle bar 8 m wide on its inside (`BarWide`, `BarOver`), bulging 60 m south into the flat; a usable strip 26 m wide
   (slope under 0.08) between its north bank and the hill at x 230 (where the fishing quarter is to go: river, road,
   homes). Two worn lines (`Worn`). `TestGround.Look` gives each point's blend: river bed, mud along the water, shingle on
-  the bar, earth past slope `EarthFrom` (0.58) and on the worn lines, grass lush in hollows and by the water and drier on
+  the bar, earth scarred by a noise past slope `EarthFrom` (0.8) and on the worn lines (wandering), grass lush in hollows and by the water and drier on
   the crowns. Past its edges the ground goes on as at the edge, out 1.6 km, so the horizon is ground in haze.
   `Scene/TestGroundDrawn` draws it in the Editor too ([ExecuteAlways], never saved): a metre apart in the square, wider
   out, the same mesh its collider, coloured by a picture of half-metre points blended from `Look` (no sawtooth), each
-  edge's last 60 m folded back and forth beyond it; about 1.5 s to make. The water a plane at its level; a 1.8 m figure.
+  edge's last 60 m folded back and forth beyond it (its alpha how much is grass); about 1.5 s to make. Drawn in its own
+  material (`Game/Shaders/TestGround.shader`, "Boat/Test ground": URP's Lit with `TestGroundSurface.hlsl`'s grain at every
+  scale from 3 cm to 140 m by a fixed hash, faded where a pixel spans it, the turf bumped, and grass lit through by a low
+  sun ahead of the eye, `_Glow`). Its stones and tufts (`IslandMaker/City/TestGroundScatter`, `TestGroundScatterTests`:
+  stones in the gullies, on steep ground, at the cut bank's foot and the bar's pebbles, a few field stones; tussocks in
+  the lush grass, rushes by the water; about 11,700 and 18,000) drawn by `Scene/TestGroundScattered` (two meshes, faceted
+  lumps and clumps of blades, shadows on). `dotnet run --project core/Islands -c Release -- testground <png>` draws it from
+  above as a hillshade without the Editor (heights in about 0.4 s in .NET). The water a plane at its level; a 1.8 m figure.
   `Scene/TestGroundSky.Hold(light, facing)` holds the sky at `TestGroundLight.Noon` (62 degrees up from the
   south-south-west) or `Golden` (8 degrees up, behind what the eye looks at and 35 degrees to one side so slopes catch
   it, warm, the sky's light raised so a backlit flat is not olive-dark), over Unity's procedural sky (the game's own sky

@@ -54,7 +54,7 @@ public class TestGroundDrawn : MonoBehaviour
                 var l = TestGround.Look(i * LookStep, j * LookStep, h, Mathf.Sqrt(dx * dx + dz * dz), around - h);
                 var grass = Color.Lerp(DryGrass, LushGrass, l.lush);
                 var c = grass * l.Grass + earth * l.earth + wet * l.mud + shingle * l.shingle + Bed * l.bed;
-                c.a = 1f;
+                c.a = l.Grass;
                 colours[j * m + i] = c;
             }
         });

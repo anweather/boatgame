@@ -1,4 +1,5 @@
-// The test ground (C143): its flat stretch rolls gently, its hillside rises from it past a break of slope and is cut by gullies, its river bends along the hill's foot under the water, its width wandering, cut steep outside its bend with a shingle bar inside, with a usable flat strip between the bend and the hill, and past its edges the ground goes on as at the edge.
+// The test ground (C143): its flat stretch rolls gently, its hillside rises from it past a break of slope and is cut by gullies the rain carved (branching, deepening downhill, unevenly apart), its river bends along the hill's foot under the water, its width wandering, cut steep outside its bend with a shingle bar inside, with a usable flat strip between the bend and the hill, and past its edges the ground goes on as at the edge.
+using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -38,19 +39,26 @@ public class TestGroundTests
             for (float z = 270f; z <= TestGround.Size; z += 10f)
             {
                 float y = TestGround.Height(x, z);
-                Assert.GreaterOrEqual(y, last - 1.5f, $"{x}, {z}");
+                Assert.GreaterOrEqual(y, last - TestGround.MostCut, $"{x}, {z}: no more than a gully's depth back down");
                 last = y;
             }
             Assert.Greater(TestGround.Height(x, TestGround.Size), TestGround.Flat + 25f, $"the top at {x}");
         }
         float steepest = 0f;
+        int points = 0, walkable = 0;
         for (float x = 0f; x <= TestGround.Size; x += 5f)
             for (float z = 230f; z <= TestGround.Size; z += 5f)
                 if (TestGround.FromRiver(x, z) > TestGround.RiverReach)
-                    steepest = Mathf.Max(steepest, TestGround.Slope(x, z));
-        TestContext.Out?.WriteLine($"the hill's steepest {steepest:0.000}");
+                {
+                    float slope = TestGround.Slope(x, z);
+                    steepest = Mathf.Max(steepest, slope);
+                    points++;
+                    if (slope < TestGround.Walkable) walkable++;
+                }
+        TestContext.Out?.WriteLine($"the hill's steepest {steepest:0.000}, {walkable} of {points} points walkable");
         Assert.Greater(steepest, 0.3f, "steep enough to need terraces");
-        Assert.Less(steepest, TestGround.Walkable, "the hillside walked, not climbed");
+        Assert.Less(steepest, 1.4f, "a gully's wall, never a cliff");
+        Assert.Greater(walkable, points * 0.97f, "the hillside walked, not climbed, but for the gullies' walls");
 
         var rise = new float[24];
         int columns = 0;
@@ -69,24 +77,69 @@ public class TestGroundTests
     }
 
     [Test]
-    public void ShallowGulliesRunDownTheHillAndKnollsStandOnIt()
+    public void RainCarvesGulliesThatBranchDeepenDownhillAndStandUnevenlyApart()
     {
-        foreach (var (gx, _, wide, deep) in TestGround.Gullies)
+        for (float u = 0.2f; u < 0.95f; u += 0.1f)
         {
-            if (wide < 5f) continue;
-            int cut = 0, rows = 0;
-            for (float z = 200f; z <= TestGround.Size; z += 2f)
-            {
-                float up = TestGround.Up(gx, z);
-                if (up < 0.3f || up > 0.7f) continue;
-                rows++;
-                float from = gx - 16f, to = gx + 16f, a = TestGround.Height(from, z), b = TestGround.Height(to, z), dip = 0f;
-                for (float x = from; x <= to; x += 0.5f) dip = Mathf.Max(dip, Mathf.Lerp(a, b, (x - from) / (to - from)) - TestGround.Height(x, z));
-                if (dip > 0.4f * deep) cut++;
-            }
-            Assert.Greater(cut, rows * 0.6f, $"the gully at {gx} cut into the hill");
-            Assert.Greater(rows, 10);
+            var at = Channels(u, out float d);
+            TestContext.Out?.WriteLine($"at {u:0.0} up the hill: {at.Count} gullies, {d:0.00} m deep");
         }
+        Channels(0.85f, out float headDepth);
+        var middle = Channels(0.5f, out float middleDepth);
+        var lower = Channels(0.25f, out _);
+        Assert.Greater(lower.Count, 6, "the hill cut by gullies");
+        Assert.Greater(middle.Count, lower.Count * 1.3f, "they join: more channels on the middle of the hill than at its foot");
+        Assert.Greater(middleDepth, headDepth * 1.15f, "they deepen downhill from their heads");
+        var gaps = new List<float>();
+        for (int i = 1; i < lower.Count; i++) gaps.Add(lower[i] - lower[i - 1]);
+        float mean = 0f, squares = 0f;
+        foreach (var g in gaps) { mean += g; squares += g * g; }
+        mean /= gaps.Count;
+        float spread = Mathf.Sqrt(squares / gaps.Count - mean * mean) / mean;
+        TestContext.Out?.WriteLine($"their spacing {mean:0.0} m, varying by {spread:0.00} of it");
+        Assert.Greater(spread, 0.35f, "not combed: no even spacing");
+        Assert.LessOrEqual(TestGround.Gullied(200f, 120f), 0f, "the flat is not carved");
+        Assert.Greater(TestGround.Height(200f, 251f), TestGround.Water, "the hill's foot stays dry");
+    }
+
+    static List<float> Channels(float up, out float meanDepth)
+    {
+        int n = (int)TestGround.Size + 1;
+        var line = new float[n];
+        for (int x = 0; x < n; x++) line[x] = TestGround.Height(x, ZAt(x, up));
+        var dip = new float[n];
+        for (int x = 0; x < n; x++)
+        {
+            float sum = 0f;
+            int count = 0;
+            for (int d = -12; d <= 12; d++) { sum += line[Mathf.Clamp(x + d, 0, n - 1)]; count++; }
+            dip[x] = sum / count - line[x];
+        }
+        var found = new List<float>();
+        float depths = 0f;
+        for (int x = 3; x < n - 3; x++)
+        {
+            if (dip[x] < 0.25f) continue;
+            bool most = true;
+            for (int d = -3; d <= 3; d++) if (dip[x + d] > dip[x]) most = false;
+            if (!most || found.Count > 0 && x - found[found.Count - 1] < 4f) continue;
+            found.Add(x);
+            depths -= TestGround.Gullied(x, ZAt(x, up));
+        }
+        meanDepth = found.Count > 0 ? depths / found.Count : 0f;
+        return found;
+    }
+
+    static float ZAt(float x, float up)
+    {
+        float z = 200f;
+        while (z < TestGround.Size && TestGround.Up(x, z) < up) z += 0.5f;
+        return z;
+    }
+
+    [Test]
+    public void KnollsStandOnTheHill()
+    {
         foreach (var (at, _, by) in TestGround.Knolls)
         {
             float crown = -TestGround.Hollow(at.x, at.y);
@@ -166,9 +219,13 @@ public class TestGroundTests
         Assert.Greater(byWater, out_);
         Assert.Greater(hollow, out_);
         Assert.Less(crown, out_);
-        Assert.Greater(TestGround.Look(120f, 40f, TestGround.Flat, 0.75f, 0f).earth, 0.5f, "earth on a steep part");
+        int scarred = 0;
+        for (int i = 0; i < 100; i++) if (TestGround.Look(i * 3.7f, 40f + i * 1.3f, TestGround.Flat, 1.1f, 0f).earth > 0.3f) scarred++;
+        Assert.That(scarred, Is.InRange(15, 85), "earth scarred on some steep parts, grass holding others");
         Assert.Less(TestGround.Look(120f, 40f, TestGround.Flat, 0.5f, 0f).earth, 0.05f, "grass on the hillside's ordinary slope");
-        Assert.Greater(TestGround.Worn01(236f, 200f), 0.3f, "a worn line");
+        float worn = 0f;
+        for (float d = -4f; d <= 4f; d += 0.25f) worn = Mathf.Max(worn, TestGround.Worn01(236f + d, 200f), TestGround.Worn01(236f, 200f + d));
+        Assert.Greater(worn, 0.3f, "a worn line, wandering");
         Assert.AreEqual(TestGround.Height(123.4f, 56.7f), TestGround.Height(123.4f, 56.7f), "fixed, no seed");
     }
 
