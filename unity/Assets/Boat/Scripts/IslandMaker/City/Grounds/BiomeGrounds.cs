@@ -33,8 +33,8 @@ public sealed class TundraTestGround : ITestGround
     public TestLook Look(float x, float z, float height, float slope, float hollow)
     {
         var l = TundraGround.Look(x, z, height, slope, hollow);
-        float lush = Mathf.Clamp01(0.2f + 0.45f * l.Moss + 0.3f * l.sedge);
-        return new TestLook(l.water, l.Moss, l.shingle, l.earth + l.mud, lush, 0.35f, l.sand, l.snow, l.lichen * 0.7f);
+        float lush = Mathf.Clamp01(0.2f + 0.4f * l.Moss + 0.1f * l.sedge);
+        return new TestLook(l.water, l.Moss, l.shingle, l.earth + l.mud, lush, Mathf.Clamp01(0.3f + 0.6f * l.sedge), l.sand, l.snow, l.lichen * 0.7f);
     }
 
     public TestGroundScatter Scatter()
