@@ -223,3 +223,29 @@ What Unity's half draws: since C64 a door leaf as its own body on its hinge, swu
 look's painting tinted to its entry's colour (`BuildingKit.For` given a city look); the blocks vertex-coloured; a hulk
 parented to its hull's body, a span hinged.
 
+
+## A household's things: the furniture kit (C146, plain C# in the core)
+
+What a poor household owns, in its cottage and out in its yard (`docs/design/studies/city-from-ground/furniture-brief.md`),
+as recipes the interior (C147) and yard (C148) plans place and the PC draws: `Scripts/IslandMaker/City/Things/`, tested
+by `ThingKitTests` (core), drawn by `dotnet run --project core/Islands -c Release -- things-kit <folder>` (line pictures
+over a wash of each look: `catalog.png`, one sheet a group and `kit.md`, the words, sizes and ground of every variation;
+sheets in `docs/design/studies/city-from-ground/things/kit/`).
+
+- **`ThingKind`**: the catalog, one name a piece, in the brief's order (furniture, stores, tools, toys, yard life); a
+  new kind goes at the end, none is renamed or moved. `ThingKinds.GroupOf` and `Words`.
+- **`ThingBody`**: the one rule of sizes: seat 0.45, table 0.75, door 1.8, hip 0.95, shoulder 1.45, reach 2, a body
+  lying 1.8, a grip 0.026 to 0.05 thick, a rung 0.3 apart, a child 0.6 of a grown one.
+- **`ThingKit.Make(kind, variation, wall)`**: a `ThingRecipe` (the same every time): its parts (`ThingPart`: a box, a
+  round along its own up, or a ball; its place, size, turn, `ThingStuff` and so its `KitLook`; whether it is a mend, and
+  a toy's dye), standing on y 0 with its front to -z; how it rests (`ThingRest`: stands, leans, lies, hangs on a wall,
+  backed to a wall); how far it sinks into earth, the ground it treads round it and the ring it wears; its seat, top and
+  grip heights; its words and its wear (`ThingWear`: sound, worn, mended, another make, missing a piece). Every kind
+  has 3 or 4 variations with a worn and a mended one. Only the bench takes `wall` (a bench against a wall: its back on a
+  rail pegged to the wall, no back legs).
+- **The hand** (`ThingBuild`): every part a little out of true by `Seeded` (a degree or two, a few millimetres), never
+  at load; fresh wood (`NewWood`) only as a mend; paint only on a toy.
+- **`ThingMesh.Of(recipe)`**: the parts as triangles, each keeping its part and face (a box 12, a round 56, a ball
+  196); the picture tool draws from it and the PC can make the meshes from it.
+- **Iron** is drawn in the hull's dark look (`Tarred`) and **clay** in trodden earth's (`Earth`): the kit has no iron
+  or fired clay of its own.

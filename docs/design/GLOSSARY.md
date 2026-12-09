@@ -1021,6 +1021,13 @@ and the sailing word follows once in brackets.
   and what a visitor's hands can do at it. A town at its city's region's edge takes one of them as a **borrowed
   curiosity**.
 
+**Furniture kit**, a **thing** (a household's), its **kind** and **variation**
+: What a poor household owns, in its cottage and out in its yard (C146, `ThingKit`): a **thing** is one piece (a stool, a
+  spade, a woodpile, a doll), its **kind** one name of the catalog (`ThingKind`: furniture, stores, tools, toys and yard
+  life), and each kind is made in three or four **variations**: sound, **worn**, **mended** (fresh wood, rope or twine
+  where it broke) and made another way or missing a piece. Every thing is made by hand from what is near and sized by
+  the body (`ThingBody`: seat 0.45, table 0.75, door 1.8 m); only a toy is painted.
+
 **Game day** and **minutes of play**
 : The world's clock counts seconds of play; a game day is 20 minutes of it (`GameDay`, the owner's ruling of
   2026-11-25): a new world's day, a board's day of asks, a village's day of jobs, the economy's step, a day of wages
