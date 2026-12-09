@@ -255,7 +255,11 @@ sheets in `docs/design/studies/city-from-ground/things/kit/`).
   cottage of the fishing quarter or a village (one `CottageInteriors` lays out) is **hollow**: its openings
   `KitOpening.Opened` (no dark door or glass; a window a cross of tarred bars), an earth floor (`kit.earthfloor`), its
   things where `InteriorPlan` puts them, embers (`kit.ember`) in the hearth and a point light over them
-  (`KitMesh.hearths`, lit by `TestGroundScattered`, soft shadows, 4.5 m). The ground inside its walls is bare earth with
-  no grass or stones (`WorkedGround.Indoors`). The yards' things are drawn where `YardPlan` lays them, a washline as two
+  (`KitMesh.hearths`, lit by `TestGroundScattered`, soft shadows, 4.5 m). Its walls are lined inside (`kit.lining`, the renderer
+  `KitDrawn.Sheltered`, which the kit's shader leaves clean of the ground's foot stain and the wash's weathering).
+  Every built thing clears its ground first (`WorkedGround.Clearing`, the earthwork's own step): no grass, stones or
+  trees inside a footprint (`Indoors`, `Depth`), a margin of trodden bare earth round each house fading into the grass
+  over some 1.4 to 2 m (`ClearReach`, `ClearRagged`), and a narrower one along every wall's and fence's foot
+  (`FootClear`); no tree stands within `ClearReach` of a house. The yards' things are drawn where `YardPlan` lays them, a washline as two
   poles, a sagging line and cloth. Views `inside`, `in-door` and `yard` in each village's and the quarter's views file;
   `things-interior --views` (core/Islands) prints them for the fullest cottage with a hearth and a window.

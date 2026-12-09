@@ -1,4 +1,4 @@
-// The ground's stain on built things (C145, the villages' grounding): where a test ground has handed the kit its heights (_KitGroundOn, _KitGroundHeight over _KitGroundRect), a surface low over the ground is dirtied toward damp earth and moss, not as an even band but broken: splashed dirt in fine flecks thickest at the foot, moss in blots within the first half metre or so, a ragged wash of damp between them fading upward, less on faces that look up; a limewashed or cob wall (KitWashed, its renderer's rendering layer) weathered: grey-brown and green streaks running down from under the eaves for a varying length, flakes where the wash is gone to the stone under it, and a mottled grime over all; elsewhere the surface is as it was.
+// The ground's stain on built things (C145, the villages' grounding): where a test ground has handed the kit its heights (_KitGroundOn, _KitGroundHeight over _KitGroundRect), a surface low over the ground is dirtied toward damp earth and moss, not as an even band but broken: splashed dirt in fine flecks thickest at the foot, moss in blots within the first half metre or so, a ragged wash of damp between them fading upward, less on faces that look up; a limewashed or cob wall (KitWashed, its renderer's rendering layer) weathered: grey-brown and green streaks running down from under the eaves for a varying length, flakes where the wash is gone to the stone under it, and a mottled grime over all; a hollow cottage's inner lining (KitSheltered) kept clean of both; elsewhere the surface is as it was.
 #ifndef BOAT_KIT_GROUND_INCLUDED
 #define BOAT_KIT_GROUND_INCLUDED
 
@@ -9,6 +9,7 @@ float _KitGroundOn;
 static const half3 KitGroundEarth = half3(0.36, 0.31, 0.23), KitGroundMoss = half3(0.4, 0.5, 0.22), KitGroundSplash = half3(0.32, 0.27, 0.2);
 static const float KitGroundLow = 0.3, KitGroundRagged = 0.55, KitGroundMost = 0.62, KitGroundFleck = 0.38, KitGroundMossHigh = 0.6;
 static const uint KitWashed = 1u << 11;
+static const uint KitSheltered = 1u << 12;
 static const half3 KitWashGrime = half3(0.56, 0.53, 0.46), KitWashGreen = half3(0.52, 0.58, 0.44), KitWashStone = half3(0.5, 0.48, 0.44);
 static const float KitWashEaves = 2.5, KitWashStreakMost = 0.75, KitWashFlake = 0.8;
 
@@ -66,6 +67,7 @@ void ApplyKitWash(float3 positionWS, float3 normalWS, float along, float above, 
 
 void ApplyKitGround(float3 positionWS, float3 normalWS, float ragged, float patchy, inout SurfaceData surface)
 {
+    if ((GetMeshRenderingLayer() & KitSheltered) != 0u) return;
     bool known;
     float above = KitGroundAbove(positionWS, known);
     float along = KitGroundAlong(positionWS, normalWS);

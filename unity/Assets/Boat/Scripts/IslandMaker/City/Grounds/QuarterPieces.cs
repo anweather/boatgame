@@ -169,6 +169,13 @@ public static class QuarterPieces
         }
         r.Begin(KitPart.Floor, CityLooks.Stone);
         r.Box(CityLooks.Stone, new Vector3(doorAt - 0.1f, -0.25f, -0.6f), new Vector3(doorAt + 1f, 0.06f, 0f));
+        if (open)
+        {
+            var sided = new List<(int side, KitOpening o)>();
+            foreach (var o in openings) sided.Add((0, o));
+            sided.Add((2, new KitOpening((deep - 2f * t) * 0.5f - 0.3f, 0.55f, 0.5f, 1.1f, true)));
+            Lined(r, wide, deep, t, eaves, sided);
+        }
         mesh.Add(r, new Vector3(corner.x, floor, corner.y), Quaternion.Euler(0f, turn, 0f));
     }
 
@@ -202,7 +209,20 @@ public static class QuarterPieces
             r.Begin(KitPart.Wall, CityLooks.Rubble);
             r.Box(CityLooks.Rubble, new Vector3(cx, eaves - 0.3f, deep * 0.5f - 0.35f), new Vector3(cx + 0.7f, eaves + h.rise * 0.7f + 0.5f, deep * 0.5f + 0.35f));
         }
+        if (open) Lined(r, wide, deep, t, eaves, openings);
         mesh.Add(r, new Vector3(CottageDress.Corner(h).x, h.floor, CottageDress.Corner(h).y), Quaternion.Euler(0f, h.Turn, 0f));
+    }
+
+    public const float LiningThick = 0.015f;
+
+    static void Lined(KitRecipe r, float wide, float deep, float t, float eaves, List<(int side, KitOpening o)> openings)
+    {
+        KitOpening[] On(int side, float shift) => openings.FindAll(p => p.side == side).ConvertAll(p => new KitOpening(p.o.at - shift, p.o.wide, p.o.high, p.o.sill, true)).ToArray();
+        float l = LiningThick, high = eaves - 0.02f;
+        KitParts.Wall(r, CityLooks.Lining, null, null, new Vector3(t, 0f, t), true, wide - 2f * t, high, l, 0f, On(0, t));
+        KitParts.Wall(r, CityLooks.Lining, null, null, new Vector3(t, 0f, deep - t - l), true, wide - 2f * t, high, l, 0f, On(1, t));
+        KitParts.Wall(r, CityLooks.Lining, null, null, new Vector3(t, 0f, t), false, deep - 2f * t, high, l, 0f, On(2, 0f));
+        KitParts.Wall(r, CityLooks.Lining, null, null, new Vector3(wide - t - l, 0f, t), false, deep - 2f * t, high, l, 0f, On(3, 0f));
     }
 
     public const float LogThick = 0.24f, LogPast = 0.22f;

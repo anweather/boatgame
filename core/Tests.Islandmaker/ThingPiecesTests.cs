@@ -1,4 +1,4 @@
-// The household things drawn in the kit (furniture-brief.md part 4): every part of every thing in a look the kit has, a lived-in cottage's openings open to see in through, its inside floored and its hearth lit within its walls, its floor bare earth, and the yards' things standing on their ground.
+// The household things drawn in the kit (furniture-brief.md part 4): every part of every thing in a look the kit has, a lived-in cottage's openings open to see in through, its inside floored and its hearth lit within its walls, its floor bare earth, its ground cleared with a trodden margin round it, and the yards' things standing on their ground.
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -6,6 +6,8 @@ using UnityEngine;
 
 public class ThingPiecesTests
 {
+    const float ClearFar = WorkedGround.ClearReach + WorkedGround.ClearRagged;
+
     [Test]
     public void EveryThingIsDrawnInALookTheKitHas()
     {
@@ -69,5 +71,26 @@ public class ThingPiecesTests
             Assert.AreEqual(0f, look.lush, 1e-4f, c.name);
             Assert.AreEqual(0f, look.seeding, 1e-4f, c.name);
         }
+    }
+
+    [Test]
+    public void EveryHouseClearsItsGroundAndATroddenMarginThatFadesIntoTheGrass()
+    {
+        var ground = FishingQuarter.Make();
+        foreach (var lay in CottageInteriors.Of(FishingQuarter.Key).Take(6))
+        {
+            var c = lay.cottage;
+            var side = c.World(new Vector2(-0.4f, c.deep * 0.5f));
+            var far = c.World(new Vector2(-3.5f, c.deep * 0.5f));
+            Assert.Greater(ground.Clearing(side.x, side.y, 0.4f), 0.5f, c.name);
+            if (ground.Depth(far) > ClearFar) Assert.AreEqual(0f, ground.Clearing(far.x, far.y, 3.5f), 1e-4f, c.name);
+        }
+        var s = ground.Scatter();
+        foreach (var lay in CottageInteriors.Of(FishingQuarter.Key).Take(6))
+        {
+            var c = lay.cottage;
+            Assert.IsFalse(s.tufts.Any(t => ground.Depth(new Vector2(t.at.x, t.at.z)) < 0f), c.name);
+        }
+        Assert.IsFalse(s.trees.Any(t => ground.Depth(new Vector2(t.foot.x, t.foot.z)) < WorkedGround.ClearReach));
     }
 }
