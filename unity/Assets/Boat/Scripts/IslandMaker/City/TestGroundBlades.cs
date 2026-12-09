@@ -5,10 +5,11 @@ using UnityEngine;
 public readonly struct TestBlade
 {
     public readonly Vector3 foot;
-    public readonly float high, lean, turn, lush, wide;
+    public readonly float high, lean, turn, lush, wide, seed;
 
-    public TestBlade(Vector3 foot, float high, float lean, float turn, float lush, float wide)
+    public TestBlade(Vector3 foot, float high, float lean, float turn, float lush, float wide, float seed = 0f)
     {
+        this.seed = seed;
         this.foot = foot;
         this.high = high;
         this.lean = lean;
@@ -60,7 +61,8 @@ public static class TestGroundBlades
                     float x = (i + u) * cell, z = (j + v) * cell;
                     float tall = Mathf.Lerp(0.09f, 0.3f, look.lush) * (0.5f + 0.9f * Unit(i, j, k * 7 + 3, salt));
                     into.Add(new TestBlade(new Vector3(x, TestGround.Height(x, z), z), tall, 0.15f + 0.45f * Unit(i, j, k * 7 + 4, salt),
-                        Unit(i, j, k * 7 + 5, salt) * 360f, Mathf.Clamp01(look.lush + 0.25f * (Unit(i, j, k * 7 + 6, salt) - 0.5f)), (0.006f + 0.006f * Unit(i, j, k * 7 + 7, salt)) * cell / Fine));
+                        Unit(i, j, k * 7 + 5, salt) * 360f, Mathf.Clamp01(look.lush + 0.25f * (Unit(i, j, k * 7 + 6, salt) - 0.5f)), (0.006f + 0.006f * Unit(i, j, k * 7 + 7, salt)) * cell / Fine,
+                        Unit(i, j, k * 7 + 8, salt) < look.seeding * 0.12f ? 1f : 0f));
                 }
             }
     }

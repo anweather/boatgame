@@ -23,10 +23,11 @@ public readonly struct TestRiverPoint
 
 public readonly struct TestLook
 {
-    public readonly float bed, mud, shingle, earth, lush;
+    public readonly float bed, mud, shingle, earth, lush, seeding;
 
-    public TestLook(float bed, float mud, float shingle, float earth, float lush)
+    public TestLook(float bed, float mud, float shingle, float earth, float lush, float seeding = 0f)
     {
+        this.seeding = seeding;
         this.bed = bed;
         this.mud = mud;
         this.shingle = shingle;
@@ -215,14 +216,25 @@ public static class TestGround
         float wear = Worn01(x, z);
         float scar = Mathf.Clamp01(0.55f + 1.6f * Noise(x / 6f, z / 6f, 23) + 0.5f * Noise(x / 1.7f, z / 1.7f, 24));
         float steep = Ease(Mathf.Clamp01((slope - EarthFrom) / 0.25f)) * scar;
-        float earth = Mathf.Max(steep, wear);
+        float face = r.from < RiverReach && r.Outside > 0.25f ? Ease(Mathf.Clamp01((r.Outside - 0.25f) / 0.3f)) * (1f - Ease(Mathf.Clamp01((past - CutBank * 0.9f) / 0.8f))) : 0f;
+        float earth = Mathf.Max(Mathf.Max(steep, wear), 0.9f * face);
         float rest = 1f - bed;
         shingle = Mathf.Min(shingle, rest);
         mud = Mathf.Min(mud, rest - shingle);
         earth = Mathf.Min(earth, rest - shingle - mud);
         float byWater = r.from < RiverReach + 20f ? 1f - Mathf.Clamp01((past - 2f) / 30f) : 0f;
-        float lush = 0.45f + 0.9f * hollow + 0.45f * byWater - 0.002f * (height - Flat) + 0.18f * Noise(x / 9f, z / 9f, 31) + 0.04f * Noise(x / 1.6f, z / 1.6f, 41);
-        return new TestLook(bed, mud, shingle, earth, Mathf.Clamp01(lush));
+        float lush = 0.45f + 0.55f * hollow + 0.45f * byWater - 0.002f * (height - Flat) + 0.18f * Noise(x / 9f, z / 9f, 31) + 0.04f * Noise(x / 1.6f, z / 1.6f, 41);
+        lush += 0.3f * (Patch(x, z, 35f, 131) - 0.5f);
+        float seeding = Patch(x, z, 48f, 141) * Mathf.Clamp01(1.2f - 1.5f * Mathf.Clamp01(lush)) * 0.9f;
+        return new TestLook(bed, mud, shingle, earth, Mathf.Clamp01(lush), seeding);
+    }
+
+    public static float Patch(float x, float z, float across, int salt)
+    {
+        float wx = x + 0.45f * across * Noise(x / (across * 0.8f), z / (across * 0.8f), salt + 1);
+        float wz = z + 0.45f * across * Noise(x / (across * 0.8f), z / (across * 0.8f), salt + 2);
+        float n = Noise(wx / across, wz / across, salt) + 0.35f * Noise(wx / (across * 0.3f), wz / (across * 0.3f), salt + 3);
+        return Ease(Mathf.Clamp01((n + 0.05f) / 0.3f));
     }
 
     public static float Worn01(float x, float z)
