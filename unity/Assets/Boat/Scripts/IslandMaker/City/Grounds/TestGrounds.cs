@@ -55,7 +55,7 @@ public readonly struct TestPalette
 
 public enum TestTreeKind { Conifer, Broadleaf, Snag, Log, Shrub, Mat, Hedge }
 
-public enum TestSpecies { Spruce, Pine, Larch, Oak, Beech, Birch, Alder, Holly }
+public enum TestSpecies { Spruce, Pine, Larch, Oak, Beech, Birch, Alder, Holly, Gorse }
 
 public readonly struct TestTree
 {

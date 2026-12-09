@@ -342,7 +342,8 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   a hedge's shrub is a dark body under many small lumps lit as one mass, and a crown is many small lumps round a large
   dark one, its round lumps knobbly (0.74 to 1.26 of their radius); the coast's marram is drawn as tussock clumps; the far
   mesh's cells grow 3% a line past the square (5% before); the bands are 0.38 of a step deep; the pingo's flank is in
-  patches of heath and lichen.
+  patches of heath and lichen; the coast's gorse its own species (`TestSpecies.Gorse`, dark green going gold where it
+  flowers); the forest's undergrowth in clumps (a 1.6 m patch over its drifts).
   `Scene/TestGroundSky.Hold(light, facing)` holds the sky at `TestGroundLight.Noon` (62 degrees up from the
   south-south-west) or `Golden` (8 degrees up, behind what the eye looks at and 35 degrees to one side so slopes catch
   it, warm, the sky's light raised so a backlit flat is not olive-dark), over Unity's procedural sky (the game's own sky

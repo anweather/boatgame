@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The test ground's trees drawn (C143's overnight biomes): four meshes from the scatter's trees, the hedges (apart, so they are cut less than a crown), the needles (a spruce's or larch's whorls, apart so they are drawn solid), the bark (trunks flared at the foot and tapering, a broadleaf's limbs into its crown, a snag's broken top and stubs, logs and fallen branches lying along the ground) and the leaves (a spruce's or larch's many thin drooping whorls narrowing to its tip, each whorl's rim ragged; a broadleaf's, pine's or shrub's crown a cloud of lumps with smooth normals bent outward from the crown's middle; a mat (krummholz, juniper) low flattened lumps in a wedge rising to its lee end, all turned one way as the wind cut them; a hedge's shrub a dark body under many small lumps on its skin, all lit as the one mass, its top flattened, speckled dark where the light gets in; a crown's lumps small and many, round one large dark one), coloured by species from a palette picture whose first row is bark and second leaves; trees past the square drawn with fewer whorls and lumps.
+// The test ground's trees drawn (C143's overnight biomes): four meshes from the scatter's trees, the hedges (apart, so they are cut less than a crown), the needles (a spruce's or larch's whorls, apart so they are drawn solid), the bark (trunks flared at the foot and tapering, a broadleaf's limbs into its crown, a snag's broken top and stubs, logs and fallen branches lying along the ground) and the leaves (a spruce's or larch's many thin drooping whorls narrowing to its tip, each whorl's rim ragged; a broadleaf's, pine's or shrub's crown a cloud of lumps with smooth normals bent outward from the crown's middle; a mat (krummholz, juniper) low flattened lumps in a wedge rising to its lee end, all turned one way as the wind cut them; a hedge's shrub a dark body under many small lumps on its skin, all lit as the one mass, its top flattened, speckled dark where the light gets in; a crown's lumps small and many, round one large dark one), coloured by species from a palette picture whose first row is bark and second leaves (gorse dark green going gold where it flowers); trees past the square drawn with fewer whorls and lumps.
 public static class TestGroundTrees
 {
     public const int Columns = 20;
@@ -24,7 +24,7 @@ public static class TestGroundTrees
         new(0.19f, 0.26f, 0.08f), new(0.23f, 0.29f, 0.1f), new(0.12f, 0.18f, 0.045f), new(0.145f, 0.2f, 0.055f),
         new(0.17f, 0.24f, 0.06f), new(0.2f, 0.25f, 0.07f), new(0.22f, 0.29f, 0.08f), new(0.26f, 0.31f, 0.1f),
         new(0.075f, 0.13f, 0.04f), new(0.095f, 0.145f, 0.05f), new(0.08f, 0.14f, 0.05f), new(0.11f, 0.17f, 0.06f),
-        new(0.3f, 0.22f, 0.12f), new(0.2f, 0.2f, 0.1f), new(0.2f, 0.2f, 0.1f), new(0.2f, 0.2f, 0.1f),
+        new(0.09f, 0.13f, 0.035f), new(0.22f, 0.2f, 0.025f), new(0.2f, 0.2f, 0.1f), new(0.2f, 0.2f, 0.1f),
     };
 
     public const int Rows = 4;

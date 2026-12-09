@@ -204,7 +204,7 @@ public sealed class CoastalTestGround : ITestGround
                     s.trees.Add(new TestTree(t.at, t.size, 0f, Mathf.Clamp(t.size * 0.04f, 0.05f, 0.2f), 0f, t.turn, t.tone, TestTreeKind.Log, TestSpecies.Oak, 0f));
                     break;
                 case CoastalThingKind.Gorse:
-                    s.trees.Add(BiomeGrounds.Shrub(t.at, t.size, t.high, t.turn, t.tone, TestSpecies.Holly));
+                    s.trees.Add(BiomeGrounds.Shrub(t.at, t.size, t.high, t.turn, t.tone, TestSpecies.Gorse));
                     break;
                 case CoastalThingKind.Thorn:
                     s.trees.Add(new TestTree(t.at, t.high, Mathf.Max(0.6f, t.size * 0.5f), t.high * 0.03f, 0.12f, t.turn, t.tone, TestTreeKind.Broadleaf, TestSpecies.Oak, 0.3f));
