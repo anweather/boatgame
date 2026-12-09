@@ -177,19 +177,7 @@ public static class QuarterPieces
         KitParts.Wall(r, look, null, CityLooks.Damp, new Vector3(0f, 0f, deep - t), true, wide, eaves, t, plinth, CottageDress.On(openings, 1));
         KitParts.Wall(r, look, null, CityLooks.Damp, new Vector3(0f, 0f, t), false, deep - 2f * t, eaves, t, plinth, CottageDress.On(openings, 2));
         KitParts.Wall(r, look, null, CityLooks.Damp, new Vector3(wide - t, 0f, t), false, deep - 2f * t, eaves, t, plinth, CottageDress.On(openings, 3));
-        if (w == VillageWalling.RubbleAndLog)
-        {
-            string logs = CottageDress.LogLook(h.seed);
-            r.Begin(KitPart.Wall, logs);
-            for (float y = CottageDress.LogFrom; y < eaves - 0.05f; y += 0.24f)
-            {
-                float d = Mathf.Min(0.24f, eaves - y);
-                r.Add(SolidShape.Round, logs, new Vector3(wide * 0.5f, y + d * 0.5f, -0.04f), new Vector3(d, wide + 0.5f, d * 1.1f), Quaternion.Euler(0f, 0f, 90f));
-                r.Add(SolidShape.Round, logs, new Vector3(wide * 0.5f, y + d * 0.5f, deep + 0.04f), new Vector3(d, wide + 0.5f, d * 1.1f), Quaternion.Euler(0f, 0f, 90f));
-                r.Add(SolidShape.Round, logs, new Vector3(-0.04f, y + d * 0.5f + 0.12f, deep * 0.5f), new Vector3(d * 1.1f, deep + 0.5f, d), Quaternion.Euler(90f, 0f, 0f));
-                r.Add(SolidShape.Round, logs, new Vector3(wide + 0.04f, y + d * 0.5f + 0.12f, deep * 0.5f), new Vector3(d * 1.1f, deep + 0.5f, d), Quaternion.Euler(90f, 0f, 0f));
-            }
-        }
+        if (w is VillageWalling.RubbleAndLog or VillageWalling.Log) Logs(r, h, openings, w == VillageWalling.Log ? plinth : CottageDress.LogFrom);
         if (boards) Boarded(r, h, openings, plinth);
         if (w is VillageWalling.Limewash or VillageWalling.Cob)
             foreach (var (side, o) in openings) Frame(r, side, o, wide, deep, t, h.seed);
@@ -204,6 +192,51 @@ public static class QuarterPieces
             r.Box(CityLooks.Rubble, new Vector3(cx, eaves - 0.3f, deep * 0.5f - 0.35f), new Vector3(cx + 0.7f, eaves + h.rise * 0.7f + 0.5f, deep * 0.5f + 0.35f));
         }
         mesh.Add(r, new Vector3(CottageDress.Corner(h).x, h.floor, CottageDress.Corner(h).y), Quaternion.Euler(0f, h.Turn, 0f));
+    }
+
+    public const float LogThick = 0.24f, LogPast = 0.22f;
+
+    static void Logs(KitRecipe r, VillageHouse h, List<(int side, KitOpening o)> openings, float from)
+    {
+        string logs = CottageDress.LogLook(h.seed);
+        float wide = h.wide, deep = h.deep, eaves = h.eaves, t = CottageDress.Thick(h.walling);
+        r.Begin(KitPart.Wall, logs);
+        int row = 0;
+        for (float y = from; y < eaves - 0.05f; y += LogThick, row++)
+            for (int side = 0; side < 4; side++)
+            {
+                bool alongX = side < 2;
+                float lift = alongX ? 0f : LogThick * 0.5f;
+                float d = Mathf.Min(LogThick, eaves - y) * (0.9f + 0.15f * U(row, side + h.seed * 4, 821));
+                float lo = y + lift, hi = lo + d;
+                if (hi > eaves + 0.02f) continue;
+                float length = alongX ? wide : deep;
+                float shift = alongX ? 0f : t;
+                var pieces = new List<(float a, float b)> { (-LogPast - 0.06f * U(row, side, 823), length + LogPast + 0.06f * U(row, side, 825)) };
+                foreach (var (sd, o) in openings)
+                {
+                    if (sd != side || hi <= o.sill + 0.02f || lo >= o.sill + o.high - 0.02f) continue;
+                    float a0 = o.at + shift, a1 = o.at + shift + o.wide;
+                    var next = new List<(float a, float b)>();
+                    foreach (var (a, b) in pieces)
+                    {
+                        if (b <= a0 || a >= a1) { next.Add((a, b)); continue; }
+                        if (a < a0) next.Add((a, a0));
+                        if (b > a1) next.Add((a1, b));
+                    }
+                    pieces = next;
+                }
+                foreach (var (a, b) in pieces)
+                {
+                    if (b - a < 0.15f) continue;
+                    float mid = (a + b) * 0.5f, at = (lo + hi) * 0.5f;
+                    var size = new Vector3(d, b - a, d * 1.1f);
+                    if (side == 0) r.Add(SolidShape.Round, logs, new Vector3(mid, at, -0.04f), size, Quaternion.Euler(0f, 0f, 90f));
+                    else if (side == 1) r.Add(SolidShape.Round, logs, new Vector3(mid, at, deep + 0.04f), size, Quaternion.Euler(0f, 0f, 90f));
+                    else if (side == 2) r.Add(SolidShape.Round, logs, new Vector3(-0.04f, at, mid), new Vector3(d * 1.1f, b - a, d), Quaternion.Euler(90f, 0f, 0f));
+                    else r.Add(SolidShape.Round, logs, new Vector3(wide + 0.04f, at, mid), new Vector3(d * 1.1f, b - a, d), Quaternion.Euler(90f, 0f, 0f));
+                }
+            }
     }
 
     public const float BattenEvery = 0.3f, Batten = 0.06f, BattenProud = 0.03f;
