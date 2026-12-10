@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What lies on the test ground (C143's overnight rounds): its stones and its tufts, each placed by a fixed hash of the place in a cell a little under a metre and kept by how likely the ground there makes it, never a seed. Stones gather where water and slope put them (the gullies' floors, steep ground, the foot of the cut bank, the shingle bar's pebbles, the blocks fallen from the crags onto their talus, biggest nearest the face) with a few field stones in the grass, sizes many small and few large; tussocks of grass in the lush grass and hollows, rushes by the water and in wet hollows, none on bare earth, worn lines or under the water; a stone laid by hand (a wall's, a house's face, a step) marked laid, drawn weathered and lichened, and may lean along its length (tilt).
+// What lies on the test ground (C143's overnight rounds): its stones and its tufts, each placed by a fixed hash of the place in a cell a little under a metre and kept by how likely the ground there makes it, never a seed. Stones gather where water and slope put them (the gullies' floors, steep ground, the foot of the cut bank, the shingle bar's pebbles, the blocks fallen from the crags onto their talus, biggest nearest the face) with a few field stones in the grass, sizes many small and few large; tussocks of grass in the lush grass and hollows, rushes by the water and in wet hollows, none on bare earth, worn lines or under the water; a stone laid by hand (a wall's, a house's face, a step) marked laid, drawn weathered and lichened, and may lean along its length (tilt); a step's tread marked worn, its top walked pale and bare of lichen.
 public enum TestTuftKind { Tussock, Rush, Fern, Nettle, Dock }
 
 public readonly struct TestStone
@@ -9,10 +9,11 @@ public readonly struct TestStone
     public readonly Vector3 at;
     public readonly float size, flat, turn, tone, deep, tilt;
     public readonly int shape;
-    public readonly bool laid, dark;
+    public readonly bool laid, dark, worn;
 
-    public TestStone(Vector3 at, float size, float flat, float turn, float tone, int shape, float deep = 0f, float tilt = 0f, bool laid = false, bool dark = false)
+    public TestStone(Vector3 at, float size, float flat, float turn, float tone, int shape, float deep = 0f, float tilt = 0f, bool laid = false, bool dark = false, bool worn = false)
     {
+        this.worn = worn;
         this.dark = dark;
         this.tilt = tilt;
         this.laid = laid;

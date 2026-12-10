@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// A village plan as the test grounds draw it (C145, the cloud's five village plans): what any plan gives (its pads levelled by the earthwork (a pad a house covers held by the house's own walls, Worked), its houses, its bounds, its worn ways, its boats, racks and things, its spoil heaps tipped on the ground under it, SpoilGround) in one shape, each plan's own adapter filling it; then the ground worked under it (WorkedGround: its pads cut and filled, its ways trodden) and its pieces built in the building kit's plain parts (QuarterPieces).
+// A village plan as the test grounds draw it (C145, the cloud's five village plans): what any plan gives (its pads levelled by the earthwork (a pad a house covers held by the house's own walls, Worked), its houses, its bounds (a gateway cut wherever a way crosses one, its gaps kept in gates and hung with posts: the user's rule of 2026-12-10, Gated), its worn ways, its boats, racks and things, its spoil heaps tipped on the ground under it, SpoilGround) in one shape, each plan's own adapter filling it; then the ground worked under it (WorkedGround: its pads cut and filled, its ways trodden) and its pieces built in the building kit's plain parts (QuarterPieces).
 public enum VillageBound { Rails, Wattle, Paling, DryStone, HedgeBank }
 
 public readonly struct VillageHouse
@@ -45,6 +45,7 @@ public sealed class VillageDrawing
     public readonly List<EarthPad> pads = new();
     public readonly List<VillageHouse> houses = new();
     public readonly List<(Vector2[] line, VillageBound kind)> bounds = new();
+    public readonly List<(Vector2 at, Vector2 along, float half, VillageBound kind)> gates = new();
     public readonly List<(Vector2[] line, float half)> ways = new();
     public readonly List<(Vector2 at, float heading, bool over)> boats = new();
     public readonly List<(Vector2 from, Vector2 to)> racks = new();
@@ -67,6 +68,62 @@ public sealed class VillageDrawing
                     if (up > 0.01f && up < EavesMatchMost) houses[i] = houses[i].WithEaves(houses[i].eaves + up);
                 }
             }
+        return this;
+    }
+
+    public const float GateClear = 0.4f, GateLeast = 0.5f, GateSlantMost = 0.7f, PieceLeast = 0.3f;
+
+    public VillageDrawing Gated()
+    {
+        var kept = new List<(Vector2[] line, VillageBound kind)>();
+        foreach (var (line, kind) in bounds)
+        {
+            var run = new List<Vector2> { line[0] };
+            void Close()
+            {
+                float l = 0f;
+                for (int k = 1; k < run.Count; k++) l += Vector2.Distance(run[k - 1], run[k]);
+                if (run.Count > 1 && l >= PieceLeast) kept.Add((run.ToArray(), kind));
+            }
+            for (int i = 1; i < line.Length; i++)
+            {
+                var a = line[i - 1];
+                var b = line[i];
+                float length = Vector2.Distance(a, b);
+                if (length < 1e-4f) continue;
+                var along = (b - a) / length;
+                var gaps = new List<(float from, float to)>();
+                foreach (var (way, half) in ways)
+                {
+                    var walked = WaysThroughWalls.Walked(way);
+                    for (int k = 1; k < walked.Count; k++)
+                    {
+                        if (!WaysThroughWalls.Crosses(walked[k - 1], walked[k], a, b, out var at)) continue;
+                        var step = (walked[k] - walked[k - 1]).normalized;
+                        float sin = Mathf.Abs(along.x * step.y - along.y * step.x);
+                        float least = Mathf.Max(GateLeast, half + GateClear);
+                        float open = Mathf.Min(least / Mathf.Max(0.35f, sin), least + GateSlantMost);
+                        float mid = Vector2.Dot(at - a, along);
+                        gaps.Add((mid - open, mid + open));
+                        gates.Add((at, along, open, kind));
+                    }
+                }
+                gaps.Sort((x, y) => x.from.CompareTo(y.from));
+                float cursor = 0f;
+                foreach (var (lo, hi) in gaps)
+                {
+                    if (hi <= cursor) continue;
+                    if (lo > cursor) run.Add(a + along * Mathf.Min(lo, length));
+                    Close();
+                    cursor = Mathf.Clamp(hi, cursor, length);
+                    run = new List<Vector2> { a + along * cursor };
+                }
+                if (cursor < length) run.Add(b);
+            }
+            Close();
+        }
+        bounds.Clear();
+        bounds.AddRange(kept);
         return this;
     }
 
@@ -158,7 +215,7 @@ public static class VillageGround
         VillageDrawing drawn = null;
         WornLines worn = null;
         VillageDrawing Drawn() => drawn ??= plan();
-        return new WorkedGround(key, new SpoilGround(ground, () => Drawn().heaps), g => Drawn().Worked(), (x, z) => (worn ??= new WornLines(Drawn().ways)).Worn(x, z), (g, h) => QuarterPieces.Village(Drawn(), h, key), null, g => Footings(Drawn()), h => Laid(Drawn(), h), g => Floors(Drawn()), () => Ways(key));
+        return new WorkedGround(key, new SpoilGround(ground, () => Drawn().heaps), g => Drawn().Worked(), (x, z) => (worn ??= new WornLines(Drawn().ways)).Worn(x, z), (g, h) => QuarterPieces.Village(Drawn(), h, key), null, g => Footings(Drawn()), h => Laid(Drawn(), h), g => Floors(Drawn()), () => Ways(key), () => Drawn().ways);
     }
 
     static TestGroundScatter Laid(VillageDrawing v, Func<float, float, float> height)
