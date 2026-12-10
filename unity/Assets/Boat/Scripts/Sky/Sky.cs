@@ -173,7 +173,8 @@ public partial class Sky : MonoBehaviour, IAirMaker
         var figure = Figure();
         SetV(PoleStarId, Star(figure.pole));
         for (int i = 0; i < PointerIds.Length; i++) SetV(PointerIds[i], i < figure.pointers.Length ? Star(figure.pointers[i]) : Vector4.zero);
-        float gloom = Mathf.Max(Mathf.Max(Here.Dark, Here.overcast), Mathf.Max(Here.rainSheet, Here.stratus));
+        var seen = Here.Seen;
+        float gloom = Mathf.Max(Mathf.Max(seen.Dark, seen.overcast), Mathf.Max(seen.rainSheet, seen.stratus));
         SetV(NightId, new Vector4(Night, 1f - 0.5f * MoonLit * Mathf.Clamp01(MoonDirection.y * 4f), seed, 0f));
         SetV(NightGlowId, (Vector4)(NightGlow * (1f + 2f * MoonLit * Mathf.Clamp01(MoonDirection.y * 3f))));
         SetV(TrueSunId, sunDir);
@@ -476,7 +477,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         keptTurn = sun.transform.rotation;
         keptColor = sun.color;
         keptIntensity = sun.intensity;
-        var h = Here;
+        var h = Here.Seen;
         var t = Atmosphere.Transmittance(Atmosphere.Ground + 0.001f, playedWay.y);
         var above = playedLight / Mathf.Max(playedBase, 1e-4f);
         sun.transform.rotation = Quaternion.LookRotation(-playedWay);
@@ -678,7 +679,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     {
         var grey = Color.Lerp(weatherGrey, global::Air.Grey(weatherGrey), FogLook).linear;
         Shader.SetGlobalVector(HazeGreyId, new Vector4(grey.r, grey.g, grey.b, 1f));
-        SetV(SkyHereId, new Vector4(hereLook.z, Mathf.Clamp01(Mathf.Max(Here.Dark, Here.rainSheet) / WetDeckHazeFull), 0f, 0f));
+        SetV(SkyHereId, new Vector4(hereLook.z, Mathf.Clamp01(Mathf.Max(Here.Dark, Here.Seen.rainSheet) / WetDeckHazeFull), 0f, 0f));
         if (!Far.IsDrawn) Far.Fill(horizonLight);
         var mean = Far.Mean;
         AirHere = AirHere.Hazed(new Color(mean.x, mean.y, mean.z).gamma, Far);
@@ -738,7 +739,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         now.systems = systems;
         now.forced = force != null;
         now.sky = Here;
-        now.rain = Mathf.Max(Here.Rain, Here.rainSheet);
+        now.rain = Mathf.Max(Here.Rain, Here.Seen.rainSheet);
         now.ownWind = OwnWindHere;
         now.wind = windHere;
         now.breeze = BreezeHere;
@@ -751,7 +752,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
 
     void Feel()
     {
-        var h = Here;
+        var h = Here.Seen;
         if (sun != null)
         {
             if (sunIntensity < 0f) sunIntensity = sun.intensity;
@@ -1068,7 +1069,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
             for (int i = 0; i < RegionTexels; i++)
             {
                 var xz = new Vector2(bakeX0 + (i + 0.5f) * texel, bakeZ0 + (j + 0.5f) * texel);
-                var l = force is { } forced ? ForcedAt(forced, xz, seed) : WeatherCells.At(seed, xz, bakeDrift, systems);
+                var l = (force is { } forced ? ForcedAt(forced, xz, seed) : WeatherCells.At(seed, xz, bakeDrift, systems)).Seen;
 
                 px2[j * RegionTexels + i] = new Color32(B(l.high), B(l.mid), B(l.rainSheet), B(l.stratus));
                 px[j * RegionTexels + i] = new Color32(B(l.humidity), B(l.tops), B(l.Dark), B(l.overcast));

@@ -350,7 +350,7 @@ public class WorldWrapTests
     {
         var s = new WeatherCells.Systems();
         Storms.Hold(seed, new Vector2((float)(i * Storms.Spacing), 0f), 0.5f, s);
-        return s.sites[12].key;
+        return s.sites[Storms.HeldMiddle].key;
     }
 
     [Test, Category("Long")]

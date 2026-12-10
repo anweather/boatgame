@@ -205,8 +205,9 @@ public class ViewTaker : MonoBehaviour
             bool apart = v.apart && thing != null;
             if (apart || v.noSea) GameClock.Hold(true);
             if (apart || v.noSea) CloudFeature.Still = true;
-            if (v.waves && theSea.InScene != null) theSea.InScene.SettleWaves();
+            if (SettlesTheSea(v) && theSea.InScene != null) theSea.InScene.SettleWaves();
             yield return null;
+            if (v.rogue is { } peaksIn && theSea.InScene != null) RogueAt(theSea.InScene, peaksIn, v.rogueAhead);
             yield return Shot(v, name);
             Record(v, name, apart);
             if (v.waves) WriteWaves(Path.Combine(folder, name + "-waves.txt"));
@@ -350,6 +351,7 @@ public class ViewTaker : MonoBehaviour
             string.Format(Inv, "\"rows\": [{0:0.0000}, {1:0.0000}, {2:0.0000}]", rows.x, rows.y, rows.z),
             sunAt.z > 0f ? string.Format(Inv, "\"sunAt\": [{0:0.0000}, {1:0.0000}]", sunAt.x, 1f - sunAt.y) : "\"sunAt\": null",
             string.Format(Inv, "\"under\": {0:0.00}", Underwater.UnderFor(cam.transform.position, Sailor.Mine)),
+            string.Format(Inv, "\"seaHs\": {0:0.00}", theSea.InScene != null ? theSea.InScene.Waves.SignificantHeight : 0f),
             "\"layer\": " + Q(v.layer), "\"with\": " + Q(v.with), "\"high\": " + (v.high ? "true" : "false"), "\"flown\": " + (v.flown ? "true" : "false"), "\"loose\": " + v.loose.ToString(Inv),
             "\"without\": " + (apart ? Q(name + "-without.png") : "null"), "\"outline\": " + (apart ? Q(name + "-outline.png") : "null"),
             "\"nosea\": " + (v.noSea && sea != null ? Q(name + "-nosea.png") : "null")) + "}");
@@ -711,11 +713,30 @@ public class ViewTaker : MonoBehaviour
         if (v.wind is { } wind)
         {
             sky.driveSea = false;
-            var sw = sea.weather;
-            sw.windStrength = wind;
-            sea.weather = sw;
+            SeaOfWind(sea, wind);
         }
         else sky.driveSea = true;
+    }
+
+    public static void SeaOfWind(Sea sea, float wind)
+    {
+        var sw = sea.weather;
+        sw.windStrength = wind;
+        sea.weather = sw;
+    }
+
+    public static bool SettlesTheSea(ViewSpec v) => v.waves || v.wind != null;
+
+    static void RogueAt(Sea sea, float peaksIn, float ahead)
+    {
+        var look = Camera.main.transform.forward;
+        var eye = Camera.main.transform.position + new Vector3(look.x, 0f, look.z).normalized * ahead;
+        var wind = sea.WindAt(eye);
+        var way = new Vector2(wind.x, wind.z);
+        float hs = sea.Waves.SignificantHeight;
+        var meteors = Meteors.Here;
+        long risesAt = meteors.TickNow - (long)System.Math.Round((StormRogues.SecondsToPeak(hs) - peaksIn) * meteors.TicksPerSecond);
+        meteors.StormRogue(new Vector3(eye.x, 0f, eye.z), way.sqrMagnitude > 1e-6f ? way.normalized : Vector2.up, hs, risesAt);
     }
 
     static GameObject Near(ViewSpec v, Where w)

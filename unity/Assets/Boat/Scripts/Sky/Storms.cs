@@ -606,10 +606,10 @@ public static class Storms
     {
         float fj = near.y / RowSpacing;
         long cj = (long)System.Math.Round(fj), ci = (long)System.Math.Round(near.x / Spacing - fj * 0.5f);
-        const int ni = 5, nj = 5;
+        const int ni = HeldSites, nj = HeldSites, half = HeldSites / 2;
         if (into.sites == null || into.sites.Length < ni * nj) into.sites = new Site[ni * nj];
-        into.siteI0 = ci - 2;
-        into.siteJ0 = cj - 2;
+        into.siteI0 = ci - half;
+        into.siteJ0 = cj - half;
         into.siteNi = ni;
         into.siteNj = nj;
         var moved = there ? near - Where(seed, ci, cj) : Vector2.zero;
@@ -619,7 +619,7 @@ public static class Storms
                 var ground = Where(seed, into.siteI0 + a, into.siteJ0 + b) + moved;
                 into.sites[b * ni + a] = new Site { at = ground, ground = ground };
             }
-        into.sites[2 * ni + 2] = new Site
+        into.sites[HeldMiddle] = new Site
         {
             at = Where(seed, ci, cj) + moved,
             ground = Where(seed, ci, cj) + moved,
@@ -634,9 +634,17 @@ public static class Storms
         };
     }
 
+    public const int SpreadSites = 4, HeldSites = 2 * SpreadSites + 3, HeldMiddle = HeldSites * HeldSites / 2;
+    public const float DeckFull = 5000f, DeckEnds = 30000f, RainEnds = 20000f, DeckOvercast = 0.85f, DeckHumidity = 0.9f, DeckRain = 0.85f;
+
+    public static float Greatness(float size) => S(0.72f, 0.82f, size);
+
+    public static float Spread(float d, float full, float ends) => 1f - S(full, ends, d);
+
     public static void Add(Vector2 xz, WeatherCells.Systems s, ref WeatherCells.Local l, ref float sized, ref float sizes)
     {
         if (!Cell(xz, s, out long ci, out long cj)) return;
+        Spreads(xz, s, ci, cj, ref l);
         long b0 = System.Math.Max(cj - 2, 0), b1 = System.Math.Min(cj + 2, s.siteNj - 1), a0 = System.Math.Max(ci - 2, 0), a1 = System.Math.Min(ci + 2, s.siteNi - 1);
         for (long b = b0; b <= b1; b++)
             for (long a = a0; a <= a1; a++)
@@ -659,6 +667,22 @@ public static class Storms
                 float r = d / (CloudRadius * Mathf.Lerp(0.85f, 1.15f, site.size));
                 l.humidity = Mathf.Max(l.humidity, Mathf.Clamp01(l.humidity + site.towers * Bump(r)));
                 l.tops = Mathf.Max(l.tops, site.towers * Mathf.Lerp(0.6f, 1f, site.size) * Mathf.Lerp(ShowerTops, 1f, S(ShowerMost, ShowerBelow, site.size)) * Bump(r / 0.45f));
+            }
+    }
+
+    static void Spreads(Vector2 xz, WeatherCells.Systems s, long ci, long cj, ref WeatherCells.Local l)
+    {
+        long b0 = System.Math.Max(cj - SpreadSites, 0), b1 = System.Math.Min(cj + SpreadSites, s.siteNj - 1), a0 = System.Math.Max(ci - SpreadSites, 0), a1 = System.Math.Min(ci + SpreadSites, s.siteNi - 1);
+        for (long b = b0; b <= b1; b++)
+            for (long a = a0; a <= a1; a++)
+            {
+                var site = s.sites[b * s.siteNi + a];
+                if (site.storm <= 0f || site.size < 0.72f) continue;
+                float d = (site.at - xz).magnitude;
+                if (d >= DeckEnds) continue;
+                float great = Greatness(site.size) * site.storm, deck = great * Spread(d, DeckFull, DeckEnds), rain = great * Spread(d, DeckFull * 0.8f, RainEnds);
+                l.spreadDeck = Mathf.Max(l.spreadDeck, deck);
+                l.spreadRain = Mathf.Max(l.spreadRain, rain);
             }
     }
 

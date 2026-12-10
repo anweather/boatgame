@@ -541,6 +541,6 @@ public class StormTests
         var other = new WeatherCells.Systems();
         Storms.Hold(Seed, home, 1f, one);
         Storms.Hold(Seed + 1, home, 1f, other);
-        Assert.AreNotEqual(one.sites[12].key, other.sites[12].key, "the seed sets the ids");
+        Assert.AreNotEqual(one.sites[Storms.HeldMiddle].key, other.sites[Storms.HeldMiddle].key, "the seed sets the ids");
     }
 }

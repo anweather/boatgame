@@ -34,7 +34,7 @@ public class WeatherHereNowTests
         new() { name = "storm-far", clock = 660, sky = GreyVeil, stormKm = 28f, stormBearing = 321f, stormSize = 0.75f, wind = 2f, swell = 0.6f, toward = new Vector2(0.8f, 0.6f),
             drew = "wind 2.00 gusts 0.21 swell 0.6 m; cloud 0.94 deck 0.53 tops 0.00 veils 1.00/1.00 stratus 0.00 cirrus 0.80 rain 0.23 storm overhead 0.00; nearest storm 28.9 km at 318 deg, built 1.00, size 0.75" },
         new() { name = "storm-near", clock = 660, at = new Vector2(-8000f, 12000f), sky = HighVeil, stormKm = 14f, stormBearing = 315f, stormSize = 0.75f, wind = 2f, swell = 0.6f, toward = new Vector2(0.8f, 0.6f),
-            drew = "wind 2.00 gusts 0.15 swell 0.6 m; cloud 0.72 deck 0.26 tops 0.00 veils 1.00/0.14 stratus 0.00 cirrus 1.00 rain 0.00 storm overhead 0.00; nearest storm 14.8 km at 311 deg, built 1.00, size 0.75" },
+            drew = "wind 2.00 gusts 0.15 swell 0.6 m; cloud 0.72 deck 0.26 tops 0.00 veils 1.00/0.14 stratus 0.00 cirrus 1.00 rain 0.05 storm overhead 0.00; nearest storm 14.8 km at 311 deg, built 1.00, size 0.75" },
         new() { name = "the-storm", clock = 660, at = StormAt, sky = StormSky, overhead = true, wind = 5.4f, swell = 6f, toward = new Vector2(-0.6f, -0.8f),
             drew = "wind 5.40 gusts 0.95 swell 6.0 m; cloud 1.00 deck 1.00 tops 1.00 veils 0.60/0.80 stratus 0.60 cirrus 0.50 rain 1.00 storm overhead 1.00; no storm within 60 km" },
         new() { name = "fog-sea", clock = 2400, sky = Fair, fog = 1f, wind = 2f, swell = 0.6f, toward = new Vector2(0.8f, 0.6f),

@@ -118,13 +118,14 @@ public struct WeatherHereNow
         else WeatherCells.Now(a.seed, a.weather, pace, a.at, s);
         if (a.force != null) s.weatherTime = double.NaN;
         n.sky = a.force ?? WeatherCells.At(a.seed, a.at, n.drift, s);
-        n.rain = Mathf.Max(n.sky.Rain, n.sky.rainSheet);
+        var seen = n.sky.Seen;
+        n.rain = Mathf.Max(n.sky.Rain, seen.rainSheet);
         n.cloudLook = new CloudLook
         {
             cirrus = a.force != null ? 0.45f : Mathf.Lerp(0.3f, 0.85f, n.sky.cirrus),
-            veiled = Veiled(n.sky),
-            gloom = Mathf.Max(Mathf.Max(n.sky.Dark, n.sky.overcast * 0.6f), Mathf.Max(n.sky.rainSheet * 0.9f, n.sky.stratus * 0.8f)),
-            murk = Sky.Murk(n.sky),
+            veiled = Veiled(seen),
+            gloom = Mathf.Max(Mathf.Max(seen.Dark, seen.overcast * 0.6f), Mathf.Max(seen.rainSheet * 0.9f, seen.stratus * 0.8f)),
+            murk = Sky.Murk(seen),
         };
 
         n.breeze = LandAndSeaBreeze.At(a.seed, a.at, a.hour, pace);
@@ -153,7 +154,7 @@ public struct WeatherHereNow
         n.light = new LightHere
         {
             sunWay = Sky.SunDirection(a.hour, a.latitude),
-            underCloud = Mathf.Lerp(1f, 0.3f, n.sky.Dark) * Mathf.Lerp(1f, 0.7f, n.sky.overcast) * n.cloudLook.veiled * Mathf.Lerp(1f, 0.4f, n.sky.stratus),
+            underCloud = Mathf.Lerp(1f, 0.3f, seen.Dark) * Mathf.Lerp(1f, 0.7f, seen.overcast) * n.cloudLook.veiled * Mathf.Lerp(1f, 0.4f, n.sky.stratus),
             throughCloud = a.sunThroughCloud,
             sky = a.skyLight,
         };
@@ -162,7 +163,7 @@ public struct WeatherHereNow
 
         n.fog = FogOf(a, n, pace);
         n.light.throughFog = Mathf.Exp(-n.fog.depth / Mathf.Max(n.light.sunWay.y, SunLowest));
-        n.air = Air.Of(Air.Clear, n.sky.Dark, n.sky.rainSheet, n.sky.humidity, n.fog.density, n.fog.look, n.fog.depth, n.cloudLook.murk, n.fog.colour);
+        n.air = Air.Of(Air.Clear, seen.Dark, seen.rainSheet, seen.humidity, n.fog.density, n.fog.look, n.fog.depth, n.cloudLook.murk, n.fog.colour);
         return n;
     }
 
