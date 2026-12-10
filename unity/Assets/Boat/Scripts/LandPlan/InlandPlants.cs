@@ -64,6 +64,8 @@ public static class InlandPlants
 
     public static bool OnTheHilltop(IslandPlan plan, float h, float peak) => plan.kind == IslandKind.High && peak > 0f && h > TopOpen * peak;
 
+    public static bool OnTheHilltop(IslandPlan plan, Vector2 world, float h, float peak) => OnTheHilltop(plan, h, peak) || plan.Grown != null && plan.Grown.OnTodaysHilltop(world, TopOpen);
+
     public static List<Piece> Build(IslandPlan plan, float[] heights, int n, float step, GroundLayers.Map layers, List<PalmPlan.Standing> palms, List<BeachPlants.Piece> beach, List<Round> clearOf) => Build(IslandWorld.Current.Options, plan, heights, n, step, layers, palms, beach, clearOf);
 
     public static List<Piece> Build(IslandOptions options, IslandPlan plan, float[] heights, int n, float step, GroundLayers.Map layers, List<PalmPlan.Standing> palms, List<BeachPlants.Piece> beach, List<Round> clearOf)
@@ -90,7 +92,7 @@ public static class InlandPlants
             if (normal.y < UprightFrom) continue;
             if (!Choose(laid, local, h, normal.y, peak, layers, palms, U(plan, index, 3), out var kind)) continue;
             var piece = Make(plan, index, kind, local, h);
-            if (!Fits(plan, piece, GroundAt, peak)) continue;
+            if (!Fits(plan, laid.anchor, piece, GroundAt, peak)) continue;
             if (!Clear(plan, laid.anchor, piece)) continue;
             if (!ClearOf(piece, beachNear, roundNear)) continue;
             if (spots == null) spots = BeachPlants.WashUpSpots(plan, GroundAt);
@@ -144,13 +146,15 @@ public static class InlandPlants
 
     public static bool IsOpen(IslandPlan plan, float h, float peak, GroundLayers.Layers l) => OnTheHilltop(plan, h, peak) || l.dry > OpenDry || l.worn > OpenWorn;
 
+    public static bool IsOpen(IslandPlan plan, Vector2 world, float h, float peak, GroundLayers.Layers l) => OnTheHilltop(plan, world, h, peak) || l.dry > OpenDry || l.worn > OpenWorn;
+
     static bool Choose(Laying laid, Vector2 local, float h, float upright, float peak, GroundLayers.Map layers, List<PalmPlan.Standing> palms, float roll, out Kind kind)
     {
         kind = Kind.Bush;
         var plan = laid.plan;
         var world = laid.World(local);
         var l = laid.Layers(layers, local);
-        if (IsOpen(plan, h, peak, l)) return false;
+        if (IsOpen(plan, world, h, peak, l)) return false;
         float green = LandLook.GreenAt(local, h, upright);
         float water = LandLook.HighWaterAt(local);
         float clump = Mathf.Clamp01(IslandPlan.Noise(world * 0.04f + new Vector2(733f, 151f)) * 1.8f + 0.5f);
@@ -208,15 +212,18 @@ public static class InlandPlants
         return new Piece { kind = kind, at = new Vector3(local.x, h, local.y), size = size, turn = Mathf.Repeat(d * 360f, 360f), dense = DenseOf(kind), shape = Mathf.Min((int)(U(plan, index, 8) * 4f), 3) };
     }
 
-    static bool Fits(IslandPlan plan, Piece p, System.Func<Vector2, float> ground, float peak)
+    static bool Fits(IslandPlan plan, Vector2 anchor, Piece p, System.Func<Vector2, float> ground, float peak)
     {
         float low = float.MaxValue, high = float.MinValue;
+        bool todaysTop = false;
         foreach (var q in Footprint(p))
         {
             float g = ground(q);
             low = Mathf.Min(low, g);
             high = Mathf.Max(high, g);
+            todaysTop |= plan.Grown != null && plan.Grown.OnTodaysHilltop(anchor + q, TopOpen);
         }
+        if (todaysTop) return false;
         if (low <= Ground) return false;
         if (high > BeachPlants.WashUpAt - BeachPlants.WashedUpBelow && low < BeachPlants.WashUpAt + BeachPlants.WashedUpClear) return false;
         if (OnTheHilltop(plan, high, peak)) return false;

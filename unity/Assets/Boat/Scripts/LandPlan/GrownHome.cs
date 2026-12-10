@@ -95,7 +95,7 @@ public sealed class GrownHome
     public const float StrandTo = 3f, StrandReach = 40f, ScrubTo = 12f, ScrubReach = 70f, BankReach = 22f, LeeDry = 0.38f, MontaneWet = 0.45f, ShadeReach = 120f;
     public const int OldReefBearings = 180, BedSmoothing = 12;
 
-    public readonly IslandPlan old;
+    public readonly IslandPlan old, oldBare;
     public readonly int seed;
     public readonly Vector2 origin, along, across, seaWay, village, weatherFrom, centre, noiseAt, dockHead, facedFrom, wreckLanding, wreckCentre, gap, gapOut;
     public readonly float turn, length, wide, peak, peakAt, knobAt, spurAt, half, eastEnd, spineSway, spinePhase;
@@ -115,6 +115,7 @@ public sealed class GrownHome
     public GrownHome(IslandPlan old)
     {
         this.old = old;
+        oldBare = old.WithoutPath();
         seed = old.seed;
         origin = old.centre;
         village = old.village;
@@ -367,11 +368,29 @@ public sealed class GrownHome
 
     public float Height(Vector2 xz) => Shape(xz, out _, out _, out _);
 
-    public float KeptWeight(Vector2 xz)
+    float todaysPeak = float.NaN;
+
+    public float TodaysPeak
+    {
+        get
+        {
+            lock (oldReef)
+            {
+                if (float.IsNaN(todaysPeak)) todaysPeak = InlandPlants.Peak(BeachPlants.Heights(old, out _, out _));
+                return todaysPeak;
+            }
+        }
+    }
+
+    public bool OnTodaysHilltop(Vector2 xz, float share) => old.Height(xz) > share * TodaysPeak;
+
+    public float KeptWeight(Vector2 xz) => Smooth01(KeptOutside(xz) / Blend);
+
+    public float KeptOutside(Vector2 xz)
     {
         float least = float.MaxValue;
         foreach (var piece in kept) least = Mathf.Min(least, piece.Outside(xz));
-        return Smooth01(least / Blend);
+        return least;
     }
 
     public float WaterClear(Vector2 xz)
@@ -405,17 +424,20 @@ public sealed class GrownHome
         return (p - (a + ab * k)).magnitude;
     }
 
-    public float Shape(Vector2 xz, out float coral, out float rock, out float ashore, bool tunnels = true)
+    public float Shape(Vector2 xz, out float coral, out float rock, out float ashore, bool tunnels = true, HillPath path = null)
     {
         float w = KeptWeight(xz);
         if (w <= 0f) return old.Shape(xz, out coral, out rock, out ashore, tunnels);
         float h = Grown(xz, out coral, out rock, out ashore, tunnels, true);
-        if (w >= 1f) return h;
-        float oh = old.Shape(xz, out float oc, out float or, out float oa, tunnels);
-        coral = Mathf.Lerp(oc, coral, w);
-        rock = Mathf.Lerp(or, rock, w);
-        ashore = Mathf.Lerp(oa, ashore, w);
-        return Mathf.Lerp(oh, h, w);
+        if (w < 1f)
+        {
+            float oh = oldBare.Shape(xz, out float oc, out float or, out float oa, tunnels);
+            coral = Mathf.Lerp(oc, coral, w);
+            rock = Mathf.Lerp(or, rock, w);
+            ashore = Mathf.Lerp(oa, ashore, w);
+            h = Mathf.Lerp(oh, h, w);
+        }
+        return path != null ? path.Graded(xz, h) : h;
     }
 
     public Vector2 Local(Vector2 xz)
@@ -578,7 +600,7 @@ public sealed class GrownHome
         float aNew = AshoreNew(st);
         bool nearOld = (xz - origin).sqrMagnitude < OldReach * OldReach;
         float oh = 0f, oc = 0f, or = 0f, oa = -1000f;
-        if (nearOld) oh = old.Shape(xz, out oc, out or, out oa, tunnels);
+        if (nearOld) oh = oldBare.Shape(xz, out oc, out or, out oa, tunnels);
         aNew = SMin(SMax(aNew, PointAshore(xz), OldJoin), WaterClear(xz), ClearRound);
         ashore = nearOld ? SMax(aNew, oa, OldSeam) : aNew;
         if (ashore < -16f && dReef < -reefAcross)

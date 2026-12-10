@@ -15,7 +15,12 @@ a 150 m circle), and the ridge from the dock was a single smooth cone. All six p
   forest olive, the open top grey-pink). The white outlines are the **kept pieces**: the village's ground and beach, the
   lanes to the gap and out through it, the line out from the dock, the first crossing, the sail out to the forest
   island, and the circle south of the village, the start at sea at the world's middle. Red: the summit; orange: the west
-  peak; white dot on the ridge: the falls; white dot by the shore: the village; black: the dock head.
+  peak; white dot on the ridge: the falls; white dot by the shore: the village; black: the dock head; yellow: the
+  village's hill path found again on the grown ground (C170), magenta its top, the shrine.
+- `hill-path.png`: the hill path close up (C170), 300 m square at half a metre a pixel round the village and the
+  foothill, contours every 5 m: the path in yellow, today's in red under it (seen where the two part), the shrine in
+  magenta with the storm shrine's bowl (blue) and the calm stone (white) beside it, the village white, the kept pieces
+  outlined; 50 m bar.
 - `section.png`: a side cut from 260 m out on the village's sea side, over the village (left dotted line) and the summit
   (right dotted line) to 500 m past it; 1 px a metre along, 2 px a metre up. Green is the grown ground with the zone along
   its top, the red line today's; the grey band is where the cut crosses kept ground; the dashed line is 220 m, the cloud
