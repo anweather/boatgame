@@ -64,6 +64,8 @@
     <Compile Include="$(Game)LandPlan/InlandPlants.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/SolidTrunks.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/ForestTrees.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/FallsShape.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/OldShrine.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/ForestCap.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Far/ForestFar.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Far/IslandFar.cs" Link="Game/%(Filename)%(Extension)" />
@@ -92,6 +94,7 @@
     <Compile Include="$(Game)Play/Footing.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/Rest.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/KnockedDown.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/HelpUp.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Shocked.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/Hurry.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/HurryLines.cs" Link="Game/%(Filename)%(Extension)" />
@@ -202,6 +205,8 @@
     <Compile Include="$(Game)Save/MemorySaveStore.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Save/SaveJson.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Save/Grisu.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Save/UpdateLine.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Save/StartNotice.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)../Editor/TestKit/WeatherTables.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)../Editor/TestKit/StormPasses.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)../Editor/SceneIds.cs" Link="Game/%(Filename)%(Extension)" />

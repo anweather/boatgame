@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using NUnit.Framework;
 
-// Chance moments (D23, B289): one draw from the seed, the place and the shared clock, the same on two machines stepped at different rates and after a save and load; at most one waiting and about six an hour; each kind's odds rising with its sign; never settled before it has been seen 5 s.
+// Chance moments (D23, B289): one draw from the seed, the place and the shared clock, the same on two machines stepped at different rates and after a save and load; at most one waiting and about six an hour; each kind's odds rising with its sign; never settled before it has been seen 5 s; a crew member's book following the host's, settling each moment as the host does and never one twice.
 public class ChanceTests
 {
     const int Seed = 1;
@@ -161,5 +161,92 @@ public class ChanceTests
         Assert.IsFalse(eased.IsWaiting);
         Assert.IsFalse(eased.Begin(ChanceKind.ChafedLine, 9, 14.0, 0.9f), "the budget's quiet holds after it passed");
         Assert.IsTrue(eased.Begin(ChanceKind.ChafedLine, 9, 10.0 + ChanceBook.Gap, 0.9f));
+    }
+    static void Note(List<string> log, ChanceBook book, ChanceEnd end)
+    {
+        if (end is ChanceEnd.Happened or ChanceEnd.Passed) log.Add($"{(ChanceKind)book.Last.moment.kind} {book.Last.moment.place} {book.Last.moment.began:0.00} {end} {book.Last.tick} {book.Last.Which(3)}");
+    }
+
+    [Test]
+    public void ACrewMembersBookFollowsTheHostsAndSettlesTheSame()
+    {
+        var host = new ChanceBook(Seed);
+        var crew = new ChanceBook(Seed);
+        var own = new ChanceBook(Seed);
+        own.Begin(ChanceKind.Bite, 77, 20.0, 1f);
+        double joined = 900.0;
+        var hostLog = new List<string>();
+        var crewLog = new List<string>();
+        var sent = new Queue<(double at, ChanceShared state)>();
+        double start = 31.0, end = start + 3 * 3600.0, crewNow = start;
+        bool inSession = false;
+        for (double t = start; t < end; t += 1.0 / 60.0)
+        {
+            double m = (t - start) / 60.0;
+            float sign = (m % 13) < 9 ? 0.85f : 0f;
+            long place = (long)(m / 13);
+            if (!host.IsWaiting) host.Begin(ChanceKind.ChafedLine, place, t, sign);
+            Note(hostLog, host, host.Step(t, sign));
+            sent.Enqueue((t + 0.15, host.Shared));
+            if (!inSession && t >= joined)
+            {
+                crew = own;
+                crew.Join(host.Shared, t);
+                inSession = true;
+                sent.Clear();
+            }
+            if (!inSession) continue;
+            while (sent.Count > 0 && sent.Peek().at <= t)
+            {
+                var heard = sent.Dequeue().state;
+                crew.Heard(heard);
+                crew.Heard(heard);
+            }
+            while (crewNow + 1.0 / 23.0 <= t)
+            {
+                crewNow += 1.0 / 23.0;
+                double cm = (crewNow - start) / 60.0;
+                float crewSign = (cm % 13) < 9 ? 0.85f : 0f;
+                Assert.IsFalse(crew.Begin(ChanceKind.ChafedLine, 500 + (long)cm, crewNow, 1f), "a crew member's machine begins none of its own");
+                Note(crewLog, crew, crew.Step(crewNow, crewSign));
+            }
+        }
+        System.Predicate<string> sinceJoining = l => double.Parse(l.Split(' ')[2], System.Globalization.CultureInfo.InvariantCulture) >= joined;
+        var after = hostLog.FindAll(sinceJoining);
+        Assert.That(after.Count, Is.GreaterThanOrEqualTo(10), "moments over the session");
+        CollectionAssert.AreEqual(after, crewLog.FindAll(sinceJoining), "every moment begun after the join settled the same, at the same tick and with the same outcome, once");
+        Assert.IsFalse(crewLog.Exists(l => l.StartsWith("Bite")), "the crew member's own waiting moment gave way to the host's on joining");
+        TestContext.Out?.WriteLine($"three hours, a crew member joined at {joined / 60.0:0} min, the host's state heard twice each frame 0.15 s late: {after.Count} moments, all the same on both");
+    }
+
+    [Test]
+    public void AMomentHeardAgainIsNotDrawnAgain()
+    {
+        var host = new ChanceBook(Seed);
+        Assert.IsTrue(host.Begin(ChanceKind.Lightning, 4, 50.0, 2f));
+        var stale = host.Shared;
+        var crew = new ChanceBook(Seed);
+        crew.Join(default, 49.0);
+        crew.Heard(stale);
+        Assert.AreEqual(1, crew.Begun);
+        var s = Run(crew, 50.0, 3600.0, 0.1, 2f);
+        Assert.AreEqual(ChanceEnd.Happened, s.end);
+        crew.Heard(stale);
+        Assert.IsFalse(crew.IsWaiting, "the host still waiting on a moment this machine has settled: not taken again");
+        Assert.AreEqual(1, crew.Begun);
+        crew.Heard(new ChanceShared { waiting = new ChanceMoment { kind = (int)ChanceKind.Bite, place = 1, began = 40.0 }, quietUntil = 40.0 + ChanceBook.Gap });
+        Assert.IsFalse(crew.IsWaiting, "one begun before the last taken: not taken");
+        var next = new ChanceMoment { kind = (int)ChanceKind.Bite, place = 1, began = 50.0 + ChanceBook.Gap };
+        crew.Heard(new ChanceShared { waiting = next, quietUntil = next.began + ChanceBook.Gap });
+        Assert.IsTrue(crew.IsWaiting);
+        Assert.AreEqual(next, crew.Waiting);
+        Assert.AreEqual(next.began + ChanceBook.Gap, crew.Shared.quietUntil);
+
+        var alone = new ChanceBook(Seed);
+        alone.Heard(stale);
+        Assert.IsFalse(alone.IsWaiting, "alone or hosting, nothing heard is taken");
+        crew.Leave();
+        Run(crew, next.began, next.began + 60.0, 0.1, 0f);
+        Assert.IsTrue(crew.Begin(ChanceKind.ChafedLine, 2, next.began + ChanceBook.Gap, 0.9f), "the session over, its own again");
     }
 }

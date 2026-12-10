@@ -114,6 +114,7 @@ The rest, each in its area's file:
 - `measure/boats/wheel-oars.mjs [--seconds 60]` (B343: the ship at rest in open water, one rower rowing with the wheel hard over and then centred; her turn, her speed and the wheel's share every 5 s, and how far she went before she turned 90 degrees, in her lengths): `../unity/Assets/Boat/Scripts/Boats/CLAUDE.md`.
 - `measure/boats/wheel-sail.mjs [--film <folder>] [--leg 60]` (B359: the ship sailed from her pier by her wheel alone: forward twice, a reach, a tack, a run, the wheel let go, furled and a calm rowed; the things touched and a film from behind the player), `measure/boats/ship-sized.mjs <folder> [--eyes 1.0]` (B360: the eyes at her wheel and rail, a picture of each), `measure/boats/ship-jumps.mjs` (B361: a jump at ten places on her decks and one at her rail, whether it left her) and `tools/views/near/ship-faults-views.txt` (B361's faults pictured): `../unity/Assets/Boat/Scripts/Boats/CLAUDE.md`.
 - `measure/city/still-flicker.mjs <folder> [--at bone:13] [--suspects as-is,no-ssao,ssao-fixed,no-grass]` (F35: close to a great city's street, grass and lane dirt and the hands held out, each picture's speckle, with each suspect switched off; the frames under a held clock come out the same in the Editor, so read the speckle) and `measure/city/sign-distance.mjs <folder> [--at bone:13]` (C86: a street sign from 2 to 40 m): `../unity/Assets/Boat/Scripts/City/CLAUDE.md`.
+- `measure/sound/falls.mjs [--seconds 8] [--hour 11]` (B151: the forest island's waterfall and stream heard at 10, 50, 300 and 800 m from its pool and beside the stream, and the way the fall is heard from)
 - `measure/sound/city-surf.mjs [--at bone:13] [--before] [--record <folder>]` (S03: the surf's loudness at a great city's quay, 100 m in, its market and its wall, and the starting beach): `../unity/Assets/Boat/Scripts/Sound/CLAUDE.md`.
 - `measure/boats/rowing-place.mjs [--times 10] [--old] [--film <folder>]` (B318: both oars taken from the rowing place with one look and one trigger, rowed and let go; `--old` an oar at a time beside it): `../unity/Assets/Boat/Scripts/Boats/CLAUDE.md`.
 - `measure/play/chart.mjs <folder> [--steps 90] [--no-whole]` (H11): the chart taken from the ship's lectern, held across the crossing to the forest island (its redraws inked), and the whole chart, filmed: `../unity/Assets/Boat/Scripts/Chart/CLAUDE.md`.
@@ -196,7 +197,8 @@ desktop shortcut) or unzipped from `Boat-stable-Portable.zip`, and started by th
   (`tools/update/StandIn`) that logs which version started and what the launcher said, and a code change between versions
   (`Boat.Player.dll` and `level0` new, a twentieth of `sharedassets0.assets`): since the code split (R17 to R24) a change
   replaces one assembly of the game's 32, not the whole 1.7 MB `Assembly-CSharp.dll`.
-- **Unity's half** (not built): `tools/update/ForUnity/UpdateLine.cs` reads `-update-line`; the start screen shows it.
+- **Unity's half:** `UpdateLine.cs` (in the game's `Save/`, which `Launcher.csproj` links) reads `-update-line`, and
+  `StartNotice` puts it with the save's refusal (B337, tested in `core/Tests.Save/`); the menu showing it waits on the Editor.
 
 ## The storm sea's look (`tools/sealook/sealook.mjs`)
 
@@ -567,7 +569,7 @@ the others and exits 1.
 - **A views file** is the golden views' (`tools/check/golden-views.txt`'s columns: `name hour place yaw pitch fov weather
   with near`). Places: `sea:<out>,<up>[,<side>]` (from the dock's head; `<up>` below 0 is under the sea), `dock`,
   `hill`, `hut`, `deck` (a spare raft laid 60 m off the dock, from its stern), `palm`, `home:<off>,<up>` (off the home
-  island's middle along the village's way), `forest:<off>,<up>`, `wreck:<off>,<up>`, `xyz:<x>,<y>,<z>`, `ground:<x>,<z>,<up>` (`<up>` over the home island's ground there, C149), `survey:<n>` (`IslandSurvey`'s n-th stop, at the start of its drift; yaw `survey` looks at it; with `drift=1` and `film=` the film drifts across the island and in toward it and writes `state.csv` and `stop.txt` beside its frames, T130; `arrive=<s>` first comes in from 3 km out, T131), `ship:<x>,<y>,<z>` (in the ship's own frame: she is laid at her mooring and held resting, B261; `tools/views/near/ship-views.txt`). In the city's own scene (`--game -city`, F36) the one place is `quay:<out>,<up>[,<side>]`: from the quay's end out along it, `<up>` over the sea, and `out` and `in` are along the quay (`tools/views/far/f36-city-film-views.txt`). The weather, a
+  island's middle along the village's way), `forest:<off>,<up>`, `falls:<down>,<up>[,<aside>]` (from the middle of the forest island's waterfall pool, down its stream and aside, the eye `up` over the ground or sea; yaw `island` looks at the falls' lip, B151), `fallsbow:<away>,<up>[,<side>]` (the eye where the pool's mist stands 41 degrees from the sun's opposite, for its rainbow), `shrine:<away>,<up>[,<aside>]` (before the forest island's old shrine's panels, `aside` along them, yaw `island` at them, B154), `shrineout:<away>,<up>` (from its ledge out over the crossing), `wreck:<off>,<up>`, `xyz:<x>,<y>,<z>`, `ground:<x>,<z>,<up>` (`<up>` over the home island's ground there, C149), `survey:<n>` (`IslandSurvey`'s n-th stop, at the start of its drift; yaw `survey` looks at it; with `drift=1` and `film=` the film drifts across the island and in toward it and writes `state.csv` and `stop.txt` beside its frames, T130; `arrive=<s>` first comes in from 3 km out, T131), `ship:<x>,<y>,<z>` (in the ship's own frame: she is laid at her mooring and held resting, B261; `tools/views/near/ship-views.txt`). In the city's own scene (`--game -city`, F36) the one place is `quay:<out>,<up>[,<side>]`: from the quay's end out along it, `<up>` over the sea, and `out` and `in` are along the quay (`tools/views/far/f36-city-film-views.txt`). The weather, a
   list of `key=value`: the sky's fields (`humidity`, `overcast`, `mid`, ...: `WeatherCells.Local`'s), `storm=<km>@<bearing>:<size>`,
   `flash=` or `bolt=<km>@<bearing>|off`, `fog=`, `wind=` (the sea's waves), `world=<km>|flat` (the world's radius in the
   drawing; a new game's when not given), `detail=0|1|2` (the menu's detail), `as=swimmer` (the player swimming at the place, held that far under the surface over it, so the underwater look comes on as in play: T60), `as=flown` (the player flown there, the
@@ -582,7 +584,7 @@ the others and exits 1.
   within 40 m and one's own body, on flat grey), `layer=sea` (the sea alone on magenta, F05: `tools/views/far/sea-edge-views.txt`
   and `python tools/views/sea_edge.py <take>`, each column's first row of sea against the horizon's) or `layer=nosea`
   (everything but the sea, F04), and `loose=` (the golden limits' times). `with`: `figure`, `beside`
-  (another player), `palm`, `sail`, `mast` (the deck's raft, its sail up or down), `-`.
+  (another player), `palm`, `sail`, `mast` (the deck's raft, its sail up or down), `torch` (a burning torch stood on the ground beside and ahead of the eye, B154), `-`.
 - **Each picture's record:** `pictures.json` beside the pictures: its view, hour, field of view, pitch, the eye's height
   over the sea, the sun's height (its sine) and its place in the picture (`sunAt`, shares from the top left; null behind the camera), the world's radius, and the horizon's row (a share of the picture's height
   from the top) at its left edge, middle and right edge, worked out from the camera and `IWorldShape.HorizonDip`
@@ -613,7 +615,7 @@ wreck islands; an hour; a weather as `views/sky.mjs`'s, `wind=` for the sea, `lo
 another player in front or beside; the near thing's box). `node tools/check/golden.mjs take [folder]` has the build take
 them all (T52, above; `--editor`: the open Editor's Play mode, by the same code; seed 1, the shared clock held at
 2400 s) as 640-wide JPEGs;
-`compare [folder]` sets each beside `docs/golden/<view>.jpg` by region (the sky, the horizon's band, the sea or
+`compare [folder]` sets each beside the machine's own approved one (T148: the Mac's `docs/golden/mac/<view>.jpg`, the PC's `docs/golden/<view>.jpg`) by region (the sky, the horizon's band, the sea or
 ground below, the near thing) as a perceptual difference (CIE76 delta E in Lab on a picture 320 wide,
 `tools/check/golden.py`, Pillow alone with no numpy, so the Mac's python3 runs it, T48): a region moves past a mean of 3.5 or a 95th percentile of 14 (times the view's `loose`); each
 view's approved, taken and heat map side by side in `<folder>/compare/`; `take --game <arg>` passes an argument to the build (T115: `--game -force-d3d11` takes them under Direct3D 11, and `compare <that take> --golden <a Direct3D 12 take>` sets the two side by side); it exits 1 when any moved (a view in the views file with no picture taken is `NOT TAKEN` and fails, and `take` names it and exits 1, T59; a view with no
@@ -838,7 +840,7 @@ added to the core must not touch the engine; one that does breaks
   `Sky/StartingWind.cs`) on the core's raft (`CoreBoat`, `CoreBody`) and open sea, seed 1, from the
   scripted run's clock. `trip`: the first crossing from the wreck's raft site to the village's dock head
   in the starting wind (1.6 toward the village, gusts 0.15) over the seed's far swell, the gust's warning
-  at 120 m and the gust at 5 for 4 s (the mast breaks by its own load), steered as `Probe` steers (by the
+  at 120 m and the gust at 6 for 4 s (B396) (the mast breaks by its own load), steered as `Probe` steers (by the
   way it goes, the sheet trimmed by `Sail.BestSheet`), rowing once the mast is broken, arrived within
   10 m; its line as the scripted run's scene 9. `calm`: the raft under full sail, manned, set going at
   2 m/s in a dead calm, made good each 10 s for a minute (`measure/sea/glass.mjs`, B87). `swell`: the raft held at

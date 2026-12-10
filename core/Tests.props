@@ -44,6 +44,8 @@
     <BoatTest Include="$(Game)LandPlan/Tests/ForestIslandTests.cs" Project="integration.islands" Why="the forest island's plan (landplan) against the early wind and the home swell (sky, sea), the curve of the world (far) and its ground's layers (look)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/ForestKindsTests.cs" Project="landplan" />
     <BoatTest Include="$(Game)LandPlan/Tests/ForestTreeTests.cs" Project="landplan" />
+    <BoatTest Include="$(Game)LandPlan/Tests/FallsShapeTests.cs" Project="landplan" />
+    <BoatTest Include="$(Game)LandPlan/Tests/OldShrineTests.cs" Project="landplan" />
     <BoatTest Include="$(Game)LandPlan/Tests/InlandPlantTests.cs" Project="integration.islands" Why="the inland plants (landplan), and how dense they stand reaching the walking pace (player's Footing)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/GroundTilesTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/IslandRocksTests.cs" Project="landplan" />
@@ -314,6 +316,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/PlayedCrewTests.cs" Project="goals" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/YardOffersTests.cs" Project="goals" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Save/ChanceTests.cs" Project="save" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Save/StartNoticeTests.cs" Project="save" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/FishingLineTests.cs" Project="life" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/FishingTests.cs" Project="life" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/GustCapTests.cs" Project="sky" />
@@ -326,6 +329,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/MastLightningTests.cs" Project="boats" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/BoatFireTests.cs" Project="boats" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Player/KnockedDownTests.cs" Project="player" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Player/HelpUpTests.cs" Project="player" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Player/PassingTimeTests.cs" Project="player" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Player/RestingPlacesTests.cs" Project="player" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/ShipFireTests.cs" Project="boats" Why="it uses BoatFireTests" />

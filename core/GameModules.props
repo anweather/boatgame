@@ -40,6 +40,7 @@
     <GameModuleFile Include="$(Game)Strike/StrikeTargets.cs"                             Module="strike" />
     <GameModuleFile Include="$(Game)Strike/WaveGroup.cs"                                 Module="strike" />
     <GameModuleFile Include="$(Game)LandPlan/BeachPlants.cs"                             Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/FallsShape.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ForestTrees.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/GroundLayers.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/GroundTiles.cs"                             Module="landplan" />
@@ -52,6 +53,7 @@
     <GameModuleFile Include="$(Game)LandPlan/IslandWorld.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IsleFileGround.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LandLook.cs"                                Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/OldShrine.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PalmGroves.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PalmPlan.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/VillageGroundMap.cs"                        Module="landplan" />
@@ -340,6 +342,8 @@
     <GameModuleFile Include="$(Game)Save/MemorySaveStore.cs"                             Module="save" />
     <GameModuleFile Include="$(Game)Save/SaveGame.cs"                                    Module="save" />
     <GameModuleFile Include="$(Game)Save/SaveJson.cs"                                    Module="save" />
+    <GameModuleFile Include="$(Game)Save/StartNotice.cs"                                 Module="save" />
+    <GameModuleFile Include="$(Game)Save/UpdateLine.cs"                                  Module="save" />
     <GameModuleFile Include="$(Game)Air/Air.cs"                                          Module="air" />
     <GameModuleFile Include="$(Game)Air/Atmosphere.cs"                                   Module="air" />
     <GameModuleFile Include="$(Game)Air/FarHaze.cs"                                      Module="air" />
@@ -495,6 +499,7 @@
     <GameModuleFile Include="$(Game)Play/Flight.cs"                                      Module="player" />
     <GameModuleFile Include="$(Game)Play/Footing.cs"                                     Module="player" />
     <GameModuleFile Include="$(Game)Play/FreeHands.cs"                                   Module="player" />
+    <GameModuleFile Include="$(Game)Play/HelpUp.cs"                                      Module="player" />
     <GameModuleFile Include="$(Game)Play/Hurry.cs"                                       Module="player" />
     <GameModuleFile Include="$(Game)Play/HurryLines.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/KnockedDown.cs"                                 Module="player" />

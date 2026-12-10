@@ -111,6 +111,7 @@ public class ViewTaker : MonoBehaviour
         var sky = theSky.InScene;
         GameClock.Hold(false);
         CloudFeature.Still = false;
+        SprayClouds.Still = false;
         GameClock.GiveUpSource(TheViews);
         if (sky != null) { sky.force = null; sky.held = null; sky.heldFog = null; sky.driveSea = true; }
         Lightning.Held = null;
@@ -206,6 +207,7 @@ public class ViewTaker : MonoBehaviour
             if (apart || v.noSea) GameClock.Hold(true);
             if (apart || v.noSea) CloudFeature.Still = true;
             if (SettlesTheSea(v) && theSea.InScene != null) theSea.InScene.SettleWaves();
+            SprayClouds.Still = true;
             yield return null;
             if (v.rogue is { } peaksIn && theSea.InScene != null) RogueAt(theSea.InScene, peaksIn, v.rogueAhead);
             yield return Shot(v, name);
@@ -240,6 +242,7 @@ public class ViewTaker : MonoBehaviour
                 GameClock.Hold(false);
             }
         }
+        SprayClouds.Still = false;
         if (v.Films) yield return Film(v, w, yaw);
         var c = cam.transform.position;
         float up = Mathf.Asin(Mathf.Clamp(cam.transform.forward.y, -1f, 1f)) * Mathf.Rad2Deg;
@@ -482,6 +485,50 @@ public class ViewTaker : MonoBehaviour
                     var a2 = c2 + away * N(n, 0);
                     w.eye = new Vector3(a2.x, sea + N(n, 1), a2.y);
                     w.island = new Vector3(c2.x, 0f, c2.y);
+                    break;
+                }
+            case "falls":
+                {
+                    var plan = IslandPlan.Forest(seed);
+                    var t = plan.tall;
+                    var down = -t.FallsWay;
+                    var at = t.Pool + down * N(n, 0) + new Vector2(-down.y, down.x) * (n.Length > 2 ? N(n, 2) : 0f);
+                    w.eye = new Vector3(at.x, 0f, at.y);
+                    w.eye.y = Ground(plan, w.eye, sea) + N(n, 1);
+                    var lip = t.Pool - down * (TallLand.PoolBack + 1f);
+                    w.island = new Vector3(lip.x, t.fallsHigh, lip.y);
+                    break;
+                }
+            case "shrine":
+            case "shrineout":
+                {
+                    var plan = IslandPlan.Forest(seed);
+                    var shrine = OldShrine.Of(plan, xz => plan.Height(xz));
+                    float aside = n.Length > 2 ? N(n, 2) : 0f;
+                    var panels = shrine.at - shrine.outward * OldShrine.Back + shrine.readerRight * aside;
+                    var at = kind == "shrine" ? panels + shrine.outward * N(n, 0) : shrine.at + shrine.outward * N(n, 0) + shrine.readerRight * aside;
+                    w.eye = new Vector3(at.x, 0f, at.y);
+                    w.eye.y = Ground(plan, w.eye, sea) + N(n, 1);
+                    var look = kind == "shrine" ? panels : shrine.at + shrine.outward * 600f;
+                    w.island = new Vector3(look.x, kind == "shrine" ? shrine.level + OldShrine.PlinthHigh + OldShrine.PanelHigh * 0.55f : sea, look.y);
+                    break;
+                }
+            case "fallsbow":
+                {
+                    var plan = IslandPlan.Forest(seed);
+                    var t = plan.tall;
+                    var toSun = -RenderSettings.sun.transform.forward;
+                    var flat = new Vector2(toSun.x, toSun.z);
+                    float up = Mathf.Asin(Mathf.Clamp(toSun.y, -1f, 1f));
+                    float turn = Mathf.Acos(Mathf.Clamp(Mathf.Cos(41.2f * Mathf.Deg2Rad) / Mathf.Max(Mathf.Cos(up), 0.05f), -1f, 1f)) * (n.Length > 2 && N(n, 2) < 0f ? -1f : 1f);
+                    var bowWay = flat.sqrMagnitude > 1e-6f ? flat.normalized : Vector2.up;
+                    float c = Mathf.Cos(turn), sn = Mathf.Sin(turn);
+                    bowWay = new Vector2(bowWay.x * c - bowWay.y * sn, bowWay.x * sn + bowWay.y * c);
+                    var mist = t.Pool - t.FallsWay * 3f;
+                    var at = mist + bowWay * N(n, 0);
+                    w.eye = new Vector3(at.x, 0f, at.y);
+                    w.eye.y = Ground(plan, w.eye, sea) + N(n, 1);
+                    w.island = new Vector3(mist.x, t.poolLevel + 4f, mist.y);
                     break;
                 }
             case "valley":
@@ -766,6 +813,8 @@ public class ViewTaker : MonoBehaviour
                     Seen(rb.gameObject, true);
                     return rb.gameObject;
                 }
+            case "torch":
+                return StandATorch();
             case "palm":
                 return w.thing;
             case "sail":
@@ -778,6 +827,25 @@ public class ViewTaker : MonoBehaviour
                     return null;
                 }
         }
+    }
+
+    static GameObject StandATorch()
+    {
+        var things = LooseThings.Instance;
+        var x = things != null ? things.Find(Torches.FirstId + Torches.OnPosts) : null;
+        if (x == null || !x.TryGetComponent(out Torch torch)) return null;
+        var cam = Camera.main.transform;
+        var f = cam.forward;
+        f.y = 0f;
+        f.Normalize();
+        var r = new Vector3(f.z, 0f, -f.x);
+        var at = cam.position + f * 0.9f - r * 0.7f;
+        if (Physics.Raycast(at + Vector3.up * 30f, Vector3.down, out var hit, 60f, ~0, QueryTriggerInteraction.Ignore)) at.y = hit.point.y;
+        at.y += Torches.Length * 0.5f - Torches.SunkIn;
+        float yaw = Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg;
+        things.Stand(x, -1, at, Torches.Upright(yaw));
+        torch.Flame = 1f;
+        return x.gameObject;
     }
 
     static void Seen(GameObject thing, bool on)

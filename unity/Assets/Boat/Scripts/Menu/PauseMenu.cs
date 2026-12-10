@@ -59,11 +59,14 @@ public class PauseMenu : MonoBehaviour
 
     IEnumerator Start()
     {
-        notice = SaveGame.Refused(Store, SaveName, Format, Application.version);
-        if (notice == null) MakeTheSavedCityAhead();
-        if (notice != null)
+        var args = System.Environment.GetCommandLineArgs();
+        var start = StartNotice.Of(Store, SaveName, Format, Application.version, args);
+        notice = start.Text;
+        if (!start.SaveRefused) MakeTheSavedCityAhead();
+        if (start.SaveRefused) Debug.Log("SAVE refused at the start: " + start.Refused);
+        if (start.Update != null) Debug.Log("UPDATE the launcher's line at the start: " + start.Update);
+        if (start.OpensTheMenu(args))
         {
-            Debug.Log("SAVE refused at the start: " + notice);
             float waited = 0f;
             while (waited < 60f && (waited < 6f || Islands.Instance != null && !Islands.Instance.Ready))
             {
@@ -71,7 +74,7 @@ public class PauseMenu : MonoBehaviour
                 yield return null;
             }
             if (!Open) Show(true);
-            string picture = PictureAsked();
+            string picture = StartNotice.PictureAsked(args);
             if (picture != null)
             {
                 yield return GameClock.WaitReal(4f);
@@ -82,13 +85,6 @@ public class PauseMenu : MonoBehaviour
         if (Application.isEditor) yield break;
         yield return GameClock.WaitReal(3f);
         Debug.Log($"SETTINGS the screen is {Screen.width}x{Screen.height} {Screen.fullScreenMode}");
-    }
-
-    static string PictureAsked()
-    {
-        var args = System.Environment.GetCommandLineArgs();
-        int i = System.Array.IndexOf(args, "-notice-picture");
-        return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
     }
 
     int SizeIndex()

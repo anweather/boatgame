@@ -23,7 +23,16 @@ public class SprayClouds : MonoBehaviour
     [Tooltip("The least significant height that throws a plume at a cliff (m).")]
     public float plumeSea = 1.2f;
 
+    public const float StillStep = 0.05f;
+    public const int StillSteps = 60;
+    public const float StillMoves = 1f;
+
+    public static bool Still;
+
     ParticleSystem clouds, plumes;
+    bool laid;
+    double laidNow;
+    Vector3 laidEye;
     Material material;
     uint scatter = 2891336453u;
     Vector3[] lookAt = new Vector3[128], lookFlow = new Vector3[128];
@@ -136,13 +145,63 @@ public class SprayClouds : MonoBehaviour
         var sea = theSea.InScene;
         var cam = Camera.main;
         if (clouds == null || sea == null || cam == null) return;
-        float dt = GameClock.StepAtMost(0.05f);
-        if (dt <= 0f) return;
         var eye = cam.transform.position;
         var wind = sea.WindAt(eye);
         float strength = sea.weather.windStrength, hs = sea.Waves.SignificantHeight;
+        if (Still)
+        {
+            if (!laid || System.Math.Abs(laidNow - GameClock.Now) > StillMoves || (laidEye - eye).sqrMagnitude > StillMoves * StillMoves) LayStill(sea, eye, wind, strength, hs);
+            return;
+        }
+        if (laid)
+        {
+            laid = false;
+            clouds.Play();
+            plumes.Play();
+        }
+        float dt = GameClock.StepAtMost(0.05f);
+        if (dt <= 0f) return;
         Crests(sea, eye, wind, strength, hs, dt);
         Cliffs(sea, eye, wind, hs);
+    }
+
+    public static uint StillScatter(double now, Vector3 eye)
+    {
+        unchecked
+        {
+            ulong h = 1469598103934665603UL;
+            foreach (long part in new[] { System.BitConverter.DoubleToInt64Bits(now), (long)Mathf.RoundToInt(eye.x * 10f), (long)Mathf.RoundToInt(eye.y * 10f), (long)Mathf.RoundToInt(eye.z * 10f) })
+                h = (h ^ (ulong)part) * 1099511628211UL;
+            uint u = (uint)(h ^ (h >> 32));
+            return u == 0u ? 2891336453u : u;
+        }
+    }
+
+    public int Puffs => clouds != null ? clouds.particleCount : 0;
+
+    public ParticleSystem.Particle[] Laid()
+    {
+        var all = new ParticleSystem.Particle[Puffs];
+        if (clouds != null) clouds.GetParticles(all);
+        return all;
+    }
+
+    public void LayStill(Sea sea, Vector3 eye, Vector3 wind, float strength, float hs)
+    {
+        laid = true;
+        laidNow = GameClock.Now;
+        laidEye = eye;
+        clouds.Clear(true);
+        plumes.Clear(true);
+        scatter = StillScatter(System.Math.Round(laidNow), Vector3Int.RoundToInt(eye));
+        for (int i = 0; i < StillSteps; i++)
+        {
+            Crests(sea, eye, wind, strength, hs, StillStep);
+            clouds.Simulate(StillStep, true, false, false);
+        }
+        clouds.Pause(true);
+        plumes.Pause(true);
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SPRAY laid still at {0:0.000} s from ({1:0.00}, {2:0.00}, {3:0.00}): {4} puffs", laidNow, eye.x, eye.y, eye.z, clouds.particleCount));
     }
 
     void Crests(Sea sea, Vector3 eye, Vector3 wind, float strength, float hs, float dt)

@@ -9,9 +9,13 @@ public class WorldSound : MonoBehaviour
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
 
     public const float FireLevel = 0.55f, BankedShare = 0.3f, SurfLevel = 1f, CryLevel = 0.35f, CriesWithin = 260f, ColoniesWithin = 2500f;
+    public const float FallsLevel = 1f, FallsNear = 30f, FallsFar = 1400f, FallsSteep = 0.8f, StreamLevel = 0.3f, StreamNear = 3f, StreamFar = 90f;
 
     readonly List<Voice> fires = new();
-    Voice surf;
+    Voice surf, falls, stream;
+    TallLand fallsOf;
+    readonly List<IslandPlan> nearFalls = new();
+    float nextFalls;
     float sheltered = 1f;
     Vector2 breakAt;
     readonly List<SurfBed> beds = new();
@@ -34,6 +38,25 @@ public class WorldSound : MonoBehaviour
             m.d += (m.White() - m.d) * 0.0008f;
             return (n - m.a) * 0.5f * (1f + m.d * 12f) + m.c * 3f;
         }), transform, true, 10f, 450f);
+        falls = Voices.Loop("Falls", Noise.Loop("Falls", 9f, 241u, (ref Maker m) =>
+        {
+            float n = m.White();
+            m.a += (n - m.a) * 0.45f;
+            m.b += (n - m.b) * 0.03f;
+            m.c += (m.b - m.c) * 0.04f;
+            m.d += (m.White() - m.d) * 0.002f;
+            return (n - m.a * 0.6f) * 0.35f * (1f + m.d * 6f) + m.b * 2.2f + m.c * 3.5f;
+        }), transform, true, FallsNear, FallsFar);
+        falls.fall = d => Voices.Fall(FallsNear, FallsFar, d, FallsSteep);
+        falls.source.SetCustomCurve(AudioSourceCurveType.CustomRolloff, Voices.Curve(FallsNear, FallsFar, FallsSteep));
+        stream = Voices.Loop("Stream", Noise.Loop("Stream", 7f, 251u, (ref Maker m) =>
+        {
+            float n = m.White();
+            m.a += (n - m.a) * 0.6f;
+            m.b += ((m.Unit() < 0.004f ? 1f : 0f) - m.b) * 0.01f;
+            m.c += (m.b - m.c) * 0.08f;
+            return (n - m.a) * (0.35f + 2.5f * m.c);
+        }), transform, true, StreamNear, StreamFar);
         cries = new[]
         {
             Noise.Once("Cry: tern", 0.45f, 223u, (ref Maker m) =>
@@ -65,6 +88,13 @@ public class WorldSound : MonoBehaviour
     {
         foreach (var f in fires) Voices.Forget(f);
         fires.Clear();
+        foreach (var v in new[] { falls, stream })
+        {
+            if (v == null) continue;
+            if (v.source != null && v.source.clip != null) Destroy(v.source.clip);
+            Voices.Forget(v);
+        }
+        falls = stream = null;
         if (surf != null)
         {
             if (surf.source != null && surf.source.clip != null) Destroy(surf.source.clip);
@@ -82,6 +112,7 @@ public class WorldSound : MonoBehaviour
         var ear = cam.transform.position;
         Fires();
         Surfing(ear);
+        Falls(ear);
         Birds(ear);
     }
 
@@ -168,6 +199,33 @@ public class WorldSound : MonoBehaviour
         float want = SurfLevel * (0.3f + 0.7f * crash) * sheltered;
         surf.source.volume = Mathf.Lerp(surf.source.volume, want, k);
         surf.source.pitch = 0.85f + 0.25f * Mathf.Clamp01(h0 / 3f);
+    }
+
+    void Falls(Vector3 ear)
+    {
+        if (falls == null) return;
+        var xz = new Vector2(ear.x, ear.z);
+        if (GameClock.Reached(nextFalls))
+        {
+            nextFalls = GameClock.Next(2f);
+            int seed = global::Birds.Instance != null ? global::Birds.Instance.seed : 1;
+            IslandPlan.Near(seed, xz, FallsFar + 600f, nearFalls);
+            fallsOf = null;
+            foreach (var plan in nearFalls) if (plan.tall != null) fallsOf = plan.tall;
+        }
+        float k = 1f - Mathf.Exp(-GameClock.Step / 0.3f);
+        if (fallsOf == null)
+        {
+            falls.source.volume = Mathf.Lerp(falls.source.volume, 0f, k);
+            stream.source.volume = Mathf.Lerp(stream.source.volume, 0f, k);
+            return;
+        }
+        var t = fallsOf;
+        falls.source.transform.position = new Vector3(t.Pool.x, t.poolLevel + 3f, t.Pool.y);
+        falls.source.volume = Mathf.Lerp(falls.source.volume, FallsLevel, k);
+        var near = FallsHeard.NearestOnStream(t, xz, out float level);
+        stream.source.transform.position = new Vector3(near.x, level + 0.2f, near.y);
+        stream.source.volume = Mathf.Lerp(stream.source.volume, (near - xz).magnitude < StreamFar ? StreamLevel : 0f, k);
     }
 
     static SurfBed Holding(List<SurfBed> beds, Vector2 at)

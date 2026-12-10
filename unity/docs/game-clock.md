@@ -78,3 +78,11 @@ of its strength, none under half; a big sea 1 in 15 a minute in a great storm; a
 after 6 s). The sign gone, it passes. Every machine settles it the same at the same tick from the moment's start
 alone (`Took`); the save keeps it (`SaveGame.chance`, version 19) and a load draws none of its ticks again
 (`Load`). `ChanceTests` in the core. Nothing in play begins one yet: the four kinds are B290 to B293.
+
+In a session only the host begins moments; a crew member's book follows (`Join` with the host's `ChanceShared` on
+joining, `Heard` with it each time it changes, `Leave` when the session ends). Following, `Begin` refuses, so the kinds
+can call it on every machine. A moment is taken only if it began after the last one taken (`Newer`: its start plus
+`Gap` past the book's quiet), so the host's state heard again, late or twice never draws a settled moment again. Each
+machine draws the moment itself from its own sign; the Unity half of the sharing (an RPC on `NetWorld` carrying the
+moment's kind, place and start and the quiet, sent by the host when its `Shared` changes and to each joiner) is not
+built yet.

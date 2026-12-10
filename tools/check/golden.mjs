@@ -27,7 +27,8 @@ import { limits } from '../lib/limits.mjs';
 export { limits };
 export const columns = ['name', 'hour', 'place', 'yaw', 'pitch', 'fov', 'weather', 'with', 'near'];
 export const viewsFile = path.join(root, 'tools', 'check', 'golden-views.txt');
-export const goldenDir = path.join(root, 'docs', 'golden');
+export const goldenFolder = (repo, platform = process.platform) => path.join(repo, 'docs', 'golden', ...(platform === 'darwin' ? ['mac'] : []));
+export const goldenDir = goldenFolder(root);
 
 export function horizonShare(pitch, fov) {
   return 0.5 + Math.tan((pitch * Math.PI) / 180) / (2 * Math.tan((fov * Math.PI) / 360));
@@ -105,7 +106,7 @@ export function compareFolders(taken, out, golden = goldenDir) {
 }
 
 export function sayResult(r) {
-  if (r.unapproved) return `NOT APPROVED ${r.name}: no picture the user approved (docs/golden/${r.name}.jpg), so nothing compared`;
+  if (r.unapproved) return `NOT APPROVED ${r.name}: no picture the user approved (${path.relative(root, goldenDir)}/${r.name}.jpg), so nothing compared`;
   if (r.missing === 'taken') return `NOT TAKEN ${r.name}: in the views file and no picture taken`;
   if (r.missing) return `MOVED ${r.name}: no ${r.missing} picture`;
   const regions = Object.entries(r.regions).map(([k, x]) => `${k} ${x.mean.toFixed(1)}/${x.p95.toFixed(1)}`).join(', ');
@@ -141,7 +142,7 @@ async function main() {
       const from = path.resolve(plain[1] ?? path.join(root, 'unity', 'Builds', 'golden', 'take'));
       mkdirSync(goldenDir, { recursive: true });
       const names = which === 'all' ? readdirSync(from).filter((f) => f.endsWith('.jpg') && !f.endsWith('-compare.jpg')).map((f) => f.slice(0, -4)) : [which];
-      for (const n of names) { copyFileSync(path.join(from, `${n}.jpg`), path.join(goldenDir, `${n}.jpg`)); console.log(`approved: docs/golden/${n}.jpg`); }
+      for (const n of names) { copyFileSync(path.join(from, `${n}.jpg`), path.join(goldenDir, `${n}.jpg`)); console.log(`approved: ${path.relative(root, goldenDir)}/${n}.jpg`); }
     } else { console.log(usage); process.exit(1); }
   } catch (e) { editor.fail(e); }
 }

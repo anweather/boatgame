@@ -1,4 +1,4 @@
-// The line the launcher hands the game about its updates (T87), for the start screen to show: plain C#, no Unity; the launcher links this file, and the game takes it as it is.
+// The line the launcher hands the game about its updates (T87, B337), for the start screen to show: plain C#, no Unity; the game reads it from its arguments and the launcher links this same file.
 public static class UpdateLine
 {
     public const string Flag = "-update-line";

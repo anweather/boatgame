@@ -703,6 +703,22 @@ clears it again before a build, so a build does not rewrite
 no frames. `tools/views/editview.mjs` fails now and then on its first run after a
 recompile (blocky clouds, the sea without its sky): run it again.
 
+## The sun's shadows near (C150)
+
+- **The PC's pipeline** (`Assets/Settings/PC_RPAsset.asset`): the sun's shadow map 4096 (2048 before), four cascades
+  (two) within the same 50 m, split at 4, 12 and 25 m (`m_Cascade4Split` 0.08, 0.24, 0.5; before one split at
+  12.5 m), depth bias 0.1, normal bias 0.3 (0.5), soft shadows high. So a part a hand wide (an eave's fringe, a door
+  post, a sill) throws a sharp shadow on the wall beside it within a few metres, where it was a soft smear. Game-wide.
+- **Seen** (C150, PC, `measure/city/ground.mjs <folder> --biome valley-quarter --only cot-3m,cot-5m,cot-15m,cot-raked
+  --game-shadows`: the test ground's cottages with the game's own shadows, not the tool's 300 m; before and after in
+  `unity/Builds/pictures/C150-shadows/`, not in git): at noon the eave's shadow at 5 m a crisp band with the thatch's
+  fringe in it, the posts' shadows sharp on a raked wall, the thatch's courses deeper at 15 m. Not seen: a sill's own
+  shadow in low raking sun (the golden hour's sun is behind the eye there).
+- **Cost** (`measure/bench.mjs` at 2560x1440, one round each, before and after): every view within its line; 1 to 9%
+  fewer frames, the most under the forest (249 to 226 fps, about 0.4 ms) and the village at night (316 to 292). The
+  golden views: 22 as approved, the sea's two flaky ones moved (T136).
+- **Not done:** screen-space contact shadows (C150's step 3), if a sill or a door hood in low sun still wants one.
+
 ## Gotchas
 
 - **`Sky.mat` no longer drifts** (T27): the sky sets `_CirrusCover` on it every frame, and a scene rebuild saved

@@ -42,6 +42,7 @@ const flags = {
   castles: { joiner: ['-net-test-castles'], hoster: ['-net-test-castles', '-net-test-still'], aboard: false },
   shelf: { joiner: ['-net-test-shelf'], hoster: ['-net-test-shelf'], aboard: true },
   rest: { joiner: ['-net-test-rest'], hoster: ['-net-test-rest'], aboard: true },
+  knock: { joiner: ['-net-test-knock'], hoster: ['-net-test-knock'], aboard: true },
   hands: { joiner: ['-net-test-hands'], hoster: ['-net-test-hands'], aboard: true },
   sandhands: { joiner: ['-net-test-sand-hands'], hoster: ['-net-test-sand-hands', '-net-test-still'], aboard: false },
   ashore: { joiner: ['-net-test-ashore-hands'], hoster: ['-net-test-ashore-hands'], aboard: false },

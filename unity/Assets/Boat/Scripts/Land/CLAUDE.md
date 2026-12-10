@@ -150,7 +150,7 @@ then the wind comes back as it would. `GLASS` lines in the log.
   (`Sea.shader`'s `Squall`, from `_SeaSquall`, set by `Sky.Gust`), the wind's
   sound rising and the mast creaking (`SeaSound`'s creak, which also creaks at
   a mast strained past 55%).
-- Then the starting wind at `Castaway.GustStrength` (5) for `Sky.GustHolds`
+- Then the starting wind at `Castaway.GustStrength` (6; 5 before B396, which B362's faster raft outran) for `Sky.GustHolds`
   (4 s), breaking a mast with its sail up through the mast's own load; then the
   starting wind at half (`GustLeaves`).
 - The sea's memory does not take the gust in (`Sky.Breeze(..., felt: false)`).
