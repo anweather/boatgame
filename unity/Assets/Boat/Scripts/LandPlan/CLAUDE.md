@@ -30,7 +30,7 @@ the land. It references only `Boat.World` (and `Boat.Analyzers`); the core compi
   change. `MadeIslands.Use(world)` installs the made islands in a world (the current by default) and reads its focus and
   counts; `MadeIslands.Stop(world)`. Two worlds side by side give the same islands apart (`core/Tests.Landplan/IslandWorldTests`),
   and `IslandSeedsTests` holds seeds 1 to 20 to a kept fingerprint each (the plan's islands, home's and the wreck cay's
-  ground, rocks and plants, the island maker's layout, the made islands near home), seed 1 in the plain set, all 20 long.
+  ground, rocks and plants, the island maker's layout, the made islands near home), seed 1 in the plain set, all 20 long and in every batch's regression test (T149; about 2 min on 4 cores).
 - **R30's numbers** (a 4-core cloud machine, 2026-12-03): the state the module held in statics went from 16 (`IslandPlan`'s
   source, alone, focus, focus seed, two counters, three caches and their lock; `InlandPlants`' stands; three hidden
   switches; `HomeLane`'s two) to 3 (`IslandWorld`'s current, `HomeLane`'s two). Seeds 1 to 20 gave the fingerprints taken
