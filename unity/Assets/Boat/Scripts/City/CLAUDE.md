@@ -385,6 +385,21 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   (`ViewRoom`) searches wider round a door and keeps hedges out of the near frame. Views `ground-views-valley-quarter.txt`; rounds in
   `unity/Builds/pictures/villages/` (not in git).
 
+- **A test-ground village by distance (lod-r1):** `TestGroundScattered` draws a built village's kit in 40 m cells
+  (`QuarterPieces.Cell`, `KitLevel`, `KitMesh.Made` inside `KitMesh.LaidAs`: each recipe in the cell its middle stands in,
+  a yard's wide recipe each solid its own), each cell an `LODGroup` set in metres by `KitLevels.Set`: whole with its thatch
+  fringed to `FringeTo` (70 m from the cell's middle, so at least about 40 m from any house in it), then the thatch bare
+  (`GabledThatch.Of(laid, fringed: false)`) and the yard things left out to `NearTo` (160 m), then the kit's plain shapes
+  (`KitMesh.plain`, no furniture or yard things) in one paletted draw to `MiddleTo` (520 m), then only shapes longer than
+  `SkylineLeast` (1.6 m) to `SkylineTo` (1.6 km), past that nothing; the furniture inside in 10 m cells drawn only within
+  `InsideTo` (22 m). In edit mode the levels change at once (no cross-fade), so a picture never catches a fade.
+  `TestGroundScattered.LevelsOff` (`ground.mjs --levels-off`) draws it as before. `tools/measure/city/levels.mjs <out>`
+  counts each village's triangles, draws and materials by part at 3, 15, 60, 250 and 1,000 m, as before and with the levels
+  (`Measure/LevelCount`); `dotnet run --project core/Islands -c Release -- parts` the kit's triangles by part without the Editor.
+  Seen: the near views the same to the pixel; the coastal village at 1 km 75 draws and 1.3 M kit triangles before, 24 draws
+  and 9,400 after. The plants (1.6 to 40 M triangles a ground, one mesh drawn at every distance) are what the test grounds
+  cost now, not the kit (`unity/Builds/pictures/villages/lod-r1/report.md`, not in git).
+
 ## Drawing a kit recipe (C45, for C44 too)
 
 - **In:** one or more `KitRecipe`s (`KitBuildings.Make(city, type, frontage, depth, seed, variant)` for a building,

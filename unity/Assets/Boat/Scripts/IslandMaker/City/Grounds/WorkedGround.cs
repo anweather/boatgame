@@ -45,6 +45,12 @@ public sealed class WorkedGround : ITestGround
         return built?.Invoke(ground, Height);
     }
 
+    public KitMesh Built(KitLevel level)
+    {
+        _ = Works;
+        return built == null ? null : KitMesh.LaidAs(level, () => built(ground, Height));
+    }
+
     public string Key { get; }
     public ITestGround Under => ground;
     public GroundWorks Works => works ??= new GroundWorks(ground.Height, (x, z) => GroundWorks.Stands(RockAt(x, z)) * (0.8f + 0.12f * TestGround.Noise(x / 7f, z / 7f, 3151)), laid(ground));

@@ -41,6 +41,7 @@ public static class Program
         if (what == "valley") return ValleyTool.Run(args);
         if (what == "testground") return TestGroundTool.Run(args);
         if (what == "earthwork") return EarthworkTool.Run(args);
+        if (what == "parts") return PartsTool.Run(args);
         if (what == "ground-tundra") return TundraGroundTool.Run(args);
         if (what == "ground-mountain") return MountainGroundTool.Run(args);
         if (what == "village-mountain") return MountainVillageTool.Run(args);

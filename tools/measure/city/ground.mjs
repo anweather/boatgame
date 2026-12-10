@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The city's test ground pictured (C143): in the open Editor, in edit mode (no Play mode), the test ground's scene (Scenes/Modules/CityTestGround.unity: the hand-shaped ground of TestGround, its river's water, the procedural sky, a 1.8 m figure, a camera; TestGroundPart) opened and each view of the views file (tools/measure/city/ground-views.txt) taken at noon and at golden hour (TestGroundLight: the sun held, at golden hour low behind what the eye looks at), the figure stood where the view says (or, --no-figure, put out of every shot), the shadows drawn to 300 m for the picture (the pipeline's own distance put back after; --game-shadows keeps the game's own, C150); each eye's ground read from the scene's collider against the core's height; a contact sheet of them all (ground-sheet.py), and the first view drawn ten times for a frame's time in the Editor; --film the views file's walk filmed at the eyes' height at a walker's pace (1.5 m/s, 24 pictures a second) at golden hour (--film-hour noon) into walk-<hour>.mp4 (ffmpeg) with a still from its middle. Into <folder>/<view>-<hour>.png. The scene is left unsaved and the sailing test opened again. --biome <key> pictures that test ground (TestGrounds: valley, the default, forest, ...) from its own views file (ground-views-<key>.txt), the river valley put back after. Takes the graphics lock.
+// The city's test ground pictured (C143): in the open Editor, in edit mode (no Play mode), the test ground's scene (Scenes/Modules/CityTestGround.unity: the hand-shaped ground of TestGround, its river's water, the procedural sky, a 1.8 m figure, a camera; TestGroundPart) opened and each view of the views file (tools/measure/city/ground-views.txt) taken at noon and at golden hour (TestGroundLight: the sun held, at golden hour low behind what the eye looks at), the figure stood where the view says (or, --no-figure, put out of every shot), the shadows drawn to 300 m for the picture (the pipeline's own distance put back after; --game-shadows keeps the game's own, C150); each eye's ground read from the scene's collider against the core's height; a contact sheet of them all (ground-sheet.py), and the first view drawn ten times for a frame's time in the Editor; --film the views file's walk filmed at the eyes' height at a walker's pace (1.5 m/s, 24 pictures a second) at golden hour (--film-hour noon) into walk-<hour>.mp4 (ffmpeg) with a still from its middle. Into <folder>/<view>-<hour>.png. The scene is left unsaved and the sailing test opened again. --biome <key> pictures that test ground (TestGrounds: valley, the default, forest, ...) from its own views file (ground-views-<key>.txt), the river valley put back after. --levels-off draws a built village as before its distance levels (TestGroundScattered.LevelsOff, lod-r1). Takes the graphics lock.
 import { mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
@@ -8,7 +8,7 @@ import * as editor from '../../lib/editor.mjs';
 import { take, release } from '../../lib/lock.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const usage = 'node tools/measure/city/ground.mjs <folder> [--views <file>] [--only a,b] [--hours noon,golden] [--size 1600x900] [--film] [--film-only] [--film-hour golden|noon] [--no-sheet] [--no-figure] [--game-shadows] [--biome valley|forest|...]';
+const usage = 'node tools/measure/city/ground.mjs <folder> [--views <file>] [--only a,b] [--hours noon,golden] [--size 1600x900] [--film] [--film-only] [--film-hour golden|noon] [--no-sheet] [--no-figure] [--game-shadows] [--levels-off] [--biome valley|forest|...]';
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 const args = isMain ? process.argv.slice(2) : ['.'];
 if (isMain && (!args[0] || args.includes('--help'))) { console.log(usage); process.exit(args[0] ? 0 : 1); }
@@ -24,6 +24,7 @@ const film = filmOnly || args.includes('--film');
 const filmHour = flag('--film-hour', 'golden');
 const noFigure = args.includes('--no-figure');
 const gameShadows = args.includes('--game-shadows');
+let levelsOff = args.includes('--levels-off');
 const scene = 'Assets/Boat/Scenes/Modules/CityTestGround.unity';
 const world = 'Assets/Boat/Scenes/SailingTest.unity';
 const f = (v) => `${Number(v).toFixed(3)}f`;
@@ -76,7 +77,7 @@ const shootCode = (file, eye, at, figure, hour, quality = 'png', facing = [at[0]
 
 const readGround = (x, z) => `{ var g = UnityEngine.GameObject.Find("Test ground").GetComponent<UnityEngine.MeshCollider>(); UnityEngine.RaycastHit hit; float drawn = g.Raycast(new UnityEngine.Ray(new UnityEngine.Vector3(${f(x)}, 500f, ${f(z)}), UnityEngine.Vector3.down), out hit, 1000f) ? hit.point.y : float.NaN; said.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:0.00} m drawn, {1:0.00} the core's", drawn, TestGrounds.Current.Height(${f(x)}, ${f(z)}))); }`;
 
-const useGround = (key) => `TestGrounds.Use("${key}");
+const useGround = (key) => `TestGrounds.Use("${key}"); TestGroundScattered.LevelsOff = ${levelsOff};
   foreach (var d in UnityEngine.Object.FindObjectsByType<TestGroundDrawn>(UnityEngine.FindObjectsSortMode.None)) d.Draw();
   foreach (var s in UnityEngine.Object.FindObjectsByType<TestGroundScattered>(UnityEngine.FindObjectsSortMode.None)) s.Draw();
   foreach (var g in UnityEngine.Object.FindObjectsByType<TestGroundGrass>(UnityEngine.FindObjectsSortMode.None)) g.Make(new UnityEngine.Vector2(-9999f, -9999f));
@@ -179,7 +180,9 @@ async function main() {
     if (kept !== null) {
       await editor.tryEvaluate(shadows(Number(kept)));
       await editor.tryEvaluate(`${hold('noon', 0, 1)} return 1;`);
-      if (biome !== 'valley') await editor.tryEvaluate(useGround('valley'), { timeoutSeconds: 300 });
+      const redraw = levelsOff;
+      levelsOff = false;
+      if (biome !== 'valley' || redraw) await editor.tryEvaluate(useGround('valley'), { timeoutSeconds: 300 });
     }
     await editor.tryEvaluate(`UnityEditor.SceneManagement.EditorSceneManager.OpenScene("${world}", UnityEditor.SceneManagement.OpenSceneMode.Single); return 1;`, { timeoutSeconds: 120 });
     release();

@@ -52,6 +52,8 @@ public sealed class SpoilGround : ITestGround
     public float MeshStep => under.MeshStep;
     public KitMesh Built() => under.Built();
 
+    public KitMesh Built(KitLevel level) => under.Built(level);
+
     public float Height(float x, float z) => under.Height(x, z) + Heap(x, z);
 
     public float Heap(float x, float z)
