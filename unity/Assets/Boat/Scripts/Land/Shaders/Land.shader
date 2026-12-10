@@ -27,6 +27,9 @@ Shader "Boat/Land"
         _Reef ("Reef", Color) = (0.42, 0.33, 0.24, 1)
         _Worn ("Worn earth", Color) = (0.47, 0.39, 0.29, 1)
         _PalmShade ("Palm shade", 2D) = "black" {}
+        _PathNear ("How near the hill path", 2D) = "white" {}
+        _PathNearRect ("Its place", Vector) = (0, 0, 0, 0)
+        _PathNearLook ("Its reach and the worn half-width", Vector) = (4, 0.85, 0, 0)
         _PalmShadeRect ("Palm shade's place", Vector) = (0, 0, 0, 0)
         _GroundLayers ("Ground's layers", 2D) = "black" {}
         _GroundLayersRect ("Ground's layers' place", Vector) = (0, 0, 0, 0)
@@ -57,6 +60,7 @@ Shader "Boat/Land"
         TEXTURE2D(_SeaSmall1);
         TEXTURE2D(_WetSandTex);
         TEXTURE2D(_PalmShade);
+        TEXTURE2D(_PathNear);
         float4 _WetSandRect, _WetSandLook;
 
         float WetSandAt(float2 texelAt, float2 size)
@@ -96,7 +100,7 @@ Shader "Boat/Land"
 
         CBUFFER_START(UnityPerMaterial)
         half4 _Sand, _Grass, _Lush, _Dry, _Earth, _Rock, _Reef, _Worn, _Litter;
-        float4 _PalmShadeRect, _GroundLayersRect;
+        float4 _PalmShadeRect, _GroundLayersRect, _PathNearRect, _PathNearLook;
         float _Wet, _Columns, _MadeLook, _LitterShare;
         CBUFFER_END
 
@@ -302,6 +306,9 @@ Shader "Boat/Land"
                 color = lerp(color, madeGround, saturate(input.made.a) * (1.0 - water));
                 color = lerp(color, input.made.rgb * lerp(0.9, 1.05, Noise(q * 0.5)), water);
                 float worn = input.color.b * smoothstep(0.15, 0.55, input.color.b + (Noise(q * 2.3) - 0.5) * 0.5);
+                float fromPath = SAMPLE_TEXTURE2D_LOD(_PathNear, sampler_LinearClamp, (q - _PathNearRect.xy) * _PathNearRect.zw, 0).r * _PathNearLook.x;
+                float pathEdge = fromPath - _PathNearLook.y - (Noise(q * 2.3) - 0.5) * 0.4 - (Noise(q * 9.0 + 3.0) - 0.5) * 0.15;
+                worn = lerp(worn, 1.0 - smoothstep(-0.08, 0.08, pathEdge), step(fromPath, _PathNearLook.x - 0.1));
                 half3 trodden = _Worn.rgb * (0.78 + 0.34 * rough) * lerp(half3(1, 1, 1), half3(0.86, 0.9, 0.95), smoothstep(0.6, 0.8, Noise(q * 0.9)));
                 color = lerp(color, trodden, worn);
                 float coral = input.color.r * smoothstep(0.5, -0.2, p.y);
