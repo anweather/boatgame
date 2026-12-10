@@ -9,7 +9,7 @@ islands' plan) or what they do (life, the land): only how they are drawn. The pl
 - **May reference:** `Boat.World`, `Boat.Materials`, `Boat.LandPlan`, `Boat.Sky`.
 - **Shaders:** `Shaders/`: `Palm.shader`, `PalmStand.shader` and `.hlsl`, `PalmSway.hlsl`, `Sway.hlsl` (includes the sea's `SeaGust.hlsl`),
   `StandIn.hlsl`, `ForestTree.shader`, `Grass.shader`, `GrassWind.hlsl`, `GroundLayers.hlsl` (the land's `Land.shader` includes
-  both), `Bird.shader`, `Fish.shader`. **Tests:** `core/Tests.Look/` (3 files), and its Unity tests in `Tests/`, its own
+  both), `Bird.shader`, `Fish.shader`. **Tests:** `core/Tests.Look/` (5 files), and its Unity tests in `Tests/`, its own
   test assembly `Boat.Look.Tests` (R26): the palms, the grass, the ground's layers and palette, the sway, the forest's shape (8).
 - **Prove a change:** `picked.mjs --run`, the lint, `compile.mjs build`, the golden views (the palm, the forest, the hill).
 - **Gotchas:** the sway's globals (`_Sway*`, `_Grass*`) are written by the land and read here: they are listed reaches
@@ -23,4 +23,12 @@ islands' plan) or what they do (life, the land): only how they are drawn. The pl
 - **Drawn both sides:** `ReefShape` gives a table coral's plate one face a triangle; `Reef.shader` (`Cull Off`) draws both.
 - **A bird's bounds** (`BirdShape`) are a 1.4 m box, wider than the mesh at rest: the wings flap well outside it, and a
   bird must not be culled mid-beat.
+- **The plant kit (F60, not drawn by the game yet):** `PlantRecipe` (a flora kind's crown, trunk, branching, leaf, habit,
+  height range, zone and band; `PlantShape`, one variation of it), `PlantKit` (the 35 recipes and `Make(kind, variation)`:
+  young, old, flowering, wind-combed), `FloraZones.At(plan, xz)` (the flora zone of a place, from the island's plan alone)
+  and `FloraSection` (a walk from beyond the reef to the summit, a point a metre, and the plants standing on it by
+  `Seeded`). Colours are the material library's `FloraPalette`. Pictured by `dotnet run --project core/Islands -c Release
+  -- flora <folder>` (`core/Islands/FloraTool.cs`, `FloraPainter.cs`, `FloraCanvas.cs`); tests `core/Tests.Look/PlantKitTests.cs`
+  and `FloraSectionTests.cs`. The PC draws them in `PlantStand` once the user approves the palette
+  (`docs/design/studies/island-flora/kit/`).
 - **Doc:** `../../../../docs/islands-and-land.md`.

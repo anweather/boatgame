@@ -74,6 +74,13 @@ patches' burn numbers (`PatchMaterial`).
   bark, cloth. The palm's own (its bark darkened to its foot, its fronds) stay the look's, `PalmPaint`, since they read
   the palm's plan.
 
+- **The flora palette** (`FloraKind`, `FloraPalette`, F60): each warm-island plant kind's three leaf greens (sunlit warm
+  and light, mid, shade cool and deep), underside, new and dead leaf, flowers, fruit, bark, other leaf forms (red ti, a
+  turning almond) and its tint range (a hue turn and a brightness spread a plant takes from its seed), linear colours
+  written as the sRGB hex a painter reads (`FloraPalette.Hex`). Not drawn by the game yet: the PC swaps it in after the
+  user approves it (`docs/design/studies/island-flora/kit/`). Its rules (the three greens step from warm sun to cool shade,
+  undersides paler and greyer, dead leaves warm) are `core/Tests.Materials/FloraPaletteTests.cs`.
+
 ## Gotchas
 
 - **Bit for bit (M01):** the kit's numbers are what `BuildingKitPart` wrote before, and `SwatchTests` holds each look to
