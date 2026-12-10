@@ -1,13 +1,14 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A cottage's gabled thatch as the starting village's huts have theirs (the user, 2026-12-09: "look at the thatch we already have on the starting village's huts"; ThatchShape), or its turf: each slope laid in courses from the eave up, never even bands: each course a little deeper or shallower than the next, its lower edge ragged and wandering along the ridge in long slow waves, sagging between the rafters, a thin lip of varying depth where it laps the course below, fading to nothing in places, with strands of different lengths hanging past it where it is thick; some courses running out short of a verge, their edge lifting into the course above so no band runs whole from gable to gable; the eave a thick cut butt (a rounded roll over a face of straw ends the thatch's depth, its underside back to the wall), short hairs under it; a ragged verge down each gable; turf laid the same way in sods, lumpy, grass blades standing out of it and a long fringe over the eave. Shades from a small palette picture (StrawColumns by StrawRows: fresh and old straw, turf, each lit and in its lips' shadow), the courses a little lighter or darker each and streaked along their length. Laid in a recipe's frame (x along the ridge, z back, y up) by CottageRoof, carried with the recipe into a KitMesh (KitMesh.thatch) and drawn by the test ground in its tufts' material; the solid body under it stays the recipe's own (the kit's look).
+// A cottage's gabled thatch as the starting village's huts have theirs (the user, 2026-12-09: "look at the thatch we already have on the starting village's huts"; ThatchShape), or its turf: each slope laid in courses from the eave up, never even bands: each course a little deeper or shallower than the next, its lower edge ragged and wandering along the ridge in long slow waves, sagging between the rafters, a thin lip of varying depth where it laps the course below, fading to nothing in places, with strands of different lengths hanging past it where it is thick; some courses running out short of a verge, their edge lifting into the course above so no band runs whole from gable to gable; the eave a thick cut butt bulging in and out along its length (a rounded roll over a face of straw ends the thatch's depth, its underside back to the wall), short hairs under it; a ragged verge down each gable; turf laid the same way in sods, lumpy, grass blades standing out of it and a long fringe over the eave. Shades from a small palette picture (StrawColumns by StrawRows: fresh and old straw, turf, each lit and in its lips' shadow), the courses a little lighter or darker each and streaked along their length. Laid in a recipe's frame (x along the ridge, z back, y up) by CottageRoof, carried with the recipe into a KitMesh (KitMesh.thatch) and drawn by the test ground in its tufts' material; the solid body under it stays the recipe's own (the kit's look).
 public sealed class GabledThatch
 {
     public const int StrawColumns = 8, StrawRows = 6, OldRow = 2, TurfRow = 4;
     public const float Body = 0.3f, Proud = 0.015f, Lip = 0.035f, Overlap = 0.12f, Ragged = 0.07f, Column = 0.06f;
-    public const float CourseDeep = 0.62f, CourseJitter = 0.75f, TurfJitter = 0.4f, Wave = 0.07f, WaveFrom = 1.3f, WaveTo = 3.4f, Sag = 0.035f, SagSpanFrom = 0.95f, SagSpanTo = 1.4f, Taper = 0.03f, Tilt = 0.14f;
-    public const float Butt = 0.37f, EaveRagged = 0.02f, SoffitUnder = 0.03f, RunOut = 0.16f, RunOutShare = 0.55f, RunOutFrom = 0.7f, RunOutTo = 2.4f, LipBare = 0.006f, StrandLipLeast = 0.012f;
+    public const float CourseDeep = 0.62f, CourseJitter = 0.75f, TurfJitter = 0.4f, Wave = 0.07f, WaveFrom = 1.3f, WaveTo = 3.4f, Sag = 0.035f, SagSpanFrom = 0.95f, SagSpanTo = 1.4f, Taper = 0.03f, Tilt = 0.06f;
+    public const float Butt = 0.37f, EaveRagged = 0.02f, SoffitUnder = 0.03f, RunOut = 0.16f, RunOutShare = 0.55f, RunOutFrom = 0.7f, RunOutTo = 2.4f, LipBare = 0.006f, StrandLipLeast = 0.012f, StreakShare = 0.1f, ButtBulge = 0.05f;
+    public const int ToneFrom = 3, Tones = 2;
     public const float StrandEvery = 0.022f, EaveStrandEvery = 0.03f, StrandFrom = 0.04f, StrandTo = 0.15f, EaveStrandTo = 0.1f, StrandWide = 0.006f, VergeRagged = 0.05f;
     public const float SodDeep = 0.42f, SodLump = 0.035f, BladesAMetre = 80f, BladeFrom = 0.05f, BladeTo = 0.17f, BladeWide = 0.012f, FringeEvery = 0.018f, FringeTo = 0.24f, TurfLog = 0.085f;
 
@@ -126,8 +127,8 @@ public sealed class GabledThatch
             {
                 int cs = salt + c * 17;
                 float proud = ProudAt(l, c);
-                int tone = 2 + Mathf.FloorToInt(U(c, cs, 1501) * (StrawColumns - 4.01f));
-                int Shade(float x, int i, int k) => Mathf.Clamp(tone + Mathf.RoundToInt(1.8f * TestGround.Noise(x * 0.45f, c * 3.1f + k, cs + 1551)) + (U(i, cs + k, 1505) < 0.3f ? -1 : U(i, cs + k, 1505) > 0.75f ? 1 : 0), 0, StrawColumns - 1);
+                int tone = ToneFrom + Mathf.FloorToInt(U(c, cs, 1501) * (Tones - 0.01f));
+                int Shade(float x, int i, int k) => Mathf.Clamp(tone + Mathf.RoundToInt(1.4f * TestGround.Noise(x * 0.45f, (c + 0.3f * k) * 0.45f, salt + 1551)) + (U(i, cs + k, 1505) < StreakShare ? -1 : U(i, cs + k, 1505) > 1f - StreakShare ? 1 : 0), 0, StrawColumns - 1);
                 float top = Top(l, side, c);
                 int rows = l.turf ? 3 : 2;
                 var lows = new Vector3[columns + 1];
@@ -196,11 +197,11 @@ public sealed class GabledThatch
         for (int i = 0; i <= columns; i++)
         {
             float x = xi(i);
-            float jag = 0.015f * TestGround.Hash(i, cs, 1561);
+            float jag = 0.015f * TestGround.Hash(i, cs, 1561) + ButtBulge * TestGround.Noise(x * 0.8f, 0.7f, cs + 1583);
             for (int k = 0; k < profile.Length; k++)
             {
                 var p = profile[k];
-                float dd = p.x + (k == 2 || k == 3 ? jag : 0f);
+                float dd = p.x + (k == 2 || k == 3 ? jag : k == 1 ? 0.5f * jag : 0f);
                 ring[i, k] = lows[i] + down * dd + outward * p.y;
             }
             ring[i, points - 1] = lows[i] + down * (-soffit) + outward * (-ProudAt(l, 0) - SoffitUnder);
