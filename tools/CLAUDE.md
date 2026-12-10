@@ -196,7 +196,8 @@ desktop shortcut) or unzipped from `Boat-stable-Portable.zip`, and started by th
   (`tools/update/StandIn`) that logs which version started and what the launcher said, and a code change between versions
   (`Boat.Player.dll` and `level0` new, a twentieth of `sharedassets0.assets`): since the code split (R17 to R24) a change
   replaces one assembly of the game's 32, not the whole 1.7 MB `Assembly-CSharp.dll`.
-- **Unity's half** (not built): `tools/update/ForUnity/UpdateLine.cs` reads `-update-line`; the start screen shows it.
+- **Unity's half:** `UpdateLine.cs` (in the game's `Save/`, which `Launcher.csproj` links) reads `-update-line`, and
+  `StartNotice` puts it with the save's refusal (B337, tested in `core/Tests.Save/`); the menu showing it waits on the Editor.
 
 ## The storm sea's look (`tools/sealook/sealook.mjs`)
 

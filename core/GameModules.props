@@ -328,6 +328,8 @@
     <GameModuleFile Include="$(Game)Save/MemorySaveStore.cs"                             Module="save" />
     <GameModuleFile Include="$(Game)Save/SaveGame.cs"                                    Module="save" />
     <GameModuleFile Include="$(Game)Save/SaveJson.cs"                                    Module="save" />
+    <GameModuleFile Include="$(Game)Save/StartNotice.cs"                                 Module="save" />
+    <GameModuleFile Include="$(Game)Save/UpdateLine.cs"                                  Module="save" />
     <GameModuleFile Include="$(Game)Air/Air.cs"                                          Module="air" />
     <GameModuleFile Include="$(Game)Air/Atmosphere.cs"                                   Module="air" />
     <GameModuleFile Include="$(Game)Air/FarHaze.cs"                                      Module="air" />
