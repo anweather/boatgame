@@ -26,8 +26,8 @@
 - **Found by a review of 2026-12-08 to 2026-12-10's merges, each a task:** the first trip's gust was raised to a
   hurricane to make the mast break, when the cause is the mast's load counting a quarter of the sail's drive since
   boats were made twice as fast (B398; the user shelved the gust on 2026-12-10, so it waits for their word); the
-  islands' kept fingerprints for seeds 2 to 20 are stale (T149); the PC's golden set holds pictures taken on the Mac
-  and predates the plants and the shadows (T150); the ship's dry guard cannot see moving sea (B399); the Mac's quick
+  islands' kept fingerprints for seeds 2 to 20 are stale (T155); the PC's golden set holds pictures taken on the Mac
+  and predates the plants and the shadows (T156); the ship's dry guard cannot see moving sea (B399); the Mac's quick
   run flipped with no rule changed (B400); the hands guard varies between runs (B397).
 - **Rules restated after that review:** a merge into `develop` is `git merge --no-ff` from `develop`, never a feature
   branch pushed as `develop`, and never a commit made past the hooks; a kept number is re-recorded in a commit of its
