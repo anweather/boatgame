@@ -24,7 +24,7 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   kept bounds and blends it into an island's own ground over its blend (`Blended`, `Weight`, `ToSite`, `ToIsland`,
   `Outline`); `FjordIsland` is the fjord test ground kept so inside an island fixed from home in the cold band, its own
   inlets, fells, side valleys (`FjordValley`: cirques, tarns, hanging valleys), strandflat and skerries from the seed. Plain, not in play; `../../../../docs/islands-and-land.md`, "The fjord
-  island"; `SiteGroundTests`, `FjordIslandTests`; tool `fjord-island <folder> [seed]` (its hillshade, seam, section, two panoramas and a slant view) and `fjord-island place [seeds]`.
+  island"; `SiteGroundTests`, `FjordIslandTests`; tool `fjord-island <folder> [seed]` (its hillshade, seam, section, three panoramas, one into the second inlet, and two slant views) and `fjord-island place [seeds]`.
 - **`Biome`** and **`Biomes.All`**: 22 biomes. A new biome is a new entry: warmth, wetness, strangeness (0 to 1),
   the reef's and cliffs' shares, peak and radius ranges, the landforms it takes, a `GroundLook` (name and colour)
   for beach, low, mid, high, cliff and lake (only beach and low are needed), and lists of growth, roams, hunts, fish,

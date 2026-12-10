@@ -162,20 +162,29 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   the blend, a smooth step between) holding `FjordGround` exact over x 240 to 700, z 300 to 910 of the test ground's frame
   (the fjord village and the fjord town), turned so the inlet's mouth faces home; round it `OwnSite`: the test ground's
   trough carried on to the coast (`Main`, the valley's head lifted north of the kept ground; `Trough`, worked only within
-  `MainFar` 650 m of its line, unworn past the blend), a second inlet that bends to a round head with its delta
-  (`Second`, `secondLine`, `secondApex`; its place, heading, bend and length the seed's), the coast as a squared ellipse
-  2.0 by 2.6 km wobbled by the seed with plain noise and coves over the ground (`Inland`, `Ragged`, `Cove`; held out
-  either side of the main mouth, `GateNear`), the strandflat 0 to 330 m wide, narrowed toward the weather
-  (`WorldSites.WeatherFrom`) and gone at the mouth (`StrandWidth`), the fells (`Plateau`: horns, aretes, knobs scoured
-  along the rock's `grain`; `Land`: the rise from the strandflat, a cliff where it is gone, spurs down the flanks;
-  `Grained`: the kept walls' ribs and ledges on steep ground), side valleys (`valleys`, `FjordValley`: a U from a cirque,
-  a tarn in about one in three, hanging over an inlet with a gully, opening on the strandflat or flooding into a bay),
-  skerries where the grain's relief rises over a level that climbs offshore (`Relief`, `Sea`, `Skerries(step)` counts
-  them), none within 170 m of a lane (`LaneRoom`), and a sill where each inlet meets the shelf, the main lane's channel
-  17.5 m deep through the skerry belt (`SeaSide`). `CoverOf` gives the covers outside the kept ground (tarns, streams,
-  the delta's stream). `LaneLeast`, `LandsAtTheSlip` (the lane up the inlet and the river to the fjord village's
-  slip, `IslandCheck.Landable` at its end), `Grid(step)` (893 x 893 at 4 m in about 0.6 s on 4 threads). Pictures:
-  `dotnet run --project core/Islands -c Release -- fjord-island <folder> [seed]`, kept in
+  `MainFar` 650 m of its line, unworn past the blend; ending at its sill, `MainSillAt`, 19 m deep at the coast), a second
+  inlet winding to a round head with its delta (`Second`, `secondLine`, resampled by its true length, `secondApex`; its
+  width breathing with a narrows on its two sides apart, `SecondHalf`; its bed a sill at the shore, `secondShore`, a basin,
+  a threshold at the narrows and a second basin, `SecondBottom`; skerries off its mouth clear of its boat's way,
+  `MouthRocks`, `SecondLaneClear`), the coast as a squared ellipse 2.0 by 2.6 km wobbled by the seed with plain noise and
+  coves over the ground (`Inland`, `Ragged`, `Cove`, a cove only near the coast; held out either side of the main mouth,
+  `GateNear`), the strandflat 0 to 330 m wide, narrowed toward the weather (`WorldSites.WeatherFrom`) and gone at the
+  mouth (`StrandWidth`), cut into low islands by tidal channels and sounds (`Sounds`), the fells (`Plateau`: `summits`
+  of their own heights over cols at `ColBase`, horns and aretes on the high ground, knobs scoured along the rock's
+  `grain`; `Land`: the rise from the strandflat, a cliff where it is gone, steeper at the gate, spurs down the flanks;
+  `Grained`: the kept walls' ribs and ledges on steep ground, a summit's steep flanks too), the east massif cut from sea
+  to sea by a through valley (`through`, `Pass`: a U with its col at 130 m), side valleys (`valleys`, `FjordValley`: a U
+  from a cirque whose head wall stands over its sides, its floor knobbed, closed by a lip with an outlet's notch and
+  stepped down to the valley, a stream's channel down it, a tarn in about one in three, hanging over an inlet with a
+  gully, opening on the strandflat or flooding into a bay), skerries where the grain's relief rises over a level that
+  climbs offshore (`Relief`, `Sea`, `Skerries(step)` counts them), none within 120 m of the main lane or 60 m of the
+  second's (`LaneRoom`), an outer reef about 420 m out off the wide strandflat, broken, awash and breaking (`Reef`,
+  `Breaking`), and the shelf falling steeply off the cliffs (`Shelf`). `CoverOf` gives the covers outside the kept ground
+  (tarns, streams, the delta's stream; the shore by `Shore`: sand or mud only where `Shelter` is high (an inlet, the
+  through valley's bays, a flooded valley, a cove in the lee) and on the delta, bare rock on the weather's shore by
+  `Exposure`). `Skyline` and `Peaks` read the skyline from the sea. `LaneLeast`, `LandsAtTheSlip` (the lane up the inlet
+  and the river to the fjord village's slip, `IslandCheck.Landable` at its end), `Grid(step)` (893 x 893 at 4 m in about
+  1.1 s on 4 threads). Pictures: `dotnet run --project core/Islands -c Release -- fjord-island <folder> [seed]`, kept in
   `docs/design/studies/settlements-in-the-world/fjord-island/`. Tests `FjordIslandTests`, `SiteGroundTests`. Not in
   `IslandWorld`, not raised: the steps into play are in that folder's README.
 - **The forest island (B147; GLOSSARY: forest island).** `IslandPlan.Forest(seed)`, one plan a seed, kept (as

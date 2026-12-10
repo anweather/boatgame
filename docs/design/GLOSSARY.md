@@ -1050,6 +1050,13 @@ and the sailing word follows once in brackets.
   near a lane in. The rock's **grain** is the line its bedding and joints run along (30 degrees on seed 1), which the
   skerries, the knobs of the strandflat and the scoured fells follow. The **blend** is the band outside a kept ground
   (120 m here) over which the site ground's heights give way smoothly to the island's own (`SiteGround`).
+  Round 3 (C168) adds the shapes of a real fjord coast: a **sill** is the shallow threshold where an inlet's trough meets
+  the sea, deeper basins behind it; a **narrows** is where an inlet pinches, a second, shallower threshold in it; a
+  **col** is the low pass between two summits; a **through valley** is a glacier's valley cut right across a massif
+  from sea to sea, its floor rising to a col; a **sound** is a channel of the sea cutting the strandflat into low
+  islands, joined at low water; the **outer reef** is the broken line of rocks and shoals well off the skerries where
+  the swell breaks; a cirque's **lip** is the rock rim it holds its tarn behind, its **outlet** the notch the stream
+  leaves by.
 
 **Footing**
 : How quick the going is on foot (B100): a share of the walking pace from what is underfoot and the climb

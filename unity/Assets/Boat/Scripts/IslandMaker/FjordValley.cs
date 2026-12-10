@@ -1,9 +1,9 @@
 using UnityEngine;
 
-// A glacial side valley of the fjord island (C168, round 2): a U-shaped trough along a line from its cirque's head wall to its mouth, flat across its floor, its floor stepped down at the cirque's lip, a tarn held in the cirque, and where it hangs over an inlet or a sea cliff a stream's gully from its lip down to the water; plain sums in the site ground's frame.
+// A glacial side valley of the fjord island (C168, rounds 2 and 3): a U-shaped trough along a line from its cirque's head wall to its mouth, flat across its floor, the head wall standing over the cirque's sides, the cirque's floor knobbed and closed by a lip with a notch its stream leaves by, then stepped down to the valley, a tarn held in the cirque, a stream's channel down the floor, and where it hangs over an inlet or a sea cliff a stream's gully from its lip down to the water; plain sums in the site ground's frame.
 public sealed class FjordValley
 {
-    public const float Flat = 0.2f, TarnDeep = 10f, TarnBelow = 0.4f, StreamHalf = 2.2f, GullyHalf = 13f, GullyDeep = 8f, CirqueWide = 0.3f, Margin = 3.2f, Bend = 28f;
+    public const float Flat = 0.2f, TarnDeep = 10f, TarnBelow = 0.4f, StreamHalf = 2.2f, Lip = 3f, Step = 70f, StepMost = 40f, Headwall = 0.35f, Knobs = 2.5f, Channel = 1.2f, ChannelHalf = 5f, GullyHalf = 13f, GullyDeep = 8f, CirqueWide = 0.3f, Margin = 3.2f, Bend = 28f;
     public readonly Vector2[] line;
     public readonly float length, half, headFloor, mouthFloor, cirque, rise;
     public readonly bool falls, tarn;
@@ -43,9 +43,21 @@ public sealed class FjordValley
 
     public float Floor(float s)
     {
-        if (s < cirque) return headFloor - (tarn ? TarnDeep : -0.06f * (cirque - s)) * Mathf.Sin(Mathf.PI * Mathf.Clamp01(s / cirque));
-        float t = Mathf.Clamp01((s - cirque) / Mathf.Max(1f, length - cirque));
-        return headFloor + (mouthFloor - headFloor) * (1f - Mathf.Pow(1f - t, 1.7f));
+        float lip = tarn ? Lip : 0.5f * Lip;
+        if (s < cirque) return headFloor - (tarn ? TarnDeep : -0.06f * (cirque - s)) * Mathf.Sin(Mathf.PI * Mathf.Clamp01(s / cirque)) + lip * FjordGround.Ease(Mathf.Clamp01((s - 0.7f * cirque) / (0.3f * cirque)));
+        float drop = Mathf.Min(StepMost, 0.3f * (headFloor - mouthFloor));
+        if (s < cirque + Step) return headFloor + lip - (lip + drop) * FjordGround.Ease((s - cirque) / Step);
+        float t = Mathf.Clamp01((s - cirque - Step) / Mathf.Max(1f, length - cirque - Step));
+        return headFloor - drop + (mouthFloor - headFloor + drop) * (1f - Mathf.Pow(1f - t, 1.7f));
+    }
+
+    public float Stream(float along, float across)
+    {
+        if (along < 0.8f * cirque || across >= ChannelHalf) return 0f;
+        float lip = tarn ? Lip : 0.5f * Lip;
+        float outlet = tarn ? (lip + 0.6f) * Mathf.Exp(-Mathf.Pow((along - cirque) / (0.25f * cirque + 10f), 2f)) : 0f;
+        float deep = Mathf.Max(Channel, outlet) * Mathf.Clamp01((along - 0.8f * cirque) / 10f);
+        return deep * (1f - (across / ChannelHalf) * (across / ChannelHalf));
     }
 
     public float HalfAt(float s) => half * (1f + CirqueWide * (1f - FjordGround.Ease(Mathf.Clamp01(s / (cirque * 1.7f)))));
@@ -60,7 +72,9 @@ public sealed class FjordValley
         float t = Mathf.Max(0f, (u - Flat) / (1f - Flat));
         wall = Mathf.Clamp01((t - 0.12f) / 0.3f) * Mathf.Clamp01(1.8f - t);
         down = across > 1e-3f ? (at - q) / across : Vector2.zero;
-        return Floor(along) + rise * t * t;
+        float headwall = 1f + Headwall * (1f - FjordGround.Ease(Mathf.Clamp01(along / (1.2f * cirque))));
+        float knobs = along < 1.1f * cirque ? Knobs * (TestGround.Noise(q.x / 22f, q.y / 22f, 1743) + 0.5f * TestGround.Noise(q.x / 9f, q.y / 9f, 1744)) * Mathf.Clamp01((across - 15f) / 25f) * Mathf.Clamp01(1.2f - t) : 0f;
+        return Floor(along) + rise * headwall * t * t + knobs - Stream(along, across);
     }
 
     public static Vector2 Warped(Vector2 q) => q + Bend * new Vector2(TestGround.Noise(q.x / 110f, q.y / 110f, 1741), TestGround.Noise(q.x / 110f + 5.3f, q.y / 110f, 1742));
@@ -77,7 +91,7 @@ public sealed class FjordValley
         if (!Near(q)) return false;
         float across = Nearest(line, Warped(q), out float along, out _);
         if (tarn && Mathf.Abs(h - TarnLevel) < 0.02f && along < cirque && across < HalfAt(along) * 0.95f) return true;
-        if (along > cirque * 1.1f && across < StreamHalf && h > 0.2f) return true;
+        if (along > cirque * 0.85f && across < StreamHalf && h > 0.2f) return true;
         return falls && h > 0.2f && Segment(lip, fallTo, q) < StreamHalf;
     }
 
