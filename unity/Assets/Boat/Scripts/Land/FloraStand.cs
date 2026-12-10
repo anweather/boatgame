@@ -29,6 +29,23 @@ public sealed class FloraStand
         public readonly List<Matrix4x4> drawn = new();
         public GraphicsBuffer buffer;
         public MaterialPropertyBlock block;
+        public Bounds bounds;
+        public bool bounded;
+
+        public void Clear()
+        {
+            drawn.Clear();
+            bounded = false;
+        }
+
+        public void Add(List<Matrix4x4> places, Vector2 band, Bounds patch)
+        {
+            if (places.Count == 0 || !TreeLevels.Drawn(band)) return;
+            ForestStand.Add(drawn, places, band);
+            if (bounded) bounds.Encapsulate(patch);
+            else bounds = patch;
+            bounded = true;
+        }
     }
 
     sealed class Slot
@@ -52,7 +69,6 @@ public sealed class FloraStand
     readonly List<Patch> patches = new();
     readonly Material material;
     readonly Plane[] planes = new Plane[6];
-    Bounds extent;
     bool[] seen = new bool[0];
     float[][] shownBy = new float[0][], wholeBy = new float[0][];
     bool stale = true;
@@ -115,7 +131,6 @@ public sealed class FloraStand
         }
         Counts = new int[slots.Length];
         var c = new Vector3(plan.centre.x, 0f, plan.centre.y);
-        extent = new Bounds(c, Vector3.one);
         var bySquare = new Dictionary<long, Patch>();
         foreach (var p in pieces)
         {
@@ -133,7 +148,6 @@ public sealed class FloraStand
             float reach = Mathf.Max(p.size.x, p.size.z) * 1.5f + 1f;
             patch.bounds.Encapsulate(new Bounds(at + Vector3.up * p.size.y * 0.5f, new Vector3(reach, p.size.y + 1f, reach)));
             patch.slots[slot].Add(Matrix4x4.TRS(at, Quaternion.Euler(0f, p.turn, 0f), p.size));
-            extent.Encapsulate(patch.bounds);
             Counts[slot]++;
             placed.Add((p.kind, at, p.size));
         }
@@ -182,8 +196,8 @@ public sealed class FloraStand
             stale = false;
             foreach (var s in slots)
             {
-                s.whole.drawn.Clear();
-                s.plain.drawn.Clear();
+                s.whole.Clear();
+                s.plain.Clear();
             }
             for (int i = 0; i < patches.Count; i++)
             {
@@ -193,8 +207,8 @@ public sealed class FloraStand
                     var list = patches[i].slots[k];
                     if (list.Count == 0) continue;
                     int t = IsTree(slots[k].kind) ? 1 : 0;
-                    ForestStand.Add(slots[k].whole.drawn, list, TreeLevels.Whole(shownBy[i][t], wholeBy[i][t]));
-                    ForestStand.Add(slots[k].plain.drawn, list, TreeLevels.Plain(shownBy[i][t], wholeBy[i][t]));
+                    slots[k].whole.Add(list, TreeLevels.Whole(shownBy[i][t], wholeBy[i][t]), patches[i].bounds);
+                    slots[k].plain.Add(list, TreeLevels.Plain(shownBy[i][t], wholeBy[i][t]), patches[i].bounds);
                 }
             }
         }
@@ -227,8 +241,24 @@ public sealed class FloraStand
         block.SetFloat(UndersidesId, 1f);
         block.SetVector(LeafFlashId, PlantStand.Flash);
         var shadows = IsTree(slot.kind) ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
-        var rp = new RenderParams(material) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = extent, matProps = block };
+        var rp = new RenderParams(material) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = level.bounds, matProps = block };
         Graphics.RenderMeshPrimitives(rp, level.mesh, 0, list.Count);
+    }
+
+    public Bounds DrawnBounds(FloraKind kind, bool whole)
+    {
+        var b = new Bounds();
+        bool any = false;
+        foreach (var s in slots)
+        {
+            if (s.kind != kind) continue;
+            var level = whole ? s.whole : s.plain;
+            if (!level.bounded || level.drawn.Count == 0) continue;
+            if (any) b.Encapsulate(level.bounds);
+            else b = level.bounds;
+            any = true;
+        }
+        return b;
     }
 
     public void Release()
