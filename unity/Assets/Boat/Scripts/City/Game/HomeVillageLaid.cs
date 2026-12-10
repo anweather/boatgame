@@ -1,0 +1,89 @@
+using System.Runtime.CompilerServices;
+using UnityEngine;
+
+// The starting village's plan as play lays it (C149), plain, so the core can test it: the island maker's plan (HomeVillage.Lay) on the home island's own ground, kept a plan per island and laid only once the island's plan is finished (its hill path found, IslandPlan.finished), never against a path still being tried; the old folk's pad worked into the island's height (IslandPlan.VillageWorks) and the village's ground handed to it (IslandPlan.VillageGroundOf), both filled by Fill as the game's assemblies load.
+public static class HomeVillageLaid
+{
+    static readonly object gate = new();
+    static readonly ConditionalWeakTable<IslandPlan, HomeVillagePlan> laid = new();
+    [System.ThreadStatic] static bool laying;
+    [System.ThreadStatic] static IslandPlan lastIsland;
+    [System.ThreadStatic] static HomeVillagePlan lastPlan;
+
+    public const float Reach = 80f;
+
+    public static void Fill()
+    {
+        IslandPlan.VillageWorks = Worked;
+        IslandPlan.VillageGroundOf = GroundOf;
+    }
+
+    public static bool Ready(IslandPlan island) => island.finished && island.path != null && island.villageRound > 0f;
+
+    public static HomeVillagePlan PlanOf(IslandPlan island)
+    {
+        if (ReferenceEquals(island, lastIsland)) return lastPlan;
+        HomeVillagePlan plan;
+        lock (gate)
+        {
+            if (!laid.TryGetValue(island, out plan))
+            {
+                laying = true;
+                try { plan = HomeVillage.Lay(Site(island)); }
+                finally { laying = false; }
+                laid.Add(island, plan);
+            }
+        }
+        if (island.finished)
+        {
+            lastIsland = island;
+            lastPlan = plan;
+        }
+        return plan;
+    }
+
+    public static HomeVillageSite Site(IslandPlan p)
+    {
+        var site = HomeVillageSite.Of(p.seed, p.village, p.villageWay, p.villageLevel, p.villageRound, p.dockFrom, p.dockLength, (x, z) => p.Height(new Vector2(x, z)));
+        if (p.path != null)
+        {
+            var way = new Vector2[p.path.points.Count];
+            for (int i = 0; i < way.Length; i++) way[i] = new Vector2(p.path.points[i].x, p.path.points[i].z);
+            site.keptWays.Add(way);
+        }
+        for (int k = 0; k < 360; k++)
+        {
+            float a = k * 2f * Mathf.PI / 360f;
+            if (Strewn.Edge(p, new Vector2(Mathf.Sin(a), Mathf.Cos(a)), IslandPlan.WashedUpAbove, out var at) && (at - p.village).magnitude < 150f) site.washUp.Add(at);
+        }
+        return site;
+    }
+
+    static VillageGroundMap GroundOf(IslandPlan island)
+    {
+        if (!Ready(island)) return null;
+        var plan = PlanOf(island);
+        var map = HomeVillageGround.Of(plan);
+        var g = new VillageGroundMap { corner = map.corner - island.centre, texel = map.texel, width = map.width, height = map.height, rgba = map.rgba, ways = map.ways };
+        g.bare = VillageGroundMap.Trodden(g.corner, g.texel, g.width, g.height, g.rgba);
+        foreach (var t in HomeVillageGround.Tucked(plan)) g.plants.Add((t.at - island.centre, t.size, t.turn, (int)t.kind));
+        return g;
+    }
+
+    static float Worked(IslandPlan island, Vector2 xz, float h)
+    {
+        if (laying || !Ready(island) || (xz - island.village).sqrMagnitude > Reach * Reach) return h;
+        var plan = PlanOf(island);
+        if (plan.works == null || plan.pads.Count == 0) return h;
+        bool near = false;
+        foreach (var p in plan.pads)
+        {
+            float r = Mathf.Max(p.pad.wide, p.pad.deep) + GroundWorks.Influence;
+            if ((xz - p.pad.centre).sqrMagnitude < r * r) near = true;
+        }
+        if (!near) return h;
+        laying = true;
+        try { return plan.works.Height(xz.x, xz.y); }
+        finally { laying = false; }
+    }
+}

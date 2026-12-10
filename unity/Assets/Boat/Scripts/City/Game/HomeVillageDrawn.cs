@@ -1,15 +1,10 @@
 using System.Collections.Generic;
-using System.Runtime.CompilerServices;
 using UnityEngine;
 
-// The starting village laid again fresh (C149), filled into the land's face (VillageHomes) as the game's assemblies load: the island maker's plan (HomeVillage.Lay) on the home island's own ground, kept a plan per island; its round huts handed to the village as the huts play walks into (the walk-in hut at index 2, each on a stone footing or the old folk's stone platform), the old folk's pad cut and filled into the island's ground (IslandPlan.VillageWorks), and the rest drawn in the building kit's plain looks as the test grounds draw theirs: the long houses of woven walls under long thatch on stilts or stone footings with a notched log to the door, the open canoe shed on posts, the pad's stone face and kerb, the canoes drawn up with their outriggers, the net racks and the heap of floats, and every household's things inside and out; its ground drawn into the island's (IslandPlan.VillageGround: HomeVillageGround's map in the island's frame, the trodden mask, the tucked plants) and the kit's stain handed its heights as a shore (KitGroundStain).
+// The starting village laid again fresh (C149), filled into the land's face (VillageHomes) as the game's assemblies load: the island maker's plan as HomeVillageLaid keeps it; its round huts handed to the village as the huts play walks into (the walk-in hut at index 2, each on a stone footing or the old folk's stone platform), the old folk's pad cut and filled into the island's ground (IslandPlan.VillageWorks), and the rest drawn in the building kit's plain looks as the test grounds draw theirs: the long houses of woven walls under long thatch on stilts or stone footings with a notched log to the door, the open canoe shed on posts, the pad's stone face and kerb, the canoes drawn up with their outriggers, the net racks and the heap of floats, and every household's things inside and out; its ground drawn into the island's (IslandPlan.VillageGround: HomeVillageGround's map in the island's frame, the trodden mask, the tucked plants) and the kit's stain handed its heights as a shore (KitGroundStain).
 public static class HomeVillageDrawn
 {
-    static readonly object gate = new();
-    static readonly ConditionalWeakTable<IslandPlan, HomeVillagePlan> laid = new();
-    [System.ThreadStatic] static bool laying;
-
-    const float EndsOut = HomeVillageGround.EavesEnds, SidesOut = HomeVillageGround.EavesSides, Course = 0.24f, Reach = 80f, WallThick = 0.07f, DoorWide = 0.9f, DoorHigh = 1.7f, Overhang = HomeVillageGround.Overhang, StiltThick = 0.14f, FootingOut = 0.25f;
+    const float EndsOut = HomeVillageGround.EavesEnds, SidesOut = HomeVillageGround.EavesSides, Course = 0.24f, WallThick = 0.07f, DoorWide = 0.9f, DoorHigh = 1.7f, Overhang = HomeVillageGround.Overhang, StiltThick = 0.14f, FootingOut = 0.25f;
     static readonly int[] RoundOrder = { HomeVillageData.Weaver, HomeVillageData.NetMender, HomeVillageData.Kept, HomeVillageData.Elders, HomeVillageData.ReefFamily };
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
@@ -17,19 +12,7 @@ public static class HomeVillageDrawn
     {
         VillageHomes.Laid = new Homes();
         Village.HomesDrawn = Draw;
-        IslandPlan.VillageWorks = Worked;
-        IslandPlan.VillageGroundOf = GroundOf;
-    }
-
-    static VillageGroundMap GroundOf(IslandPlan island)
-    {
-        if (island.path == null) return null;
-        var plan = PlanOf(island);
-        var map = HomeVillageGround.Of(plan);
-        var g = new VillageGroundMap { corner = map.corner - island.centre, texel = map.texel, width = map.width, height = map.height, rgba = map.rgba, ways = map.ways };
-        g.bare = VillageGroundMap.Trodden(g.corner, g.texel, g.width, g.height, g.rgba);
-        foreach (var t in HomeVillageGround.Tucked(plan)) g.plants.Add((t.at - island.centre, t.size, t.turn, (int)t.kind));
-        return g;
+        HomeVillageLaid.Fill();
     }
 
     const float StainTexel = 0.25f;
@@ -52,57 +35,13 @@ public static class HomeVillageDrawn
         KitGroundStain.Show(t, lo, new Vector2(w * StainTexel, h * StainTexel), true);
     }
 
-    public static HomeVillagePlan PlanOf(IslandPlan island)
-    {
-        lock (gate)
-        {
-            if (laid.TryGetValue(island, out var plan)) return plan;
-            laying = true;
-            try { plan = HomeVillage.Lay(Site(island)); }
-            finally { laying = false; }
-            laid.Add(island, plan);
-            return plan;
-        }
-    }
-
-    static HomeVillageSite Site(IslandPlan p)
-    {
-        var site = HomeVillageSite.Of(p.seed, p.village, p.villageWay, p.villageLevel, p.villageRound, p.dockFrom, p.dockLength, (x, z) => p.Height(new Vector2(x, z)));
-        if (p.path != null)
-        {
-            var way = new Vector2[p.path.points.Count];
-            for (int i = 0; i < way.Length; i++) way[i] = new Vector2(p.path.points[i].x, p.path.points[i].z);
-            site.keptWays.Add(way);
-        }
-        for (int k = 0; k < 360; k++)
-        {
-            float a = k * 2f * Mathf.PI / 360f;
-            if (Strewn.Edge(p, new Vector2(Mathf.Sin(a), Mathf.Cos(a)), IslandPlan.WashedUpAbove, out var at) && (at - p.village).magnitude < 150f) site.washUp.Add(at);
-        }
-        return site;
-    }
-
-    static float Worked(IslandPlan island, Vector2 xz, float h)
-    {
-        if (laying || island.path == null || (xz - island.village).sqrMagnitude > Reach * Reach) return h;
-        var plan = PlanOf(island);
-        if (plan.works == null || plan.pads.Count == 0) return h;
-        bool near = false;
-        foreach (var p in plan.pads)
-            if ((xz - p.pad.centre).magnitude < Mathf.Max(p.pad.wide, p.pad.deep) + GroundWorks.Influence) near = true;
-        if (!near) return h;
-        laying = true;
-        try { return plan.works.Height(xz.x, xz.y); }
-        finally { laying = false; }
-    }
-
     sealed class Homes : IVillageHomes
     {
         public IReadOnlyList<HutPlan.Hut> Huts(int seed)
         {
             var island = IslandPlan.Home(seed);
             if (island.villageRound <= 0f) return null;
-            var plan = PlanOf(island);
+            var plan = HomeVillageLaid.PlanOf(island);
             var huts = new List<HutPlan.Hut>();
             foreach (int i in RoundOrder) huts.Add(Round(plan.huts[i]));
             return huts;
@@ -112,7 +51,7 @@ public static class HomeVillageDrawn
         {
             var island = IslandPlan.Home(seed);
             if (island.villageRound <= 0f) return null;
-            var plan = PlanOf(island);
+            var plan = HomeVillageLaid.PlanOf(island);
             var rooms = new List<VillageRoom>();
             foreach (var h in plan.huts)
             {
@@ -133,25 +72,28 @@ public static class HomeVillageDrawn
     {
         var island = IslandPlan.Home(seed);
         if (island.villageRound <= 0f) return;
-        var plan = PlanOf(island);
+        var plan = HomeVillageLaid.PlanOf(island);
         Stain(plan);
         var built = new KitMesh();
+        var solid = new KitMesh();
         var woven = new KitMesh();
         var things = new KitMesh();
         var homes = new GameObject("Home village's long houses").transform;
         homes.SetParent(village, false);
         foreach (var h in plan.huts)
         {
-            if (h.Round) Footing(built, plan, h);
+            if (h.Round) Footing(solid, plan, h);
             else if (h.form == HomeForm.Shed) Shed(built, homes, plan, h);
             else LongHouse(built, woven, homes, plan, h);
         }
-        Pads(built, plan);
+        Pads(solid, built, homes, plan);
+        foreach (var h in plan.huts) Threshold(homes, plan, h);
         foreach (var s in plan.shore) Shore(things, plan, s);
         Inside(things, plan);
         ThingPieces.Yard(things, plan.Yard(), plan.Ground, seed * 7919 + 149);
         var root = KitDrawn.Root(village, "Home village");
-        KitDrawn.Draw(root, "Homes", built, true);
+        KitDrawn.Draw(root, "Homes", built, false);
+        KitDrawn.Draw(root, "Footings and walls", solid, true);
         KitDrawn.Draw(root, "Woven walls", woven, false);
         KitDrawn.Draw(root, "Things", things, false);
     }
@@ -225,7 +167,7 @@ public static class HomeVillageDrawn
         Solid(new Vector3(w - WallThick, 0f, -d), new Vector3(w, wall, d));
         Solid(new Vector3(-w, 0f, d - WallThick), new Vector3(-dw, wall, d));
         Solid(new Vector3(dw, 0f, d - WallThick), new Vector3(w, wall, d));
-        Solid(new Vector3(-dw, door, d - WallThick), new Vector3(dw, wall, d));
+        Solid(new Vector3(-w, -FloorUnder, -d), new Vector3(w, 0f, d + 0.02f));
         var wv = Recipe("woven walls", h.index);
         float inner = WallThick * 0.5f;
         Woven(wv, new Vector3(-w, 0f, -d + inner), Vector3.right, Vector3.back, 2f * w, wall, h.index * 7 + 0, 0f, 0f, 0f);
@@ -250,7 +192,13 @@ public static class HomeVillageDrawn
                 KitParts.Lashing(r, at + Vector3.up * (wall - 0.08f), 0.12f);
             }
             KitParts.Beam(r, CityLooks.Pole, a + outward * (PostOut + 0.02f) + Vector3.up * (wall + 0.05f) - along * 0.15f, b + outward * (PostOut + 0.02f) + Vector3.up * (wall + 0.05f) + along * 0.15f, 0.1f);
-            KitParts.Beam(r, CityLooks.Pole, a + outward * (PostOut + 0.02f) + Vector3.up * 0.06f, b + outward * (PostOut + 0.02f) + Vector3.up * 0.06f, 0.08f);
+            var low = outward * (PostOut + 0.02f) + Vector3.up * 0.06f;
+            if (side != 2) KitParts.Beam(r, CityLooks.Pole, a + low, b + low, 0.08f);
+            else
+            {
+                KitParts.Beam(r, CityLooks.Pole, a + low, new Vector3(dw + 0.1f, 0f, a.z) + low, 0.08f);
+                KitParts.Beam(r, CityLooks.Pole, new Vector3(-dw - 0.1f, 0f, a.z) + low, b + low, 0.08f);
+            }
         }
         foreach (float x in new[] { -dw - 0.05f, dw + 0.05f })
             KitParts.Post(r, CityLooks.Pole, new Vector3(x, -0.1f, d + 0.03f), wall + 0.2f, 0.12f);
@@ -351,7 +299,7 @@ public static class HomeVillageDrawn
     {
         var at = h.Door + h.Front * 0.38f;
         float ground = plan.Ground(at), rise = h.floor - ground;
-        if (rise < 0.12f) return;
+        if (rise < StoneFrom) return;
         var r = Recipe("door stone", h.index);
         float top = ground + Mathf.Min(rise * 0.5f, 0.25f);
         var look = WeatheredStone(h.index, 3);
@@ -453,13 +401,16 @@ public static class HomeVillageDrawn
         mesh.Add(r, origin, turn);
     }
 
-    static void Pads(KitMesh mesh, HomeVillagePlan plan)
+    static void Pads(KitMesh solid, KitMesh drawn, Transform homes, HomeVillagePlan plan)
     {
         if (plan.works == null) return;
         var r = Recipe("old folk's platform", 149);
+        var kerbs = Recipe("old folk's kerb", 149);
+        var flights = Flights(plan);
         int n = 0;
-        foreach (var w in plan.works.walls)
+        for (int wi = 0; wi < plan.works.walls.Count; wi++)
         {
+            var w = plan.works.walls[wi];
             float length = Vector2.Distance(w.from, w.to);
             var along = (w.to - w.from) / Mathf.Max(length, 0.01f);
             float yaw = Mathf.Atan2(along.x, along.y) * Mathf.Rad2Deg;
@@ -473,7 +424,7 @@ public static class HomeVillageDrawn
                     float stone = 0.42f + 0.3f * (0.5f + 0.5f * TestGround.Hash(n, course, 151));
                     float lo = Mathf.Max(0f, x), hi = Mathf.Min(length, x + stone);
                     x += stone + 0.03f;
-                    if (hi - lo < 0.12f) continue;
+                    if (hi - lo < 0.12f || Climbed(flights, wi, lo, hi)) continue;
                     var p = w.from + along * ((lo + hi) * 0.5f) + w.outward * 0.22f;
                     if (y0 + Course < plan.Ground(p + w.outward * 0.3f) - 0.25f) continue;
                     float high = Course * (0.85f + 0.12f * TestGround.Hash(n, course, 157));
@@ -496,12 +447,118 @@ public static class HomeVillageDrawn
                     var at = pad.World(local);
                     float y = plan.Ground(at);
                     var look = WeatheredStone(n, 5);
-                    r.Begin(KitPart.Footing, look);
-                    r.Add(SolidShape.Box, look, new Vector3(at.x, y + 0.02f, at.y), new Vector3(0.34f + 0.16f * TestGround.Hash(n, 5, 153), 0.14f + 0.06f * TestGround.Hash(n, 6, 154), 0.28f), Quaternion.Euler(0f, pad.turn + (side % 2 == 0 ? 0f : 90f) + 8f * TestGround.Hash(n, 7, 155), 0f));
+                    kerbs.Begin(KitPart.Footing, look);
+                    kerbs.Add(SolidShape.Box, look, new Vector3(at.x, y + 0.02f, at.y), new Vector3(0.34f + 0.16f * TestGround.Hash(n, 5, 153), 0.14f + 0.06f * TestGround.Hash(n, 6, 154), 0.28f), Quaternion.Euler(0f, pad.turn + (side % 2 == 0 ? 0f : 90f) + 8f * TestGround.Hash(n, 7, 155), 0f));
+                }
+            }
+            PadFloor(drawn, homes, pad, n);
+        }
+        solid.Add(r, Vector3.zero, Quaternion.identity);
+        drawn.Add(kerbs, Vector3.zero, Quaternion.identity);
+        Steps(drawn, homes, plan, flights);
+    }
+
+    public const float FloorUnder = 0.3f, StoneFrom = 0.06f, RampFrom = 0.02f, RampSlope = 0.3f, RampLeast = 0.6f, RampThick = 0.1f, PadFloorOver = 0.03f, PadFloorDeep = 0.5f, FlightLanding = 1.2f, FlightRun = 0.7f;
+
+    public static List<(int wall, float from, float to)> Flights(HomeVillagePlan plan)
+    {
+        var made = new List<(int wall, float from, float to)>();
+        if (plan.works == null) return made;
+        for (int wi = 0; wi < plan.works.walls.Count; wi++)
+        {
+            var wall = plan.works.walls[wi];
+            float length = wall.Length;
+            if (length < 0.3f) continue;
+            var dir = (wall.to - wall.from) / length;
+            foreach (var way in plan.ways)
+            {
+                var walked = WaysThroughWalls.Walked(way.line);
+                for (int k = 1; k < walked.Count; k++)
+                {
+                    if (!WaysThroughWalls.Crosses(walked[k - 1], walked[k], wall.from, wall.to, out var at)) continue;
+                    var step = (walked[k] - walked[k - 1]).normalized;
+                    float sin = Mathf.Abs(dir.x * step.y - dir.y * step.x);
+                    float least = Mathf.Max(WorkedGround.FlightLeast, way.wide * 0.5f + WorkedGround.FlightClear);
+                    float open = Mathf.Min(least / Mathf.Max(0.5f, sin), least + WorkedGround.FlightSlantMost);
+                    float mid = Vector2.Dot(at - wall.from, dir);
+                    made.Add((wi, Mathf.Max(0f, mid - open), Mathf.Min(length, mid + open)));
                 }
             }
         }
-        mesh.Add(r, Vector3.zero, Quaternion.identity);
+        made.Sort((a, b) => a.wall != b.wall ? a.wall.CompareTo(b.wall) : a.from.CompareTo(b.from));
+        var joined = new List<(int wall, float from, float to)>();
+        foreach (var f in made)
+        {
+            int last = joined.Count - 1;
+            if (last >= 0 && joined[last].wall == f.wall && f.from <= joined[last].to + WorkedGround.FlightApartLeast) joined[last] = (f.wall, joined[last].from, Mathf.Max(joined[last].to, f.to));
+            else joined.Add(f);
+        }
+        return joined;
+    }
+
+    static bool Climbed(List<(int wall, float from, float to)> flights, int wall, float lo, float hi)
+    {
+        foreach (var f in flights) if (f.wall == wall && hi > f.from - 0.05f && lo < f.to + 0.05f) return true;
+        return false;
+    }
+
+    static void Steps(KitMesh drawn, Transform homes, HomeVillagePlan plan, List<(int wall, float from, float to)> flights)
+    {
+        var r = Recipe("steps up the wall", 149);
+        foreach (var s in WorkedGround.FlightStones(plan.works, plan.Ground, flights))
+        {
+            string look = s.tone > 0.62f ? CityLooks.Stone : s.tone > 0.45f ? CityLooks.Dulled : CityLooks.Mossed;
+            r.Begin(KitPart.Footing, look);
+            r.Add(SolidShape.Box, look, s.at, new Vector3(s.size, s.size * s.flat, Mathf.Max(0.05f, s.deep)), Quaternion.Euler(0f, s.turn, 0f));
+        }
+        drawn.Add(r, Vector3.zero, Quaternion.identity);
+        foreach (var (wi, from, to) in flights)
+        {
+            var wall = plan.works.walls[wi];
+            var dir = (wall.to - wall.from).normalized;
+            var mid = wall.from + dir * ((from + to) * 0.5f);
+            float wide = to - from;
+            var top = mid + wall.outward * (GroundWorks.WallBack - 0.05f);
+            var foot = mid + wall.outward * (GroundWorks.WallThick + WorkedGround.PastTheFace + FlightRun);
+            Ramp(homes, "Steps up the wall, walked", mid - wall.outward * FlightLanding, wall.top, top, wall.top, wide);
+            Ramp(homes, "Steps up the wall, walked", top, wall.top, foot, plan.Ground(foot), wide);
+        }
+    }
+
+    static void PadFloor(KitMesh drawn, Transform homes, EarthPad pad, int seed)
+    {
+        var r = Recipe("pad's floor", seed);
+        r.Begin(KitPart.Footing, CityLooks.EarthFloor);
+        r.Add(SolidShape.Box, CityLooks.EarthFloor, new Vector3(pad.centre.x, pad.floor + PadFloorOver - PadFloorDeep * 0.5f, pad.centre.y), new Vector3(pad.wide - 0.3f, PadFloorDeep, pad.deep - 0.3f), Quaternion.Euler(0f, pad.turn, 0f));
+        drawn.Add(r, Vector3.zero, Quaternion.identity);
+        var floor = new GameObject("Pad's floor, walked").transform;
+        floor.SetParent(homes, false);
+        floor.SetPositionAndRotation(new Vector3(pad.centre.x, pad.floor + PadFloorOver - PadFloorDeep * 0.5f, pad.centre.y), Quaternion.Euler(0f, pad.turn, 0f));
+        floor.gameObject.AddComponent<BoxCollider>().size = new Vector3(pad.wide, PadFloorDeep, pad.deep);
+    }
+
+    static void Ramp(Transform homes, string name, Vector2 from, float fromY, Vector2 to, float toY, float wide)
+    {
+        var a = new Vector3(from.x, fromY - RampThick * 0.5f, from.y);
+        var b = new Vector3(to.x, toY - RampThick * 0.5f, to.y);
+        var ramp = new GameObject(name).transform;
+        ramp.SetParent(homes, false);
+        ramp.SetPositionAndRotation((a + b) * 0.5f, Quaternion.LookRotation(b - a, Vector3.up));
+        ramp.gameObject.AddComponent<BoxCollider>().size = new Vector3(wide, RampThick, (b - a).magnitude);
+    }
+
+    static void Threshold(Transform homes, HomeVillagePlan plan, HomeHut h)
+    {
+        if (h.kept || h.form == HomeForm.Shed || h.raise == HomeRaise.Stilts) return;
+        float floor = h.Round ? h.floor - HutPlan.FloorUp : h.floor;
+        float inAt = h.Round ? 0.6f : 0f;
+        var start = h.Door + h.Front * inAt;
+        float ground = plan.Ground(h.Door + h.Front * (inAt + 0.4f));
+        float rise = floor - ground;
+        if (rise < RampFrom) return;
+        float run = Mathf.Max(RampLeast, rise / RampSlope);
+        var foot = start + h.Front * run;
+        Ramp(homes, "Doorstep, walked", start - h.Front * 0.05f, floor, foot, plan.Ground(foot), h.Round ? 1.2f : DoorWide + 0.2f);
     }
 
     static string WeatheredStone(int n, int course)

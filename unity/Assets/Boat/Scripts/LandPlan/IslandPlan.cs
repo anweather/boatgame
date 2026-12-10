@@ -62,6 +62,7 @@ public sealed class IslandPlan
     /// <summary>The dock's head, where a boat comes alongside (as Land/Village builds it).</summary>
     public Vector2 DockHead => dockFrom + villageWay * (dockLength + 1.3f);
     public HillPath path;
+    public bool finished;
     public TallLand tall;
     public GrownHome Grown { get; private set; }
     public float GridStep { get; private set; }
@@ -85,8 +86,10 @@ public sealed class IslandPlan
             {
                 if (!villageGroundAsked)
                 {
+                    var g = VillageGroundOf(this);
+                    if (g == null && !finished) return null;
                     villageGroundAsked = true;
-                    villageGround = VillageGroundOf(this);
+                    villageGround = g;
                 }
                 return villageGround;
             }
@@ -176,6 +179,7 @@ public sealed class IslandPlan
             p.Finish();
             p.Settle();
             p.path = HillPath.Find(p);
+            p.finished = true;
             return p;
         }
     }
@@ -183,11 +187,13 @@ public sealed class IslandPlan
     public static IslandPlan MakeGrownHome(int worldSeed)
     {
         var p = MakeHome(worldSeed);
+        p.finished = false;
         var g = new GrownHome((IslandPlan)p.MemberwiseClone());
         p.Grown = g;
         p.centre = g.centre;
         p.half = g.half;
         p.GridStep = GrownHome.Step;
+        p.finished = true;
         return p;
     }
 

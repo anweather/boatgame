@@ -662,6 +662,20 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
   the homes are laid. `Village.HomeFires` lights a hearth in every round hut and each long house's hearth or lamp after
   dark (`Village.HomeHearths`), seen through the doorways; `Village.Indoors` counts the rooms. Seen (PC Editor,
   2026-12-10, `resting.mjs --only places`): 21 beds, the long houses' 6 lain on with the eyes 0.42 to 0.43 m up.
+- **Walked into by their doors (C149, the review of 2026-12-10):** the long houses', the stilt houses' and the canoe
+  shed's frames, rails, rafters, posts and thatch are drawn, not solid (`HomeVillageDrawn`'s "Homes"); what is stood on
+  or stopped by is: each long house's floor a box to its door (`FloorUnder` under it), its walls' boxes (no lintel box
+  over the doorway), the round huts' footings and the old folk's retaining wall ("Footings and walls"), a doorstep ramp
+  where a floor stands over the ground before its door (`Threshold`, `RampFrom` 2 cm, at most `RampSlope`; the feet climb
+  slopes, never a ledge over about 8 cm), the stilt houses' notched logs' ramps, the pad's own floor (`PadFloor`, drawn
+  in beaten earth `PadFloorOver` over the pad and solid, so the island's 3 m ground grid no longer pokes up through
+  where one walks), and a flight of stone steps up the retaining wall wherever a way crosses it (`Flights`, the test
+  grounds' `WorkedGround.FlightStones`, a ramp under them), the wall's stones left out there. The bottom rail stops at
+  the doorway. The plan is laid only once the home island's plan is finished (`IslandPlan.finished`, after its hill path
+  is found; `HomeVillageLaid`, plain, `core/Tests.Integration.Islands/HomeVillageLaidTests`: seed 2 was laid against a
+  path still being tried). `node tools/measure/land/home-doors.mjs` stands the player by the fire and walks it along the
+  plan's ways into every home and out again: before, the long houses, the stilt houses and the shed stopped at their
+  doors and the old folk's hut at its wall; after, all nine in and out.
 - **Meeting one** (`Meets`): the free spot within `Reach` (2 m, the hand's) nearest the look within 35 degrees;
   a spot within 0.45 m of another player is taken (`Taken`, `FreeSpot`). In play (`Sailor.TakesRestingPlace`,
   `../Play/CLAUDE.md`): an empty hand closing on a spot puts the body there in the place's pose, facing its way; moving
