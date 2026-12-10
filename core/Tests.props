@@ -321,6 +321,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/MastLightningTests.cs" Project="boats" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/BoatFireTests.cs" Project="boats" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Player/KnockedDownTests.cs" Project="player" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Player/HelpUpTests.cs" Project="player" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Player/PassingTimeTests.cs" Project="player" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Player/RestingPlacesTests.cs" Project="player" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/ShipFireTests.cs" Project="boats" Why="it uses BoatFireTests" />
