@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The valley's poor fishing quarter (C145, the user 2026-12-08: "river, road, homes", in a plain look; the brief, village-brief.md): on the strip between the river's north bank and the hill. A road follows the river's curve a few metres above the water's dry edge, levelled across on its own pads. Cramped plots face it in a row, and two more rows climb the hill behind on earthwork terraces, each house's pad cut and filled to its floor; a lane every few plots runs up between them. Fences front the road and part the front gardens. Between road and water: boats drawn up on the bank, some turned over, net racks hung with nets, a landing stage. A small green for children by the road, open grass with a swing and benches. Every choice is a fixed hash of its number, never a seed.
+// The valley's poor fishing quarter (C145, the user 2026-12-08: "river, road, homes", in a plain look; the brief, village-brief.md): on the strip between the river's north bank and the hill. A road follows the river's curve a few metres above the water's dry edge, levelled across on its own pads. Cramped plots face it in a row, and two more rows climb the hill behind on earthwork terraces, each house's pad cut and filled to its floor; a lane every few plots runs up between them. Fences front the road and part the front gardens. Between road and water: boats drawn up on the bank, some turned over, net racks hung with nets, a landing stage. A small green for children by the road, open grass with a swing and benches. Every choice is a fixed hash of its number, never a seed; its road and lanes climb the pads' retaining walls by flights of steps (Climbs, C149).
 public enum QuarterThing { Woodpile, Barrel, Crate, Basket, Table, Bench, Pot, Coil, Oars }
 
 public readonly struct QuarterHouse
@@ -54,7 +54,13 @@ public static class FishingQuarter
     public static WorkedGround Make()
     {
         var ground = new RiverValleyGround();
-        return new(Key, ground, g => Plan(g).pads, Worn, (g, h) => QuarterPieces.Built(Plan(g), h), g => QuarterPieces.Trees(Plan(g), g.Height), g => Footings(Plan(g)), h => Plinths(Plan(ground), h), g => Floors(Plan(g)), () => VillageGround.Ways(Key));
+        return new(Key, ground, g => Plan(g).pads, Worn, (g, h) => QuarterPieces.Built(Plan(g), h), g => QuarterPieces.Trees(Plan(g), g.Height), g => Footings(Plan(g)), h => Plinths(Plan(ground), h), g => Floors(Plan(g)), () => VillageGround.Ways(Key), () => Climbs(Plan(ground)));
+    }
+
+    public static IEnumerable<(Vector2[] line, float half)> Climbs(QuarterPlan plan)
+    {
+        yield return (plan.road.ToArray(), RoadWide * 0.5f);
+        foreach (var lane in plan.lanes) yield return (lane, LaneWide * 0.5f);
     }
 
     static TestGroundScatter Plinths(QuarterPlan plan, System.Func<float, float, float> height)
