@@ -73,6 +73,8 @@
     <Compile Include="$(Game)Look/PlantRecipe.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/PlantKit.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/FloraZones.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Look/GardenShapes.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Look/GardenFlora.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/FloraSection.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/FallenPalms.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/SwayPlan.cs" Link="Game/%(Filename)%(Extension)" />

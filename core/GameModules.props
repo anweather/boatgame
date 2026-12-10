@@ -390,10 +390,13 @@
     <GameModuleFile Include="$(Game)Look/BirdKind.cs"                                    Module="look" />
     <GameModuleFile Include="$(Game)Look/FallenPalms.cs"                                 Module="look" />
     <GameModuleFile Include="$(Game)Look/FishKind.cs"                                    Module="look" />
+    <GameModuleFile Include="$(Game)Look/FloraPiece.cs"                                  Module="look" />
     <GameModuleFile Include="$(Game)Look/FloraSection.cs"                                Module="look" />
     <GameModuleFile Include="$(Game)Look/FloraZones.cs"                                  Module="look" />
     <GameModuleFile Include="$(Game)Look/ForestShapes.cs"                                Module="look" />
     <GameModuleFile Include="$(Game)Look/FrondPlan.cs"                                   Module="look" />
+    <GameModuleFile Include="$(Game)Look/GardenFlora.cs"                                 Module="look" />
+    <GameModuleFile Include="$(Game)Look/GardenShapes.cs"                                Module="look" />
     <GameModuleFile Include="$(Game)Look/GrassPlan.cs"                                   Module="look" />
     <GameModuleFile Include="$(Game)Look/GroundPalette.cs"                               Module="look" />
     <GameModuleFile Include="$(Game)Look/PlantKit.cs"                                    Module="look" />
