@@ -29,7 +29,7 @@ public sealed class ChartSpan
         {
             joined = true;
             step = 0;
-            centreX = IslandPlan.Home(chart.worldSeed).centre.x;
+            centreX = World.HomeCentre.x;
             centreY = Snap(box.CentreY, Width(s) * s.centreSnap);
             daySail = chart.DaySail;
             return;
@@ -45,7 +45,7 @@ public sealed class ChartSpan
         {
             float was = Width(s);
             joined = true;
-            centreX = IslandPlan.Home(chart.worldSeed).centre.x;
+            centreX = World.HomeCentre.x;
             centreY = Snap(box.CentreY, Width(s) * s.centreSnap);
             Redrawn(chart, was);
         }

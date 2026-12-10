@@ -87,7 +87,7 @@ public class StormPassTests
     {
         foreach (int seed in Seeds)
         {
-            var home = IslandPlan.Home(seed).centre;
+            var home = World.HomeCentre;
             var places = StormPasses.Places(seed, PaceSettings.Default);
             Assert.AreEqual("village", places[0].name);
             for (int k = 1; k < places.Count; k++)

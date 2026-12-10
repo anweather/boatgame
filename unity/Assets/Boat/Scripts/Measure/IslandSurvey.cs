@@ -36,15 +36,15 @@ public static class IslandSurvey
         var stops = new List<SurveyStop>
         {
             new SurveyStop { name = "home", centre = home.centre, from = home.centre + home.villageWay.normalized * 1000f, reach = ReachOf(home) },
-            new SurveyStop { name = "forest", centre = forest.centre, from = home.centre, reach = ReachOf(forest) },
+            new SurveyStop { name = "forest", centre = forest.centre, from = World.HomeCentre, reach = ReachOf(forest) },
         };
         SurveyStop city = null;
         foreach (var s in all)
-            if (sites.cityKeys.Contains(s.key) && (city == null || World.Distance(s.centre, home.centre) < World.Distance(city.centre, home.centre))) city = s;
-        if (city != null) stops.Add(new SurveyStop { name = "city-" + city.name, centre = city.centre, from = home.centre, reach = city.reach, key = city.key, recipe = city.recipe });
+            if (sites.cityKeys.Contains(s.key) && (city == null || World.Distance(s.centre, World.HomeCentre) < World.Distance(city.centre, World.HomeCentre))) city = s;
+        if (city != null) stops.Add(new SurveyStop { name = "city-" + city.name, centre = city.centre, from = World.HomeCentre, reach = city.reach, key = city.key, recipe = city.recipe });
         var reached = new HashSet<SurveyStop>();
         if (city != null) reached.Add(city);
-        var at = home.centre;
+        var at = World.HomeCentre;
         for (int n = 0; n < crossings; n++)
         {
             SurveyStop next = null;

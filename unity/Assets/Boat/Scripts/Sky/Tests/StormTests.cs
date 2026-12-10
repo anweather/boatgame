@@ -447,7 +447,7 @@ public class StormTests
     public void AStormTurnsOrDiesBeforeTheHomeWaters()
     {
         var pace = PaceSettings.Default;
-        var home = IslandPlan.Home(Seed).centre;
+        var home = World.HomeCentre;
         float homeKm = pace[Storms.HomeKm] * 1000f;
         var s = new WeatherCells.Systems();
         double from = Storms.QuietSeconds(pace), span = 60 * pace.DaySeconds;
@@ -496,7 +496,7 @@ public class StormTests
     public void EveryStormHasItsOwnId()
     {
         var pace = PaceSettings.Default;
-        var home = IslandPlan.Home(Seed).centre;
+        var home = World.HomeCentre;
         float sq = IslandPlan.Square;
         var middle = new Vector2(Mathf.Round(home.x / sq) * sq, Mathf.Round(home.y / sq) * sq);
         float half = 2.5f * sq;

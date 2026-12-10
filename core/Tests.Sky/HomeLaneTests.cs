@@ -153,7 +153,7 @@ public class HomeLaneTests
             int seed = (int)CityOnSeedsOneToTwenty[i, 0];
             var ends = HomeLane.Of(seed);
             Assert.IsTrue(ends.any, $"seed {seed} has its lane");
-            Assert.AreEqual(IslandPlan.Home(seed).centre, ends.home, $"seed {seed}'s lane begins at home");
+            Assert.AreEqual(World.HomeCentre, ends.home, $"seed {seed}'s lane begins at home");
             Assert.AreEqual(new Vector2(CityOnSeedsOneToTwenty[i, 1], CityOnSeedsOneToTwenty[i, 2]), ends.city, $"seed {seed}'s city");
         }
     }

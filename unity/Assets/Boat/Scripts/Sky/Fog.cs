@@ -80,7 +80,7 @@ public static class Fog
     }
 
     public static bool RestsNearHome(int seed, Vector2 site, long g, PaceSettings pace) =>
-        (g & 1L) != 0L && World.Distance(site, IslandPlan.Home(seed).centre) < (pace[Storms.HomeKm] + 0.5f * pace[Storms.HomeFadeKm]) * 1000f;
+        (g & 1L) != 0L && World.Distance(site, World.HomeCentre) < (pace[Storms.HomeKm] + 0.5f * pace[Storms.HomeFadeKm]) * 1000f;
 
     public static float Eased(int seed, Vector2 xz, double weather, PaceSettings pace)
     {

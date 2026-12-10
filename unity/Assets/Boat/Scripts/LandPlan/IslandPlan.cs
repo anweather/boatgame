@@ -253,7 +253,7 @@ public sealed class IslandPlan
             p.Finish();
             p.half = ForestHalf;
             p.tall = new TallLand(p, weather);
-            p.tall.shrineOutward = OldShrine.OutwardFrom(p, home.centre);
+            p.tall.shrineOutward = OldShrine.OutwardFrom(p, World.HomeCentre);
             return p;
         }
     }

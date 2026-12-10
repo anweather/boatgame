@@ -130,8 +130,8 @@ public static class ChartTool
         v.chart.Visited(v.places[0]);
         Stroll(v, home, home.DockHead, home.village);
         var found = new List<IslandPlan>();
-        IslandPlan.Near(v.seed, home.centre, FarthestHop, found);
-        foreach (var p in found.Where(p => Chart.KeyOf(p.centre) != Chart.KeyOf(home.centre) && p.radius > 0f).OrderBy(p => World.Distance(p.centre, home.centre)).Take(NamedAtTheVillage))
+        IslandPlan.Near(v.seed, World.HomeCentre, FarthestHop, found);
+        foreach (var p in found.Where(p => Chart.KeyOf(p.centre) != Chart.KeyOf(home.centre) && p.radius > 0f).OrderBy(p => World.Distance(p.centre, World.HomeCentre)).Take(NamedAtTheVillage))
             v.chart.NameLearned(p.centre, ChartNames.Of(v.seed, Chart.KeyOf(p.centre)));
         v.landed.Add(Chart.KeyOf(home.centre));
         v.landed.Add(Chart.KeyOf(IslandPlan.Wreck(v.seed).centre));

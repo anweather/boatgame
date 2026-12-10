@@ -147,7 +147,7 @@ public static class Storms
             "the home waters {0:0.#} km fading over {1:0.#} km, {2:0.##} as stormy, the storms within {3:0.#} km together", p[HomeKm], p[HomeFadeKm], p[HomeShare], p[HomeSightKm]);
 
         public override float Here(int seed, Vector2 place, double world, PaceSettings pace, float hourShift, WeatherCells.Systems s) =>
-            Home(place, IslandPlan.Home(seed).centre, pace) * (1f - pace[HomeShare]);
+            Home(place, World.HomeCentre, pace) * (1f - pace[HomeShare]);
     }
 
     public sealed class HomeLaneWaters : WeatherKind
@@ -259,7 +259,7 @@ public static class Storms
     public static Vector2 SeasMiddle(int seed, PaceSettings pace)
     {
         float a = Seeded.Storm(seed, 0, 0, 0, 77) * Mathf.PI * 2f;
-        return IslandPlan.Home(seed).centre + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (pace[SeasKm] * 1000f);
+        return World.HomeCentre + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (pace[SeasKm] * 1000f);
     }
 
     public static float SeasRadius(PaceSettings pace) => pace[SeasWideKm] * 500f;
@@ -410,7 +410,7 @@ public static class Storms
         var n = new Numbers(pace);
         float earliest = Lead(1f, n);
         var seasAt = SeasMiddle(seed, pace);
-        var homeAt = IslandPlan.Home(seed).centre;
+        var homeAt = World.HomeCentre;
         var lane = LaneOf(seed, n);
         into.pace = pace;
         into.homeAt = homeAt;
@@ -558,7 +558,7 @@ public static class Storms
         double clock = Clock(weather, pace), quiet = QuietSeconds(pace);
         var n = new Numbers(pace);
         var seasAt = SeasMiddle(seed, pace);
-        var homeAt = IslandPlan.Home(seed).centre;
+        var homeAt = World.HomeCentre;
         var lane = LaneOf(seed, n);
         var steering = WeatherCells.Steering(seed);
         float guard = Guard(n);
