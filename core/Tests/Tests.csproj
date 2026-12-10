@@ -55,6 +55,7 @@
     <Compile Include="$(Game)LandPlan/Tests/StrewnTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Tests/ForestIslandTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Tests/ForestTreeTests.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/Tests/FallsShapeTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)IslandMaker/Tests/IslandGrowthTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Tests/MadeIslandsBackgroundTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)IslandMaker/Tests/MadeIslandStepsCostTests.cs" Link="Game/%(Filename)%(Extension)" />

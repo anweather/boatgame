@@ -484,6 +484,36 @@ public class ViewTaker : MonoBehaviour
                     w.island = new Vector3(c2.x, 0f, c2.y);
                     break;
                 }
+            case "falls":
+                {
+                    var plan = IslandPlan.Forest(seed);
+                    var t = plan.tall;
+                    var down = -t.FallsWay;
+                    var at = t.Pool + down * N(n, 0) + new Vector2(-down.y, down.x) * (n.Length > 2 ? N(n, 2) : 0f);
+                    w.eye = new Vector3(at.x, 0f, at.y);
+                    w.eye.y = Ground(plan, w.eye, sea) + N(n, 1);
+                    var lip = t.Pool - down * (TallLand.PoolBack + 1f);
+                    w.island = new Vector3(lip.x, t.fallsHigh, lip.y);
+                    break;
+                }
+            case "fallsbow":
+                {
+                    var plan = IslandPlan.Forest(seed);
+                    var t = plan.tall;
+                    var toSun = -RenderSettings.sun.transform.forward;
+                    var flat = new Vector2(toSun.x, toSun.z);
+                    float up = Mathf.Asin(Mathf.Clamp(toSun.y, -1f, 1f));
+                    float turn = Mathf.Acos(Mathf.Clamp(Mathf.Cos(41.2f * Mathf.Deg2Rad) / Mathf.Max(Mathf.Cos(up), 0.05f), -1f, 1f)) * (n.Length > 2 && N(n, 2) < 0f ? -1f : 1f);
+                    var bowWay = flat.sqrMagnitude > 1e-6f ? flat.normalized : Vector2.up;
+                    float c = Mathf.Cos(turn), sn = Mathf.Sin(turn);
+                    bowWay = new Vector2(bowWay.x * c - bowWay.y * sn, bowWay.x * sn + bowWay.y * c);
+                    var mist = t.Pool - t.FallsWay * 3f;
+                    var at = mist + bowWay * N(n, 0);
+                    w.eye = new Vector3(at.x, 0f, at.y);
+                    w.eye.y = Ground(plan, w.eye, sea) + N(n, 1);
+                    w.island = new Vector3(mist.x, t.poolLevel + 4f, mist.y);
+                    break;
+                }
             case "valley":
                 {
                     var isle = IslandPlan.Valley(seed);

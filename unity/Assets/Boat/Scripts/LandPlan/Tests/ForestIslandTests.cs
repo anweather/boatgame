@@ -253,6 +253,42 @@ public class ForestIslandTests
     }
 
     [Test]
+    public void TheWaterfallFallsIntoAPoolThatHoldsItsWaterAndTheStreamRunsInItsBed()
+    {
+        TestContext.Out?.WriteLine("seed | the drop from the lip to the pool m | the pool's level m, its deepest m, its rim's lowest over its level m | the stream's water over its bed, least and most m | its banks over its water 4 m aside, least m");
+        foreach (int seed in Seeds)
+        {
+            var f = IslandPlan.Forest(seed);
+            var t = f.tall;
+            float deepest = t.poolLevel - f.Height(t.Pool);
+            float rim = float.MaxValue;
+            for (int a = 0; a < 36; a++)
+            {
+                float r = a * 10f * Mathf.Deg2Rad;
+                rim = Mathf.Min(rim, f.Height(t.Pool + new Vector2(Mathf.Cos(r), Mathf.Sin(r)) * (TallLand.PoolRound + 1f)) - t.poolLevel);
+            }
+            float least = float.MaxValue, most = float.MinValue, banks = float.MaxValue;
+            for (int k = 0; k < t.stream.Count - 1; k++)
+            {
+                if (t.InPool(t.stream[k]) || k < 2 || Mathf.Abs(t.streamLevel[k] - t.streamLevel[k + 1]) > 1.5f || k > 0 && Mathf.Abs(t.streamLevel[k] - t.streamLevel[k - 1]) > 1.5f) continue;
+                var down = (t.stream[k + 1] - t.stream[k]).normalized;
+                if ((t.stream[k] - t.Pool).magnitude < TallLand.PoolRound + 6f || (t.stream[k] - t.streamMouth).magnitude < TallLand.StreamFrom + TallLand.StreamIn || f.Height(t.stream[k]) > t.fallsHigh - 2f && f.Height(t.stream[k + 1]) < t.fallsLow + 2f) continue;
+                float over = t.streamLevel[k] - f.Height(t.stream[k]);
+                least = Mathf.Min(least, over);
+                most = Mathf.Max(most, over);
+                var aside = new Vector2(-down.y, down.x) * 4f;
+                banks = Mathf.Min(banks, Mathf.Min(f.Height(t.stream[k] + aside), f.Height(t.stream[k] - aside)) - t.streamLevel[k]);
+            }
+            TestContext.Out?.WriteLine($"{seed,4} | {t.FallsDrop,5:0.0} | {t.poolLevel,5:0.0} {deepest,4:0.0} {rim,5:0.00} | {least,4:0.00} {most,4:0.00} | {banks,5:0.00}");
+            Assert.Greater(t.FallsDrop, TallLand.StepHigh, "the water falls the step's height and more into the pool");
+            Assert.That(deepest, Is.InRange(1.5f, 3f), "a pool to wade and swim in");
+            Assert.That(rim, Is.GreaterThan(-0.6f), "its rim holds its water but for the stream's way out");
+            Assert.That(least, Is.InRange(0.1f, 0.5f), "the stream's water stands in its bed");
+            Assert.Greater(banks, 0f, "its banks stand over its water");
+        }
+    }
+
+    [Test]
     public void TheStreamRunsDownTheValleyOverTheWaterfallsStepToTheCove()
     {
         TestContext.Out?.WriteLine("seed | the spring m | the falls' top and foot m | the mouth m | rises on the way down, most m | the valley's depth below its sides 40 m off, at the falls' foot m | the slope from the logs' top to their foot");
@@ -261,13 +297,13 @@ public class ForestIslandTests
             var f = IslandPlan.Forest(seed);
             var t = f.tall;
             float most = 0f;
-            for (int k = 1; k < t.stream.Count; k++) most = Mathf.Max(most, f.Height(t.stream[k]) - f.Height(t.stream[k - 1]));
+            for (int k = 1; k < t.stream.Count; k++) most = Mathf.Max(most, t.streamLevel[k] - t.streamLevel[k - 1]);
             var way = (t.waterfallTop - t.waterfallFoot).normalized;
             var aside = new Vector2(-way.y, way.x) * 40f;
             float depth = Mathf.Min(f.Height(t.waterfallFoot + aside), f.Height(t.waterfallFoot - aside)) - f.Height(t.waterfallFoot);
             float logSlope = (f.Height(t.logTop) - f.Height(t.logFoot)) / (t.logTop - t.logFoot).magnitude;
             TestContext.Out?.WriteLine($"{seed,4} | {f.Height(t.spring),5:0.0} | {f.Height(t.waterfallTop),5:0.0} {f.Height(t.waterfallFoot),5:0.0} | {f.Height(t.streamMouth),4:0.0} | {most,4:0.00} | {depth,5:0.0} | {logSlope,4:0.00}");
-            Assert.Less(most, 0.3f, "the stream runs down all the way");
+            Assert.Less(most, 0.3f, "the stream's water runs down all the way");
             Assert.Greater(f.Height(t.spring), 80f, "it rises high under the peak");
             Assert.Greater(f.Height(t.waterfallTop) - f.Height(t.waterfallFoot), TallLand.StepHigh * 0.9f, "a step in the valley for the waterfall");
             Assert.Greater(depth, 8f, "in a valley");

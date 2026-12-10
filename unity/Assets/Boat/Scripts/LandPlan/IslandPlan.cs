@@ -693,14 +693,17 @@ public sealed class TallLand
     public const float ValleyRise = 0.16f, ValleySides = 0.012f, SpringShare = 0.78f, SpringBelow = 12f, SpringCurve = 1.8f;
     public const float StepHigh = 18f, FallsWide = 12f, FallsRamp = 2.5f, FallsShare = 0.42f;
     public const float LedgeAside = 30f, LedgeShare = 0.45f, LedgeFlat = 6f, LedgeEased = 16f;
+    public const float PoolBack = 7f, PoolRound = 6.5f, PoolDeep = 2.2f, StreamHalf = 2.5f, StreamCut = 0.6f, StreamDeep = 0.3f, StreamFrom = 22f, StreamIn = 15f;
     public const float LogShortest = 60f, LogLongest = 200f, LogRise = 30f, LogHalf = 5f, LogEased = 12f, LandingAngle = 28f;
 
     public static readonly float[] LogAngles = { 25f, 40f, 55f };
 
     public Vector2 centre, along, weather;
     public Vector2 top, cove, landing, landingWater, streamMouth, spring, waterfallFoot, waterfallTop, shrineLedge, logFoot, logTop;
-    public float highest, fallsLow, fallsHigh, shrineLevel;
+    public float highest, fallsLow, fallsHigh, shrineLevel, poolLevel;
     public List<Vector2> stream = new();
+    public List<float> streamLevel = new();
+    public Vector2 FallsWay => valleyWay.x * along + valleyWay.y * weather;
 
     float east, peakU, peakV, valleyLength, fallsAt, springHigh, logLow, logHigh, logRun;
     int side;
@@ -741,6 +744,7 @@ public sealed class TallLand
         fallsHigh = fallsLow + StepHigh;
         ledgeAt = mouth + valleyWay * (fallsAt - 3f) + valleyAcross * (side * LedgeAside);
         shrineLevel = fallsLow + StepHigh * LedgeShare;
+        poolLevel = Lower(fallsAt - PoolBack - PoolRound) - StreamCut * 0.5f;
         logRun = float.MaxValue;
         foreach (float angle in LogAngles)
         {
@@ -766,6 +770,11 @@ public sealed class TallLand
         logTop = World(logFrom + logWay * logRun);
         for (float x = valleyLength; x > 8f; x -= 4f) stream.Add(World(mouth + valleyWay * x));
         stream.Add(streamMouth);
+        foreach (var at in stream)
+        {
+            float ground = Shaped(at, out _, out _, out _, out float cut);
+            streamLevel.Add(InPool(at) ? poolLevel : ground + StreamDeep * cut / StreamCut);
+        }
 
         highest = float.MinValue;
         for (int j = -12; j <= 12; j++)
@@ -806,6 +815,7 @@ public sealed class TallLand
         p.shrineLedge += x;
         p.logFoot += x;
         p.logTop += x;
+        p.streamLevel = new List<float>(streamLevel);
         p.stream = new List<Vector2>(stream.Count);
         foreach (var at in stream) p.stream.Add(at + x);
         return p;
@@ -866,6 +876,12 @@ public sealed class TallLand
 
     public bool OnTheWeatherSide(Vector2 xz) => Local(xz).y > 0f;
 
+    public bool InPool(Vector2 xz) => (xz - World(mouth + valleyWay * (fallsAt - PoolBack))).magnitude < PoolRound;
+
+    public Vector2 Pool => World(mouth + valleyWay * (fallsAt - PoolBack));
+
+    public float FallsDrop => fallsHigh - poolLevel;
+
     float Lower(float x) => x < BeachRun ? Mathf.Max(x, 0f) * BeachRise : BeachRun * BeachRise + (x - BeachRun) * ValleyRise;
 
     float Floor(float x, float q)
@@ -915,8 +931,11 @@ public sealed class TallLand
         return Mathf.Lerp(rockSea, coveSea, inCove);
     }
 
-    public float Shape(Vector2 xz, out float coral, out float rock, out float ashore)
+    public float Shape(Vector2 xz, out float coral, out float rock, out float ashore) => Shaped(xz, out coral, out rock, out ashore, out _);
+
+    float Shaped(Vector2 xz, out float coral, out float rock, out float ashore, out float cut)
     {
+        cut = 0f;
         float h = Base(xz, out float inside, out float inCove, out float weatherSide);
         coral = 0f;
         ashore = inside;
@@ -932,6 +951,21 @@ public sealed class TallLand
             {
                 h = valley;
                 if (Mathf.Abs(x - fallsAt) < 4f && Mathf.Abs(q) < FallsWide + 4f) rock = 1f;
+            }
+            if (Mathf.Abs(x - fallsAt) > 1.5f && x < valleyLength)
+            {
+                cut = StreamCut * Smooth01((x - StreamFrom) / StreamIn) * (1f - Smooth01((Mathf.Abs(q) - StreamHalf * 0.4f) / StreamHalf));
+                h -= cut;
+            }
+            float toPool = new Vector2(x - (fallsAt - PoolBack), q).magnitude;
+            if (toPool < PoolRound + 3f && x < fallsAt - 1f)
+            {
+                float bed = toPool < PoolRound ? poolLevel - PoolDeep * (1f - Sq(toPool / PoolRound)) : poolLevel + (toPool - PoolRound) * 0.5f;
+                if (bed < h)
+                {
+                    h = bed;
+                    rock = Mathf.Max(rock, 0.6f);
+                }
             }
         }
         float toLedge = (local - ledgeAt).magnitude;

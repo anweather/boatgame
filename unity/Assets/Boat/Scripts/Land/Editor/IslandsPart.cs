@@ -13,6 +13,8 @@ public class IslandsPart : ScenePart
         bed.material.SetColor("_Lush", new Color(0.09f, 0.22f, 0.07f));
         bed.material.SetColor("_Dry", new Color(0.52f, 0.5f, 0.27f));
         bed.material.SetColor("_Earth", new Color(0.43f, 0.34f, 0.23f));
+        bed.fallsWater = Mat("Falls water", Shader.Find("Boat/Falls Water"), Color.white);
+        bed.fallsMist = Mat("Falls mist", Shader.Find("Boat/Falls Mist"), Color.white);
         bed.grass = Mat("Grass", Shader.Find("Boat/Grass"), Color.white);
         bed.grass.SetColor("_Lush", new Color(0.09f, 0.22f, 0.07f));
         bed.grass.SetColor("_Dry", new Color(0.52f, 0.5f, 0.27f));
