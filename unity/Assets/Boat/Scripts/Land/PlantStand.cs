@@ -38,7 +38,7 @@ public sealed class PlantStand
 
     public static FloraKind? Flora(Kind k) => k switch
     {
-        Kind.Vine => FloraKind.BeachVine,
+        Kind.Vine => FloraKind.MorningGlory,
         Kind.SeaGrass => FloraKind.SeaGrassTuft,
         Kind.Bush => FloraKind.Bush,
         Kind.FloweringBush => FloraKind.FloweringBush,
@@ -103,7 +103,7 @@ public sealed class PlantStand
         {
             shapes ??= new[]
             {
-                PlantShapes.Vine(), PlantShapes.SeaGrass(), PlantShapes.Driftwood(), PlantShapes.Weed(), PlantShapes.Shells(),
+                ShoreShapes.Make(FloraKind.MorningGlory, 0, true), PlantShapes.SeaGrass(), PlantShapes.Driftwood(), PlantShapes.Weed(), PlantShapes.Shells(),
                 PlantShapes.Bush(false), PlantShapes.Bush(true), PlantShapes.Screwpine(), PlantShapes.Fern(), PlantShapes.Thicket(),
                 PlantShapes.FallenPalm(false), PlantShapes.FallenPalm(true),
             };

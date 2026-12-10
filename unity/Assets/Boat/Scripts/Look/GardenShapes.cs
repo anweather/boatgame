@@ -229,7 +229,7 @@ public static class GardenShapes
             tips.Add(to);
         }
         int leaves = s.verts.Count;
-        const int Clusters = 30, OnACluster = 7;
+        const int Clusters = 46, OnACluster = 5;
         for (int c = 0; c < Clusters; c++)
         {
             float a = c * 2.39996f, up = Mathf.Lerp(-0.35f, 0.95f, (c + 0.5f) / Clusters);

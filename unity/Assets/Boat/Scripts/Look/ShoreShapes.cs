@@ -138,12 +138,21 @@ public static class ShoreShapes
             Tube(s, foot, foot * 2.5f + Vector3.up * 0.55f * flat, 0.025f, 0.012f, 3, bark);
         }
         int leaves = s.verts.Count;
-        const int Rosettes = 30;
+        var c = p.Colours;
+        for (int i = 0; i < 5; i++)
+        {
+            float a = i * 1.2566f + shape * 0.4f;
+            var at = new Vector3(Mathf.Cos(a) * 0.22f, 0.3f * flat, Mathf.Sin(a) * 0.22f);
+            Lump(s, at, new Vector3(0.26f, 0.28f * flat, 0.26f), c.Leaf(0.35f), c.Leaf(0.1f));
+        }
+        Lump(s, new Vector3(0f, 0.5f * flat, 0f), new Vector3(0.3f, 0.36f * flat, 0.3f), c.Leaf(0.45f), c.Leaf(0.15f));
+        int rosettesFrom = s.verts.Count;
+        const int Rosettes = 48;
         for (int i = 0; i < Rosettes; i++)
         {
             var d = OnDome(i, Rosettes, flat);
-            float outer = i < Rosettes - 5 ? 0.9f : 0.3f;
-            float reach = outer > 0.5f ? 0.4f : 0.22f;
+            float outer = i < Rosettes - 6 ? 0.9f : 0.3f;
+            float reach = outer > 0.5f ? 0.46f : 0.24f;
             var at = new Vector3(d.x * reach, 0.42f * flat + d.y * 0.5f * flat, d.z * reach);
             at.y = Mathf.Clamp(at.y, 0.08f, 0.9f);
             float light = Mathf.Clamp01(0.35f + 0.45f * d.y + (outer - 0.5f) * 0.4f);
@@ -155,7 +164,7 @@ public static class ShoreShapes
             }
         }
         Fit(s);
-        s.UnderFrom(leaves, p.Colours.underside);
+        s.UnderFrom(rosettesFrom, p.Colours.underside);
         Sway(s, leaves, 0.3f);
         return s;
     }

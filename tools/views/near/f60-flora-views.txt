@@ -9,3 +9,14 @@ shore-noon       12    sea:60,1.7       in+35      4    60  -  -  -
 village-edge     10    hill:40          village    -4   60  -  -  -
 village-low      10    hill:70          village    -2   60  -  -  -
 village-evening  17.5  hill:70          village    -2   60  -  -  -
+naupaka-near     10    flora-naupaka:3,1.7,0         island  -10  60  -  -  -
+glory-near       9     flora-naupaka:2,1.2,180       island  -40  60  -  -  -
+heliotrope-near  10    flora-treeheliotrope:5,1.7    island  10   60  -  -  -
+almond-near      10    flora-tropicalalmond:8,1.7    island  15   60  -  -  -
+mahogany-near    10    flora-beachmahogany:8,1.7     island  10   60  -  -  -
+breadfruit-near  10    flora-breadfruit:8,1.7        island  15   60  -  -  -
+ti-near          10    flora-ti:3,1.7                island  -5   60  -  -  -
+croton-near      10    flora-croton:3,1.7            island  -10  60  -  -  -
+hibiscus-near    10    flora-redhibiscus:3,1.7       island  0    60  -  -  -
+frangipani-near  10    flora-frangipani:5,1.7        island  5    60  -  -  -
+banana-near      10    flora-banana:4,1.7            island  5    60  -  -  -

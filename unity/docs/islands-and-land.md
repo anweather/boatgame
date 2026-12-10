@@ -620,6 +620,22 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   for asking how dense they stand at a place; `InlandPlants.Keep(stand)` and `Drop(plan)` (for `Islands`, when it
   builds and drops an island) make `Footing.Underfoot` slow by it (`Footing.PlantsAt`, if set, still takes its
   place). `InlandPlantTests` (in the core too); `InlandPlantTests.Table(1)` prints the counts by island kind.
+- **The island flora's new kinds (F60, `docs/design/studies/island-flora/`):** `ShoreFlora` (the beach's naupaka
+  hedge along the top of every beach, lower and wider on the weather side; a few tree heliotropes on the beach top and
+  bare points; tropical almonds and beach mahoganies, the mahogany leaning out over the sand) and `GardenFlora` (the
+  village's gardens: breadfruit, ti in rows beside the path, croton hedges, red hibiscus, frangipani, bananas in the
+  lush spots) give `FloraPiece`s (kind, place, size, turn, shape, trunk) from the plan, the ground, its layers and the
+  seed. The gardens stand only in a ring outside the village's own round (from its round plus 1 m to 1.7 times it),
+  so the village can be rebuilt without them in its footprints; the shore's keep 1.6 times the round and the dock's
+  way clear. `ShoreShapes` and `GardenShapes` draw each kind whole (near) and plain (far, under a fifth of the
+  triangles), a unit across and high, coloured from `FloraPalette`; `FloraStand` draws them many at a time (shrubs
+  whole to 40 m and plain to 220 m with no shadow, trees whole to 140 m and plain to 1500 m with shadows), and the
+  trees' trunks are solid (`SolidTrunks`, part 3). The inland plants keep clear of them. The beach vine is drawn as
+  the beach morning glory (`ShoreShapes`, its magenta trumpets always open: no clock yet). Colour (all the home
+  island's plants): each kind a hue range of its own (`FloraPalette.ShaderTint`, `_Tint`), leaf undersides (`uv2`,
+  `_Undersides`) seen from behind or flicked over in a wind of level 3 or more (`_LeafFlash`), new and dead leaves;
+  shrubs cast no shadow. Tests: `PlantColourTests`, `ShoreFloraTests`, `GardenFloraTests`. Views:
+  `tools/views/near/f60-flora-views.txt` (the place `flora-<kind>:<away>,<up>[,<aside>[,<nth>]]`).
 - **The plants drawn (B212):** on every island but the forest island `Islands` places (on the worker thread) the
   groves' floor first (`FallenPalms`: a grown palm now and then has a fallen fellow lying whole beside it, a share of
   them rotting, and `FallenPalms.Ferns`: low ferns under every palm's crown, more under the taller), then

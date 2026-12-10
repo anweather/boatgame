@@ -8,7 +8,9 @@ public sealed class PlantsStep : RaisingStep
         public List<BeachPlants.Piece> beach;
         public List<InlandPlants.Piece> inland;
         public List<FallenPalms.Log> fallen;
+        public List<FloraPiece> flora;
         public PlantStand plants;
+        public FloraStand floraStand;
     }
 
     public override int MakeOrder => 50;
@@ -25,11 +27,16 @@ public sealed class PlantsStep : RaisingStep
         var stems = new List<Vector2>(island.standing);
         foreach (var f in g.fallen) stems.Add(f.Middle);
         g.beach = BeachPlants.Build(plan, island.heights, island.n, island.step, stems);
+        var shade = PalmGroves.Shade(palms);
+        g.flora = ShoreFlora.Build(plan, island.heights, island.n, island.step, island.layers, shade, g.beach, stems);
+        g.flora.AddRange(GardenFlora.Build(plan, island.heights, island.n, island.step, island.layers, shade, stems));
         var rounds = new List<InlandPlants.Round>();
+        foreach (var f in g.flora) rounds.Add(new InlandPlants.Round { at = f.Local, reach = f.Reach * FloraClear });
         foreach (var f in g.fallen)
             for (int k = -2; k <= 2; k++) rounds.Add(new InlandPlants.Round { at = f.Middle + f.Way * (f.length * 0.25f * k), reach = f.length * 0.15f });
-        g.inland = InlandPlants.Build(plan, island.heights, island.n, island.step, island.layers, PalmGroves.Shade(palms), g.beach, rounds);
+        g.inland = InlandPlants.Build(plan, island.heights, island.n, island.step, island.layers, shade, g.beach, rounds);
         PlantStand.Prepare();
+        FloraStand.Prepare();
         g.inland.AddRange(FallenPalms.Ferns(plan, palms, g.fallen, island.heights, island.n, island.step));
     }
 
@@ -39,7 +46,12 @@ public sealed class PlantsStep : RaisingStep
         if (g.beach == null || g.inland == null || g.fallen == null) return;
         var plan = island.plan;
         var material = island.owner.forestTree;
-        if (material != null) g.plants = new PlantStand(plan, g.beach, g.inland, g.fallen, material);
+        if (material != null)
+        {
+            g.plants = new PlantStand(plan, g.beach, g.inland, g.fallen, material);
+            g.floraStand = new FloraStand(plan, g.flora, material);
+        }
+        SolidTrunks.Drop(plan, SolidFloraTrees);
         InlandPlants.Keep(new InlandPlants.Stand(plan, g.inland));
         SolidTrunks.Drop(plan, SolidScrewpines);
         var centre = new Vector3(plan.centre.x, 0f, plan.centre.y);
@@ -49,6 +61,12 @@ public sealed class PlantsStep : RaisingStep
             var turn = Quaternion.Euler(0f, p.turn, 0f);
             var foot = centre + p.at;
             SolidTrunks.Add(plan, SolidScrewpines, foot + Vector3.up * (0.08f * p.size.y), foot + turn * Vector3.Scale(new Vector3(0.03f, 0.5f, 0f), p.size), 0.035f * p.size.x + 0.05f, "Screwpine");
+        }
+        foreach (var f in g.flora)
+        {
+            if (f.trunk <= 0f) continue;
+            var foot = centre + f.at;
+            SolidTrunks.Add(plan, SolidFloraTrees, foot, foot + Vector3.up * Mathf.Min(f.size.y * 0.5f, SolidTrunks.High + 0.5f), f.trunk, f.kind.ToString());
         }
         var logs = new GameObject("Fallen palms") { hideFlags = HideFlags.DontSave | HideFlags.NotEditable };
         logs.transform.SetParent(island.root.transform, false);
@@ -68,16 +86,21 @@ public sealed class PlantsStep : RaisingStep
     {
         if (!island.shown) return;
         island.Of<Made>().plants?.Draw(eye);
+        island.Of<Made>().floraStand?.Draw(eye);
     }
 
-    public const int SolidScrewpines = 2;
+    public const int SolidScrewpines = 2, SolidFloraTrees = 3;
+    public const float FloraClear = 0.8f;
 
     public override void Drop(RaisedIsland island)
     {
         SolidTrunks.Drop(island.plan, SolidScrewpines);
+        SolidTrunks.Drop(island.plan, SolidFloraTrees);
         var g = island.Of<Made>();
         g.plants?.Release();
         g.plants = null;
+        g.floraStand?.Release();
+        g.floraStand = null;
         InlandPlants.Drop(island.plan);
     }
 }

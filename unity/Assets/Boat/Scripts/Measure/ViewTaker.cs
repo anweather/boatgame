@@ -390,6 +390,8 @@ public class ViewTaker : MonoBehaviour
         return Mathf.Max(best, sea);
     }
 
+    public const string FloraPlace = "flora-";
+
     static float[] Numbers(string place)
     {
         int colon = place.IndexOf(':');
@@ -482,6 +484,25 @@ public class ViewTaker : MonoBehaviour
                     var a2 = c2 + away * N(n, 0);
                     w.eye = new Vector3(a2.x, sea + N(n, 1), a2.y);
                     w.island = new Vector3(c2.x, 0f, c2.y);
+                    break;
+                }
+            case var fk when fk.StartsWith(FloraPlace, System.StringComparison.Ordinal):
+                {
+                    var wanted = (FloraKind)System.Enum.Parse(typeof(FloraKind), fk.Substring(FloraPlace.Length), true);
+                    var from = new Vector3(village.DockHead.x, 0f, village.DockHead.z);
+                    var near = new List<(float away, Vector3 at, Vector3 size)>();
+                    foreach (var stand in FloraStand.Standing)
+                        foreach (var p in stand.Placed)
+                            if (p.kind == wanted) near.Add(((p.at - from).magnitude, p.at, p.size));
+                    if (near.Count == 0) { why = "no " + wanted; return false; }
+                    near.Sort((a, b) => a.away.CompareTo(b.away));
+                    var (_, foot, size) = near[Mathf.Clamp(n.Length > 3 ? (int)N(n, 3) : 0, 0, near.Count - 1)];
+                    var toward = from - foot;
+                    toward.y = 0f;
+                    toward = Quaternion.Euler(0f, n.Length > 2 ? N(n, 2) : 0f, 0f) * (toward.sqrMagnitude > 1e-4f ? toward.normalized : Vector3.forward);
+                    w.eye = foot + toward * (N(n, 0) + 0.5f * Mathf.Max(size.x, size.z));
+                    w.eye.y = Ground(home, w.eye, sea) + N(n, 1);
+                    w.island = foot + Vector3.up * size.y * 0.5f;
                     break;
                 }
             case "falls":
