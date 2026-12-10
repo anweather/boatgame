@@ -10,9 +10,10 @@ ones hang on a wall (the shelf) or sit on another thing (crocks, the pot and ket
 - `valley-quarter-stretch.png`: 64 x 40 m round the quarter's middle, every cottage furnished where it stands, with the road
   and lanes.
 - `coastal-village.png` (21), `field-village.png` (17), `fjord-village.png` (18), `forest-village.png` (8),
-  `mountain-village.png` (6).
+  `mountain-village.png` (6), `tundra-village.png` (6: the headman and two reindeer herders as farmers of the herd,
+  three sealers as fishers).
 
-135 cottages in all, nothing a household needs left out.
+141 cottages in all, nothing a household needs left out.
 
 ## Rounds
 

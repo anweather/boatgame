@@ -159,7 +159,6 @@ public static class QuarterPieces
             for (float x = 0f; x <= wide + 0.01f; x += wide / Mathf.Max(1, Mathf.Round(wide / 1.6f)))
                 KitParts.Post(r, CityLooks.Pole, new Vector3(Mathf.Clamp(x, 0.08f, wide - 0.08f), 0f, -0.05f), eaves, 0.14f);
         Seat(r, wide, deep, t, seed);
-        Plinth(r, wide, deep, doorAt, boards ? 0.5f : 0.38f, seed);
         if (roof == CityLooks.Thatch) CottageRoof.Thatched(r, U(seed, 9, 721) < 0.6f ? CityLooks.OldThatch : roof, wall, CityLooks.Lining, wide, deep, eaves, rise, t, seed, open);
         else KitParts.ShingleRoof(r, roof, wall, new Vector3(-0.35f, eaves - 0.05f, -0.35f), wide + 0.7f, deep + 0.7f, rise, false);
         if (chimney)
@@ -180,6 +179,51 @@ public static class QuarterPieces
         mesh.Add(r, new Vector3(corner.x, floor, corner.y), Quaternion.Euler(0f, turn, 0f));
     }
 
+    public const float GableBoard = 0.21f, GableSunk = 0.12f;
+
+    static void AFrame(KitMesh mesh, KitRecipe r, VillageHouse h, string look, List<(int side, KitOpening o)> openings, Func<Vector2, float> below)
+    {
+        float wide = h.wide, deep = h.deep, t = CottageDress.Thick(h.walling), half = wide * 0.5f;
+        r.Begin(KitPart.Wall, look);
+        for (int side = 0; side < 2; side++)
+        {
+            float z0 = side == 0 ? 0f : deep - t, z1 = z0 + t;
+            var holes = openings.FindAll(p => p.side == side).ConvertAll(p => p.o);
+            int k = 0;
+            for (float x = 0f; x < wide - 0.02f; k++)
+            {
+                float x1 = Mathf.Min(wide, x + GableBoard * (0.75f + 0.5f * U(h.seed, side * 97 + k, 771)));
+                if (wide - x1 < 0.08f) x1 = wide;
+                float mid = (x + x1) * 0.5f;
+                float top = h.eaves + (half - Mathf.Abs(mid - half)) * h.rise / half - 0.04f - 0.05f * U(h.seed, side * 97 + k, 773);
+                float y = -GableSunk;
+                foreach (var o in holes)
+                {
+                    if (x1 <= o.at + 0.01f || x >= o.at + o.wide - 0.01f) continue;
+                    if (o.sill > y + 0.05f) r.Box(look, new Vector3(x + 0.005f, y, z0), new Vector3(x1 - 0.005f, o.sill, z1));
+                    y = o.sill + o.high;
+                }
+                if (top > y + 0.05f) r.Box(look, new Vector3(x + 0.005f, y, z0 - 0.01f * U(h.seed, side * 97 + k, 775)), new Vector3(x1 - 0.005f, top, z1));
+                x = x1;
+            }
+            r.Begin(KitPart.Beam, CityLooks.OldLog);
+            foreach (var o in holes)
+            {
+                r.Box(CityLooks.OldLog, new Vector3(o.at - 0.12f, o.sill + o.high, z0 - 0.04f), new Vector3(o.at + o.wide + 0.12f, o.sill + o.high + 0.13f, z1 + 0.02f));
+                r.Box(CityLooks.OldLog, new Vector3(o.at - 0.1f, o.sill - (o.IsDoor ? GableSunk : 0.06f), z0 - 0.03f), new Vector3(o.at, o.sill + o.high, z1 + 0.01f));
+                r.Box(CityLooks.OldLog, new Vector3(o.at + o.wide, o.sill - (o.IsDoor ? GableSunk : 0.06f), z0 - 0.03f), new Vector3(o.at + o.wide + 0.1f, o.sill + o.high, z1 + 0.01f));
+            }
+            r.Begin(KitPart.Wall, look);
+        }
+        Seat(r, wide, deep, t, h.seed, below, -0.03f);
+        var corner = CottageDress.Corner(h);
+        var turn = Quaternion.Euler(0f, h.Turn, 0f);
+        mesh.Add(r, new Vector3(corner.x, h.floor, corner.y), turn);
+        var roof = new KitRecipe(City, "cottage roof", BuildingRole.PoorHouse, false, deep, wide, h.seed);
+        CottageRoof.Thatched(roof, h.roof, look, CityLooks.Lining, deep, wide, h.eaves, h.rise, t, h.seed, false, CottageRoof.Verge, CottageRoof.Verge, false);
+        mesh.Add(roof, new Vector3(corner.x, h.floor, corner.y) + turn * new Vector3(wide, 0f, 0f), Quaternion.Euler(0f, h.Turn - 90f, 0f));
+    }
+
     static void Dressed(KitMesh mesh, VillageHouse h, Func<Vector2, float> below, bool open, IReadOnlyList<VillageHouse> all)
     {
         var w = h.walling;
@@ -192,6 +236,11 @@ public static class QuarterPieces
         if (open) openings = openings.ConvertAll(p => (p.side, p.o.Opened()));
         var r = new KitRecipe(City, "cottage", BuildingRole.PoorHouse, false, h.wide, h.deep, h.seed);
         float wide = h.wide, deep = h.deep, eaves = h.eaves;
+        if (h.AFrame)
+        {
+            AFrame(mesh, r, h, look, openings, below);
+            return;
+        }
         KitParts.Wall(r, look, null, CityLooks.Damp, Vector3.zero, true, wide, eaves, t, plinth, CottageDress.On(openings, 0));
         KitParts.Wall(r, look, null, CityLooks.Damp, new Vector3(0f, 0f, deep - t), true, wide, eaves, t, plinth, CottageDress.On(openings, 1));
         KitParts.Wall(r, look, null, CityLooks.Damp, new Vector3(0f, 0f, t), false, deep - 2f * t, eaves, t, plinth, CottageDress.On(openings, 2));
@@ -223,53 +272,35 @@ public static class QuarterPieces
         mesh.Add(r, new Vector3(CottageDress.Corner(h).x, h.floor, CottageDress.Corner(h).y), Quaternion.Euler(0f, h.Turn, 0f));
     }
 
-    public const float PlinthProud = 0.06f, PlinthCourse = 0.19f;
-
-    static void Plinth(KitRecipe r, float wide, float deep, float doorAt, float high, int seed)
-    {
-        r.Begin(KitPart.Wall, CityLooks.Dulled);
-        float p = PlinthProud;
-        for (int side = 0; side < 4; side++)
-        {
-            float length = side < 2 ? wide : deep;
-            var spans = new List<(float a, float b)>();
-            if (side == 0) { spans.Add((-p, doorAt - 0.02f)); spans.Add((doorAt + 0.92f, length + p)); }
-            else spans.Add((-p, length + p));
-            int k = 0;
-            foreach (var (a0, a1) in spans)
-                for (float a = a0; a < a1 - 0.05f; k++)
-                {
-                    float b = Mathf.Min(a1, a + 0.35f + 0.4f * U(seed, side * 61 + k, 731));
-                    float top = Mathf.Min(high, PlinthCourse * (1f + Mathf.Floor(U(seed, side * 61 + k, 733) * 2f))) + 0.03f * TestGround.Hash(seed, side * 61 + k, 735);
-                    float out0 = p * (0.6f + 0.4f * U(seed, side * 61 + k, 737));
-                    Vector3 lo, hi;
-                    if (side == 0) { lo = new Vector3(a, -0.2f, -out0); hi = new Vector3(b - 0.015f, top, 0.02f); }
-                    else if (side == 1) { lo = new Vector3(a, -0.2f, deep - 0.02f); hi = new Vector3(b - 0.015f, top, deep + out0); }
-                    else if (side == 2) { lo = new Vector3(-out0, -0.2f, a); hi = new Vector3(0.02f, top, b - 0.015f); }
-                    else { lo = new Vector3(wide - 0.02f, -0.2f, a); hi = new Vector3(wide + out0, top, b - 0.015f); }
-                    r.Box(CityLooks.Dulled, lo, hi);
-                    a = b;
-                }
-        }
-    }
-
     public const float LiningThick = 0.015f, ShingleVerge = 0.35f, AbutPast = 0.1f;
 
     public static bool Abuts(VillageHouse h, IReadOnlyList<VillageHouse> all, float x)
     {
-        var turn = Quaternion.Euler(0f, h.Turn, 0f);
-        var corner = CottageDress.Corner(h);
         foreach (var o in all)
+            if (Touches(h, o, x)) return true;
+        return false;
+    }
+
+    public static List<int> Joined(VillageHouse h, IReadOnlyList<VillageHouse> all)
+    {
+        var list = new List<int>();
+        for (int i = 0; i < all.Count; i++)
+            if (Touches(h, all[i], -ShingleVerge) || Touches(h, all[i], h.wide + ShingleVerge)) list.Add(i);
+        return list;
+    }
+
+    static bool Touches(VillageHouse h, VillageHouse o, float x)
+    {
+        var corner = CottageDress.Corner(h);
+        if (o.seed == h.seed && o.wide == h.wide && o.deep == h.deep && CottageDress.Corner(o) == corner) return false;
+        var turn = Quaternion.Euler(0f, h.Turn, 0f);
+        var back = Quaternion.Euler(0f, -o.Turn, 0f);
+        var oc = CottageDress.Corner(o);
+        foreach (float share in new[] { 0.2f, 0.5f, 0.8f })
         {
-            if (o.seed == h.seed && o.wide == h.wide && o.deep == h.deep && CottageDress.Corner(o) == corner) continue;
-            var back = Quaternion.Euler(0f, -o.Turn, 0f);
-            var oc = CottageDress.Corner(o);
-            foreach (float share in new[] { 0.2f, 0.5f, 0.8f })
-            {
-                var w = turn * new Vector3(x, 0f, h.deep * share);
-                var p = back * new Vector3(corner.x + w.x - oc.x, 0f, corner.y + w.z - oc.y);
-                if (p.x > -AbutPast && p.x < o.wide + AbutPast && p.z > -AbutPast && p.z < o.deep + AbutPast) return true;
-            }
+            var w = turn * new Vector3(x, 0f, h.deep * share);
+            var p = back * new Vector3(corner.x + w.x - oc.x, 0f, corner.y + w.z - oc.y);
+            if (p.x > -AbutPast && p.x < o.wide + AbutPast && p.z > -AbutPast && p.z < o.deep + AbutPast) return true;
         }
         return false;
     }

@@ -46,7 +46,7 @@ public static class FjordVillageDrawn
             if (c.kind == FjordClutterKind.UpturnedBoat) v.boats.Add((c.at, c.turn, true));
             else v.things.Add((QuarterPieces.ThingNamed(c.kind.ToString()), c.at, c.turn));
         }
-        return v;
+        return v.JoinEaves();
     }
 
     static string WallOf(FjordUse use) => use switch

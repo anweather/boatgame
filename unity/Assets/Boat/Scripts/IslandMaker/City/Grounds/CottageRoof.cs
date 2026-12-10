@@ -17,14 +17,15 @@ public static class CottageRoof
         return eaves + (half - Mathf.Abs(z - half)) * rise / half;
     }
 
-    public static void Thatched(KitRecipe r, string look, string gable, string lining, float wide, float deep, float eaves, float rise, float t, int seed, bool open, float vergeLo = Verge, float vergeHi = Verge)
+    public static void Thatched(KitRecipe r, string look, string gable, string lining, float wide, float deep, float eaves, float rise, float t, int seed, bool open, float vergeLo = Verge, float vergeHi = Verge, bool gables = true)
     {
         float a = Pitch(deep, rise), half = deep * 0.5f;
         float slope = (half + Eave) / Mathf.Cos(a);
         float length = wide + vergeLo + vergeHi, middle = (wide + vergeHi - vergeLo) * 0.5f;
         r.Begin(KitPart.Wall, gable);
-        foreach (float x in new[] { t * 0.5f, wide - t * 0.5f })
-            r.Add(SolidShape.Prism, gable, new Vector3(x, eaves + rise * 0.5f - 0.01f, half), new Vector3(deep, rise + 0.02f, t), Quaternion.Euler(0f, 90f, 0f));
+        if (gables)
+            foreach (float x in new[] { t * 0.5f, wide - t * 0.5f })
+                r.Add(SolidShape.Prism, gable, new Vector3(x, eaves + rise * 0.5f - 0.01f, half), new Vector3(deep, rise + 0.02f, t), Quaternion.Euler(0f, 90f, 0f));
         float plate = t * Mathf.Tan(a);
         r.Box(gable, new Vector3(0f, eaves - 0.01f, t * 0.4f), new Vector3(wide, eaves + plate, t));
         r.Box(gable, new Vector3(0f, eaves - 0.01f, deep - t), new Vector3(wide, eaves + plate, deep - t * 0.4f));

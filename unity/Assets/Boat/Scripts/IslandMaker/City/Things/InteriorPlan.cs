@@ -845,7 +845,7 @@ public static class InteriorPlan
                 if (!broom && Fit(w, Loose(w, ThingKind.Broom, 0, wall, s, "in the corner by the hearth", 202))) broom = true;
         }
         if (!broom) Near(w, ThingKind.Broom, 203, "in the corner by the door");
-        var fuel = w.c.place == FjordVillageDrawn.Key || w.c.place == MountainVillageDrawn.Key ? ThingKind.PeatStack : ThingKind.Basket;
+        var fuel = w.c.place == FjordVillageDrawn.Key || w.c.place == MountainVillageDrawn.Key || w.c.place == TundraVillageDrawn.Key ? ThingKind.PeatStack : ThingKind.Basket;
         if (w.hearth != null)
             for (int k = 0; k < 8; k++)
             {

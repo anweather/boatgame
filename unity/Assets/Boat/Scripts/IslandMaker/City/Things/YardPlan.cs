@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The yard plan (C148, furniture-brief.md part 3): for each home of a site, the things outside it by its household and trade, used and not arranged. A table and a bench by the door on the sunny side (one stool for one alone), a bench against the sunniest wall; the woodpile against the lee wall with the chopping block before it and the axe in it; the trade's work things by the door where they were last used (a fisher's net heap, floats and pots, a farmer's spade leant by the door and barrow tipped, a smith's anvil block and quench bucket); a bucket, a broom, a water butt under a back corner; the wash tub under a line between two posts where a household is three or more; and toys strayed toward the lane and the corners where children live, none where none do. Every place comes from the plan and Seeded, slid a ring at a time until it keeps off every way, door, building, bound and thing; on a slope it is chocked, and too steep it is not laid.
+// The yard plan (C148, furniture-brief.md part 3): for each home of a site, the things outside it by its household and trade, used and not arranged. A table and a bench by the door on the sunny side (one stool for one alone), a bench against the sunniest wall; the woodpile against the lee wall with the chopping block before it and the axe in it; the trade's work things by the door where they were last used (a fisher's net heap, floats and pots, a farmer's spade leant by the door and barrow tipped, a smith's anvil block and quench bucket); a bucket, a broom, a water butt under a back corner; the wash tub under a line between two posts where a household is two or more; and toys strayed before the door, toward the lane and to the corners where children live (seen from the gate), none where none do. Every place comes from the plan and Seeded, slid a ring at a time until it keeps off every way, door, building, bound and thing; on a slope it is chocked, and too steep it is not laid.
 public enum YardUse { Set, PushedBack, Tipped, Leant, Dropped, Strayed, Stuck }
 
 public readonly struct YardThing
@@ -48,7 +48,7 @@ public readonly struct YardThing
 public static class YardPlan
 {
     public const float Chock = 0.12f, Steepest = 0.35f, WayRoom = 0.3f, BoundRoom = 0.12f, WallRoom = 0.2f, Apart = 0.12f, DoorOut = 1.6f, DoorHalf = 0.6f, HomeReach = 9f, Ring = 0.35f;
-    public const int Rings = 9, Salt = 14900;
+    public const int Rings = 9, Salt = 14900, WashFrom = 2;
 
     public static List<YardThing> Lay(YardSite site)
     {
@@ -356,7 +356,7 @@ public static class YardPlan
                 int s = U(h, 23) < 0.5f ? 2 : 3;
                 Against(i, ThingKind.WaterButt, s, h.deep * 0.5f - 0.5f, 0.38f, YardUse.Set, 0f);
             }
-            if (hh.People >= 3) Wash(i, h, lee, sunny, WallAt);
+            if (hh.People >= WashFrom) Wash(i, h, lee, sunny, WallAt);
             Toys(i, h, side);
         }
 
@@ -460,7 +460,7 @@ public static class YardPlan
             kinds.Add(U(h, 121) < 0.5f ? ThingKind.SpinningTop : ThingKind.Doll);
             if (n >= 3) kinds.Add(ThingKind.Skittles);
             if (n >= 2 && U(h, 122) < 0.4f) kinds.Add(ThingKind.Kite);
-            int count = Mathf.Min(kinds.Count, 1 + n / 2 + (U(h, 123) < 0.5f ? 1 : 0));
+            int count = Mathf.Min(kinds.Count, Mathf.Min(n + 1, 2 + n / 2));
             var lane = WayNear(h.door, out float half);
             for (int k = 0; k < count; k++)
             {
@@ -476,6 +476,9 @@ public static class YardPlan
                     var at = h.door + toLane / Mathf.Max(d, 1e-4f) * stop + h.Across * ((U(h, 124 + k) - 0.5f) * 3f);
                     tries.Add(() => Put(i, kind, at, turn, use));
                 }
+                float aside = (k % 2 == 0 ? 1f : -1f) * (1.3f + 1.6f * U(h, 126 + k));
+                var before = h.door + h.front * (1.8f + 1.5f * U(h, 128 + k)) + h.Across * aside;
+                tries.Insert(k % 2 == 0 ? tries.Count : 0, () => Put(i, kind, before, turn, use));
                 int first = (int)(4f * U(h, 130 + k)) % 4;
                 for (int c = 0; c < 4; c++)
                 {
