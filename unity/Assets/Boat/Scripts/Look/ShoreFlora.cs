@@ -12,9 +12,13 @@ public static class ShoreFlora
     {
         var pieces = new List<FloraPiece>();
         if (plan.tall != null || (plan.radius <= 0f && plan.kind != IslandKind.Atoll)) return pieces;
-        float half = plan.half;
-        float Ground(Vector2 l) => BeachPlants.GroundAt(heights, n, step, half, l);
-        Vector3 Normal(Vector2 l) => BeachPlants.NormalAt(heights, n, step, half, l);
+        var laid = new Laying(plan, heights, n, step);
+        float half = laid.half;
+        float Ground(Vector2 l) => laid.Ground(l);
+        Vector3 Normal(Vector2 l) => laid.Normal(l);
+        palms = laid.FromPlan(palms);
+        stems = laid.FromPlan(stems);
+        beach = laid.FromPlan(beach);
         var near = new Dictionary<long, List<int>>();
         var wrack = new List<BeachPlants.Piece>();
         if (beach != null)
@@ -22,45 +26,53 @@ public static class ShoreFlora
                 if (BeachPlants.IsWrack(b.kind)) wrack.Add(b);
         var counts = new int[3];
         var candidates = new List<(float key, FloraPiece piece)>();
-        int cells = Mathf.FloorToInt(half * 2f / TreeCell), index = 0;
-        for (int cz = 0; cz < cells; cz++)
-            for (int cx = 0; cx < cells; cx++, index++)
-            {
-                var local = new Vector2(-half + (cx + 0.5f + (U(plan, index, 1) - 0.5f) * 0.8f) * TreeCell, -half + (cz + 0.5f + (U(plan, index, 2) - 0.5f) * 0.8f) * TreeCell);
-                float h = Ground(local);
-                var normal = Normal(local);
-                if (normal.y < UprightFrom) continue;
-                if (!ChooseTree(plan, local, h, normal, U(plan, index, 3), out var kind)) continue;
-                var piece = MakeTree(plan, index, kind, local, h, normal);
-                if (!Clear(plan, piece, stems, palms, wrack)) continue;
-                candidates.Add((U(plan, index, 9), piece));
-            }
+        int cells = Mathf.FloorToInt(half * 2f / TreeCell);
+        foreach (var cell in Laying.Cells(plan, half, cells, TreeCell))
+        {
+            int cx = cell.x, cz = cell.z, index = cell.index;
+            var local = new Vector2(-half + (cx + 0.5f + (U(plan, index, 1) - 0.5f) * 0.8f) * TreeCell, -half + (cz + 0.5f + (U(plan, index, 2) - 0.5f) * 0.8f) * TreeCell);
+            float h = Ground(local);
+            var normal = Normal(local);
+            if (normal.y < UprightFrom) continue;
+            if (!ChooseTree(laid, local, h, normal, U(plan, index, 3), out var kind)) continue;
+            var piece = MakeTree(plan, index, kind, local, h, normal);
+            if (!Clear(plan, laid.anchor, piece, stems, palms, wrack)) continue;
+            candidates.Add((U(plan, index, 9) - (laid.Kept(local) ? 1f : 0f), piece));
+        }
         candidates.Sort((a, b) => a.key.CompareTo(b.key));
         foreach (var (_, piece) in candidates)
         {
             int slot = piece.kind == FloraKind.TreeHeliotrope ? 0 : piece.kind == FloraKind.TropicalAlmond ? 1 : 2;
-            int most = slot == 0 ? MostHeliotropes : slot == 1 ? MostAlmonds : MostMahoganies;
+            int most = Laying.Most(plan, slot == 0 ? MostHeliotropes : slot == 1 ? MostAlmonds : MostMahoganies);
             if (counts[slot] >= most) continue;
             if (!Apart(pieces, near, piece)) continue;
             Keep(pieces, near, piece);
             counts[slot]++;
         }
         cells = Mathf.FloorToInt(half * 2f / HedgeCell);
-        index = 0;
-        for (int cz = 0; cz < cells; cz++)
-            for (int cx = 0; cx < cells && pieces.Count < Most; cx++, index++)
+        int mostHedge = Laying.Most(plan, Most);
+        foreach (var cell in Laying.Cells(plan, half, cells, HedgeCell))
+        {
+            if (pieces.Count >= mostHedge) break;
+            int cx = cell.x, cz = cell.z, index = cell.index;
+            var local = new Vector2(-half + (cx + 0.5f + (U(plan, index, 11) - 0.5f) * 0.9f) * HedgeCell, -half + (cz + 0.5f + (U(plan, index, 12) - 0.5f) * 0.9f) * HedgeCell);
+            float h = Ground(local);
+            var normal = Normal(local);
+            if (normal.y < UprightFrom) continue;
+            if (!InTheHedge(laid, local, h, normal.y, U(plan, index, 13))) continue;
+            var l = laid.Layers(layers, local);
+            var piece = MakeHedge(plan, index, local, h, l.dry);
+            if (!FitsTheHedge(piece, Ground)) continue;
+            if (!Clear(plan, laid.anchor, piece, stems, palms, wrack)) continue;
+            if (!Apart(pieces, near, piece)) continue;
+            Keep(pieces, near, piece);
+        }
+        if (laid.moved)
+            for (int k = 0; k < pieces.Count; k++)
             {
-                var local = new Vector2(-half + (cx + 0.5f + (U(plan, index, 11) - 0.5f) * 0.9f) * HedgeCell, -half + (cz + 0.5f + (U(plan, index, 12) - 0.5f) * 0.9f) * HedgeCell);
-                float h = Ground(local);
-                var normal = Normal(local);
-                if (normal.y < UprightFrom) continue;
-                if (!InTheHedge(plan, local, h, normal.y, U(plan, index, 13))) continue;
-                var l = layers != null ? layers.At(local) : new GroundLayers.Layers();
-                var piece = MakeHedge(plan, index, local, h, l.dry);
-                if (!FitsTheHedge(piece, Ground)) continue;
-                if (!Clear(plan, piece, stems, palms, wrack)) continue;
-                if (!Apart(pieces, near, piece)) continue;
-                Keep(pieces, near, piece);
+                var p = pieces[k];
+                p.at = laid.ToPlan(p.at);
+                pieces[k] = p;
             }
         return pieces;
     }
@@ -77,21 +89,21 @@ public static class ShoreFlora
         return green >= HedgeGreenLow && green <= HedgeGreenHigh;
     }
 
-    static bool InTheHedge(IslandPlan plan, Vector2 local, float h, float upright, float roll)
+    static bool InTheHedge(Laying laid, Vector2 local, float h, float upright, float roll)
     {
         if (!InTheHedgeBand(local, h, upright)) return false;
-        var world = plan.centre + local;
+        var world = laid.World(local);
         float gaps = Mathf.Clamp01(IslandPlan.Noise(world * 0.03f + new Vector2(311f, 89f)) * 1.6f + 0.75f);
         return roll < 0.85f * gaps;
     }
 
-    static bool ChooseTree(IslandPlan plan, Vector2 local, float h, Vector3 normal, float roll, out FloraKind kind)
+    static bool ChooseTree(Laying laid, Vector2 local, float h, Vector3 normal, float roll, out FloraKind kind)
     {
         kind = FloraKind.TreeHeliotrope;
         float water = LandLook.HighWaterAt(local);
         float green = LandLook.GreenAt(local, h, normal.y);
         float bare = LandLook.BareAt(local, h, normal.y);
-        var world = plan.centre + local;
+        var world = laid.World(local);
         float pick = IslandPlan.Noise(world * 0.05f + new Vector2(613f, 271f)) + 0.5f;
         if (h >= water + 0.3f && h < water + 2.2f && (green >= 0.3f && green <= 0.9f || bare > 0.35f))
         {
@@ -173,13 +185,15 @@ public static class ShoreFlora
         return new List<Vector2> { at, at + way * along, at - way * along, at + across * side, at - across * side };
     }
 
-    public static bool Clear(IslandPlan plan, FloraPiece p, List<Vector2> stems, List<PalmPlan.Standing> palms, List<BeachPlants.Piece> wrack)
+    public static bool Clear(IslandPlan plan, FloraPiece p, List<Vector2> stems, List<PalmPlan.Standing> palms, List<BeachPlants.Piece> wrack) => Clear(plan, plan.centre, p, stems, palms, wrack);
+
+    static bool Clear(IslandPlan plan, Vector2 origin, FloraPiece p, List<Vector2> stems, List<PalmPlan.Standing> palms, List<BeachPlants.Piece> wrack)
     {
         bool tree = IsTree(p.kind);
         float stemClear = tree ? TreeClearOfStem : ClearOfStem;
         foreach (var q in Footprint(p))
         {
-            var world = plan.centre + q;
+            var world = origin + q;
             if (plan.bare != null && plan.bare(q) || plan.built != null && plan.built.Kept(q)) return false;
             if (plan.villageRound > 0f)
             {

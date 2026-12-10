@@ -286,6 +286,27 @@ public sealed class GrownHome
         return f / Mathf.Max(0.05f, grad.magnitude);
     }
 
+    float landShare = -1f;
+
+    public float LandShare
+    {
+        get
+        {
+            if (landShare < 0f) landShare = Mathf.Max(1f, LandArea(this.Height, centre, half) / Mathf.Max(1f, LandArea(old.Height, old.centre, old.half)));
+            return landShare;
+        }
+    }
+
+    public static float LandArea(System.Func<Vector2, float> height, Vector2 middle, float reach)
+    {
+        const float every = 6f;
+        int cells = Mathf.CeilToInt(reach * 2f / every), land = 0;
+        for (int j = 0; j < cells; j++)
+            for (int i = 0; i < cells; i++)
+                if (height(middle + new Vector2(-reach + (i + 0.5f) * every, -reach + (j + 0.5f) * every)) >= PalmGroves.AboveSea) land++;
+        return land * every * every;
+    }
+
     public float SMiddle => eastEnd + length * 0.5f;
 
     public float ShoreRadius => wide * 0.5f;

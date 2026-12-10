@@ -48,8 +48,14 @@ Placed by today's island's shape outside the kept pieces; each must be found aga
   inland plants and the grass (`IslandRocks`, `PalmGroves`, `BeachPlants`, `InlandPlants`, `Look/GrassPlan.cs`).
 - **The headland boulders** on today's west and south points (`IslandRocks.OnTheHeadlands`): those points are inland now.
 - **Every island rock, palm grove, beach plant and inland plant** on today's west and south shores (now inland) and on
-  the new land. Also those inside the kept pieces: they are laid on cells over `centre ± half` and seeded by the cell, so
-  a new `centre` or `half` moves them all, even on the village's ground, unless the old grid is kept there (step 2).
+  the new land. Those inside the kept pieces stay (C155): every grid and ray that lays them is counted from the plan's
+  anchor (`IslandPlan.Anchor`, `AnchorHalf`: today's middle and half), so the palms, the groves' floor, rocks, beach,
+  shore, garden and inland plants, the reef's patches and the wash-up and strewn places on the kept ground are today's
+  (`core/Tests.Integration.Islands/GrownDressingTests.cs`), and each cap grows with the land (`GrownHome.LandShare`,
+  about 31 on seeds 1 and 13: some 4,800 palms). What the PC must still do for it: the drawn sand, grass and wrack
+  pattern (`Land.shader`, and `Footprints`, `Sandcastles`, `Play/SailorSand` reading `LandLook` round the island's root)
+  is noise in `xz - centre`; on the grown island it must be read in the anchor's frame (`xz - Anchor`), as the plants
+  and the strewn places now read it, or the plants stand on sand the ground draws as grass.
 - **The 14 rocks just under the surface** off today's shore, except any in the kept water; **the two shallow reef
   breaks** (on the far reef, `gapBearing + 60..300`); **the one to three reef tunnels** (west and south reef) and their
   roofs (`Life/Reef.cs` grows from `Shape`, so it follows); **the lagoon's coral heads** outside the kept water; **the

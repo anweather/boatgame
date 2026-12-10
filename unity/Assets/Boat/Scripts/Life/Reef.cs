@@ -129,13 +129,14 @@ public class Reef : MonoBehaviour
         float nearest = float.MaxValue;
         foreach (var plan in islands)
         {
-            int x0 = Mathf.FloorToInt((eye.x - within - plan.centre.x) / patch), x1 = Mathf.FloorToInt((eye.x + within - plan.centre.x) / patch);
-            int z0 = Mathf.FloorToInt((eye.y - within - plan.centre.y) / patch), z1 = Mathf.FloorToInt((eye.y + within - plan.centre.y) / patch);
-            int reach = Mathf.CeilToInt((plan.half + 20f) / patch);
-            for (int z = Mathf.Max(z0, -reach); z <= Mathf.Min(z1, reach); z++)
-                for (int x = Mathf.Max(x0, -reach); x <= Mathf.Min(x1, reach); x++)
+            var anchor = plan.Anchor;
+            int x0 = Mathf.FloorToInt((eye.x - within - anchor.x) / patch), x1 = Mathf.FloorToInt((eye.x + within - anchor.x) / patch);
+            int z0 = Mathf.FloorToInt((eye.y - within - anchor.y) / patch), z1 = Mathf.FloorToInt((eye.y + within - anchor.y) / patch);
+            Laying.Patches(plan, patch, 20f, out int xLow, out int xHigh, out int zLow, out int zHigh);
+            for (int z = Mathf.Max(z0, zLow); z <= Mathf.Min(z1, zHigh); z++)
+                for (int x = Mathf.Max(x0, xLow); x <= Mathf.Min(x1, xHigh); x++)
                 {
-                    var middle = plan.centre + new Vector2((x + 0.5f) * patch, (z + 0.5f) * patch);
+                    var middle = anchor + new Vector2((x + 0.5f) * patch, (z + 0.5f) * patch);
                     float away = (middle - eye).magnitude;
                     if (away > within + patch) continue;
                     if (patches.TryGetValue((plan.seed, x, z), out var p))
@@ -175,7 +176,7 @@ public class Reef : MonoBehaviour
 
     IEnumerator Grow(IslandPlan plan, int x, int z, Patch made)
     {
-        var corner = plan.centre + new Vector2(x * patch, z * patch);
+        var corner = Laying.PatchCorner(plan, patch, x, z);
         var roofing = Roof(plan, corner, made, $"{plan.seed} {x} {z}");
         while (roofing.MoveNext()) yield return roofing.Current;
 

@@ -1358,6 +1358,14 @@ and the sailing word follows once in brackets.
   world, laid from seed 1's numbers, and a seed moves only its kept ground (today's village, dock and hills) and its
   reef's breaks.
 
+**Dressing's anchor** (an island's)
+: The place an island's grids and rays that lay what stands on it are counted from (C155, `IslandPlan.Anchor`,
+  `AnchorHalf`, `Laying`): its palms, the groves' floor, rocks, beach, shore, garden and inland plants, the reef's patches
+  and the wash-up and strewn places. It is the island's own middle on every island but the grown home, whose anchor is
+  today's home's middle and half, so a thing on the kept ground is the same thing in the same place on both shapes; the
+  grown island's other cells are counted on from today's square, the kept ground's cells laid first, and each table's
+  cap grows with the land (`GrownHome.LandShare`).
+
 **Hireling**
 : Crew for hire (D25), not a player: rows, bails, fishes, dives, keeps lookout or mends, for a day's wage in coins
   paid from the strongbox. Owed more than two days, a hireling leaves at the next dock.

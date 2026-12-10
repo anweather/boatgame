@@ -79,27 +79,37 @@ public static class BeachPlants
     {
         var pieces = new List<Piece>();
         if (options.beachPlantsHidden || (plan.radius <= 0f && plan.kind != IslandKind.Atoll)) return pieces;
-        float half = plan.half;
-        float Ground(Vector2 l) => GroundAt(heights, n, step, half, l);
+        var laid = new Laying(plan, heights, n, step);
+        float half = laid.half;
+        float Ground(Vector2 l) => laid.Ground(l);
+        clearOf = laid.FromPlan(clearOf);
         var near = new Dictionary<long, List<int>>();
         var spots = WashUpSpots(plan, Ground);
-        int cells = Mathf.FloorToInt(half * 2f / Cell), index = 0;
-        for (int cz = 0; cz < cells; cz++)
-            for (int cx = 0; cx < cells && pieces.Count < Most; cx++, index++)
+        int cells = Mathf.FloorToInt(half * 2f / Cell), most = Laying.Most(plan, Most);
+        foreach (var cell in Laying.Cells(plan, half, cells, Cell))
+        {
+            if (pieces.Count >= most) break;
+            int cx = cell.x, cz = cell.z, index = cell.index;
+            var local = new Vector2(-half + (cx + 0.5f + (U(plan, index, 1) - 0.5f) * 0.9f) * Cell, -half + (cz + 0.5f + (U(plan, index, 2) - 0.5f) * 0.9f) * Cell);
+            float h = Ground(local);
+            if (h < 0.5f || h > 6f) continue;
+            var normal = laid.Normal(local);
+            if (normal.y < UprightFrom) continue;
+            if (!Choose(laid, local, h, normal, U(plan, index, 3), out var kind)) continue;
+            var downhill = new Vector2(normal.x, normal.z);
+            var piece = Make(plan, index, kind, local, h, downhill);
+            if (!Fits(piece, Ground, laid.Normal)) continue;
+            if (!Clear(plan, laid.anchor, piece, clearOf)) continue;
+            if (!ClearOfSpots(piece, spots)) continue;
+            if (!Apart(pieces, near, piece)) continue;
+            Keep(pieces, near, piece);
+        }
+        if (laid.moved)
+            for (int k = 0; k < pieces.Count; k++)
             {
-                var local = new Vector2(-half + (cx + 0.5f + (U(plan, index, 1) - 0.5f) * 0.9f) * Cell, -half + (cz + 0.5f + (U(plan, index, 2) - 0.5f) * 0.9f) * Cell);
-                float h = Ground(local);
-                if (h < 0.5f || h > 6f) continue;
-                var normal = NormalAt(heights, n, step, half, local);
-                if (normal.y < UprightFrom) continue;
-                if (!Choose(plan, local, h, normal, U(plan, index, 3), out var kind)) continue;
-                var downhill = new Vector2(normal.x, normal.z);
-                var piece = Make(plan, index, kind, local, h, downhill);
-                if (!Fits(piece, Ground, l => NormalAt(heights, n, step, half, l))) continue;
-                if (!Clear(plan, piece, clearOf)) continue;
-                if (!ClearOfSpots(piece, spots)) continue;
-                if (!Apart(pieces, near, piece)) continue;
-                Keep(pieces, near, piece);
+                var p = pieces[k];
+                p.at = laid.ToPlan(p.at);
+                pieces[k] = p;
             }
         return pieces;
     }
@@ -117,10 +127,11 @@ public static class BeachPlants
         }
     }
 
-    static bool Choose(IslandPlan plan, Vector2 local, float h, Vector3 normal, float roll, out Kind kind)
+    static bool Choose(Laying laid, Vector2 local, float h, Vector3 normal, float roll, out Kind kind)
     {
         kind = Kind.Vine;
-        var world = plan.centre + local;
+        var plan = laid.plan;
+        var world = laid.World(local);
         float clump = Mathf.Clamp01(IslandPlan.Noise(world * 0.05f + new Vector2(57f, 413f)) * 1.8f + 0.5f);
         float green = LandLook.GreenAt(local, h, normal.y);
         float sand = LandLook.SandAt(local, h, normal.y);
@@ -201,20 +212,14 @@ public static class BeachPlants
     public static List<Vector2> WashUpSpots(IslandPlan plan, System.Func<Vector2, float> drawn, int bearings = 360)
     {
         var spots = new List<Vector2>();
+        var anchor = plan.Anchor;
         for (int k = 0; k < bearings; k++)
         {
             float a = k * 2f * Mathf.PI / bearings;
             var way = new Vector2(Mathf.Sin(a), Mathf.Cos(a));
-            bool Land(float d) => drawn(way * d) > WashUpAt - SeaForSure && plan.Height(plan.centre + way * d) >= WashUpAt;
-            float r = plan.half * 1.42f;
-            while (r > 0f && !(Land(r) && Land(r - 6f) && Land(r - 12f))) r -= 4f;
+            bool Land(float d) => drawn(way * d) > WashUpAt - SeaForSure && plan.Height(anchor + way * d) >= WashUpAt;
+            float r = Laying.Inward(plan.RaysFrom, plan.RaysBeyond, Land);
             if (r <= 0f) continue;
-            float sea = r + 4f;
-            for (int i = 0; i < 10; i++)
-            {
-                float mid = (r + sea) * 0.5f;
-                if (Land(mid)) r = mid; else sea = mid;
-            }
             spots.Add(way * r);
         }
         return spots;
@@ -228,11 +233,13 @@ public static class BeachPlants
         return true;
     }
 
-    public static bool Clear(IslandPlan plan, Piece p, List<Vector2> clearOf)
+    public static bool Clear(IslandPlan plan, Piece p, List<Vector2> clearOf) => Clear(plan, plan.centre, p, clearOf);
+
+    static bool Clear(IslandPlan plan, Vector2 origin, Piece p, List<Vector2> clearOf)
     {
         foreach (var q in Footprint(p))
         {
-            var world = plan.centre + q;
+            var world = origin + q;
             if (plan.bare != null && plan.bare(q) || plan.built != null && plan.built.Kept(q)) return false;
             if (plan.villageRound > 0f)
             {
