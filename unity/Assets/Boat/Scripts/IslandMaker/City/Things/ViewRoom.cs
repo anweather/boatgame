@@ -4,7 +4,7 @@ using UnityEngine;
 // Where an eye may stand to picture a home and its yard (C146's views): clear of every house and outbuilding, every bound (wall, fence, hedge bank), every laid stone or heap of them (a wall's cope, a retaining wall, a spoil heap), every tree and shrub (a hedge), on ground with no step beside it (a retaining wall's edge or a cut's scar) and no drop just before it (a terrace's edge, looking down over its wall), and seeing what it looks at with nothing of those across its line.
 public sealed class ViewRoom
 {
-    public const float BuildingRoom = 0.9f, BoundRoom = 0.9f, StepMost = 0.4f, StepAcross = 1.1f, LineClear = 0.3f, NearEnd = 1.4f, Every = 0.25f, LowNear = 2.8f, ConeTall = 7f, Cone = 0.3f, DropNear = 4.5f, DropMost = 0.45f, UnderSight = 0.9f, UnderShare = 0.55f;
+    public const float BuildingRoom = 0.9f, BoundRoom = 0.9f, StepMost = 0.4f, StepAcross = 1.1f, LineClear = 0.3f, NearEnd = 1.4f, Every = 0.25f, LowNear = 2.8f, ConeTall = 7f, Cone = 0.3f, DropNear = 4.5f, DropMost = 0.45f, UnderSight = 0.9f, UnderShare = 0.55f, FrameNear = 4.5f, FrameWide = 0.9f;
 
     readonly YardSite site;
     readonly System.Func<float, float, float> height;
@@ -77,6 +77,7 @@ public sealed class ViewRoom
         {
             var to = t - eye;
             float ahead = Vector2.Dot(to, dir);
+            if (tall && ahead > -0.3f && ahead < FrameNear && Mathf.Abs(to.x * dir.y - to.y * dir.x) < reach + Mathf.Max(0f, ahead) * FrameWide) return false;
             if (ahead < 0.3f || ahead > Mathf.Min(length - NearEnd, tall ? ConeTall : LowNear)) continue;
             float aside = Mathf.Abs(to.x * dir.y - to.y * dir.x);
             if (aside < reach + ahead * Cone) return false;
@@ -99,6 +100,28 @@ public sealed class ViewRoom
             }
         foreach (float reach in new[] { back * 0.7f, back, back * 1.5f })
             for (int k = 1; k <= 10; k++)
+            {
+                float turn = (k % 2 == 0 ? 1f : -1f) * ((k + 1) / 2) * 15f * Mathf.Deg2Rad;
+                var dir = new Vector2(front.x * Mathf.Cos(turn) - front.y * Mathf.Sin(turn), front.x * Mathf.Sin(turn) + front.y * Mathf.Cos(turn));
+                var p = from + dir * reach;
+                if (Stands(p, home) && Sees(p, 1.6f, at, atUp, home)) { FellBack = false; return p; }
+            }
+        foreach (float reach in new[] { back * 0.8f, back * 1.2f, back * 1.6f })
+            for (int k = 1; k <= 14; k++)
+            {
+                float turn = (k % 2 == 0 ? 1f : -1f) * (45f + ((k + 1) / 2) * 10f) * Mathf.Deg2Rad;
+                var dir = new Vector2(front.x * Mathf.Cos(turn) - front.y * Mathf.Sin(turn), front.x * Mathf.Sin(turn) + front.y * Mathf.Cos(turn));
+                var p = from + dir * reach;
+                if (Stands(p, home) && Sees(p, 1.6f, at, atUp, home)) { FellBack = false; return p; }
+            }
+        foreach (float along in new[] { 3f, -3f, 4f, -4f, 5f, -5f, 6.5f, -6.5f, 8f, -8f })
+            foreach (float outward in new[] { 1.8f, 1.4f, 1.1f, 2.4f })
+            {
+                var p = from + front * outward + side * along;
+                if (Stands(p, home) && Sees(p, 1.6f, at, atUp, home)) { FellBack = false; return p; }
+            }
+        foreach (float reach in new[] { back * 1.5f, back * 2f, back * 2.6f, back * 3.2f })
+            for (int k = 1; k <= 22; k++)
             {
                 float turn = (k % 2 == 0 ? 1f : -1f) * ((k + 1) / 2) * 15f * Mathf.Deg2Rad;
                 var dir = new Vector2(front.x * Mathf.Cos(turn) - front.y * Mathf.Sin(turn), front.x * Mathf.Sin(turn) + front.y * Mathf.Cos(turn));
