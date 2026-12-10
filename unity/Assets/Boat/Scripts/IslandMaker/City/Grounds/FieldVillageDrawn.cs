@@ -35,7 +35,7 @@ public static class FieldVillageDrawn
             }
         foreach (var lane in plan.lanes) v.ways.Add((lane.line, lane.width * 0.5f));
         foreach (var c in plan.clutter) v.things.Add((QuarterPieces.ThingNamed(c.kind.ToString()), c.at, c.turn));
-        return v;
+        return v.JoinEaves();
     }
 
     static string RoofOf(FieldVillage.Cover cover) => cover switch

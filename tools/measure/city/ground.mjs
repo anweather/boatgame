@@ -105,7 +105,7 @@ async function main() {
       for (const v of chosen) {
         for (const hour of hours) {
           const file = path.join(folder, `${v.name}-${hour}.png`);
-          const said = editor.text(await editor.evaluate(`var said = new System.Collections.Generic.List<string>(); ${readGround(v.eye[0], v.eye[1])} ${shootCode(file, v.eye, v.at, v.figure, hour)} return string.Join("; ", said);`, { timeoutSeconds: 120 }));
+          const said = editor.text(await editor.evaluate(`var said = new System.Collections.Generic.List<string>(); ${readGround(v.eye[0], v.eye[1])} ${shootCode(file, v.eye, v.at, v.figure, hour)} return string.Join("; ", said);`, { timeoutSeconds: 360 }));
           console.log(`${v.name} at ${hour}: the ground under the eye ${said} -> ${file}`);
         }
       }
@@ -118,7 +118,7 @@ async function main() {
           var rt = new UnityEngine.RenderTexture(${W}, ${H}, 24); cam.targetTexture = rt; cam.Render(); UnityEngine.GL.Flush();
           var watch = System.Diagnostics.Stopwatch.StartNew(); for (int k = 0; k < 10; k++) cam.Render(); var tex = new UnityEngine.Texture2D(1, 1); UnityEngine.RenderTexture.active = rt; tex.ReadPixels(new UnityEngine.Rect(0, 0, 1, 1), 0, 0); UnityEngine.RenderTexture.active = null;
           double took = watch.Elapsed.TotalMilliseconds / 10.0; cam.targetTexture = null; rt.Release(); UnityEngine.Object.DestroyImmediate(rt); UnityEngine.Object.DestroyImmediate(tex);
-          return took.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);`, { timeoutSeconds: 120 }));
+          return took.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);`, { timeoutSeconds: 360 }));
         console.log(`a frame of ${v.name} drawn in the Editor: ${ms} ms (ten drawn, the card waited for)`);
       }
       if (!args.includes('--no-sheet')) {

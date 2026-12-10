@@ -51,7 +51,18 @@ public static class FishingQuarter
     public const float RoadFrom = 132f, RoadTo = 344f, RoadWide = 4f, FromDryEdge = 8f, Verge = 1.4f, Apron = 1.6f, RowGap = 2.6f, GreenLong = 24f, GreenAt = 0.62f, LaneWide = 2.4f, RowPitch = 9.4f;
     public const int Rows = 6;
 
-    public static WorkedGround Make() => new(Key, new RiverValleyGround(), g => Plan(g).pads, Worn, (g, h) => QuarterPieces.Built(Plan(g), h), g => QuarterPieces.Trees(Plan(g), g.Height), g => Footings(Plan(g)), null, g => Floors(Plan(g)), () => VillageGround.Ways(Key));
+    public static WorkedGround Make()
+    {
+        var ground = new RiverValleyGround();
+        return new(Key, ground, g => Plan(g).pads, Worn, (g, h) => QuarterPieces.Built(Plan(g), h), g => QuarterPieces.Trees(Plan(g), g.Height), g => Footings(Plan(g)), h => Plinths(Plan(ground), h), g => Floors(Plan(g)), () => VillageGround.Ways(Key));
+    }
+
+    static TestGroundScatter Plinths(QuarterPlan plan, System.Func<float, float, float> height)
+    {
+        var s = new TestGroundScatter();
+        CottageDress.Plinths(s, plan.houses, height);
+        return s;
+    }
 
     public static IEnumerable<(Vector2[] line, float floor)> Floors(QuarterPlan plan)
     {

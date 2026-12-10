@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The valley's fishing quarter and the five village plans as yard sites (C148): each lived-in house a home with its door and its household, its trade from the plan (the building's use and name, the village's work), every other building, way, door path, bound, boat, rack and thing already laid kept clear of; the ground the worked ground's own.
+// The valley's fishing quarter and the six village plans as yard sites (C148): each lived-in house a home with its door and its household, its trade from the plan (the building's use and name, the village's work), every other building, way, door path, bound, boat, rack and thing already laid kept clear of; the ground the worked ground's own.
 public static class YardSites
 {
-    public const string Quarter = "quarter", Coastal = "coastal", Field = "field", Fjord = "fjord", Forest = "forest", Mountain = "mountain";
+    public const string Quarter = "quarter", Coastal = "coastal", Field = "field", Fjord = "fjord", Forest = "forest", Mountain = "mountain", Tundra = "tundra";
 
-    public static readonly string[] All = { Quarter, Coastal, Field, Fjord, Forest, Mountain };
+    public static readonly string[] All = { Quarter, Coastal, Field, Fjord, Forest, Mountain, Tundra };
 
     static readonly Dictionary<string, YardSite> made = new();
 
@@ -20,6 +20,7 @@ public static class YardSites
             Field => VillageSite(Field, FieldVillageDrawn.Key, FieldVillageDrawn.Of(FieldVillage.Make()), FieldUses()),
             Fjord => VillageSite(Fjord, FjordVillageDrawn.Key, FjordVillageDrawn.Of(FjordVillage.Plan), FjordUses()),
             Forest => VillageSite(Forest, ForestVillageDrawn.Key, ForestVillageDrawn.Of(), ForestUses()),
+            Tundra => VillageSite(Tundra, TundraVillageDrawn.Key, TundraVillageDrawn.Of(), TundraUses()),
             _ => VillageSite(Mountain, MountainVillageDrawn.Key, MountainVillageDrawn.Of(), MountainUses()),
         };
         made[key] = site;
@@ -97,13 +98,14 @@ public static class YardSites
         if (use == "Farmhouse") return YardTrade.Farmer;
         if (n.Contains("quarr") || n.Contains("slate")) return YardTrade.Quarryman;
         if (n.Contains("farm") || n.Contains("shepherd") || n.Contains("herd")) return YardTrade.Farmer;
-        if (n.Contains("fisher") || n.Contains("boat") || n.Contains("net")) return YardTrade.Fisher;
+        if (n.Contains("fisher") || n.Contains("boat") || n.Contains("net") || n.Contains("seal")) return YardTrade.Fisher;
         if (n.Contains("wood") || n.Contains("saw") || n.Contains("fell") || n.Contains("hew") || n.Contains("burner") || n.Contains("cart") || n.Contains("collier")) return YardTrade.Woodman;
         return village switch
         {
             Coastal or Fjord => use == "Alehouse" ? YardTrade.Cottager : YardTrade.Fisher,
             Forest => YardTrade.Woodman,
             Mountain => use == "House" ? YardTrade.Farmer : YardTrade.Quarryman,
+            Tundra => use == "House" ? YardTrade.Farmer : YardTrade.Fisher,
             _ => use == "House" ? YardTrade.Farmer : YardTrade.Cottager,
         };
     }
@@ -135,6 +137,13 @@ public static class YardSites
         var list = new List<(string, string)>();
         foreach (var b in ForestVillage.Buildings)
             if (b.roof != ForestVillage.Roof.None) list.Add((b.use.ToString(), b.name ?? ""));
+        return list;
+    }
+
+    static List<(string, string)> TundraUses()
+    {
+        var list = new List<(string, string)>();
+        foreach (var b in TundraVillage.Buildings) list.Add((b.use.ToString(), b.name ?? ""));
         return list;
     }
 

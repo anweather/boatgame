@@ -33,6 +33,10 @@ public readonly struct VillageHouse
 
     public float Turn => FishingQuarter.Bearing(-front);
 
+    public bool AFrame => eaves < CottageDress.AFrameUnder;
+
+    public VillageHouse WithEaves(float to) => new(at, front, wide, deep, floor, to, rise, wall, roof, lean, chimney, seed, walling);
+
     public Vector2 Across => new(-front.y, front.x);
 }
 
@@ -47,7 +51,24 @@ public sealed class VillageDrawing
     public readonly List<(QuarterThing kind, Vector2 at, float turn)> things = new();
     public readonly List<(Vector2[] outline, float high)> heaps = new();
 
-    public const float HouseCovers = 0.85f;
+    public const float HouseCovers = 0.85f, EavesMatchMost = 0.8f;
+
+    public VillageDrawing JoinEaves()
+    {
+        for (int pass = 0; pass < 3; pass++)
+            for (int i = 0; i < houses.Count; i++)
+            {
+                if (houses[i].lean || houses[i].AFrame) continue;
+                foreach (int j in QuarterPieces.Joined(houses[i], houses))
+                {
+                    var o = houses[j];
+                    if (o.lean || o.AFrame) continue;
+                    float up = o.floor + o.eaves - houses[i].floor - houses[i].eaves;
+                    if (up > 0.01f && up < EavesMatchMost) houses[i] = houses[i].WithEaves(houses[i].eaves + up);
+                }
+            }
+        return this;
+    }
 
     public IEnumerable<EarthPad> Worked()
     {

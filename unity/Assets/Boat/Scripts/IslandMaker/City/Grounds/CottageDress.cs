@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// How a village house is dressed (C145, the villages' house variety): its walling (bare rubble laid stone by stone, limewashed or cob render, logs, boards, or rubble below and logs above), its door and windows (more of them on a lived-in house, a second row on a tall one, few on a barn, a boarded shed or barn a wide door and a vent high in an end), and for a rubble house its faces as stones in rough courses with long and short quoins at the corners, a lintel over each opening and a sill under each window; for a turf roof, grass grown on it; where the ground falls away from a house held on its pad its faces go on down to the ground as an underbuild, a washed or boarded house stood on a plinth of the same stones; a lived-in house's door reached over a worn threshold stone and, where the ground below is lower, steps of slabs down to it. The kit draws the walls behind and the render (QuarterPieces.Cottage); the stones and the grass go in the ground's scatter.
+// How a village house is dressed (C145, the villages' house variety): its walling (bare rubble laid stone by stone, limewashed or cob render, logs, boards, or rubble below and logs above), its door and windows (more of them on a lived-in house, a second row on a tall one, few on a barn, a boarded shed or barn a wide door and a vent high in an end), and for a rubble house its faces as stones in rough courses with long and short quoins at the corners, a lintel over each opening and a sill under each window; for a turf roof, grass grown on it; a hut whose turf comes down to the ground (an A-frame) has its door and a small window in its gables, its ridge running back from the door, and plinth stones under its gables only; where the ground falls away from a house held on its pad its faces go on down to the ground as an underbuild, a washed or boarded house stood on a plinth of the same stones (a log cabin's rougher, bigger and darker, set unevenly), as the valley quarter's cottages are (their doors where the quarter's plan sets them); a lived-in house's door reached over a worn threshold stone and, where the ground below is lower, steps of slabs down to it. The kit draws the walls behind and the render (QuarterPieces.Cottage); the stones and the grass go in the ground's scatter.
 public enum VillageWalling { Rubble, Limewash, Cob, Log, Plank, RubbleAndLog }
 
 public static class CottageDress
@@ -31,11 +31,18 @@ public static class CottageDress
 
     public static float Thick(VillageWalling w) => Boards(w) ? 0.12f : 0.5f;
 
-    public static float DoorAt(VillageHouse h) => Mathf.Lerp(0.5f, Mathf.Max(0.5f, h.wide - 1.5f), U(h.seed, 3, 705));
+    public const float AFrameUnder = 0.5f, GableWindow = 0.5f;
+
+    public static float DoorAt(VillageHouse h) => h.AFrame ? (h.wide - DoorWide) * 0.5f : Mathf.Lerp(0.5f, Mathf.Max(0.5f, h.wide - 1.5f), U(h.seed, 3, 705));
 
     public static List<(int side, KitOpening o)> Openings(VillageHouse h, float doorAt)
     {
         var list = new List<(int, KitOpening)> { (0, new KitOpening(doorAt, DoorWide, DoorHigh)) };
+        if (h.AFrame)
+        {
+            list.Add((1, new KitOpening((h.wide - GableWindow) * 0.5f, GableWindow, 0.45f, Sill + 0.1f)));
+            return list;
+        }
         float t = Thick(h.walling);
         int seed = h.seed;
         if (!h.chimney)
@@ -93,6 +100,19 @@ public static class CottageDress
         }
     }
 
+    public const float QuarterPlinthRubble = 0.38f, QuarterPlinthBoards = 0.5f;
+
+    public static VillageHouse Of(QuarterHouse h) => new(h.pad.World(new Vector2(0f, -h.pad.deep * 0.5f + FishingQuarter.Apron + h.deep * 0.5f)), -h.pad.Along, h.wide, h.deep, h.pad.floor, h.eaves, h.rise, h.boards ? CityLooks.WornPlank : CityLooks.Rubble, CityLooks.Thatch, false, h.chimney, h.seed);
+
+    public static void Plinths(TestGroundScatter s, IEnumerable<QuarterHouse> houses, Func<float, float, float> height)
+    {
+        foreach (var q in houses)
+        {
+            var h = Of(q);
+            Faces(s, h, Below(h, height), q.boards ? QuarterPlinthBoards : QuarterPlinthRubble, q.doorAt);
+        }
+    }
+
     public static Func<Vector2, float> Below(VillageHouse h, Func<float, float, float> height)
     {
         if (height == null) return _ => 0f;
@@ -144,22 +164,27 @@ public static class CottageDress
         }
     }
 
-    static void Faces(TestGroundScatter s, VillageHouse h, Func<Vector2, float> below, float top)
+    static void Faces(TestGroundScatter s, VillageHouse h, Func<Vector2, float> below, float top, float doorAt = float.NaN)
     {
+        bool ownDoor = float.IsNaN(doorAt);
+        if (ownDoor) doorAt = DoorAt(h);
         bool full = top >= h.eaves - 0.01f || h.walling == VillageWalling.RubbleAndLog;
-        var openings = full ? Openings(h, DoorAt(h)) : new List<(int side, KitOpening o)>();
+        var openings = full ? Openings(h, doorAt) : new List<(int side, KitOpening o)>();
         float t = Thick(h.walling);
         bool gabled = h.roof != CityLooks.Thatch && !h.lean;
         float houseTone = 0.25f * H(h.seed, 9, 911);
+        bool rough = h.walling == VillageWalling.Log;
         for (int side = 0; side < 4; side++)
         {
+            if (h.AFrame && side >= 2) continue;
             bool alongX = side < 2;
             float length = alongX ? h.wide : h.deep;
             float shift = alongX ? 0f : t;
             var holes = new List<KitOpening>();
             foreach (var (sd, o) in openings) if (sd == side) holes.Add(new KitOpening(o.at + shift, o.wide, o.high, o.sill));
-            if (!full)
-                foreach (var (sd, o) in Openings(h, DoorAt(h)))
+            if (!full && !ownDoor && side == 0) holes.Add(new KitOpening(doorAt, DoorWide, 1f, -0.04f));
+            else if (!full)
+                foreach (var (sd, o) in Openings(h, doorAt))
                     if (sd == side && o.IsDoor) holes.Add(new KitOpening(o.at + shift, o.wide, 1f, -0.04f));
             bool end = full && !alongX && gabled && h.walling == VillageWalling.Rubble;
             float lowest = 0f;
@@ -168,7 +193,7 @@ public static class CottageDress
             int row = 0;
             while (true)
             {
-                float course = Mathf.Lerp(0.1f, 0.21f, U(row, h.seed * 4 + side, 921)) * (row == 0 ? 1.4f : 1f);
+                float course = (rough ? Mathf.Lerp(0.15f, 0.3f, U(row, h.seed * 4 + side, 921)) : Mathf.Lerp(0.1f, 0.21f, U(row, h.seed * 4 + side, 921))) * (row == 0 ? 1.4f : 1f);
                 float ceiling = end ? top + h.rise : top;
                 if (ceiling - y < 0.05f) break;
                 course = Mathf.Min(course, ceiling - y);
@@ -179,15 +204,15 @@ public static class CottageDress
                 {
                     int id = row * 211 + k++;
                     bool first = k == 1;
-                    float size = first ? (quoinLong ? 0.55f : 0.28f) : Mathf.Lerp(0.18f, 0.5f, Mathf.Pow(U(id, h.seed * 4 + side, 923), 1.6f));
+                    float size = first && !rough ? (quoinLong ? 0.55f : 0.28f) : rough ? Mathf.Lerp(0.22f, 0.65f, U(id, h.seed * 4 + side, 923)) : Mathf.Lerp(0.18f, 0.5f, Mathf.Pow(U(id, h.seed * 4 + side, 923), 1.6f));
                     float from = x, to = x + size;
                     if (last - to < 0.15f) to = last;
                     x = to;
                     float lift = end ? h.rise * (1f - Mathf.Abs((from + to) * 0.5f - length * 0.5f) / (length * 0.5f + 0.35f)) : 0f;
                     if (y + course * 0.5f > top + lift - 0.02f) continue;
-                    float high = course * (0.62f + 0.38f * U(id, h.seed, 925));
+                    float high = course * (rough ? 0.55f + 0.6f * U(id, h.seed, 925) : 0.62f + 0.38f * U(id, h.seed, 925));
                     if (y + high < below(Outside(h, side, Mathf.Clamp((from + to) * 0.5f, 0f, length))) - 0.12f) continue;
-                    Cut(s, h, side, holes, from, to, y, high, row == 0, id, houseTone, length, t);
+                    Cut(s, h, side, holes, from, to, y + (rough ? 0.05f * H(id, h.seed, 933) : 0f), high, row == 0, id, houseTone, length, t, rough);
                 }
                 y += course;
                 row++;
@@ -202,7 +227,10 @@ public static class CottageDress
         }
     }
 
-    static void Cut(TestGroundScatter s, VillageHouse h, int side, List<KitOpening> holes, float from, float to, float y, float high, bool foot, int id, float houseTone, float length, float t)
+    public const float RoughWobble = 9f, RoughTilt = 6f;
+
+
+    static void Cut(TestGroundScatter s, VillageHouse h, int side, List<KitOpening> holes, float from, float to, float y, float high, bool foot, int id, float houseTone, float length, float t, bool rough = false)
     {
         var pieces = new List<(float, float)> { (from, to) };
         foreach (var o in holes)
@@ -219,12 +247,12 @@ public static class CottageDress
             pieces = next;
         }
         float tone = Mathf.Clamp01(U(id, h.seed * 4 + side, 927) * 0.75f + houseTone);
-        float proud = 0.035f + 0.02f * U(id, h.seed, 929) + (foot ? 0.08f : 0f);
+        float proud = (rough ? 0.03f + 0.1f * U(id, h.seed, 929) : 0.035f + 0.02f * U(id, h.seed, 929)) + (foot ? 0.08f : 0f);
         foreach (var (a, b) in pieces)
-            if (b - a > 0.07f) Stone(s, h, side, a, b, y, high, proud, foot ? 0.34f : 0.2f, tone, length, t);
+            if (b - a > 0.07f) Stone(s, h, side, a, b, y, high, proud, foot ? 0.34f : rough ? 0.3f : 0.2f, tone, length, t, rough ? RoughWobble : 2.5f, rough ? RoughTilt * H(id, h.seed, 937) : 0f, rough);
     }
 
-    static void Stone(TestGroundScatter s, VillageHouse h, int side, float from, float to, float y, float high, float proud, float depth, float tone, float length, float t)
+    static void Stone(TestGroundScatter s, VillageHouse h, int side, float from, float to, float y, float high, float proud, float depth, float tone, float length, float t, float wobble = 2.5f, float tilt = 0f, bool dark = false)
     {
         float mid = (from + to) * 0.5f;
         float into = depth * 0.5f - proud;
@@ -237,18 +265,19 @@ public static class CottageDress
         };
         local.y = y + high * 0.5f;
         var w = World(h, local);
-        float turn = h.Turn + (side < 2 ? 0f : -90f) + 2.5f * H((int)(mid * 97f), side, 931);
-        s.stones.Add(new TestStone(new Vector3(w.x, w.y + high * 0.35f, w.z), (to - from) * 0.97f, high / Mathf.Max(0.05f, (to - from) * 0.97f), turn, tone, TestGroundScatter.Shapes + Mathf.Abs((int)(mid * 31f) + side) % TestGroundScatter.Slabs, depth, 0f, true));
+        float turn = h.Turn + (side < 2 ? 0f : -90f) + wobble * H((int)(mid * 97f), side, 931);
+        s.stones.Add(new TestStone(new Vector3(w.x, w.y + high * 0.35f, w.z), (to - from) * 0.97f, high / Mathf.Max(0.05f, (to - from) * 0.97f), turn, tone, TestGroundScatter.Shapes + Mathf.Abs((int)(mid * 31f) + side) % TestGroundScatter.Slabs, depth, tilt, true, dark));
     }
 
     public const float TurfTufts = 0.6f;
 
     static void Grass(TestGroundScatter s, VillageHouse h)
     {
-        float half = h.deep * 0.5f, span = half + CottageRoof.Eave;
-        float over = (GabledThatch.Body + 0.01f) / Mathf.Cos(CottageRoof.Pitch(h.deep, h.rise));
+        float ridgeLong = h.AFrame ? h.deep : h.wide, across = h.AFrame ? h.wide : h.deep;
+        float half = across * 0.5f, span = half + CottageRoof.Eave;
+        float over = (GabledThatch.Body + 0.01f) / Mathf.Cos(CottageRoof.Pitch(across, h.rise));
         int n = 0;
-        for (float x = -0.2f; x < h.wide + 0.2f; x += 0.42f)
+        for (float x = -0.2f; x < ridgeLong + 0.2f; x += 0.42f)
             for (float d = 0.1f; d < span - 0.1f; d += 0.42f)
                 for (int side = -1; side <= 1; side += 2)
                 {
@@ -256,9 +285,9 @@ public static class CottageDress
                     float u = U(n, h.seed, 941), v = U(n, h.seed, 943);
                     if (u < TurfTufts) continue;
                     float along = x + 0.3f * H(n, h.seed, 945), down = d + 0.3f * H(n, h.seed, 947);
-                    float z = h.deep * 0.5f + side * (span - down);
+                    float z = across * 0.5f + side * (span - down);
                     float y = h.eaves + h.rise * (1f - (span - down) / half) + over;
-                    var w = World(h, new Vector3(along, y, z));
+                    var w = World(h, h.AFrame ? new Vector3(h.wide - z, y, along) : new Vector3(along, y, z));
                     var kind = v < 0.08f ? TestTuftKind.Fern : TestTuftKind.Tussock;
                     s.tufts.Add(new TestTuft(w, 0.3f + 0.35f * v, 0.18f + 0.3f * u, 360f * u, 0.15f + 0.75f * v, kind));
                 }

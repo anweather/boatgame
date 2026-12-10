@@ -4,15 +4,15 @@ Part 3 of `../../furniture-brief.md`. Plain C# in `unity/Assets/Boat/Scripts/Isl
 `YardSites`, `YardHousehold`, `YardSizes`, and the draft catalog `ThingKindDraft.cs` that the kit's `ThingKind`
 replaces when the parts are merged). Tests: `core/Tests.Islandmaker/YardPlanTests.cs`. Pictures:
 `dotnet run --project core/Islands -c Release -- things-yard <folder> [site ...]` (sites: quarter, coastal, field,
-fjord, forest, mountain).
+fjord, forest, mountain, tundra).
 
 ## What it does
 
-For every lived-in house of the valley's fishing quarter and of the five village plans:
+For every lived-in house of the valley's fishing quarter and of the six village plans:
 
 - **The household.** Its trade comes from the plan: the building's use and its name (a smithy is a smith's; "the
   sawyer's cottage" a woodman's; "mill row" the mill's hands), else the village's work (cove and fjord: fishers; forest:
-  woodmen; mountain: quarrymen, the houses farmers; field: cottagers). How many live there (grown, old, children) is fixed
+  woodmen; mountain: quarrymen, the houses farmers; field: cottagers; tundra: the houses' reindeer herders farmers, the huts' sealers fishers). How many live there (grown, old, children) is fixed
   by the house's number through `Seeded`: about one home in seven of the poor trades is one person alone, never a
   farmhouse, a mill, a smithy or the gentry's. No roll at load.
 - **Seats.** One alone: one stool by the door, pushed back. Otherwise a table by the door on the sunny side (else by
@@ -65,7 +65,7 @@ lines; a chocked thing ringed red.
 
 - `quarter-whole.png` (3 px a metre), `quarter-close-a.png` and `quarter-close-b.png` (12 px a metre): the fishing
   quarter's cottages furnished outside.
-- `coastal.png`, `field.png`, `fjord.png`, `forest.png`, `mountain.png` (6 px a metre) and each `-close.png` (12 px a
+- `coastal.png`, `field.png`, `fjord.png`, `forest.png`, `mountain.png`, `tundra.png` (6 px a metre) and each `-close.png` (12 px a
   metre, round its busiest homes).
 
 ## The count (all six places, 137 homes, 1,821 things)

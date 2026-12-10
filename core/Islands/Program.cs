@@ -50,6 +50,7 @@ public static class Program
         if (what == "village-coastal") return CoastalVillageTool.Run(args);
         if (what == "village-field") return FieldVillageTool.Run(args);
         if (what == "village-forest") return ForestVillageTool.Run(args);
+        if (what == "village-tundra") return TundraVillageTool.Run(args);
         if (what == "village-views") return VillageViewsTool.Run(args);
         if (what == "things-kit") return ThingsKitTool.Run(args);
         if (what == "things-interior") return ThingsInteriorTool.Run(args);

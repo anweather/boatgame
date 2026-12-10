@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// What lies and stands on the test ground drawn (C143's overnight rounds): the scatter of the ground in use (TestGrounds.Current) as meshes made when enabled, in the Editor too, never saved: each stone a rough faceted lump (an icosahedron pushed in and out by a fixed hash, flattened, turned and half sunk), a stone laid by hand (TestStone.laid) paler and weathered, lichen or moss on most faces that look up and a few that do not, its edges softened in the light, leaning by its tilt, each tuft a clump of thin blades leaning out from its foot (a tussock's arching, a rush's upright) or a fern's fronds arching out and down, coloured from small palette pictures by their tone, a blade darker at its foot and paler at its tip; the trees, snags, logs and shrubs by TestGroundTrees, the bark in its own material (no light through it) and the leaves in the tufts', made leafy (_Leafy: leaf shades and a ragged edge, a hedge's less, as its face is dense; a conifer's whorls apart and solid past the square, as cutting them there cost more than it showed (near the square they are among the leaves)), pale bark marked (_Bark); a cottage's thatch or turf (the built ground's GabledThatch) in the tufts' material, coloured from a straw palette (fresh and old straw and turf, lit and its lips' shadow), not lit through as grass is; all cast shadows.
+// What lies and stands on the test ground drawn (C143's overnight rounds): the scatter of the ground in use (TestGrounds.Current) as meshes made when enabled, in the Editor too, never saved: each stone a rough faceted lump (an icosahedron pushed in and out by a fixed hash, flattened, turned and half sunk), a stone laid by hand (TestStone.laid) paler and weathered (a dark one, TestStone.dark, damp and earthy: a log cabin's plinth), lichen or moss on most faces that look up and a few that do not, its edges softened in the light, leaning by its tilt, each tuft a clump of thin blades leaning out from its foot (a tussock's arching, a rush's upright) or a fern's fronds arching out and down, coloured from small palette pictures by their tone, a blade darker at its foot and paler at its tip; the trees, snags, logs and shrubs by TestGroundTrees, the bark in its own material (no light through it) and the leaves in the tufts', made leafy (_Leafy: leaf shades and a ragged edge, a hedge's less, as its face is dense; a conifer's whorls apart and solid past the square, as cutting them there cost more than it showed (near the square they are among the leaves)), pale bark marked (_Bark); a cottage's thatch or turf (the built ground's GabledThatch) in the tufts' material, coloured from a straw palette (fresh and old straw and turf, lit and its lips' shadow), not lit through as grass is; all cast shadows.
 [ExecuteAlways]
 public class TestGroundScattered : MonoBehaviour
 {
@@ -26,7 +26,12 @@ public class TestGroundScattered : MonoBehaviour
         new(0.399f, 0.408f, 0.365f), new(0.425f, 0.425f, 0.391f), new(0.365f, 0.383f, 0.323f), new(0.408f, 0.391f, 0.315f),
         new(0.289f, 0.323f, 0.221f), new(0.323f, 0.348f, 0.255f), new(0.442f, 0.442f, 0.416f), new(0.383f, 0.374f, 0.332f),
     };
-    const int StoneRows = 3;
+    static readonly Color[] DarkTones =
+    {
+        new(0.22f, 0.212f, 0.19f), new(0.245f, 0.232f, 0.205f), new(0.195f, 0.19f, 0.175f), new(0.25f, 0.235f, 0.2f),
+        new(0.226f, 0.215f, 0.185f), new(0.21f, 0.212f, 0.198f), new(0.26f, 0.248f, 0.222f), new(0.214f, 0.198f, 0.17f),
+    };
+    const int StoneRows = 4;
     const float LaidLichen = 0.45f, LaidSideLichen = 0.05f, LaidRounding = 0.3f;
     static readonly Color[] TuftFoot = { new(0.2f, 0.27f, 0.1f), new(0.24f, 0.3f, 0.11f), new(0.3f, 0.3f, 0.14f), new(0.18f, 0.25f, 0.09f) };
     static readonly Color[] TuftTip = { new(0.5f, 0.56f, 0.26f), new(0.66f, 0.62f, 0.36f), new(0.42f, 0.52f, 0.2f), new(0.72f, 0.66f, 0.42f) };
@@ -50,7 +55,7 @@ public class TestGroundScattered : MonoBehaviour
     {
         OnDisable();
         var scatter = TestGrounds.Current.Scatter();
-        var stonePalette = Palette("Test ground stone tones", Tones, StoneRows, (i, j) => { var c = j == 0 ? StoneTones[i] : j == 1 ? LaidTones[i] : LichenTones[i]; c.a = 0f; return c; });
+        var stonePalette = Palette("Test ground stone tones", Tones, StoneRows, (i, j) => { var c = j == 0 ? StoneTones[i] : j == 1 ? LaidTones[i] : j == 2 ? LichenTones[i] : DarkTones[i]; c.a = 0f; return c; });
         var tuftPalette = Palette("Test ground tuft tones", TuftColumns, 8, TuftColour);
         Child("Stones", StoneMesh(scatter.stones), stones, stonePalette);
         Child("Tufts", TuftMesh(scatter.tufts), tufts, tuftPalette);
@@ -229,8 +234,8 @@ public class TestGroundScattered : MonoBehaviour
                 if (st.laid)
                 {
                     float h = 0.5f + 0.5f * TestGround.Hash(salt, k, 571);
-                    bool lichen = face.y > 0.55f ? h < LaidLichen : h < LaidSideLichen;
-                    tone = lichen ? new Vector2((Mathf.Floor((0.5f + 0.5f * TestGround.Hash(salt, k, 573)) * Tones * 0.999f) + 0.5f) / Tones, 2.5f / StoneRows) : new Vector2(column, 1.5f / StoneRows);
+                    bool lichen = face.y > 0.55f ? h < LaidLichen * (st.dark ? 0.5f : 1f) : h < LaidSideLichen;
+                    tone = lichen ? new Vector2((Mathf.Floor((0.5f + 0.5f * TestGround.Hash(salt, k, 573)) * Tones * 0.999f) + 0.5f) / Tones, 2.5f / StoneRows) : new Vector2(column, (st.dark ? 3.5f : 1.5f) / StoneRows);
                 }
                 uv.Add(tone); uv.Add(tone); uv.Add(tone);
                 tri.Add(i0); tri.Add(i0 + 1); tri.Add(i0 + 2);

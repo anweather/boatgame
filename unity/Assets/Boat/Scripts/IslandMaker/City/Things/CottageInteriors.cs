@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Every lived-in cottage of the valley's fishing quarter and of the five village plans as the interior plan takes it (C147): its walls, door, windows and chimney end exactly as the test grounds draw it (QuarterPieces.Cottage for the quarter, CottageDress for the villages), and its household's trade and standing from the plan's own use of the building (a fisher in the quarter, the cove and the fjord; a farmer, a labourer, the smith or the miller in the field village; a woodman, a charcoal burner or the forester in the forest; a farmer, a quarrier or the miller in the mountains; the alewife at the cove's alehouse), each laid out by InteriorPlan.
+// Every lived-in cottage of the valley's fishing quarter and of the six village plans as the interior plan takes it (C147): its walls, door, windows and chimney end exactly as the test grounds draw it (QuarterPieces.Cottage for the quarter, CottageDress for the villages), and its household's trade and standing from the plan's own use of the building (a fisher in the quarter, the cove and the fjord; a farmer, a labourer, the smith or the miller in the field village; a woodman, a charcoal burner or the forester in the forest; a farmer, a quarrier or the miller in the mountains; a reindeer herder (a farmer of the herd) or a sealer (a fisher) on the tundra; the alewife at the cove's alehouse), each laid out by InteriorPlan.
 public static class CottageInteriors
 {
     public const string Quarter = FishingQuarter.Key;
 
-    public static readonly string[] Places = { Quarter, CoastalVillageDrawn.Key, FieldVillageDrawn.Key, FjordVillageDrawn.Key, ForestVillageDrawn.Key, MountainVillageDrawn.Key };
+    public static readonly string[] Places = { Quarter, CoastalVillageDrawn.Key, FieldVillageDrawn.Key, FjordVillageDrawn.Key, ForestVillageDrawn.Key, MountainVillageDrawn.Key, TundraVillageDrawn.Key };
 
     static readonly Dictionary<string, List<InteriorLayout>> made = new();
 
@@ -35,6 +35,7 @@ public static class CottageInteriors
         FjordVillageDrawn.Key => Fjord(),
         ForestVillageDrawn.Key => Forest(),
         MountainVillageDrawn.Key => Mountain(),
+        TundraVillageDrawn.Key => Tundra(),
         _ => new List<InteriorCottage>(),
     };
 
@@ -112,7 +113,7 @@ public static class CottageInteriors
                 float d = Vector2.Distance(v.houses[i].at, p);
                 if (d < near) { near = d; best = i; }
             }
-            if (best >= 0) list.Add(FromDrawn(v.houses[best], place, name, trade, standing));
+            if (best >= 0 && !v.houses[best].AFrame) list.Add(FromDrawn(v.houses[best], place, name, trade, standing));
         }
         return list;
     }
@@ -168,5 +169,12 @@ public static class CottageInteriors
         MountainUse.Cottage => (true, b.name, CottageTrade.Quarrier, Standing.Low),
         MountainUse.MillerHouse => (true, b.name, CottageTrade.Miller, Standing.Middle),
         _ => (false, b.name, CottageTrade.Quarrier, Standing.Low),
+    });
+
+    static List<InteriorCottage> Tundra() => Matched(TundraVillageDrawn.Of(), TundraVillageDrawn.Key, TundraVillage.Buildings, b => b.footprint.centre, b => b.use switch
+    {
+        TundraUse.House => (true, b.name, CottageTrade.Farmer, TundraVillage.Plot(b.plot).standing == TundraStanding.Better ? Standing.Middle : Standing.Low),
+        TundraUse.Cottage => (true, b.name, CottageTrade.Fisher, Standing.Low),
+        _ => (false, b.name, CottageTrade.Fisher, Standing.Low),
     });
 }

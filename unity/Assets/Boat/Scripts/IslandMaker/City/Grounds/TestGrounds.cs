@@ -103,6 +103,7 @@ public static class TestGrounds
         [MountainVillageDrawn.Key] = MountainVillageDrawn.Make(),
         [FieldVillageDrawn.Key] = FieldVillageDrawn.Make(),
         [ForestVillageDrawn.Key] = ForestVillageDrawn.Make(),
+        [TundraVillageDrawn.Key] = TundraVillageDrawn.Make(),
     };
 
     public static ITestGround Current { get; private set; } = all[Valley];
