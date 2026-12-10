@@ -29,7 +29,7 @@ public class HomeVillageLaidTests
             var wanted = Lines(HomeVillage.Lay(HomeVillageLaid.Site(plain)));
             HomeVillageLaid.Fill();
             var island = IslandPlan.MakeHome(seed);
-            Assert.That(island.finished, Is.True);
+            Assert.That(island.Finished, Is.True);
             Assert.That(Lines(HomeVillageLaid.PlanOf(island)), Is.EqualTo(wanted));
         }
         finally
@@ -48,9 +48,9 @@ public class HomeVillageLaidTests
         {
             HomeVillageLaid.Fill();
             var island = IslandPlan.MakeHome(1);
-            island.finished = false;
+            island.Finished = false;
             Assert.That(island.VillageGround, Is.Null);
-            island.finished = true;
+            island.Finished = true;
             Assert.That(island.VillageGround, Is.Not.Null);
         }
         finally

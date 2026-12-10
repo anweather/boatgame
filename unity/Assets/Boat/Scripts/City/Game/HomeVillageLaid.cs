@@ -18,7 +18,7 @@ public static class HomeVillageLaid
         IslandPlan.VillageGroundOf = GroundOf;
     }
 
-    public static bool Ready(IslandPlan island) => island.finished && island.path != null && island.villageRound > 0f;
+    public static bool Ready(IslandPlan island) => island.Finished && island.path != null && island.villageRound > 0f;
 
     public static HomeVillagePlan PlanOf(IslandPlan island)
     {
@@ -34,7 +34,7 @@ public static class HomeVillageLaid
                 laid.Add(island, plan);
             }
         }
-        if (island.finished)
+        if (island.Finished)
         {
             lastIsland = island;
             lastPlan = plan;

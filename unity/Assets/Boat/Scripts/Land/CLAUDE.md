@@ -671,7 +671,7 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
   in beaten earth `PadFloorOver` over the pad and solid, so the island's 3 m ground grid no longer pokes up through
   where one walks), and a flight of stone steps up the retaining wall wherever a way crosses it (`Flights`, the test
   grounds' `WorkedGround.FlightStones`, a ramp under them), the wall's stones left out there. The bottom rail stops at
-  the doorway. The plan is laid only once the home island's plan is finished (`IslandPlan.finished`, after its hill path
+  the doorway. The plan is laid only once the home island's plan is finished (`IslandPlan.Finished`, a property so the islands' kept fingerprints hold, after its hill path
   is found; `HomeVillageLaid`, plain, `core/Tests.Integration.Islands/HomeVillageLaidTests`: seed 2 was laid against a
   path still being tried). `node tools/measure/land/home-doors.mjs` stands the player by the fire and walks it along the
   plan's ways into every home and out again: before, the long houses, the stilt houses and the shed stopped at their
