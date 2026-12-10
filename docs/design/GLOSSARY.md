@@ -539,6 +539,19 @@ and the sailing word follows once in brackets.
   and split fish dry on), **cottages** with **lean-tos** (a store under a one-sided roof against a wall) and **privies**,
   walled **hay meadows** with **hay racks** (fences the cut hay is hung on to dry), and better houses on terraces up a
   **zig-zag path** (legs across the slope joined by hairpin turns).
+**The starting village's new plan** (C149), its **stone platform**, **stilts**, **steps** and **canoe shed**, and the island people's things: **sleeping mat**, **carved bowl**, **gourd**, **fish trap**, **net-mending frame**, **paddle** (a household's), **coconut grater**, **mortar** and **fish-drying rack**
+: The starting village laid again fresh in plain data (the user, 2026-12-09: "start over"), on the starting island's
+  own ground, keeping the island people's look (`IslandMaker/City/HomeVillage/`, `HomeVillage.Lay`): round reed huts and
+  woven long houses, each with a household and its trade. A hut stands on **stone footings** on level ground, on a
+  **stone platform** where the slope asks for a pad (cut into the hill above, filled below, its stone face holding the
+  fill), or on **stilts** on the low slope to the bay, each post as long as its ground asks, with **steps** (a notched
+  log) down from its door. The **canoe shed** is the boatwright's open roof on posts over a finished canoe. What a
+  household owns, at the furniture kit's end (`ThingKind`): a **sleeping mat** of plaited pandanus (rolled by day for
+  some), a **carved bowl** of one piece of wood, a **gourd** for water, a **fish trap** of split cane (a long funnel trap
+  or a squat pot), a **net-mending frame** (a pole on two forked posts with a net hung on it), a **paddle** carved from one
+  piece (a steering paddle has a crutch grip), a **coconut grater** (a low seat with a shell grater on its neck), a
+  **mortar** with its pestle (or a pounding board), and a **fish-drying rack** (split fish hung on cords between forked
+  posts). No box beds, tables, chairs or barrels: they are not these people's.
 **Sheet joints**, **water streaks**, the **water's mark** and a **wind-cut mat** (a biome test ground's)
 : How a bare rock face is drawn on a test ground (C143's overnight rounds, `TestGroundSurface.hlsl`, `TestGrounds.FaceShade`).
   Granite (the fjord's and the mountain's walls, `ITestGround.Granite`) splits in **sheet joints**, cracks curving along

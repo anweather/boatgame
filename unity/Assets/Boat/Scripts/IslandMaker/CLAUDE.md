@@ -19,6 +19,12 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
 - **A household's things** (C146): `City/Things/`, the furniture kit: `ThingKind` (the catalog), `ThingBody` (the one
   rule of sizes), `ThingKit.Make(kind, variation, wall)` (a `ThingRecipe` of `ThingPart`s), `ThingMesh` (its triangles);
   `ThingKitTests`, drawn by `things-kit <folder>`. The detail: `../../../../docs/building-kit.md`, "A household's things".
+- **The starting village's new plan** (C149): `City/HomeVillage/`, `HomeVillage.Lay(HomeVillageSite)` on the island's
+  ground handed in by the caller (this module names nothing of the islands' plan): the game's pieces where play lays
+  them, nine homes with households and trades on footings, a cut and filled stone platform or stilts, worn ways, the
+  shore's canoes and racks, the bare ground, and every household's things (the kit's island kinds, `HomeThingKit`);
+  `HomeVillageTests`, drawn by `home-village <folder> [seed]`. Not drawn in play yet: what the PC must do is in
+  `docs/design/studies/home-village-new/README.md`.
 
 - **`Biome`** and **`Biomes.All`**: 22 biomes. A new biome is a new entry: warmth, wetness, strangeness (0 to 1),
   the reef's and cliffs' shares, peak and radius ranges, the landforms it takes, a `GroundLook` (name and colour)
