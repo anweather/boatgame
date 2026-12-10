@@ -16,6 +16,8 @@
   rogue waves (B135, B163).
 - **Built and waiting:** the starting village rebuilt (`feature/C149-home-village`; the user judges it once, on the
   grown island); the grown home island's shape (`feature/C151-cloud-home-island-grown`, behind a switch that is off);
+  the grown home island telling its true size to the swell, breeze, whirlpools, birds, far view, chart, plant zones,
+  sea cliffs and the bench's reef view, one shape for every seed (`feature/C154-cloud-home-true-size`, the switch still off);
   the fjord town's plan (`feature/C152-cloud-fjord-city`); the plants' second round (`feature/F60-flora-round2`,
   waiting on the user's word on its pairs).
 - **Two plans the work now follows:** the grown home island goes into the game in ten steps
