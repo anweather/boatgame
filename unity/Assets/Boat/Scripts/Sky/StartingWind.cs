@@ -2,7 +2,7 @@
 public static class StartingWind
 {
     public const float Warns = 8f, Holds = 4f, Rises = 0.5f;
-    public const float GustAt = 120f, GustStrength = 5f, GustLeaves = 0.5f;
+    public const float GustAt = 120f, GustStrength = 6f, GustLeaves = 0.5f;
 
     public static float Strength(double time, double strikes, float breeze, float gust, float leaves, bool felt)
     {
