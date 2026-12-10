@@ -152,6 +152,32 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   over the ground; `tools/views/near/valley-isle-views.txt`), and the bench `-bench-isles` (the valley isle and the
   forest island each 1 km off its landing, on its beach and 400 m inland). The sites the dress lays are in its plan
   only: like a made island's minor and major sites, nothing draws them in play yet.
+- **The fjord island (C168, the core only; GLOSSARY: fjord island, site ground).** `FjordIsland.For(seed)`
+  (`Scripts/IslandMaker/`, plain sums, not in the game): fixed from home as the valley isle is (D55's way), its middle
+  `FjordIsland.Centre`, `Away` 50.5 km at `Bearing` 10 degrees from `World.HomeCentre`, in the cold band; the place clearest
+  of the maker's islands, the plan's own and the sea lanes over seeds 1 to 20 (`fjord-island place 20`: 907 m past the
+  layout's apart and a lane's kilometre at worst, `FjordIslandTests.ItsPlaceIsClearOfEveryOtherIslandAndTheSeaLanes`, long).
+  Its ground is a `SiteGround` (`Scripts/IslandMaker/SiteGround.cs`: a ground's heights in its own frame, its kept bounds,
+  its blend, its place and turn; `Blended(p, own)` is the site's own height inside the kept bounds, the island's own past
+  the blend, a smooth step between) holding `FjordGround` exact over x 240 to 700, z 300 to 910 of the test ground's frame
+  (the fjord village and the fjord town), turned so the inlet's mouth faces home; round it `OwnSite`: the test ground's
+  trough carried on to the coast (`Main`, the valley's head lifted north of the kept ground; `Trough`, worked only within
+  `MainFar` 650 m of its line, unworn past the blend), a second inlet that bends to a round head with its delta
+  (`Second`, `secondLine`, `secondApex`; its place, heading, bend and length the seed's), the coast as a squared ellipse
+  2.0 by 2.6 km wobbled by the seed with plain noise and coves over the ground (`Inland`, `Ragged`, `Cove`; held out
+  either side of the main mouth, `GateNear`), the strandflat 0 to 330 m wide, narrowed toward the weather
+  (`WorldSites.WeatherFrom`) and gone at the mouth (`StrandWidth`), the fells (`Plateau`: horns, aretes, knobs scoured
+  along the rock's `grain`; `Land`: the rise from the strandflat, a cliff where it is gone, spurs down the flanks;
+  `Grained`: the kept walls' ribs and ledges on steep ground), side valleys (`valleys`, `FjordValley`: a U from a cirque,
+  a tarn in about one in three, hanging over an inlet with a gully, opening on the strandflat or flooding into a bay),
+  skerries where the grain's relief rises over a level that climbs offshore (`Relief`, `Sea`, `Skerries(step)` counts
+  them), none within 170 m of a lane (`LaneRoom`), and a sill where each inlet meets the shelf, the main lane's channel
+  17.5 m deep through the skerry belt (`SeaSide`). `CoverOf` gives the covers outside the kept ground (tarns, streams,
+  the delta's stream). `LaneLeast`, `LandsAtTheSlip` (the lane up the inlet and the river to the fjord village's
+  slip, `IslandCheck.Landable` at its end), `Grid(step)` (893 x 893 at 4 m in about 0.6 s on 4 threads). Pictures:
+  `dotnet run --project core/Islands -c Release -- fjord-island <folder> [seed]`, kept in
+  `docs/design/studies/settlements-in-the-world/fjord-island/`. Tests `FjordIslandTests`, `SiteGroundTests`. Not in
+  `IslandWorld`, not raised: the steps into play are in that folder's README.
 - **The forest island (B147; GLOSSARY: forest island).** `IslandPlan.Forest(seed)`, one plan a seed, kept (as
   `Wreck`): kind `IslandKind.Tall`, its ground made by `TallLand` (the same file), which `Shape` hands it to; no flax
   (`Flax.Grows` wants `High`), no palms, no reef, no land or sea breeze yet (`LandAndSeaBreeze.Share` gives a new kind
