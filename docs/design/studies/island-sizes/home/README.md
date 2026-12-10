@@ -7,7 +7,12 @@ switch. The game still makes today's island; nothing is drawn in Unity yet.
 
 Pictures, seed 1 (the game's), from `dotnet run --project core/Islands -c Release -- home-island <folder> [seed]`. Round 3
 answers the user's two faults with round 2: today's island still read as a knob on a thin neck (it was kept whole inside
-a 150 m circle), and the ridge from the dock was a single smooth cone. All six pictures are redrawn:
+a 150 m circle), and the ridge from the dock was a single smooth cone. Round 4 (2026-12-10) answers the next fault: from
+the dock the ridge's second top was a flat-topped slab with ribbed sides, a cut-off cylinder (the crest swung 330 m
+aside to it over 230 m of ridge and stood on the south shore, its flanks the ridge's cross-section sheared, its gullies
+parallel lines across the ridge). It is now a summit of its own: a round dome with a broken, rounded top (`WestTopAt`,
+`WestShoulderAt`), spurs and gullies running down every side, set further from the shore (`WestAside` 260 m), lower than
+the summit, the saddle between them kept. All the pictures are redrawn:
 
 - `hillshade.png`: from above, north up, 2 m a pixel, lit from the north-west, contours every 50 m, tinted by the island
   flora study's zones (deep sea dark blue, reef pale green-blue, lagoon blue-green with coral heads, strand sand, salt
@@ -39,10 +44,10 @@ a 150 m circle), and the ridge from the dock was a single smooth cone. All six p
 |---|---|---|
 | Land | 0.046 km², about 240 m across | 1.35 km², 1,716 by 1,110 m, one island, the village on its east point |
 | Shoulder | | at least 268 m across from 120 m behind the village to 600 m, today's hills its foothills |
-| Peak | 21.3 m | 314 m, 1,000 m from the dock head; a saddle (202 m on the crest's line) and a west peak of about 270 m to the other side |
-| Skyline from the dock | | the summit 17.5 degrees up; the west peak 27 degrees to its left, 11.7 degrees up, the saddle between 0.8 degrees under it; three buttress spurs toward the dock standing over 15 m above their gullies |
+| Peak | 21.3 m | 314 m, 1,000 m from the dock head; a saddle (226 m on the crest's line) and a west peak of 271 m to the other side, a rounded summit of its own |
+| Skyline from the dock | | the summit 17.5 degrees up; the west peak 23.5 degrees to its left, 12 degrees up, the saddle between 0.8 degrees under it; three buttress spurs toward the dock standing over 15 m above their gullies |
 | Falls | | 63 m, 826 m from the dock head, the whole drop in sight from it, out of a hanging valley on the summit's dock face |
-| Valleys | none | 3: the falls' valley to the south coast (889 m), one to the north coast (738 m), one from the west peak to the west (493 m), each from 200 to 245 m to a small delta |
+| Valleys | none | 3: the falls' valley to the south coast (879 m), one from the saddle to the north coast (713 m), one from the west peak to the west coast (848 m), each from 225 to 255 m to a small delta |
 | Reef | a ring at about 190 m | today's by the gap, 120 m either side of it, joined to a new ring 150 to 250 m off the new shore |
 | Ground grid | 257² at 3 m, about 5 MB of mesh | 805² at 3 m (half 1,206 m), on today's points, about 44 MB; 4 collider tiles |
 | Heights over the grid | 0.14 s | 2.7 to 3.1 s, one thread, .NET, a 4-core cloud machine; the plan itself 0.25 s |
@@ -72,9 +77,13 @@ dry lee 0.33, montane 0.07, cloud forest 0.06, top 0.01.
   side (`PointAshore`) into the broad outline (narrow on the side of the world's middle, `EastNarrow`, so the start stays
   open sea; broad on the other, `EastBroad`), one beach line and one reef.
 - **The ridge** (`CrestHeight`, `CrestAside`, `Relief`, `Buttress`). The crest runs from the foothills out to the summit
-  140 m to one side of the line from the dock and on to the west peak 330 m to the other side, with a saddle between, so
-  from the dock both tops stand on the skyline. Near the two tops the flanks are sharper (`PeakSharp`). Three buttress
-  spurs fan from the summit toward the dock with gullies between; spurs and gullies run down every flank.
+  140 m to one side of the line from the dock and on toward the west peak 260 m to the other side, with a saddle between,
+  so from the dock both tops stand on the skyline. Near the summit the flanks are sharper (`PeakSharp`). Three buttress
+  spurs fan from the summit toward the dock with gullies between; spurs and gullies run down every flank. The west peak
+  (round 4) is not the ridge's cross-section but a dome of its own about 520 m round (`Dome`, `WestRound`, its reach
+  uneven by direction, `WestUneven`), its top rounded (`WestTop`) and broken by a shoulder 70 m off it a little lower
+  (`WestShoulderAt`), five spurs running down it (`WestSpurs`) with winding gullies between them (`WestFine`), joined to the
+  ridge where they meet, so the saddle stays (`CrestRaw` is the ridge's crest and the dome's along the spine).
 - **The hanging valley and its falls.** The first stream rises 140 m from the summit on its dock face, between two
   buttresses, runs 70 m in a shallow hanging valley 32 m wide, and leaves it over a step of about 60 m into a deeper valley
   that runs on toward the dock for 260 m before it turns for the coast, so the falls stands in a notch seen straight on

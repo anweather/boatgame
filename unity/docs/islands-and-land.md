@@ -727,9 +727,11 @@ whose grid stays at 3 m on today's points (805² on seed 1, about 44 MB of mesh,
   268 m across on seed 1 from 120 m behind the village), narrow on the side of the world's middle so the start stays open
   sea (`EastNarrow`, `EastBroad`), one beach line and one reef (today's ring kept by the gap, the new one beyond).
 - **The ridge:** the crest (`CrestHeight`, `CrestAside`) runs out to the summit (about 310 m) off to one side and across to
-  a west peak (about 270 m) on the other, a saddle between, so both tops stand on the skyline from the dock; near the tops
+  a west peak (about 270 m) on the other, a saddle between, so both tops stand on the skyline from the dock; near the summit
   the flanks are sharper (`PeakSharp`); buttress spurs fan from the summit toward the dock with gullies between
-  (`Buttress`); spurs and gullies run down every flank (`Relief`).
+  (`Buttress`); spurs and gullies run down every flank (`Relief`). The west peak is a summit of its own (round 4): a dome
+  about 520 m round (`Dome`, `WestRound`), its top rounded and broken by a lower shoulder (`WestTopAt`, `WestShoulderAt`),
+  spurs and winding gullies down every side (`WestSpurs`), joined to the ridge's crest (`RidgeRaw`) where they meet.
 - **The streams:** three, each walked down the fall line with a sway, in a valley whose walls follow a smooth axis and
   whose floor widens into a floodplain near the sea, where it meanders and leaves a small delta; the bed falls at least
   0.2% a step and never cuts below 0.4 of the ground's height, so no valley floods inland. The first rises in a hanging

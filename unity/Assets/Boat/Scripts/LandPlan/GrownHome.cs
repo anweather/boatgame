@@ -80,8 +80,10 @@ public sealed class GrownHome
     public const int TurnTries = 60, Shaped = 1;
     public const float LaneStep = 5f, OldLift = 3f, SameRidge = 0.5f, TopSearch = 200f, TopStep = 8f;
     public const float Long = 1610f, Wide = 1100f, Peak = 300f, EastEnd = -60f, EastNarrow = 0.4f, EastBroad = 0.92f, TaperReach = 0.45f, Rounding = 2.3f;
-    public const float PeakAt = 850f, KnobAway = 230f, KnobShare = 0.88f, KnobFall = 120f, SpurAway = 300f, SpurShare = 0.55f, SpurFall = 120f;
-    public const float SummitAside = 140f, WestAside = 330f, PeakSharp = 1.2f, PeakSharpReach = 200f;
+    public const float WestRound = 520f, WestTop = 0.15f, WestFlank = 1.8f, WestBroken = 70f, WestBrokenShare = 0.94f, WestGullies = 2.4f, WestSoft = 12f, WestUneven = 0.3f, WestWind = 2.4f, WestAround = 2.2f, WestFine = 0.6f, WestSpurHigh = 45f;
+    public const int WestSpurCount = 5;
+    public const float PeakAt = 850f, KnobAway = 230f, KnobShare = 0.87f, SpurAway = 300f, SpurShare = 0.55f, SpurFall = 120f;
+    public const float SummitAside = 140f, WestAside = 260f, PeakSharp = 1.2f, PeakSharpReach = 200f;
     public const float ButtressHigh = 70f, ButtressFrom = 50f, ButtressTo = 520f, ButtressGully = 0.32f, ButtressWide = 20f, ButtressSpread = 0.07f;
     public const float HangFrom = 140f, HangLip = 210f, FallsDrop = 58f, FallsReach = 380f, HangFloor = 16f, FallsOpen = 260f, FallsFacing = 0.75f;
     public const float EastFall = 330f, WestFall = 185f, FootHigh = 34f, FootRise = 420f, WestFoot = 420f, CrestJoin = 3f, CrestWobble = 0.06f;
@@ -479,7 +481,7 @@ public sealed class GrownHome
 
     public Vector2 Summit => World(peakAt, Spine(peakAt));
 
-    public Vector2 WestPeak => World(knobAt, Spine(knobAt));
+    public Vector2 WestPeak => World(WestTopAt.x, WestTopAt.y);
 
     float Outline(Vector2 st, float alongReach, float eastReach, float sideReach)
     {
@@ -519,18 +521,45 @@ public sealed class GrownHome
 
     public float ReefDistance(Vector2 xz) => SMin(NewReefDistance(xz), OldReefDistance(xz), JoinRound);
 
-    float CrestRaw(float s)
+    float RidgeRaw(float s)
     {
         float foot = FootHigh * Smooth01((s - eastEnd) / FootRise) * (1f - Smooth01((s - (eastEnd + length - WestFoot)) / WestFoot));
         float main = peak * Mathf.Exp(-Sq((s - peakAt) / (s <= peakAt ? EastFall : WestFall)));
-        float knob = peak * KnobShare * Mathf.Exp(-Sq((s - knobAt) / KnobFall));
         float spur = peak * SpurShare * Mathf.Exp(-Sq((s - spurAt) / SpurFall));
-        float joined = Mathf.Pow(Mathf.Pow(foot, CrestJoin) + Mathf.Pow(main, CrestJoin) + Mathf.Pow(knob, CrestJoin) + Mathf.Pow(spur, CrestJoin), 1f / CrestJoin);
+        float joined = Mathf.Pow(Mathf.Pow(foot, CrestJoin) + Mathf.Pow(main, CrestJoin) + Mathf.Pow(spur, CrestJoin), 1f / CrestJoin);
         float wobble = 1f + CrestWobble * 2f * (Fbm(new Vector2(s / 130f, 3.7f) + noiseAt * 0.001f, 3) - Fbm(new Vector2(peakAt / 130f, 3.7f) + noiseAt * 0.001f, 3)) * Smooth01(Mathf.Abs(s - peakAt) / 60f);
         return joined * wobble;
     }
 
+    float Joined(float a, float b) => Mathf.Pow(Mathf.Pow(a, CrestJoin) + Mathf.Pow(b, CrestJoin), 1f / CrestJoin);
+
+    float CrestRaw(float s) => Joined(RidgeRaw(s), WestRaw(new Vector2(s, Spine(s))));
+
     public float CrestHeight(float s) => CrestRaw(s) * peak / Mathf.Max(1f, crestTop);
+
+    public Vector2 WestTopAt => new Vector2(knobAt, Spine(knobAt));
+
+    public Vector2 WestShoulderAt
+    {
+        get
+        {
+            var top = WestTopAt;
+            var toDock = (Local(facedFrom) - top).normalized;
+            return top + new Vector2(-toDock.y, toDock.x) * WestBroken;
+        }
+    }
+
+    float WestRaw(Vector2 st) => SMax(Dome(st, WestTopAt, peak * KnobShare), Dome(st, WestShoulderAt, peak * KnobShare * WestBrokenShare), WestSoft);
+
+    float Dome(Vector2 st, Vector2 top, float high)
+    {
+        var off = st - top;
+        var way = off / Mathf.Max(1e-3f, off.magnitude);
+        float u = off.magnitude / (WestRound * (1f + WestUneven * 2f * Fbm(way * 1.1f + noiseAt * 0.001f + new Vector2(5f, 3f), 2)));
+        if (u >= 1f) return 0f;
+        float rounded = (Mathf.Sqrt(u * u + WestTop * WestTop) - WestTop) / (Mathf.Sqrt(1f + WestTop * WestTop) - WestTop);
+        return high * Mathf.Pow(1f - rounded, WestFlank);
+    }
 
     public float Relief(Vector2 st)
     {
@@ -543,17 +572,49 @@ public sealed class GrownHome
         float a = Mathf.Abs(t - spine) / sideHalf;
         if (a >= 1f) return 0f;
         float rounded = (Mathf.Sqrt(a * a + Crest * Crest) - Crest) / (Mathf.Sqrt(1f + Crest * Crest) - Crest);
-        float e = CrestHeight(s);
-        float sharp = PeakSharp * Mathf.Max(Mathf.Exp(-Sq((s - peakAt) / PeakSharpReach)), Mathf.Exp(-Sq((s - knobAt) / PeakSharpReach)));
-        float high = e * Mathf.Pow(1f - rounded, Flank + sharp);
-        high += Buttress(st, high);
+        float scale = peak / Mathf.Max(1f, crestTop);
+        float e = RidgeRaw(s) * scale;
+        float sharp = PeakSharp * Mathf.Exp(-Sq((s - peakAt) / PeakSharpReach));
+        float ridge = e * Mathf.Pow(1f - rounded, Flank + sharp);
+        ridge += Buttress(st, ridge);
         float bend = Fbm(new Vector2(s * 0.004f, a * 1.3f) + noiseAt * 0.002f, 2) * 70f;
         var q = new Vector2((s + bend) * GullyEvery, a * GullyDown + (t >= spine ? 0f : 41f)) + noiseAt * 0.003f;
+        float mid = Smooth01(a / 0.22f) * (1f - Smooth01((a - 0.62f) / 0.38f));
+        ridge = Mathf.Max(0f, ridge + GullyShare * e * mid * Gully(q));
+        float west = WestRaw(st) * scale;
+        if (west <= 0f) return ridge;
+        var off = st - WestTopAt;
+        float u = off.magnitude / WestRound;
+        var way = off / Mathf.Max(1e-3f, off.magnitude);
+        var wind = new Vector2(Fbm(way * 1.7f + new Vector2(u * 1.3f, 31f) + noiseAt * 0.002f, 2), Fbm(way * 1.7f + new Vector2(u * 1.3f, 77f) + noiseAt * 0.002f, 2)) * WestWind;
+        var w = way * WestAround + wind + new Vector2(u, u * 0.7f) * WestGullies + noiseAt * 0.003f;
+        float wmid = Smooth01((u - WestTop * 0.5f) / 0.22f) * (1f - Smooth01((u - 0.6f) / 0.4f));
+        float deep = 0.35f + 0.65f * Smooth01(Fbm(way * 2.3f + new Vector2(u * 2f, 151f) + noiseAt * 0.002f, 2) * 2f + 0.5f);
+        west = Mathf.Max(0f, west + WestSpurs(off, u, west) + GullyShare * WestFine * peak * KnobShare * wmid * deep * Gully(w));
+        return Joined(ridge, west);
+    }
+
+    float WestSpurs(Vector2 off, float u, float high)
+    {
+        float r = off.magnitude;
+        if (r < 1f) return 0f;
+        float most = 0f;
+        for (int i = 0; i < WestSpurCount; i++)
+        {
+            float at = (i + Seeded.Plan(Shaped, 1540 + i) * 0.6f) * 360f / WestSpurCount;
+            float bend = Fbm(new Vector2(u * 2.2f, i * 7.3f) + noiseAt * 0.002f, 2) * 40f;
+            float aside = Mathf.Abs(Mathf.DeltaAngle(Mathf.Atan2(off.y, off.x) * Mathf.Rad2Deg, at + bend)) * Mathf.Deg2Rad * r;
+            most = Mathf.Max(most, Mathf.Exp(-Sq(aside / (ButtressWide + ButtressSpread * r))));
+        }
+        float amp = WestSpurHigh * Smooth01((u - 0.08f) / 0.25f) * (1f - Smooth01((u - 0.55f) / 0.4f)) * Mathf.Clamp01(high / 50f);
+        return amp * (most - ButtressGully);
+    }
+
+    static float Gully(Vector2 q)
+    {
         float c1 = Sq(1f - Mathf.Abs(2f * IslandPlan.Noise(q)));
         float c2 = Sq(1f - Mathf.Abs(2f * IslandPlan.Noise(Rotate(q) * 2.1f + new Vector2(17f, 5f))));
-        float gully = 0.47f - c1 - 0.45f * c2;
-        float mid = Smooth01(a / 0.22f) * (1f - Smooth01((a - 0.62f) / 0.38f));
-        return Mathf.Max(0f, high + GullyShare * e * mid * gully);
+        return 0.47f - c1 - 0.45f * c2;
     }
 
     public float Buttress(Vector2 st, float high)
