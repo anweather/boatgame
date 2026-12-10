@@ -28,7 +28,7 @@ public static class ThingPieces
         };
     }
 
-    public static SolidShape Shape(ThingShape s) => s == ThingShape.Box ? SolidShape.Box : SolidShape.Round;
+    public static SolidShape Shape(ThingShape s) => s == ThingShape.Box ? SolidShape.Box : SolidShape.Smooth;
 
     public static int Variation(ThingKind kind, int seed, int n)
     {

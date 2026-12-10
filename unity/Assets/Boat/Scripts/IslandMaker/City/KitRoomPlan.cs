@@ -147,7 +147,7 @@ public static class KitRoomPlan
         var local = new Quaternion(-s.turn.x, -s.turn.y, -s.turn.z, s.turn.w) * (p - s.at);
         float hx = s.size.x * 0.5f, hy = s.size.y * 0.5f, hz = s.size.z * 0.5f;
         if (Mathf.Abs(local.y) > hy) return false;
-        bool round = s.shape == SolidShape.Round || s.shape == SolidShape.Cone || s.shape == SolidShape.Dome || s.shape == SolidShape.RoundThatch;
+        bool round = s.shape == SolidShape.Round || s.shape == SolidShape.Smooth || s.shape == SolidShape.Cone || s.shape == SolidShape.Dome || s.shape == SolidShape.RoundThatch;
         if (!round) return Mathf.Abs(local.x) <= hx && Mathf.Abs(local.z) <= hz;
         float u = local.x / Mathf.Max(hx, 1e-4f), v = local.z / Mathf.Max(hz, 1e-4f);
         return u * u + v * v <= 1f;

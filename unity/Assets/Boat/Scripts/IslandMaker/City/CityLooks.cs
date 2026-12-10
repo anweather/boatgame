@@ -76,7 +76,7 @@ public static class CityLooks
         { Linen, (KitLook.Cloth, T(1.22, 1.2, 1.1)) },
         { Madder, (KitLook.Cloth, T(0.95, 0.56, 0.5)) },
         { Woad, (KitLook.Cloth, T(0.62, 0.72, 0.92)) },
-        { Smoked, (KitLook.Stone, T(0.86, 0.8, 0.72)) },
+        { Smoked, (KitLook.Stone, T(0.6, 0.55, 0.49)) },
     };
 
     public static KitLook SharedPaint(string id) => shared[id].paint;

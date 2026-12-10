@@ -22,8 +22,10 @@ public static class CottageDress
         VillageWalling.Cob => CityLooks.Cob,
         VillageWalling.Log => LogLook(seed),
         VillageWalling.RubbleAndLog => CityLooks.Dulled,
-        _ => CityLooks.WornPlank,
+        _ => PlankLook(seed),
     };
+
+    public static string PlankLook(int seed) => U(seed, 1, 801) < 0.45f ? CityLooks.Tarred : CityLooks.WornPlank;
 
     public static string LogLook(int seed) => U(seed, 5, 901) < 0.7f ? CityLooks.OldLog : CityLooks.Log;
 
@@ -133,7 +135,7 @@ public static class CottageDress
             float high = top - bottom;
             var c = World(h, new Vector3(mid + 0.04f * H(seed, n, 965), 0f, z));
             float w = wide * (n == 0 ? 1f : 0.9f + 0.15f * U(seed, n, 967));
-            s.stones.Add(new TestStone(new Vector3(c.x, h.floor + bottom + high * 0.5f + high * 0.35f, c.z), w, high / w, h.Turn + 3f * H(seed, n, 969), 0.1f + 0.35f * U(seed, n, 971), TestGroundScatter.Shapes + (seed + n) % TestGroundScatter.Slabs, tread, 1.5f * H(seed, n, 973)));
+            s.stones.Add(new TestStone(new Vector3(c.x, h.floor + bottom + high * 0.5f + high * 0.35f, c.z), w, high / w, h.Turn + 3f * H(seed, n, 969), 0.1f + 0.35f * U(seed, n, 971), TestGroundScatter.Shapes + (seed + n) % TestGroundScatter.Slabs, tread, 1.5f * H(seed, n, 973), true));
             n++;
             top -= StepRise * (0.9f + 0.2f * U(seed, n, 975));
             z -= tread * 0.5f + StepTread * 0.5f;
@@ -239,9 +241,12 @@ public static class CottageDress
         s.stones.Add(new TestStone(new Vector3(w.x, w.y + high * 0.35f, w.z), (to - from) * 0.97f, high / Mathf.Max(0.05f, (to - from) * 0.97f), turn, tone, TestGroundScatter.Shapes + Mathf.Abs((int)(mid * 31f) + side) % TestGroundScatter.Slabs, depth, 0f, true));
     }
 
+    public const float TurfTufts = 0.6f;
+
     static void Grass(TestGroundScatter s, VillageHouse h)
     {
-        float span = h.deep * 0.5f + 0.35f;
+        float half = h.deep * 0.5f, span = half + CottageRoof.Eave;
+        float over = (GabledThatch.Body + 0.01f) / Mathf.Cos(CottageRoof.Pitch(h.deep, h.rise));
         int n = 0;
         for (float x = -0.2f; x < h.wide + 0.2f; x += 0.42f)
             for (float d = 0.1f; d < span - 0.1f; d += 0.42f)
@@ -249,10 +254,10 @@ public static class CottageDress
                 {
                     n++;
                     float u = U(n, h.seed, 941), v = U(n, h.seed, 943);
-                    if (u < 0.25f) continue;
+                    if (u < TurfTufts) continue;
                     float along = x + 0.3f * H(n, h.seed, 945), down = d + 0.3f * H(n, h.seed, 947);
                     float z = h.deep * 0.5f + side * (span - down);
-                    float y = h.eaves - 0.05f + h.rise * down / span + 0.08f;
+                    float y = h.eaves + h.rise * (1f - (span - down) / half) + over;
                     var w = World(h, new Vector3(along, y, z));
                     var kind = v < 0.08f ? TestTuftKind.Fern : TestTuftKind.Tussock;
                     s.tufts.Add(new TestTuft(w, 0.3f + 0.35f * v, 0.18f + 0.3f * u, 360f * u, 0.15f + 0.75f * v, kind));

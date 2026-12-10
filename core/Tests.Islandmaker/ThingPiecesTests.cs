@@ -187,9 +187,17 @@ public class ThingPiecesTests
         var shut = new KitRecipe("plain", "cottage", BuildingRole.PoorHouse, false, 6f, 5f, 3);
         CottageRoof.Thatched(shut, CityLooks.OldThatch, CityLooks.Rubble, CityLooks.Lining, 6f, 5f, 2.2f, 2.4f, 0.5f, 3, false);
         Assert.IsTrue(r.near.Any(s => s.look == CityLooks.OldLog + KitMesh.Sooted));
-        Assert.IsTrue(r.near.Any(s => s.look == CityLooks.Soot + KitMesh.Sheltered));
+        Assert.IsTrue(r.near.Any(s => s.look == CityLooks.OldThatch + KitMesh.Sooted), "the thatch's underside seen between the rafters");
+        Assert.GreaterOrEqual(r.near.Count(s => s.look == CityLooks.OldLog + KitMesh.Sooted && s.size.y > 4f), 5, "a ridge pole and two purlins a slope");
         Assert.IsFalse(shut.near.Any(s => KitMesh.IsSheltered(s.look)));
-        Assert.Greater(shut.near.Count(s => s.look == CityLooks.OldThatch), 20, "a ragged eave of many pieces");
+        Assert.AreEqual(1, shut.thatches.Count, "its straw laid as the huts' is");
+        var straw = GabledThatch.Of(shut.thatches[0]);
+        Assert.Greater(straw.triangles.Count / 3, 2000, "courses with frayed edges and hanging strands");
+        foreach (var p in straw.vertices)
+        {
+            Assert.LessOrEqual(p.y, 2.2f + 2.4f + 0.8f, "nothing over the ridge");
+            Assert.GreaterOrEqual(p.y, 2.2f - 0.4f - 0.8f, "no strand hanging to the ground");
+        }
         foreach (var s in shut.near.Where(s => s.look == CityLooks.OldThatch)) Assert.LessOrEqual(s.at.y, 2.2f + 2.4f + 0.6f);
     }
 }

@@ -1,0 +1,322 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// A cottage's gabled thatch as the starting village's huts have theirs (the user, 2026-12-09: "look at the thatch we already have on the starting village's huts"; ThatchShape), or its turf: each slope laid in courses from the eave up, never even bands: each course a little deeper or shallower than the next, its lower edge ragged and wandering along the ridge in long slow waves, sagging between the rafters, a thin lip of varying depth where it laps the course below and strands of different lengths hanging past it; the eave a thick cut butt (a rounded roll over a face of straw ends the thatch's depth, its underside back to the wall), short hairs under it; a ragged verge down each gable; turf laid the same way in sods, lumpy, grass blades standing out of it and a long fringe over the eave. Shades from a small palette picture (StrawColumns by StrawRows: fresh and old straw, turf, each lit and in its lips' shadow), the courses a little lighter or darker each and streaked along their length. Laid in a recipe's frame (x along the ridge, z back, y up) by CottageRoof, carried with the recipe into a KitMesh (KitMesh.thatch) and drawn by the test ground in its tufts' material; the solid body under it stays the recipe's own (the kit's look).
+public sealed class GabledThatch
+{
+    public const int StrawColumns = 8, StrawRows = 6, OldRow = 2, TurfRow = 4;
+    public const float Body = 0.3f, Proud = 0.015f, Lip = 0.035f, LipLeast = 0.004f, Overlap = 0.12f, Ragged = 0.07f, Column = 0.06f;
+    public const float CourseDeep = 0.62f, CourseJitter = 0.4f, Wave = 0.07f, WaveFrom = 1.3f, WaveTo = 3.4f, Sag = 0.035f, SagSpanFrom = 0.95f, SagSpanTo = 1.4f, Taper = 0.03f, Tilt = 0.14f;
+    public const float Butt = 0.37f, EaveRagged = 0.02f, SoffitUnder = 0.03f;
+    public const float StrandEvery = 0.022f, EaveStrandEvery = 0.03f, StrandFrom = 0.04f, StrandTo = 0.15f, EaveStrandTo = 0.1f, StrandWide = 0.006f, VergeRagged = 0.05f;
+    public const float SodDeep = 0.42f, SodLump = 0.035f, BladesAMetre = 80f, BladeFrom = 0.05f, BladeTo = 0.17f, BladeWide = 0.012f, FringeEvery = 0.018f, FringeTo = 0.24f, TurfLog = 0.085f;
+
+    public readonly List<Vector3> vertices = new(), normals = new();
+    public readonly List<Vector2> uvs = new();
+    public readonly List<int> triangles = new();
+
+    public int Count => vertices.Count;
+
+    public static Vector2 Straw(int column, int row) => new((Mathf.Clamp(column, 0, StrawColumns - 1) + 0.5f) / StrawColumns, (row + 0.5f) / StrawRows);
+
+    static float U(int i, int j, int salt) => 0.5f + 0.5f * TestGround.Hash(i, j, salt);
+
+    public readonly struct Laid
+    {
+        public readonly float wide, deep, eaves, rise, eave, verge, vergeHigh;
+        public readonly int seed;
+        public readonly bool old, turf;
+
+        public Laid(float wide, float deep, float eaves, float rise, float eave, float verge, int seed, bool old, bool turf = false, float vergeHigh = float.NaN)
+        {
+            this.wide = wide;
+            this.deep = deep;
+            this.eaves = eaves;
+            this.rise = rise;
+            this.eave = eave;
+            this.verge = verge;
+            this.vergeHigh = float.IsNaN(vergeHigh) ? verge : vergeHigh;
+            this.seed = seed;
+            this.old = old;
+            this.turf = turf;
+        }
+
+        public float Pitch => Mathf.Atan2(rise, deep * 0.5f);
+        public float Slope => (deep * 0.5f + eave) / Mathf.Cos(Pitch);
+        public int Courses => turf ? Mathf.Max(4, Mathf.RoundToInt(Slope / SodDeep)) : Mathf.Clamp(Mathf.RoundToInt(Slope / CourseDeep), 5, 8);
+        public int Row => turf ? TurfRow : old ? OldRow : 0;
+        public int Salt(int side) => seed * 7 + side * 131;
+    }
+
+    public static float Edge(Laid l, int side, int c)
+    {
+        int courses = l.Courses;
+        if (c <= 0) return l.Slope;
+        if (c >= courses) return 0f;
+        float Weight(int k) => 1f + CourseJitter * TestGround.Hash(k, l.Salt(side), 1531);
+        float done = 0f, all = 0f;
+        for (int k = 0; k < courses; k++)
+        {
+            if (k < c) done += Weight(k);
+            all += Weight(k);
+        }
+        return l.Slope * (1f - done / all);
+    }
+
+    public static float SagAt(Laid l, int side, float x)
+    {
+        if (l.turf) return 0f;
+        float span = Mathf.Lerp(SagSpanFrom, SagSpanTo, U(l.seed, side, 1533));
+        float t = Mathf.Repeat(x / span + U(l.seed, side, 1535), 1f);
+        float s = Mathf.Sin(t * Mathf.PI);
+        return Sag * s * s;
+    }
+
+    public static float Low(Laid l, int side, int c, float x)
+    {
+        int salt = l.Salt(side) + c * 17;
+        float edge = Edge(l, side, c);
+        if (c == 0) return edge + EaveRagged * TestGround.Noise(x * 9f, 0.5f, salt + 1541) + 0.4f * SagAt(l, side, x);
+        float rag = (l.turf ? 0.35f : 1f) * Ragged * (0.55f * TestGround.Hash(Mathf.RoundToInt(x * 53f), salt, 1503) + 0.45f * TestGround.Noise(x * 4.1f, c * 2.3f, salt + 1543));
+        float length = Mathf.Lerp(WaveFrom, WaveTo, U(c, salt, 1545));
+        float wave = (l.turf ? 0.4f : 1f) * Wave * (0.45f + 0.55f * U(c, salt, 1547)) * Mathf.Sin(x * 2f * Mathf.PI / length + 6.28f * U(c, salt, 1549));
+        return edge + rag + wave + 0.8f * SagAt(l, side, x);
+    }
+
+    public static float Top(Laid l, int side, int c) => Mathf.Max(0f, Edge(l, side, c + 1) - Overlap - Wave - Ragged);
+
+    public static float ProudAt(Laid l, int c) => Body + 0.01f + Sag + Taper + (l.turf ? SodLump : 0f) + Proud * c;
+
+    public static GabledThatch Of(Laid l)
+    {
+        var g = new GabledThatch();
+        float half = l.deep * 0.5f, a = l.Pitch;
+        float slope = l.Slope;
+        int row = l.Row, courses = l.Courses;
+        for (int side = 0; side < 2; side++)
+        {
+            float sign = side == 0 ? -1f : 1f;
+            var down = new Vector3(0f, -Mathf.Sin(a), sign * Mathf.Cos(a));
+            var outward = new Vector3(0f, Mathf.Cos(a), sign * Mathf.Sin(a));
+            var ridge = new Vector3(0f, l.eaves + l.rise, half);
+            int salt = l.Salt(side);
+            Vector3 At(float x, float d, float proud) => ridge + Vector3.right * x + down * d + outward * proud;
+            float x0 = -l.verge, x1 = l.wide + l.vergeHigh;
+            int columns = Mathf.Max(2, Mathf.CeilToInt((x1 - x0) / Column));
+            float Xi(int i) => Mathf.Lerp(x0, x1, (float)i / columns);
+            for (int c = 0; c < courses; c++)
+            {
+                int cs = salt + c * 17;
+                float proud = ProudAt(l, c);
+                int tone = 1 + Mathf.FloorToInt(U(c, cs, 1501) * (StrawColumns - 2));
+                int Shade(float x, int i, int k) => Mathf.Clamp(tone + Mathf.RoundToInt(1.4f * TestGround.Noise(x * 0.6f, c * 3.1f + k, cs + 1551)) + (U(i, cs + k, 1505) < 0.3f ? -1 : U(i, cs + k, 1505) > 0.75f ? 1 : 0), 0, StrawColumns - 1);
+                float top = Top(l, side, c);
+                int rows = l.turf ? 3 : 2;
+                var lows = new Vector3[columns + 1];
+                var lipped = new Vector3[columns + 1];
+                var grid = new Vector3[rows + 1, columns + 1];
+                for (int i = 0; i <= columns; i++)
+                {
+                    float x = Xi(i);
+                    float low = Low(l, side, c, x), sag = SagAt(l, side, x);
+                    for (int k = 0; k <= rows; k++)
+                    {
+                        float t = (float)k / rows;
+                        float d = Mathf.Lerp(low, top, t);
+                        float lump = l.turf ? SodLump * TestGround.Noise(x * 2.3f, d * 2.6f, cs + 1553) : 0f;
+                        grid[k, i] = At(x, d, proud - sag - Taper * t + lump * (k == 0 ? 0.5f : 1f));
+                    }
+                    lows[i] = grid[0, i];
+                    float lip = Mathf.Lerp(LipLeast, Lip, Mathf.Clamp01(0.5f + 0.8f * TestGround.Noise(x * 3.3f, c * 1.9f, cs + 1555)));
+                    lipped[i] = lows[i] - outward * lip + down * 0.008f;
+                }
+                for (int i = 0; i < columns; i++)
+                {
+                    float xa = Xi(i);
+                    var n = (outward + Vector3.right * (Tilt * TestGround.Hash(i, cs, 1557)) + down * (0.6f * Tilt * TestGround.Hash(i, cs, 1559))).normalized;
+                    for (int k = 0; k < rows; k++)
+                        g.Quad(grid[k, i], grid[k, i + 1], grid[k + 1, i + 1], grid[k + 1, i], n, Straw(Shade(xa, i, k), row), Straw(Shade(xa, i, k + 1), row));
+                    if (c > 0 && !l.turf) g.Quad(lipped[i], lipped[i + 1], lows[i + 1], lows[i], (down * 0.3f + outward * 0.7f).normalized, Straw(Shade(xa, i, 0), row), Straw(Shade(xa, i, 0), row));
+                }
+                if (c == 0) g.Eave(l, side, columns, Xi, lows, down, outward, row, cs, tone);
+                else if (!l.turf)
+                {
+                    float every = StrandEvery * (1f + 0.2f * c);
+                    int strands = Mathf.FloorToInt((x1 - x0) / every);
+                    for (int k = 0; k < strands; k++)
+                    {
+                        float x = x0 + (k + U(k, cs, 1507)) * every;
+                        int i = Mathf.Clamp(Mathf.FloorToInt((x - x0) / (x1 - x0) * columns), 0, columns - 1);
+                        float t = (x - Xi(i)) / ((x1 - x0) / columns);
+                        var root = Vector3.Lerp(lipped[i], lipped[i + 1], t) + outward * (Lip * 0.4f * U(k, cs, 1509));
+                        float length = Mathf.Lerp(StrandFrom, StrandTo, U(k, cs, 1511) * U(k, cs, 1513) * 1.3f);
+                        var hang = (down * Mathf.Lerp(0.2f, 0.9f, U(k, cs, 1515)) + Vector3.down * 0.5f).normalized;
+                        float wide = StrandWide * Mathf.Lerp(0.6f, 1.4f, U(k, cs, 1517));
+                        int shade = Mathf.Clamp(tone + (U(k, cs, 1519) > 0.5f ? 1 : -1), 0, StrawColumns - 1);
+                        g.Strand(root, hang * length, Vector3.right * wide, outward, Straw(shade, row + 1), Straw(shade, row));
+                    }
+                }
+                if (l.turf) g.Blades(l, side, c, x0, x1, top, At, down, outward, row, cs);
+            }
+            g.Verges(l, side, x0, x1, slope, At, down, outward, row, salt);
+        }
+        return g;
+    }
+
+    public static readonly Vector2[] StrawButt = { new(0f, 0f), new(0.03f, -0.035f), new(0.045f, -0.1f), new(0.035f, -Butt), new(-0.03f, -Butt - 0.035f) };
+    public static readonly Vector2[] TurfButt = { new(0f, 0f), new(0.04f, -0.06f), new(0.05f, -0.14f), new(0.02f, -0.2f), new(-0.1f, -Butt - SoffitUnder) };
+
+    void Eave(Laid l, int side, int columns, System.Func<int, float> xi, Vector3[] lows, Vector3 down, Vector3 outward, int row, int cs, int tone)
+    {
+        var profile = l.turf ? TurfButt : StrawButt;
+        float soffit = l.eave / Mathf.Cos(l.Pitch) - 0.03f;
+        int points = profile.Length + 1;
+        var ring = new Vector3[columns + 1, points];
+        for (int i = 0; i <= columns; i++)
+        {
+            float x = xi(i);
+            float jag = 0.015f * TestGround.Hash(i, cs, 1561);
+            for (int k = 0; k < profile.Length; k++)
+            {
+                var p = profile[k];
+                float dd = p.x + (k == 2 || k == 3 ? jag : 0f);
+                ring[i, k] = lows[i] + down * dd + outward * p.y;
+            }
+            ring[i, points - 1] = lows[i] + down * (-soffit) + outward * (-ProudAt(l, 0) - SoffitUnder);
+        }
+        for (int i = 0; i < columns; i++)
+            for (int k = 0; k < points - 1; k++)
+            {
+                var span = (ring[i, k + 1] - ring[i, k] + ring[i + 1, k + 1] - ring[i + 1, k]) * 0.5f;
+                float td = Vector3.Dot(span, down), tp = Vector3.Dot(span, outward);
+                var n = (down * -tp + outward * td).normalized;
+                if (n.sqrMagnitude < 0.5f) n = down;
+                int shade, r;
+                if (k < 2) { shade = Mathf.Clamp(tone + (U(i, cs, 1563) < 0.4f ? -1 : 0), 0, StrawColumns - 1); r = row; }
+                else if (k == 2) { shade = l.turf ? Mathf.FloorToInt(U(i, cs, 1565) * 2.99f) : Mathf.FloorToInt(U(i, cs, 1565) * 5.99f); r = l.turf ? row + 1 : row; }
+                else { shade = l.turf ? 0 : 1; r = row + 1; }
+                Quad(ring[i, k], ring[i + 1, k], ring[i + 1, k + 1], ring[i, k + 1], n, Straw(shade, r), Straw(shade, r));
+            }
+        foreach (int i in new[] { 0, columns })
+        {
+            float facing = i == 0 ? -1f : 1f;
+            var mid = (ring[i, 0] + ring[i, points - 1]) * 0.5f;
+            for (int k = 0; k < points - 1; k++) Quad(mid, ring[i, k], ring[i, k + 1], ring[i, k + 1], Vector3.right * facing, Straw(1, row + 1), Straw(1, row + 1));
+        }
+        float x0 = xi(0), x1 = xi(columns);
+        float every = l.turf ? FringeEvery : EaveStrandEvery;
+        int strands = Mathf.FloorToInt((x1 - x0) / every);
+        int hairAt = l.turf ? 2 : 3;
+        for (int s = 0; s < strands; s++)
+        {
+            float x = x0 + (s + U(s, cs, 1567)) * every;
+            int i = Mathf.Clamp(Mathf.FloorToInt((x - x0) / (x1 - x0) * columns), 0, columns - 1);
+            float t = (x - xi(i)) / ((x1 - x0) / columns);
+            var root = Vector3.Lerp(ring[i, hairAt], ring[i + 1, hairAt], t) + Vector3.Lerp(ring[i, hairAt + 1] - ring[i, hairAt], ring[i + 1, hairAt + 1] - ring[i + 1, hairAt], t) * U(s, cs, 1569) * 0.6f;
+            float length = Mathf.Lerp(StrandFrom, l.turf ? FringeTo : EaveStrandTo, U(s, cs, 1571) * U(s, cs, 1573) * 1.3f);
+            var hang = (Vector3.down * 1.4f + down * Mathf.Lerp(0f, 0.5f, U(s, cs, 1575)) + Vector3.right * (0.25f * TestGround.Hash(s, cs, 1577))).normalized;
+            float wide = (l.turf ? BladeWide : StrandWide) * Mathf.Lerp(0.6f, 1.3f, U(s, cs, 1579));
+            int shade = l.turf ? 2 + Mathf.FloorToInt(U(s, cs, 1581) * (StrawColumns - 2.01f)) : Mathf.Clamp(tone + (U(s, cs, 1581) > 0.5f ? 1 : -1), 0, StrawColumns - 1);
+            Strand(root, hang * length, Vector3.right * wide, down, Straw(shade, row + 1), Straw(shade, row));
+        }
+    }
+
+    void Blades(Laid l, int side, int c, float x0, float x1, float top, System.Func<float, float, float, Vector3> at, Vector3 down, Vector3 outward, int row, int cs)
+    {
+        float low = Edge(l, side, c);
+        int blades = Mathf.FloorToInt((x1 - x0) * Mathf.Max(0f, low - top) * BladesAMetre);
+        float proud = ProudAt(l, c);
+        for (int k = 0; k < blades; k++)
+        {
+            float x = Mathf.Lerp(x0, x1, U(k, cs, 1583));
+            float d = Mathf.Lerp(top, Low(l, side, c, x), U(k, cs, 1585));
+            float lump = SodLump * TestGround.Noise(x * 2.3f, d * 2.6f, cs + 1553);
+            var root = at(x, d, proud + lump - 0.01f);
+            var lean = (outward + down * Mathf.Lerp(0f, 0.7f, U(k, cs, 1587)) + Vector3.right * (0.35f * TestGround.Hash(k, cs, 1589))).normalized;
+            float length = Mathf.Lerp(BladeFrom, BladeTo, U(k, cs, 1591) * U(k, cs, 1593) * 1.3f);
+            int shade = 2 + Mathf.FloorToInt(U(k, cs, 1595) * (StrawColumns - 2.01f));
+            if (U(k, cs, 1597) < 0.12f) shade = 1;
+            Strand(root, lean * length, Vector3.Cross(lean, outward).normalized * BladeWide * Mathf.Lerp(0.6f, 1.3f, U(k, cs, 1599)), outward, Straw(shade, row), Straw(shade, row));
+        }
+    }
+
+    void Verges(Laid l, int side, float x0, float x1, float slope, System.Func<float, float, float, Vector3> at, Vector3 down, Vector3 outward, int row, int salt)
+    {
+        int courses = l.Courses;
+        foreach (float end in new[] { x0, x1 })
+        {
+            float facing = end < l.wide * 0.5f ? -1f : 1f;
+            int pieces = Mathf.CeilToInt(slope / Column);
+            for (int j = 0; j < pieces; j++)
+            {
+                float da = slope * j / pieces, db = slope * (j + 1f) / pieces;
+                float ra = VergeRagged * TestGround.Hash(j, salt, 1521) * facing, rb = VergeRagged * TestGround.Hash(j + 1, salt, 1521) * facing;
+                float top = ProudAt(l, courses - 1) * (1f - da / slope) + ProudAt(l, 0) * (da / slope);
+                var na = at(end + ra, da, top);
+                var nb = at(end + rb, db, top);
+                var ua = at(end + ra * 0.5f, da, 0.02f);
+                var ub = at(end + rb * 0.5f, db, 0.02f);
+                Quad(ua, ub, nb, na, Vector3.right * facing, Straw(l.turf ? 0 : 2, row + 1), Straw(3, row));
+                if (U(j, salt, 1523) < 0.6f)
+                {
+                    var root = Vector3.Lerp(ua, ub, 0.5f);
+                    float length = Mathf.Lerp(StrandFrom, l.turf ? FringeTo * 0.6f : StrandTo, U(j, salt, 1525));
+                    Strand(root, (Vector3.down + Vector3.right * facing * 0.3f).normalized * length, down * (l.turf ? BladeWide : StrandWide), Vector3.right * facing, Straw(l.turf ? 3 : 2, row + 1), Straw(l.turf ? 5 : 3, row));
+                }
+            }
+        }
+    }
+
+    void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 n, Vector2 lowUv, Vector2 highUv)
+    {
+        int first = vertices.Count;
+        vertices.Add(a); vertices.Add(b); vertices.Add(c); vertices.Add(d);
+        for (int q = 0; q < 4; q++) normals.Add(n);
+        uvs.Add(lowUv); uvs.Add(lowUv); uvs.Add(highUv); uvs.Add(highUv);
+        var face = Vector3.Cross(b - a, d - a);
+        if (face.sqrMagnitude < 1e-12f) face = Vector3.Cross(c - b, a - b);
+        bool keep = Vector3.Dot(face, n) >= 0f;
+        if (keep)
+        {
+            triangles.Add(first); triangles.Add(first + 1); triangles.Add(first + 3);
+            triangles.Add(first + 1); triangles.Add(first + 2); triangles.Add(first + 3);
+        }
+        else
+        {
+            triangles.Add(first); triangles.Add(first + 3); triangles.Add(first + 1);
+            triangles.Add(first + 1); triangles.Add(first + 3); triangles.Add(first + 2);
+        }
+    }
+
+    void Strand(Vector3 root, Vector3 hang, Vector3 across, Vector3 n, Vector2 rootUv, Vector2 tipUv)
+    {
+        var tip = root + hang;
+        Quad(root - across * 0.5f, root + across * 0.5f, tip + across * 0.3f, tip - across * 0.3f, n, rootUv, tipUv);
+        Quad(root + across * 0.5f, root - across * 0.5f, tip - across * 0.3f, tip + across * 0.3f, -n, rootUv, tipUv);
+    }
+
+    public void Add(GabledThatch g, Vector3 corner, Quaternion turn, float mirrorFrontage)
+    {
+        bool mirrored = !float.IsNaN(mirrorFrontage);
+        int first = vertices.Count;
+        for (int i = 0; i < g.vertices.Count; i++)
+        {
+            var p = g.vertices[i];
+            var n = g.normals[i];
+            if (mirrored)
+            {
+                p.x = mirrorFrontage - p.x;
+                n.x = -n.x;
+            }
+            vertices.Add(corner + turn * p);
+            normals.Add(turn * n);
+            uvs.Add(g.uvs[i]);
+        }
+        for (int i = 0; i < g.triangles.Count; i += 3)
+        {
+            triangles.Add(first + g.triangles[i]);
+            triangles.Add(first + (mirrored ? g.triangles[i + 2] : g.triangles[i + 1]));
+            triangles.Add(first + (mirrored ? g.triangles[i + 1] : g.triangles[i + 2]));
+        }
+    }
+}

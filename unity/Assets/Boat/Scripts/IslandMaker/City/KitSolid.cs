@@ -3,7 +3,7 @@ using UnityEngine;
 // One plain shape a building kit part is drawn from (C31, D18): a box, a gable's prism, a pyramid, a round post, a cone, a dome, or the kit's thatch, with its look, its place, size and turn in a plot's frame (x along the street, z back from it, y up from the ground), the part it belongs to and the triangles it costs, and in a bone look how its bone is drawn (BoneForm: fitted as the look's bone, a dressed block drawn plain, or a vertebra laid along one of its axes); the points it reaches, for the plot's bounds and the sheet's pictures.
 public enum KitPart { Post, Beam, Lashing, Plank, Decking, Pitch, Panel, Footing, Floor, Tub, Wall, FlatRoof, ShingleRoof, Arch, Stair, Bridge, Tower, Screen }
 
-public enum SolidShape { Box, Prism, Pyramid, Round, Cone, Dome, Thatch, RoundThatch }
+public enum SolidShape { Box, Prism, Pyramid, Round, Cone, Dome, Thatch, RoundThatch, Smooth }
 
 public enum BoneForm { Fitted, Plain, AlongX, AlongY, AlongZ }
 
@@ -62,7 +62,7 @@ public readonly struct KitSolid
     {
         SolidShape.Prism => prism,
         SolidShape.Pyramid or SolidShape.Thatch => pyramid,
-        SolidShape.Round => round,
+        SolidShape.Round or SolidShape.Smooth => round,
         SolidShape.Cone or SolidShape.RoundThatch => cone,
         SolidShape.Dome => dome,
         _ => box,
@@ -122,13 +122,13 @@ public readonly struct KitSolid
 
 public static class KitCost
 {
-    public const int RoundSides = 8, DomeSides = 12, DomeRings = 4;
+    public const int RoundSides = 8, SmoothSides = 16, DomeSides = 12, DomeRings = 4;
     public const int ThatchFourSided = 3252, ThatchRound = 3968;
 
     public static int Block(SolidShape s) => s switch
     {
         SolidShape.Dome => 24,
-        SolidShape.Round => 20,
+        SolidShape.Round or SolidShape.Smooth => 20,
         SolidShape.Cone or SolidShape.RoundThatch => 10,
         SolidShape.Thatch => 6,
         _ => Of(s),
@@ -140,6 +140,7 @@ public static class KitCost
         SolidShape.Prism => 8,
         SolidShape.Pyramid => 6,
         SolidShape.Round => RoundSides * 2 + (RoundSides - 2) * 2,
+        SolidShape.Smooth => SmoothSides * 2 + (SmoothSides - 2) * 2,
         SolidShape.Cone => RoundSides + RoundSides - 2,
         SolidShape.Dome => DomeSides * DomeRings * 2 + DomeSides - 2,
         SolidShape.Thatch => ThatchFourSided,

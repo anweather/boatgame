@@ -22,6 +22,7 @@ public sealed class KitMesh
     public bool plainBones, leavesWithin, leavesApart, plain;
     public const float PlainLeast = 0.4f, PlainThin = 0.12f;
     public KitLeaf.Drawn leaves = KitLeaf.Drawn.Open;
+    public readonly GabledThatch thatch = new();
 
     public Skin Of(string look)
     {
@@ -57,6 +58,7 @@ public sealed class KitMesh
         if (rooms != null && rooms.Count == 0) rooms = null;
         doorsAt = rooms == null ? null : DoorsOf(r);
         foreach (var s in r.near) Add(s, corner, turn, mirrored ? r.frontage : float.NaN);
+        if (!plain) foreach (var t in r.thatches) thatch.Add(GabledThatch.Of(t), corner, turn, mirrored ? r.frontage : float.NaN);
         rooms = null;
         if (leavesWithin) return;
         doorsAt = DoorsOf(r);
@@ -107,7 +109,7 @@ public sealed class KitMesh
 
     public static SolidShape Squared(SolidShape shape) => shape switch
     {
-        SolidShape.Round => SolidShape.Box,
+        SolidShape.Round or SolidShape.Smooth => SolidShape.Box,
         SolidShape.Cone or SolidShape.RoundThatch or SolidShape.Dome => SolidShape.Pyramid,
         _ => shape,
     };
@@ -400,16 +402,18 @@ public sealed class KitMesh
                 for (int i = 0; i < 4; i++) f.Add(new[] { b[i], b[(i + 1) % 4], apex });
                 break;
             case SolidShape.Round:
+            case SolidShape.Smooth:
             case SolidShape.Cone:
             case SolidShape.RoundThatch:
-                bool pointed = shape != SolidShape.Round;
-                var low = Ring(-0.5f, 0.5f, Sides);
-                var high = Ring(0.5f, 0.5f, Sides);
+                bool pointed = shape != SolidShape.Round && shape != SolidShape.Smooth;
+                int sides = shape == SolidShape.Smooth ? KitCost.SmoothSides : Sides;
+                var low = Ring(-0.5f, 0.5f, sides);
+                var high = Ring(0.5f, 0.5f, sides);
                 f.Add(low);
                 if (!pointed) f.Add(high);
-                for (int i = 0; i < Sides; i++)
+                for (int i = 0; i < sides; i++)
                 {
-                    int j = (i + 1) % Sides;
+                    int j = (i + 1) % sides;
                     f.Add(pointed ? new[] { low[i], low[j], P(0f, 0.5f, 0f) } : new[] { low[i], low[j], high[j], high[i] });
                 }
                 break;

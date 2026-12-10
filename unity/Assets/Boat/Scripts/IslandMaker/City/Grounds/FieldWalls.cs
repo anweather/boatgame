@@ -155,12 +155,16 @@ public static class FieldWalls
             float rise = high * Mathf.Cos(r) + thick * Mathf.Sin(r);
             float at = c + span * 0.5f;
             var p = line(Mathf.Min(at, length)) + new Vector2(-dir.y, dir.x) * (0.03f * H(n, salt, 3363));
-            s.stones.Add(new TestStone(new Vector3(p.x, ground(Mathf.Min(at, length)) + top + rise * 0.5f - 0.05f + high * 0.35f, p.y), thick, high / thick, yaw + 5f * H(n, salt, 3349), U(n, salt * 3, 3351), TestGroundScatter.Shapes + (n + 3) % TestGroundScatter.Slabs, deep, tilt, true));
+            s.stones.Add(new TestStone(new Vector3(p.x, ground(Mathf.Min(at, length)) + top + rise * 0.5f - 0.05f + high * 0.35f, p.y), thick, high / thick, yaw + 5f * H(n, salt, 3349), CopeTone(n, salt), TestGroundScatter.Shapes + (n + 3) % TestGroundScatter.Slabs, deep, tilt, true));
             float step = span * (mode == 1 ? 0.85f : 1f) + (mode == 2 ? 0.015f : 0.004f + 0.012f * U(n, salt, 3365));
             c += step;
             left -= step;
         }
     }
+
+    static readonly int[] CopeColumns = { 2, 5, 7, 0 };
+
+    static float CopeTone(int n, int salt) => (CopeColumns[(int)(U(n, salt * 3, 3351) * 3.999f)] + 0.5f) / 8f;
 
     static void Bank(TestGroundScatter s, Vector2 a, Vector2 dir, Vector2 across, float length, float yaw, float top, Func<float, float> ground, int salt)
     {
