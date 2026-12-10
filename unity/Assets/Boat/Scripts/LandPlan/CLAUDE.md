@@ -30,7 +30,7 @@ the land. It references only `Boat.World` (and `Boat.Analyzers`); the core compi
   change. `MadeIslands.Use(world)` installs the made islands in a world (the current by default) and reads its focus and
   counts; `MadeIslands.Stop(world)`. Two worlds side by side give the same islands apart (`core/Tests.Landplan/IslandWorldTests`),
   and `IslandSeedsTests` holds seeds 1 to 20 to a kept fingerprint each (the plan's islands, home's and the wreck cay's
-  ground, rocks and plants, the island maker's layout, the made islands near home), seed 1 in the plain set, all 20 long.
+  ground, rocks and plants, the island maker's layout, the made islands near home), seed 1 in the plain set, all 20 long and in every batch's regression test (T149; about 2 min on 4 cores).
 - **R30's numbers** (a 4-core cloud machine, 2026-12-03): the state the module held in statics went from 16 (`IslandPlan`'s
   source, alone, focus, focus seed, two counters, three caches and their lock; `InlandPlants`' stands; three hidden
   switches; `HomeLane`'s two) to 3 (`IslandWorld`'s current, `HomeLane`'s two). Seeds 1 to 20 gave the fingerprints taken
@@ -40,6 +40,17 @@ the land. It references only `Boat.World` (and `Boat.Analyzers`); the core compi
   a call and 1.34.
 - **Still static:** `HomeLane`'s found lanes and finder (registered as the game loads), and the read-only tables
   (`HillPath.Grades` and the like, `IslandPlan.LogAngles`).
+- `GrownHome` (C151): the home island grown, one island with the village on its east point and today's hills the
+  ridge's foothills, a ridge of about 300 m with two tops, a saddle and buttresses toward the dock, a hanging valley and its
+  falls, three winding valleys, their streams and deltas, the reef, the lagoon and the island flora study's zones by
+  height, wetness and slope (`GrownZone`, `Zone`, `Wetness`); today's ground kept bit for bit only on the kept pieces
+  (`kept`, `KeptPiece`, `KeptWeight`: the village's ground and beach, the dock, the reef's gap and its sides, the first
+  crossing, the wreck cay and the lanes and places the game's own runs use). Behind a switch:
+  `IslandOptions.homeGrown` (`WithHomeGrown`) makes `IslandWorld.Home` hand `IslandPlan.MakeGrownHome`, whose `Grown`
+  answers `Shape`, whose `centre` and `half` are the grown island's and whose `GridStep` (3 m) keeps the drawn grid on
+  today's points; off by default. Tests `core/Tests.Landplan/GrownHomeTests.cs`; pictures `home-island <folder> [seed]`
+  (`core/Islands/HomeIslandTool.cs`, the panoramas `HomePanorama.cs`), `docs/design/studies/island-sizes/home/`, with what
+  the PC must do to swap it in (`swap.md`).
 - `GroundLayers`, `PalmPlan`, `LandLook`: the ground's layers, a palm, and where the ground is sand, grass or bare, as
   numbers the land's and the plants' drawing read.
 - `WeatherSteering`: the way the world's weather drifts (`WeatherCells.Steering` calls it), so an island's weather side

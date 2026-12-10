@@ -620,6 +620,22 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   for asking how dense they stand at a place; `InlandPlants.Keep(stand)` and `Drop(plan)` (for `Islands`, when it
   builds and drops an island) make `Footing.Underfoot` slow by it (`Footing.PlantsAt`, if set, still takes its
   place). `InlandPlantTests` (in the core too); `InlandPlantTests.Table(1)` prints the counts by island kind.
+- **The island flora's new kinds (F60, `docs/design/studies/island-flora/`):** `ShoreFlora` (the beach's naupaka
+  hedge along the top of every beach, lower and wider on the weather side; a few tree heliotropes on the beach top and
+  bare points; tropical almonds and beach mahoganies, the mahogany leaning out over the sand) and `GardenFlora` (the
+  village's gardens: breadfruit, ti in rows beside the path, croton hedges, red hibiscus, frangipani, bananas in the
+  lush spots) give `FloraPiece`s (kind, place, size, turn, shape, trunk) from the plan, the ground, its layers and the
+  seed. The gardens stand only in a ring outside the village's own round (from its round plus 1 m to 1.7 times it),
+  so the village can be rebuilt without them in its footprints; the shore's keep 1.6 times the round and the dock's
+  way clear. `ShoreShapes` and `GardenShapes` draw each kind whole (near) and plain (far, under a fifth of the
+  triangles), a unit across and high, coloured from `FloraPalette`; `FloraStand` draws them many at a time (shrubs
+  whole to 40 m and plain to 220 m with no shadow, trees whole to 140 m and plain to 1500 m with shadows), and the
+  trees' trunks are solid (`SolidTrunks`, part 3). The inland plants keep clear of them. The beach vine is drawn as
+  the beach morning glory (`ShoreShapes`, its magenta trumpets always open: no clock yet). Colour (all the home
+  island's plants): each kind a hue range of its own (`FloraPalette.ShaderTint`, `_Tint`), leaf undersides (`uv2`,
+  `_Undersides`) seen from behind or flicked over in a wind of level 3 or more (`_LeafFlash`), new and dead leaves;
+  shrubs cast no shadow. Tests: `PlantColourTests`, `ShoreFloraTests`, `GardenFloraTests`. Views:
+  `tools/views/near/f60-flora-views.txt` (the place `flora-<kind>:<away>,<up>[,<aside>[,<nth>]]`).
 - **The plants drawn (B212):** on every island but the forest island `Islands` places (on the worker thread) the
   groves' floor first (`FallenPalms`: a grown palm now and then has a fallen fellow lying whole beside it, a share of
   them rotting, and `FallenPalms.Ferns`: low ferns under every palm's crown, more under the taller), then
@@ -664,6 +680,40 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   once, when the home plan is made).
 - What grows on the sea bed (`Reef`), and the birds and fish round an island:
   `../Assets/Boat/Scripts/Life/CLAUDE.md`. The surf on the shores: `sea-and-waves.md`.
+
+## The home island grown (C151, behind a switch)
+
+The starting island grown west into a ridge of about 300 m, 1.71 by 1.11 km on seed 1 (the island sizes study, section
+3; the 2026-12-10 ruling), as plain sums in `LandPlan/GrownHome.cs`; the game still makes today's island. With
+`IslandOptions.homeGrown` on, `IslandWorld.Home` hands `IslandPlan.MakeGrownHome(seed)`: today's plan (its village, dock,
+hill path, radius and reef numbers unchanged) whose `Shape` is the grown island's, whose `centre` and `half` cover it and
+whose grid stays at 3 m on today's points (805² on seed 1, about 44 MB of mesh, four collider tiles).
+
+- **The kept ground** (`kept`, `KeptPiece`, `KeptWeight`, round 3): today's ground bit for bit on the village's ground
+  (55 m round its middle), the landing beach, the dock and the water off it, the line out from the dock (1.5 km), the
+  lanes to the reef's gap and out through it, the reef 120 m either side of the gap, the first crossing (80 m each side),
+  the wreck cay, the sail out to the forest island (from the dock head and from the crossing's start), the start at sea
+  at the world's middle (the Editor's raft and the bench's views there) and the bench's arrival lane; eased into the new
+  ground over 60 m. New land and the new reef keep out of the water pieces and their blend (`WaterClear`), and the turn
+  of the ridge is searched for the room (`LaneClearance`).
+- **One island:** today's island is no longer kept whole: its hills stand as the ridge's foothills (the new ground takes
+  the higher of the two), and the shore runs from the village's point out over a broad shoulder (`PointAshore`, at least
+  268 m across on seed 1 from 120 m behind the village), narrow on the side of the world's middle so the start stays open
+  sea (`EastNarrow`, `EastBroad`), one beach line and one reef (today's ring kept by the gap, the new one beyond).
+- **The ridge:** the crest (`CrestHeight`, `CrestAside`) runs out to the summit (about 310 m) off to one side and across to
+  a west peak (about 270 m) on the other, a saddle between, so both tops stand on the skyline from the dock; near the tops
+  the flanks are sharper (`PeakSharp`); buttress spurs fan from the summit toward the dock with gullies between
+  (`Buttress`); spurs and gullies run down every flank (`Relief`).
+- **The streams:** three, each walked down the fall line with a sway, in a valley whose walls follow a smooth axis and
+  whose floor widens into a floodplain near the sea, where it meanders and leaves a small delta; the bed falls at least
+  0.2% a step and never cuts below 0.4 of the ground's height, so no valley floods inland. The first rises in a hanging
+  valley on the summit's dock face and leaves it over a falls of about 60 m (`falls`, `fallsLip`, `FallsAt`), its lower
+  valley opened toward the dock so the falls is seen from it.
+- **Zones** (`Zone`, `Wetness`): the island flora study's zones by height, wetness (the weather side, the rain shadow, the
+  streams and hollows) and slope, their edges broken by noise, the gardens on the gentle ground near the village.
+
+Pictures and what the swap needs: `docs/design/studies/island-sizes/home/README.md` and `swap.md`; tests
+`core/Tests.Landplan/GrownHomeTests.cs`.
 
 ## The forest island's waterfall and stream (B151)
 

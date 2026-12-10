@@ -53,7 +53,7 @@ public sealed class Economy
             if (cutOff.Contains(t.a) || cutOff.Contains(t.b)) continue;
             var a = At(t.a);
             var b = At(t.b);
-            if (a == null || b == null) continue;
+            if (a == null || b == null || a.barters || b.barters) continue;
             Orders(a, b);
             Orders(b, a);
             t.Sail(a, b, Reserve(b));
@@ -97,8 +97,8 @@ public sealed class Economy
     public int Offer(Ask ask)
     {
         var s = At(ask.giver);
-        if (s == null || askShareMilli <= 0) return 0;
-        int most = (int)((long)Spare(s) * askShareMilli / Milli);
+        if (s == null || askShareMilli <= 0 && !s.barters) return 0;
+        int most = s.barters ? 0 : (int)((long)Spare(s) * askShareMilli / Milli);
         if (ask.reward.coins <= most) return 0;
         int rest = ask.reward.coins - most;
         ask.reward.coins = most;
@@ -194,7 +194,7 @@ public sealed class Economy
     public int Sell(Hoard from, int place, string good, int count)
     {
         var s = At(place);
-        if (s == null) return 0;
+        if (s == null || s.barters) return 0;
         int paid = 0;
         for (int k = 0; k < count && from.Has(good) > 0; k++)
         {
@@ -212,7 +212,7 @@ public sealed class Economy
     public int Buy(Hoard payer, Hoard into, int place, string good, int count)
     {
         var s = At(place);
-        if (s == null) return 0;
+        if (s == null || s.barters) return 0;
         int got = 0;
         for (; got < count && s.Stock(good) > 0; got++)
         {
@@ -244,13 +244,13 @@ public sealed class Economy
     public bool Spend(Hoard from, int place, int coins)
     {
         var s = At(place);
-        return s != null && from.MoveCoins(s.chest, coins);
+        return s != null && !s.barters && from.MoveCoins(s.chest, coins);
     }
 
     public (int paid, List<Hireling> left) PayWages(Crewing hands, Hoard strongbox, int place, double now)
     {
         var s = At(place);
-        if (s == null) return (0, new List<Hireling>());
+        if (s == null || s.barters) return (0, new List<Hireling>());
         int before = strongbox.coins;
         ledger.why = "wages";
         var left = hands.PayDay(strongbox, now, s.chest);

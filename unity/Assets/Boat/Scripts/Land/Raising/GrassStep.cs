@@ -31,6 +31,7 @@ public sealed class GrassStep : RaisingStep
         Shader.SetGlobalVector(SwayBendId, sway.Bend);
         Shader.SetGlobalVector(SwayFlapId, sway.Flap);
         Shader.SetGlobalVector(SwayPhaseId, sway.Phases);
+        PlantStand.Flash = PlantStand.FlashOf(sway);
     }
 
     public override void Draw(RaisedIsland island, Camera eye)

@@ -28,7 +28,7 @@ public class WorldSitesTests
         var sb = new System.Text.StringBuilder("seed | the nearest city to home before (km) | after (km) | the cities that moved\n");
         for (int seed = 1; seed <= 10; seed++)
         {
-            var home = IslandPlan.Home(seed).centre;
+            var home = World.HomeCentre;
             var avoid = IslandWorld.Current.HandMade(seed);
             var placed = IslandLayout.All(seed, avoid);
             var before = WorldSites.Make(seed, placed, float.PositiveInfinity);

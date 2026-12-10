@@ -86,7 +86,7 @@ public sealed class Chart
     {
         this.worldSeed = worldSeed;
         this.settings = settings ?? ChartSettings.Default;
-        crewX = IslandPlan.Home(worldSeed).centre.x;
+        crewX = World.HomeCentre.x;
     }
 
     public float Yardstick
@@ -350,7 +350,7 @@ public sealed class Chart
     {
         var chart = new Chart(worldSeed, settings);
         var found = new List<IslandPlan>();
-        var home = IslandPlan.Home(worldSeed).centre;
+        var home = World.HomeCentre;
         for (int j = -World.SquaresNorthSouth / 2; j <= World.SquaresNorthSouth / 2; j++)
             for (int i = -World.SquaresAround / 2; i < World.SquaresAround / 2; i++)
             {

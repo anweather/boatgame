@@ -140,7 +140,7 @@ public sealed class VillageWorks
         if (work == VillageWork.DredgedQuay && quayLaneTo >= 0 && economy.At(quayLaneTo) != null)
         {
             var ship = economy.Lane(place, quayLaneTo, 0);
-            home.chest.MoveCoins(ship.strongbox, System.Math.Min(Trader.Float, home.chest.coins), "fitting out the quay's trade ship");
+            home.chest.MoveCoins(ship.strongbox, System.Math.Min(Trader.Float, economy.Spare(home)), "fitting out the quay's trade ship");
         }
         return work;
     }

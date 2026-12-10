@@ -110,7 +110,7 @@ public class HomeWindTests
         float most = 0f, mostHome = 0f;
         foreach (int seed in new[] { 1, 7, 2026 })
         {
-            float homeX = IslandPlan.Home(seed).centre.x;
+            float homeX = World.HomeCentre.x;
             foreach (double t in new[] { 0.0, 1500.0, 20000.0, 90000.0 })
                 for (float z = -40000f; z <= 40000f; z += 20000f)
                     foreach (int side in new[] { -1, 1 })

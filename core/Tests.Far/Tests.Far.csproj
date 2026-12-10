@@ -9,5 +9,6 @@
     <BoatModule Include="save" Why="the test file WorldShapeTests.cs uses SaveJson.cs" />
     <BoatModule Include="sky" Why="the test file WorldShapeTests.cs uses PaceSettings.cs" />
     <BoatModule Include="life" Why="the test file ForestFarTests.cs uses Colony.cs" />
+    <BoatModule Include="materials" Why="look's FloraSection.cs uses FloraKind.cs" />
   </ItemGroup>
 </Project>

@@ -516,3 +516,20 @@ heliotrope, shore trees, breadfruit, ti and croton, hibiscus and frangipani: the
 spends most time), then C32 to C34 (communities and edges), then the rest of B, then D and the tall islands. Before any of
 it, a paper or picture study of a beach-to-hilltop cross-section in the new colours would let the user approve the palette
 in one look.
+
+## The palette picture (F60), for the user's approval
+
+The beach-to-hilltop picture asked for above, made from code so the game can use the same numbers once approved:
+
+- `kit/transect.png`: the starting island (world seed 1) in side section, a 254 m walk from beyond the reef over the
+  lagoon's sea-grass, the beach, the strand and its creepers, the salt scrub, the village's gardens, the lowland and the
+  hollows' stream banks to the open hilltop, every plant in its zone and band; at noon above, at golden hour below.
+  Heights true to the plan; the dark figure is 1.7 m. On this island the dry slope is under 5 m wide on this walk, so
+  its kinds (pili, uluhe) are only in the catalog.
+- `kit/catalog.png`: every kind (the eight drawn today, lifted to the painter's three greens, and the 27 new ones from B5
+  to B22) in its three or four variations: young, old, flowering, wind-combed.
+- `kit/palette.png` and `kit/palette.md`: each kind's colours as swatches and as hex.
+
+Where they live: `FloraPalette` (the material library) and `PlantKit`, `FloraZones`, `FloraSection` (the look); drawn by
+`dotnet run --project core/Islands -c Release -- flora <folder>`. The game does not draw any of it yet: after the
+user's approval the PC draws the kinds from the kit in `PlantStand` (task A1, A2 and B5 on).

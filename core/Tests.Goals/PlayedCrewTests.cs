@@ -4,7 +4,7 @@ using System.Text;
 using NUnit.Framework;
 using UnityEngine;
 
-public class PlayedCrewTests
+public partial class PlayedCrewTests
 {
     const int Home = 0, Rik = 1, Downs = 2, Cove = 3, Harbour = 4, Forest = 5, PoorDivides = 10;
     const float WaypointsWithinKm = 70f, NearIslandsKm = 8f;
@@ -21,7 +21,7 @@ public class PlayedCrewTests
 
     static readonly string[] Names = { "home", "Rik", "the downs", "the cove", "the harbour", "the forest island" };
 
-    sealed class Sea : ICrewSea
+    sealed partial class Sea : ICrewSea
     {
         public readonly int seed;
         public readonly List<Vector2> nodes = new();
@@ -38,7 +38,7 @@ public class PlayedCrewTests
             this.seed = seed;
             this.storms = storms;
             this.peopledOnly = peopledOnly;
-            var home = IslandPlan.Home(seed).centre;
+            var home = World.HomeCentre;
             var lane = HomeLane.Of(seed);
             var avoid = IslandWorld.Current.HandMade(seed);
             var islands = new List<Vector2>();
@@ -93,9 +93,9 @@ public class PlayedCrewTests
 
         public bool Charted(int place) => true;
         public bool Sighted(int place) => true;
-        public bool Peopled(int place) => !peopledOnly || place <= Harbour;
+        public bool Peopled(int place) => !peopledOnly || place <= Harbour || place == far;
         public string[] GoodsOf(int place) => place == Forest ? new[] { "timber", "resin" } : place > Forest ? islandGoods[place] : PlayedCrewTests.Places[place].goods;
-        public string[] FishOf(int place) => place >= Forest ? new string[0] : PlayedCrewTests.Places[place].fish;
+        public string[] FishOf(int place) => place == far ? FarFish : place >= Forest ? new string[0] : PlayedCrewTests.Places[place].fish;
         public string[] BeastsOf(int place) => new string[0];
         public string[] WrecksOf(int place) => new string[0];
         public float KmBetween(int a, int b) => (nodes[a] - nodes[b]).magnitude / 1000f;
@@ -241,9 +241,10 @@ public class PlayedCrewTests
         return row;
     }
 
-    static Run Play(int seed, CrewPlays plays, double hours, bool storms = true, AskPace pace = null, CrewPace crew = null, ShipPrice price = null, Sea sea = null)
+    static Run Play(int seed, CrewPlays plays, double hours, bool storms = true, AskPace pace = null, CrewPace crew = null, ShipPrice price = null, Sea sea = null, System.Action<Economy, Sea> lay = null)
     {
         var r = new Run { e = EconomyOf(seed), sea = sea ?? new Sea(seed, storms) };
+        lay?.Invoke(r.e, r.sea);
         var c = new PlayedCrew(r.e, r.sea, Home, Downs, plays, pace, crew, price);
         r.c = c;
         foreach (var h in c.Hoards) r.e.ledger.Name(h, "the crew");
@@ -255,6 +256,7 @@ public class PlayedCrewTests
             r.crewDaily.Add(crew.HeldCoins);
             foreach (var s in r.e.settlements.Values)
             {
+                if (s.place >= Places.Length) continue;
                 bool poor = s.chest.coins * PoorDivides < s.StartCoins;
                 r.poorNow[s.place] = poor ? r.poorNow[s.place] + 1 : 0;
                 r.longestPoor[s.place] = System.Math.Max(r.longestPoor[s.place], r.poorNow[s.place]);
@@ -358,7 +360,7 @@ public class PlayedCrewTests
     static string Spent(IEnumerable<Row> rows)
     {
         var sb = new StringBuilder();
-        foreach (var r in rows) sb.AppendLine($"  seed {r.seed}, {r.who}, {r.hours:0} h: spent " + string.Join(", ", System.Linq.Enumerable.Select(r.t.spent, kv => $"{kv.Key} {kv.Value}")));
+        foreach (var r in rows) sb.AppendLine($"  seed {r.seed}, {r.who}, {r.hours:0} h: spent " + string.Join(", ", System.Linq.Enumerable.Select(r.t.spent, kv => $"{kv.Key} {kv.Value}")) + $"; home's market runs {r.t.marketRuns}, fetching {r.t.marketFetched}, home kept {r.t.marketHomeKept}");
         return sb.ToString();
     }
 
@@ -424,6 +426,10 @@ public class PlayedCrewTests
         Assert.Greater(t.feasts, 0, "a feast's fish fished");
         Assert.Greater(t.stormWaits + t.turnedBack + t.riddenOut, 0, "storms met on the way");
         Assert.Greater(t.time[(int)CrewTime.Sailing], t.time[(int)CrewTime.Waiting]);
+        Assert.That(t.reached[PlayedCrew.ShipLaunched], Is.InRange(6.0 * Hour, 10.0 * Hour), "K23: the ship still at about 8 hours");
+        Assert.Greater(t.marketRuns, 0, "K23: the ship takes home's goods to market");
+        Assert.Greater(t.marketHomeKept, 0);
+        TestContext.Out?.WriteLine($"home's chest at {r.c.played / Hour:0} hours: {r.e.At(Home).chest.coins} of the world's {r.world} ({r.e.At(Home).chest.coins * 100.0 / r.world:0.0}%)");
     }
 
     [Test]
@@ -598,5 +604,28 @@ public class PlayedCrewTests
             }
         TestContext.Out?.WriteLine(sb.ToString());
         Assert.IsEmpty(missed, "the economy's targets at 150 hours, every seed, on K29's rules");
+    }
+
+    [Test, Category("Long")]
+    public void TheEconomysTargetsHoldAtAHundredAndFiftyHoursWithABarterVillageAndHomesMarketRuns()
+    {
+        var rules = System.Array.Find(Changes, x => x.name == "all together");
+        var sb = new StringBuilder(PaceHead + "\n");
+        var missed = new List<string>();
+        foreach (int seed in FiveSeeds)
+        {
+            int far = -1;
+            var r = Play(seed, CrewPlays.Everything, 150, true, rules.pace(), rules.crew(), rules.price(), new Sea(seed, true, rules.peopledOnly, rules.askIslandsKm), (e, sea) =>
+            {
+                far = sea.AddFar();
+                Barter.Add(e, sea, far, SettlementKind.Village, sea.GoodsOf(far), FarFish);
+            });
+            Assert.GreaterOrEqual(far, 0, $"seed {seed}: a barter village");
+            var b = Snap(r, "with a barter village", seed);
+            sb.AppendLine(PaceRow(new Rules { name = "with a barter village" }, seed, r.at40, b) + $" trade runs {b.t.swapRuns}, gaining {b.t.swapGain}; market runs {b.t.marketRuns}");
+            if (!Holds(b)) missed.Add($"seed {seed}: {Misses(b)}");
+        }
+        TestContext.Out?.WriteLine(sb.ToString());
+        Assert.IsEmpty(missed, "the economy's targets at 150 hours with a barter village and home's market runs, K29's rules\n" + sb);
     }
 }

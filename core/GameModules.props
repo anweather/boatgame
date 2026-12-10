@@ -44,6 +44,7 @@
     <GameModuleFile Include="$(Game)LandPlan/ForestTrees.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/GroundLayers.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/GroundTiles.cs"                             Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/GrownHome.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HillPath.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HomeLane.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/InlandPlants.cs"                            Module="landplan" />
@@ -70,6 +71,8 @@
     <GameModuleFile Include="$(Game)Patches/PatchShare.cs"                               Module="patches" />
     <GameModuleFile Include="$(Game)Patches/PatchWeather.cs"                             Module="patches" />
     <GameModuleFile Include="$(Game)Patches/Patches.cs"                                  Module="patches" />
+    <GameModuleFile Include="$(Game)Materials/FloraKind.cs"                              Module="materials" />
+    <GameModuleFile Include="$(Game)Materials/FloraPalette.cs"                           Module="materials" />
     <GameModuleFile Include="$(Game)Materials/KitPalette.cs"                             Module="materials" />
     <GameModuleFile Include="$(Game)Materials/PlankStrips.cs"                            Module="materials" />
     <GameModuleFile Include="$(Game)Materials/Substance.cs"                              Module="materials" />
@@ -81,6 +84,7 @@
     <GameModuleFile Include="$(Game)Goals/Ask.cs"                                        Module="goals" />
     <GameModuleFile Include="$(Game)Goals/AskBoard.cs"                                   Module="goals" />
     <GameModuleFile Include="$(Game)Goals/AskPace.cs"                                    Module="goals" />
+    <GameModuleFile Include="$(Game)Goals/Barter.cs"                                     Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Coins.cs"                                      Module="goals" />
     <GameModuleFile Include="$(Game)Goals/CrewSea.cs"                                    Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Deed.cs"                                       Module="goals" />
@@ -90,6 +94,7 @@
     <GameModuleFile Include="$(Game)Goals/Hoard.cs"                                      Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Ledger.cs"                                     Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Market.cs"                                     Module="goals" />
+    <GameModuleFile Include="$(Game)Goals/MarketRun.cs"                                  Module="goals" />
     <GameModuleFile Include="$(Game)Goals/PlayedCrew.cs"                                 Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Provisions.cs"                                 Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Settlement.cs"                                 Module="goals" />
@@ -390,11 +395,20 @@
     <GameModuleFile Include="$(Game)Look/BirdKind.cs"                                    Module="look" />
     <GameModuleFile Include="$(Game)Look/FallenPalms.cs"                                 Module="look" />
     <GameModuleFile Include="$(Game)Look/FishKind.cs"                                    Module="look" />
+    <GameModuleFile Include="$(Game)Look/FloraPiece.cs"                                  Module="look" />
+    <GameModuleFile Include="$(Game)Look/FloraSection.cs"                                Module="look" />
+    <GameModuleFile Include="$(Game)Look/FloraZones.cs"                                  Module="look" />
     <GameModuleFile Include="$(Game)Look/ForestShapes.cs"                                Module="look" />
     <GameModuleFile Include="$(Game)Look/FrondPlan.cs"                                   Module="look" />
+    <GameModuleFile Include="$(Game)Look/GardenFlora.cs"                                 Module="look" />
+    <GameModuleFile Include="$(Game)Look/GardenShapes.cs"                                Module="look" />
     <GameModuleFile Include="$(Game)Look/GrassPlan.cs"                                   Module="look" />
     <GameModuleFile Include="$(Game)Look/GroundPalette.cs"                               Module="look" />
+    <GameModuleFile Include="$(Game)Look/PlantKit.cs"                                    Module="look" />
+    <GameModuleFile Include="$(Game)Look/PlantRecipe.cs"                                 Module="look" />
     <GameModuleFile Include="$(Game)Look/PlantShapes.cs"                                 Module="look" />
+    <GameModuleFile Include="$(Game)Look/ShoreFlora.cs"                                  Module="look" />
+    <GameModuleFile Include="$(Game)Look/ShoreShapes.cs"                                 Module="look" />
     <GameModuleFile Include="$(Game)Look/SwayPlan.cs"                                    Module="look" />
     <GameModuleFile Include="$(Game)Look/TreeLevels.cs"                                  Module="look" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/CoreBody.cs"               Module="boatplan" />

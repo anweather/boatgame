@@ -169,7 +169,7 @@ public class TourRunner : MonoBehaviour
         s.Board(raft, raft.transform.position);
         raft.Afloat.MakeFast(null, 0f);
         var east = Vector3.right;
-        var start = new Vector3(World.East - WrapFrom, 0f, IslandPlan.Home(1).centre.y);
+        var start = new Vector3(World.East - WrapFrom, 0f, World.HomeCentre.y);
         start.y = sea.HeightAt(start) + 0.15f;
         c.Place(start, Quaternion.LookRotation(east, up));
         raft.Sail.set = 1f;
