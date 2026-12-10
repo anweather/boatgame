@@ -3,11 +3,11 @@ using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// An island's palms drawn many at a time (F49, D53, docs/design/lod-standins.md S4; PalmStand.shader): PalmGroves' palms in squares of the island, each palm's place worked out once from where PalmsStep laid it, drawn whole within TreeLevels.PalmWholeTo of the eye and plain past it, each level one draw for the trunks and one for the fronds whatever the palms' shapes (the level's five shapes in one buffer, Shapes), all casting shadows as the palms always have; a palm crossing its line cross-fades between its two shapes over TreeLevels.FadeSeconds, none in a square out of the view unless it is near enough to shade it, and one out of the view takes its level at once. PalmsStep makes it with the island and Islands draws it while the island itself is shown. Lift gives one palm back as a thing of its own (a near view's palm taken away, ViewTaker), and drawn whole from then on.
+// An island's palms drawn many at a time (F49, D53, docs/design/lod-standins.md S4; PalmStand.shader): PalmGroves' palms in squares of the island, each palm's place worked out once from where PalmsStep laid it, drawn whole within TreeLevels.PalmWholeTo of the eye and plain past it, each level one draw for the trunks and one for the fronds whatever the palms' shapes (the level's five shapes in one buffer, Shapes), those within ShadowReach of the eye casting shadows and those past it none (B401: past it no shadow of theirs falls in the near shadows' 50 m, and each was drawn into all four cascades); a palm crossing its line cross-fades between its two shapes over TreeLevels.FadeSeconds, none in a square out of the view unless it is near enough to shade it, and one out of the view takes its level at once. PalmsStep makes it with the island and Islands draws it while the island itself is shown. Lift gives one palm back as a thing of its own (a near view's palm taken away, ViewTaker), and drawn whole from then on.
 public sealed class PalmStand
 {
     public const string ShaderName = "Boat/Palm Stand";
-    public const float ShadeNear = 120f;
+    public const float ShadeNear = 120f, ShadowReach = 80f;
     public const int Levels = 2, Parts = 2;
     static readonly int PlacesId = Shader.PropertyToID("_PalmPlaces"), VertsId = Shader.PropertyToID("_PalmVerts"), IndicesId = Shader.PropertyToID("_PalmIndices"), RangesId = Shader.PropertyToID("_PalmRanges");
 
@@ -120,9 +120,10 @@ public sealed class PalmStand
     readonly Vector3[] middles;
     readonly float[] whole;
     readonly Transform[] lifted;
-    readonly List<Matrix4x4>[] drawn = { new List<Matrix4x4>(), new List<Matrix4x4>() };
-    readonly GraphicsBuffer[] buffers = new GraphicsBuffer[Levels];
-    readonly MaterialPropertyBlock[,] blocks = new MaterialPropertyBlock[Levels, Parts];
+    readonly List<Matrix4x4>[] drawn = { new List<Matrix4x4>(), new List<Matrix4x4>(), new List<Matrix4x4>(), new List<Matrix4x4>() };
+    readonly GraphicsBuffer[] buffers = new GraphicsBuffer[Levels * 2];
+    readonly MaterialPropertyBlock[,] blocks = new MaterialPropertyBlock[Levels * 2, Parts];
+    readonly bool[] shading;
     readonly Plane[] planes = new Plane[6];
     bool[] seen;
     Bounds extent;
@@ -130,7 +131,10 @@ public sealed class PalmStand
 
     public bool Hidden;
     public int Count => places.Length;
-    public int Drawn(int level) => drawn[level].Count;
+    public int Drawn(int level) => drawn[level * 2].Count + drawn[level * 2 + 1].Count;
+    public int Shading(int level) => drawn[level * 2].Count;
+
+    public static bool Shades(float away) => away < ShadowReach;
     public int Triangles(int level) => shapes.Triangles(level);
 
     public PalmStand(Shapes shapes, Transform root, List<PalmGroves.Palm> palms)
@@ -139,6 +143,7 @@ public sealed class PalmStand
         this.root = root;
         places = new Matrix4x4[palms.Count];
         middles = new Vector3[palms.Count];
+        shading = new bool[palms.Count];
         whole = new float[palms.Count];
         lifted = new Transform[palms.Count];
         var toWorld = root.localToWorldMatrix;
@@ -184,29 +189,32 @@ public sealed class PalmStand
             seen[i] = inView;
             foreach (int palm in p.palms)
             {
-                float w = TreeLevels.Toward(whole[palm], Vector3.Distance(eye, middles[palm]) < TreeLevels.PalmWholeTo, at);
-                if (w != whole[palm]) stale = true;
+                float off = Vector3.Distance(eye, middles[palm]);
+                float w = TreeLevels.Toward(whole[palm], off < TreeLevels.PalmWholeTo, at);
+                bool shades = Shades(off);
+                if (w != whole[palm] || shades != shading[palm]) stale = true;
                 whole[palm] = w;
+                shading[palm] = shades;
             }
         }
         bool upload = stale;
         if (stale)
         {
             stale = false;
-            drawn[0].Clear();
-            drawn[1].Clear();
+            foreach (var list in drawn) list.Clear();
             for (int i = 0; i < patches.Count; i++)
             {
                 if (!seen[i]) continue;
                 foreach (int palm in patches[i].palms)
                 {
                     if (lifted[palm] != null) continue;
-                    Add(drawn[0], places[palm], TreeLevels.Whole(1f, whole[palm]));
-                    Add(drawn[1], places[palm], TreeLevels.Plain(1f, whole[palm]));
+                    int quiet = shading[palm] ? 0 : 1;
+                    Add(drawn[quiet], places[palm], TreeLevels.Whole(1f, whole[palm]));
+                    Add(drawn[2 + quiet], places[palm], TreeLevels.Plain(1f, whole[palm]));
                 }
             }
         }
-        for (int level = 0; level < Levels; level++) Drawn(level, upload);
+        for (int set = 0; set < drawn.Length; set++) Drawn(set, upload);
     }
 
     static void Add(List<Matrix4x4> into, Matrix4x4 place, Vector2 band)
@@ -214,26 +222,28 @@ public sealed class PalmStand
         if (TreeLevels.Drawn(band)) into.Add(TreeLevels.Banded(place, band));
     }
 
-    void Drawn(int level, bool upload)
+    void Drawn(int set, bool upload)
     {
-        var list = drawn[level];
+        var list = drawn[set];
         if (list.Count == 0) return;
-        var buffer = buffers[level];
+        int level = set / 2;
+        var shadows = set % 2 == 0 ? ShadowCastingMode.On : ShadowCastingMode.Off;
+        var buffer = buffers[set];
         if (buffer == null || buffer.count < list.Count)
         {
             buffer?.Release();
-            buffer = buffers[level] = new GraphicsBuffer(GraphicsBuffer.Target.Structured, Mathf.NextPowerOfTwo(list.Count), 64);
+            buffer = buffers[set] = new GraphicsBuffer(GraphicsBuffer.Target.Structured, Mathf.NextPowerOfTwo(list.Count), 64);
             upload = true;
         }
         if (upload) buffer.SetData(list);
         for (int part = 0; part < Parts; part++)
         {
-            var block = blocks[level, part] ??= new MaterialPropertyBlock();
+            var block = blocks[set, part] ??= new MaterialPropertyBlock();
             block.SetBuffer(PlacesId, buffer);
             block.SetBuffer(VertsId, shapes.verts[level]);
             block.SetBuffer(IndicesId, shapes.indices[level]);
             block.SetBuffer(RangesId, shapes.ranges[level, part]);
-            var rp = new RenderParams(shapes.drawn[part]) { shadowCastingMode = ShadowCastingMode.On, receiveShadows = true, worldBounds = extent, matProps = block };
+            var rp = new RenderParams(shapes.drawn[part]) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = extent, matProps = block };
             Graphics.RenderPrimitives(rp, MeshTopology.Triangles, shapes.most[level, part], list.Count);
         }
     }

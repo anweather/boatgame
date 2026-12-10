@@ -24,6 +24,12 @@ island, so more of today's island moves than in rounds 1 and 2. This is the list
   flax's nearest high island, and the tools `aground.mjs`, `lash-ground.mjs`, `sail.mjs`, `tree-standins.mjs`, `dock.mjs`,
   `washup.mjs`.
 
+- **Done for "this island" (C154):** the readers that mean the island itself read `IslandPlan.Extent` (the swell's lee,
+  the land and sea breeze, the whirlpools' edge, the birds' colony, the far reach and the far shapes' list, the chart's
+  width, top and yardstick, the plant zones, the flora's section, the sea cliffs' rays, the bench's `reef-under` through
+  `IslandPlan.UnderTheReef`). Still to do on the PC: `Sky.cs` hands the breeze's shader a disc (`breezeAt`, the extent's
+  middle and its half width), not the ellipse the core's breeze uses; check the wind's look off the ridge's ends.
+
 ## 3. What of today's island is no longer kept, and so moves
 
 Placed by today's island's shape outside the kept pieces; each must be found again on the grown ground or let go.
@@ -31,19 +37,30 @@ Placed by today's island's shape outside the kept pieces; each must be found aga
 - **Today's three hills** (seed 1 tops at (-3, 357) 17.3 m, (13, 312) 18.3 m, (17, 249) 12.9 m): they still stand, now
   the ridge's foothills (the grown ground takes the higher of today's and the new, so each top is today's height or up
   to 0.8 m more), but the ground between and behind them is new.
-- **The hill path** (`HillPath.Find`, from the village clearing to the highest hill's top): 138 of its 219 points on seed
-  1 are more than 5 cm off today's ground; only its foot in the village's ground is kept. Find it again on the grown
-  ground (from the village up the foothills, or on to the ridge), with its graded bench (`path.Graded`) and its top pad
-  (`Land/Raising/PathStep.cs`).
-- **The village shrine** at the path's top (`Land/Shrine.cs`, `Shrine.Make(path, seed)` from `Land/Village.cs`), **the
-  storm shrine** (altar and bowl, `WorldSwitch` Storm) **and the calm stone** (`WorldSwitch` Calm) beside it
-  (`Land/Village.cs`, `path.top ± ShrineAside`): they move with the path's top.
-- **The rocks beside the path** (`IslandRocks.BesideThePath`) and the path's clearings in the rocks, palms, beach and
-  inland plants and the grass (`IslandRocks`, `PalmGroves`, `BeachPlants`, `InlandPlants`, `Look/GrassPlan.cs`).
+- **Done, the hill path (C170):** the grown plan's `path` is found again on the grown ground (`HillPath.FoundAgain`) from
+  today's foot to today's top, today's to the bit on and by the kept ground, nowhere steeper than today's steepest, off
+  the streams and on the land, seeds 1 to 20 (`core/Tests.Landplan/GrownHillPathTests.cs`); on seed 1 194 points, the
+  first 79 today's. The village shrine, the storm shrine's bowl and the calm stone (`HillPath.StormShrine`, `CalmStone`,
+  `ShrineAside`, which `Land/Village.cs` now reads) stand where they stand today in the plane, 0.75 m higher on seed 1
+  with the lifted foothill, clear of the rocks and palms. The rocks beside the path, the path's clearings in the rocks,
+  palms, beach, shore, garden and inland plants and the grass, `PathStep`'s worn strip and `Footing` read `plan.path`,
+  so they follow it with nothing more to do; the inland plants keep today's hilltop open (`GrownHome.OnTodaysHilltop`),
+  the plant zones' hilltop and the hunter bird's roost stay the ridge's (C154). Pictures: `hillshade.png` (the path in
+  yellow, the shrine in magenta) and `hill-path.png` (close up, today's path in red). **What a Unity builder must still
+  do:** retake the golden view `village-hill` (from the shrine; it now looks up at the ridge) with the other views that
+  move (section 6); check `playthrough.mjs`' `village-path` and `up-the-hill` walks on the grown island (they walk the
+  path's points, so they should follow it; their kept numbers move with the 0.75 m); `Land/Village.cs`' one-line change
+  (`ShrineAside` from `HillPath`) compiles only in the Editor. A longer trail on to the ridge is a later task.
 - **The headland boulders** on today's west and south points (`IslandRocks.OnTheHeadlands`): those points are inland now.
 - **Every island rock, palm grove, beach plant and inland plant** on today's west and south shores (now inland) and on
-  the new land. Also those inside the kept pieces: they are laid on cells over `centre ± half` and seeded by the cell, so
-  a new `centre` or `half` moves them all, even on the village's ground, unless the old grid is kept there (step 2).
+  the new land. Those inside the kept pieces stay (C155): every grid and ray that lays them is counted from the plan's
+  anchor (`IslandPlan.Anchor`, `AnchorHalf`: today's middle and half), so the palms, the groves' floor, rocks, beach,
+  shore, garden and inland plants, the reef's patches and the wash-up and strewn places on the kept ground are today's
+  (`core/Tests.Integration.Islands/GrownDressingTests.cs`), and each cap grows with the land (`GrownHome.LandShare`,
+  about 31 on seeds 1 and 13: some 4,800 palms). What the PC must still do for it: the drawn sand, grass and wrack
+  pattern (`Land.shader`, and `Footprints`, `Sandcastles`, `Play/SailorSand` reading `LandLook` round the island's root)
+  is noise in `xz - centre`; on the grown island it must be read in the anchor's frame (`xz - Anchor`), as the plants
+  and the strewn places now read it, or the plants stand on sand the ground draws as grass.
 - **The 14 rocks just under the surface** off today's shore, except any in the kept water; **the two shallow reef
   breaks** (on the far reef, `gapBearing + 60..300`); **the one to three reef tunnels** (west and south reef) and their
   roofs (`Life/Reef.cs` grows from `Shape`, so it follows); **the lagoon's coral heads** outside the kept water; **the

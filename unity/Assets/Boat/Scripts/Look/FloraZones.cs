@@ -14,11 +14,12 @@ public static class FloraZones
         float water = LandLook.HighWaterAt(local);
         if (h < water) return FloraZone.Beach;
         if (LandLook.GreenAt(local, h, Upright(plan, xz)) < StrandGreen) return FloraZone.Strand;
-        if (InlandPlants.OnTheHilltop(plan, h, plan.peak)) return FloraZone.Hilltop;
+        float peak = plan.Extent.peak;
+        if (InlandPlants.OnTheHilltop(plan, h, peak)) return FloraZone.Hilltop;
         if (plan.villageRound > 0f && h > water + VillageAbove && (xz - plan.village).magnitude < plan.villageRound * VillageReach) return FloraZone.VillageGardens;
         if (h < water + ScrubRise) return FloraZone.SaltScrub;
         if (Hollow(plan, xz, h) > HollowDeep) return FloraZone.StreamBank;
-        if (plan.peak > 0f && h > DryFrom * plan.peak) return FloraZone.DrySlope;
+        if (peak > 0f && h > DryFrom * peak) return FloraZone.DrySlope;
         return FloraZone.Lowland;
     }
 

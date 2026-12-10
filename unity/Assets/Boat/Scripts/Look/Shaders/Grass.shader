@@ -165,8 +165,9 @@ Shader "Boat/Grass"
                 float downLength = length(down);
                 down *= min(1.0, 0.09 / max(downLength, 1e-5));
                 float slab = _GrassSlab;
-                float tuft = 0.55 + 0.45 * smoothstep(0.15, 0.7, GroundNoise(q * 1.37 + 3.1));
-                float grow = min(input.grow.x * (0.62 + 0.38 * tuft), input.grow.w * 1.333) * lerp(1.0, 0.55, smoothstep(0.1, 0.6, off) * _GrassOffRagged);
+                float tussock = smoothstep(0.25, 0.75, GroundNoise(q * 0.6 + 7.7));
+                float tuft = (0.55 + 0.45 * smoothstep(0.15, 0.7, GroundNoise(q * 1.37 + 3.1))) * lerp(0.6, 1.0, tussock);
+                float grow = min(input.grow.x * (0.62 + 0.38 * tuft) * lerp(0.75, 1.0, tussock), input.grow.w * 1.333) * lerp(1.0, 0.55, smoothstep(0.1, 0.6, off) * _GrassOffRagged);
                 GrassTip best;
                 best.inside = -1.0;
                 best.s = 0.0;
@@ -174,10 +175,12 @@ Shader "Boat/Grass"
                 GrassTipIn(q, down, float2(1.0, 0.0), 17.0, 0.0, h, slab, grow, tuft, best);
                 GrassTipIn(q, down, float2(0.8191, 0.5736), 13.3, 37.7, h, slab, grow, tuft, best);
                 GrassTipIn(q, down, float2(-0.2588, 0.9659), 21.7, 91.3, h, slab, grow, tuft, best);
-                clip(best.inside);
+                bool mat = best.inside < 0.0 && h <= slab + 1e-3;
+                float matShare = smoothstep(0.2, 0.6, grow);
+                clip(mat ? matShare - 0.02 : best.inside);
                 float3 p = input.positionWS;
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
-                half3 c = input.turf * (0.85 + 0.3 * best.s) * lerp(0.62, 1.12, saturate(h / best.top));
+                half3 c = mat ? lerp(input.turf, GrassThatch(input.turf, q), matShare) : input.turf * (0.85 + 0.3 * best.s) * lerp(0.55, 1.18, saturate(h / best.top));
                 c *= 1.0 - 0.5 * saturate(cellsHere.g * 2.0);
                 half3 lit = light.color * (input.grow.z * light.shadowAttenuation) + input.ambient;
                 return half4(Aired(c * lit, input.positionWS), 1.0);

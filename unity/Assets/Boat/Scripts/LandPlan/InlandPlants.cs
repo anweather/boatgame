@@ -64,36 +64,48 @@ public static class InlandPlants
 
     public static bool OnTheHilltop(IslandPlan plan, float h, float peak) => plan.kind == IslandKind.High && peak > 0f && h > TopOpen * peak;
 
+    public static bool OnTheHilltop(IslandPlan plan, Vector2 world, float h, float peak) => OnTheHilltop(plan, h, peak) || plan.Grown != null && plan.Grown.OnTodaysHilltop(world, TopOpen);
+
     public static List<Piece> Build(IslandPlan plan, float[] heights, int n, float step, GroundLayers.Map layers, List<PalmPlan.Standing> palms, List<BeachPlants.Piece> beach, List<Round> clearOf) => Build(IslandWorld.Current.Options, plan, heights, n, step, layers, palms, beach, clearOf);
 
     public static List<Piece> Build(IslandOptions options, IslandPlan plan, float[] heights, int n, float step, GroundLayers.Map layers, List<PalmPlan.Standing> palms, List<BeachPlants.Piece> beach, List<Round> clearOf)
     {
         var pieces = new List<Piece>();
         if (options.inlandPlantsHidden || (plan.radius <= 0f && plan.kind != IslandKind.Atoll)) return pieces;
-        float half = plan.half, peak = Peak(heights);
-        float GroundAt(Vector2 l) => BeachPlants.GroundAt(heights, n, step, half, l);
-        var beachNear = BeachBuckets(beach);
-        var roundNear = RoundBuckets(clearOf, palms);
+        var laid = new Laying(plan, heights, n, step);
+        float half = laid.half, peak = Peak(heights);
+        float GroundAt(Vector2 l) => laid.Ground(l);
+        palms = laid.FromPlan(palms);
+        var beachNear = BeachBuckets(laid.FromPlan(beach));
+        var roundNear = RoundBuckets(Shifted(laid, clearOf), palms);
         var near = new Dictionary<long, List<int>>();
         List<Vector2> spots = null;
-        int cells = Mathf.FloorToInt(half * 2f / Cell), index = 0;
-        for (int cz = 0; cz < cells; cz++)
-            for (int cx = 0; cx < cells && pieces.Count < Most; cx++, index++)
+        int cells = Mathf.FloorToInt(half * 2f / Cell), most = Laying.Most(plan, Most);
+        foreach (var cell in Laying.Cells(plan, half, cells, Cell))
+        {
+            if (pieces.Count >= most) break;
+            int cx = cell.x, cz = cell.z, index = cell.index;
+            var local = new Vector2(-half + (cx + 0.5f + (U(plan, index, 1) - 0.5f) * 0.9f) * Cell, -half + (cz + 0.5f + (U(plan, index, 2) - 0.5f) * 0.9f) * Cell);
+            float h = GroundAt(local);
+            if (h < Lowest) continue;
+            var normal = laid.Normal(local);
+            if (normal.y < UprightFrom) continue;
+            if (!Choose(laid, local, h, normal.y, peak, layers, palms, U(plan, index, 3), out var kind)) continue;
+            var piece = Make(plan, index, kind, local, h);
+            if (!Fits(plan, laid.anchor, piece, GroundAt, peak)) continue;
+            if (!Clear(plan, laid.anchor, piece)) continue;
+            if (!ClearOf(piece, beachNear, roundNear)) continue;
+            if (spots == null) spots = BeachPlants.WashUpSpots(plan, GroundAt);
+            if (!ClearOfSpots(piece, spots)) continue;
+            if (!Apart(pieces, near, piece)) continue;
+            Keep(pieces, near, piece);
+        }
+        if (laid.moved)
+            for (int k = 0; k < pieces.Count; k++)
             {
-                var local = new Vector2(-half + (cx + 0.5f + (U(plan, index, 1) - 0.5f) * 0.9f) * Cell, -half + (cz + 0.5f + (U(plan, index, 2) - 0.5f) * 0.9f) * Cell);
-                float h = GroundAt(local);
-                if (h < Lowest) continue;
-                var normal = BeachPlants.NormalAt(heights, n, step, half, local);
-                if (normal.y < UprightFrom) continue;
-                if (!Choose(plan, local, h, normal.y, peak, layers, palms, U(plan, index, 3), out var kind)) continue;
-                var piece = Make(plan, index, kind, local, h);
-                if (!Fits(plan, piece, GroundAt, peak)) continue;
-                if (!Clear(plan, piece)) continue;
-                if (!ClearOf(piece, beachNear, roundNear)) continue;
-                if (spots == null) spots = BeachPlants.WashUpSpots(plan, GroundAt);
-                if (!ClearOfSpots(piece, spots)) continue;
-                if (!Apart(pieces, near, piece)) continue;
-                Keep(pieces, near, piece);
+                var p = pieces[k];
+                p.at = laid.ToPlan(p.at);
+                pieces[k] = p;
             }
         Tucked(plan, pieces, GroundAt);
         return pieces;
@@ -110,6 +122,14 @@ public static class InlandPlants
             float high = kind switch { Kind.Fern => Mathf.Lerp(0.45f, 0.85f, size), Kind.Screwpine => Mathf.Lerp(1.2f, 1.9f, size), _ => Mathf.Lerp(0.5f, 0.9f, size) };
             pieces.Add(new Piece { kind = kind, at = new Vector3(local.x, ground(local), local.y), size = new Vector3(size, high, size * 0.9f), turn = turn, dense = DenseOf(kind), shape = k++ % 4 });
         }
+    }
+
+    static List<Round> Shifted(Laying laid, List<Round> rounds)
+    {
+        if (!laid.moved || rounds == null) return rounds;
+        var into = new List<Round>(rounds.Count);
+        foreach (var r in rounds) into.Add(new Round { at = r.at - laid.shift, reach = r.reach });
+        return into;
     }
 
     static float U(IslandPlan plan, int index, int salt) => Seeded.Unit(plan.seed * 41 + salt * 1559, 1900000 + index);
@@ -140,12 +160,15 @@ public static class InlandPlants
 
     public static bool IsOpen(IslandPlan plan, float h, float peak, GroundLayers.Layers l) => OnTheHilltop(plan, h, peak) || l.dry > OpenDry || l.worn > OpenWorn;
 
-    static bool Choose(IslandPlan plan, Vector2 local, float h, float upright, float peak, GroundLayers.Map layers, List<PalmPlan.Standing> palms, float roll, out Kind kind)
+    public static bool IsOpen(IslandPlan plan, Vector2 world, float h, float peak, GroundLayers.Layers l) => OnTheHilltop(plan, world, h, peak) || l.dry > OpenDry || l.worn > OpenWorn;
+
+    static bool Choose(Laying laid, Vector2 local, float h, float upright, float peak, GroundLayers.Map layers, List<PalmPlan.Standing> palms, float roll, out Kind kind)
     {
         kind = Kind.Bush;
-        var world = plan.centre + local;
-        var l = layers != null ? layers.At(local) : new GroundLayers.Layers();
-        if (IsOpen(plan, h, peak, l)) return false;
+        var plan = laid.plan;
+        var world = laid.World(local);
+        var l = laid.Layers(layers, local);
+        if (IsOpen(plan, world, h, peak, l)) return false;
         float green = LandLook.GreenAt(local, h, upright);
         float water = LandLook.HighWaterAt(local);
         float clump = Mathf.Clamp01(IslandPlan.Noise(world * 0.04f + new Vector2(733f, 151f)) * 1.8f + 0.5f);
@@ -203,26 +226,31 @@ public static class InlandPlants
         return new Piece { kind = kind, at = new Vector3(local.x, h, local.y), size = size, turn = Mathf.Repeat(d * 360f, 360f), dense = DenseOf(kind), shape = Mathf.Min((int)(U(plan, index, 8) * 4f), 3) };
     }
 
-    static bool Fits(IslandPlan plan, Piece p, System.Func<Vector2, float> ground, float peak)
+    static bool Fits(IslandPlan plan, Vector2 anchor, Piece p, System.Func<Vector2, float> ground, float peak)
     {
         float low = float.MaxValue, high = float.MinValue;
+        bool todaysTop = false;
         foreach (var q in Footprint(p))
         {
             float g = ground(q);
             low = Mathf.Min(low, g);
             high = Mathf.Max(high, g);
+            todaysTop |= plan.Grown != null && plan.Grown.OnTodaysHilltop(anchor + q, TopOpen);
         }
+        if (todaysTop) return false;
         if (low <= Ground) return false;
         if (high > BeachPlants.WashUpAt - BeachPlants.WashedUpBelow && low < BeachPlants.WashUpAt + BeachPlants.WashedUpClear) return false;
         if (OnTheHilltop(plan, high, peak)) return false;
         return high - low <= Mathf.Max(p.size.x, p.size.z) * 0.6f;
     }
 
-    public static bool Clear(IslandPlan plan, Piece p)
+    public static bool Clear(IslandPlan plan, Piece p) => Clear(plan, plan.centre, p);
+
+    static bool Clear(IslandPlan plan, Vector2 origin, Piece p)
     {
         foreach (var q in Footprint(p))
         {
-            var world = plan.centre + q;
+            var world = origin + q;
             if (plan.bare != null && plan.bare(q) || plan.built != null && plan.built.Kept(q)) return false;
             if (plan.villageRound > 0f)
             {

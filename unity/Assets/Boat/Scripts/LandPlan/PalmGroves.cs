@@ -12,7 +12,7 @@ public static class PalmGroves
     {
         public Vector3 at;
         public float height, lean, leanTurn, crown, coastal;
-        public int coconuts, grove;
+        public int coconuts, grove, number;
         public int shape;
         public float size, turn;
 
@@ -56,50 +56,80 @@ public static class PalmGroves
     {
         var groves = new List<Grove>();
         if (plan.palms <= 0f) return groves;
-        float reach = plan.half - 60f;
-        int cells = Mathf.CeilToInt(reach * 2f / GroveCell), index = 0;
-        for (int cz = 0; cz < cells; cz++)
-            for (int cx = 0; cx < cells; cx++, index++)
-            {
-                var xz = plan.centre + new Vector2(-reach + (cx + U(plan, index, 1)) * GroveCell, -reach + (cz + U(plan, index, 2)) * GroveCell);
-                if (!CanStand(plan, xz, out float h, out _)) continue;
-                float low = Mathf.Lerp(0.8f, 0.15f, Mathf.Clamp01((h - 2f) / 9f));
-                float roll = U(plan, index, 3);
-                bool grove = roll < Mathf.Clamp01(low * plan.palms);
-                bool alone = !grove && roll < Mathf.Clamp01(low * plan.palms) + 0.3f * Mathf.Min(plan.palms, 1f);
-                if (!grove && !alone) continue;
-                float spread = grove ? Mathf.Lerp(6f, 15f, U(plan, index, 4)) : 3f;
-                float fill = Mathf.Lerp(0.45f, 1f, U(plan, index, 5)) * Mathf.Lerp(0.6f, 1f, Mathf.Min(plan.palms, 1f));
-                int want = grove ? Mathf.Max(3, Mathf.RoundToInt(spread * spread * Mathf.PI / 17f * fill)) : 1 + (U(plan, index, 6) < 0.35f ? 1 : 0);
-                groves.Add(new Grove { centre = xz, reach = spread, age = U(plan, index, 7), want = want, key = index, order = U(plan, index, 8) });
-            }
-        groves.Sort((a, b) => a.order != b.order ? a.order.CompareTo(b.order) : a.key.CompareTo(b.key));
+        float reach = plan.AnchorHalf - 60f;
+        var anchor = plan.Anchor;
+        int cells = Mathf.CeilToInt(reach * 2f / GroveCell);
+        var kept = new HashSet<int>();
+        foreach (var cell in Laying.Cells(plan, reach, cells, GroveCell))
+        {
+            int cx = cell.x, cz = cell.z, index = cell.index;
+            var xz = anchor + new Vector2(-reach + (cx + U(plan, index, 1)) * GroveCell, -reach + (cz + U(plan, index, 2)) * GroveCell);
+            if (!CanStand(plan, xz, out float h, out _)) continue;
+            float low = Mathf.Lerp(0.8f, 0.15f, Mathf.Clamp01((h - 2f) / 9f));
+            float roll = U(plan, index, 3);
+            bool grove = roll < Mathf.Clamp01(low * plan.palms);
+            bool alone = !grove && roll < Mathf.Clamp01(low * plan.palms) + 0.3f * Mathf.Min(plan.palms, 1f);
+            if (!grove && !alone) continue;
+            float spread = grove ? Mathf.Lerp(6f, 15f, U(plan, index, 4)) : 3f;
+            float fill = Mathf.Lerp(0.45f, 1f, U(plan, index, 5)) * Mathf.Lerp(0.6f, 1f, Mathf.Min(plan.palms, 1f));
+            int want = grove ? Mathf.Max(3, Mathf.RoundToInt(spread * spread * Mathf.PI / 17f * fill)) : 1 + (U(plan, index, 6) < 0.35f ? 1 : 0);
+            groves.Add(new Grove { centre = xz, reach = spread, age = U(plan, index, 7), want = want, key = index, order = U(plan, index, 8) });
+            if (plan.Grown != null && plan.Grown.KeptBy(xz) != null) kept.Add(index);
+        }
+        groves.Sort((a, b) =>
+        {
+            bool ka = kept.Contains(a.key), kb = kept.Contains(b.key);
+            if (ka != kb) return ka ? -1 : 1;
+            return a.order != b.order ? a.order.CompareTo(b.order) : a.key.CompareTo(b.key);
+        });
         return groves;
     }
 
     public static List<Palm> Place(IslandPlan plan, int worldSeed)
     {
+        var at = new List<Vector2>();
+        var palms = Lay(plan, worldSeed, at);
+        if (plan.Grown == null) return palms;
+        var today = new List<Vector2>();
+        int count = Lay(plan.Grown.old, worldSeed, today).Count;
+        var numbers = new Dictionary<Vector2, int>();
+        for (int k = 0; k < today.Count; k++) numbers[today[k]] = k;
+        for (int k = 0; k < palms.Count; k++)
+        {
+            var palm = palms[k];
+            palm.number = numbers.TryGetValue(at[k], out int number) ? number : count++;
+            palms[k] = palm;
+        }
+        return palms;
+    }
+
+    static List<Palm> Lay(IslandPlan plan, int worldSeed, List<Vector2> at)
+    {
         var palms = new List<Palm>();
         var groves = Groves(plan);
         var landings = new Vector2?[Bearings];
         var looked = new bool[Bearings];
-        for (int g = 0; g < groves.Count && palms.Count < Most; g++)
+        int most = MostOf(plan);
+        for (int g = 0; g < groves.Count && palms.Count < most; g++)
         {
             var grove = groves[g];
             int made = 0;
-            for (int t = 0; t < grove.want * Tries && made < grove.want && palms.Count < Most; t++)
+            for (int t = 0; t < grove.want * Tries && made < grove.want && palms.Count < most; t++)
             {
                 int salt = grove.key * 64 + t;
                 float r = grove.reach * Mathf.Sqrt(V(plan, salt, 1)), a = V(plan, salt, 2) * Mathf.PI * 2f;
                 var xz = grove.centre + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
                 if (!CanStand(plan, xz, out float h, out float ashore)) continue;
-                if (ByALanding(plan, xz - plan.centre, landings, looked)) continue;
+                if (ByALanding(plan, xz - plan.Anchor, landings, looked)) continue;
                 float edge = grove.reach > 0f ? r / grove.reach : 0f;
                 float age = 1f / (1f + Mathf.Exp(-5f * (grove.age * 0.6f + 0.2f + (V(plan, salt, 3) - 0.5f) * 0.8f - 0.3f * edge * edge - 0.35f)));
                 float height = Mathf.Lerp(Shortest, Tallest, age);
                 var foot = xz - plan.centre;
                 if (!Apart(palms, foot, height)) continue;
-                palms.Add(Make(plan, worldSeed, salt, foot, h, ashore, height, age, g));
+                var palm = Make(plan, worldSeed, salt, foot, h, ashore, height, age, g);
+                palm.number = palms.Count;
+                palms.Add(palm);
+                at.Add(xz);
                 made++;
             }
         }
@@ -126,20 +156,16 @@ public static class PalmGroves
         return false;
     }
 
+    public static int MostOf(IslandPlan plan) => Laying.Most(plan, Most);
+
     public static Vector2? Landing(IslandPlan plan, int bearing)
     {
         float a = bearing * 2f * Mathf.PI / Bearings;
         var way = new Vector2(Mathf.Sin(a), Mathf.Cos(a));
-        bool Land(float d) => plan.Height(plan.centre + way * d) >= AboveSea;
-        float r = plan.half * 1.42f;
-        while (r > 0f && !(Land(r) && Land(r - 6f) && Land(r - 12f))) r -= 4f;
+        var anchor = plan.Anchor;
+        bool Land(float d) => plan.Height(anchor + way * d) >= AboveSea;
+        float r = Laying.Inward(plan.RaysFrom, plan.RaysBeyond, Land);
         if (r <= 0f) return null;
-        float sea = r + 4f;
-        for (int i = 0; i < 10; i++)
-        {
-            float mid = (r + sea) * 0.5f;
-            if (Land(mid)) r = mid; else sea = mid;
-        }
         return way * r;
     }
 

@@ -43,7 +43,9 @@ public sealed class FloraSection
         s.shore = plan.village;
         var way = plan.villageWay.sqrMagnitude > 0f ? plan.villageWay.normalized : (plan.village - s.summit).normalized;
         float out_ = 0f;
-        while ((s.shore + way * out_ - plan.centre).magnitude < plan.reefAt + plan.reefWidth + PastReef && out_ < 2000f) out_ += Step;
+        var reefFrom = plan.Grown != null ? plan.Grown.origin : plan.centre;
+        float reefAt = plan.Grown != null ? plan.Grown.old.reefAt : plan.reefAt;
+        while ((s.shore + way * out_ - reefFrom).magnitude < reefAt + plan.reefWidth + PastReef && out_ < 2000f) out_ += Step;
         s.start = s.shore + way * out_;
         s.hollow = Hollowest(plan, s.shore, s.summit);
         float along = 0f;
@@ -94,6 +96,7 @@ public sealed class FloraSection
 
     static Vector2 Summit(IslandPlan plan)
     {
+        if (plan.Grown != null) return plan.Grown.HighestAt;
         var best = plan.centre;
         float top = float.MinValue, reach = plan.radius * 1.2f;
         for (float x = -reach; x <= reach; x += Search)

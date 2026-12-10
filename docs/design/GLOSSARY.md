@@ -1053,6 +1053,24 @@ and the sailing word follows once in brackets.
   village's fire and torches glow through it further than shapes are seen;
   and before it comes the **grey wall**, the bank standing on the water.
 
+**Fjord island**, its **strandflat**, **skerries**, the rock's **grain** and the **blend**
+: The island of the fjord test ground (C168, `FjordIsland`; the island sizes study's fjord island, D56's step 8): fixed
+  from home in the cold band as the valley isle is (D55: 50.5 km at 10 degrees from home's middle), a mountain block of
+  about 2.0 by 2.6 km whose main inlet is the test ground's trough carried out to the open sea, the test ground kept
+  exact inside its **kept ground** with the fjord village and town on it. Its **strandflat** is the low rocky shelf a
+  few metres over the sea along its outer coast, up to 330 m wide in some reaches and gone in others, where the fells
+  come down to the sea as cliffs; its **skerries** are the small bare rocks standing out of the shallow sea off it, none
+  near a lane in. The rock's **grain** is the line its bedding and joints run along (30 degrees on seed 1), which the
+  skerries, the knobs of the strandflat and the scoured fells follow. The **blend** is the band outside a kept ground
+  (120 m here) over which the site ground's heights give way smoothly to the island's own (`SiteGround`).
+  Round 3 (C168) adds the shapes of a real fjord coast: a **sill** is the shallow threshold where an inlet's trough meets
+  the sea, deeper basins behind it; a **narrows** is where an inlet pinches, a second, shallower threshold in it; a
+  **col** is the low pass between two summits; a **through valley** is a glacier's valley cut right across a massif
+  from sea to sea, its floor rising to a col; a **sound** is a channel of the sea cutting the strandflat into low
+  islands, joined at low water; the **outer reef** is the broken line of rocks and shoals well off the skerries where
+  the swell breaks; a cirque's **lip** is the rock rim it holds its tarn behind, its **outlet** the notch the stream
+  leaves by.
+
 **Footing**
 : How quick the going is on foot (B100): a share of the walking pace from what is underfoot and the climb
   (`Footing`). Flat open ground walks at the walking pace; the **hill path**'s worn earth is a little quicker
@@ -1345,9 +1363,31 @@ and the sailing word follows once in brackets.
   crossing, the wreck cay, the sail out to the forest island, the start at sea at the world's middle with the bench's
   views there, and the bench's arrival lane; the new ground eases in over 60 m past them, and no new land or reef comes
   into their water. Everything else of today's island is the grown island's: its hills stand as the ridge's foothills.
+  The ridge has two tops, the **summit** (about 310 m) and the **west peak** (about 270 m, a rounded summit of its own
+  since round 4), with a saddle between. The **hill path** is found again on its ground from today's foot to today's
+  top, now a foothill, so the **shrine** stands where it stands today (C170).
   Its **zones** are the island flora study's, where each plant belongs (`GrownZone`): reef, lagoon, strand, salt scrub,
   gardens, lowland, stream banks, the dry lee, montane forest, the cloud forest under the cap (from 220 m) and the open
   top.
+
+**An island's extent**
+: The size an island tells what reads "this island" (C154, `IslandPlan.Extent`, `IslandExtent`): its middle, its shore as
+  an ellipse (half its width, how many times longer than wide, which way its length lies, how ragged), its reef's reach
+  and its peak. Every island tells its own plan's numbers; the **grown home** tells its true ones (about 1,115 by 1,590 m,
+  the reef out to about 890 m and a peak of about 314 m), not today's home's 118 m, 190 m and 27 m its plan keeps for the
+  kept ground. The swell's lee, the land and sea breeze, the whirlpools' edge, the birds' colony, the far reach, the
+  chart, the plant zones, the sea cliffs' rays and the bench's view under the reef read it. Not a city's **built
+  extent**. The grown home is **one shape for every seed** (D55's hand-shaped way): its ridge lies the same way in the
+  world, laid from seed 1's numbers, and a seed moves only its kept ground (today's village, dock and hills) and its
+  reef's breaks.
+
+**Dressing's anchor** (an island's)
+: The place an island's grids and rays that lay what stands on it are counted from (C155, `IslandPlan.Anchor`,
+  `AnchorHalf`, `Laying`): its palms, the groves' floor, rocks, beach, shore, garden and inland plants, the reef's patches
+  and the wash-up and strewn places. It is the island's own middle on every island but the grown home, whose anchor is
+  today's home's middle and half, so a thing on the kept ground is the same thing in the same place on both shapes; the
+  grown island's other cells are counted on from today's square, the kept ground's cells laid first, and each table's
+  cap grows with the land (`GrownHome.LandShare`).
 
 **Hireling**
 : Crew for hire (D25), not a player: rows, bails, fishes, dives, keeps lookout or mends, for a day's wage in coins

@@ -55,18 +55,18 @@ public static class Strewn
     public static bool Edge(IslandPlan plan, Vector2 way, float above, out Vector2 at, float within = float.MaxValue)
     {
         at = default;
-        float r = Mathf.Min(plan.half * 1.42f, within);
-        bool Land(float d) => plan.Height(plan.centre + way * d) >= above;
-        if (Land(r)) r = plan.half * 1.42f;
-        while (r > 0f && !(Land(r) && Land(r - 6f) && Land(r - 12f))) r -= 4f;
-        if (r <= 0f) return false;
-        float sea = r + 4f;
-        for (int i = 0; i < 10; i++)
+        var anchor = plan.Anchor;
+        float from = plan.RaysFrom;
+        int beyond = plan.RaysBeyond;
+        bool Land(float d) => plan.Height(anchor + way * d) >= above;
+        if (within < from + Laying.RayStep * beyond && !Land(Mathf.Min(from, within)))
         {
-            float mid = (r + sea) * 0.5f;
-            if (Land(mid)) r = mid; else sea = mid;
+            from = Mathf.Min(from, within);
+            beyond = 0;
         }
-        at = plan.centre + way * r;
+        float r = Laying.Inward(from, beyond, Land);
+        if (r <= 0f) return false;
+        at = anchor + way * r;
         return true;
     }
 
@@ -75,7 +75,7 @@ public static class Strewn
         h = plan.Shape(xz, out _, out float rock, out _);
         sand = 0f;
         if (rock > 0f) return false;
-        var local = xz - plan.centre;
+        var local = xz - plan.Anchor;
         if (h < AboveSea || h < LandLook.HighWaterAt(local) + AboveHighWater) return false;
         const float d = 0.5f;
         float dx = (plan.Height(xz + new Vector2(d, 0f)) - plan.Height(xz - new Vector2(d, 0f))) / (2f * d);
@@ -99,7 +99,7 @@ public static class Strewn
     {
         var found = new List<Place>();
         if (count <= 0 || plan == null) return found;
-        var from = cameTo - plan.centre;
+        var from = cameTo - plan.Anchor;
         float r = Mathf.Max(from.magnitude, 10f);
         float middle = Mathf.Atan2(from.x, from.y);
         float span = Mathf.Min(Mathf.PI, (Furthest + Inland) * 2f / r);

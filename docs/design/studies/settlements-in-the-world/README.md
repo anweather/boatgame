@@ -1,6 +1,6 @@
 # Settlements in the world: three ways of making a village, and how they become one
 
-The curator's survey and plan, 2026-12-10, behind D56 (proposed). The user's rulings it answers: 2026-12-09 ("start
+The curator's survey and plan, 2026-12-10, behind D56 (accepted by the user, 2026-12-10). The user's rulings it answers: 2026-12-09 ("start
 over": the starting village and, when they resume, the cities are rebuilt on the test grounds' way of building) and
 2026-12-10 (the starting island grows; a fjord city too).
 
@@ -59,7 +59,7 @@ and its reasons are in `docs/design/adr/0056-one-way-to-make-a-settlement.md`. T
 | 5 | **The drawer**: walls, floors and steps solid, doors and rooms with beds, hearths by the clock, the ground map and the pads handed to any island; the test-ground scene drawn by it. | PC | a body walks a test-ground village and cannot pass a wall; the pictures unchanged |
 | 6 | **Distance levels** for a settlement (D53): whole, plain and block by tile, far in the island's far shape. | PC | the bars held for the largest village; the near look unchanged |
 | 7 | **The starting village moved onto the drawer.** | PC | no picture moves, every probe passes |
-| 8 | **A site ground kept inside an island's shape**: the fjord ground in a fjord island fixed from home (the island sizes study's fjord island), blended with no seam. | cloud (core), then PC | a hillshade beside the test ground's; sailing in |
+| 8 | **A site ground kept inside an island's shape**: the fjord ground in a fjord island fixed from home (the island sizes study's fjord island), blended with no seam. Core half built (C168): `fjord-island/`. | cloud (core), then PC | a hillshade beside the test ground's; sailing in |
 | 9 | **The fjord village in the world.** | PC | the user sails to it |
 | 10 | The other villages by biome on made islands; the fjord town; the cities as quarters. | later | |
 
@@ -94,7 +94,21 @@ Three things follow for a village in the world:
   finer only where a pad's edge or a wall's foot needs it), so step 8 must show the earthworks still read at the
   island's grid or say what finer patch they need.
 
-## Questions for the user
+### After the first distance levels (the PC, 2026-12-10)
+
+The test-ground villages now draw by distance: the kit in 40 m cells, whole and fringed to 70 m, bare thatch and no
+yard things to 160 m, plain blocks in one draw a cell to 520 m, skyline shapes to 1.6 km, and the furniture inside
+only within 22 m (it had been drawn at every distance, up to 1.37 million triangles in the fishing quarter). The
+coastal village's kit goes from 1.29 million triangles at any distance to 728,000 at 3 m, 80,000 at 250 m and 9,400
+at 1 km, with the near views the same to the pixel and under 1% of pixels moved from 60 to 900 m. So the second
+consequence above is answered for the houses and their households: D53's block and far bars are met, the whole bar
+(150,000) is not yet at arm's length, and the draws near went up (63 to 222 in the quarter, to be timed on a build).
+What is left is on the distance levels' task (C166's issue): the lines set to D53's, furniture by what a doorway
+shows, a cell's lines measured from its houses.
+
+## Questions for the user, and their answers (2026-12-10)
+
+The user chose the curator's recommendation on each: yes, with the first village, the fjord village.
 
 1. **Is one hand-made village on several islands acceptable at first,** turned, mirrored and peopled by the seed?
    The curator recommends yes: it is the only way the approved look reaches the world without being judged again.

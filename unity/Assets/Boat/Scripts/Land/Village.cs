@@ -490,7 +490,7 @@ public class Village : MonoBehaviour
         rung.Bell = bell;
     }
 
-    public const float GongOut = 5.5f, GongHigh = 1.55f, ShrineAside = 3.6f;
+    public const float GongOut = 5.5f, GongHigh = 1.55f, ShrineAside = HillPath.ShrineAside;
     Transform storm, calm;
 
     void Switches(IslandPlan plan, Vector3 middle, Vector3 toSea)

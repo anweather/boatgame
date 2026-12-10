@@ -48,4 +48,4 @@
 | D53 | [Every thing has stand-ins at distance, made from its own recipe](adr/0053-every-thing-has-stand-ins-made-from-its-own-recipe.md) | Accepted |
 | D54 | [Git flow: develop is the development line, main holds releases, feature/, bugfix/ and chore/ branches from develop](adr/0054-git-flow-develop-and-main.md) | Accepted |
 | D55 | [The valley isle is fixed from home, the fifth island not made from a recipe](adr/0055-the-valley-isle-is-fixed-from-home.md) | Accepted |
-| D56 | [One way to make a settlement: a plan laid on a ground it is handed, drawn by one drawer, in the world](adr/0056-one-way-to-make-a-settlement.md) | Proposed |
+| D56 | [One way to make a settlement: a plan laid on a ground it is handed, drawn by one drawer, in the world](adr/0056-one-way-to-make-a-settlement.md) | Accepted |

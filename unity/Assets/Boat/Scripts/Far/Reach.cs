@@ -41,11 +41,11 @@ public static class Reach
         return (-a + Mathf.Sqrt(a * a + 4f * g * g * most)) / (2f * g * g);
     }
 
-    public static float MostSeen(IslandPlan plan) => plan.tall != null ? TallSeenTo : LowSeenTo;
+    public static float MostSeen(IslandPlan plan) => plan.tall != null || plan.Grown != null ? TallSeenTo : LowSeenTo;
 
     public static float SeenTo(IslandPlan plan, Air air, float eye, float top) => Mathf.Min(Mathf.Min(MostSeen(plan), OverHorizon(eye, top)), AirSeenTo(air));
 
-    public static float Tallest(IslandPlan plan) => plan.tall != null ? plan.tall.highest + 40f : Mathf.Max(plan.peak, 4f) + PalmsTallest;
+    public static float Tallest(IslandPlan plan) => plan.tall != null ? plan.tall.highest + 40f : Mathf.Max(plan.Extent.peak, 4f) + PalmsTallest;
 
     public static float LooksTo(IslandPlan plan, float eye) => Mathf.Min(MostSeen(plan), OverHorizon(eye + LooksFrom, Tallest(plan)));
 
@@ -62,6 +62,14 @@ public static class Reach
         var f = IslandPlan.Forest(worldSeed);
         f = f.Moved(World.Near(f.centre.x, eye.x) - f.centre.x);
         if (!forest && (f.centre - eye).magnitude - f.half <= LooksTo(f, eyeHeight)) into.Add(f);
+        var home = IslandPlan.Home(worldSeed);
+        if (home.Grown != null)
+        {
+            home = home.Moved(World.Near(home.centre.x, eye.x) - home.centre.x);
+            bool listed = false;
+            foreach (var p in into) listed |= p.Original == home.Original;
+            if (!listed && (home.centre - eye).magnitude - home.half <= LooksTo(home, eyeHeight)) into.Add(home);
+        }
         into.Sort((a, b) => (a.centre - eye).sqrMagnitude.CompareTo((b.centre - eye).sqrMagnitude));
     }
 }

@@ -354,7 +354,7 @@ public static class ChartDrawing
             var heights = new float[bw * bh];
             var levels = new float[bw * bh];
             float rough = Mathf.Min(look.roughMetres, look.roughShare * island.width);
-            float peak = Mathf.Max(plan.peak, 4f);
+            float peak = Mathf.Max(plan.Extent.peak, 4f);
             for (int y = 0; y < bh; y++)
                 for (int x = 0; x < bw; x++)
                 {

@@ -27,11 +27,12 @@ public sealed class SwellBend
 
     public static float HalfWidth(IslandPlan p, Vector2 toward)
     {
-        float outer = Mathf.Max(p.radius * (1f + p.rough * 0.5f), p.reefAt);
+        var e = p.Extent;
+        float outer = Mathf.Max(e.radius * (1f + e.rough * 0.5f), e.reefAt);
         var across = new Vector2(-toward.y, toward.x);
-        var u = new Vector2(Mathf.Cos(p.turn), Mathf.Sin(p.turn));
+        var u = new Vector2(Mathf.Cos(e.turn), Mathf.Sin(e.turn));
         var v = new Vector2(-u.y, u.x);
-        float a = outer * p.stretch * Vector2.Dot(u, across), b = outer * Vector2.Dot(v, across);
+        float a = outer * e.stretch * Vector2.Dot(u, across), b = outer * Vector2.Dot(v, across);
         return Mathf.Sqrt(a * a + b * b);
     }
 
@@ -40,7 +41,7 @@ public sealed class SwellBend
     public static Island Of(IslandPlan p, Vector2 toward)
     {
         float w = HalfWidth(p, toward), lee = LeeLength(w);
-        return new Island { centre = p.centre, width = w, lee = lee, reach = lee * ReachPerLee, seed = p.seed };
+        return new Island { centre = p.Extent.centre, width = w, lee = lee, reach = lee * ReachPerLee, seed = p.seed };
     }
 
     public static Vector2 Unit(Vector2 toward) => toward.sqrMagnitude > 1e-6f ? toward.normalized : Vector2.right;

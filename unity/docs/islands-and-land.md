@@ -53,7 +53,7 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   level at once. The palms are no longer a thing and an `LODGroup` each: `PalmStand` draws an island's palms many at a
   time with `Boat/Palm Stand` (Boat/Palm's Lit look; its corners pulled from the five shapes of a level in one buffer,
   so a level is one draw for the trunks and one for the fronds), whole within 280 m of each palm's middle
-  (`PalmWholeTo`; the old 140 m line as the PC quality's LoD bias of 2 stretched it, Andrew's choice) and plain past it, cross-faded the same way. Home's palms from 959 draws to 4 calls a frame and
+  (`PalmWholeTo`; the old 140 m line as the PC quality's LoD bias of 2 stretched it, Andrew's choice) and plain past it, cross-faded the same way. Only the palms within 80 m of the eye (`ShadowReach`) cast a shadow (B401): one draw is one batch of every palm in it, drawn again into each of the near shadows' four cascades, so before it the whole island's palms within 280 m went into all four, 2.5 to 3 million triangles a frame in the village views; past 80 m no palm's shadow reaches the 50 m the shadows are drawn to. Up to 8 calls a frame (each level and part, shading or not). Home's palms from 959 draws to 4 calls a frame and
   their shadows (in the Editor, within the frame's noise). `TreeLevels.Off` (`-no-tree-standins`) draws them as before (the palms as things, read when an island is
   raised). `TreeLevelsTests` (core); `node tools/measure/land/tree-standins.mjs <folder> [--film]` pictures and films
   home and the forest island before and after and counts the pops.
@@ -152,6 +152,41 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   over the ground; `tools/views/near/valley-isle-views.txt`), and the bench `-bench-isles` (the valley isle and the
   forest island each 1 km off its landing, on its beach and 400 m inland). The sites the dress lays are in its plan
   only: like a made island's minor and major sites, nothing draws them in play yet.
+- **The fjord island (C168, the core only; GLOSSARY: fjord island, site ground).** `FjordIsland.For(seed)`
+  (`Scripts/IslandMaker/`, plain sums, not in the game): fixed from home as the valley isle is (D55's way), its middle
+  `FjordIsland.Centre`, `Away` 50.5 km at `Bearing` 10 degrees from `World.HomeCentre`, in the cold band; the place clearest
+  of the maker's islands, the plan's own and the sea lanes over seeds 1 to 20 (`fjord-island place 20`: 907 m past the
+  layout's apart and a lane's kilometre at worst, `FjordIslandTests.ItsPlaceIsClearOfEveryOtherIslandAndTheSeaLanes`, long).
+  Its ground is a `SiteGround` (`Scripts/IslandMaker/SiteGround.cs`: a ground's heights in its own frame, its kept bounds,
+  its blend, its place and turn; `Blended(p, own)` is the site's own height inside the kept bounds, the island's own past
+  the blend, a smooth step between) holding `FjordGround` exact over x 240 to 700, z 300 to 910 of the test ground's frame
+  (the fjord village and the fjord town), turned so the inlet's mouth faces home; round it `OwnSite`: the test ground's
+  trough carried on to the coast (`Main`, the valley's head lifted north of the kept ground; `Trough`, worked only within
+  `MainFar` 650 m of its line, unworn past the blend; ending at its sill, `MainSillAt`, 19 m deep at the coast), a second
+  inlet winding to a round head with its delta (`Second`, `secondLine`, resampled by its true length, `secondApex`; its
+  width breathing with a narrows on its two sides apart, `SecondHalf`; its bed a sill at the shore, `secondShore`, a basin,
+  a threshold at the narrows and a second basin, `SecondBottom`; skerries off its mouth clear of its boat's way,
+  `MouthRocks`, `SecondLaneClear`), the coast as a squared ellipse 2.0 by 2.6 km wobbled by the seed with plain noise and
+  coves over the ground (`Inland`, `Ragged`, `Cove`, a cove only near the coast; held out either side of the main mouth,
+  `GateNear`), the strandflat 0 to 330 m wide, narrowed toward the weather (`WorldSites.WeatherFrom`) and gone at the
+  mouth (`StrandWidth`), cut into low islands by tidal channels and sounds (`Sounds`), the fells (`Plateau`: `summits`
+  of their own heights over cols at `ColBase`, horns and aretes on the high ground, knobs scoured along the rock's
+  `grain`; `Land`: the rise from the strandflat, a cliff where it is gone, steeper at the gate, spurs down the flanks;
+  `Grained`: the kept walls' ribs and ledges on steep ground, a summit's steep flanks too), the east massif cut from sea
+  to sea by a through valley (`through`, `Pass`: a U with its col at 130 m), side valleys (`valleys`, `FjordValley`: a U
+  from a cirque whose head wall stands over its sides, its floor knobbed, closed by a lip with an outlet's notch and
+  stepped down to the valley, a stream's channel down it, a tarn in about one in three, hanging over an inlet with a
+  gully, opening on the strandflat or flooding into a bay), skerries where the grain's relief rises over a level that
+  climbs offshore (`Relief`, `Sea`, `Skerries(step)` counts them), none within 120 m of the main lane or 60 m of the
+  second's (`LaneRoom`), an outer reef about 420 m out off the wide strandflat, broken, awash and breaking (`Reef`,
+  `Breaking`), and the shelf falling steeply off the cliffs (`Shelf`). `CoverOf` gives the covers outside the kept ground
+  (tarns, streams, the delta's stream; the shore by `Shore`: sand or mud only where `Shelter` is high (an inlet, the
+  through valley's bays, a flooded valley, a cove in the lee) and on the delta, bare rock on the weather's shore by
+  `Exposure`). `Skyline` and `Peaks` read the skyline from the sea. `LaneLeast`, `LandsAtTheSlip` (the lane up the inlet
+  and the river to the fjord village's slip, `IslandCheck.Landable` at its end), `Grid(step)` (893 x 893 at 4 m in about
+  1.1 s on 4 threads). Pictures: `dotnet run --project core/Islands -c Release -- fjord-island <folder> [seed]`, kept in
+  `docs/design/studies/settlements-in-the-world/fjord-island/`. Tests `FjordIslandTests`, `SiteGroundTests`. Not in
+  `IslandWorld`, not raised: the steps into play are in that folder's README.
 - **The forest island (B147; GLOSSARY: forest island).** `IslandPlan.Forest(seed)`, one plan a seed, kept (as
   `Wreck`): kind `IslandKind.Tall`, its ground made by `TallLand` (the same file), which `Shape` hands it to; no flax
   (`Flax.Grows` wants `High`), no palms, no reef, no land or sea breeze yet (`LandAndSeaBreeze.Share` gives a new kind
@@ -701,9 +736,11 @@ whose grid stays at 3 m on today's points (805² on seed 1, about 44 MB of mesh,
   268 m across on seed 1 from 120 m behind the village), narrow on the side of the world's middle so the start stays open
   sea (`EastNarrow`, `EastBroad`), one beach line and one reef (today's ring kept by the gap, the new one beyond).
 - **The ridge:** the crest (`CrestHeight`, `CrestAside`) runs out to the summit (about 310 m) off to one side and across to
-  a west peak (about 270 m) on the other, a saddle between, so both tops stand on the skyline from the dock; near the tops
+  a west peak (about 270 m) on the other, a saddle between, so both tops stand on the skyline from the dock; near the summit
   the flanks are sharper (`PeakSharp`); buttress spurs fan from the summit toward the dock with gullies between
-  (`Buttress`); spurs and gullies run down every flank (`Relief`).
+  (`Buttress`); spurs and gullies run down every flank (`Relief`). The west peak is a summit of its own (round 4): a dome
+  about 520 m round (`Dome`, `WestRound`), its top rounded and broken by a lower shoulder (`WestTopAt`, `WestShoulderAt`),
+  spurs and winding gullies down every side (`WestSpurs`), joined to the ridge's crest (`RidgeRaw`) where they meet.
 - **The streams:** three, each walked down the fall line with a sway, in a valley whose walls follow a smooth axis and
   whose floor widens into a floodplain near the sea, where it meanders and leaves a small delta; the bed falls at least
   0.2% a step and never cuts below 0.4 of the ground's height, so no valley floods inland. The first rises in a hanging
@@ -711,6 +748,19 @@ whose grid stays at 3 m on today's points (805² on seed 1, about 44 MB of mesh,
   valley opened toward the dock so the falls is seen from it.
 - **Zones** (`Zone`, `Wetness`): the island flora study's zones by height, wetness (the weather side, the rain shadow, the
   streams and hollows) and slope, their edges broken by noise, the gardens on the gentle ground near the village.
+- **The hill path found again** (C170, `HillPath.FoundAgain`): the grown plan's `path` runs from today's foot to today's
+  top (the shrine where it stands, its pad levelled on the grown ground, on seed 1 0.75 m higher), found by the path's
+  own walker and search (its grades, bench and top pad) on the grown ground. Its points while today's path is within
+  `AgainFrom` (10 m) of the kept ground are today's to the bit, and the rest keep `AgainOff` (7 m) off it, so the kept
+  ground's bench is today's; no stretch is steeper than today's steepest (`Walkable` for it is today's steepest). Where
+  neither finds one that gentle, today's line is levelled again on the grown ground (`Relevelled`, seed 4), and failing
+  that today's path is kept as it is (seeds 11 and 20; and seeds 8 and 17, whose tops are on or by the kept ground).
+  The grown ground away from the kept pieces is graded by this path, not today's (`GrownHome.Shape` reads today's ground
+  without its path, `oldBare`, there). The rocks, palms and plants keep off it as they read `IslandPlan.path`; the
+  inland plants keep today's hilltop open, read on today's ground (`GrownHome.OnTodaysHilltop`, `TodaysPeak`), apart from
+  the ridge's top; the plant zones' hilltop is the ridge's alone (C154), and the hunter bird roosts on the ridge (C154).
+  The storm shrine and the calm stone stand `HillPath.ShrineAside` (3.6 m) east and west of the top (`StormShrine`,
+  `CalmStone`). Tests `core/Tests.Landplan/GrownHillPathTests.cs` (seeds 1 and 13, and 1 to 20 long).
 
 Pictures and what the swap needs: `docs/design/studies/island-sizes/home/README.md` and `swap.md`; tests
 `core/Tests.Landplan/GrownHomeTests.cs`.
