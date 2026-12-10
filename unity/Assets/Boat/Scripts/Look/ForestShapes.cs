@@ -22,8 +22,22 @@ public static class ForestShapes
         public readonly List<Color> colors = new();
         public readonly List<int> tris = new();
         public readonly List<Vector4> sway = new();
+        public readonly List<Color> unders = new();
 
         public int Tris => tris.Count / 3;
+
+        public void UnderFrom(int from, Color under)
+        {
+            while (unders.Count < from && unders.Count < colors.Count) unders.Add(colors[unders.Count]);
+            while (unders.Count < verts.Count) unders.Add(under);
+        }
+
+        public List<Color> Unders()
+        {
+            var u = new List<Color>(unders.Count > colors.Count ? unders.GetRange(0, colors.Count) : unders);
+            while (u.Count < colors.Count) u.Add(colors[u.Count]);
+            return u;
+        }
 
         public void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 n, Color col)
         {

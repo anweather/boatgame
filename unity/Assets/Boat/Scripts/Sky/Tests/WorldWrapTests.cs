@@ -12,7 +12,7 @@ public class WorldWrapTests
 
     static Vector2[] Places(int seed)
     {
-        var home = IslandPlan.Home(seed).centre;
+        var home = World.HomeCentre;
         return new[]
         {
             home, new Vector2(1000.25f, -2200.5f), new Vector2(50000.5f, 31000.25f), new Vector2(-90000.75f, -40000.5f),
@@ -30,7 +30,7 @@ public class WorldWrapTests
         Assert.AreEqual(40, World.SquaresAround);
         foreach (int seed in Seeds)
         {
-            var home = IslandPlan.Home(seed).centre;
+            var home = World.HomeCentre;
             float seam = Mathf.Min(World.East - home.x, home.x - World.West);
             TestContext.Out?.WriteLine($"seed {seed}: the home island at ({home.x:0}, {home.y:0}), {seam / 1000f:0.#} km from the seam, {(World.North - home.y) / 1000f:0.#} km from the north and {(home.y - World.South) / 1000f:0.#} km from the south");
             Assert.Greater(seam, 100000f, "the home island far from the seam");

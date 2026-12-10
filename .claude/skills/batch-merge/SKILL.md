@@ -29,7 +29,8 @@ batch merged into `develop` and pushed. A batch never touches `main`, tags or fo
    rebasing or merging each in and resolving conflicts. A batch takes no new branch once its checks start.
 2. Run **the batch's regression test** on the whole, once, about 15 minutes (`docs/work/how-we-work.md`, "The
    batch's regression test"; the user, 2026-11-22): always lint, compile, the Editor's tests, the tools' tests,
-   `dotnet test core` (not its long set) and the quick scripted run; then only what the batch's layers call for
+   `dotnet test core` (not its long set), the long seeds test (`dotnet test core/Tests.Landplan --filter
+   "FullyQualifiedName~IslandSeedsTests"`, the islands' twenty kept fingerprints, about 2 min, T149) and the quick scripted run; then only what the batch's layers call for
    (`node tools/work/layers.mjs <base>`): far or sky, the horizon set and its rules and one round of the sea views' frame
    rate; middle, the golden views; near, the `body` and `hands` guards; the network, saves, startup or the scene,
    build and two players; and the long tests that read what the batch changed (`node tools/check/picked.mjs <base> --long --run`,

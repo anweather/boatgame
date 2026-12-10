@@ -63,6 +63,8 @@ public sealed class IslandPlan
     public Vector2 DockHead => dockFrom + villageWay * (dockLength + 1.3f);
     public HillPath path;
     public TallLand tall;
+    public GrownHome Grown { get; private set; }
+    public float GridStep { get; private set; }
 
     Vector2 noiseAt;
     IslandPlan of;
@@ -178,6 +180,17 @@ public sealed class IslandPlan
         }
     }
 
+    public static IslandPlan MakeGrownHome(int worldSeed)
+    {
+        var p = MakeHome(worldSeed);
+        var g = new GrownHome((IslandPlan)p.MemberwiseClone());
+        p.Grown = g;
+        p.centre = g.centre;
+        p.half = g.half;
+        p.GridStep = GrownHome.Step;
+        return p;
+    }
+
     /// <summary>How far the wreck island's beach is from the village's dock head (m): the first crossing, about six
     /// minutes under sail (B22; the user, 2026-11-15: "let's make first crossing like 6 minutes"). It was 1500.</summary>
     public const float WreckAway = 650f;
@@ -275,7 +288,7 @@ public sealed class IslandPlan
             p.Finish();
             p.half = ForestHalf;
             p.tall = new TallLand(p, weather);
-            p.tall.shrineOutward = OldShrine.OutwardFrom(p, home.centre);
+            p.tall.shrineOutward = OldShrine.OutwardFrom(p, World.HomeCentre);
             return p;
         }
     }
@@ -495,7 +508,7 @@ public sealed class IslandPlan
 
     public int GridPoints(out float step)
     {
-        float want = half <= 330f ? 2f : half <= 480f ? 3f : 4f;
+        float want = GridStep > 0f ? GridStep : half <= 330f ? 2f : half <= 480f ? 3f : 4f;
         int n = Mathf.CeilToInt(half * 2f / want / 4f) * 4 + 1;
         step = half * 2f / (n - 1);
         return n;
@@ -530,6 +543,7 @@ public sealed class IslandPlan
     public float Shape(Vector2 xz, out float coral, out float rock, out float ashore, bool tunnels = true)
     {
         if (of != null) return of.Shape(new Vector2(xz.x - east, xz.y), out coral, out rock, out ashore, tunnels);
+        if (Grown != null) return Grown.Shape(xz, out coral, out rock, out ashore, tunnels);
         if (made != null) return made.Shape(xz - centre, out coral, out rock, out ashore);
         if (tall != null) return tall.Shape(xz, out coral, out rock, out ashore);
         // The island's own frame: turned, and squeezed along its length so a long island is round here.

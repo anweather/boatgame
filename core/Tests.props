@@ -29,6 +29,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/SmallLevelsTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/KeptDoorsTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/UnityMathTests.cs" Project="world" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/HomePlaceTests.cs" Project="world" />
     <BoatTest Include="$(CoreTests)ChemistryTests.cs" Project="chemistry" />
     <BoatTest Include="$(CoreTests)MeteorStrikeTests.cs" Project="chemistry" Why="the strike is proved on the piece's own meteor: its numbers from the chemistry rules, its cells handed to the core's cast" />
     <BoatTest Include="$(CoreTests)MeteorPlayTests.cs" Project="chemistry" Why="a meteor cast in play is proved on the piece's own meteor: its numbers read from the rules without the piece held to the piece's reading" />
@@ -48,6 +49,7 @@
     <BoatTest Include="$(Game)LandPlan/Tests/OldShrineTests.cs" Project="landplan" />
     <BoatTest Include="$(Game)LandPlan/Tests/InlandPlantTests.cs" Project="integration.islands" Why="the inland plants (landplan), and how dense they stand reaching the walking pace (player's Footing)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/GroundTilesTests.cs" Project="landplan" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/GrownHomeTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/IslandRocksTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/IslandSeedsTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/IslandWorldTests.cs" Project="landplan" />
@@ -66,6 +68,7 @@
     <BoatTest Include="$(Game)LandPlan/Tests/PathEverySeedTests.cs" Project="landplan" />
     <BoatTest Include="$(Game)LandPlan/Tests/StrewnTests.cs" Project="integration.islands" Why="what comes ashore with a lost player (land's Strewn) laid among the beach plants of every island (landplan)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/GoalsTests.cs" Project="goals" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/BarterTests.cs" Project="goals" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/BiomeBalanceTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/GorgeTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/IslandLayoutTests.cs" Project="islandmaker" />
@@ -79,6 +82,8 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/TestGroundTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/GroundWorksTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/FieldWallsTests.cs" Project="islandmaker" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/WaysThroughWallsTests.cs" Project="islandmaker" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/VillageLevelsInCellsTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/FishingQuarterTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/InteriorPlanTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/TestGroundScatterTests.cs" Project="islandmaker" />
@@ -113,6 +118,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Save/SaveGameTests.cs" Project="integration.save" Why="every save version loads to the same snapshot of the islands, the world's shape, the pace, the boats, the cities and the chart (landplan, far, sky, boatplan, islandmaker, chart)" />
     <BoatTest Include="$(Game)Air/Tests/AirTests.cs" Project="air" />
     <BoatTest Include="$(Game)Materials/Tests/SwatchTests.cs" Project="materials" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Materials/FloraPaletteTests.cs" Project="materials" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Air/FarHazeTests.cs" Project="air" />
     <BoatTest Include="$(Game)Sky/Tests/ForestCapTests.cs" Project="sky" />
     <BoatTest Include="$(Game)Far/Tests/ForestFarTests.cs" Project="far" />
@@ -169,6 +175,11 @@
     <BoatTest Include="$(Game)Look/Tests/PalmGroveTests.cs" Project="look" />
     <BoatTest Include="$(Game)Look/Tests/PalmPlanTests.cs" Project="look" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/TreeLevelsTests.cs" Project="look" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/PlantKitTests.cs" Project="look" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/PlantColourTests.cs" Project="look" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/ShoreFloraTests.cs" Project="look" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/FloraSectionTests.cs" Project="look" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/GardenFloraTests.cs" Project="look" />
     <BoatTest Include="$(Game)Look/Tests/SwayPlanTests.cs" Project="look" />
     <BoatTest Include="$(Game)Land/Tests/CanoeBuildTests.cs" Project="land" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/DockDeckTests.cs" Project="land" />
@@ -313,6 +324,7 @@
     <BoatTest Include="$(Game)IslandMaker/Tests/IslandGrowthTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/EconomyTests.cs" Project="goals" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/LoopPaceTests.cs" Project="goals" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/MarketRunTests.cs" Project="goals" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/PlayedCrewTests.cs" Project="goals" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/YardOffersTests.cs" Project="goals" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Save/ChanceTests.cs" Project="save" />

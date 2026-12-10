@@ -23,7 +23,7 @@ public static class CityTool
     {
         var placed = IslandLayout.All(seed, Horizon.Avoid(seed));
         var ws = WorldSites.Make(seed, placed);
-        return new World1 { placed = placed, ws = ws, regions = CityRegions.Make(ws, placed), home = IslandPlan.Home(seed).centre };
+        return new World1 { placed = placed, ws = ws, regions = CityRegions.Make(ws, placed), home = World.HomeCentre };
     }
 
     static float Ms(Action work)
@@ -217,7 +217,7 @@ public static class CityTool
     static void Print(int seed, PlacedIsland p, IslandShape shape, CityPlan plan, WorldSites ws, float settleMs, List<float> times)
     {
         var t = plan.theme;
-        Console.WriteLine($"# {plan.name}, {t.name} ({t.id}), seed {seed}, square ({p.i},{p.j}), {Km(World.Distance(p.centre, IslandPlan.Home(seed).centre))} km from home");
+        Console.WriteLine($"# {plan.name}, {t.name} ({t.id}), seed {seed}, square ({p.i},{p.j}), {Km(World.Distance(p.centre, World.HomeCentre))} km from home");
         Console.WriteLine($"island: {shape.recipe.Line()}");
         Console.WriteLine($"materials: {plan.materials.Line()}");
         Console.WriteLine($"people {plan.people}: {plan.housesWanted} houses wanted ({plan.poorWanted} poor); {plan.Count(BuildingRole.House) + plan.Count(BuildingRole.PoorHouse) + plan.plots.Count(x => x.type.role == BuildingRole.Shop)} dwellings and shops laid; {plan.plots.Count} buildings in all; {plan.plots.Count(x => x.Open)} open inside");

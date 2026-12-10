@@ -253,6 +253,13 @@ and the sailing word follows once in brackets.
   stepping stones and jaw-bone climbing arch, `BonePlay`); a city whose guide names none has a bare green
   (`CityArea` of kind `play green`, its `things`).
 
+**Barter village**, **swap** and **trade run**
+: A settlement more than 40 km from every city keeps no coins (K24, the user 2026-11-24): a **barter village**. Its asks
+  pay in its goods, and coins buy nothing there; a **swap** is goods for goods, judged on its own by what the village
+  thinks each is worth at its own prices, so it always gets what it valued more. Each makes one good no other place has
+  and the coin markets want. Home's elders tell of them, and the way, once the crew has the ship. A **trade run** is
+  buying goods at a coin port to swap there and selling what they fetched at a coin port.
+
 **Pay on delivery**
 : A carry or a ferry is paid where the parcel or the passenger is delivered (K29, D25), from the asker's chest, so a
   voyage out ends with coins in hand at the far end and a new ask from its board; both the asker and the place
@@ -471,6 +478,16 @@ and the sailing word follows once in brackets.
 : Where a street on a terrace runs to the terrace's edge over the quay, the street ends at the edge and a stair goes
   down to the quay (C88, `CityStair`, `CityPlan.stairs`; the bone city's vertebra stair): the plan says where its top and
   foot are; play does not lay it yet.
+
+**Settlement**, its **settlement plan**, the **ground it is handed**, a **site ground** and the **kept ground**
+: A **settlement** is any place people live that is built the test grounds' way: a farmstead, a hamlet, a village, a
+  quarter, a town (D56, proposed). Its **settlement plan** is the one plain plan every maker gives: pads, buildings with
+  their households, bounds and the ways through them, ways, yards and things, works and the ground map. The **ground it
+  is handed** is the small face a maker reads instead of a ground by name (the height at a place, the water, the
+  wetness, a seed, the bounds), filled by a test ground, the home island or a made island. A **site ground** is a
+  hand-shaped ground (the fjord's delta, the cove) carried into an island's shape with its settlement: exact inside
+  its **kept ground** and blended into the island outside it. The grown home island's kept ground is the village's
+  ground, the dock, the reef's gap, the wreck cay and the first crossing (the user, 2026-12-10).
 
 **Test ground** (a city's), its **crags**, **col** and **summits**
 : Ground shaped by hand, not from a seed, where a quarter is made right before a whole city (C143, the user,
@@ -1010,6 +1027,17 @@ and the sailing word follows once in brackets.
   hangs over one of its two bars, up to 24. What it holds is seen by the
   bundles on it.
 
+**Flora kind**, the **flora palette**, the **plant kit**, a **flora zone** and the **flora section**
+: The warm islands' plants (F60, `docs/design/studies/island-flora/`): a **flora kind** is one plant the islands grow
+  (`FloraKind`: the home island's eight of today and the study's first 27 new ones); the **flora palette** gives each its
+  three leaf greens (sunlit, mid, shade), underside, new and dead leaf, flowers, fruit, bark, other leaf forms and the
+  range a plant's own tint moves in (`FloraPalette`, in the material library); the **plant kit** gives each one recipe
+  (`PlantKit`: crown, trunk, branching, leaf, habit, height range, zone and band) made in three or four **variations**
+  (young, old, flowering, wind-combed). A **flora zone** is the band of the island a place lies in, from the reef flat
+  over the beach, the strand, the salt scrub, the village gardens, the lowland, the stream bank and the dry slope to the
+  hilltop (`FloraZones`); the **flora section** is the walk from beyond the reef to the summit the picture of it is
+  painted along (`FloraSection`).
+
 **Fog**
 : Cloud lying on the sea (B60, `Fog`): you see a few dozen metres (`fogSee`,
   40 m at its thickest). About once a day at a place in the home waters
@@ -1308,6 +1336,19 @@ and the sailing word follows once in brackets.
   lagoon. The **home island** is the one with the village. One of the four
   kinds of island (D13).
 
+**Grown home**, its **kept ground** and its **zones**
+: The home island grown west into a ridge of about 300 m (C151, `GrownHome`; the island sizes study, section 3), behind a
+  switch (`IslandOptions.homeGrown`) until it is swapped in. Its **kept ground** is today's to the centimetre and no more
+  (round 3, the curator's reading of the ruling): the **kept pieces** (`KeptPiece`) are the village's ground (55 m round
+  its middle, the new village plan's footprint inside it), the landing beach, the dock and the water off it, the line out
+  from the dock, the lanes to the reef's gap and out through it, the reef 120 m either side of the gap, the first
+  crossing, the wreck cay, the sail out to the forest island, the start at sea at the world's middle with the bench's
+  views there, and the bench's arrival lane; the new ground eases in over 60 m past them, and no new land or reef comes
+  into their water. Everything else of today's island is the grown island's: its hills stand as the ridge's foothills.
+  Its **zones** are the island flora study's, where each plant belongs (`GrownZone`): reef, lagoon, strand, salt scrub,
+  gardens, lowland, stream banks, the dry lee, montane forest, the cloud forest under the cap (from 220 m) and the open
+  top.
+
 **Hireling**
 : Crew for hire (D25), not a player: rows, bails, fishes, dives, keeps lookout or mends, for a day's wage in coins
   paid from the strongbox. Owed more than two days, a hireling leaves at the next dock.
@@ -1378,8 +1419,14 @@ and the sailing word follows once in brackets.
   line, and a storm drifting toward it turns along it and weakens. Storms still stand beside it. The way the ship is
   first reached (D34). Not a **sea lane**, which joins two great cities.
 
+**Home's place**
+: The fixed point the game is centred on (C153, `World.HomeCentre`, 0 by 300): the home waters, the storms' and
+  the fog's home, the weather cells' home, the home lane's start, the chart's crew and the scripted runs read it. Not
+  the home island's middle (its plan's `centre`), which is the island's own and may move when the island grows; today
+  the two are the same point.
+
 **Home waters**
-: The sea round the home island, out to about 6 km from its middle (so the
+: The sea round home's place, out to about 6 km from it (so the
   starting island and the whole first trip are inside), where no storm comes
   overhead and the wind never blows a gale (B55, `Storms.Home`): its weather
   is the fronts' only, their strongest wind eased. Storms still stand on its
@@ -2146,6 +2193,13 @@ and the sailing word follows once in brackets.
   spare, and the rest of the job's worth is paid in the giver's own goods that keep (beyond a week of its need), at
   their worth; what even those cannot cover is not offered. The board shows the pay as offered, so a poor village's
   ask reads "45 bronze and 30 salt".
+
+**Market run** (home's)
+: An ask on home's board for a crew in the ship only (K23, `MarketRun`; the user, 2026-11-24: "home's export is
+  sailcloth"): take up to ten of each of home's **spare goods** (those that keep, beyond a week of its need: its
+  sailcloth, flax, salted fish) to the settlement within 40 km that can spare most coins for them, and sell them there.
+  Home keeps three quarters of what they fetch; the crew is paid the quarter. What the market cannot pay for goes back
+  to home's chest.
 
 **Upkeep** (of the works) and **standing idle**
 : Each built village work owes its keepers a hundredth of what it cost each day (K28), paid into the village's

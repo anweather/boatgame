@@ -328,7 +328,7 @@ public static class ThingsKitTool
         ['+'] = new[] { 0, 4, 4, 31, 4, 4, 0 },
     };
 
-    static void Text(Picture picture, int x, int y, string text, int size, Vector3 c)
+    internal static void Text(Picture picture, int x, int y, string text, int size, Vector3 c)
     {
         foreach (char ch in text.ToUpperInvariant())
         {

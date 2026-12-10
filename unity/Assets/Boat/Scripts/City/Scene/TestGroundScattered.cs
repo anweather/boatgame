@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// What lies and stands on the test ground drawn (C143's overnight rounds): the scatter of the ground in use (TestGrounds.Current) as meshes made when enabled, in the Editor too, never saved: each stone a rough faceted lump (an icosahedron pushed in and out by a fixed hash, flattened, turned and half sunk), a stone laid by hand (TestStone.laid) paler and weathered (a dark one, TestStone.dark, damp and earthy: a log cabin's plinth), lichen or moss on most faces that look up and a few that do not, its edges softened in the light, leaning by its tilt, each tuft a clump of thin blades leaning out from its foot (a tussock's arching, a rush's upright) or a fern's fronds arching out and down, coloured from small palette pictures by their tone, a blade darker at its foot and paler at its tip; the trees, snags, logs and shrubs by TestGroundTrees, the bark in its own material (no light through it) and the leaves in the tufts', made leafy (_Leafy: leaf shades and a ragged edge, a hedge's less, as its face is dense; a conifer's whorls apart and solid past the square, as cutting them there cost more than it showed (near the square they are among the leaves)), pale bark marked (_Bark); a cottage's thatch or turf (the built ground's GabledThatch) in the tufts' material, coloured from a straw palette (fresh and old straw and turf, lit and its lips' shadow), not lit through as grass is; all cast shadows.
+// What lies and stands on the test ground drawn (C143's overnight rounds): the scatter of the ground in use (TestGrounds.Current) as meshes made when enabled, in the Editor too, never saved: each stone a rough faceted lump (an icosahedron pushed in and out by a fixed hash, flattened, turned and half sunk), a stone laid by hand (TestStone.laid) paler and weathered (a step's tread, TestStone.worn, its top walked pale and bare) (a dark one, TestStone.dark, damp and earthy: a log cabin's plinth), lichen or moss on most faces that look up and a few that do not, its edges softened in the light, leaning by its tilt, each tuft a clump of thin blades leaning out from its foot (a tussock's arching, a rush's upright) or a fern's fronds arching out and down, coloured from small palette pictures by their tone, a blade darker at its foot and paler at its tip; the trees, snags, logs and shrubs by TestGroundTrees, the bark in its own material (no light through it) and the leaves in the tufts', made leafy (_Leafy: leaf shades and a ragged edge, a hedge's less, as its face is dense; a conifer's whorls apart and solid past the square, as cutting them there cost more than it showed (near the square they are among the leaves)), pale bark marked (_Bark); a cottage's thatch or turf (the built ground's GabledThatch) in the tufts' material, coloured from a straw palette (fresh and old straw and turf, lit and its lips' shadow), not lit through as grass is; all cast shadows. The village's kit drawn in cells (lod-r1), each a LODGroup: whole, its thatch fringed, to FringeTo; its thatch bare and its yard things left out to NearTo; the kit's plain shapes in one paletted draw to MiddleTo; its skyline (only the biggest shapes) to SkylineTo; past that nothing; the furniture inside in its own small cells, drawn only within InsideTo; LevelsOff draws it as before, one mesh a look over the whole village and its thatch fringed at every distance (a before for the pictures).
 [ExecuteAlways]
 public class TestGroundScattered : MonoBehaviour
 {
@@ -59,19 +59,12 @@ public class TestGroundScattered : MonoBehaviour
         var tuftPalette = Palette("Test ground tuft tones", TuftColumns, 8, TuftColour);
         Child("Stones", StoneMesh(scatter.stones), stones, stonePalette);
         Child("Tufts", TuftMesh(scatter.tufts), tufts, tuftPalette);
-        var built = TestGrounds.Current.Built();
+        var built = LevelsOff ? TestGrounds.Current.Built() : TestGrounds.Current.Built(QuarterPieces.Near);
         if (built != null)
         {
-            var drawn = KitDrawn.Draw(transform, "Built", built, false);
-            foreach (var f in drawn.GetComponentsInChildren<MeshFilter>()) made.Add(f.sharedMesh);
-            foreach (var t in drawn.GetComponentsInChildren<Transform>()) t.gameObject.hideFlags = HideFlags.DontSave;
-            foreach (var mr in drawn.GetComponentsInChildren<MeshRenderer>()) mr.shadowCastingMode = ShadowCastingMode.On;
-            made.Add(drawn.gameObject);
-            if (built.thatch.Count > 0)
-            {
-                var straw = Palette("Test ground straw", GabledThatch.StrawColumns, GabledThatch.StrawRows, StrawColour);
-                Child("Thatch", Made("Test ground thatch", built.thatch.vertices, built.thatch.normals, built.thatch.uvs, built.thatch.triangles), tufts, straw, 0f, 0f, 0f);
-            }
+            var straw = Palette("Test ground straw", GabledThatch.StrawColumns, GabledThatch.StrawRows, StrawColour);
+            if (LevelsOff) Whole(built, straw);
+            else Levels(built, TestGrounds.Current.Built(QuarterPieces.Middle), TestGrounds.Current.Built(QuarterPieces.Skyline), straw);
             Hearths(built);
             HandTheGround(built);
         }
@@ -83,6 +76,130 @@ public class TestGroundScattered : MonoBehaviour
         Child("Leaves", leaves, tufts, treePalette, Leafy);
         Child("Needles", needles, tufts, treePalette);
         Child("Hedges", hedges, tufts, treePalette, HedgeLeafy);
+    }
+
+    public static bool LevelsOff;
+
+    void Whole(KitMesh built, Texture2D straw)
+    {
+        var drawn = KitDrawn.Draw(transform, "Built", built, false);
+        foreach (var f in drawn.GetComponentsInChildren<MeshFilter>()) made.Add(f.sharedMesh);
+        foreach (var t in drawn.GetComponentsInChildren<Transform>()) t.gameObject.hideFlags = HideFlags.DontSave;
+        foreach (var mr in drawn.GetComponentsInChildren<MeshRenderer>()) mr.shadowCastingMode = ShadowCastingMode.On;
+        made.Add(drawn.gameObject);
+        if (built.thatch.Count > 0) Child("Thatch", Made("Test ground thatch", built.thatch.vertices, built.thatch.normals, built.thatch.uvs, built.thatch.triangles), tufts, straw, 0f, 0f, 0f);
+    }
+
+    void Levels(KitMesh near, KitMesh middle, KitMesh skyline, Texture2D straw)
+    {
+        var root = KitDrawn.Root(transform, "Built");
+        root.gameObject.hideFlags = HideFlags.DontSave;
+        made.Add(root.gameObject);
+        var cells = new HashSet<Vector2Int>();
+        foreach (var k in near.skins) if (k.part != near.finePart) cells.Add(k.cell);
+        foreach (var c in near.thatchByCell.Keys) cells.Add(c);
+        foreach (var cell in cells)
+        {
+            var at = Cell(root, "Cell " + cell.x + "," + cell.y, cell, near.cells);
+            var whole = new List<Renderer>();
+            var kept = new List<Renderer>();
+            foreach (var k in near.skins)
+            {
+                if (k.cell != cell || k.part == near.finePart) continue;
+                var r = Skinned(at, k);
+                if (r == null) continue;
+                whole.Add(r);
+                if (k.part != QuarterPieces.Yards) kept.Add(r);
+            }
+            if (near.thatchByCell.TryGetValue(cell, out var thatch))
+            {
+                whole.Add(Thatch(at, "Thatch", thatch.fringed, straw));
+                kept.Add(Thatch(at, "Thatch, bare", thatch.bare, straw));
+            }
+            var levels = new List<Renderer[]> { whole.ToArray(), kept.ToArray() };
+            var to = new List<float> { QuarterPieces.FringeTo, QuarterPieces.NearTo };
+            if (Plain(at, "Plain", middle, cell) is { } plain)
+            {
+                levels.Add(new Renderer[] { plain });
+                to.Add(QuarterPieces.MiddleTo);
+            }
+            if (Plain(at, "Skyline", skyline, cell) is { } far)
+            {
+                levels.Add(new Renderer[] { far });
+                to.Add(QuarterPieces.SkylineTo);
+            }
+            Grouped(at, levels, to);
+        }
+        var fine = new HashSet<Vector2Int>();
+        foreach (var k in near.skins) if (k.part == near.finePart) fine.Add(k.cell);
+        foreach (var cell in fine)
+        {
+            var at = Cell(root, "Inside " + cell.x + "," + cell.y, cell, near.fineCells);
+            var inside = new List<Renderer>();
+            foreach (var k in near.skins)
+                if (k.cell == cell && k.part == near.finePart && Skinned(at, k) is { } r) inside.Add(r);
+            Grouped(at, new List<Renderer[]> { inside.ToArray() }, new List<float> { QuarterPieces.InsideTo });
+        }
+    }
+
+    Transform Cell(Transform root, string name, Vector2Int cell, float size)
+    {
+        var at = new GameObject(name) { hideFlags = HideFlags.DontSave }.transform;
+        at.SetParent(root, false);
+        float x = (cell.x + 0.5f) * size, z = (cell.y + 0.5f) * size;
+        at.position = new Vector3(x, TestGrounds.Current.Height(x, z), z);
+        return at;
+    }
+
+    void Grouped(Transform at, List<Renderer[]> levels, List<float> to)
+    {
+        var group = at.gameObject.AddComponent<LODGroup>();
+        KitLevels.Set(group, levels.ToArray(), to.ToArray());
+        if (!Application.isPlaying) group.fadeMode = LODFadeMode.None;
+    }
+
+    MeshRenderer Skinned(Transform at, KitMesh.Skin k)
+    {
+        var placed = new KitMesh.Skin(k.look);
+        foreach (var v in k.vertices) placed.vertices.Add(v - at.position);
+        placed.normals.AddRange(k.normals);
+        placed.triangles.AddRange(k.triangles);
+        var r = KitDrawn.Skin(at, "Built", placed, false);
+        if (r == null) return null;
+        r.gameObject.name = (k.part ?? QuarterPieces.Houses) + ", " + k.look;
+        r.gameObject.hideFlags = HideFlags.DontSave;
+        r.shadowCastingMode = ShadowCastingMode.On;
+        made.Add(r.GetComponent<MeshFilter>().sharedMesh);
+        return r;
+    }
+
+    Renderer Thatch(Transform at, string name, GabledThatch t, Texture2D straw)
+    {
+        var v = new List<Vector3>(t.vertices.Count);
+        foreach (var p in t.vertices) v.Add(p - at.position);
+        var mesh = Made("Test ground thatch", v, t.normals, t.uvs, t.triangles);
+        return Child(name, mesh, tufts, straw, 0f, 0f, 0f, at);
+    }
+
+    MeshRenderer Plain(Transform at, string name, KitMesh level, Vector2Int cell)
+    {
+        if (level == null) return null;
+        var kept = new KitMesh();
+        foreach (var k in level.skins)
+        {
+            if (k.cell != cell || k.part == level.finePart || k.part == QuarterPieces.Yards) continue;
+            var into = kept.Of(k.look);
+            int first = into.vertices.Count;
+            foreach (var p in k.vertices) into.vertices.Add(p - at.position);
+            into.normals.AddRange(k.normals);
+            foreach (int i in k.triangles) into.triangles.Add(first + i);
+        }
+        var r = KitDrawn.Paletted(at, name, kept);
+        if (r == null) return null;
+        r.gameObject.hideFlags = HideFlags.DontSave;
+        r.shadowCastingMode = ShadowCastingMode.On;
+        made.Add(r.GetComponent<MeshFilter>().sharedMesh);
+        return r;
     }
 
     public const float HearthRange = 4.5f, HearthBright = 2.2f;
@@ -178,10 +295,10 @@ public class TestGroundScattered : MonoBehaviour
         return c;
     }
 
-    void Child(string name, Mesh mesh, Material material, Texture2D palette, float leafy = 0f, float barky = 0f, float glow = -1f)
+    Renderer Child(string name, Mesh mesh, Material material, Texture2D palette, float leafy = 0f, float barky = 0f, float glow = -1f, Transform parent = null)
     {
         var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer)) { hideFlags = HideFlags.DontSave };
-        go.transform.SetParent(transform, false);
+        go.transform.SetParent(parent != null ? parent : transform, false);
         go.GetComponent<MeshFilter>().sharedMesh = mesh;
         var r = go.GetComponent<MeshRenderer>();
         r.sharedMaterial = material;
@@ -194,6 +311,7 @@ public class TestGroundScattered : MonoBehaviour
         r.SetPropertyBlock(block);
         made.Add(go);
         made.Add(mesh);
+        return r;
     }
 
     static Mesh StoneMesh(List<TestStone> list)
@@ -234,8 +352,8 @@ public class TestGroundScattered : MonoBehaviour
                 if (st.laid)
                 {
                     float h = 0.5f + 0.5f * TestGround.Hash(salt, k, 571);
-                    bool lichen = face.y > 0.55f ? h < LaidLichen * (st.dark ? 0.5f : 1f) : h < LaidSideLichen;
-                    tone = lichen ? new Vector2((Mathf.Floor((0.5f + 0.5f * TestGround.Hash(salt, k, 573)) * Tones * 0.999f) + 0.5f) / Tones, 2.5f / StoneRows) : new Vector2(column, (st.dark ? 3.5f : 1.5f) / StoneRows);
+                    bool lichen = face.y > 0.55f ? !st.worn && h < LaidLichen * (st.dark ? 0.5f : 1f) : h < LaidSideLichen;
+                    tone = st.worn && face.y > 0.55f ? new Vector2((Mathf.Floor(Mathf.Lerp(0.6f, 1f, st.tone) * Tones * 0.999f) + 0.5f) / Tones, 0.5f / StoneRows) : lichen ? new Vector2((Mathf.Floor((0.5f + 0.5f * TestGround.Hash(salt, k, 573)) * Tones * 0.999f) + 0.5f) / Tones, 2.5f / StoneRows) : new Vector2(column, (st.dark ? 3.5f : 1.5f) / StoneRows);
                 }
                 uv.Add(tone); uv.Add(tone); uv.Add(tone);
                 tri.Add(i0); tri.Add(i0 + 1); tri.Add(i0 + 2);

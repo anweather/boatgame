@@ -18,7 +18,7 @@ public class WeatherOwnersTests
 
     static Vector2[] Places()
     {
-        var home = IslandPlan.Home(Seed).centre;
+        var home = World.HomeCentre;
         var at = new List<Vector2>();
         foreach (var off in new[] { Vector2.zero, new Vector2(1500f, -800f), new Vector2(-9000f, 14000f), new Vector2(52000f, -20000f), new Vector2(World.Around * 0.5f, 7000f), new Vector2(-World.Around * 0.49f, -60000f) })
             at.Add(home + off);

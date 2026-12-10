@@ -41,6 +41,7 @@ public static class Program
         if (what == "valley") return ValleyTool.Run(args);
         if (what == "testground") return TestGroundTool.Run(args);
         if (what == "earthwork") return EarthworkTool.Run(args);
+        if (what == "parts") return PartsTool.Run(args);
         if (what == "ground-tundra") return TundraGroundTool.Run(args);
         if (what == "ground-mountain") return MountainGroundTool.Run(args);
         if (what == "village-mountain") return MountainVillageTool.Run(args);
@@ -56,6 +57,8 @@ public static class Program
         if (what == "things-interior") return ThingsInteriorTool.Run(args);
         if (what == "things-yard") return ThingsYardTool.Run(args);
         if (what == "home-village") return HomeVillageTool.Run(args);
+        if (what == "flora") return FloraTool.Run(args);
+        if (what == "home-island") return HomeIslandTool.Run(args);
         if (what == "citytable")
         {
             var chosen = args.Length > 1 ? args.Skip(1).ToArray() : new[] { "1:1", "1:2", "1:3", "1:4", "1:5", "6:chalk", "9:grid", "13:bone", "5:stilt", "4:caps" };

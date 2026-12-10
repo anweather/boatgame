@@ -978,6 +978,33 @@ public class EconomyTests
         Assert.AreEqual(start, e.Coins(box));
     }
 
+    [Test]
+    public void TheQuaysTradeShipIsFittedOutFromHomesSpareOnly()
+    {
+        var e = World(Seed);
+        var home = e.At(Home);
+        var w = home.works;
+        var box = new Hoard(HoardKind.Strongbox) { coins = 100000 };
+        var kit = new Hoard(HoardKind.Strongbox);
+        long start = e.Coins(box);
+        for (int k = 0; k < VillageWorks.Ladder.Length; k++)
+        {
+            w.PayIn(box, home, 100000);
+            foreach (var g in VillageWorks.Ladder[k].goods)
+            {
+                kit.Add(g.good, g.count);
+                w.GiveIn(kit, g.good, g.count);
+            }
+            if (VillageWorks.Ladder[k].work == VillageWork.DredgedQuay) home.chest.MoveCoins(box, home.chest.coins - e.Reserve(home) - 300);
+            Assert.AreEqual(VillageWorks.Ladder[k].work, w.Raise(e, home));
+        }
+        var ship = e.traders[e.traders.Count - 1];
+        Assert.IsTrue(ship.Touches(Downs));
+        Assert.AreEqual(300, ship.strongbox.coins, "the quay's trade ship fitted out from home's spare");
+        Assert.AreEqual(e.Reserve(home), home.chest.coins, "home keeps its reserve");
+        Assert.AreEqual(start, e.Coins(box));
+    }
+
     static string Steady(Run r, int days)
     {
         var sb = new StringBuilder();

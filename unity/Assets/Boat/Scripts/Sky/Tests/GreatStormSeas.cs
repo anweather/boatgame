@@ -125,7 +125,7 @@ public partial class GreatStormTests
     {
         var pace = MeasuredAt;
         var found = new List<(Vector2, string, WeatherAhead.Storm)>();
-        var home = IslandPlan.Home(Seed).centre;
+        var home = World.HomeCentre;
         foreach (var name in new[] { "across60", "seasout", "seas" })
         {
             var first = WeatherTables.Place(Seed, pace, name);

@@ -4,11 +4,11 @@
 
 - **Is:** `Boat.Goals` (R17): deeds, asks, the board, coins and hoards, stalls, hirelings as plain C#. Not the board drawn or the people who ask (`Talk/`).
 - **Faces:** `CrewSea` (what the crew has done at sea), `Archetypes`. **May reference:** `Boat.World` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
-- **Shaders:** none. **Tests:** `core/Tests.Goals/` (5 files). **Scene part:** none.
+- **Shaders:** none. **Tests:** `core/Tests.Goals/` (6 files). **Scene part:** none.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`; `dotnet run --project core/Islands -c Release -- asks|pace` for the board over days. The rest of this file is its detail and its gotchas.
 
 The gameplay loop's rules, plain C# built in the core (`core/World/World.csproj` takes every file here) and
-tested there (`core/Tests.Goals/GoalsTests.cs`, `core/Tests.Goals/EconomyTests.cs`, `core/Tests.Goals/PlayedCrewTests.cs`). It uses only the `world` module (`Seeded`); nothing in the game uses it
+tested there (`core/Tests.Goals/GoalsTests.cs`, `core/Tests.Goals/EconomyTests.cs`, `core/Tests.Goals/PlayedCrewTests.cs`, `core/Tests.Goals/MarketRunTests.cs`). It uses only the `world` module (`Seeded`); nothing in the game uses it
 yet. The study behind it: `docs/design/studies/gameplay-loop-2026-11-23.md`.
 
 ## Its face
@@ -106,7 +106,8 @@ into a settlement's chest; the goods spent are used up.
 - **`VillageWorks`** (`VillageWork`, `WorkPlan`, `Ladder`): a settlement's `works`; `PayIn`, `GiveIn`, `Raise` when the next
   rung is paid, each after the one below. The smokehouse (`Smoke` in the day), the loom house (`LoomTimes`), the
   signal fire (the game's), the longhouse (`Settlement.Grow`), the shipwright's shed (`ShedDivides`) and the dredged
-  quay (a lane to `quayLaneTo`, its trade ship fitted out from the village's chest).
+  quay (a lane to `quayLaneTo`, its trade ship fitted out from the village's spare, above its reserve: K23 and K24
+  together left home poor 97 days on seed 2 when it took the whole chest).
 - **Two shortages mended:** timber is used at `Market.TimberUsedMilli` (20, a fiftieth of a log a person a day; it was
   100, and the world had none by day 40), and weavers leave `Economy.WeaversLeaveDays` of flax (`weaversLeaveDays` on
   an economy; 0 is K22's way, when the world had no flax by day 10). `Market.Wants` is a setting: `UsesWith(milli)`.
@@ -151,6 +152,34 @@ printing the chests and who paid whom; `EachRuleOfK28AndWhatTheWorldIsWithoutIt`
 `EconomyTests.CrewShareFloor` 9% (K28's tenth before): seed 1's crew ends a hundred days at 9% (18% before), its second
 ship launched on `SecondShipDay` 94 (day 104 before) and the K22 crew's asks paid short `ShortPaidBeforeK27`
 22,408 (11,141 before).
+
+## Home's sailcloth goes to market (K23)
+
+The user (2026-11-24): "home's export is sailcloth". Home's weavers turn `Economy.FlaxForACloth` (4) flax into a
+sailcloth a game day each (K22's weaving, leaving the weavers' week of flax; the loom house doubles it), and the ship
+carries home's spare goods to market.
+
+- **`MarketRun.Offer(economy, home, day, world, boat, pace, terms)`**: null unless the boat is the ship. Its goods are
+  `SpareGoods(home, mostEach)`: up to `MarketTerms.mostEach` (10) of each good home holds beyond a week of its need,
+  that keeps and is worth something. Its market is the settlement within `reachKm` (40) of home whose chest can pay
+  most for them (`WorthAt`: each unit at the price it would fetch there, capped by that chest's spare, K28). The ask
+  (archetype `market`, its id `home:day:market`) is two steps, Got `MarketRun.Load` at home and Gave it at the market,
+  paid on delivery; its offered coins are `crewShareMilli` (250) of the worth.
+- **`Take(economy)`** moves the goods out of home's chest into the run's `load` when the crew loads them;
+  **`Sell(economy, journal, at, into)`** at the market, once the ask is done, sells them unit by unit at `Market.Pays`
+  while the market can spare the price, the coins into home's chest; sends back to home what was not bought
+  (`GiveBack`, also when the crew drops the run); sets the reward to the crew's quarter of what they fetched and
+  claims it from home's chest. `fetched`, `homeKept`, `crewPaid`.
+- **`PlayedCrew`** offers it on home's board while in the ship, one run at a time (`marketTerms`, null for none;
+  `marketRuns`), scores it as any ask and counts `CrewTally.marketRuns`, `marketFetched`, `marketHomeKept`.
+
+`core/Tests.Goals/MarketRunTests.cs`: the weaving, the ship only, the market within 40 km that pays most, the
+three quarters and the quarter with every coin kept, what is not bought going back, the same seed, and two runs
+bringing home under a tenth of the world's coins (seeds 1 to 3: 5.7%, 3.6%, 4.2% after 30 game days).
+`PlayedCrewTests.FortyHoursOfTheCrewThatDoesEverything` holds the ship's launch at 6 to 10 hours and prints home's
+chest at 40 hours. In the core's world (about 20,000 coins, K35's smaller cities, against the prototype's 134,660)
+home's chest at 40 hours is 679 (825 before K23): the market cities keep nearly all their coins as their reserve,
+and home spends what it gets above its own on the crew's goods and its asks, so the write-up's 5,000 is not reached.
 
 ## A crew played by the core (K09)
 
@@ -221,6 +250,32 @@ The owner's ruling (2026-11-25): "Pay on delivery, and more jobs nearby". Each n
 `PlayedCrewTests.ThePaceAgainstTheReference` (long) plays seeds 1 to 5 for 150 hours, each rule alone and all together,
 and holds the economy's targets at 150 hours on K29's rules; `HurryingDoesNotMultiplyUpkeep`, and in `GoalsTests` the
 delivery, standing, peopled, nearby and gather tests, are quick.
+
+## Far villages barter (K24)
+
+The user (2026-11-24): far villages barter, with no common measure. `Barter.cs`; tests `core/Tests.Goals/BarterTests.cs`.
+
+- **Who barters:** `Barter.Add(economy, world, place, kind, goods, fish)` makes a settlement as `Settlement.Make` does, but
+  one not a city lying more than `Barter.FarKm` (40) from every city (`FromCitiesKm`, by `IAskWorld.KmBetween`) is a
+  **barter village** (`Settlement.barters`): its chest holds no coin, and it makes one good of its own
+  (`Settlement.special`, from `Barter.Specials` by the seed, one no other settlement makes) that every coin market wants
+  (used at `Market.LuxuryMilli` a person a day, so a city with none pays four times its worth).
+- **Coins buy nothing there:** `Economy.Buy`, `Sell`, `Spend` and `PayWages` refuse it, no trade ship sails to it, and
+  `Offer` pays all of its asks in its goods (what it cannot cover is not offered).
+- **The swap:** `Barter.Quote(village, give, count, get)` is how many of `get` it hands over: it values what it is given
+  at what it would pay (`WorthOf`) and what it gives at what it would ask (`AskedFor`), gives less than it gets by its
+  own prices, and only what it has beyond a week's need. `Barter.Swap(village, hoard, give, get)` takes no more of
+  `give` than that many needs and moves no coin. Each swap is judged on its own: the next is priced on the stocks
+  the last one left.
+- **The elders' tale:** `Barter.Tells(hasShip, atHome)`, and `Barter.Tale(economy, world, home)` lists each barter
+  village, its good and how far it is from home, nearest first; the game's elders say it (not yet built).
+- **The computer crew** (`PlayedCrew`): knows no barter village until told (`told`, at home with the ship); a **trade
+  run** is buying at a coin port what the village values above its price there, swapping it for the village's good,
+  and selling that good at a coin port (`SwapPlan`, `SwapStop`, `BuyForSwap`, `SwapCargo`, `SellSwapped`), taken when
+  it pays `SwapLeast` (60) or more; `CrewTally.swapRuns` and `swapGain`. At a barter village it pays no wages, upkeep,
+  repairs or stores, and takes no new asks while its hold has swap cargo.
+  `PlayedCrewTests.TheCrewMakesATradeRunABarterVillagesGoodPaysForInFortyHours` lays one barter village on each seed's
+  sea (the island nearest home over 40 km from every city) and prints the runs.
 
 ## Rules
 

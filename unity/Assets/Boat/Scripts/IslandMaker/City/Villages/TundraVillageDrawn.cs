@@ -78,7 +78,7 @@ public static class TundraVillageDrawn
                     v.things.Add((QuarterPieces.ThingNamed(c.kind.ToString()), c.at, c.turn));
                     break;
             }
-        return v.JoinEaves();
+        return v.JoinEaves().Gated();
     }
 
     static Vector2 Facing(float turn) => new(Mathf.Cos(turn * Mathf.Deg2Rad), Mathf.Sin(turn * Mathf.Deg2Rad));

@@ -10,6 +10,7 @@ public static class PlantShapes
 
     public static ForestShapes.Shape Vine()
     {
+        var vine = FloraPalette.Of(FloraKind.BeachVine);
         var s = new ForestShapes.Shape();
         for (int k = 0; k < 9; k++)
         {
@@ -19,17 +20,19 @@ public static class PlantShapes
             for (int side = -1; side <= 1; side += 2)
             {
                 var tip = at + new Vector3(side * w, 0.15f, 0.05f);
-                var col = Color.Lerp(Leaf, LeafLit, 0.3f + 0.6f * Seeded.Short(201, k * 2 + side + 1));
+                var col = vine.Leaf(0.3f + 0.6f * Seeded.Short(201, k * 2 + side + 1));
                 s.Quad(at, at + new Vector3(side * w * 0.5f, 0.35f, -0.06f), tip, at + new Vector3(side * w * 0.5f, 0f, 0.1f), Vector3.up, col);
                 s.Quad(at + new Vector3(side * w * 0.5f, 0f, 0.1f), tip, at + new Vector3(side * w * 0.5f, 0.35f, -0.06f), at, Vector3.up, col * 0.75f);
             }
         }
+        s.UnderFrom(0, vine.underside);
         Leaves(s, 1f);
         return s;
     }
 
     public static ForestShapes.Shape SeaGrass()
     {
+        var grass = FloraPalette.Of(FloraKind.SeaGrassTuft);
         var s = new ForestShapes.Shape();
         for (int b = 0; b < 14; b++)
         {
@@ -38,8 +41,10 @@ public static class PlantShapes
             var foot = way * 0.12f;
             var tip = foot + way * lean + Vector3.up * tall;
             var side = Vector3.Cross(Vector3.up, way).normalized * 0.035f;
-            s.Quad(foot - side, foot + side, tip + side * 0.2f, tip - side * 0.2f, (way + Vector3.up).normalized, Grass);
-            s.Quad(tip - side * 0.2f, tip + side * 0.2f, foot + side, foot - side, (-way + Vector3.up).normalized, GrassTip);
+            bool dead = Seeded.Short(213, b) < SeaGrassDead;
+            var blade = dead ? grass.deadLeaf : grass.Leaf(Mathf.Lerp(0.35f, 0.95f, Seeded.Short(214, b)));
+            s.Quad(foot - side, foot + side, tip + side * 0.2f, tip - side * 0.2f, (way + Vector3.up).normalized, blade);
+            s.Quad(tip - side * 0.2f, tip + side * 0.2f, foot + side, foot - side, (-way + Vector3.up).normalized, dead ? grass.deadLeaf * 0.85f : grass.Leaf(0.3f));
         }
         Leaves(s, 1f);
         return s;
@@ -77,20 +82,24 @@ public static class PlantShapes
 
     public static ForestShapes.Shape Bush(bool flowering)
     {
-        var s = Shrub();
+        var c = FloraPalette.Of(flowering ? FloraKind.FloweringBush : FloraKind.Bush);
+        var s = Shrub(c);
         if (flowering)
             for (int k = 0; k < 18; k++)
             {
                 float a = k * 2.39996f, up = Mathf.Lerp(0.45f, 0.95f, Seeded.Short(241, k));
                 var at = new Vector3(Mathf.Cos(a) * 0.42f * (1.1f - up * 0.4f), up, Mathf.Sin(a) * 0.42f * (1.1f - up * 0.4f));
-                var col = k % 3 == 0 ? FlowerPale : Flower;
+                var col = flowering ? c.Flower(k % 3 == 0 ? 1f : 0f) : Flower;
                 s.Quad(at + new Vector3(-0.04f, 0f, 0f), at + new Vector3(0f, 0.04f, 0f), at + new Vector3(0.04f, 0f, 0f), at + new Vector3(0f, -0.04f, 0f), new Vector3(Mathf.Cos(a), 0.5f, Mathf.Sin(a)).normalized, col);
                 s.sway.Add(SwayPlan.Leaves(up, 1f, at)); s.sway.Add(SwayPlan.Leaves(up, 1f, at)); s.sway.Add(SwayPlan.Leaves(up, 1f, at)); s.sway.Add(SwayPlan.Leaves(up, 1f, at));
             }
+        s.UnderFrom(s.verts.Count, c.underside);
         return s;
     }
 
-    static ForestShapes.Shape Shrub()
+    public const float BushNewShare = 0.14f, BushDeadShare = 0.12f, BushNewFrom = 0.6f, BushDeadBelow = 0.5f, SeaGrassDead = 0.25f, FernDeadShare = 0.15f, ScrewDeadShare = 0.14f, ScrewDeadDroop = 0.2f;
+
+    static ForestShapes.Shape Shrub(FloraColours c)
     {
         var core = ScaledToUnit(ForestShapes.Bush(false), 2.2f / BushCoreShare, ForestShapes.BushHeight / BushCoreShare);
         var s = new ForestShapes.Shape();
@@ -98,7 +107,7 @@ public static class PlantShapes
         {
             s.verts.Add(core.verts[i]);
             s.normals.Add(core.normals[i]);
-            s.colors.Add(BushLeafDark * 0.8f);
+            s.colors.Add(c.shade * 0.6f);
         }
         s.tris.AddRange(core.tris);
         var centre = new Vector3(0f, 0.4f, 0f);
@@ -110,8 +119,8 @@ public static class PlantShapes
             var foot = way * 0.03f;
             var top = way * reach + Vector3.up * high;
             var bend = Vector3.Lerp(foot, top, 0.5f) - way * 0.06f;
-            Stick(s, foot, bend, 0.016f, BushStem);
-            Stick(s, bend, top, 0.011f, BushStem);
+            Stick(s, foot, bend, 0.016f, c.bark);
+            Stick(s, bend, top, 0.011f, c.bark);
             for (int t = 0; t < BushTwigs; t++)
             {
                 int k = e * BushTwigs + t;
@@ -120,7 +129,7 @@ public static class PlantShapes
                 float turn = a + Mathf.Lerp(-1.1f, 1.1f, Seeded.Short(274, k));
                 var twigWay = new Vector3(Mathf.Cos(turn), Mathf.Lerp(0.2f, 0.9f, Seeded.Short(275, k)), Mathf.Sin(turn)).normalized;
                 var to = from + twigWay * Mathf.Lerp(0.12f, 0.2f, Seeded.Short(276, k));
-                Stick(s, from, to, 0.005f, BushStem);
+                Stick(s, from, to, 0.005f, c.bark);
                 for (int l = 0; l < BushLeavesOnATwig; l++)
                 {
                     int q = k * BushLeavesOnATwig + l;
@@ -135,9 +144,12 @@ public static class PlantShapes
                     var mid = at + leafWay * (length * 0.4f);
                     var n = (outward + Vector3.up * 0.6f).normalized;
                     float lit = Mathf.Clamp01(0.25f + 0.55f * (at - centre).magnitude / 0.5f + 0.3f * (Seeded.Short(283, q) - 0.5f));
-                    var col = Color.Lerp(BushLeafDark, LeafLit * 1.15f, lit);
+                    float which = Seeded.Short(284, q);
+                    var col = lit > BushNewFrom && which < BushNewShare ? c.newLeaf : lit < BushDeadBelow && which < BushDeadShare ? c.deadLeaf : c.Leaf(lit);
+                    int leaf = s.verts.Count;
                     s.Quad(at, mid + side * wide, tip, mid - side * wide, n, col);
                     s.Quad(at, mid - side * wide, tip, mid + side * wide, n, col * 0.8f);
+                    s.UnderFrom(leaf, c.underside);
                 }
             }
         }
@@ -147,9 +159,31 @@ public static class PlantShapes
 
     public static ForestShapes.Shape Fern()
     {
+        var c = FloraPalette.Of(FloraKind.Fern);
         var s = ScaledToUnit(ForestShapes.Fern(true), 2.2f, ForestShapes.FernHeight);
-        Tint(s, new Color(1.3f, 1.35f, 1.2f, 1f));
+        const int quadsAFrond = 8;
+        for (int q = 0; q * 4 < s.verts.Count; q++)
+        {
+            int frond = q / quadsAFrond;
+            bool back = q % 2 == 1, dead = Seeded.Short(301, frond) < FernDeadShare;
+            var mid = (s.verts[q * 4] + s.verts[q * 4 + 2]) * 0.5f;
+            float out2 = new Vector2(mid.x, mid.z).magnitude * 2f;
+            var top = dead ? Color.Lerp(c.deadLeaf, c.bark, 0.35f + 0.3f * out2) : c.Leaf(Mathf.Clamp01(0.3f + 0.65f * out2));
+            var under = dead ? c.deadLeaf * 0.8f : c.underside;
+            for (int i = q * 4; i < q * 4 + 4; i++)
+            {
+                s.colors[i] = back ? under : top;
+                s.unders.Add(back ? top : under);
+            }
+        }
         return s;
+    }
+
+    static void Repainted(ForestShapes.Shape s, FloraColours c, int from)
+    {
+        float most = 1e-4f;
+        for (int i = from; i < s.colors.Count; i++) most = Mathf.Max(most, FloraPalette.Luminance(s.colors[i]));
+        for (int i = from; i < s.colors.Count; i++) s.colors[i] = c.Leaf(Mathf.Clamp01(FloraPalette.Luminance(s.colors[i]) / most));
     }
 
     public static ForestShapes.Shape Thicket()
@@ -164,10 +198,11 @@ public static class PlantShapes
             for (int i = 0; i < b.verts.Count; i++)
             {
                 var p = b.verts[i] * k + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r);
-                s.verts.Add(p); s.normals.Add(b.normals[i]); s.colors.Add(b.colors[i] * 1.2f); s.sway.Add(SwayPlan.Leaves(p.y, 1f, p));
+                s.verts.Add(p); s.normals.Add(b.normals[i]); s.colors.Add(b.colors[i]); s.sway.Add(SwayPlan.Leaves(p.y, 1f, p));
             }
             foreach (int t in b.tris) s.tris.Add(first + t);
         }
+        Repainted(s, FloraPalette.Of(FloraKind.Thicket), 0);
         return s;
     }
 
@@ -176,6 +211,7 @@ public static class PlantShapes
 
     public static ForestShapes.Shape Screwpine()
     {
+        var c = FloraPalette.Of(FloraKind.Screwpine);
         var s = new ForestShapes.Shape();
         for (int r = 0; r < ScrewRoots; r++)
         {
@@ -184,17 +220,17 @@ public static class PlantShapes
             var from = way * 0.025f + Vector3.up * (ScrewRootsFrom * Mathf.Lerp(0.6f, 1f, Seeded.Short(264, r)));
             var knee = way * reach * 0.55f + Vector3.up * (from.y * 0.55f);
             var foot = way * reach - Vector3.up * 0.03f;
-            Stick(s, from, knee, 0.014f, Screw);
-            Stick(s, knee, foot, 0.012f, Color.Lerp(Screw, Rotten, 0.4f));
+            Stick(s, from, knee, 0.014f, c.bark);
+            Stick(s, knee, foot, 0.012f, Color.Lerp(c.bark, Rotten, 0.4f));
         }
         var fork = new Vector3(0.03f, 0.5f, 0f);
-        Stick(s, new Vector3(0f, 0.08f, 0f), fork, 0.035f, Screw);
+        Stick(s, new Vector3(0f, 0.08f, 0f), fork, 0.035f, c.bark);
         var tops = new Vector3[ScrewTufts];
         for (int t = 0; t < ScrewTufts; t++)
         {
             float a = t * 2.1f + 0.5f;
             tops[t] = fork + new Vector3(Mathf.Cos(a) * 0.13f, Mathf.Lerp(0.16f, 0.26f, Seeded.Short(265, t)), Mathf.Sin(a) * 0.13f);
-            Stick(s, fork, tops[t], 0.022f, Screw);
+            Stick(s, fork, tops[t], 0.022f, c.bark);
         }
         int leaves = s.verts.Count;
         for (int t = 0; t < ScrewTufts; t++)
@@ -205,11 +241,16 @@ public static class PlantShapes
                 var mid = tops[t] + way * length * 0.5f + Vector3.up * 0.02f;
                 var tip = tops[t] + way * length - Vector3.up * droop * length;
                 var side = Vector3.Cross(Vector3.up, new Vector3(way.x, 0f, way.z)).normalized * 0.022f;
-                var col = Color.Lerp(ScrewLeaf, ScrewLeafLit, Seeded.Short(267, t * 31 + k));
+                bool dead = droop > ScrewDeadDroop && Seeded.Short(268, t * 31 + k) < ScrewDeadShare;
+                var col = dead ? c.deadLeaf : c.Leaf(Mathf.Lerp(0.25f, 1f, Seeded.Short(267, t * 31 + k)));
+                var under = dead ? c.deadLeaf * 0.85f : c.underside;
+                int leaf = s.verts.Count;
                 s.Quad(tops[t] - side * 0.5f, tops[t] + side * 0.5f, mid + side, mid - side, Vector3.up, col);
                 s.Quad(mid - side, mid + side, tip, tip, Vector3.up, col);
-                s.Quad(mid - side, mid + side, tops[t] + side * 0.5f, tops[t] - side * 0.5f, Vector3.down, col * 0.7f);
-                s.Quad(tip, tip, mid + side, mid - side, Vector3.down, col * 0.7f);
+                s.UnderFrom(leaf, under);
+                s.Quad(mid - side, mid + side, tops[t] + side * 0.5f, tops[t] - side * 0.5f, Vector3.down, under);
+                s.Quad(tip, tip, mid + side, mid - side, Vector3.down, under);
+                s.UnderFrom(leaf + 8, col);
             }
         for (int i = 0; i < s.verts.Count; i++) s.sway.Add(i < leaves ? Vector4.zero : SwayPlan.Leaves(s.verts[i].y, 1f, s.verts[i]));
         return s;

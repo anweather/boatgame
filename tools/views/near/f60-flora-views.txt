@@ -1,0 +1,22 @@
+# The home island's plants at eye height (F60, the island flora study, docs/design/studies/island-flora/): along the beach both ways, into the island from the dock's foot, the shore from just off it, and the village's edge from the path; before and after each of its steps (colour, the beach's new kinds, the village's gardens). Seed 1. node tools/views/views.mjs tools/views/near/f60-flora-views.txt <folder>
+# name  hour  place  yaw  pitch  fov  weather  with  near
+beach-left       10    dock:-38,1.7     out-80     -4   60  -  -  -
+beach-right      10    dock:-38,1.7     out+80     -4   60  -  -  -
+beach-in         10    dock:-34,1.7     in         2    60  -  -  -
+strand-palm      10    palm             out+30     -6   60  -  -  -
+shore-near       10    sea:60,1.7       in         4    60  -  -  -
+shore-noon       12    sea:60,1.7       in+35      4    60  -  -  -
+village-edge     10    hill:40          village    -4   60  -  -  -
+village-low      10    hill:70          village    -2   60  -  -  -
+village-evening  17.5  hill:70          village    -2   60  -  -  -
+naupaka-near     10    flora-naupaka:3,1.7,0         island  -10  60  -  -  -
+glory-near       9     flora-naupaka:2,1.2,180       island  -40  60  -  -  -
+heliotrope-near  10    flora-treeheliotrope:5,1.7    island  10   60  -  -  -
+almond-near      10    flora-tropicalalmond:8,1.7    island  15   60  -  -  -
+mahogany-near    10    flora-beachmahogany:8,1.7     island  10   60  -  -  -
+breadfruit-near  10    flora-breadfruit:8,1.7        island  15   60  -  -  -
+ti-near          10    flora-ti:3,1.7                island  -5   60  -  -  -
+croton-near      10    flora-croton:3,1.7            island  -10  60  -  -  -
+hibiscus-near    10    flora-redhibiscus:3,1.7       island  0    60  -  -  -
+frangipani-near  10    flora-frangipani:5,1.7        island  5    60  -  -  -
+banana-near      10    flora-banana:4,1.7            island  5    60  -  -  -
