@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// A test ground with its earthwork done (C144): another ground's heights with its pads cut and filled (GroundWorks), its cover the ground's own but on the pads (worked earth, as bare as each pad says), on the scars (raw earth, stony at the foot, rock where the cut goes deep or the ground was rock) and over the fills (loose earth); what lay or stood where the ground was worked taken away, the hillside near the village (within TendedNear to TendedFar of its pads) grazed and worked: where it is not steep its rock, scree and heather give way to grass and soil and its loose stones are cleared, the rock left only where it is too steep to work; the ground inside a house made its floor, a hair over its floor's height (so a cut hillside never bulges through it), bare earth worn dark along the household's trodden ways (ThingPieces.Ways); and the retaining walls laid as dry stone in courses, battered back, coped over the fill as a dry-stone wall is (FieldWalls.Cope). Drawn at half a metre, so a wall's step and a scar's edge are sharp.
+// A test ground with its earthwork done (C144): another ground's heights with its pads cut and filled (GroundWorks), its cover the ground's own but on the pads (worked earth, as bare as each pad says), on the scars (raw earth, stony at the foot, rock where the cut goes deep or the ground was rock) and over the fills (loose earth); what lay or stood where the ground was worked taken away, the hillside near the village (within TendedNear to TendedFar of its pads) grazed and worked: where it is not steep its rock, scree and heather give way to grass and soil and its loose stones are cleared, the rock left only where it is too steep to work; the ground inside a house made its floor, a hair over its floor's height (so a cut hillside never bulges through it), bare earth worn dark along the household's trodden ways (ThingPieces.Ways); and the retaining walls laid as dry stone in courses, battered back, coped over the fill as a dry-stone wall is (FieldWalls.Cope). Drawn at half a metre, so a wall's step and a scar's edge are sharp; where a way climbs a retaining wall (its climbs) the wall gives way to a flight of stone steps from its top down to the ground outside it (Flights, FlightStones, C149: no way through a wall).
 public sealed class WorkedGround : ITestGround
 {
     public const float RockBelow = 2.2f, Worked = 0.03f, CourseLow = 0.12f, CourseHigh = 0.28f, StoneShort = 0.25f, StoneLong = 0.8f, FootUnder = 0.3f, FootProud = 0.1f, StainHigh = 0.8f, StainDark = 0.45f, CopingHigh = 0.05f, ScarCell = 0.45f;
@@ -17,13 +17,16 @@ public sealed class WorkedGround : ITestGround
     readonly Func<Func<float, float, float>, TestGroundScatter> laidOn;
     readonly Func<ITestGround, IEnumerable<(Vector2[] line, float floor)>> floored;
     readonly Func<IEnumerable<Vector2[]>> trodIndoors;
+    readonly Func<IEnumerable<(Vector2[] line, float half)>> climbed;
+    List<(int wall, float from, float to)> flights;
     WornLines indoorWays;
     GroundWorks works;
     List<(Vector2[] line, bool stone, bool closed)> feet;
     WornLines contact;
 
-    public WorkedGround(string key, ITestGround ground, Func<ITestGround, IEnumerable<EarthPad>> pads, Func<float, float, float> worn = null, Func<ITestGround, Func<float, float, float>, KitMesh> built = null, Func<ITestGround, IEnumerable<TestTree>> trees = null, Func<ITestGround, IEnumerable<(Vector2[] line, bool stone, bool closed)>> footings = null, Func<Func<float, float, float>, TestGroundScatter> stoned = null, Func<ITestGround, IEnumerable<(Vector2[] line, float floor)>> floors = null, Func<IEnumerable<Vector2[]>> indoorWays = null)
+    public WorkedGround(string key, ITestGround ground, Func<ITestGround, IEnumerable<EarthPad>> pads, Func<float, float, float> worn = null, Func<ITestGround, Func<float, float, float>, KitMesh> built = null, Func<ITestGround, IEnumerable<TestTree>> trees = null, Func<ITestGround, IEnumerable<(Vector2[] line, bool stone, bool closed)>> footings = null, Func<Func<float, float, float>, TestGroundScatter> stoned = null, Func<ITestGround, IEnumerable<(Vector2[] line, float floor)>> floors = null, Func<IEnumerable<Vector2[]>> indoorWays = null, Func<IEnumerable<(Vector2[] line, float half)>> climbs = null)
     {
+        climbed = climbs;
         trodIndoors = indoorWays;
         floored = floors;
         footed = footings;
@@ -312,7 +315,8 @@ public sealed class WorkedGround : ITestGround
         foreach (var t in under.tufts) if (Untouched(t.at) && (worn == null || worn(t.at.x, t.at.z) < 0.3f)) s.tufts.Add(t);
         foreach (var t in under.trees) if (Untouched(t.foot, 1.5f)) s.trees.Add(t);
         if (planted != null) s.trees.AddRange(planted(ground));
-        s.stones.AddRange(WallStones(Works, Height));
+        s.stones.AddRange(WallStones(Works, Height, Flights));
+        s.stones.AddRange(FlightStones(Works, Height, Flights));
         if (laidOn != null)
         {
             var walls = laidOn(Height);
@@ -511,7 +515,7 @@ public sealed class WorkedGround : ITestGround
         return Mathf.Abs(w.height - w.natural) < Worked && !w.wall;
     }
 
-    public static List<TestStone> WallStones(GroundWorks works, Func<float, float, float> height)
+    public static List<TestStone> WallStones(GroundWorks works, Func<float, float, float> height, IReadOnlyList<(int wall, float from, float to)> flights = null)
     {
         var stones = new List<TestStone>();
         int salt = 0;
@@ -546,7 +550,7 @@ public sealed class WorkedGround : ITestGround
                         course -= over;
                         mid -= over * 0.5f;
                     }
-                    if (course > 0.06f && at > -0.2f && at < length + 0.2f && mid + course * 0.5f > foot - FootUnder)
+                    if (course > 0.06f && at > -0.2f && at < length + 0.2f && mid + course * 0.5f > foot - FootUnder && !InAFlight(flights, salt - 1, at, size))
                     {
                         float tone = 0.5f + 0.5f * TestGround.Hash(id, salt, 3117);
                         bool through = TestGround.Hash(id, salt, 3133) > 0.82f;
@@ -581,6 +585,71 @@ public sealed class WorkedGround : ITestGround
                 FieldWalls.Cope(cope, at => wall.from + dir * (start + at) + wall.outward * (GroundWorks.WallThick - GroundWorks.WallBatter * Mathf.Max(0f, wall.top - Foot(wall, height, Mathf.Clamp(start + at, 0f, length))) - 0.3f), dir, to - from, yaw, wall.top - CopingHigh + 0.05f, _ => 0f, salt * 7 + 1 + piece++ * 3);
             }
             stones.AddRange(cope.stones);
+        }
+        return stones;
+    }
+
+    public const float FlightClear = 0.35f, FlightLeast = 0.6f, Rise = 0.18f, Tread = 0.32f;
+
+    public IReadOnlyList<(int wall, float from, float to)> Flights => flights ??= MadeFlights();
+
+    List<(int wall, float from, float to)> MadeFlights()
+    {
+        var made = new List<(int wall, float from, float to)>();
+        if (climbed == null) return made;
+        var ways = new List<(Vector2[] line, float half)>(climbed());
+        for (int w = 0; w < Works.walls.Count; w++)
+        {
+            var wall = Works.walls[w];
+            float length = wall.Length;
+            if (length < 0.3f) continue;
+            var dir = (wall.to - wall.from) / length;
+            foreach (var (line, half) in ways)
+            {
+                var walked = WaysThroughWalls.Walked(line);
+                for (int k = 1; k < walked.Count; k++)
+                {
+                    if (!WaysThroughWalls.Crosses(walked[k - 1], walked[k], wall.from, wall.to, out var at)) continue;
+                    var step = (walked[k] - walked[k - 1]).normalized;
+                    float sin = Mathf.Abs(dir.x * step.y - dir.y * step.x);
+                    float open = Mathf.Max(FlightLeast, half + FlightClear) / Mathf.Max(0.5f, sin);
+                    float mid = Vector2.Dot(at - wall.from, dir);
+                    made.Add((w, Mathf.Max(0f, mid - open), Mathf.Min(length, mid + open)));
+                }
+            }
+        }
+        return made;
+    }
+
+    static bool InAFlight(IReadOnlyList<(int wall, float from, float to)> flights, int wall, float at, float size)
+    {
+        if (flights == null) return false;
+        foreach (var f in flights)
+            if (f.wall == wall && at + size * 0.5f > f.from && at - size * 0.5f < f.to) return true;
+        return false;
+    }
+
+    public static List<TestStone> FlightStones(GroundWorks works, Func<float, float, float> height, IReadOnlyList<(int wall, float from, float to)> flights)
+    {
+        var stones = new List<TestStone>();
+        foreach (var (w, from, to) in flights)
+        {
+            var wall = works.walls[w];
+            var dir = (wall.to - wall.from).normalized;
+            float yaw = Mathf.Atan2(-dir.y, dir.x) * Mathf.Rad2Deg;
+            float mid = (from + to) * 0.5f;
+            float wide = to - from;
+            float foot = Foot(wall, height, mid);
+            int n = Mathf.Max(1, Mathf.CeilToInt((wall.top - foot) / Rise));
+            float rise = (wall.top - foot) / n;
+            for (int k = 1; k <= n; k++)
+            {
+                float top = wall.top - (k - 1) * rise - 0.02f;
+                var p = wall.from + dir * mid + wall.outward * ((k - 0.5f) * Tread);
+                float under = Mathf.Min(foot, height(p.x, p.y)) - FootUnder;
+                float tone = 0.55f + 0.3f * TestGround.Hash(k, w, 3171);
+                stones.Add(Slab(p, (top + under) * 0.5f, wide, top - under, Tread + 0.03f, yaw + 1.5f * TestGround.Hash(k, w, 3173), tone, 1));
+            }
         }
         return stones;
     }

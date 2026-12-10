@@ -62,7 +62,7 @@ public static class CoastalVillageDrawn
             if (c.kind == CoastalClutterKind.OldBoat) v.boats.Add((c.at, c.turn, true));
             else v.things.Add((QuarterPieces.ThingNamed(c.kind.ToString()), c.at, c.turn));
         }
-        return v.JoinEaves();
+        return v.JoinEaves().Gated();
     }
 
     static string RoofOf(CoastalRoofCover cover) => cover switch

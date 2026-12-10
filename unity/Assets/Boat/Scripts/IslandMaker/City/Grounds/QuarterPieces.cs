@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// The fishing quarter's things as the building kit's plain parts (C145): each cottage rubble stone (or boards on a stone plinth) under a hipped thatch, a door and small windows, a chimney at one end, a step at its door (a village house's footing going down to the ground where it falls away, its step laid as stones, CottageDress; a boarded shed or barn battened over its boards, tarred or grey, its wide door's leaves ledged and braced, one sometimes stood open; frames round a washed house's openings tarred or worn and uneven); post-and-rail or wattle fences, each post on its own ground; boats of tarred planks drawn up, some turned over; net racks of poles with nets hung; a landing stage of planks on posts; woodpiles, barrels, crates, baskets, work tables, benches, pots, coils of rope and oars by the doors and the water; the green's swing and benches. All in the kit's plain looks (stone, planks, tarred planks, poles, logs, thatch, mat, rope), laid in one KitMesh in the ground's frame.
+// The fishing quarter's things as the building kit's plain parts (C145): each cottage rubble stone (or boards on a stone plinth) under a hipped thatch, a door and small windows, a chimney at one end, a step at its door (a village house's footing going down to the ground where it falls away, its step laid as stones, CottageDress; a boarded shed or barn battened over its boards, tarred or grey, its wide door's leaves ledged and braced, one sometimes stood open; frames round a washed house's openings tarred or worn and uneven); post-and-rail or wattle fences, each post on its own ground; boats of tarred planks drawn up, some turned over; net racks of poles with nets hung; a landing stage of planks on posts; woodpiles, barrels, crates, baskets, work tables, benches, pots, coils of rope and oars by the doors and the water; the green's swing and benches. All in the kit's plain looks (stone, planks, tarred planks, poles, logs, thatch, mat, rope), laid in one KitMesh in the ground's frame; at each gateway a village's way cuts through a bound, two gate stoops of stone in a wall's gap or two gateposts and an open barred gate in a fence's (Gate, C149).
 public static class QuarterPieces
 {
     const string City = "plain";
@@ -46,6 +46,7 @@ public static class QuarterPieces
                 else if (kind == VillageBound.Paling) Paling(mesh, piece, height, n++);
                 else Fence(mesh, piece, kind == VillageBound.Wattle, height, n++);
             }
+        foreach (var (at, along, half, kind) in v.gates) Gate(mesh, at, along, half, kind, height, n++, v.bounds);
         foreach (var (at, heading, over) in v.boats) Boat(mesh, at, heading, over, height, n++);
         foreach (var (from, to) in v.racks) Rack(mesh, from, to, height, n++);
         foreach (var (kind, at, turn) in v.things) Thing(mesh, kind, at, turn, height, n++);
@@ -510,6 +511,56 @@ public static class QuarterPieces
             }
             x += piece;
         }
+    }
+
+    public const float GateEndNear = 0.25f, GatePostHigh = 1.35f, GatePostThick = 0.16f, StoopHigh = 1.25f, StoopThick = 0.32f, LeafHigh = 1.05f, LeafSwung = 75f;
+
+    static void Gate(KitMesh mesh, Vector2 at, Vector2 along, float half, VillageBound kind, Func<float, float, float> height, int seed, List<(Vector2[] line, VillageBound kind)> bounds)
+    {
+        bool Ends(Vector2 p)
+        {
+            foreach (var (line, _) in bounds)
+                if ((line[0] - p).magnitude < GateEndNear || (line[line.Length - 1] - p).magnitude < GateEndNear) return true;
+            return false;
+        }
+        if (!Ends(at - along * half) || !Ends(at + along * half)) return;
+        var r = Recipe("gate", seed);
+        bool stone = FieldWalls.Laid(kind);
+        float baseY = height(at.x, at.y);
+        var across = new Vector2(-along.y, along.x);
+        for (int side = -1; side <= 1; side += 2)
+        {
+            var p = along * (side * (half + (stone ? StoopThick : GatePostThick) * 0.5f));
+            float y = height(at.x + p.x, at.y + p.y) - baseY;
+            if (stone)
+            {
+                r.Begin(KitPart.Post, CityLooks.Stone);
+                r.Add(SolidShape.Box, CityLooks.Stone, new Vector3(p.x, y - 0.2f + (StoopHigh + 0.2f) * 0.5f, p.y), new Vector3(StoopThick, StoopHigh + 0.2f, StoopThick * 1.4f), Quaternion.Euler(0f, FishingQuarter.Bearing(across) + 4f * TestGround.Hash(side, seed, 941), 0f));
+            }
+            else
+            {
+                r.Begin(KitPart.Post, CityLooks.Pole);
+                r.Add(SolidShape.Box, CityLooks.Pole, new Vector3(p.x, y - 0.3f + (GatePostHigh + 0.3f) * 0.5f, p.y), new Vector3(GatePostThick, GatePostHigh + 0.3f, GatePostThick), Quaternion.Euler(0f, FishingQuarter.Bearing(across), 0f));
+            }
+        }
+        if (!stone)
+        {
+            float wide = half * 2f - 0.05f;
+            var hinge = along * -half;
+            float swing = FishingQuarter.Bearing(across) - 90f + LeafSwung * (TestGround.Hash(0, seed, 943) > 0f ? 1f : -1f);
+            var leaf = Quaternion.Euler(0f, swing, 0f);
+            float y = height(at.x + hinge.x, at.y + hinge.y) - baseY;
+            r.Begin(KitPart.Plank, CityLooks.WornPlank);
+            for (int bar = 0; bar < 4; bar++)
+            {
+                float by = y + 0.2f + bar * (LeafHigh - 0.25f) / 3f;
+                var mid = leaf * new Vector3(wide * 0.5f, 0f, 0f);
+                r.Add(SolidShape.Box, CityLooks.WornPlank, new Vector3(hinge.x + mid.x, by, hinge.y + mid.z), new Vector3(wide, 0.07f, 0.035f), leaf);
+            }
+            var end = leaf * new Vector3(wide, 0f, 0f);
+            r.Add(SolidShape.Box, CityLooks.WornPlank, new Vector3(hinge.x + end.x, y + 0.2f + (LeafHigh - 0.2f) * 0.5f, hinge.y + end.z), new Vector3(0.07f, LeafHigh - 0.2f, 0.05f), leaf);
+        }
+        mesh.Add(r, new Vector3(at.x, baseY, at.y), Quaternion.identity);
     }
 
     static void Fence(KitMesh mesh, Vector2[] line, bool wattle, Func<float, float, float> height, int seed)
