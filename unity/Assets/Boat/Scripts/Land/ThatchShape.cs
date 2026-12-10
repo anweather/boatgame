@@ -3,7 +3,10 @@ using UnityEngine;
 // The building kit's thatch (B223, the user: "the layered grass roof doesn't have a solid edge and is kinda frayed like real grass"), as numbers: a roof a unit wide at its foot and a unit high, round (a hut's), of a few sides (a shelter's), or long (Long: the round one drawn apart along x by Ridge either way, its sides straight and strawed, a long house's and a canoe shed's, C149), laid in courses of grass from the eaves up, each course's lower edge uneven and frayed, strands of different lengths hanging past it with gaps the light comes through, the fringe stirring in the wind (its share in uv3 as the trees' leaves, SwayPlan). Straw colours in the vertices, each course a little lighter or darker, the undersides darker. Plain: the same roof as a sagging cone of a few faces (PlainRound round, or its sides) in the courses' mean colours with no strands, the village's stand-in from 600 m (F50). Plain arithmetic for the core; BuildingKit draws the roofs many at a time.
 public static class ThatchShape
 {
-    public const int Courses = 5, StrandsARound = 420, Streaks = 90;
+    public const int Courses = 7, StrandsARound = 420, Streaks = 90, PatchColumns = 7;
+    public const float Lip = 0.018f, ButtTilt = 0.45f, ButtDark = 0.5f, StrandsShare = 5f / Courses, EaveRagged = 2.5f, EaveStrands = 1.4f, EaveLonger = 1.6f;
+    public const float WeatherLow = 0.4f, WeatherHigh = 0.08f, PatchGrey = 0.3f;
+    public static readonly Color Grey = new(0.34f, 0.32f, 0.27f, 0f);
     public const int PlainRound = 12;
     public const float PlainTone = 0.4f, PlainEaves = 0.35f;
     public const float Ridge = 0.5f;
@@ -18,17 +21,21 @@ public static class ThatchShape
         for (int c = 0; c < Courses; c++)
         {
             float f0 = (float)c / Courses - (c == 0 ? 0f : Overlap), f1 = Mathf.Min(1f, (c + 1f) / Courses + Overlap * 0.5f);
-            var tone = Color.Lerp(StrawDark, StrawPale, 0.35f + 0.3f * Seeded.Short(seed + 3, c));
+            float raggedHere = c == 0 ? Ragged * EaveRagged : Ragged;
+            var tone = Weathered(Color.Lerp(StrawDark, StrawPale, 0.35f + 0.3f * Seeded.Short(seed + 3, c)), Mathf.Lerp(WeatherLow, WeatherHigh, c / (Courses - 1f)));
             int first = s.verts.Count;
             for (int i = 0; i <= round; i++)
             {
                 float a = 2f * Mathf.PI * i / round;
-                float ragged = Ragged * (Seeded.Short(seed * 7 + c, i % round) - 0.5f) * 2f;
-                var low = At(sides, a, f0, ragged);
-                var high = At(sides, a, f1, 0f);
+                float ragged = raggedHere * (Seeded.Short(seed * 7 + c, i % round) - 0.5f) * 2f;
                 var n = Normal(sides, a);
-                var streak = Color.Lerp(tone, Seeded.Short(seed * 29 + c, i % round) > 0.5f ? StrawPale : StrawDark, 0.45f * Seeded.Short(seed * 31 + c, i % round));
-                s.verts.Add(low); s.normals.Add(n); s.colors.Add(Color.Lerp(streak, StrawDark, 0.45f)); s.sway.Add(Vector4.zero);
+                var butt = new Vector3(n.x, n.y * ButtTilt, n.z).normalized;
+                float lip = Lip * (0.7f + 0.6f * Seeded.Short(seed * 47 + c, i % round));
+                var low = At(sides, a, f0, ragged) + n * lip;
+                var high = At(sides, a, f1, 0f);
+                var patch = Weathered(tone, PatchGrey * Seeded.Short(seed * 43 + c, (i % round) / PatchColumns));
+                var streak = Color.Lerp(patch, Seeded.Short(seed * 29 + c, i % round) > 0.5f ? StrawPale : StrawDark, 0.45f * Seeded.Short(seed * 31 + c, i % round));
+                s.verts.Add(low); s.normals.Add(butt); s.colors.Add(Color.Lerp(streak, StrawDark, ButtDark)); s.sway.Add(Vector4.zero);
                 s.verts.Add(high); s.normals.Add(n); s.colors.Add(streak); s.sway.Add(Vector4.zero);
             }
             for (int i = 0; i < round; i++)
@@ -37,14 +44,14 @@ public static class ThatchShape
                 s.tris.Add(a); s.tris.Add(a + 1); s.tris.Add(b);
                 s.tris.Add(b); s.tris.Add(a + 1); s.tris.Add(b + 1);
             }
-            int strands = Mathf.RoundToInt(StrandsARound * (1f - f0 * 0.75f) * (sides < 8 ? 0.8f : 1f));
+            int strands = Mathf.RoundToInt(StrandsARound * (1f - f0 * 0.75f) * (sides < 8 ? 0.8f : 1f) * StrandsShare * (c == 0 ? EaveStrands : 1f));
             for (int k = 0; k < strands; k++)
             {
                 float a = 2f * Mathf.PI * (k + 0.5f * Seeded.Short(seed * 11 + c, k)) / strands;
-                float length = Mathf.Lerp(StrandFrom, StrandTo, Seeded.Short(seed * 13 + c, k)) * (1f - f0 * 0.5f);
-                float ragged = Ragged * (Seeded.Short(seed * 7 + c, Mathf.RoundToInt(a / (2f * Mathf.PI) * round) % round) - 0.5f) * 2f;
-                var root = At(sides, a, f0 + 0.03f, ragged);
+                float length = Mathf.Lerp(StrandFrom, StrandTo, Seeded.Short(seed * 13 + c, k)) * (1f - f0 * 0.5f) * (c == 0 ? EaveLonger : 1f);
+                float ragged = raggedHere * (Seeded.Short(seed * 7 + c, Mathf.RoundToInt(a / (2f * Mathf.PI) * round) % round) - 0.5f) * 2f;
                 var n = Normal(sides, a);
+                var root = At(sides, a, f0 + 0.015f, ragged) + n * Lip;
                 var down = (new Vector3(n.x, 0f, n.z) * Mathf.Lerp(0.3f, 0.9f, Seeded.Short(seed * 37 + c, k)) + Vector3.down).normalized;
                 var tip = root + down * length;
                 var side = Vector3.Cross(Vector3.up, n).normalized * StrandWide * Mathf.Lerp(0.7f, 1.3f, Seeded.Short(seed * 17 + c, k));
@@ -60,6 +67,8 @@ public static class ThatchShape
         }
         return s;
     }
+
+    static Color Weathered(Color straw, float share) => Color.Lerp(straw, Grey, share);
 
     public static ForestShapes.Shape Long(ForestShapes.Shape round, int seed)
     {
