@@ -325,11 +325,11 @@ public sealed class WorkedGround : ITestGround
         s.tufts.RemoveAll(t => Bare(t.at));
         s.stones.RemoveAll(t => !t.laid && Bare(t.at));
         s.trees.RemoveAll(t => Depth(new Vector2(t.foot.x, t.foot.z)) < ClearReach);
-        s.stones.RemoveAll(t => Depth(new Vector2(t.at.x, t.at.z)) < IndoorStone);
+        s.stones.RemoveAll(t => Depth(new Vector2(t.at.x, t.at.z)) < (t.laid ? IndoorLaid : IndoorStone));
         return s;
     }
 
-    public const float WallIn = 0.2f, IndoorStone = -0.05f;
+    public const float WallIn = 0.2f, IndoorStone = -0.05f, IndoorLaid = -0.22f;
 
     public const float ClearFull = 0.35f, ClearReach = 1.9f, ClearRagged = 0.5f, FootClear = 0.6f;
 

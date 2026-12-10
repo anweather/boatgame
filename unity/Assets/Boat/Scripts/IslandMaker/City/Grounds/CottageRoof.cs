@@ -17,11 +17,11 @@ public static class CottageRoof
         return eaves + (half - Mathf.Abs(z - half)) * rise / half;
     }
 
-    public static void Thatched(KitRecipe r, string look, string gable, string lining, float wide, float deep, float eaves, float rise, float t, int seed, bool open)
+    public static void Thatched(KitRecipe r, string look, string gable, string lining, float wide, float deep, float eaves, float rise, float t, int seed, bool open, float vergeLo = Verge, float vergeHi = Verge)
     {
         float a = Pitch(deep, rise), half = deep * 0.5f;
         float slope = (half + Eave) / Mathf.Cos(a);
-        float length = wide + 2f * Verge;
+        float length = wide + vergeLo + vergeHi, middle = (wide + vergeHi - vergeLo) * 0.5f;
         r.Begin(KitPart.Wall, gable);
         foreach (float x in new[] { t * 0.5f, wide - t * 0.5f })
             r.Add(SolidShape.Prism, gable, new Vector3(x, eaves + rise * 0.5f - 0.01f, half), new Vector3(deep, rise + 0.02f, t), Quaternion.Euler(0f, 90f, 0f));
@@ -35,13 +35,32 @@ public static class CottageRoof
             var down = new Vector3(0f, -Mathf.Sin(a), sign * Mathf.Cos(a));
             var outward = new Vector3(0f, Mathf.Cos(a), sign * Mathf.Sin(a));
             var turn = Quaternion.LookRotation(down, outward);
-            var ridge = new Vector3(wide * 0.5f, eaves + rise, half);
+            var ridge = new Vector3(middle, eaves + rise, half);
             float from = -0.1f, to = slope - BodyShort;
             r.Add(SolidShape.Box, look, ridge + down * ((from + to) * 0.5f) + outward * (GabledThatch.Body * 0.5f), new Vector3(length - BodyShort, GabledThatch.Body, to - from), turn);
         }
-        r.thatches.Add(new GabledThatch.Laid(wide, deep, eaves, rise, Eave, Verge, seed, look == CityLooks.OldThatch));
-        r.Add(SolidShape.Smooth, look, new Vector3(wide * 0.5f, eaves + rise + GabledThatch.Body + RidgeUp, half), new Vector3(RidgeRoll * 1.4f, length - 0.1f, RidgeRoll), Quaternion.Euler(0f, 0f, 90f));
+        bool turf = look == CityLooks.Turf;
+        r.thatches.Add(new GabledThatch.Laid(wide, deep, eaves, rise, Eave, vergeLo, seed, look == CityLooks.OldThatch, turf, vergeHi));
+        if (turf) TurfLogs(r, wide, deep, eaves, rise, seed, vergeLo, vergeHi);
+        r.Add(SolidShape.Smooth, look, new Vector3(middle, eaves + rise + GabledThatch.Body + RidgeUp, half), new Vector3(RidgeRoll * 1.4f, length - 0.1f, RidgeRoll), Quaternion.Euler(0f, 0f, 90f));
         if (open) Underneath(r, lining, wide, deep, eaves, rise, t, a);
+    }
+
+    public static void TurfLogs(KitRecipe r, float wide, float deep, float eaves, float rise, int seed, float vergeLo = Verge, float vergeHi = Verge)
+    {
+        float a = Pitch(deep, rise), half = deep * 0.5f;
+        float slope = (half + Eave) / Mathf.Cos(a);
+        string log = CityLooks.OldLog;
+        r.Begin(KitPart.Beam, log);
+        for (int side = 0; side < 2; side++)
+        {
+            float sign = side == 0 ? -1f : 1f;
+            var down = new Vector3(0f, -Mathf.Sin(a), sign * Mathf.Cos(a));
+            var outward = new Vector3(0f, Mathf.Cos(a), sign * Mathf.Sin(a));
+            var ridge = new Vector3((wide + vergeHi - vergeLo) * 0.5f, eaves + rise, half);
+            float thick = 2f * GabledThatch.TurfLog * (0.9f + 0.2f * U(seed, side, 1601));
+            r.Add(SolidShape.Smooth, log, ridge + down * (slope - 0.03f) + outward * (thick * 0.5f - 0.01f), new Vector3(thick, wide + vergeLo + vergeHi - 0.05f, thick), Quaternion.Euler(0f, 0f, 90f));
+        }
     }
 
     public static void Underneath(KitRecipe r, string lining, float wide, float deep, float eaves, float rise, float t, float a)

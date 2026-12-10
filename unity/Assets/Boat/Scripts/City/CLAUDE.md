@@ -378,7 +378,11 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   feet and tops) make a contact band on the ground (`ContactBand`: lusher grass, damp on bare earth, no blades within
   `Underfoot`), tufts tucked at every foot (`Hug`), fallen stones along stone lines (more by older ones) and a spoil heap
   at each cut over `SpoilFrom`; a worn way (`WornLines`) gravels at its edge. `VillageDrawing` is the shape any village
-  plan is drawn from (`VillageGround.Make`). Views `ground-views-valley-quarter.txt`; rounds in
+  plan is drawn from (`VillageGround.Make`). Its houses (C146, homes-r6/r7): thatch and turf laid in sagging, uneven courses over the roof's body with a thick
+  butt eave (`GabledThatch`), no verge where a gable meets a neighbour (`QuarterPieces.Abuts`), a plank wall one look with
+  its battens, a stone plinth course on the quarter's cottages; `WorkedGround` clears laid stones only well inside a
+  house (`IndoorLaid`), so every house keeps its face and plinth stones (`GabledThatchTests`); the views' eye placer
+  (`ViewRoom`) searches wider round a door and keeps hedges out of the near frame. Views `ground-views-valley-quarter.txt`; rounds in
   `unity/Builds/pictures/villages/` (not in git).
 
 ## Drawing a kit recipe (C45, for C44 too)

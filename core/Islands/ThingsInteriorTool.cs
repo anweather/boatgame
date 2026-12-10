@@ -318,9 +318,15 @@ public static class ThingsInteriorTool
             int home = Enumerable.Range(0, site.homes.Count).OrderBy(i => Vector2.Distance(site.homes[i].at, centre)).First();
             var lived = site.homes[home];
             var seen = new ViewRoom(site, TestGrounds.Of(place), lived.at, 40f);
-            var outside = seen.Clear(lived.door, lived.front, DoorBack, lived.door - lived.front * 2f, 1.0f, home);
+            var inDoor = lived.door - lived.front * 2f;
+            var outside = seen.Clear(lived.door, lived.front, DoorBack, inDoor, 1.0f, home);
+            if (seen.FellBack)
+            {
+                inDoor = lived.door;
+                outside = seen.Clear(lived.door, lived.front, DoorBack, inDoor, 1.0f, home);
+            }
             if (seen.FellBack) Console.Error.WriteLine($"{place} in-door fell back");
-            Line("in-door", outside, 1.6f, lived.door - lived.front * 2f, 1.0f, Behind(outside, lived.door));
+            Line("in-door", outside, 1.6f, inDoor, 1.0f, Behind(outside, lived.door));
             var toy = things.Where(t => ThingKinds.GroupOf(t.kind) == ThingGroup.Toys && t.kind != ThingKind.Swing).OrderBy(t => Vector2.Distance(t.at, centre)).Cast<YardThing?>().FirstOrDefault();
             if (toy is YardThing strayed)
             {

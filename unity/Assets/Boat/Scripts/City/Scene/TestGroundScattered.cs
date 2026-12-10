@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// What lies and stands on the test ground drawn (C143's overnight rounds): the scatter of the ground in use (TestGrounds.Current) as meshes made when enabled, in the Editor too, never saved: each stone a rough faceted lump (an icosahedron pushed in and out by a fixed hash, flattened, turned and half sunk), a stone laid by hand (TestStone.laid) paler and weathered, lichen or moss on most faces that look up and a few that do not, its edges softened in the light, leaning by its tilt, each tuft a clump of thin blades leaning out from its foot (a tussock's arching, a rush's upright) or a fern's fronds arching out and down, coloured from small palette pictures by their tone, a blade darker at its foot and paler at its tip; the trees, snags, logs and shrubs by TestGroundTrees, the bark in its own material (no light through it) and the leaves in the tufts', made leafy (_Leafy: leaf shades and a ragged edge, a hedge's less, as its face is dense; a conifer's whorls apart and solid past the square, as cutting them there cost more than it showed (near the square they are among the leaves)), pale bark marked (_Bark); a cottage's thatch (the built ground's GabledThatch) in the tufts' material, coloured from a straw palette (fresh and old, lit and its lips' shadow), not lit through as grass is; all cast shadows.
+// What lies and stands on the test ground drawn (C143's overnight rounds): the scatter of the ground in use (TestGrounds.Current) as meshes made when enabled, in the Editor too, never saved: each stone a rough faceted lump (an icosahedron pushed in and out by a fixed hash, flattened, turned and half sunk), a stone laid by hand (TestStone.laid) paler and weathered, lichen or moss on most faces that look up and a few that do not, its edges softened in the light, leaning by its tilt, each tuft a clump of thin blades leaning out from its foot (a tussock's arching, a rush's upright) or a fern's fronds arching out and down, coloured from small palette pictures by their tone, a blade darker at its foot and paler at its tip; the trees, snags, logs and shrubs by TestGroundTrees, the bark in its own material (no light through it) and the leaves in the tufts', made leafy (_Leafy: leaf shades and a ragged edge, a hedge's less, as its face is dense; a conifer's whorls apart and solid past the square, as cutting them there cost more than it showed (near the square they are among the leaves)), pale bark marked (_Bark); a cottage's thatch or turf (the built ground's GabledThatch) in the tufts' material, coloured from a straw palette (fresh and old straw and turf, lit and its lips' shadow), not lit through as grass is; all cast shadows.
 [ExecuteAlways]
 public class TestGroundScattered : MonoBehaviour
 {
@@ -150,8 +150,19 @@ public class TestGroundScattered : MonoBehaviour
 
     const float StrawShaded = 0.45f, StrawSunned = 0.77f, StrawGreyed = 0.7f, StrawDulled = 0.52f, StrawShadow = 0.68f, StrawAged = 0.6f;
 
+    static readonly Color TurfSoil = new(0.2f, 0.16f, 0.11f), TurfDead = new(0.36f, 0.31f, 0.19f), TurfDark = new(0.2f, 0.24f, 0.12f), TurfLight = new(0.43f, 0.45f, 0.26f);
+
+    static Color TurfColour(int i, int j)
+    {
+        var c = i == 0 ? TurfSoil : i == 1 ? TurfDead : Color.Lerp(TurfDark, TurfLight, (i - 2f) / (GabledThatch.StrawColumns - 3f));
+        if (j % 2 == 1) c *= StrawShadow;
+        c.a = 0f;
+        return c;
+    }
+
     static Color StrawColour(int i, int j)
     {
+        if (j >= GabledThatch.TurfRow) return TurfColour(i, j);
         var swatch = Swatches.Base(Substance.Straw).colour;
         var grey = new Color(swatch.grayscale, swatch.grayscale, swatch.grayscale);
         var aged = Color.Lerp(swatch, grey, StrawGreyed) * StrawDulled;

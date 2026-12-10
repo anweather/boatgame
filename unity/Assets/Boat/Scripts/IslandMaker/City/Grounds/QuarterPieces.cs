@@ -33,7 +33,7 @@ public static class QuarterPieces
         var mesh = new KitMesh();
         var lived = key != null ? CottageInteriors.Of(key) : new List<InteriorLayout>();
         var seeds = new HashSet<int>(lived.Select(l => l.cottage.seed));
-        foreach (var h in v.houses) Dressed(mesh, h, CottageDress.Below(h, height), seeds.Contains(h.seed));
+        foreach (var h in v.houses) Dressed(mesh, h, CottageDress.Below(h, height), seeds.Contains(h.seed), v.houses);
         foreach (var l in lived) ThingPieces.Inside(mesh, l, v.houses.First(h => h.seed == l.cottage.seed).eaves);
         string yard = key?.Replace("-village", "");
         if (yard != null && Array.IndexOf(YardSites.All, yard) >= 0) ThingPieces.Yard(mesh, YardPlan.Lay(YardSites.Of(yard)), height, yard.Length * 7919);
@@ -159,6 +159,7 @@ public static class QuarterPieces
             for (float x = 0f; x <= wide + 0.01f; x += wide / Mathf.Max(1, Mathf.Round(wide / 1.6f)))
                 KitParts.Post(r, CityLooks.Pole, new Vector3(Mathf.Clamp(x, 0.08f, wide - 0.08f), 0f, -0.05f), eaves, 0.14f);
         Seat(r, wide, deep, t, seed);
+        Plinth(r, wide, deep, doorAt, boards ? 0.5f : 0.38f, seed);
         if (roof == CityLooks.Thatch) CottageRoof.Thatched(r, U(seed, 9, 721) < 0.6f ? CityLooks.OldThatch : roof, wall, CityLooks.Lining, wide, deep, eaves, rise, t, seed, open);
         else KitParts.ShingleRoof(r, roof, wall, new Vector3(-0.35f, eaves - 0.05f, -0.35f), wide + 0.7f, deep + 0.7f, rise, false);
         if (chimney)
@@ -179,7 +180,7 @@ public static class QuarterPieces
         mesh.Add(r, new Vector3(corner.x, floor, corner.y), Quaternion.Euler(0f, turn, 0f));
     }
 
-    static void Dressed(KitMesh mesh, VillageHouse h, Func<Vector2, float> below, bool open)
+    static void Dressed(KitMesh mesh, VillageHouse h, Func<Vector2, float> below, bool open, IReadOnlyList<VillageHouse> all)
     {
         var w = h.walling;
         bool boards = CottageDress.Boards(w);
@@ -203,23 +204,75 @@ public static class QuarterPieces
             foreach (var (side, o) in openings) Shutter(r, side, o, wide, deep, t, h.seed, w is VillageWalling.Limewash or VillageWalling.Cob);
         Seat(r, wide, deep, t, h.seed, below, -0.03f);
         string gable = w is VillageWalling.Rubble or VillageWalling.RubbleAndLog ? CityLooks.Rubble : look;
-        if (h.roof == CityLooks.Thatch) CottageRoof.Thatched(r, U(h.seed, 9, 721) < 0.65f ? CityLooks.OldThatch : h.roof, gable, CityLooks.Lining, wide, deep, eaves, h.rise, t, h.seed, open);
+        float vergeLo = Abuts(h, all, -ShingleVerge) ? 0f : CottageRoof.Verge, vergeHi = Abuts(h, all, wide + ShingleVerge) ? 0f : CottageRoof.Verge;
+        if (h.roof == CityLooks.Thatch) CottageRoof.Thatched(r, U(h.seed, 9, 721) < 0.65f ? CityLooks.OldThatch : h.roof, gable, CityLooks.Lining, wide, deep, eaves, h.rise, t, h.seed, open, vergeLo, vergeHi);
+        else if (h.roof == CityLooks.Turf) CottageRoof.Thatched(r, CityLooks.Turf, gable, CityLooks.Lining, wide, deep, eaves, h.rise, t, h.seed, open, vergeLo, vergeHi);
         else
         {
-            KitParts.ShingleRoof(r, h.roof, gable, new Vector3(-0.35f, eaves - 0.05f, -0.35f), wide + 0.7f, deep + 0.7f, h.rise, false);
+            float lo = vergeLo > 0f ? ShingleVerge : 0f, hi = vergeHi > 0f ? ShingleVerge : 0f;
+            KitParts.ShingleRoof(r, h.roof, gable, new Vector3(-lo, eaves - 0.05f, -ShingleVerge), wide + lo + hi, deep + 2f * ShingleVerge, h.rise, false);
             if (open) CottageRoof.Underneath(r, CityLooks.Lining, wide, deep, eaves - CottageRoof.UnderShingle, h.rise, t, CottageRoof.Pitch(deep, h.rise));
         }
         if (h.chimney)
         {
             float cx = U(h.seed, 2, 703) < 0.5f ? 0.15f : wide - 0.85f;
             r.Begin(KitPart.Wall, CityLooks.Rubble);
-            r.Box(CityLooks.Rubble, new Vector3(cx, eaves - 0.3f, deep * 0.5f - 0.35f), new Vector3(cx + 0.7f, eaves + h.rise + (h.roof == CityLooks.Thatch ? 0.75f : 0.5f), deep * 0.5f + 0.35f));
+            r.Box(CityLooks.Rubble, new Vector3(cx, eaves - 0.3f, deep * 0.5f - 0.35f), new Vector3(cx + 0.7f, eaves + h.rise + (h.roof is CityLooks.Thatch or CityLooks.Turf ? 0.75f : 0.5f), deep * 0.5f + 0.35f));
         }
         if (open) Lined(r, wide, deep, t, eaves, openings);
         mesh.Add(r, new Vector3(CottageDress.Corner(h).x, h.floor, CottageDress.Corner(h).y), Quaternion.Euler(0f, h.Turn, 0f));
     }
 
-    public const float LiningThick = 0.015f;
+    public const float PlinthProud = 0.06f, PlinthCourse = 0.19f;
+
+    static void Plinth(KitRecipe r, float wide, float deep, float doorAt, float high, int seed)
+    {
+        r.Begin(KitPart.Wall, CityLooks.Dulled);
+        float p = PlinthProud;
+        for (int side = 0; side < 4; side++)
+        {
+            float length = side < 2 ? wide : deep;
+            var spans = new List<(float a, float b)>();
+            if (side == 0) { spans.Add((-p, doorAt - 0.02f)); spans.Add((doorAt + 0.92f, length + p)); }
+            else spans.Add((-p, length + p));
+            int k = 0;
+            foreach (var (a0, a1) in spans)
+                for (float a = a0; a < a1 - 0.05f; k++)
+                {
+                    float b = Mathf.Min(a1, a + 0.35f + 0.4f * U(seed, side * 61 + k, 731));
+                    float top = Mathf.Min(high, PlinthCourse * (1f + Mathf.Floor(U(seed, side * 61 + k, 733) * 2f))) + 0.03f * TestGround.Hash(seed, side * 61 + k, 735);
+                    float out0 = p * (0.6f + 0.4f * U(seed, side * 61 + k, 737));
+                    Vector3 lo, hi;
+                    if (side == 0) { lo = new Vector3(a, -0.2f, -out0); hi = new Vector3(b - 0.015f, top, 0.02f); }
+                    else if (side == 1) { lo = new Vector3(a, -0.2f, deep - 0.02f); hi = new Vector3(b - 0.015f, top, deep + out0); }
+                    else if (side == 2) { lo = new Vector3(-out0, -0.2f, a); hi = new Vector3(0.02f, top, b - 0.015f); }
+                    else { lo = new Vector3(wide - 0.02f, -0.2f, a); hi = new Vector3(wide + out0, top, b - 0.015f); }
+                    r.Box(CityLooks.Dulled, lo, hi);
+                    a = b;
+                }
+        }
+    }
+
+    public const float LiningThick = 0.015f, ShingleVerge = 0.35f, AbutPast = 0.1f;
+
+    public static bool Abuts(VillageHouse h, IReadOnlyList<VillageHouse> all, float x)
+    {
+        var turn = Quaternion.Euler(0f, h.Turn, 0f);
+        var corner = CottageDress.Corner(h);
+        foreach (var o in all)
+        {
+            if (o.seed == h.seed && o.wide == h.wide && o.deep == h.deep && CottageDress.Corner(o) == corner) continue;
+            var back = Quaternion.Euler(0f, -o.Turn, 0f);
+            var oc = CottageDress.Corner(o);
+            foreach (float share in new[] { 0.2f, 0.5f, 0.8f })
+            {
+                var w = turn * new Vector3(x, 0f, h.deep * share);
+                var p = back * new Vector3(corner.x + w.x - oc.x, 0f, corner.y + w.z - oc.y);
+                if (p.x > -AbutPast && p.x < o.wide + AbutPast && p.z > -AbutPast && p.z < o.deep + AbutPast) return true;
+            }
+        }
+        return false;
+    }
 
     static void Lined(KitRecipe r, float wide, float deep, float t, float eaves, List<(int side, KitOpening o)> openings)
     {
@@ -281,7 +334,7 @@ public static class QuarterPieces
     static void Boarded(KitRecipe r, VillageHouse h, List<(int side, KitOpening o)> openings, float plinth)
     {
         int seed = h.seed;
-        string look = h.walling == VillageWalling.Log ? CityLooks.WornPlank : U(seed, 1, 801) < 0.45f ? CityLooks.Tarred : CityLooks.WornPlank;
+        string look = h.walling == VillageWalling.Log ? CityLooks.WornPlank : CottageDress.PlankLook(seed);
         float wide = h.wide, deep = h.deep, eaves = h.eaves, t = CottageDress.Thick(h.walling);
         r.Begin(KitPart.Plank, look);
         for (int side = 0; side < 4 && h.walling == VillageWalling.Plank; side++)
