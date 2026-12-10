@@ -123,13 +123,20 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   and `node tools/measure/play/rest.mjs [--pictures <folder>]` (in play: the raft's roll and middle of weight kneeling,
   sitting and lying; its edge at sea; the tiller sitting; the ground; the water; the dock's end; one's own view
   looking down in each); `make/net.mjs <folder> 90 local rest` with two players.
-- **Knocked down** (B296, D24; `KnockedDown`, pure C# in the core, nothing in play calls it yet): a blow that
+- **Knocked down** (B296, D24; `KnockedDown` and `HelpUp`, pure C# in the core, nothing in play calls them yet): a blow that
   changes a sailor's speed by `KnocksAt` (4 m/s) or more puts them down (`Blow`, true when the hands must let go):
   lying (`Pose`, Rest's lying pose), the hands holding and taking nothing, no walking and no jump, the eyes still
   free (`Gate` on the frame's `SailorIntent`). A crewmate's hand held on them `HelpTakes` (2 s) helps them up, the
   help starting again if the hand lets go; alone they come to after `ComesToAfter` (30 s); down in the water they
-  wash up (`KnockEnd.WashedUp`, for the washed-up start). No number on the screen: the fall is the sign.
-  `KnockedDownTests`.
+  wash up (`KnockEnd.WashedUp`, for the washed-up start) when alone; with a boat near (`Step`'s `boatNear`, `WashUp`'s
+  `BoatWithin`) they float limp, a hand in the water pulling aboard (`PullAboard`) rather than helping up, and come to
+  swimming. `Knock(seconds)` is a longer knock (the lightning's `Shocked.DownFor`, the iceberg's throw); a knock while
+  down lengthens it (`ComesTo`). `GateWith` gates the intent with the lightning's `Shocked` too. **The helping hand**
+  (`HelpUp`, plain): the helper's free, empty hand closed (`HandFree`) while the reach along the look meets the lying
+  body (`Body`: `BodyLong` 1.6 m from the head along the body's way; `Reaches`, `Grasp` 0.35 m of slack) is a hand on
+  them, the nearest along the look of several (`Pick`); the helper's machine sends it while held and the downed one's
+  counts it on while it keeps arriving (`HelpHeard`, `HeardFor` 0.3 s). No number on the screen: the fall is the sign.
+  `KnockedDownTests`, `HelpUpTests`. **Not in play yet:** the Unity side (Sailor holding one, the network's message).
 - **Passing time while resting** (L16, `PassingTime`, pure C# built in the core, `PassingTimeTests`; in play by
   `Hurrying` on the host, when no passage is hurried: it counts the players resting, those lying on a bed
   (`Sailor.InBed`, by where each lies against the village's beds, so nothing new is sent) and those aboard a boat not
