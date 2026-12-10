@@ -1,4 +1,4 @@
-// The grown home island's pictures (C151): home-island <folder> [seed] draws hillshade.png (from above, the flora's zones tinted, the kept circle outlined), section.png (a side cut from the reef over the village to the summit, today's ground and the grown) and before-after.png (today's island and the grown at one scale), and prints the island's size, peak, zones, grid, memory and making time.
+// The grown home island's pictures (C151): home-island <folder> [seed] draws hillshade.png (from above, the flora's zones tinted, the kept circle outlined), section.png (a side cut from the reef over the village to the summit, today's ground and the grown, the zones along its top), before-after.png (today's island and the grown at one scale) and panorama.png (the ridge from the village's dock head at eye height, the zones tinted, hazed, the cloud cap on the top), and prints the island's size, peak, zones, grid, memory and making time.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -80,7 +80,8 @@ public static class HomeIslandTool
         Contours(picture, heights, size, 50f, 0);
         Outline(picture, plan, grown, size, 0);
         foreach (var stream in grown.streams)
-            foreach (var p in stream.at) Mark(picture, plan, p, 1, 0.1f, 0.3f, 0.9f, 0);
+            foreach (var p in stream.at)
+                if (plan.Height(p) > -0.3f) Mark(picture, plan, p, 1, 0.1f, 0.3f, 0.9f, 0);
         Mark(picture, plan, summit, 5, 1f, 0.1f, 0.1f, 0);
         Mark(picture, plan, today.village, 4, 1f, 1f, 1f, 0);
         Mark(picture, plan, today.DockHead, 3, 0.2f, 0.2f, 0.2f, 0);
@@ -109,6 +110,7 @@ public static class HomeIslandTool
         var from = today.village + today.villageWay * 260f;
         var to = summit + (summit - today.village).normalized * 500f;
         Section(Path.Combine(folder, "section.png"), today, plan, grown, from, to, today.village, summit);
+        Panorama.Draw(Path.Combine(folder, "panorama.png"), plan, heights, zones, size, Pixel, today.DockHead, summit, k => Tints[k]);
 
         var counts = new Dictionary<GrownZone, int>();
         foreach (var z in zones) counts[z] = counts.TryGetValue(z, out int c) ? c + 1 : 1;
@@ -227,6 +229,7 @@ public static class HomeIslandTool
             var at = Vector2.Lerp(from, to, x * metre / span);
             float now = today.Height(at), then = plan.Height(at);
             bool kept = grown.KeptWeight(at) <= 0f;
+            var zone = then > -0.2f ? Tints[grown.Zone(at)] : (0f, 0f, 0f);
             for (int y = 0; y < height; y++)
             {
                 float level = low + (height - 1 - y) / upright;
@@ -234,6 +237,7 @@ public static class HomeIslandTool
                 if (kept) c = (c.r * 0.9f, c.g * 0.92f, c.b * 0.85f);
                 if (level <= then) c = level >= GrownHome.CapBase ? (0.45f, 0.5f, 0.3f) : level >= GrownHome.MontaneFrom ? (0.25f, 0.42f, 0.25f) : (0.35f, 0.58f, 0.28f);
                 if (level <= then && then < 0f) c = (0.85f, 0.78f, 0.6f);
+                if (level <= then && then >= -0.2f && then - level < 6f) c = zone;
                 picture.Set(x, y, c.r, c.g, c.b);
             }
             picture.Set(x, Row(now), 0.85f, 0.1f, 0.1f);

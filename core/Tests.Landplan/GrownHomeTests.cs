@@ -1,4 +1,4 @@
-// The grown home island (C151): today's home kept to the centimetre round the village and on its sea side, the lanes of the first crossing and the sail out untouched, the grid drawn on today's points, the ridge, valleys, reef, lagoon and beaches at the study's sizes, and the flora's zones in their bands, the weather side the wet side; today's home is still what the islands' world makes by default.
+// The grown home island (C151): today's home kept to the centimetre round the village and on its sea side, the lanes of the first crossing and the sail out untouched, the grid drawn on today's points, today's hills the low east foot of the ridge, the ridge with peaks and saddles, winding valleys with deltas, reef, lagoon and beaches at the study's sizes, and the flora's zones by height, wetness and slope, the weather side the wet side; today's home is still what the islands' world makes by default.
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
@@ -391,5 +391,138 @@ public class GrownHomeTests
                 Assert.AreEqual(a.Height(at), b.Height(at), 0f);
             }
         Assert.AreNotEqual(Pair(2).grown.Height(Pair(2).grown.centre), b.Height(b.centre), "another seed, another island");
+    }
+
+    [Test]
+    public void TodaysHillsAreTheRidgesLowEastFoot()
+    {
+        foreach (int seed in Seeds)
+        {
+            var (today, grown) = Pair(seed);
+            var g = grown.Grown;
+            var summit = g.World(g.peakAt, g.Spine(g.peakAt));
+            var way = (summit - today.village).normalized;
+            float lowest = float.MaxValue;
+            for (float d = 0f; d <= (summit - today.village).magnitude; d += 5f) lowest = Mathf.Min(lowest, grown.Height(today.village + way * d));
+            Assert.Greater(lowest, 0.5f, $"seed {seed}: dry land all the way from the village to the summit ({lowest:0.0} m at the lowest)");
+            var side = new Vector2(-way.y, way.x);
+            foreach (float back in new[] { 230f, 300f })
+            {
+                var at = today.village + way * back;
+                float left = 0f, right = 0f;
+                while (left < 900f && grown.Height(at + side * left) > 0f) left += 4f;
+                while (right < 900f && grown.Height(at - side * right) > 0f) right += 4f;
+                TestContext.Out?.WriteLine($"FOOT seed {seed}: {back} m behind the village the land is {left + right:0} m across");
+                Assert.Greater(left + right, back < 250f ? 260f : 360f, $"seed {seed}: a broad shoulder {back} m behind the village, no neck");
+            }
+        }
+    }
+
+    [Test]
+    public void TheRidgeHasPeaksAndSaddlesNotAPlateau()
+    {
+        foreach (int seed in Seeds)
+        {
+            var g = Pair(seed).grown.Grown;
+            float peak = g.CrestHeight(g.peakAt), knob = g.CrestHeight(g.knobAt), saddle = float.MaxValue;
+            for (float s = g.peakAt; s <= g.knobAt; s += 5f) saddle = Mathf.Min(saddle, g.CrestHeight(s));
+            TestContext.Out?.WriteLine($"CREST seed {seed}: summit {peak:0} m, saddle {saddle:0} m, west peak {knob:0} m");
+            Assert.Less(saddle, Mathf.Min(peak, knob) - 30f, $"seed {seed}: a saddle between the summit and the west peak");
+            int high = 0, flat = 0;
+            const float e = 3f;
+            for (float x = -90f; x <= 90f; x += 3f)
+                for (float z = -90f; z <= 90f; z += 3f)
+                {
+                    var at = g.World(g.peakAt, g.Spine(g.peakAt)) + new Vector2(x, z);
+                    float h = g.Height(at);
+                    if (h < g.TopFrom) continue;
+                    high++;
+                    float gx = (g.Height(at + new Vector2(e, 0f)) - g.Height(at - new Vector2(e, 0f))) / (2f * e);
+                    float gz = (g.Height(at + new Vector2(0f, e)) - g.Height(at - new Vector2(0f, e))) / (2f * e);
+                    if (new Vector2(gx, gz).magnitude < 0.04f) flat++;
+                }
+            Assert.Greater(high, 30, $"seed {seed}");
+            Assert.Less(flat, high * 0.15f, $"seed {seed}: the top is a crest, not a flat ({flat} of {high} points nearly level)");
+        }
+    }
+
+    [Test]
+    public void TheStreamsWindAndEndInADelta()
+    {
+        foreach (int seed in Seeds)
+        {
+            var (today, grown) = Pair(seed);
+            var g = grown.Grown;
+            Assert.AreEqual(3, g.streams.Count, $"seed {seed}: three valleys");
+            foreach (var s in g.streams)
+            {
+                float walked = 0f;
+                int coast = 0;
+                for (int i = 1; i < s.at.Count; i++)
+                {
+                    walked += (s.at[i] - s.at[i - 1]).magnitude;
+                    if (coast == 0 && (s.axis[i] - s.mouth).sqrMagnitude < 1f) coast = i;
+                }
+                float onLand = 0f;
+                for (int i = 1; i <= coast; i++) onLand += (s.at[i] - s.at[i - 1]).magnitude;
+                float straight = (s.mouth - s.at[0]).magnitude;
+                float turned = 0f;
+                for (int i = 2; i <= coast; i++)
+                    turned += Mathf.Abs(Vector2.SignedAngle(s.axis[i - 1] - s.axis[i - 2], s.axis[i] - s.axis[i - 1]));
+                TestContext.Out?.WriteLine($"WIND seed {seed}: {onLand:0} m of stream over {straight:0} m, {onLand / straight:0.00}, its valley turning {turned:0} degrees");
+                Assert.Greater(onLand / straight, 1.04f, $"seed {seed}: the stream winds");
+                Assert.Greater(turned, 90f, $"seed {seed}: the valley bends");
+                int sand = 0;
+                for (float ahead = 8f; ahead <= GrownHome.DeltaReach * 0.6f; ahead += 4f)
+                    for (float aside = -20f; aside <= 20f; aside += 4f)
+                    {
+                        var at = s.mouth + s.outward * ahead + new Vector2(-s.outward.y, s.outward.x) * aside;
+                        if (grown.Height(at) > -0.2f) sand++;
+                    }
+                Assert.Greater(sand, 8, $"seed {seed}: a delta of sand off the stream's mouth");
+            }
+        }
+    }
+
+    [Test]
+    public void TheZonesFollowWetnessAndSlopeNotHeightAlone()
+    {
+        var (today, grown) = Pair(Seed);
+        var g = grown.Grown;
+        var inBand = new Dictionary<GrownZone, int>();
+        float gardenSlope = 0f, otherSlope = 0f;
+        int gardens = 0, others = 0;
+        for (float x = -g.half; x <= g.half; x += 12f)
+            for (float z = -g.half; z <= g.half; z += 12f)
+            {
+                var at = grown.centre + new Vector2(x, z);
+                float h = grown.Height(at);
+                if (h <= 0f) continue;
+                var zone = g.Zone(at);
+                g.Wetness(at, out float slope);
+                if (h > 60f && h < 140f) inBand[zone] = inBand.TryGetValue(zone, out int c) ? c + 1 : 1;
+                if (h < GrownHome.GardensTo && (at - today.village).magnitude < GrownHome.GardensReach && g.KeptWeight(at) >= 1f)
+                {
+                    if (zone == GrownZone.Gardens)
+                    {
+                        gardenSlope += slope;
+                        gardens++;
+                    }
+                    else if (zone == GrownZone.Lowland || zone == GrownZone.DryLee)
+                    {
+                        otherSlope += slope;
+                        others++;
+                    }
+                }
+            }
+        int Of(GrownZone z) => inBand.TryGetValue(z, out int c) ? c : 0;
+        int all = 0;
+        foreach (var c in inBand.Values) all += c;
+        TestContext.Out?.WriteLine($"BAND 60-140 m: dry lee {Of(GrownZone.DryLee)}, lowland {Of(GrownZone.Lowland)}, montane {Of(GrownZone.Montane)}, banks {Of(GrownZone.StreamBank)} of {all}; gardens' slope {gardenSlope / gardens:0.00} against {otherSlope / others:0.00}");
+        foreach (var z in new[] { GrownZone.DryLee, GrownZone.Lowland, GrownZone.StreamBank })
+            Assert.Greater(Of(z), all * 0.05f, $"{z} in the 60 to 140 m band: one height, several zones");
+        Assert.Less(Of(GrownZone.DryLee), all * 0.8f);
+        Assert.Greater(gardens, 10);
+        Assert.Less(gardenSlope / gardens, otherSlope / others, "the gardens on the gentler ground");
     }
 }

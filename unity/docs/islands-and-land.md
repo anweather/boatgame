@@ -671,11 +671,16 @@ The starting island grown west into a ridge of about 300 m, 1.67 by 1.11 km on s
 3; the 2026-12-10 ruling), as plain sums in `LandPlan/GrownHome.cs`; the game still makes today's island. With
 `IslandOptions.homeGrown` on, `IslandWorld.Home` hands `IslandPlan.MakeGrownHome(seed)`: today's plan (its village, dock,
 hill path, radius and reef numbers unchanged) whose `Shape` is the grown island's, whose `centre` and `half` cover it and
-whose grid stays at 3 m on today's points (825² on seed 1, about 47 MB of mesh, four collider tiles). Within 150 m of the
+whose grid stays at 3 m on today's points (817² on seed 1, about 46 MB of mesh, four collider tiles). Within 150 m of the
 village's middle, on the village's sea side, and within 80 m of the first crossing and of the first 1.5 km of the sail out
-to the forest island, the ground is today's, bit for bit; the new ground eases in over the next 60 m. Two or three
-streams run down the fall line to bays; a new reef ring 150 to 250 m off the new shore joins today's; `Zone` and
-`Wetness` give the island flora study's zones, the weather side the wet one. Pictures and what the swap needs:
+to the forest island, the ground is today's, bit for bit; the new ground eases in over the next 60 m. Past the kept
+circle today's shore and hills carry on and widen over 70 m into the ridge's low east foot (`Flare`); the crest rises
+over a spur and the summit, a saddle, and a west peak (`CrestHeight`), its flanks cut by spurs and gullies (`Relief`).
+Three streams walk the fall line from the crest with a sway, each in a valley whose walls follow a smooth axis and whose
+floor widens into a floodplain near the sea, where the stream meanders and leaves a small delta of sand (`Deltas`); a new
+reef ring 150 to 250 m off the new shore joins today's; `Zone` and `Wetness` give the island flora study's zones by
+height, wetness (the weather side, the rain shadow, the streams and hollows) and slope, their edges broken by noise, the
+gardens on the gentle ground near the village. Pictures and what the swap needs:
 `docs/design/studies/island-sizes/home/README.md`; tests `core/Tests.Landplan/GrownHomeTests.cs`.
 
 ## The forest island's waterfall and stream (B151)

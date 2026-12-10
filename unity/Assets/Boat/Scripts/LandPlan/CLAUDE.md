@@ -40,13 +40,14 @@ the land. It references only `Boat.World` (and `Boat.Analyzers`); the core compi
   a call and 1.34.
 - **Still static:** `HomeLane`'s found lanes and finder (registered as the game loads), and the read-only tables
   (`HillPath.Grades` and the like, `IslandPlan.LogAngles`).
-- `GrownHome` (C151): the home island grown, a ridge of about 300 m west of the village with its valleys, streams, reef,
-  lagoon and the island flora study's zones (`GrownZone`, `Zone`, `Wetness`), today's ground kept bit for bit within 150 m
+- `GrownHome` (C151): the home island grown, today's hills the low east foot of a ridge of about 300 m (peaks, a saddle,
+  spurs and gullies) with three winding valleys, their streams and deltas, the reef, the lagoon and the island flora
+  study's zones by height, wetness and slope (`GrownZone`, `Zone`, `Wetness`), today's ground kept bit for bit within 150 m
   of the village, on its sea side and along the first crossing and the sail out (`KeptWeight`). Behind a switch:
   `IslandOptions.homeGrown` (`WithHomeGrown`) makes `IslandWorld.Home` hand `IslandPlan.MakeGrownHome`, whose `Grown`
   answers `Shape`, whose `centre` and `half` are the grown island's and whose `GridStep` (3 m) keeps the drawn grid on
   today's points; off by default. Tests `core/Tests.Landplan/GrownHomeTests.cs`; pictures `home-island <folder> [seed]`
-  (`core/Islands/HomeIslandTool.cs`), `docs/design/studies/island-sizes/home/`, with what the PC must do to swap it in.
+  (`core/Islands/HomeIslandTool.cs`, the panorama `HomePanorama.cs`), `docs/design/studies/island-sizes/home/`, with what the PC must do to swap it in.
 - `GroundLayers`, `PalmPlan`, `LandLook`: the ground's layers, a palm, and where the ground is sand, grass or bare, as
   numbers the land's and the plants' drawing read.
 - `WeatherSteering`: the way the world's weather drifts (`WeatherCells.Steering` calls it), so an island's weather side
