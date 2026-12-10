@@ -1,7 +1,7 @@
 using NUnit.Framework;
 using UnityEngine;
 
-// Ramming (D24, B295): the ship's bow into a canoe's side holes the canoe at 3 m/s and not at 0.5, her own stem holed less; the strike pushes the two apart through their bodies, the push the same both ways; and no fight's holes sink a boat her full crew is bailing, in still water and in a fresh sea.
+// Ramming (D24, B295): the ship's bow into a canoe's side holes the canoe at 3 m/s and not at 0.5, her own stem holed less; the strike pushes the two apart through their bodies, the push the same both ways; and no fight's holes sink a boat her full crew is bailing, in still water and in a fresh sea; each side hearing the blow alone (Ramming.HoledOn) is holed as the pair's sum holes it.
 public class RamTests
 {
     static readonly OpenSea Still = new OpenSea(new SeaWaves());
@@ -34,6 +34,23 @@ public class RamTests
         var even = Ramming.Of(260f, Vector3.forward * 5f, true, 260f, Vector3.zero, false, Vector3.forward);
         Assert.AreEqual(even.bHoled * Ramming.StemHoled, even.aHoled, 1e-5f, "two canoes alike: the stem takes half the hole the side does");
         Assert.IsFalse(Ramming.Of(260f, Vector3.zero, true, 260f, Vector3.forward, false, Vector3.forward).Struck, "drawing apart, no blow");
+    }
+
+    [Test]
+    public void EachSideHearingTheBlowAloneIsHoledAsThePairIs()
+    {
+        float ship = new CoreBoat(BoatDesign.Ship, Still, Vector3.zero).body.mass, canoe = new CoreBoat(BoatDesign.Canoe, Still, Vector3.zero).body.mass;
+        foreach (float speed in new[] { 0.5f, 1f, 2f, 3f, 4f, 6f })
+        {
+            var blow = Ramming.Of(ship, Vector3.forward * speed, true, canoe, Vector3.zero, false, Vector3.forward);
+            Assert.AreEqual(blow.aHoled, Ramming.HoledOn(ship, canoe, speed, true), 1e-5f, $"the ship at {speed} m/s");
+            Assert.AreEqual(blow.bHoled, Ramming.HoledOn(canoe, ship, speed, false), 1e-5f, $"the canoe at {speed} m/s");
+            Assert.AreEqual(blow.bLoses, Ramming.Loses(canoe, ship, speed), 1e-5f);
+        }
+        Assert.AreEqual(0f, Ramming.HoledOn(canoe, ship, 0.5f, false), "at 0.5 m/s the canoe isn't holed");
+        Assert.Greater(Ramming.HoledOn(canoe, ship, 3f, false), 1f, "at 3 m/s it is");
+        Assert.AreEqual(0f, Ramming.HoledOn(canoe, ship, -3f, false), "drawing apart, no blow");
+        Assert.AreEqual(0f, Ramming.HoledOn(canoe, 0f, 3f, false), "nothing with no mass");
     }
 
     [Test]
