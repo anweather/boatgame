@@ -352,13 +352,15 @@ public static class ZoneShapes
             tips.Add(to);
         }
         int leaves = s.verts.Count;
-        const int Clusters = 52, OnACluster = 7;
+        const int Clusters = 64, OnACluster = 6;
+        var hub = new Vector3(0.3f, 1.2f, 0.1f);
         for (int c = 0; c < Clusters; c++)
         {
-            var root = tips[c % tips.Count];
+            var tip = tips[c % tips.Count];
+            var root = Vector3.Lerp(c % 2 == 0 ? hub : tips[(c % tips.Count) & ~1], tip, Mathf.Lerp(0.35f, 1f, S(5413, c)));
             float a = c * 2.39996f, up = Mathf.Lerp(-0.2f, 1f, S(5405, c));
             var outward = new Vector3(Mathf.Cos(a), up * 0.6f, Mathf.Sin(a)).normalized;
-            var at = root + outward * Mathf.Lerp(0.4f, 1.3f, S(5406, c)) + Vector3.up * 0.3f;
+            var at = root + outward * Mathf.Lerp(0.15f, 0.6f, S(5406, c)) + Vector3.up * 0.25f;
             for (int l = 0; l < OnACluster; l++)
             {
                 int q = c * OnACluster + l;
@@ -368,7 +370,7 @@ public static class ZoneShapes
                 float light = 0.3f + 0.6f * Mathf.Clamp01(at.y / 5f) + 0.2f * (S(5408, q) - 0.5f);
                 float pick = S(5409, q);
                 var col = pick < PlantKit.Of(k).newShare * 0.6f ? C(p.newLeaf) : pick > 1f - PlantKit.Of(k).deadShare * 0.6f ? C(p.deadLeaf) : C(p.Leaf(light));
-                Heart(s, at, way, n, Mathf.Lerp(0.32f, 0.42f, S(5410, q)), col);
+                Heart(s, at, way, n, Mathf.Lerp(0.6f, 0.85f, S(5410, q)), col);
             }
         }
         int flowersFrom = s.verts.Count;
@@ -439,13 +441,14 @@ public static class ZoneShapes
             tips.Add(top);
         }
         int leaves = s.verts.Count;
-        const int Clusters = 14, OnACluster = 6;
+        const int Clusters = 30, OnACluster = 6;
         for (int c = 0; c < Clusters; c++)
         {
-            var root = tips[c % tips.Count];
+            var tip = tips[c % tips.Count];
+            var root = Vector3.Lerp(tip * 0.5f, tip, Mathf.Lerp(0.2f, 1f, S(5507, c)));
             float a = c * 2.39996f;
             var outward = new Vector3(Mathf.Cos(a), 0.5f, Mathf.Sin(a)).normalized;
-            var at = root + outward * 0.12f;
+            var at = root + outward * Mathf.Lerp(0.08f, 0.2f, S(5508, c));
             for (int l = 0; l < OnACluster; l++)
             {
                 int q = c * OnACluster + l;
@@ -454,14 +457,14 @@ public static class ZoneShapes
                 var n = (Vector3.up + outward * 0.5f).normalized;
                 float pick = S(5506, q);
                 var col = pick < 0.15f ? C(p.newLeaf) : C(p.Leaf(0.3f + 0.6f * Mathf.Clamp01(at.y)));
-                Diamond(s, at, way, n, 0.11f, 0.045f, col);
+                Diamond(s, at, way, n, 0.17f, 0.075f, col);
             }
         }
         int flowersFrom = s.verts.Count;
-        for (int f = 0; f < 8; f++)
+        for (int f = 0; f < 10; f++)
         {
-            var at = tips[(f * 3 + 1) % tips.Count] + new Vector3(Mathf.Cos(f * 2.1f), 0.6f, Mathf.Sin(f * 2.1f)) * 0.1f;
-            Puff(s, at, 0.05f, C(p.Flower(f % 4 == 3 ? 1f : 0f)));
+            var at = tips[(f * 3 + 1) % tips.Count] + new Vector3(Mathf.Cos(f * 2.1f), 0.9f, Mathf.Sin(f * 2.1f)) * 0.12f;
+            Puff(s, at, 0.08f, C(p.Flower(f % 4 == 3 ? 1f : 0f)));
         }
         s.UnderFrom(leaves, C(p.underside));
         for (int i = flowersFrom; i < s.verts.Count; i++) s.unders[i] = s.colors[i];

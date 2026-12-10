@@ -49,7 +49,7 @@ public class ZoneFloraTests
             Assert.That(ZoneFlora.Count(p, FloraKind.Heliconia), Is.InRange(10, 30), $"seed {seed} heliconia");
             Assert.That(ZoneFlora.Count(p, FloraKind.BeachHibiscus), Is.InRange(2, 6), $"seed {seed} hau");
             Assert.That(ZoneFlora.Count(p, FloraKind.DwarfOhia) + ZoneFlora.Count(p, FloraKind.Amau), Is.InRange(10, 40), $"seed {seed} hilltop shrubs and ferns");
-            Assert.That(ZoneFlora.Count(p, FloraKind.Lichen), Is.InRange(20, 60), $"seed {seed} lichen");
+            Assert.That(ZoneFlora.Count(p, FloraKind.Lichen), Is.EqualTo(0), $"seed {seed}: no lichen on the ground, where the grass hides it");
         }
     }
 
@@ -61,7 +61,7 @@ public class ZoneFloraTests
             var p = Of(true, seed).pieces;
             TestContext.Out?.WriteLine($"forest {seed}: {Counts(p)}");
             foreach (var k in ZoneShapes.Kinds)
-                Assert.That(ZoneFlora.Count(p, k), Is.GreaterThan(0), $"seed {seed} {k}");
+                Assert.That(ZoneFlora.Count(p, k), k == FloraKind.Lichen ? Is.EqualTo(0) : Is.GreaterThan(0), $"seed {seed} {k}");
         }
     }
 
@@ -159,5 +159,16 @@ public class ZoneFloraTests
                 int budget = k == FloraKind.BeachHibiscus ? 2600 : k == FloraKind.Lichen ? 100 : 700;
                 Assert.That(whole.Tris, Is.LessThanOrEqualTo(budget), $"{k} budget");
             }
+    }
+
+    [Test]
+    public void AZonePlantStandsClearOfTheShoreAndGardenPlants()
+    {
+        var other = new FloraPiece { kind = FloraKind.Naupaka, at = Vector3.zero, size = new Vector3(3f, 2f, 3f) };
+        var onIt = new FloraPiece { kind = FloraKind.BirdsNestFern, at = new Vector3(0.5f, 0f, 0f), size = new Vector3(1f, 0.6f, 1f) };
+        var away = new FloraPiece { kind = FloraKind.BirdsNestFern, at = new Vector3(8f, 0f, 0f), size = new Vector3(1f, 0.6f, 1f) };
+        var kept = ZoneFlora.ClearOf(new List<FloraPiece> { onIt, away }, new List<FloraPiece> { other });
+        Assert.That(kept.Count, Is.EqualTo(1));
+        Assert.That(kept[0].at.x, Is.EqualTo(8f));
     }
 }

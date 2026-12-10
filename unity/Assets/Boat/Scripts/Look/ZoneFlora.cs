@@ -22,6 +22,25 @@ public static class ZoneFlora
 
     static float Scale(IslandPlan plan) => plan.tall != null ? 3f : 1f;
 
+    public const float ClearOfOthers = 0.5f;
+
+    public static List<FloraPiece> ClearOf(List<FloraPiece> zone, List<FloraPiece> others)
+    {
+        var kept = new List<FloraPiece>();
+        foreach (var z in zone)
+        {
+            bool clear = true;
+            foreach (var o in others)
+                if ((o.Local - z.Local).magnitude < ClearOfOthers * (o.Reach + z.Reach))
+                {
+                    clear = false;
+                    break;
+                }
+            if (clear) kept.Add(z);
+        }
+        return kept;
+    }
+
     public static float HilltopLine(float peak) => InlandPlants.TopOpen * peak;
 
     public static bool Hilltop(FloraKind k) => k == FloraKind.DwarfOhia || k == FloraKind.Amau || k == FloraKind.Lichen;
@@ -130,12 +149,7 @@ public static class ZoneFlora
         if (h > HilltopLine(g.peak))
         {
             if (up < LichenUprightFrom) return false;
-            bool bare = l.dry > BareDry || l.worn > BareWorn || up < BareSlope;
-            if (bare && roll < 0.5f || roll > 0.85f)
-            {
-                kind = FloraKind.Lichen;
-                return bare ? roll < 0.3f : roll < 0.92f;
-            }
+            if (l.dry > BareDry || l.worn > BareWorn || up < BareSlope) return false;
             kind = IslandPlan.Noise(world * 0.11f + new Vector2(57f, 409f)) + 0.5f > 0.55f ? FloraKind.Amau : FloraKind.DwarfOhia;
             return roll < 0.8f * (0.5f + 0.5f * clump);
         }
