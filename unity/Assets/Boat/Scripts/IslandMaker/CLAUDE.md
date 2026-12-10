@@ -23,8 +23,10 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   ground handed in by the caller (this module names nothing of the islands' plan): the game's pieces where play lays
   them, nine homes with households and trades on footings, a cut and filled stone platform or stilts, worn ways, the
   shore's canoes and racks, the bare ground, and every household's things (the kit's island kinds, `HomeThingKit`);
-  `HomeVillageTests`, drawn by `home-village <folder> [seed]`. Its ground (`HomeVillageGround`, `HomeVillageGroundTests`): a half-metre map of trodden, worn, damp and drip, the kit stain's heights (none inside a walled hut or over the sea) and the plants tucked at the huts; the game draws it into the island's ground through `IslandPlan.VillageGround` (`LandPlan/VillageGroundMap`), which takes the village's clearing disc and blanket grass clear away; `home-village` also writes `ground.png`. Not drawn in play yet: what the PC must do is in
-  `docs/design/studies/home-village-new/README.md`.
+  `HomeVillageTests`, drawn by `home-village <folder> [seed]`. Its ground (`HomeVillageGround`, `HomeVillageGroundTests`): a half-metre map of trodden, worn, damp and drip, the kit stain's heights (none inside a walled hut or over the sea) and the plants tucked at the huts; the game draws it into the island's ground through `IslandPlan.VillageGround` (`LandPlan/VillageGroundMap`), which takes the village's clearing disc and blanket grass clear away; `home-village` also writes `ground.png`. Drawn in play by the city's `HomeVillageDrawn` (the long houses on posts with
+  woven walls, rafters, a ridge bundle and horns, a plank floor and mat, a hearth or a lamp; their rooms and beds handed
+  to the land through `VillageHomes`); its ways drawn ragged by the land's shader (`_VillageWays`); the study's rounds in
+  `docs/design/studies/home-village-new/README.md` and `unity/Builds/pictures/home-village/`.
 
 - **`Biome`** and **`Biomes.All`**: 22 biomes. A new biome is a new entry: warmth, wetness, strangeness (0 to 1),
   the reef's and cliffs' shares, peak and radius ranges, the landforms it takes, a `GroundLook` (name and colour)

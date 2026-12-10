@@ -26,9 +26,9 @@ public static class HomeVillageDrawn
         if (island.path == null) return null;
         var plan = PlanOf(island);
         var map = HomeVillageGround.Of(plan);
-        var g = new VillageGroundMap { corner = map.corner - island.centre, texel = map.texel, width = map.width, height = map.height, rgba = map.rgba };
+        var g = new VillageGroundMap { corner = map.corner - island.centre, texel = map.texel, width = map.width, height = map.height, rgba = map.rgba, ways = map.ways };
         g.bare = VillageGroundMap.Trodden(g.corner, g.texel, g.width, g.height, g.rgba);
-        foreach (var t in HomeVillageGround.Tucked(plan)) g.plants.Add((t.at - island.centre, t.size, t.turn, t.fern));
+        foreach (var t in HomeVillageGround.Tucked(plan)) g.plants.Add((t.at - island.centre, t.size, t.turn, (int)t.kind));
         return g;
     }
 
@@ -107,7 +107,27 @@ public static class HomeVillageDrawn
             foreach (int i in RoundOrder) huts.Add(Round(plan.huts[i]));
             return huts;
         }
+
+        public IReadOnlyList<VillageRoom> Rooms(int seed)
+        {
+            var island = IslandPlan.Home(seed);
+            if (island.villageRound <= 0f) return null;
+            var plan = PlanOf(island);
+            var rooms = new List<VillageRoom>();
+            foreach (var h in plan.huts)
+            {
+                if (h.form != HomeForm.Long) continue;
+                var room = new VillageRoom { floor = new Vector3(h.at.x, h.floor, h.at.y), turn = h.doorTo, halfWide = h.wide * 0.5f - WallThick, halfDeep = h.deep * 0.5f - WallThick, high = h.peak, hearth = h.HasHearth, lamp = !h.HasHearth };
+                var fire = h.HasHearth ? h.at : h.World(new Vector2(h.wide * 0.5f - LampIn, -h.deep * 0.5f + LampIn));
+                room.fire = new Vector3(fire.x, h.floor, fire.y);
+                foreach (var (at, y, facing) in plan.Beds(h.index)) room.beds.Add((new Vector3(at.x, y, at.y), facing));
+                rooms.Add(room);
+            }
+            return rooms;
+        }
     }
+
+    public const float LampIn = 0.45f;
 
     static void Draw(Transform village, int seed)
     {
@@ -116,6 +136,7 @@ public static class HomeVillageDrawn
         var plan = PlanOf(island);
         Stain(plan);
         var built = new KitMesh();
+        var woven = new KitMesh();
         var things = new KitMesh();
         var homes = new GameObject("Home village's long houses").transform;
         homes.SetParent(village, false);
@@ -123,7 +144,7 @@ public static class HomeVillageDrawn
         {
             if (h.Round) Footing(built, plan, h);
             else if (h.form == HomeForm.Shed) Shed(built, homes, plan, h);
-            else LongHouse(built, homes, plan, h);
+            else LongHouse(built, woven, homes, plan, h);
         }
         Pads(built, plan);
         foreach (var s in plan.shore) Shore(things, plan, s);
@@ -131,6 +152,7 @@ public static class HomeVillageDrawn
         ThingPieces.Yard(things, plan.Yard(), plan.Ground, seed * 7919 + 149);
         var root = KitDrawn.Root(village, "Home village");
         KitDrawn.Draw(root, "Homes", built, true);
+        KitDrawn.Draw(root, "Woven walls", woven, false);
         KitDrawn.Draw(root, "Things", things, false);
     }
 
@@ -154,20 +176,24 @@ public static class HomeVillageDrawn
         mesh.Add(r, new Vector3(h.at.x, 0f, h.at.y), Quaternion.identity);
     }
 
-    static void LongHouse(KitMesh mesh, Transform homes, HomeVillagePlan plan, HomeHut h)
+    public const float Weave = 0.22f, WeaveCourse = 0.1f, WeaveThick = 0.04f, WeaveProud = 0.014f, BindingThick = 0.05f, HipDip = 0.55f, FloorMatIn = 0.25f, FloorThick = KitRecipe.Settles + 0.03f, PostsEvery = 1.2f, PostOut = 0.07f, RaftersEvery = 1.1f, RidgeBundle = 0.3f, RidgePast = 0.35f, Horn = 0.7f;
+
+    static void LongHouse(KitMesh mesh, KitMesh woven, Transform homes, HomeVillagePlan plan, HomeHut h)
     {
         var turn = Quaternion.Euler(0f, h.doorTo, 0f);
         var origin = new Vector3(h.at.x, h.floor, h.at.y);
         var r = Recipe("long house", h.index);
         float w = h.wide * 0.5f, d = h.deep * 0.5f;
-        KitParts.Floor(r, CityLooks.WornPlank, new Vector3(-w, -0.1f, -d), new Vector3(w, 0f, d));
+        KitParts.Floor(r, CityLooks.WornPlank, new Vector3(-w, -FloorThick, -d), new Vector3(w, 0f, d));
+        r.Begin(KitPart.Plank, CityLooks.Mat);
+        r.Box(CityLooks.Mat, new Vector3(-w + FloorMatIn, 0f, -d + FloorMatIn), new Vector3(w - FloorMatIn, 0.012f, d - FloorMatIn));
         for (int s = -1; s <= 1; s += 2) KitParts.Beam(r, CityLooks.Log, new Vector3(-w - 0.15f, -0.2f, s * (d - 0.25f)), new Vector3(w + 0.15f, -0.2f, s * (d - 0.25f)), 0.16f);
         if (h.posts.Count > 0)
             for (int i = 0; i < h.posts.Count; i++)
             {
                 var foot = Local(origin, turn, h.posts[i], plan.Ground(h.posts[i]) - 0.2f);
                 KitParts.Post(r, CityLooks.Pole, foot, -foot.y - 0.05f, StiltThick);
-                KitParts.Footing(r, CityLooks.Stone, foot + Vector3.up * 0.15f, 0.12f, 0.22f, h.index * 31 + i, 3);
+                Stone(r, WeatheredStone(h.index * 31 + i, 2), foot + Vector3.up * 0.12f, new Vector3(0.42f, 0.2f, 0.36f), h.index * 37f + i * 53f);
             }
         else
             for (int i = -1; i <= 1; i++)
@@ -179,36 +205,202 @@ public static class HomeVillageDrawn
                     r.Begin(KitPart.Footing, CityLooks.Stone);
                     r.Box(CityLooks.Stone, at + new Vector3(-0.28f, -below, -0.28f), at + new Vector3(0.28f, -0.1f, 0.28f));
                 }
-        float wall = h.wall, door = Mathf.Min(DoorHigh, wall - 0.12f);
-        void Wall(Vector3 lo, Vector3 hi)
+        float wall = h.wall, door = Mathf.Min(DoorHigh, wall - 0.12f), dw = DoorWide * 0.5f;
+        void Solid(Vector3 lo, Vector3 hi)
         {
-            var mid = origin + turn * ((lo + hi) * 0.5f);
-            var panel = BuildingKit.Panel(homes, mid, hi - lo, turn, KitTheme.Home, KitLook.Mat);
-            panel.gameObject.AddComponent<BoxCollider>();
+            var solid = new GameObject("Wall, solid").transform;
+            solid.SetParent(homes, false);
+            solid.SetPositionAndRotation(origin + turn * ((lo + hi) * 0.5f), turn);
+            solid.gameObject.AddComponent<BoxCollider>().size = hi - lo;
         }
-        Wall(new Vector3(-w, 0f, -d), new Vector3(w, wall, -d + WallThick));
-        Wall(new Vector3(-w, 0f, -d), new Vector3(-w + WallThick, wall, d));
-        Wall(new Vector3(w - WallThick, 0f, -d), new Vector3(w, wall, d));
-        Wall(new Vector3(-w, 0f, d - WallThick), new Vector3(-DoorWide * 0.5f, wall, d));
-        Wall(new Vector3(DoorWide * 0.5f, 0f, d - WallThick), new Vector3(w, wall, d));
-        Wall(new Vector3(-DoorWide * 0.5f, door, d - WallThick), new Vector3(DoorWide * 0.5f, wall, d));
-        foreach (var (x, z) in new[] { (-w, -d), (w, -d), (-w, d), (w, d), (-DoorWide * 0.5f - 0.05f, d), (DoorWide * 0.5f + 0.05f, d) })
-            KitParts.Post(r, CityLooks.Pole, new Vector3(x, -0.1f, z), wall + 0.2f, 0.12f);
-        KitParts.Beam(r, CityLooks.Pole, new Vector3(-DoorWide * 0.5f - 0.1f, door, d + 0.02f), new Vector3(DoorWide * 0.5f + 0.1f, door, d + 0.02f), 0.09f);
-        Thatch(homes, origin + Vector3.up * h.eaves, turn, h.wide * 0.5f + Overhang, h.deep * 0.5f + Overhang, h.peak - h.eaves);
+        Solid(new Vector3(-w, 0f, -d), new Vector3(w, wall, -d + WallThick));
+        Solid(new Vector3(-w, 0f, -d), new Vector3(-w + WallThick, wall, d));
+        Solid(new Vector3(w - WallThick, 0f, -d), new Vector3(w, wall, d));
+        Solid(new Vector3(-w, 0f, d - WallThick), new Vector3(-dw, wall, d));
+        Solid(new Vector3(dw, 0f, d - WallThick), new Vector3(w, wall, d));
+        Solid(new Vector3(-dw, door, d - WallThick), new Vector3(dw, wall, d));
+        var wv = Recipe("woven walls", h.index);
+        float inner = WallThick * 0.5f;
+        Woven(wv, new Vector3(-w, 0f, -d + inner), Vector3.right, Vector3.back, 2f * w, wall, h.index * 7 + 0, 0f, 0f, 0f);
+        Woven(wv, new Vector3(w, 0f, d - inner), Vector3.left, Vector3.forward, 2f * w, wall, h.index * 7 + 1, w - dw, w + dw, door);
+        Woven(wv, new Vector3(-w + inner, 0f, d), Vector3.back, Vector3.left, 2f * d, wall, h.index * 7 + 2, 0f, 0f, 0f);
+        Woven(wv, new Vector3(w - inner, 0f, -d), Vector3.forward, Vector3.right, 2f * d, wall, h.index * 7 + 3, 0f, 0f, 0f);
+        woven.Add(wv, origin, turn);
+        var corners = new[] { new Vector3(-w, 0f, -d), new Vector3(w, 0f, -d), new Vector3(w, 0f, d), new Vector3(-w, 0f, d) };
+        for (int side = 0; side < 4; side++)
+        {
+            var a = corners[side];
+            var b = corners[(side + 1) % 4];
+            var along = (b - a).normalized;
+            var outward = Vector3.Cross(along, Vector3.up).normalized * -1f;
+            float length = (b - a).magnitude;
+            int n = Mathf.Max(1, Mathf.RoundToInt(length / PostsEvery));
+            for (int k = 0; k <= n; k++)
+            {
+                var at = a + along * (length * k / n) + outward * PostOut;
+                if (side == 2 && Mathf.Abs(at.x) < dw + 0.1f) continue;
+                KitParts.Post(r, CityLooks.Pole, at + Vector3.down * 0.15f, wall + 0.3f, k == 0 || k == n ? 0.14f : 0.11f);
+                KitParts.Lashing(r, at + Vector3.up * (wall - 0.08f), 0.12f);
+            }
+            KitParts.Beam(r, CityLooks.Pole, a + outward * (PostOut + 0.02f) + Vector3.up * (wall + 0.05f) - along * 0.15f, b + outward * (PostOut + 0.02f) + Vector3.up * (wall + 0.05f) + along * 0.15f, 0.1f);
+            KitParts.Beam(r, CityLooks.Pole, a + outward * (PostOut + 0.02f) + Vector3.up * 0.06f, b + outward * (PostOut + 0.02f) + Vector3.up * 0.06f, 0.08f);
+        }
+        foreach (float x in new[] { -dw - 0.05f, dw + 0.05f })
+            KitParts.Post(r, CityLooks.Pole, new Vector3(x, -0.1f, d + 0.03f), wall + 0.2f, 0.12f);
+        KitParts.Beam(r, CityLooks.Pole, new Vector3(-dw - 0.1f, door, d + 0.04f), new Vector3(dw + 0.1f, door, d + 0.04f), 0.09f);
+        Thatch(homes, r, origin, turn, Vector3.up * h.eaves, h.wide * 0.5f + Overhang, h.deep * 0.5f + Overhang, h.peak - h.eaves);
+        Rafters(r, h, w, d);
         mesh.Add(r, origin, turn);
-        if (h.raise == HomeRaise.Stilts) Step(mesh, h);
+        if (h.raise == HomeRaise.Stilts) Step(mesh, homes, h);
+        else DoorStone(mesh, plan, h);
+        if (h.HasHearth) Hearth(mesh, h);
+        else Lamp(mesh, h);
     }
 
-    static void Thatch(Transform homes, Vector3 foot, Quaternion turn, float along, float across, float rise)
+    static void Woven(KitRecipe r, Vector3 from, Vector3 along, Vector3 outward, float length, float high, int seed, float gapFrom, float gapTo, float gapHigh)
+    {
+        int courses = Mathf.Max(1, Mathf.RoundToInt(high / WeaveCourse));
+        float course = high / courses;
+        int tiles = Mathf.Max(1, Mathf.RoundToInt(length / Weave));
+        float tile = length / tiles;
+        var face = Quaternion.LookRotation(outward, Vector3.up);
+        bool Gap(float x0, float x1, float y0) => gapTo > gapFrom && x1 > gapFrom && x0 < gapTo && y0 < gapHigh;
+        for (int c = 0; c < courses; c++)
+            for (int t = 0; t < tiles; t++)
+            {
+                float x0 = t * tile, x1 = x0 + tile, y0 = c * course;
+                if (Gap(x0, x1, y0)) continue;
+                bool over = (t + c) % 4 < 2;
+                float jitter = TestGround.Hash(seed, c * 997 + t, 211);
+                var look = jitter > 0.82f ? CityLooks.OldThatch : CityLooks.Mat;
+                var at = from + along * ((x0 + x1) * 0.5f) + Vector3.up * (y0 + course * 0.5f) + outward * (over ? WeaveProud : -WeaveProud);
+                r.Begin(KitPart.Panel, look);
+                r.Add(SolidShape.Box, look, at, new Vector3(tile + (over ? 0.02f : -0.02f), course - 0.006f, WeaveThick), face * Quaternion.Euler(over ? 5f : -5f, 0f, 1.2f * jitter));
+            }
+        foreach (float y in new[] { high * 0.34f, high * 0.68f })
+        {
+            float x = 0f;
+            while (x < length)
+            {
+                float next = x;
+                while (next < length && !Gap(next, next + 0.05f, y - 0.01f)) next += 0.05f;
+                if (next - x > 0.2f) KitParts.Beam(r, CityLooks.Pole, from + along * x + Vector3.up * y + outward * (WeaveProud + 0.035f), from + along * next + Vector3.up * y + outward * (WeaveProud + 0.035f), BindingThick);
+                x = next + 0.05f;
+            }
+        }
+    }
+
+    static float RoofAt(HomeHut h, float across)
+    {
+        float reach = (h.deep * 0.5f + Overhang) * SidesOut;
+        float f = Mathf.Clamp01(1f - across / reach);
+        return h.eaves + (h.peak - h.eaves) * (f - ThatchShape.Sag * Mathf.Sin(f * Mathf.PI));
+    }
+
+    static void Rafters(KitRecipe r, HomeHut h, float w, float d)
+    {
+        float halfLong = (w + Overhang) * EndsOut;
+        float ridgeHalf = Mathf.Max(0.3f, ThatchShape.Ridge * halfLong / (1f + ThatchShape.Ridge) - 0.15f);
+        int n = Mathf.Max(1, Mathf.RoundToInt(2f * ridgeHalf / RaftersEvery));
+        float ridge = RoofAt(h, 0f) - 0.22f;
+        float knee = RoofAt(h, d * 0.5f) - 0.16f;
+        for (int k = 0; k <= n; k++)
+        {
+            float x = -ridgeHalf + 2f * ridgeHalf * k / n;
+            for (int s = -1; s <= 1; s += 2)
+            {
+                var foot = new Vector3(x, h.wall + 0.05f, s * (d - 0.02f));
+                var mid = new Vector3(x, knee + 0.02f, s * d * 0.5f);
+                var top = new Vector3(x, ridge, s * 0.1f);
+                KitParts.Beam(r, CityLooks.Pole, foot, mid, 0.07f);
+                KitParts.Beam(r, CityLooks.Pole, mid, top, 0.065f);
+            }
+        }
+        for (int e = -1; e <= 1; e += 2)
+            for (int s = -1; s <= 1; s += 2)
+            {
+                var corner = new Vector3(e * (w - 0.02f), h.wall + 0.05f, s * (d - 0.02f));
+                var end = new Vector3(e * ridgeHalf, ridge, 0f);
+                var mid = (corner + end) * 0.5f + Vector3.down * HipDip;
+                KitParts.Beam(r, CityLooks.Pole, corner, mid, 0.07f);
+                KitParts.Beam(r, CityLooks.Pole, mid, end, 0.065f);
+            }
+        KitParts.Beam(r, CityLooks.Log, new Vector3(-ridgeHalf, ridge, 0f), new Vector3(ridgeHalf, ridge, 0f), 0.12f);
+        for (int s = -1; s <= 1; s += 2) KitParts.Beam(r, CityLooks.Pole, new Vector3(-ridgeHalf, knee, s * d * 0.5f), new Vector3(ridgeHalf, knee, s * d * 0.5f), 0.07f);
+    }
+
+    static void Stone(KitRecipe r, string look, Vector3 at, Vector3 size, float turn)
+    {
+        r.Begin(KitPart.Footing, look);
+        r.Add(SolidShape.Smooth, look, at, size, Quaternion.Euler(0f, turn, 0f));
+    }
+
+    static void DoorStone(KitMesh mesh, HomeVillagePlan plan, HomeHut h)
+    {
+        var at = h.Door + h.Front * 0.38f;
+        float ground = plan.Ground(at), rise = h.floor - ground;
+        if (rise < 0.12f) return;
+        var r = Recipe("door stone", h.index);
+        float top = ground + Mathf.Min(rise * 0.5f, 0.25f);
+        var look = WeatheredStone(h.index, 3);
+        r.Begin(KitPart.Footing, look);
+        r.Add(SolidShape.Box, look, new Vector3(at.x, (top + ground - 0.15f) * 0.5f, at.y), new Vector3(1.1f, top - ground + 0.15f, 0.55f), Quaternion.Euler(0f, h.doorTo + 4f, 0f));
+        mesh.Add(r, Vector3.zero, Quaternion.identity);
+    }
+
+    static void Hearth(KitMesh mesh, HomeHut h)
+    {
+        var r = Recipe("hearth", h.index);
+        var at = new Vector3(h.at.x, h.floor, h.at.y);
+        for (int k = 0; k < 8; k++)
+        {
+            float a = (k + 0.3f * TestGround.Hash(h.index, k, 401)) * Mathf.PI / 4f;
+            float size = 0.2f + 0.05f * TestGround.Hash(h.index, k, 403);
+            Stone(r, WeatheredStone(h.index * 17 + k, 5), at + new Vector3(Mathf.Cos(a) * 0.42f, 0.05f, Mathf.Sin(a) * 0.42f), new Vector3(size, size * 0.55f, size * 0.8f), a * Mathf.Rad2Deg);
+        }
+        r.Begin(KitPart.Plank, CityLooks.Soot);
+        r.Add(SolidShape.Smooth, CityLooks.Soot, at + Vector3.up * 0.02f, new Vector3(0.6f, 0.04f, 0.6f), Quaternion.identity);
+        for (int k = 0; k < 3; k++) KitParts.Beam(r, CityLooks.OldLog, at + Quaternion.Euler(0f, k * 120f + h.index * 23f, 0f) * new Vector3(0f, 0.06f, 0.4f), at + Vector3.up * 0.1f, 0.06f);
+        mesh.Add(r, Vector3.zero, Quaternion.identity);
+    }
+
+    static void Lamp(KitMesh mesh, HomeHut h)
+    {
+        var r = Recipe("lamp", h.index);
+        var at2 = h.World(new Vector2(h.wide * 0.5f - LampIn, -h.deep * 0.5f + LampIn));
+        var at = new Vector3(at2.x, h.floor, at2.y);
+        var look = WeatheredStone(h.index, 4);
+        r.Begin(KitPart.Footing, look);
+        r.Add(SolidShape.Smooth, look, at + Vector3.up * 0.1f, new Vector3(0.3f, 0.2f, 0.3f), Quaternion.identity);
+        r.Begin(KitPart.Plank, CityLooks.Soot);
+        r.Add(SolidShape.Smooth, CityLooks.Soot, at + Vector3.up * 0.21f, new Vector3(0.2f, 0.05f, 0.2f), Quaternion.identity);
+        mesh.Add(r, Vector3.zero, Quaternion.identity);
+    }
+
+    static void Thatch(Transform homes, KitRecipe r, Vector3 origin, Quaternion turn, Vector3 up, float along, float across, float rise)
     {
         along = along * EndsOut;
         across = across * SidesOut;
-        if (across > along) BuildingKit.LongPitch(homes, foot, across, along, rise, turn * Quaternion.Euler(0f, 90f, 0f));
-        else BuildingKit.LongPitch(homes, foot, along, across, rise, turn);
+        var foot = origin + up;
+        var thatchTurn = across > along ? turn * Quaternion.Euler(0f, 90f, 0f) : turn;
+        float halfLong = Mathf.Max(along, across), halfAcross = Mathf.Min(along, across);
+        BuildingKit.LongPitch(homes, foot, halfLong, halfAcross, rise, thatchTurn);
+        float ridge = ThatchShape.Ridge * halfLong / (1f + ThatchShape.Ridge) + RidgePast;
+        var axis = Quaternion.Inverse(turn) * (thatchTurn * Vector3.right);
+        var top = up + Vector3.up * (rise - 0.04f);
+        var a = top - axis * ridge;
+        var b = top + axis * ridge;
+        KitParts.Beam(r, CityLooks.OldThatch, a, b, RidgeBundle);
+        int ties = Mathf.Max(2, Mathf.RoundToInt(2f * ridge / 0.8f));
+        for (int k = 0; k <= ties; k++)
+            KitParts.Beam(r, CityLooks.Rope, Vector3.Lerp(a, b, k / (float)ties) - axis * 0.03f, Vector3.Lerp(a, b, k / (float)ties) + axis * 0.03f, RidgeBundle + 0.04f);
+        var side = Vector3.Cross(Vector3.up, axis).normalized;
+        foreach (var end in new[] { a, b })
+            for (int s = -1; s <= 1; s += 2)
+                KitParts.Beam(r, CityLooks.Pole, end - side * (s * 0.15f) - Vector3.up * 0.05f, end + side * (s * Horn * 0.4f) + Vector3.up * Horn, 0.06f);
     }
 
-    static void Step(KitMesh mesh, HomeHut h)
+    static void Step(KitMesh mesh, Transform homes, HomeHut h)
     {
         var r = Recipe("notched log", h.index);
         var top = new Vector3(h.Door.x, h.floor - 0.05f, h.Door.y);
@@ -224,6 +416,12 @@ public static class HomeVillageDrawn
             r.Add(SolidShape.Box, CityLooks.OldLog, at, new Vector3(0.26f, 0.05f, 0.14f), Quaternion.LookRotation(side, Vector3.up) * Quaternion.Euler(0f, 90f, 0f));
         }
         mesh.Add(r, Vector3.zero, Quaternion.identity);
+        var ramp = new GameObject("Notched log, walked").transform;
+        ramp.SetParent(homes, false);
+        var start = foot + Vector3.up * 0.08f;
+        var end = top + Vector3.up * 0.04f;
+        ramp.SetPositionAndRotation((start + end) * 0.5f, Quaternion.LookRotation(end - start, Vector3.up));
+        ramp.gameObject.AddComponent<BoxCollider>().size = new Vector3(0.7f, 0.08f, (end - start).magnitude + 0.3f);
     }
 
     static void Shed(KitMesh mesh, Transform homes, HomeVillagePlan plan, HomeHut h)
@@ -239,7 +437,7 @@ public static class HomeVillageDrawn
                 KitParts.Post(r, CityLooks.Pole, foot, h.wall + 0.3f - foot.y, 0.15f);
             }
         for (int s = -1; s <= 1; s += 2) KitParts.Beam(r, CityLooks.Log, new Vector3(s * w, h.wall, -d - 0.2f), new Vector3(s * w, h.wall, d + 0.2f), 0.16f);
-        Thatch(homes, origin + Vector3.up * (h.wall - 0.1f), turn, h.wide * 0.5f + Overhang, h.deep * 0.5f + Overhang, h.peak - h.wall + 0.1f);
+        Thatch(homes, r, origin, turn, Vector3.up * (h.wall - 0.1f), h.wide * 0.5f + Overhang, h.deep * 0.5f + Overhang, h.peak - h.wall + 0.1f);
         mesh.Add(r, origin, turn);
     }
 

@@ -178,7 +178,7 @@ public class PlayedCrewTests
     static Economy EconomyOf(int seed)
     {
         var e = new Economy(seed);
-        for (int p = 0; p < Places.Length; p++) e.Add(Settlement.Make(seed, p, Places[p].kind, Places[p].goods, Places[p].fish));
+        for (int p = 0; p < Places.Length; p++) e.Add(p == 0 ? Settlement.Home(seed, p, Places[p].goods, Places[p].fish) : Settlement.Make(seed, p, Places[p].kind, Places[p].goods, Places[p].fish));
         e.At(Home).works = new VillageWorks(Home, Downs);
         e.Lane(Rik, Downs);
         e.Lane(Rik, Harbour);

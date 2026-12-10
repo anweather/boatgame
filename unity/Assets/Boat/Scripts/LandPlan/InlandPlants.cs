@@ -104,10 +104,10 @@ public static class InlandPlants
         var village = plan.VillageGround;
         if (village == null) return;
         int k = 0;
-        foreach (var (local, size, turn, fern) in village.plants)
+        foreach (var (local, size, turn, tuck) in village.plants)
         {
-            var kind = fern ? Kind.Fern : Kind.Bush;
-            float high = fern ? Mathf.Lerp(0.45f, 0.85f, size) : Mathf.Lerp(0.5f, 0.9f, size);
+            var kind = tuck switch { 0 => Kind.Fern, 2 => Kind.FloweringBush, 3 => Kind.Screwpine, _ => Kind.Bush };
+            float high = kind switch { Kind.Fern => Mathf.Lerp(0.45f, 0.85f, size), Kind.Screwpine => Mathf.Lerp(1.2f, 1.9f, size), _ => Mathf.Lerp(0.5f, 0.9f, size) };
             pieces.Add(new Piece { kind = kind, at = new Vector3(local.x, ground(local), local.y), size = new Vector3(size, high, size * 0.9f), turn = turn, dense = DenseOf(kind), shape = k++ % 4 });
         }
     }

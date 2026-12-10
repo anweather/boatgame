@@ -653,6 +653,15 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
   (`facing`), sitting or lying (`pose`), on an edge (`Edge`, the legs over it), how many it takes (`takes`).
   `Village` lays the logs, the bench, the mats and the bell by `VillageLayout`'s numbers (land), and `RestingPlaces`
   (player: it knows the rest poses and the boats) reads its places from the same, so the two never part.
+- **The long houses' beds (C149):** where the starting village's homes are laid (`VillageHomes.Laid`, filled by the
+  city's `HomeVillageDrawn`), each long house is a `VillageRoom` (`IVillageHomes.Rooms`: its floor, turn, walls' half
+  sizes, its hearth or lamp corner and its beds); a bed is a sleeping mat its household sleeps on (`HomeVillagePlan.Beds`:
+  facing the door's half of the house, the hips `BedHips` toward it, so the head lies toward the wall), at the floor's
+  height (the feet's ground: a bed lifted to the mat's top left the sleeper in the air and stood them up). `RestingPlaces.Of`
+  adds them after the round huts' (`hut` numbered on from the round huts), and `Sailor.VillagePlaces` is made again once
+  the homes are laid. `Village.HomeFires` lights a hearth in every round hut and each long house's hearth or lamp after
+  dark (`Village.HomeHearths`), seen through the doorways; `Village.Indoors` counts the rooms. Seen (PC Editor,
+  2026-12-10, `resting.mjs --only places`): 21 beds, the long houses' 6 lain on with the eyes 0.42 to 0.43 m up.
 - **Meeting one** (`Meets`): the free spot within `Reach` (2 m, the hand's) nearest the look within 35 degrees;
   a spot within 0.45 m of another player is taken (`Taken`, `FreeSpot`). In play (`Sailor.TakesRestingPlace`,
   `../Play/CLAUDE.md`): an empty hand closing on a spot puts the body there in the place's pose, facing its way; moving

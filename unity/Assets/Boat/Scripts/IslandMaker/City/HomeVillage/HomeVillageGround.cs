@@ -1,14 +1,14 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The starting village drawn into the island's ground (C149): a map over the village at Texel, each texel how trodden its ground is (the plan's cleared footprints and ways, and the worn rings at every door, the fire's seats, the bench, the posts and the gong), how worn bare it is down the middle of a way or in a ring, how damp it is in a soft band round every hut's foot, post and stilt, piece and thing, and how shaded close round and under what is built (C150's contact shade baked from the plan: every wall foot, post and stilt, under a raised floor and the eaves, with each roof's drip line); the heights the kit's ground stain reads (none inside a walled home, so its inner faces stay clean, none over the sea) and the top of each home's wall under its eaves, which shades the wall below it; and the island's own small plants tucked at the backs and sides of the homes, never by a door, on a way or on a thing.
+// The starting village drawn into the island's ground (C149): a map over the village at Texel, each texel how trodden its ground is (the plan's cleared footprints and ways, and the worn rings at every door, the fire's seats, the bench, the posts and the gong), how worn bare it is down the middle of a way or in a ring (only the way to the dock worn deep, Wear), how damp it is in a soft band round every hut's foot, post and stilt, piece and thing, and how shaded close round and under what is built (C150's contact shade baked from the plan: every wall foot, post and stilt, under a raised floor and the eaves, with each roof's drip line); the heights the kit's ground stain reads (none inside a walled home, so its inner faces stay clean, none over the sea) and the top of each home's wall under its eaves, which shades the wall below it; and a second map of the ways alone (Ways: how far the nearest way's middle is, how worn it is and how wide there, its width swelling and narrowing along it, HalfAt), which the land's shader draws each way from, ragged, darker where the feet go, looser and paler at its edges, grass creeping in and down the middle of the less worn; and the island's own small plants tucked at the backs and sides of the homes, never by a door, on a way or on a thing.
 public static class HomeVillageGround
 {
     public const float Texel = 0.5f, Around = 6f, DoorRing = 1.15f, SeatRing = 0.75f, PostRing = 1f, ContactReach = 1.3f, PostContact = 0.5f, PieceContact = 0.65f, ThingContact = 0.3f, UnderStilts = 0.55f;
     public const float Overhang = 0.55f, EavesEnds = 1.3f, EavesSides = 1.2f, RoundOverhang = 0.6f, DripWide = 0.28f, SeaLine = 0.15f;
-    public const float TuckFrom = 0.35f, TuckTo = 0.95f, TuckEvery = 0.85f, TuckShare = 0.55f, TuckDoorTurn = 55f, TuckDoorClear = 2.2f, TuckWayClear = 0.7f, TuckThingClear = 0.55f, TuckPieceClear = 1f;
+    public const float TuckFrom = 0.3f, TuckTo = 1.3f, TuckEvery = 0.6f, TuckShare = 0.8f, TuckDoorTurn = 50f, TuckDoorClear = 1.8f, TuckWayClear = 0.45f, TuckThingClear = 0.4f, TuckPieceClear = 0.9f;
     public const float FootShade = 0.7f, FootDark = 0.85f, EavesDark = 0.3f, FloorDark = 0.55f, FloorDeep = 0.25f, FloorPast = 0.5f, PostShade = 0.35f, PieceShade = 0.35f, ThingShade = 0.25f, DripShare = 0.6f, TopPast = 0.15f;
-    public const float Inside = 1e4f;
+    public const float Inside = 1e4f, WayReach = 2f, WayFade = 0.3f, WayWiden = 0.3f, WayKnots = 2.5f, LeastWear = 0.25f, MostWear = 0.65f;
     public const int Salt = 14990;
 
     public sealed class Map
@@ -16,7 +16,7 @@ public static class HomeVillageGround
         public Vector2 corner;
         public float texel;
         public int width, height;
-        public byte[] rgba;
+        public byte[] rgba, ways;
 
         public Vector2 Centre(int i, int j) => corner + new Vector2((i + 0.5f) * texel, (j + 0.5f) * texel);
 
@@ -28,11 +28,13 @@ public static class HomeVillageGround
         }
     }
 
+    public enum TuckKind { Fern, Bush, Flowering, Screwpine }
+
     public struct Tuck
     {
         public Vector2 at;
         public float size, turn;
-        public bool fern;
+        public TuckKind kind;
         public int hut;
     }
 
@@ -67,7 +69,91 @@ public static class HomeVillageGround
                 map.rgba[k + 2] = Byte(Damp(plan, p));
                 map.rgba[k + 3] = Byte(Mathf.Max(Shade(plan, p), DripShare * Drip(plan, p)));
             }
+        map.ways = Ways(plan, map);
         return map;
+    }
+
+    public static float Wear(HomeWay w) => w.kind == HomeWayKind.Landing ? 1f : Mathf.Lerp(LeastWear, MostWear, Mathf.InverseLerp(0.4f, 1f, w.worn));
+
+    public static float HalfAt(HomeVillagePlan plan, HomeWay w, float along)
+    {
+        int index = plan.ways.IndexOf(w);
+        float t = along / WayKnots;
+        int k = Mathf.FloorToInt(t);
+        float f = t - k;
+        f = f * f * (3f - 2f * f);
+        float a = Seeded.Unit(plan.site.seed * 613 + index, Salt + 500 + k), b = Seeded.Unit(plan.site.seed * 613 + index, Salt + 501 + k);
+        float wide = w.kind == HomeWayKind.Landing ? 0.5f : 1f;
+        return w.wide * 0.5f * (1f + WayWiden * wide * (Mathf.Lerp(a, b, f) * 2f - 1f));
+    }
+
+    public static (float d, float along) Nearest(HomeWay w, Vector2 p)
+    {
+        float best = float.MaxValue, at = 0f, run = 0f;
+        for (int i = 1; i < w.line.Length; i++)
+        {
+            var a = w.line[i - 1];
+            var e = w.line[i] - a;
+            float len = e.magnitude;
+            float t = len < 1e-4f ? 0f : Mathf.Clamp01(Vector2.Dot(p - a, e) / (len * len));
+            float d = (p - (a + e * t)).magnitude;
+            if (d < best)
+            {
+                best = d;
+                at = run + t * len;
+            }
+            run += len;
+        }
+        return (best, at);
+    }
+
+    public static (HomeWay way, float d, float half) NearestWay(HomeVillagePlan plan, Vector2 p)
+    {
+        HomeWay best = null;
+        float bestPast = float.MaxValue, bestD = 0f, bestHalf = 0f;
+        foreach (var w in plan.ways)
+        {
+            var (d, along) = Nearest(w, p);
+            if (d - w.wide > bestPast) continue;
+            float half = HalfAt(plan, w, along);
+            if (d - half < bestPast)
+            {
+                bestPast = d - half;
+                best = w;
+                bestD = d;
+                bestHalf = half;
+            }
+        }
+        return (best, bestD, bestHalf);
+    }
+
+    public static float OnWay(HomeVillagePlan plan, Vector2 p)
+    {
+        var (w, d, half) = NearestWay(plan, p);
+        if (w == null) return 0f;
+        return Mathf.Clamp01(1f - (d - half) / WayFade) * (0.55f + 0.45f * Wear(w));
+    }
+
+    static byte[] Ways(HomeVillagePlan plan, Map map)
+    {
+        var ways = new byte[map.width * map.height * 4];
+        for (int j = 0; j < map.height; j++)
+            for (int i = 0; i < map.width; i++)
+            {
+                var p = map.Centre(i, j);
+                var (w, d, half) = NearestWay(plan, p);
+                int k = (j * map.width + i) * 4;
+                if (w == null || d > WayReach)
+                {
+                    ways[k] = 255;
+                    continue;
+                }
+                ways[k] = Byte(d / WayReach);
+                ways[k + 1] = Byte(Wear(w));
+                ways[k + 2] = Byte(half / WayReach);
+                ways[k + 3] = 255;
+            }
+        return ways;
     }
 
     static byte Byte(float v) => (byte)Mathf.RoundToInt(Mathf.Clamp01(v) * 255f);
@@ -103,18 +189,23 @@ public static class HomeVillageGround
         return most;
     }
 
-    public static float Trodden(HomeVillagePlan plan, Vector2 p) => Mathf.Max(plan.Bare(p), Rings(plan, p));
+    public static float Cleared(HomeVillagePlan plan, Vector2 p)
+    {
+        float most = 0f;
+        foreach (var c in plan.clearings) most = Mathf.Max(most, c.Bare(p, plan));
+        return most;
+    }
+
+    public static float Trodden(HomeVillagePlan plan, Vector2 p) => Mathf.Max(Mathf.Max(Cleared(plan, p), OnWay(plan, p)), Rings(plan, p));
 
     public static float Worn(HomeVillagePlan plan, Vector2 p)
     {
         float most = Rings(plan, p) * 0.85f;
-        foreach (var w in plan.ways)
+        var (w, d, half) = NearestWay(plan, p);
+        if (w != null && d < half)
         {
-            float half = Mathf.Max(0.2f, w.wide * 0.5f);
-            float d = w.Distance(p);
-            if (d >= half) continue;
-            float core = 1f - d / half;
-            most = Mathf.Max(most, Mathf.Sqrt(core) * w.worn);
+            float core = 1f - d / Mathf.Max(0.2f, half);
+            most = Mathf.Max(most, Mathf.Sqrt(core) * Wear(w));
         }
         return most;
     }
@@ -256,7 +347,11 @@ public static class HomeVillageGround
                 var at = Edge(h, way, Mathf.Lerp(TuckFrom, TuckTo, U01(plan, h.index, k, 3)));
                 if (!Free(plan, h, at)) continue;
                 bool back = Mathf.Abs(Mathf.DeltaAngle(turn, h.doorTo)) > 120f;
-                list.Add(new Tuck { at = at, hut = h.index, fern = back || U01(plan, h.index, k, 4) < 0.6f, size = Mathf.Lerp(0.55f, 1.05f, U01(plan, h.index, k, 5)), turn = 360f * U01(plan, h.index, k, 6) });
+                float pick = U01(plan, h.index, k, 4);
+                var kind = back ? (pick < 0.12f ? TuckKind.Screwpine : pick < 0.75f ? TuckKind.Fern : TuckKind.Bush) : pick < 0.4f ? TuckKind.Fern : pick < 0.75f ? TuckKind.Bush : TuckKind.Flowering;
+                float size = Mathf.Lerp(0.45f, 1.1f, U01(plan, h.index, k, 5));
+                if (kind == TuckKind.Screwpine) size = Mathf.Lerp(0.8f, 1.2f, U01(plan, h.index, k, 5));
+                list.Add(new Tuck { at = at, hut = h.index, kind = kind, size = size, turn = 360f * U01(plan, h.index, k, 6) });
             }
         }
         return list;

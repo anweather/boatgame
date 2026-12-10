@@ -5,12 +5,12 @@ public sealed class GroundLookStep : RaisingStep
     public sealed class Made
     {
         public GroundPalette palette;
-        public Texture2D layers, shade, village;
+        public Texture2D layers, shade, village, ways;
         public Vector4 layersRect, shadeRect, villageRect;
     }
 
     static readonly int PalmShadeId = Shader.PropertyToID("_PalmShade"), PalmShadeRectId = Shader.PropertyToID("_PalmShadeRect");
-    static readonly int VillageId = Shader.PropertyToID("_VillageGround"), VillageRectId = Shader.PropertyToID("_VillageGroundRect");
+    static readonly int VillageId = Shader.PropertyToID("_VillageGround"), VillageRectId = Shader.PropertyToID("_VillageGroundRect"), VillageWaysId = Shader.PropertyToID("_VillageWays");
     static readonly int LayersId = Shader.PropertyToID("_GroundLayers"), LayersRectId = Shader.PropertyToID("_GroundLayersRect");
     static readonly int SandId = Shader.PropertyToID("_Sand"), GrassId = Shader.PropertyToID("_Grass"), LushId = Shader.PropertyToID("_Lush"), DryId = Shader.PropertyToID("_Dry");
     static readonly int EarthId = Shader.PropertyToID("_Earth"), RockId = Shader.PropertyToID("_Rock"), WornId = Shader.PropertyToID("_Worn"), WetId = Shader.PropertyToID("_Wet"), ColumnsId = Shader.PropertyToID("_Columns"), GrassLookId = Shader.PropertyToID("_GrassLook"), MadeLookId = Shader.PropertyToID("_MadeLook");
@@ -51,6 +51,13 @@ public sealed class GroundLookStep : RaisingStep
             g.villageRect = village.Rect;
             shading.SetTexture(VillageId, g.village);
             shading.SetVector(VillageRectId, g.villageRect);
+            if (village.ways != null)
+            {
+                g.ways = RaisedIsland.Map("Village ways", village.width, village.height, TextureFormat.RGBA32);
+                g.ways.SetPixelData(village.ways, 0);
+                g.ways.Apply(false, true);
+                shading.SetTexture(VillageWaysId, g.ways);
+            }
         }
         foreach (var part in island.near) part.SetPropertyBlock(shading);
         foreach (var part in island.far) part.SetPropertyBlock(shading);
@@ -89,6 +96,7 @@ public sealed class GroundLookStep : RaisingStep
         var g = island.Of<Made>();
         RaisedIsland.Destroy(g.shade);
         RaisedIsland.Destroy(g.village);
+        RaisedIsland.Destroy(g.ways);
         RaisedIsland.Destroy(g.layers);
     }
 

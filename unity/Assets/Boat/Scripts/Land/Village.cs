@@ -109,6 +109,7 @@ public class Village : MonoBehaviour
         var laid = HutPlan.All(seed, middle, facing);
         for (int i = 0; i < laid.Count; i++) Hut(laid[i], i);
         HomesDrawn?.Invoke(transform, seed);
+        HomeFires();
         var back = middle - toSea * 6.5f;
         var shelter = new GameObject("Shelter").transform;
         shelter.SetParent(transform, false);
@@ -248,11 +249,37 @@ public class Village : MonoBehaviour
 
     readonly List<HutPlan.Hut> huts = new();
 
+    readonly List<VillageRoom> rooms = new();
+    readonly List<(Light light, ParticleSystem flames, float size)> hearths = new();
+    public const float HearthBright = 3.2f, LampBright = 1.4f, HearthSize = 0.28f, LampSize = 0.12f, HearthUp = 0.25f, LampUp = 0.3f;
+
+    public IReadOnlyList<VillageRoom> Rooms => rooms;
+    public int HomeHearths => hearths.Count;
+
     public bool Indoors(Vector3 p)
     {
         foreach (var h in huts)
             if (HutPlan.Inside(h, p)) return true;
+        foreach (var r in rooms)
+            if (r.Inside(p)) return true;
         return false;
+    }
+
+    void HomeFires()
+    {
+        if (VillageHomes.Laid == null) return;
+        foreach (var h in huts) AddHearth(h.middle + Vector3.up * (HutPlan.FloorUp + HearthUp), HearthSize, h.r + 0.4f);
+        if (VillageHomes.Laid.Rooms(seed) is not { } laid) return;
+        rooms.AddRange(laid);
+        foreach (var r in rooms)
+            if (r.hearth || r.lamp) AddHearth(r.fire + Vector3.up * (r.hearth ? HearthUp : LampUp), r.hearth ? HearthSize : LampSize, r.Reach);
+    }
+
+    void AddHearth(Vector3 at, float size, float reach)
+    {
+        var (light, flames) = Flames("Hearth", at, size);
+        light.range = reach;
+        hearths.Add((light, flames, size));
     }
 
     void LayPost(string what, Vector3 foot, float facing, bool race)
@@ -559,7 +586,13 @@ public class Village : MonoBehaviour
 
     void AddFire(Vector3 at, float size)
     {
-        var go = new GameObject("Fire");
+        var (light, ps) = Flames("Fire", at, size);
+        fires.Add((light, ps, size));
+    }
+
+    (Light light, ParticleSystem flames) Flames(string name, Vector3 at, float size)
+    {
+        var go = new GameObject(name);
         go.transform.SetParent(transform, false);
         go.transform.position = at;
         var light = go.AddComponent<Light>();
@@ -570,7 +603,7 @@ public class Village : MonoBehaviour
         var ps = go.AddComponent<ParticleSystem>();
         ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         ps.useAutoRandomSeed = false;
-        ps.randomSeed = (uint)(seed * 7919 + fires.Count + 1);
+        ps.randomSeed = (uint)(seed * 7919 + fires.Count + hearths.Count * 131 + 1);
         var main = ps.main;
         main.startLifetime = new ParticleSystem.MinMaxCurve(0.5f, 0.95f);
         main.startSpeed = new ParticleSystem.MinMaxCurve(0.9f * size, 1.9f * size);
@@ -597,7 +630,7 @@ public class Village : MonoBehaviour
         var r = go.GetComponent<ParticleSystemRenderer>();
         r.sharedMaterial = flameMaterial;
         r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        fires.Add((light, ps, size));
+        return (light, ps);
     }
 
     void AddSmoke(Vector3 at)
@@ -689,6 +722,18 @@ public class Village : MonoBehaviour
                 var p = light.transform.position;
                 fireAt[i] = new Vector4(p.x, p.y, p.z, lit ? size * flicker : 0f);
             }
+        }
+        for (int i = 0; i < hearths.Count; i++)
+        {
+            var (light, flames, size) = hearths[i];
+            if (lit != flames.isEmitting)
+            {
+                if (lit) flames.Play();
+                else flames.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+            }
+            light.enabled = lit;
+            float flicker = 0.8f + 0.13f * Mathf.Sin(t * 9.3f + i * 1.7f) + 0.08f * Mathf.Sin(t * 21.1f + i * 0.6f) + 0.05f * Mathf.Sin(t * 4.1f + i);
+            light.intensity = (size >= HearthSize ? HearthBright : LampBright) * flicker;
         }
         Nearest(cam != null ? cam.transform.position : Fire, hour);
         Shader.SetGlobalVectorArray(FireAtId, fireAt);

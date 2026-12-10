@@ -298,7 +298,9 @@ public static class HomeVillageTool
         int w = (int)((ToU - FromU) * scale), h = (int)((ToV - FromV) * scale);
         var pic = new Picture(w, h + 40);
         var s = new Sheet(pic, plan.site, FromU, FromV, ToU, ToV, scale, 0, 40);
+        var clock = System.Diagnostics.Stopwatch.StartNew();
         var map = HomeVillageGround.Of(plan);
+        Console.WriteLine($"ground map {map.width} x {map.height} at {map.texel} m in {clock.ElapsedMilliseconds} ms");
         var grass = new Color(0.3f, 0.45f, 0.2f);
         for (int y = 0; y < s.h; y++)
             for (int x = 0; x < s.w; x++)
@@ -319,7 +321,7 @@ public static class HomeVillageTool
             var hh = hut;
             s.Outline(q => hh.Outside(q), hut.at, Mathf.Max(hut.wide, hut.deep), new Color(0.15f, 0.1f, 0.05f), 2f);
         }
-        foreach (var t in HomeVillageGround.Tucked(plan)) s.Dot(t.at, t.size * 0.4f, t.fern ? new Color(0.1f, 0.6f, 0.2f) : new Color(0.35f, 0.7f, 0.1f));
+        foreach (var t in HomeVillageGround.Tucked(plan)) s.Dot(t.at, t.size * 0.4f, t.kind == HomeVillageGround.TuckKind.Fern ? new Color(0.1f, 0.6f, 0.2f) : t.kind == HomeVillageGround.TuckKind.Flowering ? new Color(0.8f, 0.4f, 0.6f) : new Color(0.35f, 0.7f, 0.1f));
         ThingsInteriorTool.Text(pic, 10, 10, $"THE STARTING VILLAGE'S GROUND (C149): TRODDEN, WORN, DAMP, DRIP; TUCKED PLANTS GREEN DOTS", 3, Color.white);
         pic.Save(path);
         Console.WriteLine("wrote " + path);

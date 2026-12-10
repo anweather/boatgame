@@ -5,6 +5,7 @@ public partial class Sailor
 {
     static List<RestingPlaces.Place> villagePlaces;
     static int placesSeed = int.MinValue;
+    static IVillageHomes placesHomes;
     readonly List<Vector3> othersFeet = new();
     bool pointedPlace;
 
@@ -15,10 +16,11 @@ public partial class Sailor
         get
         {
             int seed = Islands.Instance != null ? Islands.Instance.seed : 1;
-            if (villagePlaces == null || seed != placesSeed)
+            if (villagePlaces == null || seed != placesSeed || placesHomes != VillageHomes.Laid)
             {
                 villagePlaces = RestingPlaces.Of(seed);
                 placesSeed = seed;
+                placesHomes = VillageHomes.Laid;
             }
             return villagePlaces;
         }

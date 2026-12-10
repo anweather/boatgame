@@ -1,4 +1,5 @@
 // The starting village's ground holds its rules (C149): every footprint and door trodden, grass left between and behind the homes, the ways worn down their middles, a damp band at every walled foot and none inside, the drip under every roof's edge, the contact shade at every wall's foot, post and stilt and under every raised floor, the wall's top under its eaves for the wall's shade, the stain's heights none inside a walled home or over the sea, and the tucked plants at the homes' backs and sides, never by a door, on a way or on a thing.
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -45,8 +46,35 @@ public class HomeVillageGroundTests
         {
             var mid = w.line[w.line.Length / 2];
             Assert.Greater(Map.At(mid).r, 0.6f, w.name);
-            Assert.Greater(Map.At(mid).g, 0.3f * w.worn, w.name);
+            Assert.Greater(Map.At(mid).g, 0.3f * HomeVillageGround.Wear(w), w.name);
         }
+    }
+
+    [Test]
+    public void OnlyTheWayToTheDockIsWornDeepAndEveryWaySwellsAndNarrows()
+    {
+        foreach (var w in Plan.ways)
+        {
+            if (w.kind == HomeWayKind.Landing) Assert.AreEqual(1f, HomeVillageGround.Wear(w), w.name);
+            else Assert.LessOrEqual(HomeVillageGround.Wear(w), HomeVillageGround.MostWear + 1e-4f, w.name);
+            float least = float.MaxValue, most = 0f;
+            for (float s = 0f; s < w.Length; s += 0.5f)
+            {
+                float half = HomeVillageGround.HalfAt(Plan, w, s);
+                least = Mathf.Min(least, half);
+                most = Mathf.Max(most, half);
+            }
+            if (w.Length > 3f * HomeVillageGround.WayKnots) Assert.Greater(most - least, 0.05f * w.wide, w.name + " keeps one width");
+            Assert.LessOrEqual(most, w.wide * 0.5f * (1f + HomeVillageGround.WayWiden) + 1e-4f, w.name);
+        }
+        var ways = Map.ways;
+        Assert.AreEqual(Map.width * Map.height * 4, ways.Length);
+        var dock = Plan.ways.First(w => w.kind == HomeWayKind.Landing);
+        var mid = dock.line[dock.line.Length / 2];
+        int i = Mathf.FloorToInt((mid.x - Map.corner.x) / Map.texel), j = Mathf.FloorToInt((mid.y - Map.corner.y) / Map.texel);
+        int k = (j * Map.width + i) * 4;
+        Assert.Less(ways[k] / 255f * HomeVillageGround.WayReach, Map.texel, "the dock way's middle");
+        Assert.AreEqual(255, ways[k + 1], "the dock way's wear");
     }
 
     [Test]

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-// A settlement in the closed economy (K22): how many people live there by its kind and the seed, the job each share of them does, what its island gives (its fish, its crops, its other goods), and its chest, which holds both its coins and its stock of goods: at the start two of each of its own goods a person, or a week's need if more, and a week's need of what it uses but can't make. Every number is an integer (D9); the economy's day moves it. A village may have works (K27), and its longhouse grows its people. K35: a city has 180 to 450 people, as the plan's, and a village one or two a hut: the economy still counts a village as before by the seed (a village 36 to 48, a small village 14 to 24: Counted, what it makes, eats, uses, keeps and starts with, and its jobs shared over that count), and its people are a quarter of that (the home village 9 to 12) and a small village's half (7 to 12), so the villages trade as they did.
+// A settlement in the closed economy (K22): how many people live there by its kind and the seed, the job each share of them does, what its island gives (its fish, its crops, its other goods), and its chest, which holds both its coins and its stock of goods: at the start two of each of its own goods a person, or a week's need if more, and a week's need of what it uses but can't make. Every number is an integer (D9); the economy's day moves it. A village may have works (K27), and its longhouse grows its people. K35: a city has 180 to 450 people, as the plan's, and a village one or two a hut: the economy still counts a village as before by the seed (a village 36 to 48, a small village 14 to 24: Counted, what it makes, eats, uses, keeps and starts with, and its jobs shared over that count), and its people are a quarter of that (9 to 12) and a small village's half (7 to 12), so the villages trade as they did; the home village's people are its plan's nine households (C149, HomeVillagePeople, 24), counted as before.
 public enum SettlementKind
 {
     Hermit,
@@ -25,7 +25,7 @@ public enum Job
 
 public sealed class Settlement
 {
-    public const int CoinsEach = 20, StartStockEach = 2;
+    public const int CoinsEach = 20, StartStockEach = 2, HomeVillagePeople = 24;
 
     public static readonly int[] CountsTimes = { 1, 1, 2, 4, 1, 1 };
 
@@ -70,6 +70,8 @@ public sealed class Settlement
     public int StartCoins => Counted * CoinsEach;
 
     public static Settlement Make(int worldSeed, int place, SettlementKind kind, IEnumerable<string> goods, IEnumerable<string> fish) => new(place, kind, PeopleOf(worldSeed, place, kind), CountOf(worldSeed, place, kind), goods, fish);
+
+    public static Settlement Home(int worldSeed, int place, IEnumerable<string> goods, IEnumerable<string> fish) => new(place, SettlementKind.Village, HomeVillagePeople, CountOf(worldSeed, place, SettlementKind.Village), goods, fish);
 
     public static int CountOf(int worldSeed, int place, SettlementKind kind)
     {

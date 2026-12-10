@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The starting village's plan as plain data (C149): its huts (form, footprint, how each is raised off the ground, its walls, thatch, door and steps, its household and trade), the pads cut and filled for them, the worn ways from doors to the fire, the dock and the water, the shore's canoes, racks and nets, the ground cleared round every footprint, and every household's things inside and out; laid by HomeVillage.Lay on the island's own ground.
+// The starting village's plan as plain data (C149): its huts (form, footprint, how each is raised off the ground, its walls, thatch, door and steps, its household and trade), the pads cut and filled for them, the worn ways from doors to the fire, the dock and the water, the shore's canoes, racks and nets, the ground cleared round every footprint, and every household's things inside and out, each sleeping mat a bed play lies on (Beds: its hips, its height, the way its feet point); laid by HomeVillage.Lay on the island's own ground.
 public enum HomeTrade { Grower, Fisher, NetMender, Weaver, Boatwright, Elders }
 
 public enum HomeForm { Round, Long, Shed }
@@ -245,6 +245,21 @@ public sealed class HomeVillagePlan
     }
 
     public List<HomeThing> Inside(int hut) => things.FindAll(t => t.hut == hut && t.inside);
+
+    public const float BedHips = 0.2f;
+
+    public List<(Vector2 at, float y, float facing)> Beds(int hut)
+    {
+        var list = new List<(Vector2, float, float)>();
+        foreach (var t in Inside(hut))
+        {
+            if (t.kind != ThingKind.SleepingMat || t.variation == 3) continue;
+            var h = huts[hut];
+            float facing = Mathf.Abs(Mathf.DeltaAngle(t.turn - 90f, h.doorTo)) <= 90f ? t.turn - 90f : t.turn + 90f;
+            list.Add((t.at + HomeVillageSite.Compass(facing) * BedHips, t.y, facing));
+        }
+        return list;
+    }
 
     public List<InteriorThing> Interior(int hut)
     {

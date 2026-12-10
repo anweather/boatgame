@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Resting places (L16; GLOSSARY: resting place; the user: "sit on little stones, maybe sleep on a bed in a hut and pass time"): the places the village already lays that a player can sit or lie on, worked out from the village's and the huts' own recipes (the four logs round the fire, two sitters on each, all facing the same way round, the bench by the shelter, the three sleeping mats in each hut, the dock's edges and its head's end) and a boat's thwarts from its design: where each is, which way one faces on it, sitting or lying, and how many it takes. The same for the same seed (D2). An empty hand that meets one in reach settles you on its nearest free spot; moving the feet stands you up as it always did (Rest). Village lays the logs, the bench and the mats by the same numbers (Land/VillageLayout); RestingPlacesTests (core) proves it.
+// Resting places (L16; GLOSSARY: resting place; the user: "sit on little stones, maybe sleep on a bed in a hut and pass time"): the places the village already lays that a player can sit or lie on, worked out from the village's and the huts' own recipes (the four logs round the fire, two sitters on each, all facing the same way round, the bench by the shelter, the three sleeping mats in each hut and every mat in the village's other rooms (C149: the long houses, VillageHomes), the dock's edges and its head's end) and a boat's thwarts from its design: where each is, which way one faces on it, sitting or lying, and how many it takes. The same for the same seed (D2). An empty hand that meets one in reach settles you on its nearest free spot; moving the feet stands you up as it always did (Rest). Village lays the logs, the bench and the mats by the same numbers (Land/VillageLayout); RestingPlacesTests (core) proves it.
 public static class RestingPlaces
 {
     public enum Kind { FireLog, Bench, Bed, DockEdge, DockHead, Thwart }
@@ -69,6 +69,10 @@ public static class RestingPlaces
         places.Add(new Place(Kind.Bench, middle + Ahead(facing + 90f) * VillageLayout.BenchOut + Ahead(facing - 90f) * (VillageLayout.BenchDeep * 0.5f - Rest.EdgeIn) + Vector3.up * VillageLayout.BenchTop, facing - 90f, Rest.Pose.Sitting, 3));
         var huts = HutPlan.All(seed, middle, facing);
         for (int i = 0; i < huts.Count; i++) Beds(places, seed, huts[i], i);
+        if (VillageHomes.Laid?.Rooms(seed) is { } rooms)
+            for (int k = 0; k < rooms.Count; k++)
+                foreach (var (at, way) in rooms[k].beds)
+                    places.Add(new Place(Kind.Bed, at, way, Rest.Pose.Lying, 1, huts.Count + k));
         Dock(places, plan, deck, dockWide, toSea, facing);
         return places;
     }

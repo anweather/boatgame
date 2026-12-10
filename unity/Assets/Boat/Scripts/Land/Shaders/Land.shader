@@ -14,7 +14,7 @@
 // Its green looks toned to the home island's and grained by its layers (F42, a over 1: MadeLooks.Toned, MadeTurf).
 // An island's near and far ground and rocks cross-fade by the LoD dither at their line (F51, SmallLevels, LOD_FADE_CROSSFADE).
 // The valley isle's cells drawn on it (I26b, ValleyCells.hlsl): burning ground aglow, scorched charred, wet darker and glossy.
-// The home village's own ground (C149, VillageGroundMap): trodden earth where its plan clears it (r), worn bare and darker down its ways and in rings at its doors and seats (g), damp at every foot (b, lusher where it is grass), shaded under and close round what is built (a: C150's baked contact shade at every wall foot, post and stilt, under a raised floor and the eaves, with the roofs' drip lines), each edge broken by noise finer than its map.
+// The home village's own ground (C149, VillageGroundMap): trodden earth where its plan clears it (r), worn bare and darker down its ways and in rings at its doors and seats (g), damp at every foot (b, lusher where it is grass), shaded under and close round what is built (a: C150's baked contact shade at every wall foot, post and stilt, under a raised floor and the eaves, with the roofs' drip lines), each edge broken by noise finer than its map; the trodden earth mottled from dark packed earth to pale loose sand with darker duff and small stones; each way drawn from its own map (_VillageWays: how far its middle is, its wear, its half width), its edge ragged, darker packed where the feet go and looser and paler at its sides, grass tufts creeping in, and a grass strip down the middle of the less worn.
 Shader "Boat/Land"
 {
     Properties
@@ -38,6 +38,7 @@ Shader "Boat/Land"
         _MadeLook ("A generated island's own ground looks", Float) = 0
         _VillageGround ("The village's own ground", 2D) = "black" {}
         _VillageGroundRect ("The village's ground's place", Vector) = (0, 0, 0, 0)
+        _VillageWays ("The village's ways", 2D) = "black" {}
     }
     SubShader
     {
@@ -61,6 +62,7 @@ Shader "Boat/Land"
         TEXTURE2D(_WetSandTex);
         TEXTURE2D(_PalmShade);
         TEXTURE2D(_VillageGround);
+        TEXTURE2D(_VillageWays);
         float4 _WetSandRect, _WetSandLook;
 
         float WetSandAt(float2 texelAt, float2 size)
@@ -313,11 +315,42 @@ Shader "Boat/Land"
                 {
                     float broken = (Noise(q * 1.3 + 5.0) - 0.5) * 0.42 + (Noise(q * 4.1 + 17.0) - 0.5) * 0.24 + (Noise(q * 13.0 + 31.0) - 0.5) * 0.1;
                     float trod = smoothstep(0.3, 0.7, village.r + broken);
-                    half3 earth = lerp(_Worn.rgb, _Sand.rgb * half3(0.82, 0.78, 0.72), 0.45 + 0.3 * Noise(q * 0.45 + 3.0)) * (0.88 + 0.24 * rough);
-                    earth = lerp(_Sand.rgb * half3(0.9, 0.87, 0.82) * (0.92 + 0.12 * rough), earth, smoothstep(0.15, 0.55, green));
-                    earth *= lerp(half3(1.0, 1.0, 1.0), half3(0.9, 0.92, 0.96), smoothstep(0.55, 0.8, Noise(q * 2.2 + 9.0)));
+                    float onGrass = smoothstep(0.15, 0.55, green);
+                    float m1 = Noise(q * 0.45 + 3.0), m2 = Noise(q * 1.7 + 41.0), m3 = Noise(q * 6.5 + 77.0);
+                    half3 packed = _Worn.rgb * half3(0.82, 0.77, 0.71);
+                    half3 loose = _Sand.rgb * half3(0.95, 0.91, 0.84);
+                    half3 duff = lerp(_Worn.rgb, _Earth.rgb, 0.5) * 0.82;
+                    float mottle = saturate(0.5 + (m1 - 0.5) * 1.2 + (m2 - 0.5) * 0.8 + (m3 - 0.5) * 0.4);
+                    half3 earth = lerp(packed, loose, 0.25 + 0.5 * smoothstep(0.2, 0.8, mottle));
+                    earth = lerp(earth, duff, smoothstep(0.55, 0.8, Noise(q * 0.9 + 13.0)) * 0.4);
+                    float2 speckCell = floor(q * 7.0);
+                    float2 speckAt = frac(q * 7.0) - 0.5 - (float2(Hash(speckCell + 3.1), Hash(speckCell + 7.3)) - 0.5) * 0.4;
+                    float speck = step(0.9, Hash(speckCell)) * (1.0 - smoothstep(0.12, 0.24, length(speckAt)));
+                    earth *= 1.0 - 0.3 * speck * smoothstep(0.3, 0.7, m2);
+                    earth *= 0.86 + 0.28 * rough;
+                    half3 sandy = _Sand.rgb * half3(0.9, 0.87, 0.82) * (0.92 + 0.12 * rough) * lerp(0.94, 1.04, m2);
+                    earth = lerp(sandy, earth, onGrass);
                     color = lerp(color, earth, trod);
-                    float bareWorn = smoothstep(0.2, 0.75, village.g + broken * 0.7) * trod;
+                    half4 way = SAMPLE_TEXTURE2D_LOD(_VillageWays, sampler_LinearClamp, (q - _VillageGroundRect.xy) * _VillageGroundRect.zw, 0);
+                    float onWay = 0.0;
+                    [branch] if (way.a > 0.5 && way.r < 0.99)
+                    {
+                        float halfWide = max(way.b * 2.0, 0.1), wear = way.g;
+                        float wobble = (Noise(q * 0.7 + 91.0) - 0.5) * 0.3 + (Noise(q * 3.2 + 57.0) - 0.5) * 0.2 + (Noise(q * 11.0 + 5.0) - 0.5) * 0.1;
+                        float rel = (way.r * 2.0 + wobble) / halfWide;
+                        onWay = 1.0 - smoothstep(0.82, 1.0, rel);
+                        float feet = 1.0 - smoothstep(0.05, 0.8, rel);
+                        half3 path = lerp(loose * (0.9 + 0.18 * m2), packed * lerp(0.95, 0.8, wear) * (0.88 + 0.24 * m3), feet * (0.35 + 0.65 * wear));
+                        path *= 0.9 + 0.2 * rough;
+                        float strip = (1.0 - smoothstep(0.5, 0.8, wear)) * (1.0 - smoothstep(0.14, 0.32, rel + (Noise(q * 4.0 + 21.0) - 0.5) * 0.25));
+                        float creep = smoothstep(0.5, 1.0, rel) * (1.0 - 0.7 * wear) + (1.0 - wear) * 0.2;
+                        float clumps = Noise(q * 8.5 + 63.0) * 0.6 + Noise(q * 21.0 + 29.0) * 0.4;
+                        float tufts = smoothstep(1.0 - creep * 0.6, 1.06 - creep * 0.6, clumps);
+                        path = lerp(sandy * lerp(1.0, 0.95, feet), path, onGrass);
+                        path = lerp(path, lerp(turf, packed, 0.3) * (0.8 + 0.3 * m3), saturate(max(strip * (0.55 + 0.35 * Noise(q * 9.0 + 2.0)), tufts * 0.8)) * onGrass);
+                        color = lerp(color, path, onWay);
+                    }
+                    float bareWorn = smoothstep(0.2, 0.75, village.g + broken * 0.7) * trod * (1.0 - onWay);
                     color = lerp(color, color * half3(0.86, 0.83, 0.8), bareWorn * 0.7);
                     float dampHere = village.b * (0.75 + 0.5 * Noise(q * 3.3 + 11.0));
                     float lushHere = dampHere * green * (1.0 - trod);

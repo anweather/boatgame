@@ -119,10 +119,31 @@ public class HomeVillageTests
     }
 
     [Test]
+    public void EveryLongHouseHasABedForEveryMatItsHouseholdSleepsOnInsideItsWalls()
+    {
+        foreach (var h in Plan.huts.Where(h => h.form == HomeForm.Long))
+        {
+            var beds = Plan.Beds(h.index);
+            Assert.AreEqual(h.household.Mats, beds.Count, h.name);
+            foreach (var (at, y, facing) in beds)
+            {
+                Assert.Less(h.Outside(at), -0.3f, h.name + ": a bed inside its walls");
+                Assert.AreEqual(h.floor, y, 0.05f, h.name + ": a bed on its floor");
+                Assert.LessOrEqual(Mathf.Abs(Mathf.DeltaAngle(facing, h.doorTo)), 90.01f, h.name + ": feet toward the door's side");
+                Assert.Less(h.Outside(at - HomeVillageSite.Compass(facing) * (1f - HomeVillagePlan.BedHips)), -0.05f, h.name + ": a sleeper's head inside its walls");
+            }
+            for (int i = 0; i < beds.Count; i++)
+                for (int j = i + 1; j < beds.Count; j++)
+                    Assert.Greater((beds[i].at - beds[j].at).magnitude, 0.8f, h.name + ": beds apart");
+        }
+    }
+
+    [Test]
     public void EveryHutHasAHouseholdAndTheVillageItsTrades()
     {
         var homes = Plan.huts.Where(h => h.form != HomeForm.Shed).ToList();
         Assert.IsTrue(homes.All(h => h.household != null && h.household.People > 0 && !string.IsNullOrEmpty(h.household.who)));
+        Assert.AreEqual(Settlement.HomeVillagePeople, homes.Sum(h => h.household.People), "the economy's home village holds the plan's people");
         var trades = homes.Select(h => h.household.trade).ToList();
         foreach (var t in new[] { HomeTrade.Fisher, HomeTrade.Weaver, HomeTrade.Boatwright, HomeTrade.NetMender })
             Assert.Contains(t, trades);
