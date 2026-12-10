@@ -9,7 +9,7 @@ using UnityEngine;
 // hour: a light to steer home by at night, and their light lies on the water (Sea.shader, _FireAt).
 // The torches are loose things (B83: Torches), the dock's two and four spares on a rack by the fire.
 // By day the fire is banked; day and night its smoke stands over the village and leans with the wind:
-// the sign of home from out at sea. No one lives in it yet. The hill path leaves it for the shrine at the
+// the sign of home from out at sea; by day a soft shadowless fill stands in each long house, the light through its door and plaited walls (C149). No one lives in it yet. The hill path leaves it for the shrine at the
 // island's top (B81: HillPath, Shrine). Laid, its parts are merged by look into whole, plain and block levels by distance
 // (F50: VillageStandIns, VillageLevels), the block laid by the same calls; its glow and smoke are drawn as they were.
 public class Village : MonoBehaviour
@@ -251,7 +251,10 @@ public class Village : MonoBehaviour
 
     readonly List<VillageRoom> rooms = new();
     readonly List<(Light light, ParticleSystem flames, float size)> hearths = new();
+    readonly List<Light> daylit = new();
     public const float HearthBright = 3.2f, LampBright = 1.4f, HearthSize = 0.28f, LampSize = 0.12f, HearthUp = 0.25f, LampUp = 0.3f;
+    public const float DaylightBright = 2.4f, DaylightUp = 1.6f, DaylightReach = 1.15f, DaylightFrom = 6.4f, DaylightTo = 17.6f, DaylightRises = 1.2f;
+    public static readonly Color DaylightColour = new(1f, 0.93f, 0.8f);
 
     public IReadOnlyList<VillageRoom> Rooms => rooms;
     public int HomeHearths => hearths.Count;
@@ -272,7 +275,23 @@ public class Village : MonoBehaviour
         if (VillageHomes.Laid.Rooms(seed) is not { } laid) return;
         rooms.AddRange(laid);
         foreach (var r in rooms)
+        {
             if (r.hearth || r.lamp) AddHearth(r.fire + Vector3.up * (r.hearth ? HearthUp : LampUp), r.hearth ? HearthSize : LampSize, r.Reach);
+            AddDaylight(r);
+        }
+    }
+
+    void AddDaylight(VillageRoom r)
+    {
+        var go = new GameObject("Daylight in");
+        go.transform.SetParent(transform, false);
+        go.transform.position = r.floor + Vector3.up * Mathf.Min(r.high * 0.6f, DaylightUp);
+        var light = go.AddComponent<Light>();
+        light.type = LightType.Point;
+        light.color = DaylightColour;
+        light.range = Mathf.Max(r.halfWide, r.halfDeep) * DaylightReach;
+        light.shadows = LightShadows.None;
+        daylit.Add(light);
     }
 
     void AddHearth(Vector3 at, float size, float reach)
@@ -734,6 +753,12 @@ public class Village : MonoBehaviour
             light.enabled = lit;
             float flicker = 0.8f + 0.13f * Mathf.Sin(t * 9.3f + i * 1.7f) + 0.08f * Mathf.Sin(t * 21.1f + i * 0.6f) + 0.05f * Mathf.Sin(t * 4.1f + i);
             light.intensity = (size >= HearthSize ? HearthBright : LampBright) * flicker;
+        }
+        float day = Mathf.Clamp01((hour - DaylightFrom) / DaylightRises) * Mathf.Clamp01((DaylightTo - hour) / DaylightRises);
+        foreach (var light in daylit)
+        {
+            light.enabled = day > 0.01f;
+            light.intensity = DaylightBright * day;
         }
         Nearest(cam != null ? cam.transform.position : Fire, hour);
         Shader.SetGlobalVectorArray(FireAtId, fireAt);

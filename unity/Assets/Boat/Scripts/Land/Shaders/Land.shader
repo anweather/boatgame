@@ -14,7 +14,7 @@
 // Its green looks toned to the home island's and grained by its layers (F42, a over 1: MadeLooks.Toned, MadeTurf).
 // An island's near and far ground and rocks cross-fade by the LoD dither at their line (F51, SmallLevels, LOD_FADE_CROSSFADE).
 // The valley isle's cells drawn on it (I26b, ValleyCells.hlsl): burning ground aglow, scorched charred, wet darker and glossy.
-// The home village's own ground (C149, VillageGroundMap): trodden earth where its plan clears it (r), worn bare and darker down its ways and in rings at its doors and seats (g), damp at every foot (b, lusher where it is grass), shaded under and close round what is built (a: C150's baked contact shade at every wall foot, post and stilt, under a raised floor and the eaves, with the roofs' drip lines), each edge broken by noise finer than its map; the trodden earth mottled from dark packed earth to pale loose sand with darker duff and small stones; each way drawn from its own map (_VillageWays: how far its middle is, its wear, its half width), its edge ragged, darker packed where the feet go and looser and paler at its sides, grass tufts creeping in, and a grass strip down the middle of the less worn.
+// The home village's own ground (C149, VillageGroundMap): trodden earth where its plan clears it (r), worn bare and darker down its ways and in rings at its doors and seats (g), damp at every foot (b, lusher where it is grass), shaded under and close round what is built (a: C150's baked contact shade at every wall foot, post and stilt, under a raised floor and the eaves, with the roofs' drip lines), each edge broken by noise finer than its map; the trodden earth mottled from dark packed earth to pale loose sand with darker duff and small stones, its gaps well inside it loose sand and never lush, not the island's ground; each way drawn from its own map (_VillageWays: how far its middle is, its wear, its half width), its edge ragged and soft over a third of its half width, darker packed where the feet go and looser and paler at its sides, grass tufts creeping in, and a grass strip down the middle of the less worn; across trodden earth a way is only its darker packed line where the feet go.
 Shader "Boat/Land"
 {
     Properties
@@ -330,7 +330,8 @@ Shader "Boat/Land"
                     earth *= 0.86 + 0.28 * rough;
                     half3 sandy = _Sand.rgb * half3(0.9, 0.87, 0.82) * (0.92 + 0.12 * rough) * lerp(0.94, 1.04, m2);
                     earth = lerp(sandy, earth, onGrass);
-                    color = lerp(color, earth, trod);
+                    half3 gaps = lerp(sandy, loose * (0.9 + 0.18 * m2), onGrass);
+                    color = lerp(lerp(color, gaps, smoothstep(0.55, 0.9, village.r)), earth, trod);
                     half4 way = SAMPLE_TEXTURE2D_LOD(_VillageWays, sampler_LinearClamp, (q - _VillageGroundRect.xy) * _VillageGroundRect.zw, 0);
                     float onWay = 0.0;
                     [branch] if (way.a > 0.5 && way.r < 0.99)
@@ -338,7 +339,7 @@ Shader "Boat/Land"
                         float halfWide = max(way.b * 2.0, 0.1), wear = way.g;
                         float wobble = (Noise(q * 0.7 + 91.0) - 0.5) * 0.3 + (Noise(q * 3.2 + 57.0) - 0.5) * 0.2 + (Noise(q * 11.0 + 5.0) - 0.5) * 0.1;
                         float rel = (way.r * 2.0 + wobble) / halfWide;
-                        onWay = 1.0 - smoothstep(0.82, 1.0, rel);
+                        onWay = 1.0 - smoothstep(0.62, 1.12, rel + (Noise(q * 17.0 + 3.0) - 0.5) * 0.3);
                         float feet = 1.0 - smoothstep(0.05, 0.8, rel);
                         half3 path = lerp(loose * (0.9 + 0.18 * m2), packed * lerp(0.95, 0.8, wear) * (0.88 + 0.24 * m3), feet * (0.35 + 0.65 * wear));
                         path *= 0.9 + 0.2 * rough;
@@ -347,13 +348,14 @@ Shader "Boat/Land"
                         float clumps = Noise(q * 8.5 + 63.0) * 0.6 + Noise(q * 21.0 + 29.0) * 0.4;
                         float tufts = smoothstep(1.0 - creep * 0.6, 1.06 - creep * 0.6, clumps);
                         path = lerp(sandy * lerp(1.0, 0.95, feet), path, onGrass);
-                        path = lerp(path, lerp(turf, packed, 0.3) * (0.8 + 0.3 * m3), saturate(max(strip * (0.55 + 0.35 * Noise(q * 9.0 + 2.0)), tufts * 0.8)) * onGrass);
+                        path = lerp(path, lerp(turf, packed, 0.3) * (0.8 + 0.3 * m3), saturate(max(strip * (0.55 + 0.35 * Noise(q * 9.0 + 2.0)), tufts * 0.8)) * onGrass * (1.0 - trod));
+                        path = lerp(path, lerp(earth, packed * lerp(0.95, 0.8, wear) * (0.88 + 0.24 * m3), feet * (0.35 + 0.65 * wear)), trod);
                         color = lerp(color, path, onWay);
                     }
                     float bareWorn = smoothstep(0.2, 0.75, village.g + broken * 0.7) * trod * (1.0 - onWay);
                     color = lerp(color, color * half3(0.86, 0.83, 0.8), bareWorn * 0.7);
                     float dampHere = village.b * (0.75 + 0.5 * Noise(q * 3.3 + 11.0));
-                    float lushHere = dampHere * green * (1.0 - trod);
+                    float lushHere = dampHere * smoothstep(0.45, 0.85, green) * (1.0 - trod) * (1.0 - smoothstep(0.5, 0.85, village.r));
                     color = lerp(color, _Lush.rgb * (0.75 + 0.35 * rough), saturate(lushHere * 0.65));
                     color *= lerp(1.0, 0.82, saturate(dampHere * (0.3 + 0.5 * trod)));
                     float shade = village.a * (0.8 + 0.2 * Noise(q * 9.0 + 23.0));

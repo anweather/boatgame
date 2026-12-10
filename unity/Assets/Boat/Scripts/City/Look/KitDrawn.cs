@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Building kit recipes drawn (C45, for C44 too): a KitMesh (one or many recipes added, each placed and turned) made into a child under the parent a skin, one mesh a look in the kit's paint for it (Paint: the kit look's material from the material library's face, M04, in place of the scene's copy KitPaints; by KitMesh.PaintOf) coloured so it averages the look's own colour (KitMesh.ColourOf) over the paint's texture (made by the library, MaterialFaces' Averaging: its colour divided by the texture's mean, in linear light, measured by StandInLooks: the kit's bark under the bone city's kelp drew it near black), one material a look kept for every caller; a look drawn indoors (C66) in its own colour, its renderer carrying its shade in its rendering layers (IndoorLayer) for the kit's shader to light it as its room is (KitIndoors.hlsl), the indoor globals' reaches set with the first material; solid gives each skin a mesh collider (static), else none; Paletted (F47, a city's plain and block levels) a KitMesh as one mesh in one material, each look's corners pointing at its colour (KitMesh.ColourOf) in a palette texture a texel a look (the kit's stone with no maps, StandInLooks.Paletted, PaletteSize looks), so a tile at distance is one draw, its colours the averages the near looks are drawn to; a skin in the missing look (C109, CityLooks.Missing) drawn in the library's one missing material, its corners given the checker's UVs face by face (Checked: each face's least corner starts a magenta check, Swatches.MissingCheck a check); a limewashed or cob wall's renderer carrying Washed in its rendering layers, for the kit's shader to weather it, and a hollow cottage's inner lining and every look drawn sheltered (KitMesh.Sheltered, Sooted: the things indoors) Sheltered, for it to leave it clean of the ground's stain (KitGround.hlsl); Post a round post from a foot to a top in a paint (T114: the city's piers, bollards and sign posts, in place of the game's kit's).
+// Building kit recipes drawn (C45, for C44 too): a KitMesh (one or many recipes added, each placed and turned) made into a child under the parent a skin, one mesh a look in the kit's paint for it (Paint: the kit look's material from the material library's face, M04, in place of the scene's copy KitPaints; by KitMesh.PaintOf) coloured so it averages the look's own colour (KitMesh.ColourOf) over the paint's texture (made by the library, MaterialFaces' Averaging: its colour divided by the texture's mean, in linear light, measured by StandInLooks: the kit's bark under the bone city's kelp drew it near black), one material a look kept for every caller; a look drawn indoors (C66) in its own colour, its renderer carrying its shade in its rendering layers (IndoorLayer) for the kit's shader to light it as its room is (KitIndoors.hlsl), the indoor globals' reaches set with the first material; solid gives each skin a mesh collider (static), else none; Paletted (F47, a city's plain and block levels) a KitMesh as one mesh in one material, each look's corners pointing at its colour (KitMesh.ColourOf) in a palette texture a texel a look (the kit's stone with no maps, StandInLooks.Paletted, PaletteSize looks), so a tile at distance is one draw, its colours the averages the near looks are drawn to; a skin in the missing look (C109, CityLooks.Missing) drawn in the library's one missing material, its corners given the checker's UVs face by face (Checked: each face's least corner starts a magenta check, Swatches.MissingCheck a check); a limewashed or cob wall's renderer carrying Washed in its rendering layers, for the kit's shader to weather it, and a hollow cottage's inner lining and every look drawn sheltered (KitMesh.Sheltered, Sooted: the things indoors) Sheltered, for it to leave it clean of the ground's stain (KitGround.hlsl); Post a round post from a foot to a top in a paint (T114: the city's piers, bollards and sign posts, in place of the game's kit's); the plaited look (CityLooks.Plait, C149) given UVs by the metre on each face's own plane (Metred) and drawn in Paint's plaited frond, so a woven wall's strips run on across its panels.
 public static class KitDrawn
 {
     static readonly Dictionary<string, Material> materials = new();
@@ -30,6 +30,7 @@ public static class KitDrawn
         m.SetNormals(k.normals);
         m.SetTriangles(k.triangles, 0);
         if (k.look == CityLooks.Missing) m.SetUVs(0, Checked(k));
+        else if (Plaited(k.look)) m.SetUVs(0, Metred(k, PlaitMetres));
         m.RecalculateBounds();
         go.AddComponent<MeshFilter>().sharedMesh = m;
         var drawn = go.AddComponent<MeshRenderer>();
@@ -39,6 +40,27 @@ public static class KitDrawn
         else if (k.look == CityLooks.Lining || KitMesh.IsSheltered(k.look)) drawn.renderingLayerMask |= Sheltered;
         if (solid) go.AddComponent<MeshCollider>().sharedMesh = m;
         return drawn;
+    }
+
+    public const float PlaitMetres = 0.6f;
+    static Texture2D plait;
+
+    public static bool Plaited(string look) => KitMesh.Outdoors(look) == CityLooks.Plait;
+
+    public static List<Vector2> Metred(KitMesh.Skin k, float metres)
+    {
+        var uvs = new List<Vector2>(k.vertices.Count);
+        if (k.vertices.Count == 0) return uvs;
+        var first = k.vertices[0];
+        var origin = new Vector3(Mathf.Floor(first.x / metres), Mathf.Floor(first.y / metres), Mathf.Floor(first.z / metres)) * metres;
+        for (int i = 0; i < k.vertices.Count; i++)
+        {
+            var p = k.vertices[i] - origin;
+            var n = k.normals[i];
+            var along = new Vector3(-n.z, 0f, n.x);
+            uvs.Add(Mathf.Abs(n.y) > 0.7f || along.sqrMagnitude < 1e-6f ? new Vector2(p.x, p.z) / metres : new Vector2(Vector3.Dot(p, along.normalized), p.y) / metres);
+        }
+        return uvs;
     }
 
     public static List<Vector2> Checked(KitMesh.Skin k)
@@ -181,7 +203,10 @@ public static class KitDrawn
         var from = Paint(paint);
         if (from == null) return null;
         if (materials.Count == 0) Indoors();
-        var mat = MaterialFaces.Materials.Averaging(paint, KitMesh.ColourOf(KitMesh.Outdoors(look)), MeanSide, from.name + " (" + look + ")");
+        if (Plaited(look) && plait == null) plait = global::Paint.Plait();
+        var mat = Plaited(look)
+            ? MaterialFaces.Materials.Averaging(paint, plait, KitMesh.ColourOf(KitMesh.Outdoors(look)), MeanSide, from.name + " (" + look + ")")
+            : MaterialFaces.Materials.Averaging(paint, KitMesh.ColourOf(KitMesh.Outdoors(look)), MeanSide, from.name + " (" + look + ")");
         materials[look] = mat;
         return mat;
     }

@@ -1,12 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The starting village drawn into the island's ground (C149): a map over the village at Texel, each texel how trodden its ground is (the plan's cleared footprints and ways, and the worn rings at every door, the fire's seats, the bench, the posts and the gong), how worn bare it is down the middle of a way or in a ring (only the way to the dock worn deep, Wear), how damp it is in a soft band round every hut's foot, post and stilt, piece and thing, and how shaded close round and under what is built (C150's contact shade baked from the plan: every wall foot, post and stilt, under a raised floor and the eaves, with each roof's drip line); the heights the kit's ground stain reads (none inside a walled home, so its inner faces stay clean, none over the sea) and the top of each home's wall under its eaves, which shades the wall below it; and a second map of the ways alone (Ways: how far the nearest way's middle is, how worn it is and how wide there, its width swelling and narrowing along it, HalfAt), which the land's shader draws each way from, ragged, darker where the feet go, looser and paler at its edges, grass creeping in and down the middle of the less worn; and the island's own small plants tucked at the backs and sides of the homes, never by a door, on a way or on a thing.
+// The starting village drawn into the island's ground (C149): a map over the village at Texel, each texel how trodden its ground is (the plan's cleared footprints and ways, and the worn rings at every door, the fire's seats, the bench, the posts and the gong), how worn bare it is down the middle of a way or in a ring (only the way to the dock worn deep, Wear), how damp it is in a soft band round every hut's foot, post and stilt, piece and thing (but the fire, its seats and the bench, dry ground, ByTheFire), and how shaded close round and under what is built (C150's contact shade baked from the plan: every wall foot, post and stilt, under a raised floor and the eaves, with each roof's drip line); the heights the kit's ground stain reads (none inside a walled home, so its inner faces stay clean, none over the sea) and the top of each home's wall under its eaves, which shades the wall below it; and a second map of the ways alone (Ways: how far the nearest way's middle is, how worn it is and how wide there, its width swelling and narrowing along it, HalfAt), which the land's shader draws each way from, ragged, darker where the feet go, looser and paler at its edges, grass creeping in and down the middle of the less worn; and the island's own small plants tucked at the backs and sides of the homes (a place taken tried again nearer the wall and a little round it, and small ferns and bushes hugging the walls between them, so a crowded hut still has its plants), never by a door, on a way or on a thing.
 public static class HomeVillageGround
 {
     public const float Texel = 0.5f, Around = 6f, DoorRing = 1.15f, SeatRing = 0.75f, PostRing = 1f, ContactReach = 1.3f, PostContact = 0.5f, PieceContact = 0.65f, ThingContact = 0.3f, UnderStilts = 0.55f;
     public const float Overhang = 0.55f, EavesEnds = 1.3f, EavesSides = 1.2f, RoundOverhang = 0.6f, DripWide = 0.28f, SeaLine = 0.15f;
-    public const float TuckFrom = 0.3f, TuckTo = 1.3f, TuckEvery = 0.6f, TuckShare = 0.8f, TuckDoorTurn = 50f, TuckDoorClear = 1.8f, TuckWayClear = 0.45f, TuckThingClear = 0.4f, TuckPieceClear = 0.9f;
+    public const float TuckFrom = 0.3f, TuckTo = 1.3f, TuckEvery = 0.6f, TuckShare = 0.8f, TuckDoorTurn = 50f, TuckDoorClear = 1.8f, TuckWayClear = 0.45f, TuckThingClear = 0.4f, TuckPieceClear = 0.9f, TuckHug = 0.22f, TuckHugShare = 0.55f;
+    public const int TuckTries = 4;
     public const float FootShade = 0.7f, FootDark = 0.85f, EavesDark = 0.3f, FloorDark = 0.55f, FloorDeep = 0.25f, FloorPast = 0.5f, PostShade = 0.35f, PieceShade = 0.35f, ThingShade = 0.25f, DripShare = 0.6f, TopPast = 0.15f;
     public const float Inside = 1e4f, WayReach = 2f, WayFade = 0.3f, WayWiden = 0.3f, WayKnots = 2.5f, LeastWear = 0.25f, MostWear = 0.65f;
     public const int Salt = 14990;
@@ -228,7 +229,7 @@ public static class HomeVillageGround
         }
         foreach (var piece in plan.pieces)
         {
-            if (!Kept(piece)) continue;
+            if (!Kept(piece) || ByTheFire(piece)) continue;
             float d = piece.Outside(p);
             if (d < PieceContact) most = Mathf.Max(most, 0.8f * Soft(1f - Mathf.Max(d, 0f) / PieceContact));
         }
@@ -272,6 +273,8 @@ public static class HomeVillageGround
         }
         return most;
     }
+
+    public static bool ByTheFire(HomePiece piece) => piece.kind is HomePieceKind.Fire or HomePieceKind.Seat or HomePieceKind.Bench;
 
     public static bool Kept(HomePiece piece) => piece.kind is not (HomePieceKind.Dock or HomePieceKind.DockHead or HomePieceKind.Landing or HomePieceKind.CanoeLaunch or HomePieceKind.WalkInHut or HomePieceKind.CanoeYard);
 
@@ -345,7 +348,12 @@ public static class HomeVillageGround
                 if (U01(plan, h.index, k, 2) > TuckShare) continue;
                 var way = HomeVillageSite.Compass(turn);
                 var at = Edge(h, way, Mathf.Lerp(TuckFrom, TuckTo, U01(plan, h.index, k, 3)));
+                for (int tried = 1; tried < TuckTries && !Free(plan, h, at); tried++)
+                    at = Edge(h, HomeVillageSite.Compass(turn + 10f * U(plan, h.index, k, 10 + tried)), Mathf.Lerp(TuckHug, TuckTo, U01(plan, h.index, k, 20 + tried) * (1f - tried / (float)TuckTries)));
                 if (!Free(plan, h, at)) continue;
+                var hugAt = Edge(h, HomeVillageSite.Compass(turn + 180f / n), Mathf.Lerp(TuckHug, TuckFrom, U01(plan, h.index, k, 30)));
+                if (U01(plan, h.index, k, 31) < TuckHugShare && Free(plan, h, hugAt))
+                    list.Add(new Tuck { at = hugAt, hut = h.index, kind = U01(plan, h.index, k, 32) < 0.7f ? TuckKind.Fern : TuckKind.Bush, size = Mathf.Lerp(0.35f, 0.7f, U01(plan, h.index, k, 33)), turn = 360f * U01(plan, h.index, k, 34) });
                 bool back = Mathf.Abs(Mathf.DeltaAngle(turn, h.doorTo)) > 120f;
                 float pick = U01(plan, h.index, k, 4);
                 var kind = back ? (pick < 0.12f ? TuckKind.Screwpine : pick < 0.75f ? TuckKind.Fern : TuckKind.Bush) : pick < 0.4f ? TuckKind.Fern : pick < 0.75f ? TuckKind.Bush : TuckKind.Flowering;

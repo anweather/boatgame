@@ -176,7 +176,7 @@ public static class HomeVillageDrawn
         mesh.Add(r, new Vector3(h.at.x, 0f, h.at.y), Quaternion.identity);
     }
 
-    public const float Weave = 0.22f, WeaveCourse = 0.1f, WeaveThick = 0.04f, WeaveProud = 0.014f, BindingThick = 0.05f, HipDip = 0.55f, FloorMatIn = 0.25f, FloorThick = KitRecipe.Settles + 0.03f, PostsEvery = 1.2f, PostOut = 0.07f, RaftersEvery = 1.1f, RidgeBundle = 0.3f, RidgePast = 0.35f, Horn = 0.7f;
+    public const float PanelRow = 0.55f, PanelLap = 0.06f, PanelStep = 0.012f, PanelKick = 3f, WeaveThick = 0.04f, BindingThick = 0.05f, HipDip = 0.55f, FloorBoard = 0.22f, FloorMatIn = 0.25f, FloorMatCovers = 0.55f, FloorThick = KitRecipe.Settles + 0.03f, PostsEvery = 1.2f, PostOut = 0.07f, RaftersEvery = 1.1f, RidgeBundle = 0.3f, RidgePast = 0.35f, Horn = 0.7f;
 
     static void LongHouse(KitMesh mesh, KitMesh woven, Transform homes, HomeVillagePlan plan, HomeHut h)
     {
@@ -184,9 +184,16 @@ public static class HomeVillageDrawn
         var origin = new Vector3(h.at.x, h.floor, h.at.y);
         var r = Recipe("long house", h.index);
         float w = h.wide * 0.5f, d = h.deep * 0.5f;
-        KitParts.Floor(r, CityLooks.WornPlank, new Vector3(-w, -FloorThick, -d), new Vector3(w, 0f, d));
-        r.Begin(KitPart.Plank, CityLooks.Mat);
-        r.Box(CityLooks.Mat, new Vector3(-w + FloorMatIn, 0f, -d + FloorMatIn), new Vector3(w - FloorMatIn, 0.012f, d - FloorMatIn));
+        int boards = Mathf.Max(1, Mathf.RoundToInt(2f * d / FloorBoard));
+        float board = 2f * d / boards;
+        for (int i = 0; i < boards; i++)
+        {
+            float tone = TestGround.Hash(h.index, i, 467), sink = TestGround.Hash(h.index, i, 491) * 0.004f;
+            string look = tone < 0.5f ? CityLooks.WornPlank : tone < 0.9f ? CityLooks.OldPlank : CityLooks.FreshPlank;
+            KitParts.Floor(r, look, new Vector3(-w, -FloorThick, -d + i * board), new Vector3(w, -sink, -d + (i + 1) * board));
+        }
+        r.Begin(KitPart.Plank, CityLooks.Plait);
+        r.Box(CityLooks.Plait, new Vector3(-w + FloorMatIn, 0f, -d + FloorMatIn), new Vector3(w - FloorMatIn, 0.012f, -d + 2f * d * FloorMatCovers));
         for (int s = -1; s <= 1; s += 2) KitParts.Beam(r, CityLooks.Log, new Vector3(-w - 0.15f, -0.2f, s * (d - 0.25f)), new Vector3(w + 0.15f, -0.2f, s * (d - 0.25f)), 0.16f);
         if (h.posts.Count > 0)
             for (int i = 0; i < h.posts.Count; i++)
@@ -259,32 +266,37 @@ public static class HomeVillageDrawn
 
     static void Woven(KitRecipe r, Vector3 from, Vector3 along, Vector3 outward, float length, float high, int seed, float gapFrom, float gapTo, float gapHigh)
     {
-        int courses = Mathf.Max(1, Mathf.RoundToInt(high / WeaveCourse));
-        float course = high / courses;
-        int tiles = Mathf.Max(1, Mathf.RoundToInt(length / Weave));
-        float tile = length / tiles;
+        int rows = Mathf.Max(1, Mathf.RoundToInt(high / PanelRow));
+        float row = high / rows;
+        int panels = Mathf.Max(1, Mathf.RoundToInt(length / PostsEvery));
+        float panel = length / panels;
         var face = Quaternion.LookRotation(outward, Vector3.up);
         bool Gap(float x0, float x1, float y0) => gapTo > gapFrom && x1 > gapFrom && x0 < gapTo && y0 < gapHigh;
-        for (int c = 0; c < courses; c++)
-            for (int t = 0; t < tiles; t++)
-            {
-                float x0 = t * tile, x1 = x0 + tile, y0 = c * course;
-                if (Gap(x0, x1, y0)) continue;
-                bool over = (t + c) % 4 < 2;
-                float jitter = TestGround.Hash(seed, c * 997 + t, 211);
-                var look = jitter > 0.82f ? CityLooks.OldThatch : CityLooks.Mat;
-                var at = from + along * ((x0 + x1) * 0.5f) + Vector3.up * (y0 + course * 0.5f) + outward * (over ? WeaveProud : -WeaveProud);
-                r.Begin(KitPart.Panel, look);
-                r.Add(SolidShape.Box, look, at, new Vector3(tile + (over ? 0.02f : -0.02f), course - 0.006f, WeaveThick), face * Quaternion.Euler(over ? 5f : -5f, 0f, 1.2f * jitter));
-            }
-        foreach (float y in new[] { high * 0.34f, high * 0.68f })
+        void Panel(float x0, float x1, int c, int t)
         {
-            float x = 0f;
+            if (x1 - x0 < 0.05f) return;
+            float y0 = c * row, jitter = TestGround.Hash(seed, c * 997 + t, 211);
+            float bottom = c == 0 ? y0 : y0 - PanelLap, top = y0 + row;
+            var at = from + along * ((x0 + x1) * 0.5f) + Vector3.up * ((bottom + top) * 0.5f) + outward * (c * PanelStep + (jitter - 0.5f) * 0.008f);
+            r.Begin(KitPart.Panel, CityLooks.Plait);
+            r.Add(SolidShape.Box, CityLooks.Plait, at, new Vector3(x1 - x0 + 0.03f, top - bottom, WeaveThick), face * Quaternion.Euler(-PanelKick, 0f, (jitter - 0.5f) * 1.2f));
+        }
+        for (int c = 0; c < rows; c++)
+            for (int t = 0; t < panels; t++)
+            {
+                float x0 = t * panel, x1 = x0 + panel;
+                if (!Gap(x0, x1, c * row)) { Panel(x0, x1, c, t); continue; }
+                Panel(x0, Mathf.Min(x1, gapFrom), c, t);
+                Panel(Mathf.Max(x0, gapTo), x1, c, t);
+            }
+        for (int c = 1; c < rows; c++)
+        {
+            float y = c * row, x = 0f;
             while (x < length)
             {
                 float next = x;
                 while (next < length && !Gap(next, next + 0.05f, y - 0.01f)) next += 0.05f;
-                if (next - x > 0.2f) KitParts.Beam(r, CityLooks.Pole, from + along * x + Vector3.up * y + outward * (WeaveProud + 0.035f), from + along * next + Vector3.up * y + outward * (WeaveProud + 0.035f), BindingThick);
+                if (next - x > 0.2f) KitParts.Beam(r, CityLooks.Pole, from + along * x + Vector3.up * y + outward * (c * PanelStep + WeaveThick), from + along * next + Vector3.up * y + outward * (c * PanelStep + WeaveThick), BindingThick);
                 x = next + 0.05f;
             }
         }
