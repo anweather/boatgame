@@ -1,6 +1,6 @@
 using System;
 
-// The world's chance moments (D23, B289): at most one waiting, none begun within Gap of the last one's start, each seen for Seen at the least, then settled by draws on the shared clock's ticks from the world's seed, the moment's place and the tick (Seeded.Chance), so every machine and every reload settles it the same; each kind's odds rise with its sign (ChanceRule).
+// The world's chance moments (D23, B289): at most one waiting, none begun within Gap of the last one's start, each seen for Seen at the least, then settled by draws on the shared clock's ticks from the world's seed, the moment's place and the tick (Seeded.Chance), so every machine and every reload settles it the same; each kind's odds rise with its sign (ChanceRule). A crew member's book follows the host's (Join, Heard, Leave): it begins none of its own, takes each moment the host began once, never one it has already settled, and draws it itself.
 public readonly struct ChanceRule
 {
     public readonly ChanceKind kind;
@@ -61,13 +61,32 @@ public sealed class ChanceBook
 
     public int Begun { get; private set; }
 
+    public bool Follows { get; private set; }
+
     public void Load(ChanceShared saved, double now)
     {
         shared = saved;
         if (IsWaiting) drawnTo = Math.Max(FirstTick(shared.waiting) - 1, TickOf(now));
     }
 
-    public bool CanBegin(double now) => !IsWaiting && now >= shared.quietUntil;
+    public void Join(ChanceShared host, double now)
+    {
+        Follows = true;
+        Load(host, now);
+    }
+
+    public void Heard(ChanceShared host)
+    {
+        if (!Follows) return;
+        Took(host.waiting);
+        shared.quietUntil = Math.Max(shared.quietUntil, host.quietUntil);
+    }
+
+    public void Leave() => Follows = false;
+
+    public static bool Newer(ChanceMoment started, ChanceShared have) => started.Waiting && started.began + Gap > have.quietUntil;
+
+    public bool CanBegin(double now) => !Follows && !IsWaiting && now >= shared.quietUntil;
 
     public bool Begin(ChanceKind kind, long place, double now, float sign)
     {
@@ -78,7 +97,7 @@ public sealed class ChanceBook
 
     public void Took(ChanceMoment started)
     {
-        if (!started.Waiting || started.Equals(shared.waiting)) return;
+        if (!Newer(started, shared)) return;
         shared.waiting = started;
         shared.quietUntil = Math.Max(shared.quietUntil, started.began + Gap);
         drawnTo = FirstTick(started) - 1;
