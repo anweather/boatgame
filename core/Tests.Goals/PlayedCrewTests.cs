@@ -241,9 +241,10 @@ public partial class PlayedCrewTests
         return row;
     }
 
-    static Run Play(int seed, CrewPlays plays, double hours, bool storms = true, AskPace pace = null, CrewPace crew = null, ShipPrice price = null, Sea sea = null)
+    static Run Play(int seed, CrewPlays plays, double hours, bool storms = true, AskPace pace = null, CrewPace crew = null, ShipPrice price = null, Sea sea = null, System.Action<Economy, Sea> lay = null)
     {
         var r = new Run { e = EconomyOf(seed), sea = sea ?? new Sea(seed, storms) };
+        lay?.Invoke(r.e, r.sea);
         var c = new PlayedCrew(r.e, r.sea, Home, Downs, plays, pace, crew, price);
         r.c = c;
         foreach (var h in c.Hoards) r.e.ledger.Name(h, "the crew");
@@ -255,6 +256,7 @@ public partial class PlayedCrewTests
             r.crewDaily.Add(crew.HeldCoins);
             foreach (var s in r.e.settlements.Values)
             {
+                if (s.place >= Places.Length) continue;
                 bool poor = s.chest.coins * PoorDivides < s.StartCoins;
                 r.poorNow[s.place] = poor ? r.poorNow[s.place] + 1 : 0;
                 r.longestPoor[s.place] = System.Math.Max(r.longestPoor[s.place], r.poorNow[s.place]);
@@ -602,5 +604,28 @@ public partial class PlayedCrewTests
             }
         TestContext.Out?.WriteLine(sb.ToString());
         Assert.IsEmpty(missed, "the economy's targets at 150 hours, every seed, on K29's rules");
+    }
+
+    [Test, Category("Long")]
+    public void TheEconomysTargetsHoldAtAHundredAndFiftyHoursWithABarterVillageAndHomesMarketRuns()
+    {
+        var rules = System.Array.Find(Changes, x => x.name == "all together");
+        var sb = new StringBuilder(PaceHead + "\n");
+        var missed = new List<string>();
+        foreach (int seed in FiveSeeds)
+        {
+            int far = -1;
+            var r = Play(seed, CrewPlays.Everything, 150, true, rules.pace(), rules.crew(), rules.price(), new Sea(seed, true, rules.peopledOnly, rules.askIslandsKm), (e, sea) =>
+            {
+                far = sea.AddFar();
+                Barter.Add(e, sea, far, SettlementKind.Village, sea.GoodsOf(far), FarFish);
+            });
+            Assert.GreaterOrEqual(far, 0, $"seed {seed}: a barter village");
+            var b = Snap(r, "with a barter village", seed);
+            sb.AppendLine(PaceRow(new Rules { name = "with a barter village" }, seed, r.at40, b) + $" trade runs {b.t.swapRuns}, gaining {b.t.swapGain}; market runs {b.t.marketRuns}");
+            if (!Holds(b)) missed.Add($"seed {seed}: {Misses(b)}");
+        }
+        TestContext.Out?.WriteLine(sb.ToString());
+        Assert.IsEmpty(missed, "the economy's targets at 150 hours with a barter village and home's market runs, K29's rules\n" + sb);
     }
 }

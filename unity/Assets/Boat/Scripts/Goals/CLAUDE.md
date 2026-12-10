@@ -106,7 +106,8 @@ into a settlement's chest; the goods spent are used up.
 - **`VillageWorks`** (`VillageWork`, `WorkPlan`, `Ladder`): a settlement's `works`; `PayIn`, `GiveIn`, `Raise` when the next
   rung is paid, each after the one below. The smokehouse (`Smoke` in the day), the loom house (`LoomTimes`), the
   signal fire (the game's), the longhouse (`Settlement.Grow`), the shipwright's shed (`ShedDivides`) and the dredged
-  quay (a lane to `quayLaneTo`, its trade ship fitted out from the village's chest).
+  quay (a lane to `quayLaneTo`, its trade ship fitted out from the village's spare, above its reserve: K23 and K24
+  together left home poor 97 days on seed 2 when it took the whole chest).
 - **Two shortages mended:** timber is used at `Market.TimberUsedMilli` (20, a fiftieth of a log a person a day; it was
   100, and the world had none by day 40), and weavers leave `Economy.WeaversLeaveDays` of flax (`weaversLeaveDays` on
   an economy; 0 is K22's way, when the world had no flax by day 10). `Market.Wants` is a setting: `UsesWith(milli)`.
