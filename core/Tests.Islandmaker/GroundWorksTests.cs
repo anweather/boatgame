@@ -107,7 +107,7 @@ public class GroundWorksTests
     [Test]
     public void TheHillsideByAVillageIsGrassedWhereItIsNotSteep()
     {
-        var g = (WorkedGround)TestGrounds.Of(FjordVillageDrawn.Key);
+        var g = (WorkedGround)TestGrounds.Of(FjordVillage.Key);
         var pad = g.Works.Pads[0];
         Assert.AreEqual(1f, g.Tended(pad.centre.x + 5f, pad.centre.y), 0.01f);
         Assert.AreEqual(0f, g.Tended(pad.centre.x + 400f, pad.centre.y + 400f), 0.01f);
@@ -136,9 +136,9 @@ public class GroundWorksTests
     [Test]
     public void TheQuarrysSpoilIsHeapedAndStrewn()
     {
-        var g = (WorkedGround)TestGrounds.Of(MountainVillageDrawn.Key);
+        var g = (WorkedGround)TestGrounds.Of(MountainVillage.Key);
         var spoil = (SpoilGround)g.Under;
-        var heap = MountainVillageDrawn.Of().heaps[0];
+        var heap = TestGroundVillages.Plan(MountainVillage.Key).heaps[0];
         var middle = Vector2.zero;
         foreach (var p in heap.outline) middle += p;
         middle /= heap.outline.Length;

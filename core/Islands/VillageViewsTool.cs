@@ -11,11 +11,11 @@ public static class VillageViewsTool
         if (args.Length < 3) { Console.WriteLine("village-views <fjord|coastal|mountain|field|forest> <views file>"); return 1; }
         var v = args[1] switch
         {
-            "fjord" => FjordVillageDrawn.Of(TestGroundVillages.Fjord),
-            "coastal" => CoastalVillageDrawn.Of(TestGroundVillages.Coastal),
-            "mountain" => MountainVillageDrawn.Of(),
-            "field" => FieldVillageDrawn.Of(TestGroundVillages.Field),
-            _ => ForestVillageDrawn.Of(),
+            "fjord" => TestGroundVillages.Plan(FjordVillage.Key),
+            "coastal" => TestGroundVillages.Plan(CoastalVillage.Key),
+            "mountain" => TestGroundVillages.Plan(MountainVillage.Key),
+            "field" => TestGroundVillages.Plan(FieldVillage.Key),
+            _ => TestGroundVillages.Plan(ForestVillage.Key),
         };
         foreach (var raw in File.ReadAllLines(args[2]))
         {
@@ -27,7 +27,7 @@ public static class VillageViewsTool
             var at = new Vector2(F(4), F(5));
             float house = float.MaxValue, bound = float.MaxValue;
             string houseIs = "", boundIs = "";
-            foreach (var h in v.houses)
+            foreach (var h in v.buildings)
             {
                 float d = HouseDistance(h, eye);
                 if (d < house) { house = d; houseIs = $"{h.walling} {h.wide:0}x{h.deep:0}"; }
@@ -48,7 +48,7 @@ public static class VillageViewsTool
             for (float s = 0.5f; s < 8f && blocked == "clear"; s += 0.25f)
             {
                 var p = eye + dir * s;
-                foreach (var h in v.houses) if (HouseDistance(h, p) < 0.05f) { blocked = $"a house at {s:0.0} m"; break; }
+                foreach (var h in v.buildings) if (HouseDistance(h, p) < 0.05f) { blocked = $"a house at {s:0.0} m"; break; }
                 foreach (var (l, kind) in v.bounds)
                     for (int i = 1; i < l.Length && blocked == "clear"; i++)
                         if (Segment(p, l[i - 1], l[i]) < 0.3f) blocked = $"a {kind} at {s:0.0} m";
@@ -69,9 +69,9 @@ public static class VillageViewsTool
         return 0;
     }
 
-    static bool Clear(VillageDrawing v, Vector2 eye, Vector2 at)
+    static bool Clear(SettlementPlan v, Vector2 eye, Vector2 at)
     {
-        foreach (var h in v.houses) if (HouseDistance(h, eye) < 3f) return false;
+        foreach (var h in v.buildings) if (HouseDistance(h, eye) < 3f) return false;
         foreach (var (l, kind) in v.bounds)
             for (int i = 1; i < l.Length; i++)
                 if (Segment(eye, l[i - 1], l[i]) < 2.5f) return false;
@@ -80,7 +80,7 @@ public static class VillageViewsTool
         for (float s = 0.5f; s < 8f; s += 0.25f)
         {
             var p = eye + dir * s;
-            foreach (var h in v.houses) if (HouseDistance(h, p) < 0.05f) return false;
+            foreach (var h in v.buildings) if (HouseDistance(h, p) < 0.05f) return false;
             foreach (var (l, kind) in v.bounds)
                 for (int i = 1; i < l.Length; i++)
                     if (Segment(p, l[i - 1], l[i]) < 0.3f) return false;
@@ -88,7 +88,7 @@ public static class VillageViewsTool
         return true;
     }
 
-    static float HouseDistance(VillageHouse h, Vector2 p)
+    static float HouseDistance(SettlementBuilding h, Vector2 p)
     {
         var d = p - h.at;
         float x = Mathf.Abs(Vector2.Dot(d, h.Across)) - h.wide * 0.5f, z = Mathf.Abs(Vector2.Dot(d, h.front)) - h.deep * 0.5f;

@@ -389,4 +389,88 @@ public static partial class CoastalVillage
                 if (Inside(poly, q)) at(q);
             }
     }
+
+    public const string Key = "coastal-village";
+
+    public static SettlementPlan Settlement(ISettlementGround ground) => Settlement(Make(ground));
+
+    public static SettlementPlan Settlement(CoastalVillagePlan plan)
+    {
+        var v = new SettlementPlan(Key);
+        foreach (var pad in plan.Pads()) v.pads.Add(SettlementPlan.Pad(pad.corners, pad.level, 0.6f));
+        int n = 0;
+        foreach (var b in plan.buildings)
+        {
+            n++;
+            float span = b.roof == CoastalRoofForm.LeanTo ? b.depth : b.depth * 0.5f;
+            float rise = span * Mathf.Tan(b.pitch * Mathf.Deg2Rad);
+            string wall = b.cover == CoastalRoofCover.Boards || b.use is CoastalUse.Pigsty or CoastalUse.Privy ? CityLooks.WornPlank : CityLooks.Rubble;
+            v.buildings.Add(new SettlementBuilding(b.at, b.front, b.width, b.depth, b.Floor, b.eaves, rise, wall, RoofOf(b.cover), b.roof == CoastalRoofForm.LeanTo, Lived(b.use), 8003 + n * 37, HouseholdOf(b), Walling(b, wall, 8003 + n * 37)));
+        }
+        foreach (var plot in plan.plots)
+            for (int i = 0; i < plot.corners.Length && i < plot.bounds.Length; i++)
+            {
+                var kind = plot.bounds[i];
+                if (kind is CoastalBound.Open or CoastalBound.Gate) continue;
+                var line = new[] { plot.corners[i], plot.corners[(i + 1) % plot.corners.Length] };
+                v.bounds.Add((line, kind switch
+                {
+                    CoastalBound.DryStoneWall or CoastalBound.MortaredWall => VillageBound.DryStone,
+                    CoastalBound.HedgeBank => VillageBound.HedgeBank,
+                    CoastalBound.Rails => VillageBound.Rails,
+                    _ => VillageBound.Wattle,
+                }));
+            }
+        foreach (var w in plan.ways) v.ways.Add((w.points, w.half));
+        foreach (var w in plan.works)
+        {
+            var first = w.points[0];
+            var last = w.points[^1];
+            switch (w.kind)
+            {
+                case CoastalWorkKind.Boat:
+                    v.boats.Add(((first + last) * 0.5f, FishingQuarter.Bearing(w.facing), false));
+                    break;
+                case CoastalWorkKind.NetRack:
+                    v.racks.Add((first, last));
+                    break;
+                case CoastalWorkKind.Slipway:
+                case CoastalWorkKind.DippingPlace:
+                case CoastalWorkKind.Footbridge:
+                    v.ways.Add((w.points, w.width * 0.5f));
+                    break;
+                case CoastalWorkKind.Capstan:
+                    v.things.Add((QuarterThing.Barrel, first, FishingQuarter.Bearing(w.facing)));
+                    break;
+            }
+        }
+        foreach (var c in plan.clutter)
+        {
+            if (c.kind == CoastalClutterKind.OldBoat) v.boats.Add((c.at, c.turn, true));
+            else v.things.Add((QuarterPieces.ThingNamed(c.kind.ToString()), c.at, c.turn));
+        }
+        return v.JoinEaves().Gated();
+    }
+
+    static SettlementHousehold HouseholdOf(CoastalBuilding b) => new(b.use == CoastalUse.House && b.standing == CoastalStanding.Gentry ? "Manor" : b.use.ToString(), b.name, b.use is CoastalUse.Cottage or CoastalUse.House or CoastalUse.Alehouse, b.use == CoastalUse.Alehouse ? CottageTrade.Alewife : CottageTrade.Fisher, StandingOf(b.standing));
+
+    static Standing StandingOf(CoastalStanding s) => s switch { CoastalStanding.Poor => Standing.Low, CoastalStanding.Middling => Standing.Middle, _ => Standing.High };
+
+    static string RoofOf(CoastalRoofCover cover) => cover switch
+    {
+        CoastalRoofCover.Slate => CityLooks.Slate,
+        CoastalRoofCover.Boards => CityLooks.WornPlank,
+        _ => CityLooks.Thatch,
+    };
+
+    static VillageWalling? Walling(CoastalBuilding b, string wall, int seed)
+    {
+        if (wall != CityLooks.Rubble) return null;
+        if (b.standing is CoastalStanding.Better or CoastalStanding.Gentry) return VillageWalling.Limewash;
+        bool lived = b.use is CoastalUse.Cottage or CoastalUse.Alehouse or CoastalUse.House;
+        if (lived && b.standing == CoastalStanding.Middling) return SettlementSums.Hash(seed, 1, 953) > 0f ? VillageWalling.Limewash : VillageWalling.Rubble;
+        return lived && SettlementSums.Hash(seed, 2, 953) > 0.6f ? VillageWalling.Limewash : VillageWalling.Rubble;
+    }
+
+    static bool Lived(CoastalUse use) => use is CoastalUse.Cottage or CoastalUse.House or CoastalUse.Alehouse or CoastalUse.BarkingHouse or CoastalUse.WashHouse;
 }

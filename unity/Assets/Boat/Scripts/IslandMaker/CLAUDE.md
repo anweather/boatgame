@@ -29,6 +29,19 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   (`ShapedSettlementGround`). `TestGroundVillages` holds each test ground's village laid once on its own ground; every
   plan is the one kept before the change, value for value (`SettlementPlansKeptTests`, a digest a village), and the
   fjord village laid on a made island with the fjord ground stamped in at any turn is the same plan.
+- **The settlement plan** (C163, D56's step 3): `SettlementPlan` (`City/Grounds/SettlementPlan.cs`) is the one plan
+  every maker gives: its `key`, pads, `buildings` (`SettlementBuilding`, each with its `SettlementHousehold`: the
+  building's use and name, whether it is lived in, its people's trade and standing), bounds and the gates cut where a way
+  crosses one (`Gated`), ways, boats, racks, things and spoil heaps. Each maker under `City/Villages/` gives one
+  (`Settlement(ground)`, or `Settlement(working)` from its own plan, now its working data); no adapter a village is
+  left. `TestGroundVillages.Plan(key)` is each test ground's settlement plan; the test grounds draw it
+  (`VillageGround.Make`, `QuarterPieces.Village`), the interiors (`CottageInteriors`) and the yards (`YardSites`) read
+  its buildings' households, and the rule "no way through a wall" is held once on it for every maker
+  (`WaysThroughWallsTests`). The quarter's plan holds its houses, road, lanes and fences, but the quarter is still drawn
+  from its own `QuarterPlan` (its cottages on their pads' aprons, its landing and green), until the one drawer (D56's
+  step 5). Every plan kept value for value (`SettlementPlansKeptTests`: each read back into the old drawing's shape
+  gives the digest kept of the old drawing) and every drawn kit, scatter, footing and earthwork the same
+  (`SettlementMeshesKeptTests`, long, digests taken on develop's code before the change).
 - **A site ground and the fjord island** (C168, D56's step 8): `SiteGround` keeps a hand-shaped ground exact inside its
   kept bounds and blends it into an island's own ground over its blend (`Blended`, `Weight`, `ToSite`, `ToIsland`,
   `Outline`); `FjordIsland` is the fjord test ground kept so inside an island fixed from home in the cold band, its own

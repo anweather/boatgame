@@ -482,7 +482,10 @@ and the sailing word follows once in brackets.
 **Settlement**, its **settlement plan**, the **ground it is handed**, its **site marks**, a **site ground** and the **kept ground**
 : A **settlement** is any place people live that is built the test grounds' way: a farmstead, a hamlet, a village, a
   quarter, a town (D56, proposed). Its **settlement plan** is the one plain plan every maker gives: pads, buildings with
-  their households, bounds and the ways through them, ways, yards and things, works and the ground map. The **ground it
+  their households, bounds and the ways through them, ways, yards and things, works and the ground map (`SettlementPlan`,
+  C163; a building is a `SettlementBuilding`, its **household** a `SettlementHousehold`: the building's use and name,
+  whether people live in it, their trade and standing). A **maker** is the code that lays one settlement's plan
+  (`FjordVillage`, `FishingQuarter`, ...); what it lays on the way (its own plan types) is its **working data**. The **ground it
   is handed** is the small face a maker reads instead of a ground by name (the height at a place, the water, the
   wetness, the look, a seed, the bounds; `ISettlementGround`, C162), filled by a test ground, the home island or a made
   island. Its **site marks** are the site's own landmarks in the ground's frame that a maker lays against (the field's

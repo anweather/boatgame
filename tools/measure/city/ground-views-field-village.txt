@@ -1,4 +1,4 @@
-# The field village (C145, FieldVillage drawn by FieldVillageDrawn): the fork cottages and the smithy about (255, 185),
+# The field village (C145, FieldVillage, its settlement plan drawn by QuarterPieces): the fork cottages and the smithy about (255, 185),
 # the row cottages (290, 190), the lane farm (171, 221), the hill farm (175, 284), the mill row (266, 90).
 #
 # name          eye-x eye-z eye-up   at-x at-z at-up   figure-x figure-z

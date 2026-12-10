@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-// The ground a settlement's maker is handed, filled three ways (D56, C162): from a test ground (its own heights as its makers read them, its water, its look and its site marks: SettlementGrounds holds one for each), from the home island's plan (PlannedSettlementGround, in MadeIslands, which sees the islands' plan) and from a made island's shape (IslandShape), with a site ground stamped in or not: a plan laid in a site ground's own frame is handed the site's heights inside its kept ground and the island's blended in outside it. TestGroundVillages are the test grounds' villages and quarter laid on their own grounds, each once.
+// The ground a settlement's maker is handed, filled three ways (D56, C162): from a test ground (its own heights as its makers read them, its water, its look and its site marks: SettlementGrounds holds one for each), from the home island's plan (PlannedSettlementGround, in MadeIslands, which sees the islands' plan) and from a made island's shape (IslandShape), with a site ground stamped in or not: a plan laid in a site ground's own frame is handed the site's heights inside its kept ground and the island's blended in outside it. TestGroundVillages are the test grounds' villages and quarter laid on their own grounds, each once, and each one's settlement plan.
 public sealed class TestSettlementGround : ISettlementGround
 {
     public const float WetWithin = 0.02f;
@@ -141,4 +141,19 @@ public static class TestGroundVillages
     public static TundraPad[] TundraPads => tundraPads.Value;
     public static QuarterPlan Quarter => quarter.Value;
     public static QuarterPlan QuarterIfLaid => quarter.IsValueCreated ? quarter.Value : null;
+
+    static readonly System.Collections.Generic.Dictionary<string, Lazy<SettlementPlan>> plans = new()
+    {
+        [FjordVillage.Key] = new(() => FjordVillage.Settlement(Fjord)),
+        [CoastalVillage.Key] = new(() => CoastalVillage.Settlement(Coastal)),
+        [FieldVillage.Key] = new(() => FieldVillage.Settlement(Field)),
+        [ForestVillage.Key] = new(() => ForestVillage.Settlement(ForestPads)),
+        [MountainVillage.Key] = new(() => MountainVillage.Settlement(MountainPads)),
+        [TundraVillage.Key] = new(() => TundraVillage.Settlement(TundraPads)),
+        [FishingQuarter.Key] = new(() => FishingQuarter.Settlement(Quarter)),
+    };
+
+    public static System.Collections.Generic.IEnumerable<string> Keys => plans.Keys;
+
+    public static SettlementPlan Plan(string key) => plans[key].Value;
 }

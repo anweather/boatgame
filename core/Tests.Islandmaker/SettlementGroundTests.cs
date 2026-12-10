@@ -60,7 +60,7 @@ public class SettlementGroundTests
             var outside = KeptMax + new Vector2(FjordIsland.Blend + 30f, 0f);
             Assert.AreEqual(shape.Height(site.ToIsland(outside)), ground.Height(outside.x, outside.y), 1e-4f, "past the blend the ground is the island's own");
             Assert.AreEqual(PlanDigest.Of(TestGroundVillages.Fjord), PlanDigest.Of(plan), $"turned {turn} degrees");
-            Assert.AreEqual(PlanDigest.Of(FjordVillageDrawn.Of(TestGroundVillages.Fjord)), PlanDigest.Of(FjordVillageDrawn.Of(plan)), $"drawn, turned {turn} degrees");
+            Assert.AreEqual(PlanDigest.Of(TestGroundVillages.Plan(FjordVillage.Key)), PlanDigest.Of(FjordVillage.Settlement(plan)), $"its settlement plan, turned {turn} degrees");
         }
     }
 

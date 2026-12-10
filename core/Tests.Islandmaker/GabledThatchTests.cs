@@ -94,14 +94,14 @@ public class GabledThatchTests
         Assert.AreEqual(2, r.near.Count(s => s.look == CityLooks.OldLog), "a log along each eave holding the turf");
     }
 
-    static IEnumerable<(string key, WorkedGround ground, VillageDrawing drawing)> Villages()
+    static IEnumerable<(string key, WorkedGround ground, SettlementPlan drawing)> Villages()
     {
-        yield return (CoastalVillageDrawn.Key, CoastalVillageDrawn.Make(), CoastalVillageDrawn.Of(TestGroundVillages.Coastal));
-        yield return (FieldVillageDrawn.Key, FieldVillageDrawn.Make(), FieldVillageDrawn.Of(TestGroundVillages.Field));
-        yield return (FjordVillageDrawn.Key, FjordVillageDrawn.Make(), FjordVillageDrawn.Of(TestGroundVillages.Fjord));
-        yield return (ForestVillageDrawn.Key, ForestVillageDrawn.Make(), ForestVillageDrawn.Of());
-        yield return (MountainVillageDrawn.Key, MountainVillageDrawn.Make(), MountainVillageDrawn.Of());
-        yield return (TundraVillageDrawn.Key, TundraVillageDrawn.Make(), TundraVillageDrawn.Of());
+        yield return (CoastalVillage.Key, (WorkedGround)TestGrounds.Of(CoastalVillage.Key), TestGroundVillages.Plan(CoastalVillage.Key));
+        yield return (FieldVillage.Key, (WorkedGround)TestGrounds.Of(FieldVillage.Key), TestGroundVillages.Plan(FieldVillage.Key));
+        yield return (FjordVillage.Key, (WorkedGround)TestGrounds.Of(FjordVillage.Key), TestGroundVillages.Plan(FjordVillage.Key));
+        yield return (ForestVillage.Key, (WorkedGround)TestGrounds.Of(ForestVillage.Key), TestGroundVillages.Plan(ForestVillage.Key));
+        yield return (MountainVillage.Key, (WorkedGround)TestGrounds.Of(MountainVillage.Key), TestGroundVillages.Plan(MountainVillage.Key));
+        yield return (TundraVillage.Key, (WorkedGround)TestGrounds.Of(TundraVillage.Key), TestGroundVillages.Plan(TundraVillage.Key));
     }
 
     [Test]
@@ -111,12 +111,12 @@ public class GabledThatchTests
         foreach (var (key, ground, drawing) in Villages())
         {
             var laid = new TestGroundScatter();
-            CottageDress.Scatter(laid, drawing.houses, ground.Height);
+            CottageDress.Scatter(laid, drawing.buildings, ground.Height);
             var kept = new HashSet<Vector3>(ground.Scatter().stones.Select(s => s.at));
             int lost = laid.stones.Count(s => !kept.Contains(s.at));
             Assert.Greater(laid.stones.Count, 0, key);
             Assert.AreEqual(0, lost, $"{key}: {lost} of {laid.stones.Count} of the houses' stones cleared away");
-            foreach (var h in drawing.houses) kinds.Add(h.walling);
+            foreach (var h in drawing.buildings) kinds.Add(h.walling);
         }
         Assert.GreaterOrEqual(kinds.Count, 4, "the villages hold most house kinds");
     }
@@ -147,7 +147,7 @@ public class GabledThatchTests
     [Test]
     public void TheForestsAFramesHaveTheirDoorAndWindowInTheirGablesUnderTheRidge()
     {
-        var frames = ForestVillageDrawn.Of().houses.Where(h => h.AFrame).ToList();
+        var frames = TestGroundVillages.Plan(ForestVillage.Key).buildings.Where(h => h.AFrame).ToList();
         Assert.AreEqual(2, frames.Count, "the burners' two huts");
         foreach (var h in frames)
         {
@@ -158,7 +158,7 @@ public class GabledThatchTests
                 foreach (float x in new[] { o.at, o.at + o.wide })
                     Assert.Greater(h.eaves + (half - Mathf.Abs(x - half)) * h.rise / half, o.sill + o.high + 0.15f, $"{side}: the opening's head under the roof");
         }
-        var inside = CottageInteriors.Of(ForestVillageDrawn.Key);
+        var inside = CottageInteriors.Of(ForestVillage.Key);
         foreach (var h in frames) Assert.IsFalse(inside.Any(l => Vector2.Distance(l.cottage.corner, CottageDress.Corner(h)) < 0.05f), "an A-frame is a shelter, not furnished");
     }
 
@@ -168,7 +168,7 @@ public class GabledThatchTests
         int pairs = 0;
         foreach (var (key, _, drawing) in Villages())
         {
-            var houses = drawing.houses;
+            var houses = drawing.buildings;
             for (int i = 0; i < houses.Count; i++)
                 foreach (int j in QuarterPieces.Joined(houses[i], houses))
                 {
@@ -176,7 +176,7 @@ public class GabledThatchTests
                     var b = houses[j];
                     if (a.lean || b.lean || a.AFrame || b.AFrame) continue;
                     float step = Mathf.Abs(a.floor + a.eaves - b.floor - b.eaves);
-                    if (step >= VillageDrawing.EavesMatchMost) continue;
+                    if (step >= SettlementPlan.EavesMatchMost) continue;
                     pairs++;
                     Assert.Less(step, 0.02f, $"{key}: joined houses' eaves {step:0.00} m apart");
                 }
@@ -187,7 +187,7 @@ public class GabledThatchTests
     [Test]
     public void ARowHousesGableAgainstItsNeighbourHasNoVergeThereAndAFreeGableKeepsIt()
     {
-        var houses = FieldVillageDrawn.Of(TestGroundVillages.Field).houses;
+        var houses = TestGroundVillages.Plan(FieldVillage.Key).buildings;
         int joined = 0, free = 0;
         foreach (var h in houses)
             foreach (float x in new[] { -QuarterPieces.ShingleVerge, h.wide + QuarterPieces.ShingleVerge })
@@ -195,7 +195,7 @@ public class GabledThatchTests
                 else free++;
         Assert.Greater(joined, 0, "no gable in the field village's rows meets a neighbour");
         Assert.Greater(free, joined, "most gables stand free");
-        var alone = new VillageHouse[] { houses[0] };
+        var alone = new SettlementBuilding[] { houses[0] };
         Assert.IsFalse(QuarterPieces.Abuts(houses[0], alone, -QuarterPieces.ShingleVerge));
     }
 }

@@ -1,4 +1,4 @@
-# The coast's cove hamlet (C145, CoastalVillage drawn by CoastalVillageDrawn): the cellar row and the Pilchard along
+# The coast's cove hamlet (C145, CoastalVillage, its settlement plan drawn by QuarterPieces): the cellar row and the Pilchard along
 # Cove Lane by the stream, x 245 to 280, z 195 to 220; the back row behind, x 270 to 292; the slipway and the cellars at
 # the cove, x 285 to 325, z 137 to 175; the hill houses at z 280; the headland house at (362, 194).
 #

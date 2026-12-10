@@ -300,4 +300,25 @@ public static class FishingQuarter
         for (int i = 0; i < 40 && g.Height(to.x, to.y) > g.Water - 0.6f; i++) to -= ln * 0.5f;
         plan.landing = (from, to - ln * 2.5f);
     }
+
+    public static SettlementPlan Settlement(ISettlementGround ground) => Settlement(Lay(ground));
+
+    public static SettlementPlan Settlement(QuarterPlan plan)
+    {
+        var v = new SettlementPlan(Key);
+        v.pads.AddRange(plan.pads);
+        int n = 0;
+        foreach (var h in plan.houses)
+        {
+            n++;
+            var household = new SettlementHousehold("Cottage", $"quarter row {h.row} house {n}", true, 0.5f + 0.5f * SettlementSums.Hash(h.seed, 5, 1401) < 0.8f ? CottageTrade.Fisher : CottageTrade.Labourer, Standing.Low);
+            v.buildings.Add(new SettlementBuilding(h.pad.World(new Vector2(0f, -h.pad.deep * 0.5f + Apron + h.deep * 0.5f)), -h.pad.Along, h.wide, h.deep, h.pad.floor, h.eaves, h.rise, h.boards ? CityLooks.WornPlank : CityLooks.Rubble, CityLooks.Thatch, false, h.chimney, h.seed, household));
+        }
+        for (int i = 0; i < plan.fences.Count; i++) v.bounds.Add((plan.fences[i], plan.wattle[i] ? VillageBound.Wattle : VillageBound.Rails));
+        v.ways.AddRange(Climbs(plan));
+        v.boats.AddRange(plan.boats);
+        v.racks.AddRange(plan.racks);
+        v.things.AddRange(plan.things);
+        return v;
+    }
 }

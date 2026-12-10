@@ -379,4 +379,59 @@ public static partial class ForestVillage
         for (int i = 0, j = poly.Length - 1; i < poly.Length; j = i++) a += (poly[j].x + poly[i].x) * (poly[j].y - poly[i].y);
         return Mathf.Abs(a) * 0.5f;
     }
+
+    public const string Key = "forest-village";
+
+    public static SettlementPlan Settlement(ISettlementGround ground) => Settlement(PadsOn(ground));
+
+    public static SettlementPlan Settlement(IReadOnlyList<Pad> pads)
+    {
+        var v = new SettlementPlan(Key);
+        foreach (var pad in pads) v.pads.Add(SettlementPlan.Pad(pad.print.Corners(), pad.level, 0.6f));
+        int n = 0;
+        foreach (var b in Buildings)
+        {
+            n++;
+            if (b.roof == Roof.None) continue;
+            var pad = PadOf(pads, b.name);
+            float floor = pad != null ? pad.Floor : 0f;
+            string wall = b.walls == Walls.Plank ? CityLooks.WornPlank : CityLooks.Log;
+            v.buildings.Add(new SettlementBuilding(b.print.at, b.print.Front, b.print.wide, b.print.deep, floor, b.eaves, b.Ridge - b.eaves, wall, RoofOf(b.cover), b.roof == Roof.LeanTo, Lived(b.use), 11003 + n * 47, HouseholdOf(b)));
+        }
+        foreach (var plot in Plots)
+            for (int i = 0; i < plot.edge.Length && i < plot.bounds.Length; i++)
+            {
+                var kind = plot.bounds[i];
+                if (kind is Bound.Open or Bound.Gate or Bound.Hedge) continue;
+                var line = new[] { plot.edge[i], plot.edge[(i + 1) % plot.edge.Length] };
+                v.bounds.Add((line, kind == Bound.Pales ? VillageBound.Paling : VillageBound.Wattle));
+            }
+        foreach (var lane in Lanes) v.ways.Add((lane.line, lane.width * 0.5f));
+        foreach (var w in Works)
+            if (w.kind is WorkKind.LogStack or WorkKind.Cordwood)
+                v.things.Add((QuarterThing.Woodpile, w.print.at, FishingQuarter.Bearing(w.print.Front)));
+        foreach (var c in Things) v.things.Add((QuarterPieces.ThingNamed(c.kind.ToString()), c.at, c.facing));
+        return v.JoinEaves().Gated();
+    }
+
+    static SettlementHousehold HouseholdOf(Building b)
+    {
+        var (lived, trade, standing) = b.use switch
+        {
+            Use.Cottage or Use.Hovel => (true, CottageTrade.Woodman, Standing.Low),
+            Use.Lodge => (true, CottageTrade.Forester, Standing.Middle),
+            Use.BurnersHut => (true, CottageTrade.Collier, Standing.Low),
+            _ => (false, CottageTrade.Woodman, Standing.Low),
+        };
+        return new SettlementHousehold(b.use.ToString(), b.name, lived, trade, standing);
+    }
+
+    static string RoofOf(Cover cover) => cover switch
+    {
+        Cover.Turf => CityLooks.Turf,
+        Cover.Shingle or Cover.Bark => CityLooks.WornPlank,
+        _ => CityLooks.Thatch,
+    };
+
+    static bool Lived(Use use) => use is Use.Cottage or Use.Hovel or Use.Lodge or Use.BurnersHut;
 }

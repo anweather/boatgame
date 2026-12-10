@@ -1,4 +1,4 @@
-// Every test-ground village's plan, the fishing quarter's and what is drawn of each, kept value for value by a digest taken before their makers were handed their ground (C162): a maker that reads its ground through ISettlementGround lays the very plan it laid when it named its ground.
+// Every test-ground village's plan, the fishing quarter's and what is drawn of each, kept value for value by a digest taken before their makers were handed their ground (C162): a maker that reads its ground through ISettlementGround lays the very plan it laid when it named its ground. Since the plans became one type (C163) each village's settlement plan is read back into the old drawing's shape (VillageDrawing and VillageHouse, kept here as they were) and must give the very digest kept of the old drawing, and each settlement plan whole is kept by a digest of its own, taken while the old drawing still stood beside it and was shown the same.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -13,12 +13,12 @@ public class SettlementPlansKeptTests
 {
     static IEnumerable<TestCaseData> Kept()
     {
-        yield return new TestCaseData("fjord", "6BD95AF076AC9395", (System.Func<string>)(() => PlanDigest.Of(TestGroundVillages.Fjord, FjordVillageDrawn.Of(TestGroundVillages.Fjord))));
-        yield return new TestCaseData("coastal", "DFEA4A9C530031A1", (System.Func<string>)(() => PlanDigest.Of(TestGroundVillages.Coastal, CoastalVillageDrawn.Of(TestGroundVillages.Coastal))));
-        yield return new TestCaseData("field", "8C1CF9D80DED9D54", (System.Func<string>)(() => PlanDigest.Of(TestGroundVillages.Field, FieldVillageDrawn.Of(TestGroundVillages.Field))));
-        yield return new TestCaseData("forest", "5B43E4763C0BFF9D", (System.Func<string>)(() => PlanDigest.Of(TestGroundVillages.ForestPads, ForestVillage.Stumps, ForestVillageDrawn.Of())));
-        yield return new TestCaseData("mountain", "D490247973485EB3", (System.Func<string>)(() => PlanDigest.Of(TestGroundVillages.MountainPads, MountainVillageDrawn.Of())));
-        yield return new TestCaseData("tundra", "C9B1FB0956A11EEE", (System.Func<string>)(() => PlanDigest.Of(TestGroundVillages.TundraPads, TundraVillageDrawn.Of(), TundraWet())));
+        yield return new TestCaseData("fjord", "6BD95AF076AC9395", (System.Func<string>)(() => PlanDigest.Of(TestGroundVillages.Fjord, AsOld(TestGroundVillages.Plan(FjordVillage.Key)))));
+        yield return new TestCaseData("coastal", "DFEA4A9C530031A1", (System.Func<string>)(() => PlanDigest.Of(TestGroundVillages.Coastal, AsOld(TestGroundVillages.Plan(CoastalVillage.Key)))));
+        yield return new TestCaseData("field", "8C1CF9D80DED9D54", (System.Func<string>)(() => PlanDigest.Of(TestGroundVillages.Field, AsOld(TestGroundVillages.Plan(FieldVillage.Key)))));
+        yield return new TestCaseData("forest", "5B43E4763C0BFF9D", (System.Func<string>)(() => PlanDigest.Of(TestGroundVillages.ForestPads, ForestVillage.Stumps, AsOld(TestGroundVillages.Plan(ForestVillage.Key)))));
+        yield return new TestCaseData("mountain", "D490247973485EB3", (System.Func<string>)(() => PlanDigest.Of(TestGroundVillages.MountainPads, AsOld(TestGroundVillages.Plan(MountainVillage.Key)))));
+        yield return new TestCaseData("tundra", "C9B1FB0956A11EEE", (System.Func<string>)(() => PlanDigest.Of(TestGroundVillages.TundraPads, AsOld(TestGroundVillages.Plan(TundraVillage.Key)), TundraWet())));
         yield return new TestCaseData("households", "40D08736225A119B", (System.Func<string>)Households);
         yield return new TestCaseData("quarter", "23AEA1EA03ECE428", (System.Func<string>)(() => PlanDigest.Of(TestGroundVillages.Quarter)));
     }
@@ -39,6 +39,40 @@ public class SettlementPlansKeptTests
         return wet;
     }
 
+    static VillageDrawing AsOld(SettlementPlan v)
+    {
+        var d = new VillageDrawing();
+        d.pads.AddRange(v.pads);
+        foreach (var b in v.buildings) d.houses.Add(new VillageHouse(b.at, b.front, b.wide, b.deep, b.floor, b.eaves, b.rise, b.wall, b.roof, b.lean, b.chimney, b.seed, b.walling));
+        d.bounds.AddRange(v.bounds);
+        d.gates.AddRange(v.gates);
+        d.ways.AddRange(v.ways);
+        d.boats.AddRange(v.boats);
+        d.racks.AddRange(v.racks);
+        d.things.AddRange(v.things);
+        d.heaps.AddRange(v.heaps);
+        return d;
+    }
+
+    static IEnumerable<TestCaseData> Settled()
+    {
+        yield return new TestCaseData(FjordVillage.Key, "938E73ACCBB5AB71");
+        yield return new TestCaseData(CoastalVillage.Key, "54FF53F8BB08ED8C");
+        yield return new TestCaseData(FieldVillage.Key, "CCF19319F6CA5A0B");
+        yield return new TestCaseData(ForestVillage.Key, "E34083A312E10D82");
+        yield return new TestCaseData(MountainVillage.Key, "27F38CC3620928B1");
+        yield return new TestCaseData(TundraVillage.Key, "887F3EFB39E0894D");
+        yield return new TestCaseData(FishingQuarter.Key, "09D9628565049A36");
+    }
+
+    [TestCaseSource(nameof(Settled))]
+    public void EverySettlementPlanIsTheOneKept(string key, string kept)
+    {
+        string now = PlanDigest.Of(TestGroundVillages.Plan(key));
+        TestContext.Out?.WriteLine($"{key} {now}");
+        Assert.AreEqual(kept, now, $"the {key}'s settlement plan moved");
+    }
+
     [TestCaseSource(nameof(Kept))]
     public void EveryVillagesPlanIsTheOneKept(string village, string kept, System.Func<string> digest)
     {
@@ -46,6 +80,52 @@ public class SettlementPlansKeptTests
         TestContext.Out?.WriteLine($"{village} {now}");
         Assert.AreEqual(kept, now, $"the {village}'s plan moved");
     }
+}
+
+public sealed class VillageDrawing
+{
+    public readonly List<EarthPad> pads = new();
+    public readonly List<VillageHouse> houses = new();
+    public readonly List<(Vector2[] line, VillageBound kind)> bounds = new();
+    public readonly List<(Vector2 at, Vector2 along, float half, VillageBound kind)> gates = new();
+    public readonly List<(Vector2[] line, float half)> ways = new();
+    public readonly List<(Vector2 at, float heading, bool over)> boats = new();
+    public readonly List<(Vector2 from, Vector2 to)> racks = new();
+    public readonly List<(QuarterThing kind, Vector2 at, float turn)> things = new();
+    public readonly List<(Vector2[] outline, float high)> heaps = new();
+}
+
+public readonly struct VillageHouse
+{
+    public readonly Vector2 at, front;
+    public readonly float wide, deep, floor, eaves, rise;
+    public readonly string wall, roof;
+    public readonly bool lean, chimney;
+    public readonly int seed;
+    public readonly VillageWalling walling;
+
+    public VillageHouse(Vector2 at, Vector2 front, float wide, float deep, float floor, float eaves, float rise, string wall, string roof, bool lean, bool chimney, int seed, VillageWalling walling)
+    {
+        this.walling = walling;
+        this.at = at;
+        this.front = front.normalized;
+        this.wide = wide;
+        this.deep = deep;
+        this.floor = floor;
+        this.eaves = eaves;
+        this.rise = rise;
+        this.wall = wall;
+        this.roof = roof;
+        this.lean = lean;
+        this.chimney = chimney;
+        this.seed = seed;
+    }
+
+    public float Turn => FishingQuarter.Bearing(-front);
+
+    public bool AFrame => eaves < CottageDress.AFrameUnder;
+
+    public Vector2 Across => new(-front.y, front.x);
 }
 
 public static class PlanDigest
