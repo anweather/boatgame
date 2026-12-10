@@ -24,6 +24,12 @@ island, so more of today's island moves than in rounds 1 and 2. This is the list
   flax's nearest high island, and the tools `aground.mjs`, `lash-ground.mjs`, `sail.mjs`, `tree-standins.mjs`, `dock.mjs`,
   `washup.mjs`.
 
+- **Done for "this island" (C154):** the readers that mean the island itself read `IslandPlan.Extent` (the swell's lee,
+  the land and sea breeze, the whirlpools' edge, the birds' colony, the far reach and the far shapes' list, the chart's
+  width, top and yardstick, the plant zones, the flora's section, the sea cliffs' rays, the bench's `reef-under` through
+  `IslandPlan.UnderTheReef`). Still to do on the PC: `Sky.cs` hands the breeze's shader a disc (`breezeAt`, the extent's
+  middle and its half width), not the ellipse the core's breeze uses; check the wind's look off the ridge's ends.
+
 ## 3. What of today's island is no longer kept, and so moves
 
 Placed by today's island's shape outside the kept pieces; each must be found again on the grown ground or let go.

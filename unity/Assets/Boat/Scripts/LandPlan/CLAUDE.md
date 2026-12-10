@@ -48,7 +48,16 @@ the land. It references only `Boat.World` (and `Boat.Analyzers`); the core compi
   crossing, the wreck cay and the lanes and places the game's own runs use). Behind a switch:
   `IslandOptions.homeGrown` (`WithHomeGrown`) makes `IslandWorld.Home` hand `IslandPlan.MakeGrownHome`, whose `Grown`
   answers `Shape`, whose `centre` and `half` are the grown island's and whose `GridStep` (3 m) keeps the drawn grid on
-  today's points; off by default. Tests `core/Tests.Landplan/GrownHomeTests.cs`; pictures `home-island <folder> [seed]`
+  today's points; off by default. **One shape for every seed** (C154): the ridge's numbers, its heading (`Eastward`),
+  the face it turns to the dock (`FacedFrom`), its noise, its weather side and its streams are seed 1's (`Shaped`; the
+  streams laid once on seed 1 and handed to every other seed, each bed sunk under that seed's own ground), so a seed
+  moves only its kept ground and the reef's breaks; a kept lane that runs into today's island on a seed is not kept
+  there (`Sailable`), so no lane cuts a channel through the ridge. **Its extent** (C154, `IslandPlan.Extent`,
+  `IslandExtent`): what reads "this island" (the swell's lee, the breeze, the whirlpools, the colony, the far reach,
+  the chart, the plant zones, the sea cliffs, `UnderTheReef`) reads the extent, today's fields on every island but the
+  grown home, whose extent is its true middle, ellipse, reef reach and peak (`ExtentAt`, `Highest`, `HighestAt`); its
+  `radius`, `peak` and `reefAt` stay today's for the kept ground. Tests `GrownExtentTests` and a `GrownHome*Tests` in
+  each reader's project; `GrownHomeEverySeedTests` and `GrownExtentEverySeedTests` (long) take seeds 1 to 20. Tests `core/Tests.Landplan/GrownHomeTests.cs`; pictures `home-island <folder> [seed]`
   (`core/Islands/HomeIslandTool.cs`, the panoramas `HomePanorama.cs`), `docs/design/studies/island-sizes/home/`, with what
   the PC must do to swap it in (`swap.md`).
 - `GroundLayers`, `PalmPlan`, `LandLook`: the ground's layers, a palm, and where the ground is sand, grass or bare, as

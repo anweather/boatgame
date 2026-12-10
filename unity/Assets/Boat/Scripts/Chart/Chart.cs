@@ -89,14 +89,7 @@ public sealed class Chart
         crewX = World.HomeCentre.x;
     }
 
-    public float Yardstick
-    {
-        get
-        {
-            var home = IslandPlan.Home(worldSeed);
-            return 2f * home.radius * Mathf.Sqrt(home.stretch);
-        }
-    }
+    public float Yardstick => WidthOf(IslandPlan.Home(worldSeed));
 
     public float DaySail => settings.pace.MetresASecond(slowest) * (float)settings.pace.DaySeconds;
 
@@ -210,7 +203,7 @@ public sealed class Chart
         var plan = Under(at, settings.landedWithin);
         if (plan == null) return;
         var island = Island(plan, at);
-        if (height >= settings.summitShare * plan.peak) Raise(island, Vector2.zero, 180f, Charted.Walked);
+        if (height >= settings.summitShare * plan.Extent.peak) Raise(island, Vector2.zero, 180f, Charted.Walked);
         else Raise(island, World.Offset(plan.centre, at), settings.walkedFacing, Charted.Walked);
         Take(island);
         Span();
@@ -252,9 +245,13 @@ public sealed class Chart
         return nearest <= within ? best : null;
     }
 
-    public float WidthOf(IslandPlan plan) => 2f * (plan.radius > 0f ? plan.radius : plan.reefAt) * Mathf.Sqrt(plan.stretch);
+    public float WidthOf(IslandPlan plan)
+    {
+        var e = plan.Extent;
+        return 2f * (e.radius > 0f ? e.radius : e.reefAt) * Mathf.Sqrt(e.stretch);
+    }
 
-    public float TopOf(IslandPlan plan) => Mathf.Max(plan.peak, 0f) + (plan.palms > 0f ? settings.trees : 0f);
+    public float TopOf(IslandPlan plan) => Mathf.Max(plan.Extent.peak, 0f) + (plan.palms > 0f ? settings.trees : 0f);
 
     public static long KeyOf(Vector2 centre) => ((long)Mathf.RoundToInt(World.Wrap(centre.x) / 10f) << 32) ^ (uint)Mathf.RoundToInt(centre.y / 10f);
 

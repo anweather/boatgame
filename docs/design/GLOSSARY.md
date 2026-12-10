@@ -1329,6 +1329,17 @@ and the sailing word follows once in brackets.
   gardens, lowland, stream banks, the dry lee, montane forest, the cloud forest under the cap (from 220 m) and the open
   top.
 
+**An island's extent**
+: The size an island tells what reads "this island" (C154, `IslandPlan.Extent`, `IslandExtent`): its middle, its shore as
+  an ellipse (half its width, how many times longer than wide, which way its length lies, how ragged), its reef's reach
+  and its peak. Every island tells its own plan's numbers; the **grown home** tells its true ones (about 1,115 by 1,590 m,
+  the reef out to about 890 m and a peak of about 314 m), not today's home's 118 m, 190 m and 27 m its plan keeps for the
+  kept ground. The swell's lee, the land and sea breeze, the whirlpools' edge, the birds' colony, the far reach, the
+  chart, the plant zones, the sea cliffs' rays and the bench's view under the reef read it. Not a city's **built
+  extent**. The grown home is **one shape for every seed** (D55's hand-shaped way): its ridge lies the same way in the
+  world, laid from seed 1's numbers, and a seed moves only its kept ground (today's village, dock and hills) and its
+  reef's breaks.
+
 **Hireling**
 : Crew for hire (D25), not a player: rows, bails, fishes, dives, keeps lookout or mends, for a day's wage in coins
   paid from the strongbox. Owed more than two days, a hireling leaves at the next dock.

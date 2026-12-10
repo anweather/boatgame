@@ -22,8 +22,9 @@ public static class SeaCliffs
     public static SeaCliff[] Of(IslandPlan p)
     {
         var feet = new List<SeaCliff>();
-        float outer = p.half * 1.25f + 60f;
-        int ways = Mathf.Max(16, Mathf.CeilToInt(2f * Mathf.PI * p.half / Spacing));
+        float reach = p.Grown != null ? p.Extent.LandReach : p.half;
+        float outer = reach * 1.25f + 60f;
+        int ways = Mathf.Max(16, Mathf.CeilToInt(2f * Mathf.PI * reach / Spacing));
         for (int k = 0; k < ways; k++)
         {
             float a = k * 2f * Mathf.PI / ways;

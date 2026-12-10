@@ -380,6 +380,7 @@
     <GameModuleFile Include="$(Game)Sea/Breakers.cs"                                     Module="sea" />
     <GameModuleFile Include="$(Game)Sea/FarWaves.cs"                                     Module="sea" />
     <GameModuleFile Include="$(Game)Sea/OpenSea.cs"                                      Module="sea" />
+    <GameModuleFile Include="$(Game)Sea/SeaCliffs.cs"                                    Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaOfWeatherAhead.cs"                            Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaRings.cs"                                     Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaWaves.cs"                                     Module="sea" />

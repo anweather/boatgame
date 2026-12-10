@@ -383,14 +383,7 @@ public static class BenchViews
                 }
             case "reef-under":
                 {
-                    float b = (home.gapBearing + 180f) * Mathf.Deg2Rad;
-                    var dir = new Vector2(Mathf.Sin(b), -Mathf.Cos(b));
-                    var p = home.centre + dir * home.radius;
-                    for (float r = home.radius; r < home.radius * 3f; r += 2f)
-                    {
-                        float h = home.Height(home.centre + dir * r);
-                        if (h < -3f && h > -6f) { p = home.centre + dir * r; break; }
-                    }
+                    var p = home.UnderTheReef(out var dir);
                     at = new Vector3(p.x, -2f, p.y); yaw = Yaw(new Vector2(-dir.y, dir.x)); pitch = -12f; break;
                 }
             case "the-storm":

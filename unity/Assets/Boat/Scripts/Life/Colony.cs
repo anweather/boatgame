@@ -131,7 +131,8 @@ public sealed class Colony
 
     bool FindRoost()
     {
-        float reach = island.radius > 0f ? island.radius * 1.3f * island.stretch : island.reefAt * 1.3f * island.stretch;
+        var size = island.Extent;
+        float reach = size.radius > 0f ? size.radius * 1.3f * size.stretch : size.reefAt * 1.3f * size.stretch;
         int start = System.Array.IndexOf(BirdKind.All, kind) * 37;
         bool found = false;
         for (int k = 0; k < 500; k++)
@@ -168,7 +169,7 @@ public sealed class Colony
 
     public float StreamHours => Mathf.Max((kind.hunter ? Climb / kind.speed * 2.5f : FlightSeconds) / Hour, 0.15f);
 
-    float Climb => new Vector2(roost.x - island.centre.x, roost.z - island.centre.y).magnitude + kind.wheel * 1.3f + Mathf.Abs(island.peak * 0.9f + kind.high - roost.y);
+    float Climb => new Vector2(roost.x - island.centre.x, roost.z - island.centre.y).magnitude + kind.wheel * 1.3f + Mathf.Abs(island.Extent.peak * 0.9f + kind.high - roost.y);
 
     public Vector2 Ground(double clock)
     {
@@ -324,7 +325,7 @@ public sealed class Colony
 
     Vector3 Patrol(int bird, double clock)
     {
-        float around = kind.wheel * (0.7f + 0.6f * U(bird, 7)), over = island.peak * 0.9f + Cruise(bird);
+        float around = kind.wheel * (0.7f + 0.6f * U(bird, 7)), over = island.Extent.peak * 0.9f + Cruise(bird);
         float circling = (float)(clock * (kind.speed * 0.6f / around) % (Mathf.PI * 2.0)) + U(bird, 8) * Mathf.PI * 2f;
         return new Vector3(island.centre.x + Mathf.Cos(circling) * around, over, island.centre.y + Mathf.Sin(circling) * around);
     }
