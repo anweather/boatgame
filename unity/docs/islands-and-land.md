@@ -667,6 +667,11 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
 
 ## The village (`Scripts/Land/`, D6)
 
+**Laid again fresh, not yet in play (C149):** the starting village's new plan, in plain C# in the island maker
+(`IslandMaker/City/HomeVillage/`), keeps every piece below at its place and replaces the six round huts with nine homes,
+their households, pads, ways, shore and things; its pictures, the exact moves and what the PC must do to swap it in are in
+`docs/design/studies/home-village-new/README.md`. Until then the village is as this section says.
+
 `Village` builds the home village as it looks:
 
 - huts round a clearing, a shelter, a fire, and a dock into the lagoon, solid
