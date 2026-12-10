@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { horizonShare, judged, nearBox, limits, looseOf, tampered, untaken, sayResult } from './golden.mjs';
+import path from 'node:path';
+import { horizonShare, judged, nearBox, limits, looseOf, tampered, untaken, sayResult, goldenFolder } from './golden.mjs';
 
 test('the golden views: where the horizon falls, the regions judged, the places and ways read', () => {
   assert.equal(horizonShare(0, 60), 0.5);
@@ -32,4 +33,9 @@ test('a view in the views file with no picture taken fails the compare, named, a
   const r = judged(missing[0]);
   assert.equal(r.pass, false);
   assert.match(sayResult(r), /^NOT TAKEN hill-dusk/);
+});
+
+test('each machine compares against its own approved set: the Mac docs/golden/mac/, the PC docs/golden/ (T148)', () => {
+  assert.equal(path.relative('/repo', goldenFolder('/repo', 'darwin')), path.join('docs', 'golden', 'mac'));
+  assert.equal(path.relative('/repo', goldenFolder('/repo', 'win32')), path.join('docs', 'golden'));
 });
