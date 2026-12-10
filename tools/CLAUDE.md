@@ -840,7 +840,7 @@ added to the core must not touch the engine; one that does breaks
   `Sky/StartingWind.cs`) on the core's raft (`CoreBoat`, `CoreBody`) and open sea, seed 1, from the
   scripted run's clock. `trip`: the first crossing from the wreck's raft site to the village's dock head
   in the starting wind (1.6 toward the village, gusts 0.15) over the seed's far swell, the gust's warning
-  at 120 m and the gust at 5 for 4 s (the mast breaks by its own load), steered as `Probe` steers (by the
+  at 120 m and the gust at 6 for 4 s (B396) (the mast breaks by its own load), steered as `Probe` steers (by the
   way it goes, the sheet trimmed by `Sail.BestSheet`), rowing once the mast is broken, arrived within
   10 m; its line as the scripted run's scene 9. `calm`: the raft under full sail, manned, set going at
   2 m/s in a dead calm, made good each 10 s for a minute (`measure/sea/glass.mjs`, B87). `swell`: the raft held at
