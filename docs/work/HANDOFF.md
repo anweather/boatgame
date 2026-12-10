@@ -38,8 +38,9 @@
 - **Two plans the work now follows:** the grown home island goes into the game in ten steps
   (`docs/design/studies/home-island-grown/README.md`, the feature "The home island grown", C151, C153 to C161 and C170);
   the three ways of making a village become one (`docs/design/studies/settlements-in-the-world/README.md`, D56
-  **proposed**, the feature "Settlements in the world, made one way", C152 and C162 to C169). D56 waits on the user,
-  with three questions at the foot of its study.
+  **accepted** by the user on 2026-12-10, the feature "Settlements in the world, made one way", C152 and C162 to
+  C169, now ready in their order): one hand-made village on several islands at first; made islands turned on with
+  the first village in the world, not before; the first village in the world is the fjord village.
 - **Found by a review of 2026-12-08 to 2026-12-10's merges, each a task:** the first trip's gust was raised to a
   hurricane to make the mast break, when the cause is the mast's load counting a quarter of the sail's drive since
   boats were made twice as fast (B398; the user shelved the gust on 2026-12-10, so it waits for their word); the

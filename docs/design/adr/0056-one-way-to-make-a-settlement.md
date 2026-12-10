@@ -1,6 +1,8 @@
 # D56. One way to make a settlement: a plan laid on a ground it is handed, drawn by one drawer, in the world (2026-12-10)
 
-**Status:** Proposed (the curator, 2026-12-10, for the user to accept or change). Asked for by the user's rulings of
+**Status:** Accepted (the user, 2026-12-10, by three answers: one hand-made village on several islands at first,
+yes; made islands turned on with the first village in the world, not before; the first village in the world is the
+fjord village). Written by the curator, 2026-12-10. Asked for by the user's rulings of
 2026-12-09 ("start over": the starting village and, when they resume, the cities are rebuilt on the test grounds' way
 of building) and 2026-12-10 (the starting island grows). Builds on D18 (one building kit), D22 (modules), D26 and D55
 (islands from recipes, and islands fixed by hand), D28 (a village is a major site), D29 (a great site shapes its
