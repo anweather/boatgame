@@ -58,12 +58,12 @@ public static class Flax
 
     public static IslandPlan FirstIsland(int seed)
     {
-        var home = IslandPlan.Home(seed);
+        var home = World.HomeCentre;
         var near = new List<IslandPlan>();
-        IslandPlan.Near(seed, home.centre, 12000f, near);
+        IslandPlan.Near(seed, home, 12000f, near);
         IslandPlan best = null;
         foreach (var p in near)
-            if (Grows(p) && (best == null || (p.centre - home.centre).sqrMagnitude < (best.centre - home.centre).sqrMagnitude)) best = p;
+            if (Grows(p) && (best == null || (p.centre - home).sqrMagnitude < (best.centre - home).sqrMagnitude)) best = p;
         return best;
     }
 

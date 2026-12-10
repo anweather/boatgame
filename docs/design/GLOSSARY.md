@@ -1386,8 +1386,14 @@ and the sailing word follows once in brackets.
   line, and a storm drifting toward it turns along it and weakens. Storms still stand beside it. The way the ship is
   first reached (D34). Not a **sea lane**, which joins two great cities.
 
+**Home's place**
+: The fixed point the game is centred on (C153, `World.HomeCentre`, 0 by 300): the home waters, the storms' and
+  the fog's home, the weather cells' home, the home lane's start, the chart's crew and the scripted runs read it. Not
+  the home island's middle (its plan's `centre`), which is the island's own and may move when the island grows; today
+  the two are the same point.
+
 **Home waters**
-: The sea round the home island, out to about 6 km from its middle (so the
+: The sea round home's place, out to about 6 km from it (so the
   starting island and the whole first trip are inside), where no storm comes
   overhead and the wind never blows a gale (B55, `Storms.Home`): its weather
   is the fronts' only, their strongest wind eased. Storms still stand on its

@@ -11,7 +11,7 @@ public class WindBeltsTests
 
     static Vector2[] Places()
     {
-        var home = IslandPlan.Home(Seed).centre;
+        var home = World.HomeCentre;
         var at = new List<Vector2>();
         foreach (var off in new[] { new Vector2(0f, 0f), new Vector2(1500f, -800f), new Vector2(-9000f, 14000f), new Vector2(21000f, 3000f), new Vector2(-40000f, -25000f), new Vector2(World.Around * 0.5f, 7000f) })
             at.Add(home + off);

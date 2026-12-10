@@ -153,7 +153,7 @@ public class MastLightningTests
     {
         var pace = PaceSettings.Default;
         var s = new WeatherCells.Systems();
-        var home = IslandPlan.Home(Seed).centre;
+        var home = World.HomeCentre;
         var ship = BoatDesign.Ship;
         var sails = SailsOf(ship);
         var book = new ChanceBook(Seed);

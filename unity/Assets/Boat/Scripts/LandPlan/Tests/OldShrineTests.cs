@@ -46,12 +46,12 @@ public class OldShrineTests
         foreach (int seed in Seeds)
         {
             var s = Of(seed, out var plan);
-            var toHome = (IslandPlan.Home(seed).centre - plan.tall.shrineLedge).normalized;
+            var toHome = (global::World.HomeCentre - plan.tall.shrineLedge).normalized;
             float off = Vector2.Angle(s.outward, toHome), offDown = Vector2.Angle(s.outward, -plan.tall.FallsWay);
             float blocked = OldShrine.Rises(plan, s.outward);
             TestContext.Out?.WriteLine($"seed {seed}: faces {off:0} deg off the home island, {offDown:0} deg off down the valley; the ground ahead rises at most {blocked:0.0} deg over the eye");
             Assert.LessOrEqual(offDown, OldShrine.MostOffHome + 0.5f);
-            Assert.AreEqual(OldShrine.OutwardFrom(plan, IslandPlan.Home(seed).centre), s.outward);
+            Assert.AreEqual(OldShrine.OutwardFrom(plan, global::World.HomeCentre), s.outward);
             int standing = 0;
             foreach (var tree in ForestTrees.Place(plan))
             {

@@ -257,7 +257,7 @@ public class FishingTests
         Assert.IsNotNull(fish);
         Assert.AreEqual(s.kind, fish.kind);
         Assert.AreEqual(fish.kg, HookedFish.FromBite(bite, g, s.at, scratch).kg);
-        var far = IslandPlan.Home(Seed).centre + new Vector2(5000f, 5000f);
+        var far = World.HomeCentre + new Vector2(5000f, 5000f);
         var open = HookedFish.FromBite(bite, g, far, scratch);
         if (open != null) Assert.Contains(open.kind.name, OpenFish);
     }

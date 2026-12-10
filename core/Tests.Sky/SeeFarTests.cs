@@ -83,7 +83,7 @@ public class SeeFarTests
     public void NearHomeAFogSiteRestsEveryOtherPeriodAndFarOutNever()
     {
         var pace = PaceSettings.Default;
-        var home = IslandPlan.Home(1).centre;
+        var home = World.HomeCentre;
         var far = home + new Vector2(40000f, 0f);
         Assert.That(Fog.RestsNearHome(1, home, 1, pace), Is.True);
         Assert.That(Fog.RestsNearHome(1, home, 2, pace), Is.False);
