@@ -665,6 +665,30 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
 - What grows on the sea bed (`Reef`), and the birds and fish round an island:
   `../Assets/Boat/Scripts/Life/CLAUDE.md`. The surf on the shores: `sea-and-waves.md`.
 
+## The forest island's waterfall and stream (B151)
+
+- **The ground** (`TallLand`, `Scripts/LandPlan/IslandPlan.cs`): a pool carved at the foot of the valley's step
+  (`Pool`, 7 m below the step, 6.5 m round, 2.2 m deep at its middle, `poolLevel` the level of its lip down the valley)
+  and the stream's bed cut 0.6 m into the valley floor from 22 m up from the beach to the spring (`StreamCut`, faded
+  in over 15 m). `streamLevel` is the water's height at each of the stream's points: the pool's level in the pool,
+  0.3 m over the bed elsewhere. `FallsDrop` is the fall from the lip to the pool (about 20 m).
+- **The shapes** (`FallsShape`, `Scripts/LandPlan/FallsShape.cs`, plain C#, `FallsShapeTests` in the core): the sheet
+  leaving the lip at 2.4 m/s and falling on a thrown thing's arc, 3.2 m wide at the lip and 5 m at the pool, striking
+  3 m from the pool's middle about 2 s later; the pool's level disc; the stream's ribbon over the ground as drawn, white
+  where it runs steep; 70 puffs of spray and mist over the strike.
+- **Drawn** (`WaterfallStep`, a raising step, `Boat/Falls Water` with `_Kind` 0 sheet, 1 pool, 2 stream, and
+  `Boat/Falls Mist`): within 4 km of the eye, on the world's clock (`_FallsClock`), so a still shows the water and mist
+  as a film would. The mist's puffs between 40 and 42.5 degrees from the point straight away from the sun take a
+  rainbow's colours, red outside, strongest in a low bright sun at the eye's back. `-no-falls` hides it all (for a
+  frame-rate comparison on one build).
+- **Heard** (`WorldSound.Falls`): the fall's roar placed at the pool (full within 30 m, falling as 0.8 of the
+  distance's power, gone by 1.4 km), the stream's babble at its nearest point (within 90 m). Measured by
+  `tools/measure/sound/falls.mjs`: at the pool -18 dB, 50 m down -23 dB, 300 m off the cove -35.5 dB, 800 m at sea
+  -42 dB, always from its true way.
+- **Views:** `falls:<down>,<up>[,<aside>]` and `fallsbow:<away>,<up>[,<side>]` (the eye placed where the mist stands
+  41 degrees from the sun's opposite, for the rainbow), `tools/views/near/b151-falls-views.txt`; bench views
+  `falls-pool` and `falls-sea`.
+
 ## The village (`Scripts/Land/`, D6)
 
 `Village` builds the home village as it looks:

@@ -12,6 +12,8 @@ public sealed class WaterfallStep : RaisingStep
 
     public const float DrawnWithin = 4000f;
 
+    public static bool Hidden = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-no-falls") >= 0;
+
     static readonly int ClockId = Shader.PropertyToID("_FallsClock"), FootId = Shader.PropertyToID("_FallsFoot"), KindId = Shader.PropertyToID("_Kind");
 
     Material sheet, pool, stream, mist;
@@ -59,7 +61,7 @@ public sealed class WaterfallStep : RaisingStep
     public override void Draw(RaisedIsland island, Camera eye)
     {
         var g = island.Of<Made>();
-        if (!island.shown || g.sheet == null || sheet == null || island.root == null) return;
+        if (Hidden || !island.shown || g.sheet == null || sheet == null || island.root == null) return;
         var foot = g.shape.Foot(island.plan);
         var e = eye.transform.position;
         if (new Vector2(e.x - foot.x, e.z - foot.z).magnitude > DrawnWithin) return;

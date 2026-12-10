@@ -55,6 +55,8 @@ Nobody has listened to it yet: the levels are sane by number only.
   under water (`UnderEar`) and the meter on the listener.
 - `WorldSound`:
   - each village fire (a crackle and a roar by its size, a third by day);
+  - the forest island's waterfall (B151): its roar at the pool, heard to 1.4 km from its true way, and its stream's
+    babble at the stream's nearest point (`Falls`, `../../../../docs/islands-and-land.md`);
   - the surf (B67, the user's ruling on B272: heard well before it is hit, from 200 to 700 m by the swell,
     from where the waves break): placed at the nearest water shallow enough to break the open sea's waves
     (`SurfHeard.BreaksUnder`: the sea cut by a reef's shelter, never under 0.5 m, so a reef's crest breaks even

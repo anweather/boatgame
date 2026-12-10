@@ -9,7 +9,7 @@ public class WorldSound : MonoBehaviour
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
 
     public const float FireLevel = 0.55f, BankedShare = 0.3f, SurfLevel = 1f, CryLevel = 0.35f, CriesWithin = 260f, ColoniesWithin = 2500f;
-    public const float FallsLevel = 1f, FallsNear = 14f, FallsFar = 1400f, FallsSteep = 0.85f, StreamLevel = 0.3f, StreamNear = 3f, StreamFar = 90f;
+    public const float FallsLevel = 1f, FallsNear = 30f, FallsFar = 1400f, FallsSteep = 0.8f, StreamLevel = 0.3f, StreamNear = 3f, StreamFar = 90f;
 
     readonly List<Voice> fires = new();
     Voice surf, falls, stream;

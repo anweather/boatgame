@@ -166,6 +166,8 @@ public static class BenchViews
         new() { name = "forest-under",  clock = 2400, hour = 15.5f, at = new Vector3(-3.1f, 8.7f, 206.9f), onForest = true, yaw = 141f, pitch = 8f, weather = Fair },
         new() { name = "cliff-storm",   clock = 660,  hour = 15.5f, at = new Vector3(192.8f, 6f, -415.6f), onForest = true, yaw = 321.5f, pitch = 10f, weather = ViewWeather.StormOverhead },
         new() { name = "forest-sea",    clock = 2400, hour = 15.5f, at = new Vector3(-158.1f, 3f, 645.9f), onForest = true, yaw = 169f, pitch = 6f, weather = Fair },
+        new() { name = "falls-pool",    clock = 2400, hour = 15.5f, place = "falls-pool", weather = Fair },
+        new() { name = "falls-sea",     clock = 2400, hour = 15.5f, place = "falls-sea",  weather = Fair },
         new() { name = "castles",       clock = 60,   hour = 10f,   place = "wreck-beach",   castles = true, weather = TheFirstMorning },
         new() { name = "seam-sea",      clock = 2400, hour = 15.5f, at = new Vector3(World.East, 4f, 0f), yaw = 150f, pitch = 8f, weather = Fair.WithSwell(1.1f, 177f) },
         new() { name = "seam-off",      clock = 2400, hour = 15.5f, at = new Vector3(World.East - World.SeamBand - 5000f, 4f, 0f), yaw = 150f, pitch = 8f, weather = Fair.WithSwell(1.1f, 177f) },
@@ -342,6 +344,17 @@ public static class BenchViews
         pitch = 2f;
         switch (place)
         {
+            case "falls-pool":
+            case "falls-sea":
+                {
+                    var forest = IslandPlan.Forest(seed);
+                    var t = forest.tall;
+                    var down = -t.FallsWay;
+                    var from = t.Pool + down * (place == "falls-pool" ? 10f : 400f);
+                    at = place == "falls-pool" ? On(forest, from, 1.7f) : new Vector3(from.x, 3f, from.y);
+                    var lip = t.Pool - down * TallLand.PoolBack;
+                    yaw = Yaw(lip - from); pitch = place == "falls-pool" ? 12f : 3f; break;
+                }
             case "wreck-beach":
                 at = On(wreck, wreck.village, 1.6f); yaw = Yaw(wreck.villageWay); break;
             case "village-night":
