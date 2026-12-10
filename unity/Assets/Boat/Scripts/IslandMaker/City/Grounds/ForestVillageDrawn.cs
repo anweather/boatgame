@@ -10,13 +10,13 @@ public static class ForestVillageDrawn
     public static VillageDrawing Of()
     {
         var v = new VillageDrawing();
-        foreach (var pad in ForestVillage.Pads) v.pads.Add(VillageDrawing.Pad(pad.print.Corners(), pad.level, 0.6f));
+        foreach (var pad in TestGroundVillages.ForestPads) v.pads.Add(VillageDrawing.Pad(pad.print.Corners(), pad.level, 0.6f));
         int n = 0;
         foreach (var b in ForestVillage.Buildings)
         {
             n++;
             if (b.roof == ForestVillage.Roof.None) continue;
-            var pad = ForestVillage.PadOf(b.name);
+            var pad = ForestVillage.PadOf(TestGroundVillages.ForestPads, b.name);
             float floor = pad != null ? pad.Floor : 0f;
             string wall = b.walls == ForestVillage.Walls.Plank ? CityLooks.WornPlank : CityLooks.Log;
             v.houses.Add(new VillageHouse(b.print.at, b.print.Front, b.print.wide, b.print.deep, floor, b.eaves, b.Ridge - b.eaves, wall, RoofOf(b.cover), b.roof == ForestVillage.Roof.LeanTo, Lived(b.use), 11003 + n * 47));

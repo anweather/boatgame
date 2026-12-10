@@ -7,7 +7,7 @@ public static partial class TundraVillage
 
     static TundraPad Dug(string name, float x, float z, float length, float depth, float turn, float sunk) => new(name, TundraPadKind.Building, new TundraRect(x, z, length + 2f * Margin, depth + 2f * Margin, turn), 0f, sunk);
 
-    public static readonly TundraPad[] Pads =
+    public static readonly TundraPad[] PadPlan =
     {
         Dug("headman", 159f, 219.5f, 9f, 5.5f, -18f, 0.3f),
         Dug("headman store", 149.5f, 222.5f, 4.5f, 3.5f, 70f, 0.4f),

@@ -16,9 +16,9 @@ public static class YardSites
         site = key switch
         {
             Quarter => FishingQuarterSite(),
-            Coastal => VillageSite(Coastal, CoastalVillageDrawn.Key, CoastalVillageDrawn.Of(CoastalVillage.Plan()), CoastalUses()),
-            Field => VillageSite(Field, FieldVillageDrawn.Key, FieldVillageDrawn.Of(FieldVillage.Make()), FieldUses()),
-            Fjord => VillageSite(Fjord, FjordVillageDrawn.Key, FjordVillageDrawn.Of(FjordVillage.Plan), FjordUses()),
+            Coastal => VillageSite(Coastal, CoastalVillageDrawn.Key, CoastalVillageDrawn.Of(TestGroundVillages.Coastal), CoastalUses()),
+            Field => VillageSite(Field, FieldVillageDrawn.Key, FieldVillageDrawn.Of(TestGroundVillages.Field), FieldUses()),
+            Fjord => VillageSite(Fjord, FjordVillageDrawn.Key, FjordVillageDrawn.Of(TestGroundVillages.Fjord), FjordUses()),
             Forest => VillageSite(Forest, ForestVillageDrawn.Key, ForestVillageDrawn.Of(), ForestUses()),
             Tundra => VillageSite(Tundra, TundraVillageDrawn.Key, TundraVillageDrawn.Of(), TundraUses()),
             _ => VillageSite(Mountain, MountainVillageDrawn.Key, MountainVillageDrawn.Of(), MountainUses()),
@@ -30,7 +30,7 @@ public static class YardSites
     public static YardSite FishingQuarterSite()
     {
         var ground = TestGrounds.Of(FishingQuarter.Key);
-        var plan = FishingQuarter.Plan(TestGrounds.Of(TestGrounds.Valley));
+        var plan = TestGroundVillages.Quarter;
         var site = new YardSite(Quarter, ground.Height, ground.WaterAt);
         int n = 0;
         foreach (var h in plan.houses)
@@ -113,21 +113,21 @@ public static class YardSites
     static List<(string, string)> CoastalUses()
     {
         var list = new List<(string, string)>();
-        foreach (var b in CoastalVillage.Plan().buildings) list.Add((b.use == CoastalUse.House && b.standing == CoastalStanding.Gentry ? "Manor" : b.use.ToString(), b.name ?? ""));
+        foreach (var b in TestGroundVillages.Coastal.buildings) list.Add((b.use == CoastalUse.House && b.standing == CoastalStanding.Gentry ? "Manor" : b.use.ToString(), b.name ?? ""));
         return list;
     }
 
     static List<(string, string)> FieldUses()
     {
         var list = new List<(string, string)>();
-        foreach (var b in FieldVillage.Make().buildings) list.Add((b.use.ToString(), b.name ?? ""));
+        foreach (var b in TestGroundVillages.Field.buildings) list.Add((b.use.ToString(), b.name ?? ""));
         return list;
     }
 
     static List<(string, string)> FjordUses()
     {
         var list = new List<(string, string)>();
-        foreach (var b in FjordVillage.Plan.buildings)
+        foreach (var b in TestGroundVillages.Fjord.buildings)
             if (b.use != FjordUse.Garden) list.Add((b.use.ToString(), b.name ?? ""));
         return list;
     }

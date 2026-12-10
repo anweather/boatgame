@@ -3,7 +3,7 @@ using UnityEngine;
 // The mountain hamlet laid out (C145): fixed data on the meadow bench by the stream, its farms dug into the toe of the east slope with hay terraces stacked above, the headman's farm apart on the dry meadow, the mill at the bench's lip where the stream falls, the quarrymen's row on the shelf under the slate quarry and its spoil, and the mule track zig-zagging down from the quarry to the lane.
 public static partial class MountainVillage
 {
-    public static readonly MountainPad[] Pads =
+    public static readonly MountainPad[] PadPlan =
     {
         new("mill", MountainPadKind.Building, new MountainRect(316f, 634.5f, 10f, 9f, 90f), 0.45f),
         new("miller", MountainPadKind.Building, new MountainRect(323f, 575f, 11f, 8f, 0f), 0.5f),

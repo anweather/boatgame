@@ -11,10 +11,10 @@ public static class VillageViewsTool
         if (args.Length < 3) { Console.WriteLine("village-views <fjord|coastal|mountain|field|forest> <views file>"); return 1; }
         var v = args[1] switch
         {
-            "fjord" => FjordVillageDrawn.Of(FjordVillage.Plan),
-            "coastal" => CoastalVillageDrawn.Of(CoastalVillage.Plan()),
+            "fjord" => FjordVillageDrawn.Of(TestGroundVillages.Fjord),
+            "coastal" => CoastalVillageDrawn.Of(TestGroundVillages.Coastal),
             "mountain" => MountainVillageDrawn.Of(),
-            "field" => FieldVillageDrawn.Of(FieldVillage.Make()),
+            "field" => FieldVillageDrawn.Of(TestGroundVillages.Field),
             _ => ForestVillageDrawn.Of(),
         };
         foreach (var raw in File.ReadAllLines(args[2]))

@@ -6,7 +6,7 @@ using UnityEngine;
 
 public class ForestVillageTests
 {
-    static ForestGround Ground => ForestVillage.Ground;
+    static ForestGround Ground => ((ForestGround)TestGrounds.Of(ForestGround.Key));
 
     static IEnumerable<Vector2> Inside(ForestVillage.PadPrint f, float step = 0.5f)
     {
@@ -19,7 +19,7 @@ public class ForestVillageTests
     {
         foreach (var b in ForestVillage.Buildings)
         {
-            var pad = ForestVillage.PadOf(b.name);
+            var pad = ForestVillage.PadOf(TestGroundVillages.ForestPads, b.name);
             Assert.IsNotNull(pad, b.name);
             Assert.GreaterOrEqual(pad.level, pad.lowest - 0.03f, $"{b.name} buried");
             Assert.LessOrEqual(pad.level, pad.highest + 0.03f, $"{b.name} floats");
@@ -32,16 +32,16 @@ public class ForestVillageTests
     [Test]
     public void AFlatPadAsksForNoEarthAndASlopingOneForAScarAndAWall()
     {
-        Assert.AreEqual(ForestVillage.Earth.None, ForestVillage.PadOf("the sawpit shed").Above);
-        Assert.AreEqual(ForestVillage.Earth.None, ForestVillage.PadOf("the sawpit shed").Below);
-        var lodge = ForestVillage.PadOf("the woodward's house");
+        Assert.AreEqual(ForestVillage.Earth.None, ForestVillage.PadOf(TestGroundVillages.ForestPads, "the sawpit shed").Above);
+        Assert.AreEqual(ForestVillage.Earth.None, ForestVillage.PadOf(TestGroundVillages.ForestPads, "the sawpit shed").Below);
+        var lodge = ForestVillage.PadOf(TestGroundVillages.ForestPads, "the woodward's house");
         Assert.AreEqual(ForestVillage.Earth.Scar, lodge.Above);
         Assert.AreEqual(ForestVillage.Earth.Wall, lodge.Below);
         Assert.AreEqual("back", lodge.uphill, "the woodward's house is cut into the hill behind it");
-        var hut = ForestVillage.PadOf("the burners' hut");
+        var hut = ForestVillage.PadOf(TestGroundVillages.ForestPads, "the burners' hut");
         Assert.AreEqual(ForestVillage.Earth.None, hut.Below, "a hut cut in has no fill");
         Assert.Greater(hut.Cut, 0.5f);
-        Assert.Greater(ForestVillage.PadOf("the hewer's garden").Floor, ForestVillage.PadOf("the hewer's cottage").Floor + 1.5f, "the terraces stack up the slope");
+        Assert.Greater(ForestVillage.PadOf(TestGroundVillages.ForestPads, "the hewer's garden").Floor, ForestVillage.PadOf(TestGroundVillages.ForestPads, "the hewer's cottage").Floor + 1.5f, "the terraces stack up the slope");
     }
 
     [Test]
@@ -50,7 +50,7 @@ public class ForestVillageTests
         foreach (var b in ForestVillage.Buildings)
         {
             foreach (var c in b.print.Corners()) Assert.Greater(Ground.FromBrook(c.x, c.y), ForestGround.BrookHalf + ForestGround.BankRun + 2f, b.name);
-            Assert.Greater(ForestVillage.PadOf(b.name).Floor, ForestGround.WaterLevel + 0.7f, b.name);
+            Assert.Greater(ForestVillage.PadOf(TestGroundVillages.ForestPads, b.name).Floor, ForestGround.WaterLevel + 0.7f, b.name);
         }
     }
 
@@ -219,9 +219,9 @@ public class ForestVillageTests
     [Test]
     public void ThePlanIsTheSameEveryTime()
     {
-        foreach (var pad in ForestVillage.Pads)
+        foreach (var pad in TestGroundVillages.ForestPads)
         {
-            var again = ForestVillage.Seated(pad.name, pad.print);
+            var again = ForestVillage.Seated(SettlementGrounds.Forest, pad.name, pad.print);
             Assert.AreEqual(pad.level, again.level, pad.name);
             Assert.AreEqual(pad.lowest, again.lowest, pad.name);
         }

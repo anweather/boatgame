@@ -258,7 +258,7 @@ public static class ThingsInteriorTool
         var pic = new Picture(Mathf.RoundToInt(across * s), Mathf.RoundToInt(up * s) + 30);
         Fill(pic, new Color(0.72f, 0.78f, 0.62f));
         Vector2 W(Vector2 world) => new((world.x - centre.x + across * 0.5f) * s, 30 + (centre.y + up * 0.5f - world.y) * s);
-        var plan = FishingQuarter.Plan(TestGrounds.Of(TestGrounds.Valley));
+        var plan = TestGroundVillages.Quarter;
         for (int i = 1; i < plan.road.Count; i++) Line(pic, W(plan.road[i - 1]), W(plan.road[i]), new Color(0.7f, 0.62f, 0.5f), Mathf.RoundToInt(FishingQuarter.RoadWide * s * 0.5f));
         foreach (var lane in plan.lanes)
             for (int i = 1; i < lane.Length; i++) Line(pic, W(lane[i - 1]), W(lane[i]), new Color(0.76f, 0.7f, 0.56f), 6);

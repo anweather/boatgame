@@ -479,12 +479,15 @@ and the sailing word follows once in brackets.
   down to the quay (C88, `CityStair`, `CityPlan.stairs`; the bone city's vertebra stair): the plan says where its top and
   foot are; play does not lay it yet.
 
-**Settlement**, its **settlement plan**, the **ground it is handed**, a **site ground** and the **kept ground**
+**Settlement**, its **settlement plan**, the **ground it is handed**, its **site marks**, a **site ground** and the **kept ground**
 : A **settlement** is any place people live that is built the test grounds' way: a farmstead, a hamlet, a village, a
   quarter, a town (D56, proposed). Its **settlement plan** is the one plain plan every maker gives: pads, buildings with
   their households, bounds and the ways through them, ways, yards and things, works and the ground map. The **ground it
   is handed** is the small face a maker reads instead of a ground by name (the height at a place, the water, the
-  wetness, a seed, the bounds), filled by a test ground, the home island or a made island. A **site ground** is a
+  wetness, the look, a seed, the bounds; `ISettlementGround`, C162), filled by a test ground, the home island or a made
+  island. Its **site marks** are the site's own landmarks in the ground's frame that a maker lays against (the field's
+  lane and brook, its green, the cove's stream, the valley's river and its reach), named lines, points, numbers and
+  fields (`SiteMarks`), so a maker reads them from the ground it is handed, never from a ground by name. A **site ground** is a
   hand-shaped ground (the fjord's delta, the cove) carried into an island's shape with its settlement: exact inside
   its **kept ground** and blended into the island outside it. The grown home island's kept ground is the village's
   ground, the dock, the reef's gap, the wreck cay and the first crossing (the user, 2026-12-10).

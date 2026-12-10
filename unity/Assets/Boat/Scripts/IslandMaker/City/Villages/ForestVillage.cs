@@ -216,19 +216,13 @@ public static partial class ForestVillage
         }
     }
 
-    static ForestGround ground;
-    static List<Pad> pads;
     static List<Stump> stumps;
-
-    public static ForestGround Ground => ground ??= (ForestGround)TestGrounds.Of(ForestGround.Key);
-
-    public static IReadOnlyList<Pad> Pads => pads ??= MadePads();
 
     public static IReadOnlyList<Stump> Stumps => stumps ??= MadeStumps();
 
-    public static Pad PadOf(string name)
+    public static Pad PadOf(IReadOnlyList<Pad> pads, string name)
     {
-        foreach (var p in Pads)
+        foreach (var p in pads)
             if (p.name == name) return p;
         return null;
     }
@@ -247,16 +241,16 @@ public static partial class ForestVillage
         return null;
     }
 
-    static List<Pad> MadePads()
+    public static List<Pad> PadsOn(ISettlementGround ground)
     {
         var made = new List<Pad>();
-        foreach (var b in Buildings) made.Add(Seated(b.name, b.print));
+        foreach (var b in Buildings) made.Add(Seated(ground, b.name, b.print));
         foreach (var w in Works)
-            if (w.kind is WorkKind.Sawpit or WorkKind.Clamp or WorkKind.Terrace or WorkKind.Ramp or WorkKind.LogStack or WorkKind.Cordwood) made.Add(Seated(w.name, w.print));
+            if (w.kind is WorkKind.Sawpit or WorkKind.Clamp or WorkKind.Terrace or WorkKind.Ramp or WorkKind.LogStack or WorkKind.Cordwood) made.Add(Seated(ground, w.name, w.print));
         return made;
     }
 
-    public static Pad Seated(string name, PadPrint f)
+    public static Pad Seated(ISettlementGround ground, string name, PadPrint f)
     {
         float lo = float.MaxValue, hi = float.MinValue;
         float a = f.wide * 0.5f + Apron, d = f.deep * 0.5f + Apron;
@@ -264,7 +258,7 @@ public static partial class ForestVillage
             for (float v = -d; v <= d + 0.01f; v += PadStep)
             {
                 var p = f.Local(u, v);
-                float h = Ground.Height(p.x, p.y);
+                float h = ground.Height(p.x, p.y);
                 lo = Mathf.Min(lo, h);
                 hi = Mathf.Max(hi, h);
             }
@@ -275,23 +269,23 @@ public static partial class ForestVillage
             _ => (lo + hi) * 0.5f,
         };
         level = Mathf.Round(level * 20f) / 20f;
-        return new Pad(name, f, level, lo, hi, Uphill(f));
+        return new Pad(name, f, level, lo, hi, Uphill(ground, f));
     }
 
-    static string Uphill(PadPrint f)
+    static string Uphill(ISettlementGround ground, PadPrint f)
     {
-        float front = Mean(f, 0f, 1f), back = Mean(f, 0f, -1f), right = Mean(f, 1f, 0f), left = Mean(f, -1f, 0f);
+        float front = Mean(ground, f, 0f, 1f), back = Mean(ground, f, 0f, -1f), right = Mean(ground, f, 1f, 0f), left = Mean(ground, f, -1f, 0f);
         float best = Mathf.Max(Mathf.Max(front, back), Mathf.Max(left, right));
         return best == back ? "back" : best == front ? "front" : best == right ? "right" : "left";
     }
 
-    static float Mean(PadPrint f, float across, float ahead)
+    static float Mean(ISettlementGround ground, PadPrint f, float across, float ahead)
     {
         float sum = 0f;
         for (int k = -2; k <= 2; k++)
         {
             var p = f.Local(across * (f.wide * 0.5f + Apron) + (ahead != 0f ? k * f.wide * 0.2f : 0f), ahead * (f.deep * 0.5f + Apron) + (across != 0f ? k * f.deep * 0.2f : 0f));
-            sum += Ground.Height(p.x, p.y);
+            sum += ground.Height(p.x, p.y);
         }
         return sum / 5f;
     }
@@ -319,11 +313,11 @@ public static partial class ForestVillage
         for (int j = Mathf.FloorToInt(z0 / cell); j <= Mathf.CeilToInt(z1 / cell); j++)
             for (int i = Mathf.FloorToInt(x0 / cell); i <= Mathf.CeilToInt(x1 / cell); i++)
             {
-                var p = new Vector2((i + 0.5f + 0.42f * TestGround.Hash(i, j, salt)) * cell, (j + 0.5f + 0.42f * TestGround.Hash(i, j, salt + 1)) * cell);
-                if (!Inside(area, p) || TestGround.Hash(i, j, salt + 2) * 0.5f + 0.5f > keep) continue;
+                var p = new Vector2((i + 0.5f + 0.42f * SettlementSums.Hash(i, j, salt)) * cell, (j + 0.5f + 0.42f * SettlementSums.Hash(i, j, salt + 1)) * cell);
+                if (!Inside(area, p) || SettlementSums.Hash(i, j, salt + 2) * 0.5f + 0.5f > keep) continue;
                 if (OnLane(p, 0.8f) || OnPad(p, 0.6f)) continue;
-                float u = TestGround.Hash(i, j, salt + 3) * 0.5f + 0.5f;
-                into.Add(new Stump(p, Mathf.Lerp(0.22f, 0.6f, u * u), Mathf.Lerp(0.25f, 0.75f, TestGround.Hash(i, j, salt + 4) * 0.5f + 0.5f)));
+                float u = SettlementSums.Hash(i, j, salt + 3) * 0.5f + 0.5f;
+                into.Add(new Stump(p, Mathf.Lerp(0.22f, 0.6f, u * u), Mathf.Lerp(0.25f, 0.75f, SettlementSums.Hash(i, j, salt + 4) * 0.5f + 0.5f)));
             }
     }
 

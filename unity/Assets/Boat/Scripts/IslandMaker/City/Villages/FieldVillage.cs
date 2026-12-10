@@ -70,11 +70,11 @@ public static partial class FieldVillage
 
         public float From(Vector2 p)
         {
-            ForestGround.Nearest(line, p, out float fromEnd);
+            SettlementSums.Nearest(line, p, out float fromEnd);
             return Length - fromEnd;
         }
 
-        public float Off(Vector2 p) => ForestGround.Nearest(line, p, out _);
+        public float Off(Vector2 p) => SettlementSums.Nearest(line, p, out _);
     }
 
     public sealed class Pad
@@ -185,9 +185,11 @@ public static partial class FieldVillage
     {
         public readonly Lane lane;
         public readonly float s0, s1, side;
+        readonly ISettlementGround ground;
 
-        public Frontage(Lane lane, float s0, float s1, float side)
+        public Frontage(Lane lane, float s0, float s1, float side, ISettlementGround ground)
         {
+            this.ground = ground;
             this.lane = lane;
             this.s0 = s0;
             this.s1 = s1;
@@ -203,7 +205,7 @@ public static partial class FieldVillage
                 for (int k = 0; k <= m; k++)
                 {
                     var at = lane.Frame(Mathf.Lerp(s0, s1, k / (float)m), out var t);
-                    line[k] = at + new Vector2(-t.y, t.x) * side * (FieldGround.LaneHalf + 2.6f);
+                    line[k] = at + new Vector2(-t.y, t.x) * side * (ground.Marks.NumberOf(LaneHalf) + 2.6f);
                 }
                 return line;
             }
@@ -240,6 +242,7 @@ public static partial class FieldVillage
 
     public sealed class Plan
     {
+        public readonly ISettlementGround ground;
         public readonly List<Lane> lanes = new();
         public readonly List<Plot> plots = new();
         public readonly List<Building> buildings = new();
@@ -270,15 +273,13 @@ public static partial class FieldVillage
         public Lane LaneNamed(string name) => lanes.Find(l => l.name == name);
 
         public Plot PlotNamed(string name) => plots.Find(p => p.name == name);
+
+        public Plan(ISettlementGround ground) => this.ground = ground;
     }
 
-    static Plan made;
-
-    public static Plan Make() => made ??= Laid((FieldGround)TestGrounds.Of(FieldGround.Key));
-
-    public static Plan Laid(FieldGround ground)
+    public static Plan Laid(ISettlementGround ground)
     {
-        var plan = new Plan();
+        var plan = new Plan(ground);
         LayLanes(plan);
         LayPlots(plan);
         LayFrontages(plan);
@@ -297,10 +298,10 @@ public static partial class FieldVillage
     static void LayFrontages(Plan plan)
     {
         foreach (var p in plan.plots)
-            if (p.lane.kind == LaneKind.Lane && p.sides[0].kind is Bound.Picket or Bound.Rails or Bound.None) plan.frontages.Add(new Frontage(p.lane, p.s0, p.s1, p.sideOf));
+            if (p.lane.kind == LaneKind.Lane && p.sides[0].kind is Bound.Picket or Bound.Rails or Bound.None) plan.frontages.Add(new Frontage(p.lane, p.s0, p.s1, p.sideOf, plan.ground));
     }
 
-    public static Pad PadFor(FieldGround ground, Vector2[] footprint, float atLeast)
+    public static Pad PadFor(ISettlementGround ground, Vector2[] footprint, float atLeast)
     {
         var heights = new List<float>();
         Vector2 min = footprint[0], max = footprint[0];
@@ -350,5 +351,5 @@ public static partial class FieldVillage
         return Mathf.Abs(a) * 0.5f;
     }
 
-    public static float Hashed(int i, int j, int salt) => TestGround.Hash(i, j, salt);
+    public static float Hashed(int i, int j, int salt) => SettlementSums.Hash(i, j, salt);
 }

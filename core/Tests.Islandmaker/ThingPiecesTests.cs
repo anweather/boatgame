@@ -59,7 +59,7 @@ public class ThingPiecesTests
     [Test]
     public void TheFloorInsideALivedInCottageIsBareEarth()
     {
-        var ground = FishingQuarter.Make();
+        var ground = FishingQuarterDrawn.Make();
         foreach (var lay in CottageInteriors.Of(FishingQuarter.Key).Take(6))
         {
             var c = lay.cottage;
@@ -76,7 +76,7 @@ public class ThingPiecesTests
     [Test]
     public void EveryHouseClearsItsGroundAndATroddenMarginThatFadesIntoTheGrass()
     {
-        var ground = FishingQuarter.Make();
+        var ground = FishingQuarterDrawn.Make();
         foreach (var lay in CottageInteriors.Of(FishingQuarter.Key).Take(6))
         {
             var c = lay.cottage;

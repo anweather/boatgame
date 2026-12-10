@@ -21,7 +21,7 @@ public static class ForestVillageTool
         string into = args.Length > 1 ? args[1] : "village-forest.png";
         string folder = args.Length > 2 ? args[2] : null;
         var timer = Stopwatch.StartNew();
-        g = ForestVillage.Ground;
+        g = ((ForestGround)TestGrounds.Of(ForestGround.Key));
         var trees = Standing();
         Draw(trees);
         picture.Save(into);
@@ -187,7 +187,7 @@ public static class ForestVillageTool
         foreach (var plot in ForestVillage.Plots)
             for (int k = 0; k < plot.edge.Length; k++)
                 if (plot.bounds[k] != ForestVillage.Bound.Open) Line(plot.edge[k], plot.edge[(k + 1) % plot.edge.Length], 0.5f, BoundColour(plot.bounds[k]));
-        foreach (var pad in ForestVillage.Pads)
+        foreach (var pad in TestGroundVillages.ForestPads)
         {
             var c = pad.Below == ForestVillage.Earth.Wall ? new Color(0.2f, 0.4f, 1f) : pad.Above == ForestVillage.Earth.Scar ? new Color(0.95f, 0.2f, 0.15f) : new Color(1f, 1f, 1f);
             Ring(pad.print.Corners(ForestVillage.Apron), 0.25f, c, 0.9f);
@@ -271,7 +271,7 @@ public static class ForestVillageTool
     {
         var inv = CultureInfo.InvariantCulture;
         Console.WriteLine("pads: name, floor (the earth level and a sill), ground lowest to highest, cut (scar, its side), fill (batter or wall)");
-        foreach (var p in ForestVillage.Pads)
+        foreach (var p in TestGroundVillages.ForestPads)
             Console.WriteLine(string.Format(inv, "  {0,-28} floor {1,5:0.00}  ground {2,5:0.00} to {3,5:0.00}  cut {4:0.00} {5} ({6})  fill {7:0.00} {8}", p.name, p.Floor, p.lowest, p.highest, p.Cut, p.Above, p.uphill, p.Fill, p.Below));
         Console.WriteLine("lanes: name, kind, width, length, steepest over 2 m");
         foreach (var l in ForestVillage.Lanes)
@@ -302,7 +302,7 @@ public static class ForestVillageTool
         for (int k = 0; k < ForestVillage.Buildings.Length; k++)
         {
             var b = ForestVillage.Buildings[k];
-            var pad = ForestVillage.PadOf(b.name);
+            var pad = ForestVillage.PadOf(TestGroundVillages.ForestPads, b.name);
             s.Append(string.Format(inv, "{0}{{\"name\":\"{1}\",\"use\":\"{2}\",\"x\":{3},\"z\":{4},\"facing\":{5},\"wide\":{6},\"deep\":{7},\"floor\":{8},\"eaves\":{9},\"ridge\":{10},\"roof\":\"{11}\",\"cover\":\"{12}\",\"walls\":\"{13}\",\"cut\":{14},\"fill\":{15}}}",
                 k > 0 ? "," : "", b.name, b.use, b.print.at.x, b.print.at.y, b.print.facing, b.print.wide, b.print.deep, pad.Floor, b.eaves, b.Ridge, b.roof, b.cover, b.walls, pad.Cut, pad.Fill));
         }
@@ -310,7 +310,7 @@ public static class ForestVillageTool
         for (int k = 0; k < ForestVillage.Works.Length; k++)
         {
             var wk = ForestVillage.Works[k];
-            var pad = ForestVillage.PadOf(wk.name);
+            var pad = ForestVillage.PadOf(TestGroundVillages.ForestPads, wk.name);
             float floor = pad != null ? pad.level : g.Height(wk.print.at.x, wk.print.at.y);
             s.Append(string.Format(inv, "{0}{{\"name\":\"{1}\",\"kind\":\"{2}\",\"x\":{3},\"z\":{4},\"facing\":{5},\"wide\":{6},\"deep\":{7},\"high\":{8},\"floor\":{9}}}",
                 k > 0 ? "," : "", wk.name, wk.kind, wk.print.at.x, wk.print.at.y, wk.print.facing, wk.print.wide, wk.print.deep, wk.high, floor));

@@ -10,12 +10,12 @@ public static class MountainVillageDrawn
     public static VillageDrawing Of()
     {
         var v = new VillageDrawing();
-        foreach (var pad in MountainVillage.Pads) v.pads.Add(PadOf(pad.rect, pad.Floor));
+        foreach (var pad in TestGroundVillages.MountainPads) v.pads.Add(PadOf(pad.rect, pad.Floor));
         int n = 0;
         foreach (var b in MountainVillage.Buildings)
         {
             n++;
-            var pad = MountainVillage.Pad(b.pad);
+            var pad = MountainVillage.Pad(TestGroundVillages.MountainPads, b.pad);
             var down = pad.Downhill;
             var r = b.footprint;
             bool endOn = Mathf.Abs(Vector2.Dot(down, r.Along)) > Mathf.Abs(Vector2.Dot(down, r.Across));

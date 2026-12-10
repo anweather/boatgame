@@ -8,9 +8,9 @@ public class WaysThroughWallsTests
 {
     static IEnumerable<(string key, VillageDrawing drawn)> Villages()
     {
-        yield return (CoastalVillageDrawn.Key, CoastalVillageDrawn.Of(CoastalVillage.Plan()));
-        yield return (FieldVillageDrawn.Key, FieldVillageDrawn.Of(FieldVillage.Make()));
-        yield return (FjordVillageDrawn.Key, FjordVillageDrawn.Of(FjordVillage.Plan));
+        yield return (CoastalVillageDrawn.Key, CoastalVillageDrawn.Of(TestGroundVillages.Coastal));
+        yield return (FieldVillageDrawn.Key, FieldVillageDrawn.Of(TestGroundVillages.Field));
+        yield return (FjordVillageDrawn.Key, FjordVillageDrawn.Of(TestGroundVillages.Fjord));
         yield return (ForestVillageDrawn.Key, ForestVillageDrawn.Of());
         yield return (MountainVillageDrawn.Key, MountainVillageDrawn.Of());
         yield return (TundraVillageDrawn.Key, TundraVillageDrawn.Of());
@@ -41,7 +41,7 @@ public class WaysThroughWallsTests
     public void NoQuarterWayGoesThroughAWall()
     {
         var g = (WorkedGround)TestGrounds.Of(FishingQuarter.Key);
-        var plan = FishingQuarter.Plan(g.Under);
+        var plan = TestGroundVillages.Quarter;
         var ways = new List<Vector2[]> { plan.road.ToArray() };
         ways.AddRange(plan.lanes);
         var walls = plan.fences.SelectMany(f => Enumerable.Range(1, f.Length - 1).Select(i => (f[i - 1], f[i], "fence"))).Concat(WaysThroughWalls.Retaining(g));

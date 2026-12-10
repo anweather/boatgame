@@ -13,7 +13,7 @@ public static class FjordVillageTool
     public static int Run(string[] args)
     {
         string into = args.Length > 1 ? args[1] : "village-fjord.png";
-        var plan = FjordVillage.Plan;
+        var plan = TestGroundVillages.Fjord;
         Print(plan);
         Draw(plan, into);
         if (args.Length > 2) File.WriteAllText(args[2], Json(plan));
