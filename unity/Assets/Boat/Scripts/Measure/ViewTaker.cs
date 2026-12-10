@@ -111,6 +111,7 @@ public class ViewTaker : MonoBehaviour
         var sky = theSky.InScene;
         GameClock.Hold(false);
         CloudFeature.Still = false;
+        SprayClouds.Still = false;
         GameClock.GiveUpSource(TheViews);
         if (sky != null) { sky.force = null; sky.held = null; sky.heldFog = null; sky.driveSea = true; }
         Lightning.Held = null;
@@ -206,6 +207,7 @@ public class ViewTaker : MonoBehaviour
             if (apart || v.noSea) GameClock.Hold(true);
             if (apart || v.noSea) CloudFeature.Still = true;
             if (SettlesTheSea(v) && theSea.InScene != null) theSea.InScene.SettleWaves();
+            SprayClouds.Still = true;
             yield return null;
             if (v.rogue is { } peaksIn && theSea.InScene != null) RogueAt(theSea.InScene, peaksIn, v.rogueAhead);
             yield return Shot(v, name);
@@ -240,6 +242,7 @@ public class ViewTaker : MonoBehaviour
                 GameClock.Hold(false);
             }
         }
+        SprayClouds.Still = false;
         if (v.Films) yield return Film(v, w, yaw);
         var c = cam.transform.position;
         float up = Mathf.Asin(Mathf.Clamp(cam.transform.forward.y, -1f, 1f)) * Mathf.Rad2Deg;
