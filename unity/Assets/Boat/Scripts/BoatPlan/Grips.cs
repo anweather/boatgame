@@ -37,10 +37,12 @@ public static class Grips
 
     public static float Hauled(float worked) => (0.5f - Mathf.Repeat(worked / Stroke, 1f)) * Stroke;
 
-    public static Vector3 Hand(Kind kind, Vector3 a, Vector3 b, Vector3 shoulder, float worked, float reach = Reach)
+    public static Vector3 Hand(Kind kind, Vector3 a, Vector3 b, Vector3 shoulder, float worked, float reach = Reach, bool ropeToTheHand = false)
     {
         var at = Nearest(a, b, shoulder);
         if (kind != Kind.Line) return at;
+        var toLine = at - shoulder;
+        if (ropeToTheHand && toLine.magnitude > reach) return shoulder + toLine.normalized * reach;
         var ab = b - a;
         float l = ab.magnitude;
         if (l < 1e-4f) return at;
