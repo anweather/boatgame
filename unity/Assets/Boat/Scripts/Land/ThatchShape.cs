@@ -1,11 +1,13 @@
 using UnityEngine;
 
-// The building kit's thatch (B223, the user: "the layered grass roof doesn't have a solid edge and is kinda frayed like real grass"), as numbers: a roof a unit wide at its foot and a unit high, round (a hut's) or of a few sides (a shelter's), laid in courses of grass from the eaves up, each course's lower edge uneven and frayed, strands of different lengths hanging past it with gaps the light comes through, the fringe stirring in the wind (its share in uv3 as the trees' leaves, SwayPlan). Straw colours in the vertices, each course a little lighter or darker, the undersides darker. Plain: the same roof as a sagging cone of a few faces (PlainRound round, or its sides) in the courses' mean colours with no strands, the village's stand-in from 600 m (F50). Plain arithmetic for the core; BuildingKit draws the roofs many at a time.
+// The building kit's thatch (B223, the user: "the layered grass roof doesn't have a solid edge and is kinda frayed like real grass"), as numbers: a roof a unit wide at its foot and a unit high, round (a hut's), of a few sides (a shelter's), or long (Long: the round one drawn apart along x by Ridge either way, its sides straight and strawed, a long house's and a canoe shed's, C149), laid in courses of grass from the eaves up, each course's lower edge uneven and frayed, strands of different lengths hanging past it with gaps the light comes through, the fringe stirring in the wind (its share in uv3 as the trees' leaves, SwayPlan). Straw colours in the vertices, each course a little lighter or darker, the undersides darker. Plain: the same roof as a sagging cone of a few faces (PlainRound round, or its sides) in the courses' mean colours with no strands, the village's stand-in from 600 m (F50). Plain arithmetic for the core; BuildingKit draws the roofs many at a time.
 public static class ThatchShape
 {
     public const int Courses = 5, StrandsARound = 420, Streaks = 90;
     public const int PlainRound = 12;
     public const float PlainTone = 0.4f, PlainEaves = 0.35f;
+    public const float Ridge = 0.5f;
+    public const int SideStrands = 3;
     public const float Sag = 0.12f, Overlap = 0.05f, StrandFrom = 0.025f, StrandTo = 0.11f, StrandWide = 0.0055f, Ragged = 0.03f;
     public static readonly Color Straw = new(0.5f, 0.39f, 0.2f, 0f), StrawDark = new(0.3f, 0.22f, 0.1f, 0f), StrawPale = new(0.66f, 0.54f, 0.3f, 0f);
 
@@ -58,6 +60,39 @@ public static class ThatchShape
         }
         return s;
     }
+
+    public static ForestShapes.Shape Long(ForestShapes.Shape round, int seed)
+    {
+        var s = new ForestShapes.Shape();
+        void Copy(int i, float dx)
+        {
+            var v = round.verts[i];
+            s.verts.Add(new Vector3(v.x + dx, v.y, v.z));
+            s.normals.Add(round.normals[i]);
+            s.colors.Add(round.colors[i]);
+            s.sway.Add(round.sway[i]);
+        }
+        float Side(int i) => Mathf.Abs(round.normals[i].x) < 1e-4f ? 0f : Mathf.Sign(round.normals[i].x) * Ridge;
+        for (int i = 0; i < round.verts.Count; i++) Copy(i, Side(i));
+        s.tris.AddRange(round.tris);
+        for (int t = 0; t + 5 < round.tris.Count; t += 6)
+        {
+            int a = round.tris[t], b = round.tris[t + 1], c = round.tris[t + 2], d = round.tris[t + 5];
+            bool strand = b == a + 1 && round.tris[t + 3] == a && d == a + 3;
+            if (!strand || Mathf.Abs(round.normals[a].x) > SideNear) continue;
+            for (int k = 0; k < SideStrands; k++)
+            {
+                float dx = Ridge * (-1f + (2f * k + 1f + 0.8f * (Seeded.Short(seed * 41 + k, t) - 0.5f)) / SideStrands);
+                int at = s.verts.Count;
+                for (int q = 0; q < 4; q++) Copy(a + q, dx);
+                s.tris.Add(at); s.tris.Add(at + 1); s.tris.Add(at + 2);
+                s.tris.Add(at); s.tris.Add(at + 2); s.tris.Add(at + 3);
+            }
+        }
+        return s;
+    }
+
+    public const float SideNear = 0.25f;
 
     public static ForestShapes.Shape Plain(int sides)
     {

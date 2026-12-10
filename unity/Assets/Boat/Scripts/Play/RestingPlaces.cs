@@ -67,7 +67,8 @@ public static class RestingPlaces
         float facing = Mathf.Atan2(toSea.x, toSea.z) * Mathf.Rad2Deg;
         FireLogs(places, middle, facing);
         places.Add(new Place(Kind.Bench, middle + Ahead(facing + 90f) * VillageLayout.BenchOut + Ahead(facing - 90f) * (VillageLayout.BenchDeep * 0.5f - Rest.EdgeIn) + Vector3.up * VillageLayout.BenchTop, facing - 90f, Rest.Pose.Sitting, 3));
-        for (int i = 0; i < HutPlan.Huts; i++) Beds(places, seed, HutPlan.Of(seed, middle, facing, i), i);
+        var huts = HutPlan.All(seed, middle, facing);
+        for (int i = 0; i < huts.Count; i++) Beds(places, seed, huts[i], i);
         Dock(places, plan, deck, dockWide, toSea, facing);
         return places;
     }

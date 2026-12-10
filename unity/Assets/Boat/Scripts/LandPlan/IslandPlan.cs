@@ -68,6 +68,7 @@ public sealed class IslandPlan
     IslandPlan of;
     public IMadeGround made;
     public System.Func<Vector2, bool> bare;
+    public static System.Func<IslandPlan, Vector2, float, float> VillageWorks;
     public KeptGround built;
     public bool outline, coarse;
     public static IIslandSource Source
@@ -645,6 +646,7 @@ public sealed class IslandPlan
         {
             float k = (xz - village).magnitude / villageRound;
             if (k < 1.7f) h = Mathf.Lerp(villageLevel, h, Mathf.SmoothStep(0f, 1f, (k - 1f) / 0.7f));
+            if (VillageWorks != null) h = VillageWorks(this, xz, h);
         }
         if (path != null) h = path.Graded(xz, h);
 

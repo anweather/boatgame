@@ -428,6 +428,7 @@
     <GameModuleFile Include="$(Game)Land/SwitchPlan.cs"                                  Module="land" />
     <GameModuleFile Include="$(Game)Land/ThatchShape.cs"                                 Module="land" />
     <GameModuleFile Include="$(Game)Land/TubShape.cs"                                    Module="land" />
+    <GameModuleFile Include="$(Game)Land/VillageHomes.cs"                                Module="land" />
     <GameModuleFile Include="$(Game)Land/VillageLayout.cs"                               Module="land" />
     <GameModuleFile Include="$(Game)Land/VillageLevels.cs"                               Module="land" />
     <GameModuleFile Include="$(Game)Life/BirdDoing.cs"                                   Module="life" />

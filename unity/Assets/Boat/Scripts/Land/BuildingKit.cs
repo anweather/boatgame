@@ -10,19 +10,20 @@ public class BuildingKit : MonoBehaviour
     public static BuildingKit Instance { get; private set; }
 
     readonly HashSet<Transform> parts = new();
-    static Mesh roundRoof, squareRoof, roundRoofPlain, squareRoofPlain;
+    static Mesh roundRoof, squareRoof, longRoof, roundRoofPlain, squareRoofPlain, longRoofPlain;
     static readonly int TreesId = Shader.PropertyToID("_Trees");
-    readonly List<Matrix4x4>[] roofs = { new(), new() };
-    readonly GraphicsBuffer[] roofBuffers = new GraphicsBuffer[4];
-    readonly MaterialPropertyBlock[] roofBlocks = new MaterialPropertyBlock[4];
-    readonly bool[] roofsChanged = new bool[4];
+    const int RoofKinds = 3;
+    readonly List<Matrix4x4>[] roofs = { new(), new(), new() };
+    readonly GraphicsBuffer[] roofBuffers = new GraphicsBuffer[RoofKinds * 2];
+    readonly MaterialPropertyBlock[] roofBlocks = new MaterialPropertyBlock[RoofKinds * 2];
+    readonly bool[] roofsChanged = new bool[RoofKinds * 2];
     Material straw;
     Bounds roofBounds;
     readonly Vector2[] roofBands = { new Vector2(0f, 1f), Vector2.zero };
     bool roofsBanded;
     public const float RoofsDrawnTo = 600f;
 
-    public int Roofs => roofs[0].Count + roofs[1].Count;
+    public int Roofs => roofs[0].Count + roofs[1].Count + roofs[2].Count;
 
     public IEnumerable<Material> Made => MaterialFaces.Materials.Made;
 
@@ -48,16 +49,18 @@ public class BuildingKit : MonoBehaviour
         if (!roofsBanded && (roofBounds.ClosestPoint(cam.transform.position) - cam.transform.position).magnitude > RoofsDrawnTo) return;
         roundRoof ??= RoofMesh(ThatchShape.Build(20, 1), "Thatch, round");
         squareRoof ??= RoofMesh(ThatchShape.Build(4, 2), "Thatch, four sides");
+        longRoof ??= RoofMesh(ThatchShape.Long(ThatchShape.Build(20, 3), 3), "Thatch, long");
         roundRoofPlain ??= RoofMesh(ThatchShape.Plain(20), "Thatch, round, plain");
         squareRoofPlain ??= RoofMesh(ThatchShape.Plain(4), "Thatch, four sides, plain");
+        longRoofPlain ??= RoofMesh(ThatchShape.Long(ThatchShape.Plain(20), 3), "Thatch, long, plain");
         for (int level = 0; level < (roofsBanded ? 2 : 1); level++)
         {
             if (roofsBanded && !TreeLevels.Drawn(roofBands[level])) continue;
-            for (int k = 0; k < 2; k++)
+            for (int k = 0; k < RoofKinds; k++)
             {
                 var list = roofs[k];
                 if (list.Count == 0) continue;
-                int i = level * 2 + k;
+                int i = level * RoofKinds + k;
                 if (roofBuffers[i] == null || roofsChanged[i])
                 {
                     if (roofBuffers[i] == null || roofBuffers[i].count != list.Count)
@@ -72,7 +75,7 @@ public class BuildingKit : MonoBehaviour
                 block.SetBuffer(TreesId, roofBuffers[i]);
                 var shadows = level == 0 ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
                 var rp = new RenderParams(straw) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = roofBounds, matProps = block };
-                Graphics.RenderMeshPrimitives(rp, level == 0 ? k == 0 ? roundRoof : squareRoof : k == 0 ? roundRoofPlain : squareRoofPlain, 0, list.Count);
+                Graphics.RenderMeshPrimitives(rp, RoofOf(k, level == 0), 0, list.Count);
             }
         }
     }
@@ -81,8 +84,11 @@ public class BuildingKit : MonoBehaviour
     {
         if (roofsBanded && whole == roofBands[0] && plain == roofBands[1]) return;
         roofsBanded = true;
-        if (whole != roofBands[0]) roofsChanged[0] = roofsChanged[1] = true;
-        if (plain != roofBands[1]) roofsChanged[2] = roofsChanged[3] = true;
+        for (int k = 0; k < RoofKinds; k++)
+        {
+            if (whole != roofBands[0]) roofsChanged[k] = true;
+            if (plain != roofBands[1]) roofsChanged[RoofKinds + k] = true;
+        }
         roofBands[0] = whole;
         roofBands[1] = plain;
     }
@@ -94,6 +100,13 @@ public class BuildingKit : MonoBehaviour
         roofBands[1] = Vector2.zero;
         for (int i = 0; i < roofsChanged.Length; i++) roofsChanged[i] = true;
     }
+
+    static Mesh RoofOf(int k, bool whole) => k switch
+    {
+        0 => whole ? roundRoof : roundRoofPlain,
+        1 => whole ? squareRoof : squareRoofPlain,
+        _ => whole ? longRoof : longRoofPlain,
+    };
 
     static List<Matrix4x4> Banded(List<Matrix4x4> list, Vector2 band)
     {
@@ -114,15 +127,14 @@ public class BuildingKit : MonoBehaviour
         return m;
     }
 
-    void Roof(bool round, Matrix4x4 at)
+    void Roof(int k, Matrix4x4 at)
     {
-        int k = round ? 0 : 1;
         var p = at.GetColumn(3);
-        var b = new Bounds(new Vector3(p.x, p.y, p.z), at.lossyScale * 2.5f);
+        var b = new Bounds(new Vector3(p.x, p.y, p.z), at.lossyScale * (2.5f * (1f + ThatchShape.Ridge)));
         if (Roofs == 0) roofBounds = b;
         else roofBounds.Encapsulate(b);
         roofs[k].Add(at);
-        roofsChanged[k] = roofsChanged[k + 2] = true;
+        roofsChanged[k] = roofsChanged[k + RoofKinds] = true;
     }
 
     public Material For(KitLook look, KitTheme theme = KitTheme.Home, bool wet = false) => Of(look, theme, wet);
@@ -180,7 +192,18 @@ public class BuildingKit : MonoBehaviour
         go.transform.SetParent(parent, false);
         go.transform.SetPositionAndRotation(at, turn);
         go.transform.localScale = size;
-        if (Instance != null) Instance.Roof(round, Matrix4x4.TRS(at, turn, size));
+        if (Instance != null) Instance.Roof(round ? 0 : 1, Matrix4x4.TRS(at, turn, size));
+        return Mark(go.transform);
+    }
+
+    public static Transform LongPitch(Transform parent, Vector3 at, float halfLong, float halfAcross, float rise, Quaternion turn)
+    {
+        var go = new GameObject("Thatch, long");
+        go.transform.SetParent(parent, false);
+        var size = new Vector3(halfLong / (1f + ThatchShape.Ridge), rise, halfAcross);
+        go.transform.SetPositionAndRotation(at, turn);
+        go.transform.localScale = size;
+        if (Instance != null) Instance.Roof(2, Matrix4x4.TRS(at, turn, size));
         return Mark(go.transform);
     }
 

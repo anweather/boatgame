@@ -1,6 +1,7 @@
+using System.Collections.Generic;
 using UnityEngine;
 
-// The village's huts as numbers (B234; the user: "walk into huts", "make the huts bigger"): six round huts in a ring about the clearing, their doors to the fire, open toward the sea; each 6.5 to 8 m across, its wall 2.45 to 2.6 m, the thatch resting on the wall top and hanging 0.6 m past it to eaves over 2.1 m, its peak 5 to 6 m up; a doorway 1 m wide and 1.85 m high; each hut's inner edge where the smaller huts' was, so the clearing and the paths are as they were. Inside is under the roof within the wall; the wall is solid 0.6 m through, so a long step (a slow frame, a run) never passes it. From the village's seed (D2). Village builds them from the kit; HutTests (core) proves it.
+// The village's huts as numbers (B234; the user: "walk into huts", "make the huts bigger"): six round huts in a ring about the clearing, their doors to the fire, open toward the sea; each 6.5 to 8 m across, its wall 2.45 to 2.6 m, the thatch resting on the wall top and hanging 0.6 m past it to eaves over 2.1 m, its peak 5 to 6 m up; a doorway 1 m wide and 1.85 m high; each hut's inner edge where the smaller huts' was, so the clearing and the paths are as they were. Inside is under the roof within the wall; the wall is solid 0.6 m through, so a long step (a slow frame, a run) never passes it. From the village's seed (D2). Village builds them from the kit; HutTests (core) proves it. All gives the huts play has: these six, or the new village's round huts where its face is filled (VillageHomes, C149).
 public static class HutPlan
 {
     public const int Huts = 6;
@@ -41,6 +42,14 @@ public static class HutPlan
         float f = Overhang / (r + Overhang);
         float drop = roof * (f - ThatchShape.Sag * Mathf.Sin(f * Mathf.PI));
         return new Hut(clearing + out_ * ring, r, wall, roof, wall - drop, a + 180f);
+    }
+
+    public static IReadOnlyList<Hut> All(int seed, Vector3 clearing, float facing)
+    {
+        if (VillageHomes.Laid?.Huts(seed) is { } laid) return laid;
+        var six = new Hut[Huts];
+        for (int i = 0; i < Huts; i++) six[i] = Of(seed, clearing, facing, i);
+        return six;
     }
 
     public static int Panels(float r) => Mathf.CeilToInt(Mathf.PI / Mathf.Asin(DoorWide * 0.5f / r));

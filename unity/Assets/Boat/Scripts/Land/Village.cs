@@ -28,6 +28,10 @@ public class Village : MonoBehaviour
     public float seenFrom = 2700f;
 
     public static Village Instance { get; private set; }
+    public static System.Action<Transform, int> HomesDrawn;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ForgetHomesDrawn() => HomesDrawn = null;
 
     public Vector3 Fire { get; private set; }
     public Vector3 DockHead { get; private set; }
@@ -99,7 +103,9 @@ public class Village : MonoBehaviour
         Block(earth)?.Disc(middle + Vector3.up * 0.02f, 8f, 0.04f, VillageLevels.WideSides);
         ground.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
-        for (int i = 0; i < HutPlan.Huts; i++) Hut(HutPlan.Of(seed, middle, facing, i), i);
+        var laid = HutPlan.All(seed, middle, facing);
+        for (int i = 0; i < laid.Count; i++) Hut(laid[i], i);
+        HomesDrawn?.Invoke(transform, seed);
         var back = middle - toSea * 6.5f;
         var shelter = new GameObject("Shelter").transform;
         shelter.SetParent(transform, false);
