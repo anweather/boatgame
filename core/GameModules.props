@@ -178,6 +178,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/FieldVillageDrawn.cs"       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/FieldWalls.cs"              Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/FishingQuarter.cs"          Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/FjordCityDrawn.cs"          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/FjordGround.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/FjordGroundScatter.cs"      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/FjordVillageDrawn.cs"       Module="islandmaker" />
@@ -247,6 +248,8 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/FieldVillage.cs"           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/FieldVillageClutter.cs"    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/FieldVillageLayout.cs"     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Villages/FjordCity.cs"              Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Villages/FjordCityPlan.cs"          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/FjordVillage.cs"           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/FjordVillagePlan.cs"       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/ForestVillage.cs"          Module="islandmaker" />

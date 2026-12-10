@@ -52,3 +52,9 @@ A city is laid on a height map, and the ground's shape and stone decide how it i
    road and water (river, road, homes), cramped plots, fences, boats drawn up, nets drying, clutter. Judged at eye height.
 5. A second quarter beside it, and the edge between them.
 6. A whole small city on the same ground; then the ground varied (flat, steep, a river); then the kinds; then seeds.
+
+## The fjord city (C152, 2026-12-10)
+
+The user: "Let's do a fjord city too." A town of about 480 people grown beside the fjord village on the fjord ground,
+the village left as it is: its design guide from real fjord towns (`cities/fjord/guide.md`), its plan, rounds and the
+PC's steps (`cities/fjord/plan.md`), the plan sheet and the section (`cities/fjord/plan.png`, `section.png`).

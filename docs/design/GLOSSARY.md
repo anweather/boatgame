@@ -550,6 +550,20 @@ and the sailing word follows once in brackets.
   and split fish dry on), **cottages** with **lean-tos** (a store under a one-sided roof against a wall) and **privies**,
   walled **hay meadows** with **hay racks** (fences the cut hay is hung on to dry), and better houses on terraces up a
   **zig-zag path** (legs across the slope joined by hairpin turns).
+**Fjord city** (the fjord ground's town plan), its **holm**, **wharf**, **store rows** and **passages**, **fire house**, **loft**, **back street**, **potato terraces**, **cotter**, **farm yard**, **picket** and **round-pole fences**, **stile** and **steps through a wall**
+: The town of about 480 people on the fjord ground's delta beside the fishing village (C152, `City/Villages/FjordCity`,
+  drawn with the village as ground key `fjord-city`; `docs/design/studies/city-from-ground/cities/fjord/`). The **holm**
+  is the strip of higher ground between the river and its silted old channel (the **swale**); the **wharf** is the timber
+  quay along the river's bank on it; a **store row** (Bergen's *gård*) is a pair of tall stores standing gable to the
+  quay with a **passage** between them running inland, the row's merchant's house and its hands' lodging behind; a
+  **fire house** is the row's kitchen kept apart from the stores. A **loft** is a household's store on posts behind its
+  house. The **back street** runs behind the street's west lots with the poorer cottages. **Potato terraces** are
+  narrow treads stepped up the scree on dry-stone retaining walls; a **cotter** is a smallholder living on another's
+  land, here up the scree on a cut ledge. A **farm yard** (*tun*) holds a farmhouse, loft, barn, byre and cotter's
+  cottage. A **picket fence** is of upright pales; a **round-pole fence** (*skigard*) of split poles laid slanting
+  between pairs of uprights; a **stile** is a way over a field wall for a person, not a beast; **steps through a wall**
+  are flags built into a retaining wall. A way crosses a wall or fence only at a gap, gate, stile or steps
+  (RULINGS 2026-12-10).
 **Sheet joints**, **water streaks**, the **water's mark** and a **wind-cut mat** (a biome test ground's)
 : How a bare rock face is drawn on a test ground (C143's overnight rounds, `TestGroundSurface.hlsl`, `TestGrounds.FaceShade`).
   Granite (the fjord's and the mountain's walls, `ITestGround.Granite`) splits in **sheet joints**, cracks curving along

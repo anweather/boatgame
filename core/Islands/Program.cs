@@ -47,6 +47,7 @@ public static class Program
         if (what == "ground-coastal") return CoastalGroundTool.Run(args);
         if (what == "ground-fjord") return FjordGroundTool.Run(args);
         if (what == "village-fjord") return FjordVillageTool.Run(args);
+        if (what == "fjord-city") return FjordCityTool.Run(args);
         if (what == "village-coastal") return CoastalVillageTool.Run(args);
         if (what == "village-field") return FieldVillageTool.Run(args);
         if (what == "village-forest") return ForestVillageTool.Run(args);

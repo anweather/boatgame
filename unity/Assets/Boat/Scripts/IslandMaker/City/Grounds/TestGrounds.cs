@@ -99,6 +99,7 @@ public static class TestGrounds
         [ValleyEarthwork.Key] = ValleyEarthwork.Make(),
         [FishingQuarter.Key] = FishingQuarter.Make(),
         [FjordVillageDrawn.Key] = FjordVillageDrawn.Make(),
+        [FjordCityDrawn.Key] = FjordCityDrawn.Make(),
         [CoastalVillageDrawn.Key] = CoastalVillageDrawn.Make(),
         [MountainVillageDrawn.Key] = MountainVillageDrawn.Make(),
         [FieldVillageDrawn.Key] = FieldVillageDrawn.Make(),

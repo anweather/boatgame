@@ -1,0 +1,19 @@
+# The fjord city (C152, FjordCity drawn with the village by FjordCityDrawn): the wharf's six store rows on the holm
+# along the river's west bank, x 360 to 395, z 548 to 652; the market at (386, 713); the street north to z 884; the
+# church at (352, 765); the shore's boathouses and cottages, x 305 to 367, z 525 to 685; the terraces and cotters up the
+# west scree about (300, 641); the farms over the river, x 465 to 520, z 710 to 880. Each view as ground-views.txt says.
+#
+# name          eye-x eye-z eye-up   at-x at-z at-up   figure-x figure-z
+wharf-water       420   505    1.7    385  600   4.0        418      512
+quay              396   560    1.7    394  640   2.0        396      566
+passage           394   592    1.7    370  592   1.5        392      593
+market            386   700    1.7    378  760   3.0        388      706
+street            378   735    1.7    378  820   2.0        380      742
+church            372   764    1.7    350  765   5.0        374      768
+shore             326   560    1.7    330  640   2.0        328      566
+terraces          328   641    1.7    296  641   6.0        326      643
+from-terraces     300   641    1.7    400  640   0.0        302      645
+farms             470   790    1.7    380  790   2.0        472      794
+bridge            455   706    1.7    386  713   2.0        454      710
+above             380   470   90.0    380  700   0.0        380      560
+walk 432,550 396,553 396,600 394,650 386,690 386,705 378,722 377,760 373,795
