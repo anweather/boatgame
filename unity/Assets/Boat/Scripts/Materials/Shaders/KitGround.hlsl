@@ -71,7 +71,7 @@ void ApplyKitWash(float3 positionWS, float3 normalWS, float along, float above, 
     surface.albedo = lerp(surface.albedo, surface.albedo * KitWashStone * (0.85 + 0.3 * mottle), gone * 0.85);
 }
 
-void ApplyKitGround(float3 positionWS, float3 normalWS, float ragged, float patchy, inout SurfaceData surface)
+void ApplyKitGround(float3 positionWS, float3 normalWS, inout SurfaceData surface)
 {
     if ((GetMeshRenderingLayer() & KitSheltered) != 0u) return;
     bool known;
@@ -79,6 +79,8 @@ void ApplyKitGround(float3 positionWS, float3 normalWS, float ragged, float patc
     float along = KitGroundAlong(positionWS, normalWS);
     ApplyKitWash(positionWS, normalWS, along, above, known, surface);
     if (!known) return;
+    float ragged = KitNoise(positionWS * float3(2.3, 0.9, 2.3));
+    float patchy = KitNoise(positionWS * 0.7 + 3.1);
     float facing = 1.0 - 0.7 * saturate(normalWS.y);
     float wash = KitGroundValue(float2(along * 2.2, positionWS.y * 1.3)) * 0.6 + KitGroundValue(float2(along * 7.0, positionWS.y * 5.0)) * 0.4;
     float reach = KitGroundLow + KitGroundRagged * (0.5 * ragged + 0.5 * wash);
