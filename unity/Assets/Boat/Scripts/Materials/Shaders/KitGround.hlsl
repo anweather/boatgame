@@ -1,4 +1,4 @@
-// The ground's stain on built things (C145, the villages' grounding): where a test ground has handed the kit its heights (_KitGroundOn, _KitGroundHeight over _KitGroundRect), a surface low over the ground is dirtied toward damp earth and moss, not as an even band but broken: splashed dirt in fine flecks thickest at the foot, moss in blots within the first half metre or so, a ragged wash of damp between them fading upward, less on faces that look up; a limewashed or cob wall (KitWashed, its renderer's rendering layer) weathered: grey-brown and green streaks running down from under the eaves for a varying length, flakes where the wash is gone to the stone under it, and a mottled grime over all; a hollow cottage's inner lining (KitSheltered) kept clean of both; elsewhere the surface is as it was.
+// The ground's stain on built things (C145, the villages' grounding): where a test ground has handed the kit its heights (_KitGroundOn, _KitGroundHeight over _KitGroundRect), a surface low over the ground is dirtied toward damp earth and moss, not as an even band but broken: splashed dirt in fine soft-edged flecks thickest at the foot, moss in blots within the first half metre or so, a ragged wash of damp between them fading upward, less on faces that look up; a limewashed or cob wall (KitWashed, its renderer's rendering layer) weathered finely, nothing blotchy at 5 to 20 m: thin grey-brown and green streaks running down from under the eaves for a varying length (a faint wash of them where a pixel spans several), a few small flakes where the wash is gone to the stone under it (more near the foot), and a grime fading up from the foot; a hollow cottage's inner lining (KitSheltered) kept clean of both; elsewhere the surface is as it was.
 #ifndef BOAT_KIT_GROUND_INCLUDED
 #define BOAT_KIT_GROUND_INCLUDED
 
@@ -7,11 +7,11 @@ float4 _KitGroundRect;
 float _KitGroundOn;
 
 static const half3 KitGroundEarth = half3(0.36, 0.31, 0.23), KitGroundMoss = half3(0.4, 0.5, 0.22), KitGroundSplash = half3(0.32, 0.27, 0.2);
-static const float KitGroundLow = 0.3, KitGroundRagged = 0.55, KitGroundMost = 0.62, KitGroundFleck = 0.38, KitGroundMossHigh = 0.6;
+static const float KitGroundLow = 0.3, KitGroundRagged = 0.55, KitGroundMost = 0.62, KitGroundFleck = 0.3, KitGroundMossHigh = 0.6;
 static const uint KitWashed = 1u << 11;
 static const uint KitSheltered = 1u << 12;
-static const half3 KitWashGrime = half3(0.56, 0.53, 0.46), KitWashGreen = half3(0.52, 0.58, 0.44), KitWashStone = half3(0.5, 0.48, 0.44);
-static const float KitWashEaves = 2.5, KitWashStreakMost = 0.75, KitWashFlake = 0.8;
+static const half3 KitWashGrime = half3(0.56, 0.53, 0.46), KitWashGreen = half3(0.52, 0.58, 0.44), KitWashStone = half3(0.74, 0.71, 0.65);
+static const float KitWashEaves = 2.5, KitWashStreakMost = 0.42, KitWashFlake = 0.8;
 
 float KitGroundHash(float2 p)
 {
@@ -51,18 +51,24 @@ void ApplyKitWash(float3 positionWS, float3 normalWS, float along, float above, 
     if ((GetMeshRenderingLayer() & KitWashed) == 0u) return;
     float upright = 1.0 - saturate(abs(normalWS.y) * 2.0);
     float y = positionWS.y;
-    float mottle = KitGroundValue(float2(along * 3.1, y * 2.7)) * 0.6 + KitGroundValue(float2(along * 9.0, y * 8.0)) * 0.4;
-    surface.albedo *= 0.86 + 0.16 * mottle;
+    float mottle = KitGroundValue(float2(along * 4.3, y * 3.7)) * 0.55 + KitGroundValue(float2(along * 13.0, y * 11.0)) * 0.45;
+    surface.albedo *= 0.95 + 0.06 * mottle;
     float fromEaves = known ? KitWashEaves - above : 1.2;
-    float reach = 0.4 + 1.9 * KitGroundValue(float2(along * 2.3, 7.1));
-    float runs = KitGroundValue(float2(along * 11.0, y * 0.22)) * 0.6 + KitGroundValue(float2(along * 31.0, y * 0.5)) * 0.4;
-    float streak = smoothstep(0.55, 0.72, runs) * (1.0 - smoothstep(reach - 0.35, reach + 0.15, fromEaves)) * upright;
+    float reach = 0.25 + 1.1 * KitGroundValue(float2(along * 3.1, 7.1));
+    float runs = KitGroundValue(float2(along * 23.0, y * 0.35)) * 0.55 + KitGroundValue(float2(along * 61.0, y * 0.8)) * 0.45;
+    float fine = saturate(1.5 - fwidth(along * 61.0));
+    float under = 1.0 - smoothstep(reach - 0.45, reach + 0.1, fromEaves);
+    float streak = lerp(0.35 * smoothstep(0.45, 0.75, runs), smoothstep(0.62, 0.74, runs), fine) * under * upright;
     half3 tint = lerp(KitWashGrime, KitWashGreen, KitGroundValue(float2(along * 0.8, 2.0)));
     surface.albedo = lerp(surface.albedo, surface.albedo * tint, streak * KitWashStreakMost);
-    float flake = KitGroundValue(float2(along * 1.4, y * 1.6)) * 0.7 + KitGroundValue(float2(along * 6.0, y * 6.0)) * 0.3;
-    float low = known ? 1.0 - smoothstep(0.2, 1.4, above) : 0.3;
-    float gone = smoothstep(KitWashFlake - 0.15 * low, KitWashFlake - 0.15 * low + 0.03, flake) * upright;
-    surface.albedo = lerp(surface.albedo, surface.albedo * KitWashStone * (0.8 + 0.4 * mottle), gone);
+    float low = known ? 1.0 - smoothstep(0.1, 1.3, above) : 0.2;
+    float grime = low * low * (0.55 + 0.45 * KitGroundValue(float2(along * 5.0, y * 2.0)));
+    surface.albedo = lerp(surface.albedo, surface.albedo * KitWashGrime, grime * 0.55 * upright);
+    float flake = KitGroundValue(float2(along * 6.5, y * 7.5)) * 0.6 + KitGroundValue(float2(along * 19.0, y * 21.0)) * 0.4;
+    float few = KitGroundValue(float2(along * 0.9, y * 0.9 + 3.3));
+    float edge = KitWashFlake + 0.14 - 0.1 * low - 0.14 * few * few;
+    float gone = smoothstep(edge, edge + 0.035, flake) * upright;
+    surface.albedo = lerp(surface.albedo, surface.albedo * KitWashStone * (0.85 + 0.3 * mottle), gone * 0.85);
 }
 
 void ApplyKitGround(float3 positionWS, float3 normalWS, float ragged, float patchy, inout SurfaceData surface)
@@ -81,7 +87,7 @@ void ApplyKitGround(float3 positionWS, float3 normalWS, float ragged, float patc
     float fleck = KitGroundValue(float2(along * 38.0, positionWS.y * 30.0));
     float near = saturate(1.0 - above / KitGroundFleck) * 0.75;
     float fine = saturate(1.5 - max(fwidth(along * 38.0), fwidth(positionWS.y * 30.0)));
-    float splashed = lerp(near * 0.6, step(1.0 - near, fleck), fine) * 0.85;
+    float splashed = lerp(near * 0.45, smoothstep(1.0 - near, 1.15 - near, fleck) * (0.5 + 0.5 * near), fine) * 0.6;
     float blot = smoothstep(0.55, 0.72, KitGroundValue(float2(along * 1.7, positionWS.y * 2.4)) * 0.7 + patchy * 0.3);
     float moss = blot * saturate(1.0 - above / KitGroundMossHigh);
     surface.albedo = lerp(surface.albedo, surface.albedo * KitGroundEarth, stain * KitGroundMost * facing);

@@ -48,7 +48,16 @@ public sealed class WorkedGround : ITestGround
     public float Size => ground.Size;
     public float Water => ground.Water;
     public float WaterAt(float x, float z) => ground.WaterAt(x, z);
-    public TestPalette Palette => ground.Palette;
+    public TestPalette Palette => Trodden(ground.Palette);
+
+    public const float TroddenDark = 0.55f, TroddenShare = 0.75f;
+
+    public static TestPalette Trodden(TestPalette p)
+    {
+        if (p.wet.g <= p.wet.r) return p;
+        var wet = Color.Lerp(p.wet, new Color(p.earth.r * TroddenDark, p.earth.g * TroddenDark, p.earth.b * TroddenDark), TroddenShare);
+        return new TestPalette(p.lush, p.dry, p.seeding, p.earth, wet, p.shingle, p.bed, p.rock, p.snow, p.sand);
+    }
     public float Folded(float v) => ground.Folded(v);
     public float FoldBand => ground.FoldBand;
     public bool Granite => ground.Granite;
@@ -316,10 +325,11 @@ public sealed class WorkedGround : ITestGround
         s.tufts.RemoveAll(t => Bare(t.at));
         s.stones.RemoveAll(t => !t.laid && Bare(t.at));
         s.trees.RemoveAll(t => Depth(new Vector2(t.foot.x, t.foot.z)) < ClearReach);
+        s.stones.RemoveAll(t => Depth(new Vector2(t.at.x, t.at.z)) < IndoorStone);
         return s;
     }
 
-    public const float WallIn = 0.2f;
+    public const float WallIn = 0.2f, IndoorStone = -0.05f;
 
     public const float ClearFull = 0.35f, ClearReach = 1.9f, ClearRagged = 0.5f, FootClear = 0.6f;
 
@@ -564,10 +574,35 @@ public sealed class WorkedGround : ITestGround
                 row++;
             }
             var cope = new TestGroundScatter();
-            FieldWalls.Cope(cope, at => wall.from + dir * at + wall.outward * (GroundWorks.WallThick - GroundWorks.WallBatter * Mathf.Max(0f, wall.top - Foot(wall, height, Mathf.Clamp(at, 0f, length))) - 0.3f), dir, length, yaw, wall.top - CopingHigh + 0.05f, _ => 0f, salt * 7 + 1);
+            int piece = 0;
+            foreach (var (from, to) in Standing(wall, height, length))
+            {
+                float start = from;
+                FieldWalls.Cope(cope, at => wall.from + dir * (start + at) + wall.outward * (GroundWorks.WallThick - GroundWorks.WallBatter * Mathf.Max(0f, wall.top - Foot(wall, height, Mathf.Clamp(start + at, 0f, length))) - 0.3f), dir, to - from, yaw, wall.top - CopingHigh + 0.05f, _ => 0f, salt * 7 + 1 + piece++ * 3);
+            }
             stones.AddRange(cope.stones);
         }
         return stones;
+    }
+
+    public const float CopeOn = 0.3f, CopeStep = 0.1f, CopeLeast = 0.4f;
+
+    public static List<(float from, float to)> Standing(RetainingWall wall, Func<float, float, float> height, float length)
+    {
+        var runs = new List<(float from, float to)>();
+        float start = -1f;
+        for (float s = 0f; s <= length + 1e-4f; s += CopeStep)
+        {
+            bool stands = wall.top - Foot(wall, height, Mathf.Min(s, length)) > CopeOn;
+            if (stands && start < 0f) start = s;
+            if (!stands && start >= 0f)
+            {
+                if (s - start >= CopeLeast) runs.Add((start, s));
+                start = -1f;
+            }
+        }
+        if (start >= 0f && length - start >= CopeLeast) runs.Add((start, length));
+        return runs;
     }
 
     static TestStone Slab(Vector2 p, float mid, float length, float high, float deep, float turn, float tone, int shape) =>

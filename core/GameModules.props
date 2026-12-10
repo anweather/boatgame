@@ -182,6 +182,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/ForestGround.cs"            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/ForestGroundScatter.cs"     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/ForestVillageDrawn.cs"      Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/GabledThatch.cs"            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/GroundWorks.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/MountainGround.cs"          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/MountainGroundScatter.cs"   Module="islandmaker" />
@@ -234,6 +235,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/Things/ThingTools.cs"               Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Things/ThingToys.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Things/ThingYard.cs"                Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Things/ViewRoom.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Things/YardHousehold.cs"            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Things/YardPlan.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Things/YardSites.cs"                Module="islandmaker" />

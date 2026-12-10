@@ -263,10 +263,14 @@ sheets in `docs/design/studies/city-from-ground/things/kit/`).
   thing indoors carries the ` sheltered` suffix (`KitMesh.Sheltered`: drawn a shade darker, `ShelteredShade`, and on the
   sheltered layer, so no foot stain), those within `ThingPieces.SootReach` of the hearth ` sooted` (`SootShare` toward
   `KitMesh.Soot`); the wall over the hearth is smoked (`kit.smoked`), darkest under the roof. A two-room cottage has its
-  partition of old boards with its gap open (`ThingPieces.Partition`). A thatch is laid by `CottageRoof.Thatched`: coats
-  each standing proud of the last, a thick rounded eave of rolls each a little fuller or more sagged, a ridge roll, and
-  in a lived-in cottage the underside (`CottageRoof.Underneath`): sooted rafters, a ridge pole and tie beams under a
-  sooted slab. A yard thing on a slope stands raised level on chocks of stone or plank under its low corners
+  partition of old boards with its gap open (`ThingPieces.Partition`). A thatch is laid by `CottageRoof.Thatched`: a body
+  slab a side, a ridge roll, and over it the starting village's huts' thatch laid on a gabled roof (`GabledThatch`, the
+  user, 2026-12-09: five courses from the eave up, each lower edge ragged with its lip showing, fine strands hanging past
+  it, longest at the eave, a ragged verge down each gable, the straw from a small palette picture, fresh or old; carried
+  in the recipe's `thatches` into `KitMesh.thatch` and drawn by the test ground in its tufts' material, so it does not
+  sway, and a plain `KitMesh` (the far view) leaves it out); and in a lived-in cottage the underside
+  (`CottageRoof.Underneath`): sooted rafters, purlins, a ridge pole and tie beams under a sooted slab. Logs, barrels and
+  round things are `SolidShape.Smooth`, 16 sides (`KitCost.SmoothSides`), added at the enum's end. A yard thing on a slope stands raised level on chocks of stone or plank under its low corners
   (`YardThing.chocked`); a washline carries sheets, shirts and small things in linen, undyed, madder and woad.
   `things-interior --views` (core/Islands) prints them for the fullest cottage with a hearth and a window, and `gate-1` to
   `gate-3`, straight out from the door of the lived-in home and the two with the most yard things; `ground.mjs --no-figure`

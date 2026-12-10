@@ -199,6 +199,8 @@ public static class QuarterPieces
         if (boards) Boarded(r, h, openings, plinth);
         if (w is VillageWalling.Limewash or VillageWalling.Cob)
             foreach (var (side, o) in openings) Frame(r, side, o, wide, deep, t, h.seed);
+        if (w is not (VillageWalling.Log or VillageWalling.RubbleAndLog))
+            foreach (var (side, o) in openings) Shutter(r, side, o, wide, deep, t, h.seed, w is VillageWalling.Limewash or VillageWalling.Cob);
         Seat(r, wide, deep, t, h.seed, below, -0.03f);
         string gable = w is VillageWalling.Rubble or VillageWalling.RubbleAndLog ? CityLooks.Rubble : look;
         if (h.roof == CityLooks.Thatch) CottageRoof.Thatched(r, U(h.seed, 9, 721) < 0.65f ? CityLooks.OldThatch : h.roof, gable, CityLooks.Lining, wide, deep, eaves, h.rise, t, h.seed, open);
@@ -266,10 +268,10 @@ public static class QuarterPieces
                     if (b - a < 0.15f) continue;
                     float mid = (a + b) * 0.5f, at = (lo + hi) * 0.5f;
                     var size = new Vector3(d, b - a, d * 1.1f);
-                    if (side == 0) r.Add(SolidShape.Round, logs, new Vector3(mid, at, -0.04f), size, Quaternion.Euler(0f, 0f, 90f));
-                    else if (side == 1) r.Add(SolidShape.Round, logs, new Vector3(mid, at, deep + 0.04f), size, Quaternion.Euler(0f, 0f, 90f));
-                    else if (side == 2) r.Add(SolidShape.Round, logs, new Vector3(-0.04f, at, mid), new Vector3(d * 1.1f, b - a, d), Quaternion.Euler(90f, 0f, 0f));
-                    else r.Add(SolidShape.Round, logs, new Vector3(wide + 0.04f, at, mid), new Vector3(d * 1.1f, b - a, d), Quaternion.Euler(90f, 0f, 0f));
+                    if (side == 0) r.Add(SolidShape.Smooth, logs, new Vector3(mid, at, -0.04f), size, Quaternion.Euler(0f, 0f, 90f));
+                    else if (side == 1) r.Add(SolidShape.Smooth, logs, new Vector3(mid, at, deep + 0.04f), size, Quaternion.Euler(0f, 0f, 90f));
+                    else if (side == 2) r.Add(SolidShape.Smooth, logs, new Vector3(-0.04f, at, mid), new Vector3(d * 1.1f, b - a, d), Quaternion.Euler(90f, 0f, 0f));
+                    else r.Add(SolidShape.Smooth, logs, new Vector3(wide + 0.04f, at, mid), new Vector3(d * 1.1f, b - a, d), Quaternion.Euler(90f, 0f, 0f));
                 }
             }
     }
@@ -330,11 +332,11 @@ public static class QuarterPieces
 
     static void Frame(KitRecipe r, int side, KitOpening o, float wide, float deep, float t, int seed)
     {
-        string look = U(seed, 8, 707) < 0.45f ? CityLooks.Tarred : CityLooks.WornPlank;
+        string look = CityLooks.WornPlank;
         r.Begin(KitPart.Post, look);
         float lo = o.sill, hi = o.sill + o.high;
         int salt = (int)(o.at * 13f) + side * 7;
-        float bar = 0.055f + 0.03f * U(seed, salt, 709), proud = 0.015f + 0.025f * U(seed, salt, 711);
+        float bar = FrameBar + 0.02f * U(seed, salt, 709), proud = 0.012f + 0.015f * U(seed, salt, 711);
         void Piece(float a0, float a1, float y0, float y1)
         {
             Vector3 p0, p1;
@@ -351,15 +353,56 @@ public static class QuarterPieces
         if (!o.IsDoor) Piece(o.at - 0.04f, o.at + o.wide + 0.04f, lo - bar, lo);
     }
 
-    public const float Sunk = 0.3f, FootProud = 0.1f;
+    public const float FrameBar = 0.04f, ShutterThick = 0.035f, ShutterOff = 0.035f, ShutterShare = 0.55f;
+
+    static void Shutter(KitRecipe r, int side, KitOpening o, float wide, float deep, float t, int seed, bool framed)
+    {
+        if (o.IsDoor) return;
+        int salt = (int)(o.at * 17f) + side * 11;
+        if (U(seed, salt, 731) > ShutterShare) return;
+        string look = U(seed, salt, 733) < 0.3f ? CityLooks.Tarred : CityLooks.WornPlank;
+        r.Begin(KitPart.Plank, look);
+        bool pair = o.wide > 0.7f && U(seed, salt, 735) < 0.5f;
+        float leaf = pair ? o.wide * 0.5f : o.wide;
+        float past = framed ? FrameBar + 0.03f : 0.03f;
+        float lo = o.sill - 0.01f, hi = o.sill + o.high + 0.01f;
+        float length = side < 2 ? wide : deep - 2f * t;
+        void Leaf(float a0, float a1, bool shut)
+        {
+            if (a0 < 0.02f || a1 > length - 0.02f) return;
+            float off = shut ? 0f : ShutterOff;
+            Board(a0, a1, lo, hi, off, off + ShutterThick);
+            foreach (float y in new[] { lo + 0.12f, hi - 0.2f }) Board(a0 + 0.03f, a1 - 0.03f, y, y + 0.08f, off + ShutterThick, off + ShutterThick + 0.02f);
+        }
+        void Board(float a0, float a1, float y0, float y1, float out0, float out1)
+        {
+            Vector3 p0, p1;
+            if (side == 0) { p0 = new Vector3(a0, y0, -out1); p1 = new Vector3(a1, y1, -out0); }
+            else if (side == 1) { p0 = new Vector3(a0, y0, deep + out0); p1 = new Vector3(a1, y1, deep + out1); }
+            else if (side == 2) { p0 = new Vector3(-out1, y0, t + a0); p1 = new Vector3(-out0, y1, t + a1); }
+            else { p0 = new Vector3(wide + out0, y0, t + a0); p1 = new Vector3(wide + out1, y1, t + a1); }
+            r.Box(look, Vector3.Min(p0, p1), Vector3.Max(p0, p1));
+        }
+        bool left = U(seed, salt, 737) < 0.5f;
+        if (pair)
+        {
+            Leaf(o.at - past - leaf, o.at - past, false);
+            Leaf(o.at + o.wide + past, o.at + o.wide + past + leaf, false);
+        }
+        else if (left) Leaf(o.at - past - leaf, o.at - past, false);
+        else Leaf(o.at + o.wide + past, o.at + o.wide + past + leaf, false);
+    }
+
+    public const float Sunk = 0.3f, FootProud = 0.1f, FootShy = 0.005f;
 
     static void Seat(KitRecipe r, float wide, float deep, float t, int seed, Func<Vector2, float> below = null, float proud = FootProud)
     {
         r.Begin(KitPart.Footing, CityLooks.Damp);
-        Side(r, CityLooks.Damp, new Vector2(-proud, -proud), new Vector2(wide + proud, -proud), t, -Sunk, 0.1f, 0f, seed, -1f, 0f, below);
-        Side(r, CityLooks.Damp, new Vector2(wide + proud, -proud), new Vector2(wide + proud, deep + proud), t, -Sunk, 0.1f, 0f, seed + 1, -1f, 0f, below);
-        Side(r, CityLooks.Damp, new Vector2(wide + proud, deep + proud), new Vector2(-proud, deep + proud), t, -Sunk, 0.1f, 0f, seed + 2, -1f, 0f, below);
-        Side(r, CityLooks.Damp, new Vector2(-proud, deep + proud), new Vector2(-proud, -proud), t, -Sunk, 0.1f, 0f, seed + 3, -1f, 0f, below);
+        float thick = t + proud - FootShy;
+        Side(r, CityLooks.Damp, new Vector2(-proud, -proud), new Vector2(wide + proud, -proud), thick, -Sunk, 0.1f, 0f, seed, -1f, 0f, below);
+        Side(r, CityLooks.Damp, new Vector2(wide + proud, -proud), new Vector2(wide + proud, deep + proud), thick, -Sunk, 0.1f, 0f, seed + 1, -1f, 0f, below);
+        Side(r, CityLooks.Damp, new Vector2(wide + proud, deep + proud), new Vector2(-proud, deep + proud), thick, -Sunk, 0.1f, 0f, seed + 2, -1f, 0f, below);
+        Side(r, CityLooks.Damp, new Vector2(-proud, deep + proud), new Vector2(-proud, -proud), thick, -Sunk, 0.1f, 0f, seed + 3, -1f, 0f, below);
     }
 
     static void Side(KitRecipe r, string look, Vector2 a, Vector2 b, float thick, float lo, float hi, float jag, int seed, float gapFrom, float gapTo, Func<Vector2, float> below = null)
@@ -518,12 +561,12 @@ public static class QuarterPieces
                     {
                         float thick = 0.14f + 0.06f * U(row, k + seed, 743);
                         r.Begin(KitPart.Beam, CityLooks.Log);
-                        r.Add(SolidShape.Round, CityLooks.Log, new Vector3(-0.55f + (k + row * 0.5f) * 0.2f, 0.09f + row * 0.17f, 0.04f * TestGround.Hash(row, k, 745)), new Vector3(thick, 0.55f + 0.2f * U(row, k, 747), thick), Quaternion.Euler(90f, 0f, 0f));
+                        r.Add(SolidShape.Smooth, CityLooks.Log, new Vector3(-0.55f + (k + row * 0.5f) * 0.2f, 0.09f + row * 0.17f, 0.04f * TestGround.Hash(row, k, 745)), new Vector3(thick, 0.55f + 0.2f * U(row, k, 747), thick), Quaternion.Euler(90f, 0f, 0f));
                     }
                 break;
             case QuarterThing.Barrel:
                 r.Begin(KitPart.Tub, CityLooks.WornPlank);
-                r.Add(SolidShape.Round, CityLooks.WornPlank, new Vector3(0f, 0.42f, 0f), new Vector3(0.55f, 0.84f, 0.55f), Quaternion.identity);
+                r.Add(SolidShape.Smooth, CityLooks.WornPlank, new Vector3(0f, 0.42f, 0f), new Vector3(0.55f, 0.84f, 0.55f), Quaternion.identity);
                 r.Add(SolidShape.Round, CityLooks.Tarred, new Vector3(0f, 0.2f, 0f), new Vector3(0.58f, 0.06f, 0.58f), Quaternion.identity);
                 r.Add(SolidShape.Round, CityLooks.Tarred, new Vector3(0f, 0.66f, 0f), new Vector3(0.58f, 0.06f, 0.58f), Quaternion.identity);
                 break;

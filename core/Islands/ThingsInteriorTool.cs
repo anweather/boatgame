@@ -301,16 +301,13 @@ public static class ThingsInteriorTool
             if (lay == null) continue;
             var c = lay.cottage;
             var hearth = lay.things.First(t => t.kind == ThingKind.Hearth);
-            float door = (lay.door.from + lay.door.to) * 0.5f;
             var hl = hearth.at;
             var (lo, hi) = lay.rooms.Count > hearth.room ? lay.rooms[hearth.room] : (new Vector2(c.thick, c.thick), new Vector2(c.wide - c.thick, c.deep - c.thick));
             var middle = (lo + hi) * 0.5f;
             var back = middle + (middle - hl) * 0.6f;
             var far = new Vector2(Mathf.Clamp(back.x, lo.x + 0.4f, hi.x - 0.4f), Mathf.Clamp(back.y, lo.y + 0.4f, hi.y - 0.4f));
             var eye = c.World(far);
-            var outside = c.World(new Vector2(door, -3.2f));
             var gaze = c.World(new Vector2(hl.x, hl.y));
-            var yard = c.World(new Vector2(door + 2.5f, -7f));
             var front = c.World(new Vector2(c.wide * 0.5f, 0f));
             Console.WriteLine($"{place}: {c.name}, {lay.things.Count} things, hearth at {hearth.world.x:0.0} {hearth.world.y:0.0}");
             Line("inside", eye, 1.6f, gaze, 0.6f, Behind(eye, gaze));
@@ -320,47 +317,42 @@ public static class ThingsInteriorTool
             var centre = c.World(new Vector2(c.wide * 0.5f, c.deep * 0.5f));
             int home = Enumerable.Range(0, site.homes.Count).OrderBy(i => Vector2.Distance(site.homes[i].at, centre)).First();
             var lived = site.homes[home];
-            outside = Clear(site, lived.door, lived.front, DoorBack);
+            var seen = new ViewRoom(site, TestGrounds.Of(place), lived.at, 40f);
+            var outside = seen.Clear(lived.door, lived.front, DoorBack, lived.door - lived.front * 2f, 1.0f, home);
+            if (seen.FellBack) Console.Error.WriteLine($"{place} in-door fell back");
             Line("in-door", outside, 1.6f, lived.door - lived.front * 2f, 1.0f, Behind(outside, lived.door));
             var toy = things.Where(t => ThingKinds.GroupOf(t.kind) == ThingGroup.Toys && t.kind != ThingKind.Swing).OrderBy(t => Vector2.Distance(t.at, centre)).Cast<YardThing?>().FirstOrDefault();
             if (toy is YardThing strayed)
             {
                 var owner = site.homes[strayed.home].at;
+                var at = Vector2.Lerp(strayed.at, owner, 0.25f);
                 var away = (strayed.at - owner).normalized;
-                var side = new Vector2(-away.y, away.x);
-                var from = strayed.at + (away * 0.8f + side * 0.6f).normalized * 3.4f;
-                Line("yard", from, 1.6f, Vector2.Lerp(strayed.at, owner, 0.25f), 0.4f, Behind(from, strayed.at));
+                var from = seen.Around(strayed.at, away, at, 0.4f, -1);
+                if (seen.FellBack) Console.Error.WriteLine($"{place} yard fell back");
+                Line("yard", from, 1.6f, at, 0.4f, Behind(from, strayed.at));
             }
-            else Line("yard", yard, 1.7f, front, 1.0f, Behind(yard, front));
+            else
+            {
+                var yard = seen.Clear(front, lived.front, 7f, front, 1.0f, home);
+                Line("yard", yard, 1.7f, front, 1.0f, Behind(yard, front));
+            }
             var homes = new List<int> { home };
             homes.AddRange(Enumerable.Range(0, site.homes.Count).Where(i => i != home).OrderByDescending(i => things.Count(t => t.home == i)).ThenBy(i => i).Take(2));
             int n = 0;
             foreach (int i in homes)
             {
                 var h = site.homes[i];
-                var from = Clear(site, h.door, h.front, GateBack);
-                Line($"gate-{++n}", from, 1.6f, Vector2.Lerp(h.door, h.at, 0.3f), 1.2f, Behind(from, h.at));
+                var at = Vector2.Lerp(h.door, h.at, 0.3f);
+                var room = i == home ? seen : new ViewRoom(site, TestGrounds.Of(place), h.at, 40f);
+                var from = room.Clear(h.door, h.front, GateBack, at, 1.2f, i);
+                if (room.FellBack) Console.Error.WriteLine($"{place} gate-{n + 1} fell back");
+                Line($"gate-{++n}", from, 1.6f, at, 1.2f, Behind(from, h.at));
             }
         }
         return 0;
     }
 
     const float GateBack = 6.5f, DoorBack = 3.4f;
-
-    static Vector2 Clear(YardSite site, Vector2 door, Vector2 front, float back)
-    {
-        var side = new Vector2(-front.y, front.x);
-        foreach (float shift in new[] { 0.6f, -0.6f, 1.6f, -1.6f, 0f })
-            for (float step = back; step > 2.5f; step -= 0.25f)
-            {
-                var p = door + front * step + side * shift;
-                if (!Walled(site, p)) return p;
-            }
-        return door + front * back;
-    }
-
-    static bool Walled(YardSite site, Vector2 p) =>
-        site.buildings.Any(b => b.Outside(p) < 0.6f) || site.homes.Any(h => new YardBuilding(h.at, h.front, h.wide, h.deep).Outside(p) < 0.6f);
 
     static Vector2 Behind(Vector2 eye, Vector2 at) => eye + (eye - at).normalized * 2.5f;
 
