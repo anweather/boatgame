@@ -13,6 +13,7 @@ if (args.includes('--help') || args.includes('-h')) { console.log(usage); proces
 const flag = (name, d) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : d; };
 const film = flag('--film', null);
 const seconds = Number(flag('--seconds', 4));
+const sheetSeconds = Math.max(seconds, 6);
 const only = flag('--only', null)?.split(',');
 const times = Number(flag('--times', 1));
 const fps = Number(flag('--fps', 0));
@@ -28,9 +29,9 @@ const span = (xs) => xs.length ? Math.max(...xs) - Math.min(...xs) : NaN;
 
 const pre = `var s = Sailor.Mine; var inv = System.Globalization.CultureInfo.InvariantCulture; var b = s.boat;
 UnityEngine.Vector3 Wrist(int i) => s.Robot != null ? s.Robot.HandAt(i) : s.GetComponentInChildren<Arms>(true).Hand(i).position;
-string Aim(int i) { if (s.Robot == null) return ""; var bf = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance; var t = typeof(RobotBody); var aims = (UnityEngine.Vector3?[])t.GetField("hands", bf).GetValue(s.Robot); var up = ((UnityEngine.Transform[])t.GetField("upperArm", bf).GetValue(s.Robot))[i]; var low = ((UnityEngine.Transform[])t.GetField("lowerArm", bf).GetValue(s.Robot))[i]; var hd = ((UnityEngine.Transform[])t.GetField("hand", bf).GetValue(s.Robot))[i]; if (!aims[i].HasValue) return ", no aim"; var aim = aims[i].Value; var h = s.Holding[i]; var (la, lb, _) = h.Boat.Gear.GripLine(h); return string.Format(inv, ", its aim {0:0.000} m off the line, {1:0.000} m from the shoulder, the arm {2:0.000} m long, the wrist {3:0.000} m from the aim, the line's nearest {4:0.000} m from the shoulder, the line {5:0.000} m long", (Grips.Nearest(la, lb, aim) - aim).magnitude, (aim - up.position).magnitude, (low.position - up.position).magnitude + (hd.position - low.position).magnitude, (hd.position - aim).magnitude, (Grips.Nearest(la, lb, up.position) - up.position).magnitude, (lb - la).magnitude); }
-float GapOf(int i) { var h = s.Holding[i]; if (h == null || b == null) return -1f; var w = Wrist(i); var (la, lb, _) = h.Boat != null ? h.Boat.Gear.GripLine(h) : (h.transform.position, h.transform.position, 0f); return (Grips.Nearest(la, lb, w) - w).magnitude; }
-string Gap(int i) { var h = s.Holding[i]; if (h == null || b == null) return "-"; var w = Wrist(i); var (la, lb, _) = h.Boat != null ? h.Boat.Gear.GripLine(h) : (h.transform.position, h.transform.position, 0f); var on = Grips.Nearest(la, lb, w); var local = b.transform.InverseTransformPoint(w); return string.Format(inv, "{0:0.000},{1:0.000},{2:0.000},{3:0.000}", (on - w).magnitude, local.x, local.y, local.z); }`;
+string Aim(int i) { if (s.Robot == null) return ""; var bf = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance; var t = typeof(RobotBody); var aims = (UnityEngine.Vector3?[])t.GetField("hands", bf).GetValue(s.Robot); var up = ((UnityEngine.Transform[])t.GetField("upperArm", bf).GetValue(s.Robot))[i]; var low = ((UnityEngine.Transform[])t.GetField("lowerArm", bf).GetValue(s.Robot))[i]; var hd = ((UnityEngine.Transform[])t.GetField("hand", bf).GetValue(s.Robot))[i]; if (!aims[i].HasValue) return ", no aim"; var aim = aims[i].Value; var h = s.Holding[i]; var (la, lb, _) = h.Boat.Gear.GripLine(h); return string.Format(inv, ", its aim {0:0.000} m off the line, {1:0.000} m from the shoulder, the arm {2:0.000} m long, the wrist {3:0.000} m from the aim, the line's nearest {4:0.000} m from the shoulder, the line {5:0.000} m long", (Grips.Nearest(la, lb, aim) - aim).magnitude, (aim - up.position).magnitude, (low.position - up.position).magnitude + (hd.position - low.position).magnitude, (hd.position - aim).magnitude, (Grips.Nearest(la, lb, up.position) - up.position).magnitude, (lb - la).magnitude) + string.Format(inv, ", lean {0:0.000}, lowered {1:0.000}", typeof(Sailor).GetField("lean", bf).GetValue(s), typeof(Sailor).GetField("lowered", bf).GetValue(s)); }
+float GapOf(int i) { var h = s.Holding[i]; if (h == null || b == null) return -1f; var w = Wrist(i); var rope = h.grip == Grip.Sheet && h.side <= 0 && h.Boat != null ? h.Boat.Rig.GetType().GetMethod("SheetNearest") : null; if (rope != null) return (((UnityEngine.Vector3)rope.Invoke(h.Boat.Rig, new object[] { w })) - w).magnitude; var (la, lb, _) = h.Boat != null ? h.Boat.Gear.GripLine(h) : (h.transform.position, h.transform.position, 0f); return (Grips.Nearest(la, lb, w) - w).magnitude; }
+string Gap(int i) { var h = s.Holding[i]; if (h == null || b == null) return "-"; var w = Wrist(i); var (la, lb, _) = h.Boat != null ? h.Boat.Gear.GripLine(h) : (h.transform.position, h.transform.position, 0f); var local = b.transform.InverseTransformPoint(w); return string.Format(inv, "{0:0.000},{1:0.000},{2:0.000},{3:0.000}", GapOf(i), local.x, local.y, local.z); }`;
 const ev = async (code) => editor.text(await editor.evaluate(`${pre} ${code}`));
 const name = (hold) => hold.map((g) => g.toLowerCase()).join('+');
 
@@ -61,30 +62,29 @@ async function hold(where, h) {
   const took = await ev(`bool ok = true; ${h.map((g, i) => `ok &= s.TestGrab(${i}, Grip.${g});`).join(' ')} s.TestMove(new UnityEngine.Vector2(${push(h, 1)})); return ok;`);
   if (!editor.yes(took)) return { line: `${where} ${name(h)}: not taken`, ok: false };
   await wait(1500);
-  await ev(`var went = new double[6]; var off = new System.Collections.Generic.List<string>(); float since = UnityEngine.Time.time; var last = new UnityEngine.Vector3?[2]; int frame = -1; UnityEditor.EditorApplication.CallbackFunction f = null;
+  await ev(`var went = new double[6]; float every = ${h[0] === 'Sheet' ? 2.4 : 1.2}f; float flipAt = GameClock.Time + every; int sign = 1; bool flips = ${h[0] !== 'Halyard' && h[0] !== 'Anchor'}; var off = new System.Collections.Generic.List<string>(); float since = UnityEngine.Time.time; var last = new UnityEngine.Vector3?[2]; int frame = -1; UnityEditor.EditorApplication.CallbackFunction f = null;
 f = () => { if (!UnityEngine.Application.isPlaying || s == null || s.boat == null) { UnityEditor.EditorApplication.update -= f; return; } if (UnityEngine.Time.frameCount == frame) return; frame = UnityEngine.Time.frameCount;
-  for (int i = 0; i < 2; i++) { if (s.Holding[i] == null) { last[i] = null; continue; } var here = s.boat.transform.InverseTransformPoint(Wrist(i)); if (last[i].HasValue) went[i] += (here - last[i].Value).magnitude; last[i] = here; float g = GapOf(i); if (g > ${trace ? 0.05 : within}f && off.Count < 40) off.Add(string.Format(inv, "{0:0.00}s hand {1} {2:0.000} m, its hold {3}, the line {4}{5}", UnityEngine.Time.time - since, i, g, s.Holding[i] != null ? s.Holding[i].Label : "-", b.Sail != null ? b.Sail.set.ToString("0.00", inv) : "-", Aim(i))); went[3 + i] = System.Math.Max(went[3 + i], g); } went[2] += UnityEngine.Time.unscaledDeltaTime; went[5]++; };
+  for (int i = 0; i < 2; i++) { if (s.Holding[i] == null) { last[i] = null; continue; } var here = s.boat.transform.InverseTransformPoint(Wrist(i)); if (last[i].HasValue) went[i] += (here - last[i].Value).magnitude; last[i] = here; float g = GapOf(i); if (g > ${trace ? 0.05 : within}f && off.Count < 40) off.Add(string.Format(inv, "{0:0.00}s hand {1} {2:0.000} m, its hold {3}, the line {4}{5}", UnityEngine.Time.time - since, i, g, s.Holding[i] != null ? s.Holding[i].Label : "-", b.Sail != null ? b.Sail.set.ToString("0.00", inv) : "-", Aim(i))); went[3 + i] = System.Math.Max(went[3 + i], g); } went[2] += UnityEngine.Time.unscaledDeltaTime; went[5]++; if (flips && GameClock.Time >= flipAt) { sign = -sign; flipAt += every; s.TestMove(sign > 0 ? new UnityEngine.Vector2(${push(h, 1)}) : new UnityEngine.Vector2(${push(h, -1)})); } };
 System.AppDomain.CurrentDomain.SetData("hands.went", went); System.AppDomain.CurrentDomain.SetData("hands.off", off); System.AppDomain.CurrentDomain.SetData("hands.wentf", f); UnityEditor.EditorApplication.update += f; return 1;`);
   const rows = [];
-  const until = Date.now() + seconds * 1000;
-  let flip = Date.now() + 1200, sign = 1;
-  while (Date.now() < until) {
-    if (Date.now() > flip && h[0] !== 'Halyard' && h[0] !== 'Anchor') {
-      sign = -sign;
-      flip = Date.now() + 1200;
-      await ev(`s.TestMove(new UnityEngine.Vector2(${push(h, sign)})); return 1;`);
-    }
-    rows.push((await ev('return Gap(0) + " " + Gap(1);')).split(' '));
+  const from = Number(await ev('return GameClock.Time.ToString(inv);'));
+  for (;;) {
+    const [g0, g1, now] = (await ev('return Gap(0) + " " + Gap(1) + " " + GameClock.Time.ToString(inv);')).split(' ');
+    if (Number(now) - from >= (h[0] === 'Sheet' ? sheetSeconds : seconds)) break;
+    rows.push([g0, g1]);
     await wait(150);
   }
-  const pace = (await ev(`var f = (UnityEditor.EditorApplication.CallbackFunction)System.AppDomain.CurrentDomain.GetData("hands.wentf"); UnityEditor.EditorApplication.update -= f; var w = (double[])System.AppDomain.CurrentDomain.GetData("hands.went"); return string.Format(inv, "{0:0.00} {1:0.00} {2:0.00} {3:0.0000} {4:0.0000} {5:0}", w[0] / w[2], w[1] / w[2], GameClock.Multiplier, w[3], w[4], w[5]);`)).split(' ').map(Number);
+  const pace = (await ev(`var w = (double[])System.AppDomain.CurrentDomain.GetData("hands.went"); return string.Format(inv, "{0:0.00} {1:0.00} {2:0.00} {3:0.0000} {4:0.0000} {5:0}", w[0] / w[2], w[1] / w[2], GameClock.Multiplier, w[3], w[4], w[5]);`)).split(' ').map(Number);
   if (trace) console.log(await ev('return string.Join("\\n", (System.Collections.Generic.List<string>)System.AppDomain.CurrentDomain.GetData("hands.off"));'));
   let worst = 0;
   const moved = [];
   for (let i = 0; i < h.length; i++) {
     const n = rows.map((r) => r[i].split(',').map(Number)).filter((x) => x.length === 4);
     worst = Math.max(worst, ...n.map((x) => x[0]), pace[3 + i]);
-    if (!n.length) return { line: `${where} ${name(h)}: hand ${i} let go`, ok: false };
+    if (!n.length) {
+      await ev('var f = (UnityEditor.EditorApplication.CallbackFunction)System.AppDomain.CurrentDomain.GetData("hands.wentf"); UnityEditor.EditorApplication.update -= f; return 1;');
+      return { line: `${where} ${name(h)}: hand ${i} let go`, ok: false };
+    }
     moved.push(Math.hypot(span(n.map((x) => x[1])), span(n.map((x) => x[2])), span(n.map((x) => x[3]))));
   }
   if (film) {
@@ -95,6 +95,7 @@ System.AppDomain.CurrentDomain.SetData("hands.went", went); System.AppDomain.Cur
     await record(`${base}-beside`, true);
     console.log(`    films ${await encode(`${base}-eyes`, `${base}-eyes.mp4`)}, ${await encode(`${base}-beside`, `${base}-beside.mp4`)}`);
   }
+  await ev('var f = (UnityEditor.EditorApplication.CallbackFunction)System.AppDomain.CurrentDomain.GetData("hands.wentf"); UnityEditor.EditorApplication.update -= f; return 1;');
   const ok = worst <= within;
   return { line: `${where} ${name(h)}: the hands at most ${worst.toFixed(3)} m from their grips; each hand moved ${moved.map((m) => m.toFixed(2)).join(' and ')} m in the boat as it was worked, going ${pace.slice(0, h.length).map((m) => m.toFixed(2)).join(' and ')} m a second of real time at ${pace[2].toFixed(2)} times, every one of ${pace[5]} frames measured${ok ? '' : ' (NOT on the grip)'}`, ok };
 }
