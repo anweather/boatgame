@@ -38,6 +38,7 @@ public partial class Sailor
         transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
 
         FindCrewMateInWater();
+        HelpDowned(hand);
         bool pulls = CouldHelp != null && (hand[0] && Holding[0] == null && !Laden[0] || hand[1] && Holding[1] == null && !Laden[1]);
         Pulling = pulls ? CouldHelp : null;
         pulled = pulls ? pulled + GameClock.Step : 0f;

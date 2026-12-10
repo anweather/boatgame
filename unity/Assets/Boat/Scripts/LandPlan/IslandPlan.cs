@@ -253,6 +253,7 @@ public sealed class IslandPlan
             p.Finish();
             p.half = ForestHalf;
             p.tall = new TallLand(p, weather);
+            p.tall.shrineOutward = OldShrine.OutwardFrom(p, home.centre);
             return p;
         }
     }
@@ -699,7 +700,7 @@ public sealed class TallLand
     public static readonly float[] LogAngles = { 25f, 40f, 55f };
 
     public Vector2 centre, along, weather;
-    public Vector2 top, cove, landing, landingWater, streamMouth, spring, waterfallFoot, waterfallTop, shrineLedge, logFoot, logTop;
+    public Vector2 top, cove, landing, landingWater, streamMouth, spring, waterfallFoot, waterfallTop, shrineLedge, logFoot, logTop, shrineOutward;
     public float highest, fallsLow, fallsHigh, shrineLevel, poolLevel;
     public List<Vector2> stream = new();
     public List<float> streamLevel = new();

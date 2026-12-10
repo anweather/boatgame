@@ -265,12 +265,24 @@ public static class ForestTrees
         return way;
     }
 
+    public const float ViewLong = 110f, ViewSpread = 0.26f, ViewNear = 4f;
+
+    public static float ViewWide(float along) => ViewNear + along * ViewSpread;
+
+    static bool InTheView(TallLand t, Vector2 xz)
+    {
+        var d = xz - t.shrineLedge;
+        float along = Vector2.Dot(d, t.shrineOutward);
+        return along > 0f && along < ViewLong && Mathf.Abs(d.x * t.shrineOutward.y - d.y * t.shrineOutward.x) < ViewWide(along);
+    }
+
     public static bool InTheWay(TallLand t, Vector2 xz, List<Vector2> way) => InTheWay(t, xz, way, new Tally());
 
     static bool InTheWay(TallLand t, Vector2 xz, List<Vector2> way, Tally c)
     {
         if ((xz - t.landing).magnitude < LandingClear) return true;
         if ((xz - t.shrineLedge).magnitude < LedgeClear) return true;
+        if (InTheView(t, xz)) return true;
         c.segmentsMeasured++;
         if (FromLine(xz, t.waterfallFoot, t.waterfallTop) < FallsClear) return true;
         c.segmentsMeasured++;

@@ -75,6 +75,16 @@ public class NetSailor : NetworkBehaviour, IMate
         if (boat != null && boat.TryGetComponent(out NetBoat net) && net.IsSpawned) PulledAboardRpc(net, deckPlace);
     }
 
+    public float BodyYawSeen { get; private set; }
+
+    public void HelpUp() => HelpedUpRpc();
+
+    [Rpc(SendTo.Owner)]
+    void HelpedUpRpc()
+    {
+        if (Sailor.Mine != null) Sailor.Mine.HeardHelp();
+    }
+
     [Rpc(SendTo.Owner)]
     void PulledAboardRpc(NetworkBehaviourReference onto, Vector3 deckPlace)
     {
@@ -397,6 +407,7 @@ public class NetSailor : NetworkBehaviour, IMate
         var pose = swims || state == 3 ? Rest.Pose.Up : Pose;
         bool edge = OnEdge && pose != Rest.Pose.Up;
         float up = on != null && !ShipWalk.Walks(on.design) ? 1.0f : 1.6f, bodyYaw = pose == Rest.Pose.Lying || edge ? rest.Value.y + (yaw - shownYaw) : yaw;
+        BodyYawSeen = bodyYaw;
         float leans = 0f;
         if (robot != null && on != null)
             for (int i = 0; i < 2; i++)

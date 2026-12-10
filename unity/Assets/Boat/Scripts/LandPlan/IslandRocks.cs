@@ -303,6 +303,8 @@ public static class IslandRocks
         return false;
     }
 
+    public const float LedgeClear = TallLand.LedgeFlat + 3f;
+
     static bool Clear(IslandPlan plan, Vector2 local, List<Vector2> clearOf)
     {
         var world = plan.centre + local;
@@ -312,6 +314,7 @@ public static class IslandRocks
         if (plan.built != null)
             for (int k = 0; k < 5; k++)
                 if (plan.built.Kept(local + (k == 0 ? Vector2.zero : new Vector2(Mathf.Cos(k * Mathf.PI * 0.5f), Mathf.Sin(k * Mathf.PI * 0.5f)) * BareRoom))) return false;
+        if (plan.tall != null && (world - plan.tall.shrineLedge).magnitude < LedgeClear) return false;
         if (plan.villageRound > 0f)
         {
             var v = world - plan.village;

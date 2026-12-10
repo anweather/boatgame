@@ -57,7 +57,7 @@ async function begin(from) {
   await editor.evaluate(`${raft} ${way} var c = Castaway.Instance; c.SkipToRaft();
 var at = head - way * ${from}f; at.y = SeaInScene.Handed.InScene.HeightAt(at) + 0.15f;
 c.Place(at, UnityEngine.Quaternion.LookRotation(way, UnityEngine.Vector3.up));
-raft.Sail.set = 1f; Sailor.Mine.TestTake(Grip.Tiller, UnityEngine.Vector2.zero); return 1;`);
+raft.Sail.set = 1f; raft.Step.Orders.Set(1f); Sailor.Mine.TestTake(Grip.Tiller, UnityEngine.Vector2.zero); return 1;`);
 }
 
 async function stop() {

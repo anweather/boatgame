@@ -11,9 +11,9 @@ public class StartingWindTests
         float S(double t, bool felt = true) => StartingWind.Strength(t, at, 1.6f, StartingWind.GustStrength, StartingWind.GustLeaves, felt);
         Assert.AreEqual(1.6f, StartingWind.Strength(50.0, double.NaN, 1.6f, 5f, 0.5f, true));
         Assert.AreEqual(1.6f, S(99.9));
-        Assert.AreEqual(3.3f, S(at + StartingWind.Rises * 0.5), 1e-4f);
-        Assert.AreEqual(5f, S(at + 2.0));
-        Assert.AreEqual(2.9f, S(at + StartingWind.Holds + StartingWind.Rises * 0.5), 1e-4f);
+        Assert.AreEqual((1.6f + StartingWind.GustStrength) * 0.5f, S(at + StartingWind.Rises * 0.5), 1e-4f);
+        Assert.AreEqual(StartingWind.GustStrength, S(at + 2.0));
+        Assert.AreEqual((StartingWind.GustStrength + 0.8f) * 0.5f, S(at + StartingWind.Holds + StartingWind.Rises * 0.5), 1e-4f);
         Assert.AreEqual(0.8f, S(at + 10.0), 1e-5f);
         Assert.AreEqual(1.6f, S(at + 2.0, false), "the sea's memory does not take the gust in");
         Assert.AreEqual(0.8f, S(at + 10.0, false), 1e-5f);
