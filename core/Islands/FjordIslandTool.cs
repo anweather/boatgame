@@ -1,4 +1,4 @@
-// The fjord island's pictures and numbers (C168): fjord-island <folder> [seed] draws hillshade.png (the island from above at 2 m a pixel, its kept ground outlined, beside the fjord test ground at the same scale and the kept bounds on it), seam.png (the kept ground and its blend at 1 m a pixel), section.png (from the open sea up the inlet over the delta and across the fjord's head to the fall) and panorama.png (eye height off the inlet's mouth, sailing in), and prints the island's making time and memory, its inlets, its lane and landings; fjord-island place [seeds] searches the cold band for its place.
+// The fjord island's pictures and numbers (C168): fjord-island <folder> [seed] draws hillshade.png (the island from above at 2 m a pixel, its kept ground outlined, beside the fjord test ground at the same scale and the kept bounds on it), seam.png (the kept ground and its blend at 1 m a pixel), section.png (from the open sea up the inlet over the delta and across the fjord's head to the fall) panorama.png (eye height off the inlet's mouth, sailing in), panorama-far.png (the whole island's skyline from 3 km off the mouth) and slant.png (the island from 1.5 km up at a slant), and prints the island's making time and memory, its inlets, valleys and skerries, its lane and landings; fjord-island place [seeds] searches the cold band for its place.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -27,6 +27,8 @@ public static class FjordIslandTool
         Seam(island, Path.Combine(folder, "seam.png"));
         Section(island, Path.Combine(folder, "section.png"));
         Panorama(island, map, Path.Combine(folder, "panorama.png"));
+        PanoramaFar(island, map, Path.Combine(folder, "panorama-far.png"));
+        Slant(island, map, Path.Combine(folder, "slant.png"));
         Console.WriteLine($"done in {timer.Elapsed.TotalSeconds:0.0} s");
         return 0;
     }
@@ -52,6 +54,21 @@ public static class FjordIslandTool
         var landings = IslandCheck.Landings(island.Height, island.GroundAt, island.Reach);
         Console.WriteLine($"the island's own landings from the open sea: {landings.Count} ({string.Join(", ", landings.ConvertAll(l => $"{l.bearing:0} degrees over {l.arc:0}"))})");
         foreach (var (z, wide, west, east) in island.InletWidths()) Console.WriteLine($"the inlet at z {z:0}: water {wide:0} m wide, walls {west:0} and {east:0} m");
+        foreach (var v in island.valleys) Console.WriteLine($"a valley {v.length:0} m from ({v.line[0].x:0}, {v.line[0].y:0}) to ({v.lip.x:0}, {v.lip.y:0}), {2f * v.half:0} m across, its cirque's floor {v.headFloor:0} m, its mouth's {v.mouthFloor:0} m{(v.falls ? ", hanging" : "")}");
+        var weather = WorldSites.WeatherFrom(island.seed);
+        Console.WriteLine($"the weather from {(Mathf.Atan2(weather.x, weather.y) * Mathf.Rad2Deg + 360f) % 360f:0} degrees (the world's), the rock's grain along {(Mathf.Atan2(island.site.IslandWay(island.grain).x, island.site.IslandWay(island.grain).y) * Mathf.Rad2Deg + 360f) % 360f:0} degrees");
+        var skerries = island.Skerries(2f);
+        var bands = new int[4];
+        var sizes = new int[4];
+        float alongSum = 0f, acrossSum = 0f;
+        foreach (var (at, area, off, along, across) in skerries)
+        {
+            bands[Mathf.Min(3, (int)(off / 150f))]++;
+            sizes[area < 200f ? 0 : area < 1000f ? 1 : area < 5000f ? 2 : 3]++;
+            alongSum += along;
+            acrossSum += across;
+        }
+        Console.WriteLine($"skerries: {skerries.Count}; by the coast's distance 0-150 m {bands[0]}, 150-300 {bands[1]}, 300-450 {bands[2]}, over 450 {bands[3]}; under 200 m2 {sizes[0]}, 200-1000 {sizes[1]}, 1000-5000 {sizes[2]}, over 5000 {sizes[3]}; along the grain {alongSum / Mathf.Max(1, skerries.Count):0} m to {acrossSum / Mathf.Max(1, skerries.Count):0} m across on average");
         Console.WriteLine($"the second inlet: mouth ({island.secondMouth.x:0}, {island.secondMouth.y:0}) in the site's frame, heading {Mathf.Atan2(island.secondWay.x, island.secondWay.y) * Mathf.Rad2Deg:0} degrees, {island.secondLength:0} m long");
     }
 
@@ -109,13 +126,11 @@ public static class FjordIslandTool
         {
             float H(int a, int b) => heights[Mathf.Clamp(b, 0, n - 1) * n + Mathf.Clamp(a, 0, n - 1)];
             float y = H(i, j);
-            if (y < FjordGround.Water) return FjordCover.Water;
             float dx = (H(i + 1, j) - H(i - 1, j)) / (2f * step), dz = (H(i, j + 1) - H(i, j - 1)) / (2f * step);
             float slope = Mathf.Sqrt(dx * dx + dz * dz);
             int r = Mathf.Max(1, Mathf.RoundToInt(6f / step));
             float hollow = (H(i + r, j) + H(i - r, j) + H(i, j + r) + H(i, j - r)) * 0.25f - y;
-            var form = y < 1.2f && slope < 0.3f ? FjordForm.Flat : y < 9f && slope < 0.3f ? FjordForm.Plain : FjordForm.Rock;
-            return FjordGround.Look(s.x, s.y, y, slope, hollow, form);
+            return island.CoverOf(s, y, slope, hollow);
         }
 
         public float At(Vector2 p)
@@ -308,12 +323,25 @@ public static class FjordIslandTool
 
     static void Panorama(FjordIsland island, Map map, string path)
     {
-        const int wide = 1800, high = 640;
-        const float field = 62f, eye = 2.6f, far = 5000f, hazeReach = 2600f, horizonRow = 0.56f;
         var axis = FjordGround.Axis;
         var outward = (axis[0] - axis[1]).normalized;
-        var from = island.site.ToIsland(axis[0] + outward * 350f);
-        var toward = island.site.ToIsland(axis[2]);
+        Panorama(map, path, island.site.ToIsland(axis[0] + outward * 350f), island.site.ToIsland(axis[2]), 62f, 0.56f, 5000f, "350 m off the inlet's mouth on its line, looking up the inlet");
+    }
+
+    static void PanoramaFar(FjordIsland island, Map map, string path)
+    {
+        var axis = FjordGround.Axis;
+        var outward = (axis[0] - axis[1]).normalized;
+        var middle = island.site.ToIsland(FjordIsland.SiteMiddle);
+        Panorama(map, path, island.site.ToIsland(axis[0] + outward * Off), middle, 52f, 0.62f, 9000f, $"{Off / 1000f:0} km off the inlet's mouth on its line, looking at the island's middle");
+    }
+
+    public const float Off = 3000f;
+
+    static void Panorama(Map map, string path, Vector2 from, Vector2 toward, float field, float horizonRow, float far, string what)
+    {
+        const int wide = 1800, high = 640;
+        const float eye = 2.6f, hazeReach = 2600f;
         var forward = (toward - from).normalized;
         var right = new Vector2(forward.y, -forward.x);
         float focal = wide * 0.5f / Mathf.Tan(field * 0.5f * Mathf.Deg2Rad);
@@ -368,8 +396,80 @@ public static class FjordIslandTool
                 picture.Set(i, j, c.r, c.g, c.b);
             }
         picture.Save(path);
-        Console.WriteLine($"{path}: from ({from.x:0}, {from.y:0}), 350 m off the inlet's mouth on its line, eye {eye:0.0} m, {field:0} degrees wide, looking up the inlet");
+        Console.WriteLine($"{path}: from ({from.x:0}, {from.y:0}), {what}, eye {eye:0.0} m, {field:0} degrees wide");
     }
+
+    static void Slant(FjordIsland island, Map map, string path)
+    {
+        const int wide = 1800, high = 1000;
+        const float field = 50f, hazeReach = 9000f, far = 9000f;
+        var middle = island.site.ToIsland(FjordIsland.SiteMiddle);
+        var axis = FjordGround.Axis;
+        var outward = island.site.IslandWay((axis[0] - axis[1]).normalized);
+        var eye = new Vector3(middle.x + outward.x * SlantAway, SlantHigh, middle.y + outward.y * SlantAway);
+        var target = new Vector3(middle.x, 60f, middle.y);
+        var forward = (target - eye).normalized;
+        var right = Vector3.Cross(Vector3.up, forward).normalized;
+        var up = Vector3.Cross(forward, right);
+        float focal = wide * 0.5f / Mathf.Tan(field * 0.5f * Mathf.Deg2Rad);
+        var haze = new Color(0.74f, 0.8f, 0.86f);
+        var sun = new Vector3(-0.3f, 0.6f, 0.5f).normalized;
+        var picture = new Picture(wide, high);
+        var colour = new Color[wide * high];
+        Parallel.For(0, high, j =>
+        {
+            for (int i = 0; i < wide; i++)
+            {
+                var ray = (forward * focal + right * (i + 0.5f - wide * 0.5f) - up * (j + 0.5f - high * 0.5f)).normalized;
+                Color c;
+                float t = 0f;
+                bool hit = false;
+                var p = eye;
+                while (t < far)
+                {
+                    p = eye + ray * t;
+                    float ground = Mathf.Max(map.At(new Vector2(p.x, p.z)), 0f);
+                    float above = p.y - ground;
+                    if (above <= 0f)
+                    {
+                        hit = true;
+                        break;
+                    }
+                    t += Mathf.Max(1f, 0.45f * above);
+                }
+                if (!hit)
+                {
+                    float rise = Mathf.Clamp01(ray.y * 3f + 0.4f);
+                    c = Color.Lerp(haze, new Color(0.62f, 0.73f, 0.86f), rise);
+                }
+                else
+                {
+                    var at = new Vector2(p.x, p.z);
+                    float h = map.At(at);
+                    if (h > 0f)
+                    {
+                        float dx = (map.At(at + new Vector2(2f, 0f)) - map.At(at - new Vector2(2f, 0f))) / 4f, dz = (map.At(at + new Vector2(0f, 2f)) - map.At(at - new Vector2(0f, 2f))) / 4f;
+                        var normal = new Vector3(-dx, 1f, -dz).normalized;
+                        float lit = Mathf.Max(0f, Vector3.Dot(normal, sun)) * 0.75f + 0.3f;
+                        c = FjordGroundTool.Tint(map.CoverAt(at)) * lit;
+                    }
+                    else c = Color.Lerp(new Color(0.35f, 0.5f, 0.55f), new Color(0.1f, 0.19f, 0.28f), Mathf.Clamp01(-h / 30f));
+                    c = Color.Lerp(c, haze, (1f - Mathf.Exp(-t / hazeReach)) * 0.85f);
+                }
+                colour[j * wide + i] = c;
+            }
+        });
+        for (int j = 0; j < high; j++)
+            for (int i = 0; i < wide; i++)
+            {
+                var c = colour[j * wide + i];
+                picture.Set(i, j, c.r, c.g, c.b);
+            }
+        picture.Save(path);
+        Console.WriteLine($"{path}: from {SlantHigh:0} m up and {SlantAway / 1000f:0.0} km off the island's middle on the main inlet's line, looking down at its middle, {field:0} degrees wide");
+    }
+
+    public const float SlantHigh = 1500f, SlantAway = 3600f;
 
     static int Place(string[] args)
     {

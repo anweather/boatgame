@@ -1,4 +1,4 @@
-// The fjord island (C168): the fjord test ground kept to the centimetre inside its kept ground, which holds every building of the fjord village and the fjord town; the trough carried out to the open sea between high walls, a second inlet with its delta, an outer strandflat and skerries clear of the lanes; a boat's lane deep enough from the open sea to the village's slip and a landing there; no seam where the kept ground meets the island's own; the same seed the same island; and its place in the cold band clear of the other islands and the sea lanes.
+// The fjord island (C168): the fjord test ground kept to the centimetre inside its kept ground, which holds every building of the fjord village and the fjord town; the trough carried out to the open sea between high walls that stand at its mouth; a second, bending inlet with a curved head, a delta and a fall from a hanging valley; a strandflat wide in some reaches and absent in others, cliffs toward the weather; skerries denser near the coast, lined along the grain, of several sizes and clear of the lanes; fells cut by cirques, tarns and hanging valleys and as worked as the kept walls; no inlet's channel running on across the shelf; a boat's lane deep enough from the open sea to the village's slip and a landing there; no seam where the kept ground meets the island's own; the same seed the same island; and its place in the cold band clear of the other islands and the sea lanes.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -99,16 +99,17 @@ public class FjordIslandTests
     }
 
     [Test]
-    public void TheTroughIsCarriedOutToTheOpenSeaBetweenHighWalls()
+    public void TheTroughIsCarriedOutToTheOpenSeaBetweenHighWallsThatStandAtItsMouth()
     {
         var island = Island;
-        foreach (var (z, wide, west, east) in island.InletWidths(-700f, 0f, 50f))
+        foreach (var (z, wide, west, east) in island.InletWidths(-800f, 0f, 50f))
         {
             TestContext.Out?.WriteLine($"z {z:0}: water {wide:0} m wide, walls {west:0} and {east:0} m");
             Assert.That(wide, Is.InRange(200f, 320f), $"the water's width at {z}");
             if (z >= -450f) Assert.That(Mathf.Min(west, east), Is.GreaterThan(180f), $"the walls at {z}");
             if (z >= -400f) Assert.That(Mathf.Max(west, east), Is.GreaterThan(300f), $"the higher wall at {z}");
-            if (z <= -650f) Assert.That(Mathf.Min(west, east), Is.LessThan(30f), $"the walls fall to the strandflat at the mouth, at {z}");
+            if (z >= -700f) Assert.That(Mathf.Min(west, east), Is.GreaterThan(120f), $"both walls stand at the mouth, at {z}");
+            if (z >= -800f) Assert.That(Mathf.Max(west, east), Is.GreaterThan(250f), $"a wall stands over the mouth from the sea, at {z}");
         }
         var mouth = island.site.ToIsland(FjordGround.Axis[0]);
         Assert.That(island.Inland(island.site.ToSite(mouth)), Is.LessThan(150f), "the trough reaches the coast");
@@ -116,31 +117,54 @@ public class FjordIslandTests
     }
 
     [Test]
-    public void ASecondInletHasItsOwnDeltaUnderHighWalls()
+    public void ASecondInletHasACurvedHeadWithADeltaAndAStreamFromAHangingValley()
     {
         var island = Island;
-        var way = island.secondWay;
-        var across = new Vector2(way.y, -way.x);
         float L = island.secondLength;
         for (float s = 100f; s <= L - 150f; s += 50f)
         {
-            var q = island.secondMouth + way * s;
+            var q = island.SecondAt(s);
+            var ahead = (island.SecondAt(s + 5f) - island.SecondAt(s - 5f)).normalized;
+            var across = new Vector2(ahead.y, -ahead.x);
             Assert.That(island.Height(island.site.ToIsland(q)), Is.LessThan(-5f), $"water along it at {s:0} m");
             float wall = 0f;
             for (float a = -400f; a <= 400f; a += 5f) wall = Mathf.Max(wall, island.Height(island.site.ToIsland(q + across * a)));
             if (s >= 500f) Assert.That(wall, Is.GreaterThan(200f), $"walls over it at {s:0} m");
         }
-        float delta = island.Height(island.site.ToIsland(island.secondMouth + way * (L + 40f)));
+        var first = (island.SecondAt(L * 0.3f) - island.SecondAt(0f)).normalized;
+        var last = (island.SecondEnd - island.SecondAt(L - 100f)).normalized;
+        float bend = Vector2.Angle(first, last);
+        TestContext.Out?.WriteLine($"{L:0} m long, bending {bend:0.0} degrees");
+        Assert.That(bend, Is.GreaterThan(5f), "its course bends");
+        float delta = island.Height(island.site.ToIsland(island.SecondAt(L + 70f)));
         Assert.That(delta, Is.InRange(0.3f, 4f), "a delta's flat at its head");
+        var back = (island.SecondEnd - island.secondApex).normalized;
+        float Front(float turn)
+        {
+            float c = Mathf.Cos(turn * Mathf.Deg2Rad), sn = Mathf.Sin(turn * Mathf.Deg2Rad);
+            var way = new Vector2(back.x * c + back.y * sn, -back.x * sn + back.y * c);
+            for (float r = 0f; r < 400f; r += 2f)
+                if (island.Height(island.site.ToIsland(island.secondApex + way * r)) < 0f) return r;
+            return 400f;
+        }
+        float ahead0 = Front(0f), left = Front(45f), right = Front(-45f);
+        TestContext.Out?.WriteLine($"the delta's front from its apex: {ahead0:0} m straight down the inlet, {left:0} and {right:0} m at 45 degrees either side");
+        Assert.That(left / ahead0, Is.InRange(0.7f, 1.3f), "the delta's front curves round its apex, not straight across");
+        Assert.That(right / ahead0, Is.InRange(0.7f, 1.3f), "the delta's front curves round its apex, not straight across");
+        var feeder = island.valleys.Find(v => v.falls && Vector2.Distance(v.fallTo, island.secondApex) < 40f);
+        Assert.That(feeder, Is.Not.Null, "a hanging valley over its head");
+        Assert.That(feeder.mouthFloor, Is.GreaterThan(120f), "its lip hangs over the delta");
+        Assert.That(island.Cover(island.site.ToIsland(Vector2.Lerp(feeder.lip, feeder.fallTo, 0.5f))), Is.EqualTo(FjordCover.Water), "its stream falls to the delta");
         Assert.That(L, Is.InRange(FjordIsland.SecondLeast, FjordIsland.SecondMost));
     }
 
     [Test]
-    public void AStrandflatRunsRoundTheOuterCoastWithSkerriesOffItClearOfTheLanes()
+    public void TheStrandflatIsWideInSomeReachesAndAbsentInOthersWhereTheFellsMeetTheWeatherAsCliffs()
     {
         var island = Island;
         var middle = FjordIsland.SiteMiddle;
-        int bearings = 0, flat = 0;
+        int bearings = 0, wide = 0, cliff = 0;
+        float wideWeather = 0f, cliffWeather = 0f;
         for (int k = 0; k < 72; k++)
         {
             var way = IslandShape.Compass(k * 5f);
@@ -148,7 +172,7 @@ public class FjordIslandTests
             for (float t = 2000f; t > 0f; t -= 2f)
             {
                 var q = middle + way * t;
-                if (FjordIsland.ToLine(island.mainLane, q) < 400f || FjordIsland.ToLine(island.secondLane, q) < 350f) break;
+                if (FjordIsland.ToLine(island.mainLane, q) < 400f || FjordIsland.ToLine(island.secondLine, q) < 350f) break;
                 if (island.Height(island.site.ToIsland(q)) > 0f)
                 {
                     shore = t;
@@ -158,24 +182,146 @@ public class FjordIslandTests
             if (float.IsNaN(shore)) continue;
             bearings++;
             float low = 0f;
-            for (float t = shore; t > shore - 300f; t -= 2f)
-                if (island.Height(island.site.ToIsland(middle + way * t)) < 6f) low += 2f;
+            for (float t = shore; t > shore - 400f; t -= 2f)
+                if (island.Height(island.site.ToIsland(middle + way * t)) < 8f) low += 2f;
                 else break;
-            if (low >= 60f) flat++;
+            float weather = Vector2.Dot(way, island.weather);
+            if (low >= 60f)
+            {
+                wide++;
+                wideWeather += weather;
+            }
+            if (low < 16f && island.Height(island.site.ToIsland(middle + way * (shore - 80f))) > 40f)
+            {
+                cliff++;
+                cliffWeather += weather;
+            }
         }
-        TestContext.Out?.WriteLine($"{flat} of {bearings} bearings off the inlets cross a strandflat 60 m wide or more under 6 m");
-        Assert.That(flat, Is.GreaterThanOrEqualTo(0.8f * bearings));
-        int skerries = 0;
-        for (int j = -40; j <= 40; j++)
-            for (int i = -40; i <= 40; i++)
-                if (island.Skerry(i, j, out var at, out _, out _))
+        wideWeather /= Mathf.Max(1, wide);
+        cliffWeather /= Mathf.Max(1, cliff);
+        TestContext.Out?.WriteLine($"of {bearings} bearings off the inlets, {wide} cross low rock 60 m wide or more, {cliff} meet a cliff over 40 m within 80 m of the shore; toward the weather {wideWeather:0.00} and {cliffWeather:0.00} on average");
+        Assert.That(wide, Is.InRange(0.3f * bearings, 0.8f * bearings), "the strandflat wide in some reaches");
+        Assert.That(cliff, Is.GreaterThanOrEqualTo(0.15f * bearings), "and absent in others, the fells coming down to the sea");
+        Assert.That(cliffWeather, Is.GreaterThan(wideWeather + 0.2f), "the cliffs lean to the weather side");
+    }
+
+    [Test]
+    public void SkerriesAreDenserNearTheCoastLinedAlongTheGrainInSeveralSizesAndClearOfTheLanes()
+    {
+        var island = Island;
+        var skerries = island.Skerries(FjordIsland.GridStep);
+        int near = 0, far = 0, small = 0, large = 0;
+        float stretch = 0f;
+        foreach (var (at, area, off, along, across) in skerries)
+        {
+            if (off < 200f) near++;
+            else if (off < 500f) far++;
+            if (area < 400f) small++;
+            if (area > 1500f) large++;
+            stretch += along / across;
+            Assert.That(FjordIsland.ToLine(island.mainLane, at), Is.GreaterThan(FjordIsland.SkerryLaneClear), $"the skerry at {at} keeps off the main lane");
+            Assert.That(FjordIsland.ToLine(island.secondLane, at), Is.GreaterThan(FjordIsland.SkerryLaneClear), $"the skerry at {at} keeps off the second lane");
+        }
+        stretch /= Mathf.Max(1, skerries.Count);
+        TestContext.Out?.WriteLine($"{skerries.Count} skerries: {near} within 200 m of the coast, {far} 200 to 500 m out; {small} under 400 m2, {large} over 1500 m2; {stretch:0.0} times as long along the grain as across on average");
+        Assert.That(skerries.Count, Is.GreaterThan(40));
+        Assert.That(near / 200f, Is.GreaterThan(1.5f * far / 300f), "denser near the coast");
+        Assert.That(small, Is.GreaterThan(10), "small ones");
+        Assert.That(large, Is.GreaterThanOrEqualTo(3), "and large ones");
+        Assert.That(stretch, Is.GreaterThan(1.5f), "lined along the grain");
+    }
+
+    [Test]
+    public void TheFellsAreCutByCirquesAndHangingValleysWithATarnOrTwoAndAreAsWorkedAsTheKeptWalls()
+    {
+        var island = Island;
+        int hanging = 0, tarns = 0;
+        foreach (var v in island.valleys)
+        {
+            if (v.falls) hanging++;
+            if (!v.tarn) continue;
+            var cirque = FjordValleyPoint(v, v.cirque * 0.5f);
+            float h = island.Height(island.site.ToIsland(cirque));
+            if (Mathf.Abs(h - v.TarnLevel) < 0.05f && island.Cover(island.site.ToIsland(cirque)) == FjordCover.Water) tarns++;
+        }
+        var east = island.valleys.Find(v => Vector2.Distance(v.lip, new Vector2(790f, FjordGround.HangingZ(790f))) < 30f);
+        TestContext.Out?.WriteLine($"{island.valleys.Count} valleys, {hanging} hanging, {tarns} tarns");
+        Assert.That(island.valleys.Count, Is.GreaterThanOrEqualTo(6));
+        Assert.That(hanging, Is.GreaterThanOrEqualTo(3));
+        Assert.That(tarns, Is.InRange(1, 3), "a tarn or two");
+        Assert.That(east, Is.Not.Null, "the test ground's hanging valley runs on east as a valley of its own, to a cirque");
+        var site = island.site;
+        float Bend(Vector2 s) => Mathf.Abs(island.Height(site.ToIsland(s + new Vector2(8f, 0f))) + island.Height(site.ToIsland(s - new Vector2(8f, 0f))) - 2f * island.Height(site.ToIsland(s))) + Mathf.Abs(island.Height(site.ToIsland(s + new Vector2(0f, 8f))) + island.Height(site.ToIsland(s - new Vector2(0f, 8f))) - 2f * island.Height(site.ToIsland(s)));
+        float kept = 0f, own = 0f;
+        int nk = 0, no = 0;
+        for (float x = -900f; x <= 1800f; x += 13f)
+            for (float z = -1000f; z <= 1900f; z += 13f)
+            {
+                var s = new Vector2(x, z);
+                if (island.Height(site.ToIsland(s)) < 120f) continue;
+                if (site.Outside(s) <= 0f)
                 {
-                    skerries++;
-                    Assert.That(FjordIsland.ToLine(island.mainLane, at), Is.GreaterThan(FjordIsland.SkerryLaneClear));
-                    Assert.That(island.Height(island.site.ToIsland(at)), Is.GreaterThan(0f), $"the skerry at {at} stands out of the water");
+                    kept += Bend(s);
+                    nk++;
                 }
-        TestContext.Out?.WriteLine($"{skerries} skerries");
-        Assert.That(skerries, Is.GreaterThan(40));
+                else if (site.Outside(s) > site.blend + 50f)
+                {
+                    own += Bend(s);
+                    no++;
+                }
+            }
+        kept /= nk;
+        own /= no;
+        TestContext.Out?.WriteLine($"the mean bend over 8 m on ground over 120 m: the kept ground's {kept:0.00} m ({nk} points), the island's own {own:0.00} m ({no} points)");
+        Assert.That(own, Is.GreaterThan(0.7f * kept), "the island's own fells as worked as the kept walls");
+    }
+
+    static Vector2 FjordValleyPoint(FjordValley v, float s)
+    {
+        float run = 0f;
+        for (int k = 1; k < v.line.Length; k++)
+        {
+            float len = Vector2.Distance(v.line[k - 1], v.line[k]);
+            if (run + len >= s) return Vector2.Lerp(v.line[k - 1], v.line[k], (s - run) / len);
+            run += len;
+        }
+        return v.lip;
+    }
+
+    [Test]
+    public void NeitherInletsChannelRunsOnAcrossTheShelf()
+    {
+        var island = Island;
+        foreach (var (name, lane) in new[] { ("main", island.mainLane), ("second", island.secondLane) })
+        {
+            var mouthIn = lane[1];
+            var outward = (lane[0] - lane[1]).normalized;
+            var side = new Vector2(outward.y, -outward.x);
+            float worst = 0f;
+            for (float t = 0f; t < FjordIsland.LaneSeaOut; t += 10f)
+            {
+                var q = lane[1] + outward * t;
+                if (island.Inland(q) > -200f) continue;
+                float onLine = island.OwnSite(q);
+                float beside = Mathf.Min(island.OwnSite(q + side * 220f), island.OwnSite(q - side * 220f));
+                worst = Mathf.Max(worst, beside - onLine);
+            }
+            TestContext.Out?.WriteLine($"the {name} lane from 200 m off the coast: at most {worst:0.0} m deeper than the shelf 220 m either side");
+            Assert.That(worst, Is.LessThan(9f), $"the {name} inlet's channel fades into the shelf");
+        }
+    }
+
+    [Test]
+    public void ItsCoastLiesInsideItsLandReachAndItsSkerriesInsideItsGrid()
+    {
+        var island = Island;
+        for (int k = 0; k < 360; k++)
+        {
+            var q = FjordIsland.SiteMiddle + IslandShape.Compass(k) * FjordIsland.LandReach;
+            Assert.That(island.Inland(q), Is.LessThan(0f), $"the coast inside its land reach at {k} degrees");
+        }
+        foreach (var (at, area, _, along, _) in island.Skerries(FjordIsland.GridStep))
+            Assert.That(Vector2.Distance(at, FjordIsland.SiteMiddle) + along, Is.LessThan(island.Reach), $"the skerry at {at} inside the grid");
     }
 
     [Test]

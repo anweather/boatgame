@@ -161,11 +161,20 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   its blend, its place and turn; `Blended(p, own)` is the site's own height inside the kept bounds, the island's own past
   the blend, a smooth step between) holding `FjordGround` exact over x 240 to 700, z 300 to 910 of the test ground's frame
   (the fjord village and the fjord town), turned so the inlet's mouth faces home; round it `OwnSite`: the test ground's
-  trough carried on to the coast (`Main`, the valley's head lifted north of the kept ground), a second inlet with its
-  delta (`Second`, its place, heading and length the seed's), the coast as a squared ellipse 2.0 by 2.6 km wobbled by
-  the seed (`Inland`), the strandflat and fells (`Cap`), skerries off it clear of the lanes (`Skerry`) and a sill where
-  the inlets cross the shelf. `LaneLeast`, `LandsAtTheSlip` (the lane up the inlet and the river to the fjord village's
-  slip, `IslandCheck.Landable` at its end), `Grid(step)` (860 x 860 at 4 m in about 1 s on 4 threads). Pictures:
+  trough carried on to the coast (`Main`, the valley's head lifted north of the kept ground; `Trough`, worked only within
+  `MainFar` 650 m of its line, unworn past the blend), a second inlet that bends to a round head with its delta
+  (`Second`, `secondLine`, `secondApex`; its place, heading, bend and length the seed's), the coast as a squared ellipse
+  2.0 by 2.6 km wobbled by the seed with plain noise and coves over the ground (`Inland`, `Ragged`, `Cove`; held out
+  either side of the main mouth, `GateNear`), the strandflat 0 to 330 m wide, narrowed toward the weather
+  (`WorldSites.WeatherFrom`) and gone at the mouth (`StrandWidth`), the fells (`Plateau`: horns, aretes, knobs scoured
+  along the rock's `grain`; `Land`: the rise from the strandflat, a cliff where it is gone, spurs down the flanks;
+  `Grained`: the kept walls' ribs and ledges on steep ground), side valleys (`valleys`, `FjordValley`: a U from a cirque,
+  a tarn in about one in three, hanging over an inlet with a gully, opening on the strandflat or flooding into a bay),
+  skerries where the grain's relief rises over a level that climbs offshore (`Relief`, `Sea`, `Skerries(step)` counts
+  them), none within 170 m of a lane (`LaneRoom`), and a sill where each inlet meets the shelf, the main lane's channel
+  17.5 m deep through the skerry belt (`SeaSide`). `CoverOf` gives the covers outside the kept ground (tarns, streams,
+  the delta's stream). `LaneLeast`, `LandsAtTheSlip` (the lane up the inlet and the river to the fjord village's
+  slip, `IslandCheck.Landable` at its end), `Grid(step)` (893 x 893 at 4 m in about 0.6 s on 4 threads). Pictures:
   `dotnet run --project core/Islands -c Release -- fjord-island <folder> [seed]`, kept in
   `docs/design/studies/settlements-in-the-world/fjord-island/`. Tests `FjordIslandTests`, `SiteGroundTests`. Not in
   `IslandWorld`, not raised: the steps into play are in that folder's README.

@@ -1033,13 +1033,15 @@ and the sailing word follows once in brackets.
   village's fire and torches glow through it further than shapes are seen;
   and before it comes the **grey wall**, the bank standing on the water.
 
-**Fjord island**, its **strandflat**, **skerries** and the **blend**
+**Fjord island**, its **strandflat**, **skerries**, the rock's **grain** and the **blend**
 : The island of the fjord test ground (C168, `FjordIsland`; the island sizes study's fjord island, D56's step 8): fixed
   from home in the cold band as the valley isle is (D55: 50.5 km at 10 degrees from home's middle), a mountain block of
   about 2.0 by 2.6 km whose main inlet is the test ground's trough carried out to the open sea, the test ground kept
   exact inside its **kept ground** with the fjord village and town on it. Its **strandflat** is the low rocky shelf a
-  few metres over the sea round its outer coast, 110 to 280 m wide, under the fells; its **skerries** are the small bare
-  rocks standing out of the shallow sea off it, none near a lane in. The **blend** is the band outside a kept ground
+  few metres over the sea along its outer coast, up to 330 m wide in some reaches and gone in others, where the fells
+  come down to the sea as cliffs; its **skerries** are the small bare rocks standing out of the shallow sea off it, none
+  near a lane in. The rock's **grain** is the line its bedding and joints run along (30 degrees on seed 1), which the
+  skerries, the knobs of the strandflat and the scoured fells follow. The **blend** is the band outside a kept ground
   (120 m here) over which the site ground's heights give way smoothly to the island's own (`SiteGround`).
 
 **Footing**
