@@ -390,6 +390,7 @@
     <GameModuleFile Include="$(Game)Look/BirdKind.cs"                                    Module="look" />
     <GameModuleFile Include="$(Game)Look/FallenPalms.cs"                                 Module="look" />
     <GameModuleFile Include="$(Game)Look/FishKind.cs"                                    Module="look" />
+    <GameModuleFile Include="$(Game)Look/FloraPiece.cs"                                  Module="look" />
     <GameModuleFile Include="$(Game)Look/FloraSection.cs"                                Module="look" />
     <GameModuleFile Include="$(Game)Look/FloraZones.cs"                                  Module="look" />
     <GameModuleFile Include="$(Game)Look/ForestShapes.cs"                                Module="look" />
@@ -399,6 +400,8 @@
     <GameModuleFile Include="$(Game)Look/PlantKit.cs"                                    Module="look" />
     <GameModuleFile Include="$(Game)Look/PlantRecipe.cs"                                 Module="look" />
     <GameModuleFile Include="$(Game)Look/PlantShapes.cs"                                 Module="look" />
+    <GameModuleFile Include="$(Game)Look/ShoreFlora.cs"                                  Module="look" />
+    <GameModuleFile Include="$(Game)Look/ShoreShapes.cs"                                 Module="look" />
     <GameModuleFile Include="$(Game)Look/SwayPlan.cs"                                    Module="look" />
     <GameModuleFile Include="$(Game)Look/TreeLevels.cs"                                  Module="look" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/CoreBody.cs"               Module="boatplan" />
