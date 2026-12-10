@@ -1,9 +1,12 @@
-// The forest island's trees and the islands' plants (B150, ForestShapes, ForestStand, PlantStand): moved in the wind (B165, Sway.hlsl), drawn many at a time from a buffer of their places (_Trees), coloured in their vertices (grey bark, dark leaves, amber resin that glints, its gloss in alpha), lit by the sun through the canopy's shadows and by the sky (less under the crowns, a little darker near the ground), each tree a little lighter or darker from its place, and thinned by the air (Air.hlsl) as the island's ground is; each place's dither band in its bottom row (StandIn.hlsl, TreeLevels), so a tree crossing a line cross-fades between its two levels and one fading out thins away.
+// The forest island's trees and the islands' plants (B150, ForestShapes, ForestStand, PlantStand): moved in the wind (B165, Sway.hlsl), drawn many at a time from a buffer of their places (_Trees), coloured in their vertices (grey bark, dark leaves, amber resin that glints, its gloss in alpha), lit by the sun through the canopy's shadows and by the sky (less under the crowns, a little darker near the ground), each tree a little lighter or darker from its place and a plant's hue turned within its kind's own range (_Tint, F60), a leaf's pale underside where it is seen from behind or flicked over by a strong wind (_Undersides, the underside colour in uv2), and thinned by the air (Air.hlsl) as the island's ground is; each place's dither band in its bottom row (StandIn.hlsl, TreeLevels), so a tree crossing a line cross-fades between its two levels and one fading out thins away.
 Shader "Boat/Forest Tree"
 {
     Properties
     {
         _FootLight ("The sky's light at a foot", Float) = 0.35
+        _Tint ("A place's hue turn from, to (degrees), brightness from, to", Vector) = (0, 0, 0.8, 1.2)
+        _Undersides ("Leaves show their own undersides", Float) = 0
+        _LeafFlash ("The wind's share of flicked leaves, and its phase", Vector) = (0, 0, 0, 0)
     }
     SubShader
     {
@@ -20,6 +23,17 @@ Shader "Boat/Forest Tree"
 
         StructuredBuffer<float4x4> _Trees;
         float _FootLight;
+        float4 _Tint;
+        float _Undersides;
+        float4 _LeafFlash;
+
+        half3 HueTurned(half3 c, float degrees)
+        {
+            float a = radians(degrees);
+            float3 k = float3(0.57735, 0.57735, 0.57735);
+            float ca = cos(a);
+            return c * ca + cross(k, c) * sin(a) + k * dot(k, c) * (1.0 - ca);
+        }
 
         float3 TreePoint(float3 p, uint id)
         {
@@ -57,6 +71,7 @@ Shader "Boat/Forest Tree"
                 float4 positionOS : POSITION;
                 float3 normalOS : NORMAL;
                 half4 color : COLOR;
+                float4 underOS : TEXCOORD2;
                 float4 sway : TEXCOORD3;
             };
 
@@ -68,6 +83,8 @@ Shader "Boat/Forest Tree"
                 half4 color : COLOR;
                 float under : TEXCOORD2;
                 nointerpolation float2 band : TEXCOORD3;
+                half3 underside : TEXCOORD4;
+                float flash : TEXCOORD5;
             };
 
             Varyings Vert(Attributes input, uint id : SV_InstanceID)
@@ -78,7 +95,15 @@ Shader "Boat/Forest Tree"
                 o.normalWS = TreeNormal(input.normalOS, id);
                 float3 root = TreePoint(float3(0, 0, 0), id);
                 float tone = frac(sin(dot(root.xz, float2(12.9898, 78.233))) * 43758.5453);
-                o.color = half4(input.color.rgb * (0.8 + 0.4 * tone), input.color.a);
+                float hue = frac(sin(dot(root.xz, float2(39.3467, 11.135))) * 24634.6345);
+                float turn = lerp(_Tint.x, _Tint.y, hue);
+                float bright = lerp(_Tint.z, _Tint.w, tone);
+                o.color = half4(max(HueTurned(input.color.rgb, turn), 0.0) * bright, input.color.a);
+                half3 back = _Undersides > 0.5 ? input.underOS.rgb : input.color.rgb;
+                o.underside = max(HueTurned(back, turn), 0.0) * bright;
+                float windy = _LeafFlash.x;
+                float flick = sin(_LeafFlash.y * 1.7 + input.sway.z * 5.0 + 9.0 * input.sway.y + root.x * 0.37 + root.z * 0.21);
+                o.flash = _Undersides * windy * saturate((flick - 1.0 + 0.9 * windy) * 3.0) * step(0.001, input.sway.y);
                 o.under = saturate(input.positionOS.y / 18.0);
                 o.band = StandInBand(_Trees[id]);
                 return o;
@@ -95,7 +120,9 @@ Shader "Boat/Forest Tree"
                 half3 sun = light.color * light.shadowAttenuation * sunHere;
                 half3 lit = sun * saturate(dot(n, light.direction)) + SampleSH(n) * lerp(_FootLight, 1.0, input.under);
                 half3 glint = sun * pow(saturate(dot(n, normalize(light.direction + view))), 40.0) * input.color.a * 1.5;
-                return half4(Aired(input.color.rgb * lit + glint, p), 1.0);
+                float back = dot(normalize(input.normalWS), view) < 0.0 ? 1.0 : input.flash;
+                half3 albedo = lerp(input.color.rgb, input.underside, back);
+                return half4(Aired(albedo * lit + glint, p), 1.0);
             }
             ENDHLSL
         }

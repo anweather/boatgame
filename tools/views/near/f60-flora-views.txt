@@ -1,0 +1,11 @@
+# The home island's plants at eye height (F60, the island flora study, docs/design/studies/island-flora/): along the beach both ways, into the island from the dock's foot, the shore from just off it, and the village's edge from the path; before and after each of its steps (colour, the beach's new kinds, the village's gardens). Seed 1. node tools/views/views.mjs tools/views/near/f60-flora-views.txt <folder>
+# name  hour  place  yaw  pitch  fov  weather  with  near
+beach-left       10    dock:-38,1.7     out-80     -4   60  -  -  -
+beach-right      10    dock:-38,1.7     out+80     -4   60  -  -  -
+beach-in         10    dock:-34,1.7     in         2    60  -  -  -
+strand-palm      10    palm             out+30     -6   60  -  -  -
+shore-near       10    sea:60,1.7       in         4    60  -  -  -
+shore-noon       12    sea:60,1.7       in+35      4    60  -  -  -
+village-edge     10    hill:40          village    -4   60  -  -  -
+village-low      10    hill:70          village    -2   60  -  -  -
+village-evening  17.5  hill:70          village    -2   60  -  -  -

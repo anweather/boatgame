@@ -168,6 +168,7 @@
     <BoatTest Include="$(Game)Look/Tests/PalmPlanTests.cs" Project="look" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/TreeLevelsTests.cs" Project="look" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/PlantKitTests.cs" Project="look" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/PlantColourTests.cs" Project="look" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/FloraSectionTests.cs" Project="look" />
     <BoatTest Include="$(Game)Look/Tests/SwayPlanTests.cs" Project="look" />
     <BoatTest Include="$(Game)Land/Tests/CanoeBuildTests.cs" Project="land" />

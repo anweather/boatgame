@@ -1,13 +1,18 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The home island's plants in the scene (B212): BeachPlants', InlandPlants' and FallenPalms' pieces in squares of the island, each square's places worked out once, drawn many at a time with Boat/Forest Tree from a buffer of their places as the forest's trees are (ForestStand): the low ones only within Low of the eye, the bushes, screwpines and fallen palms within High, none in a square out of the view; a square crossing Low or High thins its plants away (or in) over TreeLevels.FadeSeconds (F49) rather than stopping, each place carrying its dither band (TreeLevels.Banded), and one out of the view takes its levels at once. Islands makes it with the island and draws it while the island itself is shown.
+// The home island's plants in the scene (B212): BeachPlants', InlandPlants' and FallenPalms' pieces in squares of the island, each square's places worked out once, drawn many at a time with Boat/Forest Tree from a buffer of their places as the forest's trees are (ForestStand): the low ones only within Low of the eye, the bushes, screwpines and fallen palms within High, none in a square out of the view; a square crossing Low or High thins its plants away (or in) over TreeLevels.FadeSeconds (F49) rather than stopping, each place carrying its dither band (TreeLevels.Banded), and one out of the view takes its levels at once. Each kind of plant takes its own range of hue and brightness and its leaves' undersides from the flora palette (F60), and shrubs cast no shadow. Islands makes it with the island and draws it while the island itself is shown.
 public sealed class PlantStand
 {
     public enum Kind { Vine, SeaGrass, Driftwood, Weed, Shells, Bush, FloweringBush, Screwpine, Fern, Thicket, FallenPalm, RottenPalm }
 
     public const float Square = 48f, Low = TreeLevels.PlantsLowTo, High = TreeLevels.PlantsHighTo;
-    static readonly int TreesId = Shader.PropertyToID("_Trees");
+    static readonly int TreesId = Shader.PropertyToID("_Trees"), TintId = Shader.PropertyToID("_Tint"), UndersidesId = Shader.PropertyToID("_Undersides"), LeafFlashId = Shader.PropertyToID("_LeafFlash");
+    public const float FlashCalm = 0.055f, FlashGale = 0.095f, Glossiest = 0f;
+
+    public static Vector4 Flash;
+
+    public static Vector4 FlashOf(SwayPlan.Now wind) => new Vector4(Mathf.Clamp01((wind.flapSlow + wind.flapFast - FlashCalm) / (FlashGale - FlashCalm)), wind.slowPhase, 0f, 0f);
     static readonly int Kinds = System.Enum.GetValues(typeof(Kind)).Length;
 
     sealed class Patch
@@ -28,6 +33,20 @@ public sealed class PlantStand
     public int[] Counts { get; } = new int[Kinds];
 
     public static bool Small(Kind k) => k == Kind.Vine || k == Kind.SeaGrass || k == Kind.Weed || k == Kind.Shells || k == Kind.Fern;
+
+    public static bool Shadowless(Kind k) => Small(k) || k == Kind.Bush || k == Kind.FloweringBush || k == Kind.Thicket;
+
+    public static FloraKind? Flora(Kind k) => k switch
+    {
+        Kind.Vine => FloraKind.BeachVine,
+        Kind.SeaGrass => FloraKind.SeaGrassTuft,
+        Kind.Bush => FloraKind.Bush,
+        Kind.FloweringBush => FloraKind.FloweringBush,
+        Kind.Screwpine => FloraKind.Screwpine,
+        Kind.Fern => FloraKind.Fern,
+        Kind.Thicket => FloraKind.Thicket,
+        _ => null,
+    };
 
     public static Kind Of(BeachPlants.Kind k) => (Kind)(int)k;
 
@@ -99,12 +118,13 @@ public sealed class PlantStand
         for (int k = 0; k < shapes.Length; k++) meshes[k] = Make(shapes[k], Names[k]);
     }
 
-    static Mesh Make(ForestShapes.Shape s, string name)
+    internal static Mesh Make(ForestShapes.Shape s, string name)
     {
         var m = new Mesh { name = name, hideFlags = HideFlags.DontSave };
         m.SetVertices(s.verts);
         m.SetNormals(s.normals);
-        m.SetColors(s.colors);
+        m.SetColors(s.colors.ConvertAll(c => new Color(c.r, c.g, c.b, Mathf.Min(c.a, Glossiest))));
+        m.SetUVs(2, s.Unders().ConvertAll(c => (Vector4)c));
         m.SetUVs(3, s.sway);
         m.SetTriangles(s.tris, 0);
         m.RecalculateBounds();
@@ -173,7 +193,11 @@ public sealed class PlantStand
         }
         var block = blocks[slot] ??= new MaterialPropertyBlock();
         block.SetBuffer(TreesId, buffer);
-        var shadows = Small((Kind)slot) ? UnityEngine.Rendering.ShadowCastingMode.Off : UnityEngine.Rendering.ShadowCastingMode.On;
+        var flora = Flora((Kind)slot);
+        block.SetVector(TintId, FloraPalette.ShaderTint(flora));
+        block.SetFloat(UndersidesId, flora != null ? 1f : 0f);
+        block.SetVector(LeafFlashId, Flash);
+        var shadows = Shadowless((Kind)slot) ? UnityEngine.Rendering.ShadowCastingMode.Off : UnityEngine.Rendering.ShadowCastingMode.On;
         var rp = new RenderParams(material) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = extent, matProps = block };
         Graphics.RenderMeshPrimitives(rp, meshes[slot], 0, list.Count);
     }

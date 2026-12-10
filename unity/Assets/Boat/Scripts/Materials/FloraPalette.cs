@@ -41,6 +41,13 @@ public static class FloraPalette
 
     public static FloraColours Of(FloraKind k) => Kinds[(int)k];
 
+    public static Vector4 ShaderTint(FloraKind? k)
+    {
+        if (k == null) return new Vector4(0f, 0f, BrightLeast, BrightMost);
+        var t = Of(k.Value).tint;
+        return new Vector4(t.hueFrom, t.hueTo, t.brightFrom, t.brightTo);
+    }
+
     public static Color Tinted(Color c, FloraTint t, float u, float v)
     {
         Hsv(c, out float h, out float s, out float val);
