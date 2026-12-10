@@ -1,6 +1,6 @@
 # Settlements in the world: three ways of making a village, and how they become one
 
-The curator's survey and plan, 2026-12-10, behind D56 (proposed). The user's rulings it answers: 2026-12-09 ("start
+The curator's survey and plan, 2026-12-10, behind D56 (accepted by the user, 2026-12-10). The user's rulings it answers: 2026-12-09 ("start
 over": the starting village and, when they resume, the cities are rebuilt on the test grounds' way of building) and
 2026-12-10 (the starting island grows; a fjord city too).
 
@@ -106,7 +106,9 @@ consequence above is answered for the houses and their households: D53's block a
 What is left is on the distance levels' task (C166's issue): the lines set to D53's, furniture by what a doorway
 shows, a cell's lines measured from its houses.
 
-## Questions for the user
+## Questions for the user, and their answers (2026-12-10)
+
+The user chose the curator's recommendation on each: yes, with the first village, the fjord village.
 
 1. **Is one hand-made village on several islands acceptable at first,** turned, mirrored and peopled by the seed?
    The curator recommends yes: it is the only way the approved look reaches the world without being judged again.
