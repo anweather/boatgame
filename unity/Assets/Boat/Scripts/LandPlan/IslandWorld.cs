@@ -5,20 +5,23 @@ using UnityEngine;
 
 public readonly struct IslandOptions
 {
-    public readonly bool rocksHidden, beachPlantsHidden, inlandPlantsHidden;
+    public readonly bool rocksHidden, beachPlantsHidden, inlandPlantsHidden, homeGrown;
 
-    public IslandOptions(bool rocksHidden = false, bool beachPlantsHidden = false, bool inlandPlantsHidden = false)
+    public IslandOptions(bool rocksHidden = false, bool beachPlantsHidden = false, bool inlandPlantsHidden = false, bool homeGrown = false)
     {
         this.rocksHidden = rocksHidden;
         this.beachPlantsHidden = beachPlantsHidden;
         this.inlandPlantsHidden = inlandPlantsHidden;
+        this.homeGrown = homeGrown;
     }
 
-    public IslandOptions WithRocksHidden(bool hidden) => new IslandOptions(hidden, beachPlantsHidden, inlandPlantsHidden);
+    public IslandOptions WithRocksHidden(bool hidden) => new IslandOptions(hidden, beachPlantsHidden, inlandPlantsHidden, homeGrown);
 
-    public IslandOptions WithBeachPlantsHidden(bool hidden) => new IslandOptions(rocksHidden, hidden, inlandPlantsHidden);
+    public IslandOptions WithBeachPlantsHidden(bool hidden) => new IslandOptions(rocksHidden, hidden, inlandPlantsHidden, homeGrown);
 
-    public IslandOptions WithInlandPlantsHidden(bool hidden) => new IslandOptions(rocksHidden, beachPlantsHidden, hidden);
+    public IslandOptions WithInlandPlantsHidden(bool hidden) => new IslandOptions(rocksHidden, beachPlantsHidden, hidden, homeGrown);
+
+    public IslandOptions WithHomeGrown(bool grown) => new IslandOptions(rocksHidden, beachPlantsHidden, inlandPlantsHidden, grown);
 }
 
 public sealed class IslandWorld
@@ -118,7 +121,7 @@ public sealed class IslandWorld
         lock (keptLock)
         {
             var k = KeptFor(worldSeed);
-            return k.home ??= IslandPlan.MakeHome(worldSeed);
+            return k.home ??= Options.homeGrown ? IslandPlan.MakeGrownHome(worldSeed) : IslandPlan.MakeHome(worldSeed);
         }
     }
 

@@ -665,6 +665,19 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
 - What grows on the sea bed (`Reef`), and the birds and fish round an island:
   `../Assets/Boat/Scripts/Life/CLAUDE.md`. The surf on the shores: `sea-and-waves.md`.
 
+## The home island grown (C151, behind a switch)
+
+The starting island grown west into a ridge of about 300 m, 1.67 by 1.11 km on seed 1 (the island sizes study, section
+3; the 2026-12-10 ruling), as plain sums in `LandPlan/GrownHome.cs`; the game still makes today's island. With
+`IslandOptions.homeGrown` on, `IslandWorld.Home` hands `IslandPlan.MakeGrownHome(seed)`: today's plan (its village, dock,
+hill path, radius and reef numbers unchanged) whose `Shape` is the grown island's, whose `centre` and `half` cover it and
+whose grid stays at 3 m on today's points (825² on seed 1, about 47 MB of mesh, four collider tiles). Within 150 m of the
+village's middle, on the village's sea side, and within 80 m of the first crossing and of the first 1.5 km of the sail out
+to the forest island, the ground is today's, bit for bit; the new ground eases in over the next 60 m. Two or three
+streams run down the fall line to bays; a new reef ring 150 to 250 m off the new shore joins today's; `Zone` and
+`Wetness` give the island flora study's zones, the weather side the wet one. Pictures and what the swap needs:
+`docs/design/studies/island-sizes/home/README.md`; tests `core/Tests.Landplan/GrownHomeTests.cs`.
+
 ## The forest island's waterfall and stream (B151)
 
 - **The ground** (`TallLand`, `Scripts/LandPlan/IslandPlan.cs`): a pool carved at the foot of the valley's step
