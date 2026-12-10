@@ -253,6 +253,13 @@ and the sailing word follows once in brackets.
   stepping stones and jaw-bone climbing arch, `BonePlay`); a city whose guide names none has a bare green
   (`CityArea` of kind `play green`, its `things`).
 
+**Barter village**, **swap** and **trade run**
+: A settlement more than 40 km from every city keeps no coins (K24, the user 2026-11-24): a **barter village**. Its asks
+  pay in its goods, and coins buy nothing there; a **swap** is goods for goods, judged on its own by what the village
+  thinks each is worth at its own prices, so it always gets what it valued more. Each makes one good no other place has
+  and the coin markets want. Home's elders tell of them, and the way, once the crew has the ship. A **trade run** is
+  buying goods at a coin port to swap there and selling what they fetched at a coin port.
+
 **Pay on delivery**
 : A carry or a ferry is paid where the parcel or the passenger is delivered (K29, D25), from the asker's chest, so a
   voyage out ends with coins in hand at the far end and a new ask from its board; both the asker and the place

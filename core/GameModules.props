@@ -83,6 +83,7 @@
     <GameModuleFile Include="$(Game)Goals/Ask.cs"                                        Module="goals" />
     <GameModuleFile Include="$(Game)Goals/AskBoard.cs"                                   Module="goals" />
     <GameModuleFile Include="$(Game)Goals/AskPace.cs"                                    Module="goals" />
+    <GameModuleFile Include="$(Game)Goals/Barter.cs"                                     Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Coins.cs"                                      Module="goals" />
     <GameModuleFile Include="$(Game)Goals/CrewSea.cs"                                    Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Deed.cs"                                       Module="goals" />

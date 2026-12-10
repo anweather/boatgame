@@ -57,6 +57,11 @@ public static class Goods
         new GoodKind { id = "parcel", value = 0, kg = 5f },
         new GoodKind { id = "passenger", value = 0, kg = 70f },
         new GoodKind { id = "fresh water", value = 1, kg = 10f },
+        new GoodKind { id = "spiced cider", value = 10, kg = 4f },
+        new GoodKind { id = "felted wool", value = 12, kg = 2f },
+        new GoodKind { id = "carved horn", value = 16, kg = 1f },
+        new GoodKind { id = "black honey", value = 11, kg = 1f },
+        new GoodKind { id = "dyed cord", value = 9, kg = 1f },
     };
 
     static Dictionary<string, GoodKind> byId;

@@ -17,7 +17,7 @@ public static class Market
     {
         foreach (var w in Wants)
             if (w.good == good) return w.milli;
-        return 0;
+        return Barter.IsSpecial(good) ? LuxuryMilli : 0;
     }
 
     public static int NeedADayMilli(Settlement s, string good)
