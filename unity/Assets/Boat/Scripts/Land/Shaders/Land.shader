@@ -313,9 +313,23 @@ Shader "Boat/Land"
                 color = lerp(color, input.made.rgb * lerp(0.9, 1.05, Noise(q * 0.5)), water);
                 float worn = input.color.b * smoothstep(0.15, 0.55, input.color.b + (Noise(q * 2.3) - 0.5) * 0.5);
                 float fromPath = SAMPLE_TEXTURE2D_LOD(_PathNear, sampler_LinearClamp, (q - _PathNearRect.xy) * _PathNearRect.zw, 0).r * _PathNearLook.x;
-                float pathEdge = fromPath - _PathNearLook.y - (Noise(q * 2.3) - 0.5) * 0.4 - (Noise(q * 9.0 + 3.0) - 0.5) * 0.15;
-                worn = lerp(worn, 1.0 - smoothstep(-0.08, 0.08, pathEdge), step(fromPath, _PathNearLook.x - 0.1));
+                float3 verge = PathVerge(q, fromPath, _PathNearLook.y);
+                float mapped = step(fromPath, _PathNearLook.x - 0.1);
+                worn = lerp(worn, PathEarth(verge), mapped);
                 half3 trodden = _Worn.rgb * (0.78 + 0.34 * rough) * lerp(half3(1, 1, 1), half3(0.86, 0.9, 0.95), smoothstep(0.6, 0.8, Noise(q * 0.9)));
+                float tread = (1.0 - smoothstep(0.25, 0.7, fromPath / _PathNearLook.y)) * mapped;
+                float grit = GroundNoise(q * 7.0) * 0.6 + GroundNoise(q * 19.0) * 0.4;
+                half3 dust = dot(_Worn.rgb, half3(0.3, 0.59, 0.11)) * half3(1.3, 1.2, 1.02);
+                trodden = lerp(trodden, lerp(_Worn.rgb * (0.7 + 0.35 * grit), lerp(_Worn.rgb * 1.15, dust, 0.4) * (0.97 + 0.06 * grit), tread), mapped);
+                trodden *= lerp(1.0, 0.62, smoothstep(-0.1, -0.01, verge.x) * (1.0 - verge.y) * mapped);
+                trodden *= lerp(1.0, 0.68, smoothstep(0.62, 0.82, GroundNoise(q * 0.5 + 4.4)) * (1.0 - 0.5 * tread) * mapped);
+                float2 pebbleAt = q * 6.0;
+                float2 pebbleIn = frac(pebbleAt) - 0.5 - (float2(GroundHash(floor(pebbleAt) + 3.3), GroundHash(floor(pebbleAt) + 7.1)) - 0.5) * 0.4;
+                float pebbleR = 0.08 + 0.12 * GroundHash(floor(pebbleAt) + 11.9);
+                float pebbleHere = step(lerp(0.93, 0.98, tread), GroundHash(floor(pebbleAt))) * mapped * saturate(1.5 - fwidth(pebbleAt.x) * 3.0);
+                float pebbleD = length(pebbleIn * float2(1.0, 1.3));
+                trodden *= 1.0 - 0.15 * pebbleHere * (1.0 - smoothstep(pebbleR, pebbleR + 0.1, length(pebbleIn - float2(0.04, -0.05))));
+                trodden = lerp(trodden, lerp(_Worn.rgb * 1.3, _Rock.rgb * 1.5, GroundHash(floor(pebbleAt) + 5.5)) * (1.0 - 0.3 * smoothstep(0.0, pebbleR, length(pebbleIn + float2(0.05, -0.04)))), pebbleHere * (1.0 - smoothstep(pebbleR - 0.03, pebbleR, pebbleD)));
                 color = lerp(color, trodden, worn);
                 half4 village = SAMPLE_TEXTURE2D_LOD(_VillageGround, sampler_LinearClamp, (q - _VillageGroundRect.xy) * _VillageGroundRect.zw, 0);
                 [branch] if (any(village > 0.004))

@@ -59,7 +59,7 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   home and the forest island before and after and counts the pops.
 - **Raising steps (R05, D22):** `Islands` names no land feature but the materials the scene's builder hands it. Each feature is a `RaisingStep` in its own file
   in `Scripts/Land/Raising/` (the ground, the surf's bed, the palms, the forest, the flax, the rocks, the plants, the
-  hill path, the ground's look, the grass, the far shapes), found by reflection, each saying what it adds and when:
+  the ground's look (with the hill path's earth), the grass, the far shapes), found by reflection, each saying what it adds and when:
   `MakeOrder` for its work on the other thread (into `RaisedIsland`: the ground's points, its layers and shade, and
   `standing`, what the rocks keep clear of), `RaiseOrder` for its part of the raising on the main thread, its
   `Later` (a few a frame), the meshes it makes solid (`Solid`, `Collide`), its drawing each frame (`DrawRound`) and
@@ -481,8 +481,7 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   **Shell grass:** `Look/GrassShells` (made by `Islands` with each island, drawn from `Islands.Update` with
   `Graphics.RenderMesh`) takes the cells of the ground's grid within `GrassPlan.Reach` + `MovedBy` (30 m) of the
   view (`GrassPlan.Near`, plain C#, rebuilt when the view has moved `MovedBy`, 6 m; where grass may stand is set on
-  the grid's points and blended between them, so since B245 a point within the grid's diagonal of the hill path's
-  edge has none, `GrassPlan.GridReach`: on the 3 m grid the path was grassed over before) and draws them
+  the grid's points and blended between them; the hill path is cut not there but blade by blade, F63, below) and draws them
   `GrassPlan.Shells` (8) times with `Grass.shader` (the `Grass` material, made by the builder), each shell
   `_GrassShell` of the grass's height up the ground's normal, the higher ones leaning down the wind and swaying
   (`_GrassSway`: a flutter phase from the clock, the height, and the fade from `FadeFrom` 12 m to `Reach` 24 m).
@@ -498,8 +497,15 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   as soft as the ground's grid). Each blade tapers, coloured by the ground's layers (`GroundTurf`) and the wind,
   darker at the foot. None where the land's shader has
   no grass (`GroundGreen`, `GroundBare`, the layers' bare earth, the reef), and none where `GrassPlan.Clear` says
-  (the patch's vertex colour a): the village (1.25 times its round), the way to the dock, the hill path and round the
-  shrine, under 0.9 m. Hard shadows only, no shadow of its own. `-no-grass` leaves the shells out (to bench
+  (the patch's vertex colour a): the village (1.25 times its round), the way to the dock and round the
+  shrine, under 0.9 m. **The hill path (F63):** `PathNear` (plain C#, `LandPlan/`) bakes each place's distance to the
+  path's line into a byte map of 0.33 m cells (`_PathNear`, `_PathNearRect`, `_PathNearLook`: its reach and
+  `HillPath.Worn`), set by `GroundLookStep` on the land's and the grass's blocks; `PathVerge` (`GroundLayers.hlsl`)
+  reads it into the edge (the path's half-width breathing along it, ragged at a metre and a hand), the cover (grass
+  to a fringe of single tufts reaching over the earth, a few strays and grass islands down the middle) and how tall,
+  the same in both shaders, so the land draws the earth (pale and dusty in the trodden line, darker and gritty at
+  its sides, a dark line under the grass's edge, small stones) exactly where the grass stops. The grass beside the
+  path stands a little taller; a cut bank beside it grows grass. There is no lifted strip of path mesh any more. Hard shadows only, no shadow of its own. `-no-grass` leaves the shells out (to bench
   without them). `GrassPlanTests` (core). Pictures: `node tools/views/sky.mjs <folder> tools/views/near/grass-views.txt`.
 - **Wet sand and footprints (B94; GLOSSARY: wet sand, footprints).**
   `Sea/WetSand` (on the sea, `WetSand.compute`) keeps a square of 512 texels

@@ -90,7 +90,7 @@ float GrassStrands(float2 w, float2 clump, float turn, float salt, out float dea
 
 half3 GrassThatch(half3 turf, float2 q)
 {
-    float2 w = q + float2(GroundNoise(q * 1.3 + 5.1), GroundNoise(q * 1.3 + 41.7)) * 0.35;
+    float2 w = q + float2(GroundNoise(q * 1.3 + 5.1), GroundNoise(q * 1.3 + 41.7)) * 0.15;
     float2 clump = floor(w * 2.5);
     float turn = GroundNoise(clump * 0.37 + 3.7) * 4.0 + GroundHash(clump + 17.3) * 1.2;
     float dead0, dead1;
@@ -102,7 +102,7 @@ half3 GrassThatch(half3 turf, float2 q)
     float strand = lerp(0.6, body, sharp);
     half l = dot(turf, half3(0.3, 0.59, 0.11));
     half3 c = lerp(turf * half3(0.9, 0.96, 0.88), half3(l * 1.15, l * 1.0, l * 0.5), dead * body * 0.7);
-    return c * lerp(0.32, 0.9, strand);
+    return c * lerp(0.6, 0.92, strand);
 }
 
 #endif
