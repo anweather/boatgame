@@ -71,7 +71,7 @@ public sealed class VillageDrawing
         return this;
     }
 
-    public const float GateClear = 0.4f, GateLeast = 0.5f, PieceLeast = 0.3f;
+    public const float GateClear = 0.4f, GateLeast = 0.5f, GateSlantMost = 0.7f, PieceLeast = 0.3f;
 
     public VillageDrawing Gated()
     {
@@ -101,7 +101,8 @@ public sealed class VillageDrawing
                         if (!WaysThroughWalls.Crosses(walked[k - 1], walked[k], a, b, out var at)) continue;
                         var step = (walked[k] - walked[k - 1]).normalized;
                         float sin = Mathf.Abs(along.x * step.y - along.y * step.x);
-                        float open = Mathf.Max(GateLeast, half + GateClear) / Mathf.Max(0.35f, sin);
+                        float least = Mathf.Max(GateLeast, half + GateClear);
+                        float open = Mathf.Min(least / Mathf.Max(0.35f, sin), least + GateSlantMost);
                         float mid = Vector2.Dot(at - a, along);
                         gaps.Add((mid - open, mid + open));
                         gates.Add((at, along, open, kind));
