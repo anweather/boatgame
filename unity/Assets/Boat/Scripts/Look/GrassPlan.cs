@@ -67,7 +67,7 @@ public static class GrassPlan
         if (plan.path != null)
         {
             float from = plan.path.From(world);
-            if (from < float.MaxValue) clear = Mathf.Min(clear, Mathf.SmoothStep(0f, 1f, (from - HillPath.Worn - 0.15f - grid * GridReach) / PathFade));
+            if (from < float.MaxValue) clear = Mathf.Min(clear, Mathf.SmoothStep(0f, 1f, (from - HillPath.Worn * 0.5f) / PathFade));
             float top = (world - plan.path.Top).magnitude - HillPath.Pad * TopOut;
             clear = Mathf.Min(clear, Mathf.SmoothStep(0f, 1f, top / 2f));
         }

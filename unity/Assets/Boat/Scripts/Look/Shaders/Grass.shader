@@ -15,6 +15,9 @@ Shader "Boat/Grass"
         _Dry ("Dry grass", Color) = (0.52, 0.5, 0.27, 1)
         _Earth ("Bare earth", Color) = (0.43, 0.34, 0.23, 1)
         _PalmShade ("Palm shade", 2D) = "black" {}
+        _PathNear ("How near the hill path", 2D) = "white" {}
+        _PathNearRect ("Its place", Vector) = (0, 0, 0, 0)
+        _PathNearLook ("Its reach and the worn half-width", Vector) = (4, 0.85, 0, 0)
         _PalmShadeRect ("Palm shade's place", Vector) = (0, 0, 0, 0)
         _GroundLayers ("Ground's layers", 2D) = "black" {}
         _GroundLayersRect ("Ground's layers' place", Vector) = (0, 0, 0, 0)
@@ -50,6 +53,7 @@ Shader "Boat/Grass"
 
             TEXTURE2D(_PalmShade);
             TEXTURE2D(_GrassOff);
+            TEXTURE2D(_PathNear);
 
             CBUFFER_START(UnityPerMaterial)
             half4 _Grass, _Lush, _Dry, _Earth;
@@ -58,6 +62,7 @@ Shader "Boat/Grass"
             float4 _GrassLook;
             float4 _GrassOffRect;
             float _GrassOffRagged;
+            float4 _PathNearRect, _PathNearLook;
             CBUFFER_END
 
             struct Attributes
@@ -137,10 +142,10 @@ Shader "Boat/Grass"
                 float turn = GroundHash(id + 5.7) * 6.2832;
                 float c = cos(turn), sn = sin(turn);
                 float2 a = cell - (id - salt) - 0.5 - jitter * 0.3 - lean * 0.6 * f;
-                a = float2(a.x * c + a.y * sn, (a.y * c - a.x * sn) * 2.6);
-                float2 b = float2(reach.x * c + reach.y * sn, (reach.y * c - reach.x * sn) * 2.6);
+                a = float2(a.x * c + a.y * sn, (a.y * c - a.x * sn) * 4.5);
+                float2 b = float2(reach.x * c + reach.y * sn, (reach.y * c - reach.x * sn) * 4.5);
                 float along = saturate(-dot(a, b) / max(dot(b, b), 1e-6));
-                float inside = 0.5 * (1.0 - f) + 0.06 - length(a + b * along);
+                float inside = 0.55 * (1.0 - f) + 0.04 - length(a + b * along);
                 if (inside > best.inside)
                 {
                     best.inside = inside;
@@ -167,7 +172,11 @@ Shader "Boat/Grass"
                 float slab = _GrassSlab;
                 float tussock = smoothstep(0.25, 0.75, GroundNoise(q * 0.6 + 7.7));
                 float tuft = (0.55 + 0.45 * smoothstep(0.15, 0.7, GroundNoise(q * 1.37 + 3.1))) * lerp(0.6, 1.0, tussock);
-                float grow = min(input.grow.x * (0.62 + 0.38 * tuft) * lerp(0.85, 1.0, tussock), input.grow.w * 1.333) * lerp(1.0, 0.55, smoothstep(0.1, 0.6, off) * _GrassOffRagged);
+                float fromPath = SAMPLE_TEXTURE2D_LOD(_PathNear, sampler_LinearClamp, (q - _PathNearRect.xy) * _PathNearRect.zw, 0).r * _PathNearLook.x;
+                float pathEdge = fromPath - _PathNearLook.y - (GroundNoise(q * 2.3 + 1.7) - 0.5) * 0.5;
+                float stray = step(0.78, GroundNoise(q * 3.1 + 9.3)) * smoothstep(-0.7, -0.1, pathEdge) * 0.6;
+                tuft *= lerp(0.3, 1.0, smoothstep(-0.3, 1.0, pathEdge + stray * 0.4));
+                float grow = max(smoothstep(-0.3, 0.25, pathEdge), stray) * min(input.grow.x * (0.62 + 0.38 * tuft) * lerp(0.85, 1.0, tussock), input.grow.w * 1.333) * lerp(1.0, 0.55, smoothstep(0.1, 0.6, off) * _GrassOffRagged);
                 GrassTip best;
                 best.inside = -1.0;
                 best.s = 0.0;
