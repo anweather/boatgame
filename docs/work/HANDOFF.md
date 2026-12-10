@@ -47,12 +47,17 @@
   islands' kept fingerprints for seeds 2 to 20 were stale (T155, done); the PC's golden set holds pictures taken on the Mac
   and predates the plants and the shadows (T156); the ship's dry guard cannot see moving sea (B399); the Mac's quick
   run flipped with no rule changed (B400: it repeats today, the flip was the gust's change written up as none); the hands guard varies between runs (B397).
-- **Found on 2026-12-10, each a task:** on the PC every bench view on `develop` is over its kept line and the
-  village views draw 7 to 8 million triangles against the island view's 2.4 million, since the plants and the near
-  shadows (B401: the cause by measuring, one switch at a time; the PC's first round); the island maker's long set
+- **Found on 2026-12-10, each a task:** on the PC the village views drew 7 to 8 million triangles since the near
+  shadows (B401, merged: measured one switch at a time, it was the palms, every one within 280 m drawn into all four
+  near shadow cascades, not the new plants; now only palms within 80 m of the eye cast a shadow, 5.5 to 5.9 million,
+  every bench view within its line on the PC; the Mac's row of the table is left); the island maker's long set
   fails one case on `develop`, two streets of seed 6's chalk city no longer level (B402; the long sets are in no
-  builder's quick checks); the PC's golden set has five views moved by the plants and the foam, a sheet made for the
-  user (T156).
+  builder's quick checks); the PC's golden set had five views moved by the plants and the foam, which the user
+  approved on 2026-12-10 (T156: `dawn` is still the Mac's picture, and the Mac's hut-inside pair is not yet shown).
+- **The user's answers of 2026-12-10** (in the rulings): D56 accepted, the fjord village first, made islands on with
+  it (C162 in the cloud, C163 to C167 and C169 ready in their order); the mast's load mended and the gust back to its
+  old strength (B398, ready, the Mac's after B397); the test grounds' tasks closed (C144 to C148, C150); the grass
+  wants what is under it (F63, the PC's next look round), then the light inside a home seen from outside.
 - **Rules restated after that review:** a merge into `develop` is `git merge --no-ff` from `develop`, never a feature
   branch pushed as `develop`, and never a commit made past the hooks; a kept number is re-recorded in a commit of its
   own that says what moved and why, never inside a task's commit; a rule of play (a wind's strength, a mast's) is
