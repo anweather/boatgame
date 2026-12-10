@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// The fjord island (C168, the island sizes study's fjord island, D56's step 8): fixed from home in the cold band as the valley isle is (D55), a mountain block of about 2.0 by 2.6 km whose main inlet is the fjord test ground's trough carried out to the open sea between walls that stand at its mouth, its delta, river, walls, hanging valley and fall kept exact inside a site ground that holds the fjord village and the fjord town, and round it the island's own: fells scoured along the rock's grain, cut by cirques, tarns and hanging valleys, the valley's head climbing north behind the delta, a second, bending inlet with a curved head, a delta and a fall from a hanging valley, a coast of bays and headlands where the strandflat is wide in some reaches and the fells meet the weather as cliffs in others, and skerries lined along the grain, all from the seed and never from chance. Metres, x east and z north round the island's middle; the site ground's own frame is the test ground's.
+// The fjord island (C168, the island sizes study's fjord island, D56's step 8): fixed from home in the cold band as the valley isle is (D55), a mountain block of about 2.0 by 2.6 km whose main inlet is the fjord test ground's trough carried out to the open sea between walls that stand at its mouth and ending at its sill, its delta, river, walls, hanging valley and fall kept exact inside a site ground that holds the fjord village and the fjord town, and round it the island's own: summits of different heights between deep cols, the east massif cut through from sea to sea by a through valley, fells scoured along the rock's grain, cirques opening over a lip to their valleys, tarns with outlets and hanging valleys, the valley's head climbing north behind the delta, a second inlet winding and breathing with a sill and skerries at its mouth, a narrows and a curved head with a delta and a fall from a hanging valley, a coast of bays and headlands where a strandflat cut by sounds into low islands lies in some reaches and the fells meet the weather as cliffs over deep water in others, sand only where the shore is sheltered, and skerries lined along the grain with an outer reef where the swell breaks, all from the seed and never from chance. Metres, x east and z north round the island's middle; the site ground's own frame is the test ground's.
 public sealed class FjordIsland
 {
     public const float Away = 50500f, Bearing = 10f;
@@ -13,8 +13,11 @@ public sealed class FjordIsland
     public const float ShelfDrop = 0.06f, ShelfFloor = -42f, ToTroughs = 20f, ToValleys = 18f;
     public const float HeadRise = 300f, HeadRun = 520f, HeadBelow = 40f, HeadOn = 0.45f, SillReach = 140f, MainNear = 470f, MainFar = 650f;
     public const float ChannelDeep = 17.5f, ChannelHalf = 60f, ChannelOut = 300f;
-    public const float SecondLeast = 740f, SecondMost = 860f, SecondReach = 235f, SecondHeadHalf = 235f, SecondMouthDeep = -38f, SecondHeadDeep = -18f, SecondOut = 250f, DeltaReach = 140f, DeltaTop = 0.35f;
-    public const float SkerryOut = 650f, SkerryLeast = 0.3f, SkerryMost = 1.05f, SkerryTop = 2.6f, SkerrySteep = 30f, SkerryLaneClear = 170f, SkerryFade = 100f, SkerryEdge = 80f;
+    public const float SecondLeast = 740f, SecondMost = 860f, SecondReach = 165f, SecondHeadHalf = 205f, SecondMouthDeep = -42f, SecondHeadDeep = -20f, SecondOut = 250f, DeltaReach = 140f, DeltaTop = 0.35f;
+    public const float SecondSill = -7f, SecondNarrows = 0.42f, SecondNarrowsDeep = -13f, SecondWinds = 55f, SecondWave = 720f, SecondLaneClear = 60f;
+    public const float SkerryOut = 650f, SkerryLeast = 0.3f, SkerryMost = 1.05f, SkerryTop = 2.6f, SkerrySteep = 30f, SkerryLaneClear = 120f, SkerryFade = 100f, SkerryEdge = 80f;
+    public const float ColBase = 165f, SummitReach = 520f, ThroughHalf = 110f, ThroughCol = 130f, ThroughEnd = -12f, MainSill = -19f, CliffShelf = 120f;
+    public const float Breaks = 1.2f, ReefOut = 420f, ReefHalf = 32f, ReefShoal = -0.7f, ReefLeast = 250f, SoundsWidth = 0.11f, SoundDeep = 2.2f, ChannelDeepest = 1.1f;
     public const float SeaRound = 200f, GridStep = 4f, ShipDeep = 4.5f, LaneStep = 2f, LaneSeaOut = 800f;
     public static readonly Vector2 SiteMiddle = new(450f, 400f);
     public static readonly Vector2 Centre = World.HomeCentre + IslandShape.Compass(Bearing) * Away;
@@ -24,10 +27,12 @@ public sealed class FjordIsland
     public readonly SiteGround site;
     public readonly Vector2 secondMouth, secondWay, secondApex, weather, grain;
     public readonly float secondLength;
-    public readonly Vector2[] mainLane, secondLane, secondLine;
+    public readonly Vector2[] mainLane, secondLane, secondLine, through;
+    public readonly (Vector2 at, float top, float reach)[] summits;
     public readonly List<FjordValley> valleys = new();
     readonly Vector2 coastNoise, fellNoise, strandNoise, mainMouth, mainOut;
     readonly float secondLineLength;
+    public readonly float secondShore;
 
     static readonly Dictionary<int, FjordIsland> made = new();
 
@@ -57,10 +62,14 @@ public sealed class FjordIsland
         secondMouth = SiteMiddle + new Vector2(-490f + 100f * (U(7) - 0.5f), -HalfLong);
         secondWay = IslandShape.Compass(6f + 12f * (U(8) - 0.5f));
         secondLength = Mathf.Lerp(SecondLeast, SecondMost, U(9));
+        summits = Summits();
+        through = Through();
         secondLine = SecondLine(-(8f + 12f * U(10)), out secondApex);
         secondLineLength = Length(secondLine);
+        secondShore = -SecondOut;
+        while (secondShore < 300f && Inland(SecondAt(secondShore)) < 0f) secondShore += 5f;
         mainLane = MainLane();
-        secondLane = new[] { secondMouth - secondWay * LaneSeaOut, secondMouth + secondWay * (secondLength * 0.5f) };
+        secondLane = SecondLane();
         Valleys();
     }
 
@@ -91,6 +100,16 @@ public sealed class FjordIsland
         if (inland < -SillReach) return SeaSide(q, inland);
         float fell = Plateau(q);
         float h = Land(q, inland, fell, out float on, out var down);
+        if (inland > 60f)
+        {
+            var fall = new Vector2(Plateau(q - new Vector2(4f, 0f)) - Plateau(q + new Vector2(4f, 0f)), Plateau(q - new Vector2(0f, 4f)) - Plateau(q + new Vector2(0f, 4f))) / 8f;
+            float steep = Mathf.Clamp01((fall.magnitude - 0.5f) / 0.5f) * Mathf.Clamp01((inland - 60f) / 80f);
+            if (steep > on)
+            {
+                on = steep;
+                down = fall.normalized;
+            }
+        }
         float gully = 0f;
         foreach (var v in valleys)
         {
@@ -104,6 +123,13 @@ public sealed class FjordIsland
             h = SoftMin(h, hv, Soft(h, hv, ToValleys));
             gully = Mathf.Max(gully, v.Gully(q));
         }
+        float pass = Pass(q, fell, out float passWall, out var passDown);
+        if (pass < h)
+        {
+            on = Mathf.Lerp(on, passWall, Mathf.Clamp01((h - pass) / ToTroughs));
+            down = passDown;
+        }
+        h = SoftMin(h, pass, Soft(h, pass, ToTroughs));
         float second = Second(q, fell, out float secondWall, out var secondDown);
         if (second < h)
         {
@@ -111,7 +137,7 @@ public sealed class FjordIsland
             down = secondDown;
         }
         h = SoftMin(h, second, Soft(h, second, ToTroughs));
-        float main = Main(q);
+        float main = Mathf.Max(Main(q), MainSillAt(q, inland));
         float bare = Mathf.Clamp01((main - h) / ToTroughs + 1f);
         h = SoftMin(h, main, Soft(h, main, ToTroughs));
         h = Grained(q, h, on * bare, down) - gully * Mathf.Clamp01((h - 3f) / 12f);
@@ -124,11 +150,70 @@ public sealed class FjordIsland
     public float Plateau(Vector2 q)
     {
         float wx = q.x + 120f * TestGround.Noise(q.x / 400f + fellNoise.y, q.y / 400f, 1701);
-        float peaks = Mathf.Max(0f, FjordGround.Ridged(wx / 380f + fellNoise.x, q.y / 380f, 1702));
+        float horns = Mathf.Max(0f, FjordGround.Ridged(wx / 300f + fellNoise.x, q.y / 300f, 1702));
         float aretes = Mathf.Max(0f, FjordGround.Ridged(q.x / 190f + fellNoise.y, wx / 190f, 1705));
         float a = Vector2.Dot(q, grain), b = grain.x * q.y - grain.y * q.x;
         float scoured = 26f * TestGround.Noise(a / 160f, b / 65f, 1706) + 12f * TestGround.Noise(a / 60f, b / 25f, 1707);
-        return FellBase + FellSwell * TestGround.Noise(q.x / 650f + fellNoise.x, q.y / 650f + fellNoise.y, 1703) + 35f * TestGround.Noise(q.x / 230f, q.y / 230f + fellNoise.x, 1704) + PeakHigh * peaks * peaks * peaks + 55f * aretes * aretes + scoured;
+        float cols = ColBase + 45f * TestGround.Noise(q.x / 650f + fellNoise.x, q.y / 650f + fellNoise.y, 1703) + 25f * TestGround.Noise(q.x / 230f, q.y / 230f + fellNoise.x, 1704);
+        float peaks = float.MinValue;
+        var warp = 70f * new Vector2(TestGround.Noise(q.x / 260f, q.y / 260f + fellNoise.y, 1708), TestGround.Noise(q.x / 260f + fellNoise.x, q.y / 260f, 1709));
+        foreach (var (at, top, reach) in summits)
+        {
+            var u = q + warp - at;
+            float r = u.magnitude / reach;
+            var way = r > 1e-4f ? u.normalized : Vector2.up;
+            float ribs = 0.18f * FjordGround.Ridged(way.x * 2.2f + at.x / 97f, way.y * 2.2f, 1710) * Mathf.Clamp01(r * 2.5f);
+            peaks = Mathf.Max(peaks, top - (top - ColBase + 60f) * Mathf.Pow(r, 0.85f) * (1f - ribs));
+        }
+        float fell = FjordGround.SoftMax(cols, peaks, 70f);
+        float high = Mathf.Clamp01((fell - ColBase - 40f) / 200f);
+        return fell + 70f * horns * horns * horns * high + 40f * aretes * aretes * high + scoured * (0.5f + 0.5f * high);
+    }
+
+    (Vector2, float, float)[] Summits()
+    {
+        var spots = new (Vector2 at, float top, float reach)[]
+        {
+            (new Vector2(-330f, -260f), 425f, SummitReach), (new Vector2(90f, 40f), 560f, SummitReach), (new Vector2(200f, -500f), 420f, 0.6f * SummitReach), (new Vector2(-230f, 980f), 500f, SummitReach), (new Vector2(160f, 1480f), 455f, SummitReach),
+            (new Vector2(850f, -640f), 480f, SummitReach), (new Vector2(900f, -120f), 440f, 0.6f * SummitReach), (new Vector2(1240f, -430f), 565f, SummitReach), (new Vector2(1150f, 800f), 640f, SummitReach), (new Vector2(1250f, 1050f), 520f, SummitReach), (new Vector2(1170f, 290f), 545f, 0.8f * SummitReach),
+        };
+        var found = new (Vector2, float, float)[spots.Length];
+        for (int k = 0; k < spots.Length; k++)
+            found[k] = (spots[k].at + new Vector2(90f * (U(240 + k) - 0.5f), 90f * (U(250 + k) - 0.5f)), spots[k].top + 50f * (U(260 + k) - 0.5f), spots[k].reach);
+        return found;
+    }
+
+    Vector2[] Through()
+    {
+        float shift = 60f * (U(270) - 0.5f);
+        return new[]
+        {
+            new Vector2(1030f + shift, -1000f), new Vector2(1040f + shift, -820f), new Vector2(1060f + shift, -420f), new Vector2(1110f, -150f), new Vector2(1290f, 20f), new Vector2(1480f, 110f), new Vector2(1680f, 140f),
+        };
+    }
+
+    public float Pass(Vector2 q, float fell, out float wall, out Vector2 down)
+    {
+        wall = 0f;
+        down = Vector2.zero;
+        float d = FjordValley.Nearest(through, FjordValley.Warped(q), out float along, out var at);
+        float half = ThroughHalf * (1f + 0.25f * TestGround.Noise(along / 170f, 7.7f, 1761));
+        if (d > half * 3f) return 1e4f;
+        float total = Length(through), col = 0.52f * total;
+        float from = Mathf.Abs(along - col) / (along < col ? col : total - col);
+        float floor = ThroughCol + (ThroughEnd - ThroughCol) * Mathf.Pow(Mathf.Clamp01(from), 0.8f) + 4f * TestGround.Noise(q.x / 50f, q.y / 50f, 1762);
+        float t = Mathf.Max(0f, d / half - 0.25f) / 0.75f;
+        float rim = fell + 30f;
+        wall = Mathf.Clamp01((t - 0.25f) / 0.3f) * Mathf.Clamp01(1.6f - t);
+        if (d > 1e-3f) down = (at - q) / d;
+        return floor + Mathf.Max(0f, rim - floor) * Mathf.Min(1f, Mathf.Pow(t / 1.3f, 2f));
+    }
+
+    public float MainSillAt(Vector2 q, float inland)
+    {
+        float off = Vector2.Distance(q, mainMouth);
+        if (off > 700f) return -1e4f;
+        return MainSill - 0.3f * Mathf.Max(0f, inland - 60f) - 2f * TestGround.Noise(q.x / 40f, q.y / 40f, 1763);
     }
 
     public float Land(Vector2 q, float d, float fell, out float on, out Vector2 down)
@@ -141,8 +226,9 @@ public sealed class FjordIsland
         float knobs = Mathf.Clamp(Sea(q, -0.01f) - 0.2f, 0f, 7f) * Mathf.Clamp01(1f - up / 120f);
         float rough = 0.6f * (TestGround.Noise(q.x / 23f + strandNoise.x, q.y / 23f, 1685) + 0.5f * TestGround.Noise(q.x / 7f, q.y / 7f + strandNoise.y, 1686));
         float strand = 0.2f + StrandTop * FjordGround.Ease(Mathf.Clamp01(d / Mathf.Max(8f, w))) + rough * Mathf.Clamp01(d / 25f) + knobs;
+        strand = Sounds(q, d, w, strand);
         if (up <= 0f) return strand;
-        float run = Mathf.Lerp(CliffRun, SlopeRun, Mathf.Clamp01(w / 220f));
+        float run = Mathf.Lerp(CliffRun, SlopeRun, Mathf.Clamp01(w / 220f)) * (1f - 0.45f * (1f - Mathf.Clamp01((Vector2.Distance(q, mainMouth) - GateNear) / GateFade)));
         float t = Mathf.Clamp01(up / run);
         float steep = fell * 1.7f * Mathf.Pow(1f - t, 0.7f) / run;
         on = Mathf.Clamp01((steep - 0.45f) / 0.5f);
@@ -151,6 +237,18 @@ public sealed class FjordIsland
         float rise = fell * (1f - Mathf.Pow(1f - t, 1.7f)) + spurs;
         float crags = FellRough * (FjordGround.Ridged(q.x / 260f + fellNoise.x, q.y / 260f + fellNoise.y, 1687) + 0.4f * TestGround.Noise(q.x / 70f, q.y / 70f + fellNoise.y, 1688)) * Mathf.Clamp01(up / 200f);
         return strand + rise + crags;
+    }
+
+    public float Sounds(Vector2 q, float d, float w, float strand)
+    {
+        if (w < 50f || d > w || Vector2.Distance(q, secondApex) < 1.6f * DeltaReach) return strand;
+        float open = Mathf.Clamp01((w - 50f) / 100f) * Mathf.Clamp01((w - d) / 40f);
+        var wq = q + 45f * new Vector2(TestGround.Noise(q.x / 210f, q.y / 210f, 1781), TestGround.Noise(q.x / 210f + 3.3f, q.y / 210f, 1782));
+        float tidal = -ChannelDeepest + Mathf.Abs(TestGround.Noise(wq.x / 110f + strandNoise.x, wq.y / 110f, 1783)) / SoundsWidth * (ChannelDeepest + 3f);
+        float sound = -SoundDeep + Mathf.Abs(TestGround.Noise(wq.x / 260f, wq.y / 260f + strandNoise.y, 1784)) / (1.6f * SoundsWidth) * (SoundDeep + 4f);
+        float inner = TestGround.Noise(q.x / 450f + strandNoise.y, q.y / 450f, 1785) > -0.1f ? -SoundDeep + Mathf.Abs(d - 0.78f * w) / (0.09f * w) * (SoundDeep + 4f) : 1e4f;
+        float cut = Mathf.Min(tidal, Mathf.Min(sound, inner));
+        return Mathf.Lerp(strand, Mathf.Min(strand, cut), open);
     }
 
     public float Grained(Vector2 q, float h, float on, Vector2 down)
@@ -197,7 +295,7 @@ public sealed class FjordIsland
         float gate = 1f - Mathf.Clamp01((Vector2.Distance(q, FjordGround.Axis[0]) - GateNear) / GateFade);
         float ragged = Ragged(q);
         float inland = CoastRadius(u / r) - r + Mathf.Lerp(ragged, Mathf.Max(ragged, GateOut), gate);
-        float cove = Cove(q) * Mathf.Clamp01(1f - (inland - 120f) / 200f) * (1f - gate);
+        float cove = Cove(q) * Mathf.Clamp01(1f - (inland - 120f) / 200f) * Mathf.Clamp01((inland + 80f) / 80f) * (1f - gate);
         if (cove > 0f && secondLine != null) cove *= Mathf.Clamp01((FjordGround.Distance(secondLine, q, out _, out _) - SecondReach - 120f) / 200f);
         return inland - cove;
     }
@@ -246,23 +344,60 @@ public sealed class FjordIsland
     public float Shelf(Vector2 q, float d)
     {
         float shelf = d > -34f ? 0.2f + d * 0.05f : -1.5f + (d + 34f) * ShelfDrop;
+        float cliff = Mathf.Max(-3f + 0.5f * d, -21f + 0.06f * (d + 36f));
+        float steep = (1f - FjordGround.Ease(Mathf.Clamp01(StrandWidth(q) / CliffShelf))) * FjordGround.Ease(Mathf.Clamp01((Vector2.Distance(q, secondMouth) - 250f) / 300f));
+        shelf = Mathf.Lerp(shelf, Mathf.Min(shelf, cliff), steep);
         return Mathf.Max(shelf + 1.5f * TestGround.Noise(q.x / 160f, q.y / 160f, 1726) * Mathf.Clamp01(-d / 60f), ShelfFloor + 2f * TestGround.Noise(q.x / 90f, q.y / 90f, 1684));
     }
 
     public float Sea(Vector2 q, float d)
     {
         float shelf = Shelf(q, d);
-        float r = Relief(q) * LaneRoom(q) * Mathf.Clamp01((Reach - SkerryEdge - Vector2.Distance(q, SiteMiddle)) / SkerryEdge);
+        float room = LaneRoom(q);
+        float r = Relief(q) * room * Mathf.Clamp01((Reach - SkerryEdge - Vector2.Distance(q, SiteMiddle)) / SkerryEdge);
         float rise = SkerryLeast + (SkerryMost - SkerryLeast) * Mathf.Clamp01(-d / SkerryOut);
         float rock = SkerryTop + SkerrySteep * (r - rise) + 0.8f * TestGround.Noise(q.x / 9f, q.y / 9f, 1689);
         if (rock < 0f) rock *= 4f;
-        return FjordGround.SoftMax(shelf + 2f * r * (1f - Mathf.Clamp01(-d / SkerryOut)), rock, 2f);
+        float sea = FjordGround.SoftMax(shelf + 2f * r * (1f - Mathf.Clamp01(-d / SkerryOut)), rock, 2f);
+        sea = Mathf.Max(sea, MouthRocks(q, d));
+        float reef = Reef(q, d) * room;
+        if (reef <= 0f) return sea;
+        float top = ReefShoal + 0.5f * TestGround.Noise(q.x / 15f, q.y / 15f, 1773);
+        float stacks = ReefShoal + 16f * (TestGround.Noise(q.x / 24f, q.y / 24f, 1774) + 0.4f * TestGround.Noise(q.x / 8f, q.y / 8f, 1775) - 0.62f);
+        if (stacks > 0f) top = Mathf.Max(top, stacks);
+        return Mathf.Max(sea, Mathf.Lerp(sea, top, reef));
+    }
+
+    public float MouthRocks(Vector2 q, float d)
+    {
+        if (secondLane == null || d > -15f) return -1e4f;
+        float near = Mathf.Exp(-Sq(Vector2.Distance(q, SecondAt(secondShore)) / 230f));
+        if (near < 0.05f) return -1e4f;
+        float clear = Mathf.Clamp01((ToLine(secondLane, q) - SecondLaneClear - 45f) / 25f) * Mathf.Clamp01((-d - 15f) / 30f);
+        if (clear <= 0f) return -1e4f;
+        float rock = SkerryTop + 22f * (TestGround.Noise(q.x / 26f + 4.4f, q.y / 26f, 1694) + 0.45f * TestGround.Noise(q.x / 9f, q.y / 9f + 2.2f, 1695) - 1.3f + 0.7f * near * clear);
+        return rock < 0f ? 4f * rock : rock;
+    }
+
+    public float Reef(Vector2 q, float d)
+    {
+        if (d > -ReefLeast + ReefHalf) return 0f;
+        float shore = Vector2.Distance(q, SiteMiddle) + d;
+        float want = Mathf.Min(ReefOut + 110f * TestGround.Noise(q.x / 260f, q.y / 260f + strandNoise.x, 1776) + 40f * TestGround.Noise(q.x / 90f, q.y / 90f, 1778), Reach - SkerryEdge - 70f - shore);
+        if (want < ReefLeast) return 0f;
+        float band = 1f - Mathf.Clamp01((Mathf.Abs(-d - want) - 0.35f * ReefHalf) / (0.65f * ReefHalf));
+        if (band <= 0f) return 0f;
+        float broken = FjordGround.Ease(Mathf.Clamp01((TestGround.Noise(q.x / 110f + strandNoise.y, q.y / 110f, 1777) - 0.05f) / 0.3f));
+        float flat = FjordGround.Ease(Mathf.Clamp01((StrandWidth(q) - 60f) / 120f));
+        return FjordGround.Ease(band) * broken * flat;
     }
 
     public float LaneRoom(Vector2 q)
     {
-        float d = Mathf.Min(FjordValley.Segment(mainLane[0], mainLane[1], q), FjordValley.Segment(secondLane[0], secondLane[1], q));
-        return FjordGround.Ease(Mathf.Clamp01((d - SkerryLaneClear) / SkerryFade));
+        float ragged = 25f * TestGround.Noise(q.x / 140f, q.y / 140f, 1727);
+        float main = FjordValley.Segment(mainLane[0], mainLane[1], q) - SkerryLaneClear + ragged;
+        float second = ToLine(secondLane, q) - SecondLaneClear - 30f + 0.4f * ragged;
+        return FjordGround.Ease(Mathf.Clamp01(Mathf.Min(main, second) / SkerryFade));
     }
 
     public float SeaSide(Vector2 q, float d)
@@ -277,19 +412,58 @@ public sealed class FjordIsland
     Vector2[] SecondLine(float bend, out Vector2 apex)
     {
         var points = new List<Vector2> { secondMouth - secondWay * SecondOut, secondMouth };
-        var at = secondMouth;
-        float heading = Mathf.Atan2(secondWay.x, secondWay.y) * Mathf.Rad2Deg;
-        for (int k = 1; k <= 3; k++)
+        var side = new Vector2(secondWay.y, -secondWay.x);
+        float phase = Mathf.PI * (0.12f + 0.76f * U(12)), wave = SecondWave * (0.9f + 0.25f * U(13)), swing = SecondWinds * (0.8f + 0.4f * U(15));
+        float turn = 0.5f * bend * Mathf.Deg2Rad / secondLength;
+        Vector2 At(float s) => secondMouth + secondWay * s + side * (swing * (Mathf.Sin(2f * Mathf.PI * s / wave + phase) - Mathf.Sin(phase)) * Mathf.Clamp01(s / 200f) + 0.5f * turn * s * s);
+        const float step = 25f;
+        float run = 0f, next = step, u = 0f;
+        var last = secondMouth;
+        while (run < secondLength)
         {
-            heading += bend / 3f;
-            at += IslandShape.Compass(heading) * (secondLength / 3f);
-            points.Add(at);
+            u += 1f;
+            var at = At(u);
+            run += Vector2.Distance(last, at);
+            last = at;
+            if (run >= next || run >= secondLength)
+            {
+                points.Add(at);
+                next += step;
+            }
         }
-        heading += bend / 6f;
-        apex = at + IslandShape.Compass(heading) * DeltaReach;
+        var end = points[points.Count - 1];
+        apex = end + (end - At(u - 30f)).normalized * DeltaReach;
         points.Add(apex);
         return points.ToArray();
     }
+
+    Vector2[] SecondLane()
+    {
+        var lane = new List<Vector2> { secondMouth - secondWay * LaneSeaOut };
+        for (float s = 0f; s <= secondLength * 0.5f; s += 25f) lane.Add(SecondAt(s));
+        return lane.ToArray();
+    }
+
+    public float SecondHalf(float s, float side)
+    {
+        float t = Mathf.Clamp01(s / secondLength);
+        float half = Mathf.Lerp(SecondReach, SecondHeadHalf, Mathf.Pow(t, 3f));
+        half *= 1f + 0.14f * Mathf.Sin((360f * s / 310f + 400f * U(14)) * Mathf.Deg2Rad);
+        half *= 1f - 0.38f * Mathf.Exp(-Sq((s - SecondNarrows * secondLength) / 85f));
+        half *= 1f - 0.3f * Mathf.Exp(-Sq((s - secondShore) / 70f));
+        half *= 1f + 0.24f * TestGround.Noise(s / 120f, side > 0f ? 2.3f : 6.1f, 1692) + 0.08f * TestGround.Noise(s / 40f, side > 0f ? 3.7f : 8.9f, 1693);
+        return Mathf.Lerp(half, SecondHeadHalf, FjordGround.Ease(Mathf.Clamp01((s - secondLength + 220f) / 200f)));
+    }
+
+    public float SecondBottom(float s)
+    {
+        float t = Mathf.Clamp01((s - secondShore) / (secondLength - secondShore));
+        float bottom = Mathf.Lerp(-24f, SecondHeadDeep, t) + (SecondMouthDeep + 24f) * Mathf.Sin(Mathf.PI * Mathf.Clamp01(1.25f * t));
+        bottom = Mathf.Lerp(bottom, SecondNarrowsDeep, Mathf.Exp(-Sq((s - SecondNarrows * secondLength) / 60f)));
+        return Mathf.Lerp(bottom, SecondSill, s < secondShore + 20f ? 1f : Mathf.Exp(-Sq((s - secondShore - 20f) / 75f)));
+    }
+
+    static float Sq(float x) => x * x;
 
     public Vector2 SecondEnd => secondLine[secondLine.Length - 2];
 
@@ -309,12 +483,13 @@ public sealed class FjordIsland
     {
         wall = 0f;
         down = Vector2.zero;
-        float d = FjordGround.Distance(secondLine, q, out float along, out _);
-        float total = secondLength + DeltaReach;
+        float d = FjordValley.Nearest(secondLine, q, out float along, out var near);
         float s = along - SecondOut;
-        float half = Mathf.Lerp(SecondReach, SecondHeadHalf, Mathf.Clamp01(s / total)) + 22f * TestGround.Noise(s / 160f, 4.5f + fellNoise.x, 1691);
+        var ahead = SecondAt(s + 4f) - SecondAt(s - 4f);
+        float side = ahead.x * (q.y - near.y) - ahead.y * (q.x - near.x);
+        float half = SecondHalf(s, side);
         if (d > half * 1.9f) return 1e4f;
-        float bottom = Mathf.Lerp(SecondMouthDeep, SecondHeadDeep, Mathf.Clamp01(s / secondLength)) + 1.5f * TestGround.Noise(q.x / 40f, q.y / 40f, 1690);
+        float bottom = SecondBottom(s) + 1.5f * TestGround.Noise(q.x / 40f, q.y / 40f, 1690);
         var from = q - secondApex;
         float r = from.magnitude;
         var way = r > 1e-3f ? from / r : Vector2.up;
@@ -323,13 +498,9 @@ public sealed class FjordIsland
         float floor = FjordGround.SoftMax(bottom, delta, 4f);
         float flat = 0.3f + 0.25f * FjordGround.Ease(Mathf.Clamp01((s - secondLength + 160f) / 220f));
         float t = Mathf.Max(0f, d / half - flat) / (1f - flat);
-        float rim = 0.82f * fell + 30f * FjordGround.Ridged(q.x / 170f + fellNoise.x, q.y / 170f, 1696);
+        float rim = 0.9f * fell + 30f * FjordGround.Ridged(q.x / 170f + fellNoise.x, q.y / 170f, 1696);
         wall = Mathf.Clamp01((t - 0.2f) / 0.3f) * Mathf.Clamp01(1.5f - t);
-        if (d > 1e-3f)
-        {
-            FjordValley.Nearest(secondLine, q, out _, out var at);
-            down = (at - q) / d;
-        }
+        if (d > 1e-3f) down = (near - q) / d;
         return floor + (rim - floor) * Mathf.Pow(t, 2.2f);
     }
 
@@ -344,7 +515,7 @@ public sealed class FjordIsland
 
         var east = new Vector2(790f, FjordGround.HangingZ(790f));
         var eastHead = east;
-        while (Inland(eastHead + new Vector2(10f, 0f)) > 300f) eastHead += new Vector2(10f, 0f);
+        while (Inland(eastHead + new Vector2(10f, 0f)) > 300f && ToLine(through, eastHead + new Vector2(10f, 0f)) > 1.6f * ThroughHalf + 60f) eastHead += new Vector2(10f, 0f);
         eastHead.y += 60f * (U(26) - 0.5f);
         float eastFloor = FjordGround.LipHeight + FjordGround.LipRise * (east.x - 640f);
         Add(eastHead, east, 40f * (U(27) - 0.5f), 125f, eastFloor + 75f + 40f * U(28), eastFloor, 150f, east, false, true);
@@ -353,7 +524,7 @@ public sealed class FjordIsland
         {
             float z = -650f + 280f * k + 80f * U(30 + k);
             var mouth = new Vector2(FjordGround.Along(FjordGround.Axis, z) + 265f, z);
-            var way = IslandShape.Compass(90f + 40f * (U(33 + k) - 0.5f));
+            var way = IslandShape.Compass(115f - 25f * k + 15f * (U(33 + k) - 0.5f));
             Add(mouth + way * (330f + 170f * U(36 + k)), mouth, 60f * (U(39 + k) - 0.5f), 105f + 35f * U(42 + k), 0f, 210f + 60f * U(45 + k), 110f + 40f * U(48 + k), mouth - new Vector2(170f, 0f), true, false);
         }
 
@@ -382,11 +553,11 @@ public sealed class FjordIsland
             var inner = SiteMiddle + way * (coast - 45f);
             float atLip = Land(inner, 45f, Plateau(inner), out _, out _);
             int before = valleys.Count;
-            foreach (float turn in new[] { 0f, 30f, -30f })
+            foreach (float turn in new[] { 0f, 30f, -30f, 55f, -55f })
             {
                 if (valleys.Count > before) break;
                 var inward = Turned(-way, turn);
-                if (cliff && U(130 + k) < 0.45f && atLip > 60f)
+                if (cliff && U(130 + k) < 0.7f && atLip > 60f)
                     Add(inner + inward * len, inner, 70f * (U(150 + k) - 0.5f), half, 0f, 0.7f * atLip, 100f + 60f * U(170 + k), shore + way * 30f, true, false);
                 else
                 {
@@ -446,6 +617,7 @@ public sealed class FjordIsland
             if (Inland(p) < (end ? -60f : 120f)) { why = $"coast at {s:0}"; return false; }
             if (!end && FjordGround.Distance(FjordGround.Axis, p, out _, out _) < 330f + room) { why = $"main at {s:0}"; return false; }
             if (!end && FjordGround.Distance(secondLine, p, out _, out _) < SecondReach + room) { why = $"second at {s:0}"; return false; }
+            if (s > 0.6f * length && ToLine(through, p) < ThroughHalf + 0.3f * room) { why = $"through at {s:0}"; return false; }
             foreach (var o in valleys)
             {
                 float apart = FjordGround.Distance(o.line, p, out _, out _);
@@ -547,7 +719,49 @@ public sealed class FjordIsland
         if (h < 1.2f && slope < 0.3f) form = FjordForm.Flat;
         else if (h < 14f && slope < 0.2f && (hollow > 0.05f || Relief(s) < 0.08f)) form = FjordForm.Plain;
         else form = FjordForm.Rock;
+        if (h < 8f && slope < 0.6f) return Shore(s, h, form, hollow);
         return FjordGround.Look(s.x, s.y, h, slope, hollow, form);
+    }
+
+    public bool Breaking(Vector2 q, float h)
+    {
+        if (h >= 0f || h < -Breaks) return false;
+        float d = Inland(q);
+        if (d > -15f) return false;
+        if (Reef(q, d) > 0.2f) return true;
+        return Exposure(q) > -0.2f && Shelter(q) < 0.3f && LaneRoom(q) > 0.5f;
+    }
+
+    public float Exposure(Vector2 q) => Vector2.Dot((q - SiteMiddle).normalized, weather);
+
+    public float Shelter(Vector2 q)
+    {
+        float inlet = 0f;
+        float d = FjordValley.Nearest(secondLine, q, out float along, out _);
+        if (along > SecondOut + 120f) inlet = Mathf.Clamp01(1.4f - d / (1.2f * SecondHeadHalf));
+        inlet = Mathf.Max(inlet, Mathf.Clamp01(1.5f - ToLine(through, q) / (1.6f * ThroughHalf)) * Mathf.Clamp01((Inland(q) + 60f) / 120f));
+        foreach (var v in valleys)
+            if (v.mouthFloor < 0f && v.Near(q)) inlet = Mathf.Max(inlet, Mathf.Clamp01(1.5f - ToLine(v.line, q) / (1.4f * v.half)));
+        float cove = Mathf.Clamp01((Cove(q) - 12f) / 40f) * Mathf.Clamp01(0.6f - Exposure(q));
+        return Mathf.Max(inlet, cove);
+    }
+
+    public FjordCover Shore(Vector2 q, float h, FjordForm form, float hollow)
+    {
+        float n = TestGround.Noise(q.x / 11f, q.y / 11f, 701) + 0.4f * TestGround.Noise(q.x / 3.5f, q.y / 3.5f, 702);
+        float exposed = Exposure(q) + 0.25f * n;
+        if (Vector2.Distance(q, secondApex) < DeltaReach * 1.35f) return h < 0.45f ? FjordCover.Mud : h < 0.8f ? FjordCover.Sand : form == FjordForm.Rock ? FjordCover.Rock : n > 0.3f ? FjordCover.Moss : FjordCover.Grass;
+        float shelter = Shelter(q);
+        if (form != FjordForm.Rock && h < 1.6f)
+        {
+            if (shelter > 0.55f) return h < 0.5f && shelter > 0.85f ? FjordCover.Mud : FjordCover.Sand;
+            if (shelter > 0.3f || exposed < -0.45f) return FjordCover.Shingle;
+            return FjordCover.Rock;
+        }
+        if (exposed > 0.15f && h < 3f + 5f * exposed) return FjordCover.Rock;
+        if (form == FjordForm.Rock) return exposed > -0.2f || n > 0.2f ? FjordCover.Rock : FjordCover.Heather;
+        if (hollow > 0.05f) return n > 0.3f ? FjordCover.Moss : FjordCover.Grass;
+        return n > 0.1f ? FjordCover.Heather : n > -0.35f ? FjordCover.Grass : FjordCover.Rock;
     }
 
     Vector2[] MainLane()
@@ -689,6 +903,57 @@ public sealed class FjordIsland
                 east = Mathf.Max(east, H(d));
             }
             found.Add((z, wide, west, east));
+        }
+        return found;
+    }
+
+    public const float SkylineOff = 3000f, SkylineEye = 2.6f, SkylineField = 52f, PeakStands = 0.5f, PeakLeast = 60f;
+
+    public Vector2 SkylineEyeAt => site.ToIsland(FjordGround.Axis[0] + (FjordGround.Axis[0] - FjordGround.Axis[1]).normalized * SkylineOff);
+
+    public float[] Skyline(Vector2 eye, Vector2 toward, float field, int columns, out float[] heights)
+    {
+        var forward = (toward - eye).normalized;
+        var right = new Vector2(forward.y, -forward.x);
+        float half = Mathf.Tan(0.5f * field * Mathf.Deg2Rad);
+        var angles = new float[columns];
+        var tops = new float[columns];
+        System.Threading.Tasks.Parallel.For(0, columns, i =>
+        {
+            var way = (forward + right * half * (2f * (i + 0.5f) / columns - 1f)).normalized;
+            float best = 0f, top = 0f;
+            for (float t = 500f; t < 8000f; t += Mathf.Max(4f, t * 0.002f))
+            {
+                float h = Height(eye + way * t);
+                if (h <= 0f) continue;
+                float a = Mathf.Atan2(h - SkylineEye, t) * Mathf.Rad2Deg;
+                if (a > best)
+                {
+                    best = a;
+                    top = h;
+                }
+            }
+            angles[i] = best;
+            tops[i] = top;
+        });
+        heights = tops;
+        return angles;
+    }
+
+    public static List<(int at, float angle, float height, float stands)> Peaks(float[] angles, float[] heights, float stands)
+    {
+        var found = new List<(int, float, float, float)>();
+        for (int i = 1; i < angles.Length - 1; i++)
+        {
+            if (heights[i] < PeakLeast || angles[i] < angles[i - 1] || angles[i] < angles[i + 1]) continue;
+            float leftCol = angles[i], rightCol = angles[i];
+            int l = i - 1;
+            for (; l >= 0 && angles[l] <= angles[i]; l--) leftCol = Mathf.Min(leftCol, angles[l]);
+            int r = i + 1;
+            for (; r < angles.Length && angles[r] <= angles[i]; r++) rightCol = Mathf.Min(rightCol, angles[r]);
+            float col = l < 0 ? (r >= angles.Length ? Mathf.Min(leftCol, rightCol) : rightCol) : r >= angles.Length ? leftCol : Mathf.Max(leftCol, rightCol);
+            float rise = angles[i] - col;
+            if (rise >= stands && (found.Count == 0 || i - found[found.Count - 1].Item1 > 2)) found.Add((i, angles[i], heights[i], rise));
         }
         return found;
     }

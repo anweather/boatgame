@@ -159,6 +159,243 @@ public class FjordIslandTests
     }
 
     [Test]
+    public void TheSecondInletHasAFjordsPlanWindingBreathingWithANarrowsASillAndSkerriesAtItsMouth()
+    {
+        var island = Island;
+        float L = island.secondLength;
+        var from = island.SecondAt(island.secondShore);
+        var to = island.SecondEnd;
+        var chord = (to - from).normalized;
+        float winds = 0f;
+        for (float s = island.secondShore; s <= L; s += 10f)
+        {
+            var p = island.SecondAt(s) - from;
+            winds = Mathf.Max(winds, Mathf.Abs(chord.x * p.y - chord.y * p.x));
+        }
+        float widest = 0f, narrowest = float.MaxValue, narrowsAt = 0f, sides = 0f;
+        int stations = 0;
+        for (float s = island.secondShore + 80f; s <= L - 250f; s += 10f)
+        {
+            float east = island.SecondHalf(s, 1f), west = island.SecondHalf(s, -1f), both = east + west;
+            widest = Mathf.Max(widest, both);
+            if (both < narrowest)
+            {
+                narrowest = both;
+                narrowsAt = s;
+            }
+            sides += Mathf.Abs(east - west) / both;
+            stations++;
+        }
+        sides /= stations;
+        float sill = island.SecondBottom(island.secondShore), threshold = island.SecondBottom(narrowsAt);
+        float outer = 0f, inner = 0f;
+        for (float s = island.secondShore; s < narrowsAt; s += 5f) outer = Mathf.Min(outer, island.SecondBottom(s));
+        for (float s = narrowsAt; s < L - 100f; s += 5f) inner = Mathf.Min(inner, island.SecondBottom(s));
+        var mouth = island.SecondAt(island.secondShore);
+        int atMouth = island.Skerries(FjordIsland.GridStep).FindAll(k => Vector2.Distance(k.at, mouth) < 350f).Count;
+        TestContext.Out?.WriteLine($"its axis winds {winds:0} m off the line from its mouth to its head; {narrowest:0} to {widest:0} m across, the narrows {narrowsAt:0} m in; its sides differ by {sides * 100f:0}% on average; the sill {sill:0.0} m, the outer basin {outer:0.0} m, the threshold at the narrows {threshold:0.0} m, the inner basin {inner:0.0} m; {atMouth} skerries within 350 m of its mouth");
+        Assert.That(winds, Is.GreaterThan(40f), "a sinuous axis, not a ruler's");
+        Assert.That(narrowest / widest, Is.LessThan(0.7f), "the width breathes, with a narrows");
+        Assert.That(sides, Is.GreaterThan(0.08f), "its two sides are not parallel: spurs and bays");
+        Assert.That(sill, Is.GreaterThan(-10f), "a sill at its mouth");
+        Assert.That(outer, Is.LessThan(sill - 15f), "a basin behind the sill");
+        Assert.That(threshold, Is.GreaterThan(Mathf.Max(outer, inner) + 5f), "a threshold at the narrows between two basins");
+        Assert.That(atMouth, Is.GreaterThanOrEqualTo(2), "skerries at its mouth");
+    }
+
+    [Test]
+    public void TheMainTroughEndsAtItsSillAndTheShelfBeyondIsTheShelf()
+    {
+        var island = Island;
+        var mouth = FjordGround.Axis[0];
+        var outward = (FjordGround.Axis[0] - FjordGround.Axis[1]).normalized;
+        var side = new Vector2(outward.y, -outward.x);
+        float sill = float.MinValue, deepestBeyond = 0f, worst = 0f;
+        for (float t = -300f; t <= 600f; t += 5f)
+        {
+            var q = mouth + outward * t;
+            float d = island.Inland(q), h = island.OwnSite(q);
+            if (d > -20f && d < 60f) sill = Mathf.Max(sill, -h);
+            if (d < -60f)
+            {
+                float beside = Mathf.Min(island.OwnSite(q + side * 200f), island.OwnSite(q - side * 200f));
+                worst = Mathf.Max(worst, beside - h);
+                deepestBeyond = Mathf.Max(deepestBeyond, -h);
+            }
+        }
+        float basin = -island.OwnSite(mouth - outward * 500f);
+        TestContext.Out?.WriteLine($"the main inlet's sill {sill:0.0} m deep, the basin 500 m inside it {basin:0} m; from 60 m off the coast the lane at most {worst:0.0} m deeper than the shelf 200 m either side");
+        Assert.That(sill, Is.LessThan(25f), "the trough ends at its sill");
+        Assert.That(basin, Is.GreaterThan(sill + 15f), "a deeper basin inside it");
+        Assert.That(worst, Is.LessThan(3f), "no channel runs on across the shelf");
+        Assert.That(island.LaneLeast(true), Is.GreaterThanOrEqualTo(FjordIsland.ChannelDeep - 0.6f), "the lane keeps its depth");
+    }
+
+    [Test]
+    public void TheEastMassifIsCutByAThroughValleyAndTheSkylineFromTheSeaHasDistinctPeaks()
+    {
+        var island = Island;
+        float col = float.MaxValue, south = 0f, north = 0f;
+        var line = island.through;
+        float total = FjordIsland.Length(line);
+        for (float s = 0f; s <= total; s += 10f)
+        {
+            var p = PointAlong(line, s);
+            float h = island.OwnSite(p);
+            if (island.Inland(p) > 150f) col = Mathf.Min(col, Mathf.Max(h, 0f) == 0f ? col : h);
+        }
+        float highestCol = 0f;
+        for (float s = 0f; s <= total; s += 10f)
+        {
+            var p = PointAlong(line, s);
+            if (island.Inland(p) > 0f) highestCol = Mathf.Max(highestCol, island.OwnSite(p));
+        }
+        south = island.OwnSite(PointAlong(line, 0f));
+        north = island.OwnSite(PointAlong(line, total));
+        var angles = island.Skyline(island.SkylineEyeAt, island.site.ToIsland(FjordIsland.SiteMiddle), FjordIsland.SkylineField, 360, out var heights);
+        var peaks = FjordIsland.Peaks(angles, heights, FjordIsland.PeakStands);
+        var tops = peaks.ConvertAll(p => p.height);
+        tops.Sort();
+        int distinct = tops.Count > 0 ? 1 : 0;
+        for (int k = 1; k < tops.Count; k++)
+            if (tops[k] - tops[k - 1] >= 30f) distinct++;
+        TestContext.Out?.WriteLine($"the through valley's floor rises to {highestCol:0} m at its col, open to the sea at both ends ({south:0.0} and {north:0.0} m); from {FjordIsland.SkylineOff / 1000f:0} km off the main mouth {peaks.Count} peaks stand {FjordIsland.PeakStands:0.0} degrees over their cols ({string.Join(", ", peaks.ConvertAll(p => $"{p.height:0} m"))}), {distinct} of distinct heights");
+        Assert.That(highestCol, Is.LessThan(220f), "a deep col through the east massif");
+        Assert.That(south, Is.LessThan(0f), "the through valley opens to the sea in the south");
+        Assert.That(north, Is.LessThan(0f), "and in the east");
+        Assert.That(peaks.Count, Is.InRange(4, 8), "the skyline has several peaks, not two lumps");
+        Assert.That(distinct, Is.GreaterThanOrEqualTo(4), "of different heights");
+    }
+
+    static Vector2 PointAlong(Vector2[] line, float s)
+    {
+        float run = 0f;
+        for (int k = 1; k < line.Length; k++)
+        {
+            float len = Vector2.Distance(line[k - 1], line[k]);
+            if (run + len >= s) return Vector2.Lerp(line[k - 1], line[k], (s - run) / len);
+            run += len;
+        }
+        return line[line.Length - 1];
+    }
+
+    [Test]
+    public void TheWideStrandflatIsCutBySoundsIntoLowIslandsAndAnOuterReefBreaksTheSwell()
+    {
+        var island = Island;
+        var middle = FjordIsland.SiteMiddle;
+        int wide = 0, cut = 0, reefBearings = 0, breaking = 0, onBand = 0;
+        for (int k = 0; k < 180; k++)
+        {
+            var way = IslandShape.Compass(k * 2f);
+            float coast = float.NaN;
+            for (float t = 2000f; t > 0f; t -= 2f)
+            {
+                var q = middle + way * t;
+                if (island.Inland(q) >= 0f)
+                {
+                    coast = t;
+                    break;
+                }
+            }
+            if (float.IsNaN(coast)) continue;
+            var shore = middle + way * coast;
+            float w = island.StrandWidth(shore);
+            if (w > 150f && FjordIsland.ToLine(island.secondLine, shore) > 400f && FjordIsland.ToLine(island.mainLane, shore) > 400f)
+            {
+                wide++;
+                bool water = false;
+                for (float t = coast - 10f; t > coast - 0.8f * w; t -= 2f)
+                    if (island.OwnSite(middle + way * t) < 0f) water = true;
+                if (water) cut++;
+            }
+            bool reef = false;
+            for (float t = coast + FjordIsland.ReefLeast; t < coast + 600f; t += 4f)
+            {
+                var q = middle + way * t;
+                if (island.Reef(q, island.Inland(q)) > 0.9f)
+                {
+                    reef = true;
+                    onBand++;
+                    float h = island.OwnSite(q);
+                    if (island.Breaking(q, h) || h > 0f) breaking++;
+                }
+            }
+            if (reef) reefBearings++;
+        }
+        TestContext.Out?.WriteLine($"of {wide} bearings across the wide strandflat, {cut} cross a sound or channel inside it; the outer reef lies on {reefBearings} of 180 bearings, {breaking} of its {onBand} points awash or breaking");
+        Assert.That(cut, Is.GreaterThanOrEqualTo(0.4f * wide), "the strandflat cut by sounds, not a band");
+        Assert.That(cut, Is.LessThan(wide), "but not all water");
+        Assert.That(reefBearings, Is.InRange(15, 120), "an outer reef line, broken");
+        Assert.That(breaking, Is.GreaterThan(0.5f * onBand), "where the swell breaks");
+    }
+
+    [Test]
+    public void EachCirqueOpensToItsValleyOverALipAndATarnSpillsByItsOutlet()
+    {
+        var island = Island;
+        int tarns = 0;
+        foreach (var v in island.valleys)
+        {
+            float lip = v.Floor(v.cirque), below = v.Floor(v.cirque + FjordValley.Step + 20f);
+            Assert.That(lip, Is.GreaterThan(v.headFloor), $"the cirque at {v.line[0]} has a lip");
+            Assert.That(below, Is.LessThan(lip - 5f), $"its floor steps down past the lip");
+            if (!v.tarn) continue;
+            tarns++;
+            var outlet = FjordValleyPoint(v, v.cirque);
+            var downstream = FjordValleyPoint(v, v.cirque + 30f);
+            float spill = float.MaxValue;
+            bool stream = false;
+            for (float a = -40f; a <= 40f; a += 2f)
+                for (float b = -40f; b <= 40f; b += 2f)
+                {
+                    var o = new Vector2(a, b);
+                    spill = Mathf.Min(spill, v.Height(outlet + o, out _, out _, out _, out _));
+                    var w = downstream + o;
+                    if (v.Water(w, v.Height(w, out _, out _, out _, out _))) stream = true;
+                }
+            Assert.That(spill, Is.LessThan(v.TarnLevel), $"the tarn at {v.line[0]} spills by a notch in its lip");
+            Assert.That(stream, Is.True, "and a stream runs on from it");
+        }
+        Assert.That(tarns, Is.GreaterThanOrEqualTo(1));
+    }
+
+    [Test]
+    public void SandLiesOnlyInShelteredCovesAndOnTheDeltaAndTheWeatherShoreIsBareRock()
+    {
+        var island = Island;
+        var site = island.site;
+        int sand = 0, sheltered = 0, exposed = 0, bare = 0;
+        for (float x = -900f; x <= 1800f; x += 6f)
+            for (float z = -1100f; z <= 1900f; z += 6f)
+            {
+                var s = new Vector2(x, z);
+                if (site.Outside(s) <= site.blend) continue;
+                float d = island.Inland(s);
+                if (d < 0f || d > 60f) continue;
+                var p = site.ToIsland(s);
+                float h = island.Height(p);
+                if (h < 0f || h > 3f) continue;
+                var cover = island.Cover(p);
+                if (cover == FjordCover.Water) continue;
+                if (cover == FjordCover.Sand || cover == FjordCover.Mud)
+                {
+                    sand++;
+                    if (island.Shelter(s) > 0.5f || Vector2.Distance(s, island.secondApex) < 1.4f * FjordIsland.DeltaReach) sheltered++;
+                }
+                if (island.Exposure(s) > 0.4f && island.Shelter(s) < 0.2f)
+                {
+                    exposed++;
+                    if (cover == FjordCover.Rock) bare++;
+                }
+            }
+        TestContext.Out?.WriteLine($"{sand} points of sand or mud on the shore, {sheltered} of them in a sheltered cove, an inlet or on the delta; {bare} of {exposed} points of the weather shore bare rock");
+        Assert.That(sand, Is.GreaterThan(0));
+        Assert.That(sheltered, Is.EqualTo(sand), "sand only where the shore is sheltered");
+        Assert.That(bare, Is.GreaterThan(0.85f * exposed), "the weather shore bare rock");
+    }
+
+    [Test]
     public void TheStrandflatIsWideInSomeReachesAndAbsentInOthersWhereTheFellsMeetTheWeatherAsCliffs()
     {
         var island = Island;
@@ -220,7 +457,7 @@ public class FjordIslandTests
             if (area > 1500f) large++;
             stretch += along / across;
             Assert.That(FjordIsland.ToLine(island.mainLane, at), Is.GreaterThan(FjordIsland.SkerryLaneClear), $"the skerry at {at} keeps off the main lane");
-            Assert.That(FjordIsland.ToLine(island.secondLane, at), Is.GreaterThan(FjordIsland.SkerryLaneClear), $"the skerry at {at} keeps off the second lane");
+            Assert.That(FjordIsland.ToLine(island.secondLane, at), Is.GreaterThan(FjordIsland.SecondLaneClear), $"the skerry at {at} keeps a boat's way clear up the second inlet");
         }
         stretch /= Mathf.Max(1, skerries.Count);
         TestContext.Out?.WriteLine($"{skerries.Count} skerries: {near} within 200 m of the coast, {far} 200 to 500 m out; {small} under 400 m2, {large} over 1500 m2; {stretch:0.0} times as long along the grain as across on average");
