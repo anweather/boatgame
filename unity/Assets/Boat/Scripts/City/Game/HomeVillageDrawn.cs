@@ -131,7 +131,8 @@ public static class HomeVillageDrawn
         for (int i = 0; i < boards; i++)
         {
             float tone = TestGround.Hash(h.index, i, 467), sink = TestGround.Hash(h.index, i, 491) * 0.004f;
-            string look = tone < 0.5f ? CityLooks.WornPlank : tone < 0.9f ? CityLooks.OldPlank : CityLooks.FreshPlank;
+            bool trodden = (i + 0.5f) * board > 2f * d * (1f - FloorTrodden);
+            string look = trodden || tone >= 0.55f ? CityLooks.OldPlank : CityLooks.WornPlank;
             KitParts.Floor(r, look, new Vector3(-w, -FloorThick, -d + i * board), new Vector3(w, -sink, -d + (i + 1) * board));
         }
         r.Begin(KitPart.Plank, CityLooks.Plait);
@@ -301,10 +302,15 @@ public static class HomeVillageDrawn
         float ground = plan.Ground(at), rise = h.floor - ground;
         if (rise < StoneFrom) return;
         var r = Recipe("door stone", h.index);
-        float top = ground + Mathf.Min(rise * 0.5f, 0.25f);
-        var look = WeatheredStone(h.index, 3);
-        r.Begin(KitPart.Footing, look);
-        r.Add(SolidShape.Box, look, new Vector3(at.x, (top + ground - 0.15f) * 0.5f, at.y), new Vector3(1.1f, top - ground + 0.15f, 0.55f), Quaternion.Euler(0f, h.doorTo + 4f, 0f));
+        float top = ground + Mathf.Min(rise * 0.5f, 0.25f), deep = top - ground + 0.12f;
+        var across = new Vector2(h.Front.y, -h.Front.x);
+        for (int k = 0; k < 2; k++)
+        {
+            float u = TestGround.Hash(h.index, k, 431), v = TestGround.Hash(h.index, k, 433);
+            var c = at + across * ((k == 0 ? -0.27f : 0.25f) + 0.05f * u) + h.Front * 0.06f * v;
+            float wide = 0.52f + 0.12f * v, depth = 0.42f + 0.1f * u, lower = 0.02f * k;
+            Stone(r, k == 0 ? CityLooks.Rubble : CityLooks.Stone, new Vector3(c.x, top - lower - deep * 0.5f, c.y), new Vector3(wide, deep, depth), h.doorTo + 9f * (u - 0.5f) + 7f * k);
+        }
         mesh.Add(r, Vector3.zero, Quaternion.identity);
     }
 
@@ -458,7 +464,7 @@ public static class HomeVillageDrawn
         Steps(drawn, homes, plan, flights);
     }
 
-    public const float FloorUnder = 0.3f, StoneFrom = 0.06f, RampFrom = 0.02f, RampSlope = 0.3f, RampLeast = 0.6f, RampThick = 0.1f, PadFloorOver = 0.03f, PadFloorDeep = 0.5f, FlightLanding = 1.2f, FlightRun = 0.7f;
+    public const float FloorTrodden = 0.3f, FloorUnder = 0.3f, StoneFrom = 0.06f, RampFrom = 0.02f, RampSlope = 0.3f, RampLeast = 0.6f, RampThick = 0.1f, PadFloorOver = 0.03f, PadFloorDeep = 0.5f, FlightLanding = 1.2f, FlightRun = 0.7f;
 
     public static List<(int wall, float from, float to)> Flights(HomeVillagePlan plan)
     {
