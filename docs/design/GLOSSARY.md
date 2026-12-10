@@ -365,6 +365,29 @@ and the sailing word follows once in brackets.
   point they walk to it from, kept reached from the door; the door's **keep** is the threshold and 1.1 m in from the
   doorway's face, the door's width, where nothing stands so a door's leaf can swing.
 
+**Hollow cottage**
+: Since furniture-brief.md part 4 a lived-in cottage of the fishing quarter and the villages is drawn open
+  (`ThingPieces`, `KitOpening.Opened`): its doorway an open hole with a step, its windows open with a cross of tarred
+  bars, an earth floor inside, its things where the interior plan puts them, embers in its hearth and a hearth light.
+  A cottage no household lives in keeps its dark door and glass.
+
+**Interior plan**, a cottage's **hearth room**, **chamber** and **outer room**, the **warm corner** and a thing's **use-offset**
+: Since C147 (furniture-brief.md) a village cottage's inside is laid out by its household (`InteriorPlan`, `CottageHousehold`):
+  the **hearth room** holds the hearth on the chimney's gable; a long cottage is parted by a board partition into it and a
+  **chamber** beyond (more beds, the chest, stores, the loom), or, where the door stands far down a long house, an **outer
+  room** the door opens into (the work end: wash tub, barrel, sacks, ladder). The **warm corner** is the corner beside the
+  hearth where the box bed stands. A thing's **use-offset** is how far it stands from its neat place as someone left it:
+  pushed back, turned off square, tipped against a wall, its lid left open, sunk into the earth floor.
+
+**Yard plan**, a household's **trade**, the **sunny wall**, the **lee wall**, **chocked** and **strayed**
+: Since C148 (`furniture-brief.md`, `City/Things/YardPlan.cs`) the things outside a village home are laid by who lives
+  there: its household (how many grown, old and children, fixed by the house's number) and its **trade** (fisher, farmer,
+  smith, miller, woodman, quarryman, baker, cottager, gentry: what the plan says the house is for). The **sunny wall** is
+  the house's wall that faces the sun most (from the south-south-west), where a bench stands; the **lee wall** the one
+  turned most from the prevailing wind (from the west-south-west), where the woodpile is stacked. A thing on ground
+  steeper than 1 in 8 is **chocked** (a wedge or a stone under its low side); steeper than 1 in 3 it is not laid. A toy
+  has **strayed** when it lies where it was left, toward the lane or into a corner.
+
 **Ship's room**
 : The box a yard's recipe keeps clear for the ship's hull on her cradle (C36, `KitRecipe.ShipOn`, `HoldsShip`): her
   beam by her hull's height with its keel and rail by her length (`KitRecipe.ShipNeeds`, 7 x 6.1 x 28 m), nothing of
@@ -1021,6 +1044,13 @@ and the sailing word follows once in brackets.
   and what a visitor's hands can do at it. A town at its city's region's edge takes one of them as a **borrowed
   curiosity**.
 
+**Furniture kit**, a **thing** (a household's), its **kind** and **variation**
+: What a poor household owns, in its cottage and out in its yard (C146, `ThingKit`): a **thing** is one piece (a stool, a
+  spade, a woodpile, a doll), its **kind** one name of the catalog (`ThingKind`: furniture, stores, tools, toys and yard
+  life), and each kind is made in three or four **variations**: sound, **worn**, **mended** (fresh wood, rope or twine
+  where it broke) and made another way or missing a piece. Every thing is made by hand from what is near and sized by
+  the body (`ThingBody`: seat 0.45, table 0.75, door 1.8 m); only a toy is painted.
+
 **Game day** and **minutes of play**
 : The world's clock counts seconds of play; a game day is 20 minutes of it (`GameDay`, the owner's ruling of
   2026-11-25): a new world's day, a board's day of asks, a village's day of jobs, the economy's step, a day of wages
@@ -1268,14 +1298,18 @@ and the sailing word follows once in brackets.
   cut's face, the **scar**, rises from its edge as steep as bare earth or rock stands; downhill it is **filled**, the
   fill held by a **retaining wall** of dry stone where it is deeper than a bank holds (0.35 m), else banked. Pads
   stacked up a slope are **terraces**: each one's wall stands on the one below. A wall's **cope** is its top course of
-  stones set on edge. A free-standing **dry-stone wall** (`FieldWalls`) is two faces of small flat stones in rough
+  stones set on edge, in runs: upright stones tall and short in turn (**cock and hen**), runs leaned one way then
+  the other, now and then a flat cap. A pad a house covers is **held** by the house: cut but never filled, the house's
+  own walls going on down to the ground where it falls away as its **underbuild**. A free-standing **dry-stone wall** (`FieldWalls`) is two faces of small flat stones in rough
   courses, battered in from a wide foot, tied by **through stones** across it and capped by a cope; a house of bare
   rubble has long and short **quoins** at its corners, a **lintel** stone over each opening and a **sill** under each
   window (`CottageDress`); a **limewashed** house is rendered and washed pale, a **cob** house earth-coloured.
   A built thing's **footing** is its bottom course, sunk under the ground and standing proud of the wall; its **contact
   band** is the ground within about a metre of its foot (lusher grass, damp earth, plants tucked at the foot, fallen
   stones), read from the plan's footings, not from the screen (C145, the user: "built into the ground, not plopped").
-  A **spoil heap** is the earth and stone a fresh cut threw out, heaped at its end.
+  A **spoil heap** is the earth and stone a fresh cut threw out, heaped at its end. The hillside a village **works**
+  (within some 20 to 55 m of its pads) is grass and soil where it is not steep, its loose stones cleared; rock is left
+  only where it is too steep to work.
 
 **Hedge bank**
 : A garden or field bound of earth faced with stone and grown over with turf and scrub, as on a windy coast

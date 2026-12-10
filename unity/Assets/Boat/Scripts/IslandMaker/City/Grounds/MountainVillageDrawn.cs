@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The mountain hamlet's plan (MountainVillage, the cloud's) as the test grounds draw it (C145): its pads levelled, its farmhouses, barns, mill and cottages in the kit's plain parts by their walling and covering, each fronting down the hill (or up it where entered from uphill), its plots' walls and fences, its lanes worn, its clutter; key mountain-village over the mountain's test ground.
+// The mountain hamlet's plan (MountainVillage, the cloud's) as the test grounds draw it (C145): its pads levelled, its farmhouses, barns, mill and cottages in the kit's plain parts by their walling and covering, each fronting down the hill (or up it where entered from uphill), its plots' walls and fences, its lanes worn, its clutter, its quarry's spoil heap; key mountain-village over the mountain's test ground.
 public static class MountainVillageDrawn
 {
     public const string Key = "mountain-village";
@@ -41,6 +41,8 @@ public static class MountainVillageDrawn
                 }));
             }
         foreach (var lane in MountainVillage.Lanes) v.ways.Add((lane.points, lane.width * 0.5f));
+        foreach (var w in MountainVillage.Works)
+            if (w.kind == MountainWorkKind.SpoilHeap) v.heaps.Add((w.points, w.size));
         foreach (var c in MountainVillage.Clutter)
         {
             if (c.kind == MountainClutterKind.DryingRack) v.racks.Add((c.at - Facing(c.turn) * 1.5f, c.at + Facing(c.turn) * 1.5f));

@@ -223,3 +223,51 @@ What Unity's half draws: since C64 a door leaf as its own body on its hinge, swu
 look's painting tinted to its entry's colour (`BuildingKit.For` given a city look); the blocks vertex-coloured; a hulk
 parented to its hull's body, a span hinged.
 
+
+## A household's things: the furniture kit (C146, plain C# in the core)
+
+What a poor household owns, in its cottage and out in its yard (`docs/design/studies/city-from-ground/furniture-brief.md`),
+as recipes the interior (C147) and yard (C148) plans place and the PC draws: `Scripts/IslandMaker/City/Things/`, tested
+by `ThingKitTests` (core), drawn by `dotnet run --project core/Islands -c Release -- things-kit <folder>` (line pictures
+over a wash of each look: `catalog.png`, one sheet a group and `kit.md`, the words, sizes and ground of every variation;
+sheets in `docs/design/studies/city-from-ground/things/kit/`).
+
+- **`ThingKind`**: the catalog, one name a piece, in the brief's order (furniture, stores, tools, toys, yard life); a
+  new kind goes at the end, none is renamed or moved. `ThingKinds.GroupOf` and `Words`.
+- **`ThingBody`**: the one rule of sizes: seat 0.45, table 0.75, door 1.8, hip 0.95, shoulder 1.45, reach 2, a body
+  lying 1.8, a grip 0.026 to 0.05 thick, a rung 0.3 apart, a child 0.6 of a grown one.
+- **`ThingKit.Make(kind, variation, wall)`**: a `ThingRecipe` (the same every time): its parts (`ThingPart`: a box, a
+  round along its own up, or a ball; its place, size, turn, `ThingStuff` and so its `KitLook`; whether it is a mend, and
+  a toy's dye), standing on y 0 with its front to -z; how it rests (`ThingRest`: stands, leans, lies, hangs on a wall,
+  backed to a wall); how far it sinks into earth, the ground it treads round it and the ring it wears; its seat, top and
+  grip heights; its words and its wear (`ThingWear`: sound, worn, mended, another make, missing a piece). Every kind
+  has 3 or 4 variations with a worn and a mended one. Only the bench takes `wall` (a bench against a wall: its back on a
+  rail pegged to the wall, no back legs).
+- **The hand** (`ThingBuild`): every part a little out of true by `Seeded` (a degree or two, a few millimetres), never
+  at load; fresh wood (`NewWood`) only as a mend; paint only on a toy.
+- **`ThingMesh.Of(recipe)`**: the parts as triangles, each keeping its part and face (a box 12, a round 56, a ball
+  196); the picture tool draws from it and the PC can make the meshes from it.
+- **Iron** is drawn in the hull's dark look (`Tarred`) and **clay** in trodden earth's (`Earth`): the kit has no iron
+  or fired clay of its own.
+- **Drawn on the test grounds** (`ThingPieces`, furniture-brief.md part 4): each part a kit solid in a shared look
+  (`ThingPieces.Look`: logs and straw in their old looks, stone as rubble, clay as cob, a mend fresh plank), its
+  variation fixed by the house's seed (the hearth always the raised one, so its pot and kettle sit on it). A lived-in
+  cottage of the fishing quarter or a village (one `CottageInteriors` lays out) is **hollow**: its openings
+  `KitOpening.Opened` (no dark door or glass; a window a cross of tarred bars); its floor is the ground itself, made level
+  a hair over the floor's height inside the footing (`WorkedGround`'s `floors`, so a cut hillside never bulges through)
+  and drawn bare earth worn dark along the household's trodden ways (`ThingPieces.Ways`: door to hearth, hearth to each
+  box bed, door to the partition's gap, the plan's own lines and worn spots); its
+  things where `InteriorPlan` puts them, in their old, darker looks (`kit.oldplank`, `kit.oldlog`), embers (`kit.ember`) in the hearth and a point light over them
+  (`KitMesh.hearths`, lit by `TestGroundScattered`, soft shadows, 4.5 m). Its walls are lined inside (`kit.lining`, the renderer
+  `KitDrawn.Sheltered`, which the kit's shader leaves clean of the ground's foot stain and the wash's weathering). Every
+  thing indoors carries the ` sheltered` suffix (`KitMesh.Sheltered`: drawn a shade darker, `ShelteredShade`, and on the
+  sheltered layer, so no foot stain), those within `ThingPieces.SootReach` of the hearth ` sooted` (`SootShare` toward
+  `KitMesh.Soot`); the wall over the hearth is smoked (`kit.smoked`), darkest under the roof. A two-room cottage has its
+  partition of old boards with its gap open (`ThingPieces.Partition`). A thatch is laid by `CottageRoof.Thatched`: coats
+  each standing proud of the last, a thick rounded eave of rolls each a little fuller or more sagged, a ridge roll, and
+  in a lived-in cottage the underside (`CottageRoof.Underneath`): sooted rafters, a ridge pole and tie beams under a
+  sooted slab. A yard thing on a slope stands raised level on chocks of stone or plank under its low corners
+  (`YardThing.chocked`); a washline carries sheets, shirts and small things in linen, undyed, madder and woad.
+  `things-interior --views` (core/Islands) prints them for the fullest cottage with a hearth and a window, and `gate-1` to
+  `gate-3`, straight out from the door of the lived-in home and the two with the most yard things; `ground.mjs --no-figure`
+  pictures them with the stand-in figure out of shot.

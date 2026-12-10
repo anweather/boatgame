@@ -51,7 +51,16 @@ public static class FishingQuarter
     public const float RoadFrom = 132f, RoadTo = 344f, RoadWide = 4f, FromDryEdge = 8f, Verge = 1.4f, Apron = 1.6f, RowGap = 2.6f, GreenLong = 24f, GreenAt = 0.62f, LaneWide = 2.4f, RowPitch = 9.4f;
     public const int Rows = 6;
 
-    public static WorkedGround Make() => new(Key, new RiverValleyGround(), g => Plan(g).pads, Worn, (g, h) => QuarterPieces.Built(Plan(g), h), g => QuarterPieces.Trees(Plan(g), g.Height), g => Footings(Plan(g)));
+    public static WorkedGround Make() => new(Key, new RiverValleyGround(), g => Plan(g).pads, Worn, (g, h) => QuarterPieces.Built(Plan(g), h), g => QuarterPieces.Trees(Plan(g), g.Height), g => Footings(Plan(g)), null, g => Floors(Plan(g)), () => VillageGround.Ways(Key));
+
+    public static IEnumerable<(Vector2[] line, float floor)> Floors(QuarterPlan plan)
+    {
+        foreach (var h in plan.houses)
+        {
+            float front = -h.pad.deep * 0.5f + Apron;
+            yield return (new[] { h.pad.World(new Vector2(-h.wide * 0.5f, front)), h.pad.World(new Vector2(h.wide * 0.5f, front)), h.pad.World(new Vector2(h.wide * 0.5f, front + h.deep)), h.pad.World(new Vector2(-h.wide * 0.5f, front + h.deep)) }, h.pad.floor);
+        }
+    }
 
     public static IEnumerable<(Vector2[] line, bool stone, bool closed)> Footings(QuarterPlan plan)
     {

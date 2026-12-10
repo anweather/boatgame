@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// A village's free-standing walls laid stone by stone (C145): a dry-stone wall two faces of small flat stones in rough courses that follow the ground, battered in from a wide foot of bigger stones set proud, through stones across it now and then, and a cope of stones on edge along its top; a hedge bank two lower faces battered harder, its top a turf hump grown over with grass and ferns. Stones and tufts for the ground's scatter; the dark hearting and the turf the kit draws (QuarterPieces).
+// A village's free-standing walls laid stone by stone (C145): a dry-stone wall two faces of small flat stones in rough courses that follow the ground, battered in from a wide foot of bigger stones set proud, through stones across it now and then, and a cope along its top in runs (stones on edge tall and short in turn, runs leaned one way then the other, now and then flat caps, a stone gone here and there), every stone laid (weathered and lichened as drawn); a hedge bank two lower faces battered harder, its top a turf hump grown over with grass and ferns. Stones and tufts for the ground's scatter; the dark hearting and the turf the kit draws (QuarterPieces).
 public static class FieldWalls
 {
-    public const float High = 1.02f, FootHalf = 0.34f, TopHalf = 0.21f, CourseLow = 0.09f, CourseHigh = 0.19f, StoneShort = 0.2f, StoneLong = 0.58f, CopeLow = 0.2f, CopeHigh = 0.32f, FootProud = 0.07f, ThroughEvery = 1.1f;
+    public const float High = 1.02f, FootHalf = 0.34f, TopHalf = 0.21f, CourseLow = 0.09f, CourseHigh = 0.19f, StoneShort = 0.2f, StoneLong = 0.58f, CopeLow = 0.2f, CopeHigh = 0.32f, FootProud = 0.07f, ThroughEvery = 1.1f, CopeMissing = 0.015f;
     public const float BankHigh = 0.72f, BankFootHalf = 0.66f, BankTopHalf = 0.42f, TurfHigh = 0.42f;
 
     public static bool Laid(VillageBound kind) => kind is VillageBound.DryStone or VillageBound.HedgeBank;
@@ -106,16 +106,59 @@ public static class FieldWalls
                 float size = 0.16f + 0.1f * U(n, salt, 3333);
                 s.stones.Add(Slab(a + dir * through + across * (0.02f * H(n, salt, 3335)), Ground(through) + up, size, 0.1f, half * 2f + 0.14f, yaw + 3f * H(n, salt, 3337), U(n, salt, 3339), n));
             }
-            float c = 0.02f;
-            for (int n = 0; c < length - 0.04f; n++)
+            Cope(s, at => a + dir * at, dir, length, yaw, top, Ground, salt);
+        }
+    }
+
+    public static void Cope(TestGroundScatter s, Func<float, Vector2> line, Vector2 dir, float length, float yaw, float top, Func<float, float> ground, int salt)
+    {
+        float c = 0.02f, left = 0f, lean = 0f;
+        int mode = 0, run = 0;
+        for (int n = 0; c < length - 0.04f; n++)
+        {
+            if (left <= 0f)
             {
-                float thick = Mathf.Min(length - c, 0.07f + 0.1f * U(n, salt, 3341));
-                float high = Mathf.Lerp(CopeLow, CopeHigh, U(n, salt, 3343));
-                float at = c + thick * 0.5f;
-                float lean = 6f * H(n / 5, salt, 3345);
-                s.stones.Add(Slab(a + dir * at, Ground(at) + top + high * 0.5f - 0.04f, thick, high, TopHalf * 2f + 0.02f + 0.06f * U(n, salt, 3347), yaw + lean + 4f * H(n, salt, 3349), U(n, salt * 3, 3351), n + 3));
-                c += thick + 0.012f;
+                float pick = U(run, salt, 3353);
+                mode = pick < 0.55f ? 0 : pick < 0.92f ? 1 : 2;
+                left = 0.7f + 2.4f * U(run, salt, 3355);
+                lean = (run % 2 == 0 ? 1f : -1f) * (14f + 16f * U(run, salt, 3357));
+                run++;
             }
+            if (U(n, salt, 3359) < CopeMissing)
+            {
+                c += 0.12f + 0.1f * U(n, salt, 3361);
+                left -= 0.2f;
+                continue;
+            }
+            float thick, high, tilt, deep = TopHalf * 2f + 0.02f + 0.07f * U(n, salt, 3347);
+            if (mode == 0)
+            {
+                thick = 0.06f + 0.07f * U(n, salt, 3341);
+                high = n % 2 == 0 ? CopeHigh * (0.92f + 0.22f * U(n, salt, 3343)) : CopeLow * (0.7f + 0.35f * U(n, salt, 3343));
+                tilt = 7f * H(n, salt, 3345);
+            }
+            else if (mode == 1)
+            {
+                thick = 0.05f + 0.06f * U(n, salt, 3341);
+                high = Mathf.Lerp(CopeLow, CopeHigh, U(n, salt, 3343)) * 0.85f;
+                tilt = lean + 7f * H(n, salt, 3345);
+            }
+            else
+            {
+                thick = 0.22f + 0.2f * U(n, salt, 3341);
+                high = 0.05f + 0.04f * U(n, salt, 3343);
+                tilt = 4f * H(n, salt, 3345);
+                deep += 0.08f;
+            }
+            float r = Mathf.Abs(tilt) * Mathf.Deg2Rad;
+            float span = thick * Mathf.Cos(r) + high * Mathf.Sin(r);
+            float rise = high * Mathf.Cos(r) + thick * Mathf.Sin(r);
+            float at = c + span * 0.5f;
+            var p = line(Mathf.Min(at, length)) + new Vector2(-dir.y, dir.x) * (0.03f * H(n, salt, 3363));
+            s.stones.Add(new TestStone(new Vector3(p.x, ground(Mathf.Min(at, length)) + top + rise * 0.5f - 0.05f + high * 0.35f, p.y), thick, high / thick, yaw + 5f * H(n, salt, 3349), U(n, salt * 3, 3351), TestGroundScatter.Shapes + (n + 3) % TestGroundScatter.Slabs, deep, tilt, true));
+            float step = span * (mode == 1 ? 0.85f : 1f) + (mode == 2 ? 0.015f : 0.004f + 0.012f * U(n, salt, 3365));
+            c += step;
+            left -= step;
         }
     }
 
@@ -135,5 +178,5 @@ public static class FieldWalls
     }
 
     static TestStone Slab(Vector2 p, float mid, float length, float high, float deep, float turn, float tone, int id) =>
-        new(new Vector3(p.x, mid + high * 0.35f, p.y), length, high / length, turn, tone, TestGroundScatter.Shapes + Mathf.Abs(id) % TestGroundScatter.Slabs, deep);
+        new(new Vector3(p.x, mid + high * 0.35f, p.y), length, high / length, turn, tone, TestGroundScatter.Shapes + Mathf.Abs(id) % TestGroundScatter.Slabs, deep, 0f, true);
 }

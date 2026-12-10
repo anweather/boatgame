@@ -1,5 +1,6 @@
-// Earthwork (C144): a pad levelled on a slope is flat; the cut's face uphill is never steeper than the ground stands bare; the fill downhill is never left unheld (a retaining wall where it is deeper than a bank holds, a bank no steeper than loose earth stands); terraces stack up the fall line, each on its own floor with its wall on the one below; the same pads in any order give the same ground; the valley's proof has its scar, its wall and its stack.
+// Earthwork (C144): a pad levelled on a slope is flat; the cut's face uphill is never steeper than the ground stands bare; the fill downhill is never left unheld (a retaining wall where it is deeper than a bank holds, a bank no steeper than loose earth stands); terraces stack up the fall line, each on its own floor with its wall on the one below; the same pads in any order give the same ground; a pad a house holds is cut but never filled or walled; the hillside by a village grassed where it is not steep; the quarry's spoil heaped and strewn; the valley's proof has its scar, its wall and its stack.
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -82,6 +83,76 @@ public class GroundWorksTests
         TestContext.Out?.WriteLine($"fill: {walled} points in a wall, {banked} banked, {w.walls.Count} walls");
         Assert.Greater(walled, 20);
         Assert.IsTrue(w.walls.Exists(x => x.Highest > 2f), "the filled pad's wall holds over 2 m");
+    }
+
+    [Test]
+    public void APadAHouseHoldsIsCutButNeverFilledOrWalled()
+    {
+        var held = new EarthPad(Filled.centre, Filled.wide, Filled.deep, Filled.turn, Hill(Filled.centre.x, Filled.centre.y), 1f, true);
+        var w = Works(held);
+        Assert.AreEqual(0, w.walls.Count);
+        int below = 0, cut = 0;
+        for (float a = -0.5f; a <= 0.5f; a += 0.05f)
+        {
+            var down = held.World(new Vector2(a * held.wide, -held.deep * 0.5f - 0.4f));
+            Assert.AreEqual(Hill(down.x, down.y), w.Height(down.x, down.y), 0.001f, $"untouched below at {down}");
+            if (Hill(down.x, down.y) < held.floor - 0.3f) below++;
+            var up = held.World(new Vector2(a * held.wide, held.deep * 0.5f + 0.4f));
+            if (w.At(up.x, up.y).Cut > 0.05f) cut++;
+        }
+        Assert.Greater(below, 5, "the ground falls away under the house");
+        Assert.Greater(cut, 5, "cut into the hill above");
+    }
+
+    [Test]
+    public void TheHillsideByAVillageIsGrassedWhereItIsNotSteep()
+    {
+        var g = (WorkedGround)TestGrounds.Of(FjordVillageDrawn.Key);
+        var pad = g.Works.Pads[0];
+        Assert.AreEqual(1f, g.Tended(pad.centre.x + 5f, pad.centre.y), 0.01f);
+        Assert.AreEqual(0f, g.Tended(pad.centre.x + 400f, pad.centre.y + 400f), 0.01f);
+        int rocky = 0, grassed = 0;
+        foreach (var p in g.Works.Pads)
+            for (float a = -14f; a <= 14f; a += 2f)
+                for (float b = -14f; b <= 14f; b += 2f)
+                {
+                    float x = p.centre.x + a, z = p.centre.y + b;
+                    var at = g.Works.At(x, z);
+                    if (g.Tended(x, z) < 0.99f || at.Cut + at.Fill > WorkedGround.Worked || at.wall || at.pad >= 0 && at.outside < 1f) continue;
+                    var under = g.Under.Look(x, z, g.Height(x, z), 0.4f, 0f);
+                    if (under.rock < 0.3f || g.Height(x, z) < g.Water + 3f) continue;
+                    rocky++;
+                    var worked = g.Look(x, z, g.Height(x, z), 0.4f, 0f);
+                    Assert.Less(worked.rock, 0.02f, $"rock kept on a gentle slope at {x}, {z}");
+                    if (worked.shingle < under.shingle * 0.5f) grassed++;
+                    var steep = g.Look(x, z, g.Height(x, z), 1.2f, 0f);
+                    Assert.AreEqual(g.Under.Look(x, z, g.Height(x, z), 1.2f, 0f).rock, steep.rock, 0.01f, "the steep left as rock");
+                }
+        TestContext.Out?.WriteLine($"{rocky} rocky points worked, {grassed} of them with the scree mostly grassed");
+        Assert.Greater(rocky, 20);
+        Assert.Greater(grassed, rocky * 0.85f, "the scree grassed but on the lanes");
+    }
+
+    [Test]
+    public void TheQuarrysSpoilIsHeapedAndStrewn()
+    {
+        var g = (WorkedGround)TestGrounds.Of(MountainVillageDrawn.Key);
+        var spoil = (SpoilGround)g.Under;
+        var heap = MountainVillageDrawn.Of().heaps[0];
+        var middle = Vector2.zero;
+        foreach (var p in heap.outline) middle += p;
+        middle /= heap.outline.Length;
+        float most = 0f;
+        for (float a = -4f; a <= 4f; a += 0.5f)
+            for (float b = -4f; b <= 4f; b += 0.5f) most = Mathf.Max(most, spoil.Heap(middle.x + a, middle.y + b));
+        Assert.Greater(most, heap.high * 0.6f, "heaped");
+        Assert.LessOrEqual(most, heap.high * 1.2f);
+        Assert.AreEqual(0f, spoil.Heap(heap.outline[0].x - 3f, heap.outline[0].y - 30f), 1e-4f);
+        var look = spoil.Look(middle.x, middle.y, spoil.Height(middle.x, middle.y), 0.5f, 0f);
+        Assert.Greater(look.shingle + look.rock, 0.6f, "spoil, not grass");
+        var strewn = spoil.Scatter().stones.Count(t => spoil.Heap(t.at.x, t.at.z) > 0.08f);
+        TestContext.Out?.WriteLine($"spoil {most:0.0} m high, {strewn} stones on it");
+        Assert.Greater(strewn, 300);
     }
 
     [Test]

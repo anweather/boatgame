@@ -2,12 +2,19 @@
 # the row cottages (290, 190), the lane farm (171, 221), the hill farm (175, 284), the mill row (266, 90).
 #
 # name          eye-x eye-z eye-up   at-x at-z at-up   figure-x figure-z
-fork              241   201    1.7    255  188   1.5        244      199
+fork              235   201    1.7    255  188   1.5        238      200
 smithy            269   187    1.7    273  174   1.5        271      185
 row               273   209    1.7    290  190   1.5        276      207
-lane-farm         185   230    1.7    171  221   1.5        182      228
+lane-farm         181   230    2.2    167  218   1.5        180      229
 hill-farm         190   275    1.7    175  284   1.5        187      276
 mill-row          272   110    1.7    266   90   1.5        271      106
 house-foot        250   195    1.6    253  188   0.4        248      196
 above             260    90   80.0    260  200   0.0        260      150
 walk 160,230 180,225 200,215 225,205 245,197 262,190 280,195 292,180
+# a lived-in cottage: inside it, at its door, a strayed toy in a yard, and from the gates of three homes (things-interior --views; the figure behind each eye)
+inside         320.7  282.7  1.6   314.8  284.7  0.6    323.1  282.0
+in-door        326.0  272.1  1.6   327.2  277.4  1.0    325.7  269.6
+yard           288.1  193.5  1.6   284.1  195.6  0.4    290.5  192.7
+gate-1         325.0  269.2  1.6   325.3  277.5  1.2    325.5  266.7
+gate-2         254.6  197.6  1.6   252.3  190.6  1.2    255.0  200.0
+gate-3         313.5  153.8  1.6   307.7  148.8  1.2    315.8  154.8
