@@ -9,10 +9,11 @@ public readonly struct TestStone
     public readonly Vector3 at;
     public readonly float size, flat, turn, tone, deep, tilt;
     public readonly int shape;
-    public readonly bool laid;
+    public readonly bool laid, dark;
 
-    public TestStone(Vector3 at, float size, float flat, float turn, float tone, int shape, float deep = 0f, float tilt = 0f, bool laid = false)
+    public TestStone(Vector3 at, float size, float flat, float turn, float tone, int shape, float deep = 0f, float tilt = 0f, bool laid = false, bool dark = false)
     {
+        this.dark = dark;
         this.tilt = tilt;
         this.laid = laid;
         this.deep = deep;

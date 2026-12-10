@@ -34,7 +34,7 @@ public static class ForestVillageDrawn
             if (w.kind is ForestVillage.WorkKind.LogStack or ForestVillage.WorkKind.Cordwood)
                 v.things.Add((QuarterThing.Woodpile, w.print.at, FishingQuarter.Bearing(w.print.Front)));
         foreach (var c in ForestVillage.Things) v.things.Add((QuarterPieces.ThingNamed(c.kind.ToString()), c.at, c.facing));
-        return v;
+        return v.JoinEaves();
     }
 
     static string RoofOf(ForestVillage.Cover cover) => cover switch

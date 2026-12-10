@@ -113,7 +113,7 @@ public static class CottageInteriors
                 float d = Vector2.Distance(v.houses[i].at, p);
                 if (d < near) { near = d; best = i; }
             }
-            if (best >= 0) list.Add(FromDrawn(v.houses[best], place, name, trade, standing));
+            if (best >= 0 && !v.houses[best].AFrame) list.Add(FromDrawn(v.houses[best], place, name, trade, standing));
         }
         return list;
     }

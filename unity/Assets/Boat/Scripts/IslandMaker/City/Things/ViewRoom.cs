@@ -4,7 +4,7 @@ using UnityEngine;
 // Where an eye may stand to picture a home and its yard (C146's views): clear of every house and outbuilding, every bound (wall, fence, hedge bank), every laid stone or heap of them (a wall's cope, a retaining wall, a spoil heap), every tree and shrub (a hedge), on ground with no step beside it (a retaining wall's edge or a cut's scar) and no drop just before it (a terrace's edge, looking down over its wall), and seeing what it looks at with nothing of those across its line.
 public sealed class ViewRoom
 {
-    public const float BuildingRoom = 0.9f, BoundRoom = 0.9f, StepMost = 0.4f, StepAcross = 1.1f, LineClear = 0.3f, NearEnd = 1.4f, Every = 0.25f, LowNear = 2.8f, ConeTall = 7f, Cone = 0.3f, DropNear = 4.5f, DropMost = 0.45f, UnderSight = 0.9f, UnderShare = 0.55f, FrameNear = 4.5f, FrameWide = 0.9f;
+    public const float BuildingRoom = 0.9f, BoundRoom = 0.9f, StepMost = 0.4f, StepAcross = 1.1f, LineClear = 0.3f, NearEnd = 1.4f, Every = 0.25f, LowNear = 2.8f, ConeTall = 7f, Cone = 0.3f, DropNear = 4.5f, DropMost = 0.45f, UnderSight = 0.9f, UnderShare = 0.55f, FrameNear = 7f, FrameWide = 0.9f;
 
     readonly YardSite site;
     readonly System.Func<float, float, float> height;

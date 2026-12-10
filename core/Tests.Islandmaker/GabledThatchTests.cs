@@ -24,6 +24,32 @@ public class GabledThatchTests
     }
 
     [Test]
+    public void SomeCoursesRunOutShortOfAVergeAndTheLipFadesInPlaces()
+    {
+        int runOut = 0, courses = 0;
+        float bare = 0f, all = 0f;
+        foreach (int seed in new[] { 41, 42, 43, 44 })
+        {
+            var l = new GabledThatch.Laid(7f, 5f, 2.2f, 2.4f, CottageRoof.Eave, CottageRoof.Verge, seed, false);
+            for (int side = 0; side < 2; side++)
+                for (int c = 1; c < l.Courses; c++)
+                {
+                    courses++;
+                    if (GabledThatch.RunsOut(l, side, c, -l.verge) > 0.9f || GabledThatch.RunsOut(l, side, c, l.wide + l.verge) > 0.9f) runOut++;
+                    for (float x = -l.verge; x <= l.wide + l.verge; x += 0.05f)
+                    {
+                        all++;
+                        if (GabledThatch.LipAt(l, side, c, x) < GabledThatch.LipBare) bare++;
+                    }
+                }
+        }
+        Assert.Greater(runOut, courses / 4, "courses running out at a verge");
+        Assert.Less(runOut, courses * 3 / 4, "most courses still run whole");
+        Assert.Greater(bare / all, 0.15f, "the lip fades to nothing in places");
+        Assert.Less(bare / all, 0.6f, "the lip shows over most of a course");
+    }
+
+    [Test]
     public void EveryCoursesTopIsLappedByTheCourseAbove()
     {
         foreach (var l in new[] { Straw, Turf })
@@ -75,6 +101,7 @@ public class GabledThatchTests
         yield return (FjordVillageDrawn.Key, FjordVillageDrawn.Make(), FjordVillageDrawn.Of(FjordVillage.Plan));
         yield return (ForestVillageDrawn.Key, ForestVillageDrawn.Make(), ForestVillageDrawn.Of());
         yield return (MountainVillageDrawn.Key, MountainVillageDrawn.Make(), MountainVillageDrawn.Of());
+        yield return (TundraVillageDrawn.Key, TundraVillageDrawn.Make(), TundraVillageDrawn.Of());
     }
 
     [Test]
@@ -92,6 +119,69 @@ public class GabledThatchTests
             foreach (var h in drawing.houses) kinds.Add(h.walling);
         }
         Assert.GreaterOrEqual(kinds.Count, 4, "the villages hold most house kinds");
+    }
+
+    [Test]
+    public void TheQuartersCottagesStandOnLaidPlinthStonesCutAtTheirDoors()
+    {
+        var ground = FishingQuarter.Make();
+        var plan = FishingQuarter.Plan(ground.Under);
+        foreach (var q in plan.houses)
+        {
+            var h = CottageDress.Of(q);
+            var corner = q.pad.World(new Vector2(-q.wide * 0.5f, -q.pad.deep * 0.5f + FishingQuarter.Apron));
+            Assert.Less(Vector2.Distance(CottageDress.Corner(h), corner), 0.01f, "the stones' corner is the kit's");
+            Assert.Less(Mathf.Abs(Mathf.DeltaAngle(h.Turn, q.pad.turn)), 0.01f, "the stones' turn is the kit's");
+        }
+        var laid = new TestGroundScatter();
+        CottageDress.Plinths(laid, plan.houses, ground.Height);
+        Assert.Greater(laid.stones.Count, plan.houses.Count * 20, "a course of stones round every cottage");
+        var kept = new HashSet<Vector3>(ground.Scatter().stones.Select(s => s.at));
+        Assert.AreEqual(0, laid.stones.Count(s => !kept.Contains(s.at)), "no plinth stone cleared away");
+        foreach (var q in plan.houses)
+            foreach (var st in laid.stones)
+                if (st.at.y > q.pad.floor + 0.1f && st.at.y < q.pad.floor + 0.6f)
+                    Assert.Greater(Vector2.Distance(new Vector2(st.at.x, st.at.z), q.Door), 0.4f, "a plinth stone in a doorway");
+    }
+
+    [Test]
+    public void TheForestsAFramesHaveTheirDoorAndWindowInTheirGablesUnderTheRidge()
+    {
+        var frames = ForestVillageDrawn.Of().houses.Where(h => h.AFrame).ToList();
+        Assert.AreEqual(2, frames.Count, "the burners' two huts");
+        foreach (var h in frames)
+        {
+            var openings = CottageDress.Openings(h, CottageDress.DoorAt(h));
+            Assert.IsTrue(openings.All(p => p.side < 2), "openings only in the gables");
+            float half = h.wide * 0.5f;
+            foreach (var (side, o) in openings)
+                foreach (float x in new[] { o.at, o.at + o.wide })
+                    Assert.Greater(h.eaves + (half - Mathf.Abs(x - half)) * h.rise / half, o.sill + o.high + 0.15f, $"{side}: the opening's head under the roof");
+        }
+        var inside = CottageInteriors.Of(ForestVillageDrawn.Key);
+        foreach (var h in frames) Assert.IsFalse(inside.Any(l => Vector2.Distance(l.cottage.corner, CottageDress.Corner(h)) < 0.05f), "an A-frame is a shelter, not furnished");
+    }
+
+    [Test]
+    public void JoinedHousesMeetAtOneEaveLine()
+    {
+        int pairs = 0;
+        foreach (var (key, _, drawing) in Villages())
+        {
+            var houses = drawing.houses;
+            for (int i = 0; i < houses.Count; i++)
+                foreach (int j in QuarterPieces.Joined(houses[i], houses))
+                {
+                    var a = houses[i];
+                    var b = houses[j];
+                    if (a.lean || b.lean || a.AFrame || b.AFrame) continue;
+                    float step = Mathf.Abs(a.floor + a.eaves - b.floor - b.eaves);
+                    if (step >= VillageDrawing.EavesMatchMost) continue;
+                    pairs++;
+                    Assert.Less(step, 0.02f, $"{key}: joined houses' eaves {step:0.00} m apart");
+                }
+        }
+        Assert.Greater(pairs, 0, "rows of joined houses");
     }
 
     [Test]

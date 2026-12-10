@@ -48,7 +48,7 @@ public static class MountainVillageDrawn
             if (c.kind == MountainClutterKind.DryingRack) v.racks.Add((c.at - Facing(c.turn) * 1.5f, c.at + Facing(c.turn) * 1.5f));
             else v.things.Add((QuarterPieces.ThingNamed(c.kind.ToString()), c.at, c.turn));
         }
-        return v;
+        return v.JoinEaves();
     }
 
     static Vector2 Facing(float turn) => new(Mathf.Cos(turn * Mathf.Deg2Rad), Mathf.Sin(turn * Mathf.Deg2Rad));
