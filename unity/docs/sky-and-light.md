@@ -717,7 +717,9 @@ recompile (blocky clouds, the sea without its sky): run it again.
 - **Cost** (`measure/bench.mjs` at 2560x1440, one round each, before and after): every view within its line; 1 to 9%
   fewer frames, the most under the forest (249 to 226 fps, about 0.4 ms) and the village at night (316 to 292). The
   golden views: 22 as approved, the sea's two flaky ones moved (T136).
-- **Not done:** screen-space contact shadows (C150's step 3), if a sill or a door hood in low sun still wants one.
+- **A sill in raking sun** (`ground.mjs ... --hours raking`: the test grounds' third light, the sun 6 degrees up and
+  85 degrees round from behind the eye): the quarter's cottage window and sill throw a sharp shadow on the wall with
+  the cascades above, so screen-space contact shadows (C150's step 3) were not added.
 
 ## Gotchas
 
