@@ -41,7 +41,7 @@ public static class CottageInteriors
 
     static List<InteriorCottage> QuarterCottages()
     {
-        var plan = FishingQuarter.Plan(TestGrounds.Of(TestGrounds.Valley));
+        var plan = TestGroundVillages.Quarter;
         var list = new List<InteriorCottage>();
         int n = 0;
         foreach (var h in plan.houses)
@@ -122,13 +122,13 @@ public static class CottageInteriors
 
     static List<InteriorCottage> Coastal()
     {
-        var plan = CoastalVillage.Plan();
+        var plan = TestGroundVillages.Coastal;
         return Matched(CoastalVillageDrawn.Of(plan), CoastalVillageDrawn.Key, plan.buildings, b => b.at, b => (b.use is CoastalUse.Cottage or CoastalUse.House or CoastalUse.Alehouse, b.name, b.use == CoastalUse.Alehouse ? CottageTrade.Alewife : CottageTrade.Fisher, Of(b.standing)));
     }
 
     static List<InteriorCottage> Field()
     {
-        var plan = FieldVillage.Make();
+        var plan = TestGroundVillages.Field;
         return Matched(FieldVillageDrawn.Of(plan), FieldVillageDrawn.Key, plan.buildings, b => b.at, b =>
         {
             var holder = b.plot != null ? b.plot.holder : FieldVillage.Holder.Cottage;
@@ -151,7 +151,7 @@ public static class CottageInteriors
 
     static List<InteriorCottage> Fjord()
     {
-        var plan = FjordVillage.Plan;
+        var plan = TestGroundVillages.Fjord;
         return Matched(FjordVillageDrawn.Of(plan), FjordVillageDrawn.Key, plan.buildings, b => b.pad.centre, b => (b.use is FjordUse.Cottage or FjordUse.House, b.name, CottageTrade.Fisher, b.use == FjordUse.House ? Standing.Middle : Standing.Low));
     }
 

@@ -108,8 +108,8 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/NatureTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/ShipAccessTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/SiteGroundTests.cs" Project="islandmaker" />
-    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/PlanDigest.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/SettlementPlansKeptTests.cs" Project="islandmaker" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/SettlementGroundTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/SiteTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/ViewsTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/WaysTests.cs" Project="islandmaker" />

@@ -65,10 +65,10 @@ public class FieldWallsTests
     {
         var plans = new List<(string, VillageDrawing)>
         {
-            ("fjord", FjordVillageDrawn.Of(FjordVillage.Plan)),
-            ("coastal", CoastalVillageDrawn.Of(CoastalVillage.Plan())),
+            ("fjord", FjordVillageDrawn.Of(TestGroundVillages.Fjord)),
+            ("coastal", CoastalVillageDrawn.Of(TestGroundVillages.Coastal)),
             ("mountain", MountainVillageDrawn.Of()),
-            ("field", FieldVillageDrawn.Of(FieldVillage.Make())),
+            ("field", FieldVillageDrawn.Of(TestGroundVillages.Field)),
             ("forest", ForestVillageDrawn.Of()),
         };
         foreach (var (name, v) in plans)
@@ -86,7 +86,7 @@ public class FieldWallsTests
     [Test]
     public void AHouseStandsOnAnUnderbuildDownToTheGroundAndIsReachedByAStep()
     {
-        var v = FjordVillageDrawn.Of(FjordVillage.Plan);
+        var v = FjordVillageDrawn.Of(TestGroundVillages.Fjord);
         var h = v.houses.First(x => x.chimney && x.walling == VillageWalling.Limewash);
         float Falling(float x, float z) => h.floor - 0.9f - 0.15f * Vector2.Dot(new Vector2(x, z) - h.at, h.front);
         var s = new TestGroundScatter();
@@ -104,7 +104,7 @@ public class FieldWallsTests
     [Test]
     public void ABoardedShedHasAWideDoor()
     {
-        var v = FjordVillageDrawn.Of(FjordVillage.Plan);
+        var v = FjordVillageDrawn.Of(TestGroundVillages.Fjord);
         var shed = v.houses.First(x => !x.chimney && CottageDress.Boards(x.walling) && x.wide > CottageDress.BigDoorFrom);
         var door = CottageDress.Openings(shed, CottageDress.DoorAt(shed)).First(p => p.o.IsDoor);
         Assert.Greater(door.o.wide, 1.9f);
@@ -114,7 +114,7 @@ public class FieldWallsTests
     [Test]
     public void ARubbleHouseIsFacedInStonesWithItsOpeningsLeftOpen()
     {
-        var v = FjordVillageDrawn.Of(FjordVillage.Plan);
+        var v = FjordVillageDrawn.Of(TestGroundVillages.Fjord);
         var s = new TestGroundScatter();
         CottageDress.Scatter(s, v.houses);
         int rubble = v.houses.Count(h => h.walling == VillageWalling.Rubble);

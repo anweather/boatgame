@@ -5,7 +5,7 @@ public static class CoastalVillageDrawn
 {
     public const string Key = "coastal-village";
 
-    public static WorkedGround Make() => VillageGround.Make(Key, new CoastalTestGround(), () => Of(CoastalVillage.Plan()));
+    public static WorkedGround Make() => VillageGround.Make(Key, new CoastalTestGround(), () => Of(TestGroundVillages.Coastal));
 
     public static VillageDrawing Of(CoastalVillagePlan plan)
     {

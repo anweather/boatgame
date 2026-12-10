@@ -38,7 +38,7 @@ public class FjordIslandTests
 
     static IEnumerable<(string what, Vector2 at)> VillagePoints()
     {
-        var plan = FjordVillage.Plan;
+        var plan = TestGroundVillages.Fjord;
         foreach (var b in plan.buildings)
             foreach (var c in b.pad.Corners) yield return (b.name, c);
         foreach (var t in plan.terraces)

@@ -96,9 +96,9 @@ public class GabledThatchTests
 
     static IEnumerable<(string key, WorkedGround ground, VillageDrawing drawing)> Villages()
     {
-        yield return (CoastalVillageDrawn.Key, CoastalVillageDrawn.Make(), CoastalVillageDrawn.Of(CoastalVillage.Plan()));
-        yield return (FieldVillageDrawn.Key, FieldVillageDrawn.Make(), FieldVillageDrawn.Of(FieldVillage.Make()));
-        yield return (FjordVillageDrawn.Key, FjordVillageDrawn.Make(), FjordVillageDrawn.Of(FjordVillage.Plan));
+        yield return (CoastalVillageDrawn.Key, CoastalVillageDrawn.Make(), CoastalVillageDrawn.Of(TestGroundVillages.Coastal));
+        yield return (FieldVillageDrawn.Key, FieldVillageDrawn.Make(), FieldVillageDrawn.Of(TestGroundVillages.Field));
+        yield return (FjordVillageDrawn.Key, FjordVillageDrawn.Make(), FjordVillageDrawn.Of(TestGroundVillages.Fjord));
         yield return (ForestVillageDrawn.Key, ForestVillageDrawn.Make(), ForestVillageDrawn.Of());
         yield return (MountainVillageDrawn.Key, MountainVillageDrawn.Make(), MountainVillageDrawn.Of());
         yield return (TundraVillageDrawn.Key, TundraVillageDrawn.Make(), TundraVillageDrawn.Of());
@@ -124,8 +124,8 @@ public class GabledThatchTests
     [Test]
     public void TheQuartersCottagesStandOnLaidPlinthStonesCutAtTheirDoors()
     {
-        var ground = FishingQuarter.Make();
-        var plan = FishingQuarter.Plan(ground.Under);
+        var ground = FishingQuarterDrawn.Make();
+        var plan = TestGroundVillages.Quarter;
         foreach (var q in plan.houses)
         {
             var h = CottageDress.Of(q);
@@ -187,7 +187,7 @@ public class GabledThatchTests
     [Test]
     public void ARowHousesGableAgainstItsNeighbourHasNoVergeThereAndAFreeGableKeepsIt()
     {
-        var houses = FieldVillageDrawn.Of(FieldVillage.Make()).houses;
+        var houses = FieldVillageDrawn.Of(TestGroundVillages.Field).houses;
         int joined = 0, free = 0;
         foreach (var h in houses)
             foreach (float x in new[] { -QuarterPieces.ShingleVerge, h.wide + QuarterPieces.ShingleVerge })

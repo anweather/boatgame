@@ -5,7 +5,7 @@ public static class FieldVillageDrawn
 {
     public const string Key = "field-village";
 
-    public static WorkedGround Make() => VillageGround.Make(Key, new FieldGround(), () => Of(FieldVillage.Make()));
+    public static WorkedGround Make() => VillageGround.Make(Key, new FieldGround(), () => Of(TestGroundVillages.Field));
 
     public static VillageDrawing Of(FieldVillage.Plan plan)
     {

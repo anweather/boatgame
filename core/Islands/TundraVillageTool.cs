@@ -33,7 +33,7 @@ public static class TundraVillageTool
             }
         });
         foreach (var y in TundraVillage.Yards) Fill(pic, y.boundary, new Color(0.62f, 0.52f, 0.38f), 0.45f);
-        foreach (var pad in TundraVillage.Pads)
+        foreach (var pad in TestGroundVillages.TundraPads)
         {
             Fill(pic, pad.rect.Corners, new Color(0.85f, 0.8f, 0.6f), 0.35f);
             foreach (var (a, b, _) in pad.Scars()) Line(pic, a, b, 0.3f, new Color(0.2f, 0.35f, 0.9f));
@@ -78,7 +78,7 @@ public static class TundraVillageTool
     {
         var inv = CultureInfo.InvariantCulture;
         Console.WriteLine("pads: name, kind, floor, ground lowest..highest, floor sunk under the lowest ground, deepest cut, scars (the faces left by the cut, with their height), retaining walls");
-        foreach (var pad in TundraVillage.Pads)
+        foreach (var pad in TestGroundVillages.TundraPads)
         {
             var scars = new StringBuilder();
             foreach (var (a, b, high) in pad.Scars()) scars.Append(string.Format(inv, " ({0:0},{1:0})-({2:0},{3:0}) {4:0.0} m", a.x, a.y, b.x, b.y, high));
@@ -90,7 +90,7 @@ public static class TundraVillageTool
         Console.WriteLine("lanes: name, way, length, steepest over 8 m");
         foreach (var lane in TundraVillage.Lanes)
         {
-            var (grade, at) = TundraVillage.Steepest(lane);
+            var (grade, at) = TundraVillage.Steepest(SettlementGrounds.Tundra, lane);
             Console.WriteLine(string.Format(inv, "  {0}, {1}, {2:0} m, {3:0.00} at ({4:0},{5:0})", lane.name, lane.way, lane.Length, grade, at.x, at.y));
         }
         int poor = 0, better = 0;
@@ -110,12 +110,12 @@ public static class TundraVillageTool
         string Vs(IEnumerable<Vector2> ps) => "[" + string.Join(",", Map(ps, V)) + "]";
         var s = new StringBuilder("{\n\"pads\":[\n");
         var rows = new List<string>();
-        foreach (var p in TundraVillage.Pads) rows.Add(string.Format(inv, "{{\"name\":\"{0}\",\"kind\":\"{1}\",\"floor\":{2:0.00},\"corners\":{3}}}", p.name, p.kind, p.Floor, Vs(p.rect.Corners)));
+        foreach (var p in TestGroundVillages.TundraPads) rows.Add(string.Format(inv, "{{\"name\":\"{0}\",\"kind\":\"{1}\",\"floor\":{2:0.00},\"corners\":{3}}}", p.name, p.kind, p.Floor, Vs(p.rect.Corners)));
         s.Append(string.Join(",\n", rows)).Append("],\n\"buildings\":[\n");
         rows.Clear();
         foreach (var b in TundraVillage.Buildings)
         {
-            var pad = TundraVillage.Pad(b.pad);
+            var pad = TundraVillage.Pad(TestGroundVillages.TundraPads, b.pad);
             rows.Add(string.Format(inv, "{{\"name\":\"{0}\",\"use\":\"{1}\",\"floor\":{2:0.00},\"eaves\":{3:0.00},\"rise\":{4:0.00},\"roof\":\"{5}\",\"covering\":\"{6}\",\"walling\":\"{7}\",\"state\":\"{8}\",\"corners\":{9},\"along\":{10}}}",
                 b.name, b.use, pad.Floor, b.eaves, b.Rise, b.roof, b.covering, b.walling, b.state, Vs(b.footprint.Corners), V(b.footprint.Along)));
         }

@@ -10,13 +10,13 @@ public static class TundraVillageDrawn
     public static VillageDrawing Of()
     {
         var v = new VillageDrawing();
-        foreach (var pad in TundraVillage.Pads)
+        foreach (var pad in TestGroundVillages.TundraPads)
             if (pad.kind != TundraPadKind.Posts) v.pads.Add(new EarthPad(pad.rect.centre, pad.rect.length, pad.rect.depth, -pad.rect.turn, pad.Floor, 0.6f));
         int n = 0;
         foreach (var b in TundraVillage.Buildings)
         {
             n++;
-            var pad = TundraVillage.Pad(b.pad);
+            var pad = TundraVillage.Pad(TestGroundVillages.TundraPads, b.pad);
             var down = pad.Front;
             if (down.sqrMagnitude < 1e-6f) down = Vector2.down;
             var r = b.footprint;

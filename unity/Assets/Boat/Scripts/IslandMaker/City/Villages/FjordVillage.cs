@@ -8,18 +8,7 @@ public static class FjordVillage
 
     public enum Rule { OnGround, Level }
 
-    static FjordVillagePlan made;
-    static readonly object making = new();
-
-    public static FjordVillagePlan Plan
-    {
-        get
-        {
-            lock (making) return made ??= Make();
-        }
-    }
-
-    public static FjordPad PadOn(Vector2 centre, Vector2 size, float turn, Rule rule, float lift = 0f)
+    public static FjordPad PadOn(ISettlementGround ground, Vector2 centre, Vector2 size, float turn, Rule rule, float lift = 0f)
     {
         float low = float.MaxValue, high = float.MinValue;
         var along = new Vector2(Mathf.Cos(turn * Mathf.Deg2Rad), Mathf.Sin(turn * Mathf.Deg2Rad));
@@ -29,18 +18,18 @@ public static class FjordVillage
             for (int j = 0; j <= nc; j++)
             {
                 var p = centre + along * ((i / (float)na - 0.5f) * size.x) + across * ((j / (float)nc - 0.5f) * size.y);
-                float h = FjordGround.Height(p.x, p.y);
+                float h = ground.Height(p.x, p.y);
                 low = Mathf.Min(low, h);
                 high = Mathf.Max(high, h);
             }
         float floor = rule == Rule.OnGround ? high + FootingHigh : Mathf.Round((low + high) * 5f) / 10f;
         floor += lift;
-        var down = FjordGround.Downhill(centre.x, centre.y);
+        var down = SettlementSums.Downhill(ground, centre.x, centre.y);
         down = down.sqrMagnitude > 1e-6f ? down.normalized : Vector2.zero;
         return new FjordPad(centre, size, turn, floor, Mathf.Max(0f, high - floor), Mathf.Max(0f, floor - low), low, high, down);
     }
 
-    static float Jitter(Vector2 at, int salt, float reach) => reach * FjordGround.Hash(Mathf.RoundToInt(at.x * 4f), Mathf.RoundToInt(at.y * 4f), salt);
+    static float Jitter(Vector2 at, int salt, float reach) => reach * SettlementSums.Hash(Mathf.RoundToInt(at.x * 4f), Mathf.RoundToInt(at.y * 4f), salt);
 
     static Vector2 DoorOf(FjordPad pad, float faces)
     {
@@ -127,9 +116,9 @@ public static class FjordVillage
         return a;
     }
 
-    public static FjordVillagePlan Make()
+    public static FjordVillagePlan Make(ISettlementGround ground)
     {
-        var plan = new FjordVillagePlan();
+        var plan = new FjordVillagePlan(ground);
         Lanes(plan);
         Shore(plan);
         Cottages(plan);
@@ -143,7 +132,7 @@ public static class FjordVillage
     static void Add(FjordVillagePlan plan, string name, FjordUse use, Vector2 at, float wide, float deep, float turn, Rule rule, float eaves, FjordRoof roof, float pitch, int floors, int age, FjordState state, float faces, float lift = 0f)
     {
         turn += Jitter(at, 701, 2.5f);
-        var pad = PadOn(at, new Vector2(wide, deep), turn, rule, lift);
+        var pad = PadOn(plan.ground, at, new Vector2(wide, deep), turn, rule, lift);
         plan.buildings.Add(new FjordBuilding(name, use, pad, eaves, roof, pitch, floors, age, state, DoorOf(pad, faces)));
     }
 
@@ -274,13 +263,13 @@ public static class FjordVillage
         var built = plan.buildings[plan.buildings.Count - 1];
         var house = built.pad;
         var outward = (built.door - house.centre).normalized;
-        var yard = PadOn(built.door + outward * 2.1f, new Vector2(3.5f, 5f), Mathf.Atan2(outward.y, outward.x) * Mathf.Rad2Deg, Rule.Level);
+        var yard = PadOn(plan.ground, built.door + outward * 2.1f, new Vector2(3.5f, 5f), Mathf.Atan2(outward.y, outward.x) * Mathf.Rad2Deg, Rule.Level);
         yard = new FjordPad(yard.centre, yard.size, yard.turn, house.floor, Mathf.Max(0f, yard.high - house.floor), Mathf.Max(0f, house.floor - yard.low), yard.low, yard.high, yard.downhill);
         plan.terraces.Add(yard);
         plan.yards.Add(new FjordYard($"{name}'s yard", FjordSurface.TroddenEarth, yard.Corners));
         Add(plan, $"{name}'s store", FjordUse.Store, store, 4f, 3.5f, turn, Rule.Level, 2.4f, storeRoof, 35f, 1, age, state, faces);
         var shed = plan.buildings[plan.buildings.Count - 1].pad;
-        var beds = PadOn(garden, new Vector2(8f, 4f), turn, Rule.Level);
+        var beds = PadOn(plan.ground, garden, new Vector2(8f, 4f), turn, Rule.Level);
         plan.terraces.Add(beds);
         var corners = new List<Vector2>();
         foreach (var pad in new[] { house, shed, beds, yard })
@@ -384,7 +373,7 @@ public static class FjordVillage
     static void Put(FjordVillagePlan plan, FjordClutterKind kind, float x, float z, string by)
     {
         var at = V(x, z);
-        plan.clutter.Add(new FjordClutter(kind, at, 180f * FjordGround.Hash(Mathf.RoundToInt(x * 4f), Mathf.RoundToInt(z * 4f), 707), by));
+        plan.clutter.Add(new FjordClutter(kind, at, 180f * SettlementSums.Hash(Mathf.RoundToInt(x * 4f), Mathf.RoundToInt(z * 4f), 707), by));
     }
 
     static readonly FjordClutterKind[] CottageThings = { FjordClutterKind.Woodpile, FjordClutterKind.WaterButt, FjordClutterKind.CreelStack, FjordClutterKind.NetHeap, FjordClutterKind.ChoppingBlock, FjordClutterKind.Barrel, FjordClutterKind.Bucket, FjordClutterKind.WashingLine, FjordClutterKind.OarStack, FjordClutterKind.StonePile, FjordClutterKind.Ladder, FjordClutterKind.Bench };
@@ -406,7 +395,7 @@ public static class FjordVillage
     {
         var things = b.use == FjordUse.House ? HouseThings : CottageThings;
         int key = Mathf.RoundToInt(b.pad.centre.x * 7f + b.pad.centre.y * 13f);
-        int wanted = 2 + Mathf.RoundToInt(1.5f + 1.5f * FjordGround.Hash(key, 0, 721));
+        int wanted = 2 + Mathf.RoundToInt(1.5f + 1.5f * SettlementSums.Hash(key, 0, 721));
         var outward = (b.door - b.pad.centre).normalized;
         var side = new Vector2(-outward.y, outward.x);
         float halfAlong = Mathf.Abs(Vector2.Dot(b.pad.Along * b.pad.size.x * 0.5f, side)) + Mathf.Abs(Vector2.Dot(b.pad.Across * b.pad.size.y * 0.5f, side));
@@ -425,8 +414,8 @@ public static class FjordVillage
         int placed = 0;
         for (int k = 0; k < things.Length * 2 && placed < wanted; k++)
         {
-            var kind = things[Mathf.Abs(Mathf.RoundToInt(997f * (FjordGround.Hash(key, k, 722) + 1f))) % things.Length];
-            var at = spots[Mathf.Abs(Mathf.RoundToInt(997f * (FjordGround.Hash(key, k, 723) + 1f))) % spots.Length];
+            var kind = things[Mathf.Abs(Mathf.RoundToInt(997f * (SettlementSums.Hash(key, k, 722) + 1f))) % things.Length];
+            var at = spots[Mathf.Abs(Mathf.RoundToInt(997f * (SettlementSums.Hash(key, k, 723) + 1f))) % spots.Length];
             bool had = false;
             foreach (var c in plan.clutter)
                 if (c.by == b.name && c.kind == kind) had = true;

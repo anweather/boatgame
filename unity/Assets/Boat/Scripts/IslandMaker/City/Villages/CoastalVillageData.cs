@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The coastal hamlet's places chosen by hand on CoastalGround (C145): Cove Lane from the fish cellars' court up the stream's east bank and on up the valley, its cottages fronting it with their backs to the south-west wind and their walled gardens across it, three more across the footbridge with their backs to the dunes, the better cottages apart on Hill Lane along the hillside's contour, the cellars, boat house, slipway, capstan and boats on the shingle, and the larger house alone on the east headland, up a stepped zig-zag.
+// The coastal hamlet's places chosen by hand on the coastal test ground (C145): Cove Lane from the fish cellars' court up the stream's east bank and on up the valley, its cottages fronting it with their backs to the south-west wind and their walled gardens across it, three more across the footbridge with their backs to the dunes, the better cottages apart on Hill Lane along the hillside's contour, the cellars, boat house, slipway, capstan and boats on the shingle, and the larger house alone on the east headland, up a stepped zig-zag.
 public static partial class CoastalVillage
 {
     public const float GardenLongest = 14f, GardenShortest = 3f, GardenFromStream = 4.5f, GardenRise = 0.8f, OpeFromStream = 3.6f, TerraceDeepest = 6.5f;
@@ -35,20 +35,20 @@ public static partial class CoastalVillage
         for (float t = 0f; t < 30f; t += 0.5f)
         {
             to = from + down * t;
-            StreamBeside(to, out float off);
+            StreamBeside(plan.ground, to, out float off);
             if (off < OpeFromStream) break;
         }
         Way(plan, name, CoastalWayKind.Path, CoastalWaySurface.Earth, 0.7f, from, to);
     }
 
-    static Vector2 Crossing(CoastalWay ope)
+    static Vector2 Crossing(ISettlementGround ground, CoastalWay ope)
     {
         var from = ope.points[^1];
         var down = (from - ope.points[0]).normalized;
         float t = 0.5f, least = float.MaxValue;
         for (; t < 20f; t += 0.25f)
         {
-            StreamBeside(from + down * t, out float off);
+            StreamBeside(ground, from + down * t, out float off);
             least = Mathf.Min(least, off);
             if (off > OpeFromStream && least < 1f) break;
         }
@@ -57,7 +57,7 @@ public static partial class CoastalVillage
 
     static void Bridged(CoastalVillagePlan plan, CoastalWay ope)
     {
-        var over = Crossing(ope);
+        var over = Crossing(plan.ground, ope);
         var down = (ope.points[^1] - ope.points[0]).normalized;
         var water = plan.Way(Water);
         var to = over;
@@ -225,7 +225,7 @@ public static partial class CoastalVillage
         plan.works.Add(new CoastalWork { name = "Net Rack on the green", kind = CoastalWorkKind.NetRack, points = new Vector2[] { new(270f, 222f), new(264f, 226.5f) }, width = 0.4f });
         var withy = plan.Way(WithyOpe);
         plan.works.Add(new CoastalWork { name = WithyOpe + " dipping place", kind = CoastalWorkKind.DippingPlace, points = new[] { withy.points[1], withy.points[1] + (withy.points[1] - withy.points[0]).normalized * 2f }, width = 1.4f });
-        plan.works.Add(new CoastalWork { name = "Footbridge", kind = CoastalWorkKind.Footbridge, points = new[] { plan.Way(RowOpe).points[^1], Crossing(plan.Way(RowOpe)) }, width = 1.2f });
+        plan.works.Add(new CoastalWork { name = "Footbridge", kind = CoastalWorkKind.Footbridge, points = new[] { plan.Way(RowOpe).points[^1], Crossing(plan.ground, plan.Way(RowOpe)) }, width = 1.2f });
         plan.works.Add(new CoastalWork { name = "Spring", kind = CoastalWorkKind.Spring, points = new Vector2[] { new(222f, 256f) }, width = 1f });
         plan.works.Add(new CoastalWork { name = "Wrack Heap", kind = CoastalWorkKind.Kelp, points = new Vector2[] { new(312f, 137f) }, width = 3f });
     }
@@ -327,7 +327,7 @@ public static partial class CoastalVillage
                     b.at + b.Along * slide + b.Back * (b.depth * 0.5f + 1f), b.front, wide, 2f, 1.9f, 20f, CoastalRoofForm.LeanTo, Jitter(b.at, 975) > 0.3f ? CoastalRoofCover.Slate : CoastalRoofCover.Boards, b.age - 20, b.state);
                 lean.apron = 0.3f;
                 lean.standing = b.standing;
-                lean.pad = Shape(lean.name, Rect(lean.at, lean.Along, lean.width + 0.6f, lean.depth + 0.6f), b.pad.level);
+                lean.pad = Shape(plan.ground, lean.name, Rect(lean.at, lean.Along, lean.width + 0.6f, lean.depth + 0.6f), b.pad.level);
                 Add(plan, lean);
             }
             CoastalPlot garden = null;
@@ -351,7 +351,7 @@ public static partial class CoastalVillage
             Add(plan, small);
         }
         foreach (var b in plan.buildings)
-            if (b.pad == null) b.pad = PadFor(b);
+            if (b.pad == null) b.pad = PadFor(plan.ground, b);
     }
 
     static bool Joined(CoastalVillagePlan plan, CoastalBuilding b)
@@ -391,8 +391,8 @@ public static partial class CoastalVillage
         for (float d = 0.5f; d <= GardenLongest; d += 0.5f)
         {
             var p = b.at + b.Back * (from + d);
-            bool stop = StreamBeside(p, out float off) > float.NegativeInfinity && off < GardenFromStream;
-            stop |= Ground(p) - b.pad.level > GardenRise;
+            bool stop = StreamBeside(plan.ground, p, out float off) > float.NegativeInfinity && off < GardenFromStream;
+            stop |= Ground(plan.ground, p) - b.pad.level > GardenRise;
             foreach (var w in plan.ways) stop |= w.From(p) < w.half + 0.6f;
             foreach (var o in plan.buildings) stop |= o != b && Inside(o.pad.corners, p);
             if (stop) break;

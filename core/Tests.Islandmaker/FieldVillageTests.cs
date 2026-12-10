@@ -5,7 +5,7 @@ using UnityEngine;
 
 public class FieldVillageTests
 {
-    static readonly FieldVillage.Plan plan = FieldVillage.Make();
+    static readonly FieldVillage.Plan plan = TestGroundVillages.Field;
     static readonly FieldGround ground = (FieldGround)TestGrounds.Of(FieldGround.Key);
 
     static Vector2[] Shrunk(Vector2[] poly, float by)
@@ -176,7 +176,7 @@ public class FieldVillageTests
     [Test]
     public void ItIsTheSameEveryTime()
     {
-        var again = FieldVillage.Laid(ground);
+        var again = FieldVillage.Laid(SettlementGrounds.Field);
         Assert.AreEqual(plan.buildings.Count, again.buildings.Count);
         for (int i = 0; i < plan.buildings.Count; i++)
         {

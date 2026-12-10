@@ -5,7 +5,7 @@ public static class FjordVillageDrawn
 {
     public const string Key = "fjord-village";
 
-    public static WorkedGround Make() => VillageGround.Make(Key, new FjordTestGround(), () => Of(FjordVillage.Plan));
+    public static WorkedGround Make() => VillageGround.Make(Key, new FjordTestGround(), () => Of(TestGroundVillages.Fjord));
 
     public static VillageDrawing Of(FjordVillagePlan plan)
     {

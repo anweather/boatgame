@@ -20,6 +20,15 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   rule of sizes), `ThingKit.Make(kind, variation, wall)` (a `ThingRecipe` of `ThingPart`s), `ThingMesh` (its triangles);
   `ThingKitTests`, drawn by `things-kit <folder>`. The detail: `../../../../docs/building-kit.md`, "A household's things".
 
+- **The ground a settlement's maker is handed** (C162, D56's step 2): `ISettlementGround` (`City/Grounds/SettlementGround.cs`:
+  the height, the water and its level, where it is wet, its look, a seed, the bounds and the site's marks, `SiteMarks`;
+  `SettlementSums` the sums the makers share). Every maker under `City/Villages/` (the six test-ground villages and the
+  fishing quarter) takes one and names no ground's type (`SettlementGroundTests` reads the folder); it is filled from a
+  test ground (`TestSettlementGround`, one each in `SettlementGrounds`), from the home island's plan
+  (`../MadeIslands/PlannedSettlementGround.cs`) and from a made island's shape with a site ground stamped in or not
+  (`ShapedSettlementGround`). `TestGroundVillages` holds each test ground's village laid once on its own ground; every
+  plan is the one kept before the change, value for value (`SettlementPlansKeptTests`, a digest a village), and the
+  fjord village laid on a made island with the fjord ground stamped in at any turn is the same plan.
 - **A site ground and the fjord island** (C168, D56's step 8): `SiteGround` keeps a hand-shaped ground exact inside its
   kept bounds and blends it into an island's own ground over its blend (`Blended`, `Weight`, `ToSite`, `ToIsland`,
   `Outline`); `FjordIsland` is the fjord test ground kept so inside an island fixed from home in the cold band, its own
