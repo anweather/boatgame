@@ -4,11 +4,11 @@
 
 - **Is:** `Boat.Goals` (R17): deeds, asks, the board, coins and hoards, stalls, hirelings as plain C#. Not the board drawn or the people who ask (`Talk/`).
 - **Faces:** `CrewSea` (what the crew has done at sea), `Archetypes`. **May reference:** `Boat.World` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
-- **Shaders:** none. **Tests:** `core/Tests.Goals/` (5 files). **Scene part:** none.
+- **Shaders:** none. **Tests:** `core/Tests.Goals/` (6 files). **Scene part:** none.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`; `dotnet run --project core/Islands -c Release -- asks|pace` for the board over days. The rest of this file is its detail and its gotchas.
 
 The gameplay loop's rules, plain C# built in the core (`core/World/World.csproj` takes every file here) and
-tested there (`core/Tests.Goals/GoalsTests.cs`, `core/Tests.Goals/EconomyTests.cs`, `core/Tests.Goals/PlayedCrewTests.cs`). It uses only the `world` module (`Seeded`); nothing in the game uses it
+tested there (`core/Tests.Goals/GoalsTests.cs`, `core/Tests.Goals/EconomyTests.cs`, `core/Tests.Goals/PlayedCrewTests.cs`, `core/Tests.Goals/MarketRunTests.cs`). It uses only the `world` module (`Seeded`); nothing in the game uses it
 yet. The study behind it: `docs/design/studies/gameplay-loop-2026-11-23.md`.
 
 ## Its face
@@ -151,6 +151,34 @@ printing the chests and who paid whom; `EachRuleOfK28AndWhatTheWorldIsWithoutIt`
 `EconomyTests.CrewShareFloor` 9% (K28's tenth before): seed 1's crew ends a hundred days at 9% (18% before), its second
 ship launched on `SecondShipDay` 94 (day 104 before) and the K22 crew's asks paid short `ShortPaidBeforeK27`
 22,408 (11,141 before).
+
+## Home's sailcloth goes to market (K23)
+
+The user (2026-11-24): "home's export is sailcloth". Home's weavers turn `Economy.FlaxForACloth` (4) flax into a
+sailcloth a game day each (K22's weaving, leaving the weavers' week of flax; the loom house doubles it), and the ship
+carries home's spare goods to market.
+
+- **`MarketRun.Offer(economy, home, day, world, boat, pace, terms)`**: null unless the boat is the ship. Its goods are
+  `SpareGoods(home, mostEach)`: up to `MarketTerms.mostEach` (10) of each good home holds beyond a week of its need,
+  that keeps and is worth something. Its market is the settlement within `reachKm` (40) of home whose chest can pay
+  most for them (`WorthAt`: each unit at the price it would fetch there, capped by that chest's spare, K28). The ask
+  (archetype `market`, its id `home:day:market`) is two steps, Got `MarketRun.Load` at home and Gave it at the market,
+  paid on delivery; its offered coins are `crewShareMilli` (250) of the worth.
+- **`Take(economy)`** moves the goods out of home's chest into the run's `load` when the crew loads them;
+  **`Sell(economy, journal, at, into)`** at the market, once the ask is done, sells them unit by unit at `Market.Pays`
+  while the market can spare the price, the coins into home's chest; sends back to home what was not bought
+  (`GiveBack`, also when the crew drops the run); sets the reward to the crew's quarter of what they fetched and
+  claims it from home's chest. `fetched`, `homeKept`, `crewPaid`.
+- **`PlayedCrew`** offers it on home's board while in the ship, one run at a time (`marketTerms`, null for none;
+  `marketRuns`), scores it as any ask and counts `CrewTally.marketRuns`, `marketFetched`, `marketHomeKept`.
+
+`core/Tests.Goals/MarketRunTests.cs`: the weaving, the ship only, the market within 40 km that pays most, the
+three quarters and the quarter with every coin kept, what is not bought going back, the same seed, and two runs
+bringing home under a tenth of the world's coins (seeds 1 to 3: 5.7%, 3.6%, 4.2% after 30 game days).
+`PlayedCrewTests.FortyHoursOfTheCrewThatDoesEverything` holds the ship's launch at 6 to 10 hours and prints home's
+chest at 40 hours. In the core's world (about 20,000 coins, K35's smaller cities, against the prototype's 134,660)
+home's chest at 40 hours is 679 (825 before K23): the market cities keep nearly all their coins as their reserve,
+and home spends what it gets above its own on the crew's goods and its asks, so the write-up's 5,000 is not reached.
 
 ## A crew played by the core (K09)
 

@@ -358,7 +358,7 @@ public class PlayedCrewTests
     static string Spent(IEnumerable<Row> rows)
     {
         var sb = new StringBuilder();
-        foreach (var r in rows) sb.AppendLine($"  seed {r.seed}, {r.who}, {r.hours:0} h: spent " + string.Join(", ", System.Linq.Enumerable.Select(r.t.spent, kv => $"{kv.Key} {kv.Value}")));
+        foreach (var r in rows) sb.AppendLine($"  seed {r.seed}, {r.who}, {r.hours:0} h: spent " + string.Join(", ", System.Linq.Enumerable.Select(r.t.spent, kv => $"{kv.Key} {kv.Value}")) + $"; home's market runs {r.t.marketRuns}, fetching {r.t.marketFetched}, home kept {r.t.marketHomeKept}");
         return sb.ToString();
     }
 
@@ -424,6 +424,10 @@ public class PlayedCrewTests
         Assert.Greater(t.feasts, 0, "a feast's fish fished");
         Assert.Greater(t.stormWaits + t.turnedBack + t.riddenOut, 0, "storms met on the way");
         Assert.Greater(t.time[(int)CrewTime.Sailing], t.time[(int)CrewTime.Waiting]);
+        Assert.That(t.reached[PlayedCrew.ShipLaunched], Is.InRange(6.0 * Hour, 10.0 * Hour), "K23: the ship still at about 8 hours");
+        Assert.Greater(t.marketRuns, 0, "K23: the ship takes home's goods to market");
+        Assert.Greater(t.marketHomeKept, 0);
+        TestContext.Out?.WriteLine($"home's chest at {r.c.played / Hour:0} hours: {r.e.At(Home).chest.coins} of the world's {r.world} ({r.e.At(Home).chest.coins * 100.0 / r.world:0.0}%)");
     }
 
     [Test]

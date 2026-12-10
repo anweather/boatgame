@@ -55,6 +55,7 @@ public static class Goods
         new GoodKind { id = "old anchor", value = 25, kg = 40f, raised = true },
         new GoodKind { id = "giant clam", value = 18, kg = 15f, raised = true },
         new GoodKind { id = "parcel", value = 0, kg = 5f },
+        new GoodKind { id = MarketRun.Load, value = 0, kg = 0f },
         new GoodKind { id = "passenger", value = 0, kg = 70f },
         new GoodKind { id = "fresh water", value = 1, kg = 10f },
     };
