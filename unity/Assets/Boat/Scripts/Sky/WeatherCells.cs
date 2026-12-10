@@ -157,7 +157,7 @@ public static class WeatherCells
         double moved = time * SystemSpeed;
         double mx = around.x - ahead.x * moved, mz = around.y - ahead.y * moved;
         float span = radius + Reach;
-        float homeX = IslandPlan.Home(seed).centre.x;
+        float homeX = World.HomeCentre.x;
         var east = new Vector2(1f, 0f);
         var north = new Vector2(0f, 1f);
         long j0 = (long)System.Math.Floor((mz - span) / GridNorth), j1 = (long)System.Math.Floor((mz + span) / GridNorth);
@@ -343,7 +343,7 @@ public static class WeatherCells
         var pace = PaceSettings.Default;
         pace[Storms.HomeShare] = 1f;
         into.pace = pace;
-        into.homeAt = IslandPlan.Home(seed).centre;
+        into.homeAt = World.HomeCentre;
         into.background = background;
     }
 

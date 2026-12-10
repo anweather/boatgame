@@ -38,7 +38,7 @@ public class PlayedCrewTests
             this.seed = seed;
             this.storms = storms;
             this.peopledOnly = peopledOnly;
-            var home = IslandPlan.Home(seed).centre;
+            var home = World.HomeCentre;
             var lane = HomeLane.Of(seed);
             var avoid = IslandWorld.Current.HandMade(seed);
             var islands = new List<Vector2>();

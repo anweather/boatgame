@@ -45,7 +45,7 @@ public static class HomeLane
         lock (found)
         {
             if (found.TryGetValue(worldSeed, out var ends)) return ends;
-            var home = IslandPlan.Home(worldSeed).centre;
+            var home = World.HomeCentre;
             var by = finder;
             ends = by != null && by.Find(worldSeed, home, out var city) ? new HomeLaneEnds(home, city, true) : new HomeLaneEnds(home, home, false);
             found[worldSeed] = ends;

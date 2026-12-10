@@ -713,7 +713,7 @@ public class Castaway : MonoBehaviour
 
     public static Vector2 OpenSeaAt(int seed, PaceSettings pace)
     {
-        var home = IslandPlan.Home(seed).centre;
+        var home = World.HomeCentre;
         var first = new Vector2(StormAt.x, StormAt.z) - home;
         float from = Mathf.Max(first.magnitude, (pace[Storms.HomeKm] + pace[Storms.HomeFadeKm]) * 1000f + OpenSeaPastHomeWaters);
         float bearing = Mathf.Atan2(first.x, first.y);

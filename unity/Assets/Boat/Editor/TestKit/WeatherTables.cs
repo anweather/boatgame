@@ -79,7 +79,7 @@ public static class WeatherTables
             case "across40": return home.DockHead + across * 40000f;
             case "across60": return home.DockHead + across * 60000f;
             case "seas": return Storms.SeasMiddle(seed, pace);
-            case "seasout": return Storms.SeasMiddle(seed, pace) + (Storms.SeasMiddle(seed, pace) - home.centre).normalized * (Storms.SeasRadius(pace) + 10000f);
+            case "seasout": return Storms.SeasMiddle(seed, pace) + (Storms.SeasMiddle(seed, pace) - World.HomeCentre).normalized * (Storms.SeasRadius(pace) + 10000f);
             case "homelane": return HomeLane.Of(seed).Middle;
             case "homelane20": return HomeLane.Of(seed).Middle + HomeLane.Of(seed).Across * 20000f;
         }
@@ -87,7 +87,7 @@ public static class WeatherTables
         if (km.Success)
         {
             double a = double.Parse(km.Groups[2].Value, Inv) * System.Math.PI / 180.0, d = double.Parse(km.Groups[1].Value, Inv) * 1000.0;
-            return home.centre + new Vector2(Tenth(System.Math.Sin(a) * d), Tenth(System.Math.Cos(a) * d));
+            return World.HomeCentre + new Vector2(Tenth(System.Math.Sin(a) * d), Tenth(System.Math.Cos(a) * d));
         }
         var xz = System.Text.RegularExpressions.Regex.Match(name, @"^(-?[\d.]+),(-?[\d.]+)$");
         if (xz.Success) return new Vector2(float.Parse(xz.Groups[1].Value, Inv), float.Parse(xz.Groups[2].Value, Inv));
@@ -554,7 +554,7 @@ public static class WeatherTables
                 }
             }
         }
-        var centre = IslandPlan.Home(seed).centre;
+        var centre = World.HomeCentre;
         float home = Storms.Home(place, centre, pace);
         return string.Join("|", name, place.x.ToString("0", Inv), place.y.ToString("0", Inv), ((place - centre).magnitude / 1000f).ToString("0.0", Inv), home.ToString("0.00", Inv),
             said + "; " + pace, (span / 3600.0).ToString("0.0", Inv), samples, seen, (runMost * step).ToString("0", Inv), runMostEnds.ToString("0", Inv), nearLeast.ToString("0", Inv), nearMost.ToString("0", Inv),
@@ -624,7 +624,7 @@ public static class WeatherTables
         var energy = new float[SeaWaves.BankSize];
         var scratch = new float[SeaWaves.BankSize];
         var s = new WeatherCells.Systems();
-        var centre = IslandPlan.Home(seed).centre;
+        var centre = World.HomeCentre;
         for (int i = 0; i < count; i++)
         {
             double bearing = i * 137.50777 * System.Math.PI / 180.0, far = 2000.0 + i * 7919 % 50 * 1000.0;

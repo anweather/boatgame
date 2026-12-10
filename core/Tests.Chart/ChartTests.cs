@@ -329,7 +329,7 @@ public class ChartTests
     public void SailingRoundJoinsTheClothsEdges()
     {
         var chart = new Chart(Seed);
-        float y = IslandPlan.Home(Seed).centre.y + 30000f;
+        float y = World.HomeCentre.y + 30000f;
         int before = -1;
         for (float x = 0f; x <= World.Around + 2000f; x += 400f)
         {

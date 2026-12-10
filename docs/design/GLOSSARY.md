@@ -1325,6 +1325,19 @@ and the sailing word follows once in brackets.
   lagoon. The **home island** is the one with the village. One of the four
   kinds of island (D13).
 
+**Grown home**, its **kept ground** and its **zones**
+: The home island grown west into a ridge of about 300 m (C151, `GrownHome`; the island sizes study, section 3), behind a
+  switch (`IslandOptions.homeGrown`) until it is swapped in. Its **kept ground** is today's to the centimetre and no more
+  (round 3, the curator's reading of the ruling): the **kept pieces** (`KeptPiece`) are the village's ground (55 m round
+  its middle, the new village plan's footprint inside it), the landing beach, the dock and the water off it, the line out
+  from the dock, the lanes to the reef's gap and out through it, the reef 120 m either side of the gap, the first
+  crossing, the wreck cay, the sail out to the forest island, the start at sea at the world's middle with the bench's
+  views there, and the bench's arrival lane; the new ground eases in over 60 m past them, and no new land or reef comes
+  into their water. Everything else of today's island is the grown island's: its hills stand as the ridge's foothills.
+  Its **zones** are the island flora study's, where each plant belongs (`GrownZone`): reef, lagoon, strand, salt scrub,
+  gardens, lowland, stream banks, the dry lee, montane forest, the cloud forest under the cap (from 220 m) and the open
+  top.
+
 **Hireling**
 : Crew for hire (D25), not a player: rows, bails, fishes, dives, keeps lookout or mends, for a day's wage in coins
   paid from the strongbox. Owed more than two days, a hireling leaves at the next dock.
@@ -1395,8 +1408,14 @@ and the sailing word follows once in brackets.
   line, and a storm drifting toward it turns along it and weakens. Storms still stand beside it. The way the ship is
   first reached (D34). Not a **sea lane**, which joins two great cities.
 
+**Home's place**
+: The fixed point the game is centred on (C153, `World.HomeCentre`, 0 by 300): the home waters, the storms' and
+  the fog's home, the weather cells' home, the home lane's start, the chart's crew and the scripted runs read it. Not
+  the home island's middle (its plan's `centre`), which is the island's own and may move when the island grows; today
+  the two are the same point.
+
 **Home waters**
-: The sea round the home island, out to about 6 km from its middle (so the
+: The sea round home's place, out to about 6 km from it (so the
   starting island and the whole first trip are inside), where no storm comes
   overhead and the wind never blows a gale (B55, `Storms.Home`): its weather
   is the fronts' only, their strongest wind eased. Storms still stand on its

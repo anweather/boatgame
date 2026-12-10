@@ -411,6 +411,7 @@ tests of what it touches are its picked set (`node tools/check/picked.mjs --run`
 | lint, compile, the Editor's tests (`check/tests.mjs`), the tools' tests | about 3 min |
 | `dotnet test core` (not its long set; the whole set, not the picked) | about 2.5 min |
 | the quick scripted run (`check/tour.mjs quick`) | under 2 min |
+| the islands' kept fingerprints, the long seeds test (`dotnet test core/Tests.Landplan --filter "FullyQualifiedName~IslandSeedsTests"`: seeds 1 to 20; T149, the waterfall and the shrine moved seeds 2 to 20 and only seed 1, in the plain set, was retaken, so it sat failing unseen; too slow for the plain set, every batch runs it whatever it touches) | about 2 min on 4 cores |
 
 | By the layers the batch touches (`node tools/work/layers.mjs <base>` names them) | Takes |
 |---|---|
