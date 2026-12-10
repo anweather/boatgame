@@ -1,0 +1,15 @@
+# The grass and what is under it (F63): a lawn, a dry slope and a path's edge on the home island from 1, 3, 10 and 40 m, at noon and in low sun. Pictures from the build:
+# node tools/views/views.mjs tools/views/near/f63-grass-views.txt <folder>
+# name             hour  place                    yaw    pitch fov weather with near
+g-lawn-1m          12    xyz:45.0,11.9,245.0      300    -50   60  -       -    -
+g-lawn-3m          12    xyz:45.0,11.9,245.0      300    -24   60  -       -    -
+g-lawn-10m         12    xyz:45.0,11.9,245.0      300    -8    60  -       -    -
+g-lawn-40m         12    xyz:20.0,28.0,265.0      300    -22   60  -       -    -
+g-slope-3m         12    xyz:60.0,10.6,250.0      200    -20   65  -       -    -
+g-path-3m          12    xyz:84.6,6.2,345.0       321    -22   70  -       -    -
+g-lawn-1m-low      17.5  xyz:45.0,11.9,245.0      300    -50   60  -       -    -
+g-lawn-3m-low      17.5  xyz:45.0,11.9,245.0      300    -24   60  -       -    -
+g-lawn-10m-low     17.5  xyz:45.0,11.9,245.0      300    -8    60  -       -    -
+g-lawn-40m-low     17.5  xyz:20.0,28.0,265.0      300    -22   60  -       -    -
+g-slope-3m-low     17.5  xyz:60.0,10.6,250.0      200    -20   65  -       -    -
+g-path-3m-low      17.5  xyz:84.6,6.2,345.0       321    -22   70  -       -    -

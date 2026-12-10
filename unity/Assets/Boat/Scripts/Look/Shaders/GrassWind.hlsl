@@ -70,4 +70,23 @@ half3 GrassBent(half3 c, float bend)
     return lerp(c * 0.85, pale, bend);
 }
 
+float GrassNear(float away)
+{
+    return 1.0 - smoothstep(_GrassSway.z, _GrassSway.w, away);
+}
+
+half3 GrassThatch(half3 turf, float2 q)
+{
+    float turn = GroundNoise(q * 0.9 + 3.7) * 6.2832;
+    float2 lie = float2(cos(turn), sin(turn));
+    float across = dot(q, float2(-lie.y, lie.x)) * 55.0 + GroundNoise(q * 4.0) * 3.0;
+    float stripe = abs(frac(across) - 0.5) * 2.0;
+    float sharp = saturate(1.0 - fwidth(across) * 1.5);
+    float strand = lerp(0.5, smoothstep(0.2, 0.8, stripe), sharp);
+    float dead = GroundNoise(q * 2.3 + 9.1);
+    half l = dot(turf, half3(0.3, 0.59, 0.11));
+    half3 straw = lerp(turf, half3(l * 1.15, l * 1.0, l * 0.55), 0.45);
+    return lerp(turf, straw, 0.25 + 0.35 * dead) * (0.4 + 0.22 * strand);
+}
+
 #endif

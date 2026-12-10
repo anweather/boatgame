@@ -161,8 +161,9 @@ Shader "Boat/Grass"
                 float downLength = length(down);
                 down *= min(1.0, 0.09 / max(downLength, 1e-5));
                 float slab = _GrassSlab;
-                float tuft = 0.55 + 0.45 * smoothstep(0.15, 0.7, GroundNoise(q * 1.37 + 3.1));
-                float grow = min(input.grow.x * (0.62 + 0.38 * tuft), input.grow.w * 1.333);
+                float tussock = smoothstep(0.25, 0.75, GroundNoise(q * 0.6 + 7.7));
+                float tuft = (0.55 + 0.45 * smoothstep(0.15, 0.7, GroundNoise(q * 1.37 + 3.1))) * lerp(0.6, 1.0, tussock);
+                float grow = min(input.grow.x * (0.62 + 0.38 * tuft) * lerp(0.75, 1.0, tussock), input.grow.w * 1.333);
                 GrassTip best;
                 best.inside = -1.0;
                 best.s = 0.0;
@@ -173,7 +174,7 @@ Shader "Boat/Grass"
                 clip(best.inside);
                 float3 p = input.positionWS;
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
-                half3 c = input.turf * (0.85 + 0.3 * best.s) * lerp(0.62, 1.12, saturate(h / best.top));
+                half3 c = input.turf * (0.85 + 0.3 * best.s) * lerp(0.48, 1.15, saturate(h / best.top));
                 c *= 1.0 - 0.5 * saturate(cellsHere.g * 2.0);
                 half3 lit = light.color * (input.grow.z * light.shadowAttenuation) + input.ambient;
                 return half4(Aired(c * lit, input.positionWS), 1.0);
