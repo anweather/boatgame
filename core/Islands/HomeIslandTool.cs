@@ -1,4 +1,4 @@
-// The grown home island's pictures (C151): home-island <folder> [seed] draws hillshade.png (from above, the flora's zones tinted, the kept circle outlined), section.png (a side cut from the reef over the village to the summit, today's ground and the grown, the zones along its top), before-after.png (today's island and the grown at one scale) and panorama.png (the ridge from the village's dock head at eye height, the zones tinted, hazed, the cloud cap on the top), and prints the island's size, peak, zones, grid, memory and making time.
+// The grown home island's pictures (C151): home-island <folder> [seed] draws hillshade.png (from above, the flora's zones tinted, the kept ground outlined, the summit, the west peak and the falls marked), section.png (a side cut from the reef over the village to the summit, today's ground and the grown, the zones along its top), before-after.png (today's island and the grown at one scale) and three panoramas at eye height (from the dock head, the wreck cay where a new game starts and the reef's gap leaving), and prints the island's size, peak, zones, grid, memory and making time.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -64,6 +64,7 @@ public static class HomeIslandTool
         var heights = new float[size * size];
         var zones = new GrownZone[size * size];
         var before = new float[size * size];
+        var keptMask = new bool[size * size];
         Parallel.For(0, size, j =>
         {
             for (int i = 0; i < size; i++)
@@ -72,16 +73,19 @@ public static class HomeIslandTool
                 heights[j * size + i] = plan.Height(at);
                 zones[j * size + i] = grown.Zone(at);
                 before[j * size + i] = today.Height(at);
+                keptMask[j * size + i] = grown.KeptWeight(at) <= 0f;
             }
         });
 
         var picture = new Picture(size, size);
         Shade(picture, heights, size, (k, h) => Tints[zones[k]], 0);
         Contours(picture, heights, size, 50f, 0);
-        Outline(picture, plan, grown, size, 0);
+        Outline(picture, keptMask, size, 0);
         foreach (var stream in grown.streams)
             foreach (var p in stream.at)
                 if (plan.Height(p) > -0.3f) Mark(picture, plan, p, 1, 0.1f, 0.3f, 0.9f, 0);
+        Mark(picture, plan, grown.FallsAt, 4, 1f, 1f, 1f, 0);
+        Mark(picture, plan, grown.WestPeak, 4, 1f, 0.5f, 0.1f, 0);
         Mark(picture, plan, summit, 5, 1f, 0.1f, 0.1f, 0);
         Mark(picture, plan, today.village, 4, 1f, 1f, 1f, 0);
         Mark(picture, plan, today.DockHead, 3, 0.2f, 0.2f, 0.2f, 0);
@@ -92,8 +96,8 @@ public static class HomeIslandTool
         Shade(pair, heights, size, (k, h) => Plain(h), size + 8);
         Contours(pair, before, size, 50f, 0);
         Contours(pair, heights, size, 50f, size + 8);
-        Outline(pair, plan, grown, size, 0);
-        Outline(pair, plan, grown, size, size + 8);
+        Outline(pair, keptMask, size, 0);
+        Outline(pair, keptMask, size, size + 8);
         for (int j = 0; j < size; j++)
             for (int x = size; x < size + 8; x++) pair.Set(x, j, 1f, 1f, 1f);
         int bar = (int)(500f / Pixel);
@@ -110,7 +114,12 @@ public static class HomeIslandTool
         var from = today.village + today.villageWay * 260f;
         var to = summit + (summit - today.village).normalized * 500f;
         Section(Path.Combine(folder, "section.png"), today, plan, grown, from, to, today.village, summit);
-        Panorama.Draw(Path.Combine(folder, "panorama.png"), plan, heights, zones, size, Pixel, today.DockHead, summit, k => Tints[k]);
+        var water = Panorama.Water(plan, grown, size, Pixel);
+        var cay = IslandPlan.MakeWreck(seed, today);
+        var leaving = grown.gap + (grown.gap - grown.origin).normalized * 150f;
+        Panorama.Draw(Path.Combine(folder, "panorama-dock.png"), plan, heights, zones, water, size, Pixel, today.DockHead, Panorama.Eye, summit, summit, cay, k => Tints[k]);
+        Panorama.Draw(Path.Combine(folder, "panorama-wreck-cay.png"), plan, heights, zones, water, size, Pixel, cay.village, Panorama.Eye, summit, summit, cay, k => Tints[k]);
+        Panorama.Draw(Path.Combine(folder, "panorama-reef-gap.png"), plan, heights, zones, water, size, Pixel, leaving, Panorama.Eye, summit, summit, cay, k => Tints[k]);
 
         var counts = new Dictionary<GrownZone, int>();
         foreach (var z in zones) counts[z] = counts.TryGetValue(z, out int c) ? c + 1 : 1;
@@ -196,17 +205,16 @@ public static class HomeIslandTool
             }
     }
 
-    static void Outline(Picture picture, IslandPlan plan, GrownHome grown, int size, int dx)
+    static void Outline(Picture picture, bool[] kept, int size, int dx)
     {
-        for (int k = 0; k < 2000; k++)
-        {
-            float a = k * Mathf.PI * 2f / 2000f;
-            Mark(picture, plan, grown.village + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * GrownHome.Kept, 0, 1f, 1f, 1f, dx);
-        }
-        var line = new Vector2(-grown.seaWay.y, grown.seaWay.x);
-        for (float d = -plan.half * 2f; d <= plan.half * 2f; d += 6f)
-            if (((int)Mathf.Abs(d / 12f) & 1) == 0)
-                Mark(picture, plan, grown.village + line * d, 0, 1f, 1f, 1f, dx);
+        for (int j = 1; j < size - 1; j++)
+            for (int i = 1; i < size - 1; i++)
+            {
+                int k = j * size + i;
+                if (!kept[k]) continue;
+                if (kept[k - 1] && kept[k + 1] && kept[k - size] && kept[k + size]) continue;
+                picture.Set(dx + i, size - 1 - j, 1f, 1f, 1f);
+            }
     }
 
     static void Mark(Picture picture, IslandPlan plan, Vector2 at, int r, float cr, float cg, float cb, int dx)

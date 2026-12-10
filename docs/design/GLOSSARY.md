@@ -1295,13 +1295,18 @@ and the sailing word follows once in brackets.
   lagoon. The **home island** is the one with the village. One of the four
   kinds of island (D13).
 
-**Grown home**, its **kept circle** and its **zones**
+**Grown home**, its **kept ground** and its **zones**
 : The home island grown west into a ridge of about 300 m (C151, `GrownHome`; the island sizes study, section 3), behind a
-  switch (`IslandOptions.homeGrown`) until it is swapped in. Its **kept circle** is the ground within 150 m of the
-  village's middle, today's to the centimetre, with everything on the village's sea side and the bands round the first
-  crossing and the sail out to the forest island; the new ground is eased in over 60 m past it. Its **zones** are the
-  island flora study's, where each plant belongs (`GrownZone`): reef, lagoon, strand, salt scrub, gardens, lowland,
-  stream banks, the dry lee, montane forest, the cloud forest under the cap (from 220 m) and the open top.
+  switch (`IslandOptions.homeGrown`) until it is swapped in. Its **kept ground** is today's to the centimetre and no more
+  (round 3, the curator's reading of the ruling): the **kept pieces** (`KeptPiece`) are the village's ground (55 m round
+  its middle, the new village plan's footprint inside it), the landing beach, the dock and the water off it, the line out
+  from the dock, the lanes to the reef's gap and out through it, the reef 120 m either side of the gap, the first
+  crossing, the wreck cay, the sail out to the forest island, the start at sea at the world's middle with the bench's
+  views there, and the bench's arrival lane; the new ground eases in over 60 m past them, and no new land or reef comes
+  into their water. Everything else of today's island is the grown island's: its hills stand as the ridge's foothills.
+  Its **zones** are the island flora study's, where each plant belongs (`GrownZone`): reef, lagoon, strand, salt scrub,
+  gardens, lowland, stream banks, the dry lee, montane forest, the cloud forest under the cap (from 220 m) and the open
+  top.
 
 **Hireling**
 : Crew for hire (D25), not a player: rows, bails, fishes, dives, keeps lookout or mends, for a day's wage in coins
