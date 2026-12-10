@@ -253,6 +253,13 @@ and the sailing word follows once in brackets.
   stepping stones and jaw-bone climbing arch, `BonePlay`); a city whose guide names none has a bare green
   (`CityArea` of kind `play green`, its `things`).
 
+**Barter village**, **swap** and **trade run**
+: A settlement more than 40 km from every city keeps no coins (K24, the user 2026-11-24): a **barter village**. Its asks
+  pay in its goods, and coins buy nothing there; a **swap** is goods for goods, judged on its own by what the village
+  thinks each is worth at its own prices, so it always gets what it valued more. Each makes one good no other place has
+  and the coin markets want. Home's elders tell of them, and the way, once the crew has the ship. A **trade run** is
+  buying goods at a coin port to swap there and selling what they fetched at a coin port.
+
 **Pay on delivery**
 : A carry or a ferry is paid where the parcel or the passenger is delivered (K29, D25), from the asker's chest, so a
   voyage out ends with coins in hand at the far end and a new ask from its board; both the asker and the place
@@ -2173,6 +2180,13 @@ and the sailing word follows once in brackets.
   spare, and the rest of the job's worth is paid in the giver's own goods that keep (beyond a week of its need), at
   their worth; what even those cannot cover is not offered. The board shows the pay as offered, so a poor village's
   ask reads "45 bronze and 30 salt".
+
+**Market run** (home's)
+: An ask on home's board for a crew in the ship only (K23, `MarketRun`; the user, 2026-11-24: "home's export is
+  sailcloth"): take up to ten of each of home's **spare goods** (those that keep, beyond a week of its need: its
+  sailcloth, flax, salted fish) to the settlement within 40 km that can spare most coins for them, and sell them there.
+  Home keeps three quarters of what they fetch; the crew is paid the quarter. What the market cannot pay for goes back
+  to home's chest.
 
 **Upkeep** (of the works) and **standing idle**
 : Each built village work owes its keepers a hundredth of what it cost each day (K28), paid into the village's

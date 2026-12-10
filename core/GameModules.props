@@ -84,6 +84,7 @@
     <GameModuleFile Include="$(Game)Goals/Ask.cs"                                        Module="goals" />
     <GameModuleFile Include="$(Game)Goals/AskBoard.cs"                                   Module="goals" />
     <GameModuleFile Include="$(Game)Goals/AskPace.cs"                                    Module="goals" />
+    <GameModuleFile Include="$(Game)Goals/Barter.cs"                                     Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Coins.cs"                                      Module="goals" />
     <GameModuleFile Include="$(Game)Goals/CrewSea.cs"                                    Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Deed.cs"                                       Module="goals" />
@@ -93,6 +94,7 @@
     <GameModuleFile Include="$(Game)Goals/Hoard.cs"                                      Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Ledger.cs"                                     Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Market.cs"                                     Module="goals" />
+    <GameModuleFile Include="$(Game)Goals/MarketRun.cs"                                  Module="goals" />
     <GameModuleFile Include="$(Game)Goals/PlayedCrew.cs"                                 Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Provisions.cs"                                 Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Settlement.cs"                                 Module="goals" />
