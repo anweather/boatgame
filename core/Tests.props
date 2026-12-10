@@ -68,6 +68,7 @@
     <BoatTest Include="$(Game)LandPlan/Tests/PathEverySeedTests.cs" Project="landplan" />
     <BoatTest Include="$(Game)LandPlan/Tests/StrewnTests.cs" Project="integration.islands" Why="what comes ashore with a lost player (land's Strewn) laid among the beach plants of every island (landplan)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/GoalsTests.cs" Project="goals" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Goals/BarterTests.cs" Project="goals" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/BiomeBalanceTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/GorgeTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/IslandLayoutTests.cs" Project="islandmaker" />

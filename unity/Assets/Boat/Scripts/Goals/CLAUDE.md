@@ -250,6 +250,32 @@ The owner's ruling (2026-11-25): "Pay on delivery, and more jobs nearby". Each n
 and holds the economy's targets at 150 hours on K29's rules; `HurryingDoesNotMultiplyUpkeep`, and in `GoalsTests` the
 delivery, standing, peopled, nearby and gather tests, are quick.
 
+## Far villages barter (K24)
+
+The user (2026-11-24): far villages barter, with no common measure. `Barter.cs`; tests `core/Tests.Goals/BarterTests.cs`.
+
+- **Who barters:** `Barter.Add(economy, world, place, kind, goods, fish)` makes a settlement as `Settlement.Make` does, but
+  one not a city lying more than `Barter.FarKm` (40) from every city (`FromCitiesKm`, by `IAskWorld.KmBetween`) is a
+  **barter village** (`Settlement.barters`): its chest holds no coin, and it makes one good of its own
+  (`Settlement.special`, from `Barter.Specials` by the seed, one no other settlement makes) that every coin market wants
+  (used at `Market.LuxuryMilli` a person a day, so a city with none pays four times its worth).
+- **Coins buy nothing there:** `Economy.Buy`, `Sell`, `Spend` and `PayWages` refuse it, no trade ship sails to it, and
+  `Offer` pays all of its asks in its goods (what it cannot cover is not offered).
+- **The swap:** `Barter.Quote(village, give, count, get)` is how many of `get` it hands over: it values what it is given
+  at what it would pay (`WorthOf`) and what it gives at what it would ask (`AskedFor`), gives less than it gets by its
+  own prices, and only what it has beyond a week's need. `Barter.Swap(village, hoard, give, get)` takes no more of
+  `give` than that many needs and moves no coin. Each swap is judged on its own: the next is priced on the stocks
+  the last one left.
+- **The elders' tale:** `Barter.Tells(hasShip, atHome)`, and `Barter.Tale(economy, world, home)` lists each barter
+  village, its good and how far it is from home, nearest first; the game's elders say it (not yet built).
+- **The computer crew** (`PlayedCrew`): knows no barter village until told (`told`, at home with the ship); a **trade
+  run** is buying at a coin port what the village values above its price there, swapping it for the village's good,
+  and selling that good at a coin port (`SwapPlan`, `SwapStop`, `BuyForSwap`, `SwapCargo`, `SellSwapped`), taken when
+  it pays `SwapLeast` (60) or more; `CrewTally.swapRuns` and `swapGain`. At a barter village it pays no wages, upkeep,
+  repairs or stores, and takes no new asks while its hold has swap cargo.
+  `PlayedCrewTests.TheCrewMakesATradeRunABarterVillagesGoodPaysForInFortyHours` lays one barter village on each seed's
+  sea (the island nearest home over 40 km from every city) and prints the runs.
+
 ## Rules
 
 - Nothing here reads the clock, the scene or another module: it is told deeds and times.

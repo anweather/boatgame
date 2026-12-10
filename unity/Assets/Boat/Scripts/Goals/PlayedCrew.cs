@@ -10,8 +10,8 @@ public sealed class CrewTally
     public SortedDictionary<string, double> reached = new(System.StringComparer.Ordinal);
     public SortedDictionary<string, int> spent = new(System.StringComparer.Ordinal);
     public long askCoins, inKind, inKindSold, cargoSold, cargoBought, worth, unbacked, owedClaimed, shortPaid;
-    public int jobs, taken, dropped, strung, feasts, stormWaits, turnedBack, riddenOut, cargoLost, hired, walkedOff, marketRuns;
-    public long marketFetched, marketHomeKept;
+    public int jobs, taken, dropped, strung, feasts, stormWaits, turnedBack, riddenOut, cargoLost, hired, walkedOff, marketRuns, swapRuns;
+    public long marketFetched, marketHomeKept, swapGain;
 
     public long Earned => askCoins + inKind + cargoSold - cargoBought;
 
@@ -34,7 +34,7 @@ public sealed class PlayedCrew
 {
     public const string Canoe = "the canoe", ShipOrdered = "the ship ordered", ShipLaunched = "the ship launched", SecondOrdered = "the second ship ordered", SecondLaunched = "the second ship launched";
     const string Parcel = "parcel", Passenger = "passenger", Water = "fresh water";
-    const int MostWorkPasses = 6;
+    const int MostWorkPasses = 6, SwapLeast = 60;
 
     public readonly Economy economy;
     public readonly ICrewSea sea;
@@ -58,6 +58,9 @@ public sealed class PlayedCrew
     public AskBoat boat = AskBoat.Raft;
     public MarketTerms marketTerms = MarketTerms.Default;
     public readonly List<MarketRun> marketRuns = new();
+    public bool told;
+    string swapGood;
+    int swapCost;
 
     readonly HashSet<string> dropped = new();
     readonly Dictionary<string, double> takenAt = new();
@@ -112,7 +115,11 @@ public sealed class PlayedCrew
 
     public int Standing => journal.Standing(city);
 
-    public bool Settled(int place) => economy.At(place) != null;
+    public bool Settled(int place)
+    {
+        var s = economy.At(place);
+        return s != null && (!s.barters || told);
+    }
 
     public long HeldCoins
     {
@@ -289,7 +296,19 @@ public sealed class PlayedCrew
         Work();
         Claim();
         var s = economy.At(at);
-        if (s != null)
+        if (!told && Barter.Tells(boat == AskBoat.Ship, at == home))
+        {
+            told = true;
+            foreach (var t in Barter.Tale(economy, sea, home)) says?.Invoke($"  the elders tell of {t.place}, {t.km:0} km off, where they barter {t.good}");
+        }
+        if (s != null && s.barters)
+        {
+            Pass(crew.callMinutes * 60.0, CrewTime.Ashore);
+            SwapCargo(s);
+            if (cargo.goods.Count == 0) Board();
+            Work();
+        }
+        else if (s != null)
         {
             Pass(crew.callMinutes * 60.0, CrewTime.Ashore);
             Upkeep(s);
@@ -297,6 +316,7 @@ public sealed class PlayedCrew
             Repairs();
             economy.ledger.why = "provisions";
             Spent("provisions", provisions.Stock(economy, strongbox, at, Mouths, crew.storesDays));
+            SellSwapped();
             SellCargo();
             SellHold();
             Goals();
@@ -464,6 +484,11 @@ public sealed class PlayedCrew
     void BuyCargo(int next)
     {
         if (cargo.goods.Count > 0 || !Settled(at) || !Settled(next)) return;
+        if (economy.At(next).barters)
+        {
+            BuyForSwap(next);
+            return;
+        }
         var b = BestCargo(at, next);
         if (b.good == null || b.gain <= 0) return;
         economy.ledger.why = "the crew buys cargo";
@@ -474,6 +499,142 @@ public sealed class PlayedCrew
         tally.eraEarned[(int)boat] -= paid;
         if (cargo.goods.Count > 0) cargoTo = next;
         Pass(crew.loadMinutes * 60.0, CrewTime.Ashore);
+    }
+
+    (string give, int units, int cost, string get, int got, int market, int sale, double seconds) SwapPlan(int from, int to)
+    {
+        var none = ((string)null, 0, 0, (string)null, 0, -1, 0, double.PositiveInfinity);
+        var here = economy.At(from);
+        var far = economy.At(to);
+        if (here == null || here.barters || far == null || !far.barters || far.special == null) return none;
+        string get = far.special;
+        float room = Kg - HoldKg, getKg = System.Math.Max(0.01f, Goods.Of(get).kg);
+        int purse = strongbox.coins - Float;
+        var best = none;
+        double bestRate = 0.0;
+        foreach (var g in here.chest.goods)
+        {
+            if (g.Key == get || Goods.Spoils(g.Key) || Goods.Value(g.Key) <= 0) continue;
+            float kg = System.Math.Max(0.01f, Goods.Of(g.Key).kg);
+            int units = 0, cost = 0;
+            for (int k = 0; k < crew.cargoMost && g.Value - k > Trader.LeavesStock && (units + 1) * kg <= room; k++)
+            {
+                int buy = Market.PriceAt(here, g.Key, g.Value - 1 - k);
+                if (Market.PriceAt(far, g.Key, far.Stock(g.Key) + 1 + k) <= buy || cost + buy > purse) break;
+                units++;
+                cost += buy;
+            }
+            if (units == 0) continue;
+            int got = System.Math.Min(Barter.Quote(far, g.Key, units, get), (int)(room / getKg));
+            if (got <= 0) continue;
+            var (market, sale) = SwapMarket(to, get, got);
+            if (market < 0) continue;
+            double seconds = WaySeconds(from, to) + WaySeconds(to, market);
+            double rate = (sale - cost) / System.Math.Max(crew.leastMinutes * 60.0, seconds);
+            if (sale - cost >= SwapLeast && rate > bestRate)
+            {
+                bestRate = rate;
+                best = (g.Key, units, cost, get, got, market, sale, seconds);
+            }
+        }
+        return best;
+    }
+
+    (int market, int sale) SwapMarket(int from, string good, int count)
+    {
+        int best = -1, bestSale = 0;
+        double bestRate = 0.0;
+        foreach (var p in sea.Places)
+        {
+            var m = economy.At(p);
+            if (m == null || m.barters || p == from) continue;
+            double s = WaySeconds(from, p);
+            if (double.IsInfinity(s)) continue;
+            int sale = 0, spare = economy.Spare(m);
+            for (int k = 0; k < count; k++)
+            {
+                int pays = Market.PriceAt(m, good, m.Stock(good) + 1 + k);
+                if (sale + pays > spare) break;
+                sale += pays;
+            }
+            double rate = sale / System.Math.Max(crew.leastMinutes * 60.0, s);
+            if (sale > 0 && rate > bestRate)
+            {
+                bestRate = rate;
+                best = p;
+                bestSale = sale;
+            }
+        }
+        return (best, bestSale);
+    }
+
+    int SwapStop()
+    {
+        if (!told || boat != AskBoat.Ship || plays == CrewPlays.AsksOnly || cargo.goods.Count > 0 || !Settled(at) || economy.At(at).barters) return -1;
+        int best = -1;
+        double bestRate = 0.0;
+        foreach (var s in economy.settlements.Values)
+        {
+            if (!s.barters) continue;
+            var plan = SwapPlan(at, s.place);
+            if (plan.give == null) continue;
+            double rate = (plan.sale - plan.cost) / System.Math.Max(crew.leastMinutes * 60.0, plan.seconds);
+            if (rate > bestRate)
+            {
+                bestRate = rate;
+                best = s.place;
+            }
+        }
+        return best;
+    }
+
+    void BuyForSwap(int next)
+    {
+        var plan = SwapPlan(at, next);
+        if (plan.give == null) return;
+        economy.ledger.why = "the crew buys goods to swap";
+        int before = strongbox.coins;
+        economy.Buy(strongbox, cargo, at, plan.give, plan.units);
+        int paid = before - strongbox.coins;
+        tally.cargoBought += paid;
+        tally.eraEarned[(int)boat] -= paid;
+        if (cargo.goods.Count == 0) return;
+        swapGood = plan.get;
+        swapCost = paid;
+        cargoTo = next;
+        says?.Invoke($"  bought {cargo.Has(plan.give)} {plan.give} for {paid} to swap at {next} for {plan.get}");
+        Pass(crew.loadMinutes * 60.0, CrewTime.Ashore);
+    }
+
+    void SwapCargo(Settlement s)
+    {
+        if (cargoTo != at || swapGood == null) return;
+        foreach (var g in new List<string>(cargo.goods.Keys))
+        {
+            if (g == swapGood) continue;
+            var (got, gave) = Barter.Swap(s, cargo, g, swapGood);
+            if (got > 0) says?.Invoke($"  swapped {gave} {g} for {got} {swapGood}");
+        }
+        cargoTo = cargo.Has(swapGood) > 0 ? SwapMarket(at, swapGood, cargo.Has(swapGood)).market : -1;
+        says?.Invoke($"  the swapped goods go to {cargoTo}");
+        Pass(crew.loadMinutes * 60.0, CrewTime.Ashore);
+    }
+
+    void SellSwapped()
+    {
+        if (swapGood == null || cargoTo >= 0 && cargoTo != at || cargo.Has(swapGood) == 0) return;
+        economy.ledger.why = "the crew sells what it swapped for";
+        int sold = economy.Sell(cargo, at, swapGood, cargo.Has(swapGood));
+        tally.cargoSold += sold;
+        tally.eraEarned[(int)boat] += sold;
+        if (sold > swapCost)
+        {
+            tally.swapRuns++;
+            tally.swapGain += sold - swapCost;
+        }
+        says?.Invoke($"  sold {swapGood} for {sold}, the goods swapped for it cost {swapCost}");
+        swapGood = null;
+        swapCost = 0;
     }
 
     int BestTrade()
@@ -1136,6 +1297,7 @@ public sealed class PlayedCrew
             Want(p, crew.oldestFirst && double.IsInfinity(a.until) && takenAt.TryGetValue(a.id, out var took) ? took + crew.dropAfterDays * pace.DaySeconds : a.until);
         }
         Want(GoalStop(), double.PositiveInfinity);
+        Want(SwapStop(), double.PositiveInfinity);
         if (cargo.goods.Count > 0) Want(cargoTo, double.PositiveInfinity);
         if (best >= 0) return best;
         if (plays == CrewPlays.TradeOnly && boat != AskBoat.Raft) return BestTrade();

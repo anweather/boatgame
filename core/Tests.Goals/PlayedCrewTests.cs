@@ -4,7 +4,7 @@ using System.Text;
 using NUnit.Framework;
 using UnityEngine;
 
-public class PlayedCrewTests
+public partial class PlayedCrewTests
 {
     const int Home = 0, Rik = 1, Downs = 2, Cove = 3, Harbour = 4, Forest = 5, PoorDivides = 10;
     const float WaypointsWithinKm = 70f, NearIslandsKm = 8f;
@@ -21,7 +21,7 @@ public class PlayedCrewTests
 
     static readonly string[] Names = { "home", "Rik", "the downs", "the cove", "the harbour", "the forest island" };
 
-    sealed class Sea : ICrewSea
+    sealed partial class Sea : ICrewSea
     {
         public readonly int seed;
         public readonly List<Vector2> nodes = new();
@@ -93,9 +93,9 @@ public class PlayedCrewTests
 
         public bool Charted(int place) => true;
         public bool Sighted(int place) => true;
-        public bool Peopled(int place) => !peopledOnly || place <= Harbour;
+        public bool Peopled(int place) => !peopledOnly || place <= Harbour || place == far;
         public string[] GoodsOf(int place) => place == Forest ? new[] { "timber", "resin" } : place > Forest ? islandGoods[place] : PlayedCrewTests.Places[place].goods;
-        public string[] FishOf(int place) => place >= Forest ? new string[0] : PlayedCrewTests.Places[place].fish;
+        public string[] FishOf(int place) => place == far ? FarFish : place >= Forest ? new string[0] : PlayedCrewTests.Places[place].fish;
         public string[] BeastsOf(int place) => new string[0];
         public string[] WrecksOf(int place) => new string[0];
         public float KmBetween(int a, int b) => (nodes[a] - nodes[b]).magnitude / 1000f;
