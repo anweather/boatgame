@@ -4,9 +4,10 @@ using UnityEngine;
 // Where the beach and strand's new plants stand (F60, docs/design/studies/island-flora/ B5 to B8), as numbers from the island's plan, its ground, its layers and its seed alone: the naupaka's hedge just above where the grass meets the sand all round every beach (lower and wider where the weather dries it), a few tree heliotropes on the beach top and the rocky points, tropical almonds behind the hedge and beach mahoganies at the top of the sand leaning out over it, every one clear of the village, its way to the dock, the hill path, the palms, the wrack and each other. The morning glory has no planner of its own: the beach's vines are drawn as it.
 public static class ShoreFlora
 {
-    public const float HedgeCell = 2f, TreeCell = 5f, UprightFrom = 0.78f, HedgeGreenLow = 0.4f, HedgeGreenHigh = 0.97f, HedgeRise = 2.6f;
-    public const float ClearOfStem = 1.4f, TreeClearOfStem = 3f, ClearOfWrack = 0.6f, VillageClear = 1.6f, DockClear = 10f;
-    public const int Most = 1500, MostHeliotropes = 14, MostAlmonds = 8, MostMahoganies = 10;
+    public const float HedgeCell = 1.5f, TreeCell = 5f, UprightFrom = 0.78f, HedgeGreenLow = 0.4f, HedgeGreenHigh = 0.97f, HedgeRise = 2.6f;
+    public const float ClearOfStem = 1f, TreeClearOfStem = 3f, ClearOfWrack = 0.6f, VillageClear = 1.6f, DockClear = 10f;
+    public const float HedgeKept = 0.97f, HedgeOverlap = 0.4f;
+    public const int Most = 3000, MostHeliotropes = 14, MostAlmonds = 8, MostMahoganies = 10;
 
     public static List<FloraPiece> Build(IslandPlan plan, float[] heights, int n, float step, GroundLayers.Map layers, List<PalmPlan.Standing> palms, List<BeachPlants.Piece> beach, List<Vector2> stems)
     {
@@ -81,8 +82,8 @@ public static class ShoreFlora
     {
         if (!InTheHedgeBand(local, h, upright)) return false;
         var world = plan.centre + local;
-        float gaps = Mathf.Clamp01(IslandPlan.Noise(world * 0.03f + new Vector2(311f, 89f)) * 1.6f + 0.75f);
-        return roll < 0.85f * gaps;
+        float gaps = Mathf.Clamp01(IslandPlan.Noise(world * 0.03f + new Vector2(311f, 89f)) * 0.8f + 0.95f);
+        return roll < HedgeKept * gaps;
     }
 
     static bool ChooseTree(IslandPlan plan, Vector2 local, float h, Vector3 normal, float roll, out FloraKind kind)
@@ -216,7 +217,7 @@ public static class ShoreFlora
         if (ot && pt) return d < 0.6f * (o.Reach + p.Reach);
         if (ot) return d < o.trunk + 0.6f * p.Reach + 0.3f;
         if (pt) return d < p.trunk + 0.6f * o.Reach + 0.3f;
-        return d < 0.62f * (o.Reach + p.Reach);
+        return d < HedgeOverlap * (o.Reach + p.Reach);
     }
 
     static bool Apart(List<FloraPiece> pieces, Dictionary<long, List<int>> near, FloraPiece p)

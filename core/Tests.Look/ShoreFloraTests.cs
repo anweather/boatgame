@@ -152,4 +152,22 @@ public class ShoreFloraTests
             Assert.AreEqual(a.colors, b.colors);
         }
     }
+
+    [Test]
+    public void TheHedgeRunsOnAsABand()
+    {
+        var hedge = new List<FloraPiece>();
+        foreach (var p in Home().pieces)
+            if (p.kind == FloraKind.Naupaka) hedge.Add(p);
+        int touching = 0;
+        foreach (var p in hedge)
+            foreach (var q in hedge)
+                if (!q.Equals(p) && (q.Local - p.Local).magnitude < 0.6f * (q.Reach + p.Reach))
+                {
+                    touching++;
+                    break;
+                }
+        TestContext.Out?.WriteLine($"{touching} of {hedge.Count} naupaka touch another");
+        Assert.That(touching, Is.GreaterThanOrEqualTo(hedge.Count * 0.6f), "the hedge's bushes run into each other");
+    }
 }
