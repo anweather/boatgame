@@ -20,3 +20,5 @@ croton-near      10    flora-croton:3,1.7            island  -10  60  -  -  -
 hibiscus-near    10    flora-redhibiscus:3,1.7       island  0    60  -  -  -
 frangipani-near  10    flora-frangipani:5,1.7        island  5    60  -  -  -
 banana-near      10    flora-banana:4,1.7            island  5    60  -  -  -
+glory-afternoon  16    flora-naupaka:2,1.2,180       island  -40  60  -  -  -
+hedge-along      10    flora-naupaka:10,1.7,80,6     island  -4   60  -  -  -

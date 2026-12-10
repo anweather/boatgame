@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The home island's plants in the scene (B212): BeachPlants', InlandPlants' and FallenPalms' pieces in squares of the island, each square's places worked out once, drawn many at a time with Boat/Forest Tree from a buffer of their places as the forest's trees are (ForestStand): the low ones only within Low of the eye, the bushes, screwpines and fallen palms within High, none in a square out of the view; a square crossing Low or High thins its plants away (or in) over TreeLevels.FadeSeconds (F49) rather than stopping, each place carrying its dither band (TreeLevels.Banded), and one out of the view takes its levels at once. Each kind of plant takes its own range of hue and brightness and its leaves' undersides from the flora palette (F60), and shrubs cast no shadow. Islands makes it with the island and draws it while the island itself is shown.
+// The home island's plants in the scene (B212): BeachPlants', InlandPlants' and FallenPalms' pieces in squares of the island, each square's places worked out once, drawn many at a time with Boat/Forest Tree from a buffer of their places as the forest's trees are (ForestStand): the low ones only within Low of the eye, the bushes, screwpines and fallen palms within High, none in a square out of the view; a square crossing Low or High thins its plants away (or in) over TreeLevels.FadeSeconds (F49) rather than stopping, each place carrying its dither band (TreeLevels.Banded), and one out of the view takes its levels at once. Each kind of plant takes its own range of hue and brightness and its leaves' undersides from the flora palette (F60), and shrubs cast no shadow; the morning glory's trumpets open from 5:30 and close at 13:00 (ShoreShapes.GloryOpen). Islands makes it with the island and draws it while the island itself is shown.
 public sealed class PlantStand
 {
     public enum Kind { Vine, SeaGrass, Driftwood, Weed, Shells, Bush, FloweringBush, Screwpine, Fern, Thicket, FallenPalm, RottenPalm }
@@ -11,6 +11,8 @@ public sealed class PlantStand
     public const float FlashCalm = 0.055f, FlashGale = 0.095f, Glossiest = 0f;
 
     public static Vector4 Flash;
+
+    static float Hour => SkyInScene.Handed != null && SkyInScene.Handed.Here ? SkyInScene.Handed.Hour : 12f;
 
     public static Vector4 FlashOf(SwayPlan.Now wind) => new Vector4(Mathf.Clamp01((wind.flapSlow + wind.flapFast - FlashCalm) / (FlashGale - FlashCalm)), wind.slowPhase, 0f, 0f);
     static readonly int Kinds = System.Enum.GetValues(typeof(Kind)).Length;
@@ -22,6 +24,8 @@ public sealed class PlantStand
     }
 
     static Mesh[] meshes;
+    static Mesh gloryClosed;
+    static ForestShapes.Shape gloryClosedShape;
     readonly List<Patch> patches = new();
     readonly Material material;
     readonly List<Matrix4x4>[] near = new List<Matrix4x4>[Kinds];
@@ -107,6 +111,7 @@ public sealed class PlantStand
                 PlantShapes.Bush(false), PlantShapes.Bush(true), PlantShapes.Screwpine(), PlantShapes.Fern(), PlantShapes.Thicket(),
                 PlantShapes.FallenPalm(false), PlantShapes.FallenPalm(true),
             };
+            gloryClosedShape ??= ShoreShapes.GloryClosed();
         }
     }
 
@@ -116,6 +121,7 @@ public sealed class PlantStand
         Prepare();
         meshes = new Mesh[shapes.Length];
         for (int k = 0; k < shapes.Length; k++) meshes[k] = Make(shapes[k], Names[k]);
+        gloryClosed = Make(gloryClosedShape, "Vine closed");
     }
 
     internal static Mesh Make(ForestShapes.Shape s, string name)
@@ -199,7 +205,8 @@ public sealed class PlantStand
         block.SetVector(LeafFlashId, Flash);
         var shadows = Shadowless((Kind)slot) ? UnityEngine.Rendering.ShadowCastingMode.Off : UnityEngine.Rendering.ShadowCastingMode.On;
         var rp = new RenderParams(material) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = extent, matProps = block };
-        Graphics.RenderMeshPrimitives(rp, meshes[slot], 0, list.Count);
+        var mesh = slot == (int)Kind.Vine && !ShoreShapes.GloryOpen(Hour) ? gloryClosed : meshes[slot];
+        Graphics.RenderMeshPrimitives(rp, mesh, 0, list.Count);
     }
 
     public void Release()

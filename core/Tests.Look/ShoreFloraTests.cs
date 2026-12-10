@@ -170,4 +170,23 @@ public class ShoreFloraTests
         TestContext.Out?.WriteLine($"{touching} of {hedge.Count} naupaka touch another");
         Assert.That(touching, Is.GreaterThanOrEqualTo(hedge.Count * 0.6f), "the hedge's bushes run into each other");
     }
+
+    [Test]
+    public void TheMorningGloryOpensInTheMorningAndClosesByAfternoon()
+    {
+        Assert.That(ShoreShapes.GloryOpen(8f), Is.True);
+        Assert.That(ShoreShapes.GloryOpen(16f), Is.False);
+        Assert.That(ShoreShapes.GloryOpen(3f), Is.False);
+        var pinks = FloraPalette.Of(FloraKind.MorningGlory).flowers;
+        int Pink(ForestShapes.Shape sh)
+        {
+            int c = 0;
+            foreach (var col in sh.colors)
+                foreach (var pk in pinks)
+                    if (Mathf.Abs(col.r - pk.r) + Mathf.Abs(col.g - pk.g) + Mathf.Abs(col.b - pk.b) < 0.01f) c++;
+            return c;
+        }
+        Assert.That(Pink(ShoreShapes.Make(FloraKind.MorningGlory, 0, true)), Is.GreaterThan(0), "open trumpets");
+        Assert.That(Pink(ShoreShapes.GloryClosed()), Is.EqualTo(0), "closed, the trumpets furled and faded");
+    }
 }
