@@ -89,4 +89,57 @@ public class GroundLayersTests
         TestContext.Out?.WriteLine($"worn texels: {worn} of {N * N}");
         Assert.Greater(worn, 0);
     }
+
+    static float[] Peak(float top)
+    {
+        var h = new float[N * N];
+        for (int j = 0; j < N; j++)
+            for (int i = 0; i < N; i++)
+            {
+                var at = new Vector2(-Half + i * Step, -Half + j * Step);
+                h[j * N + i] = top * Mathf.Clamp01(1f - at.magnitude / 95f) - 2f;
+            }
+        return h;
+    }
+
+    static float Wet(GroundLayers.Layers l) => l.lush - l.dry;
+
+    [Test]
+    public void ATallIslandsWeatherSideIsTheWetSide()
+    {
+        var map = GroundLayers.Make(Peak(300f), N, Step, Half, East, 1);
+        float weather = 0f, lee = 0f;
+        int count = 0;
+        for (float r = 25f; r <= 70f; r += 15f)
+            for (float a = -40f; a <= 40f; a += 20f, count++)
+            {
+                var way = new Vector2(Mathf.Cos(a * Mathf.Deg2Rad), Mathf.Sin(a * Mathf.Deg2Rad));
+                weather += Wet(map.At(way * r));
+                lee += Wet(map.At(new Vector2(-way.x, way.y) * r));
+            }
+        TestContext.Out?.WriteLine($"a 300 m island: wet facing the weather {weather / count:F2}, on the lee {lee / count:F2}");
+        Assert.Greater(weather / count, lee / count + 0.15f);
+    }
+
+    static string Fingerprint(GroundLayers.Map map)
+    {
+        using var sha = System.Security.Cryptography.SHA256.Create();
+        return System.BitConverter.ToString(sha.ComputeHash(map.rgba), 0, 8).Replace("-", "");
+    }
+
+    [Test]
+    public void ALowIslandsGroundIsAsItWas()
+    {
+        var ridge = Fingerprint(GroundLayers.Make(Ridge(), N, Step, Half, East, 1));
+        var low = Fingerprint(GroundLayers.Make(Peak(40f), N, Step, Half, East, 1));
+        var plan = IslandPlan.MakeHome(1);
+        var heights = BeachPlants.Heights(plan, out int n, out float step);
+        var home = Fingerprint(GroundLayers.Make(heights, n, step, plan.half, GroundLayers.WeatherFrom(1), plan.seed));
+        TestContext.Out?.WriteLine($"ridge {ridge}, a 40 m peak {low}, the home island {home}");
+        Assert.AreEqual(KeptRidge, ridge);
+        Assert.AreEqual(KeptLow, low);
+        Assert.AreEqual(KeptHome, home);
+    }
+
+    const string KeptRidge = "6E0DDD67F9FC3F8C", KeptLow = "7A1C85C6DA6716D4", KeptHome = "A5EB03B544146C8D";
 }

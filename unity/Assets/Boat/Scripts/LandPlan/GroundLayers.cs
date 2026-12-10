@@ -1,13 +1,15 @@
 using UnityEngine;
 
 // The ground's layers as numbers (B93), made with an island's ground on its thread: from the heights and the side the
-// weather comes from, how lush each place is (hollows), how dry (ridges, the weather side, the heights), its large soft
+// weather comes from, how lush each place is (hollows), how dry (ridges, the weather side, the heights; on an island
+// tall enough to make its own rain, F61, the weather slope is the lush one and the lee the dry one), its large soft
 // patches and its bare worn spots from the island's seed. Land.shader reads the map (GroundLayers.hlsl) to colour the
 // grass, and the grass that grows from it takes the same weights.
 public static class GroundLayers
 {
     public const float HollowReach = 24f, HollowDeep = 2.5f, RidgeHigh = 2.5f, Felt = 0f, FullyFacing = 0.35f;
     public const float RidgeDries = 0.45f, WeatherDries = 0.4f, HeightDries = 0.25f, HighFrom = 0.4f;
+    public const float RainsFrom = 80f, RainsFull = 120f, WeatherWets = 0.85f, LeeDries = 0.5f, ShoreFrom = 6f, ShoreTo = 14f;
     public const float PatchWide = 110f, PatchNear = 38f, WornWide = 22f, WornMost = 0.8f;
 
     public struct Layers
@@ -47,6 +49,7 @@ public static class GroundLayers
         int reach = Mathf.Max(1, Mathf.RoundToInt(HollowReach * 0.5f / step));
         var around = Blur(Blur(ground, n, reach), n, reach);
         var from = weatherFrom.normalized;
+        float rains = Smooth(RainsFrom, RainsFull, top);
         var wide = new Vector2(Seeded.Unit(seed, 1) * 1000f, Seeded.Unit(seed, 2) * 1000f);
         var near = new Vector2(Seeded.Unit(seed, 3) * 1000f, Seeded.Unit(seed, 4) * 1000f);
         var bare = new Vector2(Seeded.Unit(seed, 5) * 1000f, Seeded.Unit(seed, 6) * 1000f);
@@ -59,11 +62,13 @@ public static class GroundLayers
                 float h = ground[k];
                 int l = Mathf.Max(i - 1, 0), r = Mathf.Min(i + 1, n - 1), d = Mathf.Max(j - 1, 0), u = Mathf.Min(j + 1, n - 1);
                 var downhill = -new Vector2((around[j * n + r] - around[j * n + l]) / ((r - l) * step), (around[u * n + i] - around[d * n + i]) / ((u - d) * step));
-                float lush = Smooth(0f, HollowDeep, around[k] - h);
-                float ridge = Smooth(0f, RidgeHigh, h - around[k]);
                 float facing = Smooth(Felt, FullyFacing, Vector2.Dot(downhill, from));
+                float inland = rains * Smooth(ShoreFrom, ShoreTo, h);
+                float lush = Mathf.Max(Smooth(0f, HollowDeep, around[k] - h), WeatherWets * facing * inland);
+                float ridge = Smooth(0f, RidgeHigh, h - around[k]);
                 float high = top > 0f ? Smooth(HighFrom, 1f, h / top) : 0f;
-                float dry = Mathf.Clamp01(RidgeDries * ridge + WeatherDries * facing + HeightDries * high);
+                float lee = Smooth(Felt, FullyFacing, -Vector2.Dot(downhill, from));
+                float dry = Mathf.Clamp01(RidgeDries * ridge + WeatherDries * facing * (1f - inland) + HeightDries * high * (1f - rains) + LeeDries * lee * inland);
                 float patch = Mathf.Clamp01(0.5f + IslandPlan.Noise(at / PatchWide + wide) * 1.1f + IslandPlan.Noise(at / PatchNear + near) * 0.6f);
                 float worn = Smooth(0.12f, 0.32f, IslandPlan.Noise(at / WornWide + bare)) * Smooth(0.2f, 0.6f, dry) * WornMost;
                 map.rgba[k * 4] = Byte(lush);
