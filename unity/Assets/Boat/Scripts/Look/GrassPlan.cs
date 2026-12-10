@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // The grass in the shader (B98), as numbers: the phases of the bands of light and dark that run down the wind over
-// the grass, from the game's clock; where grass may stand (not in the village, on its way to the dock, on the hill
+// the grass, from the game's clock; where grass may stand (not in the village, on its way to the dock (since C149 only where the village's own ground is trodden, cut by the shader through IslandPlan.VillageGround's mask), on the hill
 // path or round the shrine, nor where the island's plan says the ground is bare: a city's streets, C38; on the drawn grid, cleared a grid's diagonal wider, since the shells' grass is blended
 // between the grid's points and spilled over the path before, B245); and the patch of the ground's grid near the view
 // that the shells of grass are drawn on, each point with its generated island's look (F42, MadeLooks.Drawn) so the blades
@@ -55,7 +55,7 @@ public static class GrassPlan
             var way = plan.made.WayAt(local);
             if (way.z > 0f) clear = Mathf.SmoothStep(0f, 1f, (new Vector2(way.x, way.y).magnitude - way.z - 0.15f - grid * GridReach) / PathFade);
         }
-        if (plan.villageRound > 0f)
+        if (plan.villageRound > 0f && plan.VillageGround == null)
         {
             var v = world - plan.village;
             float round = plan.villageRound * VillageOut;

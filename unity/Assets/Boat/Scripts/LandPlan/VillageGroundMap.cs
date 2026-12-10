@@ -1,0 +1,25 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// The home village's own ground as the island's ground takes it (C149), in the island's frame: a map of four bytes a texel (how trodden, how worn bare, how damp at a foot, how wet under a drip line) that the land's shader reads over its own look; the ground the grass, the plants and the rocks keep off (where it is trodden); and the small plants tucked at the homes' feet, which the island's plants lay with their own. Filled by whoever lays the village (IslandPlan.VillageGroundOf); none, and the village's round is kept bare as before.
+public sealed class VillageGroundMap
+{
+    public Vector2 corner;
+    public float texel;
+    public int width, height;
+    public byte[] rgba;
+    public KeptGround bare;
+    public readonly List<(Vector2 local, float size, float turn, bool fern)> plants = new();
+
+    public Vector4 Rect => new(corner.x, corner.y, 1f / (texel * width), 1f / (texel * height));
+
+    public static KeptGround Trodden(Vector2 corner, float texel, int width, int height, byte[] rgba)
+    {
+        var lo = corner + Vector2.one * (texel * 2.5f);
+        var kept = new KeptGround(lo, lo + new Vector2(width - 4, height - 4) * texel, texel);
+        for (int j = 0; j < Mathf.Min(height, kept.deep); j++)
+            for (int i = 0; i < Mathf.Min(width, kept.wide); i++)
+                kept.cells[j * kept.wide + i] = rgba[(j * width + i) * 4];
+        return kept;
+    }
+}

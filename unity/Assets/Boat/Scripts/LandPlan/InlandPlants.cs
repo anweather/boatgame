@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The plants inland (B96), as numbers: low bushes (some flowering) and screwpines on stilt roots on the grass just behind the beach, ferns in the lush hollows and under the palms' crowns, denser growth (thickets) in the deepest hollows, and the dry ridges, worn spots and hilltop left open grass. Each piece's kind, place, turn, size and how dense it stands (for the walking pace, Footing) come from the island's ground as drawn, its ground's layers (GroundLayers) and its seed (D2); none in the water, in the village or its way to the dock, on the hill path or round the shrine, by a palm's foot, a rock or a flax stand, on a beach plant, across the line where a swimmer washes up nor where one comes to. Plain arithmetic for the island's worker thread; Islands draws them and keeps each island's stand for Footing.
+// The plants inland (B96), as numbers: low bushes (some flowering) and screwpines on stilt roots on the grass just behind the beach, ferns in the lush hollows and under the palms' crowns, denser growth (thickets) in the deepest hollows, and the dry ridges, worn spots and hilltop left open grass. Each piece's kind, place, turn, size and how dense it stands (for the walking pace, Footing) come from the island's ground as drawn, its ground's layers (GroundLayers) and its seed (D2); none in the water, in the village or its way to the dock (but the small ferns and bushes the village tucks at its homes' backs and sides, C149, IslandPlan.VillageGround), on the hill path or round the shrine, by a palm's foot, a rock or a flax stand, on a beach plant, across the line where a swimmer washes up nor where one comes to. Plain arithmetic for the island's worker thread; Islands draws them and keeps each island's stand for Footing.
 public static class InlandPlants
 {
     public enum Kind { Bush, FloweringBush, Screwpine, Fern, Thicket }
@@ -95,7 +95,21 @@ public static class InlandPlants
                 if (!Apart(pieces, near, piece)) continue;
                 Keep(pieces, near, piece);
             }
+        Tucked(plan, pieces, GroundAt);
         return pieces;
+    }
+
+    static void Tucked(IslandPlan plan, List<Piece> pieces, System.Func<Vector2, float> ground)
+    {
+        var village = plan.VillageGround;
+        if (village == null) return;
+        int k = 0;
+        foreach (var (local, size, turn, fern) in village.plants)
+        {
+            var kind = fern ? Kind.Fern : Kind.Bush;
+            float high = fern ? Mathf.Lerp(0.45f, 0.85f, size) : Mathf.Lerp(0.5f, 0.9f, size);
+            pieces.Add(new Piece { kind = kind, at = new Vector3(local.x, ground(local), local.y), size = new Vector3(size, high, size * 0.9f), turn = turn, dense = DenseOf(kind), shape = k++ % 4 });
+        }
     }
 
     static float U(IslandPlan plan, int index, int salt) => Seeded.Unit(plan.seed * 41 + salt * 1559, 1900000 + index);

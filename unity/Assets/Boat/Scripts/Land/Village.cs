@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // The home village (D6; GLOSSARY: village), as it looks: grass huts in a ring round a clearing of
-// trodden earth on the home island's shore by the gap, an open shelter, logs to sit on round a fire,
+// trodden earth (since C149 drawn into the island's own ground, IslandPlan.VillageGround, where the village's plan gives one; else a disc) on the home island's shore by the gap, an open shelter, logs to sit on round a fire,
 // and a dock out into the lagoon to bring a boat to. Where it stands is the island plan's
 // (IslandPlan.village: the ground is levelled for it and no palms grow on it), so it is the same every
 // time (D2). The fire and the two torches at the dock's head are lit from dusk to dawn, by the shared
@@ -99,9 +99,12 @@ public class Village : MonoBehaviour
         var toSea = new Vector3(plan.villageWay.x, 0f, plan.villageWay.y);
         float facing = Mathf.Atan2(toSea.x, toSea.z) * Mathf.Rad2Deg;
 
-        var ground = Round("Clearing", earth, middle + Vector3.up * 0.02f, 16f, 0.04f, Quaternion.identity, false);
-        Block(earth)?.Disc(middle + Vector3.up * 0.02f, 8f, 0.04f, VillageLevels.WideSides);
-        ground.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        if (plan.VillageGround == null)
+        {
+            var ground = Round("Clearing", earth, middle + Vector3.up * 0.02f, 16f, 0.04f, Quaternion.identity, false);
+            Block(earth)?.Disc(middle + Vector3.up * 0.02f, 8f, 0.04f, VillageLevels.WideSides);
+            ground.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
 
         var laid = HutPlan.All(seed, middle, facing);
         for (int i = 0; i < laid.Count; i++) Hut(laid[i], i);

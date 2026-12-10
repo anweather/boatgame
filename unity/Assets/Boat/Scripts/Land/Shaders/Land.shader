@@ -14,6 +14,7 @@
 // Its green looks toned to the home island's and grained by its layers (F42, a over 1: MadeLooks.Toned, MadeTurf).
 // An island's near and far ground and rocks cross-fade by the LoD dither at their line (F51, SmallLevels, LOD_FADE_CROSSFADE).
 // The valley isle's cells drawn on it (I26b, ValleyCells.hlsl): burning ground aglow, scorched charred, wet darker and glossy.
+// The home village's own ground (C149, VillageGroundMap): trodden earth where its plan clears it (r), worn bare and darker down its ways and in rings at its doors and seats (g), damp at every foot (b, lusher where it is grass), wetter under its roofs' drip (a), each edge broken by noise finer than its map.
 Shader "Boat/Land"
 {
     Properties
@@ -35,6 +36,8 @@ Shader "Boat/Land"
         _LitterShare ("How much of the floor under a canopy is litter", Float) = 0
         _Columns ("Basalt columns in the cliffs", Float) = 0
         _MadeLook ("A generated island's own ground looks", Float) = 0
+        _VillageGround ("The village's own ground", 2D) = "black" {}
+        _VillageGroundRect ("The village's ground's place", Vector) = (0, 0, 0, 0)
     }
     SubShader
     {
@@ -57,6 +60,7 @@ Shader "Boat/Land"
         TEXTURE2D(_SeaSmall1);
         TEXTURE2D(_WetSandTex);
         TEXTURE2D(_PalmShade);
+        TEXTURE2D(_VillageGround);
         float4 _WetSandRect, _WetSandLook;
 
         float WetSandAt(float2 texelAt, float2 size)
@@ -96,7 +100,7 @@ Shader "Boat/Land"
 
         CBUFFER_START(UnityPerMaterial)
         half4 _Sand, _Grass, _Lush, _Dry, _Earth, _Rock, _Reef, _Worn, _Litter;
-        float4 _PalmShadeRect, _GroundLayersRect;
+        float4 _PalmShadeRect, _GroundLayersRect, _VillageGroundRect;
         float _Wet, _Columns, _MadeLook, _LitterShare;
         CBUFFER_END
 
@@ -304,6 +308,25 @@ Shader "Boat/Land"
                 float worn = input.color.b * smoothstep(0.15, 0.55, input.color.b + (Noise(q * 2.3) - 0.5) * 0.5);
                 half3 trodden = _Worn.rgb * (0.78 + 0.34 * rough) * lerp(half3(1, 1, 1), half3(0.86, 0.9, 0.95), smoothstep(0.6, 0.8, Noise(q * 0.9)));
                 color = lerp(color, trodden, worn);
+                half4 village = SAMPLE_TEXTURE2D_LOD(_VillageGround, sampler_LinearClamp, (q - _VillageGroundRect.xy) * _VillageGroundRect.zw, 0);
+                [branch] if (any(village > 0.004))
+                {
+                    float broken = (Noise(q * 1.3 + 5.0) - 0.5) * 0.42 + (Noise(q * 4.1 + 17.0) - 0.5) * 0.24 + (Noise(q * 13.0 + 31.0) - 0.5) * 0.1;
+                    float trod = smoothstep(0.3, 0.7, village.r + broken);
+                    half3 earth = lerp(_Worn.rgb, _Sand.rgb * half3(0.82, 0.78, 0.72), 0.45 + 0.3 * Noise(q * 0.45 + 3.0)) * (0.88 + 0.24 * rough);
+                    earth = lerp(_Sand.rgb * half3(0.9, 0.87, 0.82) * (0.92 + 0.12 * rough), earth, smoothstep(0.15, 0.55, green));
+                    earth *= lerp(half3(1.0, 1.0, 1.0), half3(0.9, 0.92, 0.96), smoothstep(0.55, 0.8, Noise(q * 2.2 + 9.0)));
+                    color = lerp(color, earth, trod);
+                    float bareWorn = smoothstep(0.2, 0.75, village.g + broken * 0.7) * trod;
+                    color = lerp(color, color * half3(0.86, 0.83, 0.8), bareWorn * 0.7);
+                    float dampHere = village.b * (0.75 + 0.5 * Noise(q * 3.3 + 11.0));
+                    float lushHere = dampHere * green * (1.0 - trod);
+                    color = lerp(color, _Lush.rgb * (0.75 + 0.35 * rough), saturate(lushHere * 0.65));
+                    color *= lerp(1.0, 0.82, saturate(dampHere * (0.3 + 0.5 * trod)));
+                    float drip = village.a * (0.55 + 0.45 * Noise(q * 9.0 + 23.0));
+                    color *= lerp(1.0, 0.84, drip);
+                    worn = max(worn, trod);
+                }
                 float coral = input.color.r * smoothstep(0.5, -0.2, p.y);
                 color = lerp(color, _Reef.rgb * (0.55 + 0.9 * Noise(q * 0.9)) * lerp(half3(1, 1, 1), half3(1.1, 0.8, 0.75), Noise(q * 0.23)), coral);
 

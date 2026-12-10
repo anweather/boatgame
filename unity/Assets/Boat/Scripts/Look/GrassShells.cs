@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 // The shells of grass on one island's ground near the view (B98): the patch of the ground's grid GrassPlan picks
-// round the view, as a mesh, drawn GrassPlan.Shells times with Grass.shader, each shell a little higher; built again on a worker into kept lists when the view has moved 6 m (T86), only its upload on the main thread; where the island's plan keeps ground clear (C66, IslandPlan.built: a great city's floors) a texture of it cuts the blades.
+// round the view, as a mesh, drawn GrassPlan.Shells times with Grass.shader, each shell a little higher; built again on a worker into kept lists when the view has moved 6 m (T86), only its upload on the main thread; where the island's plan keeps ground clear (C66, IslandPlan.built: a great city's floors; C149, the home village's trodden ground) a texture of it cuts the blades.
 public sealed class GrassShells
 {
     public static bool Hidden { get; set; }
@@ -39,7 +39,7 @@ public sealed class GrassShells
             shells[s].SetFloat(ShellId, (s + 1f) / shells.Length);
             shells[s].SetFloat(SlabId, GrassPlan.Slab);
         }
-        Kept(plan.built);
+        Kept(plan.built ?? plan.VillageGround?.bare);
     }
 
     void Kept(KeptGround kept)

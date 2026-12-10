@@ -1,12 +1,14 @@
-// The ground's stain on built things (C145, the villages' grounding): where a test ground has handed the kit its heights (_KitGroundOn, _KitGroundHeight over _KitGroundRect), a surface low over the ground is dirtied toward damp earth and moss, not as an even band but broken: splashed dirt in fine soft-edged flecks thickest at the foot, moss in blots within the first half metre or so, a ragged wash of damp between them fading upward, less on faces that look up; a limewashed or cob wall (KitWashed, its renderer's rendering layer) weathered finely, nothing blotchy at 5 to 20 m: thin grey-brown and green streaks running down from under the eaves for a varying length (a faint wash of them where a pixel spans several), a few small flakes where the wash is gone to the stone under it (more near the foot), and a grime fading up from the foot; a hollow cottage's inner lining (KitSheltered) kept clean of both; elsewhere the surface is as it was.
+// The ground's stain on built things (C145, the villages' grounding): where a test ground has handed the kit its heights (_KitGroundOn, _KitGroundHeight over _KitGroundRect), a surface low over the ground is dirtied toward damp earth and moss, not as an even band but broken: splashed dirt in fine soft-edged flecks thickest at the foot, moss in blots within the first half metre or so, a ragged wash of damp between them fading upward, less on faces that look up; a limewashed or cob wall (KitWashed, its renderer's rendering layer) weathered finely, nothing blotchy at 5 to 20 m: thin grey-brown and green streaks running down from under the eaves for a varying length (a faint wash of them where a pixel spans several), a few small flakes where the wash is gone to the stone under it (more near the foot), and a grime fading up from the foot; a hollow cottage's inner lining (KitSheltered) kept clean of both; elsewhere the surface is as it was. On a shore (_KitGroundShore, the home village, C149) the stain is splashed sand and damp, no moss, the ground read a little out from the face along its normal so a hut's inner face reads the floor's mark (no stain) and its outer face the ground, and the heights' marks for none (over 5000 m up or down: inside a home, the sea) leave a surface clean.
 #ifndef BOAT_KIT_GROUND_INCLUDED
 #define BOAT_KIT_GROUND_INCLUDED
 
 TEXTURE2D(_KitGroundHeight);
 float4 _KitGroundRect;
-float _KitGroundOn;
+float _KitGroundOn, _KitGroundShore;
 
 static const half3 KitGroundEarth = half3(0.36, 0.31, 0.23), KitGroundMoss = half3(0.4, 0.5, 0.22), KitGroundSplash = half3(0.32, 0.27, 0.2);
+static const half3 KitShoreDamp = half3(0.5, 0.44, 0.36), KitShoreSand = half3(0.86, 0.76, 0.6), KitShoreSplash = half3(0.42, 0.36, 0.28);
+static const float KitShoreOut = 0.3, KitGroundNone = 5000.0;
 static const float KitGroundLow = 0.3, KitGroundRagged = 0.55, KitGroundMost = 0.62, KitGroundFleck = 0.3, KitGroundMossHigh = 0.6;
 static const uint KitWashed = 1u << 11;
 static const uint KitSheltered = 1u << 12;
@@ -36,14 +38,17 @@ float KitGroundAlong(float3 positionWS, float3 normalWS)
     return lerp(dot(positionWS.xz, float2(-flat.y, flat.x)), positionWS.x + positionWS.z * 0.7, saturate(abs(normalWS.y) * 1.5));
 }
 
-float KitGroundAbove(float3 positionWS, out bool known)
+float KitGroundAbove(float3 positionWS, float3 normalWS, out bool known)
 {
     known = false;
     if (_KitGroundOn < 0.5) return 0.0;
-    float2 uv = (positionWS.xz - _KitGroundRect.xy) * _KitGroundRect.zw;
+    float2 at = positionWS.xz + normalize(normalWS.xz + float2(1e-4, 0.0)) * (KitShoreOut * _KitGroundShore * (1.0 - saturate(abs(normalWS.y) * 1.5)));
+    float2 uv = (at - _KitGroundRect.xy) * _KitGroundRect.zw;
     if (any(uv < 0.0) || any(uv > 1.0)) return 0.0;
+    float ground = _KitGroundShore > 0.5 ? SAMPLE_TEXTURE2D_LOD(_KitGroundHeight, sampler_point_clamp, uv, 0).r : SAMPLE_TEXTURE2D_LOD(_KitGroundHeight, sampler_linear_clamp, uv, 0).r;
+    if (abs(ground) > KitGroundNone) return 0.0;
     known = true;
-    return positionWS.y - SAMPLE_TEXTURE2D_LOD(_KitGroundHeight, sampler_linear_clamp, uv, 0).r;
+    return positionWS.y - ground;
 }
 
 void ApplyKitWash(float3 positionWS, float3 normalWS, float along, float above, bool known, inout SurfaceData surface)
@@ -75,7 +80,7 @@ void ApplyKitGround(float3 positionWS, float3 normalWS, float ragged, float patc
 {
     if ((GetMeshRenderingLayer() & KitSheltered) != 0u) return;
     bool known;
-    float above = KitGroundAbove(positionWS, known);
+    float above = KitGroundAbove(positionWS, normalWS, known);
     float along = KitGroundAlong(positionWS, normalWS);
     ApplyKitWash(positionWS, normalWS, along, above, known, surface);
     if (!known) return;
@@ -90,6 +95,12 @@ void ApplyKitGround(float3 positionWS, float3 normalWS, float ragged, float patc
     float splashed = lerp(near * 0.45, smoothstep(1.0 - near, 1.15 - near, fleck) * (0.5 + 0.5 * near), fine) * 0.6;
     float blot = smoothstep(0.55, 0.72, KitGroundValue(float2(along * 1.7, positionWS.y * 2.4)) * 0.7 + patchy * 0.3);
     float moss = blot * saturate(1.0 - above / KitGroundMossHigh);
+    if (_KitGroundShore > 0.5)
+    {
+        surface.albedo = lerp(surface.albedo, surface.albedo * KitShoreDamp, stain * KitGroundMost * facing);
+        surface.albedo = lerp(surface.albedo, surface.albedo * lerp(KitShoreSplash, KitShoreSand, 0.4 + 0.3 * fleck) * (0.85 + 0.3 * wash), splashed * facing * 0.8);
+        return;
+    }
     surface.albedo = lerp(surface.albedo, surface.albedo * KitGroundEarth, stain * KitGroundMost * facing);
     surface.albedo = lerp(surface.albedo, surface.albedo * KitGroundSplash * (0.8 + 0.4 * wash), splashed * facing);
     surface.albedo = lerp(surface.albedo, surface.albedo * KitGroundMoss * (0.75 + 0.5 * fleck), moss * 0.85 * facing);

@@ -69,6 +69,27 @@ public sealed class IslandPlan
     public IMadeGround made;
     public System.Func<Vector2, bool> bare;
     public static System.Func<IslandPlan, Vector2, float, float> VillageWorks;
+    public static System.Func<IslandPlan, VillageGroundMap> VillageGroundOf;
+    readonly object villageGroundGate = new();
+    VillageGroundMap villageGround;
+    bool villageGroundAsked;
+
+    public VillageGroundMap VillageGround
+    {
+        get
+        {
+            if (villageRound <= 0f || VillageGroundOf == null) return null;
+            lock (villageGroundGate)
+            {
+                if (!villageGroundAsked)
+                {
+                    villageGroundAsked = true;
+                    villageGround = VillageGroundOf(this);
+                }
+                return villageGround;
+            }
+        }
+    }
     public KeptGround built;
     public bool outline, coarse;
     public static IIslandSource Source

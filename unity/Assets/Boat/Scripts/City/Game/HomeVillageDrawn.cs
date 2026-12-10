@@ -2,14 +2,14 @@ using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using UnityEngine;
 
-// The starting village laid again fresh (C149), filled into the land's face (VillageHomes) as the game's assemblies load: the island maker's plan (HomeVillage.Lay) on the home island's own ground, kept a plan per island; its round huts handed to the village as the huts play walks into (the walk-in hut at index 2, each on a stone footing or the old folk's stone platform), the old folk's pad cut and filled into the island's ground (IslandPlan.VillageWorks), and the rest drawn in the building kit's plain looks as the test grounds draw theirs: the long houses of woven walls under long thatch on stilts or stone footings with a notched log to the door, the open canoe shed on posts, the pad's stone face and kerb, the canoes drawn up with their outriggers, the net racks and the heap of floats, and every household's things inside and out.
+// The starting village laid again fresh (C149), filled into the land's face (VillageHomes) as the game's assemblies load: the island maker's plan (HomeVillage.Lay) on the home island's own ground, kept a plan per island; its round huts handed to the village as the huts play walks into (the walk-in hut at index 2, each on a stone footing or the old folk's stone platform), the old folk's pad cut and filled into the island's ground (IslandPlan.VillageWorks), and the rest drawn in the building kit's plain looks as the test grounds draw theirs: the long houses of woven walls under long thatch on stilts or stone footings with a notched log to the door, the open canoe shed on posts, the pad's stone face and kerb, the canoes drawn up with their outriggers, the net racks and the heap of floats, and every household's things inside and out; its ground drawn into the island's (IslandPlan.VillageGround: HomeVillageGround's map in the island's frame, the trodden mask, the tucked plants) and the kit's stain handed its heights as a shore (KitGroundStain).
 public static class HomeVillageDrawn
 {
     static readonly object gate = new();
     static readonly ConditionalWeakTable<IslandPlan, HomeVillagePlan> laid = new();
     [System.ThreadStatic] static bool laying;
 
-    const float EndsOut = 1.3f, SidesOut = 1.2f, Course = 0.24f, Reach = 80f, WallThick = 0.07f, DoorWide = 0.9f, DoorHigh = 1.7f, Overhang = 0.55f, StiltThick = 0.14f, FootingOut = 0.25f;
+    const float EndsOut = HomeVillageGround.EavesEnds, SidesOut = HomeVillageGround.EavesSides, Course = 0.24f, Reach = 80f, WallThick = 0.07f, DoorWide = 0.9f, DoorHigh = 1.7f, Overhang = HomeVillageGround.Overhang, StiltThick = 0.14f, FootingOut = 0.25f;
     static readonly int[] RoundOrder = { HomeVillageData.Weaver, HomeVillageData.NetMender, HomeVillageData.Kept, HomeVillageData.Elders, HomeVillageData.ReefFamily };
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
@@ -18,6 +18,34 @@ public static class HomeVillageDrawn
         VillageHomes.Laid = new Homes();
         Village.HomesDrawn = Draw;
         IslandPlan.VillageWorks = Worked;
+        IslandPlan.VillageGroundOf = GroundOf;
+    }
+
+    static VillageGroundMap GroundOf(IslandPlan island)
+    {
+        if (island.path == null) return null;
+        var plan = PlanOf(island);
+        var map = HomeVillageGround.Of(plan);
+        var g = new VillageGroundMap { corner = map.corner - island.centre, texel = map.texel, width = map.width, height = map.height, rgba = map.rgba };
+        g.bare = VillageGroundMap.Trodden(g.corner, g.texel, g.width, g.height, g.rgba);
+        foreach (var t in HomeVillageGround.Tucked(plan)) g.plants.Add((t.at - island.centre, t.size, t.turn, t.fern));
+        return g;
+    }
+
+    const float StainTexel = 0.25f;
+
+    static void Stain(HomeVillagePlan plan)
+    {
+        var (lo, hi) = HomeVillageGround.Bounds(plan);
+        int w = Mathf.CeilToInt((hi.x - lo.x) / StainTexel), h = Mathf.CeilToInt((hi.y - lo.y) / StainTexel);
+        var heights = new float[w * h];
+        for (int j = 0; j < h; j++)
+            for (int i = 0; i < w; i++)
+                heights[j * w + i] = HomeVillageGround.Stained(plan, lo + new Vector2((i + 0.5f) * StainTexel, (j + 0.5f) * StainTexel));
+        var t = new Texture2D(w, h, TextureFormat.RFloat, false, true) { name = "Home village's ground for the stain", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Point, hideFlags = HideFlags.DontSave };
+        t.SetPixelData(heights, 0);
+        t.Apply(false, true);
+        KitGroundStain.Show(t, lo, new Vector2(w * StainTexel, h * StainTexel), true);
     }
 
     public static HomeVillagePlan PlanOf(IslandPlan island)
@@ -82,6 +110,7 @@ public static class HomeVillageDrawn
         var island = IslandPlan.Home(seed);
         if (island.villageRound <= 0f) return;
         var plan = PlanOf(island);
+        Stain(plan);
         var built = new KitMesh();
         var things = new KitMesh();
         var homes = new GameObject("Home village's long houses").transform;
