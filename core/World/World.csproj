@@ -69,6 +69,10 @@
     <Compile Include="$(Game)Far/IslandFar.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/ForestShapes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/PlantShapes.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Look/PlantRecipe.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Look/PlantKit.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Look/FloraZones.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Look/FloraSection.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/FallenPalms.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/SwayPlan.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)BoatPlan/Grip.cs" Link="Game/%(Filename)%(Extension)" />
@@ -162,6 +166,8 @@
     <Compile Include="$(Game)Materials/Swatch.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Materials/Swatches.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Materials/TintRatio.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Materials/FloraKind.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Materials/FloraPalette.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/ThatchShape.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/TubShape.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/HutPlan.cs" Link="Game/%(Filename)%(Extension)" />

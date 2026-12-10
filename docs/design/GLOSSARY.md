@@ -997,6 +997,17 @@ and the sailing word follows once in brackets.
   hangs over one of its two bars, up to 24. What it holds is seen by the
   bundles on it.
 
+**Flora kind**, the **flora palette**, the **plant kit**, a **flora zone** and the **flora section**
+: The warm islands' plants (F60, `docs/design/studies/island-flora/`): a **flora kind** is one plant the islands grow
+  (`FloraKind`: the home island's eight of today and the study's first 27 new ones); the **flora palette** gives each its
+  three leaf greens (sunlit, mid, shade), underside, new and dead leaf, flowers, fruit, bark, other leaf forms and the
+  range a plant's own tint moves in (`FloraPalette`, in the material library); the **plant kit** gives each one recipe
+  (`PlantKit`: crown, trunk, branching, leaf, habit, height range, zone and band) made in three or four **variations**
+  (young, old, flowering, wind-combed). A **flora zone** is the band of the island a place lies in, from the reef flat
+  over the beach, the strand, the salt scrub, the village gardens, the lowland, the stream bank and the dry slope to the
+  hilltop (`FloraZones`); the **flora section** is the walk from beyond the reef to the summit the picture of it is
+  painted along (`FloraSection`).
+
 **Fog**
 : Cloud lying on the sea (B60, `Fog`): you see a few dozen metres (`fogSee`,
   40 m at its thickest). About once a day at a place in the home waters
