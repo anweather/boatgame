@@ -151,6 +151,7 @@ public sealed class KitRecipe
     public readonly List<KitPart> parts = new();
     public readonly List<string> partLooks = new();
     public readonly List<KitSolid> near = new(), block = new(), inside = new(), within = new(), windows = new(), glows = new();
+    public readonly List<GabledThatch.Laid> thatches = new();
     public readonly List<KitRoom> rooms = new(), thresholds = new();
     readonly List<KitLeaf> leaves = new();
     readonly List<KitLeaf.Choice> choices = new();

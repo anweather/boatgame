@@ -133,7 +133,7 @@ public static class KitShell
         {
             b.Bounds(out var lo, out var hi);
             if (lo.y > OnTheGround || x < lo.x || x > hi.x || z < lo.z || z > hi.z) continue;
-            bool round = b.shape == SolidShape.Cone || b.shape == SolidShape.Dome || b.shape == SolidShape.Round || b.shape == SolidShape.RoundThatch;
+            bool round = b.shape == SolidShape.Cone || b.shape == SolidShape.Dome || b.shape == SolidShape.Round || b.shape == SolidShape.Smooth || b.shape == SolidShape.RoundThatch;
             if (!round) return true;
             float u = (x - (lo.x + hi.x) * 0.5f) / Mathf.Max(1e-3f, (hi.x - lo.x) * 0.5f), v = (z - (lo.z + hi.z) * 0.5f) / Mathf.Max(1e-3f, (hi.z - lo.z) * 0.5f);
             if (u * u + v * v <= 1f) return true;

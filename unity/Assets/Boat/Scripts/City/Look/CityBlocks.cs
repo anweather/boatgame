@@ -273,7 +273,7 @@ public sealed class CityBlocks
             float from = lo.y - drop - CarriedUnder, to = lo.y;
             var size = new Vector3(hi.x - lo.x, 0f, hi.z - lo.z);
             var mid = new Vector3((lo.x + hi.x) * 0.5f, 0f, (lo.z + hi.z) * 0.5f);
-            bool round = s.shape == SolidShape.Round || s.shape == SolidShape.Cone || s.shape == SolidShape.RoundThatch || s.shape == SolidShape.Dome;
+            bool round = s.shape == SolidShape.Round || s.shape == SolidShape.Smooth || s.shape == SolidShape.Cone || s.shape == SolidShape.RoundThatch || s.shape == SolidShape.Dome;
             var bone = KitMesh.BoneOf(s.look);
             if (s.look == Threshold)
             {

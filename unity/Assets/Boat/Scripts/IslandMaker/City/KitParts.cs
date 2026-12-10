@@ -191,16 +191,21 @@ public static class KitParts
         }
     }
 
-    public const float BarThick = 0.035f;
+    public const float BarThick = 0.04f, CasementRim = 0.05f;
 
     static void Bars(KitRecipe r, Vector3 l0, Vector3 l1, Vector3 along)
     {
         var lo = Vector3.Min(l0, l1);
         var hi = Vector3.Max(l0, l1);
         var mid = (lo + hi) * 0.5f;
-        float m = Vector3.Dot(mid, along);
-        r.Box(CityLooks.Tarred, Across(lo, along, m - BarThick * 0.5f), Across(hi, along, m + BarThick * 0.5f));
-        r.Box(CityLooks.Tarred, Across(lo, Vector3.up, mid.y - BarThick * 0.5f), Across(hi, Vector3.up, mid.y + BarThick * 0.5f));
+        float a0 = Vector3.Dot(lo, along), a1 = Vector3.Dot(hi, along), m = Vector3.Dot(mid, along);
+        string wood = CityLooks.WornPlank;
+        r.Box(wood, lo, Across(hi, along, a0 + CasementRim));
+        r.Box(wood, Across(lo, along, a1 - CasementRim), hi);
+        r.Box(wood, lo, Across(hi, Vector3.up, lo.y + CasementRim));
+        r.Box(wood, Across(lo, Vector3.up, hi.y - CasementRim), hi);
+        r.Box(wood, Across(lo, along, m - BarThick * 0.5f), Across(hi, along, m + BarThick * 0.5f));
+        r.Box(wood, Across(lo, Vector3.up, mid.y - BarThick * 0.5f), Across(hi, Vector3.up, mid.y + BarThick * 0.5f));
     }
 
     static Vector3 Across(Vector3 v, Vector3 axis, float value) => v - Vector3.Scale(v, axis) + axis * value;

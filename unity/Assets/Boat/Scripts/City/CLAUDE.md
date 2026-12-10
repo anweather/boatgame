@@ -319,7 +319,8 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   sun ahead of the eye, `_Glow`). Its stones and tufts (`IslandMaker/City/TestGroundScatter`, `TestGroundScatterTests`:
   stones in the gullies, on steep ground, at the cut bank's foot and the bar's pebbles, a few field stones; tussocks in
   the lush grass, rushes by the water; since round 4 up to six pebbles a 0.7 m cell on the shingle bar, 3 to 12 cm; about 30,000 and 32,000) drawn by `Scene/TestGroundScattered` (two meshes, faceted
-  lumps and clumps of blades, shadows on). Grass blades round the camera (C143 round 2, `IslandMaker/City/TestGroundBlades`:
+  lumps and clumps of blades, shadows on; a built village's gabled thatch, `KitMesh.thatch`, as a third, "Thatch", in the
+  tufts' material with its own straw palette, `TestGroundScattered.StrawColour`, and no glow). Grass blades round the camera (C143 round 2, `IslandMaker/City/TestGroundBlades`:
   each blade of a cell placed by a fixed hash, so any eye sees the same blade; three to a 0.1 m cell to 6 m, four to a
   0.2 m cell to 14 m, four to a 0.5 m cell out to 36 m, only on grass, taller where lush; about 80,000) drawn by
   `Scene/TestGroundGrass`, made again as the test ground's camera begins to draw once it has moved 3 m. Past the square

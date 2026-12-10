@@ -5,7 +5,7 @@ using UnityEngine;
 // A ground with a village's spoil heaps tipped on it (C145, the mountain quarry's spoil): each heap an outline and a most height, raised over the ground at the slope loose stone stands (Repose) from its outline inward, never above its most height, its top a little uneven; on a heap the cover is spoil (broken stone, a little earth, a few weeds at its old toe) and its face strewn with flat stones lying at angles. Every other question goes to the ground under it.
 public sealed class SpoilGround : ITestGround
 {
-    public const float Repose = 0.7f, StrewCell = 0.38f, StrewKept = 0.6f;
+    public const float Repose = 0.7f, StrewCell = 0.32f, StrewKept = 0.72f, Clods = 0.12f;
 
     readonly ITestGround under;
     readonly Func<List<(Vector2[] outline, float high)>> heaped;
@@ -63,8 +63,11 @@ public sealed class SpoilGround : ITestGround
             if (x < lo.x || z < lo.y || x > hi.x || z > hi.y) continue;
             float inside = Inside(outline, p);
             if (inside <= 0f) continue;
-            float lump = 1f + 0.12f * TestGround.Noise(x / 2.2f, z / 2.2f, 3401) + 0.05f * TestGround.Noise(x / 0.7f, z / 0.7f, 3403);
-            most = Mathf.Max(most, Mathf.Min(high, inside * Repose) * lump);
+            float lump = 1f + 0.2f * TestGround.Noise(x / 2.2f, z / 2.2f, 3401) + 0.1f * TestGround.Noise(x / 0.8f, z / 0.8f, 3403) + 0.05f * TestGround.Noise(x / 0.3f, z / 0.3f, 3423);
+            float tipped = Repose * (1f + 0.35f * TestGround.Noise(x / 1.4f, z / 1.4f, 3425));
+            float crest = high * (0.8f + 0.25f * TestGround.Noise(x / 3f, z / 3f, 3427));
+            float rubble = Clods * Mathf.Max(0f, TestGround.Noise(x / 0.45f, z / 0.45f, 3429));
+            most = Mathf.Max(most, Mathf.Min(crest, inside * tipped) * lump + rubble * Mathf.Clamp01(inside / 0.4f));
         }
         return most;
     }
@@ -114,8 +117,8 @@ public sealed class SpoilGround : ITestGround
                     float heap = Heap(px, pz);
                     if (heap <= 0.08f) continue;
                     float u = 0.5f + 0.5f * TestGround.Hash(i, j, 3413);
-                    float size = 0.1f + 0.42f * u * u;
-                    float flat = 0.14f + 0.14f * (0.5f + 0.5f * TestGround.Hash(i, j, 3415));
+                    float size = 0.1f + 0.55f * u * u;
+                    float flat = 0.2f + 0.25f * (0.5f + 0.5f * TestGround.Hash(i, j, 3415));
                     kept.stones.Add(new TestStone(new Vector3(px, Height(px, pz) - size * flat * 0.1f, pz), size, flat, 360f * TestGround.Hash(i, j, 3417), 0.15f + 0.4f * (0.5f + 0.5f * TestGround.Hash(i, j, 3419)), TestGroundScatter.Shapes + (i + j) % TestGroundScatter.Slabs, size * (0.6f + 0.3f * u), 28f * TestGround.Hash(i, j, 3421)));
                 }
         return kept;

@@ -127,7 +127,8 @@ public static class KitLikeness
             case SolidShape.Prism: return Mathf.Abs(l.x) <= taper;
             case SolidShape.Pyramid:
             case SolidShape.Thatch: return Mathf.Abs(l.x) <= taper && Mathf.Abs(l.z) <= taper;
-            case SolidShape.Round: return l.x * l.x + l.z * l.z <= 0.25f;
+            case SolidShape.Round:
+            case SolidShape.Smooth: return l.x * l.x + l.z * l.z <= 0.25f;
             case SolidShape.Cone:
             case SolidShape.RoundThatch: return Mathf.Sqrt(l.x * l.x + l.z * l.z) <= taper;
             case SolidShape.Dome:
