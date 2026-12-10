@@ -18,3 +18,8 @@ hv-old-folk        10    ground:90.4,308.3,1.65   216   -4    60  -       -    -
 hv-reef            10    ground:107.5,308.9,1.65  138   -4    60  -       -    -
 hv-netmender       10    ground:102.1,324.3,1.65  24    -4    60  -       -    -
 hv-long-inside     10    ground:106.8,339.0,2.7   0     -12   75  -       -    -
+hv-wall-3m-noon    12    ground:110.7,308.4,1.65  157   -6    60  -       -    -
+hv-wall-3m-low     17.5  ground:110.7,308.4,1.65  157   -6    60  -       -    -
+hv-wall-15m-low    17.5  ground:106.0,319.4,1.65  157   -3    60  -       -    -
+hv-long-5m-low     17.5  ground:116.3,324.8,1.65  33    -6    60  -       -    -
+hv-long-5m-noon    12    ground:116.3,324.8,1.65  33    -6    60  -       -    -

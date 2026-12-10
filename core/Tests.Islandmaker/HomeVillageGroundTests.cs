@@ -1,4 +1,4 @@
-// The starting village's ground holds its rules (C149): every footprint and door trodden, grass left between and behind the homes, the ways worn down their middles, a damp band at every walled foot and none inside, the drip under every roof's edge, the stain's heights none inside a walled home or over the sea, and the tucked plants at the homes' backs and sides, never by a door, on a way or on a thing.
+// The starting village's ground holds its rules (C149): every footprint and door trodden, grass left between and behind the homes, the ways worn down their middles, a damp band at every walled foot and none inside, the drip under every roof's edge, the contact shade at every wall's foot, post and stilt and under every raised floor, the wall's top under its eaves for the wall's shade, the stain's heights none inside a walled home or over the sea, and the tucked plants at the homes' backs and sides, never by a door, on a way or on a thing.
 using NUnit.Framework;
 using UnityEngine;
 
@@ -93,6 +93,52 @@ public class HomeVillageGroundTests
             foreach (var w in Plan.ways) Assert.GreaterOrEqual(w.Distance(t.at), w.wide * 0.5f + HomeVillageGround.TuckWayClear, w.name);
             foreach (var th in Plan.things)
                 if (!th.inside) Assert.GreaterOrEqual(th.Past(t.at), HomeVillageGround.TuckThingClear, th.ToString());
+        }
+    }
+
+    [Test]
+    public void BuiltThingsShadeTheGroundAtTheirFeetAndUnderTheirFloors()
+    {
+        int stilted = 0;
+        foreach (var h in Plan.huts)
+        {
+            foreach (var post in h.posts) Assert.Greater(HomeVillageGround.Shade(Plan, post), 0.8f, h.name + "'s post");
+            if (HomeVillageGround.Walled(h))
+            {
+                var outside = h.at + h.Across * (h.wide * 0.5f + 0.1f);
+                if (h.Outside(outside) > 0f && h.Outside(outside) < 0.3f) Assert.Greater(HomeVillageGround.Shade(Plan, outside), 0.5f, h.name + "'s foot");
+            }
+            else
+            {
+                stilted++;
+                Assert.Greater(HomeVillageGround.Shade(Plan, h.at), 0.7f, h.name + " under its floor");
+            }
+            var far = h.at + h.Across * (Mathf.Max(h.wide, h.deep) + 4f);
+            bool near = false;
+            foreach (var o in Plan.huts) near |= o.Outside(far) < 2f;
+            foreach (var t in Plan.things) near |= !t.inside && t.Past(far) < 1f;
+            foreach (var pc in Plan.pieces) near |= pc.Outside(far) < 1f;
+            foreach (var sh in Plan.shore) near |= sh.Outside(far) < 1f;
+            if (!near) Assert.Less(HomeVillageGround.Shade(Plan, far), 0.05f, h.name + ": open ground 4 m off");
+        }
+        Assert.Greater(stilted, 0, "a hut on stilts or the shed");
+    }
+
+    [Test]
+    public void AWallsTopIsMarkedUnderItsEavesAndNowhereInsideOrFarOff()
+    {
+        foreach (var h in Plan.huts)
+        {
+            if (h.form == HomeForm.Shed) continue;
+            var outside = h.at + h.Across * (h.wide * 0.5f + 0.3f);
+            if (h.Outside(outside) <= 0f || h.Outside(outside) > HomeVillageGround.EavesPast(h)) continue;
+            Assert.AreEqual(h.floor + h.wall, HomeVillageGround.WallTop(Plan, outside), 0.01f, h.name);
+            if (HomeVillageGround.Walled(h) && h.Outside(h.at) < -0.5f)
+            {
+                bool other = false;
+                foreach (var o in Plan.huts) other |= o != h && o.Outside(h.at) < 1f;
+                if (!other) Assert.Less(HomeVillageGround.WallTop(Plan, h.at), -1000f, h.name + "'s middle");
+            }
         }
     }
 }

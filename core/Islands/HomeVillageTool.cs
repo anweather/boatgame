@@ -56,7 +56,7 @@ public static class HomeVillageTool
                 _ when h.form == HomeForm.Shed => string.Format(c, "open, on {0} posts", h.posts.Count),
                 _ => h.kept ? "on the village's level round, as play has it" : "on stone footings on the level round",
             };
-            Console.WriteLine(string.Format(c, "  hut   {0,-26} u {1,6:0.0} v {2,6:0.0}  {3} {4} {5:0.0}x{6:0.0}, floor {7:0.00} (ground {8:0.00}-{9:0.00}), eaves {10:0.00} peak {11:0.00}, {12}{13}; {14}", h.name, l.x, l.y, h.form, h.walls, h.wide, h.deep, h.floor, h.groundLow, h.groundHigh, h.eaves, h.peak, raise, h.mended ? ", thatch mended" : "", h.form == HomeForm.Shed ? "the boatwright's" : h.household.ToString()));
+            Console.WriteLine(string.Format(c, "  hut   {0,-26} u {1,6:0.0} v {2,6:0.0} (x {15:0.0} z {16:0.0}, door to {17:0}) {3} {4} {5:0.0}x{6:0.0}, floor {7:0.00} (ground {8:0.00}-{9:0.00}), eaves {10:0.00} peak {11:0.00}, {12}{13}; {14}", h.name, l.x, l.y, h.form, h.walls, h.wide, h.deep, h.floor, h.groundLow, h.groundHigh, h.eaves, h.peak, raise, h.mended ? ", thatch mended" : "", h.form == HomeForm.Shed ? "the boatwright's" : h.household.ToString(), h.at.x, h.at.y, h.doorTo));
         }
         foreach (var w in plan.ways) Console.WriteLine(string.Format(c, "  way   {0,-60} {1,5:0.0} m, {2:0.0} wide, worn {3:0.00}", w.name, w.Length, w.wide, w.worn));
         foreach (var s in plan.shore)

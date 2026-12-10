@@ -14,7 +14,7 @@
 // Its green looks toned to the home island's and grained by its layers (F42, a over 1: MadeLooks.Toned, MadeTurf).
 // An island's near and far ground and rocks cross-fade by the LoD dither at their line (F51, SmallLevels, LOD_FADE_CROSSFADE).
 // The valley isle's cells drawn on it (I26b, ValleyCells.hlsl): burning ground aglow, scorched charred, wet darker and glossy.
-// The home village's own ground (C149, VillageGroundMap): trodden earth where its plan clears it (r), worn bare and darker down its ways and in rings at its doors and seats (g), damp at every foot (b, lusher where it is grass), wetter under its roofs' drip (a), each edge broken by noise finer than its map.
+// The home village's own ground (C149, VillageGroundMap): trodden earth where its plan clears it (r), worn bare and darker down its ways and in rings at its doors and seats (g), damp at every foot (b, lusher where it is grass), shaded under and close round what is built (a: C150's baked contact shade at every wall foot, post and stilt, under a raised floor and the eaves, with the roofs' drip lines), each edge broken by noise finer than its map.
 Shader "Boat/Land"
 {
     Properties
@@ -323,8 +323,8 @@ Shader "Boat/Land"
                     float lushHere = dampHere * green * (1.0 - trod);
                     color = lerp(color, _Lush.rgb * (0.75 + 0.35 * rough), saturate(lushHere * 0.65));
                     color *= lerp(1.0, 0.82, saturate(dampHere * (0.3 + 0.5 * trod)));
-                    float drip = village.a * (0.55 + 0.45 * Noise(q * 9.0 + 23.0));
-                    color *= lerp(1.0, 0.84, drip);
+                    float shade = village.a * (0.8 + 0.2 * Noise(q * 9.0 + 23.0));
+                    color *= lerp(1.0, 0.5, shade);
                     worn = max(worn, trod);
                 }
                 float coral = input.color.r * smoothstep(0.5, -0.2, p.y);

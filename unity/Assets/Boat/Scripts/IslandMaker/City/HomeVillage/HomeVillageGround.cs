@@ -1,12 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The starting village drawn into the island's ground (C149): a map over the village at Texel, each texel how trodden its ground is (the plan's cleared footprints and ways, and the worn rings at every door, the fire's seats, the bench, the posts and the gong), how worn bare it is down the middle of a way or in a ring, how damp it is in a soft band round every hut's foot, post and stilt, piece and thing (the contact shade), and how wet under each roof's drip line; the heights the kit's ground stain reads (none inside a walled home, so its inner faces stay clean, none over the sea); and the island's own small plants tucked at the backs and sides of the homes, never by a door, on a way or on a thing.
+// The starting village drawn into the island's ground (C149): a map over the village at Texel, each texel how trodden its ground is (the plan's cleared footprints and ways, and the worn rings at every door, the fire's seats, the bench, the posts and the gong), how worn bare it is down the middle of a way or in a ring, how damp it is in a soft band round every hut's foot, post and stilt, piece and thing, and how shaded close round and under what is built (C150's contact shade baked from the plan: every wall foot, post and stilt, under a raised floor and the eaves, with each roof's drip line); the heights the kit's ground stain reads (none inside a walled home, so its inner faces stay clean, none over the sea) and the top of each home's wall under its eaves, which shades the wall below it; and the island's own small plants tucked at the backs and sides of the homes, never by a door, on a way or on a thing.
 public static class HomeVillageGround
 {
     public const float Texel = 0.5f, Around = 6f, DoorRing = 1.15f, SeatRing = 0.75f, PostRing = 1f, ContactReach = 1.3f, PostContact = 0.5f, PieceContact = 0.65f, ThingContact = 0.3f, UnderStilts = 0.55f;
     public const float Overhang = 0.55f, EavesEnds = 1.3f, EavesSides = 1.2f, RoundOverhang = 0.6f, DripWide = 0.28f, SeaLine = 0.15f;
     public const float TuckFrom = 0.35f, TuckTo = 0.95f, TuckEvery = 0.85f, TuckShare = 0.55f, TuckDoorTurn = 55f, TuckDoorClear = 2.2f, TuckWayClear = 0.7f, TuckThingClear = 0.55f, TuckPieceClear = 1f;
+    public const float FootShade = 0.7f, FootDark = 0.85f, EavesDark = 0.3f, FloorDark = 0.55f, FloorDeep = 0.25f, FloorPast = 0.5f, PostShade = 0.35f, PieceShade = 0.35f, ThingShade = 0.25f, DripShare = 0.6f, TopPast = 0.15f;
     public const float Inside = 1e4f;
     public const int Salt = 14990;
 
@@ -64,7 +65,7 @@ public static class HomeVillageGround
                 map.rgba[k] = Byte(Trodden(plan, p));
                 map.rgba[k + 1] = Byte(Worn(plan, p));
                 map.rgba[k + 2] = Byte(Damp(plan, p));
-                map.rgba[k + 3] = Byte(Drip(plan, p));
+                map.rgba[k + 3] = Byte(Mathf.Max(Shade(plan, p), DripShare * Drip(plan, p)));
             }
         return map;
     }
@@ -136,7 +137,7 @@ public static class HomeVillageGround
         }
         foreach (var piece in plan.pieces)
         {
-            if (piece.kind == HomePieceKind.Dock || piece.kind == HomePieceKind.DockHead || piece.kind == HomePieceKind.Landing || piece.kind == HomePieceKind.CanoeLaunch || piece.kind == HomePieceKind.WalkInHut || piece.kind == HomePieceKind.CanoeYard) continue;
+            if (!Kept(piece)) continue;
             float d = piece.Outside(p);
             if (d < PieceContact) most = Mathf.Max(most, 0.8f * Soft(1f - Mathf.Max(d, 0f) / PieceContact));
         }
@@ -179,6 +180,55 @@ public static class HomeVillageGround
             if (Mathf.Abs(d) < DripWide) most = Mathf.Max(most, Soft(1f - Mathf.Abs(d) / DripWide));
         }
         return most;
+    }
+
+    public static bool Kept(HomePiece piece) => piece.kind is not (HomePieceKind.Dock or HomePieceKind.DockHead or HomePieceKind.Landing or HomePieceKind.CanoeLaunch or HomePieceKind.WalkInHut or HomePieceKind.CanoeYard);
+
+    public static float Shade(HomeVillagePlan plan, Vector2 p)
+    {
+        float most = 0f;
+        foreach (var h in plan.huts)
+        {
+            float d = h.Outside(p);
+            if (Walled(h))
+            {
+                if (d > -0.05f && d < FootShade) most = Mathf.Max(most, FootDark * Soft(1f - Mathf.Max(d, 0f) / FootShade));
+                if (d >= 0f && d < EavesPast(h)) most = Mathf.Max(most, EavesDark * Soft((EavesPast(h) - d) / 0.2f));
+            }
+            else if (d < 0f) most = Mathf.Max(most, FloorDark + FloorDeep * Soft(-d / 1.5f));
+            else if (d < FloorPast) most = Mathf.Max(most, FloorDark * Soft(1f - d / FloorPast));
+            foreach (var post in h.posts) most = Mathf.Max(most, FootDark * Soft(1f - (p - post).magnitude / PostShade));
+        }
+        foreach (var piece in plan.pieces)
+        {
+            if (!Kept(piece)) continue;
+            float d = piece.Outside(p);
+            if (d < PieceShade) most = Mathf.Max(most, 0.6f * Soft(1f - Mathf.Max(d, 0f) / PieceShade));
+        }
+        foreach (var sh in plan.shore)
+        {
+            float d = sh.Outside(p);
+            if (d < PieceShade) most = Mathf.Max(most, 0.5f * Soft(1f - Mathf.Max(d, 0f) / PieceShade));
+        }
+        foreach (var t in plan.things)
+        {
+            if (t.inside || t.under) continue;
+            float d = t.Past(p);
+            if (d < ThingShade) most = Mathf.Max(most, 0.5f * Soft(1f - d / ThingShade));
+        }
+        return most;
+    }
+
+    public static float WallTop(HomeVillagePlan plan, Vector2 p)
+    {
+        float top = -Inside;
+        foreach (var h in plan.huts)
+        {
+            if (h.form == HomeForm.Shed) continue;
+            float d = h.Outside(p);
+            if (d >= -0.05f && d <= EavesPast(h) + TopPast) top = Mathf.Max(top, h.floor + h.wall);
+        }
+        return top;
     }
 
     public static float Stained(HomeVillagePlan plan, Vector2 p)

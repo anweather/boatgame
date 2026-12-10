@@ -38,11 +38,15 @@ public static class HomeVillageDrawn
     {
         var (lo, hi) = HomeVillageGround.Bounds(plan);
         int w = Mathf.CeilToInt((hi.x - lo.x) / StainTexel), h = Mathf.CeilToInt((hi.y - lo.y) / StainTexel);
-        var heights = new float[w * h];
+        var heights = new float[w * h * 2];
         for (int j = 0; j < h; j++)
             for (int i = 0; i < w; i++)
-                heights[j * w + i] = HomeVillageGround.Stained(plan, lo + new Vector2((i + 0.5f) * StainTexel, (j + 0.5f) * StainTexel));
-        var t = new Texture2D(w, h, TextureFormat.RFloat, false, true) { name = "Home village's ground for the stain", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Point, hideFlags = HideFlags.DontSave };
+            {
+                var p = lo + new Vector2((i + 0.5f) * StainTexel, (j + 0.5f) * StainTexel);
+                heights[(j * w + i) * 2] = HomeVillageGround.Stained(plan, p);
+                heights[(j * w + i) * 2 + 1] = HomeVillageGround.WallTop(plan, p);
+            }
+        var t = new Texture2D(w, h, TextureFormat.RGFloat, false, true) { name = "Home village's ground for the stain", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Point, hideFlags = HideFlags.DontSave };
         t.SetPixelData(heights, 0);
         t.Apply(false, true);
         KitGroundStain.Show(t, lo, new Vector2(w * StainTexel, h * StainTexel), true);
