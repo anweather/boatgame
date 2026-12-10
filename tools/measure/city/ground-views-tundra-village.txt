@@ -1,4 +1,4 @@
-# The tundra village (C145, TundraVillage drawn by TundraVillageDrawn): sealers' turf huts dug into the south-facing
+# The tundra village (C145, TundraVillage, its settlement plan drawn by QuarterPieces): sealers' turf huts dug into the south-facing
 # scarp about (185, 212) by the shingle and their boats (214, 190); the herders' turf houses west along it, their fire at
 # (168, 196.5); the headman's house by the spring inside its turf dyke (162, 218); the corral out on the gravel west,
 # its gate (147, 206). Each view as ground-views.txt says.
