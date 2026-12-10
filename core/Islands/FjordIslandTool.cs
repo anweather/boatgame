@@ -35,11 +35,9 @@ public static class FjordIslandTool
     {
         var site = island.site;
         Console.WriteLine($"the island at ({FjordIsland.Centre.x:0}, {FjordIsland.Centre.y:0}), {FjordIsland.Away / 1000f:0.0} km at {FjordIsland.Bearing:0} degrees from home's middle; its site ground turned {site.turn:0.0} degrees so the inlet opens toward home");
-        long before = GC.GetTotalMemory(true);
         var timer = Stopwatch.StartNew();
         var grid = island.Grid(FjordIsland.GridStep, out int points, out float from);
         double seconds = timer.Elapsed.TotalSeconds;
-        long after = GC.GetTotalMemory(false);
         int land = 0;
         float highest = float.MinValue;
         foreach (var h in grid)
@@ -47,7 +45,7 @@ public static class FjordIslandTool
             if (h > 0f) land++;
             highest = Mathf.Max(highest, h);
         }
-        Console.WriteLine($"its grid: {points} x {points} at {FjordIsland.GridStep:0} m from {from:0} m, made in {seconds:0.00} s on {Environment.ProcessorCount} threads, {grid.Length * 4 / 1048576f:0.0} MB of heights ({(after - before) / 1048576f:0.0} MB held), the ground mesh at 72 bytes a point {points * (long)points * 72 / 1048576f:0} MB");
+        Console.WriteLine($"its grid: {points} x {points} at {FjordIsland.GridStep:0} m from {from:0} m, made in {seconds:0.00} s on {Environment.ProcessorCount} threads ({OneThread(island):0.00} s on one), {grid.Length * 4 / 1048576f:0.0} MB of heights (the test ground's own 1 m grid beside it, {FjordGround.GridPoints * (long)FjordGround.GridPoints * 5 / 1048576f:0.0} MB, made once), the ground mesh at 72 bytes a point {points * (long)points * 72 / 1048576f:0} MB");
         Console.WriteLine($"land {land * FjordIsland.GridStep * FjordIsland.GridStep / 1e6f:0.00} km2, highest {highest:0} m");
         var lane = island.LaneInIsland();
         Console.WriteLine($"the lane: {FjordIsland.Length(lane):0} m from the open sea to the slip's foot; least depth in the fjord {island.LaneLeast(true):0.0} m, in the river {island.LaneLeast(false):0.0} m; landing at the village's slip: {island.LandsAtTheSlip()}");
@@ -55,6 +53,17 @@ public static class FjordIslandTool
         Console.WriteLine($"the island's own landings from the open sea: {landings.Count} ({string.Join(", ", landings.ConvertAll(l => $"{l.bearing:0} degrees over {l.arc:0}"))})");
         foreach (var (z, wide, west, east) in island.InletWidths()) Console.WriteLine($"the inlet at z {z:0}: water {wide:0} m wide, walls {west:0} and {east:0} m");
         Console.WriteLine($"the second inlet: mouth ({island.secondMouth.x:0}, {island.secondMouth.y:0}) in the site's frame, heading {Mathf.Atan2(island.secondWay.x, island.secondWay.y) * Mathf.Rad2Deg:0} degrees, {island.secondLength:0} m long");
+    }
+
+    static double OneThread(FjordIsland island)
+    {
+        var timer = Stopwatch.StartNew();
+        float from = -island.Reach;
+        int n = Mathf.CeilToInt(2f * island.Reach / FjordIsland.GridStep) + 1;
+        float sum = 0f;
+        for (int j = 0; j < n; j++)
+            for (int i = 0; i < n; i++) sum += island.Height(new Vector2(from + i * FjordIsland.GridStep, from + j * FjordIsland.GridStep));
+        return sum > float.MinValue ? timer.Elapsed.TotalSeconds : 0.0;
     }
 
     sealed class Map

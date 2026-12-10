@@ -76,8 +76,7 @@ public sealed class FjordIsland
     {
         float cap = Cap(q, out float inland);
         float h = SoftMin(cap, Second(q), ToTroughs);
-        float axis = FjordGround.Along(FjordGround.Axis, q.y);
-        if (!(h < 140f && Mathf.Abs(q.x - axis) > 260f)) h = SoftMin(h, Main(q), ToTroughs);
+        h = SoftMin(h, Main(q), ToTroughs);
         if (inland < 0f) h = Mathf.Lerp(h, cap, FjordGround.Ease(Mathf.Clamp01(-inland / SillReach)));
         return h;
     }
