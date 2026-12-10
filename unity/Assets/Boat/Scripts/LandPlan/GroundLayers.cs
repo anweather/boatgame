@@ -35,7 +35,9 @@ public static class GroundLayers
 
     public static Vector2 WeatherFrom(int worldSeed) => -WeatherSteering.Of(worldSeed);
 
-    public static Map Make(float[] heights, int n, float step, float half, Vector2 weatherFrom, int seed)
+    public static Map Make(float[] heights, int n, float step, float half, Vector2 weatherFrom, int seed) => Make(heights, n, step, half, weatherFrom, seed, Vector2.zero);
+
+    public static Map Make(float[] heights, int n, float step, float half, Vector2 weatherFrom, int seed, Vector2 anchorShift)
     {
         var ground = new float[n * n];
         float top = 0f;
@@ -56,6 +58,7 @@ public static class GroundLayers
             {
                 int k = j * n + i;
                 var at = new Vector2(-half + i * step, -half + j * step);
+                if (anchorShift != Vector2.zero) at -= anchorShift;
                 float h = ground[k];
                 int l = Mathf.Max(i - 1, 0), r = Mathf.Min(i + 1, n - 1), d = Mathf.Max(j - 1, 0), u = Mathf.Min(j + 1, n - 1);
                 var downhill = -new Vector2((around[j * n + r] - around[j * n + l]) / ((r - l) * step), (around[u * n + i] - around[d * n + i]) / ((u - d) * step));

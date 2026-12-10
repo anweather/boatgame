@@ -22,21 +22,30 @@ public static class FallenPalms
     {
         var logs = new List<Log>();
         if (palms == null) return logs;
-        float Ground(Vector2 local) => BeachPlants.GroundAt(heights, n, step, plan.half, local);
+        var laid = new Laying(plan, heights, n, step);
+        float Ground(Vector2 local) => laid.Ground(local);
+        palms = FromPlan(laid, palms);
         for (int i = 0; i < palms.Count; i++)
         {
             var palm = palms[i];
-            if (palm.height < 6f || U(plan, i, 1) >= Share) continue;
-            float length = palm.height * Mathf.Lerp(0.7f, 0.95f, U(plan, i, 2));
-            float a = U(plan, i, 3) * Mathf.PI * 2f;
+            if (palm.height < 6f || U(plan, palm.number, 1) >= Share) continue;
+            float length = palm.height * Mathf.Lerp(0.7f, 0.95f, U(plan, palm.number, 2));
+            float a = U(plan, palm.number, 3) * Mathf.PI * 2f;
             var way = new Vector2(Mathf.Sin(a), Mathf.Cos(a));
             var foot = palm.Foot + new Vector2(Mathf.Cos(a + 1.3f), Mathf.Sin(a + 1.3f)) * FromFoot;
             var mid = foot + way * (length * 0.5f);
-            if (!Lies(plan, foot, foot + way * length, Ground, palms, logs)) continue;
+            if (!Lies(laid, foot, foot + way * length, Ground, palms, logs)) continue;
             float hFoot = Ground(foot), hTip = Ground(foot + way * length);
             var dir = new Vector3(way.x * length, hTip - hFoot, way.y * length).normalized;
-            logs.Add(new Log { middle = new Vector3(mid.x, (hFoot + hTip) * 0.5f + Across * 0.5f, mid.y), way = dir, length = length, across = Across, rotten = U(plan, i, 4) < RottenShare });
+            logs.Add(new Log { middle = new Vector3(mid.x, (hFoot + hTip) * 0.5f + Across * 0.5f, mid.y), way = dir, length = length, across = Across, rotten = U(plan, palm.number, 4) < RottenShare });
         }
+        if (laid.moved)
+            for (int k = 0; k < logs.Count; k++)
+            {
+                var l = logs[k];
+                l.middle = laid.ToPlan(l.middle);
+                logs[k] = l;
+            }
         return logs;
     }
 
@@ -44,7 +53,20 @@ public static class FallenPalms
     {
         var ferns = new List<InlandPlants.Piece>();
         if (palms == null) return ferns;
-        float Ground(Vector2 local) => BeachPlants.GroundAt(heights, n, step, plan.half, local);
+        var laid = new Laying(plan, heights, n, step);
+        float Ground(Vector2 local) => laid.Ground(local);
+        palms = FromPlan(laid, palms);
+        if (laid.moved && logs != null)
+        {
+            var shifted = new List<Log>(logs.Count);
+            foreach (var l in logs)
+            {
+                var q = l;
+                q.middle = new Vector3(l.middle.x - laid.shift.x, l.middle.y, l.middle.z - laid.shift.y);
+                shifted.Add(q);
+            }
+            logs = shifted;
+        }
         var near = new Dictionary<long, List<Vector2>>();
         for (int i = 0; i < palms.Count; i++)
         {
@@ -53,11 +75,11 @@ public static class FallenPalms
             int want = Mathf.RoundToInt(FernsAPalm * Mathf.Clamp01(palm.height / 8f));
             for (int k = 0; k < want; k++)
             {
-                int salt = i * 16 + k;
+                int salt = palm.number * 16 + k;
                 float r = reach * Mathf.Sqrt(U(plan, salt, 11)), a = U(plan, salt, 12) * Mathf.PI * 2f;
                 var at = palm.Crown + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
                 float h = Ground(at);
-                if (h < FernDry || PalmGroves.InTheWay(plan, plan.centre + at)) continue;
+                if (h < FernDry || PalmGroves.InTheWay(plan, laid.World(at))) continue;
                 if (Mathf.Abs(Ground(at + new Vector2(0.8f, 0f)) - Ground(at - new Vector2(0.8f, 0f))) > 0.8f || Mathf.Abs(Ground(at + new Vector2(0f, 0.8f)) - Ground(at - new Vector2(0f, 0.8f))) > 0.8f) continue;
                 bool clear = true;
                 foreach (var p in palms) if ((p.Foot - at).sqrMagnitude < FernClear * FernClear) { clear = false; break; }
@@ -71,19 +93,32 @@ public static class FallenPalms
                 if (!near.TryGetValue(key, out var mine)) near[key] = mine = new List<Vector2>();
                 mine.Add(at);
                 float wide = Mathf.Lerp(0.8f, 1.6f, U(plan, salt, 13));
-                ferns.Add(new InlandPlants.Piece { kind = InlandPlants.Kind.Fern, at = new Vector3(at.x, h, at.y), size = new Vector3(wide, Mathf.Lerp(0.5f, 1.1f, U(plan, salt, 14)), wide), turn = U(plan, salt, 15) * 360f, dense = InlandPlants.DenseOf(InlandPlants.Kind.Fern) });
+                ferns.Add(new InlandPlants.Piece { kind = InlandPlants.Kind.Fern, at = laid.ToPlan(new Vector3(at.x, h, at.y)), size = new Vector3(wide, Mathf.Lerp(0.5f, 1.1f, U(plan, salt, 14)), wide), turn = U(plan, salt, 15) * 360f, dense = InlandPlants.DenseOf(InlandPlants.Kind.Fern) });
             }
         }
         return ferns;
     }
 
-    static bool Lies(IslandPlan plan, Vector2 from, Vector2 to, System.Func<Vector2, float> ground, List<PalmGroves.Palm> palms, List<Log> logs)
+    static List<PalmGroves.Palm> FromPlan(Laying laid, List<PalmGroves.Palm> palms)
+    {
+        if (!laid.moved) return palms;
+        var into = new List<PalmGroves.Palm>(palms.Count);
+        foreach (var p in palms)
+        {
+            var q = p;
+            q.at = new Vector3(p.at.x - laid.shift.x, p.at.y, p.at.z - laid.shift.y);
+            into.Add(q);
+        }
+        return into;
+    }
+
+    static bool Lies(Laying laid, Vector2 from, Vector2 to, System.Func<Vector2, float> ground, List<PalmGroves.Palm> palms, List<Log> logs)
     {
         for (int k = 0; k <= 6; k++)
         {
             var at = Vector2.Lerp(from, to, k / 6f);
             if (ground(at) < Dry) return false;
-            if (PalmGroves.InTheWay(plan, plan.centre + at)) return false;
+            if (PalmGroves.InTheWay(laid.plan, laid.World(at))) return false;
         }
         float rise = Mathf.Abs(ground(to) - ground(from)) / Mathf.Max((to - from).magnitude, 0.1f);
         if (rise > Steepest) return false;

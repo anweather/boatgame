@@ -65,6 +65,11 @@ public sealed class IslandPlan
     public TallLand tall;
     public GrownHome Grown { get; private set; }
     public float GridStep { get; private set; }
+    public Vector2 AnchorShift { get; private set; }
+    public Vector2 Anchor => centre + AnchorShift;
+    public float AnchorHalf => Grown != null ? Grown.old.half : half;
+    public float RaysFrom => AnchorHalf * 1.42f;
+    public int RaysBeyond => Grown != null ? Mathf.Max(0, Mathf.CeilToInt(((centre - Anchor).magnitude + half * 1.42f - RaysFrom) / Laying.RayStep)) : 0;
 
     Vector2 noiseAt;
     IslandPlan of;
@@ -165,6 +170,7 @@ public sealed class IslandPlan
         p.Grown = g;
         p.centre = g.centre;
         p.half = g.half;
+        p.AnchorShift = g.origin - g.centre;
         p.GridStep = GrownHome.Step;
         return p;
     }
