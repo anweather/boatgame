@@ -89,14 +89,14 @@ public sealed class ViewRoom
         var side = new Vector2(-front.y, front.x);
         Vector2? fallback = null;
         foreach (float reach in new[] { back, back * 2f })
-        foreach (float shift in new[] { 0.6f, -0.6f, 1.6f, -1.6f, 0f, 2.6f, -2.6f, 3.6f, -3.6f })
-            for (float step = reach; step > (reach > back ? back : 2.5f); step -= 0.25f)
-            {
-                var p = from + front * step + side * shift;
-                if (!Stands(p, home)) continue;
-                if (Sees(p, 1.6f, at, atUp, home)) { FellBack = false; return p; }
-                fallback ??= p;
-            }
+            foreach (float shift in new[] { 0.6f, -0.6f, 1.6f, -1.6f, 0f, 2.6f, -2.6f, 3.6f, -3.6f })
+                for (float step = reach; step > (reach > back ? back : 2.5f); step -= 0.25f)
+                {
+                    var p = from + front * step + side * shift;
+                    if (!Stands(p, home)) continue;
+                    if (Sees(p, 1.6f, at, atUp, home)) { FellBack = false; return p; }
+                    fallback ??= p;
+                }
         foreach (float reach in new[] { back * 0.7f, back, back * 1.5f })
             for (int k = 1; k <= 10; k++)
             {

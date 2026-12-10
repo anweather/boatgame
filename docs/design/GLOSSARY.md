@@ -517,6 +517,17 @@ and the sailing word follows once in brackets.
   mill's wheel; a **mule track** a narrow path for laden animals that zig-zags up a slope in legs and hairpins; a **spoil
   heap** the waste rock a quarry tips down the slope below it; a **splitting floor** the yard where slate is split into
   roofing slates.
+**Tundra village** (the tundra ground's village plan), its **sunk floor**, **turf dyke**, **corral** with its **wing walls**, **peat bank**, **skin frame**, **meat cache** and **blubber hearth**
+: The village of reindeer herders and sealers on the tundra ground (C145, `City/Villages/TundraVillage`), dug into the
+  south-facing scarp where the moss stands over the stream's gravel terrace. A **sunk floor** is a dwelling's floor dug
+  half a metre under the ground in front of its door (`TundraPad.sunk`), a step down at the door, so with the scarp
+  cut behind it the turf house stands half in the ground; a pad on **posts** (`TundraPadKind.Posts`, the fish-drying
+  shed) has no earthwork. A **turf dyke** is a low bank of stacked turf marking a plot. The **corral** is the stone-walled
+  ring the herd is driven into, through a funnel of two **wing walls** spreading out onto the open tundra, with a small
+  sorting pen beside it. A **peat bank** is the face where peat is cut from the wet moss for the fire, the cut blocks
+  stacked to dry and then against each house's windward gable. A **skin frame** is a pole frame a hide is laced into to
+  dry; a **meat cache** a heap of stones over meat or blubber kept from dogs and foxes; a **blubber hearth** the open
+  fire by the shore where seal fat is rendered in a pot.
 **Fjord ground**, **trough**, **hanging valley**, **notch**, **couloir**, **scree cone**, **fan** and **delta plain** (a biome test ground's)
 : The fjord's test ground (C143's biome grounds, `FjordGround`): 800 m square, no seed. The **trough** is the U a glacier
   carved, drowned by the sea: walls rising 330 to 450 m from the water, steepest high up, rounding onto the shoulders.
