@@ -25,6 +25,7 @@ public static class GardenFlora
     sealed class Ground
     {
         public IslandPlan plan;
+        public Laying laid;
         public float[] heights;
         public int n;
         public float step;
@@ -33,22 +34,30 @@ public static class GardenFlora
         public List<Vector2> stems;
         public Vector2 village;
 
-        public float At(Vector2 local) => BeachPlants.GroundAt(heights, n, step, plan.half, local);
-        public float Upright(Vector2 local) => BeachPlants.NormalAt(heights, n, step, plan.half, local).y;
-        public float Lush(Vector2 local) => layers != null ? layers.At(local).lush : 0f;
+        public float At(Vector2 local) => laid.Ground(local);
+        public float Upright(Vector2 local) => laid.Normal(local).y;
+        public float Lush(Vector2 local) => layers != null ? laid.Layers(layers, local).lush : 0f;
     }
 
     public static List<FloraPiece> Build(IslandPlan plan, float[] heights, int n, float step, GroundLayers.Map layers, List<PalmPlan.Standing> palms, List<Vector2> stems)
     {
         var pieces = new List<FloraPiece>();
         if (plan == null || plan.villageRound <= 0f || heights == null) return pieces;
-        var g = new Ground { plan = plan, heights = heights, n = n, step = step, layers = layers, palms = palms, stems = stems, village = plan.village - plan.centre };
+        var laid = new Laying(plan, heights, n, step);
+        var g = new Ground { plan = plan, laid = laid, heights = heights, n = n, step = step, layers = layers, palms = laid.FromPlan(palms), stems = laid.FromPlan(stems), village = plan.village - laid.anchor };
         Ti(g, pieces);
         Ring(g, pieces, FloraKind.Breadfruit, 3, 6, Landward(plan), 85f, 11);
         Ring(g, pieces, FloraKind.Frangipani, 1, 3, Hillward(plan), 45f, 12);
         Bananas(g, pieces);
         Hedges(g, pieces);
         Ring(g, pieces, FloraKind.RedHibiscus, 6, 12, 0f, 180f, 13);
+        if (laid.moved)
+            for (int k = 0; k < pieces.Count; k++)
+            {
+                var p = pieces[k];
+                p.at = laid.ToPlan(p.at);
+                pieces[k] = p;
+            }
         return pieces;
     }
 
@@ -102,7 +111,7 @@ public static class GardenFlora
     {
         var plan = g.plan;
         var local = p.Local;
-        var world = plan.centre + local;
+        var world = g.laid.World(local);
         float hold = Hold(p);
         float fromVillage = (local - g.village).magnitude;
         if (fromVillage - hold < Inner(plan) || fromVillage > Outer(plan)) return false;
@@ -160,8 +169,8 @@ public static class GardenFlora
         var along = new List<(Vector2 at, Vector2 way)>();
         for (int i = 0; i + 1 < plan.path.points.Count; i++)
         {
-            var a = new Vector2(plan.path.points[i].x, plan.path.points[i].z) - plan.centre;
-            var b = new Vector2(plan.path.points[i + 1].x, plan.path.points[i + 1].z) - plan.centre;
+            var a = new Vector2(plan.path.points[i].x, plan.path.points[i].z) - g.laid.anchor;
+            var b = new Vector2(plan.path.points[i + 1].x, plan.path.points[i + 1].z) - g.laid.anchor;
             float length = (b - a).magnitude;
             if (length < 1e-3f) continue;
             for (float t = 0f; t < length; t += TiApart)

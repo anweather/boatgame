@@ -68,7 +68,9 @@ public static class Whirlpools
     public const float NarrowsWidest = 4500f, NarrowsShare = 0.6f, ReefShare = 0.3f;
     public const float VillageClear = 1800f, CrossingClear = 700f, LandClear = 120f, DeepEnough = -8f;
 
-    public static float Edge(IslandPlan p) => (p.reefAt > 0f ? p.reefAt * 1.25f + 68f : p.radius * (1f + p.rough * 1.45f) + 75f) * Mathf.Max(1f, p.stretch);
+    public static float Edge(IslandPlan p) => Edge(p.Extent);
+
+    public static float Edge(IslandExtent e) => (e.reefAt > 0f ? e.reefAt * 1.25f + 68f : e.radius * (1f + e.rough * 1.45f) + 75f) * Mathf.Max(1f, e.stretch);
 
     public static float CrossingOffset(int worldSeed, Vector2 at)
     {

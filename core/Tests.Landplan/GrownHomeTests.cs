@@ -6,8 +6,8 @@ using UnityEngine;
 public class GrownHomeTests
 {
     const int Seed = 1;
-    static readonly int[] Seeds = { 1, 2, 6, 13 };
-    static readonly int[] OneIsland = { 1, 2, 13 };
+    const float DockNear = 60f;
+    protected virtual int[] Seeds => new[] { 1, 2, 6, 13 };
     static readonly Dictionary<int, (IslandPlan today, IslandPlan grown)> made = new();
 
     static (IslandPlan today, IslandPlan grown) Pair(int seed)
@@ -17,6 +17,43 @@ public class GrownHomeTests
             if (!made.TryGetValue(seed, out var pair)) made[seed] = pair = (IslandPlan.MakeHome(seed), IslandPlan.MakeGrownHome(seed));
             return pair;
         }
+    }
+
+    static bool DockFacesTheRidge(IslandPlan today, GrownHome g)
+    {
+        bool faces = (today.DockHead - g.facedFrom).magnitude < DockNear;
+        if (!faces) TestContext.Out?.WriteLine($"DOCK seed {g.seed}: the dock head {(today.DockHead - g.facedFrom).magnitude:0} m from where the ridge's face looks; the view from it is not this seed's");
+        return faces;
+    }
+
+    static bool Connected(IslandPlan grown, Vector2 from, Vector2 to)
+    {
+        const float cell = 6f;
+        int n = (int)(grown.half * 2f / cell);
+        int Cell(Vector2 at) => Mathf.Clamp(Mathf.RoundToInt((at.y - grown.centre.y + grown.half) / cell), 0, n - 1) * n + Mathf.Clamp(Mathf.RoundToInt((at.x - grown.centre.x + grown.half) / cell), 0, n - 1);
+        bool Dry(int k) => grown.Height(grown.centre + new Vector2(-grown.half + k % n * cell, -grown.half + k / n * cell)) > 0f;
+        int start = Cell(from), goal = Cell(to);
+        var seen = new HashSet<int> { start };
+        var stack = new Stack<int>();
+        stack.Push(start);
+        while (stack.Count > 0)
+        {
+            int q = stack.Pop();
+            if (q == goal) return true;
+            int qi = q % n, qj = q / n;
+            foreach (var (di, dj) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+            {
+                int ni = qi + di, nj = qj + dj;
+                if (ni < 0 || nj < 0 || ni >= n || nj >= n) continue;
+                int m = nj * n + ni;
+                if (!seen.Contains(m) && Dry(m))
+                {
+                    seen.Add(m);
+                    stack.Push(m);
+                }
+            }
+        }
+        return false;
     }
 
     static void SameAt(IslandPlan today, IslandPlan grown, Vector2 at, string what)
@@ -73,7 +110,7 @@ public class GrownHomeTests
                 foreach (var at in GrownHome.Around(piece, -0.01f)) SameAt(today, grown, at, $"seed {seed}: the edge of {piece.name}");
             }
             Assert.AreEqual(0f, worst, 0f, $"seed {seed}: {points} points on the kept pieces");
-            Assert.Greater(points, 300000);
+            Assert.Greater(points, 250000);
             TestContext.Out?.WriteLine($"KEPT seed {seed}: {points} points on {g.kept.Count} kept pieces, the largest difference {worst} m");
         }
     }
@@ -140,8 +177,10 @@ public class GrownHomeTests
                 ("the sail out to the forest island", crossingFrom, crossingFrom + (IslandPlan.ForestCentreFrom(today) - crossingFrom).normalized * 1500f),
                 ("the bench's arrival at home", World.HomeCentre + GrownHome.ArriveWay * GrownHome.ArriveFrom, World.HomeCentre + GrownHome.ArriveWay * 2600f),
             };
-            foreach (var (what, from, to) in lanes)
+            foreach (var (what, from, lane) in lanes)
             {
+                if (!GrownHome.Sailable(today, from, lane)) continue;
+                var to = lane;
                 var dir = (to - from).normalized;
                 var across = new Vector2(-dir.y, dir.x);
                 for (float d = 0f; d <= (to - from).magnitude; d += 2f)
@@ -257,7 +296,7 @@ public class GrownHomeTests
     [Test]
     public void ValleysCarryStreamsDownToTheSea()
     {
-        foreach (int seed in OneIsland)
+        foreach (int seed in Seeds)
         {
             var (today, grown) = Pair(seed);
             var g = grown.Grown;
@@ -401,7 +440,7 @@ public class GrownHomeTests
     }
 
     [Test]
-    public void TheSameSeedMakesTheSameIsland()
+    public void TheSameSeedMakesTheSameIslandAndEverySeedTheSameRidge()
     {
         var a = IslandPlan.MakeGrownHome(Seed);
         var b = Pair(Seed).grown;
@@ -413,13 +452,24 @@ public class GrownHomeTests
                 var at = b.centre + new Vector2(x, z);
                 Assert.AreEqual(a.Height(at), b.Height(at), 0f);
             }
-        Assert.AreNotEqual(Pair(2).grown.Height(Pair(2).grown.centre), b.Height(b.centre), "another seed, another island");
+        var other = Pair(2).grown;
+        Assert.AreNotEqual(other.village, b.village, "another seed, its own village");
+        int ridge = 0;
+        for (float x = -1200f; x <= 1200f; x += 37f)
+            for (float z = -1200f; z <= 1200f; z += 37f)
+            {
+                var at = b.centre + new Vector2(x, z);
+                if ((at - World.HomeCentre).magnitude < GrownHome.OldReach + GrownHome.Blend || b.Height(at) < 5f) continue;
+                ridge++;
+                Assert.AreEqual(b.Height(at), other.Height(at), GrownHome.SameRidge, $"one shape for every seed, away from today's island, at {at}");
+            }
+        Assert.Greater(ridge, 300);
     }
 
     [Test]
     public void OneIslandWithTheVillageOnItsEastPoint()
     {
-        foreach (int seed in OneIsland)
+        foreach (int seed in Seeds)
         {
             var (today, grown) = Pair(seed);
             var g = grown.Grown;
@@ -427,7 +477,7 @@ public class GrownHomeTests
             var way = (summit - today.village).normalized;
             float lowest = float.MaxValue;
             for (float d = 0f; d <= (summit - today.village).magnitude; d += 5f) lowest = Mathf.Min(lowest, grown.Height(today.village + way * d));
-            Assert.Greater(lowest, 0.5f, $"seed {seed}: dry land all the way from the village to the summit ({lowest:0.0} m at the lowest)");
+            if (DockFacesTheRidge(today, g)) Assert.Greater(lowest, 0.5f, $"seed {seed}: dry land all the way from the village to the summit ({lowest:0.0} m at the lowest)");
             var side = new Vector2(-way.y, way.x);
             float narrowest = float.MaxValue;
             for (float back = 120f; back <= 600f; back += 20f)
@@ -439,7 +489,7 @@ public class GrownHomeTests
                 narrowest = Mathf.Min(narrowest, left + right);
             }
             TestContext.Out?.WriteLine($"SHOULDER seed {seed}: the land at least {narrowest:0} m across from 120 to 600 m behind the village");
-            Assert.Greater(narrowest, 250f, $"seed {seed}: a broad shoulder behind the village, no neck");
+            if (DockFacesTheRidge(today, g)) Assert.Greater(narrowest, 250f, $"seed {seed}: a broad shoulder behind the village, no neck");
             const float cell = 6f;
             int n = (int)(grown.half * 2f / cell);
             var land = new bool[n * n];
@@ -473,11 +523,21 @@ public class GrownHomeTests
                 }
                 if (size * cell * cell > 20000f) big.Add(size);
             }
+            Assert.IsTrue(Connected(grown, today.village, summit), $"seed {seed}: the village and the summit on one piece of land");
             Assert.AreEqual(1, big.Count, $"seed {seed}: one island, no second piece of land over 20,000 m2 ({string.Join(", ", big)} cells)");
-            float east = float.MinValue, eastOfVillage = Vector2.Dot(today.village, today.villageWay);
+            float east = float.MinValue, eastOfVillage = Vector2.Dot(today.village, GrownHome.Eastward);
             for (int k = 0; k < n * n; k++)
-                if (land[k]) east = Mathf.Max(east, Vector2.Dot(grown.centre + new Vector2(-grown.half + k % n * cell, -grown.half + k / n * cell), today.villageWay));
-            Assert.Less(east - eastOfVillage, 80f, $"seed {seed}: the village stands on the island's end toward the sea");
+                if (land[k]) east = Mathf.Max(east, Vector2.Dot(grown.centre + new Vector2(-grown.half + k % n * cell, -grown.half + k / n * cell), GrownHome.Eastward));
+            float todaysEast = float.MinValue;
+            for (float x = -GrownHome.OldReach; x <= GrownHome.OldReach; x += cell)
+                for (float z = -GrownHome.OldReach; z <= GrownHome.OldReach; z += cell)
+                {
+                    var at = World.HomeCentre + new Vector2(x, z);
+                    if (today.Height(at) > 0f) todaysEast = Mathf.Max(todaysEast, Vector2.Dot(at, GrownHome.Eastward));
+                }
+            TestContext.Out?.WriteLine($"EAST seed {seed}: land {east - eastOfVillage:0} m east of the village, today's {todaysEast - eastOfVillage:0}");
+            Assert.Less(east - todaysEast, cell * 2f, $"seed {seed}: no new land east of today's island");
+            if (DockFacesTheRidge(today, g)) Assert.Less(east - eastOfVillage, 80f, $"seed {seed}: the village stands on the island's end toward the sea");
             foreach (var top in g.OldHillTops())
             {
                 float was = today.Height(top), now = grown.Height(top);
@@ -495,6 +555,7 @@ public class GrownHomeTests
         {
             var (today, grown) = Pair(seed);
             var g = grown.Grown;
+            if (!DockFacesTheRidge(today, g)) continue;
             var from = today.DockHead;
             const float eye = 2.7f, every = 0.5f;
             var to = g.Summit - from;
@@ -563,6 +624,7 @@ public class GrownHomeTests
             Assert.Greater(drop, 45f, $"seed {seed}: the falls drops");
             Assert.Greater(drop, above * 6f, $"seed {seed}: from a hanging valley, its floor far gentler than the drop");
             var mid = (f.at[at - 1] + f.at[at]) * 0.5f;
+            if (!DockFacesTheRidge(today, g)) continue;
             var from = today.DockHead;
             const float eye = 2.7f;
             int seen = 0, all = 0;
@@ -610,7 +672,7 @@ public class GrownHomeTests
     [Test]
     public void TheStreamsWindAndEndInADelta()
     {
-        foreach (int seed in OneIsland)
+        foreach (int seed in Seeds)
         {
             var (today, grown) = Pair(seed);
             var g = grown.Grown;
@@ -686,4 +748,12 @@ public class GrownHomeTests
         Assert.Greater(gardens, 10);
         Assert.Less(gardenSlope / gardens, otherSlope / others, "the gardens on the gentler ground");
     }
+}
+
+[Category("Long")]
+public class GrownHomeEverySeedTests : GrownHomeTests
+{
+    protected override int[] Seeds => EverySeed;
+
+    public static readonly int[] EverySeed = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20 };
 }

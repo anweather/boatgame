@@ -98,14 +98,9 @@ public static class LandAndSeaBreeze
 
     public static float Stilled(float storm) => 1f - S(0.1f, 0.5f, storm);
 
-    public static float ShoreRadius(IslandPlan plan) => plan.radius > 0f ? plan.radius : plan.reefAt;
+    public static float ShoreRadius(IslandPlan plan) => plan.Extent.ShoreRadius;
 
-    public static Vector2 Local(IslandPlan plan, Vector2 xz)
-    {
-        var d = xz - plan.centre;
-        float ct = Mathf.Cos(plan.turn), st = Mathf.Sin(plan.turn);
-        return new Vector2((d.x * ct + d.y * st) / plan.stretch, -d.x * st + d.y * ct);
-    }
+    public static Vector2 Local(IslandPlan plan, Vector2 xz) => plan.Extent.Local(xz);
 
     public static float FromShore(IslandPlan plan, Vector2 xz) => Local(plan, xz).magnitude - ShoreRadius(plan);
 

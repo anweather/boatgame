@@ -253,6 +253,13 @@ and the sailing word follows once in brackets.
   stepping stones and jaw-bone climbing arch, `BonePlay`); a city whose guide names none has a bare green
   (`CityArea` of kind `play green`, its `things`).
 
+**Barter village**, **swap** and **trade run**
+: A settlement more than 40 km from every city keeps no coins (K24, the user 2026-11-24): a **barter village**. Its asks
+  pay in its goods, and coins buy nothing there; a **swap** is goods for goods, judged on its own by what the village
+  thinks each is worth at its own prices, so it always gets what it valued more. Each makes one good no other place has
+  and the coin markets want. Home's elders tell of them, and the way, once the crew has the ship. A **trade run** is
+  buying goods at a coin port to swap there and selling what they fetched at a coin port.
+
 **Pay on delivery**
 : A carry or a ferry is paid where the parcel or the passenger is delivered (K29, D25), from the asker's chest, so a
   voyage out ends with coins in hand at the far end and a new ask from its board; both the asker and the place
@@ -1033,6 +1040,17 @@ and the sailing word follows once in brackets.
   village's fire and torches glow through it further than shapes are seen;
   and before it comes the **grey wall**, the bank standing on the water.
 
+**Fjord island**, its **strandflat**, **skerries**, the rock's **grain** and the **blend**
+: The island of the fjord test ground (C168, `FjordIsland`; the island sizes study's fjord island, D56's step 8): fixed
+  from home in the cold band as the valley isle is (D55: 50.5 km at 10 degrees from home's middle), a mountain block of
+  about 2.0 by 2.6 km whose main inlet is the test ground's trough carried out to the open sea, the test ground kept
+  exact inside its **kept ground** with the fjord village and town on it. Its **strandflat** is the low rocky shelf a
+  few metres over the sea along its outer coast, up to 330 m wide in some reaches and gone in others, where the fells
+  come down to the sea as cliffs; its **skerries** are the small bare rocks standing out of the shallow sea off it, none
+  near a lane in. The rock's **grain** is the line its bedding and joints run along (30 degrees on seed 1), which the
+  skerries, the knobs of the strandflat and the scoured fells follow. The **blend** is the band outside a kept ground
+  (120 m here) over which the site ground's heights give way smoothly to the island's own (`SiteGround`).
+
 **Footing**
 : How quick the going is on foot (B100): a share of the walking pace from what is underfoot and the climb
   (`Footing`). Flat open ground walks at the walking pace; the **hill path**'s worn earth is a little quicker
@@ -1328,6 +1346,25 @@ and the sailing word follows once in brackets.
   Its **zones** are the island flora study's, where each plant belongs (`GrownZone`): reef, lagoon, strand, salt scrub,
   gardens, lowland, stream banks, the dry lee, montane forest, the cloud forest under the cap (from 220 m) and the open
   top.
+
+**An island's extent**
+: The size an island tells what reads "this island" (C154, `IslandPlan.Extent`, `IslandExtent`): its middle, its shore as
+  an ellipse (half its width, how many times longer than wide, which way its length lies, how ragged), its reef's reach
+  and its peak. Every island tells its own plan's numbers; the **grown home** tells its true ones (about 1,115 by 1,590 m,
+  the reef out to about 890 m and a peak of about 314 m), not today's home's 118 m, 190 m and 27 m its plan keeps for the
+  kept ground. The swell's lee, the land and sea breeze, the whirlpools' edge, the birds' colony, the far reach, the
+  chart, the plant zones, the sea cliffs' rays and the bench's view under the reef read it. Not a city's **built
+  extent**. The grown home is **one shape for every seed** (D55's hand-shaped way): its ridge lies the same way in the
+  world, laid from seed 1's numbers, and a seed moves only its kept ground (today's village, dock and hills) and its
+  reef's breaks.
+
+**Dressing's anchor** (an island's)
+: The place an island's grids and rays that lay what stands on it are counted from (C155, `IslandPlan.Anchor`,
+  `AnchorHalf`, `Laying`): its palms, the groves' floor, rocks, beach, shore, garden and inland plants, the reef's patches
+  and the wash-up and strewn places. It is the island's own middle on every island but the grown home, whose anchor is
+  today's home's middle and half, so a thing on the kept ground is the same thing in the same place on both shapes; the
+  grown island's other cells are counted on from today's square, the kept ground's cells laid first, and each table's
+  cap grows with the land (`GrownHome.LandShare`).
 
 **Hireling**
 : Crew for hire (D25), not a player: rows, bails, fishes, dives, keeps lookout or mends, for a day's wage in coins
@@ -2173,6 +2210,13 @@ and the sailing word follows once in brackets.
   spare, and the rest of the job's worth is paid in the giver's own goods that keep (beyond a week of its need), at
   their worth; what even those cannot cover is not offered. The board shows the pay as offered, so a poor village's
   ask reads "45 bronze and 30 salt".
+
+**Market run** (home's)
+: An ask on home's board for a crew in the ship only (K23, `MarketRun`; the user, 2026-11-24: "home's export is
+  sailcloth"): take up to ten of each of home's **spare goods** (those that keep, beyond a week of its need: its
+  sailcloth, flax, salted fish) to the settlement within 40 km that can spare most coins for them, and sell them there.
+  Home keeps three quarters of what they fetch; the crew is paid the quarter. What the market cannot pay for goes back
+  to home's chest.
 
 **Upkeep** (of the works) and **standing idle**
 : Each built village work owes its keepers a hundredth of what it cost each day (K28), paid into the village's

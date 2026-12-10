@@ -59,7 +59,7 @@ and its reasons are in `docs/design/adr/0056-one-way-to-make-a-settlement.md`. T
 | 5 | **The drawer**: walls, floors and steps solid, doors and rooms with beds, hearths by the clock, the ground map and the pads handed to any island; the test-ground scene drawn by it. | PC | a body walks a test-ground village and cannot pass a wall; the pictures unchanged |
 | 6 | **Distance levels** for a settlement (D53): whole, plain and block by tile, far in the island's far shape. | PC | the bars held for the largest village; the near look unchanged |
 | 7 | **The starting village moved onto the drawer.** | PC | no picture moves, every probe passes |
-| 8 | **A site ground kept inside an island's shape**: the fjord ground in a fjord island fixed from home (the island sizes study's fjord island), blended with no seam. | cloud (core), then PC | a hillshade beside the test ground's; sailing in |
+| 8 | **A site ground kept inside an island's shape**: the fjord ground in a fjord island fixed from home (the island sizes study's fjord island), blended with no seam. Core half built (C168): `fjord-island/`. | cloud (core), then PC | a hillshade beside the test ground's; sailing in |
 | 9 | **The fjord village in the world.** | PC | the user sails to it |
 | 10 | The other villages by biome on made islands; the fjord town; the cities as quarters. | later | |
 

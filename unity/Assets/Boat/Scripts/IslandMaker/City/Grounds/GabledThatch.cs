@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A cottage's gabled thatch as the starting village's huts have theirs (the user, 2026-12-09: "look at the thatch we already have on the starting village's huts"; ThatchShape), or its turf: each slope laid in courses from the eave up, never even bands: each course a little deeper or shallower than the next, its lower edge ragged and wandering along the ridge in long slow waves, sagging between the rafters, a thin lip of varying depth where it laps the course below, fading to nothing in places, with strands of different lengths hanging past it where it is thick; some courses running out short of a verge, their edge lifting into the course above so no band runs whole from gable to gable; the eave a thick cut butt bulging in and out along its length (a rounded roll over a face of straw ends the thatch's depth, its underside back to the wall), short hairs under it; a ragged verge down each gable; turf laid the same way in sods, lumpy, grass blades standing out of it and a long fringe over the eave. Shades from a small palette picture (StrawColumns by StrawRows: fresh and old straw, turf, each lit and in its lips' shadow), the courses a little lighter or darker each and streaked along their length. Laid in a recipe's frame (x along the ridge, z back, y up) by CottageRoof, carried with the recipe into a KitMesh (KitMesh.thatch) and drawn by the test ground in its tufts' material; the solid body under it stays the recipe's own (the kit's look).
+// A cottage's gabled thatch as the starting village's huts have theirs (the user, 2026-12-09: "look at the thatch we already have on the starting village's huts"; ThatchShape), or its turf: each slope laid in courses from the eave up, never even bands: each course a little deeper or shallower than the next, its lower edge ragged and wandering along the ridge in long slow waves, sagging between the rafters, a thin lip of varying depth where it laps the course below, fading to nothing in places, with strands of different lengths hanging past it where it is thick; some courses running out short of a verge, their edge lifting into the course above so no band runs whole from gable to gable; the eave a thick cut butt bulging in and out along its length (a rounded roll over a face of straw ends the thatch's depth, its underside back to the wall), short hairs under it; a ragged verge down each gable; turf laid the same way in sods, lumpy, grass blades standing out of it and a long fringe over the eave. Shades from a small palette picture (StrawColumns by StrawRows: fresh and old straw, turf, each lit and in its lips' shadow), the courses a little lighter or darker each and streaked along their length. Laid in a recipe's frame (x along the ridge, z back, y up) by CottageRoof, carried with the recipe into a KitMesh (KitMesh.thatch) and drawn by the test ground in its tufts' material; the solid body under it stays the recipe's own (the kit's look). Laid bare (not fringed), its strands, hairs and blades are left off, for the thatch seen from past about 40 m (lod-r1).
 public sealed class GabledThatch
 {
     public const int StrawColumns = 8, StrawRows = 6, OldRow = 2, TurfRow = 4;
@@ -106,9 +106,11 @@ public sealed class GabledThatch
 
     public static float ProudAt(Laid l, int c) => Body + 0.01f + Sag + Taper + (l.turf ? SodLump : 0f) + Proud * c;
 
-    public static GabledThatch Of(Laid l)
+    bool bare;
+
+    public static GabledThatch Of(Laid l, bool fringed = true)
     {
-        var g = new GabledThatch();
+        var g = new GabledThatch { bare = !fringed };
         float half = l.deep * 0.5f, a = l.Pitch;
         float slope = l.Slope;
         int row = l.Row, courses = l.Courses;
@@ -312,6 +314,7 @@ public sealed class GabledThatch
 
     void Strand(Vector3 root, Vector3 hang, Vector3 across, Vector3 n, Vector2 rootUv, Vector2 tipUv)
     {
+        if (bare) return;
         var tip = root + hang;
         Quad(root - across * 0.5f, root + across * 0.5f, tip + across * 0.3f, tip - across * 0.3f, n, rootUv, tipUv);
         Quad(root + across * 0.5f, root - across * 0.5f, tip - across * 0.3f, tip + across * 0.3f, -n, rootUv, tipUv);

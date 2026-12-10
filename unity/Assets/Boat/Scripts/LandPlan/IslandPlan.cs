@@ -65,6 +65,12 @@ public sealed class IslandPlan
     public TallLand tall;
     public GrownHome Grown { get; private set; }
     public float GridStep { get; private set; }
+    public IslandExtent Extent => Grown != null ? Grown.ExtentAt(centre) : new IslandExtent(centre, radius, stretch, turn, rough, reefAt, peak);
+    public Vector2 AnchorShift { get; private set; }
+    public Vector2 Anchor => centre + AnchorShift;
+    public float AnchorHalf => Grown != null ? Grown.old.half : half;
+    public float RaysFrom => AnchorHalf * 1.42f;
+    public int RaysBeyond => Grown != null ? Mathf.Max(0, Mathf.CeilToInt(((centre - Anchor).magnitude + half * 1.42f - RaysFrom) / Laying.RayStep)) : 0;
 
     Vector2 noiseAt;
     IslandPlan of;
@@ -165,6 +171,7 @@ public sealed class IslandPlan
         p.Grown = g;
         p.centre = g.centre;
         p.half = g.half;
+        p.AnchorShift = g.origin - g.centre;
         p.GridStep = GrownHome.Step;
         return p;
     }
@@ -483,6 +490,20 @@ public sealed class IslandPlan
 
     /// <summary>The ground's height (world y) at a point: below 0 is under the sea's level.</summary>
     public float Height(Vector2 xz) => Shape(xz, out _, out _, out _);
+
+    public Vector2 UnderTheReef(out Vector2 way)
+    {
+        var e = Extent;
+        float b = (gapBearing + 180f) * Mathf.Deg2Rad;
+        way = new Vector2(Mathf.Sin(b), -Mathf.Cos(b));
+        var p = e.centre + way * e.radius;
+        for (float r = e.radius; r < e.radius * 3f; r += 2f)
+        {
+            float h = Height(e.centre + way * r);
+            if (h < -3f && h > -6f) return e.centre + way * r;
+        }
+        return p;
+    }
 
     public int GridPoints(out float step)
     {
@@ -993,5 +1014,33 @@ public sealed class TallLand
             h = Mathf.Lerp(h, Mathf.Lerp(logLow, logHigh, Mathf.Clamp01(lx)), w);
         }
         return h;
+    }
+}
+
+public readonly struct IslandExtent
+{
+    public readonly Vector2 centre;
+    public readonly float radius, stretch, turn, rough, reefAt, peak;
+
+    public IslandExtent(Vector2 centre, float radius, float stretch, float turn, float rough, float reefAt, float peak)
+    {
+        this.centre = centre;
+        this.radius = radius;
+        this.stretch = stretch;
+        this.turn = turn;
+        this.rough = rough;
+        this.reefAt = reefAt;
+        this.peak = peak;
+    }
+
+    public float ShoreRadius => radius > 0f ? radius : reefAt;
+
+    public float LandReach => radius * stretch * (1f + rough);
+
+    public Vector2 Local(Vector2 xz)
+    {
+        var d = xz - centre;
+        float ct = Mathf.Cos(turn), st = Mathf.Sin(turn);
+        return new Vector2((d.x * ct + d.y * st) / stretch, -d.x * st + d.y * ct);
     }
 }

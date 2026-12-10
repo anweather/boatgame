@@ -20,6 +20,8 @@ public interface ITestGround
     bool Littered => false;
     float MeshStep => 1f;
     KitMesh Built() => null;
+
+    KitMesh Built(KitLevel level) => null;
 }
 
 public readonly struct TestPalette
