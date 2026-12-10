@@ -94,6 +94,18 @@ Three things follow for a village in the world:
   finer only where a pad's edge or a wall's foot needs it), so step 8 must show the earthworks still read at the
   island's grid or say what finer patch they need.
 
+### After the first distance levels (the PC, 2026-12-10)
+
+The test-ground villages now draw by distance: the kit in 40 m cells, whole and fringed to 70 m, bare thatch and no
+yard things to 160 m, plain blocks in one draw a cell to 520 m, skyline shapes to 1.6 km, and the furniture inside
+only within 22 m (it had been drawn at every distance, up to 1.37 million triangles in the fishing quarter). The
+coastal village's kit goes from 1.29 million triangles at any distance to 728,000 at 3 m, 80,000 at 250 m and 9,400
+at 1 km, with the near views the same to the pixel and under 1% of pixels moved from 60 to 900 m. So the second
+consequence above is answered for the houses and their households: D53's block and far bars are met, the whole bar
+(150,000) is not yet at arm's length, and the draws near went up (63 to 222 in the quarter, to be timed on a build).
+What is left is on the distance levels' task (C166's issue): the lines set to D53's, furniture by what a doorway
+shows, a cell's lines measured from its houses.
+
 ## Questions for the user
 
 1. **Is one hand-made village on several islands acceptable at first,** turned, mirrored and peopled by the seed?

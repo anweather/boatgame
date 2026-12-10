@@ -14,21 +14,34 @@
   shadow map at 4096, four cascades inside 50 m, game-wide), the island's plants (F60: a hue a plant, shore and
   garden kinds), the old shrine (B154), knocked down and helped up (B296), the waterfall (B151), great storms and
   rogue waves (B135, B163).
+- **Merged on 2026-12-10, none of it changing what a player sees yet:** the grown home island in the core behind a
+  switch that is off (its shape, C151; home's place named apart from the island's middle, C153; its true size told to
+  everything that asks, C154; what stands on the kept ground anchored, C155); a fjord island with the fjord test
+  ground kept exact inside it, 50 km north of home (C168, `FjordIsland`, `SiteGround`; raised by nothing yet); the
+  test-ground villages' distance levels (the kit in 40 m cells, furniture only within 22 m); home's market run and
+  the far villages' barter in the core (K23, K24; in play they are K41 and K42); the islands' fingerprints for seeds
+  2 to 20 retaken and their long test in every batch's regression (T155).
 - **Built and waiting:** the starting village rebuilt (`feature/C149-home-village`; the user judges it once, on the
-  grown island); the grown home island's shape (`feature/C151-cloud-home-island-grown`, behind a switch that is off);
-  the fjord town's plan (`feature/C152-cloud-fjord-city`); the plants' second round (`feature/F60-flora-round2`,
-  waiting on the user's word on its pairs).
+  grown island; an independent review on its task's issue found doorways a walker cannot pass and eleven more, which
+  the PC is mending first); the fjord town's plan (`feature/C152-cloud-fjord-city`); the plants' second round
+  (`feature/F60-flora-round2`, waiting on the user's word on its pairs); the weather side of a tall island (F61, the
+  Mac's, shown first on the grown home island); the hands guard measured every frame (B397, the Mac's: the hand
+  leaves the sheet for a fifth of a second as the sail swings across, and the paddle at a stroke's end; being mended
+  in the body's motion).
+- **Next on the grown home island:** raised in the game behind a flag (C156, the Mac's: first compile `develop`, as
+  the cloud's changes to files only Unity compiles have been read but not compiled); the hill path and shrine found
+  again on it, the shrine where it stands today (C170, a step the plan missed, in the cloud).
 - **Two plans the work now follows:** the grown home island goes into the game in ten steps
-  (`docs/design/studies/home-island-grown/README.md`, the feature "The home island grown", C151 and C153 to C161);
+  (`docs/design/studies/home-island-grown/README.md`, the feature "The home island grown", C151, C153 to C161 and C170);
   the three ways of making a village become one (`docs/design/studies/settlements-in-the-world/README.md`, D56
   **proposed**, the feature "Settlements in the world, made one way", C152 and C162 to C169). D56 waits on the user,
   with three questions at the foot of its study.
 - **Found by a review of 2026-12-08 to 2026-12-10's merges, each a task:** the first trip's gust was raised to a
   hurricane to make the mast break, when the cause is the mast's load counting a quarter of the sail's drive since
   boats were made twice as fast (B398; the user shelved the gust on 2026-12-10, so it waits for their word); the
-  islands' kept fingerprints for seeds 2 to 20 are stale (T155); the PC's golden set holds pictures taken on the Mac
+  islands' kept fingerprints for seeds 2 to 20 were stale (T155, done); the PC's golden set holds pictures taken on the Mac
   and predates the plants and the shadows (T156); the ship's dry guard cannot see moving sea (B399); the Mac's quick
-  run flipped with no rule changed (B400); the hands guard varies between runs (B397).
+  run flipped with no rule changed (B400: it repeats today, the flip was the gust's change written up as none); the hands guard varies between runs (B397).
 - **Rules restated after that review:** a merge into `develop` is `git merge --no-ff` from `develop`, never a feature
   branch pushed as `develop`, and never a commit made past the hooks; a kept number is re-recorded in a commit of its
   own that says what moved and why, never inside a task's commit; a rule of play (a wind's strength, a mast's) is
