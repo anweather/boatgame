@@ -93,6 +93,7 @@
     <GameModuleFile Include="$(Game)Goals/Hoard.cs"                                      Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Ledger.cs"                                     Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Market.cs"                                     Module="goals" />
+    <GameModuleFile Include="$(Game)Goals/MarketRun.cs"                                  Module="goals" />
     <GameModuleFile Include="$(Game)Goals/PlayedCrew.cs"                                 Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Provisions.cs"                                 Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Settlement.cs"                                 Module="goals" />

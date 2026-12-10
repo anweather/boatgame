@@ -2174,6 +2174,13 @@ and the sailing word follows once in brackets.
   their worth; what even those cannot cover is not offered. The board shows the pay as offered, so a poor village's
   ask reads "45 bronze and 30 salt".
 
+**Market run** (home's)
+: An ask on home's board for a crew in the ship only (K23, `MarketRun`; the user, 2026-11-24: "home's export is
+  sailcloth"): take up to ten of each of home's **spare goods** (those that keep, beyond a week of its need: its
+  sailcloth, flax, salted fish) to the settlement within 40 km that can spare most coins for them, and sell them there.
+  Home keeps three quarters of what they fetch; the crew is paid the quarter. What the market cannot pay for goes back
+  to home's chest.
+
 **Upkeep** (of the works) and **standing idle**
 : Each built village work owes its keepers a hundredth of what it cost each day (K28), paid into the village's
   chest; owed more than five days of it, it **stands idle** (no smoke, the loom still, the shed shut) until paid up,
