@@ -171,10 +171,12 @@ Shader "Boat/Grass"
                 GrassTipIn(q, down, float2(1.0, 0.0), 17.0, 0.0, h, slab, grow, tuft, best);
                 GrassTipIn(q, down, float2(0.8191, 0.5736), 13.3, 37.7, h, slab, grow, tuft, best);
                 GrassTipIn(q, down, float2(-0.2588, 0.9659), 21.7, 91.3, h, slab, grow, tuft, best);
-                clip(best.inside);
+                bool mat = best.inside < 0.0 && h <= slab + 1e-3;
+                float matShare = smoothstep(0.2, 0.6, grow);
+                clip(mat ? matShare - 0.02 : best.inside);
                 float3 p = input.positionWS;
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
-                half3 c = input.turf * (0.85 + 0.3 * best.s) * lerp(0.48, 1.15, saturate(h / best.top));
+                half3 c = mat ? lerp(input.turf, GrassThatch(input.turf, q), matShare) : input.turf * (0.85 + 0.3 * best.s) * lerp(0.55, 1.18, saturate(h / best.top));
                 c *= 1.0 - 0.5 * saturate(cellsHere.g * 2.0);
                 half3 lit = light.color * (input.grow.z * light.shadowAttenuation) + input.ambient;
                 return half4(Aired(c * lit, input.positionWS), 1.0);

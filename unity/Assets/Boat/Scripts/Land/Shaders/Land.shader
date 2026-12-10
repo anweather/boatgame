@@ -292,8 +292,6 @@ Shader "Boat/Land"
                 color = lerp(color, leaves, litter * green);
                 float bare = GroundBare(input.color.g, upright, rough, p.y);
                 color = lerp(color, _Rock.rgb * (0.7 + 0.6 * rough), bare);
-                float underBlades = green * (1.0 - bare) * (1.0 - layer.earth) * GrassNear(distance(p, _WorldSpaceCameraPos));
-                color = lerp(color, GrassThatch(turf, q), underBlades);
                 float2 jointed = q * 0.55 + float2(0.5 * fmod(floor(q.y * 0.55), 2.0), 0.0);
                 float2 inCell = frac(jointed);
                 float joint = smoothstep(0.09, 0.0, min(min(inCell.x, 1.0 - inCell.x), min(inCell.y, 1.0 - inCell.y)));
