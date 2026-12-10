@@ -99,7 +99,7 @@ Shader "Boat/Grass"
                 float grown = (0.75 + 0.25 * layer.lush) * (1.0 - 0.33 * layer.dry) * lerp(0.3, 1.0, smoothstep(0.15, 0.85, cover)) * saturate(0.62 + 0.55 * clump);
                 float tall = _GrassSway.y * grown * _GrassLook.x;
                 float sway = sin(_GrassSway.x + dot(ground.xz, wind.way) * 0.9 + rough * 6.0) * (0.15 + 0.35 * saturate(wind.speed / 8.0));
-                float lay = (0.12 + 1.1 * wind.bend + 0.25 * sway) * tall * (0.5 + 0.9 * grown) * h * h;
+                float lay = (0.12 + 1.1 * wind.bend + 0.25 * sway) * tall * (0.5 + 0.9 * grown) * h * h * lerp(2.2, 1.0, smoothstep(0.2, 0.9, cover));
                 float3 p = ground + n * (tall * h * (1.0 - (0.25 + 0.3 * grown) * wind.bend)) + float3(wind.way.x, 0.0, wind.way.y) * lay;
                 o.positionWS = p;
                 o.positionCS = TransformWorldToHClip(WorldBent(p));
@@ -140,7 +140,7 @@ Shader "Boat/Grass"
                 a = float2(a.x * c + a.y * sn, (a.y * c - a.x * sn) * 2.6);
                 float2 b = float2(reach.x * c + reach.y * sn, (reach.y * c - reach.x * sn) * 2.6);
                 float along = saturate(-dot(a, b) / max(dot(b, b), 1e-6));
-                float inside = 0.32 * (1.0 - f) + 0.035 - length(a + b * along);
+                float inside = 0.5 * (1.0 - f) + 0.06 - length(a + b * along);
                 if (inside > best.inside)
                 {
                     best.inside = inside;
@@ -167,7 +167,7 @@ Shader "Boat/Grass"
                 float slab = _GrassSlab;
                 float tussock = smoothstep(0.25, 0.75, GroundNoise(q * 0.6 + 7.7));
                 float tuft = (0.55 + 0.45 * smoothstep(0.15, 0.7, GroundNoise(q * 1.37 + 3.1))) * lerp(0.6, 1.0, tussock);
-                float grow = min(input.grow.x * (0.62 + 0.38 * tuft) * lerp(0.75, 1.0, tussock), input.grow.w * 1.333) * lerp(1.0, 0.55, smoothstep(0.1, 0.6, off) * _GrassOffRagged);
+                float grow = min(input.grow.x * (0.62 + 0.38 * tuft) * lerp(0.85, 1.0, tussock), input.grow.w * 1.333) * lerp(1.0, 0.55, smoothstep(0.1, 0.6, off) * _GrassOffRagged);
                 GrassTip best;
                 best.inside = -1.0;
                 best.s = 0.0;
@@ -176,13 +176,15 @@ Shader "Boat/Grass"
                 GrassTipIn(q, down, float2(0.8191, 0.5736), 13.3, 37.7, h, slab, grow, tuft, best);
                 GrassTipIn(q, down, float2(-0.2588, 0.9659), 21.7, 91.3, h, slab, grow, tuft, best);
                 bool mat = best.inside < 0.0 && h <= slab + 1e-3;
-                float matShare = smoothstep(0.2, 0.6, grow);
+                float matShare = smoothstep(0.1, 0.45, grow);
                 clip(mat ? matShare - 0.02 : best.inside);
                 float3 p = input.positionWS;
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
-                half3 c = mat ? lerp(input.turf, GrassThatch(input.turf, q), matShare) : input.turf * (0.85 + 0.3 * best.s) * lerp(0.55, 1.18, saturate(h / best.top));
+                half3 blade = input.turf * (0.85 + 0.3 * best.s) * lerp(half3(1, 1, 1), half3(0.92, 1.04, 0.95), frac(best.s * 3.7)) * lerp(0.55, 1.18, saturate(h / best.top));
+                blade = lerp(blade, blade * half3(1.25, 1.1, 0.6), step(0.88, frac(best.s * 7.3)) * saturate(h / best.top));
+                half3 c = mat ? lerp(input.turf, GrassThatch(input.turf, q), matShare) : blade;
                 c *= 1.0 - 0.5 * saturate(cellsHere.g * 2.0);
-                half3 lit = light.color * (input.grow.z * light.shadowAttenuation) + input.ambient;
+                half3 lit = light.color * (input.grow.z * light.shadowAttenuation * lerp(0.8, 1.2, GroundNoise(q * 0.45 + 2.2))) + input.ambient;
                 return half4(Aired(c * lit, input.positionWS), 1.0);
             }
             ENDHLSL

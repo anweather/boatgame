@@ -72,16 +72,24 @@ half3 GrassBent(half3 c, float bend)
 
 half3 GrassThatch(half3 turf, float2 q)
 {
-    float turn = GroundNoise(q * 0.9 + 3.7) * 6.2832;
-    float2 lie = float2(cos(turn), sin(turn));
-    float across = dot(q, float2(-lie.y, lie.x)) * 55.0 + GroundNoise(q * 4.0) * 3.0;
-    float stripe = abs(frac(across) - 0.5) * 2.0;
-    float sharp = saturate(1.0 - fwidth(across) * 1.5);
-    float strand = lerp(0.5, smoothstep(0.2, 0.8, stripe), sharp);
-    float dead = GroundNoise(q * 2.3 + 9.1);
+    float2 w = q + float2(GroundNoise(q * 1.3 + 5.1), GroundNoise(q * 1.3 + 41.7)) * 0.35;
+    float2 clump = floor(w * 2.5);
+    float turn = GroundNoise(clump * 0.37 + 3.7) * 4.0 + GroundHash(clump + 17.3) * 1.2;
+    float c0 = cos(turn), s0 = sin(turn);
+    float u = (w.x * -s0 + w.y * c0) * 40.0;
+    float row = floor(u);
+    float v = (w.x * c0 + w.y * s0) * 6.0 + GroundHash(float2(row, 3.1) + clump) * 7.0;
+    float seg = floor(v);
+    float2 id = float2(row, seg) + clump * 13.0;
+    float h = GroundHash(id), h2 = GroundHash(id + 7.7), h3 = GroundHash(id + 19.3);
+    float stripe = abs(frac(u) - 0.5) * 2.0;
+    float wide = 0.35 + 0.4 * h3;
+    float body = (1.0 - smoothstep(wide, wide + 0.25, stripe)) * step(frac(v), 0.55 + 0.4 * h2);
+    float sharp = saturate(1.0 - max(fwidth(u), fwidth(v) * 4.0) * 1.2);
+    float strand = lerp(0.6, body * lerp(0.6, 1.0, h), sharp);
     half l = dot(turf, half3(0.3, 0.59, 0.11));
-    half3 straw = lerp(turf, half3(l * 1.1, l * 1.0, l * 0.6), 0.35);
-    return lerp(turf, straw, 0.15 + 0.3 * dead) * (0.6 + 0.25 * strand);
+    half3 c = lerp(turf * half3(0.9, 0.96, 0.88), half3(l * 1.15, l * 1.0, l * 0.5), step(0.9, h) * body * 0.7);
+    return c * lerp(0.32, 0.9, strand);
 }
 
 #endif
