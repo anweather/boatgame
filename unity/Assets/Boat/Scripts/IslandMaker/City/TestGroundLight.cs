@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The test ground's light at an hour held still (C143): noon, the sun high from the south-south-west; golden hour, the sun low behind what the eye looks at and 35 degrees to one side, so slopes catch it and the shadows run long toward the eye (the user's farm-yard picture). Its sun's height, colour and strength, the sky's light round it, the haze, the procedural sky's air (thicker and warmer at golden hour, so its horizon glows), and the sky's colour low and high as still water reflects it.
+// The test ground's light at an hour held still (C143): noon, the sun high from the south-south-west; golden hour, the sun low behind what the eye looks at and 35 degrees to one side, so slopes catch it and the shadows run long toward the eye (the user's farm-yard picture); raking, the sun 6 degrees up and 85 degrees round from straight behind the eye, so it skims a wall the eye faces and a sill or a door hood throws its shadow along and down it (C150). Its sun's height, colour and strength, the sky's light round it, the haze, the procedural sky's air (thicker and warmer at golden hour, so its horizon glows), and the sky's colour low and high as still water reflects it.
 public sealed class TestGroundLight
 {
     public readonly string name;
@@ -14,7 +14,10 @@ public sealed class TestGroundLight
     public static readonly TestGroundLight Golden = new("golden", 8f, true, new Color(1f, 0.7f, 0.42f), 2.6f,
         new Color(0.62f, 0.68f, 0.86f), new Color(0.95f, 0.78f, 0.6f), new Color(0.42f, 0.36f, 0.27f), 0.0004f, new Color(0.86f, 0.68f, 0.5f), 35f, 1.45f, new Color(0.56f, 0.48f, 0.42f), 1.25f, 0.03f, new Color(0.96f, 0.86f, 0.64f), new Color(0.52f, 0.62f, 0.78f));
 
-    public static readonly TestGroundLight[] All = { Noon, Golden };
+    public static readonly TestGroundLight Raking = new("raking", 6f, true, new Color(1f, 0.7f, 0.42f), 2.6f,
+        new Color(0.62f, 0.68f, 0.86f), new Color(0.95f, 0.78f, 0.6f), new Color(0.42f, 0.36f, 0.27f), 0.0004f, new Color(0.86f, 0.68f, 0.5f), 95f, 1.45f, new Color(0.56f, 0.48f, 0.42f), 1.25f, 0.03f, new Color(0.96f, 0.86f, 0.64f), new Color(0.52f, 0.62f, 0.78f));
+
+    public static readonly TestGroundLight[] All = { Noon, Golden, Raking };
 
     public static readonly Vector3 NoonFrom = new Vector3(-0.5f, 0f, -0.85f).normalized;
 
