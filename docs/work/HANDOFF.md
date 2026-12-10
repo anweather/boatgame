@@ -16,21 +16,25 @@
   rogue waves (B135, B163).
 - **Merged on 2026-12-10, none of it changing what a player sees yet:** the grown home island in the core behind a
   switch that is off (its shape, C151; home's place named apart from the island's middle, C153; its true size told to
-  everything that asks, C154; what stands on the kept ground anchored, C155); a fjord island with the fjord test
-  ground kept exact inside it, 50 km north of home (C168, `FjordIsland`, `SiteGround`; raised by nothing yet); the
+  everything that asks, C154; what stands on the kept ground anchored, C155; the village's hill path and shrine
+  found again on it, the shrine where it stands today, and the ridge's second top a summit of its own, C170); a
+  fjord island with the fjord test ground kept exact inside it, 50 km north of home, shaped over three rounds (C168,
+  `FjordIsland`, `SiteGround`; raised by nothing yet); the
   test-ground villages' distance levels (the kit in 40 m cells, furniture only within 22 m); home's market run and
   the far villages' barter in the core (K23, K24; in play they are K41 and K42); the islands' fingerprints for seeds
   2 to 20 retaken and their long test in every batch's regression (T155).
 - **Built and waiting:** the starting village rebuilt (`feature/C149-home-village`; the user judges it once, on the
-  grown island; an independent review on its task's issue found doorways a walker cannot pass and eleven more, which
-  the PC is mending first); the fjord town's plan (`feature/C152-cloud-fjord-city`); the plants' second round
+  grown island; an independent review on its task's issue found doorways a walker cannot pass and eleven more: all
+  nine homes are now walked into and out of by a measure, thatch is in stepped courses, and findings 6 and 9 to 12
+  are open; the user's word of 2026-12-10 puts the grass first (F63: thatch under the blades, not pale ground between
+  them) and then the light inside a home seen from outside, ahead of more roofs); the fjord town's plan (`feature/C152-cloud-fjord-city`); the plants' second round
   (`feature/F60-flora-round2`, waiting on the user's word on its pairs); the weather side of a tall island (F61, the
   Mac's, shown first on the grown home island); the hands guard measured every frame (B397, the Mac's: the hand
   leaves the sheet for a fifth of a second as the sail swings across, and the paddle at a stroke's end; being mended
   in the body's motion).
 - **Next on the grown home island:** raised in the game behind a flag (C156, the Mac's: first compile `develop`, as
-  the cloud's changes to files only Unity compiles have been read but not compiled); the hill path and shrine found
-  again on it, the shrine where it stands today (C170, a step the plan missed, in the cloud).
+  the cloud's changes to files only Unity compiles have been read but not compiled; C170 changed one such line, the
+  shrine's offset in the village's script, now read from the hill path).
 - **Two plans the work now follows:** the grown home island goes into the game in ten steps
   (`docs/design/studies/home-island-grown/README.md`, the feature "The home island grown", C151, C153 to C161 and C170);
   the three ways of making a village become one (`docs/design/studies/settlements-in-the-world/README.md`, D56
@@ -42,6 +46,12 @@
   islands' kept fingerprints for seeds 2 to 20 were stale (T155, done); the PC's golden set holds pictures taken on the Mac
   and predates the plants and the shadows (T156); the ship's dry guard cannot see moving sea (B399); the Mac's quick
   run flipped with no rule changed (B400: it repeats today, the flip was the gust's change written up as none); the hands guard varies between runs (B397).
+- **Found on 2026-12-10, each a task:** on the PC every bench view on `develop` is over its kept line and the
+  village views draw 7 to 8 million triangles against the island view's 2.4 million, since the plants and the near
+  shadows (B401: the cause by measuring, one switch at a time; the PC's first round); the island maker's long set
+  fails one case on `develop`, two streets of seed 6's chalk city no longer level (B402; the long sets are in no
+  builder's quick checks); the PC's golden set has five views moved by the plants and the foam, a sheet made for the
+  user (T156).
 - **Rules restated after that review:** a merge into `develop` is `git merge --no-ff` from `develop`, never a feature
   branch pushed as `develop`, and never a commit made past the hooks; a kept number is re-recorded in a commit of its
   own that says what moved and why, never inside a task's commit; a rule of play (a wind's strength, a mast's) is
