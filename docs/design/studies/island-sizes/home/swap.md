@@ -37,15 +37,20 @@ Placed by today's island's shape outside the kept pieces; each must be found aga
 - **Today's three hills** (seed 1 tops at (-3, 357) 17.3 m, (13, 312) 18.3 m, (17, 249) 12.9 m): they still stand, now
   the ridge's foothills (the grown ground takes the higher of today's and the new, so each top is today's height or up
   to 0.8 m more), but the ground between and behind them is new.
-- **The hill path** (`HillPath.Find`, from the village clearing to the highest hill's top): 138 of its 219 points on seed
-  1 are more than 5 cm off today's ground; only its foot in the village's ground is kept. Find it again on the grown
-  ground (from the village up the foothills, or on to the ridge), with its graded bench (`path.Graded`) and its top pad
-  (`Land/Raising/PathStep.cs`).
-- **The village shrine** at the path's top (`Land/Shrine.cs`, `Shrine.Make(path, seed)` from `Land/Village.cs`), **the
-  storm shrine** (altar and bowl, `WorldSwitch` Storm) **and the calm stone** (`WorldSwitch` Calm) beside it
-  (`Land/Village.cs`, `path.top ± ShrineAside`): they move with the path's top.
-- **The rocks beside the path** (`IslandRocks.BesideThePath`) and the path's clearings in the rocks, palms, beach and
-  inland plants and the grass (`IslandRocks`, `PalmGroves`, `BeachPlants`, `InlandPlants`, `Look/GrassPlan.cs`).
+- **Done, the hill path (C170):** the grown plan's `path` is found again on the grown ground (`HillPath.FoundAgain`) from
+  today's foot to today's top, today's to the bit on and by the kept ground, nowhere steeper than today's steepest, off
+  the streams and on the land, seeds 1 to 20 (`core/Tests.Landplan/GrownHillPathTests.cs`); on seed 1 194 points, the
+  first 79 today's. The village shrine, the storm shrine's bowl and the calm stone (`HillPath.StormShrine`, `CalmStone`,
+  `ShrineAside`, which `Land/Village.cs` now reads) stand where they stand today in the plane, 0.75 m higher on seed 1
+  with the lifted foothill, clear of the rocks and palms. The rocks beside the path, the path's clearings in the rocks,
+  palms, beach, shore, garden and inland plants and the grass, `PathStep`'s worn strip and `Footing` read `plan.path`,
+  so they follow it with nothing more to do; the inland plants keep today's hilltop open (`GrownHome.OnTodaysHilltop`),
+  the plant zones' hilltop and the hunter bird's roost stay the ridge's (C154). Pictures: `hillshade.png` (the path in
+  yellow, the shrine in magenta) and `hill-path.png` (close up, today's path in red). **What a Unity builder must still
+  do:** retake the golden view `village-hill` (from the shrine; it now looks up at the ridge) with the other views that
+  move (section 6); check `playthrough.mjs`' `village-path` and `up-the-hill` walks on the grown island (they walk the
+  path's points, so they should follow it; their kept numbers move with the 0.75 m); `Land/Village.cs`' one-line change
+  (`ShrineAside` from `HillPath`) compiles only in the Editor. A longer trail on to the ridge is a later task.
 - **The headland boulders** on today's west and south points (`IslandRocks.OnTheHeadlands`): those points are inland now.
 - **Every island rock, palm grove, beach plant and inland plant** on today's west and south shores (now inland) and on
   the new land. Those inside the kept pieces stay (C155): every grid and ray that lays them is counted from the plan's

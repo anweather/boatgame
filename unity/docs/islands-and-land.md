@@ -727,9 +727,11 @@ whose grid stays at 3 m on today's points (805² on seed 1, about 44 MB of mesh,
   268 m across on seed 1 from 120 m behind the village), narrow on the side of the world's middle so the start stays open
   sea (`EastNarrow`, `EastBroad`), one beach line and one reef (today's ring kept by the gap, the new one beyond).
 - **The ridge:** the crest (`CrestHeight`, `CrestAside`) runs out to the summit (about 310 m) off to one side and across to
-  a west peak (about 270 m) on the other, a saddle between, so both tops stand on the skyline from the dock; near the tops
+  a west peak (about 270 m) on the other, a saddle between, so both tops stand on the skyline from the dock; near the summit
   the flanks are sharper (`PeakSharp`); buttress spurs fan from the summit toward the dock with gullies between
-  (`Buttress`); spurs and gullies run down every flank (`Relief`).
+  (`Buttress`); spurs and gullies run down every flank (`Relief`). The west peak is a summit of its own (round 4): a dome
+  about 520 m round (`Dome`, `WestRound`), its top rounded and broken by a lower shoulder (`WestTopAt`, `WestShoulderAt`),
+  spurs and winding gullies down every side (`WestSpurs`), joined to the ridge's crest (`RidgeRaw`) where they meet.
 - **The streams:** three, each walked down the fall line with a sway, in a valley whose walls follow a smooth axis and
   whose floor widens into a floodplain near the sea, where it meanders and leaves a small delta; the bed falls at least
   0.2% a step and never cuts below 0.4 of the ground's height, so no valley floods inland. The first rises in a hanging
@@ -737,6 +739,19 @@ whose grid stays at 3 m on today's points (805² on seed 1, about 44 MB of mesh,
   valley opened toward the dock so the falls is seen from it.
 - **Zones** (`Zone`, `Wetness`): the island flora study's zones by height, wetness (the weather side, the rain shadow, the
   streams and hollows) and slope, their edges broken by noise, the gardens on the gentle ground near the village.
+- **The hill path found again** (C170, `HillPath.FoundAgain`): the grown plan's `path` runs from today's foot to today's
+  top (the shrine where it stands, its pad levelled on the grown ground, on seed 1 0.75 m higher), found by the path's
+  own walker and search (its grades, bench and top pad) on the grown ground. Its points while today's path is within
+  `AgainFrom` (10 m) of the kept ground are today's to the bit, and the rest keep `AgainOff` (7 m) off it, so the kept
+  ground's bench is today's; no stretch is steeper than today's steepest (`Walkable` for it is today's steepest). Where
+  neither finds one that gentle, today's line is levelled again on the grown ground (`Relevelled`, seed 4), and failing
+  that today's path is kept as it is (seeds 11 and 20; and seeds 8 and 17, whose tops are on or by the kept ground).
+  The grown ground away from the kept pieces is graded by this path, not today's (`GrownHome.Shape` reads today's ground
+  without its path, `oldBare`, there). The rocks, palms and plants keep off it as they read `IslandPlan.path`; the
+  inland plants keep today's hilltop open, read on today's ground (`GrownHome.OnTodaysHilltop`, `TodaysPeak`), apart from
+  the ridge's top; the plant zones' hilltop is the ridge's alone (C154), and the hunter bird roosts on the ridge (C154).
+  The storm shrine and the calm stone stand `HillPath.ShrineAside` (3.6 m) east and west of the top (`StormShrine`,
+  `CalmStone`). Tests `core/Tests.Landplan/GrownHillPathTests.cs` (seeds 1 and 13, and 1 to 20 long).
 
 Pictures and what the swap needs: `docs/design/studies/island-sizes/home/README.md` and `swap.md`; tests
 `core/Tests.Landplan/GrownHomeTests.cs`.

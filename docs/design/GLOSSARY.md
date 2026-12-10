@@ -1343,6 +1343,9 @@ and the sailing word follows once in brackets.
   crossing, the wreck cay, the sail out to the forest island, the start at sea at the world's middle with the bench's
   views there, and the bench's arrival lane; the new ground eases in over 60 m past them, and no new land or reef comes
   into their water. Everything else of today's island is the grown island's: its hills stand as the ridge's foothills.
+  The ridge has two tops, the **summit** (about 310 m) and the **west peak** (about 270 m, a rounded summit of its own
+  since round 4), with a saddle between. The **hill path** is found again on its ground from today's foot to today's
+  top, now a foothill, so the **shrine** stands where it stands today (C170).
   Its **zones** are the island flora study's, where each plant belongs (`GrownZone`): reef, lagoon, strand, salt scrub,
   gardens, lowland, stream banks, the dry lee, montane forest, the cloud forest under the cap (from 220 m) and the open
   top.

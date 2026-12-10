@@ -1,4 +1,4 @@
-// The grown home island's pictures (C151): home-island <folder> [seed] draws hillshade.png (from above, the flora's zones tinted, the kept ground outlined, the summit, the west peak and the falls marked), section.png (a side cut from the reef over the village to the summit, today's ground and the grown, the zones along its top), before-after.png (today's island and the grown at one scale) and three panoramas at eye height (from the dock head, the wreck cay where a new game starts and the reef's gap leaving), and prints the island's size, peak, zones, grid, memory and making time.
+// The grown home island's pictures (C151): home-island <folder> [seed] draws hillshade.png (from above, the flora's zones tinted, the kept ground outlined, the summit, the west peak, the falls, the hill path and its shrine marked), hill-path.png (the village's hill path close up on the grown ground, today's in red, the shrine, the storm shrine's bowl and the calm stone), section.png (a side cut from the reef over the village to the summit, today's ground and the grown, the zones along its top), before-after.png (today's island and the grown at one scale) and three panoramas at eye height (from the dock head, the wreck cay where a new game starts and the reef's gap leaving), and prints the island's size, peak, zones, grid, memory and making time.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -89,7 +89,13 @@ public static class HomeIslandTool
         Mark(picture, plan, summit, 5, 1f, 0.1f, 0.1f, 0);
         Mark(picture, plan, today.village, 4, 1f, 1f, 1f, 0);
         Mark(picture, plan, today.DockHead, 3, 0.2f, 0.2f, 0.2f, 0);
+        if (plan.path != null)
+        {
+            foreach (var p in plan.path.points) Mark(picture, plan, new Vector2(p.x, p.z), 1, 1f, 0.9f, 0.1f, 0);
+            Mark(picture, plan, plan.path.Top, 3, 0.9f, 0.2f, 0.9f, 0);
+        }
         picture.Save(Path.Combine(folder, "hillshade.png"));
+        Closeup(Path.Combine(folder, "hill-path.png"), today, plan);
 
         var pair = new Picture(size * 2 + 8, size);
         Shade(pair, before, size, (k, h) => Plain(h), 0);
@@ -173,7 +179,7 @@ public static class HomeIslandTool
         return (Mathf.Lerp(0.35f, 0.62f, k), Mathf.Lerp(0.6f, 0.55f, k), Mathf.Lerp(0.28f, 0.45f, k));
     }
 
-    static void Shade(Picture picture, float[] h, int size, Func<int, float, (float r, float g, float b)> tint, int dx)
+    static void Shade(Picture picture, float[] h, int size, Func<int, float, (float r, float g, float b)> tint, int dx, float pixel = Pixel)
     {
         var light = new Vector3(-0.6f, 0.7f, 0.4f).normalized;
         Parallel.For(0, size, j =>
@@ -182,8 +188,8 @@ public static class HomeIslandTool
             {
                 int k = j * size + i;
                 float y = Mathf.Max(0f, h[k]);
-                float gx = (Mathf.Max(0f, h[j * size + Math.Min(size - 1, i + 1)]) - y) / Pixel;
-                float gz = (Mathf.Max(0f, h[Math.Min(size - 1, j + 1) * size + i]) - y) / Pixel;
+                float gx = (Mathf.Max(0f, h[j * size + Math.Min(size - 1, i + 1)]) - y) / pixel;
+                float gz = (Mathf.Max(0f, h[Math.Min(size - 1, j + 1) * size + i]) - y) / pixel;
                 var normal = new Vector3(-gx, 1f, -gz).normalized;
                 float lit = Mathf.Max(0f, Vector3.Dot(normal, light)) * 0.8f + 0.25f;
                 var t = tint(k, h[k]);
@@ -223,6 +229,49 @@ public static class HomeIslandTool
         int size = (int)(plan.half * 2f / Pixel);
         if (r == 0) picture.Set(dx + (int)p.x, size - 1 - (int)p.y, cr, cg, cb);
         else picture.Dot(dx + (int)p.x, size - 1 - (int)p.y, r, cr, cg, cb);
+    }
+
+    public const float CloseupPixel = 0.5f, CloseupHalf = 150f;
+
+    static void Closeup(string path, IslandPlan today, IslandPlan plan)
+    {
+        if (plan.path == null) return;
+        var g = plan.Grown;
+        var middle = (today.village + plan.path.Top) * 0.5f;
+        var corner = middle - Vector2.one * CloseupHalf;
+        int size = (int)(CloseupHalf * 2f / CloseupPixel);
+        var heights = new float[size * size];
+        var kept = new bool[size * size];
+        Parallel.For(0, size, j =>
+        {
+            for (int i = 0; i < size; i++)
+            {
+                var at = corner + new Vector2(i, j) * CloseupPixel;
+                heights[j * size + i] = plan.Height(at);
+                kept[j * size + i] = g.KeptWeight(at) <= 0f;
+            }
+        });
+        var picture = new Picture(size, size);
+        Shade(picture, heights, size, (k, h) => Plain(h * 8f), 0, CloseupPixel);
+        Contours(picture, heights, size, 5f, 0);
+        Outline(picture, kept, size, 0);
+        void Dot(Vector2 at, int r, float cr, float cg, float cb)
+        {
+            var p = (at - corner) / CloseupPixel;
+            if (r == 0) picture.Set((int)p.x, size - 1 - (int)p.y, cr, cg, cb);
+            else picture.Dot((int)p.x, size - 1 - (int)p.y, r, cr, cg, cb);
+        }
+        for (int i = 0; i < today.path.points.Count; i += 2) Dot(new Vector2(today.path.points[i].x, today.path.points[i].z), 0, 0.85f, 0.1f, 0.1f);
+        foreach (var p in plan.path.points) Dot(new Vector2(p.x, p.z), 1, 1f, 0.9f, 0.1f);
+        Dot(plan.path.Top, 6, 0.9f, 0.2f, 0.9f);
+        Dot(plan.path.StormShrine, 2, 0.2f, 0.2f, 0.9f);
+        Dot(plan.path.CalmStone, 2, 1f, 1f, 1f);
+        Dot(today.village, 5, 1f, 1f, 1f);
+        int bar = (int)(50f / CloseupPixel);
+        for (int x = 20; x < 20 + bar; x++)
+            for (int y = size - 24; y < size - 18; y++) picture.Set(x, y, 1f, 1f, 1f);
+        picture.Number(20, size - 44, 50, 3);
+        picture.Save(path);
     }
 
     static void Section(string path, IslandPlan today, IslandPlan plan, GrownHome grown, Vector2 from, Vector2 to, Vector2 village, Vector2 summit)

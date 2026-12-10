@@ -122,6 +122,13 @@ public sealed class IslandPlan
 
     public IslandPlan Original => of ?? this;
 
+    public IslandPlan WithoutPath()
+    {
+        var p = (IslandPlan)MemberwiseClone();
+        p.path = null;
+        return p;
+    }
+
     public IslandPlan Moved(float by)
     {
         if (by == 0f) return this;
@@ -173,6 +180,7 @@ public sealed class IslandPlan
         p.half = g.half;
         p.AnchorShift = g.origin - g.centre;
         p.GridStep = GrownHome.Step;
+        p.path = HillPath.FoundAgain(p, p.path, g.old) ?? p.path;
         return p;
     }
 
@@ -542,7 +550,7 @@ public sealed class IslandPlan
     public float Shape(Vector2 xz, out float coral, out float rock, out float ashore, bool tunnels = true)
     {
         if (of != null) return of.Shape(new Vector2(xz.x - east, xz.y), out coral, out rock, out ashore, tunnels);
-        if (Grown != null) return Grown.Shape(xz, out coral, out rock, out ashore, tunnels);
+        if (Grown != null) return Grown.Shape(xz, out coral, out rock, out ashore, tunnels, path);
         if (made != null) return made.Shape(xz - centre, out coral, out rock, out ashore);
         if (tall != null) return tall.Shape(xz, out coral, out rock, out ashore);
         // The island's own frame: turned, and squeezed along its length so a long island is round here.
