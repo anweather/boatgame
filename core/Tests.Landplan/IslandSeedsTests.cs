@@ -13,7 +13,7 @@ public class IslandSeedsTests
     static readonly string[] Kept =
     {
         "",
-        "38da92dc491b96d4",
+        "b802ec92b55e066d",
         "a876a5a4c33fbcad",
         "94522a276d7adbb9",
         "c75fade3f8729a87",

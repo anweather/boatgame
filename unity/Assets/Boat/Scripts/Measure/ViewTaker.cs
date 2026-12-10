@@ -496,6 +496,20 @@ public class ViewTaker : MonoBehaviour
                     w.island = new Vector3(lip.x, t.fallsHigh, lip.y);
                     break;
                 }
+            case "shrine":
+            case "shrineout":
+                {
+                    var plan = IslandPlan.Forest(seed);
+                    var shrine = OldShrine.Of(plan, xz => plan.Height(xz));
+                    float aside = n.Length > 2 ? N(n, 2) : 0f;
+                    var panels = shrine.at - shrine.outward * OldShrine.Back + shrine.readerRight * aside;
+                    var at = kind == "shrine" ? panels + shrine.outward * N(n, 0) : shrine.at + shrine.outward * N(n, 0) + shrine.readerRight * aside;
+                    w.eye = new Vector3(at.x, 0f, at.y);
+                    w.eye.y = Ground(plan, w.eye, sea) + N(n, 1);
+                    var look = kind == "shrine" ? panels : shrine.at + shrine.outward * 600f;
+                    w.island = new Vector3(look.x, kind == "shrine" ? shrine.level + OldShrine.PlinthHigh + OldShrine.PanelHigh * 0.55f : sea, look.y);
+                    break;
+                }
             case "fallsbow":
                 {
                     var plan = IslandPlan.Forest(seed);
@@ -792,6 +806,8 @@ public class ViewTaker : MonoBehaviour
                     Seen(rb.gameObject, true);
                     return rb.gameObject;
                 }
+            case "torch":
+                return StandATorch();
             case "palm":
                 return w.thing;
             case "sail":
@@ -804,6 +820,25 @@ public class ViewTaker : MonoBehaviour
                     return null;
                 }
         }
+    }
+
+    static GameObject StandATorch()
+    {
+        var things = LooseThings.Instance;
+        var x = things != null ? things.Find(Torches.FirstId + Torches.OnPosts) : null;
+        if (x == null || !x.TryGetComponent(out Torch torch)) return null;
+        var cam = Camera.main.transform;
+        var f = cam.forward;
+        f.y = 0f;
+        f.Normalize();
+        var r = new Vector3(f.z, 0f, -f.x);
+        var at = cam.position + f * 0.9f - r * 0.7f;
+        if (Physics.Raycast(at + Vector3.up * 30f, Vector3.down, out var hit, 60f, ~0, QueryTriggerInteraction.Ignore)) at.y = hit.point.y;
+        at.y += Torches.Length * 0.5f - Torches.SunkIn;
+        float yaw = Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg;
+        things.Stand(x, -1, at, Torches.Upright(yaw));
+        torch.Flame = 1f;
+        return x.gameObject;
     }
 
     static void Seen(GameObject thing, bool on)

@@ -689,6 +689,26 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   41 degrees from the sun's opposite, for the rainbow), `tools/views/near/b151-falls-views.txt`; bench views
   `falls-pool` and `falls-sea`.
 
+## The forest island's old shrine (B154)
+
+- **The plan** (`OldShrine`, `Scripts/LandPlan/OldShrine.cs`, plain C#, `OldShrineTests` in the core): on the ledge's
+  flat beside the waterfall (`TallLand.shrineLedge`, `shrineLevel`), facing `TallLand.shrineOutward`: of the ways within
+  70 degrees of down the valley from which the sea is seen over the land, the one nearest the home island
+  (`OldShrine.OutwardFrom`). Five carved panels on a low plinth, read left to right by one standing before them (the
+  song's first verse, D8: the village, the great storm's tower over it, canoes leaving with birds over them, the star
+  they follow, the island beyond); a capstone still on the first two and another fallen, a pillar standing, one cut
+  short and one lying, a plinth stone slipped, loose stones; moss on the tops and roots from behind over the panels
+  and down the gaps between them. The carving is `OldShrine.Relief(picture, u, v)`, cut 3 cm into the stone; each
+  panel's face is a grid of 60 by 80 cells, so the pictures are real relief a torch rakes across.
+- **Drawn** (`OldShrineStep`): the forest's stone darkened and weathered (streaks, lichen, green), the carving's grooves
+  dark with dirt in its painting, moss and roots in their own materials; solid (a box a stone); in the island's near
+  set. `-no-shrine` hides it, for a frame-rate comparison on one build.
+- **Kept clear:** rocks keep 9 m from the ledge's middle (`IslandRocks.LedgeClear`), standing trees out of a lane 110 m
+  long out from the ledge along its facing (`ForestTrees.ViewLong`, `ViewWide`), so the view over the crossing is open.
+- **Views:** `shrine:<away>,<up>[,<aside>]` (before the panels, `aside` along them, 1.02 m a panel) and
+  `shrineout:<away>,<up>` (out over the crossing), `tools/views/near/b154-shrine-views.txt`; a view's `with` of `torch`
+  stands a burning torch beside the eye. Bench view `shrine`.
+
 ## The village (`Scripts/Land/`, D6)
 
 `Village` builds the home village as it looks:
