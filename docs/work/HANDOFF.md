@@ -1,5 +1,41 @@
 # Handoff
 
+## Now (2026-12-10)
+
+- **Who builds:** the PC is building again (one Opus builder at a time, started by the curator), the Mac holds its own
+  lane, and cloud builders do work that needs no Editor and never merge. The curator's session keeps the backlog and
+  builds nothing.
+- **What the user is steering** (rulings of 2026-12-08 to 2026-12-10): the great cities are paused; settlements are
+  made from the ground up on hand-shaped **test grounds**, built into their ground (earthwork, cleared ground,
+  households' things, gates where a path meets a wall), look and feel first; the starting village is rebuilt that
+  way; the island's plants have their own colours and kinds; the home island grows; a fjord town.
+- **In the game since 2026-12-09:** the test grounds' villages and the fishing quarter (an Editor scene only), the
+  furniture kit and lived-in cottages, gateways and steps where a path meets a wall, the near shadows (the sun's
+  shadow map at 4096, four cascades inside 50 m, game-wide), the island's plants (F60: a hue a plant, shore and
+  garden kinds), the old shrine (B154), knocked down and helped up (B296), the waterfall (B151), great storms and
+  rogue waves (B135, B163).
+- **Built and waiting:** the starting village rebuilt (`feature/C149-home-village`; the user judges it once, on the
+  grown island); the grown home island's shape (`feature/C151-cloud-home-island-grown`, behind a switch that is off);
+  the fjord town's plan (`feature/C152-cloud-fjord-city`); the plants' second round (`feature/F60-flora-round2`,
+  waiting on the user's word on its pairs).
+- **Two plans the work now follows:** the grown home island goes into the game in ten steps
+  (`docs/design/studies/home-island-grown/README.md`, the feature "The home island grown", C151 and C153 to C161);
+  the three ways of making a village become one (`docs/design/studies/settlements-in-the-world/README.md`, D56
+  **proposed**, the feature "Settlements in the world, made one way", C152 and C162 to C169). D56 waits on the user,
+  with three questions at the foot of its study.
+- **Found by a review of 2026-12-08 to 2026-12-10's merges, each a task:** the first trip's gust was raised to a
+  hurricane to make the mast break, when the cause is the mast's load counting a quarter of the sail's drive since
+  boats were made twice as fast (B398; the user shelved the gust on 2026-12-10, so it waits for their word); the
+  islands' kept fingerprints for seeds 2 to 20 are stale (T149); the PC's golden set holds pictures taken on the Mac
+  and predates the plants and the shadows (T150); the ship's dry guard cannot see moving sea (B399); the Mac's quick
+  run flipped with no rule changed (B400); the hands guard varies between runs (B397).
+- **Rules restated after that review:** a merge into `develop` is `git merge --no-ff` from `develop`, never a feature
+  branch pushed as `develop`, and never a commit made past the hooks; a kept number is re-recorded in a commit of its
+  own that says what moved and why, never inside a task's commit; a rule of play (a wind's strength, a mast's) is
+  not changed to make a check pass.
+- **The PC runs short of memory** when its Editor has grown (about 10 GB after several picture runs): restart the
+  Editor before a long run and run the slow checks one at a time.
+
 ## Now (2026-12-03)
 
 - **Git flow** (D54, the user's ruling of 2026-12-03, T137): `develop` is the one development line; `main` holds releases

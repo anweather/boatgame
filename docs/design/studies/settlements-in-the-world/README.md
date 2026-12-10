@@ -66,6 +66,34 @@ and its reasons are in `docs/design/adr/0056-one-way-to-make-a-settlement.md`. T
 Steps 2 and 3 touch the files the village rounds are changing, so they wait for a quiet hour on the PC's lane or
 are merged the same day they are built. Step 8 touches only the islands' shapes and can start at once.
 
+## What the first counts say (the PC's distance-levels round, 2026-12-10)
+
+Counted in the test-ground scene with every part drawn whole, before any levels:
+
+| | Coastal village | Field village |
+|---|---|---|
+| The ground | 2.5 million triangles | 2.5 million |
+| Plants (hedges, grass, trees: the test ground's own scatter) | 6.8 million | 36.5 million |
+| Stones | 1.5 million | 0.9 million |
+| Houses | 149,000 | 268,000 |
+| Thatch | 244,000 | 610,000 |
+| Furniture inside | 438,000 | 400,000 |
+| Yard things | 460,000 | 253,000 |
+
+Three things follow for a village in the world:
+
+- **A village takes its dressing from the island, not from its test ground.** The test grounds' grass, hedges, trees
+  and stones are a scene's scatter, drawn whole, and cost a hundred times what the houses do. In the world the
+  island's own grass, plants and rocks dress the site ground (as the starting village is dressed by the home
+  island's); only what the plan itself places (a hedge that is a plot's bound, an orchard, a hedgerow oak) comes
+  with the settlement, by the island's batched plant drawing.
+- **The houses are within reach of D53's bars and the households are not.** A village's houses and thatch whole are
+  about 400,000 to 900,000 triangles against a bar of 150,000; with levels by tile the near tiles hold it. The
+  furniture and yard things are more than the houses and must be drawn only near and through an open door.
+- **The ground at half a metre is a test scene's ground.** A site ground in an island takes the island's grid (3 m,
+  finer only where a pad's edge or a wall's foot needs it), so step 8 must show the earthworks still read at the
+  island's grid or say what finer patch they need.
+
 ## Questions for the user
 
 1. **Is one hand-made village on several islands acceptable at first,** turned, mirrored and peopled by the seed?
