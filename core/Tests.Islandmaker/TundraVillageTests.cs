@@ -238,7 +238,7 @@ public class TundraVillageTests
     {
         int dwellings = 0;
         foreach (var _ in Dwellings()) dwellings++;
-        var inside = CottageInteriors.Of(TundraVillageDrawn.Key);
+        var inside = CottageInteriors.Of(TundraVillage.Key);
         Assert.AreEqual(dwellings, inside.Count, "every dwelling laid out inside");
         foreach (var l in inside) Assert.IsNotEmpty(l.things, $"{l.cottage.name} holds things");
         var site = YardSites.Of(YardSites.Tundra);

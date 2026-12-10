@@ -33,9 +33,9 @@ public static class CottageDress
 
     public const float AFrameUnder = 0.5f, GableWindow = 0.5f;
 
-    public static float DoorAt(VillageHouse h) => h.AFrame ? (h.wide - DoorWide) * 0.5f : Mathf.Lerp(0.5f, Mathf.Max(0.5f, h.wide - 1.5f), U(h.seed, 3, 705));
+    public static float DoorAt(SettlementBuilding h) => h.AFrame ? (h.wide - DoorWide) * 0.5f : Mathf.Lerp(0.5f, Mathf.Max(0.5f, h.wide - 1.5f), U(h.seed, 3, 705));
 
-    public static List<(int side, KitOpening o)> Openings(VillageHouse h, float doorAt)
+    public static List<(int side, KitOpening o)> Openings(SettlementBuilding h, float doorAt)
     {
         var list = new List<(int, KitOpening)> { (0, new KitOpening(doorAt, DoorWide, DoorHigh)) };
         if (h.AFrame)
@@ -84,11 +84,11 @@ public static class CottageDress
 
     public static KitOpening[] On(List<(int side, KitOpening o)> all, int side) => all.FindAll(p => p.side == side).ConvertAll(p => p.o).ToArray();
 
-    public static Vector2 Corner(VillageHouse h) => h.at - h.Across * (h.wide * 0.5f) + h.front * (h.deep * 0.5f);
+    public static Vector2 Corner(SettlementBuilding h) => h.at - h.Across * (h.wide * 0.5f) + h.front * (h.deep * 0.5f);
 
     public const float PlinthUnderWash = 0.14f, PlinthUnderBoards = 0.45f, StepRise = 0.17f, StepTread = 0.34f, Threshold = 0.13f;
 
-    public static void Scatter(TestGroundScatter s, IEnumerable<VillageHouse> houses, Func<float, float, float> height = null)
+    public static void Scatter(TestGroundScatter s, IEnumerable<SettlementBuilding> houses, Func<float, float, float> height = null)
     {
         foreach (var h in houses)
         {
@@ -102,7 +102,7 @@ public static class CottageDress
 
     public const float QuarterPlinthRubble = 0.38f, QuarterPlinthBoards = 0.5f;
 
-    public static VillageHouse Of(QuarterHouse h) => new(h.pad.World(new Vector2(0f, -h.pad.deep * 0.5f + FishingQuarter.Apron + h.deep * 0.5f)), -h.pad.Along, h.wide, h.deep, h.pad.floor, h.eaves, h.rise, h.boards ? CityLooks.WornPlank : CityLooks.Rubble, CityLooks.Thatch, false, h.chimney, h.seed);
+    public static SettlementBuilding Of(QuarterHouse h) => new(h.pad.World(new Vector2(0f, -h.pad.deep * 0.5f + FishingQuarter.Apron + h.deep * 0.5f)), -h.pad.Along, h.wide, h.deep, h.pad.floor, h.eaves, h.rise, h.boards ? CityLooks.WornPlank : CityLooks.Rubble, CityLooks.Thatch, false, h.chimney, h.seed);
 
     public static void Plinths(TestGroundScatter s, IEnumerable<QuarterHouse> houses, Func<float, float, float> height)
     {
@@ -113,7 +113,7 @@ public static class CottageDress
         }
     }
 
-    public static Func<Vector2, float> Below(VillageHouse h, Func<float, float, float> height)
+    public static Func<Vector2, float> Below(SettlementBuilding h, Func<float, float, float> height)
     {
         if (height == null) return _ => 0f;
         return local =>
@@ -123,7 +123,7 @@ public static class CottageDress
         };
     }
 
-    public static Vector2 Outside(VillageHouse h, int side, float along, float off = 0.15f) => side switch
+    public static Vector2 Outside(SettlementBuilding h, int side, float along, float off = 0.15f) => side switch
     {
         0 => new Vector2(along, -off),
         1 => new Vector2(along, h.deep + off),
@@ -131,13 +131,13 @@ public static class CottageDress
         _ => new Vector2(h.wide + off, along),
     };
 
-    public static Vector3 World(VillageHouse h, Vector3 local)
+    public static Vector3 World(SettlementBuilding h, Vector3 local)
     {
         var c = Corner(h);
         return new Vector3(c.x, h.floor, c.y) + Quaternion.Euler(0f, h.Turn, 0f) * local;
     }
 
-    static void Step(TestGroundScatter s, VillageHouse h, Func<Vector2, float> below)
+    static void Step(TestGroundScatter s, SettlementBuilding h, Func<Vector2, float> below)
     {
         float doorAt = DoorAt(h);
         float mid = doorAt + DoorWide * 0.5f;
@@ -164,7 +164,7 @@ public static class CottageDress
         }
     }
 
-    static void Faces(TestGroundScatter s, VillageHouse h, Func<Vector2, float> below, float top, float doorAt = float.NaN)
+    static void Faces(TestGroundScatter s, SettlementBuilding h, Func<Vector2, float> below, float top, float doorAt = float.NaN)
     {
         bool ownDoor = float.IsNaN(doorAt);
         if (ownDoor) doorAt = DoorAt(h);
@@ -230,7 +230,7 @@ public static class CottageDress
     public const float RoughWobble = 9f, RoughTilt = 6f;
 
 
-    static void Cut(TestGroundScatter s, VillageHouse h, int side, List<KitOpening> holes, float from, float to, float y, float high, bool foot, int id, float houseTone, float length, float t, bool rough = false)
+    static void Cut(TestGroundScatter s, SettlementBuilding h, int side, List<KitOpening> holes, float from, float to, float y, float high, bool foot, int id, float houseTone, float length, float t, bool rough = false)
     {
         var pieces = new List<(float, float)> { (from, to) };
         foreach (var o in holes)
@@ -252,7 +252,7 @@ public static class CottageDress
             if (b - a > 0.07f) Stone(s, h, side, a, b, y, high, proud, foot ? 0.34f : rough ? 0.3f : 0.2f, tone, length, t, rough ? RoughWobble : 2.5f, rough ? RoughTilt * H(id, h.seed, 937) : 0f, rough);
     }
 
-    static void Stone(TestGroundScatter s, VillageHouse h, int side, float from, float to, float y, float high, float proud, float depth, float tone, float length, float t, float wobble = 2.5f, float tilt = 0f, bool dark = false)
+    static void Stone(TestGroundScatter s, SettlementBuilding h, int side, float from, float to, float y, float high, float proud, float depth, float tone, float length, float t, float wobble = 2.5f, float tilt = 0f, bool dark = false)
     {
         float mid = (from + to) * 0.5f;
         float into = depth * 0.5f - proud;
@@ -271,7 +271,7 @@ public static class CottageDress
 
     public const float TurfTufts = 0.6f;
 
-    static void Grass(TestGroundScatter s, VillageHouse h)
+    static void Grass(TestGroundScatter s, SettlementBuilding h)
     {
         float ridgeLong = h.AFrame ? h.deep : h.wide, across = h.AFrame ? h.wide : h.deep;
         float half = across * 0.5f, span = half + CottageRoof.Eave;

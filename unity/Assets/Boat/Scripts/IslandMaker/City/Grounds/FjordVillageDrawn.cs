@@ -3,10 +3,6 @@ using UnityEngine;
 // The fjord village's plan (FjordVillage, the cloud's) as the test grounds draw it (C145): its pads levelled, its buildings as cottages in the kit's plain parts by their use, roof and walling, its plots' walls and fences, its lanes worn, its racks, boats and clutter; key fjord-village over the fjord's test ground.
 public static class FjordVillageDrawn
 {
-    public const string Key = "fjord-village";
-
-    public static WorkedGround Make() => VillageGround.Make(Key, new FjordTestGround(), () => Of(TestGroundVillages.Fjord));
-
     public static VillageDrawing Of(FjordVillagePlan plan)
     {
         var v = new VillageDrawing();

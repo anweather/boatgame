@@ -35,7 +35,7 @@ public static class WaysThroughWalls
         return points;
     }
 
-    public static IEnumerable<(Vector2 a, Vector2 b, string what)> Bounds(VillageDrawing v)
+    public static IEnumerable<(Vector2 a, Vector2 b, string what)> Bounds(SettlementPlan v)
     {
         foreach (var (line, kind) in v.bounds)
             for (int i = 1; i < line.Length; i++) yield return (line[i - 1], line[i], kind.ToString());

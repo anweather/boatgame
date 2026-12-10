@@ -3,10 +3,6 @@ using UnityEngine;
 // The field village's plan (FieldVillage, the cloud's) as the test grounds draw it (C145): its pads levelled, its farmhouses, barns, smithy, mill and cottages in the kit's plain parts by their walls and cover, its plots' walls, hedges and fences, its lanes worn, its clutter; key field-village over the field's test ground.
 public static class FieldVillageDrawn
 {
-    public const string Key = "field-village";
-
-    public static WorkedGround Make() => VillageGround.Make(Key, new FieldGround(), () => Of(TestGroundVillages.Field));
-
     public static VillageDrawing Of(FieldVillage.Plan plan)
     {
         var v = new VillageDrawing();

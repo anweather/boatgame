@@ -39,6 +39,56 @@ public class SettlementPlansKeptTests
         return wet;
     }
 
+    static IEnumerable<TestCaseData> OldAndNew()
+    {
+        yield return new TestCaseData(FjordVillage.Key, (System.Func<VillageDrawing>)(() => FjordVillageDrawn.Of(TestGroundVillages.Fjord)));
+        yield return new TestCaseData(CoastalVillage.Key, (System.Func<VillageDrawing>)(() => CoastalVillageDrawn.Of(TestGroundVillages.Coastal)));
+        yield return new TestCaseData(FieldVillage.Key, (System.Func<VillageDrawing>)(() => FieldVillageDrawn.Of(TestGroundVillages.Field)));
+        yield return new TestCaseData(ForestVillage.Key, (System.Func<VillageDrawing>)ForestVillageDrawn.Of);
+        yield return new TestCaseData(MountainVillage.Key, (System.Func<VillageDrawing>)MountainVillageDrawn.Of);
+        yield return new TestCaseData(TundraVillage.Key, (System.Func<VillageDrawing>)TundraVillageDrawn.Of);
+    }
+
+    static VillageDrawing AsOld(SettlementPlan v)
+    {
+        var d = new VillageDrawing();
+        d.pads.AddRange(v.pads);
+        foreach (var b in v.buildings) d.houses.Add(new VillageHouse(b.at, b.front, b.wide, b.deep, b.floor, b.eaves, b.rise, b.wall, b.roof, b.lean, b.chimney, b.seed, b.walling));
+        d.bounds.AddRange(v.bounds);
+        d.gates.AddRange(v.gates);
+        d.ways.AddRange(v.ways);
+        d.boats.AddRange(v.boats);
+        d.racks.AddRange(v.racks);
+        d.things.AddRange(v.things);
+        d.heaps.AddRange(v.heaps);
+        return d;
+    }
+
+    [TestCaseSource(nameof(OldAndNew))]
+    public void EachMakersSettlementPlanIsItsOldDrawingValueForValue(string key, System.Func<VillageDrawing> old)
+    {
+        Assert.AreEqual(PlanDigest.Of(old()), PlanDigest.Of(AsOld(TestGroundVillages.Plan(key))), $"the {key}'s plan moved");
+    }
+
+    static IEnumerable<TestCaseData> Settled()
+    {
+        yield return new TestCaseData(FjordVillage.Key, "938E73ACCBB5AB71");
+        yield return new TestCaseData(CoastalVillage.Key, "54FF53F8BB08ED8C");
+        yield return new TestCaseData(FieldVillage.Key, "CCF19319F6CA5A0B");
+        yield return new TestCaseData(ForestVillage.Key, "E34083A312E10D82");
+        yield return new TestCaseData(MountainVillage.Key, "27F38CC3620928B1");
+        yield return new TestCaseData(TundraVillage.Key, "887F3EFB39E0894D");
+        yield return new TestCaseData(FishingQuarter.Key, "09D9628565049A36");
+    }
+
+    [TestCaseSource(nameof(Settled))]
+    public void EverySettlementPlanIsTheOneKept(string key, string kept)
+    {
+        string now = PlanDigest.Of(TestGroundVillages.Plan(key));
+        TestContext.Out?.WriteLine($"{key} {now}");
+        Assert.AreEqual(kept, now, $"the {key}'s settlement plan moved");
+    }
+
     [TestCaseSource(nameof(Kept))]
     public void EveryVillagesPlanIsTheOneKept(string village, string kept, System.Func<string> digest)
     {

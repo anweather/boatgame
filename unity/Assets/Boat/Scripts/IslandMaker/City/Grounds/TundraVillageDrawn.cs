@@ -3,10 +3,6 @@ using UnityEngine;
 // The tundra village's plan (TundraVillage, the cloud's) as the test grounds draw it (C145): its pads levelled, its turf houses, huts, store and fish shed in the kit's plain parts by their walling and covering, each fronting down the scarp, its plots' turf dykes, stone walls and driftwood fences, the corral's walls, its paths worn, its racks and skin frames, its boats hauled up and its clutter; key tundra-village over the tundra's test ground.
 public static class TundraVillageDrawn
 {
-    public const string Key = "tundra-village";
-
-    public static WorkedGround Make() => VillageGround.Make(Key, new TundraTestGround(), Of);
-
     public static VillageDrawing Of()
     {
         var v = new VillageDrawing();

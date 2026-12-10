@@ -3,10 +3,6 @@ using UnityEngine;
 // The coast's cove hamlet's plan (CoastalVillage, the cloud's) as the test grounds draw it (C145): its pads levelled, its buildings as cottages in the kit's plain parts by their cover, its plots' walls, hedges and fences, its ways worn, its boats, net racks and clutter; key coastal-village over the coast's test ground.
 public static class CoastalVillageDrawn
 {
-    public const string Key = "coastal-village";
-
-    public static WorkedGround Make() => VillageGround.Make(Key, new CoastalTestGround(), () => Of(TestGroundVillages.Coastal));
-
     public static VillageDrawing Of(CoastalVillagePlan plan)
     {
         var v = new VillageDrawing();

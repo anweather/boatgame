@@ -3,10 +3,6 @@ using UnityEngine;
 // The forest hamlet's plan (ForestVillage, the cloud's) as the test grounds draw it (C145): its pads seated, its cottages, hovels and sheds in the kit's plain parts (log walls, thatch, shingle, turf or bark), its tofts' wattle and pales, its tracks and rides worn, its log stacks and clutter; key forest-village over the forest's test ground.
 public static class ForestVillageDrawn
 {
-    public const string Key = "forest-village";
-
-    public static WorkedGround Make() => VillageGround.Make(Key, new ForestGround(), Of);
-
     public static VillageDrawing Of()
     {
         var v = new VillageDrawing();

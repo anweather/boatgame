@@ -3,8 +3,6 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // A village plan as the test grounds draw it (C145, the cloud's five village plans): what any plan gives (its pads levelled by the earthwork (a pad a house covers held by the house's own walls, Worked), its houses, its bounds (a gateway cut wherever a way crosses one, its gaps kept in gates and hung with posts: the user's rule of 2026-12-10, Gated), its worn ways, its boats, racks and things, its spoil heaps tipped on the ground under it, SpoilGround) in one shape, each plan's own adapter filling it; then the ground worked under it (WorkedGround: its pads cut and filled, its ways trodden) and its pieces built in the building kit's plain parts (QuarterPieces).
-public enum VillageBound { Rails, Wattle, Paling, DryStone, HedgeBank }
-
 public readonly struct VillageHouse
 {
     public readonly Vector2 at, front;
@@ -60,7 +58,7 @@ public sealed class VillageDrawing
             for (int i = 0; i < houses.Count; i++)
             {
                 if (houses[i].lean || houses[i].AFrame) continue;
-                foreach (int j in QuarterPieces.Joined(houses[i], houses))
+                foreach (int j in QuarterPieces.Joined(Building(houses[i]), houses.ConvertAll(Building)))
                 {
                     var o = houses[j];
                     if (o.lean || o.AFrame) continue;
@@ -70,6 +68,8 @@ public sealed class VillageDrawing
             }
         return this;
     }
+
+    static SettlementBuilding Building(VillageHouse h) => new(h.at, h.front, h.wide, h.deep, h.floor, h.eaves, h.rise, h.wall, h.roof, h.lean, h.chimney, h.seed, default, h.walling);
 
     public const float GateClear = 0.4f, GateLeast = 0.5f, GateSlantMost = 0.7f, PieceLeast = 0.3f;
 
@@ -145,110 +145,4 @@ public sealed class VillageDrawing
     }
 
     public static EarthPad Pad(Vector2 centre, Vector2 front, float wide, float deep, float floor, float bare) => new(centre, wide, deep, FishingQuarter.Bearing(front), floor, bare);
-}
-
-public sealed class WornLines
-{
-    const float Cell = 0.25f, Spread = 3f;
-    readonly float[] near;
-    readonly Vector2 from;
-    readonly int wide, deep;
-
-    public WornLines(IEnumerable<(Vector2[] line, float half)> lines)
-    {
-        var list = new List<(Vector2[] line, float half)>(lines);
-        var lo = new Vector2(float.MaxValue, float.MaxValue);
-        var hi = new Vector2(float.MinValue, float.MinValue);
-        foreach (var (line, half) in list)
-            foreach (var p in line)
-            {
-                lo = Vector2.Min(lo, p - Vector2.one * (half + Spread));
-                hi = Vector2.Max(hi, p + Vector2.one * (half + Spread));
-            }
-        if (list.Count == 0) return;
-        from = lo;
-        wide = Mathf.CeilToInt((hi.x - lo.x) / Cell);
-        deep = Mathf.CeilToInt((hi.y - lo.y) / Cell);
-        near = new float[wide * deep];
-        for (int k = 0; k < near.Length; k++) near[k] = Spread;
-        foreach (var (line, half) in list)
-            for (int k = 1; k < line.Length; k++) Stamp(line[k - 1], line[k], half);
-    }
-
-    void Stamp(Vector2 a, Vector2 b, float half)
-    {
-        int i0 = Mathf.Max(0, Mathf.FloorToInt((Mathf.Min(a.x, b.x) - Spread - half - from.x) / Cell));
-        int i1 = Mathf.Min(wide - 1, Mathf.CeilToInt((Mathf.Max(a.x, b.x) + Spread + half - from.x) / Cell));
-        int j0 = Mathf.Max(0, Mathf.FloorToInt((Mathf.Min(a.y, b.y) - Spread - half - from.y) / Cell));
-        int j1 = Mathf.Min(deep - 1, Mathf.CeilToInt((Mathf.Max(a.y, b.y) + Spread + half - from.y) / Cell));
-        var ab = b - a;
-        float ll = Mathf.Max(ab.sqrMagnitude, 1e-4f);
-        for (int j = j0; j <= j1; j++)
-            for (int i = i0; i <= i1; i++)
-            {
-                var p = from + new Vector2((i + 0.5f) * Cell, (j + 0.5f) * Cell);
-                float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / ll);
-                float d = Mathf.Max(0f, Vector2.Distance(p, a + ab * t) - half);
-                int k = j * wide + i;
-                if (d < near[k]) near[k] = d;
-            }
-    }
-
-    public float Past(float x, float z)
-    {
-        if (near == null) return Spread;
-        int i = Mathf.FloorToInt((x - from.x) / Cell), j = Mathf.FloorToInt((z - from.y) / Cell);
-        return i < 0 || j < 0 || i >= wide || j >= deep ? Spread : near[j * wide + i];
-    }
-
-    public float Worn(float x, float z)
-    {
-        float past = Past(x, z);
-        return past >= Spread ? 0f : 0.9f * (1f - Mathf.Clamp01((past - 0.2f - 0.45f * TestGround.Noise(x / 2f, z / 2f, 491)) / 0.9f));
-    }
-}
-
-public static class VillageGround
-{
-    public static WorkedGround Make(string key, ITestGround ground, Func<VillageDrawing> plan)
-    {
-        VillageDrawing drawn = null;
-        WornLines worn = null;
-        VillageDrawing Drawn() => drawn ??= plan();
-        return new WorkedGround(key, new SpoilGround(ground, () => Drawn().heaps), g => Drawn().Worked(), (x, z) => (worn ??= new WornLines(Drawn().ways)).Worn(x, z), (g, h) => QuarterPieces.Village(Drawn(), h, key), null, g => Footings(Drawn()), h => Laid(Drawn(), h), g => Floors(Drawn()), () => Ways(key), () => Drawn().ways);
-    }
-
-    static TestGroundScatter Laid(VillageDrawing v, Func<float, float, float> height)
-    {
-        var s = FieldWalls.Scatter(v.bounds, height);
-        CottageDress.Scatter(s, v.houses, height);
-        return s;
-    }
-
-    public static IEnumerable<Vector2[]> Ways(string key)
-    {
-        foreach (var l in CottageInteriors.Of(key))
-            foreach (var w in ThingPieces.Ways(l)) yield return w;
-    }
-
-    public static IEnumerable<(Vector2[] line, float floor)> Floors(VillageDrawing v)
-    {
-        foreach (var h in v.houses)
-        {
-            var a = h.Across * (h.wide * 0.5f);
-            var f = h.front * (h.deep * 0.5f);
-            yield return (new[] { h.at - a - f, h.at + a - f, h.at + a + f, h.at - a + f }, h.floor);
-        }
-    }
-
-    public static IEnumerable<(Vector2[] line, bool stone, bool closed)> Footings(VillageDrawing v)
-    {
-        foreach (var h in v.houses)
-        {
-            var a = h.Across * (h.wide * 0.5f);
-            var f = h.front * (h.deep * 0.5f);
-            yield return (new[] { h.at - a - f, h.at + a - f, h.at + a + f, h.at - a + f }, !CottageDress.Boards(h.walling), true);
-        }
-        foreach (var (line, kind) in v.bounds) yield return (line, FieldWalls.Laid(kind), false);
-    }
 }

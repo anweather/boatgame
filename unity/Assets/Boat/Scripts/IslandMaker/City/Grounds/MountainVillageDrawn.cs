@@ -3,10 +3,6 @@ using UnityEngine;
 // The mountain hamlet's plan (MountainVillage, the cloud's) as the test grounds draw it (C145): its pads levelled, its farmhouses, barns, mill and cottages in the kit's plain parts by their walling and covering, each fronting down the hill (or up it where entered from uphill), its plots' walls and fences, its lanes worn, its clutter, its quarry's spoil heap; key mountain-village over the mountain's test ground.
 public static class MountainVillageDrawn
 {
-    public const string Key = "mountain-village";
-
-    public static WorkedGround Make() => VillageGround.Make(Key, new MountainTestGround(), Of);
-
     public static VillageDrawing Of()
     {
         var v = new VillageDrawing();
