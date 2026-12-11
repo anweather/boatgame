@@ -285,7 +285,12 @@ public partial class Islands : MonoBehaviour
         b.makingFrom = GameClock.WorkerSeconds;
         try
         {
-            foreach (var s in RaisingStep.ByMake) s.Make(b);
+            foreach (var s in RaisingStep.ByMake)
+            {
+                double from = GameClock.WorkerSeconds;
+                s.Make(b);
+                b.madeSteps.Add((s.GetType().Name, GameClock.WorkerSeconds - from));
+            }
         }
         finally
         {
@@ -297,6 +302,7 @@ public partial class Islands : MonoBehaviour
     void Raise(RaisedIsland b, bool atOnce)
     {
         b.owner = this;
+        b.raisingFrom = GameClock.WorkerSeconds;
         var plan = b.plan;
         b.root = new GameObject($"Island ({plan.kind})") { hideFlags = HideFlags.DontSave | HideFlags.NotEditable };
         b.root.transform.SetParent(transform, false);
@@ -366,7 +372,19 @@ public partial class Islands : MonoBehaviour
             using var cost = Cost.Of(s.Colliding);
             s.Collide(b);
         }
-        if (b.collided >= steps.Length) b.solid = true;
+        if (b.collided >= steps.Length)
+        {
+            b.solid = true;
+            Debug.Log(RaisedSaid(b));
+        }
+    }
+
+    public static string RaisedSaid(RaisedIsland b)
+    {
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        var steps = new System.Text.StringBuilder();
+        foreach (var (step, seconds) in b.madeSteps) if (seconds >= 0.005) steps.Append(string.Format(inv, " {0} {1:0.00}", step, seconds));
+        return string.Format(inv, "ISLAND RAISED {0}{1}: made in {2:0.00} s ({3} ), raised and solid {4:0.00} s after, {5:0.0} s from the game's start", b.plan.kind, b.plan.Grown != null ? " (grown home)" : "", b.makingTo - b.makingFrom, steps.ToString().TrimStart(), GameClock.WorkerSeconds - b.raisingFrom, GameClock.RealSeconds);
     }
 
     static void Collide(RaisedIsland b)
@@ -377,6 +395,7 @@ public partial class Islands : MonoBehaviour
             s.Collide(b);
         }
         b.solid = true;
+        Debug.Log(RaisedSaid(b));
     }
 
     IEnumerator Later(RaisedIsland b)
