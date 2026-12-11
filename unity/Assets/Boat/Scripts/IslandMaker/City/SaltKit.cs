@@ -218,7 +218,7 @@ public static class SaltKit
     static void MendingSlip(KitRecipe r)
     {
         float w = r.frontage, d = r.depth, mid = w * 0.5f;
-        var needs = KitRecipe.ShipNeeds;
+        var needs = ShipBerth.Needs;
         float beam = needs.x + 0.4f, lift = 0.6f;
         float z0 = Mathf.Max(6f, d * 0.15f), length = Mathf.Min(d - z0 - 0.5f, Mathf.Max(needs.z + 0.4f, d * 0.7f));
         var lo = new Vector3(mid - beam * 0.5f, lift, z0);

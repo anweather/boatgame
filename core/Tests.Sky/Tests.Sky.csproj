@@ -13,5 +13,6 @@
     <BoatModule Include="islandmaker" Why="the test file HomeLaneTests.cs hands the nearest great city to HomeLane by HomeLaneFilled.cs, as the game does as it loads: without the lane StormTests counts 303 storms where 255" />
     <BoatModule Include="materials" Why="islandmaker's CityLooks.cs uses SubstanceKind.cs" />
     <BoatModule Include="paths" Why="the islands' plan hands its worn paths to the path kit (C172)" />
+    <BoatModule Include="kit" Why="islandmaker builds with the building kit, a module of its own since C164" />
   </ItemGroup>
 </Project>

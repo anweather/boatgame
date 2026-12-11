@@ -146,7 +146,7 @@ public class CityIndoorsShown : MonoBehaviour, ISharedDoors
                     {
                         sd.Bounds(out _, out var hi);
                         top = Mathf.Max(top, hi.y);
-                        m.Add(sd.Moved(by, to, -1).Looked(KitMesh.ByStanding(KitMesh.Outdoors(sd.look), room.furnished.household.standing) + shade), kit.corner, kit.turn, kit.mirrored ? kit.recipe.frontage : float.NaN);
+                        m.Add(sd.Moved(by, to, -1).Looked(ByStanding(KitMesh.Outdoors(sd.look), room.furnished.household.standing) + shade), kit.corner, kit.turn, kit.mirrored ? kit.recipe.frontage : float.NaN);
                     }
                     pieces.Add(new PieceMesh { mesh = m, middle = placed.at + Vector3.up * (top * 0.5f), top = placed.at + Vector3.up * top, piece = placed.piece });
                 }
@@ -842,4 +842,6 @@ public class CityIndoorsShown : MonoBehaviour, ISharedDoors
         }
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY DOORS at {0:0} s, day {1} {2:0.000} h: {3} doorways, {4} open, {5} locked, {6} held by a hand, hash {7}", at, day, hour, shown.Count, open, locked, held, hash & 0x7fffffff));
     }
+
+    static string ByStanding(string look, Standing standing) => standing == Standing.Low ? look + KitMesh.Worn : standing == Standing.High ? look + KitMesh.Fine : look;
 }

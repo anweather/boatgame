@@ -109,7 +109,10 @@ a built thing. A part a structure needs and the kit lacks is added to the kit (a
 ## The great cities' buildings and furniture as recipes (C31, plain C# in the core)
 
 The cities' design (E.3) as plans, before anything is built in Unity: `Scripts/IslandMaker/City/` (the island maker's
-module: it reads the biomes' entries; `core/World/World.csproj` takes the folder), tested by `CityBuildingsTests` (core),
+module: it reads the biomes' entries; `core/World/World.csproj` takes the folder), standing on the kit's own module
+(C164, `Scripts/Kit/`, `Boat.Kit`: `KitRecipe`, `KitParts`, `KitSolid`, `KitShell`, `KitLeaf`, `KitMesh`, `CityLooks`,
+`GabledThatch`, `KitNoise`; its drawing in `Scripts/Kit/Drawn/`, `Boat.KitDrawn`: `KitDrawn`, `KitLevels`; its map
+`Scripts/Kit/CLAUDE.md`), tested by `CityBuildingsTests` (core),
 drawn by `dotnet run --project core/Islands -c Release -- buildings <city|all> [folder]` (an SVG a city,
 `buildings-<city>.svg`: each type from the street and from above with its block and its inside, a street of its houses,
 its furniture in its own row with where one sits or lies and a second row of the same pieces in plain grey outline;
@@ -170,7 +173,7 @@ piece outside its plot). Sheets: `docs/design/studies/cities-C36/` (C36, with `r
 - **Every type its own recipe (C36):** each theme type is raised from a kit type of its own name (or merged, `==`,
   into one that is the same building), and no two building types of a city are as alike in shape as
   `KitLikeness.TypeBound` (0.8). A yard (`BuildingRole.Shipyard`; the giant's floating pontoon, a type of its plan since
-  C37) keeps the **ship's room**: `KitRecipe.ShipOn(lo, hi)`, at least `ShipNeeds` (the ship's beam, her hull's
+  C37) keeps the **ship's room**: `KitRecipe.ShipOn(lo, hi)`, at least `ShipBerth.Needs` (the ship's beam, her hull's
   height with keel and rail, her length: 7 x 6.1 x 28 m, the hulks' `Ship` lines, held to `ShipPlan` by the test), with
   nothing of the recipe inside it. `buildings all <folder>` also writes `recipes.md`: every theme's types, the recipe
   each is raised from, its parts and triangles, its likest other type, and each city's reckoned cost.

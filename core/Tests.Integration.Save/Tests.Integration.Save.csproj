@@ -6,5 +6,6 @@
   <ItemGroup>
     <BoatModule Include="world;landplan;goals;citykindfaces;islandmaker;chart;save;air;far;sky;boatplan;materials" />
     <BoatModule Include="paths" />
+    <BoatModule Include="kit" />
   </ItemGroup>
 </Project>

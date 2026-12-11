@@ -10,5 +10,6 @@
     <BoatModule Include="islandmaker" Why="the test file MadeIslandsBackgroundTests.cs uses MadeIslands.cs" />
     <BoatModule Include="materials" Why="islandmaker's CityLooks.cs uses SubstanceKind.cs" />
     <BoatModule Include="paths" />
+    <BoatModule Include="kit" Why="islandmaker builds with the building kit, a module of its own since C164" />
   </ItemGroup>
 </Project>

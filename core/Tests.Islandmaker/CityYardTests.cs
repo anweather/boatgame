@@ -76,7 +76,7 @@ public class CityYardTests
             float from = Vector2.Dot(slip.shipFrom - slip.head, slip.along), to = Vector2.Dot(slip.shipTo - slip.head, slip.along);
             Assert.That(from, Is.GreaterThanOrEqualTo(0f), $"{what}: the ship lies on the bed");
             Assert.LessOrEqual(to, yard.depth + 1e-3f, $"{what}: the ship lies on the bed");
-            Assert.GreaterOrEqual(to - from, KitRecipe.ShipNeeds.z - 0.1f, $"{what}: the ship's length on it");
+            Assert.GreaterOrEqual(to - from, ShipBerth.Needs.z - 0.1f, $"{what}: the ship's length on it");
             Assert.Greater(slip.keelFrom, slip.keelTo, $"{what}: her keel falls toward the water");
             Assert.Greater(slip.keelFrom, 0f, $"{what}: her bow over the sea");
         }
