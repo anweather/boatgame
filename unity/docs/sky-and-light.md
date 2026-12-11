@@ -787,3 +787,14 @@ recompile (blocky clouds, the sea without its sky): run it again.
   frames apart (`play-1.png`, `play-2.png`, the boats and the fires' smoke
   hidden), and prints how far the clouds and the sea's colour differ and the
   drawn sea's highest point in view against the waves' highest crest.
+
+## The shade's colour (C149, the user's wall-shadow pair)
+
+Open shade is lit by the ambient light alone, which in play is the sky probe's cube projected into spherical harmonics
+(`SkyAmbient`, `SkyAmbient.compute`). The cube's lower half is the far haze, as bright as the horizon, so a wall in
+shade took as much light from below as from the sky and read as the lit wall's own colour, only darker. The haze under
+the horizon now counts at `SkyAmbient.Below` (0.15) of its light, and the whole is brought back to the brightness it had
+(`Kept`, by the first number's luminance), so a room is no darker: open shade is lit by the sky above, blue-grey at noon,
+gold at dawn and dusk, beside the sun's warm side. The test grounds' low suns (`TestGroundLight.Golden`, `Raking`) take
+a cool horizon fill to match. The Editor out of Play mode still lights by `DynamicGI.UpdateEnvironment`, without it.
+Pictures: `unity/Builds/pictures/shade/` (r1-before, r2-after, `for-user.jpg`).
