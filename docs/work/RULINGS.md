@@ -535,3 +535,7 @@ Shown that today's world (seed 1) has no bone city and that the chalk city, Rik,
 
 - https://github.com/anweather/boatgame/tree/56cbb66d/docs/backlog/pictures/clips-2026-11-18/ and https://github.com/anweather/boatgame/tree/56cbb66d/docs/backlog/pictures/mac-far-field/ (the far field on the Mac,
   2026-11-22, F06's issue): at commit 56cbb66d.
+2026-12-11, the user, on the shade's colour (feature/C149-cool-shade, 17 of 24 golden views moved): one more round before anything merges; the open shade bluer and livelier than the first try's grey, the wall's texture still showing in it.
+2026-12-11, the user: the long houses' eaves stay deep (1.1 to 1.7 m); the wall-shadow work is judged on the huts and the cottages, where low sun reaches the wall.
+2026-12-11, the user: the grown home island may stand about 10 percent under today's frame-rate lines at the shore and the dock at night (more land in view); those two lines are lowered for it when it becomes the game's island, and looked at again with the grass's and IL2CPP's results.
+2026-12-11, the user: cheaper grass only from pictures (F64): settings shown beside today's, none made the default until the user picks one. IL2CPP studied on a test build first (T157); no release build changes until the user decides from its report.
