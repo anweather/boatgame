@@ -1001,7 +1001,11 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   metre; up only `CarriedPast` 2 m past the piece's end, down as far as its triangles reach: C107, Nerarin Lane's low end
   stood 2.2 mm under a triangle whose far point, 2.5 m past it, was held 2 m down), less `DrawnUnder` (5 cm), the lowest under several, never more than
   `LineUnder` under the sea's line where its ground stood at it; a point in the sea too, but beside a walled quay
-  (`Banks.ByAWall`). So no triangle stands above a street; where the grid falls away from a street's edge (its low side,
+  (`Banks.ByAWall`). A street falling into its end so steeply that a cell carried on past it would go under that floor
+  (its foot on the quay's flat ground at the sea's line) cannot have the grid carried down there, so a point whose triangles
+  reach that end takes no more than the end's height (`HeldAtItsFoot`, B402: Tonos's Virul Street, falling 1 in 1.4 into its
+  end 0.5 m over the line, and Kerul Street's piece onto Pones Stone, 1 in 0.75, had triangles from points held at their
+  steep stretch over the flat foot, 0.35 and 0.39 m above them; 3 to 30 points of a city lowered, no plan moved). So no triangle stands above a street; where the grid falls away from a street's edge (its low side,
   or an upper terrace beside a lower street) play draws the edge down to the ground (`CityPaving.Side`, the low wall).
   `CityStreet.level` says play lays the street level across at its line's height (`CityPaving.Street`). `CityStreetLevel`
   measures a plan as play lays it on the ground as drawn: the side-to-side tilt, the points where the ground stands
