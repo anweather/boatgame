@@ -225,6 +225,19 @@ public partial class Sailor
     public static bool ThrownByGust(float gustStrength, double sinceStrike, bool holding) =>
         !holding && gustStrength >= GustThrowsFrom && sinceStrike >= 0.0 && sinceStrike < GustThrowsWithin;
 
+    public const float ThrownClear = 0.6f;
+
+    public static float OutOverTheSide(BoatDesign d, Vector3 feet, Vector3 way)
+    {
+        way.y = 0f;
+        way = way.sqrMagnitude > 1e-6f ? way.normalized : Vector3.right;
+        float outBy = 0f;
+        while (outBy < d.length + d.beam && OnBoard(d, feet + way * outBy)) outBy += 0.05f;
+        return outBy + ThrownClear;
+    }
+
+    public static Vector3 Thrown(Vector3 carried, Vector3 downwind) => new Vector3(carried.x, 0f, carried.z) + downwind * GustThrowsOut;
+
     bool GustThrows()
     {
         var sky = theSky.InScene;
@@ -238,11 +251,13 @@ public partial class Sailor
         var downwind = new Vector3(down.x, 0f, down.y);
         var local = boat.transform.InverseTransformDirection(downwind);
         local.y = 0f;
+        var carried = boat.Body != null ? boat.Body.GetPointVelocity(transform.position) : Vector3.zero;
         Overboard = GameClock.Time;
         ThrownBy = sky.gustStrikes;
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "GUST threw {0} off the {1} at {2:0.0} s, holding nothing", name, boat.name, GameClock.World));
-        Leave(local.sqrMagnitude > 1e-4f ? local : Vector3.right, HullShape.HalfWidth(boat.design, 0f) + 0.6f);
-        fly = downwind * GustThrowsOut;
+        var thrownWay = local.sqrMagnitude > 1e-4f ? local : Vector3.right;
+        Leave(thrownWay, OutOverTheSide(boat.design, feet, thrownWay));
+        fly = Thrown(carried, downwind);
         return true;
     }
 

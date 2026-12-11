@@ -5,11 +5,12 @@ import { unityDir } from '../lib/machine.mjs';
 import { answers, ready } from '../lib/editor.mjs';
 import { alive, asideDir, commandLineOf, editorPid, launch, logFileOf, setAside, staleBackup } from '../lib/reopen.mjs';
 
-const usage = `node tools/make/reopen.mjs close|open|restart [--log <file>] [--seconds <n>]
+const usage = `node tools/make/reopen.mjs close|open|restart [--log <file>] [--seconds <n>] [--with <game flag>]...
     close    quits this clone's Editor (unity close, then SIGTERM, then SIGKILL, each waited on by its pid)
     open     sets a stale Temp/__Backupscenes aside (in ${asideDir()}), starts Unity (the project's version)
              detached, and waits up to --seconds (default 900) until it answers
-    restart  close, then open, on the log file the closed Editor had (or --log)`;
+    restart  close, then open, on the log file the closed Editor had (or --log)
+    --with   a game flag the Editor is started with, read by its runs as a build's command line (-home-grown)`;
 
 const args = process.argv.slice(2);
 const mode = args[0];
@@ -54,8 +55,9 @@ async function open(logFile) {
   if (running && alive(running)) { console.log(`an Editor is already open on this clone, pid ${running}`); return; }
   const backup = staleBackup(unityDir, false);
   if (backup) console.log(`a stale scene backup set aside: ${setAside(backup, asideDir())}`);
-  const pid = launch(unityDir, logFile);
-  console.log(`started Unity, pid ${pid}${logFile ? `, log ${logFile}` : ''}`);
+  const flags = args.flatMap((a, i) => (args[i - 1] === '--with' ? [a] : []));
+  const pid = launch(unityDir, logFile, { flags });
+  console.log(`started Unity, pid ${pid}${logFile ? `, log ${logFile}` : ''}${flags.length ? `, with ${flags.join(' ')}` : ''}`);
   const started = Date.now();
   await ready({ seconds });
   await answers({ seconds: Math.max(60, seconds - Math.round((Date.now() - started) / 1000)) });
