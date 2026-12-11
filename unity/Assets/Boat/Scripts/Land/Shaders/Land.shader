@@ -298,6 +298,11 @@ Shader "Boat/Land"
                 float highUp = _GrownLook.y * smoothstep(4.0, 9.0, p.y);
                 color = lerp(color, _Earth.rgb * (0.8 + 0.3 * rough), highUp);
                 color = lerp(color, turf, green);
+                float grassCover = (1.0 - input.color.r) * input.color.a;
+                float bladesGreen = GroundGreen(p.y, upright + _GrownLook.x, rough, GroundNoise(qm * 0.06)) - 0.25;
+                float rooted = GrassRootsOnSand(bladesGreen, grassCover, GrassClump(qm), GrassTussock(qm), GrassLawn(grassCover, bladesGreen, layer));
+                half3 roots = lerp(turf, _Earth.rgb, 0.4) * (0.5 + 0.2 * rough);
+                color = lerp(color, roots, rooted);
                 float litter = _LitterShare * (1.0 - layer.dry);
                 half3 leaves = _Litter.rgb * (0.8 + 0.4 * rough) * lerp(half3(0.85, 0.9, 1.0), half3(1.1, 1.0, 0.85), Noise(q * 1.7));
                 color = lerp(color, leaves, litter * green);

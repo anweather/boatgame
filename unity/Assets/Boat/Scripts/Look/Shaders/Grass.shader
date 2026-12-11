@@ -96,7 +96,7 @@ Shader "Boat/Grass"
                 float bare = GroundBare(input.color.g, n.y, rough, input.positionOS.y);
                 half2 palmShade = SAMPLE_TEXTURE2D_LOD(_PalmShade, sampler_LinearClamp, (q - _PalmShadeRect.xy) * _PalmShadeRect.zw, 0).rg;
                 GroundLayer layer = GroundLayersAt(q, _GroundLayersRect, n.y, palmShade.g);
-                float clump = GroundNoise(q * 0.27 + 5.3) * 0.6 + GroundNoise(q * 0.113 + 17.9) * 0.4;
+                float clump = GrassClump(q);
                 float bank = smoothstep(2.0, 3.5, PathAt(q, _PathNearRect).from);
                 float cover = (1.0 - bare * bank) * (1.0 - layer.earth * bank) * (1.0 - input.color.r) * input.color.a;
                 float far = distance(ground, _WorldSpaceCameraPos);
@@ -119,7 +119,7 @@ Shader "Boat/Grass"
                 float green = GroundGreen(input.positionOS.y, lerp(1.0, n.y, bank), rough, GroundNoise(q * 0.06)) - 0.25;
                 o.grow = float4(cover * fade * smoothstep(0.1, 0.45, clump + 0.25 * cover) * saturate((clump - 1.0 + _GrassLook.y) * 4.0 + step(1.0, _GrassLook.y)), h, saturate(dot(normalize(n + half3(0, 1.5, 0)), light.direction)) * CloudShadow(ground.xz), green);
                 o.normalWS = n;
-                o.lawn = smoothstep(0.55, 0.85, cover) * smoothstep(0.45, 0.75, green) * (1.0 - smoothstep(0.3, 0.7, layer.dry)) * (1.0 - smoothstep(0.2, 0.6, layer.earth));
+                o.lawn = GrassLawn(cover, green, layer);
                 o.slab = tall * _GrassSlab * (1.0 - (0.25 + 0.3 * grown) * wind.bend);
                 return o;
             }
@@ -198,12 +198,12 @@ Shader "Boat/Grass"
                 float downLength = length(down);
                 down *= min(1.0, 0.09 / max(downLength, 1e-5));
                 float slab = _GrassSlab;
-                float tussock = smoothstep(0.25, 0.75, GroundNoise(q * 0.6 + 7.7));
+                float tussock = GrassTussock(q);
                 float tuft = (0.55 + 0.45 * smoothstep(0.15, 0.7, GroundNoise(q * 1.37 + 3.1))) * lerp(0.6, 1.0, tussock);
                 PathHere pathHere = PathAt(q, _PathNearRect);
                 float3 verge = PathVergeAt(q, pathHere);
                 bool nearPath = pathHere.from < 1.3 * pathHere.halfWide + 1.9;
-                float grow = min(input.grow.x * (0.62 + 0.38 * tuft) * lerp(0.85, 1.0, tussock), input.grow.w * 1.333);
+                float grow = min(input.grow.x * (0.62 + 0.38 * tuft) * lerp(lerp(0.2, 0.85, input.lawn), 1.0, tussock), input.grow.w * 1.333);
                 GrassTip best;
                 best.inside = -1.0;
                 best.s = 0.0;
