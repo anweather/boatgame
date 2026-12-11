@@ -132,7 +132,7 @@ public static class RookeryKit
 
     static void CaveSlip(KitRecipe r)
     {
-        var ship = KitRecipe.ShipNeeds;
+        var ship = ShipBerth.Needs;
         float wide = r.frontage, deep = r.depth, cx = wide * 0.5f, keel = 0.6f, side = 0.8f;
         float sx0 = cx - ship.x * 0.5f - 0.1f, sx1 = cx + ship.x * 0.5f + 0.1f, sz1 = deep - 0.6f, sz0 = sz1 - ship.z - 0.4f, top = keel + ship.y + 0.2f;
         float cave = Mathf.Max(deep * 0.5f, sz0 + 6f), roof = top + 0.6f, rock = roof + 2.4f;

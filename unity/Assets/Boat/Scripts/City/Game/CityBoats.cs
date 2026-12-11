@@ -50,7 +50,7 @@ public static class CityBoats
     public static Vector2 OffTheWays(CityScene c, Boat b)
     {
         var slip = c.Plan.slip;
-        float half = b != null ? b.design.length * 0.5f : KitRecipe.ShipNeeds.z * 0.5f;
+        float half = b != null ? b.design.length * 0.5f : ShipBerth.Needs.z * 0.5f;
         return slip.foot + slip.along.normalized * half;
     }
 

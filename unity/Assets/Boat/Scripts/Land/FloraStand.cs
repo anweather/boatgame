@@ -11,13 +11,14 @@ public sealed class FloraStand
     {
         FloraKind.Naupaka, FloraKind.TreeHeliotrope, FloraKind.TropicalAlmond, FloraKind.BeachMahogany,
         FloraKind.Breadfruit, FloraKind.Ti, FloraKind.Croton, FloraKind.RedHibiscus, FloraKind.Frangipani, FloraKind.Banana,
+        FloraKind.BirdsNestFern, FloraKind.Ginger, FloraKind.Heliconia, FloraKind.BeachHibiscus, FloraKind.DwarfOhia, FloraKind.Amau, FloraKind.Lichen,
     };
 
-    public static bool IsTree(FloraKind k) => ShoreFlora.IsTree(k) || GardenShapes.IsTree(k);
+    public static bool IsTree(FloraKind k) => ShoreFlora.IsTree(k) || GardenShapes.IsTree(k) || ZoneShapes.IsTree(k);
 
-    public static int ShapesOf(FloraKind k) => GardenShapes.Grows(k) ? GardenShapes.ShapesOf(k) : ShoreShapes.ShapesOf(k);
+    public static int ShapesOf(FloraKind k) => ZoneShapes.Covers(k) ? ZoneShapes.ShapesOf(k) : GardenShapes.Grows(k) ? GardenShapes.ShapesOf(k) : ShoreShapes.ShapesOf(k);
 
-    public static ForestShapes.Shape Make(FloraKind k, int shape, bool whole) => GardenShapes.Grows(k) ? GardenShapes.Make(k, shape, whole) : ShoreShapes.Make(k, shape, whole);
+    public static ForestShapes.Shape Make(FloraKind k, int shape, bool whole) => ZoneShapes.Covers(k) ? ZoneShapes.Make(k, shape, whole) : GardenShapes.Grows(k) ? GardenShapes.Make(k, shape, whole) : ShoreShapes.Make(k, shape, whole);
 
     public static float WholeTo(FloraKind k) => IsTree(k) ? TreeWholeTo : ShrubWholeTo;
 

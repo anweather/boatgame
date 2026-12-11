@@ -1,7 +1,7 @@
 using NUnit.Framework;
 using UnityEngine;
 
-// The trees' and plants' stand-ins (F49, TreeLevels): the lines stand where the plan put them (the forest whole to 240 m, a palm to 280 m, as the old palms were seen with the LoD bias of 2, the low growth out at 110 m, an island's small plants at 90 m and the rest at 220 m); a share moves to its level over FadeSeconds and no faster, and takes it at once when out of the view; at every share of a cross-fade the whole's band and the plain's meet with no gap and no overlap and together keep what is shown; a band rides a place's bottom row without moving any point drawn by it, and a place untouched keeps every pixel.
+// The trees' and plants' stand-ins (F49, TreeLevels): the lines stand where the plan put them (the forest whole to 240 m, a palm to 280 m, as the old palms were seen with the LoD bias of 2, the low growth out at 110 m, an island's small plants at 90 m and the rest at 220 m); a share moves to its level over FadeSeconds and no faster, and takes it at once when out of the view; at every share of a cross-fade the whole's band and the plain's meet with no gap and no overlap and together keep what is shown; a palm's three bands (whole, plain and, past 600 m, distant, C158) meet the same way at every pair of shares, even both fading at once; a band rides a place's bottom row without moving any point drawn by it, and a place untouched keeps every pixel.
 public class TreeLevelsTests
 {
     [Test]
@@ -71,5 +71,28 @@ public class TreeLevelsTests
         Assert.That(TreeLevels.BandOf(banded).y, Is.EqualTo(0.75f).Within(1e-6f));
         var p = new Vector3(0.5f, 6f, -1f);
         Assert.That((banded.MultiplyPoint3x4(p) - place.MultiplyPoint3x4(p)).magnitude, Is.LessThan(1e-6f));
+    }
+
+    [Test]
+    public void APalmsThreeBandsMeetWithNoGapAndNoOverlapAtEveryShare()
+    {
+        Assert.That(TreeLevels.PalmPlainTo, Is.GreaterThan(TreeLevels.PalmWholeTo * 2f));
+        for (int a = 0; a <= 10; a++)
+            for (int b = 0; b <= 10; b++)
+            {
+                float whole = a / 10f, distant = b / 10f;
+                var w = TreeLevels.Whole(1f, whole);
+                var p = TreeLevels.Plain(1f, whole, distant);
+                var d = TreeLevels.Distant(1f, whole, distant);
+                Assert.That(w.x, Is.EqualTo(0f));
+                Assert.That(p.x, Is.EqualTo(w.y), $"whole {whole}, distant {distant}");
+                Assert.That(d.x, Is.EqualTo(p.y), $"whole {whole}, distant {distant}");
+                Assert.That(d.y, Is.EqualTo(1f));
+                Assert.That(p.y, Is.GreaterThanOrEqualTo(p.x));
+                if (a == 0 && b == 0) Assert.That(TreeLevels.Full(p), Is.True, "plain alone between the lines");
+                if (a == 0 && b == 10) Assert.That(TreeLevels.Full(d), Is.True, "distant alone past PalmPlainTo");
+                if (a == 0 && b < 10) Assert.That(d.y - d.x, Is.EqualTo(distant).Within(1e-6f));
+            }
+        Assert.That(TreeLevels.Plain(1f, 0.3f, 0f), Is.EqualTo(TreeLevels.Plain(1f, 0.3f)), "no distant share: the plain band as before");
     }
 }

@@ -20,3 +20,14 @@ croton-near      10    flora-croton:3,1.7            island  -10  60  -  -  -
 hibiscus-near    10    flora-redhibiscus:3,1.7       island  0    60  -  -  -
 frangipani-near  10    flora-frangipani:5,1.7        island  5    60  -  -  -
 banana-near      10    flora-banana:4,1.7            island  5    60  -  -  -
+glory-afternoon  16    flora-naupaka:2,1.2,180       island  -40  60  -  -  -
+hedge-along      10    flora-naupaka:10,1.7,80,6     island  -4   60  -  -  -
+birdsnest-near   10    flora-birdsnestfern:2,1.6           island  -25  60  -  -  -
+ginger-near      10    flora-ginger:3,1.7                  island  -5   60  -  -  -
+heliconia-near   10    flora-heliconia:3,1.7               island  -5   60  -  -  -
+hau-near         10    flora-beachhibiscus:4,1.7           island  0    60  -  -  -
+ohia-near        10    flora-dwarfohia:2.5,1.7             island  -20  60  -  -  -
+amau-near        10    flora-amau:2,1.6                    island  -25  60  -  -  -
+hilltop-wide     10    flora-dwarfohia:12,1.7,0,3          island  -8   60  -  -  -
+falls-banks      9     falls:14,1.7,6                      island  -6   70  -  -  -
+falls-banks-2    9     falls:20,1.7,-8                     island  -4   70  -  -  -

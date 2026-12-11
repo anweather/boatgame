@@ -16,6 +16,7 @@ assembly Boat.Paths       Scripts/Paths/        paths
 assembly Boat.LandPlan    Scripts/LandPlan/     landplan
 assembly Boat.ValleyChem  Scripts/ValleyChem/   valleychem
 assembly Boat.Talk        Scripts/Talk/         talk
+assembly Boat.Kit        Scripts/Kit/          kit
 assembly Boat.IslandMaker Scripts/IslandMaker/  islandmaker
 assembly Boat.CityKinds  Scripts/CityKinds/    citykind
 assembly Boat.Chart       Scripts/Chart/        chart

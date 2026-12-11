@@ -225,7 +225,7 @@ public static class ConeKit
     static void Slip(KitRecipe r)
     {
         float w = r.frontage, d = r.depth;
-        var need = KitRecipe.ShipNeeds;
+        var need = ShipBerth.Needs;
         float keel = 0.6f, x0 = (w - need.x) * 0.5f, x1 = x0 + need.x, z0 = Mathf.Max(5f, (d - need.z) * 0.4f), z1 = z0 + need.z, mid = w * 0.5f;
         r.ShipOn(new Vector3(x0, keel, z0), new Vector3(x1, keel + need.y, z1));
         KitParts.Floor(r, Lava, new Vector3(x0 - 0.6f, 0f, 0.3f), new Vector3(x1 + 0.6f, 0.08f, d - 0.2f));

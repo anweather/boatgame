@@ -8,5 +8,6 @@
     <BoatModule Include="landplan" Why="islandmaker's Growth.cs uses ForestTrees.cs" />
     <BoatModule Include="materials" Why="islandmaker's CityLooks.cs uses SubstanceKind.cs" />
     <BoatModule Include="paths" Why="the islands' plan hands its worn paths to the path kit (C172)" />
+    <BoatModule Include="kit" Why="the test file CityKindsTests.cs uses CityLooks.cs, the building kit's since C164" />
   </ItemGroup>
 </Project>

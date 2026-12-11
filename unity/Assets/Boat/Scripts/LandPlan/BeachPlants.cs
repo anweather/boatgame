@@ -44,9 +44,13 @@ public static class BeachPlants
     {
         n = plan.GridPoints(out step);
         var heights = new float[n * n];
-        for (int j = 0; j < n; j++)
-            for (int i = 0; i < n; i++)
-                heights[j * n + i] = plan.Height(plan.centre + new Vector2(-plan.half + i * step, -plan.half + j * step));
+        int across = n;
+        float s = step;
+        GridRows.Each(n, j =>
+        {
+            for (int i = 0; i < across; i++)
+                heights[j * across + i] = plan.Height(plan.centre + new Vector2(-plan.half + i * s, -plan.half + j * s));
+        });
         return heights;
     }
 
@@ -86,23 +90,32 @@ public static class BeachPlants
         var near = new Dictionary<long, List<int>>();
         var spots = WashUpSpots(plan, Ground);
         int cells = Mathf.FloorToInt(half * 2f / Cell), most = Laying.Most(plan, Most);
-        foreach (var cell in Laying.Cells(plan, half, cells, Cell))
+        var all = new List<Laying.Cell>(Laying.Cells(plan, half, cells, Cell));
+        var found = new Piece[all.Count];
+        var stands = new bool[all.Count];
+        GridRows.Each(all.Count, k =>
         {
-            if (pieces.Count >= most) break;
-            int cx = cell.x, cz = cell.z, index = cell.index;
+            int cx = all[k].x, cz = all[k].z, index = all[k].index;
             var local = new Vector2(-half + (cx + 0.5f + (U(plan, index, 1) - 0.5f) * 0.9f) * Cell, -half + (cz + 0.5f + (U(plan, index, 2) - 0.5f) * 0.9f) * Cell);
             float h = Ground(local);
-            if (h < 0.5f || h > 6f) continue;
+            if (h < 0.5f || h > 6f) return;
             var normal = laid.Normal(local);
-            if (normal.y < UprightFrom) continue;
-            if (!Choose(laid, local, h, normal, U(plan, index, 3), out var kind)) continue;
+            if (normal.y < UprightFrom) return;
+            if (!Choose(laid, local, h, normal, U(plan, index, 3), out var kind)) return;
             var downhill = new Vector2(normal.x, normal.z);
             var piece = Make(plan, index, kind, local, h, downhill);
-            if (!Fits(piece, Ground, laid.Normal)) continue;
-            if (!Clear(plan, laid.anchor, piece, clearOf)) continue;
-            if (!ClearOfSpots(piece, spots)) continue;
-            if (!Apart(pieces, near, piece)) continue;
-            Keep(pieces, near, piece);
+            if (!Fits(piece, Ground, laid.Normal)) return;
+            if (!Clear(plan, laid.anchor, piece, clearOf)) return;
+            if (!ClearOfSpots(piece, spots)) return;
+            found[k] = piece;
+            stands[k] = true;
+        });
+        for (int k = 0; k < all.Count; k++)
+        {
+            if (pieces.Count >= most) break;
+            if (!stands[k]) continue;
+            if (!Apart(pieces, near, found[k])) continue;
+            Keep(pieces, near, found[k]);
         }
         if (laid.moved)
             for (int k = 0; k < pieces.Count; k++)
@@ -211,17 +224,18 @@ public static class BeachPlants
 
     public static List<Vector2> WashUpSpots(IslandPlan plan, System.Func<Vector2, float> drawn, int bearings = 360)
     {
-        var spots = new List<Vector2>();
         var anchor = plan.Anchor;
-        for (int k = 0; k < bearings; k++)
+        var found = new Vector2?[bearings];
+        GridRows.Each(bearings, k =>
         {
             float a = k * 2f * Mathf.PI / bearings;
             var way = new Vector2(Mathf.Sin(a), Mathf.Cos(a));
             bool Land(float d) => drawn(way * d) > WashUpAt - SeaForSure && plan.Height(anchor + way * d) >= WashUpAt;
             float r = Laying.Inward(plan.RaysFrom, plan.RaysBeyond, Land);
-            if (r <= 0f) continue;
-            spots.Add(way * r);
-        }
+            if (r > 0f) found[k] = way * r;
+        });
+        var spots = new List<Vector2>();
+        foreach (var f in found) if (f.HasValue) spots.Add(f.Value);
         return spots;
     }
 

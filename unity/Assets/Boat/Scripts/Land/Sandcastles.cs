@@ -162,7 +162,7 @@ public class Sandcastles : MonoBehaviour
         if (!found || ground.normal.y < 0.8f) return false;
         if (SandcastleBook.Flat(ground.point, s.transform.position) < 0.6f) return false;
         var local = ground.collider.transform.InverseTransformPoint(ground.point);
-        if (LandLook.SandAt(new Vector2(local.x, local.z), ground.point.y, ground.normal.y) < 0.5f) return false;
+        if (LandLook.SandOn(isles.PlanAt(new Vector2(ground.point.x, ground.point.z)), new Vector2(local.x, local.z), ground.point.y, ground.normal.y) < 0.5f) return false;
         if (sea.HeightAt(ground.point) > ground.point.y) return false;
         at = ground.point;
         return true;

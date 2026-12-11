@@ -1,4 +1,4 @@
-// Sailing's quick run without Unity (T16): the first crossing held to the Unity run's within 15% (tools/check/tour-quick.txt: 3 min 23 s and 3.14 m/s since B362, 6 min 04 s and 1.76 m/s before; the mast broken 92.8 m from the dock's head and rowed in 25 s, the core's own since B396 made the gust 6 so Unity's mast breaks again (90.5 m and 21 s at 5, where Unity's held)); the raft before the wind in the swell held to the core's own way since her mast went forward (B322; T101: 1.06, 1.16, 1.15, 1.21 m/s, and since B362 twice as fast, 1.96, 1.92, 2.07, 2.00 m/s, where Unity's B112 run gave 1.09, 1.09, 1.01, 1.01 and T20 found the two apart for a reason not yet known); the swell's roll abeam and pitch ahead and astern above the other (H02); and a raft coasting to a stop in a calm (B87), the swell's to and fro allowed in her last seconds. Long: about a minute and a half in all.
+// Sailing's quick run without Unity (T16): the first crossing held to the Unity run's within 15% (tools/check/tour-quick.txt: 3 min 23 s and 3.14 m/s since B362, 6 min 04 s and 1.76 m/s before; the mast broken 92.7 m from the dock's head and rowed in 25 s on the Mac's Unity run since B398 put the gust back to 5 with the mast feeling 1.5 of the sail's 4 shares of drive; 93.0 m and 21 s here); the raft before the wind in the swell held to the core's own way since her mast went forward (B322; T101: 1.06, 1.16, 1.15, 1.21 m/s, and since B362 twice as fast, 1.96, 1.92, 2.07, 2.00 m/s, where Unity's B112 run gave 1.09, 1.09, 1.01, 1.01 and T20 found the two apart for a reason not yet known); the swell's roll abeam and pitch ahead and astern above the other (H02); and a raft coasting to a stop in a calm (B87), the swell's to and fro allowed in her last seconds. Long: about a minute and a half in all.
 using NUnit.Framework;
 
 [Category("Long")]
@@ -14,8 +14,26 @@ public class QuickRunTests
         Assert.AreEqual(3.14f, t.went / t.time, 3.14f * 0.15f);
         Assert.AreEqual(120f, t.signFrom, 1f);
         Assert.AreEqual(92.8f, t.brokeFrom, 92.8f * 0.15f);
-        Assert.AreEqual(25.2, t.rowedFor, 25.2 * 0.15);
+        Assert.AreEqual(25.0, t.rowedFor, 25.0 * 0.15);
     }
+
+    [Test]
+    public void TheFirstTripsGustBreaksARaisedSailsMastInEveryGustAndMostlySparesOneReefedToHalf()
+    {
+        int reefedBroke = 0;
+        for (int gusts = 1; gusts <= 10; gusts++)
+        {
+            var raised = QuickRun.FirstTrip(1f, gusts);
+            var reefed = QuickRun.FirstTrip(0.5f, gusts);
+            TestContext.Out?.WriteLine($"gusts {gusts}: raised, strain at most {raised.mostStrain:0.00}, {raised.line}");
+            TestContext.Out?.WriteLine($"gusts {gusts}: reefed, strain at most {reefed.mostStrain:0.00}, {reefed.line}");
+            Assert.False(double.IsNaN(raised.brokeInto), $"gusts {gusts}: the raised sail's mast broke in the first trip's gust");
+            if (!double.IsNaN(reefed.brokeInto)) reefedBroke++;
+        }
+        Assert.LessOrEqual(reefedBroke, ReefedMayBreak, "reefed to half, the mast is spared in most gusts (the user's choice, 2026-12-10: the mast feels 1.5 of the sail's 4 shares of drive)");
+    }
+
+    public const int ReefedMayBreak = 2;
 
     public const float KeptWayWithin = 0.05f;
 

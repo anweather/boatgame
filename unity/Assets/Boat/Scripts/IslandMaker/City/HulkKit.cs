@@ -263,7 +263,7 @@ public static class HulkKit
     static void BreakingYard(KitRecipe r)
     {
         var h = Longship;
-        var need = KitRecipe.ShipNeeds;
+        var need = ShipBerth.Needs;
         float w = r.frontage, xc = w * 0.5f, x0 = xc - need.x * 0.5f, x1 = xc + need.x * 0.5f;
         float z0 = YardHead, z1 = z0 + YardRoom, keel = DockFloor + KeelBlock;
         r.waterline = h.depth * WaterShare;

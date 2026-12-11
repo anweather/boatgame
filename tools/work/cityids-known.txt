@@ -13,3 +13,4 @@ Scripts/City/Scene/CityScene.cs 1
 Scripts/IslandMaker/CityWall.cs 14
 Scripts/IslandMaker/Hinterland.cs 17
 Scripts/IslandMaker/TerraceStairFit.cs 3
+Scripts/Kit/KitMesh.cs 9

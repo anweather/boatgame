@@ -243,10 +243,21 @@ public sealed class Colony
 
     float Lane(int bird) => (U(bird, 11) - 0.5f) * Mathf.Min(70f, kind.wheel);
 
+    Vector3[] spots;
+    bool[] spotted;
+
     Vector3 Spot(int bird)
     {
+        if (spots == null || spots.Length != count)
+        {
+            spots = new Vector3[count];
+            spotted = new bool[count];
+        }
+        if (spotted[bird]) return spots[bird];
         var spot = roost + new Vector3((U(bird, 0) - 0.5f) * 2f, 0f, (U(bird, 1) - 0.5f) * 2f) * (kind.trees ? 11f : 16f);
         spot.y = Mathf.Max(island.Height(new Vector2(spot.x, spot.z)), 0.4f) + 0.12f;
+        spots[bird] = spot;
+        spotted[bird] = true;
         return spot;
     }
 

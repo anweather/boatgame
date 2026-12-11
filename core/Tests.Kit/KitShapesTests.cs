@@ -1,0 +1,104 @@
+// The building kit's own shapes (C164, out of KitMeshTests): every face of every shape faces out, a shape costs the kit's own triangles but the thatch, a bone asked plain is its box and laid along an axis runs along it, a shape asked plain is squared and a small or thin part left out, a shingle roof's facets meet at every bend and the ridge.
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+
+public class KitShapesTests
+{
+    static readonly SolidShape[] Shapes = { SolidShape.Box, SolidShape.Prism, SolidShape.Pyramid, SolidShape.Thatch, SolidShape.Round, SolidShape.Cone, SolidShape.RoundThatch, SolidShape.Dome };
+
+    [Test]
+    public void EveryFaceOfEveryShapeFacesOut()
+    {
+        foreach (var shape in Shapes)
+        {
+            var m = new KitMesh();
+            m.Add(new KitSolid(shape, CityLooks.Stone, 0, new Vector3(1f, 2f, 3f), new Vector3(2f, 3f, 4f), Quaternion.Euler(0f, 30f, 0f), 0), Vector3.zero, Quaternion.identity);
+            var k = m.skins.Single();
+            var centre = new Vector3(1f, 2f, 3f);
+            for (int t = 0; t < k.triangles.Count; t += 3)
+            {
+                var a = k.vertices[k.triangles[t]];
+                var b = k.vertices[k.triangles[t + 1]];
+                var c = k.vertices[k.triangles[t + 2]];
+                var wound = Vector3.Cross(b - a, c - a);
+                var mid = (a + b + c) / 3f;
+                Assert.That(Vector3.Dot(wound, mid - centre), Is.GreaterThan(0f), $"{shape}: triangle {t / 3} faces in");
+                Assert.That(Vector3.Dot(wound.normalized, k.normals[k.triangles[t]]), Is.GreaterThan(0.99f), $"{shape}: triangle {t / 3}'s normal is not its face's");
+            }
+        }
+    }
+
+    [Test]
+    public void AShapeCostsTheKitsOwnTrianglesButTheThatch()
+    {
+        foreach (var shape in new[] { SolidShape.Box, SolidShape.Prism, SolidShape.Pyramid, SolidShape.Round, SolidShape.Cone })
+        {
+            var m = new KitMesh();
+            m.Add(new KitSolid(shape, CityLooks.Stone, 0, Vector3.zero, Vector3.one, Quaternion.identity, 0), Vector3.zero, Quaternion.identity);
+            Assert.AreEqual(KitCost.Of(shape), m.Triangles, shape.ToString());
+        }
+    }
+
+    [Test]
+    public void ABoneAskedPlainIsItsBoxAndAVertebraLaidAlongAnAxisRunsAlongIt()
+    {
+        var size = new Vector3(3f, 0.4f, 0.3f);
+        var plain = new KitMesh();
+        plain.Add(new KitSolid(SolidShape.Box, "bone.vertebra", 0, Vector3.zero, size, Quaternion.identity, 0, 0f, BoneForm.Plain), Vector3.zero, Quaternion.identity);
+        Assert.AreEqual(KitCost.Of(SolidShape.Box), plain.Triangles);
+        var laid = new KitMesh();
+        laid.Add(new KitSolid(SolidShape.Box, "bone.vertebra", 0, Vector3.zero, size, Quaternion.identity, 0, 0f, BoneForm.AlongX), Vector3.zero, Quaternion.identity);
+        var fitted = new KitMesh();
+        fitted.Add(new KitSolid(SolidShape.Box, "bone.vertebra", 0, Vector3.zero, size, Quaternion.identity, 0), Vector3.zero, Quaternion.identity);
+        var v = laid.skins.Single().vertices;
+        Assert.That(v.Max(p => p.x) - v.Min(p => p.x), Is.EqualTo(size.x).Within(1e-3f));
+        Assert.That(v.Max(p => p.y) - v.Min(p => p.y), Is.LessThanOrEqualTo(size.y + 1e-3f));
+        Assert.That(v.Max(p => p.z) - v.Min(p => p.z), Is.LessThanOrEqualTo(size.z + 1e-3f));
+        Assert.That(laid.Triangles, Is.LessThan(fitted.Triangles));
+    }
+
+    [Test]
+    public void AShapeAskedPlainIsSquaredAndASmallOrThinPartIsLeftOut()
+    {
+        int Drawn(SolidShape shape, Vector3 size)
+        {
+            var m = new KitMesh { plain = true };
+            m.Add(new KitSolid(shape, CityLooks.Stone, 0, Vector3.zero, size, Quaternion.identity, 0), Vector3.zero, Quaternion.identity);
+            return m.Triangles;
+        }
+        var big = new Vector3(1f, 2f, 1f);
+        Assert.AreEqual(KitCost.Of(SolidShape.Box), Drawn(SolidShape.Round, big), "a round post as its box");
+        foreach (var pointed in new[] { SolidShape.Cone, SolidShape.RoundThatch, SolidShape.Dome })
+            Assert.AreEqual(KitCost.Of(SolidShape.Pyramid), Drawn(pointed, big), pointed + " as a pyramid");
+        Assert.AreEqual(KitCost.Of(SolidShape.Prism), Drawn(SolidShape.Prism, big), "a gable kept");
+        Assert.AreEqual(0, Drawn(SolidShape.Box, new Vector3(0.3f, 0.3f, 0.3f)), "a peg left out");
+        Assert.AreEqual(0, Drawn(SolidShape.Round, new Vector3(0.05f, 3f, 0.05f)), "a rope or thin pole left out");
+        Assert.AreEqual(KitCost.Of(SolidShape.Box), Drawn(SolidShape.Box, new Vector3(3f, 2f, 0.05f)), "a thin wall kept");
+    }
+
+    [Test]
+    public void AShingleRoofsFacetsMeetAtEveryBendAndTheRidge()
+    {
+        var r = new KitRecipe("chalk", "roof", BuildingRole.House, false, 6f, 8f, 1);
+        KitParts.ShingleRoof(r, CityLooks.Stone, null, Vector3.zero, 6f, 8f, 3f, true, 0.6f, 3);
+        var facets = r.near.Where(f => f.shape == SolidShape.Box).ToList();
+        Assert.That(facets.Count, Is.EqualTo(6));
+        for (int side = 0; side < 2; side++)
+            for (int b = 0; b + 1 < 3; b++)
+            {
+                var lower = facets[side * 3 + b];
+                var upper = facets[side * 3 + b + 1];
+                var lowerTop = lower.at + lower.turn * Vector3.Scale(new Vector3(side == 0 ? 0.5f : -0.5f, 0.5f, 0f), lower.size);
+                var upperFoot = upper.at + upper.turn * Vector3.Scale(new Vector3(side == 0 ? -0.5f : 0.5f, 0.5f, 0f), upper.size);
+                var dir = upper.turn * new Vector3(side == 0 ? 1f : -1f, 0f, 0f);
+                Assert.That(Vector3.Dot(lowerTop - upperFoot, dir), Is.GreaterThanOrEqualTo(-1e-4f), $"side {side}: the outer faces of facets {b} and {b + 1} leave a gap at their bend");
+            }
+        foreach (var side in new[] { 2, 5 })
+        {
+            var top = facets[side];
+            var end = top.at + top.turn * new Vector3(side == 2 ? 0.5f : -0.5f, 0f, 0f) * top.size.x;
+            Assert.That(side == 2 ? end.x : 6f - end.x, Is.GreaterThanOrEqualTo(3f - 1e-3f), $"facet {side} short of the ridge");
+        }
+    }
+}

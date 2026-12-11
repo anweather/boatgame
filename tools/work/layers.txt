@@ -12,6 +12,7 @@
 Editor/                          shared
 Scripts/Boats/Editor/            shared
 Scripts/City/Editor/             shared
+Scripts/Kit/Editor/              shared
 Scripts/Meteor/Editor/           shared
 Scripts/Play/Editor/             shared
 Scripts/Sea/Editor/              shared
@@ -39,6 +40,7 @@ Scripts/CityKinds/               middle
 Scripts/IslandMaker/City/CitySkyline.cs far
 Scripts/MadeIslands/             middle
 Scripts/City/                    middle
+Scripts/Kit/                     middle
 Scripts/Land/                    middle
 Scripts/Life/                    middle
 Scripts/Meteor/                  middle

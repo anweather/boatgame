@@ -522,10 +522,10 @@ public static class GiantKit
 
     static void FloatingPontoon(KitRecipe r)
     {
-        float f = r.frontage, d = r.depth, c = f * 0.5f, half = KitRecipe.ShipNeeds.x * 0.5f + 0.2f, head = 4.2f, deck = 0.58f;
+        float f = r.frontage, d = r.depth, c = f * 0.5f, half = ShipBerth.Needs.x * 0.5f + 0.2f, head = 4.2f, deck = 0.58f;
         float inner = c - half - 0.2f, outer = c + half + 0.2f, room = head + 0.2f;
         var lo = new Vector3(c - half, 0f, room);
-        var hi = new Vector3(c + half, KitRecipe.ShipNeeds.y + 0.3f, d - 0.3f);
+        var hi = new Vector3(c + half, ShipBerth.Needs.y + 0.3f, d - 0.3f);
         r.ShipOn(lo, hi);
         foreach (var (a, b) in new[] { (0.3f, inner), (outer, f - 0.3f) })
         {

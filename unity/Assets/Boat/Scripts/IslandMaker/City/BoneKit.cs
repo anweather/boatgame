@@ -1406,7 +1406,7 @@ public static class BoneKit
     static void Slip(KitRecipe r)
     {
         float w = r.frontage, d = r.depth, cx = w * 0.5f;
-        var needs = KitRecipe.ShipNeeds;
+        var needs = ShipBerth.Needs;
         float half = needs.x * 0.5f + 0.05f, keel = 0.7f;
         float length = Mathf.Max(needs.z + 0.1f, d * 0.7f), z1 = d - 0.8f, z0 = z1 - length;
         r.ShipOn(new Vector3(cx - half, keel, z0), new Vector3(cx + half, keel + needs.y + 0.05f, z1));

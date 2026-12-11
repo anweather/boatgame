@@ -195,7 +195,7 @@ public sealed class BoatStep
         {
             s.Spilled = !manned || s.SheetParted;
             s.Apply(body, wind, dt);
-            pushed = Mathf.Max(pushed, s.Force.magnitude);
+            pushed = Mathf.Max(pushed, s.Carried.magnitude);
         }
 
         float bending = MastBroken ? 0f : pushed * design.MastArm;

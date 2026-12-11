@@ -32,12 +32,12 @@ public sealed class ForestStep : RaisingStep
     public override void Make(RaisedIsland island)
     {
         var plan = island.plan;
-        if (plan.tall == null) return;
+        if (plan.tall == null && plan.Grown == null) return;
         var g = island.Of<Made>();
-        g.trees = ForestTrees.Place(plan);
+        g.trees = plan.Grown != null ? GrownForest.Place(plan, island.heights, island.n, island.step) : ForestTrees.Place(plan);
         g.laid = ForestStand.Lay(plan, g.trees);
         ForestStand.Prepare();
-        island.shade = PalmPlan.Map(ForestStand.Shade(g.trees));
+        if (plan.Grown == null) island.shade = PalmPlan.Map(ForestStand.Shade(g.trees));
         foreach (var tree in g.trees) if (!ForestTrees.Low(tree.kind)) island.standing.Add(new Vector2(tree.foot.x, tree.foot.z));
     }
 

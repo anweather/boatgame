@@ -19,5 +19,6 @@
     <BoatModule Include="citykindfaces" Why="islandmaker names the city kind's words, BuildingRole and the kit's face (C103)" />
     <BoatModule Include="materials" Why="the test file CityBuildingsTests.cs uses KitPalette.cs" />
     <BoatModule Include="paths" Why="the islands' plan hands its worn paths to the path kit (C172)" />
+    <BoatModule Include="kit" />
   </ItemGroup>
 </Project>
