@@ -57,6 +57,7 @@ public sealed class GroundLookStep : RaisingStep
         }
         foreach (var part in island.near) part.SetPropertyBlock(shading);
         foreach (var part in island.far) part.SetPropertyBlock(shading);
+        PathStonesStep.Shade(island);
         if (plan.made != null)
         {
             var made = new MaterialPropertyBlock();

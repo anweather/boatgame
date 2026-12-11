@@ -1,6 +1,6 @@
 // The path kit (C172), a test a part: the near map (smooth, the nearer edge wins, its channels), the verge (the grass
 // whole beyond the edge, no blade out on the earth), the earth by ground (a lawn's is the hill path's, each other its own),
-// the stones (on the path, fewer on sand, an area's toward its rim), the far line (as wide as the near earth on the mean)
+// the stones (on the path, fewer on sand, a fist to a hand and a half, half sunk, in groups and more where steep, an area's toward its rim), the far line (as wide as the near earth on the mean)
 // and a trodden area (a path of one point and its reach).
 using System.Collections.Generic;
 using NUnit.Framework;
@@ -124,6 +124,30 @@ public class PathKitTests
         var again = PathStones.Of(new List<WornPath> { Bend() }, _ => 0f, Vector2.zero);
         Assert.AreEqual(lawn.verts.Count, again.verts.Count);
         Assert.AreEqual(lawn.verts[17], again.verts[17]);
+    }
+
+    [Test]
+    public void TheStonesAreAFistToAHandAndAHalfHalfSunkGroupedAndMoreWhereSteep()
+    {
+        var path = WornPath.Along(new[] { new Vector2(0f, 0f), new Vector2(120f, 0f) }, 0.85f, 1f, PathGround.Lawn, 11);
+        var flat = PathStones.Of(new List<WornPath> { path }, _ => 0f, Vector2.zero);
+        foreach (var s in flat.stones) Assert.That(s.y, Is.EqualTo(0f).Within(PathStones.Largest * PathStones.Sunk + 1e-4f));
+        float least = float.MaxValue, most = 0f;
+        foreach (var v in flat.verts)
+            if (v.y > 1e-4f) most = Mathf.Max(most, v.y);
+        Assert.Greater(most, PathStones.Smallest * 0.3f);
+        Assert.Less(most, PathStones.Largest * 0.9f, "half sunk: no stone stands taller than its width");
+        Assert.GreaterOrEqual(PathStones.Smallest * 2f, 0.08f, "a fist across");
+        Assert.LessOrEqual(PathStones.Largest * 2f, 0.3f, "a hand and a half across");
+        var counts = new int[24];
+        foreach (var s in flat.stones) counts[Mathf.Clamp((int)(s.x / 5f), 0, 23)]++;
+        foreach (int c in counts) least = Mathf.Min(least, c);
+        int fullest = 0;
+        foreach (int c in counts) fullest = Mathf.Max(fullest, c);
+        Assert.Greater(fullest, 2f * least + 2f, "stones gathered in groups, not even down the path");
+        var steep = PathStones.Of(new List<WornPath> { path }, p => p.y * 0.6f, Vector2.zero);
+        Assert.Greater(steep.stones.Count, flat.stones.Count * 1.3f, "more where the ground is steep across the path");
+        Assert.Greater(flat.stones.Count, 120f / PathStones.Apart * 0.1f);
     }
 
     [Test]

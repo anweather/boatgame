@@ -31,6 +31,7 @@ Shader "Boat/Land"
         _PathNearRect ("Its place", Vector) = (0, 0, 0, 0)
         _PathKinds ("The paths' earth by ground", 2D) = "white" {}
         _PathFarLook ("Where the far line begins and ends, its width over the half width, its softness", Vector) = (45, 90, 0.16, 0.12)
+        [HideInInspector] _PathStonesHere ("Drawing the path kit's stones: no path earth over them", Float) = 0
         _PalmShadeRect ("Palm shade's place", Vector) = (0, 0, 0, 0)
         _GroundLayers ("Ground's layers", 2D) = "black" {}
         _GroundLayersRect ("Ground's layers' place", Vector) = (0, 0, 0, 0)
@@ -102,7 +103,7 @@ Shader "Boat/Land"
         CBUFFER_START(UnityPerMaterial)
         half4 _Sand, _Grass, _Lush, _Dry, _Earth, _Rock, _Reef, _Worn, _Litter;
         float4 _PalmShadeRect, _GroundLayersRect, _PathNearRect, _PathFarLook;
-        float _Wet, _Columns, _MadeLook, _LitterShare;
+        float _Wet, _Columns, _MadeLook, _LitterShare, _PathStonesHere;
         CBUFFER_END
 
         float Hash(float2 p)
@@ -309,7 +310,7 @@ Shader "Boat/Land"
                 float worn = input.color.b * smoothstep(0.15, 0.55, input.color.b + (Noise(q * 2.3) - 0.5) * 0.5);
                 PathHere pathHere = PathAt(q, _PathNearRect);
                 float3 verge = PathVergeAt(q, pathHere);
-                worn = lerp(worn, PathEarthFar(pathHere, verge, distance(p, _WorldSpaceCameraPos), _PathFarLook), pathHere.mapped);
+                worn = lerp(worn, PathEarthFar(pathHere, verge, distance(p, _WorldSpaceCameraPos), _PathFarLook), pathHere.mapped * (1.0 - _PathStonesHere));
                 half3 trodden = _Worn.rgb * (0.78 + 0.34 * rough) * lerp(half3(1, 1, 1), half3(0.86, 0.9, 0.95), smoothstep(0.6, 0.8, Noise(q * 0.9)));
                 trodden = PathEarthColour(q, pathHere, verge, trodden, _Worn.rgb);
                 color = lerp(color, trodden, worn);
