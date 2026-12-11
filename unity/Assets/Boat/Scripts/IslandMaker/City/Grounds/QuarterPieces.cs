@@ -261,11 +261,19 @@ public static class QuarterPieces
         KitParts.Wall(r, look, null, CityLooks.Damp, new Vector3(0f, 0f, deep - t), true, wide, eaves, t, plinth, CottageDress.On(openings, 1));
         KitParts.Wall(r, look, null, CityLooks.Damp, new Vector3(0f, 0f, t), false, deep - 2f * t, eaves, t, plinth, CottageDress.On(openings, 2));
         KitParts.Wall(r, look, null, CityLooks.Damp, new Vector3(wide - t, 0f, t), false, deep - 2f * t, eaves, t, plinth, CottageDress.On(openings, 3));
-        if (w is VillageWalling.RubbleAndLog or VillageWalling.Log) Logs(r, h, openings, w == VillageWalling.Log ? plinth : CottageDress.LogFrom);
-        if (boards) Boarded(r, h, openings, plinth);
+        if (w is VillageWalling.RubbleAndLog or VillageWalling.Log)
+        {
+            float from = w == VillageWalling.Log ? plinth : CottageDress.LogFrom;
+            Logs(r, h, openings, from);
+            foreach (var (side, o) in openings)
+                if (o.sill >= from - 0.05f || (o.IsDoor && w == VillageWalling.Log)) Cased(r, side, o, wide, deep, t, h.seed);
+        }
+        if (boards && Lapped(h)) Lap(r, h, openings, plinth);
+        else if (boards) Boarded(r, h, openings, plinth);
         if (w is VillageWalling.Limewash or VillageWalling.Cob)
         {
             foreach (var (side, o) in openings) Frame(r, side, o, wide, deep, t, h.seed);
+            foreach (var (side, o) in openings) Revealed(r, side, o, wide, deep, t, RevealLook(look));
             Plinth(r, openings, wide, deep, t);
             if (Timbered(h)) Timber(r, h, openings, wide, deep, t, eaves);
         }
@@ -382,13 +390,13 @@ public static class QuarterPieces
 
     public const float BattenEvery = 0.3f, Batten = 0.06f, BattenProud = 0.05f;
 
-    static void Boarded(KitRecipe r, SettlementBuilding h, List<(int side, KitOpening o)> openings, float plinth)
+    static void Boarded(KitRecipe r, SettlementBuilding h, List<(int side, KitOpening o)> openings, float plinth, bool battened = true)
     {
         int seed = h.seed;
         string look = h.walling == VillageWalling.Log ? CityLooks.WornPlank : CottageDress.PlankLook(seed);
         float wide = h.wide, deep = h.deep, eaves = h.eaves, t = CottageDress.Thick(h.walling);
         r.Begin(KitPart.Plank, look);
-        for (int side = 0; side < 4 && h.walling == VillageWalling.Plank; side++)
+        for (int side = 0; side < 4 && battened && h.walling == VillageWalling.Plank; side++)
         {
             bool alongX = side < 2;
             float length = alongX ? wide : deep - 2f * t;
@@ -434,13 +442,13 @@ public static class QuarterPieces
         }
     }
 
-    static void Frame(KitRecipe r, int side, KitOpening o, float wide, float deep, float t, int seed)
+    static void Frame(KitRecipe r, int side, KitOpening o, float wide, float deep, float t, int seed, float face = 0f)
     {
         string look = CityLooks.WornPlank;
         r.Begin(KitPart.Post, look);
         float lo = o.sill, hi = o.sill + o.high;
         int salt = (int)(o.at * 13f) + side * 7;
-        float bar = FrameBar + 0.02f * U(seed, salt, 709), frameProud = FrameProud + 0.02f * U(seed, salt, 711);
+        float bar = FrameBar + 0.02f * U(seed, salt, 709), frameProud = face + FrameProud + 0.02f * U(seed, salt, 711);
         void Piece(float a0, float a1, float y0, float y1, float proud)
         {
             Vector3 p0, p1;
@@ -455,22 +463,106 @@ public static class QuarterPieces
         Piece(o.at + o.wide, o.at + o.wide + bar * (0.85f + 0.3f * U(seed, salt, 715)), lo - (o.IsDoor ? 0f : bar), hi + bar - sag, frameProud);
         Piece(o.at - bar - 0.02f, o.at + o.wide + bar + 0.02f, hi + bar + sag * 0.5f - HeadDeep, hi + bar + sag * 0.5f, frameProud + HeadPast);
         if (!o.IsDoor) Piece(o.at - 0.01f, o.at + o.wide + 0.01f, lo - bar, lo, frameProud * 0.8f);
-        if (!o.IsDoor) Piece(o.at - bar - SillPast, o.at + o.wide + bar + SillPast, lo - bar - SillDeep, lo - bar + 0.005f, SillProud + 0.02f * U(seed, salt, 717));
+        if (!o.IsDoor) Piece(o.at - bar - SillPast, o.at + o.wide + bar + SillPast, lo - bar - SillDeep, lo - bar + 0.005f, face + SillProud + 0.02f * U(seed, salt, 717));
     }
 
     public const float TimberShare = 0.5f, TimberProud = 0.08f, Post = 0.16f, Plate = 0.18f, StudEvery = 1.15f, RailAt = 0.45f, PlinthHigh = 0.42f, PlinthProud = 0.06f;
 
     public static bool Timbered(SettlementBuilding h) => h.walling == VillageWalling.Limewash && !h.AFrame && U(h.seed, 21, 741) < TimberShare;
 
-    static void Member(KitRecipe r, string look, int side, float a0, float a1, float y0, float y1, float proud, float wide, float deep, float t)
+    static void Member(KitRecipe r, string look, int side, float a0, float a1, float y0, float y1, float proud, float wide, float deep, float t) =>
+        Slab(r, look, side, a0, a1, y0, y1, proud, 0.02f, wide, deep, t);
+
+    static void Slab(KitRecipe r, string look, int side, float a0, float a1, float y0, float y1, float outward, float inward, float wide, float deep, float t)
     {
-        if (a1 - a0 < 0.02f || y1 - y0 < 0.02f) return;
+        if (a1 - a0 < 0.005f || y1 - y0 < 0.005f) return;
         Vector3 p0, p1;
-        if (side == 0) { p0 = new Vector3(a0, y0, -proud); p1 = new Vector3(a1, y1, 0.02f); }
-        else if (side == 1) { p0 = new Vector3(a0, y0, deep - 0.02f); p1 = new Vector3(a1, y1, deep + proud); }
-        else if (side == 2) { p0 = new Vector3(-proud, y0, t + a0); p1 = new Vector3(0.02f, y1, t + a1); }
-        else { p0 = new Vector3(wide - 0.02f, y0, t + a0); p1 = new Vector3(wide + proud, y1, t + a1); }
+        if (side == 0) { p0 = new Vector3(a0, y0, -outward); p1 = new Vector3(a1, y1, inward); }
+        else if (side == 1) { p0 = new Vector3(a0, y0, deep - inward); p1 = new Vector3(a1, y1, deep + outward); }
+        else if (side == 2) { p0 = new Vector3(-outward, y0, t + a0); p1 = new Vector3(inward, y1, t + a1); }
+        else { p0 = new Vector3(wide - inward, y0, t + a0); p1 = new Vector3(wide + outward, y1, t + a1); }
         r.Box(look, Vector3.Min(p0, p1), Vector3.Max(p0, p1));
+    }
+
+    public const float RevealSkin = 0.012f;
+
+    public static string RevealLook(string wall) => wall == CityLooks.Limewash ? CityLooks.OldLimewash : CityLooks.Lining;
+
+    static void Revealed(KitRecipe r, int side, KitOpening o, float wide, float deep, float t, string look)
+    {
+        if (o.IsDoor) return;
+        r.Begin(KitPart.Wall, look);
+        float back = t * 0.5f - KitParts.OpeningInset * 0.5f, lo = o.sill, hi = o.sill + o.high;
+        Slab(r, look, side, o.at, o.at + RevealSkin, lo, hi, 0.005f, back, wide, deep, t);
+        Slab(r, look, side, o.at + o.wide - RevealSkin, o.at + o.wide, lo, hi, 0.005f, back, wide, deep, t);
+        Slab(r, look, side, o.at, o.at + o.wide, hi - RevealSkin, hi, 0.005f, back, wide, deep, t);
+        Slab(r, look, side, o.at, o.at + o.wide, lo, lo + RevealSkin, 0.005f, back, wide, deep, t);
+    }
+
+    public const float CaseBar = 0.09f, CaseOut = 0.2f, CaseHead = 0.12f, CaseSillOut = 0.3f, CaseSill = 0.07f, CasePast = 0.1f;
+
+    static void Cased(KitRecipe r, int side, KitOpening o, float wide, float deep, float t, int seed)
+    {
+        string look = U(seed, 24, 741) < 0.3f ? CityLooks.WornPlank : CityLooks.OldPlank;
+        r.Begin(KitPart.Post, look);
+        int salt = (int)(o.at * 13f) + side * 7;
+        float inward = t * 0.5f + 0.01f, lo = o.sill, hi = o.sill + o.high, sag = 0.02f * TestGround.Hash(seed, salt, 745);
+        Slab(r, look, side, o.at - CaseBar * 0.4f, o.at + CaseBar * 0.6f, o.IsDoor ? 0f : lo - CaseSill, hi + sag, CaseOut, inward, wide, deep, t);
+        Slab(r, look, side, o.at + o.wide - CaseBar * 0.6f, o.at + o.wide + CaseBar * 0.4f, o.IsDoor ? 0f : lo - CaseSill, hi - sag, CaseOut, inward, wide, deep, t);
+        Slab(r, look, side, o.at - CasePast, o.at + o.wide + CasePast, hi, hi + CaseHead, CaseOut + 0.03f, inward, wide, deep, t);
+        if (!o.IsDoor) Slab(r, look, side, o.at - CasePast * 1.2f, o.at + o.wide + CasePast * 1.2f, lo - CaseSill, lo, CaseSillOut + 0.03f * U(seed, salt, 747), inward, wide, deep, t);
+    }
+
+    public const float LapShare = 0.5f, LapBoard = 0.2f, LapOver = 0.03f, LapProud = 0.055f, LapThick = 0.02f, CornerBoard = 0.12f;
+
+    public static bool Lapped(SettlementBuilding h) => h.walling == VillageWalling.Plank && U(h.seed, 23, 741) < LapShare;
+
+    static void Lap(KitRecipe r, SettlementBuilding h, List<(int side, KitOpening o)> openings, float plinth)
+    {
+        int seed = h.seed;
+        string look = CottageDress.PlankLook(seed);
+        float wide = h.wide, deep = h.deep, eaves = h.eaves, t = CottageDress.Thick(h.walling);
+        float tilt = Mathf.Atan2(LapProud - LapThick * 0.5f, LapBoard) * Mathf.Rad2Deg;
+        r.Begin(KitPart.Plank, look);
+        for (int side = 0; side < 4; side++)
+        {
+            bool alongX = side < 2;
+            float length = alongX ? wide : deep - 2f * t;
+            float lo = alongX ? -LapProud : -t - LapProud, hi = alongX ? length + LapProud : length + t + LapProud;
+            int row = 0;
+            for (float y = plinth - 0.03f; y < eaves - 0.04f; y += LapBoard - LapOver, row++)
+            {
+                float y1 = Mathf.Min(y + LapBoard, eaves - 0.01f);
+                var pieces = new List<(float a, float b)> { (lo, hi) };
+                foreach (var (sd, o) in openings)
+                {
+                    if (sd != side || y1 <= o.sill + 0.01f || y >= o.sill + o.high - 0.01f) continue;
+                    var next = new List<(float a, float b)>();
+                    foreach (var (a, b) in pieces)
+                    {
+                        if (b <= o.at || a >= o.at + o.wide) { next.Add((a, b)); continue; }
+                        if (a < o.at) next.Add((a, o.at));
+                        if (b > o.at + o.wide) next.Add((o.at + o.wide, b));
+                    }
+                    pieces = next;
+                }
+                float lean = tilt * (0.85f + 0.3f * U(seed, side * 131 + row, 749));
+                foreach (var (a, b) in pieces)
+                {
+                    if (b - a < 0.05f) continue;
+                    float mid = (a + b) * 0.5f, at = (y + y1) * 0.5f, high = y1 - y, out_ = LapProud * 0.5f;
+                    if (side == 0) r.Add(SolidShape.Box, look, new Vector3(mid, at, -out_), new Vector3(b - a, high, LapThick), Quaternion.Euler(lean, 0f, 0f));
+                    else if (side == 1) r.Add(SolidShape.Box, look, new Vector3(mid, at, deep + out_), new Vector3(b - a, high, LapThick), Quaternion.Euler(-lean, 0f, 0f));
+                    else if (side == 2) r.Add(SolidShape.Box, look, new Vector3(-out_, at, t + mid), new Vector3(LapThick, high, b - a), Quaternion.Euler(0f, 0f, -lean));
+                    else r.Add(SolidShape.Box, look, new Vector3(wide + out_, at, t + mid), new Vector3(LapThick, high, b - a), Quaternion.Euler(0f, 0f, lean));
+                }
+            }
+            float edge = alongX ? 0f : -t;
+            Slab(r, look, side, edge - LapProud - 0.02f, edge + CornerBoard, plinth - 0.03f, eaves - 0.01f, LapProud + 0.025f, 0f, wide, deep, t);
+            Slab(r, look, side, edge + length + (alongX ? 0f : 2f * t) - CornerBoard, edge + length + (alongX ? 0f : 2f * t) + LapProud + 0.02f, plinth - 0.03f, eaves - 0.01f, LapProud + 0.025f, 0f, wide, deep, t);
+        }
+        foreach (var (side, o) in openings) Frame(r, side, o, wide, deep, t, seed, LapProud);
+        Boarded(r, h, openings, plinth, false);
     }
 
     static void Plinth(KitRecipe r, List<(int side, KitOpening o)> openings, float wide, float deep, float t)
