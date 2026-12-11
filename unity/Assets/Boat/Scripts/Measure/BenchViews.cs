@@ -169,6 +169,8 @@ public static class BenchViews
         new() { name = "falls-pool",    clock = 2400, hour = 15.5f, place = "falls-pool", weather = Fair },
         new() { name = "falls-sea",     clock = 2400, hour = 15.5f, place = "falls-sea",  weather = Fair },
         new() { name = "shrine",        clock = 2400, hour = 10f,   place = "shrine",     weather = Fair },
+        new() { name = "ridge-flank",   clock = 2400, hour = 15.5f, place = "ridge-flank", weather = Fair },
+        new() { name = "ridge-top",     clock = 2400, hour = 15.5f, place = "ridge-top",   weather = Fair },
         new() { name = "castles",       clock = 60,   hour = 10f,   place = "wreck-beach",   castles = true, weather = TheFirstMorning },
         new() { name = "seam-sea",      clock = 2400, hour = 15.5f, at = new Vector3(World.East, 4f, 0f), yaw = 150f, pitch = 8f, weather = Fair.WithSwell(1.1f, 177f) },
         new() { name = "seam-off",      clock = 2400, hour = 15.5f, at = new Vector3(World.East - World.SeamBand - 5000f, 4f, 0f), yaw = 150f, pitch = 8f, weather = Fair.WithSwell(1.1f, 177f) },
@@ -322,6 +324,8 @@ public static class BenchViews
         return best;
     }
 
+    public const float RidgeFlankShare = 0.55f;
+
     public static Vector3 ArriveAt(IslandPlan p, float from, float level)
     {
         var at = p.centre + ArriveWay * from;
@@ -363,6 +367,14 @@ public static class BenchViews
                     var from = t.shrineLedge + t.shrineOutward * 3f;
                     at = On(forest, from, 1.7f);
                     yaw = Yaw(-t.shrineOutward); pitch = -6f; break;
+                }
+            case "ridge-flank":
+            case "ridge-top":
+                {
+                    var top = home.Grown != null ? home.Grown.HighestAt : home.centre;
+                    var from = place == "ridge-top" ? top + (home.village - top).normalized * 6f : Vector2.Lerp(home.village, top, RidgeFlankShare);
+                    at = On(home, from, 1.7f);
+                    yaw = place == "ridge-top" ? Yaw(home.village - top) : Yaw(top - from); pitch = place == "ridge-top" ? -8f : 6f; break;
                 }
             case "wreck-beach":
                 at = On(wreck, wreck.village, 1.6f); yaw = Yaw(wreck.villageWay); break;
