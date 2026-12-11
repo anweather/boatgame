@@ -74,7 +74,7 @@ public class BuildingKit : MonoBehaviour
                 var block = roofBlocks[i] ??= new MaterialPropertyBlock();
                 block.SetBuffer(TreesId, roofBuffers[i]);
                 var shadows = level == 0 ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
-                var rp = new RenderParams(straw) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = roofBounds, matProps = block };
+                var rp = new RenderParams(straw) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = roofBounds, matProps = block, renderingLayerMask = 1u | IndoorLight.Roomed };
                 Graphics.RenderMeshPrimitives(rp, RoofOf(k, level == 0), 0, list.Count);
             }
         }

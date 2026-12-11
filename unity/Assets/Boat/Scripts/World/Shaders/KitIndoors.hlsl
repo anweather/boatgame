@@ -1,4 +1,4 @@
-// A building's rooms lit from within (C66, the owner: "Darker away from the door"): a face the kit drew as indoors carries its shade in its renderer's rendering layers (KitDrawn: near, far or farthest from a doorway), and the sky's light on it is that shade of what it would be; inside one of the rooms the city has near the view (CityIndoorsShown: a box a room, its doorways, its hearth and a lamp) the sky's light instead falls off from the nearest doorway to the room's deepest (C69, the owner: "dim room, bright by the door": as the square of a light's fall-off, so the room is dim past a pool of daylight by the door and the hearth lights what is near it, not the whole room), the daylight through the doorway lights what faces it, and the hearth and the lamp light what is round them, warm and falling off with no shadow, the hearth's embers also glowing faintly as far as the room's back (C73, the owner: "a little lighter at the back"; _KitHearthGlow: its reach, its share, and the brightest hearth that glows so, the day's embers: a hearth burning brighter after dark lights only what is near it); a face drawn outdoors is lit as Lit lights it. A renderer carrying KitRoomed (the starting village's homes, C149: the round huts and the long houses) has no shade of its own: a face of it is lit as indoors where it lies in one of the rooms (a box, or a circle where the room's size.z is below zero, its radius size.x) and below the wall's top (the door's w) more than KitRoomBand in from the wall, or within KitRoomBand of the wall or above its top and facing the room's middle at eye height; any other face of it is outdoors.
+// A building's rooms lit from within (C66, the owner: "Darker away from the door"): a face the kit drew as indoors carries its shade in its renderer's rendering layers (KitDrawn: near, far or farthest from a doorway), and the sky's light on it is that shade of what it would be; inside one of the rooms the city has near the view (CityIndoorsShown: a box a room, its doorways, its hearth and a lamp) the sky's light instead falls off from the nearest doorway to the room's deepest (C69, the owner: "dim room, bright by the door": as the square of a light's fall-off, so the room is dim past a pool of daylight by the door and the hearth lights what is near it, not the whole room), the daylight through the doorway lights what faces it, and the hearth and the lamp light what is round them, warm and falling off with no shadow, the hearth's embers also glowing faintly as far as the room's back (C73, the owner: "a little lighter at the back"; _KitHearthGlow: its reach, its share, and the brightest hearth that glows so, the day's embers: a hearth burning brighter after dark lights only what is near it); a face drawn outdoors is lit as Lit lights it. A renderer carrying KitRoomed (the starting village's homes, C149: the round huts and the long houses) has no shade of its own: a face of it is lit as indoors where it lies in one of the rooms (a box, or a circle where the room's size.z is below zero, its radius size.x) and below the wall's top (the door's w) more than KitRoomBand in from the wall, or within KitRoomBand of the wall or above its top and facing the room's middle at eye height; any other face of it is outdoors; in such a room the sunlit ground's warm light comes in at the door and falls off as the sky's does (KitDoorBounce), so the room's front is warm and its back cooler; the kit's thatch (the plants' shader, its roofs drawn carrying KitRoomed) is lit so too where its underside lies in a room.
 #ifndef BOAT_KIT_INDOORS_INCLUDED
 #define BOAT_KIT_INDOORS_INCLUDED
 
@@ -51,8 +51,9 @@ half3 KitWarm(float3 p, half3 n, float4 light, float reach, half3 colour)
 
 static const uint KitRoomed = 8192u;
 static const float KitRoomBand = 0.25;
+static const half3 KitDoorBounce = half3(0.30, 0.20, 0.11);
 
-void KitRoomLit(int i, float3 p, half3 n, out half sky, out half3 lit)
+void KitRoomLit(int i, float3 p, half3 n, bool bounced, out half sky, out half3 lit)
 {
     float4 door = _KitRoomDoor[i];
     float near = distance(p, door.xyz);
@@ -70,6 +71,7 @@ void KitRoomLit(int i, float3 p, half3 n, out half sky, out half3 lit)
     }
     sky = lerp(_KitIndoorShades.w, 1.0, from);
     lit = SampleSH(toDoor) * (_KitIndoorReach.w * from * saturate(dot(n, toDoor)));
+    if (bounced) lit += KitDoorBounce * (from * dot(SampleSH(half3(0.0, 1.0, 0.0)), half3(0.3, 0.59, 0.11)));
     lit += KitWarm(p, n, _KitRoomFire[i], _KitIndoorReach.y, KitFireColour);
     lit += KitGlow(p, n, _KitRoomFire[i]);
     lit += KitWarm(p, n, _KitRoomLamp[i], _KitIndoorReach.z, KitLampColour);
@@ -102,7 +104,7 @@ bool KitIndoors(float3 p, half3 n, out half sky, out half3 lit)
         {
             if (r >= rooms) break;
             if (!KitInRoom(r, p, n)) continue;
-            KitRoomLit(r, p, n, sky, lit);
+            KitRoomLit(r, p, n, true, sky, lit);
             return true;
         }
         return false;
@@ -117,7 +119,7 @@ bool KitIndoors(float3 p, half3 n, out half sky, out half3 lit)
         float across = d.x * at.w + d.z * size.w;
         float along = d.z * at.w - d.x * size.w;
         if (abs(across) > size.x || abs(along) > size.z || d.y < -0.4 || d.y > size.y) continue;
-        KitRoomLit(i, p, n, sky, lit);
+        KitRoomLit(i, p, n, false, sky, lit);
         return true;
     }
     return true;

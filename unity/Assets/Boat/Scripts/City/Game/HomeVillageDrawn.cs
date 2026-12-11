@@ -68,7 +68,7 @@ public static class HomeVillageDrawn
         }
     }
 
-    public const float LampIn = 0.45f, JambWide = 0.07f, JambDeep = 0.16f;
+    public const float LampIn = 0.45f, JambWide = 0.1f, JambDeep = 0.22f, JambProud = 0.06f;
     public const int Embers = 6;
 
     static Transform Draw(Transform village, int seed, System.Func<Material, VillageLevels.Shape> farther)
@@ -238,8 +238,8 @@ public static class HomeVillageDrawn
         KitParts.Beam(r, CityLooks.Pole, new Vector3(-dw - 0.1f, door, d + 0.04f), new Vector3(dw + 0.1f, door, d + 0.04f), 0.09f);
         r.Begin(KitPart.Plank, CityLooks.OldPlank);
         foreach (float x in new[] { -dw - JambWide, dw })
-            r.Box(CityLooks.OldPlank, new Vector3(x, 0f, d - JambDeep), new Vector3(x + JambWide, door, d + 0.02f));
-        r.Box(CityLooks.OldPlank, new Vector3(-dw - JambWide, door - JambWide, d - JambDeep), new Vector3(dw + JambWide, door, d + 0.02f));
+            r.Box(CityLooks.OldPlank, new Vector3(x, 0f, d - JambDeep), new Vector3(x + JambWide, door, d + JambProud));
+        r.Box(CityLooks.OldPlank, new Vector3(-dw - JambWide, door - JambWide, d - JambDeep), new Vector3(dw + JambWide, door, d + JambProud));
         Thatch(homes, r, origin, turn, Vector3.up * h.eaves, h.wide * 0.5f + Overhang, h.deep * 0.5f + Overhang, h.peak - h.eaves);
         Rafters(r, h, w, d, h.HasHearth);
         mesh.Add(r, origin, turn);
