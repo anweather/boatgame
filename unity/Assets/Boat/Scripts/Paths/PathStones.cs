@@ -1,11 +1,11 @@
-// The path kit's stones (C172, first the hill path's, F63): small stones from a few centimetres to a hand across lying proud on the path's earth, more at its sides than down its trodden line, a few shapes turned and sized from the seed, as one faceted mesh in the frame it is asked for, as many as the ground the path crosses shows (PathEarthLook), and over a trodden area more toward its rim, that the land's shader draws as rock and that casts its shadow.
+// The path kit's stones (C172, first the hill path's, F63; the user's: more, a fist to a hand and a half across, half sunk, grouped where steep or worn): stones from Smallest to Largest across their middle, set into the path's earth to below their widest girth and tilted a little, as many as the ground the path crosses shows (PathEarthLook), more at a path's sides than down its trodden line, gathered into groups (Group: a slow pattern along the path from the seed) and more where the ground is steep across or along it (Steep) and the more the path is worn, over a trodden area more toward its rim; a few shapes turned and sized from the seed, as one faceted mesh in the frame it is asked for, that the land's shader draws as rock and that casts its shadow.
 using System;
 using System.Collections.Generic;
 using UnityEngine;
 
 public sealed class PathStones
 {
-    public const float Apart = 0.35f, Smallest = 0.03f, Largest = 0.16f, Sunk = 0.3f;
+    public const float Apart = 0.2f, Smallest = 0.045f, Largest = 0.135f, Sunk = 0.15f, GroupEvery = 1.6f, SteepFrom = 0.12f, SteepFull = 0.45f;
     const int Salt = 6301;
     public readonly List<Vector3> verts = new(), normals = new();
     public readonly List<Color> colors = new();
@@ -24,30 +24,51 @@ public sealed class PathStones
 
     void Along(WornPath path, Func<Vector2, float> groundAt, Vector2 frame)
     {
-        float share = PathEarthLook.Of(path.ground).stones;
+        float share = PathEarthLook.Of(path.ground).stones * Mathf.Lerp(0.6f, 1.2f, path.wear);
         int k = 0;
+        float run = 0f;
         for (int i = 0; i + 1 < path.line.Count; i++)
         {
             var a = path.line[i];
             var b = path.line[i + 1];
             float wide = path.halfWide[i];
             float length = (b - a).magnitude;
-            var side = length > 1e-4f ? new Vector2(a.y - b.y, b.x - a.x) / length : Vector2.zero;
+            var ahead = length > 1e-4f ? (b - a) / length : Vector2.zero;
+            var side = new Vector2(-ahead.y, ahead.x);
             for (float t = 0f; t < length; t += Apart, k++)
             {
                 float across = (Seeded.Unit(path.seed + Salt, k, 1) * 2f - 1f) * wide * 1.15f;
                 float sides = Mathf.Abs(across) / wide;
-                if (Seeded.Unit(path.seed + Salt, k, 2) > Mathf.Lerp(0.12f, 0.55f, sides) * share) continue;
-                var at = a + (b - a) * (t / Mathf.Max(length, 1e-4f)) + side * across;
+                var at = a + ahead * t + side * across;
+                float chance = Mathf.Lerp(0.2f, 0.75f, sides) * share * (0.45f + 1.3f * Group(path.seed, run + t) + 1f * Steep(at - frame, ahead, side, groundAt));
+                if (Seeded.Unit(path.seed + Salt, k, 2) > chance) continue;
                 if (path.From(at, out float there) > there * 1.2f) continue;
                 Laid(path, k, at, groundAt, frame);
             }
+            run += length;
         }
+    }
+
+    public static float Group(int seed, float along)
+    {
+        float t = along / GroupEvery;
+        int knot = Mathf.FloorToInt(t);
+        float f = t - knot;
+        f = f * f * (3f - 2f * f);
+        float n = Mathf.Lerp(Seeded.Unit(seed + Salt, knot, 7), Seeded.Unit(seed + Salt, knot + 1, 7), f);
+        return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.45f, 0.85f, n));
+    }
+
+    public static float Steep(Vector2 local, Vector2 ahead, Vector2 side, Func<Vector2, float> groundAt)
+    {
+        float along = Mathf.Abs(groundAt(local + ahead * 0.5f) - groundAt(local - ahead * 0.5f));
+        float across = Mathf.Abs(groundAt(local + side * 0.5f) - groundAt(local - side * 0.5f));
+        return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(SteepFrom, SteepFull, Mathf.Max(along, across)));
     }
 
     void OnArea(WornPath path, Func<Vector2, float> groundAt, Vector2 frame)
     {
-        float share = PathEarthLook.Of(path.ground).stones;
+        float share = PathEarthLook.Of(path.ground).stones * Mathf.Lerp(0.6f, 1.2f, path.wear);
         float reach = path.halfWide[0];
         int k = 0;
         for (float y = -reach; y <= reach; y += Apart)
@@ -55,39 +76,48 @@ public sealed class PathStones
             {
                 var offset = new Vector2(x, y) + new Vector2(Seeded.Unit(path.seed + Salt, k, 1) - 0.5f, Seeded.Unit(path.seed + Salt, k, 6) - 0.5f) * Apart;
                 float sides = offset.magnitude / reach;
-                if (sides > 1.1f || Seeded.Unit(path.seed + Salt, k, 2) > Mathf.Lerp(0.06f, 0.45f, sides) * share) continue;
-                Laid(path, k, path.line[0] + offset, groundAt, frame);
+                var at = path.line[0] + offset;
+                float round = Mathf.Atan2(offset.y, offset.x) * reach;
+                float chance = Mathf.Lerp(0.06f, 0.5f, sides) * share * (0.45f + 1.3f * Group(path.seed, round) + 1f * Steep(at - frame, Vector2.right, Vector2.up, groundAt));
+                if (sides > 1.1f || Seeded.Unit(path.seed + Salt, k, 2) > chance) continue;
+                Laid(path, k, at, groundAt, frame);
             }
     }
 
     void Laid(WornPath path, int k, Vector2 at, Func<Vector2, float> groundAt, Vector2 frame)
     {
         float u = Seeded.Unit(path.seed + Salt, k, 3);
-        float size = Mathf.Lerp(Smallest, Largest, u * u);
+        float size = Mathf.Lerp(Smallest, Largest, Mathf.Pow(u, 1.6f));
         var local = at - frame;
-        Stone(new Vector3(local.x, groundAt(local), local.y), size, Seeded.Unit(path.seed + Salt, k, 4) * 360f, Mathf.FloorToInt(Seeded.Unit(path.seed + Salt, k, 5) * 3f), k);
+        var tilt = new Vector2(Seeded.Unit(path.seed + Salt, k, 8) - 0.5f, Seeded.Unit(path.seed + Salt, k, 9) - 0.5f) * 24f;
+        Stone(new Vector3(local.x, groundAt(local) - size * Sunk, local.y), size, Seeded.Unit(path.seed + Salt, k, 4) * 360f, tilt, Mathf.FloorToInt(Seeded.Unit(path.seed + Salt, k, 5) * 3f), k);
     }
 
-    void Stone(Vector3 at, float size, float turn, int kind, int k)
+    void Stone(Vector3 at, float size, float turn, Vector2 tilt, int kind, int k)
     {
         stones.Add(at);
-        int ring = 5 + kind;
-        float flat = 0.45f + 0.15f * kind;
-        var rot = Quaternion.Euler(0f, turn, 0f);
-        var points = new Vector3[ring + 2];
+        int ring = 6 + kind;
+        float high = size * (0.5f + 0.15f * kind);
+        var rot = Quaternion.Euler(tilt.x, turn, tilt.y);
+        var girth = new Vector3[ring];
+        var shoulder = new Vector3[ring];
         for (int j = 0; j < ring; j++)
         {
             float angle = j * Mathf.PI * 2f / ring;
-            float reach = size * (0.8f + 0.4f * Seeded.Unit(Salt + kind, k, j)) * (j % 2 == 0 ? 1f : 0.85f);
-            points[j] = at + rot * new Vector3(Mathf.Cos(angle) * reach, size * 0.15f, Mathf.Sin(angle) * reach * 0.75f);
+            float reach = size * (0.8f + 0.4f * Seeded.Unit(Salt + kind, k, j)) * (j % 2 == 0 ? 1f : 0.88f);
+            var dir = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle) * 0.75f);
+            girth[j] = at + rot * (dir * reach);
+            shoulder[j] = at + rot * (dir * reach * (0.62f + 0.1f * Seeded.Unit(Salt + kind, k, j + 16)) + Vector3.up * high * 0.62f);
         }
-        points[ring] = at + rot * new Vector3(size * 0.15f, size * flat, 0f);
-        points[ring + 1] = at + new Vector3(0f, -size * Sunk, 0f);
+        var top = at + rot * new Vector3(size * 0.12f, high, 0f);
+        var bottom = at + new Vector3(0f, -size * 0.6f, 0f);
         for (int j = 0; j < ring; j++)
         {
             int next = (j + 1) % ring;
-            Face(points[j], points[ring], points[next]);
-            Face(points[next], points[ring + 1], points[j]);
+            Face(girth[j], shoulder[j], shoulder[next]);
+            Face(girth[j], shoulder[next], girth[next]);
+            Face(shoulder[j], top, shoulder[next]);
+            Face(girth[next], bottom, girth[j]);
         }
     }
 
