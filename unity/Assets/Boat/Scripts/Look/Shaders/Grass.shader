@@ -7,7 +7,7 @@
 // On a generated island (F42) in its ground's toned look at each point, grained as the ground is (MadeTurf).
 // None where the valley isle's ground burnt or water stands on it, darker where it is wet (I26b, ValleyCells.hlsl).
 // The mat of lying grass under the blades (F63) only where the ground is a lawn (dense cover, green ground, not dry or earthy: lawn); on sand, dry ground and thin cover the gaps between blades are the ground.
-// At a worn path (the path kit, C172) each blade decided whole at its root: whether it grows by the verge, how tall its tuft is and how thin it is (thinner toward the edge, so a short blade at the edge never fills its cell to a square), so no tuft is cut square where the verge stops.
+// At a worn path (the path kit, C172) each blade decided whole at its root: whether it grows by the verge, how tall its tuft is and how thin it is (thinner toward the edge, so a short blade at the edge never fills its cell to a square), and looked for in the four cells nearest, so a blade leaning or seen low past its own cell is drawn whole and no tuft is cut square where the verge stops.
 // Its yellowed stems few, pale and gathered in clumps (a slow noise over the lawn), never spread evenly as specks.
 Shader "Boat/Grass"
 {
@@ -134,12 +134,8 @@ Shader "Boat/Grass"
                 float inside, s, top;
             };
 
-            void GrassTipIn(float2 q, float2 down, float2 across, float scale, float salt, float h, float slab, float grown, float tufted, bool nearPath, inout GrassTip best)
+            void GrassTipAt(float2 cell, float2 reach, float2 id, float2 across, float scale, float salt, float h, float slab, float grown, float tufted, bool nearPath, inout GrassTip best)
             {
-                float2x2 toCell = float2x2(across.x, across.y, -across.y, across.x) * scale;
-                float2 cell = mul(toCell, q) + salt;
-                float2 reach = mul(toCell, down);
-                float2 id = floor(cell + 0.5 * reach) + salt;
                 float s = GroundHash(id + 71.3);
                 float r = GroundHash(id);
                 float2 jitter = float2(GroundHash(id + 13.1), GroundHash(id + 29.7)) - 0.5;
@@ -170,6 +166,22 @@ Shader "Boat/Grass"
                     best.s = s;
                     best.top = top;
                 }
+            }
+
+            void GrassTipIn(float2 q, float2 down, float2 across, float scale, float salt, float h, float slab, float grown, float tufted, bool nearPath, inout GrassTip best)
+            {
+                float2x2 toCell = float2x2(across.x, across.y, -across.y, across.x) * scale;
+                float2 cell = mul(toCell, q) + salt;
+                float2 reach = mul(toCell, down);
+                float2 middle = cell + 0.5 * reach;
+                [branch] if (!nearPath)
+                {
+                    GrassTipAt(cell, reach, floor(middle) + salt, across, scale, salt, h, slab, grown, tufted, false, best);
+                    return;
+                }
+                float2 corner = floor(middle - 0.5) + salt;
+                [unroll] for (int k = 0; k < 4; k++)
+                    GrassTipAt(cell, reach, corner + float2(k & 1, k >> 1), across, scale, salt, h, slab, grown, tufted, true, best);
             }
 
             half4 Frag(Varyings input) : SV_Target
