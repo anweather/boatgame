@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A cottage's gabled thatch as the starting village's huts have theirs (the user, 2026-12-09: "look at the thatch we already have on the starting village's huts"; ThatchShape), or its turf: each slope laid in courses from the eave up, never even bands: each course a little deeper or shallower than the next, its lower edge ragged and wandering along the ridge in long slow waves, sagging between the rafters, a thin lip of varying depth where it laps the course below, fading to nothing in places, with strands of different lengths hanging past it where it is thick; some courses running out short of a verge, their edge lifting into the course above so no band runs whole from gable to gable; the eave a thick cut butt bulging in and out along its length (a rounded roll over a face of straw ends the thatch's depth, its underside back to the wall), short hairs under it; a ragged verge down each gable; turf laid the same way in sods, lumpy, grass blades standing out of it and a long fringe over the eave. Shades from a small palette picture (StrawColumns by StrawRows: fresh and old straw, turf, each lit and in its lips' shadow), the courses a little lighter or darker each and streaked along their length. Laid in a recipe's frame (x along the ridge, z back, y up) by CottageRoof, carried with the recipe into a KitMesh (KitMesh.thatch) and drawn by the test ground in its tufts' material; the solid body under it stays the recipe's own (the kit's look). Laid bare (not fringed), its strands, hairs and blades are left off, for the thatch seen from past about 40 m (lod-r1).
+// A cottage's gabled thatch as the starting village's huts have theirs (the user, 2026-12-09: "look at the thatch we already have on the starting village's huts"; ThatchShape), or its turf: each slope laid in courses from the eave up, never even bands: each course a little deeper or shallower than the next, its lower edge ragged and wandering along the ridge in long slow waves, sagging between the rafters, a thin lip of varying depth where it laps the course below, its cut ends a shade lighter than the course and lit as its face, so from below it reads as straw's edge and never as a dark crack (lips-r1), fading to nothing in places, with strands of different lengths hanging past it where it is thick; some courses running out short of a verge, their edge lifting into the course above so no band runs whole from gable to gable; the eave a thick cut butt bulging in and out along its length (a rounded roll over a face of straw ends the thatch's depth, its underside back to the wall), short hairs under it; a ragged verge down each gable; turf laid the same way in sods, lumpy, grass blades standing out of it and a long fringe over the eave. Shades from a small palette picture (StrawColumns by StrawRows: fresh and old straw, turf, each lit and in its lips' shadow), the courses a little lighter or darker each and streaked along their length. Laid in a recipe's frame (x along the ridge, z back, y up) by CottageRoof, carried with the recipe into a KitMesh (KitMesh.thatch) and drawn by the test ground in its tufts' material; the solid body under it stays the recipe's own (the kit's look). Laid bare (not fringed), its strands, hairs and blades are left off, for the thatch seen from past about 40 m (lod-r1).
 public sealed class GabledThatch
 {
-    public const int StrawColumns = 8, StrawRows = 6, OldRow = 2, TurfRow = 4;
+    public const int StrawColumns = 8, StrawRows = 6, OldRow = 2, TurfRow = 4, LipLighter = 1;
     public const float Body = 0.3f, Proud = 0.015f, Lip = 0.035f, Overlap = 0.12f, Ragged = 0.07f, Column = 0.06f;
     public const float CourseDeep = 0.62f, CourseJitter = 0.75f, TurfJitter = 0.4f, Wave = 0.07f, WaveFrom = 1.3f, WaveTo = 3.4f, Sag = 0.035f, SagSpanFrom = 0.95f, SagSpanTo = 1.4f, Taper = 0.03f, Tilt = 0.06f;
     public const float Butt = 0.37f, EaveRagged = 0.02f, SoffitUnder = 0.03f, RunOut = 0.16f, RunOutShare = 0.55f, RunOutFrom = 0.7f, RunOutTo = 2.4f, LipBare = 0.006f, StrandLipLeast = 0.012f, StreakShare = 0.1f, ButtBulge = 0.05f;
@@ -158,7 +158,7 @@ public sealed class GabledThatch
                     var n = (outward + Vector3.right * (Tilt * TestGround.Hash(i, cs, 1557)) + down * (0.6f * Tilt * TestGround.Hash(i, cs, 1559))).normalized;
                     for (int k = 0; k < rows; k++)
                         g.Quad(grid[k, i], grid[k, i + 1], grid[k + 1, i + 1], grid[k + 1, i], n, Straw(Shade(xa, i, k), row), Straw(Shade(xa, i, k + 1), row));
-                    if (c > 0 && !l.turf && lips[i] + lips[i + 1] > 2f * LipBare) g.Quad(lipped[i], lipped[i + 1], lows[i + 1], lows[i], (down * 0.3f + outward * 0.7f).normalized, Straw(Shade(xa, i, 0), row), Straw(Shade(xa, i, 0), row));
+                    if (c > 0 && !l.turf && lips[i] + lips[i + 1] > 2f * LipBare) g.Quad(lipped[i], lipped[i + 1], lows[i + 1], lows[i], outward, Straw(Mathf.Min(Shade(xa, i, 0) + LipLighter, StrawColumns - 1), row), Straw(Mathf.Min(Shade(xa, i, 0) + LipLighter, StrawColumns - 1), row));
                 }
                 if (c == 0) g.Eave(l, side, columns, Xi, lows, down, outward, row, cs, tone);
                 else if (!l.turf)
@@ -177,7 +177,7 @@ public sealed class GabledThatch
                         var hang = (down * Mathf.Lerp(0.2f, 0.9f, U(k, cs, 1515)) + Vector3.down * 0.5f).normalized;
                         float wide = StrandWide * Mathf.Lerp(0.6f, 1.4f, U(k, cs, 1517));
                         int shade = Mathf.Clamp(tone + (U(k, cs, 1519) > 0.5f ? 1 : -1), 0, StrawColumns - 1);
-                        g.Strand(root, hang * length, Vector3.right * wide, outward, Straw(shade, row + 1), Straw(shade, row));
+                        g.Strand(root, hang * length, Vector3.right * wide, outward, Straw(shade, row), Straw(shade, row));
                     }
                 }
                 if (l.turf) g.Blades(l, side, c, x0, x1, top, At, down, outward, row, cs);
