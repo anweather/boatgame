@@ -83,7 +83,7 @@ public static class GrownForest
 
     const float MostTreeShare = 0.7f, MostUnderShare = 0.7f, ZoneCell = 16f;
 
-    sealed class Zones
+    public sealed class Zones
     {
         readonly IslandPlan plan;
         readonly int cells;
@@ -154,6 +154,16 @@ public static class GrownForest
                 if (zones.InStream(xz)) continue;
                 each(xz, zone, index);
             }
+    }
+
+    public static void OutOfTheStreams<T>(IslandPlan plan, Zones zones, List<T> pieces, System.Func<T, Vector2> localOf)
+    {
+        if (plan.Grown == null) return;
+        pieces.RemoveAll(p =>
+        {
+            var xz = plan.centre + localOf(p);
+            return !OnKeptGround(plan.Grown, xz, 0f) && zones.InStream(xz);
+        });
     }
 
     public static bool OnKeptGround(GrownHome g, Vector2 xz, float clear)

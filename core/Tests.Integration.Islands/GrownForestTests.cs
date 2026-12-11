@@ -62,6 +62,19 @@ public class GrownForestTests
         CollectionAssert.AreEquivalent(new[] { ForestTrees.Kind.Timber, ForestTrees.Kind.Bush, ForestTrees.Kind.Fern }, kinds);
     }
 
+    [Test]
+    public void ThePlantsInAStreamAreTakenOutAndThoseBesideItStay()
+    {
+        var (plan, _) = Grown(1);
+        var g = plan.Grown;
+        var zones = new GrownForest.Zones(plan);
+        var stream = g.streams.OrderByDescending(s => s.at.Count).First();
+        var pieces = new List<Vector2> { stream.at[stream.at.Count / 4] - plan.centre, stream.at[stream.at.Count / 4] + new Vector2(30f, 30f) - plan.centre };
+        GrownForest.OutOfTheStreams(plan, zones, pieces, p => p);
+        Assert.AreEqual(1, pieces.Count, "the one in the water goes, the one 40 m off stays");
+        Assert.AreEqual(stream.at[stream.at.Count / 4] + new Vector2(30f, 30f) - plan.centre, pieces[0]);
+    }
+
     [TestCase(1), TestCase(13)]
     public void TheWetSideIsForestAndTheLeeThin(int seed)
     {

@@ -9,3 +9,4 @@ summit-village   10    xyz:-844,317,298          village     -8   60  -  -  -
 valley-low       10    xyz:-381,21,230           275         4    60  -  -  -
 valley-mid       10    xyz:-528,68,258           280         6    60  -  -  -
 cloud-edge       10    xyz:-700,222,270          280         4    60  -  -  -
+falls            10    xyz:-612,98,270           270         22   60  -  -  -

@@ -38,6 +38,11 @@ public sealed class PlantsStep : RaisingStep
         PlantStand.Prepare();
         FloraStand.Prepare();
         g.inland.AddRange(FallenPalms.Ferns(plan, palms, g.fallen, island.heights, island.n, island.step));
+        if (plan.Grown == null) return;
+        var zones = new GrownForest.Zones(plan);
+        GrownForest.OutOfTheStreams(plan, zones, g.beach, p => new Vector2(p.at.x, p.at.z));
+        GrownForest.OutOfTheStreams(plan, zones, g.flora, p => p.Local);
+        GrownForest.OutOfTheStreams(plan, zones, g.inland, p => new Vector2(p.at.x, p.at.z));
     }
 
     public override void Raise(RaisedIsland island)
