@@ -6,7 +6,7 @@ using UnityEngine.Rendering;
 public sealed class GrassShells
 {
     public static bool Hidden { get; set; }
-    public static GrassSetting Setting { get; set; }
+    public static bool Few { get; set; }
 
     static readonly int ShellId = Shader.PropertyToID("_GrassShell"), SlabId = Shader.PropertyToID("_GrassSlab"), OffId = Shader.PropertyToID("_GrassOff"), OffRectId = Shader.PropertyToID("_GrassOffRect");
 
@@ -17,7 +17,6 @@ public sealed class GrassShells
     readonly float step;
     readonly MaterialPropertyBlock[] shells = new MaterialPropertyBlock[GrassPlan.Shells];
     readonly MaterialPropertyBlock[] few = new MaterialPropertyBlock[GrassPlan.FewShells];
-    readonly System.Collections.Generic.List<int> near = new(), far = new();
     Mesh mesh;
     Texture2D off;
     readonly GrassPlan.Builder builder = new();
@@ -104,16 +103,10 @@ public sealed class GrassShells
             receiveShadows = true,
             worldBounds = new Bounds(toWorld.MultiplyPoint3x4(bounds.center), bounds.size + Vector3.one),
         };
-        Shells(rp, 0, Setting == GrassSetting.HalfShells ? few : shells, toWorld);
-        if (mesh.subMeshCount > 1) Shells(rp, 1, Setting == GrassSetting.FarHalf ? few : shells, toWorld, Setting == GrassSetting.TopNear ? GrassPlan.FewShells : shells.Length);
-    }
-
-    void Shells(RenderParams rp, int part, MaterialPropertyBlock[] blocks, Matrix4x4 toWorld, int count = int.MaxValue)
-    {
-        for (int s = 0; s < blocks.Length && s < count; s++)
+        foreach (var shell in Few ? few : shells)
         {
-            rp.matProps = blocks[s];
-            Graphics.RenderMesh(rp, mesh, part, toWorld);
+            rp.matProps = shell;
+            Graphics.RenderMesh(rp, mesh, 0, toWorld);
         }
     }
 
@@ -128,18 +121,7 @@ public sealed class GrassShells
         mesh.SetNormals(builder.normals);
         mesh.SetColors(builder.colors);
         mesh.SetUVs(1, builder.looks);
-        if (GrassPlan.Split(Setting))
-        {
-            GrassPlan.SplitNear(builder.verts, builder.tris, builder.centre - plan.centre, near, far);
-            mesh.subMeshCount = 2;
-            mesh.SetTriangles(near, 0);
-            mesh.SetTriangles(far, 1);
-        }
-        else
-        {
-            mesh.subMeshCount = 1;
-            mesh.SetTriangles(builder.tris, 0);
-        }
+        mesh.SetTriangles(builder.tris, 0);
         mesh.RecalculateBounds();
         triangles = builder.tris.Count / 3;
     }

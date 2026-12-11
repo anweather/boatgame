@@ -422,7 +422,6 @@
     <GameModuleFile Include="$(Game)Look/GardenFlora.cs"                                 Module="look" />
     <GameModuleFile Include="$(Game)Look/GardenShapes.cs"                                Module="look" />
     <GameModuleFile Include="$(Game)Look/GrassPlan.cs"                                   Module="look" />
-    <GameModuleFile Include="$(Game)Look/GrassSetting.cs"                                Module="look" />
     <GameModuleFile Include="$(Game)Look/GroundPalette.cs"                               Module="look" />
     <GameModuleFile Include="$(Game)Look/PlantKit.cs"                                    Module="look" />
     <GameModuleFile Include="$(Game)Look/PlantRecipe.cs"                                 Module="look" />

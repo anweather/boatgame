@@ -35,5 +35,6 @@ public static class SettingsApplied
             if (!Mathf.Approximately(urp.renderScale, scale)) urp.renderScale = scale;
         }
         CloudFeature.FullDetail = Settings.Detail >= 2;
+        GrassShells.Few = GrassPlan.FewAt(Settings.Detail);
     }
 }

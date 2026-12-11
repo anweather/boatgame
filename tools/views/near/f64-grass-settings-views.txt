@@ -1,5 +1,5 @@
-# The cheaper grass on trial (F64), each taken once a setting (--game -grass-setting --game half|far-half|top-near; today's with none): the hill path's grass, the village lawn and the grown home's ridge from 20 m (with --game -home-grown), at noon and in low sun
-# node tools/views/views.mjs tools/views/near/f64-grass-settings-views.txt <folder> --only <names> [--game -grass-setting --game <setting>]
+# The grass at the settings menu's Detail low (F64: four shells in place of eight) beside today's: the hill path's grass, the lawn and the grown home's ridge (with --game -home-grown), at noon and in low sun
+# node tools/views/views.mjs tools/views/near/f64-grass-settings-views.txt <folder> [--game -detail --game 0]
 # name             hour  place                    yaw    pitch fov weather with near
 g-path-3m          12    xyz:47.0,9.9,350.0       321    -20   65  -       -    -
 g-path-3m-low      17    xyz:47.0,9.9,350.0       321    -20   65  -       -    -
