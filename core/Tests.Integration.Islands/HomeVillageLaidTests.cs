@@ -21,6 +21,8 @@ public class HomeVillageLaidTests
     {
         var works = IslandPlan.VillageWorks;
         var ground = IslandPlan.VillageGroundOf;
+        var fine = IslandPlan.FineAreasOf;
+        var drawnFine = IslandPlan.VillageWorksDrawnFine;
         try
         {
             IslandPlan.VillageWorks = null;
@@ -36,6 +38,8 @@ public class HomeVillageLaidTests
         {
             IslandPlan.VillageWorks = works;
             IslandPlan.VillageGroundOf = ground;
+            IslandPlan.FineAreasOf = fine;
+            IslandPlan.VillageWorksDrawnFine = drawnFine;
         }
     }
 
@@ -44,6 +48,8 @@ public class HomeVillageLaidTests
     {
         var works = IslandPlan.VillageWorks;
         var ground = IslandPlan.VillageGroundOf;
+        var fine = IslandPlan.FineAreasOf;
+        var drawnFine = IslandPlan.VillageWorksDrawnFine;
         try
         {
             HomeVillageLaid.Fill();
@@ -57,6 +63,8 @@ public class HomeVillageLaidTests
         {
             IslandPlan.VillageWorks = works;
             IslandPlan.VillageGroundOf = ground;
+            IslandPlan.FineAreasOf = fine;
+            IslandPlan.VillageWorksDrawnFine = drawnFine;
         }
     }
 }

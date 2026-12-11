@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
 using UnityEngine;
 
-// The starting village's plan as play lays it (C149), plain, so the core can test it: the island maker's plan (HomeVillage.Lay) on the home island's own ground, kept a plan per island and laid only once the island's plan is finished (its hill path found, IslandPlan.finished), never against a path still being tried; the old folk's pad worked into the island's height (IslandPlan.VillageWorks) and the village's ground handed to it (IslandPlan.VillageGroundOf), both filled by Fill as the game's assemblies load.
+// The starting village's plan as play lays it (C149), plain, so the core can test it: the island maker's plan (HomeVillage.Lay) on the home island's own ground, kept a plan per island and laid only once the island's plan is finished (its hill path found, IslandPlan.finished), never against a path still being tried; the old folk's pad worked into the island's height (IslandPlan.VillageWorks) and drawn round in the ground's fine skin (IslandPlan.FineAreasOf, FineGround), whose ground behind a retaining wall is the slope's own from the pad's edge, under the wall's solid stones, never a step drawn in front of them (VillageWorksDrawnFine) and the village's ground handed to it (IslandPlan.VillageGroundOf), both filled by Fill as the game's assemblies load.
 public static class HomeVillageLaid
 {
     static readonly object gate = new();
@@ -16,6 +16,26 @@ public static class HomeVillageLaid
     {
         IslandPlan.VillageWorks = Worked;
         IslandPlan.VillageGroundOf = GroundOf;
+        IslandPlan.FineAreasOf = FineAreas;
+        IslandPlan.VillageWorksDrawnFine = WorkedDrawnFine;
+    }
+
+    static float WorkedDrawnFine(IslandPlan island, Vector2 xz, float h)
+    {
+        float worked = Worked(island, xz, h);
+        if (worked == h) return h;
+        var at = PlanOf(island).works.At(xz.x, xz.y, h);
+        return at.wall && at.outside > 0f ? h : worked;
+    }
+
+    static System.Collections.Generic.List<FineArea> FineAreas(IslandPlan island)
+    {
+        if (!Ready(island)) return null;
+        var plan = PlanOf(island);
+        if (plan.works == null || plan.pads.Count == 0) return null;
+        var areas = new System.Collections.Generic.List<FineArea>();
+        foreach (var p in plan.pads) areas.Add(new FineArea(p.pad.centre, p.pad.wide, p.pad.deep, p.pad.turn));
+        return areas;
     }
 
     public static bool Ready(IslandPlan island) => island.Finished && island.path != null && island.villageRound > 0f;

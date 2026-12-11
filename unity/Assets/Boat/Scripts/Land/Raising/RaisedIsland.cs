@@ -18,6 +18,7 @@ public sealed class RaisedIsland
     public Color32[] colorBytes;
     public Vector4[] looks, overs;
     public GroundLayers.Map layers;
+    public FineGround fine;
     public PalmPlan.ShadeMap shade;
     public readonly List<Vector2> standing = new();
 

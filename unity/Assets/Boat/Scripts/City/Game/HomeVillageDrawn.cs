@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The starting village laid again fresh (C149), filled into the land's face (VillageHomes) as the game's assemblies load: the island maker's plan as HomeVillageLaid keeps it; its round huts handed to the village as the huts play walks into, each with its own beds where the plan lays its household's sleeping mats (the walk-in hut at index 2, each on a stone footing or the old folk's stone platform), the old folk's pad cut and filled into the island's ground (IslandPlan.VillageWorks), and the rest drawn in the building kit's plain looks as the test grounds draw theirs: the long houses of woven walls under long thatch on stilts or stone footings with a notched log to the door, the open canoe shed on posts, the pad's stone face and kerb, the canoes drawn up with their outriggers, the net racks and the heap of floats, and every household's things inside and out; its ground drawn into the island's (IslandPlan.VillageGround: HomeVillageGround's map in the island's frame, the trodden mask, the tucked plants) and the kit's stain handed its heights as a shore (KitGroundStain). A seed it was not laid for is named with its faults (HomeVillagePlan.Faults) as a warning; what it drew for itself is let go with it (HomeVillageLetGo). Far off each long house and the shed is a block (Farther: its walls a box, a hipped roof, both in the old kit's reed as the round huts' walls far off), the plain and the block levels' (Village's stand-ins). Under a long house's rafters about half its bays hang something from the knee purlins (Hung): a bundle of dried leaves, a rolled mat tied at both ends, a net folded over the purlin, or a spear lashed along under the purlin, never over the hearth, never lower than HungClear over the wall's top.
+// The starting village laid again fresh (C149), filled into the land's face (VillageHomes) as the game's assemblies load: the island maker's plan as HomeVillageLaid keeps it; its round huts handed to the village as the huts play walks into, each with its own beds where the plan lays its household's sleeping mats (the walk-in hut at index 2, each on a stone footing or the old folk's stone platform), the old folk's pad cut and filled into the island's ground (IslandPlan.VillageWorks), and the rest drawn in the building kit's plain looks as the test grounds draw theirs: the long houses of woven walls under long thatch on stilts or stone footings with a notched log to the door, the open canoe shed on posts, the pad's stone face and kerb and a few stones bedded in its cut bank (BankStones), the canoes drawn up with their outriggers, the net racks and the heap of floats, and every household's things inside and out; its ground drawn into the island's (IslandPlan.VillageGround: HomeVillageGround's map in the island's frame, the trodden mask, the tucked plants) and the kit's stain handed its heights as a shore (KitGroundStain). A seed it was not laid for is named with its faults (HomeVillagePlan.Faults) as a warning; what it drew for itself is let go with it (HomeVillageLetGo). Far off each long house and the shed is a block (Farther: its walls a box, a hipped roof, both in the old kit's reed as the round huts' walls far off), the plain and the block levels' (Village's stand-ins). Under a long house's rafters about half its bays hang something from the knee purlins (Hung): a bundle of dried leaves, a rolled mat tied at both ends, a net folded over the purlin, or a spear lashed along under the purlin, never over the hearth, never lower than HungClear over the wall's top.
 public static class HomeVillageDrawn
 {
     const float EndsOut = HomeVillageGround.EavesEnds, SidesOut = HomeVillageGround.EavesSides, Course = 0.24f, WallThick = 0.07f, DoorWide = 0.9f, DoorHigh = 1.7f, Overhang = HomeVillageGround.Overhang, StiltThick = 0.14f, FootingOut = 0.25f;
@@ -553,6 +553,7 @@ public static class HomeVillageDrawn
                     kerbs.Add(SolidShape.Box, look, new Vector3(at.x, y + 0.02f, at.y), new Vector3(0.34f + 0.16f * TestGround.Hash(n, 5, 153), 0.14f + 0.06f * TestGround.Hash(n, 6, 154), 0.28f), Quaternion.Euler(0f, pad.turn + (side % 2 == 0 ? 0f : 90f) + 8f * TestGround.Hash(n, 7, 155), 0f));
                 }
             }
+            n = BankStones(kerbs, plan, pad, n);
             PadFloor(drawn, homes, pad, n);
         }
         solid.Add(r, Vector3.zero, Quaternion.identity);
@@ -625,6 +626,34 @@ public static class HomeVillageDrawn
             Ramp(homes, "Steps up the wall, walked", mid - wall.outward * FlightLanding, wall.top, top, wall.top, wide);
             Ramp(homes, "Steps up the wall, walked", top, wall.top, foot, plan.Ground(foot), wide);
         }
+    }
+
+    public const float BankStoneFrom = 0.22f, BankStoneEvery = 0.55f, BankStoneShare = 0.3f;
+
+    static int BankStones(KitRecipe kerbs, HomeVillagePlan plan, EarthPad pad, int n)
+    {
+        for (int side = 0; side < 4; side++)
+        {
+            float half = side % 2 == 0 ? pad.wide * 0.5f : pad.deep * 0.5f, across = side % 2 == 0 ? pad.deep * 0.5f : pad.wide * 0.5f;
+            var outLocal = side switch { 0 => new Vector2(0f, -1f), 1 => new Vector2(1f, 0f), 2 => new Vector2(0f, 1f), _ => new Vector2(-1f, 0f) };
+            for (float t = -half + 0.3f; t < half - 0.1f; t += BankStoneEvery, n++)
+            {
+                var local = side switch { 0 => new Vector2(t, -across), 1 => new Vector2(across, t), 2 => new Vector2(-t, across), _ => new Vector2(-across, -t) };
+                var edge = pad.World(local);
+                var outward = pad.World(local + outLocal) - edge;
+                float rise = plan.Ground(edge + outward * 0.45f) - pad.floor;
+                if (rise < BankStoneFrom || TestGround.Hash(n, 8, 165) * 0.5f + 0.5f > BankStoneShare) continue;
+                float size = Mathf.Lerp(0.22f, 0.4f, 0.5f + 0.5f * TestGround.Hash(n, 9, 167));
+                float up = Mathf.Lerp(0.2f, 0.65f, 0.5f + 0.5f * TestGround.Hash(n, 10, 169)) * rise;
+                var at = edge + outward * (up / GroundWorks.EarthStands);
+                var face = new Vector3(-outward.x * GroundWorks.EarthStands, 1f, -outward.y * GroundWorks.EarthStands).normalized;
+                var look = WeatheredStone(n, 4);
+                var centre = new Vector3(at.x, pad.floor + up, at.y) - face * (size * 0.14f);
+                kerbs.Begin(KitPart.Footing, look);
+                kerbs.Add(SolidShape.Box, look, centre, new Vector3(size * 1.25f, size * 0.8f, size * 0.45f), Quaternion.LookRotation(face, Vector3.up) * Quaternion.Euler(0f, 0f, 25f * TestGround.Hash(n, 12, 173)));
+            }
+        }
+        return n;
     }
 
     static void PadFloor(KitMesh drawn, Transform homes, EarthPad pad, int seed)

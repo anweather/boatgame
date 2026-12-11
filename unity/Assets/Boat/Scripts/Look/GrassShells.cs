@@ -14,6 +14,7 @@ public sealed class GrassShells
     readonly Color32[] colors;
     readonly int n;
     readonly float step;
+    readonly FineGround fine;
     readonly MaterialPropertyBlock[] shells = new MaterialPropertyBlock[GrassPlan.Shells];
     Mesh mesh;
     Texture2D off;
@@ -25,8 +26,9 @@ public sealed class GrassShells
 
     public int Triangles => triangles;
 
-    public GrassShells(IslandPlan plan, float[] heights, Color32[] colors, int n, float step, System.Action<MaterialPropertyBlock> shade)
+    public GrassShells(IslandPlan plan, float[] heights, Color32[] colors, int n, float step, System.Action<MaterialPropertyBlock> shade, FineGround fine = null)
     {
+        this.fine = fine;
         this.plan = plan;
         this.heights = heights;
         this.colors = colors;
@@ -65,7 +67,8 @@ public sealed class GrassShells
         Color32[] c = colors;
         int size = n;
         float grid = step;
-        return System.Threading.Tasks.Task.Run(() => b.Build(p, h, c, size, grid, at, GrassPlan.Reach + GrassPlan.MovedBy));
+        var f = fine;
+        return System.Threading.Tasks.Task.Run(() => b.Build(p, h, c, size, grid, at, GrassPlan.Reach + GrassPlan.MovedBy, f));
     }
 
     public void Draw(Material material, Camera camera, Matrix4x4 toWorld)
@@ -83,7 +86,7 @@ public sealed class GrassShells
         }
         if (!built)
         {
-            builder.Build(plan, heights, colors, n, step, at, GrassPlan.Reach + GrassPlan.MovedBy);
+            builder.Build(plan, heights, colors, n, step, at, GrassPlan.Reach + GrassPlan.MovedBy, fine);
             Upload();
         }
         else if (building == null && GrassPlan.Moved(centre, at)) building = BuildAway(at);

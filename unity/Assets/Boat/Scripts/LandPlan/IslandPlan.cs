@@ -99,6 +99,9 @@ public sealed class IslandPlan
     public System.Func<Vector2, bool> bare;
     public static System.Func<IslandPlan, Vector2, float, float> VillageWorks;
     public static System.Func<IslandPlan, VillageGroundMap> VillageGroundOf;
+    public static System.Func<IslandPlan, List<FineArea>> FineAreasOf;
+    public static System.Func<IslandPlan, Vector2, float, float> VillageWorksDrawnFine;
+    [System.ThreadStatic] static bool drawingFine;
     readonly object villageGroundGate = new();
     VillageGroundMap villageGround;
     bool villageGroundAsked;
@@ -547,6 +550,13 @@ public sealed class IslandPlan
     /// <summary>The ground's height (world y) at a point: below 0 is under the sea's level.</summary>
     public float Height(Vector2 xz) => Shape(xz, out _, out _, out _);
 
+    public float DrawnFine(Vector2 xz, out float coral, out float rock)
+    {
+        drawingFine = true;
+        try { return Shape(xz, out coral, out rock, out _); }
+        finally { drawingFine = false; }
+    }
+
     public bool Covers(Vector2 xz)
     {
         var d = xz - centre;
@@ -760,7 +770,7 @@ public sealed class IslandPlan
         {
             float k = (xz - village).magnitude / villageRound;
             if (k < 1.7f) h = Mathf.Lerp(villageLevel, h, Mathf.SmoothStep(0f, 1f, (k - 1f) / 0.7f));
-            if (VillageWorks != null) h = VillageWorks(this, xz, h);
+            if (VillageWorks != null) h = (drawingFine && VillageWorksDrawnFine != null ? VillageWorksDrawnFine : VillageWorks)(this, xz, h);
         }
         if (path != null) h = path.Graded(xz, h);
 

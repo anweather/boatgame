@@ -103,7 +103,7 @@ public static class GrassPlan
         int n;
         float step, half;
 
-        public void Build(IslandPlan plan, float[] heights, Color32[] colorsAt, int n, float step, Vector2 eye, float reach)
+        public void Build(IslandPlan plan, float[] heights, Color32[] colorsAt, int n, float step, Vector2 eye, float reach, FineGround fine = null)
         {
             this.plan = plan;
             this.heights = heights;
@@ -130,12 +130,39 @@ public static class GrassPlan
                 {
                     var middle = new Vector2(-half + (i + 0.5f) * step, -half + (j + 0.5f) * step);
                     if ((middle - local).sqrMagnitude > within) continue;
+                    if (fine != null && fine.Holds(i, j)) continue;
                     int a = j * n + i, b = a + 1, c = a + n, d = c + 1;
                     if (ClearAt(a) <= 0f && ClearAt(b) <= 0f && ClearAt(c) <= 0f && ClearAt(d) <= 0f) continue;
                     int ta = Take(a), tb = Take(b), tc = Take(c), td = Take(d);
                     tris.Add(ta); tris.Add(tc); tris.Add(tb);
                     tris.Add(tb); tris.Add(tc); tris.Add(td);
                 }
+            if (fine != null) Fine(fine, local, reach + step);
+        }
+
+        void Fine(FineGround fine, Vector2 local, float within)
+        {
+            bool near = false;
+            foreach (var v in fine.verts)
+                if ((new Vector2(v.x, v.z) - local).sqrMagnitude < within * within)
+                {
+                    near = true;
+                    break;
+                }
+            if (!near) return;
+            int from = verts.Count;
+            for (int k = 0; k < fine.verts.Length; k++)
+            {
+                var v = fine.verts[k];
+                var world = plan.centre + new Vector2(v.x, v.z);
+                verts.Add(v);
+                normals.Add(fine.normals[k]);
+                var c = fine.colors[k];
+                colors.Add(new Color(c.r, c.g, c.b, v.y < Lowest ? 0f : Clear(plan, world, fine.step / fine.k) * (1f - fine.grassless[k])));
+                var m = plan.made == null ? Color.clear : MadeLooks.Drawn(plan.made, new Vector2(v.x, v.z), out _, out _);
+                looks.Add(new Vector4(m.r, m.g, m.b, m.a));
+            }
+            foreach (int t in fine.tris) tris.Add(from + t);
         }
 
         float ClearAt(int k)

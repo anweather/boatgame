@@ -75,6 +75,15 @@ the land. It references only `Boat.World` (and `Boat.Analyzers`); the core compi
   square, then the cells beyond it, numbered on), each cap is `Laying.Most` (the cap times `GrownHome.LandShare`, its
   land over today's), and what a table hands back is in the plan's own frame as before. The kept ground's palms,
   plants, rocks, patches and wash-up places are today's (`core/Tests.Integration.Islands/GrownDressingTests.cs`, long).
+- `FineGround` (C149, the review's point 3): a fine skin of the ground where worked ground is sharper than the grid
+  draws (a levelled pad, a building's platform). The grid's cells within `Margin` (3 m) of each `FineArea`
+  (`IslandPlan.FineAreasOf`, filled by the village, `HomeVillageLaid`) are left out of the ground's mesh and collider
+  (`GroundTiles.Grid`/`Cut`'s hole) and drawn again every `Step` (0.5 m): the grid's own surface to the bit at the
+  hole's outline, the true worked ground `Blend` (1.5 m) in (`IslandPlan.DrawnFine`, which asks the village's
+  `VillageWorksDrawnFine`: behind a retaining wall the slope's own ground, under the wall's stones). Steeper than
+  `EarthFrom` it is bare earth (the colour's worn channel) and grows no grass; an area's own floor grows none
+  (`grassless`). The land draws it (`GroundStep`, "Ground, fine", its own collider) and the grass grows on it
+  (`GrassPlan.Builder`). Tests `core/Tests.Landplan/FineGroundTests`, `core/Tests.Integration.Islands/HomeFineGroundTests`.
 - `GroundLayers`, `PalmPlan`, `LandLook`: the ground's layers, a palm, and where the ground is sand, grass or bare, as
   numbers the land's and the plants' drawing read.
 - `WeatherSteering`: the way the world's weather drifts (`WeatherCells.Steering` calls it), so an island's weather side
