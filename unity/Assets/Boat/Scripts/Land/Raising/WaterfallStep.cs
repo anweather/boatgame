@@ -42,8 +42,8 @@ public sealed class WaterfallStep : RaisingStep
 
     public override void Make(RaisedIsland island)
     {
-        if (island.plan.tall == null) return;
-        island.Of<Made>().shape = FallsShape.Of(island.plan, (xz) => Drawn(island, xz));
+        if (island.plan.tall != null) island.Of<Made>().shape = FallsShape.Of(island.plan, (xz) => Drawn(island, xz));
+        else if (island.plan.Grown != null) island.Of<Made>().shape = FallsShape.OfGrown(island.plan, (xz) => Drawn(island, xz));
     }
 
     public override void Raise(RaisedIsland island)

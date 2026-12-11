@@ -149,6 +149,8 @@ public static class IslandRocks
         return new Vector3(-dx, 1f, -dz).normalized;
     }
 
+    public const float GrownTopsBoulders = 0.1f;
+
     static bool Choose(IslandPlan plan, Vector2 local, float h, float slope, float peak, System.Func<Vector2, float> ground, float roll, out Kind kind)
     {
         kind = Kind.Stone;
@@ -167,7 +169,12 @@ public static class IslandRocks
         float rise = peak > 0f ? h / peak : 0f;
         bool crag = plan.kind == IslandKind.Islet;
         float chance;
-        if (rise > 0.55f && slope < (crag ? 1.3f : 0.75f))
+        if (rise > 0.55f && slope < (crag ? 1.3f : 0.75f) && plan.Grown != null)
+        {
+            kind = Kind.Boulder;
+            chance = GrownTopsBoulders * (0.3f + clump);
+        }
+        else if (rise > 0.55f && slope < (crag ? 1.3f : 0.75f))
         {
             kind = Kind.Outcrop;
             chance = (crag ? 0.4f : 0.25f) * (0.4f + clump);

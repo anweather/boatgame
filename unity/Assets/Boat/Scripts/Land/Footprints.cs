@@ -147,7 +147,7 @@ public class Footprints : MonoBehaviour
         }
         if (!found) return false;
         var local = ground.collider.transform.InverseTransformPoint(ground.point);
-        sand = LandLook.SandAt(new Vector2(local.x, local.z), ground.point.y, ground.normal.y);
+        sand = LandLook.SandOn(isles.PlanAt(new Vector2(ground.point.x, ground.point.z)), new Vector2(local.x, local.z), ground.point.y, ground.normal.y);
         return true;
     }
 

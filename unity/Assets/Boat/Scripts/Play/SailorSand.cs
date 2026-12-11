@@ -65,7 +65,7 @@ public partial class Sailor
         var part = isles.GroundPartAt(flat);
         if (part == null) return false;
         float y = isles.HeightAt(flat);
-        return Mathf.Abs(y - feet.y) < 0.4f && LandLook.SandAt(new Vector2(p.x - part.transform.position.x, p.z - part.transform.position.z), y, 0.95f) >= 0.5f;
+        return Mathf.Abs(y - feet.y) < 0.4f && LandLook.SandOn(isles.PlanAt(flat), new Vector2(p.x - part.transform.position.x, p.z - part.transform.position.z), y, 0.95f) >= 0.5f;
     }
 
     public static void PlaceSandHands(Vector3 feet, Quaternion body, Vector2[] offsets, Vector3[] at, Vector2[] flat)

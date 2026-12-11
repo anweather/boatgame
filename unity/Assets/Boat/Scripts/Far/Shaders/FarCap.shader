@@ -26,6 +26,8 @@ Shader "Boat/Far Cap"
             float4 _FarCap;
             static const float CapNear = 700.0;
 
+            float NearOf(float given) { return given > 0.0 ? given : CapNear; }
+
             struct Attributes
             {
                 float4 positionOS : POSITION;
@@ -79,7 +81,7 @@ Shader "Boat/Far Cap"
                 half3 lit = (light.color * (0.4 + 0.6 * saturate(dot(n, light.direction) * 0.5 + 0.5)) + SampleSH(float3(0.0, 1.0, 0.0)) * 1.3) * lerp(0.6, 1.0, underside);
                 float dist = length(input.trueWS - _WorldSpaceCameraPos);
                 half3 color = AiredToward(lit * 0.9, input.trueWS);
-                return half4(color, saturate(body * 1.4 * _FarCap.x * (0.4 + 0.6 * AirSeen(dist)) * smoothstep(CapNear, CapNear * 2.5, dist)));
+                return half4(color, saturate(body * 1.4 * _FarCap.x * (0.4 + 0.6 * AirSeen(dist)) * smoothstep(NearOf(_FarCap.z), NearOf(_FarCap.z) * 2.5, dist)));
             }
             ENDHLSL
         }
