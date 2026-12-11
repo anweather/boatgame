@@ -32,7 +32,7 @@ async function gust(holding) {
     await editor.frames(40);
   }
   const held = await r(`${pre} return System.Array.Exists(s.Holding, h => h != null) ? "held" : "empty";`);
-  await r(`${pre} var raft = Raft(); var p = raft.transform.position; sky.gustPlace = new UnityEngine.Vector2(p.x, p.z); sky.breezeToward = new UnityEngine.Vector2(1f, 0f); sky.gustStrength = 5f; sky.gustStrikes = GameClock.World + 10.0; return 1;`);
+  await r(`${pre} var raft = Raft(); var p = raft.transform.position; sky.gustPlace = new UnityEngine.Vector2(p.x, p.z); sky.breezeToward = new UnityEngine.Vector2(1f, 0f); sky.gustStrength = StartingWind.GustStrength; sky.gustStrikes = GameClock.World + 10.0; return 1;`);
   for (const before of [8, 5, 2, 0]) {
     await editor.until(`return SkyInScene.Handed.InScene.gustStrikes - GameClock.World <= ${before + 0.05};`, { seconds: 60, every: 50 });
     const band = await r(`${pre} var t = GameClock.World - sky.gustStrikes; var v = UnityEngine.Shader.GetGlobalVector("_SeaSquall"); return string.Format(inv, "{0:0.0} {1:0.00}", -t * Sky.GustRuns, v.w);`);

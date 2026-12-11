@@ -26,7 +26,7 @@ public static partial class QuickRun
     public sealed class Trip
     {
         public bool arrived;
-        public float time, went, wayMeant, tilt, low, high, signFrom = -1f, struckFrom = -1f, brokeFrom = -1f;
+        public float time, went, wayMeant, tilt, low, high, signFrom = -1f, struckFrom = -1f, brokeFrom = -1f, mostStrain;
         public double brokeInto = double.NaN, rowedFor = double.NaN;
         public string line;
     }
@@ -82,7 +82,7 @@ public static partial class QuickRun
 
     static float Flat(Vector3 a, Vector3 b) => new Vector2(a.x - b.x, a.z - b.z).magnitude;
 
-    public static Trip FirstTrip()
+    public static Trip FirstTrip(float sailSet = 1f, int gustsSeed = Seed)
     {
         var wreck = IslandPlan.Wreck(Seed);
         var home = IslandPlan.Home(Seed);
@@ -103,7 +103,7 @@ public static partial class QuickRun
         var boat = Raft(sea, site, Yaw(wreckWay), out _);
         boat.body.position = site;
         boat.time = TourClock;
-        boat.step.Sail.set = 1f;
+        boat.step.Sail.set = sailSet;
 
         var gusts = new WindGusts();
         double strikes = double.NaN;
@@ -111,7 +111,7 @@ public static partial class QuickRun
         var felt = weather;
         boat.windAt = p =>
         {
-            gusts.Set(Seed, boat.time);
+            gusts.Set(gustsSeed, boat.time);
             return felt.Wind * gusts.At(p, felt.gusts);
         };
 
@@ -152,6 +152,7 @@ public static partial class QuickRun
 
             p = boat.body.position;
             r.tilt = Mathf.Max(r.tilt, Tipped(boat.body));
+            r.mostStrain = Mathf.Max(r.mostStrain, boat.step.MastStrain);
             r.low = Mathf.Min(r.low, p.y);
             r.high = Mathf.Max(r.high, p.y);
             if (Flat(p, dockHead) <= 10f)
