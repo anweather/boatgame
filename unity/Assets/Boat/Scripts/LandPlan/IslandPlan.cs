@@ -499,6 +499,29 @@ public sealed class IslandPlan
     /// <summary>The ground's height (world y) at a point: below 0 is under the sea's level.</summary>
     public float Height(Vector2 xz) => Shape(xz, out _, out _, out _);
 
+    public bool Covers(Vector2 xz)
+    {
+        var d = xz - centre;
+        return Mathf.Abs(d.x) < half && Mathf.Abs(d.y) < half;
+    }
+
+    public static T GroundUnder<T>(IEnumerable<T> all, System.Func<T, IslandPlan> planOf, Vector2 xz) where T : class
+    {
+        T chosen = null;
+        float highest = float.NegativeInfinity;
+        bool more = false;
+        foreach (var each in all)
+        {
+            var plan = planOf(each);
+            if (plan == null || !plan.Covers(xz)) continue;
+            if (chosen == null) { chosen = each; continue; }
+            if (!more) { highest = planOf(chosen).Height(xz); more = true; }
+            float h = plan.Height(xz);
+            if (h > highest) { highest = h; chosen = each; }
+        }
+        return chosen;
+    }
+
     public Vector2 UnderTheReef(out Vector2 way)
     {
         var e = Extent;

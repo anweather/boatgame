@@ -54,6 +54,7 @@ test('the log file of a running Editor is kept for the next', () => {
   assert.equal(logFileOf('/A/Unity -projectPath /p/unity'), null);
   assert.deepEqual(launchArgs('/p/unity', null), ['-projectPath', '/p/unity']);
   assert.deepEqual(launchArgs('/p/unity', '/l.log'), ['-projectPath', '/p/unity', '-logFile', '/l.log']);
+  assert.deepEqual(launchArgs('/p/unity', null, ['-home-grown']), ['-projectPath', '/p/unity', '-home-grown']);
 });
 
 test('the pid of this project\'s Editor from unity status, not another clone\'s', () => {

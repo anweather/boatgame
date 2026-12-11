@@ -1,0 +1,7 @@
+# The grown home island's first look (C156, with the Editor opened by reopen.mjs --with -home-grown): from the dock up at the ridge, from the summit (seed 1, 314 m at -844, 298) and from the ridge's flank down to the village, and from the sea off the reef.
+# name  hour  place  yaw  pitch  fov  weather  with  near
+dock-ridge       10    dock:-10,1.7              in          8    60  -  -  -
+dock-ridge-wide  10    dock:-10,1.7              in          14   80  -  -  -
+summit-village   10    xyz:-844,317,298          village     -8   60  -  -  -
+flank-village    10    xyz:-511,104,305          village     -6   60  -  -  -
+sea-island       10    sea:500,8                 in          4    60  -  -  -

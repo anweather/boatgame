@@ -146,45 +146,19 @@ public partial class Islands : MonoBehaviour
                 if (l.group != null) l.Set(lodsFor);
     }
 
-    public float HeightAt(Vector2 xz)
-    {
-        foreach (var b in built.Values)
-        {
-            var d = xz - b.plan.centre;
-            if (Mathf.Abs(d.x) < b.plan.half && Mathf.Abs(d.y) < b.plan.half) return b.plan.Height(xz);
-        }
-        return -100f;
-    }
+    RaisedIsland Under(Vector2 xz) => IslandPlan.GroundUnder(built.Values, b => b.plan, xz);
 
-    public Renderer GroundPartAt(Vector2 xz)
-    {
-        foreach (var b in built.Values)
-        {
-            var d = xz - b.plan.centre;
-            if (Mathf.Abs(d.x) < b.plan.half && Mathf.Abs(d.y) < b.plan.half && b.ground != null) return b.ground;
-        }
-        return null;
-    }
+    public float HeightAt(Vector2 xz) => Under(xz)?.plan.Height(xz) ?? -100f;
+
+    public Renderer GroundPartAt(Vector2 xz) => Under(xz)?.ground;
 
     public bool SolidAt(Vector2 xz)
     {
-        foreach (var b in built.Values)
-        {
-            var d = xz - b.plan.centre;
-            if (Mathf.Abs(d.x) < b.plan.half && Mathf.Abs(d.y) < b.plan.half) return b.root != null && b.solid && b.collider != null;
-        }
-        return false;
+        var b = Under(xz);
+        return b != null && b.root != null && b.solid && b.collider != null;
     }
 
-    public IslandPlan PlanAt(Vector2 xz)
-    {
-        foreach (var b in built.Values)
-        {
-            var d = xz - b.plan.centre;
-            if (Mathf.Abs(d.x) < b.plan.half && Mathf.Abs(d.y) < b.plan.half) return b.plan;
-        }
-        return null;
-    }
+    public IslandPlan PlanAt(Vector2 xz) => Under(xz)?.plan;
 
     public bool IsGround(Collider c)
     {
