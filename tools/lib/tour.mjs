@@ -8,6 +8,8 @@ export const wallLine = /^\(the tour took /;
 export const slowest = /slowest frame -?\d* ms/;
 export const hashLine = 'the run in one number: ';
 
+export const firstMastHeld = (text) => /^9 the first crossing: .*, the mast held/m.test(text);
+
 export function summed(lines) {
   const kept = lines.filter((l) => !wallLine.test(l)).map((l) => l.replace(slowest, 'slowest frame _ ms'));
   const text = kept.length ? kept.join('\n') + '\n' : '';

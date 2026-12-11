@@ -86,3 +86,11 @@ test('T70: a file changed in the same clock tick as the stamp still asks for a b
   utimesSync(path.join(assets, 'A.cs'), before, before);
   assert.equal(tour.needsBuild(game, stamp, assets), false);
 });
+
+test('the scripted run fails when the first crossing says the mast held, not when it broke (B398)', () => {
+  const held = "9 the first crossing: arrived in 3 min 14 s | raft went 640 m (3.29 m/s) | the warning sign 120.0 m from the dock's head, the gust 95.0 m, the mast held | aboard 100%\n";
+  const broke = "9 the first crossing: arrived in 3 min 14 s | the warning sign 120.0 m from the dock's head, the gust 95.0 m, the mast broke 92.8 m, 2 min 51 s into the trip\n";
+  assert.equal(tour.firstMastHeld('0 the start aboard | upright\n' + held), true);
+  assert.equal(tour.firstMastHeld(broke), false);
+  assert.equal(tour.firstMastHeld('12 the village: the mast held at the dock\n'), false);
+});
