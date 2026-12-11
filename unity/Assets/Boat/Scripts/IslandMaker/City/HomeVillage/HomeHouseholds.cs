@@ -95,6 +95,20 @@ public static class HomeHouseholds
         yield return new Want { kind = ThingKind.Gourd, at = near + h.Across * (side * 1.0f) + h.Front * 0.3f, turn = h.doorTo + 30f, inside = true, why = "the water gourd by the hearth" };
         yield return new Want { kind = ThingKind.CarvedBowl, at = near + h.Across * (side * 1.1f) - h.Front * 0.25f, turn = h.doorTo, inside = true, why = "the household's carved bowl" };
         yield return new Want { kind = ThingKind.Basket, at = h.Round ? Round(h, side * 100f, h.Radius - 0.4f) : h.World(new Vector2(side * (h.wide * 0.5f - 0.4f), 0.3f)), turn = h.doorTo, inside = true, why = "a basket against the wall" };
+        if (!h.Round)
+        {
+            float back = -h.deep * 0.5f + 0.35f, wall = h.wide * 0.5f - 0.35f;
+            yield return new Want { kind = ThingKind.Crock, at = h.World(new Vector2(-side * wall, back)), turn = h.doorTo + 20f, inside = true, why = "a crock of water in the back corner, out of the sun" };
+            yield return new Want { kind = ThingKind.Basket, at = h.World(new Vector2(side * wall, back)), turn = h.doorTo - 15f, inside = true, why = "a lidded basket of the household's cloth and cord in the other corner" };
+            yield return new Want { kind = ThingKind.SleepingMat, at = h.World(new Vector2(-side * (wall - 0.1f), back + 1.3f)), turn = h.doorTo + 5f, variation = 3, inside = true, why = "the spare mats rolled against the side wall for guests" };
+            yield return new Want { kind = ThingKind.Gourd, at = h.World(new Vector2(side * wall, back + 0.6f)), turn = h.doorTo + 60f, variation = 3, inside = true, why = "a long gourd of coconut oil by the basket" };
+            if (hh.trade == HomeTrade.Fisher)
+            {
+                yield return new Want { kind = ThingKind.NetHeap, at = h.World(new Vector2(-side * (wall - 0.2f), h.deep * 0.5f - 1.4f)), turn = h.doorTo + 90f, inside = true, why = "the good net, kept in out of the sun" };
+                yield return new Want { kind = ThingKind.FishTrap, at = h.World(new Vector2(side * (wall - 0.15f), h.deep * 0.5f - 1.2f)), turn = h.doorTo + 90f, variation = 3, inside = true, why = "a pot trap being mended" };
+                yield return new Want { kind = ThingKind.Paddle, at = h.World(new Vector2(side * (h.wide * 0.5f - 0.15f), -0.4f)), turn = h.doorTo + 90f, use = YardUse.Leant, onWall = true, inside = true, why = "the best paddle, leant inside" };
+            }
+        }
         switch (hh.trade)
         {
             case HomeTrade.Grower:
