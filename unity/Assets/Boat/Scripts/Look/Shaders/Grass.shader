@@ -2,7 +2,7 @@
 // stacked just above it, each cut into blade tips scattered on three unrelated lattices, in tufts and thin patches,
 // coloured from the ground's layers, leaning and swaying with the wind over the grass (GrassWind.hlsl), thinning out
 // with distance and none where the land has no grass, nor where the island keeps its ground clear (C66, _GrassOff: a
-// great city's buildings' floors, IslandPlan.built; C149: the home village's trodden ground, its edge ragged in tufts and the blades shorter toward it, _GrassOffRagged).
+// great city's buildings' floors, IslandPlan.built; C149: the home village's trodden ground, its edge ragged in tufts and the blades shorter toward it, _GrassOffRagged; its ways, _VillageWays, edged blade by blade as the hill path is, WayVerge).
 // On the forest island (B149, GroundPalette) short and sparse, in the moss's colours.
 // On a generated island (F42) in its ground's toned look at each point, grained as the ground is (MadeTurf).
 // None where the valley isle's ground burnt or water stands on it, darker where it is wet (I26b, ValleyCells.hlsl).
@@ -18,6 +18,8 @@ Shader "Boat/Grass"
         _PathNear ("How near the hill path", 2D) = "white" {}
         _PathNearRect ("Its place", Vector) = (0, 0, 0, 0)
         _PathNearLook ("Its reach and the worn half-width", Vector) = (4, 0.85, 0, 0)
+        _VillageWays ("The village's ways", 2D) = "black" {}
+        _VillageGroundRect ("The village's ground's place", Vector) = (0, 0, 0, 0)
         _PalmShadeRect ("Palm shade's place", Vector) = (0, 0, 0, 0)
         _GroundLayers ("Ground's layers", 2D) = "black" {}
         _GroundLayersRect ("Ground's layers' place", Vector) = (0, 0, 0, 0)
@@ -54,6 +56,7 @@ Shader "Boat/Grass"
             TEXTURE2D(_PalmShade);
             TEXTURE2D(_GrassOff);
             TEXTURE2D(_PathNear);
+            TEXTURE2D(_VillageWays);
 
             CBUFFER_START(UnityPerMaterial)
             half4 _Grass, _Lush, _Dry, _Earth;
@@ -62,7 +65,7 @@ Shader "Boat/Grass"
             float4 _GrassLook;
             float4 _GrassOffRect;
             float _GrassOffRagged;
-            float4 _PathNearRect, _PathNearLook;
+            float4 _PathNearRect, _PathNearLook, _VillageGroundRect;
             CBUFFER_END
 
             struct Attributes
@@ -175,6 +178,12 @@ Shader "Boat/Grass"
                 float tuft = (0.55 + 0.45 * smoothstep(0.15, 0.7, GroundNoise(q * 1.37 + 3.1))) * lerp(0.6, 1.0, tussock);
                 float fromPath = SAMPLE_TEXTURE2D_LOD(_PathNear, sampler_LinearClamp, (q - _PathNearRect.xy) * _PathNearRect.zw, 0).r * _PathNearLook.x;
                 float3 verge = PathVerge(q, fromPath, _PathNearLook.y);
+                half4 way = SAMPLE_TEXTURE2D_LOD(_VillageWays, sampler_LinearClamp, (q - _VillageGroundRect.xy) * _VillageGroundRect.zw, 0);
+                [branch] if (way.a > 0.5 && way.r < 0.99)
+                {
+                    float3 wayVerge = WayVerge(q, way);
+                    if (wayVerge.x < verge.x) verge = wayVerge;
+                }
                 tuft *= 1.0 + 0.3 * smoothstep(0.05, 0.3, verge.x) * (1.0 - smoothstep(0.6, 1.4, verge.x));
                 float grow = verge.z * min(input.grow.x * (0.62 + 0.38 * tuft) * lerp(0.85, 1.0, tussock), input.grow.w * 1.333) * lerp(1.0, 0.55, smoothstep(0.1, 0.6, off) * _GrassOffRagged);
                 GrassTip best;

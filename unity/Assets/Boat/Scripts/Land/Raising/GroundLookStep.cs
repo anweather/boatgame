@@ -99,6 +99,11 @@ public sealed class GroundLookStep : RaisingStep
         if (g.shade != null) block.SetTexture(PalmShadeId, g.shade);
         block.SetVector(PalmShadeRectId, g.shadeRect);
         if (g.path != null) PathShade(block, g);
+        if (g.ways != null)
+        {
+            block.SetTexture(VillageWaysId, g.ways);
+            block.SetVector(VillageRectId, g.villageRect);
+        }
         if (g.palette != null) Colour(block, g.palette, false);
     }
 

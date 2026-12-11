@@ -507,7 +507,7 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   its sides, a dark line under the grass's edge, a rut, dry cracks in patches of its middle) exactly where the grass
   stops. Its stones are meshes (`PathStones`, plain C#, scattered from the seed, more at the sides, a hand across at
   most; `PathStonesStep`), drawn as rock and casting their shadows. The grass beside the
-  path stands a little taller; a cut bank beside it grows grass. There is no lifted strip of path mesh any more. Hard shadows only, no shadow of its own. `-no-grass` leaves the shells out (to bench
+  path stands a little taller; a cut bank beside it grows grass. **The village's ways (C149):** the grass's shells read the village's ways' map (`_VillageWays`, set by `GroundLookStep.Shade`) and edge each way as the hill path is (`WayVerge`: `PathVerge` at the way's own distance and half-width), the land's shader drawing its earth to the same edge; the grass keeps off the village's trodden ground but the ways (`VillageGroundMap.grassOff`, `HomeVillageGround.GrassKeptOff`), while the plants and rocks keep off all of it (`bare`). There is no lifted strip of path mesh any more. Hard shadows only, no shadow of its own. `-no-grass` leaves the shells out (to bench
   without them). `GrassPlanTests` (core). Pictures: `node tools/views/sky.mjs <folder> tools/views/near/grass-views.txt`.
 - **Wet sand and footprints (B94; GLOSSARY: wet sand, footprints).**
   `Sea/WetSand` (on the sea, `WetSand.compute`) keeps a square of 512 texels

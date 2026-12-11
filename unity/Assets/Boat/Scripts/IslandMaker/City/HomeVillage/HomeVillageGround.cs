@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The starting village drawn into the island's ground (C149): a map over the village at Texel, each texel how trodden its ground is (the plan's cleared footprints and ways, and the worn rings at every door, the fire's seats, the bench, the posts and the gong), how worn bare it is down the middle of a way or in a ring (only the way to the dock worn deep, Wear), how damp it is in a soft band round every hut's foot, post and stilt, piece and thing (but the fire, its seats and the bench, dry ground, ByTheFire), and how shaded close round and under what is built (C150's contact shade baked from the plan: every wall foot, post and stilt, under a raised floor and the eaves, with each roof's drip line); the heights the kit's ground stain reads (none inside a walled home, so its inner faces stay clean, none over the sea) and the top of each home's wall under its eaves, which shades the wall below it; and a second map of the ways alone (Ways: how far the nearest way's middle is, how worn it is and how wide there, its width swelling and narrowing along it, HalfAt), which the land's shader draws each way from, ragged, darker where the feet go, looser and paler at its edges, grass creeping in and down the middle of the less worn; and the island's own small plants tucked at the backs and sides of the homes (a place taken tried again nearer the wall and a little round it, and small ferns and bushes hugging the walls between them, so a crowded hut still has its plants), never by a door, on a way or on a thing.
+// The starting village drawn into the island's ground (C149): a map over the village at Texel, each texel how trodden its ground is (the plan's cleared footprints and ways, and the worn rings at every door, the fire's seats, the bench, the posts and the gong), how worn bare it is down the middle of a way or in a ring (only the way to the dock worn deep, Wear), how damp it is in a soft band round every hut's foot, post and stilt, piece and thing (but the fire, its seats and the bench, dry ground, ByTheFire), and how shaded close round and under what is built (C150's contact shade baked from the plan: every wall foot, post and stilt, under a raised floor and the eaves, with each roof's drip line); the heights the kit's ground stain reads (none inside a walled home, so its inner faces stay clean, none over the sea) and the top of each home's wall under its eaves, which shades the wall below it; the trodden ground but the ways, which the grass keeps off (GrassKeptOff: the ways' own grass is edged blade by blade from the ways' map); and a second map of the ways alone (Ways: how far the nearest way's middle is, how worn it is and how wide there, its width swelling and narrowing along it, HalfAt), which the land's shader draws each way from, ragged, darker where the feet go, looser and paler at its edges, grass creeping in and down the middle of the less worn; and the island's own small plants tucked at the backs and sides of the homes (a place taken tried again nearer the wall and a little round it, and small ferns and bushes hugging the walls between them, so a crowded hut still has its plants), never by a door, on a way or on a thing.
 public static class HomeVillageGround
 {
     public const float Texel = 0.5f, Around = 6f, DoorRing = 1.15f, SeatRing = 0.75f, PostRing = 1f, ContactReach = 1.3f, PostContact = 0.5f, PieceContact = 0.65f, ThingContact = 0.3f, UnderStilts = 0.55f;
@@ -17,7 +17,7 @@ public static class HomeVillageGround
         public Vector2 corner;
         public float texel;
         public int width, height;
-        public byte[] rgba, ways;
+        public byte[] rgba, ways, grassOff;
 
         public Vector2 Centre(int i, int j) => corner + new Vector2((i + 0.5f) * texel, (j + 0.5f) * texel);
 
@@ -60,12 +60,14 @@ public static class HomeVillageGround
         var (lo, hi) = Bounds(plan);
         var map = new Map { corner = lo, texel = Texel, width = Mathf.CeilToInt((hi.x - lo.x) / Texel), height = Mathf.CeilToInt((hi.y - lo.y) / Texel) };
         map.rgba = new byte[map.width * map.height * 4];
+        map.grassOff = new byte[map.width * map.height];
         for (int j = 0; j < map.height; j++)
             for (int i = 0; i < map.width; i++)
             {
                 var p = map.Centre(i, j);
                 int k = (j * map.width + i) * 4;
                 map.rgba[k] = Byte(Trodden(plan, p));
+                map.grassOff[j * map.width + i] = Byte(GrassKeptOff(plan, p));
                 map.rgba[k + 1] = Byte(Worn(plan, p));
                 map.rgba[k + 2] = Byte(Damp(plan, p));
                 map.rgba[k + 3] = Byte(Mathf.Max(Shade(plan, p), DripShare * Drip(plan, p)));
@@ -196,6 +198,8 @@ public static class HomeVillageGround
         foreach (var c in plan.clearings) most = Mathf.Max(most, c.Bare(p, plan));
         return most;
     }
+
+    public static float GrassKeptOff(HomeVillagePlan plan, Vector2 p) => Mathf.Max(Cleared(plan, p), Rings(plan, p));
 
     public static float Trodden(HomeVillagePlan plan, Vector2 p) => Mathf.Max(Mathf.Max(Cleared(plan, p), OnWay(plan, p)), Rings(plan, p));
 

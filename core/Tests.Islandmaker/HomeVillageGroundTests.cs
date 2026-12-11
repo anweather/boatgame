@@ -1,4 +1,4 @@
-// The starting village's ground holds its rules (C149): every footprint and door trodden, grass left between and behind the homes, the ways worn down their middles, a damp band at every walled foot and none inside, the drip under every roof's edge, the contact shade at every wall's foot, post and stilt and under every raised floor, the wall's top under its eaves for the wall's shade, the stain's heights none inside a walled home or over the sea, and the tucked plants at the homes' backs and sides, never by a door, on a way or on a thing.
+// The starting village's ground holds its rules (C149): every footprint and door trodden, grass left between and behind the homes, the ways worn down their middles, the grass kept off the trodden ground but the ways (their grass edged from the ways' map) and every door, a damp band at every walled foot and none inside, the drip under every roof's edge, the contact shade at every wall's foot, post and stilt and under every raised floor, the wall's top under its eaves for the wall's shade, the stain's heights none inside a walled home or over the sea, and the tucked plants at the homes' backs and sides, never by a door, on a way or on a thing.
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
@@ -21,6 +21,25 @@ public class HomeVillageGroundTests
             if (h.form != HomeForm.Shed) Assert.Greater(Map.At(h.DoorOut).r, 0.9f, h.name + "'s door");
             if (h.form != HomeForm.Shed) Assert.Greater(Map.At(h.DoorOut).g, 0.6f, h.name + "'s door worn");
         }
+    }
+
+    [Test]
+    public void TheGrassKeepsOffEveryDoorButNotTheWaysWhichAreEdgedFromTheirOwnMap()
+    {
+        foreach (var h in Plan.huts)
+            if (h.form != HomeForm.Shed) Assert.Greater(HomeVillageGround.GrassKeptOff(Plan, h.DoorOut), 0.9f, h.name + "'s door");
+        int onWays = 0, left = 0;
+        foreach (var w in Plan.ways)
+            for (int k = 1; k < w.line.Length; k++)
+            {
+                var mid = (w.line[k - 1] + w.line[k]) * 0.5f;
+                if (HomeVillageGround.Trodden(Plan, mid) < 0.9f) continue;
+                onWays++;
+                if (HomeVillageGround.GrassKeptOff(Plan, mid) < 0.1f) left++;
+            }
+        Assert.Greater(onWays, 10);
+        Assert.Greater(left / (float)onWays, 0.3f, $"{left} of {onWays} points down the ways' middles left to the ways' own edge");
+        Assert.AreEqual(Map.width * Map.height, Map.grassOff.Length);
     }
 
     [Test]

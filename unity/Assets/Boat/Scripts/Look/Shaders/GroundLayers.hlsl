@@ -31,6 +31,13 @@ float3 PathVerge(float2 q, float fromPath, float worn)
     return float3(edge, cover, max(cover, max(fringe, stray) * 0.7));
 }
 
+static const float WayReach = 2.0;
+
+float3 WayVerge(float2 q, half4 way)
+{
+    return PathVerge(q, way.r * WayReach, max(way.b * WayReach, 0.1) * 0.85);
+}
+
 float PathEarth(float3 verge)
 {
     return 1.0 - smoothstep(0.55, 0.7, verge.y);

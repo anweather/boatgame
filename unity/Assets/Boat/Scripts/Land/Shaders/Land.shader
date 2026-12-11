@@ -368,7 +368,7 @@ Shader "Boat/Land"
                         float halfWide = max(way.b * 2.0, 0.1), wear = way.g;
                         float wobble = (Noise(q * 0.7 + 91.0) - 0.5) * 0.3 + (Noise(q * 3.2 + 57.0) - 0.5) * 0.2 + (Noise(q * 11.0 + 5.0) - 0.5) * 0.1;
                         float rel = (way.r * 2.0 + wobble) / halfWide;
-                        onWay = 1.0 - smoothstep(0.62, 1.12, rel + (Noise(q * 17.0 + 3.0) - 0.5) * 0.3);
+                        onWay = PathEarth(WayVerge(q, way));
                         float feet = 1.0 - smoothstep(0.05, 0.8, rel);
                         half3 path = lerp(loose * (0.9 + 0.18 * m2), packed * lerp(0.95, 0.8, wear) * (0.88 + 0.24 * m3), feet * (0.35 + 0.65 * wear));
                         path *= 0.9 + 0.2 * rough;

@@ -66,6 +66,7 @@ public static class HomeVillageLaid
         var map = HomeVillageGround.Of(plan);
         var g = new VillageGroundMap { corner = map.corner - island.centre, texel = map.texel, width = map.width, height = map.height, rgba = map.rgba, ways = map.ways };
         g.bare = VillageGroundMap.Trodden(g.corner, g.texel, g.width, g.height, g.rgba);
+        g.grassOff = VillageGroundMap.Trodden(g.corner, g.texel, g.width, g.height, map.grassOff, 1);
         foreach (var t in HomeVillageGround.Tucked(plan)) g.plants.Add((t.at - island.centre, t.size, t.turn, (int)t.kind));
         return g;
     }
