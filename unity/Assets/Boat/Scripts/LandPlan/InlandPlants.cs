@@ -81,24 +81,33 @@ public static class InlandPlants
         var near = new Dictionary<long, List<int>>();
         List<Vector2> spots = null;
         int cells = Mathf.FloorToInt(half * 2f / Cell), most = Laying.Most(plan, Most);
-        foreach (var cell in Laying.Cells(plan, half, cells, Cell))
+        var all = new List<Laying.Cell>(Laying.Cells(plan, half, cells, Cell));
+        var found = new Piece[all.Count];
+        var stands = new bool[all.Count];
+        spots = BeachPlants.WashUpSpots(plan, GroundAt);
+        GridRows.Each(all.Count, k =>
         {
-            if (pieces.Count >= most) break;
-            int cx = cell.x, cz = cell.z, index = cell.index;
+            int cx = all[k].x, cz = all[k].z, index = all[k].index;
             var local = new Vector2(-half + (cx + 0.5f + (U(plan, index, 1) - 0.5f) * 0.9f) * Cell, -half + (cz + 0.5f + (U(plan, index, 2) - 0.5f) * 0.9f) * Cell);
             float h = GroundAt(local);
-            if (h < Lowest) continue;
+            if (h < Lowest) return;
             var normal = laid.Normal(local);
-            if (normal.y < UprightFrom) continue;
-            if (!Choose(laid, local, h, normal.y, peak, layers, palms, U(plan, index, 3), out var kind)) continue;
+            if (normal.y < UprightFrom) return;
+            if (!Choose(laid, local, h, normal.y, peak, layers, palms, U(plan, index, 3), out var kind)) return;
             var piece = Make(plan, index, kind, local, h);
-            if (!Fits(plan, laid.anchor, piece, GroundAt, peak)) continue;
-            if (!Clear(plan, laid.anchor, piece)) continue;
-            if (!ClearOf(piece, beachNear, roundNear)) continue;
-            if (spots == null) spots = BeachPlants.WashUpSpots(plan, GroundAt);
-            if (!ClearOfSpots(piece, spots)) continue;
-            if (!Apart(pieces, near, piece)) continue;
-            Keep(pieces, near, piece);
+            if (!Fits(plan, laid.anchor, piece, GroundAt, peak)) return;
+            if (!Clear(plan, laid.anchor, piece)) return;
+            if (!ClearOf(piece, beachNear, roundNear)) return;
+            if (!ClearOfSpots(piece, spots)) return;
+            found[k] = piece;
+            stands[k] = true;
+        });
+        for (int k = 0; k < all.Count; k++)
+        {
+            if (pieces.Count >= most) break;
+            if (!stands[k]) continue;
+            if (!Apart(pieces, near, found[k])) continue;
+            Keep(pieces, near, found[k]);
         }
         if (laid.moved)
             for (int k = 0; k < pieces.Count; k++)

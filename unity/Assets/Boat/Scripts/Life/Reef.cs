@@ -42,6 +42,8 @@ public class Reef : MonoBehaviour
 
     public const int RowsAFrame = 6;
     public const int RowWork = 900, FrameWork = 5000, MostStepsAFrame = 64;
+    public const double SliceSeconds = 0.002;
+    double sliceFrom;
     static readonly object NextFrame = new();
     IEnumerator growing;
     (int island, int x, int z) growingKey;
@@ -158,6 +160,7 @@ public class Reef : MonoBehaviour
         }
         if (growing == null) return;
         int most = GameClock.Scripted ? RowsAFrame : MostStepsAFrame;
+        sliceFrom = GameClock.WorkerSeconds;
         for (int row = 0; row < most; row++)
         {
             if (growing.MoveNext())
@@ -186,7 +189,7 @@ public class Reef : MonoBehaviour
         int work = 0;
         for (float dz = 0f; dz < patch; dz += step)
         {
-            if (!GameClock.Scripted && work >= FrameWork)
+            if (!GameClock.Scripted && (work >= FrameWork || GameClock.WorkerSeconds - sliceFrom > SliceSeconds))
             {
                 work = 0;
                 yield return NextFrame;

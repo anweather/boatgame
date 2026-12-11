@@ -11,7 +11,8 @@ public partial class Islands : MonoBehaviour
     [Tooltip("The palms' trunk and fronds, and the flax's leaves.")]
     public Material palmTrunk, palmLeaf, palmFrond;
     [Tooltip("The world's seed: it fixes which islands there are and each one's shape (D2).")]
-    public int seed = 1;
+    public const int FirstSeed = 1;
+    public int seed = FirstSeed;
 
     public static Islands Instance { get; private set; }
 
@@ -225,7 +226,7 @@ public partial class Islands : MonoBehaviour
                 }
                 long key = Key(plan);
                 if (built.ContainsKey(key)) continue;
-                built[key] = Begun(new RaisedIsland(plan, seed));
+                built[key] = HomeAhead.Take(plan, seed) ?? Begun(new RaisedIsland(plan, seed));
             }
         }
         gone.Clear();
@@ -279,7 +280,7 @@ public partial class Islands : MonoBehaviour
         return b;
     }
 
-    static void Make(RaisedIsland b)
+    internal static void Make(RaisedIsland b)
     {
         IslandPlan.MakingBegins();
         b.makingFrom = GameClock.WorkerSeconds;

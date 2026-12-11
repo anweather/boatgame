@@ -7,6 +7,9 @@ public static class FallenPalms
     public const float Share = 0.22f, RottenShare = 0.35f, FromFoot = 2.5f, Across = 0.34f, Steepest = 0.35f, ClearOfFoot = 0.9f, Dry = 1.2f, Apart = 3f;
     public const float FernsUnder = 0.7f, FernClear = 0.7f, FernApart = 1.1f, FernDry = 1.4f;
     public const int FernsAPalm = 7;
+    public const float FernCell = 2f;
+
+    static long FernKey(int i, int j) => ((long)i << 32) ^ (uint)j;
 
     public struct Log
     {
@@ -67,12 +70,32 @@ public static class FallenPalms
             }
             logs = shifted;
         }
-        var near = new Dictionary<long, List<Vector2>>();
-        for (int i = 0; i < palms.Count; i++)
+        var feet = new Dictionary<long, List<Vector2>>();
+        foreach (var p in palms)
+        {
+            var f = p.Foot;
+            long fk = FernKey(Mathf.FloorToInt(f.x / FernCell), Mathf.FloorToInt(f.y / FernCell));
+            if (!feet.TryGetValue(fk, out var fl)) feet[fk] = fl = new List<Vector2>();
+            fl.Add(f);
+        }
+        bool ClearOfPalms(Vector2 at)
+        {
+            int ci = Mathf.FloorToInt(at.x / FernCell), cj = Mathf.FloorToInt(at.y / FernCell);
+            for (int dj = -1; dj <= 1; dj++)
+                for (int di = -1; di <= 1; di++)
+                    if (feet.TryGetValue(FernKey(ci + di, cj + dj), out var fl))
+                        foreach (var f in fl) if ((f - at).sqrMagnitude < FernClear * FernClear) return false;
+            return true;
+        }
+        var tried = new List<InlandPlants.Piece>[palms.Count];
+        var triedAt = new List<Vector2>[palms.Count];
+        GridRows.Each(palms.Count, i =>
         {
             var palm = palms[i];
             float reach = Mathf.Max(1.5f, palm.crown * FernsUnder);
             int want = Mathf.RoundToInt(FernsAPalm * Mathf.Clamp01(palm.height / 8f));
+            var these = tried[i] = new List<InlandPlants.Piece>();
+            var where = triedAt[i] = new List<Vector2>();
             for (int k = 0; k < want; k++)
             {
                 int salt = palm.number * 16 + k;
@@ -81,9 +104,21 @@ public static class FallenPalms
                 float h = Ground(at);
                 if (h < FernDry || PalmGroves.InTheWay(plan, laid.World(at))) continue;
                 if (Mathf.Abs(Ground(at + new Vector2(0.8f, 0f)) - Ground(at - new Vector2(0.8f, 0f))) > 0.8f || Mathf.Abs(Ground(at + new Vector2(0f, 0.8f)) - Ground(at - new Vector2(0f, 0.8f))) > 0.8f) continue;
+                if (!ClearOfPalms(at)) continue;
                 bool clear = true;
-                foreach (var p in palms) if ((p.Foot - at).sqrMagnitude < FernClear * FernClear) { clear = false; break; }
                 foreach (var l in logs) if (ForestTrees.FromLine(at, l.Middle - l.Way * (l.length * 0.5f), l.Middle + l.Way * (l.length * 0.5f)) < FernClear) { clear = false; break; }
+                if (!clear) continue;
+                float wide = Mathf.Lerp(0.8f, 1.6f, U(plan, salt, 13));
+                these.Add(new InlandPlants.Piece { kind = InlandPlants.Kind.Fern, at = laid.ToPlan(new Vector3(at.x, h, at.y)), size = new Vector3(wide, Mathf.Lerp(0.5f, 1.1f, U(plan, salt, 14)), wide), turn = U(plan, salt, 15) * 360f, dense = InlandPlants.DenseOf(InlandPlants.Kind.Fern) });
+                where.Add(at);
+            }
+        });
+        var near = new Dictionary<long, List<Vector2>>();
+        for (int i = 0; i < palms.Count; i++)
+            for (int k = 0; k < tried[i].Count; k++)
+            {
+                var at = triedAt[i][k];
+                bool clear = true;
                 long key = ((long)Mathf.FloorToInt(at.x / 4f) << 32) ^ (uint)Mathf.FloorToInt(at.y / 4f);
                 for (int dz = -1; dz <= 1 && clear; dz++)
                     for (int dx = -1; dx <= 1 && clear; dx++)
@@ -92,10 +127,8 @@ public static class FallenPalms
                 if (!clear) continue;
                 if (!near.TryGetValue(key, out var mine)) near[key] = mine = new List<Vector2>();
                 mine.Add(at);
-                float wide = Mathf.Lerp(0.8f, 1.6f, U(plan, salt, 13));
-                ferns.Add(new InlandPlants.Piece { kind = InlandPlants.Kind.Fern, at = laid.ToPlan(new Vector3(at.x, h, at.y)), size = new Vector3(wide, Mathf.Lerp(0.5f, 1.1f, U(plan, salt, 14)), wide), turn = U(plan, salt, 15) * 360f, dense = InlandPlants.DenseOf(InlandPlants.Kind.Fern) });
+                ferns.Add(tried[i][k]);
             }
-        }
         return ferns;
     }
 

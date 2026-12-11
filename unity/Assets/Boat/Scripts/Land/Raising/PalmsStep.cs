@@ -12,7 +12,7 @@ public sealed class PalmsStep : RaisingStep
 
     sealed class Shapes
     {
-        public Mesh[] near, far;
+        public Mesh[] near, far, distant;
         public PalmStand.Shapes stand;
     }
 
@@ -42,15 +42,17 @@ public sealed class PalmsStep : RaisingStep
         {
             shapes.near = new Mesh[PalmPlan.Shapes];
             shapes.far = new Mesh[PalmPlan.Shapes];
+            shapes.distant = new Mesh[PalmPlan.Shapes];
             for (int i = 0; i < PalmPlan.Shapes; i++)
             {
                 shapes.near[i] = PalmShape.Build(PalmPlan.Seed(islands.seed, i), PalmPlan.Height(i), true);
                 shapes.far[i] = PalmShape.Build(PalmPlan.Seed(islands.seed, i), PalmPlan.Height(i), false);
+                shapes.distant[i] = PalmShape.Build(PalmPlan.Seed(islands.seed, i), PalmPlan.Height(i), PalmShape.Detail.Distant);
             }
         }
         var materials = new[] { islands.palmTrunk, islands.palmFrond != null ? islands.palmFrond : islands.palmLeaf };
         SolidTrunks.Drop(island.plan, SolidPalms);
-        if (!TreeLevels.Off) shapes.stand ??= PalmStand.Shapes.Of(shapes.near, shapes.far, materials[0], materials[1]);
+        if (!TreeLevels.Off) shapes.stand ??= PalmStand.Shapes.Of(shapes.near, shapes.far, shapes.distant, materials[0], materials[1]);
         if (!TreeLevels.Off && shapes.stand != null)
         {
             island.Of<Made>().stand = new PalmStand(shapes.stand, island.root.transform, palms);

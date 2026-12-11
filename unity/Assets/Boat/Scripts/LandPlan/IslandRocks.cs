@@ -31,6 +31,9 @@ public static class IslandRocks
         public Color[] colors, farColors;
         public Vector4[] looks, farLooks;
         public int[] tris, farTris;
+        internal readonly Dictionary<long, List<int>> near = new();
+        internal int indexed;
+        internal float widest;
     }
 
     public static float GroundAt(float[] heights, int n, float step, float half, Vector2 local)
@@ -40,6 +43,14 @@ public static class IslandRocks
         float u = Mathf.Clamp01(fx - i), v = Mathf.Clamp01(fz - j);
         float a = heights[j * n + i], b = heights[j * n + i + 1], c = heights[(j + 1) * n + i], d = heights[(j + 1) * n + i + 1];
         return IslandPlan.Between(a, b, c, d, u, v);
+    }
+
+    struct Candidate
+    {
+        public Vector2 local;
+        public Vector3 normal;
+        public Kind kind;
+        public Vector3 size;
     }
 
     public static Made Build(IslandPlan plan, float[] heights, int n, float step, List<Vector2> clearOf) => Build(IslandWorld.Current.Options, plan, heights, n, step, clearOf);
@@ -58,20 +69,33 @@ public static class IslandRocks
             float Ground(Vector2 l) => laid.Ground(l);
             clearOf = laid.FromPlan(clearOf);
             int cells = Mathf.FloorToInt(half * 2f / Cell), most = Laying.Most(plan, MostOf(plan));
-            foreach (var cell in Laying.Cells(plan, half, cells, Cell))
+            var all = new List<Laying.Cell>(Laying.Cells(plan, half, cells, Cell));
+            var found = new Candidate?[all.Count];
+            GridRows.Each(all.Count, k =>
             {
-                if (made.rocks.Count >= most) break;
-                int cx = cell.x, cz = cell.z, index = cell.index;
+                int cx = all[k].x, cz = all[k].z, index = all[k].index;
                 var local = new Vector2(-half + (cx + 0.5f + (U(plan, index, 1) - 0.5f) * 0.9f) * Cell, -half + (cz + 0.5f + (U(plan, index, 2) - 0.5f) * 0.9f) * Cell);
                 float h = Ground(local);
-                if (h < (plan.kind == IslandKind.Tall ? WaterlineFrom : 0.35f)) continue;
+                if (h < (plan.kind == IslandKind.Tall ? WaterlineFrom : 0.35f)) return;
                 var normal = NormalAt(Ground, local);
                 float slope = Mathf.Sqrt(1f / (normal.y * normal.y) - 1f);
-                if (!Choose(plan, local, h, slope, peak, Ground, U(plan, index, 3), out var kind)) continue;
-                if (!Clear(plan, local, clearOf)) continue;
+                if (!Choose(plan, local, h, slope, peak, Ground, U(plan, index, 3), out var kind)) return;
+                if (!Clear(plan, local, clearOf)) return;
                 var size = SizeOf(kind, U(plan, index, 4), U(plan, index, 5), U(plan, index, 6));
-                if (!OffThePath(plan, local, size.x)) continue;
-                if (!Apart(made.rocks, local, size.x)) continue;
+                if (!OffThePath(plan, local, size.x)) return;
+                found[k] = new Candidate { local = local, normal = normal, kind = kind, size = size };
+            });
+            for (int k = 0; k < all.Count; k++)
+            {
+                if (made.rocks.Count >= most) break;
+                if (!found[k].HasValue) continue;
+                int index = all[k].index;
+                var c = found[k].Value;
+                var local = c.local;
+                var normal = c.normal;
+                var kind = c.kind;
+                var size = c.size;
+                if (!Apart(made, local, size.x)) continue;
                 var up = Vector3.Lerp(Vector3.up, normal, TiltOf(kind)).normalized;
                 var turn = Quaternion.FromToRotation(Vector3.up, up) * Quaternion.Euler(0f, U(plan, index, 7) * 360f, 0f);
                 if (!Lay(plan.seed * 7919 + index, kind, local, size, turn, Ground, verts, tris, out var rock)) continue;
@@ -267,7 +291,7 @@ public static class IslandRocks
                 var across = new Vector2(b.y - a.y, a.x - b.x).normalized;
                 var local = world - plan.centre + across * ((U(plan, index, 2) - 0.5f) * 2f * StreamBed);
                 var size = SizeOf(Kind.Stone, U(plan, index, 3), U(plan, index, 4), U(plan, index, 5));
-                if (!Apart(made.rocks, local, size.x)) continue;
+                if (!Apart(made, local, size.x)) continue;
                 var turn = Quaternion.Euler(0f, U(plan, index, 6) * 360f, 0f);
                 if (Lay(plan.seed * 7919 + index, Kind.Stone, local, size, turn, ground, verts, tris, out var rock))
                 {
@@ -292,7 +316,7 @@ public static class IslandRocks
             if (h < 0.5f || h > HeadlandTop || !Headland(ground, local)) continue;
             if (U(plan, index, 3) > HeadlandShare || !Clear(plan, local, clearOf)) continue;
             var size = SizeOf(Kind.Boulder, U(plan, index, 4), U(plan, index, 5), U(plan, index, 6));
-            if (!OffThePath(plan, local, size.x) || !Apart(made.rocks, local, size.x)) continue;
+            if (!OffThePath(plan, local, size.x) || !Apart(made, local, size.x)) continue;
             var turn = Quaternion.Euler(0f, U(plan, index, 7) * 360f, 0f);
             if (Lay(plan.seed * 7919 + index, Kind.Boulder, local, size, turn, ground, verts, tris, out var rock))
             {
@@ -370,7 +394,7 @@ public static class IslandRocks
             var p = path.points[i];
             var world = new Vector2(p.x, p.z) + path.Side(i) * (side * (HillPath.Worn + PathClear + size.x * 0.55f + 0.3f + U(plan, index, 8) * 1.2f));
             var local = world - plan.Anchor;
-            if (!Clear(plan, local, clearOf) || !OffThePath(plan, local, size.x) || !Apart(made.rocks, local, size.x)) continue;
+            if (!Clear(plan, local, clearOf) || !OffThePath(plan, local, size.x) || !Apart(made, local, size.x)) continue;
             var normal = NormalAt(ground, local);
             var up = Vector3.Lerp(Vector3.up, normal, TiltOf(kind)).normalized;
             var turn = Quaternion.FromToRotation(Vector3.up, up) * Quaternion.Euler(0f, U(plan, index, 7) * 360f, 0f);
@@ -378,13 +402,34 @@ public static class IslandRocks
         }
     }
 
-    static bool Apart(List<Rock> rocks, Vector2 local, float wide)
+    public const float ApartCell = 4f;
+
+    static long CellKey(int i, int j) => ((long)i << 32) ^ (uint)j;
+
+    static bool Apart(Made made, Vector2 local, float wide)
     {
-        foreach (var r in rocks)
+        var rocks = made.rocks;
+        for (; made.indexed < rocks.Count; made.indexed++)
         {
-            float d = (new Vector2(r.at.x, r.at.z) - local).magnitude;
-            if (d < (r.size.x + wide) * 0.42f) return false;
+            var r = rocks[made.indexed];
+            made.widest = Mathf.Max(made.widest, r.size.x);
+            long key = CellKey(Mathf.FloorToInt(r.at.x / ApartCell), Mathf.FloorToInt(r.at.z / ApartCell));
+            if (!made.near.TryGetValue(key, out var list)) made.near[key] = list = new List<int>();
+            list.Add(made.indexed);
         }
+        int span = Mathf.CeilToInt((made.widest + wide) * 0.42f / ApartCell);
+        int ci = Mathf.FloorToInt(local.x / ApartCell), cj = Mathf.FloorToInt(local.y / ApartCell);
+        for (int dj = -span; dj <= span; dj++)
+            for (int di = -span; di <= span; di++)
+            {
+                if (!made.near.TryGetValue(CellKey(ci + di, cj + dj), out var list)) continue;
+                foreach (int k in list)
+                {
+                    var r = rocks[k];
+                    float d = (new Vector2(r.at.x, r.at.z) - local).magnitude;
+                    if (d < (r.size.x + wide) * 0.42f) return false;
+                }
+            }
         return true;
     }
 
