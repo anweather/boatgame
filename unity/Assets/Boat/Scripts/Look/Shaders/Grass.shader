@@ -213,12 +213,14 @@ Shader "Boat/Grass"
                 GrassTipIn(q, down, float2(-0.2588, 0.9659), 21.7, 91.3, h, slab, grow, tuft, nearPath, best);
                 bool mat = best.inside < 0.0 && h <= slab + 1e-3;
                 float matShare = smoothstep(0.1, 0.45, grow * verge.z) * input.lawn;
-                clip(mat ? min(matShare, 1.0 - PathEarth(verge)) - 0.02 : best.inside);
+                float rootShare = saturate(grow * verge.z * 4.0) * (1.0 - input.lawn) - (0.15 + 0.6 * GroundNoise(q * 2.7 + 1.3));
+                clip(mat ? max(min(matShare, 1.0 - PathEarth(verge)) - 0.02, rootShare) : best.inside);
                 float3 p = input.positionWS;
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
                 half3 blade = input.turf * (0.85 + 0.3 * best.s) * lerp(half3(1, 1, 1), half3(0.92, 1.04, 0.95), frac(best.s * 3.7)) * lerp(0.55, 1.18, saturate(h / best.top));
                 blade = lerp(blade, blade * half3(1.12, 1.06, 0.82), step(0.8, frac(best.s * 7.3)) * smoothstep(0.6, 0.85, GroundNoise(q * 0.45 + 11.3)) * saturate(h / best.top));
-                half3 c = mat ? lerp(input.turf * 0.8, GrassThatch(input.turf, q), saturate(matShare * 3.0)) : blade;
+                half3 rootColour = input.turf * half3(0.6, 0.55, 0.45) * (0.85 + 0.3 * GroundNoise(q * 1.9 + 4.4));
+                half3 c = mat ? (rootShare > matShare - 0.02 ? rootColour : lerp(input.turf * 0.8, GrassThatch(input.turf, q), saturate(matShare * 3.0))) : blade;
                 c *= 1.0 - 0.5 * saturate(cellsHere.g * 2.0);
                 half3 lit = light.color * (input.grow.z * light.shadowAttenuation * lerp(0.8, 1.2, GroundNoise(q * 0.45 + 2.2))) + input.ambient;
                 return half4(Aired(c * lit, input.positionWS), 1.0);

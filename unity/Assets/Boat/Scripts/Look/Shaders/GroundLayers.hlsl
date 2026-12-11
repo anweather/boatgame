@@ -79,12 +79,6 @@ float GrassLawn(float cover, float green, GroundLayer l)
     return smoothstep(0.55, 0.85, cover) * smoothstep(0.45, 0.75, green) * (1.0 - smoothstep(0.3, 0.7, l.dry)) * (1.0 - smoothstep(0.2, 0.6, l.earth));
 }
 
-float GrassRootsOnSand(float green, float cover, float clump, float tussock, float lawn)
-{
-    float blades = min(cover * lerp(0.55, 1.0, smoothstep(0.1, 0.45, clump + 0.25 * cover)), saturate(green * 1.333));
-    return saturate(blades * 6.0) * smoothstep(0.35, 0.6, cover) * (1.0 - lawn) * lerp(0.8, 1.0, smoothstep(0.3, 0.75, tussock));
-}
-
 half3 GroundTurf(GroundLayer l, half3 grass, half3 lush, half3 dry, half3 earth, float rough)
 {
     half3 c = lerp(grass, lush, l.lush);
