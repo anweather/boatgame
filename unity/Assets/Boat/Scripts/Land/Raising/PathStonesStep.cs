@@ -1,4 +1,4 @@
-// The worn paths' stones (the path kit's PathStones, C172; first the hill path's, F63): one faceted mesh of small stones on the path's earth, drawn by the island's own material as rock, near only, casting its shadow.
+// The worn paths' stones (the path kit's PathStones, C172; first the hill path's, F63): one faceted mesh of small stones on the path's earth, drawn by the island's own material as rock with no path earth over it (_PathStonesHere, set by Shade once the ground's look is handed to every near part), near only, casting its shadow.
 using UnityEngine;
 
 public sealed class PathStonesStep : RaisingStep
@@ -7,7 +7,20 @@ public sealed class PathStonesStep : RaisingStep
     {
         public PathStones stones;
         public Mesh mesh;
+        public MeshRenderer drawn;
     }
+
+    public static void Shade(RaisedIsland island)
+    {
+        var drawn = island.Of<Made>().drawn;
+        if (drawn == null) return;
+        var block = new MaterialPropertyBlock();
+        drawn.GetPropertyBlock(block);
+        block.SetFloat(StonesHereId, 1f);
+        drawn.SetPropertyBlock(block);
+    }
+
+    static readonly int StonesHereId = Shader.PropertyToID("_PathStonesHere");
 
     public override int MakeOrder => 60;
     public override int RaiseOrder => 20;
@@ -23,7 +36,8 @@ public sealed class PathStonesStep : RaisingStep
         var g = island.Of<Made>();
         if (g.stones == null || g.stones.verts.Count == 0) return;
         g.mesh = RaisedIsland.MakeMesh("Path stones", g.stones.verts.ToArray(), g.stones.normals.ToArray(), g.stones.colors.ToArray(), g.stones.tris.ToArray());
-        island.near.Add(RaisedIsland.Part(island.root.transform, "Path stones", g.mesh, island.owner.material));
+        g.drawn = RaisedIsland.Part(island.root.transform, "Path stones", g.mesh, island.owner.material);
+        island.near.Add(g.drawn);
         g.stones = null;
     }
 

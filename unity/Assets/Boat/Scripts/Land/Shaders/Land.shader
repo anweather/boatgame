@@ -14,7 +14,7 @@
 // Its green looks toned to the home island's and grained by its layers (F42, a over 1: MadeLooks.Toned, MadeTurf).
 // An island's near and far ground and rocks cross-fade by the LoD dither at their line (F51, SmallLevels, LOD_FADE_CROSSFADE).
 // The valley isle's cells drawn on it (I26b, ValleyCells.hlsl): burning ground aglow, scorched charred, wet darker and glossy.
-// The home village's own ground (C149, VillageGroundMap): trodden earth where its plan clears it (r), worn bare and darker down its ways and in rings at its doors and seats (g), damp at every foot (b, lusher where it is grass), shaded under and close round what is built (a: C150's baked contact shade at every wall foot, post and stilt, under a raised floor and the eaves, with the roofs' drip lines), each edge broken by noise finer than its map; the trodden earth mottled from dark packed earth to pale loose sand with darker duff and small stones, its gaps well inside it loose sand and never lush, not the island's ground; its ways and the trodden rings at its doors and seats are worn paths and trodden areas the path kit draws (C172).
+// The home village's own ground (C149, VillageGroundMap): trodden earth where its plan clears it (r), worn bare and darker down its ways and in rings at its doors and seats (g), damp at every foot (b, lusher where it is grass), shaded under and close round what is built (a: C150's baked contact shade at every wall foot, post and stilt, under a raised floor and the eaves, with the roofs' drip lines), each edge broken by noise finer than its map; the trodden earth mottled from dark packed earth to pale loose sand with darker duff and small stones, its gaps well inside it loose sand and never lush, not the island's ground; its ways and the trodden rings at its doors and seats are worn paths and trodden areas the path kit draws (C172), its earth on the lawn the kit's alone, by the ground kind, with none of the village's own trodden earth or damp over it; on the village's own trodden ground the village's earth.
 Shader "Boat/Land"
 {
     Properties
@@ -32,6 +32,7 @@ Shader "Boat/Land"
         _PathNearRect ("Its place", Vector) = (0, 0, 0, 0)
         _PathKinds ("The paths' earth by ground", 2D) = "white" {}
         _PathFarLook ("Where the far line begins and ends, its width over the half width, its softness", Vector) = (45, 90, 0.16, 0.12)
+        [HideInInspector] _PathStonesHere ("Drawing the path kit's stones: no path earth over them", Float) = 0
         _PalmShadeRect ("Palm shade's place", Vector) = (0, 0, 0, 0)
         _GroundLayers ("Ground's layers", 2D) = "black" {}
         _GroundLayersRect ("Ground's layers' place", Vector) = (0, 0, 0, 0)
@@ -106,7 +107,7 @@ Shader "Boat/Land"
         CBUFFER_START(UnityPerMaterial)
         half4 _Sand, _Grass, _Lush, _Dry, _Earth, _Rock, _Reef, _Worn, _Litter;
         float4 _PalmShadeRect, _GroundLayersRect, _VillageGroundRect, _PathNearRect, _PathFarLook;
-        float _Wet, _Columns, _MadeLook, _LitterShare;
+        float _Wet, _Columns, _MadeLook, _LitterShare, _PathStonesHere;
         CBUFFER_END
 
         float Hash(float2 p)
@@ -313,7 +314,8 @@ Shader "Boat/Land"
                 float worn = input.color.b * smoothstep(0.15, 0.55, input.color.b + (Noise(q * 2.3) - 0.5) * 0.5);
                 PathHere pathHere = PathAt(q, _PathNearRect);
                 float3 verge = PathVergeAt(q, pathHere);
-                worn = lerp(worn, PathEarthFar(pathHere, verge, distance(p, _WorldSpaceCameraPos), _PathFarLook), pathHere.mapped);
+                float pathEarth = PathEarthFar(pathHere, verge, distance(p, _WorldSpaceCameraPos), _PathFarLook) * pathHere.mapped * (1.0 - _PathStonesHere);
+                worn = lerp(worn, PathEarthFar(pathHere, verge, distance(p, _WorldSpaceCameraPos), _PathFarLook), pathHere.mapped * (1.0 - _PathStonesHere));
                 half3 trodden = _Worn.rgb * (0.78 + 0.34 * rough) * lerp(half3(1, 1, 1), half3(0.86, 0.9, 0.95), smoothstep(0.6, 0.8, Noise(q * 0.9)));
                 trodden = PathEarthColour(q, pathHere, verge, trodden, _Worn.rgb);
                 color = lerp(color, trodden, worn);
@@ -321,7 +323,8 @@ Shader "Boat/Land"
                 [branch] if (any(village > 0.004))
                 {
                     float broken = (Noise(q * 1.3 + 5.0) - 0.5) * 0.42 + (Noise(q * 4.1 + 17.0) - 0.5) * 0.24 + (Noise(q * 13.0 + 31.0) - 0.5) * 0.1;
-                    float trod = smoothstep(0.3, 0.7, village.r + broken);
+                    float kitOnly = pathEarth * (1.0 - smoothstep(0.3, 0.7, village.r));
+                    float trod = smoothstep(0.3, 0.7, village.r + broken) * (1.0 - kitOnly);
                     float onGrass = smoothstep(0.15, 0.55, green);
                     float m1 = Noise(q * 0.45 + 3.0), m2 = Noise(q * 1.7 + 41.0), m3 = Noise(q * 6.5 + 77.0);
                     half3 packed = _Worn.rgb * half3(0.82, 0.77, 0.71);
@@ -338,10 +341,10 @@ Shader "Boat/Land"
                     half3 sandy = _Sand.rgb * half3(0.9, 0.87, 0.82) * (0.92 + 0.12 * rough) * lerp(0.94, 1.04, m2);
                     earth = lerp(sandy, earth, onGrass);
                     half3 gaps = lerp(sandy, loose * (0.9 + 0.18 * m2), onGrass);
-                    color = lerp(lerp(color, gaps, smoothstep(0.55, 0.9, village.r)), earth, trod);
+                    color = lerp(lerp(color, gaps, smoothstep(0.55, 0.9, village.r) * (1.0 - kitOnly)), earth, trod);
                     float bareWorn = smoothstep(0.2, 0.75, village.g + broken * 0.7) * trod;
                     color = lerp(color, color * half3(0.86, 0.83, 0.8), bareWorn * 0.7);
-                    float dampHere = village.b * (0.75 + 0.5 * Noise(q * 3.3 + 11.0));
+                    float dampHere = village.b * (0.75 + 0.5 * Noise(q * 3.3 + 11.0)) * (1.0 - kitOnly);
                     float lushHere = dampHere * smoothstep(0.45, 0.85, green) * (1.0 - trod) * (1.0 - smoothstep(0.5, 0.85, village.r));
                     color = lerp(color, _Lush.rgb * (0.75 + 0.35 * rough), saturate(lushHere * 0.65));
                     color *= lerp(1.0, 0.82, saturate(dampHere * (0.3 + 0.5 * trod)));

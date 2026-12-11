@@ -229,9 +229,19 @@ public sealed class StreetBeds
             float past = (t - on) * run, carried = slope * past;
             if (carried > 0f) carried = slope * Mathf.Clamp(past, -CarriedPast, CarriedPast);
             top = Mathf.Min(top, Mathf.Lerp(a3.y, b3.y, on) + carried);
+            if (k == 0) top = Mathf.Min(top, HeldAtItsFoot(p, grid, b, b3, a3));
+            if (k == b.Segments - 1) top = Mathf.Min(top, HeldAtItsFoot(p, grid, b, a3, b3));
         }
         if (top < float.MaxValue) return Mathf.Max(top - DrawnUnder, Mathf.Min(h, line) - LineUnder);
         return h <= 0f ? h : Shaped(p, h);
+    }
+
+    float HeldAtItsFoot(Vector2 p, float grid, StreetBed b, Vector3 inner, Vector3 end)
+    {
+        var e = new Vector2(end.x, end.z);
+        float run = new Vector2(inner.x - end.x, inner.z - end.z).magnitude, fall = (inner.y - end.y) / Mathf.Max(run, 1e-3f);
+        if (fall <= 0f || end.y - Mathf.Min(fall, CarriedSlope) * grid >= line - LineUnder || FromAround(p, grid, e, e) > b.half) return float.MaxValue;
+        return end.y;
     }
 
     static readonly Vector2[] Around = { new(1f, 0f), new(0f, 1f), new(-1f, 1f), new(-1f, 0f), new(0f, -1f), new(1f, -1f) };
