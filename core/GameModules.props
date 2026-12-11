@@ -427,6 +427,8 @@
     <GameModuleFile Include="$(Game)Look/ShoreShapes.cs"                                 Module="look" />
     <GameModuleFile Include="$(Game)Look/SwayPlan.cs"                                    Module="look" />
     <GameModuleFile Include="$(Game)Look/TreeLevels.cs"                                  Module="look" />
+    <GameModuleFile Include="$(Game)Look/ZoneFlora.cs"                                   Module="look" />
+    <GameModuleFile Include="$(Game)Look/ZoneShapes.cs"                                  Module="look" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/CoreBody.cs"               Module="boatplan" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/LashedBody.cs"             Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/BoatDesign.cs"                              Module="boatplan" />

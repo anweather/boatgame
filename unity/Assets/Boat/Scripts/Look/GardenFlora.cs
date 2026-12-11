@@ -4,13 +4,15 @@ using UnityEngine;
 // Where the village's gardens grow (F60, docs/design/studies/island-flora/ B9 to B12), as numbers from the island's plan and seed: a ring round the village outside its own round (the village is rebuilt apart, so nothing stands in it), with ti in rows lining the hill path where it crosses the ring, breadfruit round the ring's landward side, frangipani on the side toward the hill, bananas in the ring's lushest ground, short croton hedges along the ring and lone hibiscus; clear of the path, the dock's approach, the palms, the cleared and kept ground and each other.
 public static class GardenFlora
 {
-    public const float InnerGap = 1f, OuterShare = 1.7f, AboveWater = 2f, UprightFrom = 0.7f, PathClear = 0.8f, TiOff = 2.1f, TiApart = 1f, RowGap = 2.5f;
+    public const float InnerGap = 1f, OuterShare = 1.7f, TreeOuterShare = 2.6f, GrassFrom = 0.6f, AboveWater = 2f, UprightFrom = 0.7f, PathClear = 0.8f, TiOff = 2.1f, TiApart = 1f, RowGap = 2.5f;
     public const float DockClear = 10f, DockPast = 12f, StemClear = 0.6f, TreeStemClear = 1.5f;
     public const int Most = 120, Tries = 90;
 
     public static float Inner(IslandPlan plan) => plan.villageRound + InnerGap;
 
     public static float Outer(IslandPlan plan) => plan.villageRound * OuterShare;
+
+    public static float Outer(IslandPlan plan, FloraKind k) => GardenShapes.IsTree(k) ? plan.villageRound * TreeOuterShare : Outer(plan);
 
     public static bool OnTheDocksWay(IslandPlan plan, Vector2 world, float reach)
     {
@@ -46,8 +48,8 @@ public static class GardenFlora
         var laid = new Laying(plan, heights, n, step);
         var g = new Ground { plan = plan, laid = laid, heights = heights, n = n, step = step, layers = layers, palms = laid.FromPlan(palms), stems = laid.FromPlan(stems), village = plan.village - laid.anchor };
         Ti(g, pieces);
-        Ring(g, pieces, FloraKind.Breadfruit, 3, 6, Landward(plan), 85f, 11);
-        Ring(g, pieces, FloraKind.Frangipani, 1, 3, Hillward(plan), 45f, 12);
+        Ring(g, pieces, FloraKind.Breadfruit, 7, 10, Landward(plan), 150f, 11);
+        Ring(g, pieces, FloraKind.Frangipani, 3, 5, Hillward(plan), 90f, 12);
         Bananas(g, pieces);
         Hedges(g, pieces);
         Ring(g, pieces, FloraKind.RedHibiscus, 6, 12, 0f, 180f, 13);
@@ -114,10 +116,11 @@ public static class GardenFlora
         var world = g.laid.World(local);
         float hold = Hold(p);
         float fromVillage = (local - g.village).magnitude;
-        if (fromVillage - hold < Inner(plan) || fromVillage > Outer(plan)) return false;
+        if (fromVillage - hold < Inner(plan) || fromVillage > Outer(plan, p.kind)) return false;
         float h = p.at.y;
         if (h < LandLook.HighWaterAt(local) + AboveWater) return false;
         if (g.Upright(local) < UprightFrom) return false;
+        if (LandLook.GreenAt(local, h, g.Upright(local)) < GrassFrom) return false;
         if (plan.bare != null && plan.bare(local)) return false;
         if (plan.built != null && plan.built.Kept(local)) return false;
         if (OnTheDocksWay(plan, world, hold)) return false;
@@ -238,7 +241,7 @@ public static class GardenFlora
         for (int i = 0; i < Tries * 2 && kept < want; i++)
         {
             float b = bearing + (U(plan, salt * 10 + 4, i) * 2f - 1f) * spread;
-            float r = Mathf.Lerp(Inner(plan), Outer(plan), U(plan, salt * 10 + 5, i));
+            float r = Mathf.Lerp(Inner(plan), Outer(plan, kind), U(plan, salt * 10 + 5, i));
             var spot = Spot(g, b, r);
             if (Keep(g, pieces, Make(g, kind, spot, salt, i))) kept++;
         }
@@ -267,7 +270,7 @@ public static class GardenFlora
     {
         var plan = g.plan;
         int want = 2 + (int)(U(plan, 41, 0) * 2f), made = 0, index = 0;
-        for (int h = 0; h < 24 && made < want; h++)
+        for (int h = 0; h < Tries && made < want; h++)
         {
             float bearing = U(plan, 42, h) * 360f, r = Mathf.Lerp(Inner(plan) + 1.5f, Outer(plan) - 1f, U(plan, 43, h));
             int bushes = 3 + Mathf.Min(3, (int)(U(plan, 44, h) * 4f));

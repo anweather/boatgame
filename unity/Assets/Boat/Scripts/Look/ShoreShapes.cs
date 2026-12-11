@@ -186,7 +186,13 @@ public static class ShoreShapes
         return s;
     }
 
-    static ForestShapes.Shape Glory()
+    public const float GloryOpensAt = 5.5f, GloryClosesAt = 13f, ClosedFlare = 0.18f, ClosedFade = 0.45f;
+
+    public static bool GloryOpen(float hour) => hour >= GloryOpensAt && hour < GloryClosesAt;
+
+    public static ForestShapes.Shape GloryClosed() => Glory(false);
+
+    static ForestShapes.Shape Glory(bool open = true)
     {
         var s = new ForestShapes.Shape();
         var p = new Painter(FloraKind.MorningGlory, 6300);
@@ -215,11 +221,13 @@ public static class ShoreShapes
                 var f = at + new Vector3(-side * 0.12f, 0.15f, 0.04f);
                 var pink = p.Flower();
                 var o = Vector3.up;
+                float flare = open ? 1f : ClosedFlare;
+                var petalColour = open ? pink : Color.Lerp(pink, p.Colours.mid, ClosedFade);
                 for (int petal = 0; petal < 3; petal++)
                 {
                     float a = petal * 2.0944f;
                     var d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
-                    s.Quad(f, f + d * 0.06f + o * 0.1f, f + (d + new Vector3(Mathf.Cos(a + 2.0944f), 0f, Mathf.Sin(a + 2.0944f))) * 0.05f + o * 0.12f, f + o * 0.02f, (d + o).normalized, pink);
+                    s.Quad(f, f + d * (0.06f * flare) + o * 0.1f, f + (d + new Vector3(Mathf.Cos(a + 2.0944f), 0f, Mathf.Sin(a + 2.0944f))) * (0.05f * flare) + o * 0.12f, f + o * 0.02f, (d + o).normalized, petalColour);
                 }
             }
         }
