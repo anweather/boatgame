@@ -6,6 +6,7 @@ using UnityEngine.Rendering;
 public sealed class GrassShells
 {
     public static bool Hidden { get; set; }
+    public static GrassSetting Setting { get; set; }
 
     static readonly int ShellId = Shader.PropertyToID("_GrassShell"), SlabId = Shader.PropertyToID("_GrassSlab"), OffId = Shader.PropertyToID("_GrassOff"), OffRectId = Shader.PropertyToID("_GrassOffRect");
 
@@ -15,6 +16,8 @@ public sealed class GrassShells
     readonly int n;
     readonly float step;
     readonly MaterialPropertyBlock[] shells = new MaterialPropertyBlock[GrassPlan.Shells];
+    readonly MaterialPropertyBlock[] few = new MaterialPropertyBlock[GrassPlan.FewShells];
+    readonly System.Collections.Generic.List<int> near = new(), far = new();
     Mesh mesh;
     Texture2D off;
     readonly GrassPlan.Builder builder = new();
@@ -32,14 +35,20 @@ public sealed class GrassShells
         this.colors = colors;
         this.n = n;
         this.step = step;
-        for (int s = 0; s < shells.Length; s++)
-        {
-            shells[s] = new MaterialPropertyBlock();
-            shade(shells[s]);
-            shells[s].SetFloat(ShellId, (s + 1f) / shells.Length);
-            shells[s].SetFloat(SlabId, GrassPlan.Slab);
-        }
+        Fill(shells, shade);
+        Fill(few, shade);
         Kept(plan.built);
+    }
+
+    static void Fill(MaterialPropertyBlock[] blocks, System.Action<MaterialPropertyBlock> shade)
+    {
+        for (int s = 0; s < blocks.Length; s++)
+        {
+            blocks[s] = new MaterialPropertyBlock();
+            shade(blocks[s]);
+            blocks[s].SetFloat(ShellId, (s + 1f) / blocks.Length);
+            blocks[s].SetFloat(SlabId, 1f / blocks.Length);
+        }
     }
 
     void Kept(KeptGround kept)
@@ -49,11 +58,12 @@ public sealed class GrassShells
         off.LoadRawTextureData(kept.cells);
         off.Apply(false, true);
         var rect = new Vector4(kept.from.x - kept.cell * 0.5f, kept.from.y - kept.cell * 0.5f, 1f / (kept.cell * kept.wide), 1f / (kept.cell * kept.deep));
-        foreach (var shell in shells)
-        {
-            shell.SetTexture(OffId, off);
-            shell.SetVector(OffRectId, rect);
-        }
+        foreach (var blocks in new[] { shells, few })
+            foreach (var shell in blocks)
+            {
+                shell.SetTexture(OffId, off);
+                shell.SetVector(OffRectId, rect);
+            }
     }
 
     System.Threading.Tasks.Task BuildAway(Vector2 at)
@@ -94,10 +104,16 @@ public sealed class GrassShells
             receiveShadows = true,
             worldBounds = new Bounds(toWorld.MultiplyPoint3x4(bounds.center), bounds.size + Vector3.one),
         };
-        foreach (var shell in shells)
+        Shells(rp, 0, Setting == GrassSetting.HalfShells ? few : shells, toWorld);
+        if (mesh.subMeshCount > 1) Shells(rp, 1, Setting == GrassSetting.FarHalf ? few : shells, toWorld, Setting == GrassSetting.TopNear ? GrassPlan.FewShells : shells.Length);
+    }
+
+    void Shells(RenderParams rp, int part, MaterialPropertyBlock[] blocks, Matrix4x4 toWorld, int count = int.MaxValue)
+    {
+        for (int s = 0; s < blocks.Length && s < count; s++)
         {
-            rp.matProps = shell;
-            Graphics.RenderMesh(rp, mesh, 0, toWorld);
+            rp.matProps = blocks[s];
+            Graphics.RenderMesh(rp, mesh, part, toWorld);
         }
     }
 
@@ -112,7 +128,18 @@ public sealed class GrassShells
         mesh.SetNormals(builder.normals);
         mesh.SetColors(builder.colors);
         mesh.SetUVs(1, builder.looks);
-        mesh.SetTriangles(builder.tris, 0);
+        if (GrassPlan.Split(Setting))
+        {
+            GrassPlan.SplitNear(builder.verts, builder.tris, builder.centre - plan.centre, near, far);
+            mesh.subMeshCount = 2;
+            mesh.SetTriangles(near, 0);
+            mesh.SetTriangles(far, 1);
+        }
+        else
+        {
+            mesh.subMeshCount = 1;
+            mesh.SetTriangles(builder.tris, 0);
+        }
         mesh.RecalculateBounds();
         triangles = builder.tris.Count / 3;
     }

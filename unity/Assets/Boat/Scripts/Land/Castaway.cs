@@ -141,6 +141,7 @@ public class Castaway : MonoBehaviour
         Torches.ReadFlags(args);
         IslandWorld.Current.Options = IslandWorld.Current.Options.WithRocksHidden(System.Array.IndexOf(args, "-no-rocks") >= 0);
         GrassShells.Hidden = System.Array.IndexOf(args, "-no-grass") >= 0;
+        GrassShells.Setting = GrassPlan.SettingFrom(args);
     }
 
     void OnDestroy()

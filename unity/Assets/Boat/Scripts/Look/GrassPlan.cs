@@ -12,6 +12,9 @@ public static class GrassPlan
     public const int Shells = 8;
     public const float Tall = 0.45f, FadeFrom = 12f, Reach = 24f, MovedBy = 6f, BandLength = 9f, Period = 256f;
     public const float Slab = 1f / Shells;
+    public const int FewShells = 4;
+    public const float NearFrom = 14f;
+    public const string SettingAsked = "-grass-setting";
     public const float FlutterEvery = 1.9f, Lowest = 0.9f, VillageOut = 1.25f, VillageFade = 0.18f, DockAlong = 60f, DockWide = 5f;
     public const float PathFade = 1.2f, TopOut = 1.6f, HighestEye = 120f;
     public static readonly float[] BandSpeeds = { 1.5f, 3f, 6f, 12f };
@@ -168,6 +171,34 @@ public static class GrassPlan
             looks.Add(LookAt(k));
             index[k] = at;
             return at;
+        }
+    }
+
+    public static GrassSetting SettingFrom(string[] args)
+    {
+        int at = System.Array.IndexOf(args, SettingAsked);
+        if (at < 0 || at + 1 >= args.Length) return GrassSetting.Today;
+        return args[at + 1] switch
+        {
+            "half" => GrassSetting.HalfShells,
+            "far-half" => GrassSetting.FarHalf,
+            "top-near" => GrassSetting.TopNear,
+            _ => GrassSetting.Today,
+        };
+    }
+
+    public static bool Split(GrassSetting setting) => setting == GrassSetting.FarHalf || setting == GrassSetting.TopNear;
+
+    public static void SplitNear(List<Vector3> verts, List<int> tris, Vector2 local, List<int> near, List<int> far)
+    {
+        near.Clear();
+        far.Clear();
+        float within = NearFrom * NearFrom;
+        for (int t = 0; t < tris.Count; t += 3)
+        {
+            var mid = (verts[tris[t]] + verts[tris[t + 1]] + verts[tris[t + 2]]) / 3f;
+            var to = ((new Vector2(mid.x, mid.z) - local).sqrMagnitude <= within) ? near : far;
+            to.Add(tris[t]); to.Add(tris[t + 1]); to.Add(tris[t + 2]);
         }
     }
 
