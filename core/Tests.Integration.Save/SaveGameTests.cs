@@ -5,7 +5,7 @@ using System.Text;
 using NUnit.Framework;
 using UnityEngine;
 
-// The save as a plain snapshot (B173): a save of each version from 1 to 24 (the water aboard and the sea anchor from 18, B331; every boat from 19, B335; the game that wrote it from 20, B337; the chance moment from 21, B289; the patches from 22, X17; the crew's chart from 23, H12; the islands' seed and whether a great city was laid from 24, C75), written as the code of its day wrote it (the old format, kept here as the fields each version had), loads to the same snapshot through SaveGame as through the old PauseMenu.Parse (kept here too), and to the game it held; and a save goes through the stores whole, its backup kept, written byte for byte as the old PauseMenu.Write wrote it.
+// The save as a plain snapshot (B173): a save of each version from 1 to 25 (the water aboard and the sea anchor from 18, B331; every boat from 19, B335; the game that wrote it from 20, B337; the chance moment from 21, B289; the patches from 22, X17; the crew's chart from 23, H12; the islands' seed and whether a great city was laid from 24, C75; whether the home island was the grown one from 25, C160), written as the code of its day wrote it (the old format, kept here as the fields each version had), loads to the same snapshot through SaveGame as through the old PauseMenu.Parse (kept here too), and to the game it held; and a save goes through the stores whole, its backup kept, written byte for byte as the old PauseMenu.Write wrote it.
 public class SaveGameTests
 {
     static readonly ISaveFormat Json = new SaveJson();
@@ -180,6 +180,7 @@ public class SaveGameTests
             n.Add("patches", new object[] { new Node().Add("thing", "the ship").Add("state", ShipPatches).Add("dials", new object[] { new Node().Add("name", "catches").Add("value", 2f) }) });
         if (version >= 23) n.Add("chart", CrewChart);
         if (version >= 24) n.Add("islandsSeed", 13).Add("cityLaid", true);
+        if (version >= 25) n.Add("homeGrown", true);
         return Text(n);
     }
 
@@ -307,6 +308,7 @@ public class SaveGameTests
             e.islandsSeed = 13;
             e.cityLaid = true;
         }
+        if (version >= 25) e.homeGrown = true;
         e.loomSince = version >= 7 ? LoomSince : World;
         return Loaded(e);
     }

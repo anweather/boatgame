@@ -1,9 +1,11 @@
 using UnityEngine;
 
-// A loose thing as a save keeps it (B09, B173): its kind, its state and slot, whether it was ever moved, where it lies and its flame, and the boat it lies aboard by her key (B335; "" the raft, as every save before).
+// A loose thing as a save keeps it (B09, B173): its kind, its state and slot, whether it was ever moved, where it lies and its flame, and the boat it lies aboard by her key (B335; "" the raft, as every save before); Aboard is the state its place is the boat's own, not the world's (LooseState.Aboard).
 [System.Serializable]
 public class LooseSaved
 {
+    public const int Aboard = 3;
+
     public int kind, state, slot = -1;
     public bool moved = true;
     public Vector3 at;
