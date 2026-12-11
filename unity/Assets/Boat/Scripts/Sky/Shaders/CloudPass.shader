@@ -4,8 +4,8 @@
 //     march at a different offset every frame (a hash of the traced texel stepped on by the golden ratio
 //     each frame, B389: fixed, not random, so it doesn't break D2, and with no pattern a turning view
 //     could freeze onto the sky as rows of dashes);
-//   1 Resolve: blend the new trace (where a pixel was not traced this frame, the trace smoothed up to
-//     it, B389) into what was kept, found where it was last frame by the camera's
+//   1 Resolve: blend the new trace (where a pixel was not traced this frame, a third as much of the trace
+//     smoothed up to it, B389, B404: as much, it swung with which pixel of four was traced) into what was kept, found where it was last frame by the camera's
 //     turning and by its moving against the cloud seen there (the trace's distance to it, F37: flying,
 //     the clouds near move across the view), clamped to the new frame's neighbourhood so moving clouds
 //     don't smear. The grain averages out; the skybox (Sky.shader) looks the result up by direction.
@@ -106,6 +106,7 @@ Shader "Hidden/Boat/Cloud Pass"
             float _CloudRaysBlend;
             float _CloudHistoryValid;
             float3 _CloudMoved;
+            static const float UntracedShareOfBlend = 0.33;
 
             float2 Before(float2 uv, float2 block, float2 size, out bool inside)
             {
@@ -164,7 +165,7 @@ Shader "Hidden/Boat/Cloud Pass"
                 }
                 float4 kept = clamp(SAMPLE_TEXTURE2D_LOD(_CloudHistory, sampler_CloudHistory, before, 0), lo, hi);
                 float keptRays = SAMPLE_TEXTURE2D_LOD(_CloudRaysHistory, sampler_CloudRaysHistory, before, 0).r;
-                o.clouds = lerp(kept, traced ? now : clamp(rough, lo, hi), _CloudBlend);
+                o.clouds = lerp(kept, traced ? now : clamp(rough, lo, hi), traced ? _CloudBlend : _CloudBlend * UntracedShareOfBlend);
                 o.rays = traced ? lerp(keptRays, rays, _CloudRaysBlend) : keptRays;
                 return o;
             }
