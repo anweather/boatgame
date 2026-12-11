@@ -128,6 +128,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Measure/PassageTests.cs" Project="measure" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Player/PassageStudyTests.cs" Project="player" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Save/SaveGameTests.cs" Project="integration.save" Why="every save version loads to the same snapshot of the islands, the world's shape, the pace, the boats, the cities and the chart (landplan, far, sky, boatplan, islandmaker, chart)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Save/OldSavesOnTheGrownHomeTests.cs" Project="integration.save" Why="an old save lifted onto the grown home island (save, landplan)" />
     <BoatTest Include="$(Game)Air/Tests/AirTests.cs" Project="air" />
     <BoatTest Include="$(Game)Materials/Tests/SwatchTests.cs" Project="materials" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Materials/FloraPaletteTests.cs" Project="materials" />

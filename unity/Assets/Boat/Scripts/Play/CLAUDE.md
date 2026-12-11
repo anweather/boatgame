@@ -546,6 +546,15 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
     waits only for the island's raising and the city (7.8 s). `SAVE at a city` now also says when the island was asked,
     shaped and made with its parts' seconds (`MadeIslands.TookSaid`), the island maker's worker's jobs meanwhile
     (`JobsSaid`, by world seed) and its ground's making (`RaisedIsland.makingFrom`).
+  - 25: whether the home island was the grown one (C160, `homeGrown`, `IslandWorld.Current.Options.homeGrown` when it
+    was saved; every older save was made on today's). A save loaded on the other shape (`-home-grown` on or off) has
+    each place it holds of a body in the world (the raft, the player, the crew ashore, the loose things not aboard, the
+    raft's parts, the new mast, the own rafts, the ship, the canoe and their anchors and cone; `SaveGame.Lifted`) lifted
+    by `HomeLift` (`../LandPlan/`) to `Clear` (0.5 m) above the ground it loads on, where that ground rose more than
+    `Rose` above the ground it was made on and the place is under it; a place on the kept ground never moves, and a
+    lifted loose thing is dropped (moved), not held still in the air (`PauseMenu.LiftOntoTheHome`, after `AtTheCity`;
+    `SAVE made on ... places lifted` in the log). On the shape it was made on, nothing moves.
+    `core/Tests.Integration.Save/OldSavesOnTheGrownHomeTests.cs`.
 - **A loaded raft is laid on the sea as it is now** (B227, `PauseMenu.OnTheSeaNow`): a load puts the world's
   clock back but not the shared clock the waves run on, so the raft's saved height and tilt meet another
   wave. Over open water (the ground more than `OpenWaterUnder`, 1 m, below the sea) the raft is set afloat
