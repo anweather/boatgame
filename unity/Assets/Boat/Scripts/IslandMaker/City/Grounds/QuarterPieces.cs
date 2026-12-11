@@ -62,7 +62,7 @@ public static class QuarterPieces
         foreach (var (at, along, half, kind) in v.gates) Gate(mesh, at, along, half, kind, height, n++, v.bounds);
         mesh.Mark(Work);
         foreach (var (at, heading, over) in v.boats) Boat(mesh, at, heading, over, height, n++);
-        foreach (var (from, to) in v.racks) Rack(mesh, from, to, height, n++);
+        foreach (var (from, to) in v.racks) Rack(mesh, from, to, height, n++, key == TundraVillage.Key);
         foreach (var (kind, at, turn) in v.things) Thing(mesh, kind, at, turn, height, n++);
         mesh.Mark(null);
         return mesh;
@@ -71,6 +71,15 @@ public static class QuarterPieces
     public static QuarterThing ThingNamed(string name)
     {
         string s = name.ToLowerInvariant();
+        if (s.Contains("sledge") || s.Contains("sled")) return QuarterThing.Sledge;
+        if (s.Contains("antler")) return QuarterThing.Antlers;
+        if (s.Contains("bone")) return QuarterThing.Bones;
+        if (s.Contains("netheap")) return QuarterThing.NetHeap;
+        if (s.Contains("harpoon")) return QuarterThing.Oars;
+        if (s.Contains("trough")) return QuarterThing.Trough;
+        if (s.Contains("hurdle")) return QuarterThing.Hurdle;
+        if (s == "stones") return QuarterThing.Stones;
+        if (s == "tub") return QuarterThing.Tub;
         if (s.Contains("wood") || s.Contains("log") || s.Contains("faggot")) return QuarterThing.Woodpile;
         if (s.Contains("barrel") || s.Contains("butt") || s.Contains("bucket") || s.Contains("cask")) return QuarterThing.Barrel;
         if (s.Contains("pot") || s.Contains("creel") || s.Contains("float")) return QuarterThing.Pot;
@@ -838,7 +847,7 @@ public static class QuarterPieces
         mesh.Add(r, new Vector3(at.x, y0 - 0.05f, at.y), Quaternion.Euler(0f, heading, 0f) * Quaternion.Euler(-pitch, 0f, 4f * TestGround.Hash(seed, 2, 723)));
     }
 
-    static void Rack(KitMesh mesh, Vector2 from, Vector2 to, Func<float, float, float> height, int seed)
+    static void Rack(KitMesh mesh, Vector2 from, Vector2 to, Func<float, float, float> height, int seed, bool fish = false)
     {
         float length = Vector2.Distance(from, to);
         var dir = (to - from) / length;
@@ -854,6 +863,22 @@ public static class QuarterPieces
         }
         float yEnd = height(to.x, to.y) - y0;
         KitParts.Beam(r, CityLooks.Pole, new Vector3(-0.2f, top - 0.05f, 0f), new Vector3(length + 0.2f, yEnd + top - 0.05f, 0f), 0.08f);
+        if (fish)
+        {
+            float low = top - FishTier;
+            KitParts.Beam(r, CityLooks.Pole, new Vector3(-0.2f, low - 0.05f, 0f), new Vector3(length + 0.2f, yEnd + low - 0.05f, 0f), 0.07f);
+            r.Begin(KitPart.Panel, CityLooks.Linen);
+            foreach (float tier in new[] { top, low })
+                for (float x = 0.15f; x < length - 0.1f; x += FishEvery)
+                {
+                    int k = (int)(x * 37f + tier * 11f);
+                    if (U(seed, k, 761) < 0.12f) continue;
+                    float y = Mathf.Lerp(0f, yEnd, x / length) + tier - 0.06f;
+                    for (int side = -1; side <= 1; side += 2) Fish(r, new Vector3(x + 0.03f * TestGround.Hash(k, side, 763), y, side * 0.035f), 0.85f + 0.3f * U(k, side + seed, 765), 5f * TestGround.Hash(k, side, 767), side);
+                }
+            Put(mesh, r, from, y0, FishingQuarter.Bearing(new Vector2(-dir.y, dir.x)));
+            return;
+        }
         int nets = 2 + (int)(2f * U(seed, 1, 733));
         for (int k = 0; k < nets; k++)
         {
@@ -869,6 +894,18 @@ public static class QuarterPieces
             r.Add(SolidShape.Box, CityLooks.Net, new Vector3((x0 + x1) * 0.5f, y - 0.05f, -0.06f), new Vector3(x1 - x0, 0.12f, 0.1f), Quaternion.identity);
         }
         Put(mesh, r, from, y0, FishingQuarter.Bearing(new Vector2(-dir.y, dir.x)));
+    }
+
+    public const float FishEvery = 0.2f, FishTier = 0.75f;
+
+    static void Fish(KitRecipe r, Vector3 hang, float size, float swing, int side)
+    {
+        var turn = Quaternion.Euler(side * 4f, 0f, swing);
+        string look = CityLooks.Linen;
+        r.Add(SolidShape.Box, look, hang + turn * new Vector3(0f, -0.02f, 0f), new Vector3(0.12f * size, 0.04f, 0.02f), turn);
+        r.Add(SolidShape.Box, look, hang + turn * new Vector3(0f, -0.09f * size, 0f), new Vector3(0.05f * size, 0.1f * size, 0.02f), turn);
+        r.Add(SolidShape.Box, look, hang + turn * new Vector3(0f, -0.3f * size, 0f), new Vector3(0.13f * size, 0.34f * size, 0.022f), turn);
+        r.Add(SolidShape.Box, look, hang + turn * new Vector3(0f, -0.5f * size, 0f), new Vector3(0.08f * size, 0.08f * size, 0.025f), turn);
     }
 
     static void Thing(KitMesh mesh, QuarterThing kind, Vector2 at, float turn, Func<float, float, float> height, int seed)
@@ -893,9 +930,71 @@ public static class QuarterPieces
                 r.Add(SolidShape.Round, CityLooks.Tarred, new Vector3(0f, 0.66f, 0f), new Vector3(0.58f, 0.06f, 0.58f), Quaternion.identity);
                 break;
             case QuarterThing.Crate:
-                r.Begin(KitPart.Plank, CityLooks.FreshPlank);
-                r.Box(CityLooks.FreshPlank, new Vector3(-0.32f, 0f, -0.25f), new Vector3(0.32f, 0.42f + 0.1f * u, 0.25f));
-                if (u > 0.5f) r.Box(CityLooks.WornPlank, new Vector3(-0.25f, 0.52f, -0.2f), new Vector3(0.28f, 0.88f, 0.22f));
+                Crated(r, new Vector3(0f, 0f, 0f), 0.64f, 0.5f, 0.42f + 0.1f * u, u < 0.5f ? CityLooks.FreshPlank : CityLooks.WornPlank, seed);
+                if (u > 0.5f) Crated(r, new Vector3(0.02f, 0.53f + 0.1f * u, -0.01f), 0.52f, 0.42f, 0.36f, CityLooks.WornPlank, seed + 1);
+                break;
+            case QuarterThing.Sledge:
+                r.Begin(KitPart.Plank, CityLooks.WornPlank);
+                foreach (float z in new[] { -0.3f, 0.3f })
+                {
+                    r.Box(CityLooks.WornPlank, new Vector3(-0.75f, 0f, z - 0.025f), new Vector3(0.7f, 0.07f, z + 0.025f));
+                    r.Add(SolidShape.Box, CityLooks.WornPlank, new Vector3(0.82f, 0.12f, z), new Vector3(0.3f, 0.06f, 0.05f), Quaternion.Euler(0f, 0f, 40f));
+                    foreach (float x in new[] { -0.6f, -0.1f, 0.4f }) r.Box(CityLooks.WornPlank, new Vector3(x - 0.03f, 0.07f, z - 0.025f), new Vector3(x + 0.03f, 0.24f, z + 0.025f));
+                }
+                for (int k = 0; k < 7; k++) r.Box(CityLooks.OldPlank, new Vector3(-0.7f + k * 0.21f, 0.24f, -0.36f), new Vector3(-0.56f + k * 0.21f, 0.27f, 0.36f));
+                break;
+            case QuarterThing.Antlers:
+                r.Begin(KitPart.Beam, CityLooks.Spattered);
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    float lean = 25f + 15f * U(seed, side, 771);
+                    var root = new Vector3(0f, 0.08f, 0f);
+                    var tip = root + Quaternion.Euler(0f, 90f + side * 35f, lean) * new Vector3(0f, 0.75f, 0f);
+                    KitParts.Beam(r, CityLooks.Spattered, root, tip, 0.04f);
+                    for (int t = 1; t <= 3; t++)
+                    {
+                        var on = Vector3.Lerp(root, tip, t * 0.25f);
+                        KitParts.Beam(r, CityLooks.Spattered, on, on + new Vector3(side * 0.06f, 0.2f, 0.12f * TestGround.Hash(seed, t, 773)), 0.025f);
+                    }
+                }
+                r.Add(SolidShape.Round, CityLooks.Spattered, new Vector3(0f, 0.06f, 0f), new Vector3(0.16f, 0.12f, 0.12f), Quaternion.identity);
+                break;
+            case QuarterThing.Bones:
+                r.Begin(KitPart.Beam, CityLooks.Spattered);
+                for (int k = 0; k < 5; k++)
+                {
+                    var p = new Vector3(0.35f * TestGround.Hash(seed, k, 775), 0.03f, 0.35f * TestGround.Hash(seed, k, 777));
+                    var d = Quaternion.Euler(0f, 180f * U(seed, k, 779), 0f) * new Vector3(0.18f + 0.15f * U(seed, k, 781), 0f, 0f);
+                    KitParts.Beam(r, CityLooks.Spattered, p - d, p + d + new Vector3(0f, 0.02f, 0f), 0.035f);
+                }
+                r.Add(SolidShape.Dome, CityLooks.Spattered, new Vector3(-0.2f, 0f, 0.15f), new Vector3(0.2f, 0.14f, 0.26f), Quaternion.identity);
+                break;
+            case QuarterThing.Tub:
+                r.Begin(KitPart.Tub, CityLooks.WornPlank);
+                r.Add(SolidShape.Smooth, CityLooks.WornPlank, new Vector3(0f, 0.18f, 0f), new Vector3(0.7f, 0.36f, 0.7f), Quaternion.identity);
+                r.Add(SolidShape.Round, CityLooks.Tarred, new Vector3(0f, 0.3f, 0f), new Vector3(0.73f, 0.04f, 0.73f), Quaternion.identity);
+                r.Add(SolidShape.Round, CityLooks.Opening, new Vector3(0f, 0.355f, 0f), new Vector3(0.6f, 0.012f, 0.6f), Quaternion.identity);
+                break;
+            case QuarterThing.NetHeap:
+                r.Begin(KitPart.Panel, CityLooks.Net);
+                r.Add(SolidShape.Dome, CityLooks.Net, new Vector3(0f, 0f, 0f), new Vector3(1.1f, 0.32f, 0.8f), Quaternion.Euler(0f, 30f * u, 0f));
+                r.Add(SolidShape.Dome, CityLooks.Net, new Vector3(0.35f, 0f, 0.2f), new Vector3(0.6f, 0.2f, 0.5f), Quaternion.identity);
+                for (int k = 0; k < 4; k++) r.Add(SolidShape.Round, CityLooks.Cloth, new Vector3(-0.45f + 0.3f * k, 0.05f + 0.12f * U(seed, k, 783), 0.3f * TestGround.Hash(seed, k, 785)), new Vector3(0.1f, 0.07f, 0.07f), Quaternion.identity);
+                break;
+            case QuarterThing.Stones:
+                r.Begin(KitPart.Footing, CityLooks.Stone);
+                for (int k = 0; k < 4; k++) r.Add(SolidShape.Dome, CityLooks.Stone, new Vector3(0.5f * TestGround.Hash(seed, k, 787), -0.02f, 0.5f * TestGround.Hash(seed, k, 789)), new Vector3(0.22f + 0.2f * U(seed, k, 791), 0.14f + 0.12f * U(seed, k, 793), 0.2f + 0.2f * U(seed, k, 795)), Quaternion.Euler(0f, 90f * U(seed, k, 797), 0f));
+                break;
+            case QuarterThing.Trough:
+                r.Begin(KitPart.Plank, CityLooks.WornPlank);
+                r.Box(CityLooks.WornPlank, new Vector3(-0.7f, 0f, -0.22f), new Vector3(0.7f, 0.05f, 0.22f));
+                foreach (float z in new[] { -0.22f, 0.18f }) r.Box(CityLooks.WornPlank, new Vector3(-0.7f, 0.05f, z), new Vector3(0.7f, 0.32f, z + 0.04f));
+                foreach (float x in new[] { -0.7f, 0.66f }) r.Box(CityLooks.WornPlank, new Vector3(x, 0.05f, -0.18f), new Vector3(x + 0.04f, 0.3f, 0.18f));
+                break;
+            case QuarterThing.Hurdle:
+                r.Begin(KitPart.Panel, CityLooks.Mat);
+                for (int k = 0; k < 5; k++) KitParts.Beam(r, CityLooks.Mat, new Vector3(-0.7f, 0.15f + k * 0.17f, 0.03f * (k % 2 == 0 ? 1f : -1f)), new Vector3(0.7f, 0.15f + k * 0.17f, 0.03f * (k % 2 == 0 ? -1f : 1f)), 0.05f);
+                foreach (float x in new[] { -0.65f, 0f, 0.65f }) KitParts.Post(r, CityLooks.Pole, new Vector3(x, -0.15f, 0f), 1.2f, 0.05f);
                 break;
             case QuarterThing.Basket:
                 r.Begin(KitPart.Tub, CityLooks.Mat);
@@ -933,6 +1032,28 @@ public static class QuarterPieces
                 break;
         }
         Put(mesh, r, at, height(at.x, at.y), turn);
+    }
+
+    public const float Slat = 0.09f, SlatGap = 0.035f, CornerPost = 0.045f;
+
+    static void Crated(KitRecipe r, Vector3 lo, float wide, float deep, float high, string look, int seed)
+    {
+        r.Begin(KitPart.Plank, look);
+        float x0 = lo.x - wide * 0.5f, x1 = lo.x + wide * 0.5f, z0 = lo.z - deep * 0.5f, z1 = lo.z + deep * 0.5f, y0 = lo.y, y1 = lo.y + high;
+        foreach (var (x, z) in new[] { (x0, z0), (x1 - CornerPost, z0), (x0, z1 - CornerPost), (x1 - CornerPost, z1 - CornerPost) })
+            r.Box(look, new Vector3(x, y0, z), new Vector3(x + CornerPost, y1, z + CornerPost));
+        int k = 0;
+        for (float y = y0 + 0.01f; y + Slat <= y1 + 0.005f; y += Slat + SlatGap, k++)
+        {
+            float o = 0.006f * TestGround.Hash(seed, k, 799);
+            r.Box(look, new Vector3(x0 + CornerPost, y, z0 - 0.012f + o), new Vector3(x1 - CornerPost, y + Slat, z0 + 0.008f + o));
+            r.Box(look, new Vector3(x0 + CornerPost, y, z1 - 0.008f), new Vector3(x1 - CornerPost, y + Slat, z1 + 0.012f));
+            r.Box(look, new Vector3(x0 - 0.012f, y, z0 + CornerPost), new Vector3(x0 + 0.008f, y + Slat, z1 - CornerPost));
+            r.Box(look, new Vector3(x1 - 0.008f, y, z0 + CornerPost), new Vector3(x1 + 0.012f, y + Slat, z1 - CornerPost));
+        }
+        for (float x = x0; x < x1 - 0.02f; x += Slat + SlatGap * 0.5f)
+            r.Box(look, new Vector3(x, y1 - 0.02f, z0), new Vector3(Mathf.Min(x + Slat, x1), y1, z1));
+        r.Box(CityLooks.Opening, new Vector3(x0 + 0.02f, y0 + 0.02f, z0 + 0.02f), new Vector3(x1 - 0.02f, y1 - 0.025f, z1 - 0.02f));
     }
 
     static void Landing(KitMesh mesh, Vector2 from, Vector2 to, Func<float, float, float> height)

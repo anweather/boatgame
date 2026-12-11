@@ -12,13 +12,13 @@ public class SettlementMeshesKeptTests
 {
     static IEnumerable<TestCaseData> Kept()
     {
-        yield return new TestCaseData("fjord-village", "BE9EEEF899165721");
-        yield return new TestCaseData("coastal-village", "22F8E5967C45EF47");
-        yield return new TestCaseData("field-village", "B86A5CD661F784FD");
-        yield return new TestCaseData("forest-village", "308B62D1704050B8");
-        yield return new TestCaseData("mountain-village", "99FE06A0B65BA06C");
-        yield return new TestCaseData("tundra-village", "E99FA3A410699011");
-        yield return new TestCaseData(FishingQuarter.Key, "B136784EA17405D1");
+        yield return new TestCaseData("fjord-village", "F4F92AAC65763275");
+        yield return new TestCaseData("coastal-village", "B3B139A346BA1113");
+        yield return new TestCaseData("field-village", "0B38397EF7DF2548");
+        yield return new TestCaseData("forest-village", "78B7D0A708A55CF7");
+        yield return new TestCaseData("mountain-village", "CED60DDAF9382DA1");
+        yield return new TestCaseData("tundra-village", "1D58D225D4C63CB5");
+        yield return new TestCaseData(FishingQuarter.Key, "4786A1C1852E969C");
     }
 
     [TestCaseSource(nameof(Kept)), Category("Long")]
