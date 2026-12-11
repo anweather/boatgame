@@ -7,6 +7,7 @@ public static class ThatchShape
     public const float Lip = 0.014f, ButtTilt = 0.7f, ButtDark = 0.28f, StrandsShare = 5f / Courses, EaveRagged = 2.5f, EaveStrands = 1.4f, EaveLonger = 1.6f;
     public const float DepthUneven = 0.55f, Wavy = 0.3f, StrandOut = 0.12f, LaidDark = 0.1f, LongLighter = 0.12f, LiningFrom = 0.04f, LiningIn = 0.012f;
     public const int LiningRows = 3;
+    public const float EaveNarrow = 0.6f, EaveWarm = 0.5f;
     public const float WeatherLow = 0.4f, WeatherHigh = 0.08f, PatchGrey = 0.3f;
     public static readonly Color Grey = new(0.34f, 0.32f, 0.27f, 0f);
     public const int PlainRound = 12;
@@ -58,11 +59,12 @@ public static class ThatchShape
                 var root = At(sides, a, f0 + 0.015f, ragged) + n * Lip;
                 var down = (new Vector3(n.x, 0f, n.z) * Mathf.Lerp(0.3f, 0.9f, Seeded.Short(seed * 37 + c, k)) + Vector3.down).normalized;
                 var tip = c == 0 ? root + down * length : At(sides, a, f0 + 0.015f - length * 0.7f, ragged) + n * (Lip + length * StrandOut);
-                var side = Vector3.Cross(Vector3.up, n).normalized * StrandWide * Mathf.Lerp(0.7f, 1.3f, Seeded.Short(seed * 17 + c, k));
-                var col = Color.Lerp(tone, Seeded.Short(seed * 19 + c, k) > 0.5f ? StrawPale : StrawDark, 0.4f * Seeded.Short(seed * 23 + c, k));
+                var side = Vector3.Cross(Vector3.up, n).normalized * StrandWide * Mathf.Lerp(0.7f, 1.3f, Seeded.Short(seed * 17 + c, k)) * (c == 0 ? EaveNarrow : 1f);
+                var col = Color.Lerp(c == 0 ? Color.Lerp(tone, Straw, EaveWarm) : tone, Seeded.Short(seed * 19 + c, k) > 0.5f ? StrawPale : StrawDark, 0.4f * Seeded.Short(seed * 23 + c, k));
+                var facing = c == 0 ? new Vector3(n.x, 0f, n.z).normalized : n;
                 int at = s.verts.Count;
                 s.verts.Add(root - side); s.verts.Add(root + side); s.verts.Add(tip + side * 0.7f); s.verts.Add(tip - side * 0.7f);
-                for (int q = 0; q < 4; q++) { s.normals.Add(n); s.colors.Add(q < 2 ? Color.Lerp(col, StrawDark, c == 0 ? 0.3f : LaidDark) : col); }
+                for (int q = 0; q < 4; q++) { s.normals.Add(facing); s.colors.Add(q < 2 ? Color.Lerp(col, StrawDark, c == 0 ? 0.3f : LaidDark) : col); }
                 s.sway.Add(Vector4.zero); s.sway.Add(Vector4.zero);
                 s.sway.Add(SwayPlan.Leaves(1f, 1f, tip)); s.sway.Add(SwayPlan.Leaves(1f, 1f, tip));
                 s.tris.Add(at); s.tris.Add(at + 1); s.tris.Add(at + 2);
@@ -123,7 +125,7 @@ public static class ThatchShape
             s.colors.Add(Color.Lerp(round.colors[i], StrawPale, LongLighter));
             s.sway.Add(round.sway[i]);
         }
-        float Side(int i) => Mathf.Abs(round.normals[i].x) < 1e-4f ? 0f : Mathf.Sign(round.normals[i].x * round.normals[i].y) * Ridge;
+        float Side(int i) => Mathf.Abs(round.normals[i].x) < 1e-4f ? 0f : Mathf.Sign(round.normals[i].x) * (round.normals[i].y < 0f ? -Ridge : Ridge);
         for (int i = 0; i < round.verts.Count; i++) Copy(i, Side(i));
         s.tris.AddRange(round.tris);
         for (int t = 0; t + 5 < round.tris.Count; t += 6)
