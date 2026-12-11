@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The starting village laid again fresh (C149), filled into the land's face (VillageHomes) as the game's assemblies load: the island maker's plan as HomeVillageLaid keeps it; its round huts handed to the village as the huts play walks into, each with its own beds where the plan lays its household's sleeping mats (the walk-in hut at index 2, each on a stone footing or the old folk's stone platform), the old folk's pad cut and filled into the island's ground (IslandPlan.VillageWorks), and the rest drawn in the building kit's plain looks as the test grounds draw theirs: the long houses of woven walls under long thatch on stilts or stone footings with a notched log to the door, the open canoe shed on posts, the pad's stone face and kerb, the canoes drawn up with their outriggers, the net racks and the heap of floats, and every household's things inside and out; its ground drawn into the island's (IslandPlan.VillageGround: HomeVillageGround's map in the island's frame, the trodden mask, the tucked plants) and the kit's stain handed its heights as a shore (KitGroundStain). A seed it was not laid for is named with its faults (HomeVillagePlan.Faults) as a warning; what it drew for itself is let go with it (HomeVillageLetGo).
+// The starting village laid again fresh (C149), filled into the land's face (VillageHomes) as the game's assemblies load: the island maker's plan as HomeVillageLaid keeps it; its round huts handed to the village as the huts play walks into, each with its own beds where the plan lays its household's sleeping mats (the walk-in hut at index 2, each on a stone footing or the old folk's stone platform), the old folk's pad cut and filled into the island's ground (IslandPlan.VillageWorks), and the rest drawn in the building kit's plain looks as the test grounds draw theirs: the long houses of woven walls under long thatch on stilts or stone footings with a notched log to the door, the open canoe shed on posts, the pad's stone face and kerb, the canoes drawn up with their outriggers, the net racks and the heap of floats, and every household's things inside and out; its ground drawn into the island's (IslandPlan.VillageGround: HomeVillageGround's map in the island's frame, the trodden mask, the tucked plants) and the kit's stain handed its heights as a shore (KitGroundStain). A seed it was not laid for is named with its faults (HomeVillagePlan.Faults) as a warning; what it drew for itself is let go with it (HomeVillageLetGo). Far off each long house and the shed is a block (Farther: its walls a box, a hipped roof, both in the old kit's reed as the round huts' walls far off), the plain and the block levels' (Village's stand-ins).
 public static class HomeVillageDrawn
 {
     const float EndsOut = HomeVillageGround.EavesEnds, SidesOut = HomeVillageGround.EavesSides, Course = 0.24f, WallThick = 0.07f, DoorWide = 0.9f, DoorHigh = 1.7f, Overhang = HomeVillageGround.Overhang, StiltThick = 0.14f, FootingOut = 0.25f;
@@ -71,10 +71,10 @@ public static class HomeVillageDrawn
     public const float LampIn = 0.45f, JambWide = 0.07f, JambDeep = 0.16f;
     public const int Embers = 6;
 
-    static void Draw(Transform village, int seed)
+    static Transform Draw(Transform village, int seed, System.Func<Material, VillageLevels.Shape> farther)
     {
         var island = IslandPlan.Home(seed);
-        if (island.villageRound <= 0f) return;
+        if (island.villageRound <= 0f) return null;
         var plan = HomeVillageLaid.PlanOf(island);
         foreach (var fault in plan.Faults()) Debug.LogWarning($"The starting village on seed {seed} was laid by hand for seed 1: {fault}");
         var stain = Stain(plan);
@@ -104,6 +104,28 @@ public static class HomeVillageDrawn
         letGo.stain = stain;
         letGo.Keep(root);
         letGo.Keep(homes);
+        foreach (var h in plan.huts)
+            if (!h.Round) Farther(farther, h);
+        return root;
+    }
+
+    static void Farther(System.Func<Material, VillageLevels.Shape> farther, HomeHut h)
+    {
+        var turn = Quaternion.Euler(0f, h.doorTo, 0f);
+        var foot = new Vector3(h.at.x, h.floor, h.at.y);
+        float w = h.wide * 0.5f, d = h.deep * 0.5f;
+        if (h.form != HomeForm.Shed && farther(BuildingKit.Of(KitLook.Mat)) is { } walls)
+            walls.Box(foot + Vector3.up * (h.wall * 0.5f), turn * new Vector3(w, 0f, 0f), new Vector3(0f, h.wall * 0.5f, 0f), turn * new Vector3(0f, 0f, d));
+        if (farther(BuildingKit.Of(KitLook.Mat)) is not { } roof) return;
+        float hx = w + EndsOut, hz = d + SidesOut, ridge = Mathf.Max(0f, hx - hz);
+        Vector3 At(float x, float y, float z) => foot + turn * new Vector3(x, y, z);
+        var middle = At(0f, h.eaves, 0f);
+        Vector3 a = At(-hx, h.eaves, -hz), b = At(hx, h.eaves, -hz), c = At(hx, h.eaves, hz), e = At(-hx, h.eaves, hz);
+        Vector3 r0 = At(-ridge, h.peak, 0f), r1 = At(ridge, h.peak, 0f);
+        roof.Quad(a, b, r1, r0, (a + b) * 0.5f - middle + Vector3.up);
+        roof.Quad(c, e, r0, r1, (c + e) * 0.5f - middle + Vector3.up);
+        roof.Triangle(e, a, r0, (e + a) * 0.5f - middle + Vector3.up);
+        roof.Triangle(b, c, r1, (b + c) * 0.5f - middle + Vector3.up);
     }
 
     static HutPlan.Hut Round(HomeVillagePlan plan, HomeHut h)

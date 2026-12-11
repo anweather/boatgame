@@ -28,7 +28,7 @@ public class Village : MonoBehaviour
     public float seenFrom = 2700f;
 
     public static Village Instance { get; private set; }
-    public static System.Action<Transform, int> HomesDrawn;
+    public static System.Func<Transform, int, System.Func<Material, VillageLevels.Shape>, Transform> HomesDrawn;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ForgetHomesDrawn() => HomesDrawn = null;
@@ -108,7 +108,7 @@ public class Village : MonoBehaviour
 
         var laid = HutPlan.All(seed, middle, facing);
         for (int i = 0; i < laid.Count; i++) Hut(laid[i], i);
-        HomesDrawn?.Invoke(transform, seed);
+        homesDrawn = HomesDrawn?.Invoke(transform, seed, Farther);
         HomeFires();
         var back = middle - toSea * 6.5f;
         var shelter = new GameObject("Shelter").transform;
@@ -168,11 +168,24 @@ public class Village : MonoBehaviour
         shrine = Shrine.Make(plan.path, seed);
         Switches(plan, middle, toSea);
         Loom.Make(back, Quaternion.Euler(0f, facing, 0f), smoke, seed);
-        if (Merged) VillageStandIns.Make(this, new[] { glow }, new[] { storm, calm }, blocks, middle);
+        if (Merged)
+        {
+            foreach (var kv in farther) Block(kv.Key).Add(kv.Value);
+            VillageStandIns.Make(this, new[] { glow }, new[] { storm, calm }, blocks, middle, homesDrawn, farther);
+        }
         if (VillageHomes.Laid != null) Roomed();
     }
 
     readonly Dictionary<Material, VillageLevels.Shape> blocks = new();
+    readonly Dictionary<Material, VillageLevels.Shape> farther = new();
+    Transform homesDrawn;
+
+    VillageLevels.Shape Farther(Material look)
+    {
+        if (look == null || !Merged) return null;
+        if (!farther.TryGetValue(look, out var s)) farther[look] = s = new VillageLevels.Shape();
+        return s;
+    }
 
     VillageLevels.Shape Block(Material look)
     {

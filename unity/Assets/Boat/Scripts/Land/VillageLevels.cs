@@ -50,6 +50,15 @@ public static class VillageLevels
 
         public int Triangles => triangles.Count / 3;
 
+        public void Add(Shape other)
+        {
+            int at = vertices.Count;
+            vertices.AddRange(other.vertices);
+            normals.AddRange(other.normals);
+            uvs.AddRange(other.uvs);
+            foreach (int t in other.triangles) triangles.Add(at + t);
+        }
+
         public void Clear()
         {
             vertices.Clear();
