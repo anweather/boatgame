@@ -1,23 +1,24 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The ambient light from the sky's reflection probe (Sky.cs): its cube projected into spherical harmonics on the graphics card and read back a few frames later, so the main thread never waits for the sky to be drawn again (DynamicGI.UpdateEnvironment did, 100 ms every 5 s).
+// The ambient light from the sky's reflection probe (Sky.cs): its cube projected into spherical harmonics on the graphics card and read back a few frames later, so the main thread never waits for the sky to be drawn again (DynamicGI.UpdateEnvironment did, 100 ms every 5 s). The haze under the horizon counts at Below of its light and the whole is brought back to the brightness it had (Kept), so open shade is lit mostly by the sky above: blue at noon, gold at dawn and dusk, and a room no darker.
 public sealed class SkyAmbient : System.IDisposable
 {
     const int Side = 64;
+    public const float Below = 0.15f;
     readonly ComputeShader compute;
     readonly int kernel;
     ComputeBuffer sums;
     bool asked;
 
-    static readonly int SkyId = Shader.PropertyToID("_Sky"), HarmonicsId = Shader.PropertyToID("_Harmonics"), SideId = Shader.PropertyToID("_Side");
+    static readonly int SkyId = Shader.PropertyToID("_Sky"), HarmonicsId = Shader.PropertyToID("_Harmonics"), SideId = Shader.PropertyToID("_Side"), BelowId = Shader.PropertyToID("_Below");
     static readonly float[] BandScale = { 0.2820f, 0.3256f, 0.3256f, 0.3256f, 0.2730f, 0.2730f, 0.0788f, 0.2730f, 0.1365f };
 
     public SkyAmbient(ComputeShader compute)
     {
         this.compute = compute;
         kernel = compute.FindKernel("Project");
-        sums = new ComputeBuffer(10, sizeof(float) * 4);
+        sums = new ComputeBuffer(11, sizeof(float) * 4);
     }
 
     public bool Busy => asked;
@@ -28,6 +29,7 @@ public sealed class SkyAmbient : System.IDisposable
         compute.SetTexture(kernel, SkyId, cube);
         compute.SetBuffer(kernel, HarmonicsId, sums);
         compute.SetInt(SideId, Side);
+        compute.SetFloat(BelowId, Below);
         compute.Dispatch(kernel, 1, 1, 1);
         asked = true;
         AsyncGPUReadback.Request(sums, Read);
@@ -38,7 +40,7 @@ public sealed class SkyAmbient : System.IDisposable
         asked = false;
         if (r.hasError || sums == null) return;
         var v = r.GetData<Vector4>();
-        float norm = 4f * Mathf.PI / Mathf.Max(v[9].x, 1e-6f);
+        float norm = 4f * Mathf.PI / Mathf.Max(v[9].x, 1e-6f) * Kept(v[0], v[10]);
         var sh = new SphericalHarmonicsL2();
         for (int k = 0; k < 9; k++)
         {
@@ -49,6 +51,15 @@ public sealed class SkyAmbient : System.IDisposable
         }
         RenderSettings.ambientProbe = sh;
     }
+
+    public static float Kept(Vector3 dimmed, Vector3 belowSum)
+    {
+        var whole = dimmed + belowSum * 0.282095f * (1f - Below);
+        float was = Luma(whole), now = Luma(dimmed);
+        return now > 1e-6f ? was / now : 1f;
+    }
+
+    static float Luma(Vector3 c) => 0.2126f * c.x + 0.7152f * c.y + 0.0722f * c.z;
 
     public void Dispose()
     {
