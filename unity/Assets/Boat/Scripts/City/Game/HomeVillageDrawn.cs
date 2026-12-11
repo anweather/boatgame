@@ -93,6 +93,7 @@ public static class HomeVillageDrawn
         Pads(solid, built, homes, plan);
         foreach (var h in plan.huts) Threshold(homes, plan, h);
         foreach (var s in plan.shore) Shore(things, plan, s);
+        Solids(homes, plan);
         Inside(things, plan);
         ThingPieces.Yard(things, plan.Yard(), plan.Ground, seed * 7919 + 149);
         var root = KitDrawn.Root(village, "Home village");
@@ -638,6 +639,41 @@ public static class HomeVillageDrawn
                 break;
         }
         mesh.Add(r, new Vector3(s.at.x, ground, s.at.y), turn);
+    }
+
+    public const float WoodpileHigh = 0.8f, RackPost = 0.14f, RackHigh = 2.2f;
+
+    static void Solids(Transform homes, HomeVillagePlan plan)
+    {
+        void Box(string name, Vector3 at, float yaw, Vector3 size)
+        {
+            var solid = new GameObject(name).transform;
+            solid.SetParent(homes, false);
+            solid.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
+            solid.gameObject.AddComponent<BoxCollider>().size = size;
+        }
+        foreach (var s in plan.shore)
+        {
+            var along = s.Along;
+            float yaw = Mathf.Atan2(along.x, along.y) * Mathf.Rad2Deg, ground = plan.Ground(s.at);
+            var turn = Quaternion.Euler(0f, yaw, 0f);
+            var at = new Vector3(s.at.x, ground, s.at.y);
+            if (s.kind == HomeShoreKind.Canoe)
+            {
+                float beam = 0.62f + 0.04f * s.lng;
+                Box("Canoe, solid", at + Vector3.up * 0.3f, yaw, new Vector3(beam, 0.6f, s.lng));
+                if (!s.upturned) Box("Outrigger, solid", at + turn * new Vector3(1.75f, 0.2f, 0f), yaw, new Vector3(0.25f, 0.4f, s.lng * 0.62f));
+            }
+            else if (s.kind == HomeShoreKind.NetRack)
+                for (int k = -1; k <= 1; k += 2)
+                {
+                    var p = s.at + along * (k * s.lng * 0.5f);
+                    Box("Rack post, solid", new Vector3(p.x, plan.Ground(p) + RackHigh * 0.5f, p.y), yaw, new Vector3(RackPost, RackHigh, RackPost));
+                }
+        }
+        foreach (var t in plan.things)
+            if (t.kind == ThingKind.Woodpile && !t.inside)
+                Box("Woodpile, solid", new Vector3(t.at.x, t.y + WoodpileHigh * 0.5f, t.at.y), t.turn, new Vector3(t.half.x * 2f, WoodpileHigh, t.half.y * 2f));
     }
 
     static void Canoe(KitRecipe r, float length, bool upturned)

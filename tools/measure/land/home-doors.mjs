@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Into every home of the starting village by its door, walked from the fire (C149's review): Play mode in the open Editor, the player stood by the village's fire and walked by script along the plan's ways to each home's door and into its room, then out again the same way; for each home whether it got in, where it stuck, the highest step it met and the feet over the floor inside; "home doors: as meant" when every home was walked into and out of. --only <names, a part of each> walks only those.
+// Into every home of the starting village by its door, walked from the fire (C149's review; the canoe shed is walked into when its floor under its roof is reached, its canoe being solid): Play mode in the open Editor, the player stood by the village's fire and walked by script along the plan's ways to each home's door and into its room, then out again the same way; for each home whether it got in, where it stuck, the highest step it met and the feet over the floor inside; "home doors: as meant" when every home was walked into and out of. --only <names, a part of each> walks only those.
 import * as editor from '../../lib/editor.mjs';
 
 const usage = `node tools/measure/land/home-doors.mjs [--hour 10] [--only <a,b>] [--verbose]`;
@@ -92,8 +92,10 @@ try {
     const start = [fire[0] + off[0] / len * 1.6, fire[1] + off[1] / len * 1.6];
     await stand(start, route[0]);
     const into = await walk(route);
-    const inside = (await ev(`var f = s.transform.position; var h = plan.huts[${h.i}]; return string.Format(inv, "{0:0.00} {1:0.00}", (new UnityEngine.Vector2(f.x - h.at.x, f.z - h.at.y)).magnitude, f.y - h.floor);`)).split(' ').map(Number);
-    if (!into.got) {
+    const inside = (await ev(`var f = s.transform.position; var h = plan.huts[${h.i}]; return string.Format(inv, "{0:0.00} {1:0.00} {2:0.00}", (new UnityEngine.Vector2(f.x - h.at.x, f.z - h.at.y)).magnitude, f.y - h.floor, h.Outside(new UnityEngine.Vector2(f.x, f.z)));`)).split(' ').map(Number);
+    const underItsRoof = h.form === 'Shed' && inside[2] < -0.3 && Math.abs(inside[1]) < 0.15;
+    if (!into.got && underItsRoof) console.log(`     ${h.name}: stopped by what it keeps ${into.left.toFixed(2)} m short of its middle, on its floor under its roof (an open shed is walked into when stood under its roof)`);
+    if (!into.got && !underItsRoof) {
       check(false, `${h.name} (${h.form}, ${h.raise}): stuck ${into.left.toFixed(2)} m short of way point ${into.at + 1} of ${route.length} at ${into.foot.map((v) => v.toFixed(2)).join(', ')} (${inside[0].toFixed(2)} m from its middle, the feet ${inside[1].toFixed(2)} m over its floor)`);
       continue;
     }
