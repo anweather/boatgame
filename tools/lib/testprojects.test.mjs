@@ -70,6 +70,6 @@ test('the module projects T141 narrowed hold only their own module and what the 
   const beyond = Object.fromEntries(extras(base).map((e) => [e.module, e.extra.map((m) => m.module).sort()]));
   assert.deepEqual(beyond.patches, []);
   assert.deepEqual(beyond.save, []);
-  assert.deepEqual(beyond.landplan, ['citykindfaces', 'islandmaker', 'materials']);
-  assert.deepEqual(beyond.sky, ['citykindfaces', 'editor', 'islandmaker', 'materials', 'paths', 'save', 'sea']);
+  assert.deepEqual(beyond.landplan, ['citykindfaces', 'islandmaker', 'kit', 'materials']);
+  assert.deepEqual(beyond.sky, ['citykindfaces', 'editor', 'islandmaker', 'kit', 'materials', 'paths', 'save', 'sea']);
 });

@@ -397,7 +397,7 @@ and the sailing word follows once in brackets.
 
 **Ship's room**
 : The box a yard's recipe keeps clear for the ship's hull on her cradle (C36, `KitRecipe.ShipOn`, `HoldsShip`): her
-  beam by her hull's height with its keel and rail by her length (`KitRecipe.ShipNeeds`, 7 x 6.1 x 28 m), nothing of
+  beam by her hull's height with its keel and rail by her length (`ShipBerth.Needs`, 7 x 6.1 x 28 m), nothing of
   the yard inside it, the keel blocks below it and the shores outside it. Every theme's yard has one, and the giant's
   floating pontoon has one alongside it.
 

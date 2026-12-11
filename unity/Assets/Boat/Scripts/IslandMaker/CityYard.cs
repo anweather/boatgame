@@ -92,7 +92,7 @@ public static class CityYard
             var work = new Earthwork { kind = EarthworkKind.Slip, at = slip.head, to = slip.foot, radius = yard.width * 0.5f, level = slip.headHeight, terrace = yard.depth, depth = FootDepth, rim = Beyond };
             shape.works.Add(work);
             var recipe = KitBuildings.Make(CityThemes.KitOf(plan.theme).id, yard.type.kit, yard.BuildingWidth, yard.BuildingDepth, 1);
-            float z0 = recipe.HoldsShip ? recipe.shipLo.z : yard.BuildingDepth - KitRecipe.ShipNeeds.z, z1 = recipe.HoldsShip ? recipe.shipHi.z : yard.BuildingDepth;
+            float z0 = recipe.HoldsShip ? recipe.shipLo.z : yard.BuildingDepth - ShipBerth.Needs.z, z1 = recipe.HoldsShip ? recipe.shipHi.z : yard.BuildingDepth;
             slip.shipFrom = slip.head + slip.along * z0;
             slip.shipTo = slip.head + slip.along * z1;
             slip.keelFrom = SlopeAt(work, z0);

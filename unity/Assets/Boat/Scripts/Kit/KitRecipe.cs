@@ -139,8 +139,6 @@ public sealed class KitRecipe
 
     public const float ShipKeel = 0.5f, ShipRail = 1f;
 
-    public static Vector3 ShipNeeds => new Vector3(HulkKit.Ship.beam, HulkKit.Ship.depth + ShipKeel + ShipRail, HulkKit.Ship.length);
-
     public void ShipOn(Vector3 lo, Vector3 hi)
     {
         shipLo = lo;

@@ -145,7 +145,7 @@ public static class CapKit
 
     static void RootSlip(KitRecipe r)
     {
-        var need = KitRecipe.ShipNeeds;
+        var need = ShipBerth.Needs;
         float w = r.frontage, d = r.depth, cx = w * 0.5f, half = need.x * 0.5f, keel = 0.9f;
         float z0 = d - need.z - 1.5f, z1 = d - 1.5f, top = keel + need.y;
         KitBuildings.Slab(r, KitPart.Footing, Tuff, new Vector3(cx - 2.6f, 0f, 1.2f), new Vector3(cx + 2.6f, 0.2f, d - 0.05f));

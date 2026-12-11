@@ -98,7 +98,7 @@ outside her beam on both sides. Over her stands an open oak frame on sarsen pads
 thatched; by the street door, either side of the way in, oak baulks stacked on sarsen bearers and a stack of plank sticked
 with ash. At the water's end, beyond the frame, the ash sheer legs, 15 m high, lashed at the head with their tackle and
 guy: the tallest thing on the shore. Her room is kept clear: 7.4 m across, 6.3 m up from her keel's foot and 28.4 m long
-(the ship needs 7 x 6.1 x 28: `KitRecipe.ShipNeeds`), at the plot and at 1.15 and 1.4 times it. It is noisy and on the
+(the ship needs 7 x 6.1 x 28: `ShipBerth.Needs`), at the plot and at 1.15 and 1.4 times it. It is noisy and on the
 water. Here the ship is ordered, and over the game day she takes her keel, frames and planks rise under the legs
 (`onlyHere`). The tar sheds stand downwind of it. A visitor orders a ship here, brings her goods (timber, resin, woven
 sails), and comes back to see her launched.

@@ -594,8 +594,6 @@ public sealed class KitMesh
         return new Color(c.r * ShelteredShade, c.g * ShelteredShade, c.b * ShelteredShade, c.a);
     }
 
-    public static string ByStanding(string look, Standing standing) => standing == Standing.Low ? look + Worn : standing == Standing.High ? look + Fine : look;
-
     public static string Unworn(string look) => look.EndsWith(Worn) ? look.Substring(0, look.Length - Worn.Length) : look.EndsWith(Fine) ? look.Substring(0, look.Length - Fine.Length) : look;
 
     public static Color WornOf(string look, Color c)

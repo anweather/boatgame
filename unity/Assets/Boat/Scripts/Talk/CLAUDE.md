@@ -339,7 +339,7 @@ of its people is in and awake (`AwakeIn`: at home, sheltering or resting at home
 locked, and open for `PassHours` (a game minute) either side of each of its people's walks leaving or reaching it
 (`Passing`). Tested by `core/Tests.Islandmaker/CityDoorsTests.cs`; tool: `dotnet run --project core/Islands -c Release -- doors
 [seed:which ...] [--out <folder>]` (by default Mawas: its doors unlocked by hour and kind); the leaves themselves are the
-building kit's (`IslandMaker/City/KitLeaf.cs`, `unity/docs/building-kit.md`); `docs/design/studies/C62/`.
+building kit's (`Kit/KitLeaf.cs`, `unity/docs/building-kit.md`); `docs/design/studies/C62/`.
 
 ## How talk starts and ends (the owner's answers of 2026-11-26, K32)
 

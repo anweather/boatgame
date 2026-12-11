@@ -86,7 +86,7 @@ public class CityBuildingsTests
         static int Bits(float f) => System.BitConverter.SingleToInt32Bits(f);
         foreach (var l in CityLooks.All)
         {
-            var entry = CityLooks.ColourOf(l.biome, l.source, l.entry);
+            var entry = CityLookSources.ColourOf(l.biome, l.source, l.entry);
             var c = l.Colour;
             Assert.AreEqual((Bits(entry.r), Bits(entry.g), Bits(entry.b), Bits(1f)), (Bits(c.r), Bits(c.g), Bits(c.b), Bits(c.a)), $"{l.id}: {entry} against {c}");
             Assert.AreEqual(KitPalette.SwatchOf(l.Painted, l.kind).Under(l.layer).colour, c, l.id + " is the library's look under its layer");
@@ -115,13 +115,13 @@ public class CityBuildingsTests
         var entries = new HashSet<string>();
         foreach (var l in CityLooks.All)
         {
-            Assert.IsTrue(CityLooks.Has(l.biome, l.source, l.entry), $"{l.id}: {l.source} {l.entry} in {l.biome}");
+            Assert.IsTrue(CityLookSources.Has(l.biome, l.source, l.entry), $"{l.id}: {l.source} {l.entry} in {l.biome}");
             Assert.IsTrue(entries.Add(l.biome + "/" + l.source + "/" + l.entry), $"{l.id}: {l.entry} gives two looks");
             Assert.AreEqual(KitBuildings.City(l.city).biome, l.biome, l.id);
             Assert.IsTrue(System.Enum.TryParse<KitLook>(l.paint, out _), $"{l.id} is painted as {l.paint}, not a kit look");
             var c = l.Colour;
             Assert.AreEqual(1f, c.a, l.id);
-            Assert.AreEqual(CityLooks.ColourOf(l.biome, l.source, l.entry), c, l.id);
+            Assert.AreEqual(CityLookSources.ColourOf(l.biome, l.source, l.entry), c, l.id);
         }
         Assert.AreEqual(CityLooks.All.Length, CityLooks.All.Select(l => l.id).Distinct().Count());
         Assert.AreEqual(new Color(0.25f, 0.24f, 0.26f, 1f), CityLooks.Of("chalk.flint").Colour);
@@ -565,7 +565,7 @@ public class CityBuildingsTests
     public void EveryYardHoldsTheShipByHerLengthAndBeamWithNothingInHerRoom()
     {
         var faults = new List<string>();
-        var needs = KitRecipe.ShipNeeds;
+        var needs = ShipBerth.Needs;
         Assert.AreEqual(new Vector3(ShipPlan.Breadth, ShipPlan.Depth + ShipPlan.KeelDepth + ShipPlan.Rail, ShipPlan.Length), needs, "the ship's room is her beam, her hull's height with its keel and rail, and her length");
         foreach (var (city, r) in Yards(faults))
         {

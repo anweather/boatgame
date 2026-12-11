@@ -1,7 +1,7 @@
 {
     "name": "Boat.CityKinds.Tests",
     "rootNamespace": "",
-    "references": ["Boat.World", "Boat.Goals", "Boat.Talk", "Boat.IslandMaker", "Boat.CityKindFaces", "Boat.CityKinds", "Boat.TestKit", "UnityEngine.TestRunner", "UnityEditor.TestRunner", "Boat.Analyzers"],
+    "references": ["Boat.World", "Boat.Goals", "Boat.Talk", "Boat.IslandMaker", "Boat.CityKindFaces", "Boat.CityKinds", "Boat.TestKit", "UnityEngine.TestRunner", "UnityEditor.TestRunner", "Boat.Kit", "Boat.Analyzers"],
     "includePlatforms": ["Editor"],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

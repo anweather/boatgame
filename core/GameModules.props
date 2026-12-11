@@ -157,6 +157,15 @@
     <GameModuleFile Include="$(Game)CityKinds/Faces/CityZone.cs"                         Module="citykindfaces" />
     <GameModuleFile Include="$(Game)CityKinds/Faces/IKit.cs"                             Module="citykindfaces" />
     <GameModuleFile Include="$(Game)CityKinds/Faces/NightLook.cs"                        Module="citykindfaces" />
+    <GameModuleFile Include="$(Game)Kit/CityLooks.cs"                                    Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/GabledThatch.cs"                                 Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/KitLeaf.cs"                                      Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/KitMesh.cs"                                      Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/KitNoise.cs"                                     Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/KitParts.cs"                                     Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/KitRecipe.cs"                                    Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/KitShell.cs"                                     Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/KitSolid.cs"                                     Module="kit" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/IslandsKeptInTheCore.cs"   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Biome.cs"                                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/BiomeChoice.cs"                          Module="islandmaker" />
@@ -175,7 +184,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/BoneWall.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CapKit.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/ChalkKit.cs"                        Module="islandmaker" />
-    <GameModuleFile Include="$(Game)IslandMaker/City/CityLooks.cs"                       Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/CityLookSources.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CityNight.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CityNights.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CitySkyline.cs"                     Module="islandmaker" />
@@ -195,7 +204,6 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/FjordGroundScatter.cs"      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/ForestGround.cs"            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/ForestGroundScatter.cs"     Module="islandmaker" />
-    <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/GabledThatch.cs"            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/GroundWorks.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/MountainGround.cs"          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/MountainGroundScatter.cs"   Module="islandmaker" />
@@ -215,18 +223,13 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/KitBuildings.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/KitCityCost.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/KitFurnitureFade.cs"                Module="islandmaker" />
-    <GameModuleFile Include="$(Game)IslandMaker/City/KitLeaf.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/KitLikeness.cs"                     Module="islandmaker" />
-    <GameModuleFile Include="$(Game)IslandMaker/City/KitMesh.cs"                         Module="islandmaker" />
-    <GameModuleFile Include="$(Game)IslandMaker/City/KitParts.cs"                        Module="islandmaker" />
-    <GameModuleFile Include="$(Game)IslandMaker/City/KitRecipe.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/KitRoomPlan.cs"                     Module="islandmaker" />
-    <GameModuleFile Include="$(Game)IslandMaker/City/KitShell.cs"                        Module="islandmaker" />
-    <GameModuleFile Include="$(Game)IslandMaker/City/KitSolid.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/KitStair.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/KitWorkshop.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/RookeryKit.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/SaltKit.cs"                         Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/ShipBerth.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/StiltKit.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/TerraceFlights.cs"                  Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/TestGround.cs"                      Module="islandmaker" />

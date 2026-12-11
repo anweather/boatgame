@@ -374,7 +374,7 @@ public static class ChalkKit
 
     static void ShipyardSlip(KitRecipe r)
     {
-        var needs = KitRecipe.ShipNeeds;
+        var needs = ShipBerth.Needs;
         float cx = r.frontage * 0.5f, blocks = 0.9f, stern = r.depth - 2.2f, bow = stern - needs.z - 0.4f;
         var lo = new Vector3(cx - needs.x * 0.5f - 0.2f, blocks, bow);
         var hi = new Vector3(cx + needs.x * 0.5f + 0.2f, blocks + needs.y + 0.2f, stern);
