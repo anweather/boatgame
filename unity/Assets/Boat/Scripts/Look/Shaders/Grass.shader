@@ -16,9 +16,8 @@ Shader "Boat/Grass"
         _Dry ("Dry grass", Color) = (0.52, 0.5, 0.27, 1)
         _Earth ("Bare earth", Color) = (0.43, 0.34, 0.23, 1)
         _PalmShade ("Palm shade", 2D) = "black" {}
-        _PathNear ("How near the hill path", 2D) = "white" {}
+        _PathNear ("How near the worn paths (the path kit)", 2D) = "white" {}
         _PathNearRect ("Its place", Vector) = (0, 0, 0, 0)
-        _PathNearLook ("Its reach and the worn half-width", Vector) = (4, 0.85, 0, 0)
         _PalmShadeRect ("Palm shade's place", Vector) = (0, 0, 0, 0)
         _GroundLayers ("Ground's layers", 2D) = "black" {}
         _GroundLayersRect ("Ground's layers' place", Vector) = (0, 0, 0, 0)
@@ -49,11 +48,11 @@ Shader "Boat/Grass"
             #include "../../Air/Shaders/CloudShadow.hlsl"
             #include "GroundLayers.hlsl"
             #include "GrassWind.hlsl"
+            #include "../../Paths/Shaders/PathKit.hlsl"
             #include "../../World/Shaders/ValleyCells.hlsl"
 
             TEXTURE2D(_PalmShade);
             TEXTURE2D(_GrassOff);
-            TEXTURE2D(_PathNear);
 
             CBUFFER_START(UnityPerMaterial)
             half4 _Grass, _Lush, _Dry, _Earth;
@@ -61,7 +60,7 @@ Shader "Boat/Grass"
             float _GrassShell, _GrassSlab;
             float4 _GrassLook;
             float4 _GrassOffRect;
-            float4 _PathNearRect, _PathNearLook;
+            float4 _PathNearRect;
             CBUFFER_END
 
             struct Attributes
@@ -96,7 +95,7 @@ Shader "Boat/Grass"
                 half2 palmShade = SAMPLE_TEXTURE2D_LOD(_PalmShade, sampler_LinearClamp, (q - _PalmShadeRect.xy) * _PalmShadeRect.zw, 0).rg;
                 GroundLayer layer = GroundLayersAt(q, _GroundLayersRect, n.y, palmShade.g);
                 float clump = GroundNoise(q * 0.27 + 5.3) * 0.6 + GroundNoise(q * 0.113 + 17.9) * 0.4;
-                float bank = smoothstep(2.0, 3.5, SAMPLE_TEXTURE2D_LOD(_PathNear, sampler_LinearClamp, (q - _PathNearRect.xy) * _PathNearRect.zw, 0).r * _PathNearLook.x);
+                float bank = smoothstep(2.0, 3.5, PathAt(q, _PathNearRect).from);
                 float cover = (1.0 - bare * bank) * (1.0 - layer.earth * bank) * (1.0 - input.color.r) * input.color.a;
                 float far = distance(ground, _WorldSpaceCameraPos);
                 float fade = 1.0 - smoothstep(_GrassSway.z, _GrassSway.w, far);
@@ -172,8 +171,7 @@ Shader "Boat/Grass"
                 float slab = _GrassSlab;
                 float tussock = smoothstep(0.25, 0.75, GroundNoise(q * 0.6 + 7.7));
                 float tuft = (0.55 + 0.45 * smoothstep(0.15, 0.7, GroundNoise(q * 1.37 + 3.1))) * lerp(0.6, 1.0, tussock);
-                float fromPath = SAMPLE_TEXTURE2D_LOD(_PathNear, sampler_LinearClamp, (q - _PathNearRect.xy) * _PathNearRect.zw, 0).r * _PathNearLook.x;
-                float3 verge = PathVerge(q, fromPath, _PathNearLook.y);
+                float3 verge = PathVergeAt(q, PathAt(q, _PathNearRect));
                 tuft *= 1.0 + 0.3 * smoothstep(0.05, 0.3, verge.x) * (1.0 - smoothstep(0.6, 1.4, verge.x));
                 float grow = verge.z * min(input.grow.x * (0.62 + 0.38 * tuft) * lerp(0.85, 1.0, tussock), input.grow.w * 1.333);
                 GrassTip best;

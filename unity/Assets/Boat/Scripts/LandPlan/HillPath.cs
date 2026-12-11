@@ -588,6 +588,13 @@ public sealed class HillPath
 
     public float From(Vector2 xz) => From(xz, out _, out _);
 
+    public WornPath AsWorn(int seed)
+    {
+        var line = new List<Vector2>();
+        foreach (var p in points) line.Add(new Vector2(p.x, p.z));
+        return WornPath.Along(line, Worn, 1f, PathGround.Lawn, seed);
+    }
+
     public float Graded(Vector2 xz, float h)
     {
         float k = (xz - Top).magnitude / Pad;

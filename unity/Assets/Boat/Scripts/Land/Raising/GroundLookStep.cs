@@ -5,12 +5,12 @@ public sealed class GroundLookStep : RaisingStep
     public sealed class Made
     {
         public GroundPalette palette;
-        public Texture2D layers, shade, path;
+        public Texture2D layers, shade, path, kinds;
         public Vector4 layersRect, shadeRect, pathRect;
     }
 
     static readonly int PalmShadeId = Shader.PropertyToID("_PalmShade"), PalmShadeRectId = Shader.PropertyToID("_PalmShadeRect");
-    static readonly int PathNearId = Shader.PropertyToID("_PathNear"), PathNearRectId = Shader.PropertyToID("_PathNearRect"), PathNearLookId = Shader.PropertyToID("_PathNearLook");
+    static readonly int PathNearId = Shader.PropertyToID("_PathNear"), PathNearRectId = Shader.PropertyToID("_PathNearRect"), PathKindsId = Shader.PropertyToID("_PathKinds"), PathFarLookId = Shader.PropertyToID("_PathFarLook");
     static readonly int LayersId = Shader.PropertyToID("_GroundLayers"), LayersRectId = Shader.PropertyToID("_GroundLayersRect");
     static readonly int SandId = Shader.PropertyToID("_Sand"), GrassId = Shader.PropertyToID("_Grass"), LushId = Shader.PropertyToID("_Lush"), DryId = Shader.PropertyToID("_Dry");
     static readonly int EarthId = Shader.PropertyToID("_Earth"), RockId = Shader.PropertyToID("_Rock"), WornId = Shader.PropertyToID("_Worn"), WetId = Shader.PropertyToID("_Wet"), ColumnsId = Shader.PropertyToID("_Columns"), GrassLookId = Shader.PropertyToID("_GrassLook"), MadeLookId = Shader.PropertyToID("_MadeLook");
@@ -42,13 +42,17 @@ public sealed class GroundLookStep : RaisingStep
             shading.SetTexture(PalmShadeId, g.shade);
             shading.SetVector(PalmShadeRectId, g.shadeRect);
         }
-        var pathNear = PathNear.Of(plan);
+        var pathNear = PathNear.Of(plan.WornPaths(), plan.centre);
         if (pathNear != null)
         {
-            g.path = RaisedIsland.Map("Near the hill path", pathNear.wide, pathNear.deep, TextureFormat.R8);
+            g.path = RaisedIsland.Map("Near the worn paths", pathNear.wide, pathNear.deep, TextureFormat.RGBA32);
             g.path.SetPixelData(pathNear.cells, 0);
             g.path.Apply(false, true);
-            g.pathRect = new Vector4(pathNear.corner.x, pathNear.corner.y, pathNear.Per.x, pathNear.Per.y);
+            g.pathRect = pathNear.Rect;
+            g.kinds = RaisedIsland.Map("The paths' earth", PathNear.Kinds, 2, TextureFormat.RGBA32);
+            g.kinds.filterMode = FilterMode.Point;
+            g.kinds.SetPixelData(PathEarthLook.Bytes(), 0);
+            g.kinds.Apply(false, true);
             PathShade(shading, g);
         }
         foreach (var part in island.near) part.SetPropertyBlock(shading);
@@ -89,6 +93,7 @@ public sealed class GroundLookStep : RaisingStep
         var g = island.Of<Made>();
         RaisedIsland.Destroy(g.shade);
         RaisedIsland.Destroy(g.path);
+        RaisedIsland.Destroy(g.kinds);
         RaisedIsland.Destroy(g.layers);
     }
 
@@ -96,7 +101,8 @@ public sealed class GroundLookStep : RaisingStep
     {
         block.SetTexture(PathNearId, g.path);
         block.SetVector(PathNearRectId, g.pathRect);
-        block.SetVector(PathNearLookId, new Vector4(PathNear.Range, HillPath.Worn, 0f, 0f));
+        block.SetTexture(PathKindsId, g.kinds);
+        block.SetVector(PathFarLookId, new Vector4(PathFar.From, PathFar.Till, PathFar.Over, PathFar.Soft));
     }
 
     static void Colour(MaterialPropertyBlock block, GroundPalette palette, bool ground)

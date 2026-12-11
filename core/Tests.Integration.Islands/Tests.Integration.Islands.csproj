@@ -7,5 +7,6 @@
     <Compile Include="$(Game)LandPlan/Tests/SeededIslands.cs" Link="Tests/%(Filename)%(Extension)" />
     <BoatModule Include="world;landplan;patches;citykindfaces;islandmaker;air;far;sky;sea;look;boatplan;land;boats;player" />
     <BoatModule Include="materials" />
+    <BoatModule Include="paths" />
   </ItemGroup>
 </Project>

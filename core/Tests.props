@@ -45,6 +45,7 @@
     <BoatTest Include="$(Game)LandPlan/Tests/ForestIslandTests.cs" Project="integration.islands" Why="the forest island's plan (landplan) against the early wind and the home swell (sky, sea), the curve of the world (far) and its ground's layers (look)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/ForestKindsTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/PathNearTests.cs" Project="landplan" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Paths/PathKitTests.cs" Project="paths" />
     <BoatTest Include="$(Game)LandPlan/Tests/ForestTreeTests.cs" Project="landplan" />
     <BoatTest Include="$(Game)LandPlan/Tests/FallsShapeTests.cs" Project="landplan" />
     <BoatTest Include="$(Game)LandPlan/Tests/OldShrineTests.cs" Project="landplan" />

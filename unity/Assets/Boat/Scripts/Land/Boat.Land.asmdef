@@ -1,7 +1,7 @@
 {
     "name": "Boat.Land",
     "rootNamespace": "",
-    "references": ["Boat.Materials", "Boat.World", "Boat.LandPlan", "Boat.Air", "Boat.Far", "Boat.Sky", "Boat.Sea", "Boat.Look", "Boat.Patches", "Boat.Save", "Boat.Games", "Boat.BoatPlan", "Unity.InputSystem", "Unity.Collections", "Unity.Mathematics", "Boat.Analyzers"],
+    "references": ["Boat.Materials", "Boat.World", "Boat.LandPlan", "Boat.Paths", "Boat.Air", "Boat.Far", "Boat.Sky", "Boat.Sea", "Boat.Look", "Boat.Patches", "Boat.Save", "Boat.Games", "Boat.BoatPlan", "Unity.InputSystem", "Unity.Collections", "Unity.Mathematics", "Boat.Analyzers"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

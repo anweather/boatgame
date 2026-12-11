@@ -498,9 +498,9 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   darker at the foot. None where the land's shader has
   no grass (`GroundGreen`, `GroundBare`, the layers' bare earth, the reef), and none where `GrassPlan.Clear` says
   (the patch's vertex colour a): the village (1.25 times its round), the way to the dock and round the
-  shrine, under 0.9 m. **The hill path (F63):** `PathNear` (plain C#, `LandPlan/`) bakes each place's distance to the
-  path's line into a byte map of 0.33 m cells (`_PathNear`, `_PathNearRect`, `_PathNearLook`: its reach and
-  `HillPath.Worn`), set by `GroundLookStep` on the land's and the grass's blocks; `PathVerge` (`GroundLayers.hlsl`)
+  shrine, under 0.9 m. **The hill path (F63):** made by the path kit (C172, `Scripts/Paths/`, its `CLAUDE.md`): `HillPath.AsWorn` hands
+  it the path's line at `HillPath.Worn`, and `PathNear` bakes each place's distance to it into a map of 0.33 m cells
+  (`_PathNear`, `_PathNearRect`), set by `GroundLookStep` on the land's and the grass's blocks; `PathVerge` (`PathKit.hlsl`)
   reads it into the edge (the path's half-width breathing along it, ragged at a metre and a hand), the cover (grass
   to a fringe of tufts reaching over the earth, a few strays only against the edge) and how tall,
   the same in both shaders, so the land draws the earth (pale and dusty in the trodden line, darker and gritty at

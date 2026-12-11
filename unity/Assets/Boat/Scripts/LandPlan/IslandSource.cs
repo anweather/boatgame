@@ -40,6 +40,8 @@ public interface IMadeGround
     Color Stone(IslandRocks.Kind kind);
 
     float Peak { get; }
+
+    IReadOnlyList<WornPath> WornPaths(int seed);
 }
 
 public static class MadeLooks

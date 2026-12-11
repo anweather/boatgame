@@ -21,21 +21,6 @@ float GroundNoise(float2 p)
     return lerp(lerp(GroundHash(i), GroundHash(i + float2(1, 0)), u.x), lerp(GroundHash(i + float2(0, 1)), GroundHash(i + float2(1, 1)), u.x), u.y);
 }
 
-float3 PathVerge(float2 q, float fromPath, float worn)
-{
-    float breathe = worn * (1.0 + (GroundNoise(q * 0.12 + 6.6) - 0.5) * 0.6);
-    float edge = fromPath - breathe - (GroundNoise(q * 0.7 + 2.9) - 0.5) * 0.45 - (GroundNoise(q * 5.0 + 8.1) - 0.5) * 0.14;
-    float cover = smoothstep(0.0, 0.3, edge + (GroundNoise(q * 6.0 + 5.5) - 0.5) * 0.2);
-    float fringe = smoothstep(0.4, 0.8, GroundNoise(q * 4.5 + 1.1)) * smoothstep(-0.2, -0.02, edge);
-    float stray = step(0.9, GroundNoise(q * 7.3 + 9.3)) * smoothstep(-0.16, -0.08, edge) * step(edge, 0.0);
-    return float3(edge, cover, max(cover, max(fringe, stray) * 0.7));
-}
-
-float PathEarth(float3 verge)
-{
-    return 1.0 - smoothstep(0.55, 0.7, verge.y);
-}
-
 float GroundRough(float2 local)
 {
     return GroundNoise(local * 0.35) * 0.6 + GroundNoise(local * 1.7) * 0.4;

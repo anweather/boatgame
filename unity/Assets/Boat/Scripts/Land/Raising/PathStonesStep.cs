@@ -1,4 +1,4 @@
-// The hill path's stones (F63, PathStones): one faceted mesh of small stones on the path's earth, drawn by the island's own material as rock, near only, casting its shadow.
+// The worn paths' stones (the path kit's PathStones, C172; first the hill path's, F63): one faceted mesh of small stones on the path's earth, drawn by the island's own material as rock, near only, casting its shadow.
 using UnityEngine;
 
 public sealed class PathStonesStep : RaisingStep
@@ -12,7 +12,11 @@ public sealed class PathStonesStep : RaisingStep
     public override int MakeOrder => 60;
     public override int RaiseOrder => 20;
 
-    public override void Make(RaisedIsland island) => island.Of<Made>().stones = PathStones.Of(island.plan, island.heights, island.n, island.step);
+    public override void Make(RaisedIsland island)
+    {
+        var plan = island.plan;
+        island.Of<Made>().stones = PathStones.Of(plan.WornPaths(), local => IslandRocks.GroundAt(island.heights, island.n, island.step, plan.half, local), plan.centre);
+    }
 
     public override void Raise(RaisedIsland island)
     {

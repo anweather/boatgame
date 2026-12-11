@@ -33,7 +33,7 @@ public class GrassPlanTests
         int onPath = 0;
         foreach (var p in plan.path.points)
         {
-            Assert.Less(PathNear.Of(plan).At(new Vector2(p.x, p.z) - plan.centre), HillPath.Worn, "on the path, cut by the shader from the path's near map");
+            Assert.Less(PathNear.Of(plan.WornPaths(), plan.centre).At(new Vector2(p.x, p.z) - plan.centre), HillPath.Worn, "on the path, cut by the shader from the path's near map");
             onPath++;
         }
         int clear = 0, tried = 0;
@@ -61,7 +61,7 @@ public class GrassPlanTests
                 heights[j * n + i] = 5f;
                 colors[j * n + i] = new Color32(0, 0, 0, 255);
             }
-        var map = PathNear.Of(plan);
+        var map = PathNear.Of(plan.WornPaths(), plan.centre);
         Assert.IsNotNull(map);
         int near = 0, grassedBefore = 0, unmapped = 0;
         for (int m = 0; m < plan.path.points.Count; m += 4)

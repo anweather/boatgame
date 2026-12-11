@@ -38,6 +38,24 @@ public sealed class MadeGround : IMadeGround
 
     public float Peak => Mathf.Max(shape.recipe.peak, 1f);
 
+    public IReadOnlyList<WornPath> WornPaths(int seed)
+    {
+        var paths = new List<WornPath>();
+        int n = 0;
+        foreach (var w in shape.ways)
+        {
+            n++;
+            if ((w.kind != WayKind.Path && w.kind != WayKind.Track) || w.points.Count < 2) continue;
+            var line = new List<Vector2>();
+            foreach (var p in w.points) line.Add(new Vector2(p.x, p.z));
+            var middle = line[line.Count / 2];
+            var under = UnderAt(middle, out float sand);
+            var ground = sand > 0.5f ? PathGround.Sand : under == MadeLook.High || under == MadeLook.Cliff ? PathGround.Rock : PathGround.Lawn;
+            paths.Add(WornPath.Along(line, Mathf.Min(w.halfWidth, PathNear.MostHalfWide), w.kind == WayKind.Path ? 0.85f : 0.55f, ground, seed * 131 + n));
+        }
+        return paths;
+    }
+
     public Color Look(MadeLook look) => shape.recipe.biome.Look(GroundOf(look)).colour;
 
     public Color Look(MadeLook look, Vector2 local) => shape.hinterland != null && shape.hinterland.Looks(shape, GroundOf(look), local, out var c) ? c : Look(look);
