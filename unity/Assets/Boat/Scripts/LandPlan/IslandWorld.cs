@@ -52,6 +52,18 @@ public sealed class IslandWorld
 
     public IslandOptions Options { get; set; }
 
+    public bool GrowHome(bool grown)
+    {
+        lock (keptLock)
+        {
+            if (Options.homeGrown == grown) return false;
+            Options = Options.WithHomeGrown(grown);
+            kept.Clear();
+            keptOrder.Clear();
+            return true;
+        }
+    }
+
     public IIslandSource Source
     {
         get => Volatile.Read(ref source);
