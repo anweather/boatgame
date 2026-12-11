@@ -58,7 +58,7 @@ public static class CityLooks
         { Mat, (KitLook.Mat, T(1, 1, 1)) },
         { Rubble, (KitLook.Stone, T(1.05, 1.02, 0.97)) },
         { Net, (KitLook.Rope, T(0.55, 0.52, 0.5)) },
-        { Damp, (KitLook.Stone, T(0.46, 0.5, 0.38)) },
+        { Damp, (KitLook.Stone, T(0.78, 0.76, 0.68)) },
         { Mossed, (KitLook.Stone, T(0.62, 0.68, 0.52)) },
         { Dulled, (KitLook.Stone, T(0.78, 0.79, 0.7)) },
         { Spattered, (KitLook.Stone, T(0.92, 0.9, 0.84)) },

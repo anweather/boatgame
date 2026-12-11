@@ -13,13 +13,13 @@ public class SettlementPlansKeptTests
 {
     static IEnumerable<TestCaseData> Kept()
     {
-        yield return new TestCaseData("fjord", "6BD95AF076AC9395", (System.Func<string>)(() => PlanDigest.Of(TestGroundVillages.Fjord, AsOld(TestGroundVillages.Plan(FjordVillage.Key)))));
+        yield return new TestCaseData("fjord", "362727868A08DAAA", (System.Func<string>)(() => PlanDigest.Of(TestGroundVillages.Fjord, AsOld(TestGroundVillages.Plan(FjordVillage.Key)))));
         yield return new TestCaseData("coastal", "DFEA4A9C530031A1", (System.Func<string>)(() => PlanDigest.Of(TestGroundVillages.Coastal, AsOld(TestGroundVillages.Plan(CoastalVillage.Key)))));
-        yield return new TestCaseData("field", "8C1CF9D80DED9D54", (System.Func<string>)(() => PlanDigest.Of(TestGroundVillages.Field, AsOld(TestGroundVillages.Plan(FieldVillage.Key)))));
-        yield return new TestCaseData("forest", "5B43E4763C0BFF9D", (System.Func<string>)(() => PlanDigest.Of(TestGroundVillages.ForestPads, ForestVillage.Stumps, AsOld(TestGroundVillages.Plan(ForestVillage.Key)))));
-        yield return new TestCaseData("mountain", "D490247973485EB3", (System.Func<string>)(() => PlanDigest.Of(TestGroundVillages.MountainPads, AsOld(TestGroundVillages.Plan(MountainVillage.Key)))));
-        yield return new TestCaseData("tundra", "C9B1FB0956A11EEE", (System.Func<string>)(() => PlanDigest.Of(TestGroundVillages.TundraPads, AsOld(TestGroundVillages.Plan(TundraVillage.Key)), TundraWet())));
-        yield return new TestCaseData("households", "40D08736225A119B", (System.Func<string>)Households);
+        yield return new TestCaseData("field", "FB5D7D6941FB8043", (System.Func<string>)(() => PlanDigest.Of(TestGroundVillages.Field, AsOld(TestGroundVillages.Plan(FieldVillage.Key)))));
+        yield return new TestCaseData("forest", "1DDF6BBE1021501E", (System.Func<string>)(() => PlanDigest.Of(TestGroundVillages.ForestPads, ForestVillage.Stumps, AsOld(TestGroundVillages.Plan(ForestVillage.Key)))));
+        yield return new TestCaseData("mountain", "545B4B94D01D5675", (System.Func<string>)(() => PlanDigest.Of(TestGroundVillages.MountainPads, AsOld(TestGroundVillages.Plan(MountainVillage.Key)))));
+        yield return new TestCaseData("tundra", "4E4444607150C916", (System.Func<string>)(() => PlanDigest.Of(TestGroundVillages.TundraPads, AsOld(TestGroundVillages.Plan(TundraVillage.Key)), TundraWet())));
+        yield return new TestCaseData("households", "30B1101FCC96F490", (System.Func<string>)Households);
         yield return new TestCaseData("quarter", "23AEA1EA03ECE428", (System.Func<string>)(() => PlanDigest.Of(TestGroundVillages.Quarter)));
     }
 
@@ -56,12 +56,12 @@ public class SettlementPlansKeptTests
 
     static IEnumerable<TestCaseData> Settled()
     {
-        yield return new TestCaseData(FjordVillage.Key, "938E73ACCBB5AB71");
+        yield return new TestCaseData(FjordVillage.Key, "62B4500F17CFE093");
         yield return new TestCaseData(CoastalVillage.Key, "54FF53F8BB08ED8C");
-        yield return new TestCaseData(FieldVillage.Key, "CCF19319F6CA5A0B");
-        yield return new TestCaseData(ForestVillage.Key, "E34083A312E10D82");
-        yield return new TestCaseData(MountainVillage.Key, "27F38CC3620928B1");
-        yield return new TestCaseData(TundraVillage.Key, "887F3EFB39E0894D");
+        yield return new TestCaseData(FieldVillage.Key, "55AD802EA7DA174E");
+        yield return new TestCaseData(ForestVillage.Key, "4C9229D3F7ABC05B");
+        yield return new TestCaseData(MountainVillage.Key, "FBC25B7226EA0A3C");
+        yield return new TestCaseData(TundraVillage.Key, "73A8F5B61551FB9F");
         yield return new TestCaseData(FishingQuarter.Key, "09D9628565049A36");
     }
 
