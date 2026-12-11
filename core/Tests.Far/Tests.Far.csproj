@@ -10,5 +10,6 @@
     <BoatModule Include="sky" Why="the test file WorldShapeTests.cs uses PaceSettings.cs" />
     <BoatModule Include="life" Why="the test file ForestFarTests.cs uses Colony.cs" />
     <BoatModule Include="materials" Why="look's FloraSection.cs uses FloraKind.cs" />
+    <BoatModule Include="paths" Why="the islands' plan hands its worn paths to the path kit (C172)" />
   </ItemGroup>
 </Project>

@@ -39,6 +39,13 @@
     <GameModuleFile Include="$(Game)Strike/StrikeRules.cs"                               Module="strike" />
     <GameModuleFile Include="$(Game)Strike/StrikeTargets.cs"                             Module="strike" />
     <GameModuleFile Include="$(Game)Strike/WaveGroup.cs"                                 Module="strike" />
+    <GameModuleFile Include="$(Game)Paths/PathEarthLook.cs"                              Module="paths" />
+    <GameModuleFile Include="$(Game)Paths/PathFar.cs"                                    Module="paths" />
+    <GameModuleFile Include="$(Game)Paths/PathGround.cs"                                 Module="paths" />
+    <GameModuleFile Include="$(Game)Paths/PathNear.cs"                                   Module="paths" />
+    <GameModuleFile Include="$(Game)Paths/PathStones.cs"                                 Module="paths" />
+    <GameModuleFile Include="$(Game)Paths/PathVerge.cs"                                  Module="paths" />
+    <GameModuleFile Include="$(Game)Paths/WornPath.cs"                                   Module="paths" />
     <GameModuleFile Include="$(Game)LandPlan/BeachPlants.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/FallsShape.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ForestTrees.cs"                             Module="landplan" />
@@ -59,8 +66,6 @@
     <GameModuleFile Include="$(Game)LandPlan/OldShrine.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PalmGroves.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PalmPlan.cs"                                Module="landplan" />
-    <GameModuleFile Include="$(Game)LandPlan/PathNear.cs"                                Module="landplan" />
-    <GameModuleFile Include="$(Game)LandPlan/PathStones.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/WeatherSteering.cs"                         Module="landplan" />
     <GameModuleFile Include="$(Game)ValleyChem/ValleyCellLook.cs"                        Module="valleychem" />
     <GameModuleFile Include="$(Game)ValleyChem/ValleyCells.cs"                           Module="valleychem" />

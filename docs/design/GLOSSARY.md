@@ -1739,6 +1739,13 @@ and the sailing word follows once in brackets.
   host's pace is everyone's, a save keeps it, and `pace.json` beside the save
   sets it.
 
+**Path kit**, a **worn path** and a **trodden area**
+: The one module every worn path in the game is made with (C172, `Boat.Paths`; the user, 2026-12-10: "a path kit we can
+  use on any path"). A **worn path** is handed to it as its middle line, its width along it, how worn it is, the ground
+  it crosses and a seed; a **trodden area** (a doorstep, a fire's ground, a yard) as one point and its reach. From that
+  alone it gives the near map, the **verge** (the grass brought to the earth's ragged edge), the earth by its ground,
+  the stones, and the path's far look as one worn line. The hill path is the first made by it.
+
 **Patch** and **skin** (a boat's, a building's)
 : A small square of one material on a thing's surface (D38): about 25 cm on wood, 50 cm on a sail. Each is dry,
   damp or soaked, and may be warm, smoking, scorched, burning or burnt through; fire passes from patch to patch by

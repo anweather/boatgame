@@ -15,5 +15,6 @@
   <ItemGroup>
     <Compile Include="../Tests/PlainBody.cs" Link="Tests/%(Filename)%(Extension)" />
     <BoatModule Include="materials" />
+    <BoatModule Include="paths" Why="the islands' plan hands its worn paths to the path kit (C172)" />
   </ItemGroup>
 </Project>
