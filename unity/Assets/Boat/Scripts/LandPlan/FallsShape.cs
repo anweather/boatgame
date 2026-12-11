@@ -19,7 +19,7 @@ public sealed class FallsShape
 
     public readonly Piece sheet = new(), pool = new(), stream = new(), mist = new();
     public Vector3 lip, strikes;
-    public float fallSeconds;
+    public float fallSeconds, poolLevel;
 
     public Vector3 Foot(IslandPlan plan) => new(strikes.x + plan.centre.x, strikes.y, strikes.z + plan.centre.y);
 
@@ -31,12 +31,45 @@ public sealed class FallsShape
         var across = new Vector2(-down.y, down.x);
         var lipXZ = t.Pool - down * (TallLand.PoolBack + 0.9f);
         float lipY = Mathf.Max(plan.Height(lipXZ - down * 2f) + TallLand.StreamDeep, t.fallsHigh - TallLand.StreamCut + TallLand.StreamDeep);
+        f.poolLevel = t.poolLevel;
         f.fallSeconds = Mathf.Sqrt(2f * (lipY - t.poolLevel) / Gravity);
         f.lip = Local(plan, lipXZ, lipY);
         f.Sheet(plan, lipXZ, lipY, down, across);
-        f.Pool(plan, t);
-        f.Stream(plan, t, drawn);
-        f.Mist(plan, t, down, across);
+        f.Pool(plan, t.Pool, TallLand.PoolRound + 1.5f);
+        f.Ribbon(plan, t.stream, k => t.streamLevel[k], k => Runs(t, k), drawn, (drop, _) => Mathf.Clamp01(drop / 4f * 6f));
+        f.Mist(plan, down);
+        return f;
+    }
+
+    public const float GrownWater = 0.35f, GrownPool = 6f, RapidsFrom = 0.15f, RapidsFull = 0.6f;
+
+    public static float GrownWhite(float drop, float length) => length > 0.01f ? Mathf.Clamp01((drop / length - RapidsFrom) / (RapidsFull - RapidsFrom)) : 0f;
+
+    public static FallsShape OfGrown(IslandPlan plan, Func<Vector2, float> drawn)
+    {
+        var g = plan.Grown;
+        var f = new FallsShape();
+        var falls = g.falls;
+        int lipAt = falls != null ? Mathf.Clamp(g.fallsLip, 0, falls.at.Count - 2) : -1;
+        if (falls != null)
+        {
+            var lipXZ = falls.at[lipAt];
+            var down = (falls.at[lipAt + 1] - lipXZ).normalized;
+            var across = new Vector2(-down.y, down.x);
+            float lipY = falls.bed[lipAt] + GrownWater;
+            f.poolLevel = falls.bed[lipAt + 1] + GrownWater;
+            f.fallSeconds = Mathf.Sqrt(2f * Mathf.Max(lipY - f.poolLevel, 0.5f) / Gravity);
+            f.lip = Local(plan, lipXZ, lipY);
+            f.Sheet(plan, lipXZ, lipY, down, across);
+            f.Pool(plan, new Vector2(f.strikes.x + plan.centre.x, f.strikes.z + plan.centre.y), GrownPool);
+            f.Mist(plan, down);
+        }
+        foreach (var s in g.streams)
+        {
+            int lip = s == falls ? lipAt : -1;
+            var pool = falls != null ? new Vector2(f.strikes.x + plan.centre.x, f.strikes.z + plan.centre.y) : Vector2.zero;
+            f.Ribbon(plan, s.at, k => s.bed[k] + GrownWater, k => k + 1 < s.at.Count && k != lip && (lip < 0 || ((s.at[k] - pool).magnitude > GrownPool && (s.at[k + 1] - pool).magnitude > GrownPool)), drawn, GrownWhite);
+        }
         return f;
     }
 
@@ -72,13 +105,13 @@ public sealed class FallsShape
         }
         Grid(sheet, SheetRows, SheetAcross);
         var foot = Fallen(lipXZ, lipY, down, fallSeconds);
-        strikes = Local(plan, new Vector2(foot.x, foot.z), plan.tall.poolLevel);
+        strikes = Local(plan, new Vector2(foot.x, foot.z), poolLevel);
     }
 
-    void Pool(IslandPlan plan, TallLand t)
+    void Pool(IslandPlan plan, Vector2 middle, float round)
     {
-        float round = TallLand.PoolRound + 1.5f;
-        pool.at.Add(Local(plan, t.Pool, t.poolLevel));
+        int first = pool.at.Count;
+        pool.at.Add(Local(plan, middle, poolLevel));
         pool.uv.Add(Vector2.zero);
         pool.more.Add(Vector4.zero);
         pool.tint.Add(Color.white);
@@ -86,19 +119,19 @@ public sealed class FallsShape
             for (int k = 0; k < PoolRound; k++)
             {
                 float a = k * Mathf.PI * 2f / PoolRound, r = round * ring / PoolRings;
-                var xz = t.Pool + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
-                pool.at.Add(Local(plan, xz, t.poolLevel));
-                pool.uv.Add(new Vector2(xz.x - t.Pool.x, xz.y - t.Pool.y));
+                var xz = middle + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
+                pool.at.Add(Local(plan, xz, poolLevel));
+                pool.uv.Add(new Vector2(xz.x - middle.x, xz.y - middle.y));
                 pool.more.Add(Vector4.zero);
                 pool.tint.Add(new Color(1f, 1f, 1f, ring == PoolRings ? 0f : 1f));
             }
         for (int k = 0; k < PoolRound; k++)
         {
             int k1 = (k + 1) % PoolRound;
-            pool.tris.Add(0); pool.tris.Add(1 + k1); pool.tris.Add(1 + k);
+            pool.tris.Add(first); pool.tris.Add(first + 1 + k1); pool.tris.Add(first + 1 + k);
             for (int ring = 1; ring < PoolRings; ring++)
             {
-                int a = 1 + (ring - 1) * PoolRound + k, b = 1 + (ring - 1) * PoolRound + k1, c = a + PoolRound, d = b + PoolRound;
+                int a = first + 1 + (ring - 1) * PoolRound + k, b = first + 1 + (ring - 1) * PoolRound + k1, c = a + PoolRound, d = b + PoolRound;
                 pool.tris.Add(a); pool.tris.Add(b); pool.tris.Add(c);
                 pool.tris.Add(b); pool.tris.Add(d); pool.tris.Add(c);
             }
@@ -110,29 +143,29 @@ public sealed class FallsShape
 
     static bool ByTheFalls(TallLand t, Vector2 xz) => (xz - t.Pool).magnitude < TallLand.PoolBack + 2.5f;
 
-    void Stream(IslandPlan plan, TallLand t, Func<Vector2, float> drawn)
+    void Ribbon(IslandPlan plan, List<Vector2> at, Func<int, float> level, Func<int, bool> runsFrom, Func<Vector2, float> drawn, Func<float, float, float> white)
     {
         int last = -1;
         float along = 0f;
-        for (int k = 0; k < t.stream.Count; k++)
+        for (int k = 0; k < at.Count; k++)
         {
-            bool runs = Runs(t, k), ran = k > 0 && Runs(t, k - 1);
+            bool runs = runsFrom(k), ran = k > 0 && runsFrom(k - 1);
             if (!runs && !ran) continue;
-            var a = t.stream[Mathf.Max(k - 1, 0)];
-            var b = t.stream[Mathf.Min(k + 1, t.stream.Count - 1)];
+            var a = at[Mathf.Max(k - 1, 0)];
+            var b = at[Mathf.Min(k + 1, at.Count - 1)];
             var down = (b - a).normalized;
             var side = new Vector2(-down.y, down.x);
-            if (k > 0) along += (t.stream[k] - t.stream[k - 1]).magnitude;
-            float drop = k + 1 < t.stream.Count ? Mathf.Max(t.streamLevel[k] - t.streamLevel[k + 1], 0f) : 0f;
+            if (k > 0) along += (at[k] - at[k - 1]).magnitude;
+            float drop = k + 1 < at.Count ? Mathf.Max(level(k) - level(k + 1), 0f) : 0f;
             int first = stream.at.Count;
             for (int c = -1; c <= 1; c++)
             {
-                var xz = t.stream[k] + side * (c * StreamWide);
-                float y = Mathf.Max(t.streamLevel[k], drawn(xz) + OverGround);
-                if (c != 0) y = Mathf.Min(y, t.streamLevel[k] + 0.25f);
+                var xz = at[k] + side * (c * StreamWide);
+                float y = Mathf.Max(level(k), drawn(xz) + OverGround);
+                if (c != 0) y = Mathf.Min(y, level(k) + 0.25f);
                 stream.at.Add(Local(plan, xz, y));
                 stream.uv.Add(new Vector2(c * StreamWide, along));
-                stream.more.Add(new Vector4(Mathf.Clamp01(drop / 4f * 6f), 0f, 0f, 0f));
+                stream.more.Add(new Vector4(white(drop, k + 1 < at.Count ? (at[k + 1] - at[k]).magnitude : 0f), 0f, 0f, 0f));
                 stream.tint.Add(new Color(1f, 1f, 1f, c == 0 ? 1f : 0f));
             }
             if (last >= 0 && ran)
@@ -146,7 +179,7 @@ public sealed class FallsShape
         }
     }
 
-    void Mist(IslandPlan plan, TallLand t, Vector2 down, Vector2 across)
+    void Mist(IslandPlan plan, Vector2 down)
     {
         uint seed = (uint)plan.seed * 2654435761u + 151u;
         float Next()
@@ -163,7 +196,7 @@ public sealed class FallsShape
             float r = spray ? 3f * Mathf.Sqrt(Next()) : 2f + 7f * Next();
             float a = Next() * Mathf.PI * 2f;
             var xz = foot + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r + (spray ? Vector2.zero : down * (2f + 4f * Next()));
-            var home = Local(plan, xz, t.poolLevel + (spray ? 0.3f : 1f + 2f * Next()));
+            var home = Local(plan, xz, poolLevel + (spray ? 0.3f : 1f + 2f * Next()));
             float size = spray ? 1.2f + 1.3f * Next() : 2.5f + 2f * Next();
             float life = spray ? 2.2f + 1.5f * Next() : 6f + 5f * Next();
             float rise = spray ? 4f + 6f * Next() : 5f + 8f * Next();

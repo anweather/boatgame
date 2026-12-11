@@ -53,7 +53,10 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   level at once. The palms are no longer a thing and an `LODGroup` each: `PalmStand` draws an island's palms many at a
   time with `Boat/Palm Stand` (Boat/Palm's Lit look; its corners pulled from the five shapes of a level in one buffer,
   so a level is one draw for the trunks and one for the fronds), whole within 280 m of each palm's middle
-  (`PalmWholeTo`; the old 140 m line as the PC quality's LoD bias of 2 stretched it, Andrew's choice) and plain past it, cross-faded the same way. Only the palms within 80 m of the eye (`ShadowReach`) cast a shadow (B401): one draw is one batch of every palm in it, drawn again into each of the near shadows' four cascades, so before it the whole island's palms within 280 m went into all four, 2.5 to 3 million triangles a frame in the village views; past 80 m no palm's shadow reaches the 50 m the shadows are drawn to. Up to 8 calls a frame (each level and part, shading or not). Home's palms from 959 draws to 4 calls a frame and
+  (`PalmWholeTo`; the old 140 m line as the PC quality's LoD bias of 2 stretched it, Andrew's choice) and plain past it, cross-faded the same way,
+  and past 600 m (`PalmPlainTo`, C158) distant (`PalmShape.Detail.Distant`: a short rib and three broad leaflets a side,
+  about a fifth of the plain palm's corners; the grown home's 3,791 palms are mostly that far off), the three bands
+  meeting with no gap (`TreeLevels.Plain(shown, whole, distant)`, `Distant`). Only the palms within 80 m of the eye (`ShadowReach`) cast a shadow (B401): one draw is one batch of every palm in it, drawn again into each of the near shadows' four cascades, so before it the whole island's palms within 280 m went into all four, 2.5 to 3 million triangles a frame in the village views; past 80 m no palm's shadow reaches the 50 m the shadows are drawn to. Up to 12 calls a frame (each of the three levels and two parts, shading or not). Home's palms from 959 draws to 4 calls a frame and
   their shadows (in the Editor, within the frame's noise). `TreeLevels.Off` (`-no-tree-standins`) draws them as before (the palms as things, read when an island is
   raised). `TreeLevelsTests` (core); `node tools/measure/land/tree-standins.mjs <folder> [--film]` pictures and films
   home and the forest island before and after and counts the pops.
@@ -72,9 +75,25 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   ground's far mesh in its own step (`GroundFarStep`), and the meshes are laid without the index check
   (`RaisedIsland.MakeMesh`: `SetIndexBufferData` with `DontValidateIndices`); the island is `Ready` and its collider
   baked only when its last step is done. The far view raises one finished far shape a frame (`FarShapes.RaisedAFrame`),
-  and the reef grows a patch `Reef.RowsAFrame` (6) rows a frame, the same patch to the bit. Each step's cost is named
+  and the reef grows a patch `Reef.RowsAFrame` (6) rows a frame in a scripted run, the same patch to the bit; in play
+  as many rows as fit in `FrameWork` and in `Reef.SliceSeconds` (2 ms, C158: on the grown home the reef's shape costs
+  more to read and far more of it is in view, and it took 7.8 ms a frame). Each step's cost is named
   `<Step>.Raise`, `.Later` and `.Collide` (`Cost`), so the bench's long frames name it. Before, the generated city's
   hand-over (its whole ground and its surf's maps in one frame, and a collection) was 48 to 54 ms.
+- **The making split across the cores (C158):** `GridRows.Each(rows, row)` works out an island's grid a row at a
+  time on every core (the ground's heights and normals, the beach plants' grid, the land's share of the grown home),
+  and a placer's places tried the same way (the groves and the palms' tries, the beach, shore, inland plants, ferns and
+  rocks): each candidate is written only to its own slot, then the spacing checks run on one thread in the order they
+  always did, so what is placed is the same to the bit (`SplitAcrossTheCoresTests` holds it to `GridRows.Serially`).
+  Under 64 rows it runs on the one thread. The spacing checks look only at their own cells (palms, ferns, rocks).
+  The grown home's making on the Mac's Mono build went from 76.6 s to 15.2 s; today's home is about 1.3 s.
+- **The home begun ahead (C158):** `HomeAhead`, before the scene loads, makes the home's plan and begins its making on a
+  worker for `Islands.FirstSeed`, the seed every game opens on, so both run while Unity loads the scene; `Islands`
+  takes it (`HomeAhead.Take`) at its first look when it is the same plan on the same seed made with the same
+  `IslandOptions`, and otherwise drops it and makes the home as before (a save on another seed, `-no-rocks`). The
+  making must not make a Unity object off the main thread (`RaisedIsland.Shading` is made at first use). On the Mac
+  the grown home is solid 20.3 s from the start, not 28.6 s; today's home is unchanged (10.9 s), its making already
+  shorter than the scene's load. `HomeAheadTests` holds the rules.
 - **The near ground packed off the main thread (T79):** `GroundStep.Make` (on the island maker's worker) packs the near
   ground's vertices as the mesh holds them (position, normal, colour and the made island's look, one interleaved
   buffer, `GroundStep.Packed`, `PackedLooks`) and its bounds, so `GroundStep.Raise` on the main thread is one copy into
@@ -152,6 +171,23 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   over the ground; `tools/views/near/valley-isle-views.txt`), and the bench `-bench-isles` (the valley isle and the
   forest island each 1 km off its landing, on its beach and 400 m inland). The sites the dress lays are in its plan
   only: like a made island's minor and major sites, nothing draws them in play yet.
+- **A cliff's relief (C171, the core only; GLOSSARY: cliff relief, cleft, ledge, fallen block).** `CliffRelief`
+  (`Scripts/IslandMaker/CliffRelief.cs`, plain sums, nothing in the game calls it yet) is one function of a place on a cliff
+  face and the seed: `new CliffRelief(rock, seed, length, height)` for a face `length` metres along and `height` up from
+  its foot, `CliffRock` `Bedded` (level beds 1 to 2 m thick, `BedThinnest`, `BedThickest`, some soft and set back, a few
+  proud as ledges, upright joints breaking each run of beds into blocks), `Granite` (sheet joints curving across the face,
+  `SheetAt`, a few open cross joints) or `Basalt` (columns about a metre wide in flows 8 to 14 m thick, the flow tops
+  set back). `Depth(along, up)` is how far the face lies in (positive) or out of the height map's face there, at three
+  sizes: `Form` (the headland's form, `FormReach` 1 m over `FormWave` 90 m, and the `Panel` between two clefts set in or
+  out up to `PanelReach`), `Blocks` (the beds, joints and blocks) with `CleftCut` (a few deep upright clefts, `clefts`,
+  28 to 75 m apart, 4 to 10 m wide, cut 2.8 to 3.8 m back, some from part way up), and `Grain` (`GrainReach`, 5 cm);
+  `Relief` is the blocks and clefts alone. It stays within `MostIn` 5 m in and `MostOut` 2.5 m out, and fades to the
+  height map's face over `EndBlend` (12 m) at each end, so no step over `EndStep` (0.5 m) where it meets it. `Top(along)`
+  is its broken top edge (whole beds gone in runs, notched over each cleft; granite's rounded), `BlockAt` the block a place
+  lies in (between its joints, and its bed's or sheet's or crack's bottom and top), `fallen` the blocks at its foot
+  (`FallenBlock`: where it came from, where it lies along and out, its turn, its size from that block's joints, at most
+  `BlockLongest`), more under the clefts. `CliffReliefTests`; tool `cliff-relief <folder> [seed]` (core/Islands); study
+  `docs/design/studies/cliff-relief/`. The cliff skin, its paint and its distance levels in Unity are C171's other half.
 - **The fjord island (C168, the core only; GLOSSARY: fjord island, site ground).** `FjordIsland.For(seed)`
   (`Scripts/IslandMaker/`, plain sums, not in the game): fixed from home as the valley isle is (D55's way), its middle
   `FjordIsland.Centre`, `Away` 50.5 km at `Bearing` 10 degrees from `World.HomeCentre`, in the cold band; the place clearest

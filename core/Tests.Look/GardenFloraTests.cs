@@ -22,7 +22,10 @@ public class GardenFloraTests
             var plan = IslandPlan.MakeHome(seed);
             var heights = BeachPlants.Heights(plan, out int n, out float step);
             var layers = GroundLayers.Make(heights, n, step, plan.half, GroundLayers.WeatherFrom(seed), plan.seed);
-            return built[seed] = new Built { plan = plan, pieces = GardenFlora.Build(plan, heights, n, step, layers, null, null) };
+            var palms = PalmGroves.Place(plan, seed);
+            var stems = new List<Vector2>();
+            foreach (var p in palms) stems.Add(p.Foot);
+            return built[seed] = new Built { plan = plan, pieces = GardenFlora.Build(plan, heights, n, step, layers, PalmGroves.Shade(palms), stems) };
         }
     }
 
@@ -37,8 +40,8 @@ public class GardenFloraTests
         {
             var b = Of(seed);
             TestContext.Out?.WriteLine($"seed {seed}: {Counts(b.pieces)}");
-            Assert.That(GardenFlora.Count(b.pieces, FloraKind.Breadfruit), Is.InRange(3, 6), $"seed {seed} breadfruit");
-            Assert.That(GardenFlora.Count(b.pieces, FloraKind.Frangipani), Is.InRange(1, 3), $"seed {seed} frangipani");
+            Assert.That(GardenFlora.Count(b.pieces, FloraKind.Breadfruit), Is.InRange(7, 10), $"seed {seed} breadfruit");
+            Assert.That(GardenFlora.Count(b.pieces, FloraKind.Frangipani), Is.InRange(3, 5), $"seed {seed} frangipani");
             Assert.That(GardenFlora.Count(b.pieces, FloraKind.Banana), Is.InRange(3, 6), $"seed {seed} banana");
             Assert.That(GardenFlora.Count(b.pieces, FloraKind.RedHibiscus), Is.InRange(6, 12), $"seed {seed} hibiscus");
             Assert.That(GardenFlora.Count(b.pieces, FloraKind.Croton), Is.InRange(3, 18), $"seed {seed} croton");
@@ -53,7 +56,10 @@ public class GardenFloraTests
         var plan = IslandPlan.MakeHome(1);
         var heights = BeachPlants.Heights(plan, out int n, out float step);
         var layers = GroundLayers.Make(heights, n, step, plan.half, GroundLayers.WeatherFrom(1), plan.seed);
-        var again = GardenFlora.Build(plan, heights, n, step, layers, null, null);
+        var palms = PalmGroves.Place(plan, 1);
+        var stems = new List<Vector2>();
+        foreach (var p in palms) stems.Add(p.Foot);
+        var again = GardenFlora.Build(plan, heights, n, step, layers, PalmGroves.Shade(palms), stems);
         var first = Of(1).pieces;
         Assert.AreEqual(first.Count, again.Count);
         for (int i = 0; i < first.Count; i++)
@@ -133,5 +139,20 @@ public class GardenFloraTests
                 Assert.That(plain.Tris * 5, Is.LessThan(whole.Tris), $"{k} plain under a fifth");
                 Assert.That(whole.Tris, Is.LessThanOrEqualTo(GardenShapes.IsTree(k) ? 3000 : 800), $"{k} budget");
             }
+    }
+
+    [Test]
+    public void TheGardensStandOnGrassNotSand()
+    {
+        foreach (int seed in Seeds)
+        {
+            var b = Of(seed);
+            var heights = BeachPlants.Heights(b.plan, out int n, out float step);
+            foreach (var p in b.pieces)
+            {
+                float upright = BeachPlants.NormalAt(heights, n, step, b.plan.half, p.Local).y;
+                Assert.That(LandLook.GreenAt(p.Local, p.at.y, upright), Is.GreaterThanOrEqualTo(GardenFlora.GrassFrom), $"seed {seed} {p.kind} at {p.Local}");
+            }
+        }
     }
 }

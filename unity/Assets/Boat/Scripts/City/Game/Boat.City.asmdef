@@ -1,7 +1,7 @@
 {
     "name": "Boat.City",
     "rootNamespace": "",
-    "references": ["Boat.World", "Boat.Materials", "Boat.CityKindFaces", "Boat.CityKinds", "Boat.LandPlan", "Boat.Paths", "Boat.Save", "Boat.Sky", "Boat.Air", "Boat.Far", "Boat.Sea", "Boat.Look", "Boat.Land", "Boat.IslandMaker", "Boat.Boats", "Boat.Talk", "Boat.Goals", "Boat.BoatPlan", "Boat.CityLook", "Boat.CityFaces", "Boat.CityScene", "Boat.MadeIslands", "Boat.Analyzers"],
+    "references": ["Boat.World", "Boat.Materials", "Boat.CityKindFaces", "Boat.CityKinds", "Boat.LandPlan", "Boat.Paths", "Boat.Save", "Boat.Sky", "Boat.Air", "Boat.Far", "Boat.Sea", "Boat.Look", "Boat.Land", "Boat.IslandMaker", "Boat.Boats", "Boat.Talk", "Boat.Goals", "Boat.BoatPlan", "Boat.CityLook", "Boat.CityFaces", "Boat.CityScene", "Boat.MadeIslands", "Boat.Kit", "Boat.KitDrawn", "Boat.Analyzers"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

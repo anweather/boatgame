@@ -23,6 +23,7 @@ public class GrownDressingTests
         public List<BeachPlants.Piece> beach;
         public List<FloraPiece> shore, garden;
         public IslandRocks.Made rocks;
+        public GroundLayers.Map layers;
         public List<Vector2> spots;
     }
 
@@ -36,7 +37,8 @@ public class GrownDressingTests
             var plan = grown ? IslandPlan.MakeGrownHome(seed) : IslandPlan.MakeHome(seed);
             d = new Dressed { plan = plan };
             d.heights = BeachPlants.Heights(plan, out d.n, out d.step);
-            var layers = GroundLayers.Make(d.heights, d.n, d.step, plan.half, GroundLayers.WeatherFrom(seed), plan.seed, plan.AnchorShift);
+            var layers = GroundLayers.Make(d.heights, d.n, d.step, plan.half, GroundLayers.WeatherFrom(seed), plan.seed, plan.AnchorShift, GrownGroundLook.WetOf(plan));
+            d.layers = layers;
             var options = new IslandOptions();
             d.palms = PalmGroves.Place(plan, seed);
             var standing = d.palms.Select(p => p.Foot).ToList();
@@ -60,6 +62,68 @@ public class GrownDressingTests
     }
 
     static GrownHome Kept(int seed) => Dress(seed, true).plan.Grown;
+
+    [TestCase(1), TestCase(13)]
+    public void OnTheKeptGroundTheGroundsLayersAreAsWithoutTheRidgesWet(int seed)
+    {
+        var grown = Dress(seed, true);
+        var plan = grown.plan;
+        var plain = GroundLayers.Make(grown.heights, grown.n, grown.step, plan.half, GroundLayers.WeatherFrom(seed), plan.seed, plan.AnchorShift);
+        int kept = 0;
+        for (int j = 0; j < grown.n; j += 3)
+            for (int i = 0; i < grown.n; i += 3)
+            {
+                var local = new Vector2(-plan.half + i * grown.step, -plan.half + j * grown.step);
+                if (!Inside(plan.Grown, plan.centre + local, 0f)) continue;
+                kept++;
+                int k = (j * grown.n + i) * 4;
+                for (int c = 0; c < 4; c++) Assert.AreEqual(plain.rgba[k + c], grown.layers.rgba[k + c], $"seed {seed}: the layer map moved at {local} on the kept ground");
+            }
+        Assert.Greater(kept, 1000);
+    }
+
+    [TestCase(1), TestCase(13)]
+    public void TheCloudForestsGroundIsLushAndSomeOfTheLeeIsGold(int seed)
+    {
+        var grown = Dress(seed, true);
+        var plan = grown.plan;
+        var g = plan.Grown;
+        float lushHigh = 0f, dryLee = 0f;
+        int high = 0, lee = 0;
+        for (int j = 0; j < grown.n; j += 8)
+            for (int i = 0; i < grown.n; i += 8)
+            {
+                var local = new Vector2(-plan.half + i * grown.step, -plan.half + j * grown.step);
+                var xz = plan.centre + local;
+                if (Inside(g, xz, -80f)) continue;
+                var zone = g.Zone(xz);
+                var l = grown.layers.At(local);
+                if (zone == GrownZone.CloudForest || zone == GrownZone.Top) { lushHigh += l.lush; high++; }
+                if (zone == GrownZone.DryLee) { dryLee = Mathf.Max(dryLee, l.dry); lee++; }
+            }
+        TestContext.Out?.WriteLine($"seed {seed}: cloud forest lush {lushHigh / Mathf.Max(1, high):0.00} over {high}; the lee's driest {dryLee:0.00} over {lee}");
+        Assert.Greater(high, 20);
+        Assert.Greater(lushHigh / high, 0.7f, "the cloud forest's ground is lush");
+        if (lee > 0) Assert.Greater(dryLee, 0.5f, "some of the lee is gold");
+    }
+
+    [TestCase(1), TestCase(13)]
+    public void TheRidgesTopsCarryBouldersNotOutcropsTheSizeOfAHouse(int seed)
+    {
+        var grown = Dress(seed, true);
+        var g = grown.plan.Grown;
+        int outcrops = 0, boulders = 0;
+        foreach (var r in grown.rocks.rocks)
+        {
+            var at = At(grown.plan, r.at);
+            if (Inside(g, at, 0f)) continue;
+            if (r.kind == IslandRocks.Kind.Outcrop) outcrops++;
+            if (r.kind == IslandRocks.Kind.Boulder && grown.plan.Height(at) > 0.55f * g.peak) boulders++;
+        }
+        TestContext.Out?.WriteLine($"seed {seed}: {outcrops} outcrops off the kept ground, {boulders} boulders on the tops");
+        Assert.AreEqual(0, outcrops);
+        Assert.Greater(boulders, 0, "the tops are not bare of rock");
+    }
 
     static bool Inside(GrownHome g, Vector2 world, float margin) => g.kept.Any(p => p.Outside(world) <= -margin);
 

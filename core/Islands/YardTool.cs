@@ -104,7 +104,7 @@ public static class YardTool
             if (plan.slip != null)
             {
                 pic.Line(new[] { plan.slip.head, plan.slip.foot }, CityThemes.YardWide * 0.5f, 0.75f, 0.55f, 0.95f);
-                pic.Line(new[] { plan.slip.shipFrom, plan.slip.shipTo }, KitRecipe.ShipNeeds.x * 0.5f, 0.95f, 0.95f, 0.95f);
+                pic.Line(new[] { plan.slip.shipFrom, plan.slip.shipTo }, ShipBerth.Needs.x * 0.5f, 0.95f, 0.95f, 0.95f);
                 pic.Line(plan.slip.wayOut, 1f, 0.95f, 0.2f, 0.85f);
             }
             if (plan.slip == null && plan.shipyard != null)

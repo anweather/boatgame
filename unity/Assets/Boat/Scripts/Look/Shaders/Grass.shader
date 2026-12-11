@@ -206,7 +206,7 @@ Shader "Boat/Grass"
                 float tuft = (0.55 + 0.45 * smoothstep(0.15, 0.7, GroundNoise(q * 1.37 + 3.1))) * lerp(0.6, 1.0, tussock);
                 PathHere pathHere = PathAt(q, _PathNearRect);
                 float3 verge = PathVergeAt(q, pathHere);
-                bool nearPath = pathHere.from < 1.3 * pathHere.halfWide + 1.9;
+                bool nearPath = pathHere.mapped > 0.5 && pathHere.from < 1.3 * pathHere.halfWide + 1.9;
                 float grow = min(input.grow.x * (0.62 + 0.38 * tuft) * lerp(0.85, 1.0, tussock), input.grow.w * 1.333) * lerp(1.0, 0.55, smoothstep(0.1, 0.6, off) * _GrassOffRagged);
                 GrassTip best;
                 best.inside = -1.0;

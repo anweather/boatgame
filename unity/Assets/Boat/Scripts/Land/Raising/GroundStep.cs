@@ -69,7 +69,8 @@ public sealed class GroundStep : RaisingStep
         var made = plan.made;
         island.looks = made != null ? new Vector4[n * n] : null;
         island.overs = made != null ? new Vector4[n * n] : null;
-        for (int j = 0; j < n; j++)
+        void Row(int j)
+        {
             for (int i = 0; i < n; i++)
             {
                 var local = new Vector2(-plan.half + i * step, -plan.half + j * step);
@@ -81,9 +82,13 @@ public sealed class GroundStep : RaisingStep
                 island.looks[j * n + i] = MadeLooks.Drawn(made, local, out bool water, out island.overs[j * n + i]);
                 if (water) island.colors[j * n + i].a = 0f;
             }
-        for (int j = 0; j < n; j++)
-            for (int i = 0; i < n; i++)
-                island.normals[j * n + i] = GrassPlan.GroundNormal(island.heights, n, step, i, j);
+        }
+        if (made == null) GridRows.Each(n, Row);
+        else for (int j = 0; j < n; j++) Row(j);
+        GridRows.Each(n, j =>
+        {
+            for (int i = 0; i < n; i++) island.normals[j * n + i] = GrassPlan.GroundNormal(island.heights, n, step, i, j);
+        });
         var g = island.Of<Made>();
         var areas = IslandPlan.FineAreasOf?.Invoke(plan);
         g.skin = areas != null && areas.Count > 0 ? FineGround.Of(areas, island.heights, island.colors, n, step, plan.half, plan.centre, plan.DrawnFine) : null;
@@ -95,7 +100,7 @@ public sealed class GroundStep : RaisingStep
         g.tris = GroundTiles.Grid(n, n, hole);
         g.tiles = GroundTiles.Across(n) > 1 ? GroundTiles.Cut(island.verts, n, hole) : null;
         Pack(island, g);
-        island.layers = GroundLayers.Make(island.heights, n, step, plan.half, GroundLayers.WeatherFrom(island.worldSeed), plan.seed, plan.AnchorShift);
+        island.layers = GroundLayers.Make(island.heights, n, step, plan.half, GroundLayers.WeatherFrom(island.worldSeed), plan.seed, plan.AnchorShift, GrownGroundLook.WetOf(plan));
         int m = (n - 1) / 4 + 1;
         g.farVerts = new Vector3[m * m];
         g.farNormals = new Vector3[m * m];

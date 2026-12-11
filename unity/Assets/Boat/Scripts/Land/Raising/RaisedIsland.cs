@@ -23,7 +23,8 @@ public sealed class RaisedIsland
     public readonly List<Vector2> standing = new();
 
     public Task making, baking;
-    public double makingFrom, makingTo;
+    public double makingFrom, makingTo, raisingFrom;
+    public readonly List<(string step, double seconds)> madeSteps = new();
     public GameObject root;
     public Renderer ground;
     public MeshCollider collider;
@@ -31,7 +32,8 @@ public sealed class RaisedIsland
     public bool solid;
     public int collided;
     public readonly List<Renderer> near = new(), far = new();
-    public readonly MaterialPropertyBlock shading = new();
+    MaterialPropertyBlock shading;
+    public MaterialPropertyBlock Shading => shading ??= new();
     public readonly List<IslandLods> lods = new();
     public Renderer[] parts;
     public bool shown = true;

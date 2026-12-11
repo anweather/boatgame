@@ -104,6 +104,7 @@ public class CloudFeature : ScriptableRendererFeature
         public int traces = 1;
         static readonly Vector2[] Turns = { new(0f, 0f), new(1f, 1f), new(1f, 0f), new(0f, 1f) };
         static readonly int SparseId = Shader.PropertyToID("_CloudSparse");
+        static readonly MaterialPropertyBlock ResolveInputs = new();
 
         readonly RTHandle[] history = new RTHandle[2], raysHistory = new RTHandle[2];
         int write;
@@ -227,17 +228,19 @@ public class CloudFeature : ScriptableRendererFeature
                     builder.SetGlobalTextureAfterPass(raysNext, RaysId);
                     builder.SetRenderFunc((ResolveData d, RasterGraphContext ctx) =>
                     {
-                        d.material.SetTexture(TracedId, (Texture)(RTHandle)d.traced);
-                        d.material.SetTexture(HistoryId, (Texture)(RTHandle)d.kept);
-                        d.material.SetVector(TexelId, d.texel);
-                        d.material.SetTexture(RaysTracedId, (Texture)(RTHandle)d.raysTraced);
-                        d.material.SetTexture(RaysHistoryId, (Texture)(RTHandle)d.raysKept);
-                        d.material.SetFloat(BlendId, d.blend);
-                        d.material.SetFloat(RaysBlendId, d.raysBlend);
-                        d.material.SetFloat(ValidId, d.valid);
-                        d.material.SetVector(MovedId, d.moved);
+                        var own = ResolveInputs;
+                        own.Clear();
+                        own.SetTexture(TracedId, (Texture)(RTHandle)d.traced);
+                        own.SetTexture(HistoryId, (Texture)(RTHandle)d.kept);
+                        own.SetVector(TexelId, d.texel);
+                        own.SetTexture(RaysTracedId, (Texture)(RTHandle)d.raysTraced);
+                        own.SetTexture(RaysHistoryId, (Texture)(RTHandle)d.raysKept);
+                        own.SetFloat(BlendId, d.blend);
+                        own.SetFloat(RaysBlendId, d.raysBlend);
+                        own.SetFloat(ValidId, d.valid);
+                        own.SetVector(MovedId, d.moved);
                         ctx.cmd.SetGlobalFloat(FromPassId, 1f);
-                        ctx.cmd.DrawProcedural(Matrix4x4.identity, d.material, 1, MeshTopology.Triangles, 3);
+                        ctx.cmd.DrawProcedural(Matrix4x4.identity, d.material, 1, MeshTopology.Triangles, 3, 1, own);
                     });
                 }
 

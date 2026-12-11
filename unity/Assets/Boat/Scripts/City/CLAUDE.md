@@ -403,7 +403,7 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
 ## Drawing a kit recipe (C45, for C44 too)
 
 - **In:** one or more `KitRecipe`s (`KitBuildings.Make(city, type, frontage, depth, seed, variant)` for a building,
-  `KitBuildings.Furniture(city, piece)` for a piece), added to a `KitMesh` (`IslandMaker/City/KitMesh.cs`, plain, in
+  `KitBuildings.Furniture(city, piece)` for a piece), added to a `KitMesh` (`Kit/KitMesh.cs`, the kit's module, plain, in
   the core: `KitMeshTests`): `mesh.Add(recipe, corner, turn)` puts the recipe's plot corner at `corner` (the recipe's x
   along its street, z back from it, y up) turned by `turn`; any number of recipes into one `KitMesh`. `mesh.Add(recipe, corner, turn, mirrored: true)` lays it left for right across its plot's street axis (x to
   frontage less x), its normals and winding turned with it (the user's rule: a common building's four blueprints each also

@@ -675,7 +675,7 @@ public sealed class CityBlocks
         var front = p.front.sqrMagnitude > 1e-6f ? p.front.normalized : Vector2.up;
         var side = new Vector2(front.y, -front.x);
         var mid = p.Building;
-        var need = KitRecipe.ShipNeeds;
+        var need = ShipBerth.Needs;
         float top = slip.headHeight + CradleHigh + need.y + ShedOver;
         shedTop = top;
         open++;

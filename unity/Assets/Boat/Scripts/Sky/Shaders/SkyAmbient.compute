@@ -1,10 +1,11 @@
-// The ambient light's nine numbers a colour (spherical harmonics, order 2), from the sky's reflection probe (Sky.cs): its cube projected on the graphics card, read back later.
+// The ambient light's nine numbers a colour (spherical harmonics, order 2), from the sky's reflection probe (Sky.cs): its cube projected on the graphics card, read back later; the haze under the horizon taken at _Below of its light (the ground under a shaded wall is not as bright as the horizon), its own sum kept apart so the reader can give the whole its old strength.
 #pragma kernel Project
 
 TextureCube<float4> _Sky;
 SamplerState sampler_LinearClamp;
 RWStructuredBuffer<float4> _Harmonics;
 uint _Side;
+float _Below;
 
 #define THREADS 256
 groupshared float3 partial[THREADS];
@@ -38,6 +39,7 @@ void Project(uint i : SV_GroupIndex)
     float3 sum[9];
     for (int k = 0; k < 9; k++) sum[k] = 0.0;
     float weight = 0.0;
+    float3 below = 0.0;
     uint perFace = _Side * _Side;
     for (uint t = i; t < perFace * 6; t += THREADS)
     {
@@ -47,6 +49,11 @@ void Project(uint i : SV_GroupIndex)
         float w = 1.0 / pow(dot(d, d), 1.5);
         d = normalize(d);
         float3 c = _Sky.SampleLevel(sampler_LinearClamp, d, 0).rgb * w;
+        if (d.y < 0.0)
+        {
+            below += c;
+            c *= _Below;
+        }
         float b[9];
         Basis(d, b);
         for (int j = 0; j < 9; j++) sum[j] += c * b[j];
@@ -64,6 +71,15 @@ void Project(uint i : SV_GroupIndex)
         if (i == 0) _Harmonics[j] = float4(partial[0], 0.0);
         GroupMemoryBarrierWithGroupSync();
     }
+    partial[i] = below;
+    GroupMemoryBarrierWithGroupSync();
+    for (uint u = THREADS / 2; u > 0; u >>= 1)
+    {
+        if (i < u) partial[i] += partial[i + u];
+        GroupMemoryBarrierWithGroupSync();
+    }
+    if (i == 0) _Harmonics[10] = float4(partial[0], 0.0);
+    GroupMemoryBarrierWithGroupSync();
     partial[i] = weight;
     GroupMemoryBarrierWithGroupSync();
     for (uint s = THREADS / 2; s > 0; s >>= 1)

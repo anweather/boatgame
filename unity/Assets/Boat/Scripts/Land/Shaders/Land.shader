@@ -39,6 +39,7 @@ Shader "Boat/Land"
         _Wet ("How wet the ground is", Float) = 0
         _Litter ("Leaf litter under a canopy", Color) = (0.4, 0.32, 0.22, 1)
         _LitterShare ("How much of the floor under a canopy is litter", Float) = 0
+        _GrownLook ("The grown island: grass up steeper, no sand high up, the noise round today's middle", Vector) = (0, 0, 0, 0)
         _Columns ("Basalt columns in the cliffs", Float) = 0
         _MadeLook ("A generated island's own ground looks", Float) = 0
         _VillageGround ("The village's own ground", 2D) = "black" {}
@@ -108,6 +109,7 @@ Shader "Boat/Land"
         half4 _Sand, _Grass, _Lush, _Dry, _Earth, _Rock, _Reef, _Worn, _Litter;
         float4 _PalmShadeRect, _GroundLayersRect, _VillageGroundRect, _PathNearRect, _PathFarLook;
         float _Wet, _Columns, _MadeLook, _LitterShare, _PathStonesHere;
+        float4 _GrownLook;
         CBUFFER_END
 
         float Hash(float2 p)
@@ -258,7 +260,8 @@ Shader "Boat/Land"
                 SandOverlayCut(p.xz);
                 n = SandOverlayNormal(n, p.xz);
                 #endif
-                float2 q = input.local;
+                float2 qm = input.local;
+                float2 q = qm - _GrownLook.zw;
                 float rough = GroundRough(q);
                 float patchy = Noise(q * 0.06);
 
@@ -288,14 +291,16 @@ Shader "Boat/Land"
                 color *= lerp(half3(1.0, 1.0, 1.0), half3(1.07, 1.04, 0.95), smoothstep(0.8, 3.0, p.y - _SeaLevel) * (1.0 - wet) * wetting);
                 color = lerp(color, color * half3(0.72, 0.68, 0.6), smoothstep(0.18, 0.02, abs(p.y - 0.75 - 0.25 * patchy)) * 0.5);
                 float upright = min(n.y, abs(faceN.y));
-                float green = GroundGreen(p.y, upright, rough, patchy);
-                half2 palmShade = SAMPLE_TEXTURE2D_LOD(_PalmShade, sampler_LinearClamp, (q - _PalmShadeRect.xy) * _PalmShadeRect.zw, 0).rg;
-                GroundLayer layer = GroundLayersAt(q, _GroundLayersRect, n.y, palmShade.g);
+                float green = GroundGreen(p.y, upright + _GrownLook.x, rough, patchy);
+                half2 palmShade = SAMPLE_TEXTURE2D_LOD(_PalmShade, sampler_LinearClamp, (qm - _PalmShadeRect.xy) * _PalmShadeRect.zw, 0).rg;
+                GroundLayer layer = GroundLayersAt(qm, _GroundLayersRect, n.y + _GrownLook.x, palmShade.g);
                 half3 turf = GroundTurf(layer, _Grass.rgb, _Lush.rgb, _Dry.rgb, _Earth.rgb, rough);
                 turf = lerp(turf, _Lush.rgb * half3(0.8, 0.85, 0.8), smoothstep(0.58, 0.72, Noise(q * 0.16)) * 0.55 * (1.0 - layer.dry) * (1.0 - layer.earth));
                 turf = GrassBent(turf, input.bend);
                 half3 grained = MadeTurf(input.made.rgb, layer, rough);
                 input.made.rgb = lerp(input.made.rgb, lerp(grained, GrassBent(grained, input.bend), 0.25), saturate(input.made.a - 1.0));
+                float highUp = _GrownLook.y * smoothstep(4.0, 9.0, p.y);
+                color = lerp(color, _Earth.rgb * (0.8 + 0.3 * rough), highUp);
                 float underBlades = lerp(0.7, 1.0, smoothstep(0.3, 0.7, Noise(q * 0.7 + 83.0))) * (1.0 - smoothstep(0.5 * (_GrassSway.z + _GrassSway.w), _GrassSway.w, distance(p, _WorldSpaceCameraPos)));
                 float2 inVillageAt = (q - _VillageGroundRect.xy) * _VillageGroundRect.zw;
                 underBlades *= step(1e-6, _VillageGroundRect.z) * smoothstep(0.0, 0.08, min(min(inVillageAt.x, inVillageAt.y), min(1.0 - inVillageAt.x, 1.0 - inVillageAt.y))) * (1.0 - smoothstep(0.03, 0.2, palmShade.g));
@@ -304,7 +309,7 @@ Shader "Boat/Land"
                 float litter = _LitterShare * (1.0 - layer.dry);
                 half3 leaves = _Litter.rgb * (0.8 + 0.4 * rough) * lerp(half3(0.85, 0.9, 1.0), half3(1.1, 1.0, 0.85), Noise(q * 1.7));
                 color = lerp(color, leaves, litter * green);
-                float bare = GroundBare(input.color.g, upright, rough, p.y);
+                float bare = GroundBare(input.color.g, upright + _GrownLook.x, rough, p.y);
                 color = lerp(color, _Rock.rgb * (0.7 + 0.6 * rough), bare);
                 float2 jointed = q * 0.55 + float2(0.5 * fmod(floor(q.y * 0.55), 2.0), 0.0);
                 float2 inCell = frac(jointed);
@@ -316,12 +321,12 @@ Shader "Boat/Land"
                 color = lerp(color, madeGround, saturate(input.made.a) * (1.0 - water));
                 color = lerp(color, input.made.rgb * lerp(0.9, 1.05, Noise(q * 0.5)), water);
                 float worn = input.color.b * smoothstep(0.15, 0.55, input.color.b + (Noise(q * 2.3) - 0.5) * 0.5);
-                PathHere pathHere = PathAt(q, _PathNearRect);
-                float3 verge = PathVergeAt(q, pathHere);
+                PathHere pathHere = PathAt(qm, _PathNearRect);
+                float3 verge = PathVergeAt(qm, pathHere);
                 float pathEarth = PathEarthFar(pathHere, verge, distance(p, _WorldSpaceCameraPos), _PathFarLook) * pathHere.mapped * (1.0 - _PathStonesHere);
                 worn = lerp(worn, PathEarthFar(pathHere, verge, distance(p, _WorldSpaceCameraPos), _PathFarLook), pathHere.mapped * (1.0 - _PathStonesHere));
                 half3 trodden = _Worn.rgb * (0.78 + 0.34 * rough) * lerp(half3(1, 1, 1), half3(0.86, 0.9, 0.95), smoothstep(0.6, 0.8, Noise(q * 0.9)));
-                trodden = PathEarthColour(q, pathHere, verge, trodden, _Worn.rgb);
+                trodden = PathEarthColour(qm, pathHere, verge, trodden, _Worn.rgb);
                 trodden = lerp(trodden, trodden * half3(0.62, 0.5, 0.4), 1.0 - smoothstep(0.72, 0.9, upright));
                 color = lerp(color, trodden, worn);
                 half4 village = SAMPLE_TEXTURE2D_LOD(_VillageGround, sampler_LinearClamp, (q - _VillageGroundRect.xy) * _VillageGroundRect.zw, 0);
@@ -361,7 +366,7 @@ Shader "Boat/Land"
                 color = lerp(color, _Reef.rgb * (0.55 + 0.9 * Noise(q * 0.9)) * lerp(half3(1, 1, 1), half3(1.1, 0.8, 0.75), Noise(q * 0.23)), coral);
 
                 color *= 1.0 - palmShade.r;
-                float hollow = GroundLayerMap(q, _GroundLayersRect).r;
+                float hollow = GroundLayerMap(qm, _GroundLayersRect).r;
                 float flat = smoothstep(0.93, 0.985, n.y);
                 float puddle = _Wet * flat * smoothstep(0.62, 0.8, hollow + (Noise(q * 0.35) - 0.5) * 0.35) * smoothstep(1.2, 2.0, p.y) * (1.0 - worn);
                 float damp = _Wet * saturate(green + bare + palmShade.g * 2.0) * (1.0 - 0.8 * litter);
@@ -379,7 +384,7 @@ Shader "Boat/Land"
                     cellSheen = onCells.sheen;
                 }
 
-                float sandy = (1.0 - green) * (1.0 - bare) * (1.0 - worn) * (1.0 - coral) * (1.0 - water);
+                float sandy = (1.0 - green) * (1.0 - bare) * (1.0 - highUp) * (1.0 - worn) * (1.0 - coral) * (1.0 - water);
                 n = normalize(lerp(n, float3(0.0, 1.0, 0.0), water));
                 n = normalize(lerp(n, SandNormal(n, sandShape.steepen), sandy * smoothstep(0.5, 0.75, n.y)));
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));

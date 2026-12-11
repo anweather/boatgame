@@ -513,7 +513,7 @@ public static class StiltKit
 
     static void CanoeYards(KitRecipe r)
     {
-        var needs = KitRecipe.ShipNeeds;
+        var needs = ShipBerth.Needs;
         float w = r.frontage, d = r.depth, cx = w * 0.5f, b = needs.x * 0.5f + 0.1f, keel = 0.8f, zs = d - needs.z - 1.4f, ze = zs + needs.z + 0.2f, top = keel + needs.y + 0.1f;
         r.ShipOn(new Vector3(cx - b, keel, zs), new Vector3(cx + b, top, ze));
         KitParts.Floor(r, Mud, new Vector3(cx - b - 1.2f, 0f, zs - 3f), new Vector3(cx + b + 1.2f, 0.1f, d - 0.05f));

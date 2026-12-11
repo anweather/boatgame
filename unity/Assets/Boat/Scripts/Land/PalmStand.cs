@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -8,7 +9,7 @@ public sealed class PalmStand
 {
     public const string ShaderName = "Boat/Palm Stand";
     public const float ShadeNear = 120f, ShadowReach = 80f;
-    public const int Levels = 2, Parts = 2;
+    public const int Levels = 3, Parts = 2;
     static readonly int PlacesId = Shader.PropertyToID("_PalmPlaces"), VertsId = Shader.PropertyToID("_PalmVerts"), IndicesId = Shader.PropertyToID("_PalmIndices"), RangesId = Shader.PropertyToID("_PalmRanges");
 
     [StructLayout(LayoutKind.Sequential)]
@@ -30,7 +31,7 @@ public sealed class PalmStand
 
         public int Triangles(int level) => triangles[level, 0] + triangles[level, 1];
 
-        public static Shapes Of(Mesh[] whole, Mesh[] plain, Material trunk, Material frond)
+        public static Shapes Of(Mesh[] whole, Mesh[] plain, Mesh[] distant, Material trunk, Material frond)
         {
             var shader = Shader.Find(ShaderName);
             if (shader == null) return null;
@@ -43,6 +44,7 @@ public sealed class PalmStand
             }
             s.Fill(0, whole);
             s.Fill(1, plain);
+            s.Fill(2, distant);
             return s;
         }
 
@@ -118,9 +120,9 @@ public sealed class PalmStand
     readonly List<Patch> patches = new();
     readonly Matrix4x4[] places;
     readonly Vector3[] middles;
-    readonly float[] whole;
+    readonly float[] whole, distant;
     readonly Transform[] lifted;
-    readonly List<Matrix4x4>[] drawn = { new List<Matrix4x4>(), new List<Matrix4x4>(), new List<Matrix4x4>(), new List<Matrix4x4>() };
+    readonly List<Matrix4x4>[] drawn = Enumerable.Range(0, Levels * 2).Select(_ => new List<Matrix4x4>()).ToArray();
     readonly GraphicsBuffer[] buffers = new GraphicsBuffer[Levels * 2];
     readonly MaterialPropertyBlock[,] blocks = new MaterialPropertyBlock[Levels * 2, Parts];
     readonly bool[] shading;
@@ -145,6 +147,7 @@ public sealed class PalmStand
         middles = new Vector3[palms.Count];
         shading = new bool[palms.Count];
         whole = new float[palms.Count];
+        distant = new float[palms.Count];
         lifted = new Transform[palms.Count];
         var toWorld = root.localToWorldMatrix;
         extent = new Bounds(root.position, Vector3.one);
@@ -191,9 +194,11 @@ public sealed class PalmStand
             {
                 float off = Vector3.Distance(eye, middles[palm]);
                 float w = TreeLevels.Toward(whole[palm], off < TreeLevels.PalmWholeTo, at);
+                float d = TreeLevels.Toward(distant[palm], off > TreeLevels.PalmPlainTo, at);
                 bool shades = Shades(off);
-                if (w != whole[palm] || shades != shading[palm]) stale = true;
+                if (w != whole[palm] || d != distant[palm] || shades != shading[palm]) stale = true;
                 whole[palm] = w;
+                distant[palm] = d;
                 shading[palm] = shades;
             }
         }
@@ -210,7 +215,8 @@ public sealed class PalmStand
                     if (lifted[palm] != null) continue;
                     int quiet = shading[palm] ? 0 : 1;
                     Add(drawn[quiet], places[palm], TreeLevels.Whole(1f, whole[palm]));
-                    Add(drawn[2 + quiet], places[palm], TreeLevels.Plain(1f, whole[palm]));
+                    Add(drawn[2 + quiet], places[palm], TreeLevels.Plain(1f, whole[palm], distant[palm]));
+                    Add(drawn[4 + quiet], places[palm], TreeLevels.Distant(1f, whole[palm], distant[palm]));
                 }
             }
         }

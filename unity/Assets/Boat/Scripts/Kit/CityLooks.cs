@@ -36,7 +36,8 @@ public sealed class CityLook
 public static class CityLooks
 {
     public const string Opening = "kit.opening", Window = "kit.window", Glow = "kit.glow", SmokeHole = "kit.smokehole", Rope = "kit.rope", Cloth = "kit.cloth", SailLook = "kit.sail";
-    public const string WornPlank = "kit.wornplank", Tarred = "kit.tarred", FreshPlank = "kit.freshplank", Stone = "kit.stone";
+    public const string WornPlank = "kit.wornplank", Tarred = "kit.tarred", FreshPlank = "kit.freshplank";
+    public const string Stone = "kit.stone";
     public const string Thatch = "kit.thatch", Pole = "kit.pole", Log = "kit.log", Mat = "kit.mat", Plait = "kit.plait", OldPlait = "kit.oldplait", Rubble = "kit.rubble", Net = "kit.net", Damp = "kit.damp", Mossed = "kit.mossed", Dulled = "kit.dulled", Spattered = "kit.splash", Slate = "kit.slate", Turf = "kit.turf", Limewash = "kit.limewash", OldLimewash = "kit.oldlimewash", Cob = "kit.cob", OldThatch = "kit.oldthatch", OldLog = "kit.oldlog", Ember = "kit.ember", EarthFloor = "kit.earthfloor", Lining = "kit.lining", OldPlank = "kit.oldplank", Soot = "kit.soot", Linen = "kit.linen", Madder = "kit.madder", Woad = "kit.woad", Smoked = "kit.smoked";
     public const string Missing = "kit.missing";
     public static readonly string[] Shared = { Opening, Rope, Cloth, SailLook, WornPlank, Tarred, FreshPlank, Stone, Thatch, Pole, Log, Mat, Plait, OldPlait, Rubble, Net, Damp, Mossed, Dulled, Spattered, Slate, Turf, Limewash, OldLimewash, Cob, OldThatch, OldLog, Ember, EarthFloor, Lining, OldPlank, Soot, Linen, Madder, Woad, Smoked };
@@ -59,7 +60,7 @@ public static class CityLooks
         { OldPlait, (KitLook.Mat, T(0.88, 0.84, 0.74)) },
         { Rubble, (KitLook.Stone, T(1.05, 1.02, 0.97)) },
         { Net, (KitLook.Rope, T(0.55, 0.52, 0.5)) },
-        { Damp, (KitLook.Stone, T(0.46, 0.5, 0.38)) },
+        { Damp, (KitLook.Stone, T(0.78, 0.76, 0.68)) },
         { Mossed, (KitLook.Stone, T(0.62, 0.68, 0.52)) },
         { Dulled, (KitLook.Stone, T(0.78, 0.79, 0.7)) },
         { Spattered, (KitLook.Stone, T(0.92, 0.9, 0.84)) },
@@ -180,47 +181,4 @@ public static class CityLooks
     public static bool Known(string id) => IsShared(id) || byId.ContainsKey(id);
 
     public static List<CityLook> For(string city) => new List<CityLook>(System.Array.FindAll(All, l => l.city == city));
-
-    public static Biome BiomeOf(string id) => System.Array.Find(Biomes.All, b => b.id == id);
-
-    public static bool Has(string biome, LookSource source, string entry)
-    {
-        var n = Natures.All;
-        foreach (var nature in n)
-        {
-            if (nature.biome != biome) continue;
-            switch (source)
-            {
-                case LookSource.Stone: return nature.stones.Exists(s => s.name == entry);
-                case LookSource.Plant: return nature.Plant(entry) != null && nature.Plant(entry).colour.a > 0f;
-                case LookSource.Good: return nature.goods.ContainsKey(entry) && System.Array.IndexOf(BiomeOf(biome).goods, entry) >= 0;
-                case LookSource.Made: return nature.made.ContainsKey(entry);
-                default: return Ground(BiomeOf(biome), entry) != null;
-            }
-        }
-        return false;
-    }
-
-    static GroundLook Ground(Biome b, string entry)
-    {
-        if (b == null) return null;
-        foreach (var g in new[] { b.beach, b.low, b.mid, b.high, b.cliff, b.lake, b.road, b.hedge })
-            if (g != null && g.name == entry) return g;
-        foreach (var g in b.Crops)
-            if (g.name == entry) return g;
-        return null;
-    }
-
-    public static Color ColourOf(string biome, LookSource source, string entry)
-    {
-        var n = Natures.Of(biome);
-        switch (source)
-        {
-            case LookSource.Stone: return n.stones.Find(s => s.name == entry).colour;
-            case LookSource.Plant: return n.Plant(entry).colour;
-            case LookSource.Good: return n.goods[entry];
-            case LookSource.Made: return n.made[entry];
-            default: return Ground(BiomeOf(biome), entry).colour;
-        }
-    }
 }

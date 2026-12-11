@@ -397,7 +397,7 @@ and the sailing word follows once in brackets.
 
 **Ship's room**
 : The box a yard's recipe keeps clear for the ship's hull on her cradle (C36, `KitRecipe.ShipOn`, `HoldsShip`): her
-  beam by her hull's height with its keel and rail by her length (`KitRecipe.ShipNeeds`, 7 x 6.1 x 28 m), nothing of
+  beam by her hull's height with its keel and rail by her length (`ShipBerth.Needs`, 7 x 6.1 x 28 m), nothing of
   the yard inside it, the keel blocks below it and the shores outside it. Every theme's yard has one, and the giant's
   floating pontoon has one alongside it.
 
@@ -593,6 +593,14 @@ and the sailing word follows once in brackets.
   stripes running down a face where water seeps. A face is darker toward its foot, and the **water's mark** is the dark
   band of a sea wall's first metres over the water. A **wind-cut mat** is a low shrub the wind keeps flat (the
   krummholz, the juniper), rising toward its lee end, all turned the one way.
+
+**Cliff relief**, **bed**, **joint**, **cleft**, **ledge**, **flow top** and **fallen block** (C171)
+: A cliff's **relief** is how far its face lies in and out of the height map's face, a few metres either way, cut into
+  the rock rather than painted on it (`CliffRelief`). Sediment lies in level **beds** a metre or two thick; upright
+  **joints** (cracks) break a run of beds into blocks, and granite's sheet joints curve across its face. A **cleft** is
+  a deep upright slot cut a few metres back into the face, in shade; a **ledge** is a hard bed standing out of it, its
+  top lit. Basalt stands in columns, each flow of them ending at a **flow top**, a set-back band of broken rock. A
+  **fallen block** lies at the cliff's foot, as large as the joints it came away from.
 
 **The sea's reach**, **embankment**, **boardwalk** and **mooring**
 : How high the sea runs up a great city's shore (C41, `CityShore`): the game has no tide, so it is the surf's highest

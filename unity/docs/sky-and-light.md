@@ -132,6 +132,20 @@ shaders in `Assets/Boat/Shaders/`. The day and the night: D15,
     squared, `SheetTexelsAPixel` (2.5) mips finer; `MarchLod` for the middle puffs, by the march's distance); the
     veils' weather map is read through the cubic filter (`Region2Soft`), so its 1 km texels leave no creases. Films:
     `tools/views/far/b389-horizon-views.txt`, measured by `tools/views/horizon_dashes.py`.
+  - **No flicker at the cloud edges (B404, the user: "some slight flicker on the clouds", day and golden hour, seen in
+    motion only).** With one pixel in four traced, a pixel not traced took `blend` (0.15) of the trace smoothed up to
+    it from that frame's traced pixels, which are a different one of the four each frame: at an edge the smoothed value
+    swung with the cycle, so the edges shimmered in a two- and four-frame beat (4% and 1.5% of the sky's jumping),
+    and the history, read bilinearly, softened on each turn. Now a pixel not traced takes a third as much
+    (`UntracedShareOfBlend`) and a traced one takes `blend` of its own trace: none at all, the four pixels each averaged
+    their own few samples and B389's combing came back (its still view's measure across the edges 1.20 against 0.70
+    before and 0.89 with every pixel traced); a third keeps it at 0.90 and the flicker under the every-pixel one. A
+    sharper read of the history (Catmull-Rom) was tried and changed nothing still and little turning: left out. Films: `tools/views/sky/b404-flicker-views.txt` (noon and golden
+    hour, still and turning 4 degrees a second, each beside the same with every pixel traced, detail 2), measured by
+    `tools/views/cloud_flicker.py` (each frame against the mean of its neighbours in the sky). On 2026-12-11, the PC's
+    build, the mean and 99th percentile of that jump (of 255), before, after and every pixel traced: noon still 0.33
+    and 3.8, 0.18 and 2.1, 0.21 and 3.1; golden still 0.28 and 4.6, 0.16 and 2.5, 0.18 and 3.0; noon turning 0.45 and
+    4.3, 0.33 and 3.0, 0.39 and 4.1; golden turning 0.54 and 6.4, 0.44 and 4.0, 0.49 and 5.3.
   - Rays at sunrise and sunset (B62, B68; `SkyCommon.hlsl`, `RaysShade`):
     the clouds' shadows in the air and on the cirrus, from the sun 6
     degrees below the horizon to 15 up (gone by 20; none by moonlight).
@@ -773,3 +787,14 @@ recompile (blocky clouds, the sea without its sky): run it again.
   frames apart (`play-1.png`, `play-2.png`, the boats and the fires' smoke
   hidden), and prints how far the clouds and the sea's colour differ and the
   drawn sea's highest point in view against the waves' highest crest.
+
+## The shade's colour (C149, the user's wall-shadow pair)
+
+Open shade is lit by the ambient light alone, which in play is the sky probe's cube projected into spherical harmonics
+(`SkyAmbient`, `SkyAmbient.compute`). The cube's lower half is the far haze, as bright as the horizon, so a wall in
+shade took as much light from below as from the sky and read as the lit wall's own colour, only darker. The haze under
+the horizon now counts at `SkyAmbient.Below` (0.15) of its light, and the whole is brought back to the brightness it had
+(`Kept`, by the first number's luminance), so a room is no darker: open shade is lit by the sky above, blue-grey at noon,
+gold at dawn and dusk, beside the sun's warm side. The test grounds' low suns (`TestGroundLight.Golden`, `Raking`) take
+a cool horizon fill to match. The Editor out of Play mode still lights by `DynamicGI.UpdateEnvironment`, without it.
+Pictures: `unity/Builds/pictures/shade/` (r1-before, r2-after, `for-user.jpg`).

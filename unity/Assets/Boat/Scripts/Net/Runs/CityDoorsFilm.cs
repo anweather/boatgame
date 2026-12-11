@@ -39,7 +39,7 @@ public static class CityDoorsFilm
     public static int FirstDoorway(CityScene c, int kit)
     {
         var doors = CityIndoorsShown.Instance;
-        var r = c.Blocks.kits[kit].recipe;
+        KitRecipe r = c.Blocks.kits[kit].recipe;
         if (doors == null || !doors.Ready || r.thresholds.Count == 0) return -1;
         var t0 = r.thresholds[0];
         foreach (var t in r.thresholds) if (t.lo.z < t0.lo.z) t0 = t;
@@ -50,7 +50,7 @@ public static class CityDoorsFilm
     {
         var doors = CityIndoorsShown.Instance;
         var k = c.Blocks.kits[kit];
-        var big = k.recipe.rooms.Find(q => q.walled);
+        KitRoom big = k.recipe.rooms.Find(q => q.walled);
         float most = 0f;
         foreach (var q in k.recipe.rooms)
             if (q.walled && (q.hi.x - q.lo.x) * (q.hi.z - q.lo.z) > most)

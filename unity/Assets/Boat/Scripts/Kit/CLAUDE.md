@@ -1,0 +1,36 @@
+# The building kit (`Boat.Kit`, `Boat.KitDrawn`)
+
+What every new building stands on (C164, step 4 of `docs/design/studies/settlements-in-the-world/`, D56): a building's
+recipe of parts in looks, as plain data, and the mesh data drawn from it. Below the island maker, the great cities and
+the settlements: they all build with it, and it names none of them but the bone city's looks in `KitMesh`, listed in
+`tools/work/cityids-known.txt` until each city look carries its own aged colour and bone form.
+
+## As a module (R25)
+
+- **Is:** `Boat.Kit` (this folder, plain, built in the core): `KitRecipe` (a recipe: its parts, rooms, openings, doors,
+  rests and the ship's room), `KitParts` (the parts as plan shapes: posts, beams, gables, roofs, arches), `KitSolid` (one
+  shape in one look, `SolidShape`, and its triangles, `KitCost`), `KitShell` (a recipe's walled rooms), `KitLeaf` (a
+  door's leaf on its hinge), `KitMesh` (a recipe as mesh data: a skin a look, whole, plain and block, mirrored, the
+  thatch's own), `GabledThatch` (a gabled roof's straw), `CityLooks` (every look's id, paint and swatch layer),
+  `KitNoise` (its hash and smooth noise; the test grounds' `TestGround.Hash` and `Noise` ask it). `Boat.KitDrawn`
+  (`Drawn/`, Unity's half): `KitDrawn` (a `KitMesh` as GameObjects: skins, the paletted far mesh, the materials by look
+  through `MaterialFaces`), `KitLevels` (the levels by distance, as the view's field of view moves them).
+- **Is not:** a city's recipes (`../IslandMaker/City/`, `KitBuildings` and each city's kit), the settlements' plans
+  (`../IslandMaker/City/Grounds/`, `Villages/`), where a look comes from in its biome (`CityLookSources`, the island
+  maker's), the ship's berth (`ShipBerth`), the land's older kit (`../Land/BuildingKit`).
+- **Faces:** `KitRecipe` handed in; `KitMesh` and its skins handed out; `KitDrawn.Draw`, `Skin`, `Paletted` and
+  `KitLevels.Set` for Unity. **May reference:** `Boat.World`, `Boat.Materials` (the paints and swatches),
+  `Boat.CityKindFaces` (`BuildingRole`); the drawer also `Boat.Kit`. Referenced by `Boat.IslandMaker`, the city's
+  assemblies (`Boat.CityLook`, `Boat.CityScene`, `Boat.City`), `Boat.Measure`.
+- **Shaders:** none of its own; `Kit.shader` is the material library's (`../Materials/Shaders/`). **Tests:**
+  `core/Tests.Kit/KitShapesTests.cs` (the shapes, a part's cost, plain and bone forms, a shingle roof's facets:
+  `dotnet test core/Tests.Kit`); every city's recipes drawn by it in `core/Tests.Islandmaker/KitMeshTests.cs` and
+  `CityBuildingsTests.cs`. **Scene:** `Scenes/Modules/KitWorkbench.unity` (the material library, the building kit, the
+  workbench's lit pad, figure and camera, `Editor/WorkbenchPart`); the city's own workbench lays the same part.
+- **Prove a change:** `dotnet test core/Tests.Kit` and `core/Tests.Islandmaker`, `node tools/check/picked.mjs <base>
+  --run`, the lint, `node tools/make/compile.mjs`; the test grounds' village views (`tools/measure/city/ground.mjs`
+  with each `ground-views-<biome>-village.txt`) and the golden views, before and after, compared (C164 held all 141 to
+  the bit).
+- **Gotchas:** the kit draws a look by its id; a new look goes into `CityLooks` with its paint and layer. Nothing here
+  may name a city, an island or a settlement (the lint's module map and its city-id rule).
+- **Doc:** `../../../../docs/building-kit.md`, "The great cities' buildings and furniture as recipes".

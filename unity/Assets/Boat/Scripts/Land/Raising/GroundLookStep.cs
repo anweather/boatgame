@@ -6,13 +6,13 @@ public sealed class GroundLookStep : RaisingStep
     {
         public GroundPalette palette;
         public Texture2D layers, shade, village, path, kinds;
-        public Vector4 layersRect, shadeRect, villageRect, pathRect;
+        public Vector4 layersRect, shadeRect, villageRect, pathRect, grownLook;
     }
 
     static readonly int PalmShadeId = Shader.PropertyToID("_PalmShade"), PalmShadeRectId = Shader.PropertyToID("_PalmShadeRect");
     static readonly int VillageId = Shader.PropertyToID("_VillageGround"), VillageRectId = Shader.PropertyToID("_VillageGroundRect");
     static readonly int PathNearId = Shader.PropertyToID("_PathNear"), PathNearRectId = Shader.PropertyToID("_PathNearRect"), PathKindsId = Shader.PropertyToID("_PathKinds"), PathFarLookId = Shader.PropertyToID("_PathFarLook");
-    static readonly int LayersId = Shader.PropertyToID("_GroundLayers"), LayersRectId = Shader.PropertyToID("_GroundLayersRect");
+    static readonly int LayersId = Shader.PropertyToID("_GroundLayers"), LayersRectId = Shader.PropertyToID("_GroundLayersRect"), GrownLookId = Shader.PropertyToID("_GrownLook");
     static readonly int SandId = Shader.PropertyToID("_Sand"), GrassId = Shader.PropertyToID("_Grass"), LushId = Shader.PropertyToID("_Lush"), DryId = Shader.PropertyToID("_Dry");
     static readonly int EarthId = Shader.PropertyToID("_Earth"), RockId = Shader.PropertyToID("_Rock"), WornId = Shader.PropertyToID("_Worn"), WetId = Shader.PropertyToID("_Wet"), ColumnsId = Shader.PropertyToID("_Columns"), GrassLookId = Shader.PropertyToID("_GrassLook"), MadeLookId = Shader.PropertyToID("_MadeLook");
 
@@ -22,7 +22,7 @@ public sealed class GroundLookStep : RaisingStep
     {
         var plan = island.plan;
         var g = island.Of<Made>();
-        var shading = island.shading;
+        var shading = island.Shading;
         g.palette = plan.made != null ? GroundPalette.Of(plan.made) : GroundPalette.OwnColours(plan.kind) ? GroundPalette.For(plan.kind) : null;
         if (g.palette != null) Colour(shading, g.palette, true);
         var layers = island.layers;
@@ -33,6 +33,8 @@ public sealed class GroundLookStep : RaisingStep
         island.layers = null;
         shading.SetTexture(LayersId, g.layers);
         shading.SetVector(LayersRectId, g.layersRect);
+        g.grownLook = GrownGroundLook.Of(plan);
+        shading.SetVector(GrownLookId, g.grownLook);
         var shade = island.shade;
         if (shade != null)
         {
@@ -94,6 +96,7 @@ public sealed class GroundLookStep : RaisingStep
     {
         block.SetTexture(LayersId, g.layers);
         block.SetVector(LayersRectId, g.layersRect);
+        block.SetVector(GrownLookId, g.grownLook);
         if (g.shade != null) block.SetTexture(PalmShadeId, g.shade);
         block.SetVector(PalmShadeRectId, g.shadeRect);
         if (g.path != null) PathShade(block, g);

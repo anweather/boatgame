@@ -20,8 +20,13 @@ public sealed class PlantsStep : RaisingStep
     public override void Make(RaisedIsland island)
     {
         var plan = island.plan;
-        if (plan.tall != null) return;
         var g = island.Of<Made>();
+        if (plan.tall != null)
+        {
+            g.flora = ZoneFlora.Build(plan, island.heights, island.n, island.step, island.layers, null, island.standing);
+            FloraStand.Prepare();
+            return;
+        }
         var palms = island.Of<PalmsStep.Made>().palms;
         g.fallen = FallenPalms.Place(plan, palms, island.heights, island.n, island.step);
         var stems = new List<Vector2>(island.standing);
@@ -30,6 +35,7 @@ public sealed class PlantsStep : RaisingStep
         var shade = PalmGroves.Shade(palms);
         g.flora = ShoreFlora.Build(plan, island.heights, island.n, island.step, island.layers, shade, g.beach, stems);
         g.flora.AddRange(GardenFlora.Build(plan, island.heights, island.n, island.step, island.layers, shade, stems));
+        g.flora.AddRange(ZoneFlora.ClearOf(ZoneFlora.Build(plan, island.heights, island.n, island.step, island.layers, shade, stems), g.flora));
         var rounds = new List<InlandPlants.Round>();
         foreach (var f in g.flora) rounds.Add(new InlandPlants.Round { at = f.Local, reach = f.Reach * FloraClear });
         foreach (var f in g.fallen)
@@ -38,35 +44,38 @@ public sealed class PlantsStep : RaisingStep
         PlantStand.Prepare();
         FloraStand.Prepare();
         g.inland.AddRange(FallenPalms.Ferns(plan, palms, g.fallen, island.heights, island.n, island.step));
+        if (plan.Grown == null) return;
+        var zones = new GrownForest.Zones(plan);
+        GrownForest.OutOfTheStreams(plan, zones, g.beach, p => new Vector2(p.at.x, p.at.z));
+        GrownForest.OutOfTheStreams(plan, zones, g.flora, p => p.Local);
+        GrownForest.OutOfTheStreams(plan, zones, g.inland, p => new Vector2(p.at.x, p.at.z));
     }
 
     public override void Raise(RaisedIsland island)
     {
         var g = island.Of<Made>();
-        if (g.beach == null || g.inland == null || g.fallen == null) return;
+        if (g.flora == null) return;
         var plan = island.plan;
         var material = island.owner.forestTree;
-        if (material != null)
-        {
-            g.plants = new PlantStand(plan, g.beach, g.inland, g.fallen, material);
-            g.floraStand = new FloraStand(plan, g.flora, material);
-        }
+        if (material != null) g.floraStand = new FloraStand(plan, g.flora, material);
         SolidTrunks.Drop(plan, SolidFloraTrees);
+        var centre = new Vector3(plan.centre.x, 0f, plan.centre.y);
+        foreach (var f in g.flora)
+        {
+            if (f.trunk <= 0f) continue;
+            var foot = centre + f.at;
+            SolidTrunks.Add(plan, SolidFloraTrees, foot, foot + Vector3.up * Mathf.Min(f.size.y * 0.5f, SolidTrunks.High + 0.5f), f.trunk, f.kind.ToString());
+        }
+        if (g.beach == null || g.inland == null || g.fallen == null) return;
+        if (material != null) g.plants = new PlantStand(plan, g.beach, g.inland, g.fallen, material);
         InlandPlants.Keep(new InlandPlants.Stand(plan, g.inland));
         SolidTrunks.Drop(plan, SolidScrewpines);
-        var centre = new Vector3(plan.centre.x, 0f, plan.centre.y);
         foreach (var p in g.inland)
         {
             if (p.kind != InlandPlants.Kind.Screwpine) continue;
             var turn = Quaternion.Euler(0f, p.turn, 0f);
             var foot = centre + p.at;
             SolidTrunks.Add(plan, SolidScrewpines, foot + Vector3.up * (0.08f * p.size.y), foot + turn * Vector3.Scale(new Vector3(0.03f, 0.5f, 0f), p.size), 0.035f * p.size.x + 0.05f, "Screwpine");
-        }
-        foreach (var f in g.flora)
-        {
-            if (f.trunk <= 0f) continue;
-            var foot = centre + f.at;
-            SolidTrunks.Add(plan, SolidFloraTrees, foot, foot + Vector3.up * Mathf.Min(f.size.y * 0.5f, SolidTrunks.High + 0.5f), f.trunk, f.kind.ToString());
         }
         var logs = new GameObject("Fallen palms") { hideFlags = HideFlags.DontSave | HideFlags.NotEditable };
         logs.transform.SetParent(island.root.transform, false);

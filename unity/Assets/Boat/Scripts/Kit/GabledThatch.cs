@@ -1,13 +1,14 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A cottage's gabled thatch as the starting village's huts have theirs (the user, 2026-12-09: "look at the thatch we already have on the starting village's huts"; ThatchShape), or its turf: each slope laid in courses from the eave up, never even bands: each course a little deeper or shallower than the next, its lower edge ragged and wandering along the ridge in long slow waves, sagging between the rafters, a thin lip of varying depth where it laps the course below, fading to nothing in places, with strands of different lengths hanging past it where it is thick; some courses running out short of a verge, their edge lifting into the course above so no band runs whole from gable to gable; the eave a thick cut butt bulging in and out along its length (a rounded roll over a face of straw ends the thatch's depth, its underside back to the wall), short hairs under it; a ragged verge down each gable; turf laid the same way in sods, lumpy, grass blades standing out of it and a long fringe over the eave. Shades from a small palette picture (StrawColumns by StrawRows: fresh and old straw, turf, each lit and in its lips' shadow), the courses a little lighter or darker each and streaked along their length. Laid in a recipe's frame (x along the ridge, z back, y up) by CottageRoof, carried with the recipe into a KitMesh (KitMesh.thatch) and drawn by the test ground in its tufts' material; the solid body under it stays the recipe's own (the kit's look). Laid bare (not fringed), its strands, hairs and blades are left off, for the thatch seen from past about 40 m (lod-r1).
+// A cottage's gabled thatch as the starting village's huts have theirs (the user, 2026-12-09: "look at the thatch we already have on the starting village's huts"; ThatchShape), or its turf: each slope laid in courses from the eave up, never even bands: each course a little deeper or shallower than the next, its lower edge ragged and wandering along the ridge in long slow waves, sagging between the rafters, a thin lip of varying depth where it laps the course below, its cut ends a shade lighter than the course and lit as its face, so from below it reads as straw's edge and never as a dark crack (lips-r1); the eave's butt face ButtLighter and each bundle's cut ends a little lighter or darker than the next (ButtBundles), so the eave's thick edge reads as cut straw, not one dark band, fading to nothing in places, with strands of different lengths hanging past it where it is thick; some courses running out short of a verge, their edge lifting into the course above so no band runs whole from gable to gable; the eave a thick cut butt bulging in and out along its length (a rounded roll over a face of straw ends the thatch's depth, its underside back to the wall), short hairs under it; a ragged verge down each gable; turf laid the same way in sods, lumpy, grass blades standing out of it and a long fringe over the eave. Shades from a small palette picture (StrawColumns by StrawRows: fresh and old straw, turf, each lit and in its lips' shadow), the courses a little lighter or darker each and streaked along their length. Laid in a recipe's frame (x along the ridge, z back, y up) by CottageRoof, carried with the recipe into a KitMesh (KitMesh.thatch) and drawn by the test ground in its tufts' material; the solid body under it stays the recipe's own (the kit's look). Laid bare (not fringed), its strands, hairs and blades are left off, for the thatch seen from past about 40 m (lod-r1).
 public sealed class GabledThatch
 {
-    public const int StrawColumns = 8, StrawRows = 6, OldRow = 2, TurfRow = 4;
+    public const int StrawColumns = 8, StrawRows = 6, OldRow = 2, TurfRow = 4, LipLighter = 1;
     public const float Body = 0.3f, Proud = 0.015f, Lip = 0.035f, Overlap = 0.12f, Ragged = 0.07f, Column = 0.06f;
     public const float CourseDeep = 0.62f, CourseJitter = 0.75f, TurfJitter = 0.4f, Wave = 0.07f, WaveFrom = 1.3f, WaveTo = 3.4f, Sag = 0.035f, SagSpanFrom = 0.95f, SagSpanTo = 1.4f, Taper = 0.03f, Tilt = 0.06f;
-    public const float Butt = 0.37f, EaveRagged = 0.02f, SoffitUnder = 0.03f, RunOut = 0.16f, RunOutShare = 0.55f, RunOutFrom = 0.7f, RunOutTo = 2.4f, LipBare = 0.006f, StrandLipLeast = 0.012f, StreakShare = 0.1f, ButtBulge = 0.05f;
+    public const float Butt = 0.37f, EaveRagged = 0.02f, SoffitUnder = 0.03f, RunOut = 0.16f, RunOutShare = 0.55f, RunOutFrom = 0.7f, RunOutTo = 2.4f, LipBare = 0.006f, StrandLipLeast = 0.012f, StreakShare = 0.1f, ButtBulge = 0.05f, ButtBundles = 1.6f;
+    public const int ButtLighter = 2;
     public const int ToneFrom = 3, Tones = 2;
     public const float StrandEvery = 0.022f, EaveStrandEvery = 0.03f, StrandFrom = 0.04f, StrandTo = 0.15f, EaveStrandTo = 0.1f, StrandWide = 0.006f, VergeRagged = 0.05f;
     public const float SodDeep = 0.42f, SodLump = 0.035f, BladesAMetre = 80f, BladeFrom = 0.05f, BladeTo = 0.17f, BladeWide = 0.012f, FringeEvery = 0.018f, FringeTo = 0.24f, TurfLog = 0.085f;
@@ -20,7 +21,7 @@ public sealed class GabledThatch
 
     public static Vector2 Straw(int column, int row) => new((Mathf.Clamp(column, 0, StrawColumns - 1) + 0.5f) / StrawColumns, (row + 0.5f) / StrawRows);
 
-    static float U(int i, int j, int salt) => 0.5f + 0.5f * TestGround.Hash(i, j, salt);
+    static float U(int i, int j, int salt) => 0.5f + 0.5f * KitNoise.Hash(i, j, salt);
 
     public readonly struct Laid
     {
@@ -54,7 +55,7 @@ public sealed class GabledThatch
         int courses = l.Courses;
         if (c <= 0) return l.Slope;
         if (c >= courses) return 0f;
-        float Weight(int k) => 1f + (l.turf ? TurfJitter : CourseJitter) * TestGround.Hash(k, l.Salt(side), 1531);
+        float Weight(int k) => 1f + (l.turf ? TurfJitter : CourseJitter) * KitNoise.Hash(k, l.Salt(side), 1531);
         float done = 0f, all = 0f;
         for (int k = 0; k < courses; k++)
         {
@@ -77,8 +78,8 @@ public sealed class GabledThatch
     {
         int salt = l.Salt(side) + c * 17;
         float edge = Edge(l, side, c);
-        if (c == 0) return edge + EaveRagged * TestGround.Noise(x * 9f, 0.5f, salt + 1541) + 0.4f * SagAt(l, side, x);
-        float rag = (l.turf ? 0.35f : 1f) * Ragged * (0.55f * TestGround.Hash(Mathf.RoundToInt(x * 53f), salt, 1503) + 0.45f * TestGround.Noise(x * 4.1f, c * 2.3f, salt + 1543));
+        if (c == 0) return edge + EaveRagged * KitNoise.Noise(x * 9f, 0.5f, salt + 1541) + 0.4f * SagAt(l, side, x);
+        float rag = (l.turf ? 0.35f : 1f) * Ragged * (0.55f * KitNoise.Hash(Mathf.RoundToInt(x * 53f), salt, 1503) + 0.45f * KitNoise.Noise(x * 4.1f, c * 2.3f, salt + 1543));
         float length = Mathf.Lerp(WaveFrom, WaveTo, U(c, salt, 1545));
         float wave = (l.turf ? 0.4f : 1f) * Wave * (0.45f + 0.55f * U(c, salt, 1547)) * Mathf.Sin(x * 2f * Mathf.PI / length + 6.28f * U(c, salt, 1549));
         return edge + rag + wave + 0.8f * SagAt(l, side, x) - RunOut * RunsOut(l, side, c, x);
@@ -98,7 +99,7 @@ public sealed class GabledThatch
     public static float LipAt(Laid l, int side, int c, float x)
     {
         int cs = l.Salt(side) + c * 17;
-        float shown = Mathf.Clamp01(0.2f + 1.1f * TestGround.Noise(x * 2.1f, c * 1.9f, cs + 1555));
+        float shown = Mathf.Clamp01(0.2f + 1.1f * KitNoise.Noise(x * 2.1f, c * 1.9f, cs + 1555));
         return Lip * shown * (1f - RunsOut(l, side, c, x));
     }
 
@@ -130,7 +131,7 @@ public sealed class GabledThatch
                 int cs = salt + c * 17;
                 float proud = ProudAt(l, c);
                 int tone = ToneFrom + Mathf.FloorToInt(U(c, cs, 1501) * (Tones - 0.01f));
-                int Shade(float x, int i, int k) => Mathf.Clamp(tone + Mathf.RoundToInt(1.4f * TestGround.Noise(x * 0.45f, (c + 0.3f * k) * 0.45f, salt + 1551)) + (U(i, cs + k, 1505) < StreakShare ? -1 : U(i, cs + k, 1505) > 1f - StreakShare ? 1 : 0), 0, StrawColumns - 1);
+                int Shade(float x, int i, int k) => Mathf.Clamp(tone + Mathf.RoundToInt(1.4f * KitNoise.Noise(x * 0.45f, (c + 0.3f * k) * 0.45f, salt + 1551)) + (U(i, cs + k, 1505) < StreakShare ? -1 : U(i, cs + k, 1505) > 1f - StreakShare ? 1 : 0), 0, StrawColumns - 1);
                 float top = Top(l, side, c);
                 int rows = l.turf ? 3 : 2;
                 var lows = new Vector3[columns + 1];
@@ -145,7 +146,7 @@ public sealed class GabledThatch
                     {
                         float t = (float)k / rows;
                         float d = Mathf.Lerp(low, top, t);
-                        float lump = l.turf ? SodLump * TestGround.Noise(x * 2.3f, d * 2.6f, cs + 1553) : 0f;
+                        float lump = l.turf ? SodLump * KitNoise.Noise(x * 2.3f, d * 2.6f, cs + 1553) : 0f;
                         grid[k, i] = At(x, d, proud - sag - Taper * t + lump * (k == 0 ? 0.5f : 1f));
                     }
                     lows[i] = grid[0, i];
@@ -155,10 +156,10 @@ public sealed class GabledThatch
                 for (int i = 0; i < columns; i++)
                 {
                     float xa = Xi(i);
-                    var n = (outward + Vector3.right * (Tilt * TestGround.Hash(i, cs, 1557)) + down * (0.6f * Tilt * TestGround.Hash(i, cs, 1559))).normalized;
+                    var n = (outward + Vector3.right * (Tilt * KitNoise.Hash(i, cs, 1557)) + down * (0.6f * Tilt * KitNoise.Hash(i, cs, 1559))).normalized;
                     for (int k = 0; k < rows; k++)
                         g.Quad(grid[k, i], grid[k, i + 1], grid[k + 1, i + 1], grid[k + 1, i], n, Straw(Shade(xa, i, k), row), Straw(Shade(xa, i, k + 1), row));
-                    if (c > 0 && !l.turf && lips[i] + lips[i + 1] > 2f * LipBare) g.Quad(lipped[i], lipped[i + 1], lows[i + 1], lows[i], (down * 0.3f + outward * 0.7f).normalized, Straw(Shade(xa, i, 0), row), Straw(Shade(xa, i, 0), row));
+                    if (c > 0 && !l.turf && lips[i] + lips[i + 1] > 2f * LipBare) g.Quad(lipped[i], lipped[i + 1], lows[i + 1], lows[i], outward, Straw(Mathf.Min(Shade(xa, i, 0) + LipLighter, StrawColumns - 1), row), Straw(Mathf.Min(Shade(xa, i, 0) + LipLighter, StrawColumns - 1), row));
                 }
                 if (c == 0) g.Eave(l, side, columns, Xi, lows, down, outward, row, cs, tone);
                 else if (!l.turf)
@@ -177,7 +178,7 @@ public sealed class GabledThatch
                         var hang = (down * Mathf.Lerp(0.2f, 0.9f, U(k, cs, 1515)) + Vector3.down * 0.5f).normalized;
                         float wide = StrandWide * Mathf.Lerp(0.6f, 1.4f, U(k, cs, 1517));
                         int shade = Mathf.Clamp(tone + (U(k, cs, 1519) > 0.5f ? 1 : -1), 0, StrawColumns - 1);
-                        g.Strand(root, hang * length, Vector3.right * wide, outward, Straw(shade, row + 1), Straw(shade, row));
+                        g.Strand(root, hang * length, Vector3.right * wide, outward, Straw(shade, row), Straw(shade, row));
                     }
                 }
                 if (l.turf) g.Blades(l, side, c, x0, x1, top, At, down, outward, row, cs);
@@ -199,7 +200,7 @@ public sealed class GabledThatch
         for (int i = 0; i <= columns; i++)
         {
             float x = xi(i);
-            float jag = 0.015f * TestGround.Hash(i, cs, 1561) + ButtBulge * TestGround.Noise(x * 0.8f, 0.7f, cs + 1583);
+            float jag = 0.015f * KitNoise.Hash(i, cs, 1561) + ButtBulge * KitNoise.Noise(x * 0.8f, 0.7f, cs + 1583);
             for (int k = 0; k < profile.Length; k++)
             {
                 var p = profile[k];
@@ -216,8 +217,12 @@ public sealed class GabledThatch
                 var n = (down * -tp + outward * td).normalized;
                 if (n.sqrMagnitude < 0.5f) n = down;
                 int shade, r;
-                if (k < 2) { shade = Mathf.Clamp(tone + Mathf.RoundToInt(0.9f * TestGround.Noise(xi(i) * 0.9f, 1.1f, cs + 1563)), 0, StrawColumns - 1); r = row; }
-                else if (k == 2) { shade = l.turf ? Mathf.FloorToInt(U(i, cs, 1565) * 2.99f) : Mathf.Clamp(tone + Mathf.RoundToInt(1.2f * TestGround.Noise(xi(i) * 0.7f, 2.3f, cs + 1567)), 1, StrawColumns - 1); r = l.turf ? row + 1 : row; }
+                if (k < 2) { shade = Mathf.Clamp(tone + Mathf.RoundToInt(0.9f * KitNoise.Noise(xi(i) * 0.9f, 1.1f, cs + 1563)), 0, StrawColumns - 1); r = row; }
+                else if (k == 2)
+                {
+                    shade = l.turf ? Mathf.FloorToInt(U(i, cs, 1565) * 2.99f) : Mathf.Clamp(tone + ButtLighter + Mathf.RoundToInt(1.2f * KitNoise.Noise(xi(i) * 0.7f, 2.3f, cs + 1567) + ButtBundles * KitNoise.Hash(i, cs, 1569)), 1, StrawColumns - 1);
+                    r = l.turf ? row + 1 : row;
+                }
                 else { shade = l.turf ? 0 : 1; r = row + 1; }
                 Quad(ring[i, k], ring[i + 1, k], ring[i + 1, k + 1], ring[i, k + 1], n, Straw(shade, r), Straw(shade, r));
             }
@@ -238,7 +243,7 @@ public sealed class GabledThatch
             float t = (x - xi(i)) / ((x1 - x0) / columns);
             var root = Vector3.Lerp(ring[i, hairAt], ring[i + 1, hairAt], t) + Vector3.Lerp(ring[i, hairAt + 1] - ring[i, hairAt], ring[i + 1, hairAt + 1] - ring[i + 1, hairAt], t) * U(s, cs, 1569) * 0.6f;
             float length = Mathf.Lerp(StrandFrom, l.turf ? FringeTo : EaveStrandTo, U(s, cs, 1571) * U(s, cs, 1573) * 1.3f);
-            var hang = (Vector3.down * 1.4f + down * Mathf.Lerp(0f, 0.5f, U(s, cs, 1575)) + Vector3.right * (0.25f * TestGround.Hash(s, cs, 1577))).normalized;
+            var hang = (Vector3.down * 1.4f + down * Mathf.Lerp(0f, 0.5f, U(s, cs, 1575)) + Vector3.right * (0.25f * KitNoise.Hash(s, cs, 1577))).normalized;
             float wide = (l.turf ? BladeWide : StrandWide) * Mathf.Lerp(0.6f, 1.3f, U(s, cs, 1579));
             int shade = l.turf ? 2 + Mathf.FloorToInt(U(s, cs, 1581) * (StrawColumns - 2.01f)) : Mathf.Clamp(tone + (U(s, cs, 1581) > 0.5f ? 1 : -1), 0, StrawColumns - 1);
             Strand(root, hang * length, Vector3.right * wide, down, Straw(shade, row + 1), Straw(shade, row));
@@ -254,9 +259,9 @@ public sealed class GabledThatch
         {
             float x = Mathf.Lerp(x0, x1, U(k, cs, 1583));
             float d = Mathf.Lerp(top, Low(l, side, c, x), U(k, cs, 1585));
-            float lump = SodLump * TestGround.Noise(x * 2.3f, d * 2.6f, cs + 1553);
+            float lump = SodLump * KitNoise.Noise(x * 2.3f, d * 2.6f, cs + 1553);
             var root = at(x, d, proud + lump - 0.01f);
-            var lean = (outward + down * Mathf.Lerp(0f, 0.7f, U(k, cs, 1587)) + Vector3.right * (0.35f * TestGround.Hash(k, cs, 1589))).normalized;
+            var lean = (outward + down * Mathf.Lerp(0f, 0.7f, U(k, cs, 1587)) + Vector3.right * (0.35f * KitNoise.Hash(k, cs, 1589))).normalized;
             float length = Mathf.Lerp(BladeFrom, BladeTo, U(k, cs, 1591) * U(k, cs, 1593) * 1.3f);
             int shade = 2 + Mathf.FloorToInt(U(k, cs, 1595) * (StrawColumns - 2.01f));
             if (U(k, cs, 1597) < 0.12f) shade = 1;
@@ -274,7 +279,7 @@ public sealed class GabledThatch
             for (int j = 0; j < pieces; j++)
             {
                 float da = slope * j / pieces, db = slope * (j + 1f) / pieces;
-                float ra = VergeRagged * TestGround.Hash(j, salt, 1521) * facing, rb = VergeRagged * TestGround.Hash(j + 1, salt, 1521) * facing;
+                float ra = VergeRagged * KitNoise.Hash(j, salt, 1521) * facing, rb = VergeRagged * KitNoise.Hash(j + 1, salt, 1521) * facing;
                 float top = ProudAt(l, courses - 1) * (1f - da / slope) + ProudAt(l, 0) * (da / slope);
                 var na = at(end + ra, da, top);
                 var nb = at(end + rb, db, top);

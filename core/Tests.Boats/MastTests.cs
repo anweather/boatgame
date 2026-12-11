@@ -106,7 +106,15 @@ public class MastTests
     {
         var (broken, most, _) = Across(5f, 120f, held: true);
         Assert.False(broken);
-        Assert.Greater(most, CreaksSinceB362, "it creaks: the warning sign (B367: since B362 drove the sail along her line, the strain held still reads 0.546, the user's ruling of 2026-11-30)");
+        Assert.Greater(most, CreaksSinceB362, "it creaks: the warning sign, and holds (B367, the user's ruling of 2026-11-30; since B398 the mast feels 1.5 of the sail's 4 shares of drive, and held still it reads 0.82)");
+    }
+
+    [Test]
+    [Category("Long")]
+    public void SailingUnderTheOldSailAtWindLevel5TheMastBreaks()
+    {
+        var (broken, _, _) = Across(5f, 120f, cloth: SailCloth.Own);
+        Assert.True(broken);
     }
 
     [Test]

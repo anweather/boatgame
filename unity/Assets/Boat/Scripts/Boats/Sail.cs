@@ -23,7 +23,7 @@ public class Sail
     public float lean;
     public float minBoom, maxBoom, normalCoefficient;
     public const float TackBy = 12f;
-    public const float Drives = 4f;
+    public const float Drives = 4f, MastFeels = 1.5f;
 
     public float sheet = 40f;
     public float set = 1f;
@@ -34,6 +34,7 @@ public class Sail
     public float AngleOfAttack { get; private set; }
     public Vector3 ApparentWind { get; private set; }
     public Vector3 Force { get; private set; }
+    public Vector3 Carried { get; private set; }
 
     float side;
 
@@ -101,7 +102,7 @@ public class Sail
         sheet = Mathf.Clamp(sheet, minBoom, maxBoom);
         if (area <= 0f || set <= 0.01f || local.sqrMagnitude < 1e-4f)
         {
-            Force = Vector3.zero;
+            Force = Carried = Vector3.zero;
             AngleOfAttack = 0f;
             if (minBoom < 30f) Boom = Mathf.MoveTowards(Boom, 0f, 1f);
             else if (Mathf.Abs(Boom) < minBoom) Boom = Mathf.MoveTowards(Boom, (Boom < 0f ? -1f : 1f) * minBoom, 1f);
@@ -124,7 +125,7 @@ public class Sail
         if (Spilled)
         {
             AngleOfAttack = 0f;
-            Force = Vector3.zero;
+            Force = Carried = Vector3.zero;
             return;
         }
 
@@ -134,6 +135,7 @@ public class Sail
         float q = 0.5f * AirDensity * local.sqrMagnitude;
         Vector3 pushLocal = normal * (q * area * set * cn) + w * (q * area * set * 0.05f);
         Force = body.TransformDirection(pushLocal);
+        Carried = body.TransformDirection(new Vector3(pushLocal.x, pushLocal.y, pushLocal.z * MastFeels));
         body.AddForceAtPosition(drivesAlong ? body.TransformDirection(new Vector3(0f, 0f, pushLocal.z)) : Force, at);
         body.AddForce(body.TransformDirection(new Vector3(0f, 0f, pushLocal.z * (Drives - 1f))));
         if (drivesAlong && lean > 0f) body.AddForceAtPosition(body.TransformDirection(new Vector3(pushLocal.x * lean, 0f, 0f)), body.TransformPoint(new Vector3(0f, height, 0f)));

@@ -11,6 +11,7 @@ public static class GroundLayers
     public const float RidgeDries = 0.45f, WeatherDries = 0.4f, HeightDries = 0.25f, HighFrom = 0.4f;
     public const float RainsFrom = 80f, RainsFull = 120f, WeatherWets = 0.85f, LeeDries = 0.5f, ShoreFrom = 6f, ShoreTo = 14f;
     public const float PatchWide = 110f, PatchNear = 38f, WornWide = 22f, WornMost = 0.8f;
+    public const float WetStep = 16f, WetLushFrom = 0.6f, WetLushFull = 0.85f, WetDryFrom = 0.5f, WetDryFull = 0.3f, LeeGold = 0.7f;
 
     public struct Layers
     {
@@ -39,8 +40,11 @@ public static class GroundLayers
 
     public static Map Make(float[] heights, int n, float step, float half, Vector2 weatherFrom, int seed) => Make(heights, n, step, half, weatherFrom, seed, Vector2.zero);
 
-    public static Map Make(float[] heights, int n, float step, float half, Vector2 weatherFrom, int seed, Vector2 anchorShift)
+    public static Map Make(float[] heights, int n, float step, float half, Vector2 weatherFrom, int seed, Vector2 anchorShift) => Make(heights, n, step, half, weatherFrom, seed, anchorShift, null);
+
+    public static Map Make(float[] heights, int n, float step, float half, Vector2 weatherFrom, int seed, Vector2 anchorShift, System.Func<Vector2, Vector2> wetAt)
     {
+        var wet = WetGrid(wetAt, half, out int wn);
         var ground = new float[n * n];
         float top = 0f;
         for (int k = 0; k < ground.Length; k++)
@@ -73,6 +77,13 @@ public static class GroundLayers
                 float lee = Smooth(Felt, FullyFacing, -Vector2.Dot(downhill, from));
                 float dry = Mathf.Clamp01(RidgeDries * ridge + WeatherDries * facing * (1f - inland) + HeightDries * high * (1f - rains) + LeeDries * lee * inland);
                 float patch = Mathf.Clamp01(0.5f + IslandPlan.Noise(at / PatchWide + wide) * 1.1f + IslandPlan.Noise(at / PatchNear + near) * 0.6f);
+                if (wet != null)
+                {
+                    var w = WetBetween(wet, wn, (i * step) / WetStep, (j * step) / WetStep);
+                    float wetLush = Smooth(WetLushFrom, WetLushFull, w.x);
+                    lush = Mathf.Lerp(lush, Mathf.Max(lush, wetLush), w.y);
+                    dry = Mathf.Lerp(dry, Mathf.Clamp01(dry * (1f - wetLush) + LeeGold * Smooth(WetDryFrom, WetDryFull, w.x)), w.y);
+                }
                 float worn = Smooth(0.12f, 0.32f, IslandPlan.Noise(at / WornWide + bare)) * Smooth(0.2f, 0.6f, dry) * WornMost;
                 map.rgba[k * 4] = Byte(lush);
                 map.rgba[k * 4 + 1] = Byte(dry);
@@ -80,6 +91,27 @@ public static class GroundLayers
                 map.rgba[k * 4 + 3] = Byte(worn);
             }
         return map;
+    }
+
+    static Vector2[] WetGrid(System.Func<Vector2, Vector2> wetAt, float half, out int wn)
+    {
+        wn = 0;
+        if (wetAt == null) return null;
+        wn = Mathf.CeilToInt(2f * half / WetStep) + 2;
+        var grid = new Vector2[wn * wn];
+        for (int j = 0; j < wn; j++)
+            for (int i = 0; i < wn; i++)
+                grid[j * wn + i] = wetAt(new Vector2(-half + i * WetStep, -half + j * WetStep));
+        return grid;
+    }
+
+    static Vector2 WetBetween(Vector2[] grid, int wn, float x, float y)
+    {
+        int i = Mathf.Clamp((int)x, 0, wn - 2), j = Mathf.Clamp((int)y, 0, wn - 2);
+        float fx = Mathf.Clamp01(x - i), fy = Mathf.Clamp01(y - j);
+        var a = Vector2.Lerp(grid[j * wn + i], grid[j * wn + i + 1], fx);
+        var b = Vector2.Lerp(grid[(j + 1) * wn + i], grid[(j + 1) * wn + i + 1], fx);
+        return Vector2.Lerp(a, b, fy);
     }
 
     static float[] Blur(float[] from, int n, int reach)
