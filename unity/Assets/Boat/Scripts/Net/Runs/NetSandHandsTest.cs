@@ -143,7 +143,7 @@ public class NetSandHandsTest : MonoBehaviour
                 p.y = Ground(p);
                 if (Mathf.Abs(p.y - sea.Level - Above) > 0.05f) continue;
                 var part = isles.GroundPartAt(new Vector2(p.x, p.z));
-                if (part == null || LandLook.SandAt(new Vector2(p.x - part.transform.position.x, p.z - part.transform.position.z), p.y, 0.95f) < 0.6f) continue;
+                if (part == null || LandLook.SandOn(isles.PlanAt(new Vector2(p.x, p.z)), new Vector2(p.x - part.transform.position.x, p.z - part.transform.position.z), p.y, 0.95f) < 0.6f) continue;
                 at = p;
                 return true;
             }

@@ -89,7 +89,7 @@ public sealed class GroundStep : RaisingStep
         g.tris = GroundTiles.Grid(n, n);
         g.tiles = GroundTiles.Across(n) > 1 ? GroundTiles.Cut(island.verts, n) : null;
         Pack(island, g);
-        island.layers = GroundLayers.Make(island.heights, n, step, plan.half, GroundLayers.WeatherFrom(island.worldSeed), plan.seed, plan.AnchorShift);
+        island.layers = GroundLayers.Make(island.heights, n, step, plan.half, GroundLayers.WeatherFrom(island.worldSeed), plan.seed, plan.AnchorShift, GrownGroundLook.WetOf(plan));
         int m = (n - 1) / 4 + 1;
         g.farVerts = new Vector3[m * m];
         g.farNormals = new Vector3[m * m];

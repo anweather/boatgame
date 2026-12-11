@@ -35,6 +35,29 @@ public static class ForestCap
         };
     }
 
+    public const float HomeLeast = 0.5f, FlatBase = 0.45f;
+
+    public static Vector3 HeapPoint(float a, float b, bool closed)
+    {
+        var v = new Vector3(Mathf.Cos(b) * Mathf.Cos(a), Mathf.Sin(b), Mathf.Cos(b) * Mathf.Sin(a));
+        float bumps = 0.16f * Mathf.Sin(3f * a + 1f) * Mathf.Cos(2f * b) + 0.1f * Mathf.Sin(5f * a + 2f * b + 0.5f) + (v.y > 0f ? 0.12f * Mathf.Sin(7f * a) * v.y : 0f);
+        if (!closed) return v * (1f + bumps);
+        var p = v * (1f + bumps * Mathf.Cos(b));
+        p.y = Mathf.Max(p.y, -FlatBase);
+        return p;
+    }
+
+    public static Cap OfHome(IslandPlan home, WeatherCells.Local l, Vector2 wind)
+    {
+        var c = Of(home, l, wind);
+        c.over = home.Grown.HighestAt;
+        c.amount = Mathf.Max(c.amount, HomeLeast * (1f - Smooth(StormFrom, StormGone, l.storm)));
+        c.rain = Smooth(RainFrom, RainFull, c.amount);
+        return c;
+    }
+
+    public static float HomeBase(GrownHome g) => GrownHome.CapBase + (g.Highest - GrownHome.CapBase) * 0.5f;
+
     public static Cap At(int seed, double world, PaceSettings pace, WeatherCells.Systems s)
     {
         var forest = IslandPlan.Forest(seed);

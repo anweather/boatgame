@@ -36,4 +36,14 @@ public static class LandLook
     public static float HighWaterAt(Vector2 local) => 0.75f + 0.25f * Noise(local * 0.06f);
 
     public static float SandAt(Vector2 local, float y, float upright) => (1f - GreenAt(local, y, upright)) * (1f - BareAt(local, y, upright));
+
+    public static float SandAt(Vector4 grown, Vector2 local, float y, float upright)
+    {
+        var q = local - new Vector2(grown.z, grown.w);
+        float green = GreenAt(q, y, upright + grown.x);
+        float bare = BareAt(q, y, upright + grown.x);
+        return (1f - green) * (1f - bare) * (1f - grown.y * Smooth(4f, 9f, y));
+    }
+
+    public static float SandOn(IslandPlan plan, Vector2 local, float y, float upright) => plan == null ? SandAt(local, y, upright) : SandAt(GrownGroundLook.Of(plan), local, y, upright);
 }
