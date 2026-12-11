@@ -83,8 +83,6 @@ public static class HomeVillageLaid
             if ((xz - p.pad.centre).sqrMagnitude < r * r) near = true;
         }
         if (!near) return h;
-        laying = true;
-        try { return plan.works.Height(xz.x, xz.y); }
-        finally { laying = false; }
+        return plan.works.Height(xz.x, xz.y, h);
     }
 }
