@@ -49,10 +49,10 @@ public class BuildingKit : MonoBehaviour
         if (!roofsBanded && (roofBounds.ClosestPoint(cam.transform.position) - cam.transform.position).magnitude > RoofsDrawnTo) return;
         roundRoof ??= RoofMesh(ThatchShape.Build(20, 1), "Thatch, round");
         squareRoof ??= RoofMesh(ThatchShape.Build(4, 2), "Thatch, four sides");
-        longRoof ??= RoofMesh(ThatchShape.Long(ThatchShape.Build(20, 3), 3), "Thatch, long");
+        longRoof ??= RoofMesh(ThatchShape.Long(20, 3), "Thatch, long");
         roundRoofPlain ??= RoofMesh(ThatchShape.Plain(20), "Thatch, round, plain");
         squareRoofPlain ??= RoofMesh(ThatchShape.Plain(4), "Thatch, four sides, plain");
-        longRoofPlain ??= RoofMesh(ThatchShape.Long(ThatchShape.Plain(20), 3), "Thatch, long, plain");
+        longRoofPlain ??= RoofMesh(ThatchShape.Long(ThatchShape.Plain(20)), "Thatch, long, plain");
         for (int level = 0; level < (roofsBanded ? 2 : 1); level++)
         {
             if (roofsBanded && !TreeLevels.Drawn(roofBands[level])) continue;
