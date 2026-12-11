@@ -168,8 +168,8 @@ public class Village : MonoBehaviour
         shrine = Shrine.Make(plan.path, seed);
         Switches(plan, middle, toSea);
         Loom.Make(back, Quaternion.Euler(0f, facing, 0f), smoke, seed);
-        if (!Merged) return;
-        VillageStandIns.Make(this, new[] { glow }, new[] { storm, calm }, blocks, middle);
+        if (Merged) VillageStandIns.Make(this, new[] { glow }, new[] { storm, calm }, blocks, middle);
+        if (VillageHomes.Laid != null) Roomed();
     }
 
     readonly Dictionary<Material, VillageLevels.Shape> blocks = new();
@@ -279,6 +279,49 @@ public class Village : MonoBehaviour
             if (r.hearth || r.lamp) AddHearth(r.fire + Vector3.up * (r.hearth ? HearthUp : LampUp), r.hearth ? HearthSize : LampSize, r.Reach);
             AddDaylight(r);
         }
+    }
+
+    public const float HearthEmbers = 0.12f, DoorIn = 0.3f, DoorEye = 1f, HutWallIn = 0.04f, RoomsLitWithin = 150f;
+    readonly Vector4[] roomAt = new Vector4[IndoorLight.Rooms], roomSize = new Vector4[IndoorLight.Rooms], roomDoor = new Vector4[IndoorLight.Rooms], roomDoorTwo = new Vector4[IndoorLight.Rooms], roomFire = new Vector4[IndoorLight.Rooms], roomLamp = new Vector4[IndoorLight.Rooms];
+    int roomsLit;
+    bool roomsShown;
+
+    void Roomed()
+    {
+        foreach (var shown in GetComponentsInChildren<Renderer>(true)) shown.renderingLayerMask |= IndoorLight.Roomed;
+        foreach (var h in huts)
+        {
+            if (roomsLit >= IndoorLight.Rooms) break;
+            float floor = h.middle.y + HutPlan.FloorUp;
+            var inward = (h.middle - h.Door).normalized;
+            var door = h.Door + inward * DoorIn;
+            roomAt[roomsLit] = new Vector4(h.middle.x, floor, h.middle.z, 1f);
+            roomSize[roomsLit] = new Vector4(h.r - HutWallIn, h.peak + 0.5f, -1f, 0f);
+            roomDoor[roomsLit] = new Vector4(door.x, floor + DoorEye, door.z, h.wall - HutPlan.FloorUp);
+            roomFire[roomsLit] = new Vector4(h.middle.x, floor + HearthUp, h.middle.z, HearthEmbers);
+            roomsLit++;
+        }
+        foreach (var r in rooms)
+        {
+            if (roomsLit >= IndoorLight.Rooms) break;
+            float a = r.turn * Mathf.Deg2Rad;
+            var inward = new Vector3(r.floor.x - r.door.x, 0f, r.floor.z - r.door.z).normalized;
+            var door = r.door + inward * DoorIn;
+            roomAt[roomsLit] = new Vector4(r.floor.x, r.floor.y, r.floor.z, Mathf.Cos(a));
+            roomSize[roomsLit] = new Vector4(r.halfWide + HutWallIn, r.high + 0.5f, r.halfDeep + HutWallIn, -Mathf.Sin(a));
+            roomDoor[roomsLit] = new Vector4(door.x, r.floor.y + DoorEye, door.z, r.wall);
+            roomFire[roomsLit] = r.hearth ? new Vector4(r.fire.x, r.fire.y + HearthUp, r.fire.z, HearthEmbers) : Vector4.zero;
+            roomsLit++;
+        }
+    }
+
+    void LightRooms(Vector3 eye)
+    {
+        if (roomsLit == 0) return;
+        bool near = (eye - Fire).sqrMagnitude < RoomsLitWithin * RoomsLitWithin;
+        if (near) IndoorLight.Lit(roomAt, roomSize, roomDoor, roomDoorTwo, roomFire, roomLamp, roomsLit);
+        else if (roomsShown) IndoorLight.None();
+        roomsShown = near;
     }
 
     void AddDaylight(VillageRoom r)
@@ -755,11 +798,13 @@ public class Village : MonoBehaviour
             light.intensity = (size >= HearthSize ? HearthBright : LampBright) * flicker;
         }
         float day = Mathf.Clamp01((hour - DaylightFrom) / DaylightRises) * Mathf.Clamp01((DaylightTo - hour) / DaylightRises);
-        foreach (var light in daylit)
+        var eye = cam != null ? cam.transform.position : Fire;
+        for (int i = 0; i < daylit.Count; i++)
         {
-            light.enabled = day > 0.01f;
-            light.intensity = DaylightBright * day;
+            daylit[i].enabled = day > 0.01f && rooms[i].Inside(eye);
+            daylit[i].intensity = DaylightBright * day;
         }
+        LightRooms(eye);
         Nearest(cam != null ? cam.transform.position : Fire, hour);
         Shader.SetGlobalVectorArray(FireAtId, fireAt);
         var sky = theSky.InScene;
