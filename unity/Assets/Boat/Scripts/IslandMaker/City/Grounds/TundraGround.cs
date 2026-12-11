@@ -128,7 +128,11 @@ public static class TundraGround
     public static float OldPingoLevel => oldPingoLevel;
     public static float BeadLevel(int i) => beadLevels[i];
 
-    public static float Height(float x, float z) => Place(x, z).ground + SnowOn(x, z);
+    public static float Height(float x, float z)
+    {
+        var p = Place(x, z);
+        return p.ground + SnowOn(x, z, p);
+    }
 
     public static float Ground(float x, float z) => Place(x, z).ground;
 
@@ -162,9 +166,10 @@ public static class TundraGround
         return rr * (1f + 0.1f * TestGround.Noise(x / 40f, z / 40f, 711) + 0.04f * TestGround.Noise(x / 9f, z / 9f, 712));
     }
 
-    public static float SnowOn(float x, float z)
+    public static float SnowOn(float x, float z) => SnowOn(x, z, Place(x, z));
+
+    static float SnowOn(float x, float z, TundraPlace p)
     {
-        var p = Place(x, z);
         if (p.water > p.ground - 0.05f || p.zone == TundraZone.Floor) return 0f;
         return SnowDepth(x, z, p);
     }
