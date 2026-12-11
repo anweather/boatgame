@@ -152,6 +152,23 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   over the ground; `tools/views/near/valley-isle-views.txt`), and the bench `-bench-isles` (the valley isle and the
   forest island each 1 km off its landing, on its beach and 400 m inland). The sites the dress lays are in its plan
   only: like a made island's minor and major sites, nothing draws them in play yet.
+- **A cliff's relief (C171, the core only; GLOSSARY: cliff relief, cleft, ledge, fallen block).** `CliffRelief`
+  (`Scripts/IslandMaker/CliffRelief.cs`, plain sums, nothing in the game calls it yet) is one function of a place on a cliff
+  face and the seed: `new CliffRelief(rock, seed, length, height)` for a face `length` metres along and `height` up from
+  its foot, `CliffRock` `Bedded` (level beds 1 to 2 m thick, `BedThinnest`, `BedThickest`, some soft and set back, a few
+  proud as ledges, upright joints breaking each run of beds into blocks), `Granite` (sheet joints curving across the face,
+  `SheetAt`, a few open cross joints) or `Basalt` (columns about a metre wide in flows 8 to 14 m thick, the flow tops
+  set back). `Depth(along, up)` is how far the face lies in (positive) or out of the height map's face there, at three
+  sizes: `Form` (the headland's form, `FormReach` 1 m over `FormWave` 90 m, and the `Panel` between two clefts set in or
+  out up to `PanelReach`), `Blocks` (the beds, joints and blocks) with `CleftCut` (a few deep upright clefts, `clefts`,
+  28 to 75 m apart, 4 to 10 m wide, cut 2.8 to 3.8 m back, some from part way up), and `Grain` (`GrainReach`, 5 cm);
+  `Relief` is the blocks and clefts alone. It stays within `MostIn` 5 m in and `MostOut` 2.5 m out, and fades to the
+  height map's face over `EndBlend` (12 m) at each end, so no step over `EndStep` (0.5 m) where it meets it. `Top(along)`
+  is its broken top edge (whole beds gone in runs, notched over each cleft; granite's rounded), `BlockAt` the block a place
+  lies in (between its joints, and its bed's or sheet's or crack's bottom and top), `fallen` the blocks at its foot
+  (`FallenBlock`: where it came from, where it lies along and out, its turn, its size from that block's joints, at most
+  `BlockLongest`), more under the clefts. `CliffReliefTests`; tool `cliff-relief <folder> [seed]` (core/Islands); study
+  `docs/design/studies/cliff-relief/`. The cliff skin, its paint and its distance levels in Unity are C171's other half.
 - **The fjord island (C168, the core only; GLOSSARY: fjord island, site ground).** `FjordIsland.For(seed)`
   (`Scripts/IslandMaker/`, plain sums, not in the game): fixed from home as the valley isle is (D55's way), its middle
   `FjordIsland.Centre`, `Away` 50.5 km at `Bearing` 10 degrees from `World.HomeCentre`, in the cold band; the place clearest
