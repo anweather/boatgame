@@ -25,6 +25,8 @@ public class Handle : MonoBehaviour
 
     public Vector3 Rest { get; set; }
 
+    public Vector3? Aim { get; set; }
+
     public Boat Boat { get; set; }
 
     bool Wheel => Boat != null && Boat.design.wheel;
@@ -47,11 +49,11 @@ public class Handle : MonoBehaviour
         return d * Grips.Sway;
     }
 
-    public Vector3 HandAt(Vector3 shoulder, float reach = Grips.Reach, bool atRest = false)
+    public Vector3 HandAt(Vector3 shoulder, float reach = Grips.Reach, bool atRest = false, bool ropeToTheHand = false)
     {
         if (Boat == null) return transform.position;
         var (a, b, worked) = Boat.Gear.GripLine(this, atRest);
-        return Grips.Hand(Grips.Of(grip), a, b, shoulder, worked, reach);
+        return Grips.Hand(Grips.Of(grip), a, b, shoulder, worked, reach, ropeToTheHand);
     }
 
     public string Label => grip switch

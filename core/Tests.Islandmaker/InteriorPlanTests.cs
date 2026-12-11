@@ -20,7 +20,7 @@ public class InteriorPlanTests
     [Test]
     public void EveryCottageOfTheQuarterAndTheFiveVillagesIsFurnished()
     {
-        var quarter = FishingQuarter.Plan(TestGrounds.Of(TestGrounds.Valley));
+        var quarter = TestGroundVillages.Quarter;
         Assert.AreEqual(quarter.houses.Count, CottageInteriors.Of(CottageInteriors.Quarter).Count, "every house of the quarter");
         foreach (var place in CottageInteriors.Places)
         {

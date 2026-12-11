@@ -2,10 +2,27 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// A village plan as the test grounds draw it (C145, the cloud's five village plans): what any plan gives (its pads levelled by the earthwork (a pad a house covers held by the house's own walls, Worked), its houses, its bounds (a gateway cut wherever a way crosses one, its gaps kept in gates and hung with posts: the user's rule of 2026-12-10, Gated), its worn ways, its boats, racks and things, its spoil heaps tipped on the ground under it, SpoilGround) in one shape, each plan's own adapter filling it; then the ground worked under it (WorkedGround: its pads cut and filled, its ways trodden) and its pieces built in the building kit's plain parts (QuarterPieces).
+// A settlement's plan, the one plain plan every maker gives (D56, C163): its pads levelled by the earthwork (a pad a building covers held by the building's own walls, Worked), its buildings each with its household and trade (SettlementHousehold: what the building is used for, its name, whether people live in it, their trade and standing), its bounds (a gateway cut wherever a way crosses one, its gaps kept in gates and hung with posts: the user's rule of 2026-12-10, Gated), its worn ways, its boats, racks and things, its spoil heaps tipped on the ground under it (SpoilGround); then the ground worked under it on a test ground (VillageGround, WorkedGround: its pads cut and filled, its ways trodden) and its pieces built in the building kit's plain parts (QuarterPieces).
 public enum VillageBound { Rails, Wattle, Paling, DryStone, HedgeBank }
 
-public readonly struct VillageHouse
+public readonly struct SettlementHousehold
+{
+    public readonly string use, name;
+    public readonly bool lived;
+    public readonly CottageTrade trade;
+    public readonly Standing standing;
+
+    public SettlementHousehold(string use, string name, bool lived, CottageTrade trade, Standing standing)
+    {
+        this.use = use;
+        this.name = name;
+        this.lived = lived;
+        this.trade = trade;
+        this.standing = standing;
+    }
+}
+
+public readonly struct SettlementBuilding
 {
     public readonly Vector2 at, front;
     public readonly float wide, deep, floor, eaves, rise;
@@ -13,8 +30,9 @@ public readonly struct VillageHouse
     public readonly bool lean, chimney;
     public readonly int seed;
     public readonly VillageWalling walling;
+    public readonly SettlementHousehold household;
 
-    public VillageHouse(Vector2 at, Vector2 front, float wide, float deep, float floor, float eaves, float rise, string wall, string roof, bool lean, bool chimney, int seed, VillageWalling? walling = null)
+    public SettlementBuilding(Vector2 at, Vector2 front, float wide, float deep, float floor, float eaves, float rise, string wall, string roof, bool lean, bool chimney, int seed, SettlementHousehold household = default, VillageWalling? walling = null)
     {
         this.walling = walling ?? (wall == CityLooks.WornPlank ? VillageWalling.Plank : wall == CityLooks.Log ? VillageWalling.Log : VillageWalling.Rubble);
         this.at = at;
@@ -29,21 +47,23 @@ public readonly struct VillageHouse
         this.lean = lean;
         this.chimney = chimney;
         this.seed = seed;
+        this.household = household;
     }
 
     public float Turn => FishingQuarter.Bearing(-front);
 
     public bool AFrame => eaves < CottageDress.AFrameUnder;
 
-    public VillageHouse WithEaves(float to) => new(at, front, wide, deep, floor, to, rise, wall, roof, lean, chimney, seed, walling);
+    public SettlementBuilding WithEaves(float to) => new(at, front, wide, deep, floor, to, rise, wall, roof, lean, chimney, seed, household, walling);
 
     public Vector2 Across => new(-front.y, front.x);
 }
 
-public sealed class VillageDrawing
+public sealed class SettlementPlan
 {
+    public readonly string key;
     public readonly List<EarthPad> pads = new();
-    public readonly List<VillageHouse> houses = new();
+    public readonly List<SettlementBuilding> buildings = new();
     public readonly List<(Vector2[] line, VillageBound kind)> bounds = new();
     public readonly List<(Vector2 at, Vector2 along, float half, VillageBound kind)> gates = new();
     public readonly List<(Vector2[] line, float half)> ways = new();
@@ -52,20 +72,22 @@ public sealed class VillageDrawing
     public readonly List<(QuarterThing kind, Vector2 at, float turn)> things = new();
     public readonly List<(Vector2[] outline, float high)> heaps = new();
 
+    public SettlementPlan(string key) => this.key = key;
+
     public const float HouseCovers = 0.85f, EavesMatchMost = 0.8f;
 
-    public VillageDrawing JoinEaves()
+    public SettlementPlan JoinEaves()
     {
         for (int pass = 0; pass < 3; pass++)
-            for (int i = 0; i < houses.Count; i++)
+            for (int i = 0; i < buildings.Count; i++)
             {
-                if (houses[i].lean || houses[i].AFrame) continue;
-                foreach (int j in QuarterPieces.Joined(houses[i], houses))
+                if (buildings[i].lean || buildings[i].AFrame) continue;
+                foreach (int j in QuarterPieces.Joined(buildings[i], buildings))
                 {
-                    var o = houses[j];
+                    var o = buildings[j];
                     if (o.lean || o.AFrame) continue;
-                    float up = o.floor + o.eaves - houses[i].floor - houses[i].eaves;
-                    if (up > 0.01f && up < EavesMatchMost) houses[i] = houses[i].WithEaves(houses[i].eaves + up);
+                    float up = o.floor + o.eaves - buildings[i].floor - buildings[i].eaves;
+                    if (up > 0.01f && up < EavesMatchMost) buildings[i] = buildings[i].WithEaves(buildings[i].eaves + up);
                 }
             }
         return this;
@@ -73,7 +95,7 @@ public sealed class VillageDrawing
 
     public const float GateClear = 0.4f, GateLeast = 0.5f, GateSlantMost = 0.7f, PieceLeast = 0.3f;
 
-    public VillageDrawing Gated()
+    public SettlementPlan Gated()
     {
         var kept = new List<(Vector2[] line, VillageBound kind)>();
         foreach (var (line, kind) in bounds)
@@ -131,7 +153,7 @@ public sealed class VillageDrawing
     {
         foreach (var p in pads)
         {
-            bool held = houses.Exists(h => p.Holds(h.at) && h.wide * h.deep >= HouseCovers * p.wide * p.deep);
+            bool held = buildings.Exists(h => p.Holds(h.at) && h.wide * h.deep >= HouseCovers * p.wide * p.deep);
             yield return held ? new EarthPad(p.centre, p.wide, p.deep, p.turn, p.floor, p.bare, true) : p;
         }
     }
@@ -210,18 +232,18 @@ public sealed class WornLines
 
 public static class VillageGround
 {
-    public static WorkedGround Make(string key, ITestGround ground, Func<VillageDrawing> plan)
+    public static WorkedGround Make(ITestGround ground, Func<SettlementPlan> plan, string key)
     {
-        VillageDrawing drawn = null;
+        SettlementPlan drawn = null;
         WornLines worn = null;
-        VillageDrawing Drawn() => drawn ??= plan();
+        SettlementPlan Drawn() => drawn ??= plan();
         return new WorkedGround(key, new SpoilGround(ground, () => Drawn().heaps), g => Drawn().Worked(), (x, z) => (worn ??= new WornLines(Drawn().ways)).Worn(x, z), (g, h) => QuarterPieces.Village(Drawn(), h, key), null, g => Footings(Drawn()), h => Laid(Drawn(), h), g => Floors(Drawn()), () => Ways(key), () => Drawn().ways);
     }
 
-    static TestGroundScatter Laid(VillageDrawing v, Func<float, float, float> height)
+    static TestGroundScatter Laid(SettlementPlan v, Func<float, float, float> height)
     {
         var s = FieldWalls.Scatter(v.bounds, height);
-        CottageDress.Scatter(s, v.houses, height);
+        CottageDress.Scatter(s, v.buildings, height);
         return s;
     }
 
@@ -231,9 +253,9 @@ public static class VillageGround
             foreach (var w in ThingPieces.Ways(l)) yield return w;
     }
 
-    public static IEnumerable<(Vector2[] line, float floor)> Floors(VillageDrawing v)
+    public static IEnumerable<(Vector2[] line, float floor)> Floors(SettlementPlan v)
     {
-        foreach (var h in v.houses)
+        foreach (var h in v.buildings)
         {
             var a = h.Across * (h.wide * 0.5f);
             var f = h.front * (h.deep * 0.5f);
@@ -241,9 +263,9 @@ public static class VillageGround
         }
     }
 
-    public static IEnumerable<(Vector2[] line, bool stone, bool closed)> Footings(VillageDrawing v)
+    public static IEnumerable<(Vector2[] line, bool stone, bool closed)> Footings(SettlementPlan v)
     {
-        foreach (var h in v.houses)
+        foreach (var h in v.buildings)
         {
             var a = h.Across * (h.wide * 0.5f);
             var f = h.front * (h.deep * 0.5f);

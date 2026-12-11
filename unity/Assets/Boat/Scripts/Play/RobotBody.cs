@@ -395,7 +395,7 @@ public class RobotBody : MonoBehaviour
             float down = HipsDown(stride, SeatedHipsLowest);
             hips.position += Vector3.down * down;
             Sit();
-            LeanOver(stride - down);
+            LeanOver(stride - down, ReachedOver());
         }
         else if (resting == Rest.Pose.Lying)
         {
@@ -451,11 +451,27 @@ public class RobotBody : MonoBehaviour
 
     float HipsDown(float wanted, float lowest) => Mathf.Clamp(hips.position.y - (transform.position.y + lowest), 0f, wanted);
 
-    void LeanOver(float drop)
+    float ReachedOver()
     {
-        if (drop <= 0.001f || spine == null || neck == null) return;
+        float over = 0f;
+        for (int i = 0; i < 2; i++)
+        {
+            if (!hands[i].HasValue || upperArm[i] == null) continue;
+            var to = hands[i].Value - upperArm[i].position;
+            if (Vector3.Dot(to, transform.forward) > 0f) over = Mathf.Max(over, to.magnitude - ArmLength(i) * ReachUsed);
+        }
+        return over;
+    }
+
+    public const float ReachUsed = 0.98f;
+
+    void LeanOver(float drop, float reachOver = 0f)
+    {
+        if (drop <= 0.001f && reachOver <= 0.001f || spine == null || neck == null) return;
         float tall = Mathf.Max(0.2f, neck.position.y - spine.position.y);
-        float angle = Mathf.Min(Mathf.Acos(Mathf.Clamp(1f - drop / tall, -1f, 1f)) * Mathf.Rad2Deg, MostLeanOver);
+        float angle = drop > 0.001f ? Mathf.Acos(Mathf.Clamp(1f - drop / tall, -1f, 1f)) * Mathf.Rad2Deg : 0f;
+        if (reachOver > 0.001f) angle = Mathf.Max(angle, Mathf.Asin(Mathf.Clamp01(reachOver / tall)) * Mathf.Rad2Deg);
+        angle = Mathf.Min(angle, MostLeanOver);
         var headAt = head != null ? head.position : neck.position;
         var chestAt = chest != null ? chest.position : neck.position;
         while (angle > 0f && Deck != null && !(Clear(angle, headAt, HeadRound) && Clear(angle, chestAt, ChestRound) && ShouldersClear(angle)))

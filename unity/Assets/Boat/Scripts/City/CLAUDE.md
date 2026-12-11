@@ -377,8 +377,8 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   fading up to about 0.75 m; `WorkedGround`'s footings (a plan's house outlines and fences, and its retaining walls'
   feet and tops) make a contact band on the ground (`ContactBand`: lusher grass, damp on bare earth, no blades within
   `Underfoot`), tufts tucked at every foot (`Hug`), fallen stones along stone lines (more by older ones) and a spoil heap
-  at each cut over `SpoilFrom`; a worn way (`WornLines`) gravels at its edge. `VillageDrawing` is the shape any village
-  plan is drawn from (`VillageGround.Make`). Its houses (C146, homes-r6/r7): thatch and turf laid in sagging, uneven courses over the roof's body with a thick
+  at each cut over `SpoilFrom`; a worn way (`WornLines`) gravels at its edge. `SettlementPlan` (C163, D56) is the one plan
+  every maker gives and the shape any village is drawn from (`VillageGround.Make`; `TestGroundVillages.Plan(key)`). Its houses (C146, homes-r6/r7): thatch and turf laid in sagging, uneven courses over the roof's body with a thick
   butt eave (`GabledThatch`), no verge where a gable meets a neighbour (`QuarterPieces.Abuts`), a plank wall one look with
   its battens, a stone plinth course on the quarter's cottages; `WorkedGround` clears laid stones only well inside a
   house (`IndoorLaid`), so every house keeps its face and plinth stones (`GabledThatchTests`); the views' eye placer

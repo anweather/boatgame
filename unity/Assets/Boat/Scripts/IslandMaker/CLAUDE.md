@@ -4,7 +4,7 @@
 
 - **Is:** `Boat.IslandMaker` (T111): islands from recipes and biomes, and the great cities' plans (`City/`), knowing nothing of the game. Its game-facing files are `../MadeIslands/` (`Boat.MadeIslands`).
 - **Faces:** none: the game takes its islands through `../MadeIslands/`. **May reference:** `Boat.World`, `Boat.Materials` (M04: each city look is the material library's, in its kind or under its city's layer, `CityLooks`) (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
-- **Shaders:** none (the city's are in `Assets/Boat/Shaders/` until the city is cut). **Tests:** `core/Tests.Islandmaker/` (52 files), its Unity tests in `Tests/`, its own test assembly `Boat.IslandMaker.Tests` (R26): `MadeIslandStepsCostTests`, `IslandGrowthTests`, `MadeIslandsAsChartedTests`. **Scene part:** none.
+- **Shaders:** none (the city's are in `Assets/Boat/Shaders/` until the city is cut). **Tests:** `core/Tests.Islandmaker/` (87 files), its Unity tests in `Tests/`, its own test assembly `Boat.IslandMaker.Tests` (R26): `MadeIslandStepsCostTests`, `IslandGrowthTests`, `MadeIslandsAsChartedTests`. **Scene part:** none.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`; `dotnet run --project core/Islands -c Release -- <census|sheet|city ...>` (`../../../../../tools/CLAUDE.md`). The rest of this file is its detail and its gotchas.
 
 Plain C# built in the core (`core/World/World.csproj` takes every file here), and in Unity its own assembly,
@@ -28,6 +28,28 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   to the land through `VillageHomes`); its ways drawn ragged by the land's shader (`_VillageWays`); the study's rounds in
   `docs/design/studies/home-village-new/README.md` and `unity/Builds/pictures/home-village/`.
 
+- **The ground a settlement's maker is handed** (C162, D56's step 2): `ISettlementGround` (`City/Grounds/SettlementGround.cs`:
+  the height, the water and its level, where it is wet, its look, a seed, the bounds and the site's marks, `SiteMarks`;
+  `SettlementSums` the sums the makers share). Every maker under `City/Villages/` (the six test-ground villages and the
+  fishing quarter) takes one and names no ground's type (`SettlementGroundTests` reads the folder); it is filled from a
+  test ground (`TestSettlementGround`, one each in `SettlementGrounds`), from the home island's plan
+  (`../MadeIslands/PlannedSettlementGround.cs`) and from a made island's shape with a site ground stamped in or not
+  (`ShapedSettlementGround`). `TestGroundVillages` holds each test ground's village laid once on its own ground; every
+  plan is the one kept before the change, value for value (`SettlementPlansKeptTests`, a digest a village), and the
+  fjord village laid on a made island with the fjord ground stamped in at any turn is the same plan.
+- **The settlement plan** (C163, D56's step 3): `SettlementPlan` (`City/Grounds/SettlementPlan.cs`) is the one plan
+  every maker gives: its `key`, pads, `buildings` (`SettlementBuilding`, each with its `SettlementHousehold`: the
+  building's use and name, whether it is lived in, its people's trade and standing), bounds and the gates cut where a way
+  crosses one (`Gated`), ways, boats, racks, things and spoil heaps. Each maker under `City/Villages/` gives one
+  (`Settlement(ground)`, or `Settlement(working)` from its own plan, now its working data); no adapter a village is
+  left. `TestGroundVillages.Plan(key)` is each test ground's settlement plan; the test grounds draw it
+  (`VillageGround.Make`, `QuarterPieces.Village`), the interiors (`CottageInteriors`) and the yards (`YardSites`) read
+  its buildings' households, and the rule "no way through a wall" is held once on it for every maker
+  (`WaysThroughWallsTests`). The quarter's plan holds its houses, road, lanes and fences, but the quarter is still drawn
+  from its own `QuarterPlan` (its cottages on their pads' aprons, its landing and green), until the one drawer (D56's
+  step 5). Every plan kept value for value (`SettlementPlansKeptTests`: each read back into the old drawing's shape
+  gives the digest kept of the old drawing) and every drawn kit, scatter, footing and earthwork the same
+  (`SettlementMeshesKeptTests`, long, digests taken on develop's code before the change).
 - **A site ground and the fjord island** (C168, D56's step 8): `SiteGround` keeps a hand-shaped ground exact inside its
   kept bounds and blends it into an island's own ground over its blend (`Blended`, `Weight`, `ToSite`, `ToIsland`,
   `Outline`); `FjordIsland` is the fjord test ground kept so inside an island fixed from home in the cold band, its own

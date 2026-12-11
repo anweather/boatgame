@@ -70,11 +70,11 @@ public static partial class FieldVillage
 
         public float From(Vector2 p)
         {
-            ForestGround.Nearest(line, p, out float fromEnd);
+            SettlementSums.Nearest(line, p, out float fromEnd);
             return Length - fromEnd;
         }
 
-        public float Off(Vector2 p) => ForestGround.Nearest(line, p, out _);
+        public float Off(Vector2 p) => SettlementSums.Nearest(line, p, out _);
     }
 
     public sealed class Pad
@@ -185,9 +185,11 @@ public static partial class FieldVillage
     {
         public readonly Lane lane;
         public readonly float s0, s1, side;
+        readonly ISettlementGround ground;
 
-        public Frontage(Lane lane, float s0, float s1, float side)
+        public Frontage(Lane lane, float s0, float s1, float side, ISettlementGround ground)
         {
+            this.ground = ground;
             this.lane = lane;
             this.s0 = s0;
             this.s1 = s1;
@@ -203,7 +205,7 @@ public static partial class FieldVillage
                 for (int k = 0; k <= m; k++)
                 {
                     var at = lane.Frame(Mathf.Lerp(s0, s1, k / (float)m), out var t);
-                    line[k] = at + new Vector2(-t.y, t.x) * side * (FieldGround.LaneHalf + 2.6f);
+                    line[k] = at + new Vector2(-t.y, t.x) * side * (ground.Marks.NumberOf(LaneHalf) + 2.6f);
                 }
                 return line;
             }
@@ -240,6 +242,7 @@ public static partial class FieldVillage
 
     public sealed class Plan
     {
+        public readonly ISettlementGround ground;
         public readonly List<Lane> lanes = new();
         public readonly List<Plot> plots = new();
         public readonly List<Building> buildings = new();
@@ -270,15 +273,13 @@ public static partial class FieldVillage
         public Lane LaneNamed(string name) => lanes.Find(l => l.name == name);
 
         public Plot PlotNamed(string name) => plots.Find(p => p.name == name);
+
+        public Plan(ISettlementGround ground) => this.ground = ground;
     }
 
-    static Plan made;
-
-    public static Plan Make() => made ??= Laid((FieldGround)TestGrounds.Of(FieldGround.Key));
-
-    public static Plan Laid(FieldGround ground)
+    public static Plan Laid(ISettlementGround ground)
     {
-        var plan = new Plan();
+        var plan = new Plan(ground);
         LayLanes(plan);
         LayPlots(plan);
         LayFrontages(plan);
@@ -297,10 +298,10 @@ public static partial class FieldVillage
     static void LayFrontages(Plan plan)
     {
         foreach (var p in plan.plots)
-            if (p.lane.kind == LaneKind.Lane && p.sides[0].kind is Bound.Picket or Bound.Rails or Bound.None) plan.frontages.Add(new Frontage(p.lane, p.s0, p.s1, p.sideOf));
+            if (p.lane.kind == LaneKind.Lane && p.sides[0].kind is Bound.Picket or Bound.Rails or Bound.None) plan.frontages.Add(new Frontage(p.lane, p.s0, p.s1, p.sideOf, plan.ground));
     }
 
-    public static Pad PadFor(FieldGround ground, Vector2[] footprint, float atLeast)
+    public static Pad PadFor(ISettlementGround ground, Vector2[] footprint, float atLeast)
     {
         var heights = new List<float>();
         Vector2 min = footprint[0], max = footprint[0];
@@ -350,5 +351,78 @@ public static partial class FieldVillage
         return Mathf.Abs(a) * 0.5f;
     }
 
-    public static float Hashed(int i, int j, int salt) => TestGround.Hash(i, j, salt);
+    public static float Hashed(int i, int j, int salt) => SettlementSums.Hash(i, j, salt);
+
+    public const string Key = "field-village";
+
+    public static SettlementPlan Settlement(ISettlementGround ground) => Settlement(Laid(ground));
+
+    public static SettlementPlan Settlement(Plan plan)
+    {
+        var v = new SettlementPlan(Key);
+        foreach (var pad in plan.Pads)
+            if (pad != null && pad.footprint.Length == 4) v.pads.Add(SettlementPlan.Pad(pad.footprint, pad.floor, 0.6f));
+        int n = 0;
+        foreach (var b in plan.buildings)
+        {
+            n++;
+            float floor = b.pad != null ? b.pad.floor : Mathf.Max(b.floorAtLeast, 0f);
+            float rise = b.Ridge - b.eaves;
+            string wall = b.wall is WallOf.Board or WallOf.Frame || b.open ? CityLooks.WornPlank : CityLooks.Rubble;
+            v.buildings.Add(new SettlementBuilding(b.at, b.face, b.along, b.across, floor, b.eaves, rise, wall, RoofOf(b.cover), b.roof == RoofForm.Lean, Lived(b.use), 10009 + n * 43, HouseholdOf(b), Walling(b, wall, 10009 + n * 43)));
+        }
+        foreach (var plot in plan.plots)
+            foreach (var side in plot.sides)
+            {
+                if (side.kind is Bound.None or Bound.Hedge) continue;
+                v.bounds.Add((side.line, side.kind switch
+                {
+                    Bound.DryWall or Bound.Wall => VillageBound.DryStone,
+                    Bound.Picket => VillageBound.Paling,
+                    Bound.Rails => VillageBound.Rails,
+                    _ => VillageBound.Wattle,
+                }));
+            }
+        foreach (var lane in plan.lanes) v.ways.Add((lane.line, lane.width * 0.5f));
+        foreach (var c in plan.clutter) v.things.Add((QuarterPieces.ThingNamed(c.kind.ToString()), c.at, c.turn));
+        return v.JoinEaves().Gated();
+    }
+
+    static SettlementHousehold HouseholdOf(Building b)
+    {
+        var holder = b.plot != null ? b.plot.holder : Holder.Cottage;
+        var (lived, trade, standing) = b.use switch
+        {
+            Use.Farmhouse => (true, CottageTrade.Farmer, Standing.Middle),
+            Use.Manor => (true, CottageTrade.Farmer, Standing.High),
+            Use.MillHouse => (true, CottageTrade.Miller, Standing.Middle),
+            Use.Cottage => (true, holder switch
+            {
+                Holder.Smithy => CottageTrade.Smith,
+                Holder.Mill => CottageTrade.Miller,
+                Holder.Croft => CottageTrade.Farmer,
+                _ => CottageTrade.Labourer,
+            }, Standing.Low),
+            _ => (false, CottageTrade.Labourer, Standing.Low),
+        };
+        return new SettlementHousehold(b.use.ToString(), b.name, lived, trade, standing);
+    }
+
+    static string RoofOf(Cover cover) => cover switch
+    {
+        Cover.StoneSlate => CityLooks.Slate,
+        Cover.Shingle => CityLooks.WornPlank,
+        _ => CityLooks.Thatch,
+    };
+
+    static VillageWalling? Walling(Building b, string wall, int seed)
+    {
+        if (b.wall == WallOf.Cob) return VillageWalling.Cob;
+        if (wall != CityLooks.Rubble) return null;
+        if (b.use is Use.Manor or Use.MillHouse) return VillageWalling.Limewash;
+        bool lived = b.use is Use.Farmhouse or Use.Cottage;
+        return lived && SettlementSums.Hash(seed, 1, 955) > 0.1f ? VillageWalling.Limewash : VillageWalling.Rubble;
+    }
+
+    static bool Lived(Use use) => use is Use.Farmhouse or Use.Cottage or Use.Smithy or Use.MillHouse or Use.Manor;
 }

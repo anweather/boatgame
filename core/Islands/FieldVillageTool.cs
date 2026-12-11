@@ -16,7 +16,7 @@ public static class FieldVillageTool
     {
         string into = args.Length > 1 ? args[1] : "field-village.png";
         var ground = (FieldGround)TestGrounds.Of(FieldGround.Key);
-        var plan = FieldVillage.Make();
+        var plan = TestGroundVillages.Field;
         int w = (int)(Wide * PerMetre), h = (int)(Deep * PerMetre);
         var rgb = new Color[w * h];
         var light = new Vector3(-0.6f, 0.7f, 0.4f).normalized;

@@ -16,12 +16,12 @@ public static class YardSites
         site = key switch
         {
             Quarter => FishingQuarterSite(),
-            Coastal => VillageSite(Coastal, CoastalVillageDrawn.Key, CoastalVillageDrawn.Of(CoastalVillage.Plan()), CoastalUses()),
-            Field => VillageSite(Field, FieldVillageDrawn.Key, FieldVillageDrawn.Of(FieldVillage.Make()), FieldUses()),
-            Fjord => VillageSite(Fjord, FjordVillageDrawn.Key, FjordVillageDrawn.Of(FjordVillage.Plan), FjordUses()),
-            Forest => VillageSite(Forest, ForestVillageDrawn.Key, ForestVillageDrawn.Of(), ForestUses()),
-            Tundra => VillageSite(Tundra, TundraVillageDrawn.Key, TundraVillageDrawn.Of(), TundraUses()),
-            _ => VillageSite(Mountain, MountainVillageDrawn.Key, MountainVillageDrawn.Of(), MountainUses()),
+            Coastal => VillageSite(Coastal, TestGroundVillages.Plan(CoastalVillage.Key)),
+            Field => VillageSite(Field, TestGroundVillages.Plan(FieldVillage.Key)),
+            Fjord => VillageSite(Fjord, TestGroundVillages.Plan(FjordVillage.Key)),
+            Forest => VillageSite(Forest, TestGroundVillages.Plan(ForestVillage.Key)),
+            Tundra => VillageSite(Tundra, TestGroundVillages.Plan(TundraVillage.Key)),
+            _ => VillageSite(Mountain, TestGroundVillages.Plan(MountainVillage.Key)),
         };
         made[key] = site;
         return site;
@@ -30,7 +30,7 @@ public static class YardSites
     public static YardSite FishingQuarterSite()
     {
         var ground = TestGrounds.Of(FishingQuarter.Key);
-        var plan = FishingQuarter.Plan(TestGrounds.Of(TestGrounds.Valley));
+        var plan = TestGroundVillages.Quarter;
         var site = new YardSite(Quarter, ground.Height, ground.WaterAt);
         int n = 0;
         foreach (var h in plan.houses)
@@ -59,14 +59,14 @@ public static class YardSites
         return site;
     }
 
-    public static YardSite VillageSite(string key, string groundKey, VillageDrawing v, List<(string use, string name)> uses)
+    public static YardSite VillageSite(string key, SettlementPlan v)
     {
-        var ground = TestGrounds.Of(groundKey);
+        var ground = TestGrounds.Of(v.key);
         var site = new YardSite(key, ground.Height, ground.WaterAt);
-        for (int i = 0; i < v.houses.Count; i++)
+        for (int i = 0; i < v.buildings.Count; i++)
         {
-            var h = v.houses[i];
-            var (use, name) = i < uses.Count ? uses[i] : ("", "");
+            var h = v.buildings[i];
+            string use = h.household.use ?? "", name = h.household.name ?? "";
             var trade = TradeOf(key, use, name);
             if (trade == null)
             {
@@ -108,49 +108,5 @@ public static class YardSites
             Tundra => use == "House" ? YardTrade.Farmer : YardTrade.Fisher,
             _ => use == "House" ? YardTrade.Farmer : YardTrade.Cottager,
         };
-    }
-
-    static List<(string, string)> CoastalUses()
-    {
-        var list = new List<(string, string)>();
-        foreach (var b in CoastalVillage.Plan().buildings) list.Add((b.use == CoastalUse.House && b.standing == CoastalStanding.Gentry ? "Manor" : b.use.ToString(), b.name ?? ""));
-        return list;
-    }
-
-    static List<(string, string)> FieldUses()
-    {
-        var list = new List<(string, string)>();
-        foreach (var b in FieldVillage.Make().buildings) list.Add((b.use.ToString(), b.name ?? ""));
-        return list;
-    }
-
-    static List<(string, string)> FjordUses()
-    {
-        var list = new List<(string, string)>();
-        foreach (var b in FjordVillage.Plan.buildings)
-            if (b.use != FjordUse.Garden) list.Add((b.use.ToString(), b.name ?? ""));
-        return list;
-    }
-
-    static List<(string, string)> ForestUses()
-    {
-        var list = new List<(string, string)>();
-        foreach (var b in ForestVillage.Buildings)
-            if (b.roof != ForestVillage.Roof.None) list.Add((b.use.ToString(), b.name ?? ""));
-        return list;
-    }
-
-    static List<(string, string)> TundraUses()
-    {
-        var list = new List<(string, string)>();
-        foreach (var b in TundraVillage.Buildings) list.Add((b.use.ToString(), b.name ?? ""));
-        return list;
-    }
-
-    static List<(string, string)> MountainUses()
-    {
-        var list = new List<(string, string)>();
-        foreach (var b in MountainVillage.Buildings) list.Add((b.use.ToString(), b.name ?? ""));
-        return list;
     }
 }

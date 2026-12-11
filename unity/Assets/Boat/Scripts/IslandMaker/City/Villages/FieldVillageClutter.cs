@@ -55,11 +55,12 @@ public static partial class FieldVillage
             plan.lanes.Add(new Lane { name = $"{p.name} field track", kind = LaneKind.Path, width = 2.4f, line = new[] { to, best } });
         }
         var worn = new Vector2[9];
-        var ab = FieldGround.PathTo - FieldGround.PathFrom;
+        var from = plan.ground.Marks.PointOf(PathFrom);
+        var ab = plan.ground.Marks.PointOf(PathTo) - from;
         for (int i = 0; i < worn.Length; i++)
         {
             float t = i / (worn.Length - 1f);
-            worn[i] = FieldGround.PathFrom + ab * t + new Vector2(-ab.y, ab.x).normalized * 2.2f * Mathf.Sin(t * Mathf.PI * 1.7f);
+            worn[i] = from + ab * t + new Vector2(-ab.y, ab.x).normalized * 2.2f * Mathf.Sin(t * Mathf.PI * 1.7f);
         }
         plan.lanes.Add(new Lane { name = "the green's path", kind = LaneKind.Path, width = PathWidth, line = worn });
         int k = 0;
@@ -192,7 +193,7 @@ public static partial class FieldVillage
         var smithy = plan.plots.Find(p => p.holder == Holder.Smithy);
         plan.clutter.Add(new Clutter(Thing.Pump, smithy.Place(1.2f, 1.2f), 0f));
         plan.clutter.Add(new Clutter(Thing.Trough, smithy.Place(2.8f, 1.1f), smithy.lane.Frame(smithy.s0, out var along) == Vector2.zero ? 0f : Mathf.Atan2(along.y, along.x) * Mathf.Rad2Deg));
-        var oak = FieldGround.Green + FieldGroundScatter.GreenOak;
+        var oak = plan.ground.Marks.PointOf(Green) + plan.ground.Marks.PointOf(GreenOak);
         var pond = plan.works.Find(w => w.kind == WorkKind.Pond);
         var wade = plan.works.Find(w => w.kind == WorkKind.Wade);
         var side = new Vector2(-(wade.shape[1] - wade.shape[0]).y, (wade.shape[1] - wade.shape[0]).x).normalized;

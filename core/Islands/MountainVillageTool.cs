@@ -33,7 +33,7 @@ public static class MountainVillageTool
             }
         });
         foreach (var y in MountainVillage.Yards) Fill(pic, y.boundary, new Color(0.62f, 0.52f, 0.38f), 0.55f);
-        foreach (var pad in MountainVillage.Pads)
+        foreach (var pad in TestGroundVillages.MountainPads)
         {
             var tint = pad.kind == MountainPadKind.Terrace ? new Color(0.75f, 0.85f, 0.45f) : pad.kind == MountainPadKind.QuarryFloor ? new Color(0.55f, 0.55f, 0.6f) : new Color(0.85f, 0.8f, 0.6f);
             Fill(pic, pad.rect.Corners, tint, 0.35f);
@@ -80,7 +80,7 @@ public static class MountainVillageTool
     {
         var inv = CultureInfo.InvariantCulture;
         Console.WriteLine("pads: name, kind, floor, ground lowest..highest, cut, fill, scars, retaining walls");
-        foreach (var pad in MountainVillage.Pads)
+        foreach (var pad in TestGroundVillages.MountainPads)
         {
             var scars = new StringBuilder();
             foreach (var (a, b, high) in pad.Scars()) scars.Append(string.Format(inv, " ({0:0},{1:0})-({2:0},{3:0}) {4:0.0} m", a.x, a.y, b.x, b.y, high));
@@ -91,13 +91,13 @@ public static class MountainVillageTool
         Console.WriteLine("lanes: name, way, length, steepest over 8 m");
         foreach (var lane in MountainVillage.Lanes)
         {
-            var (grade, at) = MountainVillage.Steepest(lane);
+            var (grade, at) = MountainVillage.Steepest(SettlementGrounds.Mountain, lane);
             Console.WriteLine(string.Format(inv, "  {0}, {1}, {2:0} m, {3:0.00} at ({4:0},{5:0})", lane.name, lane.way, lane.Length, grade, at.x, at.y));
             if (lane.way == MountainWay.MuleTrack)
                 for (int i = 1; i < lane.points.Length; i++)
                 {
                     Vector2 a = lane.points[i - 1], b = lane.points[i];
-                    float rise = MountainVillage.Smoothed(b) - MountainVillage.Smoothed(a);
+                    float rise = MountainVillage.Smoothed(SettlementGrounds.Mountain, b) - MountainVillage.Smoothed(SettlementGrounds.Mountain, a);
                     Console.WriteLine(string.Format(inv, "    leg {0}: {1:0} m, {2:0.0} m up, {3:0.00}", i, Vector2.Distance(a, b), rise, rise / Vector2.Distance(a, b)));
                 }
         }
@@ -118,12 +118,12 @@ public static class MountainVillageTool
         string Vs(IEnumerable<Vector2> ps) => "[" + string.Join(",", Map(ps, V)) + "]";
         var s = new StringBuilder("{\n\"pads\":[\n");
         var rows = new List<string>();
-        foreach (var p in MountainVillage.Pads) rows.Add(string.Format(inv, "{{\"name\":\"{0}\",\"kind\":\"{1}\",\"floor\":{2:0.00},\"corners\":{3}}}", p.name, p.kind, p.Floor, Vs(p.rect.Corners)));
+        foreach (var p in TestGroundVillages.MountainPads) rows.Add(string.Format(inv, "{{\"name\":\"{0}\",\"kind\":\"{1}\",\"floor\":{2:0.00},\"corners\":{3}}}", p.name, p.kind, p.Floor, Vs(p.rect.Corners)));
         s.Append(string.Join(",\n", rows)).Append("],\n\"buildings\":[\n");
         rows.Clear();
         foreach (var b in MountainVillage.Buildings)
         {
-            var pad = MountainVillage.Pad(b.pad);
+            var pad = MountainVillage.Pad(TestGroundVillages.MountainPads, b.pad);
             rows.Add(string.Format(inv, "{{\"name\":\"{0}\",\"use\":\"{1}\",\"floor\":{2:0.00},\"eaves\":{3:0.00},\"rise\":{4:0.00},\"roof\":\"{5}\",\"covering\":\"{6}\",\"walling\":\"{7}\",\"state\":\"{8}\",\"corners\":{9},\"along\":{10}}}",
                 b.name, b.use, pad.Floor, b.eaves, b.Rise, b.roof, b.covering, b.walling, b.state, Vs(b.footprint.Corners), V(b.footprint.Along)));
         }

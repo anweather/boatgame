@@ -478,6 +478,17 @@ public class ViewTaker : MonoBehaviour
                     break;
                 }
             case "home":
+            case "forest-weather":
+            case "forest-lee":
+                {
+                    var plan = IslandPlan.Forest(seed);
+                    var c2 = plan.centre;
+                    var away = kind == "forest-weather" ? plan.tall.weather : -plan.tall.weather;
+                    var a2 = c2 + away * N(n, 0);
+                    w.eye = new Vector3(a2.x, sea + N(n, 1), a2.y);
+                    w.island = new Vector3(c2.x, 0f, c2.y);
+                    break;
+                }
             case "forest":
             case "wreck":
                 {

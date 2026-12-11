@@ -1,4 +1,4 @@
-# The forest hamlet in the glade (C145, ForestVillage drawn by ForestVillageDrawn): the sawyer's, feller's, hewer's and
+# The forest hamlet in the glade (C145, ForestVillage, its settlement plan drawn by QuarterPieces): the sawyer's, feller's, hewer's and
 # carter's tofts along the track, x 180 to 235, z 130 to 145; the woodward's close (185, 205).
 #
 # name          eye-x eye-z eye-up   at-x at-z at-up   figure-x figure-z

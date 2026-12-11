@@ -216,19 +216,13 @@ public static partial class ForestVillage
         }
     }
 
-    static ForestGround ground;
-    static List<Pad> pads;
     static List<Stump> stumps;
-
-    public static ForestGround Ground => ground ??= (ForestGround)TestGrounds.Of(ForestGround.Key);
-
-    public static IReadOnlyList<Pad> Pads => pads ??= MadePads();
 
     public static IReadOnlyList<Stump> Stumps => stumps ??= MadeStumps();
 
-    public static Pad PadOf(string name)
+    public static Pad PadOf(IReadOnlyList<Pad> pads, string name)
     {
-        foreach (var p in Pads)
+        foreach (var p in pads)
             if (p.name == name) return p;
         return null;
     }
@@ -247,16 +241,16 @@ public static partial class ForestVillage
         return null;
     }
 
-    static List<Pad> MadePads()
+    public static List<Pad> PadsOn(ISettlementGround ground)
     {
         var made = new List<Pad>();
-        foreach (var b in Buildings) made.Add(Seated(b.name, b.print));
+        foreach (var b in Buildings) made.Add(Seated(ground, b.name, b.print));
         foreach (var w in Works)
-            if (w.kind is WorkKind.Sawpit or WorkKind.Clamp or WorkKind.Terrace or WorkKind.Ramp or WorkKind.LogStack or WorkKind.Cordwood) made.Add(Seated(w.name, w.print));
+            if (w.kind is WorkKind.Sawpit or WorkKind.Clamp or WorkKind.Terrace or WorkKind.Ramp or WorkKind.LogStack or WorkKind.Cordwood) made.Add(Seated(ground, w.name, w.print));
         return made;
     }
 
-    public static Pad Seated(string name, PadPrint f)
+    public static Pad Seated(ISettlementGround ground, string name, PadPrint f)
     {
         float lo = float.MaxValue, hi = float.MinValue;
         float a = f.wide * 0.5f + Apron, d = f.deep * 0.5f + Apron;
@@ -264,7 +258,7 @@ public static partial class ForestVillage
             for (float v = -d; v <= d + 0.01f; v += PadStep)
             {
                 var p = f.Local(u, v);
-                float h = Ground.Height(p.x, p.y);
+                float h = ground.Height(p.x, p.y);
                 lo = Mathf.Min(lo, h);
                 hi = Mathf.Max(hi, h);
             }
@@ -275,23 +269,23 @@ public static partial class ForestVillage
             _ => (lo + hi) * 0.5f,
         };
         level = Mathf.Round(level * 20f) / 20f;
-        return new Pad(name, f, level, lo, hi, Uphill(f));
+        return new Pad(name, f, level, lo, hi, Uphill(ground, f));
     }
 
-    static string Uphill(PadPrint f)
+    static string Uphill(ISettlementGround ground, PadPrint f)
     {
-        float front = Mean(f, 0f, 1f), back = Mean(f, 0f, -1f), right = Mean(f, 1f, 0f), left = Mean(f, -1f, 0f);
+        float front = Mean(ground, f, 0f, 1f), back = Mean(ground, f, 0f, -1f), right = Mean(ground, f, 1f, 0f), left = Mean(ground, f, -1f, 0f);
         float best = Mathf.Max(Mathf.Max(front, back), Mathf.Max(left, right));
         return best == back ? "back" : best == front ? "front" : best == right ? "right" : "left";
     }
 
-    static float Mean(PadPrint f, float across, float ahead)
+    static float Mean(ISettlementGround ground, PadPrint f, float across, float ahead)
     {
         float sum = 0f;
         for (int k = -2; k <= 2; k++)
         {
             var p = f.Local(across * (f.wide * 0.5f + Apron) + (ahead != 0f ? k * f.wide * 0.2f : 0f), ahead * (f.deep * 0.5f + Apron) + (across != 0f ? k * f.deep * 0.2f : 0f));
-            sum += Ground.Height(p.x, p.y);
+            sum += ground.Height(p.x, p.y);
         }
         return sum / 5f;
     }
@@ -319,11 +313,11 @@ public static partial class ForestVillage
         for (int j = Mathf.FloorToInt(z0 / cell); j <= Mathf.CeilToInt(z1 / cell); j++)
             for (int i = Mathf.FloorToInt(x0 / cell); i <= Mathf.CeilToInt(x1 / cell); i++)
             {
-                var p = new Vector2((i + 0.5f + 0.42f * TestGround.Hash(i, j, salt)) * cell, (j + 0.5f + 0.42f * TestGround.Hash(i, j, salt + 1)) * cell);
-                if (!Inside(area, p) || TestGround.Hash(i, j, salt + 2) * 0.5f + 0.5f > keep) continue;
+                var p = new Vector2((i + 0.5f + 0.42f * SettlementSums.Hash(i, j, salt)) * cell, (j + 0.5f + 0.42f * SettlementSums.Hash(i, j, salt + 1)) * cell);
+                if (!Inside(area, p) || SettlementSums.Hash(i, j, salt + 2) * 0.5f + 0.5f > keep) continue;
                 if (OnLane(p, 0.8f) || OnPad(p, 0.6f)) continue;
-                float u = TestGround.Hash(i, j, salt + 3) * 0.5f + 0.5f;
-                into.Add(new Stump(p, Mathf.Lerp(0.22f, 0.6f, u * u), Mathf.Lerp(0.25f, 0.75f, TestGround.Hash(i, j, salt + 4) * 0.5f + 0.5f)));
+                float u = SettlementSums.Hash(i, j, salt + 3) * 0.5f + 0.5f;
+                into.Add(new Stump(p, Mathf.Lerp(0.22f, 0.6f, u * u), Mathf.Lerp(0.25f, 0.75f, SettlementSums.Hash(i, j, salt + 4) * 0.5f + 0.5f)));
             }
     }
 
@@ -385,4 +379,59 @@ public static partial class ForestVillage
         for (int i = 0, j = poly.Length - 1; i < poly.Length; j = i++) a += (poly[j].x + poly[i].x) * (poly[j].y - poly[i].y);
         return Mathf.Abs(a) * 0.5f;
     }
+
+    public const string Key = "forest-village";
+
+    public static SettlementPlan Settlement(ISettlementGround ground) => Settlement(PadsOn(ground));
+
+    public static SettlementPlan Settlement(IReadOnlyList<Pad> pads)
+    {
+        var v = new SettlementPlan(Key);
+        foreach (var pad in pads) v.pads.Add(SettlementPlan.Pad(pad.print.Corners(), pad.level, 0.6f));
+        int n = 0;
+        foreach (var b in Buildings)
+        {
+            n++;
+            if (b.roof == Roof.None) continue;
+            var pad = PadOf(pads, b.name);
+            float floor = pad != null ? pad.Floor : 0f;
+            string wall = b.walls == Walls.Plank ? CityLooks.WornPlank : CityLooks.Log;
+            v.buildings.Add(new SettlementBuilding(b.print.at, b.print.Front, b.print.wide, b.print.deep, floor, b.eaves, b.Ridge - b.eaves, wall, RoofOf(b.cover), b.roof == Roof.LeanTo, Lived(b.use), 11003 + n * 47, HouseholdOf(b)));
+        }
+        foreach (var plot in Plots)
+            for (int i = 0; i < plot.edge.Length && i < plot.bounds.Length; i++)
+            {
+                var kind = plot.bounds[i];
+                if (kind is Bound.Open or Bound.Gate or Bound.Hedge) continue;
+                var line = new[] { plot.edge[i], plot.edge[(i + 1) % plot.edge.Length] };
+                v.bounds.Add((line, kind == Bound.Pales ? VillageBound.Paling : VillageBound.Wattle));
+            }
+        foreach (var lane in Lanes) v.ways.Add((lane.line, lane.width * 0.5f));
+        foreach (var w in Works)
+            if (w.kind is WorkKind.LogStack or WorkKind.Cordwood)
+                v.things.Add((QuarterThing.Woodpile, w.print.at, FishingQuarter.Bearing(w.print.Front)));
+        foreach (var c in Things) v.things.Add((QuarterPieces.ThingNamed(c.kind.ToString()), c.at, c.facing));
+        return v.JoinEaves().Gated();
+    }
+
+    static SettlementHousehold HouseholdOf(Building b)
+    {
+        var (lived, trade, standing) = b.use switch
+        {
+            Use.Cottage or Use.Hovel => (true, CottageTrade.Woodman, Standing.Low),
+            Use.Lodge => (true, CottageTrade.Forester, Standing.Middle),
+            Use.BurnersHut => (true, CottageTrade.Collier, Standing.Low),
+            _ => (false, CottageTrade.Woodman, Standing.Low),
+        };
+        return new SettlementHousehold(b.use.ToString(), b.name, lived, trade, standing);
+    }
+
+    static string RoofOf(Cover cover) => cover switch
+    {
+        Cover.Turf => CityLooks.Turf,
+        Cover.Shingle or Cover.Bark => CityLooks.WornPlank,
+        _ => CityLooks.Thatch,
+    };
+
+    static bool Lived(Use use) => use is Use.Cottage or Use.Hovel or Use.Lodge or Use.BurnersHut;
 }

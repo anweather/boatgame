@@ -334,6 +334,7 @@ public partial class Sailor
         OarsTakenBy = -1;
         Holding[i] = null;
         h.HeldBy = null;
+        h.Aim = null;
         if (h.grip == Grip.Spar && boat != null && PutSpar(h)) return;
         if (h.grip == Grip.Painter && boat != null)
         {

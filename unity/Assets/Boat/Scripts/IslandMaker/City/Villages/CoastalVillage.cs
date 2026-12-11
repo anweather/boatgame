@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The coastal test ground's village plan (C145, the cloud's brief): a cove fishing hamlet behind the beach, as plain data on CoastalGround: its ways (centre lines with widths), its buildings (footprint, eaves, roof, use, age and state), each on a pad (its footprint, the floor wanted and the cut, scar, fill and retaining wall the ground asks of it, for C144's earthwork to make), its plots with their walls, hedge banks and gates, its works (the slipway, the capstan, the boats drawn up, the net racks, the footbridge) and its clutter; no seed, every unevenness a fixed hash of the place. CoastalVillageData.cs holds the places chosen by hand.
+// The coastal test ground's village plan (C145, the cloud's brief): a cove fishing hamlet behind the beach, as plain data on the ground it is handed (the coastal test ground, C162): its ways (centre lines with widths), its buildings (footprint, eaves, roof, use, age and state), each on a pad (its footprint, the floor wanted and the cut, scar, fill and retaining wall the ground asks of it, for C144's earthwork to make), its plots with their walls, hedge banks and gates, its works (the slipway, the capstan, the boats drawn up, the net racks, the footbridge) and its clutter; no seed, every unevenness a fixed hash of the place. CoastalVillageData.cs holds the places chosen by hand.
 public enum CoastalUse { Cottage, Alehouse, NetLoft, FishCellar, BoatHouse, BarkingHouse, Store, WashHouse, Privy, Pigsty, Barn, House, Stable }
 
 public enum CoastalRoofForm { Gable, HalfHipped, Hipped, LeanTo }
@@ -141,11 +141,14 @@ public readonly struct CoastalClutter
 
 public sealed class CoastalVillagePlan
 {
+    public readonly ISettlementGround ground;
     public readonly List<CoastalWay> ways = new();
     public readonly List<CoastalBuilding> buildings = new();
     public readonly List<CoastalPlot> plots = new();
     public readonly List<CoastalWork> works = new();
     public readonly List<CoastalClutter> clutter = new();
+
+    public CoastalVillagePlan(ISettlementGround ground) => this.ground = ground;
 
     public CoastalWay Way(string name) => ways.Find(w => w.name == name);
     public CoastalBuilding Building(string name) => buildings.Find(b => b.name == name);
@@ -163,27 +166,13 @@ public static partial class CoastalVillage
     public const float StormReach = 2.2f, AboveStream = 0.3f, StreamNear = 10f, CellarShare = 0.8f;
     public const float LaneSteepest = 0.2f, TrackSteepest = 0.2f, PathSteepest = 0.3f, StepsSteepest = 0.6f, HardSteepest = 0.12f;
     public const float WindBackMost = 40f, DoorStep = 0.5f, DoorPathFrom = 1f;
-    public const string DoorPath = " door path";
+    public const string DoorPath = " door path", Stream = "stream";
 
-    static CoastalVillagePlan made;
-    static readonly object hold = new();
+    public static float Ground(ISettlementGround ground, Vector2 p) => ground.Height(p.x, p.y);
 
-    public static CoastalVillagePlan Plan()
+    public static float StreamBeside(ISettlementGround ground, Vector2 p, out float from)
     {
-        lock (hold)
-        {
-            if (made == null) made = Make();
-            return made;
-        }
-    }
-
-    public static CoastalVillagePlan Fresh() => Make();
-
-    public static float Ground(Vector2 p) => CoastalGround.At(p.x, p.y).height;
-
-    public static float StreamBeside(Vector2 p, out float from)
-    {
-        var line = CoastalGround.StreamLine;
+        var line = ground.Marks.LineOf(Stream);
         from = float.MaxValue;
         var nearest = line[0];
         for (int i = 0; i < line.Length - 1; i++)
@@ -197,7 +186,7 @@ public static partial class CoastalVillage
                 nearest = q;
             }
         }
-        return CoastalGround.At(nearest.x, nearest.y).water;
+        return ground.WaterAt(nearest.x, nearest.y);
     }
 
     public static float Steepest(CoastalWayKind kind) => kind switch
@@ -237,23 +226,23 @@ public static partial class CoastalVillage
         return inside;
     }
 
-    public static float Jitter(Vector2 p, int salt) => TestGround.Hash(Mathf.RoundToInt(p.x * 4f), Mathf.RoundToInt(p.y * 4f), salt);
+    public static float Jitter(Vector2 p, int salt) => SettlementSums.Hash(Mathf.RoundToInt(p.x * 4f), Mathf.RoundToInt(p.y * 4f), salt);
 
-    static CoastalVillagePlan Make()
+    public static CoastalVillagePlan Make(ISettlementGround ground)
     {
-        var plan = new CoastalVillagePlan();
+        var plan = new CoastalVillagePlan(ground);
         Ways(plan);
-        foreach (var w in plan.ways) Measure(w);
+        foreach (var w in plan.ways) Measure(ground, w);
         Buildings(plan);
         Stand(plan);
-        foreach (var b in plan.buildings) b.pad = PadFor(b);
+        foreach (var b in plan.buildings) b.pad = PadFor(ground, b);
         DoorPaths(plan);
         Plots(plan);
         Outbuildings(plan);
         foreach (var p in plan.plots)
-            if (p.pad != null) p.pad = Terrace(p);
+            if (p.pad != null) p.pad = Terrace(ground, p);
         Works(plan);
-        foreach (var w in plan.works) w.heights = System.Array.ConvertAll(w.points, Ground);
+        foreach (var w in plan.works) w.heights = System.Array.ConvertAll(w.points, q => Ground(ground, q));
         Clutter(plan);
         return plan;
     }
@@ -278,7 +267,7 @@ public static partial class CoastalVillage
             var to = Nearest(nearest.points, step);
             to += (step - to).normalized * (nearest.half - 0.2f);
             var path = new CoastalWay { name = b.name + DoorPath, kind = CoastalWayKind.Path, surface = CoastalWaySurface.Earth, half = 0.45f, points = new[] { step, to } };
-            Measure(path);
+            Measure(plan.ground, path);
             plan.ways.Add(path);
         }
     }
@@ -299,7 +288,7 @@ public static partial class CoastalVillage
         return at;
     }
 
-    static void Measure(CoastalWay w)
+    static void Measure(ISettlementGround ground, CoastalWay w)
     {
         var heights = new List<float>();
         float length = 0f;
@@ -307,10 +296,10 @@ public static partial class CoastalVillage
         {
             float l = Vector2.Distance(w.points[i], w.points[i + 1]);
             int n = Mathf.Max(1, Mathf.CeilToInt(l));
-            for (int k = 0; k < n; k++) heights.Add(Ground(Vector2.Lerp(w.points[i], w.points[i + 1], k / (float)n)));
+            for (int k = 0; k < n; k++) heights.Add(Ground(ground, Vector2.Lerp(w.points[i], w.points[i + 1], k / (float)n)));
             length += l;
         }
-        heights.Add(Ground(w.points[w.points.Length - 1]));
+        heights.Add(Ground(ground, w.points[w.points.Length - 1]));
         w.heights = heights.ToArray();
         w.length = length;
         float step = length / (w.heights.Length - 1), steepest = 0f;
@@ -319,38 +308,38 @@ public static partial class CoastalVillage
         w.steepest = steepest;
     }
 
-    static CoastalPad PadFor(CoastalBuilding b)
+    static CoastalPad PadFor(ISettlementGround ground, CoastalBuilding b)
     {
         var inner = b.Footprint;
         var samples = new List<float>();
-        Over(inner, 0f, p => samples.Add(Ground(p)));
+        Over(inner, 0f, p => samples.Add(Ground(ground, p)));
         samples.Sort();
         float level = b.rule switch
         {
-            CoastalFloorRule.Front => Ground(b.Door + b.front * 0.6f),
+            CoastalFloorRule.Front => Ground(ground, b.Door + b.front * 0.6f),
             CoastalFloorRule.High => samples[(int)(samples.Count * CellarShare)],
             _ => samples[(int)(samples.Count * 0.45f)],
         };
-        float stream = StreamBeside(b.at, out float from);
+        float stream = StreamBeside(ground, b.at, out float from);
         if (from < StreamNear + Mathf.Max(b.width, b.depth) * 0.5f) level = Mathf.Max(level, stream + AboveStream);
         level = Mathf.Max(level, StormReach);
-        return Shape(b.name, CoastalVillage.Rect(b.at, b.Along, b.width + 2f * b.apron, b.depth + 2f * b.apron), level);
+        return Shape(ground, b.name, CoastalVillage.Rect(b.at, b.Along, b.width + 2f * b.apron, b.depth + 2f * b.apron), level);
     }
 
-    static CoastalPad Terrace(CoastalPlot p)
+    static CoastalPad Terrace(ISettlementGround ground, CoastalPlot p)
     {
         var samples = new List<float>();
-        Over(p.corners, 0f, q => samples.Add(Ground(q)));
+        Over(p.corners, 0f, q => samples.Add(Ground(ground, q)));
         samples.Sort();
-        return Shape(p.name, p.corners, samples[samples.Count / 2]);
+        return Shape(ground, p.name, p.corners, samples[samples.Count / 2]);
     }
 
-    static CoastalPad Shape(string name, Vector2[] corners, float level)
+    static CoastalPad Shape(ISettlementGround ground, string name, Vector2[] corners, float level)
     {
         var pad = new CoastalPad { name = name, corners = corners, level = level, lowest = float.MaxValue, highest = float.MinValue };
         Over(corners, 0f, q =>
         {
-            float h = Ground(q);
+            float h = Ground(ground, q);
             pad.lowest = Mathf.Min(pad.lowest, h);
             pad.highest = Mathf.Max(pad.highest, h);
         });
@@ -372,7 +361,7 @@ public static partial class CoastalVillage
             int n = Mathf.Max(2, Mathf.CeilToInt(side.magnitude / Spacing));
             for (int k = 0; k <= n; k++)
             {
-                float d = Ground(Vector2.Lerp(a, c, k / (float)n) + normal * 0.25f) - level;
+                float d = Ground(ground, Vector2.Lerp(a, c, k / (float)n) + normal * 0.25f) - level;
                 above = Mathf.Max(above, d);
                 below = Mathf.Max(below, -d);
             }
@@ -400,4 +389,88 @@ public static partial class CoastalVillage
                 if (Inside(poly, q)) at(q);
             }
     }
+
+    public const string Key = "coastal-village";
+
+    public static SettlementPlan Settlement(ISettlementGround ground) => Settlement(Make(ground));
+
+    public static SettlementPlan Settlement(CoastalVillagePlan plan)
+    {
+        var v = new SettlementPlan(Key);
+        foreach (var pad in plan.Pads()) v.pads.Add(SettlementPlan.Pad(pad.corners, pad.level, 0.6f));
+        int n = 0;
+        foreach (var b in plan.buildings)
+        {
+            n++;
+            float span = b.roof == CoastalRoofForm.LeanTo ? b.depth : b.depth * 0.5f;
+            float rise = span * Mathf.Tan(b.pitch * Mathf.Deg2Rad);
+            string wall = b.cover == CoastalRoofCover.Boards || b.use is CoastalUse.Pigsty or CoastalUse.Privy ? CityLooks.WornPlank : CityLooks.Rubble;
+            v.buildings.Add(new SettlementBuilding(b.at, b.front, b.width, b.depth, b.Floor, b.eaves, rise, wall, RoofOf(b.cover), b.roof == CoastalRoofForm.LeanTo, Lived(b.use), 8003 + n * 37, HouseholdOf(b), Walling(b, wall, 8003 + n * 37)));
+        }
+        foreach (var plot in plan.plots)
+            for (int i = 0; i < plot.corners.Length && i < plot.bounds.Length; i++)
+            {
+                var kind = plot.bounds[i];
+                if (kind is CoastalBound.Open or CoastalBound.Gate) continue;
+                var line = new[] { plot.corners[i], plot.corners[(i + 1) % plot.corners.Length] };
+                v.bounds.Add((line, kind switch
+                {
+                    CoastalBound.DryStoneWall or CoastalBound.MortaredWall => VillageBound.DryStone,
+                    CoastalBound.HedgeBank => VillageBound.HedgeBank,
+                    CoastalBound.Rails => VillageBound.Rails,
+                    _ => VillageBound.Wattle,
+                }));
+            }
+        foreach (var w in plan.ways) v.ways.Add((w.points, w.half));
+        foreach (var w in plan.works)
+        {
+            var first = w.points[0];
+            var last = w.points[^1];
+            switch (w.kind)
+            {
+                case CoastalWorkKind.Boat:
+                    v.boats.Add(((first + last) * 0.5f, FishingQuarter.Bearing(w.facing), false));
+                    break;
+                case CoastalWorkKind.NetRack:
+                    v.racks.Add((first, last));
+                    break;
+                case CoastalWorkKind.Slipway:
+                case CoastalWorkKind.DippingPlace:
+                case CoastalWorkKind.Footbridge:
+                    v.ways.Add((w.points, w.width * 0.5f));
+                    break;
+                case CoastalWorkKind.Capstan:
+                    v.things.Add((QuarterThing.Barrel, first, FishingQuarter.Bearing(w.facing)));
+                    break;
+            }
+        }
+        foreach (var c in plan.clutter)
+        {
+            if (c.kind == CoastalClutterKind.OldBoat) v.boats.Add((c.at, c.turn, true));
+            else v.things.Add((QuarterPieces.ThingNamed(c.kind.ToString()), c.at, c.turn));
+        }
+        return v.JoinEaves().Gated();
+    }
+
+    static SettlementHousehold HouseholdOf(CoastalBuilding b) => new(b.use == CoastalUse.House && b.standing == CoastalStanding.Gentry ? "Manor" : b.use.ToString(), b.name, b.use is CoastalUse.Cottage or CoastalUse.House or CoastalUse.Alehouse, b.use == CoastalUse.Alehouse ? CottageTrade.Alewife : CottageTrade.Fisher, StandingOf(b.standing));
+
+    static Standing StandingOf(CoastalStanding s) => s switch { CoastalStanding.Poor => Standing.Low, CoastalStanding.Middling => Standing.Middle, _ => Standing.High };
+
+    static string RoofOf(CoastalRoofCover cover) => cover switch
+    {
+        CoastalRoofCover.Slate => CityLooks.Slate,
+        CoastalRoofCover.Boards => CityLooks.WornPlank,
+        _ => CityLooks.Thatch,
+    };
+
+    static VillageWalling? Walling(CoastalBuilding b, string wall, int seed)
+    {
+        if (wall != CityLooks.Rubble) return null;
+        if (b.standing is CoastalStanding.Better or CoastalStanding.Gentry) return VillageWalling.Limewash;
+        bool lived = b.use is CoastalUse.Cottage or CoastalUse.Alehouse or CoastalUse.House;
+        if (lived && b.standing == CoastalStanding.Middling) return SettlementSums.Hash(seed, 1, 953) > 0f ? VillageWalling.Limewash : VillageWalling.Rubble;
+        return lived && SettlementSums.Hash(seed, 2, 953) > 0.6f ? VillageWalling.Limewash : VillageWalling.Rubble;
+    }
+
+    static bool Lived(CoastalUse use) => use is CoastalUse.Cottage or CoastalUse.House or CoastalUse.Alehouse or CoastalUse.BarkingHouse or CoastalUse.WashHouse;
 }

@@ -1,4 +1,4 @@
-# The fjord's fishing village (C145, FjordVillage drawn by FjordVillageDrawn): boat sheds and the fish store along the
+# The fjord's fishing village (C145, FjordVillage, its settlement plan drawn by QuarterPieces): boat sheds and the fish store along the
 # river's east bank at x 428 to 432, z 545 to 605; cottages crowded behind the shore lane, x 450 to 500, z 555 to 590;
 # the better houses on terraces under the east wall about (508, 655). Each view as ground-views.txt says.
 #

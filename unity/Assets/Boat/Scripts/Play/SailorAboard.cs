@@ -130,7 +130,7 @@ public partial class Sailor
                 h.transform.position = carry;
                 at[i] = carry + Vector3.up * Grips.CarryOver;
             }
-            else if (h != null) at[i] = h.HandAt(ShoulderOf(eyes, body, i), ArmReach(i));
+            else if (h != null) h.Aim = at[i] = h.HandAt(ShoulderOf(eyes, body, i), ArmReach(i), false, true);
             else if (HeldOn(i, eyes, body) is Vector3 on)
             {
                 at[i] = on;
@@ -138,6 +138,7 @@ public partial class Sailor
             }
             else at[i] = eyes + turn * new Vector3(i == 0 ? -0.24f : 0.24f, -0.24f, 0.5f);
         }
+        if (Holding[0] != null && Holding[0].grip == Grip.Sheet || Holding[1] != null && Holding[1].grip == Grip.Sheet) boat.Rig.SheetThroughTheHand();
         if (arms != null)
         {
             arms.Pose(eyes, body, at[0], at[1], turn);
