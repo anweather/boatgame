@@ -1,0 +1,76 @@
+using System.Threading;
+using System.Threading.Tasks;
+using UnityEngine;
+
+// The home island begun ahead (C158): before the scene loads, its plan and its making start on a worker for the seed every game opens on (Islands.FirstSeed), so they run while Unity loads the scene; Islands takes it at its first look if it is the same plan, the same seed and made with the same options, and otherwise it is dropped and the home made again (a save on another seed, -no-rocks).
+public static class HomeAhead
+{
+    static readonly object gate = new();
+    static Task making;
+    static RaisedIsland ahead;
+    static int seed;
+    static IslandOptions madeWith;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void BeforeTheScene()
+    {
+        HomeGrownInPlay.Begin();
+        Begin(Islands.FirstSeed);
+    }
+
+    public static Task Begin(int worldSeed)
+    {
+        lock (gate)
+        {
+            seed = worldSeed;
+            madeWith = IslandWorld.Current.Options;
+            ahead = null;
+            making = Task.Run(() =>
+            {
+                var b = new RaisedIsland(IslandPlan.Home(worldSeed), worldSeed);
+                Volatile.Write(ref ahead, b);
+                Islands.Make(b);
+            });
+            return making;
+        }
+    }
+
+    public static RaisedIsland Take(IslandPlan plan, int worldSeed)
+    {
+        lock (gate)
+        {
+            if (making == null) return null;
+            if (worldSeed != seed || !madeWith.Equals(IslandWorld.Current.Options))
+            {
+                Drop();
+                return null;
+            }
+            var task = making;
+            SpinWait.SpinUntil(() => Volatile.Read(ref ahead) != null || task.IsCompleted);
+            var b = Volatile.Read(ref ahead);
+            if (b == null)
+            {
+                Drop();
+                return null;
+            }
+            if (!ReferenceEquals(b.plan, plan))
+            {
+                if (plan.seed == b.plan.seed && plan.centre == b.plan.centre) Drop();
+                return null;
+            }
+            b.making = task;
+            making = null;
+            ahead = null;
+            return b;
+        }
+    }
+
+    public static void Drop()
+    {
+        lock (gate)
+        {
+            making = null;
+            ahead = null;
+        }
+    }
+}

@@ -31,7 +31,8 @@ public sealed class RaisedIsland
     public bool solid;
     public int collided;
     public readonly List<Renderer> near = new(), far = new();
-    public readonly MaterialPropertyBlock shading = new();
+    MaterialPropertyBlock shading;
+    public MaterialPropertyBlock Shading => shading ??= new();
     public readonly List<IslandLods> lods = new();
     public Renderer[] parts;
     public bool shown = true;

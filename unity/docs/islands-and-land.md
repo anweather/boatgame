@@ -87,6 +87,13 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   always did, so what is placed is the same to the bit (`SplitAcrossTheCoresTests` holds it to `GridRows.Serially`).
   Under 64 rows it runs on the one thread. The spacing checks look only at their own cells (palms, ferns, rocks).
   The grown home's making on the Mac's Mono build went from 76.6 s to 15.2 s; today's home is about 1.3 s.
+- **The home begun ahead (C158):** `HomeAhead`, before the scene loads, makes the home's plan and begins its making on a
+  worker for `Islands.FirstSeed`, the seed every game opens on, so both run while Unity loads the scene; `Islands`
+  takes it (`HomeAhead.Take`) at its first look when it is the same plan on the same seed made with the same
+  `IslandOptions`, and otherwise drops it and makes the home as before (a save on another seed, `-no-rocks`). The
+  making must not make a Unity object off the main thread (`RaisedIsland.Shading` is made at first use). On the Mac
+  the grown home is solid 20.3 s from the start, not 28.6 s; today's home is unchanged (10.9 s), its making already
+  shorter than the scene's load. `HomeAheadTests` holds the rules.
 - **The near ground packed off the main thread (T79):** `GroundStep.Make` (on the island maker's worker) packs the near
   ground's vertices as the mesh holds them (position, normal, colour and the made island's look, one interleaved
   buffer, `GroundStep.Packed`, `PackedLooks`) and its bounds, so `GroundStep.Raise` on the main thread is one copy into

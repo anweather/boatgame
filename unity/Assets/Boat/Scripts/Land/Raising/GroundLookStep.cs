@@ -21,7 +21,7 @@ public sealed class GroundLookStep : RaisingStep
     {
         var plan = island.plan;
         var g = island.Of<Made>();
-        var shading = island.shading;
+        var shading = island.Shading;
         g.palette = plan.made != null ? GroundPalette.Of(plan.made) : GroundPalette.OwnColours(plan.kind) ? GroundPalette.For(plan.kind) : null;
         if (g.palette != null) Colour(shading, g.palette, true);
         var layers = island.layers;
