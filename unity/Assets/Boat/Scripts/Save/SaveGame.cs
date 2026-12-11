@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A save as plain numbers (B16, B173): the world's clock and hour, the raft and its rig, its anchor and tie, the raft's building (Beginning), the loose things and the pulled flax, the loom, the pace, where you are and each of the crew, and each player's own raft with its owner (B182, version 13), the raft's rudder where its tiller was left (B191, version 14), which own raft you and each of the crew are aboard (B184, version 15), the dock post each own raft is tied to (B226, version 16), and the ship: whether it is laid, where, each mast's sail and sheet, its tie, and who is aboard it (B257, version 17), and the water aboard the raft, each own raft and the ship, and the ship's sea anchor streamed, its line out and the cone's place (B331, version 18), and every boat (B335, version 19): the canoe's place, each own raft's cloth, mast, sail, rudder and anchor, the ship's anchor, which boats are lashed to which, which boat you, each of the crew and each loose thing is aboard (by `PauseMenu.BoatKey`), and the version of the game that wrote it (B337, version 20), and the chance moment waiting and the budget's quiet (B289, version 21), and each boat's and building's patches, wet, scorched and burning, by its name (X17, version 22: PatchPack's text with the thing's dials beside it; an older save's are all dry and unburnt), and the crew's chart (H12, version 23: ChartSaved's text; an older save's is empty, a new chart). It knows its version (a newer one is refused, an older one is brought up to today's), it is written whole or not at all to a store (a new name, then put in place, the last good one kept as the backup, one that will not read set aside under a name that says why and never deleted) and read back from it, the backup taken if the save will not read.
+// A save as plain numbers (B16, B173): the world's clock and hour, the raft and its rig, its anchor and tie, the raft's building (Beginning), the loose things and the pulled flax, the loom, the pace, where you are and each of the crew, and each player's own raft with its owner (B182, version 13), the raft's rudder where its tiller was left (B191, version 14), which own raft you and each of the crew are aboard (B184, version 15), the dock post each own raft is tied to (B226, version 16), and the ship: whether it is laid, where, each mast's sail and sheet, its tie, and who is aboard it (B257, version 17), and the water aboard the raft, each own raft and the ship, and the ship's sea anchor streamed, its line out and the cone's place (B331, version 18), and every boat (B335, version 19): the canoe's place, each own raft's cloth, mast, sail, rudder and anchor, the ship's anchor, which boats are lashed to which, which boat you, each of the crew and each loose thing is aboard (by `PauseMenu.BoatKey`), and the version of the game that wrote it (B337, version 20), and the chance moment waiting and the budget's quiet (B289, version 21), and each boat's and building's patches, wet, scorched and burning, by its name (X17, version 22: PatchPack's text with the thing's dials beside it; an older save's are all dry and unburnt), and the crew's chart (H12, version 23: ChartSaved's text; an older save's is empty, a new chart), and whether the home island was the grown one (C160, version 25; every older save was made on today's), with every place it holds of a body in the world that Lifted can move onto the ground. It knows its version (a newer one is refused, an older one is brought up to today's), it is written whole or not at all to a store (a new name, then put in place, the last good one kept as the backup, one that will not read set aside under a name that says why and never deleted) and read back from it, the backup taken if the save will not read.
 [System.Serializable]
 public class SaveGame
 {
-    public const int Version = 24;
+    public const int Version = 25;
     public const string Newer = "Saved by a newer version";
     public const string WillNotRead = "The save will not read";
     public const string NothingSaved = "Nothing saved";
@@ -72,6 +72,7 @@ public class SaveGame
     public string chart = "";
     public int islandsSeed;
     public bool cityLaid;
+    public bool homeGrown;
 
     [System.Serializable]
     public class Beginning
@@ -144,6 +145,43 @@ public class SaveGame
 
     public bool ChartKept => version >= 23;
     public bool SeedKept => version >= 24 && islandsSeed != 0;
+    public bool HomeShapeKept => version >= 25;
+
+    public int Lifted(System.Func<Vector3, Vector3> onto)
+    {
+        int moved = 0;
+        Vector3 Lift(Vector3 at)
+        {
+            var to = onto(at);
+            if (to != at) moved++;
+            return to;
+        }
+        if (raftThere) raftAt = Lift(raftAt);
+        if (anchorOut > 0f) anchorStone = Lift(anchorStone);
+        standing = Lift(standing);
+        if (castaway?.partAt != null)
+            for (int i = 0; i < castaway.partAt.Length; i++) castaway.partAt[i] = Lift(castaway.partAt[i]);
+        foreach (var c in crew)
+            if (!c.aboard) c.standing = Lift(c.standing);
+        if (newMastMoved) newMastAt = Lift(newMastAt);
+        foreach (var l in loose)
+        {
+            if (l.state == LooseSaved.Aboard) continue;
+            var at = Lift(l.at);
+            if (at != l.at) l.moved = true;
+            l.at = at;
+        }
+        foreach (var r in ownRafts)
+        {
+            r.at = Lift(r.at);
+            if (r.anchorOut > 0f) r.anchorStone = Lift(r.anchorStone);
+        }
+        if (shipLaid) shipAt = Lift(shipAt);
+        if (shipConeOut > 0f) shipCone = Lift(shipCone);
+        if (shipAnchorOut > 0f) shipAnchorStone = Lift(shipAnchorStone);
+        if (canoeLaid) canoeAt = Lift(canoeAt);
+        return moved;
+    }
 
     public static SaveGame Parse(string json, ISaveFormat format, out string problem)
     {

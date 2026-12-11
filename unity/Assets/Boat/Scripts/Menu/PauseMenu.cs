@@ -582,6 +582,7 @@ public class PauseMenu : MonoBehaviour
                 chart = CrewChart.SaveText(),
                 islandsSeed = Islands.Instance != null ? Islands.Instance.seed : 0,
                 cityLaid = CitiesInWorld.Instance != null && CitiesInWorld.Instance.LaidHere,
+                homeGrown = IslandWorld.Current.Options.homeGrown,
             };
             if (raft != null)
             {
@@ -836,6 +837,15 @@ public class PauseMenu : MonoBehaviour
         GUI.color = Color.white;
     }
 
+    static void LiftOntoTheHome(SaveGame save)
+    {
+        if (Islands.Instance == null) return;
+        var lift = HomeLift.For(Islands.Instance.seed, save.homeGrown, IslandWorld.Current);
+        if (lift == null) return;
+        int moved = save.Lifted(lift.Onto);
+        Debug.Log("SAVE made on " + (save.homeGrown ? "the grown" : "today's") + " home island: " + moved + " places lifted onto the ground");
+    }
+
     IEnumerator Loading(SaveGame save)
     {
         loading = true;
@@ -849,6 +859,7 @@ public class PauseMenu : MonoBehaviour
         }
         yield return AtTheCity(save);
         if (ArrivingDark > 0f) StartCoroutine(Lifting());
+        LiftOntoTheHome(save);
         var pace = PaceSettings.Of(save.pace, save.weather);
         if (pace.Given) Pace.Use(pace);
         GameClock.MoveWorldTo(save.world);

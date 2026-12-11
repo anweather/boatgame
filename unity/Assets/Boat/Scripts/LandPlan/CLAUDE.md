@@ -60,6 +60,11 @@ the land. It references only `Boat.World` (and `Boat.Analyzers`); the core compi
   each reader's project; `GrownHomeEverySeedTests` and `GrownExtentEverySeedTests` (long) take seeds 1 to 20. Tests `core/Tests.Landplan/GrownHomeTests.cs`; pictures `home-island <folder> [seed]`
   (`core/Islands/HomeIslandTool.cs`, the panoramas `HomePanorama.cs`), `docs/design/studies/island-sizes/home/`, with what
   the PC must do to swap it in (`swap.md`).
+- `HomeLift` (C160): a save made on the other home shape, lifted onto the ground it loads on. `HomeLift.For(seed,
+  madeGrown, world)` is null on the shape the save was made on (nothing moves); else `Onto(at)` lifts a place to
+  `Clear` (0.5 m) above the ground now where that ground rose more than `Rose` (5 cm) above the ground it was made on
+  and the place is under it, and never moves a place on the kept ground (`OnKeptGround`, `GrownHome.KeptBy`). Read by
+  the menu's load (`../Play/CLAUDE.md`, save version 25); tests `core/Tests.Integration.Save/OldSavesOnTheGrownHomeTests.cs`.
 - `Laying` (C155, the glossary's dressing's anchor): every grid and ray that lays what stands on an island (`PalmGroves`,
   `IslandRocks` with its headland boulders and the stones by the path, `BeachPlants` and its wash-up spots,
   `InlandPlants`, the look's `ShoreFlora`, `GardenFlora` and `FallenPalms`, the life's reef patches, the land's
