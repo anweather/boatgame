@@ -8,13 +8,18 @@ using UnityEngine;
 // along it, each leaflet folded along its middle, drooping to its tip, some torn short or torn away
 // (B143, FrondPlan's numbers). Every face of a frond is built twice, one a side, so each side is lit as
 // itself. The same palm can be built in full or simply (a few broad leaflets a frond, for far off). Its
-// numbers are PalmPlan's (B92): the bark's u runs round the trunk and v up it, a metre a tenth, so the trunk
+// numbers are PalmPlan's (B92); past PalmPlainTo a distant one, a few broad leaflets on a short rib (C158): the bark's u runs round the trunk and v up it, a metre a tenth, so the trunk
 // darkens toward its foot; a frond's face samples the fronds' texture at its age in the top half of u or
 // the underside's, and v from the midrib to the leaflet's tip.
 public static class PalmShape
 {
-    public static Mesh Build(int seed, float height, bool full = true)
+    public enum Detail { Whole, Plain, Distant }
+
+    public static Mesh Build(int seed, float height, bool full = true) => Build(seed, height, full ? Detail.Whole : Detail.Plain);
+
+    public static Mesh Build(int seed, float height, Detail detail)
     {
+        bool full = detail == Detail.Whole, distant = detail == Detail.Distant;
         var verts = new List<Vector3>();
         var uvs = new List<Vector2>();
         var trunk = new List<int>();
@@ -23,7 +28,7 @@ public static class PalmShape
         var sway = new List<Vector4>();
         var crowns = new List<Vector4>();
 
-        int rings = full ? 9 : 3, sides = full ? 7 : 4;
+        int rings = full ? 9 : distant ? 2 : 3, sides = full ? 7 : distant ? 3 : 4;
         var leanDir = PalmPlan.LeanWay(seed);
         Vector3 Spine(float t) => PalmPlan.Spine(seed, height, t);
         for (int i = 0; i <= rings; i++)
@@ -55,7 +60,7 @@ public static class PalmShape
 
         var top = Spine(1f);
         int count = FrondPlan.Count(seed);
-        int segments = full ? 13 : 5, leaflets = full ? FrondPlan.FullLeaflets : FrondPlan.FarLeaflets;
+        int segments = full ? 13 : distant ? 2 : 5, leaflets = full ? FrondPlan.FullLeaflets : distant ? FrondPlan.DistantLeaflets : FrondPlan.FarLeaflets;
         var rib = new Vector3[segments + 1];
         var ribWay = new Vector3[segments + 1];
         for (int f = 0; f < count; f++)
@@ -78,7 +83,7 @@ public static class PalmShape
             {
                 float t = (s + 0.5f) / segments;
                 Frame(ribWay[s], out var across, out var up);
-                float width = (full ? 0.045f : 0.07f) * (1f - 0.7f * t) * (frond.length / 4f + 0.5f);
+                float width = (full ? 0.045f : distant ? 0.1f : 0.07f) * (1f - 0.7f * t) * (frond.length / 4f + 0.5f);
                 Vector3 a0 = rib[s] - across * width, a1 = rib[s] + across * width;
                 float wn = width * (1f - 0.7f / segments);
                 Vector3 b0 = rib[s + 1] - across * wn, b1 = rib[s + 1] + across * wn;
@@ -103,7 +108,7 @@ public static class PalmShape
                     var tip = basePoint + lead * len + Vector3.down * (len * 0.18f * frond.droop);
                     var mid = basePoint + lead * (len * 0.45f) + Vector3.down * (len * 0.03f * frond.droop);
                     var flat = (way - lead * Vector3.Dot(way, lead)).normalized;
-                    float half = full ? len * 0.05f + 0.012f : len * 0.32f;
+                    float half = full ? len * 0.05f + 0.012f : distant ? len * 0.42f : len * 0.32f;
                     float fold = frond.dead ? 0.2f : 0.55f;
                     var l = mid + flat * half + up * (half * fold);
                     var r = mid - flat * half + up * (half * fold);

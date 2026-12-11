@@ -53,7 +53,10 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   level at once. The palms are no longer a thing and an `LODGroup` each: `PalmStand` draws an island's palms many at a
   time with `Boat/Palm Stand` (Boat/Palm's Lit look; its corners pulled from the five shapes of a level in one buffer,
   so a level is one draw for the trunks and one for the fronds), whole within 280 m of each palm's middle
-  (`PalmWholeTo`; the old 140 m line as the PC quality's LoD bias of 2 stretched it, Andrew's choice) and plain past it, cross-faded the same way. Only the palms within 80 m of the eye (`ShadowReach`) cast a shadow (B401): one draw is one batch of every palm in it, drawn again into each of the near shadows' four cascades, so before it the whole island's palms within 280 m went into all four, 2.5 to 3 million triangles a frame in the village views; past 80 m no palm's shadow reaches the 50 m the shadows are drawn to. Up to 8 calls a frame (each level and part, shading or not). Home's palms from 959 draws to 4 calls a frame and
+  (`PalmWholeTo`; the old 140 m line as the PC quality's LoD bias of 2 stretched it, Andrew's choice) and plain past it, cross-faded the same way,
+  and past 600 m (`PalmPlainTo`, C158) distant (`PalmShape.Detail.Distant`: a short rib and three broad leaflets a side,
+  about a fifth of the plain palm's corners; the grown home's 3,791 palms are mostly that far off), the three bands
+  meeting with no gap (`TreeLevels.Plain(shown, whole, distant)`, `Distant`). Only the palms within 80 m of the eye (`ShadowReach`) cast a shadow (B401): one draw is one batch of every palm in it, drawn again into each of the near shadows' four cascades, so before it the whole island's palms within 280 m went into all four, 2.5 to 3 million triangles a frame in the village views; past 80 m no palm's shadow reaches the 50 m the shadows are drawn to. Up to 12 calls a frame (each of the three levels and two parts, shading or not). Home's palms from 959 draws to 4 calls a frame and
   their shadows (in the Editor, within the frame's noise). `TreeLevels.Off` (`-no-tree-standins`) draws them as before (the palms as things, read when an island is
   raised). `TreeLevelsTests` (core); `node tools/measure/land/tree-standins.mjs <folder> [--film]` pictures and films
   home and the forest island before and after and counts the pops.

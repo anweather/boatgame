@@ -6,7 +6,7 @@ public static class TreeLevels
     public const string OffFlag = "-no-tree-standins";
     public static bool Off = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), OffFlag) >= 0;
 
-    public const float ForestWholeTo = 240f, PalmWholeTo = 280f, ShrubWholeTo = 24f, LowGrowthTo = 110f, PlantsLowTo = 90f, PlantsHighTo = 220f;
+    public const float ForestWholeTo = 240f, PalmWholeTo = 280f, PalmPlainTo = 600f, ShrubWholeTo = 24f, LowGrowthTo = 110f, PlantsLowTo = 90f, PlantsHighTo = 220f;
     public const float FadeSeconds = 0.5f, Square = 64f;
 
     public static float Toward(float share, bool wanted, float seconds)
@@ -19,6 +19,14 @@ public static class TreeLevels
     public static Vector2 Whole(float shown, float whole) => new Vector2(0f, Mathf.Clamp01(shown) * Mathf.Clamp01(whole));
 
     public static Vector2 Plain(float shown, float whole) => new Vector2(Mathf.Clamp01(shown) * Mathf.Clamp01(whole), Mathf.Clamp01(shown));
+
+    public static Vector2 Plain(float shown, float whole, float distant)
+    {
+        float from = Mathf.Clamp01(shown) * Mathf.Clamp01(whole);
+        return new Vector2(from, Mathf.Max(from, Mathf.Clamp01(shown) * (1f - Mathf.Clamp01(distant))));
+    }
+
+    public static Vector2 Distant(float shown, float whole, float distant) => new Vector2(Plain(shown, whole, distant).y, Mathf.Clamp01(shown));
 
     public static bool Drawn(Vector2 band) => band.y > band.x;
 
