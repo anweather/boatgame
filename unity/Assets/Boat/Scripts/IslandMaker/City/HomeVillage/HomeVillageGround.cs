@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The starting village drawn into the island's ground (C149): a map over the village at Texel, each texel how trodden its ground is (the plan's cleared footprints, and the worn rings at the posts and the gong), how worn bare it is in a ring, how damp it is in a soft band round every hut's foot, post and stilt, piece and thing (but the fire, its seats and the bench, dry ground, ByTheFire), and how shaded close round and under what is built (C150's contact shade baked from the plan: every wall foot, post and stilt, under a raised floor and the eaves, with each roof's drip line); the heights the kit's ground stain reads (none inside a walled home, so its inner faces stay clean, none over the sea) and the top of each home's wall under its eaves, which shades the wall below it; the ways, each with its width swelling and narrowing along it (HalfAt) and its wear (PathWear: only the way to the dock worn deep), and the trodden ground at every door, the fire's seats and the bench, handed to the path kit (Paths: worn paths and trodden areas), which draws them as the hill path is drawn; and the island's own small plants tucked at the backs and sides of the homes (a place taken tried again nearer the wall and a little round it, and small ferns and bushes hugging the walls between them, so a crowded hut still has its plants), never by a door, on a way or on a thing.
+// The starting village drawn into the island's ground (C149): a map over the village at Texel, each texel how trodden its ground is (the plan's cleared footprints, a pad's whole floor as a yard trodden less toward its kerb (OnPad), and the worn rings at the posts and the gong), how worn bare it is in a ring, how damp it is in a soft band round every hut's foot, post and stilt, piece and thing (but the fire, its seats and the bench, dry ground, ByTheFire), and how shaded close round and under what is built (C150's contact shade baked from the plan: every wall foot, post and stilt, under a raised floor and the eaves, with each roof's drip line); the heights the kit's ground stain reads (none inside a walled home, so its inner faces stay clean, none over the sea) and the top of each home's wall under its eaves, which shades the wall below it; the ways, each with its width swelling and narrowing along it (HalfAt) and its wear (PathWear: only the way to the dock worn deep), and the trodden ground at every door, the fire's seats and the bench, handed to the path kit (Paths: worn paths and trodden areas), which draws them as the hill path is drawn; and the island's own small plants tucked at the backs and sides of the homes (a place taken tried again nearer the wall and a little round it, and small ferns and bushes hugging the walls between them, so a crowded hut still has its plants), never by a door, on a way or on a thing.
 public static class HomeVillageGround
 {
     public const float Texel = 0.5f, Around = 6f, DoorRing = 1.15f, SeatRing = 0.75f, PostRing = 1f, ContactReach = 1.3f, PostContact = 0.5f, PieceContact = 0.65f, ThingContact = 0.3f, UnderStilts = 0.55f;
@@ -197,7 +197,20 @@ public static class HomeVillageGround
         return most;
     }
 
-    public static float Trodden(HomeVillagePlan plan, Vector2 p) => Mathf.Max(Cleared(plan, p), Rings(plan, p));
+    public static float Trodden(HomeVillagePlan plan, Vector2 p) => Mathf.Max(Mathf.Max(Cleared(plan, p), Rings(plan, p)), OnPad(plan, p));
+
+    public const float PadYardEdge = 0.55f, PadYardIn = 1.2f;
+
+    public static float OnPad(HomeVillagePlan plan, Vector2 p)
+    {
+        float most = 0f;
+        foreach (var pad in plan.pads)
+        {
+            float d = pad.pad.Outside(p);
+            if (d <= 0f) most = Mathf.Max(most, Mathf.Lerp(PadYardEdge, 1f, Mathf.Clamp01(-d / PadYardIn)));
+        }
+        return most;
+    }
 
     public static float Worn(HomeVillagePlan plan, Vector2 p)
     {

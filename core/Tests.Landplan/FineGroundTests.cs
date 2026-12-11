@@ -110,12 +110,66 @@ public class FineGroundTests
             float d = Pad.Outside(world);
             if (d < -0.6f) floor = Mathf.Max(floor, g.earth[k]);
             if (d < -0.6f) Assert.That(g.grassless[k], Is.EqualTo(1f), "no grass on the pad's floor");
-            Assert.That(g.grassless[k], Is.GreaterThanOrEqualTo(g.earth[k]));
+            Assert.That(g.grassless[k], Is.GreaterThanOrEqualTo(g.earth[k] * (1f - FineGround.LipGrass * g.Lip(k)) - 1e-6f));
             if (d > 0.2f && d < 0.5f && g.verts[k].y > Floor + 0.3f && g.worked[k] >= 1f) face = Mathf.Max(face, g.earth[k]);
             Assert.That(g.colors[k].b, Is.GreaterThanOrEqualTo(g.earth[k]));
         }
         Assert.That(face, Is.GreaterThan(0.9f), "the cut face");
         Assert.That(floor, Is.EqualTo(0f), "the pad's floor");
+    }
+
+    [Test]
+    public void TheCutFacesTopIsARaggedLipOfGrass()
+    {
+        var g = Made(out _);
+        int top = 0, lipped = 0;
+        for (int k = 0; k < g.verts.Length; k++)
+        {
+            if (g.earth[k] < 0.5f || !g.Top(k)) continue;
+            top++;
+            if (g.grassless[k] < g.earth[k]) lipped++;
+        }
+        TestContext.Out?.WriteLine($"FINE the face's top row {top} points, {lipped} with grass hanging over");
+        Assert.That(top, Is.GreaterThan(10));
+        Assert.That(lipped, Is.GreaterThan(top / 4));
+        Assert.That(lipped, Is.LessThan(top), "ragged, not a whole fringe");
+    }
+
+    [Test]
+    public void HeightAtIsTheSkinsOwnAndOnlyWhereItHolds()
+    {
+        var g = Made(out _);
+        int found = 0;
+        foreach (var v in g.verts)
+        {
+            if (!g.HeightAt(new Vector2(v.x, v.z) + new Vector2(0.001f, 0.001f), out float h)) continue;
+            Assert.That(h, Is.EqualTo(v.y).Within(0.01f));
+            found++;
+        }
+        Assert.That(found, Is.GreaterThan(g.verts.Length * 0.9f));
+        Assert.That(g.HeightAt(Pad.centre - Centre + new Vector2(30f, 30f), out _), Is.False);
+    }
+
+    [Test]
+    public void TheBankIsSetWithPathStonesAndRootsAndTheFloorIsNot()
+    {
+        var g = Made(out _);
+        var stones = new PathStones();
+        g.Bank(stones);
+        int onFace = 0;
+        foreach (var at in stones.stones)
+        {
+            var world = Centre + new Vector2(at.x, at.z);
+            Assert.That(Pad.Outside(world), Is.GreaterThan(-0.3f), $"a stone on the pad's floor at {world}");
+            Assert.That(g.HeightAt(new Vector2(at.x, at.z), out float h), Is.True);
+            Assert.That(at.y, Is.LessThan(h + 0.01f), "sunk, not set on top");
+            if (Pad.Outside(world) > 0f) onFace++;
+        }
+        int rootFaces = 0;
+        foreach (var c in stones.colors) if (c.b > 0.5f) rootFaces++;
+        TestContext.Out?.WriteLine($"FINE the bank's stones {stones.stones.Count}, root triangles {rootFaces / 3}");
+        Assert.That(onFace, Is.GreaterThan(20));
+        Assert.That(rootFaces, Is.GreaterThan(0));
     }
 
     [Test]

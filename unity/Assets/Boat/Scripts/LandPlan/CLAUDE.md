@@ -82,7 +82,10 @@ the land. It references only `Boat.World` (and `Boat.Analyzers`); the core compi
   hole's outline, the true worked ground `Blend` (1.5 m) in (`IslandPlan.DrawnFine`, which asks the village's
   `VillageWorksDrawnFine`: behind a retaining wall the slope's own ground, under the wall's stones). Steeper than
   `EarthFrom` it is bare earth (the colour's worn channel) and grows no grass; an area's own floor grows none
-  (`grassless`). The land draws it (`GroundStep`, "Ground, fine", its own collider) and the grass grows on it
+  (`grassless`), but a ragged lip of grass hangs over a cut face's top (`Lip`, `LipShare` of its top row). `Bank` sets a
+  cut face with the path kit's stones (`PathStones.Bedded`, sized and sunk as a path's) and hangs roots from under its
+  lip (`PathStones.Root`), laid with the paths' stones (`PathStonesStep`), which stand on the skin where it holds
+  (`HeightAt`), not the grid. The land draws it (`GroundStep`, "Ground, fine", its own collider) and the grass grows on it
   (`GrassPlan.Builder`). Tests `core/Tests.Landplan/FineGroundTests`, `core/Tests.Integration.Islands/HomeFineGroundTests`.
 - `GroundLayers`, `PalmPlan`, `LandLook`: the ground's layers, a palm, and where the ground is sand, grass or bare, as
   numbers the land's and the plants' drawing read.

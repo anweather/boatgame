@@ -675,9 +675,8 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
   or stopped by is: each long house's floor a box to its door (`FloorUnder` under it), its walls' boxes (no lintel box
   over the doorway), the round huts' footings and the old folk's retaining wall ("Footings and walls"), a doorstep ramp
   where a floor stands over the ground before its door (`Threshold`, `RampFrom` 2 cm, at most `RampSlope`; the feet climb
-  slopes, never a ledge over about 8 cm), the stilt houses' notched logs' ramps, the pad's own floor (`PadFloor`, drawn
-  in beaten earth `PadFloorOver` over the pad and solid, so the island's 3 m ground grid no longer pokes up through
-  where one walks), and a flight of stone steps up the retaining wall wherever a way crosses it (`Flights`, the test
+  slopes, never a ledge over about 8 cm), the stilt houses' notched logs' ramps, the pad's own floor (`PadFloor`, a solid box
+  at the floor, under the ground's fine skin; the floor drawn as the village's trodden yard, `HomeVillageGround.OnPad`), and a flight of stone steps up the retaining wall wherever a way crosses it (`Flights`, the test
   grounds' `WorkedGround.FlightStones`, a ramp under them), the wall's stones left out there. The bottom rail stops at
   the doorway. The plan is laid only once the home island's plan is finished (`IslandPlan.Finished`, a property so the islands' kept fingerprints hold, after its hill path
   is found; `HomeVillageLaid`, plain, `core/Tests.Integration.Islands/HomeVillageLaidTests`: seed 2 was laid against a

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A fine skin of an island's ground where worked ground (a levelled pad, a building's platform) is sharper than the island's grid can draw (C149, the review's point 3: at the old folk's platform the 3 m grid rose 0.8 m over the floor at its uphill corner and sank 0.5 m under it downhill). The grid's cells within Margin of an area are left out of the grid's mesh and collider (Holds) and drawn again here every Step: at the hole's outline the skin is the grid's own surface to the bit, so the two meet with no seam, and Blend in from it the skin is the true worked ground (its cut bank, its floor, its low fill). Where the worked ground stands steeper than EarthFrom (a cut face) it is bare earth (the colour's worn channel, earth) and grows no grass, nor does an area's own floor (grassless). Plain sums: the land draws the skin and its collider, the grass grows on it.
+// A fine skin of an island's ground where worked ground (a levelled pad, a building's platform) is sharper than the island's grid can draw (C149, the review's point 3: at the old folk's platform the 3 m grid rose 0.8 m over the floor at its uphill corner and sank 0.5 m under it downhill). The grid's cells within Margin of an area are left out of the grid's mesh and collider (Holds) and drawn again here every Step: at the hole's outline the skin is the grid's own surface to the bit, so the two meet with no seam, and Blend in from it the skin is the true worked ground (its cut bank, its floor, its low fill). Where the worked ground stands steeper than EarthFrom (a cut face) it is bare earth (the colour's worn channel, earth) and grows no grass, nor does an area's own floor (grassless), but for a ragged lip of grass hanging over a cut face's top (Lip, about LipShare of its top row); the face is set with the path kit's stones, sized and sunk as a path's, and roots hang from under its lip (Bank, laid by the land with the paths' stones); HeightAt is the skin's drawn height, which the paths' stones stand on where it holds. Plain sums: the land draws the skin and its collider, the grass grows on it.
 public readonly struct FineArea
 {
     public readonly Vector2 centre;
@@ -27,7 +27,8 @@ public readonly struct FineArea
 
 public sealed class FineGround
 {
-    public const float Step = 0.5f, Margin = 3f, Blend = 1.5f, EarthFrom = 0.86f, EarthAll = 0.74f;
+    public const float Step = 0.5f, Margin = 3f, Blend = 1.5f, EarthFrom = 0.86f, EarthAll = 0.74f, LipShare = 0.5f, LipGrass = 0.6f, StonesAVertex = 1.1f, RootShare = 0.45f, RootLongest = 0.45f, RootThickest = 0.025f;
+    const int Salt = 7411;
 
     public delegate float Truth(Vector2 xz, out float coral, out float rock);
 
@@ -38,6 +39,9 @@ public sealed class FineGround
     public Color[] colors;
     public float[] worked, earth, grassless;
     public int[] tris;
+    readonly Dictionary<long, int> index = new();
+    int side;
+    float s;
 
     FineGround(int n, float step, float half)
     {
@@ -74,14 +78,13 @@ public sealed class FineGround
 
     void Make(float[] heights, Color[] coarse, Vector2 centre, Truth truth)
     {
-        int side = (n - 1) * k + 1;
-        var index = new Dictionary<long, int>();
+        side = (n - 1) * k + 1;
+        s = step / k;
         var v = new List<Vector3>();
         var c = new List<Color>();
         var w = new List<float>();
         var cn = new List<Vector3>();
         var t = new List<int>();
-        float s = step / k;
         foreach (int cell in Sorted())
         {
             int i = cell % n, j = cell / n;
@@ -152,8 +155,89 @@ public sealed class FineGround
             float on = 0f;
             var world = centre + new Vector2(verts[m].x, verts[m].z);
             foreach (var a in areas) on = Mathf.Max(on, Mathf.Clamp01(-a.Outside(world) / Step));
-            grassless[m] = Mathf.Max(earth[m], on);
+            grassless[m] = Mathf.Max(earth[m] * (1f - LipGrass * Lip(m)), on);
         }
+    }
+
+    public float Lip(int m)
+    {
+        if (earth[m] < 0.2f || !Top(m)) return 0f;
+        var (gx, gz) = GridOf(m);
+        return Seeded.Unit(Salt, gx, gz) < LipShare ? 1f : 0f;
+    }
+
+    public bool Top(int m)
+    {
+        var uphill = Uphill(m);
+        if (uphill == Vector2.zero) return false;
+        var above = new Vector2(verts[m].x, verts[m].z) + uphill * s;
+        int up = Nearest(above);
+        return up >= 0 && earth[up] < 0.2f && verts[up].y > verts[m].y;
+    }
+
+    Vector2 Uphill(int m)
+    {
+        var flat = new Vector2(-normals[m].x, -normals[m].z);
+        return flat.sqrMagnitude < 1e-4f ? Vector2.zero : flat.normalized;
+    }
+
+    (int, int) GridOf(int m) => (Mathf.RoundToInt((verts[m].x + half) / s), Mathf.RoundToInt((verts[m].z + half) / s));
+
+    int Nearest(Vector2 local)
+    {
+        int gx = Mathf.RoundToInt((local.x + half) / s), gz = Mathf.RoundToInt((local.y + half) / s);
+        return index.TryGetValue((long)gz * side + gx, out int id) ? id : -1;
+    }
+
+    public bool HeightAt(Vector2 local, out float h)
+    {
+        h = 0f;
+        float fx = (local.x + half) / s, fz = (local.y + half) / s;
+        int gx = Mathf.FloorToInt(fx), gz = Mathf.FloorToInt(fz);
+        if (!index.TryGetValue((long)gz * side + gx, out int a) || !index.TryGetValue((long)gz * side + gx + 1, out int b) || !index.TryGetValue((long)(gz + 1) * side + gx, out int c) || !index.TryGetValue((long)(gz + 1) * side + gx + 1, out int d)) return false;
+        if (!Holds(Mathf.Min(gx / k, n - 2), Mathf.Min(gz / k, n - 2))) return false;
+        float u = fx - gx, w = fz - gz;
+        h = Mathf.Lerp(Mathf.Lerp(verts[a].y, verts[b].y, u), Mathf.Lerp(verts[c].y, verts[d].y, u), w);
+        return true;
+    }
+
+    public void Bank(PathStones stones)
+    {
+        int laid = 0;
+        for (int m = 0; m < verts.Length; m++)
+        {
+            if (earth[m] < 0.5f) continue;
+            var (gx, gz) = GridOf(m);
+            int seed = gx * 7919 + gz;
+            for (int j = 0; j < 3; j++)
+            {
+                if (Seeded.Unit(Salt + 1, seed, j) > StonesAVertex / 3f * (1f + earth[m])) continue;
+                var at = new Vector2(verts[m].x, verts[m].z) + new Vector2(Seeded.Unit(Salt + 2, seed, j) - 0.5f, Seeded.Unit(Salt + 3, seed, j) - 0.5f) * s;
+                if (!HeightAt(at, out float h)) continue;
+                float size = Mathf.Lerp(PathStones.Smallest, PathStones.Largest * 1.4f, Mathf.Pow(Seeded.Unit(Salt + 4, seed, j), 1.8f));
+                stones.Bedded(new Vector3(at.x, h, at.y), size, Salt, laid++);
+            }
+            if (!Top(m) || Seeded.Unit(Salt + 5, gx, gz) > RootShare) continue;
+            Root(stones, m, seed);
+        }
+    }
+
+    void Root(PathStones stones, int m, int seed)
+    {
+        var down = -Uphill(m);
+        var across = new Vector2(-down.y, down.x);
+        var start = new Vector2(verts[m].x, verts[m].z) + across * ((Seeded.Unit(Salt + 6, seed, 0) - 0.5f) * s) - down * (s * 0.3f);
+        float length = Mathf.Lerp(0.15f, RootLongest, Seeded.Unit(Salt + 7, seed, 0));
+        float sway = (Seeded.Unit(Salt + 8, seed, 0) - 0.5f) * 0.12f;
+        var line = new List<Vector3>();
+        for (int i = 0; i <= 4; i++)
+        {
+            float t = i / 4f;
+            var at = start + down * (length * t * 0.6f) + across * (sway * t * t);
+            if (!HeightAt(at, out float h)) return;
+            line.Add(new Vector3(at.x, h + 0.012f + 0.02f * Mathf.Sin(t * Mathf.PI), at.y));
+        }
+        stones.Root(line, Mathf.Lerp(0.006f, RootThickest, Seeded.Unit(Salt + 9, seed, 0)));
     }
 
     Vector3 Node(float[] heights, int i, int j)
