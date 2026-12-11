@@ -167,8 +167,8 @@ public static class HomeVillageDrawn
             string look = trodden || tone >= 0.55f ? CityLooks.OldPlank : CityLooks.WornPlank;
             KitParts.Floor(r, look, new Vector3(-w, -FloorThick, -d + i * board), new Vector3(w, -sink, -d + (i + 1) * board));
         }
-        r.Begin(KitPart.Plank, CityLooks.Plait);
-        r.Box(CityLooks.Plait, new Vector3(-w + FloorMatIn, 0f, -d + FloorMatIn), new Vector3(w - FloorMatIn, 0.012f, -d + 2f * d * FloorMatCovers));
+        r.Begin(KitPart.Plank, CityLooks.OldPlait);
+        r.Box(CityLooks.OldPlait, new Vector3(-w + FloorMatIn, 0f, -d + FloorMatIn), new Vector3(w - FloorMatIn, 0.012f, -d + 2f * d * FloorMatCovers));
         for (int s = -1; s <= 1; s += 2) KitParts.Beam(r, CityLooks.Log, new Vector3(-w - 0.15f, -0.2f, s * (d - 0.25f)), new Vector3(w + 0.15f, -0.2f, s * (d - 0.25f)), 0.16f);
         if (h.posts.Count > 0)
             for (int i = 0; i < h.posts.Count; i++)
@@ -263,8 +263,9 @@ public static class HomeVillageDrawn
             float y0 = c * row, jitter = TestGround.Hash(seed, c * 997 + t, 211);
             float bottom = c == 0 ? y0 : y0 - PanelLap, top = y0 + row;
             var at = from + along * ((x0 + x1) * 0.5f) + Vector3.up * ((bottom + top) * 0.5f) + outward * (c * PanelStep + (jitter - 0.5f) * 0.008f);
-            r.Begin(KitPart.Panel, CityLooks.Plait);
-            r.Add(SolidShape.Box, CityLooks.Plait, at, new Vector3(x1 - x0 + 0.03f, top - bottom, WeaveThick), face * Quaternion.Euler(-PanelKick, 0f, (jitter - 0.5f) * 1.2f));
+            string look = c == 0 ? CityLooks.OldPlait : CityLooks.Plait;
+            r.Begin(KitPart.Panel, look);
+            r.Add(SolidShape.Box, look, at, new Vector3(x1 - x0 + 0.03f, top - bottom, WeaveThick), face * Quaternion.Euler(-PanelKick, 0f, (jitter - 0.5f) * 1.2f));
         }
         for (int c = 0; c < rows; c++)
             for (int t = 0; t < panels; t++)

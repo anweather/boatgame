@@ -45,7 +45,7 @@ public static class KitDrawn
     public const float PlaitMetres = 0.6f;
     static Texture2D plait;
 
-    public static bool Plaited(string look) => KitMesh.Outdoors(look) == CityLooks.Plait;
+    public static bool Plaited(string look) => KitMesh.Outdoors(look) is CityLooks.Plait or CityLooks.OldPlait;
 
     public static List<Vector2> Metred(KitMesh.Skin k, float metres)
     {

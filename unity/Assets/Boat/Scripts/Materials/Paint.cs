@@ -106,12 +106,15 @@ public static class Paint
     }
 
     public const int PlaitStrips = 10;
+    public const float PlaitUneven = 0.16f, PlaitWander = 0.05f;
 
     public static Texture2D Plait() => Make("Plaited frond", 512, 512, PlaitAt);
 
     public static Color PlaitAt(float u, float v)
     {
-        float a = (u + v) * PlaitStrips, b = (u - v) * PlaitStrips;
+        float a0 = (u + v) * PlaitStrips, b0 = (u - v) * PlaitStrips, turn = 2f * Mathf.PI / PlaitStrips;
+        float a = a0 + PlaitUneven * Mathf.Sin(a0 * turn * 3f) + PlaitWander * Mathf.Sin(b0 * turn * 2f + 0.6f);
+        float b = b0 + PlaitUneven * Mathf.Sin(b0 * turn * 2f + 1.7f) + PlaitWander * Mathf.Sin(a0 * turn * 3f + 2.1f);
         int ia = Mathf.FloorToInt(a), ib = Mathf.FloorToInt(b);
         float fa = a - ia, fb = b - ib;
         bool aOver = ((ia + ib) & 1) == 0;
@@ -129,7 +132,7 @@ public static class Paint
         float alongLeaf = (aOver ? b : a) / PlaitStrips;
         float fades = 1f + 0.08f * Mathf.Sin(alongLeaf * Mathf.PI * 2f * 3f + leaf * 9f);
         float weather = 1f - 0.12f * (0.5f + 0.5f * Mathf.Sin(u * Mathf.PI * 2f * 2f + 1.3f) * Mathf.Sin(v * Mathf.PI * 2f * 3f + 0.4f));
-        float shade = round * Mathf.Lerp(0.3f, 1f, edge) * Mathf.Lerp(0.62f, 1f, dives) * veins * fades * weather;
+        float shade = round * Mathf.Lerp(0.22f, 1f, edge) * Mathf.Lerp(0.48f, 1f, dives) * veins * fades * weather;
         return new Color(tone.r * shade, tone.g * shade, tone.b * shade);
     }
 
