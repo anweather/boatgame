@@ -132,6 +132,14 @@ shaders in `Assets/Boat/Shaders/`. The day and the night: D15,
     squared, `SheetTexelsAPixel` (2.5) mips finer; `MarchLod` for the middle puffs, by the march's distance); the
     veils' weather map is read through the cubic filter (`Region2Soft`), so its 1 km texels leave no creases. Films:
     `tools/views/far/b389-horizon-views.txt`, measured by `tools/views/horizon_dashes.py`.
+  - **Anti-aliasing (B405, the user, after B404: "I still see the flicker ... on the trees ... in the lower part of
+    the sky"):** the PC's pipeline (`Assets/Settings/PC_RPAsset.asset`) draws with four samples (MSAA x4); before, none.
+    The flicker was the swaying fronds' and branches' thin edges jumping a whole pixel from frame to frame against the
+    bright sky (still camera, the sky alone moved 0.3 of 255 a frame on average). The views' own frame
+    (`ViewTaker.DrawOffScreen`) takes the same sample count (`QualitySettings.antiAliasing`), so the pictures and
+    films are what a player sees. Measured with `python tools/views/region_flicker.py <take> --box name=x0,y0,x1,y1`
+    on `tools/views/sky/b405-flicker-views.txt` (lossless films): the noon palms' fronds, still, a 99th percentile of
+    69 to 26 of 255, golden hour turning 60 to 34.
   - **No flicker at the cloud edges (B404, the user: "some slight flicker on the clouds", day and golden hour, seen in
     motion only).** With one pixel in four traced, a pixel not traced took `blend` (0.15) of the trace smoothed up to
     it from that frame's traced pixels, which are a different one of the four each frame: at an edge the smoothed value

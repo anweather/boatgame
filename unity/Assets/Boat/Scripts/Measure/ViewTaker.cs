@@ -949,7 +949,7 @@ public class ViewTaker : MonoBehaviour
                 drawnInto.Release();
                 Destroy(drawnInto);
             }
-            drawnInto = new RenderTexture(sw, sh, 24, RenderTextureFormat.ARGB32) { name = "The views' frame" };
+            drawnInto = new RenderTexture(sw, sh, 24, RenderTextureFormat.ARGB32) { name = "The views' frame", antiAliasing = Mathf.Max(1, QualitySettings.antiAliasing) };
         }
         cam.targetTexture = drawnInto;
     }
