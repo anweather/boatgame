@@ -8,6 +8,7 @@
 // None where the valley isle's ground burnt or water stands on it, darker where it is wet (I26b, ValleyCells.hlsl).
 // The mat of lying grass under the blades (F63) only where the ground is a lawn (dense cover, green ground, not dry or earthy: lawn); on sand, dry ground and thin cover the gaps between blades are the ground.
 // At a worn path (the path kit, C172) each blade decided whole at its root: whether it grows by the verge, how tall its tuft is and how thin it is (thinner toward the edge, so a short blade at the edge never fills its cell to a square), so no tuft is cut square where the verge stops.
+// Its yellowed stems few, pale and gathered in clumps (a slow noise over the lawn), never spread evenly as specks.
 Shader "Boat/Grass"
 {
     Properties
@@ -204,7 +205,7 @@ Shader "Boat/Grass"
                 float3 p = input.positionWS;
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
                 half3 blade = input.turf * (0.85 + 0.3 * best.s) * lerp(half3(1, 1, 1), half3(0.92, 1.04, 0.95), frac(best.s * 3.7)) * lerp(0.55, 1.18, saturate(h / best.top));
-                blade = lerp(blade, blade * half3(1.25, 1.1, 0.6), step(0.88, frac(best.s * 7.3)) * saturate(h / best.top));
+                blade = lerp(blade, blade * half3(1.12, 1.06, 0.82), step(0.8, frac(best.s * 7.3)) * smoothstep(0.6, 0.85, GroundNoise(q * 0.45 + 11.3)) * saturate(h / best.top));
                 half3 c = mat ? lerp(input.turf * 0.8, GrassThatch(input.turf, q), saturate(matShare * 3.0)) : blade;
                 c *= 1.0 - 0.5 * saturate(cellsHere.g * 2.0);
                 half3 lit = light.color * (input.grow.z * light.shadowAttenuation * lerp(0.8, 1.2, GroundNoise(q * 0.45 + 2.2))) + input.ambient;
