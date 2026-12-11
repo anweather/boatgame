@@ -1,4 +1,4 @@
-// The starting village's ground holds its rules (C149): every footprint and door trodden, grass left between and behind the homes, the ways worn down their middles, the grass kept off the trodden ground but the ways (their grass edged from the ways' map) and every door, a damp band at every walled foot and none inside, the drip under every roof's edge, the contact shade at every wall's foot, post and stilt and under every raised floor, the wall's top under its eaves for the wall's shade, the stain's heights none inside a walled home or over the sea, and the tucked plants at the homes' backs and sides, never by a door, on a way or on a thing.
+// The starting village's ground holds its rules (C149): every footprint and door trodden, grass left between and behind the homes, the ways and the ground at every door and seat handed to the path kit (the grass edged by it), the grass kept off the rest of the trodden ground, a damp band at every walled foot and none inside, the drip under every roof's edge, the contact shade at every wall's foot, post and stilt and under every raised floor, the wall's top under its eaves for the wall's shade, the stain's heights none inside a walled home or over the sea, and the tucked plants at the homes' backs and sides, never by a door, on a way or on a thing.
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
@@ -18,28 +18,32 @@ public class HomeVillageGroundTests
         foreach (var h in Plan.huts)
         {
             Assert.Greater(Map.At(h.at).r, 0.98f, h.name);
-            if (h.form != HomeForm.Shed) Assert.Greater(Map.At(h.DoorOut).r, 0.9f, h.name + "'s door");
-            if (h.form != HomeForm.Shed) Assert.Greater(Map.At(h.DoorOut).g, 0.6f, h.name + "'s door worn");
+            if (h.form != HomeForm.Shed) Assert.IsTrue(Map.paths.Any(p => p.Area && p.From(h.DoorOut) < 0.1f), h.name + "'s door");
         }
     }
 
     [Test]
-    public void TheGrassKeepsOffEveryDoorButNotTheWaysWhichAreEdgedFromTheirOwnMap()
+    public void EveryWayAndDoorIsAPathOfTheKitAndNotTroddenInTheVillagesOwnMap()
     {
-        foreach (var h in Plan.huts)
-            if (h.form != HomeForm.Shed) Assert.Greater(HomeVillageGround.GrassKeptOff(Plan, h.DoorOut), 0.9f, h.name + "'s door");
-        int onWays = 0, left = 0;
+        Assert.AreEqual(Plan.ways.Count(w => w.line.Length >= 2), Map.paths.Count(p => !p.Area));
+        Assert.GreaterOrEqual(Map.paths.Count(p => p.Area), Plan.huts.Count(h => h.form != HomeForm.Shed));
+        foreach (var p in Map.paths)
+        {
+            Assert.GreaterOrEqual(p.wear, 0.7f);
+            Assert.LessOrEqual(p.wear, 1f);
+            foreach (float half in p.halfWide) Assert.LessOrEqual(half, PathNear.MostHalfWide);
+        }
+        int open = 0, all = 0;
         foreach (var w in Plan.ways)
             for (int k = 1; k < w.line.Length; k++)
             {
                 var mid = (w.line[k - 1] + w.line[k]) * 0.5f;
-                if (HomeVillageGround.Trodden(Plan, mid) < 0.9f) continue;
-                onWays++;
-                if (HomeVillageGround.GrassKeptOff(Plan, mid) < 0.1f) left++;
+                if (HomeVillageGround.Cleared(Plan, mid) > 0.1f) continue;
+                all++;
+                if (Map.At(mid).r < 0.1f) open++;
             }
-        Assert.Greater(onWays, 10);
-        Assert.Greater(left / (float)onWays, 0.3f, $"{left} of {onWays} points down the ways' middles left to the ways' own edge");
-        Assert.AreEqual(Map.width * Map.height, Map.grassOff.Length);
+        Assert.Greater(all, 10);
+        Assert.Greater(open / (float)all, 0.95f, $"{all - open} of {all} points down the ways drawn by the village's own map as well as the kit (only where a post's ring meets a way)");
     }
 
     [Test]
@@ -59,13 +63,14 @@ public class HomeVillageGroundTests
     }
 
     [Test]
-    public void AWayIsWornDownItsMiddle()
+    public void AWayIsWornDownItsMiddleByTheKit()
     {
+        var map = PathNear.Of(Map.paths, Vector2.zero);
         foreach (var w in Plan.ways)
         {
             var mid = w.line[w.line.Length / 2];
-            Assert.Greater(Map.At(mid).r, 0.6f, w.name);
-            Assert.Greater(Map.At(mid).g, 0.3f * HomeVillageGround.Wear(w), w.name);
+            Assert.Less(map.At(mid), map.cell, w.name);
+            Assert.GreaterOrEqual(map.WearAt(mid), 0.7f - 0.01f, w.name);
         }
     }
 
@@ -86,14 +91,8 @@ public class HomeVillageGroundTests
             if (w.Length > 3f * HomeVillageGround.WayKnots) Assert.Greater(most - least, 0.05f * w.wide, w.name + " keeps one width");
             Assert.LessOrEqual(most, w.wide * 0.5f * (1f + HomeVillageGround.WayWiden) + 1e-4f, w.name);
         }
-        var ways = Map.ways;
-        Assert.AreEqual(Map.width * Map.height * 4, ways.Length);
         var dock = Plan.ways.First(w => w.kind == HomeWayKind.Landing);
-        var mid = dock.line[dock.line.Length / 2];
-        int i = Mathf.FloorToInt((mid.x - Map.corner.x) / Map.texel), j = Mathf.FloorToInt((mid.y - Map.corner.y) / Map.texel);
-        int k = (j * Map.width + i) * 4;
-        Assert.Less(ways[k] / 255f * HomeVillageGround.WayReach, Map.texel, "the dock way's middle");
-        Assert.AreEqual(255, ways[k + 1], "the dock way's wear");
+        Assert.AreEqual(1f, HomeVillageGround.PathWear(dock), "the dock way's wear");
     }
 
     [Test]

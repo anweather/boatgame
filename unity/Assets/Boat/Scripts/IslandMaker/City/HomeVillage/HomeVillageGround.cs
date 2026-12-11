@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The starting village drawn into the island's ground (C149): a map over the village at Texel, each texel how trodden its ground is (the plan's cleared footprints and ways, and the worn rings at every door, the fire's seats, the bench, the posts and the gong), how worn bare it is down the middle of a way or in a ring (only the way to the dock worn deep, Wear), how damp it is in a soft band round every hut's foot, post and stilt, piece and thing (but the fire, its seats and the bench, dry ground, ByTheFire), and how shaded close round and under what is built (C150's contact shade baked from the plan: every wall foot, post and stilt, under a raised floor and the eaves, with each roof's drip line); the heights the kit's ground stain reads (none inside a walled home, so its inner faces stay clean, none over the sea) and the top of each home's wall under its eaves, which shades the wall below it; the trodden ground but the ways, which the grass keeps off (GrassKeptOff: the ways' own grass is edged blade by blade from the ways' map); and a second map of the ways alone (Ways: how far the nearest way's middle is, how worn it is and how wide there, its width swelling and narrowing along it, HalfAt), which the land's shader draws each way from, ragged, darker where the feet go, looser and paler at its edges, grass creeping in and down the middle of the less worn; and the island's own small plants tucked at the backs and sides of the homes (a place taken tried again nearer the wall and a little round it, and small ferns and bushes hugging the walls between them, so a crowded hut still has its plants), never by a door, on a way or on a thing.
+// The starting village drawn into the island's ground (C149): a map over the village at Texel, each texel how trodden its ground is (the plan's cleared footprints, and the worn rings at the posts and the gong), how worn bare it is in a ring, how damp it is in a soft band round every hut's foot, post and stilt, piece and thing (but the fire, its seats and the bench, dry ground, ByTheFire), and how shaded close round and under what is built (C150's contact shade baked from the plan: every wall foot, post and stilt, under a raised floor and the eaves, with each roof's drip line); the heights the kit's ground stain reads (none inside a walled home, so its inner faces stay clean, none over the sea) and the top of each home's wall under its eaves, which shades the wall below it; the ways, each with its width swelling and narrowing along it (HalfAt) and its wear (PathWear: only the way to the dock worn deep), and the trodden ground at every door, the fire's seats and the bench, handed to the path kit (Paths: worn paths and trodden areas), which draws them as the hill path is drawn; and the island's own small plants tucked at the backs and sides of the homes (a place taken tried again nearer the wall and a little round it, and small ferns and bushes hugging the walls between them, so a crowded hut still has its plants), never by a door, on a way or on a thing.
 public static class HomeVillageGround
 {
     public const float Texel = 0.5f, Around = 6f, DoorRing = 1.15f, SeatRing = 0.75f, PostRing = 1f, ContactReach = 1.3f, PostContact = 0.5f, PieceContact = 0.65f, ThingContact = 0.3f, UnderStilts = 0.55f;
@@ -9,7 +9,7 @@ public static class HomeVillageGround
     public const float TuckFrom = 0.3f, TuckTo = 1.3f, TuckEvery = 0.6f, TuckShare = 0.8f, TuckDoorTurn = 50f, TuckDoorClear = 1.8f, TuckWayClear = 0.45f, TuckThingClear = 0.4f, TuckPieceClear = 0.9f, TuckHug = 0.22f, TuckHugShare = 0.55f;
     public const int TuckTries = 4;
     public const float FootShade = 0.7f, FootDark = 0.85f, EavesDark = 0.3f, FloorDark = 0.55f, FloorDeep = 0.25f, FloorPast = 0.5f, PostShade = 0.35f, PieceShade = 0.35f, ThingShade = 0.25f, DripShare = 0.6f, TopPast = 0.15f;
-    public const float Inside = 1e4f, WayReach = 2f, WayFade = 0.3f, WayWiden = 0.3f, WayKnots = 2.5f, LeastWear = 0.25f, MostWear = 0.65f;
+    public const float Inside = 1e4f, PathEvery = 1f, TroddenShare = 0.85f, WayWiden = 0.3f, WayKnots = 2.5f, LeastWear = 0.25f, MostWear = 0.65f;
     public const int Salt = 14990;
 
     public sealed class Map
@@ -17,7 +17,8 @@ public static class HomeVillageGround
         public Vector2 corner;
         public float texel;
         public int width, height;
-        public byte[] rgba, ways, grassOff;
+        public byte[] rgba;
+        public readonly List<WornPath> paths = new();
 
         public Vector2 Centre(int i, int j) => corner + new Vector2((i + 0.5f) * texel, (j + 0.5f) * texel);
 
@@ -60,19 +61,17 @@ public static class HomeVillageGround
         var (lo, hi) = Bounds(plan);
         var map = new Map { corner = lo, texel = Texel, width = Mathf.CeilToInt((hi.x - lo.x) / Texel), height = Mathf.CeilToInt((hi.y - lo.y) / Texel) };
         map.rgba = new byte[map.width * map.height * 4];
-        map.grassOff = new byte[map.width * map.height];
         for (int j = 0; j < map.height; j++)
             for (int i = 0; i < map.width; i++)
             {
                 var p = map.Centre(i, j);
                 int k = (j * map.width + i) * 4;
                 map.rgba[k] = Byte(Trodden(plan, p));
-                map.grassOff[j * map.width + i] = Byte(GrassKeptOff(plan, p));
                 map.rgba[k + 1] = Byte(Worn(plan, p));
                 map.rgba[k + 2] = Byte(Damp(plan, p));
                 map.rgba[k + 3] = Byte(Mathf.Max(Shade(plan, p), DripShare * Drip(plan, p)));
             }
-        map.ways = Ways(plan, map);
+        map.paths.AddRange(Paths(plan));
         return map;
     }
 
@@ -130,34 +129,46 @@ public static class HomeVillageGround
         return (best, bestD, bestHalf);
     }
 
-    public static float OnWay(HomeVillagePlan plan, Vector2 p)
+    public static List<WornPath> Paths(HomeVillagePlan plan)
     {
-        var (w, d, half) = NearestWay(plan, p);
-        if (w == null) return 0f;
-        return Mathf.Clamp01(1f - (d - half) / WayFade) * (0.55f + 0.45f * Wear(w));
+        var paths = new List<WornPath>();
+        int seed = plan.site.seed * 613;
+        for (int index = 0; index < plan.ways.Count; index++)
+        {
+            var w = plan.ways[index];
+            if (w.line == null || w.line.Length < 2) continue;
+            var path = new WornPath { wear = PathWear(w), ground = w.kind == HomeWayKind.Landing || w.kind == HomeWayKind.Shore ? PathGround.Sand : PathGround.Lawn, seed = seed + index };
+            float run = 0f;
+            for (int i = 0; i < w.line.Length; i++)
+            {
+                if (i > 0)
+                {
+                    var a = w.line[i - 1];
+                    float len = (w.line[i] - a).magnitude;
+                    int steps = Mathf.Max(1, Mathf.CeilToInt(len / PathEvery));
+                    for (int k = 1; k < steps; k++)
+                    {
+                        path.line.Add(Vector2.Lerp(a, w.line[i], (float)k / steps));
+                        path.halfWide.Add(HalfAt(plan, w, run + len * k / steps));
+                    }
+                    run += len;
+                }
+                path.line.Add(w.line[i]);
+                path.halfWide.Add(HalfAt(plan, w, run));
+            }
+            paths.Add(path);
+        }
+        int area = 0;
+        foreach (var h in plan.huts)
+            if (h.form != HomeForm.Shed) paths.Add(WornPath.Trodden(h.DoorOut, DoorRing * TroddenShare, 1f, PathGround.Lawn, seed + 1000 + area++));
+        var fire = plan.site.middle;
+        foreach (var piece in plan.pieces)
+            if (piece.kind == HomePieceKind.Seat) paths.Add(WornPath.Trodden(piece.at + (fire - piece.at).normalized * 0.55f, SeatRing * TroddenShare + 0.2f, 1f, PathGround.Sand, seed + 1000 + area++));
+            else if (piece.kind == HomePieceKind.Bench) paths.Add(WornPath.Trodden(piece.at, Mathf.Max(piece.half.x, piece.half.y) + SeatRing * TroddenShare, 1f, PathGround.Sand, seed + 1000 + area++));
+        return paths;
     }
 
-    static byte[] Ways(HomeVillagePlan plan, Map map)
-    {
-        var ways = new byte[map.width * map.height * 4];
-        for (int j = 0; j < map.height; j++)
-            for (int i = 0; i < map.width; i++)
-            {
-                var p = map.Centre(i, j);
-                var (w, d, half) = NearestWay(plan, p);
-                int k = (j * map.width + i) * 4;
-                if (w == null || d > WayReach)
-                {
-                    ways[k] = 255;
-                    continue;
-                }
-                ways[k] = Byte(d / WayReach);
-                ways[k + 1] = Byte(Wear(w));
-                ways[k + 2] = Byte(half / WayReach);
-                ways[k + 3] = 255;
-            }
-        return ways;
-    }
+    public static float PathWear(HomeWay w) => Mathf.Lerp(0.7f, 1f, Mathf.InverseLerp(LeastWear, 1f, Wear(w)));
 
     static byte Byte(float v) => (byte)Mathf.RoundToInt(Mathf.Clamp01(v) * 255f);
 
@@ -166,22 +177,9 @@ public static class HomeVillageGround
     public static float Rings(HomeVillagePlan plan, Vector2 p)
     {
         float most = 0f;
-        foreach (var h in plan.huts)
-        {
-            if (h.form == HomeForm.Shed) continue;
-            most = Mathf.Max(most, Ring((p - h.DoorOut).magnitude, DoorRing));
-        }
-        var fire = plan.site.middle;
         foreach (var piece in plan.pieces)
             switch (piece.kind)
             {
-                case HomePieceKind.Seat:
-                    var feet = piece.at + (fire - piece.at).normalized * 0.55f;
-                    most = Mathf.Max(most, Ring(new HomePiece(piece.kind, piece.name, feet, piece.half, piece.turn, 0f).Outside(p) + 0.2f, SeatRing));
-                    break;
-                case HomePieceKind.Bench:
-                    most = Mathf.Max(most, Ring(piece.Outside(p), SeatRing + 0.2f));
-                    break;
                 case HomePieceKind.GamePost:
                 case HomePieceKind.RaceStake:
                 case HomePieceKind.Gong:
@@ -199,20 +197,11 @@ public static class HomeVillageGround
         return most;
     }
 
-    public static float GrassKeptOff(HomeVillagePlan plan, Vector2 p) => Mathf.Max(Cleared(plan, p), Rings(plan, p));
-
-    public static float Trodden(HomeVillagePlan plan, Vector2 p) => Mathf.Max(Mathf.Max(Cleared(plan, p), OnWay(plan, p)), Rings(plan, p));
+    public static float Trodden(HomeVillagePlan plan, Vector2 p) => Mathf.Max(Cleared(plan, p), Rings(plan, p));
 
     public static float Worn(HomeVillagePlan plan, Vector2 p)
     {
-        float most = Rings(plan, p) * 0.85f;
-        var (w, d, half) = NearestWay(plan, p);
-        if (w != null && d < half)
-        {
-            float core = 1f - d / Mathf.Max(0.2f, half);
-            most = Mathf.Max(most, Mathf.Sqrt(core) * Wear(w));
-        }
-        return most;
+        return Rings(plan, p) * 0.85f;
     }
 
     public static bool Walled(HomeHut h) => h.form != HomeForm.Shed && h.raise != HomeRaise.Stilts;

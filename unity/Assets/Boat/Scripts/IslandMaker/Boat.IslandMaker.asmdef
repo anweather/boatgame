@@ -1,7 +1,7 @@
 {
     "name": "Boat.IslandMaker",
     "rootNamespace": "",
-    "references": ["Boat.World", "Boat.Materials", "Boat.CityKindFaces", "Boat.Analyzers"],
+    "references": ["Boat.World", "Boat.Paths", "Boat.Materials", "Boat.CityKindFaces", "Boat.Analyzers"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

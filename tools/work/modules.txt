@@ -29,6 +29,8 @@
 #            their ids, above the world and below every part, so the parts can share it without knowing each other
 #   citykind the catalog of city kinds (C102): the nine records, the one place a city's id is written beside its own kit, and
 #            the joins from each part's id to where that part lives
+#   paths    the path kit (C172): every worn path made from its line, width, wear, ground and seed: the near map, the verge,
+#            the earth by ground, the stones, the far look and trodden areas, naming no island
 #   landplan the islands' plan: where the islands, their paths, rocks, trees and plants are, as plain sums of the seed
 #            (the land's face: what the sea, the sky, the far field and the shapes may know of the land)
 #   save     the saved game as plain values and its stores, the loose things' and the flax's records in it
@@ -56,7 +58,8 @@
 module world    uses
 module chemistry uses
 module strike   uses
-module landplan uses world
+module paths    uses world
+module landplan uses world paths
 module valleychem uses world landplan chemistry
 module patches  uses world
 module materials uses world
@@ -64,7 +67,7 @@ module goals    uses world
 module games    uses world
 module talk     uses world goals
 module citykindfaces uses world
-module islandmaker uses world landplan citykindfaces materials
+module islandmaker uses world landplan paths citykindfaces materials
 module citykind uses world citykindfaces islandmaker talk goals
 module chart    uses world landplan goals
 module save     uses world
@@ -72,14 +75,14 @@ module air      uses world landplan
 module far      uses world landplan air
 module sky      uses world landplan air far
 module sea      uses world landplan sky air far
-module look     uses world landplan sky air far sea materials
+module look     uses world landplan paths sky air far sea materials
 module boatplan uses world landplan sky air far
-module land     uses world landplan save sky air far sea look patches games boatplan materials
+module land     uses world landplan paths save sky air far sea look patches games boatplan materials
 module life     uses world landplan sky air far sea look land patches boatplan
 module boats    uses world landplan save sky air far sea look land patches boatplan materials
 module ship     uses world landplan save sky air far sea look land boats patches boatplan
 module meteor   uses world landplan save sky air far sea look land boats patches strike boatplan materials
-module city     uses world landplan save sky air far sea look land islandmaker boats talk goals boatplan citykindfaces citykind materials
+module city     uses world landplan paths save sky air far sea look land islandmaker boats talk goals boatplan citykindfaces citykind materials
 module player   uses world landplan save sky air far sea look land life boats ship patches chart boatplan materials
 module sound    uses world landplan sky air far sea land life boats ship player patches boatplan
 module net      uses world landplan save sky air far sea look land life boats ship player sound patches chart meteor boatplan menu
@@ -103,6 +106,7 @@ assembly Boat.Goals       Scripts/Goals/        goals
 assembly Boat.Patches     Scripts/Patches/      patches
 assembly Boat.Materials   Scripts/Materials/    materials
 assembly Boat.Save        Scripts/Save/         save
+assembly Boat.Paths       Scripts/Paths/        paths
 assembly Boat.LandPlan    Scripts/LandPlan/     landplan
 assembly Boat.ValleyChem  Scripts/ValleyChem/   valleychem +Chemistry +Chem.Land
 assembly Boat.Talk        Scripts/Talk/         talk
@@ -113,7 +117,7 @@ assembly Boat.Air        Scripts/Air/          air
 assembly Boat.Far        Scripts/Far/          far
 assembly Boat.Sky        Scripts/Sky/          sky +Unity.RenderPipelines.Core.Runtime +Unity.RenderPipelines.Universal.Runtime
 assembly Boat.Sea        Scripts/Sea/          sea +Unity.Burst +Unity.Collections +Unity.Mathematics
-assembly Boat.MadeIslands Scripts/MadeIslands/  +Boat.World +Boat.LandPlan +Boat.IslandMaker
+assembly Boat.MadeIslands Scripts/MadeIslands/  +Boat.World +Boat.LandPlan +Boat.Paths +Boat.IslandMaker
 assembly Boat.Look        Scripts/Look/         look
 assembly Boat.BoatPlan    Scripts/BoatPlan/     boatplan
 assembly Boat.Land        Scripts/Land/         land +Unity.InputSystem +Unity.Collections +Unity.Mathematics
@@ -145,7 +149,7 @@ assembly Boat.Air.Tests         Scripts/Air/Tests/ +Boat.Air +Boat.TestKit +Unit
 assembly Boat.Far.Tests         Scripts/Far/Tests/ +Boat.World +Boat.Save +Boat.LandPlan +Boat.Air +Boat.Far +Boat.Sky +Boat.Look +Boat.Life +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.Sky.Tests         Scripts/Sky/Tests/ +Boat.World +Boat.Goals +Boat.Save +Boat.LandPlan +Boat.Air +Boat.Far +Boat.Sky +Boat.Sea +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.Sea.Tests         Scripts/Sea/Tests/ +Boat.World +Boat.Goals +Boat.LandPlan +Boat.IslandMaker +Boat.Sky +Boat.Sea +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
-assembly Boat.Look.Tests        Scripts/Look/Tests/ +Boat.World +Boat.LandPlan +Boat.IslandMaker +Boat.Far +Boat.Sky +Boat.Look +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
+assembly Boat.Look.Tests        Scripts/Look/Tests/ +Boat.World +Boat.LandPlan +Boat.Paths +Boat.IslandMaker +Boat.Far +Boat.Sky +Boat.Look +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.Land.Tests        Scripts/Land/Tests/ +Boat.World +Boat.Materials +Boat.Goals +Boat.Patches +Boat.Save +Boat.LandPlan +Boat.IslandMaker +Boat.Far +Boat.Sky +Boat.Sea +Boat.Look +Boat.Land +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.Life.Tests        Scripts/Life/Tests/ +Boat.World +Boat.LandPlan +Boat.Sky +Boat.Look +Boat.Life +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
 assembly Boat.Boats.Tests       Scripts/Boats/Tests/ +Boat.World +Boat.Goals +Boat.Save +Boat.Far +Boat.Sky +Boat.Sea +Boat.BoatPlan +Boat.Land +Boat.Boats +Boat.TestKit +UnityEngine.TestRunner +UnityEditor.TestRunner
@@ -244,6 +248,7 @@ Scripts/Meteor/                    meteor
 Scripts/IslandMaker/               islandmaker
 Scripts/CityKinds/                 citykind
 Scripts/CityKinds/Faces/           citykindfaces
+Scripts/Paths/                     paths
 Scripts/LandPlan/                  landplan
 Scripts/ValleyChem/                valleychem
 Scripts/BoatPlan/                  boatplan

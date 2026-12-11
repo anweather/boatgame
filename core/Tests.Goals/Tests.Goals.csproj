@@ -12,5 +12,6 @@
     <BoatModule Include="air" Why="sky's WeatherHereNow.cs uses Air.cs" />
     <BoatModule Include="citykindfaces" Why="islandmaker names the city kind's words, BuildingRole and the kit's face (C103)" />
     <BoatModule Include="materials" Why="islandmaker's CityLooks.cs uses SubstanceKind.cs" />
+    <BoatModule Include="paths" Why="the islands' plan hands its worn paths to the path kit (C172)" />
   </ItemGroup>
 </Project>

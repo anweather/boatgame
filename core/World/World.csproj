@@ -53,8 +53,13 @@
     <Compile Include="$(Game)LandPlan/HomeGrownSwitch.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/HomeLane.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/HillPath.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)LandPlan/PathNear.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)LandPlan/PathStones.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Paths/WornPath.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Paths/PathGround.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Paths/PathVerge.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Paths/PathEarthLook.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Paths/PathFar.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Paths/PathNear.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Paths/PathStones.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/IslandRocks.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/PalmPlan.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/VillageGroundMap.cs" Link="Game/%(Filename)%(Extension)" />

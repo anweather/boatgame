@@ -109,6 +109,8 @@ public sealed class IsleFileGround : IMadeGround
 
     public float Peak => Mathf.Max(highest * unit, 1f);
 
+    public System.Collections.Generic.IReadOnlyList<WornPath> WornPaths(int seed) => Array.Empty<WornPath>();
+
     public Vector2 Middle(int x, int y) => new Vector2((x + 0.5f - w * 0.5f) * cell, (h * 0.5f - y - 0.5f) * cell);
 
     public float HeightOf(int x, int y) => heights[y * w + x] * unit;

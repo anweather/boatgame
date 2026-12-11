@@ -1,0 +1,108 @@
+// The path kit's drawing (C172): every worn path's near map read where a shader draws (PathAt: how far the nearest
+// path's middle is, its wear, its half width, the ground it crosses), its verge (PathVerge, PathVerge.cs the same in
+// C#), how much of a place is its earth (PathEarth, past PathFar's distance a soft line of the mean width), and the
+// earth's own colour by the ground it crosses (PathEarthColour: the trodden line, rougher sides, a dark line under
+// the grass's edge, cracks, a rut and damp, PathEarthLook's table). Included by the ground's and the grass's shaders; its noise is the ground's own (GroundLayers.hlsl), so the hill path is as it was.
+#ifndef BOAT_PATH_KIT
+#define BOAT_PATH_KIT
+
+float PathHash(float2 p)
+{
+    p = frac(p * float2(0.1031, 0.1030));
+    p += dot(p, p.yx + 33.33);
+    return frac((p.x + p.y) * p.y);
+}
+
+float PathNoise(float2 p)
+{
+    float2 i = floor(p), f = frac(p);
+    float2 u = f * f * (3.0 - 2.0 * f);
+    return lerp(lerp(PathHash(i), PathHash(i + float2(1, 0)), u.x), lerp(PathHash(i + float2(0, 1)), PathHash(i + float2(1, 1)), u.x), u.y);
+}
+
+TEXTURE2D(_PathNear);
+TEXTURE2D(_PathKinds);
+
+static const float PathRange = 4.0;
+static const float PathMostHalfWide = 2.0;
+static const float PathKindCount = 8.0;
+
+struct PathHere
+{
+    float from;
+    float wear;
+    float halfWide;
+    int kind;
+    float mapped;
+};
+
+PathHere PathAt(float2 q, float4 rect)
+{
+    half4 map = SAMPLE_TEXTURE2D_LOD(_PathNear, sampler_LinearClamp, (q - rect.xy) * rect.zw, 0);
+    PathHere here;
+    here.from = map.r * PathRange;
+    here.wear = map.g;
+    here.halfWide = max(map.b * PathMostHalfWide, 0.05);
+    here.kind = (int)round(map.a * (PathKindCount - 1.0));
+    here.mapped = step(here.from, PathRange - 0.1);
+    return here;
+}
+
+float3 PathVerge(float2 q, float fromPath, float worn)
+{
+    float breathe = worn * (1.0 + (PathNoise(q * 0.12 + 6.6) - 0.5) * 0.6);
+    float edge = fromPath - breathe - (PathNoise(q * 0.7 + 2.9) - 0.5) * 0.45 - (PathNoise(q * 5.0 + 8.1) - 0.5) * 0.14;
+    float cover = smoothstep(0.0, 0.3, edge + (PathNoise(q * 6.0 + 5.5) - 0.5) * 0.2);
+    float fringe = smoothstep(0.4, 0.8, PathNoise(q * 4.5 + 1.1)) * smoothstep(-0.2, -0.02, edge);
+    float stray = step(0.9, PathNoise(q * 7.3 + 9.3)) * smoothstep(-0.16, -0.08, edge) * step(edge, 0.0);
+    return float3(edge, cover, max(cover, max(fringe, stray) * 0.7));
+}
+
+float3 PathVergeAt(float2 q, PathHere here)
+{
+    return PathVerge(q, here.from, here.halfWide);
+}
+
+float PathEarth(float3 verge)
+{
+    return 1.0 - smoothstep(0.55, 0.7, verge.y);
+}
+
+float PathEarthFar(PathHere here, float3 verge, float far, float4 look)
+{
+    float band = 1.0 - smoothstep(-look.w, look.w, here.from - here.halfWide - look.z);
+    return lerp(PathEarth(verge), band, smoothstep(look.x, look.y, far));
+}
+
+half3 PathEarthColour(float2 q, PathHere here, float3 verge, half3 trodden, half3 worn)
+{
+    half4 tint = LOAD_TEXTURE2D(_PathKinds, int2(here.kind, 0));
+    half4 marks = LOAD_TEXTURE2D(_PathKinds, int2(here.kind, 1));
+    float tread = (1.0 - smoothstep(0.25, 0.7, here.from / here.halfWide)) * here.mapped * here.wear;
+    float grit = PathNoise(q * 7.0) * 0.6 + PathNoise(q * 19.0) * 0.4;
+    half3 dust = dot(worn, half3(0.3, 0.59, 0.11)) * half3(1.3, 1.2, 1.02);
+    half3 earth = lerp(worn * (0.7 + 0.35 * grit), lerp(worn * 1.15, dust, 0.4) * (0.97 + 0.06 * grit), tread);
+    earth = lerp(earth * tint.rgb, dust * (0.97 + 0.06 * grit), tint.a);
+    trodden = lerp(trodden, earth, here.mapped);
+    trodden *= lerp(1.0, 0.62, smoothstep(-0.1, -0.01, verge.x) * (1.0 - verge.y) * here.mapped);
+    trodden *= lerp(1.0, 0.68, smoothstep(0.62, 0.82, PathNoise(q * 0.5 + 4.4)) * (1.0 - 0.5 * tread) * here.mapped);
+    float2 crackAt = q * 3.5;
+    float2 crackCell = floor(crackAt);
+    float first = 9.0, second = 9.0;
+    for (int cy = -1; cy <= 1; cy++)
+        for (int cx = -1; cx <= 1; cx++)
+        {
+            float2 cell = crackCell + float2(cx, cy);
+            float2 seed = cell + float2(PathHash(cell + 1.7), PathHash(cell + 8.3));
+            float d = length(crackAt - seed);
+            second = d < first ? first : min(second, d);
+            first = min(first, d);
+        }
+    float crack = (1.0 - smoothstep(0.0, 0.015 + fwidth(crackAt.x) * 1.5, second - first)) * smoothstep(0.62, 0.75, PathNoise(q * 0.4 + 9.1)) * smoothstep(0.35, 0.65, PathNoise(q * 6.0 + 4.2));
+    float rut = (1.0 - smoothstep(0.03, 0.09, abs(here.from - here.halfWide * 0.3765 - (PathNoise(q * 0.5 + 2.2) - 0.5) * 0.15))) * smoothstep(0.45, 0.65, PathNoise(q * 0.25 + 7.7)) * here.wear;
+    float damp = smoothstep(0.55, 0.8, PathNoise(q * 0.8 + 3.3)) * marks.b;
+    trodden *= 1.0 - (0.2 * crack * tread * marks.r + 0.22 * rut * marks.g + 0.25 * damp) * here.mapped;
+    return trodden;
+}
+
+#endif

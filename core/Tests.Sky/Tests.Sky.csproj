@@ -12,5 +12,6 @@
     <BoatModule Include="editor" Why="the test file CalmTests.cs uses WeatherTables.cs" />
     <BoatModule Include="islandmaker" Why="the test file HomeLaneTests.cs hands the nearest great city to HomeLane by HomeLaneFilled.cs, as the game does as it loads: without the lane StormTests counts 303 storms where 255" />
     <BoatModule Include="materials" Why="islandmaker's CityLooks.cs uses SubstanceKind.cs" />
+    <BoatModule Include="paths" Why="the islands' plan hands its worn paths to the path kit (C172)" />
   </ItemGroup>
 </Project>

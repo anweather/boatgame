@@ -13,6 +13,7 @@ assembly Boat.Goals       Scripts/Goals/        goals
 assembly Boat.Patches     Scripts/Patches/      patches
 assembly Boat.Materials   Scripts/Materials/    materials
 assembly Boat.Save        Scripts/Save/         save
+assembly Boat.Paths       Scripts/Paths/        paths
 assembly Boat.LandPlan    Scripts/LandPlan/     landplan
 assembly Boat.ValleyChem  Scripts/ValleyChem/   valleychem
 assembly Boat.Talk        Scripts/Talk/         talk

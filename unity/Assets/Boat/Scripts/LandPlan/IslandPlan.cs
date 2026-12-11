@@ -63,6 +63,26 @@ public sealed class IslandPlan
     public Vector2 DockHead => dockFrom + villageWay * (dockLength + 1.3f);
     public HillPath path;
     public bool Finished { get; set; }
+
+    public List<WornPath> WornPaths()
+    {
+        var paths = new List<WornPath>();
+        if (path != null && path.points.Count >= 2) paths.Add(path.AsWorn(seed));
+        var village = VillageGround;
+        if (village != null) paths.AddRange(village.paths);
+        if (made != null)
+            foreach (var p in made.WornPaths(seed))
+            {
+                var moved = new WornPath { wear = p.wear, ground = p.ground, seed = p.seed };
+                for (int i = 0; i < p.line.Count; i++)
+                {
+                    moved.line.Add(p.line[i] + centre);
+                    moved.halfWide.Add(p.halfWide[i]);
+                }
+                paths.Add(moved);
+            }
+        return paths;
+    }
     public TallLand tall;
     public GrownHome Grown { get; private set; }
     public float GridStep { get; private set; }

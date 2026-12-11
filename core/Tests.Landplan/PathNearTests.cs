@@ -1,4 +1,4 @@
-// The hill path's near map (F63): on the path's line it reads about 0, beside the path the distance to it, past Range and off the map Range; an island with no path has none. Its stones lie on the path, more at its sides than down its middle, each a closed faceted shape of rock, the same every time.
+// The hill path handed to the path kit (F63, C172): its near map is a third of a metre a cell; on the path's line it reads about 0, beside the path the distance to it, past Range and off the map Range; an island with no path has none. Its stones lie on the path, more at its sides than down its middle, each a closed faceted shape of rock, the same every time.
 using NUnit.Framework;
 using UnityEngine;
 
@@ -8,7 +8,9 @@ public class PathNearTests
     public void ItReadsTheDistanceToThePath()
     {
         var plan = IslandPlan.MakeHome(1);
-        var map = PathNear.Of(plan);
+        var map = PathNear.Of(plan.WornPaths(), plan.centre);
+        Assert.AreEqual(PathNear.Cell, map.cell);
+        Assert.That(map.WideAt(new Vector2(plan.path.points[3].x, plan.path.points[3].z) - plan.centre), Is.EqualTo(HillPath.Worn).Within(0.01f));
         Assert.IsNotNull(map);
         var p = plan.path.points[plan.path.points.Count / 2];
         var a = new Vector2(p.x, p.z);
@@ -29,8 +31,8 @@ public class PathNearTests
     {
         var plan = IslandPlan.MakeHome(1);
         var wreck = IslandPlan.MakeWreck(1, plan);
-        if (wreck.path == null) Assert.IsNull(PathNear.Of(wreck));
-        Assert.IsNull(PathNear.Of(null));
+        if (wreck.path == null) Assert.IsNull(PathNear.Of(wreck.WornPaths(), wreck.centre));
+        Assert.IsNull(PathNear.Of(null, Vector2.zero));
     }
 
     [Test]
@@ -39,7 +41,8 @@ public class PathNearTests
         var plan = IslandPlan.MakeHome(1);
         int n = plan.GridPoints(out float step);
         var heights = new float[n * n];
-        var stones = PathStones.Of(plan, heights, n, step);
+        System.Func<Vector2, float> ground = local => IslandRocks.GroundAt(heights, n, step, plan.half, local);
+        var stones = PathStones.Of(plan.WornPaths(), ground, plan.centre);
         Assert.Greater(stones.stones.Count, 50);
         int middle = 0, sides = 0;
         foreach (var s in stones.stones)
@@ -51,6 +54,6 @@ public class PathNearTests
         }
         Assert.Greater(sides, middle);
         Assert.AreEqual(stones.verts.Count, stones.tris.Count);
-        Assert.AreEqual(stones.verts.Count, PathStones.Of(plan, heights, n, step).verts.Count);
+        Assert.AreEqual(stones.verts.Count, PathStones.Of(plan.WornPaths(), ground, plan.centre).verts.Count);
     }
 }

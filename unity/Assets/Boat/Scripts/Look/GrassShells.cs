@@ -39,7 +39,7 @@ public sealed class GrassShells
             shells[s].SetFloat(ShellId, (s + 1f) / shells.Length);
             shells[s].SetFloat(SlabId, GrassPlan.Slab);
         }
-        Kept(plan.built ?? plan.VillageGround?.grassOff ?? plan.VillageGround?.bare, plan.built == null ? 1f : 0f);
+        Kept(plan.built ?? plan.VillageGround?.bare, plan.built == null ? 1f : 0f);
     }
 
     void Kept(KeptGround kept, float ragged)

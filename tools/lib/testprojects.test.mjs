@@ -71,5 +71,5 @@ test('the module projects T141 narrowed hold only their own module and what the 
   assert.deepEqual(beyond.patches, []);
   assert.deepEqual(beyond.save, []);
   assert.deepEqual(beyond.landplan, ['citykindfaces', 'islandmaker', 'materials']);
-  assert.deepEqual(beyond.sky, ['citykindfaces', 'editor', 'islandmaker', 'materials', 'save', 'sea']);
+  assert.deepEqual(beyond.sky, ['citykindfaces', 'editor', 'islandmaker', 'materials', 'paths', 'save', 'sea']);
 });
