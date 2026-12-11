@@ -157,6 +157,12 @@ machine with .NET 8 or later and git but no Unity can work on them.
   module only through a reach the map does not allow is missed by a round and caught by the whole long set, which runs
   after the merge (the after-batch run, the nightly, `make/nightly.mjs`) and on `picked.mjs --all --long`; a failure there
   is bisected over the batch.
+- **A long failure is not merged as known (B402, 2026-12-11):** C118 and C119 merged with `StreetBedsCityTests` failing
+  on seed 6's chalk city, its report calling it "the known C130" (an open task that names the failure in its Done when);
+  develop then failed its long set for five days and the failure came back as a new task. A round whose long tests fail
+  mends the failure or does not merge; where the curator rules it another task's, that test is marked so in the same
+  merge (`Assert.Ignore` naming the task, taken out by it), so the whole long set passes on develop and a new failure
+  shows.
 - **A city-plan change retakes the seeds it moves (B381, 2026-12-05):** `IslandSeedsTests` pins every seed's islands,
   and a chalk plan change moved seeds 4 and 9 over four merges (C107, C112, C114, C129) with nobody retaking them. A task
   that changes a city's plan runs the long seeds test (`IslandSeedsTests`) and, where a seed moved by its intent, retakes
