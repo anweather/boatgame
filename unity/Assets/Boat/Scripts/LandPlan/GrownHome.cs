@@ -303,10 +303,15 @@ public sealed class GrownHome
     public static float LandArea(System.Func<Vector2, float> height, Vector2 middle, float reach)
     {
         const float every = 6f;
-        int cells = Mathf.CeilToInt(reach * 2f / every), land = 0;
-        for (int j = 0; j < cells; j++)
+        int cells = Mathf.CeilToInt(reach * 2f / every);
+        var rows = new int[cells];
+        GridRows.Each(cells, j =>
+        {
             for (int i = 0; i < cells; i++)
-                if (height(middle + new Vector2(-reach + (i + 0.5f) * every, -reach + (j + 0.5f) * every)) >= PalmGroves.AboveSea) land++;
+                if (height(middle + new Vector2(-reach + (i + 0.5f) * every, -reach + (j + 0.5f) * every)) >= PalmGroves.AboveSea) rows[j]++;
+        });
+        int land = 0;
+        foreach (int r in rows) land += r;
         return land * every * every;
     }
 

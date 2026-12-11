@@ -27,18 +27,21 @@ public static class ShoreFlora
         var counts = new int[3];
         var candidates = new List<(float key, FloraPiece piece)>();
         int cells = Mathf.FloorToInt(half * 2f / TreeCell);
-        foreach (var cell in Laying.Cells(plan, half, cells, TreeCell))
+        var treeCells = new List<Laying.Cell>(Laying.Cells(plan, half, cells, TreeCell));
+        var trees = new (float key, FloraPiece piece)?[treeCells.Count];
+        GridRows.Each(treeCells.Count, k =>
         {
-            int cx = cell.x, cz = cell.z, index = cell.index;
+            int cx = treeCells[k].x, cz = treeCells[k].z, index = treeCells[k].index;
             var local = new Vector2(-half + (cx + 0.5f + (U(plan, index, 1) - 0.5f) * 0.8f) * TreeCell, -half + (cz + 0.5f + (U(plan, index, 2) - 0.5f) * 0.8f) * TreeCell);
             float h = Ground(local);
             var normal = Normal(local);
-            if (normal.y < UprightFrom) continue;
-            if (!ChooseTree(laid, local, h, normal, U(plan, index, 3), out var kind)) continue;
+            if (normal.y < UprightFrom) return;
+            if (!ChooseTree(laid, local, h, normal, U(plan, index, 3), out var kind)) return;
             var piece = MakeTree(plan, index, kind, local, h, normal);
-            if (!Clear(plan, laid.anchor, piece, stems, palms, wrack)) continue;
-            candidates.Add((U(plan, index, 9) - (laid.Kept(local) ? 1f : 0f), piece));
-        }
+            if (!Clear(plan, laid.anchor, piece, stems, palms, wrack)) return;
+            trees[k] = (U(plan, index, 9) - (laid.Kept(local) ? 1f : 0f), piece);
+        });
+        foreach (var t in trees) if (t.HasValue) candidates.Add(t.Value);
         candidates.Sort((a, b) => a.key.CompareTo(b.key));
         foreach (var (_, piece) in candidates)
         {
@@ -51,21 +54,28 @@ public static class ShoreFlora
         }
         cells = Mathf.FloorToInt(half * 2f / HedgeCell);
         int mostHedge = Laying.Most(plan, Most);
-        foreach (var cell in Laying.Cells(plan, half, cells, HedgeCell))
+        var hedgeCells = new List<Laying.Cell>(Laying.Cells(plan, half, cells, HedgeCell));
+        var hedges = new FloraPiece?[hedgeCells.Count];
+        GridRows.Each(hedgeCells.Count, k =>
         {
-            if (pieces.Count >= mostHedge) break;
-            int cx = cell.x, cz = cell.z, index = cell.index;
+            int cx = hedgeCells[k].x, cz = hedgeCells[k].z, index = hedgeCells[k].index;
             var local = new Vector2(-half + (cx + 0.5f + (U(plan, index, 11) - 0.5f) * 0.9f) * HedgeCell, -half + (cz + 0.5f + (U(plan, index, 12) - 0.5f) * 0.9f) * HedgeCell);
             float h = Ground(local);
             var normal = Normal(local);
-            if (normal.y < UprightFrom) continue;
-            if (!InTheHedge(laid, local, h, normal.y, U(plan, index, 13))) continue;
+            if (normal.y < UprightFrom) return;
+            if (!InTheHedge(laid, local, h, normal.y, U(plan, index, 13))) return;
             var l = laid.Layers(layers, local);
             var piece = MakeHedge(plan, index, local, h, l.dry);
-            if (!FitsTheHedge(piece, Ground)) continue;
-            if (!Clear(plan, laid.anchor, piece, stems, palms, wrack)) continue;
-            if (!Apart(pieces, near, piece)) continue;
-            Keep(pieces, near, piece);
+            if (!FitsTheHedge(piece, Ground)) return;
+            if (!Clear(plan, laid.anchor, piece, stems, palms, wrack)) return;
+            hedges[k] = piece;
+        });
+        foreach (var hedge in hedges)
+        {
+            if (pieces.Count >= mostHedge) break;
+            if (!hedge.HasValue) continue;
+            if (!Apart(pieces, near, hedge.Value)) continue;
+            Keep(pieces, near, hedge.Value);
         }
         if (laid.moved)
             for (int k = 0; k < pieces.Count; k++)

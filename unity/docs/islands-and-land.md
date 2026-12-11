@@ -75,6 +75,13 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   and the reef grows a patch `Reef.RowsAFrame` (6) rows a frame, the same patch to the bit. Each step's cost is named
   `<Step>.Raise`, `.Later` and `.Collide` (`Cost`), so the bench's long frames name it. Before, the generated city's
   hand-over (its whole ground and its surf's maps in one frame, and a collection) was 48 to 54 ms.
+- **The making split across the cores (C158):** `GridRows.Each(rows, row)` works out an island's grid a row at a
+  time on every core (the ground's heights and normals, the beach plants' grid, the land's share of the grown home),
+  and a placer's places tried the same way (the groves and the palms' tries, the beach, shore, inland plants, ferns and
+  rocks): each candidate is written only to its own slot, then the spacing checks run on one thread in the order they
+  always did, so what is placed is the same to the bit (`SplitAcrossTheCoresTests` holds it to `GridRows.Serially`).
+  Under 64 rows it runs on the one thread. The spacing checks look only at their own cells (palms, ferns, rocks).
+  The grown home's making on the Mac's Mono build went from 76.6 s to 15.2 s; today's home is about 1.3 s.
 - **The near ground packed off the main thread (T79):** `GroundStep.Make` (on the island maker's worker) packs the near
   ground's vertices as the mesh holds them (position, normal, colour and the made island's look, one interleaved
   buffer, `GroundStep.Packed`, `PackedLooks`) and its bounds, so `GroundStep.Raise` on the main thread is one copy into
