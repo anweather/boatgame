@@ -72,7 +72,9 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   ground's far mesh in its own step (`GroundFarStep`), and the meshes are laid without the index check
   (`RaisedIsland.MakeMesh`: `SetIndexBufferData` with `DontValidateIndices`); the island is `Ready` and its collider
   baked only when its last step is done. The far view raises one finished far shape a frame (`FarShapes.RaisedAFrame`),
-  and the reef grows a patch `Reef.RowsAFrame` (6) rows a frame, the same patch to the bit. Each step's cost is named
+  and the reef grows a patch `Reef.RowsAFrame` (6) rows a frame in a scripted run, the same patch to the bit; in play
+  as many rows as fit in `FrameWork` and in `Reef.SliceSeconds` (2 ms, C158: on the grown home the reef's shape costs
+  more to read and far more of it is in view, and it took 7.8 ms a frame). Each step's cost is named
   `<Step>.Raise`, `.Later` and `.Collide` (`Cost`), so the bench's long frames name it. Before, the generated city's
   hand-over (its whole ground and its surf's maps in one frame, and a collection) was 48 to 54 ms.
 - **The making split across the cores (C158):** `GridRows.Each(rows, row)` works out an island's grid a row at a
