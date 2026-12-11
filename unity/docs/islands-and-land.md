@@ -502,9 +502,11 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   path's line into a byte map of 0.33 m cells (`_PathNear`, `_PathNearRect`, `_PathNearLook`: its reach and
   `HillPath.Worn`), set by `GroundLookStep` on the land's and the grass's blocks; `PathVerge` (`GroundLayers.hlsl`)
   reads it into the edge (the path's half-width breathing along it, ragged at a metre and a hand), the cover (grass
-  to a fringe of single tufts reaching over the earth, a few strays and grass islands down the middle) and how tall,
+  to a fringe of tufts reaching over the earth, a few strays only against the edge) and how tall,
   the same in both shaders, so the land draws the earth (pale and dusty in the trodden line, darker and gritty at
-  its sides, a dark line under the grass's edge, small stones) exactly where the grass stops. The grass beside the
+  its sides, a dark line under the grass's edge, a rut, dry cracks in patches of its middle) exactly where the grass
+  stops. Its stones are meshes (`PathStones`, plain C#, scattered from the seed, more at the sides, a hand across at
+  most; `PathStonesStep`), drawn as rock and casting their shadows. The grass beside the
   path stands a little taller; a cut bank beside it grows grass. There is no lifted strip of path mesh any more. Hard shadows only, no shadow of its own. `-no-grass` leaves the shells out (to bench
   without them). `GrassPlanTests` (core). Pictures: `node tools/views/sky.mjs <folder> tools/views/near/grass-views.txt`.
 - **Wet sand and footprints (B94; GLOSSARY: wet sand, footprints).**

@@ -102,7 +102,7 @@ half3 GrassThatch(half3 turf, float2 q)
     float strand = lerp(0.6, body, sharp);
     half l = dot(turf, half3(0.3, 0.59, 0.11));
     half3 c = lerp(turf * half3(0.9, 0.96, 0.88), half3(l * 1.15, l * 1.0, l * 0.5), dead * body * 0.7);
-    return c * lerp(0.6, 0.92, strand);
+    return c * lerp(0.7, 0.95, strand);
 }
 
 #endif

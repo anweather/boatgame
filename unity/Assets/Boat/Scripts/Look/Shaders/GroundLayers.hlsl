@@ -25,17 +25,15 @@ float3 PathVerge(float2 q, float fromPath, float worn)
 {
     float breathe = worn * (1.0 + (GroundNoise(q * 0.12 + 6.6) - 0.5) * 0.6);
     float edge = fromPath - breathe - (GroundNoise(q * 0.7 + 2.9) - 0.5) * 0.45 - (GroundNoise(q * 5.0 + 8.1) - 0.5) * 0.14;
-    float middle = 1.0 - smoothstep(0.1, 0.3, fromPath);
-    float island = smoothstep(0.8, 0.86, GroundNoise(q * 1.4 + 6.2)) * middle;
-    float cover = max(smoothstep(0.0, 0.3, edge + (GroundNoise(q * 6.0 + 5.5) - 0.5) * 0.2), island);
-    float fringe = step(0.55, GroundNoise(q * 9.0 + 1.1)) * smoothstep(-0.18, -0.02, edge);
-    float stray = step(0.93, GroundNoise(q * 7.3 + 9.3)) * step(edge, 0.0);
+    float cover = smoothstep(0.0, 0.3, edge + (GroundNoise(q * 6.0 + 5.5) - 0.5) * 0.2);
+    float fringe = smoothstep(0.4, 0.8, GroundNoise(q * 4.5 + 1.1)) * smoothstep(-0.2, -0.02, edge);
+    float stray = step(0.9, GroundNoise(q * 7.3 + 9.3)) * smoothstep(-0.16, -0.08, edge) * step(edge, 0.0);
     return float3(edge, cover, max(cover, max(fringe, stray) * 0.7));
 }
 
 float PathEarth(float3 verge)
 {
-    return 1.0 - smoothstep(0.3, 0.45, verge.y);
+    return 1.0 - smoothstep(0.55, 0.7, verge.y);
 }
 
 float GroundRough(float2 local)
