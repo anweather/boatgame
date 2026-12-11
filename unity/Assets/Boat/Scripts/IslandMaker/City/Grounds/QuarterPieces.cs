@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// The fishing quarter's things as the building kit's plain parts (C145): each cottage rubble stone (or boards on a stone plinth) under a hipped thatch, a door and small windows, a chimney at one end, a step at its door (a village house's footing going down to the ground where it falls away, its step laid as stones, CottageDress; a boarded shed or barn battened over its boards, tarred or grey, its wide door's leaves ledged and braced, one sometimes stood open; frames round a washed house's openings tarred or worn and uneven); post-and-rail or wattle fences, each post on its own ground; boats of tarred planks drawn up, some turned over; net racks of poles with nets hung; a landing stage of planks on posts; woodpiles, barrels, crates, baskets, work tables, benches, pots, coils of rope and oars by the doors and the water; the green's swing and benches. All in the kit's plain looks (stone, planks, tarred planks, poles, logs, thatch, mat, rope), laid in one KitMesh in the ground's frame (or, made at a distance level, in cells of Cell metres, the furniture inside in FineCell's, the plain levels leaving the furniture and yard things out: lod-r1); at each gateway a village's way cuts through a bound, two gate stoops of stone in a wall's gap or two gateposts and an open barred gate in a fence's (Gate, C149).
+// The fishing quarter's things as the building kit's plain parts (C145): each cottage rubble stone (or boards on a stone plinth) under a hipped thatch, a door and small windows, a chimney at one end, a step at its door (a village house's footing going down to the ground where it falls away, its step laid as stones, CottageDress; a boarded shed or barn battened over its boards, tarred or grey, its wide door's leaves ledged and braced, one sometimes stood open; frames round a washed house's openings tarred or worn and uneven, laid in layers a hand apart so each casts on the next, as the user's wall-shadow picture: the frame FrameProud off the wall, its head further, a sill board SillProud out under a window, an open shutter ShutterOff off the wall, a batten BattenProud over its boards); post-and-rail or wattle fences, each post on its own ground; boats of tarred planks drawn up, some turned over; net racks of poles with nets hung; a landing stage of planks on posts; woodpiles, barrels, crates, baskets, work tables, benches, pots, coils of rope and oars by the doors and the water; the green's swing and benches. All in the kit's plain looks (stone, planks, tarred planks, poles, logs, thatch, mat, rope), laid in one KitMesh in the ground's frame (or, made at a distance level, in cells of Cell metres, the furniture inside in FineCell's, the plain levels leaving the furniture and yard things out: lod-r1); at each gateway a village's way cuts through a bound, two gate stoops of stone in a wall's gap or two gateposts and an open barred gate in a fence's (Gate, C149).
 public static class QuarterPieces
 {
     public const string Houses = "houses", Furniture = "furniture inside", Yards = "yard things", Bounds = "walls and fences", Work = "boats, racks, work";
@@ -376,7 +376,7 @@ public static class QuarterPieces
             }
     }
 
-    public const float BattenEvery = 0.3f, Batten = 0.06f, BattenProud = 0.03f;
+    public const float BattenEvery = 0.3f, Batten = 0.06f, BattenProud = 0.05f;
 
     static void Boarded(KitRecipe r, SettlementBuilding h, List<(int side, KitOpening o)> openings, float plinth)
     {
@@ -436,8 +436,8 @@ public static class QuarterPieces
         r.Begin(KitPart.Post, look);
         float lo = o.sill, hi = o.sill + o.high;
         int salt = (int)(o.at * 13f) + side * 7;
-        float bar = FrameBar + 0.02f * U(seed, salt, 709), proud = 0.012f + 0.015f * U(seed, salt, 711);
-        void Piece(float a0, float a1, float y0, float y1)
+        float bar = FrameBar + 0.02f * U(seed, salt, 709), frameProud = FrameProud + 0.02f * U(seed, salt, 711);
+        void Piece(float a0, float a1, float y0, float y1, float proud)
         {
             Vector3 p0, p1;
             if (side == 0) { p0 = new Vector3(a0, y0, -proud); p1 = new Vector3(a1, y1, 0.02f); }
@@ -447,13 +447,14 @@ public static class QuarterPieces
             r.Box(look, Vector3.Min(p0, p1), Vector3.Max(p0, p1));
         }
         float sag = 0.025f * TestGround.Hash(seed, salt, 713);
-        Piece(o.at - bar, o.at, lo - (o.IsDoor ? 0f : bar), hi + bar + sag);
-        Piece(o.at + o.wide, o.at + o.wide + bar * (0.85f + 0.3f * U(seed, salt, 715)), lo - (o.IsDoor ? 0f : bar), hi + bar - sag);
-        Piece(o.at - 0.02f, o.at + o.wide + 0.02f, hi + sag * 0.5f, hi + bar + sag * 0.5f);
-        if (!o.IsDoor) Piece(o.at - 0.04f, o.at + o.wide + 0.04f, lo - bar, lo);
+        Piece(o.at - bar, o.at, lo - (o.IsDoor ? 0f : bar), hi + bar + sag, frameProud);
+        Piece(o.at + o.wide, o.at + o.wide + bar * (0.85f + 0.3f * U(seed, salt, 715)), lo - (o.IsDoor ? 0f : bar), hi + bar - sag, frameProud);
+        Piece(o.at - bar - 0.02f, o.at + o.wide + bar + 0.02f, hi + bar + sag * 0.5f - HeadDeep, hi + bar + sag * 0.5f, frameProud + HeadPast);
+        if (!o.IsDoor) Piece(o.at - 0.01f, o.at + o.wide + 0.01f, lo - bar, lo, frameProud * 0.8f);
+        if (!o.IsDoor) Piece(o.at - bar - SillPast, o.at + o.wide + bar + SillPast, lo - bar - SillDeep, lo - bar + 0.005f, SillProud + 0.02f * U(seed, salt, 717));
     }
 
-    public const float FrameBar = 0.04f, ShutterThick = 0.035f, ShutterOff = 0.035f, ShutterShare = 0.55f;
+    public const float FrameBar = 0.06f, FrameProud = 0.045f, HeadDeep = 0.07f, HeadPast = 0.02f, SillProud = 0.1f, SillDeep = 0.05f, SillPast = 0.06f, ShutterThick = 0.035f, ShutterOff = 0.07f, ShutterShare = 0.55f;
 
     static void Shutter(KitRecipe r, int side, KitOpening o, float wide, float deep, float t, int seed, bool framed)
     {
