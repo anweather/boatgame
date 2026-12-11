@@ -439,7 +439,7 @@ public class Village : MonoBehaviour
             hung[k] = Vector3.Lerp(foot, knee, 0.5f);
         }
         BuildingKit.Footing(hut, new Vector3(at.x, floor + 0.04f, at.z), 0.45f, 7, seed * 17 + i, size: 0.8f);
-        for (int m = 0; m < VillageLayout.BedsAHut; m++)
+        for (int m = 0; h.beds == null && m < VillageLayout.BedsAHut; m++)
         {
             float a = VillageLayout.BedAngle(seed, h.doorTo, i, m);
             var place = VillageLayout.BedMiddle(h, a);

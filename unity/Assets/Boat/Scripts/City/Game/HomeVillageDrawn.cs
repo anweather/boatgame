@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The starting village laid again fresh (C149), filled into the land's face (VillageHomes) as the game's assemblies load: the island maker's plan as HomeVillageLaid keeps it; its round huts handed to the village as the huts play walks into (the walk-in hut at index 2, each on a stone footing or the old folk's stone platform), the old folk's pad cut and filled into the island's ground (IslandPlan.VillageWorks), and the rest drawn in the building kit's plain looks as the test grounds draw theirs: the long houses of woven walls under long thatch on stilts or stone footings with a notched log to the door, the open canoe shed on posts, the pad's stone face and kerb, the canoes drawn up with their outriggers, the net racks and the heap of floats, and every household's things inside and out; its ground drawn into the island's (IslandPlan.VillageGround: HomeVillageGround's map in the island's frame, the trodden mask, the tucked plants) and the kit's stain handed its heights as a shore (KitGroundStain).
+// The starting village laid again fresh (C149), filled into the land's face (VillageHomes) as the game's assemblies load: the island maker's plan as HomeVillageLaid keeps it; its round huts handed to the village as the huts play walks into, each with its own beds where the plan lays its household's sleeping mats (the walk-in hut at index 2, each on a stone footing or the old folk's stone platform), the old folk's pad cut and filled into the island's ground (IslandPlan.VillageWorks), and the rest drawn in the building kit's plain looks as the test grounds draw theirs: the long houses of woven walls under long thatch on stilts or stone footings with a notched log to the door, the open canoe shed on posts, the pad's stone face and kerb, the canoes drawn up with their outriggers, the net racks and the heap of floats, and every household's things inside and out; its ground drawn into the island's (IslandPlan.VillageGround: HomeVillageGround's map in the island's frame, the trodden mask, the tucked plants) and the kit's stain handed its heights as a shore (KitGroundStain). A seed it was not laid for is named with its faults (HomeVillagePlan.Faults) as a warning; what it drew for itself is let go with it (HomeVillageLetGo).
 public static class HomeVillageDrawn
 {
     const float EndsOut = HomeVillageGround.EavesEnds, SidesOut = HomeVillageGround.EavesSides, Course = 0.24f, WallThick = 0.07f, DoorWide = 0.9f, DoorHigh = 1.7f, Overhang = HomeVillageGround.Overhang, StiltThick = 0.14f, FootingOut = 0.25f;
@@ -17,7 +17,7 @@ public static class HomeVillageDrawn
 
     const float StainTexel = 0.25f;
 
-    static void Stain(HomeVillagePlan plan)
+    static Texture2D Stain(HomeVillagePlan plan)
     {
         var (lo, hi) = HomeVillageGround.Bounds(plan);
         int w = Mathf.CeilToInt((hi.x - lo.x) / StainTexel), h = Mathf.CeilToInt((hi.y - lo.y) / StainTexel);
@@ -33,6 +33,7 @@ public static class HomeVillageDrawn
         t.SetPixelData(heights, 0);
         t.Apply(false, true);
         KitGroundStain.Show(t, lo, new Vector2(w * StainTexel, h * StainTexel), true);
+        return t;
     }
 
     sealed class Homes : IVillageHomes
@@ -43,7 +44,7 @@ public static class HomeVillageDrawn
             if (island.villageRound <= 0f) return null;
             var plan = HomeVillageLaid.PlanOf(island);
             var huts = new List<HutPlan.Hut>();
-            foreach (int i in RoundOrder) huts.Add(Round(plan.huts[i]));
+            foreach (int i in RoundOrder) huts.Add(Round(plan, plan.huts[i]));
             return huts;
         }
 
@@ -75,7 +76,8 @@ public static class HomeVillageDrawn
         var island = IslandPlan.Home(seed);
         if (island.villageRound <= 0f) return;
         var plan = HomeVillageLaid.PlanOf(island);
-        Stain(plan);
+        foreach (var fault in plan.Faults()) Debug.LogWarning($"The starting village on seed {seed} was laid by hand for seed 1: {fault}");
+        var stain = Stain(plan);
         var built = new KitMesh();
         var solid = new KitMesh();
         var woven = new KitMesh();
@@ -98,12 +100,18 @@ public static class HomeVillageDrawn
         KitDrawn.Draw(root, "Footings and walls", solid, true);
         KitDrawn.Draw(root, "Woven walls", woven, false);
         KitDrawn.Draw(root, "Things", things, false);
+        var letGo = root.gameObject.AddComponent<HomeVillageLetGo>();
+        letGo.stain = stain;
+        letGo.Keep(root);
+        letGo.Keep(homes);
     }
 
-    static HutPlan.Hut Round(HomeHut h)
+    static HutPlan.Hut Round(HomeVillagePlan plan, HomeHut h)
     {
         var middle = new Vector3(h.at.x, h.floor - HutPlan.FloorUp, h.at.y);
-        return new HutPlan.Hut(middle, h.Radius, h.wall, h.peak - h.eaves, h.eaves, h.doorTo);
+        var beds = new List<(Vector3, float)>();
+        foreach (var (at, y, facing) in plan.Beds(h.index)) beds.Add((new Vector3(at.x, y, at.y), facing));
+        return new HutPlan.Hut(middle, h.Radius, h.wall, h.peak - h.eaves, h.eaves, h.doorTo, beds);
     }
 
     static KitRecipe Recipe(string type, int seed) => new("plain", type, BuildingRole.PoorHouse, false, 1f, 1f, seed);
@@ -673,7 +681,6 @@ public static class HomeVillageDrawn
         foreach (var t in plan.things)
         {
             if (!t.inside || t.hut < 0) continue;
-            if (plan.huts[t.hut].Round && t.kind == ThingKind.SleepingMat) continue;
             var recipe = ThingKit.Make(t.kind, t.variation, t.onWall);
             ThingPieces.Put(r, recipe, new Vector3(t.at.x, t.y + ThingPieces.FloorHigh, t.at.y), ThingPieces.Facing(t.turn, t.tipped), KitMesh.Sheltered);
         }

@@ -232,6 +232,17 @@ public sealed class HomeVillagePlan
 
     public float Ground(Vector2 p) => works != null ? works.Height(p.x, p.y) : site.Ground(p);
 
+    public const float MostPadWall = 1.5f, LeastFloorOverSea = 0.4f;
+
+    public List<string> Faults()
+    {
+        var faults = new List<string>();
+        foreach (var (hut, kind, why) in missed) faults.Add($"{kind} for {(hut >= 0 && hut < huts.Count ? huts[hut].name : "the yard")} not laid: {why}");
+        foreach (var p in pads) if (p.wall > MostPadWall) faults.Add($"a pad's wall {p.wall:F2} m high");
+        foreach (var h in huts) if (h.floor < LeastFloorOverSea) faults.Add($"{h.name}'s floor {h.floor:F2} m, at the sea");
+        return faults;
+    }
+
     public float Ground(float x, float z) => Ground(new Vector2(x, z));
 
     public HomePiece Piece(HomePieceKind kind) => pieces.Find(p => p.kind == kind);

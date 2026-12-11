@@ -91,6 +91,11 @@ public static class RestingPlaces
 
     static void Beds(List<Place> places, int seed, HutPlan.Hut h, int i)
     {
+        if (h.beds != null)
+        {
+            foreach (var (at, way) in h.beds) places.Add(new Place(Kind.Bed, at, way, Rest.Pose.Lying, 1, i));
+            return;
+        }
         for (int m = 0; m < VillageLayout.BedsAHut; m++)
         {
             float a = VillageLayout.BedAngle(seed, h.doorTo, i, m);

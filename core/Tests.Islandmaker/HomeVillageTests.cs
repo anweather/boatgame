@@ -1,4 +1,4 @@
-// The starting village's new plan holds its rules (C149): the game's pieces where play lays them today, sums for sums (the walk-in hut and its bed places, the seats, posts and bench, the dock and its bell, the flax rack, the loom, the canoe yard, the landing) and on the ground as it was; every hut with a household and a trade; on the ground it stands on (a pad where the slope asks, stilts on the low slope, posts and steps that reach the ground); every footprint cleared; ways from every door to the fire and from the fire to the landing, the bay, the water and the canoe yard, clear of every hut and piece; canoes drawn up above the water and off the places the washed-up wake; only the island people's own things, each where it fits; the same plan every time.
+// The starting village's new plan holds its rules (C149): the game's pieces where play lays them today, sums for sums (the walk-in hut and its bed places, the seats, posts and bench, the dock and its bell, the flax rack, the loom, the canoe yard, the landing) and on the ground as it was; every hut with a household and a trade; on the ground it stands on (a pad where the slope asks, stilts on the low slope, posts and steps that reach the ground); every footprint cleared; ways from every door to the fire and from the fire to the landing, the bay, the water and the canoe yard, clear of every hut and piece; canoes drawn up above the water and off the places the washed-up wake; only the island people's own things, each where it fits; no faults on the seed the game starts on, and a seed it was not laid for shows its faults; the same plan every time.
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -348,6 +348,18 @@ public class HomeVillageTests
         var yard = plan.Yard();
         Assert.AreEqual(plan.things.Count(t => !t.inside), yard.Count);
         Assert.IsTrue(yard.All(y => y.grade <= YardPlan.Steepest + 1e-4f));
+    }
+
+    [Test]
+    public void TheVillageTheGameStartsOnHasNoFaults()
+    {
+        Assert.IsEmpty(Plan.Faults(), string.Join("; ", Plan.Faults()));
+    }
+
+    [Test]
+    public void ASeedTheVillageWasNotLaidForShowsItsFaults()
+    {
+        Assert.IsNotEmpty(HomeVillage.Lay(Site(7)).Faults());
     }
 
     [Test]
