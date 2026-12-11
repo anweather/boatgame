@@ -27,6 +27,9 @@ Shader "Boat/Land"
         _Reef ("Reef", Color) = (0.42, 0.33, 0.24, 1)
         _Worn ("Worn earth", Color) = (0.47, 0.39, 0.29, 1)
         _PalmShade ("Palm shade", 2D) = "black" {}
+        _PathNear ("How near the hill path", 2D) = "white" {}
+        _PathNearRect ("Its place", Vector) = (0, 0, 0, 0)
+        _PathNearLook ("Its reach and the worn half-width", Vector) = (4, 0.85, 0, 0)
         _PalmShadeRect ("Palm shade's place", Vector) = (0, 0, 0, 0)
         _GroundLayers ("Ground's layers", 2D) = "black" {}
         _GroundLayersRect ("Ground's layers' place", Vector) = (0, 0, 0, 0)
@@ -57,6 +60,7 @@ Shader "Boat/Land"
         TEXTURE2D(_SeaSmall1);
         TEXTURE2D(_WetSandTex);
         TEXTURE2D(_PalmShade);
+        TEXTURE2D(_PathNear);
         float4 _WetSandRect, _WetSandLook;
 
         float WetSandAt(float2 texelAt, float2 size)
@@ -96,7 +100,7 @@ Shader "Boat/Land"
 
         CBUFFER_START(UnityPerMaterial)
         half4 _Sand, _Grass, _Lush, _Dry, _Earth, _Rock, _Reef, _Worn, _Litter;
-        float4 _PalmShadeRect, _GroundLayersRect;
+        float4 _PalmShadeRect, _GroundLayersRect, _PathNearRect, _PathNearLook;
         float _Wet, _Columns, _MadeLook, _LitterShare;
         CBUFFER_END
 
@@ -302,7 +306,32 @@ Shader "Boat/Land"
                 color = lerp(color, madeGround, saturate(input.made.a) * (1.0 - water));
                 color = lerp(color, input.made.rgb * lerp(0.9, 1.05, Noise(q * 0.5)), water);
                 float worn = input.color.b * smoothstep(0.15, 0.55, input.color.b + (Noise(q * 2.3) - 0.5) * 0.5);
+                float fromPath = SAMPLE_TEXTURE2D_LOD(_PathNear, sampler_LinearClamp, (q - _PathNearRect.xy) * _PathNearRect.zw, 0).r * _PathNearLook.x;
+                float3 verge = PathVerge(q, fromPath, _PathNearLook.y);
+                float mapped = step(fromPath, _PathNearLook.x - 0.1);
+                worn = lerp(worn, PathEarth(verge), mapped);
                 half3 trodden = _Worn.rgb * (0.78 + 0.34 * rough) * lerp(half3(1, 1, 1), half3(0.86, 0.9, 0.95), smoothstep(0.6, 0.8, Noise(q * 0.9)));
+                float tread = (1.0 - smoothstep(0.25, 0.7, fromPath / _PathNearLook.y)) * mapped;
+                float grit = GroundNoise(q * 7.0) * 0.6 + GroundNoise(q * 19.0) * 0.4;
+                half3 dust = dot(_Worn.rgb, half3(0.3, 0.59, 0.11)) * half3(1.3, 1.2, 1.02);
+                trodden = lerp(trodden, lerp(_Worn.rgb * (0.7 + 0.35 * grit), lerp(_Worn.rgb * 1.15, dust, 0.4) * (0.97 + 0.06 * grit), tread), mapped);
+                trodden *= lerp(1.0, 0.62, smoothstep(-0.1, -0.01, verge.x) * (1.0 - verge.y) * mapped);
+                trodden *= lerp(1.0, 0.68, smoothstep(0.62, 0.82, GroundNoise(q * 0.5 + 4.4)) * (1.0 - 0.5 * tread) * mapped);
+                float2 crackAt = q * 3.5;
+                float2 crackCell = floor(crackAt);
+                float first = 9.0, second = 9.0;
+                for (int cy = -1; cy <= 1; cy++)
+                    for (int cx = -1; cx <= 1; cx++)
+                    {
+                        float2 cell = crackCell + float2(cx, cy);
+                        float2 seed = cell + float2(GroundHash(cell + 1.7), GroundHash(cell + 8.3));
+                        float d = length(crackAt - seed);
+                        second = d < first ? first : min(second, d);
+                        first = min(first, d);
+                    }
+                float crack = (1.0 - smoothstep(0.0, 0.015 + fwidth(crackAt.x) * 1.5, second - first)) * smoothstep(0.62, 0.75, GroundNoise(q * 0.4 + 9.1)) * smoothstep(0.35, 0.65, GroundNoise(q * 6.0 + 4.2));
+                float rut = (1.0 - smoothstep(0.03, 0.09, abs(fromPath - 0.32 - (GroundNoise(q * 0.5 + 2.2) - 0.5) * 0.15))) * smoothstep(0.45, 0.65, GroundNoise(q * 0.25 + 7.7));
+                trodden *= 1.0 - (0.2 * crack * tread + 0.22 * rut) * mapped;
                 color = lerp(color, trodden, worn);
                 float coral = input.color.r * smoothstep(0.5, -0.2, p.y);
                 color = lerp(color, _Reef.rgb * (0.55 + 0.9 * Noise(q * 0.9)) * lerp(half3(1, 1, 1), half3(1.1, 0.8, 0.75), Noise(q * 0.23)), coral);

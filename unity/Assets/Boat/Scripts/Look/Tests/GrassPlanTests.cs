@@ -3,7 +3,7 @@ using UnityEngine;
 
 // The grass in the shader (B98, GrassPlan): the bands' phases follow the game's clock alone and run on smoothly at
 // each layer's speed; no grass in the village, on its way to the dock, on the hill path or round the shrine, and
-// grass elsewhere; none blended onto the path from the grid's points beside it (B245); the patch the shells are drawn on keeps near the view and is the same every time.
+// grass elsewhere; the hill path cut from it not by the grid's points but blade by blade in the shader, from the path's near map, which knows every place on and beside the path (B245, F63); the patch the shells are drawn on keeps near the view and is the same every time.
 public class GrassPlanTests
 {
     [Test]
@@ -33,7 +33,7 @@ public class GrassPlanTests
         int onPath = 0;
         foreach (var p in plan.path.points)
         {
-            Assert.AreEqual(0f, GrassPlan.Clear(plan, new Vector2(p.x, p.z)), 1e-4f, "on the path");
+            Assert.Less(PathNear.Of(plan).At(new Vector2(p.x, p.z) - plan.centre), HillPath.Worn, "on the path, cut by the shader from the path's near map");
             onPath++;
         }
         int clear = 0, tried = 0;
@@ -61,7 +61,9 @@ public class GrassPlanTests
                 heights[j * n + i] = 5f;
                 colors[j * n + i] = new Color32(0, 0, 0, 255);
             }
-        int near = 0, grassedBefore = 0, grassedNow = 0;
+        var map = PathNear.Of(plan);
+        Assert.IsNotNull(map);
+        int near = 0, grassedBefore = 0, unmapped = 0;
         for (int m = 0; m < plan.path.points.Count; m += 4)
         {
             var p = plan.path.points[m];
@@ -72,13 +74,14 @@ public class GrassPlanTests
                 var at = plan.centre + new Vector2(patch.verts[k].x, patch.verts[k].z);
                 if (plan.path.From(at) >= HillPath.Worn + step * 1.42f) continue;
                 near++;
-                if (GrassPlan.Clear(plan, at) > 0f) grassedBefore++;
-                if (patch.colors[k].a > 0f) grassedNow++;
+                float from = plan.path.From(at);
+                if (patch.colors[k].a > 0f) grassedBefore++;
+                if (Mathf.Abs(map.At(at - plan.centre) - Mathf.Min(from, PathNear.Range)) > PathNear.Cell) unmapped++;
             }
         }
-        TestContext.Out?.WriteLine($"grid {step:0.00} m: {near} grid points whose triangles reach the path; with grass on them before B245 {grassedBefore}, now {grassedNow}");
+        TestContext.Out?.WriteLine($"grid {step:0.00} m: {near} grid points whose triangles reach the path, {grassedBefore} with grass, {unmapped} the path's near map does not know");
         Assert.Greater(near, 0);
-        Assert.AreEqual(0, grassedNow, "no grid point that shares a triangle with the path has grass, so none is blended onto it");
+        Assert.AreEqual(0, unmapped, "the grass's shader cuts each blade by the path's near map (F63), so every point beside the path is in it at its distance");
     }
 
     [Test]
