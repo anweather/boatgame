@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The starting village laid again fresh (C149), filled into the land's face (VillageHomes) as the game's assemblies load: the island maker's plan as HomeVillageLaid keeps it; its round huts handed to the village as the huts play walks into, each with its own beds where the plan lays its household's sleeping mats (the walk-in hut at index 2, each on a stone footing or the old folk's stone platform), the old folk's pad cut and filled into the island's ground (IslandPlan.VillageWorks), and the rest drawn in the building kit's plain looks as the test grounds draw theirs: the long houses of woven walls under long thatch on stilts or stone footings with a notched log to the door, the open canoe shed on posts, the pad's stone face and kerb, the canoes drawn up with their outriggers, the net racks and the heap of floats, and every household's things inside and out; its ground drawn into the island's (IslandPlan.VillageGround: HomeVillageGround's map in the island's frame, the trodden mask, the tucked plants) and the kit's stain handed its heights as a shore (KitGroundStain). A seed it was not laid for is named with its faults (HomeVillagePlan.Faults) as a warning; what it drew for itself is let go with it (HomeVillageLetGo). Far off each long house and the shed is a block (Farther: its walls a box, a hipped roof, both in the old kit's reed as the round huts' walls far off), the plain and the block levels' (Village's stand-ins).
+// The starting village laid again fresh (C149), filled into the land's face (VillageHomes) as the game's assemblies load: the island maker's plan as HomeVillageLaid keeps it; its round huts handed to the village as the huts play walks into, each with its own beds where the plan lays its household's sleeping mats (the walk-in hut at index 2, each on a stone footing or the old folk's stone platform), the old folk's pad cut and filled into the island's ground (IslandPlan.VillageWorks), and the rest drawn in the building kit's plain looks as the test grounds draw theirs: the long houses of woven walls under long thatch on stilts or stone footings with a notched log to the door, the open canoe shed on posts, the pad's stone face and kerb, the canoes drawn up with their outriggers, the net racks and the heap of floats, and every household's things inside and out; its ground drawn into the island's (IslandPlan.VillageGround: HomeVillageGround's map in the island's frame, the trodden mask, the tucked plants) and the kit's stain handed its heights as a shore (KitGroundStain). A seed it was not laid for is named with its faults (HomeVillagePlan.Faults) as a warning; what it drew for itself is let go with it (HomeVillageLetGo). Far off each long house and the shed is a block (Farther: its walls a box, a hipped roof, both in the old kit's reed as the round huts' walls far off), the plain and the block levels' (Village's stand-ins). Under a long house's rafters about half its bays hang something from the knee purlins (Hung): a bundle of dried leaves, a rolled mat tied at both ends, a net folded over the purlin, or a spear lashed along under the purlin, never over the hearth, never lower than HungClear over the wall's top.
 public static class HomeVillageDrawn
 {
     const float EndsOut = HomeVillageGround.EavesEnds, SidesOut = HomeVillageGround.EavesSides, Course = 0.24f, WallThick = 0.07f, DoorWide = 0.9f, DoorHigh = 1.7f, Overhang = HomeVillageGround.Overhang, StiltThick = 0.14f, FootingOut = 0.25f;
@@ -264,7 +264,8 @@ public static class HomeVillageDrawn
             float y0 = c * row, jitter = TestGround.Hash(seed, c * 997 + t, 211);
             float bottom = c == 0 ? y0 : y0 - PanelLap, top = y0 + row;
             var at = from + along * ((x0 + x1) * 0.5f) + Vector3.up * ((bottom + top) * 0.5f) + outward * (c * PanelStep + (jitter - 0.5f) * 0.008f);
-            string look = c == 0 ? CityLooks.OldPlait : CityLooks.Plait;
+            float aged = TestGround.Hash(seed, c * 991 + t, 213);
+            string look = (c == 0 && aged < FootOld) || (c == 1 && aged < AboveOld) ? CityLooks.OldPlait : CityLooks.Plait;
             r.Begin(KitPart.Panel, look);
             r.Add(SolidShape.Box, look, at, new Vector3(x1 - x0 + 0.03f, top - bottom, WeaveThick), face * Quaternion.Euler(-PanelKick, 0f, (jitter - 0.5f) * 1.2f));
         }
@@ -328,6 +329,55 @@ public static class HomeVillageDrawn
         string sooted = hearth ? KitMesh.Sooted : "";
         KitParts.Beam(r, CityLooks.Log + sooted, new Vector3(-ridgeHalf, ridge, 0f), new Vector3(ridgeHalf, ridge, 0f), 0.12f);
         for (int s = -1; s <= 1; s += 2) KitParts.Beam(r, CityLooks.Pole + sooted, new Vector3(-ridgeHalf, knee, s * d * 0.5f), new Vector3(ridgeHalf, knee, s * d * 0.5f), 0.07f);
+        Hung(r, h, ridgeHalf, knee, d, n, hearth);
+    }
+
+    public const float FootOld = 0.85f, AboveOld = 0.3f;
+    public const float HungShare = 0.8f, HungDrop = 0.3f, HungClear = 0.2f, SpearUnder = 0.06f, HungOffHearth = 0.6f, NetWide = 0.7f, NetSplay = 8f;
+
+    static void Hung(KitRecipe r, HomeHut h, float ridgeHalf, float knee, float d, int bays, bool hearth)
+    {
+        float lowest = h.wall + HungClear;
+        for (int k = 0; k < bays; k++)
+            for (int s = -1; s <= 1; s += 2)
+            {
+                int salt = k * 2 + (s + 1) / 2;
+                if (TestGround.Hash(h.index, salt, 401) > HungShare) continue;
+                float x = -ridgeHalf + 2f * ridgeHalf * (k + 0.5f) / bays + (TestGround.Hash(h.index, salt, 403) - 0.5f) * 0.3f;
+                if (hearth && Mathf.Abs(x) < HungOffHearth) continue;
+                var hook = new Vector3(x, knee - 0.04f, s * d * 0.5f);
+                float drop = Mathf.Min(HungDrop + 0.2f * TestGround.Hash(h.index, salt, 405), hook.y - lowest);
+                int kind = Mathf.FloorToInt(TestGround.Hash(h.index, salt, 407) * 4f);
+                var low = hook + Vector3.down * drop;
+                switch (kind)
+                {
+                    case 0:
+                        for (int e = -1; e <= 1; e += 2) KitParts.Beam(r, CityLooks.Rope, hook + Vector3.right * (e * 0.25f), low + Vector3.right * (e * 0.25f), 0.012f);
+                        KitParts.Beam(r, CityLooks.OldThatch, low + Vector3.left * 0.4f, low + Vector3.right * 0.4f, 0.16f);
+                        for (int e = -1; e <= 1; e += 2) KitParts.Beam(r, CityLooks.Rope, low + Vector3.right * (e * 0.25f - 0.015f), low + Vector3.right * (e * 0.25f + 0.015f), 0.175f);
+                        break;
+                    case 1:
+                        for (int e = -1; e <= 1; e += 2) KitParts.Beam(r, CityLooks.Rope, hook + Vector3.right * (e * 0.3f), low + Vector3.right * (e * 0.3f), 0.012f);
+                        KitParts.Beam(r, CityLooks.OldPlait, low + Vector3.left * 0.45f, low + Vector3.right * 0.45f, 0.15f);
+                        for (int e = -1; e <= 1; e += 2) KitParts.Beam(r, CityLooks.Rope, low + Vector3.right * (e * 0.3f - 0.015f), low + Vector3.right * (e * 0.3f + 0.015f), 0.165f);
+                        break;
+                    case 2:
+                        r.Begin(KitPart.Beam, CityLooks.Net);
+                        for (int e = -1; e <= 1; e += 2)
+                        {
+                            var hang = hook + new Vector3(0f, -drop * 0.5f, e * 0.06f);
+                            r.Add(SolidShape.Box, CityLooks.Net, hang, new Vector3(NetWide, drop + 0.1f, 0.015f), Quaternion.Euler(e * NetSplay, 0f, 0f));
+                        }
+                        break;
+                    default:
+                        float rise = TestGround.Hash(h.index, salt, 409) - 0.5f;
+                        var foot = new Vector3(x - 1f, knee - SpearUnder, s * (d * 0.5f + 0.05f));
+                        var tip = new Vector3(x + 1f, knee - SpearUnder + rise * 0.1f, s * (d * 0.5f + 0.05f));
+                        KitParts.Beam(r, CityLooks.Pole, foot, tip, 0.035f);
+                        for (int e = -1; e <= 1; e += 2) KitParts.Lashing(r, Vector3.Lerp(foot, tip, 0.5f + e * 0.3f), 0.05f, false);
+                        break;
+                }
+            }
     }
 
     static void Stone(KitRecipe r, string look, Vector3 at, Vector3 size, float turn)
