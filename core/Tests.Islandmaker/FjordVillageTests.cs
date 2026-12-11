@@ -6,7 +6,7 @@ using UnityEngine;
 
 public class FjordVillageTests
 {
-    static readonly FjordVillagePlan plan = FjordVillage.Plan;
+    static readonly FjordVillagePlan plan = TestGroundVillages.Fjord;
 
     [Test]
     public void EveryBuildingStandsOnItsPadOnDryGroundAndNoneOverlaps()
@@ -164,8 +164,8 @@ public class FjordVillageTests
     [Test]
     public void ThePlanIsTheSameEveryTime()
     {
-        var a = FjordVillage.Make();
-        var b = FjordVillage.Make();
+        var a = FjordVillage.Make(SettlementGrounds.Fjord);
+        var b = FjordVillage.Make(SettlementGrounds.Fjord);
         Assert.AreEqual(a.buildings.Count, b.buildings.Count);
         for (int i = 0; i < a.buildings.Count; i++)
         {

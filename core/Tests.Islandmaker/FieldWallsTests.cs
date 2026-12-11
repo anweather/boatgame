@@ -63,13 +63,13 @@ public class FieldWallsTests
     [Test]
     public void TheFiveVillagesWallsStayWithinTheStoneBudget()
     {
-        var plans = new List<(string, VillageDrawing)>
+        var plans = new List<(string, SettlementPlan)>
         {
-            ("fjord", FjordVillageDrawn.Of(FjordVillage.Plan)),
-            ("coastal", CoastalVillageDrawn.Of(CoastalVillage.Plan())),
-            ("mountain", MountainVillageDrawn.Of()),
-            ("field", FieldVillageDrawn.Of(FieldVillage.Make())),
-            ("forest", ForestVillageDrawn.Of()),
+            ("fjord", TestGroundVillages.Plan(FjordVillage.Key)),
+            ("coastal", TestGroundVillages.Plan(CoastalVillage.Key)),
+            ("mountain", TestGroundVillages.Plan(MountainVillage.Key)),
+            ("field", TestGroundVillages.Plan(FieldVillage.Key)),
+            ("forest", TestGroundVillages.Plan(ForestVillage.Key)),
         };
         foreach (var (name, v) in plans)
         {
@@ -86,8 +86,8 @@ public class FieldWallsTests
     [Test]
     public void AHouseStandsOnAnUnderbuildDownToTheGroundAndIsReachedByAStep()
     {
-        var v = FjordVillageDrawn.Of(FjordVillage.Plan);
-        var h = v.houses.First(x => x.chimney && x.walling == VillageWalling.Limewash);
+        var v = TestGroundVillages.Plan(FjordVillage.Key);
+        var h = v.buildings.First(x => x.chimney && x.walling == VillageWalling.Limewash);
         float Falling(float x, float z) => h.floor - 0.9f - 0.15f * Vector2.Dot(new Vector2(x, z) - h.at, h.front);
         var s = new TestGroundScatter();
         CottageDress.Scatter(s, new[] { h }, Falling);
@@ -104,8 +104,8 @@ public class FieldWallsTests
     [Test]
     public void ABoardedShedHasAWideDoor()
     {
-        var v = FjordVillageDrawn.Of(FjordVillage.Plan);
-        var shed = v.houses.First(x => !x.chimney && CottageDress.Boards(x.walling) && x.wide > CottageDress.BigDoorFrom);
+        var v = TestGroundVillages.Plan(FjordVillage.Key);
+        var shed = v.buildings.First(x => !x.chimney && CottageDress.Boards(x.walling) && x.wide > CottageDress.BigDoorFrom);
         var door = CottageDress.Openings(shed, CottageDress.DoorAt(shed)).First(p => p.o.IsDoor);
         Assert.Greater(door.o.wide, 1.9f);
         Assert.AreEqual(0, door.side);
@@ -114,14 +114,14 @@ public class FieldWallsTests
     [Test]
     public void ARubbleHouseIsFacedInStonesWithItsOpeningsLeftOpen()
     {
-        var v = FjordVillageDrawn.Of(FjordVillage.Plan);
+        var v = TestGroundVillages.Plan(FjordVillage.Key);
         var s = new TestGroundScatter();
-        CottageDress.Scatter(s, v.houses);
-        int rubble = v.houses.Count(h => h.walling == VillageWalling.Rubble);
-        TestContext.Out?.WriteLine($"{v.houses.Count} houses, {rubble} of rubble: {s.stones.Count} stones, {s.tufts.Count} tufts");
+        CottageDress.Scatter(s, v.buildings);
+        int rubble = v.buildings.Count(h => h.walling == VillageWalling.Rubble);
+        TestContext.Out?.WriteLine($"{v.buildings.Count} houses, {rubble} of rubble: {s.stones.Count} stones, {s.tufts.Count} tufts");
         Assert.Greater(rubble, 3);
         Assert.Less(s.stones.Count, rubble * 2500);
-        var h0 = v.houses.First(h => h.walling == VillageWalling.Rubble);
+        var h0 = v.buildings.First(h => h.walling == VillageWalling.Rubble);
         float doorAt = CottageDress.DoorAt(h0);
         var door = CottageDress.Corner(h0) + h0.Across * (doorAt + CottageDress.DoorWide * 0.5f);
         Assert.IsFalse(s.stones.Any(t => Vector2.Distance(new Vector2(t.at.x, t.at.z), door) < 0.25f && t.at.y > h0.floor + 0.3f && t.at.y < h0.floor + 1.5f), "the door is open");

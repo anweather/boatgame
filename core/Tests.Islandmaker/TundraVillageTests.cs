@@ -18,7 +18,7 @@ public class TundraVillageTests
             for (float dz = -reach; dz <= reach; dz += 0.5f)
             {
                 var q = p + new Vector2(dx, dz);
-                if (TundraVillage.Wet(q)) best = Mathf.Min(best, Vector2.Distance(p, q));
+                if (TundraVillage.Wet(SettlementGrounds.Tundra, q)) best = Mathf.Min(best, Vector2.Distance(p, q));
             }
         return best;
     }
@@ -28,7 +28,7 @@ public class TundraVillageTests
     {
         foreach (var b in TundraVillage.Buildings)
         {
-            var pad = TundraVillage.Pad(b.pad);
+            var pad = TundraVillage.Pad(TestGroundVillages.TundraPads, b.pad);
             var plot = TundraVillage.Plot(b.plot);
             Assert.IsNotNull(pad, $"{b.name}: its pad {b.pad}");
             Assert.IsNotNull(plot, $"{b.name}: its plot {b.plot}");
@@ -37,14 +37,14 @@ public class TundraVillageTests
                 Assert.IsTrue(pad.rect.Holds(c, 0.05f), $"{b.name}: its corner {c} on its pad");
                 Assert.IsTrue(plot.Holds(c), $"{b.name}: its corner {c} inside its plot {plot.name}");
             }
-            foreach (var c in pad.rect.Corners) Assert.IsFalse(TundraVillage.Wet(c), $"{pad.name}: its corner {c} is dry");
+            foreach (var c in pad.rect.Corners) Assert.IsFalse(TundraVillage.Wet(SettlementGrounds.Tundra, c), $"{pad.name}: its corner {c} is dry");
         }
     }
 
     [Test]
     public void NoTwoPadsOrBuildingsStandOnEachOther()
     {
-        var pads = TundraVillage.Pads;
+        var pads = TestGroundVillages.TundraPads;
         for (int i = 0; i < pads.Length; i++)
             for (int j = i + 1; j < pads.Length; j++) Assert.IsFalse(TundraVillage.Overlap(pads[i].rect, pads[j].rect), $"{pads[i].name} and {pads[j].name} overlap");
         var bs = TundraVillage.Buildings;
@@ -55,7 +55,7 @@ public class TundraVillageTests
     [Test]
     public void EveryPadIsCutWithinWhatATurfBackWallHolds()
     {
-        foreach (var pad in TundraVillage.Pads)
+        foreach (var pad in TestGroundVillages.TundraPads)
         {
             if (pad.kind == TundraPadKind.Posts) continue;
             Assert.LessOrEqual(pad.Cut, 2f, $"{pad.name}: the scarp's height and the floor sunk half a metre, no more");
@@ -70,7 +70,7 @@ public class TundraVillageTests
         int dug = 0;
         foreach (var b in Dwellings())
         {
-            var pad = TundraVillage.Pad(b.pad);
+            var pad = TundraVillage.Pad(TestGroundVillages.TundraPads, b.pad);
             if (pad.Cut < 0.4f) continue;
             dug++;
             Assert.Less(pad.Downhill.y, -0.3f, $"{b.name}: its slope faces south");
@@ -87,13 +87,13 @@ public class TundraVillageTests
         foreach (var lane in TundraVillage.Lanes)
         {
             float most = lane.way switch { TundraWay.Track => 0.1f, TundraWay.Shore => 0.2f, _ => 0.3f };
-            Assert.LessOrEqual(TundraVillage.Grade(lane), most, $"{lane.name}'s steepest 8 m");
+            Assert.LessOrEqual(TundraVillage.Grade(SettlementGrounds.Tundra, lane), most, $"{lane.name}'s steepest 8 m");
             var pts = new List<Vector2>(lane.Along(0.5f));
             for (int i = 0; i < pts.Count; i++)
             {
                 var p = pts[i];
                 foreach (var b in TundraVillage.Buildings) Assert.IsFalse(b.footprint.Holds(p, lane.width * 0.5f), $"{lane.name} at {p} runs into {b.name}");
-                if (i < pts.Count - 2) Assert.IsFalse(TundraVillage.Wet(p), $"{lane.name} at {p} is in the water");
+                if (i < pts.Count - 2) Assert.IsFalse(TundraVillage.Wet(SettlementGrounds.Tundra, p), $"{lane.name} at {p} is in the water");
             }
         }
     }
@@ -111,7 +111,7 @@ public class TundraVillageTests
         }
         Assert.GreaterOrEqual(toWater, 2, "the landing and a water path reach the stream");
         Assert.IsTrue(toSpring, "a path ends at the spring");
-        Assert.IsFalse(TundraVillage.Wet(spring));
+        Assert.IsFalse(TundraVillage.Wet(SettlementGrounds.Tundra, spring));
     }
 
     [Test]
@@ -199,7 +199,7 @@ public class TundraVillageTests
         {
             if (c.kind is not (TundraClutterKind.Boat or TundraClutterKind.UpturnedBoat or TundraClutterKind.Kayak)) continue;
             boats++;
-            Assert.IsFalse(TundraVillage.Wet(c.at), $"the {c.kind} at {c.at} is hauled out");
+            Assert.IsFalse(TundraVillage.Wet(SettlementGrounds.Tundra, c.at), $"the {c.kind} at {c.at} is hauled out");
             Assert.Less(ToWater(c.at), 8f, $"the {c.kind} at {c.at} by the water");
         }
         Assert.GreaterOrEqual(boats, 2);
@@ -227,7 +227,7 @@ public class TundraVillageTests
         foreach (var c in TundraVillage.Clutter)
         {
             foreach (var b in TundraVillage.Buildings) Assert.IsFalse(b.footprint.Holds(c.at, 0.3f), $"the {c.kind} at {c.at} inside {b.name}");
-            Assert.IsFalse(TundraVillage.Wet(c.at), $"the {c.kind} at {c.at} in the water");
+            Assert.IsFalse(TundraVillage.Wet(SettlementGrounds.Tundra, c.at), $"the {c.kind} at {c.at} in the water");
             foreach (var lane in TundraVillage.Lanes)
                 if (lane.way != TundraWay.Shore) Assert.Greater(lane.Distance(c.at), lane.width * 0.5f, $"the {c.kind} at {c.at} on {lane.name}");
         }
@@ -238,7 +238,7 @@ public class TundraVillageTests
     {
         int dwellings = 0;
         foreach (var _ in Dwellings()) dwellings++;
-        var inside = CottageInteriors.Of(TundraVillageDrawn.Key);
+        var inside = CottageInteriors.Of(TundraVillage.Key);
         Assert.AreEqual(dwellings, inside.Count, "every dwelling laid out inside");
         foreach (var l in inside) Assert.IsNotEmpty(l.things, $"{l.cottage.name} holds things");
         var site = YardSites.Of(YardSites.Tundra);

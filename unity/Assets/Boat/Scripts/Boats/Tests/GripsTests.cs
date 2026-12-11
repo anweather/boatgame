@@ -50,4 +50,20 @@ public class GripsTests
         Assert.Greater(Grips.Lean(1f, 0f, Grips.Reach), 0.3f);
         Assert.LessOrEqual(Grips.Lean(3f, 0f, Grips.Reach), Grips.MostLean);
     }
+
+    [Test]
+    public void ARopeOutOfReachComesToTheHandAsFarAsTheArmReaches()
+    {
+        var a = new Vector3(0f, 0f, 1f);
+        var b = new Vector3(0f, 0f, 3f);
+        var shoulder = Vector3.zero;
+        var onTheRope = Grips.Hand(Grips.Kind.Line, a, b, shoulder, 0f, 0.5f);
+        Assert.AreEqual(0f, onTheRope.x, 1e-5f, "to step toward, a place on the rope itself");
+        Assert.AreEqual(0f, onTheRope.y, 1e-5f, "to step toward, a place on the rope itself");
+        var hand = Grips.Hand(Grips.Kind.Line, a, b, shoulder, 0f, 0.5f, true);
+        Assert.AreEqual(0.5f, (hand - shoulder).magnitude, 1e-5f, "the arm at its full reach");
+        Assert.AreEqual(0f, Vector3.Angle(hand - shoulder, a - shoulder), 0.01f, "toward the rope's nearest point");
+        var within = Grips.Hand(Grips.Kind.Line, new Vector3(0f, 0f, 0.3f), b, shoulder, 0f, 0.5f, true);
+        Assert.AreEqual(0f, (Grips.Nearest(new Vector3(0f, 0f, 0.3f), b, within) - within).magnitude, 1e-5f, "a rope within reach is taken on the rope");
+    }
 }

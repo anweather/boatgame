@@ -37,15 +37,15 @@ public static class QuarterPieces
         return mesh;
     }
 
-    public static KitMesh Village(VillageDrawing v, Func<float, float, float> height, string key = null)
+    public static KitMesh Village(SettlementPlan v, Func<float, float, float> height, string key = null)
     {
         var mesh = KitMesh.Made();
         var lived = key != null ? CottageInteriors.Of(key) : new List<InteriorLayout>();
         var seeds = new HashSet<int>(lived.Select(l => l.cottage.seed));
         mesh.Mark(Houses);
-        foreach (var h in v.houses) Dressed(mesh, h, CottageDress.Below(h, height), seeds.Contains(h.seed), v.houses);
+        foreach (var h in v.buildings) Dressed(mesh, h, CottageDress.Below(h, height), seeds.Contains(h.seed), v.buildings);
         mesh.Mark(Furniture);
-        if (!mesh.plain) foreach (var l in lived) ThingPieces.Inside(mesh, l, v.houses.First(h => h.seed == l.cottage.seed).eaves);
+        if (!mesh.plain) foreach (var l in lived) ThingPieces.Inside(mesh, l, v.buildings.First(h => h.seed == l.cottage.seed).eaves);
         mesh.Mark(Yards);
         string yard = key?.Replace("-village", "");
         if (!mesh.plain && yard != null && Array.IndexOf(YardSites.All, yard) >= 0) ThingPieces.Yard(mesh, YardPlan.Lay(YardSites.Of(yard)), height, yard.Length * 7919);
@@ -197,7 +197,7 @@ public static class QuarterPieces
 
     public const float GableBoard = 0.21f, GableSunk = 0.12f;
 
-    static void AFrame(KitMesh mesh, KitRecipe r, VillageHouse h, string look, List<(int side, KitOpening o)> openings, Func<Vector2, float> below)
+    static void AFrame(KitMesh mesh, KitRecipe r, SettlementBuilding h, string look, List<(int side, KitOpening o)> openings, Func<Vector2, float> below)
     {
         float wide = h.wide, deep = h.deep, t = CottageDress.Thick(h.walling), half = wide * 0.5f;
         r.Begin(KitPart.Wall, look);
@@ -240,7 +240,7 @@ public static class QuarterPieces
         mesh.Add(roof, new Vector3(corner.x, h.floor, corner.y) + turn * new Vector3(wide, 0f, 0f), Quaternion.Euler(0f, h.Turn - 90f, 0f));
     }
 
-    static void Dressed(KitMesh mesh, VillageHouse h, Func<Vector2, float> below, bool open, IReadOnlyList<VillageHouse> all)
+    static void Dressed(KitMesh mesh, SettlementBuilding h, Func<Vector2, float> below, bool open, IReadOnlyList<SettlementBuilding> all)
     {
         var w = h.walling;
         bool boards = CottageDress.Boards(w);
@@ -290,14 +290,14 @@ public static class QuarterPieces
 
     public const float LiningThick = 0.015f, ShingleVerge = 0.35f, AbutPast = 0.1f;
 
-    public static bool Abuts(VillageHouse h, IReadOnlyList<VillageHouse> all, float x)
+    public static bool Abuts(SettlementBuilding h, IReadOnlyList<SettlementBuilding> all, float x)
     {
         foreach (var o in all)
             if (Touches(h, o, x)) return true;
         return false;
     }
 
-    public static List<int> Joined(VillageHouse h, IReadOnlyList<VillageHouse> all)
+    public static List<int> Joined(SettlementBuilding h, IReadOnlyList<SettlementBuilding> all)
     {
         var list = new List<int>();
         for (int i = 0; i < all.Count; i++)
@@ -305,7 +305,7 @@ public static class QuarterPieces
         return list;
     }
 
-    static bool Touches(VillageHouse h, VillageHouse o, float x)
+    static bool Touches(SettlementBuilding h, SettlementBuilding o, float x)
     {
         var corner = CottageDress.Corner(h);
         if (o.seed == h.seed && o.wide == h.wide && o.deep == h.deep && CottageDress.Corner(o) == corner) return false;
@@ -333,7 +333,7 @@ public static class QuarterPieces
 
     public const float LogThick = 0.24f, LogPast = 0.22f;
 
-    static void Logs(KitRecipe r, VillageHouse h, List<(int side, KitOpening o)> openings, float from)
+    static void Logs(KitRecipe r, SettlementBuilding h, List<(int side, KitOpening o)> openings, float from)
     {
         string logs = CottageDress.LogLook(h.seed);
         float wide = h.wide, deep = h.deep, eaves = h.eaves, t = CottageDress.Thick(h.walling);
@@ -378,7 +378,7 @@ public static class QuarterPieces
 
     public const float BattenEvery = 0.3f, Batten = 0.06f, BattenProud = 0.03f;
 
-    static void Boarded(KitRecipe r, VillageHouse h, List<(int side, KitOpening o)> openings, float plinth)
+    static void Boarded(KitRecipe r, SettlementBuilding h, List<(int side, KitOpening o)> openings, float plinth)
     {
         int seed = h.seed;
         string look = h.walling == VillageWalling.Log ? CityLooks.WornPlank : CottageDress.PlankLook(seed);

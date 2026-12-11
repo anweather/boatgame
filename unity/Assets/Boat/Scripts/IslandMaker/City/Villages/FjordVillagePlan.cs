@@ -203,6 +203,10 @@ public readonly struct FjordClutter
 
 public sealed class FjordVillagePlan
 {
+    public readonly ISettlementGround ground;
+
+    public FjordVillagePlan(ISettlementGround ground) => this.ground = ground;
+
     public readonly List<FjordLane> lanes = new();
     public readonly List<FjordBuilding> buildings = new();
     public readonly List<FjordPad> terraces = new();

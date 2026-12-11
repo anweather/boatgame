@@ -6,14 +6,14 @@ using UnityEngine;
 
 public class CoastalVillageTests
 {
-    static readonly CoastalVillagePlan plan = CoastalVillage.Plan();
+    static readonly CoastalVillagePlan plan = TestGroundVillages.Coastal;
 
     static bool Dwelling(CoastalBuilding b) => b.use == CoastalUse.Cottage || b.use == CoastalUse.Alehouse || b.use == CoastalUse.House;
 
     [Test]
     public void ThePlanIsTheSameEveryTime()
     {
-        var again = CoastalVillage.Fresh();
+        var again = CoastalVillage.Make(SettlementGrounds.Coastal);
         Assert.AreEqual(plan.buildings.Count, again.buildings.Count);
         for (int i = 0; i < plan.buildings.Count; i++)
         {
@@ -66,7 +66,7 @@ public class CoastalVillageTests
             float streamOff = float.MaxValue;
             foreach (var c in bs[i].Footprint.Append(bs[i].at))
             {
-                CoastalVillage.StreamBeside(c, out float off);
+                CoastalVillage.StreamBeside(SettlementGrounds.Coastal, c, out float off);
                 streamOff = Mathf.Min(streamOff, off);
             }
             Assert.Greater(streamOff, 3f, $"{bs[i].name}: off the stream");

@@ -76,7 +76,7 @@ public sealed class BoatGear
             case Grip.Sheet:
             {
                 var line = h.side > 0 ? boat.Rig.SheetOf(h.side) : boat.Rig.sheetLine;
-                var clew = line != null ? line.GetPosition(1) : at;
+                var clew = line != null ? line.GetPosition(line.positionCount - 1) : at;
                 var own = boat.SailOf(h.side);
                 return (at, Vector3.Lerp(at, clew, BoatRig.SheetHeld), own != null ? own.sheet * 0.02f - (h.side > 0 ? 0f : rowing.sheetBehind) : 0f);
             }

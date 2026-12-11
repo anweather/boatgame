@@ -5,6 +5,7 @@ using UnityEngine;
 public static partial class FieldVillage
 {
     public const string TheLane = "the lane", MillLane = "mill lane", TheDrive = "the drive";
+    public const string LaneLine = "lane", LaneHalf = "lane half", Brook = "brook", Green = "green", GreenReach = "green reach", GreenOak = "green oak", PathFrom = "path from", PathTo = "path to";
     public const float DoorRoom = 1.2f;
 
     static readonly Vector2[] millLane = { new(289f, 177f), new(285f, 152f), new(278f, 124f), new(273f, 98f), new(270f, 76f) };
@@ -12,9 +13,10 @@ public static partial class FieldVillage
 
     static void LayLanes(Plan plan)
     {
-        plan.lanes.Add(new Lane { name = TheLane, kind = LaneKind.Lane, width = FieldGround.LaneHalf * 2f, line = ForestGround.Curve(FieldGround.Lane, 12) });
-        plan.lanes.Add(new Lane { name = MillLane, kind = LaneKind.Track, width = 3f, line = ForestGround.Curve(millLane, 8) });
-        plan.lanes.Add(new Lane { name = TheDrive, kind = LaneKind.Drive, width = 3.2f, line = ForestGround.Curve(drive, 8) });
+        var marks = plan.ground.Marks;
+        plan.lanes.Add(new Lane { name = TheLane, kind = LaneKind.Lane, width = marks.NumberOf(LaneHalf) * 2f, line = SettlementSums.Curve(marks.LineOf(LaneLine), 12) });
+        plan.lanes.Add(new Lane { name = MillLane, kind = LaneKind.Track, width = 3f, line = SettlementSums.Curve(millLane, 8) });
+        plan.lanes.Add(new Lane { name = TheDrive, kind = LaneKind.Drive, width = 3.2f, line = SettlementSums.Curve(drive, 8) });
     }
 
     static float S(Lane lane, float x, float z) => lane.From(new Vector2(x, z));
@@ -46,14 +48,15 @@ public static partial class FieldVillage
 
     static void TheGreen(Plan plan, Lane lane)
     {
-        var g = FieldGround.Green;
+        var g = plan.ground.Marks.PointOf(Green);
+        float reach = plan.ground.Marks.NumberOf(GreenReach);
         var ring = new List<Vector2>();
         for (int k = 0; k < 36; k++)
         {
             float a = k / 36f * Mathf.PI * 2f;
             var dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
-            var at = g + dir * FieldGround.GreenReach;
-            at = g + dir * (FieldGround.GreenReach + 2f * TestGround.Noise(at.x / 6f, at.y / 6f, 1107));
+            var at = g + dir * reach;
+            at = g + dir * (reach + 2f * SettlementSums.Noise(at.x / 6f, at.y / 6f, 1107));
             for (int i = 0; i < 40 && lane.Off(at) < LaneFront; i++) at += dir * 0.5f;
             ring.Add(at);
         }
@@ -192,7 +195,7 @@ public static partial class FieldVillage
         Put(plan, "mill row 3", Use.Cottage, 3.5f, 1.5f, 7f, 4.5f, 0f, Age.Old, State.Patched);
         Put(plan, "mill cottage 4", Use.Cottage, 4.5f, 1.5f, 7.5f, 4.5f, 0f, Age.Middling, State.Worn);
         Put(plan, "mill cottage 5", Use.Cottage, 4.5f, 2f, 7f, 4.5f, 0f, Age.Old, State.Patched);
-        Put(plan, "the mill", Use.Mill, 22f, 7f, 13f, 8f, 90f, Age.Old, State.Worn).floorAtLeast = FieldGround.WaterLevel + 1.4f;
+        Put(plan, "the mill", Use.Mill, 22f, 7f, 13f, 8f, 90f, Age.Old, State.Worn).floorAtLeast = plan.ground.Water + 1.4f;
         Put(plan, "the mill", Use.MillHouse, 5f, 6f, 9f, 6f, 90f, Age.Middling, State.Sound);
         Put(plan, "the mill", Use.Cartshed, 12f, 17f, 7f, 4.5f, 180f, Age.Middling, State.Worn);
 
@@ -240,9 +243,9 @@ public static partial class FieldVillage
             }
     }
 
-    static void LayWorks(Plan plan, FieldGround ground)
+    static void LayWorks(Plan plan, ISettlementGround ground)
     {
-        var green = FieldGround.Green;
+        var green = ground.Marks.PointOf(Green);
         float floor = ground.Height(green.x, green.y);
         var pond = new List<Vector2>();
         var pondAt = green + new Vector2(4f, -7f);
@@ -258,8 +261,8 @@ public static partial class FieldVillage
         plan.works.Add(new Work { kind = WorkKind.Wade, shape = new[] { pondAt + toLane * 2.5f, pondAt + toLane * 8.5f }, width = 3.5f, level = floor - 0.55f });
         var mill = plan.buildings.Find(b => b.use == Use.Mill);
         var wheel = mill.Local(0f, -mill.across * 0.5f - 1.2f);
-        plan.works.Add(new Work { kind = WorkKind.WheelPit, shape = new[] { mill.Local(-3f, -mill.across * 0.5f - 0.2f), mill.Local(3f, -mill.across * 0.5f - 0.2f), mill.Local(3f, -mill.across * 0.5f - 2.2f), mill.Local(-3f, -mill.across * 0.5f - 2.2f) }, level = FieldGround.WaterLevel - 0.6f, closed = true });
-        plan.works.Add(new Work { kind = WorkKind.Leat, shape = new[] { new Vector2(196f, 50f), new Vector2(214f, 54f), new Vector2(232f, 60f), new Vector2(246f, 63f) }, width = 2f, level = FieldGround.WaterLevel + 0.9f });
+        plan.works.Add(new Work { kind = WorkKind.WheelPit, shape = new[] { mill.Local(-3f, -mill.across * 0.5f - 0.2f), mill.Local(3f, -mill.across * 0.5f - 0.2f), mill.Local(3f, -mill.across * 0.5f - 2.2f), mill.Local(-3f, -mill.across * 0.5f - 2.2f) }, level = ground.Water - 0.6f, closed = true });
+        plan.works.Add(new Work { kind = WorkKind.Leat, shape = new[] { new Vector2(196f, 50f), new Vector2(214f, 54f), new Vector2(232f, 60f), new Vector2(246f, 63f) }, width = 2f, level = ground.Water + 0.9f });
         var pondShape = new List<Vector2>();
         var millPond = new Vector2(250f, 64f);
         for (int k = 0; k < 12; k++)
@@ -267,13 +270,13 @@ public static partial class FieldVillage
             float a = k / 12f * Mathf.PI * 2f;
             pondShape.Add(millPond + new Vector2(Mathf.Cos(a) * 7f, Mathf.Sin(a) * 4f));
         }
-        plan.works.Add(new Work { kind = WorkKind.MillPond, shape = pondShape.ToArray(), level = FieldGround.WaterLevel + 0.9f, closed = true });
-        plan.works.Add(new Work { kind = WorkKind.Sluice, shape = new[] { millPond + new Vector2(6.5f, -1.5f), wheel }, width = 1.2f, level = FieldGround.WaterLevel + 0.9f });
+        plan.works.Add(new Work { kind = WorkKind.MillPond, shape = pondShape.ToArray(), level = ground.Water + 0.9f, closed = true });
+        plan.works.Add(new Work { kind = WorkKind.Sluice, shape = new[] { millPond + new Vector2(6.5f, -1.5f), wheel }, width = 1.2f, level = ground.Water + 0.9f });
         var bend = wheel + new Vector2(6f, -4f);
         var outfall = bend;
-        foreach (var b in ForestGround.Curve(FieldGround.Brook, 12))
+        foreach (var b in SettlementSums.Curve(ground.Marks.LineOf(Brook), 12))
             if (Vector2.Distance(b, bend + new Vector2(4f, 0f)) < Vector2.Distance(outfall, bend + new Vector2(4f, 0f)) || outfall == bend) outfall = b;
-        plan.works.Add(new Work { kind = WorkKind.Tailrace, shape = new[] { wheel, bend, outfall }, width = 1.8f, level = FieldGround.WaterLevel });
+        plan.works.Add(new Work { kind = WorkKind.Tailrace, shape = new[] { wheel, bend, outfall }, width = 1.8f, level = ground.Water });
         var smithy = plan.buildings.Find(b => b.use == Use.Smithy);
         plan.works.Add(new Work { kind = WorkKind.Forge, shape = new[] { smithy.Local(-2.5f, -1f), smithy.Local(-1f, -1f), smithy.Local(-1f, -2.5f), smithy.Local(-2.5f, -2.5f) }, closed = true });
     }

@@ -10,7 +10,7 @@ public class MountainVillageTests
     {
         foreach (var b in MountainVillage.Buildings)
         {
-            var pad = MountainVillage.Pad(b.pad);
+            var pad = MountainVillage.Pad(TestGroundVillages.MountainPads, b.pad);
             var plot = MountainVillage.Plot(b.plot);
             Assert.IsNotNull(pad, $"{b.name}: its pad {b.pad}");
             Assert.IsNotNull(plot, $"{b.name}: its plot {b.plot}");
@@ -26,7 +26,7 @@ public class MountainVillageTests
     [Test]
     public void NoTwoPadsOrBuildingsStandOnEachOther()
     {
-        var pads = MountainVillage.Pads;
+        var pads = TestGroundVillages.MountainPads;
         for (int i = 0; i < pads.Length; i++)
             for (int j = i + 1; j < pads.Length; j++)
             {
@@ -49,7 +49,7 @@ public class MountainVillageTests
     [Test]
     public void EveryPadIsCutAndFilledWithinWhatAScarAndAWallHold()
     {
-        foreach (var pad in MountainVillage.Pads)
+        foreach (var pad in TestGroundVillages.MountainPads)
         {
             TestContext.Out?.WriteLine($"{pad.name}: floor {pad.Floor:0.00}, cut {pad.Cut:0.0}, fill {pad.Fill:0.0}");
             switch (pad.kind)
@@ -78,7 +78,7 @@ public class MountainVillageTests
         int dug = 0;
         foreach (var b in MountainVillage.Buildings)
         {
-            var pad = MountainVillage.Pad(b.pad);
+            var pad = MountainVillage.Pad(TestGroundVillages.MountainPads, b.pad);
             if (pad.Cut < 1.5f) continue;
             dug++;
             var down = pad.Downhill;
@@ -96,7 +96,7 @@ public class MountainVillageTests
     {
         int stacked = 0;
         var terraces = new List<MountainPad>();
-        foreach (var p in MountainVillage.Pads)
+        foreach (var p in TestGroundVillages.MountainPads)
             if (p.kind == MountainPadKind.Terrace) terraces.Add(p);
         Assert.GreaterOrEqual(terraces.Count, 8, "hay terraces");
         foreach (var a in terraces)
@@ -118,7 +118,7 @@ public class MountainVillageTests
     {
         foreach (var lane in MountainVillage.Lanes)
         {
-            float grade = MountainVillage.Grade(lane);
+            float grade = MountainVillage.Grade(SettlementGrounds.Mountain, lane);
             float most = lane.way switch { MountainWay.Track => 0.3f, MountainWay.MuleTrack => 0.4f, MountainWay.Path => 0.35f, MountainWay.Steps => 1f, _ => 0.5f };
             TestContext.Out?.WriteLine($"{lane.name}: {lane.Length:0} m, steepest {grade:0.00}");
             Assert.LessOrEqual(grade, most, $"{lane.name}'s steepest 8 m");
@@ -142,18 +142,18 @@ public class MountainVillageTests
         foreach (var l in MountainVillage.Lanes)
             if (l != mule && l.way != MountainWay.Footbridge) from = Mathf.Min(from, l.Distance(mule.points[0]));
         Assert.Less(from, 3f, "it starts from the lane");
-        Assert.IsTrue(MountainVillage.Pad("quarry floor").rect.Holds(mule.points[^1], 2f), "it ends at the quarry");
+        Assert.IsTrue(MountainVillage.Pad(TestGroundVillages.MountainPads, "quarry floor").rect.Holds(mule.points[^1], 2f), "it ends at the quarry");
         int bends = 0;
         for (int i = 2; i < mule.points.Length; i++)
         {
             var a = (mule.points[i - 1] - mule.points[i - 2]).normalized;
             var b = (mule.points[i] - mule.points[i - 1]).normalized;
             if (Vector2.Dot(a, b) < -0.5f) bends++;
-            float rise = MountainVillage.Smoothed(mule.points[i]) - MountainVillage.Smoothed(mule.points[i - 1]);
+            float rise = MountainVillage.Smoothed(SettlementGrounds.Mountain, mule.points[i]) - MountainVillage.Smoothed(SettlementGrounds.Mountain, mule.points[i - 1]);
             Assert.LessOrEqual(rise / Vector2.Distance(mule.points[i], mule.points[i - 1]), 0.25f, $"leg {i} climbs at a mule's pace");
         }
         Assert.GreaterOrEqual(bends, 6, "hairpins");
-        Assert.Greater(MountainVillage.Smoothed(mule.points[^1]) - MountainVillage.Smoothed(mule.points[0]), 25f, "it climbs the slope");
+        Assert.Greater(MountainVillage.Smoothed(SettlementGrounds.Mountain, mule.points[^1]) - MountainVillage.Smoothed(SettlementGrounds.Mountain, mule.points[0]), 25f, "it climbs the slope");
     }
 
     [Test]

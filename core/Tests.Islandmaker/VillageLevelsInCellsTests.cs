@@ -5,7 +5,7 @@ using UnityEngine;
 
 public class VillageLevelsInCellsTests
 {
-    static readonly string[] Keys = { CoastalVillageDrawn.Key, FieldVillageDrawn.Key, FishingQuarter.Key };
+    static readonly string[] Keys = { CoastalVillage.Key, FieldVillage.Key, FishingQuarter.Key };
 
     static int Triangles(KitMesh m) => m.skins.Sum(k => k.Triangles);
 

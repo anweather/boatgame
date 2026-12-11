@@ -1,4 +1,4 @@
-# The mountain hamlet on the meadow bench (C145, MountainVillage drawn by MountainVillageDrawn): three farms and their
+# The mountain hamlet on the meadow bench (C145, MountainVillage, its settlement plan drawn by QuarterPieces): three farms and their
 # bank barns about x 363 to 378, z 530 to 580; the headman's house (340, 552); the mill by the stream (316, 634); the
 # quarry row (389, 585) under the quarry face.
 #

@@ -172,6 +172,36 @@ public sealed class BoatRig
         return (GameClock.Frame + boat.GetInstanceID()) % FarSailsEvery == 0;
     }
 
+    public const float RopeBends = 0.01f;
+
+    static void Through(LineRenderer line, Handle held, Vector3 clew)
+    {
+        var cleat = line.GetPosition(0);
+        if (held != null && held.HeldBy != null && held.Aim is Vector3 hand && (Grips.Nearest(cleat, clew, hand) - hand).magnitude > RopeBends)
+        {
+            line.positionCount = 3;
+            line.SetPosition(1, hand);
+            line.SetPosition(2, clew);
+            return;
+        }
+        line.positionCount = 2;
+        line.SetPosition(1, clew);
+    }
+
+    public Vector3 SheetNearest(Vector3 to)
+    {
+        if (sheetLine == null) return to;
+        var best = sheetLine.GetPosition(0);
+        for (int k = 1; k < sheetLine.positionCount; k++)
+        {
+            var on = Grips.Nearest(sheetLine.GetPosition(k - 1), sheetLine.GetPosition(k), to);
+            if ((on - to).sqrMagnitude < (best - to).sqrMagnitude) best = on;
+        }
+        return best;
+    }
+
+    public void SheetThroughTheHand() => ShowSheets();
+
     internal void ShowSheets()
     {
         if (ShipWalk.Walks(Design) && Design.squareSail)
@@ -189,14 +219,14 @@ public sealed class BoatRig
                 var cleat = sheetHandle.transform.position;
                 var other = Here.TransformPoint(Vector3.Scale(Here.InverseTransformPoint(cleat), new Vector3(-1f, 1f, 1f)));
                 bool swap = (port - cleat).sqrMagnitude > (starboard - cleat).sqrMagnitude;
-                sheetLine.SetPosition(1, swap ? starboard : port);
+                Through(sheetLine, sheetHandle, swap ? starboard : port);
                 if (otherSheet != null)
                 {
                     otherSheet.SetPosition(0, other);
                     otherSheet.SetPosition(1, swap ? port : starboard);
                 }
             }
-            else sheetLine.SetPosition(1, boomVisual.TransformPoint(new Vector3(0f, SailFoot, -SailWidth)));
+            else Through(sheetLine, sheetHandle, boomVisual.TransformPoint(new Vector3(0f, SailFoot, -SailWidth)));
         }
         foreach (var o in otherRigs)
         {

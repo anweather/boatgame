@@ -17,7 +17,7 @@ public static class CoastalVillageTool
         string json = null;
         for (int a = 2; a < args.Length - 1; a++)
             if (args[a] == "--json") json = args[a + 1];
-        var plan = CoastalVillage.Plan();
+        var plan = TestGroundVillages.Coastal;
         Say(plan);
         Draw(plan, into, Whole);
         Draw(plan, Path.ChangeExtension(into, null) + "-near.png", Near);

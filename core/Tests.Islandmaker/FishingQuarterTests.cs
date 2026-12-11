@@ -10,7 +10,7 @@ public class FishingQuarterTests
     [Test]
     public void TheRoadFollowsTheRiverWithinItsBankDryAndLevelAcross()
     {
-        var plan = FishingQuarter.Plan(Valley);
+        var plan = TestGroundVillages.Quarter;
         var g = Quarter;
         float nearest = float.MaxValue, farthest = 0f;
         for (int i = 0; i < plan.road.Count; i++)
@@ -34,7 +34,7 @@ public class FishingQuarterTests
     [Test]
     public void EveryHomeStandsOnItsLevelledPadAndTheRowsClimbOnTerraces()
     {
-        var plan = FishingQuarter.Plan(Valley);
+        var plan = TestGroundVillages.Quarter;
         var g = Quarter;
         int[] rows = new int[FishingQuarter.Rows];
         foreach (var h in plan.houses)
@@ -61,7 +61,7 @@ public class FishingQuarterTests
     [Test]
     public void ItHasItsBoatsRacksFencesLanesAndGreen()
     {
-        var plan = FishingQuarter.Plan(Valley);
+        var plan = TestGroundVillages.Quarter;
         TestContext.Out?.WriteLine($"{plan.boats.Count} boats, {plan.racks.Count} racks, {plan.fences.Count} fences, {plan.lanes.Count} lanes, {plan.things.Count} things");
         foreach (var l in plan.lanes) if (l.Length > 10) TestContext.Out?.WriteLine($"lane {l[1]} {l[5]} {l[l.Length - 1]}");
         Assert.Greater(plan.boats.Count, 5);

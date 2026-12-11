@@ -99,13 +99,13 @@ public static class TestGrounds
         [FieldGround.Key] = new FieldGround(),
         [FjordTestGround.Key] = new FjordTestGround(),
         [ValleyEarthwork.Key] = ValleyEarthwork.Make(),
-        [FishingQuarter.Key] = FishingQuarter.Make(),
-        [FjordVillageDrawn.Key] = FjordVillageDrawn.Make(),
-        [CoastalVillageDrawn.Key] = CoastalVillageDrawn.Make(),
-        [MountainVillageDrawn.Key] = MountainVillageDrawn.Make(),
-        [FieldVillageDrawn.Key] = FieldVillageDrawn.Make(),
-        [ForestVillageDrawn.Key] = ForestVillageDrawn.Make(),
-        [TundraVillageDrawn.Key] = TundraVillageDrawn.Make(),
+        [FishingQuarter.Key] = FishingQuarterDrawn.Make(),
+        [FjordVillage.Key] = VillageGround.Make(new FjordTestGround(), () => TestGroundVillages.Plan(FjordVillage.Key), FjordVillage.Key),
+        [CoastalVillage.Key] = VillageGround.Make(new CoastalTestGround(), () => TestGroundVillages.Plan(CoastalVillage.Key), CoastalVillage.Key),
+        [MountainVillage.Key] = VillageGround.Make(new MountainTestGround(), () => TestGroundVillages.Plan(MountainVillage.Key), MountainVillage.Key),
+        [FieldVillage.Key] = VillageGround.Make(new FieldGround(), () => TestGroundVillages.Plan(FieldVillage.Key), FieldVillage.Key),
+        [ForestVillage.Key] = VillageGround.Make(new ForestGround(), () => TestGroundVillages.Plan(ForestVillage.Key), ForestVillage.Key),
+        [TundraVillage.Key] = VillageGround.Make(new TundraTestGround(), () => TestGroundVillages.Plan(TundraVillage.Key), TundraVillage.Key),
     };
 
     public static ITestGround Current { get; private set; } = all[Valley];
