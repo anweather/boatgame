@@ -6,6 +6,7 @@
 // On the forest island (B149, GroundPalette) short and sparse, in the moss's colours.
 // On a generated island (F42) in its ground's toned look at each point, grained as the ground is (MadeTurf).
 // None where the valley isle's ground burnt or water stands on it, darker where it is wet (I26b, ValleyCells.hlsl).
+// The mat of lying grass under the blades (F63) only where the ground is a lawn (dense cover, green ground, not dry or earthy: lawn); on sand, dry ground and thin cover the gaps between blades are the ground.
 Shader "Boat/Grass"
 {
     Properties
@@ -80,6 +81,7 @@ Shader "Boat/Grass"
                 half3 ambient : TEXCOORD3;
                 float4 grow : TEXCOORD4;
                 float slab : TEXCOORD6;
+                float lawn : TEXCOORD5;
                 float3 normalWS : TEXCOORD7;
             };
 
@@ -116,6 +118,7 @@ Shader "Boat/Grass"
                 float green = GroundGreen(input.positionOS.y, lerp(1.0, n.y, bank), rough, GroundNoise(q * 0.06)) - 0.25;
                 o.grow = float4(cover * fade * smoothstep(0.1, 0.45, clump + 0.25 * cover) * saturate((clump - 1.0 + _GrassLook.y) * 4.0 + step(1.0, _GrassLook.y)), h, saturate(dot(normalize(n + half3(0, 1.5, 0)), light.direction)) * CloudShadow(ground.xz), green);
                 o.normalWS = n;
+                o.lawn = smoothstep(0.55, 0.85, cover) * smoothstep(0.45, 0.75, green) * (1.0 - smoothstep(0.3, 0.7, layer.dry)) * (1.0 - smoothstep(0.2, 0.6, layer.earth));
                 o.slab = tall * _GrassSlab * (1.0 - (0.25 + 0.3 * grown) * wind.bend);
                 return o;
             }
@@ -181,7 +184,7 @@ Shader "Boat/Grass"
                 GrassTipIn(q, down, float2(0.8191, 0.5736), 13.3, 37.7, h, slab, grow, tuft, best);
                 GrassTipIn(q, down, float2(-0.2588, 0.9659), 21.7, 91.3, h, slab, grow, tuft, best);
                 bool mat = best.inside < 0.0 && h <= slab + 1e-3;
-                float matShare = smoothstep(0.1, 0.45, grow);
+                float matShare = smoothstep(0.1, 0.45, grow) * input.lawn;
                 clip(mat ? min(matShare, 1.0 - PathEarth(verge)) - 0.02 : best.inside);
                 float3 p = input.positionWS;
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
