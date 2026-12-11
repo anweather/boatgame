@@ -144,3 +144,64 @@ test("F23's rulings: the far band is not judged flat at night or into the sun, a
   assert.match(farBandExcused.ruling, /RULINGS/);
   assert.match(landNotCounted.ruling, /RULINGS/);
 });
+
+test('T158: a near bush standing across the sea under the line is land, not flat sea, when the view takes its -nosea picture', { skip: noBuildHere }, () => {
+  const out = mkdtempSync(path.join(os.tmpdir(), 'horizon-t158-'));
+  const file = path.join(out, 'bush.png'), nosea = path.join(out, 'bush-nosea.png'), clear = path.join(out, 'clear.png');
+  const draw = `
+import random
+from PIL import Image, ImageDraw
+random.seed(158)
+def sea(im, line, flat):
+    px = im.load()
+    for y in range(360):
+        for x in range(640):
+            if y < line: px[x, y] = (150 + y // 8, 180 + y // 10, 215)
+            elif flat: px[x, y] = (0, 0, 0)
+            else:
+                v = random.randint(-14, 14)
+                px[x, y] = (40 + v, 80 + v, 120 + v)
+def bush(im):
+    ImageDraw.Draw(im).rectangle([380, 150, 639, 300], fill=(70, 110, 40))
+a = Image.new('RGB', (640, 360)); sea(a, 180, False); a.save(${JSON.stringify(clear)})
+bush(a); a.save(${JSON.stringify(file)})
+b = Image.new('RGB', (640, 360)); sea(b, 180, True); bush(b); b.save(${JSON.stringify(nosea)})
+`;
+  const made = spawnSync(here.python, ['-c', draw], { encoding: 'utf8' });
+  assert.equal(made.status, 0, made.stderr);
+  const base = { view: 'bush', layer: 'all', sun: 0.9, hour: 12, fov: 60, pitch: 0, eye: 2, rows: [0.5, 0.5, 0.5], landSame: landNotCounted.same };
+  const items = [
+    { ...base, name: 'clear', file: clear },
+    { ...base, name: 'bush-unruled', file },
+    { ...base, name: 'bush-ruled', file, nosea },
+  ];
+  const list = path.join(out, 'items.json'), res = path.join(out, 'measures.json');
+  writeFileSync(list, JSON.stringify(items));
+  const r = spawnSync(here.python, [path.join(own, 'horizon_rules.py'), 'measure', list, res], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  const measures = JSON.parse(readFileSync(res, 'utf8'));
+  const verdict = (name) => judge(items.find((i) => i.name === name), measures.find((m) => m.name === name));
+  assert.equal(verdict('clear').flat.pass, true, 'the textured sea alone is not flat');
+  assert.equal(verdict('bush-unruled').flat.pass, false, 'with no -nosea picture the bush reads as a flat patch of sea');
+  assert.equal(verdict('bush-ruled').flat.pass, true, 'with it the bush is land, left out');
+  assert.match(landNotCounted.why, /bush/);
+});
+
+test("T158's ruling: looking into the sun the far band is not judged from about 5 km, so the glare's smooth patch 5 to 7 km out from 500 m passes; at 7 km, as before, it fails", { skip: noBuildHere }, () => {
+  const out = mkdtempSync(path.join(os.tmpdir(), 'horizon-t158-sun-'));
+  const base = { view: 'alt-500m-sunset-sun', layer: 'all', hour: 17.9, fov: 60, pitch: 0, eye: 500.01, sun: 0.025, sunAt: [0.5, 0.4781], world: 2000, rows: [0.5278, 0.5194, 0.5277], file: path.join(fixtures, 't158-alt-500m-sunset-sun.png') };
+  const items = [
+    { ...base, name: 'ruled', farBand: [farBandExcused.to, farBandExcused.past, farBandExcused.sunPast] },
+    { ...base, name: 'at-7-km', farBand: [farBandExcused.to, farBandExcused.past] },
+  ];
+  const list = path.join(out, 'items.json'), res = path.join(out, 'measures.json');
+  writeFileSync(list, JSON.stringify(items));
+  const r = spawnSync(here.python, [path.join(own, 'horizon_rules.py'), 'measure', list, res], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  const measures = JSON.parse(readFileSync(res, 'utf8'));
+  const verdict = (name) => judge(items.find((i) => i.name === name), measures.find((m) => m.name === name));
+  assert.equal(farBandExcused.sunPast, 5000);
+  assert.equal(verdict('ruled').flat.pass, true, 'from 5 km into the sun the glare patch is not judged');
+  assert.equal(verdict('at-7-km').flat.pass, false, 'judged from 7 km, the same patch fails as it did');
+  assert.match(farBandExcused.ruling, /2026-12-11/);
+});

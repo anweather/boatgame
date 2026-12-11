@@ -85,11 +85,11 @@ under-30m             12    sea:300,-30    out     0     60  as=swimmer         
 # a near thing across the horizon, the camera rocking as on a raft in a 1 m swell: three pictures each, with and
 # without the thing and its outline (apart=1)
 near-figure-noon      12    sea:300,1.7    out     0     60  rock=1,apart=1,loose=3                        figure  -
-near-palm-noon        12    palm           out     2     60  rock=1,apart=1,loose=3                        palm    -
+near-palm-noon        12    palm           out     2     60  rock=1,apart=1,loose=3,nosea=1                palm    -
 near-sail-noon        12    deck           bow     3     70  rock=1,apart=1,loose=3                        sail    -
 near-mast-noon        12    deck           bow     3     70  rock=1,apart=1,loose=3                        mast    -
 near-figure-sunset    17.9  sea:300,1.7    out     0     60  rock=1,apart=1,loose=3                        figure  -
-near-palm-sunset      17.9  palm           out     2     60  rock=1,apart=1,loose=3                        palm    -
+near-palm-sunset      17.9  palm           out     2     60  rock=1,apart=1,loose=3,nosea=1                palm    -
 near-sail-sunset      17.9  deck           bow     3     70  rock=1,apart=1,loose=3                        sail    -
 near-mast-sunset      17.9  deck           bow     3     70  rock=1,apart=1,loose=3                        mast    -
 
