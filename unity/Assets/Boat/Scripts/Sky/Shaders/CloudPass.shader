@@ -226,7 +226,7 @@ Shader "Hidden/Boat/Cloud Pass"
                 for (int k = 0; k < looks; k++)
                     c += CloudsAndRain(d, sun, float2(i.positionCS.x, k), (k + 0.5) / looks, a.air);
                 c /= looks;
-                return float4(SkySeen(a, d, sun, night, c, 1.0, (half3)_HazeGrey.rgb), 1.0);
+                return float4(SkySeen(a, d, sun, night, c, 1.0, (half3)_HazeGrey.rgb, RainCurtainsOnTheLine(d)), 1.0);
             }
             ENDHLSL
         }
