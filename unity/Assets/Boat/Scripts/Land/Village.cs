@@ -718,8 +718,8 @@ public class Village : MonoBehaviour
         smokes.useAutoRandomSeed = false;
         smokes.randomSeed = (uint)(seed * 104729 + 5);
         var main = smokes.main;
-        main.startLifetime = 45f;
-        main.startSpeed = new ParticleSystem.MinMaxCurve(2.9f, 3.5f);
+        main.startLifetime = SmokeLasts;
+        main.startSpeed = new ParticleSystem.MinMaxCurve(SmokeRiseLeast, SmokeRiseMost);
         main.startSize = new ParticleSystem.MinMaxCurve(1.1f, 1.7f);
         main.startRotation = new ParticleSystem.MinMaxCurve(0f, 6.28f);
         main.startColor = new Color(0.8f, 0.79f, 0.77f, 1f);
@@ -727,7 +727,7 @@ public class Village : MonoBehaviour
         main.maxParticles = 320;
         main.prewarm = true;
         var emission = smokes.emission;
-        emission.rateOverTime = 3.6f;
+        emission.rateOverTime = SmokePuffs;
         var shape = smokes.shape;
         shape.shapeType = ParticleSystemShapeType.Cone;
         shape.angle = 4f;
@@ -735,12 +735,12 @@ public class Village : MonoBehaviour
         shape.rotation = new Vector3(-90f, 0f, 0f);
         var grow = smokes.sizeOverLifetime;
         grow.enabled = true;
-        grow.size = new ParticleSystem.MinMaxCurve(26f, new AnimationCurve(new Keyframe(0f, 0.04f), new Keyframe(0.3f, 0.45f), new Keyframe(1f, 1f)));
+        grow.size = new ParticleSystem.MinMaxCurve(SmokeSpreads, new AnimationCurve(new Keyframe(0f, 0.04f), new Keyframe(0.3f, 0.45f), new Keyframe(1f, 1f)));
         var fade = smokes.colorOverLifetime;
         fade.enabled = true;
         var g = new Gradient();
-        g.SetKeys(new[] { new GradientColorKey(new Color(0.55f, 0.53f, 0.5f), 0f), new GradientColorKey(Color.white, 0.25f), new GradientColorKey(Color.white, 1f) },
-            new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.9f, 0.03f), new GradientAlphaKey(0.7f, 0.5f), new GradientAlphaKey(0f, 1f) });
+        g.SetKeys(new[] { new GradientColorKey(new Color(0.55f, 0.53f, 0.5f), 0f), new GradientColorKey(SmokePale, 0.25f), new GradientColorKey(SmokePale, 1f) },
+            new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(SmokeThick, 0.03f), new GradientAlphaKey(SmokeThin, 0.5f), new GradientAlphaKey(0f, 1f) });
         fade.color = g;
         var carried = smokes.velocityOverLifetime;
         carried.enabled = true;
@@ -760,6 +760,10 @@ public class Village : MonoBehaviour
         }
         smokes.Play();
     }
+
+    public const float SmokeLasts = 26f, SmokeRiseLeast = 1.3f, SmokeRiseMost = 1.8f, SmokePuffs = 4.2f, SmokeSpreads = 12f, SmokeThick = 0.3f, SmokeThin = 0.16f;
+
+    static readonly Color SmokePale = new(0.86f, 0.86f, 0.85f);
 
     AnimationCurve smokeRise;
 
