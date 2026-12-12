@@ -20,9 +20,9 @@ var inv = System.Globalization.CultureInfo.InvariantCulture; int seed = Islands.
 string place = "${place}"; float high = ${high}f; bool laid = high > -50f;
 UnityEngine.Vector2 Turned(UnityEngine.Vector2 v, float deg) { float a = deg * UnityEngine.Mathf.Deg2Rad; return new UnityEngine.Vector2(v.x * UnityEngine.Mathf.Cos(a) - v.y * UnityEngine.Mathf.Sin(a), v.x * UnityEngine.Mathf.Sin(a) + v.y * UnityEngine.Mathf.Cos(a)); }
 UnityEngine.Vector2 c, dir; float shore = -1f;
-if (place == "home") { c = home.centre; dir = Turned((home.DockHead - home.centre).normalized, 25f); }
+if (place == "home") { c = home.Anchor; dir = Turned((home.DockHead - home.Anchor).normalized, 25f); }
 else if (place == "wreck") { var w = IslandPlan.Wreck(seed); c = w.centre; dir = Turned((home.DockHead - w.centre).normalized, 30f); }
-else { c = home.centre; float br = 315f * UnityEngine.Mathf.Deg2Rad; dir = new UnityEngine.Vector2(UnityEngine.Mathf.Sin(br), UnityEngine.Mathf.Cos(br)); }
+else { c = home.Anchor; dir = Turned((home.DockHead - home.Anchor).normalized, 20f); }
 if (place == "reef") { float best = -99f; for (float r = 150f; r < 240f; r += 0.5f) { float h = Islands.Instance.HeightAt(c + dir * r); if (h > best) { best = h; shore = r; } } }
 else for (float r = 400f; r > 0f; r -= 0.25f) if (Islands.Instance.HeightAt(c + dir * r) > (laid ? -high : -0.1f)) { shore = r; break; }
 var inward = new UnityEngine.Vector3(-dir.x, 0f, -dir.y);

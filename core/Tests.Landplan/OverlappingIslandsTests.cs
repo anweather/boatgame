@@ -54,7 +54,8 @@ public class OverlappingIslandsTests
     public void TheFlagGrowsTheHomeAndForgetsTheOldShape()
     {
         Assert.IsTrue(HomeGrownSwitch.On(new[] { "game", "-home-grown" }));
-        Assert.IsFalse(HomeGrownSwitch.On(new[] { "game", "-made-islands" }));
+        Assert.IsTrue(HomeGrownSwitch.On(new[] { "game", "-made-islands" }), "grown by default (C174)");
+        Assert.IsFalse(HomeGrownSwitch.On(new[] { "game", "-home-today" }), "today's island only when asked");
         var world = new IslandWorld();
         var today = world.Home(Seed);
         Assert.IsTrue(world.GrowHome(true));

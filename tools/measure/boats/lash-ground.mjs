@@ -17,9 +17,9 @@ var mate = OwnRafts.Instance.rafts[0]; var inv = System.Globalization.CultureInf
 const run = (place, lashed) => `${pre}
 string place = "${place}"; bool lashed = ${lashed};
 UnityEngine.Vector2 Turned(UnityEngine.Vector2 v, float deg) { float a = deg * UnityEngine.Mathf.Deg2Rad; return new UnityEngine.Vector2(v.x * UnityEngine.Mathf.Cos(a) - v.y * UnityEngine.Mathf.Sin(a), v.x * UnityEngine.Mathf.Sin(a) + v.y * UnityEngine.Mathf.Cos(a)); }
-var c = home.centre; UnityEngine.Vector2 dir; float shore = -1f;
-if (place == "beach" || place == "laid") dir = Turned((home.DockHead - home.centre).normalized, 25f);
-else { float br = 315f * UnityEngine.Mathf.Deg2Rad; dir = new UnityEngine.Vector2(UnityEngine.Mathf.Sin(br), UnityEngine.Mathf.Cos(br)); }
+var c = home.Anchor; UnityEngine.Vector2 dir; float shore = -1f;
+if (place == "beach" || place == "laid") dir = Turned((home.DockHead - home.Anchor).normalized, 25f);
+else { dir = Turned((home.DockHead - home.Anchor).normalized, 20f); }
 if (place == "reef") { float best = -99f; for (float r = 150f; r < 240f; r += 0.5f) { float h = Islands.Instance.HeightAt(c + dir * r); if (h > best) { best = h; shore = r; } } for (float r = 240f; r > 150f; r -= 0.5f) if (Islands.Instance.HeightAt(c + dir * r) > -0.2f) { shore = r; break; } }
 else for (float r = 400f; r > 0f; r -= 0.25f) if (Islands.Instance.HeightAt(c + dir * r) > (place == "laid" ? 0.15f : -0.1f)) { shore = r; break; }
 bool laid = place == "laid";

@@ -871,8 +871,9 @@ public partial class Sky : MonoBehaviour, IAirMaker
                 var plan = breezing[i];
                 float share = LandAndSeaBreeze.Share(plan.kind);
                 if (share <= 0f) continue;
-                breezeAt[n] = new Vector4(plan.centre.x, plan.centre.y, LandAndSeaBreeze.ShoreRadius(plan), front);
-                breezeWay[n++] = new Vector4(Mathf.Cos(plan.turn), Mathf.Sin(plan.turn), plan.stretch, share * k);
+                var extent = plan.Extent;
+                breezeAt[n] = new Vector4(extent.centre.x, extent.centre.y, extent.ShoreRadius, front);
+                breezeWay[n++] = new Vector4(Mathf.Cos(extent.turn), Mathf.Sin(extent.turn), extent.stretch, share * k);
             }
         Shader.SetGlobalVectorArray(BreezeAtId, breezeAt);
         Shader.SetGlobalVectorArray(BreezeWayId, breezeWay);

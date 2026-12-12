@@ -238,7 +238,7 @@ public class Castaway : MonoBehaviour
         return null;
     }
 
-    bool AtHome(Vector3 at) => (new Vector2(at.x, at.z) - home.centre).magnitude < (home.dockFrom - home.centre).magnitude + home.dockLength + 8f;
+    bool AtHome(Vector3 at) => (new Vector2(at.x, at.z) - home.Anchor).magnitude < (home.dockFrom - home.Anchor).magnitude + home.dockLength + 8f;
 
     public void GustFollow(double strikes, Vector2 place)
     {

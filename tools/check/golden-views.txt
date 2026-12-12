@@ -33,7 +33,7 @@ home-from-sea     10    sea:1500,2       in         2    50  -                  
 village-from-sea  10    sea:120,1.7      in         2    60  -                                 -       -
 forest-far        10    forest:2500,3    island     3    50  -                                 -       -
 forest-trees      10    forest:700,2     island     6    60  -                                 -       -
-wreck-island      10    wreck:1500,2     island     2    60  -                                 -       -
+wreck-island      10    wreck:600,2      island     2    60  -                                 -       -
 beach-sand        10    palm             out        -35  60  -                                 -       -
 whitecaps         11    sea:400,3        out        -6   60  wind=4,loose=1.6                  -       -
 second-player     10    dock:-10,1.7     out+40     -5   60  -                                 beside  0.55,0.1,1,1

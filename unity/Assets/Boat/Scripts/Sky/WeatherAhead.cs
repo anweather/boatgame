@@ -93,17 +93,17 @@ public static partial class WeatherAhead
     public static string BreezeReach(int seed, PaceSettings pace)
     {
         var home = IslandPlan.Home(seed);
-        var way = (home.DockHead - home.centre).normalized;
+        var way = (home.DockHead - home.Anchor).normalized;
         float shoreAt = 0f;
-        while (LandAndSeaBreeze.FromShore(home, home.centre + way * shoreAt) < 0f) shoreAt += 1f;
+        while (LandAndSeaBreeze.FromShore(home, home.Anchor + way * shoreAt) < 0f) shoreAt += 1f;
         var inv = CultureInfo.InvariantCulture;
         var r = new StringBuilder();
         float land = pace[LandAndSeaBreeze.LandBreezeMost], sea = pace[LandAndSeaBreeze.SeaBreezeMost];
-        float landShore = LandAndSeaBreeze.Of(home, home.centre + way * shoreAt, land, pace).magnitude;
-        float seaShore = LandAndSeaBreeze.Of(home, home.centre + way * shoreAt, sea, pace).magnitude;
+        float landShore = LandAndSeaBreeze.Of(home, home.Anchor + way * shoreAt, land, pace).magnitude;
+        float seaShore = LandAndSeaBreeze.Of(home, home.Anchor + way * shoreAt, sea, pace).magnitude;
         foreach (float km in new[] { 0f, 0.5f, 1f, 1.5f, 2f, 2.5f, 3f, 4f, 5f, 6f })
         {
-            var at = home.centre + way * (shoreAt + km * 1000f);
+            var at = home.Anchor + way * (shoreAt + km * 1000f);
             float l = LandAndSeaBreeze.Of(home, at, land, pace).magnitude, s = LandAndSeaBreeze.Of(home, at, sea, pace).magnitude;
             r.Append(string.Format(inv, "{0:0.0} {1:0.0} {2:0.000} {3:0.000} {4:0.0} {5:0.000} {6:0.000};", km, land, WeatherCells.Strength(l), landShore > 0f ? l / landShore : 0f,
                 sea, WeatherCells.Strength(s), seaShore > 0f ? s / seaShore : 0f));
