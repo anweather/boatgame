@@ -25,79 +25,7 @@ public sealed class Shoal
         into.Clear();
         IslandPlan.Near(worldSeed, xz, within + 400f, islands);
         foreach (var plan in islands)
-        {
-            int inside = 3 + (int)(Seeded.Shoal(plan.seed, 700) * 4f), outside = 2 + (int)(Seeded.Shoal(plan.seed, 701) * 3f);
-            for (int i = 0; i < inside + outside; i++)
-            {
-                bool lagoon = i < inside;
-                float bearing = (i + Seeded.Shoal(plan.seed, 710 + i)) / (inside + outside) * Mathf.PI * 2f * 2.6f;
-                var way = new Vector2(Mathf.Sin(bearing), Mathf.Cos(bearing));
-                float want = lagoon ? 2.2f : 7f, r = lagoon ? 20f : plan.half * 0.55f;
-                float bed = 0f;
-                bool found = false;
-                for (; r < plan.half + 120f; r += 6f)
-                {
-                    bed = plan.Height(plan.centre + way * r);
-                    if (bed < -want) { found = true; break; }
-                }
-                if (!found) continue;
-                float deep = lagoon ? Mathf.Min(-bed * 0.55f, 2.2f) : 2f + 3f * Seeded.Shoal(plan.seed, 730 + i);
-                Add(into, xz, within, new Shoal
-                {
-                    seed = plan.seed * 31 + i,
-                    kind = lagoon ? FishKind.Reef : FishKind.Bait,
-                    home = new Vector3(plan.centre.x + way.x * r, -deep, plan.centre.y + way.y * r),
-                    range = lagoon ? 7f : 16f,
-                    bed = bed,
-                });
-                if (!lagoon && (i & 1) == 0)
-                    Add(into, xz, within, new Shoal
-                    {
-                        seed = plan.seed * 31 + 100 + i,
-                        kind = FishKind.Jack,
-                        home = new Vector3(plan.centre.x + way.x * (r + 18f), -deep - 1f, plan.centre.y + way.y * (r + 18f)),
-                        range = 40f,
-                        bed = bed,
-                        every = 45f + 40f * Seeded.Shoal(plan.seed, 750 + i),
-                        strikeFor = 20f,
-                    });
-            }
-            int clouds = 10 + (int)(Seeded.Shoal(plan.seed, 780) * 8f);
-            for (int i = 0; i < clouds + 3; i++)
-            {
-                bool parrot = i >= clouds;
-                float bearing = (i + Seeded.Shoal(plan.seed, 790 + i)) / (clouds + 3) * Mathf.PI * 2f * 1.7f;
-                var way = new Vector2(Mathf.Sin(bearing), Mathf.Cos(bearing));
-                for (float r = 20f; r < plan.half; r += 3f)
-                {
-                    float bed = plan.Shape(plan.centre + way * r, out float coral, out _, out _);
-                    if (coral < 0.55f || bed > -1.3f || bed < -7f) continue;
-                    Add(into, xz, within, new Shoal
-                    {
-                        seed = plan.seed * 31 + 300 + i,
-                        kind = parrot ? FishKind.Parrot : FishKind.Damsel,
-                        home = new Vector3(plan.centre.x + way.x * r, bed + (parrot ? 0.9f : 0.7f), plan.centre.y + way.y * r),
-                        range = parrot ? 9f : 1.2f,
-                        bed = bed,
-                    });
-                    break;
-                }
-            }
-            if (Seeded.Shoal(plan.seed, 770) < 0.4f)
-            {
-                float bearing = Seeded.Shoal(plan.seed, 771) * Mathf.PI * 2f, r = plan.half + 40f;
-                Add(into, xz, within, new Shoal
-                {
-                    seed = plan.seed * 31 + 200,
-                    kind = FishKind.Shark,
-                    home = new Vector3(plan.centre.x + Mathf.Sin(bearing) * r, -6f, plan.centre.y + Mathf.Cos(bearing) * r),
-                    range = 90f,
-                    bed = -30f,
-                    every = 130f + 90f * Seeded.Shoal(plan.seed, 772),
-                    strikeFor = 30f,
-                });
-            }
-        }
+            foreach (var s in Of(plan)) Add(into, xz, within, s);
         int i0 = Mathf.FloorToInt((xz.x - within) / Square), i1 = Mathf.FloorToInt((xz.x + within) / Square);
         int j0 = Mathf.FloorToInt((xz.y - within) / Square), j1 = Mathf.FloorToInt((xz.y + within) / Square);
         for (int j = j0; j <= j1; j++)
@@ -123,6 +51,92 @@ public sealed class Shoal
                         strikeFor = 20f,
                     });
             }
+    }
+
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<IslandPlan, List<Shoal>> kept = new();
+
+    public static List<Shoal> Of(IslandPlan plan)
+    {
+        lock (kept)
+            if (kept.TryGetValue(plan, out var had)) return had;
+        var all = new List<Shoal>();
+        int inside = 3 + (int)(Seeded.Shoal(plan.seed, 700) * 4f), outside = 2 + (int)(Seeded.Shoal(plan.seed, 701) * 3f);
+        for (int i = 0; i < inside + outside; i++)
+        {
+            bool lagoon = i < inside;
+            float bearing = (i + Seeded.Shoal(plan.seed, 710 + i)) / (inside + outside) * Mathf.PI * 2f * 2.6f;
+            var way = new Vector2(Mathf.Sin(bearing), Mathf.Cos(bearing));
+            float want = lagoon ? 2.2f : 7f, r = lagoon ? 20f : plan.half * 0.55f;
+            float bed = 0f;
+            bool found = false;
+            for (; r < plan.half + 120f; r += 6f)
+            {
+                bed = plan.Height(plan.centre + way * r);
+                if (bed < -want) { found = true; break; }
+            }
+            if (!found) continue;
+            float deep = lagoon ? Mathf.Min(-bed * 0.55f, 2.2f) : 2f + 3f * Seeded.Shoal(plan.seed, 730 + i);
+            all.Add(new Shoal
+            {
+                seed = plan.seed * 31 + i,
+                kind = lagoon ? FishKind.Reef : FishKind.Bait,
+                home = new Vector3(plan.centre.x + way.x * r, -deep, plan.centre.y + way.y * r),
+                range = lagoon ? 7f : 16f,
+                bed = bed,
+            });
+            if (!lagoon && (i & 1) == 0)
+                all.Add(new Shoal
+                {
+                    seed = plan.seed * 31 + 100 + i,
+                    kind = FishKind.Jack,
+                    home = new Vector3(plan.centre.x + way.x * (r + 18f), -deep - 1f, plan.centre.y + way.y * (r + 18f)),
+                    range = 40f,
+                    bed = bed,
+                    every = 45f + 40f * Seeded.Shoal(plan.seed, 750 + i),
+                    strikeFor = 20f,
+                });
+        }
+        int clouds = 10 + (int)(Seeded.Shoal(plan.seed, 780) * 8f);
+        for (int i = 0; i < clouds + 3; i++)
+        {
+            bool parrot = i >= clouds;
+            float bearing = (i + Seeded.Shoal(plan.seed, 790 + i)) / (clouds + 3) * Mathf.PI * 2f * 1.7f;
+            var way = new Vector2(Mathf.Sin(bearing), Mathf.Cos(bearing));
+            for (float r = 20f; r < plan.half; r += 3f)
+            {
+                float bed = plan.Shape(plan.centre + way * r, out float coral, out _, out _);
+                if (coral < 0.55f || bed > -1.3f || bed < -7f) continue;
+                all.Add(new Shoal
+                {
+                    seed = plan.seed * 31 + 300 + i,
+                    kind = parrot ? FishKind.Parrot : FishKind.Damsel,
+                    home = new Vector3(plan.centre.x + way.x * r, bed + (parrot ? 0.9f : 0.7f), plan.centre.y + way.y * r),
+                    range = parrot ? 9f : 1.2f,
+                    bed = bed,
+                });
+                break;
+            }
+        }
+        if (Seeded.Shoal(plan.seed, 770) < 0.4f)
+        {
+            float bearing = Seeded.Shoal(plan.seed, 771) * Mathf.PI * 2f, r = plan.half + 40f;
+            all.Add(new Shoal
+            {
+                seed = plan.seed * 31 + 200,
+                kind = FishKind.Shark,
+                home = new Vector3(plan.centre.x + Mathf.Sin(bearing) * r, -6f, plan.centre.y + Mathf.Cos(bearing) * r),
+                range = 90f,
+                bed = -30f,
+                every = 130f + 90f * Seeded.Shoal(plan.seed, 772),
+                strikeFor = 30f,
+            });
+        }
+        lock (kept)
+        {
+            if (kept.TryGetValue(plan, out var had)) return had;
+            kept.Add(plan, all);
+        }
+        return all;
     }
 
     static void Add(List<Shoal> into, Vector2 xz, float within, Shoal s)

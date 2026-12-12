@@ -97,6 +97,8 @@ export async function refresh() {
   await tryEvaluate('UnityEditor.AssetDatabase.Refresh(); return 1;', { timeoutSeconds: 120 });
   await settle();
 }
+export const padsAside = (pad) => `foreach (var g in UnityEngine.InputSystem.Gamepad.all.ToArray()) if (g != ${pad}) UnityEngine.InputSystem.InputSystem.DisableDevice(g); ${pad}.MakeCurrent();`;
+export const padsBack = 'foreach (var d in UnityEngine.InputSystem.InputSystem.devices) if (d is UnityEngine.InputSystem.Gamepad && !d.enabled) UnityEngine.InputSystem.InputSystem.EnableDevice(d);';
 export const autoTick = (on) => command('editor set_auto_tick', ['--enabled', String(on)]);
 export const stopPlay = () => command('editor.playmode stop');
 export const menu = (path, timeoutSeconds = 900) => command('editor invoke_menu', ['--path', path], { timeoutSeconds });

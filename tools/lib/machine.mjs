@@ -140,7 +140,8 @@ export function clearStalePsoLibrary(game = here.game, temp = here.gameTemp) {
 export function startGame(args, { game = here.game, saves } = {}) {
   if (!existsSync(game)) throw new Error(`no build at ${game}: node tools/make/build.mjs first`);
   clearStalePsoLibrary(game);
-  return spawn(game, withOwnSaves(args, saves), { stdio: 'ignore' });
+  const more = (process.env.BOAT_GAME_ARGS ?? '').split(/\s+/).filter(Boolean);
+  return spawn(game, withOwnSaves([...args, ...more], saves), { stdio: 'ignore' });
 }
 
 export function runGame(args, { timeoutSeconds, game = here.game, saves } = {}) {

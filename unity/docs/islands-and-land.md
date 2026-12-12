@@ -52,7 +52,7 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   (`TreeLevels.Banded`, `Scripts/Look/Shaders/StandIn.hlsl`, read by `Boat/Forest Tree`), a square out of the view taking its
   level at once. The palms are no longer a thing and an `LODGroup` each: `PalmStand` draws an island's palms many at a
   time with `Boat/Palm Stand` (Boat/Palm's Lit look; its corners pulled from the five shapes of a level in one buffer,
-  so a level is one draw for the trunks and one for the fronds), whole within 280 m of each palm's middle
+  so a level is one draw for the trunks and one for the fronds), whole within 180 m of each palm's middle (280 m before the user's ruling of 2026-12-12, C174)
   (`PalmWholeTo`; the old 140 m line as the PC quality's LoD bias of 2 stretched it, Andrew's choice) and plain past it, cross-faded the same way,
   and past 600 m (`PalmPlainTo`, C158) distant (`PalmShape.Detail.Distant`: a short rib and three broad leaflets a side,
   about a fifth of the plain palm's corners; the grown home's 3,791 palms are mostly that far off), the three bands
@@ -94,6 +94,22 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   making must not make a Unity object off the main thread (`RaisedIsland.Shading` is made at first use). On the Mac
   the grown home is solid 20.3 s from the start, not 28.6 s; today's home is unchanged (10.9 s), its making already
   shorter than the scene's load. `HomeAheadTests` holds the rules.
+- **The grown home's making, more of it across the cores (C174):** the ground's layers (`GroundLayers.Make`: its
+  pixels, its wet grid and its blur's rows and columns) and the grown forest's tries (`GrownForest.Place`: every cell
+  tried on its own slot, then `KeepTheFirst` takes them in cell order up to the caps, so the same trees) run on
+  `GridRows.Each`; the village's laying (`IslandPlan.FineAreasOf`) runs on a worker while the ground's heights are worked
+  out; and a step that reads only the plan (`RaisingStep.MadeFromThePlanAlone`: the palms) is begun on a worker as the
+  making starts and taken in its turn, so the steps after it see what they saw. The same islands to the bit (the quick
+  run's hash unchanged). PC build: the grown home made in 17.3 s (33.8 s before), solid 21.7 s from the start (38.2).
+- **The near ground drawn in tiles (C174):** an island whose ground needs collider tiles (`GroundTiles.Across(n) > 1`:
+  the grown home, 805 by 805 points) draws its near ground as tiles of at most `DrawnGround.Quads` (128) quads a side,
+  cut off the main thread from the packed vertices (`GroundStep.Drawn`), each its own renderer in the island's near
+  level of detail, so a tile out of the view or past a shadow's reach is not drawn: the grown home's triangles a frame
+  at the village at night 16.2 M to 9.1 M (today's island 7.6 M), looking down off the start 9.4 M to 2.2 M (1.2 M),
+  6 to 9% more frames a second. `island.ground` is the first tile (the collider's holder; the sand reads only its
+  place). Coarse far tiles (every 4th point, skirted) were tried and dropped: the GPU's time looking down off the start
+  rose 2.3 to 3.1 ms. What is still dearer than today's island is mostly not the ground (the counts: hurricane 10.1 M
+  triangles against 1.7 M): the palms and plants of the bigger island, left for a task of its own.
 - **The near ground packed off the main thread (T79):** `GroundStep.Make` (on the island maker's worker) packs the near
   ground's vertices as the mesh holds them (position, normal, colour and the made island's look, one interleaved
   buffer, `GroundStep.Packed`, `PackedLooks`) and its bounds, so `GroundStep.Raise` on the main thread is one copy into

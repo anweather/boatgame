@@ -127,10 +127,8 @@ public static class LandAndSeaBreeze
             float d = FromShore(plan, xz);
             float w = Mathf.Exp(-(d - best) / Nearer);
             float reach = share * Reach(d, p);
-            var off = xz - plan.centre;
-            float r = off.magnitude;
-            var way = r > 1e-3f ? off / r : Vector2.zero;
-            float inland = S(0f, 0.5f * ShoreRadius(plan), r);
+            var way = Offshore(plan, xz);
+            float inland = S(0f, 0.5f * ShoreRadius(plan), Local(plan, xz).magnitude);
             sum += w * reach * inland * (land - sea) * way;
             shares += w * reach;
             weights += w;
@@ -149,11 +147,22 @@ public static class LandAndSeaBreeze
     public static Vector2 Of(IslandPlan plan, Vector2 xz, float hour, PaceSettings p)
     {
         float share = Share(plan.kind) * Reach(FromShore(plan, xz), p);
-        var off = xz - plan.centre;
-        float r = off.magnitude;
-        if (share <= 0f || r < 1e-3f) return Vector2.zero;
+        var way = Offshore(plan, xz);
+        if (share <= 0f || way == Vector2.zero) return Vector2.zero;
         float land = Speed(p[LandBreeze]) * LandShape(hour, p), sea = Speed(p[SeaBreeze]) * SeaShape(hour, p);
-        return share * S(0f, 0.5f * ShoreRadius(plan), r) * (land - sea) * (off / r);
+        return share * S(0f, 0.5f * ShoreRadius(plan), Local(plan, xz).magnitude) * (land - sea) * way;
+    }
+
+    public static Vector2 Offshore(IslandPlan plan, Vector2 xz)
+    {
+        var e = plan.Extent;
+        var d = xz - e.centre;
+        if (d.sqrMagnitude < 1e-6f) return Vector2.zero;
+        if (e.stretch == 1f) return d.normalized;
+        var along = new Vector2(Mathf.Cos(e.turn), Mathf.Sin(e.turn));
+        var across = new Vector2(-along.y, along.x);
+        var outward = Vector2.Dot(d, along) / (e.stretch * e.stretch) * along + Vector2.Dot(d, across) * across;
+        return outward.normalized;
     }
 
     public static Vector2 Blow(Vector2 weather, float storm, Here here, float calm = 0f)

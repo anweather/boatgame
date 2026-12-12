@@ -394,6 +394,10 @@ built yet** (below).
 - **`Sea.FindBend`:** `SwellBend.Find` again every `BendLooksEvery` (2 s of the world's clock) or when the view
   has moved `BendLooksPast` (250 m); the swell's islands are handed to `SeaWaves.bend` (none when the swell is
   under 1 cm or the sea is flat). `Sea.Bend` is what was found.
+- **Ready before a boat is laid (C174):** `Sea.Start` finds the bend, the storms' swell and the mesh's origin once, as
+  its Update does, so the first physics step's sea is the one the first frame draws. Before, the boats were laid at t 0
+  on a sea with neither, about 0.2 m lower at the start place on the grown island, and the start-aboard raft was thrown
+  up and tipped 31 deg (now 10, and 4 without the land breeze).
 - **`SeaWaves`:** each wave has a `tag`; after the three far-swell waves (tag 1) two a kept island (tags 2 and up:
   the main swell's length, `BentToward`, `BentPhase`, its whole a) come out of the bank's room. `Displacement`,
   `Velocity` and `Sample` take each tagged wave's a times its share at the place (`Share`, worked out once a

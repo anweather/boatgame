@@ -631,22 +631,43 @@ public sealed class IslandPlan
 
     /// <summary>The ground's height at a point, how much it is reef or coral there (0..1), how much rock, and
     /// how far inside a shore the point is (m; negative out in the water).</summary>
+    public bool TunnelsMayReach(Vector2 xz)
+    {
+        if (of != null) return of.TunnelsMayReach(new Vector2(xz.x - east, xz.y));
+        if (Grown != null) return Grown.TunnelsReach(xz);
+        if (made != null || tall != null || reefAt <= 0f) return false;
+        var bent = Bent(xz, out _);
+        float bearing = Mathf.Atan2(bent.x, -bent.y) * Mathf.Rad2Deg;
+        float within = TunnelReach / (ReefLeast * reefAt) * Mathf.Rad2Deg * 1.01f + 0.01f;
+        for (int i = 0; i < Tunnels; i++)
+            if (Mathf.Abs(Mathf.DeltaAngle(bearing, TunnelBearing(i))) < within) return true;
+        return false;
+    }
+
+    const float TunnelReach = 1.55f * 6f / 2f, ReefLeast = 1f - 0.17f - 0.08f;
+
+    float TunnelBearing(int i) => gapBearing + 130f + i * 47f + Seeded.Plan(seed, 230 + i) * 110f;
+
+    Vector2 Bent(Vector2 xz, out Vector2 np)
+    {
+        var d = xz - centre;
+        float ct = Mathf.Cos(turn), st = Mathf.Sin(turn);
+        var local = new Vector2((d.x * ct + d.y * st) / stretch, -d.x * st + d.y * ct);
+        np = xz + noiseAt;
+        float size = Mathf.Max(radius, reefAt * 0.55f);
+        float push = Mathf.Clamp(size * 0.48f, 10f, 46f);
+        return local + new Vector2(Noise(np * 0.011f + new Vector2(11f, 3f)), Noise(np * 0.011f + new Vector2(47f, 29f))) * push
+            + new Vector2(Noise(np * 0.04f + new Vector2(5f, 61f)), Noise(np * 0.04f + new Vector2(91f, 17f))) * (push * 0.22f);
+    }
+
     public float Shape(Vector2 xz, out float coral, out float rock, out float ashore, bool tunnels = true)
     {
         if (of != null) return of.Shape(new Vector2(xz.x - east, xz.y), out coral, out rock, out ashore, tunnels);
         if (Grown != null) return Grown.Shape(xz, out coral, out rock, out ashore, tunnels, path);
         if (made != null) return made.Shape(xz - centre, out coral, out rock, out ashore);
         if (tall != null) return tall.Shape(xz, out coral, out rock, out ashore);
-        // The island's own frame: turned, and squeezed along its length so a long island is round here.
-        var d = xz - centre;
         float ct = Mathf.Cos(turn), st = Mathf.Sin(turn);
-        var local = new Vector2((d.x * ct + d.y * st) / stretch, -d.x * st + d.y * ct);
-        // Everything is laid out round the middle, then pushed about by noise: no circles.
-        var np = xz + noiseAt;
-        float size = Mathf.Max(radius, reefAt * 0.55f);
-        float push = Mathf.Clamp(size * 0.48f, 10f, 46f);
-        var bent = local + new Vector2(Noise(np * 0.011f + new Vector2(11f, 3f)), Noise(np * 0.011f + new Vector2(47f, 29f))) * push
-            + new Vector2(Noise(np * 0.04f + new Vector2(5f, 61f)), Noise(np * 0.04f + new Vector2(91f, 17f))) * (push * 0.22f);
+        var bent = Bent(xz, out var np);
         float r = bent.magnitude;
         var way = r > 1e-3f ? bent / r : Vector2.up;
         float bearing = Mathf.Atan2(bent.x, -bent.y) * Mathf.Rad2Deg;
@@ -688,8 +709,7 @@ public sealed class IslandPlan
             if (tunnels)
                 for (int i = 0; i < Tunnels; i++)
                 {
-                    float at = gapBearing + 130f + i * 47f + Seeded.Plan(seed, 230 + i) * 110f;
-                    float o = Mathf.Clamp01(Mathf.Abs(Mathf.DeltaAngle(bearing, at)) * Mathf.Deg2Rad * reefR / 6f * 2f - 0.55f);
+                    float o = Mathf.Clamp01(Mathf.Abs(Mathf.DeltaAngle(bearing, TunnelBearing(i))) * Mathf.Deg2Rad * reefR / 6f * 2f - 0.55f);
                     if (o < open)
                     {
                         open = o;

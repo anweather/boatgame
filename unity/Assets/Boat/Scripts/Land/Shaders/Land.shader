@@ -291,9 +291,10 @@ Shader "Boat/Land"
                 color *= lerp(half3(1.0, 1.0, 1.0), half3(1.07, 1.04, 0.95), smoothstep(0.8, 3.0, p.y - _SeaLevel) * (1.0 - wet) * wetting);
                 color = lerp(color, color * half3(0.72, 0.68, 0.6), smoothstep(0.18, 0.02, abs(p.y - 0.75 - 0.25 * patchy)) * 0.5);
                 float upright = min(n.y, abs(faceN.y));
-                float green = GroundGreen(p.y, upright + _GrownLook.x, rough, patchy);
+                float steeper = _GrownLook.x * smoothstep(6.0, 12.0, p.y);
+                float green = GroundGreen(p.y, upright + steeper, rough, patchy);
                 half2 palmShade = SAMPLE_TEXTURE2D_LOD(_PalmShade, sampler_LinearClamp, (qm - _PalmShadeRect.xy) * _PalmShadeRect.zw, 0).rg;
-                GroundLayer layer = GroundLayersAt(qm, _GroundLayersRect, n.y + _GrownLook.x, palmShade.g);
+                GroundLayer layer = GroundLayersAt(qm, q, _GroundLayersRect, n.y + steeper, palmShade.g);
                 half3 turf = GroundTurf(layer, _Grass.rgb, _Lush.rgb, _Dry.rgb, _Earth.rgb, rough);
                 turf = lerp(turf, _Lush.rgb * half3(0.8, 0.85, 0.8), smoothstep(0.58, 0.72, Noise(q * 0.16)) * 0.55 * (1.0 - layer.dry) * (1.0 - layer.earth));
                 turf = GrassBent(turf, input.bend);
@@ -305,7 +306,7 @@ Shader "Boat/Land"
                 float litter = _LitterShare * (1.0 - layer.dry);
                 half3 leaves = _Litter.rgb * (0.8 + 0.4 * rough) * lerp(half3(0.85, 0.9, 1.0), half3(1.1, 1.0, 0.85), Noise(q * 1.7));
                 color = lerp(color, leaves, litter * green);
-                float bare = GroundBare(input.color.g, upright + _GrownLook.x, rough, p.y);
+                float bare = GroundBare(input.color.g, upright + steeper, rough, p.y);
                 color = lerp(color, _Rock.rgb * (0.7 + 0.6 * rough), bare);
                 float2 jointed = q * 0.55 + float2(0.5 * fmod(floor(q.y * 0.55), 2.0), 0.0);
                 float2 inCell = frac(jointed);

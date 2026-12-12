@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Flying (B243, B317), in Play mode in the open Editor: from the village's dock head to the forest island with a gamepad made by the Input System (both sticks clicked together to fly, B317; the left stick ahead, the stick pressed to go fast, south held to rise), "Stop flying" over the island to drop onto it; flying turned on from its beach with both sticks and how far that moved you (0), and off again; then back toward the village with a keyboard made by the Input System (W, Shift, Space held to rise, C held to sink under the sea), "Stop flying" over the sea to drop in and swim. A line for each leg: how far, how long (game seconds), the top speed, the highest and lowest the feet went, the wind in the ears' loudness (its mean, its most and its largest jump from one read to the next), where it came down. With --film <folder>: an MP4 from one's eyes (every third frame).
+// Flying (B243, B317), in Play mode in the open Editor: from the village's dock head to the forest island with a gamepad made by the Input System (both sticks clicked together to fly, B317; the left stick ahead, the stick pressed to go fast, south held to rise), "Stop flying" over the island to drop onto it (the flight ends within 25 m of a mark 40 m inland of the landing, Inland: aimed at the landing, on the shore's edge, it ended in the shallows, C174); flying turned on from its beach with both sticks and how far that moved you (0), and off again; then back toward the village with a keyboard made by the Input System (W, Shift, Space held to rise, C held to sink under the sea), "Stop flying" over the sea to drop in and swim. A line for each leg: how far, how long (game seconds), the top speed, the highest and lowest the feet went, the wind in the ears' loudness (its mean, its most and its largest jump from one read to the next), where it came down. With --film <folder>: an MP4 from one's eyes (every third frame).
 import { mkdirSync, rmSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
@@ -21,6 +21,8 @@ const pre = `var menu = UnityEngine.Object.FindFirstObjectByType<PauseMenu>(); v
 UnityEngine.InputSystem.Gamepad Pad() { foreach (var d in UnityEngine.InputSystem.InputSystem.devices) if (d.name.StartsWith("FlyPad")) return (UnityEngine.InputSystem.Gamepad)d; return null; }
 UnityEngine.InputSystem.Keyboard Keys() { foreach (var d in UnityEngine.InputSystem.InputSystem.devices) if (d.name.StartsWith("FlyKeys")) return (UnityEngine.InputSystem.Keyboard)d; return null; }`;
 const ev = async (code) => editor.text(await editor.evaluate(`${pre} ${code}`));
+
+export const Inland = 40;
 
 let ok = true;
 const check = (good, line) => { console.log(`${good ? 'ok  ' : 'NOT '} ${line}`); ok = ok && good; };
@@ -116,12 +118,12 @@ try {
   await editor.openScene();
   await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && SkyInScene.Handed.InScene != null && UnityEngine.Camera.main != null && Sailor.Mine != null && Village.Instance != null && Islands.Instance != null && Islands.Instance.Ready' });
   await editor.command('console clear');
-  const [vx, vz, fx, fz] = (await ev(`var v = Village.Instance; var f = IslandPlan.Forest(v.seed).tall.landing; var d = v.DockHead; var face = UnityEngine.Mathf.Atan2(f.x - d.x, f.y - d.z) * UnityEngine.Mathf.Rad2Deg;
+  const [vx, vz, fx, fz] = (await ev(`var v = Village.Instance; var fp = IslandPlan.Forest(v.seed); var f = fp.tall.landing + (fp.centre - fp.tall.landing).normalized * ${Inland}f; var d = v.DockHead; var face = UnityEngine.Mathf.Atan2(f.x - d.x, f.y - d.z) * UnityEngine.Mathf.Rad2Deg;
 SkyInScene.Handed.InScene.SetHour(10f); var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.show = false; var fm = UnityEngine.Object.FindFirstObjectByType<FrameMeter>(); if (fm != null) fm.show = false;
 s.Strand(new UnityEngine.Vector3(d.x, d.y + 1.2f, d.z), face);
-var p = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Gamepad>("FlyPad"); p.MakeCurrent(); var k = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>("FlyKeys"); k.MakeCurrent();
+var p = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Gamepad>("FlyPad"); ${editor.padsAside('p')} var k = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>("FlyKeys"); k.MakeCurrent();
 return string.Format(inv, "{0:0.0} {1:0.0} {2:0.0} {3:0.0}", d.x, d.z, f.x, f.y);`)).split(' ').map(Number);
-  console.log(`     the village's dock head at (${vx}, ${vz}), the forest island's landing at (${fx}, ${fz}), ${Math.hypot(fx - vx, fz - vz).toFixed(0)} m apart`);
+  console.log(`     the village's dock head at (${vx}, ${vz}), a mark ${Inland} m inland of the forest island's landing at (${fx}, ${fz}), ${Math.hypot(fx - vx, fz - vz).toFixed(0)} m apart`);
   if (third) thirdWas = await ev('var was = Settings.ThirdPerson; Settings.ThirdPerson = true; return was ? "1" : "0";');
   await wait(1500);
   if (filmTo) {
@@ -153,7 +155,7 @@ UnityEngine.Object.FindFirstObjectByType<FrameMeter>().StartCoroutine(Run()); re
   st = await debugRow('Stop flying');
   p = await landed();
   const ground = Number(await ev('return Islands.Instance != null ? 1 : 0;'));
-  check(!st.open && p[3] === 0 && p[4] === 0 && p[1] > p[6], `south on "Stop flying" over the island: down on its feet at (${p[0].toFixed(0)}, ${p[1].toFixed(1)}, ${p[2].toFixed(0)}), ${Math.hypot(fx - p[0], fz - p[2]).toFixed(0)} m from the landing, the sea at ${p[6].toFixed(1)} (${ground ? 'the islands up' : 'no islands'})`);
+  check(!st.open && p[3] === 0 && p[4] === 0 && p[1] > p[6], `south on "Stop flying" over the island: down on its feet at (${p[0].toFixed(0)}, ${p[1].toFixed(1)}, ${p[2].toFixed(0)}), ${Math.hypot(fx - p[0], fz - p[2]).toFixed(0)} m from the mark, the sea at ${p[6].toFixed(1)} (${ground ? 'the islands up' : 'no islands'})`);
   if (filmTo) await editor.capture(path.join(path.resolve(filmTo), '1-down-on-the-forest-island.png'));
   await ev(`var t = IslandPlan.Forest(Village.Instance.seed).tall; var l = t.landing; s.Strand(new UnityEngine.Vector3(l.x, Islands.Instance.HeightAt(l) + 0.05f, l.y), 0f); return 1;`);
   await wait(2000);
@@ -209,7 +211,7 @@ UnityEngine.Object.FindFirstObjectByType<FrameMeter>().StartCoroutine(Run()); re
   ok = false;
 } finally {
   if (filming) await editor.evaluate('var f = UnityEngine.GameObject.Find("FlyFilm"); if (f != null) UnityEngine.Object.Destroy(f); return 1;').catch(() => { });
-  await editor.evaluate(`${pre} var p = Pad(); if (p != null) UnityEngine.InputSystem.InputSystem.RemoveDevice(p); var k = Keys(); if (k != null) UnityEngine.InputSystem.InputSystem.RemoveDevice(k); return 1;`).catch(() => { });
+  await editor.evaluate(`${pre} var p = Pad(); if (p != null) UnityEngine.InputSystem.InputSystem.RemoveDevice(p); ${editor.padsBack} var k = Keys(); if (k != null) UnityEngine.InputSystem.InputSystem.RemoveDevice(k); return 1;`).catch(() => { });
   if (third) await editor.evaluate(`Settings.ThirdPerson = ${thirdWas === '1'}; return 1;`).catch(() => { });
   await editor.stopPlay().catch(() => { });
   await editor.autoTick(false).catch(() => { });

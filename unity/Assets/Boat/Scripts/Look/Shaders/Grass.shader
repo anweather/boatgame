@@ -1,5 +1,5 @@
 // The shells of grass near the view (B98, B130, GrassPlan.cs, drawn by Islands): thin copies of a patch of the ground
-// stacked just above it, each cut into blade tips scattered on three unrelated lattices, in tufts and thin patches,
+// stacked just above it, each cut into blade tips scattered on three unrelated lattices (and every noise) counted round today's home middle on the grown home island (_GrownLook.zw, as the land's shader, C174), in tufts and thin patches,
 // coloured from the ground's layers, leaning and swaying with the wind over the grass (GrassWind.hlsl), thinning out
 // with distance and none where the land has no grass, nor where the island keeps its ground clear (C66, _GrassOff: a
 // great city's buildings' floors, IslandPlan.built; C149: the home village's trodden ground, its edge ragged in tufts and the blades shorter toward it, _GrassOffRagged; its ways and rings edged blade by blade by the path kit, as the hill path is).
@@ -26,6 +26,7 @@ Shader "Boat/Grass"
         _GrassShell ("Shell's height", Float) = 0.5
         _GrassSlab ("Shell's depth", Float) = 0.125
         _GrassLook ("How tall and thick, by island", Vector) = (1, 1, 0, 0)
+        _GrownLook ("The grown island: the noise round today's middle", Vector) = (0, 0, 0, 0)
         _GrassOff ("Ground kept clear of grass", 2D) = "black" {}
         _GrassOffRect ("Kept ground's place", Vector) = (0, 0, 0, 0)
         _GrassOffRagged ("How ragged the kept ground's edge is", Float) = 0
@@ -62,6 +63,7 @@ Shader "Boat/Grass"
             float4 _PalmShadeRect, _GroundLayersRect;
             float _GrassShell, _GrassSlab;
             float4 _GrassLook;
+            float4 _GrownLook;
             float4 _GrassOffRect;
             float _GrassOffRagged;
             float4 _PathNearRect;
@@ -94,11 +96,12 @@ Shader "Boat/Grass"
                 float3 ground = TransformObjectToWorld(input.positionOS.xyz);
                 float3 n = normalize(TransformObjectToWorldNormal(input.normalOS));
                 float2 q = input.positionOS.xz;
-                float rough = GroundRough(q);
+                float2 asToday = q - _GrownLook.zw;
+                float rough = GroundRough(asToday);
                 float bare = GroundBare(input.color.g, n.y, rough, input.positionOS.y);
                 half2 palmShade = SAMPLE_TEXTURE2D_LOD(_PalmShade, sampler_LinearClamp, (q - _PalmShadeRect.xy) * _PalmShadeRect.zw, 0).rg;
-                GroundLayer layer = GroundLayersAt(q, _GroundLayersRect, n.y, palmShade.g);
-                float clump = GrassClump(q);
+                GroundLayer layer = GroundLayersAt(q, asToday, _GroundLayersRect, n.y, palmShade.g);
+                float clump = GrassClump(asToday);
                 float bank = smoothstep(2.0, 3.5, PathAt(q, _PathNearRect).from);
                 float cover = (1.0 - bare * bank) * (1.0 - layer.earth * bank) * (1.0 - input.color.r) * input.color.a;
                 float far = distance(ground, _WorldSpaceCameraPos);
@@ -118,7 +121,7 @@ Shader "Boat/Grass"
                 o.turf = GrassBent(turf, wind.bend * h) * (1.0 - palmShade.r);
                 Light light = GetMainLight();
                 o.ambient = SampleSH(half3(0, 1, 0)) * (1.0 - palmShade.g);
-                float green = GroundGreen(input.positionOS.y, lerp(1.0, n.y, bank), rough, GroundNoise(q * 0.06)) - 0.25;
+                float green = GroundGreen(input.positionOS.y, lerp(1.0, n.y, bank), rough, GroundNoise(asToday * 0.06)) - 0.25;
                 o.grow = float4(cover * fade * smoothstep(0.1, 0.45, clump + 0.25 * cover) * saturate((clump - 1.0 + _GrassLook.y) * 4.0 + step(1.0, _GrassLook.y)), h, saturate(dot(normalize(n + half3(0, 1.5, 0)), light.direction)) * CloudShadow(ground.xz), green);
                 o.normalWS = n;
                 o.lawn = GrassLawn(cover, green, layer);
@@ -146,7 +149,8 @@ Shader "Boat/Grass"
                 {
                     float2x2 fromCell = float2x2(across.x, -across.y, across.y, across.x) / scale;
                     float2 root = mul(fromCell, id - 2.0 * salt + 0.5 + jitter * 0.3);
-                    float3 verge = PathVergeAt(root, PathAt(root, _PathNearRect));
+                    float2 rootHere = root + _GrownLook.zw;
+                    float3 verge = PathVergeAt(rootHere, PathAt(rootHere, _PathNearRect));
                     grow *= verge.z;
                     tuft *= GrassVergeTuft(verge);
                     thin = lerp(0.6, 1.0, saturate(verge.x / 0.8));
@@ -189,8 +193,9 @@ Shader "Boat/Grass"
             half4 Frag(Varyings input) : SV_Target
             {
                 float2 q = input.local;
+                float2 asToday = q - _GrownLook.zw;
                 float off = SAMPLE_TEXTURE2D_LOD(_GrassOff, sampler_LinearClamp, (q - _GrassOffRect.xy) * _GrassOffRect.zw, 0).r;
-                float tufted = (GroundNoise(q * 5.3 + 3.7) - 0.5) * 0.5 + (GroundNoise(q * 13.7 + 1.3) - 0.5) * 0.25 + (GroundNoise(q * 2.1 + 7.7) - 0.5) * 0.3;
+                float tufted = (GroundNoise(asToday * 5.3 + 3.7) - 0.5) * 0.5 + (GroundNoise(asToday * 13.7 + 1.3) - 0.5) * 0.25 + (GroundNoise(asToday * 2.1 + 7.7) - 0.5) * 0.3;
                 clip(0.5 - off + tufted * _GrassOffRagged);
                 half4 cellsHere = ValleyCellsAt(input.positionWS.xz);
                 clip(0.3 - max(max(cellsHere.b, cellsHere.r), cellsHere.g - 0.45));
@@ -202,20 +207,20 @@ Shader "Boat/Grass"
                 float downLength = length(down);
                 down *= min(1.0, 0.09 / max(downLength, 1e-5));
                 float slab = _GrassSlab;
-                float tussock = GrassTussock(q);
-                float tuft = (0.55 + 0.45 * smoothstep(0.15, 0.7, GroundNoise(q * 1.37 + 3.1))) * lerp(0.6, 1.0, tussock);
+                float tussock = GrassTussock(asToday);
+                float tuft = (0.55 + 0.45 * smoothstep(0.15, 0.7, GroundNoise(asToday * 1.37 + 3.1))) * lerp(0.6, 1.0, tussock);
                 PathHere pathHere = PathAt(q, _PathNearRect);
                 float3 verge = PathVergeAt(q, pathHere);
                 bool nearPath = pathHere.mapped > 0.5 && pathHere.from < 1.3 * pathHere.halfWide + 1.9;
-                float clump = smoothstep(0.44, 0.56, GroundNoise(q * 0.85 + 11.0) * 0.65 + GroundNoise(q * 2.7 + 1.3) * 0.35);
+                float clump = smoothstep(0.44, 0.56, GroundNoise(asToday * 0.85 + 11.0) * 0.65 + GroundNoise(asToday * 2.7 + 1.3) * 0.35);
                 float grow = min(input.grow.x * (0.62 + 0.38 * tuft) * lerp(lerp(0.2, 0.85, input.lawn), 1.0, tussock), input.grow.w * 1.333) * lerp(lerp(0.3, 1.0, clump), 1.0, input.lawn) * lerp(1.0, 0.55, smoothstep(0.1, 0.6, off) * _GrassOffRagged);
                 GrassTip best;
                 best.inside = -1.0;
                 best.s = 0.0;
                 best.top = 1.0;
-                GrassTipIn(q, down, float2(1.0, 0.0), 17.0, 0.0, h, slab, grow, tuft, nearPath, best);
-                GrassTipIn(q, down, float2(0.8191, 0.5736), 13.3, 37.7, h, slab, grow, tuft, nearPath, best);
-                GrassTipIn(q, down, float2(-0.2588, 0.9659), 21.7, 91.3, h, slab, grow, tuft, nearPath, best);
+                GrassTipIn(asToday, down, float2(1.0, 0.0), 17.0, 0.0, h, slab, grow, tuft, nearPath, best);
+                GrassTipIn(asToday, down, float2(0.8191, 0.5736), 13.3, 37.7, h, slab, grow, tuft, nearPath, best);
+                GrassTipIn(asToday, down, float2(-0.2588, 0.9659), 21.7, 91.3, h, slab, grow, tuft, nearPath, best);
                 bool mat = best.inside < 0.0 && h <= slab + 1e-3;
                 float matShare = smoothstep(0.1, 0.45, grow * verge.z) * input.lawn;
                 float rootShare = saturate(grow * verge.z * 3.0) * (1.0 - input.lawn) * clump - 0.05;
@@ -223,11 +228,11 @@ Shader "Boat/Grass"
                 float3 p = input.positionWS;
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
                 half3 blade = input.turf * (0.85 + 0.3 * best.s) * lerp(half3(1, 1, 1), half3(0.92, 1.04, 0.95), frac(best.s * 3.7)) * lerp(0.55, 1.18, saturate(h / best.top));
-                blade = lerp(blade, blade * half3(1.12, 1.06, 0.82), step(0.8, frac(best.s * 7.3)) * smoothstep(0.6, 0.85, GroundNoise(q * 0.45 + 11.3)) * saturate(h / best.top));
-                half3 rootColour = lerp(half3(0.19, 0.17, 0.08), input.turf * 0.6, 0.25) * (0.85 + 0.3 * GroundNoise(q * 1.9 + 4.4));
-                half3 c = mat ? (rootShare > matShare - 0.02 ? rootColour : lerp(input.turf * 0.8, GrassThatch(input.turf, q), saturate(matShare * 3.0))) : blade;
+                blade = lerp(blade, blade * half3(1.12, 1.06, 0.82), step(0.8, frac(best.s * 7.3)) * smoothstep(0.6, 0.85, GroundNoise(asToday * 0.45 + 11.3)) * saturate(h / best.top));
+                half3 rootColour = lerp(half3(0.19, 0.17, 0.08), input.turf * 0.6, 0.25) * (0.85 + 0.3 * GroundNoise(asToday * 1.9 + 4.4));
+                half3 c = mat ? (rootShare > matShare - 0.02 ? rootColour : lerp(input.turf * 0.8, GrassThatch(input.turf, asToday), saturate(matShare * 3.0))) : blade;
                 c *= 1.0 - 0.5 * saturate(cellsHere.g * 2.0);
-                half3 lit = light.color * (input.grow.z * light.shadowAttenuation * lerp(0.8, 1.2, GroundNoise(q * 0.45 + 2.2))) + input.ambient;
+                half3 lit = light.color * (input.grow.z * light.shadowAttenuation * lerp(0.8, 1.2, GroundNoise(asToday * 0.45 + 2.2))) + input.ambient;
                 return half4(Aired(c * lit, input.positionWS), 1.0);
             }
             ENDHLSL

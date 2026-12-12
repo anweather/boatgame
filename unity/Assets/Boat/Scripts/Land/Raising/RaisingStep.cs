@@ -6,6 +6,7 @@ using UnityEngine;
 public abstract class RaisingStep
 {
     public virtual int MakeOrder => 0;
+    public virtual bool MadeFromThePlanAlone => false;
     public virtual int RaiseOrder => 0;
     public virtual int DrawRound => 0;
 
