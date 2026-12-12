@@ -18,6 +18,15 @@ public static class WindowsBuild
     [MenuItem("Boat/Build Mac")]
     public static void BuildMac() => Build("Mac", MacApp, BuildTarget.StandaloneOSX);
 
+    public const string MacIl2cppApp = "Builds/MacIl2cpp/Boat.app";
+
+    [MenuItem("Boat/Build Mac IL2CPP (test)")]
+    public static void BuildMacIl2cpp()
+    {
+        try { Build("Mac IL2CPP", MacIl2cppApp, BuildTarget.StandaloneOSX, BuildOptions.None, ScriptingImplementation.IL2CPP); }
+        finally { PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x); }
+    }
+
     public static string[] Scenes()
     {
         var scenes = new System.Collections.Generic.List<string> { SailingTestBuilder.ScenePath };
@@ -26,7 +35,7 @@ public static class WindowsBuild
         return scenes.ToArray();
     }
 
-    static void Build(string machine, string path, BuildTarget target, BuildOptions extra = BuildOptions.None)
+    static void Build(string machine, string path, BuildTarget target, BuildOptions extra = BuildOptions.None, ScriptingImplementation backend = ScriptingImplementation.Mono2x)
     {
         PlayerSettings.enableFrameTimingStats = true;
         PlayerSettings.productName = "Boat";
@@ -34,7 +43,7 @@ public static class WindowsBuild
         PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;
         PlayerSettings.defaultIsNativeResolution = true;
         PlayerSettings.resizableWindow = true;
-        PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
+        PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Standalone, backend);
         var options = new BuildPlayerOptions
         {
             scenes = Scenes(),
