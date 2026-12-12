@@ -543,7 +543,7 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   its sides, a dark line under the grass's edge, a rut, dry cracks in patches of its middle) exactly where the grass
   stops. Its stones are meshes (`PathStones`, plain C#, scattered from the seed, more at the sides, a hand across at
   most; `PathStonesStep`), drawn as rock and casting their shadows. The grass beside the
-  path stands a little taller; a cut bank beside it grows grass. There is no lifted strip of path mesh any more. Hard shadows only, no shadow of its own. `-no-grass` leaves the shells out (to bench
+  path stands a little taller; a cut bank beside it grows grass. **The village's ways (C149):** the grass's shells read the village's ways' map (`_VillageWays`, set by `GroundLookStep.Shade`) and edge each way as the hill path is (`WayVerge`: `PathVerge` at the way's own distance and half-width), the land's shader drawing its earth to the same edge; the grass keeps off the village's trodden ground but the ways (`VillageGroundMap.grassOff`, `HomeVillageGround.GrassKeptOff`), while the plants and rocks keep off all of it (`bare`). There is no lifted strip of path mesh any more. Hard shadows only, no shadow of its own. `-no-grass` leaves the shells out (to bench
   without them). At the settings menu's Detail low (`GrassPlan.FewAt`, F64, the user 2026-12-11) the grass is four
   shells each twice as deep (`GrassShells.Few`): about 12% more frames on the grown home's ridge, the near grass a
   little flatter; medium and high draw today's eight (`GrassFewTests`, core; `tools/views/near/f64-grass-settings-views.txt`). `GrassPlanTests` (core). Pictures: `node tools/views/sky.mjs <folder> tools/views/near/grass-views.txt`.
@@ -856,6 +856,11 @@ Pictures and what the swap needs: `docs/design/studies/island-sizes/home/README.
   stands a burning torch beside the eye. Bench view `shrine`.
 
 ## The village (`Scripts/Land/`, D6)
+
+**Laid again fresh, not yet in play (C149):** the starting village's new plan, in plain C# in the island maker
+(`IslandMaker/City/HomeVillage/`), keeps every piece below at its place and replaces the six round huts with nine homes,
+their households, pads, ways, shore and things; its pictures, the exact moves and what the PC must do to swap it in are in
+`docs/design/studies/home-village-new/README.md`. Until then the village is as this section says.
 
 `Village` builds the home village as it looks:
 

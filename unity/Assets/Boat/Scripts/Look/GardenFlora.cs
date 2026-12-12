@@ -8,11 +8,11 @@ public static class GardenFlora
     public const float DockClear = 10f, DockPast = 12f, StemClear = 0.6f, TreeStemClear = 1.5f;
     public const int Most = 120, Tries = 90;
 
-    public static float Inner(IslandPlan plan) => plan.villageRound + InnerGap;
+    public static float Inner(IslandPlan plan) => plan.VillageReach + InnerGap;
 
-    public static float Outer(IslandPlan plan) => plan.villageRound * OuterShare;
+    public static float Outer(IslandPlan plan) => plan.VillageReach + plan.villageRound * (OuterShare - 1f);
 
-    public static float Outer(IslandPlan plan, FloraKind k) => GardenShapes.IsTree(k) ? plan.villageRound * TreeOuterShare : Outer(plan);
+    public static float Outer(IslandPlan plan, FloraKind k) => GardenShapes.IsTree(k) ? plan.VillageReach + plan.villageRound * (TreeOuterShare - 1f) : Outer(plan);
 
     public static bool OnTheDocksWay(IslandPlan plan, Vector2 world, float reach)
     {

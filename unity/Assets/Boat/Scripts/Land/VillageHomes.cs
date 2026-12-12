@@ -1,0 +1,42 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// The village's homes as a face (C149): left empty the village is its six old huts (HutPlan.Of); filled (City/Game/HomeVillageDrawn, the starting village laid again fresh) it gives the round huts play walks into, rests in and shelters under, the walk-in hut at index 2, and the other homes' rooms (the long houses: the box of each room, its doorway, its sleeping places and its hearth or lamp, which the village lights at night), while Village.HomesDrawn draws everything else of the new village under the village's own object. The land names nothing of the island maker or the city; only the filler does.
+public static class VillageHomes
+{
+    public static IVillageHomes Laid;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    public static void Reset() => Laid = null;
+}
+
+public interface IVillageHomes
+{
+    IReadOnlyList<HutPlan.Hut> Huts(int seed);
+
+    IReadOnlyList<VillageRoom> Rooms(int seed);
+}
+
+public sealed class VillageRoom
+{
+    public Vector3 floor;
+    public float turn, halfWide, halfDeep, high, wall;
+    public Vector3 fire, door;
+    public bool hearth, lamp;
+    public readonly List<(Vector3 at, float facing)> beds = new();
+
+    public Vector3 Local(Vector3 p)
+    {
+        var d = p - floor;
+        float a = turn * Mathf.Deg2Rad, c = Mathf.Cos(a), s = Mathf.Sin(a);
+        return new Vector3(d.x * c - d.z * s, d.y, d.x * s + d.z * c);
+    }
+
+    public bool Inside(Vector3 p)
+    {
+        var l = Local(p);
+        return Mathf.Abs(l.x) < halfWide && Mathf.Abs(l.z) < halfDeep && l.y > -0.3f && l.y < high;
+    }
+
+    public float Reach => Mathf.Sqrt(halfWide * halfWide + halfDeep * halfDeep) + 0.2f;
+}

@@ -44,6 +44,17 @@ public class KitTests
     }
 
     [Test]
+    public void ALongRoofsStraightSidesAreStrawedInColumnsOfTheirOwn()
+    {
+        var s = ThatchShape.Long(20, 3);
+        int alongSide = s.verts.Count(v => Mathf.Abs(v.x) < ThatchShape.Ridge * 0.8f && v.z > 0.3f && v.y < 0.6f);
+        TestContext.Out?.WriteLine($"long roof: {s.verts.Count} points, {s.Tris} triangles, {alongSide} along a straight side");
+        Assert.That(alongSide, Is.GreaterThan(200), "columns along the straight side, not one stretched face");
+        Assert.That(s.Tris, Is.LessThan(9000));
+        Assert.That(s.verts.Max(v => v.x), Is.InRange(1f + ThatchShape.Ridge, 1.3f + ThatchShape.Ridge), "the ends drawn out by the ridge");
+    }
+
+    [Test]
     public void TheTubIsHollowedToAFloorAboveItsFoot()
     {
         var s = TubShape.Build(TubShape.Sides);

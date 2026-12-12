@@ -26,7 +26,7 @@ const ev = async (code) => {
 };
 const state = () => ev('return string.Format(inv, "{0} {1:0.00} timber {2} resin {3} canoe {4}", y.Step, y.Share, y.LogsIn, y.LumpsIn, Canoe() == null ? "none" : Canoe().Stowed ? "stowed" : "afloat");');
 const gizmos = editor.gizmos;
-const hours = (h) => ev(`GameClock.Ahead += ${h} * Hour(); return 1;`);
+const hours = (h) => ev(`GameClock.MoveAhead(${h} * Hour()); return 1;`);
 
 let ok = true;
 const check = (good, line) => { console.log(`${good ? 'ok  ' : 'NOT '} ${line}`); ok = ok && good; };

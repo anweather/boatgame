@@ -2,7 +2,7 @@ using UnityEngine;
 
 // Textures painted from numbers, so the prototype needs no art (the idea is crew-build's Palette): planks
 // with their grain and seams, a hull's tarred planks (each strip one plank, dark seams between them and at its butts, B302), a village dock's weathered planks (each strip of DockPlanks its own plank, DockDeck, worn pale
-// down its middle where feet go and green at its ends), bark, sail cloth, a missing part's checker (two checks a side, the corner's check white so a mesh without UVs draws it whole, C109) (the palm's bark and fronds are the look's, PalmPaint). Each is near white, so a material's colour tints it.
+// down its middle where feet go and green at its ends), bark, sail cloth, a missing part's checker (two checks a side, the corner's check white so a mesh without UVs draws it whole, C109), plaited palm frond (Plait: strips crossing on the diagonal over one and under one, each its own leaf's tone, rounded, dark at its edges and where it dives under, C149) (the palm's bark and fronds are the look's, PalmPaint). Each is near white, so a material's colour tints it.
 // The scene builders save them as textures in Assets/Boat/Textures; nothing here is random (D2). The material library's (M01): a swatch names its recipe (PaintRecipe).
 public static class Paint
 {
@@ -103,6 +103,37 @@ public static class Paint
     {
         float du = (Mathf.Repeat(u - ku + 0.5f, 1f) - 0.5f) * 6f, dv = (v - kv) * 2.2f;
         return Mathf.Clamp01(1f - Mathf.Sqrt(du * du + dv * dv) / 0.12f);
+    }
+
+    public const int PlaitStrips = 10;
+    public const float PlaitUneven = 0.16f, PlaitWander = 0.05f;
+
+    public static Texture2D Plait() => Make("Plaited frond", 512, 512, PlaitAt);
+
+    public static Color PlaitAt(float u, float v)
+    {
+        float a0 = (u + v) * PlaitStrips, b0 = (u - v) * PlaitStrips, turn = 2f * Mathf.PI / PlaitStrips;
+        float a = a0 + PlaitUneven * Mathf.Sin(a0 * turn * 3f) + PlaitWander * Mathf.Sin(b0 * turn * 2f + 0.6f);
+        float b = b0 + PlaitUneven * Mathf.Sin(b0 * turn * 2f + 1.7f) + PlaitWander * Mathf.Sin(a0 * turn * 3f + 2.1f);
+        int ia = Mathf.FloorToInt(a), ib = Mathf.FloorToInt(b);
+        float fa = a - ia, fb = b - ib;
+        bool aOver = ((ia + ib) & 1) == 0;
+        float across = aOver ? fa : fb, along = aOver ? fb : fa;
+        int strip = ((aOver ? ia : ib) % PlaitStrips + PlaitStrips) % PlaitStrips + (aOver ? 0 : PlaitStrips);
+        float leaf = Mathf.Repeat(Mathf.Sin(strip * 12.9898f) * 43758.5453f, 1f);
+        var straw = new Color(1f, 0.93f, 0.74f);
+        var tan = new Color(0.86f, 0.72f, 0.5f);
+        var grey = new Color(0.8f, 0.78f, 0.7f);
+        var tone = leaf < 0.8f ? Color.Lerp(straw, tan, leaf * 0.7f) : Color.Lerp(tan, grey, (leaf - 0.8f) * 3f);
+        float round = 0.78f + 0.22f * Mathf.Sin(Mathf.PI * across);
+        float edge = Mathf.SmoothStep(0f, 1f, Mathf.Min(across, 1f - across) / 0.09f);
+        float dives = Mathf.SmoothStep(0f, 1f, Mathf.Min(along, 1f - along) / 0.22f);
+        float veins = 1f - 0.07f * Mathf.Abs(Mathf.Sin(across * Mathf.PI * 6f + leaf * 3f));
+        float alongLeaf = (aOver ? b : a) / PlaitStrips;
+        float fades = 1f + 0.08f * Mathf.Sin(alongLeaf * Mathf.PI * 2f * 3f + leaf * 9f);
+        float weather = 1f - 0.12f * (0.5f + 0.5f * Mathf.Sin(u * Mathf.PI * 2f * 2f + 1.3f) * Mathf.Sin(v * Mathf.PI * 2f * 3f + 0.4f));
+        float shade = round * Mathf.Lerp(0.22f, 1f, edge) * Mathf.Lerp(0.48f, 1f, dives) * veins * fades * weather;
+        return new Color(tone.r * shade, tone.g * shade, tone.b * shade);
     }
 
     static Texture2D Make(string name, System.Func<float, float, Color> paint) => Make(name, Size, Size, paint);

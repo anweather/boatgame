@@ -576,6 +576,10 @@ public class ViewTaker : MonoBehaviour
             case "xyz":
                 w.eye = new Vector3(N(n, 0), N(n, 1), N(n, 2));
                 break;
+            case "ground":
+                w.eye = new Vector3(N(n, 0), 0f, N(n, 1));
+                w.eye.y = Ground(home, w.eye, sea) + N(n, 2);
+                break;
             case "survey":
                 {
                     var stops = Surveyed(seed);

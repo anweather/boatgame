@@ -62,11 +62,14 @@ public sealed class IslandPlan
     /// <summary>The dock's head, where a boat comes alongside (as Land/Village builds it).</summary>
     public Vector2 DockHead => dockFrom + villageWay * (dockLength + 1.3f);
     public HillPath path;
+    public bool Finished { get; set; }
 
     public List<WornPath> WornPaths()
     {
         var paths = new List<WornPath>();
         if (path != null && path.points.Count >= 2) paths.Add(path.AsWorn(seed));
+        var village = VillageGround;
+        if (village != null) paths.AddRange(village.paths);
         if (made != null)
             foreach (var p in made.WornPaths(seed))
             {
@@ -94,6 +97,36 @@ public sealed class IslandPlan
     IslandPlan of;
     public IMadeGround made;
     public System.Func<Vector2, bool> bare;
+    public static System.Func<IslandPlan, Vector2, float, float> VillageWorks;
+    public static System.Func<IslandPlan, VillageGroundMap> VillageGroundOf;
+    public static System.Func<IslandPlan, List<FineArea>> FineAreasOf;
+    public static System.Func<IslandPlan, Vector2, float, float> VillageWorksDrawnFine;
+    public static System.Func<IslandPlan, float> VillageReachOf;
+
+    public float VillageReach => Mathf.Max(villageRound, VillageReachOf?.Invoke(this) ?? 0f);
+    [System.ThreadStatic] static bool drawingFine;
+    readonly object villageGroundGate = new();
+    VillageGroundMap villageGround;
+    bool villageGroundAsked;
+
+    public VillageGroundMap VillageGround
+    {
+        get
+        {
+            if (villageRound <= 0f || VillageGroundOf == null) return null;
+            lock (villageGroundGate)
+            {
+                if (!villageGroundAsked)
+                {
+                    var g = VillageGroundOf(this);
+                    if (g == null && !Finished) return null;
+                    villageGroundAsked = true;
+                    villageGround = g;
+                }
+                return villageGround;
+            }
+        }
+    }
     public KeptGround built;
     public bool outline, coarse;
     public static IIslandSource Source
@@ -185,6 +218,7 @@ public sealed class IslandPlan
             p.Finish();
             p.Settle();
             p.path = HillPath.Find(p);
+            p.Finished = true;
             return p;
         }
     }
@@ -192,6 +226,7 @@ public sealed class IslandPlan
     public static IslandPlan MakeGrownHome(int worldSeed)
     {
         var p = MakeHome(worldSeed);
+        p.Finished = false;
         var g = new GrownHome((IslandPlan)p.MemberwiseClone());
         p.Grown = g;
         p.centre = g.centre;
@@ -199,6 +234,7 @@ public sealed class IslandPlan
         p.AnchorShift = g.origin - g.centre;
         p.GridStep = GrownHome.Step;
         p.path = HillPath.FoundAgain(p, p.path, g.old) ?? p.path;
+        p.Finished = true;
         return p;
     }
 
@@ -517,6 +553,13 @@ public sealed class IslandPlan
     /// <summary>The ground's height (world y) at a point: below 0 is under the sea's level.</summary>
     public float Height(Vector2 xz) => Shape(xz, out _, out _, out _);
 
+    public float DrawnFine(Vector2 xz, out float coral, out float rock)
+    {
+        drawingFine = true;
+        try { return Shape(xz, out coral, out rock, out _); }
+        finally { drawingFine = false; }
+    }
+
     public bool Covers(Vector2 xz)
     {
         var d = xz - centre;
@@ -730,6 +773,7 @@ public sealed class IslandPlan
         {
             float k = (xz - village).magnitude / villageRound;
             if (k < 1.7f) h = Mathf.Lerp(villageLevel, h, Mathf.SmoothStep(0f, 1f, (k - 1f) / 0.7f));
+            if (VillageWorks != null) h = (drawingFine && VillageWorksDrawnFine != null ? VillageWorksDrawnFine : VillageWorks)(this, xz, h);
         }
         if (path != null) h = path.Graded(xz, h);
 

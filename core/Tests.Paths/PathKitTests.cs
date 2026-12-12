@@ -107,10 +107,13 @@ public class PathKitTests
         Assert.Greater(PathEarthLook.Of(PathGround.ForestFloor).damp, 0.3f);
         Assert.Less(PathEarthLook.Of(PathGround.ForestFloor).tint.x, 0.9f);
         var bytes = PathEarthLook.Bytes();
-        Assert.AreEqual(PathNear.Kinds * 2 * 4, bytes.Length);
+        Assert.AreEqual(PathNear.Kinds * PathEarthLook.Rows * 4, bytes.Length);
         Assert.AreEqual(255, bytes[0]);
         Assert.AreEqual(0, bytes[3]);
         Assert.AreEqual(255, bytes[PathNear.Kinds * 4]);
+        int sandHue = (PathNear.Kinds * 2 + (int)PathGround.Sand) * 4, lawnHue = (PathNear.Kinds * 2 + (int)PathGround.Lawn) * 4;
+        Assert.Greater(bytes[sandHue] - bytes[sandHue + 2], bytes[lawnHue] - bytes[lawnHue + 2], "a sandy path's dust is yellower than a lawn path's");
+        Assert.AreEqual(1.3f, bytes[lawnHue] / 255f * PathEarthLook.HueMost, 0.01f);
     }
 
     [Test]

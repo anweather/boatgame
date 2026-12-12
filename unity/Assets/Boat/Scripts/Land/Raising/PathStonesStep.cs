@@ -1,4 +1,4 @@
-// The worn paths' stones (the path kit's PathStones, C172; first the hill path's, F63): one faceted mesh of small stones on the path's earth, drawn by the island's own material as rock with no path earth over it (_PathStonesHere, set by Shade once the ground's look is handed to every near part), near only, casting its shadow.
+// The worn paths' stones (the path kit's PathStones, C172; first the hill path's, F63): one faceted mesh of small stones on the path's earth, drawn by the island's own material as rock with no path earth over it (_PathStonesHere, set by Shade once the ground's look is handed to every near part), near only, casting its shadow; stood on the ground's fine skin where it holds (FineGround.HeightAt), with the skin's cut banks set with stones and roots (FineGround.Bank).
 using UnityEngine;
 
 public sealed class PathStonesStep : RaisingStep
@@ -28,7 +28,15 @@ public sealed class PathStonesStep : RaisingStep
     public override void Make(RaisedIsland island)
     {
         var plan = island.plan;
-        island.Of<Made>().stones = PathStones.Of(plan.WornPaths(), local => IslandRocks.GroundAt(island.heights, island.n, island.step, plan.half, local), plan.centre);
+        var fine = island.fine;
+        System.Func<Vector2, float> groundAt = local => fine != null && fine.HeightAt(local, out float h) ? h : IslandRocks.GroundAt(island.heights, island.n, island.step, plan.half, local);
+        var stones = PathStones.Of(plan.WornPaths(), groundAt, plan.centre);
+        if (fine != null)
+        {
+            stones ??= new PathStones();
+            fine.Bank(stones);
+        }
+        island.Of<Made>().stones = stones;
     }
 
     public override void Raise(RaisedIsland island)

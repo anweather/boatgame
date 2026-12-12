@@ -93,6 +93,37 @@ public sealed class PathStones
         Stone(new Vector3(local.x, groundAt(local) - size * Sunk, local.y), size, Seeded.Unit(path.seed + Salt, k, 4) * 360f, tilt, Mathf.FloorToInt(Seeded.Unit(path.seed + Salt, k, 5) * 3f), k);
     }
 
+    public void Bedded(Vector3 surface, float size, int seed, int k)
+    {
+        var tilt = new Vector2(Seeded.Unit(seed + Salt, k, 8) - 0.5f, Seeded.Unit(seed + Salt, k, 9) - 0.5f) * 24f;
+        Stone(surface - Vector3.up * (size * Sunk), size, Seeded.Unit(seed + Salt, k, 4) * 360f, tilt, Mathf.FloorToInt(Seeded.Unit(seed + Salt, k, 5) * 3f), k);
+    }
+
+    public void Root(IReadOnlyList<Vector3> line, float thick)
+    {
+        for (int i = 0; i + 1 < line.Count; i++)
+        {
+            var a = line[i];
+            var b = line[i + 1];
+            var along = (b - a).normalized;
+            var side = Vector3.Cross(along, Vector3.up);
+            if (side.sqrMagnitude < 1e-6f) side = Vector3.right;
+            side = side.normalized;
+            var up = Vector3.Cross(side, along).normalized;
+            float ta = thick * (1f - 0.6f * i / (line.Count - 1f)), tb = thick * (1f - 0.6f * (i + 1) / (line.Count - 1f));
+            for (int j = 0; j < 4; j++)
+            {
+                float u0 = j * Mathf.PI * 0.5f, u1 = (j + 1) * Mathf.PI * 0.5f;
+                var d0 = side * Mathf.Cos(u0) + up * Mathf.Sin(u0);
+                var d1 = side * Mathf.Cos(u1) + up * Mathf.Sin(u1);
+                Face(a + d0 * ta, b + d0 * tb, b + d1 * tb, WornChannel);
+                Face(a + d0 * ta, b + d1 * tb, a + d1 * ta, WornChannel);
+            }
+        }
+    }
+
+    static readonly Color BareChannel = new(0f, 1f, 0f, 1f), WornChannel = new(0f, 0f, 1f, 1f);
+
     void Stone(Vector3 at, float size, float turn, Vector2 tilt, int kind, int k)
     {
         stones.Add(at);
@@ -121,7 +152,9 @@ public sealed class PathStones
         }
     }
 
-    void Face(Vector3 a, Vector3 b, Vector3 c)
+    void Face(Vector3 a, Vector3 b, Vector3 c) => Face(a, b, c, BareChannel);
+
+    void Face(Vector3 a, Vector3 b, Vector3 c, Color colour)
     {
         var normal = Vector3.Cross(b - a, c - a).normalized;
         int first = verts.Count;
@@ -129,7 +162,7 @@ public sealed class PathStones
         {
             verts.Add(p);
             normals.Add(normal);
-            colors.Add(new Color(0f, 1f, 0f, 1f));
+            colors.Add(colour);
         }
         tris.Add(first);
         tris.Add(first + 1);

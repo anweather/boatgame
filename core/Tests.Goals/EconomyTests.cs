@@ -49,7 +49,7 @@ public class EconomyTests
     static Economy World(int seed)
     {
         var e = new Economy(seed);
-        foreach (var p in Places) e.Add(Settlement.Make(seed, p.place, p.kind, p.goods, p.fish));
+        foreach (var p in Places) e.Add(p.place == Home ? Settlement.Home(seed, p.place, p.goods, p.fish) : Settlement.Make(seed, p.place, p.kind, p.goods, p.fish));
         e.At(Home).works = new VillageWorks(Home, Downs);
         if (rules == Rules.K22) e.weaversLeaveDays = 0;
         if (rules < Rules.K28)
@@ -545,6 +545,22 @@ public class EconomyTests
         Assert.Greater(s.Of(Job.Weaver), 0);
         var hermit = Settlement.Make(Seed, 8, SettlementKind.Hermit, new[] { "coconut" }, new string[0]);
         Assert.AreEqual(1, hermit.people);
+    }
+
+    [Test]
+    public void TheHomeVillageHoldsItsPlansPeopleAndIsCountedAsBefore()
+    {
+        var goods = new[] { "flax", "coconut", "salted fish" };
+        var fish = new[] { "parrotfish", "reef snapper" };
+        for (int seed = 1; seed <= 5; seed++)
+        {
+            var before = Settlement.Make(seed, Home, SettlementKind.Village, goods, fish);
+            var home = Settlement.Home(seed, Home, goods, fish);
+            Assert.AreEqual(Settlement.HomeVillagePeople, home.people);
+            Assert.AreEqual(before.Counted, home.Counted);
+            Assert.AreEqual(before.StartCoins, home.StartCoins);
+            CollectionAssert.AreEqual(before.jobs, home.jobs);
+        }
     }
 
     static string Table(List<(int day, string snapshot)> rows, Economy e, List<Dictionary<string, (int stock, int price, int coins)>> snaps)
