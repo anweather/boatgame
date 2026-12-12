@@ -101,6 +101,15 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   out; and a step that reads only the plan (`RaisingStep.MadeFromThePlanAlone`: the palms) is begun on a worker as the
   making starts and taken in its turn, so the steps after it see what they saw. The same islands to the bit (the quick
   run's hash unchanged). PC build: the grown home made in 17.3 s (33.8 s before), solid 21.7 s from the start (38.2).
+- **The near ground drawn in tiles (C174):** an island whose ground needs collider tiles (`GroundTiles.Across(n) > 1`:
+  the grown home, 805 by 805 points) draws its near ground as tiles of at most `DrawnGround.Quads` (128) quads a side,
+  cut off the main thread from the packed vertices (`GroundStep.Drawn`), each its own renderer in the island's near
+  level of detail, so a tile out of the view or past a shadow's reach is not drawn: the grown home's triangles a frame
+  at the village at night 16.2 M to 9.1 M (today's island 7.6 M), looking down off the start 9.4 M to 2.2 M (1.2 M),
+  6 to 9% more frames a second. `island.ground` is the first tile (the collider's holder; the sand reads only its
+  place). Coarse far tiles (every 4th point, skirted) were tried and dropped: the GPU's time looking down off the start
+  rose 2.3 to 3.1 ms. What is still dearer than today's island is mostly not the ground (the counts: hurricane 10.1 M
+  triangles against 1.7 M): the palms and plants of the bigger island, left for a task of its own.
 - **The near ground packed off the main thread (T79):** `GroundStep.Make` (on the island maker's worker) packs the near
   ground's vertices as the mesh holds them (position, normal, colour and the made island's look, one interleaved
   buffer, `GroundStep.Packed`, `PackedLooks`) and its bounds, so `GroundStep.Raise` on the main thread is one copy into

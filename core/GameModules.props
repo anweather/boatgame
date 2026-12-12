@@ -53,6 +53,7 @@
     <GameModuleFile Include="$(Game)LandPlan/GridRows.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/GroundLayers.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/GroundTiles.cs"                             Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/DrawnGround.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/GrownForest.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/GrownGroundLook.cs"                         Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/GrownHome.cs"                               Module="landplan" />
