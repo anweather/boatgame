@@ -62,7 +62,7 @@ public sealed class GroundLookStep : RaisingStep
             g.path.SetPixelData(pathNear.cells, 0);
             g.path.Apply(false, true);
             g.pathRect = pathNear.Rect;
-            g.kinds = RaisedIsland.Map("The paths' earth", PathNear.Kinds, 2, TextureFormat.RGBA32);
+            g.kinds = RaisedIsland.Map("The paths' earth", PathNear.Kinds, PathEarthLook.Rows, TextureFormat.RGBA32);
             g.kinds.filterMode = FilterMode.Point;
             g.kinds.SetPixelData(PathEarthLook.Bytes(), 0);
             g.kinds.Apply(false, true);
