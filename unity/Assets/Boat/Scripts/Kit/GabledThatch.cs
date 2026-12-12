@@ -11,7 +11,7 @@ public sealed class GabledThatch
     public const int ButtLighter = 2;
     public const int ToneFrom = 3, Tones = 2;
     public const float StrandEvery = 0.022f, EaveStrandEvery = 0.03f, StrandFrom = 0.04f, StrandTo = 0.15f, EaveStrandTo = 0.1f, StrandWide = 0.006f, VergeRagged = 0.05f;
-    public const float SodDeep = 0.42f, SodLump = 0.035f, BladesAMetre = 80f, BladeFrom = 0.05f, BladeTo = 0.17f, BladeWide = 0.012f, FringeEvery = 0.018f, FringeTo = 0.24f, TurfLog = 0.085f, SodHang = 0.13f, SodHangLong = 0.28f, SodTuft = 0.16f, SodDeadShare = 0.15f;
+    public const float SodDeep = 0.42f, SodLump = 0.035f, BladesAMetre = 80f, BladeFrom = 0.05f, BladeTo = 0.17f, BladeWide = 0.012f, FringeEvery = 0.018f, FringeTo = 0.24f, TurfLog = 0.085f, SodHang = 0.13f, SodHangLong = 0.28f, SodTuft = 0.6f;
 
     public readonly List<Vector3> vertices = new(), normals = new();
     public readonly List<Vector2> uvs = new();
@@ -193,13 +193,7 @@ public sealed class GabledThatch
 
     public static float SodHangAt(float x, int cs) => SodHang * Mathf.Clamp01(0.5f + 0.5f * KitNoise.Noise(x / SodHangLong, 4.1f, cs + 1585) + 0.25f * KitNoise.Hash(Mathf.FloorToInt(x / SodHangLong), cs, 1587));
 
-    static int SodShade(float x, int k, int cs)
-    {
-        int tuft = Mathf.FloorToInt(x / SodTuft);
-        float u = 0.5f + 0.5f * KitNoise.Hash(tuft, k + cs * 3, 1589);
-        if (k == 1 && u < SodDeadShare) return 1;
-        return 2 + Mathf.FloorToInt((0.5f + 0.5f * KitNoise.Hash(tuft, k + cs * 5, 1591)) * (StrawColumns - 2.01f));
-    }
+    static int SodShade(float x, int k, int cs, int tone) => Mathf.Clamp(tone + Mathf.RoundToInt(0.7f * KitNoise.Noise(x / SodTuft, 3.7f + k, cs + 1589)), 0, StrawColumns - 1);
 
     void Eave(Laid l, int side, int columns, System.Func<int, float> xi, Vector3[] lows, Vector3 down, Vector3 outward, int row, int cs, int tone)
     {
@@ -229,7 +223,7 @@ public sealed class GabledThatch
                 var n = (down * -tp + outward * td).normalized;
                 if (n.sqrMagnitude < 0.5f) n = down;
                 int shade, r;
-                if (k < 2 && l.turf) { shade = SodShade(xi(i), k, cs); r = row; }
+                if (k < 2 && l.turf) { shade = SodShade(xi(i), k, cs, tone); r = row; }
                 else if (k < 2) { shade = Mathf.Clamp(tone + Mathf.RoundToInt(0.9f * KitNoise.Noise(xi(i) * 0.9f, 1.1f, cs + 1563)), 0, StrawColumns - 1); r = row; }
                 else if (k == 2)
                 {

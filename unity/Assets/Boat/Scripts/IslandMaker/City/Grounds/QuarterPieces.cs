@@ -898,23 +898,28 @@ public static class QuarterPieces
 
     public const float FishEvery = 0.2f, FishTier = 0.75f;
 
+    static readonly float[] FishWide = { 0.028f, 0.05f, 0.075f, 0.095f, 0.11f, 0.115f };
+    public const float FishLong = 0.56f, FishFlat = 0.014f;
+
     static void Fish(KitRecipe r, Vector3 hang, float size, float swing, int side)
     {
         var turn = Quaternion.Euler(side * 4f, 0f, swing);
         string look = CityLooks.Stockfish;
-        r.Add(SolidShape.Cone, look, hang + turn * new Vector3(0f, -0.045f, 0f), new Vector3(0.17f * size, 0.09f, 0.02f), turn * Quaternion.Euler(0f, 0f, 180f));
-        r.Add(SolidShape.Cone, look, hang + turn * new Vector3(0f, -0.28f * size, 0f), new Vector3(0.15f * size, 0.38f * size, 0.024f), turn);
-        r.Add(SolidShape.Round, look, hang + turn * new Vector3(0f, -0.47f * size, 0f), new Vector3(0.13f * size, 0.026f, 0.11f * size), turn * Quaternion.Euler(90f, 0f, 0f));
+        foreach (int fan in new[] { -1, 1 })
+            r.Add(SolidShape.Box, look, hang + turn * new Vector3(fan * 0.022f * size, -0.02f, 0f), new Vector3(0.022f * size, 0.06f * size, FishFlat), turn * Quaternion.Euler(0f, 0f, fan * 28f));
+        float from = -0.05f * size, step = (FishLong - 0.05f) * size / FishWide.Length;
+        for (int k = 0; k < FishWide.Length; k++)
+            r.Add(SolidShape.Box, look, hang + turn * new Vector3(0f, from - step * (k + 0.5f), 0f), new Vector3(FishWide[k] * size, step * 1.04f, FishFlat * (1f + 0.25f * k)), turn);
     }
 
     static readonly Vector3[] AntlerBeam = { new(0f, 0.12f, 0.06f), new(-0.13f, 0.42f, 0.22f), new(-0.17f, 0.74f, 0.34f), new(-0.06f, 1f, 0.38f), new(0.1f, 1.13f, 0.33f) };
     static readonly float[] AntlerThick = { 0.055f, 0.048f, 0.04f, 0.032f };
-    static readonly Quaternion AntlerLie = Quaternion.Euler(0f, 0f, 58f);
+    static readonly Quaternion AntlerLie = Quaternion.Euler(0f, 0f, 18f);
     static readonly Vector3 AntlerFoot = new(0.1f, -0.02f, 0f);
 
     static void Antlers(KitRecipe r, int seed)
     {
-        r.Begin(KitPart.Beam, CityLooks.Dulled);
+        r.Begin(KitPart.Beam, CityLooks.OldLimewash);
         for (int side = -1; side <= 1; side += 2)
         {
             float grow = 0.9f + 0.2f * U(seed, side, 771);
@@ -922,20 +927,20 @@ public static class QuarterPieces
             Vector3 Jit(Vector3 p, int k) => At(p) + 0.03f * new Vector3(TestGround.Hash(seed, side * 7 + k, 773), 0f, TestGround.Hash(seed, side * 11 + k, 775));
             var beam = new Vector3[AntlerBeam.Length];
             for (int k = 0; k < beam.Length; k++) beam[k] = AntlerFoot + (k == 0 ? At(AntlerBeam[0]) : Jit(AntlerBeam[k], k));
-            for (int k = 0; k + 1 < beam.Length; k++) KitParts.Beam(r, CityLooks.Dulled, beam[k], beam[k + 1], AntlerThick[k]);
+            for (int k = 0; k + 1 < beam.Length; k++) KitParts.Beam(r, CityLooks.OldLimewash, beam[k], beam[k + 1], AntlerThick[k]);
             var brow = Vector3.Lerp(beam[0], beam[1], 0.3f);
             var browTip = brow + At(new Vector3(0.24f, 0.12f, -0.1f));
-            KitParts.Beam(r, CityLooks.Dulled, brow, browTip, 0.028f);
-            r.Add(SolidShape.Box, CityLooks.Spattered, browTip + At(new Vector3(0.03f, 0.04f, 0f)), new Vector3(0.1f, 0.11f, 0.018f), Quaternion.Euler(0f, 0f, -25f));
+            KitParts.Beam(r, CityLooks.OldLimewash, brow, browTip, 0.028f);
+            r.Add(SolidShape.Box, CityLooks.OldLimewash, browTip + At(new Vector3(0.03f, 0.04f, 0f)), new Vector3(0.1f, 0.11f, 0.018f), Quaternion.Euler(0f, 0f, -25f));
             var bez = Vector3.Lerp(beam[1], beam[2], 0.35f);
-            KitParts.Beam(r, CityLooks.Spattered, bez, bez + At(new Vector3(0.22f, 0.1f, 0f)), 0.024f);
-            KitParts.Beam(r, CityLooks.Spattered, beam[2], beam[2] + At(new Vector3(-0.16f, 0.14f, 0.04f)), 0.022f);
-            KitParts.Beam(r, CityLooks.Spattered, beam[3], beam[3] + At(new Vector3(0f, 0.2f, 0.08f)), 0.02f);
-            KitParts.Beam(r, CityLooks.Spattered, beam[4], beam[4] + At(new Vector3(0.1f, 0.12f, -0.04f)), 0.02f);
-            r.Add(SolidShape.Box, CityLooks.Spattered, beam[4] + At(new Vector3(0.02f, 0.03f, 0f)), new Vector3(0.16f, 0.08f, 0.02f), Quaternion.Euler(0f, 0f, 20f));
+            KitParts.Beam(r, CityLooks.OldLimewash, bez, bez + At(new Vector3(0.22f, 0.1f, 0f)), 0.024f);
+            KitParts.Beam(r, CityLooks.OldLimewash, beam[2], beam[2] + At(new Vector3(-0.16f, 0.14f, 0.04f)), 0.022f);
+            KitParts.Beam(r, CityLooks.OldLimewash, beam[3], beam[3] + At(new Vector3(0f, 0.2f, 0.08f)), 0.02f);
+            KitParts.Beam(r, CityLooks.OldLimewash, beam[4], beam[4] + At(new Vector3(0.1f, 0.12f, -0.04f)), 0.02f);
+            r.Add(SolidShape.Box, CityLooks.OldLimewash, beam[4] + At(new Vector3(0.02f, 0.03f, 0f)), new Vector3(0.16f, 0.08f, 0.02f), Quaternion.Euler(0f, 0f, 20f));
         }
-        r.Add(SolidShape.Round, CityLooks.Spattered, new Vector3(0f, 0.07f, 0f), new Vector3(0.18f, 0.12f, 0.16f), Quaternion.identity);
-        r.Add(SolidShape.Smooth, CityLooks.Spattered, new Vector3(0.16f, 0.05f, 0f), new Vector3(0.09f, 0.22f, 0.09f), Quaternion.Euler(0f, 0f, 90f));
+        r.Add(SolidShape.Round, CityLooks.OldLimewash, new Vector3(0f, 0.07f, 0f), new Vector3(0.18f, 0.12f, 0.16f), Quaternion.identity);
+        r.Add(SolidShape.Smooth, CityLooks.OldLimewash, new Vector3(0.16f, 0.05f, 0f), new Vector3(0.09f, 0.22f, 0.09f), Quaternion.Euler(0f, 0f, 90f));
     }
 
     static void Thing(KitMesh mesh, QuarterThing kind, Vector2 at, float turn, Func<float, float, float> height, int seed)
