@@ -57,12 +57,12 @@ float4 GroundLayerMap(float2 local, float4 mapRect)
     return SAMPLE_TEXTURE2D_LOD(_GroundLayers, sampler_LinearClamp, (local - mapRect.xy) * mapRect.zw, 0);
 }
 
-GroundLayer GroundLayersAt(float2 local, float4 mapRect, float upright, float crownShade)
+GroundLayer GroundLayersAt(float2 local, float2 asToday, float4 mapRect, float upright, float crownShade)
 {
     float4 m = GroundLayerMap(local, mapRect);
-    float mid = GroundNoise(local * 0.085);
-    float near = GroundNoise(local * 0.21);
-    float fine = GroundNoise(local * 0.43);
+    float mid = GroundNoise(asToday * 0.085);
+    float near = GroundNoise(asToday * 0.21);
+    float fine = GroundNoise(asToday * 0.43);
     GroundLayer l;
     l.patch = m.b;
     l.lush = saturate(m.r * 0.9 + crownShade * 2.6 + (m.b - 0.5) * 0.6 + (mid - 0.5) * 0.4 + (near - 0.5) * 0.35);
