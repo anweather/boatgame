@@ -11,7 +11,7 @@ sunset           150
 island           156
 island-ashore    207
 hurricane        194
-looking-down     350
+looking-down     309
 wreck-beach      183
 village-night    221
 dock-night       195
