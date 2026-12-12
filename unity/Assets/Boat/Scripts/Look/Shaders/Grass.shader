@@ -2,7 +2,7 @@
 // stacked just above it, each cut into blade tips scattered on three unrelated lattices, in tufts and thin patches,
 // coloured from the ground's layers, leaning and swaying with the wind over the grass (GrassWind.hlsl), thinning out
 // with distance and none where the land has no grass, nor where the island keeps its ground clear (C66, _GrassOff: a
-// great city's buildings' floors, IslandPlan.built).
+// great city's buildings' floors, IslandPlan.built; C149: the home village's trodden ground, its edge ragged in tufts and the blades shorter toward it, _GrassOffRagged; its ways and rings edged blade by blade by the path kit, as the hill path is).
 // On the forest island (B149, GroundPalette) short and sparse, in the moss's colours.
 // On a generated island (F42) in its ground's toned look at each point, grained as the ground is (MadeTurf).
 // None where the valley isle's ground burnt or water stands on it, darker where it is wet (I26b, ValleyCells.hlsl).
@@ -28,6 +28,7 @@ Shader "Boat/Grass"
         _GrassLook ("How tall and thick, by island", Vector) = (1, 1, 0, 0)
         _GrassOff ("Ground kept clear of grass", 2D) = "black" {}
         _GrassOffRect ("Kept ground's place", Vector) = (0, 0, 0, 0)
+        _GrassOffRagged ("How ragged the kept ground's edge is", Float) = 0
     }
     SubShader
     {
@@ -62,6 +63,7 @@ Shader "Boat/Grass"
             float _GrassShell, _GrassSlab;
             float4 _GrassLook;
             float4 _GrassOffRect;
+            float _GrassOffRagged;
             float4 _PathNearRect;
             CBUFFER_END
 
@@ -187,7 +189,9 @@ Shader "Boat/Grass"
             half4 Frag(Varyings input) : SV_Target
             {
                 float2 q = input.local;
-                clip(0.5 - SAMPLE_TEXTURE2D_LOD(_GrassOff, sampler_LinearClamp, (q - _GrassOffRect.xy) * _GrassOffRect.zw, 0).r);
+                float off = SAMPLE_TEXTURE2D_LOD(_GrassOff, sampler_LinearClamp, (q - _GrassOffRect.xy) * _GrassOffRect.zw, 0).r;
+                float tufted = (GroundNoise(q * 5.3 + 3.7) - 0.5) * 0.5 + (GroundNoise(q * 13.7 + 1.3) - 0.5) * 0.25 + (GroundNoise(q * 2.1 + 7.7) - 0.5) * 0.3;
+                clip(0.5 - off + tufted * _GrassOffRagged);
                 half4 cellsHere = ValleyCellsAt(input.positionWS.xz);
                 clip(0.3 - max(max(cellsHere.b, cellsHere.r), cellsHere.g - 0.45));
                 float h = input.grow.y;
@@ -204,7 +208,7 @@ Shader "Boat/Grass"
                 float3 verge = PathVergeAt(q, pathHere);
                 bool nearPath = pathHere.mapped > 0.5 && pathHere.from < 1.3 * pathHere.halfWide + 1.9;
                 float clump = smoothstep(0.44, 0.56, GroundNoise(q * 0.85 + 11.0) * 0.65 + GroundNoise(q * 2.7 + 1.3) * 0.35);
-                float grow = min(input.grow.x * (0.62 + 0.38 * tuft) * lerp(lerp(0.2, 0.85, input.lawn), 1.0, tussock), input.grow.w * 1.333) * lerp(lerp(0.3, 1.0, clump), 1.0, input.lawn);
+                float grow = min(input.grow.x * (0.62 + 0.38 * tuft) * lerp(lerp(0.2, 0.85, input.lawn), 1.0, tussock), input.grow.w * 1.333) * lerp(lerp(0.3, 1.0, clump), 1.0, input.lawn) * lerp(1.0, 0.55, smoothstep(0.1, 0.6, off) * _GrassOffRagged);
                 GrassTip best;
                 best.inside = -1.0;
                 best.s = 0.0;

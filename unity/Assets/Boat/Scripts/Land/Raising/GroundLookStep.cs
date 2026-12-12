@@ -5,11 +5,12 @@ public sealed class GroundLookStep : RaisingStep
     public sealed class Made
     {
         public GroundPalette palette;
-        public Texture2D layers, shade, path, kinds;
-        public Vector4 layersRect, shadeRect, pathRect, grownLook;
+        public Texture2D layers, shade, village, path, kinds;
+        public Vector4 layersRect, shadeRect, villageRect, pathRect, grownLook;
     }
 
     static readonly int PalmShadeId = Shader.PropertyToID("_PalmShade"), PalmShadeRectId = Shader.PropertyToID("_PalmShadeRect");
+    static readonly int VillageId = Shader.PropertyToID("_VillageGround"), VillageRectId = Shader.PropertyToID("_VillageGroundRect");
     static readonly int PathNearId = Shader.PropertyToID("_PathNear"), PathNearRectId = Shader.PropertyToID("_PathNearRect"), PathKindsId = Shader.PropertyToID("_PathKinds"), PathFarLookId = Shader.PropertyToID("_PathFarLook");
     static readonly int LayersId = Shader.PropertyToID("_GroundLayers"), LayersRectId = Shader.PropertyToID("_GroundLayersRect"), GrownLookId = Shader.PropertyToID("_GrownLook");
     static readonly int SandId = Shader.PropertyToID("_Sand"), GrassId = Shader.PropertyToID("_Grass"), LushId = Shader.PropertyToID("_Lush"), DryId = Shader.PropertyToID("_Dry");
@@ -44,6 +45,16 @@ public sealed class GroundLookStep : RaisingStep
             shading.SetTexture(PalmShadeId, g.shade);
             shading.SetVector(PalmShadeRectId, g.shadeRect);
         }
+        var village = plan.VillageGround;
+        if (village != null)
+        {
+            g.village = RaisedIsland.Map("Village ground", village.width, village.height, TextureFormat.RGBA32);
+            g.village.SetPixelData(village.rgba, 0);
+            g.village.Apply(false, true);
+            g.villageRect = village.Rect;
+            shading.SetTexture(VillageId, g.village);
+            shading.SetVector(VillageRectId, g.villageRect);
+        }
         var pathNear = PathNear.Of(plan.WornPaths(), plan.centre);
         if (pathNear != null)
         {
@@ -51,7 +62,7 @@ public sealed class GroundLookStep : RaisingStep
             g.path.SetPixelData(pathNear.cells, 0);
             g.path.Apply(false, true);
             g.pathRect = pathNear.Rect;
-            g.kinds = RaisedIsland.Map("The paths' earth", PathNear.Kinds, 2, TextureFormat.RGBA32);
+            g.kinds = RaisedIsland.Map("The paths' earth", PathNear.Kinds, PathEarthLook.Rows, TextureFormat.RGBA32);
             g.kinds.filterMode = FilterMode.Point;
             g.kinds.SetPixelData(PathEarthLook.Bytes(), 0);
             g.kinds.Apply(false, true);
@@ -96,6 +107,7 @@ public sealed class GroundLookStep : RaisingStep
     {
         var g = island.Of<Made>();
         RaisedIsland.Destroy(g.shade);
+        RaisedIsland.Destroy(g.village);
         RaisedIsland.Destroy(g.path);
         RaisedIsland.Destroy(g.kinds);
         RaisedIsland.Destroy(g.layers);

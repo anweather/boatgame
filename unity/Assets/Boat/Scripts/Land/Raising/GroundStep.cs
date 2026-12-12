@@ -17,8 +17,9 @@ public sealed class GroundStep : RaisingStep
         public Vector4[] farLooks, farOvers;
         public GroundTiles.Tile[] tiles;
         public Mesh[] solids;
-        public Mesh mesh, far;
+        public Mesh mesh, far, fine;
         public Renderer farPart;
+        public FineGround skin;
     }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -88,11 +89,16 @@ public sealed class GroundStep : RaisingStep
         {
             for (int i = 0; i < n; i++) island.normals[j * n + i] = GrassPlan.GroundNormal(island.heights, n, step, i, j);
         });
+        var g = island.Of<Made>();
+        var areas = IslandPlan.FineAreasOf?.Invoke(plan);
+        g.skin = areas != null && areas.Count > 0 ? FineGround.Of(areas, island.heights, island.colors, n, step, plan.half, plan.centre, plan.DrawnFine) : null;
+        if (g.skin != null && !g.skin.Any) g.skin = null;
+        island.fine = g.skin;
+        System.Func<int, int, bool> hole = g.skin == null ? null : g.skin.Holds;
         island.colorBytes = new Color32[n * n];
         for (int k = 0; k < n * n; k++) island.colorBytes[k] = island.colors[k];
-        var g = island.Of<Made>();
-        g.tris = GroundTiles.Grid(n, n);
-        g.tiles = GroundTiles.Across(n) > 1 ? GroundTiles.Cut(island.verts, n) : null;
+        g.tris = GroundTiles.Grid(n, n, hole);
+        g.tiles = GroundTiles.Across(n) > 1 ? GroundTiles.Cut(island.verts, n, hole) : null;
         Pack(island, g);
         island.layers = GroundLayers.Make(island.heights, n, step, plan.half, GroundLayers.WeatherFrom(island.worldSeed), plan.seed, plan.AnchorShift, GrownGroundLook.WetOf(plan));
         int m = (n - 1) / 4 + 1;
@@ -168,6 +174,16 @@ public sealed class GroundStep : RaisingStep
         var material = island.owner.material;
         g.mesh = PackedMesh("Island", g);
         g.solids = Tiles(g);
+        if (g.skin != null)
+        {
+            g.fine = RaisedIsland.MakeMesh("Island, fine", g.skin.verts, g.skin.normals, g.skin.colors, g.skin.tris);
+            g.fine.RecalculateBounds();
+            island.near.Add(RaisedIsland.Part(island.root.transform, "Ground, fine", g.fine, material));
+            var solids = new Mesh[g.solids.Length + 1];
+            System.Array.Copy(g.solids, solids, g.solids.Length);
+            solids[^1] = g.fine;
+            g.solids = solids;
+        }
         g.packed = null;
         g.packedLooks = null;
         var ground = RaisedIsland.Part(island.root.transform, "Ground", g.mesh, material);
@@ -234,8 +250,9 @@ public sealed class GroundStep : RaisingStep
         var g = island.Of<Made>();
         if (g.solids != null)
             foreach (var solid in g.solids)
-                if (solid != g.mesh) RaisedIsland.Destroy(solid);
+                if (solid != g.mesh && solid != g.fine) RaisedIsland.Destroy(solid);
         RaisedIsland.Destroy(g.mesh);
+        RaisedIsland.Destroy(g.fine);
         RaisedIsland.Destroy(g.far);
     }
 }

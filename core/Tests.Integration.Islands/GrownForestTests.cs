@@ -94,6 +94,18 @@ public class GrownForestTests
     }
 
     [TestCase(1), TestCase(13)]
+    public void TheVillageHasClearedTheForestRoundItAndThinnedItBeyond(int seed)
+    {
+        var (plan, trees) = Grown(seed);
+        float From(ForestTrees.Tree t) => (plan.centre + t.Local - plan.village).magnitude;
+        Assert.That(Tall(trees).Where(t => From(t) < GrownForest.VillageClear), Is.Empty);
+        int thin = Tall(trees).Count(t => From(t) >= GrownForest.VillageClear && From(t) < GrownForest.VillageThin);
+        int beyond = Tall(trees).Count(t => From(t) >= GrownForest.VillageThin && From(t) < 2f * GrownForest.VillageThin - GrownForest.VillageClear);
+        TestContext.Out?.WriteLine($"seed {seed}: {thin} trees in the thinned band, {beyond} in the band beyond it");
+        Assert.Less(thin, beyond);
+    }
+
+    [TestCase(1), TestCase(13)]
     public void WalkingUpAValleyFromTheVillagePassesThroughForestToTheCloud(int seed)
     {
         var (plan, trees) = Grown(seed);

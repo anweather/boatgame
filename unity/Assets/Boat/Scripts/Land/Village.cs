@@ -2,14 +2,14 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // The home village (D6; GLOSSARY: village), as it looks: grass huts in a ring round a clearing of
-// trodden earth on the home island's shore by the gap, an open shelter, logs to sit on round a fire,
+// trodden earth (since C149 drawn into the island's own ground, IslandPlan.VillageGround, where the village's plan gives one; else a disc) on the home island's shore by the gap, an open shelter, logs to sit on round a fire,
 // and a dock out into the lagoon to bring a boat to. Where it stands is the island plan's
 // (IslandPlan.village: the ground is levelled for it and no palms grow on it), so it is the same every
 // time (D2). The fire and the two torches at the dock's head are lit from dusk to dawn, by the shared
 // hour: a light to steer home by at night, and their light lies on the water (Sea.shader, _FireAt).
 // The torches are loose things (B83: Torches), the dock's two and four spares on a rack by the fire.
 // By day the fire is banked; day and night its smoke stands over the village and leans with the wind:
-// the sign of home from out at sea. No one lives in it yet. The hill path leaves it for the shrine at the
+// the sign of home from out at sea; by day a soft shadowless fill stands in each long house, the light through its door and plaited walls (C149). No one lives in it yet. The hill path leaves it for the shrine at the
 // island's top (B81: HillPath, Shrine). Laid, its parts are merged by look into whole, plain and block levels by distance
 // (F50: VillageStandIns, VillageLevels), the block laid by the same calls; its glow and smoke are drawn as they were.
 public class Village : MonoBehaviour
@@ -28,6 +28,10 @@ public class Village : MonoBehaviour
     public float seenFrom = 2700f;
 
     public static Village Instance { get; private set; }
+    public static System.Func<Transform, int, System.Func<Material, VillageLevels.Shape>, Transform> HomesDrawn;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ForgetHomesDrawn() => HomesDrawn = null;
 
     public Vector3 Fire { get; private set; }
     public Vector3 DockHead { get; private set; }
@@ -95,11 +99,17 @@ public class Village : MonoBehaviour
         var toSea = new Vector3(plan.villageWay.x, 0f, plan.villageWay.y);
         float facing = Mathf.Atan2(toSea.x, toSea.z) * Mathf.Rad2Deg;
 
-        var ground = Round("Clearing", earth, middle + Vector3.up * 0.02f, 16f, 0.04f, Quaternion.identity, false);
-        Block(earth)?.Disc(middle + Vector3.up * 0.02f, 8f, 0.04f, VillageLevels.WideSides);
-        ground.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        if (plan.VillageGround == null)
+        {
+            var ground = Round("Clearing", earth, middle + Vector3.up * 0.02f, 16f, 0.04f, Quaternion.identity, false);
+            Block(earth)?.Disc(middle + Vector3.up * 0.02f, 8f, 0.04f, VillageLevels.WideSides);
+            ground.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
 
-        for (int i = 0; i < HutPlan.Huts; i++) Hut(HutPlan.Of(seed, middle, facing, i), i);
+        var laid = HutPlan.All(seed, middle, facing);
+        for (int i = 0; i < laid.Count; i++) Hut(laid[i], i);
+        homesDrawn = HomesDrawn?.Invoke(transform, seed, Farther);
+        HomeFires();
         var back = middle - toSea * 6.5f;
         var shelter = new GameObject("Shelter").transform;
         shelter.SetParent(transform, false);
@@ -158,11 +168,24 @@ public class Village : MonoBehaviour
         shrine = Shrine.Make(plan.path, seed);
         Switches(plan, middle, toSea);
         Loom.Make(back, Quaternion.Euler(0f, facing, 0f), smoke, seed);
-        if (!Merged) return;
-        VillageStandIns.Make(this, new[] { glow }, new[] { storm, calm }, blocks, middle);
+        if (Merged)
+        {
+            foreach (var kv in farther) Block(kv.Key).Add(kv.Value);
+            VillageStandIns.Make(this, new[] { glow }, new[] { storm, calm }, blocks, middle, homesDrawn, farther);
+        }
+        if (VillageHomes.Laid != null) Roomed();
     }
 
     readonly Dictionary<Material, VillageLevels.Shape> blocks = new();
+    readonly Dictionary<Material, VillageLevels.Shape> farther = new();
+    Transform homesDrawn;
+
+    VillageLevels.Shape Farther(Material look)
+    {
+        if (look == null || !Merged) return null;
+        if (!farther.TryGetValue(look, out var s)) farther[look] = s = new VillageLevels.Shape();
+        return s;
+    }
 
     VillageLevels.Shape Block(Material look)
     {
@@ -239,11 +262,99 @@ public class Village : MonoBehaviour
 
     readonly List<HutPlan.Hut> huts = new();
 
+    readonly List<VillageRoom> rooms = new();
+    readonly List<(Light light, ParticleSystem flames, float size)> hearths = new();
+    readonly List<Light> daylit = new();
+    public const float HearthBright = 3.2f, LampBright = 1.4f, HearthSize = 0.28f, LampSize = 0.12f, HearthUp = 0.25f, LampUp = 0.3f;
+    public const float DaylightBright = 2.4f, DaylightUp = 1.6f, DaylightReach = 1.15f, DaylightFrom = 6.4f, DaylightTo = 17.6f, DaylightRises = 1.2f;
+    public static readonly Color DaylightColour = new(1f, 0.93f, 0.8f);
+
+    public IReadOnlyList<VillageRoom> Rooms => rooms;
+    public int HomeHearths => hearths.Count;
+
     public bool Indoors(Vector3 p)
     {
         foreach (var h in huts)
             if (HutPlan.Inside(h, p)) return true;
+        foreach (var r in rooms)
+            if (r.Inside(p)) return true;
         return false;
+    }
+
+    void HomeFires()
+    {
+        if (VillageHomes.Laid == null) return;
+        foreach (var h in huts) AddHearth(h.middle + Vector3.up * (HutPlan.FloorUp + HearthUp), HearthSize, h.r + 0.4f);
+        if (VillageHomes.Laid.Rooms(seed) is not { } laid) return;
+        rooms.AddRange(laid);
+        foreach (var r in rooms)
+        {
+            if (r.hearth || r.lamp) AddHearth(r.fire + Vector3.up * (r.hearth ? HearthUp : LampUp), r.hearth ? HearthSize : LampSize, r.Reach);
+            AddDaylight(r);
+        }
+    }
+
+    public const float HearthEmbers = 0.12f, DoorIn = 0.3f, DoorEye = 1f, HutWallIn = 0.04f, RoomsLitWithin = 150f;
+    readonly Vector4[] roomAt = new Vector4[IndoorLight.Rooms], roomSize = new Vector4[IndoorLight.Rooms], roomDoor = new Vector4[IndoorLight.Rooms], roomDoorTwo = new Vector4[IndoorLight.Rooms], roomFire = new Vector4[IndoorLight.Rooms], roomLamp = new Vector4[IndoorLight.Rooms];
+    int roomsLit;
+    bool roomsShown;
+
+    void Roomed()
+    {
+        foreach (var shown in GetComponentsInChildren<Renderer>(true)) shown.renderingLayerMask |= IndoorLight.Roomed;
+        foreach (var h in huts)
+        {
+            if (roomsLit >= IndoorLight.Rooms) break;
+            float floor = h.middle.y + HutPlan.FloorUp;
+            var inward = (h.middle - h.Door).normalized;
+            var door = h.Door + inward * DoorIn;
+            roomAt[roomsLit] = new Vector4(h.middle.x, floor, h.middle.z, 1f);
+            roomSize[roomsLit] = new Vector4(h.r - HutWallIn, h.peak + 0.5f, -1f, 0f);
+            roomDoor[roomsLit] = new Vector4(door.x, floor + DoorEye, door.z, h.wall - HutPlan.FloorUp);
+            roomFire[roomsLit] = new Vector4(h.middle.x, floor + HearthUp, h.middle.z, HearthEmbers);
+            roomsLit++;
+        }
+        foreach (var r in rooms)
+        {
+            if (roomsLit >= IndoorLight.Rooms) break;
+            float a = r.turn * Mathf.Deg2Rad;
+            var inward = new Vector3(r.floor.x - r.door.x, 0f, r.floor.z - r.door.z).normalized;
+            var door = r.door + inward * DoorIn;
+            roomAt[roomsLit] = new Vector4(r.floor.x, r.floor.y, r.floor.z, Mathf.Cos(a));
+            roomSize[roomsLit] = new Vector4(r.halfWide + HutWallIn, r.high + 0.5f, r.halfDeep + HutWallIn, -Mathf.Sin(a));
+            roomDoor[roomsLit] = new Vector4(door.x, r.floor.y + DoorEye, door.z, r.wall);
+            roomFire[roomsLit] = r.hearth ? new Vector4(r.fire.x, r.fire.y + HearthUp, r.fire.z, HearthEmbers) : Vector4.zero;
+            roomsLit++;
+        }
+    }
+
+    void LightRooms(Vector3 eye)
+    {
+        if (roomsLit == 0) return;
+        bool near = (eye - Fire).sqrMagnitude < RoomsLitWithin * RoomsLitWithin;
+        if (near) IndoorLight.Lit(roomAt, roomSize, roomDoor, roomDoorTwo, roomFire, roomLamp, roomsLit);
+        else if (roomsShown) IndoorLight.None();
+        roomsShown = near;
+    }
+
+    void AddDaylight(VillageRoom r)
+    {
+        var go = new GameObject("Daylight in");
+        go.transform.SetParent(transform, false);
+        go.transform.position = r.floor + Vector3.up * Mathf.Min(r.high * 0.6f, DaylightUp);
+        var light = go.AddComponent<Light>();
+        light.type = LightType.Point;
+        light.color = DaylightColour;
+        light.range = Mathf.Max(r.halfWide, r.halfDeep) * DaylightReach;
+        light.shadows = LightShadows.None;
+        daylit.Add(light);
+    }
+
+    void AddHearth(Vector3 at, float size, float reach)
+    {
+        var (light, flames) = Flames("Hearth", at, size);
+        light.range = reach;
+        hearths.Add((light, flames, size));
     }
 
     void LayPost(string what, Vector3 foot, float facing, bool race)
@@ -341,7 +452,7 @@ public class Village : MonoBehaviour
             hung[k] = Vector3.Lerp(foot, knee, 0.5f);
         }
         BuildingKit.Footing(hut, new Vector3(at.x, floor + 0.04f, at.z), 0.45f, 7, seed * 17 + i, size: 0.8f);
-        for (int m = 0; m < VillageLayout.BedsAHut; m++)
+        for (int m = 0; h.beds == null && m < VillageLayout.BedsAHut; m++)
         {
             float a = VillageLayout.BedAngle(seed, h.doorTo, i, m);
             var place = VillageLayout.BedMiddle(h, a);
@@ -550,7 +661,13 @@ public class Village : MonoBehaviour
 
     void AddFire(Vector3 at, float size)
     {
-        var go = new GameObject("Fire");
+        var (light, ps) = Flames("Fire", at, size);
+        fires.Add((light, ps, size));
+    }
+
+    (Light light, ParticleSystem flames) Flames(string name, Vector3 at, float size)
+    {
+        var go = new GameObject(name);
         go.transform.SetParent(transform, false);
         go.transform.position = at;
         var light = go.AddComponent<Light>();
@@ -561,7 +678,7 @@ public class Village : MonoBehaviour
         var ps = go.AddComponent<ParticleSystem>();
         ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         ps.useAutoRandomSeed = false;
-        ps.randomSeed = (uint)(seed * 7919 + fires.Count + 1);
+        ps.randomSeed = (uint)(seed * 7919 + fires.Count + hearths.Count * 131 + 1);
         var main = ps.main;
         main.startLifetime = new ParticleSystem.MinMaxCurve(0.5f, 0.95f);
         main.startSpeed = new ParticleSystem.MinMaxCurve(0.9f * size, 1.9f * size);
@@ -588,7 +705,7 @@ public class Village : MonoBehaviour
         var r = go.GetComponent<ParticleSystemRenderer>();
         r.sharedMaterial = flameMaterial;
         r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        fires.Add((light, ps, size));
+        return (light, ps);
     }
 
     void AddSmoke(Vector3 at)
@@ -601,8 +718,8 @@ public class Village : MonoBehaviour
         smokes.useAutoRandomSeed = false;
         smokes.randomSeed = (uint)(seed * 104729 + 5);
         var main = smokes.main;
-        main.startLifetime = 45f;
-        main.startSpeed = new ParticleSystem.MinMaxCurve(2.9f, 3.5f);
+        main.startLifetime = SmokeLasts;
+        main.startSpeed = new ParticleSystem.MinMaxCurve(SmokeRiseLeast, SmokeRiseMost);
         main.startSize = new ParticleSystem.MinMaxCurve(1.1f, 1.7f);
         main.startRotation = new ParticleSystem.MinMaxCurve(0f, 6.28f);
         main.startColor = new Color(0.8f, 0.79f, 0.77f, 1f);
@@ -610,7 +727,7 @@ public class Village : MonoBehaviour
         main.maxParticles = 320;
         main.prewarm = true;
         var emission = smokes.emission;
-        emission.rateOverTime = 3.6f;
+        emission.rateOverTime = SmokePuffs;
         var shape = smokes.shape;
         shape.shapeType = ParticleSystemShapeType.Cone;
         shape.angle = 4f;
@@ -618,12 +735,12 @@ public class Village : MonoBehaviour
         shape.rotation = new Vector3(-90f, 0f, 0f);
         var grow = smokes.sizeOverLifetime;
         grow.enabled = true;
-        grow.size = new ParticleSystem.MinMaxCurve(26f, new AnimationCurve(new Keyframe(0f, 0.04f), new Keyframe(0.3f, 0.45f), new Keyframe(1f, 1f)));
+        grow.size = new ParticleSystem.MinMaxCurve(SmokeSpreads, new AnimationCurve(new Keyframe(0f, 0.04f), new Keyframe(0.3f, 0.45f), new Keyframe(1f, 1f)));
         var fade = smokes.colorOverLifetime;
         fade.enabled = true;
         var g = new Gradient();
-        g.SetKeys(new[] { new GradientColorKey(new Color(0.55f, 0.53f, 0.5f), 0f), new GradientColorKey(Color.white, 0.25f), new GradientColorKey(Color.white, 1f) },
-            new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.9f, 0.03f), new GradientAlphaKey(0.7f, 0.5f), new GradientAlphaKey(0f, 1f) });
+        g.SetKeys(new[] { new GradientColorKey(new Color(0.55f, 0.53f, 0.5f), 0f), new GradientColorKey(SmokePale, 0.25f), new GradientColorKey(SmokePale, 1f) },
+            new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(SmokeThick, 0.03f), new GradientAlphaKey(SmokeThin, 0.5f), new GradientAlphaKey(0f, 1f) });
         fade.color = g;
         var carried = smokes.velocityOverLifetime;
         carried.enabled = true;
@@ -643,6 +760,10 @@ public class Village : MonoBehaviour
         }
         smokes.Play();
     }
+
+    public const float SmokeLasts = 26f, SmokeRiseLeast = 1.3f, SmokeRiseMost = 1.8f, SmokePuffs = 4.2f, SmokeSpreads = 12f, SmokeThick = 0.3f, SmokeThin = 0.16f;
+
+    static readonly Color SmokePale = new(0.86f, 0.86f, 0.85f);
 
     AnimationCurve smokeRise;
 
@@ -681,6 +802,26 @@ public class Village : MonoBehaviour
                 fireAt[i] = new Vector4(p.x, p.y, p.z, lit ? size * flicker : 0f);
             }
         }
+        for (int i = 0; i < hearths.Count; i++)
+        {
+            var (light, flames, size) = hearths[i];
+            if (lit != flames.isEmitting)
+            {
+                if (lit) flames.Play();
+                else flames.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+            }
+            light.enabled = lit;
+            float flicker = 0.8f + 0.13f * Mathf.Sin(t * 9.3f + i * 1.7f) + 0.08f * Mathf.Sin(t * 21.1f + i * 0.6f) + 0.05f * Mathf.Sin(t * 4.1f + i);
+            light.intensity = (size >= HearthSize ? HearthBright : LampBright) * flicker;
+        }
+        float day = Mathf.Clamp01((hour - DaylightFrom) / DaylightRises) * Mathf.Clamp01((DaylightTo - hour) / DaylightRises);
+        var eye = cam != null ? cam.transform.position : Fire;
+        for (int i = 0; i < daylit.Count; i++)
+        {
+            daylit[i].enabled = day > 0.01f && rooms[i].Inside(eye);
+            daylit[i].intensity = DaylightBright * day;
+        }
+        LightRooms(eye);
         Nearest(cam != null ? cam.transform.position : Fire, hour);
         Shader.SetGlobalVectorArray(FireAtId, fireAt);
         var sky = theSky.InScene;

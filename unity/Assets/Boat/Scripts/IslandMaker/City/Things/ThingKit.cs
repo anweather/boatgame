@@ -36,6 +36,7 @@ public static class ThingKit
         ThingTools.Into(ways);
         ThingToys.Into(ways);
         ThingYard.Into(ways);
+        HomeThingKit.Into(ways);
         return ways;
     }
 

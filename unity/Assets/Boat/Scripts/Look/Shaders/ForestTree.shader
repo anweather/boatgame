@@ -1,4 +1,4 @@
-// The forest island's trees and the islands' plants (B150, ForestShapes, ForestStand, PlantStand): moved in the wind (B165, Sway.hlsl), drawn many at a time from a buffer of their places (_Trees), coloured in their vertices (grey bark, dark leaves, amber resin that glints, its gloss in alpha), lit by the sun through the canopy's shadows and by the sky (less under the crowns, a little darker near the ground), each tree a little lighter or darker from its place and a plant's hue turned within its kind's own range (_Tint, F60), a leaf's pale underside where it is seen from behind or flicked over by a strong wind (_Undersides, the underside colour in uv2), and thinned by the air (Air.hlsl) as the island's ground is; each place's dither band in its bottom row (StandIn.hlsl, TreeLevels), so a tree crossing a line cross-fades between its two levels and one fading out thins away.
+// The forest island's trees and the islands' plants (B150, ForestShapes, ForestStand, PlantStand): moved in the wind (B165, Sway.hlsl), drawn many at a time from a buffer of their places (_Trees), coloured in their vertices (grey bark, dark leaves, amber resin that glints, its gloss in alpha), lit by the sun through the canopy's shadows and by the sky (less under the crowns, a little darker near the ground), each tree a little lighter or darker from its place and a plant's hue turned within its kind's own range (_Tint, F60), a leaf's pale underside where it is seen from behind or flicked over by a strong wind (_Undersides, the underside colour in uv2), and thinned by the air (Air.hlsl) as the island's ground is; each place's dither band in its bottom row (StandIn.hlsl, TreeLevels), so a tree crossing a line cross-fades between its two levels and one fading out thins away. A face drawn carrying the kit's room layer (the starting village's thatch) is lit as its room is where it lies in one (KitIndoors.hlsl).
 Shader "Boat/Forest Tree"
 {
     Properties
@@ -20,6 +20,7 @@ Shader "Boat/Forest Tree"
         #include "../../Air/Shaders/Air.hlsl"
         #include "Sway.hlsl"
         #include "StandIn.hlsl"
+        #include "../../World/Shaders/KitIndoors.hlsl"
 
         StructuredBuffer<float4x4> _Trees;
         float _FootLight;
@@ -118,7 +119,10 @@ Shader "Boat/Forest Tree"
                 float sunHere = CloudShadow(p.xz);
                 float3 view = normalize(_WorldSpaceCameraPos - p);
                 half3 sun = light.color * light.shadowAttenuation * sunHere;
-                half3 lit = sun * saturate(dot(n, light.direction)) + SampleSH(n) * lerp(_FootLight, 1.0, input.under);
+                half roomSky;
+                half3 roomLit;
+                bool inRoom = KitIndoors(p, n, roomSky, roomLit);
+                half3 lit = sun * saturate(dot(n, light.direction)) + SampleSH(n) * (lerp(_FootLight, 1.0, input.under) * (inRoom ? roomSky : half(1.0))) + roomLit;
                 half3 glint = sun * pow(saturate(dot(n, normalize(light.direction + view))), 40.0) * input.color.a * 1.5;
                 float back = dot(normalize(input.normalWS), view) < 0.0 ? 1.0 : input.flash;
                 half3 albedo = lerp(input.color.rgb, input.underside, back);

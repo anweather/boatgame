@@ -2,19 +2,20 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 // The shells of grass on one island's ground near the view (B98): the patch of the ground's grid GrassPlan picks
-// round the view, as a mesh, drawn GrassPlan.Shells times with Grass.shader, each shell a little higher; built again on a worker into kept lists when the view has moved 6 m (T86), only its upload on the main thread; where the island's plan keeps ground clear (C66, IslandPlan.built: a great city's floors) a texture of it cuts the blades.
+// round the view, as a mesh, drawn GrassPlan.Shells times with Grass.shader, each shell a little higher; built again on a worker into kept lists when the view has moved 6 m (T86), only its upload on the main thread; where the island's plan keeps ground clear (C66, IslandPlan.built: a great city's floors; C149, the home village's trodden ground, its edge ragged in tufts) a texture of it cuts the blades.
 public sealed class GrassShells
 {
     public static bool Hidden { get; set; }
     public static bool Few { get; set; }
 
-    static readonly int ShellId = Shader.PropertyToID("_GrassShell"), SlabId = Shader.PropertyToID("_GrassSlab"), OffId = Shader.PropertyToID("_GrassOff"), OffRectId = Shader.PropertyToID("_GrassOffRect");
+    static readonly int ShellId = Shader.PropertyToID("_GrassShell"), SlabId = Shader.PropertyToID("_GrassSlab"), OffId = Shader.PropertyToID("_GrassOff"), OffRectId = Shader.PropertyToID("_GrassOffRect"), RaggedId = Shader.PropertyToID("_GrassOffRagged");
 
     readonly IslandPlan plan;
     readonly float[] heights;
     readonly Color32[] colors;
     readonly int n;
     readonly float step;
+    readonly FineGround fine;
     readonly MaterialPropertyBlock[] shells = new MaterialPropertyBlock[GrassPlan.Shells];
     readonly MaterialPropertyBlock[] few = new MaterialPropertyBlock[GrassPlan.FewShells];
     Mesh mesh;
@@ -27,8 +28,9 @@ public sealed class GrassShells
 
     public int Triangles => triangles;
 
-    public GrassShells(IslandPlan plan, float[] heights, Color32[] colors, int n, float step, System.Action<MaterialPropertyBlock> shade)
+    public GrassShells(IslandPlan plan, float[] heights, Color32[] colors, int n, float step, System.Action<MaterialPropertyBlock> shade, FineGround fine = null)
     {
+        this.fine = fine;
         this.plan = plan;
         this.heights = heights;
         this.colors = colors;
@@ -36,7 +38,7 @@ public sealed class GrassShells
         this.step = step;
         Fill(shells, shade);
         Fill(few, shade);
-        Kept(plan.built);
+        Kept(plan.built ?? plan.VillageGround?.bare, plan.built == null ? 1f : 0f);
     }
 
     static void Fill(MaterialPropertyBlock[] blocks, System.Action<MaterialPropertyBlock> shade)
@@ -50,7 +52,7 @@ public sealed class GrassShells
         }
     }
 
-    void Kept(KeptGround kept)
+    void Kept(KeptGround kept, float ragged)
     {
         if (kept == null) return;
         off = new Texture2D(kept.wide, kept.deep, TextureFormat.R8, false, true) { name = "Grass kept off", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave };
@@ -62,6 +64,7 @@ public sealed class GrassShells
             {
                 shell.SetTexture(OffId, off);
                 shell.SetVector(OffRectId, rect);
+                shell.SetFloat(RaggedId, ragged);
             }
     }
 
@@ -73,7 +76,8 @@ public sealed class GrassShells
         Color32[] c = colors;
         int size = n;
         float grid = step;
-        return System.Threading.Tasks.Task.Run(() => b.Build(p, h, c, size, grid, at, GrassPlan.Reach + GrassPlan.MovedBy));
+        var f = fine;
+        return System.Threading.Tasks.Task.Run(() => b.Build(p, h, c, size, grid, at, GrassPlan.Reach + GrassPlan.MovedBy, f));
     }
 
     public void Draw(Material material, Camera camera, Matrix4x4 toWorld)
@@ -91,7 +95,7 @@ public sealed class GrassShells
         }
         if (!built)
         {
-            builder.Build(plan, heights, colors, n, step, at, GrassPlan.Reach + GrassPlan.MovedBy);
+            builder.Build(plan, heights, colors, n, step, at, GrassPlan.Reach + GrassPlan.MovedBy, fine);
             Upload();
         }
         else if (building == null && GrassPlan.Moved(centre, at)) building = BuildAway(at);

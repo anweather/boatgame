@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // The grass in the shader (B98), as numbers: the phases of the bands of light and dark that run down the wind over
-// the grass, from the game's clock; where grass may stand (not in the village, on its way to the dock, on the hill
+// the grass, from the game's clock; where grass may stand (not in the village, on its way to the dock (since C149 only where the village's own ground is trodden, cut by the shader through IslandPlan.VillageGround's mask), on the hill
 // path or round the shrine, nor where the island's plan says the ground is bare: a city's streets, C38; on the drawn grid, cleared a grid's diagonal wider, since the shells' grass is blended
 // between the grid's points and spilled over the path before, B245); and the patch of the ground's grid near the view
 // that the shells of grass are drawn on, each point with its generated island's look (F42, MadeLooks.Drawn) so the blades
@@ -56,7 +56,7 @@ public static class GrassPlan
             var way = plan.made.WayAt(local);
             if (way.z > 0f) clear = Mathf.SmoothStep(0f, 1f, (new Vector2(way.x, way.y).magnitude - way.z - 0.15f - grid * GridReach) / PathFade);
         }
-        if (plan.villageRound > 0f)
+        if (plan.villageRound > 0f && plan.VillageGround == null)
         {
             var v = world - plan.village;
             float round = plan.villageRound * VillageOut;
@@ -104,7 +104,7 @@ public static class GrassPlan
         int n;
         float step, half;
 
-        public void Build(IslandPlan plan, float[] heights, Color32[] colorsAt, int n, float step, Vector2 eye, float reach)
+        public void Build(IslandPlan plan, float[] heights, Color32[] colorsAt, int n, float step, Vector2 eye, float reach, FineGround fine = null)
         {
             this.plan = plan;
             this.heights = heights;
@@ -131,12 +131,39 @@ public static class GrassPlan
                 {
                     var middle = new Vector2(-half + (i + 0.5f) * step, -half + (j + 0.5f) * step);
                     if ((middle - local).sqrMagnitude > within) continue;
+                    if (fine != null && fine.Holds(i, j)) continue;
                     int a = j * n + i, b = a + 1, c = a + n, d = c + 1;
                     if (ClearAt(a) <= 0f && ClearAt(b) <= 0f && ClearAt(c) <= 0f && ClearAt(d) <= 0f) continue;
                     int ta = Take(a), tb = Take(b), tc = Take(c), td = Take(d);
                     tris.Add(ta); tris.Add(tc); tris.Add(tb);
                     tris.Add(tb); tris.Add(tc); tris.Add(td);
                 }
+            if (fine != null) Fine(fine, local, reach + step);
+        }
+
+        void Fine(FineGround fine, Vector2 local, float within)
+        {
+            bool near = false;
+            foreach (var v in fine.verts)
+                if ((new Vector2(v.x, v.z) - local).sqrMagnitude < within * within)
+                {
+                    near = true;
+                    break;
+                }
+            if (!near) return;
+            int from = verts.Count;
+            for (int k = 0; k < fine.verts.Length; k++)
+            {
+                var v = fine.verts[k];
+                var world = plan.centre + new Vector2(v.x, v.z);
+                verts.Add(v);
+                normals.Add(fine.normals[k]);
+                var c = fine.colors[k];
+                colors.Add(new Color(c.r, c.g, c.b, v.y < Lowest ? 0f : Clear(plan, world, fine.step / fine.k) * (1f - fine.grassless[k])));
+                var m = plan.made == null ? Color.clear : MadeLooks.Drawn(plan.made, new Vector2(v.x, v.z), out _, out _);
+                looks.Add(new Vector4(m.r, m.g, m.b, m.a));
+            }
+            foreach (int t in fine.tris) tris.Add(from + t);
         }
 
         float ClearAt(int k)

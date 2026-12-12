@@ -45,6 +45,8 @@ handed to it as plain data and it gives the rest; it names no island, village or
 5. **The far look** (`PathFar`, `PathEarthFar`): from `From` (45 m) to `Till` (90 m) the ragged verge gives way to a soft
    line as wide as the near earth on the mean (`Over`), so it reads as one worn line from afar and does not flicker.
 6. **Trodden areas**: `WornPath.Trodden`, drawn and stoned as any path.
+7. **Stones and roots laid by others** (C149): `Bedded` sets one stone as a path's are set, `Root` a root hanging
+   from a cut bank's lip in the earth's colour (`FineGround.Bank`); both in the same mesh.
 
 ## Gotchas
 

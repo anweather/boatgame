@@ -78,9 +78,10 @@ half3 PathEarthColour(float2 q, PathHere here, float3 verge, half3 trodden, half
 {
     half4 tint = LOAD_TEXTURE2D(_PathKinds, int2(here.kind, 0));
     half4 marks = LOAD_TEXTURE2D(_PathKinds, int2(here.kind, 1));
+    half3 hue = LOAD_TEXTURE2D(_PathKinds, int2(here.kind, 2)).rgb * 4.0;
     float tread = (1.0 - smoothstep(0.25, 0.7, here.from / here.halfWide)) * here.mapped * here.wear;
     float grit = PathNoise(q * 7.0) * 0.6 + PathNoise(q * 19.0) * 0.4;
-    half3 dust = dot(worn, half3(0.3, 0.59, 0.11)) * half3(1.3, 1.2, 1.02);
+    half3 dust = dot(worn, half3(0.3, 0.59, 0.11)) * hue;
     half3 earth = lerp(worn * (0.7 + 0.35 * grit), lerp(worn * 1.15, dust, 0.4) * (0.97 + 0.06 * grit), tread);
     earth = lerp(earth * tint.rgb, dust * (0.97 + 0.06 * grit), tint.a);
     trodden = lerp(trodden, earth, here.mapped);

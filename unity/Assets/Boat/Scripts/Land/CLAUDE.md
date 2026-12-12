@@ -653,6 +653,36 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
   (`facing`), sitting or lying (`pose`), on an edge (`Edge`, the legs over it), how many it takes (`takes`).
   `Village` lays the logs, the bench, the mats and the bell by `VillageLayout`'s numbers (land), and `RestingPlaces`
   (player: it knows the rest poses and the boats) reads its places from the same, so the two never part.
+- **The long houses' beds (C149):** where the starting village's homes are laid (`VillageHomes.Laid`, filled by the
+  city's `HomeVillageDrawn`), each long house is a `VillageRoom` (`IVillageHomes.Rooms`: its floor, turn, walls' half
+  sizes, its hearth or lamp corner and its beds); a bed is a sleeping mat its household sleeps on (`HomeVillagePlan.Beds`:
+  facing the door's half of the house, the hips `BedHips` toward it, so the head lies toward the wall), at the floor's
+  height (the feet's ground: a bed lifted to the mat's top left the sleeper in the air and stood them up). `RestingPlaces.Of`
+  adds them after the round huts' (`hut` numbered on from the round huts), and `Sailor.VillagePlaces` is made again once
+  the homes are laid. `Village.HomeFires` lights a hearth in every round hut and each long house's hearth or lamp after
+  dark (`Village.HomeHearths`), seen through the doorways; `Village.Indoors` counts the rooms. Seen (PC Editor,
+  2026-12-10, `resting.mjs --only places`): 21 beds, the long houses' 6 lain on with the eyes 0.42 to 0.43 m up.
+- **The homes' insides lit as rooms (C149, the user: insides "flat and one dimensional"):** once the village is merged
+  (`VillageStandIns`), `Village.Roomed` gives every renderer under the village `IndoorLight.Roomed` and hands the kit's
+  shader (`KitIndoors.hlsl`) a room for each round hut (round, its radius the wall's) and each long house (a box, its
+  `VillageRoom.door` and `wall`) while the eye is within `RoomsLitWithin` of the fire: a face inside a room is lit as
+  the city's rooms are (dark away from the door, the door's sky on what faces it, the hearth's embers glowing warm,
+  `HearthEmbers`), so from outside a doorway shows a pool of light falling to dark. The long houses' daylight fill
+  lights only the room the eye stands in. Rafters, purlins and ridge over a hearth are sooted; embers lie in the hearth;
+  door jambs and a head board line each long house's doorway. Pictures: `tools/views/near/home-village-light-views.txt`.
+- **Walked into by their doors (C149, the review of 2026-12-10):** the long houses', the stilt houses' and the canoe
+  shed's frames, rails, rafters, posts and thatch are drawn, not solid (`HomeVillageDrawn`'s "Homes"); what is stood on
+  or stopped by is: each long house's floor a box to its door (`FloorUnder` under it), its walls' boxes (no lintel box
+  over the doorway), the round huts' footings and the old folk's retaining wall ("Footings and walls"), a doorstep ramp
+  where a floor stands over the ground before its door (`Threshold`, `RampFrom` 2 cm, at most `RampSlope`; the feet climb
+  slopes, never a ledge over about 8 cm), the stilt houses' notched logs' ramps, the pad's own floor (`PadFloor`, a solid box
+  at the floor, under the ground's fine skin; the floor drawn as the village's trodden yard, `HomeVillageGround.OnPad`), and a flight of stone steps up the retaining wall wherever a way crosses it (`Flights`, the test
+  grounds' `WorkedGround.FlightStones`, a ramp under them), the wall's stones left out there. The bottom rail stops at
+  the doorway. The plan is laid only once the home island's plan is finished (`IslandPlan.Finished`, a property so the islands' kept fingerprints hold, after its hill path
+  is found; `HomeVillageLaid`, plain, `core/Tests.Integration.Islands/HomeVillageLaidTests`: seed 2 was laid against a
+  path still being tried). `node tools/measure/land/home-doors.mjs` stands the player by the fire and walks it along the
+  plan's ways into every home and out again: before, the long houses, the stilt houses and the shed stopped at their
+  doors and the old folk's hut at its wall; after, all nine in and out.
 - **Meeting one** (`Meets`): the free spot within `Reach` (2 m, the hand's) nearest the look within 35 degrees;
   a spot within 0.45 m of another player is taken (`Taken`, `FreeSpot`). In play (`Sailor.TakesRestingPlace`,
   `../Play/CLAUDE.md`): an empty hand closing on a spot puts the body there in the place's pose, facing its way; moving

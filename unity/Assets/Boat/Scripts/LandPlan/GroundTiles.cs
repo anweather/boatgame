@@ -25,7 +25,7 @@ public static class GroundTiles
 
     public static int To(int n, int across, int k) => (n - 1) * (k + 1) / across;
 
-    public static Tile[] Cut(Vector3[] verts, int n)
+    public static Tile[] Cut(Vector3[] verts, int n, Func<int, int, bool> hole = null)
     {
         int across = Across(n);
         var tiles = new Tile[across * across];
@@ -36,18 +36,24 @@ public static class GroundTiles
                 int w = To(n, across, ti) - i0 + 1, h = To(n, across, tj) - j0 + 1;
                 var v = new Vector3[w * h];
                 for (int j = 0; j < h; j++) Array.Copy(verts, (j0 + j) * n + i0, v, j * w, w);
-                tiles[tj * across + ti] = new Tile { verts = v, tris = Grid(w, h) };
+                tiles[tj * across + ti] = new Tile { verts = v, tris = Grid(w, h, hole == null ? null : (i, j) => hole(i0 + i, j0 + j)) };
             }
         return tiles;
     }
 
-    public static int[] Grid(int w, int h)
+    public static int[] Grid(int w, int h, Func<int, int, bool> hole = null)
     {
-        var tris = new int[(w - 1) * (h - 1) * 6];
+        int quads = (w - 1) * (h - 1);
+        if (hole != null)
+            for (int j = 0; j + 1 < h; j++)
+                for (int i = 0; i + 1 < w; i++)
+                    if (hole(i, j)) quads--;
+        var tris = new int[quads * 6];
         int t = 0;
         for (int j = 0; j + 1 < h; j++)
             for (int i = 0; i + 1 < w; i++)
             {
+                if (hole != null && hole(i, j)) continue;
                 int a = j * w + i, b = a + 1, c = a + w, d = c + 1;
                 tris[t++] = a; tris[t++] = c; tris[t++] = b;
                 tris[t++] = b; tris[t++] = c; tris[t++] = d;

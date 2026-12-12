@@ -58,7 +58,7 @@ crew's hoards, and is only moved: `Economy.Coins(crew's hoards)` is the same at 
   still counts a village as before (`CountOf`, `Counted`: a village 36 to 48, a small village 14 to 24, by the same
   seeded draw), and that count is what it makes, eats, uses, keeps and starts with (`StartCoins`, the reserve and the
   rich mark from it) and what its jobs are shared over; its people (`PeopleOf`) are the count over `CountsTimes` (a
-  village 4, a small village 2, else 1): the home village 9 to 12 in its six huts, a small village 7 to 12. So the
+  village 4, a small village 2, else 1): a village 9 to 12, a small village 7 to 12. The home village (C149, the user's approved plan) holds its plan's 24 people in nine homes (`Settlement.Home`, `HomeVillagePeople`), counted as before (`CountOf`, so its coins, stock and jobs are as they were; `EconomyTests.TheHomeVillageHoldsItsPlansPeopleAndIsCountedAsBefore`, and `HomeVillageTests` holds the plan's households to it). So the
   villages trade exactly as before and the first days play as before; the longhouse brings `LonghouseRoom` 3 people (12
   counted, as before). `new Settlement(place, kind, people, ...)` counts `people x CountsTimes`.
 - **`Market`**: `Price`, `AsksFor` (what the next unit costs), `Pays` (what the next unit sold fetches), `PriceAt`:

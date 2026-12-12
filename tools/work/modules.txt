@@ -86,7 +86,7 @@ module life     uses world landplan sky air far sea look land patches boatplan
 module boats    uses world landplan save sky air far sea look land patches boatplan materials
 module ship     uses world landplan save sky air far sea look land boats patches boatplan
 module meteor   uses world landplan save sky air far sea look land boats patches strike boatplan materials
-module city     uses world landplan save sky air far sea look land islandmaker boats talk goals boatplan citykindfaces citykind materials kit
+module city     uses world landplan paths save sky air far sea look land islandmaker boats talk goals boatplan citykindfaces citykind materials kit
 module player   uses world landplan save sky air far sea look land life boats ship patches chart boatplan materials
 module sound    uses world landplan sky air far sea land life boats ship player patches boatplan
 module net      uses world landplan save sky air far sea look land life boats ship player sound patches chart meteor boatplan menu
