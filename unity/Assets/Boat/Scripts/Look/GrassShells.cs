@@ -6,6 +6,7 @@ using UnityEngine.Rendering;
 public sealed class GrassShells
 {
     public static bool Hidden { get; set; }
+    public static bool Few { get; set; }
 
     static readonly int ShellId = Shader.PropertyToID("_GrassShell"), SlabId = Shader.PropertyToID("_GrassSlab"), OffId = Shader.PropertyToID("_GrassOff"), OffRectId = Shader.PropertyToID("_GrassOffRect"), RaggedId = Shader.PropertyToID("_GrassOffRagged");
 
@@ -16,6 +17,7 @@ public sealed class GrassShells
     readonly float step;
     readonly FineGround fine;
     readonly MaterialPropertyBlock[] shells = new MaterialPropertyBlock[GrassPlan.Shells];
+    readonly MaterialPropertyBlock[] few = new MaterialPropertyBlock[GrassPlan.FewShells];
     Mesh mesh;
     Texture2D off;
     readonly GrassPlan.Builder builder = new();
@@ -34,14 +36,20 @@ public sealed class GrassShells
         this.colors = colors;
         this.n = n;
         this.step = step;
-        for (int s = 0; s < shells.Length; s++)
-        {
-            shells[s] = new MaterialPropertyBlock();
-            shade(shells[s]);
-            shells[s].SetFloat(ShellId, (s + 1f) / shells.Length);
-            shells[s].SetFloat(SlabId, GrassPlan.Slab);
-        }
+        Fill(shells, shade);
+        Fill(few, shade);
         Kept(plan.built ?? plan.VillageGround?.bare, plan.built == null ? 1f : 0f);
+    }
+
+    static void Fill(MaterialPropertyBlock[] blocks, System.Action<MaterialPropertyBlock> shade)
+    {
+        for (int s = 0; s < blocks.Length; s++)
+        {
+            blocks[s] = new MaterialPropertyBlock();
+            shade(blocks[s]);
+            blocks[s].SetFloat(ShellId, (s + 1f) / blocks.Length);
+            blocks[s].SetFloat(SlabId, 1f / blocks.Length);
+        }
     }
 
     void Kept(KeptGround kept, float ragged)
@@ -51,12 +59,13 @@ public sealed class GrassShells
         off.LoadRawTextureData(kept.cells);
         off.Apply(false, true);
         var rect = new Vector4(kept.from.x - kept.cell * 0.5f, kept.from.y - kept.cell * 0.5f, 1f / (kept.cell * kept.wide), 1f / (kept.cell * kept.deep));
-        foreach (var shell in shells)
-        {
-            shell.SetTexture(OffId, off);
-            shell.SetVector(OffRectId, rect);
-            shell.SetFloat(RaggedId, ragged);
-        }
+        foreach (var blocks in new[] { shells, few })
+            foreach (var shell in blocks)
+            {
+                shell.SetTexture(OffId, off);
+                shell.SetVector(OffRectId, rect);
+                shell.SetFloat(RaggedId, ragged);
+            }
     }
 
     System.Threading.Tasks.Task BuildAway(Vector2 at)
@@ -98,7 +107,7 @@ public sealed class GrassShells
             receiveShadows = true,
             worldBounds = new Bounds(toWorld.MultiplyPoint3x4(bounds.center), bounds.size + Vector3.one),
         };
-        foreach (var shell in shells)
+        foreach (var shell in Few ? few : shells)
         {
             rp.matProps = shell;
             Graphics.RenderMesh(rp, mesh, 0, toWorld);
