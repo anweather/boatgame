@@ -7,35 +7,45 @@ float4 _SkyHere;
 static const float GloomDims = 0.55, DryDeckHaze = 0.12, MurkDepth = 0.4, LowestRise = 0.02;
 static const float BreakHazeInFront = 0.6, BreakHazePhase = 0.8;
 
-static const float CurtainsAway = 15000.0, CurtainsWide = 4200.0, CurtainsNarrow = 1800.0, CurtainsDark = 0.35, CurtainsGapLight = 0.15;
-static const float CurtainsStreakAcross = 60.0, CurtainsStreakDown = 300.0, CurtainsStreak = 0.12;
-static const float CurtainsFootLow = 0.001, CurtainsFootHigh = 0.006, CurtainsTopFrom = 0.03, CurtainsTopTo = 0.09;
+static const float CurtainsAway = 15000.0, CurtainsWide = 4200.0, CurtainsNarrow = 1800.0, CurtainsWarp = 1.6, CurtainsDark = 0.42, CurtainsGapLight = 0.15;
+static const float CurtainsTopLow = 0.02, CurtainsTopHigh = 0.085, CurtainsLean = 0.5;
+static const float CurtainsStreakAcross = 90.0, CurtainsStreakDown = 40.0, CurtainsStreak = 0.12;
+static const float CurtainsFootLow = 0.001, CurtainsFootHigh = 0.006;
 
 float2 CurtainsFar(float3 d)
 {
     float2 way = d.xz / max(length(d.xz), 1e-4);
-    return _WorldSpaceCameraPos.xz + way * CurtainsAway + _CloudWind.xz;
+    return _WorldSpaceCameraPos.xz + way * CurtainsAway + _CloudWind.xz + _CloudWindDir * (max(d.y, 0.0) * CurtainsAway * CurtainsLean);
 }
 
-float CurtainsShade(float2 far)
+float CurtainsAt(float2 far)
 {
-    float c = Noise2(far / CurtainsWide, 0.53) * 0.65 + Noise2(far / CurtainsNarrow, 0.11) * 0.35;
-    return lerp(1.0 + CurtainsGapLight, 1.0 - CurtainsDark, smoothstep(0.3, 0.75, c));
+    float2 warp = (float2(Noise2(far / 9000.0, 0.41), Noise2(far / 9000.0, 0.87)) - 0.5) * CurtainsWarp;
+    return Noise2(far / CurtainsWide + warp, 0.53) * 0.65 + Noise2(far / CurtainsNarrow + warp * 0.5, 0.11) * 0.35;
+}
+
+float CurtainsShade(float2 far, float rain)
+{
+    return lerp(1.0 + CurtainsGapLight, 1.0 - CurtainsDark, rain);
 }
 
 float RainCurtains(float3 d)
 {
     float2 far = CurtainsFar(d);
+    float rain = smoothstep(0.22, 0.68, CurtainsAt(far));
+    float top = lerp(CurtainsTopLow, CurtainsTopHigh, Noise2(far / 2500.0, 0.19));
+    float streak = Noise2(float2(far.x / CurtainsStreakAcross, far.y / CurtainsStreakAcross + d.y * CurtainsStreakDown), 0.29);
+    float frayed = top * lerp(0.6, 1.2, streak);
+    float hangs = 1.0 - smoothstep(frayed * 0.5, frayed, d.y);
     float foot = lerp(CurtainsFootLow, CurtainsFootHigh, Noise2(far / CurtainsNarrow, 0.67));
-    float hangs = 1.0 - smoothstep(CurtainsTopFrom, CurtainsTopTo, d.y);
-    float streak = (Noise2(far / CurtainsStreakAcross + float2(0.0, d.y * CurtainsStreakDown), 0.29) - 0.5) * smoothstep(foot * 0.4, foot, d.y);
-    float shade = CurtainsShade(far) * (1.0 + streak * 2.0 * CurtainsStreak);
+    float lines = (smoothstep(0.45, 0.8, streak) - 0.3) * smoothstep(foot * 0.4, foot, d.y);
+    float shade = CurtainsShade(far, rain) * (1.0 - lines * 2.0 * CurtainsStreak);
     return lerp(1.0, shade, hangs * saturate(_SkyHere.y));
 }
 
 float RainCurtainsOnTheLine(float3 d)
 {
-    return lerp(1.0, CurtainsShade(CurtainsFar(d)), saturate(_SkyHere.y));
+    return lerp(1.0, CurtainsShade(CurtainsFar(d), smoothstep(0.22, 0.68, CurtainsAt(CurtainsFar(d)))), saturate(_SkyHere.y));
 }
 
 struct SkyAir
