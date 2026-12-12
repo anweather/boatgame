@@ -6,7 +6,7 @@ using UnityEngine;
 public static class HomeVillage
 {
     public const float PadFrom = 0.2f, Apron = 0.9f, PlatformUp = 0.3f, FloorUp = 0.1f, StiltClear = 0.8f, StiltLowest = 0.5f, StiltApart = 1.7f, StepRise = 1.25f;
-    public const float LowGround = 2.6f, Fringe = 1.8f, FireRing = 3.6f, FireClear = 6.6f, FireFringe = 2f, ShelterClear = 3.1f;
+    public const float ShedDugIn = 0.3f, LowGround = 2.6f, Fringe = 1.8f, FireRing = 3.6f, FireClear = 6.6f, FireFringe = 2f, ShelterClear = 3.1f;
     public const float CanoeEndHigh = 1.3f, CanoeMiddleMost = 3.2f, WayRoom = 0.45f, WayStep = 0.6f, JoinGain = 0.5f, JoinAlong = 0.45f, Meander = 0.7f, Ragged = 0.3f, DoorSwing = 36f, WaterEdge = 0.3f, WashUpClear = 1.1f;
     public const int Salt = 14960, WayPasses = 80;
 
@@ -140,6 +140,8 @@ public static class HomeVillage
                 break;
         }
     }
+
+    public static float ShedEaves(HomeHut h) => Mathf.Max(h.floor, h.groundHigh - ShedDugIn) + h.wall;
 
     static void Posts(HomeVillagePlan plan, HomeHut h, float apart)
     {

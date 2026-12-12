@@ -491,7 +491,7 @@ public static class HomeVillageDrawn
         var r = Recipe("canoe shed", h.index);
         float w = h.wide * 0.5f, d = h.deep * 0.5f;
         var turn = Quaternion.Euler(0f, h.doorTo, 0f);
-        var origin = new Vector3(h.at.x, h.floor, h.at.y);
+        var origin = new Vector3(h.at.x, HomeVillage.ShedEaves(h) - h.wall, h.at.y);
         if (h.posts.Count > 0)
             for (int i = 0; i < h.posts.Count; i++)
             {
