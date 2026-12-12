@@ -627,8 +627,10 @@ ground below, the near thing) as a perceptual difference (CIE76 delta E in Lab o
 view's approved, taken and heat map side by side in `<folder>/compare/`; `take --game <arg>` passes an argument to the build (T115: `--game -force-d3d11` takes them under Direct3D 11, and `compare <that take> --golden <a Direct3D 12 take>` sets the two side by side); it exits 1 when any moved (a view in the views file with no picture taken is `NOT TAKEN` and fails, and `take` names it and exits 1, T59; a view with no
 approved picture is `NOT APPROVED`: it compares nothing and fails nothing, and the nightly's line says how many, T55); `--golden
 <folder>` compares two takes. `sheet [folder] <out.jpg>` lays a take out for the user. `approve <view|all>
-[folder]` copies the taken one into `docs/golden/`: **only after the user has seen and approved it** (a builder
-never approves its own). Two takes of one tip agree (2026-11-22: every region within its limit, the worst the whitecaps'
+[folder]` copies the taken one into `docs/golden/`: by the builder whose change moved it, when its task meant that change (the user, 2026-12-12, RULINGS): the
+before and after named in the commit; a view gone off the rails (black, blank, no sky or sea, the horizon out of place,
+a region far past its limits) or moved by nothing the task explains is a fault, not a re-take. The user sees the
+golden views once a release, each at the last release's tag beside now, on one sheet, and approves the lot. Two takes of one tip agree (2026-11-22: every region within its limit, the worst the whitecaps'
 sea, a 95th percentile of 18.4 under its `loose` 1.6); `take --tamper fog` (a fog bank over every view) moved 22 of the
 24 (not the fog bank's own view, nor the beach sand looked down at), `--tamper palm` (the palm nearest the dock moved
 4 m) only the two palm views. A batch runs `take` then `compare` once (the batch-merge skill): a view that moved is

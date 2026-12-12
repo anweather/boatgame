@@ -520,8 +520,9 @@ clone; it waits up to an hour for the graphics lock and otherwise skips the nigh
 **What to do with a failure (the curator, each morning):** read the summary's last line. For each failure in the
 night's `index.html` (what failed is first): a guard that broke since last night names its task, so reopen that task
 or make a new one with the guard's number and film; a guard that fails as it did (a problem not yet fixed) needs
-nothing; a golden view that moved is shown to the user beside its approved picture, and is either a task or, if the
-user likes it, approved (`check/golden.mjs approve <view>`); two players not agreeing, a frame rate down over 7% (one round:
+nothing; a golden view that moved is the builder's to judge (the user, 2026-12-12): moved by what its task meant to change,
+it re-takes it (`check/golden.mjs approve <view>`, the before and after named in the commit); gone off the rails or
+moved by no change that explains it, it is a task; the user sees the views once a release (`tools/CLAUDE.md`, "The golden views"); two players not agreeing, a frame rate down over 7% (one round:
 measure again before believing it) or an error of ours in a log is a task. Send the user the failing stops' films.
 
 ## The report (in place of the log, T72)
