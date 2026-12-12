@@ -302,7 +302,7 @@ Shader "Boat/Land"
                 float highUp = _GrownLook.y * smoothstep(4.0, 9.0, p.y);
                 color = lerp(color, _Earth.rgb * (0.8 + 0.3 * rough), highUp);
                 float underBlades = lerp(0.7, 1.0, smoothstep(0.3, 0.7, Noise(q * 0.7 + 83.0))) * (1.0 - smoothstep(0.5 * (_GrassSway.z + _GrassSway.w), _GrassSway.w, distance(p, _WorldSpaceCameraPos)));
-                float2 inVillageAt = (q - _VillageGroundRect.xy) * _VillageGroundRect.zw;
+                float2 inVillageAt = (qm - _VillageGroundRect.xy) * _VillageGroundRect.zw;
                 underBlades *= step(1e-6, _VillageGroundRect.z) * smoothstep(0.0, 0.08, min(min(inVillageAt.x, inVillageAt.y), min(1.0 - inVillageAt.x, 1.0 - inVillageAt.y))) * (1.0 - smoothstep(0.03, 0.2, palmShade.g));
                 float greenUnder = lerp(green, max(green, smoothstep(0.25, 0.5, green)), underBlades);
                 color = lerp(color, turf * lerp(1.0, 0.8, greenUnder - green), greenUnder);
@@ -329,7 +329,7 @@ Shader "Boat/Land"
                 trodden = PathEarthColour(qm, pathHere, verge, trodden, _Worn.rgb);
                 trodden = lerp(trodden, trodden * half3(0.62, 0.5, 0.4), 1.0 - smoothstep(0.72, 0.9, upright));
                 color = lerp(color, trodden, worn);
-                half4 village = SAMPLE_TEXTURE2D_LOD(_VillageGround, sampler_LinearClamp, (q - _VillageGroundRect.xy) * _VillageGroundRect.zw, 0);
+                half4 village = SAMPLE_TEXTURE2D_LOD(_VillageGround, sampler_LinearClamp, (qm - _VillageGroundRect.xy) * _VillageGroundRect.zw, 0);
                 [branch] if (any(village > 0.004))
                 {
                     float broken = (Noise(q * 1.3 + 5.0) - 0.5) * 0.42 + (Noise(q * 4.1 + 17.0) - 0.5) * 0.24 + (Noise(q * 13.0 + 31.0) - 0.5) * 0.1;
