@@ -77,11 +77,45 @@ public class SeaFoam : MonoBehaviour
             name = name, enableRandomWrite = true, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave,
         };
         t.Create();
+        Wipe(t);
+        return t;
+    }
+
+    static void Wipe(RenderTexture t)
+    {
         var was = RenderTexture.active;
         RenderTexture.active = t;
         GL.Clear(false, true, Color.clear);
         RenderTexture.active = was;
-        return t;
+    }
+
+    int stepsLeft = -1;
+    float givenStep;
+
+    public bool Given => stepsLeft >= 0;
+
+    public void Clear()
+    {
+        foreach (var t in new[] { now, next })
+            if (t != null) Wipe(t);
+        placed = false;
+    }
+
+    public void Build(int steps, float step)
+    {
+        Clear();
+        stepsLeft = steps;
+        givenStep = step;
+    }
+
+    public void Free() => stepsLeft = -1;
+
+    float NextStep()
+    {
+        if (!Given) return GameClock.StepAtMost(0.05f);
+        if (stepsLeft == 0) return 0f;
+        stepsLeft--;
+        return givenStep;
     }
 
     void OnDisable()
@@ -107,7 +141,7 @@ public class SeaFoam : MonoBehaviour
         var origin = sea.Origin;
         var corner = new Vector2((float)((x - size / 2) * (double)texel - origin.x), (float)((z - size / 2) * (double)texel - origin.z));
 
-        float dt = GameClock.StepAtMost(0.05f);
+        float dt = NextStep();
         float strength = sea.weather.windStrength;
         compute.SetVector(WindowId, new Vector4(corner.x, corner.y, texel, size));
         compute.SetVector(MovedId, new Vector4(movedX, movedZ, 0f, 0f));
