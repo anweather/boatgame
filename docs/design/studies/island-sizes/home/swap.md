@@ -27,8 +27,11 @@ island, so more of today's island moves than in rounds 1 and 2. This is the list
 - **Done for "this island" (C154):** the readers that mean the island itself read `IslandPlan.Extent` (the swell's lee,
   the land and sea breeze, the whirlpools' edge, the birds' colony, the far reach and the far shapes' list, the chart's
   width, top and yardstick, the plant zones, the flora's section, the sea cliffs' rays, the bench's `reef-under` through
-  `IslandPlan.UnderTheReef`). Still to do on the PC: `Sky.cs` hands the breeze's shader a disc (`breezeAt`, the extent's
-  middle and its half width), not the ellipse the core's breeze uses; check the wind's look off the ridge's ends.
+  `IslandPlan.UnderTheReef`). **Done (C174):** `Sky.cs` hands the breeze's shader the extent's ellipse (middle, shore
+  radius, turn and stretch, 9d32f074), and the breeze blows along the ellipse's outward way
+  (`LandAndSeaBreeze.Offshore`), not straight out from the island's middle 760 m west of the village: at the start
+  place it blows within 11 deg of off the nearest land (27 deg before), on seeds 1 and 6 (`GrownHomeBreezeTests`);
+  today's home, a disc, the same.
 
 ## 3. What of today's island is no longer kept, and so moves
 
