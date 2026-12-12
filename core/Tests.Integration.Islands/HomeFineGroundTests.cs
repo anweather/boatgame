@@ -13,6 +13,7 @@ public class HomeFineGroundTests
         var ground = IslandPlan.VillageGroundOf;
         var fine = IslandPlan.FineAreasOf;
         var drawnFine = IslandPlan.VillageWorksDrawnFine;
+        var reach = IslandPlan.VillageReachOf;
         try
         {
             HomeVillageLaid.Fill();
@@ -61,6 +62,7 @@ public class HomeFineGroundTests
             IslandPlan.VillageGroundOf = ground;
             IslandPlan.FineAreasOf = fine;
             IslandPlan.VillageWorksDrawnFine = drawnFine;
+            IslandPlan.VillageReachOf = reach;
         }
     }
 }

@@ -18,6 +18,18 @@ public static class HomeVillageLaid
         IslandPlan.VillageGroundOf = GroundOf;
         IslandPlan.FineAreasOf = FineAreas;
         IslandPlan.VillageWorksDrawnFine = WorkedDrawnFine;
+        IslandPlan.VillageReachOf = ReachOf;
+    }
+
+    public const float ReachEaves = 1.5f;
+
+    static float ReachOf(IslandPlan island)
+    {
+        if (!Ready(island)) return 0f;
+        float most = 0f;
+        foreach (var h in PlanOf(island).huts)
+            if (h.form != HomeForm.Shed) most = Mathf.Max(most, (h.at - island.village).magnitude + 0.5f * Mathf.Max(h.wide, h.deep) + ReachEaves);
+        return most;
     }
 
     static float WorkedDrawnFine(IslandPlan island, Vector2 xz, float h)

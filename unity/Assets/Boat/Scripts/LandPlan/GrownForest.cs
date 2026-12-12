@@ -7,6 +7,7 @@ public static class GrownForest
     public const float Cell = 8f, UnderCell = 5f, KeptClear = 24f, StreamClear = 4f, Steepest = 1.1f, Lowest = 3f, OffGround = 0.6f, Sink = 0.3f;
     public const float TallShortest = 14f, TallTallest = 24f, CloudShortest = 6f, CloudTallest = 11f, LeeShortest = 7f, LeeTallest = 12f;
     public const float BushHigh = 1.4f, FernHigh = 0.8f;
+    public const float VillageClear = 120f, VillageThin = 170f;
     public const int Most = 9000, MostUnder = 16000;
 
     public static float TreeShare(GrownZone z) => z switch
@@ -59,6 +60,7 @@ public static class GrownForest
         Scatter(plan, ground, zones, Cell, 0, MostTreeShare, 1, (xz, zone, index) =>
         {
             if (tall >= Most || U(plan, index, 1) >= TreeShare(zone)) return;
+            if (ClearedByTheVillage(plan, xz, index)) return;
             float height = zone switch
             {
                 GrownZone.CloudForest => Mathf.Lerp(CloudShortest, CloudTallest, U(plan, index, 2)),
@@ -164,6 +166,14 @@ public static class GrownForest
             var xz = plan.centre + localOf(p);
             return !OnKeptGround(plan.Grown, xz, 0f) && zones.InStream(xz);
         });
+    }
+
+    public static bool ClearedByTheVillage(IslandPlan plan, Vector2 xz, int index)
+    {
+        if (plan.villageRound <= 0f) return false;
+        float from = (xz - plan.village).magnitude;
+        if (from < VillageClear) return true;
+        return from < VillageThin && U(plan, index, 7) < Mathf.InverseLerp(VillageThin, VillageClear, from);
     }
 
     public static bool OnKeptGround(GrownHome g, Vector2 xz, float clear)
