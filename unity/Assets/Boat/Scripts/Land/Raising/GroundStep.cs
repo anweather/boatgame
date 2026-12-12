@@ -251,6 +251,7 @@ public sealed class GroundStep : RaisingStep
                 var t = g.drawn[k];
                 g.drawnMeshes[k] = PackedMesh($"Island, drawn {k + 1} of {g.drawn.Length}", t.packed, t.packedLooks, t.tris, t.bounds);
                 var part = RaisedIsland.Part(island.root.transform, $"Ground {k + 1}", g.drawnMeshes[k], material);
+                if (DrawnGround.Flat(t.bounds.size.y)) part.shadowCastingMode = ShadowCastingMode.Off;
                 if (island.ground == null) island.ground = part;
                 island.near.Add(part);
             }

@@ -1,4 +1,4 @@
-// The near ground's drawn tiles (C174): they cover the grid edge to edge, each at most DrawnGround.Quads quads a side, neighbours sharing their edge row.
+// The near ground's drawn tiles (C174): they cover the grid edge to edge, each at most DrawnGround.Quads quads a side, neighbours sharing their edge row; a flat one (the sea's floor) casts no shadow (B409).
 using NUnit.Framework;
 
 public class DrawnGroundTests
@@ -19,5 +19,13 @@ public class DrawnGroundTests
             }
             Assert.AreEqual(n - 1, at, $"n {n}: the last tile ends at the grid's edge");
         }
+    }
+
+    [Test]
+    public void OnlyAFlatTileCastsNoShadow()
+    {
+        Assert.IsTrue(DrawnGround.Flat(0f));
+        Assert.IsFalse(DrawnGround.Flat(0.01f));
+        Assert.IsFalse(DrawnGround.Flat(27.8f));
     }
 }

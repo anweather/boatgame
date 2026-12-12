@@ -221,8 +221,8 @@ place drawn from a buffer carries a dither band in its bottom row (`TreeLevels.B
 `ForestStand` cross-fades a forest square's trees from whole to plain at 240 m (its bushes at 24 m) and thins its low
 growth away at 110 m, and `PlantStand` thins an island's small plants away at 90 m and the rest at 220 m, a square
 out of the view taking its level at once. The palms are no longer a thing and an `LODGroup` each: `PalmStand` draws an
-island's palms from buffers with `Boat/Palm Stand` (Boat/Palm's Lit passes; each level's five shapes in one buffer,
-a palm's corners pulled by its shape, so a level is one draw for the trunks and one for the fronds), whole within
+island's palms from buffers with `Boat/Palm Stand` (Boat/Palm's Lit passes; since B409 each level's five shapes its own
+mesh, a draw a shape and part; before it each level's five shapes in one buffer and a palm's corners pulled by its shape), whole within
 140 m of each palm and plain past it, cross-faded the same way. Changed the same day: the old palms' 140 m line was
 stretched to about 280 m by the PC quality's LoD bias of 2, so moving them to a true 140 m made palms 140 to 280 m off
 plain (lighter fronds); asked whether to keep 140 m or the old look, Andrew chose "Whole to 280 m": `PalmWholeTo` was

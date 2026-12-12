@@ -51,12 +51,13 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   fallen palms at 220 m; each over half a second (`FadeSeconds`) by a dither band each place carries in its bottom row
   (`TreeLevels.Banded`, `Scripts/Look/Shaders/StandIn.hlsl`, read by `Boat/Forest Tree`), a square out of the view taking its
   level at once. The palms are no longer a thing and an `LODGroup` each: `PalmStand` draws an island's palms many at a
-  time with `Boat/Palm Stand` (Boat/Palm's Lit look; its corners pulled from the five shapes of a level in one buffer,
-  so a level is one draw for the trunks and one for the fronds), whole within 180 m of each palm's middle (280 m before the user's ruling of 2026-12-12, C174)
+  time with `Boat/Palm Stand` (Boat/Palm's Lit look; each shape of a level its own mesh, one draw for the trunks and one
+  for the fronds a shape: B409, before it a level's five shapes shared one draw pulling every triangle's corners from
+  buffers, each palm as many as the largest shape's), whole within 180 m of each palm's middle (280 m before the user's ruling of 2026-12-12, C174)
   (`PalmWholeTo`; the old 140 m line as the PC quality's LoD bias of 2 stretched it, Andrew's choice) and plain past it, cross-faded the same way,
   and past 600 m (`PalmPlainTo`, C158) distant (`PalmShape.Detail.Distant`: a short rib and three broad leaflets a side,
   about a fifth of the plain palm's corners; the grown home's 3,791 palms are mostly that far off), the three bands
-  meeting with no gap (`TreeLevels.Plain(shown, whole, distant)`, `Distant`). Only the palms within 80 m of the eye (`ShadowReach`) cast a shadow (B401): one draw is one batch of every palm in it, drawn again into each of the near shadows' four cascades, so before it the whole island's palms within 280 m went into all four, 2.5 to 3 million triangles a frame in the village views; past 80 m no palm's shadow reaches the 50 m the shadows are drawn to. Up to 12 calls a frame (each of the three levels and two parts, shading or not). Home's palms from 959 draws to 4 calls a frame and
+  meeting with no gap (`TreeLevels.Plain(shown, whole, distant)`, `Distant`). Only the palms within 80 m of the eye (`ShadowReach`) cast a shadow (B401): one draw is one batch of every palm in it, drawn again into each of the near shadows' four cascades, so before it the whole island's palms within 280 m went into all four, 2.5 to 3 million triangles a frame in the village views; past 80 m no palm's shadow reaches the 50 m the shadows are drawn to. Up to 60 calls a frame (each of the three levels, five shapes and two parts, shading or not); a square of palms all at their levels and wholly on one side of each line is passed over each frame (B409). The forest's whole trees cast shadows only within the same 80 m (`ForestStand.ShadowReach`, B409; they were drawn into the four cascades to 240 m). Home's palms from 959 draws to 4 calls a frame and
   their shadows (in the Editor, within the frame's noise). `TreeLevels.Off` (`-no-tree-standins`) draws them as before (the palms as things, read when an island is
   raised). `TreeLevelsTests` (core); `node tools/measure/land/tree-standins.mjs <folder> [--film]` pictures and films
   home and the forest island before and after and counts the pops.
@@ -110,6 +111,15 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   place). Coarse far tiles (every 4th point, skirted) were tried and dropped: the GPU's time looking down off the start
   rose 2.3 to 3.1 ms. What is still dearer than today's island is mostly not the ground (the counts: hurricane 10.1 M
   triangles against 1.7 M): the palms and plants of the bigger island, left for a task of its own.
+- **What the bigger island's views cost, won back (B409):** a flat tile (the sea's floor round the island,
+  `DrawnGround.Flat`) casts no shadow; the rocks, one mesh for the whole island before (214k triangles on the grown
+  home, drawn into every shadow cascade from anywhere near it), are drawn in squares of `DrawnRocks.Square` (256 m, cut
+  on the worker; the collider keeps the one mesh); together looking down off the start 2.39 M to 1.11 M triangles. The
+  ground's shader works out a path's trodden colour only where the ground is worn (`worn > 0`, the cracks' `fwidth`
+  taken before the branch) and the wet sand's warp only near the wet square (`WetSandNear`); the path kit's verge
+  (`PathVerge`) stops after its first three noises where it is wholly grass or wholly earth; the grass's blades
+  (`Grass.shader`) skip a root that cannot reach the shell before reading its verge, and a fragment where no grass grows
+  at once. Each gives the same picture: only work whose result was thrown away is skipped.
 - **The near ground packed off the main thread (T79):** `GroundStep.Make` (on the island maker's worker) packs the near
   ground's vertices as the mesh holds them (position, normal, colour and the made island's look, one interleaved
   buffer, `GroundStep.Packed`, `PackedLooks`) and its bounds, so `GroundStep.Raise` on the main thread is one copy into
