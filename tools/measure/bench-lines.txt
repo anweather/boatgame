@@ -10,7 +10,7 @@ swell-sea        189
 sunset           150
 island           156
 island-ashore    207
-hurricane        217
+hurricane        194
 looking-down     350
 wreck-beach      183
 village-night    221
