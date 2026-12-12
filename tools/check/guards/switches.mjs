@@ -10,5 +10,5 @@ export function notSeen(out) {
 
 export default wrapped({
   name: 'switches', task: 'T49', what: 'the peg and the switches worked by a joiner, seen by the host', unit: 'checks not met', order: 72, editorTool: false, build: true,
-  tool: 'make/net.mjs', args: (ctx) => [path.join(ctx.folder, 'net'), '60', 'local', 'switches'], measure: notSeen, timeoutSeconds: 400,
+  tool: 'make/net.mjs', args: (ctx) => [path.join(ctx.folder, 'net'), '120', 'local', 'switches'], measure: notSeen, timeoutSeconds: 400,
 });
