@@ -31,6 +31,16 @@ float GroundGreen(float height, float upright, float rough, float patchy)
     return smoothstep(1.7, 3.6, height + (patchy - 0.5) * 2.2 + (rough - 0.5) * 0.8) * smoothstep(0.45, 0.62, upright);
 }
 
+float GrassClump(float2 local)
+{
+    return GroundNoise(local * 0.27 + 5.3) * 0.6 + GroundNoise(local * 0.113 + 17.9) * 0.4;
+}
+
+float GrassTussock(float2 local)
+{
+    return smoothstep(0.25, 0.75, GroundNoise(local * 0.6 + 7.7));
+}
+
 float GroundBare(float rockMark, float upright, float rough, float height)
 {
     return max(rockMark, (1.0 - smoothstep(0.42, 0.58, upright + (rough - 0.5) * 0.12)) * smoothstep(0.3, 1.2, height));
@@ -62,6 +72,11 @@ GroundLayer GroundLayersAt(float2 local, float4 mapRect, float upright, float cr
     float worn = m.a * smoothstep(0.3, 0.55, fine * 0.4 + near * 0.6);
     l.earth = saturate(max(steep * 0.85, worn));
     return l;
+}
+
+float GrassLawn(float cover, float green, GroundLayer l)
+{
+    return smoothstep(0.55, 0.85, cover) * smoothstep(0.45, 0.75, green) * (1.0 - smoothstep(0.3, 0.7, l.dry)) * (1.0 - smoothstep(0.2, 0.6, l.earth));
 }
 
 half3 GroundTurf(GroundLayer l, half3 grass, half3 lush, half3 dry, half3 earth, float rough)

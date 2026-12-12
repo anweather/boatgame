@@ -1,0 +1,12 @@
+# F65: the grass behind the home beach, under the palms and on the dunes, at noon and low sun; the hill's lawn beside
+# it, which must not change. Seed 1, the shared clock held at 2400 s.
+# node tools/views/views.mjs tools/views/near/f65-beach-grass-views.txt <folder>
+# name  hour  place  yaw  pitch  fov  weather  with  near
+beach-sand-noon     12    palm           out       -35  60  -   -  -
+beach-sand-low      17.2  palm           out       -35  60  -   -  -
+palm-ground-noon    12    palm           out       -12  60  -   -  -
+palm-ground-low     17.2  palm           out       -12  60  -   -  -
+dock-inland-noon    12    dock:-30,1.7   village   -10  60  -   -  -
+dock-inland-low     17.2  dock:-30,1.7   village   -10  60  -   -  -
+dunes-down          11    palm           village   -40  60  -   -  -
+hill-lawn           10    hill:6         village   -12  60  -   -  -

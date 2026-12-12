@@ -4,7 +4,7 @@
 // colour says where: r reef, g rock, b the hill path's worn earth). Lit by the sun and the sky, with shadows.
 // Palms shade it (B92, PalmPlan): the island's palm shade map darkens the earth round each trunk's foot (r)
 // and keeps the sky's light off the ground under each crown (g).
-// The grass in layers (B93, GroundLayers.hlsl): lush, dry and bare earth from the island's layer map. Where thin grass grows on sand (green part way) in the home village's ground and out of the palms' shade (its lawns; the shore's grass under the palms keeps its sand between blades, F63) the ground under its blades is toned toward the turf, in clumps, as far as the blades are drawn, so the sand does not show pale between them.
+// The grass in layers (B93, GroundLayers.hlsl): lush, dry and bare earth from the island's layer map.
 // The grass's colour moves with the wind (B98, GrassWind.hlsl): bands of the blades' pale side running downwind.
 // Each island its own colours (B149, GroundPalette): the forest island's black sand, moss, fern and dark basalt come
 // in a property block, with how wet it is (_Wet): darker damp ground, glossy rock and puddles in the flat hollows;
@@ -301,11 +301,7 @@ Shader "Boat/Land"
                 input.made.rgb = lerp(input.made.rgb, lerp(grained, GrassBent(grained, input.bend), 0.25), saturate(input.made.a - 1.0));
                 float highUp = _GrownLook.y * smoothstep(4.0, 9.0, p.y);
                 color = lerp(color, _Earth.rgb * (0.8 + 0.3 * rough), highUp);
-                float underBlades = lerp(0.7, 1.0, smoothstep(0.3, 0.7, Noise(q * 0.7 + 83.0))) * (1.0 - smoothstep(0.5 * (_GrassSway.z + _GrassSway.w), _GrassSway.w, distance(p, _WorldSpaceCameraPos)));
-                float2 inVillageAt = (qm - _VillageGroundRect.xy) * _VillageGroundRect.zw;
-                underBlades *= step(1e-6, _VillageGroundRect.z) * smoothstep(0.0, 0.08, min(min(inVillageAt.x, inVillageAt.y), min(1.0 - inVillageAt.x, 1.0 - inVillageAt.y))) * (1.0 - smoothstep(0.03, 0.2, palmShade.g));
-                float greenUnder = lerp(green, max(green, smoothstep(0.25, 0.5, green)), underBlades);
-                color = lerp(color, turf * lerp(1.0, 0.8, greenUnder - green), greenUnder);
+                color = lerp(color, turf, green);
                 float litter = _LitterShare * (1.0 - layer.dry);
                 half3 leaves = _Litter.rgb * (0.8 + 0.4 * rough) * lerp(half3(0.85, 0.9, 1.0), half3(1.1, 1.0, 0.85), Noise(q * 1.7));
                 color = lerp(color, leaves, litter * green);
