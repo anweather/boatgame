@@ -422,6 +422,17 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
         a.windStrength == b.windStrength && a.seaBelow == b.seaBelow && a.gusts == b.gusts && a.windToward == b.windToward && a.swellHeight == b.swellHeight
         && a.swellLength == b.swellLength && a.swellToward == b.swellToward;
 
+    void Start() => ReadyBeforeBoatsAreLaid();
+
+    void ReadyBeforeBoatsAreLaid()
+    {
+        var cam = ViewCamera();
+        FindBend(cam);
+        FollowStorms(cam);
+        Follow(cam);
+        advancedTo = double.NaN;
+    }
+
     void Update()
     {
         using var cost = Cost.Of("Sea.Update");
