@@ -215,7 +215,7 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
 ## Its bones (C49, the user: "more curve and more taper")
 
 - **Every bone of every recipe changes together, and no recipe had to:** the drawer (`KitMesh`) draws a box or round
-  post in a bone look (`KitMesh.Bones`: `bone.rib`, `bone.vertebra`) as that bone fitted in it: a rib a rod of 8 sides,
+  post in a bone look (the look's own `CityLook.Bone`, C173: `bone.rib`, `bone.vertebra`) as that bone fitted in it: a rib a rod of 8 sides,
   oval as its box, thick at its lower end and tapering to its tip, its heads swollen and a long one bowed; a vertebra a
   waisted drum with stubs of its two side processes and its spine. `KitParts.Arch` is two ribs, one from each foot, in
   short segments tapering to 0.6 of the foot at the crown, each running a little past it so they meet and cross at their
@@ -950,7 +950,7 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   lights, 4.5 m with no shadow, lit a room's walls through them; the sun's leaks through thin kelp): its light is the
   shader's alone.
 - **Poor, middling, well-off (C69):** a room's pieces are drawn in their stuff by the household's standing
-  (`KitMesh.ByStanding`: a poor household's ` worn`, a well-off one's ` fine`; `WornOf`, `FineOf`): worn bone and rye
+  (`KitMesh.ByStanding`: a poor household's ` worn`, a well-off one's ` fine`; `WornOf`, `FineOf`, each from the look's own `CityLook.WornTint` and `FineTint` since C173, a look with none the plain default): worn bone and rye
   greyed and dulled, baleen weathered grey; fine bone oiled to honey, rye dyed red-brown, baleen new and black. The guide
   names no dye (`materials.md`): the red-brown rye is the curator's to keep or change. Mawas's poor all live in kelp
   huts; no rib house there is a poor household's.
