@@ -10,10 +10,10 @@ swell-sea        23
 sunset           17
 island           18
 island-ashore    23
-hurricane        27
-looking-down     32
+hurricane        22
+looking-down     30
 wreck-beach      21
-village-night    28
+village-night    20
 dock-night       22
 reef-under       33
 the-storm        35
@@ -21,7 +21,7 @@ surf             20
 flax             23
 glass            21
 glass-night      21
-torch-night      27
+torch-night      20
 fog-sea          22
 fog-island       19
 fog-night        29
