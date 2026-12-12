@@ -52,7 +52,7 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   (`TreeLevels.Banded`, `Scripts/Look/Shaders/StandIn.hlsl`, read by `Boat/Forest Tree`), a square out of the view taking its
   level at once. The palms are no longer a thing and an `LODGroup` each: `PalmStand` draws an island's palms many at a
   time with `Boat/Palm Stand` (Boat/Palm's Lit look; its corners pulled from the five shapes of a level in one buffer,
-  so a level is one draw for the trunks and one for the fronds), whole within 280 m of each palm's middle
+  so a level is one draw for the trunks and one for the fronds), whole within 180 m of each palm's middle (280 m before the user's ruling of 2026-12-12, C174)
   (`PalmWholeTo`; the old 140 m line as the PC quality's LoD bias of 2 stretched it, Andrew's choice) and plain past it, cross-faded the same way,
   and past 600 m (`PalmPlainTo`, C158) distant (`PalmShape.Detail.Distant`: a short rib and three broad leaflets a side,
   about a fifth of the plain palm's corners; the grown home's 3,791 palms are mostly that far off), the three bands
