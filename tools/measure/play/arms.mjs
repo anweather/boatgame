@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Each side's hand buttons move only that side's arm (B319, the user: "L1 and L2 should be with the left arm, and R1 and R2 should move the right arm"): Play mode in the open Editor, aboard the raft off the village with both hands empty, looking up at the sky so nothing is aimed at; a gamepad made by the Input System holds each of the left trigger, the left bumper, the right trigger and the right bumper alone, then each side's two together, and reads both wrists in the raft's frame (the mean of every frame over six seconds, MeanSeconds: the idle's breathing and the deck's motion move a wrist 0.025 m between two reads, and on the grown home island's start, less sheltered from the swell (C174), the mean of twelve reads over a third of a second still moved 0.024 m) against where they were with nothing held. The other arm's wrist must move under 0.02 m, the pressed side's over 0.2 m.
+// Each side's hand buttons move only that side's arm (B319, the user: "L1 and L2 should be with the left arm, and R1 and R2 should move the right arm"): Play mode in the open Editor, aboard the raft off the village with both hands empty, looking up at the sky so nothing is aimed at; a gamepad made by the Input System holds each of the left trigger, the left bumper, the right trigger and the right bumper alone, then each side's two together, and reads both wrists in the player's body's frame (its chest's: the curator, 2026-12-12, as the raft rocks more off the bigger home island and the body sways with it; the mean of every frame over six seconds, MeanSeconds: the idle's breathing and the deck's motion move a wrist 0.025 m between two reads, and on the grown home island's start, less sheltered from the swell (C174), the mean of twelve reads over a third of a second still moved 0.024 m) against where they were with nothing held. The other arm's wrist must move under 0.02 m, the pressed side's over 0.2 m.
 import * as editor from '../../lib/editor.mjs';
 
 const usage = `node tools/measure/play/arms.mjs
@@ -11,7 +11,8 @@ export const OtherArmMost = 0.02, OwnArmLeast = 0.2, MeanSeconds = 6;
 
 const pre = `var s = Sailor.Mine; var inv = System.Globalization.CultureInfo.InvariantCulture;
 UnityEngine.InputSystem.Gamepad Pad() { foreach (var d in UnityEngine.InputSystem.InputSystem.devices) if (d.name.StartsWith("ArmsPad")) return (UnityEngine.InputSystem.Gamepad)d; return null; }
-UnityEngine.Vector3 Wrist(int i) { var w = s.Robot != null ? s.Robot.HandAt(i) : s.GetComponentInChildren<Arms>(true).Hand(i).position; return s.boat != null ? s.boat.transform.InverseTransformPoint(w) : w; }`;
+UnityEngine.Vector3 Wrist(int i) { var w = s.Robot != null ? s.Robot.HandAt(i) : s.GetComponentInChildren<Arms>(true).Hand(i).position; return Body().InverseTransformPoint(w); }
+UnityEngine.Transform Body() { var a = s.Robot != null ? s.Robot.GetComponentInChildren<UnityEngine.Animator>(true) : null; var c = a != null ? (a.GetBoneTransform(UnityEngine.HumanBodyBones.UpperChest) ?? a.GetBoneTransform(UnityEngine.HumanBodyBones.Chest)) : null; return c != null ? c : s.transform; }`;
 const ev = async (code) => editor.text(await editor.evaluate(`${pre} ${code}`));
 
 const held = [
