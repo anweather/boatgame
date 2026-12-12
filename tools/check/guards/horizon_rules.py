@@ -115,13 +115,18 @@ class Picture:
         self.seen = any(0.0 <= v <= 1.0 for v in rows)
         self.mask = grown(thing(outline), 1) if outline else bytearray(W * H)
         self.land = bytearray(W * H)
+        self.seen_land = bytearray(W * H)
         if nosea and os.path.exists(nosea):
             bare = luma(small(nosea))
+            hazes = [v for v in self.haze() if v is not None]
+            haze = median(hazes) if hazes else None
             for x in range(W):
                 for y in range(max(int(math.ceil(self.ys[x])), 0), H):
                     i = y * W + x
                     if abs(self.p[i] - bare[i]) <= land_same:
                         self.land[i] = 1
+                        if haze is not None and abs(bare[i] - haze) > STEP_LEAST:
+                            self.seen_land[i] = 1
 
     def rows_of(self, x, lo, hi):
         a, b = int(math.floor(self.ys[x] + lo * self.d)), int(math.ceil(self.ys[x] + hi * self.d))
@@ -207,19 +212,20 @@ def under_line_at(eye, world_km, metres):
     return math.degrees(math.atan(eye / metres + bend) - dip)
 
 
-def far_band_to(far_band, eye, world_km):
-    return max(far_band[0], under_line_at(eye, world_km, far_band[1])) if eye > 0 else far_band[0]
+def far_band_to(far_band, eye, world_km, sun=-1.0):
+    past = far_band[2] if len(far_band) > 2 and regime(sun) != "night" else far_band[1]
+    return max(far_band[0], under_line_at(eye, world_km, past)) if eye > 0 else far_band[0]
 
 
 def untextured(pic, sun=1.0, far_band=None, eye=0.0, world_km=0.0):
     tex = texture(pic.p)
     region = bytearray(W * H)
-    sea_from = max(SEA_FROM, far_band_to(far_band, eye, world_km)) if far_band_excused(pic, sun, far_band) else SEA_FROM
+    sea_from = max(SEA_FROM, far_band_to(far_band, eye, world_km, sun)) if far_band_excused(pic, sun, far_band) else SEA_FROM
     for x in range(W):
         rng = pic.rows_of(x, sea_from, SEA_TO) if pic.seen else range(H)
         for y in rng:
             i = y * W + x
-            if not pic.mask[i] and tex[i] < TEXTURE_STEP and pic.p[i] < CLIPPED and (pic.seen or pic.bluish[i] >= SEA_BLUE):
+            if not pic.mask[i] and not pic.seen_land[i] and tex[i] < TEXTURE_STEP and pic.p[i] < CLIPPED and (pic.seen or pic.bluish[i] >= SEA_BLUE):
                 region[i] = 1
     best = {"lit": [], "dark": []}
     for part in patches(region):
