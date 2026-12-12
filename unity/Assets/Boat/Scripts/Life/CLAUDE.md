@@ -70,6 +70,11 @@ and the rock roofs of the tunnels under the reef (`IslandPlan.Tunnels`).
 - `Reef.shader` sways a thing by its uv (x how much, y its own time); the tunnels' roofs are given zero uvs, so they
   stand still.
 
+**An island's schools are worked out once (C174):** `Shoal.Of(plan)` keeps an island's schools and packs (a weak
+table by its plan), so `Shoal.Near` only gathers them: on the grown home it walked the island's depths each time, about
+370 ms a look under the scripted clock. The reef's roof grid (`Reef.RoofHeights`) works its rows across the cores; under
+the scripted clock its parts are named in the cost lines (`Reef.Near`, `Reef.Grow`, `Reef.RoofHeights`, `Reef.Build`).
+
 **A patch's work is spread (T90):** each patch first measures where a tunnel's roof would be (`Reef.RoofHeights`,
 two of the island's heights at each point of a 0.7 m grid, about 15 ms on the PC) on a worker thread, then grows its
 rows, as many a frame as fit `FrameWork` (each row `RowWork` and the points it adds: a row with nothing in it about
@@ -77,7 +82,15 @@ rows, as many a frame as fit `FrameWork` (each row `RowWork` and the points it a
 its triangles; its normals; its bounds. Before, the roof's grid was measured in the frame the patch began, for every
 patch of an island with tunnels, so aboard off the village about 26 frames a minute took 18 to 22 ms. Under the
 scripted clock (`GameClock.Scripted`) a patch is made as before (`RowsAFrame`, 6 rows a frame, the roof's grid and the
-mesh in one frame each), so a scripted run's lines are the same.
+mesh in one frame each), so a scripted run's lines are the same; on the grown home (C174) one row a frame
+(`GrownRowsAFrame`: its heights cost about 78 us a point against today's 4).
+
+**The roof's grid only where a tunnel reaches (C174):** `IslandPlan.TunnelsMayReach` says, from the bent bearing alone
+(a tunnel lowers the reef only within 4.65 m / (0.75 reefAt) of its bearing), whether a tunnel may change the ground
+at a point; a patch none of whose points it may reach skips the grid (`Reef.TunnelsMayReach`, on the calling thread),
+the same roofs to the bit (`TunnelsReachTests`: every place a tunnel cuts is caught, seeds 1, 6, 13, today's and grown).
+Before, the grown home's first patch waited 1.2 s in a scripted frame for the grid's rows on a pool busy making the
+island.
 
 ## Other shapes from numbers (`Look/`)
 

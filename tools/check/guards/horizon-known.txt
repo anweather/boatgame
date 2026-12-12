@@ -15,3 +15,4 @@ hz-0000-wind4 haze a night sea in a strong wind: its foam under the line paler t
 hz-0618-storm haze a low sun under a storm: the rain's grey under the line before the foam begins, 1.2 degrees (develop on the Mac 1.17, B389)
 flat-500m-noon haze the flat world from 500 m: the haze's pale band at the line stands a degree over the sea (develop on the Mac 1.00, B389)
 flat-500m-sunset haze the flat world from 500 m at sunset: the haze's band at the line stands a degree over the sea (develop on the Mac 1.00, B389)
+near-palm-noon near the starting village's shelter (C149) stands behind the palm on the line; the palm's frond shadow on its thatch roof makes the roof differ with and without the palm (20.3 on the bigger island, 17.2 on today's; limit 16; the curator, 2026-12-12)

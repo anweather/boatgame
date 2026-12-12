@@ -142,7 +142,7 @@ return t;`;
     await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sailor.Mine != null && OwnRafts.Instance != null && Village.Instance != null' });
     await editor.until('return DockBell.Instance != null && Bollard.All.Count > 0;', { seconds: 30, what: 'the dock built' });
     await editor.evaluate('var r = OwnRafts.Instance.Strike(); return r != null ? r.name : "none";');
-    await editor.until('return OwnRafts.Instance.rafts[0].Resting;', { seconds: 30, what: 'a raft brought to the berth' });
+    await editor.until('return OwnRafts.Instance.rafts[0].Afloat.Resting;', { seconds: 30, what: 'a raft brought to the berth' });
     console.log(`at the start: ${editor.text(await editor.evaluate(state))}`);
     await editor.evaluate(`var r = OwnRafts.Instance.rafts[0]; var p = IslandPlan.Home(Village.Instance.seed); var way = new UnityEngine.Vector3(p.villageWay.x, 0f, p.villageWay.y).normalized;
 var at = new UnityEngine.Vector3(p.dockFrom.x, 1.1f, p.dockFrom.y) + way * (p.dockLength * 0.45f);
@@ -203,7 +203,7 @@ r.Afloat.TiedTo != null ? string.Format(inv, " tied to post {0} on {1:0.00} m", 
     await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sailor.Mine != null && OwnRafts.Instance != null && Village.Instance != null' });
     await editor.until('return DockBell.Instance != null && Bollard.All.Count > 0;', { seconds: 30, what: 'the dock built' });
     await editor.evaluate('var r = OwnRafts.Instance.Strike(); return r != null ? r.name : "none";');
-    await editor.until('return OwnRafts.Instance.rafts[0].Resting;', { seconds: 30, what: 'a raft brought to the berth' });
+    await editor.until('return OwnRafts.Instance.rafts[0].Afloat.Resting;', { seconds: 30, what: 'a raft brought to the berth' });
     console.log(`at the start: ${editor.text(await editor.evaluate(state))}`);
     await editor.evaluate('var r = OwnRafts.Instance.rafts[0]; Sailor.Mine.Board(r); return 1;');
     await editor.seconds(2);

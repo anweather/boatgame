@@ -49,8 +49,11 @@ public sealed class RaisedIsland
 
     public T Of<T>() where T : class, new()
     {
-        if (!state.TryGetValue(typeof(T), out var o)) state[typeof(T)] = o = new T();
-        return (T)o;
+        lock (state)
+        {
+            if (!state.TryGetValue(typeof(T), out var o)) state[typeof(T)] = o = new T();
+            return (T)o;
+        }
     }
 
     public Vector3 Centre => new(plan.centre.x, 0f, plan.centre.y);
