@@ -67,6 +67,8 @@ public sealed class GroundStep : RaisingStep
         island.normals = new Vector3[n * n];
         island.colors = new Color[n * n];
         var made = plan.made;
+        var areasOf = IslandPlan.FineAreasOf;
+        var laying = areasOf == null ? null : System.Threading.Tasks.Task.Run(() => areasOf(plan));
         island.looks = made != null ? new Vector4[n * n] : null;
         island.overs = made != null ? new Vector4[n * n] : null;
         void Row(int j)
@@ -90,7 +92,7 @@ public sealed class GroundStep : RaisingStep
             for (int i = 0; i < n; i++) island.normals[j * n + i] = GrassPlan.GroundNormal(island.heights, n, step, i, j);
         });
         var g = island.Of<Made>();
-        var areas = IslandPlan.FineAreasOf?.Invoke(plan);
+        var areas = laying?.Result;
         g.skin = areas != null && areas.Count > 0 ? FineGround.Of(areas, island.heights, island.colors, n, step, plan.half, plan.centre, plan.DrawnFine) : null;
         if (g.skin != null && !g.skin.Any) g.skin = null;
         island.fine = g.skin;

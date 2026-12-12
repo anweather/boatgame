@@ -70,6 +70,11 @@ and the rock roofs of the tunnels under the reef (`IslandPlan.Tunnels`).
 - `Reef.shader` sways a thing by its uv (x how much, y its own time); the tunnels' roofs are given zero uvs, so they
   stand still.
 
+**An island's schools are worked out once (C174):** `Shoal.Of(plan)` keeps an island's schools and packs (a weak
+table by its plan), so `Shoal.Near` only gathers them: on the grown home it walked the island's depths each time, about
+370 ms a look under the scripted clock. The reef's roof grid (`Reef.RoofHeights`) works its rows across the cores; under
+the scripted clock its parts are named in the cost lines (`Reef.Near`, `Reef.Grow`, `Reef.RoofHeights`, `Reef.Build`).
+
 **A patch's work is spread (T90):** each patch first measures where a tunnel's roof would be (`Reef.RoofHeights`,
 two of the island's heights at each point of a 0.7 m grid, about 15 ms on the PC) on a worker thread, then grows its
 rows, as many a frame as fit `FrameWork` (each row `RowWork` and the points it adds: a row with nothing in it about

@@ -91,7 +91,7 @@ public class Reef : MonoBehaviour
             nextLook = GameClock.Next(1f);
             if (GameClock.Scripted)
             {
-                IslandPlan.Near(seed, eye, within, islands);
+                using (Cost.Of("Reef.Near")) IslandPlan.Near(seed, eye, within, islands);
                 looked = true;
             }
             else
@@ -161,6 +161,7 @@ public class Reef : MonoBehaviour
         if (growing == null) return;
         int most = GameClock.Scripted ? RowsAFrame : MostStepsAFrame;
         sliceFrom = GameClock.WorkerSeconds;
+        using var rows = Cost.Of("Reef.Grow");
         for (int row = 0; row < most; row++)
         {
             if (growing.MoveNext())
@@ -242,7 +243,7 @@ public class Reef : MonoBehaviour
         if (shape.verts.Count == 0) yield break;
         if (GameClock.Scripted)
         {
-            made.growth = shape.Build($"Reef {plan.seed} {x} {z}");
+            using (Cost.Of("Reef.Build")) made.growth = shape.Build($"Reef {plan.seed} {x} {z}");
             yield break;
         }
         yield return NextFrame;
@@ -278,15 +279,18 @@ public class Reef : MonoBehaviour
     public static RoofGrid RoofHeights(IslandPlan plan, Vector2 corner, int n, float g, float roofThick)
     {
         var grid = new RoofGrid { top = new float[n + 3, n + 3], cut = new bool[n + 3, n + 3] };
-        for (int j = -1; j <= n + 1; j++)
+        System.Threading.Tasks.Parallel.For(0, n + 3, row =>
+        {
+            int j = row - 1;
             for (int i = -1; i <= n + 1; i++)
             {
                 var xz = corner + new Vector2(i * g, j * g);
                 float whole = plan.Shape(xz, out _, out _, out _, false);
                 grid.top[i + 1, j + 1] = whole;
                 grid.cut[i + 1, j + 1] = whole - plan.Shape(xz, out _, out _, out _) >= roofThick && whole < -0.3f;
-                grid.any |= grid.cut[i + 1, j + 1];
             }
+        });
+        foreach (bool c in grid.cut) grid.any |= c;
         return grid;
     }
 
@@ -297,7 +301,7 @@ public class Reef : MonoBehaviour
         int n = Mathf.CeilToInt(patch / g);
         float thickness = roofThick;
         RoofGrid grid;
-        if (GameClock.Scripted) grid = RoofHeights(plan, corner, n, g, thickness);
+        if (GameClock.Scripted) using (Cost.Of("Reef.RoofHeights")) grid = RoofHeights(plan, corner, n, g, thickness);
         else
         {
             var measuring = System.Threading.Tasks.Task.Run(() => RoofHeights(plan, corner, n, g, thickness));

@@ -21,6 +21,7 @@ public sealed class PalmsStep : RaisingStep
     public const int SolidPalms = 1;
 
     public override int MakeOrder => 10;
+    public override bool MadeFromThePlanAlone => true;
     public override int RaiseOrder => 90;
     public override int DrawRound => 1;
 

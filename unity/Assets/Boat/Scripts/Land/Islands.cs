@@ -286,8 +286,25 @@ public partial class Islands : MonoBehaviour
         b.makingFrom = GameClock.WorkerSeconds;
         try
         {
+            var ahead = new Dictionary<RaisingStep, Task<double>>();
+            foreach (var s in RaisingStep.ByMake)
+                if (s.MadeFromThePlanAlone)
+                {
+                    var step = s;
+                    ahead[s] = Task.Run(() =>
+                    {
+                        double began = GameClock.WorkerSeconds;
+                        step.Make(b);
+                        return GameClock.WorkerSeconds - began;
+                    });
+                }
             foreach (var s in RaisingStep.ByMake)
             {
+                if (ahead.TryGetValue(s, out var made))
+                {
+                    b.madeSteps.Add((s.GetType().Name, made.Result));
+                    continue;
+                }
                 double from = GameClock.WorkerSeconds;
                 s.Make(b);
                 b.madeSteps.Add((s.GetType().Name, GameClock.WorkerSeconds - from));

@@ -335,6 +335,9 @@ shows what changed.
   aboard, the slowest frame, the view inside something solid or one's own
   body, the crossing's minutes (and for the first crossing the hour it set
   out and landed and the sun's height then, B106), and the sound (`../unity/Assets/Boat/Scripts/Sound/CLAUDE.md`).
+- **Slow frames named (C174):** in a scripted run every frame of 100 ms or more puts a `SLOW <leg> frame <n>: <ms>
+  [<dearest parts>] gc <collections>` line in the log (`Probe`, `Cost.DearestSince`), so a leg's slowest frame says
+  what it was.
 - **The start aboard (B134), line 0 of both runs:** before the run the game is
   started once more with `-aboard -tour-start`, as the Editor starts (aboard the
   raft off the village, the raft as the scene lays it, never set upright), and
