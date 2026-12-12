@@ -447,6 +447,8 @@ public sealed class GrownHome
         return path != null ? path.Graded(xz, h) : h;
     }
 
+    public bool TunnelsReach(Vector2 xz) => old.TunnelsMayReach(xz) || oldBare.TunnelsMayReach(xz);
+
     public Vector2 Local(Vector2 xz)
     {
         var d = xz - origin;

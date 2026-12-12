@@ -54,7 +54,7 @@ try {
   await editor.stopPlay().catch(() => { });
   await editor.openScene();
   await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Sailor.Mine != null && Sailor.Mine.boat != null && Islands.Instance != null && Islands.Instance.Ready' });
-  await ev('var p = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Gamepad>("RowPad"); p.MakeCurrent(); return 1;');
+  await ev(`var p = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Gamepad>("RowPad"); ${editor.padsAside('p')} return 1;`);
   await editor.seconds(1);
   for (let t = 1; t <= times; t++) {
     await standAft();
@@ -94,7 +94,7 @@ try {
     await ev('s.TestLetGo(); Free(); return 1;');
   }
   await pad('');
-  await ev('s.TestLetGo(); var p = Pad(); if (p != null) UnityEngine.InputSystem.InputSystem.RemoveDevice(p); return 1;');
+  await ev(`s.TestLetGo(); var p = Pad(); if (p != null) UnityEngine.InputSystem.InputSystem.RemoveDevice(p); ${editor.padsBack} return 1;`);
 } catch (e) {
   console.log(`failed: ${e.message}`);
 } finally {

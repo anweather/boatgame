@@ -22,6 +22,8 @@ public class Probe : MonoBehaviour
     Boat raft;
     Vector3 from, toward;
     float time, aground, aboard, tilt, low, high, slowest, path;
+    const float SlowSaidFrom = 100f;
+    long[] costSince = new long[64];
     float tiltSaid;
     int frames, touching;
     Vector3 last;
@@ -148,7 +150,13 @@ public class Probe : MonoBehaviour
         float dt = GameClock.Step;
         time += dt;
         frames++;
-        if (frames > 3) slowest = Mathf.Max(slowest, GameClock.FrameTookSeconds * 1000f);
+        float took = GameClock.FrameTookSeconds * 1000f;
+        string dearest = Cost.DearestSince(ref costSince, 4, 1.0, took >= SlowSaidFrom);
+        if (frames > 3)
+        {
+            slowest = Mathf.Max(slowest, took);
+            if (TourRunner.Active && took >= SlowSaidFrom) Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SLOW {0} frame {1}: {2:0} ms {3} gc {4}", label, frames, took, dearest, System.GC.CollectionCount(0)));
+        }
         if (raft != null)
         {
             var p = raft.transform.position;

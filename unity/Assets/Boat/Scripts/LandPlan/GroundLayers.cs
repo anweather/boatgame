@@ -60,7 +60,8 @@ public static class GroundLayers
         var near = new Vector2(Seeded.Unit(seed, 3) * 1000f, Seeded.Unit(seed, 4) * 1000f);
         var bare = new Vector2(Seeded.Unit(seed, 5) * 1000f, Seeded.Unit(seed, 6) * 1000f);
         var map = new Map { corner = new Vector2(-half - step * 0.5f, -half - step * 0.5f), texel = step, width = n, height = n, rgba = new byte[n * n * 4] };
-        for (int j = 0; j < n; j++)
+        GridRows.Each(n, j =>
+        {
             for (int i = 0; i < n; i++)
             {
                 int k = j * n + i;
@@ -90,6 +91,7 @@ public static class GroundLayers
                 map.rgba[k * 4 + 2] = Byte(patch);
                 map.rgba[k * 4 + 3] = Byte(worn);
             }
+        });
         return map;
     }
 
@@ -99,9 +101,12 @@ public static class GroundLayers
         if (wetAt == null) return null;
         wn = Mathf.CeilToInt(2f * half / WetStep) + 2;
         var grid = new Vector2[wn * wn];
-        for (int j = 0; j < wn; j++)
-            for (int i = 0; i < wn; i++)
-                grid[j * wn + i] = wetAt(new Vector2(-half + i * WetStep, -half + j * WetStep));
+        int across = wn;
+        GridRows.Each(wn, j =>
+        {
+            for (int i = 0; i < across; i++)
+                grid[j * across + i] = wetAt(new Vector2(-half + i * WetStep, -half + j * WetStep));
+        });
         return grid;
     }
 
@@ -117,26 +122,27 @@ public static class GroundLayers
     static float[] Blur(float[] from, int n, int reach)
     {
         var across = new float[n * n];
-        var sums = new float[n + 1];
-        for (int j = 0; j < n; j++)
+        GridRows.Each(n, j =>
         {
+            var sums = new float[n + 1];
             for (int i = 0; i < n; i++) sums[i + 1] = sums[i] + from[j * n + i];
             for (int i = 0; i < n; i++)
             {
                 int a = Mathf.Max(i - reach, 0), b = Mathf.Min(i + reach, n - 1);
                 across[j * n + i] = (sums[b + 1] - sums[a]) / (b - a + 1);
             }
-        }
+        });
         var both = new float[n * n];
-        for (int i = 0; i < n; i++)
+        GridRows.Each(n, i =>
         {
+            var sums = new float[n + 1];
             for (int j = 0; j < n; j++) sums[j + 1] = sums[j] + across[j * n + i];
             for (int j = 0; j < n; j++)
             {
                 int a = Mathf.Max(j - reach, 0), b = Mathf.Min(j + reach, n - 1);
                 both[j * n + i] = (sums[b + 1] - sums[a]) / (b - a + 1);
             }
-        }
+        });
         return both;
     }
 
