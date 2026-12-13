@@ -95,7 +95,7 @@ public static class ShipMesh
                 float z = (i + 0.5f) / HullAlong * d.length - d.length * 0.5f, y = bottom + (j + 0.5f) / HullUp * (top - bottom);
                 float half = y > HullPlan.TopAt(d, z) ? HullPlan.HalfWidth(d, z) : HullPlan.HalfWidthAt(d, z, y);
                 float skin = ShipParts.SkinHalf(skins[i], Mathf.Min(y + 0.5f * (top - bottom) / HullUp, ShipParts.Sheer(z)));
-                if (!float.IsNaN(skin)) half = Mathf.Min(half, skin);
+                if (!float.IsNaN(skin)) half = Mathf.Min(half, skin + HullSeaMargin);
                 halves[j * HullAlong + i] = Mathf.Max(0f, half - HullSeaMargin);
                 most = Mathf.Max(most, half);
             }
