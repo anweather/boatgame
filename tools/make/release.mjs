@@ -42,6 +42,7 @@ if (!dryRun) {
   if (git('rev-parse', 'HEAD') !== upstream) stop('this commit is not pushed');
 }
 if (!existsSync(path.join(build, 'Boat.exe'))) stop(`no build at ${build}: node tools/make/build.mjs first`);
+if (channel === 'stable') console.log(`before the user approves this release: node tools/check/golden.mjs release-sheet <the last release's tag>, every golden view then beside now on one sheet (T159)`);
 
 const work = path.join(root, '.cache', 'update', `release-${name}-${channel}`);
 rmSync(work, { recursive: true, force: true });

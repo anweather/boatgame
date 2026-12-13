@@ -52,7 +52,7 @@ from there.
 | `measure/bench.mjs` | frame rate on a build (below); beside it `<out>.counts.txt`, each view's mean draws, batches, SetPass calls, triangles and vertices and its most mesh memory (F46); `-bench-city 12,8,4 [-bench-city-hours 12,18.6] -made-islands` views of the great city nearest home from the sea at those distances, `-bench-shots <folder>` a picture of each view, `-no-skyline` without its skyline; `-bench-isles` (I24) the valley isle and the forest island each from 1 km off its landing, on its beach and 400 m inland | 1 to 2 min a view, about 5 for all |
 | `check/guards.mjs` | each playtest problem and each kept proof as a pass or a fail with a number (below, T44) | about 25 min |
 | `views/views.mjs <views file> <folder> [--editor] [--game <arg>]` | the built game's own pictures of a list of views (below, T52); saved 1280x720, or another size with `--game -views-saved --game 1920x1080` (I24) | about 3 s a view |
-| `check/golden.mjs take`, then `compare` | the look against the pictures the user approved, taken by the build (below, T43, T52) | about 2 min |
+| `check/golden.mjs take`, then `compare` | the look against the approved pictures, taken by the build (below, T43, T52): a view past its limits MOVED (a note), one gone black or blank, far past its limits or moved with most of the take OFF THE RAILS (the only failure, T159) | about 2 min |
 | `check/playthrough.mjs <folder>` | films of the problem areas, from one's own eyes and from beside (below, T42) | about 6 min |
 | `make/nightly.mjs` | all of it, unattended at 03:00 in its own clone, a report a night (below, T42) | about 75 min |
 
@@ -624,7 +624,18 @@ them all (T52, above; `--editor`: the open Editor's Play mode, by the same code;
 `compare [folder]` sets each beside the machine's own approved one (T148: the Mac's `docs/golden/mac/<view>.jpg`, the PC's `docs/golden/<view>.jpg`) by region (the sky, the horizon's band, the sea or
 ground below, the near thing) as a perceptual difference (CIE76 delta E in Lab on a picture 320 wide,
 `tools/check/golden.py`, Pillow alone with no numpy, so the Mac's python3 runs it, T48): a region moves past a mean of 3.5 or a 95th percentile of 14 (times the view's `loose`); each
-view's approved, taken and heat map side by side in `<folder>/compare/`; `take --game <arg>` passes an argument to the build (T115: `--game -force-d3d11` takes them under Direct3D 11, and `compare <that take> --golden <a Direct3D 12 take>` sets the two side by side); it exits 1 when any moved (a view in the views file with no picture taken is `NOT TAKEN` and fails, and `take` names it and exits 1, T59; a view with no
+view's approved, taken and heat map side by side in `<folder>/compare/`; **two levels (T159, the user, RULINGS 2026-12-12):** past
+those limits a view is `MOVED`, a note in the log and the nightly's page, not a failure; it is `OFF THE RAILS`, the only
+failure, when a region has gone black (its mean lightness under 0.3 of the approved, over 8) or blank (its lightness's
+spread under a quarter of the approved, over 4), a region's mean is 12 times its limit, or over half of four or more views
+compared moved at once (`rails` in `check/golden.mjs`; `golden.py` gives each region's lightness, approved and taken). Picked
+from the tamper takes of 2026-11-22 (`check/fixtures/golden/`, `golden.test.mjs`): the fog bank moved 22 of 24 views, every
+one off the rails; the palm moved 4 m moved its own views and the rocking deck's (a region's mean 37 at most, under `loose=3`),
+none off the rails; a real change has moved a region's mean to 24 (the whitecaps), so size alone does not tell them apart.
+`compare` exits 1 only on a view off the rails or not taken; the nightly and a batch fail only on them. **Once a release:**
+`release-sheet <tag> [out.jpg]` sets every approved view (the PC's and the Mac's) as git held it at the tag beside it now,
+one sheet for the user (`release.mjs` says to make it); a tag before 2026-12-02, when `docs/golden/` came in, holds none and
+is refused (every release to v0.0.13-alpha); `take --game <arg>` passes an argument to the build (T115: `--game -force-d3d11` takes them under Direct3D 11, and `compare <that take> --golden <a Direct3D 12 take>` sets the two side by side); it exits 1 when any moved (a view in the views file with no picture taken is `NOT TAKEN` and fails, and `take` names it and exits 1, T59; a view with no
 approved picture is `NOT APPROVED`: it compares nothing and fails nothing, and the nightly's line says how many, T55); `--golden
 <folder>` compares two takes. `sheet [folder] <out.jpg>` lays a take out for the user. `approve <view|all>
 [folder]` copies the taken one into `docs/golden/`: by the builder whose change moved it, when its task meant that change (the user, 2026-12-12, RULINGS): the

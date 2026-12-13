@@ -1,0 +1,430 @@
+[
+ {
+  "name": "horizon-noon",
+  "loose": 1,
+  "regions": {
+   "near": {
+    "mean": 0.79,
+    "p95": 2.35
+   },
+   "sky": {
+    "mean": 0.78,
+    "p95": 2.14
+   },
+   "horizon": {
+    "mean": 0.8,
+    "p95": 2.06
+   },
+   "below": {
+    "mean": 0.43,
+    "p95": 1.31
+   }
+  }
+ },
+ {
+  "name": "horizon-sunset",
+  "loose": 1,
+  "regions": {
+   "near": {
+    "mean": 0.97,
+    "p95": 2.52
+   },
+   "sky": {
+    "mean": 0.75,
+    "p95": 2.17
+   },
+   "horizon": {
+    "mean": 0.96,
+    "p95": 2.25
+   },
+   "below": {
+    "mean": 0.66,
+    "p95": 1.74
+   }
+  }
+ },
+ {
+  "name": "palm-noon",
+  "loose": 1,
+  "regions": {
+   "sky": {
+    "mean": 24.5,
+    "p95": 64.19
+   },
+   "horizon": {
+    "mean": 15.18,
+    "p95": 72.45
+   },
+   "below": {
+    "mean": 23.71,
+    "p95": 59.26
+   }
+  }
+ },
+ {
+  "name": "palm-sunset",
+  "loose": 1,
+  "regions": {
+   "sky": {
+    "mean": 19.05,
+    "p95": 53.75
+   },
+   "horizon": {
+    "mean": 10.96,
+    "p95": 54.71
+   },
+   "below": {
+    "mean": 10.03,
+    "p95": 20.8
+   }
+  }
+ },
+ {
+  "name": "dock-noon",
+  "loose": 1,
+  "regions": {
+   "sky": {
+    "mean": 0.76,
+    "p95": 2.03
+   },
+   "horizon": {
+    "mean": 0.68,
+    "p95": 1.78
+   },
+   "below": {
+    "mean": 1.26,
+    "p95": 7.94
+   }
+  }
+ },
+ {
+  "name": "dock-night",
+  "loose": 1,
+  "regions": {
+   "sky": {
+    "mean": 0.32,
+    "p95": 1.46
+   },
+   "horizon": {
+    "mean": 0.46,
+    "p95": 1.62
+   },
+   "below": {
+    "mean": 0.54,
+    "p95": 3.15
+   }
+  }
+ },
+ {
+  "name": "village-hill",
+  "loose": 1,
+  "regions": {
+   "sky": {
+    "mean": 0.98,
+    "p95": 2.73
+   },
+   "horizon": {
+    "mean": 0.76,
+    "p95": 1.9
+   },
+   "below": {
+    "mean": 0.09,
+    "p95": 0.71
+   }
+  }
+ },
+ {
+  "name": "hut-inside",
+  "loose": 1,
+  "regions": {
+   "sky": {
+    "mean": 0,
+    "p95": 0
+   },
+   "horizon": {
+    "mean": 0.07,
+    "p95": 0.65
+   },
+   "below": {
+    "mean": 0.01,
+    "p95": 0
+   }
+  }
+ },
+ {
+  "name": "raft-deck-sail",
+  "loose": 2.5,
+  "regions": {
+   "sky": {
+    "mean": 36.97,
+    "p95": 61.68
+   },
+   "horizon": {
+    "mean": 22.19,
+    "p95": 40.1
+   },
+   "below": {
+    "mean": 27.72,
+    "p95": 47.56
+   }
+  }
+ },
+ {
+  "name": "low-sun",
+  "loose": 1,
+  "regions": {
+   "sky": {
+    "mean": 0.69,
+    "p95": 2.27
+   },
+   "horizon": {
+    "mean": 0.91,
+    "p95": 2.23
+   },
+   "below": {
+    "mean": 0.79,
+    "p95": 2.07
+   }
+  }
+ },
+ {
+  "name": "dawn",
+  "loose": 1,
+  "regions": {
+   "sky": {
+    "mean": 0.94,
+    "p95": 2.65
+   },
+   "horizon": {
+    "mean": 1.32,
+    "p95": 3.11
+   },
+   "below": {
+    "mean": 0.82,
+    "p95": 1.95
+   }
+  }
+ },
+ {
+  "name": "night-north",
+  "loose": 1,
+  "regions": {
+   "sky": {
+    "mean": 0.16,
+    "p95": 0.9
+   },
+   "horizon": {
+    "mean": 0.61,
+    "p95": 2.26
+   },
+   "below": {
+    "mean": 0.81,
+    "p95": 4.03
+   }
+  }
+ },
+ {
+  "name": "sky-overhead",
+  "loose": 1,
+  "regions": {
+   "all": {
+    "mean": 0.47,
+    "p95": 1.73
+   }
+  }
+ },
+ {
+  "name": "grey-day",
+  "loose": 1,
+  "regions": {
+   "sky": {
+    "mean": 0.64,
+    "p95": 1.81
+   },
+   "horizon": {
+    "mean": 0.71,
+    "p95": 1.67
+   },
+   "below": {
+    "mean": 0.49,
+    "p95": 1.44
+   }
+  }
+ },
+ {
+  "name": "fog-bank",
+  "loose": 1,
+  "regions": {
+   "sky": {
+    "mean": 0.35,
+    "p95": 1.13
+   },
+   "horizon": {
+    "mean": 0.47,
+    "p95": 1.62
+   },
+   "below": {
+    "mean": 0.8,
+    "p95": 2.03
+   }
+  }
+ },
+ {
+  "name": "storm-edge",
+  "loose": 1.6,
+  "regions": {
+   "sky": {
+    "mean": 0.7,
+    "p95": 1.98
+   },
+   "horizon": {
+    "mean": 0.88,
+    "p95": 2.23
+   },
+   "below": {
+    "mean": 1.05,
+    "p95": 3.49
+   }
+  }
+ },
+ {
+  "name": "home-from-sea",
+  "loose": 1,
+  "regions": {
+   "sky": {
+    "mean": 0.62,
+    "p95": 1.7
+   },
+   "horizon": {
+    "mean": 1.3,
+    "p95": 4.5
+   },
+   "below": {
+    "mean": 0.73,
+    "p95": 2.02
+   }
+  }
+ },
+ {
+  "name": "village-from-sea",
+  "loose": 1,
+  "regions": {
+   "sky": {
+    "mean": 0.8,
+    "p95": 2.27
+   },
+   "horizon": {
+    "mean": 1.53,
+    "p95": 3.82
+   },
+   "below": {
+    "mean": 0.48,
+    "p95": 1.37
+   }
+  }
+ },
+ {
+  "name": "forest-far",
+  "loose": 1,
+  "regions": {
+   "sky": {
+    "mean": 0.62,
+    "p95": 1.72
+   },
+   "horizon": {
+    "mean": 0.63,
+    "p95": 1.7
+   },
+   "below": {
+    "mean": 0.5,
+    "p95": 1.42
+   }
+  }
+ },
+ {
+  "name": "forest-trees",
+  "loose": 1,
+  "regions": {
+   "sky": {
+    "mean": 0.52,
+    "p95": 1.71
+   },
+   "horizon": {
+    "mean": 0.64,
+    "p95": 1.81
+   },
+   "below": {
+    "mean": 0.43,
+    "p95": 1.28
+   }
+  }
+ },
+ {
+  "name": "wreck-island",
+  "loose": 1,
+  "regions": {
+   "sky": {
+    "mean": 0.75,
+    "p95": 1.93
+   },
+   "horizon": {
+    "mean": 0.68,
+    "p95": 1.68
+   },
+   "below": {
+    "mean": 0.72,
+    "p95": 2.58
+   }
+  }
+ },
+ {
+  "name": "beach-sand",
+  "loose": 1,
+  "regions": {
+   "all": {
+    "mean": 0.11,
+    "p95": 0.75
+   }
+  }
+ },
+ {
+  "name": "whitecaps",
+  "loose": 1.6,
+  "regions": {
+   "sky": {
+    "mean": 0.6,
+    "p95": 1.7
+   },
+   "horizon": {
+    "mean": 0.94,
+    "p95": 2.4
+   },
+   "below": {
+    "mean": 3.99,
+    "p95": 21.61
+   }
+  }
+ },
+ {
+  "name": "second-player",
+  "loose": 1,
+  "regions": {
+   "near": {
+    "mean": 1.19,
+    "p95": 3.98
+   },
+   "sky": {
+    "mean": 0.68,
+    "p95": 2
+   },
+   "horizon": {
+    "mean": 0.61,
+    "p95": 1.51
+   },
+   "below": {
+    "mean": 0.38,
+    "p95": 1.41
+   }
+  }
+ }
+]

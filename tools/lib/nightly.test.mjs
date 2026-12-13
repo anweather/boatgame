@@ -55,7 +55,9 @@ test('the frame rate held to the kept lines, not to last night, and the golden v
   assert.deepEqual(lineDrops({ island: 160, 'fair-sea': 171 }, lines).map((d) => d.view), ['fair-sea']);
   assert.deepEqual(lineDrops({ island: 158 * 0.9 }, lines).map((d) => d.view), ['island']);
   assert.equal(goldenHeadline([{ name: 'a', pass: true, unapproved: true }, { name: 'b', pass: true, unapproved: true }]), 'golden views 0 of 2 as approved, 2 NOT APPROVED');
-  assert.equal(goldenHeadline([{ name: 'a', pass: true }, { name: 'b', pass: false }, { name: 'c', pass: true, unapproved: true }]), 'golden views 1 of 3 as approved, 1 NOT APPROVED, moved: b');
+  assert.equal(goldenHeadline([{ name: 'a', pass: true }, { name: 'b', pass: true, moved: ['sky'] }, { name: 'c', pass: true, unapproved: true }]), 'golden views 1 of 3 as approved, 1 NOT APPROVED, moved: b');
+  assert.equal(goldenHeadline([{ name: 'a', pass: true }, { name: 'b', pass: false, moved: ['sky'], rails: ['sky gone black'] }]), 'golden views 1 of 2 as approved, OFF THE RAILS: b');
+  assert.deepEqual(failures({ build: true, guards: [], golden: [{ name: 'b', pass: true, moved: ['sky'] }, { name: 'c', pass: false, moved: ['sky'], rails: ['sky gone black'] }], net: {}, drops: [], unmeasured: [], stops: [], errors: [], steps: {} }), ['golden view c off the rails (sky gone black)']);
   assert.equal(goldenHeadline([]), 'golden views not taken');
 });
 

@@ -265,7 +265,7 @@ that faults were closed without having been seen. From now:
    of the batch.
 8. **The scripted run's kept answers and the frame rate's lines move only by the curator's commit**, never in the
    task that moved them: the builder says what moved and why.
-9. **A release:** build, then the guards, the golden views and the horizon set on that build, then the tag.
+9. **A release:** build, then the guards, the golden views and the horizon set on that build, the golden views' sheet for the user (`check/golden.mjs release-sheet <the last release's tag>`, T159), then the tag.
 
 ## The backlog is GitHub's issues (T72, the user, 2026-11-23 and 2026-11-24)
 
@@ -487,7 +487,7 @@ change touches; the table says which. Say in the log which layers you ran
 | The full scripted run (`check/tour.mjs`) | about 3 min | the scenes the quick run leaves out (storms, swimming, washed up, the woven sail) | the change touches one of those scenes, or the quick run moved; and as every task's starting baseline, which catches what the task before it let through |
 | Build and two players (`make/build.mjs`, `make/net.mjs <folder> 30`) | 5 to 10 min | a build that will not start, two machines that disagree, saves | the change touches playing together, saves, settings, startup, the scene's builder, or adds a MonoBehaviour or an asset; and when no merge on your machine has run it in the last three merged tasks (the log's "Layers:" lines say) |
 | The guards (`check/guards.mjs`, T44) | about 25 min | a playtest problem come back; a proof a task once made that no longer holds | once a batch, and every night (T42); while working, the guards of what the task touches (`check/guards.mjs walk jump`) |
-| The golden views (`check/golden.mjs take`, then `compare`, T43) | about 5 min | a look that changed: the horizon, the fog, the light, a palm | once a batch, and every night; a view that moved goes in the log with its compare picture |
+| The golden views (`check/golden.mjs take`, then `compare`, T43) | about 5 min | a look that changed: the horizon, the fog, the light, a palm | once a batch, and every night; a view that moved goes in the log with its compare picture, a note; only one off the rails (black, blank, far past its limits, or most of the take moved at once) fails (T159) |
 | Frame rate (`measure/bench.mjs`) | 1 to 2 min a view | a slower frame | the change touches drawing or work done every frame: the views it touches, once; three times only if the first is within 7% of the line (the median of three may not be more than 7% below the tip's, nor any view more than 7% under its kept line, `tools/measure/bench-lines.txt`, T55) |
 | The spec's own "Done when" | varies | whether the task does what was asked | always |
 | Eyes and ears (pictures, recordings) | the user | how it looks and sounds | when the spec asks; never a reason to skip the numbers |
