@@ -110,6 +110,7 @@ public class ViewTaker : MonoBehaviour
     {
         var sky = theSky.InScene;
         if (SeaFoam.Instance != null) SeaFoam.Instance.Free();
+        LetGo();
         GameClock.Hold(false);
         CloudFeature.Still = false;
         SprayClouds.Still = false;
@@ -192,6 +193,9 @@ public class ViewTaker : MonoBehaviour
         while (Islands.Instance != null && !Islands.Instance.Ready && GameClock.Time < until) yield return null;
         bool islandsMade = Islands.Instance == null || Islands.Instance.Ready;
         if (SettlesTheSea(v) && theSea.InScene != null) theSea.InScene.SettleWaves();
+        if (Wake.Here != null) Wake.Here.Calm();
+        CalmWater.Again();
+        Debug.Log($"VIEW AFRESH {v.name}: the wake calmed, the calm made again, the foam built from nothing; before the shot the sky's reflection made whole");
         if (SeaFoam.Instance != null) SeaFoam.Instance.Build(SettleFrames, SettleSeconds / SettleFrames);
         yield return Settle(SettleFrames, SettleSeconds);
         var moments = v.Rocks ? ViewSpec.RockMoments : 1;
@@ -212,6 +216,7 @@ public class ViewTaker : MonoBehaviour
             if (SettlesTheSea(v) && theSea.InScene != null) theSea.InScene.SettleWaves();
             SprayClouds.Still = true;
             yield return null;
+            yield return SkyLitNow(sky);
             if (v.rogue is { } peaksIn && theSea.InScene != null) RogueAt(theSea.InScene, peaksIn, v.rogueAhead);
             yield return Shot(v, name);
             Record(v, name, apart);
@@ -247,6 +252,7 @@ public class ViewTaker : MonoBehaviour
         }
         SprayClouds.Still = false;
         if (SeaFoam.Instance != null) SeaFoam.Instance.Free();
+        LetGo();
         if (v.Films) yield return Film(v, w, yaw);
         var c = cam.transform.position;
         float up = Mathf.Asin(Mathf.Clamp(cam.transform.forward.y, -1f, 1f)) * Mathf.Rad2Deg;
@@ -457,6 +463,7 @@ public class ViewTaker : MonoBehaviour
                     if (rafts == null || rafts.rafts.Length == 0) { why = "no spare raft"; return false; }
                     w.raft = rafts.rafts[0];
                     rafts.Lay(w.raft, village.DockHead + way * 60f, Quaternion.LookRotation(way, Vector3.up));
+                    HoldStill(w.raft.Body);
                     if (w.raft.Sail != null) w.raft.Sail.set = v.with == "mast" ? 0f : 1f;
                     w.eye = w.raft.transform.position - way * 1.6f;
                     w.eye.y = sea + 1.9f;
@@ -803,6 +810,37 @@ public class ViewTaker : MonoBehaviour
             SeaOfWind(sea, wind);
         }
         else sky.driveSea = true;
+    }
+
+    static Rigidbody held;
+
+    static void HoldStill(Rigidbody body)
+    {
+        LetGo();
+        if (body == null) return;
+        body.linearVelocity = Vector3.zero;
+        body.angularVelocity = Vector3.zero;
+        body.isKinematic = true;
+        held = body;
+        Debug.Log($"VIEW HELD {body.name} where the view laid it");
+    }
+
+    static void LetGo()
+    {
+        if (held != null) held.isKinematic = false;
+        held = null;
+    }
+
+    public const int SkyLitFrames = 30;
+
+    static IEnumerator SkyLitNow(Sky sky)
+    {
+        int frames = 0;
+        while (sky.AmbientBusy && frames++ < SkyLitFrames) yield return null;
+        int reads = sky.AmbientReads;
+        if (!sky.ProbeAtOnce()) yield break;
+        frames = 0;
+        while ((!sky.ProbeSettled || sky.AmbientReads == reads) && frames++ < SkyLitFrames) yield return null;
     }
 
     public static void SeaOfWind(Sea sea, float wind) => sea.weather = SeaWeather.OfWind(wind);

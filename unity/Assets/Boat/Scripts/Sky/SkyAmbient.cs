@@ -23,6 +23,8 @@ public sealed class SkyAmbient : System.IDisposable
 
     public bool Busy => asked;
 
+    public int Reads { get; private set; }
+
     public void From(Texture cube)
     {
         if (asked || cube == null || sums == null) return;
@@ -50,6 +52,7 @@ public sealed class SkyAmbient : System.IDisposable
             sh[2, k] = v[k].z * s;
         }
         RenderSettings.ambientProbe = sh;
+        Reads++;
     }
 
     public static float Kept(Vector3 dimmed, Vector3 belowSum)

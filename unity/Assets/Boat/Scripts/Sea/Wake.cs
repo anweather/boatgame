@@ -69,8 +69,25 @@ public class Wake : MonoBehaviour
         BodiesId = Shader.PropertyToID("_WakeBodies"), StepId = Shader.PropertyToID("_WakeStep"),
         Step2Id = Shader.PropertyToID("_WakeStep2"), BodyId = Shader.PropertyToID("_WakeBody"), SplashId = Shader.PropertyToID("_WakeSplash");
 
+    public static Wake Here { get; private set; }
+
+    public void Calm()
+    {
+        var was = RenderTexture.active;
+        foreach (var t in new[] { now, next, burstNow, burstNext })
+        {
+            if (t == null) continue;
+            RenderTexture.active = t;
+            GL.Clear(false, true, Color.clear);
+        }
+        RenderTexture.active = was;
+        splashes.Clear();
+        owed = 0f;
+    }
+
     void OnEnable()
     {
+        Here = this;
         if (shader == null) return;
         material = new Material(shader) { hideFlags = HideFlags.DontSave };
         now = Target("Wake");
@@ -103,6 +120,7 @@ public class Wake : MonoBehaviour
 
     void OnDisable()
     {
+        if (Here == this) Here = null;
         Shader.SetGlobalVector(RectId, Vector4.zero);
         foreach (var t in new[] { now, next, bodies, burstNow, burstNext })
             if (t != null)

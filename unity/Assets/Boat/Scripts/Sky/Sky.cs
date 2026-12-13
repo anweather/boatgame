@@ -199,6 +199,25 @@ public partial class Sky : MonoBehaviour, IAirMaker
     public static bool noProbe, noAmbient;
     float nextProbe, nextRegion;
     int probeRender = -1;
+    bool slicedAfter;
+
+    public bool ProbeSettled => probeRender < 0;
+
+    public bool AmbientBusy => ambient != null && ambient.Busy;
+
+    public int AmbientReads => ambient?.Reads ?? 0;
+
+    public bool ProbeAtOnce()
+    {
+        if (!Application.isPlaying || probe == null || noProbe) return false;
+        var cam = Camera.main;
+        if (cam != null) probe.transform.position = cam.transform.position;
+        slicedAfter = probe.timeSlicingMode != UnityEngine.Rendering.ReflectionProbeTimeSlicingMode.NoTimeSlicing;
+        probe.timeSlicingMode = UnityEngine.Rendering.ReflectionProbeTimeSlicingMode.NoTimeSlicing;
+        probeRender = probe.RenderProbe();
+        nextProbe = GameClock.Next(2f);
+        return true;
+    }
     SkyAmbient ambient;
     Texture2D region, regionShown, sheetsShown;
     WeatherMapBlend mapBlend;
@@ -409,6 +428,8 @@ public partial class Sky : MonoBehaviour, IAirMaker
             ambient ??= ambientCompute != null && SystemInfo.supportsComputeShaders ? new SkyAmbient(ambientCompute) : null;
             ambient?.From(probe.realtimeTexture);
             probeRender = -1;
+            if (slicedAfter) probe.timeSlicingMode = UnityEngine.Rendering.ReflectionProbeTimeSlicingMode.IndividualFaces;
+            slicedAfter = false;
         }
         if (!Application.isPlaying && GameClock.Reached(nextEnvironment)) EnvironmentAsPlayed();
     }
