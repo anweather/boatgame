@@ -191,7 +191,7 @@ public class ViewTaker : MonoBehaviour
         until = GameClock.Time + 60f;
         while (Islands.Instance != null && !Islands.Instance.Ready && GameClock.Time < until) yield return null;
         bool islandsMade = Islands.Instance == null || Islands.Instance.Ready;
-        if (SettlesTheSea(v) && theSea.InScene != null) theSea.InScene.SettleWaves();
+        if (theSea.InScene != null) theSea.InScene.LookAfresh();
         if (SeaFoam.Instance != null) SeaFoam.Instance.Build(SettleFrames, SettleSeconds / SettleFrames);
         yield return Settle(SettleFrames, SettleSeconds);
         var moments = v.Rocks ? ViewSpec.RockMoments : 1;
