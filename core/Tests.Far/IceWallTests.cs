@@ -45,19 +45,72 @@ public class IceWallTests
     [Test]
     public void ItsStripIsWholeAndTheSameEveryRun()
     {
-        var p = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
-        IceWall.Strip(1, 500f, p, uv, t);
-        int columns = Mathf.RoundToInt(2f * IceWall.Span / IceWall.Step) + 1;
-        Assert.That(p.Count, Is.EqualTo(columns * IceWall.Rows));
-        Assert.That(t.Count, Is.EqualTo((columns - 1) * (IceWall.Rows - 1) * 6));
+        var p = new List<Vector3>(); var uv = new List<Vector2>(); var look = new List<Vector2>(); var t = new List<int>();
+        IceWall.Strip(1, 500f, p, uv, look, t);
+        Assert.That(p.Count, Is.EqualTo(IceWall.Columns * IceWall.Rows));
+        Assert.That(look.Count, Is.EqualTo(p.Count));
+        Assert.That(t.Count, Is.EqualTo((IceWall.Columns - 1) * (IceWall.Rows - 1) * 6));
+        Assert.That(IceWall.ColumnX(500f, 0), Is.EqualTo(500f - IceWall.Span));
+        Assert.That(IceWall.ColumnX(500f, IceWall.Columns - 1), Is.EqualTo(500f + IceWall.Span).Within(0.01f));
+        for (int c = 1; c < IceWall.Columns; c++) Assert.That(IceWall.ColumnX(500f, c), Is.GreaterThan(IceWall.ColumnX(500f, c - 1)));
         Assert.That(p[0].y, Is.LessThan(0f));
         float top = float.MinValue;
         foreach (var q in p) top = Mathf.Max(top, q.y);
         Assert.That(top, Is.GreaterThan(IceWall.Lowest));
         var again = new List<Vector3>();
-        IceWall.Strip(1, 500f, again, uv, t);
+        IceWall.Strip(1, 500f, again, uv, look, t);
         Assert.That(again, Is.EqualTo(p));
         Assert.That(IceWall.StripMiddle(500f + IceWall.MoveBy - 1f, 500f), Is.EqualTo(500f));
         Assert.That(IceWall.StripMiddle(500f + IceWall.MoveBy + 1f, 500f), Is.Not.EqualTo(500f));
+    }
+
+    [Test]
+    public void ItsFaceIsBrokenIntoSeracsBetweenCrevassesNotSmooth()
+    {
+        int crevasses = 0, deep = 0;
+        bool inCrevasse = false;
+        float steepest = 0f, before = float.NaN, lowest = float.MaxValue, highest = float.MinValue;
+        for (float x = 0f; x < 3000f; x += IceWall.FineStep)
+        {
+            var piece = IceWall.PieceAt(1, x);
+            bool now = piece.recess > 8f;
+            if (now && !inCrevasse) crevasses++;
+            if (piece.recess > 40f) deep++;
+            inCrevasse = now;
+            float top = IceWall.TopAt(1, x, piece);
+            if (!float.IsNaN(before)) steepest = Mathf.Max(steepest, Mathf.Abs(top - before));
+            before = top;
+            lowest = Mathf.Min(lowest, top - IceWall.Height(1, x));
+            highest = Mathf.Max(highest, top - IceWall.Height(1, x));
+        }
+        Assert.That(crevasses, Is.InRange(15, 50));
+        Assert.That(deep, Is.GreaterThan(5));
+        Assert.That(steepest, Is.GreaterThan(8f));
+        Assert.That(highest - lowest, Is.GreaterThan(40f));
+        Assert.That(IceWall.PieceAt(1, 1234f).recess, Is.EqualTo(IceWall.PieceAt(1, 1234f + World.Around).recess).Within(0.5f));
+    }
+
+    [Test]
+    public void TheBrashLiesOnTheWaterBeforeTheFaceAndTheMistBeforeThat()
+    {
+        var p = new List<Vector3>(); var uv = new List<Vector2>(); var look = new List<Vector2>(); var t = new List<int>();
+        IceWall.Brash(1, 500f, p, uv, look, t);
+        Assert.That(p.Count / 10, Is.InRange(2000, 3500));
+        foreach (var q in p)
+        {
+            float face = IceWall.FaceZ(1, q.x);
+            Assert.That(face - q.z, Is.InRange(0f, IceWall.BrashOut + 30f));
+            Assert.That(q.y, Is.InRange(-1f, 7f));
+        }
+        var again = new List<Vector3>();
+        IceWall.Brash(1, 500f, again, uv, look, t);
+        Assert.That(again, Is.EqualTo(p));
+        IceWall.Mist(1, 500f, p, uv, t);
+        Assert.That(p.Count, Is.EqualTo(IceWall.MistColumns * IceWall.MistRows * IceWall.MistLayerCount));
+        foreach (var q in p) Assert.That(q.z, Is.LessThan(IceWall.FaceZ(1, q.x)));
+        var colours = new List<Color>();
+        IceWall.MistThick(1, 500f, 2700.0, colours);
+        Assert.That(colours.Count, Is.EqualTo(p.Count));
+        foreach (var c in colours) Assert.That(c.r, Is.InRange(0f, 1f));
     }
 }

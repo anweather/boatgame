@@ -2930,6 +2930,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Boat.Far::IceWallDrawn
   shader: {fileID: 4800000, guid: b3d90381cbb33e84ebe74931d55088c4, type: 3}
+  mistShader: {fileID: 4800000, guid: a236246b277f43d4da73e25696cde3e8, type: 3}
 --- !u!114 &4915436364342005
 MonoBehaviour:
   m_ObjectHideFlags: 0

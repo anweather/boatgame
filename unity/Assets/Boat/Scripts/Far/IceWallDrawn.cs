@@ -1,21 +1,24 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The ice wall drawn (W03): its strip (IceWall.Strip) made round the eye's longitude while the eye is within IceWall.SeenFrom of it, made again after IceWall.MoveBy of sailing along it, drawn in Boat/IceWall and solid near (its collider while the eye is within NearSolid), so no boat passes it; and the sea's cold share handed to the sea's shader as _IceWall every frame.
+// The ice wall drawn (W03): its strip (IceWall.Strip, seracs between crevasses over a sea-cut notch), the brash ice at its foot (IceWall.Brash) and the mist's curtains before it (IceWall.Mist, thickened every few seconds by IceWall.Thick on the weather's clock), made round the eye's longitude while the eye is within IceWall.SeenFrom of it, made again after IceWall.MoveBy of sailing along it, drawn in Boat/IceWall and Boat/IceMist; the face solid near (its collider while the eye is within NearSolid), so no boat passes it; and the sea's cold share handed to the sea's shader as _IceWall every frame.
 public class IceWallDrawn : MonoBehaviour
 {
     public Shader shader;
+    public Shader mistShader;
 
-    public const float NearSolid = 4000f;
+    public const float NearSolid = 4000f, MistEvery = 2f;
 
     static readonly int IceWallId = Shader.PropertyToID("_IceWall");
     readonly List<Vector3> points = new();
     readonly List<Vector2> uv = new();
+    readonly List<Vector2> look = new();
     readonly List<int> triangles = new();
-    Mesh mesh;
-    MeshRenderer shown;
+    readonly List<Color> mistColors = new();
+    Mesh mesh, brash, mist;
+    MeshRenderer shown, brashShown, mistShown;
     MeshCollider solid;
-    float middle = float.NaN;
+    float middle = float.NaN, nextMist;
     int seedMade = int.MinValue;
 
     public bool Shown => shown != null && shown.enabled;
@@ -28,11 +31,22 @@ public class IceWallDrawn : MonoBehaviour
         if (cam == null || !FarFaces.Filled || shader == null) return;
         var at = new Vector2(cam.transform.position.x, cam.transform.position.z);
         bool near = IceWall.Near(at);
-        if (shown != null) shown.enabled = near;
+        if (shown != null)
+        {
+            shown.enabled = near;
+            brashShown.enabled = near;
+            if (mistShown != null) mistShown.enabled = near;
+        }
         if (!near) return;
         int seed = FarFaces.Islands.Seed;
         float wanted = IceWall.StripMiddle(at.x, float.IsNaN(middle) ? at.x + 2f * IceWall.MoveBy : middle);
         if (wanted != middle || seed != seedMade) Make(seed, wanted);
+        if (mist != null && GameClock.Reached(nextMist))
+        {
+            nextMist = GameClock.Time + MistEvery;
+            IceWall.MistThick(seed, middle, FarFaces.WeatherNow, mistColors);
+            mist.SetColors(mistColors);
+        }
         bool solidNow = IceWall.Off(seed, at) < NearSolid;
         if (solid.enabled != solidNow)
         {
@@ -41,29 +55,64 @@ public class IceWallDrawn : MonoBehaviour
         }
     }
 
+    MeshRenderer Child(string name, Mesh drawn, Shader with)
+    {
+        var go = new GameObject(name);
+        go.transform.SetParent(transform, false);
+        go.AddComponent<MeshFilter>().sharedMesh = drawn;
+        var r = go.AddComponent<MeshRenderer>();
+        r.sharedMaterial = new Material(with);
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        return r;
+    }
+
     void Make(int seed, float at)
     {
         if (mesh == null)
         {
             mesh = new Mesh { name = "Ice wall", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
-            var go = new GameObject("Ice wall");
-            go.transform.SetParent(transform, false);
-            go.AddComponent<MeshFilter>().sharedMesh = mesh;
-            shown = go.AddComponent<MeshRenderer>();
-            shown.sharedMaterial = new Material(shader);
-            shown.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            solid = go.AddComponent<MeshCollider>();
+            shown = Child("Ice wall", mesh, shader);
+            solid = shown.gameObject.AddComponent<MeshCollider>();
             solid.enabled = false;
+            brash = new Mesh { name = "Brash ice", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+            brashShown = Child("Brash ice", brash, shader);
+            if (mistShader != null)
+            {
+                mist = new Mesh { name = "Ice mist", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+                mist.MarkDynamic();
+                mistShown = Child("Ice mist", mist, mistShader);
+            }
         }
-        IceWall.Strip(seed, at, points, uv, triangles);
-        mesh.Clear();
-        mesh.SetVertices(points);
-        mesh.SetUVs(0, uv);
-        mesh.SetTriangles(triangles, 0);
-        mesh.RecalculateNormals();
-        mesh.bounds = new Bounds(new Vector3(at, 300f, IceWall.Line), new Vector3(2f * IceWall.Span, 1200f, 4000f));
+        var bounds = new Bounds(new Vector3(at, 300f, IceWall.Line), new Vector3(2f * IceWall.Span, 1200f, 4000f));
+        IceWall.Strip(seed, at, points, uv, look, triangles);
+        Fill(mesh, bounds);
+        IceWall.Brash(seed, at, points, uv, look, triangles);
+        Fill(brash, bounds);
+        if (mist != null)
+        {
+            IceWall.Mist(seed, at, points, uv, triangles);
+            mist.Clear();
+            mist.SetVertices(points);
+            mist.SetUVs(0, uv);
+            IceWall.MistThick(seed, at, FarFaces.WeatherNow, mistColors);
+            mist.SetColors(mistColors);
+            mist.SetTriangles(triangles, 0);
+            mist.bounds = bounds;
+            nextMist = GameClock.Time + MistEvery;
+        }
         if (solid.enabled) { solid.sharedMesh = null; solid.sharedMesh = mesh; }
         middle = at;
         seedMade = seed;
+    }
+
+    void Fill(Mesh into, Bounds bounds)
+    {
+        into.Clear();
+        into.SetVertices(points);
+        into.SetUVs(0, uv);
+        into.SetUVs(1, look);
+        into.SetTriangles(triangles, 0);
+        into.RecalculateNormals();
+        into.bounds = bounds;
     }
 }
