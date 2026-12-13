@@ -909,16 +909,28 @@ dock is 5.7, 5.7, 5.4, 12.2 and 21.9 km away and the nearest to the
 crossing's line 5.7, 5.7, 4.6, 12.2 and 21.9 km; within 25 km of the dock
 lie 20, 18, 13, 7 and 3.
 
-### The Unity part (to build: the rest of B162, on a Unity machine)
+### The Unity part (B162)
 
-- The foam drawn into a spiral out to `FoamReach`, turning as the water
-  does, and the dip in the drawn surface (`SeaWaves.hlsl`: the same
-  `Dip` sum, or hulls float below the drawn water by up to 0.5 m at the
-  middle).
-- A sound (`Scripts/Sound/`), and birds over it (`Scripts/Life/`).
-- Pictures and a film from the raft; two players see the same whirlpool;
-  the frame rate (the 7% rule), and the gathering's hitch (once a km, on
-  the main thread).
+- **Drawn** (`Shaders/SeaWhirlpools.hlsl`, included by `Sea.shader`): `Sea.PublishWhirlpools` hands the shader the
+  nearest four within `WhirlpoolWaters.Gather` of the sea's middle each frame (`WhirlpoolWaters.Drawn`: each one's middle,
+  the copy nearest across the seam, its turning, `FoamReach`, its strength, its foam's turn `Spin` and its dip). The
+  surface dips as the boats feel it (the same `Dip` sum, its normal tipped). The foam is drawn in along the water's
+  spiral (four arms and thirteen thin streaks, a log spiral of pitch 0.32), out to `FoamReach`, fading over its outer
+  half, laced by the sea's own bubbles turned with it and broken into patches; a churned ring round the throat
+  (1.15 `Core`), and the throat dark. The pattern turns as a whole at the water's speed 56 m out
+  (`DrawnTurnRate`, 0.082 rad/s at full strength) over the strength summed over time (`Turned`, exact), so it turns
+  fast near the strongest and slow at slack, and on every machine the same from the world's clock.
+- **Heard** (`Sound/SeaSound`): a low churning roar with gulps (`Whirlpool` loop), its loudness `Whirlpool.Heard`: the
+  foam's share of its reach, full inside the foam's edge, fading to nothing `HeardBeyond` (500 m) past it; so at the
+  strongest it is heard from about 760 m, where nothing pulls yet (the pull ends at 260 m). Nobody has listened to it.
+- **Proved:** `core/Tests.Sea/WhirlpoolSignsTests.cs` (the turn is the strength summed, faster near the strongest, the
+  roar before the pull, the shader's nearest four across the seam). Pictures: `node tools/views/water.mjs <folder> 2 14
+  tools/views/sea/whirlpool-views.txt` (seed 1's reef whirlpool from above, its rim, near and at slack). A film:
+  `node tools/measure/sea/whirlpool.mjs <folder>` lays the raft 120 m off the whirlpool nearest the dock (seed 1:
+  (-4275, -62)) 90 s before its strongest, lets it drift 20 s with its sail furled (held about 110 m off, carried round),
+  then sets the sail before a level 2.5 wind and steers away: 290 m off, clear, after two minutes (2026-12-13).
+- **Not yet:** birds over it; two players side by side (the look and the pull read only the seed and the shared world
+  clock); the frame rate on a build (the foam's sums run on each sea pixel only while one is within 4 km).
 
 ## Work a frame kept small (T86, T85)
 

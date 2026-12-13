@@ -96,6 +96,20 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
     static readonly int GustId = Shader.PropertyToID("_SeaGust"), GustsId = Shader.PropertyToID("_SeaGusts");
     static readonly int StreakAId = Shader.PropertyToID("_SeaStreakA"), StreakBId = Shader.PropertyToID("_SeaStreakB");
 
+    static readonly int PoolsId = Shader.PropertyToID("_SeaPools"), PoolsMoreId = Shader.PropertyToID("_SeaPoolsMore"), PoolCountId = Shader.PropertyToID("_SeaPoolCount");
+    public const int MostPoolsDrawn = 4;
+    readonly Vector4[] poolsDrawn = new Vector4[MostPoolsDrawn], poolsMore = new Vector4[MostPoolsDrawn];
+
+    void PublishWhirlpools()
+    {
+        var eye = new Vector2((float)originX, (float)originZ);
+        whirlpools.Around(seed, eye);
+        int n = whirlpools.Drawn(eye, GameClock.World, poolsDrawn, poolsMore);
+        Shader.SetGlobalVectorArray(PoolsId, poolsDrawn);
+        Shader.SetGlobalVectorArray(PoolsMoreId, poolsMore);
+        Shader.SetGlobalFloat(PoolCountId, n);
+    }
+
     readonly int[] farPicked = new int[FarWaves.PickMost];
     readonly Vector4[] farA = new Vector4[FarWaves.PickMost], farB = new Vector4[FarWaves.PickMost];
     readonly Vector4[] waveA = new Vector4[SeaWaves.MaxDrawn], waveB = new Vector4[SeaWaves.MaxDrawn], seamTurn = new Vector4[SeaWaves.MaxDrawn];
@@ -542,6 +556,7 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
         Shader.SetGlobalVector(WindId, new Vector4(toward.x, toward.y, weather.windStrength, speed));
         SetRough();
         CalmWater.Publish(this);
+        PublishWhirlpools();
         Shader.SetGlobalVector(DriftAId, new Vector4(drifted[0].x, drifted[0].y, drifted[1].x, drifted[1].y));
         Shader.SetGlobalVector(DriftBId, new Vector4(drifted[2].x, drifted[2].y, drifted[3].x, drifted[3].y));
         Shader.SetGlobalVector(DriftCId, new Vector4(drifted[4].x, drifted[4].y, 0f, 0f));
