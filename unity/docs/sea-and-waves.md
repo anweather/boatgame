@@ -72,6 +72,11 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
     (`Free` gives it back to the frame's own step). Before, it stepped by the frame's real time from whatever the
     loading had left, and a view's foam differed between takes. `node tools/check/guards.mjs foam` takes whitecaps
     three times running in one run and fails over a mean difference of 2.
+  - **Rain, spray and the wind's lines in a picture (B410):** `Spray` (the rain round the view and spray off crests and
+    bows) and `WindLines` are laid still like `SprayClouds` while the views hold the sea (`SprayClouds.Still`): cleared,
+    stepped `StillSteps` times at `StillStep` from `StillScatter` (the clock and the eye), then held. Before, they stepped by
+    the frame's real time and the storm at dawn differed between takes. `node tools/check/guards.mjs rain` takes it three
+    times running and fails over 0.05% of the picture apart by more than 10 grey levels.
   - **Foam in a gale (B124), whitecaps by the wind (B218, halved by B221):** a crest breaks where the surface's Jacobian is
     under `breaksUnder` (by wind level 0 to 6: 0.15, 0.5, 0.6, 0.55, 0.555, 0.65, 0.625), set so the share of the
     sea in whitecaps rises steeply with the wind (held weather at sea, `tools/measure/sea/foam.cs` "thin or more" after 45 s:
