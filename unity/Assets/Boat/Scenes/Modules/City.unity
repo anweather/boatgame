@@ -2747,6 +2747,7 @@ GameObject:
   - component: {fileID: 4915436364342011}
   - component: {fileID: 4915436364342012}
   - component: {fileID: 4915436364342013}
+  - component: {fileID: 4915436364342014}
   m_Layer: 0
   m_Name: Sea
   m_TagString: Untagged
@@ -2828,12 +2829,25 @@ MonoBehaviour:
   m_GameObject: {fileID: 4915436364342000}
   m_Enabled: 1
   m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc763f750bab532429038f3a2c93a957, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Boat.Far::IceWallDrawn
+  shader: {fileID: 4800000, guid: b3d90381cbb33e84ebe74931d55088c4, type: 3}
+--- !u!114 &4915436364342005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4915436364342000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 173bb45ce151e99468dbf06050669e08, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Boat.Sea::SmallWaves
   compute: {fileID: 7200000, guid: 492b59c10fdf578469f1f08d63ea6301, type: 3}
   seed: 1
---- !u!114 &4915436364342005
+--- !u!114 &4915436364342006
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2866,7 +2880,7 @@ MonoBehaviour:
   streakLasts: 8
   offStreakFades: 3
   drift: 0.03
---- !u!114 &4915436364342006
+--- !u!114 &4915436364342007
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2885,7 +2899,7 @@ MonoBehaviour:
   shineLasts: 5
   longest: 1000
   drawn: 1
---- !u!114 &4915436364342007
+--- !u!114 &4915436364342008
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2915,7 +2929,7 @@ MonoBehaviour:
   sprayFull: 3
   mistFrom: 12
   mistAll: 25
---- !u!114 &4915436364342008
+--- !u!114 &4915436364342009
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2937,7 +2951,7 @@ MonoBehaviour:
   feetWatched: 320
   plumeFrom: 0.35
   plumeSea: 1.2
---- !u!114 &4915436364342009
+--- !u!114 &4915436364342010
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2950,7 +2964,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Boat.Sound::SeaSound
   volume: 0.7
---- !u!114 &4915436364342010
+--- !u!114 &4915436364342011
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2962,7 +2976,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 534818af3b6e9bc48894a2f8ff05e8b8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Boat.Sound::WorldSound
---- !u!114 &4915436364342011
+--- !u!114 &4915436364342012
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2974,7 +2988,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1457cd3335404944abb29474ec03392d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Boat.Sound::DeedSound
---- !u!114 &4915436364342012
+--- !u!114 &4915436364342013
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2991,7 +3005,7 @@ MonoBehaviour:
   water: {r: 0.03, g: 0.2, b: 0.24, a: 1}
   lightFalls: 8
   seeFor: 22
---- !u!114 &4915436364342013
+--- !u!114 &4915436364342014
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

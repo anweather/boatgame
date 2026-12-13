@@ -819,3 +819,26 @@ the horizon now counts at `SkyAmbient.Below` (0.15) of its light, and the whole 
 gold at dawn and dusk, beside the sun's warm side. The test grounds' low suns (`TestGroundLight.Golden`, `Raking`) take
 a cool horizon fill to match. The Editor out of Play mode still lights by `DynamicGI.UpdateEnvironment`, without it.
 Pictures: `unity/Builds/pictures/shade/` (r1-before, r2-after, `for-user.jpg`).
+
+## The ice wall (W03)
+
+The world's northern edge (W02's 120 km north to south) is a towering ice cliff, a limit to read and respect (D5). Plain
+sums in `Scripts/Far/IceWall.cs` (`core/Tests.Far/IceWallTests.cs`), drawn by `Far/IceWallDrawn` (laid on the sea by
+`SeaPart`) in `Far/Shaders/IceWall.shader`.
+
+- **Where:** its face runs about `IceWall.Back` (900 m) inside `World.North` (56.1 km north of home's middle), in bays and
+  headlands of up to 420 m and a ragged 90 m more, 110 to 210 m high with a jagged top, all fixed by the seed and the same
+  each time round the world. The ice sheet runs back from its top.
+- **Its signs, as it nears:** the sea greys and cools from 30 km off (`IceWall.Cold`, the sea's shader by `_IceWall`); a
+  mist from 12 km off that closes toward its foot (`IceWall.See`, which the sky takes as the nearer of it and a fog bank's
+  reach, `Sky.SeeHere`): at the foot 450 m when it lies thick and 9 km when thin, coming and going over quarter hours
+  along it (`IceWall.Thick`, from the seed and the world's clock). Drifting ice and calving are W05.
+- **Drawn:** a strip 64 km long round the eye's longitude, made again after 4 km along it, while the eye is within 50 km
+  (`IceWall.SeenFrom`); blue-white ice, bluer low and in its clefts, banded, streaked, snow on its top; sunk by the world's
+  curve and thinned by the air as the far islands are. **Solid:** its collider is on while the eye is within 4 km of it
+  (`IceWallDrawn.NearSolid`), so no boat passes it (a ray from 1.4 km off meets it at its face).
+- **Pictures:** `node tools/views/water.mjs <folder> 2 8 tools/views/far/ice-wall-views.txt` (30, 10 and 2 km off, at its
+  foot, from 400 m up, in its mist, at dawn and at night).
+- **Not yet:** the frame rate there on a build (the strip is about 32,000 vertices); the colder light (only the sea and the
+  mist cool); the dangers of going near (falling ice, cold water) and the floating ice: W05.
+
