@@ -148,6 +148,9 @@ public static class ShipMesh
             case ShipParts.Shape.Round: Log(piece, p, RoundSides, 1f); break;
             case ShipParts.Shape.Turned: Log(piece, p, TurnedSides, TurnedSwell); break;
             case ShipParts.Shape.Ring: Ring(piece, p); break;
+            case ShipParts.Shape.Tapered: Shaped(piece, p, TaperedRings, TaperedRings, 2.5f); break;
+            case ShipParts.Shape.Pointed: Shaped(piece, p, CutRings, PointedRings, 1.4f); break;
+            case ShipParts.Shape.Band: Band(piece, p); break;
             default:
                 if (KitPalette.Strips(p.look) > 0) Planked(piece, p);
                 else Box(piece, p);
@@ -227,6 +230,68 @@ public static class ShipMesh
         }
         piece.Fan(p.at - half, back, -p.Forward);
         piece.Fan(p.at + half, front, p.Forward);
+    }
+
+    static readonly (float along, float wide)[] TaperedRings = { (0f, 0.62f), (0.04f, 0.9f), (0.12f, 1f) };
+    static readonly (float along, float wide)[] CutRings = { (0f, 0.9f), (0.02f, 1f) };
+    static readonly (float along, float wide)[] PointedRings = { (0f, 0.3f), (0.05f, 0.62f), (0.12f, 0.86f), (0.24f, 1f) };
+
+    static void Shaped(Piece piece, ShipParts.Part p, (float along, float wide)[] back, (float along, float wide)[] front, float reachOfThick)
+    {
+        float half = p.size.z * 0.5f, reach = Mathf.Min(p.size.z * 0.5f, Mathf.Max(p.size.x, p.size.y) * reachOfThick);
+        var rings = new List<(float z, float wide)>();
+        foreach (var (along, wide) in back) rings.Add((-half + Mathf.Min(along * reach / 0.24f, half), wide));
+        for (int k = front.Length - 1; k >= 0; k--) rings.Add((half - Mathf.Min(front[k].along * reach / 0.24f, half), front[k].wide));
+        int sides = RoundSides;
+        float round = Mathf.PI * (p.size.x + p.size.y) * 0.5f / sides;
+        for (int r = 0; r + 1 < rings.Count; r++)
+        {
+            var from = p.at + p.Forward * rings[r].z;
+            var to = p.at + p.Forward * rings[r + 1].z;
+            float length = Mathf.Max((to - from).magnitude, 1e-4f);
+            for (int k = 0; k < sides; k++)
+            {
+                var a0 = Around(p, k, sides, rings[r].wide);
+                var a1 = Around(p, k + 1, sides, rings[r].wide);
+                var b0 = Around(p, k, sides, rings[r + 1].wide);
+                var b1 = Around(p, k + 1, sides, rings[r + 1].wide);
+                float slope = (rings[r].wide - rings[r + 1].wide) * (p.size.x + p.size.y) * 0.25f / length;
+                Vector3 N(Vector3 a) => (a.normalized + p.Forward * slope).normalized;
+                piece.Quad(from + a0, from + a1, to + b1, to + b0, N(a0), N(a1), N(b1), N(b0), round, length);
+            }
+        }
+        var first = new Vector3[sides];
+        var last = new Vector3[sides];
+        var lastRing = rings[rings.Count - 1];
+        for (int k = 0; k < sides; k++)
+        {
+            first[k] = p.at + p.Forward * rings[0].z + Around(p, k, sides, rings[0].wide);
+            last[k] = p.at + p.Forward * lastRing.z + Around(p, k, sides, lastRing.wide);
+        }
+        piece.Fan(p.at + p.Forward * rings[0].z, first, -p.Forward);
+        piece.Fan(p.at + p.Forward * lastRing.z, last, p.Forward);
+    }
+
+    static void Band(Piece piece, ShipParts.Part p)
+    {
+        float band = Mathf.Min(RingBandMost * 0.5f, Mathf.Min(p.size.x, p.size.y) * 0.2f);
+        var r = p.Right * (p.size.x * 0.5f);
+        var u = p.Up * (p.size.y * 0.5f);
+        var f = p.Forward * (p.size.z * 0.5f);
+        Vector3[] outer = { -r - u, r - u, r + u, -r + u };
+        var ri = p.Right * (p.size.x * 0.5f - band);
+        var ui = p.Up * (p.size.y * 0.5f - band);
+        Vector3[] inner = { -ri - ui, ri - ui, ri + ui, -ri + ui };
+        for (int k = 0; k < 4; k++)
+        {
+            int n = (k + 1) % 4;
+            Vector3 side = (outer[k] + outer[n]).normalized;
+            float wide = (outer[n] - outer[k]).magnitude;
+            piece.Flat(p.at - f + outer[k], p.at - f + outer[n], p.at + f + outer[n], p.at + f + outer[k], wide, p.size.z, side);
+            piece.Flat(p.at - f + inner[n], p.at - f + inner[k], p.at + f + inner[k], p.at + f + inner[n], wide, p.size.z, -side);
+            piece.Flat(p.at + f + outer[k], p.at + f + outer[n], p.at + f + inner[n], p.at + f + inner[k], wide, band, p.Forward);
+            piece.Flat(p.at - f + outer[n], p.at - f + outer[k], p.at - f + inner[k], p.at - f + inner[n], wide, band, -p.Forward);
+        }
     }
 
     static void Ring(Piece piece, ShipParts.Part p)

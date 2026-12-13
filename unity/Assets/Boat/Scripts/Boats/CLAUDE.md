@@ -109,6 +109,16 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   acts (B27). A new lashing (`Beam.Age`) settles a moment before it takes load, as the two hulls come together.
 - What a hand holds on a boat is a `Handle` (D7, `../Play/CLAUDE.md`). A carved boat's oars are paddles (`Handle.paddle`, B155):
   the same push, named so in the debug panel.
+- **The raft's look from kit parts (C175, the user: "the steering post and rowing oars on the raft are floating"):**
+  `RaftParts` (plain, `core/Tests.Boats/RaftPartsTests.cs`) lays her in building-kit parts that `ShipMesh` draws
+  (`PartsDrawn`): six logs of a few lengths, the middle ones longest, their bows drawn in (`Shape.Pointed`) and their
+  sterns cut square; each cross beam a log lashed to every log it lies on (a band round the beam, two round the log);
+  each oar on a chock across her two outer logs between two thole pins with a grommet over them, its shaft's line
+  through its pivot and its blade upright; the steering oar's loom between two pins on a chock across her stern with
+  the tiller lashed on; the mast through a lashed partner; the seat a plank on two runners; the anchor's post, coil and
+  stone, the painter's coil, the horn and the spare spar laid on the logs' surface (`Raft.Top`, `RestAt`). Only her
+  look moved: her hull sums, handles' places (but the gear laid on her, a few centimetres down) and the cross beams'
+  sums for the feet are as they were. The canoes and the ship keep theirs (C176, C177).
 - **The rowing place (B318, the user: "it's hard to grab them both"):** every boat with oars (the raft, the canoes, the
   ship) has one more handle, `Grip.Rowing`, laid by `BoatGear.BuildHandles` between its two oars' grips at the oars' place
   (`BoatRowing.Place`; on a raft a small seat beside it, `RowingSeatAft`). One hand closing on it takes both oars at once,

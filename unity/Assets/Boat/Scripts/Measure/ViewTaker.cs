@@ -142,6 +142,7 @@ public class ViewTaker : MonoBehaviour
         public Vector3 eye, island, bow, door, way;
         public Boat raft, ship;
         public Vector3 onRaft, onShip;
+        public bool aroundRaft;
         public float shipHeading;
         public GameObject thing;
         public SurveyStop survey;
@@ -463,6 +464,21 @@ public class ViewTaker : MonoBehaviour
                     w.onRaft = (w.raft.transform.Find("Look") ?? w.raft.transform).InverseTransformPoint(w.eye);
                     break;
                 }
+            case "raft":
+                {
+                    var rafts = OwnRafts.Instance;
+                    if (rafts == null || rafts.rafts.Length == 0) { why = "no spare raft"; return false; }
+                    w.raft = rafts.rafts[0];
+                    rafts.Lay(w.raft, village.DockHead + way * 60f, Quaternion.LookRotation(way, Vector3.up));
+                    if (w.raft.Sail != null) w.raft.Sail.set = v.with == "mast" ? 0f : 1f;
+                    var frame = w.raft.transform.Find("Look") ?? w.raft.transform;
+                    w.onRaft = new Vector3(N(n, 0), N(n, 1), N(n, 2));
+                    w.aroundRaft = true;
+                    w.eye = frame.TransformPoint(w.onRaft);
+                    w.island = frame.position;
+                    w.bow = frame.forward;
+                    break;
+                }
             case "palm":
                 {
                     Transform best = PalmStand.Lift(village.DockHead, 30f);
@@ -716,7 +732,8 @@ public class ViewTaker : MonoBehaviour
         if (w.raft != null)
         {
             var t = w.raft.transform.Find("Look") ?? w.raft.transform;
-            if (v.Rocks)
+            if (w.aroundRaft) eye = t.TransformPoint(w.onRaft);
+            else if (v.Rocks)
             {
                 eye = t.TransformPoint(w.onRaft);
                 turn = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(Vector3.up, t.up), RaftTiltShare) * turn;
