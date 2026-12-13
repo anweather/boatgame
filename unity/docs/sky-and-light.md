@@ -834,11 +834,24 @@ sums in `Scripts/Far/IceWall.cs` (`core/Tests.Far/IceWallTests.cs`), drawn by `F
   reach, `Sky.SeeHere`): at the foot 450 m when it lies thick and 9 km when thin, coming and going over quarter hours
   along it (`IceWall.Thick`, from the seed and the world's clock). Drifting ice and calving are W05.
 - **Drawn:** a strip 64 km long round the eye's longitude, made again after 4 km along it, while the eye is within 50 km
-  (`IceWall.SeenFrom`); blue-white ice, bluer low and in its clefts, banded, streaked, snow on its top; sunk by the world's
-  curve and thinned by the air as the far islands are. **Solid:** its collider is on while the eye is within 4 km of it
-  (`IceWallDrawn.NearSolid`), so no boat passes it (a ray from 1.4 km off meets it at its face).
-- **Pictures:** `node tools/views/water.mjs <folder> 2 8 tools/views/far/ice-wall-views.txt` (30, 10 and 2 km off, at its
-  foot, from 400 m up, in its mist, at dawn and at night).
-- **Not yet:** the frame rate there on a build (the strip is about 32,000 vertices); the colder light (only the sea and the
+  (`IceWall.SeenFrom`), a column every 5 m within 8 km of its middle and every 20 m beyond (`IceWall.ColumnX`). Round two
+  (after the Ross Ice Shelf's front and Hubbard Glacier's face): the face is broken into seracs, blocks 7 to 130 m wide
+  (`IceWall.PieceAt`) each with its own height, tilt, lean (some overhang), bulk and faceted face, a few peaked; about
+  half the joins between them are crevasses 5 to 25 m wide and 20 to 120 m deep that cut the top down too; the top edge
+  broken further at 9 m (`IceWall.TopAt`); a sea-cut notch 6 to 14 m deep under a 9 m lip at the waterline. Its paint
+  (`IceWall.shader`, by `IceWall.hlsl`): weathered white grained ice, some blocks fresh glassy breaks, some greyer;
+  thin dirty layers folded across the old blocks, dirty basal ice by the water, darker fracture columns, meltwater
+  streaks; deep blue in the crevasses and the notch (the second texture coordinate: how far set back, and the block's
+  own number); bluer in shade; snow on tops and ledges. **Brash** (`IceWall.Brash`): about 2,800 lumps, a few bergy bits
+  5 to 13 m, on the water up to 300 m off its foot within 8 km of the strip's middle, drawn with the face, no collider.
+  **Mist** (`IceWall.Mist`, `IceMist.shader`): five curtains 40 m to 4 km before the face, as thick and as tall (35 to
+  235 m) as `IceWall.Thick` says along it, retinted every 2 s on the weather's clock (`FarFaces.WeatherClock`), the
+  outer ones only where it lies thick, so it shows from 10 km off as a white bank at the wall's foot; aired as if a third
+  as far so it stays white. Sunk by the world's curve and thinned by the air as the far islands are. **Solid:** its
+  collider is on while the eye is within 4 km of it (`IceWallDrawn.NearSolid`), so no boat passes it.
+- **Pictures:** `node tools/views/water.mjs <folder> 2 14 tools/views/far/ice-wall-r2-views.txt` (10 and 2 km off, its
+  foot, close along its face and at its notch, from 400 m up, its mist from 10, 4 and 2 km, dawn, night); round one's
+  `ice-wall-views.txt` also stands.
+- **Not yet:** the frame rate there on a build (the strip is about 90,000 vertices, the brash 28,000); the colder light (only the sea and the
   mist cool); the dangers of going near (falling ice, cold water) and the floating ice: W05.
 

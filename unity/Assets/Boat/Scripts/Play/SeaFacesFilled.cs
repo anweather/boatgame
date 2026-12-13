@@ -16,6 +16,7 @@ public static class SeaFacesFilled
         SeaFaces.Fill(new HullsFace(), new CrewFace(), islands);
         SkyFaces.Fill(new SeaFace());
         FarFaces.Fill(islands);
+        FarFaces.WeatherClock = () => Pace.WeatherNow;
         WindOverLand.Toward = WindNow;
     }
 
