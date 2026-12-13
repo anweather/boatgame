@@ -133,6 +133,19 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   bailer a lashed clay jar (`SmallBoatParts.Jar`). Her hull and sums unchanged.
   The motor canoe has the rails and thwarts and keeps its motor. Views: `tools/views/near/c176-canoe-views.txt` (the
   place `canoe:<x>,<y>,<z>`, the village canoe launched off her yard, in her frame).
+- **The ship, round two (C178, the curator on C177's sheet: "her planking reads as red brick"):** her hull's planks, keel,
+  stem and sternpost are the kit's tarred look, now a weathered dark oak (`Swatches`' tarred `(0.22, 0.16, 0.105)`, the cities'
+  tarred kept as it was by `CityLooks`' ratio), painted by `Paint.HullPlankAt` (1024 square: grain along each strake,
+  pitch-caulked seams and butts, trenails every `HullTrenailsEvery` of a plank's length, salt and bleaching, a few strakes
+  of their own shade); the hull's faces shaded smooth across her plank pieces (`ShipMesh.Smooth`, faces meeting within
+  `SmoothWithin` degrees share a normal: the 1 m pieces each lit flat read as bricks); her wales prouder (`WaleProud` 0.1);
+  a twisted plank's faces 2 by 2 (`TwistSteps`). The sea's cut-out is the planks' middle (half `StrakeThick` inside her
+  skin), 256 along her and filtered, so her bow at the waterline is clean (it stepped in a grey zigzag).
+  `StoresAboard` (plain, `core/Tests.Boats/StoresAboardTests.cs`) furnishes her: sea chests, a table with stools in her
+  cabin, a table and benches in her stern room, casks, sacks, a mess table, rope coils, chests and rolled hammocks on her
+  lower deck, water casks and coils on her main deck; the beds' blankets folded in woven cloth with a turned-down sheet;
+  on her rigging, deadeyes and lanyards at each ladder's foot, a block under each yardarm and lashings where a yard
+  crosses its mast. Drawn only (no wall or floor). Views: `tools/views/near/c178-ship-views.txt`.
 - **The castaway's wreck from kit parts (C176):** `WreckParts` (plain, `core/Tests.Boats/WreckPartsTests.cs`), drawn for the
   land through `ILandBoats` (`WreckLog`, `BrokenPlank`, `RolledSail`, `CrossLashing`, filled by `LandFacesFilled`): the beach's
   logs and the frame's logs and cross beams hewn with pale axe-cut ends (the primitives kept for their colliders and the
