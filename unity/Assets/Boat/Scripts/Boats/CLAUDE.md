@@ -111,8 +111,12 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   the same push, named so in the debug panel.
 - **The raft's look from kit parts (C175, the user: "the steering post and rowing oars on the raft are floating"):**
   `RaftParts` (plain, `core/Tests.Boats/RaftPartsTests.cs`) lays her in building-kit parts that `ShipMesh` draws
-  (`PartsDrawn`): six logs of a few lengths, the middle ones longest, their bows drawn in (`Shape.Pointed`) and their
-  sterns cut square; each cross beam a log lashed to every log it lies on (a band round the beam, two round the log);
+  (`PartsDrawn`): six hewn logs (`Shape.Hewn`: a little bowed and lumpy, of a few thicknesses and lengths, the middle
+  ones longest, both ends axe-cut to a blunt point with the pale cut wood showing); each cross beam a log lashed to every
+  log it lies on in rope (`Shape.Torus`, a turn of rope with its twist): four turns round the beam, three round the log
+  each side, and two frapping turns crossing over the beam; lashings round a timber in strands (`RaftParts.Lashed`);
+  the oars, steering oar, tiller and pins in the logs' own wood, each oar a grip, a tapered loom and a shaped blade
+  (`Shape.Blade`); the anchor stone in a rope sling;
   each oar on a chock across her two outer logs between two thole pins with a grommet over them, its shaft's line
   through its pivot and its blade upright; the steering oar's loom between two pins on a chock across her stern with
   the tiller lashed on; the mast through a lashed partner; the seat a plank on two runners; the anchor's post, coil and

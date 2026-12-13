@@ -1,4 +1,5 @@
 // What a boat's crew take hold of (R28, out of Boat; D7): the handles laid with their looks (the tiller or the wheel, the oars, the sheets and halyards, the bucket, the anchor's post, the peg, the painter, the horn, the spare spar), where a hand on each holds it, and the anchor's stone, the sea anchor's cone and the painter drawn on their lines.
+using System.Collections.Generic;
 using UnityEngine;
 
 public sealed class BoatGear
@@ -325,6 +326,15 @@ public sealed class BoatGear
         stone.transform.localScale = new Vector3(0.42f, 0.3f, 0.34f);
         stone.GetComponent<MeshRenderer>().sharedMaterial = BuildingKit.Of(KitLook.Stone) is { } kitStone ? kitStone : trim;
         anchorStone = stone.transform;
+        if (raft)
+        {
+            var lashing = new List<ShipParts.Part>
+            {
+                new(ShipParts.Kind.Collar, KitLook.Rope, ShipParts.Shape.Torus, Vector3.zero, new Vector3(1.04f, 1.04f, 0.08f), Quaternion.identity, "the anchor stone"),
+                new(ShipParts.Kind.Collar, KitLook.Rope, ShipParts.Shape.Torus, Vector3.zero, new Vector3(1.04f, 1.04f, 0.08f), Quaternion.Euler(0f, 90f, 0f), "the anchor stone"),
+            };
+            PartsDrawn.Draw(stone.transform, "Lashing", lashing, rope);
+        }
         var anchorRope = new GameObject("Anchor line");
         anchorRope.transform.SetParent(look, false);
         anchorLine = Line(anchorRope, rope, 0.035f, 8);
@@ -333,7 +343,7 @@ public sealed class BoatGear
         if (Design.sailArea > 0f)
         {
             var peg = AddHandle(look, Grip.Peg, 0, Design.wheel ? ShipPlan.Peg : new Vector3(-Mathf.Min(0.55f, beamHalf * 0.6f), Design.sheer + 0.12f, -half + 0.5f * size));
-            BoatLook.Round(peg.transform, "Peg", raft ? Kit(KitLook.Pole, trim) : trim, new Vector3(0f, -0.06f, 0f), 0.05f, 0.24f, Quaternion.identity);
+            BoatLook.Round(peg.transform, "Peg", raft ? Kit(KitLook.Log, trim) : trim, new Vector3(0f, -0.06f, 0f), 0.05f, 0.24f, Quaternion.identity);
             var helm = boat.Helm;
             helm.pegLashing = BoatLook.Round(peg.transform, "Peg lashing", rope, new Vector3(0.28f, 0.02f, 0f), 0.025f, 0.56f, Quaternion.Euler(0f, 0f, 90f));
             helm.pegLashing.gameObject.SetActive(helm.Pegged);
@@ -357,7 +367,7 @@ public sealed class BoatGear
 
         var spar = AddHandle(look, Grip.Spar, 0, new Vector3(beamHalf * 0.35f, raft ? hull.RestAt(beamHalf * 0.35f, 0.045f) + 0.045f : floor + 0.06f, -0.2f));
         spar.carried = true;
-        BoatLook.Round(spar.transform, "Spar", raft ? Kit(KitLook.Pole, trim) : trim, Vector3.zero, 0.09f, Mathf.Min(3f, Design.length * 0.6f), Quaternion.Euler(90f, 0f, 0f));
+        BoatLook.Round(spar.transform, "Spar", raft ? Kit(KitLook.Log, trim) : trim, Vector3.zero, 0.09f, Mathf.Min(3f, Design.length * 0.6f), Quaternion.Euler(90f, 0f, 0f));
         spareSpar = spar;
     }
 }
