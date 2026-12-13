@@ -84,6 +84,8 @@ Shader "Boat/Sail"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
             #include "SailSeeThrough.hlsl"
+            #include "SailCloth.hlsl"
+            #define KIT_SURFACE_HOOK(input, s) ApplySailCloth(input.uv, s)
             #include "../../Materials/Shaders/KitPatches.hlsl"
 
             void SailForwardFragment(

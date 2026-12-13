@@ -1174,3 +1174,23 @@ A scene of just the boats, to tweak and film them without the whole game: `Scene
 - **Clips:** `sail` and `row` film from alongside (the eye swings from her bow quarter to her stern quarter); `sweep`
   writes `sweep.txt` and films nothing.
 - **Not yet:** the scene in a build with its frame-rate line and golden views of its own.
+
+## Cloth sails and worked fittings (C180)
+
+- **The sail's cloth** is painted over its whole face by `Shaders/SailCloth.hlsl` (hooked into `KitPatches.hlsl` by
+  `KIT_SURFACE_HOOK`, which only `Sail.shader` defines). The sail mesh's uv is 0..1 across and up. Each sail renderer
+  (other masts' copies too) carries `_SailMetres` in a property block (`BoatRig.ClothLook`): its width and height, its
+  kind (0 canvas for a square sail, 1 a woven mat for a fore-and-aft one) and its panel width (`CanvasBolt` 0.6 m,
+  `MatStrip` 0.35 m). A canvas shows bolts with double-stitched seams, tabling, two reef bands with eyelets and clew
+  patches; a mat shows plaited strips. Both are weathered: the foot dirtier, the head bleached, stains, mildew. Thin
+  lines fade with distance (`sailBlur`), so they do not shimmer. Without `_SailMetres` the material keeps its texture.
+- **The belly:** `SailShape.Shape`'s last argument, `panel`, lets each panel belly a little between its seams
+  (`PanelBulge`). The grid is `Across` 24 by `Up` 18. Only the drawing changes: the sail's force and sums do not.
+- **The trim** is a "Bolt rope" child of each sail, rebuilt in `ShapeSail` from the cloth's points (`SailTrim`, plain).
+  It holds a rope round the edges, robands round the yard every 0.4 m and, on square sails, two rows of reef points.
+  `BoatStandIns` skips it with the cloth.
+- **Fittings:** `BoatLook.Round` and `Part` (and the anchor stone) keep their primitives' scale but draw a shaped mesh
+  (`FittingMeshes`, made once from `BoatFittings`, plain). The mesh goes by the part's name: Coil and Painter coil are
+  a coil, Pail a pail, Peg and Mouthpiece a peg, Horn a horn, Cleat a cleat, Line a hank, Cloth a pennant. Other
+  rounds are a tapered worked pole, other parts a bevelled block. Each fitting is a closed shape facing outward
+  (`BoatFittingsTests`).

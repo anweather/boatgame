@@ -332,6 +332,7 @@ public sealed class BoatGear
         stone.transform.SetParent(look, false);
         stone.transform.localPosition = anchorRest;
         stone.transform.localScale = new Vector3(0.42f, 0.3f, 0.34f);
+        stone.GetComponent<MeshFilter>().sharedMesh = FittingMeshes.Of(BoatFittings.Kind.Stone);
         stone.GetComponent<MeshRenderer>().sharedMaterial = BuildingKit.Of(KitLook.Stone, KitTheme.Home, kept || Design.levels) is { } kitStone ? kitStone : trim;
         anchorStone = stone.transform;
         if (kept || Design.levels)

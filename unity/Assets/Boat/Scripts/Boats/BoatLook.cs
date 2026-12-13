@@ -233,6 +233,7 @@ public sealed class BoatLook
         go.transform.localPosition = at;
         go.transform.localRotation = turn;
         go.transform.localScale = new Vector3(thickness, length * 0.5f, thickness);
+        go.GetComponent<MeshFilter>().sharedMesh = FittingMeshes.Of(FittingMeshes.ForRound(name));
         go.GetComponent<MeshRenderer>().sharedMaterial = m;
         return go.transform;
     }
@@ -245,6 +246,7 @@ public sealed class BoatLook
         go.transform.SetParent(parent, false);
         go.transform.localPosition = at;
         go.transform.localScale = size;
+        go.GetComponent<MeshFilter>().sharedMesh = FittingMeshes.Of(FittingMeshes.ForPart(name));
         go.GetComponent<MeshRenderer>().sharedMaterial = m;
         return go.transform;
     }
