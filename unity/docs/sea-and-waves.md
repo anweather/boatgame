@@ -67,6 +67,20 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
 - `SeaFoam`: foam that stays where crests have broken; a square round the view
   that lays foam where the surface folds and lets it fade to lace
   (`SeaFoam.compute`). `tools/measure/sea/foam.cs` prints how much of the sea is white.
+  - **The foam in a picture (B407):** the views hold the clock, so the sea stands still while a view settles. The
+    view-taker clears the foam (`SeaFoam.Build`) and the foam steps 90 times at 1/30 s, then holds until the shot
+    (`Free` gives it back to the frame's own step). Before, it stepped by the frame's real time from whatever the
+    loading had left, and a view's foam differed between takes. `node tools/check/guards.mjs foam` takes whitecaps
+    three times running in one run and fails over a mean difference of 2.
+  - **Rain, spray and the wind's lines in a picture (B410):** `Spray` (the rain round the view and spray off crests and
+    bows) and `WindLines` are laid still like `SprayClouds` while the views hold the sea (`SprayClouds.Still`): cleared,
+    stepped `StillSteps` times at `StillStep` from `StillScatter` (the clock and the eye), then held. Before, they stepped by
+    the frame's real time and the storm at dawn differed between takes. `node tools/check/guards.mjs rain` takes it three
+    times running and fails over 0.05% of the picture apart by more than 10 grey levels.
+  - **A view's own sea (B411):** a view given `wind=` gets the whole sea from it (`SeaWeather.OfWind`): that strength on
+    `SeaWeather.Default`, the sea a scene starts with, for the wind's way, its gusts and the swell. Before, it kept what
+    the view before left. `node tools/check/guards.mjs viewsea` takes whitecaps first, then after a storm whose sky drives
+    the sea, and fails over a mean difference of 2 between the two.
   - **Foam in a gale (B124), whitecaps by the wind (B218, halved by B221):** a crest breaks where the surface's Jacobian is
     under `breaksUnder` (by wind level 0 to 6: 0.15, 0.5, 0.6, 0.55, 0.555, 0.65, 0.625), set so the share of the
     sea in whitecaps rises steeply with the wind (held weather at sea, `tools/measure/sea/foam.cs` "thin or more" after 45 s:

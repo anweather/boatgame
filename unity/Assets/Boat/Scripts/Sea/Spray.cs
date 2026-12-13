@@ -47,6 +47,9 @@ public class Spray : MonoBehaviour
     readonly Dictionary<ISeaHull, bool> awash = new();
     float nextLook, rainOwed, bowOwed, sheetOwed;
     uint scatter = 2463534242u;
+    bool laid;
+    double laidNow;
+    Vector3 laidEye;
 
     void OnEnable()
     {
@@ -214,15 +217,62 @@ public class Spray : MonoBehaviour
             nextLook = GameClock.Next(1f);
             hulls = SeaFaces.HullsHere;
         }
+        var eye = cam.transform.position;
+        if (SprayClouds.Still)
+        {
+            if (!laid || System.Math.Abs(laidNow - GameClock.Now) > SprayClouds.StillMoves || (laidEye - eye).sqrMagnitude > SprayClouds.StillMoves * SprayClouds.StillMoves) LayStill(sea, eye);
+            return;
+        }
+        if (laid)
+        {
+            laid = false;
+            foreach (var ps in Systems) ps.Play();
+        }
         float dt = GameClock.StepAtMost(0.05f);
         if (dt <= 0f) return;
-        var wind = sea.WindAt(cam.transform.position);
+        Step(sea, eye, dt);
+    }
+
+    ParticleSystem[] Systems => new[] { spray, rain, sheets, drift, torn, mist };
+
+    public int Specks
+    {
+        get
+        {
+            int n = 0;
+            foreach (var ps in Systems) if (ps != null) n += ps.particleCount;
+            return n;
+        }
+    }
+
+    public void LayStill(Sea sea, Vector3 eye)
+    {
+        laid = true;
+        laidNow = GameClock.Now;
+        laidEye = eye;
+        foreach (var ps in Systems) ps.Clear(true);
+        rainOwed = bowOwed = sheetOwed = 0f;
+        under.Clear();
+        awash.Clear();
+        landed.Clear();
+        scatter = SprayClouds.StillScatter(System.Math.Round(laidNow), Vector3Int.RoundToInt(eye));
+        for (int i = 0; i < SprayClouds.StillSteps; i++)
+        {
+            Step(sea, eye, SprayClouds.StillStep);
+            foreach (var ps in Systems) ps.Simulate(SprayClouds.StillStep, true, false, false);
+        }
+        foreach (var ps in Systems) ps.Pause(true);
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SPRAY specks laid still at {0:0.000} s from ({1:0.00}, {2:0.00}, {3:0.00}): {4}", laidNow, eye.x, eye.y, eye.z, Specks));
+    }
+
+    void Step(Sea sea, Vector3 eye, float dt)
+    {
+        var wind = sea.WindAt(eye);
         float strength = sea.weather.windStrength, hs = sea.Waves.SignificantHeight;
-        var eye = cam.transform.position;
 
         // The crests: the higher and the harder it blows, the more of them tear. Spray leaves a crest
         // with the water's own motion and is carried off down the wind.
-        float tearing = Mathf.Clamp01((strength * sea.Gust(cam.transform.position) - crestsFrom) / (4f - crestsFrom));
+        float tearing = Mathf.Clamp01((strength * sea.Gust(eye) - crestsFrom) / (4f - crestsFrom));
         float spindrift = Mathf.Clamp01((strength - 4f) / 1.4f);
         tornShare = Mathf.Clamp01((strength - tearsFrom) / tearsAll);
         int looks = Mathf.RoundToInt(crestsLooked * tearing * (1f + 2f * spindrift) * dt * 60f);

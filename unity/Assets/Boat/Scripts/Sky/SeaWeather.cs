@@ -24,6 +24,23 @@ public struct SeaWeather
     [System.NonSerialized] public float still;
     [System.NonSerialized] public float seaBelow;
 
+    public static SeaWeather Default => new()
+    {
+        windStrength = 2f,
+        gusts = 0.15f,
+        windToward = new Vector2(0.8f, 0.6f),
+        swellHeight = 0.6f,
+        swellLength = 90f,
+        swellToward = new Vector2(1f, -0.2f),
+    };
+
+    public static SeaWeather OfWind(float strength)
+    {
+        var w = Default;
+        w.windStrength = strength;
+        return w;
+    }
+
     public float WindSpeed
     {
         get => Table(Speeds, windStrength);

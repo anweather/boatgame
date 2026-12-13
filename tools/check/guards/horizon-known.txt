@@ -11,8 +11,8 @@ under-30m flat one flat colour, no water to be seen (T60)
 under-0.5m flat a swimmer under the surface: water with no seabed or fish to give it texture; the underwater look is F19, not the horizon
 under-0.5m block a swimmer under the surface: the underside of the surface as a pale flat band (F19)
 under-30m block a swimmer at 25 m: near black, no seabed (F19)
-hz-0000-wind4 haze a night sea in a strong wind: its foam under the line paler than the dark haze over it, so the sea is read as beginning 2 degrees under the line (develop on the Mac 2.33, B389)
 hz-0618-storm haze a low sun under a storm: the rain's grey under the line before the foam begins, 1.2 degrees (develop on the Mac 1.17, B389)
 flat-500m-noon haze the flat world from 500 m: the haze's pale band at the line stands a degree over the sea (develop on the Mac 1.00, B389)
 flat-500m-sunset haze the flat world from 500 m at sunset: the haze's band at the line stands a degree over the sea (develop on the Mac 1.00, B389)
 near-palm-noon near the starting village's shelter (C149) stands behind the palm on the line; the palm's frond shadow on its thatch roof makes the roof differ with and without the palm (20.3 on the bigger island, 17.2 on today's; limit 16; the curator, 2026-12-12)
+hz-0530-storm haze a strip about a degree deep under the line reads as the rain's grey haze, not the sea, in the storm at dawn: 1.00 in five runs of the dawn sequence of 5 (the Mac, 2026-12-12, after B410 laid the rain and the wind's lines still; before, it flipped between takes); the haze fault, filed on its own
