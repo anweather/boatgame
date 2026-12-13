@@ -158,6 +158,7 @@ public class Village : MonoBehaviour
 
         Spares(middle, toSea, facing);
         Dock(plan, toSea, facing);
+        VillagePatches.Make(transform, huts, transform.Find("Dock"), dockWidth, plan.dockLength, OwnRaftPlan.HeadHalfWidth * 2f, 2.6f);
         if (!Merged) Unmerged();
         NewMast(plan, toSea);
         PlaceMould(plan, toSea);
