@@ -479,6 +479,19 @@ public class ViewTaker : MonoBehaviour
                     w.bow = frame.forward;
                     break;
                 }
+            case "canoe":
+                {
+                    var yard = CanoeYard.Instance;
+                    if (yard == null || yard.LaunchNow() is not Boat canoe) { why = "no village canoe"; return false; }
+                    w.raft = canoe;
+                    var frame = canoe.transform.Find("Look") ?? canoe.transform;
+                    w.onRaft = new Vector3(N(n, 0), N(n, 1), N(n, 2));
+                    w.aroundRaft = true;
+                    w.eye = frame.TransformPoint(w.onRaft);
+                    w.island = frame.position;
+                    w.bow = frame.forward;
+                    break;
+                }
             case "palm":
                 {
                     Transform best = PalmStand.Lift(village.DockHead, 30f);

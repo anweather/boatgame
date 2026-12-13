@@ -268,8 +268,10 @@ public sealed class BoatGear
         pivot.SetParent(look, false);
         pivot.localPosition = new Vector3(0f, Design.sheer + 0.05f, -half + 0.05f);
         tillerVisual = pivot;
-        bool raft = Design.awash && !Design.carved;
+        bool raft = Design.awash && !Design.carved, carved = Design.carved && !Design.awash, kept = raft || carved;
         var hull = new RaftParts.Raft(Design.length, Design.beam, Design.depth);
+        float Floor(float x, float z, float half) => raft ? hull.Top(x, half) : SmallBoatParts.RestIn(Design, x, z, half);
+        float Lying(float x, float z, float round) => raft ? hull.RestAt(x, round) : SmallBoatParts.RestIn(Design, x, z, round);
         if (Design.wheel) AddHandle(look, Grip.Tiller, 0, ShipPlan.WheelGrip(0f));
         else
         {
@@ -278,6 +280,11 @@ public sealed class BoatGear
                 pivot.localPosition = RaftParts.SteerPivot(hull);
                 PartsDrawn.Draw(pivot, "Tiller", RaftParts.Tiller(0.9f * size), trim);
                 PartsDrawn.Draw(look, "Steering oar's rest", RaftParts.SteerRest(hull), trim);
+            }
+            else if (carved && Design.rudderArea > 0f && Design.motorPush <= 0f)
+            {
+                PartsDrawn.Draw(pivot, "Tiller", RaftParts.Tiller(0.9f * size), trim);
+                PartsDrawn.Draw(look, "Steering oar's pins", SmallBoatParts.SteerPins(Design, pivot.localPosition), trim);
             }
             else BoatLook.Part(pivot, "Bar", trim, new Vector3(0f, 0f, 0.45f * size), new Vector3(0.05f, 0.05f, 0.9f * size));
             AddHandle(pivot, Grip.Tiller, 0, new Vector3(0f, 0f, 0.85f * size)).motor = Design.motorPush > 0f;
@@ -297,19 +304,19 @@ public sealed class BoatGear
 
         if (!Design.awash)
         {
-            var bucket = AddHandle(look, Grip.Bucket, 0, new Vector3(-beamHalf * 0.3f, floor + 0.1f, -0.6f));
+            var bucket = AddHandle(look, Grip.Bucket, 0, new Vector3(-beamHalf * 0.3f, carved ? Floor(-beamHalf * 0.3f, -0.6f, 0.1f) + 0.11f : floor + 0.1f, -0.6f));
             bucket.carried = true;
-            BoatLook.Round(bucket.transform, "Pail", trim, Vector3.zero, 0.2f, 0.22f, Quaternion.identity);
+            BoatLook.Round(bucket.transform, "Pail", carved ? Kit(KitLook.Tarred, trim) : trim, Vector3.zero, 0.2f, 0.22f, Quaternion.identity);
         }
 
         var anchor = boat.Anchor;
         anchor.cleat = new Vector3(0f, floor + 0.3f, Design.AnchorPostForward);
         var post = AddHandle(look, Grip.Anchor, 0, anchor.cleat);
-        if (raft)
+        if (kept)
         {
-            float foot = hull.Top(anchor.cleat.x, 0.045f) - 0.08f, head = 0.08f;
+            float foot = Floor(anchor.cleat.x, anchor.cleat.z, 0.045f) - (raft ? 0.08f : 0.01f), head = 0.08f;
             BoatLook.Round(post.transform, "Post", trim, new Vector3(0f, (foot - anchor.cleat.y + head) * 0.5f, 0f), 0.09f, head - (foot - anchor.cleat.y), Quaternion.identity).GetComponent<Renderer>().sharedMaterial = BuildingKit.Of(KitLook.Pole) is { } pole ? pole : trim;
-            BoatLook.Round(post.transform, "Coil", rope, new Vector3(0f, hull.Top(anchor.cleat.x, 0.15f) - anchor.cleat.y + 0.035f, 0f), 0.3f, 0.07f, Quaternion.identity);
+            BoatLook.Round(post.transform, "Coil", rope, new Vector3(0f, Floor(anchor.cleat.x, anchor.cleat.z, 0.15f) - anchor.cleat.y + 0.035f, 0f), 0.3f, 0.07f, Quaternion.identity);
         }
         else
         {
@@ -317,7 +324,7 @@ public sealed class BoatGear
             BoatLook.Round(post.transform, "Coil", rope, new Vector3(0f, -0.26f, 0f), 0.3f, 0.07f, Quaternion.identity);
         }
         anchorRest = anchor.cleat + new Vector3(Mathf.Min(0.35f, beamHalf * 0.4f), -0.14f, -0.15f);
-        if (raft) anchorRest.y = hull.Top(anchorRest.x, 0.2f) + 0.14f;
+        if (kept) anchorRest.y = Floor(anchorRest.x, anchorRest.z, 0.2f) + 0.14f;
         var stone = GameObject.CreatePrimitive(PrimitiveType.Sphere);
         stone.name = "Anchor stone";
         BoatRig.Gone(stone.GetComponent<Collider>());
@@ -326,7 +333,7 @@ public sealed class BoatGear
         stone.transform.localScale = new Vector3(0.42f, 0.3f, 0.34f);
         stone.GetComponent<MeshRenderer>().sharedMaterial = BuildingKit.Of(KitLook.Stone) is { } kitStone ? kitStone : trim;
         anchorStone = stone.transform;
-        if (raft)
+        if (kept)
         {
             var lashing = new List<ShipParts.Part>
             {
@@ -343,7 +350,7 @@ public sealed class BoatGear
         if (Design.sailArea > 0f)
         {
             var peg = AddHandle(look, Grip.Peg, 0, Design.wheel ? ShipPlan.Peg : new Vector3(-Mathf.Min(0.55f, beamHalf * 0.6f), Design.sheer + 0.12f, -half + 0.5f * size));
-            BoatLook.Round(peg.transform, "Peg", raft ? Kit(KitLook.Log, trim) : trim, new Vector3(0f, -0.06f, 0f), 0.05f, 0.24f, Quaternion.identity);
+            BoatLook.Round(peg.transform, "Peg", kept ? Kit(KitLook.Log, trim) : trim, new Vector3(0f, -0.06f, 0f), 0.05f, 0.24f, Quaternion.identity);
             var helm = boat.Helm;
             helm.pegLashing = BoatLook.Round(peg.transform, "Peg lashing", rope, new Vector3(0.28f, 0.02f, 0f), 0.025f, 0.56f, Quaternion.Euler(0f, 0f, 90f));
             helm.pegLashing.gameObject.SetActive(helm.Pegged);
@@ -351,7 +358,7 @@ public sealed class BoatGear
 
         painterCleat = anchor.cleat + new Vector3(-Mathf.Min(0.4f, beamHalf * 0.5f), -0.15f, -0.05f);
         painterRest = painterCleat + new Vector3(0f, -0.05f, -0.12f);
-        if (raft) painterRest.y = hull.Top(painterRest.x, 0.13f) + 0.03f;
+        if (kept) painterRest.y = Floor(painterRest.x, painterRest.z, 0.13f) + 0.03f;
         painter = AddHandle(look, Grip.Painter, 0, painterRest);
         painter.carried = true;
         BoatLook.Round(painter.transform, "Painter coil", rope, Vector3.zero, 0.26f, 0.06f, Quaternion.identity);
@@ -359,15 +366,15 @@ public sealed class BoatGear
         painterRope.transform.SetParent(look, false);
         painterLine = Line(painterRope, rope, 0.03f, 6);
 
-        var horn = AddHandle(look, Grip.Horn, 0, new Vector3(-beamHalf * 0.35f, raft ? hull.RestAt(-beamHalf * 0.35f, 0.07f) + 0.07f : floor + 0.1f, 0.5f));
+        var horn = AddHandle(look, Grip.Horn, 0, new Vector3(-beamHalf * 0.35f, kept ? Lying(-beamHalf * 0.35f, 0.5f, 0.07f) + 0.07f : floor + 0.1f, 0.5f));
         horn.carried = true;
-        var shell = raft ? Kit(KitLook.Tarred, trim) : trim;
+        var shell = kept ? Kit(KitLook.Tarred, trim) : trim;
         BoatLook.Round(horn.transform, "Horn", shell, new Vector3(0f, 0f, 0.1f), 0.14f, 0.3f, Quaternion.Euler(90f, 0f, 0f));
         BoatLook.Round(horn.transform, "Mouthpiece", shell, new Vector3(0f, 0f, -0.1f), 0.05f, 0.14f, Quaternion.Euler(90f, 0f, 0f));
 
-        var spar = AddHandle(look, Grip.Spar, 0, new Vector3(beamHalf * 0.35f, raft ? hull.RestAt(beamHalf * 0.35f, 0.045f) + 0.045f : floor + 0.06f, -0.2f));
+        var spar = AddHandle(look, Grip.Spar, 0, new Vector3(beamHalf * 0.35f, kept ? Lying(beamHalf * 0.35f, -0.2f, 0.045f) + 0.045f : floor + 0.06f, -0.2f));
         spar.carried = true;
-        BoatLook.Round(spar.transform, "Spar", raft ? Kit(KitLook.Log, trim) : trim, Vector3.zero, 0.09f, Mathf.Min(3f, Design.length * 0.6f), Quaternion.Euler(90f, 0f, 0f));
+        BoatLook.Round(spar.transform, "Spar", kept ? Kit(KitLook.Log, trim) : trim, Vector3.zero, 0.09f, Mathf.Min(3f, Design.length * 0.6f), Quaternion.Euler(90f, 0f, 0f));
         spareSpar = spar;
     }
 }

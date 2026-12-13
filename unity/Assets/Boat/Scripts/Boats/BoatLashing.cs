@@ -127,12 +127,24 @@ public sealed class BoatLashing
         AddBeam(b);
     }
 
+    public const float Thick = 0.12f;
+
     void AddBeam(Boat b)
     {
         int n = BeamsTo(b);
         var at = LashPlan.BeamAt(boat.design, b.design, b.transform.localPosition, n);
         var made = new Beam(boat, b, at.z, LashPlan.Strength(boat.beamStrength, b.design, b.transform.localPosition.x));
-        made.look = BoatLook.Round(boat.transform, "Beam", boat.trimMaterial, at, 0.12f, Mathf.Abs(b.transform.localPosition.x) + 0.6f, Quaternion.Euler(0f, 0f, 90f));
+        float length = Mathf.Abs(b.transform.localPosition.x) + 0.6f;
+        made.look = BoatLook.Round(boat.transform, "Beam", BuildingKit.Of(KitLook.Log) is { } log ? log : boat.trimMaterial, at, Thick, length, Quaternion.Euler(0f, 0f, 90f));
+        var lashings = new GameObject("Lashings").transform;
+        lashings.SetParent(made.look, false);
+        lashings.localScale = new Vector3(1f / Thick, 2f / length, 1f / Thick);
+        var turns = new System.Collections.Generic.List<ShipParts.Part>();
+        var across = Quaternion.Inverse(made.look.localRotation);
+        float side = Mathf.Sign(b.transform.localPosition.x);
+        foreach (var q in new[] { new Vector3(side * HullShape.HalfWidth(boat.design, at.z), at.y, at.z), new Vector3(b.transform.localPosition.x, at.y, at.z) })
+            RaftParts.Turns(turns, across * (q - at), Quaternion.Euler(-90f, 0f, 0f), Thick, RaftParts.BeamTurns);
+        PartsDrawn.Draw(lashings, "Lashing", turns, boat.RopeLook);
         Beams.Add(made);
     }
 

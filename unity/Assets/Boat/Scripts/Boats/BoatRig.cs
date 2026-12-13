@@ -464,6 +464,11 @@ public sealed class BoatRig
         clothRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.TwoSided;
         if (!Design.squareSail) BoatLook.Round(pivot, "Boom spar", trim, new Vector3(0f, SailFoot, -SailWidth * 0.5f), 0.05f, SailWidth, Quaternion.Euler(90f, 0f, 0f));
         yardVisual = BoatLook.Round(pivot, "Yard", trim, new Vector3(0f, SailFoot + SailHeight, Design.squareSail ? 0f : -SailWidth * 0.5f), 0.06f, SailWidth * (Design.squareSail ? 1.08f : 1f), Quaternion.Euler(90f, 0f, 0f));
+        if (Design.carved && !Design.awash && BuildingKit.Of(KitLook.Pole) is { } spar)
+        {
+            mastLook.GetComponent<Renderer>().sharedMaterial = spar;
+            yardVisual.GetComponent<Renderer>().sharedMaterial = spar;
+        }
         if (Design.awash && !Design.carved && BuildingKit.Of(KitLook.Pole) is { } pole)
         {
             mastLook.GetComponent<Renderer>().sharedMaterial = pole;

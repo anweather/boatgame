@@ -122,7 +122,16 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   the tiller lashed on; the mast through a lashed partner; the seat a plank on two runners; the anchor's post, coil and
   stone, the painter's coil, the horn and the spare spar laid on the logs' surface (`Raft.Top`, `RestAt`). Only her
   look moved: her hull sums, handles' places (but the gear laid on her, a few centimetres down) and the cross beams'
-  sums for the feet are as they were. The canoes and the ship keep theirs (C176, C177).
+  sums for the feet are as they were. The ship keeps hers (C177).
+- **The carved boats' fittings from kit parts (C176, the user: "some of the wood planks on edges of boat are jagged and
+  not cut clean"):** `SmallBoatParts` (plain, `core/Tests.Boats/SmallBoatPartsTests.cs`) caps each gunwale of the village
+  canoe and the dugout with a dark rail along her sheer from end to end and a carved cap over each end; two thwarts lashed
+  across her; each paddle between two thole pins lashed to her rail with a grommet over them, and the steering oar
+  (`RaftParts`' oar, as the raft's) between pins over her stern with the tiller lashed on; the outrigger's float a hewn
+  log; the booms logs lashed in rope turns at the gunwale and the float (`BoatLashing.AddBeam`); the mast and yard in
+  pole; the gear laid on her hollow (`SmallBoatParts.RestIn`), the anchor stone in its sling. Her hull and sums unchanged.
+  The motor canoe has the rails and thwarts and keeps its motor. Views: `tools/views/near/c176-canoe-views.txt` (the
+  place `canoe:<x>,<y>,<z>`, the village canoe launched off her yard, in her frame).
 - **The rowing place (B318, the user: "it's hard to grab them both"):** every boat with oars (the raft, the canoes, the
   ship) has one more handle, `Grip.Rowing`, laid by `BoatGear.BuildHandles` between its two oars' grips at the oars' place
   (`BoatRowing.Place`; on a raft a small seat beside it, `RowingSeatAft`). One hand closing on it takes both oars at once,
