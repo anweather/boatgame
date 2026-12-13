@@ -506,6 +506,7 @@
     <GameModuleFile Include="$(Game)Boats/MastLightning.cs"                              Module="boats" />
     <GameModuleFile Include="$(Game)Boats/Motor.cs"                                      Module="boats" />
     <GameModuleFile Include="$(Game)Boats/Oars.cs"                                       Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/PartRoles.cs"                                  Module="boats" />
     <GameModuleFile Include="$(Game)Boats/PegPlan.cs"                                    Module="boats" />
     <GameModuleFile Include="$(Game)Boats/RaftCrossBeams.cs"                             Module="boats" />
     <GameModuleFile Include="$(Game)Boats/RaftParts.cs"                                  Module="boats" />

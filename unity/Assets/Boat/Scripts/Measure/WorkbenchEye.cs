@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The boat workbench's eye (C179, BoatWorkbenchPlan.EyeAt): the game camera of Scenes/Modules/BoatWorkbench.unity, set on one vessel by its name and stood round it on a turntable (a turn in TurnSeconds), in a close orbit or aboard, following the vessel as the sea moves it; the Editor's workbench window and tools/measure/boats/workbench.mjs set it (Show).
+// The boat workbench's eye (C179, BoatWorkbenchPlan.EyeAt): the game camera of Scenes/Modules/BoatWorkbench.unity, set on one vessel by its name and stood round it on a turntable (a turn in TurnSeconds), in a close orbit, aboard, alongside as she sails or rows (from her bow quarter round to her stern quarter in TurnSeconds) or above looking down into her, following the vessel as the sea moves it; the Editor's workbench window and tools/measure/boats/workbench.mjs set it (Show).
 public class WorkbenchEye : MonoBehaviour
 {
     public string vessel = "Ship";
@@ -29,11 +29,11 @@ public class WorkbenchEye : MonoBehaviour
         var middle = shown != null ? shown.transform.position : BoatWorkbenchPlan.Berth(v);
         var turned = shown != null ? Quaternion.Euler(0f, shown.transform.eulerAngles.y, 0f) : Quaternion.identity;
         float length = BoatWorkbenchPlan.LengthOf(v);
-        float turn = eye == BoatWorkbenchPlan.Eye.Aboard ? 0f : (GameClock.Time - turnFrom) / Mathf.Max(1f, turnSeconds);
+        float turn = eye is BoatWorkbenchPlan.Eye.Aboard or BoatWorkbenchPlan.Eye.Above ? 0f : (GameClock.Time - turnFrom) / Mathf.Max(1f, turnSeconds);
         var at = BoatWorkbenchPlan.EyeAt(eye, Vector3.zero, length, turn);
         var look = BoatWorkbenchPlan.LookAt(eye, Vector3.zero, length);
-        if (eye == BoatWorkbenchPlan.Eye.Aboard) { at = turned * at; look = turned * look; }
+        if (BoatWorkbenchPlan.TurnsWithTheBoat(eye)) { at = turned * at; look = turned * look; }
         transform.position = middle + at;
-        transform.rotation = Quaternion.LookRotation(middle + look - transform.position, Vector3.up);
+        transform.rotation = Quaternion.LookRotation(middle + look - transform.position, eye == BoatWorkbenchPlan.Eye.Above ? turned * Vector3.forward : Vector3.up);
     }
 }

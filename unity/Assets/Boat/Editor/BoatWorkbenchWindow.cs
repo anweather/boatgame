@@ -1,4 +1,4 @@
-// The boat workbench's window (C179, Boat > Boat Workbench): opens Scenes/Modules/BoatWorkbench.unity, picks a vessel and stands the workbench's eye on it (turntable, close orbit, aboard) in Play mode or frames it in the Scene view out of it, shows or hides its groups of parts (hull, rigging, gear, inside), and keeps its numbers and faults in view (WorkbenchFaults), counted again each second.
+// The boat workbench's window (C179, Boat > Boat Workbench): opens Scenes/Modules/BoatWorkbench.unity, picks a vessel and stands the workbench's eye on it (turntable, close orbit, aboard, alongside, above) in Play mode or frames it in the Scene view out of it, sails her on a reach, rows her or moors her again (WorkbenchRun), sweeps her close for z-fighting and jagged edges and looks for the sea inside her (WorkbenchSeaInside), shows or hides its groups of parts (hull, rigging, gear, inside), and keeps its numbers and faults in view (WorkbenchFaults), counted again each second.
 using UnityEditor;
 using UnityEngine;
 
@@ -9,6 +9,7 @@ public class BoatWorkbenchWindow : EditorWindow
     WorkbenchFaults.Count count;
     double countedAt;
     Vector2 scroll;
+    string sweep;
 
     [MenuItem("Boat/Boat Workbench")]
     public static void Open() => GetWindow<BoatWorkbenchWindow>("Boat workbench");
@@ -32,6 +33,15 @@ public class BoatWorkbenchWindow : EditorWindow
         using (new EditorGUILayout.HorizontalScope())
             foreach (BoatWorkbenchPlan.Eye eye in System.Enum.GetValues(typeof(BoatWorkbenchPlan.Eye)))
                 if (GUILayout.Button(eye.ToString())) Look(eye);
+        using (new EditorGUILayout.HorizontalScope())
+            foreach (BoatWorkbenchPlan.Run run in System.Enum.GetValues(typeof(BoatWorkbenchPlan.Run)))
+                if (GUILayout.Button(run.ToString()) && Application.isPlaying) Debug.Log(WorkbenchRun.Start(VesselName, run.ToString()));
+        using (new EditorGUILayout.HorizontalScope())
+        {
+            if (GUILayout.Button("Sweep close") && Application.isPlaying) sweep = WorkbenchFaults.SweepReport(VesselName);
+            if (GUILayout.Button("Look for the sea inside") && Application.isPlaying) WorkbenchSeaInside.Measure(VesselName);
+        }
+        if (!string.IsNullOrEmpty(sweep)) EditorGUILayout.HelpBox(sweep, MessageType.None);
         EditorGUILayout.LabelField("Parts shown", EditorStyles.boldLabel);
         using (new EditorGUILayout.HorizontalScope())
             for (int g = 0; g < groupsShown.Length; g++)

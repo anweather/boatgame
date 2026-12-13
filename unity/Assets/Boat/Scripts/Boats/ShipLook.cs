@@ -8,6 +8,7 @@ public class ShipLook : MonoBehaviour
 {
     public const string Named = "Ship's parts";
     public const float FurledBelow = 0.05f;
+    public bool byRole;
 
     readonly List<(int mast, Renderer drawn)> furled = new List<(int, Renderer)>();
     Transform wheel;
@@ -68,7 +69,15 @@ public class ShipLook : MonoBehaviour
         }
         Triangles = 0;
         Pieces = 0;
-        foreach (var (key, piece) in ShipMesh.Build(fixedParts)) Make(root, key.look + (key.wet ? " wet" : ""), key.look, key.wet, piece);
+        if (byRole)
+            for (int g = 0; g < BoatWorkbenchPlan.GroupNames.Length; g++)
+            {
+                var role = new GameObject(BoatWorkbenchPlan.GroupNames[g]).transform;
+                role.SetParent(root, false);
+                foreach (var (key, piece) in ShipMesh.Build(fixedParts.FindAll(p => (int)PartRoles.Of(p) == g))) Make(role, key.look + (key.wet ? " wet" : ""), key.look, key.wet, piece);
+            }
+        else
+            foreach (var (key, piece) in ShipMesh.Build(fixedParts)) Make(root, key.look + (key.wet ? " wet" : ""), key.look, key.wet, piece);
         furled.Clear();
         foreach (var (m, list) in sails)
             foreach (var (key, piece) in ShipMesh.Build(list)) furled.Add((m, Make(root, $"Furled sail {m}", key.look, key.wet, piece)));
