@@ -1,0 +1,2 @@
+# name  hour  place  yaw  pitch  fov  weather  with  near      The ice wall, round three (W03): a slow approach in a calm from 3 km off its face to its foot (at x -34000, where seed 1's mist is thin at the views' clock, its face about z 56380), flown at 40 m/s for 68 s, filmed; tools/views/views.mjs.
+approach  15.5  xyz:-34000,3,53380  0  4  60  overcast=0.1,humidity=0.35,wind=0.6,film=68,fly=40  -  -

@@ -2031,6 +2031,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ca43bc88076e6cf4dac4aacf944fceac, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Boat.Boats::ShipLook
+  byRole: 0
 --- !u!114 &3847822938933006
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2931,6 +2932,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Boat.Far::IceWallDrawn
   shader: {fileID: 4800000, guid: b3d90381cbb33e84ebe74931d55088c4, type: 3}
   mistShader: {fileID: 4800000, guid: a236246b277f43d4da73e25696cde3e8, type: 3}
+  reflectShader: {fileID: 4800000, guid: bcf7e129e9783bb45932917490ef5990, type: 3}
+  surgeShader: {fileID: 4800000, guid: 6b70a0e83b73400449e33a74990eb978, type: 3}
 --- !u!114 &4915436364342005
 MonoBehaviour:
   m_ObjectHideFlags: 0
