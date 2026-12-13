@@ -1,4 +1,5 @@
 // A boat's look (R28, out of Boat): the hull faceted or the raft's logs and cross beams, the lid that keeps the sea out, the deck, the water in her drawn, the rudder or steering oar drawn, and the round and square parts every piece is made of.
+using System.Collections.Generic;
 using UnityEngine;
 
 public sealed class BoatLook
@@ -14,6 +15,27 @@ public sealed class BoatLook
     float crossBeamLog;
     const float DeckIn = 0.82f;
 
+    public const float WetAbove = 0.04f, WetFrom = 0.2f;
+
+    static void WetBelow(Mesh mesh, float level)
+    {
+        var v = mesh.vertices;
+        var all = mesh.triangles;
+        var dry = new List<int>();
+        var wet = new List<int>();
+        for (int i = 0; i < all.Length; i += 3)
+        {
+            Vector3 a = v[all[i]], b = v[all[i + 1]], c = v[all[i + 2]];
+            var middle = (a + b + c) / 3f;
+            var facing = Vector3.Cross(b - a, c - a);
+            bool outside = Vector3.Dot(facing, new Vector3(middle.x, middle.y - WetFrom, 0f)) > 0f;
+            (outside && middle.y < level ? wet : dry).AddRange(new[] { all[i], all[i + 1], all[i + 2] });
+        }
+        mesh.subMeshCount = 2;
+        mesh.SetTriangles(dry, 0);
+        mesh.SetTriangles(wet, 1);
+    }
+
     internal void Build(Mesh shape)
     {
         var old = Here.Find("Look");
@@ -27,8 +49,15 @@ public sealed class BoatLook
         {
             var hull = new GameObject("Hull").transform;
             hull.SetParent(look, false);
-            hull.gameObject.AddComponent<MeshFilter>().sharedMesh = HullShape.Look(Design);
-            hull.gameObject.AddComponent<MeshRenderer>().sharedMaterial = Design.carved && BuildingKit.Of(KitLook.Log) is { } hewn ? hewn : boat.hullMaterial;
+            var shape = HullShape.Look(Design);
+            hull.gameObject.AddComponent<MeshFilter>().sharedMesh = shape;
+            var drawn = hull.gameObject.AddComponent<MeshRenderer>();
+            drawn.sharedMaterial = Design.carved && BuildingKit.Of(KitLook.Log) is { } hewn ? hewn : boat.hullMaterial;
+            if (Design.carved && BuildingKit.Of(KitLook.Log, KitTheme.Home, true) is { } wet)
+            {
+                WetBelow(shape, HullPlan.RestLevel(Design) + WetAbove);
+                drawn.sharedMaterials = new[] { drawn.sharedMaterial, wet };
+            }
         }
 
         if (!Design.awash)
