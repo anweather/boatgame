@@ -191,6 +191,7 @@ public static class BenchViews
         new() { name = "cast-bolt",     clock = 2400, hour = 15.5f, at = new Vector3(0f, 4f, 0f), yaw = 150f, pitch = 8f, cast = "lightning", weather = Fair },
         new() { name = "cast-berg",     clock = 2400, hour = 15.5f, at = new Vector3(0f, 4f, 0f), yaw = 150f, pitch = 8f, cast = "iceberg", weather = Fair },
         new() { name = "ice-wall",      clock = 4200, hour = 15.5f, at = new Vector3(0f, 3f, 55200f), yaw = 0f, pitch = 8f, named = true, weather = Fair },
+        new() { name = "ice-close",     clock = 4200, hour = 15.5f, at = new Vector3(0f, 3f, 55880f), yaw = 0f, pitch = 24f, named = true, weather = Fair },
         new() { name = "under-way",     clock = 2400, hour = 15.5f, aboard = true, underWay = true, ownSky = true, weather = Fair },
     };
 
