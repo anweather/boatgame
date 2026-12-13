@@ -140,6 +140,13 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   wreck's planks cut square at one end and broken into splinters at the other, the mast's sail rolled and lashed round its
   spar. Views: `tools/views/near/c176-wreck-views.txt` (the place `castaway:<x>,<y>,<z>,<lookx>,<lookz>` starts the castaway's
   beginning in the Editor and sets the eye in the frame site's turn).
+- **The carried things from kit parts (B237):** `CarriedParts` (plain, `core/Tests.Boats/CarriedPartsTests.cs`), drawn for the
+  land through `ILandBoats` (`FlaxBundle`, `ResinLump`, `SailRoll`, `ClothStrip`; a timber log is `WreckLog`): a bundle of flax as
+  nine leaves of a few lengths tied twice, a lump of resin as two lumps run together, a rolled sail (old or woven) tied three
+  times, the wreck's strip of sailcloth as cloth on its spar. Their colliders, masses and holds are as before (`LooseThings`: the
+  root keeps its box or capsule, the look a child; with the faces unfilled the old primitive is drawn).
+  `node tools/measure/land/kit.mjs` now fails on any drawn bare shape in the boats and carried things (168 hidden ones, a plain
+  hull or a kept collider, are counted apart); `kit-shots.mjs <folder> carried` pictures them on the dock's head.
 - **The rowing place (B318, the user: "it's hard to grab them both"):** every boat with oars (the raft, the canoes, the
   ship) has one more handle, `Grip.Rowing`, laid by `BoatGear.BuildHandles` between its two oars' grips at the oars' place
   (`BoatRowing.Place`; on a raft a small seat beside it, `RowingSeatAft`). One hand closing on it takes both oars at once,

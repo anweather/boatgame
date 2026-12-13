@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The building kit checked in play (B223, B232): every renderer of the built and carried things (the village's dock, huts, shelter, bench, rack, loom, mast and shrine, the canoe yard, every boat, the wreck's parts and one of each loose thing) draws with a material the kit gave (BuildingKit.Made), and every one of the village's built things (and the torches and moulds) is a kit part, no bare cube, cylinder or sphere (BuildingKit.IsPart, B233); prints how many, any that do not, by name, and what is left out on purpose because it is not a structure (the clearing's earth, fire, flame and glow, the bilge's water and the hull's mask).
+// The building kit checked in play (B223, B232): every renderer of the built and carried things (the village's dock, huts, shelter, bench, rack, loom, mast and shrine, the canoe yard, every boat, the wreck's parts and one of each loose thing) draws with a material the kit gave (BuildingKit.Made), and every one of the village's built things (and the torches and moulds) is a kit part, no bare cube, cylinder or sphere (BuildingKit.IsPart, B233), and so is every drawn piece of the boats, the wreck and the carried things (B237: a hidden one, a plain hull or collider kept, is counted apart); prints how many, any that do not, by name, and what is left out on purpose because it is not a structure (the clearing's earth, fire, flame and glow, the bilge's water and the hull's mask).
 import * as editor from '../../lib/editor.mjs';
 
 const usage = 'node tools/measure/land/kit.mjs     (Play mode is begun, the wreck laid out, one of each loose thing made, and Play stopped)';
@@ -27,7 +27,7 @@ var inBuilt = new System.Collections.Generic.HashSet<UnityEngine.Transform>();
 foreach (var root in built) foreach (var t in root.GetComponentsInChildren<UnityEngine.Transform>(true)) inBuilt.Add(t);
 foreach (var root in roots) foreach (var f in root.GetComponentsInChildren<UnityEngine.MeshFilter>(true)) {
   if (f.sharedMesh == null || !shapes.Contains(f.sharedMesh.name) || BuildingKit.IsPart(f.transform) || f.GetComponent<UnityEngine.MeshRenderer>() == null || f.name == "Clearing") continue;
-  if (!inBuilt.Contains(f.transform)) { bareElsewhere++; continue; }
+  if (!inBuilt.Contains(f.transform) && !(f.GetComponent<UnityEngine.MeshRenderer>().enabled && f.gameObject.activeInHierarchy)) { bareElsewhere++; continue; }
   string key = f.name + " (" + f.sharedMesh.name + ")"; bare[key] = bare.TryGetValue(key, out int b) ? b + 1 : 1; }
 var seen = new System.Collections.Generic.HashSet<UnityEngine.Renderer>();
 int kitted = 0; var not = new System.Collections.Generic.SortedDictionary<string, int>();
@@ -40,7 +40,7 @@ foreach (var root in roots) foreach (var r in root.GetComponentsInChildren<Unity
 var sb = new System.Text.StringBuilder(); sb.Append(kitted + " drawn with the kit's materials (" + made.Count + " materials, " + roots.Count + " things)");
 foreach (var kv in not) sb.Append((char)10).Append("not the kit" + (char)39 + "s: " + kv.Key + " x" + kv.Value);
 foreach (var kv in bare) sb.Append((char)10).Append("a bare shape, not a kit part: " + kv.Key + " x" + kv.Value);
-sb.Append((char)10).Append("bare shapes in the boats, the wreck and the other carried things (not checked): " + bareElsewhere);
+sb.Append((char)10).Append("bare shapes hidden in the boats (never drawn, B237: their colliders and plain looks): " + bareElsewhere);
 return sb.ToString();`;
 
 try {

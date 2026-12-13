@@ -357,13 +357,19 @@ public class Castaway : MonoBehaviour
         var post = edge + side * 2.6f;
         post.y = plan.Height(new Vector2(post.x, post.z));
         var spar = Log("Spar in the sand", post + Vector3.up * 1.6f, Quaternion.LookRotation(Vector3.up, way) * Quaternion.Euler(0f, 0f, 4f), 0.09f, 3.6f);
-        var rag = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        rag.name = "Strip of sailcloth";
-        Destroy(rag.GetComponent<Collider>());
-        rag.transform.SetParent(parts, false);
-        rag.transform.SetPositionAndRotation(post + Vector3.up * 3.0f - side * 0.45f, Quaternion.LookRotation(way, Vector3.up));
-        rag.transform.localScale = new Vector3(0.9f, 0.5f, 0.02f);
-        rag.GetComponent<MeshRenderer>().sharedMaterial = cloth;
+        var ragAt = post + Vector3.up * 3.0f - side * 0.45f;
+        var ragSize = new Vector3(0.9f, 0.5f, 0.02f);
+        if (!LandFaces.Filled || LandFaces.Boats.ClothStrip(parts, ragSize) is not { } strip)
+        {
+            var rag = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            Destroy(rag.GetComponent<Collider>());
+            rag.transform.SetParent(parts, false);
+            rag.transform.localScale = ragSize;
+            rag.GetComponent<MeshRenderer>().sharedMaterial = cloth;
+            strip = rag.transform;
+        }
+        strip.name = "Strip of sailcloth";
+        strip.SetPositionAndRotation(ragAt, Quaternion.LookRotation(way, Vector3.up));
         var mastAt = Shore(-142f, out var mastAlong) + Vector3.up * 0.13f;
         var mast = Mast("Mast and sail", mastAt, Quaternion.LookRotation(mastAlong, Vector3.up));
         var solid = mast.gameObject.AddComponent<CapsuleCollider>();

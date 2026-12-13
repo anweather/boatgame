@@ -495,6 +495,7 @@
     <GameModuleFile Include="$(Game)Boats/BoatPatches.cs"                                Module="boats" />
     <GameModuleFile Include="$(Game)Boats/BoatSane.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/BoatStep.cs"                                   Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/CarriedParts.cs"                               Module="boats" />
     <GameModuleFile Include="$(Game)Boats/CrewStub.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/CrewSums.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/HeldPole.cs"                                   Module="boats" />

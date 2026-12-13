@@ -92,14 +92,41 @@ public class LooseThings : MonoBehaviour
         SmallStandIns.Fade(thing, System.Array.ConvertAll<MeshRenderer, Renderer>(drawn, r => r), size, SmallLevels.LineOf(size));
     }
 
+    static bool KitDrawn(Transform thing, System.Func<Transform, Transform> draw)
+    {
+        if (!LandFaces.Filled) return false;
+        var look = new GameObject("Look").transform;
+        look.SetParent(thing, false);
+        var s = thing.localScale;
+        look.localScale = new Vector3(1f / s.x, 1f / s.y, 1f / s.z);
+        if (draw(look) != null) return true;
+        DestroyImmediate(look.gameObject);
+        return false;
+    }
+
+    static MeshRenderer Bare(Transform thing, PrimitiveType shape, string name, Vector3 scale, Quaternion turn)
+    {
+        var go = GameObject.CreatePrimitive(shape);
+        go.name = name;
+        DestroyImmediate(go.GetComponent<Collider>());
+        go.transform.SetParent(thing, false);
+        go.transform.localRotation = turn;
+        go.transform.localScale = scale;
+        return go.GetComponent<MeshRenderer>();
+    }
+
     public Loose MakeBundle(int id, Vector3 at, Quaternion turn)
     {
-        var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        go.name = "Bundle of flax";
+        var go = new GameObject("Bundle of flax");
         go.transform.SetPositionAndRotation(at, turn);
         go.transform.localScale = new Vector3(Flax.BundleThick, Flax.BundleThick * 0.8f, Flax.BundleLength);
-        var leaf = BuildingKit.Of(KitLook.Flax) ?? (Islands.Instance != null ? Islands.Instance.palmLeaf : null);
-        if (leaf != null) go.GetComponent<MeshRenderer>().sharedMaterial = leaf;
+        go.AddComponent<BoxCollider>();
+        if (!KitDrawn(go.transform, look => LandFaces.Boats.FlaxBundle(look, Flax.BundleThick, Flax.BundleThick * 0.8f, Flax.BundleLength)))
+        {
+            var leaf = BuildingKit.Of(KitLook.Flax) ?? (Islands.Instance != null ? Islands.Instance.palmLeaf : null);
+            var bundle = Bare(go.transform, PrimitiveType.Cube, "Bundle", Vector3.one, Quaternion.identity);
+            if (leaf != null) bundle.sharedMaterial = leaf;
+        }
         var x = Add(go.transform, LooseKind.Flax, Flax.BundleMass, Flax.BundleThick * 0.5f, id);
         x.Moved = true;
         nextId = Mathf.Max(nextId, id + 1);
@@ -128,14 +155,12 @@ public class LooseThings : MonoBehaviour
         solid.direction = 2;
         solid.radius = Haul.TimberRadius;
         solid.height = Haul.TimberLength;
-        var trunk = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-        trunk.name = "Trunk";
-        DestroyImmediate(trunk.GetComponent<Collider>());
-        trunk.transform.SetParent(go.transform, false);
-        trunk.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-        trunk.transform.localScale = new Vector3(Haul.TimberRadius * 2f, Haul.TimberLength * 0.5f, Haul.TimberRadius * 2f);
-        var wood = Wood();
-        if (wood != null) trunk.GetComponent<MeshRenderer>().sharedMaterial = wood;
+        if (!KitDrawn(go.transform, look => LandFaces.Boats.WreckLog(look, Haul.TimberRadius * 2f, Haul.TimberLength)))
+        {
+            var trunk = Bare(go.transform, PrimitiveType.Cylinder, "Trunk", new Vector3(Haul.TimberRadius * 2f, Haul.TimberLength * 0.5f, Haul.TimberRadius * 2f), Quaternion.Euler(90f, 0f, 0f));
+            var wood = Wood();
+            if (wood != null) trunk.sharedMaterial = wood;
+        }
         var x = Add(go.transform, LooseKind.Timber, Haul.TimberMass, Haul.TimberRadius, id);
         x.Body.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
         x.Body.isKinematic = true;
@@ -163,20 +188,21 @@ public class LooseThings : MonoBehaviour
 
     public Loose MakeResin(int id, Vector3 at, Quaternion turn)
     {
-        var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-        go.name = "Lump of resin";
+        var go = new GameObject("Lump of resin");
         go.transform.SetPositionAndRotation(at, turn);
         go.transform.localScale = new Vector3(Haul.ResinSize, Haul.ResinSize * 0.75f, Haul.ResinSize);
-        DestroyImmediate(go.GetComponent<Collider>());
         go.AddComponent<BoxCollider>().size = Vector3.one * 0.8f;
-        var drawn = go.GetComponent<MeshRenderer>();
-        var resin = BuildingKit.Of(KitLook.Resin);
-        if (resin != null) drawn.sharedMaterial = resin;
-        else
+        if (!KitDrawn(go.transform, look => LandFaces.Boats.ResinLump(look, Haul.ResinSize)))
         {
-            var wood = Wood();
-            if (wood != null) drawn.sharedMaterial = wood;
-            drawn.material.color = Amber;
+            var drawn = Bare(go.transform, PrimitiveType.Sphere, "Lump", Vector3.one, Quaternion.identity);
+            var resin = BuildingKit.Of(KitLook.Resin);
+            if (resin != null) drawn.sharedMaterial = resin;
+            else
+            {
+                var wood = Wood();
+                if (wood != null) drawn.sharedMaterial = wood;
+                drawn.material.color = Amber;
+            }
         }
         var x = Add(go.transform, LooseKind.Resin, Haul.ResinMass, Haul.ResinSize * 0.5f, id);
         x.Moved = true;
@@ -670,14 +696,12 @@ public class LooseThings : MonoBehaviour
         solid.direction = 2;
         solid.radius = RolledSailThick * 0.5f;
         solid.height = RolledSailLength;
-        var roll = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-        roll.name = "Roll";
-        DestroyImmediate(roll.GetComponent<Collider>());
-        roll.transform.SetParent(go.transform, false);
-        roll.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-        roll.transform.localScale = new Vector3(RolledSailThick, RolledSailLength * 0.5f, RolledSailThick);
-        var cloth = BuildingKit.Of(KitLook.Cloth) ?? (Castaway.Instance != null ? Castaway.Instance.cloth : null);
-        if (cloth != null) roll.GetComponent<MeshRenderer>().sharedMaterial = cloth;
+        if (!KitDrawn(go.transform, look => LandFaces.Boats.SailRoll(look, RolledSailThick, RolledSailLength)))
+        {
+            var roll = Bare(go.transform, PrimitiveType.Cylinder, "Roll", new Vector3(RolledSailThick, RolledSailLength * 0.5f, RolledSailThick), Quaternion.Euler(90f, 0f, 0f));
+            var cloth = BuildingKit.Of(KitLook.Cloth) ?? (Castaway.Instance != null ? Castaway.Instance.cloth : null);
+            if (cloth != null) roll.sharedMaterial = cloth;
+        }
         var x = Add(go.transform, kind, kind == LooseKind.WovenSail ? WovenSailMass : OldSailMass, RolledSailThick * 0.5f, id);
         nextId = Mathf.Max(nextId, id + 1);
         return x;
