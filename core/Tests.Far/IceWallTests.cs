@@ -95,12 +95,16 @@ public class IceWallTests
     {
         var p = new List<Vector3>(); var uv = new List<Vector2>(); var look = new List<Vector2>(); var t = new List<int>();
         IceWall.Brash(1, 500f, p, uv, look, t);
-        Assert.That(p.Count / 10, Is.InRange(2000, 3500));
+        Assert.That(p.Count % IceWall.BrashVerts, Is.Zero);
+        Assert.That(p.Count / IceWall.BrashVerts, Is.InRange(2000, 3500));
+        int bergy = 0;
+        for (int i = 0; i < look.Count; i += IceWall.BrashVerts) if (look[i].y >= 6f) bergy++;
+        Assert.That(bergy, Is.InRange(40, 200), "a few bergy bits of real size");
         foreach (var q in p)
         {
             float face = IceWall.FaceZ(1, q.x);
-            Assert.That(face - q.z, Is.InRange(0f, IceWall.BrashOut + 30f));
-            Assert.That(q.y, Is.InRange(-1f, 7f));
+            Assert.That(face - q.z, Is.InRange(0f, IceWall.BrashOut + 40f));
+            Assert.That(q.y, Is.InRange(-12f, 16f));
         }
         var again = new List<Vector3>();
         IceWall.Brash(1, 500f, again, uv, look, t);
@@ -112,5 +116,21 @@ public class IceWallTests
         IceWall.MistThick(1, 500f, 2700.0, colours);
         Assert.That(colours.Count, Is.EqualTo(p.Count));
         foreach (var c in colours) Assert.That(c.r, Is.InRange(0f, 1f));
+    }
+
+    [Test]
+    public void TheSurgeRunsAlongTheFootWithItsSprayStandingAtTheNotch()
+    {
+        var p = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
+        IceWall.Surge(1, 500f, p, uv, t);
+        Assert.That(p.Count % 4, Is.Zero);
+        Assert.That(t.Count, Is.EqualTo((p.Count / 4 - 1) * 12));
+        for (int i = 0; i < p.Count; i += 4)
+        {
+            float face = IceWall.FaceZ(1, p[i].x);
+            Assert.That(p[i + 1].z, Is.GreaterThanOrEqualTo(face - 1f), "the foam reaches the foot");
+            Assert.That(p[i].z, Is.LessThan(p[i + 1].z), "and spreads out to sea");
+            Assert.That(p[i + 3].y, Is.GreaterThan(5f), "the spray stands up the face");
+        }
     }
 }

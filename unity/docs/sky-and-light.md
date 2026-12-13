@@ -855,3 +855,27 @@ sums in `Scripts/Far/IceWall.cs` (`core/Tests.Far/IceWallTests.cs`), drawn by `F
 - **Not yet:** the frame rate there on a build (the strip is about 90,000 vertices, the brash 28,000); the colder light (only the sea and the
   mist cool); the dangers of going near (falling ice, cold water) and the floating ice: W05.
 
+
+### The ice wall, round three (W03)
+
+- **The face** is painted and lit in `Far/Shaders/IceFace.hlsl`, which the wall and its mirror share:
+  - fractured facets (two sizes of Voronoi cells, each tilting the light its own way, a few marked by blue cracks);
+  - vertical fluting at three widths, wandering as it rises;
+  - shadowed hollows.
+  All three fade with distance (`fwidth`), so the face does not shimmer from far off. A fifth of the big facets are fresh
+  breaks, glassy and deep blue. Six dirty grey-brown strata, wavy and broken, run across it. The shade is bluer.
+- **The top:** a snow cornice overhangs the face. In `IceWall.Strip` it is an undercut row under a lip that juts out
+  1.8 times the old cornice, then a rounded top (`Rows` 20). The shader paints it snow from `SnowRow`.
+- **The brash** is lumpy (`IceWall.Brash`: seven sides on four levels, tipped). Each piece is partly sunk, a third to
+  half of its size under the water. About 3.5% are bergy bits 6 to 18 m across. Each rocks and bobs on its own swell in
+  the vertex shader (`IceRocked`): the smaller the piece, the more it moves.
+- **The surge** (`IceWall.Surge`, `Boat/IceSurge`) runs along the foot. Foam laces out from the notch as each swell
+  comes in and drains back. Spray bursts up the face to about 11 m, each stretch of the face in its own time.
+- **The mirror** (`Boat/IceReflect`) draws the strip's own mesh upside down under the sea's line. It writes the depth of
+  the point where the eye's ray meets the water, so a boat before it hides it. It is strongest in a calm and gone by waves
+  of about 1.3 m (`FarFaces.SeaHeight`, the waves' significant height, which the game fills from the sea). Ripples break it along the water,
+  and it fades from 5 to 14 km.
+- **Frame rate:** the bench view `ice-wall` runs only when named, from the foot at x 0. On 2026-12-13, at 2560x1440 on
+  the PC with an Editor open, it ran at 283 fps (`fair-sea` 265).
+- **Films:** `tools/views/far/ice-wall-r3-film-views.txt` (`views/views.mjs`) is a 3 km approach in a calm, at x -34000,
+  where seed 1's mist is thin at the views' clock.

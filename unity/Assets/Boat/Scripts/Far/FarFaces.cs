@@ -15,12 +15,15 @@ public static class FarFaces
         islands = null;
         Water = null;
         WeatherClock = null;
+        SeaHeight = null;
     }
 
     public static IFarIslands Islands => islands ?? throw new System.InvalidOperationException("FarFaces.Islands is read before the game filled it (Play/SeaFacesFilled.Fill); a test that reset the faces fills them again");
     public static IEyeInWater Water { get; set; }
 
     public static System.Func<double> WeatherClock { get; set; }
+
+    public static System.Func<float> SeaHeight { get; set; }
 
     public static double WeatherNow => WeatherClock?.Invoke() ?? GameClock.World;
 }

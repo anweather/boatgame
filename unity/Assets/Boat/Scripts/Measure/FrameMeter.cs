@@ -502,7 +502,7 @@ public class FrameMeter : MonoBehaviour
         for (int n = 0; n < views.Count; n++)
         {
             var v = views[n];
-            bool wanted = n >= BenchViews.All.Length || (only != null ? only.Contains("," + v.name + ",") : v.arrive == null && !v.ship && !v.valley && v.cast == null);
+            bool wanted = n >= BenchViews.All.Length || (only != null ? only.Contains("," + v.name + ",") : v.arrive == null && !v.ship && !v.valley && v.cast == null && !v.named);
             if (!wanted) continue;
             benching = v.name;
             Set(v);

@@ -1,22 +1,25 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The ice wall drawn (W03): its strip (IceWall.Strip, seracs between crevasses over a sea-cut notch), the brash ice at its foot (IceWall.Brash) and the mist's curtains before it (IceWall.Mist, thickened every few seconds by IceWall.Thick on the weather's clock), made round the eye's longitude while the eye is within IceWall.SeenFrom of it, made again after IceWall.MoveBy of sailing along it, drawn in Boat/IceWall and Boat/IceMist; the face solid near (its collider while the eye is within NearSolid), so no boat passes it; and the sea's cold share handed to the sea's shader as _IceWall every frame.
+// The ice wall drawn (W03): its strip (IceWall.Strip, seracs between crevasses over a sea-cut notch), the brash ice at its foot (IceWall.Brash) and the surge's foam and spray at its foot (IceWall.Surge, Boat/IceSurge), the face mirrored in calm water (Boat/IceReflect), the mist's curtains before it (IceWall.Mist, thickened every few seconds by IceWall.Thick on the weather's clock), made round the eye's longitude while the eye is within IceWall.SeenFrom of it, made again after IceWall.MoveBy of sailing along it, drawn in Boat/IceWall and Boat/IceMist; the face solid near (its collider while the eye is within NearSolid), so no boat passes it; and the sea's cold share handed to the sea's shader as _IceWall every frame.
 public class IceWallDrawn : MonoBehaviour
 {
     public Shader shader;
     public Shader mistShader;
+    public Shader reflectShader;
+    public Shader surgeShader;
 
     public const float NearSolid = 4000f, MistEvery = 2f;
 
     static readonly int IceWallId = Shader.PropertyToID("_IceWall");
+    static readonly int SeaHeightId = Shader.PropertyToID("_IceSeaHeight");
     readonly List<Vector3> points = new();
     readonly List<Vector2> uv = new();
     readonly List<Vector2> look = new();
     readonly List<int> triangles = new();
     readonly List<Color> mistColors = new();
-    Mesh mesh, brash, mist;
-    MeshRenderer shown, brashShown, mistShown;
+    Mesh mesh, brash, mist, surge;
+    MeshRenderer shown, brashShown, mistShown, reflectShown, surgeShown;
     MeshCollider solid;
     float middle = float.NaN, nextMist;
     int seedMade = int.MinValue;
@@ -36,8 +39,11 @@ public class IceWallDrawn : MonoBehaviour
             shown.enabled = near;
             brashShown.enabled = near;
             if (mistShown != null) mistShown.enabled = near;
+            if (reflectShown != null) reflectShown.enabled = near;
+            if (surgeShown != null) surgeShown.enabled = near;
         }
         if (!near) return;
+        if (reflectShown != null) reflectShown.sharedMaterial.SetFloat(SeaHeightId, FarFaces.SeaHeight?.Invoke() ?? 0.6f);
         int seed = FarFaces.Islands.Seed;
         float wanted = IceWall.StripMiddle(at.x, float.IsNaN(middle) ? at.x + 2f * IceWall.MoveBy : middle);
         if (wanted != middle || seed != seedMade) Make(seed, wanted);
@@ -76,6 +82,12 @@ public class IceWallDrawn : MonoBehaviour
             solid.enabled = false;
             brash = new Mesh { name = "Brash ice", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
             brashShown = Child("Brash ice", brash, shader);
+            if (reflectShader != null) reflectShown = Child("Ice wall mirrored", mesh, reflectShader);
+            if (surgeShader != null)
+            {
+                surge = new Mesh { name = "Ice surge", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+                surgeShown = Child("Ice surge", surge, surgeShader);
+            }
             if (mistShader != null)
             {
                 mist = new Mesh { name = "Ice mist", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
@@ -83,11 +95,20 @@ public class IceWallDrawn : MonoBehaviour
                 mistShown = Child("Ice mist", mist, mistShader);
             }
         }
-        var bounds = new Bounds(new Vector3(at, 300f, IceWall.Line), new Vector3(2f * IceWall.Span, 1200f, 4000f));
+        var bounds = new Bounds(new Vector3(at, 0f, IceWall.Line), new Vector3(2f * IceWall.Span, 1400f, 4000f));
         IceWall.Strip(seed, at, points, uv, look, triangles);
         Fill(mesh, bounds);
         IceWall.Brash(seed, at, points, uv, look, triangles);
         Fill(brash, bounds);
+        if (surge != null)
+        {
+            IceWall.Surge(seed, at, points, uv, triangles);
+            surge.Clear();
+            surge.SetVertices(points);
+            surge.SetUVs(0, uv);
+            surge.SetTriangles(triangles, 0);
+            surge.bounds = bounds;
+        }
         if (mist != null)
         {
             IceWall.Mist(seed, at, points, uv, triangles);
