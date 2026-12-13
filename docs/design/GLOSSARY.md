@@ -2474,8 +2474,8 @@ and the sailing word follows once in brackets.
   weather and storms, with nothing to see or feel there (W02, `World`). The
   seam runs north and south along a squares' edge, 117 km east of the home
   island and 123 km west of it. North to south the world is 120 km (20
-  squares), an ice wall at its northern edge and a sand coast at its southern
-  (W03, W04, not built yet).
+  squares), an ice wall at its northern edge (W03: a towering ice cliff about 56 km north of
+  home, the sea colder and a mist toward it; `IceWall`) and a sand coast at its southern (W04, not built yet).
 **Zone**
 : What a city plot is for and so where it goes (C30): waterfront, market, craft (by its trade), dwelling (by standing:
   high, middle, low), civic or sacred, store, garden or field.

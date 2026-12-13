@@ -15,6 +15,7 @@ public class SeaPart : ScenePart
         var sea = new GameObject("Sea").AddComponent<Sea>();
         sea.material = seaMat;
         sea.gameObject.AddComponent<Wake>().shader = Shader.Find("Hidden/Boat/Wake");
+        sea.gameObject.AddComponent<IceWallDrawn>().shader = Shader.Find("Boat/IceWall");
         sea.gameObject.AddComponent<SmallWaves>().compute = AssetDatabase.LoadAssetAtPath<ComputeShader>(Folder + "/Scripts/Sea/Shaders/SmallWaves.compute");
         sea.gameObject.AddComponent<SeaFoam>().compute = AssetDatabase.LoadAssetAtPath<ComputeShader>(Folder + "/Scripts/Sea/Shaders/SeaFoam.compute");
         sea.gameObject.AddComponent<WetSand>().compute = AssetDatabase.LoadAssetAtPath<ComputeShader>(Folder + "/Scripts/Sea/Shaders/WetSand.compute");

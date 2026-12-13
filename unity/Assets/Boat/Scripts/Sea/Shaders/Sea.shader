@@ -74,6 +74,8 @@ Shader "Boat/Sea"
             #include "../../Air/Shaders/Air.hlsl"
             #include "SeaKeptOut.hlsl"
 
+            float4 _IceWall;
+
             CBUFFER_START(UnityPerMaterial)
             half4 _Deep, _Sand, _Foam;
             float _WaterBright, _CrestBright, _ThroughBright;
@@ -715,6 +717,8 @@ Shader "Boat/Sea"
                 // Foam takes the light there is: the sky's, the sun's, a flash's (it doesn't shine by itself).
                 color = lerp(color, _Foam.rgb * (SampleSH(half3(0, 1, 0)) * 1.7 * sqrt(shade) + sun * 0.5 + flash), foam);
 
+                float iceCold = _IceWall.y > 0.0 ? smoothstep(_IceWall.x - _IceWall.y, _IceWall.x - _IceWall.z, p.z) : 0.0;
+                color = lerp(color, dot(color, half3(0.3, 0.5, 0.2)) * half3(0.8, 0.96, 1.02), iceCold * 0.6);
                 half3 drawn = AiredToward(color, p);
                 return half4(WetEdge(screen, drawn, wetShown, nearWater), 1.0);
             }
