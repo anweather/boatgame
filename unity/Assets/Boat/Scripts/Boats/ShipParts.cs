@@ -10,7 +10,7 @@ public static class ShipParts
         Post, Rail, Cap, Wall, DoorFrame, Door, Window, WindowFrame, Porthole, PortholeFrame, OarPort, OarPortFrame,
         Mast, Yard, FurledSail, NestFloor, NestRim, Bowsprit, LadderRope, Rung, WheelStand, Wheel, Spoke, Flag, Oar, Blade,
         BedFrame, Mattress, Blanket, Pillow, Lantern,
-        Chest, Cask, Hoop, Table, Bench, Coil, Sack, Hammock, Deadeye, Lanyard, Block, Lashing,
+        Chest, Cask, Hoop, Table, Bench, Coil, Sack, Hammock, Deadeye, Lanyard, Block, Lashing, Ceiling, Frame, Strap,
     }
 
     public enum Shape { Box, Round, Turned, Ring, Cloth, Tapered, Pointed, Band, Hewn, Torus, Blade, Cask }
@@ -125,10 +125,12 @@ public static class ShipParts
     public const float BeamHigh = 0.14f, BeamWide = 0.18f, BeamEvery = 1f;
     public const float PostEvery = 0.3f, PostThick = 0.08f, PostHigh = 0.55f, RailThick = 0.1f, CapWide = 0.14f, CapThick = 0.05f, RailFloorHigh = 0.9f;
     public const float TreadThick = 0.05f, StringerDeep = 0.25f, StringerThick = 0.06f, CoamingHigh = 0.25f, CoamingThick = 0.1f;
+    public const float CeilingThick = 0.035f, RibWide = 0.15f, RibProud = 0.07f, RibStep = 0.6f;
+    public static readonly ShipPlan.Room[] Lined = { ShipPlan.LowerDeckRoom, ShipPlan.SternRoom, ShipPlan.Cabin };
     public const float WallBoard = 0.25f, WallThick = 0.05f, DoorThick = 0.05f, FrameThick = 0.08f;
     public const float RungEvery = 0.38f, LadderWide = 0.6f, RopeThick = 0.035f, RungThick = 0.03f;
     public const float FlagLong = 1.4f, FlagHigh = 0.8f, Keel = 0.3f, KeelEnds = 0.25f, StemThick = 0.32f, StemDeep = 0.35f;
-    public const int BudgetTriangles = 60000;
+    public const int BudgetTriangles = 68000;
 
     public static int Cost(Shape s) => s switch
     {
@@ -187,6 +189,7 @@ public static class ShipParts
     static ShipParts()
     {
         Hull();
+        Ribs();
         SternFace();
         Decks();
         StairsAndHatch();
@@ -312,7 +315,47 @@ public static class ShipParts
             var p = fore ? (high ? b1 : a1) : (high ? b0 : a0);
             cut[i] = p + (fore ? n1 : n0) * (isOuter ? proud : proud - thick);
         }
-        All.Add(new Part(kind, KitLook.Tarred, Shape.Box, at, new Vector3(thick, across.magnitude, (m1 - m0).magnitude), turn, owner, cut));
+        All.Add(new Part(kind, kind == Kind.Ceiling ? KitLook.FreshPlank : KitLook.Tarred, Shape.Box, at, new Vector3(thick, across.magnitude, (m1 - m0).magnitude), turn, owner, cut));
+        if (kind != Kind.Ceiling && LinedTo(a0, b0, a1, b1) is float top)
+        {
+            if (Mathf.Max(b0.y, b1.y) > top + 0.005f) (b0, b1) = (Clipped(a0, b0, top), Clipped(a1, b1, top));
+            PlankEnds(Kind.Ceiling, side, a0, b0, a1, b1, CeilingThick, proud - thick, "the hull's ceiling");
+        }
+    }
+
+    static Vector3 Clipped(Vector3 low, Vector3 high, float top) => high.y <= top || high.y - low.y < 1e-4f ? high : Vector3.Lerp(low, high, Mathf.Clamp01((top - low.y) / (high.y - low.y)));
+
+    static float? LinedTo(Vector3 a0, Vector3 b0, Vector3 a1, Vector3 b1)
+    {
+        float z = (a0.z + a1.z) * 0.5f, low = Mathf.Min(Mathf.Min(a0.y, b0.y), Mathf.Min(a1.y, b1.y)), high = Mathf.Max(Mathf.Max(a0.y, b0.y), Mathf.Max(a1.y, b1.y));
+        foreach (var r in Lined)
+        {
+            float top = r.ceiling + ShipPlan.DeckThick;
+            if (z > r.aft && z < r.fore && high > r.floor && Mathf.Max(a0.y, a1.y) < top - 0.02f) return top;
+        }
+        return null;
+    }
+
+    public static float InsideFace(float z, float y) => (y >= HullPlan.TopAt(D, z) ? Half(z) : HullPlan.HalfWidthAt(D, z, y)) - StrakeThick - CeilingThick;
+
+    static void Ribs()
+    {
+        foreach (var r in Lined)
+        {
+            float first = ShipPlan.PortsFrom + (r == ShipPlan.LowerDeckRoom ? 0.5f : 0f) * ShipPlan.PortSpacing;
+            for (float z = first + Mathf.Ceil((r.aft + 0.3f - first) / ShipPlan.PortSpacing) * ShipPlan.PortSpacing; z < r.fore - 0.3f; z += ShipPlan.PortSpacing)
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    int n = Mathf.Max(1, Mathf.CeilToInt((r.ceiling - r.floor) / RibStep));
+                    for (int i = 0; i < n; i++)
+                    {
+                        float y0 = r.floor + (r.ceiling - r.floor) * i / n, y1 = r.floor + (r.ceiling - r.floor) * (i + 1) / n;
+                        var a = new Vector3(side * (InsideFace(z, y0) - RibProud * 0.5f), y0, z);
+                        var b = new Vector3(side * (InsideFace(z, y1) - RibProud * 0.5f), y1, z);
+                        Between(Kind.Frame, KitLook.Tarred, Shape.Box, a - (b - a).normalized * 0.02f, b + (b - a).normalized * 0.02f, RibWide, RibProud, "the hull's frames", Vector3.right * side);
+                    }
+                }
+        }
     }
 
     public static Vector2[] Skin(float z)

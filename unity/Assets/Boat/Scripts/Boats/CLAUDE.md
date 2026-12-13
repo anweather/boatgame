@@ -146,6 +146,15 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   lower deck, water casks and coils on her main deck; the beds' blankets folded in woven cloth with a turned-down sheet;
   on her rigging, deadeyes and lanyards at each ladder's foot, a block under each yardarm and lashings where a yard
   crosses its mast. Drawn only (no wall or floor). Views: `tools/views/near/c178-ship-views.txt`.
+- **The ship, round three (C178, the curator: "the hull's inside walls still read as red brick"):** inside her stern room,
+  cabin and lower deck her planking is lined with a ceiling of oak boards (`Kind.Ceiling`, the kit's fresh plank,
+  `CeilingThick` inside each strake, wale and castle plank, clipped at the deck above: `ShipParts.Lined`, `LinedTo`), with
+  dark frames standing on it (`Kind.Frame`, tarred, `RibWide` by `RibProud`, between the oar ports below and between the
+  portholes above: `Ribs`, `InsideFace`). Her chests are three boards with iron straps over the lid, iron corners and
+  hasps (`Kind.Strap`, the kit's dark), the lid weathered; her casks' hoops iron; her tables three worn boards on trestle
+  ends with cleats, her benches on dark feet with a stretcher. Her anchor stone, post and line are dressed as the small
+  boats' (wet stone in a rope sling; they stand in her cabin, `AnchorPostForward`). The triangle budget is 68,000
+  (60,000 before; about 66,600 now). Views: `tools/views/near/c178-r3-views.txt`.
 - **The castaway's wreck from kit parts (C176):** `WreckParts` (plain, `core/Tests.Boats/WreckPartsTests.cs`), drawn for the
   land through `ILandBoats` (`WreckLog`, `BrokenPlank`, `RolledSail`, `CrossLashing`, filled by `LandFacesFilled`): the beach's
   logs and the frame's logs and cross beams hewn with pale axe-cut ends (the primitives kept for their colliders and the

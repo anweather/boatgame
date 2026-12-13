@@ -171,6 +171,8 @@ public static class ShipMesh
                 int k = Mathf.Clamp(Mathf.FloorToInt((p.at.y - bottom) / Mathf.Max(top - bottom, 0.01f) * ShipParts.Strakes), 0, ShipParts.Strakes - 1);
                 return k * 2 + side;
             }
+            case ShipParts.Kind.Ceiling:
+                return 3000 + Mathf.FloorToInt((p.at.y - ShipPlan.LowerDeck) / ShipParts.CastlePlank) * 2 + side;
             case ShipParts.Kind.CastleSide:
                 return 100 + Mathf.FloorToInt((p.at.y - ShipParts.Sheer(p.at.z)) / ShipParts.CastlePlank) * 2 + side;
             case ShipParts.Kind.Board:
