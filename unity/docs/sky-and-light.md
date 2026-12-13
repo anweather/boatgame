@@ -61,9 +61,14 @@ shaders in `Assets/Boat/Shaders/`. The day and the night: D15,
   width `StarFigureWidth`, 1.3, the coarse sheet's), and the glass sea finds all four in its mirror (`Sea.shader`).
   The low sun's disc (`SkyCommon.hlsl`, `Atmosphere`): below `SunLowFrom` (the sun 0.1 of the way up, about 6
   degrees) its edge sharpens to `SunLowEdge` and it is drawn up to `SunLowBright` (6) times brighter, so it reads as
-  a disc above the glare round it. As it sinks (B235, the user: "orange red") the disc turns to the glare round it
-  reddened (`LowSunDisc`, `SunLowGlow`), crisp and less glaring than the white, from the sun 0.1 up to fully at 0.04;
-  the glare near it and the sun's light (and so the sea's sun path) take the same warmth (`LowSunWarmth`, in the
+  a disc above the glare round it. As it sinks (B235; B238, the user: "less circle") it is drawn as `SinkingSun`,
+  from the sun 0.1 up to fully at 0.04: brighter than the glare it sits in (`LowSunCore` times the glare's
+  brightness), a pale-gold middle (`LowSunHot`) going to orange-red at the edge (`LowSunRim`), a soft edge blooming
+  into the glare (`LowSunBloom`), squashed by the air to `LowSunSquashedMost` (a third wider than tall) at the
+  horizon and round again by `LowSunRoundFrom` (6 degrees), its lower part redder and dimmer (`LowSunUnderDims`), and
+  cut off by the sea's horizon (`SeaCutsTheSun`). The glare round a low sun is itself near the screen's limit in red
+  and green, so a disc brighter than it reads pale gold, not deep orange. The sea's glitter under a low sun keeps the
+  sun's colour instead of going silver (`lowSun` in `Sea.shader`); the glare near it and the sun's light (and so the sea's sun path) take the same warmth (`LowSunWarmth`, in the
   shader and in `Sky.SunWarmth`, `SkyFigures.cs`). Pictures and the check: `node tools/views/sky.mjs <folder> tools/views/sky/sun-pole-views.txt`
   (sunrise, sunset, the north at night, and one night every half hour: stacked, the stars turn round the pole star).
 - Shaders:
