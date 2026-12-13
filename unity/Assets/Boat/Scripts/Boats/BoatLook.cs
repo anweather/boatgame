@@ -49,13 +49,13 @@ public sealed class BoatLook
         {
             var hull = new GameObject("Hull").transform;
             hull.SetParent(look, false);
-            var shape = HullShape.Look(Design);
-            hull.gameObject.AddComponent<MeshFilter>().sharedMesh = shape;
+            var skin = HullShape.Look(Design);
+            hull.gameObject.AddComponent<MeshFilter>().sharedMesh = skin;
             var drawn = hull.gameObject.AddComponent<MeshRenderer>();
             drawn.sharedMaterial = Design.carved && BuildingKit.Of(KitLook.Log) is { } hewn ? hewn : boat.hullMaterial;
             if (Design.carved && BuildingKit.Of(KitLook.Log, KitTheme.Home, true) is { } wet)
             {
-                WetBelow(shape, HullPlan.RestLevel(Design) + WetAbove);
+                WetBelow(skin, HullPlan.RestLevel(Design) + WetAbove);
                 drawn.sharedMaterials = new[] { drawn.sharedMaterial, wet };
             }
         }
