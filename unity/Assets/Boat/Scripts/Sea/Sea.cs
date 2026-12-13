@@ -231,6 +231,7 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
         {
             stormsLooked = now;
             using (Cost.Of("Sea.Storms")) storms.Find(sky.seed, Pace.WeatherNow, Pace.Settings, view);
+            advancedTo = double.NaN;
         }
         else using (Cost.Of("Sea.StormsFollow")) storms.Follow(Pace.WeatherNow, Pace.Settings, view);
         waves.storms = storms.count > 0 ? storms : null;
@@ -263,7 +264,11 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
         bendView = view;
         var isles = SeaFaces.Islands;
         bendFound.Find(isles.Here ? isles.Seed : seed, view, weather.swellToward);
-        if (!bend.Same(bendFound)) bend.CopyFrom(bendFound);
+        if (!bend.Same(bendFound))
+        {
+            bend.CopyFrom(bendFound);
+            advancedTo = double.NaN;
+        }
         waves.bend = weather.swellHeight > 0.01f && !flat ? bend : null;
     }
     Vector4[] gust => windGusts.waves;
@@ -355,6 +360,16 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
     void OnValidate() => settled = hasTarget = false;
 
     public void SettleWaves() => settled = hasTarget = false;
+
+    public void LookAfresh()
+    {
+        settled = hasTarget = remembered = false;
+        stormsLooked = double.NegativeInfinity;
+        storms.Forget();
+        stormsAhead = null;
+        bendLooked = double.NegativeInfinity;
+        bendView = new Vector2(float.MaxValue, float.MaxValue);
+    }
 
     // The bank's energies at a time.
     void Mix(double now)
