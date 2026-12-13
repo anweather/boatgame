@@ -67,7 +67,7 @@ patches' burn numbers (`PatchMaterial`).
   (`core/GameModules.props`).
 - **The kit's looks** (`KitPalette`, moved in from the land): each `KitLook` is a substance in a form and variant
   (`SwatchOf`): WornPlank wood plank worn, FreshPlank fresh, Log bark, Pole pole, Sealed pole sealed, Tarred plank
-  tarred, Thatch straw, Mat reed, Flax leaf, Sail and Cloth cloth (the sail on its own shader). `Strips` and
+  tarred, Adzed plank adzed (the inside of a dugout's hollow: rows of shallow dished adze cuts, `Paint.Adzed`; C176), Thatch straw, Mat reed, Flax leaf, Sail and Cloth cloth (the sail on its own shader). `Strips` and
   `PlankLength` read the swatch. The themes (`KitPalette.Tint`) and wet (`WetBy`) are as they were: ratios over the
   painted colour.
 - **The paintings** (`Paint`, moved in from the look, and `PlankStrips`): planks, the dock's and the hull's planks, grain,
