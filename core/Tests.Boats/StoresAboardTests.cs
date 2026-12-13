@@ -5,7 +5,7 @@ using UnityEngine;
 // The ship's stores and gear (C178, StoresAboard): inside her planking, standing on a deck, and on her rigging where a line meets wood.
 public class StoresAboardTests
 {
-    static readonly ShipParts.Kind[] Stores = { ShipParts.Kind.Chest, ShipParts.Kind.Cask, ShipParts.Kind.Hoop, ShipParts.Kind.Table, ShipParts.Kind.Bench, ShipParts.Kind.Coil, ShipParts.Kind.Sack, ShipParts.Kind.Hammock };
+    static readonly ShipParts.Kind[] Stores = { ShipParts.Kind.Chest, ShipParts.Kind.Cask, ShipParts.Kind.Hoop, ShipParts.Kind.Table, ShipParts.Kind.Bench, ShipParts.Kind.Coil, ShipParts.Kind.Sack, ShipParts.Kind.Hammock, ShipParts.Kind.Strap };
 
     [Test]
     public void EveryStoreLiesInsideHerPlanking()

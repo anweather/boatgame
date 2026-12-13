@@ -9,7 +9,8 @@ public static class StoresAboard
     public const float TableHigh = 0.74f, TableTop = 0.05f, BenchHigh = 0.44f, BenchWide = 0.28f;
     public const float CoilWide = 0.5f, CoilRope = 0.05f, HammockWide = 0.26f;
     public const float DeadeyeWide = 0.2f, DeadeyeThick = 0.08f, DeadeyesApart = 0.42f, BlockLong = 0.26f, BlockWide = 0.16f;
-    public const int CoilTurns = 2;
+    public const float StrapWide = 0.035f, BoardGap = 0.008f;
+    public const int CoilTurns = 2, ChestBoards = 3, TableBoards = 3;
 
     static readonly List<ShipParts.Part> parts = new List<ShipParts.Part>();
 
@@ -144,14 +145,27 @@ public static class StoresAboard
 
     static void Chest(Vector3 foot, bool alongZ, string owner)
     {
-        var turn = alongZ ? Quaternion.identity : Quaternion.Euler(0f, 90f, 0f);
         Vector3 Size(float x, float y, float z) => alongZ ? new Vector3(x, y, z) : new Vector3(z, y, x);
         Vector3 Off(float x, float y, float z) => alongZ ? new Vector3(x, y, z) : new Vector3(z, y, x);
-        float body = ChestHigh - LidHigh;
-        Add(ShipParts.Kind.Chest, KitLook.WornPlank, ShipParts.Shape.Box, foot + Vector3.up * (body * 0.5f), Size(ChestDeep, body, ChestLong), Quaternion.identity, owner);
-        Add(ShipParts.Kind.Chest, KitLook.FreshPlank, ShipParts.Shape.Box, foot + Vector3.up * (body + LidHigh * 0.5f), Size(ChestDeep + 0.03f, LidHigh, ChestLong + 0.03f), Quaternion.identity, owner);
-        foreach (float k in new[] { -0.32f, 0.32f })
-            Add(ShipParts.Kind.Chest, KitLook.Sealed, ShipParts.Shape.Box, foot + Off(0f, ChestHigh * 0.5f, k * ChestLong), Size(ChestDeep + 0.04f, ChestHigh + 0.015f, 0.04f), Quaternion.identity, owner);
+        float body = ChestHigh - LidHigh, board = body / ChestBoards;
+        for (int k = 0; k < ChestBoards; k++)
+            Add(ShipParts.Kind.Chest, KitLook.FreshPlank, ShipParts.Shape.Box, foot + Vector3.up * (board * (k + 0.5f)), Size(ChestDeep - (k % 2) * 0.006f, board - BoardGap, ChestLong - (k % 2) * 0.006f), Quaternion.identity, owner);
+        Add(ShipParts.Kind.Chest, KitLook.Sealed, ShipParts.Shape.Box, foot + Vector3.up * (body * 0.5f), Size(ChestDeep - 0.03f, body - 0.01f, ChestLong - 0.03f), Quaternion.identity, owner);
+        Add(ShipParts.Kind.Chest, KitLook.WornPlank, ShipParts.Shape.Box, foot + Vector3.up * (body + LidHigh * 0.5f), Size(ChestDeep + 0.03f, LidHigh, ChestLong + 0.03f), Quaternion.identity, owner);
+        foreach (float k in new[] { -0.3f, 0.3f })
+        {
+            Add(ShipParts.Kind.Strap, KitLook.Opening, ShipParts.Shape.Box, foot + Off(0f, ChestHigh * 0.5f, k * ChestLong), Size(ChestDeep + 0.045f, ChestHigh + 0.015f, StrapWide), Quaternion.identity, owner);
+            Add(ShipParts.Kind.Strap, KitLook.Opening, ShipParts.Shape.Box, foot + Off(0f, ChestHigh + 0.008f, k * ChestLong), Size(ChestDeep + 0.045f, 0.016f, StrapWide), Quaternion.identity, owner);
+        }
+        foreach (float x in new[] { -1f, 1f })
+            foreach (float z in new[] { -1f, 1f })
+                Add(ShipParts.Kind.Strap, KitLook.Opening, ShipParts.Shape.Box, foot + Off(x * (ChestDeep * 0.5f - 0.02f), 0.06f, z * (ChestLong * 0.5f - 0.02f)), Size(0.06f, 0.12f, 0.06f), Quaternion.identity, owner);
+        var front = Off(1f, 0f, 0f) * (ChestDeep * 0.5f + 0.018f);
+        foreach (float sx in new[] { -1f, 1f })
+        {
+            var face = new Vector3(front.x * sx, 0f, front.z * sx);
+            Add(ShipParts.Kind.Strap, KitLook.Opening, ShipParts.Shape.Box, foot + face + Vector3.up * (body - 0.03f), Size(0.012f, 0.1f, 0.05f), Quaternion.identity, owner);
+        }
         foreach (float k in new[] { -1f, 1f })
             Between(ShipParts.Kind.Chest, KitLook.Rope, ShipParts.Shape.Round, foot + Off(-0.07f, body * 0.7f, k * (ChestLong * 0.5f + 0.03f)), foot + Off(0.07f, body * 0.7f, k * (ChestLong * 0.5f + 0.03f)), 0.03f, 0.03f, owner, Vector3.up);
     }
@@ -159,40 +173,50 @@ public static class StoresAboard
     static void Cask(Vector3 foot, string owner)
     {
         var up = Quaternion.Euler(90f, 0f, 0f);
-        Add(ShipParts.Kind.Cask, KitLook.WornPlank, ShipParts.Shape.Cask, foot + Vector3.up * (CaskHigh * 0.5f), new Vector3(CaskWide, CaskWide, CaskHigh), up, owner);
-        foreach (float h in new[] { 0.14f, 0.86f })
+        Add(ShipParts.Kind.Cask, KitLook.FreshPlank, ShipParts.Shape.Cask, foot + Vector3.up * (CaskHigh * 0.5f), new Vector3(CaskWide, CaskWide, CaskHigh), up, owner);
+        foreach (float h in new[] { 0.12f, 0.88f })
         {
             float swell = 1f + (CaskSwell - 1f) * (1f - Mathf.Abs(h - 0.5f) * 2f);
-            Add(ShipParts.Kind.Hoop, KitLook.Sealed, ShipParts.Shape.Round, foot + Vector3.up * (CaskHigh * h), new Vector3(CaskWide * swell + 0.02f, CaskWide * swell + 0.02f, HoopHigh), up, owner);
+            Add(ShipParts.Kind.Hoop, KitLook.Opening, ShipParts.Shape.Round, foot + Vector3.up * (CaskHigh * h), new Vector3(CaskWide * swell + 0.02f, CaskWide * swell + 0.02f, HoopHigh), up, owner);
         }
     }
 
     static void Table(Vector3 foot, float wide, float longer, string owner)
     {
-        Add(ShipParts.Kind.Table, KitLook.FreshPlank, ShipParts.Shape.Box, foot + Vector3.up * (TableHigh - TableTop * 0.5f), new Vector3(wide, TableTop, longer), Quaternion.identity, owner);
+        float board = wide / TableBoards;
+        for (int k = 0; k < TableBoards; k++)
+            Add(ShipParts.Kind.Table, KitLook.WornPlank, ShipParts.Shape.Box, foot + new Vector3(-wide * 0.5f + board * (k + 0.5f), TableHigh - TableTop * 0.5f - (k % 2) * 0.004f, 0f), new Vector3(board - BoardGap, TableTop, longer - (k % 2) * 0.02f), Quaternion.identity, owner);
+        foreach (float sx in new[] { -1f, 1f })
+            Add(ShipParts.Kind.Table, KitLook.Sealed, ShipParts.Shape.Box, foot + new Vector3(sx * (wide * 0.5f - 0.1f), TableHigh - TableTop - 0.03f, 0f), new Vector3(0.05f, 0.06f, longer - 0.1f), Quaternion.identity, owner);
         foreach (float sz in new[] { -1f, 1f })
         {
             var leg = foot + new Vector3(0f, (TableHigh - TableTop) * 0.5f, sz * (longer * 0.5f - 0.15f));
-            Add(ShipParts.Kind.Table, KitLook.WornPlank, ShipParts.Shape.Box, leg, new Vector3(wide * 0.75f, TableHigh - TableTop, 0.06f), Quaternion.identity, owner);
+            Add(ShipParts.Kind.Table, KitLook.FreshPlank, ShipParts.Shape.Box, leg, new Vector3(wide * 0.6f, TableHigh - TableTop - 0.1f, 0.06f), Quaternion.identity, owner);
+            Add(ShipParts.Kind.Table, KitLook.Sealed, ShipParts.Shape.Box, foot + new Vector3(0f, 0.04f, sz * (longer * 0.5f - 0.15f)), new Vector3(wide * 0.8f, 0.08f, 0.1f), Quaternion.identity, owner);
+            Add(ShipParts.Kind.Table, KitLook.Sealed, ShipParts.Shape.Box, foot + new Vector3(0f, TableHigh - TableTop - 0.04f, sz * (longer * 0.5f - 0.15f)), new Vector3(wide * 0.85f, 0.07f, 0.08f), Quaternion.identity, owner);
         }
-        Add(ShipParts.Kind.Table, KitLook.WornPlank, ShipParts.Shape.Box, foot + new Vector3(0f, 0.18f, 0f), new Vector3(0.08f, 0.08f, longer - 0.3f), Quaternion.identity, owner);
+        Add(ShipParts.Kind.Table, KitLook.FreshPlank, ShipParts.Shape.Box, foot + new Vector3(0f, 0.18f, 0f), new Vector3(0.08f, 0.08f, longer - 0.3f), Quaternion.identity, owner);
     }
 
     static void Bench(Vector3 foot, float longer, string owner)
     {
         Add(ShipParts.Kind.Bench, KitLook.WornPlank, ShipParts.Shape.Box, foot + Vector3.up * (BenchHigh - 0.025f), new Vector3(BenchWide, 0.05f, longer), Quaternion.identity, owner);
         foreach (float sz in new[] { -1f, 1f })
-            Add(ShipParts.Kind.Bench, KitLook.WornPlank, ShipParts.Shape.Box, foot + new Vector3(0f, (BenchHigh - 0.05f) * 0.5f, sz * (longer * 0.5f - 0.12f)), new Vector3(BenchWide - 0.04f, BenchHigh - 0.05f, 0.05f), Quaternion.identity, owner);
+        {
+            Add(ShipParts.Kind.Bench, KitLook.FreshPlank, ShipParts.Shape.Box, foot + new Vector3(0f, (BenchHigh - 0.05f) * 0.5f, sz * (longer * 0.5f - 0.12f)), new Vector3(BenchWide - 0.04f, BenchHigh - 0.05f, 0.05f), Quaternion.identity, owner);
+            Add(ShipParts.Kind.Bench, KitLook.Sealed, ShipParts.Shape.Box, foot + new Vector3(0f, 0.03f, sz * (longer * 0.5f - 0.12f)), new Vector3(BenchWide, 0.06f, 0.08f), Quaternion.identity, owner);
+        }
+        Add(ShipParts.Kind.Bench, KitLook.Sealed, ShipParts.Shape.Box, foot + new Vector3(0f, BenchHigh * 0.45f, 0f), new Vector3(0.05f, 0.05f, longer - 0.3f), Quaternion.identity, owner);
     }
 
     static void Stool(Vector3 foot, string owner)
     {
         var up = Quaternion.Euler(90f, 0f, 0f);
-        Add(ShipParts.Kind.Bench, KitLook.FreshPlank, ShipParts.Shape.Round, foot + Vector3.up * (BenchHigh - 0.025f), new Vector3(0.34f, 0.34f, 0.05f), up, owner);
+        Add(ShipParts.Kind.Bench, KitLook.WornPlank, ShipParts.Shape.Round, foot + Vector3.up * (BenchHigh - 0.025f), new Vector3(0.34f, 0.34f, 0.05f), up, owner);
         for (int k = 0; k < 3; k++)
         {
             var off = Quaternion.Euler(0f, 120f * k + 30f, 0f) * Vector3.forward * 0.11f;
-            Between(ShipParts.Kind.Bench, KitLook.WornPlank, ShipParts.Shape.Round, foot + off * 1.4f, foot + off + Vector3.up * (BenchHigh - 0.05f), 0.04f, 0.04f, owner, Vector3.forward);
+            Between(ShipParts.Kind.Bench, KitLook.FreshPlank, ShipParts.Shape.Round, foot + off * 1.4f, foot + off + Vector3.up * (BenchHigh - 0.05f), 0.04f, 0.04f, owner, Vector3.forward);
         }
     }
 

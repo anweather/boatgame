@@ -321,7 +321,7 @@ public sealed class BoatGear
         }
         else
         {
-            BoatLook.Round(post.transform, "Post", trim, new Vector3(0f, -0.12f, 0f), 0.09f, 0.4f, Quaternion.identity);
+            BoatLook.Round(post.transform, "Post", Design.levels ? Kit(KitLook.Tarred, trim) : trim, new Vector3(0f, -0.12f, 0f), 0.09f, 0.4f, Quaternion.identity);
             BoatLook.Round(post.transform, "Coil", rope, new Vector3(0f, -0.26f, 0f), 0.3f, 0.07f, Quaternion.identity);
         }
         anchorRest = anchor.cleat + new Vector3(Mathf.Min(0.35f, beamHalf * 0.4f), -0.14f, -0.15f);
@@ -332,9 +332,9 @@ public sealed class BoatGear
         stone.transform.SetParent(look, false);
         stone.transform.localPosition = anchorRest;
         stone.transform.localScale = new Vector3(0.42f, 0.3f, 0.34f);
-        stone.GetComponent<MeshRenderer>().sharedMaterial = BuildingKit.Of(KitLook.Stone, KitTheme.Home, kept) is { } kitStone ? kitStone : trim;
+        stone.GetComponent<MeshRenderer>().sharedMaterial = BuildingKit.Of(KitLook.Stone, KitTheme.Home, kept || Design.levels) is { } kitStone ? kitStone : trim;
         anchorStone = stone.transform;
-        if (kept)
+        if (kept || Design.levels)
         {
             var lashing = new List<ShipParts.Part>
             {
