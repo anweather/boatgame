@@ -86,10 +86,10 @@ public sealed class BoatRowing
             oar.localPosition = new Vector3(side * beamHalf, 0.05f, 0f);
             oarVisual[i] = oar;
             float length = Mathf.Clamp(design.beam * 1.4f, 2f, 4.2f);
-            if (Raft(design))
+            if (Raft(design) || Carved(design))
             {
                 PartsDrawn.Draw(oar, "Oar", RaftParts.Oar(side, length * 0.8f), trim);
-                PartsDrawn.Draw(look, side < 0 ? "Port oar's rest" : "Starboard oar's rest", RaftParts.OarRest(new RaftParts.Raft(design.length, design.beam, design.depth), side, beamHalf), trim);
+                PartsDrawn.Draw(look, side < 0 ? "Port oar's rest" : "Starboard oar's rest", Carved(design) ? SmallBoatParts.OarPins(design, side, oar.localPosition) : RaftParts.OarRest(new RaftParts.Raft(design.length, design.beam, design.depth), side, beamHalf), trim);
             }
             else
             {
@@ -105,4 +105,6 @@ public sealed class BoatRowing
     }
 
     static bool Raft(BoatDesign d) => d.awash && !d.carved;
+
+    static bool Carved(BoatDesign d) => d.carved && !d.awash;
 }

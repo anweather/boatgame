@@ -169,6 +169,11 @@ public class ViewTaker : MonoBehaviour
             sw.swellLength = 90f;
             sea.weather = sw;
         }
+        if (v.place.StartsWith("castaway", System.StringComparison.Ordinal) && Castaway.Instance != null)
+        {
+            if (!Castaway.Instance.Begun) Castaway.Instance.Begin();
+            for (int f = 0; f < 3000 && Castaway.Instance.Waiting; f++) yield return null;
+        }
         if (!Place(v, out var w, out string why))
         {
             Say($"{v.name}: {why}");
@@ -472,6 +477,29 @@ public class ViewTaker : MonoBehaviour
                     rafts.Lay(w.raft, village.DockHead + way * 60f, Quaternion.LookRotation(way, Vector3.up));
                     if (w.raft.Sail != null) w.raft.Sail.set = v.with == "mast" ? 0f : 1f;
                     var frame = w.raft.transform.Find("Look") ?? w.raft.transform;
+                    w.onRaft = new Vector3(N(n, 0), N(n, 1), N(n, 2));
+                    w.aroundRaft = true;
+                    w.eye = frame.TransformPoint(w.onRaft);
+                    w.island = frame.position;
+                    w.bow = frame.forward;
+                    break;
+                }
+            case "castaway":
+                {
+                    var cast = Castaway.Instance;
+                    if (cast == null || cast.Waiting || !cast.Begun) { why = "the wreck is not laid"; return false; }
+                    var turn = cast.SiteTurn;
+                    w.eye = cast.Site + turn * new Vector3(N(n, 0), N(n, 1), N(n, 2));
+                    w.island = cast.Site + turn * new Vector3(N(n, 3), 0f, N(n, 4));
+                    w.bow = turn * Vector3.forward;
+                    break;
+                }
+            case "canoe":
+                {
+                    var yard = CanoeYard.Instance;
+                    if (yard == null || yard.LaunchNow() is not Boat canoe) { why = "no village canoe"; return false; }
+                    w.raft = canoe;
+                    var frame = canoe.transform.Find("Look") ?? canoe.transform;
                     w.onRaft = new Vector3(N(n, 0), N(n, 1), N(n, 2));
                     w.aroundRaft = true;
                     w.eye = frame.TransformPoint(w.onRaft);

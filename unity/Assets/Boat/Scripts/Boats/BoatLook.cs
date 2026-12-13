@@ -22,12 +22,13 @@ public sealed class BoatLook
         look.SetParent(Here, false);
 
         if (Design.awash && !Design.carved) Logs(look);
+        else if (Design.awash && Design.carved) PartsDrawn.Draw(look, "Hull", new[] { SmallBoatParts.FloatLog(Design) }, boat.hullMaterial);
         else
         {
             var hull = new GameObject("Hull").transform;
             hull.SetParent(look, false);
             hull.gameObject.AddComponent<MeshFilter>().sharedMesh = HullShape.Look(Design);
-            hull.gameObject.AddComponent<MeshRenderer>().sharedMaterial = boat.hullMaterial;
+            hull.gameObject.AddComponent<MeshRenderer>().sharedMaterial = Design.carved && BuildingKit.Of(KitLook.Log) is { } hewn ? hewn : boat.hullMaterial;
         }
 
         if (!Design.awash)
@@ -60,6 +61,11 @@ public sealed class BoatLook
             deck.AddComponent<MeshRenderer>().sharedMaterial = boat.hullMaterial;
         }
 
+        if (Design.carved && !Design.awash)
+        {
+            PartsDrawn.Draw(look, "Rails", SmallBoatParts.Rails(Design), boat.trimMaterial);
+            PartsDrawn.Draw(look, "Thwarts", SmallBoatParts.Thwarts(Design, new[] { -Design.length * 0.24f, Design.length * 0.24f }), boat.trimMaterial);
+        }
         boat.Gear.BuildHandles(look);
         boat.Rig.Build(look);
     }
@@ -157,7 +163,7 @@ public sealed class BoatLook
     {
         var trim = boat.trimMaterial;
         float low = -Design.depth * 0.8f - pivot.localPosition.y;
-        if (SteeringOar && !Design.carved)
+        if (SteeringOar)
         {
             const float loom = 1.5f, bladeLength = 0.8f, bladeHeight = 0.42f;
             float slope = Mathf.Asin(0.27f / (loom - bladeLength * 0.5f)) * Mathf.Rad2Deg;
@@ -169,16 +175,6 @@ public sealed class BoatLook
             RudderBlade.localPosition = along * (loom - bladeLength * 0.5f);
             RudderBlade.localRotation = aft;
             RudderBlade.localScale = new Vector3(0.04f, bladeHeight, bladeLength);
-        }
-        else if (SteeringOar)
-        {
-            const float loom = 1.5f, bladeLength = 0.8f, bladeHeight = 0.42f;
-            float slope = Mathf.Asin(0.27f / (loom - bladeLength * 0.5f)) * Mathf.Rad2Deg;
-            var aft = Quaternion.Euler(slope, 180f, 0f);
-            var along = aft * Vector3.forward;
-            Round(pivot, "Steering oar", trim, along * (loom * 0.5f), 0.07f, loom, Quaternion.FromToRotation(Vector3.up, along));
-            RudderBlade = Part(pivot, "Steering oar blade", trim, along * (loom - bladeLength * 0.5f), new Vector3(0.04f, bladeHeight, bladeLength));
-            RudderBlade.localRotation = aft;
         }
         else
         {
