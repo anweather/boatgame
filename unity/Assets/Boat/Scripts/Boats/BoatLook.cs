@@ -28,7 +28,7 @@ public sealed class BoatLook
             var hull = new GameObject("Hull").transform;
             hull.SetParent(look, false);
             hull.gameObject.AddComponent<MeshFilter>().sharedMesh = HullShape.Look(Design);
-            hull.gameObject.AddComponent<MeshRenderer>().sharedMaterial = boat.hullMaterial;
+            hull.gameObject.AddComponent<MeshRenderer>().sharedMaterial = Design.carved && BuildingKit.Of(KitLook.Log) is { } hewn ? hewn : boat.hullMaterial;
         }
 
         if (!Design.awash)

@@ -6,7 +6,7 @@ public static class SmallBoatParts
 {
     public const int RailPieces = 14;
     public const float RailThick = 0.05f, RailHigh = 0.035f, CapLong = 0.32f, ThwartWide = 0.16f, ThwartThick = 0.035f;
-    public const KitLook Rail = KitLook.Sealed, Plank = KitLook.WornPlank, Wood = KitLook.Log;
+    public const KitLook Rail = KitLook.WornPlank, Plank = KitLook.WornPlank, Wood = KitLook.Log;
 
     static ShipParts.Part P(ShipParts.Kind kind, KitLook look, ShipParts.Shape shape, Vector3 at, Vector3 size, Quaternion turn) => new(kind, look, shape, at, size, turn, "a carved boat");
 
@@ -71,6 +71,14 @@ public static class SmallBoatParts
     }
 
     public static ShipParts.Part FloatLog(BoatDesign d) => P(ShipParts.Kind.Keel, KitLook.Log, ShipParts.Shape.Hewn, new Vector3(0f, -d.depth * 0.5f, 0f), new Vector3(d.beam, d.depth, d.length), Quaternion.identity);
+
+    public static List<ShipParts.Part> Jar(float wide, float high)
+    {
+        var list = new List<ShipParts.Part> { P(ShipParts.Kind.Post, KitLook.Sealed, ShipParts.Shape.Turned, Vector3.zero, new Vector3(wide, wide, high), Quaternion.Euler(-90f, 0f, 0f)) };
+        RaftParts.Turns(list, new Vector3(0f, high * 0.32f, 0f), Quaternion.Euler(-90f, 0f, 0f), wide * 0.8f, 2);
+        RaftParts.Turns(list, new Vector3(0f, -high * 0.05f, 0f), Quaternion.Euler(-90f, 0f, 0f), wide * 1.02f, 1);
+        return list;
+    }
 
     public static float InsideAt(BoatDesign d, float x, float z)
     {

@@ -306,7 +306,8 @@ public sealed class BoatGear
         {
             var bucket = AddHandle(look, Grip.Bucket, 0, new Vector3(-beamHalf * 0.3f, carved ? Floor(-beamHalf * 0.3f, -0.6f, 0.1f) + 0.11f : floor + 0.1f, -0.6f));
             bucket.carried = true;
-            BoatLook.Round(bucket.transform, "Pail", carved ? Kit(KitLook.Tarred, trim) : trim, Vector3.zero, 0.2f, 0.22f, Quaternion.identity);
+            if (carved) PartsDrawn.Draw(bucket.transform, "Bailing jar", SmallBoatParts.Jar(0.22f, 0.24f), trim);
+            else BoatLook.Round(bucket.transform, "Pail", trim, Vector3.zero, 0.2f, 0.22f, Quaternion.identity);
         }
 
         var anchor = boat.Anchor;
@@ -331,7 +332,7 @@ public sealed class BoatGear
         stone.transform.SetParent(look, false);
         stone.transform.localPosition = anchorRest;
         stone.transform.localScale = new Vector3(0.42f, 0.3f, 0.34f);
-        stone.GetComponent<MeshRenderer>().sharedMaterial = BuildingKit.Of(KitLook.Stone) is { } kitStone ? kitStone : trim;
+        stone.GetComponent<MeshRenderer>().sharedMaterial = BuildingKit.Of(KitLook.Stone, KitTheme.Home, kept) is { } kitStone ? kitStone : trim;
         anchorStone = stone.transform;
         if (kept)
         {

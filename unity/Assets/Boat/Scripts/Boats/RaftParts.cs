@@ -94,8 +94,8 @@ public static class RaftParts
             float d = r.LogThick(i);
             var log = P(ShipParts.Kind.Keel, KitLook.Log, ShipParts.Shape.Hewn, new Vector3(r.LogX(i), -d * 0.5f, r.LogMiddle(i)), new Vector3(d, d, r.LogLong(i)), Quaternion.identity);
             list.Add(log);
-            list.Add(P(ShipParts.Kind.Rung, KitLook.Pole, ShipParts.Shape.Round, ShipMesh.HewnEnd(log, false) + Vector3.forward * 0.004f, new Vector3(d * 0.55f, d * 0.55f, 0.014f), Quaternion.identity));
-            list.Add(P(ShipParts.Kind.Rung, KitLook.Pole, ShipParts.Shape.Round, ShipMesh.HewnEnd(log, true) - Vector3.forward * 0.004f, new Vector3(d * 0.4f, d * 0.4f, 0.014f), Quaternion.identity));
+            list.Add(P(ShipParts.Kind.Rung, KitLook.Sealed, ShipParts.Shape.Round, ShipMesh.HewnEnd(log, false) + Vector3.forward * 0.004f, new Vector3(d * 0.55f, d * 0.55f, 0.014f), Quaternion.identity));
+            list.Add(P(ShipParts.Kind.Rung, KitLook.Sealed, ShipParts.Shape.Round, ShipMesh.HewnEnd(log, true) - Vector3.forward * 0.004f, new Vector3(d * 0.4f, d * 0.4f, 0.014f), Quaternion.identity));
         }
         if (r.logs < 2) return list;
         for (int b = 0; b < 2; b++)

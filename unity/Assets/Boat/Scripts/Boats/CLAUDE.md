@@ -125,11 +125,12 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   sums for the feet are as they were. The ship keeps hers (C177).
 - **The carved boats' fittings from kit parts (C176, the user: "some of the wood planks on edges of boat are jagged and
   not cut clean"):** `SmallBoatParts` (plain, `core/Tests.Boats/SmallBoatPartsTests.cs`) caps each gunwale of the village
-  canoe and the dugout with a dark rail along her sheer from end to end and a carved cap over each end; two thwarts lashed
+  canoe and the dugout (her hull in the kit's hewn log wood, grain along her) with a pale worn rail along her sheer from end to end and a carved cap over each end; two thwarts lashed
   across her; each paddle between two thole pins lashed to her rail with a grommet over them, and the steering oar
   (`RaftParts`' oar, as the raft's) between pins over her stern with the tiller lashed on; the outrigger's float a hewn
   log; the booms logs lashed in rope turns at the gunwale and the float (`BoatLashing.AddBeam`); the mast and yard in
-  pole; the gear laid on her hollow (`SmallBoatParts.RestIn`), the anchor stone in its sling. Her hull and sums unchanged.
+  pole; the gear laid on her hollow (`SmallBoatParts.RestIn`), the anchor stone dark and wet in its sling (the raft's too), her
+  bailer a lashed clay jar (`SmallBoatParts.Jar`). Her hull and sums unchanged.
   The motor canoe has the rails and thwarts and keeps its motor. Views: `tools/views/near/c176-canoe-views.txt` (the
   place `canoe:<x>,<y>,<z>`, the village canoe launched off her yard, in her frame).
 - **The castaway's wreck from kit parts (C176):** `WreckParts` (plain, `core/Tests.Boats/WreckPartsTests.cs`), drawn for the

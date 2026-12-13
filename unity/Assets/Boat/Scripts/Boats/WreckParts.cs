@@ -16,8 +16,8 @@ public static class WreckParts
         return new List<ShipParts.Part>
         {
             log,
-            P(ShipParts.Kind.Rung, KitLook.Pole, ShipParts.Shape.Round, ShipMesh.HewnEnd(log, false) + Vector3.forward * 0.004f, new Vector3(thick * 0.55f, thick * 0.55f, 0.014f), Quaternion.identity),
-            P(ShipParts.Kind.Rung, KitLook.Pole, ShipParts.Shape.Round, ShipMesh.HewnEnd(log, true) - Vector3.forward * 0.004f, new Vector3(thick * 0.4f, thick * 0.4f, 0.014f), Quaternion.identity),
+            P(ShipParts.Kind.Rung, KitLook.Sealed, ShipParts.Shape.Round, ShipMesh.HewnEnd(log, false) + Vector3.forward * 0.004f, new Vector3(thick * 0.55f, thick * 0.55f, 0.014f), Quaternion.identity),
+            P(ShipParts.Kind.Rung, KitLook.Sealed, ShipParts.Shape.Round, ShipMesh.HewnEnd(log, true) - Vector3.forward * 0.004f, new Vector3(thick * 0.4f, thick * 0.4f, 0.014f), Quaternion.identity),
         };
     }
 
