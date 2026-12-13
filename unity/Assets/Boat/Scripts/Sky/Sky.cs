@@ -208,6 +208,9 @@ public partial class Sky : MonoBehaviour, IAirMaker
     WeatherCells.Local? bakeForce;
     System.Action<Vector2, WeatherCells.Systems> bakeHeld;
     Vector4 hereLook;
+    public float StormGradeHere { get; private set; }
+    public static float GradeNow { get; private set; }
+    static readonly int StormGradeId = Shader.PropertyToID("_StormGrade");
     const int RegionTexels = 128;
     public const int RowsAFrame = 4, ScriptedRowsAFrame = 16;
     readonly WeatherCells.Systems systems = new();
@@ -584,6 +587,10 @@ public partial class Sky : MonoBehaviour, IAirMaker
         var hereWanted = new Vector4(force != null ? 0.45f : Mathf.Lerp(0.3f, 0.85f, Here.cirrus), Veiled(Here),
             Gloom(Here), Murk(Here));
         hereLook = hereLookKnown && bakeSmooth ? Vector4.Lerp(hereLook, hereWanted, 1f - Mathf.Exp(-GameClock.Step / HereFollows)) : hereWanted;
+        float gradeWanted = StormGrade(Here);
+        StormGradeHere = hereLookKnown && bakeSmooth ? Mathf.Lerp(StormGradeHere, gradeWanted, 1f - Mathf.Exp(-GameClock.Step / HereFollows)) : gradeWanted;
+        GradeNow = StormGradeHere;
+        Shader.SetGlobalFloat(StormGradeId, StormGradeHere);
         hereLookKnown = true;
         SetF(CirrusId, hereLook.x);
 

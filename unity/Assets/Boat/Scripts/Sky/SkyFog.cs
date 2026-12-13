@@ -61,7 +61,7 @@ public partial class Sky
         Shader.SetGlobalFloat(FogWallBrightId, Mathf.GammaToLinearSpace(WallBright));
         float depth = SkyDepthInFog * FogLook * FogLook * FogLook;
         SunThroughFog = Mathf.Exp(-depth / Mathf.Max(toSun.y, SunLowest));
-        AirHere = global::Air.Of(clear, Here.Dark, Here.rainSheet, Here.humidity, FogDensity, FogLook, depth, hereLook.w, seen);
+        AirHere = global::Air.Of(clear, Here.Dark, Here.rainSheet, Here.humidity, FogDensity, FogLook, depth, hereLook.w, seen).ClearNear(ClearNearest * StormGradeHere);
         if (!Application.isPlaying) return;
         if (sun != null && sunFelt >= 0f) sun.intensity = sunFelt * SunThroughFog;
     }

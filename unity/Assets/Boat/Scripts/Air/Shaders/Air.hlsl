@@ -22,7 +22,7 @@ float WorldShell()
 
 half AirSeen(float dist)
 {
-    float thick = dist * _Air.y;
+    float thick = max(dist - _Air.w, 0.0) * _Air.y;
     return (half)(exp(-dist * _Air.x) * exp(-thick * thick));
 }
 

@@ -1,0 +1,9 @@
+# name  clock(s)  hour  x  y  z  yaw  pitch  [fov  [weather]]     (seed 1; see tools/views/sky.mjs)
+# A storm's own light (B159): a gale and a great storm held over the eye, from the raft's deck on the stormy seas and from the home island's hilltop, looking down at the near crests and out; and two fair views, which must not change.
+sea-gale      2000  15.5  37310 4 -14820   90  -6  70  humidity=0.7,storm=0@0:0.5
+sea-great     2000  15.5  37310 4 -14820   90  -6  70  humidity=0.8,storm=0@0:0.95
+sea-great-out 2000  15.5  37310 4 -14820  200   2  70  humidity=0.8,storm=0@0:0.95
+hill-gale     2400  15    -15 23  357    175  -4  70  humidity=0.7,storm=0@0:0.5
+hill-great    2400  15    -15 23  357    175  -4  70  humidity=0.8,storm=0@0:0.95
+fair-sea      2000  12    37310 4 -14820   90  -6  70  humidity=0.3
+fair-hill     2400  12    -15 23  357    175  -4  70  humidity=0.3
