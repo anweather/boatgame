@@ -175,6 +175,7 @@
     <Compile Include="$(Game)BoatPlan/ShipPlan.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/ShipOars.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/ShipParts.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/PartRoles.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/StoresAboard.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/RaftParts.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/SmallBoatParts.cs" Link="Game/%(Filename)%(Extension)" />

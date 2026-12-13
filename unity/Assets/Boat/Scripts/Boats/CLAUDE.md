@@ -1159,6 +1159,18 @@ A scene of just the boats, to tweak and film them without the whole game: `Scene
 - **Clips:** `node tools/measure/boats/workbench.mjs <vessel|all> [turntable|orbit|aboard|storm] [--seconds 12]` films each
   vessel into `unity/Builds/pictures/boat-workbench/` (an MP4 and its middle frame each, a contact sheet for `all`, the numbers and
   faults in `faults-<mode>.txt`). In the open Editor, not a build yet. Takes the graphics lock.
-- **Not yet:** sailing on a reach and being rowed (the clip modes `sail`, `row`), a dock, the scene in a build with its
-  frame-rate line and golden views of its own, a close sweep for z-fighting, the sea inside a hull and jagged edges; the
-  part groups go by the parts' names, so the ship's inside, drawn as part of her hull, counts as hull.
+- **Round two:** a plank dock on piles across the small boats' bows (`WorkbenchDock`, the building kit's decking, posts,
+  bearers and lashings; `BoatWorkbenchPlan.Dock`). Runs (`Measure/WorkbenchRun.cs`, the window's Moored / Sailing / Rowing):
+  a vessel let off her mooring, laid 30 m off the row and sailed on a reach across the wind with the tiller pegged
+  (`ReachHeading`), or rowed with her sails down (the motor canoe runs on her motor); `Moored` puts her back. The parts are
+  grouped by role: a group named on the part's path (the ship's parts drawn by role under `Ship's parts/Hull`, `Rigging`,
+  `Gear`, `Inside` when `ShipLook.byRole` is set, which only the workbench sets; `PartRoles` says each of `ShipParts.All`'s
+  role), else the part's assembly under `Look` (`Rig`, `Sheet`, `Anchor` ...), else its name. The close sweep
+  (`WorkbenchFaults.Close`, the window's "Sweep close"): faces of the same facing laid within 3 mm of each other and
+  overlapping (`BoatWorkbenchPlan.Fighting`, z-fighting, each pair with a place in the boat's frame), saw-toothed open
+  edges (`Teeth`: an open edge turning back on itself), and the sea inside a hull (`Measure/WorkbenchSeaInside.cs`: the eye
+  above her, the clock held, the screen with the sea and without, the pixels inside her lid that differ; a raft has no
+  lid, it is awash). Masked parts (the lid, `Boat/Hull Mask`) are left out of the sweep.
+- **Clips:** `sail` and `row` film from alongside (the eye swings from her bow quarter to her stern quarter); `sweep`
+  writes `sweep.txt` and films nothing.
+- **Not yet:** the scene in a build with its frame-rate line and golden views of its own.

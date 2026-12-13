@@ -23,12 +23,12 @@ public static class WorkbenchFaults
         var shown = new List<Renderer>();
         foreach (var r in vessel.GetComponentsInChildren<Renderer>())
         {
-            if (!r.enabled || r is ParticleSystemRenderer) continue;
+            if (!r.enabled || r is ParticleSystemRenderer || StandIn(vessel, r)) continue;
             var filter = r.GetComponent<MeshFilter>();
             var mesh = filter != null ? filter.sharedMesh : null;
             if (mesh == null) continue;
             c.parts++;
-            c.groups[(int)BoatWorkbenchPlan.GroupOf(r.name)]++;
+            c.groups[(int)GroupOf(vessel, r)]++;
             c.draws += Mathf.Max(1, r.sharedMaterials.Length);
             for (int s = 0; s < mesh.subMeshCount; s++) c.triangles += (int)mesh.GetIndexCount(s) / 3;
             if (BoatWorkbenchPlan.Bare(mesh.name)) { c.bare++; c.bareNames.Add(r.name); }
@@ -57,7 +57,73 @@ public static class WorkbenchFaults
         int n = 0;
         if (vessel == null) return 0;
         foreach (var r in vessel.GetComponentsInChildren<Renderer>(true))
-            if (BoatWorkbenchPlan.GroupOf(r.name) == group) { r.enabled = on; n++; }
+            if (!StandIn(vessel, r) && GroupOf(vessel, r) == group) { r.enabled = on; n++; }
         return n;
+    }
+
+    public static BoatWorkbenchPlan.PartGroup GroupOf(GameObject vessel, Renderer r) => BoatWorkbenchPlan.GroupOf(PathOf(vessel, r));
+
+    static List<string> PathOf(GameObject vessel, Renderer r)
+    {
+        var path = new List<string>();
+        for (var t = r.transform; t != null && t != vessel.transform; t = t.parent) path.Insert(0, t.name);
+        return path;
+    }
+
+    static bool Unseen(Renderer r) => r.sharedMaterial != null && r.sharedMaterial.shader.name.Contains("Mask");
+
+    static bool StandIn(GameObject vessel, Renderer r)
+    {
+        for (var t = r.transform; t != null && t != vessel.transform; t = t.parent)
+            if (t.name == "Stand-ins") return true;
+        return false;
+    }
+
+    public struct Sweep
+    {
+        public int fighting, teeth;
+        public List<string> fightingNames, toothedNames;
+    }
+
+    public static Sweep Close(GameObject vessel)
+    {
+        var s = new Sweep { fightingNames = new List<string>(), toothedNames = new List<string>() };
+        if (vessel == null) return s;
+        var corners = new List<Vector3>();
+        var owners = new List<int>();
+        var names = new List<string>();
+        foreach (var r in vessel.GetComponentsInChildren<MeshRenderer>())
+        {
+            if (!r.enabled || StandIn(vessel, r) || Unseen(r) || !r.TryGetComponent<MeshFilter>(out var f) || f.sharedMesh == null || !f.sharedMesh.isReadable) continue;
+            var mesh = f.sharedMesh;
+            var verts = mesh.vertices;
+            var tris = mesh.triangles;
+            var m = r.localToWorldMatrix;
+            int owner = names.Count;
+            names.Add(string.Join("/", PathOf(vessel, r)));
+            for (int i = 0; i < tris.Length; i++) { corners.Add(m.MultiplyPoint3x4(verts[tris[i]])); if (i % 3 == 0) owners.Add(owner); }
+            int teeth = BoatWorkbenchPlan.Teeth(verts, tris);
+            if (teeth > 0) { s.teeth += teeth; s.toothedNames.Add(names[owner] + " " + teeth); }
+        }
+        foreach (var (a, b, at) in BoatWorkbenchPlan.Fighting(corners, owners))
+        {
+            s.fighting++;
+            var local = vessel.transform.InverseTransformPoint((corners[3 * at] + corners[3 * at + 1] + corners[3 * at + 2]) / 3f);
+            s.fightingNames.Add((a == b ? names[a] + " (itself)" : names[a] + " ~ " + names[b]) + $" at ({local.x:0.00}, {local.y:0.00}, {local.z:0.00})");
+        }
+        return s;
+    }
+
+    public static string SweepReport(string vessel)
+    {
+        var s = Close(Find(vessel));
+        var sb = new StringBuilder();
+        sb.Append(vessel).Append(": z-fighting ").Append(s.fighting);
+        if (s.fighting > 0) sb.Append(" [").Append(string.Join("; ", s.fightingNames)).Append(']');
+        sb.Append(", jagged teeth ").Append(s.teeth);
+        if (s.teeth > 0) sb.Append(" [").Append(string.Join("; ", s.toothedNames)).Append(']');
+        var sea = WorkbenchSeaInside.Last(vessel);
+        if (sea != null) sb.Append(", sea inside ").Append(sea);
+        return sb.ToString();
     }
 }

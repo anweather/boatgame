@@ -73,4 +73,83 @@ public class BoatWorkbenchPlanTests
         Assert.That(BoatWorkbenchPlan.FloatingClear(lows, highs), Is.EqualTo(new List<int> { 2 }));
         Assert.That(BoatWorkbenchPlan.FloatingClear(new List<Vector3> { Vector3.zero }, new List<Vector3> { Vector3.one }), Is.Empty);
     }
+
+    [Test]
+    public void PartsAreGroupedByTheirRoleNotTheirName()
+    {
+        Assert.That(BoatWorkbenchPlan.GroupOf(new[] { "Ship's parts", "Inside", "FreshPlank" }), Is.EqualTo(BoatWorkbenchPlan.PartGroup.Inside));
+        Assert.That(BoatWorkbenchPlan.GroupOf(new[] { "Ship's parts", "Hull", "FreshPlank" }), Is.EqualTo(BoatWorkbenchPlan.PartGroup.Hull));
+        Assert.That(BoatWorkbenchPlan.GroupOf(new[] { "Look", "Sheet", "Cleat" }), Is.EqualTo(BoatWorkbenchPlan.PartGroup.Rigging));
+        Assert.That(BoatWorkbenchPlan.GroupOf(new[] { "Look", "Anchor", "Post" }), Is.EqualTo(BoatWorkbenchPlan.PartGroup.Gear));
+        Assert.That(BoatWorkbenchPlan.GroupOf(new[] { "Look", "Rig 2", "Mast" }), Is.EqualTo(BoatWorkbenchPlan.PartGroup.Rigging));
+        Assert.That(BoatWorkbenchPlan.GroupOf(new[] { "Ship's parts", "Oar 12", "Oar FreshPlank" }), Is.EqualTo(BoatWorkbenchPlan.PartGroup.Gear));
+        Assert.That(BoatWorkbenchPlan.GroupOf(new[] { "Look", "Thwarts", "Thwarts Rope" }), Is.EqualTo(BoatWorkbenchPlan.PartGroup.Hull));
+    }
+
+    [Test]
+    public void TheRunsLeaveTheRowAndTheDockLiesAcrossTheBows()
+    {
+        foreach (var v in BoatWorkbenchPlan.All) Assert.That(BoatWorkbenchPlan.RunFrom(v).z, Is.LessThan(-BoatWorkbenchPlan.LengthOf(v)));
+        var toward = new Vector2(0.8f, 0.6f);
+        float h = BoatWorkbenchPlan.ReachHeading(toward) * Mathf.Deg2Rad;
+        var way = new Vector2(Mathf.Sin(h), Mathf.Cos(h));
+        Assert.That(Mathf.Abs(Vector2.Dot(way, toward)), Is.LessThan(0.01f));
+        Assert.That(way.y, Is.LessThan(0f));
+        var (from, to) = BoatWorkbenchPlan.Dock;
+        foreach (var v in BoatWorkbenchPlan.AtTheDock)
+        {
+            Assert.That(BoatWorkbenchPlan.Berth(v).x, Is.InRange(from.x, to.x));
+            Assert.That(from.z - 0.5f * BoatWorkbenchPlan.DockWide, Is.GreaterThan(0.5f * BoatWorkbenchPlan.LengthOf(v) + 1f));
+        }
+        Assert.That(BoatWorkbenchPlan.Berth(BoatWorkbenchPlan.Vessel.Ship).x, Is.GreaterThan(to.x + BoatWorkbenchPlan.LengthOf(BoatWorkbenchPlan.Vessel.Ship) * 0.5f));
+        Assert.That(BoatWorkbenchPlan.Piles(30f), Is.GreaterThanOrEqualTo(10));
+    }
+
+    static void Square(List<Vector3> c, List<int> o, int owner, float y, float x0, float size, bool up = true)
+    {
+        var a = new Vector3(x0, y, 0f); var b = new Vector3(x0 + size, y, 0f); var d = new Vector3(x0, y, size); var e = new Vector3(x0 + size, y, size);
+        if (up) { c.AddRange(new[] { a, d, b, b, d, e }); } else { c.AddRange(new[] { a, b, d, b, e, d }); }
+        o.Add(owner); o.Add(owner);
+    }
+
+    [Test]
+    public void FacesLaidOnEachOtherAreFoundFighting()
+    {
+        var c = new List<Vector3>(); var o = new List<int>();
+        Square(c, o, 0, 1f, 0f, 1f);
+        Square(c, o, 1, 1.001f, 0.5f, 1f);
+        Square(c, o, 2, 1f, 3f, 1f);
+        Square(c, o, 3, 1f, 4f, 1f);
+        Square(c, o, 4, 1f, 6f, 1f);
+        Square(c, o, 5, 1f, 6f, 1f, false);
+        Square(c, o, 6, 1.2f, 0f, 1f);
+        var pairs = BoatWorkbenchPlan.Fighting(c, o);
+        Assert.That(pairs.Count, Is.EqualTo(1));
+        Assert.That((pairs[0].a, pairs[0].b), Is.EqualTo((0, 1)));
+        Assert.That(o[pairs[0].at], Is.AnyOf(0, 1));
+    }
+
+    [Test]
+    public void ASawToothedEdgeIsFoundJaggedAndAStraightOneIsNot()
+    {
+        var straight = new List<Vector3>(); var tris = new List<int>();
+        for (int i = 0; i <= 4; i++) { straight.Add(new Vector3(i, 0f, 0f)); straight.Add(new Vector3(i, 1f, 0f)); }
+        for (int i = 0; i < 4; i++) tris.AddRange(new[] { 2 * i, 2 * i + 1, 2 * i + 2, 2 * i + 2, 2 * i + 1, 2 * i + 3 });
+        Assert.That(BoatWorkbenchPlan.Teeth(straight, tris), Is.EqualTo(0));
+        var saw = new List<Vector3>(straight);
+        for (int i = 0; i <= 4; i++) saw[2 * i] = new Vector3(i + (i % 2 == 0 ? 0.9f : -0.9f), 0f, 0f);
+        Assert.That(BoatWorkbenchPlan.Teeth(saw, tris), Is.GreaterThan(0));
+    }
+
+    [Test]
+    public void TheSeaIsCountedOnlyWhereItShowsInsideTheHull()
+    {
+        Assert.That(BoatWorkbenchPlan.Inside(new Vector2(0.2f, 0.2f), Vector2.zero, new Vector2(1f, 0f), new Vector2(0f, 1f)));
+        Assert.That(BoatWorkbenchPlan.Inside(new Vector2(0.8f, 0.8f), Vector2.zero, new Vector2(1f, 0f), new Vector2(0f, 1f)), Is.False);
+        var with = new byte[] { 10, 10, 10, 200, 200, 200, 10, 10, 10, 200, 200, 200 };
+        var without = new byte[] { 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10 };
+        var (shows, inside) = BoatWorkbenchPlan.SeaShows(with, without, new[] { true, true, true, false });
+        Assert.That(shows, Is.EqualTo(1));
+        Assert.That(inside, Is.EqualTo(3));
+    }
 }
