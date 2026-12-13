@@ -291,6 +291,17 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   a yard across the mast with no boom and a sheet (the rope that sets the
   sail's angle) at each lower corner, and the yard is hauled up and let down.
   Another sail is fitted with `BoatRig.Fit` (`../Land/CLAUDE.md`).
+- **A yard and its sail brace together (C181):** the drawn cloth swings on its pivot to `SailShape.Braced`: a square sail
+  never drawn nearer fore and aft than `SquareHeldOff` (37 degrees off square; the ship's masts their own
+  `ShipPlan.Mast.bracedShort`, 37, 37 and the mizzen 28, short of their rope ladders, which lead 2.2, 2.0 and 1.3 m abaft
+  the mast; the mizzen's cannot go further aft for the wheel deck's stairs). A look only: `Sail.Boom`, its forces and play
+  are as before. The ship's kit yards, their lashings and blocks and the furled sails turn about each mast with it
+  (`ShipLook` "Yards n", `SailShape.YardTurn`); the boat's own yard is hidden on her. The cloth hangs forward of the mast by
+  its radius, the yard and `ClothGap` (`SailShape.Hang`: a row's height, width and offset), its head on the yard's face; an
+  aback square sail lies flat on it (`back`), a fore-and-aft sail's luff `Luff` behind its mast. The ship's one cloth a mast
+  hangs from her topsail yard to `DrawnFoot` (3.2 m) over her deck (higher over a castle's rail it swings over,
+  `ShipFoot`), as wide as her course and tapering to her topsail yard, held out round the crow's nest (`NestClear`); its
+  canvas sized by `ClothLooks`. The belly fills by the square root of the push (`Wanted`, `Belly` 0.22 of the width).
 - **The sail goes over only when the wind crosses its yard (B186):** `Sail` changes side when the wind has come round
   past the line of the yard or boom (`180 - |Boom|` from dead astern; within `Sail.TackBy`, 12 degrees, of dead ahead
   it stays), not 12 degrees off dead astern as before, so running before the wind the sail no longer flips side to side
@@ -1173,6 +1184,14 @@ A scene of just the boats, to tweak and film them without the whole game: `Scene
   lid, it is awash). Masked parts (the lid, `Boat/Hull Mask`) are left out of the sweep.
 - **Clips:** `sail` and `row` film from alongside (the eye swings from her bow quarter to her stern quarter); `sweep`
   writes `sweep.txt` and films nothing.
+- **The cloth sweep (C181):** `workbench.mjs <vessel|all> cloth` (`WorkbenchFaults.Cloth`, into `cloth.txt`; exits 1 on a
+  crossing): every sail of the vessel posed (`BoatRig.Posed`: set, swung to each boom angle from its `minBoom` to its
+  `maxBoom` both sides every 2 degrees, full one way, the other and slack; the ship's yards braced with it,
+  `ShipLook.BraceYards`) at heels of -20, 0 and 20 degrees, its cloth's triangles tested against every other drawn part
+  in the boat's frame (`BoatWorkbenchPlan.TriangleGrid`, `TrianglesCross`): crossings of a mast, yard, shroud, stay or
+  another sail (and their rope), and apart the hull and gear. A cloth's own bolt rope, its head row on a yard and its foot
+  row on its boom are not counted. 0 and 0 on every vessel (C181). `quarter` films each sailing from her quarter near
+  the deck (`Eye.Quarter`); a workbench sail puts a hand (a `CrewStub`) aboard so her sheets are held and she draws.
 - **Not yet:** the scene in a build with its frame-rate line and golden views of its own.
 
 ## Cloth sails and worked fittings (C180)

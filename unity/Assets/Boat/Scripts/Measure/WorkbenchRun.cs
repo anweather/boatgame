@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The boat workbench's runs (C179, BoatWorkbenchPlan.Run): one vessel let off her mooring and laid clear of the row, then sailed on a reach across the wind with her sails set and the tiller pegged (BoatHelm.Peg trims them), or rowed with her sails down; the motor canoe, with no sail, runs on her motor. Moor puts her back on her berth as she was. For tools/measure/boats/workbench.mjs (sail, row) and the Editor's workbench window.
+// The boat workbench's runs (C179, BoatWorkbenchPlan.Run): one vessel let off her mooring and laid clear of the row, then sailed on a reach across the wind with her sails set, a hand aboard at her sheets (a CrewStub, so they draw) and the tiller pegged (BoatHelm.Peg trims them), or rowed with her sails down; the motor canoe, with no sail, runs on her motor. Moor puts her back on her berth as she was. For tools/measure/boats/workbench.mjs (sail, row) and the Editor's workbench window.
 public static class WorkbenchRun
 {
     public static string Start(string vesselName, string runName)
@@ -18,6 +18,8 @@ public static class WorkbenchRun
         boat.SetSails(sails ? 1f : 0f);
         boat.row = run == BoatWorkbenchPlan.Run.Rowing ? 1f : 0f;
         boat.throttle = run == BoatWorkbenchPlan.Run.Sailing && boat.design.motorPush > 0f ? 1f : 0f;
+        boat.Crew.RemoveAll(c => c is CrewStub);
+        if (sails) boat.Crew.Add(new CrewStub { Place = new Vector3(0f, Sailor.Floor(boat.design), 0f) });
         if (sails) boat.Helm.Peg(true);
         return $"{BoatWorkbenchPlan.NameOf(v)} {run} heading {heading:0}";
     }
@@ -25,6 +27,7 @@ public static class WorkbenchRun
     static string Moor(Boat boat, BoatWorkbenchPlan.Vessel v)
     {
         boat.Helm.Peg(false);
+        boat.Crew.RemoveAll(c => c is CrewStub);
         boat.row = 0f;
         boat.throttle = 0f;
         boat.SetSails(1f);

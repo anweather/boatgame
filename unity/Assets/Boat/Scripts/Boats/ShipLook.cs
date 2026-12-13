@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The ship drawn from the building kit (B261): her parts (ShipParts, ShipMesh) made into a mesh a kit look, each drawn in that look's material from the scene's kit, in place of the plain hull and deck the boat draws for itself (whose shape, the sea's mask inside her and the sails' cloth stay). The furled sails along each yard show while that mast's sail is down, and the boat's own cloth and yard for that mast only while it is set; the boat's own masts, plain hull and deck stay hidden after she is unstowed (B361: before, unstowing showed them again, the plain deck over her hatch's stair and a yard lying fore and aft through her). It hands the sea her hull's shape (B301: a table of her half-width by length and height, ShipMesh.HullHalves, and where she lies), so the sea is not drawn inside her. Her 24 oars are drawn out through her ports and posed each frame by the stroke her rowing station gives (ShipOars, B349); her hands at her lines (B363) are drawn as the city's people (PeopleShapes, B368), walking, standing and hauling, with an empty place beside each on her lower deck for a figure; with nobody at her oars and nobody rowing a few seconds, moored or under sail, they lie shipped in a rack along her lower deck's sides (T116, B366).
+// The ship drawn from the building kit (B261): her parts (ShipParts, ShipMesh) made into a mesh a kit look, each drawn in that look's material from the scene's kit, in place of the plain hull and deck the boat draws for itself (whose shape, the sea's mask inside her and the sails' cloth stay). The furled sails along each yard show while that mast's sail is down, and the boat's own cloth and yard for that mast only while it is set; the boat's own masts, plain hull and deck stay hidden after she is unstowed (B361: before, unstowing showed them again, the plain deck over her hatch's stair and a yard lying fore and aft through her). It hands the sea her hull's shape (B301: a table of her half-width by length and height, ShipMesh.HullHalves, and where she lies), so the sea is not drawn inside her. Her 24 oars are drawn out through her ports and posed each frame by the stroke her rowing station gives (ShipOars, B349); her hands at her lines (B363) are drawn as the city's people (PeopleShapes, B368), walking, standing and hauling, with an empty place beside each on her lower deck for a figure; with nobody at her oars and nobody rowing a few seconds, moored or under sail, they lie shipped in a rack along her lower deck's sides (T116, B366). Each mast's yards, their lashings and blocks and its furled sail turn about the mast with the sail's brace (C181, "Yards n"), the cloth hung before them.
 [RequireComponent(typeof(Boat))]
 public class ShipLook : MonoBehaviour
 {
@@ -12,6 +12,7 @@ public class ShipLook : MonoBehaviour
 
     readonly List<(int mast, Renderer drawn)> furled = new List<(int, Renderer)>();
     Transform wheel;
+    Transform[] yards = new Transform[0];
     Transform[] oars = new Transform[0];
     float lastRowed = float.NegativeInfinity;
     Boat boat;
@@ -29,6 +30,8 @@ public class ShipLook : MonoBehaviour
     {
         boat = GetComponent<Boat>();
         boat.Rig.furledDrawn = FurledBelow;
+        boat.Rig.onShipYards = true;
+        boat.Rig.ClothLooks();
         Draw();
         LightsBelow();
         boat.HideWhileStowed();
@@ -56,6 +59,7 @@ public class ShipLook : MonoBehaviour
         var fixedParts = new List<ShipParts.Part>();
         var sails = new Dictionary<int, List<ShipParts.Part>>();
         var turning = new List<ShipParts.Part>();
+        var braced = new Dictionary<int, List<ShipParts.Part>>();
         foreach (var p in ShipParts.All)
         {
             if (p.kind is ShipParts.Kind.Wheel or ShipParts.Kind.Spoke) turning.Add(p);
@@ -63,6 +67,12 @@ public class ShipLook : MonoBehaviour
             {
                 int m = MastOf(p.owner);
                 if (!sails.TryGetValue(m, out var l)) sails[m] = l = new List<ShipParts.Part>();
+                l.Add(p);
+            }
+            else if (OnAYard(p))
+            {
+                int m = MastOf(p.owner);
+                if (!braced.TryGetValue(m, out var l)) braced[m] = l = new List<ShipParts.Part>();
                 l.Add(p);
             }
             else fixedParts.Add(p);
@@ -79,8 +89,21 @@ public class ShipLook : MonoBehaviour
         else
             foreach (var (key, piece) in ShipMesh.Build(fixedParts)) Make(root, key.look + (key.wet ? " wet" : ""), key.look, key.wet, piece);
         furled.Clear();
-        foreach (var (m, list) in sails)
-            foreach (var (key, piece) in ShipMesh.Build(list)) furled.Add((m, Make(root, $"Furled sail {m}", key.look, key.wet, piece)));
+        yards = new Transform[ShipPlan.Masts.Length];
+        foreach (var mast in ShipPlan.Masts)
+        {
+            var turn = new GameObject($"Yards {mast.index}").transform;
+            turn.SetParent(root, false);
+            turn.localPosition = new Vector3(0f, 0f, mast.z);
+            var onIt = new GameObject("On the mast").transform;
+            onIt.SetParent(turn, false);
+            onIt.localPosition = new Vector3(0f, 0f, -mast.z);
+            yards[mast.index] = turn;
+            if (braced.TryGetValue(mast.index, out var spars))
+                foreach (var (key, piece) in ShipMesh.Build(spars)) Make(onIt, "Yard " + key.look, key.look, key.wet, piece);
+            if (sails.TryGetValue(mast.index, out var list))
+                foreach (var (key, piece) in ShipMesh.Build(list)) furled.Add((mast.index, Make(onIt, $"Furled sail {mast.index}", key.look, key.wet, piece)));
+        }
         wheel = new GameObject("Wheel").transform;
         wheel.SetParent(root, false);
         wheel.localPosition = ShipPlan.WheelHub;
@@ -251,6 +274,20 @@ public class ShipLook : MonoBehaviour
         return false;
     }
 
+    static bool OnAYard(ShipParts.Part p)
+    {
+        if (p.kind == ShipParts.Kind.Yard) return true;
+        if (p.kind is not (ShipParts.Kind.Lashing or ShipParts.Kind.Block)) return false;
+        foreach (var m in ShipPlan.Masts) if (m.name == p.owner) return true;
+        return false;
+    }
+
+    public void BraceYards()
+    {
+        for (int m = 0; m < yards.Length && m < boat.MastCount; m++)
+            if (yards[m] != null) yards[m].localRotation = Quaternion.Euler(0f, SailShape.YardTurn(SailShape.Braced(boat.SailOf(m).Boom, true, ShipPlan.Masts[m].bracedShort)), 0f);
+    }
+
     static int MastOf(string owner)
     {
         foreach (var m in ShipPlan.Masts) if (m.name == owner) return m.index;
@@ -315,7 +352,8 @@ public class ShipLook : MonoBehaviour
                 var rig = boat.Rig.RigOf(m);
                 if (rig == null) continue;
                 foreach (var r in rig.GetComponentsInChildren<Renderer>(true))
-                    if (r.name != "Mast" && r.name != "Pennant") setSails[m].Add(r);
+                    if (r.name == "Yard") boat.KeepHidden(r);
+                    else if (r.name != "Mast" && r.name != "Pennant") setSails[m].Add(r);
             }
         }
         for (int m = 0; m < setSails.Length; m++)
@@ -385,6 +423,7 @@ public class ShipLook : MonoBehaviour
         foreach (var (m, drawn) in furled)
             if (drawn != null && m < boat.MastCount) drawn.enabled = !boat.Stowed && boat.SailOf(m).set < FurledBelow;
         ShowSetSails();
+        BraceYards();
         if (wheel != null) wheel.localRotation = Quaternion.Euler(0f, 0f, boat.Gear.WheelTurn);
         PoseOars();
         PoseHands();

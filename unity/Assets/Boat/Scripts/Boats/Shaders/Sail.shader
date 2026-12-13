@@ -1,5 +1,5 @@
 // The sail's cloth (B77): URP's Lit, with its colour and depth passes left out where SailSeeThrough.hlsl says the
-// sail is in the way of this player's own view. Its shadow is the whole sail.
+// sail is in the way of this player's own view; each face lit as the side seen, and the sun behind the cloth glowing through it (C181). Its shadow is the whole sail.
 Shader "Boat/Sail"
 {
     Properties
@@ -90,6 +90,7 @@ Shader "Boat/Sail"
 
             void SailForwardFragment(
                 Varyings input
+                , bool front : SV_IsFrontFace
                 , out half4 outColor : SV_Target0
             #ifdef _WRITE_RENDERING_LAYERS
                 , out uint outRenderingLayers : SV_Target1
@@ -97,11 +98,13 @@ Shader "Boat/Sail"
             )
             {
                 SailClip(input.positionCS);
+                input.normalWS = front ? input.normalWS : -input.normalWS;
                 KitPassFragment(input, outColor
             #ifdef _WRITE_RENDERING_LAYERS
                     , outRenderingLayers
             #endif
                 );
+                outColor.rgb += SailThrough(input.positionWS, input.normalWS);
             }
             ENDHLSL
         }

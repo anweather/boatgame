@@ -152,4 +152,18 @@ public class BoatWorkbenchPlanTests
         Assert.That(shows, Is.EqualTo(1));
         Assert.That(inside, Is.EqualTo(3));
     }
+
+    [Test]
+    public void TwoTrianglesCrossOnlyWhereOneGoesThroughTheOther()
+    {
+        var a0 = new Vector3(-1f, 0f, -1f); var a1 = new Vector3(1f, 0f, -1f); var a2 = new Vector3(0f, 0f, 1f);
+        Assert.That(BoatWorkbenchPlan.TrianglesCross(a0, a1, a2, new Vector3(0f, -1f, 0f), new Vector3(0f, 1f, 0.2f), new Vector3(0.2f, 1f, 0f)), Is.True);
+        Assert.That(BoatWorkbenchPlan.TrianglesCross(a0, a1, a2, new Vector3(0f, 0.1f, 0f), new Vector3(0f, 1f, 0.2f), new Vector3(0.2f, 1f, 0f)), Is.False);
+        Assert.That(BoatWorkbenchPlan.TrianglesCross(a0, a1, a2, new Vector3(5f, -1f, 0f), new Vector3(5f, 1f, 0.2f), new Vector3(5.2f, 1f, 0f)), Is.False);
+        var grid = new BoatWorkbenchPlan.TriangleGrid();
+        grid.Add(a0, a1, a2, 7);
+        Assert.That(grid.Crossed(new Vector3(0f, -1f, 0f), new Vector3(0f, 1f, 0.2f), new Vector3(0.2f, 1f, 0f)), Is.EqualTo(7));
+        Assert.That(grid.Crossed(new Vector3(0f, -1f, 0f), new Vector3(0f, 1f, 0.2f), new Vector3(0.2f, 1f, 0f), o => o != 7), Is.EqualTo(-1));
+        Assert.That(grid.Crossed(new Vector3(9f, -1f, 0f), new Vector3(9f, 1f, 0.2f), new Vector3(9.2f, 1f, 0f)), Is.EqualTo(-1));
+    }
 }

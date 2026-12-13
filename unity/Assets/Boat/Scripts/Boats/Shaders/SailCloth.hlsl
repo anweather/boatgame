@@ -1,4 +1,4 @@
-// A sail's cloth painted over its whole face (C180, BoatRig's sails, _SailMetres from its renderer: its width and height in metres, its kind, its panels' width): a canvas sail as bolts of cloth sewn side by side down the sail with double-stitched seams, each bolt its own shade, a tabling round its edges, two reef bands with their eyelets and patches at its clews; a woven sail as strips of plaited mat sewn across; both weathered, sun-bleached at the head, stained and darker toward the foot, flecked with mildew. A furled sail or anything else in the sail's material, with no _SailMetres, keeps its texture.
+// A sail's cloth painted over its whole face (C180, C181, BoatRig's sails, _SailMetres from its renderer: its width and height in metres, its kind, its panels' width): a canvas sail as bolts of cloth sewn side by side down the sail with double-stitched seams, each bolt its own shade, a tabling round its edges, two reef bands with their eyelets and patches at its clews; a woven sail as strips of plaited mat sewn across; both weathered, sun-bleached at the head, stained and darker toward the foot, streaked where rain ran down from the yard, flecked with mildew; a canvas sail warm buff, its seams a broad shadow that still reads from 20 m, here and there a patch of older or newer cloth stitched on; the mat plaited of over-and-under straw strands, each strip's weave turned the other way so the strips read as chevrons from afar. A furled sail or anything else in the sail's material, with no _SailMetres, keeps its texture.
 #ifndef BOAT_SAIL_CLOTH_INCLUDED
 #define BOAT_SAIL_CLOTH_INCLUDED
 
@@ -32,7 +32,8 @@ half3 SailCanvas(float2 uv, float2 m, float panel)
     float toSeam = min(inBolt, panel - inBolt);
     float seam = SailBand(toSeam - 0.012, 0.004) + SailBand(toSeam - 0.032, 0.004);
     float lap = 1.0 - smoothstep(0.035, 0.045, toSeam);
-    float shade = 0.94 + 0.08 * SailHash(float2(bolt, 7.0));
+    float shade = 0.88 + 0.14 * SailHash(float2(bolt, 7.0));
+    float farSeam = 1.0 - smoothstep(0.0, 0.035 + sailBlur, toSeam);
     float edge = min(min(m.x, _SailMetres.x - m.x), min(m.y, _SailMetres.y - m.y));
     float tabling = 1.0 - smoothstep(0.07, 0.085, edge);
     float tablingStitch = SailBand(edge - 0.075, 0.004);
@@ -52,7 +53,8 @@ half3 SailCanvas(float2 uv, float2 m, float panel)
     clew = 1.0 - smoothstep(cornerReach * 0.95, cornerReach, min(min(fromLeft, fromRight), min(fromTopLeft, fromTopRight)));
     float weave = 0.97 + 0.03 * SailNoise(m * float2(140.0, 9.0)) + 0.02 * (SailNoise(m * float2(9.0, 160.0)) - 0.5);
     float thick = max(max(lap * 0.6, tabling * 0.8), max(reef * 0.8, clew));
-    half3 c = half3(0.93, 0.89, 0.79) * shade * weave;
+    half3 c = half3(0.9, 0.81, 0.64) * shade * weave;
+    c *= 1.0 - 0.2 * farSeam;
     c *= 1.0 - 0.07 * thick;
     c *= 1.0 - 0.32 * saturate(seam + tablingStitch);
     c *= 1.0 - 0.55 * eyelet;
@@ -66,15 +68,32 @@ half3 SailMat(float2 uv, float2 m)
     float row = floor(s);
     float inStrip = (s - row) * strip;
     float join = SailBand(min(inStrip, strip - inStrip), 0.006);
-    float a = (m.x + m.y) * 28.0, b = (m.x - m.y) * 28.0;
-    float plait = frac(a) < 0.5 == frac(b) < 0.5 ? 0.93 + 0.07 * sin(frac(a) * 6.2832) : 0.86 + 0.07 * sin(frac(b) * 6.2832);
+    float flip = fmod(row, 2.0) < 1.0 ? 1.0 : -1.0;
+    float a = (m.x * flip + m.y) * 22.0, b = (m.x * flip - m.y) * 22.0;
+    float fa = frac(a), fb = frac(b);
+    bool over = fmod(floor(a) + floor(b) + 1000.0, 2.0) < 1.0;
+    float along = over ? fa : fb, across = over ? fb : fa;
+    float strand = over ? floor(a) : floor(b);
+    float round_ = sin(across * 3.1416);
+    float gap = 1.0 - smoothstep(0.0, 0.12 + sailBlur * 22.0, min(across, 1.0 - across));
+    float plait = (0.72 + 0.28 * round_) * (0.93 + 0.07 * sin(along * 3.1416)) * (1.0 - 0.45 * gap * saturate(0.03 / max(sailBlur, 1e-4)));
+    float leaf = 0.86 + 0.2 * SailHash(float2(strand, row + (over ? 0.0 : 50.0)));
     float tone = 0.9 + 0.14 * SailHash(float2(row, 3.0));
-    half3 straw = half3(0.8, 0.66, 0.42);
-    half3 c = straw * plait * tone;
-    c *= 1.0 - 0.35 * join;
+    float chevron = 0.94 + 0.06 * (over ? 1.0 : -1.0);
+    half3 straw = lerp(half3(0.78, 0.63, 0.38), half3(0.86, 0.75, 0.5), SailNoise(m * float2(1.5, 6.0)));
+    half3 c = straw * plait * leaf * tone * chevron;
+    c *= 1.0 - 0.4 * join;
     float edge = min(min(m.x, _SailMetres.x - m.x), min(m.y, _SailMetres.y - m.y));
     c *= 1.0 - 0.18 * (1.0 - smoothstep(0.04, 0.06, edge));
     return c;
+}
+
+half3 SailThrough(float3 positionWS, float3 normalWS)
+{
+    if (_SailMetres.x <= 0.0) return half3(0, 0, 0);
+    Light sun = GetMainLight(TransformWorldToShadowCoord(positionWS));
+    half behind = saturate(dot(-normalize(normalWS), sun.direction));
+    return _BaseColor.rgb * half3(0.95, 0.82, 0.6) * sun.color * behind * sun.shadowAttenuation * 0.3;
 }
 
 void ApplySailCloth(float2 uv, inout SurfaceData s)
@@ -84,11 +103,23 @@ void ApplySailCloth(float2 uv, inout SurfaceData s)
     sailBlur = max(fwidth(m.x), fwidth(m.y));
     half3 c = _SailMetres.z > 0.5 ? SailMat(uv, m) : SailCanvas(uv, m, max(_SailMetres.w, 0.3));
     float stain = SailNoise(m * 1.3 + 11.0) * 0.6 + SailNoise(m * 4.1) * 0.4;
+    float streak = SailNoise(m * float2(3.5, 0.35) + 5.0) * smoothstep(0.35, 1.0, uv.y + 0.3 * SailNoise(m * 0.8));
+    float2 cellAt = floor(m / 1.3);
+    float2 inCell = m - cellAt * 1.3;
+    float patchOn = step(_SailMetres.z, 0.5) * step(0.8, SailHash(cellAt + 31.0)) * step(0.5, min(m.y, _SailMetres.y - m.y)) * step(0.5, min(m.x, _SailMetres.x - m.x));
+    float2 patchLow = 0.15 + 0.35 * float2(SailHash(cellAt + 3.0), SailHash(cellAt + 9.0));
+    float2 patchSize = 0.35 + 0.4 * float2(SailHash(cellAt + 17.0), SailHash(cellAt + 23.0));
+    float2 toPatch = min(inCell - patchLow, patchLow + patchSize - inCell);
+    float inPatch = patchOn * step(0.0, min(toPatch.x, toPatch.y));
+    float patchStitch = inPatch * SailBand(min(toPatch.x, toPatch.y) - 0.02, 0.004);
+    half3 patchTone = SailHash(cellAt + 41.0) > 0.5 ? half3(1.06, 1.03, 0.94) : half3(0.82, 0.76, 0.66);
     float foot = 1.0 - smoothstep(0.0, 0.45, uv.y);
     float bleach = smoothstep(0.55, 1.0, uv.y);
     float mildew = smoothstep(0.82, 0.9, SailNoise(m * 26.0)) * (0.4 + 0.6 * foot) * smoothstep(0.45, 0.7, stain);
-    half3 dirt = half3(0.78, 0.7, 0.56);
-    c *= lerp(half3(1, 1, 1), dirt, saturate(0.35 * foot + 0.3 * smoothstep(0.55, 0.85, stain)));
+    half3 dirt = half3(0.7, 0.6, 0.45);
+    c *= lerp(half3(1, 1, 1), dirt, saturate(0.45 * foot + 0.4 * smoothstep(0.5, 0.85, stain) + 0.3 * smoothstep(0.55, 0.9, streak)));
+    c = lerp(c, c * patchTone, inPatch);
+    c *= 1.0 - 0.3 * patchStitch - 0.1 * inPatch * (1.0 - smoothstep(0.0, 0.03 + sailBlur, min(toPatch.x, toPatch.y)));
     c = lerp(c, c * half3(1.04, 1.04, 1.06), 0.5 * bleach);
     c *= 1.0 - 0.4 * mildew;
     s.albedo = s.albedo * 0.0 + _BaseColor.rgb * 0.92 * c;

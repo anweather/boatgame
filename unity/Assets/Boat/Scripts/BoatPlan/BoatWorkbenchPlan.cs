@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The boat workbench's plan (C179, Scenes/Modules/BoatWorkbench.unity): every vessel on its own mooring in a row along the calm sea, the start raft, a raft of one's own, the village canoe with its float, the motor canoe, the ship and the wreck; how a mooring holds a boat (a soft spring to its place and its heading, no anchor line drawn); where the eye stands for a turntable, a close orbit, aboard, alongside as she sails or rows and above looking into her; where a run (sailing on a reach, rowing) sets out and its heading; the dock across the small boats' bows; which of the four groups (hull, rigging, gear, inside) a drawn part belongs to by its role (a group or a known part on its path, the part's name only when neither is); and the faults a sweep counts: parts that float clear of every other part, bare shapes (a part drawn as a plain cube, sphere, cylinder or capsule), faces laid on each other that fight (z-fighting), saw-toothed open edges and the sea showing inside a hull.
+// The boat workbench's plan (C179, Scenes/Modules/BoatWorkbench.unity): every vessel on its own mooring in a row along the calm sea, the start raft, a raft of one's own, the village canoe with its float, the motor canoe, the ship and the wreck; how a mooring holds a boat (a soft spring to its place and its heading, no anchor line drawn); where the eye stands for a turntable, a close orbit, aboard, alongside as she sails or rows and above looking into her; where a run (sailing on a reach, rowing) sets out and its heading; the dock across the small boats' bows; which of the four groups (hull, rigging, gear, inside) a drawn part belongs to by its role (a group or a known part on its path, the part's name only when neither is); and the faults a sweep counts: parts that float clear of every other part, bare shapes (a part drawn as a plain cube, sphere, cylinder or capsule), faces laid on each other that fight (z-fighting), saw-toothed open edges and the sea showing inside a hull. And the cloth sweep's triangles (C181): a grid of a boat's drawn triangles and whether two cross (TriangleGrid, TrianglesCross); and an eye on her quarter near the deck.
 public static class BoatWorkbenchPlan
 {
     public enum Vessel { StartRaft, OwnRaft, VillageCanoe, MotorCanoe, Ship, Wreck }
@@ -60,7 +60,7 @@ public static class BoatWorkbenchPlan
 
     public static float TurnHeld(float headingOff, float turning) => -TurnPull * headingOff - TurnDamp * turning;
 
-    public enum Eye { Turntable, Orbit, Aboard, Alongside, Above }
+    public enum Eye { Turntable, Orbit, Aboard, Alongside, Above, Quarter }
 
     public static Vector3 EyeAt(Eye eye, Vector3 middle, float length, float turn)
     {
@@ -72,6 +72,7 @@ public static class BoatWorkbenchPlan
             Eye.Orbit => middle + way * (0.6f * length + 2f) + Vector3.up * (0.1f * length + 1.4f),
             Eye.Alongside => middle + AlongsideWay(turn) * (0.9f * length + 6f) + Vector3.up * (0.12f * length + 2f),
             Eye.Above => middle + new Vector3(0f, AboveHigh(length), -0.05f * length),
+            Eye.Quarter => middle + new Vector3(0.07f * length + 0.3f, 1.4f + 0.08f * length, -0.33f * length - 1.2f),
             _ => middle + new Vector3(0f, 2.2f + 0.08f * length, -0.3f * length),
         };
     }
@@ -84,12 +85,13 @@ public static class BoatWorkbenchPlan
         return new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a));
     }
 
-    public static bool TurnsWithTheBoat(Eye eye) => eye is Eye.Aboard or Eye.Alongside or Eye.Above;
+    public static bool TurnsWithTheBoat(Eye eye) => eye is Eye.Aboard or Eye.Alongside or Eye.Above or Eye.Quarter;
 
     public static Vector3 LookAt(Eye eye, Vector3 middle, float length) => eye switch
     {
         Eye.Aboard => middle + new Vector3(0f, 1.2f, 0.5f * length),
         Eye.Above => middle,
+        Eye.Quarter => middle + new Vector3(-0.03f * length, 0.22f * length + 1.2f, 0.25f * length),
         Eye.Alongside => middle + new Vector3(0f, 0.1f * length + 0.6f, 0.1f * length),
         _ => middle + Vector3.up * (0.08f * length + 0.4f),
     };
@@ -351,5 +353,85 @@ public static class BoatWorkbenchPlan
             if (most > differs) shows++;
         }
         return (shows, count);
+    }
+
+    public const float GridCell = 0.5f;
+
+    public sealed class TriangleGrid
+    {
+        readonly List<Vector3> corners = new();
+        readonly List<int> owners = new();
+        readonly Dictionary<(int, int, int), List<int>> cells = new();
+        readonly float cell;
+        int stamp;
+        readonly List<int> stamps = new();
+
+        public TriangleGrid(float cell = GridCell) { this.cell = cell; }
+
+        public int Count => owners.Count;
+
+        public void Add(Vector3 a, Vector3 b, Vector3 c, int owner)
+        {
+            int t = owners.Count;
+            corners.Add(a);
+            corners.Add(b);
+            corners.Add(c);
+            owners.Add(owner);
+            stamps.Add(0);
+            var (lo, hi) = Cells(Vector3.Min(a, Vector3.Min(b, c)), Vector3.Max(a, Vector3.Max(b, c)));
+            for (int x = lo.x; x <= hi.x; x++)
+                for (int y = lo.y; y <= hi.y; y++)
+                    for (int z = lo.z; z <= hi.z; z++)
+                    {
+                        if (!cells.TryGetValue((x, y, z), out var list)) cells[(x, y, z)] = list = new List<int>();
+                        list.Add(t);
+                    }
+        }
+
+        ((int x, int y, int z), (int x, int y, int z)) Cells(Vector3 low, Vector3 high) =>
+            ((Mathf.FloorToInt(low.x / cell), Mathf.FloorToInt(low.y / cell), Mathf.FloorToInt(low.z / cell)), (Mathf.FloorToInt(high.x / cell), Mathf.FloorToInt(high.y / cell), Mathf.FloorToInt(high.z / cell)));
+
+        public int Crossed(Vector3 a, Vector3 b, Vector3 c, System.Func<int, bool> counts = null)
+        {
+            stamp++;
+            var (lo, hi) = Cells(Vector3.Min(a, Vector3.Min(b, c)), Vector3.Max(a, Vector3.Max(b, c)));
+            for (int x = lo.x; x <= hi.x; x++)
+                for (int y = lo.y; y <= hi.y; y++)
+                    for (int z = lo.z; z <= hi.z; z++)
+                    {
+                        if (!cells.TryGetValue((x, y, z), out var list)) continue;
+                        foreach (int t in list)
+                        {
+                            if (stamps[t] == stamp) continue;
+                            stamps[t] = stamp;
+                            if (counts != null && !counts(owners[t])) continue;
+                            if (TrianglesCross(a, b, c, corners[3 * t], corners[3 * t + 1], corners[3 * t + 2])) return owners[t];
+                        }
+                    }
+            return -1;
+        }
+    }
+
+    public static bool TrianglesCross(Vector3 a0, Vector3 a1, Vector3 a2, Vector3 b0, Vector3 b1, Vector3 b2) =>
+        EdgeThrough(a0, a1, b0, b1, b2) || EdgeThrough(a1, a2, b0, b1, b2) || EdgeThrough(a2, a0, b0, b1, b2) ||
+        EdgeThrough(b0, b1, a0, a1, a2) || EdgeThrough(b1, b2, a0, a1, a2) || EdgeThrough(b2, b0, a0, a1, a2);
+
+    static bool EdgeThrough(Vector3 p, Vector3 q, Vector3 a, Vector3 b, Vector3 c)
+    {
+        var d = q - p;
+        var e1 = b - a;
+        var e2 = c - a;
+        var h = Vector3.Cross(d, e2);
+        float det = Vector3.Dot(e1, h);
+        if (Mathf.Abs(det) < 1e-9f) return false;
+        float f = 1f / det;
+        var s = p - a;
+        float u = f * Vector3.Dot(s, h);
+        if (u < 0f || u > 1f) return false;
+        var qv = Vector3.Cross(s, e1);
+        float v = f * Vector3.Dot(d, qv);
+        if (v < 0f || u + v > 1f) return false;
+        float t = f * Vector3.Dot(e2, qv);
+        return t >= 0f && t <= 1f;
     }
 }
