@@ -35,6 +35,26 @@ IceCell IceCells(float2 at)
     return cell;
 }
 
+IceCell IceCellsFour(float2 at)
+{
+    float2 i = floor(at - 0.5), f = at - i;
+    float near = 8.0, second = 8.0;
+    float2 best = i;
+    [unroll] for (int y = 0; y <= 1; y++)
+    [unroll] for (int x = 0; x <= 1; x++)
+    {
+        float2 c = float2(x, y);
+        float2 o = c + 0.25 + IceHash2(i + c) * 0.5;
+        float d = length(o - f);
+        if (d < near) { second = near; near = d; best = i + c; }
+        else if (d < second) second = d;
+    }
+    IceCell cell;
+    cell.id = best;
+    cell.edge = second - near;
+    return cell;
+}
+
 float IceFlutes(float x, float y)
 {
     float bend = IceNoise(y / 23.0) * 2.0;
@@ -48,6 +68,7 @@ struct IceSurface
     float fresh;
     float crack;
     float hollow;
+    float seam;
 };
 
 IceSurface IceShaped(float x, float y, float3 n, float row)
@@ -61,11 +82,30 @@ IceSurface IceShaped(float x, float y, float3 n, float row)
     float2 tiltBig = IceHash2(big.id + 31.0) - 0.5, tiltSmall = IceHash2(small.id + 7.0) - 0.5;
     float fluting = smoothstep(0.35, 0.7, IceNoise2(face / float2(55.0, 80.0))) * saturate((y - 8.0) / 10.0);
     float fl = (IceFlutes(x + 0.2, y) - IceFlutes(x - 0.2, y)) / 0.4;
-    float detail = saturate(1.6 - max(fwidth(x), fwidth(y)) * 1.2);
-    float2 tilt = tiltBig * 0.42 + tiltSmall * 0.25 * (1.0 - 0.6 * fluting) * detail;
+    float pixel = max(fwidth(x), fwidth(y));
+    float detail = saturate(1.6 - pixel * 1.2);
+    float near = saturate(1.6 - pixel * 5.0), nearest = saturate(1.6 - pixel * 16.0);
+    float2 slab = (frac(face / float2(21.0, 26.0)) - 0.5) * 0.25;
+    float2 tilt = (tiltBig + slab) * 0.24 + tiltSmall * 0.2 * (1.0 - 0.5 * fluting) * detail;
+    float fineEdge = 1.0, finestEdge = 1.0;
+    [branch] if (near > 0.0)
+    {
+        IceCell fine = IceCellsFour(face / float2(1.9, 2.4));
+        tilt += (IceHash2(fine.id + 53.0) - 0.5) * 0.3 * near * (1.0 - 0.4 * fluting);
+        fineEdge = lerp(1.0, smoothstep(0.0, 0.08, fine.edge), near);
+        [branch] if (nearest > 0.0)
+        {
+            IceCell finest = IceCellsFour(face / float2(0.55, 0.7));
+            tilt += (IceHash2(finest.id + 91.0) - 0.5) * 0.12 * nearest;
+            finestEdge = lerp(1.0, smoothstep(0.0, 0.1, finest.edge), nearest * 0.6);
+        }
+    }
     float h0 = IceNoise2(face / float2(13.0, 17.0)) * 0.6 + IceNoise2(face / float2(4.0, 5.0)) * 0.4;
     float hx = IceNoise2((face + float2(0.7, 0.0)) / float2(13.0, 17.0)) * 0.6 + IceNoise2((face + float2(0.7, 0.0)) / float2(4.0, 5.0)) * 0.4;
     float hy = IceNoise2((face + float2(0.0, 0.7)) / float2(13.0, 17.0)) * 0.6 + IceNoise2((face + float2(0.0, 0.7)) / float2(4.0, 5.0)) * 0.4;
+    float2 bump = float2(1.1, 2.6);
+    float b0 = IceNoise2(face / bump), bx = IceNoise2((face + float2(0.25, 0.0)) / bump), by = IceNoise2((face + float2(0.0, 0.25)) / bump);
+    tilt += float2(bx - b0, by - b0) * 0.9 * near;
     float cap = smoothstep(ICE_SNOW_ROW - 0.4, ICE_SNOW_ROW + 0.2, row);
     float keep = (1.0 - cap);
     fluting *= detail;
@@ -74,6 +114,7 @@ IceSurface IceShaped(float x, float y, float3 n, float row)
     s.crack = (1.0 - smoothstep(0.01, 0.04, big.edge)) * smoothstep(0.4, 0.6, IceNoise2(face / float2(15.0, 30.0)));
     s.crack *= keep * detail;
     s.hollow = smoothstep(0.42, 0.18, h0) * keep;
+    s.seam = (1.0 - fineEdge * finestEdge) * keep;
     return s;
 }
 
@@ -83,13 +124,13 @@ half3 IceStrata(float x, float y, half3 ice, float fresh)
     float dirt = 0.0;
     [unroll] for (int i = 0; i < 6; i++)
     {
-        float at = 9.0 + i * 15.0 + IceHash(i * 7.0 + 2.0) * 9.0 + warp;
-        float thick = 1.2 + 3.5 * IceHash(i * 11.0 + 5.0);
+        float at = 9.0 + i * 17.0 + IceHash(i * 7.0 + 2.0) * 9.0 + warp;
+        float thick = 2.6 + 5.0 * IceHash(i * 11.0 + 5.0);
         float strength = 0.35 + 0.65 * IceHash(i * 3.0 + 1.0);
         float d = abs(y - at);
-        dirt = max(dirt, (1.0 - smoothstep(thick * 0.2, thick, d + (IceNoise2(float2(x / 6.0, y / 2.0)) - 0.5) * thick * 0.6)) * strength * (0.45 + 0.55 * IceNoise2(float2(x / 25.0, y / 4.0))));
+        dirt = max(dirt, (1.0 - smoothstep(thick * 0.6, thick, d + (IceNoise2(float2(x / 9.0, y / 3.0)) - 0.5) * thick * 0.35)) * strength * (0.6 + 0.4 * IceNoise2(float2(x / 70.0, y / 6.0))));
     }
-    return lerp(ice, half3(0.42, 0.37, 0.31), dirt * 0.85 * (1.0 - 0.6 * fresh));
+    return lerp(ice, half3(0.42, 0.37, 0.31), dirt * 0.85 * (1.0 - 0.6 * fresh) * lerp(0.75, 1.1, IceNoise2(float2(x / 1.6, y / 0.9))));
 }
 
 half3 FaceColour(float x, float y, float deep, float fresh, float3 n, IceSurface s, float row)
@@ -113,6 +154,8 @@ half3 FaceColour(float x, float y, float deep, float fresh, float3 n, IceSurface
     ice = lerp(ice, half3(0.58, 0.64, 0.68), streak * 0.35);
     ice = lerp(ice, half3(0.2, 0.42, 0.6), s.hollow * 0.5);
     ice = lerp(ice, half3(0.3, 0.5, 0.66), 0.4 * s.crack);
+    ice = lerp(ice, half3(0.34, 0.52, 0.64), 0.35 * s.seam);
+    ice *= lerp(0.93, 1.04, IceNoise2(face / float2(0.45, 0.35)));
     ice = lerp(ice, oldBlue * lerp(0.75, 1.05, grain), saturate(deep));
     float notch = saturate(1.0 - abs(y - 3.8) / 3.6);
     ice = lerp(ice, half3(0.06, 0.22, 0.34), notch * 0.75);

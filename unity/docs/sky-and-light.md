@@ -879,3 +879,17 @@ sums in `Scripts/Far/IceWall.cs` (`core/Tests.Far/IceWallTests.cs`), drawn by `F
   the PC with an Editor open, it ran at 283 fps (`fair-sea` 265).
 - **Films:** `tools/views/far/ice-wall-r3-film-views.txt` (`views/views.mjs`) is a 3 km approach in a calm, at x -34000,
   where seed 1's mist is thin at the views' clock.
+
+### The ice wall close up, round four (W03)
+
+- **Near facets:** the big cells' tilt is halved and each bends a little across itself (`slab`), so no flat cell reads
+  from 80 m. Two finer fracture levels come in as the eye nears: 1.9 by 2.4 m cells once a pixel is under about a
+  quarter metre, 0.55 by 0.7 m under about 6 cm (`near`, `nearest`, from `fwidth`). Each tilts the light and marks its
+  seams faintly blue. Both search four cells (`IceCellsFour`, points kept in the middle half of their cell), not nine.
+  Upright bumps (1.1 by 2.6 m) and a fine grain add to them up close.
+- **The strata** are 2.6 to 7.6 m thick (1.2 to 4.7 before), with sharper edges, and run on along the face for about
+  70 m at a strength. The dirt is grainy within a band.
+- **Pictures:** `node tools/views/water.mjs <folder> 2 14 tools/views/far/ice-wall-r4-views.txt` (200, 80 and 40 m off).
+- **Frame rate:** a second named bench view, `ice-close`, stands 80 m off the face looking up. On 2026-12-13, at
+  2560x1440 on the PC with an Editor open, the median of three: `ice-wall` 278 fps (281 at round three), `ice-close`
+  278 (293).
