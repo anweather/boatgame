@@ -57,7 +57,9 @@ public class ShipMeshTests
             for (float x = -d.beam; x <= d.beam; x += 0.25f)
             {
                 var p = new Vector3(x, ShipPlan.Waterline, z);
-                bool within = Mathf.Abs(x) < HullPlan.HalfWidthAt(d, z, ShipPlan.Waterline) - ShipMesh.HullSeaMargin - 0.15f;
+                float skin = ShipParts.SkinHalf(ShipParts.Skin(z), ShipPlan.Waterline);
+                float drawn = float.IsNaN(skin) ? HullPlan.HalfWidthAt(d, z, ShipPlan.Waterline) : Mathf.Min(skin, HullPlan.HalfWidthAt(d, z, ShipPlan.Waterline));
+                bool within = Mathf.Abs(x) < drawn - ShipMesh.HullSeaMargin - 0.15f;
                 bool outside = Mathf.Abs(x) > HullPlan.HalfWidthAt(d, z, ShipPlan.Waterline) + 0.05f;
                 if (within) Assert.IsTrue(ShipMesh.Inside(d, halves, most, p), $"inside at ({x}, {z})");
                 if (outside) Assert.IsFalse(ShipMesh.Inside(d, halves, most, p), $"outside at ({x}, {z})");

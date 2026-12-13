@@ -19,7 +19,7 @@ public class ShipLook : MonoBehaviour
     public int Triangles { get; private set; }
     public int Pieces { get; private set; }
 
-    public const float LampFrom = 17.6f, LampTo = 6.4f, LampBright = 1.6f, LampReach = 5.5f, DayBelowBright = 0.9f, DayBelowReach = 7f, DayRises = 1.2f;
+    public const float LampFrom = 17.6f, LampTo = 6.4f, LampBright = 2.6f, LampReach = 7f, DayBelowBright = 0.9f, DayBelowReach = 7f, DayRises = 1.2f;
     public static readonly Color LampColour = new(1f, 0.72f, 0.42f), DayBelowColour = new(0.86f, 0.9f, 1f);
 
     readonly List<Light> lamps = new List<Light>(), daysBelow = new List<Light>();

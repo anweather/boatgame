@@ -252,6 +252,15 @@ public static class ShipParts
 
     static void Plank(Kind kind, float side, Vector2 lo0, Vector2 hi0, float z0, Vector2 lo1, Vector2 hi1, float z1, float thick, float proud, string owner)
     {
+        float line = ShipPlan.Waterline + ShipMesh.WetAbove;
+        float wa = Mathf.Clamp01((line - lo0.y) / Mathf.Max(hi0.y - lo0.y, 1e-6f)), wb = Mathf.Clamp01((line - lo1.y) / Mathf.Max(hi1.y - lo1.y, 1e-6f));
+        if ((wa > 0.02f && wa < 0.98f) || (wb > 0.02f && wb < 0.98f))
+        {
+            Vector2 ma = Vector2.Lerp(lo0, hi0, wa), mb = Vector2.Lerp(lo1, hi1, wb);
+            if (wa > 0.02f || wb > 0.02f) Plank(kind, side, lo0, ma, z0, lo1, mb, z1, thick, proud, owner);
+            if (wa < 0.98f || wb < 0.98f) Plank(kind, side, ma, hi0, z0, mb, hi1, z1, thick, proud, owner);
+            return;
+        }
         foreach (var o in ShipPlan.Portholes)
         {
             if (Mathf.Sign(o.middle.x) != side) continue;
@@ -275,10 +284,11 @@ public static class ShipParts
 
     static void PlankPiece(Kind kind, float side, Vector2 lo0, Vector2 hi0, float z0, Vector2 lo1, Vector2 hi1, float z1, float thick, float proud, string owner)
     {
-        var a0 = new Vector3(side * lo0.x, lo0.y, z0);
-        var b0 = new Vector3(side * hi0.x, hi0.y, z0);
-        var a1 = new Vector3(side * lo1.x, lo1.y, z1);
-        var b1 = new Vector3(side * hi1.x, hi1.y, z1);
+        PlankEnds(kind, side, new Vector3(side * lo0.x, lo0.y, z0), new Vector3(side * hi0.x, hi0.y, z0), new Vector3(side * lo1.x, lo1.y, z1), new Vector3(side * hi1.x, hi1.y, z1), thick, proud, owner);
+    }
+
+    static void PlankEnds(Kind kind, float side, Vector3 a0, Vector3 b0, Vector3 a1, Vector3 b1, float thick, float proud, string owner)
+    {
         var m0 = (a0 + b0) * 0.5f;
         var m1 = (a1 + b1) * 0.5f;
         var forward = (m1 - m0).normalized;
@@ -300,6 +310,54 @@ public static class ShipParts
             cut[i] = p + (fore ? n1 : n0) * (isOuter ? proud : proud - thick);
         }
         All.Add(new Part(kind, KitLook.Tarred, Shape.Box, at, new Vector3(thick, across.magnitude, (m1 - m0).magnitude), turn, owner, cut));
+    }
+
+    public static Vector2[] Skin(float z)
+    {
+        if (z < ShipPlan.Stern || z > ShipPlan.Bow - 0.35f) return null;
+        float top = Sheer(z);
+        var points = new Vector2[Strakes + 1];
+        for (int k = 0; k <= Strakes; k++) points[k] = SectionAt(z, k / (float)Strakes, top);
+        return points;
+    }
+
+    public static float SkinHalf(Vector2[] skin, float y)
+    {
+        if (skin == null || y < skin[0].y || y > skin[skin.Length - 1].y) return float.NaN;
+        for (int k = 1; k < skin.Length; k++)
+            if (skin[k].y >= y)
+            {
+                float t = (y - skin[k - 1].y) / Mathf.Max(skin[k].y - skin[k - 1].y, 1e-6f);
+                return Mathf.Lerp(skin[k - 1].x, skin[k].x, t);
+            }
+        return float.NaN;
+    }
+
+    static Vector3 AtStem(float y, float side)
+    {
+        const int n = 64;
+        var prev = StemLine(0f);
+        if (y <= prev.y) return new Vector3(side * StemThick * 0.5f, y, prev.z - StemDeep * 0.4f);
+        for (int i = 1; i <= n; i++)
+        {
+            var next = StemLine(i / (float)n);
+            if (next.y >= y)
+            {
+                float k = (y - prev.y) / Mathf.Max(next.y - prev.y, 1e-6f);
+                return new Vector3(side * StemThick * 0.5f, y, Mathf.Lerp(prev.z, next.z, k) - StemDeep * 0.4f);
+            }
+            prev = next;
+        }
+        return new Vector3(side * StemThick * 0.5f, y, prev.z - StemDeep * 0.4f);
+    }
+
+    static Vector3 StemLine(float t)
+    {
+        float keelFore = ShipPlan.Length * 0.5f * ShipPlan.KeelLength;
+        var heel = new Vector3(0f, HullPlan.BottomAt(D, keelFore) - KeelEnds * 0.5f, keelFore);
+        var bend = new Vector3(0f, HullPlan.BottomAt(D, keelFore) - KeelEnds * 0.5f, ShipPlan.Bow + 0.6f);
+        var head = new Vector3(0f, CastleTop(ShipPlan.Bow) + 0.35f, ShipPlan.Bow + 0.25f);
+        return (1f - t) * (1f - t) * heel + 2f * (1f - t) * t * bend + t * t * head;
     }
 
     static Vector3 SkinOut(Vector3 lo, Vector3 hi, float side)
@@ -325,6 +383,11 @@ public static class ShipParts
                     var lo1 = SectionAt(z1, k / (float)Strakes, t1);
                     var hi1 = SectionAt(z1, (k + 1) / (float)Strakes, t1);
                     bool wale = k == WaleLow || k == WaleHigh;
+                    if (z1 >= end - 0.01f)
+                    {
+                        PlankEnds(wale ? Kind.Wale : Kind.Strake, side, new Vector3(side * lo0.x, lo0.y, z0), new Vector3(side * hi0.x, hi0.y, z0), AtStem(lo1.y, side), AtStem(hi1.y, side), wale ? WaleThick : StrakeThick, wale ? WaleProud : 0f, owner);
+                        continue;
+                    }
                     Plank(wale ? Kind.Wale : Kind.Strake, side, lo0, hi0, z0, lo1, hi1, z1, wale ? WaleThick : StrakeThick, wale ? WaleProud : 0f, owner);
                 }
                 for (int j = 0; castle; j++)
@@ -347,10 +410,7 @@ public static class ShipParts
             Between(Kind.Keel, KitLook.Sealed, Shape.Box, a, b + (b - a).normalized * 0.02f, Keel, (d0 + d1) * 0.5f, owner, Vector3.up);
         }
 
-        var heel = new Vector3(0f, HullPlan.BottomAt(D, keelFore) - KeelEnds * 0.5f, keelFore);
-        var head = new Vector3(0f, CastleTop(ShipPlan.Bow) + 0.35f, ShipPlan.Bow + 0.25f);
-        var bend = new Vector3(0f, HullPlan.BottomAt(D, keelFore) - KeelEnds * 0.5f, ShipPlan.Bow + 0.6f);
-        Vector3 Bez(float t) => (1f - t) * (1f - t) * heel + 2f * (1f - t) * t * bend + t * t * head;
+        Vector3 Bez(float t) => StemLine(t);
         const int stemPieces = 10;
         for (int i = 0; i < stemPieces; i++) Between(Kind.Stem, KitLook.Sealed, Shape.Box, Bez(i / (float)stemPieces), Bez((i + 1) / (float)stemPieces) + (Bez((i + 1) / (float)stemPieces) - Bez(i / (float)stemPieces)).normalized * 0.03f, StemThick, StemDeep, owner, Vector3.right);
 
@@ -778,10 +838,11 @@ public static class ShipParts
 
     public static readonly Vector3[] Lanterns =
     {
-        new(0f, ShipPlan.ForeDeck - ShipPlan.DeckThick, 11.9f),
+        new(1.2f, ShipPlan.ForeDeck - ShipPlan.DeckThick, 10.9f),
         new(0f, ShipPlan.WheelDeck - ShipPlan.DeckThick, -11.2f),
         new(-1.5f, ShipPlan.MainDeck - ShipPlan.DeckThick, -0.9f),
         new(1.5f, ShipPlan.MainDeck - ShipPlan.DeckThick, 6.2f),
+        new(1.5f, ShipPlan.MainDeck - ShipPlan.DeckThick, -5.6f),
     };
 
     public static Vector3 LanternGlow(Vector3 hook) => hook - Vector3.up * (LanternDrop + LanternHigh * 0.5f);
