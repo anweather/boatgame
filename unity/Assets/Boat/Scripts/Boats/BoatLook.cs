@@ -23,17 +23,19 @@ public sealed class BoatLook
         var all = mesh.triangles;
         var dry = new List<int>();
         var wet = new List<int>();
+        var inside = new List<int>();
         for (int i = 0; i < all.Length; i += 3)
         {
             Vector3 a = v[all[i]], b = v[all[i + 1]], c = v[all[i + 2]];
             var middle = (a + b + c) / 3f;
             var facing = Vector3.Cross(b - a, c - a);
             bool outside = Vector3.Dot(facing, new Vector3(middle.x, middle.y - WetFrom, 0f)) > 0f;
-            (outside && middle.y < level ? wet : dry).AddRange(new[] { all[i], all[i + 1], all[i + 2] });
+            (!outside ? inside : middle.y < level ? wet : dry).AddRange(new[] { all[i], all[i + 1], all[i + 2] });
         }
-        mesh.subMeshCount = 2;
+        mesh.subMeshCount = 3;
         mesh.SetTriangles(dry, 0);
         mesh.SetTriangles(wet, 1);
+        mesh.SetTriangles(inside, 2);
     }
 
     internal void Build(Mesh shape)
@@ -56,7 +58,7 @@ public sealed class BoatLook
             if (Design.carved && BuildingKit.Of(KitLook.Log, KitTheme.Home, true) is { } wet)
             {
                 WetBelow(skin, HullPlan.RestLevel(Design) + WetAbove);
-                drawn.sharedMaterials = new[] { drawn.sharedMaterial, wet };
+                drawn.sharedMaterials = new[] { drawn.sharedMaterial, wet, BuildingKit.Of(KitLook.Adzed) is { } adzed ? adzed : drawn.sharedMaterial };
             }
         }
 

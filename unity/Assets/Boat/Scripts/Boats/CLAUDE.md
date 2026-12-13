@@ -125,7 +125,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   sums for the feet are as they were. The ship keeps hers (C177).
 - **The carved boats' fittings from kit parts (C176, the user: "some of the wood planks on edges of boat are jagged and
   not cut clean"):** `SmallBoatParts` (plain, `core/Tests.Boats/SmallBoatPartsTests.cs`) caps each gunwale of the village
-  canoe and the dugout (her hull in the kit's hewn log wood, grain along her) with a pale worn rail along her sheer from end to end and a carved cap over each end; two thwarts lashed
+  canoe and the dugout (her hull in the kit's hewn log wood, grain along her; the inside of her hollow in adzed wood, `KitLook.Adzed`, its own part of her hull's mesh, `BoatLook.WetBelow`) with a pale worn rail along her sheer from end to end and a carved cap over each end; two thwarts lashed
   across her; each paddle between two thole pins lashed to her rail with a grommet over them, and the steering oar
   (`RaftParts`' oar, as the raft's) between pins over her stern with the tiller lashed on; the outrigger's float a hewn
   log; the booms logs lashed in rope turns at the gunwale and the float (`BoatLashing.AddBeam`); the mast and yard in

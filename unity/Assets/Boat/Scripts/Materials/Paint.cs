@@ -2,7 +2,7 @@ using UnityEngine;
 
 // Textures painted from numbers, so the prototype needs no art (the idea is crew-build's Palette): planks
 // with their grain and seams, a hull's tarred planks (each strip one plank of weathered oak: grain along it, pitch in its seams and butts, trenails, salt and bleaching, B302, C178), a village dock's weathered planks (each strip of DockPlanks its own plank, DockDeck, worn pale
-// down its middle where feet go and green at its ends), bark, sail cloth, a missing part's checker (two checks a side, the corner's check white so a mesh without UVs draws it whole, C109), plaited palm frond (Plait: strips crossing on the diagonal over one and under one, each its own leaf's tone, rounded, dark at its edges and where it dives under, C149) (the palm's bark and fronds are the look's, PalmPaint). Each is near white, so a material's colour tints it.
+// down its middle where feet go and green at its ends), bark, adzed wood (Adzed: rows of shallow dished cuts across the grain, lit on one side and ridged where they meet, inside a dugout), sail cloth, a missing part's checker (two checks a side, the corner's check white so a mesh without UVs draws it whole, C109), plaited palm frond (Plait: strips crossing on the diagonal over one and under one, each its own leaf's tone, rounded, dark at its edges and where it dives under, C149) (the palm's bark and fronds are the look's, PalmPaint). Each is near white, so a material's colour tints it.
 // The scene builders save them as textures in Assets/Boat/Textures; nothing here is random (D2). The material library's (M01): a swatch names its recipe (PaintRecipe).
 public static class Paint
 {
@@ -100,6 +100,45 @@ public static class Paint
     }
 
     static float Step(float from, float to, float x) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(from, to, x));
+
+    public const float AdzedAlong = 2f, AdzedAround = 1.2f;
+    public const int AdzeRows = 20, AdzeCuts = 24;
+
+    public static Texture2D Adzed() => Make("Adzed wood", AdzedAt);
+
+    public static Color AdzedAt(float u, float v)
+    {
+        float x = u * AdzeCuts, y = v * AdzeRows;
+        int row = Mathf.FloorToInt(y);
+        float best = float.MaxValue, second = float.MaxValue, dx = 0f, dy = 0f, own = 0f;
+        for (int r = row - 1; r <= row + 1; r++)
+        {
+            float rowShift = Jitter(r, 0, 3.1f) * 1.6f;
+            int cut = Mathf.FloorToInt(x - rowShift);
+            for (int c = cut - 1; c <= cut + 1; c++)
+            {
+                float cx = c + 0.5f + rowShift + (Jitter(r, c, 7.7f) - 0.5f) * 0.6f, cy = r + 0.5f + (Jitter(r, c, 1.9f) - 0.5f) * 0.45f;
+                float ex = (x - cx) / (0.55f + 0.35f * Jitter(r, c, 5.3f)), ey = (y - cy) / (0.5f + 0.25f * Jitter(r, c, 2.6f));
+                float d = ex * ex + ey * ey;
+                if (d < best) { second = best; best = d; dx = ex; dy = ey; own = Jitter(r, c, 9.1f); }
+                else if (d < second) second = d;
+            }
+        }
+        float lit = 1f + 0.2f * Mathf.Clamp(-dx * 0.7f + dy * 0.45f, -1f, 1f);
+        float ridge = Step(0.0f, 0.22f, second - best);
+        float xm = u * AdzedAlong, ym = v * AdzedAround;
+        float grain = Mathf.PerlinNoise(xm * 1.3f, ym * 26f) * 0.7f + Mathf.PerlinNoise(xm * 4f + 3f, ym * 90f) * 0.3f;
+        float shade = lit * Mathf.Lerp(0.86f, 1f, ridge) * Mathf.Lerp(0.74f, 1.1f, grain) * Mathf.Lerp(0.92f, 1.06f, own);
+        float worn = Mathf.PerlinNoise(xm * 0.9f + 11f, ym * 1.4f + 4f);
+        shade *= Mathf.Lerp(0.88f, 1.04f, worn);
+        return new Color(shade, shade * 0.95f, shade * 0.88f);
+    }
+
+    static float Jitter(int row, int cut, float salt)
+    {
+        int r = ((row % AdzeRows) + AdzeRows) % AdzeRows, c = ((cut % AdzeCuts) + AdzeCuts) % AdzeCuts;
+        return Mathf.Clamp01(Mathf.PerlinNoise(r * 0.731f + salt, c * 0.517f + salt * 1.7f) * 1.4f - 0.2f);
+    }
 
     public static Texture2D Checker() => Make("Checker", 64, 64, (u, v) => Mathf.Repeat(u + 0.25f, 1f) < 0.5f == Mathf.Repeat(v + 0.25f, 1f) < 0.5f ? Color.white : Color.black);
 
