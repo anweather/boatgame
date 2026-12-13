@@ -140,6 +140,7 @@
     <Compile Include="$(Game)Sea/SurfShown.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)BoatPlan/IBody.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)BoatPlan/BoatDesign.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)BoatPlan/BoatWorkbenchPlan.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/BoatSane.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Net/NetVersion.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Net/HostClockFollow.cs" Link="Game/%(Filename)%(Extension)" />

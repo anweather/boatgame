@@ -448,6 +448,7 @@
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/LashedBody.cs"             Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/BoatDesign.cs"                              Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/BoatWeight.cs"                              Module="boatplan" />
+    <GameModuleFile Include="$(Game)BoatPlan/BoatWorkbenchPlan.cs"                       Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/Fin.cs"                                     Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/Grip.cs"                                    Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/Grips.cs"                                   Module="boatplan" />

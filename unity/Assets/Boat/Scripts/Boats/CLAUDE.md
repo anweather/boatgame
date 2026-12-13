@@ -1139,3 +1139,26 @@ is 0.6 m across: a hole of about three patches each way); water thrown or come a
 the deck below (a bucket's `Bucket` there soaks what is under it). `BoatFireTests` (the tables long), `ShipFireTests`
 (X20, long).
 
+
+## The boat workbench (C179)
+
+A scene of just the boats, to tweak and film them without the whole game: `Scenes/Modules/BoatWorkbench.unity`, laid by
+`ModuleScenes` ("BoatWorkbench": the sky, the sea, the clouds, the material library, the building kit, `BoatWorkbenchPart`,
+`WorkbenchEyePart`); not in the build yet. Lay it again with `SailingTestBuilder.Lay` on `ModuleScenes.Named("BoatWorkbench")`
+(or Boat > Build Module Scenes, which lays them all).
+
+- **The plan** (`BoatPlan/BoatWorkbenchPlan.cs`, `core/Tests.Boats/BoatWorkbenchPlanTests.cs`): the vessels in a row on
+  their berths (the start raft, a raft of one's own, the village canoe with its float, the motor canoe, the ship, the
+  wreck), a mooring's soft pull to place and heading, the eye's places, the part groups by name, the faults.
+- **In the scene:** each boat made by `BoatsPart.Make` with a `Mooring` (no line drawn); the ship with `ShipLook`; the wreck
+  laid still (`WreckStill`, from `WreckParts`); the game camera with `WorkbenchEye` (Measure) and a `FrameMeter`.
+- **The window** (Boat > Boat Workbench, `Editor/BoatWorkbenchWindow.cs`): pick a vessel, turntable / orbit / aboard (Play
+  mode; the Scene view out of it), show or hide its hull, rigging, gear and inside, and its numbers (parts by group,
+  triangles, draws) and faults (parts floating clear of every other, bare shapes) counted each second
+  (`Measure/WorkbenchFaults.cs`). The boats build their parts in Play mode, so press Play.
+- **Clips:** `node tools/measure/boats/workbench.mjs <vessel|all> [turntable|orbit|aboard|storm] [--seconds 12]` films each
+  vessel into `unity/Builds/pictures/boat-workbench/` (an MP4 and its middle frame each, a contact sheet for `all`, the numbers and
+  faults in `faults-<mode>.txt`). In the open Editor, not a build yet. Takes the graphics lock.
+- **Not yet:** sailing on a reach and being rowed (the clip modes `sail`, `row`), a dock, the scene in a build with its
+  frame-rate line and golden views of its own, a close sweep for z-fighting, the sea inside a hull and jagged edges; the
+  part groups go by the parts' names, so the ship's inside, drawn as part of her hull, counts as hull.
