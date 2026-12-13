@@ -29,7 +29,7 @@ public class WorkbenchEye : MonoBehaviour
         var middle = shown != null ? shown.transform.position : BoatWorkbenchPlan.Berth(v);
         var turned = shown != null ? Quaternion.Euler(0f, shown.transform.eulerAngles.y, 0f) : Quaternion.identity;
         float length = BoatWorkbenchPlan.LengthOf(v);
-        float turn = eye is BoatWorkbenchPlan.Eye.Aboard or BoatWorkbenchPlan.Eye.Above ? 0f : (GameClock.Time - turnFrom) / Mathf.Max(1f, turnSeconds);
+        float turn = eye is BoatWorkbenchPlan.Eye.Aboard or BoatWorkbenchPlan.Eye.Above or BoatWorkbenchPlan.Eye.Quarter ? 0f : (GameClock.Time - turnFrom) / Mathf.Max(1f, turnSeconds);
         var at = BoatWorkbenchPlan.EyeAt(eye, Vector3.zero, length, turn);
         var look = BoatWorkbenchPlan.LookAt(eye, Vector3.zero, length);
         if (BoatWorkbenchPlan.TurnsWithTheBoat(eye)) { at = turned * at; look = turned * look; }

@@ -28,6 +28,9 @@ public sealed class BoatRig
     Handle sheetHandle;
 
     public float furledDrawn;
+    public bool onShipYards;
+    readonly SailShape.Hang hang = new();
+    float posedFill = float.NaN;
     readonly HashSet<Mesh> stillFurled = new();
     float sailOwed;
     Renderer sailRenderer;
@@ -150,12 +153,31 @@ public sealed class BoatRig
         FollowPennants();
     }
 
+    public void Posed(float boom, float fill)
+    {
+        if (boomVisual == null) return;
+        var sets = new float[boat.MastCount];
+        for (int m = 0; m < sets.Length; m++)
+        {
+            var sail = boat.SailOf(m);
+            sets[m] = sail.set;
+            sail.set = 1f;
+            sail.Show(boom);
+        }
+        posedFill = fill;
+        boomVisual.localRotation = Quaternion.Euler(0f, -SailShape.Braced(boom, Design.squareSail, HeldOff(0)), 0f);
+        ShapeSail(0f);
+        FollowRigs(0f);
+        posedFill = float.NaN;
+        for (int m = 0; m < sets.Length; m++) boat.SailOf(m).set = sets[m];
+    }
+
     internal void ShowSail()
     {
         if (sailVisual == null) return;
         var sail = boat.Sail;
-        float flutter = sail.Luffing ? Mathf.Sin(GameClock.Time * 23f) * 2f + Mathf.Sin(GameClock.Time * 37f) * 1f : 0f;
-        boomVisual.localRotation = Quaternion.Euler(0f, -(sail.Boom + flutter), 0f);
+        float flutter = sail.Luffing && !onShipYards ? Mathf.Sin(GameClock.Time * 23f) * 2f + Mathf.Sin(GameClock.Time * 37f) * 1f : 0f;
+        boomVisual.localRotation = Quaternion.Euler(0f, -(SailShape.Braced(sail.Boom, Design.squareSail, HeldOff(0)) + flutter), 0f);
         sailOwed += GameClock.Step;
         bool shape = SailSeen();
         if (shape) ShapeSail(sailOwed);
@@ -229,7 +251,7 @@ public sealed class BoatRig
                     otherSheet.SetPosition(1, swap ? port : starboard);
                 }
             }
-            else Through(sheetLine, sheetHandle, boomVisual.TransformPoint(new Vector3(0f, SailFoot, -SailWidth)));
+            else Through(sheetLine, sheetHandle, boomVisual.TransformPoint(new Vector3(0f, SailFoot, -Luff - SailWidth)));
         }
         foreach (var o in otherRigs)
         {
@@ -238,7 +260,7 @@ public sealed class BoatRig
             o.sheet.SetPosition(0, cleat);
             if (!Design.squareSail)
             {
-                o.sheet.SetPosition(1, o.boom.TransformPoint(new Vector3(0f, SailFoot, -SailWidth)));
+                o.sheet.SetPosition(1, o.boom.TransformPoint(new Vector3(0f, SailFoot, -Luff - SailWidth)));
                 continue;
             }
             var port = o.boom.TransformPoint(o.points[0]);
@@ -277,16 +299,21 @@ public sealed class BoatRig
 
     internal const float SheetHeld = 0.3f;
 
-    void ShapeSail(float dt) => ShapeSail(boat.Sail, sailMesh, trimMesh, sailPoints, boomVisual, yardVisual, ref sailFill, ref sailShiver, ref yardAhead, dt);
+    void ShapeSail(float dt) => ShapeSail(0, boat.Sail, sailMesh, trimMesh, sailPoints, boomVisual, yardVisual, ref sailFill, ref sailShiver, ref yardAhead, dt);
 
-    void ShapeSail(Sail sail, Mesh mesh, Mesh trim, Vector3[] points, Transform boom, Transform yard, ref float fill, ref float shiver, ref float yardSide, float dt)
+    void ShapeSail(int mast, Sail sail, Mesh mesh, Mesh trim, Vector3[] points, Transform boom, Transform yard, ref float fill, ref float shiver, ref float yardSide, float dt)
     {
         if (mesh == null || sail == null) return;
-        float set = Mathf.Max(sail.set, 0.02f), wide = SailWidth, tall = SailHeight * set;
+        float set = Mathf.Max(sail.set, 0.02f), tall = SailHeight * set;
         float across = Vector3.Dot(sail.Force, boom.right);
         float want = SailShape.Wanted(across, ClothArea / Masts, set, MastBroken || sail.set < 0.01f);
         fill = SailShape.Eased(fill, want, dt, 0.22f);
         shiver = SailShape.Eased(shiver, sail.Luffing ? 1f : 0f, dt, 0.3f);
+        if (!float.IsNaN(posedFill))
+        {
+            fill = posedFill;
+            shiver = 0f;
+        }
         float full = Mathf.Abs(fill), side = fill >= 0f ? 1f : -1f;
         if (sail.set < Mathf.Min(furledDrawn, 0.01f) && full < 0.001f && shiver < 0.001f)
         {
@@ -299,15 +326,15 @@ public sealed class BoatRig
         float toBow = Vector3.Dot(boom.right, Here.forward);
         if (Mathf.Abs(toBow) > 0.2f) yardSide = toBow > 0f ? 1f : -1f;
         float ahead = yardSide;
-        float clear = square ? ahead * (MastWidth * 0.5f + 0.05f) : 0f;
         bool aback = square && side * ahead < 0f;
-        SailShape.Shape(points, square, fill, shiver, wind, time, wide, tall, SailFoot, clear, aback, square ? CanvasBolt : MatStrip);
+        var hung = Hung(mast, set, tall, ahead, out float yardRound, out var yardAt);
+        SailShape.Shape(points, square, fill, shiver, wind, time, hung, aback, square ? CanvasBolt : MatStrip);
         mesh.vertices = points;
         mesh.RecalculateNormals();
         mesh.RecalculateBounds();
         if (trim != null)
         {
-            SailTrim.Build(trimShape, points, SailShape.Across, SailShape.Up, wide, square, square, new Vector3(clear, SailFoot + tall, 0f), YardRound);
+            SailTrim.Build(trimShape, points, SailShape.Across, SailShape.Up, hung.Widest, square, square, yardAt, yardRound);
             trim.Clear();
             trim.SetVertices(trimShape.verts);
             trim.SetNormals(trimShape.normals);
@@ -315,8 +342,37 @@ public sealed class BoatRig
             trim.SetTriangles(trimShape.tris, 0);
             trim.RecalculateBounds();
         }
-        if (yard != null) yard.localPosition = new Vector3(clear, SailFoot + tall, square ? 0f : -wide * 0.5f);
+        if (yard != null) yard.localPosition = yardAt;
     }
+
+    SailShape.Hang Hung(int mast, float set, float tall, float ahead, out float yardRound, out Vector3 yardAt)
+    {
+        bool square = Design.squareSail;
+        float r = MastWidth * 0.5f;
+        if (onShipYards && square && mast < ShipPlan.Masts.Length)
+        {
+            var m = ShipPlan.Masts[mast];
+            yardRound = m.diameter * 0.45f;
+            SailShape.ShipHang(hang, m, set, yardRound);
+            r = m.diameter * 0.5f;
+        }
+        else
+        {
+            yardRound = YardRound;
+            hang.Even(SailWidth, tall, SailFoot, square ? r + YardRound + SailShape.ClothGap : 0f, square ? 0f : Luff, square ? SailShape.ClothGap * 0.5f + YardRound * 0.5f : float.PositiveInfinity);
+        }
+        if (square)
+        {
+            for (int j = 0; j <= SailShape.Up; j++) hang.clear[j] *= ahead;
+            hang.clear[SailShape.Up] = ahead * (r + yardRound);
+        }
+        yardAt = new Vector3(square ? ahead * (r + yardRound * 0.5f) : 0f, hang.y[SailShape.Up], square ? 0f : -Luff - SailWidth * 0.5f);
+        return hang;
+    }
+
+    float HeldOff(int mast) => onShipYards && mast < ShipPlan.Masts.Length ? ShipPlan.Masts[mast].bracedShort : SailShape.SquareHeldOff;
+
+    float Luff => Design.squareSail ? 0f : MastWidth * 0.5f + SailShape.ClothGap;
 
     float MastWidth => 0.08f * Mathf.Max(1f, Design.beam * 0.4f);
     int Masts => Mathf.Max(1, Design.masts);
@@ -361,7 +417,7 @@ public sealed class BoatRig
                 o.mesh.MarkDynamic();
                 o.points = (Vector3[])sailPoints.Clone();
                 cloth.GetComponent<MeshFilter>().sharedMesh = o.mesh;
-                ClothLook(cloth.GetComponent<MeshRenderer>());
+                ClothLook(cloth.GetComponent<MeshRenderer>(), m);
                 var rope = cloth.Find(BoltRope);
                 if (rope != null && trimMesh != null)
                 {
@@ -405,9 +461,9 @@ public sealed class BoatRig
 
     void ShapeOther(int i, OtherRig o, Sail own, float shaped)
     {
-        float flutter = own.Luffing ? Mathf.Sin(GameClock.Time * 23f + i) * 2f + Mathf.Sin(GameClock.Time * 37f + i) * 1f : 0f;
-        o.boom.localRotation = Quaternion.Euler(0f, -(own.Boom + flutter), 0f);
-        ShapeSail(own, o.mesh, o.trim, o.points, o.boom, o.yard, ref o.fill, ref o.shiver, ref o.ahead, shaped);
+        float flutter = own.Luffing && !onShipYards ? Mathf.Sin(GameClock.Time * 23f + i) * 2f + Mathf.Sin(GameClock.Time * 37f + i) * 1f : 0f;
+        o.boom.localRotation = Quaternion.Euler(0f, -(SailShape.Braced(own.Boom, Design.squareSail, HeldOff(i + 1)) + flutter), 0f);
+        ShapeSail(i + 1, own, o.mesh, o.trim, o.points, o.boom, o.yard, ref o.fill, ref o.shiver, ref o.ahead, shaped);
     }
 
     public float SailCut(Vector3 from, Vector3 to)
@@ -487,14 +543,14 @@ public sealed class BoatRig
         var clothRenderer = cloth.AddComponent<MeshRenderer>();
         clothRenderer.sharedMaterial = boat.sailMaterial;
         clothRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.TwoSided;
-        ClothLook(clothRenderer);
+        ClothLook(clothRenderer, 0);
         var bolt = new GameObject(BoltRope);
         bolt.transform.SetParent(cloth.transform, false);
         trimMesh = new Mesh { name = BoltRope, hideFlags = HideFlags.DontSave };
         trimMesh.MarkDynamic();
         bolt.AddComponent<MeshFilter>().sharedMesh = trimMesh;
         bolt.AddComponent<MeshRenderer>().sharedMaterial = BuildingKit.Of(KitLook.Rope) is { } kitRope ? kitRope : boat.RopeLook;
-        if (!Design.squareSail) BoatLook.Round(pivot, "Boom spar", trim, new Vector3(0f, SailFoot, -SailWidth * 0.5f), 0.05f, SailWidth, Quaternion.Euler(90f, 0f, 0f));
+        if (!Design.squareSail) BoatLook.Round(pivot, "Boom spar", trim, new Vector3(0f, SailFoot, -Luff - SailWidth * 0.5f), 0.05f, SailWidth, Quaternion.Euler(90f, 0f, 0f));
         yardVisual = BoatLook.Round(pivot, "Yard", trim, new Vector3(0f, SailFoot + SailHeight, Design.squareSail ? 0f : -SailWidth * 0.5f), 0.06f, SailWidth * (Design.squareSail ? 1.08f : 1f), Quaternion.Euler(90f, 0f, 0f));
         if (Design.carved && !Design.awash && BuildingKit.Of(KitLook.Pole) is { } spar)
         {
@@ -523,11 +579,29 @@ public sealed class BoatRig
 
     public const string BoltRope = "Bolt rope";
 
-    void ClothLook(Renderer cloth)
+    public void ClothLooks()
     {
+        if (sailVisual != null) ClothLook(sailVisual.GetComponent<Renderer>(), 0);
+        for (int i = 0; i < otherRigs.Count; i++)
+        {
+            var cloth = otherRigs[i].boom != null ? otherRigs[i].boom.Find("Sail") : null;
+            if (cloth != null) ClothLook(cloth.GetComponent<Renderer>(), i + 1);
+        }
+    }
+
+    void ClothLook(Renderer cloth, int mast)
+    {
+        if (cloth == null) return;
         var block = new MaterialPropertyBlock();
         cloth.GetPropertyBlock(block);
-        block.SetVector(SailMetresId, new Vector4(SailWidth, SailHeight, Design.squareSail ? 0f : 1f, Design.squareSail ? CanvasBolt : MatStrip));
+        float wide = SailWidth, tall = SailHeight;
+        if (onShipYards && Design.squareSail && mast < ShipPlan.Masts.Length)
+        {
+            var m = ShipPlan.Masts[mast];
+            wide = m.yards[0].length * 0.96f;
+            tall = m.yards[1].high - SailShape.ShipFoot(m);
+        }
+        block.SetVector(SailMetresId, new Vector4(wide, tall, Design.squareSail ? 0f : 1f, Design.squareSail ? CanvasBolt : MatStrip));
         cloth.SetPropertyBlock(block);
     }
 
