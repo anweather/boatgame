@@ -93,6 +93,15 @@ Shader "Boat/Land"
                 + g1.y * (g0.x * WetSandAt(float2(h0.x, h1.y), size) + g1.x * WetSandAt(h1, size));
         }
 
+        static const float WetWarpMost = 0.5;
+
+        bool WetSandNear(float2 xz)
+        {
+            if (_WetSandRect.w < 0.5) return false;
+            float2 uv = (xz - _WetSandRect.xy) * _WetSandRect.z;
+            return max(abs(uv.x - 0.5), abs(uv.y - 0.5)) < 0.5 + WetWarpMost * _WetSandRect.z;
+        }
+
         float WetSandSince(float2 xz, out float kept)
         {
             kept = 0.0;
@@ -277,11 +286,15 @@ Shader "Boat/Land"
                 color = SandGrain(color, q);
                 float sandBright = dot(_Sand.rgb, half3(0.3, 0.59, 0.11));
                 color = lerp(color, color * 0.86 + half3(0.05, 0.047, 0.042) * saturate(1.0 - 4.0 * sandBright), 0.65 * sandShape.washLine);
-                float kept;
-                float2 wetWarp = float2(Noise(q * 0.9) - 0.5, Noise(q * 0.9 + 41.0) - 0.5) * 0.6
-                    + float2(Noise(q * 3.1 + 7.0) - 0.5, Noise(q * 3.1 + 19.0) - 0.5) * 0.3
-                    + float2(Noise(q * 11.0 + 3.0) - 0.5, Noise(q * 11.0 + 29.0) - 0.5) * 0.08;
-                float since = WetSandSince(p.xz + wetWarp, kept);
+                float kept = 0.0;
+                float since = -1.0;
+                [branch] if (WetSandNear(p.xz))
+                {
+                    float2 wetWarp = float2(Noise(q * 0.9) - 0.5, Noise(q * 0.9 + 41.0) - 0.5) * 0.6
+                        + float2(Noise(q * 3.1 + 7.0) - 0.5, Noise(q * 3.1 + 19.0) - 0.5) * 0.3
+                        + float2(Noise(q * 11.0 + 3.0) - 0.5, Noise(q * 11.0 + 29.0) - 0.5) * 0.08;
+                    since = WetSandSince(p.xz + wetWarp, kept);
+                }
                 float driesBy = _WetSandLook.x * lerp(0.55, 1.35, Noise(q * 0.21 + 13.0));
                 float wetDark = lerp(0.7, 1.0, Noise(q * 0.35 + 57.0));
                 float wet = lerp(1.0 - smoothstep(0.1, 0.7, p.y), pow(saturate(1.0 - max(since, 0.0) / driesBy), 1.5) * wetDark, kept);
@@ -322,10 +335,14 @@ Shader "Boat/Land"
                 float3 verge = PathVergeAt(qm, pathHere);
                 float pathEarth = PathEarthFar(pathHere, verge, distance(p, _WorldSpaceCameraPos), _PathFarLook) * pathHere.mapped * (1.0 - _PathStonesHere);
                 worn = lerp(worn, PathEarthFar(pathHere, verge, distance(p, _WorldSpaceCameraPos), _PathFarLook), pathHere.mapped * (1.0 - _PathStonesHere));
-                half3 trodden = _Worn.rgb * (0.78 + 0.34 * rough) * lerp(half3(1, 1, 1), half3(0.86, 0.9, 0.95), smoothstep(0.6, 0.8, Noise(q * 0.9)));
-                trodden = PathEarthColour(qm, pathHere, verge, trodden, _Worn.rgb);
-                trodden = lerp(trodden, trodden * half3(0.62, 0.5, 0.4), 1.0 - smoothstep(0.72, 0.9, upright));
-                color = lerp(color, trodden, worn);
+                float crackFine = fwidth(qm.x * 3.5);
+                [branch] if (worn > 0.0)
+                {
+                    half3 trodden = _Worn.rgb * (0.78 + 0.34 * rough) * lerp(half3(1, 1, 1), half3(0.86, 0.9, 0.95), smoothstep(0.6, 0.8, Noise(q * 0.9)));
+                    trodden = PathEarthColour(qm, pathHere, verge, trodden, _Worn.rgb, crackFine);
+                    trodden = lerp(trodden, trodden * half3(0.62, 0.5, 0.4), 1.0 - smoothstep(0.72, 0.9, upright));
+                    color = lerp(color, trodden, worn);
+                }
                 half4 village = SAMPLE_TEXTURE2D_LOD(_VillageGround, sampler_LinearClamp, (qm - _VillageGroundRect.xy) * _VillageGroundRect.zw, 0);
                 [branch] if (any(village > 0.004))
                 {

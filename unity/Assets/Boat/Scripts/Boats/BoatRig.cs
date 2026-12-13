@@ -464,6 +464,19 @@ public sealed class BoatRig
         clothRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.TwoSided;
         if (!Design.squareSail) BoatLook.Round(pivot, "Boom spar", trim, new Vector3(0f, SailFoot, -SailWidth * 0.5f), 0.05f, SailWidth, Quaternion.Euler(90f, 0f, 0f));
         yardVisual = BoatLook.Round(pivot, "Yard", trim, new Vector3(0f, SailFoot + SailHeight, Design.squareSail ? 0f : -SailWidth * 0.5f), 0.06f, SailWidth * (Design.squareSail ? 1.08f : 1f), Quaternion.Euler(90f, 0f, 0f));
+        if (Design.carved && !Design.awash && BuildingKit.Of(KitLook.Pole) is { } spar)
+        {
+            mastLook.GetComponent<Renderer>().sharedMaterial = spar;
+            yardVisual.GetComponent<Renderer>().sharedMaterial = spar;
+        }
+        if (Design.awash && !Design.carved && BuildingKit.Of(KitLook.Pole) is { } pole)
+        {
+            mastLook.GetComponent<Renderer>().sharedMaterial = pole;
+            yardVisual.GetComponent<Renderer>().sharedMaterial = pole;
+            var partner = look.Find("Mast's partner");
+            if (partner != null) Gone(partner.gameObject);
+            PartsDrawn.Draw(look, "Mast's partner", RaftParts.MastPartner(new RaftParts.Raft(Design.length, Design.beam, Design.depth), Design.mastForward, MastWidth), trim);
+        }
         sailFill = 0f;
         ShapeSail(0f);
         if (MastBroken) rig.localRotation = Quaternion.Euler(0f, 0f, -brokenLee * 70f);
@@ -481,8 +494,9 @@ public sealed class BoatRig
         var gear = boat.Gear;
         var trim = boat.trimMaterial;
         var rope = boat.RopeLook;
-        sheetHandle = gear.AddHandle(look, Grip.Sheet, 0, new Vector3(beamHalf * 0.5f, 0.05f, -half + Mathf.Min(1.4f, Design.length * 0.25f)));
+        sheetHandle = gear.AddHandle(look, Grip.Sheet, 0, new Vector3(beamHalf * 0.5f, Design.awash && !Design.carved ? new RaftParts.Raft(Design.length, Design.beam, Design.depth).Top(beamHalf * 0.5f, 0.06f) + 0.02f : 0.05f, -half + Mathf.Min(1.4f, Design.length * 0.25f)));
         BoatLook.Part(sheetHandle.transform, "Cleat", trim, Vector3.zero, new Vector3(0.12f, 0.05f, 0.05f));
+        if (Design.awash && !Design.carved && BuildingKit.Of(KitLook.WornPlank) is { } plank) sheetHandle.GetComponentInChildren<Renderer>().sharedMaterial = plank;
         sheetLine = sheetHandle.gameObject.AddComponent<LineRenderer>();
         sheetLine.sharedMaterial = rope;
         sheetLine.widthMultiplier = 0.02f;

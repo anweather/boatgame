@@ -43,6 +43,9 @@ public class WindLines : MonoBehaviour
     Material material;
     uint scatter = 2891336453u;
     float owed;
+    bool laid;
+    double laidNow;
+    Vector3 laidEye;
 
     void OnEnable()
     {
@@ -92,9 +95,46 @@ public class WindLines : MonoBehaviour
         var sea = theSea.InScene;
         var cam = Camera.main;
         if (sea == null || cam == null || lines == null) return;
+        var eye = cam.transform.position;
+        if (SprayClouds.Still)
+        {
+            if (!laid || System.Math.Abs(laidNow - GameClock.Now) > SprayClouds.StillMoves || (laidEye - eye).sqrMagnitude > SprayClouds.StillMoves * SprayClouds.StillMoves) LayStill(sea, eye);
+            return;
+        }
+        laid = false;
         float dt = GameClock.StepAtMost(0.05f);
         if (dt <= 0f) return;
-        var eye = cam.transform.position;
+        Step(sea, eye, dt);
+    }
+
+    public int Living
+    {
+        get
+        {
+            int n = 0;
+            foreach (var l in lines) if (l.alive) n++;
+            return n;
+        }
+    }
+
+    public void LayStill(Sea sea, Vector3 eye)
+    {
+        laid = true;
+        laidNow = GameClock.Now;
+        laidEye = eye;
+        foreach (var l in lines)
+        {
+            l.alive = false;
+            l.drawn.positionCount = 0;
+        }
+        owed = 0f;
+        scatter = SprayClouds.StillScatter(System.Math.Round(laidNow), Vector3Int.RoundToInt(eye));
+        for (int i = 0; i < SprayClouds.StillSteps; i++) Step(sea, eye, SprayClouds.StillStep);
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "WIND LINES laid still at {0:0.000} s from ({1:0.00}, {2:0.00}, {3:0.00}): {4}", laidNow, eye.x, eye.y, eye.z, Living));
+    }
+
+    void Step(Sea sea, Vector3 eye, float dt)
+    {
         var here = sea.WindAt(eye);
         float speed = here.magnitude;
         float share = Mathf.Clamp01((speed - from) / (full - from));

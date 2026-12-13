@@ -22,12 +22,13 @@ public sealed class BoatLook
         look.SetParent(Here, false);
 
         if (Design.awash && !Design.carved) Logs(look);
+        else if (Design.awash && Design.carved) PartsDrawn.Draw(look, "Hull", new[] { SmallBoatParts.FloatLog(Design) }, boat.hullMaterial);
         else
         {
             var hull = new GameObject("Hull").transform;
             hull.SetParent(look, false);
             hull.gameObject.AddComponent<MeshFilter>().sharedMesh = HullShape.Look(Design);
-            hull.gameObject.AddComponent<MeshRenderer>().sharedMaterial = boat.hullMaterial;
+            hull.gameObject.AddComponent<MeshRenderer>().sharedMaterial = Design.carved && BuildingKit.Of(KitLook.Log) is { } hewn ? hewn : boat.hullMaterial;
         }
 
         if (!Design.awash)
@@ -60,6 +61,11 @@ public sealed class BoatLook
             deck.AddComponent<MeshRenderer>().sharedMaterial = boat.hullMaterial;
         }
 
+        if (Design.carved && !Design.awash)
+        {
+            PartsDrawn.Draw(look, "Rails", SmallBoatParts.Rails(Design), boat.trimMaterial);
+            PartsDrawn.Draw(look, "Thwarts", SmallBoatParts.Thwarts(Design, new[] { -Design.length * 0.24f, Design.length * 0.24f }), boat.trimMaterial);
+        }
         boat.Gear.BuildHandles(look);
         boat.Rig.Build(look);
     }
@@ -83,19 +89,9 @@ public sealed class BoatLook
 
     void Logs(Transform look)
     {
-        var hullMaterial = boat.hullMaterial;
-        int n = Mathf.Max(1, Mathf.RoundToInt(Design.beam / Mathf.Max(Design.depth, 0.1f)));
-        float d = Design.beam / n;
-        for (int i = 0; i < n; i++)
-        {
-            float wobble = Mathf.Sin(i * 2.3f) * 0.04f;
-            Round(look, $"Log {i + 1}", hullMaterial, new Vector3(-Design.beam * 0.5f + d * (i + 0.5f), -Design.depth * 0.5f, wobble * Design.length),
-                d * (0.96f + wobble), Design.length * (1f - Mathf.Abs(wobble)), Quaternion.Euler(90f, 0f, 0f));
-        }
-        crossBeamLog = n > 1 ? d : 0f;
-        for (int i = 0; i < 2 && n > 1; i++)
-            Round(look, "Cross beam", hullMaterial, new Vector3(0f, d * 0.12f, RaftCrossBeams.Middle(i, Design.length)),
-                d * 0.5f, Design.beam * 1.04f, Quaternion.Euler(0f, 0f, 90f));
+        var raft = new RaftParts.Raft(Design.length, Design.beam, Design.depth);
+        PartsDrawn.Draw(look, "Logs", RaftParts.Hull(raft), boat.hullMaterial);
+        crossBeamLog = raft.logs > 1 ? raft.Log : 0f;
     }
 
     public Vector3 OffCrossBeams(Vector3 world, float round, Vector3 ahead) => Here.TransformPoint(AwayFromCrossBeams(Here.InverseTransformPoint(world), round, Here.InverseTransformPoint(world + ahead).z));
@@ -173,9 +169,12 @@ public sealed class BoatLook
             float slope = Mathf.Asin(0.27f / (loom - bladeLength * 0.5f)) * Mathf.Rad2Deg;
             var aft = Quaternion.Euler(slope, 180f, 0f);
             var along = aft * Vector3.forward;
-            Round(pivot, "Steering oar", trim, along * (loom * 0.5f), 0.07f, loom, Quaternion.FromToRotation(Vector3.up, along));
-            RudderBlade = Part(pivot, "Steering oar blade", trim, along * (loom - bladeLength * 0.5f), new Vector3(0.04f, bladeHeight, bladeLength));
+            PartsDrawn.Draw(pivot, "Steering oar", RaftParts.SteeringOar(loom, slope), trim);
+            RudderBlade = new GameObject("Steering oar blade").transform;
+            RudderBlade.SetParent(pivot, false);
+            RudderBlade.localPosition = along * (loom - bladeLength * 0.5f);
             RudderBlade.localRotation = aft;
+            RudderBlade.localScale = new Vector3(0.04f, bladeHeight, bladeLength);
         }
         else
         {

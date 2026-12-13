@@ -286,8 +286,32 @@ float3 AirSky(float3 view, float3 sun, out float3 through)
     return L;
 }
 
-static const float SunLowFrom = 0.1, SunLowEdge = 0.99962, SunLowBright = 6.0, SunLowGlow = 1.6;
-static const float3 LowSunWarmth = float3(1.0, 0.62, 0.36), LowSunDisc = float3(1.0, 0.2, 0.12);
+static const float SunLowFrom = 0.1, SunLowEdge = 0.99962, SunLowBright = 6.0;
+static const float3 LowSunWarmth = float3(1.0, 0.62, 0.36);
+static const float LowSunRadius = 0.0272, LowSunSquashedMost = 1.33, LowSunRoundFrom = 0.1045;
+static const float LowSunCore = 1.3, LowSunBloom = 0.45, LowSunBloomFalls = 3.0, LowSunUnderDims = 0.3;
+static const float3 LowSunHot = float3(1.0, 0.86, 0.56), LowSunRim = float3(1.0, 0.42, 0.12);
+
+float3 SinkingSun(float3 d, float3 sun, float3 glare)
+{
+    float3 right = normalize(cross(float3(0.0, 1.0, 0.0), sun) + float3(1e-5, 0.0, 0.0));
+    float3 upward = cross(sun, right);
+    float squash = lerp(LowSunSquashedMost, 1.0, saturate(sun.y / LowSunRoundFrom));
+    float2 off = float2(dot(d, right) / squash, dot(d, upward)) / LowSunRadius;
+    float r = length(off);
+    float body = 1.0 - smoothstep(0.72, 1.1, r);
+    float bloom = exp(-max(r - 0.85, 0.0) * LowSunBloomFalls) * (1.0 - body);
+    float under = saturate(-off.y);
+    float3 tint = lerp(LowSunHot, LowSunRim, saturate(smoothstep(0.2, 1.05, r) + under * 0.35));
+    float bright = max(dot(glare, float3(0.2126, 0.7152, 0.0722)), 1e-5);
+    float3 disc = tint * bright * LowSunCore * (1.0 - LowSunUnderDims * under);
+    return lerp(glare, disc, body) + tint * bright * LowSunBloom * bloom;
+}
+
+float SeaCutsTheSun(float3 d)
+{
+    return smoothstep(0.0, 0.0006, d.y + HorizonDip(EyeOver(_SeaLevel)));
+}
 
 float3 Atmosphere(float3 d, float3 sun, float disc)
 {
@@ -300,9 +324,9 @@ float3 Atmosphere(float3 d, float3 sun, float disc)
     float edge = lerp(0.99955, SunLowEdge, low);
     float shape = smoothstep(edge, lerp(0.9998, SunLowEdge + 0.00004, low), dot(d, sun)) * disc;
     float3 high = _SunColor * through * 20.0 * lerp(1.0, SunLowBright, low);
-    float3 sinking = col * LowSunDisc * SunLowGlow * saturate(through.r * 50.0);
     float sunk = smoothstep(0.0, 0.6, low);
-    col = lerp(col + high * shape * (1.0 - sunk), sinking, shape * sunk);
+    float cut = disc * SeaCutsTheSun(d);
+    col = lerp(col + high * shape * (1.0 - sunk) * SeaCutsTheSun(d), SinkingSun(d, sun, col), sunk * cut);
     return col;
 }
 

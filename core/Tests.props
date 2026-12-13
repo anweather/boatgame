@@ -52,6 +52,7 @@
     <BoatTest Include="$(Game)LandPlan/Tests/InlandPlantTests.cs" Project="integration.islands" Why="the inland plants (landplan), and how dense they stand reaching the walking pace (player's Footing)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/GroundTilesTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/DrawnGroundTests.cs" Project="landplan" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/DrawnRocksTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/FineGroundTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/GrownHomeTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/OverlappingIslandsTests.cs" Project="landplan" />
@@ -235,6 +236,9 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/MastTests.cs" Project="boats" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/SailShapeTests.cs" Project="boats" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/RaftCrossBeamsTests.cs" Project="boats" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/RaftPartsTests.cs" Project="boats" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/SmallBoatPartsTests.cs" Project="boats" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/WreckPartsTests.cs" Project="boats" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/OarsMakeWayTests.cs" Project="boats" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/OutriggerTests.cs" Project="boats" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/OwnRaftTests.cs" Project="boats" />
@@ -296,6 +300,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Games/TugTests.cs" Project="games" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Games/SandcastleContestTests.cs" Project="games" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Patches/PatchCutTests.cs" Project="integration.patches" Why="the patches cut on the real boats (boats, boatplan), a hut (land) and the ship's mast" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Patches/HutFireTests.cs" Project="integration.patches" Why="a hut cut into patches (land) lit by a torch at its door in dry weather and in rain (X18)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Patches/PatchFireTests.cs" Project="integration.patches" Why="fire on the ship's patches (boats, boatplan) under the sky's weather and the sea's spray (sky, sea)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Patches/PatchPackTests.cs" Project="integration.patches" Why="the ship's, the raft's and a hut's patches (boats, land) packed into the save (save) and struck by the mast's lightning" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Patches/PatchRulesTests.cs" Project="integration.patches" Why="the patches' rules proved on the ship's and the dugout's real patches (boats, boatplan)" />
@@ -338,6 +343,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CliffReliefTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/KitMeshTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/KitShapesTests.cs" Project="kit" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/KitLookFormsTests.cs" Project="kit" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/KitRoomTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/KitDoorTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CityDoorsTests.cs" Project="islandmaker" Why="it uses CrowdTests and TalkTests" />

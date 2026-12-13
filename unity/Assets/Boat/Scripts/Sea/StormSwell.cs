@@ -200,6 +200,12 @@ public sealed class StormSwell
 
     public void Offer(Gathered g) => ahead = g;
 
+    public void Forget()
+    {
+        cached = false;
+        ahead = null;
+    }
+
     public static Gathered GatherAhead(int seed, double weather, PaceSettings pace, Vector2 place)
     {
         var g = new Gathered { seed = seed, pace = pace, clock = Storms.Clock(weather, pace), place = place };

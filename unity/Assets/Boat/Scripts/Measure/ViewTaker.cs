@@ -109,6 +109,7 @@ public class ViewTaker : MonoBehaviour
     IEnumerator Done()
     {
         var sky = theSky.InScene;
+        if (SeaFoam.Instance != null) SeaFoam.Instance.Free();
         GameClock.Hold(false);
         CloudFeature.Still = false;
         SprayClouds.Still = false;
@@ -141,6 +142,7 @@ public class ViewTaker : MonoBehaviour
         public Vector3 eye, island, bow, door, way;
         public Boat raft, ship;
         public Vector3 onRaft, onShip;
+        public bool aroundRaft;
         public float shipHeading;
         public GameObject thing;
         public SurveyStop survey;
@@ -167,6 +169,11 @@ public class ViewTaker : MonoBehaviour
             sw.swellLength = 90f;
             sea.weather = sw;
         }
+        if (v.place.StartsWith("castaway", System.StringComparison.Ordinal) && Castaway.Instance != null)
+        {
+            if (!Castaway.Instance.Begun) Castaway.Instance.Begin();
+            for (int f = 0; f < 3000 && Castaway.Instance.Waiting; f++) yield return null;
+        }
         if (!Place(v, out var w, out string why))
         {
             Say($"{v.name}: {why}");
@@ -190,6 +197,8 @@ public class ViewTaker : MonoBehaviour
         until = GameClock.Time + 60f;
         while (Islands.Instance != null && !Islands.Instance.Ready && GameClock.Time < until) yield return null;
         bool islandsMade = Islands.Instance == null || Islands.Instance.Ready;
+        if (theSea.InScene != null) theSea.InScene.LookAfresh();
+        if (SeaFoam.Instance != null) SeaFoam.Instance.Build(SettleFrames, SettleSeconds / SettleFrames);
         yield return Settle(SettleFrames, SettleSeconds);
         var moments = v.Rocks ? ViewSpec.RockMoments : 1;
         for (int m = 0; m < moments; m++)
@@ -243,6 +252,7 @@ public class ViewTaker : MonoBehaviour
             }
         }
         SprayClouds.Still = false;
+        if (SeaFoam.Instance != null) SeaFoam.Instance.Free();
         if (v.Films) yield return Film(v, w, yaw);
         var c = cam.transform.position;
         float up = Mathf.Asin(Mathf.Clamp(cam.transform.forward.y, -1f, 1f)) * Mathf.Rad2Deg;
@@ -457,6 +467,44 @@ public class ViewTaker : MonoBehaviour
                     w.eye = w.raft.transform.position - way * 1.6f;
                     w.eye.y = sea + 1.9f;
                     w.onRaft = (w.raft.transform.Find("Look") ?? w.raft.transform).InverseTransformPoint(w.eye);
+                    break;
+                }
+            case "raft":
+                {
+                    var rafts = OwnRafts.Instance;
+                    if (rafts == null || rafts.rafts.Length == 0) { why = "no spare raft"; return false; }
+                    w.raft = rafts.rafts[0];
+                    rafts.Lay(w.raft, village.DockHead + way * 60f, Quaternion.LookRotation(way, Vector3.up));
+                    if (w.raft.Sail != null) w.raft.Sail.set = v.with == "mast" ? 0f : 1f;
+                    var frame = w.raft.transform.Find("Look") ?? w.raft.transform;
+                    w.onRaft = new Vector3(N(n, 0), N(n, 1), N(n, 2));
+                    w.aroundRaft = true;
+                    w.eye = frame.TransformPoint(w.onRaft);
+                    w.island = frame.position;
+                    w.bow = frame.forward;
+                    break;
+                }
+            case "castaway":
+                {
+                    var cast = Castaway.Instance;
+                    if (cast == null || cast.Waiting || !cast.Begun) { why = "the wreck is not laid"; return false; }
+                    var turn = cast.SiteTurn;
+                    w.eye = cast.Site + turn * new Vector3(N(n, 0), N(n, 1), N(n, 2));
+                    w.island = cast.Site + turn * new Vector3(N(n, 3), 0f, N(n, 4));
+                    w.bow = turn * Vector3.forward;
+                    break;
+                }
+            case "canoe":
+                {
+                    var yard = CanoeYard.Instance;
+                    if (yard == null || yard.LaunchNow() is not Boat canoe) { why = "no village canoe"; return false; }
+                    w.raft = canoe;
+                    var frame = canoe.transform.Find("Look") ?? canoe.transform;
+                    w.onRaft = new Vector3(N(n, 0), N(n, 1), N(n, 2));
+                    w.aroundRaft = true;
+                    w.eye = frame.TransformPoint(w.onRaft);
+                    w.island = frame.position;
+                    w.bow = frame.forward;
                     break;
                 }
             case "palm":
@@ -712,7 +760,8 @@ public class ViewTaker : MonoBehaviour
         if (w.raft != null)
         {
             var t = w.raft.transform.Find("Look") ?? w.raft.transform;
-            if (v.Rocks)
+            if (w.aroundRaft) eye = t.TransformPoint(w.onRaft);
+            else if (v.Rocks)
             {
                 eye = t.TransformPoint(w.onRaft);
                 turn = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(Vector3.up, t.up), RaftTiltShare) * turn;
@@ -801,12 +850,7 @@ public class ViewTaker : MonoBehaviour
         else sky.driveSea = true;
     }
 
-    public static void SeaOfWind(Sea sea, float wind)
-    {
-        var sw = sea.weather;
-        sw.windStrength = wind;
-        sea.weather = sw;
-    }
+    public static void SeaOfWind(Sea sea, float wind) => sea.weather = SeaWeather.OfWind(wind);
 
     public static bool SettlesTheSea(ViewSpec v) => v.waves || v.wind != null;
 

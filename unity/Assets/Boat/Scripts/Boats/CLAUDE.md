@@ -109,6 +109,37 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   acts (B27). A new lashing (`Beam.Age`) settles a moment before it takes load, as the two hulls come together.
 - What a hand holds on a boat is a `Handle` (D7, `../Play/CLAUDE.md`). A carved boat's oars are paddles (`Handle.paddle`, B155):
   the same push, named so in the debug panel.
+- **The raft's look from kit parts (C175, the user: "the steering post and rowing oars on the raft are floating"):**
+  `RaftParts` (plain, `core/Tests.Boats/RaftPartsTests.cs`) lays her in building-kit parts that `ShipMesh` draws
+  (`PartsDrawn`): six hewn logs (`Shape.Hewn`: a little bowed and lumpy, of a few thicknesses and lengths, the middle
+  ones longest, both ends axe-cut to a blunt point with the pale cut wood showing); each cross beam a log lashed to every
+  log it lies on in rope (`Shape.Torus`, a turn of rope with its twist): four turns round the beam, three round the log
+  each side, and two frapping turns crossing over the beam; lashings round a timber in strands (`RaftParts.Lashed`);
+  the oars, steering oar, tiller and pins in the logs' own wood, each oar a grip, a tapered loom and a shaped blade
+  (`Shape.Blade`); the anchor stone in a rope sling;
+  each oar on a chock across her two outer logs between two thole pins with a grommet over them, its shaft's line
+  through its pivot and its blade upright; the steering oar's loom between two pins on a chock across her stern with
+  the tiller lashed on; the mast through a lashed partner; the seat a plank on two runners; the anchor's post, coil and
+  stone, the painter's coil, the horn and the spare spar laid on the logs' surface (`Raft.Top`, `RestAt`). Only her
+  look moved: her hull sums, handles' places (but the gear laid on her, a few centimetres down) and the cross beams'
+  sums for the feet are as they were. The ship keeps hers (C177).
+- **The carved boats' fittings from kit parts (C176, the user: "some of the wood planks on edges of boat are jagged and
+  not cut clean"):** `SmallBoatParts` (plain, `core/Tests.Boats/SmallBoatPartsTests.cs`) caps each gunwale of the village
+  canoe and the dugout (her hull in the kit's hewn log wood, grain along her) with a pale worn rail along her sheer from end to end and a carved cap over each end; two thwarts lashed
+  across her; each paddle between two thole pins lashed to her rail with a grommet over them, and the steering oar
+  (`RaftParts`' oar, as the raft's) between pins over her stern with the tiller lashed on; the outrigger's float a hewn
+  log; the booms logs lashed in rope turns at the gunwale and the float (`BoatLashing.AddBeam`); the mast and yard in
+  pole; the gear laid on her hollow (`SmallBoatParts.RestIn`), the anchor stone dark and wet in its sling (the raft's too), her
+  bailer a lashed clay jar (`SmallBoatParts.Jar`). Her hull and sums unchanged.
+  The motor canoe has the rails and thwarts and keeps its motor. Views: `tools/views/near/c176-canoe-views.txt` (the
+  place `canoe:<x>,<y>,<z>`, the village canoe launched off her yard, in her frame).
+- **The castaway's wreck from kit parts (C176):** `WreckParts` (plain, `core/Tests.Boats/WreckPartsTests.cs`), drawn for the
+  land through `ILandBoats` (`WreckLog`, `BrokenPlank`, `RolledSail`, `CrossLashing`, filled by `LandFacesFilled`): the beach's
+  logs and the frame's logs and cross beams hewn with pale axe-cut ends (the primitives kept for their colliders and the
+  loose things' sums, their own renderer taken away), the frame's beams lashed to its two outer logs in rope turns, the
+  wreck's planks cut square at one end and broken into splinters at the other, the mast's sail rolled and lashed round its
+  spar. Views: `tools/views/near/c176-wreck-views.txt` (the place `castaway:<x>,<y>,<z>,<lookx>,<lookz>` starts the castaway's
+  beginning in the Editor and sets the eye in the frame site's turn).
 - **The rowing place (B318, the user: "it's hard to grab them both"):** every boat with oars (the raft, the canoes, the
   ship) has one more handle, `Grip.Rowing`, laid by `BoatGear.BuildHandles` between its two oars' grips at the oars' place
   (`BoatRowing.Place`; on a raft a small seat beside it, `RowingSeatAft`). One hand closing on it takes both oars at once,

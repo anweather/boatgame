@@ -48,6 +48,8 @@ public class Castaway : MonoBehaviour
     public int LogsPlaced { get; private set; }
     public bool MastPlaced { get; private set; }
     public Vector3 Site { get; private set; }
+
+    public Quaternion SiteTurn => siteTurn;
     public Vector3 Camp { get; private set; }
     public double BreezeUntil { get; private set; } = double.NegativeInfinity;
     public bool Breezing => double.IsPositiveInfinity(BreezeUntil);
@@ -343,7 +345,15 @@ public class Castaway : MonoBehaviour
             laid[i].gameObject.SetActive(false);
         }
         for (int i = 0; i < 2; i++)
+        {
             Log("Cross beam", Site + way * ((i == 0 ? -0.3f : 0.3f) * length) + Vector3.up * (thick * 0.55f), Quaternion.LookRotation(side, Vector3.up), 0.13f, thick * Logs + 0.35f).SetParent(frame, true);
+            if (!LandFaces.Filled) continue;
+            foreach (int outer in new[] { 0, Logs - 1 })
+            {
+                float x = (outer - (Logs - 1) * 0.5f) * thick, z = (i == 0 ? -0.3f : 0.3f) * length;
+                LandFaces.Boats.CrossLashing(frame, new Vector3(x, thick * 0.55f, z), 0.13f, new Vector3(x, 0f, z), thick);
+            }
+        }
         var post = edge + side * 2.6f;
         post.y = plan.Height(new Vector2(post.x, post.z));
         var spar = Log("Spar in the sand", post + Vector3.up * 1.6f, Quaternion.LookRotation(Vector3.up, way) * Quaternion.Euler(0f, 0f, 4f), 0.09f, 3.6f);
@@ -369,13 +379,10 @@ public class Castaway : MonoBehaviour
         {
             var at = edge + side * (9f + i * 0.7f + Hash(i + 20)) - way * (1.5f + Hash(i + 30) * 2.5f);
             at.y = plan.Height(new Vector2(at.x, at.z)) + 0.25f;
-            var plank = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            plank.name = "Wreck's plank";
-            Destroy(plank.GetComponent<Collider>());
+            var plank = new GameObject("Wreck's plank");
             plank.transform.SetParent(parts, false);
             plank.transform.SetPositionAndRotation(at, Quaternion.Euler(Hash(i + 40) * 50f - 10f, Hash(i + 50) * 360f, Hash(i + 60) * 40f - 20f));
-            plank.transform.localScale = new Vector3(0.28f, 0.05f, 1.2f + Hash(i + 70) * 1.4f);
-            plank.GetComponent<MeshRenderer>().sharedMaterial = wood;
+            if (LandFaces.Filled) LandFaces.Boats.BrokenPlank(plank.transform, 1.2f + Hash(i + 70) * 1.4f, 0.28f, 0.05f, i);
         }
     }
 
@@ -400,6 +407,17 @@ public class Castaway : MonoBehaviour
         go.transform.SetPositionAndRotation(at, turn * Quaternion.Euler(90f, 0f, 0f));
         go.transform.localScale = new Vector3(thick, length * 0.5f, thick);
         go.GetComponent<MeshRenderer>().sharedMaterial = bark;
+        if (!LandFaces.Filled) return go.transform;
+        var drawn = new GameObject("Drawn").transform;
+        drawn.SetParent(go.transform, false);
+        drawn.localRotation = Quaternion.Euler(-90f, 0f, 0f);
+        drawn.localScale = new Vector3(1f / thick, 1f / thick, 2f / length);
+        if (LandFaces.Boats.WreckLog(drawn, thick, length) == null) Destroy(drawn.gameObject);
+        else
+        {
+            DestroyImmediate(go.GetComponent<MeshRenderer>());
+            DestroyImmediate(go.GetComponent<MeshFilter>());
+        }
         return go.transform;
     }
 
@@ -408,6 +426,7 @@ public class Castaway : MonoBehaviour
         var mast = new GameObject(name).transform;
         mast.SetParent(parts, false);
         mast.SetPositionAndRotation(at, turn);
+        if (LandFaces.Filled && LandFaces.Boats.RolledSail(mast, 0.11f, 0.26f, 2.2f, 0.5f) != null) return mast;
         for (int i = 0; i < 2; i++)
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
