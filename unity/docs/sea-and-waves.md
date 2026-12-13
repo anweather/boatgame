@@ -77,6 +77,10 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
     stepped `StillSteps` times at `StillStep` from `StillScatter` (the clock and the eye), then held. Before, they stepped by
     the frame's real time and the storm at dawn differed between takes. `node tools/check/guards.mjs rain` takes it three
     times running and fails over 0.05% of the picture apart by more than 10 grey levels.
+  - **A view's own sea (B411):** a view given `wind=` gets the whole sea from it (`SeaWeather.OfWind`): that strength on
+    `SeaWeather.Default`, the sea a scene starts with, for the wind's way, its gusts and the swell. Before, it kept what
+    the view before left. `node tools/check/guards.mjs viewsea` takes whitecaps first, then after a storm whose sky drives
+    the sea, and fails over a mean difference of 2 between the two.
   - **Foam in a gale (B124), whitecaps by the wind (B218, halved by B221):** a crest breaks where the surface's Jacobian is
     under `breaksUnder` (by wind level 0 to 6: 0.15, 0.5, 0.6, 0.55, 0.555, 0.65, 0.625), set so the share of the
     sea in whitecaps rises steeply with the wind (held weather at sea, `tools/measure/sea/foam.cs` "thin or more" after 45 s:

@@ -26,15 +26,7 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater
     public Material material;
     [Tooltip("The world's seed: it fixes the waves' directions and phases (D2).")]
     public int seed = 1;
-    public SeaWeather weather = new()
-    {
-        windStrength = 2f,
-        gusts = 0.15f,
-        windToward = new Vector2(0.8f, 0.6f),
-        swellHeight = 0.6f,
-        swellLength = 90f,
-        swellToward = new Vector2(1f, -0.2f),
-    };
+    public SeaWeather weather = SeaWeather.Default;
     [Tooltip("The sea's level at rest (m).")]
     public float level;
     [Tooltip("No waves at all, the wind still blowing: for probing a hull on its own.")]
