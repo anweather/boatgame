@@ -137,6 +137,23 @@ public class BuildingKit : MonoBehaviour
         roofsChanged[k] = roofsChanged[k + RoofKinds] = true;
     }
 
+    public bool Unroof(Vector3 at)
+    {
+        for (int k = 0; k < RoofKinds; k++)
+        {
+            var list = roofs[k];
+            for (int i = 0; i < list.Count; i++)
+            {
+                var p = list[i].GetColumn(3);
+                if ((new Vector3(p.x, p.y, p.z) - at).sqrMagnitude > 0.01f) continue;
+                list.RemoveAt(i);
+                roofsChanged[k] = roofsChanged[k + RoofKinds] = true;
+                return true;
+            }
+        }
+        return false;
+    }
+
     public Material For(KitLook look, KitTheme theme = KitTheme.Home, bool wet = false) => Of(look, theme, wet);
 
     public static Material Of(KitLook look, KitTheme theme = KitTheme.Home, bool wet = false) => MaterialFaces.Materials.For(look, theme, wet);

@@ -9,7 +9,7 @@
 
 The patches' rules, plain C# built in the core (`core/World/World.csproj` takes every file here) and tested there
 (`core/Tests.Patches/PatchesTests.cs`). The `patches` module uses only `world`; it knows nothing of boats or huts, and nothing
-in the game used it before X15 (X13 to X18 wet, light, draw, harm and share them; X16's harm to a boat is `Boats/BoatFire`; X15's drawing is `Boats/PatchesShown`, below). Its tests:
+in the game used it before X15 (X13 to X18 wet, light, draw, harm and share them; X16's harm to a boat is `Boats/BoatFire`; X15's drawing is `Boats/PatchesShown`, below; X18's village is `Land/VillagePatches`: each hut and the dock stepped by its own weather, heated by any lit torch (`Torch.All`) within `TorchReach` of a patch, flames and smoke as the ship's, a hut's roof taken away (`BuildingKit.Unroof`) when half its thatch is burnt and a wall panel drawn charred (the tarred look, laid just outside it) when a third of its patches are; the village fire and the huts' hearths are kept fires outside the patches; not yet shared between players nor saved, and the dock is not drawn charred, only smoking: the kit's patch drawing has room for one thing, the ship). Its tests:
 `PatchesTests`, `PatchRulesTests`, `PatchCutTests`, `PatchWeatherTests`, `PatchFireTests`, `PatchPackTests` (and `PatchCostTests`,
 `PatchPackCostTests` in `Tests/`, timed).
 The study behind it: `docs/design/studies/5e-effects-engine.md`; the user's answers: issue #79 and D38.

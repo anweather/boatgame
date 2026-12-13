@@ -1,0 +1,427 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// The village's buildings wet, lit and burnt (X18, D38): each hut and the dock cut into patches (BuildingPatches), stepped by the rain, the sun and the wind where it stands, heated by any lit torch held or lying against it, their flames, smoke and steam drawn as the ship's are, and a hut whose thatch has burnt through left as its frame, its roof gone; the village fire and the huts' hearths stay kept fires outside the patches.
+public class VillagePatches : MonoBehaviour
+{
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
+    [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
+
+    public const float TorchReach = 0.6f, ThatchGoneAt = 0.5f, PanelCharredAt = 0.35f, ChecksCharEvery = 1f, CharOut = 0.12f, EmitsEvery = 0.1f, WindFull = 8f;
+    public const int StepsAFrame = 8, FlamesAtOnce = 90, SmokesAtOnce = 50;
+
+    public static VillagePatches Instance { get; private set; }
+
+    public sealed class Building
+    {
+        public string name;
+        public Patches set;
+        public PatchWeather weather;
+        public PatchFire fire;
+        public Transform frame;
+        public Vector3 middle, roofAt;
+        public float reach, owed, torchOwed;
+        public Patches.Skin thatch, wall;
+        public bool roofGone, isHut;
+        public HutPlan.Hut hut;
+        public bool[] charred;
+        public Mesh charMesh;
+        public float charChecked;
+
+        public Vector3 Local(Vector3 world) => frame != null ? frame.InverseTransformPoint(world) : world;
+
+        public Vector3 World(Vector3 local) => frame != null ? frame.TransformPoint(local) : local;
+
+        public int Burnt(Patches.Skin skin) => set.CountOf(i => set.BurntShare(i) >= 1f, skin);
+    }
+
+    readonly List<Building> buildings = new();
+    ParticleSystem flames, smoke;
+    Light glow;
+    float nextEmit;
+    int next, stride;
+
+    public IReadOnlyList<Building> Buildings => buildings;
+
+    public int Burning
+    {
+        get
+        {
+            int n = 0;
+            foreach (var b in buildings) n += b.set.BurningCount;
+            return n;
+        }
+    }
+
+    public bool Held { get; set; }
+
+    public static VillagePatches Make(Transform village, IReadOnlyList<HutPlan.Hut> huts, Transform dock, float walkWidth, float walkLength, float headWidth, float headDepth)
+    {
+        var go = new GameObject("Village patches");
+        go.transform.SetParent(village, false);
+        var v = go.AddComponent<VillagePatches>();
+        for (int i = 0; i < huts.Count; i++)
+        {
+            var h = huts[i];
+            var b = v.Add($"hut {i}", BuildingPatches.Hut(h), null, h.middle, h.RoofReach + 0.5f);
+            b.roofAt = h.middle + Vector3.up * h.eaves;
+            b.isHut = true;
+            b.hut = h;
+            b.charred = new bool[HutPlan.Panels(h.r)];
+        }
+        if (dock != null)
+            v.Add("the dock", BuildingPatches.Dock(walkWidth, walkLength, headWidth, headDepth), dock, dock.TransformPoint(new Vector3(0f, 0f, (walkLength + headDepth) * 0.5f)), (walkLength + headDepth) * 0.5f + headWidth);
+        v.Sparks();
+        int count = 0;
+        foreach (var b in v.buildings) count += b.set.Count;
+        Debug.Log($"PATCHES the village: {v.buildings.Count} buildings, {count} patches");
+        return v;
+    }
+
+    Building Add(string name, Patches set, Transform frame, Vector3 middle, float reach)
+    {
+        var weather = new PatchWeather(set);
+        var b = new Building { name = name, set = set, weather = weather, fire = new PatchFire(weather), frame = frame, middle = middle, reach = reach };
+        foreach (var s in set.Skins)
+        {
+            if (s.material.name == PatchMaterial.Thatch.name) b.thatch = s;
+            if (s.material.name == PatchMaterial.Wattle.name) b.wall = s;
+        }
+        buildings.Add(b);
+        return b;
+    }
+
+    void OnEnable() => Instance = this;
+
+    void OnDisable()
+    {
+        if (Instance == this) Instance = null;
+    }
+
+    public Building Nearest(Vector3 world)
+    {
+        Building best = null;
+        float bd = float.MaxValue;
+        foreach (var b in buildings)
+        {
+            float d = (b.middle - world).sqrMagnitude;
+            if (d < bd)
+            {
+                bd = d;
+                best = b;
+            }
+        }
+        return best;
+    }
+
+    public int Light(Vector3 world, float reach)
+    {
+        var b = Nearest(world);
+        if (b == null) return 0;
+        var hit = b.fire.Within(b.Local(world), reach);
+        foreach (int i in hit) b.set.Light(i);
+        return hit.Count;
+    }
+
+    public void Wet(Wetness to)
+    {
+        foreach (var b in buildings)
+            for (int i = 0; i < b.set.Count; i++) b.set.Wet(i, to);
+    }
+
+    public void Douse()
+    {
+        foreach (var b in buildings)
+            for (int i = 0; i < b.set.Count; i++) b.set.Douse(i);
+    }
+
+    void Update()
+    {
+        using var cost = Cost.Of("VillagePatches.Update");
+        if (!Held) Step();
+        if (GameClock.Reached(nextEmit))
+        {
+            nextEmit = GameClock.Next(EmitsEvery);
+            Emit();
+        }
+    }
+
+    void Step()
+    {
+        float dt = GameClock.Step;
+        foreach (var b in buildings)
+        {
+            b.owed += dt;
+            b.torchOwed += dt;
+        }
+        int most = StepsAFrame;
+        for (int k = 0; k < buildings.Count && most > 0; k++)
+        {
+            var b = buildings[(next + k) % buildings.Count];
+            float step = b.set.StepSeconds;
+            while (b.owed >= step && most-- > 0)
+            {
+                b.owed -= step;
+                Torches(b);
+                StepOne(b);
+            }
+            if (b.owed > step * 16f) b.owed = 0f;
+        }
+        next = (next + 1) % Mathf.Max(1, buildings.Count);
+    }
+
+    void Torches(Building b)
+    {
+        float near = b.reach + TorchReach;
+        foreach (var t in Torch.All)
+        {
+            if (t == null || !t.Burning) continue;
+            var head = t.Head;
+            if ((head - b.middle).sqrMagnitude > near * near) continue;
+            foreach (int i in b.fire.Within(b.Local(head), TorchReach)) b.fire.HoldFlame(i);
+        }
+    }
+
+    void StepOne(Building b)
+    {
+        using var cost = Cost.Of("VillagePatches.FireStep");
+        var sky = theSky;
+        var sea = theSea;
+        float rain = 0f, sun = 0f, wind = 0f;
+        if (sky.Here)
+        {
+            var l = sky.WeatherAt(new Vector2(b.middle.x, b.middle.z));
+            rain = Mathf.Max(l.Rain, l.rainSheet);
+            sun = sky.Hour > 6f && sky.Hour < 18f ? Mathf.Clamp01(sky.SunThroughHere) : 0f;
+        }
+        if (sea.Here) wind = Mathf.Clamp01(sea.WindAt(b.middle).magnitude / WindFull);
+        b.fire.Step(rain, sun, wind);
+        if (!b.roofGone && b.thatch != null && b.Burnt(b.thatch) >= b.thatch.Count * ThatchGoneAt)
+        {
+            b.roofGone = true;
+            if (BuildingKit.Instance != null) BuildingKit.Instance.Unroof(b.roofAt);
+            Debug.Log($"PATCHES {b.name}: its thatch burnt through, the roof gone");
+        }
+        if (b.isHut && b.wall != null && b.set.Seconds - b.charChecked >= ChecksCharEvery)
+        {
+            b.charChecked = (float)b.set.Seconds;
+            if (Char(b)) DrawChar(b);
+        }
+    }
+
+    public static int PanelOf(HutPlan.Hut h, Vector3 at, int panels)
+    {
+        var d = at - h.middle;
+        float a = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+        float step = 360f / panels;
+        int k = Mathf.RoundToInt(Mathf.DeltaAngle(h.doorTo, a) / step);
+        return ((k % panels) + panels) % panels;
+    }
+
+    static bool Char(Building b)
+    {
+        int n = b.charred.Length;
+        var burnt = new int[n];
+        var all = new int[n];
+        var set = b.set;
+        for (int i = b.wall.first; i < b.wall.End; i++)
+        {
+            int k = PanelOf(b.hut, set.PlaceOf(i), n);
+            all[k]++;
+            if (set.BurntShare(i) >= 1f) burnt[k]++;
+        }
+        bool changed = false;
+        for (int k = 0; k < n; k++)
+        {
+            if (b.charred[k] || all[k] == 0 || burnt[k] < all[k] * PanelCharredAt) continue;
+            b.charred[k] = true;
+            changed = true;
+        }
+        return changed;
+    }
+
+    void DrawChar(Building b)
+    {
+        var h = b.hut;
+        int n = b.charred.Length;
+        float step = 360f / n, half = step * 0.5f * Mathf.Deg2Rad;
+        float chord = 2f * h.r * Mathf.Sin(half) + 0.02f, inset = h.r * Mathf.Cos(half) + CharOut;
+        var verts = new List<Vector3>();
+        var normals = new List<Vector3>();
+        var colours = new List<Color>();
+        var uvs = new List<Vector2>();
+        var tris = new List<int>();
+        void Face(Vector3 a, Vector3 c, Vector3 d, Vector3 e, Vector3 normal)
+        {
+            int o = verts.Count;
+            verts.Add(a);
+            verts.Add(c);
+            verts.Add(d);
+            verts.Add(e);
+            for (int q = 0; q < 4; q++)
+            {
+                normals.Add(normal);
+                colours.Add(Color.white);
+            }
+            uvs.Add(new Vector2(0f, 0f));
+            uvs.Add(new Vector2(1f, 0f));
+            uvs.Add(new Vector2(0f, 1f));
+            uvs.Add(new Vector2(1f, 1f));
+            tris.AddRange(new[] { o, o + 1, o + 2, o + 1, o + 3, o + 2 });
+        }
+        for (int k = 0; k < n; k++)
+        {
+            if (!b.charred[k]) continue;
+            var turn = Quaternion.Euler(0f, h.doorTo + k * step, 0f);
+            var middle = h.middle + turn * Vector3.forward * inset;
+            var across = turn * Vector3.right * (chord * 0.5f);
+            var outward = turn * Vector3.forward;
+            float from = k == 0 ? HutPlan.DoorHigh : 0f;
+            var lo = Vector3.up * from;
+            var hi = Vector3.up * h.wall;
+            Face(middle - across + lo, middle + across + lo, middle - across + hi, middle + across + hi, outward);
+            var back = middle - outward * (2f * CharOut);
+            Face(back + across + lo, back - across + lo, back + across + hi, back - across + hi, -outward);
+        }
+        if (b.charMesh == null)
+        {
+            b.charMesh = new Mesh { name = $"Charred {b.name}", hideFlags = HideFlags.DontSave };
+            var go = new GameObject($"Charred {b.name}");
+            go.transform.SetParent(transform, false);
+            go.AddComponent<MeshFilter>().sharedMesh = b.charMesh;
+            go.AddComponent<MeshRenderer>().sharedMaterial = BuildingKit.Of(KitLook.Tarred);
+        }
+        b.charMesh.Clear();
+        b.charMesh.SetVertices(verts);
+        b.charMesh.SetNormals(normals);
+        b.charMesh.SetColors(colours);
+        b.charMesh.SetUVs(0, uvs);
+        b.charMesh.SetTriangles(tris, 0);
+        b.charMesh.RecalculateBounds();
+    }
+
+    void Sparks()
+    {
+        var flameMaterial = Village.Instance != null ? Village.Instance.FlameMaterial : null;
+        flames = Particles("Village flames", flameMaterial, 900, 0.1f);
+        var r = flames.GetComponent<ParticleSystemRenderer>();
+        r.renderMode = ParticleSystemRenderMode.Stretch;
+        r.velocityScale = 0.28f;
+        r.lengthScale = 1.6f;
+        var noise = flames.noise;
+        noise.enabled = true;
+        noise.strength = 0.55f;
+        noise.frequency = 1.6f;
+        noise.scrollSpeed = 0.8f;
+        noise.quality = ParticleSystemNoiseQuality.Low;
+        var fade = flames.colorOverLifetime;
+        var g = new Gradient();
+        g.SetKeys(new[] { new GradientColorKey(new Color(1f, 0.92f, 0.62f), 0f), new GradientColorKey(new Color(1f, 0.55f, 0.15f), 0.3f), new GradientColorKey(new Color(0.75f, 0.18f, 0.05f), 0.75f), new GradientColorKey(new Color(0.3f, 0.1f, 0.05f), 1f) },
+            new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.08f), new GradientAlphaKey(0.75f, 0.55f), new GradientAlphaKey(0f, 1f) });
+        fade.color = g;
+        var shader = Shader.Find("Boat/Smoke");
+        smoke = Particles("Village smoke", shader != null ? new Material(shader) { hideFlags = HideFlags.DontSave } : null, 600, 2.4f);
+        var lightGo = new GameObject("Village fire's light");
+        lightGo.transform.SetParent(transform, false);
+        glow = lightGo.AddComponent<Light>();
+        glow.type = LightType.Point;
+        glow.color = new Color(1f, 0.56f, 0.22f);
+        glow.shadows = LightShadows.None;
+        glow.enabled = false;
+    }
+
+    ParticleSystem Particles(string name, Material material, int most, float grows)
+    {
+        var go = new GameObject(name);
+        go.transform.SetParent(transform, false);
+        var ps = go.AddComponent<ParticleSystem>();
+        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        ps.useAutoRandomSeed = false;
+        ps.randomSeed = (uint)(name.Length * 7919 + 5);
+        var main = ps.main;
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.maxParticles = most;
+        main.playOnAwake = false;
+        var emission = ps.emission;
+        emission.rateOverTime = 0f;
+        var shape = ps.shape;
+        shape.enabled = false;
+        var fade = ps.colorOverLifetime;
+        fade.enabled = true;
+        var g = new Gradient();
+        g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+            new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.12f), new GradientAlphaKey(0.6f, 0.6f), new GradientAlphaKey(0f, 1f) });
+        fade.color = g;
+        var grow = ps.sizeOverLifetime;
+        grow.enabled = true;
+        grow.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.6f), new Keyframe(0.3f, 1f), new Keyframe(1f, grows)));
+        var r = go.GetComponent<ParticleSystemRenderer>();
+        r.sharedMaterial = material;
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        ps.Play();
+        return ps;
+    }
+
+    void Emit()
+    {
+        using var cost = Cost.Of("VillagePatches.Emit");
+        int total = Burning, burning = 0, smoking = 0;
+        var middle = Vector3.zero;
+        var ep = new ParticleSystem.EmitParams();
+        int flameStride = Mathf.Max(1, total / FlamesAtOnce);
+        int smokeLeft = SmokesAtOnce;
+        foreach (var b in buildings)
+        {
+            var set = b.set;
+            if (set.BurningCount == 0 && !AnySmoke(set)) continue;
+            for (int i = 0; i < set.Count; i++)
+            {
+                bool burns = set.Burning(i);
+                if (burns)
+                {
+                    burning++;
+                    var w = b.World(set.PlaceOf(i));
+                    middle += w;
+                    if ((burning + stride) % flameStride != 0) continue;
+                    uint h = (uint)(i * 2654435761u) ^ (uint)(stride * 40503);
+                    float u = (h & 1023) / 1023f, v = ((h >> 10) & 1023) / 1023f, k = ((h >> 20) & 1023) / 1023f;
+                    ep.position = w + new Vector3(u - 0.5f, 0.05f, v - 0.5f) * 0.3f;
+                    ep.velocity = Vector3.up * (1.4f + 1.0f * k) + (theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(w) * 0.12f, 0.8f) : Vector3.zero);
+                    ep.startSize = 0.35f + 0.35f * u;
+                    ep.startLifetime = 0.6f + 0.5f * v;
+                    ep.startColor = Color.white;
+                    flames.Emit(ep, 2);
+                    continue;
+                }
+                if (smokeLeft <= 0) continue;
+                bool steams = set.Steams(i);
+                if (!steams && !set.Smokes(i)) continue;
+                if (((i + stride) & 7) != 0) continue;
+                smokeLeft--;
+                smoking++;
+                ep.position = b.World(set.PlaceOf(i)) + Vector3.up * 0.3f;
+                ep.velocity = Vector3.up * 1.1f + (theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(ep.position) * 0.25f, 2f) : Vector3.zero);
+                ep.startSize = steams ? 0.5f : 1.1f;
+                ep.startLifetime = steams ? 1.6f : 6f;
+                ep.startColor = steams ? new Color(0.95f, 0.95f, 0.95f, 0.6f) : new Color(0.3f, 0.28f, 0.26f, 0.85f);
+                smoke.Emit(ep, 1);
+            }
+        }
+        stride++;
+        glow.enabled = burning > 0;
+        if (burning > 0)
+        {
+            glow.transform.position = middle / burning + Vector3.up * 1.2f;
+            glow.intensity = Mathf.Min(1f + burning * 0.01f, 4f);
+            glow.range = Mathf.Min(6f + burning * 0.03f, 18f);
+        }
+    }
+
+    static bool AnySmoke(Patches set)
+    {
+        for (int i = 0; i < set.Count; i++)
+            if (set.Smokes(i) || set.Steams(i)) return true;
+        return false;
+    }
+}
