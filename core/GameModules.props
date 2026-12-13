@@ -505,6 +505,7 @@
     <GameModuleFile Include="$(Game)Boats/Oars.cs"                                       Module="boats" />
     <GameModuleFile Include="$(Game)Boats/PegPlan.cs"                                    Module="boats" />
     <GameModuleFile Include="$(Game)Boats/RaftCrossBeams.cs"                             Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/RaftParts.cs"                                  Module="boats" />
     <GameModuleFile Include="$(Game)Boats/Ramming.cs"                                    Module="boats" />
     <GameModuleFile Include="$(Game)Boats/RollWatch.cs"                                  Module="boats" />
     <GameModuleFile Include="$(Game)Boats/Sail.cs"                                       Module="boats" />
@@ -514,11 +515,10 @@
     <GameModuleFile Include="$(Game)Boats/ShipMesh.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipOars.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipParts.cs"                                  Module="boats" />
-    <GameModuleFile Include="$(Game)Boats/RaftParts.cs"                                  Module="boats" />
-    <GameModuleFile Include="$(Game)Boats/SmallBoatParts.cs"                             Module="boats" />
-    <GameModuleFile Include="$(Game)Boats/WreckParts.cs"                                 Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipWalk.cs"                                   Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/SmallBoatParts.cs"                             Module="boats" />
     <GameModuleFile Include="$(Game)Boats/WheelOrders.cs"                                Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/WreckParts.cs"                                 Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipClimb.cs"                                  Module="ship" />
     <GameModuleFile Include="$(Game)Meteor/CharmCasting.cs"                              Module="meteor" />
     <GameModuleFile Include="$(Game)Meteor/CharmShelfPlan.cs"                            Module="meteor" />
