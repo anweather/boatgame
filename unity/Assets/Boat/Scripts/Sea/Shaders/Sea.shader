@@ -72,6 +72,7 @@ Shader "Boat/Sea"
             #include "../../Sky/Shaders/StarField.hlsl"
             #include "FoamStreaks.hlsl"
             #include "../../Air/Shaders/Air.hlsl"
+            #include "SeaKeptOut.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
             half4 _Deep, _Sand, _Foam;
@@ -105,10 +106,6 @@ Shader "Boat/Sea"
             float _SeaSpeedBy7[7], _SeaFoldBy7[7]; // the wind's speed, and the Jacobian crests break under, at each strength
             float4 _SeaFoamRect; // its corner from the sea mesh's place (x, z); 1 / its side; 1 when there is one
             float _SeaDetailKept[10]; // the share of the small waves' slope variance left in each smaller copy of the texture
-            float4x4 _SeaKeptOutToLocal;
-            float4 _SeaKeptOutSize;
-            float _SeaKeptOutHalfMost;
-            TEXTURE2D(_SeaKeptOutHalf); SAMPLER(sampler_SeaKeptOutHalf);
             float _SeaMurk; // how fast light dies in the water, against clear water's 1
             float4 _SeaGust[5]; // the gusts' waves (Sea.cs): k x, k z, phase, share
             float _SeaGusts; // how gusty the wind is, 0 to 1
@@ -365,19 +362,11 @@ Shader "Boat/Sea"
                 return o;
             }
 
-            bool InsideAHull(float3 p)
-            {
-                float3 l = mul(_SeaKeptOutToLocal, float4(p, 1.0)).xyz;
-                float2 uv = float2(l.z / _SeaKeptOutSize.x + 0.5, (l.y - _SeaKeptOutSize.y) / (_SeaKeptOutSize.z - _SeaKeptOutSize.y));
-                if (any(uv <= 0.0) || any(uv >= 1.0)) return false;
-                return abs(l.x) < SAMPLE_TEXTURE2D_LOD(_SeaKeptOutHalf, sampler_SeaKeptOutHalf, uv, 0).r * _SeaKeptOutHalfMost;
-            }
-
             half4 Frag(Varyings input, bool front : SV_IsFrontFace) : SV_Target
             {
                 float3 p = input.positionWS;
                 #if defined(SEA_KEPT_OUT)
-                if (_SeaKeptOutSize.w > 0.5 && InsideAHull(p)) discard;
+                if (KeptOutOfAHull(p)) discard;
                 #endif
                 // From below (a dive): the sky shows through a round window overhead (light can't leave the
                 // water at a flatter angle than about 48 degrees from straight up, nor come in), rippling
