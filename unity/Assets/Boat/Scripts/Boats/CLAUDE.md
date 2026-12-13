@@ -133,6 +133,19 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   bailer a lashed clay jar (`SmallBoatParts.Jar`). Her hull and sums unchanged.
   The motor canoe has the rails and thwarts and keeps its motor. Views: `tools/views/near/c176-canoe-views.txt` (the
   place `canoe:<x>,<y>,<z>`, the village canoe launched off her yard, in her frame).
+- **The ship, round two (C178, the curator on C177's sheet: "her planking reads as red brick"):** her hull's planks, keel,
+  stem and sternpost are the kit's tarred look, now a weathered dark oak (`Swatches`' tarred `(0.22, 0.16, 0.105)`, the cities'
+  tarred kept as it was by `CityLooks`' ratio), painted by `Paint.HullPlankAt` (1024 square: grain along each strake,
+  pitch-caulked seams and butts, trenails every `HullTrenailsEvery` of a plank's length, salt and bleaching, a few strakes
+  of their own shade); the hull's faces shaded smooth across her plank pieces (`ShipMesh.Smooth`, faces meeting within
+  `SmoothWithin` degrees share a normal: the 1 m pieces each lit flat read as bricks); her wales prouder (`WaleProud` 0.1);
+  a twisted plank's faces 2 by 2 (`TwistSteps`). The sea's cut-out is the planks' middle (half `StrakeThick` inside her
+  skin), 256 along her and filtered, so her bow at the waterline is clean (it stepped in a grey zigzag).
+  `StoresAboard` (plain, `core/Tests.Boats/StoresAboardTests.cs`) furnishes her: sea chests, a table with stools in her
+  cabin, a table and benches in her stern room, casks, sacks, a mess table, rope coils, chests and rolled hammocks on her
+  lower deck, water casks and coils on her main deck; the beds' blankets folded in woven cloth with a turned-down sheet;
+  on her rigging, deadeyes and lanyards at each ladder's foot, a block under each yardarm and lashings where a yard
+  crosses its mast. Drawn only (no wall or floor). Views: `tools/views/near/c178-ship-views.txt`.
 - **The castaway's wreck from kit parts (C176):** `WreckParts` (plain, `core/Tests.Boats/WreckPartsTests.cs`), drawn for the
   land through `ILandBoats` (`WreckLog`, `BrokenPlank`, `RolledSail`, `CrossLashing`, filled by `LandFacesFilled`): the beach's
   logs and the frame's logs and cross beams hewn with pale axe-cut ends (the primitives kept for their colliders and the
@@ -140,6 +153,13 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   wreck's planks cut square at one end and broken into splinters at the other, the mast's sail rolled and lashed round its
   spar. Views: `tools/views/near/c176-wreck-views.txt` (the place `castaway:<x>,<y>,<z>,<lookx>,<lookz>` starts the castaway's
   beginning in the Editor and sets the eye in the frame site's turn).
+- **The carried things from kit parts (B237):** `CarriedParts` (plain, `core/Tests.Boats/CarriedPartsTests.cs`), drawn for the
+  land through `ILandBoats` (`FlaxBundle`, `ResinLump`, `SailRoll`, `ClothStrip`; a timber log is `WreckLog`): a bundle of flax as
+  nine leaves of a few lengths tied twice, a lump of resin as two lumps run together, a rolled sail (old or woven) tied three
+  times, the wreck's strip of sailcloth as cloth on its spar. Their colliders, masses and holds are as before (`LooseThings`: the
+  root keeps its box or capsule, the look a child; with the faces unfilled the old primitive is drawn).
+  `node tools/measure/land/kit.mjs` now fails on any drawn bare shape in the boats and carried things (168 hidden ones, a plain
+  hull or a kept collider, are counted apart); `kit-shots.mjs <folder> carried` pictures them on the dock's head.
 - **The rowing place (B318, the user: "it's hard to grab them both"):** every boat with oars (the raft, the canoes, the
   ship) has one more handle, `Grip.Rowing`, laid by `BoatGear.BuildHandles` between its two oars' grips at the oars' place
   (`BoatRowing.Place`; on a raft a small seat beside it, `RowingSeatAft`). One hand closing on it takes both oars at once,

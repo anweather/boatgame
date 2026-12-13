@@ -153,7 +153,7 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
   lacy white patch about 9 m across round it; now a trail about 5 m wide
   behind it.)
 - `WindLines`: pale lines in the air round the view that ride the wind, more
-  and faster the harder it blows (`WindLine.shader`).
+  and faster the harder it blows (`WindLine.shader`). Not drawn inside the ship's hull, as the sea is not (B413, `SeaKeptOut.hlsl`, shared with `Sea.shader`): one crossing her lower deck read as a thin line of sea on its floor.
 - `Spray`: spray off crests and bows, rain and its sheets round the view
   (`Spray.shader`). From wind level 4 spindrift is torn off the crests: fine
   streaks 0.1 to 0.3 m wide drawn along their flight (`Spindrift`, its own

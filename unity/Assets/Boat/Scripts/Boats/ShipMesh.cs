@@ -1,10 +1,11 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 // The ship drawn (B261), the plan without the engine: every part of her parts list (ShipParts.All) as triangles, gathered a building-kit look at a time so she is drawn in as few pieces as she has looks: a box as six flat faces (a wooden look's box as a plank: one strip of the kit's painted planks along its length, a strip chosen by which strake, board or piece it is, its butts staggered, B302; parts under her waterline in the look's wet colour), a round spar or rope as an eight-sided log with its ends shut, a turned rail post as a six-sided one swelling at its middle, a ring (the wheel, a porthole's frame) as a sixteen-sided band, a cloth (a flag) as a thin box; each face's texture laid by its size in metres. ShipLook makes the meshes; ShipMeshTests (core) prove it.
 public static class ShipMesh
 {
-    public const int RoundSides = 8, TurnedSides = 6, RingSides = 16;
+    public const int RoundSides = 8, TurnedSides = 6, RingSides = 16, CaskSides = 12;
     public const float TurnedSwell = 1.25f, RingBand = 0.3f, RingBandMost = 0.08f;
 
     public sealed class Piece
@@ -74,7 +75,7 @@ public static class ShipMesh
         }
     }
 
-    public const int HullAlong = 128, HullUp = 64;
+    public const int HullAlong = 256, HullUp = 64;
     public const float HullSeaMargin = 0.03f;
 
     public static float HullBottom(BoatDesign d) => -d.depth - d.keelDepth;
@@ -95,7 +96,7 @@ public static class ShipMesh
                 float z = (i + 0.5f) / HullAlong * d.length - d.length * 0.5f, y = bottom + (j + 0.5f) / HullUp * (top - bottom);
                 float half = y > HullPlan.TopAt(d, z) ? HullPlan.HalfWidth(d, z) : HullPlan.HalfWidthAt(d, z, y);
                 float skin = ShipParts.SkinHalf(skins[i], Mathf.Min(y + 0.5f * (top - bottom) / HullUp, ShipParts.Sheer(z)));
-                if (!float.IsNaN(skin)) half = Mathf.Min(half, skin + HullSeaMargin);
+                if (!float.IsNaN(skin)) half = Mathf.Min(half, skin + HullSeaMargin - ShipParts.StrakeThick * 0.5f);
                 halves[j * HullAlong + i] = Mathf.Max(0f, half - HullSeaMargin);
                 most = Mathf.Max(most, half);
             }
@@ -112,7 +113,7 @@ public static class ShipMesh
     }
 
     public const float WetAbove = 0.3f;
-    public const int TwistSteps = 3;
+    public const int TwistSteps = 2;
 
     public static bool Wet(ShipParts.Part p) => p.at.y < ShipPlan.Waterline + WetAbove;
 
@@ -125,7 +126,37 @@ public static class ShipMesh
             if (!pieces.TryGetValue(key, out var piece)) pieces[key] = piece = new Piece();
             Add(piece, p);
         }
+        Smooth(pieces.Where(k => k.Key.look == KitLook.Tarred).Select(k => k.Value), SmoothWithin);
         return pieces;
+    }
+
+    public const float SmoothWithin = 35f, SmoothGrid = 500f;
+
+    public static void Smooth(IEnumerable<Piece> pieces, float within)
+    {
+        float least = Mathf.Cos(within * Mathf.PI / 180f);
+        var at = new Dictionary<(int, int, int), List<(Piece piece, int i)>>();
+        var was = new Dictionary<Piece, Vector3[]>();
+        foreach (var piece in pieces)
+        {
+            was[piece] = piece.normals.ToArray();
+            for (int i = 0; i < piece.vertices.Count; i++)
+            {
+                var v = piece.vertices[i];
+                var key = (Mathf.RoundToInt(v.x * SmoothGrid), Mathf.RoundToInt(v.y * SmoothGrid), Mathf.RoundToInt(v.z * SmoothGrid));
+                if (!at.TryGetValue(key, out var same)) at[key] = same = new List<(Piece, int)>();
+                same.Add((piece, i));
+            }
+        }
+        foreach (var same in at.Values)
+            foreach (var (piece, i) in same)
+            {
+                var own = was[piece][i];
+                var sum = Vector3.zero;
+                foreach (var (other, j) in same)
+                    if (Vector3.Dot(own, was[other][j]) >= least) sum += was[other][j];
+                piece.normals[i] = sum.normalized;
+            }
     }
 
     public static int KeyOf(ShipParts.Part p)
@@ -166,6 +197,7 @@ public static class ShipMesh
             case ShipParts.Shape.Hewn: Hewn(piece, p); break;
             case ShipParts.Shape.Torus: Torus(piece, p); break;
             case ShipParts.Shape.Blade: Shaped(piece, p, BladeLoomRings, BladeTipRings, 4f); break;
+            case ShipParts.Shape.Cask: Log(piece, p, CaskSides, StoresAboard.CaskSwell); break;
             default:
                 if (KitPalette.Strips(p.look) > 0) Planked(piece, p);
                 else Box(piece, p);

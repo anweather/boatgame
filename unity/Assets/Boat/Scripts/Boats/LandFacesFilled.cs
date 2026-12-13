@@ -17,6 +17,10 @@ public static class LandFacesFilled
         public Transform WreckLog(Transform parent, float thick, float length) => PartsDrawn.Draw(parent, "Hewn log", WreckParts.Log(thick, length), BuildingKit.Of(KitLook.Log));
         public Transform BrokenPlank(Transform parent, float length, float wide, float thick, int plank) => PartsDrawn.Draw(parent, "Broken plank", WreckParts.BrokenPlank(length, wide, thick, plank), BuildingKit.Of(KitLook.WornPlank));
         public Transform CrossLashing(Transform parent, Vector3 at, float beam, Vector3 logAt, float log) => PartsDrawn.Draw(parent, "Lashing", WreckParts.CrossLashing(at, beam, logAt, log), BuildingKit.Of(KitLook.Rope));
+        public Transform FlaxBundle(Transform parent, float wide, float high, float length) => PartsDrawn.Draw(parent, "Bundle", CarriedParts.FlaxBundle(wide, high, length), BuildingKit.Of(KitLook.Flax));
+        public Transform ResinLump(Transform parent, float size) => PartsDrawn.Draw(parent, "Lump", CarriedParts.ResinLump(size), BuildingKit.Of(KitLook.Resin));
+        public Transform SailRoll(Transform parent, float thick, float length) => PartsDrawn.Draw(parent, "Roll", CarriedParts.SailRoll(thick, length), BuildingKit.Of(KitLook.Cloth));
+        public Transform ClothStrip(Transform parent, Vector3 size) => PartsDrawn.Draw(parent, "Strip", CarriedParts.ClothStrip(size), BuildingKit.Of(KitLook.Cloth));
         public Transform RolledSail(Transform parent, float spar, float rolled, float rolledLong, float rolledAt) => PartsDrawn.Draw(parent, "Spar and rolled sail", WreckParts.RolledSail(spar, rolled, rolledLong, rolledAt), BuildingKit.Of(KitLook.Log));
     }
 }

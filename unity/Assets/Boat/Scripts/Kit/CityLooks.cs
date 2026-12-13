@@ -88,7 +88,7 @@ public static class CityLooks
         { Cloth, (KitLook.Cloth, T(0.9247312, 0.95402296, 1)) },
         { SailLook, (KitLook.Sail, T(0.94623655, 0.9655172, 0.972973)) },
         { WornPlank, (KitLook.WornPlank, T(1.0714286, 1.122449, 1.15)) },
-        { Tarred, (KitLook.Tarred, T(1, 1.5000001, 2.1666666)) },
+        { Tarred, (KitLook.Tarred, T(1.3636364, 1.1250001, 1.2380952)) },
         { FreshPlank, (KitLook.FreshPlank, T(1.48, 1.4285715, 1.3125)) },
         { Stone, (KitLook.Stone, T(1.631579, 1.6216217, 1.6)) },
         { Thatch, (KitLook.Thatch, T(0.62, 0.56, 0.46)) },
