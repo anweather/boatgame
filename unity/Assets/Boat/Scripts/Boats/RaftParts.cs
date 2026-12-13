@@ -4,9 +4,9 @@ using UnityEngine;
 // The log raft's look as building-kit parts (C175, the user: "the steering post and rowing oars on the raft are floating"), in her own frame (+z forward, +x to starboard, her logs' crowns at y = 0): her logs of a few lengths, the middle ones longest and their bows drawn in, each cross beam lashed to every log it lies on, the chocks and thole pins her oars and steering oar work between, the mast's partner and collar, and the oars, steering oar and tiller in their own pivots' frames, every part touching what holds it. ShipMesh draws them; RaftPartsTests hold that nothing hangs in the air.
 public static class RaftParts
 {
-    public const float Lash = 0.025f, Rope = 0.022f, Frap = 40f;
+    public const float Lash = 0.025f, Rope = 0.022f, Frap = 40f, FrapOver = Rope;
     public const int BeamTurns = 4, LogTurns = 3, PinTurns = 2, Strands = 3;
-    public const float ChockHigh = 0.085f, PinThick = 0.04f, PinHigh = 0.28f, PinApart = 0.07f;
+    public const float ChockHigh = 0.085f, PinThick = 0.04f, PinHigh = 0.28f, PinApart = 0.07f, PinSunk = 0.01f, EndProud = 0.001f;
     public const float OarDrop = 18f, OarThick = 0.055f, OarInboard = 0.45f, OarBladeLong = 0.6f, OarBladeWide = 0.17f, OarBladeThick = 0.035f;
     public const float LoomThick = 0.07f, SteerBladeLong = 0.8f, SteerBladeHigh = 0.42f, SteerBladeThick = 0.045f, TillerThick = 0.05f;
 
@@ -94,8 +94,8 @@ public static class RaftParts
             float d = r.LogThick(i);
             var log = P(ShipParts.Kind.Keel, KitLook.Log, ShipParts.Shape.Hewn, new Vector3(r.LogX(i), -d * 0.5f, r.LogMiddle(i)), new Vector3(d, d, r.LogLong(i)), Quaternion.identity);
             list.Add(log);
-            list.Add(P(ShipParts.Kind.Rung, KitLook.Sealed, ShipParts.Shape.Round, ShipMesh.HewnEnd(log, false) + Vector3.forward * 0.004f, new Vector3(d * 0.55f, d * 0.55f, 0.014f), Quaternion.identity));
-            list.Add(P(ShipParts.Kind.Rung, KitLook.Sealed, ShipParts.Shape.Round, ShipMesh.HewnEnd(log, true) - Vector3.forward * 0.004f, new Vector3(d * 0.4f, d * 0.4f, 0.014f), Quaternion.identity));
+            list.Add(P(ShipParts.Kind.Rung, KitLook.Sealed, ShipParts.Shape.Round, ShipMesh.HewnEnd(log, false) + Vector3.forward * EndProud, new Vector3(d * 0.55f, d * 0.55f, 0.014f), Quaternion.identity));
+            list.Add(P(ShipParts.Kind.Rung, KitLook.Sealed, ShipParts.Shape.Round, ShipMesh.HewnEnd(log, true) - Vector3.forward * EndProud, new Vector3(d * 0.4f, d * 0.4f, 0.014f), Quaternion.identity));
         }
         if (r.logs < 2) return list;
         for (int b = 0; b < 2; b++)
@@ -110,7 +110,7 @@ public static class RaftParts
                 {
                     Turns(list, new Vector3(x, -d * 0.5f, z + side * (t * 0.5f + Rope * 3f)), Quaternion.identity, d, LogTurns);
                     float top = r.BeamY + t * 0.5f, bottom = -d;
-                    list.Add(P(ShipParts.Kind.Collar, KitLook.Rope, ShipParts.Shape.Torus, new Vector3(x, (top + bottom) * 0.5f, z), new Vector3(top - bottom + 2f * Rope, top - bottom + 2f * Rope, Rope), Quaternion.Euler(0f, 90f + side * Frap, 0f)));
+                    list.Add(P(ShipParts.Kind.Collar, KitLook.Rope, ShipParts.Shape.Torus, new Vector3(x, (top + bottom) * 0.5f, z), new Vector3(top - bottom + 2f * Rope + (side > 0f ? 2f : 1f) * FrapOver, top - bottom + 2f * Rope + (side > 0f ? 2f : 1f) * FrapOver, Rope), Quaternion.Euler(0f, 90f + side * Frap, 0f)));
                 }
             }
         }
@@ -129,7 +129,7 @@ public static class RaftParts
             P(ShipParts.Kind.Tread, KitLook.Log, ShipParts.Shape.Box, new Vector3((inner + outer) * 0.5f, (top + bottom) * 0.5f, 0f), new Vector3(Mathf.Abs(outer - inner), top - bottom, 0.16f), Quaternion.identity),
         };
         foreach (float z in new[] { -PinApart, PinApart })
-            list.Add(P(ShipParts.Kind.Post, Wood, ShipParts.Shape.Round, new Vector3(pivot.x, bottom + PinHigh * 0.5f, z), new Vector3(PinThick, PinThick, PinHigh), Upright));
+            list.Add(P(ShipParts.Kind.Post, Wood, ShipParts.Shape.Round, new Vector3(pivot.x, bottom + PinSunk + PinHigh * 0.5f, z), new Vector3(PinThick, PinThick, PinHigh), Upright));
         Turns(list, new Vector3(pivot.x, pivot.y + OarThick * 0.5f + 0.06f, 0f), Upright, PinApart * 2f + PinThick, PinTurns);
         float chockX = (inner + outer) * 0.5f, chockWide = Mathf.Abs(outer - inner);
         foreach (float k in new[] { -0.32f, 0.32f })
@@ -166,7 +166,7 @@ public static class RaftParts
             P(ShipParts.Kind.Tread, KitLook.Log, ShipParts.Shape.Box, new Vector3(0f, (top + bottom) * 0.5f, aft + 0.09f), new Vector3(r.Log * 2.4f, top - bottom, 0.18f), Quaternion.identity),
         };
         foreach (float x in new[] { -PinApart, PinApart })
-            list.Add(P(ShipParts.Kind.Post, Wood, ShipParts.Shape.Round, new Vector3(x, bottom + PinHigh * 0.5f, pivot.z), new Vector3(PinThick, PinThick, PinHigh), Upright));
+            list.Add(P(ShipParts.Kind.Post, Wood, ShipParts.Shape.Round, new Vector3(x, bottom + PinSunk + PinHigh * 0.5f, pivot.z), new Vector3(PinThick, PinThick, PinHigh), Upright));
         Turns(list, new Vector3(0f, pivot.y + LoomThick * 0.5f + 0.06f, pivot.z), Upright, PinApart * 2f + PinThick, PinTurns);
         foreach (float k in new[] { -0.36f, 0.36f })
             Lashed(list, new Vector3(k * r.Log * 2.4f, (top + bottom) * 0.5f, aft + 0.09f), AlongX, 0.18f, top - bottom);

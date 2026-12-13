@@ -360,7 +360,7 @@ public sealed class BoatGear
 
         painterCleat = anchor.cleat + new Vector3(-Mathf.Min(0.4f, beamHalf * 0.5f), -0.15f, -0.05f);
         painterRest = painterCleat + new Vector3(0f, -0.05f, -0.12f);
-        if (kept) painterRest.y = Floor(painterRest.x, painterRest.z, 0.13f) + 0.03f;
+        if (kept) painterRest.y = Floor(painterRest.x, painterRest.z, 0.13f) + 0.024f;
         painter = AddHandle(look, Grip.Painter, 0, painterRest);
         painter.carried = true;
         BoatLook.Round(painter.transform, "Painter coil", rope, Vector3.zero, 0.26f, 0.06f, Quaternion.identity);

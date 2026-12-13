@@ -5,7 +5,7 @@ using UnityEngine;
 public static class SmallBoatParts
 {
     public const int RailPieces = 14;
-    public const float RailThick = 0.05f, RailHigh = 0.035f, CapLong = 0.32f, ThwartWide = 0.16f, ThwartThick = 0.035f;
+    public const float RailThick = 0.05f, RailHigh = 0.035f, CapLong = 0.32f, ThwartWide = 0.16f, ThwartThick = 0.035f, CapIn = 0.012f;
     public const KitLook Rail = KitLook.WornPlank, Plank = KitLook.WornPlank, Wood = KitLook.Log;
 
     static ShipParts.Part P(ShipParts.Kind kind, KitLook look, ShipParts.Shape shape, Vector3 at, Vector3 size, Quaternion turn) => new(kind, look, shape, at, size, turn, "a carved boat");
@@ -25,11 +25,11 @@ public static class SmallBoatParts
                 var a = GunwaleAt(d, z0, side) + Vector3.up * (RailHigh * 0.5f);
                 var b = GunwaleAt(d, z1, side) + Vector3.up * (RailHigh * 0.5f);
                 var along = b - a;
-                list.Add(P(ShipParts.Kind.HandRail, Rail, ShipParts.Shape.Round, (a + b) * 0.5f, new Vector3(RailThick, RailHigh, along.magnitude + RailThick * 0.6f), Quaternion.LookRotation(along, Vector3.up)));
+                list.Add(P(ShipParts.Kind.HandRail, Rail, ShipParts.Shape.Round, (a + b) * 0.5f, new Vector3(RailThick, RailHigh, along.magnitude), Quaternion.LookRotation(along, Vector3.up)));
             }
         foreach (int end in new[] { -1, 1 })
         {
-            float z = end * (d.length * 0.5f - CapLong * 0.5f);
+            float z = end * (d.length * 0.5f - CapLong * 0.5f - CapIn);
             float top = HullPlan.TopAt(d, z);
             list.Add(P(ShipParts.Kind.Cap, Rail, ShipParts.Shape.Pointed, new Vector3(0f, top + RailHigh * 0.3f, z), new Vector3(HullPlan.HalfWidth(d, z) * 2f + RailThick, RailHigh * 1.6f, CapLong), end > 0 ? Quaternion.identity : Quaternion.Euler(0f, 180f, 0f)));
         }
@@ -44,7 +44,7 @@ public static class SmallBoatParts
             float half = HullPlan.HalfWidth(d, z), y = HullPlan.TopAt(d, z) - ThwartThick * 0.5f - 0.01f;
             list.Add(P(ShipParts.Kind.Board, Plank, ShipParts.Shape.Box, new Vector3(0f, y, z), new Vector3(half * 2f + RailThick * 0.6f, ThwartThick, ThwartWide), Quaternion.identity));
             foreach (int side in new[] { -1, 1 })
-                RaftParts.Lashed(list, new Vector3(side * (half - 0.02f), y + 0.01f, z), Quaternion.Euler(0f, 90f, 0f), ThwartWide, ThwartThick + RailHigh + 0.02f);
+                RaftParts.Lashed(list, new Vector3(side * (half - 0.03f), y + 0.01f, z), Quaternion.Euler(0f, 90f, 0f), ThwartWide, ThwartThick + RailHigh + 0.02f);
         }
         return list;
     }

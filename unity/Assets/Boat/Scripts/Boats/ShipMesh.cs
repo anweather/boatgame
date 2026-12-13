@@ -215,8 +215,8 @@ public static class ShipMesh
         piece.Flat(c[1], c[3], c[7], c[5], y, z, p.Right);
         piece.Flat(c[0], c[1], c[5], c[4], x, z, -p.Up);
         piece.Flat(c[2], c[6], c[7], c[3], z, x, p.Up);
-        piece.Flat(c[0], c[2], c[3], c[1], y, x, -p.Forward);
-        piece.Flat(c[4], c[5], c[7], c[6], x, y, p.Forward);
+        if (!p.backButted) piece.Flat(c[0], c[2], c[3], c[1], y, x, -p.Forward);
+        if (!p.foreButted) piece.Flat(c[4], c[5], c[7], c[6], x, y, p.Forward);
     }
 
     static void Planked(Piece piece, ShipParts.Part p)
@@ -252,8 +252,8 @@ public static class ShipMesh
         Skin(1, 3, 7, 5, p.Right);
         Face(0, 1, 5, 4, -p.Up);
         Face(2, 6, 7, 3, p.Up);
-        Face(0, 2, 3, 1, -p.Forward);
-        Face(4, 5, 7, 6, p.Forward);
+        if (!p.backButted) Face(0, 2, 3, 1, -p.Forward);
+        if (!p.foreButted) Face(4, 5, 7, 6, p.Forward);
     }
 
     static Vector3 Around(ShipParts.Part p, int k, int sides, float swell)

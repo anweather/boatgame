@@ -73,6 +73,8 @@ public sealed class BoatRowing
         }
     }
 
+    public const float OarAbove = 0.012f;
+
     internal void Build(Transform look, float beamHalf)
     {
         var design = boat.design;
@@ -83,7 +85,7 @@ public sealed class BoatRowing
             int side = i == 0 ? -1 : 1;
             var oar = new GameObject(side < 0 ? "Port oar" : "Starboard oar").transform;
             oar.SetParent(look, false);
-            oar.localPosition = new Vector3(side * beamHalf, 0.05f, 0f);
+            oar.localPosition = new Vector3(side * beamHalf, 0.05f + (Carved(design) && side > 0 ? OarAbove : 0f), 0f);
             oarVisual[i] = oar;
             float length = Mathf.Clamp(design.beam * 1.4f, 2f, 4.2f);
             if (Raft(design) || Carved(design))

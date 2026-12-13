@@ -98,7 +98,7 @@ public static class WorkbenchFaults
             var mesh = f.sharedMesh;
             var verts = mesh.vertices;
             var tris = mesh.triangles;
-            var m = r.localToWorldMatrix;
+            var m = vessel.transform.worldToLocalMatrix * r.localToWorldMatrix;
             int owner = names.Count;
             names.Add(string.Join("/", PathOf(vessel, r)));
             for (int i = 0; i < tris.Length; i++) { corners.Add(m.MultiplyPoint3x4(verts[tris[i]])); if (i % 3 == 0) owners.Add(owner); }
@@ -108,7 +108,7 @@ public static class WorkbenchFaults
         foreach (var (a, b, at) in BoatWorkbenchPlan.Fighting(corners, owners))
         {
             s.fighting++;
-            var local = vessel.transform.InverseTransformPoint((corners[3 * at] + corners[3 * at + 1] + corners[3 * at + 2]) / 3f);
+            var local = (corners[3 * at] + corners[3 * at + 1] + corners[3 * at + 2]) / 3f;
             s.fightingNames.Add((a == b ? names[a] + " (itself)" : names[a] + " ~ " + names[b]) + $" at ({local.x:0.00}, {local.y:0.00}, {local.z:0.00})");
         }
         return s;
