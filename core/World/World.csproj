@@ -146,6 +146,8 @@
     <Compile Include="$(Game)Net/HostClockFollow.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/Sail.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/SailShape.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/SailTrim.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/BoatFittings.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/RaftCrossBeams.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)BoatPlan/SailCloth.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/MastLightning.cs" Link="Game/%(Filename)%(Extension)" />

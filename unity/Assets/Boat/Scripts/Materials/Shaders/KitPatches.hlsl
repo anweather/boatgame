@@ -163,6 +163,9 @@ void KitPassFragment(
 
     SurfaceData surfaceData;
     InitializeStandardLitSurfaceData(input.uv, surfaceData);
+#ifdef KIT_SURFACE_HOOK
+    KIT_SURFACE_HOOK(input, surfaceData);
+#endif
     KitHole hole = (KitHole)0;
     ApplyKitPatches(input.positionWS, input.normalWS, surfaceData, hole);
     ApplyKitGround(input.positionWS, input.normalWS, surfaceData);

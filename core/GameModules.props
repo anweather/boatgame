@@ -493,6 +493,7 @@
     <GameModuleFile Include="$(Game)Boats/Berth.cs"                                      Module="boats" />
     <GameModuleFile Include="$(Game)Boats/Bilge.cs"                                      Module="boats" />
     <GameModuleFile Include="$(Game)Boats/BoatFire.cs"                                   Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/BoatFittings.cs"                               Module="boats" />
     <GameModuleFile Include="$(Game)Boats/BoatLevels.cs"                                 Module="boats" />
     <GameModuleFile Include="$(Game)Boats/BoatPatches.cs"                                Module="boats" />
     <GameModuleFile Include="$(Game)Boats/BoatSane.cs"                                   Module="boats" />
@@ -514,6 +515,7 @@
     <GameModuleFile Include="$(Game)Boats/RollWatch.cs"                                  Module="boats" />
     <GameModuleFile Include="$(Game)Boats/Sail.cs"                                       Module="boats" />
     <GameModuleFile Include="$(Game)Boats/SailShape.cs"                                  Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/SailTrim.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/SeaAnchor.cs"                                  Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipLineHands.cs"                              Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipMesh.cs"                                   Module="boats" />

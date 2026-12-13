@@ -241,6 +241,7 @@ public class BoatStandIns : MonoBehaviour
             var cloth = rig != null ? rig.Find("Boom/Sail") : null;
             if (cloth == null || !cloth.TryGetComponent<MeshFilter>(out var mf) || mf.sharedMesh == null) continue;
             if (cloth.TryGetComponent<Renderer>(out var drawn)) skipped.Add(drawn);
+            if (cloth.Find(BoatRig.BoltRope) is { } rope && rope.TryGetComponent<Renderer>(out var roped)) skipped.Add(roped);
             if (Furled(b, m) || drawn == null || !drawn.enabled) continue;
             var c = mf.sharedMesh.bounds;
             float foot = c.min.y, head = foot + BoatLevels.SailHigh(b.design) * Mathf.Max(b.SailOf(m).set, 0.02f);
