@@ -1,0 +1,5 @@
+# B411: a view given a wind (b407-foam-same-views.txt's whitecaps) taken first, then after a storm whose sky drives the sea, then again: the two whitecaps the same picture, its sea fixed by its own line, not by the view before (tools/check/guards/viewsea.mjs)
+# name  hour  place  yaw  pitch  fov  weather  with  near
+first    11    sea:400,3        out        -6   60  wind=4                            -       -
+storm    5.5   sea:300,1.7    0       0     60  humidity=0.3,storm=12@0:0.8,loose=1.6         -       -
+after    11    sea:400,3        out        -6   60  wind=4                            -       -

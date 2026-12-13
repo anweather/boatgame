@@ -805,12 +805,7 @@ public class ViewTaker : MonoBehaviour
         else sky.driveSea = true;
     }
 
-    public static void SeaOfWind(Sea sea, float wind)
-    {
-        var sw = sea.weather;
-        sw.windStrength = wind;
-        sea.weather = sw;
-    }
+    public static void SeaOfWind(Sea sea, float wind) => sea.weather = SeaWeather.OfWind(wind);
 
     public static bool SettlesTheSea(ViewSpec v) => v.waves || v.wind != null;
 
