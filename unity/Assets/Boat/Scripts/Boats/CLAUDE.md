@@ -132,6 +132,13 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   pole; the gear laid on her hollow (`SmallBoatParts.RestIn`), the anchor stone in its sling. Her hull and sums unchanged.
   The motor canoe has the rails and thwarts and keeps its motor. Views: `tools/views/near/c176-canoe-views.txt` (the
   place `canoe:<x>,<y>,<z>`, the village canoe launched off her yard, in her frame).
+- **The castaway's wreck from kit parts (C176):** `WreckParts` (plain, `core/Tests.Boats/WreckPartsTests.cs`), drawn for the
+  land through `ILandBoats` (`WreckLog`, `BrokenPlank`, `RolledSail`, `CrossLashing`, filled by `LandFacesFilled`): the beach's
+  logs and the frame's logs and cross beams hewn with pale axe-cut ends (the primitives kept for their colliders and the
+  loose things' sums, their own renderer taken away), the frame's beams lashed to its two outer logs in rope turns, the
+  wreck's planks cut square at one end and broken into splinters at the other, the mast's sail rolled and lashed round its
+  spar. Views: `tools/views/near/c176-wreck-views.txt` (the place `castaway:<x>,<y>,<z>,<lookx>,<lookz>` starts the castaway's
+  beginning in the Editor and sets the eye in the frame site's turn).
 - **The rowing place (B318, the user: "it's hard to grab them both"):** every boat with oars (the raft, the canoes, the
   ship) has one more handle, `Grip.Rowing`, laid by `BoatGear.BuildHandles` between its two oars' grips at the oars' place
   (`BoatRowing.Place`; on a raft a small seat beside it, `RowingSeatAft`). One hand closing on it takes both oars at once,

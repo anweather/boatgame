@@ -24,6 +24,10 @@ public interface ILandBoats
 {
     IReadOnlyList<ILandBoat> All { get; }
     bool BellBrings();
+    Transform WreckLog(Transform parent, float thick, float length) => null;
+    Transform BrokenPlank(Transform parent, float length, float wide, float thick, int plank) => null;
+    Transform RolledSail(Transform parent, float spar, float rolled, float rolledLong, float rolledAt) => null;
+    Transform CrossLashing(Transform parent, Vector3 at, float beam, Vector3 logAt, float log) => null;
 }
 
 public interface ILandBoat

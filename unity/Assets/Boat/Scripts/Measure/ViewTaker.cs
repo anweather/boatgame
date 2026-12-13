@@ -169,6 +169,11 @@ public class ViewTaker : MonoBehaviour
             sw.swellLength = 90f;
             sea.weather = sw;
         }
+        if (v.place.StartsWith("castaway", System.StringComparison.Ordinal) && Castaway.Instance != null)
+        {
+            if (!Castaway.Instance.Begun) Castaway.Instance.Begin();
+            for (int f = 0; f < 3000 && Castaway.Instance.Waiting; f++) yield return null;
+        }
         if (!Place(v, out var w, out string why))
         {
             Say($"{v.name}: {why}");
@@ -477,6 +482,16 @@ public class ViewTaker : MonoBehaviour
                     w.eye = frame.TransformPoint(w.onRaft);
                     w.island = frame.position;
                     w.bow = frame.forward;
+                    break;
+                }
+            case "castaway":
+                {
+                    var cast = Castaway.Instance;
+                    if (cast == null || cast.Waiting || !cast.Begun) { why = "the wreck is not laid"; return false; }
+                    var turn = cast.SiteTurn;
+                    w.eye = cast.Site + turn * new Vector3(N(n, 0), N(n, 1), N(n, 2));
+                    w.island = cast.Site + turn * new Vector3(N(n, 3), 0f, N(n, 4));
+                    w.bow = turn * Vector3.forward;
                     break;
                 }
             case "canoe":
