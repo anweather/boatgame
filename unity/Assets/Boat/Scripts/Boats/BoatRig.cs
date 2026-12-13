@@ -550,8 +550,8 @@ public sealed class BoatRig
         trimMesh.MarkDynamic();
         bolt.AddComponent<MeshFilter>().sharedMesh = trimMesh;
         bolt.AddComponent<MeshRenderer>().sharedMaterial = BuildingKit.Of(KitLook.Rope) is { } kitRope ? kitRope : boat.RopeLook;
-        if (!Design.squareSail) BoatLook.Round(pivot, "Boom spar", trim, new Vector3(0f, SailFoot, -Luff - SailWidth * 0.5f), 0.05f, SailWidth, Quaternion.Euler(90f, 0f, 0f));
-        yardVisual = BoatLook.Round(pivot, "Yard", trim, new Vector3(0f, SailFoot + SailHeight, Design.squareSail ? 0f : -SailWidth * 0.5f), 0.06f, SailWidth * (Design.squareSail ? 1.08f : 1f), Quaternion.Euler(90f, 0f, 0f));
+        if (!Design.squareSail) BoatLook.Round(pivot, "Boom spar", trim, new Vector3(0f, SailFoot, -Luff - SailWidth * 0.5f), 0.05f, SailWidth + 2f * SparPast, Quaternion.Euler(90f, 0f, 0f));
+        yardVisual = BoatLook.Round(pivot, "Yard", trim, new Vector3(0f, SailFoot + SailHeight, Design.squareSail ? 0f : -(Luff + SailWidth + SparPast) * 0.5f), 0.06f, Design.squareSail ? SailWidth * 1.08f : Luff + SailWidth + SparPast, Quaternion.Euler(90f, 0f, 0f));
         if (Design.carved && !Design.awash && BuildingKit.Of(KitLook.Pole) is { } spar)
         {
             mastLook.GetComponent<Renderer>().sharedMaterial = spar;
@@ -578,6 +578,7 @@ public sealed class BoatRig
     }
 
     public const string BoltRope = "Bolt rope";
+    public const float SparPast = 0.04f;
 
     public void ClothLooks()
     {

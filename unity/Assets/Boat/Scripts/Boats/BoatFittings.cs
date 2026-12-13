@@ -7,7 +7,7 @@ public static class BoatFittings
     public enum Kind { Pole, Block, Coil, Stone, Pail, Peg, Horn, Cleat, Pennant, Hank }
 
     public const int PoleSides = 8, CoilTurns = 3, CoilSides = 14, StoneRings = 7, StoneSides = 10, PailStaves = 12;
-    public const float PoleTaper = 0.88f, Bevel = 0.12f, StoneLumps = 0.14f;
+    public const float PoleTaper = 0.88f, Bevel = 0.12f, StoneLumps = 0.14f, CleatSeated = 0.15f, HankFanned = 0.15f;
 
     public sealed class Shape
     {
@@ -105,6 +105,7 @@ public static class BoatFittings
 
     public static void Block(Shape s, Vector3 middle, Vector3 size, float bevel)
     {
+        int vertFrom = s.verts.Count, triFrom = s.tris.Count;
         var h = size * 0.5f;
         float bx = h.x * bevel, by = h.y * bevel, bz = h.z * bevel;
         Vector3 P(float x, float y, float z) => middle + new Vector3(x, y, z);
@@ -126,19 +127,31 @@ public static class BoatFittings
             Face(s, P(-h.x + bx, h.y, sz * (h.z - bz)), P(-h.x + bx, h.y - by, sz * h.z), P(h.x - bx, h.y - by, sz * h.z), P(h.x - bx, h.y, sz * (h.z - bz)), Vector2.one * 0.1f);
             Face(s, P(-h.x + bx, -h.y + by, sz * h.z), P(-h.x + bx, -h.y, sz * (h.z - bz)), P(h.x - bx, -h.y, sz * (h.z - bz)), P(h.x - bx, -h.y + by, sz * h.z), Vector2.one * 0.1f);
         }
-        FixWinding(s, middle);
+        for (int sx = -1; sx <= 1; sx += 2)
+            for (int sy = -1; sy <= 1; sy += 2)
+                for (int sz = -1; sz <= 1; sz += 2)
+                    Corner(s, P(sx * (h.x - bx), sy * h.y, sz * (h.z - bz)), P(sx * h.x, sy * (h.y - by), sz * (h.z - bz)), P(sx * (h.x - bx), sy * (h.y - by), sz * h.z), new Vector3(sx, sy, sz).normalized);
+        FixWinding(s, middle, vertFrom, triFrom);
     }
 
-    static void FixWinding(Shape s, Vector3 middle)
+    static void Corner(Shape s, Vector3 a, Vector3 b, Vector3 c, Vector3 n)
     {
-        for (int t = 0; t + 2 < s.tris.Count; t += 3)
+        int i = s.verts.Count;
+        s.verts.Add(a); s.verts.Add(b); s.verts.Add(c);
+        for (int k = 0; k < 3; k++) { s.normals.Add(n); s.uvs.Add(Vector2.one * 0.05f * k); }
+        s.tris.Add(i); s.tris.Add(i + 1); s.tris.Add(i + 2);
+    }
+
+    static void FixWinding(Shape s, Vector3 middle, int vertFrom, int triFrom)
+    {
+        for (int t = triFrom; t + 2 < s.tris.Count; t += 3)
         {
             var a = s.verts[s.tris[t]];
             var n = Vector3.Cross(s.verts[s.tris[t + 1]] - a, s.verts[s.tris[t + 2]] - a);
             var centre = (a + s.verts[s.tris[t + 1]] + s.verts[s.tris[t + 2]]) / 3f;
             if (Vector3.Dot(n, centre - middle) < 0f) (s.tris[t + 1], s.tris[t + 2]) = (s.tris[t + 2], s.tris[t + 1]);
         }
-        for (int i = 0; i < s.verts.Count; i++)
+        for (int i = vertFrom; i < s.verts.Count; i++)
             if (Vector3.Dot(s.normals[i], s.verts[i] - middle) < 0f) s.normals[i] = -s.normals[i];
     }
 
@@ -203,7 +216,7 @@ public static class BoatFittings
             float lat = Mathf.PI * (r / (float)StoneRings - 0.5f);
             for (int k = 0; k <= StoneSides; k++)
             {
-                float lon = k / (float)StoneSides * Mathf.PI * 2f;
+                float lon = r == 0 || r == StoneRings ? 0f : k / (float)StoneSides * Mathf.PI * 2f;
                 var n = new Vector3(Mathf.Cos(lat) * Mathf.Cos(lon), Mathf.Sin(lat), Mathf.Cos(lat) * Mathf.Sin(lon));
                 float lump = 1f + StoneLumps * (Mathf.Sin(lon * 3f + 1.3f) * 0.5f + Mathf.Sin(lat * 4f + lon * 2f) * 0.35f + Mathf.Cos(lon * 5f - lat * 3f) * 0.2f);
                 float flat = n.y < -0.55f ? 0.85f : 1f;
@@ -230,7 +243,8 @@ public static class BoatFittings
             Face(s, O(a0, rFoot, -1f), O(a1, rFoot, -1f), O(a1, rTop, 1f), O(a0, rTop, 1f), new Vector2(0.25f, 1f));
             Face(s, O(a1, rFoot - t, -1f), O(a0, rFoot - t, -1f), O(a0, rTop - t, 1f), O(a1, rTop - t, 1f), new Vector2(0.25f, 1f));
             Face(s, O(a0, rTop - t, 1f), O(a1, rTop - t, 1f), O(a1, rTop, 1f), O(a0, rTop, 1f), new Vector2(0.25f, 0.05f));
-            Face(s, O(a0, rFoot - t, -0.8f), O(a1, rFoot - t, -0.8f), O(a1, 0f, -0.8f), O(a0, 0f, -0.8f), new Vector2(0.25f, 0.4f));
+            float whole = (k + 1f) / PailStaves * Mathf.PI * 2f;
+            Face(s, O(a0, rFoot - t, -0.8f), O(whole, rFoot - t, -0.8f), O(whole, 0f, -0.8f), O(a0, 0f, -0.8f), new Vector2(0.25f, 0.4f));
         }
         for (int t = 0; t < s.tris.Count; t += 3)
         {
@@ -246,7 +260,7 @@ public static class BoatFittings
     {
         Block(s, new Vector3(0f, -0.25f, 0f), new Vector3(0.55f, 0.5f, 0.7f), 0.25f);
         var horn = new Shape();
-        Lathe(horn, new[] { (0f, -1f), (0.5f, -1f), (0.42f, 0f), (0.3f, 0.8f), (0f, 1f) }, 8, false);
+        Lathe(horn, new[] { (0.5f, -1f), (0.42f, 0f), (0.3f, 0.8f), (0f, 1f) }, 8, false);
         for (int side = -1; side <= 1; side += 2)
         {
             int start = s.verts.Count;
@@ -260,7 +274,7 @@ public static class BoatFittings
             }
             foreach (int t in horn.tris) s.tris.Add(start + t);
         }
-        Block(s, new Vector3(0f, 0.25f, 0f), new Vector3(0.35f, 0.5f, 0.45f), 0.2f);
+        Block(s, new Vector3(0f, 0.25f - CleatSeated, 0f), new Vector3(0.35f, 0.5f, 0.45f), 0.2f);
     }
 
     static void Pennant(Shape s)
@@ -304,7 +318,7 @@ public static class BoatFittings
             {
                 var v = s.verts[i];
                 var turned = Quaternion.Euler(90f, 0f, tilt * 57f) * new Vector3(v.x * 0.9f, v.y, v.z * 1.9f);
-                s.verts[i] = turned * 0.5f + new Vector3(0.04f * (t - 1.5f), 0f, 0f);
+                s.verts[i] = turned * 0.5f + new Vector3(0.04f * (t - 1.5f), 0f, HankFanned * (t - 1.5f));
                 s.normals[i] = Quaternion.Euler(90f, 0f, tilt * 57f) * s.normals[i];
             }
         }

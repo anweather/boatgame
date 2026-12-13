@@ -24,10 +24,13 @@ public static class ShipParts
         public readonly Quaternion turn;
         public readonly string owner;
         readonly Vector3[] cut;
+        public readonly bool backButted, foreButted;
 
-        public Part(Kind kind, KitLook look, Shape shape, Vector3 at, Vector3 size, Quaternion turn, string owner, Vector3[] cut = null)
+        public Part(Kind kind, KitLook look, Shape shape, Vector3 at, Vector3 size, Quaternion turn, string owner, Vector3[] cut = null, bool backButted = false, bool foreButted = false)
         {
             this.cut = cut;
+            this.backButted = backButted;
+            this.foreButted = foreButted;
             this.kind = kind;
             this.look = look;
             this.shape = shape;
@@ -44,6 +47,8 @@ public static class ShipParts
         public int Triangles => Cost(shape);
 
         public bool Cut => cut != null;
+
+        public Part Butted(bool back, bool fore) => new Part(kind, look, shape, at, size, turn, owner, cut, backButted || back, foreButted || fore);
 
         public Vector3[] Corners()
         {
@@ -121,7 +126,7 @@ public static class ShipParts
     public const int Strakes = 16, WaleLow = 10, WaleHigh = 13;
     public const float StrakeThick = 0.08f, WaleThick = 0.2f, WaleProud = 0.1f, PlankStep = 1f, CastlePlank = 0.3f;
     public const float SweepPower = 3f, SweepFrom = 0f, BulwarkHigh = 0.45f, CastleRise = 0.35f, ForeRise = 0.5f;
-    public const float BoardPitch = 0.2f, BoardGap = 0.01f, BoardThick = 0.06f, BoardLongest = 6f, WaterwayWide = 0.3f, WaterwayThick = 0.07f;
+    public const float BoardPitch = 0.2f, BoardGap = 0.01f, BoardThick = 0.06f, BoardLongest = 6f, WaterwayWide = 0.3f, WaterwayThick = 0.085f, WaterwayStep = 0.012f, RimProud = 0.01f, RimStep = 0.008f, TransomInto = 0.008f, Inset = 0.008f, JambSunk = 0.006f, SashIn = 0.01f;
     public const float BeamHigh = 0.14f, BeamWide = 0.18f, BeamEvery = 1f;
     public const float PostEvery = 0.3f, PostThick = 0.08f, PostHigh = 0.55f, RailThick = 0.1f, CapWide = 0.14f, CapThick = 0.05f, RailFloorHigh = 0.9f;
     public const float TreadThick = 0.05f, StringerDeep = 0.25f, StringerThick = 0.06f, CoamingHigh = 0.25f, CoamingThick = 0.1f;
@@ -203,13 +208,36 @@ public static class ShipParts
         Ladders();
         WheelAndPole();
         All.AddRange(StoresAboard.Parts());
+        ButtEnds();
+    }
+
+    static void ButtEnds()
+    {
+        var backs = new Dictionary<string, int>();
+        for (int i = 0; i < All.Count; i++)
+            if (All[i].Cut) backs[EndKey(All[i].Corners(), 0)] = i;
+        for (int i = 0; i < All.Count; i++)
+        {
+            if (!All[i].Cut || !backs.TryGetValue(EndKey(All[i].Corners(), 4), out int j) || j == i) continue;
+            All[i] = All[i].Butted(false, true);
+            All[j] = All[j].Butted(true, false);
+        }
+    }
+
+    static string EndKey(Vector3[] c, int from)
+    {
+        var keys = new List<string>();
+        for (int k = from; k < from + 4; k++) keys.Add(Mathf.RoundToInt(c[k].x * 1000f) + "," + Mathf.RoundToInt(c[k].y * 1000f) + "," + Mathf.RoundToInt(c[k].z * 1000f));
+        keys.Sort(string.CompareOrdinal);
+        return string.Join(";", keys);
     }
 
     static void Add(Kind kind, KitLook look, Shape shape, Vector3 at, Vector3 size, Quaternion turn, string owner) =>
         All.Add(new Part(kind, look, shape, at, size, turn, owner));
 
-    static void Between(Kind kind, KitLook look, Shape shape, Vector3 a, Vector3 b, float wide, float high, string owner, Vector3 up)
+    static void Between(Kind kind, KitLook look, Shape shape, Vector3 a, Vector3 b, float wide, float high, string owner, Vector3 up, bool inset = false)
     {
+        if (inset) { wide -= Inset; high -= Inset; }
         var along = b - a;
         if (along.sqrMagnitude < 1e-6f) return;
         var way = along.normalized;
@@ -352,7 +380,7 @@ public static class ShipParts
                         float y0 = r.floor + (r.ceiling - r.floor) * i / n, y1 = r.floor + (r.ceiling - r.floor) * (i + 1) / n;
                         var a = new Vector3(side * (InsideFace(z, y0) - RibProud * 0.5f), y0, z);
                         var b = new Vector3(side * (InsideFace(z, y1) - RibProud * 0.5f), y1, z);
-                        Between(Kind.Frame, KitLook.Tarred, Shape.Box, a - (b - a).normalized * 0.02f, b + (b - a).normalized * 0.02f, RibWide, RibProud, "the hull's frames", Vector3.right * side);
+                        Between(Kind.Frame, KitLook.Tarred, Shape.Box, a - (b - a).normalized * 0.02f, b + (b - a).normalized * 0.02f, RibWide, RibProud, "the hull's frames", Vector3.right * side, i % 2 == 1);
                     }
                 }
         }
@@ -448,17 +476,18 @@ public static class ShipParts
             }
 
         float keelAft = -ShipPlan.Length * 0.5f * ShipPlan.KeelLength, keelFore = -keelAft;
+        int keelPiece = 0;
         foreach (var (z0, z1) in Steps(keelAft, keelFore, PlankStep))
         {
             float d0 = KeelDepthAt(z0, keelFore), d1 = KeelDepthAt(z1, keelFore);
             var a = new Vector3(0f, HullPlan.BottomAt(D, z0) - d0 * 0.5f, z0);
             var b = new Vector3(0f, HullPlan.BottomAt(D, z1) - d1 * 0.5f, z1);
-            Between(Kind.Keel, KitLook.Tarred, Shape.Box, a, b + (b - a).normalized * 0.02f, Keel, (d0 + d1) * 0.5f, owner, Vector3.up);
+            Between(Kind.Keel, KitLook.Tarred, Shape.Box, a, b + (b - a).normalized * 0.02f, Keel, (d0 + d1) * 0.5f, owner, Vector3.up, keelPiece++ % 2 == 1);
         }
 
         Vector3 Bez(float t) => StemLine(t);
         const int stemPieces = 10;
-        for (int i = 0; i < stemPieces; i++) Between(Kind.Stem, KitLook.Tarred, Shape.Box, Bez(i / (float)stemPieces), Bez((i + 1) / (float)stemPieces) + (Bez((i + 1) / (float)stemPieces) - Bez(i / (float)stemPieces)).normalized * 0.03f, StemThick, StemDeep, owner, Vector3.right);
+        for (int i = 0; i < stemPieces; i++) Between(Kind.Stem, KitLook.Tarred, Shape.Box, Bez(i / (float)stemPieces), Bez((i + 1) / (float)stemPieces) + (Bez((i + 1) / (float)stemPieces) - Bez(i / (float)stemPieces)).normalized * 0.03f, StemThick, StemDeep, owner, Vector3.right, i % 2 == 1);
 
         var sternFoot = new Vector3(0f, HullPlan.BottomAt(D, keelAft) - KeelEnds * 0.5f, keelAft);
         var sternBottom = new Vector3(0f, HullPlan.BottomAt(D, ShipPlan.Stern), ShipPlan.Stern - 0.05f);
@@ -478,33 +507,35 @@ public static class ShipParts
         const string owner = "the flat stern";
         float z = ShipPlan.Stern - 0.04f, bottom = HullPlan.BottomAt(D, ShipPlan.Stern), top = CastleTop(ShipPlan.Stern);
         const float high = 0.25f;
-        for (float y = bottom; y < top - 0.01f; y += high)
+        int row = 0;
+        for (float y = bottom; y < top - 0.01f; y += high, row++)
         {
+            float into = (row % 2) * TransomInto;
             float y1 = Mathf.Min(y + high, top), mid = (y + y1) * 0.5f;
             float half = SternHalfAt(Mathf.Min(mid, y1));
             var cuts = new List<(float from, float to)>();
             foreach (var w in ShipPlan.SternWindows)
                 if (mid > w.middle.y - w.high * 0.5f - FrameThick && mid < w.middle.y + w.high * 0.5f + FrameThick)
-                    cuts.Add((w.middle.x - w.wide * 0.5f - FrameThick, w.middle.x + w.wide * 0.5f + FrameThick));
+                    cuts.Add((w.middle.x - w.wide * 0.5f - (FrameThick - SashIn) + into, w.middle.x + w.wide * 0.5f + (FrameThick - SashIn) - into));
             cuts.Sort((p, q) => p.from.CompareTo(q.from));
-            float at = -half;
+            float at = -half + into;
             foreach (var (from, to) in cuts)
             {
-                if (from > at) Add(Kind.Transom, KitLook.Tarred, Shape.Box, new Vector3((at + from) * 0.5f, mid, z), new Vector3(from - at, y1 - y + 0.01f, StrakeThick), Quaternion.identity, owner);
+                if (from > at) Add(Kind.Transom, KitLook.Tarred, Shape.Box, new Vector3((at + from) * 0.5f, mid, z), new Vector3(from - at, y1 - y, StrakeThick), Quaternion.identity, owner);
                 at = Mathf.Max(at, to);
             }
-            if (half > at) Add(Kind.Transom, KitLook.Tarred, Shape.Box, new Vector3((at + half) * 0.5f, mid, z), new Vector3(half - at, y1 - y + 0.01f, StrakeThick), Quaternion.identity, owner);
+            if (half - into > at) Add(Kind.Transom, KitLook.Tarred, Shape.Box, new Vector3((at + half - into) * 0.5f, mid, z), new Vector3(half - into - at, y1 - y, StrakeThick), Quaternion.identity, owner);
         }
         Between(Kind.Sternpost, KitLook.Tarred, Shape.Box, new Vector3(0f, bottom, ShipPlan.Stern - 0.1f), new Vector3(0f, top + 0.2f, ShipPlan.Stern - 0.1f), StemThick, 0.12f, owner, Vector3.forward);
         foreach (var w in ShipPlan.SternWindows)
         {
             var m = new Vector3(w.middle.x, w.middle.y, z);
-            Add(Kind.Window, KitLook.Opening, Shape.Box, m, new Vector3(w.wide, w.high, 0.02f), Quaternion.identity, owner);
-            float hw = w.wide * 0.5f + FrameThick * 0.5f, hh = w.high * 0.5f + FrameThick * 0.5f;
-            Add(Kind.WindowFrame, KitLook.FreshPlank, Shape.Box, m + new Vector3(0f, hh, -0.03f), new Vector3(w.wide + FrameThick * 2f, FrameThick, 0.1f), Quaternion.identity, owner);
-            Add(Kind.WindowFrame, KitLook.FreshPlank, Shape.Box, m + new Vector3(0f, -hh, -0.03f), new Vector3(w.wide + FrameThick * 2f, FrameThick, 0.1f), Quaternion.identity, owner);
-            Add(Kind.WindowFrame, KitLook.FreshPlank, Shape.Box, m + new Vector3(-hw, 0f, -0.03f), new Vector3(FrameThick, w.high, 0.1f), Quaternion.identity, owner);
-            Add(Kind.WindowFrame, KitLook.FreshPlank, Shape.Box, m + new Vector3(hw, 0f, -0.03f), new Vector3(FrameThick, w.high, 0.1f), Quaternion.identity, owner);
+            Add(Kind.Window, KitLook.Opening, Shape.Box, m, new Vector3(w.wide + SashIn, w.high + SashIn, 0.02f), Quaternion.identity, owner);
+            float side = FrameThick - SashIn, hw = w.wide * 0.5f + side * 0.5f, hh = w.high * 0.5f + FrameThick * 0.5f;
+            Add(Kind.WindowFrame, KitLook.FreshPlank, Shape.Box, m + new Vector3(0f, hh, -0.03f), new Vector3(w.wide + side * 2f, FrameThick, 0.1f), Quaternion.identity, owner);
+            Add(Kind.WindowFrame, KitLook.FreshPlank, Shape.Box, m + new Vector3(0f, -hh, -0.03f), new Vector3(w.wide + side * 2f, FrameThick, 0.1f), Quaternion.identity, owner);
+            Add(Kind.WindowFrame, KitLook.FreshPlank, Shape.Box, m + new Vector3(-hw, 0f, -0.03f), new Vector3(side, w.high, 0.1f), Quaternion.identity, owner);
+            Add(Kind.WindowFrame, KitLook.FreshPlank, Shape.Box, m + new Vector3(hw, 0f, -0.03f), new Vector3(side, w.high, 0.1f), Quaternion.identity, owner);
             Add(Kind.WindowFrame, KitLook.FreshPlank, Shape.Box, m + new Vector3(0f, 0f, -0.03f), new Vector3(0.04f, w.high, 0.06f), Quaternion.identity, owner);
             Openings.Add(new Opening(w.name, OpeningKind.Window, w.middle, w.wide, w.high));
         }
@@ -607,16 +638,20 @@ public static class ShipParts
     static void Waterways(Floor f)
     {
         foreach (float side in new[] { -1f, 1f })
+        {
+            int piece = 0;
             foreach (var (z0, z1) in Steps(f.aft, f.fore, 0.5f))
             {
                 float h0 = f.HalfAt(z0), h1 = f.HalfAt(z1);
                 float mid0 = h0 - WaterwayWide * 0.5f + 0.015f, mid1 = h1 - WaterwayWide * 0.5f + 0.015f;
-                var a = new Vector3(side * mid0, f.y - WaterwayThick * 0.5f + 0.01f, z0);
-                var b = new Vector3(side * mid1, f.y - WaterwayThick * 0.5f + 0.01f, z1);
+                float thick = WaterwayThick - (piece % 2) * WaterwayStep, lower = (piece++ % 2) * WaterwayStep * 0.5f;
+                var a = new Vector3(side * mid0, f.y - thick * 0.5f + 0.01f - lower, z0);
+                var b = new Vector3(side * mid1, f.y - thick * 0.5f + 0.01f - lower, z1);
                 var way = (b - a).normalized;
                 float stretch = 0.02f + (WaterwayWide + 0.03f) * Mathf.Abs(mid1 - mid0) / Mathf.Max(z1 - z0, 1e-3f);
-                Add(Kind.Waterway, KitLook.Sealed, Shape.Box, (a + b) * 0.5f, new Vector3(WaterwayWide + 0.03f, WaterwayThick, (b - a).magnitude + stretch), Quaternion.LookRotation(way, Vector3.up), f.name);
+                Add(Kind.Waterway, KitLook.Sealed, Shape.Box, (a + b) * 0.5f, new Vector3(WaterwayWide + 0.03f, thick, (b - a).magnitude + stretch), Quaternion.LookRotation(way, Vector3.up), f.name);
             }
+        }
     }
 
     static void BeamsUnder(Floor f)
@@ -674,7 +709,7 @@ public static class ShipParts
         Openings.Add(new Opening(hatch, OpeningKind.Hatch, new Vector3(0f, y, (a + f) * 0.5f), h * 2f, f - a));
     }
 
-    static void RailRun(string name, IList<Vector3> feet, IList<float> tops, float floor, bool posts = true, float skipNearX = -1f)
+    static void RailRun(string name, IList<Vector3> feet, IList<float> tops, float floor, bool posts = true, float skipNearX = -1f, bool endPosts = true)
     {
         for (int i = 0; i + 1 < feet.Count; i++)
         {
@@ -683,7 +718,7 @@ public static class ShipParts
             var ta = new Vector3(a.x, tops[i], a.z);
             var tb = new Vector3(b.x, tops[i + 1], b.z);
             var ext = (tb - ta).normalized * 0.03f;
-            Between(Kind.Rail, KitLook.Sealed, Shape.Box, ta - ext, tb + ext, RailThick, RailThick * 0.8f, name, Vector3.up);
+            Between(Kind.Rail, KitLook.Sealed, Shape.Box, ta - ext, tb + ext, RailThick, RailThick * 0.8f, name, Vector3.up, i % 2 == 1);
             Walls.Add(new Wall(name, new Vector2(a.x, a.z), new Vector2(b.x, b.z), floor, Mathf.Min(tops[i], tops[i + 1]), true));
             if (!posts) continue;
             float len = new Vector2(b.x - a.x, b.z - a.z).magnitude;
@@ -693,6 +728,7 @@ public static class ShipParts
                 float u = k / (float)n;
                 var foot = Vector3.Lerp(a, b, u);
                 if (skipNearX >= 0f && Mathf.Abs(foot.x) < skipNearX) continue;
+                if (!endPosts && ((i == 0 && k == 0) || (i + 2 == feet.Count && k == n))) continue;
                 float top = Mathf.Lerp(tops[i], tops[i + 1], u) - RailThick * 0.4f;
                 if (top - foot.y < 0.05f) continue;
                 Between(Kind.Post, KitLook.FreshPlank, Shape.Turned, foot, new Vector3(foot.x, top, foot.z), PostThick, PostThick, name, Vector3.forward);
@@ -713,7 +749,7 @@ public static class ShipParts
 
         float sternHalf = Half(ShipPlan.Stern) - 0.05f, sternZ = ShipPlan.Stern + 0.06f, sternTop = CastleTop(ShipPlan.Stern);
         Add(Kind.Cap, KitLook.Sealed, Shape.Box, new Vector3(0f, sternTop + CapThick * 0.5f, sternZ - 0.06f), new Vector3(sternHalf * 2f + 0.1f, CapThick, CapWide), Quaternion.identity, "the stern rail");
-        RailRun("the stern rail", new[] { new Vector3(-sternHalf, sternTop + CapThick, sternZ), new Vector3(sternHalf, sternTop + CapThick, sternZ) }, new[] { sternTop + PostHigh, sternTop + PostHigh }, ShipPlan.WheelDeck);
+        RailRun("the stern rail", new[] { new Vector3(-sternHalf, sternTop + CapThick, sternZ), new Vector3(sternHalf, sternTop + CapThick, sternZ) }, new[] { sternTop + PostHigh, sternTop + PostHigh }, ShipPlan.WheelDeck, endPosts: false);
 
         Across("the wheel deck's rail", ShipPlan.Break, ShipPlan.WheelDeck, ShipPlan.WheelStairs());
         Across("the fore deck's rail", ShipPlan.Forecastle, ShipPlan.ForeDeck, ShipPlan.ForeStairs());
@@ -737,7 +773,7 @@ public static class ShipParts
         {
             var a = feet[i] - Vector3.up * (CapThick * 0.5f);
             var b = feet[i + 1] - Vector3.up * (CapThick * 0.5f);
-            Between(Kind.Cap, KitLook.Sealed, Shape.Box, a, b + (b - a).normalized * 0.02f, CapWide, CapThick, name, Vector3.up);
+            Between(Kind.Cap, KitLook.Sealed, Shape.Box, a, b + (b - a).normalized * 0.02f, CapWide, CapThick, name, Vector3.up, i % 2 == 1);
         }
         if (floor != ShipPlan.MainDeck) { RailRun(name, feet, tops, floor); return; }
         int k = 0;
@@ -797,8 +833,8 @@ public static class ShipParts
             Walls.Add(new Wall(name, new Vector2(doorTo, z), new Vector2(half, z), bottom, top, false));
             Walls.Add(new Wall(name, new Vector2(doorFrom, z), new Vector2(doorTo, z), doorTop, top, false));
             float jz = z + face * WallThick * 0.5f;
-            Add(Kind.DoorFrame, KitLook.Sealed, Shape.Box, new Vector3(doorFrom - FrameThick * 0.5f, bottom + d.high * 0.5f, jz), new Vector3(FrameThick, d.high, FrameThick * 1.5f), Quaternion.identity, d.name);
-            Add(Kind.DoorFrame, KitLook.Sealed, Shape.Box, new Vector3(doorTo + FrameThick * 0.5f, bottom + d.high * 0.5f, jz), new Vector3(FrameThick, d.high, FrameThick * 1.5f), Quaternion.identity, d.name);
+            Add(Kind.DoorFrame, KitLook.Sealed, Shape.Box, new Vector3(doorFrom - FrameThick * 0.5f, bottom + (d.high - JambSunk) * 0.5f, jz), new Vector3(FrameThick, d.high + JambSunk, FrameThick * 1.5f), Quaternion.identity, d.name);
+            Add(Kind.DoorFrame, KitLook.Sealed, Shape.Box, new Vector3(doorTo + FrameThick * 0.5f, bottom + (d.high - JambSunk) * 0.5f, jz), new Vector3(FrameThick, d.high + JambSunk, FrameThick * 1.5f), Quaternion.identity, d.name);
             Add(Kind.DoorFrame, KitLook.Sealed, Shape.Box, new Vector3(d.x, doorTop + FrameThick * 0.5f, jz), new Vector3(d.width + FrameThick * 2f, FrameThick, FrameThick * 1.5f), Quaternion.identity, d.name);
             float leafZ = z - face * (DoorThick * 0.5f + 0.02f);
             Add(Kind.Door, KitLook.Sealed, Shape.Box, new Vector3(doorTo + FrameThick + d.width * 0.5f, bottom + d.high * 0.5f, leafZ), new Vector3(d.width, d.high - 0.02f, DoorThick), Quaternion.identity, d.name);
@@ -838,8 +874,8 @@ public static class ShipParts
             var turn = Quaternion.LookRotation(Vector3.right * side, Vector3.up);
             var at = p + Vector3.right * (side * 0.03f);
             Add(Kind.OarPort, KitLook.Opening, Shape.Box, at, new Vector3(ShipPlan.PortWide, ShipPlan.PortHigh, 0.02f), turn, "an oar port");
-            Add(Kind.OarPortFrame, KitLook.FreshPlank, Shape.Box, at + Vector3.up * (ShipPlan.PortHigh * 0.5f + 0.03f), new Vector3(ShipPlan.PortWide + 0.12f, 0.06f, 0.05f), turn, "an oar port");
-            Add(Kind.OarPortFrame, KitLook.FreshPlank, Shape.Box, at - Vector3.up * (ShipPlan.PortHigh * 0.5f + 0.03f), new Vector3(ShipPlan.PortWide + 0.12f, 0.06f, 0.05f), turn, "an oar port");
+            Add(Kind.OarPortFrame, KitLook.FreshPlank, Shape.Box, at + Vector3.up * (ShipPlan.PortHigh * 0.5f + 0.03f), new Vector3(ShipPlan.PortWide + 0.14f, 0.06f, 0.05f), turn, "an oar port");
+            Add(Kind.OarPortFrame, KitLook.FreshPlank, Shape.Box, at - Vector3.up * (ShipPlan.PortHigh * 0.5f + 0.03f), new Vector3(ShipPlan.PortWide + 0.14f, 0.06f, 0.05f), turn, "an oar port");
             Openings.Add(new Opening("an oar port", OpeningKind.OarPort, p, ShipPlan.PortWide, ShipPlan.PortHigh));
         }
         foreach (var o in ShipPlan.Portholes)
@@ -848,12 +884,12 @@ public static class ShipParts
             var turn = Quaternion.LookRotation(Vector3.right * side, Vector3.up);
             var at = o.middle + Vector3.right * (side * 0.02f);
             Add(Kind.Porthole, KitLook.Sealed, Shape.Ring, o.middle - Vector3.right * (side * 0.06f), new Vector3(o.wide + 0.06f, o.wide + 0.06f, 0.26f), turn, o.name);
-            Add(Kind.PortholeFrame, KitLook.FreshPlank, Shape.Ring, at + Vector3.right * (side * 0.02f), new Vector3(o.wide + 0.12f, o.wide + 0.12f, 0.06f), turn, o.name);
+            Add(Kind.PortholeFrame, KitLook.FreshPlank, Shape.Ring, at + Vector3.right * (side * 0.03f), new Vector3(o.wide + 0.12f, o.wide + 0.12f, 0.06f), turn, o.name);
             Openings.Add(new Opening(o.name, OpeningKind.Porthole, o.middle, o.wide, o.wide));
         }
     }
 
-    public const float BedBoard = 0.05f, BedSide = 0.04f, BedSideHigh = 0.16f, BedPost = 0.08f, MattressThick = 0.12f, BlanketShare = 0.62f;
+    public const float BedBoard = 0.05f, BedSide = 0.04f, BedSideHigh = 0.16f, BedPost = 0.08f, MattressThick = 0.12f, BedPostProud = 0.03f, BedPostOut = 0.01f, BlanketShare = 0.62f;
     public const int BlanketFolds = 4;
 
     static void Beds()
@@ -863,19 +899,19 @@ public static class ShipParts
         {
             float side = Mathf.Sign(b.MiddleX), inner = side > 0f ? b.xMin : b.xMax, wide = b.xMax - b.xMin, longer = b.zMax - b.zMin;
             const string owner = "a bed";
-            Add(Kind.BedFrame, KitLook.WornPlank, Shape.Box, new Vector3(b.MiddleX, y - BedBoard * 0.5f, b.MiddleZ), new Vector3(wide, BedBoard, longer), Quaternion.identity, owner);
-            Add(Kind.BedFrame, KitLook.WornPlank, Shape.Box, new Vector3(inner + side * BedSide * 0.5f, y - BedBoard + BedSideHigh * 0.5f, b.MiddleZ), new Vector3(BedSide, BedSideHigh, longer), Quaternion.identity, owner);
+            Add(Kind.BedFrame, KitLook.WornPlank, Shape.Box, new Vector3(b.MiddleX + side * BedPostOut, y - BedBoard * 0.5f, b.MiddleZ), new Vector3(wide - 2f * BedPostOut, BedBoard, longer - BedSide), Quaternion.identity, owner);
+            Add(Kind.BedFrame, KitLook.WornPlank, Shape.Box, new Vector3(inner + side * BedSide * 0.5f, y - BedBoard + BedSideHigh * 0.5f, b.MiddleZ), new Vector3(BedSide, BedSideHigh, longer - 2f * BedSide), Quaternion.identity, owner);
             foreach (float z in new[] { b.zMin, b.zMax })
             {
                 float zi = z + (z < b.MiddleZ ? 1f : -1f) * BedSide * 0.5f;
-                Add(Kind.BedFrame, KitLook.WornPlank, Shape.Box, new Vector3(b.MiddleX, y - BedBoard + BedSideHigh * 0.75f, zi), new Vector3(wide, BedSideHigh * 1.5f, BedSide), Quaternion.identity, owner);
-                float top = y - BedBoard + BedSideHigh * 1.5f, foot = ShipPlan.MainDeck;
-                Add(Kind.BedFrame, KitLook.WornPlank, Shape.Box, new Vector3(inner + side * BedPost * 0.5f, (top + foot) * 0.5f, z + (z < b.MiddleZ ? 1f : -1f) * BedPost * 0.5f), new Vector3(BedPost, top - foot, BedPost), Quaternion.identity, owner);
+                Add(Kind.BedFrame, KitLook.WornPlank, Shape.Box, new Vector3(b.MiddleX - side * BedPostOut, y - BedBoard + BedSideHigh * 0.75f, zi), new Vector3(wide - 2f * BedPostOut, BedSideHigh * 1.5f, BedSide), Quaternion.identity, owner);
+                float top = y - BedBoard + BedSideHigh * 1.5f + BedPostProud, foot = ShipPlan.MainDeck;
+                Add(Kind.BedFrame, KitLook.WornPlank, Shape.Box, new Vector3(inner + side * (BedPost * 0.5f - BedPostOut), (top + foot) * 0.5f, z + (z < b.MiddleZ ? 1f : -1f) * (BedPost * 0.5f - BedPostOut)), new Vector3(BedPost, top - foot, BedPost), Quaternion.identity, owner);
             }
             float mw = wide - 0.1f, ml = longer - 0.1f, mx = b.MiddleX - side * 0.01f;
             Add(Kind.Mattress, KitLook.Cloth, Shape.Box, new Vector3(mx, y + MattressThick * 0.5f, b.MiddleZ), new Vector3(mw, MattressThick, ml), Quaternion.identity, owner);
             float bl = ml * BlanketShare;
-            float blanketFoot = b.zMin + 0.05f, strip = (mw + 0.03f) / BlanketFolds;
+            float blanketFoot = b.zMin + 0.07f, strip = (mw + 0.03f) / BlanketFolds;
             for (int f = 0; f < BlanketFolds; f++)
             {
                 float x = mx - side * 0.02f - (mw + 0.03f) * 0.5f + strip * (f + 0.5f), lift = 0.012f + 0.018f * Mathf.Abs(Mathf.Sin(f * 2.3f + side));
@@ -952,8 +988,9 @@ public static class ShipParts
         for (int k = 0; k < rim; k++)
         {
             float a = k / (float)rim * Mathf.PI * 2f, b = (k + 1) / (float)rim * Mathf.PI * 2f;
-            var pa = centre + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * (r + 0.04f) - Vector3.up * 0.12f;
-            var pb = centre + new Vector3(Mathf.Cos(b), 0f, Mathf.Sin(b)) * (r + 0.04f) - Vector3.up * 0.12f;
+            float proud = RimProud + (k % 2) * RimStep;
+            var pa = centre + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * (r + 0.04f) - Vector3.up * (0.12f - proud);
+            var pb = centre + new Vector3(Mathf.Cos(b), 0f, Mathf.Sin(b)) * (r + 0.04f) - Vector3.up * (0.12f - proud);
             Between(Kind.NestRim, KitLook.Sealed, Shape.Box, pa, pb + (pb - pa).normalized * 0.02f, 0.1f, 0.24f, owner, Vector3.up);
         }
         foreach (float x in new[] { -0.5f, 0.5f })
@@ -1019,7 +1056,7 @@ public static class ShipParts
         float deck = ShipPlan.WheelDeck;
         foreach (float x in new[] { -0.22f, 0.22f })
             Add(Kind.WheelStand, KitLook.Sealed, Shape.Box, new Vector3(x, (deck + w.y + 0.1f) * 0.5f, w.z + 0.12f), new Vector3(0.12f, w.y + 0.1f - deck, 0.3f), Quaternion.identity, wheel);
-        Add(Kind.WheelStand, KitLook.Sealed, Shape.Box, new Vector3(0f, w.y + 0.12f, w.z + 0.12f), new Vector3(0.6f, 0.12f, 0.3f), Quaternion.identity, wheel);
+        Add(Kind.WheelStand, KitLook.Sealed, Shape.Box, new Vector3(0f, w.y + 0.12f, w.z + 0.12f), new Vector3(0.6f, 0.12f, 0.28f), Quaternion.identity, wheel);
         Add(Kind.Wheel, KitLook.Sealed, Shape.Ring, w - Vector3.forward * 0.05f, new Vector3(ShipPlan.WheelDiameter, ShipPlan.WheelDiameter, 0.07f), Quaternion.identity, wheel);
         Add(Kind.Spoke, KitLook.Sealed, Shape.Round, w - Vector3.forward * 0.05f, new Vector3(0.16f, 0.16f, 0.14f), Quaternion.identity, wheel);
         for (int k = 0; k < ShipPlan.WheelSpokes; k++)

@@ -1182,6 +1182,19 @@ A scene of just the boats, to tweak and film them without the whole game: `Scene
   edges (`Teeth`: an open edge turning back on itself), and the sea inside a hull (`Measure/WorkbenchSeaInside.cs`: the eye
   above her, the clock held, the screen with the sea and without, the pixels inside her lid that differ; a raft has no
   lid, it is awash). Masked parts (the lid, `Boat/Hull Mask`) are left out of the sweep.
+- **Faces fighting, zero on the small boats (C182):** the sweep reads every part in the boat's own frame (in the world's,
+  10 km out, float noise moved a face across the 3 mm line from one pose to the next), and counts a pair of meshes once,
+  so one line can hide thousands of face pairs (the ship's 61 hid 7,172; 156 since). How the kit keeps faces apart:
+  parts that meet face to face are set a few mm in or proud (`RaftParts.PinSunk`, `EndProud`, `SmallBoatParts.CapIn`,
+  `ShipParts.JambSunk`, `BedPostOut`, the canoe's starboard oar `BoatRowing.OarAbove` over the port one, the shipped
+  oars `ShipOars.RackStagger`); a run of like pieces (frames, keel, stem, rails, caps, waterways, nest rim, transom rows)
+  alternates its pieces 8 mm thinner (`ShipParts.Inset`) so their shared ends never lie in one plane; a plank's end that
+  butts on the next plank's is not drawn (`Part.backButted`, `foreButted`, found by `ShipParts.ButtEnds` from matching
+  corners; `ShipMesh` skips it). Eased blocks are closed at their corners (`BoatFittings.Block`), stones at their poles,
+  rope tubes capped and carried along the line without a twist (`SailTrim.Tube`), one roband a head point. Left on the
+  ship, all hidden inside her or under another part: plank ends against the transom and stem, the ceiling against the
+  wale, a rail corner on the wheel deck, the nest's floor on its rim; 14 teeth where a strake and a lining plank are cut
+  to a point at the stern. The sweeps before and after and the ship's pairs by part: `unity/Builds/pictures/C182/`.
 - **Clips:** `sail` and `row` film from alongside (the eye swings from her bow quarter to her stern quarter); `sweep`
   writes `sweep.txt` and films nothing.
 - **The cloth sweep (C181):** `workbench.mjs <vessel|all> cloth` (`WorkbenchFaults.Cloth`, into `cloth.txt`; exits 1 on a
