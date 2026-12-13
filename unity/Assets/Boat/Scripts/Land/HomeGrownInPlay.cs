@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The grown home island turned on before the scene loads (C156; every run since C174 but one started with -home-today), so the home plan is never kept in today's shape first; HomeAhead calls it first thing, before it begins the home.
+// The grown home island turned on before the scene loads (C156; every run since C174 but one started with -home-today), so the home plan is never kept in today's shape first; HomeAhead calls it first thing, before it begins the home; leaving Play mode in the Editor puts a fresh islands' world back, as a script reload would, so the Editor's tests never see the home grown by a game played before them.
 public static class HomeGrownInPlay
 {
     public static void Begin()
@@ -9,4 +9,16 @@ public static class HomeGrownInPlay
         IslandWorld.Current.GrowHome(on);
         Debug.Log(on ? "ISLANDS the home island grown" : "ISLANDS today's home island (-home-today)");
     }
+
+    public static void End() => IslandWorld.Use(new IslandWorld());
+
+#if UNITY_EDITOR
+    [UnityEditor.InitializeOnLoadMethod]
+    static void EndWithPlay() => UnityEditor.EditorApplication.playModeStateChanged += AfterPlay;
+
+    public static void AfterPlay(UnityEditor.PlayModeStateChange change)
+    {
+        if (change == UnityEditor.PlayModeStateChange.EnteredEditMode) End();
+    }
+#endif
 }
