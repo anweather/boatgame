@@ -676,7 +676,7 @@ In `Sea.shader`, looks only:
   sky and the stars in calm water (`SkyOnScreen`, `StarsInWater`), and the wake (`Wake`). Each is asked only where
   `NearWaterShare` (1 to 2 km from the eye, fading to 0 at `NearWaterReach`, 3 km) is over 0, and fades with it;
   past it the water is the far water's: `Scripts/Sea/Shaders/SeaFar.hlsl` (layer far: the whitecaps too far off to see a crest
-  break, `FarWhite`; a far flash under its cloud, `FarFlashAlong`; `FarWaterAlong`, the eye's ray taken as going
+  break, `FarWhite`, laid only on the crests the far sea draws (F09: times `OnFarCrests`, nothing below `FarWhiteCrestFrom` of half the waves' height, `FarWhiteOnCrests` at `FarWhiteCrestFull`), so it thins to a scatter along the long crests; a far flash under its cloud, `FarFlashAlong`; `FarWaterAlong`, the eye's ray taken as going
   10 km into the water, so nothing is seen through it), the sky in the water from the reflection probe alone, and
   no screen read at all. Lint (`tools/work/rules/far.mjs`): a screen read in the sea's files outside `SeaNear.hlsl` fails,
   one in `SeaFar.hlsl` fails as far code, and `MostFarPixelReads` is 0.

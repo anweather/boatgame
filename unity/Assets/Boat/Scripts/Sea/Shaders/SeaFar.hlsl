@@ -126,6 +126,13 @@ float FarWhiteCover(float wind, float glancing)
     return min(3.84e-6 * pow(max(wind, 0.0), 3.41) * (1.0 + 1.5 * glancing), FarWhiteMost);
 }
 
+static const float FarWhiteCrestFrom = 0.3, FarWhiteCrestFull = 1.1, FarWhiteOnCrests = 1.6;
+
+float OnFarCrests(float crest)
+{
+    return smoothstep(FarWhiteCrestFrom, FarWhiteCrestFull, crest) * FarWhiteOnCrests;
+}
+
 float FarWhite(float wind, float lumps, float seenFrom)
 {
     return FarWhiteCover(wind, 1.0) * (0.4 + 1.2 * lumps) * saturate((seenFrom - 350.0) / 700.0);

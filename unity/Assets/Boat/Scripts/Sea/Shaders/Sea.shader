@@ -697,7 +697,7 @@ Shader "Boat/Sea"
                 // kilometres off is a pale, streaked band under its dark cloud.
                 float farWhite = FarWhite(wind, a1.z, input.surf.z);
                 [branch] if (farShare > 0.0) farWhite = lerp(farWhite, FarCaps(input.local.zw + _SeaOrigin.xy, _SeaWind.xy, farDx, farDy, FarWhiteCover(wind, 1.0 - smoothstep(0.05, 0.4, v.y)), farCrest), farShare);
-                foam = max(foam, farWhite);
+                foam = max(foam, saturate(farWhite * OnFarCrests(farCrest)));
                 foam *= 1.0 - glass;
                 float breakDepth = max(_SeaHs * 0.9, 0.35);
                 float breaking = saturate((breakDepth - depth) / breakDepth) * saturate(depth * 4.0);
