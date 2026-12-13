@@ -86,11 +86,16 @@ public static class ShipMesh
         var halves = new float[HullAlong * HullUp];
         most = 0f;
         float bottom = HullBottom(d), top = HullTop(d);
+        bool planked = d.name == ShipPlan.Lines.name;
+        var skins = new Vector2[HullAlong][];
+        for (int i = 0; i < HullAlong && planked; i++) skins[i] = ShipParts.Skin((i + 0.5f) / HullAlong * d.length - d.length * 0.5f);
         for (int j = 0; j < HullUp; j++)
             for (int i = 0; i < HullAlong; i++)
             {
                 float z = (i + 0.5f) / HullAlong * d.length - d.length * 0.5f, y = bottom + (j + 0.5f) / HullUp * (top - bottom);
                 float half = y > HullPlan.TopAt(d, z) ? HullPlan.HalfWidth(d, z) : HullPlan.HalfWidthAt(d, z, y);
+                float skin = ShipParts.SkinHalf(skins[i], Mathf.Min(y + 0.5f * (top - bottom) / HullUp, ShipParts.Sheer(z)));
+                if (!float.IsNaN(skin)) half = Mathf.Min(half, skin + HullSeaMargin);
                 halves[j * HullAlong + i] = Mathf.Max(0f, half - HullSeaMargin);
                 most = Mathf.Max(most, half);
             }
@@ -107,6 +112,7 @@ public static class ShipMesh
     }
 
     public const float WetAbove = 0.3f;
+    public const int TwistSteps = 3;
 
     public static bool Wet(ShipParts.Part p) => p.at.y < ShipPlan.Waterline + WetAbove;
 
@@ -197,8 +203,19 @@ public static class ShipMesh
             return new Vector2(u, v);
         }
         void Face(int a, int b, int cc, int d, Vector3 outward) => piece.Laid(c[a], c[b], c[cc], c[d], Uv(c[a]), Uv(c[b]), Uv(c[cc]), Uv(c[d]), outward);
-        Face(0, 4, 6, 2, -p.Right);
-        Face(1, 3, 7, 5, p.Right);
+        void Skin(int a, int b, int cc, int d, Vector3 outward)
+        {
+            int n = p.Cut ? TwistSteps : 1;
+            Vector3 At(float s, float t) => Vector3.Lerp(Vector3.Lerp(c[a], c[b], s), Vector3.Lerp(c[d], c[cc], s), t);
+            for (int i = 0; i < n; i++)
+                for (int j = 0; j < n; j++)
+                {
+                    Vector3 q0 = At(i / (float)n, j / (float)n), q1 = At((i + 1) / (float)n, j / (float)n), q2 = At((i + 1) / (float)n, (j + 1) / (float)n), q3 = At(i / (float)n, (j + 1) / (float)n);
+                    piece.Laid(q0, q1, q2, q3, Uv(q0), Uv(q1), Uv(q2), Uv(q3), outward);
+                }
+        }
+        Skin(0, 4, 6, 2, -p.Right);
+        Skin(1, 3, 7, 5, p.Right);
         Face(0, 1, 5, 4, -p.Up);
         Face(2, 6, 7, 3, p.Up);
         Face(0, 2, 3, 1, -p.Forward);

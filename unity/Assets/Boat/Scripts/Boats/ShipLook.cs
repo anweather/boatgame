@@ -19,11 +19,17 @@ public class ShipLook : MonoBehaviour
     public int Triangles { get; private set; }
     public int Pieces { get; private set; }
 
+    public const float LampFrom = 17.6f, LampTo = 6.4f, LampBright = 2.6f, LampReach = 7f, DayBelowBright = 0.9f, DayBelowReach = 7f, DayRises = 1.2f;
+    public static readonly Color LampColour = new(1f, 0.72f, 0.42f), DayBelowColour = new(0.86f, 0.9f, 1f);
+
+    readonly List<Light> lamps = new List<Light>(), daysBelow = new List<Light>();
+
     void Start()
     {
         boat = GetComponent<Boat>();
         boat.Rig.furledDrawn = FurledBelow;
         Draw();
+        LightsBelow();
         boat.HideWhileStowed();
         MakeHullHalves();
     }
@@ -311,10 +317,59 @@ public class ShipLook : MonoBehaviour
         }
     }
 
+    void LightsBelow()
+    {
+        foreach (var hook in ShipParts.Lanterns)
+            lamps.Add(PointLight("Lantern's light", ShipParts.LanternGlow(hook), LampColour, LampReach));
+        foreach (var at in new[] { new Vector3(0f, ShipPlan.LowerDeck + 1.6f, -2f), new Vector3(0f, ShipPlan.LowerDeck + 1.6f, 4f), new Vector3(0f, ShipPlan.MainDeck + 1.5f, 11f) })
+            daysBelow.Add(PointLight("Daylight below", at, DayBelowColour, DayBelowReach));
+    }
+
+    Light PointLight(string named, Vector3 at, Color colour, float reach)
+    {
+        var go = new GameObject(named);
+        go.transform.SetParent(transform, false);
+        go.transform.localPosition = at;
+        var light = go.AddComponent<Light>();
+        light.type = LightType.Point;
+        light.color = colour;
+        light.range = reach;
+        light.shadows = LightShadows.None;
+        light.enabled = false;
+        return light;
+    }
+
+    bool Below(Vector3 eye)
+    {
+        var local = transform.InverseTransformPoint(eye);
+        return !boat.Stowed && Mathf.Abs(local.z) < boat.design.length * 0.5f && Mathf.Abs(local.x) < boat.design.beam * 0.5f && local.y < ShipPlan.WheelDeck - ShipPlan.DeckThick && local.y > ShipMesh.HullBottom(boat.design);
+    }
+
+    void LightBelow()
+    {
+        var cam = Camera.main;
+        bool near = cam != null && Below(cam.transform.position);
+        float hour = boat.theSky.Here ? boat.theSky.Hour : 12f;
+        bool night = hour > LampFrom || hour < LampTo;
+        float day = Mathf.Clamp01((hour - LampTo) / DayRises) * Mathf.Clamp01((LampFrom - hour) / DayRises);
+        float t = (float)(GameClock.Now % 1000.0);
+        for (int i = 0; i < lamps.Count; i++)
+        {
+            lamps[i].enabled = near && night;
+            lamps[i].intensity = LampBright * (0.9f + 0.06f * Mathf.Sin(t * 7.1f + i * 1.3f) + 0.04f * Mathf.Sin(t * 17.3f + i));
+        }
+        foreach (var l in daysBelow)
+        {
+            l.enabled = near && day > 0.01f;
+            l.intensity = DayBelowBright * day;
+        }
+    }
+
     void LateUpdate()
     {
         using var cost = Cost.Of("ShipLook.LateUpdate");
         if (boat == null) return;
+        LightBelow();
         var d = boat.design;
         if (boat.Stowed) SeaKeptOut.Off();
         else SeaKeptOut.Lies(transform.worldToLocalMatrix, d.length, ShipMesh.HullBottom(d), ShipMesh.HullTop(d));
