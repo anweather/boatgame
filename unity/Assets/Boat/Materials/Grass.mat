@@ -51,6 +51,7 @@ Material:
     - _GrassLook: {r: 1, g: 1, b: 0, a: 0}
     - _GrassOffRect: {r: 0, g: 0, b: 0, a: 0}
     - _GroundLayersRect: {r: 0, g: 0, b: 0, a: 0}
+    - _GrownLook: {r: 0, g: 0, b: 0, a: 0}
     - _Lush: {r: 0.09, g: 0.22, b: 0.07, a: 1}
     - _PalmShadeRect: {r: 0, g: 0, b: 0, a: 0}
     - _PathNearRect: {r: 0, g: 0, b: 0, a: 0}

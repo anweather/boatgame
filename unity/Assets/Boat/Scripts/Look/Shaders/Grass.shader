@@ -134,6 +134,8 @@ Shader "Boat/Grass"
                 return 1.0 + 0.3 * smoothstep(0.05, 0.3, verge.x) * (1.0 - smoothstep(0.6, 1.4, verge.x));
             }
 
+            static const float GrassVergeTuftMost = 1.3001;
+
             struct GrassTip
             {
                 float inside, s, top;
@@ -143,6 +145,7 @@ Shader "Boat/Grass"
             {
                 float s = GroundHash(id + 71.3);
                 float r = GroundHash(id);
+                if (s > grown || h - slab > (0.3 + 0.7 * r) * tufted * GrassVergeTuftMost) return;
                 float2 jitter = float2(GroundHash(id + 13.1), GroundHash(id + 29.7)) - 0.5;
                 float grow = grown, tuft = tufted, thin = 1.0;
                 if (nearPath)
@@ -192,6 +195,7 @@ Shader "Boat/Grass"
 
             half4 Frag(Varyings input) : SV_Target
             {
+                clip(min(input.grow.x, input.grow.w) - 1e-6);
                 float2 q = input.local;
                 float2 asToday = q - _GrownLook.zw;
                 float off = SAMPLE_TEXTURE2D_LOD(_GrassOff, sampler_LinearClamp, (q - _GrassOffRect.xy) * _GrassOffRect.zw, 0).r;
