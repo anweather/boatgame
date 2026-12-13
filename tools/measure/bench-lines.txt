@@ -21,7 +21,7 @@ surf             194
 flax             207
 glass            194
 glass-night      198
-torch-night      192
+torch-night      217
 fog-sea          188
 fog-island       156
 fog-night        228
