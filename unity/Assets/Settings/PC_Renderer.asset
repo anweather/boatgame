@@ -15,6 +15,8 @@ MonoBehaviour:
   m_Active: 1
   scale: 0.5
   blend: 0.15
+  raysBlend: 0.03
+  quarter: 1
   shader: {fileID: 4800000, guid: 7986cfbe1d185c4489b216c5d76c1066, type: 3}
 --- !u!114 &11400000
 MonoBehaviour:
@@ -43,6 +45,7 @@ MonoBehaviour:
   m_RendererFeatures:
   - {fileID: 7833122117494664109}
   - {fileID: -4068305751541911486}
+  - {fileID: 979215338180949702}
   m_RendererFeatureMap: ad6b866f10d7b46c
   m_UseNativeRenderPass: 1
   xrSystemData: {fileID: 0}
@@ -72,6 +75,20 @@ MonoBehaviour:
   m_DepthTextureFormat: 0
   m_AccurateGbufferNormals: 0
   m_IntermediateTextureMode: 0
+--- !u!114 &979215338180949702
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26ff3a3274e778849a8087eb3a985378, type: 3}
+  m_Name: Storm grade
+  m_EditorClassIdentifier: Boat.Sky::StormGradeFeature
+  m_Active: 1
+  shader: {fileID: 4800000, guid: 88e82400fc60e7f4c8c163552c121e03, type: 3}
 --- !u!114 &7833122117494664109
 MonoBehaviour:
   m_ObjectHideFlags: 0

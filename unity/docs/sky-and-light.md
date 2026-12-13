@@ -354,6 +354,22 @@ so from its heart the low deck ends 15 to 20 degrees up and the fair sky beyond 
   south, west and up, a great storm held over the eye looking west and east, and 6 and 12 km out looking
   back (the open sky there as before).
 
+## A storm's own light (B159)
+
+The game has no URP post-processing, so a storm's grade is a screen pass of its own: `StormGradeFeature` (`Sky/`, on each URP
+renderer, laid by `CloudsPart`), its shader `Hidden/Boat/Storm Grade` (`Sky/Shaders/StormGrade.shader`). It runs on the game
+camera only, before URP's post step, and is not added at all while `Sky.GradeNow` is under 1/255, so a fair day's picture is
+untouched (the views' fair pictures differ between runs no more than two runs of the same code do). How much: `Sky.StormGrade`
+(`SkyFigures.cs`), the storm's dark where the camera is (`Local.Dark`) from `GradeFrom` (0.3) to `GradeFull` (0.9), smoothed, and
+followed as the rest of the weather here (`HereFollows`; `StormGradeHere`, the global `_StormGrade`): a gale (size 0.5) about
+0.75, a great storm's heart 1. The grade: a quarter toward grey, a cold teal (`Teal`), contrast about a dark middle (`Middle`
+0.06, `Harder` 0.5, each pixel's light scaled by at most 0.7 to 1.8), so the near crests stand out white against the dark sea,
+and the corners darkened (`Corners` 0.32). With it the air clears near the eye: the weather's thicker haze begins only past
+`ClearNearest` (100 m) times the grade (`Air.ClearNear`, `nearClear`; `_Air.w` in `Air.hlsl`), the far air as it was (the
+gaussian haze takes only about 4% at 100 m in a great storm, so the greying near the boat was the light, which the grade
+answers). `tools/views/sky/storm-light-views.txt` (`views/sky.mjs`): a gale and a great storm from the stormy seas and the
+hilltop, and two fair views; `StormGradeTests` (core).
+
 ## A great storm spreads wide (B135)
 
 A great storm's own deck reached only 3 to 6 km from its heart (its site's ground is about 8 km across), so from 6 km

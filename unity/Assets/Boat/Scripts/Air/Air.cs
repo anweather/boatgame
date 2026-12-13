@@ -5,7 +5,7 @@ public struct Air
 {
     public const float Clear = 0.0011f, Thickest = 4f, SeeFurther = 2f, RainThickens = 0.7f, ClearReach = 60000f, DampReach = 18000f, LitMatchedAt = 1500f, DrawnAt = 7000f;
 
-    public float clear, weather, fog, look, depth, reach, murk;
+    public float clear, weather, fog, look, depth, reach, murk, nearClear;
     public Color colour;
     public FarHaze far;
     public bool under;
@@ -70,7 +70,7 @@ public struct Air
 
     public float Seen(float dist)
     {
-        float thick = dist * Gaussian;
+        float thick = Mathf.Max(dist - (under ? 0f : nearClear), 0f) * Gaussian;
         return Mathf.Exp(-dist * Linear) * Mathf.Exp(-thick * thick);
     }
 
@@ -78,9 +78,16 @@ public struct Air
 
     public Color Haze => under ? underColour : colour;
 
-    public Vector4 Shaders => new(Linear, Gaussian, DrawnAt, 0f);
+    public Vector4 Shaders => new(Linear, Gaussian, DrawnAt, under ? 0f : nearClear);
 
     public Vector4 FogLook => new(look, Added, depth, 0f);
+
+    public Air ClearNear(float metres)
+    {
+        var a = this;
+        a.nearClear = metres;
+        return a;
+    }
 
     public Air Hazed(Color mean, FarHaze ring)
     {
