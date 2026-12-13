@@ -30,6 +30,38 @@ public class ShipMeshTests
     }
 
     [Test]
+    public void HerHullsPlanksAreShadedSmoothAcrossTheirPiecesNotAsBricks()
+    {
+        var pieces = ShipMesh.Build(ShipParts.All);
+        var seen = new System.Collections.Generic.Dictionary<(int, int, int), System.Collections.Generic.List<Vector3>>();
+        foreach (var (key, piece) in pieces)
+        {
+            if (key.look != KitLook.Tarred) continue;
+            for (int i = 0; i < piece.vertices.Count; i++)
+            {
+                var v = piece.vertices[i];
+                var at = (Mathf.RoundToInt(v.x * ShipMesh.SmoothGrid), Mathf.RoundToInt(v.y * ShipMesh.SmoothGrid), Mathf.RoundToInt(v.z * ShipMesh.SmoothGrid));
+                if (!seen.TryGetValue(at, out var normals)) seen[at] = normals = new System.Collections.Generic.List<Vector3>();
+                normals.Add(piece.normals[i]);
+            }
+        }
+        int corners = 0, creased = 0;
+        float least = Mathf.Cos(ShipMesh.SmoothWithin * Mathf.PI / 180f);
+        foreach (var normals in seen.Values)
+            for (int a = 0; a < normals.Count; a++)
+                for (int b = a + 1; b < normals.Count; b++)
+                {
+                    float dot = Vector3.Dot(normals[a], normals[b]);
+                    if (dot < least) continue;
+                    corners++;
+                    if (dot < 0.9999f) creased++;
+                }
+        TestContext.Out?.WriteLine($"{corners} meetings of her planks' faces, {creased} creased");
+        Assert.That(corners, Is.GreaterThan(1000));
+        Assert.That(creased, Is.LessThan(corners / 200), "faces meeting at a corner within the smoothing angle share one normal, but where a fold meets a curve");
+    }
+
+    [Test]
     public void ABoxIsItsSixFacesAndARoundSparItsSidesAndEnds()
     {
         var box = new ShipMesh.Piece();

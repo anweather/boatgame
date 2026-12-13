@@ -38,7 +38,7 @@ public class ShipLook : MonoBehaviour
     {
         var d = boat.design;
         var halves = ShipMesh.HullHalves(d, out hullMost);
-        hullHalves = new Texture2D(ShipMesh.HullAlong, ShipMesh.HullUp, TextureFormat.RFloat, false, true) { name = "Ship hull halves", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Point };
+        hullHalves = new Texture2D(ShipMesh.HullAlong, ShipMesh.HullUp, TextureFormat.RFloat, false, true) { name = "Ship hull halves", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
         hullHalves.SetPixelData(halves, 0);
         hullHalves.Apply(false, true);
         SeaKeptOut.Shape(hullHalves, hullMost);

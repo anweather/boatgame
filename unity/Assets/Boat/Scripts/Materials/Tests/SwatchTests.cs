@@ -22,7 +22,7 @@ public class SwatchTests
         (KitLook.Flax, 0.2f, 0.38f, 0.13f, 0.25f, PaintRecipe.None, 0, 3f),
         (KitLook.Shell, 0.93f, 0.88f, 0.8f, 0.3f, PaintRecipe.None, 0, 3f),
         (KitLook.Earth, 0.6f, 0.5f, 0.36f, 0.02f, PaintRecipe.None, 0, 3f),
-        (KitLook.Tarred, 0.3f, 0.12f, 0.06f, 0.28f, PaintRecipe.HullPlanks, 16, 6f),
+        (KitLook.Tarred, 0.22f, 0.16f, 0.105f, 0.22f, PaintRecipe.HullPlanks, 16, 6f),
     };
 
     static int Bits(float f) => System.BitConverter.SingleToInt32Bits(f);

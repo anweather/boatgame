@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // Textures painted from numbers, so the prototype needs no art (the idea is crew-build's Palette): planks
-// with their grain and seams, a hull's tarred planks (each strip one plank, dark seams between them and at its butts, B302), a village dock's weathered planks (each strip of DockPlanks its own plank, DockDeck, worn pale
+// with their grain and seams, a hull's tarred planks (each strip one plank of weathered oak: grain along it, pitch in its seams and butts, trenails, salt and bleaching, B302, C178), a village dock's weathered planks (each strip of DockPlanks its own plank, DockDeck, worn pale
 // down its middle where feet go and green at its ends), bark, sail cloth, a missing part's checker (two checks a side, the corner's check white so a mesh without UVs draws it whole, C109), plaited palm frond (Plait: strips crossing on the diagonal over one and under one, each its own leaf's tone, rounded, dark at its edges and where it dives under, C149) (the palm's bark and fronds are the look's, PalmPaint). Each is near white, so a material's colour tints it.
 // The scene builders save them as textures in Assets/Boat/Textures; nothing here is random (D2). The material library's (M01): a swatch names its recipe (PaintRecipe).
 public static class Paint
@@ -52,25 +52,54 @@ public static class Paint
 
     public static Texture2D Grain() => Planks(3, seams: false);
 
-    public static Texture2D HullPlanks() => Make("Hull planks", Size, Size * 2, (u, v) =>
+    public const int HullPlanksSize = 1024;
+    public const float HullTrenailsEvery = 0.125f, HullPlankMetres = 6f, HullPlankWide = 0.28f, HullTrenail = 0.016f;
+
+    public static Texture2D HullPlanks() => Make("Hull planks", HullPlanksSize, HullPlanksSize, HullPlankAt);
+
+    public static Color HullPlankAt(float u, float v)
     {
         float across = v * PlankStrips.Count;
         int plank = Mathf.FloorToInt(across);
         float inPlank = across - plank;
         float shift = plank * 0.37f;
-        float wobble = Mathf.PerlinNoise(u * 4f + shift * 7f, plank * 1.7f);
-        float grain = 0.5f + 0.5f * Mathf.Sin((inPlank + wobble * 0.5f) * 38f + shift * 11f);
-        float streak = Mathf.PerlinNoise(u * 22f + shift * 5f, inPlank * 3f + plank * 2f);
-        float speckle = Mathf.PerlinNoise(u * 70f + shift * 13f, inPlank * 14f + plank * 5f);
-        float tone = 1f + (Mathf.PerlinNoise(plank * 3.1f, 0.5f) - 0.5f) * 0.4f;
-        float shade = Mathf.Lerp(1.08f, 0.72f, grain * 0.4f + streak * 0.3f + speckle * 0.2f) * tone;
-        float edge = Mathf.SmoothStep(0f, 1f, Mathf.Min(inPlank, 1f - inPlank) / 0.07f);
-        float butt = Mathf.SmoothStep(0f, 1f, Mathf.Min(u, 1f - u) / 0.012f);
-        shade *= Mathf.Lerp(0.42f, 1f, edge) * Mathf.Lerp(0.4f, 1f, butt);
+        float own = Mathf.PerlinNoise(plank * 3.1f, 0.5f);
+        float sway = (Mathf.PerlinNoise(u * 3f + shift * 7f, plank * 1.7f) - 0.5f) * 0.6f + (Mathf.PerlinNoise(u * 11f + shift, plank * 3.3f) - 0.5f) * 0.15f;
+        float lines = inPlank + sway;
+        float grain = Mathf.Pow(0.5f + 0.5f * Mathf.Sin(lines * (34f + own * 26f) + shift * 11f + Mathf.PerlinNoise(u * 0.7f, plank * 5.3f) * 6f), 3f);
+        float fine = Mathf.PerlinNoise(u * 9f + shift * 5f, lines * 90f + plank * 2f);
+        float streak = Mathf.PerlinNoise(u * 1.6f + shift * 3f, inPlank * 2.5f + plank * 4.1f);
+        float pores = Mathf.PerlinNoise(u * 160f + shift * 13f, inPlank * 30f + plank * 5f);
+        float tone = 1f + (own - 0.5f) * 0.45f;
+        if (Mathf.PerlinNoise(plank * 1.9f + 4.2f, Mathf.Floor(u * 2f + shift) * 2.7f) > 0.68f) tone *= 1.22f;
+        float shade = (1.02f - grain * 0.22f - fine * 0.16f - pores * 0.08f + (streak - 0.5f) * 0.22f) * tone;
+        var wood = new Color(shade, shade * 0.9f, shade * 0.8f);
+        float salt = Step(0.52f, 0.78f, Mathf.PerlinNoise(u * 5f + plank * 0.7f, v * 7f + 3.3f));
+        float bleached = Step(0.55f, 0.9f, Mathf.PerlinNoise(u * 1.3f + 8f, v * 2.1f + 1.7f));
+        wood = Color.Lerp(wood, new Color(1.25f, 1.22f, 1.18f) * (0.85f + shade * 0.2f), salt * 0.45f + bleached * 0.25f);
+        float run = Mathf.PerlinNoise(u * 40f + 2f, v * 2f);
+        wood *= 1f - Step(0.6f, 0.85f, run) * 0.18f * (1f - inPlank);
+        float seamGap = Mathf.Min(inPlank, 1f - inPlank);
+        float caulk = 1f - Step(0.014f, 0.034f, seamGap);
+        float bevel = Step(0.034f, 0.06f, seamGap) * (1f - Step(0.06f, 0.12f, seamGap));
+        wood *= 1f + bevel * (inPlank > 0.5f ? 0.1f : -0.08f);
+        float ends = Mathf.Min(u, 1f - u);
+        float butt = 1f - Step(0.0015f, 0.004f, ends);
+        float frame = Mathf.Repeat(u + HullTrenailsEvery * 0.5f, HullTrenailsEvery) - HullTrenailsEvery * 0.5f;
+        float nail = 0f;
+        foreach (float row in new[] { 0.3f, 0.7f })
+        {
+            float du = frame * HullPlankMetres, dv = (inPlank - row) * HullPlankWide;
+            nail = Mathf.Max(nail, Mathf.Clamp01(1.4f - Mathf.Sqrt(du * du + dv * dv) / HullTrenail));
+        }
+        wood = Color.Lerp(wood, wood * 0.55f, nail);
         float knot = Knot(u, inPlank, (plank * 0.618f + 0.2f) % 1f, 0.5f);
-        shade *= 1f - knot * 0.5f;
-        return new Color(shade, shade * 0.95f, shade * 0.9f);
-    });
+        wood *= 1f - knot * 0.45f;
+        var pitch = new Color(0.16f, 0.14f, 0.12f);
+        return Color.Lerp(wood, pitch, Mathf.Max(caulk, butt));
+    }
+
+    static float Step(float from, float to, float x) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(from, to, x));
 
     public static Texture2D Checker() => Make("Checker", 64, 64, (u, v) => Mathf.Repeat(u + 0.25f, 1f) < 0.5f == Mathf.Repeat(v + 0.25f, 1f) < 0.5f ? Color.white : Color.black);
 
