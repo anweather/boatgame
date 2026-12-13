@@ -604,7 +604,8 @@ Shader "Boat/Sea"
                 // far brighter than the picture can hold: together they read as silver (white, and brighter
                 // than their share of the sun's light alone), not as the water tinted by a dim sun.
                 float wideness = saturate((alpha - 0.12) / 0.2);
-                half3 glint = lerp(sun, dot(sun, half3(0.3, 0.6, 0.1)) * half3(1.0, 1.0, 1.02), 0.7 * wideness);
+                float lowSun = 1.0 - saturate(light.direction.y / 0.1);
+                half3 glint = lerp(sun, dot(sun, half3(0.3, 0.6, 0.1)) * half3(1.0, 1.0, 1.02), 0.7 * wideness * (1.0 - lowSun));
                 color += glint * min(lerp(4.0, 11.0, wideness) * facets * seenBoth * (0.02 + 0.98 * pow(1.0 - lh, 5.0)) * nl, 60.0) * direct;
 
                 // A fire's light on the water: its glitter, as the sun's is, drawn out toward the eye by the
