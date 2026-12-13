@@ -227,10 +227,10 @@ public sealed class GabledThatch
                 else if (k < 2) { shade = Mathf.Clamp(tone + Mathf.RoundToInt(0.9f * KitNoise.Noise(xi(i) * 0.9f, 1.1f, cs + 1563)), 0, StrawColumns - 1); r = row; }
                 else if (k == 2)
                 {
-                    shade = l.turf ? Mathf.FloorToInt(U(i, cs, 1565) * 2.99f) : Mathf.Clamp(tone + ButtLighter + Mathf.RoundToInt(1.2f * KitNoise.Noise(xi(i) * 0.7f, 2.3f, cs + 1567) + ButtBundles * KitNoise.Hash(i, cs, 1569)), 1, StrawColumns - 1);
+                    shade = l.turf ? SodShade(xi(i), 2, cs, tone) : Mathf.Clamp(tone + ButtLighter + Mathf.RoundToInt(1.2f * KitNoise.Noise(xi(i) * 0.7f, 2.3f, cs + 1567) + ButtBundles * KitNoise.Hash(i, cs, 1569)), 1, StrawColumns - 1);
                     r = l.turf ? row + 1 : row;
                 }
-                else { shade = l.turf ? 0 : 1; r = row + 1; }
+                else { shade = l.turf ? SodShade(xi(i), 3, cs, tone) : 1; r = row + 1; }
                 Quad(ring[i, k], ring[i + 1, k], ring[i + 1, k + 1], ring[i, k + 1], n, Straw(shade, r), Straw(shade, r));
             }
         foreach (int i in new[] { 0, columns })

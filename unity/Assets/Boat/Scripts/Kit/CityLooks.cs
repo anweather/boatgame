@@ -119,7 +119,7 @@ public static class CityLooks
         { Madder, (KitLook.Cloth, T(0.95, 0.56, 0.5)) },
         { Woad, (KitLook.Cloth, T(0.62, 0.72, 0.92)) },
         { Smoked, (KitLook.Stone, T(0.6, 0.55, 0.49)) },
-        { Stockfish, (KitLook.Stone, T(1.62, 1.44, 1.12)) },
+        { Stockfish, (KitLook.Stone, T(1.72, 1.45, 1.02)) },
     };
 
     public static KitLook SharedPaint(string id) => shared[id].paint;
