@@ -334,6 +334,8 @@ Shader "Boat/Sea"
                 return GustNoise(one) * 0.65 + GustNoise(two) * 0.35;
             }
 
+            #include "SeaWhirlpools.hlsl"
+
             Varyings Vert(Attributes input)
             {
                 Varyings o;
@@ -347,6 +349,7 @@ Shader "Boat/Sea"
                 float ringWhite;
                 p.y += SeaRingWaves(p.xz, bedUnder, n, ringWhite);
                 jacobian -= 1.4 * ringWhite;
+                p.y += WhirlpoolDip(p.xz, n);
                 n = WorldBentNormal(n, p);
                 p = WorldBent(p);
                 float seenFrom = length(p - _WorldSpaceCameraPos);
@@ -712,6 +715,10 @@ Shader "Boat/Sea"
                 // The wake's foam: churned water at the bow and a trail astern, breaking up as it fades.
                 float churned = saturate((wakeFoam * 1.1 - holes * 0.85) * gain) * saturate(wakeFoam * 5.0) * (1.0 - 0.3 * holes);
                 foam = max(foam, lerp(churned, wakeFoam * broken * 0.9, farOff));
+                float throat;
+                float pooled = WhirlpoolFoam(p.xz, nearer, pull.xy * 1.6 + tug.xy * 0.35, (pull.z - 0.5) * 0.9 + (tug.z - 0.5) * 0.4, throat);
+                color *= 1.0 - 0.55 * throat;
+                foam = max(foam, pooled);
                 // Foam takes the light there is: the sky's, the sun's, a flash's (it doesn't shine by itself).
                 color = lerp(color, _Foam.rgb * (SampleSH(half3(0, 1, 0)) * 1.7 * sqrt(shade) + sun * 0.5 + flash), foam);
 

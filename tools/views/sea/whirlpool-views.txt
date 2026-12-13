@@ -1,0 +1,5 @@
+# name  clock(s)  hour  x  y  z  yaw  pitch  [fov]      A whirlpool's signs (B162, tools/views/water.mjs): seed 1's reef whirlpool at (-5511, 196), strongest at 1312 s.
+above      1250  15.5  -5511 350  -49    0  -55
+rim        1250  15.5  -5511 4    -84    0  -4
+near       1250  15.5  -5511 6     76    0  -12
+slack       350  15.5  -5511 4    -84    0  -4
