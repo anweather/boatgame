@@ -11,7 +11,7 @@ public static class ShipParts
         Mast, Yard, FurledSail, NestFloor, NestRim, Bowsprit, LadderRope, Rung, WheelStand, Wheel, Spoke, Flag, Oar, Blade,
     }
 
-    public enum Shape { Box, Round, Turned, Ring, Cloth }
+    public enum Shape { Box, Round, Turned, Ring, Cloth, Tapered, Pointed, Band, Hewn, Torus, Blade }
 
     public readonly struct Part
     {
@@ -130,6 +130,12 @@ public static class ShipParts
         Shape.Turned => 44,
         Shape.Ring => 128,
         Shape.Cloth => 16,
+        Shape.Tapered => 92,
+        Shape.Pointed => 76,
+        Shape.Band => 32,
+        Shape.Hewn => 176,
+        Shape.Torus => 120,
+        Shape.Blade => 92,
         _ => 12,
     };
 

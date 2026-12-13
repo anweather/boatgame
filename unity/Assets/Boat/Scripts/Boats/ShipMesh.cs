@@ -25,6 +25,12 @@ public static class ShipMesh
             Triangle(i, i + 2, i + 3, na + nc + nd);
         }
 
+        public void Faced(int i, Vector3 facing)
+        {
+            Triangle(i, i + 1, i + 2, facing);
+            Triangle(i, i + 2, i + 3, facing);
+        }
+
         void Triangle(int a, int b, int c, Vector3 facing)
         {
             bool turned = Vector3.Dot(Vector3.Cross(vertices[b] - vertices[a], vertices[c] - vertices[a]), facing) < 0f;
@@ -148,6 +154,12 @@ public static class ShipMesh
             case ShipParts.Shape.Round: Log(piece, p, RoundSides, 1f); break;
             case ShipParts.Shape.Turned: Log(piece, p, TurnedSides, TurnedSwell); break;
             case ShipParts.Shape.Ring: Ring(piece, p); break;
+            case ShipParts.Shape.Tapered: Shaped(piece, p, TaperedRings, TaperedRings, 2.5f); break;
+            case ShipParts.Shape.Pointed: Shaped(piece, p, CutRings, PointedRings, 1.4f); break;
+            case ShipParts.Shape.Band: Band(piece, p); break;
+            case ShipParts.Shape.Hewn: Hewn(piece, p); break;
+            case ShipParts.Shape.Torus: Torus(piece, p); break;
+            case ShipParts.Shape.Blade: Shaped(piece, p, BladeLoomRings, BladeTipRings, 4f); break;
             default:
                 if (KitPalette.Strips(p.look) > 0) Planked(piece, p);
                 else Box(piece, p);
@@ -227,6 +239,148 @@ public static class ShipMesh
         }
         piece.Fan(p.at - half, back, -p.Forward);
         piece.Fan(p.at + half, front, p.Forward);
+    }
+
+    static readonly (float along, float wide)[] TaperedRings = { (0f, 0.62f), (0.04f, 0.9f), (0.12f, 1f) };
+    static readonly (float along, float wide)[] CutRings = { (0f, 0.9f), (0.02f, 1f) };
+    static readonly (float along, float wide)[] PointedRings = { (0f, 0.3f), (0.05f, 0.62f), (0.12f, 0.86f), (0.24f, 1f) };
+
+    static void Shaped(Piece piece, ShipParts.Part p, (float along, float wide)[] back, (float along, float wide)[] front, float reachOfThick)
+    {
+        float half = p.size.z * 0.5f, reach = Mathf.Min(p.size.z * 0.5f, Mathf.Max(p.size.x, p.size.y) * reachOfThick);
+        var rings = new List<(float z, float wide)>();
+        foreach (var (along, wide) in back) rings.Add((-half + Mathf.Min(along * reach / 0.24f, half), wide));
+        for (int k = front.Length - 1; k >= 0; k--) rings.Add((half - Mathf.Min(front[k].along * reach / 0.24f, half), front[k].wide));
+        int sides = RoundSides;
+        float round = Mathf.PI * (p.size.x + p.size.y) * 0.5f / sides;
+        for (int r = 0; r + 1 < rings.Count; r++)
+        {
+            var from = p.at + p.Forward * rings[r].z;
+            var to = p.at + p.Forward * rings[r + 1].z;
+            float length = Mathf.Max((to - from).magnitude, 1e-4f);
+            for (int k = 0; k < sides; k++)
+            {
+                var a0 = Around(p, k, sides, rings[r].wide);
+                var a1 = Around(p, k + 1, sides, rings[r].wide);
+                var b0 = Around(p, k, sides, rings[r + 1].wide);
+                var b1 = Around(p, k + 1, sides, rings[r + 1].wide);
+                float slope = (rings[r].wide - rings[r + 1].wide) * (p.size.x + p.size.y) * 0.25f / length;
+                Vector3 N(Vector3 a) => (a.normalized + p.Forward * slope).normalized;
+                piece.Quad(from + a0, from + a1, to + b1, to + b0, N(a0), N(a1), N(b1), N(b0), round, length);
+            }
+        }
+        var first = new Vector3[sides];
+        var last = new Vector3[sides];
+        var lastRing = rings[rings.Count - 1];
+        for (int k = 0; k < sides; k++)
+        {
+            first[k] = p.at + p.Forward * rings[0].z + Around(p, k, sides, rings[0].wide);
+            last[k] = p.at + p.Forward * lastRing.z + Around(p, k, sides, lastRing.wide);
+        }
+        piece.Fan(p.at + p.Forward * rings[0].z, first, -p.Forward);
+        piece.Fan(p.at + p.Forward * lastRing.z, last, p.Forward);
+    }
+
+    static readonly (float along, float wide)[] HewnBack = { (0f, 0.55f), (0.05f, 0.82f), (0.12f, 0.97f) };
+    static readonly (float along, float wide)[] HewnFront = { (0f, 0.4f), (0.07f, 0.68f), (0.16f, 0.86f), (0.3f, 0.98f) };
+    static readonly (float along, float wide)[] BladeLoomRings = { (0f, 0.3f), (0.24f, 0.75f) };
+    static readonly (float along, float wide)[] BladeTipRings = { (0f, 0.55f), (0.04f, 0.85f), (0.1f, 1f) };
+    public const int HewnRings = 6, HewnSeed = 175;
+    public const float HewnReach = 1.2f, HewnBend = 0.035f, HewnLumps = 0.05f, TorusTwist = 0.6f;
+    public const int TorusAround = 12, TorusSides = 5;
+
+    static void Hewn(Piece piece, ShipParts.Part p)
+    {
+        int key = KeyOf(p);
+        float half = p.size.z * 0.5f, reach = Mathf.Min(half, Mathf.Max(p.size.x, p.size.y) * HewnReach);
+        float bend = (Seeded.Unit(HewnSeed, key, 1) - 0.5f) * 2f * HewnBend, sag = (Seeded.Unit(HewnSeed, key, 2) - 0.5f) * HewnBend;
+        var rings = new List<(float z, float wide)>();
+        foreach (var (along, wide) in HewnBack) rings.Add((-half + along * reach / 0.3f, wide));
+        float from = -half + reach * 0.6f, to = half - reach * 1.2f;
+        for (int k = 0; k < HewnRings; k++)
+            rings.Add((Mathf.Lerp(from, to, k / (float)(HewnRings - 1)), 1f + (Seeded.Unit(HewnSeed, key, 10 + k) - 0.5f) * 2f * HewnLumps));
+        for (int k = HewnFront.Length - 1; k >= 0; k--) rings.Add((half - HewnFront[k].along * reach / 0.3f, HewnFront[k].wide));
+        Vector3 Centre(float z)
+        {
+            float u = Mathf.Sin(Mathf.PI * Mathf.Clamp01((z + half) / p.size.z));
+            return p.at + p.Forward * z + p.Right * (bend * u) + p.Up * (sag * u);
+        }
+        int sides = RoundSides;
+        float round = Mathf.PI * (p.size.x + p.size.y) * 0.5f / sides;
+        for (int r = 0; r + 1 < rings.Count; r++)
+        {
+            var from3 = Centre(rings[r].z);
+            var to3 = Centre(rings[r + 1].z);
+            float length = Mathf.Max((to3 - from3).magnitude, 1e-4f);
+            float slope = (rings[r].wide - rings[r + 1].wide) * (p.size.x + p.size.y) * 0.25f / length;
+            for (int k = 0; k < sides; k++)
+            {
+                var a0 = Around(p, k, sides, rings[r].wide);
+                var a1 = Around(p, k + 1, sides, rings[r].wide);
+                var b0 = Around(p, k, sides, rings[r + 1].wide);
+                var b1 = Around(p, k + 1, sides, rings[r + 1].wide);
+                Vector3 N(Vector3 a) => (a.normalized + p.Forward * slope).normalized;
+                piece.Quad(from3 + a0, from3 + a1, to3 + b1, to3 + b0, N(a0), N(a1), N(b1), N(b0), round, length);
+            }
+        }
+        var first = new Vector3[sides];
+        var last = new Vector3[sides];
+        var lastRing = rings[rings.Count - 1];
+        for (int k = 0; k < sides; k++)
+        {
+            first[k] = Centre(rings[0].z) + Around(p, k, sides, rings[0].wide);
+            last[k] = Centre(lastRing.z) + Around(p, k, sides, lastRing.wide);
+        }
+        piece.Fan(Centre(rings[0].z), first, -p.Forward);
+        piece.Fan(Centre(lastRing.z), last, p.Forward);
+    }
+
+    public static Vector3 HewnEnd(ShipParts.Part p, bool front)
+    {
+        float half = p.size.z * 0.5f;
+        return p.at + p.Forward * (front ? half : -half);
+    }
+
+    static void Torus(Piece piece, ShipParts.Part p)
+    {
+        float tube = p.size.z * 0.5f, ring = Mathf.Max(Mathf.Min(p.size.x, p.size.y) * 0.5f - tube, tube);
+        float along = 2f * Mathf.PI * ring / TorusAround, round = 2f * Mathf.PI * tube;
+        Vector3 Spoke(int i) { float a = i * 2f * Mathf.PI / TorusAround; return p.Right * Mathf.Cos(a) + p.Up * Mathf.Sin(a); }
+        Vector3 Out(int i, int j) { float b = j * 2f * Mathf.PI / TorusSides; return Spoke(i) * Mathf.Cos(b) + p.Forward * Mathf.Sin(b); }
+        for (int i = 0; i < TorusAround; i++)
+            for (int j = 0; j < TorusSides; j++)
+            {
+                Vector3 P(int a, int b) => p.at + Spoke(a) * ring + Out(a, b) * tube;
+                int k = piece.vertices.Count;
+                piece.vertices.Add(P(i, j)); piece.vertices.Add(P(i + 1, j)); piece.vertices.Add(P(i + 1, j + 1)); piece.vertices.Add(P(i, j + 1));
+                piece.normals.Add(Out(i, j)); piece.normals.Add(Out(i + 1, j)); piece.normals.Add(Out(i + 1, j + 1)); piece.normals.Add(Out(i, j + 1));
+                float u0 = i * along, u1 = (i + 1) * along, v0 = j * round / TorusSides, v1 = (j + 1) * round / TorusSides;
+                piece.uvs.Add(new Vector2(u0 + v0 * TorusTwist, v0)); piece.uvs.Add(new Vector2(u1 + v0 * TorusTwist, v0));
+                piece.uvs.Add(new Vector2(u1 + v1 * TorusTwist, v1)); piece.uvs.Add(new Vector2(u0 + v1 * TorusTwist, v1));
+                piece.Faced(k, Out(i, j) + Out(i + 1, j + 1));
+            }
+    }
+
+    static void Band(Piece piece, ShipParts.Part p)
+    {
+        float band = Mathf.Min(RingBandMost * 0.5f, Mathf.Min(p.size.x, p.size.y) * 0.2f);
+        var r = p.Right * (p.size.x * 0.5f);
+        var u = p.Up * (p.size.y * 0.5f);
+        var f = p.Forward * (p.size.z * 0.5f);
+        Vector3[] outer = { -r - u, r - u, r + u, -r + u };
+        var ri = p.Right * (p.size.x * 0.5f - band);
+        var ui = p.Up * (p.size.y * 0.5f - band);
+        Vector3[] inner = { -ri - ui, ri - ui, ri + ui, -ri + ui };
+        for (int k = 0; k < 4; k++)
+        {
+            int n = (k + 1) % 4;
+            Vector3 side = (outer[k] + outer[n]).normalized;
+            float wide = (outer[n] - outer[k]).magnitude;
+            piece.Flat(p.at - f + outer[k], p.at - f + outer[n], p.at + f + outer[n], p.at + f + outer[k], wide, p.size.z, side);
+            piece.Flat(p.at - f + inner[n], p.at - f + inner[k], p.at + f + inner[k], p.at + f + inner[n], wide, p.size.z, -side);
+            piece.Flat(p.at + f + outer[k], p.at + f + outer[n], p.at + f + inner[n], p.at + f + inner[k], wide, band, p.Forward);
+            piece.Flat(p.at - f + outer[n], p.at - f + outer[k], p.at - f + inner[k], p.at - f + inner[n], wide, band, -p.Forward);
+        }
     }
 
     static void Ring(Piece piece, ShipParts.Part p)

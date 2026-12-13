@@ -109,6 +109,20 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   acts (B27). A new lashing (`Beam.Age`) settles a moment before it takes load, as the two hulls come together.
 - What a hand holds on a boat is a `Handle` (D7, `../Play/CLAUDE.md`). A carved boat's oars are paddles (`Handle.paddle`, B155):
   the same push, named so in the debug panel.
+- **The raft's look from kit parts (C175, the user: "the steering post and rowing oars on the raft are floating"):**
+  `RaftParts` (plain, `core/Tests.Boats/RaftPartsTests.cs`) lays her in building-kit parts that `ShipMesh` draws
+  (`PartsDrawn`): six hewn logs (`Shape.Hewn`: a little bowed and lumpy, of a few thicknesses and lengths, the middle
+  ones longest, both ends axe-cut to a blunt point with the pale cut wood showing); each cross beam a log lashed to every
+  log it lies on in rope (`Shape.Torus`, a turn of rope with its twist): four turns round the beam, three round the log
+  each side, and two frapping turns crossing over the beam; lashings round a timber in strands (`RaftParts.Lashed`);
+  the oars, steering oar, tiller and pins in the logs' own wood, each oar a grip, a tapered loom and a shaped blade
+  (`Shape.Blade`); the anchor stone in a rope sling;
+  each oar on a chock across her two outer logs between two thole pins with a grommet over them, its shaft's line
+  through its pivot and its blade upright; the steering oar's loom between two pins on a chock across her stern with
+  the tiller lashed on; the mast through a lashed partner; the seat a plank on two runners; the anchor's post, coil and
+  stone, the painter's coil, the horn and the spare spar laid on the logs' surface (`Raft.Top`, `RestAt`). Only her
+  look moved: her hull sums, handles' places (but the gear laid on her, a few centimetres down) and the cross beams'
+  sums for the feet are as they were. The canoes and the ship keep theirs (C176, C177).
 - **The rowing place (B318, the user: "it's hard to grab them both"):** every boat with oars (the raft, the canoes, the
   ship) has one more handle, `Grip.Rowing`, laid by `BoatGear.BuildHandles` between its two oars' grips at the oars' place
   (`BoatRowing.Place`; on a raft a small seat beside it, `RowingSeatAft`). One hand closing on it takes both oars at once,
