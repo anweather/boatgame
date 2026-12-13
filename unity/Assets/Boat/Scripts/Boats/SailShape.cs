@@ -1,4 +1,4 @@
-// The sail's cloth as drawn, in plain sums (R28, from Boat's ShapeSail): a grid of points across and up the sail, bellied full by the wind's push, hanging in folds slack, rippling while it shivers, a square sail held off its mast when aback; between its seams each cloth panel bellies a little on its own (PanelBulge), the canvas's bolts along a square sail and a mat's strips across a fore-and-aft one.
+// The sail's cloth as drawn, in plain sums (R28, from Boat's ShapeSail): a grid of points across and up the sail, bellied full by the wind's push, hanging in folds slack, rippling while it shivers, a square sail held off its mast when aback; between its seams each cloth panel bellies a little on its own (PanelBulge), the canvas's bolts along a square sail and a mat's strips across a fore-and-aft one. Each row hung by a Hang (its height, width and offset before the mast; C181): a square sail before its mast and yard, flat on it aback, a ship's from her topsail yard down tapering and clear of her nest; and the brace drawn held short of the shrouds (Braced, YardTurn).
 using UnityEngine;
 
 public static class SailShape

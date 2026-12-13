@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
 
-// The boat workbench's numbers and faults for one vessel (C179, BoatWorkbenchPlan): its drawn parts by group (hull, rigging, gear, inside), its triangles and draws, the parts that float clear of every other (BoatWorkbenchPlan.FloatingClear on their world bounds) and the bare shapes (a part drawn as a plain cube, sphere, cylinder or capsule); and a group shown or hidden. For the Editor's workbench window and tools/measure/boats/workbench.mjs.
+// The boat workbench's numbers and faults for one vessel (C179, BoatWorkbenchPlan): its drawn parts by group (hull, rigging, gear, inside), its triangles and draws, the parts that float clear of every other (BoatWorkbenchPlan.FloatingClear on their world bounds) and the bare shapes (a part drawn as a plain cube, sphere, cylinder or capsule); and a group shown or hidden. For the Editor's workbench window and tools/measure/boats/workbench.mjs. And the cloth sweep (C181, Cloth): every sail through its whole trim, both bellies and slack, at three heels, its cloth tested against the rigging, the other sails and the hull.
 public static class WorkbenchFaults
 {
     public struct Count
