@@ -1537,6 +1537,25 @@ and the sailing word follows once in brackets.
   and sinking at 20. Its **spur** is a shelf of ice 1.5 m under the surface on one side, which the ship strikes and
   small boats float over; its **growlers** are lumps of ice 1 to 3 m round it, downwind, which harm nothing.
 
+**Ice run** and the **ice hauler** (D57)
+: Ice gathered at the ice wall or cut at a calving face, stowed and packed, and sailed south to sell where it is hot,
+  racing its melt. The ice hauler is the crew who makes the run.
+
+**Local hour** (D57)
+: The hour where you are: home's hour plus an hour for every 10 km east. Night sweeps round the wrapping world.
+
+**Meltwater** (D57)
+: The water ice gives as it melts: a puddle on deck, water in the bilge below.
+
+**Packing** (D57)
+: What ice is wrapped in to slow its melt: a cover, below deck, straw, sawdust.
+
+**Stowage** (D57)
+: A boat's room for cargo. Not the **hold**, which is how much water she takes before she is full.
+
+**Warmth** (the world's, D57)
+: The air's temperature at a place and hour: by latitude, the local hour, sun or cloud and height; the sea's lags it.
+
 **Island cache**
 : Made islands kept on disk (T124, `IslandsKept`): an island shaped and settled, with its city's plan, is fixed by its
   recipe, its grant, the city's order and the island maker's code, so it is kept in a file under that code's

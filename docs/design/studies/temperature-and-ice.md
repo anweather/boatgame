@@ -218,7 +218,7 @@ saves keep only the world clock.
 
 ## 9. The decisions for the user
 
-One per line, to be put one at a time, the recommendation first:
+**Decided** (the user, 2026-12-14, D57): the recommendation, in bold, in every one.
 1. Which clock does ice melt on? **The game's day, as fish spoil (a bare 1 m block lasts an hour of play at home)**; or the world's seconds (ice barely melts on a run: no game); or a dial between.
 2. How cold and how hot? **The table as written (frost only in the last 15 km, home warm, the coast hot)**; or milder (frost only at the wall's foot); or harsher (frost 30 km out, snow on high islands).
 3. How strong is packing? **Softened (sawdust a fortieth): the run's length decides whether to pack**; or real (a hundredth: packed ice never melts, only room is the choice); or two steps only (covered or bare).
