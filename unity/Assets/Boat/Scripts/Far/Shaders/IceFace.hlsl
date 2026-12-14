@@ -1,4 +1,4 @@
-// The ice wall's face painted and lit (W03), shared by the wall (IceWall.shader) and its mirror in calm water (IceReflect.shader): blocks of mixed size melted round and blended into one another, a few deep upright cracks and holes, soft melt bumps and a centimetre grain; weathered ice matte, white and sparkling, blue only in fresh breaks and low down, dirty grey-brown strata across it, granular snow on its shelves and a soft snow cornice along its top; lit by the sun and a whitish sky, its shade along the face worked out from its neighbours; the brash white over blue.
+// The ice wall's face painted and lit (W03), shared by the wall (IceWall.shader) and its mirror in calm water (IceReflect.shader): upright columns of mixed width broken into flat-faced blocks with melted edges and dark joints that stand out or back and throw their shadows on one another (the mirror keeps round-seven's melted mounds), a few deep upright gashes, soft melt bumps and a centimetre grain; weathered ice matte, white and sparkling, blue only in fresh breaks and low down, dirty grey-brown strata across it, granular snow on its shelves and a soft snow cornice along its top; lit by the sun and a whitish sky, light scattered through it coming out blue where the sun does not reach and lifted under cloud, its brightest whites eased short of clipping, its shade along the face worked out from its neighbours; the brash white over blue.
 #ifndef BOAT_ICE_FACE_INCLUDED
 #define BOAT_ICE_FACE_INCLUDED
 
@@ -152,6 +152,83 @@ IceLump IceLumps(float2 face, float2 scale, float rise, float slope, float bulge
     return lump;
 }
 
+#define ICE_COLUMN 9.0
+
+struct IceBlock
+{
+    float h;
+    float2 grad;
+    float shadow;
+    float crease;
+    float tone;
+    float slot;
+};
+
+float IceColumnEdge(float c, float seed)
+{
+    return (c + (IceHash(c * 3.71 + seed) - 0.5) * 0.8) * ICE_COLUMN;
+}
+
+float4 IceBlockPlane(float c, float x, float y, float left, float seed, out float2 span)
+{
+    float tall = lerp(6.0, 26.0, IceHash(c * 5.31 + seed));
+    float slant = (IceHash(c * 7.13 + seed) - 0.5) * 0.7;
+    float shift = IceHash(c * 2.93 + seed);
+    float rag = (IceNoise(x / 2.2 + c * 3.0) - 0.5) * 1.6;
+    float yr = y + slant * (x - left) + rag;
+    float r = floor(yr / tall + shift);
+    float hb = IceHash(c * 13.1 + r * 71.7 + seed);
+    float bottom = (r - shift) * tall;
+    span = float2(bottom + tall, bottom) - slant * (x - left) - rag;
+    float stand = (hb - 0.5) * 4.6;
+    float along = (frac(hb * 91.7) - 0.5) * 0.6;
+    float lean = (frac(hb * 57.3) - 0.45) * 0.6;
+    float h = stand + along * (x - left - ICE_COLUMN * 0.5) + lean * (yr - bottom - tall * 0.5);
+    return float4(h, along + lean * slant, lean, hb);
+}
+
+IceBlock IceBlocks(float2 face, float2 lightAlong, float lightOut, float pixel, float seed)
+{
+    float x = face.x + (IceNoise(face.y / 9.0 + seed) - 0.5) * 3.0 + (IceNoise(face.y / 2.1 + seed * 2.0) - 0.5) * 0.8 + (IceNoise(face.y / 0.5 + seed) - 0.5) * 0.15;
+    float y = face.y;
+    float c = floor(x / ICE_COLUMN);
+    float left = IceColumnEdge(c, seed), right = IceColumnEdge(c + 1.0, seed);
+    if (x < left) { c -= 1.0; right = left; left = IceColumnEdge(c, seed); }
+    else if (x > right) { c += 1.0; left = right; right = IceColumnEdge(c + 1.0, seed); }
+    float2 span, unused;
+    float4 here = IceBlockPlane(c, x, y, left, seed, span);
+    float top = span.x;
+    float4 atLeft = IceBlockPlane(c - 1.0, left, y, IceColumnEdge(c - 1.0, seed), seed, unused);
+    float4 atRight = IceBlockPlane(c + 1.0, right, y, right, seed, unused);
+    float4 above = IceBlockPlane(c, x, top + 0.01, left, seed, unused);
+    float hereLeft = here.x - here.y * (x - left);
+    float hereRight = here.x + here.y * (right - x);
+    float hereTop = here.x + here.z * (top - y);
+    float stepLeft = atLeft.x - hereLeft, stepRight = atRight.x - hereRight, stepUp = above.x - hereTop;
+    float dl = x - left, dr = right - x, du = top - y, dd = y - span.y;
+    float soft = 0.06 + pixel * 0.5;
+    float outward = max(lightOut, 0.02);
+    float shadow = 0.0;
+    if (lightAlong.x > 0.0) shadow = max(shadow, saturate((stepRight - dr * outward / lightAlong.x) / soft));
+    else shadow = max(shadow, saturate((stepLeft - dl * outward / -lightAlong.x) / soft));
+    if (lightAlong.y > 0.0) shadow = max(shadow, saturate((stepUp - du * outward / lightAlong.y) / soft));
+    IceBlock b;
+    b.h = here.x;
+    float melt = 0.55;
+    float4 near = saturate(1.0 - float4(dl, dr, du, dd) / melt);
+    near *= near;
+    b.grad = here.yz + float2(near.x - near.y, near.w - near.z) * 0.9;
+    b.shadow = shadow;
+    float4 joint = exp(-float4(dl, dr, du, dd) / max(0.22, pixel * 1.5));
+    b.crease = saturate(max(stepLeft, 0.0) / (dl + 0.2) * 0.35 + max(stepRight, 0.0) / (dr + 0.2) * 0.35 + max(stepUp, 0.0) / (du + 0.2) * 0.25 + max(max(joint.x, joint.y), max(joint.z, joint.w)) * 0.22);
+    b.tone = here.w;
+    float slotLeft = step(0.72, IceHash(c * 4.17 + seed)) * lerp(0.3, 1.1, IceHash(c * 9.3 + seed));
+    float slotRight = step(0.72, IceHash((c + 1.0) * 4.17 + seed)) * lerp(0.3, 1.1, IceHash((c + 1.0) * 9.3 + seed));
+    float ragged = lerp(0.6, 1.4, IceNoise(y / 3.0 + c * 1.7));
+    b.slot = max(slotLeft * saturate(1.0 - dl / max(slotLeft * ragged, pixel)), slotRight * saturate(1.0 - dr / max(slotRight * ragged, pixel)));
+    return b;
+}
+
 IceSurface IceShaped(float x, float y, float3 n, float row)
 {
     IceSurface s;
@@ -192,13 +269,23 @@ IceSurface IceShaped(float x, float y, float3 n, float row)
     float gashShadow = gashToward > 0.02 ? saturate((gashDeep * gash - lightOut * (gashWide + abs(gashX)) / gashToward) / 0.2) : 0.0;
     sun *= 1.0 - gashShadow * gashOn;
     sky *= 1.0 - gash * 0.7;
+    float blocky = coarse * lerp(0.35, 1.0, rugged);
+    IceBlock blocks = (IceBlock)0;
+#ifdef ICE_MIRROR
     IceLump l1 = IceLumps(face, float2(3.0, 8.0), 0.9 * rugged, 0.38, 0.35 * rugged, 1.1, 0.45, 17.0, lerp(0.1, 0.22, shattered));
     grad += l1.grad * coarse;
     sky *= 1.0 - l1.occlusion * 0.8 * coarse;
-    groove = max(l1.groove * coarse, gash);
-    hole = l1.hole;
-    s.tone = l1.tone;
-    s.shelf = saturate((tilt.y - l1.grad.y - 0.5) * 1.2) * coarse;
+    blocks.tone = l1.tone;
+    blocky = 0.0;
+#endif
+    [branch] if (blocky > 0.0) blocks = IceBlocks(face, lightAlong, lightOut, pixel, 41.0);
+    grad += blocks.grad * blocky;
+    sun *= 1.0 - blocks.shadow * blocky;
+    sky *= 1.0 - blocks.crease * 0.7 * blocky;
+    groove = max(gash, saturate(blocks.slot * 1.6) * blocky);
+    sky *= 1.0 - saturate(blocks.slot * 1.6) * 0.6 * blocky;
+    s.tone = blocks.tone;
+    s.shelf = saturate((-blocks.grad.y - 0.11) * 8.0) * blocky;
     float mid = saturate(1.6 - pixel * 10.0);
 #ifdef ICE_MIRROR
     mid = 0.0;
@@ -208,8 +295,8 @@ IceSurface IceShaped(float x, float y, float3 n, float row)
         float rugged2 = lerp(lerp(0.15, 0.8, smoothstep(0.4, 0.7, IceNoise2(face / float2(7.0, 11.0) + 8.0))), 1.0, shattered) * lerp(1.0, 0.15, slab);
         float3 b1 = IceBumps(face * float2(1.0, 0.6), 1.1, 2.3);
         float3 b2 = IceBumps(face * float2(1.0, 0.75), 0.42, 7.9);
-        float2 bumpGrad = b1.yz * float2(1.0, 0.6) * 0.5 + b2.yz * float2(1.0, 0.75) * 0.2 + IceBumps(face, 0.16, 4.4).yz * 0.05 * saturate(1.6 - pixel * 25.0);
-        grad += bumpGrad * rugged2 * mid;
+        float2 bumpGrad = b1.yz * float2(1.0, 0.6) * 0.5 + b2.yz * float2(1.0, 0.75) * 0.2;
+        grad += bumpGrad * rugged2 * mid * 0.45;
         sky *= 1.0 - saturate(0.5 - b1.x - b2.x * 0.6) * 0.3 * rugged2 * mid;
     }
     float grainy = saturate(1.3 - pixel * 60.0);
@@ -280,10 +367,14 @@ half3 FaceColour(float x, float y, float deep, float fresh, float3 n, IceSurface
     ice = lerp(ice, half3(0.2, 0.42, 0.6), s.hollow * 0.18);
     float low = saturate(1.0 - y / 40.0);
     float blueHere = saturate(isFresh + low * 0.8);
-    half3 tint = lerp(half3(0.84, 0.84, 0.8), half3(1.08, 1.08, 1.07), smoothstep(0.08, 0.2, s.tone));
+    half3 tint = lerp(half3(0.86, 0.87, 0.88), half3(1.08, 1.08, 1.07), smoothstep(0.08, 0.2, s.tone));
     tint = lerp(tint, lerp(half3(1.04, 1.05, 1.06), half3(0.88, 0.95, 1.0), blueHere), smoothstep(0.72, 0.84, s.tone));
-    tint = lerp(tint, lerp(half3(0.98, 1.0, 1.03), half3(0.56, 0.77, 0.95), blueHere), smoothstep(0.9, 0.96, s.tone));
-    ice *= lerp(half3(1.0, 1.0, 1.0), tint, toned);
+    float across = IceNoise2(face / float2(2.6, 4.5) + s.tone * 9.0) * 0.6 + IceNoise2(face / float2(0.9, 1.6) + s.tone * 5.0) * 0.4;
+    tint = lerp(tint, lerp(half3(0.98, 1.0, 1.03), half3(0.56, 0.77, 0.95), blueHere), smoothstep(0.9, 0.96, s.tone) * smoothstep(0.25, 0.75, across));
+    ice *= lerp(half3(1.0, 1.0, 1.0), tint, toned * lerp(0.55, 1.0, across));
+    float runs = smoothstep(0.55, 0.9, IceNoise2(face / float2(0.7, 9.0) + 3.0)) * smoothstep(0.3, 0.7, IceNoise2(face / float2(6.0, 20.0) + 1.7));
+    ice = lerp(ice, half3(0.64, 0.64, 0.62), runs * 0.2 * toned);
+    ice *= lerp(0.9, 1.05, IceNoise2(face / float2(0.5, 3.5) + 6.1));
     ice = lerp(ice, half3(0.7, 0.8, 0.87) * lerp(0.9, 1.05, grain), s.slab * lerp(0.1, 0.4, low));
     ice = lerp(ice, half3(0.58, 0.54, 0.48) * lerp(0.85, 1.05, grain), s.dirty * 0.55);
     ice *= lerp(0.93, 1.04, IceNoise2(face / float2(0.45, 0.35)));
@@ -328,6 +419,12 @@ float IceTucked(float3 shelter)
     return 1.0 - 0.45 * saturate((shelter.x + shelter.y) * 0.25 + shelter.z * 0.5);
 }
 
+half3 IceShoulder(half3 c)
+{
+    half3 over = max(c - 0.78, 0.0);
+    return min(c, 0.78) + 0.2 * (1.0 - exp(-over / 0.2));
+}
+
 half3 IceLit(float3 p, float3 n, half3 ice, float deep, float hollow, float sunKept, float skyKept, float thin)
 {
     Light light = GetMainLight();
@@ -339,13 +436,19 @@ half3 IceLit(float3 p, float3 n, half3 ice, float deep, float hollow, float sunK
     sky = lerp(sky, dot(sky, half3(0.3, 0.4, 0.3)).xxx, 0.45) * half3(0.98, 0.97, 1.02);
     float facing = saturate(0.45 + 0.7 * n.y + 0.5 * dot(n.xz, normalize(light.direction.xz + 1e-4)));
     float open = (0.4 + 0.6 * facing) * skyKept * skyKept;
-    half3 body = ice * lerp(half3(1.0, 1.0, 1.0), half3(0.93, 0.97, 1.0), (1.0 - sunLit) * 0.6);
-    half3 lit = light.color * sunLit * 0.8 + sky * 1.85 * shade * open * lerp(1.0, 0.6, deep) * (1.0 - 0.25 * hollow) + 0.006;
+    float skyLum = dot(sky, half3(0.3, 0.4, 0.3));
+    float unlit = 1.0 - sunLit;
+    half3 body = ice * lerp(half3(1.0, 1.0, 1.0), half3(0.76, 0.89, 1.0), unlit * 0.6);
+    float clouded = saturate(1.0 - dot(light.color, half3(0.3, 0.4, 0.3)) * sunHere / 0.45);
+    half3 lit = light.color * sunLit * 0.8 + sky * (1.85 + 2.4 * clouded) * shade * open * lerp(1.0, 0.6, deep) * (1.0 - 0.25 * hollow) + 0.006;
     half3 fill = light.color * wrap * sunHere * (1.0 - sunKept) * 0.3 * skyKept;
     lit += fill;
     half3 glow = half3(0.05, 0.28, 0.5) * light.color * sunHere * (1.0 - sunLit) * thin * 0.18;
     half3 through = half3(0.06, 0.2, 0.34) * saturate(1.0 - n.y) * saturate(dot(-n, light.direction) + 0.4) * light.color * sunHere;
-    return body * lit + glow + through;
+    half3 scattered = half3(0.07, 0.3, 0.42) * skyLum * (0.35 + 2.7 * clouded) * unlit * lerp(1.6, 1.0, skyKept) * (1.0 - deep * 0.5);
+    half3 c = body * lit + glow + through + scattered;
+    float whiten = 0.35 * (1.0 - clouded) * sunHere * lerp(0.5, 1.0, skyKept) * (1.0 - deep);
+    return IceShoulder(lerp(c, dot(c, half3(0.3, 0.45, 0.25)).xxx * half3(0.98, 1.0, 1.02), whiten));
 }
 
 half3 IceLit(float3 p, float3 n, half3 ice, float deep, float hollow, float sunKept, float skyKept)

@@ -1,4 +1,4 @@
-// The swell meeting the ice wall's foot (W03, IceWall.Surge): foam laced on the water that runs out from the notch as each swell comes in and drains back, and spray thrown up the face as it strikes, each burst along the face in its own time, white lit by the sun and the sky, thinned by the air.
+// The swell meeting the ice wall's foot (W03, IceWall.Surge): foam laced on the water that runs out from the notch as each swell comes in and drains back, and spray thrown up the face as it strikes in soft ragged plumes, each burst along the face in its own time, white lit by the sun and the sky, thinned by the air.
 Shader "Boat/IceSurge"
 {
     SubShader
@@ -69,8 +69,12 @@ Shader "Boat/IceSurge"
                     float h = input.uv.y - 2.0;
                     float burst = pow(saturate(Swell(x, t, 0.7) * 1.15 - 0.15), 6.0);
                     float tall = burst * (0.35 + 0.65 * IceNoise(x / 9.0 + floor(t / 8.5) * 3.7));
-                    float puffs = IceNoise2(float2(x / 1.7, h * 4.5 - t * 2.2)) * 0.6 + IceNoise2(float2(x / 0.6, h * 12.0 - t * 4.0)) * 0.4;
-                    alpha = (1.0 - smoothstep(tall * 0.55, tall + 0.02, h)) * smoothstep(0.3, 0.75, puffs) * 0.8 * saturate(burst * 3.0);
+                    float2 m = float2(x, h * 11.0 - t * 5.0);
+                    float2 q1 = float2(m.x * 0.8 - m.y * 0.6, m.x * 0.6 + m.y * 0.8);
+                    float2 q2 = float2(m.x * 0.5 + m.y * 0.87, m.y * 0.5 - m.x * 0.87);
+                    float puffs = IceNoise2(q1 / 2.1) * 0.5 + IceNoise2(q2 / 0.9 + 3.1) * 0.3 + IceNoise2(q1 / 0.37 + 7.7) * 0.2;
+                    float rim = 1.0 - smoothstep(tall * 0.4, tall + 0.02, h + (puffs - 0.5) * 0.25);
+                    alpha = rim * smoothstep(0.28, 0.8, puffs) * 0.75 * saturate(burst * 3.0);
                 }
                 clip(alpha - 0.01);
                 Light light = GetMainLight();

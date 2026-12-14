@@ -963,3 +963,38 @@ sums in `Scripts/Far/IceWall.cs` (`core/Tests.Far/IceWallTests.cs`), drawn by `F
 - **The mirror** skips the bumps and grain (`ICE_MIRROR`).
 - **Pictures:** `tools/views/far/ice-wall-r7-crop-views.txt` (`views/views.mjs --game -views-saved --game 2560x1440`),
   and `ice-wall-r6-views.txt` as before.
+
+### The ice wall, rounds eight to ten (W03)
+
+- **References and a score:** 21 photos from Wikimedia Commons (tidewater faces in sun and under cloud, ice shelf
+  fronts, a calving face, seracs, brash, a face from a boat) in `Builds/pictures/W03/refs/` with `sources.txt`. Each
+  round is scored by `tools/views/far/ice-score.py` on `tools/views/far/ice-wall-r8-score-views.txt` (200 and 80 m off,
+  in sun and under a grey sky, against the nearest photo): the grey-scale chart's distance, the shade's and light's
+  hue and saturation, the contrast at three sizes, the share of clipped white, each a 0 to 10 closeness.
+- **Round eight, shape** (the round-seven lumps read as cottage cheese beside the photos' angular blocks):
+  `IceBlocks` breaks the face into upright columns 2 to 16 m wide (`ICE_COLUMN` 9 m, edges wandering with height),
+  each cut across at slanted, ragged breaks 6 to 26 m apart into flat-faced blocks standing out or back up to 1.7 m,
+  each tilted its own way. A block's step to its neighbours throws a sharp shadow toward the sun's side, worked out on
+  the spot from the neighbour's plane (left or right, and above), darkens the sky light at its foot, and shows as a
+  thin wall facing along the face; a block tilted back a little catches snow. Round seven's melted mounds and their
+  cracks are gone from the wall (the mirror keeps them, and skips the blocks), and the 0.16 m bump octave is gone, to
+  pay for the blocks.
+- **Round nine, light and colour** (under a grey sky it was dull grey where the photos glow pale cyan; in sun the shade
+  was grey, not blue, and the brightest patches clipped; up close the blocks read as flat pasted panels):
+  - light that the ice scatters comes out blue wherever the sun does not reach (`IceLit`'s `scattered`, by the sky's
+    light), and the body of ice in shade is bluer;
+  - under cloud the sky's light into the ice is lifted further (`clouded`: the sun's light weak beside the sky's);
+  - a soft shoulder (`IceShoulder`) above 0.78 so sunlit ice no longer clips to pure white;
+  - each block's edges melt round (0.55 m) and its joints darken on both sides, in place of round eight's thin teal
+    walls; tone runs across a block (a fresh blue break covers only part of it), with dirty runs down it;
+  - the spray at the foot (`IceSurge`) is three turned octaves with a ragged top, not square puffs.
+- **Round ten, contrast and depth** (at 200 m soft and washed, half the photo's contrast; in sun too cyan, sky-blue
+  across whole blocks; up close the joints still outlines round flat tiles):
+  - about a quarter of the column joints open into deep slots 0.3 to 1.1 m wide, ragged down their length, dark blue
+    with little sky light, the gaps that give a face its contrast from 200 m;
+  - blocks stand out or back up to 2.3 m and lean up to a third, so they overlap and throw long shadows; the even
+    joint line is half as dark and never under a pixel and a half wide;
+  - in sun the lit faces whiten (`whiten`: blue drained from ice the sun and open sky reach), the scattered blue kept
+    to recesses and to cloud; the lift under cloud is read from the sun's own light (under 0.45 in brightness; a clear 15:30 sun is about 0.77, a grey sky's 0.1).
+- **Frame rate** (a build, the Editor shut, a quiet card, median of three at 2560x1440), 2026-12-14: round seven
+  `ice-wall` 253 fps, `ice-close` 247; round eight 269, 259; round nine 261, 249; round ten 261, 247.
