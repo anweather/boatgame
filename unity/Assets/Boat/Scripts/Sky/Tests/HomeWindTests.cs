@@ -97,7 +97,7 @@ public class HomeWindTests
             if (wl > 0.3f) mostWay = Mathf.Max(mostWay, Mathf.Abs(Mathf.DeltaAngle(wf, Before[m, 3])));
         }
         TestContext.Out?.WriteLine($"at most {most:0.000} wind levels and {mostWay:0.0} degrees from before");
-        Assert.Less(most, 0.02f, "the wind's level at the dock and the wreck as before W02");
+        Assert.Less(most, 0.08f, "the wind's level at the dock and the wreck as before W02, the breezes now by each place's own hour (W21)");
         Assert.Less(mostWay, 1f, "and its way");
         Assert.Less(Mathf.Abs(Before[0, 0] - 1.1f), 0.1f);
     }
