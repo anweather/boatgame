@@ -1097,13 +1097,33 @@ sums in `Scripts/Far/IceWall.cs` (`core/Tests.Far/IceWallTests.cs`), drawn by `F
   into four or two, each 0.3 to 0.55 of its size, drifting on with the rest (`Fragments`, `Into`).
 - **Every peer alike:** a strike's bite or shatter is a sum of its landing point, tick and burst (`IceStrikes.Landed`
   from `Meteors.Show`), so every peer makes the same ones; kept as a list (256 at most) and saved as text
-  (`IceBreaks.Text`, `Read`; the save's `ice`, version 26). One who joins later does not get them yet.
+  (`IceBreaks.Text`, `Read`; the save's `ice`, version 26). One who joins later gets them from the host (W27, below).
 - **Drawn** (`IceWallDrawn.Bites`): every 2 s the columns whose dent moved more than 0.1 m are placed again, their
   normals and shelter made again; the face rows pushed back, the rows behind kept behind the new face. The fresh face
   of a bite is blue as a calving's (`_IceBites`, `IceWall.shader`) and the surge at its foot drawn only where the bite is
   shallow (`IceSurge.shader`). The wall's solid within 1.5 km is made again when a dent moved, baked on a worker
   (`Physics.BakeMesh`) and swapped in when done, so a boat sails into the bite. The drifting ice is made again when the
   broken ice changes (`IceBreaks.Changes`).
-- **Checks:** `node tools/measure/meteor/ice-bite.mjs [--film <folder>]` (the canoe 100 m before the face, a meteor
+- **The look, W27:** the calving's crack is no longer a box painted round the slab: it runs along the face's own joints
+  (`IceWall.shader`, `IceCalved`: down the column edges either side of the slab and along each column's block joint
+  nearest the slab's foot, the same joints `IceFace.hlsl`'s `IceBlocks` draws), grows from the top of one side round to
+  the other as the crack opens, branches up an inner column joint and out along a block joint beside it, broken into
+  short runs at first, a hairline that widens to about a metre at the last (as wide as it is, never held to a pixel at
+  distance, so from 600 m it is barely there and the trickles, the powder falling from the cracks, `IceCalvings`, and
+  the sound carry the warning); its gap dark at the middle and deep blue at its walls, its lip lit on the sunward side
+  and shadowed on the other. A bite is a hollow (`IceBreaks.Profile`): its back nearly flat, its walls falling across
+  about a column, each column's wall at its own place (`JagAt`), its back face fresh blue in streaks and its walls a
+  darker shaded blue (`IceWall.shader`). The calving's blocks are broken at their rims, lumped and flat-faceted, and keep
+  the face's paint as they fall and turn (their cut positions in `TEXCOORD3`, its fourth number -1 marking a slab: a material number for it, tried first, reached the wall too and streaked it while a slab fell). The near brash's chips are
+  lumps (`IceBrash.shader`: each sloped from its middle to a glassy blue side and a dark wet rim). The calving's spray
+  and cloud are torn into wisps and falling streaks (`Meteor/Shaders/IceSpray.shader`), not round puffs.
+- **One who joins later** asks the host for the broken ice as the game's world spawns on it (`NetWorld.IceAskRpc`), and
+  takes what it does not hold yet (`IceBreaks.Merge`, by id): the bites already made and the bergs already shattered.
+- **Checks:** `node tools/measure/meteor/ice-look.mjs <folder> [--only calving|bite|ring]` (W27: the same views each look
+  round at 2560x1440: seed 1's calving at its crack's stages from 100, 380 and 600 m, under grey, its fall, cloud and
+  blocks; a meteor bite at 100, 380 and 600 m in sun and grey, its chunks and the brash; `ring` films the calving's and a
+  bite's ring waves at real speed, the canoe 150 m off riding them, `ring-wave.mp4`); `node tools/make/net.mjs <folder> 120
+  local icelate` (the host breaks the wall and a berg alone, a joiner a minute later must hold both);
+  `node tools/measure/meteor/ice-bite.mjs [--film <folder>]` (the canoe 100 m before the face, a meteor
   cast at it: the bite, the face's solid moved back, its chunks drawn, saved and loaded, then the clock run on until
   it fills back; then a meteor on the nearest berg); `node tools/make/net.mjs <folder> 120 local ice`.

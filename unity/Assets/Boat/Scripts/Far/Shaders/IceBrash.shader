@@ -1,4 +1,4 @@
-// The brash at the ice wall's foot (W06, IceBrashDrawn): chips of broken ice packed on the water, as many as IceBrash.Cover gives at the place's distance off the face (uv.x) and in streaks along the wall, two sizes in cells from the world's place so every machine draws them alike; each chip snow-white on top, blue and glassy at its edge, some dark clear ice; at a distance where a chip is smaller than a pixel the field's share of ice shows instead; a calving's spot (_IceCalved: x, z, the slab's width, seconds since it fell) spreading a disc of fresh brash and a ring of foam on its wave; drawn after the sea and blended over it, hidden only by what is solid (the scene's depth before the sea) and kept off anything afloat close behind its place, so the swell's small waves never cut it, lit as the wall is, sunk by the curve of the world and thinned by the air.
+// The brash at the ice wall's foot (W06, IceBrashDrawn): chips of broken ice packed on the water, as many as IceBrash.Cover gives at the place's distance off the face (uv.x) and in streaks along the wall, two sizes in cells from the world's place so every machine draws them alike; each chip snow-white on top, blue and glassy at its edge, some dark clear ice; since W27 each chip a lump, its slope falling away from its middle to a glassy blue side and a dark wet rim at the water, its top speckled blue-grey; at a distance where a chip is smaller than a pixel the field's share of ice shows instead; a calving's spot (_IceCalved: x, z, the slab's width, seconds since it fell) spreading a disc of fresh brash and a ring of foam on its wave; drawn after the sea and blended over it, hidden only by what is solid (the scene's depth before the sea) and kept off anything afloat close behind its place, so the swell's small waves never cut it, lit as the wall is, sunk by the curve of the world and thinned by the air.
 Shader "Boat/IceBrash"
 {
     SubShader
@@ -61,7 +61,8 @@ Shader "Boat/IceBrash"
 
             struct Chip
             {
-                float inside, edge, tone, clear, share, halo;
+                float inside, edge, tone, clear, share, halo, rise;
+                float2 dir;
             };
 
             Chip ChipsOf(float2 xz, float cell, float cover, float seed, float footprint)
@@ -92,6 +93,9 @@ Shader "Boat/IceBrash"
                 c.edge = 1.0 - saturate(into / 0.14);
                 c.halo = present * (1.0 - smoothstep(0.0, 0.12, -into)) * (1.0 - c.inside);
                 c.tone = IceHash(bestId.x * 13.0 + bestId.y * 7.0 + seed);
+                float2 fromMid = at - bestMid;
+                c.dir = fromMid / max(length(fromMid), 1e-4);
+                c.rise = saturate(into / lerp(0.25, 0.45, IceHash(bestId.x * 5.0 + bestId.y * 17.0 + seed)));
                 c.clear = step(0.82, IceHash(bestId.x * 3.0 + bestId.y * 29.0 + seed * 5.0));
                 float far = saturate(footprint / cell * 2.5 - 0.5);
                 c.share = lerp(c.inside, min(cover, 0.8), far);
@@ -154,13 +158,16 @@ Shader "Boat/IceBrash"
                     halo = max(halo, topHalo);
                 }
                 float near = saturate(1.0 - footprint * 4.0);
-                half3 snow = lerp(half3(0.74, 0.8, 0.85), half3(0.9, 0.92, 0.94), c.tone);
-                half3 glass = half3(0.3, 0.56, 0.64);
-                half3 ice = lerp(snow, glass, smoothstep(0.35, 1.0, c.edge) * 0.75 * near);
-                ice = lerp(ice, half3(0.22, 0.46, 0.54), c.clear * 0.85 * near);
+                half3 snow = lerp(half3(0.7, 0.78, 0.84), half3(0.88, 0.91, 0.94), c.tone);
+                snow = lerp(snow, half3(0.62, 0.76, 0.84), smoothstep(0.55, 0.8, IceNoise2(p.xz * 2.3 + c.tone * 9.0)) * 0.5 * near);
+                half3 glass = lerp(half3(0.24, 0.5, 0.62), half3(0.36, 0.64, 0.72), c.tone);
+                half3 ice = lerp(snow, glass, smoothstep(0.15, 0.95, 1.0 - c.rise) * 0.85 * near);
+                ice = lerp(ice, half3(0.12, 0.3, 0.38), saturate(1.0 - c.rise * 6.0) * 0.6 * near);
+                ice = lerp(ice, half3(0.2, 0.44, 0.54), c.clear * 0.85 * near);
                 ice = lerp(half3(0.8, 0.86, 0.9), ice, near);
                 ice = lerp(ice, half3(0.3, 0.5, 0.58), sideways * 0.85);
-                float3 n = normalize(float3(((c.tone - 0.5) * 0.9 + (IceNoise2(p.xz * 3.1) - 0.5) * 0.5) * near, 1.0, ((frac(c.tone * 7.3) - 0.5) * 0.9 + (IceNoise2(p.xz * 3.1 + 9.0) - 0.5) * 0.5) * near));
+                float slope = (1.0 - c.rise) * (1.0 - c.rise) * 2.2 + 0.15;
+                float3 n = normalize(float3((c.dir.x * slope + (c.tone - 0.5) * 0.6 + (IceNoise2(p.xz * 3.1) - 0.5) * 0.6) * near, 1.0, (c.dir.y * slope + (frac(c.tone * 7.3) - 0.5) * 0.6 + (IceNoise2(p.xz * 3.1 + 9.0) - 0.5) * 0.6) * near));
                 float shadow = MainLightRealtimeShadow(TransformWorldToShadowCoord(p));
                 Light sun = GetMainLight();
                 float sunny = saturate(dot(sun.color, half3(0.3, 0.4, 0.3)) * CloudShadow(p.xz) * shadow);

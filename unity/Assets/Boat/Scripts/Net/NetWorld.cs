@@ -375,6 +375,22 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public override void OnNetworkSpawn()
     {
         if (!IsServer) GameClock.UseHost(() => following.At(hostClock.Value.now, hostClock.Value.server, hostClock.Value.times, hostHeard.Value, NetworkManager.ServerTime.Time));
+        if (!IsServer) IceAskRpc();
+    }
+
+    [Rpc(SendTo.Server)]
+    void IceAskRpc(RpcParams rpc = default)
+    {
+        string text = IceBreaks.Text();
+        Debug.Log($"NET ice: player {rpc.Receive.SenderClientId} joined, sent the broken ice ({IceBreaks.Bites.Count} bites, {IceBreaks.Shatters.Count} shattered)");
+        IceHeardRpc(text, RpcTarget.Single(rpc.Receive.SenderClientId, RpcTargetUse.Temp));
+    }
+
+    [Rpc(SendTo.SpecifiedInParams)]
+    void IceHeardRpc(string text, RpcParams rpc)
+    {
+        int added = IceBreaks.Merge(text);
+        Debug.Log($"NET ice: the host's broken ice heard on joining, {added} new ({IceBreaks.Bites.Count} bites, {IceBreaks.Shatters.Count} shattered held)");
     }
 
     public override void OnNetworkDespawn()
