@@ -127,8 +127,9 @@ chemistry core (`packages/com.anweather.chemistry-core`), proved without Unity, 
   naming nothing of the game's, so another game may take it) reads one temperature a chunk in degrees from its host
   (`Func<int, int, double>`, the chunk's column and row). **Beside the core, not in it:** the core is the 5e game's, read
   only (its README), so the warmth is a pass of its own between ticks (`BetweenTicks`, in `ValleyChemistry.Plan`) over
-  the core's public cells and counted chance, not a change to `World.Weather.cs`. On every `freezeEvery`'th tick (24)
-  of sim.json's snow, the awake chunks' thin water (1 or 2 of water; not other liquids) freezes below 0 and thaws above
+  the core's public cells and counted chance, not a change to `World.Weather.cs`. Each awake chunk once in every `freezeEvery` ticks (24)
+  of sim.json's snow, on its own turn (`CellWarmth.TurnOf`: about a 24th of them a tick, so the sweep is never one frame's 8.8 ms
+  in the blaze, but 1.5 ms at worst), its thin water (1 or 2 of water; not other liquids) freezes below 0 and thaws above
   it, and snow and snowbanks melt above it, at the sim's `freezeChance` or `thawChance` (0.05) for every `PerDegrees`
   (5) off 0, never past 1, through the counted sites `freeze` and `melt`: by the wall before dawn (about -16 on the
   isle) 0.16 a pass, at home in the afternoon (about 32) 0.32. And while the world's own weather would snow and
