@@ -1,4 +1,4 @@
-// The drifting ice and the calving before the ice wall (W05): the ice the seed's, the same each call and each time round, none far out and thicker toward the wall, drifting slowly west on the world's clock, kept clear of the face; each calving warned of by cracks that come faster and by trickles before the slab falls, at times from the seed and the clock, now and then along any stretch, its wave bigger for a bigger slab.
+// The drifting ice, the brash and the calving before the ice wall (W05, W06): the ice the seed's, the same each call and each time round, none far out and thicker toward the wall, drifting slowly west on the world's clock, kept clear of the face; each calving warned of by cracks that come faster and by trickles before the slab falls, at times from the seed and the clock, now and then along any stretch, its wave bigger for a bigger slab.
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
@@ -83,10 +83,10 @@ public class IceDriftTests
                 wide = Mathf.Max(wide, new Vector2(q.x, q.z).magnitude);
             }
             Assert.That(top, Is.InRange(p.top * 0.7f, p.top * 1.3f + 0.2f));
-            Assert.That(wide, Is.InRange(0.25f * p.size, 0.7f * p.size));
+            Assert.That(wide, Is.InRange(0.25f * p.size, 0.75f * p.size));
             foreach (int t in tris) Assert.That(t, Is.InRange(0, points.Count - 1));
         }
-        Assert.That(seen.Count, Is.EqualTo(4));
+        Assert.That(seen.Count, Is.EqualTo(5));
     }
 
     [Test]
@@ -144,5 +144,85 @@ public class IceDriftTests
         Assert.That(IceCalving.WaveOf(30f, 80f, 8f), Is.GreaterThan(IceCalving.WaveOf(15f, 40f, 5f)));
         Assert.That(IceCalving.WaveOf(50f, 200f, 14f), Is.EqualTo(IceCalving.MostWave));
         Assert.That(IceCalving.FallsFor(150f), Is.InRange(6f, 8f));
+    }
+
+    [Test]
+    public void TheBrashIsPackedAtTheFootAndThinsOffItAlongTheFacesLine()
+    {
+        Assert.That(IceBrash.Cover(10f), Is.GreaterThan(0.4f));
+        Assert.That(IceBrash.Cover(300f), Is.LessThan(IceBrash.Cover(100f)));
+        Assert.That(IceBrash.Cover(100f), Is.LessThan(IceBrash.Cover(10f)));
+        Assert.That(IceBrash.Cover(IceBrash.Out + 1f), Is.EqualTo(0f));
+        var points = new List<Vector3>();
+        var uv = new List<Vector2>();
+        var tris = new List<int>();
+        IceBrash.Band(1, 5000f, points, uv, tris);
+        Assert.That(points.Count, Is.EqualTo(IceBrash.Columns * IceBrash.Rows.Length));
+        for (int i = 0; i < points.Count; i++)
+        {
+            float off = IceWall.FaceZ(1, points[i].x) - points[i].z;
+            Assert.That(off, Is.EqualTo(uv[i].x).Within(0.01f));
+            Assert.That(off, Is.InRange(IceBrash.Off - 0.01f, IceBrash.Off + IceBrash.Out + 0.01f));
+        }
+        Assert.That(Mathf.Abs(points[0].x + IceBrash.Reach - 5000f), Is.LessThan(IceBrash.Each));
+        foreach (int t in tris) Assert.That(t, Is.InRange(0, points.Count - 1));
+    }
+
+    [Test]
+    public void TheSlabLeansOutBreaksAndItsBlocksFallInAndFloat()
+    {
+        var list = new List<IceCalving.Calving>();
+        IceCalving.Near(1, 12000f, 3000f, 0.0, 40000.0, list);
+        var c = list[0];
+        var blocks = new List<IceCalving.Block>();
+        IceCalving.Blocks(1, c, c.x - 20f, c.x + 20f, 10f, 70f, 12f, blocks);
+        Assert.That(blocks.Count, Is.InRange(4, 9));
+        float area = 0f;
+        foreach (var b in blocks) area += (b.x1 - b.x0) * (b.y1 - b.y0);
+        Assert.That(area, Is.EqualTo(40f * 60f).Within(0.5f));
+        for (int i = 0; i < blocks.Count; i++)
+        {
+            var b = blocks[i];
+            var leaning = IceCalving.PoseOf(1, c, i, b, 10f, IceCalving.Tips);
+            if (b.middle.y > 20f) Assert.That(leaning.at.z, Is.LessThan(b.middle.z - 3f));
+            float entry = IceCalving.EntryOf(1, c, i, b, 10f);
+            Assert.That(entry, Is.InRange(IceCalving.Tips, 8f));
+            var afloat = IceCalving.PoseOf(1, c, i, b, 10f, entry + 40f);
+            Assert.That(afloat.wet, Is.True);
+            Assert.That(10f + afloat.at.y, Is.InRange(-0.5f, 4f));
+            Assert.That(afloat.at.z, Is.LessThan(-5f));
+        }
+    }
+
+    [Test]
+    public void ASolidsSidesGoStraightDownFromItsWaterlineSoAHullMeetsAWallNotARamp()
+    {
+        var list = new List<IceDrift.Piece>();
+        IceDrift.Near(1, new Vector2(0f, IceWall.Line - 600f), 2400.0, 400f, null, list);
+        int seen = 0;
+        foreach (var p in list)
+        {
+            if (p.kind != IceDrift.Kind.Floe || p.size < 6f) continue;
+            var points = new List<Vector3>();
+            var triangles = new List<int>();
+            IceDrift.Shape(1, p, points, triangles);
+            float waterline = 0f, under = 0f;
+            foreach (var q in points) if (q.y >= -0.15f) waterline = Mathf.Max(waterline, Mathf.Sqrt(q.x * q.x + q.z * q.z));
+            IceDrift.Walled(points);
+            foreach (var q in points) if (q.y < -0.15f) under = Mathf.Max(under, Mathf.Sqrt(q.x * q.x + q.z * q.z));
+            Assert.That(under, Is.LessThanOrEqualTo(waterline + 1e-3f));
+            Assert.That(under, Is.GreaterThan(0.85f * waterline));
+            foreach (var q in points)
+            {
+                if (q.y > 0.05f) continue;
+                float angle = Mathf.Atan2(q.z, q.x), r = Mathf.Sqrt(q.x * q.x + q.z * q.z), above = 0f;
+                foreach (var w in points)
+                    if (w.y >= -0.15f && Mathf.Abs(Mathf.DeltaAngle(angle * Mathf.Rad2Deg, Mathf.Atan2(w.z, w.x) * Mathf.Rad2Deg)) < 360f / IceDrift.WallBins * 0.5f)
+                        above = Mathf.Max(above, Mathf.Sqrt(w.x * w.x + w.z * w.z));
+                Assert.That(r, Is.GreaterThanOrEqualTo(above - 1e-3f));
+            }
+            seen++;
+        }
+        Assert.That(seen, Is.GreaterThan(0));
     }
 }

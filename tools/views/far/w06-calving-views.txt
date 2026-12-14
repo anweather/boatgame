@@ -1,0 +1,3 @@
+# name  hour  place  yaw  pitch  fov  weather  with  near      The ice wall calving, look round two (W06): seed 1's slab at x -105952 (48 m wide, the face's top 80 m, 14 m thick) falls at 2435.6 s of the world's clock; filmed for 46 s from 2400 s from 380 m and from 600 m off its face: its last cracks, the dark crack, the trickles, the slab leaning out and breaking, the bursts, the dome and cloud, the ring of foam and the brash spreading; tools/views/views.mjs.
+calving-380  15.5  xyz:-105952,5,55465  0  11  60  overcast=0,humidity=0.12,wind=0.6,film=46  -  -
+calving-600  15.5  xyz:-105952,5,55245  0  8   60  overcast=0,humidity=0.12,wind=0.6,film=46  -  -

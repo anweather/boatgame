@@ -24,8 +24,11 @@ Shader "Boat/IceWall"
             float left = p.x - box.x + wobble, right = box.y - p.x + wobble, above = y - box.z + sag;
             if (above < -2.0 || left < -2.0 || right < -2.0 || y > box.w + 6.0) return colour;
             float edge = min(min(abs(left), abs(right)), abs(above));
-            float width = 0.15 + 1.1 * _IceCalveState.x;
+            float seen = length(fwidth(p));
+            float width = max(0.15 + 1.4 * _IceCalveState.x, seen * (1.2 + 2.0 * _IceCalveState.x) * saturate(_IceCalveState.x * 4.0));
             float crack = (1.0 - smoothstep(width * 0.4, width, edge)) * saturate(_IceCalveState.x * 3.0);
+            float leaning = left > 0.0 && right > 0.0 && above > 0.0 ? saturate(1.0 - (box.w - y) / max(box.w - box.z, 1.0)) * _IceCalveState.x * _IceCalveState.x : 0.0;
+            colour *= 1.0 - 0.35 * leaning;
             bool inside = left > 0.0 && right > 0.0 && above > 0.0;
             half3 fresh = colour * half3(0.5, 0.86, 1.05) + half3(0.0, 0.05, 0.1);
             colour = lerp(colour, fresh, inside ? _IceCalveState.y * 0.85 : 0.0);
@@ -148,6 +151,42 @@ Shader "Boat/IceWall"
             {
                 ClipBehindTheSea(input.trueWS);
                 return 0;
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "DepthNormals"
+            Tags { "LightMode" = "DepthNormals" }
+            ZWrite On
+
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+
+            struct NormalVaryings
+            {
+                float4 positionCS : SV_POSITION;
+                float3 trueWS : TEXCOORD0;
+                float3 normalWS : TEXCOORD1;
+                float belowEye : SV_ClipDistance0;
+            };
+
+            NormalVaryings Vert(float4 positionOS : POSITION, float3 normalOS : NORMAL, float2 uv : TEXCOORD0, float2 look : TEXCOORD1)
+            {
+                NormalVaryings o;
+                o.trueWS = IceRocked(TransformObjectToWorld(positionOS.xyz), uv, look);
+                o.positionCS = TransformWorldToHClip(EarthBent(o.trueWS));
+                o.belowEye = _WorldSpaceCameraPos.y + 2.0 - o.trueWS.y;
+                o.normalWS = TransformObjectToWorldNormal(normalOS);
+                return o;
+            }
+
+            half4 Frag(NormalVaryings input) : SV_Target
+            {
+                ClipBehindTheSea(input.trueWS);
+                return half4(normalize(input.normalWS), 0.0);
             }
             ENDHLSL
         }

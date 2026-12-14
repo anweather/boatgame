@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// A boat striking the drifting ice before the ice wall (W05), in Play mode in the open Editor: the boat (the village canoe, or the raft) laid 40 m short of a solid piece of drifting ice (a floe or a bergy bit 6 to 16 m across, clear of the face) and driven at it at 3.5 m/s, rowing; where she stops against it, how fast she struck, the hole the strike put in her hull (Bilge.holed) and the hull holed when she has a hold (the raft is awash and is only stopped, as on a reef), whether what stopped her was the ice (IceWallDrawn.IsIce), with pictures from her deck before, at and after the strike. "ice struck: as meant" when she is stopped by the ice and holed.
+// A boat striking the drifting ice before the ice wall (W05), in Play mode in the open Editor: the boat (the village canoe, or the raft) laid 20 m short of a solid piece of drifting ice (a floe or a bergy bit 6 to 16 m across, clear of the face; 40 m before W06, from where the canoe, her float to port, often veered past it) and driven at it at 3.5 m/s, rowing; where she stops against it, how fast she struck, the hole the strike put in her hull (Bilge.holed) and the hull holed when she has a hold (the raft is awash and is only stopped, as on a reef), whether what stopped her was the ice (IceWallDrawn.IsIce), with pictures from her deck before, at and after the strike. "ice struck: as meant" when she is stopped by the ice and holed.
 import * as editor from '../../lib/editor.mjs';
 import { take } from '../../lib/lock.mjs';
 import fs from 'node:fs';
@@ -35,7 +35,7 @@ foreach (var p in list) { if (p.size < 6f || p.size > 16f || p.clear < 150f || (
   bool clearSouth = true; foreach (var q in list) { if (q.u == p.u && q.z == p.z) continue; float dx = World.Toward(p.x, q.x), dz = q.z - p.z; if (dz < 0f && dz > -60f && UnityEngine.Mathf.Abs(dx) < 0.5f * q.size + 8f) clearSouth = false; }
   float away = UnityEngine.Mathf.Abs(World.Toward(${x0}f, p.x)); if (clearSouth && away < bestAway) { best = p; bestAway = away; any = true; } }
 if (!any) return "none";
-float x = IceDrift.XAt(best.u, now); var at = new UnityEngine.Vector3(x, 0f, best.z - 0.5f * best.size - 40f);
+float x = IceDrift.XAt(best.u, now); var at = new UnityEngine.Vector3(x, 0f, best.z - 0.5f * best.size - 20f);
 var pos = raft.Afloat.Floating(SeaInScene.Handed, at); var rot = UnityEngine.Quaternion.LookRotation(UnityEngine.Vector3.forward);
 raft.Body.position = pos; raft.transform.position = pos; raft.Body.rotation = rot; raft.transform.rotation = rot;
 raft.Body.linearVelocity = UnityEngine.Vector3.zero; raft.Body.angularVelocity = UnityEngine.Vector3.zero; raft.Sail.set = 0f; raft.row = 0f; raft.steer = 0f;
@@ -43,7 +43,7 @@ if (Sailor.Mine.boat != raft) Sailor.Mine.Board(raft); Sailor.Mine.TestMove(Unit
 return string.Format(inv, "{0} {1:0.0} {2:0.0} {3:0.0} {4}", best.kind, x, best.z, best.size, best.u.ToString("0.00", inv));`);
   if (found === 'none') throw new Error('no floe or bergy bit 6 to 16 m clear of the face near the place');
   const [kind, px, pz, size] = found.split(' ');
-  console.log(`the ${canoe ? "canoe" : "raft"} laid 40 m short of a ${kind} ${size} m across at (${px}, ${pz})`);
+  console.log(`the ${canoe ? "canoe" : "raft"} laid 20 m short of a ${kind} ${size} m across at (${px}, ${pz})`);
   await editor.until(`${pre} return drift != null && drift.Solids > 0;`, { seconds: 120, every: 500, what: 'the drifting ice made solid near the raft' });
   await editor.seconds(2);
   await shot('ice-strike-1-before');
