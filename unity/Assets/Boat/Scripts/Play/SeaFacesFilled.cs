@@ -18,6 +18,7 @@ public static class SeaFacesFilled
         FarFaces.Fill(islands);
         FarFaces.WeatherClock = () => Pace.WeatherNow;
         FarFaces.SeaHeight = () => theSea.InScene != null ? theSea.InScene.Waves.SignificantHeight : 0.6f;
+        FarFaces.Surface = () => theSea.InScene;
         WindOverLand.Toward = WindNow;
     }
 

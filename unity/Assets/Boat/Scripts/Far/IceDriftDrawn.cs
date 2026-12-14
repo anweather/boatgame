@@ -1,0 +1,291 @@
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using UnityEngine;
+
+// The drifting ice drawn (W05): the pieces IceDrift lays round the eye, made on a worker as one mesh at a moment of the world's clock, again every Every seconds or MoveBy of sailing, and moved on west by Boat/IceDrift between, those within RideWithin riding the sea's own swell (FarFaces.Surface, their heights a texture), each sinking from sight as its drift carries it near the face or the land; the pieces within SolidWithin of the eye solid (a convex collider each of its own shape, set where the clock puts it every fixed step), so a hull that strikes one is stopped and holed as on rock (IceWallDrawn.IsIce).
+public class IceDriftDrawn : MonoBehaviour
+{
+    public Shader shader;
+
+    public const float Every = 90f, MoveBy = 300f, SolidWithin = 320f, SolidEvery = 1f, RideWithin = 360f, RideFade = 80f;
+    public const int RideMost = 512;
+
+    static readonly int SinceId = Shader.PropertyToID("_IceDriftSince");
+    static readonly int EveryId = Shader.PropertyToID("_IceDriftEvery");
+    static readonly int SpeedId = Shader.PropertyToID("_IceDriftSpeed");
+    static readonly int RideId = Shader.PropertyToID("_IceRide");
+
+    sealed class Made
+    {
+        public double world;
+        public Vector2 at;
+        public int seed;
+        public readonly List<IceDrift.Piece> pieces = new();
+        public readonly List<Vector3> points = new();
+        public readonly List<Vector2> middle = new();
+        public readonly List<Vector2> look = new();
+        public readonly List<Vector2> sink = new();
+        public readonly List<Vector2> ride = new();
+        public readonly List<int> triangles = new();
+        public readonly List<int> riders = new();
+    }
+
+    sealed class Held
+    {
+        public GameObject go;
+        public MeshCollider solid;
+        public Mesh mesh;
+        public long key = long.MinValue;
+        public float u, z;
+    }
+
+    Mesh mesh;
+    MeshRenderer shown;
+    Material material;
+    Made drawn;
+    Task<Made> making;
+    readonly List<Vector3> land = new();
+    readonly List<IslandPlan> islands = new();
+    readonly List<Held> held = new();
+    readonly Dictionary<long, Held> heldBy = new();
+    readonly List<Vector3> shapePoints = new();
+    readonly List<int> shapeTriangles = new();
+    float nextSolid;
+    Texture2D rideTexture;
+    readonly float[] rideHeights = new float[RideMost];
+    readonly Vector3[] ridePlaces = new Vector3[RideMost];
+    readonly float[] rideSampled = new float[RideMost];
+    readonly Vector3[] rideFlow = new Vector3[RideMost];
+    readonly int[] rideOf = new int[RideMost];
+
+    public int Pieces => drawn?.pieces.Count ?? 0;
+
+    public int Solids { get; private set; }
+
+    void Update()
+    {
+        using var cost = Cost.Of("IceDriftDrawn.Update");
+        var cam = Camera.main;
+        if (cam == null || !FarFaces.Filled || shader == null) return;
+        var at = new Vector2(cam.transform.position.x, cam.transform.position.z);
+        double now = GameClock.World;
+        bool near = IceWall.Line - at.y < IceDrift.FirstFrom + IceDrift.BergReach;
+        if (shown != null) shown.enabled = near && drawn != null;
+        if (!near)
+        {
+            SetSolids(null, at, now);
+            return;
+        }
+        int seed = FarFaces.Islands.Seed;
+        if (making != null && making.IsCompleted)
+        {
+            if (making.Status == TaskStatus.RanToCompletion) Show(making.Result);
+            making = null;
+        }
+        if (making == null && Stale(seed, at, now)) Make(seed, at, now);
+        if (drawn != null && material != null)
+        {
+            material.SetFloat(SinceId, (float)(now - drawn.world));
+            Ride(at, now);
+        }
+    }
+
+    void Ride(Vector2 at, double now)
+    {
+        int n = 0;
+        var surface = FarFaces.Surface?.Invoke();
+        System.Array.Clear(rideHeights, 0, RideMost);
+        if (surface != null)
+        {
+            var riders = drawn.riders;
+            for (int i = 0; i < riders.Count && n < RideMost; i++)
+            {
+                var p = drawn.pieces[riders[i]];
+                float x = IceDrift.XAt(p.u, now);
+                if (World.Distance(at, new Vector2(x, p.z)) > RideWithin) continue;
+                ridePlaces[n] = new Vector3(x, 0f, p.z);
+                rideOf[n] = i;
+                n++;
+            }
+            if (n > 0) surface.SampleMany(ridePlaces, n, rideSampled, rideFlow);
+            for (int k = 0; k < n; k++)
+            {
+                float d = World.Distance(at, new Vector2(ridePlaces[k].x, ridePlaces[k].z));
+                rideHeights[rideOf[k]] = rideSampled[k] * Mathf.Clamp01((RideWithin - d) / RideFade);
+            }
+        }
+        rideTexture.SetPixelData(rideHeights, 0);
+        rideTexture.Apply(false);
+    }
+
+    void FixedUpdate()
+    {
+        using var cost = Cost.Of("IceDriftDrawn.FixedUpdate");
+        var cam = Camera.main;
+        if (cam == null || drawn == null) return;
+        var at = new Vector2(cam.transform.position.x, cam.transform.position.z);
+        double now = GameClock.World;
+        if (GameClock.Reached(nextSolid))
+        {
+            nextSolid = GameClock.Time + SolidEvery;
+            SetSolids(drawn, at, now);
+        }
+        foreach (var h in held)
+            if (h.go.activeSelf) h.go.transform.position = new Vector3(IceDrift.XAt(h.u, now), 0f, h.z);
+    }
+
+    bool Stale(int seed, Vector2 at, double now)
+    {
+        if (drawn == null || drawn.seed != seed) return true;
+        double since = now - drawn.world;
+        return since < -1.0 || since > Every || World.Distance(at, drawn.at) > MoveBy;
+    }
+
+    void Make(int seed, Vector2 at, double now)
+    {
+        land.Clear();
+        IslandPlan.Near(seed, at, IceDrift.BergReach + 3000f, islands);
+        foreach (var p in islands) land.Add(new Vector3(p.centre.x, p.centre.y, p.half));
+        var landNow = new List<Vector3>(land);
+        making = Task.Run(() => Of(seed, at, now, landNow));
+    }
+
+    static Made Of(int seed, Vector2 at, double now, List<Vector3> land)
+    {
+        var m = new Made { world = now, at = at, seed = seed };
+        IceDrift.Near(seed, at, now, IceDrift.BergReach, land, m.pieces);
+        var shape = new List<Vector3>();
+        var tris = new List<int>();
+        var nearest = new List<(float d, int i)>();
+        for (int i = 0; i < m.pieces.Count; i++)
+        {
+            float d = World.Distance(at, new Vector2(m.pieces[i].x, m.pieces[i].z));
+            if (d < RideWithin + MoveBy + 50f) nearest.Add((d, i));
+        }
+        nearest.Sort((a, b) => a.d.CompareTo(b.d));
+        var riderOf = new Dictionary<int, int>();
+        for (int k = 0; k < nearest.Count && k < RideMost; k++) riderOf[nearest[k].i] = k;
+        for (int k = 0; k < riderOf.Count; k++) m.riders.Add(0);
+        foreach (var kv in riderOf) m.riders[kv.Value] = kv.Key;
+        for (int i = 0; i < m.pieces.Count; i++)
+        {
+            var p = m.pieces[i];
+            float later = IceDrift.Clearance(seed, IceDrift.XAt(p.u, now + Every), p.z, p.size, land);
+            float sinkNow = 1f - IceDrift.Shown(p.clear), sinkLater = 1f - IceDrift.Shown(later);
+            if (sinkNow >= 1f && sinkLater >= 1f) continue;
+            shape.Clear();
+            tris.Clear();
+            IceDrift.Shape(seed, p, shape, tris);
+            int start = m.points.Count;
+            var middle = new Vector3(p.x, 0f, p.z);
+            float rider = riderOf.TryGetValue(i, out int r) ? r : -1f;
+            foreach (var q in shape)
+            {
+                m.points.Add(middle + q);
+                m.middle.Add(new Vector2(p.x, p.z));
+                m.look.Add(new Vector2(p.size, 2f * (int)p.kind + p.shade * 0.98f));
+                m.sink.Add(new Vector2(sinkNow, sinkLater));
+                m.ride.Add(new Vector2(rider, 0f));
+            }
+            foreach (int t in tris) m.triangles.Add(start + t);
+        }
+        return m;
+    }
+
+    void Show(Made m)
+    {
+        if (mesh == null)
+        {
+            mesh = new Mesh { name = "Drifting ice", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+            var go = new GameObject("Drifting ice");
+            go.transform.SetParent(transform, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            shown = go.AddComponent<MeshRenderer>();
+            material = new Material(shader);
+            material.SetFloat(EveryId, Every);
+            material.SetFloat(SpeedId, IceDrift.Speed);
+            rideTexture = new Texture2D(RideMost, 1, TextureFormat.RFloat, false, true) { name = "Drifting ice ride", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+            material.SetTexture(RideId, rideTexture);
+            shown.sharedMaterial = material;
+            shown.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+        mesh.Clear();
+        mesh.SetVertices(m.points);
+        mesh.SetUVs(0, m.middle);
+        mesh.SetUVs(1, m.look);
+        mesh.SetUVs(2, m.sink);
+        mesh.SetUVs(3, m.ride);
+        mesh.SetTriangles(m.triangles, 0);
+        mesh.RecalculateNormals();
+        mesh.bounds = new Bounds(new Vector3(m.at.x, 0f, m.at.y), new Vector3(2f * IceDrift.BergReach + 200f, 200f, 2f * IceDrift.BergReach + 200f));
+        drawn = m;
+        nextSolid = 0f;
+    }
+
+    static long KeyOf(in IceDrift.Piece p) => ((long)p.column << 20) | (long)p.row | (p.fine ? 1L << 40 : 0L);
+
+    void SetSolids(Made m, Vector2 at, double now)
+    {
+        var wanted = new HashSet<long>();
+        if (m != null)
+            foreach (var p in m.pieces)
+            {
+                if (!IceDrift.Solid(p)) continue;
+                float x = IceDrift.XAt(p.u, now);
+                if (World.Distance(at, new Vector2(x, p.z)) > SolidWithin + p.size) continue;
+                if (IceDrift.Shown(IceDrift.Clearance(m.seed, x, p.z, p.size, land)) < 0.5f) continue;
+                long key = KeyOf(p);
+                wanted.Add(key);
+                if (!heldBy.ContainsKey(key)) Hold(m.seed, p, key);
+            }
+        int solids = 0;
+        foreach (var h in held)
+        {
+            bool keep = h.key != long.MinValue && wanted.Contains(h.key);
+            if (!keep && h.key != long.MinValue)
+            {
+                heldBy.Remove(h.key);
+                h.key = long.MinValue;
+            }
+            if (h.go.activeSelf != keep) h.go.SetActive(keep);
+            if (keep) solids++;
+        }
+        Solids = solids;
+    }
+
+    void Hold(int seed, in IceDrift.Piece p, long key)
+    {
+        Held h = null;
+        foreach (var free in held)
+            if (free.key == long.MinValue) { h = free; break; }
+        if (h == null)
+        {
+            h = new Held { go = new GameObject("Drifting ice solid") };
+            h.go.transform.SetParent(transform, false);
+            h.solid = h.go.AddComponent<MeshCollider>();
+            h.solid.convex = true;
+            h.mesh = new Mesh { name = "Drifting ice solid" };
+            IceWallDrawn.Solid.Add(h.solid);
+            held.Add(h);
+        }
+        shapePoints.Clear();
+        shapeTriangles.Clear();
+        IceDrift.Shape(seed, p, shapePoints, shapeTriangles);
+        h.mesh.Clear();
+        h.mesh.SetVertices(shapePoints);
+        h.mesh.SetTriangles(shapeTriangles, 0);
+        h.solid.sharedMesh = null;
+        h.solid.sharedMesh = h.mesh;
+        h.key = key;
+        h.u = p.u;
+        h.z = p.z;
+        h.go.transform.position = new Vector3(p.x, 0f, p.z);
+        h.go.SetActive(true);
+        heldBy[key] = h;
+    }
+
+    void OnDestroy()
+    {
+        foreach (var h in held) IceWallDrawn.Solid.Remove(h.solid);
+    }
+}

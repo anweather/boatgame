@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The ice wall drawn (W03): its strip (IceWall.Strip, seracs between crevasses over a sea-cut notch), the brash ice at its foot (IceWall.Brash) and the surge's foam and spray at its foot (IceWall.Surge, Boat/IceSurge), the face mirrored in calm water (Boat/IceReflect), the mist's curtains before it (IceWall.Mist, thickened every few seconds by IceWall.Thick on the weather's clock), made round the eye's longitude while the eye is within IceWall.SeenFrom of it, made again after IceWall.MoveBy of sailing along it, drawn in Boat/IceWall and Boat/IceMist; the face solid near (its collider while the eye is within NearSolid), so no boat passes it; and the sea's cold share handed to the sea's shader as _IceWall every frame.
+// The ice wall drawn (W03): its strip (IceWall.Strip, seracs between crevasses over a sea-cut notch), the brash ice at its foot (IceWall.Brash) and the surge's foam and spray at its foot (IceWall.Surge, Boat/IceSurge), the face mirrored in calm water (Boat/IceReflect), the mist's curtains before it (IceWall.Mist, thickened every few seconds by IceWall.Thick on the weather's clock), made round the eye's longitude while the eye is within IceWall.SeenFrom of it, made again after IceWall.MoveBy of sailing along it, drawn in Boat/IceWall and Boat/IceMist; the face solid near (its collider while the eye is within NearSolid), so no boat passes it, and hard (IsIce: a hull striking it or the drifting ice is holed as on rock); a calving's crack and fresh face handed to its shader (Calving); and the sea's cold share handed to the sea's shader as _IceWall every frame.
 public class IceWallDrawn : MonoBehaviour
 {
     public Shader shader;
@@ -24,6 +24,21 @@ public class IceWallDrawn : MonoBehaviour
     MeshCollider solid;
     float middle = float.NaN, nextMist;
     int seedMade = int.MinValue;
+
+    public static readonly HashSet<Collider> Solid = new();
+
+    static readonly int CalveBoxId = Shader.PropertyToID("_IceCalveBox");
+    static readonly int CalveStateId = Shader.PropertyToID("_IceCalveState");
+
+    public static void Calving(float x0, float x1, float low, float top, float open, float fresh)
+    {
+        Shader.SetGlobalVector(CalveBoxId, new Vector4(x0, x1, low, top));
+        Shader.SetGlobalVector(CalveStateId, new Vector4(open, fresh, 0f, 0f));
+    }
+
+    public static void NoCalving() => Shader.SetGlobalVector(CalveStateId, Vector4.zero);
+
+    public static bool IsIce(Collider c) => c != null && Solid.Contains(c);
 
     public bool Shown => shown != null && shown.enabled;
 
@@ -81,6 +96,7 @@ public class IceWallDrawn : MonoBehaviour
             shown = Child("Ice wall", mesh, shader);
             solid = shown.gameObject.AddComponent<MeshCollider>();
             solid.enabled = false;
+            Solid.Add(solid);
             brash = new Mesh { name = "Brash ice", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
             brashShown = Child("Brash ice", brash, shader);
             if (reflectShader != null) reflectShown = Child("Ice wall mirrored", mesh, reflectShader);
@@ -128,6 +144,11 @@ public class IceWallDrawn : MonoBehaviour
         if (solid.enabled) { solid.sharedMesh = null; solid.sharedMesh = mesh; }
         middle = at;
         seedMade = seed;
+    }
+
+    void OnDestroy()
+    {
+        if (solid != null) Solid.Remove(solid);
     }
 
     void Fill(Mesh into, Bounds bounds)

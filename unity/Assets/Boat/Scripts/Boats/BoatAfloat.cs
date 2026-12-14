@@ -337,7 +337,8 @@ public sealed class BoatAfloat
         StruckAt = GameClock.Time;
         StruckBy = GameClock.Time - firstTouch < 0.6f ? freeSpeed : lost;
         Wake.Splash(at, 0.6f + boat.design.beam * 0.5f, 0.15f);
-        float hard = 0f;
+        bool ice = IceWallDrawn.IsIce(hit.collider);
+        float hard = ice ? 1f : 0f;
         if (Boat.islands == null) Boat.islands = Object.FindFirstObjectByType<Islands>();
         var islands = Boat.islands;
         if (islands != null)
@@ -349,7 +350,7 @@ public sealed class BoatAfloat
                 hard = Mathf.Max(hard, Mathf.Max(coral, rock));
             }
         }
-        string what = hard > 0.4f ? "the reef" : "the sand";
+        string what = ice ? "the ice" : hard > 0.4f ? "the reef" : "the sand";
         var bilge = boat.Bilge;
         if (hard > 0.4f && bilge.Hold > 0f)
         {

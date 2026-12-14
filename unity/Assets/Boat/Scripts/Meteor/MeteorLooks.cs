@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// How a meteor's strike is drawn (D41, D24): the rock, a glowing ball with a light and a tail of flame specks, falling; where it lands in the sea a column of white water thrown up as high as the splash and falling back, and steam rising over the burst for the steam's seconds; on land or a deck a flash of fire and a puff of dust over the burst. The village's own flame and smoke shaders (Village.flame, Village.smoke, which the scene keeps in a build), else found by name. A lightning charm's (X24): the small black cloud over the aim with its hum, the glow on what it will take (St Elmo's fire on a masthead, a blue shimmer on the water), and the splinters and steam of wet wood burst. Each burst leaves by itself when done.
+// How a meteor's strike is drawn (D41, D24): the rock, a glowing ball with a light and a tail of flame specks, falling; where it lands in the sea a column of white water thrown up as high as the splash and falling back, and steam rising over the burst for the steam's seconds; on land or a deck a flash of fire and a puff of dust over the burst. The village's own flame and smoke shaders (Village.flame, Village.smoke, which the scene keeps in a build), else found by name. A lightning charm's (X24): the small black cloud over the aim with its hum, the glow on what it will take (St Elmo's fire on a masthead, a blue shimmer on the water), and the splinters and steam of wet wood burst. The ice wall's calving (W05): chips of ice trickling down its face and the white cloud of spray and powder a falling slab throws up. Each burst leaves by itself when done.
 public static class MeteorLooks
 {
     public const float RockSize = 1.4f, TailSpeed = 6f, SplashDepth = 0.6f;
@@ -289,6 +289,58 @@ public static class MeteorLooks
         Fades(column, Color.white, new Color(0.85f, 0.9f, 0.95f));
         column.Play();
         Wake.Splash(at, radius, SplashDepth);
+    }
+
+    public static void Chips(Vector3 from, float width, float seconds)
+    {
+        using var cost = Cost.Of("MeteorLooks.Chips");
+        var holder = Holder("Ice chips", from, seconds + 8f);
+        var chips = Specks(holder, Smoke, 300);
+        var main = chips.main;
+        main.duration = seconds;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(3f, 6f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(0.5f, 2.5f);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.25f, 1.1f);
+        main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.96f, 0.98f, 1f, 1f), new Color(0.75f, 0.88f, 0.95f, 0.9f));
+        main.gravityModifier = 1f;
+        var emission = chips.emission;
+        emission.rateOverTime = 40f;
+        var shape = chips.shape;
+        shape.shapeType = ParticleSystemShapeType.Box;
+        shape.scale = new Vector3(width, 1f, 1f);
+        shape.rotation = new Vector3(90f, 0f, 0f);
+        Fades(chips, Color.white, new Color(0.85f, 0.92f, 0.96f));
+        chips.Play();
+    }
+
+    public static void IceCloud(Vector3 at, float width, float height, float seconds)
+    {
+        using var cost = Cost.Of("MeteorLooks.IceCloud");
+        var holder = Holder("Ice cloud", at, seconds + 14f);
+        var cloud = Specks(holder, Smoke, 900);
+        var main = cloud.main;
+        main.duration = seconds;
+        float up = Mathf.Sqrt(2f * 9.81f * height);
+        main.startLifetime = new ParticleSystem.MinMaxCurve(6f, 12f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(up * 0.25f, up * 0.7f);
+        main.startSize = new ParticleSystem.MinMaxCurve(4f, 10f);
+        main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.97f, 0.98f, 1f, 0.85f), new Color(0.82f, 0.9f, 0.95f, 0.6f));
+        main.gravityModifier = 0.25f;
+        var emission = cloud.emission;
+        emission.rateOverTime = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(1f, 0.1f)));
+        emission.rateOverTimeMultiplier = 900f / Mathf.Max(seconds, 0.5f);
+        var shape = cloud.shape;
+        shape.shapeType = ParticleSystemShapeType.Box;
+        shape.scale = new Vector3(width, 2f, 6f);
+        shape.rotation = new Vector3(-90f, 0f, 0f);
+        var drag = cloud.limitVelocityOverLifetime;
+        drag.enabled = true;
+        drag.drag = 0.6f;
+        var grows = cloud.sizeOverLifetime;
+        grows.enabled = true;
+        grows.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.6f), new Keyframe(1f, 2.4f)));
+        Fades(cloud, Color.white, new Color(0.88f, 0.92f, 0.96f));
+        cloud.Play();
     }
 
     public static void Steam(Vector3 at, float radius, float seconds)
