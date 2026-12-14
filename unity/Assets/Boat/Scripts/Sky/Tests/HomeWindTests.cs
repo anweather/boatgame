@@ -1,7 +1,7 @@
 using NUnit.Framework;
 using UnityEngine;
 
-// The home waters keep the weather they had before the world wrapped (W02): near home the pressure systems stand on the old grid along the steering way, and from HomeKeep east or west of the home island they hand over to the wrapping grid by HomeFade, so the wind at the dock and the wreck over the first hour is as it was (seed 1, kept from before W02) and the hand-over is smooth.
+// The home waters keep the weather they had before the world wrapped (W02): near home the pressure systems stand on the old grid along the steering way, and from HomeKeep east or west of the home island they hand over to the wrapping grid by HomeFade, so the wind at the dock and the wreck over the first hour is as it was (seed 1, kept from before W02, the dock at minutes 55 and 56 since the breezes run by each place's own hour, W21) and the hand-over is smooth.
 public class HomeWindTests
 {
     static readonly float[,] Before =
@@ -61,8 +61,8 @@ public class HomeWindTests
         { 1.366f, 159.9f, 1.363f, 159.7f },
         { 1.237f, 158.0f, 1.235f, 157.9f },
         { 1.125f, 156.1f, 1.123f, 156.0f },
-        { 0.937f, 154.2f, 1.010f, 154.1f },
-        { 0.315f, 152.5f, 0.174f, 152.5f },
+        { 1.001f, 154.2f, 1.010f, 154.1f },
+        { 0.341f, 152.5f, 0.174f, 152.5f },
         { 0.144f, 151.1f, 0.143f, 151.1f },
         { 0.123f, 150.2f, 0.122f, 150.2f },
         { 0.111f, 149.9f, 0.110f, 149.9f },
@@ -97,7 +97,7 @@ public class HomeWindTests
             if (wl > 0.3f) mostWay = Mathf.Max(mostWay, Mathf.Abs(Mathf.DeltaAngle(wf, Before[m, 3])));
         }
         TestContext.Out?.WriteLine($"at most {most:0.000} wind levels and {mostWay:0.0} degrees from before");
-        Assert.Less(most, 0.08f, "the wind's level at the dock and the wreck as before W02, the breezes now by each place's own hour (W21)");
+        Assert.Less(most, 0.02f, "the wind's level at the dock and the wreck as before W02");
         Assert.Less(mostWay, 1f, "and its way");
         Assert.Less(Mathf.Abs(Before[0, 0] - 1.1f), 0.1f);
     }
