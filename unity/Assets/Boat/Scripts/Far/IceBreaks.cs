@@ -58,11 +58,18 @@ public static class IceBreaks
 
     public static float Fresh(in Bite b, double world) => b.depth > 0f ? DepthAt(b, world) / b.depth : 0f;
 
-    public static float Profile(float dx, float width)
+    public const float WallFrom = 0.55f, WallSpread = 0.2f, WallFall = 0.22f, BackBow = 0.08f;
+
+    public static float Profile(float dx, float width, float jag)
     {
         float t = Mathf.Abs(dx) / (0.5f * width);
-        return t >= 1f ? 0f : 1f - t * t * t;
+        float wall = WallFrom + WallSpread * jag;
+        if (t < wall) return 1f - BackBow * (t / wall) * (t / wall);
+        float fall = Mathf.Clamp01((t - wall) / WallFall);
+        return (1f - BackBow) * (1f - fall * fall * (3f - 2f * fall));
     }
+
+    public static float JagAt(in Bite b, float x) => Seeded.Unit(b.id, Mathf.RoundToInt(x / IceWall.FineStep), Salt + 9);
 
     public static float Dent(float x, double world, IReadOnlyList<Bite> active)
     {
@@ -71,7 +78,7 @@ public static class IceBreaks
         for (int i = 0; i < active.Count; i++)
         {
             var b = active[i];
-            float p = Profile(World.Toward(b.x, x), b.width);
+            float p = Profile(World.Toward(b.x, x), b.width, JagAt(b, x));
             if (p > 0f) sum += p * DepthAt(b, world);
         }
         return sum <= 0f ? 0f : Deepest * (1f - Mathf.Exp(-sum / Deepest));
@@ -291,6 +298,32 @@ public static class IceBreaks
         bites.Clear();
         shatters.Clear();
         Changes++;
+        return Parse(text, bites, shatters);
+    }
+
+    public static int Merge(string text)
+    {
+        var heardBites = new List<Bite>();
+        var heardShatters = new List<Shatter>();
+        if (!Parse(text, heardBites, heardShatters)) return -1;
+        int added = 0;
+        foreach (var b in heardBites)
+        {
+            if (bites.Exists(h => h.id == b.id)) continue;
+            Add(b);
+            added++;
+        }
+        foreach (var s in heardShatters)
+        {
+            if (shatters.Exists(h => h.id == s.id)) continue;
+            Add(s);
+            added++;
+        }
+        return added;
+    }
+
+    static bool Parse(string text, List<Bite> bites, List<Shatter> shatters)
+    {
         if (string.IsNullOrEmpty(text)) return true;
         var parts = text.Split(';');
         if (!int.TryParse(parts[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out int version) || version > Version) return false;

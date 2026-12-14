@@ -1,4 +1,4 @@
-// The ice broken (W07): a meteor on the ice wall's face bites a bay out of it that fills back as the ice flows south at 40 m a game day, a natural calving takes a bite of its own, however many bites are piled on one place the face never stands more than IceBreaks.Deepest behind its line and never reaches the world's edge; a meteor on a piece of drifting ice shatters it into smaller pieces that drift on, a small one gone; the bite's chunks drift before the bay, afloat and not sunk; the same on every peer from the same strike; and all of it kept in the save's text.
+// The ice broken (W07): a meteor on the ice wall's face bites a bay out of it that fills back as the ice flows south at 40 m a game day, a natural calving takes a bite of its own, however many bites are piled on one place the face never stands more than IceBreaks.Deepest behind its line and never reaches the world's edge; a meteor on a piece of drifting ice shatters it into smaller pieces that drift on, a small one gone; the bite's chunks drift before the bay, afloat and not sunk; the same on every peer from the same strike; and all of it kept in the save's text and taken by one who joins later (W27); the bite a hollow with steep, ragged walls.
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
@@ -33,6 +33,45 @@ public class IceBreaksTests
         Assert.That(IceBreaks.DepthAt(bite, half), Is.EqualTo(bite.depth / 2f).Within(0.01f));
         Assert.That(IceBreaks.DepthAt(bite, 1000.0 + IceBreaks.FillsIn(bite.depth) + 1.0), Is.EqualTo(0f));
         Assert.That(IceBreaks.FillsIn(20f) / 60f, Is.EqualTo(10f).Within(0.01f), "a 20 m bite fills in 10 minutes of play");
+    }
+
+    [Test]
+    public void TheBiteIsAHollowWithSteepRaggedWalls()
+    {
+        var bite = Bitten(X, 1000.0, 8f);
+        IceBreaks.Add(bite);
+        var active = new List<IceBreaks.Bite>();
+        IceBreaks.Active(1, X, 400f, 1000.0, active);
+        float middle = IceBreaks.Dent(X, 1000.0, active);
+        Assert.That(IceBreaks.Dent(X + 0.25f * bite.width, 1000.0, active), Is.GreaterThan(0.85f * middle), "its back stands nearly flat");
+        float half = 0.5f * bite.width;
+        float steepest = 0f;
+        var walls = new HashSet<float>();
+        for (float dx = 0f; dx < half; dx += IceWall.FineStep)
+        {
+            float a = IceBreaks.Dent(X + dx, 1000.0, active), b = IceBreaks.Dent(X + dx + IceWall.FineStep, 1000.0, active);
+            steepest = Mathf.Max(steepest, (a - b) / IceWall.FineStep);
+        }
+        for (int k = 0; k < 12; k++)
+        {
+            float jag = IceBreaks.JagAt(bite, X + k * IceWall.FineStep);
+            walls.Add(Mathf.Round(jag * 10f));
+        }
+        Assert.That(steepest, Is.GreaterThan(1f), "its walls stand steeper than 45 degrees across one column");
+        Assert.That(walls.Count, Is.GreaterThan(3), "its walls stand at different places column by column");
+    }
+
+    [Test]
+    public void AJoinerTakesTheHostsBrokenIceOnceEach()
+    {
+        var bite = Bitten(X, 1000.0);
+        IceBreaks.Add(bite);
+        string host = IceBreaks.Text();
+        IceBreaks.Clear();
+        Assert.That(IceBreaks.Merge(host), Is.EqualTo(1));
+        Assert.That(IceBreaks.Text(), Is.EqualTo(host));
+        Assert.That(IceBreaks.Merge(host), Is.EqualTo(0), "a bite already held is not taken twice");
+        Assert.That(IceBreaks.Merge("99;b,1,2,3,4,5"), Is.EqualTo(-1));
     }
 
     [Test]

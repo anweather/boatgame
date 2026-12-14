@@ -4,7 +4,7 @@ using UnityEngine;
 // The brash before the ice wall (W06, unity/docs/sky-and-light.md "Drifting ice"): a field of broken ice packed on the water along the face's foot, thickest against the face and thinning to Out off it, in streaks the current and the wind draw along the wall; laid as a band whose columns follow the face's bays and headlands round the eye, its chips drawn by Boat/IceBrash from each place's distance off the face (Cover), the same on every machine (D2); the near band's points rise and fall on the sea's own swell.
 public static class IceBrash
 {
-    public const float Out = 700f, Each = 10f, Reach = 1200f, MoveBy = 200f, Off = 4f, RideWithin = 140f;
+    public const float Out = 700f, Each = 10f, Reach = 1200f, MoveBy = 200f, Off = 4f, RideWithin = 140f, RingRideWithin = 700f;
     public const float Packed = 0.75f, Thin = 0.03f, Falls = 160f;
 
     public static readonly float[] Rows = { 0f, 4f, 9f, 15f, 22f, 30f, 40f, 52f, 66f, 82f, 100f, 122f, 148f, 178f, 214f, 256f, 304f, 360f, 424f, 496f, 576f, 662f, 700f };
