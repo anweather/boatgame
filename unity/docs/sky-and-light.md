@@ -1026,7 +1026,10 @@ sums in `Scripts/Far/IceWall.cs` (`core/Tests.Far/IceWallTests.cs`), drawn by `F
 - **Solid:** every piece 2 m or more across within 320 m of the eye has a convex collider moved with it each physics
   step (`IceWallDrawn.Solid`, with the wall's own); `BoatAfloat.Touch` takes ice as hard as a reef: a hull with a hold is
   holed ("Struck the ice"), the raft (awash) stopped. `node tools/measure/boats/ice-strike.mjs [--boat canoe|raft]
-  [--pictures <folder>]`: the canoe struck a 15.7 m floe at 4.3 knots, stopped, holed 0.49 L/s.
+  [--pictures <folder>]`: the canoe struck a 15.7 m floe at 4.3 knots, stopped, holed 0.49 L/s. Since W06 a solid's
+  sides stand straight from its waterline outline down to its keel and up to 1 m over the sea (`IceDrift.Walled`): the
+  drawn shape's skirt and rounded rim made a ramp the canoe rode up onto, slowing without a strike; she is laid 20 m
+  short (40 before, from where she often veered past it): struck at 8.3 to 9 knots, holed 4.8 to 5.8 L/s.
 - **The calving in play** (`Meteor/IceCalvings.cs`, laid by `IceCalvingsPart`): within 6 km of the eye, the cracks heard
   ("Ice: crack"), the trickles ("Ice: trickle", chips and small splashes down the face), the wall's crack opening
   (`IceWallDrawn.Calving`), the slab tipping and falling ("Ice: roar"), the splash and cloud, the ring wave in the sea

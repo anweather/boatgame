@@ -361,6 +361,7 @@ public class IceDriftDrawn : MonoBehaviour
         shapePoints.Clear();
         shapeTriangles.Clear();
         IceDrift.Shape(seed, p, shapePoints, shapeTriangles);
+        IceDrift.Walled(shapePoints);
         h.mesh.Clear();
         h.mesh.SetVertices(shapePoints);
         h.mesh.SetTriangles(shapeTriangles, 0);

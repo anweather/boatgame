@@ -400,4 +400,40 @@ public static class IceDrift
         var scale = new float[MostLevels];
         return Sides(p.kind, coarse) * Levels(p, y, scale) + 1;
     }
+
+    public const int WallBins = 32;
+    public const float WallsTo = 1f, WallUnderTop = 0.08f;
+
+    public static void Walled(List<Vector3> points)
+    {
+        float top = float.MinValue;
+        foreach (var q in points) top = Mathf.Max(top, q.y);
+        float upTo = Mathf.Min(WallsTo, top - WallUnderTop);
+        var reach = new float[WallBins];
+        foreach (var q in points)
+        {
+            if (q.y < -0.15f) continue;
+            int bin = BinOf(q);
+            reach[bin] = Mathf.Max(reach[bin], Mathf.Sqrt(q.x * q.x + q.z * q.z));
+        }
+        var wall = new float[WallBins];
+        for (int b = 0; b < WallBins; b++)
+            wall[b] = Mathf.Max(reach[b], Mathf.Max(reach[(b + 1) % WallBins], reach[(b + WallBins - 1) % WallBins]));
+        for (int i = 0; i < points.Count; i++)
+        {
+            var q = points[i];
+            if (q.y > upTo) continue;
+            float r = Mathf.Sqrt(q.x * q.x + q.z * q.z);
+            if (r < 1e-4f) continue;
+            float to = wall[BinOf(q)];
+            if (to <= 0f) continue;
+            points[i] = new Vector3(q.x * to / r, q.y, q.z * to / r);
+        }
+    }
+
+    static int BinOf(Vector3 q)
+    {
+        float a = Mathf.Atan2(q.z, q.x) / (2f * Mathf.PI) + 0.5f;
+        return Mathf.Clamp((int)(a * WallBins), 0, WallBins - 1);
+    }
 }

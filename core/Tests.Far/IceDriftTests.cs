@@ -193,4 +193,36 @@ public class IceDriftTests
             Assert.That(afloat.at.z, Is.LessThan(-5f));
         }
     }
+
+    [Test]
+    public void ASolidsSidesGoStraightDownFromItsWaterlineSoAHullMeetsAWallNotARamp()
+    {
+        var list = new List<IceDrift.Piece>();
+        IceDrift.Near(1, new Vector2(0f, IceWall.Line - 600f), 2400.0, 400f, null, list);
+        int seen = 0;
+        foreach (var p in list)
+        {
+            if (p.kind != IceDrift.Kind.Floe || p.size < 6f) continue;
+            var points = new List<Vector3>();
+            var triangles = new List<int>();
+            IceDrift.Shape(1, p, points, triangles);
+            float waterline = 0f, under = 0f;
+            foreach (var q in points) if (q.y >= -0.15f) waterline = Mathf.Max(waterline, Mathf.Sqrt(q.x * q.x + q.z * q.z));
+            IceDrift.Walled(points);
+            foreach (var q in points) if (q.y < -0.15f) under = Mathf.Max(under, Mathf.Sqrt(q.x * q.x + q.z * q.z));
+            Assert.That(under, Is.LessThanOrEqualTo(waterline + 1e-3f));
+            Assert.That(under, Is.GreaterThan(0.85f * waterline));
+            foreach (var q in points)
+            {
+                if (q.y > 0.05f) continue;
+                float angle = Mathf.Atan2(q.z, q.x), r = Mathf.Sqrt(q.x * q.x + q.z * q.z), above = 0f;
+                foreach (var w in points)
+                    if (w.y >= -0.15f && Mathf.Abs(Mathf.DeltaAngle(angle * Mathf.Rad2Deg, Mathf.Atan2(w.z, w.x) * Mathf.Rad2Deg)) < 360f / IceDrift.WallBins * 0.5f)
+                        above = Mathf.Max(above, Mathf.Sqrt(w.x * w.x + w.z * w.z));
+                Assert.That(r, Is.GreaterThanOrEqualTo(above - 1e-3f));
+            }
+            seen++;
+        }
+        Assert.That(seen, Is.GreaterThan(0));
+    }
 }
