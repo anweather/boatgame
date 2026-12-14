@@ -58,6 +58,7 @@ puts the world back from it.
   was made on the other shape (`../Play/CLAUDE.md`, version 25). `OldSavesOnTheGrownHomeTests` (`core/Tests.Integration.Save/`).
 - **The ice the players broke (W07, version 26):** `ice`, the far view's `IceBreaks` text (its own version, 1): the
   meteors' bites out of the ice wall and the drifting ice they shattered; an older save's is empty, none (`IceKept`).
+- **The freak waves met (B292, version 27):** `freakWaves`, each boat's name and the world's time it last met one (`FreakWaves.Met`), so a reload brings no second one inside the hour; an older save loads with none.
 - `LooseSaved` (`Save/LooseSaved.cs`) and `FlaxPull` (`Save/FlaxPull.cs`) are in the core too.
 - **An assembly of its own, `Boat.Save` (R17):** on `Boat.World` only. `LooseSaved`, `FlaxPull` (from `Land/`) and
   `OldSaves` (from `Play/`) moved in. `FlaxPull` carries no Netcode marker: the network keeps its list as

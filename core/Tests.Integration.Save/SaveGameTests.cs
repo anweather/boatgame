@@ -70,6 +70,7 @@ public class SaveGameTests
     }
 
     const string IceText = "1;b,-105952,30,24,2400.5,77";
+    const double FreakMet = 1712.5;
     const double World = 1234.5, GustAt = 1300.25, LoomSince = 1100.75, PulledAt = 900.5, CanoeLogsAt = 1200.25;
     const string When = "2026-11-20T09:15:00";
     const long ChancePlace = 3L;
@@ -183,6 +184,7 @@ public class SaveGameTests
         if (version >= 24) n.Add("islandsSeed", 13).Add("cityLaid", true);
         if (version >= 25) n.Add("homeGrown", true);
         if (version >= 26) n.Add("ice", IceText);
+        if (version >= 27) n.Add("freakWaves", new object[] { new Node().Add("boat", "Ship").Add("at", FreakMet) });
         return Text(n);
     }
 
@@ -312,6 +314,7 @@ public class SaveGameTests
         }
         if (version >= 25) e.homeGrown = true;
         if (version >= 26) e.ice = IceText;
+        if (version >= 27) e.freakWaves = new List<FreakWaves.Met> { new FreakWaves.Met { boat = "Ship", at = FreakMet } };
         e.loomSince = version >= 7 ? LoomSince : World;
         return Loaded(e);
     }
