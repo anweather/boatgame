@@ -329,7 +329,7 @@ public sealed class ForestRock
         return piece;
     }
 
-    public const float Open1 = 0.6f, Open2 = 2f, Open3 = 6f, SeepFall = 9f, SeepReach = 24f, SprayReach = 14f;
+    public const float Open1 = 0.6f, Open2 = 2f, Open3 = 6f, SeepFall = 9f, SeepReach = 24f, SprayReach = 14f, FallsMossOpen = 0.35f;
 
     public void Paint(Vector3 p, Vector3 normal, Func<Vector3, float> rock, out Color paint, out Vector2 along)
     {
@@ -371,7 +371,8 @@ public sealed class ForestRock
             if (above < float.MaxValue) wet = seep * Mathf.Exp(-(above - p.y) / SeepFall) * Mathf.Clamp01(1.5f - nOut / 30f);
         }
         float green = part == CliffPart.Top ? Mathf.Clamp01((normal.y - 0.55f) / 0.25f) : 0f;
-        green = Mathf.Max(green, wet * Mathf.Clamp01((normal.y + 0.3f) / 0.6f) * Mathf.Clamp01((p.y - 2.5f) / 3f) * 0.8f);
+        if (faceId > 0.5f) green = Mathf.Max(green, wet * Mathf.Clamp01((open - FallsMossOpen) / 0.25f) * Mathf.Clamp01(1.2f - Mathf.Abs(normal.y)));
+        else green = Mathf.Max(green, wet * Mathf.Clamp01((normal.y + 0.3f) / 0.6f) * Mathf.Clamp01((p.y - 2.5f) / 3f) * 0.8f);
         paint = new Color(open, Mathf.Clamp01(wet), Mathf.Clamp01(green), ((int)part + 0.5f) / 4f);
         along = new Vector2(s, faceId);
     }

@@ -860,6 +860,14 @@ Pictures and what the swap needs: `docs/design/studies/island-sizes/home/README.
 - **Views:** `falls:<down>,<up>[,<aside>]` and `fallsbow:<away>,<up>[,<side>]` (the eye placed where the mist stands
   41 degrees from the sun's opposite, for the rainbow), `tools/views/near/b151-falls-views.txt`; bench views
   `falls-pool` and `falls-sea`.
+- **Look round** (C187 round one): the sheet is thin ropes and gaps (`FallsWater.shader` kind 0: rope noise long down the
+  fall, gaps widening lower down, a veil between, lit through with the sun behind it, an even 0.7 from far off), the
+  mist in three groups (`FallsShape.SprayPuffs` at the strike, `DriftPuffs` downstream, the rest a faint veil drifting
+  back into the hollow behind the fall), each puff clumped and faded within 6 m of the eye; the pool dark, churned
+  white at the strike, foam lace carried outward (two phases, so no big coordinates), rippled and mirroring the sky.
+  The rock by the fall (`CliffRock.shader`, the fall's face) is darker when wet, its floors wet gravel with puddles and
+  no ledge moss, its moss in patches only where light reaches (`ForestRock.FallsMossOpen`). Views
+  `tools/views/near/c187-cliff-look-views.txt` (C186's eight and the fall from its pool and from the sea).
 
 ## The forest island's cliffs (C184, the model; drawn in C185)
 
