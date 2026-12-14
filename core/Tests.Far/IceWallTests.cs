@@ -166,4 +166,11 @@ public class IceWallTests
             Assert.That(p[i + 3].y, Is.GreaterThan(5f), "the spray stands up the face");
         }
     }
+
+    [Test]
+    public void TheWarmthMeasuresFromTheWallsOwnLine()
+    {
+        Assert.That(Warmth.WallLine, Is.EqualTo(IceWall.Line));
+        Assert.That(Warmth.FromWall(IceWall.Line), Is.EqualTo(0f));
+    }
 }
