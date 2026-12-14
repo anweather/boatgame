@@ -51,6 +51,7 @@
     <GameModuleFile Include="$(Game)LandPlan/CliffFace.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffFrame.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffMesh.cs"                               Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/ForestRock.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/DrawnGround.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/DrawnRocks.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/FallsShape.cs"                              Module="landplan" />

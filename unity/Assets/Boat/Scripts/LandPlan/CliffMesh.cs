@@ -13,14 +13,14 @@ public sealed class CliffMesh
     public readonly List<int> kinds = new();
     public int samples;
 
-    public static CliffMesh Build(Func<Vector3, float> field, Vector3 min, int nx, int ny, int nz, float cell, Func<Vector3, int> kindAt = null, bool project = true)
+    public static CliffMesh Build(Func<Vector3, float> field, Vector3 min, int nx, int ny, int nz, float cell, Func<Vector3, int> kindAt = null, bool project = true, Func<Vector3, bool> keep = null)
     {
         var mesh = new CliffMesh();
-        mesh.Make(field, min, nx, ny, nz, cell, kindAt, project);
+        mesh.Make(field, min, nx, ny, nz, cell, kindAt, project, keep);
         return mesh;
     }
 
-    void Make(Func<Vector3, float> field, Vector3 min, int nx, int ny, int nz, float cell, Func<Vector3, int> kindAt, bool project)
+    void Make(Func<Vector3, float> field, Vector3 min, int nx, int ny, int nz, float cell, Func<Vector3, int> kindAt, bool project, Func<Vector3, bool> keep)
     {
         int cx = nx + 3, cy = ny + 3, cz = nz + 3;
         var value = new float[cx * cy * cz];
@@ -103,6 +103,7 @@ public sealed class CliffMesh
                 for (int k = 0; k < nz; k++)
                 {
                     float d0 = value[Corner(i, j, k)];
+                    if (keep != null && !keep(At(i, j, k))) continue;
                     Quad(d0, value[Corner(i + 1, j, k)], new Vector3(1f, 0f, 0f), vertexOf[Cell(i, j, k)], vertexOf[Cell(i, j - 1, k)], vertexOf[Cell(i, j - 1, k - 1)], vertexOf[Cell(i, j, k - 1)]);
                     Quad(d0, value[Corner(i, j + 1, k)], Vector3.up, vertexOf[Cell(i, j, k)], vertexOf[Cell(i - 1, j, k)], vertexOf[Cell(i - 1, j, k - 1)], vertexOf[Cell(i, j, k - 1)]);
                     Quad(d0, value[Corner(i, j, k + 1)], new Vector3(0f, 0f, 1f), vertexOf[Cell(i, j, k)], vertexOf[Cell(i - 1, j, k)], vertexOf[Cell(i - 1, j - 1, k)], vertexOf[Cell(i, j - 1, k)]);

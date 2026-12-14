@@ -326,4 +326,32 @@ public sealed class ForestCliffs
     }
 
     public CliffBed BedAt(Vector3 local) => beds.Bed(new Vector2(local.x, local.z), local.y);
+
+    public static (Vector2 spot, float ground) UnderOverhang(ForestCliffs cliffs, float near)
+    {
+        var sea = cliffs.sea;
+        var best = (sea.frame.World(near, -2f), 1f);
+        float most = 0f;
+        for (float s = Mathf.Max(10f, near - 150f); s < Mathf.Min(sea.frame.length - 10f, near + 150f); s += 1f)
+            for (float o = -8f; o <= 2f; o += 0.5f)
+            {
+                var xz = sea.frame.World(s, o);
+                float ground = 1f;
+                for (float y = 5f; y > 0.5f; y -= 0.25f)
+                    if (cliffs.Distance(new Vector3(xz.x, y, xz.y)) < 0f) { ground = y; break; }
+                if (ground <= 1f || cliffs.Distance(new Vector3(xz.x, ground + 0.3f, xz.y)) < 0f) continue;
+                float room = 0f;
+                while (room < 12f && cliffs.Distance(new Vector3(xz.x, ground + 0.3f + room, xz.y)) > 0f) room += 0.25f;
+                if (room < 2.2f || room >= 12f) continue;
+                var outward3 = new Vector3(sea.frame.Out(s).x, 0f, sea.frame.Out(s).y);
+                bool clear = true;
+                for (float k = 1f; k <= 16f && clear; k += 1f) clear = cliffs.Distance(new Vector3(xz.x, ground + 1.6f, xz.y) + outward3 * k) > 0.2f;
+                if (!clear) continue;
+                float reach = 0f;
+                while (reach < 12f && cliffs.Distance(new Vector3(xz.x, ground + room + 1f, xz.y) + new Vector3(sea.frame.Out(s).x, 0f, sea.frame.Out(s).y) * reach) < 0f) reach += 0.5f;
+                float score = reach - Mathf.Abs(s - near) * 0.01f;
+                if (score > most) { most = score; best = (xz, ground); }
+            }
+        return best;
+    }
 }

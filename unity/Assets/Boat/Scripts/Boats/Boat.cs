@@ -162,7 +162,7 @@ public class Boat : MonoBehaviour, ILandBoat
         Body = GetComponent<Rigidbody>();
         forces = new UnityBody(Body, transform);
         seaHeightAt = at => theSea.HeightAt(at);
-        bedAt = xz => islands != null ? islands.HeightAt(xz) : -1000f;
+        bedAt = xz => islands != null ? islands.GroundBelow(new Vector3(xz.x, 1f, xz.y)) : -1000f;
         windAt = at => theSea.WindAt(at);
         Hull = GetComponent<Hull>();
         Build();
