@@ -37,7 +37,9 @@ It is not the weather, the sea or anything drawn: only what everything may use.
   coast 0); `DailyMean(y)` is the biome's share. The rows are the study's table (`docs/design/studies/temperature-and-ice.md`,
   section 3), by km south of the ice wall's line (`WallLine`, the far view's `IceWall.Line`; a test in `Tests.Far` holds
   them together); home's row sits at home's own place, so home reads 29 at 14 h and 23 at 5 h exactly. `declination` is
-  0 until there are seasons. Nothing reads it yet (W21 to W26 will). Tests: `core/Tests.World/WarmthTests.cs`.
+  0 until there are seasons. Home's hour for a module that does not use the sky: `Warmth.HomeHour` (the game hands it in,
+  `HomeHourNow`, from the sky's pace in `Play/SeaFacesFilled`; noon until then). Read by the valley isle's chemistry
+  (W22, `ValleyChem/CellWarmth`). Tests: `core/Tests.World/WarmthTests.cs`.
 - **The melt rule (`IceMelt`, `IceBody`, W10, D57):** a body of ice (`IceBody`: its size in metres, across, up and along;
   its `Packing`, bare, covered, below deck, straw or sawdust; `Afloat` or lying on something, which keeps its bottom) is
   worn back the same at every open face. `IceMelt.FaceWearAt(place, homeHour, inWater, packing, ground, cloud, shaded,
