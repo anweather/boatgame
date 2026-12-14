@@ -22,7 +22,8 @@ Shader "Boat/IceReflect"
             #include "../../Air/Shaders/CloudShadow.hlsl"
             #include "../../Air/Shaders/Air.hlsl"
             #include "IceWall.hlsl"
-            #include "IceFace.hlsl"
+            #define ICE_MIRROR
+        #include "IceFace.hlsl"
 
             float _IceSeaHeight;
 
