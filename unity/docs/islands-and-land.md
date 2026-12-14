@@ -938,6 +938,12 @@ Pictures and what the swap needs: `docs/design/studies/island-sizes/home/README.
   mesh is drawn to `CliffRockStep.FineReach` 64 m (let go at 80). The paint shades column faces with the triangles'
   own flat normals (`FlatFaces`), one turn a facet instead of a rounded one, more grain kept at a distance (`Seen`),
   darker joints, lighter rock in sun and darker shade.
+- **Roofs, waterline, talus** (C187 round three, `CliffRock.shader`): every face that looks down (all beds) shows column
+  ends from below (`Stones`, cells of 0.7 to 1.4 m, 1.6 times wider in the soft beds, each a dome with a dark joint
+  round it and some sunk), wet drips at their joints; walls closed to the sky run with wet streaks; the splash band at
+  the waterline is near black and shining on the face and blocks; the talus' stones are domes of 0.35 to 1.8 m with
+  dark crevices between, its fine grain and bumps damped. The view `cliff-roof` (the overhang's spot, looking 55
+  degrees up) shows the roof; round two's relief moved the overhang spot, so `cliff-under` now sees mostly sky.
 
 ## The forest island's old shrine (B154)
 

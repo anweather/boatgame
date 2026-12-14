@@ -10,3 +10,4 @@ cliff-behind 12 fallsbehind:0,1.6 island 0 75 - - -
 cliff-behind-side 12 fallsbehind:-3,1.6,6 island 0 75 - - -
 falls-foot 12 falls:9,2.5 island 14 70 - - -
 falls-sea 12 falls:420,4 island 2 50 - - -
+cliff-roof 12 seacliffunder:310,1.6 island 55 75 - - -
