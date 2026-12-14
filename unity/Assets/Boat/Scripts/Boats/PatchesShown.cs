@@ -55,7 +55,10 @@ public class PatchesShown : MonoBehaviour
         Instance = this;
         boat = GetComponent<Boat>();
         if (Set == null) Make();
+        PatchThings.Keep(Kept, Set);
     }
+
+    public const string Kept = "the ship";
 
     void OnDisable()
     {
@@ -68,6 +71,7 @@ public class PatchesShown : MonoBehaviour
 
     void OnDestroy()
     {
+        if (PatchThings.Of(Kept)?.set == Set) PatchThings.Forget(Kept);
         if (tex != null)
         {
             tex.Release();

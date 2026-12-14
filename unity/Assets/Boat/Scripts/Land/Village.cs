@@ -158,7 +158,12 @@ public class Village : MonoBehaviour
 
         Spares(middle, toSea, facing);
         Dock(plan, toSea, facing);
-        VillagePatches.Make(transform, huts, transform.Find("Dock"), dockWidth, plan.dockLength, OwnRaftPlan.HeadHalfWidth * 2f, 2.6f);
+        var houses = new List<(Vector2 at, float reach)>();
+        foreach (var r in rooms) houses.Add((new Vector2(r.floor.x, r.floor.z), r.Reach + HutPlan.Overhang));
+        var dockEnd = new Vector3(plan.dockFrom.x, 0f, plan.dockFrom.y);
+        Smokehouse = SmokehousePlan.Find(huts, dockEnd, facing, p => plan.Height(p), houses, SmokehousePlan.ByTheDock, SmokehousePlan.OffTheWalk) ?? SmokehousePlan.Find(huts, middle, facing, p => plan.Height(p), houses);
+        if (Smokehouse is { } smokehouse) BuildSmokehouse(smokehouse);
+        VillagePatches.Make(transform, huts, transform.Find("Dock"), dockWidth, plan.dockLength, OwnRaftPlan.HeadHalfWidth * 2f, 2.6f, Smokehouse);
         if (!Merged) Unmerged();
         NewMast(plan, toSea);
         PlaceMould(plan, toSea);
@@ -377,6 +382,42 @@ public class Village : MonoBehaviour
     }
 
     public IReadOnlyList<HutPlan.Hut> Huts => huts;
+
+    public HutPlan.Hut? Smokehouse { get; private set; }
+
+    public const float SmokehousePuffs = 2.4f;
+
+    void BuildSmokehouse(HutPlan.Hut h)
+    {
+        var house = new GameObject("Smokehouse").transform;
+        house.SetParent(transform, false);
+        house.position = h.middle;
+        Wall(house, h);
+        var floor = BuildingKit.Floor(house, h.middle, h.r - 0.02f, HutPlan.FloorUp, look: KitLook.Earth);
+        floor.gameObject.AddComponent<MeshCollider>().convex = true;
+        BuildingKit.Pitch(house, h.middle + Vector3.up * h.eaves, new Vector3(h.RoofReach, h.roofHigh, h.RoofReach), Quaternion.Euler(0f, 17f, 0f), true);
+        if (Block(BuildingKit.Of(KitLook.Mat)) is { } walls) VillageLevels.Hut(walls, h);
+        var floorAt = h.middle + Vector3.up * HutPlan.FloorUp;
+        BuildingKit.Footing(house, floorAt + Vector3.up * 0.04f, 0.45f, 7, seed * 13 + 5, size: 0.7f);
+        var across = Quaternion.Euler(0f, h.doorTo + 90f, 0f) * Vector3.forward;
+        var along = Quaternion.Euler(0f, h.doorTo, 0f) * Vector3.forward;
+        float rackHigh = h.wall - 0.35f, rackHalf = h.r - 0.25f;
+        for (int k = -1; k <= 1; k++)
+        {
+            var mid = floorAt + Vector3.up * (rackHigh - HutPlan.FloorUp) + along * (k * 0.55f);
+            BuildingKit.Beam(house, mid - across * rackHalf, mid + across * rackHalf, 0.05f, name: "Smoking rack");
+            for (int f = 0; f < 5; f++)
+            {
+                var hang = mid + across * ((f - 2f) * 0.32f + k * 0.08f);
+                BuildingKit.Beam(house, hang, hang + Vector3.down * 0.16f, 0.012f, look: KitLook.Rope, name: "Hanging line");
+                var fish = BuildingKit.Plank(house, hang + Vector3.down * 0.36f, Quaternion.LookRotation(across, Vector3.up) * Quaternion.Euler(0f, 0f, 90f), 0.4f, 0.11f, 0.03f, (k + 1) * 5 + f);
+                fish.name = "Fish smoking";
+            }
+        }
+        AddHearth(floorAt + Vector3.up * HearthUp, HearthSize * 0.6f, h.r + 0.6f);
+        Smoke("Smokehouse smoke", h.middle + Vector3.up * (h.peak - 0.2f), SmokehousePuffs, 17);
+        Debug.Log($"VILLAGE the smokehouse at {h.middle.x:0.0}, {h.middle.z:0.0}, {h.Across:0.0} m across");
+    }
 
     void Hut(HutPlan.Hut h, int i)
     {
@@ -709,15 +750,18 @@ public class Village : MonoBehaviour
         return (light, ps);
     }
 
-    void AddSmoke(Vector3 at)
+    void AddSmoke(Vector3 at) => smokes = Smoke("Smoke", at, SmokePuffs, 5);
+
+    ParticleSystem Smoke(string name, Vector3 at, float puffs, int salt)
     {
-        var go = new GameObject("Smoke");
+        var go = new GameObject(name);
         go.transform.SetParent(transform, false);
         go.transform.position = at;
-        smokes = go.AddComponent<ParticleSystem>();
+        var smokes = go.AddComponent<ParticleSystem>();
+        allSmokes.Add((smokes, at));
         smokes.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         smokes.useAutoRandomSeed = false;
-        smokes.randomSeed = (uint)(seed * 104729 + 5);
+        smokes.randomSeed = (uint)(seed * 104729 + salt);
         var main = smokes.main;
         main.startLifetime = SmokeLasts;
         main.startSpeed = new ParticleSystem.MinMaxCurve(SmokeRiseLeast, SmokeRiseMost);
@@ -728,7 +772,7 @@ public class Village : MonoBehaviour
         main.maxParticles = 320;
         main.prewarm = true;
         var emission = smokes.emission;
-        emission.rateOverTime = SmokePuffs;
+        emission.rateOverTime = puffs;
         var shape = smokes.shape;
         shape.shapeType = ParticleSystemShapeType.Cone;
         shape.angle = 4f;
@@ -746,7 +790,7 @@ public class Village : MonoBehaviour
         var carried = smokes.velocityOverLifetime;
         carried.enabled = true;
         carried.space = ParticleSystemSimulationSpace.World;
-        smokeMaterial = new Material(smoke) { hideFlags = HideFlags.DontSave };
+        smokeMaterial ??= new Material(smoke) { hideFlags = HideFlags.DontSave };
         var r = go.GetComponent<ParticleSystemRenderer>();
         r.sharedMaterial = smokeMaterial;
         r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -760,7 +804,10 @@ public class Village : MonoBehaviour
             carried.z = new ParticleSystem.MinMaxCurve(wind.z, rise);
         }
         smokes.Play();
+        return smokes;
     }
+
+    readonly List<(ParticleSystem ps, Vector3 at)> allSmokes = new();
 
     public const float SmokeLasts = 26f, SmokeRiseLeast = 1.3f, SmokeRiseMost = 1.8f, SmokePuffs = 4.2f, SmokeSpreads = 12f, SmokeThick = 0.3f, SmokeThin = 0.16f;
 
@@ -772,15 +819,16 @@ public class Village : MonoBehaviour
     {
         using var cost = Cost.Of("Village.Update");
         if (fires.Count == 0) return;
-        if (smokes != null && theSea.Here)
-        {
-            var wind = Vector3.ClampMagnitude(theSea.WindAt(Fire) * 0.3f, 3.2f);
-            var carried = smokes.velocityOverLifetime;
-            var rise = smokeRise ??= new AnimationCurve(new Keyframe(0f, 0.15f), new Keyframe(0.35f, 0.8f), new Keyframe(1f, 1f));
-            carried.x = new ParticleSystem.MinMaxCurve(wind.x, rise);
-            carried.y = new ParticleSystem.MinMaxCurve(0f, rise);
-            carried.z = new ParticleSystem.MinMaxCurve(wind.z, rise);
-        }
+        if (theSea.Here)
+            foreach (var (ps, at) in allSmokes)
+            {
+                var wind = Vector3.ClampMagnitude(theSea.WindAt(at) * 0.3f, 3.2f);
+                var carried = ps.velocityOverLifetime;
+                var rise = smokeRise ??= new AnimationCurve(new Keyframe(0f, 0.15f), new Keyframe(0.35f, 0.8f), new Keyframe(1f, 1f));
+                carried.x = new ParticleSystem.MinMaxCurve(wind.x, rise);
+                carried.y = new ParticleSystem.MinMaxCurve(0f, rise);
+                carried.z = new ParticleSystem.MinMaxCurve(wind.z, rise);
+            }
         float hour = theSky.Here ? theSky.Hour : 12f;
         bool lit = hour < 6.4f || hour > 17.6f;
         Lit = lit;

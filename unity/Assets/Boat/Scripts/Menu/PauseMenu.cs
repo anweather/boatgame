@@ -656,6 +656,7 @@ public class PauseMenu : MonoBehaviour
                     save.crew.Add(new SaveGame.CrewPlace { id = CrewId(o), aboard = aboard, feet = aboard ? o.Place : Vector3.zero, standing = aboard ? Vector3.zero : o.Feet, yaw = o.LookYaw, ownRaft = own, onShip = onShip, boat = other });
                 }
             SaveBoats(save);
+            foreach (var k in PatchThings.Kept()) save.patches.Add(new SaveGame.PatchesSaved { thing = k.thing, state = k.state, dials = k.dials });
             SaveGame.Write(Store, SaveName, save, Format);
             notice = null;
             keeping = true;
@@ -895,6 +896,8 @@ public class PauseMenu : MonoBehaviour
             raft.Afloat.ShowTie(Bollard.At(save.tiedTo), save.tieLength);
         }
         if (VillageMast.Instance != null) VillageMast.Instance.Load(save.newMastUsed, save.newMastMoved, save.newMastAt, save.newMastTurn);
+        foreach (var why in PatchThings.Load(name => save.PatchesOf(name) is { } p ? new PatchThings.Saved(p.thing, p.state, p.dials) : null)) Debug.Log("SAVE patches read as new, " + why);
+        Debug.Log($"SAVE patches read for {PatchThings.All.Count} things");
         if (Sandcastles.Instance != null) Sandcastles.Instance.Clear();
         if (Loom.Instance != null) Loom.Instance.Load(save.loomSince, save.loomWoven);
         if (CanoeYard.Instance != null) CanoeYard.Instance.Load(save.canoeLogs, save.canoeLumps, save.canoeLogsAt < 0.0 ? double.NaN : save.canoeLogsAt, save.canoeLumpsAt < 0.0 ? double.NaN : save.canoeLumpsAt);

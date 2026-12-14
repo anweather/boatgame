@@ -114,6 +114,8 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void Patches(byte[] message) => PatchesRpc(message);
     public void PatchesAsk() => PatchesAskRpc();
     public void PatchDeed(int deed, Vector3 local, float reach) => PatchDeedRpc(deed, local, reach);
+    public void ThingPatches(string thing, byte[] message) => ThingPatchesRpc(thing, message);
+    public void ThingPatchesAsk(string thing) => ThingPatchesAskRpc(thing);
     public void BellRung(bool brought) => BellRungRpc(brought);
     public void Switch(int kind) => SwitchRpc(kind);
     public void SwitchSound(int kind) => SwitchSoundRpc(kind);
@@ -170,6 +172,12 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     {
         if (PatchesShown.Instance != null) PatchesShown.Instance.Asked();
     }
+
+    [Rpc(SendTo.NotServer)]
+    public void ThingPatchesRpc(string thing, byte[] message) => PatchThings.Of(thing)?.take?.Invoke(message);
+
+    [Rpc(SendTo.Server)]
+    public void ThingPatchesAskRpc(string thing) => PatchThings.Of(thing)?.asked?.Invoke();
 
     [Rpc(SendTo.Server)]
     public void PatchDeedRpc(int deed, Vector3 local, float reach)
