@@ -267,6 +267,11 @@ stops only this clone's build, by its path, never another clone's.
 - `ice` (120, W07): the joiner casts a meteor at the ice wall's face, the host one at the nearest berg before it
   (`Net/NetIceTest`); each logs the broken ice it holds (`IceBreaks.Text`), which must be the same text on both, a bite
   and a shattered berg.
+- `hours` (70, W21): the host moves home's hour to 17:00 at one shared moment; the joiner flies 30 km east and hangs
+  30 m over the sea (`Net/NetHoursTest`). Each logs `NET HOURS` every 5 s of the shared clock (home's hour, the hour
+  where its eye is, its place, latitude and the sun's height) and pictures its sky at 45 s (`host-hour.png`,
+  `joiner-hour.png`); `reports.hours` says whether home's hour stayed the same on both and each saw its own, three
+  hours apart. The report's `hour=` is home's hour (the shared one the agreement compares), `here=` the eye's.
 - Other modes: `pull`, `edge`, `tie`.
 - In a session started by hand: the debug panel's buttons (Esc frees the
   mouse).

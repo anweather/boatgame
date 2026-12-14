@@ -41,7 +41,7 @@ public static class Warmth
 
     public static float HoursEast(float x) => HoursADay * World.Toward(World.HomeCentre.x, x) / World.Around;
 
-    public static double DaysEast(float x) => HoursEast(x) / HoursADay;
+    public static double DaysEast(float x) => System.Math.Round(HoursEast(x) * 3600.0) / (HoursADay * 3600.0);
 
     public static float LocalHour(float homeHour, float x) => Mathf.Repeat(homeHour + HoursEast(x), HoursADay);
 

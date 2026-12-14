@@ -1385,3 +1385,30 @@ export function cityAway(logs) {
   if (pushed.length < 10 || both < pushed.length || alike < pushed.length) out.push('FAIL a door pushed while the host was away not open on both machines, or not the same on both after');
   return out;
 }
+
+export function hours(logs) {
+  const rowsOf = (text) => new Map(linesOf(text).map((l) => /NET HOURS \w+ world=([\d.]+) home=([-\d.]+) here=([-\d.]+) eye=([-\d]+),([-\d]+) latitude=([-\d.]+) sun=([-\d.]+)/.exec(l)).filter(Boolean).map((m) => [m[1], { home: +m[2], here: +m[3], x: +m[4], z: +m[5], latitude: +m[6], sun: +m[7] }]));
+  const onHost = rowsOf(logs.host), onJoiner = rowsOf(logs.client);
+  if (!onHost.size || !onJoiner.size) return ['hours: no NET HOURS lines', 'hours: FAIL'];
+  const turn = (a, b) => { const d = (((a - b) % 24) + 24) % 24; return d > 12 ? d - 24 : d; };
+  let homeApart = 0, compared = 0, far = 0, hereOff = 0, own = 0;
+  const said = [];
+  for (const [world, j] of onJoiner) {
+    const h = onHost.get(world);
+    if (!h) continue;
+    compared++;
+    homeApart = Math.max(homeApart, Math.abs(turn(h.home, j.home)));
+    for (const r of [h, j]) own = Math.max(own, Math.abs(turn(r.here, r.home + (r.x / 10000))));
+    if (j.x - h.x > 25000) {
+      far++;
+      hereOff = Math.max(hereOff, Math.abs(turn(j.here, h.here) - (j.x - h.x) / 10000));
+      if (said.length < 3) said.push(`at ${world} s home ${f(h.home, 2)} h on both: the host at x ${h.x} sees ${f(h.here, 2)} h, the sun ${f(h.sun, 1)} deg; the joiner at x ${j.x} sees ${f(j.here, 2)} h, the sun ${f(j.sun, 1)} deg`);
+    }
+  }
+  const ok = compared > 0 && far > 2 && homeApart < 0.05 && hereOff < 0.05 && own < 0.05;
+  return [
+    ...said.map((s) => `hours: ${s}`),
+    `hours: ${compared} shared moments, ${far} with the joiner 25 km or more east; home's hour at most ${f(homeApart, 3)} h apart, each one's own hour at most ${f(own, 3)} h off home's and an hour a 10 km east, the two own hours at most ${f(hereOff, 3)} h off their distance apart`,
+    `hours: ${ok ? 'each sees its own hour' : 'FAIL'}`,
+  ];
+}
