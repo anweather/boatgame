@@ -6,7 +6,7 @@ using Chem;
 using UnityEngine;
 using CellWorld = Chem.World;
 
-// The valley isle as a chemistry world (I26a, D41): the game's chemistry rules over the isle's cells (ValleyCells), every chunk asleep as it is made, world metres turned to the isle's cells around IslandPlan.ValleyCentre, and a step that wakes the chunks near the players (the core's ChunkPlanner) and then steps the world once, whole or a part at a time (StepOne, I32): the plan, each chunk the waking unpacks and each it switches on or off, one a part, then the core's slices of the tick, so the first wake's 81 chunks and a woken chunk's catch-up are not one frame, and a tick a part at a time is the tick whole. The valley's own reach, twice the core's (the user, 2026-12-05): a chunk wakes within 4 chunks of a player (about 400 m) and stays awake to 6 (about 580 m); sim.json is not changed. Fire keeps chunks awake (the user, 2026-12-06): past the keep a chunk still changing stays awake and wakes the neighbour its edge burns into, the nearest FireKeepsChunks of them at most, each for sim.json's lingerTicks (5 minutes); beyond the cap a fire freezes until someone comes back. A deed (Light, Wet, DouseAll) notes the chunks it touched for the look. Only the host or a lone player steps it (SteppedHere, I26c), every chance site counted (D23: DiceSites 0, the dice' stream untouched). The 5e game's own weather (its rain, storms and meteor showers) never acts on the valley: its calm lasts for ever, so the cells change only by what is done to them. Past 4 m/s the wind throws embers (I36): on a counted share of ticks rising with its speed, one flies from a burning cell of the downwind front, picked by the core's counted chance, and lands further ahead the stronger the wind, lighting the grass or brush it falls on as a spot of its own.
+// The valley isle as a chemistry world (I26a, D41): the game's chemistry rules over the isle's cells (ValleyCells), every chunk asleep as it is made, world metres turned to the isle's cells around IslandPlan.ValleyCentre, and a step that wakes the chunks near the players (the core's ChunkPlanner) and then steps the world once, whole or a part at a time (StepOne, I32): the plan, each chunk the waking unpacks and each it switches on or off, one a part, then the core's slices of the tick, so the first wake's 81 chunks and a woken chunk's catch-up are not one frame, and a tick a part at a time is the tick whole. The valley's own reach, twice the core's (the user, 2026-12-05): a chunk wakes within 4 chunks of a player (about 400 m) and stays awake to 6 (about 580 m); sim.json is not changed. Fire keeps chunks awake (the user, 2026-12-06): past the keep a chunk still changing stays awake and wakes the neighbour its edge burns into, the nearest FireKeepsChunks of them at most, each for sim.json's lingerTicks (5 minutes); beyond the cap a fire freezes until someone comes back. A deed (Light, Wet, DouseAll) notes the chunks it touched for the look. Only the host or a lone player steps it (SteppedHere, I26c), every chance site counted (D23: DiceSites 0, the dice' stream untouched). The 5e game's own weather (its rain, storms and meteor showers) never acts on the valley: its calm lasts for ever, so the cells change only by what is done to them. Past 4 m/s the wind throws embers (I36): on a counted share of ticks rising with its speed, one flies from a burning cell of the downwind front, picked by the core's counted chance, and lands further ahead the stronger the wind, lighting the grass or brush it falls on as a spot of its own. The isle reads the world's warmth (W22, D57): before each tick's plan its thin water freezes or thaws and its snow melts by the air's temperature over each chunk (CellWarmth, from Warmth.Air at Where, the isle's own place unless a test moves it, and HomeHour, which play hands in), so the valley at home never freezes and the same isle by the ice wall does.
 public sealed class ValleyChemistry
 {
     public static readonly string[] RuleFiles = { "materials.json", "reactions.json", "sim.json", "elements.json", "spells.json", "groups.json" };
@@ -29,6 +29,7 @@ public sealed class ValleyChemistry
         world = new CellWorld(rules, cells.W, cells.H, seed);
         world.MakeFrom(cells);
         world.SetAllActive(false);
+        Warmed = new CellWarmth(world, DegreesOf);
     }
 
     public static Rules ReadRules(string folder) =>
@@ -49,6 +50,19 @@ public sealed class ValleyChemistry
         new ValleyChemistry(ReadRules(rulesFolder), ValleyCells.Read(isleFolder), seed);
 
     public float CellMetres => cells.ground.cell;
+
+    public CellWarmth Warmed { get; }
+
+    public Vector2 Where { get; set; } = IslandPlan.ValleyCentre;
+
+    public float HomeHour { get; set; } = Warmth.HomeHour;
+
+    public double DegreesOf(int cx, int cy)
+    {
+        int middle = Chunks.Size / 2;
+        var at = MetresOf((cx << Chunks.Shift) + middle, (cy << Chunks.Shift) + middle) - IslandPlan.ValleyCentre + Where;
+        return Warmth.Air(at, HomeHour, Warmth.Ground.Island);
+    }
 
     public (int x, int y) CellOf(Vector2 at)
     {
@@ -343,6 +357,7 @@ public sealed class ValleyChemistry
     {
         Blow();
         Throw();
+        Warmed.BetweenTicks();
         near.Clear();
         switches.Clear();
         unpacks.Clear();

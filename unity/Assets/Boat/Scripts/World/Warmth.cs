@@ -1,6 +1,7 @@
+using System;
 using UnityEngine;
 
-// The world's warmth (W09, D57; docs/design/studies/temperature-and-ice.md, section 3): the air's and the sea's temperature in degrees at a place and a moment, a pure sum of the place, home's hour and the weather that every module reads, the same on every peer and nothing stored or rolled (D2). Latitude by distance south of the ice wall reads the study's table (straight lines between its rows, home's row at home's own place); the local hour is home's hour plus an hour for every 10 km east; the day's swing is lowest at 5 h and highest at 14 h, wider on an island and wider still on the sand, halved under cloud; the air falls 0.65 degrees a 100 m up; the sea keeps its row's temperature through the day and the weather, never under salt water's freezing.
+// The world's warmth (W09, D57; docs/design/studies/temperature-and-ice.md, section 3): the air's and the sea's temperature in degrees at a place and a moment, a pure sum of the place, home's hour and the weather that every module reads, the same on every peer and nothing stored or rolled (D2). Latitude by distance south of the ice wall reads the study's table (straight lines between its rows, home's row at home's own place); the local hour is home's hour plus an hour for every 10 km east; the day's swing is lowest at 5 h and highest at 14 h, wider on an island and wider still on the sand, halved under cloud; the air falls 0.65 degrees a 100 m up; the sea keeps its row's temperature through the day and the weather, never under salt water's freezing. Home's hour as a module that does not use the sky may ask it (HomeHour): the game hands it in (HomeHourNow), noon until it does.
 public static class Warmth
 {
     public enum Ground { Sea, Island, Sand }
@@ -20,6 +21,12 @@ public static class Warmth
     public const float Coldest = 5f, Warmest = 14f, FallPerMetre = 0.0065f, SeaFreezes = -1.8f, CloudKeeps = 0.5f;
     public const float WallLatitude = 60f, HomeLatitude = 15f, CoastLatitude = 0f;
     public const float IslandSwing = 2f, SandSwing = 2.2f, SandCooler = 1f;
+
+    public const float HourUnknown = 12f;
+
+    public static Func<float> HomeHourNow { get; set; }
+
+    public static float HomeHour => HomeHourNow?.Invoke() ?? HourUnknown;
 
     public static float WallLine => World.North - WallBack;
 

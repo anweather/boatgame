@@ -123,6 +123,24 @@ chemistry core (`packages/com.anweather.chemistry-core`), proved without Unity, 
 - **Its logs:** every 5 minutes of steps, "VALLEY CHEM step n (tick t): rng r (seed 1), dice sites 0; chunks awake, kept
   by fire (at most 24), cells burning" (the dice' stream must stay the seed); after a run ahead the same with the cell
   hash (the whole isle's, 0.26 s on .NET: not said in play since I32).
+- **Warmth** (W22, D57; the study `docs/design/studies/temperature-and-ice.md`, section 5): `CellWarmth` (plain, and
+  naming nothing of the game's, so another game may take it) reads one temperature a chunk in degrees from its host
+  (`Func<int, int, double>`, the chunk's column and row). **Beside the core, not in it:** the core is the 5e game's, read
+  only (its README), so the warmth is a pass of its own between ticks (`BetweenTicks`, in `ValleyChemistry.Plan`) over
+  the core's public cells and counted chance, not a change to `World.Weather.cs`. On every `freezeEvery`'th tick (24)
+  of sim.json's snow, the awake chunks' thin water (1 or 2 of water; not other liquids) freezes below 0 and thaws above
+  it, and snow and snowbanks melt above it, at the sim's `freezeChance` or `thawChance` (0.05) for every `PerDegrees`
+  (5) off 0, never past 1, through the counted sites `freeze` and `melt`: by the wall before dawn (about -16 on the
+  isle) 0.16 a pass, at home in the afternoon (about 32) 0.32. And while the world's own weather would snow and
+  its awake chunks are on average `RainAbove` (1) or warmer, the snow's stretch is held as rain (the core's
+  `WeatherSet`, as hard as the snow would be; let go when it turns cold or the snow ends; a weather a spell holds is
+  left alone). The valley's own weather never acts, so only the freeze and thaw act on the isle today.
+  `ValleyChemistry.DegreesOf(cx, cy)` is `Warmth.Air` at the chunk's middle as an island's ground, from `Where` (the
+  isle's place, `IslandPlan.ValleyCentre`; a test stands it by the ice wall) and `HomeHour` (`ValleyChemShown` hands in
+  `Warmth.HomeHour` each step). At home the isle is about 20 to 32 degrees (an island swings twice the sea's), so nothing freezes there. With no `CellWarmth`
+  the core is as it was. Not yet: the core's own night freeze and dry-weather thaw still run where its weather acts
+  (not on the valley), and folding the warmth into the core itself waits on a change to the 5e game's chem-core.
+  Tests: `core/Tests.Valleychem/ValleyWarmthTests.cs`.
 - Not here yet: sending the cells to joiners, torches, meteors, rain (I27), saving a burn (the isle comes back fresh on
   a reload). The core's own cuts came in chem-core 0.1.2 (I35, the
   report's section of 2026-12-07): the counted chance's prune a 64th a tick, the burning cells collected a slice at a
@@ -137,9 +155,9 @@ chemistry core (`packages/com.anweather.chemistry-core`), proved without Unity, 
   `Steps`, `Characters`, `Said`), named by the measurers and the two-player run (`Net/Runs/NetValleyTest`) only. **May reference:** `Boat.World`, `Boat.LandPlan`, `Chemistry`, `Chem.Land` and
   `Boat.Analyzers`; it reaches the drawing through the world's faces (`GroundCells`, `FireLooks`) and the wind through `WindOverLand`.
 - **Shaders:** none of its own (the cells' include is the world's, `Scripts/World/Shaders/ValleyCells.hlsl`, so the land and
-  the look may read it). **Tests:** `core/Tests.Valleychem/ValleyChemistryTests.cs` and `ValleyCellLookTests.cs` (the
+  the look may read it). **Tests:** `core/Tests.Valleychem/ValleyChemistryTests.cs`, `ValleyCellLookTests.cs` and `ValleyWarmthTests.cs` (the
   project `Tests.Valleychem`, which references `core/Chemistry`); no Unity tests. `core/World/World.csproj` compiles its
-  plain files by name (`ValleyCells`, `ValleyChemistry`, `ValleyCellLook`; not `ValleyChemShown`) and so references
+  plain files by name (`ValleyCells`, `ValleyChemistry`, `ValleyCellLook`, `CellWarmth`; not `ValleyChemShown`) and so references
   `core/Chemistry`.
 - **Prove a change:** `node tools/work/lint.mjs`, `node tools/make/compile.mjs`,
   `dotnet test core/Tests.Valleychem` and its long test (`--settings core/Tests/long.runsettings`); a change to the
