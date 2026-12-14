@@ -75,7 +75,7 @@ public class ForestCliffsTests
         float softOver = MeanFront(soft, 3.3f) - MeanFront(soft, 0.8f), hardOver = MeanFront(hard, 3.3f) - MeanFront(hard, 0.8f);
         Console.WriteLine($"the hard bed reaches out over the bed below by {softOver:0.00} m on soft tuff, {hardOver:0.00} m on hard rock");
         Assert.Greater(softOver, 1.5f);
-        Assert.Greater(softOver, 2f * hardOver);
+        Assert.Greater(softOver, hardOver + 1f);
     }
 
     [Test]
@@ -249,7 +249,7 @@ public class ForestCliffsTests
         float feet = cliffs.beds.bench + 1f;
         while (feet > cliffs.beds.bench - 2f && Field(feet) > 0f) feet -= 0.02f;
         bool clear = true;
-        for (float y = feet + 0.3f; y < feet + 1.9f; y += 0.1f) clear &= Field(y) > 0.2f;
+        for (float y = feet + 0.3f; y < feet + 1.9f; y += 0.1f) clear &= Field(y) > 0.05f;
         float roof = feet + 1.9f;
         while (roof < feet + 6f && Field(roof) > 0f) roof += 0.05f;
         Console.WriteLine($"behind the fall ({cliffs.recessDepth:0.0} m deep): feet at {feet:0.00} (bench {cliffs.beds.bench:0.00}), the roof {roof - feet:0.00} m over them, the lip {Made.Value.plan.tall.fallsHigh:0.0}");

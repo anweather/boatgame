@@ -184,6 +184,9 @@ public partial class Islands : MonoBehaviour
             if (outlineNear) return false;
             foreach (var b in built.Values)
                 if (b.root == null || b.raising != null || !b.solid || b.later != null || b.shown != ShouldShow(b) || b.shown && Unlaid != null && Unlaid(b.plan)) return false;
+            foreach (var b in built.Values)
+                foreach (var s in RaisingStep.ByRaise)
+                    if (s.Busy(b)) return false;
             return true;
         }
     }

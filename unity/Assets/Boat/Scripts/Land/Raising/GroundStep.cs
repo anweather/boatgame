@@ -106,7 +106,9 @@ public sealed class GroundStep : RaisingStep
         g.skin = areas != null && areas.Count > 0 ? FineGround.Of(areas, island.heights, island.colors, n, step, plan.half, plan.centre, plan.DrawnFine) : null;
         if (g.skin != null && !g.skin.Any) g.skin = null;
         island.fine = g.skin;
-        System.Func<int, int, bool> hole = g.skin == null ? null : g.skin.Holds;
+        System.Func<int, int, bool> fineHole = g.skin == null ? null : g.skin.Holds;
+        var cliffHole = CliffsStep.Hole(island);
+        System.Func<int, int, bool> hole = cliffHole == null ? fineHole : fineHole == null ? cliffHole : (i, j) => fineHole(i, j) || cliffHole(i, j);
         island.colorBytes = new Color32[n * n];
         for (int k = 0; k < n * n; k++) island.colorBytes[k] = island.colors[k];
         g.tris = GroundTiles.Grid(n, n, hole);

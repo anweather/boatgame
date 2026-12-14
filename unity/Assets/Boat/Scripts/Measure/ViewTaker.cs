@@ -417,6 +417,15 @@ public class ViewTaker : MonoBehaviour
 
     static float N(float[] n, int i) => i < n.Length ? n[i] : 0f;
 
+    static ForestCliffs cliffsMade;
+
+    static ForestCliffs CliffsOf(IslandPlan plan)
+    {
+        if (cliffsMade == null || cliffsMade.seed != plan.seed || cliffsMade.centre != plan.centre) cliffsMade = ForestCliffs.Of(plan);
+        return cliffsMade;
+    }
+
+
     static bool Place(ViewSpec v, out Where w, out string why)
     {
         w = new Where();
@@ -577,6 +586,41 @@ public class ViewTaker : MonoBehaviour
                     w.eye.y = Ground(plan, w.eye, sea) + N(n, 1);
                     var lip = t.Pool - down * (TallLand.PoolBack + 1f);
                     w.island = new Vector3(lip.x, t.fallsHigh, lip.y);
+                    break;
+                }
+            case "seacliff":
+            case "seacliffunder":
+            case "fallsbehind":
+                {
+                    var plan = IslandPlan.Forest(seed);
+                    var cliffs = CliffsOf(plan);
+                    var c2 = plan.centre;
+                    var frame = cliffs.sea.frame;
+                    if (kind == "seacliff")
+                    {
+                        float along = Mathf.Clamp(N(n, 0), 0f, frame.length);
+                        var at = frame.World(along, N(n, 1)) + c2;
+                        w.eye = new Vector3(at.x, sea + N(n, 2), at.y);
+                        var face = frame.World(Mathf.Clamp(along + (n.Length > 3 ? N(n, 3) : 0f), 0f, frame.length), 0f) + c2;
+                        w.island = new Vector3(face.x, Mathf.Max(N(n, 2) * 0.5f, n.Length > 4 ? N(n, 4) : 12f), face.y);
+                    }
+                    else if (kind == "seacliffunder")
+                    {
+                        var (spot, ground) = ForestCliffs.UnderOverhang(cliffs, N(n, 0));
+                        var at = spot + c2;
+                        w.eye = new Vector3(at.x, ground + N(n, 1), at.y);
+                        var outward = frame.Out(Mathf.Clamp(N(n, 0), 0f, frame.length));
+                        var look = at + outward * 30f + new Vector2(-outward.y, outward.x) * (n.Length > 2 ? N(n, 2) : 0f);
+                        w.island = new Vector3(look.x, sea + 2f, look.y);
+                    }
+                    else
+                    {
+                        var falls = cliffs.falls.frame;
+                        var at = falls.World(ForestCliffs.FallsReach + N(n, 0), -2.5f) + c2;
+                        w.eye = new Vector3(at.x, cliffs.beds.bench + N(n, 1), at.y);
+                        var look = falls.World(ForestCliffs.FallsReach + (n.Length > 2 ? N(n, 2) : 0f), 12f) + c2;
+                        w.island = new Vector3(look.x, cliffs.beds.bench + 1.5f, look.y);
+                    }
                     break;
                 }
             case "shrine":

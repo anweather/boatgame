@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // A cliff as the water cut it (C184, the study docs/design/studies/cliffs.md): in its own frame (CliffFrame) each row, half a metre high at a place along it, holds how far out its rock reaches, so a row can reach out over a row cut back below it (a notch, a cave, an overhang, the recess behind a fall); the ground over it and the floor at its foot as two height maps; the processes run once as the island is made: the sea's notch by exposure and bed hardness, collapse along each bed's joints when it is undercut past what it holds, blocks and talus at the foot worn by the sea, the wave-cut platform left behind, gullies cut back by the rain that runs over the lip, seeps where a permeable bed lies on a tight one, weathering that sets soft beds back and leaves hard ones as ledges, frost at the top; and out of it a signed distance (a bound, never more than the true distance).
+public enum CliffPart { Face, Top, Floor, Block }
+
 public sealed class CliffFace
 {
     public const float Dz = 0.5f, Dg = 1f, Repose = 0.67f, Ds = CliffFrame.Step;
@@ -10,7 +12,7 @@ public sealed class CliffFace
     public const float Bridge = 2f, BridgeJoint = 2f, TargetWindow = 20f, FrostDepth = 5f, Shelter = 0.6f, ShelterFade = 0.5f;
     public const int MostBlocksPer10m = 3;
     public static readonly float[] Reaches = { 2f, 8f, 32f };
-    public const float TalusGuard = 2.5f, TalusWear = 0.12f, DykeHolds = 1.5f, ShelfFrom = -0.75f;
+    public const float TalusGuard = 2.5f, TalusWear = 0.12f, DykeHolds = 1.5f, ShelfFrom = -0.75f, ConeShare = 0.6f;
     const float Far = 1000f;
 
     public sealed class FallenBlock
@@ -368,10 +370,109 @@ public sealed class CliffFace
     long Key(int i, int k)
     {
         int b = bedOf[i * nz + k];
+        int column = ColumnAt(b, i * Ds, Row(k), out _, out _, out _);
+        return ((long)b << 33) | (hardness[i] > 1f ? 1L << 32 : 0L) | (uint)(column + 1);
+    }
+
+    float[][] columnsOf;
+
+    public float[] Columns(int b)
+    {
+        columnsOf ??= new float[beds.beds.Count][];
+        if (columnsOf[b] != null) return columnsOf[b];
         var bed = beds.beds[b];
-        float js = Mathf.Max(bed.joint, Ds);
-        float off = Seeded.Unit(seed, salt + 50, b) * js;
-        return ((long)b << 33) | (hardness[i] > 1f ? 1L << 32 : 0L) | (uint)Mathf.FloorToInt((i * Ds + off) / js);
+        var made = new List<float>();
+        float at = -6f - Seeded.Unit(seed, salt + 50, b) * 2f;
+        for (int j = 0; at < frame.length + 6f; j++)
+        {
+            made.Add(at);
+            float u = Seeded.Unit(seed, salt + 51, b, j);
+            at += bed.kind switch
+            {
+                CliffBedKind.Colonnade => Mathf.Clamp(Mathf.Lerp(0.5f, 3f, Mathf.Pow(u, 1.7f)) * bed.joint / 1.05f, 0.5f, 3f),
+                CliffBedKind.Entablature => Mathf.Lerp(0.3f, 1f, u),
+                CliffBedKind.Sheeted => bed.joint * Mathf.Lerp(0.6f, 1.6f, u),
+                _ => Mathf.Max(bed.joint, Ds) * Mathf.Lerp(0.7f, 1.3f, u),
+            };
+        }
+        made.Add(at);
+        return columnsOf[b] = made.ToArray();
+    }
+
+    public float Shift(int b, float s, float z)
+    {
+        var bed = beds.beds[b];
+        float rise = z - bed.bottom;
+        float p1 = Seeded.Unit(seed, salt + 52, b) * 6.2832f, p2 = Seeded.Unit(seed, salt + 53, b) * 6.2832f;
+        float lean = 0.12f * Mathf.Sin(s / 31f + p1) + 0.07f * Mathf.Sin(s / 9.7f + p2);
+        float curve = 0.01f * Mathf.Sin(s / 17f + p2);
+        float shift = lean * rise + curve * rise * rise;
+        if (bed.kind == CliffBedKind.Entablature) shift += 0.25f * Mathf.Sin(rise * 1.3f + s * 0.8f + p1) + 0.12f * Mathf.Sin(rise * 2.6f - s * 1.1f + p2);
+        return shift;
+    }
+
+    public int ColumnAt(int b, float s, float z, out float edge, out float centre, out int beside)
+    {
+        float foot = s - Shift(b, s, z);
+        foot = s - Shift(b, foot, z);
+        var joints = Columns(b);
+        int lo = 0, hi = joints.Length - 1;
+        while (hi - lo > 1)
+        {
+            int mid = (lo + hi) / 2;
+            if (joints[mid] <= foot) lo = mid;
+            else hi = mid;
+        }
+        float left = foot - joints[lo], right = joints[lo + 1] - foot;
+        edge = Mathf.Min(left, right);
+        beside = left < right ? lo - 1 : lo + 1;
+        centre = 0.5f * (joints[lo] + joints[lo + 1]);
+        return lo;
+    }
+
+    float CentreAt(int b, int j, float z)
+    {
+        var joints = Columns(b);
+        j = Mathf.Clamp(j, 0, joints.Length - 2);
+        float foot = 0.5f * (joints[j] + joints[j + 1]);
+        return foot + Shift(b, foot, z);
+    }
+
+    public static bool Columned(CliffBedKind kind) => kind == CliffBedKind.Colonnade || kind == CliffBedKind.Entablature || kind == CliffBedKind.Sheeted;
+
+    static float Round(CliffBedKind kind) => kind == CliffBedKind.Sheeted ? 0.4f : 0.25f;
+
+    public void Break()
+    {
+        for (int i = 0; i < ns; i++)
+            for (int k = 0; k < nz; k++)
+            {
+                int c = i * nz + k, b = bedOf[c];
+                var bed = beds.beds[b];
+                if (!Columned(bed.kind) || Row(k) > topZ[i] - Dz) continue;
+                int j = ColumnAt(b, i * Ds, Row(k), out _, out _, out _);
+                float length = Mathf.Lerp(1.2f, 4.5f, Seeded.Unit(seed, salt + 54, b, j));
+                float rise = Row(k) - bed.bottom + Seeded.Unit(seed, salt + 55, b, j) * length;
+                int piece = Mathf.FloorToInt(rise / length);
+                if (Seeded.Unit(seed, salt + 56, b * 4096 + j, piece) < 0.35f) front[c] -= 0.1f + 0.45f * Seeded.Unit(seed, salt + 57, b * 4096 + j, piece);
+            }
+    }
+
+    float FaceAt(float s, float z)
+    {
+        int i = Mathf.Clamp(Mathf.RoundToInt(s / Ds), 0, ns - 1), k = Mathf.Clamp(RowOf(z), 0, nz - 1);
+        int b = bedOf[i * nz + k];
+        var kind = beds.beds[b].kind;
+        if (!Columned(kind)) return Front(s, z);
+        int j = ColumnAt(b, s, z, out float edge, out _, out int beside);
+        float mine = Front(CentreAt(b, j, z), z);
+        float r = Round(kind);
+        if (edge >= r) return mine;
+        float other = Front(CentreAt(b, beside, z), z);
+        float t = 0.5f + 0.5f * edge / r;
+        t = t * t * (3f - 2f * t);
+        float low = Mathf.Min(mine, other), high = Mathf.Max(mine, other);
+        return mine >= other ? Mathf.Lerp(low, high, t) : Mathf.Lerp(high, low, t);
     }
 
     void Widest(int k, int reach)
@@ -545,6 +646,14 @@ public sealed class CliffFace
         for (int i = 0; i < ns; i++)
             for (int k = 0; k < shelf; k++) front[i * nz + k] = Mathf.Min(front[i * nz + k], front[i * nz + shelf]);
         int water = RowOf(0.25f);
+        var cone = new float[ns];
+        float tallest = 0f;
+        for (int i = 0; i < ns; i++)
+        {
+            cone[i] = TalusHeight(i) * weight[i] * ConeShare;
+            tallest = Mathf.Max(tallest, cone[i]);
+        }
+        int reach = Mathf.CeilToInt(tallest / Repose / Ds);
         for (int a = 0; a < gs; a++)
         {
             int i = Mathf.Clamp(Mathf.RoundToInt(a * Dg / Ds), 0, ns - 1);
@@ -566,10 +675,27 @@ public sealed class CliffFace
                     float edge = Mathf.Max(foot - 0.045f * (old - toe) - geo, -3.4f);
                     made = Mathf.Lerp(edge, seabed, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((n - old) / Mathf.Max(outer - 8f - old, 4f))));
                 }
-                if (n >= toe - 2f && n - toe < h / Repose) made = Mathf.Max(made, foot + h - Mathf.Max(0f, n - toe) * Repose);
+                float pile = TalusAt(cone, front, water, i, reach, n);
+                if (pile > -10f) made = Mathf.Max(made, foot + pile);
                 floor[c] = Mathf.Lerp(seabed, made, weight[i]);
             }
         }
+    }
+
+    float TalusAt(float[] cone, float[] fronts, int water, int i, int reach, float n)
+    {
+        float best = -100f;
+        for (int j = Mathf.Max(0, i - reach); j <= Mathf.Min(ns - 1, i + reach); j++)
+        {
+            if (cone[j] <= 0.05f) continue;
+            float toe = fronts[j * nz + water];
+            if (n < toe - 2f) continue;
+            float ds = (j - i) * Ds, dn = Mathf.Max(0f, n - toe);
+            float r = Mathf.Sqrt(ds * ds + dn * dn);
+            float rounded = r < 1.5f ? 0.75f + r * r / 6f : r;
+            best = Mathf.Max(best, cone[j] - rounded * Repose);
+        }
+        return best;
     }
 
     public void CarveGullies(float most)
@@ -593,7 +719,18 @@ public sealed class CliffFace
 
     public void Settle()
     {
-        foreach (var b in blocks) b.z = FloorAt(b.s, b.n) - b.high * 0.2f;
+        foreach (var b in blocks)
+        {
+            if (b.high > b.along) (b.high, b.along) = (b.along, b.high);
+            if (b.high > b.outward) (b.high, b.outward) = (b.outward, b.high);
+            float r = Mathf.Deg2Rad * b.turn, c = Mathf.Cos(r) * 0.45f, sn = Mathf.Sin(r) * 0.45f;
+            float low = FloorAt(b.s, b.n);
+            for (int u = -1; u <= 1; u += 2)
+                for (int v = -1; v <= 1; v += 2)
+                    low = Mathf.Min(low, FloorAt(b.s + c * u * b.along - sn * v * b.outward, b.n + sn * u * b.along + c * v * b.outward));
+            b.z = low - b.high * 0.15f;
+        }
+        Break();
         for (int i = 0; i < ns; i++)
         {
             int last = RowOf(topZ[i]);
@@ -611,7 +748,7 @@ public sealed class CliffFace
                         int a = i + di, b = k + dk;
                         if (a < 0 || b < 0 || a >= ns - 1 || b >= nz - 1) continue;
                         float f = front[a * nz + b];
-                        float ls = Mathf.Abs(front[(a + 1) * nz + b] - f) / Ds * 1.3f, lz = Mathf.Abs(front[a * nz + b + 1] - f) / Dz;
+                        float ls = Mathf.Abs(front[(a + 1) * nz + b] - f) / Ds * 1.6f, lz = Mathf.Abs(front[a * nz + b + 1] - f) / Dz * 1.3f;
                         most = Mathf.Max(most, ls * ls + lz * lz);
                     }
                 frontSlope[i * nz + k] = Mathf.Sqrt(1f + most);
@@ -691,7 +828,7 @@ public sealed class CliffFace
 
     public float Rock(float s, float n, float z)
     {
-        float t = TopAt(s, n), f = Front(s, z), fl = FloorAt(s, n);
+        float t = TopAt(s, n), f = FaceAt(s, z), fl = FloorAt(s, n);
         float dTop = Bound(z - t, (z - t) / GridSlope(topSlope, s, n), z, topMost, g => Grid(g, s, n));
         float dFace = Bound(n - f, (n - f) / FrontSlope(s, z), n, frontMost, g => Rows(g, s, z));
         float d = Mathf.Max(dTop, dFace);
@@ -701,6 +838,18 @@ public sealed class CliffFace
         foreach (var cut in cuts) d = Mathf.Max(d, -cut.Distance(s, n, z));
         return d;
     }
+
+    public CliffPart PartAt(float s, float n, float z)
+    {
+        float top = Mathf.Abs(z - TopAt(s, n)), face = Mathf.Abs(n - FaceAt(s, z)), floor = Mathf.Abs(z - FloorAt(s, n)), block = Mathf.Abs(Blocks(s, n, z));
+        float least = Mathf.Min(Mathf.Min(top, face), Mathf.Min(floor, block));
+        if (least == block) return CliffPart.Block;
+        if (least == face) return CliffPart.Face;
+        if (least == floor) return CliffPart.Floor;
+        return CliffPart.Top;
+    }
+
+    public float SeepAt(float s) => seep[Mathf.Clamp(Mathf.RoundToInt(s / Ds), 0, ns - 1)];
 
     float Bound(float over, float local, float at, float[][] most, Func<float[], float> highest)
     {
