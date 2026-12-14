@@ -24,6 +24,7 @@
     <Compile Include="$(Game)World/SmallLevels.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/ChanceMoment.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/ChanceBook.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/ChancesInPlay.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/WeatherCells.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/Storms.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/WeatherAhead.cs" Link="Game/%(Filename)%(Extension)" />
@@ -123,6 +124,7 @@
     <Compile Include="$(Game)Boats/WheelOrders.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/ShipLineHands.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/SwitchPlan.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/SmokehousePlan.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/SailorIntent.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/SailorStates.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/FreeHands.cs" Link="Game/%(Filename)%(Extension)" />
