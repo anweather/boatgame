@@ -6,7 +6,7 @@ public static class IceWall
 {
     public const float Back = 900f, BayDeep = 420f, Ragged = 90f, Lowest = 110f, Highest = 210f, Jag = 16f;
     public const float ColdFrom = 30000f, ColdFull = 1500f, MistFrom = 12000f, MistSee = 450f, MistThinnest = 9000f, ClearSee = 60000f, MistTime = 900f, MistCell = 8000f;
-    public const float Step = 20f, FineStep = 5f, FineHalf = 8000f, Span = 32000f, MoveBy = 4000f, SeenFrom = 50000f;
+    public const float Step = 20f, FineStep = 2.5f, FineHalf = 8000f, Span = 32000f, MoveBy = 4000f, SeenFrom = 50000f;
     public const float BlockCell = 90f, CrevasseShare = 0.55f, CrevasseDeepest = 120f, BlockJag = 22f, BlockTilt = 14f, PeakHigh = 40f, Bulk = 10f;
     public const float BrashEach = 4f, BrashShare = 0.7f, BrashOut = 300f, MistEach = 100f;
     const float BayCell = 6000f, RagCell = 750f, HighCell = 4000f, JagCell = 160f, NotchCell = 300f, BlockWobble = 0.9f, TopCell = 9f;

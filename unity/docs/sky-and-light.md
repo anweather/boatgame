@@ -939,3 +939,27 @@ sums in `Scripts/Far/IceWall.cs` (`core/Tests.Far/IceWallTests.cs`), drawn by `F
   shape.
 - **By region:** smooth blue wet slabs, shattered white and dirty grey stretches, each tens of metres across; within
   them the big blocks are white, grey, pale blue or blue.
+
+### The ice wall, round seven (W03)
+
+- **Why it read as mud** (the user, 2026-12-13: up close "cracked mud, dried clay or crazed plaster, too dark and
+  blue"). An even network of small plates, each with a bright rim, and a shade too dark, too blue and too narrow (spread
+  16 at 1:1 against the photo's 37). The face also stands nearly edge-on to the sun at the game's latitude (15 degrees),
+  so most of it is lit by the sky; a sunlit crop is a tower side or ledge that faces the sun.
+- **Blocks of mixed size, melted round** (`IceLumps`, one level, 3 by 8 m): every block blends with all nine around it
+  (`exp` weights by each block's own softness, the slope from the weights' change worked out exactly), so a block is a
+  rounded, tilted mound that runs smoothly into some neighbours and meets others in a crease; many look like one bigger
+  block, so the sizes mix. Only a tenth to a fifth of the upright edges are deep dark cracks; a few blocks are holes.
+  The search is nine cells (four gave the wrong second neighbour and straight seams). The small plates are gone: soft
+  melt bumps (`IceBumps`, value noise with its slope worked out exactly, turned off the grid, 1.1 and 0.42 m) and a
+  centimetre grain under 2 cm a pixel.
+- **Matte, white, granular:** weathered ice is white with a 3 cm grain in its colour and a sparkle of single grains toward
+  the sun (`IceSparkle`, the wall only); blue only in fresh breaks, the low face and slabs low down; granular snow on the
+  shelves the big blocks make (`shelf`).
+- **Light:** the shade lifted and whitened (the sky's light doubled, nearer grey; sunlight wraps a quarter round a
+  rough face), so the tones span about 100 to 255 at 1:1.
+- **Sharper shade along the face:** columns every 2.5 m within 8 km (`IceWall.FineStep`), so the shelter's shade edge
+  falls within a column.
+- **The mirror** skips the bumps and grain (`ICE_MIRROR`).
+- **Pictures:** `tools/views/far/ice-wall-r7-crop-views.txt` (`views/views.mjs --game -views-saved --game 2560x1440`),
+  and `ice-wall-r6-views.txt` as before.
