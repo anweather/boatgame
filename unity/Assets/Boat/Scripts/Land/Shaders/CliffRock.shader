@@ -30,6 +30,8 @@ Shader "Boat/Cliff Rock"
         float4 _CliffDip, _CliffCentre, _CliffJointsSize;
         TEXTURE2D(_CliffJoints);
 
+        static const float EndSize = 1.1, FineBump = 9.0, Speckle = 24.0, JointDark = 0.45, RockLift = 1.4, Wrap = 0.35, Bounce = 0.14, ShadeLeast = 0.3;
+
         float CliffHash(float2 p)
         {
             p = frac(p * float2(0.1031, 0.1030));
@@ -138,8 +140,9 @@ Shader "Boat/Cliff Rock"
             else if (kind == 3) c = lerp(half3(0.12, 0.075, 0.06), half3(0.08, 0.06, 0.05), CliffNoise(p.xz * 1.7 + p.y));
             else if (kind == 4) c = half3(0.16, 0.08, 0.055);
             else if (kind == 5) c = half3(0.15, 0.12, 0.09);
+            c *= RockLift;
 
-            float joint = 0.0, columnTint = 1.0, cross = 0.0, facet = 0.0, across = 0.5;
+            float joint = 0.0, jointShade = 0.0, columnTint = 1.0, cross = 0.0, facet = 0.0, across = 0.5;
             if (kind <= 2 && part == 0)
             {
                 float2 phase = _CliffShift[(int)face * 128 + b].xy;
@@ -156,8 +159,9 @@ Shader "Boat/Cliff Rock"
                 float h = CliffHash(float2(start * 7.31, b * 3.7 + face * 11.0));
                 float wide = (kind == 2 ? 0.06 : 0.035) + fwidth(foot) * 0.8;
                 joint = (1.0 - smoothstep(wide * 0.4, wide, edge)) * upright;
-                columnTint = lerp(0.8, 1.2, h);
-                facet = (h - 0.5) * (kind == 2 ? 0.5 : 1.1);
+                columnTint = lerp(0.6, 1.35, h);
+                jointShade = (1.0 - smoothstep(wide, wide * 5.0, edge)) * upright;
+                facet = (h - 0.5) * (kind == 2 ? 0.7 : 1.6);
                 across = saturate(left / max(j.y, 0.05));
                 if (kind == 0)
                 {
@@ -174,6 +178,8 @@ Shader "Boat/Cliff Rock"
             float stain = CliffNoise(float2(s * 0.9 + face * 17.0, p.y * 0.04)) * 0.6 + CliffNoise(float2(s * 3.1, p.y * 0.12)) * 0.4;
             c = lerp(c * columnTint, weathered, weather);
             c *= 0.8 + 0.4 * grain;
+            c *= 1.0 - JointDark * jointShade;
+            c *= 0.85 + 0.3 * Octave(p, w, Speckle);
             c *= lerp(0.9, 0.7, kind >= 3 ? 1.0 : 0.0) + lerp(0.2, 0.6, kind >= 3 ? 1.0 : 0.0) * fine;
             c *= lerp(1.0, 0.62, smoothstep(0.45, 0.75, stain) * upright);
             c *= 1.0 - 0.75 * joint;
@@ -193,15 +199,27 @@ Shader "Boat/Cliff Rock"
             float weed = 1.0 - smoothstep(0.0, 0.7, above + (fine - 0.5) * 0.4);
             c = lerp(c, lerp(half3(0.05, 0.06, 0.025), half3(0.11, 0.08, 0.03), CliffNoise(p.xz * 2.1)), weed * 0.9);
 
+            float3 stoneTilt = 0.0;
+            float below = saturate(-n.y * 2.0 - 0.6);
+            if (kind <= 2 && below > 0.0 && part == 0)
+            {
+                float3 end = Boulders(float3(p.x, 0.0, p.z) / EndSize);
+                float endTone = CliffHash(end.xy + 2.9);
+                float rim = smoothstep(0.08, 0.0, end.z) * Seen(p, 1.0 / EndSize);
+                c = lerp(c, c * lerp(0.7, 1.25, endTone) * (1.0 - 0.55 * rim), below);
+                stoneTilt = float3(CliffHash(end.xy + 4.1) - 0.5, 0.0, CliffHash(end.xy + 8.3) - 0.5) * 0.9 * below;
+            }
             if (part == 2)
             {
-                float size = lerp(0.9, 2.6, CliffNoise(p.xz * 0.11));
-                float3 cellAt = Boulders(p / size);
+                float pick = step(0.5, CliffNoise(p.xz * 0.13));
+                float size = lerp(0.6, 1.7, pick);
+                float3 cellAt = Boulders(p / size + pick * 31.0);
                 float tone = CliffHash(cellAt.xy + 5.1);
                 half3 stones = lerp(half3(0.05, 0.05, 0.055), half3(0.12, 0.115, 0.11), tone * tone);
-                stones *= 1.0 - 0.75 * smoothstep(0.12, 0.0, cellAt.z) * Seen(p, 1.0 / size);
+                stones *= 1.0 - 0.4 * smoothstep(0.06, 0.0, cellAt.z) * Seen(p, 1.0 / size);
                 stones *= 0.92 + 0.16 * fine;
                 stones *= lerp(0.7, 1.1, smoothstep(0.0, 0.5, cellAt.z));
+                stoneTilt = float3(CliffHash(cellAt.xy + 1.3) - 0.5, 0.0, CliffHash(cellAt.xy + 7.7) - 0.5) * 1.6 * Seen(p, 1.0 / size);
                 c = lerp(c, stones, 0.9 * (1.0 - weed * 0.6));
             }
             else if (part == 3)
@@ -226,12 +244,13 @@ Shader "Boat/Cliff Rock"
             }
             else
             {
-                float ledge = smoothstep(0.3, 0.65, n.y) * smoothstep(5.0, 9.0, above) * smoothstep(0.3, 0.55, CliffNoise(p.xz * 0.5 + p.y * 0.3) * 0.7 + CliffNoise(p.xz * 0.07 + p.y * 0.05) * 0.5 + green);
+                float ledge = smoothstep(0.2, 0.55, n.y) * smoothstep(3.0, 6.0, above) * smoothstep(0.3, 0.55, CliffNoise(p.xz * 0.5 + p.y * 0.3) * 0.7 + CliffNoise(p.xz * 0.07 + p.y * 0.05) * 0.5 + green);
                 c = lerp(c, moss, max(mossy, ledge * 0.9));
                 mossy = max(mossy, ledge);
             }
 
             float3 bump = float3(Planar(p, w, 3.3) - 0.5, Planar(p + 7.0, w, 3.3) - 0.5, Planar(p + 13.0, w, 3.3) - 0.5) * Seen(p, 3.3);
+            bump += float3(Planar(p, w, FineBump) - 0.5, Planar(p + 5.0, w, FineBump) - 0.5, Planar(p + 11.0, w, FineBump) - 0.5) * Seen(p, FineBump) * 0.8;
             float3 turned = n;
             if (facet != 0.0)
             {
@@ -239,6 +258,7 @@ Shader "Boat/Cliff Rock"
                 float ca = cos(a), sa = sin(a);
                 turned = normalize(float3(n.x * ca - n.z * sa, n.y, n.x * sa + n.z * ca));
             }
+            turned = normalize(turned + stoneTilt);
             r.n = normalize(turned + bump * (0.25 + 0.25 * (1.0 - joint)) * (1.0 - mossy * 0.5));
             r.colour = c;
             r.gloss = saturate(wetHere * 0.9 + (1.0 - smoothstep(0.0, 1.5, above)) * 0.5) * (1.0 - mossy);
@@ -299,7 +319,9 @@ Shader "Boat/Cliff Rock"
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
                 float sunHere = CloudShadow(p.xz);
                 float hollow = lerp(0.6, 1.0, smoothstep(0.1, 0.7, open));
-                half3 lit = light.color * (saturate(dot(r.n, light.direction)) * light.shadowAttenuation * sunHere * hollow) + SampleSH(r.n) * lerp(0.18, 1.0, open);
+                float facing = saturate((dot(r.n, light.direction) + Wrap) / (1.0 + Wrap)) * saturate(dot(n, light.direction) * 4.0 + 0.6);
+                half3 fromBelow = light.color * (Bounce * saturate(0.3 - r.n.y * 0.7) * saturate(light.direction.y) * sunHere);
+                half3 lit = light.color * (facing * light.shadowAttenuation * sunHere * hollow) + SampleSH(r.n) * lerp(ShadeLeast, 1.0, open) + fromBelow;
                 float3 view = normalize(_WorldSpaceCameraPos - p);
                 half3 glint = light.color * (pow(saturate(dot(r.n, normalize(light.direction + view))), 60.0) * light.shadowAttenuation * sunHere * 0.5) + SampleSH(reflect(-view, r.n)) * (0.04 + 0.4 * pow(1.0 - saturate(dot(r.n, view)), 5.0)) * open;
                 half3 colour = r.colour * lit + glint * r.gloss;

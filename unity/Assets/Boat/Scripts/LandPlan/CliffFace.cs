@@ -13,12 +13,17 @@ public sealed class CliffFace
     public const int MostBlocksPer10m = 3;
     public static readonly float[] Reaches = { 2f, 8f, 32f };
     public const float TalusGuard = 2.5f, TalusWear = 0.12f, DykeHolds = 1.5f, ShelfFrom = -0.75f, ConeShare = 0.6f;
+    public const float RecessRound = 0.6f;
+    public const float ConeLeast = 0.1f, ConeMost = 1.8f, ConeSpreadLong = 70f, ConeSpreadShort = 23f;
+    public const float RubbleFrom = 0.6f, RubblePerMetre = 0.9f, RubbleLeast = 0.3f, RubbleMost = 2.2f;
     const float Far = 1000f;
 
     public sealed class FallenBlock
     {
         public float s, n, z, along, outward, high, turn;
         public int bed;
+        public Vector3 chipA, chipB;
+        public float cutA, cutB;
     }
 
     public readonly struct Cut
@@ -67,7 +72,7 @@ public sealed class CliffFace
     public readonly List<FallenBlock> blocks = new();
     public readonly List<Cut> cuts = new();
     public readonly List<Dyke> dykes = new();
-    public int steps;
+    public int steps, rubble;
     public float removed;
     float[] frontSlope, topSlope, floorSlope;
     float[][] frontMost, topMost, floorMost;
@@ -203,6 +208,8 @@ public sealed class CliffFace
 
     static float Sq(float x) => x * x;
 
+    static Vector3 Abs(Vector3 v) => new(Mathf.Abs(v.x), Mathf.Abs(v.y), Mathf.Abs(v.z));
+
     public float TalusHeight(int i) => Mathf.Sqrt(2f * talus[i] * Repose);
 
     public float MidFront(int i)
@@ -268,7 +275,7 @@ public sealed class CliffFace
         for (int i = 0; i < ns; i++)
         {
             float q = Mathf.Abs(i * Ds - centre);
-            float p = 1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((q - (half - 3f)) / 3f));
+            float p = Mathf.Pow(Mathf.Clamp01(1f - Sq(q / half)), RecessRound);
             if (p <= 0f) continue;
             for (int k = RowOf(bench); k < nz && Row(k) < roof; k++)
             {
@@ -650,7 +657,7 @@ public sealed class CliffFace
         float tallest = 0f;
         for (int i = 0; i < ns; i++)
         {
-            cone[i] = TalusHeight(i) * weight[i] * ConeShare;
+            cone[i] = TalusHeight(i) * weight[i] * ConeShare * Spread(i * Ds);
             tallest = Mathf.Max(tallest, cone[i]);
         }
         int reach = Mathf.CeilToInt(tallest / Repose / Ds);
@@ -680,6 +687,61 @@ public sealed class CliffFace
                 floor[c] = Mathf.Lerp(seabed, made, weight[i]);
             }
         }
+        Rubble(cone, water);
+    }
+
+    public float Spread(float s)
+    {
+        float broad = Along(s, ConeSpreadLong, 72), short_ = Along(s, ConeSpreadShort, 73);
+        return Mathf.Lerp(ConeLeast, ConeMost, Mathf.Clamp01(broad * 0.7f + short_ * 0.5f - 0.1f));
+    }
+
+    float Along(float s, float length, int k)
+    {
+        float x = s / length;
+        int a = Mathf.FloorToInt(x);
+        float t = x - a;
+        t = t * t * (3f - 2f * t);
+        return Mathf.Lerp(Seeded.Unit(seed, salt + k, a), Seeded.Unit(seed, salt + k, a + 1), t);
+    }
+
+    void Rubble(float[] cone, int water)
+    {
+        int made = 0;
+        for (int i = 0; i < ns; i += 2)
+        {
+            float h = cone[i];
+            if (h < RubbleFrom) continue;
+            float toe = front[i * nz + water], spread = h / Repose;
+            int count = Mathf.FloorToInt(h * RubblePerMetre * 2f * Ds + Seeded.Unit(seed, salt + 74, i));
+            for (int q = 0; q < count; q++)
+            {
+                float u = Seeded.Unit(seed, salt + 75, i, q), v = Seeded.Unit(seed, salt + 76, i, q), size = Seeded.Unit(seed, salt + 77, i, q);
+                float big = Mathf.Lerp(RubbleLeast, RubbleMost, size * size);
+                float r = spread * Mathf.Sqrt(u) * 0.9f, a = v * Mathf.PI;
+                blocks.Add(new FallenBlock
+                {
+                    s = i * Ds + Mathf.Cos(a) * r, n = toe + Mathf.Sin(a) * r, along = big * Mathf.Lerp(0.8f, 1.6f, v), outward = big,
+                    high = big * Mathf.Lerp(0.5f, 0.9f, u), turn = Seeded.Unit(seed, salt + 78, i, q) * 180f, bed = bedOf[i * nz + water]
+                });
+                made++;
+            }
+        }
+        rubble = made;
+    }
+
+    void Chip(FallenBlock b, int j)
+    {
+        b.chipA = Chipped(j, 80);
+        b.chipB = Chipped(j, 84);
+        b.cutA = Mathf.Lerp(0.25f, 0.45f, Seeded.Unit(seed, salt + 88, j));
+        b.cutB = Mathf.Lerp(0.3f, 0.5f, Seeded.Unit(seed, salt + 89, j));
+    }
+
+    Vector3 Chipped(int j, int k)
+    {
+        var d = new Vector3(Seeded.Unit(seed, salt + k, j) * 2f - 1f, Seeded.Unit(seed, salt + k + 1, j) * 1.4f - 0.2f, Seeded.Unit(seed, salt + k + 2, j) * 2f - 1f);
+        return d.sqrMagnitude < 1e-4f ? Vector3.up : d.normalized;
     }
 
     float TalusAt(float[] cone, float[] fronts, int water, int i, int reach, float n)
@@ -768,6 +830,7 @@ public sealed class CliffFace
         for (int j = 0; j < blocks.Count; j++)
         {
             var b = blocks[j];
+            Chip(b, j);
             float r = 0.5f * Mathf.Sqrt(b.along * b.along + b.outward * b.outward);
             int a0 = Mathf.Clamp(Mathf.FloorToInt((b.s - r) / 8f), 0, blockBuckets.Length - 1), a1 = Mathf.Clamp(Mathf.FloorToInt((b.s + r) / 8f), 0, blockBuckets.Length - 1);
             for (int a = a0; a <= a1; a++) (blockBuckets[a] ??= new List<int>()).Add(j);
@@ -885,10 +948,14 @@ public sealed class CliffFace
             float r = Mathf.Deg2Rad * b.turn, c = Mathf.Cos(r), sn = Mathf.Sin(r);
             float ds = s - b.s, dn = n - b.n;
             float u = c * ds + sn * dn, v = -sn * ds + c * dn, w = z - (b.z + b.high * 0.5f);
-            float round = 0.15f * Mathf.Min(b.along, Mathf.Min(b.outward, b.high));
+            float round = 0.06f * Mathf.Min(b.along, Mathf.Min(b.outward, b.high));
             float qx = Mathf.Abs(u) - b.along * 0.5f + round, qy = Mathf.Abs(v) - b.outward * 0.5f + round, qz = Mathf.Abs(w) - b.high * 0.5f + round;
             float outside = Mathf.Sqrt(Sq(Mathf.Max(qx, 0f)) + Sq(Mathf.Max(qy, 0f)) + Sq(Mathf.Max(qz, 0f)));
             float d = outside + Mathf.Min(Mathf.Max(qx, Mathf.Max(qy, qz)), 0f) - round;
+            var half = new Vector3(b.along, b.high, b.outward) * 0.5f;
+            var at = new Vector3(u, w, v);
+            d = Mathf.Max(d, Vector3.Dot(at, b.chipA) - b.cutA * Mathf.Abs(Vector3.Dot(half, Abs(b.chipA))) * 2.2f);
+            d = Mathf.Max(d, Vector3.Dot(at, b.chipB) - b.cutB * Mathf.Abs(Vector3.Dot(half, Abs(b.chipB))) * 2.2f);
             best = Mathf.Min(best, d);
         }
         return best;

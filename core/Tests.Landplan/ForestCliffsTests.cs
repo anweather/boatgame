@@ -289,6 +289,35 @@ public class ForestCliffsTests
     }
 
     [Test]
+    public void TheTalusPilesDifferAlongTheFaceAndAreHeapedWithRubble()
+    {
+        var sea = Made.Value.cliffs.sea;
+        float least = float.MaxValue, most = 0f;
+        for (float s = 0f; s < sea.frame.length; s += 5f)
+        {
+            least = Mathf.Min(least, sea.Spread(s));
+            most = Mathf.Max(most, sea.Spread(s));
+        }
+        Console.WriteLine($"cones from {least:0.00} to {most:0.00} of their talus; {sea.rubble} rubble blocks of {sea.blocks.Count}");
+        Assert.Less(least, 0.5f);
+        Assert.Greater(most, 1.3f);
+        Assert.Greater(sea.rubble, 100);
+    }
+
+    [Test]
+    public void TheSpotUnderAnOverhangSeesItsLipAndTheSea()
+    {
+        var cliffs = Made.Value.cliffs;
+        var (spot, ground) = ForestCliffs.UnderOverhang(cliffs, 310f);
+        var eye = new Vector3(spot.x, ground + 1.6f, spot.y);
+        Assert.Greater(cliffs.Distance(eye), 0f);
+        float roof = 0f;
+        while (roof < 12f && cliffs.Distance(eye + Vector3.up * roof) > 0f) roof += 0.25f;
+        Console.WriteLine($"under the overhang: ground {ground:0.0} m, rock {roof + 1.6f:0.0} m over the ground");
+        Assert.Less(roof, 9f);
+    }
+
+    [Test]
     public void TheCostOfMakingTheCliffsIsCounted()
     {
         var plan = IslandPlan.MakeForest(Seed + 1, IslandPlan.MakeHome(Seed + 1));

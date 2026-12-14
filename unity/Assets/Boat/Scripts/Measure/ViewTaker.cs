@@ -609,7 +609,8 @@ public class ViewTaker : MonoBehaviour
                         var (spot, ground) = ForestCliffs.UnderOverhang(cliffs, N(n, 0));
                         var at = spot + c2;
                         w.eye = new Vector3(at.x, ground + N(n, 1), at.y);
-                        var outward = frame.Out(Mathf.Clamp(N(n, 0), 0f, frame.length));
+                        frame.Frame(spot, out float spotAlong, out _);
+                        var outward = frame.Out(Mathf.Clamp(spotAlong, 0f, frame.length));
                         var look = at + outward * 30f + new Vector2(-outward.y, outward.x) * (n.Length > 2 ? N(n, 2) : 0f);
                         w.island = new Vector3(look.x, sea + 2f, look.y);
                     }
