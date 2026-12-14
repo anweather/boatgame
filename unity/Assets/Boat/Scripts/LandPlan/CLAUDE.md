@@ -97,6 +97,7 @@ the land. It references only `Boat.World` (and `Boat.Analyzers`); the core compi
   island maker: a core test project that weighs storms hands it in (`core/Tests.Sky/HomeLaneTests.cs`' `HomeLaneHanded`). `MadeIslands/Tests/HomeLaneFoundTests.cs` holds that seed 1 has it.
 - `ForestCliffs` (C184): the forest island's sea cliffs and the rock behind its fall cut once by the sea, falling rock,
   rain and frost, a signed distance beside the height map (`CliffBeds`, `IslandFlow`, `CliffFrame`, `CliffFace`), meshed by
-  surface nets a chunk at a time (`CliffMesh`, C185);
+  surface nets a chunk at a time (`CliffMesh`, C185), drawn and touched in play through `ForestRock` (the grid's hole, the
+  chunks at three distances, the paint, `GroundBelow`; C185);
   `../../../../docs/islands-and-land.md`, "The forest island's cliffs", and `docs/design/studies/cliffs.md`. Tests
-  `core/Tests.Landplan/ForestCliffsTests.cs`.
+  `core/Tests.Landplan/ForestCliffsTests.cs`, `CliffMeshTests.cs`, `ForestRockTests.cs`.

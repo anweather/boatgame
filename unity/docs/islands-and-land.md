@@ -876,8 +876,40 @@ Pictures and what the swap needs: `docs/design/studies/island-sizes/home/README.
 - **The mesh** (C185, `CliffMesh`): surface nets over `ForestCliffs.Distance` a chunk at a time, each grid edge owned
   by one chunk so chunks join with no gap, blocks the bounded field shows empty never sampled, each vertex projected
   onto the surface, its bed kept for the paint. Tests `core/Tests.Landplan/CliffMeshTests.cs`.
-- **Not yet in play:** nothing draws or collides with it yet (the rest of C185); the island's height map is unchanged.
-- **Cost:** about 1.4 s for seed 1 on the PC (timed by `forest-cliffs`; its test counts the rows stepped), so C185 makes it off the game's thread.
+- **In play** (C185, `ForestRock`, plain C#): the ground grid's quads where the cut rock's top leaves the drawn grid by
+  more than `Tolerance` (0.12 m) or the grid is steeper than `Steep`, and a ring of one quad round them, are the hole
+  (`Holds`, joined to the fine skin's hole in `GroundStep`); seed 1's hole is 6,827 quads of 4 m, nearly all of it the
+  face, the platform and the talus. In the hole the field is the cliffs' own (`Field`); within `Blend` (2 m) of its outline
+  it blends to the grid's drawn ground sunk `Sink` (0.1 m and 0.1 a cell) under the grid, and past the outline the
+  chunks run on under the grid by a quad, so there is no gap and nothing pokes through. Under the grid by more than
+  `Below` (1 m) inside the zone the field is the cliffs' (the caves under the plateau). The rock is meshed in chunks of the
+  island's frame (`Key`, `Chunks(level)`, `Mesh(key)`, each overlapping its neighbours by a cell, `Rim`, so chunks of two
+  sizes meet with no crack): `Mid` 2 m cells in 32 m chunks for the whole zone (543 listed, 301 with rock, 179,000
+  triangles, about 0.4 s on all cores as the island is made), `Near` 1 m within 150 m, `Fine` 0.5 m in 16 m chunks within
+  40 m. Each vertex is painted (`Paint`): its part (face, top, floor, fallen block, `CliffFace.PartAt`), how open it is to
+  the sky (the field sampled out along its normal and up), how wet (below a permeable bed's top under the seeps, by the
+  fall's spray) and how green. `GroundBelow(from)` is the rock's first surface down from a point in the hole (NaN
+  elsewhere); `Islands.GroundBelow` asks it and the plan's height elsewhere, and a hull's bed (`Boat.bedAt`) is it from a
+  metre over the still sea, so a boat under an overhang floats over the notch's floor.
+- **The steps** (`Land/Raising/`): `CliffsStep` makes the model from the plan alone on a worker before the ground
+  (`MakeOrder` -1; `-no-cliffs` leaves the island as it was) and the hole with the ground's heights; `CliffRockStep` meshes
+  the mid chunks with the island, raises them in its near LoD (so far off the height map's far ground stands in, its
+  silhouette the same), each solid, and near the eye (`EveryFrame`) makes the finer chunks on workers three at a time, a
+  mesh and a collider baked off the main thread, raised within `SliceMs` (2 ms) a frame, a mid chunk given to its finer
+  ones only once all of them stand and taken back past the let-go lines; `Busy` holds `Islands.Ready` until they stand.
+  The rock's beds, the columns' joints (`_CliffJoints`, a row a bed a face: where each column starts and how wide) and the
+  island's middle go to the shader as globals.
+- **The paint** (`Land/Shaders/CliffRock.shader`): colour by bed (dark colonnade, browner entablature, grey sheeted lava,
+  rusty scoria, red bole, brown tuff), the colonnade's joints where the model's columns stand and their cross breaks,
+  darker where closed to the sky, the waterline's black band with weed under it and lichen over it, wet streaks and moss
+  under the seeps, grass on ledges, the platform's boulders, the blocks paler; the island's own greens from its block.
+- **Touched** (`node tools/measure/land/cliffs.mjs`, Play mode): a walker behind the fall and under an overhang of the sea
+  cliff, and the raft rowed at the face; each on the drawn fine chunk (`ok` lines and "cliffs touched: as meant").
+- **Pictures:** `tools/views/near/c185-cliff-views.txt` (places `seacliff:<along>,<out>,<up>[,<look along>,<look up>]`,
+  `seacliffunder:<near along>,<up>[,<aside>]`, the spot found by `ForestCliffs.UnderOverhang`, and
+  `fallsbehind:<along>,<up>[,<look along>]`), the film `c185-cliff-film-views.txt`. `forest-rock [seed]` in `core/Islands`
+  prints the hole, the chunks, their triangles and cost.
+- **Cost:** about 1.4 to 1.7 s for seed 1 on the PC (timed by `forest-cliffs`; its test counts the rows stepped), made on a worker before the forest island's ground. The talus lies in round cones (`CliffFace.TalusAt`, `ConeShare`) and a fallen block lies on its flattest side, as low as its lowest corner's floor (`Settle`).
 - **Tests** `core/Tests.Landplan/ForestCliffsTests.cs`; pictures `dotnet run --project core/Islands -c Release --
   forest-cliffs <folder> [seed]` (slices, plan, views).
 

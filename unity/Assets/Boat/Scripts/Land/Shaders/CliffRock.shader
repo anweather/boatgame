@@ -49,9 +49,21 @@ Shader "Boat/Cliff Rock"
             return CliffNoise(p.yz * scale) * w.x + CliffNoise(p.xz * scale + 17.0) * w.y + CliffNoise(p.xy * scale + 31.0) * w.z;
         }
 
+        float Seen(float3 p, float scale)
+        {
+            float px = length(fwidth(p));
+            return saturate(1.6 - px * scale * 2.5);
+        }
+
+        float Octave(float3 p, float3 w, float scale)
+        {
+            float k = Seen(p, scale);
+            return lerp(0.5, Planar(p, w, scale), k);
+        }
+
         float Fbm(float3 p, float3 w)
         {
-            return Planar(p, w, 0.13) * 0.45 + Planar(p, w, 0.6) * 0.3 + Planar(p, w, 2.7) * 0.17 + Planar(p, w, 11.0) * 0.08;
+            return Planar(p, w, 0.13) * 0.45 + Octave(p, w, 0.6) * 0.3 + Octave(p, w, 2.7) * 0.17 + Octave(p, w, 11.0) * 0.08;
         }
 
         int BedAt(float level)
@@ -116,18 +128,18 @@ Shader "Boat/Cliff Rock"
             float face = along.y;
             float s = along.x;
             float grain = Fbm(p, w);
-            float fine = Planar(p, w, 6.0);
+            float fine = Octave(p, w, 6.0);
             float upright = 1.0 - saturate(abs(n.y));
 
             half3 basalt = half3(0.075, 0.075, 0.08);
             half3 c = basalt;
             if (kind == 1) c = half3(0.1, 0.092, 0.085);
             else if (kind == 2) c = half3(0.13, 0.125, 0.12);
-            else if (kind == 3) c = lerp(half3(0.16, 0.085, 0.06), half3(0.1, 0.065, 0.05), CliffNoise(p.xz * 1.7 + p.y));
-            else if (kind == 4) c = half3(0.22, 0.095, 0.06);
-            else if (kind == 5) c = half3(0.2, 0.15, 0.1);
+            else if (kind == 3) c = lerp(half3(0.12, 0.075, 0.06), half3(0.08, 0.06, 0.05), CliffNoise(p.xz * 1.7 + p.y));
+            else if (kind == 4) c = half3(0.16, 0.08, 0.055);
+            else if (kind == 5) c = half3(0.15, 0.12, 0.09);
 
-            float joint = 0.0, columnTint = 1.0, cross = 0.0;
+            float joint = 0.0, columnTint = 1.0, cross = 0.0, facet = 0.0, across = 0.5;
             if (kind <= 2 && part == 0)
             {
                 float2 phase = _CliffShift[(int)face * 128 + b].xy;
@@ -145,6 +157,8 @@ Shader "Boat/Cliff Rock"
                 float wide = (kind == 2 ? 0.06 : 0.035) + fwidth(foot) * 0.8;
                 joint = (1.0 - smoothstep(wide * 0.4, wide, edge)) * upright;
                 columnTint = lerp(0.8, 1.2, h);
+                facet = (h - 0.5) * (kind == 2 ? 0.5 : 1.1);
+                across = saturate(left / max(j.y, 0.05));
                 if (kind == 0)
                 {
                     float rowHigh = lerp(0.45, 1.3, CliffHash(float2(h * 91.0, 3.0))) * max(bed.w, 0.6);
@@ -155,11 +169,11 @@ Shader "Boat/Cliff Rock"
                 }
             }
 
-            half3 weathered = lerp(half3(0.17, 0.16, 0.15), half3(0.21, 0.19, 0.16), CliffNoise(p.xz * 0.08 + p.y * 0.05));
-            float weather = saturate(open * 0.8 - 0.25 + (grain - 0.5) * 0.8) * (kind <= 2 ? 0.35 : 0.2);
+            half3 weathered = lerp(half3(0.13, 0.125, 0.12), half3(0.16, 0.15, 0.13), CliffNoise(p.xz * 0.08 + p.y * 0.05));
+            float weather = saturate(open * 0.8 - 0.25 + (grain - 0.5) * 0.5) * (kind <= 2 ? 0.3 : 0.15);
             float stain = CliffNoise(float2(s * 0.9 + face * 17.0, p.y * 0.04)) * 0.6 + CliffNoise(float2(s * 3.1, p.y * 0.12)) * 0.4;
             c = lerp(c * columnTint, weathered, weather);
-            c *= 0.72 + 0.56 * grain;
+            c *= 0.8 + 0.4 * grain;
             c *= lerp(0.9, 0.7, kind >= 3 ? 1.0 : 0.0) + lerp(0.2, 0.6, kind >= 3 ? 1.0 : 0.0) * fine;
             c *= lerp(1.0, 0.62, smoothstep(0.45, 0.75, stain) * upright);
             c *= 1.0 - 0.75 * joint;
@@ -171,7 +185,7 @@ Shader "Boat/Cliff Rock"
             float lichenAt = CliffNoise(p.xz * 0.9 + p.y * 0.7) * 0.6 + CliffNoise(float2(s, p.y) * 3.1) * 0.4;
             float lichenZone = smoothstep(4.0, 7.0, above) * saturate(open * 1.4 - 0.2) * (1.0 - wet);
             half3 lichen = lerp(half3(0.36, 0.37, 0.32), half3(0.46, 0.32, 0.12), step(0.82, CliffNoise(p.xz * 0.3 + p.y * 0.21)));
-            c = lerp(c, lichen, smoothstep(0.62, 0.72, lichenAt) * lichenZone * 0.85);
+            c = lerp(c, lichen, smoothstep(0.66, 0.74, lichenAt) * lichenZone * 0.35);
 
             float band = 3.2 + 1.2 * CliffNoise(float2(s * 0.15, 0.0)) + 0.6 * (CliffNoise(float2(s * 1.3, p.y)) - 0.5);
             float black = (1.0 - smoothstep(band - 0.25, band + 0.25, above)) * smoothstep(-0.6, 0.4, above);
@@ -181,12 +195,13 @@ Shader "Boat/Cliff Rock"
 
             if (part == 2)
             {
-                float size = lerp(0.45, 1.4, CliffNoise(p.xz * 0.11));
+                float size = lerp(0.9, 2.6, CliffNoise(p.xz * 0.11));
                 float3 cellAt = Boulders(p / size);
                 float tone = CliffHash(cellAt.xy + 5.1);
-                half3 stones = lerp(half3(0.065, 0.065, 0.07), half3(0.17, 0.16, 0.15), tone * tone);
-                stones *= 1.0 - 0.75 * smoothstep(0.12, 0.0, cellAt.z);
-                stones *= 0.85 + 0.3 * fine;
+                half3 stones = lerp(half3(0.05, 0.05, 0.055), half3(0.12, 0.115, 0.11), tone * tone);
+                stones *= 1.0 - 0.75 * smoothstep(0.12, 0.0, cellAt.z) * Seen(p, 1.0 / size);
+                stones *= 0.92 + 0.16 * fine;
+                stones *= lerp(0.7, 1.1, smoothstep(0.0, 0.5, cellAt.z));
                 c = lerp(c, stones, 0.9 * (1.0 - weed * 0.6));
             }
             else if (part == 3)
@@ -211,13 +226,20 @@ Shader "Boat/Cliff Rock"
             }
             else
             {
-                float ledge = smoothstep(0.5, 0.8, n.y) * smoothstep(5.0, 9.0, above) * smoothstep(0.35, 0.6, CliffNoise(p.xz * 0.5 + p.y * 0.3) + green);
+                float ledge = smoothstep(0.3, 0.65, n.y) * smoothstep(5.0, 9.0, above) * smoothstep(0.3, 0.55, CliffNoise(p.xz * 0.5 + p.y * 0.3) * 0.7 + CliffNoise(p.xz * 0.07 + p.y * 0.05) * 0.5 + green);
                 c = lerp(c, moss, max(mossy, ledge * 0.9));
                 mossy = max(mossy, ledge);
             }
 
-            float3 bump = float3(Planar(p, w, 3.3) - 0.5, Planar(p + 7.0, w, 3.3) - 0.5, Planar(p + 13.0, w, 3.3) - 0.5);
-            r.n = normalize(n + bump * (0.35 + 0.3 * (1.0 - joint)) * (1.0 - mossy * 0.5));
+            float3 bump = float3(Planar(p, w, 3.3) - 0.5, Planar(p + 7.0, w, 3.3) - 0.5, Planar(p + 13.0, w, 3.3) - 0.5) * Seen(p, 3.3);
+            float3 turned = n;
+            if (facet != 0.0)
+            {
+                float a = facet + (across - 0.5) * 0.9;
+                float ca = cos(a), sa = sin(a);
+                turned = normalize(float3(n.x * ca - n.z * sa, n.y, n.x * sa + n.z * ca));
+            }
+            r.n = normalize(turned + bump * (0.25 + 0.25 * (1.0 - joint)) * (1.0 - mossy * 0.5));
             r.colour = c;
             r.gloss = saturate(wetHere * 0.9 + (1.0 - smoothstep(0.0, 1.5, above)) * 0.5) * (1.0 - mossy);
             return r;

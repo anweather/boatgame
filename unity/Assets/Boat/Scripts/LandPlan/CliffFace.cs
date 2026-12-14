@@ -721,6 +721,8 @@ public sealed class CliffFace
     {
         foreach (var b in blocks)
         {
+            if (b.high > b.along) (b.high, b.along) = (b.along, b.high);
+            if (b.high > b.outward) (b.high, b.outward) = (b.outward, b.high);
             float r = Mathf.Deg2Rad * b.turn, c = Mathf.Cos(r) * 0.45f, sn = Mathf.Sin(r) * 0.45f;
             float low = FloorAt(b.s, b.n);
             for (int u = -1; u <= 1; u += 2)

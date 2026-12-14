@@ -7,7 +7,7 @@ public sealed class ForestRock
 {
     public const float Tolerance = 0.12f, Steep = 1.5f, Blend = 2f, Below = 1f, SinkLeast = 0.1f, SinkPerCell = 0.1f;
     public const float FineCell = 0.5f, NearCell = 1f, MidCell = 2f, FineChunk = 16f, MidChunk = 32f, Lipschitz = 1.3f;
-    public const int Fine = 0, Near = 1, Mid = 2;
+    public const int Fine = 0, Near = 1, Mid = 2, Rim = 1;
 
     public readonly ForestCliffs cliffs;
     public readonly int n;
@@ -298,7 +298,7 @@ public sealed class ForestRock
         float cell = Cell(key.level), size = Size(key.level), sink = Sink(cell);
         int cells = Mathf.RoundToInt(size / cell);
         float Rock(Vector3 p) => Field(p, sink);
-        var made = CliffMesh.Build(Rock, Min(key), cells, cells, cells, cell, null, true, Keep);
+        var made = CliffMesh.Build(Rock, Min(key) - Vector3.one * (cell * Rim), cells + 2 * Rim, cells + 2 * Rim, cells + 2 * Rim, cell, null, true, Keep);
         var piece = new Piece { key = key, samples = made.samples };
         var used = new int[made.verts.Count];
         for (int v = 0; v < used.Length; v++) used[v] = -1;
