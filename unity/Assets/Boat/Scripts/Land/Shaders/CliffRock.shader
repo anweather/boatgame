@@ -193,15 +193,18 @@ Shader "Boat/Cliff Rock"
             float weed = 1.0 - smoothstep(0.0, 0.7, above + (fine - 0.5) * 0.4);
             c = lerp(c, lerp(half3(0.05, 0.06, 0.025), half3(0.11, 0.08, 0.03), CliffNoise(p.xz * 2.1)), weed * 0.9);
 
+            float3 stoneTilt = 0.0;
             if (part == 2)
             {
-                float size = lerp(0.9, 2.6, CliffNoise(p.xz * 0.11));
-                float3 cellAt = Boulders(p / size);
+                float pick = step(0.5, CliffNoise(p.xz * 0.13));
+                float size = lerp(0.6, 1.7, pick);
+                float3 cellAt = Boulders(p / size + pick * 31.0);
                 float tone = CliffHash(cellAt.xy + 5.1);
                 half3 stones = lerp(half3(0.05, 0.05, 0.055), half3(0.12, 0.115, 0.11), tone * tone);
                 stones *= 1.0 - 0.75 * smoothstep(0.12, 0.0, cellAt.z) * Seen(p, 1.0 / size);
                 stones *= 0.92 + 0.16 * fine;
                 stones *= lerp(0.7, 1.1, smoothstep(0.0, 0.5, cellAt.z));
+                stoneTilt = float3(CliffHash(cellAt.xy + 1.3) - 0.5, 0.0, CliffHash(cellAt.xy + 7.7) - 0.5) * 1.6 * Seen(p, 1.0 / size);
                 c = lerp(c, stones, 0.9 * (1.0 - weed * 0.6));
             }
             else if (part == 3)
@@ -239,6 +242,7 @@ Shader "Boat/Cliff Rock"
                 float ca = cos(a), sa = sin(a);
                 turned = normalize(float3(n.x * ca - n.z * sa, n.y, n.x * sa + n.z * ca));
             }
+            turned = normalize(turned + stoneTilt);
             r.n = normalize(turned + bump * (0.25 + 0.25 * (1.0 - joint)) * (1.0 - mossy * 0.5));
             r.colour = c;
             r.gloss = saturate(wetHere * 0.9 + (1.0 - smoothstep(0.0, 1.5, above)) * 0.5) * (1.0 - mossy);
