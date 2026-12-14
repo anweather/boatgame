@@ -1,8 +1,26 @@
-// The ice wall's shared drawing (W03): its sea level, the clip of what the curve of the world hides behind the sea, and the hashed noise both the face (IceWall.shader) and its mist (IceMist.shader) are painted with.
+// The ice wall's shared drawing (W03): its sea level, the bites taken out of the face (W07, _IceBites: each one's ends along the wall, how fresh and how deep it still is), the clip of what the curve of the world hides behind the sea, and the hashed noise both the face (IceWall.shader) and its mist (IceMist.shader) are painted with.
 #ifndef BOAT_ICE_WALL_INCLUDED
 #define BOAT_ICE_WALL_INCLUDED
 
 #define ICE_SEA_LEVEL 0.0
+
+float4 _IceBites[8];
+float _IceBiteCount;
+
+float IceBitten(float x, out float deep)
+{
+    float fresh = 0.0;
+    deep = 0.0;
+    [loop] for (int i = 0; i < 8; i++)
+    {
+        if (i >= (int)_IceBiteCount) break;
+        float4 b = _IceBites[i];
+        float inside = smoothstep(-3.0, 4.0, min(x - b.x, b.y - x));
+        fresh = max(fresh, b.z * inside);
+        deep = max(deep, b.w * inside);
+    }
+    return fresh;
+}
 
 void ClipBehindTheSea(float3 trueWS)
 {

@@ -264,6 +264,9 @@ stops only this clone's build, by its path, never another clone's.
 - `cityaway` (620, C80): citytwo, then the host carried 6 km off until its city is let go while the joiner pushes ten
   more home doors, which the host keeps by the city and takes as its doors are made again (`../City/CLAUDE.md`, "Two
   machines"); `reports.cityAway` says whether all ten are open on both.
+- `ice` (120, W07): the joiner casts a meteor at the ice wall's face, the host one at the nearest berg before it
+  (`Net/NetIceTest`); each logs the broken ice it holds (`IceBreaks.Text`), which must be the same text on both, a bite
+  and a shattered berg.
 - Other modes: `pull`, `edge`, `tie`.
 - In a session started by hand: the debug panel's buttons (Esc frees the
   mouse).

@@ -1,7 +1,8 @@
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 
-// The ice wall drawn (W03): its strip (IceWall.Strip, seracs between crevasses over a sea-cut notch), the brash ice at its foot (IceWall.Brash) and the surge's foam and spray at its foot (IceWall.Surge, Boat/IceSurge), the face mirrored in calm water (Boat/IceReflect), the mist's curtains before it (IceWall.Mist, thickened every few seconds by IceWall.Thick on the weather's clock), made round the eye's longitude while the eye is within IceWall.SeenFrom of it, made again after IceWall.MoveBy of sailing along it, drawn in Boat/IceWall and Boat/IceMist; the face solid near (its collider while the eye is within NearSolid), so no boat passes it, and hard (IsIce: a hull striking it or the drifting ice is holed as on rock); a calving's crack and fresh face handed to its shader (Calving); and the sea's cold share handed to the sea's shader as _IceWall every frame.
+// The ice wall drawn (W03): its strip (IceWall.Strip, seracs between crevasses over a sea-cut notch), the brash ice at its foot (IceWall.Brash) and the surge's foam and spray at its foot (IceWall.Surge, Boat/IceSurge), the face mirrored in calm water (Boat/IceReflect), the mist's curtains before it (IceWall.Mist, thickened every few seconds by IceWall.Thick on the weather's clock), made round the eye's longitude while the eye is within IceWall.SeenFrom of it, made again after IceWall.MoveBy of sailing along it, drawn in Boat/IceWall and Boat/IceMist; the face solid near (its collider while the eye is within NearSolid), so no boat passes it, and hard (IsIce: a hull striking it or the drifting ice is holed as on rock); a calving's crack and fresh face handed to its shader (Calving); and the sea's cold share handed to the sea's shader as _IceWall every frame. Bitten (W07, IceBreaks): every BiteEvery seconds the bites near (the players' meteors' and the calvings') dent the face's columns that moved, their normals and shelter made again there alone, the fresh blue of each bite and how deep it still is handed to the shaders (_IceBites); the solid is the face within SolidHalf of the eye, made again as the eye moves SolidMove or a bite moves the face, and baked off the main thread before it is swapped in.
 public class IceWallDrawn : MonoBehaviour
 {
     public Shader shader;
@@ -9,7 +10,8 @@ public class IceWallDrawn : MonoBehaviour
     public Shader reflectShader;
     public Shader surgeShader;
 
-    public const float NearSolid = 4000f, MistEvery = 2f;
+    public const float NearSolid = 4000f, MistEvery = 2f, BiteEvery = 2f, BiteMoved = 0.1f, SolidHalf = 1500f, SolidMove = 500f;
+    public const int BitesShown = 8;
 
     static readonly int IceWallId = Shader.PropertyToID("_IceWall");
     static readonly int SeaHeightId = Shader.PropertyToID("_IceSeaHeight");
@@ -24,6 +26,27 @@ public class IceWallDrawn : MonoBehaviour
     MeshCollider solid;
     float middle = float.NaN, nextMist;
     int seedMade = int.MinValue;
+    Vector3[] placed, normals, sheltered;
+    float[] dentOf;
+    int dentLo = int.MaxValue, dentHi = -1;
+    readonly List<IceBreaks.Bite> active = new();
+    readonly float[] outward = new float[IceWall.Rows], up = new float[IceWall.Rows], set = new float[IceWall.Rows];
+    float nextBite, solidMiddle = float.NaN;
+    double bitAt;
+    bool solidStale;
+    readonly Mesh[] solids = new Mesh[2];
+    int solidNext;
+    Task baking;
+    Mesh bakingMesh;
+    readonly List<Vector3> solidPoints = new();
+    readonly List<int> solidTriangles = new();
+    readonly Vector4[] biteLooks = new Vector4[BitesShown];
+    static readonly int BitesId = Shader.PropertyToID("_IceBites");
+    static readonly int BiteCountId = Shader.PropertyToID("_IceBiteCount");
+
+    public bool Solidified => solid != null && solid.enabled && solid.sharedMesh != null;
+
+    public int Dented => dentHi >= dentLo ? dentHi - dentLo + 1 : 0;
 
     public static readonly HashSet<Collider> Solid = new();
 
@@ -69,12 +92,105 @@ public class IceWallDrawn : MonoBehaviour
             IceWall.MistThick(seed, middle, FarFaces.WeatherNow, mistColors);
             mist.SetColors(mistColors);
         }
-        bool solidNow = IceWall.Off(seed, at) < NearSolid;
-        if (solid.enabled != solidNow)
+        double now = GameClock.World;
+        if (GameClock.Reached(nextBite) || System.Math.Abs(now - bitAt) > BiteEvery)
         {
-            solid.sharedMesh = solidNow ? mesh : null;
-            solid.enabled = solidNow;
+            nextBite = GameClock.Time + BiteEvery;
+            bitAt = now;
+            using (Cost.Of("IceWallDrawn.Bites")) Bites(seed, now);
         }
+        bool solidNow = IceWall.Off(seed, at) < NearSolid + IceBreaks.Deepest;
+        if (!solidNow && solid.enabled)
+        {
+            solid.sharedMesh = null;
+            solid.enabled = false;
+            solidMiddle = float.NaN;
+        }
+        if (baking != null && baking.IsCompleted)
+        {
+            solid.sharedMesh = bakingMesh;
+            solid.enabled = true;
+            baking = null;
+        }
+        if (solidNow && baking == null && (solidStale || float.IsNaN(solidMiddle) || Mathf.Abs(World.Toward(solidMiddle, at.x)) > SolidMove))
+            using (Cost.Of("IceWallDrawn.Solid")) MakeSolid(at.x);
+    }
+
+    void Bites(int seed, double now)
+    {
+        IceBreaks.Active(seed, middle, IceWall.FineHalf, now, active);
+        int shown = 0;
+        foreach (var b in active)
+        {
+            if (shown >= BitesShown) break;
+            float deep = IceBreaks.DepthAt(b, now);
+            biteLooks[shown++] = new Vector4(b.x - 0.5f * b.width, b.x + 0.5f * b.width, IceBreaks.Fresh(b, now), deep);
+        }
+        Shader.SetGlobalVectorArray(BitesId, biteLooks);
+        Shader.SetGlobalFloat(BiteCountId, shown);
+        if (placed == null) return;
+        int lo = dentLo, hi = dentHi;
+        foreach (var b in active)
+        {
+            lo = Mathf.Min(lo, IceWall.ColumnOf(middle, b.x - 0.5f * b.width) - 1);
+            hi = Mathf.Max(hi, IceWall.ColumnOf(middle, b.x + 0.5f * b.width) + 1);
+        }
+        lo = Mathf.Max(lo, 0);
+        hi = Mathf.Min(hi, IceWall.Columns - 1);
+        int movedLo = int.MaxValue, movedHi = -1, newLo = int.MaxValue, newHi = -1;
+        for (int c = lo; c <= hi; c++)
+        {
+            float x = IceWall.ColumnX(middle, c);
+            float d = IceBreaks.Dent(x, now, active);
+            if (d > 0f) { newLo = Mathf.Min(newLo, c); newHi = c; }
+            if (Mathf.Abs(d - dentOf[c]) < BiteMoved && (d > 0f) == (dentOf[c] > 0f)) continue;
+            dentOf[c] = d;
+            IceWall.Placed(seed, x, d, outward, up, set, placed, c * IceWall.Rows);
+            movedLo = Mathf.Min(movedLo, c);
+            movedHi = c;
+        }
+        dentLo = newLo;
+        dentHi = newHi;
+        if (movedHi < movedLo) return;
+        IceWall.Normals(placed, IceWall.Columns, movedLo - 1, movedHi + 1, normals);
+        int reach = Mathf.CeilToInt(IceWall.ShelterReach / IceWall.FineStep) + 1;
+        for (int c = Mathf.Max(0, movedLo - reach); c <= Mathf.Min(IceWall.Columns - 1, movedHi + reach); c++)
+            for (int row = 0; row < IceWall.Rows; row++) sheltered[c * IceWall.Rows + row] = IceWall.ShelterAt(placed, IceWall.Columns, c, row);
+        mesh.SetVertices(placed);
+        mesh.SetNormals(normals);
+        mesh.SetUVs(2, sheltered);
+        solidStale = true;
+    }
+
+    void MakeSolid(float x)
+    {
+        if (placed == null) return;
+        int lo = Mathf.Max(0, IceWall.ColumnOf(middle, x - SolidHalf)), hi = Mathf.Min(IceWall.Columns - 1, IceWall.ColumnOf(middle, x + SolidHalf));
+        if (hi <= lo) return;
+        solidPoints.Clear();
+        solidTriangles.Clear();
+        int rows = IceWall.Rows;
+        for (int c = lo; c <= hi; c++)
+        {
+            for (int row = 0; row < rows; row++) solidPoints.Add(placed[c * rows + row]);
+            if (c == lo) continue;
+            int a0 = (c - 1 - lo) * rows, b0 = (c - lo) * rows;
+            for (int row = 0; row + 1 < rows; row++)
+            {
+                solidTriangles.Add(a0 + row); solidTriangles.Add(a0 + row + 1); solidTriangles.Add(b0 + row);
+                solidTriangles.Add(b0 + row); solidTriangles.Add(a0 + row + 1); solidTriangles.Add(b0 + row + 1);
+            }
+        }
+        var m = solids[solidNext] ??= new Mesh { name = "Ice wall solid", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+        solidNext ^= 1;
+        m.Clear();
+        m.SetVertices(solidPoints);
+        m.SetTriangles(solidTriangles, 0);
+        int id = m.GetInstanceID();
+        bakingMesh = m;
+        baking = Task.Run(() => Physics.BakeMesh(id, false));
+        solidMiddle = x;
+        solidStale = false;
     }
 
     MeshRenderer Child(string name, Mesh drawn, Shader with)
@@ -113,9 +229,23 @@ public class IceWallDrawn : MonoBehaviour
             }
         }
         var bounds = new Bounds(new Vector3(at, 0f, IceWall.Line), new Vector3(2f * IceWall.Span, 1400f, 4000f));
-        IceWall.Strip(seed, at, points, uv, look, triangles);
+        double now = GameClock.World;
+        IceBreaks.Active(seed, at, IceWall.FineHalf, now, active);
+        IceWall.Strip(seed, at, points, uv, look, triangles, x => IceBreaks.Dent(x, now, active));
         IceWall.Shelter(points, shelter);
         Fill(mesh, bounds);
+        placed = points.ToArray();
+        sheltered = shelter.ToArray();
+        normals = mesh.normals;
+        dentOf ??= new float[IceWall.Columns];
+        dentLo = int.MaxValue;
+        dentHi = -1;
+        for (int c = 0; c < dentOf.Length; c++)
+        {
+            dentOf[c] = active.Count > 0 ? IceBreaks.Dent(IceWall.ColumnX(at, c), now, active) : 0f;
+            if (dentOf[c] > 0f) { dentLo = Mathf.Min(dentLo, c); dentHi = c; }
+        }
+        nextBite = 0f;
         IceWall.Brash(seed, at, points, uv, look, triangles);
         shelter.Clear();
         for (int i = 0; i < points.Count; i++) shelter.Add(Vector3.zero);
@@ -141,9 +271,9 @@ public class IceWallDrawn : MonoBehaviour
             mist.bounds = bounds;
             nextMist = GameClock.Time + MistEvery;
         }
-        if (solid.enabled) { solid.sharedMesh = null; solid.sharedMesh = mesh; }
         middle = at;
         seedMade = seed;
+        solidStale = true;
     }
 
     void OnDestroy()

@@ -133,9 +133,9 @@ public static class IceDrift
         return true;
     }
 
-    public static float Clearance(int seed, float x, float z, float size, IReadOnlyList<Vector3> land)
+    public static float Clearance(int seed, float x, float z, float size, IReadOnlyList<Vector3> land, float dent = 0f)
     {
-        float clear = IceWall.FaceZ(seed, x) - z - size * 0.5f;
+        float clear = IceWall.FaceZ(seed, x) + dent - z - size * 0.5f;
         if (land != null)
             for (int i = 0; i < land.Count; i++)
             {
@@ -145,17 +145,20 @@ public static class IceDrift
         return clear;
     }
 
+    public static float ClearanceOf(int seed, in Piece p, float x, IReadOnlyList<Vector3> land, float dent = 0f) => Clearance(seed, x, p.z, p.size, land, dent) + (p.column < 0 ? Clear + ClearFade : 0f);
+
     public static float Shown(float clearance) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(Clear, Clear + ClearFade, clearance));
 
-    public static void Near(int seed, Vector2 at, double world, float most, IReadOnlyList<Vector3> land, List<Piece> into)
+    public static void Near(int seed, Vector2 at, double world, float most, IReadOnlyList<Vector3> land, List<Piece> into, IceBreaks.Seen seen = null)
     {
         into.Clear();
-        Near(seed, at, world, Mathf.Min(most, BergReach), Layer.Big, land, into);
-        Near(seed, at, world, Mathf.Min(most, SmallFloeReach), Layer.Fine, land, into);
-        Near(seed, at, world, Mathf.Min(most, BrashReach), Layer.Brash, land, into);
+        Near(seed, at, world, Mathf.Min(most, BergReach), Layer.Big, land, into, seen);
+        Near(seed, at, world, Mathf.Min(most, SmallFloeReach), Layer.Fine, land, into, seen);
+        Near(seed, at, world, Mathf.Min(most, BrashReach), Layer.Brash, land, into, seen);
+        IceBreaks.Into(seed, at, Mathf.Min(most, BergReach), land, seen, into);
     }
 
-    static void Near(int seed, Vector2 at, double world, float reach, Layer layer, IReadOnlyList<Vector3> land, List<Piece> into)
+    static void Near(int seed, Vector2 at, double world, float reach, Layer layer, IReadOnlyList<Vector3> land, List<Piece> into, IceBreaks.Seen seen)
     {
         float off = IceWall.Line - at.y;
         float slot = SlotOf(layer);
@@ -175,7 +178,7 @@ public static class IceDrift
                 if (d > Mathf.Min(reach, Reach(p))) continue;
                 if (layer != Layer.Big && Crowded(seed, p, Layer.Big)) continue;
                 if (layer == Layer.Brash && Crowded(seed, p, Layer.Fine)) continue;
-                p.clear = Clearance(seed, p.x, p.z, p.size, land);
+                p.clear = Clearance(seed, p.x, p.z, p.size, land, seen != null ? seen.Dent(p.x) : 0f);
                 into.Add(p);
             }
     }

@@ -1067,3 +1067,29 @@ sums in `Scripts/Far/IceWall.cs` (`core/Tests.Far/IceWallTests.cs`), drawn by `F
   at 70 m, a bergy bit at 25 m, the brash at the foot);
   `tools/views/far/w05-calving-film-views.txt` (seed 1's slab at x -105952, falling at 2435.6 s, filmed 55 s);
   `tools/views/far/w06-calving-views.txt` (the same calving filmed from 380 m and 600 m).
+
+## Bites in the wall and the broken ice (W07)
+
+- **The plan, plain** (`Far/IceBreaks.cs`, tested in `core/Tests.Far/IceBreaksTests.cs`): a meteor landing within
+  `StruckBefore` (14 m) before the face or `StruckBehind` (60 m) behind it bites the wall (`BitesWall`): a bite 18 to
+  70 m wide and 8 to 30 m deep by the burst's size, which the wall's flow from the north fills back in at `FlowADay`
+  (40 m a game day, 1/30 m/s: a 20 m bite in ten minutes, `FillsIn`). The face is pushed back by the bites' sum
+  (`Dent`: each bite's depth now times a smooth profile across it), held under `Deepest` (240 m) by a soft cap, so
+  however long a crew blasts one spot there is never a way through: the deepest bay stands 150 m or more short of the
+  sheet behind (a meteor every 10 s for two hours reaches about nine tenths of the cap; `IceBreaksTests`). A natural
+  calving bites the same way (`OfCalving`), and fills back in alike. A bite drops its chunks (a third bergy bits, the
+  rest growlers, `Chunks`) into the drifting ice before it. A meteor on a piece of drifting ice that is not brash
+  shatters it (`ShattersPiece`): a piece under 2.5 m is gone in the splash, a berg breaks into six fragments, others
+  into four or two, each 0.3 to 0.55 of its size, drifting on with the rest (`Fragments`, `Into`).
+- **Every peer alike:** a strike's bite or shatter is a sum of its landing point, tick and burst (`IceStrikes.Landed`
+  from `Meteors.Show`), so every peer makes the same ones; kept as a list (256 at most) and saved as text
+  (`IceBreaks.Text`, `Read`; the save's `ice`, version 26). One who joins later does not get them yet.
+- **Drawn** (`IceWallDrawn.Bites`): every 2 s the columns whose dent moved more than 0.1 m are placed again, their
+  normals and shelter made again; the face rows pushed back, the rows behind kept behind the new face. The fresh face
+  of a bite is blue as a calving's (`_IceBites`, `IceWall.shader`) and the surge at its foot drawn only where the bite is
+  shallow (`IceSurge.shader`). The wall's solid within 1.5 km is made again when a dent moved, baked on a worker
+  (`Physics.BakeMesh`) and swapped in when done, so a boat sails into the bite. The drifting ice is made again when the
+  broken ice changes (`IceBreaks.Changes`).
+- **Checks:** `node tools/measure/meteor/ice-bite.mjs [--film <folder>]` (the canoe 100 m before the face, a meteor
+  cast at it: the bite, the face's solid moved back, its chunks drawn, saved and loaded, then the clock run on until
+  it fills back; then a meteor on the nearest berg); `node tools/make/net.mjs <folder> 120 local ice`.

@@ -389,6 +389,7 @@
     <GameModuleFile Include="$(Game)Far/ForestFar.cs"                                    Module="far" />
     <GameModuleFile Include="$(Game)Far/IWorldShape.cs"                                  Module="far" />
     <GameModuleFile Include="$(Game)Far/IceBrash.cs"                                     Module="far" />
+    <GameModuleFile Include="$(Game)Far/IceBreaks.cs"                                    Module="far" />
     <GameModuleFile Include="$(Game)Far/IceCalving.cs"                                   Module="far" />
     <GameModuleFile Include="$(Game)Far/IceDrift.cs"                                     Module="far" />
     <GameModuleFile Include="$(Game)Far/IceWall.cs"                                      Module="far" />

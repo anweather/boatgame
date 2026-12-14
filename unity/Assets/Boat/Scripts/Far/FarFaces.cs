@@ -17,6 +17,7 @@ public static class FarFaces
         WeatherClock = null;
         SeaHeight = null;
         Surface = null;
+        IceBreaks.Clear();
     }
 
     public static IFarIslands Islands => islands ?? throw new System.InvalidOperationException("FarFaces.Islands is read before the game filled it (Play/SeaFacesFilled.Fill); a test that reset the faces fills them again");

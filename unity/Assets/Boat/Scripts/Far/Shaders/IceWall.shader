@@ -116,6 +116,12 @@ Shader "Boat/IceWall"
                     colour = IceLit(p, s.n, FaceColour(input.uv.x, p.y - ICE_SEA_LEVEL, deep, input.look.y, n, s, input.uv.y), deep, s.hollow, s.sun * sheltered, s.sky * IceTucked(input.shelter), saturate(s.groove + 0.4 * saturate(1.0 - (p.y - ICE_SEA_LEVEL) / 25.0) + 0.2)) + IceGlint(p, s.n, s.gloss * (1.0 - deep) * sheltered) ;
                     [branch] if (s.sparkle > 0.0) colour += IceSparkle(p, s.n, s.grit, s.sparkle * (1.0 - deep) * (1.0 - s.slab), s.sun * sheltered);
                     [branch] if (_IceCalveState.x + _IceCalveState.y > 0.0) colour = IceCalved(p, colour);
+                    [branch] if (_IceBiteCount > 0.0)
+                    {
+                        float deep;
+                        float fresh = IceBitten(p.x, deep) * saturate(1.0 - abs(n.y) * 1.4);
+                        colour = lerp(colour, colour * half3(0.5, 0.86, 1.05) + half3(0.0, 0.05, 0.1), fresh * 0.85);
+                    }
                 }
                 return half4(AiredToward(DulledFar(colour, p, 0.0), p), 1.0);
             }

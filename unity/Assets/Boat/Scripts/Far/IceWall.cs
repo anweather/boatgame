@@ -80,6 +80,15 @@ public static class IceWall
         return middle + FineHalf + (c - coarse - fine) * Step;
     }
 
+    public static int ColumnOf(float middle, float x)
+    {
+        int coarse = CoarseColumns, fine = FineColumns;
+        float off = World.Toward(middle, x);
+        if (off < -FineHalf) return Mathf.Clamp(Mathf.FloorToInt((off + Span) / Step), 0, coarse - 1);
+        if (off < FineHalf) return coarse + Mathf.Clamp(Mathf.RoundToInt((off + FineHalf) / FineStep), 0, fine - 1);
+        return Mathf.Min(Columns - 1, coarse + fine + Mathf.CeilToInt((off - FineHalf) / Step));
+    }
+
     static float Unit(int seed, int i, int salt) => Seeded.Unit(seed, i, salt);
 
     static float Edge(int seed, long j, int around) => j + BlockWobble * (Unit(seed, (int)World.Column(j, around), BlockSalt) - 0.5f);
@@ -132,7 +141,7 @@ public static class IceWall
         return baseHigh + jag - piece.crevasse * 0.45f * baseHigh;
     }
 
-    public static void Strip(int seed, float middle, List<Vector3> points, List<Vector2> uv, List<Vector2> look, List<int> triangles)
+    public static void Strip(int seed, float middle, List<Vector3> points, List<Vector2> uv, List<Vector2> look, List<int> triangles, System.Func<float, float> dent = null)
     {
         points.Clear();
         uv.Clear();
@@ -147,9 +156,10 @@ public static class IceWall
             float x = ColumnX(middle, c);
             float face = FaceZ(seed, x);
             float shade = ColumnAt(seed, x, outward, up, set);
+            float d = dent != null ? dent(x) : 0f;
             for (int row = 0; row < Rows; row++)
             {
-                points.Add(new Vector3(x, up[row], face - outward[row]));
+                points.Add(new Vector3(x, up[row], Dented(face, outward[row], d, row)));
                 uv.Add(new Vector2(x, row));
                 look.Add(new Vector2(set[row], shade));
             }
@@ -203,40 +213,86 @@ public static class IceWall
 
     public static int FaceRowsTop => 5 + FaceShares.Length + 2;
 
+    static readonly float[] BackGaps = { 12f, 50f, 200f };
+
+    public static float Dented(float face, float outward, float dent, int row)
+    {
+        float z = face - outward;
+        if (dent <= 0f) return z;
+        int back = row - FaceRowsTop - 1;
+        if (back < 0) return z + dent;
+        return Mathf.Max(z, face + dent + BackGaps[Mathf.Min(back, BackGaps.Length - 1)]);
+    }
+
+    public static void Placed(int seed, float x, float dent, float[] outward, float[] up, float[] set, Vector3[] into, int at)
+    {
+        float face = FaceZ(seed, x);
+        ColumnAt(seed, x, outward, up, set);
+        for (int row = 0; row < Rows; row++) into[at + row] = new Vector3(x, up[row], Dented(face, outward[row], dent, row));
+    }
+
+    public static void Normals(Vector3[] points, int columns, int from, int to, Vector3[] normals)
+    {
+        from = Mathf.Max(0, from);
+        to = Mathf.Min(columns - 1, to);
+        for (int c = from; c <= to; c++)
+            for (int row = 0; row < Rows; row++) normals[c * Rows + row] = Vector3.zero;
+        for (int c = Mathf.Max(1, from); c <= Mathf.Min(columns - 1, to + 1); c++)
+        {
+            int a0 = (c - 1) * Rows, b0 = c * Rows;
+            for (int row = 0; row + 1 < Rows; row++)
+            {
+                Face(points, normals, a0 + row, a0 + row + 1, b0 + row, from * Rows, (to + 1) * Rows);
+                Face(points, normals, b0 + row, a0 + row + 1, b0 + row + 1, from * Rows, (to + 1) * Rows);
+            }
+        }
+        for (int c = from; c <= to; c++)
+            for (int row = 0; row < Rows; row++) normals[c * Rows + row] = normals[c * Rows + row].normalized;
+    }
+
+    static void Face(Vector3[] points, Vector3[] normals, int i, int j, int k, int lo, int hi)
+    {
+        var n = Vector3.Cross(points[j] - points[i], points[k] - points[i]).normalized;
+        if (i >= lo && i < hi) normals[i] += n;
+        if (j >= lo && j < hi) normals[j] += n;
+        if (k >= lo && k < hi) normals[k] += n;
+    }
+
     public static void Shelter(List<Vector3> points, List<Vector3> shelter)
     {
         shelter.Clear();
-        int columns = points.Count / Rows, top = FaceRowsTop;
+        int columns = points.Count / Rows;
         for (int c = 0; c < columns; c++)
+            for (int row = 0; row < Rows; row++) shelter.Add(ShelterAt(points, columns, c, row));
+    }
+
+    public static Vector3 ShelterAt(IReadOnlyList<Vector3> points, int columns, int c, int row)
+    {
+        int top = FaceRowsTop;
+        if (row < 1 || row > top) return Vector3.zero;
+        var p = points[c * Rows + row];
+        float left = 0f, right = 0f, above = 0f;
+        for (int k = c - 1; k >= 0; k--)
         {
-            for (int row = 0; row < Rows; row++)
-            {
-                if (row < 1 || row > top) { shelter.Add(Vector3.zero); continue; }
-                var p = points[c * Rows + row];
-                float left = 0f, right = 0f, above = 0f;
-                for (int k = c - 1; k >= 0; k--)
-                {
-                    var q = points[k * Rows + row];
-                    float apart = p.x - q.x;
-                    if (apart > ShelterReach) break;
-                    left = Mathf.Max(left, (p.z - q.z) / Mathf.Max(apart, 0.5f));
-                }
-                for (int k = c + 1; k < columns; k++)
-                {
-                    var q = points[k * Rows + row];
-                    float apart = q.x - p.x;
-                    if (apart > ShelterReach) break;
-                    right = Mathf.Max(right, (p.z - q.z) / Mathf.Max(apart, 0.5f));
-                }
-                for (int r = row + 1; r <= top; r++)
-                {
-                    var q = points[c * Rows + r];
-                    float rise = q.y - p.y;
-                    if (rise > 0.5f) above = Mathf.Max(above, (p.z - q.z) / rise);
-                }
-                shelter.Add(new Vector3(Mathf.Min(left, 4f), Mathf.Min(right, 4f), Mathf.Min(above, 4f)));
-            }
+            var q = points[k * Rows + row];
+            float apart = p.x - q.x;
+            if (apart > ShelterReach) break;
+            left = Mathf.Max(left, (p.z - q.z) / Mathf.Max(apart, 0.5f));
         }
+        for (int k = c + 1; k < columns; k++)
+        {
+            var q = points[k * Rows + row];
+            float apart = q.x - p.x;
+            if (apart > ShelterReach) break;
+            right = Mathf.Max(right, (p.z - q.z) / Mathf.Max(apart, 0.5f));
+        }
+        for (int r = row + 1; r <= top; r++)
+        {
+            var q = points[c * Rows + r];
+            float rise = q.y - p.y;
+            if (rise > 0.5f) above = Mathf.Max(above, (p.z - q.z) / rise);
+        }
+        return new Vector3(Mathf.Min(left, 4f), Mathf.Min(right, 4f), Mathf.Min(above, 4f));
     }
 
     public static void Brash(int seed, float middle, List<Vector3> points, List<Vector2> uv, List<Vector2> look, List<int> triangles)
