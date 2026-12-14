@@ -13,8 +13,9 @@ point below.
 - **Faces:** the sea's added heights (`RingRise` through the sea's extension point) and the shared world's sends.
   **May reference:** `Boat.World`, `LandPlan`, `Save`, `Sky`, `Air`, `Far`, `Sea`, `Look`, `Land`, `Boats`,
   `Patches`, `BoatPlan`, `Strike`; URP's core.
+- **The ice wall's calving (W05):** `IceCalvings` plays the far view's `IceCalving` plan near the eye: its cracks, trickles, the slab's fall, splash, cloud and ring wave (`../../../../docs/sky-and-light.md`, "Drifting ice and the wall calving"); laid on the sea by `Editor/IceCalvingsPart`; its looks `MeteorLooks.Chips` and `IceCloud`.
 - **Shaders:** none. **Tests:** its Unity tests in `Tests/`, `Boat.Meteor.Tests`: `CharmShelfPlaceTests`; its core
-  tests in `core/Tests/`, run by the chemistry project (below, "Checks"). **Scene part:** none; `Editor/MeteorDev.cs`
+  tests in `core/Tests/`, run by the chemistry project (below, "Checks"). **Scene part:** `Editor/IceCalvingsPart` (W05); `Editor/MeteorDev.cs`
   (a development menu item) compiles into `Boat.Parts` by its `.asmref`.
 - **Prove a change:** `node tools/work/lint.mjs`, `node tools/make/compile.mjs`, `node tools/check/picked.mjs --run`,
   `node tools/measure/meteor/meteor.mjs`, `node tools/measure/meteor/charm.mjs` for the hands, and two players (`make/net.mjs <folder> 150 local meteor`) for a send.

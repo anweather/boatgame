@@ -1,4 +1,4 @@
-// The ice wall in the north (W03, IceWallDrawn): its face weathered white ice grained in blocks and roughened as if lit from above, fresh breaks glassy blue-white, old ice deep blue in its crevasses and its sea-cut notch, thin dirty layers folded across the old blocks and dirty basal ice by the water, darker fracture columns and meltwater streaks, bluer in shade; its tops and ledges snow; the brash at its foot white over blue; its shade bluer than its sunlit faces; lit by the sun and the sky, shaded by the clouds, sunk by the curve of the world, left out behind the sea and thinned by the air (Air.hlsl), so from far off it stands as a pale line on the horizon.
+// The ice wall in the north (W03, IceWallDrawn): its face weathered white ice grained in blocks and roughened as if lit from above, fresh breaks glassy blue-white, old ice deep blue in its crevasses and its sea-cut notch, thin dirty layers folded across the old blocks and dirty basal ice by the water, darker fracture columns and meltwater streaks, bluer in shade; its tops and ledges snow; the brash at its foot white over blue; its shade bluer than its sunlit faces; lit by the sun and the sky, shaded by the clouds, sunk by the curve of the world, left out behind the sea and thinned by the air (Air.hlsl), so from far off it stands as a pale line on the horizon; where a slab is about to calve (W05, _IceCalveBox) a dark crack opens round it, and where one has gone the face is fresh blue (_IceCalveState).
 Shader "Boat/IceWall"
 {
     SubShader
@@ -13,6 +13,24 @@ Shader "Boat/IceWall"
 
         #include "IceWall.hlsl"
         #include "IceFace.hlsl"
+
+        float4 _IceCalveBox, _IceCalveState;
+
+        half3 IceCalved(float3 p, half3 colour)
+        {
+            float4 box = _IceCalveBox;
+            float y = p.y - ICE_SEA_LEVEL;
+            float wobble = (IceNoise(y * 0.35 + box.x) - 0.5) * 3.0, sag = (IceNoise(p.x * 0.3 + box.z) - 0.5) * 2.5;
+            float left = p.x - box.x + wobble, right = box.y - p.x + wobble, above = y - box.z + sag;
+            if (above < -2.0 || left < -2.0 || right < -2.0 || y > box.w + 6.0) return colour;
+            float edge = min(min(abs(left), abs(right)), abs(above));
+            float width = 0.15 + 1.1 * _IceCalveState.x;
+            float crack = (1.0 - smoothstep(width * 0.4, width, edge)) * saturate(_IceCalveState.x * 3.0);
+            bool inside = left > 0.0 && right > 0.0 && above > 0.0;
+            half3 fresh = colour * half3(0.5, 0.86, 1.05) + half3(0.0, 0.05, 0.1);
+            colour = lerp(colour, fresh, inside ? _IceCalveState.y * 0.85 : 0.0);
+            return lerp(colour, half3(0.02, 0.07, 0.13), crack);
+        }
 
         float3 IceRocked(float3 w, float2 uv, float2 look)
         {
@@ -94,6 +112,7 @@ Shader "Boat/IceWall"
                 float sheltered = IceSheltered(input.shelter);
                     colour = IceLit(p, s.n, FaceColour(input.uv.x, p.y - ICE_SEA_LEVEL, deep, input.look.y, n, s, input.uv.y), deep, s.hollow, s.sun * sheltered, s.sky * IceTucked(input.shelter), saturate(s.groove + 0.4 * saturate(1.0 - (p.y - ICE_SEA_LEVEL) / 25.0) + 0.2)) + IceGlint(p, s.n, s.gloss * (1.0 - deep) * sheltered) ;
                     [branch] if (s.sparkle > 0.0) colour += IceSparkle(p, s.n, s.grit, s.sparkle * (1.0 - deep) * (1.0 - s.slab), s.sun * sheltered);
+                    [branch] if (_IceCalveState.x + _IceCalveState.y > 0.0) colour = IceCalved(p, colour);
                 }
                 return half4(AiredToward(DulledFar(colour, p, 0.0), p), 1.0);
             }

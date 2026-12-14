@@ -138,46 +138,15 @@ public static class IceWall
         uv.Clear();
         look.Clear();
         triangles.Clear();
-        int columns = Columns, faceRows = FaceShares.Length;
+        int columns = Columns;
         var outward = new float[Rows];
         var up = new float[Rows];
         var set = new float[Rows];
         for (int c = 0; c < columns; c++)
         {
             float x = ColumnX(middle, c);
-            float face = FaceZ(seed, x), baseHigh = Height(seed, x);
-            var piece = PieceAt(seed, x);
-            int b = piece.block;
-            int tower = TowerAt(seed, x);
-            float stand = TowerStep * (2f * Unit(seed, tower, TowerSalt + 1) - 1f) * (1f - piece.crevasse);
-            bool tiered = Unit(seed, tower, TowerSalt + 2) < 0.4f;
-            float tierAt = 0.35f + 0.35f * Unit(seed, tower, TowerSalt + 3), tierBack = 5f + 5f * Unit(seed, tower, TowerSalt + 4);
-            float high = TopAt(seed, x, piece) + TowerTop * (2f * Unit(seed, tower, TowerSalt + 5) - 1f) * (1f - piece.crevasse);
-            float bulk = Bulk * (0.75f * Smooth(seed, x, 320f, PieceSalt + 8) + 0.3f * (2f * Unit(seed, b, PieceSalt + 4) - 1f)), lean = -5f + 17f * Unit(seed, b, PieceSalt + 5), cornice = 1f + 2.5f * Unit(seed, b, PieceSalt + 6);
-            float notch = 6f + 8f * (0.5f + 0.5f * Smooth(seed, x, NotchCell, NotchSalt));
-            float rough = 1.5f * Smooth(seed, x, 7f, NotchSalt + 1);
-            float low = Open(piece, 0f);
-            outward[0] = 14f; up[0] = -14f; set[0] = 0f;
-            outward[1] = -low; up[1] = -0.5f; set[1] = low;
-            outward[2] = -notch - low; up[2] = 0.6f; set[2] = low + notch;
-            outward[3] = -0.8f * notch - low; up[3] = 7f; set[3] = low + notch;
-            outward[4] = 0.3f * bulk - 0.5f - low + rough + 0.5f * stand; up[4] = 11f; set[4] = low;
-            for (int f = 0; f < faceRows; f++)
-            {
-                float share = FaceShares[f], open = Open(piece, share);
-                outward[5 + f] = bulk + 4.5f * (2f * Unit(seed, b, PieceSalt + 10 + f) - 1f) + lean * share * share - open + rough + stand - (tiered && share > tierAt ? tierBack : 0f);
-                up[5 + f] = 11f + (high - 11f) * share;
-                set[5 + f] = open;
-            }
-            int top = 5 + faceRows;
-            float r = piece.recess, shift = stand - (tiered ? tierBack : 0f), overhang = cornice * 1.8f;
-            outward[top] = bulk + lean * 0.85f - 1.5f - r + shift; up[top] = high - 3f - 2f * Unit(seed, b, PieceSalt + 9); set[top] = r;
-            outward[top + 1] = bulk + lean + overhang - r + shift; up[top + 1] = high - 0.6f; set[top + 1] = r;
-            outward[top + 2] = bulk + lean + overhang * 0.4f - r + shift; up[top + 2] = high + 1.6f; set[top + 2] = r;
-            outward[top + 3] = -45f - r; up[top + 3] = Mathf.Lerp(high, baseHigh * 1.02f, 0.5f); set[top + 3] = 0f;
-            outward[top + 4] = -140f; up[top + 4] = baseHigh * 1.06f; set[top + 4] = 0f;
-            outward[top + 5] = -900f; up[top + 5] = baseHigh * 1.18f; set[top + 5] = 0f;
-            float shade = Unit(seed, b, PieceSalt + 7);
+            float face = FaceZ(seed, x);
+            float shade = ColumnAt(seed, x, outward, up, set);
             for (int row = 0; row < Rows; row++)
             {
                 points.Add(new Vector3(x, up[row], face - outward[row]));
@@ -192,6 +161,44 @@ public static class IceWall
                 triangles.Add(b0 + row); triangles.Add(a0 + row + 1); triangles.Add(b0 + row + 1);
             }
         }
+    }
+
+    public static float ColumnAt(int seed, float x, float[] outward, float[] up, float[] set)
+    {
+        int faceRows = FaceShares.Length;
+        float baseHigh = Height(seed, x);
+        var piece = PieceAt(seed, x);
+        int b = piece.block;
+        int tower = TowerAt(seed, x);
+        float stand = TowerStep * (2f * Unit(seed, tower, TowerSalt + 1) - 1f) * (1f - piece.crevasse);
+        bool tiered = Unit(seed, tower, TowerSalt + 2) < 0.4f;
+        float tierAt = 0.35f + 0.35f * Unit(seed, tower, TowerSalt + 3), tierBack = 5f + 5f * Unit(seed, tower, TowerSalt + 4);
+        float high = TopAt(seed, x, piece) + TowerTop * (2f * Unit(seed, tower, TowerSalt + 5) - 1f) * (1f - piece.crevasse);
+        float bulk = Bulk * (0.75f * Smooth(seed, x, 320f, PieceSalt + 8) + 0.3f * (2f * Unit(seed, b, PieceSalt + 4) - 1f)), lean = -5f + 17f * Unit(seed, b, PieceSalt + 5), cornice = 1f + 2.5f * Unit(seed, b, PieceSalt + 6);
+        float notch = 6f + 8f * (0.5f + 0.5f * Smooth(seed, x, NotchCell, NotchSalt));
+        float rough = 1.5f * Smooth(seed, x, 7f, NotchSalt + 1);
+        float low = Open(piece, 0f);
+        outward[0] = 14f; up[0] = -14f; set[0] = 0f;
+        outward[1] = -low; up[1] = -0.5f; set[1] = low;
+        outward[2] = -notch - low; up[2] = 0.6f; set[2] = low + notch;
+        outward[3] = -0.8f * notch - low; up[3] = 7f; set[3] = low + notch;
+        outward[4] = 0.3f * bulk - 0.5f - low + rough + 0.5f * stand; up[4] = 11f; set[4] = low;
+        for (int f = 0; f < faceRows; f++)
+        {
+            float share = FaceShares[f], open = Open(piece, share);
+            outward[5 + f] = bulk + 4.5f * (2f * Unit(seed, b, PieceSalt + 10 + f) - 1f) + lean * share * share - open + rough + stand - (tiered && share > tierAt ? tierBack : 0f);
+            up[5 + f] = 11f + (high - 11f) * share;
+            set[5 + f] = open;
+        }
+        int top = 5 + faceRows;
+        float r = piece.recess, shift = stand - (tiered ? tierBack : 0f), overhang = cornice * 1.8f;
+        outward[top] = bulk + lean * 0.85f - 1.5f - r + shift; up[top] = high - 3f - 2f * Unit(seed, b, PieceSalt + 9); set[top] = r;
+        outward[top + 1] = bulk + lean + overhang - r + shift; up[top + 1] = high - 0.6f; set[top + 1] = r;
+        outward[top + 2] = bulk + lean + overhang * 0.4f - r + shift; up[top + 2] = high + 1.6f; set[top + 2] = r;
+        outward[top + 3] = -45f - r; up[top + 3] = Mathf.Lerp(high, baseHigh * 1.02f, 0.5f); set[top + 3] = 0f;
+        outward[top + 4] = -140f; up[top + 4] = baseHigh * 1.06f; set[top + 4] = 0f;
+        outward[top + 5] = -900f; up[top + 5] = baseHigh * 1.18f; set[top + 5] = 0f;
+        return Unit(seed, b, PieceSalt + 7);
     }
 
     public static int FaceRowsTop => 5 + FaceShares.Length + 2;

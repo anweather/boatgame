@@ -1,0 +1,7 @@
+# name  clock(s)  hour  x  y  z  yaw  pitch      The drifting ice and the ice wall (W05): sailing north at x 0 from 10 km and 2 km off its face, near its foot, and over the floes and growlers close by, at 15:30 in fair weather.
+off10km        4200  15.5   0  3    46000    0   2
+off2km         4200  15.5   0  3    54000    0   4
+foot           4200  15.5   0  3    55600    0  10
+floes          4200  15.5   0  7    55300   20  -6
+berg-domed     4200  15.5   417  4  55500    0   4
+berg-table     4200  15.5  -373  4  55440    0   4

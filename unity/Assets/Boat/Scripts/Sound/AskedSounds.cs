@@ -49,6 +49,26 @@ public sealed class AskedSounds : Sounds.IAnswer
             Noise.Knock(m.t, 196f, 0.4f) + 0.5f * Noise.Knock(m.t, 98f, 0.8f) + 0.4f * m.White() * Noise.Decay(m.t, 0.02f))),
         ["Calm stone"] = new Made("Switch", () => Noise.Once("Calm stone", 0.8f, 441u, (ref Maker m) =>
             Noise.Knock(m.t, 620f, 0.08f) + 0.6f * Noise.Knock(m.t, 930f, 0.05f) + 0.5f * m.White() * Noise.Decay(m.t, 0.003f))),
+        ["Ice: crack"] = new Made("Ice", () => Noise.Once("Ice: crack", 2.4f, 487u, (ref Maker m) =>
+        {
+            m.a += (m.White() - m.a) * 0.02f;
+            m.b += (m.White() - m.b) * 0.3f;
+            return 0.9f * (m.White() - m.b) * Noise.Decay(m.t, 0.008f) + 0.45f * Noise.Knock(m.t, 92f, 0.35f) + 0.3f * Noise.Knock(m.t - 0.04f, 61f, 0.6f) + 2.4f * m.a * Noise.Decay(m.t - 0.05f, 0.8f) * Mathf.Clamp01(m.t * 30f);
+        })),
+        ["Ice: trickle"] = new Made("Ice", () => Noise.Once("Ice: trickle", 1.8f, 491u, (ref Maker m) =>
+        {
+            m.a += (m.White() - m.a) * 0.05f;
+            float swell = Mathf.Sin(Mathf.Clamp01(m.t / 1.8f) * Mathf.PI);
+            float rattle = Mathf.Max(0f, Mathf.Sin(m.t * 61f) * Mathf.Sin(m.t * 37f + 1.3f) * Mathf.Sin(m.t * 23f + 0.4f));
+            return swell * (0.55f * (m.White() - m.a) * rattle + 0.9f * m.a);
+        })),
+        ["Ice: roar"] = new Made("Ice", () => Noise.Once("Ice: roar", 7f, 499u, (ref Maker m) =>
+        {
+            m.a += (m.White() - m.a) * 0.012f;
+            m.b += (m.White() - m.b) * 0.08f;
+            float rise = Mathf.Clamp01(m.t / 0.4f), fall = m.t < 1.5f ? 1f : Noise.Decay(m.t - 1.5f, 2.2f);
+            return rise * fall * (3.2f * m.a + 0.35f * (m.b - m.a)) + 0.8f * Noise.Knock(m.t - 1.2f, 48f, 1.2f);
+        })),
         ["Peg: knock"] = new Made("Peg", () => Noise.Once("Peg: knock", 0.3f, 443u, (ref Maker m) =>
             Noise.Knock(m.t, 520f, 0.04f) + 0.5f * Noise.Knock(m.t, 830f, 0.025f) + 0.4f * m.White() * Noise.Decay(m.t, 0.003f))),
         ["Charm: swell"] = new Made("Charm", () => Noise.Once("Charm: swell", 0.8f, 471u, (ref Maker m) =>
