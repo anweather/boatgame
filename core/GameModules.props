@@ -97,6 +97,7 @@
     <GameModuleFile Include="$(Game)Patches/PatchRulesFile.cs"                           Module="patches" />
     <GameModuleFile Include="$(Game)Patches/PatchShapes.cs"                              Module="patches" />
     <GameModuleFile Include="$(Game)Patches/PatchShare.cs"                               Module="patches" />
+    <GameModuleFile Include="$(Game)Patches/PatchThings.cs"                              Module="patches" />
     <GameModuleFile Include="$(Game)Patches/PatchWeather.cs"                             Module="patches" />
     <GameModuleFile Include="$(Game)Patches/Patches.cs"                                  Module="patches" />
     <GameModuleFile Include="$(Game)Materials/FloraKind.cs"                              Module="materials" />
@@ -481,6 +482,7 @@
     <GameModuleFile Include="$(Game)Land/FootprintBook.cs"                               Module="land" />
     <GameModuleFile Include="$(Game)Land/Haul.cs"                                        Module="land" />
     <GameModuleFile Include="$(Game)Land/HutPlan.cs"                                     Module="land" />
+    <GameModuleFile Include="$(Game)Land/SmokehousePlan.cs"                              Module="land" />
     <GameModuleFile Include="$(Game)Land/LooseGrips.cs"                                  Module="land" />
     <GameModuleFile Include="$(Game)Land/SandHands.cs"                                   Module="land" />
     <GameModuleFile Include="$(Game)Land/SandPatchPlan.cs"                               Module="land" />

@@ -26,8 +26,11 @@ public class VillagePatches : MonoBehaviour
         public bool roofGone, isHut;
         public HutPlan.Hut hut;
         public bool[] charred;
-        public Mesh charMesh;
+        public Mesh charMesh, scorchMesh;
         public float charChecked;
+        public int scorchShown = -1;
+        public string kept;
+        public HostPatchShare share;
 
         public Vector3 Local(Vector3 world) => frame != null ? frame.InverseTransformPoint(world) : world;
 
@@ -41,6 +44,7 @@ public class VillagePatches : MonoBehaviour
     Light glow;
     float nextEmit;
     int next, stride;
+    bool keeper, asked, shared;
 
     public IReadOnlyList<Building> Buildings => buildings;
 
@@ -56,20 +60,15 @@ public class VillagePatches : MonoBehaviour
 
     public bool Held { get; set; }
 
-    public static VillagePatches Make(Transform village, IReadOnlyList<HutPlan.Hut> huts, Transform dock, float walkWidth, float walkLength, float headWidth, float headDepth)
+    public const string Smokehouse = "the smokehouse";
+
+    public static VillagePatches Make(Transform village, IReadOnlyList<HutPlan.Hut> huts, Transform dock, float walkWidth, float walkLength, float headWidth, float headDepth, HutPlan.Hut? smokehouse = null)
     {
         var go = new GameObject("Village patches");
         go.transform.SetParent(village, false);
         var v = go.AddComponent<VillagePatches>();
-        for (int i = 0; i < huts.Count; i++)
-        {
-            var h = huts[i];
-            var b = v.Add($"hut {i}", BuildingPatches.Hut(h), null, h.middle, h.RoofReach + 0.5f);
-            b.roofAt = h.middle + Vector3.up * h.eaves;
-            b.isHut = true;
-            b.hut = h;
-            b.charred = new bool[HutPlan.Panels(h.r)];
-        }
+        for (int i = 0; i < huts.Count; i++) v.AddHut($"hut {i}", huts[i]);
+        if (smokehouse is { } sh) v.AddHut(Smokehouse, sh);
         if (dock != null)
             v.Add("the dock", BuildingPatches.Dock(walkWidth, walkLength, headWidth, headDepth), dock, dock.TransformPoint(new Vector3(0f, 0f, (walkLength + headDepth) * 0.5f)), (walkLength + headDepth) * 0.5f + headWidth);
         v.Sparks();
@@ -79,24 +78,92 @@ public class VillagePatches : MonoBehaviour
         return v;
     }
 
+    void AddHut(string name, HutPlan.Hut h)
+    {
+        var b = Add(name, BuildingPatches.Hut(h), null, h.middle, h.RoofReach + 0.5f);
+        b.roofAt = h.middle + Vector3.up * h.eaves;
+        b.isHut = true;
+        b.hut = h;
+        b.charred = new bool[HutPlan.Panels(h.r)];
+    }
+
+    public static string KeptAs(string building) => "the village's " + building;
+
     Building Add(string name, Patches set, Transform frame, Vector3 middle, float reach)
     {
         var weather = new PatchWeather(set);
-        var b = new Building { name = name, set = set, weather = weather, fire = new PatchFire(weather), frame = frame, middle = middle, reach = reach };
+        var b = new Building { name = name, set = set, weather = weather, fire = new PatchFire(weather), frame = frame, middle = middle, reach = reach, kept = KeptAs(name) };
         foreach (var s in set.Skins)
         {
             if (s.material.name == PatchMaterial.Thatch.name) b.thatch = s;
             if (s.material.name == PatchMaterial.Wattle.name) b.wall = s;
         }
         buildings.Add(b);
+        PatchThings.Keep(b.kept, set, message => Taken(b, message), () => Asked(b), () => Show(b, true));
         return b;
     }
+
+    public Building Of(string name) => buildings.Find(b => b.name == name);
 
     void OnEnable() => Instance = this;
 
     void OnDisable()
     {
         if (Instance == this) Instance = null;
+    }
+
+    void OnDestroy()
+    {
+        foreach (var b in buildings)
+            if (PatchThings.Of(b.kept)?.set == b.set) PatchThings.Forget(b.kept);
+    }
+
+    void Taken(Building b, byte[] message)
+    {
+        if (b.share == null || b.share.WorksThemOut) return;
+        try
+        {
+            b.share.Take(message);
+            Show(b, false);
+        }
+        catch (System.FormatException e)
+        {
+            Debug.LogWarning($"PATCHES {b.name}: the host's patches would not read ({e.Message}); asking again");
+            asked = false;
+        }
+    }
+
+    void Asked(Building b)
+    {
+        if (b.share == null || !b.share.WorksThemOut) return;
+        var whole = b.share.ForJoiner();
+        if (whole != null && Shared.Together && Shared.Joined) Shared.Send.ThingPatches(b.kept, whole);
+    }
+
+    void Share()
+    {
+        if (!shared || keeper != Shared.Keeper)
+        {
+            shared = true;
+            keeper = Shared.Keeper;
+            foreach (var b in buildings) b.share = new HostPatchShare(b.set, keeper);
+            asked = false;
+        }
+        if (keeper)
+        {
+            if (!Held) Step();
+            if (!Shared.Together || !Shared.Joined) return;
+            foreach (var b in buildings)
+            {
+                var due = b.share.Due();
+                if (due != null) Shared.Send.ThingPatches(b.kept, due);
+            }
+        }
+        else if (!asked && Shared.Crew)
+        {
+            asked = true;
+            foreach (var b in buildings) Shared.Send.ThingPatchesAsk(b.kept);
+        }
     }
 
     public Building Nearest(Vector3 world)
@@ -139,7 +206,7 @@ public class VillagePatches : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("VillagePatches.Update");
-        if (!Held) Step();
+        Share();
         if (GameClock.Reached(nextEmit))
         {
             nextEmit = GameClock.Next(EmitsEvery);
@@ -197,17 +264,103 @@ public class VillagePatches : MonoBehaviour
         }
         if (sea.Here) wind = Mathf.Clamp01(sea.WindAt(b.middle).magnitude / WindFull);
         b.fire.Step(rain, sun, wind);
-        if (!b.roofGone && b.thatch != null && b.Burnt(b.thatch) >= b.thatch.Count * ThatchGoneAt)
+        Show(b, false);
+    }
+
+    public static bool RoofBurntThrough(Building b) => b.thatch != null && b.Burnt(b.thatch) >= b.thatch.Count * ThatchGoneAt;
+
+    void Show(Building b, bool afresh)
+    {
+        bool gone = RoofBurntThrough(b);
+        if (gone != b.roofGone)
         {
-            b.roofGone = true;
-            if (BuildingKit.Instance != null) BuildingKit.Instance.Unroof(b.roofAt);
-            Debug.Log($"PATCHES {b.name}: its thatch burnt through, the roof gone");
+            b.roofGone = gone;
+            if (BuildingKit.Instance != null)
+            {
+                if (gone) BuildingKit.Instance.Unroof(b.roofAt);
+                else BuildingKit.Instance.Reroof(b.roofAt);
+            }
+            Debug.Log(gone ? $"PATCHES {b.name}: its thatch burnt through, the roof gone" : $"PATCHES {b.name}: its roof whole again");
         }
-        if (b.isHut && b.wall != null && b.set.Seconds - b.charChecked >= ChecksCharEvery)
+        bool due = afresh || b.set.Seconds - b.charChecked >= ChecksCharEvery || b.set.Seconds < b.charChecked;
+        if (!due) return;
+        b.charChecked = (float)b.set.Seconds;
+        if (b.isHut && b.wall != null)
         {
-            b.charChecked = (float)b.set.Seconds;
-            if (Char(b)) DrawChar(b);
+            if (afresh) System.Array.Clear(b.charred, 0, b.charred.Length);
+            if (Char(b) || afresh) DrawChar(b);
         }
+        else if (!b.isHut)
+        {
+            if (afresh) b.scorchShown = -1;
+            Scorch(b);
+        }
+    }
+
+    public const float ScorchUp = 0.012f, ScorchedShare = 1.35f;
+
+    public static int Scorches(Patches set)
+    {
+        int n = 0;
+        for (int i = 0; i < set.Count; i++)
+            if (set.Scorched(i) || set.Caught(i)) n += set.BurntShare(i) >= 1f ? 2 : 1;
+        return n;
+    }
+
+    void Scorch(Building b)
+    {
+        int n = Scorches(b.set);
+        if (n == b.scorchShown) return;
+        b.scorchShown = n;
+        var set = b.set;
+        var verts = new List<Vector3>();
+        var normals = new List<Vector3>();
+        var colours = new List<Color>();
+        var uvs = new List<Vector2>();
+        var tris = new List<int>();
+        for (int i = 0; i < set.Count; i++)
+        {
+            if (!set.Scorched(i) && !set.Caught(i)) continue;
+            bool through = set.BurntShare(i) >= 1f;
+            uint h = (uint)(i * 2654435761u);
+            float half = set.SizeOf(i) * 0.5f * (through ? 1.25f : ScorchedShare * (0.9f + 0.3f * ((h & 255) / 255f)));
+            float turn = ((h >> 8) & 255) / 255f * 90f - 45f;
+            var q = Quaternion.Euler(0f, turn, 0f);
+            var at = set.PlaceOf(i) + Vector3.up * (ScorchUp + ((h >> 16) & 7) * 0.0005f);
+            int o = verts.Count;
+            verts.Add(at + q * new Vector3(-half, 0f, -half));
+            verts.Add(at + q * new Vector3(half, 0f, -half));
+            verts.Add(at + q * new Vector3(-half, 0f, half));
+            verts.Add(at + q * new Vector3(half, 0f, half));
+            var tint = through ? new Color(0.35f, 0.33f, 0.32f) : Color.white;
+            for (int k = 0; k < 4; k++)
+            {
+                normals.Add(Vector3.up);
+                colours.Add(tint);
+            }
+            uvs.Add(new Vector2(0f, 0f));
+            uvs.Add(new Vector2(1f, 0f));
+            uvs.Add(new Vector2(0f, 1f));
+            uvs.Add(new Vector2(1f, 1f));
+            tris.AddRange(new[] { o, o + 2, o + 1, o + 1, o + 2, o + 3 });
+        }
+        if (b.scorchMesh == null)
+        {
+            b.scorchMesh = new Mesh { name = $"Scorched {b.name}", hideFlags = HideFlags.DontSave };
+            var go = new GameObject($"Scorched {b.name}");
+            go.transform.SetParent(b.frame != null ? b.frame : transform, false);
+            go.AddComponent<MeshFilter>().sharedMesh = b.scorchMesh;
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = BuildingKit.Of(KitLook.Tarred);
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+        b.scorchMesh.Clear();
+        b.scorchMesh.SetVertices(verts);
+        b.scorchMesh.SetNormals(normals);
+        b.scorchMesh.SetColors(colours);
+        b.scorchMesh.SetUVs(0, uvs);
+        b.scorchMesh.SetTriangles(tris, 0);
+        b.scorchMesh.RecalculateBounds();
     }
 
     public static int PanelOf(HutPlan.Hut h, Vector3 at, int panels)
