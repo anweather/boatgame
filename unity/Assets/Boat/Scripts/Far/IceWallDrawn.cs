@@ -16,6 +16,7 @@ public class IceWallDrawn : MonoBehaviour
     readonly List<Vector3> points = new();
     readonly List<Vector2> uv = new();
     readonly List<Vector2> look = new();
+    readonly List<Vector3> shelter = new();
     readonly List<int> triangles = new();
     readonly List<Color> mistColors = new();
     Mesh mesh, brash, mist, surge;
@@ -97,8 +98,11 @@ public class IceWallDrawn : MonoBehaviour
         }
         var bounds = new Bounds(new Vector3(at, 0f, IceWall.Line), new Vector3(2f * IceWall.Span, 1400f, 4000f));
         IceWall.Strip(seed, at, points, uv, look, triangles);
+        IceWall.Shelter(points, shelter);
         Fill(mesh, bounds);
         IceWall.Brash(seed, at, points, uv, look, triangles);
+        shelter.Clear();
+        for (int i = 0; i < points.Count; i++) shelter.Add(Vector3.zero);
         Fill(brash, bounds);
         if (surge != null)
         {
@@ -132,6 +136,7 @@ public class IceWallDrawn : MonoBehaviour
         into.SetVertices(points);
         into.SetUVs(0, uv);
         into.SetUVs(1, look);
+        into.SetUVs(2, shelter);
         into.SetTriangles(triangles, 0);
         into.RecalculateNormals();
         into.bounds = bounds;

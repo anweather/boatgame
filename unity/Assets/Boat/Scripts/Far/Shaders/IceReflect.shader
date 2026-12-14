@@ -32,6 +32,7 @@ Shader "Boat/IceReflect"
                 float3 normalOS : NORMAL;
                 float2 uv : TEXCOORD0;
                 float2 look : TEXCOORD1;
+                float3 shelter : TEXCOORD2;
             };
 
             struct Varyings
@@ -41,6 +42,7 @@ Shader "Boat/IceReflect"
                 float3 mirroredWS : TEXCOORD1;
                 float2 uv : TEXCOORD2;
                 float2 look : TEXCOORD3;
+                float3 shelter : TEXCOORD4;
             };
 
             Varyings Vert(Attributes input)
@@ -53,6 +55,7 @@ Shader "Boat/IceReflect"
                 o.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 o.uv = input.uv;
                 o.look = input.look;
+                o.shelter = input.shelter;
                 return o;
             }
 
@@ -76,7 +79,8 @@ Shader "Boat/IceReflect"
                 float3 n = normalize(input.normalWS);
                 float deep = saturate(input.look.x / 28.0);
                 IceSurface s = IceShaped(input.uv.x, p.y - ICE_SEA_LEVEL, n, input.uv.y);
-                half3 colour = IceLit(p, s.n, FaceColour(input.uv.x, p.y - ICE_SEA_LEVEL, deep, input.look.y, n, s, input.uv.y), deep, s.hollow, s.sun, s.sky);
+                float sheltered = IceSheltered(input.shelter);
+                half3 colour = IceLit(p, s.n, FaceColour(input.uv.x, p.y - ICE_SEA_LEVEL, deep, input.look.y, n, s, input.uv.y), deep, s.hollow, s.sun * sheltered, s.sky * IceTucked(input.shelter), saturate(s.groove + 0.4 * saturate(1.0 - (p.y - ICE_SEA_LEVEL) / 25.0) + 0.2));
                 colour *= half3(0.78, 0.86, 0.9) * lerp(0.85, 1.05, ripple);
                 return half4(AiredToward(DulledFar(colour, m, 0.0), m), alpha);
             }

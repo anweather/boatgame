@@ -10,6 +10,8 @@ public static class IceWall
     public const float BlockCell = 90f, CrevasseShare = 0.55f, CrevasseDeepest = 120f, BlockJag = 22f, BlockTilt = 14f, PeakHigh = 40f, Bulk = 10f;
     public const float BrashEach = 4f, BrashShare = 0.7f, BrashOut = 300f, MistEach = 100f;
     const float BayCell = 6000f, RagCell = 750f, HighCell = 4000f, JagCell = 160f, NotchCell = 300f, BlockWobble = 0.9f, TopCell = 9f;
+    public const float TowerCell = 24f, TowerStep = 7f, TowerTop = 14f, ShelterReach = 45f;
+    const int TowerSalt = 7370;
     const int BaySalt = 7301, RagSalt = 7302, HighSalt = 7303, JagSalt = 7304, MistSalt = 7305, TopSalt = 7306, BlockSalt = 7320, CrevasseSalt = 7330, PieceSalt = 7340, NotchSalt = 7350, BrashSalt = 7360;
     static readonly float[] FaceShares = { 0.12f, 0.22f, 0.32f, 0.42f, 0.52f, 0.62f, 0.72f, 0.82f, 0.92f };
     static readonly float[] MistLayers = { 40f, 320f, 1000f, 2200f, 4000f };
@@ -88,6 +90,13 @@ public static class IceWall
         public float along, recess, crevasse, floor;
     }
 
+    public static int TowerAt(int seed, float x)
+    {
+        int around = World.CellsAround(TowerCell);
+        float u = (x - World.West) / World.Fit(TowerCell) + 0.45f * Smooth(seed, x, 70f, TowerSalt);
+        return (int)World.Column((long)Mathf.Floor(u), around);
+    }
+
     public static Piece PieceAt(int seed, float x)
     {
         int around = World.CellsAround(BlockCell);
@@ -139,7 +148,11 @@ public static class IceWall
             float face = FaceZ(seed, x), baseHigh = Height(seed, x);
             var piece = PieceAt(seed, x);
             int b = piece.block;
-            float high = TopAt(seed, x, piece);
+            int tower = TowerAt(seed, x);
+            float stand = TowerStep * (2f * Unit(seed, tower, TowerSalt + 1) - 1f) * (1f - piece.crevasse);
+            bool tiered = Unit(seed, tower, TowerSalt + 2) < 0.4f;
+            float tierAt = 0.35f + 0.35f * Unit(seed, tower, TowerSalt + 3), tierBack = 5f + 5f * Unit(seed, tower, TowerSalt + 4);
+            float high = TopAt(seed, x, piece) + TowerTop * (2f * Unit(seed, tower, TowerSalt + 5) - 1f) * (1f - piece.crevasse);
             float bulk = Bulk * (0.75f * Smooth(seed, x, 320f, PieceSalt + 8) + 0.3f * (2f * Unit(seed, b, PieceSalt + 4) - 1f)), lean = -5f + 17f * Unit(seed, b, PieceSalt + 5), cornice = 1f + 2.5f * Unit(seed, b, PieceSalt + 6);
             float notch = 6f + 8f * (0.5f + 0.5f * Smooth(seed, x, NotchCell, NotchSalt));
             float rough = 1.5f * Smooth(seed, x, 7f, NotchSalt + 1);
@@ -148,19 +161,19 @@ public static class IceWall
             outward[1] = -low; up[1] = -0.5f; set[1] = low;
             outward[2] = -notch - low; up[2] = 0.6f; set[2] = low + notch;
             outward[3] = -0.8f * notch - low; up[3] = 7f; set[3] = low + notch;
-            outward[4] = 0.3f * bulk - 0.5f - low + rough; up[4] = 11f; set[4] = low;
+            outward[4] = 0.3f * bulk - 0.5f - low + rough + 0.5f * stand; up[4] = 11f; set[4] = low;
             for (int f = 0; f < faceRows; f++)
             {
                 float share = FaceShares[f], open = Open(piece, share);
-                outward[5 + f] = bulk + 4.5f * (2f * Unit(seed, b, PieceSalt + 10 + f) - 1f) + lean * share * share - open + rough;
+                outward[5 + f] = bulk + 4.5f * (2f * Unit(seed, b, PieceSalt + 10 + f) - 1f) + lean * share * share - open + rough + stand - (tiered && share > tierAt ? tierBack : 0f);
                 up[5 + f] = 11f + (high - 11f) * share;
                 set[5 + f] = open;
             }
             int top = 5 + faceRows;
-            float r = piece.recess, overhang = cornice * 1.8f;
-            outward[top] = bulk + lean * 0.85f - 1.5f - r; up[top] = high - 3f - 2f * Unit(seed, b, PieceSalt + 9); set[top] = r;
-            outward[top + 1] = bulk + lean + overhang - r; up[top + 1] = high - 0.6f; set[top + 1] = r;
-            outward[top + 2] = bulk + lean + overhang * 0.4f - r; up[top + 2] = high + 1.6f; set[top + 2] = r;
+            float r = piece.recess, shift = stand - (tiered ? tierBack : 0f), overhang = cornice * 1.8f;
+            outward[top] = bulk + lean * 0.85f - 1.5f - r + shift; up[top] = high - 3f - 2f * Unit(seed, b, PieceSalt + 9); set[top] = r;
+            outward[top + 1] = bulk + lean + overhang - r + shift; up[top + 1] = high - 0.6f; set[top + 1] = r;
+            outward[top + 2] = bulk + lean + overhang * 0.4f - r + shift; up[top + 2] = high + 1.6f; set[top + 2] = r;
             outward[top + 3] = -45f - r; up[top + 3] = Mathf.Lerp(high, baseHigh * 1.02f, 0.5f); set[top + 3] = 0f;
             outward[top + 4] = -140f; up[top + 4] = baseHigh * 1.06f; set[top + 4] = 0f;
             outward[top + 5] = -900f; up[top + 5] = baseHigh * 1.18f; set[top + 5] = 0f;
@@ -177,6 +190,44 @@ public static class IceWall
             {
                 triangles.Add(a0 + row); triangles.Add(a0 + row + 1); triangles.Add(b0 + row);
                 triangles.Add(b0 + row); triangles.Add(a0 + row + 1); triangles.Add(b0 + row + 1);
+            }
+        }
+    }
+
+    public static int FaceRowsTop => 5 + FaceShares.Length + 2;
+
+    public static void Shelter(List<Vector3> points, List<Vector3> shelter)
+    {
+        shelter.Clear();
+        int columns = points.Count / Rows, top = FaceRowsTop;
+        for (int c = 0; c < columns; c++)
+        {
+            for (int row = 0; row < Rows; row++)
+            {
+                if (row < 1 || row > top) { shelter.Add(Vector3.zero); continue; }
+                var p = points[c * Rows + row];
+                float left = 0f, right = 0f, above = 0f;
+                for (int k = c - 1; k >= 0; k--)
+                {
+                    var q = points[k * Rows + row];
+                    float apart = p.x - q.x;
+                    if (apart > ShelterReach) break;
+                    left = Mathf.Max(left, (p.z - q.z) / Mathf.Max(apart, 0.5f));
+                }
+                for (int k = c + 1; k < columns; k++)
+                {
+                    var q = points[k * Rows + row];
+                    float apart = q.x - p.x;
+                    if (apart > ShelterReach) break;
+                    right = Mathf.Max(right, (p.z - q.z) / Mathf.Max(apart, 0.5f));
+                }
+                for (int r = row + 1; r <= top; r++)
+                {
+                    var q = points[c * Rows + r];
+                    float rise = q.y - p.y;
+                    if (rise > 0.5f) above = Mathf.Max(above, (p.z - q.z) / rise);
+                }
+                shelter.Add(new Vector3(Mathf.Min(left, 4f), Mathf.Min(right, 4f), Mathf.Min(above, 4f)));
             }
         }
     }

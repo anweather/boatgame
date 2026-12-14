@@ -56,6 +56,8 @@ struct IceSurface
     float groove;
     float tone;
     float hole;
+    float slab;
+    float dirty;
 };
 
 struct IceLump
@@ -150,7 +152,11 @@ IceSurface IceShaped(float x, float y, float3 n, float row)
     float2 grad = 0.0;
     float sun = 1.0, sky = 1.0, groove = 0.0, hole = 0.0, sparkle = 0.0;
     float coarse = saturate(1.6 - pixel * 3.0);
-    float rugged = lerp(0.35, 1.0, smoothstep(0.3, 0.7, IceNoise2(face / float2(22.0, 30.0) + 3.3)));
+    float region = IceNoise2(face / float2(90.0, 120.0) + 21.0) * 0.75 + IceNoise2(face / float2(30.0, 40.0) + 2.0) * 0.25;
+    float slab = smoothstep(0.42, 0.2, region), shattered = smoothstep(0.55, 0.78, region);
+    float dirty = smoothstep(0.55, 0.85, IceNoise2(face / float2(70.0, 55.0) + 5.0));
+    float rugged = lerp(0.35, 1.0, smoothstep(0.3, 0.7, IceNoise2(face / float2(22.0, 30.0) + 3.3))) * lerp(1.0, 0.2, slab);
+    rugged = lerp(rugged, 1.0, shattered);
     float gx = x + (IceNoise(y / 3.0 + 4.1) - 0.5) * 1.2 + (IceNoise(y / 0.8 + 9.0) - 0.5) * 0.35;
     float gashCell = floor(gx / 4.0);
     float gashX = gx - (gashCell + 0.2 + 0.6 * IceHash(gashCell * 3.3 + 1.0)) * 4.0;
@@ -167,18 +173,18 @@ IceSurface IceShaped(float x, float y, float3 n, float row)
     IceLump l1 = IceLumps(face, float2(2.4, 8.0), 0.9 * rugged, 0.3, 0.3 * rugged, 0.7 * rugged, 0.3, lightAlong, lightOut, 17.0, true);
     grad += l1.grad * coarse;
     sun *= 1.0 - l1.shadow * coarse;
-    sky *= 1.0 - l1.occlusion * 0.6 * coarse;
+    sky *= 1.0 - l1.occlusion * 0.8 * coarse;
     groove = max(l1.groove * coarse, gash);
     hole = l1.hole;
     s.tone = l1.tone;
     float mid = saturate(1.6 - pixel * 10.0);
     [branch] if (mid > 0.0)
     {
-        float rugged2 = lerp(0.2, 1.0, smoothstep(0.35, 0.65, IceNoise2(face / float2(7.0, 11.0) + 8.0)));
+        float rugged2 = lerp(lerp(0.2, 1.0, smoothstep(0.35, 0.65, IceNoise2(face / float2(7.0, 11.0) + 8.0))), 1.0, shattered) * lerp(1.0, 0.15, slab);
         IceLump l2 = IceLumps(face, float2(0.8, 2.1), 0.3 * rugged2, 0.25 * rugged2, 0.3 * rugged2, 0.25 * rugged2, 0.12, lightAlong, lightOut, 41.0, false);
         grad += l2.grad * mid;
         sun *= 1.0 - l2.shadow * mid * (1.0 - 0.5 * l1.shadow);
-        sky *= 1.0 - l2.occlusion * 0.55 * mid;
+        sky *= 1.0 - l2.occlusion * 0.7 * mid;
         groove = max(groove, l2.groove * 0.4 * mid);
         float fine = saturate(1.6 - pixel * 32.0);
         [branch] if (fine > 0.0)
@@ -196,7 +202,9 @@ IceSurface IceShaped(float x, float y, float3 n, float row)
     s.n = normalize(n + tilted - keep * (along * grad.x + up * grad.y));
     s.fresh = step(0.8, IceHash(big.id.x * 7.0 + big.id.y * 13.0 + 5.0)) * keep;
     s.hollow = smoothstep(0.42, 0.18, h0) * keep;
-    s.gloss = (0.6 * s.fresh + sparkle * 0.6) * keep;
+    s.gloss = (0.6 * saturate(s.fresh + slab) + sparkle * 0.6) * keep;
+    s.slab = slab * keep;
+    s.dirty = dirty * keep;
     s.sun = lerp(1.0, sun, keep);
     s.sky = lerp(1.0, sky, keep);
     s.groove = groove * keep;
@@ -216,7 +224,7 @@ half3 IceStrata(float x, float y, half3 ice, float fresh)
         float d = abs(y - at);
         dirt = max(dirt, (1.0 - smoothstep(thick * 0.6, thick, d + (IceNoise2(float2(x / 9.0, y / 3.0)) - 0.5) * thick * 0.35)) * strength * (0.6 + 0.4 * IceNoise2(float2(x / 70.0, y / 6.0))));
     }
-    return lerp(ice, half3(0.46, 0.42, 0.38), dirt * 0.85 * (1.0 - 0.6 * fresh) * lerp(0.75, 1.1, IceNoise2(float2(x / 1.6, y / 0.9))));
+    return lerp(ice, half3(0.5, 0.45, 0.42), dirt * 0.85 * (1.0 - 0.6 * fresh) * lerp(0.75, 1.1, IceNoise2(float2(x / 1.6, y / 0.9))));
 }
 
 half3 FaceColour(float x, float y, float deep, float fresh, float3 n, IceSurface s, float row)
@@ -240,12 +248,14 @@ half3 FaceColour(float x, float y, float deep, float fresh, float3 n, IceSurface
     float streak = smoothstep(0.9, 1.0, IceNoise(x / 2.3 + 7.0)) * smoothstep(0.5, 0.8, IceNoise(y / 40.0 + x / 90.0)) * IceNoise2(face / float2(3.0, 25.0)) * saturate(1.0 - y / 90.0);
     ice = lerp(ice, half3(0.58, 0.64, 0.68), streak * 0.35);
     ice = lerp(ice, half3(0.2, 0.42, 0.6), s.hollow * 0.18);
-    half3 tint = s.tone < 0.18 ? half3(0.86, 0.86, 0.82) : (s.tone < 0.6 ? half3(1.04, 1.03, 1.02) : (s.tone < 0.86 ? half3(0.8, 0.92, 1.0) : half3(0.55, 0.76, 0.95)));
+    half3 tint = s.tone < 0.18 ? half3(0.86, 0.86, 0.82) : (s.tone < 0.6 ? half3(1.1, 1.09, 1.07) : (s.tone < 0.86 ? half3(0.8, 0.92, 1.0) : half3(0.55, 0.76, 0.95)));
     ice *= lerp(half3(1.0, 1.0, 1.0), tint, toned);
+    ice = lerp(ice, half3(0.5, 0.7, 0.86) * lerp(0.9, 1.05, grain), s.slab * 0.7);
+    ice = lerp(ice, half3(0.58, 0.54, 0.48) * lerp(0.85, 1.05, grain), s.dirty * 0.55);
     ice *= lerp(0.93, 1.04, IceNoise2(face / float2(0.45, 0.35)));
     ice = lerp(ice, oldBlue * lerp(0.75, 1.05, grain), saturate(deep));
     float smear = smoothstep(0.45, 0.8, IceNoise2(face / float2(0.9, 7.0) + 5.0)) * smoothstep(0.3, 0.7, IceNoise2(face / float2(6.0, 14.0)));
-    ice = lerp(ice, half3(0.47, 0.4, 0.33), saturate(s.groove * 1.3) * smear * 0.75);
+    ice = lerp(ice, half3(0.47, 0.4, 0.33), saturate(s.groove * 1.3) * saturate(smear + s.dirty * 0.6) * 0.75);
     ice = lerp(ice, half3(0.04, 0.18, 0.25), saturate(pow(s.groove, 1.5) * 0.85 + s.hole * 0.5));
     float notch = saturate(1.0 - abs(y - 3.8) / 3.6);
     ice = lerp(ice, half3(0.06, 0.22, 0.34), notch * 0.75);
@@ -264,19 +274,44 @@ half3 BrashColour(float y, float size, float shade)
     return lerp(side, top, smoothstep(-0.1, 0.25 * size, y));
 }
 
-half3 IceLit(float3 p, float3 n, half3 ice, float deep, float hollow, float sunKept, float skyKept)
+float IceSheltered(float3 shelter)
+{
+    float3 light = GetMainLight().direction;
+    float facing = -light.z;
+    float left = light.x < 0.0 ? saturate((shelter.x * -light.x - facing) * 6.0) : 0.0;
+    float right = light.x > 0.0 ? saturate((shelter.y * light.x - facing) * 6.0) : 0.0;
+    float above = light.y > 0.0 ? saturate((shelter.z * light.y - facing) * 6.0) : 0.0;
+    return 1.0 - max(max(left, right), above);
+}
+
+float IceTucked(float3 shelter)
+{
+    return 1.0 - 0.45 * saturate((shelter.x + shelter.y) * 0.25 + shelter.z * 0.5);
+}
+
+half3 IceLit(float3 p, float3 n, half3 ice, float deep, float hollow, float sunKept, float skyKept, float thin)
 {
     Light light = GetMainLight();
     float sunHere = CloudShadow(p.xz);
-    float wrap = saturate((dot(n, light.direction) + 0.1) / 1.1);
+    float wrap = saturate((dot(n, light.direction) + 0.05) / 1.05);
     float sunLit = wrap * sunHere * sunKept * lerp(1.0, 0.35, deep) * (1.0 - 0.25 * hollow);
-    half3 shade = lerp(half3(0.36, 0.76, 1.0), half3(1.0, 1.0, 1.0), sunLit);
+    half3 shade = lerp(half3(0.6, 0.78, 1.05), half3(1.0, 1.0, 1.0), sunLit);
     half3 sky = SampleSH(n);
-    sky = lerp(sky, dot(sky, half3(0.3, 0.4, 0.3)).xxx, 0.15);
-    float facing = saturate(0.6 + 0.4 * n.y + 0.25 * dot(n.xz, normalize(light.direction.xz + 1e-4)));
-    half3 lit = light.color * sunLit + sky * 1.1 * shade * facing * lerp(1.0, 0.6, deep) * (1.0 - 0.25 * hollow) * skyKept + 0.012;
-    half3 through = half3(0.08, 0.24, 0.34) * saturate(1.0 - n.y) * saturate(dot(-n, light.direction) + 0.4) * light.color * sunHere;
-    return ice * lit + through;
+    sky = lerp(sky, dot(sky, half3(0.3, 0.4, 0.3)).xxx, 0.15) * half3(0.96, 0.94, 1.04);
+    float facing = saturate(0.45 + 0.7 * n.y + 0.5 * dot(n.xz, normalize(light.direction.xz + 1e-4)));
+    float open = (0.2 + 0.8 * facing * facing) * skyKept * skyKept;
+    half3 body = ice * lerp(half3(1.0, 1.0, 1.0), half3(0.86, 0.95, 1.0), (1.0 - sunLit) * 0.6);
+    half3 lit = light.color * sunLit + sky * 1.6 * shade * open * lerp(1.0, 0.6, deep) * (1.0 - 0.25 * hollow) + 0.006;
+    half3 fill = light.color * wrap * sunHere * (1.0 - sunKept) * 0.3 * skyKept;
+    lit += fill;
+    half3 glow = half3(0.05, 0.28, 0.5) * light.color * sunHere * (1.0 - sunLit) * thin * 0.18;
+    half3 through = half3(0.06, 0.2, 0.34) * saturate(1.0 - n.y) * saturate(dot(-n, light.direction) + 0.4) * light.color * sunHere;
+    return body * lit + glow + through;
+}
+
+half3 IceLit(float3 p, float3 n, half3 ice, float deep, float hollow, float sunKept, float skyKept)
+{
+    return IceLit(p, n, ice, deep, hollow, sunKept, skyKept, 0.0);
 }
 
 half3 IceLit(float3 p, float3 n, half3 ice, float deep, float hollow)

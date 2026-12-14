@@ -91,6 +91,39 @@ public class IceWallTests
     }
 
     [Test]
+    public void ItsTowersStandOutAndShadeTheirNeighboursAndTheFaceUnderThem()
+    {
+        var towers = new HashSet<int>();
+        for (float x = 0f; x < 1000f; x += IceWall.FineStep) towers.Add(IceWall.TowerAt(1, x));
+        Assert.That(towers.Count, Is.InRange(25, 70), "towers 10 to 40 m across");
+        Assert.That(IceWall.TowerAt(1, 1234f), Is.EqualTo(IceWall.TowerAt(1, 1234f + World.Around)));
+        var p = new List<Vector3>();
+        var uv = new List<Vector2>();
+        var look = new List<Vector2>();
+        var t = new List<int>();
+        var shelter = new List<Vector3>();
+        IceWall.Strip(1, 500f, p, uv, look, t);
+        IceWall.Shelter(p, shelter);
+        Assert.That(shelter.Count, Is.EqualTo(p.Count));
+        int sides = 0, under = 0, open = 0, face = 0;
+        for (int i = 0; i < p.Count; i++)
+        {
+            int row = i % IceWall.Rows;
+            if (row < 5 || row > IceWall.FaceRowsTop || System.Math.Abs(p[i].x - 500f) > 2000f) continue;
+            face++;
+            var s = shelter[i];
+            Assert.That(s.x, Is.InRange(0f, 4f));
+            Assert.That(s.z, Is.InRange(0f, 4f));
+            if (Mathf.Max(s.x, s.y) > 0.25f) sides++;
+            if (s.z > 0.15f) under++;
+            if (Mathf.Max(s.x, Mathf.Max(s.y, s.z)) < 0.15f) open++;
+        }
+        Assert.That(sides, Is.GreaterThan(face / 10), "a tower stands out of its neighbours");
+        Assert.That(under, Is.GreaterThan(face / 20), "an overhang or a stepped-back tier above");
+        Assert.That(open, Is.GreaterThan(face / 20), "some of the face stands clear");
+    }
+
+    [Test]
     public void TheBrashLiesOnTheWaterBeforeTheFaceAndTheMistBeforeThat()
     {
         var p = new List<Vector3>(); var uv = new List<Vector2>(); var look = new List<Vector2>(); var t = new List<int>();

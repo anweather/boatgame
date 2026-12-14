@@ -1,0 +1,3 @@
+# name  hour  place  yaw  pitch  fov  weather  with  near      The ice wall's face 40 m and 15 m off (W03 rounds five and six), at x 0, its face about z 55960, for 1:1 crops at the full screen's size (views.mjs --game -views-saved --game 2560x1440).
+at40-full  15.5  xyz:0,3,55920  0  18  60  overcast=0.1,humidity=0.35,wind=0.6  -  -
+at15-full  15.5  xyz:0,3,55945  0  32  60  overcast=0.1,humidity=0.35,wind=0.6  -  -
