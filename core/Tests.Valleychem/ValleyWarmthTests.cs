@@ -137,6 +137,22 @@ public class ValleyWarmthTests
     }
 
     [Test]
+    public void EachChunkIsSweptOnceInEveryFreezeTurnAndNoTickSweepsThemAll()
+    {
+        const int every = 24;
+        var perTick = new int[every];
+        for (int cy = 0; cy < 27; cy++)
+            for (int cx = 0; cx < 27; cx++)
+            {
+                int turns = 0;
+                for (int t = 1000; t < 1000 + every; t++)
+                    if (CellWarmth.TurnOf(cx, cy, t, every)) { turns++; perTick[t % every]++; }
+                Assert.That(turns, Is.EqualTo(1));
+            }
+        Assert.That(perTick.Max(), Is.LessThan(27 * 27 / every * 2));
+    }
+
+    [Test]
     public void FrozenIsWhereTheCoreLeftItWithNoWarmthGiven()
     {
         var plain = new CellWorld(Rules.FromJson(RuleTexts()), Field, Field, 1);

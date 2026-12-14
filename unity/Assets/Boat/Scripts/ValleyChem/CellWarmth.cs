@@ -4,7 +4,7 @@ using CellSky = Chem.Sky;
 using CellWeather = Chem.WeatherKind;
 using CellWorld = Chem.World;
 
-// The chemistry reading warmth (W22, D57; docs/design/studies/temperature-and-ice.md, section 5), beside the core and not in it (the core is the 5e game's, read only): its host hands in one temperature a chunk in degrees (Degrees, the chunk's column and row; nothing here knows where or when the world is), and between ticks (BetweenTicks), on every FreezeEvery'th of sim.json's snow, the awake chunks' thin water (one or two of water, not other liquids) freezes below 0 and thaws above it, and their snow and snowbanks melt above it, each faster the further from 0 (the sim's freeze or thaw chance a PerDegrees off 0, never past every time), through the core's counted chance sites (freeze, melt), so the same seed and temperatures give the same cells. Then, while the world's own weather would snow in the coming tick and its awake chunks are on average at RainAbove or warmer, the stretch is held as rain instead (the core's WeatherSet, let go when it turns cold or the snow ends); a weather held by anything else is left alone. With no warmth handed in nothing here runs, and the core is as it was.
+// The chemistry reading warmth (W22, D57; docs/design/studies/temperature-and-ice.md, section 5), beside the core and not in it (the core is the 5e game's, read only): its host hands in one temperature a chunk in degrees (Degrees, the chunk's column and row; nothing here knows where or when the world is), and between ticks (BetweenTicks), each awake chunk on its own turn of every FreezeEvery ticks of sim.json's snow (TurnOf: a share of the chunks a tick, so no one tick sweeps them all), its thin water (one or two of water, not other liquids) freezes below 0 and thaws above it, and their snow and snowbanks melt above it, each faster the further from 0 (the sim's freeze or thaw chance a PerDegrees off 0, never past every time), through the core's counted chance sites (freeze, melt), so the same seed and temperatures give the same cells. Then, while the world's own weather would snow in the coming tick and its awake chunks are on average at RainAbove or warmer, the stretch is held as rain instead (the core's WeatherSet, let go when it turns cold or the snow ends); a weather held by anything else is left alone. With no warmth handed in nothing here runs, and the core is as it was.
 public sealed class CellWarmth
 {
     public const double PerDegrees = 5, RainAbove = 1;
@@ -55,9 +55,10 @@ public sealed class CellWarmth
     void Temper()
     {
         var w = world.Rules.Sim.Weather;
-        if (w.FreezeEvery <= 0 || world.Tick % w.FreezeEvery != 0) return;
+        if (w.FreezeEvery <= 0) return;
         foreach (var (cx, cy) in world.ActiveChunks)
         {
+            if (!TurnOf(cx, cy, world.Tick, w.FreezeEvery)) continue;
             double t = degrees(cx, cy);
             if (t == 0) continue;
             var cells = world.ChunkCells(cx, cy);
@@ -76,6 +77,8 @@ public sealed class CellWarmth
             }
         }
     }
+
+    public static bool TurnOf(int cx, int cy, int tick, int every) => ((cx * 7 + cy * 11 + tick) % every + every) % every == 0;
 
     static bool Thin(Cell c) => c.Water > 0 && c.Water <= 2 && c.Liquid == 0;
 
