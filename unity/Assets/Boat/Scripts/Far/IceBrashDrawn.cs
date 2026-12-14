@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The brash at the ice wall's foot drawn (W06): IceBrash's band round the eye's longitude, made again after IceBrash.MoveBy of sailing along the wall, drawn in Boat/IceBrash after the sea; the band's points within IceBrash.RideWithin of the eye set on the sea's own swell (FarFaces.Surface) every frame, the rest on still water; a calving's spreading brash and foam ring handed to its shader (Calved).
+// The brash at the ice wall's foot drawn (W06): IceBrash's band round the eye's longitude, made again after IceBrash.MoveBy of sailing along the wall, drawn in Boat/IceBrash after the sea; the band's points within IceBrash.RideWithin of the eye set on the sea's own swell (FarFaces.Surface) every frame, the rest on still water, but for a ring wave's water (W27, FarFaces.AddedWater) they ride out to IceBrash.RingRideWithin while one is about; a calving's spreading brash and foam ring handed to its shader (Calved).
 public class IceBrashDrawn : MonoBehaviour
 {
     public Shader shader;
@@ -20,6 +20,9 @@ public class IceBrashDrawn : MonoBehaviour
     float[] heights = new float[0];
     Vector3[] flow = new Vector3[0];
     int[] riders = new int[0];
+    Vector3[] ringPlaces = new Vector3[0];
+    float[] ringHeights = new float[0];
+    Vector3[] ringFlow = new Vector3[0];
     int rode;
     Vector3[] moved = new Vector3[0];
 
@@ -69,7 +72,10 @@ public class IceBrashDrawn : MonoBehaviour
             places = new Vector3[points.Count];
             heights = new float[points.Count];
             flow = new Vector3[points.Count];
-            riders = new int[points.Count];
+            riders = new int[2 * points.Count];
+            ringPlaces = new Vector3[points.Count];
+            ringHeights = new float[points.Count];
+            ringFlow = new Vector3[points.Count];
         }
         points.CopyTo(moved);
         rode = 0;
@@ -97,7 +103,6 @@ public class IceBrashDrawn : MonoBehaviour
                 riders[n] = i;
                 n++;
             }
-        rode = n;
         if (n > 0) surface.SampleMany(places, n, heights, flow);
         for (int k = 0; k < n; k++)
         {
@@ -105,6 +110,35 @@ public class IceBrashDrawn : MonoBehaviour
             float d = World.Distance(at, new Vector2(points[i].x, points[i].z));
             moved[i].y = heights[k] * Mathf.Clamp01((IceBrash.RideWithin - d) / 40f);
         }
+        int near = n;
+        var added = FarFaces.AddedWater;
+        if (added != null && added(ringPlaces, 0, ringHeights, ringFlow))
+        {
+            int reach = Mathf.CeilToInt(IceBrash.RingRideWithin / IceBrash.Each) + 1;
+            int from = Mathf.Max(0, Mathf.FloorToInt(column) - reach), to = Mathf.Min(columns - 1, Mathf.CeilToInt(column) + reach);
+            int m = 0;
+            for (int c = from; c <= to; c++)
+                for (int j = 0; j < rows; j++)
+                {
+                    int i = c * rows + j;
+                    var p = points[i];
+                    float d = World.Distance(at, new Vector2(p.x, p.z));
+                    if (d < IceBrash.RideWithin - 40f || d >= IceBrash.RingRideWithin) continue;
+                    ringPlaces[m] = p;
+                    riders[n + m] = i;
+                    m++;
+                }
+            if (m > 0 && added(ringPlaces, m, ringHeights, ringFlow))
+                for (int k = 0; k < m; k++)
+                {
+                    int i = riders[n + k];
+                    float d = World.Distance(at, new Vector2(points[i].x, points[i].z));
+                    float weight = Mathf.Clamp01((IceBrash.RingRideWithin - d) / 120f) * Mathf.Clamp01((d - IceBrash.RideWithin + 40f) / 40f);
+                    moved[i].y += ringHeights[k] * weight;
+                }
+            n += m;
+        }
+        rode = n;
         if (n > 0 || rodeBefore) mesh.SetVertices(moved);
     }
 

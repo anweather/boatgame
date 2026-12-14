@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 
-// A list of views for the game to take pictures of (T52, tools/views/views.mjs; the golden views' syntax, tools/check/golden-views.txt): a line a view, name hour place yaw pitch fov weather with near, the weather a list of key=value read here into what the view holds (the sky's fields, a storm in sight, a flash, fog, the wind, the world's radius, the detail, a rocking camera, a layer, the player flown there or the camera set, a view over 500 m marked high, a film of so many seconds, flown level along its yaw at so many metres a second, risen so many metres and down again over the film, turned at so many degrees a second, slid sideways at so many metres a second, its frames lossless, a survey's drift over its island and its arrival before it) the sea's drawn waves written beside its picture, and the pictures it makes.
+// A list of views for the game to take pictures of (T52, tools/views/views.mjs; the golden views' syntax, tools/check/golden-views.txt): a line a view, name hour place yaw pitch fov weather with near, the weather a list of key=value read here into what the view holds (the sky's fields, a storm in sight, a flash, fog, the wind, the world's radius, the detail, a rocking camera, a layer, the player flown there or the camera set, a view over 500 m marked high, a film of so many seconds, flown level along its yaw at so many metres a second, its day run by the world's clock so many times as fast, the hour where the eye is as the sky works it out in play (dayruns, W21), risen so many metres and down again over the film, turned at so many degrees a second, slid sideways at so many metres a second, its frames lossless, a survey's drift over its island and its arrival before it) the sea's drawn waves written beside its picture, and the pictures it makes.
 public sealed class ViewSpec
 {
     public string name, place, yaw, with, near;
@@ -12,7 +12,7 @@ public sealed class ViewSpec
     public float stormKm, stormBearing, stormSize;
     public bool flash, bolt, flashOff;
     public float flashKm, flashBearing;
-    public float? fog, wind, worldKm, rock, aboard, film, fly, turn, slide, rise, arrive;
+    public float? fog, wind, worldKm, rock, aboard, film, fly, turn, slide, rise, arrive, dayRuns;
     public int? detail;
     public float loose = 1f;
     public string layer = "all";
@@ -164,6 +164,7 @@ public static class ViewList
                 case "rock": v.rock = Number(value, v.name); break;
                 case "film": v.film = Number(value, v.name); break;
                 case "fly": v.fly = Number(value, v.name); break;
+                case "dayruns": v.dayRuns = Number(value, v.name); break;
                 case "turn": v.turn = Number(value, v.name); break;
                 case "slide": v.slide = Number(value, v.name); break;
                 case "rise": v.rise = Number(value, v.name); break;

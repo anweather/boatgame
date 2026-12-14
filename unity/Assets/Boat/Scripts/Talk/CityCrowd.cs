@@ -1000,7 +1000,7 @@ public sealed class CityCrowd
     }
 
     public int Seen(double world, Vector2 eye, float reach, List<CrowdFigure> into, DaySky sky = null, Settlement stock = null, int most = -1) =>
-        Seen((int)folk.talk.Day(world), folk.talk.HourAt(world), eye, reach, into, sky, stock, most);
+        Seen((int)folk.talk.Day(world, eye), folk.talk.HourAt(world, eye), eye, reach, into, sky, stock, most);
 
     public int Seen(int day, float hour, Vector2 eye, float reach, List<CrowdFigure> into, DaySky sky = null, Settlement stock = null, int most = -1)
     {

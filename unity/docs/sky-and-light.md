@@ -31,6 +31,16 @@ shaders in `Assets/Boat/Shaders/`. The day and the night: D15,
   long a day as the pace says (20 minutes by default, `weather-and-storms.md`);
   the moon, its small moon and the stars. `9` and `0` move the day on or back.
   A tool that wants one hour calls `Sky.SetHour`; `Sky.ShiftHour` moves it on.
+- **The sun by place (W21, D57):** the shared clock gives home's hour; the hour where you are is home's and an hour
+  more for every 10 km east (`Warmth.LocalHour`, `PaceSettings.HourAt(world, shift, place)`), so night sweeps round
+  from east to west and the seam joins. `Sky.hour` is the hour where the eye is (`HourHere`; in play worked out each
+  frame from the clock and the eye's x), and a tool's `SetHour` puts the hour seen there, wherever the eye is, so a
+  view's hour means the same anywhere. `Sky.HourAt(world)` is home's hour, `HourAt(world, place)` the hour at a place;
+  every reader asks with its place: the sun and moon, the breezes and the land's clouds (at the eye), the weather
+  ahead and the fog's dawn (at their place), people's days (`TalkSettings.HourAt(now, place)`, `Day(now, place)`: a
+  city's by its middle). Counts of days (deadlines, spoiling, saves) stay on home's clock. The sun's height comes from
+  the eye's latitude (`Sky.Latitude`, `Warmth.Latitude`: home 15 degrees, the ice wall 60, the sand coast 0). Two
+  players far apart each work out their own sky from the shared clock and their own place: nothing is sent.
 - `Sky`: the sky and its clouds, from the seed, drifting with the wind.
   `Sky.cs` reaches into the engine; `SkyFigures.cs` beside it builds without
   Unity. The weather a sailor feels is `WeatherHere` (B172, plain, core-built):
@@ -41,7 +51,7 @@ shaders in `Assets/Boat/Shaders/`. The day and the night: D15,
   reads Unity's Perlin noise and passes it in) and the breeze's log line.
   The clouds' noise tables are `CloudNoise` (plain arrays; `Sky` only puts
   them in the textures). Change either in the core, with its tests.
-- The sky to steer by (H03; `NightStars.cs` and `SkyFigures.cs`, proved by `NightSkyTests` in the core): `NightStars.Plan(seed, latitude)`
+- The sky to steer by (H03; `NightStars.cs` and `SkyFigures.cs`, proved by `NightSkyTests` in the core): `NightStars.Plan(seed)`
   gives the pole star (0.4 degrees off the pole, the way off from the seed:
   it drifts 0.8 degrees over a night; 1.25 times the shine of the brightest of
   its ten nearest stars and the pointers) and three pointer stars on one great
@@ -49,14 +59,18 @@ shaders in `Assets/Boat/Shaders/`. The day and the night: D15,
   two thirds steps on), its bearing round the pole from the seed.
   `NightStars.Scatter(seed)` is `Sky.shader`'s two sheets of stars worked out
   on the CPU (`StarHash`, `StarSheet`): change one, change the other.
-  `NightStars.ToWorld` turns a star by the day as `Sky.NightSky` does: the same way as the sun, rising in the
-  east and setting in the west (B188; before, the sky turned backward, the stars rising in the west).
+  `NightStars.ToWorld(star, localHour, latitude)` turns a star by the local hour as `Sky.NightSky` does: the same
+  way as the sun, rising in the east and setting in the west (B188; before, the sky turned backward), once a day
+  and no more (W21: the yearly drift is gone while the world does not go round its sun; it comes back with seasons).
+  There is one star sky: the plan is made at home's latitude, and seen from another latitude the whole sphere tips
+  about the east (`NightStars.Tipped`) so the pole stands as high as that latitude, high by the ice wall and low
+  toward the sand coast; the shader's `_StarTurnX/Y/Z` carry the turn and the tip together.
   `NightSkyTests.TheStarsTurnTheSameWayAsTheSun` holds a star set on the sun to it through a day.
   `Sky.SunRiseAndSet(day, latitude, yearDays)` gives the hours and bearings of
   sunrise and sunset (6 h at 90 degrees, 18 h at 270 while `SeasonTilt` is 0),
   `Sky.SunBearingAt(altitude, rising, latitude)` the disc's bearing a few
   degrees up (90.5 at 2, 91.3 at 5, 92.7 at 10). **Drawn** (H03's Unity half): `Sky.Figure()` takes the plan
-  for the sky's seed and latitude and sets `_PoleStar` and `_StarPointer0` to `2` (each a place on the stars' sphere
+  for the sky's seed and sets `_PoleStar` and `_StarPointer0` to `2` (each a place on the stars' sphere
   and its peak); `StarField.hlsl`'s `FigureStars` draws them in `Sky.shader` as the sheets' stars are drawn (their
   width `StarFigureWidth`, 1.3, the coarse sheet's), and the glass sea finds all four in its mirror (`Sea.shader`).
   The low sun's disc (`SkyCommon.hlsl`, `Atmosphere`): below `SunLowFrom` (the sun 0.1 of the way up, about 6
@@ -1083,13 +1097,33 @@ sums in `Scripts/Far/IceWall.cs` (`core/Tests.Far/IceWallTests.cs`), drawn by `F
   into four or two, each 0.3 to 0.55 of its size, drifting on with the rest (`Fragments`, `Into`).
 - **Every peer alike:** a strike's bite or shatter is a sum of its landing point, tick and burst (`IceStrikes.Landed`
   from `Meteors.Show`), so every peer makes the same ones; kept as a list (256 at most) and saved as text
-  (`IceBreaks.Text`, `Read`; the save's `ice`, version 26). One who joins later does not get them yet.
+  (`IceBreaks.Text`, `Read`; the save's `ice`, version 26). One who joins later gets them from the host (W27, below).
 - **Drawn** (`IceWallDrawn.Bites`): every 2 s the columns whose dent moved more than 0.1 m are placed again, their
   normals and shelter made again; the face rows pushed back, the rows behind kept behind the new face. The fresh face
   of a bite is blue as a calving's (`_IceBites`, `IceWall.shader`) and the surge at its foot drawn only where the bite is
   shallow (`IceSurge.shader`). The wall's solid within 1.5 km is made again when a dent moved, baked on a worker
   (`Physics.BakeMesh`) and swapped in when done, so a boat sails into the bite. The drifting ice is made again when the
   broken ice changes (`IceBreaks.Changes`).
-- **Checks:** `node tools/measure/meteor/ice-bite.mjs [--film <folder>]` (the canoe 100 m before the face, a meteor
+- **The look, W27:** the calving's crack is no longer a box painted round the slab: it runs along the face's own joints
+  (`IceWall.shader`, `IceCalved`: down the column edges either side of the slab and along each column's block joint
+  nearest the slab's foot, the same joints `IceFace.hlsl`'s `IceBlocks` draws), grows from the top of one side round to
+  the other as the crack opens, branches up an inner column joint and out along a block joint beside it, broken into
+  short runs at first, a hairline that widens to about a metre at the last (as wide as it is, never held to a pixel at
+  distance, so from 600 m it is barely there and the trickles, the powder falling from the cracks, `IceCalvings`, and
+  the sound carry the warning); its gap dark at the middle and deep blue at its walls, its lip lit on the sunward side
+  and shadowed on the other. A bite is a hollow (`IceBreaks.Profile`): its back nearly flat, its walls falling across
+  about a column, each column's wall at its own place (`JagAt`), its back face fresh blue in streaks and its walls a
+  darker shaded blue (`IceWall.shader`). The calving's blocks are broken at their rims, lumped and flat-faceted, and keep
+  the face's paint as they fall and turn (their cut positions in `TEXCOORD3`, its fourth number -1 marking a slab: a material number for it, tried first, reached the wall too and streaked it while a slab fell). The near brash's chips are
+  lumps (`IceBrash.shader`: each sloped from its middle to a glassy blue side and a dark wet rim). The calving's spray
+  and cloud are torn into wisps and falling streaks (`Meteor/Shaders/IceSpray.shader`), not round puffs.
+- **One who joins later** asks the host for the broken ice as the game's world spawns on it (`NetWorld.IceAskRpc`), and
+  takes what it does not hold yet (`IceBreaks.Merge`, by id): the bites already made and the bergs already shattered.
+- **Checks:** `node tools/measure/meteor/ice-look.mjs <folder> [--only calving|bite|ring]` (W27: the same views each look
+  round at 2560x1440: seed 1's calving at its crack's stages from 100, 380 and 600 m, under grey, its fall, cloud and
+  blocks; a meteor bite at 100, 380 and 600 m in sun and grey, its chunks and the brash; `ring` films the calving's and a
+  bite's ring waves at real speed, the canoe 150 m off riding them, `ring-wave.mp4`); `node tools/make/net.mjs <folder> 120
+  local icelate` (the host breaks the wall and a berg alone, a joiner a minute later must hold both);
+  `node tools/measure/meteor/ice-bite.mjs [--film <folder>]` (the canoe 100 m before the face, a meteor
   cast at it: the bite, the face's solid moved back, its chunks drawn, saved and loaded, then the clock run on until
   it fills back; then a meteor on the nearest berg); `node tools/make/net.mjs <folder> 120 local ice`.

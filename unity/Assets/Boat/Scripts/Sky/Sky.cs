@@ -56,10 +56,8 @@ public partial class Sky : MonoBehaviour, IAirMaker
     public bool GustWarning => !double.IsNaN(gustStrikes) && GameClock.World >= gustStrikes - GustWarns && GameClock.World < gustStrikes;
 
     [Header("Sun and air")]
-    [Tooltip("The time of day (hours, 0-24): where the sun is. The test's 9 and 0 keys move it for now; the shared clock will later.")]
+    [Tooltip("The time of day where the eye is (hours, 0-24): an hour later for every 10 km east of home (W21). Put by hand, it stands there wherever the eye goes.")]
     public float hour = 15.5f;
-    [Tooltip("How far north of the equator (degrees): the sun's path across the sky.")]
-    public float latitude = DefaultLatitude;
     [Tooltip("How bright the sky is beside the sun's own light (the air's radiance is for sunlight of 1).")]
     public float exposure = 14f;
 
@@ -103,6 +101,10 @@ public partial class Sky : MonoBehaviour, IAirMaker
 
     public Vector2 PlaceHere => placeHere;
 
+    public float Latitude => Warmth.Latitude(placeHere.y);
+
+    public float HourHere => hour;
+
     /// <summary>Puts the hour by hand, and it stands there (a tool's view).</summary>
     public void SetHour(float h)
     {
@@ -143,17 +145,11 @@ public partial class Sky : MonoBehaviour, IAirMaker
     static readonly int[] PointerIds = { Shader.PropertyToID("_StarPointer0"), Shader.PropertyToID("_StarPointer1"), Shader.PropertyToID("_StarPointer2") };
     static readonly Color MoonTint = new(0.62f, 0.74f, 1f), NightGlow = new(0.010f, 0.014f, 0.026f);
 
-    // The night sky's own things (D15): the moon and its small moon where the day of the month puts
-    // them, the stars turned about the pole by the hour and the day of the year. And whose light it
-    // is: the sun's, or deep in the night the moon's (the same air and clouds, lit far more dimly:
-    // the view adjusts, Adapt). Returns the way to that light and its colour above the air.
     Vector3 NightSky(Vector3 sunDir, float baseIntensity, out Vector4 light)
     {
         double days = Days;
-        float month = (float)(days / monthDays % 1.0);
-        // The moon lags the sun by the day of the month (it rises about three hours later each night),
-        // and swings north and south of the sun's path.
-        MoonDirection = SunDirection(hour - 12f - month * 24f, latitude + 14f * Mathf.Sin(month * 2f * Mathf.PI * 1.07f + 1f));
+        float month = (float)(days / monthDays % 1.0), hourHere = HourHere, latitudeHere = Latitude;
+        MoonDirection = SunDirection(hourHere - 12f - month * 24f, latitudeHere + 14f * Mathf.Sin(month * 2f * Mathf.PI * 1.07f + 1f));
         MoonLit = 0.5f * (1f - Vector3.Dot(MoonDirection, sunDir));
         Night = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.04f, -0.2f, sunDir.y));
 
@@ -163,10 +159,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         var up = Vector3.Cross(side, MoonDirection);
         var small = (MoonDirection + (side * Mathf.Cos(round) + up * (0.35f * Mathf.Sin(round))) * (r * 4.2f)).normalized;
 
-        // The stars' sphere: turned about the pole once a day and once more a year.
-        var pole = new Vector3(0f, Mathf.Sin(latitude * Mathf.Deg2Rad), Mathf.Cos(latitude * Mathf.Deg2Rad));
-        float turned = (float)((days * (1.0 + 1.0 / yearDays)) % 1.0) * 360f;
-        var toStars = Matrix4x4.Rotate(Quaternion.AngleAxis(-turned, pole));
+        var toStars = Matrix4x4.Rotate(Quaternion.AngleAxis(-NightStars.Turned(hourHere), NightStars.Pole(NightStars.HomeLatitude)) * Quaternion.Inverse(NightStars.Tipped(latitudeHere)));
         SetV(StarXId, toStars.GetRow(0));
         SetV(StarYId, toStars.GetRow(1));
         SetV(StarZId, toStars.GetRow(2));
@@ -568,7 +561,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
             using (Cost.Of("Sky.Here"))
             {
                 Here = force ?? WeatherCells.At(seed, at, unwrapped, systems);
-                BreezeHere = LandAndSeaBreeze.At(seed, at, HourAt(GameClock.World), Pace.Settings);
+                BreezeHere = LandAndSeaBreeze.At(seed, at, HourAt(GameClock.World, at), Pace.Settings);
                 OwnWindHere = WeatherCells.Wind(seed, at, systems, out still, out calm);
             }
             CalmHere = calm;
@@ -596,16 +589,16 @@ public partial class Sky : MonoBehaviour, IAirMaker
 
         // The sun: where the time of day puts it, its light as it is above the air (the sky shader
         // takes the air's colour off it for each cloud's height).
-        if (dayByClock && Application.isPlaying) hour = (float)(Days % 1.0 * 24.0);
+        if (dayByClock && Application.isPlaying) hour = Warmth.LocalHour((float)(Days % 1.0 * 24.0), at.x);
         this.now.hourByHand = !(dayByClock && Application.isPlaying);
         float baseIntensity = sun != null ? (sunIntensity >= 0f ? sunIntensity : sun.intensity) : 1f;
-        var dir = NightSky(SunDirection(hour, latitude), baseIntensity, out var lightNow);
-        if (Mathf.Abs(Mathf.DeltaAngle(hour * 15f, airHour * 15f)) > 0.75f || float.IsNaN(airHour))
+        var dir = NightSky(SunDirection(HourHere, Latitude), baseIntensity, out var lightNow);
+        if (Mathf.Abs(Mathf.DeltaAngle(HourHere * 15f, airHour * 15f)) > 0.75f || float.IsNaN(airHour))
         {
             // The sun moved: the water's picture of the sky and the ambient light catch up now.
             nextProbe = 0f;
         }
-        if (GameClock.Reached(nextAir) || Mathf.Abs(Mathf.DeltaAngle(hour * 15f, airHour * 15f)) > 0.75f || float.IsNaN(airHour)) Air(dir, lightNow);
+        if (GameClock.Reached(nextAir) || Mathf.Abs(Mathf.DeltaAngle(HourHere * 15f, airHour * 15f)) > 0.75f || float.IsNaN(airHour)) Air(dir, lightNow);
         var sunLight = lightNow * adapt;
         // Under a veil the sun reaching the lower clouds is dimmer.
         SetF(SunDimId, hereLook.y);
@@ -654,7 +647,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     void Air(Vector3 dir, Vector4 sunLight)
     {
         nextAir = GameClock.Next(0.5f);
-        airHour = hour;
+        airHour = HourHere;
         var s = new Vector3(sunLight.x, sunLight.y, sunLight.z);
         Vector3 horizonSum = Vector3.zero, topSum = Vector3.zero;
         for (int i = 0; i < 8; i++)
@@ -666,7 +659,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         }
         // Adjust to the light: as the horizon dims below its brightness at noon, brighten everything,
         // but only partly (the square root), so dusk is still dusk.
-        if (noonHorizon < 0f) noonHorizon = Luminance(Atmosphere.Sky(new Vector3(1f, 0.035f, 0f).normalized, SunDirection(12f, latitude)));
+        if (noonHorizon < 0f) noonHorizon = Luminance(Atmosphere.Sky(new Vector3(1f, 0.035f, 0f).normalized, SunDirection(12f, DefaultLatitude)));
         adapt = Mathf.Clamp(Mathf.Sqrt(noonHorizon / Mathf.Max(Luminance(horizonSum / 8f), 1e-6f)), 1f, 8f);
         s *= adapt;
         // (By night the sky is never quite black: its own faint glow, more under a moon.)
@@ -701,15 +694,13 @@ public partial class Sky : MonoBehaviour, IAirMaker
 
     [System.NonSerialized] NightStars.Figure figure;
     [System.NonSerialized] int figureSeed = int.MinValue;
-    [System.NonSerialized] float figureLatitude = float.NaN;
 
     public NightStars.Figure Figure()
     {
-        if (figureSeed != seed || figureLatitude != latitude)
+        if (figureSeed != seed)
         {
-            figure = NightStars.Plan(seed, latitude);
+            figure = NightStars.Plan(seed);
             figureSeed = seed;
-            figureLatitude = latitude;
         }
         return figure;
     }
@@ -777,7 +768,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     void Gust()
     {
         now.world = GameClock.World;
-        now.hour = hour;
+        now.hour = HourHere;
         now.drivesSea = driveSea;
         now.firstBreeze = FirstBreezeNow;
         now.gustComing = GustComing;
@@ -791,7 +782,9 @@ public partial class Sky : MonoBehaviour, IAirMaker
     public SeaWeather PastAt(SeaWeather seaNow, double time) =>
         WeatherHere.Past(seaNow, time, seed, placeHere, drift, force, held, pastSystems ??= new WeatherCells.Systems(), Pace.Settings, FirstBreezeNow);
 
-    public float HourAt(double world) => dayByClock && Application.isPlaying ? Pace.Settings.HourAt(world, Shift) : hour;
+    public float HourAt(double world) => dayByClock && Application.isPlaying ? Pace.Settings.HourAt(world, Shift) : Mathf.Repeat(hour - Warmth.HoursEast(placeHere.x), Warmth.HoursADay);
+
+    public float HourAt(double world, Vector2 place) => Warmth.LocalHour(HourAt(world), place.x);
 
     public LandAndSeaBreeze.Here BreezeHere { get; private set; }
 
@@ -826,7 +819,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     {
         int islands = IslandPlan.FocusSeed;
         var pace = Pace.Settings;
-        landDay = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(pace[LandAndSeaBreeze.SeaBreezeFrom] - 1.5f, pace[LandAndSeaBreeze.SeaBreezeFrom] + 2f, hour)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(pace[LandAndSeaBreeze.SeaBreezeTo] - 2.5f, pace[LandAndSeaBreeze.SeaBreezeTo] - 0.5f, hour))) * LandAndSeaBreeze.Stilled(Here.storm);
+        landDay = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(pace[LandAndSeaBreeze.SeaBreezeFrom] - 1.5f, pace[LandAndSeaBreeze.SeaBreezeFrom] + 2f, HourHere)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(pace[LandAndSeaBreeze.SeaBreezeTo] - 2.5f, pace[LandAndSeaBreeze.SeaBreezeTo] - 0.5f, HourHere))) * LandAndSeaBreeze.Stilled(Here.storm);
         if (islands != IslandPlan.AnySeed && force == null && landCloudTops > 0f && landDay > 0f) IslandPlan.Near(islands, at, LandCloudsGather + LandCloudsMargin, lands);
         else lands.Clear();
         LandCloudsNow(at);
@@ -865,7 +858,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     void BreezeWater(Vector2 at)
     {
         var pace = Pace.Settings;
-        float h = HourAt(GameClock.World);
+        float h = HourAt(GameClock.World, at);
         float sea = LandAndSeaBreeze.SeaShape(h, pace) * (pace[LandAndSeaBreeze.SeaBreeze] > 0f ? 1f : 0f), land = LandAndSeaBreeze.LandShape(h, pace) * (pace[LandAndSeaBreeze.LandBreeze] > 0f ? 1f : 0f);
         float front = pace[LandAndSeaBreeze.BreezeKm] * 1000f * (sea >= land
             ? LandAndSeaBreeze.Front(h, pace[LandAndSeaBreeze.SeaBreezeFrom], pace[LandAndSeaBreeze.SeaBreezeMost], pace[LandAndSeaBreeze.SeaBreezeTo])

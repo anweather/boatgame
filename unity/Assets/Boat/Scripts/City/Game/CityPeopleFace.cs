@@ -34,6 +34,7 @@ public sealed class CityPeopleFace : ICityPeople
         var drawn = stalls != null ? new List<(Vector2 at, Vector2 facing)>(stalls) : null;
         var rooms = floors != null ? new List<(Vector2 building, Vector2 at, Vector2 front, float width, float depth)>(floors) : null;
         if (making != null || plan == null) return;
+        centre = plan.centre;
         var shape = island ?? CityFaces.Islands?.Shape;
         int day = DayAt(GameClock.World);
         int mine = generation;
@@ -85,12 +86,14 @@ public sealed class CityPeopleFace : ICityPeople
         }
     }
 
-    int DayAt(double world) => crowd != null ? (int)crowd.folk.talk.Day(world) : (int)new TalkSettings().Day(world);
+    Vector2 centre;
 
-    static float HourAt(double world)
+    int DayAt(double world) => crowd != null ? (int)crowd.folk.talk.Day(world, centre) : (int)new TalkSettings().Day(world, centre);
+
+    float HourAt(double world)
     {
         var sky = SkyInScene.Handed;
-        return sky.Here ? sky.HourAt(world) : (float)((world / GameDay.Seconds * 24.0 + 7.0) % 24.0);
+        return sky.Here ? sky.HourAt(world, centre) : new TalkSettings().HourAt(world, centre);
     }
 
     bool DayFor(double world, out int day)

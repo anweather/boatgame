@@ -42,7 +42,7 @@ public static class LandAndSeaBreeze
 
         public override float Here(int seed, Vector2 place, double world, PaceSettings pace, float hourShift, WeatherCells.Systems s)
         {
-            var here = At(seed, place, pace.HourAt(world, hourShift), pace);
+            var here = At(seed, place, pace.HourAt(world, hourShift, place), pace);
             return here.share * Mathf.Max(here.sea, here.land);
         }
     }

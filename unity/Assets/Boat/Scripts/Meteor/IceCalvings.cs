@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The ice wall's calvings in play (W05, Far/IceCalving): on every machine alike, as the seed and the world's clock say, the calvings within Reach of the eye along the wall are heard and seen: cracks (Ice: crack) coming faster for 90 s while a dark crack opens round the slab on the face (IceWallDrawn.Calving), then ice trickling down its face with spray at its foot (Ice: trickle, MeteorLooks.Chips) for 25 s; then the slab, a piece of the face's own shape and paint cut out and backed in fresh blue, leans out and breaks into blocks as it falls (W06, IceCalving.PoseOf), each block throwing up a white burst where it meets the sea, diving and coming up to float (Ice: roar); the first throws up a dome of churned water and a cloud of spray and powder, and the brash it breaks spreads from the spot behind a ring of foam (IceBrashDrawn.Calved); and its ring wave goes into the sea (RingInSea), as high as its bulk, for a boat near the foot to ride; the face behind it fresh blue, fading over Fresh seconds. A meteor's bite (W07, IceBreaks.Bites) is played the same from its fall on, with no cracks before it, its slab from BittenLow of the face's height up, and every slab is cut from the face as it stood before it, bites and all. ICE lines in the log.
+// The ice wall's calvings in play (W05, Far/IceCalving): on every machine alike, as the seed and the world's clock say, the calvings within Reach of the eye along the wall are heard and seen: cracks (Ice: crack) coming faster for 90 s while a dark crack opens round the slab on the face (IceWallDrawn.Calving), then ice trickling down its face with spray at its foot (Ice: trickle, MeteorLooks.Chips) for 25 s; then the slab, a piece of the face's own shape and paint cut out and backed in fresh blue (W27: its blocks broken at their rims and lumped, flat-faceted, the face's paint kept on them as they fall, in their fourth texture coordinates, the last -1 for a slab), leans out and breaks into blocks as it falls (W06, IceCalving.PoseOf), each block throwing up a white burst where it meets the sea, diving and coming up to float (Ice: roar); the first throws up a dome of churned water and a cloud of spray and powder, and the brash it breaks spreads from the spot behind a ring of foam (IceBrashDrawn.Calved); and its ring wave goes into the sea (RingInSea), as high as its bulk, for a boat near the foot to ride; the face behind it fresh blue, fading over Fresh seconds. A meteor's bite (W07, IceBreaks.Bites) is played the same from its fall on, with no cracks before it, its slab from BittenLow of the face's height up, and every slab is cut from the face as it stood before it, bites and all. ICE lines in the log.
 public class IceCalvings : MonoBehaviour
 {
     public const float Reach = 6000f, Seen = 15000f, LookEvery = 1f, Fresh = 1800f, Step = 2.5f, Proud = 0.3f, Levels = 8;
@@ -35,6 +35,7 @@ public class IceCalvings : MonoBehaviour
     public int Fallen { get; private set; }
 
     public IceCalving.Calving? Nearest { get; private set; }
+
 
     static long KeyOf(in IceCalving.Calving c) => ((long)c.stretch << 32) ^ c.k;
 
@@ -163,6 +164,11 @@ public class IceCalvings : MonoBehaviour
             float share = (float)s.crack / s.cracks.Count;
             Sounds.Once("Ice: crack", high, 0.55f + 0.45f * share, 0.8f + 0.4f * Seeded.Unit(seed, c.stretch, s.crack, 7590), CrackNear, CrackFar);
             Heard++;
+            if (share > 0.3f && World.Distance(new Vector2(eye.x, eye.z), new Vector2(c.x, s.face)) < 4000f)
+            {
+                float along = Mathf.Lerp(s.x0, s.x1, Seeded.Unit(seed, c.stretch, s.crack, 7594));
+                MeteorLooks.Chips(new Vector3(along, Mathf.Lerp(s.low, s.top, 0.55f + 0.4f * Seeded.Unit(seed, c.stretch, s.crack, 7595)), s.face - 2f), 0.8f + 2.5f * share, 0.5f + share);
+            }
             if (s.crack == 0) Debug.Log($"ICE calving at ({c.x:0}, {s.face:0}) of {c.width:0} m by {s.top - s.low:0} m: the first crack at {now:0.0}, it falls at {c.at:0.0}");
             s.crack++;
         }
@@ -287,7 +293,19 @@ public class IceCalvings : MonoBehaviour
                 back[i, j] = new Vector3(x, y + broken, face - o + c.thick);
             }
         }
+        int key = Mathf.RoundToInt(b.x0 * 4f) ^ (Mathf.RoundToInt(b.y0 * 4f) << 12);
+        float Jag(int i, int j, int salt) => Seeded.Unit(seed, key + i * 977, j, salt) - 0.5f;
+        for (int i = 0; i < columns; i++)
+            for (int j = 0; j < n; j++)
+            {
+                bool endI = i == 0 || i == columns - 1, endJ = j == 0 || j == n - 1;
+                var rim = new Vector3(endI ? Jag(i, j, 7597) * 1.8f : 0f, endJ ? Jag(i, j, 7598) * 1.6f : 0f, 0f);
+                if (endI && endJ) rim += new Vector3(i == 0 ? 0.9f : -0.9f, j == 0 ? 0.8f : -0.8f, 0f);
+                front[i, j] += rim + new Vector3(0f, 0f, -Jag(i, j, 7599) * (endI || endJ ? 0.9f : 0.45f));
+                back[i, j] += rim + new Vector3(Jag(i, j, 7600) * 0.8f, Jag(i, j, 7601) * 0.8f, Jag(i, j, 7602) * 0.45f * c.thick);
+            }
         var points = new List<Vector3>();
+        var paint = new List<Vector3>();
         var uv = new List<Vector2>();
         var look = new List<Vector2>();
         var tris = new List<int>();
@@ -300,6 +318,7 @@ public class IceCalvings : MonoBehaviour
                 {
                     var p = at(i, j);
                     points.Add(p - middle);
+                    paint.Add(p);
                     uv.Add(new Vector2(p.x, row(i, j)));
                     look.Add(new Vector2(deep, shades[i]));
                 }
@@ -319,22 +338,36 @@ public class IceCalvings : MonoBehaviour
         for (int side = 0; side < 2; side++)
         {
             int i = side == 0 ? 0 : columns - 1, start = points.Count;
-            for (int j = 0; j < n; j++) { points.Add(front[i, j] - middle); uv.Add(new Vector2(front[i, j].x, 8f)); look.Add(new Vector2(12f, shades[i])); }
-            for (int j = n - 1; j >= 0; j--) { points.Add(back[i, j] - middle); uv.Add(new Vector2(back[i, j].x, 8f)); look.Add(new Vector2(12f, shades[i])); }
+            for (int j = 0; j < n; j++) { points.Add(front[i, j] - middle); paint.Add(front[i, j]); uv.Add(new Vector2(front[i, j].x, 8f)); look.Add(new Vector2(12f, shades[i])); }
+            for (int j = n - 1; j >= 0; j--) { points.Add(back[i, j] - middle); paint.Add(back[i, j]); uv.Add(new Vector2(back[i, j].x, 8f)); look.Add(new Vector2(12f, shades[i])); }
             for (int k = 1; k + 1 < 2 * n; k++)
             {
                 if (side == 0) { tris.Add(start); tris.Add(start + k + 1); tris.Add(start + k); }
                 else { tris.Add(start); tris.Add(start + k); tris.Add(start + k + 1); }
             }
         }
+        var facets = new List<int>(tris.Count);
+        var fp = new List<Vector3>(tris.Count);
+        var fpaint = new List<Vector4>(tris.Count);
+        var fuv = new List<Vector2>(tris.Count);
+        var flook = new List<Vector2>(tris.Count);
+        foreach (int t in tris)
+        {
+            facets.Add(fp.Count);
+            fp.Add(points[t]);
+            fpaint.Add(new Vector4(paint[t].x, paint[t].y, paint[t].z, -1f));
+            fuv.Add(uv[t]);
+            flook.Add(look[t]);
+        }
         var mesh = new Mesh { name = "Calving block" };
-        mesh.SetVertices(points);
-        mesh.SetUVs(0, uv);
-        mesh.SetUVs(1, look);
-        var none = new List<Vector3>(points.Count);
-        for (int i = 0; i < points.Count; i++) none.Add(Vector3.zero);
+        mesh.SetVertices(fp);
+        mesh.SetUVs(0, fuv);
+        mesh.SetUVs(1, flook);
+        var none = new List<Vector3>(fp.Count);
+        for (int i = 0; i < fp.Count; i++) none.Add(Vector3.zero);
         mesh.SetUVs(2, none);
-        mesh.SetTriangles(tris, 0);
+        mesh.SetUVs(3, fpaint);
+        mesh.SetTriangles(facets, 0);
         mesh.RecalculateNormals();
         mesh.RecalculateBounds();
         var go = new GameObject("Calving block");

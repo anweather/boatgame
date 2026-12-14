@@ -172,6 +172,7 @@
     <BoatTest Include="$(Game)Sky/Tests/GreatStormTests.cs" Project="sky" />
     <BoatTest Include="$(Game)Sky/Tests/HomeWindTests.cs" Project="sky" />
     <BoatTest Include="$(Game)Sky/Tests/NightSkyTests.cs" Project="sky" />
+    <BoatTest Include="$(Game)Sky/Tests/SunByPlaceTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Sailing/QuickRunTests.cs" Project="integration.sailing" Why="the raft sailed on the core's sea in the sky's wind (player's QuickRun, boats, sea, sky), held to the Unity run's numbers (T16)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/SeeFarTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/StormGradeTests.cs" Project="sky" />

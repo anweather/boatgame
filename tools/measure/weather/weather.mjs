@@ -125,7 +125,7 @@ string said = playing ? "the pace the game is playing at" : Pace.InFile(out _) ?
 var cam = UnityEngine.Camera.main;
 UnityEngine.Vector2? here = playing && cam != null ? new UnityEngine.Vector2(cam.transform.position.x, cam.transform.position.z) : (UnityEngine.Vector2?)null;
 return WeatherTables.Answer(new string[] { ${words.map((w) => JSON.stringify(String(w))).join(', ')} }, seed, pace, said,
-    sky != null ? sky.latitude : Sky.DefaultLatitude, sky != null ? sky.cloudBase : Sky.DefaultCloudBase, sky != null ? sky.cloudTop : Sky.DefaultCloudTop,
+    Sky.DefaultLatitude, sky != null ? sky.cloudBase : Sky.DefaultCloudBase, sky != null ? sky.cloudTop : Sky.DefaultCloudTop,
     sky != null && playing ? sky.HourShift : 0f, playing ? GameClock.World : 0.0, here);`;
 
 let editorReady = false;

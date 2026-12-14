@@ -126,10 +126,10 @@ return Pace.Settings.ToString() + "; the world's clock " + GameClock.World.ToStr
     console.log(`set: ${set}; the whole game ${times} times as fast`);
     const ahead = editor.text(await editor.evaluate(`var anywhere = PaceSettings.Default; anywhere[Storms.HomeShare] = 1f; return WeatherAhead.FirstReaches(1, ${crossing}, 0.0, 3.9f, Pace.Settings, 7200.0, 1.0).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " " + WeatherAhead.FirstReaches(1, ${crossing}, 0.0, 3.9f, anywhere, 7200.0, 1.0).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);`)).split(' ').map(Number);
     const rows = await sample(`var sky = SkyInScene.Handed.InScene; var v = UnityEngine.Object.FindFirstObjectByType<Village>(); var s = new WeatherCells.Systems();
-var c = WeatherAhead.At(1, ${crossing}, GameClock.World, Pace.Settings, sky.HourShift, sky.latitude, s);
-var cam = UnityEngine.Camera.main.transform.position; var h = WeatherAhead.At(sky.seed, new UnityEngine.Vector2(cam.x, cam.z), GameClock.World, Pace.Settings, sky.HourShift, sky.latitude, s);
+var c = WeatherAhead.At(1, ${crossing}, GameClock.World, Pace.Settings, sky.HourShift, sky.Latitude, s);
+var cam = UnityEngine.Camera.main.transform.position; var h = WeatherAhead.At(sky.seed, new UnityEngine.Vector2(cam.x, cam.z), GameClock.World, Pace.Settings, sky.HourShift, sky.Latitude, s);
 var inv = System.Globalization.CultureInfo.InvariantCulture;
-return string.Join(" ", GameClock.World.ToString("0.000", inv), sky.hour.ToString("0.0000", inv), Sky.SunDirection(sky.hour, sky.latitude).y.ToString("0.00000", inv), v != null && v.Lit ? "1" : "0",
+return string.Join(" ", GameClock.World.ToString("0.000", inv), sky.hour.ToString("0.0000", inv), Sky.SunDirection(sky.hour, sky.Latitude).y.ToString("0.00000", inv), v != null && v.Lit ? "1" : "0",
   c.strength.ToString("0.0000", inv), SeaInScene.Handed.InScene.weather.windStrength.ToString("0.0000", inv), h.strength.ToString("0.0000", inv), GameClock.Now.ToString("0.000", inv));`, 1160);
     const t0 = rows[0][0];
     console.log(`${rows.length} moments from ${f(t0)} s to ${f(rows.at(-1)[0])} s of the world's clock, ${f((rows.at(-1)[0] - t0) / (rows.length - 1), 2)} s apart on average`);

@@ -330,7 +330,7 @@ public static class WeatherTables
                 least = System.Math.Min(least, c.comes - fogs[i - 1].comes);
                 most = System.Math.Max(most, c.comes - fogs[i - 1].comes);
             }
-            float h = pace.HourAt(c.comes, 0f), fromDawn = Mathf.Abs(Mathf.DeltaAngle(h * 15f, Fog.DawnHour * 15f)) / 15f;
+            float h = pace.HourAt(c.comes, 0f, place), fromDawn = Mathf.Abs(Mathf.DeltaAngle(h * 15f, Fog.DawnHour * 15f)) / 15f;
             bool dawn = fromDawn <= 1f, rain = false;
             for (double t = c.comes - lead - hour; t <= c.comes + 1e-6 && !rain; t += 20.0)
                 rain = Fog.RainAtPlace(seed, place, pace.Weather(t), pace, s, out _, out _) > Fog.RainAt;
@@ -449,7 +449,7 @@ public static class WeatherTables
                 shortest = System.Math.Min(shortest, over);
             }
             double middle = double.IsNaN(st.leaves) ? st.arrives : 0.5 * (st.arrives + st.leaves);
-            float hour = pace.HourAt(middle, 0f);
+            float hour = pace.HourAt(middle, 0f, place);
             bool dark = Sky.SunDirection(hour, latitude).y < 0f;
             if (dark) night++;
             var signs = WeatherAhead.SignsBefore(seed, place, st.arrives, pace);

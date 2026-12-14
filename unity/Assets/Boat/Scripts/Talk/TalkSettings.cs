@@ -1,3 +1,5 @@
+using UnityEngine;
+
 // Every number the talk's rules use (D50), as fields, so play, the tests and the tool can each set their own: how near a wave opens talk and how near and how long a look earns a nod, how near and how often a person passing says why they are about, how far a voice carries, how long before a person says the same thing again, the hours of a person's day, and how directions are found and said.
 public sealed class TalkSettings
 {
@@ -29,6 +31,12 @@ public sealed class TalkSettings
     public long Moment(double now) => (long)System.Math.Floor(now / momentSeconds);
 
     public double Day(double now) => System.Math.Floor(now / daySeconds + startHour / 24.0);
+
+    public double Here(double now, Vector2 place) => now + Warmth.DaysEast(place.x) * daySeconds;
+
+    public double Day(double now, Vector2 place) => Day(Here(now, place));
+
+    public float HourAt(double now, Vector2 place) => HourAt(Here(now, place));
 
     public float HourAt(double now)
     {

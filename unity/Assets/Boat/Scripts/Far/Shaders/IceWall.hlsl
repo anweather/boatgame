@@ -15,7 +15,8 @@ float IceBitten(float x, out float deep)
     {
         if (i >= (int)_IceBiteCount) break;
         float4 b = _IceBites[i];
-        float inside = smoothstep(-3.0, 4.0, min(x - b.x, b.y - x));
+        float t = abs(x - 0.5 * (b.x + b.y)) / max(0.5 * (b.y - b.x), 1.0);
+        float inside = 1.0 - smoothstep(0.7, 0.97, t);
         fresh = max(fresh, b.z * inside);
         deep = max(deep, b.w * inside);
     }

@@ -2196,7 +2196,6 @@ MonoBehaviour:
   gustStrength: 0
   gustLeaves: 1
   hour: 15.5
-  latitude: 15
   exposure: 14
   dayByClock: 1
   monthDays: 8
