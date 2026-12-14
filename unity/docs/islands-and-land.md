@@ -930,6 +930,14 @@ Pictures and what the swap needs: `docs/design/studies/island-sizes/home/README.
   roughness (`FineBump`) and speckle, softer talus stones without rings. Judged by `python3 tools/views/near/cliff-score.py
   <views.json> <folder> <round> <scores.json>` (tone chart, colour, detail, clipping, upright grain against reference
   photos) over `tools/views/near/c186-cliff-look-views.txt` taken full size (`--game -views-saved --game 2560x1440`).
+- **Relief in the faces** (C187 round two): above `CliffFace.ReliefFrom` (12.5 m, over `ReliefOver`; below it the
+  notch's band keeps C185's small set-backs) each column stands out or sits back by up to `ProudColonnade` (0.55 m;
+  entablature 0.2, sheeted 0.35) and a broken piece sits back `SetBackLeast` to `SetBackLeast + SetBackMost` (0.25 to
+  1.35 m) in `SetBackShare` of pieces (`Break`); each column's face is two flat facets meeting at a seeded ridge
+  (`Facet`, slope up to `FacetSlope` 0.58, added to the field's slope bound), so columns meet in a V. The fine 0.5 m
+  mesh is drawn to `CliffRockStep.FineReach` 64 m (let go at 80). The paint shades column faces with the triangles'
+  own flat normals (`FlatFaces`), one turn a facet instead of a rounded one, more grain kept at a distance (`Seen`),
+  darker joints, lighter rock in sun and darker shade.
 
 ## The forest island's old shrine (B154)
 

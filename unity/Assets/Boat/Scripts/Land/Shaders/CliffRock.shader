@@ -30,7 +30,7 @@ Shader "Boat/Cliff Rock"
         float4 _CliffDip, _CliffCentre, _CliffJointsSize;
         TEXTURE2D(_CliffJoints);
 
-        static const float EndSize = 1.1, FineBump = 9.0, Speckle = 24.0, JointDark = 0.45, RockLift = 1.4, Wrap = 0.35, Bounce = 0.14, ShadeLeast = 0.3;
+        static const float EndSize = 1.1, FineBump = 9.0, Speckle = 24.0, Grit = 61.0, JointDark = 0.6, FlatFaces = 0.75, RockLift = 1.75, Wrap = 0.15, Bounce = 0.14, ShadeLeast = 0.22;
 
         float CliffHash(float2 p)
         {
@@ -54,7 +54,7 @@ Shader "Boat/Cliff Rock"
         float Seen(float3 p, float scale)
         {
             float px = length(fwidth(p));
-            return saturate(1.6 - px * scale * 2.5);
+            return saturate(2.0 - px * scale * 1.8);
         }
 
         float Octave(float3 p, float3 w, float scale)
@@ -159,7 +159,7 @@ Shader "Boat/Cliff Rock"
                 float h = CliffHash(float2(start * 7.31, b * 3.7 + face * 11.0));
                 float wide = (kind == 2 ? 0.06 : 0.035) + fwidth(foot) * 0.8;
                 joint = (1.0 - smoothstep(wide * 0.4, wide, edge)) * upright;
-                columnTint = lerp(0.6, 1.35, h);
+                columnTint = lerp(0.45, 1.5, h);
                 jointShade = (1.0 - smoothstep(wide, wide * 5.0, edge)) * upright;
                 facet = (h - 0.5) * (kind == 2 ? 0.7 : 1.6);
                 across = saturate(left / max(j.y, 0.05));
@@ -177,9 +177,10 @@ Shader "Boat/Cliff Rock"
             float weather = saturate(open * 0.8 - 0.25 + (grain - 0.5) * 0.5) * (kind <= 2 ? 0.3 : 0.15);
             float stain = CliffNoise(float2(s * 0.9 + face * 17.0, p.y * 0.04)) * 0.6 + CliffNoise(float2(s * 3.1, p.y * 0.12)) * 0.4;
             c = lerp(c * columnTint, weathered, weather);
-            c *= 0.8 + 0.4 * grain;
+            c *= 0.7 + 0.6 * grain;
             c *= 1.0 - JointDark * jointShade;
-            c *= 0.85 + 0.3 * Octave(p, w, Speckle);
+            c *= 0.7 + 0.6 * Octave(p, w, Speckle);
+            c *= 0.75 + 0.5 * Octave(p + 3.7, w, Grit);
             c *= lerp(0.9, 0.7, kind >= 3 ? 1.0 : 0.0) + lerp(0.2, 0.6, kind >= 3 ? 1.0 : 0.0) * fine;
             c *= lerp(1.0, 0.62, smoothstep(0.45, 0.75, stain) * upright);
             c *= 1.0 - 0.75 * joint;
@@ -264,11 +265,12 @@ Shader "Boat/Cliff Rock"
             }
 
             float3 bump = float3(Planar(p, w, 3.3) - 0.5, Planar(p + 7.0, w, 3.3) - 0.5, Planar(p + 13.0, w, 3.3) - 0.5) * Seen(p, 3.3);
-            bump += float3(Planar(p, w, FineBump) - 0.5, Planar(p + 5.0, w, FineBump) - 0.5, Planar(p + 11.0, w, FineBump) - 0.5) * Seen(p, FineBump) * 0.8;
+            bump += float3(Planar(p, w, FineBump) - 0.5, Planar(p + 5.0, w, FineBump) - 0.5, Planar(p + 11.0, w, FineBump) - 0.5) * Seen(p, FineBump) * 1.2;
+            bump += float3(Planar(p, w, Grit * 0.5) - 0.5, Planar(p + 2.0, w, Grit * 0.5) - 0.5, Planar(p + 9.0, w, Grit * 0.5) - 0.5) * Seen(p, Grit * 0.5) * 0.8;
             float3 turned = n;
             if (facet != 0.0)
             {
-                float a = facet + (across - 0.5) * 0.9;
+                float a = facet + (step(0.5, across) - 0.5) * 0.5 * abs(facet);
                 float ca = cos(a), sa = sin(a);
                 turned = normalize(float3(n.x * ca - n.z * sa, n.y, n.x * sa + n.z * ca));
             }
@@ -328,6 +330,10 @@ Shader "Boat/Cliff Rock"
                 #endif
                 float3 p = input.positionWS;
                 float3 n = normalize(input.normalWS);
+                float3 flat = normalize(cross(ddy(p), ddx(p)));
+                flat *= sign(dot(flat, n) + 1e-4);
+                float faceted = (1.0 - saturate(abs(n.y) * 2.5)) * step(input.paint.a, 0.25) * FlatFaces;
+                n = normalize(lerp(n, flat, faceted));
                 Rocked r = RockAt(p, n, input.paint, input.along);
                 float open = input.paint.r;
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
