@@ -889,7 +889,28 @@ sums in `Scripts/Far/IceWall.cs` (`core/Tests.Far/IceWallTests.cs`), drawn by `F
   Upright bumps (1.1 by 2.6 m) and a fine grain add to them up close.
 - **The strata** are 2.6 to 7.6 m thick (1.2 to 4.7 before), with sharper edges, and run on along the face for about
   70 m at a strength. The dirt is grainy within a band.
-- **Pictures:** `node tools/views/water.mjs <folder> 2 14 tools/views/far/ice-wall-r4-views.txt` (200, 80 and 40 m off).
+- **Pictures:** `node tools/views/water.mjs <folder> 2 14 tools/views/far/ice-wall-r5-views.txt` (200, 80 and 40 m off, and 80 m along the face toward the sun).
 - **Frame rate:** a second named bench view, `ice-close`, stands 80 m off the face looking up. On 2026-12-13, at
   2560x1440 on the PC with an Editor open, the median of three: `ice-wall` 278 fps (281 at round three), `ice-close`
   278 (293).
+
+### The ice wall close up, round five (W03)
+
+- **Why it looked soft:** no texture is stretched over it and no anti-aliasing smears it (MSAA off, no post
+  anti-aliasing, render scale 1). The round-four sheets were taken by `views/water.mjs` from the Editor's Game view at
+  1280x720, half the screen's size, and the face's finest detail was smooth value noise near 0.35 m, with each facet one
+  flat tilt.
+- **The face's relief:** the fracture cells stand upright, as a tidewater face breaks (16 by 34 m, 4.5 by 12, 1.3 by
+  3.6, 0.4 by 1). About half of each level's cells are bevelled at their edge (`IceBevelTilt`). The bevel is a few
+  centimetres to 16 cm wide and never under one and a half pixels, so an edge is crisp near and does not shimmer far.
+  Upright edges bevel most. Creased noise fluted upright (`IceCreased`, 25 cm by 1.2 m and 8 by 30 cm) adds relief and
+  dark creases (`cavity`) once a pixel is under about 3 cm. The smallest cells' own tilts are a hint only, so they
+  draw no net of polygons.
+- **Glints:** fresh ice and a few of the smallest facets catch the sun (`IceGlint`, the wall only, not its mirror). They
+  show looking along the face toward a low sun.
+- **Less blotch:** the hollows' blue and the blotches are a third of round four's.
+- **Pictures:** `tools/views/far/ice-wall-r5-crop-views.txt` through `views/views.mjs --game -views-saved --game
+  2560x1440`: the build's own frames at 40 and 15 m, for 1:1 crops.
+- **Frame rate:** on 2026-12-13, at 2560x1440 with no Editor open (an Editor left in Play mode by a picture tool held
+  the graphics card at 86% and cost the bench up to a third), median of three: `ice-wall` 275 fps (round four 271),
+  `ice-close` 272 (269).

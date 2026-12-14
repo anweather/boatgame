@@ -88,7 +88,7 @@ Shader "Boat/IceWall"
                 else
                 {
                     IceSurface s = IceShaped(input.uv.x, p.y - ICE_SEA_LEVEL, n, input.uv.y);
-                    colour = IceLit(p, s.n, FaceColour(input.uv.x, p.y - ICE_SEA_LEVEL, deep, input.look.y, s.n, s, input.uv.y), deep, s.hollow);
+                    colour = IceLit(p, s.n, FaceColour(input.uv.x, p.y - ICE_SEA_LEVEL, deep, input.look.y, s.n, s, input.uv.y), deep, s.hollow) + IceGlint(p, s.n, s.gloss * (1.0 - deep));
                 }
                 return half4(AiredToward(DulledFar(colour, p, 0.0), p), 1.0);
             }
