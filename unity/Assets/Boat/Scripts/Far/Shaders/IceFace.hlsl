@@ -208,7 +208,7 @@ IceSurface IceShaped(float x, float y, float3 n, float row)
         float rugged2 = lerp(lerp(0.15, 0.8, smoothstep(0.4, 0.7, IceNoise2(face / float2(7.0, 11.0) + 8.0))), 1.0, shattered) * lerp(1.0, 0.15, slab);
         float3 b1 = IceBumps(face * float2(1.0, 0.6), 1.1, 2.3);
         float3 b2 = IceBumps(face * float2(1.0, 0.75), 0.42, 7.9);
-        float2 bumpGrad = b1.yz * float2(1.0, 0.6) * 0.5 + b2.yz * float2(1.0, 0.75) * 0.2;
+        float2 bumpGrad = b1.yz * float2(1.0, 0.6) * 0.5 + b2.yz * float2(1.0, 0.75) * 0.2 + IceBumps(face, 0.16, 4.4).yz * 0.05 * saturate(1.6 - pixel * 25.0);
         grad += bumpGrad * rugged2 * mid;
         sky *= 1.0 - saturate(0.5 - b1.x - b2.x * 0.6) * 0.3 * rugged2 * mid;
     }
@@ -218,7 +218,7 @@ IceSurface IceShaped(float x, float y, float3 n, float row)
 #endif
     [branch] if (grainy > 0.0)
     {
-        grad += (IceBumps(face, 0.16, 4.4).yz * 0.035 + IceBumps(face, 0.05, 9.1).yz * 0.012) * grainy;
+        grad += IceBumps(face, 0.05, 9.1).yz * 0.014 * grainy;
     }
     float2 grit = floor(face / 0.018);
     float gritOn = step(0.93, IceHash(grit.x * 1.731 + grit.y * 57.3));
@@ -297,7 +297,7 @@ half3 FaceColour(float x, float y, float deep, float fresh, float3 n, IceSurface
     ice = lerp(ice, half3(0.12, 0.22, 0.25), washed * 0.5);
     float cap = smoothstep(ICE_SNOW_ROW - 0.4, ICE_SNOW_ROW + 0.25, row);
     float ledge = saturate(smoothstep(0.55, 0.85, n.y) * saturate((y - 12.0) / 6.0) + s.shelf * saturate((y - 6.0) / 6.0) * (1.0 - s.slab) * 0.85);
-    half3 snow = half3(0.95, 0.96, 0.98) * lerp(0.94, 1.02, IceNoise2(face / float2(2.0, 1.5)));
+    half3 snow = half3(0.9, 0.91, 0.93) * lerp(0.94, 1.02, IceNoise2(face / float2(2.0, 1.5)));
     return lerp(ice, snow, saturate(cap + ledge));
 }
 
@@ -340,7 +340,7 @@ half3 IceLit(float3 p, float3 n, half3 ice, float deep, float hollow, float sunK
     float facing = saturate(0.45 + 0.7 * n.y + 0.5 * dot(n.xz, normalize(light.direction.xz + 1e-4)));
     float open = (0.4 + 0.6 * facing) * skyKept * skyKept;
     half3 body = ice * lerp(half3(1.0, 1.0, 1.0), half3(0.93, 0.97, 1.0), (1.0 - sunLit) * 0.6);
-    half3 lit = light.color * sunLit * 0.92 + sky * 2.0 * shade * open * lerp(1.0, 0.6, deep) * (1.0 - 0.25 * hollow) + 0.006;
+    half3 lit = light.color * sunLit * 0.8 + sky * 1.85 * shade * open * lerp(1.0, 0.6, deep) * (1.0 - 0.25 * hollow) + 0.006;
     half3 fill = light.color * wrap * sunHere * (1.0 - sunKept) * 0.3 * skyKept;
     lit += fill;
     half3 glow = half3(0.05, 0.28, 0.5) * light.color * sunHere * (1.0 - sunLit) * thin * 0.18;
