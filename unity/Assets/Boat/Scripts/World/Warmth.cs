@@ -39,8 +39,11 @@ public static class Warmth
     static readonly float[] ColdestAir = { -12f, -3f, 8f, 23f, 25f, 26f };
     static readonly float[] SeaByRow = { -1.5f, 0f, 10f, 26f, 28f, 29f };
 
-    public static float LocalHour(float homeHour, float x) =>
-        Mathf.Repeat(homeHour + HoursADay * World.Toward(World.HomeCentre.x, x) / World.Around, HoursADay);
+    public static float HoursEast(float x) => HoursADay * World.Toward(World.HomeCentre.x, x) / World.Around;
+
+    public static double DaysEast(float x) => HoursEast(x) / HoursADay;
+
+    public static float LocalHour(float homeHour, float x) => Mathf.Repeat(homeHour + HoursEast(x), HoursADay);
 
     public static float Latitude(float y)
     {

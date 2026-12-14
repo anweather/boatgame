@@ -411,7 +411,8 @@ public static class Fog
             double start = from + k * Look + Seeded.Fog(seed, i, j, g, k, 13) * AfterRain * hour;
             if (Fits(start)) return Made(start, AfterRainStops);
         }
-        double dawn = (System.Math.Ceiling((lo / pace.DaySeconds + pace.startHour / 24.0 - DawnHour / 24.0 - DawnFrom / 24.0)) + DawnHour / 24.0 - pace.startHour / 24.0) * pace.DaySeconds;
+        double east = Warmth.DaysEast(site.x);
+        double dawn = (System.Math.Ceiling((lo / pace.DaySeconds + pace.startHour / 24.0 + east - DawnHour / 24.0 - DawnFrom / 24.0)) + DawnHour / 24.0 - pace.startHour / 24.0 - east) * pace.DaySeconds;
         for (; dawn + DawnFrom * hour < hi; dawn += pace.DaySeconds)
         {
             double start = dawn + (DawnFrom + DawnSpan * Seeded.Fog(seed, i, j, g, (long)System.Math.Round(dawn), 14)) * hour;

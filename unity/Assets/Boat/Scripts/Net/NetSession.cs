@@ -523,9 +523,9 @@ public class NetSession : MonoBehaviour, IPlayTogether
         if (sky != null)
         {
             sb.Append(string.Format(inv, " storm={0:0.0000} stormnow={1:0.0000}", sky.Here.storm,
-                WeatherAhead.At(sky.seed, new Vector2(eye.x, eye.z), GameClock.World, pace, sky.HourShift, sky.latitude, new WeatherCells.Systems()).storm));
+                WeatherAhead.At(sky.seed, new Vector2(eye.x, eye.z), GameClock.World, pace, sky.HourShift, sky.Latitude, new WeatherCells.Systems()).storm));
             sb.Append(string.Format(inv, " calm={0:0.0000}", sky.CalmHere));
-            sb.Append(string.Format(inv, " sun={0:0.0} windspeed={1:0.00}", Mathf.Asin(Sky.SunDirection(sky.hour, sky.latitude).y) * Mathf.Rad2Deg, theSea.Here ? theSea.Weather.WindSpeed : -1f));
+            sb.Append(string.Format(inv, " sun={0:0.0} windspeed={1:0.00}", Mathf.Asin(Sky.SunDirection(sky.hour, sky.Latitude).y) * Mathf.Rad2Deg, theSea.Here ? theSea.Weather.WindSpeed : -1f));
             sb.Append(string.Format(inv, " fog={0:0.0000} see={1:0.0}", sky.FogHere, sky.SeeHere));
         }
         foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))

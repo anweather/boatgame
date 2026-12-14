@@ -28,7 +28,7 @@ public static partial class WeatherAhead
         var drifted = WeatherCells.Steering(seed) * 8f;
         var l = WeatherCells.At(seed, place, new Vector2((float)(drifted.x * weather), (float)(drifted.y * weather)), s);
         var own = WeatherCells.Wind(seed, place, s, out float still, out float calm);
-        float hour = pace.HourAt(world, hourShift);
+        float hour = pace.HourAt(world, hourShift, place);
         var breeze = LandAndSeaBreeze.At(seed, place, hour, pace);
         var wind = LandAndSeaBreeze.Blow(own, l.storm, breeze, still);
         var fog = global::Fog.At(seed, place, weather, pace);

@@ -35,5 +35,5 @@ public static partial class TalkTowns
         });
     }
 
-    public static TalkSign SignAt(int seed, Vector2 at, double world, TalkSettings s) => Sign(Here(seed, at, world, s.HourAt(world)), Here(seed, at, world + RisingSeconds, s.HourAt(world + RisingSeconds)));
+    public static TalkSign SignAt(int seed, Vector2 at, double world, TalkSettings s) => Sign(Here(seed, at, world, s.HourAt(world, at)), Here(seed, at, world + RisingSeconds, s.HourAt(world + RisingSeconds, at)));
 }

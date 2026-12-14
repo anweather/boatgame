@@ -93,9 +93,9 @@ public class TourRunner : MonoBehaviour
     {
         var sky = SkyInScene.Handed;
         if (!sky.Here) return "";
-        float landed = sky.HourAt(arrived), sunUp = Mathf.Asin(Sky.SunDirection(landed, sky.Latitude).y) * Mathf.Rad2Deg;
+        float landed = sky.HourAt(arrived, sky.PlaceHere), sunUp = Mathf.Asin(Sky.SunDirection(landed, sky.Latitude).y) * Mathf.Rad2Deg;
         return string.Format(System.Globalization.CultureInfo.InvariantCulture, " | set out at {0}, landed at {1}, the sun {2:0} deg up",
-            Clock(sky.HourAt(from)), Clock(landed), sunUp);
+            Clock(sky.HourAt(from, sky.PlaceHere)), Clock(landed), sunUp);
     }
 
     static string Clock(float hour)
