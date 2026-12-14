@@ -980,4 +980,13 @@ sums in `Scripts/Far/IceWall.cs` (`core/Tests.Far/IceWallTests.cs`), drawn by `F
   cracks are gone from the wall (the mirror keeps them, and skips the blocks), and the 0.16 m bump octave is gone, to
   pay for the blocks.
 - **Frame rate** (a build, the Editor shut, a quiet card, median of three at 2560x1440), 2026-12-14: round seven
-  `ice-wall` 253 fps, `ice-close` 247; round eight 269, 259.
+  `ice-wall` 253 fps, `ice-close` 247; round eight 269, 259; round nine 261, 249.
+- **Round nine, light and colour** (under a grey sky it was dull grey where the photos glow pale cyan; in sun the shade
+  was grey, not blue, and the brightest patches clipped; up close the blocks read as flat pasted panels):
+  - light that the ice scatters comes out blue wherever the sun does not reach (`IceLit`'s `scattered`, by the sky's
+    light), and the body of ice in shade is bluer;
+  - under cloud the sky's light into the ice is lifted further (`clouded`: the sun's light weak beside the sky's);
+  - a soft shoulder (`IceShoulder`) above 0.78 so sunlit ice no longer clips to pure white;
+  - each block's edges melt round (0.55 m) and its joints darken on both sides, in place of round eight's thin teal
+    walls; tone runs across a block (a fresh blue break covers only part of it), with dirty runs down it;
+  - the spray at the foot (`IceSurge`) is three turned octaves with a ragged top, not square puffs.

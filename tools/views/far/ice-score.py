@@ -3,8 +3,9 @@ import sys, json, math
 from PIL import Image, ImageFilter
 import numpy as np
 REF='C:/Users/Andrew/Development/boatgame/unity/Builds/pictures/W03/refs/'
-def load(path, box, width=1200):
+def load(path, box, width=1200, scaled=False):
     a = Image.open(path).convert('RGB')
+    if box and scaled: box = [int(v * a.width / 2560) for v in box]
     if box: a = a.crop(box)
     h = int(a.height * width / a.width)
     return a.resize((width, h), Image.LANCZOS)
@@ -41,7 +42,7 @@ if __name__ == '__main__':
     res = json.load(open(out)) if __import__('os').path.exists(out) else {}
     res[rnd] = {}
     for v in views:
-        r = stats(load(REF + v['ref'], v['ref_box'])); o = stats(load(folder + '/' + v['ours'] + '.png', v['box']))
+        r = stats(load(REF + v['ref'], v['ref_box'])); o = stats(load(folder + '/' + v['ours'] + '.png', v['box'], scaled=True))
         c = compare(o, r)
         res[rnd][v['name']] = dict(ours={k: x for k, x in o.items() if k != 'q'}, ref={k: x for k, x in r.items() if k != 'q'}, **c)
         print(f"{v['name']:16} tone {c['chart_distance']:5.1f}  ours {o['p5']:.0f}/{o['p50']:.0f}/{o['p95']:.0f} sd{o['spread']:.0f}  ref {r['p5']:.0f}/{r['p50']:.0f}/{r['p95']:.0f} sd{r['spread']:.0f}  "
