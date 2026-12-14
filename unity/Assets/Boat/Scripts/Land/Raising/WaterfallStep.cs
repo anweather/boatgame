@@ -77,7 +77,7 @@ public sealed class WaterfallStep : RaisingStep
     {
         var g = island.Of<Made>();
         foreach (var mesh in new[] { g.sheet, g.pool, g.stream, g.mist })
-            if (mesh != null) Object.Destroy(mesh);
+            RaisedIsland.Destroy(mesh);
         g.sheet = g.pool = g.stream = g.mist = null;
     }
 
