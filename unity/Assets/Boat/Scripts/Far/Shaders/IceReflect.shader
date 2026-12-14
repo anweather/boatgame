@@ -76,7 +76,7 @@ Shader "Boat/IceReflect"
                 float3 n = normalize(input.normalWS);
                 float deep = saturate(input.look.x / 28.0);
                 IceSurface s = IceShaped(input.uv.x, p.y - ICE_SEA_LEVEL, n, input.uv.y);
-                half3 colour = IceLit(p, s.n, FaceColour(input.uv.x, p.y - ICE_SEA_LEVEL, deep, input.look.y, s.n, s, input.uv.y), deep, s.hollow);
+                half3 colour = IceLit(p, s.n, FaceColour(input.uv.x, p.y - ICE_SEA_LEVEL, deep, input.look.y, n, s, input.uv.y), deep, s.hollow, s.sun, s.sky);
                 colour *= half3(0.78, 0.86, 0.9) * lerp(0.85, 1.05, ripple);
                 return half4(AiredToward(DulledFar(colour, m, 0.0), m), alpha);
             }
