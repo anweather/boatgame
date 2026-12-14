@@ -602,6 +602,15 @@ and the sailing word follows once in brackets.
   top lit. Basalt stands in columns, each flow of them ending at a **flow top**, a set-back band of broken rock. A
   **fallen block** lies at the cliff's foot, as large as the joints it came away from.
 
+**Notch**, **talus**, **wave-cut platform**, **dyke**, **colonnade**, **entablature** and **the recess behind the fall** (C184)
+: A **notch** is the hollow the sea cuts along a cliff's foot a little above the still water, the rock over it hanging
+  until it falls. **Talus** is the heap of broken rock at a cliff's foot, at its angle of rest; the bigger pieces are
+  fallen blocks. The **wave-cut platform** is the flat rock the sea leaves at about low water as the face goes back. A
+  **dyke** is an upright wall of harder rock through the beds, left standing as an arch or a stack. A **colonnade** is a
+  lava flow's lower part of thick upright columns, an **entablature** its upper part of thin crooked ones. **The recess
+  behind the fall** is the hollow worn into soft beds under a fall's hard cap, deep enough to walk behind the water
+  (`ForestCliffs`, `docs/design/studies/cliffs.md`).
+
 **The sea's reach**, **embankment**, **boardwalk** and **mooring**
 : How high the sea runs up a great city's shore (C41, `CityShore`): the game has no tide, so it is the surf's highest
   run-up, 1.2 m (0.4 of a 4 m sea), less only inside a reef away from the channel the city dredged through it. No street,

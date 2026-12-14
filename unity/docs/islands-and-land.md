@@ -861,6 +861,19 @@ Pictures and what the swap needs: `docs/design/studies/island-sizes/home/README.
   41 degrees from the sun's opposite, for the rainbow), `tools/views/near/b151-falls-views.txt`; bench views
   `falls-pool` and `falls-sea`.
 
+## The forest island's cliffs (C184, the model; drawn in C185)
+
+- **What:** the forest island's weather shore and the rock behind its fall, cut once as the island is made by the sea,
+  falling rock, the rain and frost (`docs/design/studies/cliffs.md`), kept as a signed distance beside the height map
+  so it holds notches, overhangs, caves, arches and the hollow behind the fall. Plain C# in `Scripts/LandPlan/`:
+  `CliffBeds` (the lava beds from the seed, pinned at the fall), `IslandFlow` (each ground cell's drained area),
+  `CliffFrame` (along the foot, out to sea, up), `CliffFace` (the rows, the top and floor grids, the fallen blocks, each
+  process a method), `ForestCliffs` (`Of(plan)`: the sea's zone and the fall's, their run, `Distance`, `BedAt`).
+- **Not yet in play:** nothing draws or collides with it until C185; the island's height map is unchanged.
+- **Cost:** about 1.4 s for seed 1 on the PC (timed by `forest-cliffs`; its test counts the rows stepped), so C185 makes it off the game's thread.
+- **Tests** `core/Tests.Landplan/ForestCliffsTests.cs`; pictures `dotnet run --project core/Islands -c Release --
+  forest-cliffs <folder> [seed]` (slices, plan, views).
+
 ## The forest island's old shrine (B154)
 
 - **The plan** (`OldShrine`, `Scripts/LandPlan/OldShrine.cs`, plain C#, `OldShrineTests` in the core): on the ledge's
