@@ -17,7 +17,7 @@ It is not the weather, the sea or anything drawn: only what everything may use.
   assembly.
 - **Shaders:** `Shaders/KitIndoors.hlsl` (the rooms' light, which the material library's `Kit.shader` and the boats' `Sail.shader` reach by
   a relative include); `Shaders/ValleyCells.hlsl` (I26b: the valley isle's cells as `Land.shader` and `Grass.shader` draw
-  them, from what `GroundCells` sets; nothing where they are 0 or none are set). **Tests:** `core/Tests.World/` (`SeededTests`, `UnityMathTests`, the save folder, stand-ins, levels, doors); its Unity tests in `Tests/`, its own test assembly `Boat.World.Tests` (R26): `ClockAsksTests`, `SettingsTests`.
+  them, from what `GroundCells` sets; nothing where they are 0 or none are set). **Tests:** `core/Tests.World/` (`SeededTests`, `UnityMathTests`, `WarmthTests`, the save folder, stand-ins, levels, doors); its Unity tests in `Tests/`, its own test assembly `Boat.World.Tests` (R26): `ClockAsksTests`, `SettingsTests`.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run` (a world change picks most projects), the lint, `node
   tools/make/compile.mjs`; the quick scripted run (`node tools/check/tour.mjs quick`) when the clock, the hash or the wrap moves.
 - **Gotchas:** a number from the seed comes from `Seeded`, never a new hash, and a replaced variant keeps its old copy in
@@ -28,5 +28,15 @@ It is not the weather, the sea or anything drawn: only what everything may use.
   A size given on the command line (`SizeGiven`, the tools') and `-detail` (the benchmark's) are not kept;
   `-settings-window <w> <h>` is kept as the menu would keep it (a test). `Settings.Keys` names every key it keeps, for a
   test that must leave PlayerPrefs as it found them.
+- **The world's warmth (`Warmth`, W09, D57):** the air's and the sea's temperature in degrees, a pure sum every module may
+  read and nothing stores. `Warmth.At(place, homeHour, ground, cloud, height, declination)` gives both (`Air` and `Sea`
+  alone too); `homeHour` is home's hour from the sky's pace (`pace.HourAt(world, 0)`), the place's own hour worked out
+  inside (`LocalHour`: an hour later for every 10 km east). `ground` is `Sea`, `Island` (twice the sea's day swing) or
+  `Sand` (2.2 times, a degree cooler on average); `cloud` 0..1 halves the swing when whole; `height` in metres, 0.65
+  degrees colder a 100 m. `Latitude(y)` and `SunAtNoon(y, declination)` are the sun's (home 15, the wall 60, the sand
+  coast 0); `DailyMean(y)` is the biome's share. The rows are the study's table (`docs/design/studies/temperature-and-ice.md`,
+  section 3), by km south of the ice wall's line (`WallLine`, the far view's `IceWall.Line`; a test in `Tests.Far` holds
+  them together); home's row sits at home's own place, so home reads 29 at 14 h and 23 at 5 h exactly. `declination` is
+  0 until there are seasons. Nothing reads it yet (W21 to W26 will). Tests: `core/Tests.World/WarmthTests.cs`.
 - **`Cost.Report`:** each name's milliseconds a frame since the last report, dearest first; it starts the count again.
 - **Doc:** `../../../../docs/game-clock.md`; the assemblies: `../../../../../docs/design/MODULES.md`.
