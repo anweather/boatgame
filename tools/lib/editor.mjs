@@ -1,4 +1,4 @@
-// Drives the open Unity Editor on this project through the `unity` command line: always this project's Editor, waits with a deadline, and a clear error when it does not answer. Play mode is always begun with the Game view's gizmos off (T24), so no tool's film or picture shows the speakers' icons.
+// Drives the open Unity Editor on this project through the `unity` command line: always this project's Editor, waits with a deadline, and a clear error when it does not answer. Play mode is always begun with the Game view's gizmos off (T24), so no tool's film or picture shows the speakers' icons. A snippet given to evaluate may run twice (seen with B293's line: a toggle called once came back undone), so code that changes the game must be safe to run again (set a state, guard a toggle by the state it changes).
 import { execFile } from 'node:child_process';
 import { unityDir } from './machine.mjs';
 

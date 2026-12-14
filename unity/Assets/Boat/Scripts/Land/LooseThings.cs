@@ -135,9 +135,9 @@ public class LooseThings : MonoBehaviour
 
     public Loose MakeNew(LooseKind kind, Vector3 at, Quaternion turn) => MakeThing(kind, nextId++, at, turn);
 
-    public Loose MakeThing(LooseKind kind, int id, Vector3 at, Quaternion turn) => kind == LooseKind.Flax ? MakeBundle(id, at, turn) : kind == LooseKind.Torch ? MakeTorch(id, at, turn) : kind == LooseKind.Mould ? MakeMould(id, at, turn) : kind == LooseKind.Timber ? MakeTimber(id, at, turn) : kind == LooseKind.Resin ? MakeResin(id, at, turn) : MakeSail(kind, id, at, turn);
+    public Loose MakeThing(LooseKind kind, int id, Vector3 at, Quaternion turn) => kind == LooseKind.Flax ? MakeBundle(id, at, turn) : kind == LooseKind.Torch ? MakeTorch(id, at, turn) : kind == LooseKind.Mould ? MakeMould(id, at, turn) : kind == LooseKind.Timber ? MakeTimber(id, at, turn) : kind == LooseKind.Resin ? MakeResin(id, at, turn) : kind == LooseKind.Fish ? MakeFish(id, at, turn) : MakeSail(kind, id, at, turn);
 
-    public static bool Made(int kind) => kind == (int)LooseKind.Flax || kind == (int)LooseKind.OldSail || kind == (int)LooseKind.WovenSail || kind == (int)LooseKind.Torch || kind == (int)LooseKind.Mould || kind == (int)LooseKind.Timber || kind == (int)LooseKind.Resin;
+    public static bool Made(int kind) => kind == (int)LooseKind.Flax || kind == (int)LooseKind.OldSail || kind == (int)LooseKind.WovenSail || kind == (int)LooseKind.Torch || kind == (int)LooseKind.Mould || kind == (int)LooseKind.Timber || kind == (int)LooseKind.Resin || kind == (int)LooseKind.Fish;
 
     static Material Wood()
     {
@@ -185,6 +185,25 @@ public class LooseThings : MonoBehaviour
     }
 
     static readonly Color Amber = new(0.78f, 0.45f, 0.08f);
+
+    public Loose MakeFish(int id, Vector3 at, Quaternion turn)
+    {
+        var go = new GameObject("Fish");
+        go.transform.SetPositionAndRotation(at, turn);
+        go.AddComponent<CapsuleCollider>().direction = 2;
+        var c = go.GetComponent<CapsuleCollider>();
+        c.height = Haul.FishLength;
+        c.radius = Haul.FishThick * 0.4f;
+        var body = Bare(go.transform, PrimitiveType.Sphere, "Body", new Vector3(Haul.FishThick * 0.55f, Haul.FishThick, Haul.FishLength * 0.8f), Quaternion.identity);
+        body.sharedMaterial = BuildingKit.Of(KitLook.Shell);
+        var tail = Bare(go.transform, PrimitiveType.Cube, "Tail", new Vector3(0.01f, Haul.FishThick * 0.9f, Haul.FishThick * 0.6f), Quaternion.Euler(45f, 0f, 0f));
+        tail.transform.localPosition = new Vector3(0f, 0f, -Haul.FishLength * 0.45f);
+        tail.sharedMaterial = BuildingKit.Of(KitLook.Shell);
+        var x = Add(go.transform, LooseKind.Fish, Haul.FishMass, Haul.FishThick * 0.5f, id);
+        x.Moved = true;
+        nextId = Mathf.Max(nextId, id + 1);
+        return x;
+    }
 
     public Loose MakeResin(int id, Vector3 at, Quaternion turn)
     {
@@ -947,6 +966,7 @@ public class LooseThings : MonoBehaviour
         LooseKind.Torch => Torches.HeadThick * 0.5f,
         LooseKind.Mould => Moulds.Height * 0.5f,
         LooseKind.Resin => Haul.ResinSize * 0.375f,
+        LooseKind.Fish => Haul.FishThick * 0.4f,
         LooseKind.Timber => Haul.TimberRadius,
         _ => RolledSailThick * 0.5f,
     };
