@@ -912,6 +912,16 @@ Pictures and what the swap needs: `docs/design/studies/island-sizes/home/README.
 - **Cost:** about 1.4 to 1.7 s for seed 1 on the PC (timed by `forest-cliffs`; its test counts the rows stepped), made on a worker before the forest island's ground. The talus lies in round cones (`CliffFace.TalusAt`, `ConeShare`) and a fallen block lies on its flattest side, as low as its lowest corner's floor (`Settle`).
 - **Tests** `core/Tests.Landplan/ForestCliffsTests.cs`; pictures `dotnet run --project core/Islands -c Release --
   forest-cliffs <folder> [seed]` (slices, plan, views).
+- **Look rounds** (C186): the talus cones' size varies along the face (`CliffFace.Spread`, two seeded waves, `ConeLeast`
+  0.1 to `ConeMost` 1.8 of the talus), chipped rubble heaped on them (`Rubble`, about 1,900 blocks of 0.3 to 2.2 m on
+  seed 1), every fallen block cut by two seeded planes (`Chip`); the hollow behind the fall rounded in plan
+  (`RecessRound`); the spot under an overhang (`ForestCliffs.UnderOverhang`) has rock overhead whose lip is seen within
+  `UnderLipMost`, the sea clear ahead and a side open, and looks out along its own part of the face. The paint: colours
+  1.4 times lighter (`RockLift`), sunlight wrapped round rough faces (`Wrap`), light thrown up off the sea onto faces
+  that look down (`Bounce`), a dark band along every joint (`JointDark`), column ends on the roofs (`EndSize`), a finer
+  roughness (`FineBump`) and speckle, softer talus stones without rings. Judged by `python3 tools/views/near/cliff-score.py
+  <views.json> <folder> <round> <scores.json>` (tone chart, colour, detail, clipping, upright grain against reference
+  photos) over `tools/views/near/c186-cliff-look-views.txt` taken full size (`--game -views-saved --game 2560x1440`).
 
 ## The forest island's old shrine (B154)
 
