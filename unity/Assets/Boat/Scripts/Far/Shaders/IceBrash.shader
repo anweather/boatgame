@@ -101,11 +101,15 @@ Shader "Boat/IceBrash"
 
             void Field(float2 xz, float cover, float footprint, out Chip c, out float share, out float halo)
             {
-                Chip tiny = ChipsOf(xz, 0.45, cover * 0.7, 31.0, footprint);
                 Chip small = ChipsOf(xz, 1.1, cover, 0.0, footprint);
                 Chip big = ChipsOf(xz, 2.6, cover * 0.4, 17.0, footprint);
-                c = tiny;
-                if (small.inside > c.inside) c = small;
+                Chip tiny = small;
+                tiny.share = 0.0;
+                tiny.halo = 0.0;
+                tiny.inside = -1.0;
+                [branch] if (footprint < 0.25) tiny = ChipsOf(xz, 0.45, cover * 0.7, 31.0, footprint);
+                c = small;
+                if (tiny.inside > c.inside) c = tiny;
                 if (big.inside > c.inside) c = big;
                 share = saturate(max(max(small.share, big.share), tiny.share * 0.8));
                 halo = max(max(small.halo, big.halo), tiny.halo) * 0.18;
@@ -161,15 +165,15 @@ Shader "Boat/IceBrash"
                 Light sun = GetMainLight();
                 float sunny = saturate(dot(sun.color, half3(0.3, 0.4, 0.3)) * CloudShadow(p.xz) * shadow);
                 ice *= lerp(1.0, 0.4, sunny);
-                half3 colour = IceLit(p, n, ice, 0.0, 0.0, lerp(0.35, 1.0, shadow), 1.0);
-                half3 foamLit = IceLit(p, float3(0.0, 1.0, 0.0), half3(0.9, 0.93, 0.95) * lerp(1.0, 0.45, sunny), 0.0, 0.0, 1.0, 1.0);
-                float alpha = saturate(share);
-                half3 haloLit = IceLit(p, float3(0.0, 1.0, 0.0), half3(0.2, 0.5, 0.52), 0.3, 0.0, 1.0, 1.0);
-                colour = lerp(haloLit, colour, saturate(alpha / max(alpha + halo * (1.0 - alpha), 1e-3)));
-                alpha = saturate(alpha + halo * (1.0 - alpha));
-                float foamAlpha = saturate(foam) * (1.0 - alpha);
-                colour = (colour * alpha + foamLit * foamAlpha) / max(alpha + foamAlpha, 1e-3);
-                alpha = saturate(alpha + foamAlpha);
+                float chips = saturate(share);
+                float haloShare = halo * (1.0 - chips);
+                float foamShare = saturate(foam) * (1.0 - chips - haloShare);
+                float alpha = saturate(chips + haloShare + foamShare);
+                float whole = max(alpha, 1e-3);
+                half3 albedo = (ice * chips + half3(0.2, 0.5, 0.52) * haloShare + half3(0.9, 0.93, 0.95) * lerp(1.0, 0.45, sunny) * foamShare) / whole;
+                float onChips = chips / whole;
+                float3 lightN = normalize(lerp(float3(0.0, 1.0, 0.0), n, onChips));
+                half3 colour = IceLit(p, lightN, albedo, 0.3 * haloShare / whole, 0.0, lerp(1.0, lerp(0.35, 1.0, shadow), onChips), 1.0);
                 clip(alpha - 0.003);
                 return half4(AiredToward(DulledFar(colour, p, 0.0), p), alpha);
             }

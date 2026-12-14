@@ -20,6 +20,7 @@ public class IceBrashDrawn : MonoBehaviour
     float[] heights = new float[0];
     Vector3[] flow = new Vector3[0];
     int[] riders = new int[0];
+    int rode;
     Vector3[] moved = new Vector3[0];
 
     public static void Calved(Vector2 at, float width, float since) => Shader.SetGlobalVector(CalvedId, new Vector4(at.x, at.y, width, since));
@@ -71,35 +72,40 @@ public class IceBrashDrawn : MonoBehaviour
             riders = new int[points.Count];
         }
         points.CopyTo(moved);
+        rode = 0;
     }
 
     void Ride(Vector3 eye)
     {
         var surface = FarFaces.Surface?.Invoke();
-        if (surface == null) return;
-        int n = 0;
+        if (surface == null || points.Count == 0) return;
+        bool rodeBefore = rode > 0;
+        for (int k = 0; k < rode; k++) moved[riders[k]].y = 0f;
+        int rows = IceBrash.Rows.Length, columns = points.Count / rows;
+        float column = World.Toward(points[0].x, eye.x) / IceBrash.Each;
+        int span = Mathf.CeilToInt(IceBrash.RideWithin / IceBrash.Each) + 1;
+        int first = Mathf.Max(0, Mathf.FloorToInt(column) - span), last = Mathf.Min(columns - 1, Mathf.CeilToInt(column) + span);
         var at = new Vector2(eye.x, eye.z);
-        for (int i = 0; i < points.Count; i++)
-        {
-            var p = points[i];
-            bool rides = World.Distance(at, new Vector2(p.x, p.z)) < IceBrash.RideWithin;
-            if (!rides)
+        int n = 0;
+        for (int c = first; c <= last; c++)
+            for (int j = 0; j < rows; j++)
             {
-                moved[i].y = 0f;
-                continue;
+                int i = c * rows + j;
+                var p = points[i];
+                if (World.Distance(at, new Vector2(p.x, p.z)) >= IceBrash.RideWithin) continue;
+                places[n] = p;
+                riders[n] = i;
+                n++;
             }
-            places[n] = p;
-            riders[n] = i;
-            n++;
-        }
+        rode = n;
         if (n > 0) surface.SampleMany(places, n, heights, flow);
         for (int k = 0; k < n; k++)
         {
             int i = riders[k];
             float d = World.Distance(at, new Vector2(points[i].x, points[i].z));
-            moved[i].y = heights[k] * Mathf.Clamp01((IceBrash.RideWithin - d) / 60f);
+            moved[i].y = heights[k] * Mathf.Clamp01((IceBrash.RideWithin - d) / 40f);
         }
-        mesh.SetVertices(moved);
+        if (n > 0 || rodeBefore) mesh.SetVertices(moved);
     }
 
     void OnDisable() => NoneCalved();

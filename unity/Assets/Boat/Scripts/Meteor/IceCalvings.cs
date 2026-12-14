@@ -166,7 +166,7 @@ public class IceCalvings : MonoBehaviour
             {
                 MeteorLooks.Chips(new Vector3(along, Mathf.Lerp(s.low, s.top, 0.9f), s.face - 3f), 2f + 6f * share, 1.2f + share);
                 MeteorLooks.Splash(new Vector3(along, 0f, s.face - 4f), 1.5f + 2f * share, 3f + 6f * share, 2f);
-                MeteorLooks.IceCloud(new Vector3(along, 1f, s.face - 4f), 3f + 6f * share, 6f + 10f * share, 1.5f);
+                MeteorLooks.IceCloud(new Vector3(along, 1f, s.face - 4f), 3f + 6f * share, 6f + 10f * share, 1.5f, 160);
             }
             s.trickle++;
         }

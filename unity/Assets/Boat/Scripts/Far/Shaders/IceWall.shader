@@ -170,6 +170,7 @@ Shader "Boat/IceWall"
                 float4 positionCS : SV_POSITION;
                 float3 trueWS : TEXCOORD0;
                 float3 normalWS : TEXCOORD1;
+                float belowEye : SV_ClipDistance0;
             };
 
             NormalVaryings Vert(float4 positionOS : POSITION, float3 normalOS : NORMAL, float2 uv : TEXCOORD0, float2 look : TEXCOORD1)
@@ -177,6 +178,7 @@ Shader "Boat/IceWall"
                 NormalVaryings o;
                 o.trueWS = IceRocked(TransformObjectToWorld(positionOS.xyz), uv, look);
                 o.positionCS = TransformWorldToHClip(EarthBent(o.trueWS));
+                o.belowEye = _WorldSpaceCameraPos.y + 2.0 - o.trueWS.y;
                 o.normalWS = TransformObjectToWorldNormal(normalOS);
                 return o;
             }

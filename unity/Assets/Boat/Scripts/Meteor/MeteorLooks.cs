@@ -384,11 +384,11 @@ public static class MeteorLooks
         Wake.Splash(at, radius * 2f, SplashDepth * 2f);
     }
 
-    public static void IceCloud(Vector3 at, float width, float height, float seconds)
+    public static void IceCloud(Vector3 at, float width, float height, float seconds, int most = 900)
     {
         using var cost = Cost.Of("MeteorLooks.IceCloud");
         var holder = Holder("Ice cloud", at, seconds + 14f);
-        var cloud = Specks(holder, Spray, 900);
+        var cloud = Specks(holder, Spray, most);
         var main = cloud.main;
         main.duration = seconds;
         float up = Mathf.Sqrt(2f * 9.81f * height);
@@ -399,7 +399,7 @@ public static class MeteorLooks
         main.gravityModifier = 0.25f;
         var emission = cloud.emission;
         emission.rateOverTime = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(1f, 0.1f)));
-        emission.rateOverTimeMultiplier = 900f / Mathf.Max(seconds, 0.5f);
+        emission.rateOverTimeMultiplier = most / Mathf.Max(seconds, 0.5f);
         var shape = cloud.shape;
         shape.shapeType = ParticleSystemShapeType.Box;
         shape.scale = new Vector3(width, 2f, 6f);

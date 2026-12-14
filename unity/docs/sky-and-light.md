@@ -1035,6 +1035,12 @@ sums in `Scripts/Far/IceWall.cs` (`core/Tests.Far/IceWallTests.cs`), drawn by `F
   (`IceWallDrawn.Calving`), the slab tipping and falling ("Ice: roar"), the splash and cloud, the ring wave in the sea
   (`RingInSea`, Play mode) and the fresh blue face left behind for half an hour. `ICE` log lines.
 - **The look, round two (W06):**
+  - **Frame rate** (2560x1440, a build, the Editor shut, median of 3; W05 256.5 and 243.0): ice-wall 248.3, ice-close
+    232.0. What kept it there: the brash rides the swell only within 140 m and only its near columns are looked at
+    (`IceBrashDrawn.Ride`); its chips, halo and foam lit once (`IceLit`), its smallest chips only where they are bigger
+    than a quarter metre a pixel; the wall's DepthNormals pass (for the brash's depth test) clipped above 2 m over the
+    eye (`SV_ClipDistance0`: only what is below the horizon can hide the brash), which was 2.5% of ice-close alone; a
+    trickle's ice cloud 160 puffs, not 900.
   - **Shapes:** five kinds now (brash, 0.4 to 2 m, packed near the foot, the fifth); each piece's plan is an ellipse
     bent by seeded harmonics and one to three straight cuts (`IceDrift.PlanAt`), its sides lumped per vertex, bergs
     slumped to one side; every profile has a rounded rim, a waterline notch and a lip, and a skirt flaring out under
@@ -1044,7 +1050,7 @@ sums in `Scripts/Far/IceWall.cs` (`core/Tests.Far/IceWallTests.cs`), drawn by `F
     pieces take the sun's shadows.
   - **The brash at the foot** (`Far/IceBrash.cs`, `IceBrashDrawn`, `Shaders/IceBrash.shader`, laid by the sea's part):
     a band of sea 700 m out along the face drawn as angular Voronoi chips of three sizes, packed (75% cover) at the foot
-    and thinning over 160 m (`IceBrash.Cover`); within 260 m it rides the swell. It draws after the sea with its own depth
+    and thinning over 160 m (`IceBrash.Cover`); within 140 m it rides the swell. It draws after the sea with its own depth
     test against the scene's depth, which in Forward+ comes from the DepthNormals prepass: so `IceDrift` and `IceWall`
     have DepthNormals passes, and anything else that must hide the brash needs one too.
   - **No hitch at the hand-over:** the mesh is made on a worker with its normals, then uploaded a sixth a frame into a
