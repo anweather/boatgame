@@ -819,6 +819,21 @@ Checks: `core/Tests/StormRogueTests.cs` (the seed's places and times, the rate, 
 `tools/views/near/b163-rogue-views.txt` (the views' `rogue=<s>` raises one to peak s seconds in, `rogueahead=<m>` that
 far in front of the eye).
 
+
+### A freak wave at a boat (B292, D23)
+
+Besides the seed's rogues, a great storm aims one at a boat now and then, a chance moment: `FreakWaves` (`Scripts/World/`,
+the core's) begins the world's big-sea moment (`ChanceKind.BigSea`) for a boat with crew aboard (`Boat.Crew`) while the
+sea's strength is a great storm's, its sign that strength over 4.9; the chance book settles it (about one in 13 minutes
+of waiting), and never for a boat that met one within the hour (`FreakWaves.Hour`, saved with the game,
+`SaveGame.freakWaves`). An eased storm passes the waiting moment. When it happens `StormRoguesComing` raises the storm's
+rogue to peak where the boat will be (her drift over the last 10 s, `Drift`, times the rogue's time to peak), sent to
+every peer as `FreakSent`; it breaks aboard with B286's rule at three times the reach (`Meteors.FreakDeck`, 1.2 m).
+About 0.9 meet a boat in an hour of great storm (`FreakWaveTests`). Its sign 5 s before it peaks: a trough deeper than
+0.7 Hs opening ahead, the face behind it higher than the sea's significant height. `tools/measure/play/freak.mjs` films
+one from the ship's deck (head to sea, or `--beam`); the sea there is held with the sky's `driveSea` off, since the sky
+otherwise sets the sea's weather each frame.
+
 ## Water in the air as clouds, and plumes at the cliffs (B160)
 
 The storm sea study's phase 2 (`../../docs/design/studies/storm-sea-look.md`), for looks only, beside `Spray`'s specks:

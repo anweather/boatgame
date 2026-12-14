@@ -68,6 +68,7 @@ public class SaveGame
     public string aboardBoat = "";
     public string game;
     public ChanceShared chance;
+    public List<FreakWaves.Met> freakWaves = new();
     public List<PatchesSaved> patches = new();
     public string chart = "";
     public int islandsSeed;

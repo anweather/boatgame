@@ -1,4 +1,4 @@
-// The game's chance moments in play (D23, B289, B293): the one ChanceBook of a game, begun from the world's seed by the first thing that needs it; the keeper (the host, or a lone player) begins and settles the moments and sends its book to the others whenever it changes and every ResendEvery seconds (so one who joins late hears it), each other player follows the keeper's (ChanceBook.Join, then Heard) and never begins one; the book's budget is kept with the game (SaveGame.chance), and one loaded before the book is begun is kept for it. Plain C#, built in the core: the game hands it the clock, whether this machine keeps the world, whether others are here, and how to send.
+// The game's chance moments in play (D23, B289, B293, B292): the one ChanceBook of a game, begun from the world's seed by the first thing that needs it; the keeper (the host, or a lone player) begins and settles the moments and sends its book to the others whenever it changes and every ResendEvery seconds (so one who joins late hears it), each other player follows the keeper's (ChanceBook.Join, then Heard) and never begins one; the book's budget is kept with the game (SaveGame.chance), and one loaded before the book is begun is kept for it. Plain C#, built in the core: the game hands it the clock, whether this machine keeps the world, whether others are here, and how to send.
 public static class ChancesInPlay
 {
     public const double ResendEvery = 5.0;
@@ -10,6 +10,8 @@ public static class ChancesInPlay
     static ChanceShared? loaded;
 
     public static ChanceBook Book => book;
+
+    public static FreakWaves Freaks { get; private set; } = new();
 
     public static ChanceBook Of(int seed, double now)
     {
@@ -26,6 +28,7 @@ public static class ChancesInPlay
     public static void Forget()
     {
         book = null;
+        Freaks = new FreakWaves();
         loaded = null;
         following = false;
         sent = default;
