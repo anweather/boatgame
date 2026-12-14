@@ -151,5 +151,39 @@ Shader "Boat/IceWall"
             }
             ENDHLSL
         }
+
+        Pass
+        {
+            Name "DepthNormals"
+            Tags { "LightMode" = "DepthNormals" }
+            ZWrite On
+
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+
+            struct NormalVaryings
+            {
+                float4 positionCS : SV_POSITION;
+                float3 trueWS : TEXCOORD0;
+                float3 normalWS : TEXCOORD1;
+            };
+
+            NormalVaryings Vert(float4 positionOS : POSITION, float3 normalOS : NORMAL, float2 uv : TEXCOORD0, float2 look : TEXCOORD1)
+            {
+                NormalVaryings o;
+                o.trueWS = IceRocked(TransformObjectToWorld(positionOS.xyz), uv, look);
+                o.positionCS = TransformWorldToHClip(EarthBent(o.trueWS));
+                o.normalWS = TransformObjectToWorldNormal(normalOS);
+                return o;
+            }
+
+            half4 Frag(NormalVaryings input) : SV_Target
+            {
+                ClipBehindTheSea(input.trueWS);
+                return half4(normalize(input.normalWS), 0.0);
+            }
+            ENDHLSL
+        }
     }
 }

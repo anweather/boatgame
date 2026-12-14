@@ -1,0 +1,106 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// The brash at the ice wall's foot drawn (W06): IceBrash's band round the eye's longitude, made again after IceBrash.MoveBy of sailing along the wall, drawn in Boat/IceBrash after the sea; the band's points within IceBrash.RideWithin of the eye set on the sea's own swell (FarFaces.Surface) every frame, the rest on still water; a calving's spreading brash and foam ring handed to its shader (Calved).
+public class IceBrashDrawn : MonoBehaviour
+{
+    public Shader shader;
+
+    static readonly int CalvedId = Shader.PropertyToID("_IceCalved");
+    static readonly int CalvedSinceId = Shader.PropertyToID("_IceCalvedSince");
+
+    Mesh mesh;
+    MeshRenderer shown;
+    Material material;
+    float madeAt = float.NaN;
+    readonly List<Vector3> points = new();
+    readonly List<Vector2> uv = new();
+    readonly List<int> triangles = new();
+    Vector3[] places = new Vector3[0];
+    float[] heights = new float[0];
+    Vector3[] flow = new Vector3[0];
+    int[] riders = new int[0];
+    Vector3[] moved = new Vector3[0];
+
+    public static void Calved(Vector2 at, float width, float since) => Shader.SetGlobalVector(CalvedId, new Vector4(at.x, at.y, width, since));
+
+    public static void NoneCalved() => Shader.SetGlobalVector(CalvedId, new Vector4(0f, 0f, 0f, -1f));
+
+    void Update()
+    {
+        using var cost = Cost.Of("IceBrashDrawn.Update");
+        var cam = Camera.main;
+        if (cam == null || !FarFaces.Filled || shader == null) return;
+        var eye = cam.transform.position;
+        int seed = FarFaces.Islands.Seed;
+        bool near = IceWall.FaceZ(seed, eye.x) - eye.z < IceBrash.Out + 3000f;
+        if (shown != null) shown.enabled = near;
+        if (!near) return;
+        if (mesh == null || float.IsNaN(madeAt) || Mathf.Abs(World.Toward(madeAt, eye.x)) > IceBrash.MoveBy) Make(seed, eye.x);
+        Ride(eye);
+    }
+
+    void Make(int seed, float x)
+    {
+        if (mesh == null)
+        {
+            mesh = new Mesh { name = "Brash field", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+            mesh.MarkDynamic();
+            var go = new GameObject("Brash field");
+            go.transform.SetParent(transform, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            shown = go.AddComponent<MeshRenderer>();
+            material = new Material(shader) { name = "Brash field" };
+            shown.sharedMaterial = material;
+            shown.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+        madeAt = x;
+        IceBrash.Band(seed, x, points, uv, triangles);
+        mesh.Clear();
+        mesh.SetVertices(points);
+        mesh.SetUVs(0, uv);
+        mesh.SetTriangles(triangles, 0);
+        mesh.RecalculateNormals();
+        mesh.bounds = new Bounds(new Vector3(x, 0f, IceWall.Line - IceBrash.Out * 0.5f), new Vector3(2f * IceBrash.Reach + 100f, 20f, IceBrash.Out + 2f * IceWall.BayDeep + 400f));
+        if (moved.Length != points.Count)
+        {
+            moved = new Vector3[points.Count];
+            places = new Vector3[points.Count];
+            heights = new float[points.Count];
+            flow = new Vector3[points.Count];
+            riders = new int[points.Count];
+        }
+        points.CopyTo(moved);
+    }
+
+    void Ride(Vector3 eye)
+    {
+        var surface = FarFaces.Surface?.Invoke();
+        if (surface == null) return;
+        int n = 0;
+        var at = new Vector2(eye.x, eye.z);
+        for (int i = 0; i < points.Count; i++)
+        {
+            var p = points[i];
+            bool rides = World.Distance(at, new Vector2(p.x, p.z)) < IceBrash.RideWithin;
+            if (!rides)
+            {
+                moved[i].y = 0f;
+                continue;
+            }
+            places[n] = p;
+            riders[n] = i;
+            n++;
+        }
+        if (n > 0) surface.SampleMany(places, n, heights, flow);
+        for (int k = 0; k < n; k++)
+        {
+            int i = riders[k];
+            float d = World.Distance(at, new Vector2(points[i].x, points[i].z));
+            moved[i].y = heights[k] * Mathf.Clamp01((IceBrash.RideWithin - d) / 60f);
+        }
+        mesh.SetVertices(moved);
+    }
+
+    void OnDisable() => NoneCalved();
+}
