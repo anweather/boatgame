@@ -186,7 +186,7 @@ public class Meteors : MonoBehaviour
         }
     }
 
-    public const int CastSent = -1, GatherBegun = -20, GatherCast = -21, GatherCancelled = -22, StormRogueSent = -30;
+    public const int CastSent = -1, GatherBegun = -20, GatherCast = -21, GatherCancelled = -22, StormRogueSent = -30, FreakSent = -31;
 
     public MeteorFlight Cast(Vector3 from, Vector3 aim, int charge = 1)
     {
@@ -218,9 +218,9 @@ public class Meteors : MonoBehaviour
             return;
         }
         var cast = new MeteorCast(from.x, from.z, aim.x, aim.z, tick);
-        if (kind == CharmKind.Wave && on == StormRogueSent)
+        if (kind == CharmKind.Wave && (on == StormRogueSent || on == FreakSent))
         {
-            Here.RaiseStorm(from, aim, tick);
+            Here.RaiseStorm(from, aim, tick, on == FreakSent);
             return;
         }
         if (kind == CharmKind.Wave)
@@ -255,24 +255,26 @@ public class Meteors : MonoBehaviour
         return Raise(new MeteorCast(from.x, from.z, aim.x, aim.z, tick)) != null;
     }
 
-    public bool StormRogue(Vector3 focus, Vector2 wind, float hs, long risesAt)
+    public bool StormRogue(Vector3 focus, Vector2 wind, float hs, long risesAt, bool freak = false)
     {
         var from = new Vector3(focus.x, hs, focus.z);
         var way = new Vector3(wind.x, 0f, wind.y);
         if (Shared.Together)
         {
-            Shared.Send.Charm((int)CharmKind.Wave, from, way, risesAt, StormRogueSent, 0);
-            Debug.Log($"ROGUE storm at ({focus.x:0.0}, {focus.z:0.0}) rising at tick {risesAt}: sent to every peer");
+            Shared.Send.Charm((int)CharmKind.Wave, from, way, risesAt, freak ? FreakSent : StormRogueSent, 0);
+            Debug.Log($"ROGUE storm{(freak ? " freak" : "")} at ({focus.x:0.0}, {focus.z:0.0}) rising at tick {risesAt}: sent to every peer");
             return true;
         }
-        return RaiseStorm(from, way, risesAt) != null;
+        return RaiseStorm(from, way, risesAt, freak) != null;
     }
+
+    public static DeckBreak FreakDeck(StrikeRules r) => new(BreakingWater.Inflow, FreakWaves.ReachTimes * BreakingWater.Reach, BreakingWater.Surge, (float)r.RogueDeckSpray);
 
     public long TickNow => Play.TickAt(GameClock.World);
 
     public int TicksPerSecond => Play.Spell.TicksPerSecond;
 
-    WaveGroup RaiseStorm(Vector3 from, Vector3 way, long risesAt)
+    WaveGroup RaiseStorm(Vector3 from, Vector3 way, long risesAt, bool freak = false)
     {
         if (!RogueAllowedAt(from.x, from.z))
         {
@@ -281,11 +283,15 @@ public class Meteors : MonoBehaviour
         }
         var wave = StormRogues.At(from.x, from.z, risesAt, way.x, way.z, from.y, Play.Spell.TicksPerSecond);
         var r = Play.Rules;
-        SeaHeightSources.Add(new RingInSea(new RingRise(wave), r.RogueShallowShare, new DeckBreak((float)r.RogueDeckInflow, (float)r.RogueDeckReach, (float)r.RogueDeckSurge, (float)r.RogueDeckSpray)));
+        var deck = freak ? FreakDeck(r) : new DeckBreak((float)r.RogueDeckInflow, (float)r.RogueDeckReach, (float)r.RogueDeckSurge, (float)r.RogueDeckSpray);
+        SeaHeightSources.Add(new RingInSea(new RingRise(wave), r.RogueShallowShare, deck));
         Rogues.Add(wave);
-        Debug.Log($"ROGUE storm raised at tick {risesAt} at ({wave.X:0.0}, {wave.Z:0.0}), the sea {from.y:0.0} m: {wave.Length:0} m long, rising {wave.StartRadius:0} m upwind, peaking {StormRogues.Height(from.y):0.0} m over the sea {StormRogues.SecondsToPeak(from.y):0} s after it rises");
+        if (freak) Freaks++;
+        Debug.Log($"ROGUE storm{(freak ? " freak" : "")} raised at tick {risesAt} at ({wave.X:0.0}, {wave.Z:0.0}), the sea {from.y:0.0} m: {wave.Length:0} m long, rising {wave.StartRadius:0} m upwind, peaking {StormRogues.Height(from.y):0.0} m over the sea {StormRogues.SecondsToPeak(from.y):0} s after it rises");
         return wave;
     }
+
+    public int Freaks { get; private set; }
 
     public static bool RogueAllowedAt(double x, double z) => !MeteorTargets.OverLand(x, z, out _);
 

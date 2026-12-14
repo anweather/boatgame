@@ -585,6 +585,7 @@ public class PauseMenu : MonoBehaviour
                 homeGrown = IslandWorld.Current.Options.homeGrown,
                 ice = IceBreaks.Text(),
                 chance = ChancesInPlay.Saved,
+                freakWaves = ChancesInPlay.Freaks.Saved(),
             };
             if (raft != null)
             {
@@ -869,6 +870,7 @@ public class PauseMenu : MonoBehaviour
         if (theSky.Here) theSky.InScene.HourShift = save.hourShift;
         if (save.ChartKept) CrewChart.Load(save.chart);
         ChancesInPlay.Load(save.chance, GameClock.World);
+        ChancesInPlay.Freaks.Load(save.freakWaves);
         if (!IceBreaks.Read(save.IceKept ? save.ice : "")) Debug.Log("SAVE the broken ice would not read: none kept");
         else if (save.IceKept && save.ice.Length > 0) Debug.Log($"SAVE the broken ice read: {IceBreaks.Bites.Count} bites, {IceBreaks.Shatters.Count} shattered");
         if (cast != null && cast.Begun && save.castaway != null && save.castaway.begun) cast.Load(save.castaway);
