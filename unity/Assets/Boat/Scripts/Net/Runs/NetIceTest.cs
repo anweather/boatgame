@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 
-// A test of the ice broken playing together (W07, D19; tools/make/net.mjs <folder> 70 local ice), on both copies (-net-test-ice; it adds itself). The joiner casts a meteor at the ice wall's face (its cast goes to the keeper, who lands it and sends it to everyone), then the host casts one at the nearest berg before the wall; each copy logs the ice it holds (IceBreaks' text): both must hold the same bite and the same shattered berg. With -net-test-ice-late (W27, net.mjs icelate) the host casts both alone before anyone joins, and the joiner, come later, logs what it holds 15 s after it joined: the host's bites and shatter, sent with the join (NetWorld.IceAskRpc), none struck on its own copy.
+// A test of the ice broken playing together (W07, D19; tools/make/net.mjs <folder> 70 local ice), on both copies (-net-test-ice; it adds itself). The joiner casts a meteor at the ice wall's face (its cast goes to the keeper, who lands it and sends it to everyone), then the host casts one at the nearest berg before the wall; each copy logs the ice it holds (IceBreaks' text): both must hold the same bite and the same shattered berg. With -net-test-ice-late (W27, net.mjs icelate) the host casts both alone before anyone joins, and the joiner, come later, logs what it holds 5 s after it holds the host's broken ice, or a minute after it joined with none: the host's bites and shatter, sent with the join (NetWorld.IceAskRpc), none struck on its own copy.
 public class NetIceTest : MonoBehaviour
 {
     const double Begin = 20.0;
@@ -31,7 +31,7 @@ public class NetIceTest : MonoBehaviour
         if (Late && !host)
         {
             if (double.IsNaN(joinedAt)) joinedAt = GameClock.Now;
-            if (step == 0 && GameClock.Now - joinedAt > 15.0)
+            if (step == 0 && (IceBreaks.Bites.Count + IceBreaks.Shatters.Count > 0 && GameClock.Now - joinedAt > 5.0 || GameClock.Now - joinedAt > 60.0))
             {
                 Debug.Log($"NET ICE joiner holds {IceBreaks.Bites.Count} bites, {IceBreaks.Shatters.Count} shattered, {IceStrikes.Bitten + IceStrikes.Shattered} struck here: {IceBreaks.Text()}");
                 step = 3;
