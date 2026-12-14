@@ -998,3 +998,38 @@ sums in `Scripts/Far/IceWall.cs` (`core/Tests.Far/IceWallTests.cs`), drawn by `F
     to recesses and to cloud; the lift under cloud is read from the sun's own light (under 0.45 in brightness; a clear 15:30 sun is about 0.77, a grey sky's 0.1).
 - **Frame rate** (a build, the Editor shut, a quiet card, median of three at 2560x1440), 2026-12-14: round seven
   `ice-wall` 253 fps, `ice-close` 247; round eight 269, 259; round nine 261, 249; round ten 261, 247.
+
+## Drifting ice and the wall calving (W05)
+
+- **The plan, plain** (`Far/IceDrift.cs`, `Far/IceCalving.cs`, tested in `core/Tests.Far/IceDriftTests.cs`):
+  - **Where the ice is:** four kinds, bergs (16 to 44 m across), bergy bits (5 to 14), floes (2 to 22, flat, 0.35 to
+    0.7 m proud) and growlers (1 to 4), placed by the seed in slots of a frame that drifts west at `Speed` (0.15 m/s):
+    the big ones one in each 60 m slot at most, the small ones one in each 20 m slot, each slot asked by `Seeded`. None
+    past `FirstFrom` (12 km) off the face; densities a km2 rise toward it (bergs 0.3 to 4, bergy bits 25, floes 40 and
+    180, growlers 480 at the face's foot); each kind is drawn only within its `Reach` of the eye (bergs 9 km, growlers 900 m).
+    Pieces never overlap (a fine piece in a big one's room is dropped).
+  - **Clear of the face and the land:** a piece whose drift brings it within `Clear` (18 m) of the face or an island's
+    reach sinks out of sight over `ClearFade` (40 m) (`Clearance`, `Shown`), so the drift never puts ice through rock.
+  - **Its shape:** rings of sides round the piece and a cap (`Shape`); a berg tabular, domed or a pinnacle, with a
+    waterline notch where the sea has cut it.
+  - **Calving:** the face is cut into 250 m stretches; each calves once every one to two hours (`Every`), when and how
+    big from the seed and the clock (`Of`): a slab 12 to 50 m wide, 4 to 14 m thick, from the top or from part way down.
+    Its warning (D2): cracks for 90 s before, coming faster (`Cracks`), trickles of ice and spray for the last 25 s
+    (`Trickles`), the crack round the slab opening in the face (`CrackOpen`); then it tips (1.6 s) and falls, throwing a
+    ring wave 0.6 to 3.2 m high by its volume (`WaveOf`).
+- **Drawn** (`Far/IceDriftDrawn.cs`, `Shaders/IceDrift.shader`, laid by the sea's part): one mesh of every piece within
+  reach, made on a worker every 90 s or 300 m moved, the shader moving each piece with the drift and sinking it between
+  its sink now and 90 s on. The 512 nearest within 360 m ride the sea's own swell (`FarFaces.Surface`: their heights a
+  texture each frame); all rock and bob a little. White in sun with snow on the tops, blue in shade, blue veins and
+  cracks on bergs, clear dark growlers, a wet blue-green notch band at the waterline. Behind the sea's curve only past
+  1.5 km.
+- **Solid:** every piece 2 m or more across within 320 m of the eye has a convex collider moved with it each physics
+  step (`IceWallDrawn.Solid`, with the wall's own); `BoatAfloat.Touch` takes ice as hard as a reef: a hull with a hold is
+  holed ("Struck the ice"), the raft (awash) stopped. `node tools/measure/boats/ice-strike.mjs [--boat canoe|raft]
+  [--pictures <folder>]`: the canoe struck a 15.7 m floe at 4.3 knots, stopped, holed 0.49 L/s.
+- **The calving in play** (`Meteor/IceCalvings.cs`, laid by `IceCalvingsPart`): within 6 km of the eye, the cracks heard
+  ("Ice: crack"), the trickles ("Ice: trickle", chips and small splashes down the face), the wall's crack opening
+  (`IceWallDrawn.Calving`), the slab tipping and falling ("Ice: roar"), the splash and cloud, the ring wave in the sea
+  (`RingInSea`, Play mode) and the fresh blue face left behind for half an hour. `ICE` log lines.
+- **Views:** `tools/views/far/w05-ice-views.txt` (10 km, 2 km and at the foot, floes, two bergs);
+  `tools/views/far/w05-calving-film-views.txt` (seed 1's slab at x -105952, falling at 2435.6 s, filmed 55 s).
