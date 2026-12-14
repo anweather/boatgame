@@ -869,7 +869,14 @@ Pictures and what the swap needs: `docs/design/studies/island-sizes/home/README.
   `CliffBeds` (the lava beds from the seed, pinned at the fall), `IslandFlow` (each ground cell's drained area),
   `CliffFrame` (along the foot, out to sea, up), `CliffFace` (the rows, the top and floor grids, the fallen blocks, each
   process a method), `ForestCliffs` (`Of(plan)`: the sea's zone and the fall's, their run, `Distance`, `BedAt`).
-- **Not yet in play:** nothing draws or collides with it until C185; the island's height map is unchanged.
+- **Columns** (C185): each columned bed's joints from the seed (`CliffFace.Columns`): colonnade 0.5 to 3 m wide,
+  entablature 0.3 to 1 m, sheeted slabs wider; leaning and curving slowly along the face and twisting in the
+  entablature (`Shift`), each column broken at its own heights with pieces set back (`Break`), and their edges
+  rounded in the field (`FaceAt`). The collapse falls the same columns.
+- **The mesh** (C185, `CliffMesh`): surface nets over `ForestCliffs.Distance` a chunk at a time, each grid edge owned
+  by one chunk so chunks join with no gap, blocks the bounded field shows empty never sampled, each vertex projected
+  onto the surface, its bed kept for the paint. Tests `core/Tests.Landplan/CliffMeshTests.cs`.
+- **Not yet in play:** nothing draws or collides with it yet (the rest of C185); the island's height map is unchanged.
 - **Cost:** about 1.4 s for seed 1 on the PC (timed by `forest-cliffs`; its test counts the rows stepped), so C185 makes it off the game's thread.
 - **Tests** `core/Tests.Landplan/ForestCliffsTests.cs`; pictures `dotnet run --project core/Islands -c Release --
   forest-cliffs <folder> [seed]` (slices, plan, views).
