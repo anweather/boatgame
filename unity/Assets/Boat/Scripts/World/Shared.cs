@@ -34,6 +34,9 @@ public interface ISharedWorld
     void PatchDeed(int deed, Vector3 local, float reach);
     void ThingPatches(string thing, byte[] message);
     void ThingPatchesAsk(string thing);
+    void Chance(int kind, long place, double began, double quietUntil);
+    void LineState(string boat, bool trailed, bool baited);
+    void HaulLine(string boat);
     void BellRung(bool brought);
     void Switch(int kind);
     void SwitchSound(int kind);
@@ -86,6 +89,9 @@ public sealed class Alone : ISharedWorld
     public void PatchDeed(int deed, Vector3 local, float reach) { }
     public void ThingPatches(string thing, byte[] message) { }
     public void ThingPatchesAsk(string thing) { }
+    public void Chance(int kind, long place, double began, double quietUntil) { }
+    public void LineState(string boat, bool trailed, bool baited) { }
+    public void HaulLine(string boat) { }
     public void BellRung(bool brought) { }
     public void Switch(int kind) { }
     public void SwitchSound(int kind) { }
