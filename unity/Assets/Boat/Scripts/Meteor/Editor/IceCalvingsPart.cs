@@ -3,5 +3,9 @@ public class IceCalvingsPart : ScenePart
 {
     public override int Order => 307;
 
-    public override void Lay(SceneBuild scene) => scene.Get<Sea>("sea").gameObject.AddComponent<IceCalvings>();
+    public override void Lay(SceneBuild scene)
+    {
+        var calvings = scene.Get<Sea>("sea").gameObject.AddComponent<IceCalvings>();
+        calvings.spray = UnityEngine.Shader.Find("Boat/IceSpray");
+    }
 }

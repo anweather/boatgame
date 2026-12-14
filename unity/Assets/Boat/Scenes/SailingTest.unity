@@ -3118,6 +3118,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 927727c6f3b844a4f8ab14c106eb91b7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Boat.Meteor::IceCalvings
+  spray: {fileID: 4800000, guid: 7ef1b4e06c0bc2046b34928eac11169b, type: 3}
 --- !u!114 &4915436364342015
 MonoBehaviour:
   m_ObjectHideFlags: 0

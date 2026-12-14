@@ -10,6 +10,22 @@ public static class IceCalving
     public const float LeastWave = 0.6f, MostWave = 3.2f, WavePerVolume = 1f / 9000f, Gravity = 9.81f;
     const int Salt = 7500;
 
+    public const float Leans = 26f, Float = 1.1f, Dives = 0.32f, Settles = 2.5f, Drifts = 0.4f;
+
+    public struct Block
+    {
+        public float x0, x1, y0, y1;
+        public Vector3 middle;
+    }
+
+    public struct Pose
+    {
+        public Vector3 at;
+        public Quaternion turn;
+        public bool wet;
+        public float wetSince;
+    }
+
     public struct Calving
     {
         public int stretch;
@@ -113,5 +129,77 @@ public static class IceCalving
         return Mathf.Pow(Mathf.Clamp01((float)((t + CracksFor) / CracksFor)), 1.5f);
     }
 
+    public static float EntryOf(int seed, in Calving c, int i, in Block b, float low)
+    {
+        float t = Tips;
+        while (t < 30f && !PoseOf(seed, c, i, b, low, t).wet) t += 0.05f;
+        return t;
+    }
+
     public static float Tipped(float since, float falls) => Mathf.Clamp01(since / falls) * Mathf.Clamp01(since / falls);
+
+    public static void Blocks(int seed, in Calving c, float x0, float x1, float low, float top, float thick, List<Block> into)
+    {
+        into.Clear();
+        int kk = (int)(c.k % 1000003);
+        float wide = x1 - x0, high = top - low;
+        int across = wide < 22f ? 2 : 3, up = high < 35f ? 2 : 3;
+        var xs = new float[across + 1];
+        var ys = new float[up + 1];
+        xs[0] = x0; xs[across] = x1;
+        ys[0] = low; ys[up] = top;
+        for (int i = 1; i < across; i++) xs[i] = x0 + wide * (i + 0.5f * (Seeded.Unit(seed, c.stretch, kk * 7 + i, Salt + 20) - 0.5f)) / across;
+        for (int j = 1; j < up; j++) ys[j] = low + high * (j + 0.5f * (Seeded.Unit(seed, c.stretch, kk * 7 + j, Salt + 21) - 0.5f)) / up;
+        for (int i = 0; i < across; i++)
+            for (int j = 0; j < up; j++)
+                into.Add(new Block
+                {
+                    x0 = xs[i],
+                    x1 = xs[i + 1],
+                    y0 = ys[j],
+                    y1 = ys[j + 1],
+                    middle = new Vector3(0.5f * (xs[i] + xs[i + 1]) - c.x, 0.5f * (ys[j] + ys[j + 1]) - low, 0.5f * thick),
+                });
+    }
+
+    static Vector3 Leaned(Vector3 r, float degrees) => Quaternion.Euler(-degrees, 0f, 0f) * r;
+
+    public static Pose PoseOf(int seed, in Calving c, int i, in Block b, float low, float since)
+    {
+        int kk = (int)(c.k % 1000003);
+        float tb = Tips;
+        if (since <= tb)
+        {
+            float lean = Leans * Mathf.Clamp01(since / tb) * Mathf.Clamp01(since / tb);
+            return new Pose { at = Leaned(b.middle, lean), turn = Quaternion.Euler(-lean, 0f, 0f) };
+        }
+        float spin = 2f * Leans / tb;
+        float jx = Seeded.Unit(seed, c.stretch, kk * 13 + i, Salt + 22) - 0.5f, jy = Seeded.Unit(seed, c.stretch, kk * 13 + i, Salt + 23) - 0.5f, jz = Seeded.Unit(seed, c.stretch, kk * 13 + i, Salt + 24) - 0.5f;
+        var start = Leaned(b.middle, Leans);
+        var velocity = (Leaned(b.middle, Leans + spin * 0.01f) - start) / 0.01f + new Vector3(jx * 3f, 0f, -1.5f - 2f * (jy + 0.5f));
+        var spins = new Vector3(spin * (1f + 0.6f * jx), 40f * jy, 50f * jz);
+        float tau = since - tb;
+        float a = 0.5f * Gravity, vb = velocity.y, over = Mathf.Max(low + start.y, 0f);
+        float entry = (vb + Mathf.Sqrt(vb * vb + 4f * a * over)) / (2f * a);
+        var pose = new Pose();
+        if (tau <= entry)
+        {
+            pose.at = start + velocity * tau + Vector3.down * (a * tau * tau);
+            var angle = new Vector3(Leans, 0f, 0f) + spins * tau;
+            pose.turn = Quaternion.Euler(-angle.x, angle.y, angle.z);
+            return pose;
+        }
+        float wet = tau - entry;
+        var atEntry = start + velocity * entry + Vector3.down * (a * entry * entry);
+        float hitSpeed = velocity.y - 2f * a * entry;
+        var flat = new Vector3(velocity.x, 0f, velocity.z);
+        float floatAt = 0.12f * Mathf.Min(b.x1 - b.x0, b.y1 - b.y0);
+        float y = -low + floatAt * (1f - Mathf.Exp(-wet)) + Dives * hitSpeed / Float * Mathf.Sin(Float * wet) * Mathf.Exp(-wet / Settles);
+        pose.at = new Vector3(atEntry.x, y, atEntry.z) + flat * (1.2f * (1f - Mathf.Exp(-wet / 1.2f))) + new Vector3(0f, 0f, -Drifts * wet);
+        var turned = new Vector3(Leans, 0f, 0f) + spins * (entry + 1f - Mathf.Exp(-wet));
+        pose.turn = Quaternion.Euler(-turned.x, turned.y, turned.z);
+        pose.wet = true;
+        pose.wetSince = wet;
+        return pose;
+    }
 }

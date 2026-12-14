@@ -24,8 +24,11 @@ Shader "Boat/IceWall"
             float left = p.x - box.x + wobble, right = box.y - p.x + wobble, above = y - box.z + sag;
             if (above < -2.0 || left < -2.0 || right < -2.0 || y > box.w + 6.0) return colour;
             float edge = min(min(abs(left), abs(right)), abs(above));
-            float width = 0.15 + 1.1 * _IceCalveState.x;
+            float seen = length(fwidth(p));
+            float width = max(0.15 + 1.4 * _IceCalveState.x, seen * (1.2 + 2.0 * _IceCalveState.x) * saturate(_IceCalveState.x * 4.0));
             float crack = (1.0 - smoothstep(width * 0.4, width, edge)) * saturate(_IceCalveState.x * 3.0);
+            float leaning = left > 0.0 && right > 0.0 && above > 0.0 ? saturate(1.0 - (box.w - y) / max(box.w - box.z, 1.0)) * _IceCalveState.x * _IceCalveState.x : 0.0;
+            colour *= 1.0 - 0.35 * leaning;
             bool inside = left > 0.0 && right > 0.0 && above > 0.0;
             half3 fresh = colour * half3(0.5, 0.86, 1.05) + half3(0.0, 0.05, 0.1);
             colour = lerp(colour, fresh, inside ? _IceCalveState.y * 0.85 : 0.0);

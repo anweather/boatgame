@@ -126,7 +126,7 @@ Shader "Boat/IceBrash"
                 {
                     float t = _IceCalved.w, d = distance(p.xz, _IceCalved.xy);
                     float reach = _IceCalved.z * 0.6 + 26.0 * sqrt(t);
-                    float fade = saturate(1.0 - t / 240.0);
+                    float fade = saturate(1.0 - t / 85.0);
                     calved = 0.75 * fade * (1.0 - smoothstep(reach * 0.6, reach, d));
                     float ring = 7.0 * t / (1.0 + t * 0.025) + _IceCalved.z * 0.4;
                     foam = (1.0 - smoothstep(0.0, 4.0 + 0.08 * t, abs(d - ring))) * saturate(1.0 - t / 70.0) * (0.55 + 0.45 * IceNoise2(p.xz * 0.3));

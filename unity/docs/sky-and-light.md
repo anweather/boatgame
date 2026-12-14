@@ -999,7 +999,7 @@ sums in `Scripts/Far/IceWall.cs` (`core/Tests.Far/IceWallTests.cs`), drawn by `F
 - **Frame rate** (a build, the Editor shut, a quiet card, median of three at 2560x1440), 2026-12-14: round seven
   `ice-wall` 253 fps, `ice-close` 247; round eight 269, 259; round nine 261, 249; round ten 261, 247.
 
-## Drifting ice and the wall calving (W05)
+## Drifting ice and the wall calving (W05, W06)
 
 - **The plan, plain** (`Far/IceDrift.cs`, `Far/IceCalving.cs`, tested in `core/Tests.Far/IceDriftTests.cs`):
   - **Where the ice is:** four kinds, bergs (16 to 44 m across), bergy bits (5 to 14), floes (2 to 22, flat, 0.35 to
@@ -1031,5 +1031,30 @@ sums in `Scripts/Far/IceWall.cs` (`core/Tests.Far/IceWallTests.cs`), drawn by `F
   ("Ice: crack"), the trickles ("Ice: trickle", chips and small splashes down the face), the wall's crack opening
   (`IceWallDrawn.Calving`), the slab tipping and falling ("Ice: roar"), the splash and cloud, the ring wave in the sea
   (`RingInSea`, Play mode) and the fresh blue face left behind for half an hour. `ICE` log lines.
+- **The look, round two (W06):**
+  - **Shapes:** five kinds now (brash, 0.4 to 2 m, packed near the foot, the fifth); each piece's plan is an ellipse
+    bent by seeded harmonics and one to three straight cuts (`IceDrift.PlanAt`), its sides lumped per vertex, bergs
+    slumped to one side; every profile has a rounded rim, a waterline notch and a lip, and a skirt flaring out under
+    the water that the shader draws light turquoise. Far pieces use coarser rings (`CoarseFrom`).
+  - **Snow that reads:** the sun's share of a sunlit top's albedo is cut (`IceDrift.shader`) since `IceShoulder` would
+    else clip it flat white; snow relief bumps near the eye, melt ponds and a wet rim on floes, flutes on berg sides; the
+    pieces take the sun's shadows.
+  - **The brash at the foot** (`Far/IceBrash.cs`, `IceBrashDrawn`, `Shaders/IceBrash.shader`, laid by the sea's part):
+    a band of sea 700 m out along the face drawn as angular Voronoi chips of three sizes, packed (75% cover) at the foot
+    and thinning over 160 m (`IceBrash.Cover`); within 260 m it rides the swell. It draws after the sea with its own depth
+    test against the scene's depth, which in Forward+ comes from the DepthNormals prepass: so `IceDrift` and `IceWall`
+    have DepthNormals passes, and anything else that must hide the brash needs one too.
+  - **No hitch at the hand-over:** the mesh is made on a worker with its normals, then uploaded a sixth a frame into a
+    second set of meshes, swapped in when all are in (`IceDriftDrawn.Stage`).
+  - **The calving:** the slab leans out (to 26 degrees over `Tips`) and breaks into 4 to 9 blocks (`IceCalving.Blocks`)
+    that fall apart, each with its own push and spin, dive and come up to float and drift off (`IceCalving.PoseOf`,
+    plain kinematics); each block's entry throws a white burst (`MeteorLooks.IceBurst`), the first a dome of churned
+    water (`Dome`) and a cloud of spray and powder (`IceCloud`), all drawn by `Meteor/Shaders/IceSpray.shader` (dense
+    lit puffs that read against the white face); the brash spreads from the spot behind a ring of foam
+    (`IceBrashDrawn.Calved`, `_IceCalved`). The crack keeps at least a pixel or two wide at distance and the slab darkens
+    as it leans; the trickles throw bigger chips and powder puffs.
 - **Views:** `tools/views/far/w05-ice-views.txt` (10 km, 2 km and at the foot, floes, two bergs);
-  `tools/views/far/w05-calving-film-views.txt` (seed 1's slab at x -105952, falling at 2435.6 s, filmed 55 s).
+  `tools/views/far/w06-ice-views.txt` (those and close floes in sun and grey, on a floe, a tabular berg at 60 m, a berg
+  at 70 m, a bergy bit at 25 m, the brash at the foot);
+  `tools/views/far/w05-calving-film-views.txt` (seed 1's slab at x -105952, falling at 2435.6 s, filmed 55 s);
+  `tools/views/far/w06-calving-views.txt` (the same calving filmed from 380 m and 600 m).

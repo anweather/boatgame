@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The ice wall's calvings in play (W05, Far/IceCalving): on every machine alike, as the seed and the world's clock say, the calvings within Reach of the eye along the wall are heard and seen: cracks (Ice: crack) coming faster for 90 s while a dark crack opens round the slab on the face (IceWallDrawn.Calving), then ice trickling down its face with spray at its foot (Ice: trickle, MeteorLooks.Chips) for 25 s; then the slab, a piece of the face's own shape and paint cut out and backed in fresh blue, tips out and falls (Ice: roar), throws up a cloud of spray and powder where it meets the sea and sinks, and its ring wave goes into the sea (RingInSea), as high as its bulk, for a boat near the foot to ride; the face behind it fresh blue, fading over Fresh seconds. ICE lines in the log.
+// The ice wall's calvings in play (W05, Far/IceCalving): on every machine alike, as the seed and the world's clock say, the calvings within Reach of the eye along the wall are heard and seen: cracks (Ice: crack) coming faster for 90 s while a dark crack opens round the slab on the face (IceWallDrawn.Calving), then ice trickling down its face with spray at its foot (Ice: trickle, MeteorLooks.Chips) for 25 s; then the slab, a piece of the face's own shape and paint cut out and backed in fresh blue, leans out and breaks into blocks as it falls (W06, IceCalving.PoseOf), each block throwing up a white burst where it meets the sea, diving and coming up to float (Ice: roar); the first throws up a dome of churned water and a cloud of spray and powder, and the brash it breaks spreads from the spot behind a ring of foam (IceBrashDrawn.Calved); and its ring wave goes into the sea (RingInSea), as high as its bulk, for a boat near the foot to ride; the face behind it fresh blue, fading over Fresh seconds. ICE lines in the log.
 public class IceCalvings : MonoBehaviour
 {
     public const float Reach = 6000f, Seen = 15000f, LookEvery = 1f, Fresh = 1800f, Step = 2.5f, Proud = 0.3f, Levels = 8;
@@ -15,7 +15,9 @@ public class IceCalvings : MonoBehaviour
         public int crack, trickle;
         public float x0, x1, low, top, face, falls, drop;
         public bool fell, landed, ringed;
-        public GameObject slab;
+        public readonly List<IceCalving.Block> blocks = new();
+        public readonly List<GameObject> pieces = new();
+        public bool[] splashed;
         public Vector3 pivot;
     }
 
@@ -25,6 +27,7 @@ public class IceCalvings : MonoBehaviour
     float nextLook;
     double lookedAt = double.NaN;
     Material slabMaterial;
+    public Shader spray;
 
     public int Heard { get; private set; }
 
@@ -33,6 +36,8 @@ public class IceCalvings : MonoBehaviour
     public IceCalving.Calving? Nearest { get; private set; }
 
     static long KeyOf(in IceCalving.Calving c) => ((long)c.stretch << 32) ^ c.k;
+
+    void Awake() => MeteorLooks.SprayShader = spray;
 
     void Update()
     {
@@ -49,9 +54,11 @@ public class IceCalvings : MonoBehaviour
         {
             Clear();
             IceWallDrawn.NoCalving();
+            IceBrashDrawn.NoneCalved();
             return;
         }
         int seed = FarFaces.Islands.Seed;
+        if (!double.IsNaN(lookedAt) && now < lookedAt - 1.0) Clear();
         if (GameClock.Reached(nextLook) || double.IsNaN(lookedAt) || System.Math.Abs(now - lookedAt) > 5.0)
         {
             nextLook = GameClock.Time + LookEvery;
@@ -70,9 +77,13 @@ public class IceCalvings : MonoBehaviour
         if (best == null)
         {
             IceWallDrawn.NoCalving();
+            IceBrashDrawn.NoneCalved();
             Nearest = null;
             return;
         }
+        float landed = (float)(now - best.plan.at) - best.falls * 0.8f;
+        if (landed >= 0f) IceBrashDrawn.Calved(new Vector2(best.plan.x, best.face - Mathf.Max(10f, best.plan.thick)), best.plan.width, landed);
+        else IceBrashDrawn.NoneCalved();
         Nearest = best.plan;
         float open = IceCalving.CrackOpen(best.plan, now);
         float since = (float)(now - best.plan.at);
@@ -93,7 +104,7 @@ public class IceCalvings : MonoBehaviour
         }
         foreach (var k in gone)
         {
-            if (shown[k].slab != null) Destroy(shown[k].slab);
+            Drop(shown[k]);
             shown.Remove(k);
         }
         foreach (var c in near)
@@ -155,6 +166,7 @@ public class IceCalvings : MonoBehaviour
             {
                 MeteorLooks.Chips(new Vector3(along, Mathf.Lerp(s.low, s.top, 0.9f), s.face - 3f), 2f + 6f * share, 1.2f + share);
                 MeteorLooks.Splash(new Vector3(along, 0f, s.face - 4f), 1.5f + 2f * share, 3f + 6f * share, 2f);
+                MeteorLooks.IceCloud(new Vector3(along, 1f, s.face - 4f), 3f + 6f * share, 6f + 10f * share, 1.5f);
             }
             s.trickle++;
         }
@@ -167,30 +179,41 @@ public class IceCalvings : MonoBehaviour
         if (since >= 0 && !s.fell)
         {
             s.fell = true;
-            s.slab = Slab(seed, s);
+            Slab(seed, s);
             Sounds.Once("Ice: roar", high, 1f, 0.85f, 150f, 9000f);
             Fallen++;
-            Debug.Log($"ICE calving at ({c.x:0}, {s.face:0}) falls at {now:0.0}: {c.width:0} m wide, {s.top - s.low:0} m high, {c.thick:0} m thick");
+            Debug.Log($"ICE calving at ({c.x:0}, {s.face:0}) falls at {now:0.0}: {c.width:0} m wide, {s.top - s.low:0} m high, {c.thick:0} m thick, in {s.blocks.Count} blocks");
         }
-        if (s.slab != null)
+        if (s.pieces.Count > 0)
         {
             float t = (float)since;
-            float tip = IceCalving.Tipped(t, s.falls);
-            float sinking = Mathf.Max(0f, t - s.falls) * 6f;
-            s.slab.transform.SetPositionAndRotation(s.pivot + Vector3.down * (s.drop * tip + sinking), Quaternion.Euler(-100f * tip, 0f, 0f));
-            if (t > s.falls * 0.8f && !s.landed)
+            float h = s.top - s.low;
+            for (int i = 0; i < s.pieces.Count; i++)
             {
-                s.landed = true;
-                float h = s.top - s.low;
-                MeteorLooks.Splash(foot, c.width * 0.5f, Mathf.Min(60f, 0.3f * h + 10f), 5f);
-                MeteorLooks.IceCloud(foot + Vector3.up * 2f, c.width, Mathf.Min(70f, 0.35f * h + 12f), 3.5f);
+                var b = s.blocks[i];
+                var pose = IceCalving.PoseOf(seed, c, i, b, s.low, t);
+                s.pieces[i].transform.SetPositionAndRotation(s.pivot + pose.at, pose.turn);
+                if (!pose.wet || s.splashed[i]) continue;
+                s.splashed[i] = true;
+                var at = s.pivot + pose.at;
+                var spot = new Vector3(at.x, 0f, at.z);
+                float big = Mathf.Max(b.x1 - b.x0, b.y1 - b.y0);
+                MeteorLooks.IceBurst(spot, big * 0.7f, Mathf.Min(70f, 0.6f * big + 0.45f * h + 8f), 5f);
+                if (!s.landed)
+                {
+                    s.landed = true;
+                    MeteorLooks.Dome(new Vector3(c.x, 0f, s.face - Mathf.Max(10f, c.thick)), c.width * 0.6f, Mathf.Min(45f, 0.4f * h + 10f), 7f);
+                    MeteorLooks.IceCloud(new Vector3(c.x, 2f, s.face - Mathf.Max(8f, c.thick)), c.width * 1.2f, Mathf.Min(90f, 0.6f * h + 15f), 5f);
+                }
             }
-            if (t > s.falls + 12f)
-            {
-                Destroy(s.slab);
-                s.slab = null;
-            }
+            if (t > IceCalving.Lasts) Drop(s);
         }
+    }
+
+    static void Drop(Shown s)
+    {
+        foreach (var go in s.pieces) if (go != null) Destroy(go);
+        s.pieces.Clear();
     }
 
     void Ring(IceCalving.Calving c, Shown s, Vector3 foot)
@@ -207,7 +230,7 @@ public class IceCalvings : MonoBehaviour
         Debug.Log($"ICE calving at ({c.x:0}, {s.face:0}) throws a ring {wave:0.0} m high, {IceCalving.WaveLength(wave):0} m long, at tick {tick}");
     }
 
-    GameObject Slab(int seed, Shown s)
+    void Slab(int seed, Shown s)
     {
         if (slabMaterial == null)
         {
@@ -219,39 +242,56 @@ public class IceCalvings : MonoBehaviour
         var outward = new float[IceWall.Rows];
         var up = new float[IceWall.Rows];
         var set = new float[IceWall.Rows];
-        int n = (int)Levels, columns = Mathf.RoundToInt((s.x1 - s.x0) / Step) + 1;
+        float frontZ = 0f;
+        int n = 0;
+        for (float x = s.x0; x <= s.x1 + 0.01f; x += Step, n++)
+        {
+            IceWall.ColumnAt(seed, x, outward, up, set);
+            frontZ += IceWall.FaceZ(seed, x) - OutwardAt(outward, up, s.low) - Proud;
+        }
+        frontZ /= Mathf.Max(n, 1);
+        s.pivot = new Vector3(c.x, s.low, frontZ);
+        IceCalving.Blocks(seed, c, s.x0, s.x1, s.low, s.top, c.thick, s.blocks);
+        s.splashed = new bool[s.blocks.Count];
+        foreach (var b in s.blocks) s.pieces.Add(Piece(seed, s, b, outward, up, set));
+    }
+
+    GameObject Piece(int seed, Shown s, in IceCalving.Block b, float[] outward, float[] up, float[] set)
+    {
+        var c = s.plan;
+        int n = Mathf.Max(3, Mathf.RoundToInt((b.y1 - b.y0) / 5f) + 1), columns = Mathf.Max(2, Mathf.RoundToInt((b.x1 - b.x0) / Step) + 1);
         var front = new Vector3[columns, n];
         var back = new Vector3[columns, n];
         var shades = new float[columns];
-        float frontZ = 0f;
+        var middle = s.pivot + b.middle;
         for (int i = 0; i < columns; i++)
         {
-            float x = s.x0 + i * Step;
+            float x = Mathf.Lerp(b.x0, b.x1, (float)i / (columns - 1));
             float face = IceWall.FaceZ(seed, x);
             shades[i] = IceWall.ColumnAt(seed, x, outward, up, set);
             for (int j = 0; j < n; j++)
             {
-                float y = Mathf.Lerp(s.low, s.top, (float)j / (n - 1));
+                float y = Mathf.Lerp(b.y0, b.y1, (float)j / (n - 1));
                 float o = OutwardAt(outward, up, y);
-                front[i, j] = new Vector3(x, y, face - o - Proud);
-                back[i, j] = new Vector3(x, y, face - o + c.thick);
+                float broken = (j == 0 && b.y0 > s.low + 0.1f) || (j == n - 1 && b.y1 < s.top - 0.1f) ? 1.2f * (Seeded.Unit(seed, i, j, 7593) - 0.5f) : 0f;
+                front[i, j] = new Vector3(x, y + broken, face - o - Proud);
+                back[i, j] = new Vector3(x, y + broken, face - o + c.thick);
             }
-            frontZ += front[i, 0].z / columns;
         }
-        s.pivot = new Vector3(c.x, s.low, frontZ);
         var points = new List<Vector3>();
         var uv = new List<Vector2>();
         var look = new List<Vector2>();
         var tris = new List<int>();
-        void Band(System.Func<int, int, Vector3> at, int count, System.Func<int, float> row, float deep)
+        float rowOf(float y) => Mathf.Lerp(5f, 14f, Mathf.InverseLerp(s.low, s.top, y));
+        void Band(System.Func<int, int, Vector3> at, int count, System.Func<int, int, float> row, float deep)
         {
             int start = points.Count;
             for (int i = 0; i < columns; i++)
                 for (int j = 0; j < count; j++)
                 {
                     var p = at(i, j);
-                    points.Add(p - s.pivot);
-                    uv.Add(new Vector2(p.x, row(j)));
+                    points.Add(p - middle);
+                    uv.Add(new Vector2(p.x, row(i, j)));
                     look.Add(new Vector2(deep, shades[i]));
                 }
             for (int i = 1; i < columns; i++)
@@ -262,22 +302,23 @@ public class IceCalvings : MonoBehaviour
                     tris.Add(b0); tris.Add(a0 + 1); tris.Add(b0 + 1);
                 }
         }
-        Band((i, j) => front[i, j], n, j => Mathf.Lerp(5f, 14f, (float)j / (n - 1)), 0f);
-        Band((i, j) => j == 0 ? front[i, n - 1] : back[i, n - 1], 2, j => IceWall.SnowRow + 1f, 0f);
-        Band((i, j) => back[i, n - 1 - j], n, j => 8f, 24f);
-        Band((i, j) => j == 0 ? back[i, 0] : front[i, 0], 2, j => 6f, 24f);
+        bool topOfSlab = b.y1 >= s.top - 0.1f;
+        Band((i, j) => front[i, j], n, (i, j) => rowOf(front[i, j].y), 0f);
+        Band((i, j) => j == 0 ? front[i, n - 1] : back[i, n - 1], 2, (i, j) => topOfSlab ? IceWall.SnowRow + 1f : 8f, topOfSlab ? 0f : 12f);
+        Band((i, j) => back[i, n - 1 - j], n, (i, j) => 8f, 12f);
+        Band((i, j) => j == 0 ? back[i, 0] : front[i, 0], 2, (i, j) => 6f, 12f);
         for (int side = 0; side < 2; side++)
         {
             int i = side == 0 ? 0 : columns - 1, start = points.Count;
-            for (int j = 0; j < n; j++) { points.Add(front[i, j] - s.pivot); uv.Add(new Vector2(front[i, j].x, 8f)); look.Add(new Vector2(24f, shades[i])); }
-            for (int j = n - 1; j >= 0; j--) { points.Add(back[i, j] - s.pivot); uv.Add(new Vector2(back[i, j].x, 8f)); look.Add(new Vector2(24f, shades[i])); }
+            for (int j = 0; j < n; j++) { points.Add(front[i, j] - middle); uv.Add(new Vector2(front[i, j].x, 8f)); look.Add(new Vector2(12f, shades[i])); }
+            for (int j = n - 1; j >= 0; j--) { points.Add(back[i, j] - middle); uv.Add(new Vector2(back[i, j].x, 8f)); look.Add(new Vector2(12f, shades[i])); }
             for (int k = 1; k + 1 < 2 * n; k++)
             {
                 if (side == 0) { tris.Add(start); tris.Add(start + k + 1); tris.Add(start + k); }
                 else { tris.Add(start); tris.Add(start + k); tris.Add(start + k + 1); }
             }
         }
-        var mesh = new Mesh { name = "Calving slab" };
+        var mesh = new Mesh { name = "Calving block" };
         mesh.SetVertices(points);
         mesh.SetUVs(0, uv);
         mesh.SetUVs(1, look);
@@ -287,8 +328,8 @@ public class IceCalvings : MonoBehaviour
         mesh.SetTriangles(tris, 0);
         mesh.RecalculateNormals();
         mesh.RecalculateBounds();
-        var go = new GameObject("Calving slab");
-        go.transform.SetPositionAndRotation(s.pivot, Quaternion.identity);
+        var go = new GameObject("Calving block");
+        go.transform.SetPositionAndRotation(middle, Quaternion.identity);
         go.AddComponent<MeshFilter>().sharedMesh = mesh;
         var r = go.AddComponent<MeshRenderer>();
         r.sharedMaterial = slabMaterial;
@@ -306,9 +347,9 @@ public class IceCalvings : MonoBehaviour
 
     void Clear()
     {
-        foreach (var s in shown.Values)
-            if (s.slab != null) Destroy(s.slab);
+        foreach (var s in shown.Values) Drop(s);
         shown.Clear();
         Nearest = null;
+        lookedAt = double.NaN;
     }
 }

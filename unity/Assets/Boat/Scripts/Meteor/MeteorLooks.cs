@@ -231,6 +231,12 @@ public static class MeteorLooks
         }
     }
 
+    public static Shader SprayShader;
+
+    static Material spray;
+
+    static Material Spray => spray != null ? spray : spray = new Material(SprayShader != null ? SprayShader : Shader.Find("Boat/IceSpray")) { name = "Ice spray", hideFlags = HideFlags.DontSave };
+
     static Material Smoke => smoke != null ? smoke : smoke = new Material(Named(false)) { name = "Meteor steam", hideFlags = HideFlags.DontSave };
 
     public static GameObject Rock(Transform under)
@@ -300,7 +306,7 @@ public static class MeteorLooks
         main.duration = seconds;
         main.startLifetime = new ParticleSystem.MinMaxCurve(3f, 6f);
         main.startSpeed = new ParticleSystem.MinMaxCurve(0.5f, 2.5f);
-        main.startSize = new ParticleSystem.MinMaxCurve(0.25f, 1.1f);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.5f, 2.2f);
         main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.96f, 0.98f, 1f, 1f), new Color(0.75f, 0.88f, 0.95f, 0.9f));
         main.gravityModifier = 1f;
         var emission = chips.emission;
@@ -313,18 +319,83 @@ public static class MeteorLooks
         chips.Play();
     }
 
+    public static void IceBurst(Vector3 at, float radius, float height, float seconds)
+    {
+        using var cost = Cost.Of("MeteorLooks.IceBurst");
+        var holder = Holder("Ice burst", at, seconds + 2f);
+        var burst = Specks(holder, Spray, 2200);
+        var main = burst.main;
+        float up = Mathf.Sqrt(2f * 9.81f * height);
+        main.startLifetime = new ParticleSystem.MinMaxCurve(seconds * 0.55f, seconds);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(up * 0.6f, up * 1.1f);
+        main.startSize = new ParticleSystem.MinMaxCurve(4f + 0.06f * height, 6f + 0.18f * height);
+        main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 1f, 1f, 1f), new Color(0.93f, 0.95f, 0.97f, 0.95f));
+        main.gravityModifier = 1f;
+        var emission = burst.emission;
+        main.duration = 1.6f;
+        emission.rateOverTime = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(1f, 0.15f)));
+        emission.rateOverTimeMultiplier = 500f;
+        emission.SetBursts(new[] { new ParticleSystem.Burst(0f, 1000), new ParticleSystem.Burst(0.25f, 400) });
+        var shape = burst.shape;
+        shape.shapeType = ParticleSystemShapeType.Cone;
+        shape.angle = 32f;
+        shape.radius = Mathf.Max(radius, 2f);
+        shape.rotation = new Vector3(-90f, 0f, 0f);
+        var drag = burst.limitVelocityOverLifetime;
+        drag.enabled = true;
+        drag.drag = 0.06f;
+        drag.multiplyDragByParticleSize = false;
+        drag.multiplyDragByParticleVelocity = false;
+        var grows = burst.sizeOverLifetime;
+        grows.enabled = true;
+        grows.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.7f), new Keyframe(1f, 1.8f)));
+        Fades(burst, Color.white, new Color(0.88f, 0.92f, 0.96f));
+        burst.Play();
+        Wake.Splash(at, radius * 1.5f, SplashDepth * 2f);
+    }
+
+    public static void Dome(Vector3 at, float radius, float height, float seconds)
+    {
+        using var cost = Cost.Of("MeteorLooks.Dome");
+        var holder = Holder("Churned dome", at, seconds + 4f);
+        var dome = Specks(holder, Spray, 900);
+        var main = dome.main;
+        float up = Mathf.Sqrt(2f * 9.81f * height);
+        main.startLifetime = new ParticleSystem.MinMaxCurve(seconds * 0.5f, seconds);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(up * 0.3f, up * 0.8f);
+        main.startSize = new ParticleSystem.MinMaxCurve(radius * 0.3f, radius * 0.6f);
+        main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 1f, 1f, 1f), new Color(0.88f, 0.93f, 0.94f, 0.95f));
+        main.gravityModifier = 0.9f;
+        var emission = dome.emission;
+        emission.rateOverTime = 0f;
+        emission.SetBursts(new[] { new ParticleSystem.Burst(0f, 500), new ParticleSystem.Burst(0.6f, 250), new ParticleSystem.Burst(1.4f, 150) });
+        var shape = dome.shape;
+        shape.shapeType = ParticleSystemShapeType.Hemisphere;
+        shape.radius = radius;
+        shape.rotation = new Vector3(-90f, 0f, 0f);
+        var spreads = dome.velocityOverLifetime;
+        spreads.enabled = true;
+        spreads.radial = new ParticleSystem.MinMaxCurve(radius * 0.25f);
+        var grows = dome.sizeOverLifetime;
+        grows.enabled = true;
+        grows.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.8f), new Keyframe(1f, 1.6f)));
+        Fades(dome, Color.white, new Color(0.8f, 0.9f, 0.92f));
+        dome.Play();
+        Wake.Splash(at, radius * 2f, SplashDepth * 2f);
+    }
+
     public static void IceCloud(Vector3 at, float width, float height, float seconds)
     {
         using var cost = Cost.Of("MeteorLooks.IceCloud");
         var holder = Holder("Ice cloud", at, seconds + 14f);
-        var cloud = Specks(holder, Smoke, 900);
+        var cloud = Specks(holder, Spray, 900);
         var main = cloud.main;
         main.duration = seconds;
         float up = Mathf.Sqrt(2f * 9.81f * height);
         main.startLifetime = new ParticleSystem.MinMaxCurve(6f, 12f);
         main.startSpeed = new ParticleSystem.MinMaxCurve(up * 0.25f, up * 0.7f);
-        main.startSize = new ParticleSystem.MinMaxCurve(4f, 10f);
-        main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.97f, 0.98f, 1f, 0.85f), new Color(0.82f, 0.9f, 0.95f, 0.6f));
+        main.startSize = new ParticleSystem.MinMaxCurve(5f + 0.05f * width, 10f + 0.12f * width);
+        main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 1f, 1f, 0.85f), new Color(0.9f, 0.93f, 0.96f, 0.65f));
         main.gravityModifier = 0.25f;
         var emission = cloud.emission;
         emission.rateOverTime = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(1f, 0.1f)));

@@ -167,4 +167,30 @@ public class IceDriftTests
         Assert.That(Mathf.Abs(points[0].x + IceBrash.Reach - 5000f), Is.LessThan(IceBrash.Each));
         foreach (int t in tris) Assert.That(t, Is.InRange(0, points.Count - 1));
     }
+
+    [Test]
+    public void TheSlabLeansOutBreaksAndItsBlocksFallInAndFloat()
+    {
+        var list = new List<IceCalving.Calving>();
+        IceCalving.Near(1, 12000f, 3000f, 0.0, 40000.0, list);
+        var c = list[0];
+        var blocks = new List<IceCalving.Block>();
+        IceCalving.Blocks(1, c, c.x - 20f, c.x + 20f, 10f, 70f, 12f, blocks);
+        Assert.That(blocks.Count, Is.InRange(4, 9));
+        float area = 0f;
+        foreach (var b in blocks) area += (b.x1 - b.x0) * (b.y1 - b.y0);
+        Assert.That(area, Is.EqualTo(40f * 60f).Within(0.5f));
+        for (int i = 0; i < blocks.Count; i++)
+        {
+            var b = blocks[i];
+            var leaning = IceCalving.PoseOf(1, c, i, b, 10f, IceCalving.Tips);
+            if (b.middle.y > 20f) Assert.That(leaning.at.z, Is.LessThan(b.middle.z - 3f));
+            float entry = IceCalving.EntryOf(1, c, i, b, 10f);
+            Assert.That(entry, Is.InRange(IceCalving.Tips, 8f));
+            var afloat = IceCalving.PoseOf(1, c, i, b, 10f, entry + 40f);
+            Assert.That(afloat.wet, Is.True);
+            Assert.That(10f + afloat.at.y, Is.InRange(-0.5f, 4f));
+            Assert.That(afloat.at.z, Is.LessThan(-5f));
+        }
+    }
 }
