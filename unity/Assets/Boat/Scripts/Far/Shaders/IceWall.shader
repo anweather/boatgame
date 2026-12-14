@@ -15,7 +15,6 @@ Shader "Boat/IceWall"
         #include "IceFace.hlsl"
 
         float4 _IceCalveBox, _IceCalveState;
-        float _IceSlab;
 
         float IceJointShift(float y)
         {
@@ -155,7 +154,7 @@ Shader "Boat/IceWall"
                 float2 uv : TEXCOORD0;
                 float2 look : TEXCOORD1;
                 float3 shelter : TEXCOORD2;
-                float3 paint : TEXCOORD3;
+                float4 paint : TEXCOORD3;
             };
 
             struct Varyings
@@ -166,7 +165,7 @@ Shader "Boat/IceWall"
                 float2 uv : TEXCOORD2;
                 float2 look : TEXCOORD3;
                 float3 shelter : TEXCOORD4;
-                float3 paint : TEXCOORD5;
+                float4 paint : TEXCOORD5;
             };
 
             Varyings Vert(Attributes input)
@@ -179,7 +178,7 @@ Shader "Boat/IceWall"
                 o.uv = input.uv;
                 o.look = input.look;
                 o.shelter = input.shelter;
-                o.paint = _IceSlab > 0.5 ? input.paint : w;
+                o.paint = input.paint.w < 0.0 ? input.paint : float4(w, 1.0);
                 return o;
             }
 
@@ -200,13 +199,14 @@ Shader "Boat/IceWall"
                 }
                 else
                 {
-                    float3 at = input.paint;
+                    float3 at = input.paint.xyz;
+                    bool slab = input.paint.w < 0.0;
                     IceSurface s = IceShaped(input.uv.x, at.y - ICE_SEA_LEVEL, n, input.uv.y);
                     float sheltered = IceSheltered(input.shelter);
                     colour = IceLit(p, s.n, FaceColour(input.uv.x, at.y - ICE_SEA_LEVEL, deep, input.look.y, n, s, input.uv.y), deep, s.hollow, s.sun * sheltered, s.sky * IceTucked(input.shelter), saturate(s.groove + 0.4 * saturate(1.0 - (at.y - ICE_SEA_LEVEL) / 25.0) + 0.2)) + IceGlint(p, s.n, s.gloss * (1.0 - deep) * sheltered) ;
                     [branch] if (s.sparkle > 0.0) colour += IceSparkle(at, s.n, s.grit, s.sparkle * (1.0 - deep) * (1.0 - s.slab), s.sun * sheltered);
-                    [branch] if (_IceSlab < 0.5 && _IceCalveState.x + _IceCalveState.y > 0.0) colour = IceCalved(p, input.uv.x, colour);
-                    [branch] if (_IceSlab < 0.5 && _IceBiteCount > 0.0)
+                    [branch] if (!slab && _IceCalveState.x + _IceCalveState.y > 0.0) colour = IceCalved(p, input.uv.x, colour);
+                    [branch] if (!slab && _IceBiteCount > 0.0)
                     {
                         float deep;
                         float fresh = IceBitten(p.x, deep) * saturate(1.0 - abs(n.y) * 1.4);

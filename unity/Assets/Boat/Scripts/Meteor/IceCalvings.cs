@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The ice wall's calvings in play (W05, Far/IceCalving): on every machine alike, as the seed and the world's clock say, the calvings within Reach of the eye along the wall are heard and seen: cracks (Ice: crack) coming faster for 90 s while a dark crack opens round the slab on the face (IceWallDrawn.Calving), then ice trickling down its face with spray at its foot (Ice: trickle, MeteorLooks.Chips) for 25 s; then the slab, a piece of the face's own shape and paint cut out and backed in fresh blue (W27: its blocks broken at their rims and lumped, flat-faceted, the face's paint kept on them as they fall, _IceSlab), leans out and breaks into blocks as it falls (W06, IceCalving.PoseOf), each block throwing up a white burst where it meets the sea, diving and coming up to float (Ice: roar); the first throws up a dome of churned water and a cloud of spray and powder, and the brash it breaks spreads from the spot behind a ring of foam (IceBrashDrawn.Calved); and its ring wave goes into the sea (RingInSea), as high as its bulk, for a boat near the foot to ride; the face behind it fresh blue, fading over Fresh seconds. A meteor's bite (W07, IceBreaks.Bites) is played the same from its fall on, with no cracks before it, its slab from BittenLow of the face's height up, and every slab is cut from the face as it stood before it, bites and all. ICE lines in the log.
+// The ice wall's calvings in play (W05, Far/IceCalving): on every machine alike, as the seed and the world's clock say, the calvings within Reach of the eye along the wall are heard and seen: cracks (Ice: crack) coming faster for 90 s while a dark crack opens round the slab on the face (IceWallDrawn.Calving), then ice trickling down its face with spray at its foot (Ice: trickle, MeteorLooks.Chips) for 25 s; then the slab, a piece of the face's own shape and paint cut out and backed in fresh blue (W27: its blocks broken at their rims and lumped, flat-faceted, the face's paint kept on them as they fall, in their fourth texture coordinates, the last -1 for a slab), leans out and breaks into blocks as it falls (W06, IceCalving.PoseOf), each block throwing up a white burst where it meets the sea, diving and coming up to float (Ice: roar); the first throws up a dome of churned water and a cloud of spray and powder, and the brash it breaks spreads from the spot behind a ring of foam (IceBrashDrawn.Calved); and its ring wave goes into the sea (RingInSea), as high as its bulk, for a boat near the foot to ride; the face behind it fresh blue, fading over Fresh seconds. A meteor's bite (W07, IceBreaks.Bites) is played the same from its fall on, with no cracks before it, its slab from BittenLow of the face's height up, and every slab is cut from the face as it stood before it, bites and all. ICE lines in the log.
 public class IceCalvings : MonoBehaviour
 {
     public const float Reach = 6000f, Seen = 15000f, LookEvery = 1f, Fresh = 1800f, Step = 2.5f, Proud = 0.3f, Levels = 8;
@@ -36,7 +36,6 @@ public class IceCalvings : MonoBehaviour
 
     public IceCalving.Calving? Nearest { get; private set; }
 
-    static readonly int SlabId = Shader.PropertyToID("_IceSlab");
 
     static long KeyOf(in IceCalving.Calving c) => ((long)c.stretch << 32) ^ c.k;
 
@@ -253,7 +252,6 @@ public class IceCalvings : MonoBehaviour
             var wall = GetComponent<IceWallDrawn>();
             var shader = wall != null && wall.shader != null ? wall.shader : Shader.Find("Boat/IceWall");
             slabMaterial = new Material(shader) { name = "Calving slab" };
-            slabMaterial.SetFloat(SlabId, 1f);
         }
         var c = s.plan;
         var outward = new float[IceWall.Rows];
@@ -350,14 +348,14 @@ public class IceCalvings : MonoBehaviour
         }
         var facets = new List<int>(tris.Count);
         var fp = new List<Vector3>(tris.Count);
-        var fpaint = new List<Vector3>(tris.Count);
+        var fpaint = new List<Vector4>(tris.Count);
         var fuv = new List<Vector2>(tris.Count);
         var flook = new List<Vector2>(tris.Count);
         foreach (int t in tris)
         {
             facets.Add(fp.Count);
             fp.Add(points[t]);
-            fpaint.Add(paint[t]);
+            fpaint.Add(new Vector4(paint[t].x, paint[t].y, paint[t].z, -1f));
             fuv.Add(uv[t]);
             flook.Add(look[t]);
         }

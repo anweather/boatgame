@@ -58,7 +58,7 @@ public static class IceBreaks
 
     public static float Fresh(in Bite b, double world) => b.depth > 0f ? DepthAt(b, world) / b.depth : 0f;
 
-    public const float WallFrom = 0.55f, WallSpread = 0.2f, WallFall = 0.22f, BackBow = 0.08f;
+    public const float WallFrom = 0.55f, WallSpread = 0.12f, WallFall = 0.3f, BackBow = 0.08f;
 
     public static float Profile(float dx, float width, float jag)
     {
@@ -69,7 +69,14 @@ public static class IceBreaks
         return (1f - BackBow) * (1f - fall * fall * (3f - 2f * fall));
     }
 
-    public static float JagAt(in Bite b, float x) => Seeded.Unit(b.id, Mathf.RoundToInt(x / IceWall.FineStep), Salt + 9);
+    public static float JagAt(in Bite b, float x)
+    {
+        float u = x / (3f * IceWall.FineStep);
+        int i = Mathf.FloorToInt(u);
+        float f = u - i;
+        f = f * f * (3f - 2f * f);
+        return Mathf.Lerp(Seeded.Unit(b.id, i, Salt + 9), Seeded.Unit(b.id, i + 1, Salt + 9), f);
+    }
 
     public static float Dent(float x, double world, IReadOnlyList<Bite> active)
     {

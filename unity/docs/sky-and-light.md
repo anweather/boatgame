@@ -1100,7 +1100,7 @@ sums in `Scripts/Far/IceWall.cs` (`core/Tests.Far/IceWallTests.cs`), drawn by `F
   and shadowed on the other. A bite is a hollow (`IceBreaks.Profile`): its back nearly flat, its walls falling across
   about a column, each column's wall at its own place (`JagAt`), its back face fresh blue in streaks and its walls a
   darker shaded blue (`IceWall.shader`). The calving's blocks are broken at their rims, lumped and flat-faceted, and keep
-  the face's paint as they fall and turn (`_IceSlab`, their cut positions in `TEXCOORD3`). The near brash's chips are
+  the face's paint as they fall and turn (their cut positions in `TEXCOORD3`, its fourth number -1 marking a slab: a material number for it, tried first, reached the wall too and streaked it while a slab fell). The near brash's chips are
   lumps (`IceBrash.shader`: each sloped from its middle to a glassy blue side and a dark wet rim). The calving's spray
   and cloud are torn into wisps and falling streaks (`Meteor/Shaders/IceSpray.shader`), not round puffs.
 - **One who joins later** asks the host for the broken ice as the game's world spawns on it (`NetWorld.IceAskRpc`), and
