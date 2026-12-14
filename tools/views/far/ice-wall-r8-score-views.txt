@@ -1,0 +1,7 @@
+# name  hour  place  yaw  pitch  fov  weather  with  near      The ice wall scored (W03 rounds eight to ten): 200, 80 and 40 m off at x 0 at 15:30, in sun and under a grey sky, and 40 m off at x 40 for full-size crops, at 2560x1440 (views.mjs --game -views-saved --game 2560x1440); tools/views/far/ice-score.py scores them against the photos.
+at200  15.5  xyz:0,3,55760  0  18  60  overcast=0.1,humidity=0.35,wind=0.6  -  -
+at80  15.5  xyz:0,3,55880  0  24  60  overcast=0.1,humidity=0.35,wind=0.6  -  -
+at40  15.5  xyz:0,3,55920  0  18  60  overcast=0.1,humidity=0.35,wind=0.6  -  -
+x40-40  15.5  xyz:40,3,55920  0  18  60  overcast=0.1,humidity=0.35,wind=0.6  -  -
+at200-grey  15.5  xyz:0,3,55760  0  18  60  overcast=0.95,humidity=0.6,wind=0.6  -  -
+at80-grey  15.5  xyz:0,3,55880  0  24  60  overcast=0.95,humidity=0.6,wind=0.6  -  -

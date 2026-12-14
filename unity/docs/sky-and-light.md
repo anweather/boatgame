@@ -963,3 +963,21 @@ sums in `Scripts/Far/IceWall.cs` (`core/Tests.Far/IceWallTests.cs`), drawn by `F
 - **The mirror** skips the bumps and grain (`ICE_MIRROR`).
 - **Pictures:** `tools/views/far/ice-wall-r7-crop-views.txt` (`views/views.mjs --game -views-saved --game 2560x1440`),
   and `ice-wall-r6-views.txt` as before.
+
+### The ice wall, rounds eight to ten (W03)
+
+- **References and a score:** 21 photos from Wikimedia Commons (tidewater faces in sun and under cloud, ice shelf
+  fronts, a calving face, seracs, brash, a face from a boat) in `Builds/pictures/W03/refs/` with `sources.txt`. Each
+  round is scored by `tools/views/far/ice-score.py` on `tools/views/far/ice-wall-r8-score-views.txt` (200 and 80 m off,
+  in sun and under a grey sky, against the nearest photo): the grey-scale chart's distance, the shade's and light's
+  hue and saturation, the contrast at three sizes, the share of clipped white, each a 0 to 10 closeness.
+- **Round eight, shape** (the round-seven lumps read as cottage cheese beside the photos' angular blocks):
+  `IceBlocks` breaks the face into upright columns 2 to 16 m wide (`ICE_COLUMN` 9 m, edges wandering with height),
+  each cut across at slanted, ragged breaks 6 to 26 m apart into flat-faced blocks standing out or back up to 1.7 m,
+  each tilted its own way. A block's step to its neighbours throws a sharp shadow toward the sun's side, worked out on
+  the spot from the neighbour's plane (left or right, and above), darkens the sky light at its foot, and shows as a
+  thin wall facing along the face; a block tilted back a little catches snow. Round seven's melted mounds and their
+  cracks are gone from the wall (the mirror keeps them, and skips the blocks), and the 0.16 m bump octave is gone, to
+  pay for the blocks.
+- **Frame rate** (a build, the Editor shut, a quiet card, median of three at 2560x1440), 2026-12-14: round seven
+  `ice-wall` 253 fps, `ice-close` 247; round eight 269, 259.
