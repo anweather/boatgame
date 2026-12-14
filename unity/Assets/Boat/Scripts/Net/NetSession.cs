@@ -497,9 +497,9 @@ public class NetSession : MonoBehaviour, IPlayTogether
     {
         var inv = CultureInfo.InvariantCulture;
         var sb = new StringBuilder();
-        sb.Append(string.Format(inv, "t={0:0.0} {1} listening={2} clients={3} clock={4:0.00} world={5:0.00} hour={6:0.000} times={7:0.0} jumps={8}",
+        sb.Append(string.Format(inv, "t={0:0.0} {1} listening={2} clients={3} clock={4:0.00} world={5:0.00} hour={6:0.000} times={7:0.0} jumps={8} here={9:0.000}",
             GameClock.RealSeconds, Net.IsServer ? "host" : Net.IsClient ? "client" : "alone", Net.IsListening, Net.IsServer ? Net.ConnectedClientsIds.Count : -1,
-            GameClock.Now, GameClock.World, theSky.Here ? theSky.Hour : -1f, GameClock.Multiplier, Castaway.Instance != null ? Castaway.Instance.Jumps : -1));
+            GameClock.Now, GameClock.World, theSky.Here ? theSky.HourAt(GameClock.World) : -1f, GameClock.Multiplier, Castaway.Instance != null ? Castaway.Instance.Jumps : -1, theSky.Here ? theSky.Hour : -1f));
         foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
             sb.Append(string.Format(inv, " | {0} at ({1:0.00},{2:0.00},{3:0.00}) water={4:0.00} heading={5:0} rudder={6:0} roll={7:0.0} blade={8:0.0} pennant={9:0.0}/{10:0.0}{11}", b.ownRaft ? b.name : b.design.name, b.transform.position.x, b.transform.position.y, b.transform.position.z,
                 theSea.HeightAt(b.transform.position), b.transform.eulerAngles.y, b.Rudder != null ? b.Rudder.angle : 0f,
@@ -523,9 +523,9 @@ public class NetSession : MonoBehaviour, IPlayTogether
         if (sky != null)
         {
             sb.Append(string.Format(inv, " storm={0:0.0000} stormnow={1:0.0000}", sky.Here.storm,
-                WeatherAhead.At(sky.seed, new Vector2(eye.x, eye.z), GameClock.World, pace, sky.HourShift, sky.latitude, new WeatherCells.Systems()).storm));
+                WeatherAhead.At(sky.seed, new Vector2(eye.x, eye.z), GameClock.World, pace, sky.HourShift, sky.Latitude, new WeatherCells.Systems()).storm));
             sb.Append(string.Format(inv, " calm={0:0.0000}", sky.CalmHere));
-            sb.Append(string.Format(inv, " sun={0:0.0} windspeed={1:0.00}", Mathf.Asin(Sky.SunDirection(sky.hour, sky.latitude).y) * Mathf.Rad2Deg, theSea.Here ? theSea.Weather.WindSpeed : -1f));
+            sb.Append(string.Format(inv, " sun={0:0.0} windspeed={1:0.00}", Mathf.Asin(Sky.SunDirection(sky.hour, sky.Latitude).y) * Mathf.Rad2Deg, theSea.Here ? theSea.Weather.WindSpeed : -1f));
             sb.Append(string.Format(inv, " fog={0:0.0000} see={1:0.0}", sky.FogHere, sky.SeeHere));
         }
         foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))

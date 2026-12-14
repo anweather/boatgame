@@ -111,7 +111,7 @@ public class HelmHud : MonoBehaviour
             $"Wind {sea.weather.Name} ({sea.weather.WindSpeed:0} m/s, now {sea.WindAt(boat.transform.position).magnitude:0}), {offWind:0}° off the bow: <b>{point}</b>\n" +
             $"Sail {set}, sheet {sail.sheet:0}°, boom {sail.Boom:0}°, {trim}{(helm.autoTrim && !helm.aboard ? "  [auto-trim]" : "")}\n" +
             $"Heel {heel:0}°   leeway {leeway:0}°   oars {boat.Oars.port:0.0} / {boat.Oars.starboard:0.0}   rudder {boat.Rudder.angle:0}°\n" +
-            $"Sea {sea.Waves.SignificantHeight:0.0} m   wetted {boat.Hull.WettedArea:0.0} m²   {(theSky.Here ? $"{(int)theSky.InScene.hour:00}:{(int)(theSky.InScene.hour % 1f * 60f):00}  " : "")}sky: {(theSky.Here ? theSky.InScene.Summary + (theSky.InScene.driveSea ? "" : " (wind by hand)") : "-")}\n" +
+            $"Sea {sea.Waves.SignificantHeight:0.0} m   wetted {boat.Hull.WettedArea:0.0} m²   {(theSky.Here ? $"{(int)theSky.InScene.HourHere:00}:{(int)(theSky.InScene.HourHere % 1f * 60f):00}  " : "")}sky: {(theSky.Here ? theSky.InScene.Summary + (theSky.InScene.driveSea ? "" : " (wind by hand)") : "-")}\n" +
             Water(boat.Bilge);
         if (Birds.Instance != null) text += $"\nBirds: {Birds.Instance.Seen()}";
         if (Fish.Instance != null) text += $"\nFish: {Fish.Instance.Seen()}";

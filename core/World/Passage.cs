@@ -327,7 +327,7 @@ public sealed class Passage
                 boatNear = boatNearAt != null ? boatNearAt(here, world) : float.PositiveInfinity;
             }
             float top = Hurry.TopFor(landNear, boatNear, v);
-            float hour = (float)(pace.Days(world, hourShift) % 1.0 * 24.0);
+            float hour = pace.HourAt(world, hourShift, here);
             if (Hurry.LightTurns(hourWas, hour)) s.lightPassed++;
             hourWas = hour;
             bool land = Hurry.LandAhead(ground, here, dir, v);

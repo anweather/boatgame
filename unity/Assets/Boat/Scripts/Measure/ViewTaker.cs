@@ -303,8 +303,15 @@ public class ViewTaker : MonoBehaviour
         Directory.CreateDirectory(dir);
         double from = GameClock.Now;
         int frame = 0;
-        GameClock.AskSource(TheViews, GameClock.Rank.Measurer, () => from + frame / ViewSpec.FilmRate);
-        GameClock.StepEachFrame(1f / ViewSpec.FilmRate);
+        float runs = v.dayRuns ?? 1f;
+        var sky = theSky.InScene;
+        if (v.dayRuns != null && sky != null)
+        {
+            sky.HourShift = Mathf.Repeat(v.hour - Warmth.LocalHour(Pace.Settings.HourAt(from, 0f), w.eye.x), Warmth.HoursADay);
+            sky.dayByClock = true;
+        }
+        GameClock.AskSource(TheViews, GameClock.Rank.Measurer, () => from + frame * runs / ViewSpec.FilmRate);
+        GameClock.StepEachFrame(runs / ViewSpec.FilmRate);
         var start = w.eye;
         var drifts = v.drift && w.survey != null;
         var state = drifts ? new StringBuilder(SurveyLook.Head + "\n") : null;
@@ -329,8 +336,15 @@ public class ViewTaker : MonoBehaviour
         }
         if (drifts) File.WriteAllText(Path.Combine(dir, "state.csv"), state.ToString());
         if (drifts) File.WriteAllText(Path.Combine(dir, "stop.txt"), string.Format(Inv, "{0} at {1:0},{2:0}, reach {3:0} m, seen from {4:0},{5:0}\n", w.survey.name, w.survey.centre.x, w.survey.centre.y, w.survey.reach, w.survey.from.x, w.survey.from.y));
+        if (v.dayRuns != null && sky != null)
+            Say(string.Format(Inv, "{0}: the day ran {1} times as fast, ended at x {2:0} at {3:0.00} h there, home's {4:0.00} h", v.name, runs, Camera.main.transform.position.x, sky.HourHere, sky.HourAt(GameClock.World)));
         GameClock.StepEachFrame(0f);
         GameClock.AskSource(TheViews, GameClock.Rank.Measurer, () => Clock);
+        if (v.dayRuns != null && sky != null)
+        {
+            sky.dayByClock = false;
+            sky.HourShift = 0f;
+        }
         Say(string.Format(Inv, "{0}: a film of {1} frames at {2:0} a second of the game's time in {3}", v.name, frame, ViewSpec.FilmRate, v.FilmFolder));
     }
 

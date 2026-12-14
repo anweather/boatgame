@@ -1,0 +1,7 @@
+# W21, the sun by place: one moment (home at 16:30) seen from home, 30 km east (three hours later, 19:30) and by the ice wall (the same hour, the sun far lower at 60 degrees north), each looking at the sun, in the same fair weather; the wall's face in that low light; and the night sky looking north at 23 h at home (the pole star 15 degrees up) and by the wall (60 degrees up).
+home-1630         16.5  xyz:0,3,-2000      sun  3   70  overcast=0.1,humidity=0.35,wind=0.6  -  -
+east30-1930       19.5  xyz:30000,3,-2000  sun  3   70  overcast=0.1,humidity=0.35,wind=0.6  -  -
+wall-1630         16.5  xyz:0,3,52000      sun  3   70  overcast=0.1,humidity=0.35,wind=0.6  -  -
+wall-face-1630    16.5  xyz:0,3,52000      0    6   70  overcast=0.1,humidity=0.35,wind=0.6  -  -
+home-night-north  23    xyz:0,3,-2000      0    25  90  overcast=0.1,humidity=0.35,wind=0.6  -  -
+wall-night-north  23    xyz:0,3,52000      0    55  90  overcast=0.1,humidity=0.35,wind=0.6  -  -
