@@ -14,6 +14,11 @@ point below.
   **May reference:** `Boat.World`, `LandPlan`, `Save`, `Sky`, `Air`, `Far`, `Sea`, `Look`, `Land`, `Boats`,
   `Patches`, `BoatPlan`, `Strike`; URP's core.
 - **The ice wall's calving (W05):** `IceCalvings` plays the far view's `IceCalving` plan near the eye: its cracks, trickles, the slab's fall, splash, cloud and ring wave (`../../../../docs/sky-and-light.md`, "Drifting ice and the wall calving"); laid on the sea by `Editor/IceCalvingsPart`; its looks `MeteorLooks.Chips`, `IceBurst`, `Dome` and `IceCloud` (W06: the slab leaning out and breaking into blocks, `IceCalving.PoseOf`; each block's white burst, the dome of churned water, the brash spreading, `IceBrashDrawn.Calved`).
+- **A meteor on the ice (W07):** `IceStrikes.Landed` (from `Meteors.Show`, a strike on the sea, on every peer) bites the
+  ice wall (`IceBreaks.BitesWall`) or shatters the drifting piece it lands on (`ShattersPiece`), `ICE` log lines; a bite
+  plays as a calving in `IceCalvings` (its slab the bite), and fills back in at 40 m a game day
+  (`../../../../docs/sky-and-light.md`, "Bites in the wall and the broken ice"). Checks: `node tools/measure/meteor/ice-bite.mjs
+  [--film <folder>]`, `node tools/make/net.mjs <folder> 120 local ice`.
 - **Shaders:** `Shaders/IceSpray.shader` (W06: the calving's spray and powder, dense lit puffs; `IceCalvings.spray`, set by its part, so a build keeps it). **Tests:** its Unity tests in `Tests/`, `Boat.Meteor.Tests`: `CharmShelfPlaceTests`; its core
   tests in `core/Tests/`, run by the chemistry project (below, "Checks"). **Scene part:** `Editor/IceCalvingsPart` (W05); `Editor/MeteorDev.cs`
   (a development menu item) compiles into `Boat.Parts` by its `.asmref`.

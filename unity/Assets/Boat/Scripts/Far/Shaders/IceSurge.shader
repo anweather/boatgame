@@ -76,6 +76,12 @@ Shader "Boat/IceSurge"
                     float rim = 1.0 - smoothstep(tall * 0.4, tall + 0.02, h + (puffs - 0.5) * 0.25);
                     alpha = rim * smoothstep(0.28, 0.8, puffs) * 0.75 * saturate(burst * 3.0);
                 }
+                [branch] if (_IceBiteCount > 0.0)
+                {
+                    float deep;
+                    IceBitten(p.x, deep);
+                    alpha *= 1.0 - saturate(deep / 3.0);
+                }
                 clip(alpha - 0.01);
                 Light light = GetMainLight();
                 half3 sky = SampleSH(float3(0.0, 1.0, 0.0));

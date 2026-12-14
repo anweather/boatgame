@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The drifting ice drawn (W05): the pieces IceDrift lays round the eye, made on a worker at a moment of the world's clock (their shapes, normals and vertex data all there) and handed to the card a sixth a frame into a second set of meshes, shown when whole (W06, no hitch), again every Every seconds or MoveBy of sailing, and moved on west by Boat/IceDrift between, those within RideWithin riding the sea's own swell (FarFaces.Surface, their heights a texture), each sinking from sight as its drift carries it near the face or the land; the pieces within SolidWithin of the eye solid (a convex collider each of its own shape, set where the clock puts it every fixed step), so a hull that strikes one is stopped and holed as on rock (IceWallDrawn.IsIce).
+// The drifting ice drawn (W05): the pieces IceDrift lays round the eye, made on a worker at a moment of the world's clock (their shapes, normals and vertex data all there) and handed to the card a sixth a frame into a second set of meshes, shown when whole (W06, no hitch), again every Every seconds or MoveBy of sailing, and moved on west by Boat/IceDrift between, those within RideWithin riding the sea's own swell (FarFaces.Surface, their heights a texture), each sinking from sight as its drift carries it near the face or the land; the pieces within SolidWithin of the eye solid (a convex collider each of its own shape, set where the clock puts it every fixed step), so a hull that strikes one is stopped and holed as on rock (IceWallDrawn.IsIce); made again at once when a meteor bites the wall or shatters a piece (IceBreaks.Changes, W07), the broken piece gone and its fragments, or the bite's chunks, in its place.
 public class IceDriftDrawn : MonoBehaviour
 {
     public Shader shader;
@@ -37,7 +37,8 @@ public class IceDriftDrawn : MonoBehaviour
     {
         public double world;
         public Vector2 at;
-        public int seed;
+        public int seed, changes;
+        public IceBreaks.Seen seen;
         public readonly List<IceDrift.Piece> pieces = new();
         public readonly List<int> riders = new();
         public readonly Vertex[][] vertices = new Vertex[Parts][];
@@ -81,6 +82,22 @@ public class IceDriftDrawn : MonoBehaviour
     public const int Parts = 6;
 
     public int Pieces => drawn?.pieces.Count ?? 0;
+
+    public int Broken
+    {
+        get
+        {
+            int n = 0;
+            if (drawn != null) foreach (var p in drawn.pieces) if (p.column < 0) n++;
+            return n;
+        }
+    }
+
+    public bool Has(long key)
+    {
+        if (drawn != null) foreach (var p in drawn.pieces) if (IceBreaks.KeyOf(p) == key) return true;
+        return false;
+    }
 
     public int Vertices
     {
@@ -169,7 +186,7 @@ public class IceDriftDrawn : MonoBehaviour
 
     bool Stale(int seed, Vector2 at, double now)
     {
-        if (drawn == null || drawn.seed != seed) return true;
+        if (drawn == null || drawn.seed != seed || drawn.changes != IceBreaks.Changes) return true;
         double since = now - drawn.world;
         return since < -1.0 || since > Every || World.Distance(at, drawn.at) > MoveBy;
     }
@@ -180,13 +197,15 @@ public class IceDriftDrawn : MonoBehaviour
         IslandPlan.Near(seed, at, IceDrift.BergReach + 3000f, islands);
         foreach (var p in islands) land.Add(new Vector3(p.centre.x, p.centre.y, p.half));
         var landNow = new List<Vector3>(land);
-        making = Task.Run(() => Of(seed, at, now, landNow));
+        var seen = IceBreaks.SeenNow(seed, at.x, IceDrift.BergReach, now);
+        int changes = IceBreaks.Changes;
+        making = Task.Run(() => Of(seed, at, now, landNow, seen, changes));
     }
 
-    static Made Of(int seed, Vector2 at, double now, List<Vector3> land)
+    static Made Of(int seed, Vector2 at, double now, List<Vector3> land, IceBreaks.Seen seen, int changes)
     {
-        var m = new Made { world = now, at = at, seed = seed };
-        IceDrift.Near(seed, at, now, IceDrift.BergReach, land, m.pieces);
+        var m = new Made { world = now, at = at, seed = seed, seen = seen, changes = changes };
+        IceDrift.Near(seed, at, now, IceDrift.BergReach, land, m.pieces, seen);
         var shape = new List<Vector3>();
         var tris = new List<int>();
         var normals = new List<Vector3>();
@@ -207,7 +226,8 @@ public class IceDriftDrawn : MonoBehaviour
         for (int i = 0; i < m.pieces.Count; i++)
         {
             var p = m.pieces[i];
-            float later = IceDrift.Clearance(seed, IceDrift.XAt(p.u, now + Every), p.z, p.size, land);
+            float laterX = IceDrift.XAt(p.u, now + Every);
+            float later = IceDrift.ClearanceOf(seed, p, laterX, land, seen.Dent(laterX));
             float sinkNow = 1f - IceDrift.Shown(p.clear), sinkLater = 1f - IceDrift.Shown(later);
             if (sinkNow >= 1f && sinkLater >= 1f) continue;
             shape.Clear();
@@ -312,7 +332,7 @@ public class IceDriftDrawn : MonoBehaviour
         nextSolid = 0f;
     }
 
-    static long KeyOf(in IceDrift.Piece p) => ((long)p.column << 20) | (long)p.row | ((long)p.layer << 40);
+    static long KeyOf(in IceDrift.Piece p) => IceBreaks.KeyOf(p);
 
     void SetSolids(Made m, Vector2 at, double now)
     {
@@ -323,7 +343,7 @@ public class IceDriftDrawn : MonoBehaviour
                 if (!IceDrift.Solid(p)) continue;
                 float x = IceDrift.XAt(p.u, now);
                 if (World.Distance(at, new Vector2(x, p.z)) > SolidWithin + p.size) continue;
-                if (IceDrift.Shown(IceDrift.Clearance(m.seed, x, p.z, p.size, land)) < 0.5f) continue;
+                if (IceDrift.Shown(IceDrift.ClearanceOf(m.seed, p, x, land, m.seen != null ? m.seen.Dent(x) : 0f)) < 0.5f) continue;
                 long key = KeyOf(p);
                 wanted.Add(key);
                 if (!heldBy.ContainsKey(key)) Hold(m.seed, p, key);

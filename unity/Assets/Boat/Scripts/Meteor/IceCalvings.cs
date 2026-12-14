@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The ice wall's calvings in play (W05, Far/IceCalving): on every machine alike, as the seed and the world's clock say, the calvings within Reach of the eye along the wall are heard and seen: cracks (Ice: crack) coming faster for 90 s while a dark crack opens round the slab on the face (IceWallDrawn.Calving), then ice trickling down its face with spray at its foot (Ice: trickle, MeteorLooks.Chips) for 25 s; then the slab, a piece of the face's own shape and paint cut out and backed in fresh blue, leans out and breaks into blocks as it falls (W06, IceCalving.PoseOf), each block throwing up a white burst where it meets the sea, diving and coming up to float (Ice: roar); the first throws up a dome of churned water and a cloud of spray and powder, and the brash it breaks spreads from the spot behind a ring of foam (IceBrashDrawn.Calved); and its ring wave goes into the sea (RingInSea), as high as its bulk, for a boat near the foot to ride; the face behind it fresh blue, fading over Fresh seconds. ICE lines in the log.
+// The ice wall's calvings in play (W05, Far/IceCalving): on every machine alike, as the seed and the world's clock say, the calvings within Reach of the eye along the wall are heard and seen: cracks (Ice: crack) coming faster for 90 s while a dark crack opens round the slab on the face (IceWallDrawn.Calving), then ice trickling down its face with spray at its foot (Ice: trickle, MeteorLooks.Chips) for 25 s; then the slab, a piece of the face's own shape and paint cut out and backed in fresh blue, leans out and breaks into blocks as it falls (W06, IceCalving.PoseOf), each block throwing up a white burst where it meets the sea, diving and coming up to float (Ice: roar); the first throws up a dome of churned water and a cloud of spray and powder, and the brash it breaks spreads from the spot behind a ring of foam (IceBrashDrawn.Calved); and its ring wave goes into the sea (RingInSea), as high as its bulk, for a boat near the foot to ride; the face behind it fresh blue, fading over Fresh seconds. A meteor's bite (W07, IceBreaks.Bites) is played the same from its fall on, with no cracks before it, its slab from BittenLow of the face's height up, and every slab is cut from the face as it stood before it, bites and all. ICE lines in the log.
 public class IceCalvings : MonoBehaviour
 {
     public const float Reach = 6000f, Seen = 15000f, LookEvery = 1f, Fresh = 1800f, Step = 2.5f, Proud = 0.3f, Levels = 8;
-    public const float CrackNear = 80f, CrackFar = 7000f;
+    public const float CrackNear = 80f, CrackFar = 7000f, BittenLow = 0.2f;
 
     sealed class Shown
     {
@@ -19,6 +19,7 @@ public class IceCalvings : MonoBehaviour
         public readonly List<GameObject> pieces = new();
         public bool[] splashed;
         public Vector3 pivot;
+        public readonly List<IceBreaks.Bite> before = new();
     }
 
     readonly List<IceCalving.Calving> near = new();
@@ -94,6 +95,13 @@ public class IceCalvings : MonoBehaviour
     void Look(int seed, float x, double now)
     {
         IceCalving.Near(seed, x, Reach, now - IceCalving.Lasts, now + IceCalving.CracksFor + 2.0, near);
+        foreach (var b in IceBreaks.Bites)
+        {
+            if (b.at < now - IceCalving.Lasts || b.at > now + 2.0) continue;
+            float bx = World.Near(b.x, x);
+            if (Mathf.Abs(bx - x) > Reach) continue;
+            near.Add(new IceCalving.Calving { stretch = -1, k = b.id, at = b.at, x = bx, width = b.width, low = BittenLow, thick = b.depth });
+        }
         gone.Clear();
         foreach (var kv in shown)
         {
@@ -135,7 +143,8 @@ public class IceCalvings : MonoBehaviour
         }
         s.top = top;
         s.low = Mathf.Max(c.low * top, 1.5f);
-        s.face = IceWall.FaceZ(seed, c.x);
+        IceBreaks.Active(seed, c.x, c.width + IceBreaks.MostWide, c.at - 0.01, s.before);
+        s.face = IceBreaks.Face(seed, c.x, c.at - 0.01, s.before);
         s.drop = s.low + 0.5f * (top - s.low);
         s.falls = IceCalving.FallsFor(s.drop);
         s.fell = now > c.at + 0.5;
@@ -247,7 +256,7 @@ public class IceCalvings : MonoBehaviour
         for (float x = s.x0; x <= s.x1 + 0.01f; x += Step, n++)
         {
             IceWall.ColumnAt(seed, x, outward, up, set);
-            frontZ += IceWall.FaceZ(seed, x) - OutwardAt(outward, up, s.low) - Proud;
+            frontZ += IceBreaks.Face(seed, x, c.at - 0.01, s.before) - OutwardAt(outward, up, s.low) - Proud;
         }
         frontZ /= Mathf.Max(n, 1);
         s.pivot = new Vector3(c.x, s.low, frontZ);
@@ -267,7 +276,7 @@ public class IceCalvings : MonoBehaviour
         for (int i = 0; i < columns; i++)
         {
             float x = Mathf.Lerp(b.x0, b.x1, (float)i / (columns - 1));
-            float face = IceWall.FaceZ(seed, x);
+            float face = IceBreaks.Face(seed, x, c.at - 0.01, s.before);
             shades[i] = IceWall.ColumnAt(seed, x, outward, up, set);
             for (int j = 0; j < n; j++)
             {

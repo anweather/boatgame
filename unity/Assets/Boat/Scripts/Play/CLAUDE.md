@@ -554,6 +554,9 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
     `Rose` above the ground it was made on and the place is under it; a place on the kept ground never moves, and a
     lifted loose thing is dropped (moved), not held still in the air (`PauseMenu.LiftOntoTheHome`, after `AtTheCity`;
     `SAVE made on ... places lifted` in the log). On the shape it was made on, nothing moves.
+  - 26: the ice the players broke (W07, `ice`, `IceBreaks.Text`: each meteor's bite out of the ice wall and each piece of
+    drifting ice it shattered, read back by `IceBreaks.Read` as the game loads; an older save's is none). The calvings'
+    own bites are the seed's and the clock's and are not saved.
     `core/Tests.Integration.Save/OldSavesOnTheGrownHomeTests.cs`.
 - **A loaded raft is laid on the sea as it is now** (B227, `PauseMenu.OnTheSeaNow`): a load puts the world's
   clock back but not the shared clock the waves run on, so the raft's saved height and tilt meet another

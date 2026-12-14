@@ -583,6 +583,7 @@ public class PauseMenu : MonoBehaviour
                 islandsSeed = Islands.Instance != null ? Islands.Instance.seed : 0,
                 cityLaid = CitiesInWorld.Instance != null && CitiesInWorld.Instance.LaidHere,
                 homeGrown = IslandWorld.Current.Options.homeGrown,
+                ice = IceBreaks.Text(),
             };
             if (raft != null)
             {
@@ -865,6 +866,8 @@ public class PauseMenu : MonoBehaviour
         GameClock.MoveWorldTo(save.world);
         if (theSky.Here) theSky.InScene.HourShift = save.hourShift;
         if (save.ChartKept) CrewChart.Load(save.chart);
+        if (!IceBreaks.Read(save.IceKept ? save.ice : "")) Debug.Log("SAVE the broken ice would not read: none kept");
+        else if (save.IceKept && save.ice.Length > 0) Debug.Log($"SAVE the broken ice read: {IceBreaks.Bites.Count} bites, {IceBreaks.Shatters.Count} shattered");
         if (cast != null && cast.Begun && save.castaway != null && save.castaway.begun) cast.Load(save.castaway);
         var raft = Raft();
         if (raft != null && save.raftThere && !raft.Stowed && !raft.remote)

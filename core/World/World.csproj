@@ -101,6 +101,7 @@
     <Compile Include="$(Game)Far/IceDrift.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Far/IceCalving.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Far/IceBrash.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Far/IceBreaks.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/ForestShapes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/PlantShapes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/PlantRecipe.cs" Link="Game/%(Filename)%(Extension)" />

@@ -6,7 +6,7 @@ public static class IceCalving
 {
     public enum Stage { Quiet, Cracking, Trickling, Falling, Fallen }
 
-    public const float Stretch = 250f, LeastEvery = 3600f, MostEvery = 7200f, CracksFor = 90f, TricklesFor = 25f, Tips = 1.6f, Lasts = 90f;
+    public const float MostThick = 14f, Stretch = 250f, LeastEvery = 3600f, MostEvery = 7200f, CracksFor = 90f, TricklesFor = 25f, Tips = 1.6f, Lasts = 90f;
     public const float LeastWave = 0.6f, MostWave = 3.2f, WavePerVolume = 1f / 9000f, Gravity = 9.81f;
     const int Salt = 7500;
 
@@ -54,7 +54,7 @@ public static class IceCalving
             x = edge + width * 0.5f + (World.Fit(Stretch) - width) * c,
             width = width,
             low = d < 0.3f ? 0f : 0.15f + 0.5f * d,
-            thick = 4f + 10f * e,
+            thick = MostThick - 10f + 10f * e,
         };
     }
 
