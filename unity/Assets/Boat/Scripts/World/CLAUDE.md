@@ -17,7 +17,7 @@ It is not the weather, the sea or anything drawn: only what everything may use.
   assembly.
 - **Shaders:** `Shaders/KitIndoors.hlsl` (the rooms' light, which the material library's `Kit.shader` and the boats' `Sail.shader` reach by
   a relative include); `Shaders/ValleyCells.hlsl` (I26b: the valley isle's cells as `Land.shader` and `Grass.shader` draw
-  them, from what `GroundCells` sets; nothing where they are 0 or none are set). **Tests:** `core/Tests.World/` (`SeededTests`, `UnityMathTests`, `WarmthTests`, the save folder, stand-ins, levels, doors); its Unity tests in `Tests/`, its own test assembly `Boat.World.Tests` (R26): `ClockAsksTests`, `SettingsTests`.
+  them, from what `GroundCells` sets; nothing where they are 0 or none are set). **Tests:** `core/Tests.World/` (`SeededTests`, `UnityMathTests`, `WarmthTests`, `IceMeltTests`, the save folder, stand-ins, levels, doors); its Unity tests in `Tests/`, its own test assembly `Boat.World.Tests` (R26): `ClockAsksTests`, `SettingsTests`.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run` (a world change picks most projects), the lint, `node
   tools/make/compile.mjs`; the quick scripted run (`node tools/check/tour.mjs quick`) when the clock, the hash or the wrap moves.
 - **Gotchas:** a number from the seed comes from `Seeded`, never a new hash, and a replaced variant keeps its old copy in
@@ -38,5 +38,16 @@ It is not the weather, the sea or anything drawn: only what everything may use.
   section 3), by km south of the ice wall's line (`WallLine`, the far view's `IceWall.Line`; a test in `Tests.Far` holds
   them together); home's row sits at home's own place, so home reads 29 at 14 h and 23 at 5 h exactly. `declination` is
   0 until there are seasons. Nothing reads it yet (W21 to W26 will). Tests: `core/Tests.World/WarmthTests.cs`.
+- **The melt rule (`IceMelt`, `IceBody`, W10, D57):** a body of ice (`IceBody`: its size in metres, across, up and along;
+  its `Packing`, bare, covered, below deck, straw or sawdust; `Afloat` or lying on something, which keeps its bottom) is
+  worn back the same at every open face. `IceMelt.FaceWearAt(place, homeHour, inWater, packing, ground, cloud, shaded,
+  height)` is that wear in metres a game day at a moment, from `Warmth`: the air above freezing (20 W a degree), the sea
+  where the ice is in it instead (300), the sun under a clear sky while the air is above freezing (100 times the sine of
+  the noon sun), divided by the packing (1, 3, 4, 15, 40). `IceMelt.Step(body, place, homeHour, gameDays, ...)` steps a body
+  (a game minute is `1.0 / 1440`); `body.After(wear, gameDays)` wears it in one sum while the wear stays the same, and many
+  small steps add up to it. `Life(wear)` is the game days left, `Mass` in kg, `Surface` its open faces,
+  `MeltwaterLitres(after)` and `MeltwaterPerSecond(wear)` what runs off (a kilogram a litre). The study's worked examples
+  are its tests (`core/Tests.World/IceMeltTests.cs`): a bare metre block at home lasts about an hour of play. Nothing reads
+  it yet (W24, ice as cargo; W07, the wall growing back, takes its flow from the study's section 4).
 - **`Cost.Report`:** each name's milliseconds a frame since the last report, dearest first; it starts the count again.
 - **Doc:** `../../../../docs/game-clock.md`; the assemblies: `../../../../../docs/design/MODULES.md`.
