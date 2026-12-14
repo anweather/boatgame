@@ -10,7 +10,7 @@ public class IceWallDrawn : MonoBehaviour
     public Shader reflectShader;
     public Shader surgeShader;
 
-    public const float NearSolid = 4000f, MistEvery = 2f, BiteEvery = 2f, BiteMoved = 0.1f, SolidHalf = 1500f, SolidMove = 500f;
+    public const float NearSolid = 4000f, MistEvery = 2f, BiteEvery = 2f, BiteMoved = 0.1f, SolidHalf = 1500f, SolidMove = 500f, SolidEvery = 10f;
     public const int BitesShown = 8;
 
     static readonly int IceWallId = Shader.PropertyToID("_IceWall");
@@ -31,7 +31,9 @@ public class IceWallDrawn : MonoBehaviour
     int dentLo = int.MaxValue, dentHi = -1;
     readonly List<IceBreaks.Bite> active = new();
     readonly float[] outward = new float[IceWall.Rows], up = new float[IceWall.Rows], set = new float[IceWall.Rows];
-    float nextBite, solidMiddle = float.NaN;
+    float nextBite, nextSolid, solidMiddle = float.NaN;
+    int solidLo, solidHi = -1;
+    readonly List<(int lo, int hi)> visits = new(), runs = new(), spans = new();
     double bitAt;
     bool solidStale;
     readonly Mesh[] solids = new Mesh[2];
@@ -112,7 +114,7 @@ public class IceWallDrawn : MonoBehaviour
             solid.enabled = true;
             baking = null;
         }
-        if (solidNow && baking == null && (solidStale || float.IsNaN(solidMiddle) || Mathf.Abs(World.Toward(solidMiddle, at.x)) > SolidMove))
+        if (solidNow && baking == null && (solidStale && GameClock.Reached(nextSolid) || float.IsNaN(solidMiddle) || Mathf.Abs(World.Toward(solidMiddle, at.x)) > SolidMove))
             using (Cost.Of("IceWallDrawn.Solid")) MakeSolid(at.x);
     }
 
@@ -129,37 +131,44 @@ public class IceWallDrawn : MonoBehaviour
         Shader.SetGlobalVectorArray(BitesId, biteLooks);
         Shader.SetGlobalFloat(BiteCountId, shown);
         if (placed == null) return;
-        int lo = dentLo, hi = dentHi;
-        foreach (var b in active)
-        {
-            lo = Mathf.Min(lo, IceWall.ColumnOf(middle, b.x - 0.5f * b.width) - 1);
-            hi = Mathf.Max(hi, IceWall.ColumnOf(middle, b.x + 0.5f * b.width) + 1);
-        }
-        lo = Mathf.Max(lo, 0);
-        hi = Mathf.Min(hi, IceWall.Columns - 1);
-        int movedLo = int.MaxValue, movedHi = -1, newLo = int.MaxValue, newHi = -1;
-        for (int c = lo; c <= hi; c++)
-        {
-            float x = IceWall.ColumnX(middle, c);
-            float d = IceBreaks.Dent(x, now, active);
-            if (d > 0f) { newLo = Mathf.Min(newLo, c); newHi = c; }
-            if (Mathf.Abs(d - dentOf[c]) < BiteMoved && (d > 0f) == (dentOf[c] > 0f)) continue;
-            dentOf[c] = d;
-            IceWall.Placed(seed, x, d, outward, up, set, placed, c * IceWall.Rows);
-            movedLo = Mathf.Min(movedLo, c);
-            movedHi = c;
-        }
+        visits.Clear();
+        visits.AddRange(spans);
+        SpansOf(active);
+        visits.AddRange(spans);
+        int newLo = int.MaxValue, newHi = -1;
+        runs.Clear();
+        foreach (var (from, to) in visits)
+            for (int c = Mathf.Max(from, 0); c <= Mathf.Min(to, IceWall.Columns - 1); c++)
+            {
+                float x = IceWall.ColumnX(middle, c);
+                float d = IceBreaks.Dent(x, now, active);
+                if (d > 0f) { newLo = Mathf.Min(newLo, c); newHi = Mathf.Max(newHi, c); }
+                if (Mathf.Abs(d - dentOf[c]) < BiteMoved && (d > 0f) == (dentOf[c] > 0f)) continue;
+                dentOf[c] = d;
+                IceWall.Placed(seed, x, d, outward, up, set, placed, c * IceWall.Rows);
+                if (runs.Count > 0 && c <= runs[^1].hi + 1 && c >= runs[^1].lo) runs[^1] = (runs[^1].lo, Mathf.Max(runs[^1].hi, c));
+                else runs.Add((c, c));
+            }
         dentLo = newLo;
         dentHi = newHi;
-        if (movedHi < movedLo) return;
-        IceWall.Normals(placed, IceWall.Columns, movedLo - 1, movedHi + 1, normals);
+        if (runs.Count == 0) return;
         int reach = Mathf.CeilToInt(IceWall.ShelterReach / IceWall.FineStep) + 1;
-        for (int c = Mathf.Max(0, movedLo - reach); c <= Mathf.Min(IceWall.Columns - 1, movedHi + reach); c++)
-            for (int row = 0; row < IceWall.Rows; row++) sheltered[c * IceWall.Rows + row] = IceWall.ShelterAt(placed, IceWall.Columns, c, row);
+        foreach (var (movedLo, movedHi) in runs)
+        {
+            IceWall.Normals(placed, IceWall.Columns, movedLo - 1, movedHi + 1, normals);
+            for (int c = Mathf.Max(0, movedLo - reach); c <= Mathf.Min(IceWall.Columns - 1, movedHi + reach); c++)
+                for (int row = 0; row < IceWall.Rows; row++) sheltered[c * IceWall.Rows + row] = IceWall.ShelterAt(placed, IceWall.Columns, c, row);
+            if (movedLo <= solidHi && movedHi >= solidLo) solidStale = true;
+        }
         mesh.SetVertices(placed);
         mesh.SetNormals(normals);
         mesh.SetUVs(2, sheltered);
-        solidStale = true;
+    }
+
+    void SpansOf(List<IceBreaks.Bite> bites)
+    {
+        spans.Clear();
+        foreach (var b in bites) spans.Add((IceWall.ColumnOf(middle, b.x - 0.5f * b.width) - 1, IceWall.ColumnOf(middle, b.x + 0.5f * b.width) + 1));
     }
 
     void MakeSolid(float x)
@@ -190,7 +199,10 @@ public class IceWallDrawn : MonoBehaviour
         bakingMesh = m;
         baking = Task.Run(() => Physics.BakeMesh(id, false));
         solidMiddle = x;
+        solidLo = lo;
+        solidHi = hi;
         solidStale = false;
+        nextSolid = GameClock.Time + SolidEvery;
     }
 
     MeshRenderer Child(string name, Mesh drawn, Shader with)
@@ -272,8 +284,9 @@ public class IceWallDrawn : MonoBehaviour
             nextMist = GameClock.Time + MistEvery;
         }
         middle = at;
+        SpansOf(active);
         seedMade = seed;
-        solidStale = true;
+        solidMiddle = float.NaN;
     }
 
     void OnDestroy()
