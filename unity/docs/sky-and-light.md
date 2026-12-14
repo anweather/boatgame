@@ -889,7 +889,7 @@ sums in `Scripts/Far/IceWall.cs` (`core/Tests.Far/IceWallTests.cs`), drawn by `F
   Upright bumps (1.1 by 2.6 m) and a fine grain add to them up close.
 - **The strata** are 2.6 to 7.6 m thick (1.2 to 4.7 before), with sharper edges, and run on along the face for about
   70 m at a strength. The dirt is grainy within a band.
-- **Pictures:** `node tools/views/water.mjs <folder> 2 14 tools/views/far/ice-wall-r5-views.txt` (200, 80 and 40 m off, and 80 m along the face toward the sun).
+- **Pictures:** `node tools/views/water.mjs <folder> 2 14 tools/views/far/ice-wall-r6-views.txt` (200, 80 and 40 m off, and 80 m along the face toward the sun).
 - **Frame rate:** a second named bench view, `ice-close`, stands 80 m off the face looking up. On 2026-12-13, at
   2560x1440 on the PC with an Editor open, the median of three: `ice-wall` 278 fps (281 at round three), `ice-close`
   278 (293).
@@ -909,8 +909,33 @@ sums in `Scripts/Far/IceWall.cs` (`core/Tests.Far/IceWallTests.cs`), drawn by `F
 - **Glints:** fresh ice and a few of the smallest facets catch the sun (`IceGlint`, the wall only, not its mirror). They
   show looking along the face toward a low sun.
 - **Less blotch:** the hollows' blue and the blotches are a third of round four's.
-- **Pictures:** `tools/views/far/ice-wall-r5-crop-views.txt` through `views/views.mjs --game -views-saved --game
+- **Pictures:** `tools/views/far/ice-wall-r6-crop-views.txt` through `views/views.mjs --game -views-saved --game
   2560x1440`: the build's own frames at 40 and 15 m, for 1:1 crops.
 - **Frame rate:** on 2026-12-13, at 2560x1440 with no Editor open (an Editor left in Play mode by a picture tool held
   the graphics card at 86% and cost the bench up to a third), median of three: `ice-wall` 275 fps (round four 271),
   `ice-close` 272 (269).
+
+### The ice wall, round six (W03)
+
+- **Why it read flat** (the user, 2026-12-13: "looks fake and flat"). In black and white beside a Hubbard Glacier photo at
+  1:1, the photo runs from 50 to 75 (its darkest 1%) to 245; round five never went below about 120, a narrow pale band.
+  The wall cast no shadow at all: `IceWallDrawn` draws it with shadows off, its shaders have no caster pass, and the
+  game's shadow distance is 50 m, far short of a 150 m face. Its shade was grey sky light on painted plaster, and the
+  detail was painted on a smooth extruded wall.
+- **Big shapes:** towers 10 to 40 m across (`IceWall.TowerAt`, 24 m cells with wandering edges) stand out or back up
+  to 7 m (`TowerStep`) and rise or fall 14 m (`TowerTop`); two in five step back 5 to 10 m partway up (a tier).
+  Crevasses keep their own depth.
+- **Its own shadows:** `IceWall.Shelter` gives each vertex of the face how far its neighbours stand out within 45 m to
+  either side and how far the face above it overhangs, as slopes (`uv2`). The shader (`IceSheltered`) shades the vertex
+  when the sun is lower than that slope on that side. So a tower throws its shadow along the face and a tier or the
+  cornice on the face below, as the sun moves, with no shadow map. `IceTucked` darkens the sky light in recesses.
+- **Relief across the face** (`IceLumps`, three sizes: 2.4 by 8 m, 0.8 by 2.1 m, 0.26 by 0.62 m): each lump is a
+  domed, tilted block standing up or sunk against its neighbours, a third of the edges a sharp V groove with a ragged
+  width. The step to a higher neighbour shadows it when the sun is beyond, worked out on the spot from the two blocks'
+  heights; grooves and lower blocks lose sky light. A few blocks are deep holes. Ragged upright gashes wander down the
+  face. The round-five bevels, creases and straight blue crack lines are gone.
+- **Light:** the shade is blue and saturated and ice in shade takes a bluer body; light glows blue from the grooves and
+  the lower face in shade (`thin`); sky light follows the relief (up and sun-side facets brighter), so shade keeps its
+  shape.
+- **By region:** smooth blue wet slabs, shattered white and dirty grey stretches, each tens of metres across; within
+  them the big blocks are white, grey, pale blue or blue.
