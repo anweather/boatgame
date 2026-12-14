@@ -1,4 +1,4 @@
-// The forest island's cliffs (C185, CliffRockStep): the cut rock painted by its bed (dark columnar basalt, browner hackly entablature, grey sheeted lava, rusty scoria, red bole, ochre tuff), the colonnade's columns jointed where the model's own joints stand and crossed by their breaks, darker in the hollows the field says are closed to the sky, wet and mossed below the seeps and by the fall, the waterline's black band with weed below it and lichen above, the fallen blocks weathered paler, the platform's stones, and turf on the top in the island's own colours; lit by the sun with shadows, the sky and the clouds, under the sea and through the air as the ground is.
+// The forest island's cliffs (C185, CliffRockStep): the cut rock painted by its bed (dark columnar basalt, browner hackly entablature, grey sheeted lava, rusty scoria, red bole, ochre tuff), the colonnade's columns jointed where the model's own joints stand and crossed by their breaks, darker in the hollows the field says are closed to the sky, wet and mossed below the seeps, and by the fall dark and shining, its floor wet gravel with puddles, bright moss in patches where light reaches, the waterline's black band with weed below it and lichen above, the fallen blocks weathered paler, the platform's stones, and turf on the top in the island's own colours; lit by the sun with shadows, the sky and the clouds, under the sea and through the air as the ground is.
 Shader "Boat/Cliff Rock"
 {
     Properties
@@ -30,7 +30,7 @@ Shader "Boat/Cliff Rock"
         float4 _CliffDip, _CliffCentre, _CliffJointsSize;
         TEXTURE2D(_CliffJoints);
 
-        static const float EndSize = 1.1, FineBump = 9.0, Speckle = 24.0, JointDark = 0.45, RockLift = 1.4, Wrap = 0.35, Bounce = 0.14, ShadeLeast = 0.3;
+        static const float EndSize = 1.1, FineBump = 9.0, Speckle = 24.0, Grit = 61.0, JointDark = 0.6, FlatFaces = 0.75, RockLift = 1.75, Wrap = 0.15, Bounce = 0.14, ShadeLeast = 0.22;
 
         float CliffHash(float2 p)
         {
@@ -108,6 +108,24 @@ Shader "Boat/Cliff Rock"
             return float3(cell, second - best);
         }
 
+        float3 Stones(float2 q, out float2 off)
+        {
+            float2 base = floor(q);
+            float best = 9.0, second = 9.0;
+            float2 cell = base;
+            off = 0.0;
+            [unroll] for (int j = -1; j <= 1; j++)
+                [unroll] for (int i = -1; i <= 1; i++)
+                {
+                    float2 g = base + float2(i, j);
+                    float2 at = g + float2(CliffHash(g), CliffHash(g + 13.7)) * 0.8 + 0.1;
+                    float d = length(q - at);
+                    if (d < best) { second = best; best = d; cell = g; off = q - at; }
+                    else if (d < second) second = d;
+                }
+            return float3(cell, second - best);
+        }
+
         struct Rocked
         {
             half3 colour;
@@ -159,7 +177,7 @@ Shader "Boat/Cliff Rock"
                 float h = CliffHash(float2(start * 7.31, b * 3.7 + face * 11.0));
                 float wide = (kind == 2 ? 0.06 : 0.035) + fwidth(foot) * 0.8;
                 joint = (1.0 - smoothstep(wide * 0.4, wide, edge)) * upright;
-                columnTint = lerp(0.6, 1.35, h);
+                columnTint = lerp(0.45, 1.5, h);
                 jointShade = (1.0 - smoothstep(wide, wide * 5.0, edge)) * upright;
                 facet = (h - 0.5) * (kind == 2 ? 0.7 : 1.6);
                 across = saturate(left / max(j.y, 0.05));
@@ -177,9 +195,10 @@ Shader "Boat/Cliff Rock"
             float weather = saturate(open * 0.8 - 0.25 + (grain - 0.5) * 0.5) * (kind <= 2 ? 0.3 : 0.15);
             float stain = CliffNoise(float2(s * 0.9 + face * 17.0, p.y * 0.04)) * 0.6 + CliffNoise(float2(s * 3.1, p.y * 0.12)) * 0.4;
             c = lerp(c * columnTint, weathered, weather);
-            c *= 0.8 + 0.4 * grain;
+            c *= 0.7 + 0.6 * grain;
             c *= 1.0 - JointDark * jointShade;
-            c *= 0.85 + 0.3 * Octave(p, w, Speckle);
+            c *= 0.7 + 0.6 * Octave(p, w, Speckle);
+            c *= 0.85 + 0.3 * Octave(p + 3.7, w, Grit) * (part == 2 ? 0.3 : 1.0);
             c *= lerp(0.9, 0.7, kind >= 3 ? 1.0 : 0.0) + lerp(0.2, 0.6, kind >= 3 ? 1.0 : 0.0) * fine;
             c *= lerp(1.0, 0.62, smoothstep(0.45, 0.75, stain) * upright);
             c *= 1.0 - 0.75 * joint;
@@ -200,26 +219,35 @@ Shader "Boat/Cliff Rock"
             c = lerp(c, lerp(half3(0.05, 0.06, 0.025), half3(0.11, 0.08, 0.03), CliffNoise(p.xz * 2.1)), weed * 0.9);
 
             float3 stoneTilt = 0.0;
-            float below = saturate(-n.y * 2.0 - 0.6);
-            if (kind <= 2 && below > 0.0 && part == 0)
+            float below = saturate(-n.y * 2.2 - 0.3);
+            float roofWet = 0.0;
+            if (below > 0.0 && part != 1)
             {
-                float3 end = Boulders(float3(p.x, 0.0, p.z) / EndSize);
+                float endSize = EndSize * lerp(0.6, 1.3, CliffNoise(p.xz * 0.11 + 3.0)) * (kind <= 2 ? 1.0 : 1.6);
+                float2 endOff;
+                float3 end = Stones(p.xz / endSize, endOff);
                 float endTone = CliffHash(end.xy + 2.9);
-                float rim = smoothstep(0.08, 0.0, end.z) * Seen(p, 1.0 / EndSize);
-                c = lerp(c, c * lerp(0.7, 1.25, endTone) * (1.0 - 0.55 * rim), below);
-                stoneTilt = float3(CliffHash(end.xy + 4.1) - 0.5, 0.0, CliffHash(end.xy + 8.3) - 0.5) * 0.9 * below;
+                float seenEnd = Seen(p, 1.0 / endSize);
+                float rim = smoothstep(0.14, 0.0, end.z) * seenEnd;
+                float sunk = step(0.72, CliffHash(end.xy + 6.1)) * seenEnd;
+                c = lerp(c, c * lerp(0.55, 1.35, endTone) * (1.0 - 0.75 * rim) * (1.0 - 0.35 * sunk), below);
+                stoneTilt = float3(endOff.x, 0.0, endOff.y) * (1.5 - 2.5 * sunk) * seenEnd * below;
+                float drip = smoothstep(0.55, 0.8, CliffNoise(p.xz * 0.35 + 11.0)) * (rim * 0.7 + 0.3 * smoothstep(0.6, 0.9, CliffHash(end.xy + 9.9)));
+                roofWet = drip * below;
             }
             if (part == 2)
             {
-                float pick = step(0.5, CliffNoise(p.xz * 0.13));
-                float size = lerp(0.6, 1.7, pick);
-                float3 cellAt = Boulders(p / size + pick * 31.0);
+                float size = lerp(0.35, 1.8, CliffNoise(p.xz * 0.13) * 0.7 + CliffNoise(p.xz * 0.6) * 0.3);
+                float2 stoneOff;
+                float3 cellAt = Stones(p.xz / size, stoneOff);
+                float seenStone = Seen(p, 1.0 / size);
                 float tone = CliffHash(cellAt.xy + 5.1);
-                half3 stones = lerp(half3(0.05, 0.05, 0.055), half3(0.12, 0.115, 0.11), tone * tone);
-                stones *= 1.0 - 0.4 * smoothstep(0.06, 0.0, cellAt.z) * Seen(p, 1.0 / size);
+                half3 stones = lerp(half3(0.045, 0.045, 0.05), half3(0.14, 0.135, 0.125), tone * tone);
+                float crevice = smoothstep(0.16, 0.0, cellAt.z) * seenStone;
+                stones *= 1.0 - 0.75 * crevice;
                 stones *= 0.92 + 0.16 * fine;
-                stones *= lerp(0.7, 1.1, smoothstep(0.0, 0.5, cellAt.z));
-                stoneTilt = float3(CliffHash(cellAt.xy + 1.3) - 0.5, 0.0, CliffHash(cellAt.xy + 7.7) - 0.5) * 1.6 * Seen(p, 1.0 / size);
+                stones *= lerp(0.55, 1.15, smoothstep(0.0, 0.45, cellAt.z));
+                stoneTilt = float3(stoneOff.x, 0.0, stoneOff.y) * 2.2 * seenStone;
                 c = lerp(c, stones, 0.9 * (1.0 - weed * 0.6));
             }
             else if (part == 3)
@@ -230,9 +258,24 @@ Shader "Boat/Cliff Rock"
             }
 
             float streak = CliffNoise(float2(s * 1.7 + face * 31.0, p.y * 0.08)) * 0.7 + CliffNoise(float2(s * 5.3, p.y * 0.3)) * 0.3;
-            float wetHere = saturate(wet * (0.5 + streak));
-            c *= lerp(1.0, 0.55, wetHere);
+            float wetHere = saturate(max(wet * (0.5 + streak), roofWet));
+            float runs = smoothstep(0.62, 0.85, CliffNoise(float2(s * 4.3 + face * 13.0, p.y * 0.05)) * 0.7 + CliffNoise(float2(s * 11.0, p.y * 0.4)) * 0.3) * upright * saturate(1.0 - open * 1.6) * 0.8;
+            wetHere = max(wetHere, runs);
+            float byFall = step(0.5, face);
+            c *= lerp(1.0, lerp(0.55, 0.42, byFall), wetHere);
+            float floorWet = byFall * wet * smoothstep(0.45, 0.8, n.y) * (part == 1 ? 0.0 : 1.0);
+            float puddle = 0.0;
+            if (floorWet > 0.0)
+            {
+                float3 grit = Boulders(p / 0.09);
+                half3 gravel = lerp(half3(0.025, 0.026, 0.028), half3(0.07, 0.068, 0.065), CliffHash(grit.xy + 3.3)) * (1.0 - 0.35 * smoothstep(0.08, 0.0, grit.z) * Seen(p, 11.0)) * (0.7 + 0.6 * CliffNoise(p.xz * 1.3));
+                puddle = smoothstep(0.55, 0.68, CliffNoise(p.xz * 0.7) * 0.7 + CliffNoise(p.xz * 2.3) * 0.3) * floorWet;
+                c = lerp(c, gravel * lerp(1.0, 0.6, puddle), floorWet);
+                stoneTilt = float3(CliffHash(grit.xy + 1.3) - 0.5, 0.0, CliffHash(grit.xy + 7.7) - 0.5) * 0.5 * floorWet * (1.0 - puddle) * Seen(p, 11.0);
+                wetHere = max(wetHere, floorWet);
+            }
             float mossy = saturate(green * (0.6 + 0.8 * CliffNoise(p.xz * 0.7 + p.y * 0.4)) - 0.15);
+            mossy = lerp(mossy, smoothstep(0.35, 0.6, green * (CliffNoise(p.xz * 0.45 + p.y * 0.3) * 0.6 + CliffNoise(float2(s * 2.1, p.y * 0.9)) * 0.4 + 0.25)), byFall);
             half3 moss = lerp(_Lush.rgb * half3(0.9, 1.0, 0.8), _Grass.rgb, CliffNoise(p.xz * 0.35 + p.y * 0.2));
             moss *= 0.75 + 0.5 * fine;
             if (part == 1)
@@ -245,23 +288,28 @@ Shader "Boat/Cliff Rock"
             else
             {
                 float ledge = smoothstep(0.2, 0.55, n.y) * smoothstep(3.0, 6.0, above) * smoothstep(0.3, 0.55, CliffNoise(p.xz * 0.5 + p.y * 0.3) * 0.7 + CliffNoise(p.xz * 0.07 + p.y * 0.05) * 0.5 + green);
+                ledge *= 1.0 - floorWet;
                 c = lerp(c, moss, max(mossy, ledge * 0.9));
                 mossy = max(mossy, ledge);
             }
 
+            float splash = (1.0 - smoothstep(band - 0.4, band + 0.4, above)) * smoothstep(-0.8, 0.2, above);
+            c = lerp(c, c * 0.35 + half3(0.012, 0.013, 0.012), splash * (part == 1 ? 0.0 : 0.75));
+            wetHere = max(wetHere, splash * (part == 1 ? 0.0 : part == 2 ? 0.25 : 0.85));
+
             float3 bump = float3(Planar(p, w, 3.3) - 0.5, Planar(p + 7.0, w, 3.3) - 0.5, Planar(p + 13.0, w, 3.3) - 0.5) * Seen(p, 3.3);
-            bump += float3(Planar(p, w, FineBump) - 0.5, Planar(p + 5.0, w, FineBump) - 0.5, Planar(p + 11.0, w, FineBump) - 0.5) * Seen(p, FineBump) * 0.8;
+            bump += float3(Planar(p, w, FineBump) - 0.5, Planar(p + 5.0, w, FineBump) - 0.5, Planar(p + 11.0, w, FineBump) - 0.5) * Seen(p, FineBump) * 1.2;
             float3 turned = n;
             if (facet != 0.0)
             {
-                float a = facet + (across - 0.5) * 0.9;
+                float a = facet + (step(0.5, across) - 0.5) * 0.5 * abs(facet);
                 float ca = cos(a), sa = sin(a);
                 turned = normalize(float3(n.x * ca - n.z * sa, n.y, n.x * sa + n.z * ca));
             }
             turned = normalize(turned + stoneTilt);
-            r.n = normalize(turned + bump * (0.25 + 0.25 * (1.0 - joint)) * (1.0 - mossy * 0.5));
+            r.n = normalize(turned + bump * (0.25 + 0.25 * (1.0 - joint)) * (1.0 - mossy * 0.5) * (1.0 - puddle) * (part == 2 ? 0.35 : 1.0));
             r.colour = c;
-            r.gloss = saturate(wetHere * 0.9 + (1.0 - smoothstep(0.0, 1.5, above)) * 0.5) * (1.0 - mossy);
+            r.gloss = saturate(wetHere * 0.9 + (1.0 - smoothstep(0.0, 1.5, above)) * 0.5 + puddle) * (1.0 - mossy * (1.0 - 0.6 * byFall));
             return r;
         }
         ENDHLSL
@@ -314,6 +362,10 @@ Shader "Boat/Cliff Rock"
                 #endif
                 float3 p = input.positionWS;
                 float3 n = normalize(input.normalWS);
+                float3 flat = normalize(cross(ddy(p), ddx(p)));
+                flat *= sign(dot(flat, n) + 1e-4);
+                float faceted = (1.0 - saturate(abs(n.y) * 2.5)) * step(input.paint.a, 0.25) * FlatFaces;
+                n = normalize(lerp(n, flat, faceted));
                 Rocked r = RockAt(p, n, input.paint, input.along);
                 float open = input.paint.r;
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
@@ -323,7 +375,7 @@ Shader "Boat/Cliff Rock"
                 half3 fromBelow = light.color * (Bounce * saturate(0.3 - r.n.y * 0.7) * saturate(light.direction.y) * sunHere);
                 half3 lit = light.color * (facing * light.shadowAttenuation * sunHere * hollow) + SampleSH(r.n) * lerp(ShadeLeast, 1.0, open) + fromBelow;
                 float3 view = normalize(_WorldSpaceCameraPos - p);
-                half3 glint = light.color * (pow(saturate(dot(r.n, normalize(light.direction + view))), 60.0) * light.shadowAttenuation * sunHere * 0.5) + SampleSH(reflect(-view, r.n)) * (0.04 + 0.4 * pow(1.0 - saturate(dot(r.n, view)), 5.0)) * open;
+                half3 glint = light.color * (pow(saturate(dot(r.n, normalize(light.direction + view))), 60.0) * light.shadowAttenuation * sunHere * 0.5) + SampleSH(reflect(-view, r.n)) * (0.04 + 0.4 * pow(1.0 - saturate(dot(r.n, view)), 5.0)) * max(open, 0.5 * r.gloss);
                 half3 colour = r.colour * lit + glint * r.gloss;
                 if (_SeaUnder > 0.5)
                 {

@@ -15,7 +15,7 @@ public sealed class FallsShape
     }
 
     public const float LipSpeed = 2.4f, Gravity = 9.81f, LipWide = 3.2f, FootWide = 5f, StreamWide = 1.9f, OverGround = 0.07f, WhiteWater = 2.2f;
-    public const int SheetRows = 18, SheetAcross = 6, PoolRings = 6, PoolRound = 28, MistPuffs = 70;
+    public const int SheetRows = 28, SheetAcross = 16, PoolRings = 10, PoolRound = 40, MistPuffs = 170, SprayPuffs = 60, DriftPuffs = 50;
 
     public readonly Piece sheet = new(), pool = new(), stream = new(), mist = new();
     public Vector3 lip, strikes;
@@ -190,22 +190,47 @@ public sealed class FallsShape
             return (seed >> 8) / 16777216f;
         }
         var foot = new Vector2(strikes.x + plan.centre.x, strikes.z + plan.centre.y);
+        var across = new Vector2(-down.y, down.x);
         for (int p = 0; p < MistPuffs; p++)
         {
-            bool spray = p < MistPuffs / 2;
-            float r = spray ? 3f * Mathf.Sqrt(Next()) : 2f + 7f * Next();
-            float a = Next() * Mathf.PI * 2f;
-            var xz = foot + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r + (spray ? Vector2.zero : down * (2f + 4f * Next()));
-            var home = Local(plan, xz, poolLevel + (spray ? 0.3f : 1f + 2f * Next()));
-            float size = spray ? 1.2f + 1.3f * Next() : 2.5f + 2f * Next();
-            float life = spray ? 2.2f + 1.5f * Next() : 6f + 5f * Next();
-            float rise = spray ? 4f + 6f * Next() : 5f + 8f * Next();
-            float alpha = spray ? 0.22f + 0.18f * Next() : 0.07f + 0.07f * Next();
+            bool spray = p < SprayPuffs, drift = !spray && p < SprayPuffs + DriftPuffs;
+            Vector2 xz;
+            float home, size, life, rise, alpha;
+            if (spray)
+            {
+                float r = 3.2f * Mathf.Sqrt(Next()), a = Next() * Mathf.PI * 2f;
+                xz = foot + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
+                home = poolLevel + 0.3f;
+                size = 1.4f + 1.6f * Next();
+                life = 2.2f + 1.5f * Next();
+                rise = 4f + 7f * Next();
+                alpha = 0.2f + 0.18f * Next();
+            }
+            else if (drift)
+            {
+                float r = 2f + 7f * Next(), a = Next() * Mathf.PI * 2f;
+                xz = foot + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r + down * (2f + 4f * Next());
+                home = poolLevel + 1f + 2f * Next();
+                size = 2.5f + 2f * Next();
+                life = 6f + 5f * Next();
+                rise = 5f + 8f * Next();
+                alpha = 0.07f + 0.07f * Next();
+            }
+            else
+            {
+                xz = foot - down * (0.5f + 5.5f * Next()) + across * ((Next() - 0.5f) * 10f);
+                home = poolLevel + 0.2f + 2.5f * Next();
+                size = 2.2f + 2.4f * Next();
+                life = 7f + 6f * Next();
+                rise = 1.5f + 3f * Next();
+                alpha = 0.015f + 0.025f * Next();
+            }
+            var at = Local(plan, xz, home);
             float phase = Next();
             int first = mist.at.Count;
             for (int c = 0; c < 4; c++)
             {
-                mist.at.Add(home);
+                mist.at.Add(at);
                 mist.uv.Add(new Vector2(c == 0 || c == 3 ? -1f : 1f, c < 2 ? -1f : 1f));
                 mist.more.Add(new Vector4(phase, size, life, rise));
                 mist.tint.Add(new Color(1f, 1f, 1f, alpha));

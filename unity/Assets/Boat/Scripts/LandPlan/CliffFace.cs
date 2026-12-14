@@ -14,6 +14,7 @@ public sealed class CliffFace
     public static readonly float[] Reaches = { 2f, 8f, 32f };
     public const float TalusGuard = 2.5f, TalusWear = 0.12f, DykeHolds = 1.5f, ShelfFrom = -0.75f, ConeShare = 0.6f;
     public const float RecessRound = 0.6f;
+    public const float ProudColonnade = 0.55f, ProudEntablature = 0.2f, ProudSheeted = 0.35f, SetBackShare = 0.45f, SetBackLeast = 0.25f, SetBackMost = 1.1f, FacetSlope = 0.58f, ReliefFrom = 12.5f, ReliefOver = 2.5f;
     public const float ConeLeast = 0.1f, ConeMost = 1.8f, ConeSpreadLong = 70f, ConeSpreadShort = 23f;
     public const float RubbleFrom = 0.6f, RubblePerMetre = 0.9f, RubbleLeast = 0.3f, RubbleMost = 2.2f;
     const float Far = 1000f;
@@ -418,9 +419,11 @@ public sealed class CliffFace
         return shift;
     }
 
-    public int ColumnAt(int b, float s, float z, out float edge, out float centre, out int beside)
+    public int ColumnAt(int b, float s, float z, out float edge, out float centre, out int beside) => ColumnAt(b, s, z, out edge, out centre, out beside, out _);
+
+    public int ColumnAt(int b, float s, float z, out float edge, out float centre, out int beside, out float foot)
     {
-        float foot = s - Shift(b, s, z);
+        foot = s - Shift(b, s, z);
         foot = s - Shift(b, foot, z);
         var joints = Columns(b);
         int lo = 0, hi = joints.Length - 1;
@@ -449,6 +452,18 @@ public sealed class CliffFace
 
     static float Round(CliffBedKind kind) => kind == CliffBedKind.Sheeted ? 0.4f : 0.25f;
 
+    static float Proud(CliffBedKind kind) => kind == CliffBedKind.Colonnade ? ProudColonnade : kind == CliffBedKind.Entablature ? ProudEntablature : ProudSheeted;
+
+    float Facet(int b, int j, float foot)
+    {
+        var joints = Columns(b);
+        j = Mathf.Clamp(j, 0, joints.Length - 2);
+        float left = joints[j], wide = joints[j + 1] - left;
+        float ridge = left + wide * (0.3f + 0.4f * Seeded.Unit(seed, salt + 59, b, j));
+        float slope = FacetSlope * (0.45f + 0.55f * Seeded.Unit(seed, salt + 61, b, j));
+        return slope * Mathf.Abs(foot - ridge);
+    }
+
     public void Break()
     {
         for (int i = 0; i < ns; i++)
@@ -461,7 +476,9 @@ public sealed class CliffFace
                 float length = Mathf.Lerp(1.2f, 4.5f, Seeded.Unit(seed, salt + 54, b, j));
                 float rise = Row(k) - bed.bottom + Seeded.Unit(seed, salt + 55, b, j) * length;
                 int piece = Mathf.FloorToInt(rise / length);
-                if (Seeded.Unit(seed, salt + 56, b * 4096 + j, piece) < 0.35f) front[c] -= 0.1f + 0.45f * Seeded.Unit(seed, salt + 57, b * 4096 + j, piece);
+                float relief = Mathf.Clamp01((Row(k) - ReliefFrom) / ReliefOver);
+                front[c] += (Seeded.Unit(seed, salt + 58, b, j) - 0.5f) * 2f * Proud(bed.kind) * relief;
+                if (Seeded.Unit(seed, salt + 56, b * 4096 + j, piece) < Mathf.Lerp(0.35f, SetBackShare, relief)) front[c] -= Mathf.Lerp(0.1f, SetBackLeast, relief) + Mathf.Lerp(0.45f, SetBackMost, relief) * Seeded.Unit(seed, salt + 57, b * 4096 + j, piece);
             }
     }
 
@@ -471,11 +488,11 @@ public sealed class CliffFace
         int b = bedOf[i * nz + k];
         var kind = beds.beds[b].kind;
         if (!Columned(kind)) return Front(s, z);
-        int j = ColumnAt(b, s, z, out float edge, out _, out int beside);
-        float mine = Front(CentreAt(b, j, z), z);
+        int j = ColumnAt(b, s, z, out float edge, out _, out int beside, out float foot);
+        float mine = Front(CentreAt(b, j, z), z) - Facet(b, j, foot);
         float r = Round(kind);
         if (edge >= r) return mine;
-        float other = Front(CentreAt(b, beside, z), z);
+        float other = Front(CentreAt(b, beside, z), z) - Facet(b, beside, foot);
         float t = 0.5f + 0.5f * edge / r;
         t = t * t * (3f - 2f * t);
         float low = Mathf.Min(mine, other), high = Mathf.Max(mine, other);
@@ -810,7 +827,7 @@ public sealed class CliffFace
                         int a = i + di, b = k + dk;
                         if (a < 0 || b < 0 || a >= ns - 1 || b >= nz - 1) continue;
                         float f = front[a * nz + b];
-                        float ls = Mathf.Abs(front[(a + 1) * nz + b] - f) / Ds * 1.6f, lz = Mathf.Abs(front[a * nz + b + 1] - f) / Dz * 1.3f;
+                        float ls = Mathf.Abs(front[(a + 1) * nz + b] - f) / Ds * 1.6f + FacetSlope, lz = Mathf.Abs(front[a * nz + b + 1] - f) / Dz * 1.3f;
                         most = Mathf.Max(most, ls * ls + lz * lz);
                     }
                 frontSlope[i * nz + k] = Mathf.Sqrt(1f + most);

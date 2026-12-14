@@ -6,7 +6,7 @@ using UnityEngine.Rendering;
 // The forest island's cliffs drawn and solid (C185): every chunk of the cut rock at 2 m made on a worker with the island and raised with its near ground (in its LoD's near half, so far off the height map's own far ground stands in), each solid; near the eye the chunks at 1 m within NearReach and at 0.5 m within FineReach made on workers a few at a time, raised, baked and made solid within a slice of the frame, a mid chunk given way to its finer ones only once all of them stand, and taken back past the let-go lines; the rock's beds, column joints and the island's middle handed to the cliff shader as globals.
 public sealed class CliffRockStep : RaisingStep
 {
-    public const float FineReach = 40f, FineLetGo = 56f, NearReach = 150f, NearLetGo = 180f, SliceMs = 2f;
+    public const float FineReach = 64f, FineLetGo = 80f, NearReach = 150f, NearLetGo = 180f, SliceMs = 2f;
     public const int MostMaking = 3;
 
     public sealed class Chunk

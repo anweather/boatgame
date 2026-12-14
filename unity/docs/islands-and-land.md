@@ -860,6 +860,14 @@ Pictures and what the swap needs: `docs/design/studies/island-sizes/home/README.
 - **Views:** `falls:<down>,<up>[,<aside>]` and `fallsbow:<away>,<up>[,<side>]` (the eye placed where the mist stands
   41 degrees from the sun's opposite, for the rainbow), `tools/views/near/b151-falls-views.txt`; bench views
   `falls-pool` and `falls-sea`.
+- **Look round** (C187 round one): the sheet is thin ropes and gaps (`FallsWater.shader` kind 0: rope noise long down the
+  fall, gaps widening lower down, a veil between, lit through with the sun behind it, an even 0.7 from far off), the
+  mist in three groups (`FallsShape.SprayPuffs` at the strike, `DriftPuffs` downstream, the rest a faint veil drifting
+  back into the hollow behind the fall), each puff clumped and faded within 6 m of the eye; the pool dark, churned
+  white at the strike, foam lace carried outward (two phases, so no big coordinates), rippled and mirroring the sky.
+  The rock by the fall (`CliffRock.shader`, the fall's face) is darker when wet, its floors wet gravel with puddles and
+  no ledge moss, its moss in patches only where light reaches (`ForestRock.FallsMossOpen`). Views
+  `tools/views/near/c187-cliff-look-views.txt` (C186's eight and the fall from its pool and from the sea).
 
 ## The forest island's cliffs (C184, the model; drawn in C185)
 
@@ -922,6 +930,20 @@ Pictures and what the swap needs: `docs/design/studies/island-sizes/home/README.
   roughness (`FineBump`) and speckle, softer talus stones without rings. Judged by `python3 tools/views/near/cliff-score.py
   <views.json> <folder> <round> <scores.json>` (tone chart, colour, detail, clipping, upright grain against reference
   photos) over `tools/views/near/c186-cliff-look-views.txt` taken full size (`--game -views-saved --game 2560x1440`).
+- **Relief in the faces** (C187 round two): above `CliffFace.ReliefFrom` (12.5 m, over `ReliefOver`; below it the
+  notch's band keeps C185's small set-backs) each column stands out or sits back by up to `ProudColonnade` (0.55 m;
+  entablature 0.2, sheeted 0.35) and a broken piece sits back `SetBackLeast` to `SetBackLeast + SetBackMost` (0.25 to
+  1.35 m) in `SetBackShare` of pieces (`Break`); each column's face is two flat facets meeting at a seeded ridge
+  (`Facet`, slope up to `FacetSlope` 0.58, added to the field's slope bound), so columns meet in a V. The fine 0.5 m
+  mesh is drawn to `CliffRockStep.FineReach` 64 m (let go at 80). The paint shades column faces with the triangles'
+  own flat normals (`FlatFaces`), one turn a facet instead of a rounded one, more grain kept at a distance (`Seen`),
+  darker joints, lighter rock in sun and darker shade.
+- **Roofs, waterline, talus** (C187 round three, `CliffRock.shader`): every face that looks down (all beds) shows column
+  ends from below (`Stones`, cells of 0.7 to 1.4 m, 1.6 times wider in the soft beds, each a dome with a dark joint
+  round it and some sunk), wet drips at their joints; walls closed to the sky run with wet streaks; the splash band at
+  the waterline is near black and shining on the face and blocks; the talus' stones are domes of 0.35 to 1.8 m with
+  dark crevices between, its fine grain and bumps damped. The view `cliff-roof` (the overhang's spot, looking 55
+  degrees up) shows the roof; round two's relief moved the overhang spot, so `cliff-under` now sees mostly sky.
 
 ## The forest island's old shrine (B154)
 
