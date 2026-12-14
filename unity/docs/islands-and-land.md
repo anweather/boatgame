@@ -884,8 +884,8 @@ Pictures and what the swap needs: `docs/design/studies/island-sizes/home/README.
   chunks run on under the grid by a quad, so there is no gap and nothing pokes through. Under the grid by more than
   `Below` (1 m) inside the zone the field is the cliffs' (the caves under the plateau). The rock is meshed in chunks of the
   island's frame (`Key`, `Chunks(level)`, `Mesh(key)`, each overlapping its neighbours by a cell, `Rim`, so chunks of two
-  sizes meet with no crack): `Mid` 2 m cells in 32 m chunks for the whole zone (543 listed, 301 with rock, 179,000
-  triangles, about 0.4 s on all cores as the island is made), `Near` 1 m within 150 m, `Fine` 0.5 m in 16 m chunks within
+  sizes meet with no crack): `Mid` 2 m cells in 32 m chunks for the whole zone (543 listed, 363 with rock, 263,000
+  triangles, about 0.55 s on all cores as the island is made), `Near` 1 m within 150 m, `Fine` 0.5 m in 16 m chunks within
   40 m. Each vertex is painted (`Paint`): its part (face, top, floor, fallen block, `CliffFace.PartAt`), how open it is to
   the sky (the field sampled out along its normal and up), how wet (below a permeable bed's top under the seeps, by the
   fall's spray) and how green. `GroundBelow(from)` is the rock's first surface down from a point in the hole (NaN
