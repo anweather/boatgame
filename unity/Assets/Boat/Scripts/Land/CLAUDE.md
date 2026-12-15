@@ -7,6 +7,29 @@
 - **Shaders:** `Shaders/`: `Land.shader`, `CliffRock.shader`, `PatchCells.compute`, `SandPatch.compute` and `.hlsl`, `Footprint`, `Flame`, `Smoke` (the boats, the city and the meteor use them). **Tests:** `core/Tests.Land/` (7 files), its Unity tests in `Tests/`, its own test assembly `Boat.Land.Tests` (R26): `CanoeBuildTests`, `HaulTests`, `LooseGripsTests`, `FootprintTests`, `GlassSkipTests`, `IslandEyesTests`, `KitPostTests`, `PathTests`, `PlantShapeTests`, `RockTests`, `SandcastleTests`, `TorchTests`, `WashUpTests`, `FlaxTests`, `SaveTests`. **Scene part:** `Editor/`: `IslandsPart`, `SandPart`, `BuildingKitPart` (the kit; its looks are the material library's, `MaterialLibraryPart`, M02), `VillagePart`, `CastawayPart`, in `Boat.Parts` by `Editor/Boat.Parts.asmref`.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs build`; the quick scripted run's hash; the golden views (the dock, the hill, a hut). The rest of this file is its detail and its gotchas.
 
+## How fire looks (X31)
+
+Every fire's flames (the village's fire and hearths, torches, the ship's and the huts' patches, the valley isle's meadow)
+are particles drawn by `Shaders/Flame.shader`: each a tongue, wide and rounded at its root and tapering up, its edges torn
+by noise rising through it at its own scale (`FlameLocal`: the particle's own axes and middle from the screen derivatives,
+so a tilted or stretched particle is drawn the same and no pixel's noise jumps), white-yellow at its root to orange and red
+at its ragged tips with a faint orange halo, soft where it meets the ground or a deck (the scene's depth, over 0.35 m), and
+a faint shimmer of the air over its tips within 40 m (a pass of its own before its light, `_Shimmer`). `_Round 1` keeps the
+old soft round glow (the village fire's glow from afar and through fog, a torch's in fog, every meteor speck). The stretched
+flames of the ship and the valley are stretched little by speed (`velocityScale` 0.08, `lengthScale` 1.8) so they read as
+tongues, not needles. Smoke (`Shaders/Smoke.shader`) is a billowing puff with its own slowly turning billows (from its
+middle, found the same way), darker underneath and soft on the ground; the valley's and the ship's start thick and dark
+at the root and grow paler and thinner as they rise, and the valley's drift with `WindOverLand`. The valley's burnt ground
+(`World/Shaders/ValleyCells.hlsl`, read by `Land.shader` and the grass) is read at a place warped at 7, 2.2 and 0.7 m and
+softened over four taps, so no cell's square or the fire's diamond shows: char with drifts of grey ash, singed tufts left
+near the edge and a singed band beyond it; the grass's edge is torn by the same noise.
+
+A volumetric fire (a box marched through, 32 steps of rising noise) was tried on the village's fire at 6 m at night
+(`unity/Builds/pictures/X31/volume-trial/`): smoother, but one lump with no separate licks and a flat top where its box
+ends, a box a fire to place and a march over every pixel it covers; not clearly better than the tongues, so not kept.
+Pictures: `node tools/views/views.mjs tools/views/near/x31-fire-views.txt <folder> --game -views-saved --game 1920x1080`
+and `node tools/measure/boats/boat-fire-look.mjs <folder> [--film 8]`.
+
 The forest island's cliffs (C185): `Raising/CliffsStep` (the model, `-no-cliffs`) and `Raising/CliffRockStep` (the rock
 drawn and solid, streamed near the eye; `Shaders/CliffRock.shader`), checked by `node tools/measure/land/cliffs.mjs`
 (`../../../../docs/islands-and-land.md`, "The forest island's cliffs").

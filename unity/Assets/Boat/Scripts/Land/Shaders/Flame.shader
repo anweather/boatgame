@@ -1,50 +1,154 @@
-// A flame's speck (Land/Village): a soft round glow in its particle's colour, added to what is behind it, and lost in a fog with distance as a shape is (Sky's FogAdded); the fire's glow through the fog (_FogThrough) is not.
+// A flame's particle (Land/Village, X31): a tongue of fire, wide at its root and tapering up, its edges torn by noise rising through it at its own scale, each particle's own from where it stands; white-yellow at its hot root to orange and red, ragged and gone at its tips, soft where it meets the ground or a deck, a faint shimmer of the air over its tips (drawn before its light, so it never hides its own fire); with _Round 1 a soft round glow instead, no shimmer (the village fire's glow seen from afar or through fog, a torch's in fog, the meteor's specks); added to what is behind it and lost in a fog with distance as a shape is (Sky's FogAdded); the fire's glow through the fog (_FogThrough) is not.
 Shader "Boat/Flame"
 {
     Properties
     {
         _Tint ("Tint", Color) = (1, 1, 1, 1)
         _FogThrough ("Through fog", Float) = 0
+        _Shimmer ("Shimmer", Float) = 1
+        _Round ("Round glow", Float) = 0
     }
     SubShader
     {
         Tags { "Queue" = "Transparent" "RenderType" = "Transparent" "RenderPipeline" = "UniversalPipeline" }
-        Blend SrcAlpha One
         ZWrite Off
         Cull Off
 
+        HLSLINCLUDE
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
+
+        struct Attributes { float4 positionOS : POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
+        struct Varyings { float4 positionCS : SV_POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; float3 world : TEXCOORD1; float4 screen : TEXCOORD2; };
+
+        float4 _FogLook;
+        float4 _Tint;
+        float _FogThrough;
+        float _Shimmer;
+        float _Round;
+
+        float FlameHash(float3 p)
+        {
+            p = frac(p * 0.3183099 + 0.1);
+            p *= 17.0;
+            return frac(p.x * p.y * p.z * (p.x + p.y + p.z));
+        }
+
+        float FlameNoise(float3 x)
+        {
+            float3 i = floor(x), f = frac(x);
+            f = f * f * (3.0 - 2.0 * f);
+            return lerp(lerp(lerp(FlameHash(i), FlameHash(i + float3(1, 0, 0)), f.x), lerp(FlameHash(i + float3(0, 1, 0)), FlameHash(i + float3(1, 1, 0)), f.x), f.y),
+                        lerp(lerp(FlameHash(i + float3(0, 0, 1)), FlameHash(i + float3(1, 0, 1)), f.x), lerp(FlameHash(i + float3(0, 1, 1)), FlameHash(i + float3(1, 1, 1)), f.x), f.y), f.z);
+        }
+
+        float FlameField(float3 w, float t)
+        {
+            float3 p = float3(w.x * 3.0, w.y * 1.4 - t * 2.6, w.z * 3.0);
+            float n = FlameNoise(p) * 0.55 + FlameNoise(p * 2.1 + float3(5.2, -t * 1.7, 1.3)) * 0.3 + FlameNoise(p * 4.3 + float3(-3.1, -t * 3.1, 7.7)) * 0.15;
+            return n;
+        }
+
+        Varyings Vert(Attributes v)
+        {
+            Varyings o;
+            float3 world = TransformObjectToWorld(v.positionOS.xyz);
+            o.positionCS = TransformWorldToHClip(world);
+            float far = _FogLook.y * distance(world, _WorldSpaceCameraPos);
+            o.color = v.color * _Tint;
+            o.color.a *= lerp(exp(-far * far), 1.0, _FogThrough);
+            o.uv = v.uv;
+            o.world = world;
+            o.screen = ComputeScreenPos(o.positionCS);
+            return o;
+        }
+
+        float3 FlameLocal(Varyings i)
+        {
+            float2 dux = ddx(i.uv), duy = ddy(i.uv);
+            float3 dwx = ddx(i.world), dwy = ddy(i.world);
+            float det = dux.x * duy.y - dux.y * duy.x;
+            det = abs(det) < 1e-12 ? 1e-12 : det;
+            float3 alongU = (dwx * duy.y - dwy * dux.y) / det;
+            float3 alongV = (dwy * dux.x - dwx * duy.x) / det;
+            float metres = max(length(alongU) * 0.5, 0.02);
+            float3 centre = i.world - alongU * (i.uv.x - 0.5) - alongV * (i.uv.y - 0.5);
+            return (i.world - centre) / metres + centre * float3(0.8, 0.3, 0.8);
+        }
+
+        float SoftOnTheGround(Varyings i)
+        {
+            float2 suv = i.screen.xy / i.screen.w;
+            float scene = LinearEyeDepth(SampleSceneDepth(suv), _ZBufferParams);
+            float mine = LinearEyeDepth(i.positionCS.z, _ZBufferParams);
+            return saturate((scene - mine) / 0.35);
+        }
+        ENDHLSL
+
         Pass
         {
+            Name "Shimmer"
+            Tags { "LightMode" = "SRPDefaultUnlit" }
+            Blend SrcAlpha OneMinusSrcAlpha
+
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-
-            struct Attributes { float4 positionOS : POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
-            struct Varyings { float4 positionCS : SV_POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
-
-            float4 _FogLook;
-            float4 _Tint;
-            float _FogThrough;
-
-            Varyings Vert(Attributes v)
-            {
-                Varyings o;
-                float3 world = TransformObjectToWorld(v.positionOS.xyz);
-                o.positionCS = TransformWorldToHClip(world);
-                float far = _FogLook.y * distance(world, _WorldSpaceCameraPos);
-                o.color = v.color * _Tint;
-                o.color.a *= lerp(exp(-far * far), 1.0, _FogThrough);
-                o.uv = v.uv;
-                return o;
-            }
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
 
             half4 Frag(Varyings i) : SV_Target
             {
-                float d = length(i.uv - 0.5) * 2.0;
-                float glow = saturate(1.0 - d);
-                glow *= glow;
-                return half4(i.color.rgb * 2.2, i.color.a * glow);
+                float2 c = i.uv - 0.5;
+                float body = saturate(1.0 - length(c) * 2.0) * smoothstep(0.55, 0.85, i.uv.y);
+                float near = saturate(1.0 - distance(i.world, _WorldSpaceCameraPos) / 40.0);
+                float strength = body * body * near * _Shimmer * i.color.a * (1.0 - _Round);
+                clip(strength - 0.01);
+                float t = _Time.y;
+                float2 wobble = float2(FlameNoise(float3(i.world.xz * 5.0, i.world.y * 4.0 - t * 5.0)), FlameNoise(float3(i.world.zx * 5.0 + 3.1, i.world.y * 4.0 - t * 4.3))) - 0.5;
+                float2 suv = i.screen.xy / i.screen.w + wobble * 0.006 * strength;
+                return half4(SampleSceneColor(suv), saturate(strength * 0.8) * SoftOnTheGround(i));
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "Flame"
+            Tags { "LightMode" = "UniversalForward" }
+            Blend SrcAlpha One
+
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+
+            half4 Frag(Varyings i) : SV_Target
+            {
+                [branch] if (_Round > 0.5)
+                {
+                    float glow = saturate(1.0 - length(i.uv - 0.5) * 2.0);
+                    return half4(i.color.rgb * 2.2, i.color.a * glow * glow);
+                }
+                float3 p = FlameLocal(i);
+                float t = _Time.y;
+                float y = i.uv.y;
+                float x = (i.uv.x - 0.5) * 2.0;
+                float n = FlameField(p * 0.9, t * 1.3);
+                float sway = (FlameNoise(float3(p.x * 0.6, p.y * 0.8 - t * 1.8, p.z * 0.6)) - 0.5) * 0.8 * y * y;
+                float root = sqrt(saturate((y + 0.03) / 0.3));
+                float width = root * pow(saturate(1.0 - y), 0.75) * 0.92;
+                float body = 1.0 - abs(x - sway) / max(width, 0.02);
+                float torn = body + (n - 0.5) * (0.9 + 1.8 * y);
+                float lick = smoothstep(0.0, 0.55, torn) * smoothstep(0.0, 0.1, y + 0.02);
+                float halo = saturate(1.0 - length(float2(x * 0.85, (y - 0.32) * 1.5)));
+                halo *= halo * 0.22;
+                float heat = saturate(torn * (1.15 - y * 1.1)) * saturate(i.color.a * 1.3);
+                half3 hot = lerp(half3(0.55, 0.06, 0.01), half3(1.0, 0.36, 0.04), saturate(heat * 2.5));
+                hot = lerp(hot, half3(1.0, 0.72, 0.3), saturate(heat * 2.5 - 1.0));
+                hot = lerp(hot, half3(1.0, 0.93, 0.72), saturate(heat * 3.0 - 2.2));
+                half3 rgb = hot * lerp(half3(1, 1, 1), i.color.rgb * 1.4, 0.35) * 1.7;
+                half3 glow = half3(1.0, 0.38, 0.08) * halo;
+                float a = saturate(lick + halo) * i.color.a * SoftOnTheGround(i);
+                return half4((rgb * lick + glow) / max(lick + halo, 1e-3), a);
             }
             ENDHLSL
         }

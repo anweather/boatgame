@@ -1,0 +1,10 @@
+# X31: fire as it looks, by day and at night, for the reference | before | after sheet (unity/Builds/pictures/X31/): a burning torch stood about a metre ahead of the eye (with torch), the village's fire from 10 m at night, when it burns (106.3, 3.6, 316.8 on seed 1, the eye east of it), and the valley isle's meadow lit and run on 15 s seen from about 30 m and 90 s from about 150 m inland of it, looking toward the sea, and 300 s from above (cells=fire@206:-206:<s>, as valley-fire-views.txt). Taken with views.mjs --game -views-saved --game 1920x1080.
+# name  hour  place  yaw  pitch  fov  weather  with  near
+torch-day  12  xyz:117.3,5.3,316.8  270  -28  60  humidity=0.2,overcast=0,mid=0  torch  -
+torch-night  22  xyz:117.3,5.3,316.8  270  -28  60  humidity=0.2,overcast=0,mid=0  torch  -
+village-fire-night  22  xyz:116.3,5.4,316.8  270  -9  60  humidity=0.2,overcast=0,mid=0  -  -
+meadow-30-day  12  valley:185,-185,2.5  135  -6  60  as=flown,humidity=0.2,overcast=0,mid=0,cells=fire@206:-206:15  -  -
+meadow-30-night  22  valley:185,-185,2.5  135  -6  60  as=flown,humidity=0.2,overcast=0,mid=0,cells=fire@206:-206:15  -  -
+meadow-150-day  12  valley:100,-100,12  135  -6  60  as=flown,humidity=0.2,overcast=0,mid=0,cells=fire@206:-206:90  -  -
+meadow-150-night  22  valley:100,-100,12  135  -6  60  as=flown,humidity=0.2,overcast=0,mid=0,cells=fire@206:-206:90  -  -
+meadow-scorch-above  12  valley:216,-216,60  315  -60  60  as=flown,humidity=0.2,overcast=0,mid=0,cells=fire@206:-206:300  -  -

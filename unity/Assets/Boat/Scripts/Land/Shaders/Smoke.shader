@@ -1,6 +1,7 @@
-// A puff of smoke (Land/Village): a soft round cloud in its particle's colour, lit by the sky and the
-// sun as they are now (so it is pale by day and all but gone at night), and hazed with distance; with _Glow 1 its colour
-// is its own, unlit (F55: a kelp hut's smoke lit from its smoke hole at night).
+// A puff of smoke (Land/Village): a billowing cloud in its particle's colour, its edge torn by billows of its own that slowly
+// turn over (X31), lit by the sky and the sun as they are now (so it is pale by day and
+// all but gone at night), darker on its underside, soft where it meets the ground, and hazed with distance; with _Glow 1 its
+// colour is its own, unlit (F55: a kelp hut's smoke lit from its smoke hole at night).
 Shader "Boat/Smoke"
 {
     Properties
@@ -21,13 +22,29 @@ Shader "Boat/Smoke"
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             #include "../../Air/Shaders/Air.hlsl"
 
             struct Attributes { float4 positionOS : POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
-            struct Varyings { float4 positionCS : SV_POSITION; float4 color : COLOR; float3 uv : TEXCOORD0; };
+            struct Varyings { float4 positionCS : SV_POSITION; float4 color : COLOR; float3 uv : TEXCOORD0; float3 world : TEXCOORD1; float4 screen : TEXCOORD2; };
 
             float4 _FogLook;
             float _Glow;
+
+            float SmokeHash(float3 p)
+            {
+                p = frac(p * 0.3183099 + 0.1);
+                p *= 17.0;
+                return frac(p.x * p.y * p.z * (p.x + p.y + p.z));
+            }
+
+            float SmokeNoise(float3 x)
+            {
+                float3 i = floor(x), f = frac(x);
+                f = f * f * (3.0 - 2.0 * f);
+                return lerp(lerp(lerp(SmokeHash(i), SmokeHash(i + float3(1, 0, 0)), f.x), lerp(SmokeHash(i + float3(0, 1, 0)), SmokeHash(i + float3(1, 1, 0)), f.x), f.y),
+                            lerp(lerp(SmokeHash(i + float3(0, 0, 1)), SmokeHash(i + float3(1, 0, 1)), f.x), lerp(SmokeHash(i + float3(0, 1, 1)), SmokeHash(i + float3(1, 1, 1)), f.x), f.y), f.z);
+            }
 
             Varyings Vert(Attributes v)
             {
@@ -38,6 +55,8 @@ Shader "Boat/Smoke"
                 o.color = v.color;
                 o.color.a *= exp(-far * far);
                 o.uv = float3(v.uv, length(world - _WorldSpaceCameraPos));
+                o.world = world;
+                o.screen = ComputeScreenPos(o.positionCS);
                 return o;
             }
 
@@ -46,8 +65,25 @@ Shader "Boat/Smoke"
                 float d = length(i.uv.xy - 0.5) * 2.0;
                 float puff = saturate(1.0 - d);
                 puff = puff * puff * (3.0 - 2.0 * puff);
-                half3 lit = lerp(i.color.rgb * (SampleSH(half3(0, 1, 0)) * 1.1 + _MainLightColor.rgb * 0.45), i.color.rgb, _Glow);
-                return half4(lerp(lit, AiredBy(lit, i.uv.z), 0.5), i.color.a * puff);
+                float2 dux = ddx(i.uv.xy), duy = ddy(i.uv.xy);
+                float3 dwx = ddx(i.world), dwy = ddy(i.world);
+                float det = dux.x * duy.y - dux.y * duy.x;
+                det = abs(det) < 1e-12 ? 1e-12 : det;
+                float3 alongU = (dwx * duy.y - dwy * dux.y) / det;
+                float3 alongV = (dwy * dux.x - dwx * duy.x) / det;
+                float metres = clamp(length(alongU), 0.3, 12.0);
+                float3 centre = i.world - alongU * (i.uv.x - 0.5) - alongV * (i.uv.y - 0.5);
+                float3 own = centre * float3(0.9, 0.2, 0.9);
+                float t = _Time.y;
+                float3 p = float3((i.uv.xy - 0.5) * 2.4, t * 0.18) + own + float3(0.0, -t * 0.12, 0.0);
+                float billow = SmokeNoise(p) * 0.55 + SmokeNoise(p * 2.3 + 4.1) * 0.3 + SmokeNoise(p * 5.1 - 2.7) * 0.15;
+                float thick = saturate(puff * 1.4 + (billow - 0.5) * 1.0 - 0.1) * saturate(puff * 2.0);
+                float under = saturate(0.55 + (i.uv.y - 0.5) * 0.7) * (0.7 + 0.6 * billow);
+                half3 lit = lerp(i.color.rgb * (SampleSH(half3(0, 1, 0)) * 1.1 + _MainLightColor.rgb * 0.45 * under) * (0.8 + 0.4 * billow), i.color.rgb, _Glow);
+                float2 suv = i.screen.xy / i.screen.w;
+                float scene = LinearEyeDepth(SampleSceneDepth(suv), _ZBufferParams);
+                float soft = saturate((scene - LinearEyeDepth(i.positionCS.z, _ZBufferParams)) / min(1.5, metres * 0.5));
+                return half4(lerp(lit, AiredBy(lit, i.uv.z), 0.5), i.color.a * thick * soft);
             }
             ENDHLSL
         }
