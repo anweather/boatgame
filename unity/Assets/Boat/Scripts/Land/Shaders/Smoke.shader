@@ -65,6 +65,7 @@ Shader "Boat/Smoke"
                 float d = length(i.uv.xy - 0.5) * 2.0;
                 float puff = saturate(1.0 - d);
                 puff = puff * puff * (3.0 - 2.0 * puff);
+                clip(puff - 1e-3);
                 float2 dux = ddx(i.uv.xy), duy = ddy(i.uv.xy);
                 float3 dwx = ddx(i.world), dwy = ddy(i.world);
                 float det = dux.x * duy.y - dux.y * duy.x;

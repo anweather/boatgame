@@ -179,10 +179,10 @@ public class PatchesShown : MonoBehaviour
         pour.lengthScale = 1.2f;
         var falls = spurt.main;
         falls.gravityModifier = 0.3f;
-        flames = Particles("Ship flames", Village.Instance != null ? Village.Instance.FlameMaterial : null, 700);
+        flames = Particles("Ship flames", Village.Instance != null ? Village.Instance.FlameMaterial : null, 400);
         Flames(flames);
         var smokeShader = Shader.Find("Boat/Smoke");
-        smoke = Particles("Ship smoke", smokeShader != null ? new Material(smokeShader) { hideFlags = HideFlags.DontSave } : null, 600);
+        smoke = Particles("Ship smoke", smokeShader != null ? new Material(smokeShader) { hideFlags = HideFlags.DontSave } : null, 300);
         var lightGo = new GameObject("Ship fire's light");
         lightGo.transform.SetParent(transform, false);
         glow = lightGo.AddComponent<Light>();
@@ -539,7 +539,7 @@ public class PatchesShown : MonoBehaviour
             float u = (h & 1023) / 1023f, v = ((h >> 10) & 1023) / 1023f, k = ((h >> 20) & 1023) / 1023f;
             ep.position = w + new Vector3(u - 0.5f, 0.05f, v - 0.5f) * 0.25f;
             ep.velocity = Vector3.up * (1.3f + 0.9f * k) + (theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(w) * 0.12f, 0.8f) : Vector3.zero);
-            ep.startSize = 0.5f + 0.5f * u;
+            ep.startSize = 0.34f + 0.36f * u;
             ep.startLifetime = 0.55f + 0.45f * v;
             ep.startColor = Color.white;
             flames.Emit(ep, 2);
@@ -554,8 +554,8 @@ public class PatchesShown : MonoBehaviour
             if (smoking++ > SmokesAtOnce) break;
             ep.position = transform.TransformPoint(Set.PlaceOf(i)) + Vector3.up * 0.3f;
             ep.velocity = Vector3.up * 1.1f + (theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(ep.position) * 0.25f, 2f) : Vector3.zero);
-            ep.startSize = steams ? 0.5f : 1.5f;
-            ep.startLifetime = steams ? 1.6f : 6f;
+            ep.startSize = steams ? 0.5f : 1.15f;
+            ep.startLifetime = steams ? 1.6f : 5f;
             ep.startColor = steams ? new Color(0.95f, 0.95f, 0.95f, 0.6f) : new Color(0.55f, 0.52f, 0.5f, 0.85f);
             smoke.Emit(ep, 1);
         }

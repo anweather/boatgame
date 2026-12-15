@@ -132,15 +132,22 @@ Shader "Boat/Flame"
                 float t = _Time.y;
                 float y = i.uv.y;
                 float x = (i.uv.x - 0.5) * 2.0;
-                float n = FlameField(p * 0.9, t * 1.3);
-                float sway = (FlameNoise(float3(p.x * 0.6, p.y * 0.8 - t * 1.8, p.z * 0.6)) - 0.5) * 0.8 * y * y;
                 float root = sqrt(saturate((y + 0.03) / 0.3));
                 float width = root * pow(saturate(1.0 - y), 0.75) * 0.92;
-                float body = 1.0 - abs(x - sway) / max(width, 0.02);
-                float torn = body + (n - 0.5) * (0.9 + 1.8 * y);
-                float lick = smoothstep(0.0, 0.55, torn) * smoothstep(0.0, 0.1, y + 0.02);
+                float tear = 0.9 + 1.8 * y;
                 float halo = saturate(1.0 - length(float2(x * 0.85, (y - 0.32) * 1.5)));
                 halo *= halo * 0.22;
+                float bodyMost = 1.0 - max(abs(x) - 0.4 * y * y, 0.0) / max(width, 0.02);
+                [branch] if (bodyMost + 0.5 * tear <= 0.0)
+                {
+                    clip(halo - 1e-4);
+                    return half4(1.0, 0.38, 0.08, halo * i.color.a * SoftOnTheGround(i));
+                }
+                float n = FlameField(p * 0.9, t * 1.3);
+                float sway = (FlameNoise(float3(p.x * 0.6, p.y * 0.8 - t * 1.8, p.z * 0.6)) - 0.5) * 0.8 * y * y;
+                float body = 1.0 - abs(x - sway) / max(width, 0.02);
+                float torn = body + (n - 0.5) * tear;
+                float lick = smoothstep(0.0, 0.55, torn) * smoothstep(0.0, 0.1, y + 0.02);
                 float heat = saturate(torn * (1.15 - y * 1.1)) * saturate(i.color.a * 1.3);
                 half3 hot = lerp(half3(0.55, 0.06, 0.01), half3(1.0, 0.36, 0.04), saturate(heat * 2.5));
                 hot = lerp(hot, half3(1.0, 0.72, 0.3), saturate(heat * 2.5 - 1.0));
