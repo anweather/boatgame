@@ -14,7 +14,8 @@ worktree, `C:/Users/Andrew/Development/boatgame-research`, on
    two or three searches on the theme's words. For the three or four best-looking,
    `yt-dlp -j --skip-download https://youtu.be/<id>` gives `like_count`,
    `comment_count`, `upload_date` and `channel_follower_count`. Pick by
-   `ONTOLOGY.md`'s "worth reading". Skip any id already in `notes/` (grep for it).
+   `ONTOLOGY.md`'s "worth reading", and prefer a channel no note has read yet (a studio's
+   talk or a conference over one more video of a channel already read). Skip any id already in `notes/` (grep for it).
 4. **Read its transcript:**
    `yt-venv/Scripts/python -I -c "from youtube_transcript_api import YouTubeTranscriptApi as Y; import sys; [print(int(s.start), s.text) for s in Y().fetch(sys.argv[1])]" <id>`
    (with `languages=['en']` if needed). If it has none, take the next video.
