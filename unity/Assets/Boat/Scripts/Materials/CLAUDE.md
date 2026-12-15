@@ -1,6 +1,6 @@
 # The material library (`Boat.Materials`)
 
-Every substance a thing is made of (wood, straw, reed, rope, cloth, stone, shell, earth, resin, leaf, a doorway's dark, skin, bone, hair),
+Every substance a thing is made of (wood, straw, reed, rope, cloth, stone, shell, earth, resin, leaf, a doorway's dark, skin, bone, hair, fish),
 defined once, so a change to wood reaches the boat, the houses and the trees (the user, 2026-12-03; the study
 `docs/design/studies/materials/`, round 1 of six built by M01). Words: `docs/design/GLOSSARY.md`, "Substance".
 Round 2 (M02) added its Unity half: the kit's materials made once (`MaterialLibrary`) and handed out through its face
@@ -58,7 +58,9 @@ patches' burn numbers (`PatchMaterial`).
   pole, bark) and the variants (`SwatchVariant`: fresh, worn, sealed, tarred) are layers, laid in that order by
   `Swatches.Of`, with a kind's bark over the bark form. A form or variant a substance has no layer for leaves it as it is.
 - **Kinds** (`SubstanceKind`): wood's oak, ash, pine and palm; stone's flint, chalk and sarsen (the chalk city's); cloth's
-  flax and wool; skin's dark (the city's people's darker skin, M04). Oak and ash land the downs' tones (`Natures`) on the wood's plank exactly, palm's bark the palm trunk's
+  flax and wool; skin's dark (the city's people's darker skin, M04); fish's six, one a family of the fish the Life module's lines take
+  (`FishFamily`: forage, reef, hunter, bottom, roamer, night; M10), the reef's warm, the bottom's and the night's dark, the hunter the
+  family's own. Oak and ash land the downs' tones (`Natures`) on the wood's plank exactly, palm's bark the palm trunk's
   colour (`IslandsPart`), the stones and wool the chalk city's (`docs/design/cities/chalk/materials.md`); pine and flax are
   the family's own until their numbers are chosen.
 - **The materials** (`MaterialLibrary`, M02): the scene's painted material a look (`looks`, laid by the scene part); a look
@@ -70,6 +72,11 @@ patches' burn numbers (`PatchMaterial`).
   tarred, Adzed plank adzed (the inside of a dugout's hollow: rows of shallow dished adze cuts, `Paint.Adzed`; C176), Thatch straw, Mat reed, Flax leaf, Sail and Cloth cloth (the sail on its own shader). `Strips` and
   `PlankLength` read the swatch. The themes (`KitPalette.Tint`) and wet (`WetBy`) are as they were: ratios over the
   painted colour.
+- **Fish** (M10): `KitLook.Fish` is fish fresh from the sea (the variant `Fresh`, gloss 0.7, its scales catching the sun), drawn on
+  the fish a hauled line lands (`LooseThings.MakeFish`, B293); `Worn` is fish dried on deck, duller and darker. Its painting,
+  `Paint.Scales`, is laid for a Unity sphere's UVs (v up the fish's height): a silver-white belly and flank, an olive-grey back
+  from `BellyTo` to `BackFrom`, a lateral line, and small soft scales in staggered rows. `tools/measure/land/landed-fish.mjs`
+  pictures it on the ship's deck in sun and grey.
 - **The paintings** (`Paint`, moved in from the look, and `PlankStrips`): planks, the dock's and the hull's planks, grain,
   bark, cloth. The palm's own (its bark darkened to its foot, its fronds) stay the look's, `PalmPaint`, since they read
   the palm's plan.

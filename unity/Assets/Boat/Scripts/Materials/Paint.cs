@@ -140,6 +140,30 @@ public static class Paint
         return Mathf.Clamp01(Mathf.PerlinNoise(r * 0.731f + salt, c * 0.517f + salt * 1.7f) * 1.4f - 0.2f);
     }
 
+    public const int ScaleRows = 34, ScalesAround = 96;
+    public const float BackFrom = 0.8f, BellyTo = 0.58f, LateralLine = 0.62f;
+
+    public static Texture2D Scales() => Make("Fish scales", 512, 256, ScalesAt);
+
+    public static Color ScalesAt(float u, float v)
+    {
+        float x = u * ScalesAround, y = v * ScaleRows;
+        int row = Mathf.FloorToInt(y);
+        float shift = (row & 1) * 0.5f;
+        float cx = Mathf.Floor(x - shift) + 0.5f + shift, cy = row + 0.5f;
+        float dx = x - cx, dy = (y - cy) * 1.3f;
+        float d = Mathf.Sqrt(dx * dx + dy * dy);
+        float rim = Step(0.3f, 0.55f, d + dx * 0.3f);
+        float sheen = 1f + 0.06f * Mathf.Clamp(-dx - dy, -1f, 1f);
+        float back = Step(BellyTo, BackFrom, v);
+        var silver = Color.Lerp(new Color(1f, 1f, 0.99f), new Color(0.3f, 0.31f, 0.27f), back);
+        float scale = Mathf.Lerp(1f, 0.94f, rim) * sheen;
+        float line = 1f - 0.3f * Mathf.Clamp01(1f - Mathf.Abs(v - LateralLine) * 220f);
+        float mottle = Mathf.Lerp(0.92f, 1.04f, Mathf.PerlinNoise(u * 9f, v * 5f));
+        float k = scale * line * mottle;
+        return new Color(silver.r * k, silver.g * k, silver.b * k);
+    }
+
     public static Texture2D Checker() => Make("Checker", 64, 64, (u, v) => Mathf.Repeat(u + 0.25f, 1f) < 0.5f == Mathf.Repeat(v + 0.25f, 1f) < 0.5f ? Color.white : Color.black);
 
     public static Texture2D Bark() => Make("Bark", BarkAt);

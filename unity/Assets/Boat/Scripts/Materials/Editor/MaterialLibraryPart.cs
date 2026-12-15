@@ -30,6 +30,7 @@ public class MaterialLibraryPart : ScenePart
         library.looks[(int)KitLook.Flax] = Look(KitLook.Flax, "Kit flax");
         library.looks[(int)KitLook.Shell] = Look(KitLook.Shell, "Kit shell");
         library.looks[(int)KitLook.Earth] = Look(KitLook.Earth, "Trodden earth");
+        library.looks[(int)KitLook.Fish] = Look(KitLook.Fish, "Kit fish", Tex(Paint.Scales()));
         scene.Put("materials", library);
     }
 
