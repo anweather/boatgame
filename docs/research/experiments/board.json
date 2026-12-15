@@ -27,10 +27,10 @@
   "question": "would a drifting log sampled at a few points along it pitch with the swell and ride the waves' motion, where now it floats level at one point?",
   "where": "outside",
   "batch": "boats",
-  "status": "running",
-  "verdict": "",
-  "result": "",
-  "path": ""
+  "status": "needs-unity",
+  "verdict": "Take it",
+  "result": "A 6 m log felt at three points pitches with the swell (0.98 match) and rides the waves' motion, for 20 against 11 microseconds a step. Found on the way: the sea's water drifts slightly backward against the swell, so floating things creep up-swell (filed as a fault, #1129). Next: into the game's flotsam in Unity.",
+  "path": "docs/research/experiments/1104-sampled-logs/README.md"
  },
  {
   "issue": 1105,
@@ -38,10 +38,10 @@
   "question": "past what distance can't you tell a cheap float (a plane fitted through the sea under her, on a spring) from the full hull model, and what would it save with many boats out?",
   "where": "outside",
   "batch": "boats",
-  "status": "running",
-  "verdict": "",
-  "result": "",
-  "path": ""
+  "status": "needs-unity",
+  "verdict": "Needs Unity to tell",
+  "result": "A cheap float with a roll spring is under a pixel off past about 1.1 km for the ship, and costs 1.5% of the full model for ten ships. But the full model may be cheap enough already in the game; measure ten ships on a build first. Found on the way: hulls creep forward with no sail or oars, the ship about 1 m/s (filed as a fault, #1130).",
+  "path": "docs/research/experiments/1105-far-float/README.md"
  },
  {
   "issue": 1106,
@@ -284,5 +284,16 @@
   "verdict": "Needs Unity to tell",
   "result": "Fronds show at about 300 m and big branches at 1.2 km from a raft; at a tenth of the set amount, a 5-minute crossing 4 km downwind sees a piece 95% of the time, and sailing upwind of it finds land. It's the one land sign seen in haze all day. Needs deck pictures to see if a tiny frond reads among the waves.",
   "path": "docs/research/experiments/1127-land-litter/README.md"
+ },
+ {
+  "issue": 1128,
+  "theme": "craft",
+  "question": "which island in the world is the heaviest to make, raise and draw, and is it much heavier than the few the frame-rate bench watches?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
  }
 ]
