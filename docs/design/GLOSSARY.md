@@ -2537,3 +2537,8 @@ and the sailing word follows once in brackets.
 : What a city plot is for and so where it goes (C30): waterfront, market, craft (by its trade), dwelling (by standing:
   high, middle, low), civic or sacred, store, garden or field.
 
+
+**Fire's heat** and **the glow**
+: A flame's colour and brightness come from one heat, as a hot body glows (X36): a dim red at its edge, orange, and past
+  white at its core. **The glow** is the light that spills into the air round anything past white (a fire's core, the
+  sun, lightning), so a fire at night is haloed; a white cloud or sail does not glow.
