@@ -542,7 +542,7 @@ public class PatchesShown : MonoBehaviour
             float u = (h & 1023) / 1023f, v = ((h >> 10) & 1023) / 1023f, k = ((h >> 20) & 1023) / 1023f;
             ep.position = w + new Vector3(u - 0.5f, 0.05f, v - 0.5f) * 0.25f;
             ep.velocity = Vector3.up * (1.3f + 0.9f * k) * climbs + (theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(w) * 0.12f, 0.8f) : Vector3.zero);
-            ep.startSize = (0.34f + 0.36f * u) * grown;
+            ep.startSize = (0.34f + 0.36f * u) * (w.y < lastTop - BelowTheTop ? Mathf.Lerp(1f, grown, 0.4f) : grown);
             ep.startLifetime = (0.55f + 0.45f * v) * Mathf.Lerp(1f, climbs, 0.6f);
             ep.startColor = Color.white;
             flames.Emit(ep, 2);
@@ -579,9 +579,10 @@ public class PatchesShown : MonoBehaviour
         else Out();
     }
 
-    public const float GrowsFrom = 600f, GrowsMost = 3f, GatheredEach = 5f;
+    public const float GrowsFrom = 600f, GrowsMost = 3f, GatheredEach = 12f, BelowTheTop = 2.5f;
 
     readonly List<Vector3> lit = new();
+    float lastTop = float.MinValue;
 
     void Gathered(float grown, float climbs, ParticleSystem.EmitParams ep)
     {
@@ -589,16 +590,17 @@ public class PatchesShown : MonoBehaviour
         if (many <= 0 || lit.Count == 0) return;
         float top = float.MinValue;
         foreach (var w in lit) top = Mathf.Max(top, w.y);
+        lastTop = top;
         int every = Mathf.Max(1, lit.Count / (many * 3));
         for (int i = burnStride % every, made = 0; i < lit.Count && made < many; i += every)
         {
             var w = lit[i];
-            if (w.y < top - 2.5f) continue;
+            if (w.y < top - BelowTheTop) continue;
             uint h = (uint)(i * 2246822519u) ^ (uint)(burnStride * 3266489917u);
             float u = (h & 1023) / 1023f, v = ((h >> 10) & 1023) / 1023f;
             ep.position = w + new Vector3(u - 0.5f, 0.1f, v - 0.5f) * 0.8f;
             ep.velocity = Vector3.up * (2.2f + 1.2f * u) * climbs + (theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(w) * 0.15f, 1.2f) : Vector3.zero);
-            ep.startSize = (0.9f + 0.6f * v) * grown;
+            ep.startSize = (1.1f + 0.8f * v) * grown;
             ep.startLifetime = (0.9f + 0.4f * u) * climbs;
             ep.startColor = Color.white;
             flames.Emit(ep, 1);

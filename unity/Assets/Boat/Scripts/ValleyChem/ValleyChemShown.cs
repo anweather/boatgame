@@ -433,13 +433,15 @@ public class ValleyChemShown : MonoBehaviour
     }
 
     public const int WallFlames = 4, FrontLightsHeld = 3;
-    public const float TongueShare = 0.22f, SmokeLean = 1.8f, FrontLightUp = 1.2f, FrontReach = 26f, FrontBrightEach = 3.5f, FrontBrightMost = 14f;
-    static readonly Color SmokeColour = new(0.8f, 0.79f, 0.77f, 0.85f), FrontGlow = new(1f, 0.52f, 0.18f);
+    public const float FarFrom = 40f, FarDoubles = 140f, TongueShare = 0.32f, SmokeLean = 1.8f, FrontLightUp = 1.2f, FrontReach = 34f, FrontBrightEach = 5f, FrontBrightMost = 20f;
+    static readonly Color SmokeColour = new(0.8f, 0.79f, 0.77f, 0.7f), FrontGlow = new(1f, 0.52f, 0.18f);
     static readonly int[] FrontSlots = { FireLights.Valley, 6, 7 };
     Vector4 farHeld;
     readonly Vector3[] spots = new Vector3[FrontLightsHeld];
 
     public static float FrontWidth(int near, int picked, float cell) => Mathf.Clamp(cell * (0.9f + 0.3f * Mathf.Sqrt(Mathf.Max(1f, near / (float)Mathf.Max(1, picked)))), 0.45f, 1.3f);
+
+    public static float FarWider(Vector3 at, Vector3 eye) => 1f + Mathf.Max(0f, Vector3.Distance(at, eye) - FarFrom) / FarDoubles;
 
     static float Frac(float x) => x - Mathf.Floor(x);
 
@@ -501,17 +503,19 @@ public class ValleyChemShown : MonoBehaviour
         int near = Look.PickBurning(eye, FlamesWithin, FlamesAtOnce, turn, picked);
         float across = FrontWidth(near, picked.Count, m);
         var drift = Drift;
+        var eye3 = cam != null ? cam.transform.position : new Vector3(eye.x, 0f, eye.y);
         foreach (var (x, y) in picked)
         {
             uint hash = (uint)(x * 73856093) ^ (uint)(y * 19349663) ^ (uint)(turn * 40503);
             float u = (hash & 1023) / 1023f, v = ((hash >> 10) & 1023) / 1023f, k = ((hash >> 20) & 1023) / 1023f;
             var foot = Ground(x, y);
+            float wide = across * FarWider(foot, eye3);
             for (int j = 0; j < WallFlames; j++)
             {
                 float a = Frac(u + j * 0.618f), b = Frac(v + j * 0.382f);
-                ep.position = foot + new Vector3((a - 0.5f) * across, 0.05f, (b - 0.5f) * across);
+                ep.position = foot + new Vector3((a - 0.5f) * wide, 0.05f, (b - 0.5f) * wide);
                 ep.velocity = Vector3.up * (0.8f + 0.6f * Frac(k + j * 0.29f)) + drift * 0.25f;
-                ep.startSize = across * (0.75f + 0.35f * Frac(a + b));
+                ep.startSize = wide * (0.75f + 0.35f * Frac(a + b));
                 ep.startLifetime = 0.45f + 0.35f * b;
                 ep.startColor = Color.white;
                 flames.Emit(ep, 1);
@@ -519,7 +523,7 @@ public class ValleyChemShown : MonoBehaviour
             if (k > TongueShare) continue;
             ep.position = foot + new Vector3((v - 0.5f) * m, 0.05f, (u - 0.5f) * m);
             ep.velocity = Vector3.up * (4f + 2f * u) + drift * 0.4f;
-            ep.startSize = across * (1.1f + 0.5f * v);
+            ep.startSize = wide * (1.1f + 0.5f * v);
             ep.startLifetime = 0.7f + 0.4f * u;
             ep.startColor = Color.white;
             flames.Emit(ep, 1);
@@ -532,7 +536,7 @@ public class ValleyChemShown : MonoBehaviour
             float u = (hash & 1023) / 1023f, v = ((hash >> 10) & 1023) / 1023f;
             ep.position = Ground(x, y) + new Vector3((u - 0.5f) * m, 1.6f, (v - 0.5f) * m);
             ep.velocity = Vector3.up * (0.7f + 0.5f * v) + drift * SmokeLean;
-            ep.startSize = 4f + 3f * u;
+            ep.startSize = 3f + 2.5f * u;
             ep.startLifetime = 8f + 4f * v;
             ep.startColor = SmokeColour;
             smoke.Emit(ep, 1);
