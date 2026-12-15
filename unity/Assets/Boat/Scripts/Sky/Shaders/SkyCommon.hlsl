@@ -1131,7 +1131,8 @@ static const float ShadowedBelow = 5400.0;
 static const float DampHaze = 0.016;
 static const float RaysDepth = 10.0;
 static const float RaysDeepestAtHorizon = 1.5;
-static const float RaysDarkest = 0.5;
+static const float RaysDarkest = 0.35;
+float _RaysFaded;
 static const float RaysAround = 0.05;
 
 bool InSunlight(float3 at, float3 sun)
@@ -1215,7 +1216,8 @@ float RaysShade(float3 d, float3 sun, float jitter, float3 air)
     shown *= 1.0 - DeckTowardSun(sun);
     if (shown <= 0.0) return 1.0;
     float depth = RaysDepth * lerp(RaysDeepestAtHorizon, 1.0, smoothstep(0.0, 0.12, sun.y));
-    float airShade = 1.0 - shown * RaysDarkest * (1.0 - exp(-depth / RaysDarkest * (1.0 - AirSunlitShare(d, sun, jitter))));
+    float caught = 1.0 - _RaysFaded;
+    float airShade = 1.0 - shown * caught * RaysDarkest * (1.0 - exp(-depth / RaysDarkest * (1.0 - AirSunlitShare(d, sun, jitter))));
     float cover = CirrusCover(d);
     if (cover <= 0.0) return airShade;
     float3 sunlight = CirrusSunlight(d, sun);

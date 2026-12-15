@@ -258,6 +258,7 @@ public class ViewTaker : MonoBehaviour
         float up = Mathf.Asin(Mathf.Clamp(cam.transform.forward.y, -1f, 1f)) * Mathf.Rad2Deg;
         Say(string.Format(Inv, "{0}: eye {1:0.0},{2:0.0},{3:0.0} looking {4:0} degrees, {5:0} up; {6}{7}{8}", v.name, c.x, c.y, c.z, yaw, up,
             v.flown ? "the player flown there" : v.swimmer ? "the player swimming there" : "the camera set there", farMade ? "" : "; far shapes NOT all made", islandsMade ? "" : "; islands NOT all made"));
+        Say($"{v.name}: {BenchViews.Drawn(SkyInScene.Handed.InScene, SeaInScene.Handed.InScene, c)}");
         if (thing != null && thing.name == "View figure") Seen(thing, false);
         if (w.raft != null && w.raft.Sail != null) w.raft.Sail.set = 1f;
         if (v.flown && Sailor.Mine != null) { Sailor.Mine.TestLook(() => null); Sailor.Mine.Fly(false); }

@@ -3,7 +3,7 @@ using UnityEngine;
 // The air between the eye and what it sees (B166, B167, unity/docs/sky-and-light.md "The air"): one value made once a frame by the sky from the weather where the camera is (the clear haze, the weather's thickening in dark and rain, a fog bank's look, the storm's murk, the colour it all greys toward, the far air's reach in dry and damp air) and, under the water, the water's own; one model of how much of a shape is left at a distance (Seen, the same as Air.hlsl's AirSeen), which every shader draws by; AirInPlay alone writes it into the drawing, and URP's own fog for the Lit things (the boats, the palms, the village) is matched to it at LitMatchedAt.
 public struct Air
 {
-    public const float Clear = 0.0011f, Thickest = 4f, SeeFurther = 2f, RainThickens = 0.7f, ClearReach = 60000f, DampReach = 18000f, LitMatchedAt = 1500f, DrawnAt = 7000f;
+    public const float Clear = 0.0011f, Thickest = 4f, SeeFurther = 2f, RainThickens = 0.7f, ClearReach = 60000f, DampReach = 18000f, LitMatchedAt = 1500f, DrawnAt = 7000f, RaysInClearAir = 0.2f, RaysFullFrom = 0.6f;
 
     public float clear, weather, fog, look, depth, reach, murk, nearClear;
     public Color colour;
@@ -57,6 +57,17 @@ public struct Air
             float thickened = Mathf.Clamp01((ThickeningOf(weather, clear) - 1f) / (Thickest - 1f));
             float damp = Mathf.InverseLerp(ClearReach, DampReach, reach);
             return Mathf.Max(Mathf.Max(thickened, damp * damp), look);
+        }
+    }
+
+    public float RaysCaught
+    {
+        get
+        {
+            float thickened = Mathf.Clamp01((ThickeningOf(weather, clear) - 1f) / (Thickest - 1f));
+            float damp = Mathf.InverseLerp(ClearReach, DampReach, reach);
+            float hazed = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(Mathf.Max(Mathf.Max(thickened, damp), look) / RaysFullFrom));
+            return Mathf.Lerp(RaysInClearAir, 1f, hazed);
         }
     }
 
