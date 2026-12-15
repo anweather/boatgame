@@ -12,6 +12,7 @@
 // A generated island's ground in its biome's looks (I08, _MadeLook on its ground's block): the mesh's second set of
 // coordinates holds the look's colour (a: on land), and a river or a lake (the colour's a at 0) is drawn as still water.
 // Its green looks toned to the home island's and grained by its layers (F42, a over 1: MadeLooks.Toned, MadeTurf).
+// Its steep ground in a look that is not turf grained as rock, streaked down the face and banded (F39, CliffGrain), so a pale cliff such as the downs' chalk is not drawn flat white.
 // An island's near and far ground and rocks cross-fade by the LoD dither at their line (F51, SmallLevels, LOD_FADE_CROSSFADE).
 // The valley isle's cells drawn on it (I26b, ValleyCells.hlsl): burning ground aglow, scorched charred, wet darker and glossy.
 // Lit by the fires near it, flickering (X32, FireLight.hlsl).
@@ -189,6 +190,14 @@ Shader "Boat/Land"
             return lerp(color, color * half3(0.35, 0.32, 0.3), step(kind, 0.05) * 0.5 * seen);
         }
 
+        half CliffGrain(float2 q, float y)
+        {
+            float streaks = 0.5 * Noise(float2((q.x - q.y) * 0.45, y * 0.05)) + 0.5 * Noise(float2((q.x + q.y) * 0.45, y * 0.05 + 17.0));
+            float fine = Noise(float2((q.x - q.y) * 1.7, y * 0.3 + 3.0));
+            float bands = smoothstep(0.62, 0.86, Noise(float2((q.x + q.y) * 0.03, y * 0.7 + 5.0)));
+            return (0.5 + 0.38 * streaks + 0.12 * fine) * (1.0 - 0.4 * bands);
+        }
+
         half3 MadeOver(half3 under, float4 over, float2 q)
         {
             float sandEdge = over.w - 8.0 + (Noise(q * 0.31 + 23.0) - 0.5) * 0.24 + (Noise(q * 1.3 + 5.0) - 0.5) * 0.06;
@@ -330,6 +339,7 @@ Shader "Boat/Land"
                 color = lerp(color, color * (0.55 + 1.0 * Hash(floor(jointed))) * (1.0 - 0.8 * joint), face);
                 float water = (1.0 - input.color.a) * _MadeLook;
                 half3 madeGround = MadeOver(input.made.rgb, input.over, q) * (0.84 + 0.32 * rough) * lerp(0.92, 1.08, patchy) * lerp(1.0, 0.75, wet);
+                madeGround *= lerp(1.0, CliffGrain(q, p.y), (1.0 - smoothstep(0.6, 0.8, upright)) * (1.0 - saturate(input.made.a - 1.0)));
                 color = lerp(color, madeGround, saturate(input.made.a) * (1.0 - water));
                 color = lerp(color, input.made.rgb * lerp(0.9, 1.05, Noise(q * 0.5)), water);
                 float worn = input.color.b * smoothstep(0.15, 0.55, input.color.b + (Noise(q * 2.3) - 0.5) * 0.5);

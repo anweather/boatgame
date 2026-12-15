@@ -182,6 +182,15 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   must start with the same switch: the host does not send it. Arrivals: `bench.mjs ... -made-islands -bench-arrive
   "<name>@<x>,<z>;..."` (from 5.2 km to 1.4 km off the island's reach); pictures: `views.mjs tools/views/far/made-island-views.txt
   <folder> --game -made-islands`.
+  **Cliffs drawn on their faces (F39):** a point whose ground is `Cliff` (steep across both its sides, what play and
+  the cities go by) is drawn in the cliff look only where it falls on both sides, steeper than
+  `MadeGround.CliffDrawnFrom` (1.4, about 54 degrees; `MadeGround.FaceSlope`); a rim, a foot or a 45 degree bank is
+  drawn as the land it is (`IslandShape.LandAt` at its gentler slope), so the downs' white chalk (`white chalk`,
+  0.92, pale and so never toned) no longer paints the flat top above a cliff or a turfed bank white. `Boat/Land`
+  grains steep made ground in a look that is not turf as rock (`CliffGrain`: streaks down the face, bands across),
+  the cliff rocks too, so chalk is not drawn flat. Over seed 1's ten crossings and first four cities, pale cliff look
+  on ground under 54 degrees went from 4231 points at 2 m to 96 (each within 2 m of a sheer face, where the look's
+  4 m cells meet); `CliffLookTests`; `unity/Builds/pictures/F39/before-after.jpg`.
 
 - **Made off the main thread in play** (I12): `MadeIslands.Use(true)` (what `MadeIslandsInPlay` installs) never makes an
   island on the asker's thread: an island asked for and not yet made is given at once as its recipe's **outline**

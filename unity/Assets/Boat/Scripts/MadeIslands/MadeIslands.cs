@@ -129,7 +129,16 @@ public sealed class MadeGround : IMadeGround
         return best;
     }
 
-    public const float WayDrawnWithin = 2f, BankToe = 3f;
+    public const float WayDrawnWithin = 2f, BankToe = 3f, CliffDrawnFrom = 1.4f;
+
+    public static float FaceSlope(float[] heights, int c, int wide, float cell)
+    {
+        float gx = Lesser(heights[c + 1] - heights[c], heights[c] - heights[c - 1]);
+        float gz = Lesser(heights[c + wide] - heights[c], heights[c] - heights[c - wide]);
+        return Mathf.Sqrt(gx * gx + gz * gz) / cell;
+    }
+
+    static float Lesser(float a, float b) => a * b <= 0f ? 0f : Mathf.Abs(a) < Mathf.Abs(b) ? a : b;
 
     public static bool BesideLand(float[] heights, int c, int wide)
     {
@@ -278,7 +287,13 @@ public sealed class MadeGround : IMadeGround
                 }
                 kinds[y * Tile + x] = (byte)g;
                 float gu = heights[c + 1] - heights[c - 1], gv = heights[c + Wide] - heights[c - Wide];
-                kinds[Tile * Tile + y * Tile + x] = (byte)shape.Under(p, h, Mathf.Sqrt(gu * gu + gv * gv) / (2f * cell), beaches[y * Tile + x], g, out sand[y * Tile + x]);
+                var drawn = g;
+                if (g == IslandGround.Cliff)
+                {
+                    float face = FaceSlope(heights, c, Wide, cell);
+                    if (face <= CliffDrawnFrom) drawn = shape.LandAt(p, h, Mathf.Min(face, IslandShape.CliffSlope), beaches[y * Tile + x]);
+                }
+                kinds[Tile * Tile + y * Tile + x] = (byte)shape.Under(p, h, Mathf.Sqrt(gu * gu + gv * gv) / (2f * cell), beaches[y * Tile + x], drawn, out sand[y * Tile + x]);
             }
         lock (tiles)
         {
