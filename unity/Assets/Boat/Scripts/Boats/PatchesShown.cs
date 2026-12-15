@@ -35,7 +35,8 @@ public class PatchesShown : MonoBehaviour
     ComputeBuffer changeBuffer;
     Vector3 min, size;
     Vector3Int n;
-    float owed, nextWrite, nextEmit, nextSoak, nextLeak, leakGiven;
+    float owed, nextWrite, nextEmit, nextSoak, nextLeak;
+    FireHarm harmed;
     int[] hull;
     bool[] isHull, nearBreak;
     int breaksSeen = -1;
@@ -274,10 +275,19 @@ public class PatchesShown : MonoBehaviour
             var due = Share.Due();
             if (due != null && Shared.Together && Shared.Joined) Shared.Send.Patches(due);
         }
-        else if (!asked && Shared.Crew)
+        else
         {
-            asked = true;
-            Shared.Send.PatchesAsk();
+            if (!asked && Shared.Crew)
+            {
+                asked = true;
+                Shared.Send.PatchesAsk();
+            }
+            if (GameClock.Reached(nextLeak) && HarmOf() is { } seen)
+            {
+                nextLeak = GameClock.Next(LeaksEvery);
+                seen.Watch();
+                seen.Rig();
+            }
         }
         if (GameClock.Reached(nextWrite))
         {
@@ -342,15 +352,28 @@ public class PatchesShown : MonoBehaviour
         if (owed > step * 8f) owed = 0f;
     }
 
+    public FireHarm HarmOf()
+    {
+        if (harmed != null || Set == null || boat == null || boat.Step == null) return harmed;
+        harmed = new FireHarm(Set, boat.Step.Sails, boat.MastCount);
+        return harmed;
+    }
+
+    public bool MastDown(int m) => harmed != null && harmed.MastDown(m);
+
     void Leak(ISea sea)
     {
         using var cost = Cost.Of("PatchesShown.Leak");
-        (Holes, Leaks, LeakLitres) = BoatFire.Leak(Set, hull, Set.Broken, p =>
+        var harm = HarmOf();
+        if (harm == null) return;
+        harm.Watch();
+        harm.Harm(boat.Bilge, p =>
         {
             var w = transform.TransformPoint(p);
             return p.y + sea.HeightAt(w) - w.y;
         });
-        leakGiven = BoatFire.Give(boat.Bilge, leakGiven, LeakLitres);
+        (Holes, Leaks, LeakLitres) = (harm.Holes, harm.Leaks, harm.HoleLitres);
+        if (LeakLitres > 0f && boat.Afloat.Resting) boat.Afloat.Stir();
     }
 
     void Write()
@@ -453,12 +476,12 @@ public class PatchesShown : MonoBehaviour
     void Spurt()
     {
         var sea = theSea;
-        if (!sea.Here || breaksSeen <= 0) return;
+        if (!sea.Here || breaksSeen <= 0 && (harmed == null || harmed.HullBurnt == 0)) return;
         var ep = new ParticleSystem.EmitParams();
         float perPatch = Bilge.HoledBy(BoatFire.HoleIsABlowOf);
         foreach (int i in hull)
         {
-            if (!Set.Broken(i)) continue;
+            if (!Set.Broken(i) && (harmed == null || !harmed.Harms(i))) continue;
             var p = Set.PlaceOf(i);
             var w = transform.TransformPoint(p);
             float over = p.y + sea.HeightAt(w) - w.y;

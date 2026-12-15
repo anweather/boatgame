@@ -13,6 +13,11 @@ public class ShipLook : MonoBehaviour
     readonly List<(int mast, Renderer drawn)> furled = new List<(int, Renderer)>();
     Transform wheel;
     Transform[] yards = new Transform[0];
+    Transform[] falls = new Transform[0];
+    float[] fellAt = new float[0], fallSide = new float[0];
+    PatchesShown patches;
+
+    public const float MastLies = 80f, MastFallPull = 26f;
     Transform[] oars = new Transform[0];
     float lastRowed = float.NegativeInfinity;
     Boat boat;
@@ -60,6 +65,7 @@ public class ShipLook : MonoBehaviour
         var sails = new Dictionary<int, List<ShipParts.Part>>();
         var turning = new List<ShipParts.Part>();
         var braced = new Dictionary<int, List<ShipParts.Part>>();
+        var standing = new Dictionary<int, List<ShipParts.Part>>();
         foreach (var p in ShipParts.All)
         {
             if (p.kind is ShipParts.Kind.Wheel or ShipParts.Kind.Spoke) turning.Add(p);
@@ -73,6 +79,11 @@ public class ShipLook : MonoBehaviour
             {
                 int m = MastOf(p.owner);
                 if (!braced.TryGetValue(m, out var l)) braced[m] = l = new List<ShipParts.Part>();
+                l.Add(p);
+            }
+            else if (!byRole && StandsOn(p) is int sm && sm >= 0)
+            {
+                if (!standing.TryGetValue(sm, out var l)) standing[sm] = l = new List<ShipParts.Part>();
                 l.Add(p);
             }
             else fixedParts.Add(p);
@@ -90,11 +101,24 @@ public class ShipLook : MonoBehaviour
             foreach (var (key, piece) in ShipMesh.Build(fixedParts)) Make(root, key.look + (key.wet ? " wet" : ""), key.look, key.wet, piece);
         furled.Clear();
         yards = new Transform[ShipPlan.Masts.Length];
+        falls = new Transform[ShipPlan.Masts.Length];
+        fellAt = new float[ShipPlan.Masts.Length];
+        fallSide = new float[ShipPlan.Masts.Length];
+        System.Array.Fill(fellAt, -1f);
         foreach (var mast in ShipPlan.Masts)
         {
+            var fall = new GameObject($"Mast {mast.index}").transform;
+            fall.SetParent(root, false);
+            fall.localPosition = new Vector3(0f, mast.Foot, mast.z);
+            falls[mast.index] = fall;
+            var stands = new GameObject("Standing").transform;
+            stands.SetParent(fall, false);
+            stands.localPosition = -fall.localPosition;
+            if (standing.TryGetValue(mast.index, out var spar))
+                foreach (var (key, piece) in ShipMesh.Build(spar)) Make(stands, "Mast " + key.look, key.look, key.wet, piece);
             var turn = new GameObject($"Yards {mast.index}").transform;
-            turn.SetParent(root, false);
-            turn.localPosition = new Vector3(0f, 0f, mast.z);
+            turn.SetParent(fall, false);
+            turn.localPosition = new Vector3(0f, -mast.Foot, 0f);
             var onIt = new GameObject("On the mast").transform;
             onIt.SetParent(turn, false);
             onIt.localPosition = new Vector3(0f, 0f, -mast.z);
@@ -288,6 +312,49 @@ public class ShipLook : MonoBehaviour
             if (yards[m] != null) yards[m].localRotation = Quaternion.Euler(0f, SailShape.YardTurn(SailShape.Braced(boat.SailOf(m).Boom, true, ShipPlan.Masts[m].bracedShort)), 0f);
     }
 
+    public const string CrowsNest = "crow's nest";
+
+    static int StandsOn(ShipParts.Part p)
+    {
+        foreach (var m in ShipPlan.Masts) if (m.name == p.owner || p.owner == $"the {m.name}'s rope ladder") return m.index;
+        if (p.owner == null || !p.owner.Contains(CrowsNest)) return -1;
+        int near = -1;
+        float best = float.MaxValue;
+        foreach (var m in ShipPlan.Masts)
+        {
+            float d = Mathf.Abs(m.z - p.at.z);
+            if (d < best) { best = d; near = m.index; }
+        }
+        return near;
+    }
+
+    public bool MastFallen(int m) => m >= 0 && m < fellAt.Length && fellAt[m] >= 0f;
+
+    void Fall()
+    {
+        if (falls.Length == 0) return;
+        patches ??= GetComponent<PatchesShown>();
+        var harm = patches != null ? patches.HarmOf() : null;
+        if (harm == null) return;
+        for (int m = 0; m < falls.Length; m++)
+        {
+            if (falls[m] == null || !harm.MastDown(m)) continue;
+            if (fellAt[m] < 0f)
+            {
+                fellAt[m] = GameClock.Time;
+                fallSide[m] = Vector3.Dot(transform.right, Vector3.up) <= 0f ? 1f : -1f;
+                var rig = boat.Rig.RigOf(m);
+                if (rig != null) foreach (var r in rig.GetComponentsInChildren<Renderer>(true)) boat.KeepHidden(r);
+                boat.Tell("The mast burnt through and fell!");
+            }
+            float t = GameClock.Time - fellAt[m];
+            float lean = Mathf.Min(MastLies, 0.5f * MastFallPull * t * t);
+            var mast = ShipPlan.Masts[m];
+            falls[m].localPosition = new Vector3(0f, Mathf.Lerp(mast.Foot, mast.Deck, lean / MastLies), mast.z);
+            falls[m].localRotation = Quaternion.Euler(0f, 0f, -fallSide[m] * lean);
+        }
+    }
+
     static int MastOf(string owner)
     {
         foreach (var m in ShipPlan.Masts) if (m.name == owner) return m.index;
@@ -424,6 +491,7 @@ public class ShipLook : MonoBehaviour
             if (drawn != null && m < boat.MastCount) drawn.enabled = !boat.Stowed && boat.SailOf(m).set < FurledBelow;
         ShowSetSails();
         BraceYards();
+        Fall();
         if (wheel != null) wheel.localRotation = Quaternion.Euler(0f, 0f, boat.Gear.WheelTurn);
         PoseOars();
         PoseHands();
