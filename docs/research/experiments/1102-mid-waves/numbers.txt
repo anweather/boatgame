@@ -1,0 +1,107 @@
+# The bank's slope variance (a^2 k^2 / 2 a wave) by length: drawn whole, lost at the list's edge (faded), left out
+
+## wind 2 (speed 8 m/s): Hs 1.92 m, peak 26 m, Q 2.07, drawn 63 (check of the drawn bank waves' energy against the game's: 1.0000)
+bank waves with any energy 78, with over a thousandth of the highest's 48, drawn 60
+band  length m | energy %  | slope var (1e-4) | drawn %  faded %  left out %
+   0       1.6 |    0.21  |           14.27  |   98.9     1.0       0.2
+   1       2.5 |    0.43  |           14.72  |  100.0    -0.0       0.0
+   2       3.8 |    1.31  |           15.39  |  100.0    -0.0       0.0
+   3       6.0 |    3.10  |           16.61  |  100.0     0.0       0.0
+   4       9.2 |    6.38  |           14.89  |  100.0    -0.0       0.0
+   5      14.3 |   15.95  |           16.24  |  100.0     0.0       0.0
+   6      22.2 |   55.36  |           18.28  |  100.0    -0.0       0.0
+   7      34.4 |   17.26  |            3.19  |  100.0     0.0       0.0
+   8      53.3 |    0.00  |            0.00  |   45.3    26.7      28.0
+between 3.5 m and the peak (26 m): slope variance 78.2e-4, left out or faded 0.0% (0.0e-4)
+between 3.5 and 40 m: left out or faded 0.0e-4 of 81.4e-4
+the whole drawn bank's slope variance 113.4e-4; the small waves' (0.85 Cox-Munk) 373.7e-4; the left-out mid waves are 0.0% of what is drawn
+slope variance an octave: the small waves 51.4e-4, the bank's octave above 3.5 m 28.8e-4 of which drawn 28.8e-4
+
+## wind 3 (speed 13 m/s): Hs 2.55 m, peak 48 m, Q 1.85, drawn 64 (check of the drawn bank waves' energy against the game's: 1.0000)
+bank waves with any energy 88, with over a thousandth of the highest's 53, drawn 61
+band  length m | energy %  | slope var (1e-4) | drawn %  faded %  left out %
+   0       1.6 |    0.06  |           17.51  |   15.8    78.3       6.0
+   1       2.5 |    0.12  |           18.19  |   77.9    16.3       5.9
+   2       3.8 |    0.37  |           19.40  |   96.2    -0.0       3.8
+   3       6.0 |    0.89  |           21.33  |   98.9     1.0       0.2
+   4       9.2 |    1.92  |           19.95  |   99.8    -0.0       0.2
+   5      14.3 |    4.78  |           21.83  |   99.8     0.2       0.0
+   6      22.2 |   16.83  |           25.11  |  100.0     0.0       0.0
+   7      34.4 |   29.95  |           22.43  |  100.0     0.0       0.0
+   8      53.3 |   43.87  |           14.44  |  100.0     0.0       0.0
+   9      82.6 |    1.20  |            0.20  |   99.7     0.3       0.1
+between 3.5 m and the peak (48 m): slope variance 127.0e-4, left out or faded 0.8% (1.1e-4)
+between 3.5 and 40 m: left out or faded 1.1e-4 of 126.1e-4
+the whole drawn bank's slope variance 160.5e-4; the small waves' (0.85 Cox-Munk) 591.3e-4; the left-out mid waves are 0.1% of what is drawn
+slope variance an octave: the small waves 81.3e-4, the bank's octave above 3.5 m 36.8e-4 of which drawn 35.8e-4
+
+## wind 4 (speed 20 m/s): Hs 3.98 m, peak 80 m, Q 1.72, drawn 64 (check of the drawn bank waves' energy against the game's: 1.0000)
+bank waves with any energy 100, with over a thousandth of the highest's 52, drawn 61
+band  length m | energy %  | slope var (1e-4) | drawn %  faded %  left out %
+   0       1.6 |    0.02  |           22.47  |    0.0     0.0     100.0
+   1       2.5 |    0.04  |           23.45  |    5.3    64.9      29.8
+   2       3.8 |    0.13  |           25.24  |   72.3    23.4       4.3
+   3       6.0 |    0.33  |           28.06  |   97.8     0.4       1.8
+   4       9.2 |    0.72  |           26.89  |   97.3     2.4       0.3
+   5      14.3 |    1.80  |           29.58  |   99.2     0.7       0.1
+   6      22.2 |    6.41  |           34.64  |  100.0    -0.0       0.0
+   7      34.4 |   11.76  |           31.96  |   99.9     0.1       0.0
+   8      53.3 |   25.37  |           29.13  |  100.0     0.0       0.0
+   9      82.6 |   48.90  |           24.88  |  100.0    -0.0       0.0
+  10     128.1 |    4.52  |            1.06  |   99.7     0.2       0.1
+between 3.5 m and the peak (80 m): slope variance 214.7e-4, left out or faded 2.7% (5.7e-4)
+between 3.5 and 40 m: left out or faded 5.7e-4 of 171.3e-4
+the whole drawn bank's slope variance 224.1e-4; the small waves' (0.85 Cox-Munk) 895.9e-4; the left-out mid waves are 0.5% of what is drawn
+slope variance an octave: the small waves 123.2e-4, the bank's octave above 3.5 m 48.3e-4 of which drawn 43.5e-4
+
+## wind 5.05 (speed 28 m/s): Hs 7.96 m, peak 144 m, Q 1.34, drawn 64 (check of the drawn bank waves' energy against the game's: 1.0000)
+bank waves with any energy 236, with over a thousandth of the highest's 39, drawn 61
+band  length m | energy %  | slope var (1e-4) | drawn %  faded %  left out %
+   0       1.6 |    0.01  |           32.40  |   47.7    43.0       9.3
+   1       2.5 |    0.01  |           34.23  |   83.1    12.0       4.9
+   2       3.8 |    0.04  |           37.16  |   97.7     0.0       2.3
+   3       6.0 |    0.12  |           41.96  |   97.4     1.8       0.8
+   4       9.2 |    0.22  |           40.11  |   99.7     0.3       0.0
+   5      14.3 |    0.60  |           44.81  |   99.8     0.2       0.0
+   6      22.2 |    2.25  |           53.54  |   99.9     0.1       0.0
+   7      34.4 |    4.42  |           51.09  |  100.0     0.0       0.0
+   8      53.3 |    3.48  |           18.78  |  100.0     0.0       0.0
+  15     102.2 |    0.01  |            0.01  |   38.0    56.0       6.0
+  16     115.4 |    1.82  |            1.91  |   99.9     0.1       0.0
+  17     130.4 |   19.97  |           17.42  |  100.0     0.0       0.0
+  18     147.4 |   51.37  |           34.84  |  100.0     0.0       0.0
+  19     166.6 |   15.60  |            8.90  |  100.0    -0.0       0.0
+  20     188.2 |    0.08  |            0.03  |   98.9     0.0       1.1
+between 3.5 m and the peak (144 m): slope variance 301.9e-4, left out or faded 0.7% (2.2e-4)
+between 3.5 and 40 m: left out or faded 2.2e-4 of 263.8e-4
+the whole drawn bank's slope variance 392.2e-4; the small waves' (0.85 Cox-Munk) 1263.6e-4; the left-out mid waves are 0.1% of what is drawn
+slope variance an octave: the small waves 173.8e-4, the bank's octave above 3.5 m 74.2e-4 of which drawn 72.3e-4
+
+# Over seeds 1 to 5: the share of the slope variance between 3.5 m and the peak left out or faded
+wind    2:   0.0%   0.0%   0.0%   0.0%   0.0%
+wind    3:   0.8%   0.7%   0.5%   0.4%   0.8%
+wind    4:   2.7%   4.4%   7.5%   3.0%   5.4%
+wind 5.05:   0.7%   1.0%   1.2%   0.5%   0.3%
+
+# The trial square (160 m, 256 x 256, the left-out bank waves from 3.5 to 40 m) and the folding
+
+## wind 3: Q 1.85; trial square 3222 waves, slope variance 0.9e-4 (the left-out bank's 3.5 to 40 m: 1.1e-4); the small first square's 211.2e-4, the rest as roughness 484.4e-4
+the top-up square (the small waves' slope an octave carried on from 3.5 m, tapering to nothing at 40 m, less what the bank draws there): 6172 waves, slope variance 52.3e-4
+folding under 0.46 (foam), 256 m at 0.5 m, a square's waves at the drawn waves' Q: without 0.61%, with the left-out square 0.61%, with the top-up 1.32%
+slopes over 30 deg (drawn waves and a square, no small waves): without 0.03%, left-out 0.03%, top-up 0.16%; slope variance without 171.1e-4, left-out 171.9e-4, top-up 215.8e-4
+wind3-deck: mean difference from the game's, the left-out square 0.50 grey levels, the top-up 4.76
+wind3-up30: mean difference from the game's, the left-out square 0.38 grey levels, the top-up 3.19
+
+## wind 4: Q 1.72; trial square 3151 waves, slope variance 6.1e-4 (the left-out bank's 3.5 to 40 m: 5.7e-4); the small first square's 320.1e-4, the rest as roughness 733.9e-4
+the top-up square (the small waves' slope an octave carried on from 3.5 m, tapering to nothing at 40 m, less what the bank draws there): 6256 waves, slope variance 97.2e-4
+folding under 0.46 (foam), 256 m at 0.5 m, a square's waves at the drawn waves' Q: without 1.14%, with the left-out square 1.26%, with the top-up 2.60%
+slopes over 30 deg (drawn waves and a square, no small waves): without 0.22%, left-out 0.25%, top-up 0.78%; slope variance without 231.8e-4, left-out 237.1e-4, top-up 315.1e-4
+wind4-deck: mean difference from the game's, the left-out square 1.20 grey levels, the top-up 5.48
+wind4-up30: mean difference from the game's, the left-out square 0.97 grey levels, the top-up 4.35
+
+## wind 5.05: Q 1.34; trial square 3222 waves, slope variance 1.9e-4 (the left-out bank's 3.5 to 40 m: 2.2e-4); the small first square's 451.5e-4, the rest as roughness 1035.2e-4
+the top-up square (the small waves' slope an octave carried on from 3.5 m, tapering to nothing at 40 m, less what the bank draws there): 6208 waves, slope variance 122.1e-4
+folding under 0.46 (foam), 256 m at 0.5 m, a square's waves at the drawn waves' Q: without 1.51%, with the left-out square 1.54%, with the top-up 2.64%
+slopes over 30 deg (drawn waves and a square, no small waves): without 1.28%, left-out 1.30%, top-up 2.60%; slope variance without 379.5e-4, left-out 381.6e-4, top-up 483.1e-4
+wind5_05-deck: mean difference from the game's, the left-out square 0.51 grey levels, the top-up 5.19
+wind5_05-up30: mean difference from the game's, the left-out square 0.49 grey levels, the top-up 4.64
