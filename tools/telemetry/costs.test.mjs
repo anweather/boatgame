@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { taskOf, costOf, ite, readHistory, taskCosts, weeklyCosts, costTables, weeklySpeed, speedTable, weekOf } from './costs.mjs';
-import { measure, trailers, appendTrailers, whyNotHad, commandsIn, checkCommands } from './commit-cost.mjs';
+import { measure, trailers, appendTrailers, whyNotHad, commandsIn, checkCommands, worksIn } from './commit-cost.mjs';
 import { hookText } from './install.mjs';
 import { retiredBranches } from '../lib/branches.mjs';
 
@@ -116,6 +116,21 @@ test('a commit\'s work is its clone\'s sessions since the last commit, a subagen
   assert.equal(appendTrailers('T1: x\n', ['Host: c']), 'T1: x\n\nHost: c\n');
   assert.match(whyNotHad({}, config), /no Claude Code session/);
   assert.match(whyNotHad({ CLAUDECODE: '1', CLAUDE_CODE_REMOTE: 'true' }, config), /a cloud session keeps no transcript/);
+});
+
+test('a session begun in the main checkout that works in a worktree beside it is that worktree\'s, and one naming a sibling folder is not', () => {
+  const config = scratch(), root = scratch(), now = Date.now();
+  const dir = path.join(config, 'projects', 'the-main-checkout');
+  fs.mkdirSync(dir, { recursive: true });
+  const at = (s) => new Date(now - s * 1000).toISOString();
+  const reply = (session, id, s, input) => ({ type: 'assistant', sessionId: session, cwd: '/the/main/checkout', timestamp: at(s), message: { id, model: 'claude-x', usage: { input_tokens: 7, output_tokens: 70 }, content: [{ type: 'tool_use', id: `u-${id}`, input }] } });
+  fs.writeFileSync(path.join(dir, 's3.jsonl'), [reply('s3', 'a', 500, { command: 'git status' }), reply('s3', 'b', 400, { command: `cd ${root} && node --test "tools/**/*.test.mjs"` })].map((l) => JSON.stringify(l)).join('\n') + '\n');
+  fs.writeFileSync(path.join(dir, 's4.jsonl'), JSON.stringify(reply('s4', 'c', 300, { command: `cd ${root}-other && git commit` })) + '\n');
+  fs.writeFileSync(path.join(dir, 's5.jsonl'), JSON.stringify(reply('s5', 'd', 200, { file_path: path.join(root, 'tools', 'x.mjs') })) + '\n');
+  const m = measure({ config, root, since: now - 3600000, now });
+  assert.deepEqual([m.replies, m.sum.input, m.checks.counts], [3, 21, 'tools tests x1']);
+  assert.ok(worksIn({ message: { content: [{ type: 'tool_use', input: { command: `ls ${root}` } }] } }, root));
+  assert.ok(!worksIn({ message: { content: [{ type: 'tool_use', input: { command: `ls ${root}2` } }] } }, root));
 });
 
 test('the hook puts the trailers on a commit, says so where it cannot, and never stops one', () => {
