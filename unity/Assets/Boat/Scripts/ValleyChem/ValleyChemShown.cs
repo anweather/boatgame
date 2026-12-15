@@ -425,6 +425,7 @@ public class ValleyChemShown : MonoBehaviour
             r.renderMode = ParticleSystemRenderMode.Stretch;
             r.velocityScale = 0.12f;
             r.lengthScale = 1.15f;
+            r.maxParticleSize = FlameScreenMost;
             var noise = ps.noise;
             noise.enabled = true;
             noise.strength = 0.6f;
@@ -489,6 +490,7 @@ public class ValleyChemShown : MonoBehaviour
 
     public const float ColumnsEvery = 0.9f, ColumnLean = 1.6f, ColumnLong = 3f;
     public const int ColumnsMost = 90;
+    public const float FlameScreenMost = 0.06f;
     static readonly Color ColumnColour = new(0.78f, 0.77f, 0.75f, 0.9f);
     int spotsHeld;
 
