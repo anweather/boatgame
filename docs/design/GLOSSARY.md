@@ -2119,6 +2119,13 @@ and the sailing word follows once in brackets.
 : Where the village keeps its materials and goods. Villagers take from it and
   add to it.
 
+**Afternoon storm**
+: A thunderstorm a hot high island builds over itself (W25, D57, `AfternoonStorms`): its heaped cloud grows from late
+  morning and darkens at its base, it storms with showers and lightning from 14 to 17 h of the island's own hour and is
+  gone by dusk; it stands over its island and does not drift. Only where the island's afternoon is hot, south of home;
+  on the days the seed picks, about half of the hottest islands' afternoons (the pace's `afternoonShare`). Never at
+  home or in its sight, nor in the first hour of play.
+
 **Stormy seas**
 : One region of the sea, placed by the seed about 25 km from the home island
   and about 12 km across, where a storm is overhead most of the time (B50,

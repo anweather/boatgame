@@ -82,6 +82,7 @@ declare (`node tools/measure/weather/weather.mjs kinds` prints it from the code)
 | `greatShare` | 0.2 | the share of great storms | `-great-share` |
 | `stormDial` | 1 | scales every storm's size | `-storm-dial` |
 | `swellStrength` | 1 | the swell dial (B119): scales the swell's height, its length kept; 0 takes it away, the sea only as the wind makes it (`sea-and-waves.md`) | `-swell-strength` |
+| `afternoonShare` | 0.5 (W25) | the share of the hottest high islands' afternoons with a thunderstorm; 0 takes them away ("By heat") | `-afternoon-share` |
 | `seasKm` | 56 (B211; 40 from B101, 25 before) | the stormy seas' middle from the home island, beyond home's horizon and the 44 km where the storms round home come together, so from home only the watched storm stands in sight | `-seas-km` |
 | `seasWideKm` | 12 | the stormy seas across | `-seas-wide-km` |
 | `seasShare` | 0.8 | share of time a storm is overhead there; 0 takes them away | `-seas-share` |
@@ -198,6 +199,21 @@ The breezes, the calms and the fog read the world's warmth (`World/Warmth`), out
   longer; where `Calm.Hot` is half or more it comes at the local noon (`NoonHour` 13) if one fits its period.
 - Checked by `core/Tests.Sky/WeatherByHeatTests.cs`; `HomeWindTests`, the kept wind and the Editor's answers at home
   unchanged. The sheet: `unity/Builds/pictures/W23/for-user.jpg`.
+
+**Afternoon thunderstorms (W25, `AfternoonStorms`).** Each storm site owns the islands nearest its lattice point
+(`Storms.Owns`) and the hottest high one (`High` or `Tall`) builds an afternoon storm beside the site's schedule, raised in
+`Storms.Gather` (so its rain, lightning, wind and signs are a storm's): its tower from `TowersFrom` (10.5 h of its own
+hour), overhead from 14 to 17 h, gone by 18.5 h, standing over the island (it does not drift), middling (size 0.35 to
+0.7, times `stormDial`). How hot: `Heat`, the island's air at 14 h from `AirFrom` (34 C) to `AirFull` (39 C), so none at
+home (32) or north of it, from about 10 km south of home, whole from about 90 km from the wall. Which days: the seed's
+(`Seeded.Storm`, salt 21), on `afternoonShare` (0.5) of the hottest islands' afternoons, the heat's share elsewhere.
+None on home's together sites (within `homeSightKm`), in the home waters, the lane or the stormy seas, and none before
+`FirstDays` (3: the first hour of play). Not in `Raising` (they raise no swell). Measured before it was built
+(`core/Tests.Sky/AfternoonStormsMeasureTests.cs`, long): every island met a storm overhead about 11% of the time at every
+hour; with them the 95 islands that build stand under one 36 to 37% of the time from 14 to 17 h, 16% of the day, the
+rest of the day as before. Looking up each site's island cost about 5 ms once for the sites 90 km round home (timed once, 2026-12-15; then
+about 1 ms a gather, as before). Checked by `core/Tests.Sky/AfternoonStormsTests.cs`; `StormSightTests`, `HomeWindTests` and the Editor's answers
+at home unchanged. The sheet: `unity/Builds/pictures/W25/for-user.jpg`.
 
 ## Calm (`Calm`, B59)
 
