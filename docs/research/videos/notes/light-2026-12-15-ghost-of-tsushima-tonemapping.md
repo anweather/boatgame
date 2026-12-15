@@ -74,10 +74,10 @@
   experiment #1113.
 - **Behind: sun bounce.** Shade is lit by the sky's SH alone (`SkyAmbient`, "The shade's colour" in
   `sky-and-light.md`), with the haze below the horizon counted at 0.15; only the cliffs have a hand term for light off
-  the sea (`Bounce`, `docs/islands-and-land.md`). A white beach throws no warmth under a hut's eaves or onto a beached
+  the sea (`Bounce`, `unity/docs/islands-and-land.md`). A white beach throws no warmth under a hut's eaves or onto a beached
   hull. The talk's mirrored-plane lobe is a few lines in `SkyAmbient`: experiment #1114.
 - **Behind, by hand: sky shut out indoors.** Our rooms are "a shade darker" by their material (`KitMesh.Sheltered`,
-  `ShelteredShade`, `docs/building-kit.md`) and by their walls' shadows, not by the sky they can't see. Ghost's
+  `ShelteredShade`, `unity/docs/building-kit.md`) and by their walls' shadows, not by the sky they can't see. Ghost's
   interior mask is the same idea done in the light rather than the paint. Not filed: the hand version holds while
   rooms are few and near; worth one if the cities' rooms read wrong.
 - **Level: exposure.** `Sky.cs` brightens dim skies by `adapt`, the square root of the noon horizon's light over the
