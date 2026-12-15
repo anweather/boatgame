@@ -214,7 +214,7 @@ public sealed class ValleyCellLook
     public static Vector2 DrawnAt(Vector2 cell)
     {
         var at = cell;
-        for (int k = 0; k < 8; k++) at += (cell - GroundWarp(at) - at) * 0.6f;
+        for (int k = 0; k < 5; k++) at += (cell - GroundWarp(at) - at) * 0.7f;
         return at;
     }
 

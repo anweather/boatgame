@@ -76,7 +76,7 @@ Shader "Boat/Smoke"
                 float wide = lerp(0.4, 0.95, y);
                 float edge = saturate((1.0 - abs(x) / wide) * 1.5 + (n - 0.5) * 1.6);
                 float along = smoothstep(0.0, 0.2, y) * (1.0 - smoothstep(0.5, 1.0, y + (n - 0.5) * 0.35));
-                float a = i.color.a * edge * edge * along * saturate(0.35 + 1.1 * n) * smoothstep(12.0, 40.0, i.uv.z);
+                float a = i.color.a * edge * edge * along * saturate(0.35 + 1.1 * n) * smoothstep(10.0, 30.0, i.uv.z);
                 clip(a - 0.004);
                 half3 fire = min(FireLightOn(i.world, float3(0.0, -1.0, 0.0), 1.0, t) * 4.0, 1.5) * half3(1.0, 0.5, 0.3) * (1.0 - 0.7 * y) * FireByNight();
                 half3 lit = i.color.rgb * (SampleSH(half3(0, 1, 0)) * 1.1 + _MainLightColor.rgb * 0.45 * (0.6 + 0.5 * n) + fire) * (0.75 + 0.45 * n);
@@ -103,7 +103,7 @@ Shader "Boat/Smoke"
                 float d = length(i.uv.xy - 0.5) * 2.0;
                 float puff = saturate(1.0 - d);
                 puff = lerp(puff * puff * (3.0 - 2.0 * puff), puff * puff, _Sheet);
-                puff *= lerp(1.0, smoothstep(8.0, 30.0, i.uv.z), _Sheet);
+                puff *= lerp(1.0, smoothstep(6.0, 20.0, i.uv.z), _Sheet);
                 clip(puff - 1e-3);
                 float2 dux = ddx(i.uv.xy), duy = ddy(i.uv.xy);
                 float3 dwx = ddx(i.world), dwy = ddy(i.world);

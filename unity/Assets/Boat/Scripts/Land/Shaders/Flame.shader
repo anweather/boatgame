@@ -44,13 +44,6 @@ Shader "Boat/Flame"
                         lerp(lerp(FlameHash(i + float3(0, 0, 1)), FlameHash(i + float3(1, 0, 1)), f.x), lerp(FlameHash(i + float3(0, 1, 1)), FlameHash(i + float3(1, 1, 1)), f.x), f.y), f.z);
         }
 
-        float FlameField(float3 w, float t)
-        {
-            float3 p = float3(w.x * 3.0, w.y * 1.4 - t * 2.6, w.z * 3.0);
-            float n = FlameNoise(p) * 0.55 + FlameNoise(p * 2.1 + float3(5.2, -t * 1.7, 1.3)) * 0.3 + FlameNoise(p * 4.3 + float3(-3.1, -t * 3.1, 7.7)) * 0.15;
-            return n;
-        }
-
         Varyings Vert(Attributes v)
         {
             Varyings o;
@@ -141,14 +134,15 @@ Shader "Boat/Flame"
                 float halo = saturate(1.0 - length(float2(x * 0.85, (y - 0.32) * 1.5)));
                 halo *= halo * 0.22;
                 float bodyMost = 1.0 - max(abs(x) - 0.4 * y * y, 0.0) / max(width, 0.02);
-                [branch] if (bodyMost + 0.6 * tear <= 0.0)
+                [branch] if (bodyMost + 0.5 * tear + 0.1 <= 0.0)
                 {
                     float ha = halo * i.color.a * SoftOnTheGround(i);
                     clip(ha - 1e-4);
                     return half4(half3(1.0, 0.38, 0.08) * ha, 0.0);
                 }
-                float n = FlameField(p * 0.9, t * 1.3);
-                float fine = FlameNoise(float3(p.x * 9.0, p.y * 3.2 - t * 9.0, p.z * 9.0));
+                float3 q = float3(p.x * 2.7, p.y * 1.26 - t * 3.38, p.z * 2.7);
+                float fine = FlameNoise(q * 4.3 + float3(-3.1, -t * 4.03, 7.7));
+                float n = FlameNoise(q) * 0.55 + FlameNoise(q * 2.1 + float3(5.2, -t * 2.21, 1.3)) * 0.3 + fine * 0.15;
                 float sway = (FlameNoise(float3(p.x * 0.6, p.y * 0.8 - t * 1.8, p.z * 0.6)) - 0.5) * 0.8 * y * y;
                 float body = 1.0 - abs(x - sway) / max(width, 0.02);
                 float torn = body + (n - 0.5) * tear + (fine - 0.5) * 0.35 * y;

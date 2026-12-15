@@ -250,10 +250,10 @@ public class PatchesShown : MonoBehaviour
         var fade = ps.colorOverLifetime;
         var g = new Gradient();
         g.SetKeys(new[] { new GradientColorKey(new Color(1f, 0.92f, 0.62f), 0f), new GradientColorKey(new Color(1f, 0.55f, 0.15f), 0.3f), new GradientColorKey(new Color(0.75f, 0.18f, 0.05f), 0.75f), new GradientColorKey(new Color(0.3f, 0.06f, 0.02f), 1f) },
-            new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.07f), new GradientAlphaKey(0.8f, 0.35f), new GradientAlphaKey(0.3f, 0.65f), new GradientAlphaKey(0f, 0.9f) });
+            new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.07f), new GradientAlphaKey(0.8f, 0.3f), new GradientAlphaKey(0.3f, 0.55f), new GradientAlphaKey(0f, 0.75f) });
         fade.color = g;
         var grow = ps.sizeOverLifetime;
-        grow.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.5f), new Keyframe(0.15f, 1f), new Keyframe(1f, 0.6f)));
+        grow.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.5f), new Keyframe(0.15f, 1f), new Keyframe(1f, 0.2f)));
     }
 
     void Update()
