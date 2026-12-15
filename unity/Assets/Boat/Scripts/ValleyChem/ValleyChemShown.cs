@@ -412,7 +412,7 @@ public class ValleyChemShown : MonoBehaviour
         var grow = ps.sizeOverLifetime;
         grow.enabled = true;
         grow.size = isSmoke
-            ? new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.6f), new Keyframe(0.3f, 1.5f), new Keyframe(1f, 4.2f)))
+            ? new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.6f), new Keyframe(0.3f, 2f), new Keyframe(1f, 5.5f)))
             : new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.5f), new Keyframe(0.15f, 1f), new Keyframe(1f, 0.1f)));
         var r = go.GetComponent<ParticleSystemRenderer>();
         r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -535,9 +535,9 @@ public class ValleyChemShown : MonoBehaviour
             uint hash = (uint)(x * 83492791) ^ (uint)(y * 2654435761u) ^ (uint)(turn * 7919);
             float u = (hash & 1023) / 1023f, v = ((hash >> 10) & 1023) / 1023f;
             ep.position = Ground(x, y) + new Vector3((u - 0.5f) * m, 1.6f, (v - 0.5f) * m);
-            ep.velocity = Vector3.up * (0.7f + 0.5f * v) + drift * SmokeLean;
-            ep.startSize = 3f + 2.5f * u;
-            ep.startLifetime = 8f + 4f * v;
+            ep.velocity = Vector3.up * (1.4f + 0.8f * v) + drift * SmokeLean;
+            ep.startSize = 2.5f + 1.5f * u;
+            ep.startLifetime = 10f + 4f * v;
             ep.startColor = SmokeColour;
             smoke.Emit(ep, 1);
         }

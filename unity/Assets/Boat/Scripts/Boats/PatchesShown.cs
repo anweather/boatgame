@@ -180,7 +180,7 @@ public class PatchesShown : MonoBehaviour
         pour.lengthScale = 1.2f;
         var falls = spurt.main;
         falls.gravityModifier = 0.3f;
-        flames = Particles("Ship flames", Village.Instance != null ? Village.Instance.FlameMaterial : null, 700);
+        flames = Particles("Ship flames", Village.Instance != null ? Village.Instance.FlameMaterial : null, FlamesMost);
         Flames(flames);
         var smokeShader = Shader.Find("Boat/Smoke");
         smoke = Particles("Ship smoke", smokeShader != null ? new Material(smokeShader) { hideFlags = HideFlags.DontSave } : null, 300);
@@ -531,6 +531,8 @@ public class PatchesShown : MonoBehaviour
         int stride = Mathf.Max(1, Set.BurningCount / (int)FlamesAtOnce);
         float grown = Grown(Set.BurningCount), climbs = Mathf.Sqrt(grown);
         lit.Clear();
+        var most = flames.main;
+        most.maxParticles = Mathf.RoundToInt(FlamesMost * Mathf.Lerp(1f, grown, 0.6f));
         for (int i = burnStride % stride; i < count; i++)
         {
             if (!Set.Burning(i)) continue;
@@ -579,6 +581,7 @@ public class PatchesShown : MonoBehaviour
         else Out();
     }
 
+    public const int FlamesMost = 700;
     public const float GrowsFrom = 600f, GrowsMost = 3f, GatheredEach = 12f, BelowTheTop = 2.5f;
 
     readonly List<Vector3> lit = new();
@@ -588,14 +591,15 @@ public class PatchesShown : MonoBehaviour
     {
         int many = Mathf.RoundToInt(GatheredEach * (grown - 1f));
         if (many <= 0 || lit.Count == 0) return;
-        float top = float.MinValue;
-        foreach (var w in lit) top = Mathf.Max(top, w.y);
-        lastTop = top;
+        float top = 0f;
+        foreach (var w in lit) top += w.y;
+        top /= lit.Count;
+        lastTop = top + BelowTheTop;
         int every = Mathf.Max(1, lit.Count / (many * 3));
         for (int i = burnStride % every, made = 0; i < lit.Count && made < many; i += every)
         {
             var w = lit[i];
-            if (w.y < top - BelowTheTop) continue;
+            if (w.y < top) continue;
             uint h = (uint)(i * 2246822519u) ^ (uint)(burnStride * 3266489917u);
             float u = (h & 1023) / 1023f, v = ((h >> 10) & 1023) / 1023f;
             ep.position = w + new Vector3(u - 0.5f, 0.1f, v - 0.5f) * 0.8f;
