@@ -88,7 +88,7 @@ its heading within 10 degrees and its rudder within 10 of the host's (the host's
 player within 2 m of the way the host had it between those two reports (a boarding or a deed's put is a step, not a
 slide), the hour within 0.05 h of the host's span (the gong moves the day on at one shared moment, B276) (`reports.agree`, T55; a moment across a skip or a raft's jump left out);
 one over fails the run (exit 1), as does any printed line saying FAIL (`reports.failing`, B386: a pennant's FAIL
-once exited 0). Before T55 it passed whenever both wrote a report. Each copy writes its report every real second and, while the game is hurried, at every half second of the shared clock (B350; unhurried, a joiner's first frame after taking the host's clock would report its players not yet placed): hurried at 6 to 7 times, a report a real second left the host's rows 6 to 7 game seconds apart, and the raft rolling and yawing in a swell between two of them, taken as a straight line, stood 2.25 m and 11.4 degrees off the joiner's, though the two copies at the same moment were within 1.23 m. It passes `-aboard`, copies the save folder and the settings aside
+once exited 0). Before T55 it passed whenever both wrote a report. Each copy writes its report every real second and, while the game is hurried, at every half second of the shared clock (B350; unhurried, a joiner's first frame after taking the host's clock would report its players not yet placed); since T160 a report names another machine's player only once it is placed (`NetSailor.Placed`: before its first `LateUpdate` its eyes stood at the world's middle, and the joiner's first report had the host 14 to 25 m from where the host was, failing `net.mjs` in its first seconds): hurried at 6 to 7 times, a report a real second left the host's rows 6 to 7 game seconds apart, and the raft rolling and yawing in a swell between two of them, taken as a straight line, stood 2.25 m and 11.4 degrees off the joiner's, though the two copies at the same moment were within 1.23 m. It passes `-aboard`, copies the save folder and the settings aside
 before and puts them back after, and takes the graphics lock. `stopGames`
 stops only this clone's build, by its path, never another clone's.
 
@@ -271,6 +271,7 @@ stops only this clone's build, by its path, never another clone's.
 - `ice` (120, W07): the joiner casts a meteor at the ice wall's face, the host one at the nearest berg before it
   (`Net/NetIceTest`); each logs the broken ice it holds (`IceBreaks.Text`), which must be the same text on both, a bite
   and a shattered berg.
+- The pennant check (`reports.pennant`) leaves out moments when the two players are over `PennantSameWindWithin` (250 m, `BoatRig.PennantOwnWindPast`) apart (T160): each machine feels the wind at its own place, and since W21 two players 30 km apart read the raft's pennant 81 degrees apart.
 - `hours` (70, W21): the host moves home's hour to 17:00 at one shared moment; the joiner flies 30 km east and hangs
   30 m over the sea (`Net/NetHoursTest`). Each logs `NET HOURS` every 5 s of the shared clock (home's hour, the hour
   where its eye is, its place, latitude and the sun's height) and pictures its sky at 45 s (`host-hour.png`,
