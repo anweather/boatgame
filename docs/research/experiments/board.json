@@ -52,7 +52,7 @@
   "status": "needs-unity",
   "verdict": "Take it",
   "result": "A small 192 by 108 sky table matches our per-pixel sky to within 2 of 255 near the horizon at every light, with 89 times fewer sums a frame. Next: Unity builds it and times the sky both ways.",
-  "path": ""
+  "path": "docs/research/experiments/1106-sky-table/README.md"
  },
  {
   "issue": 1107,
@@ -63,7 +63,7 @@
   "status": "needs-unity",
   "verdict": "Needs Unity to tell",
   "result": "Real air turns a hill 10 km off blue first (game 115,136,137 against real 101,136,175); ours only goes pale. Worth trying in Unity beside photos of the home island at golden hour.",
-  "path": ""
+  "path": "docs/research/experiments/1107-haze-by-distance/README.md"
  },
  {
   "issue": 1108,
@@ -173,7 +173,7 @@
   "status": "needs-unity",
   "verdict": "Needs Unity to tell",
   "result": "Worth it. Ridges grown from the summit give dome and ridge islands branching spurs and valleys, doubling how varied the slopes are (nearer Moorea and Kauai), and streams follow the valleys and join. 7 to 155 ms an island. Still a few straight trunks near the summit. Next: a finer grid, then look from the boat in Unity.",
-  "path": ""
+  "path": "docs/research/experiments/1117-branching-ridges/README.md"
  },
  {
   "issue": 1118,
@@ -195,7 +195,7 @@
   "status": "needs-unity",
   "verdict": "Take it",
   "result": "Small and cheap (0.2 ms): 3 of 10 wet high islands get a hill lake, flat, filled to its lip with a stream leaving, mostly on mesa tops. Lakes must be laid before the island's sites and paths. Next: one mesa-top lake seen from its shore and the sea in Unity.",
-  "path": ""
+  "path": "docs/research/experiments/1119-hill-lakes/README.md"
  },
  {
   "issue": 1120,
@@ -206,7 +206,7 @@
   "status": "needs-unity",
   "verdict": "Take it",
   "result": "Handed only a ground and a seed, a rules-based maker laid villages where every door is reached from the landing (14/14 on three made islands and the fjord) with no cut deeper than the hand-made village's. It's plainer than the hand village: stiff meadows, a landing up the bank. Next: lay one in Unity and walk it.",
-  "path": ""
+  "path": "docs/research/experiments/1120-village-maker/README.md"
  },
  {
   "issue": 1121,
@@ -217,7 +217,7 @@
   "status": "needs-unity",
   "verdict": "Take it",
   "result": "For bending rows: square houses leave wedge gaps of 35 to 168 square metres on a curving lane; skewed and joined houses close them completely. From the lane the skew doesn't show up to 5 to 12 degrees. Next: build rows in Unity and walk them.",
-  "path": ""
+  "path": "docs/research/experiments/1121-skewed-footprints/README.md"
  },
  {
   "issue": 1122,
@@ -239,7 +239,7 @@
   "status": "needs-unity",
   "verdict": "Needs Unity to tell",
   "result": "Tinting plants by wet or dry ground gives a clear difference in colour sums, but a low sun's light differs far more than the tint, and the salt greying makes one plant read as another. Needs a look in Unity at three times of day.",
-  "path": ""
+  "path": "docs/research/experiments/1123-plant-green/README.md"
  },
  {
   "issue": 1124,
@@ -272,7 +272,7 @@
   "status": "needs-unity",
   "verdict": "Take it",
   "result": "The seed's scattered stars fail as a compass: no star rises in the east or sets in the west most nights at home, and a gap of 190 degrees has none. Sixteen placed star figures fix most of it. Needs your call on the far latitudes, then Unity.",
-  "path": ""
+  "path": "docs/research/experiments/1126-stars-to-steer-by/README.md"
  },
  {
   "issue": 1127,
@@ -283,6 +283,6 @@
   "status": "needs-unity",
   "verdict": "Needs Unity to tell",
   "result": "Fronds show at about 300 m and big branches at 1.2 km from a raft; at a tenth of the set amount, a 5-minute crossing 4 km downwind sees a piece 95% of the time, and sailing upwind of it finds land. It's the one land sign seen in haze all day. Needs deck pictures to see if a tiny frond reads among the waves.",
-  "path": ""
+  "path": "docs/research/experiments/1127-land-litter/README.md"
  }
 ]
