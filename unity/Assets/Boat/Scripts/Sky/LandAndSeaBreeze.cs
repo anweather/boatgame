@@ -16,7 +16,7 @@ using UnityEngine;
 // waves.
 public static class LandAndSeaBreeze
 {
-    public const float YieldsFrom = 2f, GoneAt = 4f, Nearer = 250f, TakesHalf = 0.5f, FullFor = 0.25f;
+    public const float YieldsFrom = 2f, GoneAt = 4f, Nearer = 250f, TakesHalf = 0.5f, FullFor = 0.25f, ColdFrom = 5f, WarmFrom = 15f, HottestHeat = 1.5f;
 
     public static readonly WeatherSetting SeaBreeze = new("seaBreeze", 2f, 0f, 4f, "the sea breeze's strength at most, in wind levels (0 takes it away)", "sea breeze {0:0.#}", 0.5f);
     public static readonly WeatherSetting LandBreeze = new("landBreeze", 3f, 0f, 4f, "the land breeze's strength at most, in wind levels (0 takes it away)", "land breeze {0:0.#}", 0.5f);
@@ -106,12 +106,21 @@ public static class LandAndSeaBreeze
 
     [System.ThreadStatic] static List<IslandPlan> near;
 
-    public static Here At(int seed, Vector2 xz, float hour, PaceSettings p)
+    public static float Heat(Vector2 xz, float cloud = 0f)
+    {
+        float swing = Warmth.DaySwing(xz.y, Warmth.Ground.Island);
+        float byPlace = Mathf.Clamp(swing / Warmth.DaySwing(World.HomeCentre.y, Warmth.Ground.Island), 0f, HottestHeat) * S(ColdFrom, WarmFrom, Warmth.DailyMean(xz.y));
+        float underCloud = swing > 0f ? Warmth.DaySwing(xz.y, Warmth.Ground.Island, cloud) / swing : 1f;
+        return Mathf.Lerp(1f, byPlace * underCloud, S(Fog.HomeWatersFrom, Fog.HomeWatersTo, Mathf.Abs(xz.y - World.HomeCentre.y)));
+    }
+
+    public static Here At(int seed, Vector2 xz, float hour, PaceSettings p, float cloud = 0f)
     {
         var here = new Here { fromShore = float.MaxValue };
-        float sea = Speed(p[SeaBreeze]) * SeaShape(hour, p), land = Speed(p[LandBreeze]) * LandShape(hour, p);
-        here.sea = SeaShape(hour, p);
-        here.land = LandShape(hour, p);
+        float heat = Heat(xz, cloud);
+        float sea = Speed(p[SeaBreeze]) * SeaShape(hour, p) * heat, land = Speed(p[LandBreeze]) * LandShape(hour, p) * heat;
+        here.sea = SeaShape(hour, p) * Mathf.Min(heat, 1f);
+        here.land = LandShape(hour, p) * Mathf.Min(heat, 1f);
         if ((sea <= 0f && land <= 0f) || p[BreezeKm] <= 0f) return here;
         near ??= new List<IslandPlan>();
         IslandPlan.Near(seed, xz, p[BreezeKm] * 1000f, near);
@@ -146,7 +155,7 @@ public static class LandAndSeaBreeze
 
     public static Vector2 Of(IslandPlan plan, Vector2 xz, float hour, PaceSettings p)
     {
-        float share = Share(plan.kind) * Reach(FromShore(plan, xz), p);
+        float share = Share(plan.kind) * Reach(FromShore(plan, xz), p) * Heat(xz);
         var way = Offshore(plan, xz);
         if (share <= 0f || way == Vector2.zero) return Vector2.zero;
         float land = Speed(p[LandBreeze]) * LandShape(hour, p), sea = Speed(p[SeaBreeze]) * SeaShape(hour, p);

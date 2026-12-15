@@ -180,6 +180,25 @@ higher one, so no other setting moves).
   up, nobody rowing, and sailing in at 14 h, minute by minute. `pace.mjs
   save` checks the breezes' settings and the breeze at the dock through a save.
 
+## By heat (W23, D57)
+
+The breezes, the calms and the fog read the world's warmth (`World/Warmth`), outside home's waters only: within
+`Fog.HomeWatersFrom` (6 km) of home's latitude all three are exactly as before, fading in by `HomeWatersTo` (12 km).
+
+- **Breezes:** `LandAndSeaBreeze.Heat(xz, cloud)` scales the sea and land breeze by how much an island's day warms it
+  (`Warmth.DaySwing` over home's, at most `HottestHeat` 1.5) and fades it to nothing where the day's mean air is under
+  `ColdFrom` (5 C, from `WarmFrom` 15 C): none within about 20 km of the ice wall. Under cloud it weakens as the day's
+  swing does (overcast about half). `At` takes the cloud (`Sky`, `WeatherHereNow`, `WeatherAhead` pass the overcast);
+  `Of`, the far reckoning, takes clear sky.
+- **Fog:** `Fog.Deep(site)`: warm air from the south (`FogUpwind` 15 km) over colder sea, against home's contrast,
+  1 to `FogDeepest` (3): each fog lasts that many times longer and its thickest sees that much less far
+  (`Amounts.deep`, `SeeFar`). Three times from about 4 to 45 km from the wall, 1.0 to 1.5 elsewhere.
+- **Calms:** `Calm.Keeps(site)`: a calm site calms only on half its periods by the wall, all by home (`NorthKeeps` 0.5,
+  `Seeded.Calm(...,13)`); `Calm.Slack`: in the belts' slack and the hot south a calm lasts up to `LongerBy` (half)
+  longer; where `Calm.Hot` is half or more it comes at the local noon (`NoonHour` 13) if one fits its period.
+- Checked by `core/Tests.Sky/WeatherByHeatTests.cs`; `HomeWindTests`, the kept wind and the Editor's answers at home
+  unchanged. The sheet: `unity/Builds/pictures/W23/for-user.jpg`.
+
 ## Calm (`Calm`, B59)
 
 - A lattice of calm sites `calmKm` (9 km; fitted to 27 around the world, 8.89 km) apart, each nudged by the seed; a

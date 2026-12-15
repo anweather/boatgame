@@ -204,10 +204,12 @@ public static class Calm
         double period = Period(pace), phase = (((i - j) % 3 + 3) % 3) / 3.0;
         double lo = (g + phase) * period, hi = lo + period;
         float least = Mathf.Min(pace[CalmLeast], pace[CalmMost]), most = Mathf.Max(pace[CalmLeast], pace[CalmMost]);
-        float lasts = Mathf.Lerp(least, most, Seeded.Calm(seed, i, j, g, 11)) * 60f, eases = pace[CalmSignMinutes] * 60f;
+        if (Seeded.Calm(seed, i, j, g, 13) > Keeps(site)) return none;
+        float lasts = Mathf.Lerp(least, most, Seeded.Calm(seed, i, j, g, 11)) * 60f * (1f + LongerBy * Slack(seed, site, pace)), eases = pace[CalmSignMinutes] * 60f;
         double first = lo + eases, last = hi - lasts - Returns;
         if (last <= first) return none;
         double want = first + Seeded.Calm(seed, i, j, g, 12) * (last - first);
+        if (Hot(site) >= 0.5f) want = AtNoon(want, first, last, site, pace);
         float shortest = least * 60f;
         int n = (int)System.Math.Ceiling(period / Look) + 3;
         if (busy == null || busy.Length < n) busy = new bool[n];
@@ -243,6 +245,22 @@ public static class Calm
             if (m > 0 && earlier >= first && earlier <= hi - shortest - Returns && !double.IsNaN(Fits(earlier).start)) return Fits(earlier);
         }
         return none;
+    }
+
+    public const float LongerBy = 0.5f, NorthKeeps = 0.5f, NoonHour = 13f;
+
+    public static float Hot(Vector2 site) => Mathf.Clamp01((Warmth.DailyMean(site.y) - Warmth.DailyMean(World.HomeCentre.y)) / (Warmth.DailyMean(Warmth.WallLine - Warmth.CoastFromWall * 1000f) - Warmth.DailyMean(World.HomeCentre.y)));
+
+    public static float Keeps(Vector2 site) => Mathf.Lerp(NorthKeeps, 1f, Mathf.Clamp01((Warmth.DailyMean(site.y) - Warmth.DailyMean(Warmth.WallLine)) / (Warmth.DailyMean(World.HomeCentre.y) - Warmth.DailyMean(Warmth.WallLine))));
+
+    public static float Slack(int seed, Vector2 site, PaceSettings pace) => Mathf.Max(Hot(site), pace[WindBelts.Share] > 0f ? WindBelts.For(seed, pace).SlackShare(site) : 0f) * S(Fog.HomeWatersFrom, Fog.HomeWatersTo, Mathf.Abs(site.y - World.HomeCentre.y));
+
+    static double AtNoon(double want, double first, double last, Vector2 site, PaceSettings pace)
+    {
+        double east = Warmth.DaysEast(site.x), day = pace.DaySeconds, from = Storms.Clock(pace.Weather(0.0), pace);
+        double noon = from + (System.Math.Round((want - from) / day + pace.startHour / 24.0 + east - NoonHour / 24.0) + NoonHour / 24.0 - pace.startHour / 24.0 - east) * day;
+        for (int k = 0; k < 3 && noon < first; k++) noon += day;
+        return noon >= first && noon <= last ? noon : want;
     }
 
     static float Signs(Vector2 xz, WeatherCells.Systems storms)

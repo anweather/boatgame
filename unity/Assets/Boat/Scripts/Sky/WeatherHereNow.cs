@@ -128,7 +128,7 @@ public struct WeatherHereNow
             murk = Sky.Murk(seen),
         };
 
-        n.breeze = LandAndSeaBreeze.At(a.seed, a.at, a.hour, pace);
+        n.breeze = LandAndSeaBreeze.At(a.seed, a.at, a.hour, pace, n.sky.overcast);
         n.ownWind = WeatherCells.Wind(a.seed, a.at, s, out float still, out float calm);
         n.calm = calm;
         n.still = still;
