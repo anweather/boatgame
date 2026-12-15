@@ -1088,7 +1088,14 @@ push on that body at the tip and the same back on the holder's at the hand, so a
 by its own physics. `Strike` gives the struck body the blow's impulse and returns the blow (half a third of the pole's
 mass times the tip's closing speed squared); `Knocks` says a blow of 40 J or more knocks a sailor down (B296's
 `KnockedDown.Knock`): from 11 m/s at a boat hook's tip, 8.3 m/s at an oar's. Held, swung and heard, and which hand holds
-it, are the Unity half.
+it, are the Unity half: `PolesHeld` (made after the scene loads) works each pole in my hands each physics step. It
+casts along the pole from the grip; a body it meets is fended (`HeldPole.Fend`, a resting boat stirred and fended the
+same step; a remote boat never), the pole sliding back in the hand as far as the tip is pressed in. The tip's speed
+over the boat I stand in is its swing, never more than an arm gives it (`PolesHeld.FastestTip`, 15 m/s); from
+`SwingFrom` (3 m/s) what the tip's sweep meets, or else what the pole meets at that point's own speed, is struck
+(`HeldPole.Strike`, once each `StrikeEvery`, 0.4 s), with "Pole: strike" and "Pole: fend" heard. Striking a sailor waits
+for B299's switch. `node tools/measure/play/fend.mjs <folder>` fends a canoe blown onto the village's dock and chops
+onto her gunwale slowly and in a flick (a touch of a few joules; about 75 J, past the knock).
 
 ## Fire harms the boat after its warning (X16, D24, D38)
 

@@ -664,6 +664,13 @@ and the sailing word follows once in brackets.
   roof with a parapet, a pitched roof of shingles, an arch, a stair, a bridge's span, a tower with slats or a cap, a
   screen of panes.
 
+**Boat hook**
+: A pole with an iron hook at its tip, a loose thing for one hand (B294, D24); a spare oar is held the same way. One of
+  each lies on the village's dock head. Held, it reaches out along the look from the hip: its tip pressed on a boat
+  pushes her off (at most 300 N, and as much back on whoever holds it), with no button; swung or flicked hard at a body
+  it strikes, and a blow of 40 J or more knocks a sailor down, a slow touch harming nothing (`Land/Poles`,
+  `Boats/PolesHeld`, the core's `HeldPole`).
+
 **Boat speed table** (polar)
 : How fast a boat goes at each angle to the wind, with how far it tilts and
   drifts sideways. `tools/measure/boats/polar.mjs` measures it.
