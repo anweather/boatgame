@@ -71,7 +71,7 @@ Shader "Boat/Smoke"
                 float wide = lerp(0.4, 0.95, y);
                 float edge = saturate((1.0 - abs(x) / wide) * 1.5 + (n - 0.5) * 1.6);
                 float along = smoothstep(0.0, 0.2, y) * (1.0 - smoothstep(0.5, 1.0, y + (n - 0.5) * 0.35));
-                float a = i.color.a * edge * edge * along * saturate(0.35 + 1.1 * n) * saturate((i.uv.z - 3.0) / 9.0);
+                float a = i.color.a * edge * edge * along * saturate(0.35 + 1.1 * n) * smoothstep(12.0, 40.0, i.uv.z);
                 clip(a - 0.004);
                 half3 fire = min(FireLightOn(i.world, float3(0.0, -1.0, 0.0), 1.0, t) * 1.8, 1.2) * half3(1.0, 0.6, 0.36) * (1.0 - y);
                 half3 lit = i.color.rgb * (SampleSH(half3(0, 1, 0)) * 1.1 + _MainLightColor.rgb * 0.45 * (0.6 + 0.5 * n) + fire) * (0.75 + 0.45 * n);

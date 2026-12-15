@@ -867,7 +867,7 @@ public class Village : MonoBehaviour
         shape.rotation = new Vector3(-90f, 0f, 0f);
         var grow = smokes.sizeOverLifetime;
         grow.enabled = true;
-        grow.size = new ParticleSystem.MinMaxCurve(SmokeSpreads, new AnimationCurve(new Keyframe(0f, 0.04f), new Keyframe(0.3f, 0.45f), new Keyframe(1f, 1f)));
+        grow.size = new ParticleSystem.MinMaxCurve(SmokeSpreads, new AnimationCurve(new Keyframe(0f, 0.06f), new Keyframe(0.12f, 0.3f), new Keyframe(0.4f, 0.55f), new Keyframe(1f, 1f)));
         var fade = smokes.colorOverLifetime;
         fade.enabled = true;
         var g = new Gradient();
@@ -896,7 +896,7 @@ public class Village : MonoBehaviour
 
     readonly List<(ParticleSystem ps, Vector3 at)> allSmokes = new();
 
-    public const float SmokeLasts = 26f, SmokeRiseLeast = 1.3f, SmokeRiseMost = 1.8f, SmokePuffs = 4.2f, SmokeSpreads = 12f, SmokeThick = 0.3f, SmokeThin = 0.16f;
+    public const float SmokeLasts = 26f, SmokeRiseLeast = 1.3f, SmokeRiseMost = 1.8f, SmokePuffs = 6.5f, SmokeSpreads = 12f, SmokeThick = 0.3f, SmokeThin = 0.16f;
 
     static readonly Color SmokePale = new(0.86f, 0.86f, 0.85f);
 

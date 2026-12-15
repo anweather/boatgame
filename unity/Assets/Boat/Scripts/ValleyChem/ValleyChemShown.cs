@@ -537,7 +537,7 @@ public class ValleyChemShown : MonoBehaviour
             float u = (h & 1023) / 1023f, v = ((h >> 10) & 1023) / 1023f;
             ep.position = spots[s] + new Vector3((u - 0.5f) * 6f, 3f, (v - 0.5f) * 6f);
             ep.velocity = Vector3.up * (0.9f + 0.4f * v) + drift * ColumnLean;
-            ep.startSize = 11f + 6f * u;
+            ep.startSize = 9f + 5f * u;
             ep.startLifetime = 14f + 5f * v;
             ep.startColor = ColumnColour;
             columns.Emit(ep, 1);
