@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A torch as it looks (B83, GLOSSARY: torch): a stick with a dark wrapped head, and while it burns a flame of specks at the head that leans with the wind and a light on the ground and the water round it at night, both as big as the flame is (Flame, 1 burning well, 0 out). The keeper of the loose things (LooseThings) decides the flame by Torches' rules; every machine draws it the same.
+// A torch as it looks (B83, GLOSSARY: torch): a stick with a dark wrapped head, and while it burns a flame of tongues at the head that leans with the wind and flickers, a few sparks and a thin smoke over it (X33), and a light on the ground and the water round it at night, both as big as the flame is (Flame, 1 burning well, 0 out). The keeper of the loose things (LooseThings) decides the flame by Torches' rules; every machine draws it the same.
 public class Torch : MonoBehaviour
 {
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
@@ -16,10 +16,10 @@ public class Torch : MonoBehaviour
     public Loose Thing { get; private set; }
 
     Light glow;
-    ParticleSystem flames;
+    ParticleSystem flames, sparks, wisps;
+    static Material sparkLook, wispLook;
     bool burning;
     int index;
-    float drawn = 1f;
 
     public Vector3 Head => Torches.HeadOf(transform.position, transform.rotation);
 
@@ -51,15 +51,15 @@ public class Torch : MonoBehaviour
         t.flames.useAutoRandomSeed = false;
         t.flames.randomSeed = seed;
         var main = t.flames.main;
-        main.startLifetime = new ParticleSystem.MinMaxCurve(0.35f, 0.7f);
-        main.startSpeed = new ParticleSystem.MinMaxCurve(0.4f, 0.8f);
-        main.startSize = new ParticleSystem.MinMaxCurve(0.2f, 0.34f);
+        main.startLifetime = new ParticleSystem.MinMaxCurve(0.3f, 0.6f);
+        main.startSpeed = 0f;
+        main.startSize = new ParticleSystem.MinMaxCurve(0.15f, 0.25f);
         main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.62f, 0.2f), new Color(1f, 0.35f, 0.08f));
         main.simulationSpace = ParticleSystemSimulationSpace.World;
         main.maxParticles = 50;
         main.cullingMode = ParticleSystemCullingMode.AlwaysSimulate;
         var emission = t.flames.emission;
-        emission.rateOverTime = 40f;
+        emission.rateOverTime = FlamesRate;
         var shape = t.flames.shape;
         shape.shapeType = ParticleSystemShapeType.Sphere;
         shape.radius = Torches.HeadThick * 0.3f;
@@ -78,8 +78,101 @@ public class Torch : MonoBehaviour
         var r = fire.GetComponent<ParticleSystemRenderer>();
         r.sharedMaterial = flame;
         r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        r.renderMode = ParticleSystemRenderMode.Stretch;
+        r.velocityScale = 0.12f;
+        r.lengthScale = 2f;
+        t.sparks = Sparks(fire.transform, seed);
+        t.wisps = Wisps(fire.transform, seed);
         All.Add(t);
         return t;
+    }
+
+    public const float FlamesRate = 34f, SparksRate = 2.5f, WispsRate = 5f, Lean = 0.12f, FlameAbove = 0.1f, LeanMost = 0.8f, Rise = 0.9f;
+
+    static ParticleSystem Part(string name, Transform head, uint seed, int most)
+    {
+        var go = new GameObject(name);
+        go.transform.SetParent(head, false);
+        var ps = go.AddComponent<ParticleSystem>();
+        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        ps.useAutoRandomSeed = false;
+        ps.randomSeed = seed;
+        var main = ps.main;
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.maxParticles = most;
+        main.cullingMode = ParticleSystemCullingMode.AlwaysSimulate;
+        main.playOnAwake = false;
+        var shape = ps.shape;
+        shape.shapeType = ParticleSystemShapeType.Sphere;
+        shape.radius = Torches.HeadThick * 0.3f;
+        var carried = ps.velocityOverLifetime;
+        carried.enabled = true;
+        carried.space = ParticleSystemSimulationSpace.World;
+        var r = go.GetComponent<ParticleSystemRenderer>();
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        return ps;
+    }
+
+    static ParticleSystem Sparks(Transform head, uint seed)
+    {
+        var ps = Part("Sparks", head, seed * 31u + 5u, 12);
+        var main = ps.main;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(0.6f, 1.4f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(0.8f, 1.8f);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.015f, 0.03f);
+        main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.8f, 0.4f), new Color(1f, 0.5f, 0.15f));
+        main.gravityModifier = -0.04f;
+        var emission = ps.emission;
+        emission.rateOverTime = SparksRate;
+        var noise = ps.noise;
+        noise.enabled = true;
+        noise.strength = 0.9f;
+        noise.frequency = 1.4f;
+        noise.scrollSpeed = 0.7f;
+        noise.quality = ParticleSystemNoiseQuality.Low;
+        var fade = ps.colorOverLifetime;
+        fade.enabled = true;
+        var g = new Gradient();
+        g.SetKeys(new[] { new GradientColorKey(new Color(1f, 0.85f, 0.5f), 0f), new GradientColorKey(new Color(1f, 0.4f, 0.1f), 0.6f), new GradientColorKey(new Color(0.6f, 0.12f, 0.03f), 1f) },
+            new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0.9f, 0.5f), new GradientAlphaKey(0f, 1f) });
+        fade.color = g;
+        var r = ps.GetComponent<ParticleSystemRenderer>();
+        r.renderMode = ParticleSystemRenderMode.Stretch;
+        r.velocityScale = 0.04f;
+        r.lengthScale = 2f;
+        if (sparkLook == null && FireLooks.Flame != null)
+        {
+            sparkLook = new Material(FireLooks.Flame) { hideFlags = HideFlags.DontSave };
+            sparkLook.SetFloat("_Round", 1f);
+        }
+        r.sharedMaterial = sparkLook;
+        return ps;
+    }
+
+    static ParticleSystem Wisps(Transform head, uint seed)
+    {
+        var ps = Part("Smoke", head, seed * 17u + 3u, 24);
+        var main = ps.main;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(1.6f, 2.6f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(0.5f, 0.9f);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.12f, 0.2f);
+        main.startColor = new Color(0.32f, 0.3f, 0.28f, 0.5f);
+        var emission = ps.emission;
+        emission.rateOverTime = WispsRate;
+        var shape = ps.shape;
+        shape.position = Vector3.up * 0.25f;
+        var grow = ps.sizeOverLifetime;
+        grow.enabled = true;
+        grow.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.6f), new Keyframe(1f, 4.5f)));
+        var fade = ps.colorOverLifetime;
+        fade.enabled = true;
+        var g = new Gradient();
+        g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+            new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.8f, 0.15f), new GradientAlphaKey(0.3f, 0.6f), new GradientAlphaKey(0f, 1f) });
+        fade.color = g;
+        if (wispLook == null && FireLooks.Smoke != null) wispLook = new Material(FireLooks.Smoke) { hideFlags = HideFlags.DontSave };
+        ps.GetComponent<ParticleSystemRenderer>().sharedMaterial = wispLook;
+        return ps;
     }
 
     void OnDestroy() => All.Remove(this);
@@ -91,29 +184,42 @@ public class Torch : MonoBehaviour
         if (now != burning)
         {
             burning = now;
-            if (now) flames.Play();
-            else flames.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+            if (now)
+            {
+                flames.Play();
+                sparks.Play();
+                wisps.Play();
+            }
+            else
+            {
+                flames.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+                sparks.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+                wisps.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+            }
         }
         float hour = theSky.Here ? theSky.Hour : 12f;
         glow.enabled = now && Torches.LitByTheVillage(hour);
         if (!now) return;
+        flames.transform.position = Head + Vector3.up * FlameAbove;
         float bright = Bright;
         glow.intensity = (Thing != null && Thing.State == LooseState.Stood && Torches.OnAPost(Thing.Slot) ? Torches.PostLamp : Torches.Lamp) * bright;
         glow.range = 22f * Mathf.Sqrt(Torches.Size) * Mathf.Lerp(0.4f, 1f, Flame);
-        if (Mathf.Abs(Flame - drawn) > 0.01f)
-        {
-            drawn = Flame;
-            float size = Mathf.Lerp(0.25f, 1f, Flame), speed = Mathf.Lerp(0.4f, 1f, Flame);
-            var main = flames.main;
-            main.startSize = new ParticleSystem.MinMaxCurve(0.2f * size, 0.34f * size);
-            main.startSpeed = new ParticleSystem.MinMaxCurve(0.4f * speed, 0.8f * speed);
-        }
         var emission = flames.emission;
-        emission.rateOverTimeMultiplier = 40f * Mathf.Lerp(0.3f, 1f, Flame);
-        var wind = theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(Head) * 0.15f, 0.9f) : Vector3.zero;
-        var carried = flames.velocityOverLifetime;
+        emission.rateOverTimeMultiplier = FlamesRate * Mathf.Lerp(0.3f, 1f, Flame);
+        var flick = flames.main;
+        float sized = Mathf.Lerp(0.25f, 1f, Flame) * (0.55f + 0.6f * bright / Mathf.Max(Flame, 0.01f));
+        flick.startSize = new ParticleSystem.MinMaxCurve(0.15f * sized, 0.25f * sized);
+        var wind = theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(Head) * Lean, LeanMost) : Vector3.zero;
+        Carry(flames, wind, Rise * Mathf.Lerp(0.5f, 1f, Flame));
+        Carry(wisps, wind * 1.5f, 0.2f);
+        Carry(sparks, wind, 0f);
+    }
+
+    static void Carry(ParticleSystem ps, Vector3 wind, float up)
+    {
+        var carried = ps.velocityOverLifetime;
         carried.x = new ParticleSystem.MinMaxCurve(wind.x);
-        carried.y = new ParticleSystem.MinMaxCurve(0.3f);
+        carried.y = new ParticleSystem.MinMaxCurve(up);
         carried.z = new ParticleSystem.MinMaxCurve(wind.z);
     }
 }

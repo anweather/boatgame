@@ -1,11 +1,12 @@
 // The fires' light on the ground, its grass and the smoke (X32, FireLights.cs): up to eight fires, each a place, a reach and a
-// colour, falling off as a lamp does and gone at its reach, wrapped round so a blade or a puff lit from the side still takes
+// colour, falling off as a lamp as wide as the fire does and gone at its reach, wrapped round so a blade or a puff lit from the side still takes
 // some, and flickering by each fire's own beat.
 #ifndef BOAT_FIRE_LIGHT
 #define BOAT_FIRE_LIGHT
 
 float4 _FireLightAt[8];
 float4 _FireLightOf[8];
+float _FireLightSoft[8];
 
 float FireLightFlicker(float slot, float t)
 {
@@ -27,7 +28,7 @@ half3 FireLightOn(float3 p, float3 n, float wrap, float t)
             {
                 float edge = 1.0 - d2 / r2;
                 float facing = saturate((dot(n, to * rsqrt(max(d2, 1e-4))) + wrap) / (1.0 + wrap));
-                sum += _FireLightOf[i].rgb * (edge * edge * facing * FireLightFlicker(_FireLightOf[i].w, t) / (d2 + 1.0));
+                sum += _FireLightOf[i].rgb * (edge * edge * facing * FireLightFlicker(_FireLightOf[i].w, t) / (d2 + max(_FireLightSoft[i], 1.0)));
             }
         }
     }

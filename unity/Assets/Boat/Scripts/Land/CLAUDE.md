@@ -34,13 +34,31 @@ things, the sails and the players keep Unity's point lights. The one great fire 
 valley's) lights the sea through `FireLooks.Far`, the sea's last `_FireAt`. The valley's front is a wall of low wide
 flames sized to how many burning cells each emitted flame stands for (`ValleyChemShown.FrontWidth`) with a taller
 tongue at about one cell in five, its smoke a pale sheet (`Smoke.shader` `_Sheet`: soft billows, a wide edge, big
-puffs leaning with the wind, faded within a few metres of the eye) lit warm from below, and over it a few tall soft columns rising and leaning downwind from where the front's lights are (`ValleyChemShown.RaiseColumns`, `Smoke.shader` `_Column`: one stretched particle a column, billowing by noise in the shader, faded from 40 m to 12 m from the eye so none walls off the view; at most 90); a valley flame fills at most 6% of the screen (`FlameScreenMost`), so near ones stay tongues; smoke is lit from below in a redder orange than the flames (a yellow light on grey smoke against a blue night reads olive); its burnt ground black where it still burns or smokes, grey ash in
+puffs leaning with the wind, faded within a few metres of the eye) lit warm from below, and over it a few tall soft columns rising and leaning downwind from where the front's lights are (`ValleyChemShown.RaiseColumns`, `Smoke.shader` `_Column`: one stretched particle a column, billowing by noise in the shader, faded from 40 m to 14 m from the eye so none walls off the view; at most 90); a valley flame fills at most 6% of the screen (`FlameScreenMost`), so near ones stay tongues; smoke is lit from below in a redder orange than the flames (a yellow light on grey smoke against a blue night reads olive); its burnt ground black where it still burns or smokes, grey ash in
 soft drifts farther back, singed tufts in clumps and embers glowing in the smoking char. The ship's fire grows with how
 much of her burns (`PatchesShown.Grown`, from 600 burning patches to three times at 5400): bigger, longer flames, more
 smoke, a brighter, wider light. Her flames rise from her deck and rails (`PatchesShown.OnTop`, the patches of no hull
 side, mast or sail), gathered into big sheets leaning downwind; down her sides and up her masts only small tongues where a
 plank burns through (`SideTongues`); her smoke dark, lit orange from below. Her burning planks are dark char glowing in
-cracks only in slow-drifting hot zones (`KitPatches.hlsl`), plain char between, not lit whole. Films: `tools/views/near/x32-fire-films.txt`.
+cracks only in slow-drifting hot zones where a patch burns fiercely (X33) (`KitPatches.hlsl`), plain char between, not lit whole. Films: `tools/views/near/x32-fire-films.txt`.
+
+Round three (X33). A flame's top is soft and ragged, breaking into wisps as it rises and fades (`Flame.shader`: a finer
+octave of its noise and a looser edge, more so as its particle's alpha falls), white-yellow at its core to orange and red
+at its edge; with `_Cover` (`Village.FlameCover`, the valley's own) it darkens a little of what is behind it, so a flame
+by day reads orange, not washed out (premultiplied: `Blend One OneMinusSrcAlpha`, the round glow covers nothing), and fire
+flames draw after the smoke (`FlamesQueue` 3010). The ship's flames shrink and fade sooner late in life, so no detached
+petals float over her; her smoke is soft sheets (`_Sheet`, smaller and fewer (they cost the frame), faded from `SmokeFadesTo` 8 m to 3 m of the eye, `_SheetFrom`/`_SheetTo`),
+not round balls. By day a flame keeps almost none of its halo, its edge crisper, deeper orange. The valley's flames, lights and smoke stand where the ground draws its fire, not at the cell
+itself (`ValleyCellLook.GroundWarp`/`DrawnAt`, the C# copy of `ValleyCells.hlsl`'s warp, inverted), so the flames sit on the
+glowing strip; a fire light has a width (`FireLights.Hold(..., wide)`, `_FireLightSoft`), the valley front's 6 m, so a
+front lights the ground round it evenly; smoke takes the fire's light mostly at night (`Smoke.shader` `Night()`), a column
+most at its foot; the valley's sheet smoke starts above the flames, rises slowly, leans far downwind and swells less, so
+it lies as a ragged bank low over the front and the near ground stays clear (letting it nearer the eye by night stood a
+lit column in front of the eye as an orange wall, round 4, undone); the columns fade from 40 m to 14 m from the eye. A torch's flame is one narrow tongue about twice its head's height, rising from the top of the head (`Torch.FlameAbove`), leaning with the wind and flickering in size, with a
+few sparks and a thin smoke (`Torch`). The burnt ground farther back is mottled grey and black with bare earth and streaks
+the fire spared along the wind (`GroundCells.Wind`, `_ValleyCellsWind`), its embers more and brighter. Views:
+`tools/views/near/x33-fire-views.txt` (X32's and the meadow by night turned toward its front); films
+`tools/views/near/x33-fire-films.txt`.
 
 A volumetric fire (a box marched through, 32 steps of rising noise) was tried on the village's fire at 6 m at night
 (`unity/Builds/pictures/X31/volume-trial/`): smoother, but one lump with no separate licks and a flat top where its box

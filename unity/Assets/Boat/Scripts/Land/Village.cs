@@ -92,6 +92,8 @@ public class Village : MonoBehaviour
             stone = kit.For(KitLook.Stone);
         }
         flameMaterial = new Material(flame) { hideFlags = HideFlags.DontSave };
+        flameMaterial.SetFloat("_Cover", FlameCover);
+        flameMaterial.renderQueue = FlamesQueue;
         glowMaterial = new Material(flame) { hideFlags = HideFlags.DontSave };
         glowMaterial.SetFloat("_FogThrough", 1f);
         glowMaterial.SetFloat("_Round", 1f);
@@ -719,6 +721,8 @@ public class Village : MonoBehaviour
         fires.Add((light, ps, size));
     }
 
+    public const float FlameCover = 0.35f;
+    public const int FlamesQueue = 3010;
     public const float BonfireRate = 70f, BonfireReach = 16f, BonfireBright = 9f, BonfireLightUp = 0.7f, SparksRate = 18f;
 
     ParticleSystem sparks;

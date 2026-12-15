@@ -135,9 +135,9 @@ void ApplyKitPatches(float3 positionWS, float3 normalWS, inout SurfaceData surfa
     float crackLine = 1.0 - smoothstep(0.0, 0.04, abs(KitNoise(positionWS * float3(0.8, 5.5, 0.8)) - 0.5));
     float crackMask = smoothstep(0.35, 0.65, KitNoise(positionWS * 0.9 + 5.0));
     float glowPatch = smoothstep(0.6, 0.95, KitNoise(positionWS * 0.6 - 2.0)) * 0.05;
-    float hot = smoothstep(0.5, 0.8, KitNoise(positionWS * 0.22 + float3(0.0, -_PatchFlicker * 0.04, 0.0)));
+    float hot = smoothstep(0.64, 0.86, KitNoise(positionWS * 0.22 + float3(0.0, -_PatchFlicker * 0.04, 0.0)));
     half cracks = saturate(crackLine * crackMask + glowPatch) * hot;
-    surface.emission += KitFlame * embers * (cracks * 2.4 + 0.012) * (0.4 + 0.6 * slow) * flicker;
+    surface.emission += KitFlame * embers * smoothstep(0.6, 0.95, burning) * (cracks * 2.4 + 0.012) * (0.4 + 0.6 * slow) * flicker;
     surface.emission += KitFlame * (1.0 - charLine) * (1.0 - hole) * embers * 1.5;
     if (opens) clip(0.5 - hole);
     surface.albedo = lerp(surface.albedo, half3(0.012, 0.01, 0.009), hole);
