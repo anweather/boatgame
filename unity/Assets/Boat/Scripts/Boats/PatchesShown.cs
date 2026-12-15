@@ -63,6 +63,7 @@ public class PatchesShown : MonoBehaviour
 
     void OnDisable()
     {
+        Out();
         if (Instance == this)
         {
             Instance = null;
@@ -179,7 +180,7 @@ public class PatchesShown : MonoBehaviour
         pour.lengthScale = 1.2f;
         var falls = spurt.main;
         falls.gravityModifier = 0.3f;
-        flames = Particles("Ship flames", Village.Instance != null ? Village.Instance.FlameMaterial : null, 400);
+        flames = Particles("Ship flames", Village.Instance != null ? Village.Instance.FlameMaterial : null, 700);
         Flames(flames);
         var smokeShader = Shader.Find("Boat/Smoke");
         smoke = Particles("Ship smoke", smokeShader != null ? new Material(smokeShader) { hideFlags = HideFlags.DontSave } : null, 300);
@@ -528,6 +529,8 @@ public class PatchesShown : MonoBehaviour
         var middle = Vector3.zero;
         var ep = new ParticleSystem.EmitParams();
         int stride = Mathf.Max(1, Set.BurningCount / (int)FlamesAtOnce);
+        float grown = Grown(Set.BurningCount), climbs = Mathf.Sqrt(grown);
+        lit.Clear();
         for (int i = burnStride % stride; i < count; i++)
         {
             if (!Set.Burning(i)) continue;
@@ -538,13 +541,15 @@ public class PatchesShown : MonoBehaviour
             uint h = (uint)(i * 2654435761u) ^ (uint)(burnStride * 40503);
             float u = (h & 1023) / 1023f, v = ((h >> 10) & 1023) / 1023f, k = ((h >> 20) & 1023) / 1023f;
             ep.position = w + new Vector3(u - 0.5f, 0.05f, v - 0.5f) * 0.25f;
-            ep.velocity = Vector3.up * (1.3f + 0.9f * k) + (theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(w) * 0.12f, 0.8f) : Vector3.zero);
-            ep.startSize = 0.34f + 0.36f * u;
-            ep.startLifetime = 0.55f + 0.45f * v;
+            ep.velocity = Vector3.up * (1.3f + 0.9f * k) * climbs + (theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(w) * 0.12f, 0.8f) : Vector3.zero);
+            ep.startSize = (0.34f + 0.36f * u) * grown;
+            ep.startLifetime = (0.55f + 0.45f * v) * Mathf.Lerp(1f, climbs, 0.6f);
             ep.startColor = Color.white;
             flames.Emit(ep, 2);
+            lit.Add(w);
         }
         burnStride++;
+        Gathered(grown, climbs, ep);
         Spurt();
         int smokeStep = Mathf.Max(1, CountSmoking() / (int)SmokesAtOnce);
         for (int i = smokeStride % smokeStep; i < count; i += smokeStep)
@@ -554,8 +559,8 @@ public class PatchesShown : MonoBehaviour
             if (smoking++ > SmokesAtOnce) break;
             ep.position = transform.TransformPoint(Set.PlaceOf(i)) + Vector3.up * 0.3f;
             ep.velocity = Vector3.up * 1.1f + (theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(ep.position) * 0.25f, 2f) : Vector3.zero);
-            ep.startSize = steams ? 0.5f : 1.15f;
-            ep.startLifetime = steams ? 1.6f : 5f;
+            ep.startSize = steams ? 0.5f : 1.15f * Mathf.Lerp(1f, grown, 0.7f);
+            ep.startLifetime = steams ? 1.6f : 5f * climbs;
             ep.startColor = steams ? new Color(0.95f, 0.95f, 0.95f, 0.6f) : new Color(0.55f, 0.52f, 0.5f, 0.85f);
             smoke.Emit(ep, 1);
         }
@@ -563,10 +568,54 @@ public class PatchesShown : MonoBehaviour
         glow.enabled = burning > 0;
         if (burning > 0)
         {
-            glow.transform.position = middle / burning + Vector3.up * 0.8f;
-            glow.intensity = Mathf.Min(0.8f + burning * 0.01f, 3f);
-            glow.range = Mathf.Min(5f + burning * 0.02f, 14f);
+            var heart = middle / burning + Vector3.up * (0.8f + grown);
+            glow.transform.position = heart;
+            glow.intensity = Mathf.Min(0.8f + burning * 0.01f, 3f) * grown * grown;
+            glow.range = Mathf.Min(5f + burning * 0.02f, 14f) * Mathf.Lerp(1f, grown, 0.8f);
+            FireLights.Hold(FireLights.Ship, heart, glow.range * 1.4f, glow.color, glow.intensity * 1.5f);
+            farHeld = new Vector4(heart.x, heart.y, heart.z, Mathf.Min(0.6f + burning * 0.004f, 2f) * grown);
+            FireLooks.Far = farHeld;
         }
+        else Out();
+    }
+
+    public const float GrowsFrom = 600f, GrowsMost = 3f, GatheredEach = 5f;
+
+    readonly List<Vector3> lit = new();
+
+    void Gathered(float grown, float climbs, ParticleSystem.EmitParams ep)
+    {
+        int many = Mathf.RoundToInt(GatheredEach * (grown - 1f));
+        if (many <= 0 || lit.Count == 0) return;
+        float top = float.MinValue;
+        foreach (var w in lit) top = Mathf.Max(top, w.y);
+        int every = Mathf.Max(1, lit.Count / (many * 3));
+        for (int i = burnStride % every, made = 0; i < lit.Count && made < many; i += every)
+        {
+            var w = lit[i];
+            if (w.y < top - 2.5f) continue;
+            uint h = (uint)(i * 2246822519u) ^ (uint)(burnStride * 3266489917u);
+            float u = (h & 1023) / 1023f, v = ((h >> 10) & 1023) / 1023f;
+            ep.position = w + new Vector3(u - 0.5f, 0.1f, v - 0.5f) * 0.8f;
+            ep.velocity = Vector3.up * (2.2f + 1.2f * u) * climbs + (theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(w) * 0.15f, 1.2f) : Vector3.zero);
+            ep.startSize = (0.9f + 0.6f * v) * grown;
+            ep.startLifetime = (0.9f + 0.4f * u) * climbs;
+            ep.startColor = Color.white;
+            flames.Emit(ep, 1);
+            made++;
+        }
+    }
+
+    public static float Grown(int burning) => Mathf.Clamp(Mathf.Sqrt(burning / GrowsFrom), 1f, GrowsMost);
+
+    Vector4 farHeld;
+
+    void Out()
+    {
+        FireLights.Drop(FireLights.Ship);
+        if (farHeld.w <= 0f) return;
+        if (FireLooks.Far == farHeld) FireLooks.Far = Vector4.zero;
+        farHeld = Vector4.zero;
     }
 
     int CountSmoking()

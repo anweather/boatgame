@@ -1,12 +1,14 @@
 // A puff of smoke (Land/Village): a billowing cloud in its particle's colour, its edge torn by billows of its own that slowly
 // turn over (X31), lit by the sky and the sun as they are now (so it is pale by day and
 // all but gone at night), darker on its underside, soft where it meets the ground, and hazed with distance; with _Glow 1 its
-// colour is its own, unlit (F55: a kelp hut's smoke lit from its smoke hole at night).
+// colour is its own, unlit (F55: a kelp hut's smoke lit from its smoke hole at night). Lit warm from below by the fires near it
+// (X32, FireLight.hlsl); with _Sheet 1 its billows are soft and its edge wide, so many puffs run together into one sheet.
 Shader "Boat/Smoke"
 {
     Properties
     {
         [HideInInspector] _Glow ("", Float) = 0
+        [HideInInspector] _Sheet ("", Float) = 0
     }
     SubShader
     {
@@ -24,12 +26,14 @@ Shader "Boat/Smoke"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             #include "../../Air/Shaders/Air.hlsl"
+            #include "../../World/Shaders/FireLight.hlsl"
 
             struct Attributes { float4 positionOS : POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
             struct Varyings { float4 positionCS : SV_POSITION; float4 color : COLOR; float3 uv : TEXCOORD0; float3 world : TEXCOORD1; float4 screen : TEXCOORD2; };
 
             float4 _FogLook;
             float _Glow;
+            float _Sheet;
 
             float SmokeHash(float3 p)
             {
@@ -64,7 +68,7 @@ Shader "Boat/Smoke"
             {
                 float d = length(i.uv.xy - 0.5) * 2.0;
                 float puff = saturate(1.0 - d);
-                puff = puff * puff * (3.0 - 2.0 * puff);
+                puff = lerp(puff * puff * (3.0 - 2.0 * puff), puff * puff, _Sheet);
                 clip(puff - 1e-3);
                 float2 dux = ddx(i.uv.xy), duy = ddy(i.uv.xy);
                 float3 dwx = ddx(i.world), dwy = ddy(i.world);
@@ -78,9 +82,10 @@ Shader "Boat/Smoke"
                 float t = _Time.y;
                 float3 p = float3((i.uv.xy - 0.5) * 2.4, t * 0.18) + own + float3(0.0, -t * 0.12, 0.0);
                 float billow = SmokeNoise(p) * 0.55 + SmokeNoise(p * 2.3 + 4.1) * 0.3 + SmokeNoise(p * 5.1 - 2.7) * 0.15;
-                float thick = saturate(puff * 1.4 + (billow - 0.5) * 1.0 - 0.1) * saturate(puff * 2.0);
+                float thick = lerp(saturate(puff * 1.4 + (billow - 0.5) * 1.0 - 0.1) * saturate(puff * 2.0), saturate(puff * (0.75 + 0.5 * billow)), _Sheet);
                 float under = saturate(0.55 + (i.uv.y - 0.5) * 0.7) * (0.7 + 0.6 * billow);
-                half3 lit = lerp(i.color.rgb * (SampleSH(half3(0, 1, 0)) * 1.1 + _MainLightColor.rgb * 0.45 * under) * (0.8 + 0.4 * billow), i.color.rgb, _Glow);
+                half3 fire = FireLightOn(i.world, float3(0.0, -1.0, 0.0), 1.0, t) * 0.5;
+                half3 lit = lerp(i.color.rgb * (SampleSH(half3(0, 1, 0)) * 1.1 + _MainLightColor.rgb * 0.45 * under + fire) * (0.8 + 0.4 * billow), i.color.rgb, _Glow);
                 float2 suv = i.screen.xy / i.screen.w;
                 float scene = LinearEyeDepth(SampleSceneDepth(suv), _ZBufferParams);
                 float soft = saturate((scene - LinearEyeDepth(i.positionCS.z, _ZBufferParams)) / min(1.5, metres * 0.5));

@@ -6,6 +6,7 @@
 // On the forest island (B149, GroundPalette) short and sparse, in the moss's colours.
 // On a generated island (F42) in its ground's toned look at each point, grained as the ground is (MadeTurf).
 // None where the valley isle's ground burnt or water stands on it, darker where it is wet (I26b, ValleyCells.hlsl).
+// Lit by the fires near it, flickering (X32, FireLight.hlsl).
 // The mat of lying grass under the blades (F63) only where the ground is a lawn (dense cover, green ground, not dry or earthy: lawn); on sand, dry ground and thin cover the gaps between blades are the ground.
 // At a worn path (the path kit, C172) each blade decided whole at its root: whether it grows by the verge, how tall its tuft is and how thin it is (thinner toward the edge, so a short blade at the edge never fills its cell to a square), and looked for in the four cells nearest, so a blade leaning or seen low past its own cell is drawn whole and no tuft is cut square where the verge stops.
 // Its yellowed stems few, pale and gathered in clumps (a slow noise over the lawn), never spread evenly as specks.
@@ -54,6 +55,7 @@ Shader "Boat/Grass"
             #include "GrassWind.hlsl"
             #include "../../Paths/Shaders/PathKit.hlsl"
             #include "../../World/Shaders/ValleyCells.hlsl"
+            #include "../../World/Shaders/FireLight.hlsl"
 
             TEXTURE2D(_PalmShade);
             TEXTURE2D(_GrassOff);
@@ -236,7 +238,7 @@ Shader "Boat/Grass"
                 half3 rootColour = lerp(half3(0.19, 0.17, 0.08), input.turf * 0.6, 0.25) * (0.85 + 0.3 * GroundNoise(asToday * 1.9 + 4.4));
                 half3 c = mat ? (rootShare > matShare - 0.02 ? rootColour : lerp(input.turf * 0.8, GrassThatch(input.turf, asToday), saturate(matShare * 3.0))) : blade;
                 c *= 1.0 - 0.5 * saturate(cellsHere.g * 2.0);
-                half3 lit = light.color * (input.grow.z * light.shadowAttenuation * lerp(0.8, 1.2, GroundNoise(asToday * 0.45 + 2.2))) + input.ambient;
+                half3 lit = light.color * (input.grow.z * light.shadowAttenuation * lerp(0.8, 1.2, GroundNoise(asToday * 0.45 + 2.2))) + input.ambient + FireLightOn(p, float3(0.0, 1.0, 0.0), 0.8, _Time.y) * saturate(0.4 + h / best.top);
                 return half4(Aired(c * lit, input.positionWS), 1.0);
             }
             ENDHLSL

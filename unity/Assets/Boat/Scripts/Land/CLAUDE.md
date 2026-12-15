@@ -24,6 +24,22 @@ at the root and grow paler and thinner as they rise, and the valley's drift with
 softened over four taps, so no cell's square or the fire's diamond shows: char with drifts of grey ash, singed tufts left
 near the edge and a singed band beyond it; the grass's edge is torn by the same noise.
 
+Round two (X32). The village's fire is a bonfire: a cone of sticks over its logs, tall tongues (`Bonfire`: 70 a
+second, up to 2.1 m/s), sparks rising and drifting (`Sparks`, the round glow stretched), and its flames and sparks
+simulated even while off screen (`AlwaysSimulate`: an emitting system started out of view kept zero particles before,
+which is why the fire was a hand-high smear). A fire lights what has no Unity light of its own, the ground, its grass
+and the smoke, through `World/FireLights` (eight slots: the village's fire, its three nearest torches, the valley isle's
+front in three places, the ship) read by `World/Shaders/FireLight.hlsl`, each flickering by its own beat; the kit's
+things, the sails and the players keep Unity's point lights. The one great fire away from the village (the ship's, the
+valley's) lights the sea through `FireLooks.Far`, the sea's last `_FireAt`. The valley's front is a wall of low wide
+flames sized to how many burning cells each emitted flame stands for (`ValleyChemShown.FrontWidth`) with a taller
+tongue at about one cell in five, its smoke a pale sheet (`Smoke.shader` `_Sheet`: soft billows, a wide edge, big
+puffs leaning with the wind) lit warm from below; its burnt ground black where it still burns or smokes, grey ash in
+soft drifts farther back, singed tufts in clumps and embers glowing in the smoking char. The ship's fire grows with how
+much of her burns (`PatchesShown.Grown`, from 600 burning patches to three times at 5400): bigger, longer flames, more
+smoke, a brighter, wider light, and tall gathered flames at her highest burning patches; her burning planks are dark
+char glowing in a network of cracks (`KitPatches.hlsl`), not lit whole. Films: `tools/views/near/x32-fire-films.txt`.
+
 A volumetric fire (a box marched through, 32 steps of rising noise) was tried on the village's fire at 6 m at night
 (`unity/Builds/pictures/X31/volume-trial/`): smoother, but one lump with no separate licks and a flat top where its box
 ends, a box a fire to place and a march over every pixel it covers; not clearly better than the tongues, so not kept.
