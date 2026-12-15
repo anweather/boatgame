@@ -529,7 +529,7 @@ public static class WeatherCells
         float calmed = Calm.Factor(seed, xz, s.weatherTime, s.pace, s, wind.magnitude), fogged = Fog.Eased(seed, xz, s.weatherTime, s.pace);
         calm = Calm.Level(calmed);
         still = Calm.Level(calmed * fogged);
-        if (belted && Belted(seed, s, out var belts)) wind = (belts.Blown(broad, xz, StormAt(xz, s), front) + squalls) * (1f + 0.7f * rise);
+        if (belted && Belted(seed, s, out var belts)) wind = (belts.Blown(broad, xz, StormAt(xz, s), s.pace.HourAt(s.pace.WorldAt(s.weatherTime), 0f, xz), front) + squalls) * (1f + 0.7f * rise);
         return Storms.Calmed(wind * (calmed * fogged), xz, s);
     }
 

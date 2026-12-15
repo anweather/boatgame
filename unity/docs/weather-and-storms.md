@@ -199,6 +199,18 @@ The breezes, the calms and the fog read the world's warmth (`World/Warmth`), out
 - Checked by `core/Tests.Sky/WeatherByHeatTests.cs`; `HomeWindTests`, the kept wind and the Editor's answers at home
   unchanged. The sheet: `unity/Builds/pictures/W23/for-user.jpg`.
 
+**The great winds at the edges (W26, `WindBelts`).** By heat the belts give way at the world's edges and keep the middle:
+`WindBelts.Wind(at, localHour)` is the belts' own wind (`BeltWind`, as before) blended toward a steady **trade wind** from
+`TradeWindFrom` (45 degrees, the north-east) at `TradeWindLevel` (the pace's `beltTrade` times `TradeStronger`, 1.15) by
+`TradeShare` (from `TradeFromKm` 74 to `TradeFullKm` 94 km south of the ice wall's line), and toward a cold **ice wind**
+from `IceWindFrom` (0, the north) by `IceShare` (whole within `IceFullKm` 3 km of the wall, gone by `IceGoneKm` 18), at
+`IceLevel(localHour)`: `IceDawn` (3.2) at 5 h, the coldest hour, to `IceDay` (1.4) at 14 h, by `Warmth.DayCurve`. The belts'
+slack fades out where either takes over (`SlackShare`). `Blown` takes the place's own hour (`WeatherCells.Wind` from the
+weather's time, the world's hour as W23's calms take it); `Wind(at)` and `Level(at)` without an hour read `MeanHour` (9.5,
+the ice wind's mean). Between 18 and 74 km from the wall, home's 56 with it, every wind is the belts' to the bit
+(`core/Tests.Sky/GreatWindsTests.cs`); in play by the wall the wind comes on average from the north, stronger before dawn
+than in the afternoon, and by the coast from the north-east. Storms born where hot meets cold wait (D57).
+
 ## Calm (`Calm`, B59)
 
 - A lattice of calm sites `calmKm` (9 km; fitted to 27 around the world, 8.89 km) apart, each nudged by the seed; a

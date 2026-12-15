@@ -2489,7 +2489,15 @@ and the sailing word follows once in brackets.
   edges: in turn a **trade belt** (from the east-north-east) and a **return belt** (from the west-south-west), with a
   narrow **slack** of light, wandering air at each edge. The belt's wind takes a share of the weather's own wind's
   place (the pace's `beltShare`; none in a storm). Read by the sky (W17): the belt's clouds in lines along its wind, a still bank of heaped cloud
-  over the slack.
+  over the slack. At the world's edges the great winds take the belts' place (W26): the **trade wind** and the **ice wind**.
+
+**Trade wind** and **ice wind** (the great winds at the edges)
+: Winds laid by the world's heat at its edges (W26, D57), in place of the belts there, home's middle keeping its belts.
+  The **trade wind** blows steady from the north-east toward the hot south, a little stronger than a trade belt, with no
+  slack: whole from about 94 km south of the ice wall, coming in from about 74 km. The **ice wind** slides cold off the
+  wall from the north, strongest just before dawn (a strong wind) and easing to a light one in the afternoon, whole
+  within 3 km of the wall and gone by 18 km. Both take the belt's share of the weather's own wind (`beltShare`); none in a
+  storm; a fog or a calm stills them as it does the belts.
 
 **Wind level**
 : The wind's force on a scale of 0 to 6: 0 calm, 1 light, 2 fresh, 3 strong,

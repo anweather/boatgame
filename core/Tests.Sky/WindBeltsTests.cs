@@ -80,7 +80,7 @@ public class WindBeltsTests
         Assert.AreEqual(expected.x, belts.Blown(own, at, 0f).x, 1e-5f);
         Assert.AreEqual(expected.y, belts.Blown(own, at, 0f).y, 1e-5f);
         Assert.AreEqual(own, belts.Blown(own, at, 1f));
-        Assert.AreEqual(own, belts.Blown(own, at, 0f, 1f));
+        Assert.AreEqual(own, belts.Blown(own, at, 0f, WindBelts.MeanHour, 1f));
         Assert.AreEqual(WindBelts.TradeLevel.byDefault, WeatherCells.Strength(belts.Wind(at).magnitude), 0.05f);
         var off = PaceSettings.Default;
         off[WindBelts.Share] = 0f;
