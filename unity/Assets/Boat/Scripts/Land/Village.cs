@@ -856,8 +856,8 @@ public class Village : MonoBehaviour
         smokes.randomSeed = (uint)(seed * 104729 + salt);
         var main = smokes.main;
         main.startLifetime = SmokeLasts;
-        main.startSpeed = new ParticleSystem.MinMaxCurve(SmokeRiseLeast, SmokeRiseMost);
-        main.startSize = new ParticleSystem.MinMaxCurve(1.1f, 1.7f);
+        main.startSpeed = 0f;
+        main.startSize = new ParticleSystem.MinMaxCurve(0.9f, 1.4f);
         main.startRotation = new ParticleSystem.MinMaxCurve(0f, 6.28f);
         main.startColor = new Color(0.8f, 0.79f, 0.77f, 1f);
         main.simulationSpace = ParticleSystemSimulationSpace.World;
@@ -872,13 +872,21 @@ public class Village : MonoBehaviour
         shape.rotation = new Vector3(-90f, 0f, 0f);
         var grow = smokes.sizeOverLifetime;
         grow.enabled = true;
-        grow.size = new ParticleSystem.MinMaxCurve(SmokeSpreads, new AnimationCurve(new Keyframe(0f, 0.06f), new Keyframe(0.12f, 0.3f), new Keyframe(0.4f, 0.55f), new Keyframe(1f, 1f)));
+        grow.size = new ParticleSystem.MinMaxCurve(SmokeSpreads, new AnimationCurve(new Keyframe(0f, 0.12f), new Keyframe(0.15f, 0.35f), new Keyframe(0.5f, 0.7f), new Keyframe(1f, 1f)));
         var fade = smokes.colorOverLifetime;
         fade.enabled = true;
         var g = new Gradient();
         g.SetKeys(new[] { new GradientColorKey(new Color(0.55f, 0.53f, 0.5f), 0f), new GradientColorKey(SmokePale, 0.25f), new GradientColorKey(SmokePale, 1f) },
-            new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(SmokeThick, 0.03f), new GradientAlphaKey(SmokeThin, 0.5f), new GradientAlphaKey(0f, 1f) });
+            new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(SmokeThick, 0.03f), new GradientAlphaKey(SmokeThin, 0.2f), new GradientAlphaKey(SmokeThin * 0.35f, 0.45f), new GradientAlphaKey(SmokeThin * 0.1f, 0.75f), new GradientAlphaKey(0f, 1f) });
         fade.color = g;
+        var stir = smokes.noise;
+        stir.enabled = true;
+        stir.strength = new ParticleSystem.MinMaxCurve(SmokeStir, new AnimationCurve(new Keyframe(0f, 0.1f), new Keyframe(0.4f, 1f), new Keyframe(1f, 1f)));
+        stir.frequency = 0.12f;
+        stir.scrollSpeed = 0.15f;
+        stir.damping = true;
+        stir.octaveCount = 1;
+        stir.quality = ParticleSystemNoiseQuality.Medium;
         var carried = smokes.velocityOverLifetime;
         carried.enabled = true;
         carried.space = ParticleSystemSimulationSpace.World;
@@ -886,41 +894,37 @@ public class Village : MonoBehaviour
         var r = go.GetComponent<ParticleSystemRenderer>();
         r.sharedMaterial = smokeMaterial;
         r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        r.sortMode = ParticleSystemSortMode.Distance;
-        if (theSea.Here)
-        {
-            var wind = Vector3.ClampMagnitude(theSea.WindAt(at) * 0.3f, 3.2f);
-            var rise = new AnimationCurve(new Keyframe(0f, 0.15f), new Keyframe(0.35f, 0.8f), new Keyframe(1f, 1f));
-            carried.x = new ParticleSystem.MinMaxCurve(wind.x, rise);
-            carried.y = new ParticleSystem.MinMaxCurve(0f, rise);
-            carried.z = new ParticleSystem.MinMaxCurve(wind.z, rise);
-        }
+        r.sortMode = ParticleSystemSortMode.YoungestInFront;
+        Carry(smokes, at);
         smokes.Play();
         return smokes;
     }
 
     readonly List<(ParticleSystem ps, Vector3 at)> allSmokes = new();
 
-    public const float SmokeLasts = 26f, SmokeRiseLeast = 1.3f, SmokeRiseMost = 1.8f, SmokePuffs = 6.5f, SmokeSpreads = 12f, SmokeThick = 0.3f, SmokeThin = 0.16f;
+    public const float SmokeLasts = 30f, SmokeRise = 3f, SmokePuffs = 6.5f, SmokeSpreads = 10f, SmokeThick = 0.38f, SmokeThin = 0.2f, SmokeStir = 0.6f, SmokeCarried = 0.8f, SmokeCarriedMost = 7f;
+
+    AnimationCurve smokeRise, smokeDrift;
+
+    AnimationCurve SmokeRising() => smokeRise ??= new(new Keyframe(0f, 1f), new Keyframe(0.1f, 0.75f), new Keyframe(0.3f, 0.35f), new Keyframe(1f, 0.12f));
+    AnimationCurve SmokeDrifting() => smokeDrift ??= new(new Keyframe(0f, 0.08f), new Keyframe(0.12f, 0.35f), new Keyframe(0.35f, 0.85f), new Keyframe(1f, 1f));
+
+    void Carry(ParticleSystem ps, Vector3 at)
+    {
+        var wind = theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(at) * SmokeCarried, SmokeCarriedMost) : Vector3.zero;
+        var carried = ps.velocityOverLifetime;
+        carried.x = new ParticleSystem.MinMaxCurve(wind.x, SmokeDrifting());
+        carried.y = new ParticleSystem.MinMaxCurve(SmokeRise, SmokeRising());
+        carried.z = new ParticleSystem.MinMaxCurve(wind.z, SmokeDrifting());
+    }
 
     static readonly Color SmokePale = new(0.86f, 0.86f, 0.85f);
-
-    AnimationCurve smokeRise;
 
     void Update()
     {
         using var cost = Cost.Of("Village.Update");
         if (fires.Count == 0) return;
-        if (theSea.Here)
-            foreach (var (ps, at) in allSmokes)
-            {
-                var wind = Vector3.ClampMagnitude(theSea.WindAt(at) * 0.3f, 3.2f);
-                var carried = ps.velocityOverLifetime;
-                var rise = smokeRise ??= new AnimationCurve(new Keyframe(0f, 0.15f), new Keyframe(0.35f, 0.8f), new Keyframe(1f, 1f));
-                carried.x = new ParticleSystem.MinMaxCurve(wind.x, rise);
-                carried.y = new ParticleSystem.MinMaxCurve(0f, rise);
-                carried.z = new ParticleSystem.MinMaxCurve(wind.z, rise);
-            }
+        foreach (var (ps, at) in allSmokes) Carry(ps, at);
         float hour = theSky.Here ? theSky.Hour : 12f;
         bool lit = hour < 6.4f || hour > 17.6f;
         Lit = lit;
