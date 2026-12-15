@@ -6,10 +6,12 @@ import path from 'node:path';
 import * as editor from '../../lib/editor.mjs';
 import { take } from '../../lib/lock.mjs';
 
-const usage = `node tools/measure/play/freak.mjs <folder> [--beam | --steer [--off 50] [--sail 0.3] | --cone] [--wind 5.5]
+const usage = `node tools/measure/play/freak.mjs <folder> [--beam | --steer [--off 50] [--sail 0.3] | --cone [--battened]] [--wind 5.5] [--deep 25] [--spot 0]
     films a freak wave at the ship from her deck into <folder> (freak-head.mp4, freak-beam.mp4 or freak-steered.mp4, stills and a log)
     --steer: no hand on her heading but her own; laid --off degrees off the wind with --sail of her canvas ordered and her tiller lashed, as a player holds her
-    --cone: head to sea under bare poles, her sea anchor streamed off the bow on its whole line (as a hand on the anchor leaves it)`;
+    --cone: head to sea under bare poles, her sea anchor streamed off the bow on its whole line (as a hand on the anchor leaves it); --battened: her hatch battened down by a hand first (B415)
+    --deep: the least depth of water round her (m); --spot: the how-manyth such place from the player (0 the nearest)
+    with --cone her drift is measured over 90 s, riding to the cone she surges with each sea`;
 const args = process.argv.slice(2);
 if (!args[0] || args[0] === '--help' || args[0] === '-h') { console.log(usage); process.exit(args[0] ? 0 : 1); }
 const out = path.resolve(args[0]);
@@ -17,7 +19,8 @@ const beam = args.includes('--beam');
 const cone = args.includes('--cone');
 const steer = args.includes('--steer') || cone;
 const opt = (k, d) => (args.includes(k) ? Number(args[args.indexOf(k) + 1]) : d);
-const off = opt('--off', cone ? 0 : 50), sail = opt('--sail', cone ? 0 : 0.3);
+const off = opt('--off', cone ? 0 : 50), sail = opt('--sail', cone ? 0 : 0.3), deepest = opt('--deep', 25), spot = opt('--spot', 0);
+const battened = args.includes('--battened');
 const wind = Number(args[args.indexOf('--wind') + 1] && args.includes('--wind') ? args[args.indexOf('--wind') + 1] : 5.5);
 const name = beam ? 'freak-beam' : steer ? 'freak-steered' : 'freak-head';
 const W = 1280, H = 720;
@@ -43,21 +46,21 @@ try {
   console.log(`storm: the sea's strength, its significant height, great: ${storm}`);
   const laid = await r(`${pre} ship.Afloat.HeldBy = null; ship.Afloat.ShowTie(null, 0f);
 float Deep(UnityEngine.Vector3 q) => sea.level - (Islands.Instance != null ? Islands.Instance.HeightAt(new UnityEngine.Vector2(q.x, q.z)) : -999f);
-var cam = UnityEngine.Camera.main.transform.position; var at = cam; bool found = false;
+var cam = UnityEngine.Camera.main.transform.position; var at = cam; bool found = false; int skip = ${spot};
 var wind0 = sea.WindAt(cam); var ahead = UnityEngine.Quaternion.AngleAxis(${off}f, up) * -new UnityEngine.Vector3(wind0.x, 0f, wind0.z).normalized;
-for (int k = 0; k < ${steer ? 240 : 48} && !found; k++) { float a = k * 30f * UnityEngine.Mathf.Deg2Rad; float rr = 200f + ${steer ? 150 : 60}f * (k / 12); var q = cam + new UnityEngine.Vector3(UnityEngine.Mathf.Sin(a), 0f, UnityEngine.Mathf.Cos(a)) * rr; bool deep = true; for (int i = -6; i <= 6 && deep; i++) for (int j = -6; j <= 6 && deep; j++) if (Deep(q + new UnityEngine.Vector3(i * 40f, 0f, j * 40f)) < 25f) deep = false; ${steer ? 'for (int i = 0; i <= 40 && deep; i++) for (int j = -2; j <= 2 && deep; j++) if (Deep(q + ahead * (i * 40f) + new UnityEngine.Vector3(ahead.z, 0f, -ahead.x) * (j * 60f)) < 25f) deep = false; ' : ''}if (deep) { at = q; found = true; } }
+for (int k = 0; k < ${steer ? 240 : 48} && !found; k++) { float a = k * 30f * UnityEngine.Mathf.Deg2Rad; float rr = 200f + ${steer ? 150 : 60}f * (k / 12); var q = cam + new UnityEngine.Vector3(UnityEngine.Mathf.Sin(a), 0f, UnityEngine.Mathf.Cos(a)) * rr; bool deep = true; for (int i = -6; i <= 6 && deep; i++) for (int j = -6; j <= 6 && deep; j++) if (Deep(q + new UnityEngine.Vector3(i * 40f, 0f, j * 40f)) < ${deepest}f) deep = false; ${steer ? 'for (int i = 0; i <= 40 && deep; i++) for (int j = -2; j <= 2 && deep; j++) if (Deep(q + ahead * (i * 40f) + new UnityEngine.Vector3(ahead.z, 0f, -ahead.x) * (j * 60f)) < 25f) deep = false; ' : ''}if (deep && skip-- <= 0) { at = q; found = true; } }
 if (!found) return "no deep water";
 at.y = sea.level; var wnd = sea.WindAt(at); var down = new UnityEngine.Vector3(wnd.x, 0f, wnd.z).normalized; if (down.sqrMagnitude < 0.5f) down = UnityEngine.Vector3.forward;
 var heading = ${beam ? 'new UnityEngine.Vector3(down.z, 0f, -down.x)' : steer ? `UnityEngine.Quaternion.AngleAxis(${off}f, up) * -down` : '-down'};
 var turned = UnityEngine.Quaternion.LookRotation(heading, up); at = ship.Afloat.Floating(SeaInScene.Handed, at); turned = ship.Afloat.Level(SeaInScene.Handed, at, turned); Castaway.Instance.Place(ship, at, turned); ship.Afloat.Stir();
-s.Board(ship, ship.transform.TransformPoint(ShipPlan.Peg + new UnityEngine.Vector3(0.6f, 0f, 0f)));${cone ? ` ship.Step.Orders.Set(0f); ship.Step.ConeOnLine = true; ship.Step.SeaAnchor.Restore(ship.transform.TransformPoint(ship.Step.SeaAnchor.stem) - down * ship.Step.SeaAnchor.line, ship.Step.SeaAnchor.line);` : steer ? ` ship.Step.Orders.Set(${sail}f); ship.Helm.Peg(true);` : ''}
+s.Board(ship, ship.transform.TransformPoint(ShipPlan.Peg + new UnityEngine.Vector3(0.6f, 0f, 0f)));${cone ? ` ship.Step.Orders.Set(0f); ship.Step.ConeOnLine = true; ship.Step.SeaAnchor.Restore(ship.transform.TransformPoint(ship.Step.SeaAnchor.stem) - down * ship.Step.SeaAnchor.line, ship.Step.SeaAnchor.line); ship.Gear.Batten(${battened});` : steer ? ` ship.Step.Orders.Set(${sail}f); ship.Helm.Peg(true);` : ''}
 System.AppDomain.CurrentDomain.SetData("b292.down", down);
 return string.Format(inv, "the ship at ({0:0}, {1:0}), the wind toward ({2:0.00}, {3:0.00}), she heads ({4:0.00}, {5:0.00}), {6:0} m of water under her", at.x, at.z, down.x, down.z, heading.x, heading.z, Deep(at));`);
   console.log(laid);
   if (laid === 'no deep water') throw new Error(laid);
   if (steer) await gameSeconds(40);
   if (steer) await r(`${pre} System.AppDomain.CurrentDomain.SetData("b415.from", ship.transform.position); System.AppDomain.CurrentDomain.SetData("b415.at", GameClock.World); return 1;`);
-  await gameSeconds(steer ? 30 : 12);
+  await gameSeconds(cone ? 90 : steer ? 30 : 12);
   if (steer) console.log(await r(`${pre} ${hold} var down = (UnityEngine.Vector3)System.AppDomain.CurrentDomain.GetData("b292.down"); var f = ship.transform.forward; f.y = 0f; var v = ship.Body.linearVelocity; v.y = 0f; return string.Format(inv, "${cone ? 'cone streamed {5:0} m, taut {6}; ' : ''}steered a minute: pegged {0}, {1:0} degrees off the wind, way {2:0.0} m/s ahead, {3:0.0} m/s to leeward, heel {4:0}", ship.Helm.Pegged, UnityEngine.Vector3.Angle(f, -down), UnityEngine.Vector3.Dot(v, f.normalized), UnityEngine.Vector3.Dot(v, down), UnityEngine.Mathf.Asin(UnityEngine.Mathf.Clamp(ship.transform.right.y, -1f, 1f)) * UnityEngine.Mathf.Rad2Deg, ship.Step.SeaAnchor.Out, ship.Step.SeaAnchor.Taut);`));
   const raised = await r(`${pre} ${hold} var down = (UnityEngine.Vector3)System.AppDomain.CurrentDomain.GetData("b292.down"); float hs = sea.Waves.SignificantHeight; double toPeak = StormRogues.SecondsToPeak(hs);
 if (System.AppDomain.CurrentDomain.GetData("b292.raised") is string once) return once; var watch = UnityEngine.Object.FindFirstObjectByType<StormRoguesComing>(); var drift = watch.Drift(ship);${steer ? ' var from = (UnityEngine.Vector3)System.AppDomain.CurrentDomain.GetData("b415.from"); drift = (ship.transform.position - from) / (float)(GameClock.World - (double)System.AppDomain.CurrentDomain.GetData("b415.at")); drift.y = 0f;' : ''} var at = ship.transform.position + drift * (float)toPeak; int before = m.Rogues.Count; int freaks = m.Freaks;

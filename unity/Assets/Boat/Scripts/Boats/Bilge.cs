@@ -11,7 +11,7 @@ using UnityEngine;
 public class Bilge
 {
     const float WaterDensity = 1025f, Gravity = 9.81f;
-    public const float HullHolds = 1.2f, FoughtShare = 0.75f, DeckedShare = 0.25f;
+    public const float HullHolds = 1.2f, FoughtShare = 0.75f, DeckedShare = 0.25f, BattenedShare = 0.03f;
 
     const float Weir = 0.62f * 2f / 3f * 4.429f;
 
@@ -38,7 +38,8 @@ public class Bilge
     public float Depth => floored ? Water / (floorWidth * floorLength) : Water / tankArea;
 
     public bool Floored => floored;
-    public float DownTheHatch { get; } = 1f;
+    public bool Battened { get; set; }
+    public float DownTheHatch => !floored ? 1f : Battened ? BattenedShare : DeckedShare;
 
     public float sloshes = Sloshes;
     public const float Sloshes = 0.8f;
@@ -125,7 +126,6 @@ public class Bilge
             for (int k = 0; k < n; k++) sum += 2f * (HullPlan.HalfWidthAt(ShipPlan.Lines, Mathf.Lerp(ShipPlan.LowerAft, ShipPlan.LowerFore, (k + 0.5f) / n), floorY) - ShipPlan.Wall);
             floorWidth = sum / n;
             bottom = floorY;
-            DownTheHatch = DeckedShare;
         }
         Centre = new Vector3(0f, bottom, floored ? floorMiddle : 0f);
     }

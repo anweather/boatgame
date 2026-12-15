@@ -1923,7 +1923,7 @@ MonoBehaviour:
     portsShutThemselves: 1
     rudderArea: 2.4
     seaAnchorArea: 14
-    seaAnchorLine: 120
+    seaAnchorLine: 70
     windage: 120
     windageAhead: 30
     pumpStroke: 0.12
