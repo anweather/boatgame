@@ -1,0 +1,27 @@
+# Sky table against the march (0-255 sRGB, clamped, no tonemap)
+scene | table | max above line | max 0-5 deg | max within 5 deg of sun | 99th pct | mean | max relative (linear)
+noon | 192x108 bunched | 4.9 | 0.3 | 1.2 | 1.14 | 0.094 | 5.4%
+noon | 192x108 even | 62.5 | 62.5 | 0.3 | 5.72 | 0.345 | 34.9%
+noon | 96x54 bunched | 11.3 | 0.8 | 4.1 | 4.85 | 0.357 | 12.9%
+noon | 384x216 bunched | 1.9 | 0.1 | 0.3 | 0.22 | 0.024 | 2.1%
+golden-hour | 192x108 bunched | 1.1 | 1.1 | 0.1 | 0.38 | 0.038 | 0.9%
+golden-hour | 192x108 even | 70.1 | 70.1 | 0.5 | 4.82 | 0.317 | 44.3%
+golden-hour | 96x54 bunched | 2.6 | 2.6 | 0.5 | 1.02 | 0.138 | 2.0%
+golden-hour | 384x216 bunched | 0.5 | 0.5 | 0.0 | 0.14 | 0.011 | 0.4%
+sunset | 192x108 bunched | 0.9 | 0.6 | 0.2 | 0.38 | 0.044 | 0.7%
+sunset | 192x108 even | 57.0 | 57.0 | 19.5 | 3.36 | 0.270 | 45.9%
+sunset | 96x54 bunched | 2.0 | 2.0 | 0.8 | 0.96 | 0.160 | 1.6%
+sunset | 384x216 bunched | 0.4 | 0.3 | 0.1 | 0.15 | 0.013 | 0.4%
+deep-dusk | 192x108 bunched | 2.3 | 2.3 | 0.0 | 0.37 | 0.036 | 1.3%
+deep-dusk | 192x108 even | 46.4 | 46.4 | 0.0 | 2.95 | 0.171 | 36.5%
+deep-dusk | 96x54 bunched | 2.8 | 2.8 | 0.0 | 1.09 | 0.107 | 1.8%
+deep-dusk | 384x216 bunched | 2.1 | 2.1 | 0.0 | 0.25 | 0.015 | 1.2%
+night-moon | 192x108 bunched | 0.2 | 0.2 | 0.1 | 0.10 | 0.008 | 1.6%
+night-moon | 192x108 even | 14.6 | 14.6 | 0.1 | 1.12 | 0.071 | 35.9%
+night-moon | 96x54 bunched | 0.5 | 0.4 | 0.5 | 0.27 | 0.031 | 3.6%
+night-moon | 384x216 bunched | 0.1 | 0.1 | 0.0 | 0.03 | 0.002 | 0.7%
+
+# Cost, counted (the GPU's time needs Unity)
+marches a frame at 1440p with half the screen sky: 1843200 by the pixel, 20736 with the table (89x fewer)
+table reads a frame: march 88473600 (24 steps x 2), table 2838528 (its fill 995328 + one read a pixel), 31x fewer
+steps of the air's sums (exp, phase, the air at a height) a frame: march 44236800, table 497664 (89x fewer)
