@@ -5,8 +5,7 @@ the same question), writes its note, and files its experiments. It works only in
 worktree, `C:/Users/Andrew/Development/boatgame-research`, on
 `chore/T162-video-research`, and never in a builder's clone.
 
-1. **Start clean.** `git pull -q --ff-only` (or `git merge origin/develop` if develop moved
-   and the branch is behind; never rebase, never force-push).
+1. **Start.** Run no git; the curator keeps the worktree up to date.
 2. **Pick the theme** in `ONTOLOGY.md` with the fewest notes in `notes/` (a note's
    file name starts with its theme). On a tie, take the next one in the table's order
    after the last run's theme.
@@ -38,11 +37,10 @@ worktree, `C:/Users/Andrew/Development/boatgame-research`, on
    picture against a photo or a reference frame, a measure, a play); the cost (S or M);
    the video and the note it came from. Don't file one that repeats an open
    experiment; add a comment to that one instead, naming the new video.
-8. **Commit and push.** Commit the note (and any `ONTOLOGY.md` change) with hooks on.
-   `node tools/work/lint.mjs` must end "no errors". The commit message says the theme,
-   the video and the experiments' numbers. End it with the session's trailers. Then run
-   `git push -q origin chore/T162-video-research`. Never push develop or main; the
-   curator merges.
+8. **Leave the commit to the curator.** Runs may overlap, so a run never runs git: it
+   writes its note (a file no other run touches) and any `ONTOLOGY.md` row, and the
+   curator commits the notes as the runs report. The curator's prompt may name the
+   theme; then take that one instead of step 2's pick.
 9. **Report** in a few lines: the theme, the video and its numbers, ahead and behind in
    a line each, and the experiments filed.
 
