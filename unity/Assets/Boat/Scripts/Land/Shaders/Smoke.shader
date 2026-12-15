@@ -2,7 +2,8 @@
 // turn over (X31), lit by the sky and the sun as they are now (so it is pale by day and
 // all but gone at night), darker on its underside, soft where it meets the ground, and hazed with distance; with _Glow 1 its
 // colour is its own, unlit (F55: a kelp hut's smoke lit from its smoke hole at night). Lit warm from below by the fires near it
-// (X32, FireLight.hlsl); with _Sheet 1 its billows are soft and its edge wide, so many puffs run together into one sheet.
+// (X32, FireLight.hlsl); with _Sheet 1 its billows are soft and its edge wide, so many puffs run together into one sheet,
+// and it fades away within a few metres of the eye.
 Shader "Boat/Smoke"
 {
     Properties
@@ -69,6 +70,7 @@ Shader "Boat/Smoke"
                 float d = length(i.uv.xy - 0.5) * 2.0;
                 float puff = saturate(1.0 - d);
                 puff = lerp(puff * puff * (3.0 - 2.0 * puff), puff * puff, _Sheet);
+                puff *= lerp(1.0, saturate((i.uv.z - 3.0) / 9.0), _Sheet);
                 clip(puff - 1e-3);
                 float2 dux = ddx(i.uv.xy), duy = ddy(i.uv.xy);
                 float3 dwx = ddx(i.world), dwy = ddy(i.world);
@@ -84,7 +86,7 @@ Shader "Boat/Smoke"
                 float billow = SmokeNoise(p) * 0.55 + SmokeNoise(p * 2.3 + 4.1) * 0.3 + SmokeNoise(p * 5.1 - 2.7) * 0.15;
                 float thick = lerp(saturate(puff * 1.4 + (billow - 0.5) * 1.0 - 0.1) * saturate(puff * 2.0), saturate(puff * (0.55 + 0.9 * billow) - 0.05), _Sheet);
                 float under = saturate(0.55 + (i.uv.y - 0.5) * 0.7) * (0.7 + 0.6 * billow);
-                half3 fire = min(FireLightOn(i.world, float3(0.0, -1.0, 0.0), 1.0, t) * 1.6, 1.1);
+                half3 fire = min(FireLightOn(i.world, float3(0.0, -1.0, 0.0), 1.0, t) * 1.6, lerp(0.6, 1.1, _Sheet));
                 half3 lit = lerp(i.color.rgb * (SampleSH(half3(0, 1, 0)) * 1.1 + _MainLightColor.rgb * 0.45 * under + fire) * (0.8 + 0.4 * billow), i.color.rgb, _Glow);
                 float2 suv = i.screen.xy / i.screen.w;
                 float scene = LinearEyeDepth(SampleSceneDepth(suv), _ZBufferParams);
