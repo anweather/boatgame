@@ -153,10 +153,10 @@ public class SeaAnchorTests
         var stem = ship.body.TransformPoint(step.SeaAnchor.stem);
         step.ConeOnLine = true;
         step.SeaAnchor.Restore(new Vector3(stem.x, -SeaAnchor.Hang, stem.z + step.SeaAnchor.line), step.SeaAnchor.line);
-        ship.body.position += new Vector3(100f, 0f, 0f);
+        ship.body.position += new Vector3(step.SeaAnchor.line * 3f, 0f, 0f);
         step.SeaAnchor.Step(ship.body, 0f, Still, 0.0125f);
         float leftBehind = step.SeaAnchor.Pull;
-        TestContext.Out?.WriteLine($"the ship moved 100 m with her cone left behind: {leftBehind / 1000f:0} kN on her line");
+        TestContext.Out?.WriteLine($"the ship moved {step.SeaAnchor.line * 3f:0} m with her cone left behind: {leftBehind / 1000f:0} kN on her line");
         Assert.Greater(leftBehind, 3e5f, "a cone left behind yanks her by hundreds of kilonewtons");
 
         step.SeaAnchor.Restore(new Vector3(stem.x, -SeaAnchor.Hang, stem.z + step.SeaAnchor.line), step.SeaAnchor.line);
