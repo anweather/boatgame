@@ -58,7 +58,7 @@ public sealed class RaisedIsland
 
     public Vector3 Centre => new(plan.centre.x, 0f, plan.centre.y);
 
-    public static Mesh MakeMesh(string name, Vector3[] verts, Vector3[] normals, Color[] colors, int[] tris, Vector4[] looks = null, Vector4[] overs = null)
+    public static Mesh MakeMesh(string name, Vector3[] verts, Vector3[] normals, Color[] colors, int[] tris, Vector4[] looks = null, Vector4[] overs = null, Vector4[] lichens = null)
     {
         var mesh = new Mesh { name = name, indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.DontSave };
         mesh.SetVertices(verts);
@@ -66,6 +66,7 @@ public sealed class RaisedIsland
         mesh.SetColors(colors);
         if (looks != null) mesh.SetUVs(1, looks);
         if (overs != null) mesh.SetUVs(2, overs);
+        if (lichens != null) mesh.SetUVs(3, lichens);
         const MeshUpdateFlags quick = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers;
         mesh.SetIndexBufferParams(tris.Length, IndexFormat.UInt32);
         mesh.SetIndexBufferData(tris, 0, 0, tris.Length, quick | MeshUpdateFlags.DontRecalculateBounds);

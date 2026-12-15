@@ -68,6 +68,7 @@ public sealed class GroundLookStep : RaisingStep
             g.kinds.Apply(false, true);
             PathShade(shading, g);
         }
+        Lichen(shading);
         foreach (var part in island.near) part.SetPropertyBlock(shading);
         foreach (var part in island.far) part.SetPropertyBlock(shading);
         PathStonesStep.Shade(island);
@@ -142,4 +143,13 @@ public sealed class GroundLookStep : RaisingStep
     }
 
     static readonly int LitterId = Shader.PropertyToID("_Litter"), LitterShareId = Shader.PropertyToID("_LitterShare");
+    static readonly int LichenId = Shader.PropertyToID("_Lichen"), LichenPaleId = Shader.PropertyToID("_LichenPale"), LichenBrightId = Shader.PropertyToID("_LichenBright");
+
+    static void Lichen(MaterialPropertyBlock block)
+    {
+        var lichen = FloraPalette.Of(FloraKind.Lichen);
+        block.SetVector(LichenId, lichen.mid);
+        block.SetVector(LichenPaleId, lichen.sunlit);
+        block.SetVector(LichenBrightId, lichen.Form(0f));
+    }
 }

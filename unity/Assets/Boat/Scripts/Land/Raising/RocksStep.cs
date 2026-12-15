@@ -20,7 +20,7 @@ public sealed class RocksStep : RaisingStep
     public override void Make(RaisedIsland island)
     {
         var g = island.Of<Made>();
-        g.rocks = IslandRocks.Build(island.plan, island.heights, island.n, island.step, island.standing);
+        g.rocks = IslandRocks.Build(IslandWorld.Current.Options, island.plan, island.heights, island.n, island.step, island.standing, GroundLayers.WeatherFrom(island.worldSeed));
         if (g.rocks.verts != null && g.rocks.tris != null) g.cut = DrawnRocks.Cut(g.rocks.verts, g.rocks.tris);
     }
 
@@ -30,7 +30,7 @@ public sealed class RocksStep : RaisingStep
         var rocks = g.rocks;
         if (rocks.rocks.Count == 0) return;
         var material = island.owner.material;
-        g.mesh = RaisedIsland.MakeMesh("Rocks", rocks.verts, rocks.normals, rocks.colors, rocks.tris, rocks.looks);
+        g.mesh = RaisedIsland.MakeMesh("Rocks", rocks.verts, rocks.normals, rocks.colors, rocks.tris, rocks.looks, null, rocks.lichens);
         g.part = new GameObject("Rocks") { hideFlags = HideFlags.DontSave | HideFlags.NotEditable };
         g.part.transform.SetParent(island.root.transform, false);
         foreach (var piece in g.cut ?? DrawnRocks.Cut(rocks.verts, rocks.tris))
@@ -43,13 +43,14 @@ public sealed class RocksStep : RaisingStep
         }
         if (rocks.farVerts.Length > 0)
         {
-            g.far = RaisedIsland.MakeMesh("Rocks, far", rocks.farVerts, rocks.farNormals, rocks.farColors, rocks.farTris, rocks.farLooks);
+            g.far = RaisedIsland.MakeMesh("Rocks, far", rocks.farVerts, rocks.farNormals, rocks.farColors, rocks.farTris, rocks.farLooks, null, rocks.farLichens);
             g.farPart = RaisedIsland.Part(island.root.transform, "Rocks, far", g.far, material);
             island.far.Add(g.farPart);
         }
         rocks.verts = rocks.normals = rocks.farVerts = rocks.farNormals = null;
         rocks.colors = rocks.farColors = null;
         rocks.looks = rocks.farLooks = null;
+        rocks.lichens = rocks.farLichens = null;
         rocks.tris = rocks.farTris = null;
         g.cut = null;
     }
@@ -61,6 +62,7 @@ public sealed class RocksStep : RaisingStep
         var normals = new Vector3[count];
         var colors = new Color[count];
         var looks = rocks.looks != null ? new Vector4[count] : null;
+        var lichens = new Vector4[count];
         for (int k = 0; k < count; k++)
         {
             int from = piece.corners[k];
@@ -68,8 +70,9 @@ public sealed class RocksStep : RaisingStep
             normals[k] = rocks.normals[from];
             colors[k] = rocks.colors[from];
             if (looks != null) looks[k] = rocks.looks[from];
+            lichens[k] = rocks.lichens[from];
         }
-        return RaisedIsland.MakeMesh("Rocks", verts, normals, colors, piece.tris.ToArray(), looks);
+        return RaisedIsland.MakeMesh("Rocks", verts, normals, colors, piece.tris.ToArray(), looks, null, lichens);
     }
 
     public override System.Collections.Generic.IEnumerable<Mesh> Solids(RaisedIsland island) => new[] { island.Of<Made>().mesh };
