@@ -1,0 +1,80 @@
+[
+ {
+  "theme": "water",
+  "title": "I Tried Simulating The Entire Ocean (Acerola)",
+  "url": "https://youtu.be/yPfagLeUa7k",
+  "numbers": "798k views, 5.4% likes"
+ },
+ {
+  "theme": "boats",
+  "title": "Do Video Games Fake Buoyancy? (Acerola)",
+  "url": "https://youtu.be/ja8yCvXzw2c",
+  "numbers": "291k views, 6.1% likes"
+ },
+ {
+  "theme": "sky",
+  "title": "Physically Based and Scalable Atmospheres in Unreal (Hillaire, SIGGRAPH 2020)",
+  "url": "https://youtu.be/SW30QX1wxTY",
+  "numbers": "13k views"
+ },
+ {
+  "theme": "clouds",
+  "title": "How Big Budget AAA Games Render Clouds (SimonDev)",
+  "url": "https://youtu.be/Qj_tK_mdRcA",
+  "numbers": "348k views, 5.3% likes"
+ },
+ {
+  "theme": "weather",
+  "title": "Simulating Tropical Weather in Far Cry 6 (GDC)",
+  "url": "https://youtu.be/mGHCOOnI5aE",
+  "numbers": "24k views"
+ },
+ {
+  "theme": "light",
+  "title": "Lighting, Atmosphere and Tonemapping in Ghost of Tsushima (SIGGRAPH 2021)",
+  "url": "https://youtu.be/GOee6lcEbWg",
+  "numbers": "17k views"
+ },
+ {
+  "theme": "fire",
+  "title": "The Visual Effects of inFAMOUS: Second Son (GDC 2014)",
+  "url": "https://youtu.be/o2yFxPY2b1o",
+  "numbers": "34k views"
+ },
+ {
+  "theme": "land",
+  "title": "Better Mountain Generators That Aren't Perlin Noise or Erosion (Josh's Channel)",
+  "url": "https://youtu.be/gsJHzBTPG0Y",
+  "numbers": "749k views, 6.6% likes"
+ },
+ {
+  "theme": "hydrology",
+  "title": "River Based Terrain Generation, Sapiens Devlog 36",
+  "url": "https://youtu.be/yZHe-2Gg6zA",
+  "numbers": "90k views, 4.2% likes"
+ },
+ {
+  "theme": "building",
+  "title": "How Townscaper Works (AI and Games, with Oskar Stålberg)",
+  "url": "https://youtu.be/_1fvJ5sHh6A",
+  "numbers": "234k views, 3.3% likes"
+ },
+ {
+  "theme": "life",
+  "title": "Between Tech and Art: The Vegetation of Horizon Zero Dawn (GDC)",
+  "url": "https://youtu.be/wavnKZNSYqU",
+  "numbers": "176k views"
+ },
+ {
+  "theme": "play",
+  "title": "Designing for Curiosity in Outer Wilds (Alex Beachum)",
+  "url": "https://youtu.be/vGnce1Dp9BU",
+  "numbers": "61k views, 5.5% likes"
+ },
+ {
+  "theme": "world",
+  "title": "How did Polynesian wayfinders navigate the Pacific? (TED-Ed)",
+  "url": "https://youtu.be/m8bDCaPhOek",
+  "numbers": "2.2M views"
+ }
+]
