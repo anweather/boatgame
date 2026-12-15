@@ -32,4 +32,40 @@ public class CityBlocksTests
             Assert.LessOrEqual(Mathf.Abs(local.z), b.size.z * 0.5f + 1e-3f, $"a wall's corner {v} past the collider's front or back");
         }
     }
+
+    static CityBlocks WithAMarket(Vector2 front)
+    {
+        var blocks = new CityBlocks
+        {
+            marketAt = new Vector2(5f, 3f),
+            marketFront = front,
+            marketWide = 25f,
+            marketDeep = 12f,
+        };
+        return blocks;
+    }
+
+    [Test]
+    public void AWalkUpAStreetThroughTheMarketHallGoesRoundItAndNeverThroughIt()
+    {
+        foreach (var front in new[] { new Vector2(0f, 1f), new Vector2(0.6f, 0.8f), new Vector2(-1f, 0f) })
+        {
+            var blocks = WithAMarket(front);
+            var side = new Vector2(front.y, -front.x);
+            foreach (var along in new[] { front, side, (front + side).normalized })
+            {
+                var street = new System.Collections.Generic.List<Vector2>();
+                for (float t = -40f; t <= 40f; t += 2f) street.Add(blocks.marketAt + along * t + side * 1.5f);
+                var way = blocks.RoundTheMarket(street);
+                Assert.AreEqual(street[0], way[0]);
+                Assert.AreEqual(street[street.Count - 1], way[way.Count - 1]);
+                for (int i = 1; i < way.Count; i++)
+                    for (float u = 0f; u <= 1f; u += 0.05f)
+                    {
+                        var at = Vector2.Lerp(way[i - 1], way[i], u);
+                        Assert.IsFalse(blocks.InMarket(at), $"the way at {at} passes through the market hall (facing {front}, the street along {along})");
+                    }
+            }
+        }
+    }
 }

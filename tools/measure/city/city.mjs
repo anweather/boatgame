@@ -92,7 +92,12 @@ try {
   console.log(await ev('return "the people: " + (CityFaces.People != null ? CityFaces.People.Said : "none");'));
   const only = args.includes('--only') ? args[args.indexOf('--only') + 1].split(',') : null;
   for (const [name, where] of Object.entries(args.includes('--no-pictures') ? {} : views).filter(([n]) => !only || only.includes(n))) {
-    await ev(`${where} s.enabled = true; s.Fly(true); var look = (at - eye).normalized; s.Strand(eye - UnityEngine.Vector3.up * s.standHeight, UnityEngine.Mathf.Atan2(look.x, look.z) * UnityEngine.Mathf.Rad2Deg); s.TestLook(() => at); return 1;`);
+    try {
+      await ev(`${where} s.enabled = true; s.Fly(true); var look = (at - eye).normalized; s.Strand(eye - UnityEngine.Vector3.up * s.standHeight, UnityEngine.Mathf.Atan2(look.x, look.z) * UnityEngine.Mathf.Rad2Deg); s.TestLook(() => at); return 1;`);
+    } catch (e) {
+      console.log(`  ${name}: not in this city (${String(e.message).split('\n')[0].slice(-120)})`);
+      continue;
+    }
     await editor.frames(30);
     await editor.until('return Islands.Instance.Ready;', { seconds: 60, every: 500, what: 'the island raised' }).catch(() => 0);
     await editor.frames(20);
@@ -134,7 +139,7 @@ try {
     for (const line of said.split(' ~ ')) console.log(line);
   }
   if (args.includes('--walk')) {
-    console.log(await ev('s.TestLook(() => null); s.Fly(false); s.Strand(c.QuayMiddle(), c.FacingInland); var net = new CityNetwork(p); var (a, b, metres) = net.Farthest(); var start = net.Nearest(p.quay); var route = net.Route(start, a); float toA = 0f; for (int k = 1; k < route.Count; k++) toA += (route[k] - route[k - 1]).magnitude; var ab = net.Route(a, b); for (int k = 1; k < ab.Count; k++) route.Add(ab[k]); var way = new System.Collections.Generic.List<UnityEngine.Vector3>(); var qe = c.QuayMiddle(); var (qf, qt) = CityPaving.QuayLine(p); way.Add(c.World(new UnityEngine.Vector3(qf.x, c.GroundLocal(qf), qf.y))); foreach (var r in route) way.Add(c.World(new UnityEngine.Vector3(r.x, c.GroundLocal(r), r.y))); CityWalk.Begin(way); return string.Format(inv, "the walk: from the quay to the street nearest it, {0:0} m by the streets to the farthest place from the market, then {1:0} m to the place farthest from that (the plan\'s: {2} points, {3:0} m in all)", toA, metres, way.Count, toA + metres);'));
+    console.log(await ev('s.TestLook(() => null); s.Fly(false); s.Strand(c.QuayMiddle(), c.FacingInland); var net = new CityNetwork(p); var (a, b, metres) = net.Farthest(); var start = net.Nearest(p.quay); var route = net.Route(start, a); float toA = 0f; for (int k = 1; k < route.Count; k++) toA += (route[k] - route[k - 1]).magnitude; var ab = net.Route(a, b); for (int k = 1; k < ab.Count; k++) route.Add(ab[k]); var way = new System.Collections.Generic.List<UnityEngine.Vector3>(); var qe = c.QuayMiddle(); var (qf, qt) = CityPaving.QuayLine(p); way.Add(c.World(new UnityEngine.Vector3(qf.x, c.GroundLocal(qf), qf.y))); foreach (var r in c.Blocks.RoundTheMarket(route)) way.Add(c.World(new UnityEngine.Vector3(r.x, c.GroundLocal(r), r.y))); CityWalk.Begin(way); return string.Format(inv, "the walk: from the quay to the street nearest it, {0:0} m by the streets to the farthest place from the market, then {1:0} m to the place farthest from that (the plan\'s: {2} points, {3:0} m in all)", toA, metres, way.Count, toA + metres);'));
     const t0 = Date.now();
     let said = '';
     while (Date.now() - t0 < 25 * 60 * 1000) {
