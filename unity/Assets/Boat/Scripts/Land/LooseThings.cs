@@ -195,10 +195,10 @@ public class LooseThings : MonoBehaviour
         c.height = Haul.FishLength;
         c.radius = Haul.FishThick * 0.4f;
         var body = Bare(go.transform, PrimitiveType.Sphere, "Body", new Vector3(Haul.FishThick * 0.55f, Haul.FishThick, Haul.FishLength * 0.8f), Quaternion.identity);
-        body.sharedMaterial = BuildingKit.Of(KitLook.Shell);
+        body.sharedMaterial = BuildingKit.Of(KitLook.Fish);
         var tail = Bare(go.transform, PrimitiveType.Cube, "Tail", new Vector3(0.01f, Haul.FishThick * 0.9f, Haul.FishThick * 0.6f), Quaternion.Euler(45f, 0f, 0f));
         tail.transform.localPosition = new Vector3(0f, 0f, -Haul.FishLength * 0.45f);
-        tail.sharedMaterial = BuildingKit.Of(KitLook.Shell);
+        tail.sharedMaterial = BuildingKit.Of(KitLook.Fish);
         var x = Add(go.transform, LooseKind.Fish, Haul.FishMass, Haul.FishThick * 0.5f, id);
         x.Moved = true;
         nextId = Mathf.Max(nextId, id + 1);
