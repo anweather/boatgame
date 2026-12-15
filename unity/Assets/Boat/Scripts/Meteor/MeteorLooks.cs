@@ -14,7 +14,16 @@ public static class MeteorLooks
         return kept != null ? kept : Shader.Find(isFlame ? "Boat/Flame" : "Boat/Smoke");
     }
 
-    static Material Flame => flame != null ? flame : flame = new Material(Named(true)) { name = "Meteor flame", hideFlags = HideFlags.DontSave };
+    static Material Flame
+    {
+        get
+        {
+            if (flame != null) return flame;
+            flame = new Material(Named(true)) { name = "Meteor flame", hideFlags = HideFlags.DontSave };
+            flame.SetFloat("_Round", 1f);
+            return flame;
+        }
+    }
 
     static Material charm;
 

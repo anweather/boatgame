@@ -202,7 +202,7 @@ Shader "Boat/Grass"
                 float tufted = (GroundNoise(asToday * 5.3 + 3.7) - 0.5) * 0.5 + (GroundNoise(asToday * 13.7 + 1.3) - 0.5) * 0.25 + (GroundNoise(asToday * 2.1 + 7.7) - 0.5) * 0.3;
                 clip(0.5 - off + tufted * _GrassOffRagged);
                 half4 cellsHere = ValleyCellsAt(input.positionWS.xz);
-                clip(0.3 - max(max(cellsHere.b, cellsHere.r), cellsHere.g - 0.45));
+                clip(0.3 - max(max(cellsHere.b, cellsHere.r) + (ValleyCellsRagged(input.positionWS.xz) - 0.5) * 0.45, cellsHere.g - 0.45));
                 float h = input.grow.y;
                 float3 view = input.positionWS - _WorldSpaceCameraPos;
                 float drop = input.slab;

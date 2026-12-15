@@ -94,6 +94,7 @@ public class Village : MonoBehaviour
         flameMaterial = new Material(flame) { hideFlags = HideFlags.DontSave };
         glowMaterial = new Material(flame) { hideFlags = HideFlags.DontSave };
         glowMaterial.SetFloat("_FogThrough", 1f);
+        glowMaterial.SetFloat("_Round", 1f);
         var c = plan.village;
         float y = plan.villageLevel;
         var middle = new Vector3(c.x, y, c.y);
