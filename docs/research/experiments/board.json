@@ -5,10 +5,10 @@
   "question": "are the 3.5 to 40 m waves missing from the drawn sea in a gale, and would a fourth small-wave square fill them?",
   "where": "outside",
   "batch": "sea",
-  "status": "running",
-  "verdict": "",
-  "result": "",
-  "path": ""
+  "status": "done",
+  "verdict": "Don't",
+  "result": "Almost no mid-size waves are missing in a gale (0.5% of the slope). A side finding: the small waves just under 3.5 m are twice as steep as the big ones above, so a gale's backs may lack chop for that reason; a fourth small-wave layer doubles the broken water in sketches, which only Unity can judge.",
+  "path": "docs/research/experiments/1102-mid-waves/README.md"
  },
  {
   "issue": 1103,
@@ -16,10 +16,10 @@
   "question": "does an oceanographers' wave spectrum (JONSWAP) read better than our hand-shaped one at the same height and peak?",
   "where": "outside",
   "batch": "sea",
-  "status": "running",
-  "verdict": "",
-  "result": "",
-  "path": ""
+  "status": "done",
+  "verdict": "Don't",
+  "result": "The oceanographers' curve gives the same sets, lulls, crests and foam as ours at the same height; it only adds a little more short chop, which our own settings already reach.",
+  "path": "docs/research/experiments/1103-jonswap/README.md"
  },
  {
   "issue": 1104,
@@ -49,9 +49,9 @@
   "question": "would a small table of the sky's colour (Hillaire's sky-view table) look the same as our per-pixel march of the air and cost much less?",
   "where": "outside",
   "batch": "sky",
-  "status": "running",
-  "verdict": "",
-  "result": "",
+  "status": "needs-unity",
+  "verdict": "Take it",
+  "result": "A small 192 by 108 sky table matches our per-pixel sky to within 2 of 255 near the horizon at every light, with 89 times fewer sums a frame. Next: Unity builds it and times the sky both ways.",
   "path": ""
  },
  {
@@ -60,9 +60,9 @@
   "question": "does the air's real light over distance (blue first, reddened at low sun) differ visibly from our one-colour haze for islands 1 to 30 km off?",
   "where": "outside",
   "batch": "sky",
-  "status": "running",
-  "verdict": "",
-  "result": "",
+  "status": "needs-unity",
+  "verdict": "Needs Unity to tell",
+  "result": "Real air turns a hill 10 km off blue first (game 115,136,137 against real 101,136,175); ours only goes pale. Worth trying in Unity beside photos of the home island at golden hour.",
   "path": ""
  },
  {
@@ -269,9 +269,9 @@
   "question": "does the seed's star scatter give a few bright, recognisable stars rising and setting all round the horizon, so one seen through a cloud gap tells the heading, or does the sky need a few seeded figures placed for it?",
   "where": "outside",
   "batch": "sky",
-  "status": "running",
-  "verdict": "",
-  "result": "",
+  "status": "needs-unity",
+  "verdict": "Take it",
+  "result": "The seed's scattered stars fail as a compass: no star rises in the east or sets in the west most nights at home, and a gap of 190 degrees has none. Sixteen placed star figures fix most of it. Needs your call on the far latitudes, then Unity.",
   "path": ""
  },
  {
