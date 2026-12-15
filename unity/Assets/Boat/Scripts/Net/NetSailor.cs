@@ -194,6 +194,7 @@ public class NetSailor : NetworkBehaviour, IMate
     }
 
     public Vector3 Eyes { get; private set; }
+    public bool Placed => IsOwner || placed;
     public Vector3 Seen { get; private set; }
     public string BoatName => On != null ? On.design.name : Flying ? "(flying)" : InWater ? "(swimming)" : "(ashore)";
 

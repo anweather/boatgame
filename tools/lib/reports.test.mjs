@@ -405,6 +405,16 @@ test('pennant: the joiner pennant against the host one, by the shared clock, in 
   assert.equal(reports.pennant(host, joined.replace(/ client /g, ' host ')).ok, false);
 });
 
+test('pennant: moments with the two players far apart are left out, each feeling the wind at its own place (T160)', () => {
+  const row = (who, clock, pennant, x) => `t=1.0 ${who} listening=True clients=2 clock=${clock} world=1 hour=1 times=1.0 | Log raft at (1.00,0.00,2.00) water=0.00 heading=10 rudder=0 roll=0.0 blade=0.0 pennant=${pennant} | wind toward 90.00 at 3.000 breeze none | player ${who === 'host' ? 0 : 1} (me) at (${x},1.00,0.00) on Log raft`;
+  const host = ['9.00', '10.00', '11.00', '12.00', '13.00'].map((c) => row('host', c, '170.0/5.0', '0.00')).join('\n');
+  const client = [row('client', '9.50', '171.0/5.0', '1.00'), row('client', '10.50', '171.0/5.0', '1.00'), row('client', '11.50', '90.0/5.0', '30000.00'), row('client', '12.50', '90.0/5.0', '30000.00')].join('\n');
+  const r = reports.pennant(host, client);
+  assert.ok(r.ok, r.lines[0]);
+  assert.equal(r.kinds.breeze.n, 1);
+  assert.match(r.lines[0], /2 with the players over 250 m apart left out/);
+});
+
 test('fly: the joiner flying as both machines have it, then in the water (B243)', () => {
   const host = ['NET FLY clock=20.0 host has the joiner at (1.00,25.00,2.00)', 'NET FLY clock=30.0 host has the joiner at (1.00,-1.00,17.00) in the water'].join('\n');
   const client = ['NET FLY the joiner flies, 25 m over the sea beside the raft', 'NET FLY clock=20.0 joiner has the joiner at (1.20,25.00,2.00) flying', 'NET FLY clock=30.0 joiner has the joiner at (1.00,-1.00,17.00) in the water'].join('\n');
