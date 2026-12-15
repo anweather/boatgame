@@ -613,7 +613,7 @@ public class PatchesShown : MonoBehaviour
 
     void Gathered(float grown, float climbs, ParticleSystem.EmitParams ep)
     {
-        int many = Mathf.RoundToInt(GatheredEach * (grown - 0.5f));
+        int many = Mathf.RoundToInt(GatheredEach * (grown - 1f));
         if (many <= 0 || lit.Count == 0) return;
         int every = Mathf.Max(1, lit.Count / many);
         for (int i = burnStride % every, made = 0; i < lit.Count && made < many; i += every)
