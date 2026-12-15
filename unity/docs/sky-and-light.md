@@ -639,6 +639,15 @@ haze on their bearing, and the sea, the far islands and the fog wall under them 
 the wet where the eye is are the sky's (`Sky.Gloom`, handed to the shaders as `_SkyHere`), not worked out again in
 the shader.
 
+**The air is held under white (F30).** The sky's exposure (`Sky.Air`'s `adapt`) brightens everything as the horizon
+dims after noon, so on its bright bearings the air just over the line went past white (1.2 at 16:00 in fair air): the
+clouds and the haze that fade into it burnt out to a flat band (255 with no glow, a flat 208 through the glow's
+post-processing), which the horizon set's blank-block rule caught at 6:18, 10:00 and 16:00. `Atmosphere` now holds
+the air's own colour under white with a soft shoulder from 0.8 (`UnderWhite`, `AirShoulderFrom`), its largest channel
+eased toward 1, so the band keeps its colour and the cloud shapes down to the line; the sun's disc is added after it, and
+the low sun's disc takes its brightness from the air before the shoulder (`SinkingSun`'s `glareUnheld`), so it still
+glows. The glow round a rising or setting sun in the air is calmer than before.
+
 `AirInPlay` writes the ring with the rest of the air as `_FarHaze` (under the water every bearing is the water's
 colour), and the ring's mean is the scene's fog colour (`Air.Hazed`, `RenderSettings.fogColor`, so `unity_FogColor` is
 `FarHaze.Mean`): the one colour URP's Lit things haze toward. `Air.hlsl`'s `FarHaze(direction)` reads the ring as
