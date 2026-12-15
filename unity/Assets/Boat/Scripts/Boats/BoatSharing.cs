@@ -13,6 +13,8 @@ public sealed class BoatSharing
 
     public void AskPeg() => boat.Helm.AskPeg();
 
+    public void AskBatten() => boat.Gear.AskBatten();
+
     public void ShowMast(bool broken) => boat.Rig.ShowMast(broken);
 
     public void ShowCone(Vector3 at, float lineOut, bool taut)
@@ -24,6 +26,8 @@ public sealed class BoatSharing
     }
 
     public void ShowPeg(bool on) => boat.Helm.ShowPeg(on);
+
+    public void ShowBatten(bool on) => boat.Gear.ShowBatten(on);
 
     public void ShowOrder(int order) => boat.Helm.ShowOrder(order);
 

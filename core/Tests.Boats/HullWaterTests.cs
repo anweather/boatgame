@@ -187,6 +187,29 @@ public class HullWaterTests
     }
 
     [Test]
+    public void OverADeckedShipsSideAQuarterGoesBelowWithHerHatchOpenAndLittleBattened()
+    {
+        var d = BoatDesign.Ship;
+        var w = Water(d);
+        var open = new Bilge(d, w);
+        var battened = new Bilge(d, w) { Battened = true };
+        var body = Body(d, -0.3f);
+        w.Step(body, Still, true, Step);
+        for (int i = 0; i < 150; i++)
+        {
+            open.Step(body, w, Step);
+            battened.Step(body, w, Step);
+        }
+        open.Step(body, w, Step);
+        battened.Step(body, w, Step);
+        TestContext.Out?.WriteLine($"the ship's gunwale 30 cm under: {open.Inflow * 1000f:0} L/s below with her hatch open, {battened.Inflow * 1000f:0} L/s battened");
+        Assert.AreEqual(Bilge.DeckedShare, open.DownTheHatch);
+        Assert.AreEqual(Bilge.BattenedShare, battened.DownTheHatch);
+        Assert.Greater(open.Inflow, 0f);
+        Assert.AreEqual(open.Inflow * Bilge.BattenedShare / Bilge.DeckedShare, battened.Inflow, open.Inflow * 0.01f);
+    }
+
+    [Test]
     public void BailingTakesOutAScoopAtATime()
     {
         var d = BoatDesign.Canoe;

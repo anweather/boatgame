@@ -35,6 +35,34 @@ public sealed class BoatGear
         step.SeaAnchor.Restore(at, lineOut);
     }
 
+    internal Transform hatchCover;
+    Vector3 hatchShut, hatchOpen;
+
+    public bool Battened => boat.Bilge != null && boat.Bilge.Battened;
+
+    internal void AskBatten()
+    {
+        var shared = boat.Sharing.Shared;
+        if (boat.remote && shared != null) shared.AskBatten(!Battened);
+        else Batten(!Battened);
+    }
+
+    public void Batten(bool on)
+    {
+        if (boat.Bilge == null || on == boat.Bilge.Battened) return;
+        boat.Bilge.Battened = on;
+        ShowBatten(on);
+        if (hatchCover != null) Sounds.Once("Peg: knock", hatchCover.position, 0.8f, 0.7f, 2f, 40f);
+        boat.Tell(on ? "The hatch battened down: green water runs off her deck." : "The hatch open.");
+        Debug.Log(on ? $"HATCH {boat.name} battened" : $"HATCH {boat.name} open");
+    }
+
+    internal void ShowBatten(bool on)
+    {
+        if (boat.remote && boat.Bilge != null) boat.Bilge.Battened = on;
+        if (hatchCover != null) hatchCover.localPosition = on ? hatchShut : hatchOpen;
+    }
+
     public bool HasSpare => spareSpar != null && boat.Handles.Contains(spareSpar);
 
     public void Spare(bool aboard)
@@ -356,6 +384,16 @@ public sealed class BoatGear
             var helm = boat.Helm;
             helm.pegLashing = BoatLook.Round(peg.transform, "Peg lashing", rope, new Vector3(0.28f, 0.02f, 0f), 0.025f, 0.56f, Quaternion.Euler(0f, 0f, 90f));
             helm.pegLashing.gameObject.SetActive(helm.Pegged);
+        }
+
+        if (Design.wheel)
+        {
+            float middle = (ShipPlan.HatchAft + ShipPlan.HatchFore) * 0.5f, across = ShipPlan.HatchHalf * 2f + 0.1f;
+            hatchShut = new Vector3(0f, ShipPlan.MainDeck + 0.05f, middle);
+            hatchOpen = new Vector3(ShipPlan.HatchHalf + 0.15f + across * 0.5f, ShipPlan.MainDeck + 0.05f, middle);
+            hatchCover = BoatLook.Part(look, "Hatch cover", Kit(KitLook.Tarred, trim), hatchShut, new Vector3(across, 0.08f, ShipPlan.HatchFore - ShipPlan.HatchAft + 0.1f));
+            AddHandle(look, Grip.Hatch, 0, new Vector3(ShipPlan.HatchHalf + 0.15f + across * 0.5f, ShipPlan.MainDeck + 0.5f, middle));
+            ShowBatten(Battened);
         }
 
         painterCleat = anchor.cleat + new Vector3(-Mathf.Min(0.4f, beamHalf * 0.5f), -0.15f, -0.05f);

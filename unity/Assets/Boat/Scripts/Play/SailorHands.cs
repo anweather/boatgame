@@ -340,6 +340,7 @@ public partial class Sailor
         h.HeldBy = this;
         if (h.grip == Grip.Painter && boat != null && boat.Afloat.TiedTo != null) boat.Afloat.MakeFast(null, 0f);
         if (h.grip == Grip.Peg && h.Boat != null) h.Boat.Sharing.AskPeg();
+        if (h.grip == Grip.Hatch && h.Boat != null) h.Boat.Sharing.AskBatten();
     }
 
     void LetGo(int i)

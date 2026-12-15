@@ -269,6 +269,7 @@ MonoBehaviour:
     portsShutThemselves: 1
     rudderArea: 0.4
     seaAnchorArea: 0
+    seaAnchorLine: 36
     windage: 1.5
     windageAhead: 0
     pumpStroke: 0
@@ -568,6 +569,7 @@ MonoBehaviour:
     portsShutThemselves: 1
     rudderArea: 0.4
     seaAnchorArea: 0
+    seaAnchorLine: 36
     windage: 1.5
     windageAhead: 0
     pumpStroke: 0
@@ -867,6 +869,7 @@ MonoBehaviour:
     portsShutThemselves: 1
     rudderArea: 0.4
     seaAnchorArea: 0
+    seaAnchorLine: 36
     windage: 1.5
     windageAhead: 0
     pumpStroke: 0
@@ -1249,6 +1252,7 @@ MonoBehaviour:
     portsShutThemselves: 1
     rudderArea: 0.4
     seaAnchorArea: 0
+    seaAnchorLine: 36
     windage: 1.5
     windageAhead: 0
     pumpStroke: 0
@@ -1823,6 +1827,7 @@ MonoBehaviour:
     portsShutThemselves: 1
     rudderArea: 2.4
     seaAnchorArea: 14
+    seaAnchorLine: 70
     windage: 120
     windageAhead: 30
     pumpStroke: 0.12
@@ -2278,6 +2283,7 @@ MonoBehaviour:
     portsShutThemselves: 1
     rudderArea: 0.08
     seaAnchorArea: 0.5
+    seaAnchorLine: 36
     windage: 0.8
     windageAhead: 0
     pumpStroke: 0
@@ -2577,6 +2583,7 @@ MonoBehaviour:
     portsShutThemselves: 1
     rudderArea: 0.4
     seaAnchorArea: 0
+    seaAnchorLine: 36
     windage: 1.5
     windageAhead: 0
     pumpStroke: 0
@@ -3271,6 +3278,7 @@ MonoBehaviour:
     portsShutThemselves: 1
     rudderArea: 0.4
     seaAnchorArea: 0
+    seaAnchorLine: 36
     windage: 1.5
     windageAhead: 0
     pumpStroke: 0
@@ -3900,6 +3908,7 @@ MonoBehaviour:
     portsShutThemselves: 1
     rudderArea: 0
     seaAnchorArea: 0
+    seaAnchorLine: 36
     windage: 0
     windageAhead: 0
     pumpStroke: 0
@@ -4210,6 +4219,7 @@ MonoBehaviour:
     portsShutThemselves: 1
     rudderArea: 0.08
     seaAnchorArea: 0
+    seaAnchorLine: 36
     windage: 0
     windageAhead: 0
     pumpStroke: 0

@@ -1446,6 +1446,12 @@ and the sailing word follows once in brackets.
   (within some 20 to 55 m of its pads) is grass and soil where it is not steep, its loose stones cleared; rock is left
   only where it is too steep to work.
 
+**Hatch cover** and **battened**
+: The ship's hatch down to her lower deck has a cover of tarred planks lying beside it (B415). A hand takes it to
+  batten the hatch down, and takes it again to open it (no new button, as the peg). Battened, the sea that comes over her
+  side in a storm runs off her deck and little goes below (3% where a quarter goes with it open), so bow to the sea she
+  rides out a freak wave that founders her with the hatch open (`Bilge.Battened`, `BoatGear.Batten`).
+
 **Hedge bank**
 : A garden or field bound of earth faced with stone and grown over with turf and scrub, as on a windy coast
   (`CoastalBound.HedgeBank`, drawn as `VillageBound.HedgeBank`: stone faces battered hard to 0.7 m, a turf hump with
@@ -1974,7 +1980,8 @@ and the sailing word follows once in brackets.
 **Sea anchor** (drogue)
 : A cone of sailcloth streamed from the bow on the anchor's line in deep
   water. It hangs where the waves barely move the water, so it holds the bow
-  into the sea in a storm (`docs/design/studies/boat-in-water-and-weather.md`, 4).
+  into the sea in a storm (`docs/design/studies/boat-in-water-and-weather.md`, 4). Its line is the boat's own: 36 m on
+  a small boat, 70 m on the ship (B415).
 
 **Shrine**
 : The small built place at the top of the home island where the **hill path** ends (B81): a low platform of

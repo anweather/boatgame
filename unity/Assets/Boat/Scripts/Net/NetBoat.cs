@@ -16,6 +16,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
     readonly NetworkVariable<bool> stowed = new();
     readonly NetworkVariable<bool> spare = new(true);
     readonly NetworkVariable<bool> pegged = new();
+    readonly NetworkVariable<bool> battened = new();
     readonly NetworkVariable<int> orders = new(-1);
     readonly NetworkVariable<Vector4> anchor = new();
     readonly NetworkVariable<Vector4> cone = new();
@@ -69,6 +70,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
             if (stowed.Value != b.Stowed) stowed.Value = b.Stowed;
             if (spare.Value != b.Gear.HasSpare) spare.Value = b.Gear.HasSpare;
             if (pegged.Value != b.Helm.Pegged) pegged.Value = b.Helm.Pegged;
+            if (battened.Value != b.Bilge.Battened) battened.Value = b.Bilge.Battened;
             int ordered = b.Helm.SailOrdered;
             if (orders.Value != ordered) orders.Value = ordered;
             var a = new Vector4(b.Anchor.Stone.x, b.Anchor.Stone.y, b.Anchor.Stone.z, b.Anchor.OnBed ? b.Anchor.Out : -b.Anchor.Out);
@@ -117,6 +119,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
         if (stowed.Value != b.Stowed) b.Stow(stowed.Value);
         if (spare.Value != b.Gear.HasSpare) b.Gear.Spare(spare.Value);
         b.Sharing.ShowPeg(pegged.Value);
+        b.Sharing.ShowBatten(battened.Value);
         b.Sharing.ShowOrder(orders.Value);
 
         b.Anchor.Show(anchor.Value, Mathf.Abs(anchor.Value.w), anchor.Value.w > 0f);
@@ -164,6 +167,8 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
 
     public void AskPeg(bool on) => PegRpc(on);
 
+    public void AskBatten(bool on) => BattenRpc(on);
+
     public void AskStep(ulong spareOn) => StepRpc(spareOn);
 
     [Rpc(SendTo.Server)]
@@ -182,6 +187,9 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
 
     [Rpc(SendTo.Server)]
     void PegRpc(bool on) => Boat.Helm.Peg(on, on ? null : "worked again");
+
+    [Rpc(SendTo.Server)]
+    void BattenRpc(bool on) => Boat.Gear.Batten(on);
 
     [Rpc(SendTo.Server)]
     void TrimRpc(int mast, float sheet, float set)
