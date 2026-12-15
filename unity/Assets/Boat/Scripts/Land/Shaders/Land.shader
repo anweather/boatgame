@@ -390,9 +390,10 @@ Shader "Boat/Land"
                 half3 cellGlow = half3(0.0, 0.0, 0.0);
                 float cellSheen = 0.0;
                 half4 cellsHere = ValleyCellsAt(p.xz);
+                float cellPixel = max(fwidth(p.x), fwidth(p.z));
                 [branch] if (any(cellsHere > 0.0))
                 {
-                    ValleyGround onCells = ValleyCellsOnGround(cellsHere, color, p.xz, _Time.y);
+                    ValleyGround onCells = ValleyCellsOnGround(cellsHere, color, p.xz, _Time.y, cellPixel);
                     color = onCells.color;
                     cellGlow = onCells.glow;
                     cellSheen = onCells.sheen;

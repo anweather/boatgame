@@ -868,6 +868,23 @@ export function hurry(logs) {
   ];
 }
 
+export function villageFire(logs) {
+  const rowsOf = (text) => new Map(linesOf(text).map((l) => /NET VILLAGE FIRE clock=(\d+) \w+ (.+?) hash=(\w+) burning=(\d+) burnt=(\d+) roofGone=(\w+) fire=(-?\d+)/.exec(l)).filter(Boolean).map((m) => [m[1], { hut: m[2], hash: m[3], burning: +m[4], burnt: +m[5], roofGone: m[6] === 'True', fire: +m[7] }]));
+  const h = rowsOf(logs.host), j = rowsOf(logs.client);
+  if (!h.size || !j.size) return ['villagefire: no NET VILLAGE FIRE lines'];
+  const clocks = [...h.keys()].filter((c) => j.has(c)).sort((a, b) => a - b);
+  const lit = clocks.filter((c) => h.get(c).fire >= 0);
+  const same = lit.filter((c) => h.get(c).hash === j.get(c).hash).length;
+  const last = clocks[clocks.length - 1];
+  const at = (s) => { const c = lit.find((k) => h.get(k).fire >= s); return c ? `${s} s: ${h.get(c).hash === j.get(c).hash ? 'the same' : 'not the same'} (burning ${h.get(c).burning} and ${j.get(c).burning}, burnt ${h.get(c).burnt} and ${j.get(c).burnt}, the roof gone ${h.get(c).roofGone} and ${j.get(c).roofGone})` : `${s} s: not reached`; };
+  return [
+    ...linesOf(logs.host + logs.client).filter((l) => /NET VILLAGE FIRE the /.test(l)).map((l) => `villagefire: ${/(NET VILLAGE FIRE the .*)$/.exec(l)[1]}`),
+    `villagefire: ${h.get(last).hut}, host and joiner: ${at(10)}; ${at(60)}; ${at(120)}`,
+    `villagefire: from the fire on, the hut's patches the same on both machines at ${same} of ${lit.length} moments of the shared clock (the rest a send behind)`,
+    `villagefire: at the end (${last}): host burnt ${h.get(last).burnt}, roof gone ${h.get(last).roofGone}; joiner burnt ${j.get(last).burnt}, roof gone ${j.get(last).roofGone}; ${h.get(last).hash === j.get(last).hash ? 'the same' : 'NOT the same'}`,
+  ];
+}
+
 export function fire(logs) {
   const rowsOf = (text) => new Map(linesOf(text).map((l) => /NET FIRE clock=(\d+) \w+ hash=(\w+) burning=(\d+) sent=(\d+) taken=(\d+) fire=(-?\d+)/.exec(l)).filter(Boolean).map((m) => [m[1], { hash: m[2], burning: +m[3], sent: +m[4], taken: +m[5], fire: +m[6] }]));
   const h = rowsOf(logs.host), j = rowsOf(logs.client);
