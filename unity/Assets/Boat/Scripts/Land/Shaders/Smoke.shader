@@ -3,13 +3,15 @@
 // all but gone at night), darker on its underside, soft where it meets the ground, and hazed with distance; with _Glow 1 its
 // colour is its own, unlit (F55: a kelp hut's smoke lit from its smoke hole at night). Lit warm from below by the fires near it
 // (X32, FireLight.hlsl); with _Sheet 1 its billows are soft and its edge wide, so many puffs run together into one sheet,
-// and it fades away within a few metres of the eye.
+// and it fades away within a few metres of the eye; with _Column 1 it is a tall sheet of smoke (a stretched particle)
+// billowing by noise rising through the world, narrow at its foot and widening up, lit warm from below at night.
 Shader "Boat/Smoke"
 {
     Properties
     {
         [HideInInspector] _Glow ("", Float) = 0
         [HideInInspector] _Sheet ("", Float) = 0
+        [HideInInspector] _Column ("", Float) = 0
     }
     SubShader
     {
@@ -35,6 +37,7 @@ Shader "Boat/Smoke"
             float4 _FogLook;
             float _Glow;
             float _Sheet;
+            float _Column;
 
             float SmokeHash(float3 p)
             {
@@ -49,6 +52,30 @@ Shader "Boat/Smoke"
                 f = f * f * (3.0 - 2.0 * f);
                 return lerp(lerp(lerp(SmokeHash(i), SmokeHash(i + float3(1, 0, 0)), f.x), lerp(SmokeHash(i + float3(0, 1, 0)), SmokeHash(i + float3(1, 1, 0)), f.x), f.y),
                             lerp(lerp(SmokeHash(i + float3(0, 0, 1)), SmokeHash(i + float3(1, 0, 1)), f.x), lerp(SmokeHash(i + float3(0, 1, 1)), SmokeHash(i + float3(1, 1, 1)), f.x), f.y), f.z);
+            }
+
+            float SmokeSoft(Varyings i, float metres)
+            {
+                float2 suv = i.screen.xy / i.screen.w;
+                float scene = LinearEyeDepth(SampleSceneDepth(suv), _ZBufferParams);
+                return saturate((scene - LinearEyeDepth(i.positionCS.z, _ZBufferParams)) / metres);
+            }
+
+            half4 SmokeColumn(Varyings i)
+            {
+                float t = _Time.y;
+                float x = (i.uv.x - 0.5) * 2.0;
+                float y = i.uv.y;
+                float3 q = i.world * 0.08 - float3(0.0, t * 0.3, 0.0);
+                float n = SmokeNoise(q) * 0.5 + SmokeNoise(q * 2.3 + 3.1) * 0.3 + SmokeNoise(q * 5.4 - 1.7) * 0.2;
+                float wide = lerp(0.4, 0.95, y);
+                float edge = saturate((1.0 - abs(x) / wide) * 1.5 + (n - 0.5) * 1.6);
+                float along = smoothstep(0.0, 0.2, y) * (1.0 - smoothstep(0.5, 1.0, y + (n - 0.5) * 0.35));
+                float a = i.color.a * edge * edge * along * saturate(0.35 + 1.1 * n) * saturate((i.uv.z - 3.0) / 9.0);
+                clip(a - 0.004);
+                half3 fire = min(FireLightOn(i.world, float3(0.0, -1.0, 0.0), 1.0, t) * 1.8, 1.2) * half3(1.0, 0.6, 0.36) * (1.0 - y);
+                half3 lit = i.color.rgb * (SampleSH(half3(0, 1, 0)) * 1.1 + _MainLightColor.rgb * 0.45 * (0.6 + 0.5 * n) + fire) * (0.75 + 0.45 * n);
+                return half4(lerp(lit, AiredBy(lit, i.uv.z), 0.5), a * SmokeSoft(i, 2.0));
             }
 
             Varyings Vert(Attributes v)
@@ -67,6 +94,7 @@ Shader "Boat/Smoke"
 
             half4 Frag(Varyings i) : SV_Target
             {
+                [branch] if (_Column > 0.5) return SmokeColumn(i);
                 float d = length(i.uv.xy - 0.5) * 2.0;
                 float puff = saturate(1.0 - d);
                 puff = lerp(puff * puff * (3.0 - 2.0 * puff), puff * puff, _Sheet);
@@ -86,7 +114,7 @@ Shader "Boat/Smoke"
                 float billow = SmokeNoise(p) * 0.55 + SmokeNoise(p * 2.3 + 4.1) * 0.3 + SmokeNoise(p * 5.1 - 2.7) * 0.15;
                 float thick = lerp(saturate(puff * 1.4 + (billow - 0.5) * 1.0 - 0.1) * saturate(puff * 2.0), saturate(puff * (0.55 + 0.9 * billow) - 0.05), _Sheet);
                 float under = saturate(0.55 + (i.uv.y - 0.5) * 0.7) * (0.7 + 0.6 * billow);
-                half3 fire = min(FireLightOn(i.world, float3(0.0, -1.0, 0.0), 1.0, t) * 1.6, lerp(0.6, 1.1, _Sheet));
+                half3 fire = min(FireLightOn(i.world, float3(0.0, -1.0, 0.0), 1.0, t) * 1.6, lerp(0.6, 1.1, _Sheet)) * half3(1.0, 0.6, 0.36);
                 half3 lit = lerp(i.color.rgb * (SampleSH(half3(0, 1, 0)) * 1.1 + _MainLightColor.rgb * 0.45 * under + fire) * (0.8 + 0.4 * billow), i.color.rgb, _Glow);
                 float2 suv = i.screen.xy / i.screen.w;
                 float scene = LinearEyeDepth(SampleSceneDepth(suv), _ZBufferParams);

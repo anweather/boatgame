@@ -33,7 +33,8 @@ public class ValleyChemShown : MonoBehaviour
     readonly List<(int x, int y)> picked = new();
     readonly List<Texture2D> staging = new();
     Texture2D cells;
-    ParticleSystem flames, smoke;
+    ParticleSystem flames, smoke, columns;
+    float nextColumn;
     Light glow;
     float due, nextEmit;
     double sliceFrom, lastSlices, budgetMs = StepBudgetMs, lookFrom, lookBudgetMs, lastPack;
@@ -152,6 +153,7 @@ public class ValleyChemShown : MonoBehaviour
         GroundCells.Hide();
         if (flames != null) flames.Clear();
         if (smoke != null) smoke.Clear();
+        if (columns != null) columns.Clear();
         if (glow != null) glow.enabled = false;
         picked.Clear();
         FrontLights(0);
@@ -260,6 +262,7 @@ public class ValleyChemShown : MonoBehaviour
         if (flames == null) Parts();
         flames.Clear();
         smoke.Clear();
+        columns.Clear();
         MadeSeconds = GameClock.WorkerSeconds - began;
         Steps = 0;
         due = 0f;
@@ -365,7 +368,8 @@ public class ValleyChemShown : MonoBehaviour
     void Parts()
     {
         flames = Particles("Valley flames", 1400, false);
-        smoke = Particles("Valley smoke", 800, true);
+        smoke = Particles("Valley smoke", 500, true);
+        columns = Columns();
         var lightGo = new GameObject("Valley fire's light");
         lightGo.transform.SetParent(transform, false);
         glow = lightGo.AddComponent<Light>();
@@ -468,6 +472,7 @@ public class ValleyChemShown : MonoBehaviour
             }
             float each = Mathf.Min(FrontBrightEach + burning * 0.004f, FrontBrightMost) / Mathf.Sqrt(held);
             for (int s = 0; s < held; s++) FireLights.Hold(FrontSlots[s], spots[s] + Vector3.up * FrontLightUp, FrontReach, FrontGlow, each);
+            spotsHeld = held;
             var mid = Vector3.zero;
             for (int s = 0; s < held; s++) mid += spots[s];
             farHeld = new Vector4(mid.x / held, mid.y / held + 1f, mid.z / held, Mathf.Min(1f + burning * 0.002f, 4f));
@@ -478,7 +483,65 @@ public class ValleyChemShown : MonoBehaviour
             if (FireLooks.Far == farHeld) FireLooks.Far = Vector4.zero;
             farHeld = Vector4.zero;
         }
+        if (held == 0) spotsHeld = 0;
         for (int s = held; s < FrontLightsHeld; s++) FireLights.Drop(FrontSlots[s]);
+    }
+
+    public const float ColumnsEvery = 0.9f, ColumnLean = 1.6f, ColumnLong = 3f;
+    public const int ColumnsMost = 90;
+    static readonly Color ColumnColour = new(0.78f, 0.77f, 0.75f, 0.9f);
+    int spotsHeld;
+
+    ParticleSystem Columns()
+    {
+        var go = new GameObject("Valley smoke columns");
+        go.transform.SetParent(transform, false);
+        var ps = go.AddComponent<ParticleSystem>();
+        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        ps.useAutoRandomSeed = false;
+        ps.randomSeed = 71;
+        var main = ps.main;
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.maxParticles = ColumnsMost;
+        main.playOnAwake = false;
+        var emission = ps.emission;
+        emission.rateOverTime = 0f;
+        var shape = ps.shape;
+        shape.enabled = false;
+        var fade = ps.colorOverLifetime;
+        fade.enabled = true;
+        var g = new Gradient();
+        g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+            new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.2f), new GradientAlphaKey(0.8f, 0.6f), new GradientAlphaKey(0f, 1f) });
+        fade.color = g;
+        var grow = ps.sizeOverLifetime;
+        grow.enabled = true;
+        grow.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.6f), new Keyframe(1f, 1.6f)));
+        var r = go.GetComponent<ParticleSystemRenderer>();
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        r.renderMode = ParticleSystemRenderMode.Stretch;
+        r.velocityScale = 0f;
+        r.lengthScale = ColumnLong;
+        ps.Play();
+        return ps;
+    }
+
+    void RaiseColumns(Vector3 drift)
+    {
+        if (spotsHeld == 0 || !GameClock.Reached(nextColumn)) return;
+        nextColumn = GameClock.Next(ColumnsEvery);
+        var ep = new ParticleSystem.EmitParams();
+        for (int s = 0; s < spotsHeld; s++)
+        {
+            uint h = (uint)(turn * 2654435761u) ^ (uint)(s * 40503);
+            float u = (h & 1023) / 1023f, v = ((h >> 10) & 1023) / 1023f;
+            ep.position = spots[s] + new Vector3((u - 0.5f) * 6f, 3f, (v - 0.5f) * 6f);
+            ep.velocity = Vector3.up * (0.9f + 0.4f * v) + drift * ColumnLean;
+            ep.startSize = 11f + 6f * u;
+            ep.startLifetime = 14f + 5f * v;
+            ep.startColor = ColumnColour;
+            columns.Emit(ep, 1);
+        }
     }
 
     static Vector3 Drift
@@ -496,6 +559,7 @@ public class ValleyChemShown : MonoBehaviour
         if (Look == null || flames == null) return;
         Dressed(flames, FireLooks.Flame);
         if (Dressed(smoke, FireLooks.Smoke)) smoke.GetComponent<ParticleSystemRenderer>().sharedMaterial.SetFloat("_Sheet", 1f);
+        if (Dressed(columns, FireLooks.Smoke)) columns.GetComponent<ParticleSystemRenderer>().sharedMaterial.SetFloat("_Column", 1f);
         var cam = Camera.main;
         var eye = cam != null ? Flat(cam.transform.position) : places.Count > 0 ? places[0] : IslandPlan.ValleyCentre;
         var ep = new ParticleSystem.EmitParams();
@@ -529,6 +593,7 @@ public class ValleyChemShown : MonoBehaviour
             flames.Emit(ep, 1);
         }
         FrontLights(Look.BurningCount);
+        RaiseColumns(drift);
         Look.PickSmoking(eye, FlamesWithin, SmokesAtOnce, turn, picked);
         foreach (var (x, y) in picked)
         {
