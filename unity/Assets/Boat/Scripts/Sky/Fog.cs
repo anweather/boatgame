@@ -14,6 +14,8 @@ public static class Fog
     public const float Clear = 30000f, HazeSee = 3000f, FogWind = 0.4f, WindFrom = 7f, WindGone = 10f, StormFrom = 0.1f, StormGone = 0.3f, RainAt = 0.2f, Look = 30f, Reach = 0.6f, Rim = 300f, SignRim = 600f, HazeOut = 1200f, EaseOut = 1800f, Apart = 900f, GateCell = 500f, GateLooks = 4f, WallClose = 0.3f,
         Nuclei = 600f, Grows = 12f, Stagger = 10f, Thickens = 20f, Clears = 60f, Eases = 60f, WallSeen = 1000f, BankSeenFrom = 4500f, DawnHour = 6f, AfterRain = 0.3f, DawnFrom = -1f, DawnSpan = 0.7f;
 
+    public const float FogUpwind = 15000f, FogDeepest = 3f, HomeWatersFrom = 6000f, HomeWatersTo = 12000f;
+
     public const int Anywhere = 0, AtDawn = 1, AfterRainStops = 2;
 
     static readonly float[] WallRings = { WallSeen / 4f, WallSeen / 2f, WallSeen };
@@ -58,7 +60,7 @@ public static class Fog
 
     public struct Amounts
     {
-        public float fog, haze, ease;
+        public float fog, haze, ease, deep;
         public int why;
     }
 
@@ -66,7 +68,7 @@ public static class Fog
 
     public static float SeeFar(Amounts a, PaceSettings pace)
     {
-        float thick = Mathf.Clamp(pace[FogSee], 1f, Clear), k = Mathf.Log(Clear / thick);
+        float thick = Mathf.Clamp(pace[FogSee] / Mathf.Max(a.deep, 1f), 1f, Clear), k = Mathf.Log(Clear / thick);
         float share = Mathf.Max(a.fog, a.haze * Mathf.Log(Clear / HazeSee) / k);
         return Clear * Mathf.Exp(-k * Mathf.Clamp01(share));
     }
@@ -147,7 +149,7 @@ public static class Fog
         float spacing = Spacing(pace), row = spacing * 0.8660254f, reach = Reach * spacing, lead = pace[FogSignMinutes] * 60f;
         float fj = xz.y / row;
         long cj = (long)System.Math.Round(fj), ci = (long)System.Math.Round(xz.x / spacing - fj * 0.5f);
-        float longest = Mathf.Max(pace[FogLeast], pace[FogMost]) * 60f;
+        float longest = Mathf.Max(pace[FogLeast], pace[FogMost]) * 60f * FogDeepest;
         var banks = near ??= new Bank[36];
         int count = 0;
         for (int k = 0; k < 9; k++)
@@ -178,6 +180,7 @@ public static class Fog
                     b.a.haze = gate * S(HazeOut, HazeOut - SignRim, e) * S(-2f * lead / 3f, 0f, tau) * gone;
                     b.a.ease = gate * S(EaseOut, EaseOut - SignRim, e) * S(-lead, -lead + Eases, tau) * (1f - S(plan.lasts, plan.lasts + Eases, tau));
                     b.a.why = plan.why;
+                    b.a.deep = Deep(site);
                 }
                 banks[count++] = b;
             }
@@ -196,7 +199,11 @@ public static class Fog
             }
             found.ease = Mathf.Max(found.ease, banks[k].a.ease * (1f - hidden));
             if (after) continue;
-            if (banks[k].a.fog > found.fog) found.why = banks[k].a.why;
+            if (banks[k].a.fog > found.fog)
+            {
+                found.why = banks[k].a.why;
+                found.deep = banks[k].a.deep;
+            }
             found.fog = Mathf.Max(found.fog, banks[k].a.fog);
             found.haze = Mathf.Max(found.haze, banks[k].a.haze);
         }
@@ -374,7 +381,7 @@ public static class Fog
         double period = Period(pace), phase = (((i - j) % 3 + 3) % 3) / 3.0, hour = pace.DaySeconds / 24.0;
         double lo = (g + phase) * period, hi = lo + period;
         float least = Mathf.Min(pace[FogLeast], pace[FogMost]), most = Mathf.Max(pace[FogLeast], pace[FogMost]);
-        float lasts = Mathf.Lerp(least, most, Seeded.Fog(seed, i, j, g, 0, 11)) * 60f, lead = pace[FogSignMinutes] * 60f;
+        float lasts = Mathf.Lerp(least, most, Seeded.Fog(seed, i, j, g, 0, 11)) * 60f * Deep(site), lead = pace[FogSignMinutes] * 60f;
         float need = ArriveMost + lasts + Clears;
         double quiet = Storms.QuietSeconds(pace);
         double from = lo - hour - lead - Look;
@@ -432,6 +439,10 @@ public static class Fog
         }
         return none;
     }
+
+    public static float Contrast(float y) => Warmth.DailyMean(y - FogUpwind) - Warmth.Sea(y);
+
+    public static float Deep(Vector2 site) => Mathf.Lerp(1f, Mathf.Clamp(Contrast(site.y) / Contrast(World.HomeCentre.y), 1f, FogDeepest), S(HomeWatersFrom, HomeWatersTo, Mathf.Abs(site.y - World.HomeCentre.y)));
 
     static Vector2 Where(int seed, long i, long j, float spacing)
     {

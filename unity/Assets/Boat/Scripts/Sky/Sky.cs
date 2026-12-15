@@ -561,7 +561,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
             using (Cost.Of("Sky.Here"))
             {
                 Here = force ?? WeatherCells.At(seed, at, unwrapped, systems);
-                BreezeHere = LandAndSeaBreeze.At(seed, at, HourAt(GameClock.World, at), Pace.Settings);
+                BreezeHere = LandAndSeaBreeze.At(seed, at, HourAt(GameClock.World, at), Pace.Settings, Here.overcast);
                 OwnWindHere = WeatherCells.Wind(seed, at, systems, out still, out calm);
             }
             CalmHere = calm;

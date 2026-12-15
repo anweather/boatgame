@@ -147,7 +147,7 @@ public class WeatherHereNowTests
                 var steer = WeatherCells.Steering(Seed) * 8f;
                 var here = WeatherCells.At(Seed, at, new Vector2((float)(steer.x * weather), (float)(steer.y * weather)), s);
                 var own = WeatherCells.Wind(Seed, at, s, out float still, out _);
-                var wind = LandAndSeaBreeze.Blow(own, here.storm, LandAndSeaBreeze.At(Seed, at, 15.5f, pace), still);
+                var wind = LandAndSeaBreeze.Blow(own, here.storm, LandAndSeaBreeze.At(Seed, at, 15.5f, pace, here.overcast), still);
                 var felt = WeatherHere.Breeze(WeatherHere.Felt(asked.seaBefore, wind, here, still, Seed, weather, pace), t, none);
                 Assert.That(now.sea, Is.EqualTo(felt), $"{at} at {t}");
                 Assert.That(now.sky, Is.EqualTo(here), $"{at} at {t}");
