@@ -68,6 +68,24 @@ up (`Flame.shader`: the root's fade rises with `fading`), so an old one is its t
 The bonfire's tongues are taller and slower (`Bonfire`) and stand with their roots at the bed (`BonfireRootBelow`, the
 renderer's pivot). Views and the 10 s film at 3 m: `tools/views/near/x34-fire-views.txt`.
 
+The village's smoke (B128, found filming: "from the hilltop a very tall, thick grey column, almost like a waterspout").
+Each puff is carried, not thrown: it leaves the fire with no speed of its own and `Village.Carry` gives it a rise that
+fades as it cools (`SmokeRise` 3 m/s at the fire to a tenth of it, `SmokeRising`) and the wind's drift that grows as it
+leaves the fire's shelter (`SmokeCarried`, 0.8 of the wind, at most `SmokeCarriedMost` 7 m/s, `SmokeDrifting`), so the
+plume rises a few metres, bends downwind and streams with it; the particles' noise (`SmokeStir`) wavers it. It is thick
+at the fire and thins and spreads as it goes (`SmokeSpreads`), gone by three quarters of its 30 s, so it is seen for
+about 20 m of height in a calm and lies along the wind in a breeze. Its puffs are drawn youngest in front, not by
+distance: sorting big overlapping puffs by distance swapped them from frame to frame and the column jumped in
+brightness. The smokehouse's smoke is the same, fewer puffs. Views and films: `tools/views/near/b128-smoke-views.txt`.
+
+Brightness first (X36, the study `docs/design/studies/fire-rendering.md`, step 1). A flame's colour is its heat as a
+hot body glows (`World/FireHeat`: a heat of 0 to 1 is 1000 to 3200 K, coloured by the blackbody's colour and as bright
+as the cube of its temperature over 2300 K, so the edge is a dim red and the core near three times past white), read by
+`Flame.shader` from a ramp texture every shader sees (`_FireRamp`, `FireLooks.Ramp`, handed in before the first scene);
+its halo takes the ramp's dull red; by day it is lifted 2.2 times (`DayLift`), as the eye takes in a flame against daylight, so a torch by day still reads orange. Everything past white glows into the air round it: Unity's bloom on the game's
+camera (`Sky/GlowShown`, its numbers `Sky/GlowLook`: threshold 1.1, so a white cloud or sail does not glow; quarter-size
+start), with the camera's post-processing on for it (the game had none). `-no-glow` leaves both off, to measure them.
+
 A volumetric fire (a box marched through, 32 steps of rising noise) was tried on the village's fire at 6 m at night
 (`unity/Builds/pictures/X31/volume-trial/`): smoother, but one lump with no separate licks and a flat top where its box
 ends, a box a fire to place and a march over every pixel it covers; not clearly better than the tongues, so not kept.

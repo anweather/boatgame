@@ -26,4 +26,5 @@ surface or the air's sums (it writes the air's inputs, `Boat.Air` sums them).
   it; hand it the pace you hold; its room is fixed and what does not fit is counted (`../../../../docs/weather-and-storms.md`).
 - **Gotchas:** tell the time by `GameClock`; the weather is the seed's, never a roll (D2); the sky may not name the sea, only
   `SkyFaces`; `Sky.shader` and `CloudPass.shader` are reimported by path in `tools/views/sky.mjs`.
+- **The glow (X36):** `GlowShown` puts Unity's bloom (`GlowLook`'s numbers) on the game's camera in every scene and turns its post-processing on; `-no-glow` leaves both off. Only what is past white glows (fire's core, the sun, lightning); `../Land/CLAUDE.md` "How fire looks".
 - **Doc:** `../../../../docs/weather-and-storms.md`, `../../../../docs/sky-and-light.md`.
