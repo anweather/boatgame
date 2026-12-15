@@ -449,7 +449,7 @@ public class ValleyChemShown : MonoBehaviour
     }
 
     public const int WallFlames = 4, FrontLightsHeld = 3;
-    public const float FarFrom = 40f, FarDoubles = 140f, TongueShare = 0.32f, SmokeLean = 1.8f, SmokeFrom = 2.6f, FrontLightUp = 1.2f, FrontReach = 48f, FrontBrightEach = 32f, FrontBrightMost = 100f, FrontLightWide = 6f;
+    public const float FarFrom = 40f, FarDoubles = 140f, TongueShare = 0.32f, SmokeLean = 2.4f, SmokeFrom = 2.6f, FrontLightUp = 1.2f, FrontReach = 48f, FrontBrightEach = 32f, FrontBrightMost = 100f, FrontLightWide = 6f;
     static readonly Color SmokeColour = new(0.8f, 0.79f, 0.77f, 0.7f), FrontGlow = new(1f, 0.52f, 0.18f);
     static readonly int[] FrontSlots = { FireLights.Valley, 6, 7 };
     Vector4 farHeld;
@@ -621,9 +621,9 @@ public class ValleyChemShown : MonoBehaviour
             uint hash = (uint)(x * 83492791) ^ (uint)(y * 2654435761u) ^ (uint)(turn * 7919);
             float u = (hash & 1023) / 1023f, v = ((hash >> 10) & 1023) / 1023f;
             ep.position = Drawn(x, y) + new Vector3((u - 0.5f) * m, SmokeFrom, (v - 0.5f) * m) + drift * 0.8f;
-            ep.velocity = Vector3.up * (2.2f + 1.0f * v) + drift * SmokeLean;
+            ep.velocity = Vector3.up * (1.0f + 0.6f * v) + drift * SmokeLean;
             ep.startSize = 3f + 2f * u;
-            ep.startLifetime = 7f + 3f * v;
+            ep.startLifetime = 6f + 2f * v;
             ep.startColor = SmokeColour;
             smoke.Emit(ep, 1);
         }
