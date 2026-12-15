@@ -134,6 +134,15 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
 - Pictures: `unity/Builds/pictures/C45/paving-before-after.png`. Left: a thin band at the seaward edge of the main
   street on its fill where the bank shows past the kerb.
 
+## Ground raised out of the sea looks like ground (C48)
+
+- On an island a city has filled (`IslandShape.banks`), a point of the ground's grid under the sea but within
+  `MadeGround.BankToe` (3 m) of it and beside a point over it takes the beach's look (`MadeGround.BesideLand`), not the
+  sea's: the ground between them rises up to 2.8 m within a 4 m cell, and drawn half in the sea floor's colour, a fill's
+  flank showed washed white beside the main street. Mawas: 183 places (2 m apart) drawn 0.2 m or more over the sea
+  looked like the sea, 0 after (`FilledGroundLookTests`: 85 on the core's grid before). Every other island's coast is
+  as it was. `unity/Builds/pictures/C48/C48-before-after.jpg`.
+
 ## Its hinterland's farmsteads (C96, the user: "Yes, city pieces")
 
 - **Its land drawn round it:** the island maker lays the hinterland when it settles a great city's island
