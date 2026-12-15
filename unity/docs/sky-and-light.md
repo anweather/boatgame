@@ -184,14 +184,26 @@ shaders in `Assets/Boat/Shaders/`. The day and the night: D15,
     (`DampHaze`, 2.8 to 6 km). The shadowed share `d` darkens the sky
     behind the clouds by `RaysDarkest * (1 - exp(-depth * d /
     RaysDarkest))`: about `depth` times `d` for a faint shadow, never more
-    than `RaysDarkest` (0.5) of the sky, where `depth` is `RaysDepth` (10)
+    than `RaysDarkest` (0.35; 0.5 before B414) of the sky, where `depth` is `RaysDepth` (10)
     near 7 degrees up and above, `RaysDeepestAtHorizon` (1.5) times that at
     the horizon and below. These are chosen, not worked out from the air
     (B68 chose them deeper to look like the user's photograph; B70 took
     them down at the user's word that they were overdone). The shadowed
     air's own faint light and the multiple scattering
     are counted at `UnshadedScattering` (0.01) of the tables' value, so the
-    rays fade out smoothly where the earth's shadow takes the air. The
+    rays fade out smoothly where the earth's shadow takes the air.
+    The whole darkening is times how much the air at the eye catches the
+    shadows (B414, `Air.RaysCaught`, written as `_RaysFaded`, one less it):
+    real rays show only where haze or mist catches the light, and in clear
+    air they are faint. It is `RaysInClearAir` (0.2) in dry fair air and
+    rises smoothly to 1 as the air's haze (the damp air's reach, the
+    weather's thickening in dark and rain, or a fog bank's look) reaches
+    `RaysFullFrom` (0.6). The user, by the ice wall's low sun (W21): the
+    clouds' shadows "cast themselves on the sky" as dark bars across clear
+    blue; at humidity 0.35 they are now about a quarter as deep (0.28). Home's
+    own weather (humidity about 0.41) keeps 0.44 of them, its deep rays under
+    a sky full of cloud near as before (B70's approved dusk moved a mean 0.4
+    to 1 of 255 in `tools/views/sky/b414-rays-views.txt`). The
     cirrus's own sunlight goes where its point is in a cloud's shadow.
     The geometry is real: the rays fan from the sun and meet again at the
     point opposite (anticrepuscular rays). From a field of altocumulus near
