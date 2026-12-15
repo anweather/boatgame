@@ -47,13 +47,14 @@ octave of its noise and a looser edge, more so as its particle's alpha falls), w
 at its edge; with `_Cover` (`Village.FlameCover`, the valley's own) it darkens a little of what is behind it, so a flame
 by day reads orange, not washed out (premultiplied: `Blend One OneMinusSrcAlpha`, the round glow covers nothing), and fire
 flames draw after the smoke (`FlamesQueue` 3010). The ship's flames shrink and fade sooner late in life, so no detached
-petals float over her. The valley's flames, lights and smoke stand where the ground draws its fire, not at the cell
+petals float over her; her smoke is soft sheets (`_Sheet`, faded only within `SmokeFadesTo` 5 m of the eye, `_SheetFrom`/`_SheetTo`),
+not round balls. By day a flame keeps almost none of its halo, its edge crisper, deeper orange. The valley's flames, lights and smoke stand where the ground draws its fire, not at the cell
 itself (`ValleyCellLook.GroundWarp`/`DrawnAt`, the C# copy of `ValleyCells.hlsl`'s warp, inverted), so the flames sit on the
 glowing strip; a fire light has a width (`FireLights.Hold(..., wide)`, `_FireLightSoft`), the valley front's 6 m, so a
 front lights the ground round it evenly; smoke takes the fire's light mostly at night (`Smoke.shader` `Night()`), a column
 most at its foot; the valley's sheet smoke starts above the flames, rises slowly, leans far downwind and swells less, so
 it lies as a ragged bank low over the front and the near ground stays clear (letting it nearer the eye by night stood a
-lit column in front of the eye as an orange wall, round 4, undone); the columns fade from 40 m to 14 m from the eye. A torch's flame is one tongue leaning with the wind and flickering in size, with a
+lit column in front of the eye as an orange wall, round 4, undone); the columns fade from 40 m to 14 m from the eye. A torch's flame is one narrow tongue about twice its head's height, rising from the top of the head (`Torch.FlameAbove`), leaning with the wind and flickering in size, with a
 few sparks and a thin smoke (`Torch`). The burnt ground farther back is mottled grey and black with bare earth and streaks
 the fire spared along the wind (`GroundCells.Wind`, `_ValleyCellsWind`), its embers more and brighter. Views:
 `tools/views/near/x33-fire-views.txt` (X32's and the meadow by night turned toward its front); films

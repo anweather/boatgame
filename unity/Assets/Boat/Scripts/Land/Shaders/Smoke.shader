@@ -12,6 +12,8 @@ Shader "Boat/Smoke"
         [HideInInspector] _Glow ("", Float) = 0
         [HideInInspector] _Sheet ("", Float) = 0
         [HideInInspector] _Column ("", Float) = 0
+        [HideInInspector] _SheetFrom ("", Float) = 6
+        [HideInInspector] _SheetTo ("", Float) = 20
     }
     SubShader
     {
@@ -38,6 +40,8 @@ Shader "Boat/Smoke"
             float _Glow;
             float _Sheet;
             float _Column;
+            float _SheetFrom;
+            float _SheetTo;
 
             float SmokeHash(float3 p)
             {
@@ -108,7 +112,7 @@ Shader "Boat/Smoke"
                 float d = length(i.uv.xy - 0.5) * 2.0;
                 float puff = saturate(1.0 - d);
                 puff = lerp(puff * puff * (3.0 - 2.0 * puff), puff * puff, _Sheet);
-                puff *= lerp(1.0, smoothstep(6.0, 20.0, i.uv.z), _Sheet);
+                puff *= lerp(1.0, smoothstep(_SheetFrom, _SheetTo, i.uv.z), _Sheet);
                 clip(puff - 1e-3);
                 float2 dux = ddx(i.uv.xy), duy = ddy(i.uv.xy);
                 float3 dwx = ddx(i.world), dwy = ddy(i.world);

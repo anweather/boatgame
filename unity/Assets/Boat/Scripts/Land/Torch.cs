@@ -53,7 +53,7 @@ public class Torch : MonoBehaviour
         var main = t.flames.main;
         main.startLifetime = new ParticleSystem.MinMaxCurve(0.3f, 0.6f);
         main.startSpeed = 0f;
-        main.startSize = new ParticleSystem.MinMaxCurve(0.22f, 0.38f);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.15f, 0.25f);
         main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.62f, 0.2f), new Color(1f, 0.35f, 0.08f));
         main.simulationSpace = ParticleSystemSimulationSpace.World;
         main.maxParticles = 50;
@@ -80,7 +80,7 @@ public class Torch : MonoBehaviour
         r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         r.renderMode = ParticleSystemRenderMode.Stretch;
         r.velocityScale = 0.12f;
-        r.lengthScale = 1.25f;
+        r.lengthScale = 2f;
         t.sparks = Sparks(fire.transform, seed);
         t.wisps = Wisps(fire.transform, seed);
         All.Add(t);
@@ -208,7 +208,7 @@ public class Torch : MonoBehaviour
         emission.rateOverTimeMultiplier = FlamesRate * Mathf.Lerp(0.3f, 1f, Flame);
         var flick = flames.main;
         float sized = Mathf.Lerp(0.25f, 1f, Flame) * (0.55f + 0.6f * bright / Mathf.Max(Flame, 0.01f));
-        flick.startSize = new ParticleSystem.MinMaxCurve(0.27f * sized, 0.46f * sized);
+        flick.startSize = new ParticleSystem.MinMaxCurve(0.15f * sized, 0.25f * sized);
         var wind = theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(Head) * Lean, LeanMost) : Vector3.zero;
         Carry(flames, wind, Rise * Mathf.Lerp(0.5f, 1f, Flame));
         Carry(wisps, wind * 1.5f, 0.2f);
