@@ -1090,7 +1090,7 @@ mass times the tip's closing speed squared); `Knocks` says a blow of 40 J or mor
 `KnockedDown.Knock`): from 11 m/s at a boat hook's tip, 8.3 m/s at an oar's. Held, swung and heard, and which hand holds
 it, are the Unity half.
 
-## Fire harms the boat after its warning (X16, D24, D38; its core half)
+## Fire harms the boat after its warning (X16, D24, D38)
 
 `BoatFire` (core) owns a boat's patches (`BoatPatches`) beside her step: one a boat, on the host, made with her design,
 her patches, her step's `Bilge` and `Sails`. `Step(rain, sun, wind, heel, seaAt, spray)` is one patches step (0.25 s,
@@ -1112,8 +1112,10 @@ Charring and smoke come first (`FirstSmoke`, `SmokedAt`); a patch burnt through 
   (`Holes`, `Leaks`, `LeakLitres`) into `Bilge.holed`, so the water aboard is the keeper's and a guest's copy shows it.
   A patch under her waterline leaks 3.9 L/s, one over it nothing upright and its share once heeled or a crest puts it
   under (`HullLeakTests`). The berg's strike no longer adds a capped fight's leak (`Bilge.Fought`) to a boat with
-  patches; one with none (the canoe) keeps it. Burnt-through hull patches are not yet counted in play (they harm only
-  `harmAfter` after their first smoke, which `PatchesShown` does not track).
+  patches; one with none (the canoe) keeps it. Burnt-through hull patches count too (X16): `FireHarm` (below) tracks
+  each patch's first smoke on the ship's own set in play, so one harms `harmAfter` after it; a leak wakes a resting
+  ship (`BoatAfloat.Stir`), since a resting ship skips her step and her bilge with it. Moored at her pier and woken she
+  is thrown and rolled whatever wakes her (B416, the PC's lane).
 - **Drawn (B375):** a broken hull patch is written with alpha `ThereAndBroken` (240) and the hull patches within
   `NearAlong` columns and `NearAcross` rows of it with `NearABreak` (248), unless fire has marked them (`MarkOf`: a
   burnt neighbour keeps its char; `HullHoleMarkTests`). `KitPatches.hlsl` draws that zone torn: the hole follows the
@@ -1135,6 +1137,24 @@ Charring and smoke come first (`FirstSmoke`, `SmokedAt`); a patch burnt through 
   holds it for every floor patch of the ship). `Drops(at, size)`: a thing that wide lying there falls through when
   every floor patch under it is burnt through and past `harmAfter` (a 0.3 m thing through a burnt disc of a dozen
   patches, a 1.5 m one not). A deck hole leaks nothing by itself: the water X16 lets in comes by the hull's holes.
+
+**In play (X16's Unity half):** the harm is `FireHarm` (core), pulled out of `BoatFire` (which keeps its members and runs
+one), run on the ship's own patches by `PatchesShown.HarmOf()`, no second fire step: on the keeper every `LeaksEvery`
+`Watch` then `Harm` (the hull's holes into the bilge, a sail's burnt share off its area, a mast burnt through all round
+split, `Sail.SplitMast`); on a guest `Watch` and `Rig` alone (the set's clock comes with the keeper's shares), so the
+mast falls on every machine. `ShipLook` stands each mast, its tops, crow's nest, rope ladders, yards and furled sail on
+a pivot of its own (`Mast i`, at the mast's foot); once `MastDown`, it falls to the low side to `MastLies` (80 degrees)
+under `MastFallPull` (about 2.5 s), its foot rising to the deck as it goes, the cloth rig's sail on it hidden, and the
+boat says so. The burning patches' flames and char stay where the mast stood (patches are drawn in the ship's frame).
+`tools/measure/boats/mast-fire.mjs` lights the deck at the main mast's foot with the ship laid in open water and
+writes the table (`--fight 60`: two hands douse from the second minute):
+
+| left alone | sail gone | hull holed | first leak | mast down | water at the fall |
+|---|---|---|---|---|---|
+| alone | 2.5 to 3 min | 5 min | 6.5 min | 8.8 min | 1.3 to 2.5 m3 |
+| two buckets from minute 2 | 2.5 to 3 min | 5.5 min | 8 min | 9.5 min | 2.1 m3 |
+
+Two buckets halve the flames but do not save her (the fire's own pace, X20's ten minutes).
 
 `StillSea(level, heel)` is a flat sea in her frame for the core; in play it is the sea's height at each patch in the
 hull's frame. **Unity's half (X16's other half):** `Boat` makes one `BoatFire` on the host with `BoatPatches` for her

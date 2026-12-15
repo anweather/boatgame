@@ -264,6 +264,30 @@ public class BoatFireTests
     }
 
     [Test]
+    public void AGuestsCopyWatchingAndRiggingAloneSeesTheMastFallAsTheKeepersDoesAndLeaksNothing()
+    {
+        var set = BoatPatches.Raft();
+        var a = new Afloat(BoatDesign.Raft, set);
+        var guest = new FireHarm(set, null, 1);
+        var mast = Skin(set, BoatPatches.Part.Mast);
+        set.Light(mast.At(0, 0));
+        float keeperDown = float.NaN, guestDown = float.NaN;
+        for (int s = 0; s < 4 * 1500 && (float.IsNaN(keeperDown) || float.IsNaN(guestDown)); s++)
+        {
+            a.harm.Step(0f, Sun, Wind, 0f, BoatFire.StillSea(a.Level, 0f), 0f);
+            guest.Watch();
+            guest.Rig();
+            if (float.IsNaN(keeperDown) && a.harm.MastDown(0)) keeperDown = a.harm.Seconds;
+            if (float.IsNaN(guestDown) && guest.MastDown(0)) guestDown = guest.Seconds;
+        }
+        Assert.IsFalse(float.IsNaN(guestDown), "the guest's mast falls");
+        Assert.AreEqual(keeperDown, guestDown, "when the keeper's does");
+        Assert.AreEqual(guestDown, (float)guest.MastFellAt(0), 1e-3f);
+        Assert.AreEqual(0, guest.Holes);
+        Assert.AreEqual(0f, guest.HoleLitres, "rigging alone puts no water in a bilge");
+    }
+
+    [Test]
     public void ABurntThroughDeckOpensOntoTheDeckBelowOrHerHoldNeverTheSea()
     {
         var set = BoatPatches.Ship();
