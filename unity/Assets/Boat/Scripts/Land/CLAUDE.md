@@ -47,7 +47,7 @@ octave of its noise and a looser edge, more so as its particle's alpha falls), w
 at its edge; with `_Cover` (`Village.FlameCover`, the valley's own) it darkens a little of what is behind it, so a flame
 by day reads orange, not washed out (premultiplied: `Blend One OneMinusSrcAlpha`, the round glow covers nothing), and fire
 flames draw after the smoke (`FlamesQueue` 3010). The ship's flames shrink and fade sooner late in life, so no detached
-petals float over her; her smoke is soft sheets (`_Sheet`, faded only within `SmokeFadesTo` 5 m of the eye, `_SheetFrom`/`_SheetTo`),
+petals float over her; her smoke is soft sheets (`_Sheet`, smaller and fewer (they cost the frame), faded from `SmokeFadesTo` 8 m to 3 m of the eye, `_SheetFrom`/`_SheetTo`),
 not round balls. By day a flame keeps almost none of its halo, its edge crisper, deeper orange. The valley's flames, lights and smoke stand where the ground draws its fire, not at the cell
 itself (`ValleyCellLook.GroundWarp`/`DrawnAt`, the C# copy of `ValleyCells.hlsl`'s warp, inverted), so the flames sit on the
 glowing strip; a fire light has a width (`FireLights.Hold(..., wide)`, `_FireLightSoft`), the valley front's 6 m, so a

@@ -8,7 +8,7 @@ public class PatchesShown : MonoBehaviour
 
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
 
-    public const float CellSize = 0.25f, WritesEvery = 0.25f, EmitsEvery = 0.1f, FlamesAtOnce = 90, SmokesAtOnce = 14, SoaksEvery = 2f;
+    public const float CellSize = 0.25f, WritesEvery = 0.25f, EmitsEvery = 0.1f, FlamesAtOnce = 90, SmokesAtOnce = 10, SoaksEvery = 2f;
     public const int SailReach = 3;
     public const float FlatWithin = 0.02f, AboveTheHold = 0.3f;
     public const byte There = 255, ThereAndOpens = 160, ThereAndBroken = 240, NearABreak = 248;
@@ -233,7 +233,7 @@ public class PatchesShown : MonoBehaviour
         fade.color = g;
         var grow = ps.sizeOverLifetime;
         grow.enabled = true;
-        grow.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.6f), new Keyframe(0.3f, name.Contains("smoke") ? 1.4f : 1f), new Keyframe(1f, name.Contains("smoke") ? 3f : 0.2f)));
+        grow.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.6f), new Keyframe(0.3f, name.Contains("smoke") ? 1.4f : 1f), new Keyframe(1f, name.Contains("smoke") ? 2.6f : 0.2f)));
         var r = go.GetComponent<ParticleSystemRenderer>();
         r.sharedMaterial = material;
         r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -241,7 +241,7 @@ public class PatchesShown : MonoBehaviour
         return ps;
     }
 
-    public const float SmokeAbove = 0.5f, SmokeFadesFrom = 1.5f, SmokeFadesTo = 5f;
+    public const float SmokeAbove = 0.5f, SmokeFadesFrom = 3f, SmokeFadesTo = 8f;
 
     static void Flames(ParticleSystem ps)
     {
@@ -579,7 +579,7 @@ public class PatchesShown : MonoBehaviour
             if (smoking++ > SmokesAtOnce) break;
             ep.position = transform.TransformPoint(Set.PlaceOf(i)) + Vector3.up * (steams ? 0.3f : SmokeAbove);
             ep.velocity = Vector3.up * (steams ? 1.1f : 1.3f) + (theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(ep.position) * 0.25f, 2f) : Vector3.zero);
-            ep.startSize = steams ? 0.5f : 2.2f * Mathf.Lerp(1f, grown, 0.8f);
+            ep.startSize = steams ? 0.5f : 1.7f * Mathf.Lerp(1f, grown, 0.8f);
             ep.startLifetime = steams ? 1.6f : 6f * climbs;
             ep.startColor = steams ? new Color(0.95f, 0.95f, 0.95f, 0.6f) : new Color(0.18f, 0.17f, 0.16f, 0.8f);
             smoke.Emit(ep, 1);
