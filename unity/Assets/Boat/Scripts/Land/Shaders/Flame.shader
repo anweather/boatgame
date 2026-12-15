@@ -131,8 +131,9 @@ Shader "Boat/Flame"
                 float root = sqrt(saturate((y + 0.03) / 0.3));
                 float width = root * pow(saturate(1.0 - y), 0.75) * 0.92;
                 float tear = 0.8 + 1.6 * y;
+                float day = saturate(dot(_MainLightColor.rgb, float3(0.3, 0.59, 0.11)) * 1.5);
                 float halo = saturate(1.0 - length(float2(x * 0.85, (y - 0.32) * 1.5)));
-                halo *= halo * 0.22;
+                halo *= halo * 0.22 * (1.0 - 0.85 * day);
                 float bodyMost = 1.0 - max(abs(x) - 0.4 * y * y, 0.0) / max(width, 0.02);
                 [branch] if (bodyMost + 0.5 * tear + 0.1 <= 0.0)
                 {
@@ -147,7 +148,7 @@ Shader "Boat/Flame"
                 float body = 1.0 - abs(x - sway) / max(width, 0.02);
                 float torn = body + (n - 0.5) * tear + (fine - 0.5) * 0.35 * y;
                 float fading = 1.0 - saturate(i.color.a * 1.3);
-                float lick = smoothstep(-0.08 + 0.3 * fading, 0.75 + 0.2 * fading, torn) * smoothstep(0.0, 0.1, y + 0.02);
+                float lick = smoothstep(-0.08 + 0.3 * fading + 0.12 * day, 0.75 + 0.2 * fading - 0.35 * day, torn) * smoothstep(0.0, 0.1, y + 0.02);
                 float wisp = lerp(1.0, smoothstep(0.3, 0.8, fine * 0.6 + n * 0.6), saturate(smoothstep(0.35, 0.9, y) + fading));
                 lick *= wisp;
                 float heat = saturate(torn * (1.2 - y * 1.05)) * saturate(i.color.a * 1.3);
@@ -159,7 +160,6 @@ Shader "Boat/Flame"
                 float soft = i.color.a * SoftOnTheGround(i);
                 float a = saturate(lick + halo) * soft;
                 half3 lit = (rgb * lick + glow) / max(lick + halo, 1e-3);
-                float day = saturate(dot(_MainLightColor.rgb, float3(0.3, 0.59, 0.11)) * 1.5);
                 lit *= lerp(1.0, half3(0.75, 0.62, 0.5), day * step(1e-3, _Cover));
                 return half4(lit * a, saturate(lick * _Cover * (1.0 + day) * (0.4 + heat)) * soft);
             }

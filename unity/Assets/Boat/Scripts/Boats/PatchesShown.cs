@@ -184,6 +184,7 @@ public class PatchesShown : MonoBehaviour
         Flames(flames);
         var smokeShader = Shader.Find("Boat/Smoke");
         smoke = Particles("Ship smoke", smokeShader != null ? new Material(smokeShader) { hideFlags = HideFlags.DontSave } : null, 300);
+        if (smoke.GetComponent<ParticleSystemRenderer>().sharedMaterial is { } sheet) sheet.SetFloat("_Sheet", 1f);
         var lightGo = new GameObject("Ship fire's light");
         lightGo.transform.SetParent(transform, false);
         glow = lightGo.AddComponent<Light>();
@@ -573,9 +574,9 @@ public class PatchesShown : MonoBehaviour
             if (smoking++ > SmokesAtOnce) break;
             ep.position = transform.TransformPoint(Set.PlaceOf(i)) + Vector3.up * (steams ? 0.3f : SmokeAbove);
             ep.velocity = Vector3.up * (steams ? 1.1f : 1.3f) + (theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(ep.position) * 0.25f, 2f) : Vector3.zero);
-            ep.startSize = steams ? 0.5f : 1.6f * Mathf.Lerp(1f, grown, 0.8f);
+            ep.startSize = steams ? 0.5f : 2.2f * Mathf.Lerp(1f, grown, 0.8f);
             ep.startLifetime = steams ? 1.6f : 6f * climbs;
-            ep.startColor = steams ? new Color(0.95f, 0.95f, 0.95f, 0.6f) : new Color(0.2f, 0.19f, 0.18f, 0.9f);
+            ep.startColor = steams ? new Color(0.95f, 0.95f, 0.95f, 0.6f) : new Color(0.2f, 0.19f, 0.18f, 0.55f);
             smoke.Emit(ep, 1);
         }
         smokeStride++;

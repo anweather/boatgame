@@ -87,7 +87,7 @@ public class Torch : MonoBehaviour
         return t;
     }
 
-    public const float FlamesRate = 34f, SparksRate = 2.5f, WispsRate = 5f, Lean = 0.12f, LeanMost = 0.8f, Rise = 0.9f;
+    public const float FlamesRate = 34f, SparksRate = 2.5f, WispsRate = 5f, Lean = 0.12f, FlameAbove = 0.1f, LeanMost = 0.8f, Rise = 0.9f;
 
     static ParticleSystem Part(string name, Transform head, uint seed, int most)
     {
@@ -200,6 +200,7 @@ public class Torch : MonoBehaviour
         float hour = theSky.Here ? theSky.Hour : 12f;
         glow.enabled = now && Torches.LitByTheVillage(hour);
         if (!now) return;
+        flames.transform.position = Head + Vector3.up * FlameAbove;
         float bright = Bright;
         glow.intensity = (Thing != null && Thing.State == LooseState.Stood && Torches.OnAPost(Thing.Slot) ? Torches.PostLamp : Torches.Lamp) * bright;
         glow.range = 22f * Mathf.Sqrt(Torches.Size) * Mathf.Lerp(0.4f, 1f, Flame);
