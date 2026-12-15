@@ -444,6 +444,10 @@
     <GameModuleFile Include="$(Game)Sea/Whirlpools.cs"                                   Module="sea" />
     <GameModuleFile Include="$(Game)Look/BirdKind.cs"                                    Module="look" />
     <GameModuleFile Include="$(Game)Look/FallenPalms.cs"                                 Module="look" />
+    <GameModuleFile Include="$(Game)Look/FireFlow.cs"                                    Module="look" />
+    <GameModuleFile Include="$(Game)Look/FireFrames.cs"                                  Module="look" />
+    <GameModuleFile Include="$(Game)Look/FireRecipe.cs"                                  Module="look" />
+    <GameModuleFile Include="$(Game)Look/FireSheet.cs"                                   Module="look" />
     <GameModuleFile Include="$(Game)Look/FishKind.cs"                                    Module="look" />
     <GameModuleFile Include="$(Game)Look/FloraPiece.cs"                                  Module="look" />
     <GameModuleFile Include="$(Game)Look/FloraSection.cs"                                Module="look" />

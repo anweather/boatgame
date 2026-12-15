@@ -119,6 +119,10 @@
     <Compile Include="$(Game)Look/FloraSection.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/FallenPalms.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/SwayPlan.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Look/FireRecipe.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Look/FireFlow.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Look/FireFrames.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Look/FireSheet.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)BoatPlan/Grip.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)BoatPlan/Grips.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)BoatPlan/OwnRaftPlan.cs" Link="Game/%(Filename)%(Extension)" />
