@@ -86,6 +86,18 @@ its halo takes the ramp's dull red; by day it is lifted 2.2 times (`DayLift`), a
 camera (`Sky/GlowShown`, its numbers `Sky/GlowLook`: threshold 1.1, so a white cloud or sail does not glow; quarter-size
 start), with the camera's post-processing on for it (the game had none). `-no-glow` leaves both off, to measure them.
 
+The fire's experiments (X40, the user: "do a few different options here and experiment"), on their branch for the
+user's pick, never the default: `-fire a|b|c|d|e` (`World/FireOption`; `FireOption.Choose` in the Editor,
+`boat-fire-look.mjs --fire`). A is today's tongues. The others give the bonfire, the torch, the ship and the meadow a
+copy of the flame material with `_FireMode` and the fire's own baked sheet (`Resources/Fire`, X37), billboard particles
+with a stable random and age in `TEXCOORD0.zw` (`FireOption.Streams`), the bonfire few big long-lived particles
+(`FireOption.Bonfire`: 8, C 3, D 6) and the torch a few that follow its head (`FireOption.Torch`); the hearths, the
+huts and the meteor stay A. In `Shaders/FireOptions.hlsl`: B the flipbook, two frames slid along their motion and
+blended; C a rising volume marched 20 steps through an ellipsoid inside each particle, carved by rising noise and cut
+by the scene's depth; D domain-warped noise cards (two noises at scales 2 and 4 multiplied, a squashed upward scroll, a
+hard edge and a thin band at a lower level for the sheets, a noise-bent height cut, heat by how far past the edge);
+E the flipbook carved by D's sheets. Views `tools/views/near/x40-fire-views.txt`; sheet `unity/Builds/pictures/X40/`.
+
 A volumetric fire (a box marched through, 32 steps of rising noise) was tried on the village's fire at 6 m at night
 (`unity/Builds/pictures/X31/volume-trial/`): smoother, but one lump with no separate licks and a flat top where its box
 ends, a box a fire to place and a march over every pixel it covers; not clearly better than the tongues, so not kept.
