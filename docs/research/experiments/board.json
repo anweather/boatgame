@@ -317,5 +317,27 @@
   "verdict": "",
   "result": "",
   "path": ""
+ },
+ {
+  "issue": 1134,
+  "theme": "boats",
+  "question": "would a luffing or let-go sail drawn as a small cloth of points (Verlet, its seams held to length) flog and swing with the roll like a real one, where now its shiver is sums of sines over a fixed shape?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1135,
+  "theme": "boats",
+  "question": "would the boats' lines drawn as short ropes of points hang, swing with the roll and lie in the water, where now a let-go sheet is a straight line and the painter a sine sag?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
  }
 ]
