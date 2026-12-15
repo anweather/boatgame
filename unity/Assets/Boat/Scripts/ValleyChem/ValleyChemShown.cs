@@ -490,7 +490,7 @@ public class ValleyChemShown : MonoBehaviour
 
     public const float ColumnsEvery = 0.9f, ColumnLean = 1.6f, ColumnLong = 3f;
     public const int ColumnsMost = 90;
-    public const float FlameScreenMost = 0.06f;
+    public const float FlameScreenMost = 0.04f;
     static readonly Color ColumnColour = new(0.78f, 0.77f, 0.75f, 0.9f);
     int spotsHeld;
 

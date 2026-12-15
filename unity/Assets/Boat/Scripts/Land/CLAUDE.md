@@ -34,11 +34,13 @@ things, the sails and the players keep Unity's point lights. The one great fire 
 valley's) lights the sea through `FireLooks.Far`, the sea's last `_FireAt`. The valley's front is a wall of low wide
 flames sized to how many burning cells each emitted flame stands for (`ValleyChemShown.FrontWidth`) with a taller
 tongue at about one cell in five, its smoke a pale sheet (`Smoke.shader` `_Sheet`: soft billows, a wide edge, big
-puffs leaning with the wind) lit warm from below; its burnt ground black where it still burns or smokes, grey ash in
+puffs leaning with the wind, faded within a few metres of the eye) lit warm from below, and over it a few tall soft columns rising and leaning downwind from where the front's lights are (`ValleyChemShown.RaiseColumns`, `Smoke.shader` `_Column`: one stretched particle a column, billowing by noise in the shader, faded from 40 m to 12 m from the eye so none walls off the view; at most 90); a valley flame fills at most 6% of the screen (`FlameScreenMost`), so near ones stay tongues; smoke is lit from below in a redder orange than the flames (a yellow light on grey smoke against a blue night reads olive); its burnt ground black where it still burns or smokes, grey ash in
 soft drifts farther back, singed tufts in clumps and embers glowing in the smoking char. The ship's fire grows with how
 much of her burns (`PatchesShown.Grown`, from 600 burning patches to three times at 5400): bigger, longer flames, more
-smoke, a brighter, wider light, and tall gathered flames at her highest burning patches; her burning planks are dark
-char glowing in a network of cracks (`KitPatches.hlsl`), not lit whole. Films: `tools/views/near/x32-fire-films.txt`.
+smoke, a brighter, wider light. Her flames rise from her deck and rails (`PatchesShown.OnTop`, the patches of no hull
+side, mast or sail), gathered into big sheets leaning downwind; down her sides and up her masts only small tongues where a
+plank burns through (`SideTongues`); her smoke dark, lit orange from below. Her burning planks are dark char glowing in
+cracks only in slow-drifting hot zones (`KitPatches.hlsl`), plain char between, not lit whole. Films: `tools/views/near/x32-fire-films.txt`.
 
 A volumetric fire (a box marched through, 32 steps of rising noise) was tried on the village's fire at 6 m at night
 (`unity/Builds/pictures/X31/volume-trial/`): smoother, but one lump with no separate licks and a flat top where its box

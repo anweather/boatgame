@@ -543,12 +543,22 @@ public class PatchesShown : MonoBehaviour
             uint h = (uint)(i * 2654435761u) ^ (uint)(burnStride * 40503);
             float u = (h & 1023) / 1023f, v = ((h >> 10) & 1023) / 1023f, k = ((h >> 20) & 1023) / 1023f;
             ep.position = w + new Vector3(u - 0.5f, 0.05f, v - 0.5f) * 0.25f;
-            ep.velocity = Vector3.up * (1.3f + 0.9f * k) * climbs + (theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(w) * 0.12f, 0.8f) : Vector3.zero);
-            ep.startSize = (0.34f + 0.36f * u) * (w.y < lastTop - BelowTheTop ? Mathf.Lerp(1f, grown, 0.4f) : grown);
-            ep.startLifetime = (0.55f + 0.45f * v) * Mathf.Lerp(1f, climbs, 0.6f);
             ep.startColor = Color.white;
-            flames.Emit(ep, 2);
-            lit.Add(w);
+            if (OnTop(i))
+            {
+                ep.velocity = Vector3.up * (1.3f + 0.9f * k) * climbs + (theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(w) * 0.12f, 0.8f) : Vector3.zero);
+                ep.startSize = (0.34f + 0.36f * u) * grown;
+                ep.startLifetime = (0.55f + 0.45f * v) * Mathf.Lerp(1f, climbs, 0.6f);
+                flames.Emit(ep, 2);
+                lit.Add(w);
+            }
+            else if (k < SideTongues)
+            {
+                ep.velocity = Vector3.up * (0.7f + 0.5f * k);
+                ep.startSize = 0.16f + 0.14f * u;
+                ep.startLifetime = 0.35f + 0.25f * v;
+                flames.Emit(ep, 1);
+            }
         }
         burnStride++;
         Gathered(grown, climbs, ep);
@@ -561,9 +571,9 @@ public class PatchesShown : MonoBehaviour
             if (smoking++ > SmokesAtOnce) break;
             ep.position = transform.TransformPoint(Set.PlaceOf(i)) + Vector3.up * 0.3f;
             ep.velocity = Vector3.up * 1.1f + (theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(ep.position) * 0.25f, 2f) : Vector3.zero);
-            ep.startSize = steams ? 0.5f : 1.15f * Mathf.Lerp(1f, grown, 0.7f);
-            ep.startLifetime = steams ? 1.6f : 5f * climbs;
-            ep.startColor = steams ? new Color(0.95f, 0.95f, 0.95f, 0.6f) : new Color(0.55f, 0.52f, 0.5f, 0.85f);
+            ep.startSize = steams ? 0.5f : 1.6f * Mathf.Lerp(1f, grown, 0.8f);
+            ep.startLifetime = steams ? 1.6f : 6f * climbs;
+            ep.startColor = steams ? new Color(0.95f, 0.95f, 0.95f, 0.6f) : new Color(0.3f, 0.28f, 0.27f, 0.9f);
             smoke.Emit(ep, 1);
         }
         smokeStride++;
@@ -582,31 +592,40 @@ public class PatchesShown : MonoBehaviour
     }
 
     public const int FlamesMost = 700;
-    public const float GrowsFrom = 600f, GrowsMost = 3f, GatheredEach = 12f, BelowTheTop = 2.5f;
+    public const float GrowsFrom = 600f, GrowsMost = 3f, GatheredEach = 12f, SideTongues = 0.35f, SheetLean = 0.3f;
 
+    static readonly Color SheetColour = new(1f, 0.9f, 0.8f, 0.7f);
     readonly List<Vector3> lit = new();
-    float lastTop = float.MinValue;
+    bool[] onTop;
+
+    public static bool OpenDeck(string skin) => skin.EndsWith(" deck", System.StringComparison.Ordinal) && skin != LowerDeck;
+    const string LowerDeck = "lower deck";
+
+    bool OnTop(int i)
+    {
+        if (onTop == null)
+        {
+            onTop = new bool[Set.Count];
+            for (int p = 0; p < onTop.Length; p++) onTop[p] = OpenDeck(Set.SkinOf(p).name);
+        }
+        return i < onTop.Length && onTop[i];
+    }
 
     void Gathered(float grown, float climbs, ParticleSystem.EmitParams ep)
     {
-        int many = Mathf.RoundToInt(GatheredEach * (grown - 1f));
+        int many = Mathf.RoundToInt(GatheredEach * (grown - 0.5f));
         if (many <= 0 || lit.Count == 0) return;
-        float top = 0f;
-        foreach (var w in lit) top += w.y;
-        top /= lit.Count;
-        lastTop = top + BelowTheTop;
-        int every = Mathf.Max(1, lit.Count / (many * 3));
+        int every = Mathf.Max(1, lit.Count / many);
         for (int i = burnStride % every, made = 0; i < lit.Count && made < many; i += every)
         {
             var w = lit[i];
-            if (w.y < top) continue;
             uint h = (uint)(i * 2246822519u) ^ (uint)(burnStride * 3266489917u);
             float u = (h & 1023) / 1023f, v = ((h >> 10) & 1023) / 1023f;
             ep.position = w + new Vector3(u - 0.5f, 0.1f, v - 0.5f) * 0.8f;
-            ep.velocity = Vector3.up * (2.2f + 1.2f * u) * climbs + (theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(w) * 0.15f, 1.2f) : Vector3.zero);
-            ep.startSize = (1.1f + 0.8f * v) * grown;
-            ep.startLifetime = (0.9f + 0.4f * u) * climbs;
-            ep.startColor = Color.white;
+            ep.velocity = Vector3.up * (2.2f + 1.2f * u) * climbs + (theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(w) * SheetLean, 2f) : Vector3.zero);
+            ep.startSize = (0.9f + 0.6f * v) * grown;
+            ep.startLifetime = (1f + 0.5f * u) * climbs;
+            ep.startColor = SheetColour;
             flames.Emit(ep, 1);
             made++;
         }
