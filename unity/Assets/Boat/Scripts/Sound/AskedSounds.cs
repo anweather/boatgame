@@ -71,6 +71,10 @@ public sealed class AskedSounds : Sounds.IAnswer
         })),
         ["Peg: knock"] = new Made("Peg", () => Noise.Once("Peg: knock", 0.3f, 443u, (ref Maker m) =>
             Noise.Knock(m.t, 520f, 0.04f) + 0.5f * Noise.Knock(m.t, 830f, 0.025f) + 0.4f * m.White() * Noise.Decay(m.t, 0.003f))),
+        ["Pole: strike"] = new Made("Pole", () => Noise.Once("Pole: strike", 0.35f, 487u, (ref Maker m) =>
+            Noise.Knock(m.t, 210f, 0.06f) + 0.7f * Noise.Knock(m.t, 340f * 1.02f, 0.04f) + 0.35f * Noise.Knock(m.t, 95f, 0.09f) + 0.6f * m.White() * Noise.Decay(m.t, 0.006f))),
+        ["Pole: fend"] = new Made("Pole", () => Noise.Once("Pole: fend", 0.25f, 491u, (ref Maker m) =>
+            0.8f * Noise.Knock(m.t, 140f, 0.07f) + 0.4f * Noise.Knock(m.t, 260f, 0.04f) + 0.25f * m.White() * Noise.Decay(m.t, 0.01f))),
         ["Charm: swell"] = new Made("Charm", () => Noise.Once("Charm: swell", 0.8f, 471u, (ref Maker m) =>
         {
             m.a += (m.White() - m.a) * 0.04f;

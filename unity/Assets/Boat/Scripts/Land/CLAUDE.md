@@ -303,6 +303,11 @@ stand-ins leave it out; `-no-small-standins` draws them at every distance as bef
   one a hand (below).
 - sandcastle moulds: ids 60 (by the village's dock) and 61 (by the wreck),
   from 100 after a load, one a hand (below).
+- poles (B294, `Poles`): ids 1010 (a boat hook) and 1011 (a spare oar), lying on the village's dock head (`Poles.SetPlace`
+  in `Village.Dock`), one a hand, held out along the look from the hip (`Poles.Along`, pitched 35° up to 70° down,
+  `Poles.Grip`, `Poles.Middle`); `Loose.Back` is how far the pole slides back in the hand when its tip presses on
+  something (at most `Poles.MostBack`, 0.4 of its length) and `Loose.BackDrawn` the slide it was last drawn with.
+  What it does held is `Boats/PolesHeld`.
 
 A thing is one of:
 

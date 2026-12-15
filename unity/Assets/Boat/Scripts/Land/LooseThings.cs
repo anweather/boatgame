@@ -135,9 +135,9 @@ public class LooseThings : MonoBehaviour
 
     public Loose MakeNew(LooseKind kind, Vector3 at, Quaternion turn) => MakeThing(kind, nextId++, at, turn);
 
-    public Loose MakeThing(LooseKind kind, int id, Vector3 at, Quaternion turn) => kind == LooseKind.Flax ? MakeBundle(id, at, turn) : kind == LooseKind.Torch ? MakeTorch(id, at, turn) : kind == LooseKind.Mould ? MakeMould(id, at, turn) : kind == LooseKind.Timber ? MakeTimber(id, at, turn) : kind == LooseKind.Resin ? MakeResin(id, at, turn) : kind == LooseKind.Fish ? MakeFish(id, at, turn) : MakeSail(kind, id, at, turn);
+    public Loose MakeThing(LooseKind kind, int id, Vector3 at, Quaternion turn) => kind == LooseKind.Flax ? MakeBundle(id, at, turn) : kind == LooseKind.Torch ? MakeTorch(id, at, turn) : kind == LooseKind.Mould ? MakeMould(id, at, turn) : kind == LooseKind.Timber ? MakeTimber(id, at, turn) : kind == LooseKind.Resin ? MakeResin(id, at, turn) : kind == LooseKind.Fish ? MakeFish(id, at, turn) : kind is LooseKind.Hook or LooseKind.Oar ? MakePole(kind, id, at, turn) : MakeSail(kind, id, at, turn);
 
-    public static bool Made(int kind) => kind == (int)LooseKind.Flax || kind == (int)LooseKind.OldSail || kind == (int)LooseKind.WovenSail || kind == (int)LooseKind.Torch || kind == (int)LooseKind.Mould || kind == (int)LooseKind.Timber || kind == (int)LooseKind.Resin || kind == (int)LooseKind.Fish;
+    public static bool Made(int kind) => kind == (int)LooseKind.Flax || kind == (int)LooseKind.OldSail || kind == (int)LooseKind.WovenSail || kind == (int)LooseKind.Torch || kind == (int)LooseKind.Mould || kind == (int)LooseKind.Timber || kind == (int)LooseKind.Resin || kind == (int)LooseKind.Fish || kind == (int)LooseKind.Hook || kind == (int)LooseKind.Oar;
 
     static Material Wood()
     {
@@ -203,6 +203,51 @@ public class LooseThings : MonoBehaviour
         x.Moved = true;
         nextId = Mathf.Max(nextId, id + 1);
         return x;
+    }
+
+    public Loose MakePole(LooseKind kind, int id, Vector3 at, Quaternion turn)
+    {
+        var pole = Poles.Of(kind);
+        var go = new GameObject(kind == LooseKind.Oar ? "Oar" : "Boat hook");
+        go.transform.SetPositionAndRotation(at, turn);
+        var solid = go.AddComponent<CapsuleCollider>();
+        solid.direction = 2;
+        solid.radius = Poles.Thick * 0.5f;
+        solid.height = pole.length;
+        var shaft = Bare(go.transform, PrimitiveType.Cylinder, "Shaft", new Vector3(Poles.Thick, pole.length * 0.5f, Poles.Thick), Quaternion.Euler(90f, 0f, 0f));
+        shaft.sharedMaterial = BuildingKit.Of(KitLook.Pole);
+        float tip = pole.length * 0.5f;
+        if (kind == LooseKind.Oar)
+        {
+            var blade = Bare(go.transform, PrimitiveType.Cube, "Blade", new Vector3(0.16f, 0.025f, 0.7f), Quaternion.identity);
+            blade.transform.localPosition = new Vector3(0f, 0f, tip - 0.35f);
+            blade.sharedMaterial = BuildingKit.Of(KitLook.Pole);
+        }
+        else
+        {
+            var spike = Bare(go.transform, PrimitiveType.Cylinder, "Spike", new Vector3(0.025f, 0.09f, 0.025f), Quaternion.Euler(90f, 0f, 0f));
+            spike.transform.localPosition = new Vector3(0f, 0f, tip + 0.06f);
+            spike.sharedMaterial = BuildingKit.Of(KitLook.Opening);
+            var hook = Bare(go.transform, PrimitiveType.Cylinder, "Hook", new Vector3(0.022f, 0.07f, 0.022f), Quaternion.Euler(-40f, 0f, 0f));
+            hook.transform.localPosition = new Vector3(0f, 0.05f, tip - 0.02f);
+            hook.sharedMaterial = BuildingKit.Of(KitLook.Opening);
+        }
+        var x = Add(go.transform, kind, pole.mass, Poles.Thick * 0.5f, id);
+        nextId = Mathf.Max(nextId, id + 1);
+        return x;
+    }
+
+    public void MakePoles()
+    {
+        if (!Poles.Placed) return;
+        for (int i = 0; i < Poles.Places; i++)
+        {
+            int id = Poles.FirstId + i;
+            if (Find(id) != null) continue;
+            var x = MakeThing(Poles.KindAt(i), id, Poles.PlaceAt(i), Poles.PlaceTurn(i));
+            x.Body.isKinematic = true;
+            x.Moved = false;
+        }
     }
 
     public Loose MakeResin(int id, Vector3 at, Quaternion turn)
@@ -1051,6 +1096,14 @@ public class LooseThings : MonoBehaviour
             return;
         }
         float side = x.Hand == 0 ? -1f : 1f;
+        if (x.IsPole)
+        {
+            var along = Poles.Along(look);
+            var grip = Poles.Grip(eyes, look, side);
+            x.BackDrawn = x.Back;
+            x.transform.SetPositionAndRotation(Poles.Middle(grip, along, x.Pole.length, x.BackDrawn), Quaternion.LookRotation(along, Vector3.up));
+            return;
+        }
         if (x.IsTorch)
         {
             x.transform.SetPositionAndRotation(eyes + upright * Vector3.Scale(TorchCarried, new Vector3(side, 1f, 1f)), upright * Quaternion.Euler(-35f, side * 8f, 0f));

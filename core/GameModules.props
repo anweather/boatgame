@@ -470,6 +470,7 @@
     <GameModuleFile Include="$(Game)BoatPlan/Fin.cs"                                     Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/Grip.cs"                                    Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/Grips.cs"                                   Module="boatplan" />
+    <GameModuleFile Include="$(Game)BoatPlan/HeldPole.cs"                                Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/HullPlan.cs"                                Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/HullWater.cs"                               Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/HullWaterParameters.cs"                     Module="boatplan" />
@@ -521,7 +522,6 @@
     <GameModuleFile Include="$(Game)Boats/CrewStub.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/CrewSums.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/FireHarm.cs"                                   Module="boats" />
-    <GameModuleFile Include="$(Game)Boats/HeldPole.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ICrew.cs"                                      Module="boats" />
     <GameModuleFile Include="$(Game)Boats/LineChafe.cs"                                  Module="boats" />
     <GameModuleFile Include="$(Game)Boats/MastLightning.cs"                              Module="boats" />

@@ -73,6 +73,7 @@ public class Village : MonoBehaviour
     {
         if (Instance == this) Instance = null;
         Torches.Forget();
+        Poles.Forget();
         Moulds.Forget();
         Shader.SetGlobalVectorArray(FireAtId, new Vector4[4]);
     }
@@ -168,6 +169,7 @@ public class Village : MonoBehaviour
         NewMast(plan, toSea);
         PlaceMould(plan, toSea);
         if (LooseThings.Instance != null) LooseThings.Instance.MakeTorches();
+        if (LooseThings.Instance != null) LooseThings.Instance.MakePoles();
         if (LooseThings.Instance != null) LooseThings.Instance.MakeMoulds();
         if (LooseThings.Instance != null) LooseThings.Instance.MakeTimbers(seed);
         CanoeYard.Make(plan, bark);
@@ -563,6 +565,8 @@ public class Village : MonoBehaviour
                 TiePost(pile, dock.TransformPoint(at), 1.9f);
             }
         }
+        for (int i = 0; i < Poles.Places; i++)
+            Poles.SetPlace(i, dock.TransformPoint(new Vector3((i == 0 ? -1f : 1f) * (dockWidth * 0.5f - 0.3f), Poles.Thick * 0.5f, length - Poles.Of(Poles.KindAt(i)).length * 0.5f - 0.4f)), turn);
         for (int side = -1; side <= 1; side += 2)
         {
             var at = new Vector3(side * (dockWidth * 0.5f + OwnRaftPlan.PostOut), 0f, length * OwnRaftPlan.WalkPost);
