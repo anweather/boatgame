@@ -21,6 +21,7 @@ public class StormTests
             var p = PaceSettings.Default;
             p[Storms.HomeShare] = 1f;
             p[Storms.LaneShare] = 1f;
+            p[AfternoonStorms.Share] = 0f;
             return p;
         }
     }
@@ -129,6 +130,7 @@ public class StormTests
     public void MostAreLightAndSomeGreatNotOnABeat()
     {
         var pace = PaceSettings.Default;
+        pace[AfternoonStorms.Share] = 0f;
         var storms = WeatherAhead.Storms(Seed, Places[3], 0.0, 120 * Storms.Period(pace), pace);
         int light = 0, great = 0;
         double last = double.NaN, least = double.MaxValue, most = 0.0;

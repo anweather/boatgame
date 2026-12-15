@@ -85,7 +85,7 @@ public static class Storms
 
         public override int Order => 10;
 
-        public override WeatherSetting[] Settings => new[] { StormDays, StormMinutes, SignMinutes, QuietDays, GreatShare, StormDial, SwellStrength, WorldRadius.Km };
+        public override WeatherSetting[] Settings => new[] { StormDays, StormMinutes, SignMinutes, QuietDays, GreatShare, StormDial, SwellStrength, WorldRadius.Km, AfternoonStorms.Share };
 
         public override WeatherSign[] Signs => signs;
 
@@ -452,6 +452,7 @@ public static class Storms
                     site.high = Mathf.Max(site.high, fade * S(-HighLead * lead - VeilRamp, -HighLead * lead, u) * S(over + VeilsStay, over, u));
                     site.mid = Mathf.Max(site.mid, fade * S(-MidLead * lead - VeilRamp, -MidLead * lead, u) * S(over + VeilsStay, over, u));
                 }
+                AfternoonStorms.Raise(seed, i, c, j, clock, pace, t.together ? 0f : t.kept * (1f - t.seas), n.stormDial, ref site);
                 into.sites[b * ni + a] = site;
             }
     }
@@ -530,9 +531,10 @@ public static class Storms
         return homeAt + new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * r;
     }
 
-    static bool Watched(int seed, long c, long j, long g, Vector2 homeAt, in Numbers n)
+    static bool Watched(int seed, long c, long j, long g, Vector2 homeAt, in Numbers n) => Owns(c, j, WatchedAt(seed, g, homeAt, n));
+
+    public static bool Owns(long c, long j, Vector2 p)
     {
-        var p = WatchedAt(seed, g, homeAt, n);
         long wj = (long)System.Math.Round(p.y / RowSpacing), wi = (long)System.Math.Round(p.x / Spacing - wj * 0.5);
         return wj == j && Column(wi, wj) == c;
     }
@@ -776,6 +778,8 @@ public static class Storms
 
     const int SitesApart = 1 << 9, PeriodsApart = 1 << 12;
     const uint IdMask = 0x3fffffffu;
+
+    public static int KeyOf(int seed, long i, long j, long g) => Key(seed, i, j, g);
 
     static int Key(int seed, long i, long j, long g)
     {
