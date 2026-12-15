@@ -15,6 +15,7 @@ public static class IslandRocks
     public const int Most = 700, MostTall = 2600, MostHeadland = 40, MostInStream = 260;
     public const float CoveOut = 25f, LandingClear = 14f, MouthClear = 8f, PoolClear = 16f, StreamEvery = 1.5f, StreamBed = 0.6f, HeadlandSea = 30f, HeadlandTop = 6f, OutcropSteep = 1.2f, HeadlandShare = 0.7f;
     public const float WaterlineFrom = -4f, WaterlineTo = 4f, AboveTheSea = 0.6f;
+    public const float LichenEverywhere = 0.2f, LichenHighFrom = 0.45f, LichenHighFull = 0.75f, SplashTop = 1.2f, ShoreAbove = 2.5f, ShoreLooks = 40f, LeeRise = 4f, LeeTakes = 0.65f;
 
     public struct Rock
     {
@@ -29,7 +30,8 @@ public static class IslandRocks
         public readonly List<Rock> rocks = new();
         public Vector3[] verts, normals, farVerts, farNormals;
         public Color[] colors, farColors;
-        public Vector4[] looks, farLooks;
+        public Vector4[] looks, farLooks, lichens, farLichens;
+        public float[] lichen, bright;
         public int[] tris, farTris;
         internal readonly Dictionary<long, List<int>> near = new();
         internal int indexed;
@@ -55,7 +57,9 @@ public static class IslandRocks
 
     public static Made Build(IslandPlan plan, float[] heights, int n, float step, List<Vector2> clearOf) => Build(IslandWorld.Current.Options, plan, heights, n, step, clearOf);
 
-    public static Made Build(IslandOptions options, IslandPlan plan, float[] heights, int n, float step, List<Vector2> clearOf)
+    public static Made Build(IslandOptions options, IslandPlan plan, float[] heights, int n, float step, List<Vector2> clearOf) => Build(options, plan, heights, n, step, clearOf, Vector2.zero);
+
+    public static Made Build(IslandOptions options, IslandPlan plan, float[] heights, int n, float step, List<Vector2> clearOf, Vector2 weatherFrom)
     {
         var made = new Made();
         bool any = plan.kind != IslandKind.Cay && !options.rocksHidden;
@@ -105,6 +109,7 @@ public static class IslandRocks
             if (plan.path != null) BesideThePath(plan, made, clearOf, Ground, verts, tris);
             if (plan.kind == IslandKind.Tall && plan.tall != null) InTheStream(plan, made, clearOf, Ground, verts, tris);
             if (plan.villageRound > 0f) OnTheHeadlands(plan, made, clearOf, Ground, verts, tris);
+            Weathered(plan, made, Ground, peak, weatherFrom.normalized);
             if (laid.moved)
             {
                 for (int k = 0; k < verts.Count; k++) verts[k] = laid.ToPlan(verts[k]);
@@ -121,6 +126,7 @@ public static class IslandRocks
         made.normals = FlatNormals(made.verts);
         made.colors = Colours(made.rocks, made.verts.Length);
         made.looks = plan.made != null ? Looks(plan.made, made.rocks, made.verts.Length) : null;
+        made.lichens = Lichens(made, weatherFrom.normalized);
         int far = 0;
         foreach (var r in made.rocks)
             if (r.size.x >= FarFrom) far += r.count;
@@ -128,6 +134,7 @@ public static class IslandRocks
         made.farNormals = new Vector3[far];
         made.farColors = new Color[far];
         made.farLooks = made.looks != null ? new Vector4[far] : null;
+        made.farLichens = new Vector4[far];
         made.farTris = new int[far];
         int at = 0;
         foreach (var r in made.rocks)
@@ -137,6 +144,7 @@ public static class IslandRocks
             System.Array.Copy(made.normals, r.first, made.farNormals, at, r.count);
             System.Array.Copy(made.colors, r.first, made.farColors, at, r.count);
             if (made.looks != null) System.Array.Copy(made.looks, r.first, made.farLooks, at, r.count);
+            System.Array.Copy(made.lichens, r.first, made.farLichens, at, r.count);
             at += r.count;
         }
         for (int k = 0; k < far; k++) made.farTris[k] = k;
@@ -616,6 +624,51 @@ public static class IslandRocks
             for (int k = 0; k < r.count; k++) looks[r.first + k] = look;
         }
         return looks;
+    }
+
+    static void Weathered(IslandPlan plan, Made made, System.Func<Vector2, float> ground, float peak, Vector2 from)
+    {
+        made.lichen = new float[made.rocks.Count];
+        made.bright = new float[made.rocks.Count];
+        for (int k = 0; k < made.rocks.Count; k++)
+        {
+            var r = made.rocks[k];
+            var at = new Vector2(r.at.x, r.at.z);
+            float h = ground(at);
+            bool seaUpwind = from != Vector2.zero && (ground(at + from * (ShoreLooks / 3f)) < 0f || ground(at + from * (ShoreLooks * 2f / 3f)) < 0f || ground(at + from * ShoreLooks) < 0f);
+            float shelter = from == Vector2.zero ? 0f : Mathf.Max(ground(at + from * 6f), ground(at + from * 14f)) - h;
+            made.lichen[k] = LichenOfPlace(h, peak, seaUpwind, shelter);
+            made.bright[k] = BrightOfPlace(h, peak, seaUpwind, U(plan, k, 41));
+        }
+    }
+
+    public static float LichenOfPlace(float h, float peak, bool seaUpwind, float shelter)
+    {
+        float high = peak > 0f ? Smooth(LichenHighFrom * peak, LichenHighFull * peak, h) : 0f;
+        float shore = seaUpwind ? Smooth(SplashTop, ShoreAbove, h) : 0f;
+        return Mathf.Lerp(LichenEverywhere, 1f, Mathf.Max(high, shore)) * (1f - LeeTakes * Smooth(0f, LeeRise, shelter)) * Smooth(SplashTop * 0.5f, SplashTop, h);
+    }
+
+    public static float BrightOfPlace(float h, float peak, bool seaUpwind, float u) => Mathf.Clamp01((seaUpwind ? 0.5f : 0.1f) + (peak > 0f ? 0.15f * Smooth(LichenHighFrom * peak, peak, h) : 0f) + (u - 0.5f) * 0.2f);
+
+    public static float LichenOnFace(float place, Vector3 normal, Vector2 from) => place * Mathf.Clamp01(0.8f * normal.y + 0.6f * Vector2.Dot(new Vector2(normal.x, normal.z), from) + 0.1f);
+
+    static float Smooth(float a, float b, float x)
+    {
+        float t = Mathf.Clamp01((x - a) / (b - a));
+        return t * t * (3f - 2f * t);
+    }
+
+    static Vector4[] Lichens(Made made, Vector2 from)
+    {
+        var lichens = new Vector4[made.normals.Length];
+        for (int i = 0; i < made.rocks.Count; i++)
+        {
+            var r = made.rocks[i];
+            for (int k = 0; k < r.count; k++)
+                lichens[r.first + k] = new Vector4(LichenOnFace(made.lichen[i], made.normals[r.first + k], from), made.bright[i], 0f, 0f);
+        }
+        return lichens;
     }
 
     static Color[] Colours(List<Rock> rocks, int count)

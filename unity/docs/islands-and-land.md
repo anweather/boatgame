@@ -695,7 +695,15 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   `unity command eval "return RockTests.Table(1);" --result-only`;
   `RockTests` checks each one sits on the ground. It is plain C# built in the core (R21): `IslandRocksTests` keeps seed 1's
   home, wreck and forest islands' rocks as a table. `-no-rocks` leaves them out (to
-  compare a bench or a run without them).
+  compare a bench or a run without them). **Lichen on them (F62):** each rock's place gives it an amount
+  (`IslandRocks.LichenOfPlace`: full on the top 25% of the island's height and on the weather shore, where the sea lies
+  within 40 m upwind of `GroundLayers.WeatherFrom`; a fifth elsewhere; less where higher ground stands upwind, the lee;
+  none in the wash below 1.2 m) and a share of the orange kind (`BrightOfPlace`, most by the sea); each face carries it
+  by how far it looks up and into the weather (`LichenOnFace`). The amounts ride in the rock mesh's fourth uv
+  (`Made.lichens`, kept beside the rocks in `Made.lichen` and `Made.bright` so the rocks' table and hashes stay); the
+  land shader's `Lichened` draws grey-green rosettes and blots and orange clumps over it in the library's lichen colours
+  (`FloraKind.Lichen`, set by `GroundLookStep`), the pattern on the plane each face looks along.
+  `RockLichenTests` checks the places and faces.
 - `BeachPlants` (B95; drawn since B212): the plants of the beach, as numbers from the island's
   ground as drawn (its heights grid, `BeachPlants.Heights` or the one `Islands` makes) and its seed, cheap
   enough for the island's worker thread (about 0.1 to 0.2 s for a big island in the core). On a 1.5 m grid:
