@@ -623,7 +623,7 @@ public class PatchesShown : MonoBehaviour
             float u = (h & 1023) / 1023f, v = ((h >> 10) & 1023) / 1023f;
             ep.position = w + new Vector3(u - 0.5f, 0.1f, v - 0.5f) * 0.8f;
             ep.velocity = Vector3.up * (2.2f + 1.2f * u) * climbs + (theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(w) * SheetLean, 2f) : Vector3.zero);
-            ep.startSize = (0.9f + 0.6f * v) * grown;
+            ep.startSize = (0.7f + 0.5f * v) * grown;
             ep.startLifetime = (1f + 0.5f * u) * climbs;
             ep.startColor = SheetColour;
             flames.Emit(ep, 1);
