@@ -180,8 +180,9 @@ public class PatchesShown : MonoBehaviour
         pour.lengthScale = 1.2f;
         var falls = spurt.main;
         falls.gravityModifier = 0.3f;
-        flames = Particles("Ship flames", Village.Instance != null ? Village.Instance.FlameMaterial : null, FlamesMost);
+        flames = Particles("Ship flames", FireOption.For(Village.Instance != null ? Village.Instance.FlameMaterial : null, "ship"), FlamesMost);
         Flames(flames);
+        FireOption.Streams(flames.GetComponent<ParticleSystemRenderer>());
         var smokeShader = Shader.Find("Boat/Smoke");
         smoke = Particles("Ship smoke", smokeShader != null ? new Material(smokeShader) { hideFlags = HideFlags.DontSave } : null, 300);
         if (smoke.GetComponent<ParticleSystemRenderer>().sharedMaterial is { } sheet)

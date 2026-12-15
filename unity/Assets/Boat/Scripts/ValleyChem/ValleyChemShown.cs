@@ -572,9 +572,12 @@ public class ValleyChemShown : MonoBehaviour
         if (Look == null || flames == null) return;
         if (Dressed(flames, FireLooks.Flame))
         {
-            var fm = flames.GetComponent<ParticleSystemRenderer>().sharedMaterial;
+            var fr = flames.GetComponent<ParticleSystemRenderer>();
+            var fm = fr.sharedMaterial;
             fm.SetFloat("_Cover", FlameCover);
             fm.renderQueue = FlamesQueue;
+            fr.sharedMaterial = FireOption.For(fm, "meadow");
+            FireOption.Streams(fr);
         }
         if (Dressed(smoke, FireLooks.Smoke)) smoke.GetComponent<ParticleSystemRenderer>().sharedMaterial.SetFloat("_Sheet", 1f);
         if (Dressed(columns, FireLooks.Smoke)) columns.GetComponent<ParticleSystemRenderer>().sharedMaterial.SetFloat("_Column", 1f);
