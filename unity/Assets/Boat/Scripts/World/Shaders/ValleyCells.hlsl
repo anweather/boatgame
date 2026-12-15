@@ -76,8 +76,8 @@ ValleyGround ValleyCellsOnGround(half4 cells, half3 color, float2 xz, float time
     float drifts = broad * 0.85 + ValleyCellsNoise(xz * 0.8 + 21.0) * 0.15;
     float mottle = ValleyCellsNoise(xz * 0.33 + 2.0) * 0.65 + ValleyCellsNoise(xz * 1.2 - 7.0) * 0.35;
     float behind = (1.0 - front) * smoothstep(0.5, 0.9, cells.b);
-    float ashy = behind * smoothstep(0.5, 0.72, mottle * 0.65 + drifts * 0.35 + (cells.b - 0.9) * 0.5) * 0.5;
-    float earth = behind * smoothstep(0.66, 0.8, ValleyCellsNoise(xz * 0.27 + 40.0) * 0.65 + ValleyCellsNoise(xz * 1.3 + 3.0) * 0.35);
+    float ashy = behind * smoothstep(0.42, 0.85, mottle * 0.65 + drifts * 0.35 + (cells.b - 0.9) * 0.5) * 0.45;
+    float earth = 0.6 * behind * smoothstep(0.68, 0.86, ValleyCellsNoise(xz * 0.27 + 40.0) * 0.65 + ValleyCellsNoise(xz * 1.3 + 3.0) * 0.35);
     float2 wind = dot(_ValleyCellsWind.xy, _ValleyCellsWind.xy) > 0.01 ? normalize(_ValleyCellsWind.xy) : float2(0.97, 0.26);
     float2 along = float2(dot(xz, wind), dot(xz, float2(-wind.y, wind.x)));
     float streak = ValleyCellsNoise(along * float2(0.025, 0.09) + 13.0) * 0.75 + ValleyCellsNoise(along * float2(0.08, 0.4) - 5.0) * 0.25;

@@ -235,6 +235,8 @@ public class PatchesShown : MonoBehaviour
         return ps;
     }
 
+    public const float SmokeAbove = 1.4f;
+
     static void Flames(ParticleSystem ps)
     {
         var r = ps.GetComponent<ParticleSystemRenderer>();
@@ -569,11 +571,11 @@ public class PatchesShown : MonoBehaviour
             bool steams = Set.Steams(i);
             if (!Set.Smokes(i) && !steams) continue;
             if (smoking++ > SmokesAtOnce) break;
-            ep.position = transform.TransformPoint(Set.PlaceOf(i)) + Vector3.up * 0.3f;
-            ep.velocity = Vector3.up * 1.1f + (theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(ep.position) * 0.25f, 2f) : Vector3.zero);
+            ep.position = transform.TransformPoint(Set.PlaceOf(i)) + Vector3.up * (steams ? 0.3f : SmokeAbove * grown);
+            ep.velocity = Vector3.up * (steams ? 1.1f : 1.6f) + (theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(ep.position) * 0.25f, 2f) : Vector3.zero);
             ep.startSize = steams ? 0.5f : 1.6f * Mathf.Lerp(1f, grown, 0.8f);
             ep.startLifetime = steams ? 1.6f : 6f * climbs;
-            ep.startColor = steams ? new Color(0.95f, 0.95f, 0.95f, 0.6f) : new Color(0.3f, 0.28f, 0.27f, 0.9f);
+            ep.startColor = steams ? new Color(0.95f, 0.95f, 0.95f, 0.6f) : new Color(0.17f, 0.16f, 0.15f, 0.95f);
             smoke.Emit(ep, 1);
         }
         smokeStride++;

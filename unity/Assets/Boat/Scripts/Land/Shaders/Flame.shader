@@ -159,7 +159,9 @@ Shader "Boat/Flame"
                 float soft = i.color.a * SoftOnTheGround(i);
                 float a = saturate(lick + halo) * soft;
                 half3 lit = (rgb * lick + glow) / max(lick + halo, 1e-3);
-                return half4(lit * a, saturate(lick * _Cover * (0.4 + heat)) * soft);
+                float day = saturate(dot(_MainLightColor.rgb, float3(0.3, 0.59, 0.11)) * 1.5);
+                lit *= lerp(1.0, half3(0.75, 0.62, 0.5), day * step(1e-3, _Cover));
+                return half4(lit * a, saturate(lick * _Cover * (1.0 + day) * (0.4 + heat)) * soft);
             }
             ENDHLSL
         }
