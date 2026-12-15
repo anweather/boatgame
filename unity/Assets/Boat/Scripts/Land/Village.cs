@@ -719,7 +719,7 @@ public class Village : MonoBehaviour
         fires.Add((light, ps, size));
     }
 
-    public const float BonfireRate = 70f, BonfireReach = 16f, BonfireBright = 9f, BonfireLightUp = 0.7f, SparksRate = 9f;
+    public const float BonfireRate = 70f, BonfireReach = 16f, BonfireBright = 9f, BonfireLightUp = 0.7f, SparksRate = 18f;
 
     ParticleSystem sparks;
 
@@ -730,6 +730,7 @@ public class Village : MonoBehaviour
         main.startSpeed = new ParticleSystem.MinMaxCurve(1.0f * size, 2.1f * size);
         main.startSize = new ParticleSystem.MinMaxCurve(0.7f * size, 1.35f * size);
         main.maxParticles = 160;
+        main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.86f, 0.55f), new Color(1f, 0.6f, 0.24f));
         main.cullingMode = ParticleSystemCullingMode.AlwaysSimulate;
         var emission = ps.emission;
         emission.rateOverTime = BonfireRate;
@@ -755,11 +756,11 @@ public class Village : MonoBehaviour
         ps.randomSeed = (uint)(seed * 6271 + 9);
         var main = ps.main;
         main.startLifetime = new ParticleSystem.MinMaxCurve(1.2f, 2.8f);
-        main.startSpeed = new ParticleSystem.MinMaxCurve(2.2f * size, 4.2f * size);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(3f * size, 6f * size);
         main.startSize = new ParticleSystem.MinMaxCurve(0.035f, 0.075f);
         main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.75f, 0.35f), new Color(1f, 0.45f, 0.12f));
         main.simulationSpace = ParticleSystemSimulationSpace.World;
-        main.maxParticles = 40;
+        main.maxParticles = 70;
         main.gravityModifier = -0.05f;
         main.cullingMode = ParticleSystemCullingMode.AlwaysSimulate;
         var emission = ps.emission;

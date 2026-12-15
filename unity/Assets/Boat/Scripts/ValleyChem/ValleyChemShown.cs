@@ -9,7 +9,7 @@ public class ValleyChemShown : MonoBehaviour
 {
     public const float TicksASecond = 6f, EmitsEvery = 0.1f, FlamesWithin = 300f, WakeBeyond = 600f, HereAhead = 5f;
     public const double StepBudgetMs = 3.0, StepMostMs = 4.0, StepShare = 0.15, LongestFrameMs = 200.0, LookLeastMs = 0.5;
-    public const int Remembered = 16, Stages = 11, MostOwedTicks = 2, FiveMinutes = 1800, FlamesAtOnce = 70, SmokesAtOnce = 8, SentAFrame = 24, WetReach = 5, WetPower = 6;
+    public const int Remembered = 16, Stages = 11, MostOwedTicks = 2, FiveMinutes = 1800, FlamesAtOnce = 70, SmokesAtOnce = 6, SentAFrame = 24, WetReach = 5, WetPower = 6;
 
     public static ValleyChemShown Instance { get; private set; }
 
@@ -365,7 +365,7 @@ public class ValleyChemShown : MonoBehaviour
     void Parts()
     {
         flames = Particles("Valley flames", 1400, false);
-        smoke = Particles("Valley smoke", 900, true);
+        smoke = Particles("Valley smoke", 560, true);
         var lightGo = new GameObject("Valley fire's light");
         lightGo.transform.SetParent(transform, false);
         glow = lightGo.AddComponent<Light>();
@@ -536,8 +536,8 @@ public class ValleyChemShown : MonoBehaviour
             float u = (hash & 1023) / 1023f, v = ((hash >> 10) & 1023) / 1023f;
             ep.position = Ground(x, y) + new Vector3((u - 0.5f) * m, 1.6f, (v - 0.5f) * m);
             ep.velocity = Vector3.up * (1.4f + 0.8f * v) + drift * SmokeLean;
-            ep.startSize = 3.5f + 2.5f * u;
-            ep.startLifetime = 10f + 4f * v;
+            ep.startSize = 3.5f + 2f * u;
+            ep.startLifetime = 8f + 3f * v;
             ep.startColor = SmokeColour;
             smoke.Emit(ep, 1);
         }
