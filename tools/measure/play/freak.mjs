@@ -1,19 +1,25 @@
 #!/usr/bin/env node
-// A freak wave at the ship in a great storm (B292), in the open Editor's Play mode: the sea held at a great storm's (the sky no longer driving it, its waves settled at once), the ship laid in deep water head to sea (or --beam, beam-on) with a player on her deck and her heading held as a helmsman would (turned about the vertical alone) until 4 s after the peak, a freak wave raised as the storm's watch raises one (Meteors.StormRogue, freak), peaking where she will be; filmed from the deck looking up the wind, with her heel, the water in her and the crests aboard read every frame.
+// A freak wave at the ship in a great storm (B292), in the open Editor's Play mode: the sea held at a great storm's (the sky no longer driving it, its waves settled at once), the ship laid in deep water head to sea (or --beam, beam-on; --steer, under sail with her tiller lashed, open water along her course, the wave aimed by her steady drift; --cone, bow to the sea on her streamed sea anchor, B415) with a player on her deck and her heading held as a helmsman would (turned about the vertical alone) until 4 s after the peak, a freak wave raised as the storm's watch raises one (Meteors.StormRogue, freak), peaking where she will be; filmed from the deck looking up the wind, with her heel, the water in her and the crests aboard read every frame.
 import { mkdirSync, rmSync, readdirSync, writeFileSync, copyFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import * as editor from '../../lib/editor.mjs';
 import { take } from '../../lib/lock.mjs';
 
-const usage = `node tools/measure/play/freak.mjs <folder> [--beam] [--wind 5.5]
-    films a freak wave at the ship from her deck into <folder> (freak-head.mp4 or freak-beam.mp4, stills and a log)`;
+const usage = `node tools/measure/play/freak.mjs <folder> [--beam | --steer [--off 50] [--sail 0.3] | --cone] [--wind 5.5]
+    films a freak wave at the ship from her deck into <folder> (freak-head.mp4, freak-beam.mp4 or freak-steered.mp4, stills and a log)
+    --steer: no hand on her heading but her own; laid --off degrees off the wind with --sail of her canvas ordered and her tiller lashed, as a player holds her
+    --cone: head to sea under bare poles, her sea anchor streamed off the bow on its whole line (as a hand on the anchor leaves it)`;
 const args = process.argv.slice(2);
 if (!args[0] || args[0] === '--help' || args[0] === '-h') { console.log(usage); process.exit(args[0] ? 0 : 1); }
 const out = path.resolve(args[0]);
 const beam = args.includes('--beam');
+const cone = args.includes('--cone');
+const steer = args.includes('--steer') || cone;
+const opt = (k, d) => (args.includes(k) ? Number(args[args.indexOf(k) + 1]) : d);
+const off = opt('--off', cone ? 0 : 50), sail = opt('--sail', cone ? 0 : 0.3);
 const wind = Number(args[args.indexOf('--wind') + 1] && args.includes('--wind') ? args[args.indexOf('--wind') + 1] : 5.5);
-const name = beam ? 'freak-beam' : 'freak-head';
+const name = beam ? 'freak-beam' : steer ? 'freak-steered' : 'freak-head';
 const W = 1280, H = 720;
 
 const r = async (code) => editor.text(await editor.evaluate(code, { timeoutSeconds: 120 }));
@@ -38,19 +44,23 @@ try {
   const laid = await r(`${pre} ship.Afloat.HeldBy = null; ship.Afloat.ShowTie(null, 0f);
 float Deep(UnityEngine.Vector3 q) => sea.level - (Islands.Instance != null ? Islands.Instance.HeightAt(new UnityEngine.Vector2(q.x, q.z)) : -999f);
 var cam = UnityEngine.Camera.main.transform.position; var at = cam; bool found = false;
-for (int k = 0; k < 48 && !found; k++) { float a = k * 30f * UnityEngine.Mathf.Deg2Rad; float rr = 200f + 60f * (k / 12); var q = cam + new UnityEngine.Vector3(UnityEngine.Mathf.Sin(a), 0f, UnityEngine.Mathf.Cos(a)) * rr; bool deep = true; for (int i = -6; i <= 6 && deep; i++) for (int j = -6; j <= 6 && deep; j++) if (Deep(q + new UnityEngine.Vector3(i * 40f, 0f, j * 40f)) < 25f) deep = false; if (deep) { at = q; found = true; } }
+var wind0 = sea.WindAt(cam); var ahead = UnityEngine.Quaternion.AngleAxis(${off}f, up) * -new UnityEngine.Vector3(wind0.x, 0f, wind0.z).normalized;
+for (int k = 0; k < ${steer ? 240 : 48} && !found; k++) { float a = k * 30f * UnityEngine.Mathf.Deg2Rad; float rr = 200f + ${steer ? 150 : 60}f * (k / 12); var q = cam + new UnityEngine.Vector3(UnityEngine.Mathf.Sin(a), 0f, UnityEngine.Mathf.Cos(a)) * rr; bool deep = true; for (int i = -6; i <= 6 && deep; i++) for (int j = -6; j <= 6 && deep; j++) if (Deep(q + new UnityEngine.Vector3(i * 40f, 0f, j * 40f)) < 25f) deep = false; ${steer ? 'for (int i = 0; i <= 40 && deep; i++) for (int j = -2; j <= 2 && deep; j++) if (Deep(q + ahead * (i * 40f) + new UnityEngine.Vector3(ahead.z, 0f, -ahead.x) * (j * 60f)) < 25f) deep = false; ' : ''}if (deep) { at = q; found = true; } }
 if (!found) return "no deep water";
 at.y = sea.level; var wnd = sea.WindAt(at); var down = new UnityEngine.Vector3(wnd.x, 0f, wnd.z).normalized; if (down.sqrMagnitude < 0.5f) down = UnityEngine.Vector3.forward;
-var heading = ${beam ? 'new UnityEngine.Vector3(down.z, 0f, -down.x)' : '-down'};
+var heading = ${beam ? 'new UnityEngine.Vector3(down.z, 0f, -down.x)' : steer ? `UnityEngine.Quaternion.AngleAxis(${off}f, up) * -down` : '-down'};
 var turned = UnityEngine.Quaternion.LookRotation(heading, up); at = ship.Afloat.Floating(SeaInScene.Handed, at); turned = ship.Afloat.Level(SeaInScene.Handed, at, turned); Castaway.Instance.Place(ship, at, turned); ship.Afloat.Stir();
-s.Board(ship, ship.transform.TransformPoint(ShipPlan.Peg + new UnityEngine.Vector3(0.6f, 0f, 0f)));
+s.Board(ship, ship.transform.TransformPoint(ShipPlan.Peg + new UnityEngine.Vector3(0.6f, 0f, 0f)));${cone ? ` ship.Step.Orders.Set(0f); ship.Step.ConeOnLine = true; ship.Step.SeaAnchor.Restore(ship.transform.TransformPoint(ship.Step.SeaAnchor.stem) - down * ship.Step.SeaAnchor.line, ship.Step.SeaAnchor.line);` : steer ? ` ship.Step.Orders.Set(${sail}f); ship.Helm.Peg(true);` : ''}
 System.AppDomain.CurrentDomain.SetData("b292.down", down);
 return string.Format(inv, "the ship at ({0:0}, {1:0}), the wind toward ({2:0.00}, {3:0.00}), she heads ({4:0.00}, {5:0.00}), {6:0} m of water under her", at.x, at.z, down.x, down.z, heading.x, heading.z, Deep(at));`);
   console.log(laid);
   if (laid === 'no deep water') throw new Error(laid);
-  await gameSeconds(12);
+  if (steer) await gameSeconds(40);
+  if (steer) await r(`${pre} System.AppDomain.CurrentDomain.SetData("b415.from", ship.transform.position); System.AppDomain.CurrentDomain.SetData("b415.at", GameClock.World); return 1;`);
+  await gameSeconds(steer ? 30 : 12);
+  if (steer) console.log(await r(`${pre} ${hold} var down = (UnityEngine.Vector3)System.AppDomain.CurrentDomain.GetData("b292.down"); var f = ship.transform.forward; f.y = 0f; var v = ship.Body.linearVelocity; v.y = 0f; return string.Format(inv, "${cone ? 'cone streamed {5:0} m, taut {6}; ' : ''}steered a minute: pegged {0}, {1:0} degrees off the wind, way {2:0.0} m/s ahead, {3:0.0} m/s to leeward, heel {4:0}", ship.Helm.Pegged, UnityEngine.Vector3.Angle(f, -down), UnityEngine.Vector3.Dot(v, f.normalized), UnityEngine.Vector3.Dot(v, down), UnityEngine.Mathf.Asin(UnityEngine.Mathf.Clamp(ship.transform.right.y, -1f, 1f)) * UnityEngine.Mathf.Rad2Deg, ship.Step.SeaAnchor.Out, ship.Step.SeaAnchor.Taut);`));
   const raised = await r(`${pre} ${hold} var down = (UnityEngine.Vector3)System.AppDomain.CurrentDomain.GetData("b292.down"); float hs = sea.Waves.SignificantHeight; double toPeak = StormRogues.SecondsToPeak(hs);
-if (System.AppDomain.CurrentDomain.GetData("b292.raised") is string once) return once; var watch = UnityEngine.Object.FindFirstObjectByType<StormRoguesComing>(); var at = ship.transform.position + watch.Drift(ship) * (float)toPeak; int before = m.Rogues.Count; int freaks = m.Freaks;
+if (System.AppDomain.CurrentDomain.GetData("b292.raised") is string once) return once; var watch = UnityEngine.Object.FindFirstObjectByType<StormRoguesComing>(); var drift = watch.Drift(ship);${steer ? ' var from = (UnityEngine.Vector3)System.AppDomain.CurrentDomain.GetData("b415.from"); drift = (ship.transform.position - from) / (float)(GameClock.World - (double)System.AppDomain.CurrentDomain.GetData("b415.at")); drift.y = 0f;' : ''} var at = ship.transform.position + drift * (float)toPeak; int before = m.Rogues.Count; int freaks = m.Freaks;
 m.StormRogue(new UnityEngine.Vector3(at.x, 0f, at.z), new UnityEngine.Vector2(down.x, down.z), hs, m.TickNow, true);
 if (m.Rogues.Count == before) return "none"; var w = m.Rogues[m.Rogues.Count - 1]; System.AppDomain.CurrentDomain.SetData("b292.wave", w);
 var said = string.Format(inv, "{0:0.0} {1:0.0} {2} {3:0.00}", toPeak, hs, m.Freaks - freaks, w.Length); System.AppDomain.CurrentDomain.SetData("b292.raised", said); return said;`);
@@ -68,11 +78,11 @@ var tex = new UnityEngine.Texture2D(${W}, ${H}, UnityEngine.TextureFormat.RGB24,
 var wv = (WaveGroup)System.AppDomain.CurrentDomain.GetData("b292.wave"); var rec = new System.Collections.Generic.List<string>(); System.AppDomain.CurrentDomain.SetData("b292.rec", rec); System.AppDomain.CurrentDomain.SetData("b292.film", true); double t0 = GameClock.World;
 System.Collections.IEnumerator Run() { UnityEngine.Time.captureFramerate = 30; int n = 0; var want = UnityEngine.Quaternion.LookRotation(${beam ? 'new UnityEngine.Vector3(down.z, 0f, -down.x)' : '-down'}, up).eulerAngles.y;
 for (int i = 0; i < 9000 && (bool)System.AppDomain.CurrentDomain.GetData("b292.film"); i++) { yield return new UnityEngine.WaitForEndOfFrame();
- if (GameClock.World - t0 < ${toPeak} + 4.0) { var e = ship.Body.rotation.eulerAngles; ship.Body.rotation = UnityEngine.Quaternion.Euler(e.x, want, e.z); var av = ship.Body.angularVelocity; av.y = 0f; ship.Body.angularVelocity = av; }
+ if (${steer ? 'false' : 'true'} && GameClock.World - t0 < ${toPeak} + 4.0) { var e = ship.Body.rotation.eulerAngles; ship.Body.rotation = UnityEngine.Quaternion.Euler(e.x, want, e.z); var av = ship.Body.angularVelocity; av.y = 0f; ship.Body.angularVelocity = av; }
  if (i % 3 != 0) continue;
 
  var sp = ship.transform.position; double world = GameClock.World;
- rec.Add(string.Format(inv, "{0:0.00} {1:0.00} {2:0.00} {3:0.00} {4:0.000} {5} {6:0.00}", world - t0, UnityEngine.Mathf.Asin(UnityEngine.Mathf.Clamp(ship.transform.right.y, -1f, 1f)) * UnityEngine.Mathf.Rad2Deg, UnityEngine.Mathf.Asin(UnityEngine.Mathf.Clamp(ship.transform.forward.y, -1f, 1f)) * UnityEngine.Mathf.Rad2Deg, ship.Bilge != null ? ship.Bilge.Water : 0f, SeaHeightSources.HeightAt(sp, world), m.CrestsAboard, UnityEngine.Vector3.Angle(ship.transform.up, up)) + string.Format(inv, " {0:0.0} {1:0.00} {2:0.00}", new UnityEngine.Vector2(sp.x - (float)wv.X, sp.z - (float)wv.Z).magnitude, SeaHeightSources.BreakingAt(sp, world), SeaHeightSources.Deck.Reach));
+ rec.Add(string.Format(inv, "{0:0.00} {1:0.00} {2:0.00} {3:0.00} {4:0.000} {5} {6:0.00}", world - t0, UnityEngine.Mathf.Asin(UnityEngine.Mathf.Clamp(ship.transform.right.y, -1f, 1f)) * UnityEngine.Mathf.Rad2Deg, UnityEngine.Mathf.Asin(UnityEngine.Mathf.Clamp(ship.transform.forward.y, -1f, 1f)) * UnityEngine.Mathf.Rad2Deg, ship.Bilge != null ? ship.Bilge.Water : 0f, SeaHeightSources.HeightAt(sp, world), m.CrestsAboard, UnityEngine.Vector3.Angle(ship.transform.up, up)) + string.Format(inv, " {0:0.0} {1:0.00} {2:0.00}", new UnityEngine.Vector2(sp.x - (float)wv.X, sp.z - (float)wv.Z).magnitude, SeaHeightSources.BreakingAt(sp, world), SeaHeightSources.Deck.Reach) + string.Format(inv, " {0:0.0}", UnityEngine.Vector3.SignedAngle(-down, new UnityEngine.Vector3(ship.transform.forward.x, 0f, ship.transform.forward.z), up)));
  var eye = ship.transform.TransformPoint(new UnityEngine.Vector3(0f, ship.design.depth + 1.7f, ${beam ? '0f' : 'ship.design.length * 0.2f'})); var look = -down; look.y = 0.02f;
  g.transform.SetPositionAndRotation(eye, UnityEngine.Quaternion.LookRotation(look, up)); c.Render(); UnityEngine.RenderTexture.active = c.targetTexture; tex.ReadPixels(new UnityEngine.Rect(0, 0, ${W}, ${H}), 0, 0); tex.Apply(); System.IO.File.WriteAllBytes("${d}/f" + n.ToString("00000") + ".jpg", tex.EncodeToJPG(85)); n++; }
  UnityEngine.RenderTexture.active = null; UnityEngine.Time.captureFramerate = 0; }
@@ -82,7 +92,7 @@ fm.StartCoroutine(Run()); return 1;`);
   await editor.seconds(1);
   await r('UnityEngine.Time.captureFramerate = 0; var g = UnityEngine.GameObject.Find("B292 deck"); if (g != null) UnityEngine.Object.Destroy(g); return 1;');
   const rows = (await r('return string.Join("\\n", (System.Collections.Generic.List<string>)System.AppDomain.CurrentDomain.GetData("b292.rec"));')).split('\n').map((l) => l.split(' ').map(Number));
-  writeFileSync(path.join(out, `${name}-log.txt`), 't heel pitch water waveAtShip crestsAboard tilt fromFocus breaking deckReach\n' + rows.map((x) => x.join(' ')).join('\n') + '\n');
+  writeFileSync(path.join(out, `${name}-log.txt`), 't heel pitch water waveAtShip crestsAboard tilt fromFocus breaking deckReach offWind\n' + rows.map((x) => x.join(' ')).join('\n') + '\n');
   const file = path.join(out, `${name}.mp4`);
   const made = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '10', '-i', `${frames}/f%05d.jpg`, '-vf', 'scale=1280:-2', '-c:v', 'libx264', '-preset', 'slow', '-crf', '28', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', file], { stdio: 'inherit' });
   const all = readdirSync(frames).sort();
