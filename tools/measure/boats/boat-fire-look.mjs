@@ -1,18 +1,19 @@
 #!/usr/bin/env node
-// A burning boat as it looks (X31), in the open Editor's Play mode: the ship laid in open water and woken, fires lit on her deck at her middle and a few metres fore and aft, the game run fast two minutes of the world while they spread, then pictured from 20 m off her beam and 4 m up, by day (12 h) and at night (22 h), from a camera of the tool's own (1920x1080); --film <seconds> also films her from the same eye swinging slowly round her quarter at dusk (19 h), 30 frames a second of the game's own time, into boat-fire.mp4.
+// A burning boat as it looks (X31), in the open Editor's Play mode: the ship laid in open water and woken, fires lit on her deck at her middle and a few metres fore and aft, the game run fast two minutes of the world while they spread, then pictured from 20 m off her beam and 4 m up, by day (12 h) and at night (22 h), from a camera of the tool's own (1920x1080); --film <seconds> also films her from the same eye swinging slowly round her quarter at dusk (19 h), 30 frames a second of the game's own time, into boat-fire.mp4; --fire draws her flames by one of the fire's experiments (X40, World/FireOption).
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import * as editor from '../../lib/editor.mjs';
 import { take } from '../../lib/lock.mjs';
 
-const usage = 'node tools/measure/boats/boat-fire-look.mjs <folder> [--film <seconds>] [--burn <world seconds>]';
+const usage = 'node tools/measure/boats/boat-fire-look.mjs <folder> [--film <seconds>] [--burn <world seconds>] [--fire a|b|c|d|e]';
 const args = process.argv.slice(2);
 if (!args[0] || args.includes('--help')) { console.log(usage); process.exit(args[0] ? 0 : 1); }
 const flag = (name, d) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : d; };
 const folder = path.resolve(args[0]);
 const film = Number(flag('--film', 0));
 const burn = Number(flag('--burn', 120));
+const fire = flag('--fire', 'a');
 const W = 1920, H = 1080;
 const pre = 'var ps = PatchesShown.Instance; var ship = ps != null ? ps.GetComponent<Boat>() : null; var inv = System.Globalization.CultureInfo.InvariantCulture; var up = UnityEngine.Vector3.up;';
 const r = async (code) => editor.text(await editor.evaluate(`${pre} ${code}`, { timeoutSeconds: 120 }));
@@ -27,7 +28,7 @@ try {
   if (await editor.playing()) { await editor.stopPlay(); await editor.until('return !UnityEngine.Application.isPlaying;', { seconds: 120 }); }
   await editor.play({ when: 'UnityEngine.Application.isPlaying && GameClock.Time > 3f && Village.Instance != null && Islands.Instance.Ready && OwnRafts.Instance != null' });
   await editor.gizmos(false);
-  await r('var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.enabled = false; var fm = UnityEngine.Object.FindFirstObjectByType<FrameMeter>(); if (fm != null) fm.show = false; if (PatchesShown.Instance == null) OwnRafts.Instance.LayShip(); SkyInScene.Handed.InScene.SetHour(12f); return 1;');
+  await r(`var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.enabled = false; var fm = UnityEngine.Object.FindFirstObjectByType<FrameMeter>(); if (fm != null) fm.show = false; FireOption.Choose("${fire}"); if (PatchesShown.Instance == null) OwnRafts.Instance.LayShip(); SkyInScene.Handed.InScene.SetHour(12f); return 1;`);
   await editor.until('return PatchesShown.Instance != null;', { seconds: 60, what: 'the ship laid with her patches' });
   await editor.frames(30);
   console.log(await r(`var sea = SeaInScene.Handed.InScene;
