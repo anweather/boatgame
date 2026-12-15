@@ -227,7 +227,7 @@ public class PatchesShown : MonoBehaviour
         fade.color = g;
         var grow = ps.sizeOverLifetime;
         grow.enabled = true;
-        grow.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.6f), new Keyframe(0.3f, 1f), new Keyframe(1f, name.Contains("smoke") ? 2.4f : 0.2f)));
+        grow.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.6f), new Keyframe(0.3f, name.Contains("smoke") ? 1.4f : 1f), new Keyframe(1f, name.Contains("smoke") ? 3f : 0.2f)));
         var r = go.GetComponent<ParticleSystemRenderer>();
         r.sharedMaterial = material;
         r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -235,7 +235,7 @@ public class PatchesShown : MonoBehaviour
         return ps;
     }
 
-    public const float SmokeAbove = 1.4f;
+    public const float SmokeAbove = 0.5f;
 
     static void Flames(ParticleSystem ps)
     {
@@ -571,11 +571,11 @@ public class PatchesShown : MonoBehaviour
             bool steams = Set.Steams(i);
             if (!Set.Smokes(i) && !steams) continue;
             if (smoking++ > SmokesAtOnce) break;
-            ep.position = transform.TransformPoint(Set.PlaceOf(i)) + Vector3.up * (steams ? 0.3f : SmokeAbove * grown);
-            ep.velocity = Vector3.up * (steams ? 1.1f : 1.6f) + (theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(ep.position) * 0.25f, 2f) : Vector3.zero);
+            ep.position = transform.TransformPoint(Set.PlaceOf(i)) + Vector3.up * (steams ? 0.3f : SmokeAbove);
+            ep.velocity = Vector3.up * (steams ? 1.1f : 1.3f) + (theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(ep.position) * 0.25f, 2f) : Vector3.zero);
             ep.startSize = steams ? 0.5f : 1.6f * Mathf.Lerp(1f, grown, 0.8f);
             ep.startLifetime = steams ? 1.6f : 6f * climbs;
-            ep.startColor = steams ? new Color(0.95f, 0.95f, 0.95f, 0.6f) : new Color(0.17f, 0.16f, 0.15f, 0.95f);
+            ep.startColor = steams ? new Color(0.95f, 0.95f, 0.95f, 0.6f) : new Color(0.2f, 0.19f, 0.18f, 0.9f);
             smoke.Emit(ep, 1);
         }
         smokeStride++;

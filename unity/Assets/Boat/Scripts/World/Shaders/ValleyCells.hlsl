@@ -76,8 +76,8 @@ ValleyGround ValleyCellsOnGround(half4 cells, half3 color, float2 xz, float time
     float drifts = broad * 0.85 + ValleyCellsNoise(xz * 0.8 + 21.0) * 0.15;
     float mottle = ValleyCellsNoise(xz * 0.33 + 2.0) * 0.65 + ValleyCellsNoise(xz * 1.2 - 7.0) * 0.35;
     float behind = (1.0 - front) * smoothstep(0.5, 0.9, cells.b);
-    float ashy = behind * smoothstep(0.42, 0.85, mottle * 0.65 + drifts * 0.35 + (cells.b - 0.9) * 0.5) * 0.45;
-    float earth = 0.6 * behind * smoothstep(0.68, 0.86, ValleyCellsNoise(xz * 0.27 + 40.0) * 0.65 + ValleyCellsNoise(xz * 1.3 + 3.0) * 0.35);
+    float ashy = behind * smoothstep(0.42, 0.85, mottle * 0.65 + drifts * 0.35 + (cells.b - 0.9) * 0.5) * 0.3;
+    float earth = 0.4 * behind * smoothstep(0.68, 0.86, ValleyCellsNoise(xz * 0.27 + 40.0) * 0.65 + ValleyCellsNoise(xz * 1.3 + 3.0) * 0.35);
     float2 wind = dot(_ValleyCellsWind.xy, _ValleyCellsWind.xy) > 0.01 ? normalize(_ValleyCellsWind.xy) : float2(0.97, 0.26);
     float2 along = float2(dot(xz, wind), dot(xz, float2(-wind.y, wind.x)));
     float streak = ValleyCellsNoise(along * float2(0.025, 0.09) + 13.0) * 0.75 + ValleyCellsNoise(along * float2(0.08, 0.4) - 5.0) * 0.25;
@@ -88,7 +88,8 @@ ValleyGround ValleyCellsOnGround(half4 cells, half3 color, float2 xz, float time
     float tufts = smoothstep(0.7, 0.82, lerp(0.5, clumps, middling)) * (1.0 - 0.6 * smoothstep(0.6, 0.95, burnt)) * (1.0 - ashy);
     half3 char = lerp(half3(0.02, 0.017, 0.015), half3(0.065, 0.054, 0.044), stubble) * lerp(0.85, 1.25, broad);
     half3 ashen = lerp(half3(0.13, 0.126, 0.12), half3(0.24, 0.232, 0.22), stubble);
-    half3 charred = lerp(char, ashen, ashy);
+    float flecks = behind * smoothstep(0.72, 0.82, lerp(0.5, ValleyCellsNoise(xz * 5.3 + 3.3), middling)) * 0.5;
+    half3 charred = lerp(char, ashen, saturate(ashy + flecks));
     charred = lerp(charred, lerp(half3(0.2, 0.15, 0.1), half3(0.13, 0.095, 0.065), stubble), earth * 0.85);
     charred = lerp(charred, lerp(half3(0.3, 0.22, 0.1), half3(0.16, 0.11, 0.05), stubble), tufts * 0.85);
     float singe = smoothstep(0.1, 0.35, burnt + (ragged - 0.5) * 0.3) * (1.0 - scorched);
