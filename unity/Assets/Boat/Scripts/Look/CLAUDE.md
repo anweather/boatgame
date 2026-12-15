@@ -9,7 +9,7 @@ islands' plan) or what they do (life, the land): only how they are drawn. The pl
 - **May reference:** `Boat.World`, `Boat.Materials`, `Boat.LandPlan`, `Boat.Sky`.
 - **Shaders:** `Shaders/`: `Palm.shader`, `PalmStand.shader` and `.hlsl`, `PalmSway.hlsl`, `Sway.hlsl` (includes the sea's `SeaGust.hlsl`),
   `StandIn.hlsl`, `ForestTree.shader`, `Grass.shader`, `GrassWind.hlsl`, `GroundLayers.hlsl` (the land's `Land.shader` includes
-  both), `Bird.shader`, `Fish.shader`. **Tests:** `core/Tests.Look/` (5 files), and its Unity tests in `Tests/`, its own
+  both), `Bird.shader`, `Fish.shader`. **Tests:** `core/Tests.Look/` (12 files), and its Unity tests in `Tests/`, its own
   test assembly `Boat.Look.Tests` (R26): the palms, the grass, the ground's layers and palette, the sway, the forest's shape (8).
 - **Prove a change:** `picked.mjs --run`, the lint, `compile.mjs build`, the golden views (the palm, the forest, the hill).
 - **Gotchas:** the sway's globals (`_Sway*`, `_Grass*`) are written by the land and read here: they are listed reaches
@@ -31,4 +31,20 @@ islands' plan) or what they do (life, the land): only how they are drawn. The pl
   -- flora <folder>` (`core/Islands/FloraTool.cs`, `FloraPainter.cs`, `FloraCanvas.cs`); tests `core/Tests.Look/PlantKitTests.cs`
   and `FloraSectionTests.cs`. The PC draws them in `PlantStand` once the user approves the palette
   (`docs/design/studies/island-flora/kit/`).
+- **The baked fire (X37, the study `docs/design/studies/fire-rendering.md`, steps 2 and 3):** `FireRecipe` (the torch, the
+  bonfire, the meadow's wall, the ship's fire: grid, loop, bed, burn, cooling, lift, swirl and stir), `FireFlow` (stable
+  fluids on a square grid, row 0 the bottom: semi-Lagrangian advection sharpened by a MacCormack step for heat, fuel and soot,
+  a Jacobi pressure projection with an open top and open sides calmed near the edge or, for the meadow's wall, wrapped;
+  fuel fed at the bed by `Seeded` noise and a pulse with a whole number of beats a loop, burnt to heat and soot, the heat
+  lifting and cooling, vorticity confinement and a seeded climbing stir), `FireFrames` (warmed, then each frame's heat
+  0..1 of `HeatTop`, soot 0..1 and drift kept, faded to 0 at the frame's top and sides; the last `BlendFrames` of a longer
+  run blended into the first, so frame 63 runs into frame 0 like any other step) and `FireSheet` (the 8x8 sheet: frame
+  i at column i % 8, row i / 8 from the top, each frame upright; the fire sheet R heat, G soot, B 0; the motion sheet R
+  and G the drift to the next frame, 0.5 still, `MotionRange` 0.25 of a frame at 0 or 1). Baked by
+  `node tools/make/fire-bake.mjs [names] [--preview]` (`core/FireBake`, about a minute for all four with the film) into
+  `Assets/Boat/Textures/Fire <name>.png` and `Fire <name> motion.png` (2048 px, 256 a frame, linear, clamped, the
+  motion at high quality; their `.meta` written once, guid from the name); `--preview` writes
+  `unity/Builds/pictures/X37/preview-<name>.png` (the sheet and four frames by a blackbody ramp onto black) and, with
+  ffmpeg on the path, a GIF and an MP4 of the loop. A loop's seconds are the recipe's `LoopSeconds` (torch 2, bonfire 4,
+  meadow 3, ship 4), so a sheet plays at 64 / `LoopSeconds` frames a second. Tests `core/Tests.Look/FireBakeTests.cs`.
 - **Doc:** `../../../../docs/islands-and-land.md`.
