@@ -5,6 +5,7 @@ import { mkdtempSync, readFileSync, utimesSync, writeFileSync, mkdirSync } from 
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
 import * as tour from './tour.mjs';
 
 const tools = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -93,4 +94,22 @@ test('the scripted run fails when the first crossing says the mast held, not whe
   assert.equal(tour.firstMastHeld('0 the start aboard | upright\n' + held), true);
   assert.equal(tour.firstMastHeld(broke), false);
   assert.equal(tour.firstMastHeld('12 the village: the mast held at the dock\n'), false);
+});
+
+test('the spread of runs: one cut short where the others went on differs, and so does the one number, even when every shared line agrees (B400)', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'spread-'));
+  const a = ['0 the start: 30 s | slowest frame 150 ms', '9 the first crossing: arrived | slowest frame 210 ms'];
+  const write = (name, lines) => { const f = path.join(dir, name); writeFileSync(f, tour.tourFile('abc commit', lines.join('\n') + '\n')); return f; };
+  const spread = (...files) => spawnSync(process.execPath, [path.join(tools, 'check', 'tour-spread.mjs'), ...files], { encoding: 'utf8' });
+  const whole = write('1.txt', [...a, '2 away: 60 s | slowest frame 100 ms']);
+  const short = write('2.txt', [...a, `${tour.cutShort} 1500 s of the clock and was stopped`]);
+  const r = spread(whole, short);
+  assert.equal(r.status, 2, r.stdout);
+  assert.match(r.stdout, /DIFF  2 away: the words differ/);
+  assert.match(r.stdout, /DIFF  the run in one number/);
+  assert.ok(tour.wasCutShort(readFileSync(short, 'utf8')));
+  assert.ok(!tour.wasCutShort(readFileSync(whole, 'utf8')));
+  const same = spread(whole, write('3.txt', [...a.map((l) => l.replace(/\d+ ms/, '90 ms')), '2 away: 60 s | slowest frame 300 ms']));
+  assert.equal(same.status, 0, same.stdout);
+  assert.match(same.stdout, /same  the run in one number/);
 });

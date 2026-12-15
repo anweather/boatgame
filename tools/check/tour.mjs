@@ -4,7 +4,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { here, root, runGame } from '../lib/machine.mjs';
-import { difference, firstMastHeld, needsBuild, tourFile } from '../lib/tour.mjs';
+import { cutShort, difference, firstMastHeld, needsBuild, tourFile, wasCutShort } from '../lib/tour.mjs';
 import { take as takeLock } from '../lib/lock.mjs';
 
 const usage = `node tools/check/tour.mjs [quick] [repeat <n>] [from <seconds>] [times <x>] [file to write, default this machine's: tools/check/tour.txt and tools/check/tour-quick.txt on the PC,
@@ -17,7 +17,8 @@ const usage = `node tools/check/tour.mjs [quick] [repeat <n>] [from <seconds>] [
                unity/Builds/tour-times.txt
 Line 0 of both is the start aboard, a game of its own begun as the Editor begins (-aboard -tour-start, B134): the
 raft watched 30 s as it lies; tipped to 15 degrees or the player thrown off, the line ends "NOT upright" and this exits 1.
-Line 9, the first crossing, saying "the mast held" (the first trip's gust did not break it, B398) exits 1 too.
+Line 9, the first crossing, saying "the mast held" (the first trip's gust did not break it, B398) exits 1 too, and so
+does a run the game did not finish in 1500 s of the clock: its file ends "cut short" before its one number (B400).
 The file's last line sums the run up in one number (a hash of every line but the commit, the slowest frames and the
 wall time): two runs that agree have the same one. TOUR_ARGS in the environment are passed to the game as well.
 The old tour, driven step by step through the Editor, is tools/check/tour-editor.mjs.`;
@@ -55,6 +56,7 @@ if (needsBuild(here.game, stamp, path.join(root, 'unity', 'Assets'))) {
 const commit = () => execFileSync('git', ['-C', root, 'log', '--oneline', '-1'], { encoding: 'utf8' }).trim().slice(0, 70);
 const read = (f) => (existsSync(f) ? readFileSync(f, 'utf8') : '');
 
+const TourSeconds = 1500;
 const small = ['-screen-width', '640', '-screen-height', '360', '-screen-fullscreen', '0', '-detail', '0'];
 
 async function once(file, log) {
@@ -63,9 +65,10 @@ async function once(file, log) {
   rmSync(begun, { force: true });
   rmSync(file + '.new', { force: true });
   if (!from) await runGame(['-aboard', '-tour', begun, '-tour-start', ...(times ? ['-tour-times', times[0]] : []), ...small, '-logFile', log.replace(/(\.log)?$/, '-start.log')], { timeoutSeconds: 300 });
-  await runGame(['-tour', run, ...gameArgs, ...small, '-logFile', log], { timeoutSeconds: 1500 });
+  const ran = await runGame(['-tour', run, ...gameArgs, ...small, '-logFile', log], { timeoutSeconds: TourSeconds });
   const start = from ? '' : read(begun) || '0 the start aboard: no line (the game did not write one)\n';
-  writeFileSync(file + '.new', tourFile(commit(), start + read(run)));
+  const cut = ran === null ? `${cutShort} ${TourSeconds} s of the clock and was stopped\n` : '';
+  writeFileSync(file + '.new', tourFile(commit(), start + read(run) + cut));
   rmSync(run, { force: true });
   rmSync(begun, { force: true });
 }
@@ -103,6 +106,10 @@ if (existsSync(out)) {
   for (const l of difference(out, out + '.new')) console.log(l);
 }
 renameSync(out + '.new', out);
+if (wasCutShort(read(out))) {
+  console.log(`the run cut short: the game did not finish in ${TourSeconds} s of the clock (the Editor open beside it, or too slow a frame?)`);
+  process.exit(1);
+}
 if (firstMastHeld(read(out))) {
   console.log('the first crossing: the gust did NOT break the mast (line 9)');
   process.exit(1);

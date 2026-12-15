@@ -7,6 +7,8 @@ import path from 'node:path';
 export const wallLine = /^\(the tour took /;
 export const slowest = /slowest frame -?\d* ms/;
 export const hashLine = 'the run in one number: ';
+export const cutShort = 'cut short: the game did not finish in';
+export const wasCutShort = (text) => text.split('\n').some((l) => l.startsWith(cutShort));
 
 export const firstMastHeld = (text) => /^9 the first crossing: .*, the mast held/m.test(text);
 
