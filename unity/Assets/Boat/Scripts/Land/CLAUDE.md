@@ -60,6 +60,14 @@ the fire spared along the wind (`GroundCells.Wind`, `_ValleyCellsWind`), its emb
 `tools/views/near/x33-fire-views.txt` (X32's and the meadow by night turned toward its front); films
 `tools/views/near/x33-fire-films.txt`.
 
+Round four (X34, the user on the bonfire at 3 m by night: "the fire tongue on the top left"). No flame floats off whole:
+every fire's flame particle is born whole and rooted and only shrinks and fades as it rises (`World/FlameLife`: its
+size over life from whole to nothing, its alpha gone by four fifths of its life; the village's fire and hearths, the
+torches, the ship's patches and the valley's meadow all take it), and a flame fading with age is eaten from its root
+up (`Flame.shader`: the root's fade rises with `fading`), so an old one is its torn tip alone, never a closed teardrop.
+The bonfire's tongues are taller and slower (`Bonfire`) and stand with their roots at the bed (`BonfireRootBelow`, the
+renderer's pivot). Views and the 10 s film at 3 m: `tools/views/near/x34-fire-views.txt`.
+
 A volumetric fire (a box marched through, 32 steps of rising noise) was tried on the village's fire at 6 m at night
 (`unity/Builds/pictures/X31/volume-trial/`): smoother, but one lump with no separate licks and a flat top where its box
 ends, a box a fire to place and a march over every pixel it covers; not clearly better than the tongues, so not kept.

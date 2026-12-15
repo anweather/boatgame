@@ -67,11 +67,11 @@ public class Torch : MonoBehaviour
         fade.enabled = true;
         var g = new Gradient();
         g.SetKeys(new[] { new GradientColorKey(new Color(1f, 0.9f, 0.6f), 0f), new GradientColorKey(new Color(1f, 0.45f, 0.12f), 0.45f), new GradientColorKey(new Color(0.5f, 0.1f, 0.03f), 1f) },
-            new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.12f), new GradientAlphaKey(0.7f, 0.6f), new GradientAlphaKey(0f, 1f) });
+            FlameLife.Fades);
         fade.color = g;
         var shrink = t.flames.sizeOverLifetime;
         shrink.enabled = true;
-        shrink.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.7f), new Keyframe(0.25f, 1f), new Keyframe(1f, 0.15f)));
+        shrink.size = FlameLife.Size;
         var carried = t.flames.velocityOverLifetime;
         carried.enabled = true;
         carried.space = ParticleSystemSimulationSpace.World;

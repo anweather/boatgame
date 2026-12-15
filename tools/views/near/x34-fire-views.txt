@@ -1,0 +1,8 @@
+# X34: flames rooted in the fire, never floating off whole: the village's bonfire at 3 m and 10 m by night, a 10 s film at 3 m, and the torch, the meadow and the ship's fire by the same rule. Taken with views.mjs --game -views-saved --game 1920x1080 (the films save 1280x720).
+# name  hour  place  yaw  pitch  fov  weather  with  near
+bonfire-3m-night  22  xyz:109.6,5.3,316.8  270  -14  60  humidity=0.2,overcast=0,mid=0  -  -
+bonfire-10m-night  22  xyz:116.6,5.4,316.8  270  -9  60  humidity=0.2,overcast=0,mid=0  -  -
+bonfire-3m-day  12  xyz:109.6,5.3,316.8  270  -14  60  humidity=0.2,overcast=0,mid=0  -  -
+bonfire-film-3m-night  22  xyz:109.6,5.3,316.8  270  -14  60  humidity=0.2,overcast=0,mid=0,film=10  -  -
+meadow-30-night  22  valley:185,-185,2.5  180  -6  60  as=flown,humidity=0.2,overcast=0,mid=0,cells=fire@206:-206:15  -  -
+torch-night  22  xyz:117.3,5.3,316.8  270  -28  60  humidity=0.2,overcast=0,mid=0  torch  -

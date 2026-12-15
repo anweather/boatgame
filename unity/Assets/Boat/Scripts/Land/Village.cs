@@ -723,16 +723,17 @@ public class Village : MonoBehaviour
 
     public const float FlameCover = 0.35f;
     public const int FlamesQueue = 3010;
-    public const float BonfireRate = 70f, BonfireReach = 16f, BonfireBright = 9f, BonfireLightUp = 0.7f, SparksRate = 18f;
+    public const float BonfireRootBelow = 0.3f, BonfireRate = 70f, BonfireReach = 16f, BonfireBright = 9f, BonfireLightUp = 0.7f, SparksRate = 18f;
 
     ParticleSystem sparks;
 
     static void Bonfire(ParticleSystem ps, float size)
     {
         var main = ps.main;
-        main.startLifetime = new ParticleSystem.MinMaxCurve(0.55f, 1.0f);
-        main.startSpeed = new ParticleSystem.MinMaxCurve(1.0f * size, 2.1f * size);
-        main.startSize = new ParticleSystem.MinMaxCurve(0.7f * size, 1.35f * size);
+        main.startLifetime = new ParticleSystem.MinMaxCurve(0.45f, 0.8f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(0.5f * size, 1.1f * size);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.9f * size, 1.7f * size);
+        ps.GetComponent<ParticleSystemRenderer>().pivot = new Vector3(0f, BonfireRootBelow, 0f);
         main.maxParticles = 160;
         main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.86f, 0.55f), new Color(1f, 0.6f, 0.24f));
         main.cullingMode = ParticleSystemCullingMode.AlwaysSimulate;
@@ -743,7 +744,7 @@ public class Village : MonoBehaviour
         shape.radius = 0.34f * size;
         var noise = ps.noise;
         noise.enabled = true;
-        noise.strength = 0.5f;
+        noise.strength = 0.3f;
         noise.frequency = 1.4f;
         noise.scrollSpeed = 1.1f;
         noise.quality = ParticleSystemNoiseQuality.Low;
@@ -830,11 +831,11 @@ public class Village : MonoBehaviour
         fade.enabled = true;
         var g = new Gradient();
         g.SetKeys(new[] { new GradientColorKey(new Color(1f, 0.9f, 0.6f), 0f), new GradientColorKey(new Color(1f, 0.45f, 0.12f), 0.45f), new GradientColorKey(new Color(0.5f, 0.1f, 0.03f), 1f) },
-            new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.12f), new GradientAlphaKey(0.7f, 0.6f), new GradientAlphaKey(0f, 1f) });
+            FlameLife.Fades);
         fade.color = g;
         var shrink = ps.sizeOverLifetime;
         shrink.enabled = true;
-        shrink.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.7f), new Keyframe(0.25f, 1f), new Keyframe(1f, 0.15f)));
+        shrink.size = FlameLife.Size;
         var r = go.GetComponent<ParticleSystemRenderer>();
         r.sharedMaterial = flameMaterial;
         r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
