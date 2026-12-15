@@ -203,9 +203,9 @@
   "question": "could a village maker of local rules (houses first, each pad reached from the landing, unreachable ground given a readable cover) lay a believable village on a ground it has never seen, where now every village is placed by hand on its own test ground?",
   "where": "outside",
   "batch": "settle",
-  "status": "running",
-  "verdict": "",
-  "result": "",
+  "status": "needs-unity",
+  "verdict": "Take it",
+  "result": "Handed only a ground and a seed, a rules-based maker laid villages where every door is reached from the landing (14/14 on three made islands and the fjord) with no cut deeper than the hand-made village's. It's plainer than the hand village: stiff meadows, a landing up the bank. Next: lay one in Unity and walk it.",
   "path": ""
  },
  {
@@ -214,9 +214,9 @@
   "question": "would houses with skewed four-sided footprints close the gaps along a bending lane so a town's core reads as a corridor, and does the skew show from the street?",
   "where": "outside",
   "batch": "settle",
-  "status": "running",
-  "verdict": "",
-  "result": "",
+  "status": "needs-unity",
+  "verdict": "Take it",
+  "result": "For bending rows: square houses leave wedge gaps of 35 to 168 square metres on a curving lane; skewed and joined houses close them completely. From the lane the skew doesn't show up to 5 to 12 degrees. Next: build rows in Unity and walk them.",
   "path": ""
  },
  {
@@ -236,9 +236,9 @@
   "question": "should a plant's green come from where it stands (bluer on the wet windward side, olive on the dry lee, grey by the salt edge), so a slope's colour tells where the rain falls, where now it varies at random by place?",
   "where": "outside",
   "batch": "settle",
-  "status": "running",
-  "verdict": "",
-  "result": "",
+  "status": "needs-unity",
+  "verdict": "Needs Unity to tell",
+  "result": "Tinting plants by wet or dry ground gives a clear difference in colour sums, but a low sun's light differs far more than the tint, and the salt greying makes one plant read as another. Needs a look in Unity at three times of day.",
   "path": ""
  },
  {
@@ -280,9 +280,9 @@
   "question": "would land's litter (fronds, coconuts, branches) drifting downwind of an island, thinning with distance, tell a crew land lies beyond the haze, and from how far?",
   "where": "outside",
   "batch": "settle",
-  "status": "running",
-  "verdict": "",
-  "result": "",
+  "status": "needs-unity",
+  "verdict": "Needs Unity to tell",
+  "result": "Fronds show at about 300 m and big branches at 1.2 km from a raft; at a tenth of the set amount, a 5-minute crossing 4 km downwind sees a piece 95% of the time, and sailing upwind of it finds land. It's the one land sign seen in haze all day. Needs deck pictures to see if a tiny frond reads among the waves.",
   "path": ""
  }
 ]
