@@ -7,6 +7,7 @@ Shader "Boat/Flame"
         _FogThrough ("Through fog", Float) = 0
         _Shimmer ("Shimmer", Float) = 1
         _Round ("Round glow", Float) = 0
+        _Cover ("Cover", Float) = 0
     }
     SubShader
     {
@@ -26,6 +27,7 @@ Shader "Boat/Flame"
         float _FogThrough;
         float _Shimmer;
         float _Round;
+        float _Cover;
 
         float FlameHash(float3 p)
         {
@@ -115,7 +117,7 @@ Shader "Boat/Flame"
         {
             Name "Flame"
             Tags { "LightMode" = "UniversalForward" }
-            Blend SrcAlpha One
+            Blend One OneMinusSrcAlpha
 
             HLSLPROGRAM
             #pragma vertex Vert
@@ -126,7 +128,8 @@ Shader "Boat/Flame"
                 [branch] if (_Round > 0.5)
                 {
                     float glow = saturate(1.0 - length(i.uv - 0.5) * 2.0);
-                    return half4(i.color.rgb * 2.2, i.color.a * glow * glow);
+                    float ga = i.color.a * glow * glow;
+                    return half4(i.color.rgb * 2.2 * ga, 0.0);
                 }
                 float3 p = FlameLocal(i);
                 float t = _Time.y;
@@ -134,28 +137,35 @@ Shader "Boat/Flame"
                 float x = (i.uv.x - 0.5) * 2.0;
                 float root = sqrt(saturate((y + 0.03) / 0.3));
                 float width = root * pow(saturate(1.0 - y), 0.75) * 0.92;
-                float tear = 0.9 + 1.8 * y;
+                float tear = 0.8 + 1.6 * y;
                 float halo = saturate(1.0 - length(float2(x * 0.85, (y - 0.32) * 1.5)));
                 halo *= halo * 0.22;
                 float bodyMost = 1.0 - max(abs(x) - 0.4 * y * y, 0.0) / max(width, 0.02);
-                [branch] if (bodyMost + 0.5 * tear <= 0.0)
+                [branch] if (bodyMost + 0.6 * tear <= 0.0)
                 {
-                    clip(halo - 1e-4);
-                    return half4(1.0, 0.38, 0.08, halo * i.color.a * SoftOnTheGround(i));
+                    float ha = halo * i.color.a * SoftOnTheGround(i);
+                    clip(ha - 1e-4);
+                    return half4(half3(1.0, 0.38, 0.08) * ha, 0.0);
                 }
                 float n = FlameField(p * 0.9, t * 1.3);
+                float fine = FlameNoise(float3(p.x * 9.0, p.y * 3.2 - t * 9.0, p.z * 9.0));
                 float sway = (FlameNoise(float3(p.x * 0.6, p.y * 0.8 - t * 1.8, p.z * 0.6)) - 0.5) * 0.8 * y * y;
                 float body = 1.0 - abs(x - sway) / max(width, 0.02);
-                float torn = body + (n - 0.5) * tear;
-                float lick = smoothstep(0.0, 0.55, torn) * smoothstep(0.0, 0.1, y + 0.02);
-                float heat = saturate(torn * (1.15 - y * 1.1)) * saturate(i.color.a * 1.3);
-                half3 hot = lerp(half3(0.55, 0.06, 0.01), half3(1.0, 0.36, 0.04), saturate(heat * 2.5));
-                hot = lerp(hot, half3(1.0, 0.72, 0.3), saturate(heat * 2.5 - 1.0));
-                hot = lerp(hot, half3(1.0, 0.93, 0.72), saturate(heat * 3.0 - 2.2));
+                float torn = body + (n - 0.5) * tear + (fine - 0.5) * 0.35 * y;
+                float fading = 1.0 - saturate(i.color.a * 1.3);
+                float lick = smoothstep(-0.08 + 0.3 * fading, 0.75 + 0.2 * fading, torn) * smoothstep(0.0, 0.1, y + 0.02);
+                float wisp = lerp(1.0, smoothstep(0.3, 0.8, fine * 0.6 + n * 0.6), saturate(smoothstep(0.35, 0.9, y) + fading));
+                lick *= wisp;
+                float heat = saturate(torn * (1.2 - y * 1.05)) * saturate(i.color.a * 1.3);
+                half3 hot = lerp(half3(0.5, 0.05, 0.01), half3(1.0, 0.32, 0.03), saturate(heat * 2.6));
+                hot = lerp(hot, half3(1.0, 0.68, 0.24), saturate(heat * 2.4 - 0.9));
+                hot = lerp(hot, half3(1.0, 0.94, 0.75), saturate(heat * 2.8 - 1.9));
                 half3 rgb = hot * lerp(half3(1, 1, 1), i.color.rgb * 1.4, 0.35) * 1.7;
                 half3 glow = half3(1.0, 0.38, 0.08) * halo;
-                float a = saturate(lick + halo) * i.color.a * SoftOnTheGround(i);
-                return half4((rgb * lick + glow) / max(lick + halo, 1e-3), a);
+                float soft = i.color.a * SoftOnTheGround(i);
+                float a = saturate(lick + halo) * soft;
+                half3 lit = (rgb * lick + glow) / max(lick + halo, 1e-3);
+                return half4(lit * a, saturate(lick * _Cover * (0.4 + heat)) * soft);
             }
             ENDHLSL
         }

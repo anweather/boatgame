@@ -1,4 +1,4 @@
-// The valley isle's cells as they are drawn (I26b), without Unity: fresh ground packs to nothing and sends nothing; a fire lit beside a player on the landing is sent as burning in its chunk and only changed chunks are sent, a far chunk never; it leaves scorch behind, the drawn fire stays the world's, and the flames are picked a few at a time near the eye, with the fire's middle beside where it was lit; looked at a chunk at a time while it burns, every awake cell is drawn as the world has it; wet ground shows wet and dries while it is looked at; douse puts every fire in the awake chunks out.
+// The valley isle's cells as they are drawn (I26b), without Unity: fresh ground packs to nothing and sends nothing; a fire lit beside a player on the landing is sent as burning in its chunk and only changed chunks are sent, a far chunk never; it leaves scorch behind, the drawn fire stays the world's, and the flames are picked a few at a time near the eye, with the fire's middle beside where it was lit; a flame stands where the ground draws its cell; looked at a chunk at a time while it burns, every awake cell is drawn as the world has it; wet ground shows wet and dries while it is looked at; douse puts every fire in the awake chunks out.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -197,5 +197,16 @@ public class ValleyCellLookTests
         Assert.That(doused, Is.GreaterThan(0));
         Assert.That(look.BurningCount, Is.Zero);
         Assert.That(Count(v, look, fire, 60, ValleyCellLook.Fire), Is.Zero);
+    }
+
+    [Test]
+    public void A_flame_stands_where_the_ground_draws_its_cell()
+    {
+        foreach (var cell in new[] { new Vector2(-8456f, 8756f), new Vector2(-8300.5f, 8900.25f), new Vector2(12f, -40f) })
+        {
+            var drawn = ValleyCellLook.DrawnAt(cell);
+            Assert.That((drawn + ValleyCellLook.GroundWarp(drawn) - cell).magnitude, Is.LessThan(0.5f), cell.ToString());
+            Assert.That(ValleyCellLook.GroundWarp(cell).magnitude, Is.LessThan(7f));
+        }
     }
 }
