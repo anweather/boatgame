@@ -182,6 +182,7 @@ export function checksOf(n) {
   if (step('faults')) checks.push({ name: 'planted faults', pass: step('faults').code === 0, command: 'node tools/check/faults.mjs', unity: false });
   if (step('core')) checks.push({ name: 'core long', pass: step('core').code === 0, command: LongCore, unity: false });
   if (step('tour')) checks.push({ name: 'tour', pass: step('tour').code === 0, command: 'node tools/check/tour.mjs', unity: true });
+  if (step('repeat')) checks.push({ name: 'tour twice', pass: step('repeat').code === 0, command: 'node tools/make/build.mjs && node tools/check/tour.mjs quick repeat 2', unity: true });
   for (const g of n.guards) {
     const guard = `node tools/check/guards.mjs ${g.name} --no-film`;
     checks.push({ name: `guard ${g.name}`, pass: !!g.pass, command: g.build ? `node tools/make/build.mjs && ${guard}` : guard, unity: true });
