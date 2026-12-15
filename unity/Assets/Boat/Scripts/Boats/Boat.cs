@@ -264,7 +264,11 @@ public class Boat : MonoBehaviour, ILandBoat
         }
         if (breaks) Rig.BreakMast();
         Afloat.TakeShoves();
-        if (Afloat.TiedTo != null) Body.AddTorque(Berth.Upright(transform.up, Body.angularVelocity, dt), ForceMode.VelocityChange);
+        if (Afloat.TiedTo != null)
+        {
+            Body.AddTorque(Berth.Upright(transform.up, Body.angularVelocity, dt), ForceMode.VelocityChange);
+            Afloat.KeepWhereSheRested();
+        }
         Afloat.RestWhenStill();
     }
 
