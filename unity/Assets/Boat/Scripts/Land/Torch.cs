@@ -52,8 +52,8 @@ public class Torch : MonoBehaviour
         t.flames.randomSeed = seed;
         var main = t.flames.main;
         main.startLifetime = new ParticleSystem.MinMaxCurve(0.35f, 0.7f);
-        main.startSpeed = new ParticleSystem.MinMaxCurve(0.5f, 1f);
-        main.startSize = new ParticleSystem.MinMaxCurve(0.12f, 0.26f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(0.4f, 0.8f);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.2f, 0.34f);
         main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.62f, 0.2f), new Color(1f, 0.35f, 0.08f));
         main.simulationSpace = ParticleSystemSimulationSpace.World;
         main.maxParticles = 50;
@@ -62,7 +62,7 @@ public class Torch : MonoBehaviour
         emission.rateOverTime = 40f;
         var shape = t.flames.shape;
         shape.shapeType = ParticleSystemShapeType.Sphere;
-        shape.radius = Torches.HeadThick * 0.5f;
+        shape.radius = Torches.HeadThick * 0.3f;
         var fade = t.flames.colorOverLifetime;
         fade.enabled = true;
         var g = new Gradient();
@@ -105,8 +105,8 @@ public class Torch : MonoBehaviour
             drawn = Flame;
             float size = Mathf.Lerp(0.25f, 1f, Flame), speed = Mathf.Lerp(0.4f, 1f, Flame);
             var main = flames.main;
-            main.startSize = new ParticleSystem.MinMaxCurve(0.12f * size, 0.26f * size);
-            main.startSpeed = new ParticleSystem.MinMaxCurve(0.5f * speed, 1f * speed);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.2f * size, 0.34f * size);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.4f * speed, 0.8f * speed);
         }
         var emission = flames.emission;
         emission.rateOverTimeMultiplier = 40f * Mathf.Lerp(0.3f, 1f, Flame);

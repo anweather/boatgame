@@ -135,6 +135,11 @@ public class Village : MonoBehaviour
             var along = Quaternion.Euler(0f, i * 60f, 72f) * Vector3.up * 0.55f;
             BuildingKit.Beam(transform, middle + Vector3.up * 0.22f - along, middle + Vector3.up * 0.22f + along, 0.13f, name: "Fire log");
         }
+        for (int i = 0; i < FireSticks; i++)
+        {
+            var round = Quaternion.Euler(0f, i * 360f / FireSticks + 25f * Hash(40 + i), 0f) * Vector3.forward;
+            BuildingKit.Beam(transform, middle + round * (0.5f + 0.08f * Hash(50 + i)) + Vector3.up * 0.04f, middle + round * 0.07f + Vector3.up * (0.95f + 0.2f * Hash(60 + i)), 0.075f, name: "Fire stick");
+        }
         for (int i = 0; i < VillageLayout.Logs; i++)
         {
             float a = VillageLayout.LogAngle(facing, i);
@@ -709,7 +714,84 @@ public class Village : MonoBehaviour
     void AddFire(Vector3 at, float size)
     {
         var (light, ps) = Flames("Fire", at, size);
+        Bonfire(ps, size);
+        sparks = Sparks(at + Vector3.up * 0.4f, size);
         fires.Add((light, ps, size));
+    }
+
+    public const float BonfireRate = 70f, BonfireReach = 16f, BonfireBright = 9f, BonfireLightUp = 0.7f, SparksRate = 18f;
+
+    ParticleSystem sparks;
+
+    static void Bonfire(ParticleSystem ps, float size)
+    {
+        var main = ps.main;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(0.55f, 1.0f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(1.0f * size, 2.1f * size);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.7f * size, 1.35f * size);
+        main.maxParticles = 160;
+        main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.86f, 0.55f), new Color(1f, 0.6f, 0.24f));
+        main.cullingMode = ParticleSystemCullingMode.AlwaysSimulate;
+        var emission = ps.emission;
+        emission.rateOverTime = BonfireRate;
+        var shape = ps.shape;
+        shape.angle = 6f;
+        shape.radius = 0.34f * size;
+        var noise = ps.noise;
+        noise.enabled = true;
+        noise.strength = 0.5f;
+        noise.frequency = 1.4f;
+        noise.scrollSpeed = 1.1f;
+        noise.quality = ParticleSystemNoiseQuality.Low;
+    }
+
+    ParticleSystem Sparks(Vector3 at, float size)
+    {
+        var go = new GameObject("Sparks");
+        go.transform.SetParent(transform, false);
+        go.transform.position = at;
+        var ps = go.AddComponent<ParticleSystem>();
+        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        ps.useAutoRandomSeed = false;
+        ps.randomSeed = (uint)(seed * 6271 + 9);
+        var main = ps.main;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(1.2f, 2.8f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(3f * size, 6f * size);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.035f, 0.075f);
+        main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.75f, 0.35f), new Color(1f, 0.45f, 0.12f));
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.maxParticles = 70;
+        main.gravityModifier = -0.05f;
+        main.cullingMode = ParticleSystemCullingMode.AlwaysSimulate;
+        var emission = ps.emission;
+        emission.rateOverTime = SparksRate;
+        var shape = ps.shape;
+        shape.shapeType = ParticleSystemShapeType.Cone;
+        shape.angle = 14f;
+        shape.radius = 0.3f * size;
+        shape.rotation = new Vector3(-90f, 0f, 0f);
+        var drag = ps.limitVelocityOverLifetime;
+        drag.enabled = true;
+        drag.drag = 0.6f;
+        var noise = ps.noise;
+        noise.enabled = true;
+        noise.strength = 1.1f;
+        noise.frequency = 0.8f;
+        noise.scrollSpeed = 0.6f;
+        noise.quality = ParticleSystemNoiseQuality.Low;
+        var fade = ps.colorOverLifetime;
+        fade.enabled = true;
+        var g = new Gradient();
+        g.SetKeys(new[] { new GradientColorKey(new Color(1f, 0.85f, 0.5f), 0f), new GradientColorKey(new Color(1f, 0.4f, 0.1f), 0.6f), new GradientColorKey(new Color(0.6f, 0.12f, 0.03f), 1f) },
+            new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0.9f, 0.5f), new GradientAlphaKey(0f, 1f) });
+        fade.color = g;
+        var r = go.GetComponent<ParticleSystemRenderer>();
+        r.renderMode = ParticleSystemRenderMode.Stretch;
+        r.velocityScale = 0.05f;
+        r.lengthScale = 2f;
+        r.sharedMaterial = glowMaterial;
+        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        return ps;
     }
 
     (Light light, ParticleSystem flames) Flames(string name, Vector3 at, float size)
@@ -785,7 +867,7 @@ public class Village : MonoBehaviour
         shape.rotation = new Vector3(-90f, 0f, 0f);
         var grow = smokes.sizeOverLifetime;
         grow.enabled = true;
-        grow.size = new ParticleSystem.MinMaxCurve(SmokeSpreads, new AnimationCurve(new Keyframe(0f, 0.04f), new Keyframe(0.3f, 0.45f), new Keyframe(1f, 1f)));
+        grow.size = new ParticleSystem.MinMaxCurve(SmokeSpreads, new AnimationCurve(new Keyframe(0f, 0.06f), new Keyframe(0.12f, 0.3f), new Keyframe(0.4f, 0.55f), new Keyframe(1f, 1f)));
         var fade = smokes.colorOverLifetime;
         fade.enabled = true;
         var g = new Gradient();
@@ -814,7 +896,7 @@ public class Village : MonoBehaviour
 
     readonly List<(ParticleSystem ps, Vector3 at)> allSmokes = new();
 
-    public const float SmokeLasts = 26f, SmokeRiseLeast = 1.3f, SmokeRiseMost = 1.8f, SmokePuffs = 4.2f, SmokeSpreads = 12f, SmokeThick = 0.3f, SmokeThin = 0.16f;
+    public const float SmokeLasts = 26f, SmokeRiseLeast = 1.3f, SmokeRiseMost = 1.8f, SmokePuffs = 6.5f, SmokeSpreads = 12f, SmokeThick = 0.3f, SmokeThin = 0.16f;
 
     static readonly Color SmokePale = new(0.86f, 0.86f, 0.85f);
 
@@ -848,13 +930,20 @@ public class Village : MonoBehaviour
                 else flames.Stop(true, ParticleSystemStopBehavior.StopEmitting);
             }
             light.enabled = lit;
-            float flicker = 0.82f + 0.12f * Mathf.Sin(t * 11f + i * 2f) + 0.07f * Mathf.Sin(t * 23.7f + i) + 0.05f * Mathf.Sin(t * 5.3f);
-            light.intensity = size * 7f * flicker;
-            if (i < fireAt.Length)
+            float flicker = 0.78f + 0.12f * Mathf.Sin(t * 10.7f + i * 2.3f) + 0.07f * Mathf.Sin(t * 23.1f + i * 1.1f) + 0.06f * Mathf.Sin(t * 4.3f + i * 0.7f);
+            light.intensity = size * BonfireBright * flicker;
+            var p = light.transform.position;
+            if (i < fireAt.Length) fireAt[i] = new Vector4(p.x, p.y, p.z, lit ? size * flicker : 0f);
+            if (i == 0)
             {
-                var p = light.transform.position;
-                fireAt[i] = new Vector4(p.x, p.y, p.z, lit ? size * flicker : 0f);
+                if (lit) FireLights.Hold(FireLights.VillageFire, p + Vector3.up * BonfireLightUp, BonfireReach * Mathf.Sqrt(size), light.color, size * BonfireBright);
+                else FireLights.Drop(FireLights.VillageFire);
             }
+        }
+        if (sparks != null && lit != sparks.isEmitting)
+        {
+            if (lit) sparks.Play();
+            else sparks.Stop(true, ParticleSystemStopBehavior.StopEmitting);
         }
         for (int i = 0; i < hearths.Count; i++)
         {
@@ -940,8 +1029,18 @@ public class Village : MonoBehaviour
             lighting[slot] = best;
             var p = best != null ? best.Head : Vector3.zero;
             fireAt[slot] = new Vector4(p.x, p.y, p.z, best != null ? Torches.Size * best.Bright : 0f);
+            int held = FireLights.FirstTorch + slot - fires.Count;
+            if (held >= FireLights.FirstTorch + FireLights.TorchSlots) continue;
+            if (best != null) FireLights.Hold(held, p, TorchReach, TorchLight, best.Flame * TorchBright);
+            else FireLights.Drop(held);
         }
+        var away = FireLooks.Far;
+        if (away.w > 0f) fireAt[fireAt.Length - 1] = away;
     }
+
+    public const int FireSticks = 7;
+    public const float TorchReach = 7f, TorchBright = 2.2f;
+    static readonly Color TorchLight = new(1f, 0.55f, 0.22f);
 
     float Hash(int i) => Seeded.Sine(seed * 131 + i);
 

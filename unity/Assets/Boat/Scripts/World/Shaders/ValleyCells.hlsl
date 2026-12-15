@@ -2,8 +2,9 @@
 // the isle's 1728 x 1728 cells (r burning, g wet, b scorched, a smoke) set for the whole game by GroundCells with its place in the world
 // (_ValleyCellsRect: the isle's west and north edges, then one over its width and minus one over its height in metres;
 // none while its z is 0), read at a point warped at three scales and softened over four taps, so no cell's square shows
-// (X31). Burning ground glows and flickers; burnt ground is a ragged patch of char, dark brown-black under a drift of grey
-// ash with singed tufts left standing near its edge, its colour from the ground's own noise, not each cell's, its finest grain let go where a pixel is wider than it; wet ground
+// (X31). Burning ground glows and flickers; burnt ground is a ragged patch of char, black and stubbled where the fire has
+// just been (where it still burns or smokes) and paling to grey ash farther back in broad soft drifts, with clumps of singed
+// tufts left standing in it and embers glowing in the smoking char behind the front (X32), its colour from the ground's own noise, not each cell's, its finest grain let go where a pixel is wider than it; wet ground
 // darker and, where water stands, dark and glossy; the grass is gone where the ground burnt and darker where it is wet.
 // Nothing changes where every channel is 0.
 #ifndef BOAT_VALLEY_CELLS
@@ -68,12 +69,18 @@ ValleyGround ValleyCellsOnGround(half4 cells, half3 color, float2 xz, float time
     float scorched = smoothstep(0.3, 0.55, burnt + (ragged - 0.5) * 0.45);
     float fine = 1.0 - smoothstep(0.03, 0.12, pixel);
     float middling = 1.0 - smoothstep(0.1, 0.35, pixel);
-    float tufts = smoothstep(0.62, 0.8, lerp(0.5, ValleyCellsNoise(xz * 3.1 + 11.0), middling)) * (1.0 - smoothstep(0.55, 0.9, burnt));
-    float ash = smoothstep(0.5, 0.9, ValleyCellsNoise(xz * 0.45) * 0.6 + ValleyCellsNoise(xz * 2.6) * 0.4);
-    half3 char = lerp(half3(0.022, 0.018, 0.015), half3(0.06, 0.047, 0.035), lerp(0.5, ValleyCellsNoise(xz * 6.3), fine));
-    half3 ashen = lerp(half3(0.12, 0.118, 0.112), half3(0.24, 0.232, 0.22), lerp(0.5, ValleyCellsNoise(xz * 9.1), fine));
-    half3 charred = lerp(char, ashen, ash * smoothstep(0.3, 0.7, cells.b) * 0.55);
-    charred = lerp(charred, half3(0.2, 0.15, 0.08), tufts * 0.7);
+    float front = saturate(cells.a * 2.5 + cells.r * 3.0);
+    float broad = ValleyCellsNoise(xz * 0.05 + 3.7) * 0.6 + ValleyCellsNoise(xz * 0.19 + 8.1) * 0.4;
+    float drifts = broad * 0.85 + ValleyCellsNoise(xz * 0.8 + 21.0) * 0.15;
+    float ashy = (1.0 - front) * smoothstep(0.45, 0.85, drifts + (cells.b - 0.85) * 0.6) * 0.7;
+    float2 slant = float2(xz.x * 0.97 + xz.y * 0.26, xz.y * 0.97 - xz.x * 0.26);
+    float stubble = lerp(0.5, ValleyCellsNoise(slant * float2(9.0, 2.2)) * 0.6 + ValleyCellsNoise(xz * 23.0) * 0.4, fine);
+    float clumps = ValleyCellsNoise(xz * 2.1 + 11.0) * 0.7 + ValleyCellsNoise(xz * 6.7 - 4.0) * 0.3;
+    float tufts = smoothstep(0.7, 0.82, lerp(0.5, clumps, middling)) * (1.0 - 0.6 * smoothstep(0.6, 0.95, burnt)) * (1.0 - ashy);
+    half3 char = lerp(half3(0.02, 0.017, 0.015), half3(0.065, 0.054, 0.044), stubble) * lerp(0.85, 1.25, broad);
+    half3 ashen = lerp(half3(0.13, 0.126, 0.12), half3(0.24, 0.232, 0.22), stubble);
+    half3 charred = lerp(char, ashen, ashy);
+    charred = lerp(charred, lerp(half3(0.3, 0.22, 0.1), half3(0.16, 0.11, 0.05), stubble), tufts * 0.85);
     float singe = smoothstep(0.1, 0.35, burnt + (ragged - 0.5) * 0.3) * (1.0 - scorched);
     color = lerp(color, color * half3(0.55, 0.45, 0.32), singe);
     color = lerp(color, charred, scorched);
@@ -83,7 +90,8 @@ ValleyGround ValleyCellsOnGround(half4 cells, half3 color, float2 xz, float time
     float flicker = ValleyCellsNoise(xz * 0.9 + float2(time * 1.7, time * 1.1)) * ValleyCellsNoise(xz * 2.3 - time * 2.9);
     float embers = smoothstep(0.5, 0.9, ValleyCellsNoise(xz * 1.6 + time * 0.25) * 0.7 + ValleyCellsNoise(xz * 4.3 - time * 0.4) * 0.3);
     g.color = color;
-    g.glow = half3(1.0, 0.36, 0.07) * (cells.r * (0.35 + 1.4 * flicker + 0.9 * embers) * 2.0);
+    float smoulder = saturate(cells.a * 2.0) * (1.0 - saturate(cells.r * 3.0)) * smoothstep(0.72, 0.92, ValleyCellsNoise(xz * 3.7 + time * 0.08) * 0.7 + ValleyCellsNoise(xz * 11.0 - time * 0.3) * 0.3) * middling;
+    g.glow = half3(1.0, 0.36, 0.07) * (cells.r * (0.35 + 1.4 * flicker + 0.9 * embers) * 2.0) + half3(1.0, 0.28, 0.05) * smoulder * 0.9;
     g.sheen = damp * 0.25 + standing * 1.2;
     return g;
 }
