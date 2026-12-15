@@ -129,7 +129,18 @@ public sealed class MadeGround : IMadeGround
         return best;
     }
 
-    public const float WayDrawnWithin = 2f;
+    public const float WayDrawnWithin = 2f, BankToe = 3f;
+
+    public static bool BesideLand(float[] heights, int c, int wide)
+    {
+        for (int dy = -1; dy <= 1; dy++)
+            for (int dx = -1; dx <= 1; dx++)
+            {
+                int n = c + dy * wide + dx;
+                if ((dx != 0 || dy != 0) && heights[n] >= 0f) return true;
+            }
+        return false;
+    }
 
     bool PointAt(Vector2 local, out long key, out int at)
     {
@@ -252,7 +263,8 @@ public sealed class MadeGround : IMadeGround
                 int c = (y + 1) * Wide + x + 1;
                 float h = heights[c], inland = made[(y * Tile + x) * 4 + 3];
                 IslandGround g;
-                if (h < 0f && inland <= 0f) g = shape.ReefAt(p, inland) > 0.5f ? IslandGround.Reef : h > -4f ? IslandGround.Shallows : IslandGround.Deep;
+                if (h < 0f && inland <= 0f && h > -BankToe && shape.banks.Count > 0 && BesideLand(heights, c, Wide)) g = IslandGround.Beach;
+                else if (h < 0f && inland <= 0f) g = shape.ReefAt(p, inland) > 0.5f ? IslandGround.Reef : h > -4f ? IslandGround.Shallows : IslandGround.Deep;
                 else if (lakes[y * Tile + x]) g = IslandGround.Lake;
                 else
                 {
