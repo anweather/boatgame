@@ -134,6 +134,20 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
 - Pictures: `unity/Builds/pictures/C45/paving-before-after.png`. Left: a thin band at the seaward edge of the main
   street on its fill where the bank shows past the kerb.
 
+## A level street's raised side is a low wall (C93, the user: "low bone walls")
+
+- Where a street laid level (C85's beds, `CityStreet.level`) stands over the ground beside it, each side down to the
+  ground is drawn in its own surface (`CityPaving.Surface.Wall`, the city's wall look, `KitGround.wall`), not as the
+  kerb's or the street's face as before. In the bone city it is a dry-laid retaining wall of coursed vertebrae
+  (`BoneCobbles.Wall`: the kit's own courses, 0.43 m high and 0.62 m long as the oil seller's and the bone store's,
+  tight dark joints, now and then a vertebra end-on), painted from numbers like the setts (`BoneCobbles.Courses`), its
+  courses level whatever the street's slope; the vertebra kerb along the street's edge is its coping. Variations
+  pictured for the user (`unity/Builds/pictures/C93/C93-wall-variations.png`: the kit's courses, bigger drums,
+  end-on, weathered); the kit's courses taken. Mawas: 8,042 m of street side standing 0.3 m or more over its ground
+  (`CityPaving.walled`, printed by `city.mjs`), all drawn as the wall. `CityPavingTests`; pictures from 30 m up, the
+  street and below its side (`city.mjs` views `raised-30m`, `raised-street`, `raised-below` on Kaliduth Street at
+  its highest side, and `market-30m`): `unity/Builds/pictures/C93/C93-before-after.jpg`.
+
 ## Ground raised out of the sea looks like ground (C48)
 
 - On an island a city has filled (`IslandShape.banks`), a point of the ground's grid under the sea but within
