@@ -103,6 +103,8 @@ public class VillagePatches : MonoBehaviour
         return b;
     }
 
+    public void AskAgain() => asked = false;
+
     public Building Of(string name) => buildings.Find(b => b.name == name);
 
     void OnEnable() => Instance = this;

@@ -39,7 +39,8 @@ async function burnFor(minutes) {
 
 async function standOff(target, metres, height) {
   await ev(`var at = ${target}; var away = at - v.Fire; away.y = 0f; away = away.sqrMagnitude > 0.01f ? away.normalized : UnityEngine.Vector3.forward; var feet = Ground(at + away * ${metres}f); s.Strand(feet, Yaw(at - feet)); s.TestLook(() => at + up * ${height}f); return 1;`);
-  await editor.frames(40);
+  await editor.until('return Islands.Instance == null || Islands.Instance.Ready;', { seconds: 120, every: 500, what: 'the land drawn round her' });
+  await editor.frames(90);
 }
 
 async function series(name, target, light, minutes, metres, height) {

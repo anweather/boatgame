@@ -156,6 +156,10 @@ stops only this clone's build, by its path, never another clone's.
   the host); each machine logs the patches' hash every second and at every 40th patch step, how many burn and the bytes;
   90 s in the guest drops its patches and asks for the whole set; at 100 s both picture her deck from beside its middle
   (`Net/NetFireTest`, `reports.fire`).
+- `villagefire` (180, X18): both stand in the village; the host lights the first hut at its doorway; each machine logs
+  that hut's patches' hash every second, how many burn and are burnt and whether its roof is gone; 90 s into the fire the
+  guest drops its copy and asks for the whole set (`VillagePatches.AskAgain`) (`Net/Runs/NetVillageFireTest`,
+  `reports.villageFire`).
 - `spar` (140, B334): the host breaks the raft's mast and gives it its spare spar; the joiner steps the spar
   (`Net/NetSparTest`): since B334 a joiner's spar is asked of the host (`ISharedBoat.AskStep`, `NetBoat.StepRpc`)
   and the mast stands on both 5 s later (before, it stood on the joiner's for a moment and came back broken). Then ten
