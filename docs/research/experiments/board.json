@@ -159,10 +159,10 @@
   "question": "would the island maker's hills read as weathered land if their small bumps faded out on steep slopes, where now the same noise lies on flank and flat alike?",
   "where": "outside",
   "batch": "land",
-  "status": "running",
-  "verdict": "",
-  "result": "",
-  "path": ""
+  "status": "done",
+  "verdict": "Don't",
+  "result": "Real high islands (Moorea, Kauai) are rougher on steep faces, not smoother, and fading the bumps there showed our landform's smooth creases. It also cost up to 94% more time.",
+  "path": "docs/research/experiments/1116-slope-faded-bumps/README.md"
  },
  {
   "issue": 1117,
@@ -170,9 +170,9 @@
   "question": "would a branching ridge network grown from the summit (diffusion-limited aggregation) give the made islands spurs and valleys like a real high island, where now a ridge is one smooth straight spine?",
   "where": "outside",
   "batch": "land",
-  "status": "running",
-  "verdict": "",
-  "result": "",
+  "status": "needs-unity",
+  "verdict": "Needs Unity to tell",
+  "result": "Worth it. Ridges grown from the summit give dome and ridge islands branching spurs and valleys, doubling how varied the slopes are (nearer Moorea and Kauai), and streams follow the valleys and join. 7 to 155 ms an island. Still a few straight trunks near the summit. Next: a finer grid, then look from the boat in Unity.",
   "path": ""
  },
  {
@@ -181,10 +181,10 @@
   "question": "would a made island's streams read as real as a branching network, tributaries joining and each as wide as its catchment, where now an island has at most one river of one width?",
   "where": "outside",
   "batch": "land",
-  "status": "running",
-  "verdict": "",
-  "result": "",
-  "path": ""
+  "status": "done",
+  "verdict": "Don't, on today's ground",
+  "result": "On today's smooth islands, streams sized by what they drain come out as a few short parallel gullies that hardly join. Take it together with the branching ridges, whose valleys make them branch.",
+  "path": "docs/research/experiments/1118-stream-network/README.md"
  },
  {
   "issue": 1119,
@@ -192,9 +192,9 @@
   "question": "would a made island's lakes read as real if each were a hollow filled to its spill point, flat at that height with a stream leaving at the lip, where now a lake is only low inland ground below sea level?",
   "where": "outside",
   "batch": "land",
-  "status": "running",
-  "verdict": "",
-  "result": "",
+  "status": "needs-unity",
+  "verdict": "Take it",
+  "result": "Small and cheap (0.2 ms): 3 of 10 wet high islands get a hill lake, flat, filled to its lip with a stream leaving, mostly on mesa tops. Lakes must be laid before the island's sites and paths. Next: one mesa-top lake seen from its shore and the sea in Unity.",
   "path": ""
  },
  {
