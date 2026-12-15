@@ -1,0 +1,84 @@
+copy check, Atmosphere.Sky against the trial at thicken 1: (0.01, 0.02, 0.05) (0.01, 0.02, 0.05)
+dry: humidity 0.2, the game's reach 60 km, Mie thickened x0.80 for the same seen at 10 km
+damp: humidity 0.9, the game's reach 18 km, Mie thickened x9.56 for the same seen at 10 km
+
+air | light | bearing | km | game sRGB | marched sRGB | worst channel | marched with the game's far colour
+dry | noon | toward | 1 | 69,89,80 | 66,89,92 | 11 | 66,89,91 11
+dry | noon | toward | 3 | 82,101,98 | 74,102,121 | 23 | 74,101,120 23
+dry | noon | toward | 10 | 112,133,137 | 97,133,177 | 40 | 96,132,176 39
+dry | noon | toward | 30 | 159,182,195 | 135,183,241 | 46 | 134,181,240 45
+dry | noon | across | 1 | 79,98,85 | 76,98,94 | 10 | 76,98,94 10
+dry | noon | across | 3 | 89,109,100 | 83,109,121 | 21 | 83,108,121 21
+dry | noon | across | 10 | 115,136,137 | 101,136,175 | 38 | 100,135,174 37
+dry | noon | across | 30 | 156,181,193 | 135,181,237 | 45 | 134,180,236 43
+dry | noon | away | 1 | 88,107,89 | 86,107,98 | 9 | 86,107,98 9
+dry | noon | away | 3 | 97,117,104 | 92,117,125 | 20 | 91,117,124 20
+dry | noon | away | 10 | 121,143,141 | 108,143,178 | 38 | 108,142,178 37
+dry | noon | away | 30 | 162,186,196 | 141,187,241 | 45 | 139,185,240 44
+dry | golden-hour | toward | 1 | 111,83,52 | 110,91,65 | 13 | 113,94,67 15
+dry | golden-hour | toward | 3 | 178,126,72 | 166,132,93 | 21 | 173,138,97 25
+dry | golden-hour | toward | 10 | 255,204,113 | 255,207,142 | 30 | 255,218,149 36
+dry | golden-hour | toward | 30 | 255,255,168 | 255,255,199 | 31 | 255,255,208 40
+dry | golden-hour | across | 1 | 43,51,42 | 39,51,47 | 5 | 39,51,47 5
+dry | golden-hour | across | 3 | 57,61,50 | 48,60,61 | 11 | 48,60,60 10
+dry | golden-hour | across | 10 | 87,85,69 | 70,83,89 | 20 | 69,82,88 19
+dry | golden-hour | across | 30 | 130,120,99 | 105,118,122 | 24 | 104,116,121 26
+dry | golden-hour | away | 1 | 79,75,47 | 76,75,53 | 6 | 75,75,53 6
+dry | golden-hour | away | 3 | 91,84,56 | 83,85,69 | 13 | 83,84,69 13
+dry | golden-hour | away | 10 | 122,109,78 | 105,110,101 | 23 | 103,108,100 23
+dry | golden-hour | away | 30 | 169,148,110 | 142,149,137 | 27 | 140,146,136 29
+dry | sunset | toward | 1 | 145,67,31 | 103,53,35 | 41 | 109,56,35 35
+dry | sunset | toward | 3 | 232,102,40 | 181,83,48 | 51 | 190,88,48 42
+dry | sunset | toward | 10 | 255,167,59 | 255,137,73 | 30 | 255,145,73 22
+dry | sunset | toward | 30 | 255,251,88 | 255,214,104 | 37 | 255,225,104 26
+dry | sunset | across | 1 | 44,39,30 | 37,38,34 | 8 | 36,38,34 8
+dry | sunset | across | 3 | 64,48,37 | 48,46,47 | 16 | 47,45,47 17
+dry | sunset | across | 10 | 103,68,54 | 74,64,71 | 29 | 72,63,71 31
+dry | sunset | across | 30 | 155,99,79 | 114,92,99 | 41 | 110,90,99 45
+dry | sunset | away | 1 | 55,39,30 | 53,41,34 | 5 | 52,41,34 5
+dry | sunset | away | 3 | 70,46,36 | 66,50,47 | 10 | 65,50,47 10
+dry | sunset | away | 10 | 104,63,52 | 96,71,71 | 19 | 93,70,71 19
+dry | sunset | away | 30 | 152,89,76 | 139,99,98 | 22 | 136,98,98 21
+damp | noon | toward | 1 | 84,103,100 | 74,96,101 | 9 | 81,103,108 8
+damp | noon | toward | 3 | 112,133,137 | 92,116,137 | 21 | 107,132,150 13
+damp | noon | toward | 10 | 164,188,202 | 128,156,197 | 36 | 155,186,218 17
+damp | noon | toward | 30 | 213,241,255 | 167,197,244 | 46 | 205,239,255 8
+damp | noon | across | 1 | 90,110,102 | 82,103,103 | 9 | 88,110,109 7
+damp | noon | across | 3 | 115,136,137 | 95,119,136 | 20 | 109,135,149 12
+damp | noon | across | 10 | 161,186,199 | 124,153,193 | 38 | 152,184,215 16
+damp | noon | across | 30 | 206,236,255 | 157,190,239 | 50 | 199,234,255 7
+damp | noon | away | 1 | 99,118,107 | 89,111,106 | 9 | 96,118,113 6
+damp | noon | away | 3 | 121,143,141 | 100,125,138 | 21 | 116,141,153 12
+damp | noon | away | 10 | 166,191,203 | 125,156,195 | 41 | 158,189,219 16
+damp | noon | away | 30 | 211,240,255 | 155,190,240 | 55 | 203,238,255 7
+damp | golden-hour | toward | 1 | 186,131,75 | 255,201,125 | 70 | 211,158,97 26
+damp | golden-hour | toward | 3 | 255,204,113 | 255,255,184 | 71 | 255,219,134 21
+damp | golden-hour | toward | 10 | 255,255,174 | 255,255,255 | 81 | 255,255,187 13
+damp | golden-hour | toward | 30 | 255,255,229 | 255,255,255 | 26 | 255,255,230 0
+damp | golden-hour | across | 1 | 59,62,51 | 44,54,51 | 15 | 55,62,55 4
+damp | golden-hour | across | 3 | 87,85,69 | 60,67,69 | 27 | 81,83,76 6
+damp | golden-hour | across | 10 | 134,124,102 | 89,94,100 | 45 | 126,122,111 9
+damp | golden-hour | across | 30 | 178,162,134 | 120,120,124 | 58 | 170,160,139 7
+damp | golden-hour | away | 1 | 93,86,58 | 77,76,56 | 16 | 90,85,62 4
+damp | golden-hour | away | 3 | 122,109,78 | 86,86,74 | 36 | 115,108,85 8
+damp | golden-hour | away | 10 | 174,153,114 | 106,108,106 | 68 | 164,151,124 10
+damp | golden-hour | away | 30 | 225,196,148 | 131,132,131 | 94 | 216,194,154 8
+damp | sunset | toward | 1 | 242,107,41 | 98,54,41 | 144 | 197,94,44 45
+damp | sunset | toward | 3 | 255,167,59 | 170,83,59 | 85 | 255,149,64 17
+damp | sunset | toward | 10 | 255,255,91 | 255,131,89 | 124 | 255,235,97 20
+damp | sunset | toward | 30 | 255,255,120 | 255,183,114 | 72 | 255,255,123 3
+damp | sunset | across | 1 | 67,49,38 | 41,43,41 | 26 | 62,49,41 5
+damp | sunset | across | 3 | 103,68,54 | 56,55,59 | 47 | 95,68,60 8
+damp | sunset | across | 10 | 161,103,82 | 84,79,88 | 76 | 150,101,89 10
+damp | sunset | across | 30 | 213,135,109 | 114,103,111 | 99 | 205,134,113 8
+damp | sunset | away | 1 | 72,47,37 | 52,44,41 | 20 | 69,47,41 3
+damp | sunset | away | 3 | 104,63,52 | 64,56,59 | 40 | 99,63,58 6
+damp | sunset | away | 10 | 157,92,79 | 88,79,87 | 69 | 150,93,87 8
+damp | sunset | away | 30 | 207,120,104 | 114,102,109 | 93 | 201,121,109 6
+
+worst over 1-30 km and the three bearings, dry noon: 46 of 255
+worst over 1-30 km and the three bearings, dry golden-hour: 31 of 255
+worst over 1-30 km and the three bearings, dry sunset: 51 of 255
+worst over 1-30 km and the three bearings, damp noon: 55 of 255
+worst over 1-30 km and the three bearings, damp golden-hour: 94 of 255
+worst over 1-30 km and the three bearings, damp sunset: 144 of 255
