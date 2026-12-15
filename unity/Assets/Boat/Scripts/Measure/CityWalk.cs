@@ -153,7 +153,7 @@ public class CityWalk : MonoBehaviour
         var way = new List<Vector3>();
         var (qf, _) = CityPaving.QuayLine(p);
         way.Add(c.World(new Vector3(qf.x, c.GroundLocal(qf), qf.y)));
-        foreach (var r in route) way.Add(c.World(new Vector3(r.x, c.GroundLocal(r), r.y)));
+        foreach (var r in c.Blocks.RoundTheMarket(route)) way.Add(c.World(new Vector3(r.x, c.GroundLocal(r), r.y)));
         return way;
     }
 

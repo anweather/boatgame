@@ -133,7 +133,63 @@ public sealed class CityBlocks
     public Vector3 marketCorner;
     public const float WayInOut = 3f, WayInBefore = 2f;
 
-    public bool InMarket(Vector2 at) => marketRecipe != null && InKept(new[] { (marketAt, marketFront, marketWide + MarketClear * 2f, marketDeep + MarketClear * 2f) }, at);
+    public bool InMarket(Vector2 at) => marketWide > 0f && InKept(new[] { (marketAt, marketFront, marketWide + MarketClear * 2f, marketDeep + MarketClear * 2f) }, at);
+
+    public const float RoundBy = 2f;
+
+    public List<Vector2> RoundMarket(Vector2 from, Vector2 to)
+    {
+        var round = new List<Vector2>();
+        if (marketWide <= 0f) return round;
+        var side = new Vector2(marketFront.y, -marketFront.x);
+        float hw = marketWide * 0.5f + MarketClear + RoundBy, hd = marketDeep * 0.5f + MarketClear + RoundBy;
+        var corners = new[] { marketAt + side * hw + marketFront * hd, marketAt - side * hw + marketFront * hd, marketAt - side * hw - marketFront * hd, marketAt + side * hw - marketFront * hd };
+        int NearestTo(Vector2 p)
+        {
+            int best = 0;
+            for (int k = 1; k < 4; k++)
+                if ((corners[k] - p).sqrMagnitude < (corners[best] - p).sqrMagnitude) best = k;
+            return best;
+        }
+        int first = NearestTo(from), last = NearestTo(to);
+        List<Vector2> Go(int step)
+        {
+            var l = new List<Vector2> { corners[first] };
+            for (int k = first; k != last;)
+            {
+                k = (k + step + 4) % 4;
+                l.Add(corners[k]);
+            }
+            return l;
+        }
+        float Length(List<Vector2> l)
+        {
+            float sum = (l[0] - from).magnitude + (to - l[l.Count - 1]).magnitude;
+            for (int k = 1; k < l.Count; k++) sum += (l[k] - l[k - 1]).magnitude;
+            return sum;
+        }
+        var left = Go(1);
+        var right = Go(-1);
+        return Length(left) <= Length(right) ? left : right;
+    }
+
+    public List<Vector2> RoundTheMarket(List<Vector2> route)
+    {
+        var kept = new List<Vector2>();
+        bool inside = false;
+        foreach (var r in route)
+        {
+            if (InMarket(r))
+            {
+                inside = true;
+                continue;
+            }
+            if (inside && kept.Count > 0) kept.AddRange(RoundMarket(kept[kept.Count - 1], r));
+            inside = false;
+            kept.Add(r);
+        }
+        return kept;
+    }
 
     public List<Vector2> MarketWayIn()
     {

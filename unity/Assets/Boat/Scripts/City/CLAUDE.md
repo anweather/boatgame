@@ -127,6 +127,10 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
   its middle sagged under the fill's flat top, so the island's road look showed through it. Its texture is tiled by
   the world's metres (`CityPaving.Tiled`, 4 m), not stretched across the street. `city.mjs` prints the solid ground
   against the paving at every street point (0 of 4,769 over it).
+- **The market's square and the open plots (C45, round 2):** their unpaved ground (`Surface.Bare`, C53's worn earth) is
+  trodden shingle and bone grit with broken bone in it (`BoneCobbles.Bare`: 30% earth in its joints, a fifth of its
+  pieces left), not the reddish-brown earth before (80% `Earth`): the whalefall has no soil (`materials.md`).
+  `unity/Builds/pictures/C45/round1/` against `before/`.
 - Pictures: `unity/Builds/pictures/C45/paving-before-after.png`. Left: a thin band at the seaward edge of the main
   street on its fill where the bank shows past the kerb.
 
@@ -208,7 +212,11 @@ islandmaker boats talk goals` (talk and goals for its people, C57); `menu` uses 
 - Seen (Mac, seed 13): 1 jaw gate, 1 censer, 1 harpoon rack, 1 well-head, 12 stalls, 13 bollards, 29 benches, 3
   troughs, 67 lamps in 27 tiles; 26 moved, 55 left out (54 of them lamps and benches that lie within the main street's
   own width as the plan places them: the plan's question, for the core); 0 within a street's width or a doorway after.
-  The walk reaches its end dry. A build at 1280x720: on the main street the middle 18.8 ms, the worst 26.5 (19.0 and
+  The walk reaches its end dry. **Round the market hall (C45, round 2):** the market's hall stands across the main street
+  where the plan's market is (Mawas: 99 m from the quay); a route through it goes round it by its shorter side
+  (`CityBlocks.RoundTheMarket`, its corners `RoundBy` 2 m past `MarketClear`), as a walker would: the scripted walk
+  (`city.mjs --walk`) and the two-player walk (`net.mjs ... citywalk`) were stuck at its side, 121 m in, and now reach
+  their ends (1,802 m; both players at Samer Rib). `CityBlocksTests`. A build at 1280x720: on the main street the middle 18.8 ms, the worst 26.5 (19.0 and
   27.2 before); in the market (a new stand) the middle 11.9, the worst 21.5. Pictures:
   `unity/Builds/pictures/C45/C45-before-after.png`.
 

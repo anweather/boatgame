@@ -28,7 +28,7 @@ public static class BoneCobbles
     public static readonly Rough Square = new(0.16f, 0.018f, 0.07f, 0.02f, 0.08f);
     public static readonly Rough Path = new(0.17f, 0.035f, 0.09f, 0.25f, 0.04f, 0.3f);
     public static readonly Rough Green = new(0.15f, 1f, 0.04f, 1f, 0f);
-    public static readonly Rough Bare = new(0.15f, 1f, 0.05f, 1f, 0f, 0.8f);
+    public static readonly Rough Bare = new(0.12f, 0.02f, 0.08f, 0.8f, 0f, 0.3f);
 
     static readonly Color Bone = new(0.84f, 0.81f, 0.72f), Old = new(0.76f, 0.72f, 0.62f), Shingle = new(0.66f, 0.64f, 0.58f), Sand = new(0.82f, 0.79f, 0.70f), Earth = new(0.55f, 0.47f, 0.37f), Hollow = new(0.42f, 0.39f, 0.33f);
 
