@@ -81,7 +81,7 @@ ValleyGround ValleyCellsOnGround(half4 cells, half3 color, float2 xz, float time
     float2 wind = dot(_ValleyCellsWind.xy, _ValleyCellsWind.xy) > 0.01 ? normalize(_ValleyCellsWind.xy) : float2(0.97, 0.26);
     float2 along = float2(dot(xz, wind), dot(xz, float2(-wind.y, wind.x)));
     float streak = ValleyCellsNoise(along * float2(0.03, 0.17) + 13.0) * 0.75 + ValleyCellsNoise(along * float2(0.1, 0.6) - 5.0) * 0.25;
-    float spared = behind * smoothstep(0.7, 0.78, streak);
+    float spared = behind * smoothstep(0.72, 0.8, streak) * 0.85;
     float2 slant = float2(xz.x * 0.97 + xz.y * 0.26, xz.y * 0.97 - xz.x * 0.26);
     float stubble = lerp(0.5, ValleyCellsNoise(slant * float2(9.0, 2.2)) * 0.6 + ValleyCellsNoise(xz * 23.0) * 0.4, fine);
     float clumps = ValleyCellsNoise(xz * 2.1 + 11.0) * 0.7 + ValleyCellsNoise(xz * 6.7 - 4.0) * 0.3;
@@ -94,7 +94,7 @@ ValleyGround ValleyCellsOnGround(half4 cells, half3 color, float2 xz, float time
     float singe = smoothstep(0.1, 0.35, burnt + (ragged - 0.5) * 0.3) * (1.0 - scorched);
     color = lerp(color, color * half3(0.55, 0.45, 0.32), singe);
     color = lerp(color, charred, scorched * (1.0 - 0.85 * spared));
-    color = lerp(color, color * half3(0.8, 0.72, 0.55), spared * scorched);
+    color = lerp(color, color * half3(0.62, 0.52, 0.34), spared * scorched);
     float damp = saturate(cells.g * 2.0), standing = smoothstep(0.5, 0.75, cells.g);
     color *= lerp(1.0, 0.5, damp);
     color = lerp(color, color * 0.4, standing);

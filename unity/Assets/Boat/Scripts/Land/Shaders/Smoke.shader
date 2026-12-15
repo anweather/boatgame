@@ -61,6 +61,11 @@ Shader "Boat/Smoke"
                 return saturate((scene - LinearEyeDepth(i.positionCS.z, _ZBufferParams)) / metres);
             }
 
+            float FireByNight()
+            {
+                return lerp(0.2, 1.0, saturate(1.0 - dot(_MainLightColor.rgb, float3(0.3, 0.59, 0.11)) * 1.5));
+            }
+
             half4 SmokeColumn(Varyings i)
             {
                 float t = _Time.y;
@@ -73,7 +78,7 @@ Shader "Boat/Smoke"
                 float along = smoothstep(0.0, 0.2, y) * (1.0 - smoothstep(0.5, 1.0, y + (n - 0.5) * 0.35));
                 float a = i.color.a * edge * edge * along * saturate(0.35 + 1.1 * n) * smoothstep(12.0, 40.0, i.uv.z);
                 clip(a - 0.004);
-                half3 fire = min(FireLightOn(i.world, float3(0.0, -1.0, 0.0), 1.0, t) * 4.0, 1.5) * half3(1.0, 0.5, 0.3) * (1.0 - 0.7 * y);
+                half3 fire = min(FireLightOn(i.world, float3(0.0, -1.0, 0.0), 1.0, t) * 4.0, 1.5) * half3(1.0, 0.5, 0.3) * (1.0 - 0.7 * y) * FireByNight();
                 half3 lit = i.color.rgb * (SampleSH(half3(0, 1, 0)) * 1.1 + _MainLightColor.rgb * 0.45 * (0.6 + 0.5 * n) + fire) * (0.75 + 0.45 * n);
                 return half4(lerp(lit, AiredBy(lit, i.uv.z), 0.5), a * SmokeSoft(i, 2.0));
             }
@@ -114,7 +119,7 @@ Shader "Boat/Smoke"
                 float billow = SmokeNoise(p) * 0.55 + SmokeNoise(p * 2.3 + 4.1) * 0.3 + SmokeNoise(p * 5.1 - 2.7) * 0.15;
                 float thick = lerp(saturate(puff * 1.4 + (billow - 0.5) * 1.0 - 0.1) * saturate(puff * 2.0), saturate(puff * (0.55 + 0.9 * billow) - 0.05), _Sheet);
                 float under = saturate(0.55 + (i.uv.y - 0.5) * 0.7) * (0.7 + 0.6 * billow);
-                half3 fire = min(FireLightOn(i.world, float3(0.0, -1.0, 0.0), 1.0, t) * lerp(1.6, 3.5, _Sheet), lerp(0.6, 1.4, _Sheet)) * half3(1.0, 0.55, 0.33);
+                half3 fire = min(FireLightOn(i.world, float3(0.0, -1.0, 0.0), 1.0, t) * lerp(1.6, 3.5, _Sheet), lerp(0.6, 1.4, _Sheet)) * half3(1.0, 0.55, 0.33) * lerp(1.0, FireByNight(), _Sheet);
                 half3 lit = lerp(i.color.rgb * (SampleSH(half3(0, 1, 0)) * 1.1 + _MainLightColor.rgb * 0.45 * under + fire) * (0.8 + 0.4 * billow), i.color.rgb, _Glow);
                 float2 suv = i.screen.xy / i.screen.w;
                 float scene = LinearEyeDepth(SampleSceneDepth(suv), _ZBufferParams);

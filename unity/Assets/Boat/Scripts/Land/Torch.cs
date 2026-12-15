@@ -20,7 +20,6 @@ public class Torch : MonoBehaviour
     static Material sparkLook, wispLook;
     bool burning;
     int index;
-    float drawn = 1f;
 
     public Vector3 Head => Torches.HeadOf(transform.position, transform.rotation);
 
@@ -53,7 +52,7 @@ public class Torch : MonoBehaviour
         t.flames.randomSeed = seed;
         var main = t.flames.main;
         main.startLifetime = new ParticleSystem.MinMaxCurve(0.3f, 0.6f);
-        main.startSpeed = new ParticleSystem.MinMaxCurve(0.05f, 0.15f);
+        main.startSpeed = 0f;
         main.startSize = new ParticleSystem.MinMaxCurve(0.22f, 0.38f);
         main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.62f, 0.2f), new Color(1f, 0.35f, 0.08f));
         main.simulationSpace = ParticleSystemSimulationSpace.World;
@@ -204,13 +203,6 @@ public class Torch : MonoBehaviour
         float bright = Bright;
         glow.intensity = (Thing != null && Thing.State == LooseState.Stood && Torches.OnAPost(Thing.Slot) ? Torches.PostLamp : Torches.Lamp) * bright;
         glow.range = 22f * Mathf.Sqrt(Torches.Size) * Mathf.Lerp(0.4f, 1f, Flame);
-        if (Mathf.Abs(Flame - drawn) > 0.01f)
-        {
-            drawn = Flame;
-            float speed = Mathf.Lerp(0.4f, 1f, Flame);
-            var main = flames.main;
-            main.startSpeed = new ParticleSystem.MinMaxCurve(0.05f * speed, 0.15f * speed);
-        }
         var emission = flames.emission;
         emission.rateOverTimeMultiplier = FlamesRate * Mathf.Lerp(0.3f, 1f, Flame);
         var flick = flames.main;

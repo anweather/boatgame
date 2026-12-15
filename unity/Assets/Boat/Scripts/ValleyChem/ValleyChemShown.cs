@@ -447,7 +447,7 @@ public class ValleyChemShown : MonoBehaviour
     }
 
     public const int WallFlames = 4, FrontLightsHeld = 3;
-    public const float FarFrom = 40f, FarDoubles = 140f, TongueShare = 0.32f, SmokeLean = 1.8f, SmokeFrom = 2.6f, FrontLightUp = 1.2f, FrontReach = 48f, FrontBrightEach = 50f, FrontBrightMost = 140f, FrontLightWide = 6f;
+    public const float FarFrom = 40f, FarDoubles = 140f, TongueShare = 0.32f, SmokeLean = 1.8f, SmokeFrom = 2.6f, FrontLightUp = 1.2f, FrontReach = 48f, FrontBrightEach = 32f, FrontBrightMost = 100f, FrontLightWide = 6f;
     static readonly Color SmokeColour = new(0.8f, 0.79f, 0.77f, 0.7f), FrontGlow = new(1f, 0.52f, 0.18f);
     static readonly int[] FrontSlots = { FireLights.Valley, 6, 7 };
     Vector4 farHeld;
