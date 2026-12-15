@@ -760,6 +760,17 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   something lies on it, it is untied, shoved, or struck by a moving body, and an own raft rests again after 15 s
   tied, empty and still. Only the host rests a boat (a copy is moved by the host). An own raft tied to a post is saved tied, and loads tied to the same post on the same line (B226, save version 16; `measure/land/landing.mjs tied`). `measure/land/landing.mjs moored`;
   `make/net.mjs <folder> 1000 local moored` (`../Net/CLAUDE.md`).
+  **Woken, she stays where she lay (B416):** a moored boat stirred with nothing aboard to rouse her (a leak, X16's
+  burnt hull; a test's `Stir`) is kept where she rested by her lines: each physics step while tied `Berth.Kept` pulls
+  her back across the sea to her resting place and `Berth.KeptTurn` to her heading (9 per second squared a metre, damped
+  at 6 a second, `KeptStiffness`, `KeptDamping`), until crew, cargo or a shove rouses her or she is cast off
+  (`BoatAfloat.KeepWhereSheRested`). And the gangway's plank ignores her colliders (`Gangway.ClearOfHer`): laid each step
+  to her port inside her hull's convex collider, it shoved her 4.6 m/s off her pier the moment she was a body again and
+  rolled her over (up -0.46, 16 m in 1.5 s). Before, woken alone the ship drifted 14.7 m in 30 s and each raft 4.6 to
+  5 m on her painter; after, under 0.2 m. `node tools/measure/boats/moored-stir.mjs [--runs 3] [--seconds 30]`: the ship
+  at her pier, each own raft and the village canoe at the berth, each woken and nothing else, how far she moved and her
+  most heel. Awake the village canoe lists about 4 degrees on her outrigger (resting she rides level), so her heel is
+  judged beyond that list.
 - **Spares and stowing:** `BoatGear.Spare`, `HasSpare` (the raft starts with no
   spare spar, `../Land/CLAUDE.md`); `Boat.Stow` keeps the raft hidden until built.
 - **Laid on the sea at the start (B134):** at its first physics step a lone boat
@@ -1114,8 +1125,8 @@ Charring and smoke come first (`FirstSmoke`, `SmokedAt`); a patch burnt through 
   under (`HullLeakTests`). The berg's strike no longer adds a capped fight's leak (`Bilge.Fought`) to a boat with
   patches; one with none (the canoe) keeps it. Burnt-through hull patches count too (X16): `FireHarm` (below) tracks
   each patch's first smoke on the ship's own set in play, so one harms `harmAfter` after it; a leak wakes a resting
-  ship (`BoatAfloat.Stir`), since a resting ship skips her step and her bilge with it. Moored at her pier and woken she
-  is thrown and rolled whatever wakes her (B416, the PC's lane).
+  ship (`BoatAfloat.Stir`), since a resting ship skips her step and her bilge with it. Woken at her pier she stays where
+  she lay (B416, "Resting" above).
 - **Drawn (B375):** a broken hull patch is written with alpha `ThereAndBroken` (240) and the hull patches within
   `NearAlong` columns and `NearAcross` rows of it with `NearABreak` (248), unless fire has marked them (`MarkOf`: a
   burnt neighbour keeps its char; `HullHoleMarkTests`). `KitPatches.hlsl` draws that zone torn: the hole follows the

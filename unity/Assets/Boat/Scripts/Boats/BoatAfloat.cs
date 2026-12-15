@@ -37,7 +37,7 @@ public sealed class BoatAfloat
     Vector3 restAt;
     float restYaw, restAfloat, stillSince = -1f;
     internal int restShown;
-    bool wakeAsked;
+    bool wakeAsked, keptAtRest;
 
     public float RestHeel { get; set; }
 
@@ -58,6 +58,7 @@ public sealed class BoatAfloat
         restAfloat = boat.Hull != null && boat.Hull.Water.Loaded ? boat.Hull.Water.Afloat(body.mass) : 0f;
         restShown = 0;
         wakeAsked = false;
+        keptAtRest = true;
         if (boat.Hull != null) boat.Hull.enabled = false;
         if (!body.isKinematic)
         {
@@ -82,6 +83,19 @@ public sealed class BoatAfloat
             body.linearVelocity = Vector3.zero;
             body.angularVelocity = Vector3.zero;
         }
+    }
+
+    internal void KeepWhereSheRested()
+    {
+        if (!keptAtRest || Resting) return;
+        if (Roused || boat.LashedTo != null)
+        {
+            keptAtRest = false;
+            return;
+        }
+        var body = boat.Body;
+        body.AddForce(Berth.Kept(body.position, body.linearVelocity, restAt), ForceMode.Acceleration);
+        body.AddTorque(Vector3.up * Berth.KeptTurn(boat.transform.eulerAngles.y, body.angularVelocity.y, restYaw), ForceMode.Acceleration);
     }
 
     public Bollard HeldBy { get; set; }
