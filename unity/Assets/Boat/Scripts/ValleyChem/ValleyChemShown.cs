@@ -607,9 +607,9 @@ public class ValleyChemShown : MonoBehaviour
             }
             if (k > TongueShare) continue;
             ep.position = foot + new Vector3((v - 0.5f) * m, 0.05f, (u - 0.5f) * m);
-            ep.velocity = Vector3.up * (4f + 2f * u) + drift * 0.4f;
-            ep.startSize = wide * (1.1f + 0.5f * v);
-            ep.startLifetime = 0.7f + 0.4f * u;
+            ep.velocity = Vector3.up * (1.8f + 1f * u) + drift * 0.4f;
+            ep.startSize = wide * (1.3f + 0.6f * v);
+            ep.startLifetime = 0.5f + 0.3f * u;
             ep.startColor = Color.white;
             flames.Emit(ep, 1);
         }

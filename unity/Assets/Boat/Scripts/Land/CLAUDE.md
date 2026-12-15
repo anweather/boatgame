@@ -40,7 +40,23 @@ much of her burns (`PatchesShown.Grown`, from 600 burning patches to three times
 smoke, a brighter, wider light. Her flames rise from her deck and rails (`PatchesShown.OnTop`, the patches of no hull
 side, mast or sail), gathered into big sheets leaning downwind; down her sides and up her masts only small tongues where a
 plank burns through (`SideTongues`); her smoke dark, lit orange from below. Her burning planks are dark char glowing in
-cracks only in slow-drifting hot zones (`KitPatches.hlsl`), plain char between, not lit whole. Films: `tools/views/near/x32-fire-films.txt`.
+cracks only in slow-drifting hot zones where a patch burns fiercely (X33) (`KitPatches.hlsl`), plain char between, not lit whole. Films: `tools/views/near/x32-fire-films.txt`.
+
+Round three (X33). A flame's top is soft and ragged, breaking into wisps as it rises and fades (`Flame.shader`: a finer
+octave of its noise and a looser edge, more so as its particle's alpha falls), white-yellow at its core to orange and red
+at its edge; with `_Cover` (`Village.FlameCover`, the valley's own) it darkens a little of what is behind it, so a flame
+by day reads orange, not washed out (premultiplied: `Blend One OneMinusSrcAlpha`, the round glow covers nothing), and fire
+flames draw after the smoke (`FlamesQueue` 3010). The ship's flames shrink and fade sooner late in life, so no detached
+petals float over her. The valley's flames, lights and smoke stand where the ground draws its fire, not at the cell
+itself (`ValleyCellLook.GroundWarp`/`DrawnAt`, the C# copy of `ValleyCells.hlsl`'s warp, inverted), so the flames sit on the
+glowing strip; a fire light has a width (`FireLights.Hold(..., wide)`, `_FireLightSoft`), the valley front's 6 m, so a
+front lights the ground round it evenly; smoke takes the fire's light mostly at night (`Smoke.shader` `Night()`) and lets
+its bank nearer the eye by night than by day; the valley's sheet smoke starts above the flames, rises faster and swells
+less, so the near ground stays clear. A torch's flame is one tongue leaning with the wind and flickering in size, with a
+few sparks and a thin smoke (`Torch`). The burnt ground farther back is mottled grey and black with bare earth and streaks
+the fire spared along the wind (`GroundCells.Wind`, `_ValleyCellsWind`), its embers more and brighter. Views:
+`tools/views/near/x33-fire-views.txt` (X32's and the meadow by night turned toward its front); films
+`tools/views/near/x33-fire-films.txt`.
 
 A volumetric fire (a box marched through, 32 steps of rising noise) was tried on the village's fire at 6 m at night
 (`unity/Builds/pictures/X31/volume-trial/`): smoother, but one lump with no separate licks and a flat top where its box

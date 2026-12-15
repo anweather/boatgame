@@ -207,7 +207,7 @@ public class Torch : MonoBehaviour
         emission.rateOverTimeMultiplier = FlamesRate * Mathf.Lerp(0.3f, 1f, Flame);
         var flick = flames.main;
         float sized = Mathf.Lerp(0.25f, 1f, Flame) * (0.55f + 0.6f * bright / Mathf.Max(Flame, 0.01f));
-        flick.startSize = new ParticleSystem.MinMaxCurve(0.22f * sized, 0.38f * sized);
+        flick.startSize = new ParticleSystem.MinMaxCurve(0.27f * sized, 0.46f * sized);
         var wind = theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(Head) * Lean, LeanMost) : Vector3.zero;
         Carry(flames, wind, Rise * Mathf.Lerp(0.5f, 1f, Flame));
         Carry(wisps, wind * 1.5f, 0.2f);
