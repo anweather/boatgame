@@ -78,6 +78,14 @@ about 20 m of height in a calm and lies along the wind in a breeze. Its puffs ar
 distance: sorting big overlapping puffs by distance swapped them from frame to frame and the column jumped in
 brightness. The smokehouse's smoke is the same, fewer puffs. Views and films: `tools/views/near/b128-smoke-views.txt`.
 
+Brightness first (X36, the study `docs/design/studies/fire-rendering.md`, step 1). A flame's colour is its heat as a
+hot body glows (`World/FireHeat`: a heat of 0 to 1 is 1000 to 3200 K, coloured by the blackbody's colour and as bright
+as the cube of its temperature over 2300 K, so the edge is a dim red and the core near three times past white), read by
+`Flame.shader` from a ramp texture every shader sees (`_FireRamp`, `FireLooks.Ramp`, handed in before the first scene);
+its halo takes the ramp's dull red; by day it is lifted 2.2 times (`DayLift`), as the eye takes in a flame against daylight, so a torch by day still reads orange. Everything past white glows into the air round it: Unity's bloom on the game's
+camera (`Sky/GlowShown`, its numbers `Sky/GlowLook`: threshold 1.1, so a white cloud or sail does not glow; quarter-size
+start), with the camera's post-processing on for it (the game had none). `-no-glow` leaves both off, to measure them.
+
 A volumetric fire (a box marched through, 32 steps of rising noise) was tried on the village's fire at 6 m at night
 (`unity/Builds/pictures/X31/volume-trial/`): smoother, but one lump with no separate licks and a flat top where its box
 ends, a box a fire to place and a march over every pixel it covers; not clearly better than the tongues, so not kept.

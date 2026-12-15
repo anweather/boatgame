@@ -1,4 +1,4 @@
-// A flame's particle (Land/Village, X31): a tongue of fire, wide at its root and tapering up, its edges torn by noise rising through it at its own scale, each particle's own from where it stands; white-yellow at its hot root to orange and red, ragged and gone at its tips, soft where it meets the ground or a deck, a faint shimmer of the air over its tips (drawn before its light, so it never hides its own fire); with _Round 1 a soft round glow instead, no shimmer (the village fire's glow seen from afar or through fog, a torch's in fog, the meteor's specks); added to what is behind it and lost in a fog with distance as a shape is (Sky's FogAdded); the fire's glow through the fog (_FogThrough) is not.
+// A flame's particle (Land/Village, X31): a tongue of fire, wide at its root and tapering up, its edges torn by noise rising through it at its own scale, each particle's own from where it stands; coloured by its heat as a hot body glows (FireHeat, _FireRamp: past white at its hot root to orange and a dim red, X36), ragged and gone at its tips, soft where it meets the ground or a deck, a faint shimmer of the air over its tips (drawn before its light, so it never hides its own fire); with _Round 1 a soft round glow instead, no shimmer (the village fire's glow seen from afar or through fog, a torch's in fog, the meteor's specks); added to what is behind it and lost in a fog with distance as a shape is (Sky's FogAdded); the fire's glow through the fog (_FogThrough) is not.
 Shader "Boat/Flame"
 {
     Properties
@@ -71,6 +71,14 @@ Shader "Boat/Flame"
             return (i.world - centre) / metres + centre * float3(0.8, 0.3, 0.8);
         }
 
+        TEXTURE2D(_FireRamp); SAMPLER(sampler_FireRamp);
+        static const float DayLift = 1.2;
+
+        half3 FireAt(float heat)
+        {
+            return SAMPLE_TEXTURE2D_LOD(_FireRamp, sampler_FireRamp, float2(saturate(heat), 0.5), 0).rgb;
+        }
+
         float SoftOnTheGround(Varyings i)
         {
             float2 suv = i.screen.xy / i.screen.w;
@@ -139,7 +147,7 @@ Shader "Boat/Flame"
                 {
                     float ha = halo * i.color.a * SoftOnTheGround(i);
                     clip(ha - 1e-4);
-                    return half4(half3(1.0, 0.38, 0.08) * ha, 0.0);
+                    return half4(FireAt(0.2) * 2.0 * ha, 0.0);
                 }
                 float3 q = float3(p.x * 2.7, p.y * 1.26 - t * 3.38, p.z * 2.7);
                 float fine = FlameNoise(q * 4.3 + float3(-3.1, -t * 4.03, 7.7));
@@ -152,11 +160,8 @@ Shader "Boat/Flame"
                 float wisp = lerp(1.0, smoothstep(0.3, 0.8, fine * 0.6 + n * 0.6), saturate(smoothstep(0.35, 0.9, y) + fading));
                 lick *= wisp;
                 float heat = saturate(torn * (1.2 - y * 1.05)) * saturate(i.color.a * 1.3);
-                half3 hot = lerp(half3(0.5, 0.05, 0.01), half3(1.0, 0.32, 0.03), saturate(heat * 2.6));
-                hot = lerp(hot, half3(1.0, 0.68, 0.24), saturate(heat * 2.4 - 0.9));
-                hot = lerp(hot, half3(1.0, 0.94, 0.75), saturate(heat * 2.8 - 1.9));
-                half3 rgb = hot * lerp(half3(1, 1, 1), i.color.rgb * 1.4, 0.35) * 1.7;
-                half3 glow = half3(1.0, 0.38, 0.08) * halo;
+                half3 rgb = FireAt(heat) * lerp(half3(1, 1, 1), i.color.rgb * 1.4, 0.35) * (1.0 + DayLift * day);
+                half3 glow = FireAt(0.2) * halo * 2.0;
                 float soft = i.color.a * SoftOnTheGround(i);
                 float a = saturate(lick + halo) * soft;
                 half3 lit = (rgb * lick + glow) / max(lick + halo, 1e-3);
