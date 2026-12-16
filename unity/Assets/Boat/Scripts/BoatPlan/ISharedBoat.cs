@@ -9,5 +9,6 @@ public interface ISharedBoat
     void AskBatten(bool on);
     void AskStep(ulong spareOn);
     void AskLash(ulong other, ulong spareOn);
+    void AskHarpoon(HarpoonAsk ask, Vector2 aim, float seconds);
     void Jump(Vector3 to, Quaternion turned);
 }

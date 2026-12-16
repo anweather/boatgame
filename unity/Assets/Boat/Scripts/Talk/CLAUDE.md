@@ -11,7 +11,8 @@ The rules of people speaking, and of their days, in plain C# built in the core (
 there (`core/Tests.Islandmaker/TalkTests.cs` and `PeopleTests.cs`, quick; `core/Tests.Islandmaker/TalkCityTests.cs` and `PeopleCityTests.cs`, long,
 on seed 1's cities; `core/Tests.Islandmaker/CrowdTests.cs`, quick on a little town with its ground, long on seed 13's bone city, seed 1's bone city Rik and seed 6's chalk city Tonos, chalk's worked example since C67 made Rik bone). It
 uses only the `world` module (`Seeded`, `GameDay`, the world's syllables in `CityNames`) and the `goals` module (`Ask`,
-`Journal`, `Settlement` and its stock, `Market`, `Goods`, `Job`, `Coins`, `AskPace`). Nothing in the game uses it yet.
+`Journal`, `Settlement` and its stock, `Market`, `Goods`, `Job`, `Coins`, `AskPace`). In the game the great city draws its crowd (`CityCrowd`, `City/Game/CityPeopleFace.cs`) and its doors' state
+(`CityDoors`, `City/Game/CityIndoors.cs`) from it; the talk itself (`Talker`, `Hearer`) is not in play yet.
 
 The owner's rule (2026-11-26, `docs/work/RULINGS.md`): city folks and villagers talk and may say where they live; words
 that fit in the world are fine; no interface text ("press X to row"); show, don't tell; not too many words. So: no
@@ -24,7 +25,7 @@ button, no prompt, no panel; at most two short sentences a line; the same seed, 
   name and keeper, works, stores, sacred ground and quarters, each `at` a point), `streets` (`TalkStreet`: name or word,
   rank 0 major, 1 minor, 2 lane, and the plan's points), `homes` (`TalkHome`: a point, its quarter, its street) and
   `neighbours` (`TalkNeighbour`: another island's name, where it lies in metres east and north, whether people live
-  there). The game (or a tool) fills it; the talk knows nothing else of the world. `core/World/TalkTowns.cs` makes one
+  there). The game (or a tool) fills it; the talk knows nothing else of the world. `City/Game/TalkTowns.cs` (built in the core too) makes one
   from a great city's `CityPlan` and reads the weather here and now as a sign (`TalkTowns.Sign`).
 - **`CityVoice`** and **`CityVoices.All`**: each city's voice, the same words as its `voice.json` in the city compendium
   (`docs/design/cities/<id>/`), its `talk` block the grammar's frames, its `murmur` block the rhythm's numbers (K32). **Never edit `CityVoices.cs`**: change the compendium
@@ -47,7 +48,7 @@ button, no prompt, no panel; at most two short sentences a line; the same seed, 
   ground, shops, works, stores) that nobody works at takes the nearest-housed person whose job may work there
   (`WorkAs`: a trade of theirs names the place, or the job fits its zone) from a place with two or more; then no place
   but the market (`Capped`) holds more than `PeopleSettings.mostAtAWorkplace` (8): those living farthest move to the
-  nearest place with room their job may work at within `spreadMetres` (300) by the streets, else work at their own door
+  nearest place with room their job may work at within `spreadMetres` (150) by the streets, else work at their own door
   (`Person.atDoor`: `DayPlanner` paints their work at home, as `DoorWork`'s thrift does; the crowd shows them at work
   at their door). The keepers never move.
   K35 (the owner's answers: "a mix of home crafts and bigger crews"): the **big works by the water** (`Townsfolk.BigWorks`:
@@ -84,7 +85,7 @@ button, no prompt, no panel; at most two short sentences a line; the same seed, 
   building and it has an inn, `Townsfolk.LodgersAt` (`lodgersFrom` 2 to `lodgersTo` 4 by the seed) travellers are added
   after the town's own people (`Person.lodger`, no household, no work, a `TalkHome` at the inn's door not in
   `town.homes`, a grown job and a name from the town's book), so `folk.people` holds the town's count and them.
-- **`AskGivers`** (K32, the owner's answer: every job comes from a person): `Board(folk, boardAsks, day, sky, stock)`
+- **`AskGivers`** (K32, the owner's answer: every job comes from a person): `Board(folk, board, day, sky, stock)`
   is the board as the town's tokens: the people's own needs' asks (`Needs.Board`) and every `AskBoard` ask, each with its
   giver (`AskGiver`: the person, why), `Ask.by` set to their name. `GiverOf(people, ask)` picks by the ask's kind
   (`ByKind`): a fetch by one whose trade uses the good (the cook for food), a gathering by the cook or the weaver, a

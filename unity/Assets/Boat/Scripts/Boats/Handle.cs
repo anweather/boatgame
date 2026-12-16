@@ -68,6 +68,7 @@ public class Handle : MonoBehaviour
         Grip.Painter => "painter",
         Grip.Peg => "autopilot peg",
         Grip.Hatch => "hatch cover",
+        Grip.HarpoonGun => "harpoon gun",
         Grip.Rowing => paddle ? "paddling place" : "rowing place",
         _ => Wheel ? "wheel" : "tiller",
     };
@@ -88,6 +89,7 @@ public class Handle : MonoBehaviour
         Grip.Rowing => "her oar place: W row ahead harder / S back water, A/D pull one side harder to turn (her crew row it where she has them); let go to leave" + StillSet,
         Grip.Peg => "take it to lash the tiller: the boat holds this heading; take it again, or the tiller, to free it",
         Grip.Hatch => "take it to batten the hatch down: green water runs off her deck and little goes below; take it again to open it",
+        Grip.HarpoonGun => "look to aim it; close the other hand to fire, again to cut the line; held while it is empty, it is wound and loaded in about 10 s",
         _ => "",
     };
 }

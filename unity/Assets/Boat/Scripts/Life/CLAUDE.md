@@ -4,7 +4,7 @@
 
 - **Is:** `Boat.Life` (R20): birds, fish, the reef, fishing. Not their shapes (`../Look/`).
 - **Faces:** `FishingGrounds`; the swimmer found by the crew's face (`Crews.Here`). **May reference:** `Boat.World`, `LandPlan`, `Sky`, `Sea`, `Look`, `Land`, `Patches` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
-- **Shaders:** `Shaders/Reef.shader` (the birds' and fish's are the look's). **Tests:** `core/Tests.Life/` (2 files), its Unity tests in `Tests/`, its own test assembly `Boat.Life.Tests` (R26): `BirdTests`, `CryTests`, `FishTests`. **Scene part:** `Editor/LifePart.cs`, in `Boat.Parts` by `Editor/Boat.Parts.asmref`.
+- **Shaders:** `Shaders/Reef.shader` (the birds' and fish's are the look's). **Tests:** `core/Tests.Life/` (4 files), its Unity tests in `Tests/`, its own test assembly `Boat.Life.Tests` (R26): `BirdTests`, `CryTests`, `FishTests`. **Scene part:** `Editor/LifePart.cs`, in `Boat.Parts` by `Editor/Boat.Parts.asmref`.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs build`; the golden views. The rest of this file is its detail and its gotchas.
 
 Code in `Assets/Boat/Scripts/Life/`, shapes in `Scripts/Look/`. The decision:
@@ -140,5 +140,5 @@ its last test prints a day's fishing from a raft as a table).
 - `CaughtFish`: counted in seconds of the world's clock (minutes of play, the owner's ruling of 2026-11-25; `GameDay`);
   fresh, going off at 45 minutes, spoiled at `GameDay.FreshFishMinutes` (90); `Salt(ref saltKg, world)` with a quarter
   of its weight keeps it.
-- The game's half reports a landed fish as a deed (`Deed(DeedKind.Caught, kind.name, ...)`): life does not use the
+- The game's half, once it uses these, reports a landed fish as a deed (`Deed(DeedKind.Caught, kind.name, ...)`): life does not use the
   goals module.

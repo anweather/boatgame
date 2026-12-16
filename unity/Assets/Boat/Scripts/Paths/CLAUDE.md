@@ -29,7 +29,7 @@ handed to it as plain data and it gives the rest; it names no island, village or
   earth's table and hands them to the ground's and the grass's shaders (`_PathNear`, `_PathNearRect`, `_PathKinds`,
   `_PathFarLook`), `PathStonesStep` lays the stones.
 
-## Its six parts
+## Its seven parts
 
 1. **The near map** (`PathNear`): four bytes a cell (the distance to the nearest path's middle over `Range`, 4 m; its
    wear; its half width; its ground), a third of a metre a cell (wider only when the paths spread past `MostCells`,

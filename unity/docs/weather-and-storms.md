@@ -1,6 +1,7 @@
 # The weather, the storms and the pace
 
-Code in `Assets/Boat/Scripts/Sea/`. How the weather works, with its numbers
+Code in `Assets/Boat/Scripts/Sky/` (the sea's side, `SeaWeatherFelt.cs` and `SeaOfWeatherAhead.cs`, in
+`Assets/Boat/Scripts/Sea/`). How the weather works, with its numbers
 for seed 1 (storm counts, gaps, sizes, the stormy seas, the home waters):
 D11's "As built" sections, `docs/design/adr/0011-weather-is-systems-fronts-and-cells.md`.
 This file says where things are and how to set and check them.
@@ -82,6 +83,7 @@ declare (`node tools/measure/weather/weather.mjs kinds` prints it from the code)
 | `greatShare` | 0.2 | the share of great storms | `-great-share` |
 | `stormDial` | 1 | scales every storm's size | `-storm-dial` |
 | `swellStrength` | 1 | the swell dial (B119): scales the swell's height, its length kept; 0 takes it away, the sea only as the wind makes it (`sea-and-waves.md`) | `-swell-strength` |
+| `worldRadiusKm` | 2,000 (F01) | the world's radius in the drawing, in km; 0 flat (B175, `islands-and-land.md`) | `-world-radius-km` |
 | `afternoonShare` | 0.5 (W25) | the share of the hottest high islands' afternoons with a thunderstorm; 0 takes them away ("By heat") | `-afternoon-share` |
 | `seasKm` | 56 (B211; 40 from B101, 25 before) | the stormy seas' middle from the home island, beyond home's horizon and the 44 km where the storms round home come together, so from home only the watched storm stands in sight | `-seas-km` |
 | `seasWideKm` | 12 | the stormy seas across | `-seas-wide-km` |
@@ -142,7 +144,7 @@ higher one, so no other setting moves).
   dashed: `-storm-days`), `measure/weather/weather.mjs`'s flags (`--storm-days`), the debug
   panel (a row a kind, the settings with a label), the host's share (the pace is
   sent byte for byte, 48 settings at most: `WeatherDials.Count`) and the save
-  (by name, `Save.weather`; version 8; an older save's flat names are read). A
+  (by name, `SaveGame.weather`, since version 8; an older save's flat names are read). A
   kind a save or a host lacks stays the world's (`Given`, `FilledFrom`); a
   kind a save or `pace.json` names in part takes the defaults for the
   settings it lacks (B119, so one from before `swellStrength` reads 1).

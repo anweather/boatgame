@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210" font-family="Helvetica, Arial, sans-serif">
+<rect width="297" height="210" fill="#fff"/>
+<text x="10.00" y="12.00" font-size="5" font-weight="bold">P12 Flax for a sail or for rope: the two lanes</text>
+<text x="10.00" y="18.00" font-size="3" >The wind is always behind you (a run). Move your boat token box by box. The cut-through joins north box 6 and south box 9, and costs 2 moves.</text>
+<text x="10.00" y="37.00" font-size="3.6" font-weight="bold">NORTH LANE: 12 boxes of open sea</text>
+<text x="10.00" y="61.00" font-size="3" >The wind as the strip says.</text>
+<rect x="10" y="40" width="18" height="16" fill="#e8c98a" stroke="#876" stroke-width="0.4"/><text x="19.00" y="49.00" font-size="3" text-anchor="middle" font-weight="bold">HOME</text>
+<rect x="30" y="40" width="17.5" height="16" fill="#dbeefa" stroke="#9ab" stroke-width="0.3"/><text x="38.75" y="49.50" font-size="3.2" text-anchor="middle">1</text>
+<rect x="47.5" y="40" width="17.5" height="16" fill="#dbeefa" stroke="#9ab" stroke-width="0.3"/><text x="56.25" y="49.50" font-size="3.2" text-anchor="middle">2</text>
+<rect x="65" y="40" width="17.5" height="16" fill="#dbeefa" stroke="#9ab" stroke-width="0.3"/><text x="73.75" y="49.50" font-size="3.2" text-anchor="middle">3</text>
+<rect x="82.5" y="40" width="17.5" height="16" fill="#dbeefa" stroke="#9ab" stroke-width="0.3"/><text x="91.25" y="49.50" font-size="3.2" text-anchor="middle">4</text>
+<rect x="100" y="40" width="17.5" height="16" fill="#dbeefa" stroke="#9ab" stroke-width="0.3"/><text x="108.75" y="49.50" font-size="3.2" text-anchor="middle">5</text>
+<rect x="117.5" y="40" width="17.5" height="16" fill="#dbeefa" stroke="#9ab" stroke-width="0.3"/><text x="126.25" y="49.50" font-size="3.2" text-anchor="middle">6</text>
+<rect x="135" y="40" width="17.5" height="16" fill="#dbeefa" stroke="#9ab" stroke-width="0.3"/><text x="143.75" y="49.50" font-size="3.2" text-anchor="middle">7</text>
+<rect x="152.5" y="40" width="17.5" height="16" fill="#dbeefa" stroke="#9ab" stroke-width="0.3"/><text x="161.25" y="49.50" font-size="3.2" text-anchor="middle">8</text>
+<rect x="170" y="40" width="17.5" height="16" fill="#dbeefa" stroke="#9ab" stroke-width="0.3"/><text x="178.75" y="49.50" font-size="3.2" text-anchor="middle">9</text>
+<rect x="187.5" y="40" width="17.5" height="16" fill="#dbeefa" stroke="#9ab" stroke-width="0.3"/><text x="196.25" y="49.50" font-size="3.2" text-anchor="middle">10</text>
+<rect x="205" y="40" width="17.5" height="16" fill="#dbeefa" stroke="#9ab" stroke-width="0.3"/><text x="213.75" y="49.50" font-size="3.2" text-anchor="middle">11</text>
+<rect x="222.5" y="40" width="17.5" height="16" fill="#dbeefa" stroke="#9ab" stroke-width="0.3"/><text x="231.25" y="49.50" font-size="3.2" text-anchor="middle">12</text>
+<rect x="242" y="40" width="40" height="16" fill="#d9c48f" stroke="#876" stroke-width="0.4"/><text x="262.00" y="49.00" font-size="3" text-anchor="middle" font-weight="bold">EAST ISLAND</text>
+
+<text x="10.00" y="97.00" font-size="3.6" font-weight="bold">SOUTH LANE: 16 boxes behind the islets</text>
+<text x="10.00" y="121.00" font-size="3" >The islets break the sea: for washing over and shipping water, count the wind 2 lower. Speed is the strip's.</text>
+<rect x="10" y="100" width="18" height="16" fill="#e8c98a" stroke="#876" stroke-width="0.4"/><text x="19.00" y="109.00" font-size="3" text-anchor="middle" font-weight="bold">HOME</text>
+<rect x="30" y="100" width="13.125" height="16" fill="#e9f6ea" stroke="#9ab" stroke-width="0.3"/><text x="36.56" y="109.50" font-size="3.2" text-anchor="middle">1</text>
+<rect x="43.125" y="100" width="13.125" height="16" fill="#e9f6ea" stroke="#9ab" stroke-width="0.3"/><text x="49.69" y="109.50" font-size="3.2" text-anchor="middle">2</text>
+<rect x="56.25" y="100" width="13.125" height="16" fill="#e9f6ea" stroke="#9ab" stroke-width="0.3"/><text x="62.81" y="109.50" font-size="3.2" text-anchor="middle">3</text>
+<rect x="69.375" y="100" width="13.125" height="16" fill="#e9f6ea" stroke="#9ab" stroke-width="0.3"/><text x="75.94" y="109.50" font-size="3.2" text-anchor="middle">4</text>
+<rect x="82.5" y="100" width="13.125" height="16" fill="#e9f6ea" stroke="#9ab" stroke-width="0.3"/><text x="89.06" y="109.50" font-size="3.2" text-anchor="middle">5</text>
+<rect x="95.625" y="100" width="13.125" height="16" fill="#e9f6ea" stroke="#9ab" stroke-width="0.3"/><text x="102.19" y="109.50" font-size="3.2" text-anchor="middle">6</text>
+<rect x="108.75" y="100" width="13.125" height="16" fill="#e9f6ea" stroke="#9ab" stroke-width="0.3"/><text x="115.31" y="109.50" font-size="3.2" text-anchor="middle">7</text>
+<rect x="121.875" y="100" width="13.125" height="16" fill="#e9f6ea" stroke="#9ab" stroke-width="0.3"/><text x="128.44" y="109.50" font-size="3.2" text-anchor="middle">8</text>
+<rect x="135" y="100" width="13.125" height="16" fill="#e9f6ea" stroke="#9ab" stroke-width="0.3"/><text x="141.56" y="109.50" font-size="3.2" text-anchor="middle">9</text>
+<rect x="148.125" y="100" width="13.125" height="16" fill="#e9f6ea" stroke="#9ab" stroke-width="0.3"/><text x="154.69" y="109.50" font-size="3.2" text-anchor="middle">10</text>
+<rect x="161.25" y="100" width="13.125" height="16" fill="#e9f6ea" stroke="#9ab" stroke-width="0.3"/><text x="167.81" y="109.50" font-size="3.2" text-anchor="middle">11</text>
+<rect x="174.375" y="100" width="13.125" height="16" fill="#e9f6ea" stroke="#9ab" stroke-width="0.3"/><text x="180.94" y="109.50" font-size="3.2" text-anchor="middle">12</text>
+<rect x="187.5" y="100" width="13.125" height="16" fill="#e9f6ea" stroke="#9ab" stroke-width="0.3"/><text x="194.06" y="109.50" font-size="3.2" text-anchor="middle">13</text>
+<rect x="200.625" y="100" width="13.125" height="16" fill="#e9f6ea" stroke="#9ab" stroke-width="0.3"/><text x="207.19" y="109.50" font-size="3.2" text-anchor="middle">14</text>
+<rect x="213.75" y="100" width="13.125" height="16" fill="#e9f6ea" stroke="#9ab" stroke-width="0.3"/><text x="220.31" y="109.50" font-size="3.2" text-anchor="middle">15</text>
+<rect x="226.875" y="100" width="13.125" height="16" fill="#e9f6ea" stroke="#9ab" stroke-width="0.3"/><text x="233.44" y="109.50" font-size="3.2" text-anchor="middle">16</text>
+<rect x="242" y="100" width="40" height="16" fill="#d9c48f" stroke="#876" stroke-width="0.4"/><text x="262.00" y="109.00" font-size="3" text-anchor="middle" font-weight="bold">EAST ISLAND</text>
+
+<line x1="126.25" y1="56" x2="141.5625" y2="100" stroke="#a55" stroke-width="0.8" stroke-dasharray="2,1.5"/><text x="136.91" y="78.00" font-size="3" fill="#a55">cut-through: 2 moves</text>
+
+<text x="10.00" y="140.00" font-size="3.2" >Turn track (pay for the 4 goods: 2 coins a good landed by the end of turn 5, 1 coin a good by the end of turn 10):</text>
+<rect x="10" y="146" width="20" height="14" fill="#f6e7b9" stroke="#9ab" stroke-width="0.3"/><text x="20.00" y="155.00" font-size="3" text-anchor="middle">turn 1</text>
+<rect x="32" y="146" width="20" height="14" fill="#f6e7b9" stroke="#9ab" stroke-width="0.3"/><text x="42.00" y="155.00" font-size="3" text-anchor="middle">turn 2</text>
+<rect x="54" y="146" width="20" height="14" fill="#f6e7b9" stroke="#9ab" stroke-width="0.3"/><text x="64.00" y="155.00" font-size="3" text-anchor="middle">turn 3</text>
+<rect x="76" y="146" width="20" height="14" fill="#f6e7b9" stroke="#9ab" stroke-width="0.3"/><text x="86.00" y="155.00" font-size="3" text-anchor="middle">turn 4</text>
+<rect x="98" y="146" width="20" height="14" fill="#f6e7b9" stroke="#9ab" stroke-width="0.3"/><text x="108.00" y="155.00" font-size="3" text-anchor="middle">turn 5</text>
+<rect x="120" y="146" width="20" height="14" fill="#f2f2f2" stroke="#9ab" stroke-width="0.3"/><text x="130.00" y="155.00" font-size="3" text-anchor="middle">turn 6</text>
+<rect x="142" y="146" width="20" height="14" fill="#f2f2f2" stroke="#9ab" stroke-width="0.3"/><text x="152.00" y="155.00" font-size="3" text-anchor="middle">turn 7</text>
+<rect x="164" y="146" width="20" height="14" fill="#f2f2f2" stroke="#9ab" stroke-width="0.3"/><text x="174.00" y="155.00" font-size="3" text-anchor="middle">turn 8</text>
+<rect x="186" y="146" width="20" height="14" fill="#f2f2f2" stroke="#9ab" stroke-width="0.3"/><text x="196.00" y="155.00" font-size="3" text-anchor="middle">turn 9</text>
+<rect x="208" y="146" width="20" height="14" fill="#f2f2f2" stroke="#9ab" stroke-width="0.3"/><text x="218.00" y="155.00" font-size="3" text-anchor="middle">turn 10</text>
+<rect x="230" y="146" width="20" height="14" fill="#fff" stroke="#9ab" stroke-width="0.3"/><text x="240.00" y="155.00" font-size="3" text-anchor="middle">turn 11</text>
+<rect x="252" y="146" width="20" height="14" fill="#fff" stroke="#9ab" stroke-width="0.3"/><text x="262.00" y="155.00" font-size="3" text-anchor="middle">turn 12</text>
+<text x="10.00" y="172.00" font-size="3.2" >Goods track: put 4 tokens on your boat card; take one off for each good washed overboard.</text>
+</svg>
