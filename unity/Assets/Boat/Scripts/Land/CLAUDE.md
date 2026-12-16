@@ -114,6 +114,24 @@ grouped into 3.2 m cells, each sending knee-to-waist flames (`ValleyChemShown.Bi
 `FireOption.Masses` (its fade hid them all). Views `tools/views/near/x38-fire-views.txt`; rounds and sheet
 `unity/Builds/pictures/X38/`.
 
+The field's fire (X43, after the study `docs/research/fire/field-fire.md` on the research branch: "a thin, bright,
+ragged line of tall flames on black ground"). The light is in the flames, not the ground: a burning cell's ground glows
+only on the leading edge (`ValleyCells.hlsl`: burning and not yet scorched) at about a fifth of before, and past about
+60 m (`LineFrom`/`LineBy`, by the pixel's size on the ground) as a thin orange-red line on the edge's unburnt side
+(`RimBright`) with no wide glow; behind it a few small red embers die out with the smoke. The meadow's flames stand only
+on edge cells (`ValleyCellLook.PickEdge`: burning beside unburnt ground; every cell in its turn, `Stride`): each a
+tongue of the bonfire's sheet (`FireOption` "blaze", 1 to 1.5 m, up to twice that at the head where the edge runs
+downwind, leaning with the wind, set back into the burning band by up to `TongueDepth`, of varied brightness) and now
+and then a low wide card of the meadow's sheet (`ValleyChemShown.Tongue`). Within `WallNear` of the eye every edge cell has its tongues each emit, so the near front is one wall.
+Grass in a burning cell stands as black stubble in silhouette, and grass within a few metres of one is lit orange
+(`Grass.shader` `NearFireLights`, `ValleyCellsFireNear`); the three front lights are dimmer and narrower. The smoke rises from the line
+in a few big sheets leaning downwind, pale, lit deep orange only within a few metres over the flames
+(`Smoke.shader` `_LitLow`, `FireLight.hlsl` `FireLightUnder`). By day a flipbook flame is cooler and more torn
+(`FireOptions.hlsl` `DayCools`, `DayTorn`), and the sky no longer dims for a fire once the sun is up (`Sky.FireDims`).
+The big fires' heat haze bends the scene behind their upper half out to 70 m (`Flame.shader` `HazeReach`, `HazeBends`).
+Views `tools/views/near/x43-fire-views.txt` (the meadow's eye stood before its front, `front=`); rounds
+`unity/Builds/pictures/X43/`.
+
 A volumetric fire (a box marched through, 32 steps of rising noise) was tried on the village's fire at 6 m at night
 (`unity/Builds/pictures/X31/volume-trial/`): smoother, but one lump with no separate licks and a flat top where its box
 ends, a box a fire to place and a march over every pixel it covers; not clearly better than the tongues, so not kept.

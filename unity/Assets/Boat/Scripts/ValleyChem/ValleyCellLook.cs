@@ -222,7 +222,26 @@ public sealed class ValleyCellLook
 
     public int PickSmoking(Vector2 eye, float within, int most, int turn, List<(int x, int y)> into) => Pick(smoking, SmokingCount, eye, within, most, turn, into);
 
-    int Pick(Dictionary<int, List<int>> by, int count, Vector2 eye, float within, int most, int turn, List<(int x, int y)> into)
+    public static int Stride(int near, int most) => Math.Max(1, (near + most - 1) / Math.Max(1, most));
+
+    public int PickEdge(Vector2 eye, float within, int most, int turn, List<(int x, int y)> into) => Pick(burning, BurningCount, eye, within, most, turn, into, OnEdge);
+
+    public bool OnEdge(int x, int y) => Unburnt(x, y) != (0, 0);
+
+    public (int dx, int dy) Unburnt(int x, int y)
+    {
+        int dx = 0, dy = 0;
+        if (Open(x + 1, y)) dx++;
+        if (Open(x - 1, y)) dx--;
+        if (Open(x, y + 1)) dy++;
+        if (Open(x, y - 1)) dy--;
+        if (dx == 0 && dy == 0 && (Open(x + 1, y) || Open(x, y + 1))) dx = 1;
+        return (dx, dy);
+    }
+
+    bool Open(int x, int y) => At(x, y, Fire) == 0 && At(x, y, Scorch) == 0;
+
+    int Pick(Dictionary<int, List<int>> by, int count, Vector2 eye, float within, int most, int turn, List<(int x, int y)> into, Func<int, int, bool> keep = null)
     {
         into.Clear();
         if (count == 0 || most <= 0) return 0;
@@ -239,11 +258,11 @@ public sealed class ValleyCellLook
             {
                 var (x, y) = CellOf(pair.Key, i);
                 long dx = x - ex, dy = y - ey;
-                if (dx * dx + dy * dy <= r2) near++;
+                if (dx * dx + dy * dy <= r2 && (keep == null || keep(x, y))) near++;
             }
         }
         if (near == 0) return 0;
-        int stride = Math.Max(1, near / most), seen = 0, from = turn % stride;
+        int stride = Stride(near, most), seen = 0, from = turn % stride;
         foreach (var pair in by)
         {
             int cx = pair.Key % side, cy = pair.Key / side;
@@ -253,6 +272,7 @@ public sealed class ValleyCellLook
                 var (x, y) = CellOf(pair.Key, i);
                 long dx = x - ex, dy = y - ey;
                 if (dx * dx + dy * dy > r2) continue;
+                if (keep != null && !keep(x, y)) continue;
                 if (seen++ % stride != from) continue;
                 into.Add((x, y));
                 if (into.Count >= most) return near;

@@ -57,10 +57,13 @@ public static class FireOption
     public static (float hot, float cools, float soot) Colours(string sheet) => sheet switch
     {
         "ship" => (0.78f, 0.55f, 1f),
-        "meadow" => (0.8f, 0.6f, 0.6f),
+        "meadow" => (0.8f, 0.6f, 0.2f),
         "torch" => (0.88f, 0.65f, 0.1f),
+        "blaze" => (0.97f, 0.62f, 0.2f),
         _ => (0.85f, 0.6f, 0.3f),
     };
+
+    public static string Baked(string sheet) => sheet == "blaze" ? "bonfire" : sheet;
 
     public static float LoopSeconds(string sheet) => sheet switch { "torch" => 2f, "meadow" => 3f, _ => 4f };
 
@@ -69,8 +72,8 @@ public static class FireOption
         if (!Big || shared == null) return shared;
         if (dressed.TryGetValue((shared, sheet), out var m) && m != null) return m;
         m = new Material(shared) { hideFlags = HideFlags.DontSave, name = shared.name + " " + sheet, renderQueue = shared.renderQueue };
-        m.SetTexture(SheetId, Resources.Load<Texture2D>("Fire/Fire " + sheet));
-        m.SetTexture(MotionId, Resources.Load<Texture2D>("Fire/Fire " + sheet + " motion"));
+        m.SetTexture(SheetId, Resources.Load<Texture2D>("Fire/Fire " + Baked(sheet)));
+        m.SetTexture(MotionId, Resources.Load<Texture2D>("Fire/Fire " + Baked(sheet) + " motion"));
         m.SetFloat(FpsId, 64f / LoopSeconds(sheet) * PlaysFaster);
         m.SetFloat(ModeId, (float)Now);
         m.SetFloat(CoverId, BigCover);
@@ -80,7 +83,7 @@ public static class FireOption
         m.SetFloat(SootId, soot);
         m.SetFloat(TornId, sheet == "ship" ? ShipTorn : 0.08f);
         if (sheet == "torch") m.SetFloat(TowardEyeId, TorchTowardEye);
-        if (sheet == "meadow") m.SetFloat(FogThroughId, MeadowFogThrough);
+        if (sheet == "meadow" || sheet == "blaze") m.SetFloat(FogThroughId, MeadowFogThrough);
         dressed[(shared, sheet)] = m;
         return m;
     }

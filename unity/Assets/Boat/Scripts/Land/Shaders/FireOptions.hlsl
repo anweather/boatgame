@@ -15,7 +15,7 @@ float FireFbm(float3 p)
     return FlameNoise(p) * 0.5 + FlameNoise(p * 2.03 + 11.7) * 0.3 + FlameNoise(p * 4.1 + 23.1) * 0.2;
 }
 
-static const float EdgeHeat = 0.26;
+static const float EdgeHeat = 0.26, DayCools = 0.7, DayTorn = 0.2;
 
 float2 SheetAt(float frame, float2 uv)
 {
@@ -33,7 +33,7 @@ float2 Baked(float2 uv, float seed)
     float2 mb = (SAMPLE_TEXTURE2D_GRAD(_FireMotion, sampler_FireMotion, SheetAt(b, uv), gx, gy).rg - 0.5) * 0.5;
     float2 ha = SAMPLE_TEXTURE2D_GRAD(_FireSheet, sampler_FireSheet, SheetAt(a, uv - ma * f), gx, gy).rg;
     float2 hb = SAMPLE_TEXTURE2D_GRAD(_FireSheet, sampler_FireSheet, SheetAt(b, uv + mb * (1.0 - f)), gx, gy).rg;
-    float side = smoothstep(0.0, 0.14, uv.x) * smoothstep(1.0, 0.86, uv.x);
+    float side = smoothstep(0.0, 0.14, uv.x) * smoothstep(1.0, 0.86, uv.x) * smoothstep(1.0, 0.86, uv.y);
     return lerp(ha, hb, f) * side;
 }
 
@@ -91,13 +91,13 @@ half4 FireFlipbook(Varyings i)
         float hot = lerp(0.35, _FireHot, smoothstep(0.4, 1.0, hs.x)) * cools;
         return half4(FireAt(hot) * licks * soft * (1.0 + DayLift * day) * 0.45, 0.0);
     }
-    float heat = lerp(EdgeHeat, _FireHot * cools, pow(saturate(hs.x), 1.8));
-    float rises = _Torn * smoothstep(0.35, 1.0, uv.y);
+    float heat = lerp(EdgeHeat, _FireHot * lerp(1.0, DayCools, day) * cools, pow(saturate(hs.x), 1.8));
+    float rises = (_Torn + DayTorn * day) * smoothstep(0.3, 1.0, uv.y);
     float lick = smoothstep(0.07 + eaten + rises, 0.22 + eaten + rises, hs.x);
     float sooty = saturate(hs.y * (1.0 - heat) * (0.55 + _Soot * 2.5 * smoothstep(0.25, 0.85, uv.y)));
     half3 rgb = FireAt(heat) * (1.0 + DayLift * day) * lick * (1.0 - 0.75 * sooty);
     float cover = saturate(sooty * (1.0 + 0.3 * day) + lick * _Cover * (1.0 + day) * (0.55 + 0.6 * heat) * lerp(1.0, 0.45, smoothstep(0.5, 0.95, uv.y)));
-    half3 underlit = FireAt(0.25) * 0.25 * sooty * (1.0 - smoothstep(0.4, 0.95, uv.y)) * (1.0 - day) + half3(0.11, 0.1, 0.09) * sooty * day;
+    half3 underlit = FireAt(0.25) * 0.25 * sooty * (1.0 - smoothstep(0.4, 0.95, uv.y)) * (1.0 - day) + half3(0.07, 0.06, 0.05) * sooty * day;
     return half4((rgb + underlit) * soft, cover * soft);
 }
 
