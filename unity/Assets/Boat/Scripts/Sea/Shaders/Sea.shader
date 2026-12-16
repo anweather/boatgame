@@ -92,6 +92,7 @@ Shader "Boat/Sea"
             TEXTURE2D(_SeaDetail);
             SAMPLER(sampler_SeaDetail);
             float4 _SeaWind; // the way the wind blows toward (x, z), its strength (0 calm .. 4 gale), its speed (m/s)
+            float _SeaGlitterAlong;
             float4 _SeaDriftA, _SeaDriftB, _SeaDriftC; // how far each layer of ripples has drifted (in tiles)
             // The small waves (SmallWaves.cs): three tiling squares worked out each frame, for slopes with a
             // variance of 1. rg the slope (x, z), b the height, a the squeeze (crests).
@@ -588,9 +589,30 @@ Shader "Boat/Sea"
                 color += points;
                 float3 h = normalize(light.direction + v);
                 float nh = saturate(dot(n, h)), nl = saturate(dot(n, light.direction)), lh = saturate(dot(light.direction, h));
-                float d = nh * nh * (mss - 1.0) + 1.0;
-                float facets = mss / (PI * d * d);
-                float seenBoth = 0.5 / max(nl * (nv * (1.0 - alpha) + alpha) + nv * (nl * (1.0 - alpha) + alpha), 1e-3);
+                float facets, seenBoth;
+                [branch] if (_SeaGlitterAlong > 0.5)
+                {
+                    float speed = max(wind, 0.0);
+                    float alongShare = 0.00316 * speed / (0.003 + 0.00512 * speed);
+                    float3 windWay = float3(_SeaWind.x, 0.0, _SeaWind.y);
+                    float3 along = normalize(windWay - n * dot(windWay, n) + float3(1e-5, 0.0, 0.0));
+                    float3 across = cross(n, along);
+                    float alongSq = max(2.0 * mss * alongShare, 1e-6), acrossSq = max(2.0 * mss * (1.0 - alongShare), 1e-6);
+                    float hx = dot(h, along), hy = dot(h, across);
+                    float spreadOut = hx * hx / alongSq + hy * hy / acrossSq + nh * nh;
+                    facets = 1.0 / (PI * sqrt(alongSq * acrossSq) * spreadOut * spreadOut);
+                    float2 lFlat = float2(dot(light.direction, along), dot(light.direction, across));
+                    float2 vFlat = float2(dot(v, along), dot(v, across));
+                    float alphaL = sqrt(dot(lFlat * lFlat, float2(alongSq, acrossSq)) / max(dot(lFlat, lFlat), 1e-6));
+                    float alphaV = sqrt(dot(vFlat * vFlat, float2(alongSq, acrossSq)) / max(dot(vFlat, vFlat), 1e-6));
+                    seenBoth = 0.5 / max(nl * (nv * (1.0 - alphaV) + alphaV) + nv * (nl * (1.0 - alphaL) + alphaL), 1e-3);
+                }
+                else
+                {
+                    float d = nh * nh * (mss - 1.0) + 1.0;
+                    facets = mss / (PI * d * d);
+                    seenBoth = 0.5 / max(nl * (nv * (1.0 - alpha) + alpha) + nv * (nl * (1.0 - alpha) + alpha), 1e-3);
+                }
                 // (No glint where the cloud has the sun: only the dimmed light of the sky is left.)
                 float direct = saturate(sunOver * 2.0 - 0.5);
                 // (The sun is far brighter against the sky than the scene's light is: its glitter is scaled up to match.)
