@@ -384,14 +384,18 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     {
         string text = IceBreaks.Text();
         Debug.Log($"NET ice: player {rpc.Receive.SenderClientId} joined, sent the broken ice ({IceBreaks.Bites.Count} bites, {IceBreaks.Shatters.Count} shattered)");
-        IceHeardRpc(text, RpcTarget.Single(rpc.Receive.SenderClientId, RpcTargetUse.Temp));
+        string bergs = Icebergs.Afloat();
+        Debug.Log($"NET ice: and the bergs afloat, {(bergs.Length == 0 ? 0 : bergs.Split('\n').Length)}");
+        IceHeardRpc(text, bergs, RpcTarget.Single(rpc.Receive.SenderClientId, RpcTargetUse.Temp));
     }
 
     [Rpc(SendTo.SpecifiedInParams)]
-    void IceHeardRpc(string text, RpcParams rpc)
+    void IceHeardRpc(string text, string bergs, RpcParams rpc)
     {
         int added = IceBreaks.Merge(text);
         Debug.Log($"NET ice: the host's broken ice heard on joining, {added} new ({IceBreaks.Bites.Count} bites, {IceBreaks.Shatters.Count} shattered held)");
+        int raised = Icebergs.TakeAfloat(bergs);
+        Debug.Log($"NET ice: the host's bergs afloat heard on joining, {raised} raised");
     }
 
     public override void OnNetworkDespawn()

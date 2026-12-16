@@ -182,10 +182,13 @@ this folder, the way the dock's bell is struck: look and close a hand.
 - **Casting:** the iceberg charm (a white stone; its outline the berg's waterline, grey and refused near a boat, a
   swimmer or land), or `Icebergs.Here.Cast(from, aim)`. Playing together: the caster sends `Charm(Iceberg, ...,
   CastSent)`, the keeper checks and sends it `Risen` or `Refused`, then a `Leg` a minute (the wind in `from`, the berg's
-  cast tick in the boat id). Not saved; one who joins later does not get the live bergs yet.
+  cast tick in the boat id). Not saved. One who joins later is sent every berg afloat with the ice wall's breaks
+  (`NetWorld.IceAskRpc`; `Icebergs.Afloat` / `TakeAfloat`, each berg's `Iceberg.Afloat` text: its cast, its calving tick
+  and every leg blown so far), and raises those it lacks where the host has them (B451).
 - **Checks:** `dotnet test core/Tests.Chemistry --filter IcebergTests`; `node tools/measure/meteor/iceberg.mjs [--film
   <folder>]` (the rise, its size against the ship's, its levels and drift, the ship onto its spur at 3 and 8 knots, the
-  charm, the calving); `node tools/make/net.mjs <folder> 150 local iceberg` (`Net/NetIcebergTest`).
+  charm, the calving); `node tools/make/net.mjs <folder> 150 local iceberg` (`Net/NetIcebergTest`); `... 150 local iceberglate` (the host
+  casts alone, the joiner comes 40 s later and must hold the same berg in the same place).
 
 ## The charm shelf (X22)
 

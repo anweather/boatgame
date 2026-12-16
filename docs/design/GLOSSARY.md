@@ -297,6 +297,11 @@ and the sailing word follows once in brackets.
   (Palm isle, Pine fells) to the bizarre (Glass dunes, Sleeping giant). Replaces the four kinds of D13 and the
   peoples' themes as what an island is.
 
+**Bay** and **point** (a made island's shore's), and its **stand**
+: Read off a made island's outline (I40, `IslandShore`): a place's stand is how far it stands out of the chord across
+  its neighbours on the shore; a point stands out, a bay is as far in, the rest is straight. With the recipe's
+  beaches in bays the beaches lie in the bays, the biggest first, and the cliffs on the points.
+
 **Beam**
 : A pole lashed across two hulls to hold them together (D9). Two canoes and
   two beams make a catamaran.
