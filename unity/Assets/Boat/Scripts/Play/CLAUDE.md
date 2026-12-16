@@ -549,7 +549,13 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
     (`LooseSaved.boat`, "" the raft as before) is aboard, a boat named by her object's name (`PauseMenu.BoatKey`,
     `BoatOf`). A crew member the load finds in no save is put beside the host; one on a local network is known by a
     lasting number of its own (`Settings.PlayerNumber`, kept with the settings, shared as `NetSailor.LastingNumber`;
-    "player N" in the save), where before it was "client N", which a new session numbers again.
+    "player N" in the save), where before it was "client N", which a new session numbers again. Online too since B440
+    (`BoatPlan/CrewKeys`): a crew member's place and an own raft's owner are "player N" for the host and the joiner alike,
+    the sign-in id (new every launch online) and the client number only for a player with no number; the host alone
+    and hosting are one owner. A save written before is still read: a crew place under a sign-in id is found by it,
+    the host's old raft key ("client 0") is the host's, and an owner who can never return owns nothing, so the bell
+    brings that raft again (`OWN RAFT ... now no one's`). Two players across a restart: `node tools/make/net.mjs
+    <folder> 80 online crewsave`, then `... 80 online crewload` (`Net/Runs/NetCrewTest`, each copy keeping its folder).
   - 20: the game's version that wrote it (B337, `game`, `Application.version`), for the line a refused newer save shows at the start ("Your save is from Boat 0.0.13, newer than this one (0.0.12)"); a save that will not read is set aside as `save.newer.json` or `save.unread.json`, never deleted (`../Save/CLAUDE.md`). At the start, once the island is ready, the menu opens with that line (`PauseMenu.Notice`); `-notice-picture <file>` pictures it 4 s later.
   - 21: the chance moment waiting and the budget's quiet (B289, `chance`: `ChanceShared`); an older save loads
     with none waiting. In play a trailed line's bite is one (B293, `World/ChancesInPlay`, `../Life/CLAUDE.md`).

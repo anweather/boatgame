@@ -134,9 +134,11 @@ public class NetSailor : NetworkBehaviour, IMate
         return b != null && index >= 0 && index < b.Handles.Count && b.Handles[index].grip == Grip.Oar;
     }
 
-    public string Key => OwnRafts.KeyOf(OwnerClientId, SignInId);
+    public string Key => CrewKeys.Of(LastingNumber, SignInId, OwnerClientId);
 
-    public string CrewId => !string.IsNullOrEmpty(SignInId) ? SignInId : LastingNumber != 0 ? "player " + LastingNumber : "client " + OwnerClientId;
+    public string CrewId => Key;
+
+    public bool IsCrewPlace(string saved) => CrewKeys.Is(saved, LastingNumber, SignInId, OwnerClientId);
 
     Boat On => aboard.Value.TryGet(out NetBoat b) ? b.Boat : null;
     public Boat OnBoat => On;
@@ -170,7 +172,7 @@ public class NetSailor : NetworkBehaviour, IMate
     {
         var own = OwnRafts.Instance;
         if (own == null) return;
-        var raft = own.Give(OwnRafts.KeyOf(OwnerClientId, SignInId), feet, facing);
+        var raft = own.Give(Key, feet, facing);
         if (raft != null && raft.TryGetComponent(out NetBoat net)) OwnRaftGivenRpc(net);
     }
 

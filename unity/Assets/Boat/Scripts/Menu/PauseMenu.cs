@@ -942,12 +942,14 @@ public class PauseMenu : MonoBehaviour
             foreach (var c in Crews.Shared)
             {
                 if (!Crews.Alive(c) || c is not IMate o || o.IsOwner) continue;
-                var at = save.crew.Find(c => c.id == CrewId(o));
+                var at = save.crew.Find(c => o.IsCrewPlace(c.id));
                 if (at == null)
                 {
+                    Debug.Log($"LOAD crew {o.CrewId}: no place saved for them (saved: {string.Join(", ", save.crew.ConvertAll(k => k.id))}), put beside the host");
                     BesideMe(o);
                     continue;
                 }
+                Debug.Log($"LOAD crew {o.CrewId}: put back where {at.id} was saved{(at.aboard ? at.onShip ? ", aboard the ship" : at.ownRaft >= 0 ? $", aboard own raft {at.ownRaft + 1}" : ", aboard" : ", ashore")}");
                 var on = at.onShip && OwnRafts.Instance != null && OwnRafts.Instance.ship != null && !OwnRafts.Instance.ship.Stowed ? OwnRafts.Instance.ship : at.ownRaft >= 0 && OwnRafts.Instance != null ? OwnRafts.Instance.Laid(at.ownRaft) : BoatOf(at.boat) ?? raft;
                 o.PutBack(at.aboard ? on : null, at.aboard ? at.feet : at.standing, at.yaw);
             }
