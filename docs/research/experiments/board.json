@@ -625,5 +625,27 @@
   "verdict": "",
   "result": "",
   "path": ""
+ },
+ {
+  "issue": 1174,
+  "theme": "boats",
+  "question": "would a sail that lifts and stalls as a real one does (its lift greatest near 20 degrees and falling past it) make hauling the sheet in too far slow her and heel her more, where now our flat-plate sail keeps its full push however hard it is hauled in, and could Sail.Drives come down toward 1?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1175,
+  "theme": "boats",
+  "question": "would tell-tales (wool yarns on the sail's luff, streaming when it is set right and lifting when it is hauled in too far or eased too much) let a player find the best trim by eye, where now only a luffing shiver and the speed tell?",
+  "where": "players",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
  }
 ]
