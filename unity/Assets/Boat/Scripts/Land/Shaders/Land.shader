@@ -16,7 +16,7 @@
 // Its rocks crusted with lichen by how much each face carries (F62, the mesh's fourth uv from IslandRocks: most on the upper and weather faces of rocks on the heights and the weather shore), grey-green blots and the orange kind in the library's lichen colours.
 // An island's near and far ground and rocks cross-fade by the LoD dither at their line (F51, SmallLevels, LOD_FADE_CROSSFADE).
 // The valley isle's cells drawn on it (I26b, ValleyCells.hlsl): burning ground aglow, scorched charred, wet darker and glossy.
-// Lit by the fires near it, flickering (X32, FireLight.hlsl).
+// Lit by the fires near it, flickering (X32, FireLight.hlsl), and shadowed by what stands round a big fire where its Unity light casts shadows (X42).
 // The home village's own ground (C149, VillageGroundMap): trodden earth where its plan clears it (r), worn bare and darker down its ways and in rings at its doors and seats (g), damp at every foot (b, lusher where it is grass), shaded under and close round what is built (a: C150's baked contact shade at every wall foot, post and stilt, under a raised floor and the eaves, with the roofs' drip lines), each edge broken by noise finer than its map; the trodden earth mottled from dark packed earth to pale loose sand with darker duff and small stones, its gaps well inside it loose sand and never lush, not the island's ground; its ways and the trodden rings at its doors and seats are worn paths and trodden areas the path kit draws (C172), its earth on the lawn the kit's alone, by the ground kind, with none of the village's own trodden earth or damp over it; on the village's own trodden ground the village's earth.
 Shader "Boat/Land"
 {
@@ -249,6 +249,8 @@ Shader "Boat/Land"
             #pragma fragment Frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
+            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile _ _SAND_PATCH
             #pragma multi_compile_local _ _SAND_OVERLAY
             #pragma multi_compile _ LOD_FADE_CROSSFADE
@@ -458,7 +460,7 @@ Shader "Boat/Land"
                     sunHere *= gathered * gathered * 1.2;
                 }
                 half3 lit = light.color * (saturate(dot(n, light.direction)) * light.shadowAttenuation * sunHere) + SampleSH(n) * (1.0 - palmShade.g);
-                lit += FireLightOn(p, n, 0.25, _Time.y);
+                lit += FireLightShadowedOn(p, n, 0.25, _Time.y, GetNormalizedScreenSpaceUV(input.positionCS));
                 float3 view = normalize(_WorldSpaceCameraPos - p);
                 float sheen = max(max(shine * sandy, water * 1.2), max(_Wet * bare * 0.45 + damp * 0.12, puddle * 1.4));
                 half3 glint = light.color * (pow(saturate(dot(n, normalize(light.direction + view))), 90.0) * light.shadowAttenuation * sunHere * 0.6) + SampleSH(reflect(-view, n)) * (0.04 + 0.5 * pow(1.0 - saturate(dot(n, view)), 5.0));
@@ -481,6 +483,7 @@ Shader "Boat/Land"
 
             HLSLPROGRAM
             #pragma vertex Vert
+            #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
             #pragma fragment Frag
             #pragma multi_compile _ _SAND_PATCH
             #pragma multi_compile_local _ _SAND_OVERLAY
@@ -488,6 +491,7 @@ Shader "Boat/Land"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
 
             float3 _LightDirection;
+            float3 _LightPosition;
 
             struct Shadowed
             {
@@ -504,12 +508,12 @@ Shader "Boat/Land"
                 float3 positionWS = TransformObjectToWorld(positionOS.xyz);
                 float3 normalWS = TransformObjectToWorldNormal(normalOS);
                 #endif
-                float4 positionCS = TransformWorldToHClip(ApplyShadowBias(positionWS, normalWS, _LightDirection));
-                #if UNITY_REVERSED_Z
-                positionCS.z = min(positionCS.z, UNITY_NEAR_CLIP_VALUE);
+                #if defined(_CASTING_PUNCTUAL_LIGHT_SHADOW)
+                float3 toLight = normalize(_LightPosition - positionWS);
                 #else
-                positionCS.z = max(positionCS.z, UNITY_NEAR_CLIP_VALUE);
+                float3 toLight = _LightDirection;
                 #endif
+                float4 positionCS = ApplyShadowClamping(TransformWorldToHClip(ApplyShadowBias(positionWS, normalWS, toLight)));
                 Shadowed o;
                 o.positionCS = positionCS;
                 o.positionWS = positionWS;

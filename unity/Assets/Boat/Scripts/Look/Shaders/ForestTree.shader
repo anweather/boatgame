@@ -140,10 +140,12 @@ Shader "Boat/Forest Tree"
 
             HLSLPROGRAM
             #pragma vertex Vert
+            #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
             #pragma fragment Frag
                         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
 
             float3 _LightDirection;
+            float3 _LightPosition;
 
             struct Attributes
             {
@@ -163,12 +165,12 @@ Shader "Boat/Forest Tree"
                 Varyings o;
                 float3 positionWS = SwayedTreePoint(input.positionOS.xyz, input.sway, id);
                 float3 normalWS = TreeNormal(input.normalOS, id);
-                float4 positionCS = TransformWorldToHClip(ApplyShadowBias(positionWS, normalWS, _LightDirection));
-                #if UNITY_REVERSED_Z
-                positionCS.z = min(positionCS.z, UNITY_NEAR_CLIP_VALUE);
+                #if defined(_CASTING_PUNCTUAL_LIGHT_SHADOW)
+                float3 toLight = normalize(_LightPosition - positionWS);
                 #else
-                positionCS.z = max(positionCS.z, UNITY_NEAR_CLIP_VALUE);
+                float3 toLight = _LightDirection;
                 #endif
+                float4 positionCS = ApplyShadowClamping(TransformWorldToHClip(ApplyShadowBias(positionWS, normalWS, toLight)));
                 o.positionCS = positionCS;
                 o.band = StandInBand(_Trees[id]);
                 return o;

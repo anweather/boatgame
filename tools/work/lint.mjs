@@ -7,6 +7,7 @@ import { writers as globalWriters, findings as globalFindings, list as globalLis
 import { dipFindings } from '../lib/dips.mjs';
 import { farFindings, bendFindings, screenFindings, twiceFindings, MostFarPixelReads } from './rules/far.mjs';
 import { readRows, layerOf } from './rules/layers.mjs';
+import { shadowCasterFindings } from './rules/shadowcasters.mjs';
 import { blanked } from './rules/csharp.mjs';
 import { reachFindings } from './rules/modules.mjs';
 import { sealedFindings, cutFindings, pieceFindings } from './rules/assemblies.mjs';
@@ -286,6 +287,9 @@ function main() {
   errors.push(...far.errors);
   for (const w of far.warnings) console.log('warning: ' + w);
   console.log(`the fog colour read outside Air.hlsl: ${far.reads} lines`);
+  const casters = shadowCasterFindings([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/')));
+  errors.push(...casters.errors);
+  console.log(`the game's own shadow passes, each casting for a point light too (X42): ${casters.passes}`);
   const bend = bendFindings([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/')));
   errors.push(...bend.errors);
   console.log(`the world's drop written in the shaders: ${bend.sums} times`);
