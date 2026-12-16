@@ -8,7 +8,7 @@
 // None where the valley isle's ground burnt or water stands on it, darker where it is wet (I26b, ValleyCells.hlsl).
 // Lit by the fires near it, flickering (X32, FireLight.hlsl), and orange by the valley's burning cells a few metres off (X43).
 // The mat of lying grass under the blades (F63) only where the ground is a lawn (dense cover, green ground, not dry or earthy: lawn); on sand, dry ground and thin cover the gaps between blades are the ground.
-// At a worn path (the path kit, C172) each blade decided whole at its root: whether it grows by the verge, how tall its tuft is and how thin it is (thinner toward the edge, so a short blade at the edge never fills its cell to a square), and looked for in the four cells nearest, so a blade leaning or seen low past its own cell is drawn whole and no tuft is cut square where the verge stops.
+// At a worn path (the path kit, C172) each blade decided whole at its root: whether it grows by the verge, how tall its tuft is and how thin it is (thinner toward the edge, so a short blade at the edge never fills its cell to a square), and, within 8 m of the eye (GrassFourCellsWithin), looked for in the four cells nearest, so a blade leaning or seen low past its own cell is drawn whole and no tuft is cut square where the verge stops; farther off, where a cell is a pixel or less, in its own cell only (B421: four everywhere cost fog-night about a tenth of its frame).
 // Its yellowed stems few, pale and gathered in clumps (a slow noise over the lawn), never spread evenly as specks.
 Shader "Boat/Grass"
 {
@@ -182,15 +182,17 @@ Shader "Boat/Grass"
                 }
             }
 
-            void GrassTipIn(float2 q, float2 down, float2 across, float scale, float salt, float h, float slab, float grown, float tufted, bool nearPath, inout GrassTip best)
+            static const float GrassFourCellsWithin = 8.0;
+
+            void GrassTipIn(float2 q, float2 down, float2 across, float scale, float salt, float h, float slab, float grown, float tufted, bool nearPath, bool fourCells, inout GrassTip best)
             {
                 float2x2 toCell = float2x2(across.x, across.y, -across.y, across.x) * scale;
                 float2 cell = mul(toCell, q) + salt;
                 float2 reach = mul(toCell, down);
                 float2 middle = cell + 0.5 * reach;
-                [branch] if (!nearPath)
+                [branch] if (!fourCells)
                 {
-                    GrassTipAt(cell, reach, floor(middle) + salt, across, scale, salt, h, slab, grown, tufted, false, best);
+                    GrassTipAt(cell, reach, floor(middle) + salt, across, scale, salt, h, slab, grown, tufted, nearPath, best);
                     return;
                 }
                 float2 corner = floor(middle - 0.5) + salt;
@@ -223,15 +225,16 @@ Shader "Boat/Grass"
                 PathHere pathHere = PathAt(q, _PathNearRect);
                 float3 verge = PathVergeAt(q, pathHere);
                 bool nearPath = pathHere.mapped > 0.5 && pathHere.from < 1.3 * pathHere.halfWide + 1.9;
+                bool fourCells = nearPath && dot(view, view) < GrassFourCellsWithin * GrassFourCellsWithin;
                 float clump = smoothstep(0.44, 0.56, GroundNoise(asToday * 0.85 + 11.0) * 0.65 + GroundNoise(asToday * 2.7 + 1.3) * 0.35);
                 float grow = min(input.grow.x * (0.62 + 0.38 * tuft) * lerp(lerp(0.2, 0.85, input.lawn), 1.0, tussock), input.grow.w * 1.333) * lerp(lerp(0.3, 1.0, clump), 1.0, input.lawn) * lerp(1.0, 0.55, smoothstep(0.1, 0.6, off) * _GrassOffRagged);
                 GrassTip best;
                 best.inside = -1.0;
                 best.s = 0.0;
                 best.top = 1.0;
-                GrassTipIn(asToday, down, float2(1.0, 0.0), 17.0, 0.0, h, slab, grow, tuft, nearPath, best);
-                GrassTipIn(asToday, down, float2(0.8191, 0.5736), 13.3, 37.7, h, slab, grow, tuft, nearPath, best);
-                GrassTipIn(asToday, down, float2(-0.2588, 0.9659), 21.7, 91.3, h, slab, grow, tuft, nearPath, best);
+                GrassTipIn(asToday, down, float2(1.0, 0.0), 17.0, 0.0, h, slab, grow, tuft, nearPath, fourCells, best);
+                GrassTipIn(asToday, down, float2(0.8191, 0.5736), 13.3, 37.7, h, slab, grow, tuft, nearPath, fourCells, best);
+                GrassTipIn(asToday, down, float2(-0.2588, 0.9659), 21.7, 91.3, h, slab, grow, tuft, nearPath, fourCells, best);
                 bool mat = best.inside < 0.0 && h <= slab + 1e-3;
                 float matShare = smoothstep(0.1, 0.45, grow * verge.z) * input.lawn;
                 float rootShare = saturate(grow * verge.z * 3.0) * (1.0 - input.lawn) * clump - 0.05;
