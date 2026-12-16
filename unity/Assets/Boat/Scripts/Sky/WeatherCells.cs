@@ -131,6 +131,7 @@ public static class WeatherCells
         public Vector2 homeAt;
         public Local? background;
         public double weatherTime = double.NaN;
+        public float hourShift;
     }
 
     /// <summary>The way the systems and the clouds drift (unit, world x z): fixed by the seed, so the
@@ -142,8 +143,9 @@ public static class WeatherCells
     public static void Now(int seed, double time, Vector2 around, Systems into, float radius = 90000f) =>
         Now(seed, time, Pace.Settings, around, into, radius);
 
-    public static void Now(int seed, double time, PaceSettings pace, Vector2 around, Systems into, float radius = 90000f)
+    public static void Now(int seed, double time, PaceSettings pace, Vector2 around, Systems into, float radius = 90000f, float hourShift = 0f)
     {
+        into.hourShift = hourShift;
         double quiet = Storms.QuietSeconds(pace) * pace.weatherPace;
         into.lowCount = into.highCount = into.cellCount = into.leftOut = 0;
         into.background = null;
@@ -199,7 +201,7 @@ public static class WeatherCells
             float depth = 1f - Mathf.SmoothStep(0f, 1f, (float)(time - 2400.0) / 1200f);
             AddLow(seed, into, new Low { at = at, depth = depth, wobbleWarm = 0f, wobbleCold = 0f, bendWarm = 0f, bendCold = 0f }, time, -1, 0, quiet);
         }
-        Storms.Gather(seed, time, pace, around, radius, into);
+        Storms.Gather(seed, time, pace, around, radius, into, hourShift);
     }
 
     static float Kept(float x, float homeX, bool home) =>
@@ -526,10 +528,10 @@ public static class WeatherCells
             squalls += normalC * (9f * squall);
         }
         wind *= 1f + 0.7f * rise;
-        float calmed = Calm.Factor(seed, xz, s.weatherTime, s.pace, s, wind.magnitude), fogged = Fog.Eased(seed, xz, s.weatherTime, s.pace);
+        float calmed = Calm.Factor(seed, xz, s.weatherTime, s.pace, s.hourShift, s, wind.magnitude), fogged = Fog.Eased(seed, xz, s.weatherTime, s.pace);
         calm = Calm.Level(calmed);
         still = Calm.Level(calmed * fogged);
-        if (belted && Belted(seed, s, out var belts)) wind = (belts.Blown(broad, xz, StormAt(xz, s), s.pace.HourAt(s.pace.WorldAt(s.weatherTime), 0f, xz), front) + squalls) * (1f + 0.7f * rise);
+        if (belted && Belted(seed, s, out var belts)) wind = (belts.Blown(broad, xz, StormAt(xz, s), s.pace.HourAt(s.pace.WorldAt(s.weatherTime), s.hourShift, xz), front) + squalls) * (1f + 0.7f * rise);
         return Storms.Calmed(wind * (calmed * fogged), xz, s);
     }
 
