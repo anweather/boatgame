@@ -735,5 +735,27 @@
   "verdict": "",
   "result": "",
   "path": ""
+ },
+ {
+  "issue": 1207,
+  "theme": "land",
+  "question": "would a made island's coast read as real if its beaches lay in its bays, each curved as a half-heart bay in the lee of its headland, and its cliffs stood on the points, where now beaches sit on seeded bearings round a smooth ring whatever the shore does there?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1208,
+  "theme": "land",
+  "question": "would a sand spit trailing off a made island's downwind point, and a sandbar tying two close islands together, show a crew the lee and the shallows from the deck, where now every made island's sand ends at its smooth outline?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
  }
 ]
