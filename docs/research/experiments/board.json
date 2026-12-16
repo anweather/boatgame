@@ -324,10 +324,10 @@
   "question": "would a luffing or let-go sail drawn as a small cloth of points (Verlet, its seams held to length) flog and swing with the roll like a real one, where now its shiver is sums of sines over a fixed shape?",
   "where": "outside",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": ""
+  "status": "answered",
+  "verdict": "Don't",
+  "result": "A cloth sail flogs no more than today's sums, stretches at its seams, blows up on a slow frame, costs 2 to 3 times as much and holds state the crew's screens would have to share. Worth borrowing: a fluttering leech, a shiver that quickens with the wind, a let-go set.",
+  "path": "docs/research/experiments/1134-cloth-sail/README.md"
  },
  {
   "issue": 1135,
@@ -401,10 +401,10 @@
   "question": "can a crew see a storm coming on a steady bearing and sail out of its way, as sailors dodge squalls, where now a storm comes down over its whole 8 km ground at once, and what size and drift would let them?",
   "where": "outside",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": ""
+  "status": "answered",
+  "verdict": "Take it (the user decides)",
+  "result": "Today a storm's rain covers a hidden hexagon, so it is dodged by luck (28 to 73%, 18 min). Storms as moving discs of rain about 6 km across show a steady bearing and can always be steered round in a fresh wind for 7 to 8 min. 2 km is too small to matter.",
+  "path": "docs/research/experiments/1143-dodge-storm/README.md"
  },
  {
   "issue": 1144,
@@ -533,10 +533,10 @@
   "question": "can the helm read from a crewmate's held-out arm which way a sign lies, or does the arm (out along the body, about 7 degrees off the look, never up or down) point too far off to steer by?",
   "where": "outside",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": ""
+  "status": "answered",
+  "verdict": "Take it",
+  "result": "The held-out arm points 6.9 degrees to the side of the look and rises 3 to 4.5 degrees, so from the wheel the helm finds the sign at first glance in 2 or 3 of 9 cases. Held along the look, all 9 pass. Filed as a task.",
+  "path": "docs/research/experiments/1161-pointing-arm/README.md"
  },
  {
   "issue": 1162,
@@ -555,10 +555,10 @@
   "question": "do our shaders that run on Unity's own float time (the flames' flipbook, smoke, the grass's firelight, the ice wall, the reef, 17 files) begin to step or stutter after hours of a session, and do they need a wrapped clock as the small waves have?",
   "where": "outside",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": ""
+  "status": "answered",
+  "verdict": "Take it",
+  "result": "Of 21 shader terms on Unity's float time, the fire's fine noise steps visibly after 0.4 to 2 h, firelight flicker at 4 h, the flipbook at 6 to 8 h, smoke at 8 to 9 h. A wrapped clock is needed. Filed as a task.",
+  "path": "docs/research/experiments/1164-float-time/README.md"
  },
  {
   "issue": 1167,

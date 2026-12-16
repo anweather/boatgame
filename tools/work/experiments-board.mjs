@@ -7,11 +7,11 @@ const notes = (() => { try { return JSON.parse(readFileSync(boardPath.replace(/b
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const statuses = [
-  ['running', 'Running'], ['queued', 'Waiting'], ['needs-unity', 'Needs Unity'], ['done', 'Answered'], ['taken', 'Taken into the game'], ['dropped', 'Dropped'],
+  ['running', 'Running'], ['queued', 'Waiting'], ['needs-unity', 'Needs Unity'], ['done', 'Answered'], ['answered', 'Answered'], ['taken', 'Taken into the game'], ['dropped', 'Dropped'],
 ];
 const where = { outside: 'outside Unity', unity: 'in Unity', players: 'with players' };
 const count = k => rows.filter(r => r.status === k).length;
-const answered = rows.filter(r => ['done', 'taken', 'dropped', 'needs-unity'].includes(r.status)).length;
+const answered = rows.filter(r => ['done', 'answered', 'taken', 'dropped', 'needs-unity'].includes(r.status)).length;
 const themes = [...new Set(rows.map(r => r.theme))];
 const repo = 'https://github.com/anweather/boatgame';
 
