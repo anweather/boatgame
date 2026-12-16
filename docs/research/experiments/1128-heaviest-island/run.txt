@@ -1,0 +1,92 @@
+cores 4, seeds 1 to 5, within 30 km of home, build within 3200 m, ship 4.8 m/s
+seed 1: 28 islands within 30 km (74 processor s)
+seed 2: 26 islands within 30 km (77 processor s)
+seed 3: 13 islands within 30 km (55 processor s)
+seed 4: 10 islands within 30 km (58 processor s)
+seed 5: 20 islands within 30 km (66 processor s)
+
+round 1: every island once, cold
+| rank | seed | island | biome | recipe | km from home | island maker s | steps s | make s | ground n | tris | trees | palms | plants | rocks |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 4 | home | home | High, the plan's own | 0.0 | 2.76 | 15.65 | 18.41 | 805 | 1504670 | 15852 | 3601 | 15469 | 3429 |
+| 2 | 4 | city* | downs | Medium Rolling, 194 m x1.3, peak 22 m | 6.4 | 10.23 | 8.10 | 18.33 | 917 | 1721716 | 0 | 0 | 10735 | 700 |
+| 3 | 5 | city* | downs | Medium Rolling, 282 m x1.3, peak 41 m | 23.3 | 10.06 | 8.10 | 18.16 | 937 | 1797034 | 0 | 0 | 10388 | 700 |
+| 4 | 2 | city* | downs | Large Ridge, 588 m x1.7, peak 50 m | 24.0 | 10.30 | 6.75 | 17.05 | 701 | 1014108 | 0 | 0 | 13247 | 700 |
+| 5 | 5 | home | home | High, the plan's own | 0.0 | 0.12 | 16.81 | 16.93 | 805 | 1514124 | 15514 | 4027 | 15456 | 3597 |
+| 6 | 1 | city* | downs | Large Rolling, 620 m x1.5, peak 76 m | 21.5 | 10.60 | 6.27 | 16.87 | 841 | 1456660 | 0 | 0 | 7889 | 700 |
+| 7 | 1 | home | home | High, the plan's own | 0.0 | 0.32 | 16.36 | 16.68 | 805 | 1507446 | 15852 | 3791 | 16211 | 3490 |
+| 8 | 3 | city* | thorn | Medium Mesa, 193 m x1.4, peak 24 m | 20.9 | 7.09 | 7.60 | 14.69 | 993 | 2013842 | 0 | 0 | 7847 | 700 |
+| 9 | 2 | home | home | High, the plan's own | 0.0 | 0.35 | 14.09 | 14.44 | 805 | 1508580 | 15654 | 3749 | 15869 | 3492 |
+| 10 | 3 | home | home | High, the plan's own | 0.0 | 0.53 | 13.60 | 14.13 | 805 | 1519820 | 15885 | 3710 | 14802 | 3687 |
+| 11 | 1 | forest | forest | Tall, the plan's own | 6.2 | 0.00 | 11.58 | 11.58 | 301 | 486028 | 10195 | 0 | 498 | 1342 |
+| 12 | 3 | forest | forest | Tall, the plan's own | 6.2 | 0.00 | 10.04 | 10.04 | 301 | 478588 | 10712 | 0 | 498 | 1365 |
+| 13 | 2 | forest | forest | Tall, the plan's own | 6.2 | 0.00 | 10.01 | 10.01 | 301 | 488942 | 10216 | 0 | 488 | 1337 |
+| 14 | 4 | forest | forest | Tall, the plan's own | 6.1 | 0.00 | 9.82 | 9.82 | 301 | 480784 | 10680 | 0 | 498 | 1343 |
+| 15 | 5 | forest | forest | Tall, the plan's own | 6.3 | 0.00 | 9.31 | 9.31 | 301 | 470570 | 10505 | 0 | 498 | 1337 |
+
+round 2: the top ten of each measure and the watched ones made again 3 times, a fresh island maker each time, the least kept
+| rank | seed | island | biome | recipe | km from home | island maker s | steps s | make s | ground n | tris | trees | palms | plants | rocks |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 4 | city* | downs | Medium Rolling, 194 m x1.3, peak 22 m | 6.4 | 10.23 | 8.10 | 18.33 | 917 | 1721716 | 0 | 0 | 10735 | 700 |
+| 2 | 5 | city* | downs | Medium Rolling, 282 m x1.3, peak 41 m | 23.3 | 8.49 | 8.10 | 16.59 | 937 | 1797034 | 0 | 0 | 10388 | 700 |
+| 3 | 4 | home | home | High, the plan's own | 0.0 | 2.43 | 13.55 | 15.98 | 805 | 1504670 | 15852 | 3601 | 15469 | 3429 |
+| 4 | 5 | home | home | High, the plan's own | 0.0 | 0.10 | 15.28 | 15.38 | 805 | 1514124 | 15514 | 4027 | 15456 | 3597 |
+| 5 | 2 | city* | downs | Large Ridge, 588 m x1.7, peak 50 m | 24.0 | 8.55 | 6.75 | 15.30 | 701 | 1014108 | 0 | 0 | 13247 | 700 |
+| 6 | 1 | home | home | High, the plan's own | 0.0 | 0.26 | 14.71 | 14.97 | 805 | 1507446 | 15852 | 3791 | 16211 | 3490 |
+| 7 | 3 | city* | thorn | Medium Mesa, 193 m x1.4, peak 24 m | 20.9 | 6.46 | 7.60 | 14.06 | 993 | 2013842 | 0 | 0 | 7847 | 700 |
+| 8 | 2 | home | home | High, the plan's own | 0.0 | 0.31 | 13.60 | 13.91 | 805 | 1508580 | 15654 | 3749 | 15869 | 3492 |
+| 9 | 3 | home | home | High, the plan's own | 0.0 | 0.51 | 13.23 | 13.74 | 805 | 1519820 | 15885 | 3710 | 14802 | 3687 |
+| 10 | 1 | city* | downs | Large Rolling, 620 m x1.5, peak 76 m | 21.5 | 7.11 | 6.27 | 13.38 | 841 | 1456660 | 0 | 0 | 7889 | 700 |
+| 11 | 1 | forest | forest | Tall, the plan's own | 6.2 | 0.00 | 10.73 | 10.73 | 301 | 486028 | 10195 | 0 | 498 | 1342 |
+| 12 | 3 | forest | forest | Tall, the plan's own | 6.2 | 0.00 | 10.04 | 10.04 | 301 | 478588 | 10712 | 0 | 498 | 1365 |
+| 13 | 2 | forest | forest | Tall, the plan's own | 6.2 | 0.00 | 9.56 | 9.56 | 301 | 488942 | 10216 | 0 | 488 | 1337 |
+| 14 | 5 | forest | forest | Tall, the plan's own | 6.3 | 0.00 | 9.31 | 9.31 | 301 | 470570 | 10505 | 0 | 498 | 1337 |
+| 15 | 4 | forest | forest | Tall, the plan's own | 6.1 | 0.00 | 9.20 | 9.20 | 301 | 480784 | 10680 | 0 | 498 | 1343 |
+| 16 | 2 | rolling | downs | Large Rolling, 622 m x1.5, peak 51 m | 13.9 | 0.98 | 4.63 | 5.61 | 845 | 1471360 | 0 | 0 | 7517 | 700 |
+| 17 | 2 | ridge | downs | Large Ridge, 469 m x1.4, peak 34 m | 17.7 | 0.44 | 3.19 | 3.63 | 517 | 572174 | 0 | 0 | 10982 | 700 |
+| 18 | 3 | ridge | downs | Medium Ridge, 341 m x1.5, peak 45 m | 28.1 | 0.38 | 1.68 | 2.06 | 405 | 369694 | 0 | 0 | 7529 | 700 |
+| 19 | 2 | twins | palms | Medium Twins, 157 m x1.9, peak 14 m | 26.1 | 1.38 | 0.68 | 2.06 | 289 | 173288 | 0 | 240 | 1643 | 130 |
+| 20 | 2 | ridge | jungle | Medium Ridge, 300 m x1.6, peak 134 m | 16.5 | 0.68 | 1.30 | 1.98 | 397 | 357522 | 0 | 0 | 5396 | 700 |
+
+round 3: where the time goes, by step, the heaviest five against the watched
+| seed | island | island maker | ground | cliffs | palms | forest | falls | rocks | plants | stones |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 4 | city* (downs) | 10.23 | 1.40 | 0.00 | 1.12 | 0.00 | 0.00 | 0.12 | 5.45 | 0.01 |
+| 5 | city* (downs) | 8.49 | 1.68 | 0.00 | 1.44 | 0.00 | 0.00 | 0.10 | 4.76 | 0.12 |
+| 4 | home (home) | 2.43 | 4.29 | 0.00 | 3.86 | 0.63 | 0.00 | 0.31 | 4.46 | 0.00 |
+| 5 | home (home) | 0.10 | 4.45 | 0.00 | 4.34 | 0.62 | 0.01 | 0.40 | 5.45 | 0.01 |
+| 2 | city* (downs) | 8.55 | 1.38 | 0.00 | 0.71 | 0.00 | 0.00 | 0.09 | 4.47 | 0.10 |
+| 1 | city* (downs) | 7.11 | 1.60 | 0.00 | 0.74 | 0.00 | 0.00 | 0.12 | 3.65 | 0.16 |
+| 1 | home (home) | 0.26 | 4.28 | 0.00 | 4.24 | 0.69 | 0.00 | 0.35 | 5.14 | 0.01 |
+| 1 | forest (forest) | 0.00 | 0.04 | 10.47 | 0.01 | 0.12 | 0.00 | 0.05 | 0.04 | 0.00 |
+| 2 | rolling (downs) | 0.98 | 0.61 | 0.00 | 0.32 | 0.00 | 0.00 | 0.09 | 3.54 | 0.07 |
+| 2 | ridge (downs) | 0.44 | 0.23 | 0.00 | 0.28 | 0.00 | 0.00 | 0.06 | 2.61 | 0.01 |
+| 3 | ridge (downs) | 0.38 | 0.15 | 0.00 | 0.13 | 0.00 | 0.00 | 0.06 | 1.32 | 0.02 |
+
+round 4: the making against the sail in from where it begins
+  the sail in at the ship's 4.8 m/s from 3200 m off the island's square to its farthest shore: 11.6 to 13.8 min
+  the making's most share of it: 18.33 s of 793 s (2.3%), seed 4 city* (downs)
+  islands whose making outlasts the sail: 0 of 97
+  at 12 m/s (a jump's pace, faster than any boat): most share 5.8%
+
+by biome: islands, mean and most make seconds, most plants, most triangles
+  downs             25  mean 3.70 s  most 18.33 s  plants  13247  tris  1797034
+  home               5  mean 14.80 s  most 15.98 s  plants  35854  tris  1519820
+  thorn             14  mean 1.81 s  most 14.06 s  plants   7847  tris  2013842
+  forest             5  mean 9.77 s  most 10.73 s  plants  11210  tris   488942
+  palms             11  mean 1.11 s  most 2.06 s  plants   6114  tris   220812
+  jungle            11  mean 0.83 s  most 1.98 s  plants   5396  tris   357522
+  pines             10  mean 1.11 s  most 1.72 s  plants   4820  tris   363966
+  birdmount          4  mean 1.11 s  most 1.44 s  plants   5192  tris   334120
+  cone               2  mean 0.98 s  most 1.35 s  plants    677  tris   187316
+  mangrove           6  mean 0.88 s  most 1.21 s  plants   6292  tris   252840
+  bamboo             1  mean 1.14 s  most 1.14 s  plants   3163  tris   202428
+  ashgarden          2  mean 0.95 s  most 1.06 s  plants   4640  tris   203164
+  organ              1  mean 0.66 s  most 0.66 s  plants    813  tris   150676
+
+the heaviest the bench does not watch, against what it watches on the same seed:
+  seed 2 rolling (downs) at (-5543, -12801): 5.61 s, 1471360 tris, 7517 plants; the seed's watched forest 9.56 s to city* 15.30 s
+  seed 2 ridge (downs) at (945, -17413): 3.63 s, 572174 tris, 10982 plants; the seed's watched forest 9.56 s to city* 15.30 s
+  seed 3 ridge (downs) at (24564, -12096): 2.06 s, 369694 tris, 7529 plants; the seed's watched forest 10.04 s to city* 14.06 s
+  seed 2 twins (palms) at (18235, -17703): 2.06 s, 173288 tris, 1643 plants; the seed's watched forest 9.56 s to city* 15.30 s
+  seed 2 ridge (jungle) at (11140, -11217): 1.98 s, 357522 tris, 5396 plants; the seed's watched forest 9.56 s to city* 15.30 s
