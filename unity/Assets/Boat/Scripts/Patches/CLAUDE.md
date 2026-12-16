@@ -126,6 +126,9 @@ The study behind it: `docs/design/studies/5e-effects-engine.md`; the user's answ
   goes to every crew member (`Shared.Send.Patches`, `ThingPatches`: `SendTo.NotServer`), so it brings them all up to now
   and what changed since the last send is dropped, not sent after it (B435: a change pack is a difference, and applied on
   top of the whole it already held it counted twice; `PatchPackTests.AWholeSetSentToEveryCrewMemberIsNotFollowedByTheChangesItAlreadyHolds`).
+  A load on the host (its set taken whole, `Patches.Settles` moved, or its clock gone back) makes the next `Due()` the
+  whole set at once, for every crew member (B464: the clock a load puts back held the sends off until it caught up;
+  `PatchPackTests.AfterTheHostLoadsAnOlderSaveTheNextSendBringsTheGuestToIt`).
   Lockstep would be a second `IPatchShare` whose `WorksThemOut` is true on every machine.
 - **The numbers** (`PatchPackCostTests.TheBytesAndTimesSentAndSaved`, on the PC): the ship's whole set 22 bytes dry, 5,034 with her decks
   soaked, 2,548 with 518 burning (about 0.5 ms to pack or unpack); a fire grown from 1 to 500 burning in two minutes,

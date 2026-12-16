@@ -109,6 +109,43 @@ public class PatchPackTests
     }
 
     [Test]
+    public void AfterTheHostLoadsAnOlderSaveTheNextSendBringsTheGuestToIt()
+    {
+        var host = BoatPatches.Dugout();
+        var guest = BoatPatches.Dugout();
+        var sends = new HostPatchShare(host, true);
+        var takes = new HostPatchShare(guest, false);
+        int lit = host.Count / 2;
+        string saved = null;
+        host.Light(lit);
+        for (int s = 1; s <= 4 * 120; s++)
+        {
+            host.Step(0.5f);
+            if (sends.Due() is { } m) takes.Take(m);
+            if (s == 4 * 30) saved = PatchPack.SaveText(host);
+        }
+        Assert.AreEqual(host.Hash(), guest.Hash(), "before the load the guest has the host's patches");
+        Assert.IsNull(PatchPack.Load(host, saved));
+        host.Light(lit + 1);
+        host.Step(0.5f);
+        byte[] due = null;
+        for (int s = 0; s < 4 && due == null; s++)
+        {
+            due = sends.Due();
+            if (due == null) host.Step(0.5f);
+        }
+        Assert.IsNotNull(due, "within one send after the load the host sends");
+        takes.Take(due);
+        Assert.AreEqual(host.Hash(), guest.Hash(), "and the guest has the loaded patches");
+        Assert.AreEqual(host.Seconds, guest.Seconds, "on the loaded clock");
+        PatchPack.Clear(host);
+        due = sends.Due();
+        Assert.IsNotNull(due, "a load of a save with none sends at once");
+        takes.Take(due);
+        Assert.AreEqual(host.Hash(), guest.Hash(), "and the guest's patches are all dry");
+    }
+
+    [Test]
     public void AGuestAndOneWhoJoinsAMinuteInHaveTheHostsPatchesAtEverySend()
     {
         var run = new Run();
