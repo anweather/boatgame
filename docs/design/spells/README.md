@@ -55,4 +55,7 @@ both). Each is its own task branch off the integrate tip of the day, after X21's
 **With D24's switch off (players may not hurt players), a charm can still harm another crew's boat.** All charms can
 hurt any crew's boat, the switch or not: the rogue wave and the iceberg are the sea's once raised and meet every boat
 alike, as a storm does, and the lightning strikes what it strikes. Each is seen before it harms, and avoiding it is
-the play. (The lightning's grey aim ring near another crew, recommended before, is not built.)
+the play. (The lightning's grey aim ring near another crew, recommended before, is not built.) **But not a player's
+body (the user, 2026-12-16, B492):** with the switch off, another player's lightning knocks down, jolts or washes up no
+player; it still strikes the boats, the masts and the sea. One setting, one meaning: every harm one player can do
+another (`PlayerHarm`).
