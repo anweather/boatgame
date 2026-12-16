@@ -88,7 +88,6 @@ public class Spray : MonoBehaviour
         var mistGrows = mist.sizeOverLifetime;
         mistGrows.enabled = true;
         mistGrows.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.5f, 1f, 1.6f));
-        // Sheets of rain: tall soft veils that sweep by on the gusts.
         sheets = Make("Rain sheets", 600, true, sheetMaterial);
         Parallel(sheets);
     }
@@ -163,14 +162,12 @@ public class Spray : MonoBehaviour
         draw.receiveShadows = false;
         if (streaks)
         {
-            // A drop is drawn as a streak along its fall.
             draw.renderMode = ParticleSystemRenderMode.Stretch;
             draw.velocityScale = 0.05f;
             draw.lengthScale = 1f;
         }
         else
         {
-            // Spray spreads and thins as it flies.
             Fades(ps);
             var grow = ps.sizeOverLifetime;
             grow.enabled = true;
@@ -180,7 +177,6 @@ public class Spray : MonoBehaviour
         return ps;
     }
 
-    // The next number of a fixed scatter, 0 to 1.
     float Next()
     {
         scatter ^= scatter << 13;
@@ -270,13 +266,10 @@ public class Spray : MonoBehaviour
         var wind = sea.WindAt(eye);
         float strength = sea.weather.windStrength, hs = sea.Waves.SignificantHeight;
 
-        // The crests: the higher and the harder it blows, the more of them tear. Spray leaves a crest
-        // with the water's own motion and is carried off down the wind.
         float tearing = Mathf.Clamp01((strength * sea.Gust(eye) - crestsFrom) / (4f - crestsFrom));
         float spindrift = Mathf.Clamp01((strength - 4f) / 1.4f);
         tornShare = Mathf.Clamp01((strength - tearsFrom) / tearsAll);
         int looks = Mathf.RoundToInt(crestsLooked * tearing * (1f + 2f * spindrift) * dt * 60f);
-        // (The sea at every place looked at, all at once: SeaSampler.)
         if (lookAt == null || lookAt.Length < looks)
         {
             lookAt = new Vector3[Mathf.Max(looks, 128)];
@@ -318,8 +311,6 @@ public class Spray : MonoBehaviour
                     0.5f + 0.8f * Next(), 0.1f + 0.18f * Next(), 0.3f + 0.3f * Next());
         }
 
-        // The bows: a burst where one comes down into the water or meets a wave fast, and a steady
-        // feather off it at speed.
         bowOwed += dt;
         for (int n = 0; n < hulls.Count; n++)
         {
@@ -328,8 +319,6 @@ public class Spray : MonoBehaviour
             if (!bodies.TryGetValue(hull, out var body)) bodies[hull] = body = hull.transform.GetComponentInParent<Rigidbody>();
             if (body == null) continue;
             var b = hull.Shape.bounds;
-            // A hull landing hard off a crest throws a sheet out from both its sides; a motor throws
-            // a tail up astern.
             if (hull.IsBoat && (hull.transform.position - eye).sqrMagnitude < 200f * 200f)
             {
                 landed.TryGetValue(hull, out float last);
@@ -405,10 +394,8 @@ public class Spray : MonoBehaviour
         }
         if (bowOwed >= 0.03f) bowOwed = 0f;
 
-        // Rain round the view: slanting down the wind.
         var sky = theSky;
         float falling = sky.Here ? Mathf.Max(sky.WeatherHere.Rain, sky.WeatherHere.rainSheet) : 0f;
-        // Heavier in a gust, thinner in a lull: the rain comes in sheets.
         float gusting = sea.Gust(eye);
         falling *= Mathf.Clamp(1f + (gusting - 1f) * 1.6f, 0.3f, 2.2f);
         rainOwed += falling * rainDrops * dt;

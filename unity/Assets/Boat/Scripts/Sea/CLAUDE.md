@@ -34,4 +34,39 @@ sound (`Scripts/Sound/`, laid by `SeaSoundPart`).
   `SeaWaves`' own, read through read-only views; `Lags` and `Memory` read-only (`../../../../docs/sea-and-waves.md`).
 - **Gotchas:** the waves' sums are the same in C# and `SeaWaves.hlsl`; change both; a material keeps the numbers it was first
   given, so the part sets them; the sea may not name the land or the boats, only its faces.
+- **A wave's numbers (`SeaWaves.Wave`):** its way (a unit vector in x and z), its wavenumber `k` (2 pi over the
+  wavelength), its height `a` (half from crest to trough), its sharpness `Q` and its angular speed. The significant
+  height is 4 sqrt(sum a^2 / 2); `SignificantHeight`, the sea as drawn, is about the mean of the highest third of the
+  waves, and `FloatedHeight`, the waves boats float on, a little under it. The heights by wind strength are a
+  fetch-limited sea up to a gale (frightening, not absurd) and the open ocean's in a storm past it.
+- **The edge of the drawn list:** a wave at the edge of the list is drawn and floated on at less than its height, down
+  to nothing for the first one left out, so the list can change without a step in the sea.
+- **The height at a place (`SeaWaves.Sample`):** the waves move points sideways too, so it finds the resting point
+  whose moved place lands on (x, z) by a few fixed-point steps; they converge while no wave loops over.
+- **The remembered sea (`Sea.Mix`):** worked out at whole ticks of the shared clock and blended between, so it is the
+  same on every machine; `Update` and `FixedUpdate` read the clock a little apart, so a time just past a tick keeps
+  it. It goes by the world's time, as the weather does: hurried on, the sea follows the hurried weather. Set by
+  hand, it changes at once out of Play mode and the first time, else eases over a few seconds.
+- **Rougher under a storm (`Sea.Rough`, `SeaRough` in `SeaWaves.hlsl`):** every wave of the bank stands so many times
+  as high at a place as over the view, from half to twice (as far as steepness lets the same waves be scaled), in the
+  shader and on the CPU alike, so a boat over there floats on the water drawn there; a storm counts as 2.6 strengths
+  more wind, as the shader's foam does. A storm's own long waves come only when the view, and the bank, are under it.
+- **Nothing swims:** the ripples' layers are carried along by their drift each frame, never laid out afresh from the
+  wind, so a turning wind does not swing the pattern round the world's middle; each moves at its own pace, so they
+  never move as one sheet. The squares round the view (the foam's, the wake's) and the sea's mesh (a little ahead of
+  the camera) move by whole texels or steps, so nothing in them blurs or swims. The mesh's bounds are widened so the
+  waves' lift and push never get it culled at the view's edge.
+- **The small waves (`SmallWaves`):** no square's side is a whole multiple of another's, so their repeats never line
+  up; every wave's speed is a whole multiple of one turn in `Loop` seconds, so the clock loops without a jump; a
+  square holds waves from four of its texels long up to where the next bigger square takes over, with equal slope in
+  every octave of wavelength (a slope variance of 1 over them all); the mesh's place in each square's repeat is
+  worked out in double precision. `SmallWaves.compute` gets four real fields from one transform, two to a complex
+  number. The share of the slope variance left in each smaller copy of a texture (`_SeaDetailKept`) is what the
+  sea's shader lights as roughness instead.
+- **The wake's height is held** within a hand's breadth or two (`Wake.shader`): a thin deep body would else throw up a
+  wall.
+- **The sea's shader draws after everything solid** (it reads the camera's opaque and depth textures), yet writes
+  depth and draws before other see-through things. It needs Forward+'s reflection-probe keywords
+  (`_CLUSTER_LIGHT_LOOP`, the probe blending and box projection) or it reads a stale default sky in place of the sky's
+  probe and never shows the sunset. What it reads: `../../../../docs/sea-and-waves.md`, "How the sea is drawn".
 - **Doc:** `../../../../docs/sea-and-waves.md`.

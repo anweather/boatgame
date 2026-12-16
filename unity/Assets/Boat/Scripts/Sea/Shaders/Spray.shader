@@ -21,7 +21,7 @@ Shader "Boat/Spray"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "../../Air/Shaders/Air.hlsl"
 
-            float4 _SeaFlash; // lightning's light now (Lightning.cs)
+            float4 _SeaFlash;
             float4 _NearFade;
             float4 _Fall;
 
@@ -58,7 +58,6 @@ Shader "Boat/Spray"
             #endif
                 o.positionCS = TransformWorldToHClip(world);
                 o.nearby = _NearFade.y > 0.0 ? saturate((distance(world, _WorldSpaceCameraPos) - _NearFade.x) / _NearFade.y) : 1.0;
-                // Water in the air takes the light there is: the sun's and the sky's.
             #if defined(_CLOUD)
                 Light sun = GetMainLight();
                 half behind = pow(saturate(dot(normalize(world - _WorldSpaceCameraPos), sun.direction)), 4.0);
