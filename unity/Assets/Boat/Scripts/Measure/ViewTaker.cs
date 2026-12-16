@@ -984,12 +984,17 @@ public class ViewTaker : MonoBehaviour
         if (v.wind is { } wind)
         {
             sky.driveSea = false;
-            SeaOfWind(sea, wind);
+            SeaOfWind(sea, wind, v.windTo);
         }
         else sky.driveSea = true;
     }
 
-    public static void SeaOfWind(Sea sea, float wind) => sea.weather = SeaWeather.OfWind(wind);
+    public static void SeaOfWind(Sea sea, float wind, float? toward = null)
+    {
+        var weather = SeaWeather.OfWind(wind);
+        if (toward is { } degrees) weather.windToward = new Vector2(Mathf.Sin(degrees * Mathf.Deg2Rad), Mathf.Cos(degrees * Mathf.Deg2Rad));
+        sea.weather = weather;
+    }
 
     public static bool SettlesTheSea(ViewSpec v) => v.waves || v.wind != null;
 

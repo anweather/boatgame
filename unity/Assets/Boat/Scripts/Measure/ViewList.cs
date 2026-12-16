@@ -12,7 +12,7 @@ public sealed class ViewSpec
     public float stormKm, stormBearing, stormSize;
     public bool flash, bolt, flashOff;
     public float flashKm, flashBearing;
-    public float? fog, wind, worldKm, rock, aboard, film, fly, turn, slide, rise, arrive, dayRuns;
+    public float? fog, wind, windTo, worldKm, rock, aboard, film, fly, turn, slide, rise, arrive, dayRuns;
     public int? detail;
     public float loose = 1f;
     public string layer = "all";
@@ -159,6 +159,7 @@ public static class ViewList
                 }
                 case "fog": v.fog = Number(value, v.name); break;
                 case "wind": v.wind = Number(value, v.name); break;
+                case "windto": v.windTo = Number(value, v.name); break;
                 case "world": v.worldKm = value == "flat" ? 0f : Number(value, v.name); break;
                 case "loose": v.loose = Number(value, v.name); break;
                 case "detail": v.detail = (int)Number(value, v.name); break;
