@@ -1,0 +1,4 @@
+# Experiment #1156: a swimmer's eye 4 m from schools off the home island at the views' clock (2400 s): baitfish, reef fish, and the jacks' pack beside a baitfish school; each filmed 10 s. name hour place yaw pitch fov weather with near
+bait 12 xyz:60,-3.5,103 0 -5 70 as=swimmer,film=10 - -
+reef 12 xyz:114,-1.4,203 0 -5 70 as=swimmer,film=10 - -
+jacks 12 xyz:67,-3.4,498 0 -3 70 as=swimmer,film=10 - -
