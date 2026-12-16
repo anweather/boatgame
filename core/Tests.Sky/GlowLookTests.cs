@@ -7,7 +7,7 @@ public class GlowLookTests
     public void WhiteDoesNotGlowAFiresCoreDoes()
     {
         Assert.That(GlowLook.Threshold, Is.GreaterThan(1f));
-        var core = FireHeat.Seen(0.9f);
+        var core = FireHeat.Light(0.9f);
         Assert.That(core.r, Is.GreaterThan(GlowLook.Threshold));
     }
 
