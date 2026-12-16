@@ -282,7 +282,7 @@ public partial class Sailor
         {
             if (!h.isActiveAndEnabled) continue;
             if (!WheelOrders.PlayersTake(b.design, h.grip)) continue;
-            if (h.HeldBy != null && !ReferenceEquals(h.HeldBy, this)) continue;
+            if (h.HeldBy != null && !ReferenceEquals(h.HeldBy, this) || MateHolding(h) != null) continue;
             if (System.Array.IndexOf(Holding, h) >= 0) continue;
             var to = h.transform.position - eye.position;
             if (to.magnitude > reach) continue;
@@ -314,6 +314,36 @@ public partial class Sailor
         scripted.HandsClosed(false, false);
     }
 
+    public static IMate MateHolding(Handle h)
+    {
+        if (h == null) return null;
+        foreach (var c in Crews.Shared)
+            if (Crews.Alive(c) && c is IMate m && !m.IsOwner && (ReferenceEquals(m.HandleIn(0), h) || ReferenceEquals(m.HandleIn(1), h))) return m;
+        return null;
+    }
+
+    public static bool Free(Handle h) => h != null && h.HeldBy == null && MateHolding(h) == null;
+
+    static int MyNumber()
+    {
+        foreach (var c in Crews.Shared)
+            if (Crews.Alive(c) && c.IsOwner) return c.Who;
+        return int.MaxValue;
+    }
+
+    void YieldToMates()
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            var h = Holding[i];
+            if (h == null) continue;
+            var mate = MateHolding(h);
+            if (mate == null || mate.Who > MyNumber()) continue;
+            Debug.Log($"NET HANDS let go of the {h.Label}: player {mate.Who} holds it");
+            LetGo(i);
+        }
+    }
+
     public int OarsTakenBy { get; private set; } = -1;
 
     public bool AtTheOars => OarsTakenBy >= 0 && boat != null && Holding[0] != null && Holding[0].grip == Grip.Oar && Holding[1] != null && Holding[1].grip == Grip.Oar;
@@ -323,7 +353,7 @@ public partial class Sailor
         if (boat == null || Holding[0] != null || Holding[1] != null || Laden[0] || Laden[1]) return false;
         var port = boat.Rowing.OarOn(-1);
         var starboard = boat.Rowing.OarOn(1);
-        if (port == null || starboard == null || port.HeldBy != null || starboard.HeldBy != null) return false;
+        if (!Free(port) || !Free(starboard)) return false;
         Grab(0, port);
         Grab(1, starboard);
         OarsTakenBy = by;

@@ -26,7 +26,7 @@ public partial class Sailor
         for (int i = 0; i < 2; i++)
         {
             if (gun >= 0 && i != gun) continue;
-            if (hand[i] && Holding[i] == null && !Laden[i] && !Reaching && LookingAt != null && LookingAt.HeldBy == null)
+            if (hand[i] && Holding[i] == null && !Laden[i] && !Reaching && Free(LookingAt))
             {
                 if (LookingAt.grip == Grip.Rowing && !boat.design.crewedOars) TakeTheOars(i);
                 else Grab(i, LookingAt);
@@ -34,6 +34,7 @@ public partial class Sailor
             else if (!hand[i] && Holding[i] != null && !(AtTheOars && hand[OarsTakenBy])) LetGo(i);
         }
 
+        YieldToMates();
         bool fixedHand = System.Array.Exists(Holding, h => h != null && h.grip is Grip.Tiller or Grip.Oar or Grip.Rowing or Grip.Sheet or Grip.Halyard or Grip.Anchor or Grip.HarpoonGun);
         bool bails = System.Array.Exists(Holding, h => h != null && h.grip == Grip.Bucket) && Mathf.Abs(move.y) > 0.3f;
         Settle(rest, move.magnitude > 0.2f && !fixedHand && !bails, true, sitAboard ??= SitAboard, lieAboard ??= LieAboard);

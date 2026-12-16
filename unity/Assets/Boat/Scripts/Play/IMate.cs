@@ -9,4 +9,5 @@ public interface IMate : IShared, ICrewMember
     void PutBack(Boat aboard, Vector3 at, float yaw);
     float BodyYawSeen { get; }
     void HelpUp();
+    Handle HandleIn(int hand);
 }
