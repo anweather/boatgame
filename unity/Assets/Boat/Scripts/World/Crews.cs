@@ -31,6 +31,7 @@ public interface IShared
     Transform Deck { get; }
     void AskOwnRaft(Vector3 feet, Vector2 facing);
     void SharePrint(Vector3 at, Vector3 forward, bool left);
+    void Struck(Vector3 stagger, float blow);
     bool IsOwnedByServer { get; }
 }
 

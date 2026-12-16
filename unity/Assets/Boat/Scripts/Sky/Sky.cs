@@ -9,7 +9,6 @@ using UnityEngine;
 [ExecuteAlways]
 public partial class Sky : MonoBehaviour, IAirMaker
 {
-    /// <summary>The sky in the scene, if there is one.</summary>
     internal static Sky Instance { get; private set; }
 
     public Material material;
@@ -27,18 +26,11 @@ public partial class Sky : MonoBehaviour, IAirMaker
     public bool driveSea = true;
     [Tooltip("How far the clouds drift for each m/s of wind at the sea (they're higher, where it blows harder).")]
     public float drift = 1.0f;
-    /// <summary>The same weather everywhere, set by hand (tools/sky.sh, to look at one kind of sky); null
-    /// for the weather from the seed and the clock.</summary>
     public WeatherCells.Local? force;
     public System.Action<Vector2, WeatherCells.Systems> held;
-    /// <summary>The first breeze (B35; GLOSSARY: first breeze): while the world's time is before `breezeUntil` the wind
-    /// where the player is blows this way at this strength, steady, whatever the weather's own wind is doing, and
-    /// the sea is the sea that wind raises; after it, over BreezeFades seconds, the weather's own again. The sky
-    /// stays the weather's throughout. Land/Castaway sets it (no strength: no breeze).</summary>
     public Vector2 breezeToward;
     public float breezeStrength;
     public double breezeUntil = double.NegativeInfinity;
-    /// <summary>How long the first breeze takes to give way to the weather's own wind (s).</summary>
     public const float BreezeFades = WeatherHere.BreezeFades;
     public double gustStrikes = double.NaN;
     public Vector2 gustPlace;
@@ -75,7 +67,6 @@ public partial class Sky : MonoBehaviour, IAirMaker
     float hourShift, shiftTo;
     double shiftAt = double.PositiveInfinity;
 
-    /// <summary>How far the day has been moved on or back by hand (hours): the host's, for everyone (Net/NetWorld).</summary>
     public float HourShift
     {
         get => Shift;
@@ -107,14 +98,12 @@ public partial class Sky : MonoBehaviour, IAirMaker
 
     public float HourHere => hour;
 
-    /// <summary>Puts the hour by hand, and it stands there (a tool's view).</summary>
     public void SetHour(float h)
     {
         dayByClock = false;
         hour = Mathf.Repeat(h, 24f);
     }
 
-    /// <summary>Moves the time of day on or back (the test's keys): the day runs on from there.</summary>
     public void ShiftHour(float by)
     {
         if (dayByClock) HourShift += by;
@@ -134,10 +123,8 @@ public partial class Sky : MonoBehaviour, IAirMaker
         shiftAt = at;
     }
 
-    /// <summary>The way to the moon now, and how much of its face is lit (0 new, 1 full).</summary>
     public Vector3 MoonDirection { get; private set; } = Vector3.up;
     public float MoonLit { get; private set; }
-    /// <summary>How far into the night it is (0 by day and at dusk, 1 when the stars are all out).</summary>
     public float Night { get; private set; }
 
     static readonly int NightId = Shader.PropertyToID("_Night"), StarXId = Shader.PropertyToID("_StarTurnX"), StarYId = Shader.PropertyToID("_StarTurnY"),
@@ -155,7 +142,6 @@ public partial class Sky : MonoBehaviour, IAirMaker
         MoonLit = 0.5f * (1f - Vector3.Dot(MoonDirection, sunDir));
         Night = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.04f, -0.2f, sunDir.y));
 
-        // The small moon goes round the moon, a little tilted: in front of it for half its round, behind for half.
         float round = (float)(days / smallMoonDays % 1.0) * 2f * Mathf.PI, r = moonRadius * Mathf.Deg2Rad;
         var side = Vector3.Cross(MoonDirection, Vector3.up).normalized;
         var up = Vector3.Cross(side, MoonDirection);
@@ -177,7 +163,6 @@ public partial class Sky : MonoBehaviour, IAirMaker
         SetV(MoonSmallId, new Vector4(small.x, small.y, small.z, r * 0.27f * (Mathf.Sin(round) < 0f ? -1f : 1f)));
         SetV(MoonLightId, (Vector4)(new Color(1f, 0.98f, 0.92f) * Mathf.Lerp(0.3f, 1.1f, Night)));
 
-        // Whose light: the sun's until it is well down, then the moon's while it is up.
         float byMoon = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.17f, -0.27f, sunDir.y)) * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.03f, 0.1f, MoonDirection.y));
         bool moonlit = sunDir.y < -0.17f && byMoon > 0f;
         SetF(SunDiscId, moonlit ? 0f : 1f);
@@ -190,7 +175,6 @@ public partial class Sky : MonoBehaviour, IAirMaker
     static Texture3D shape, detail;
     static Texture2D footprints;
     ReflectionProbe probe;
-    /// <summary>For measuring: the water's picture of the sky is not redrawn.</summary>
     public static bool noProbe, noAmbient;
     float nextProbe, nextRegion;
     int probeRender = -1;
@@ -211,15 +195,13 @@ public partial class Sky : MonoBehaviour, IAirMaker
     readonly WeatherCells.Systems systems = new();
     Vector2 windHere, placeHere, driftNow;
 
-    /// <summary>The weather at a place now (within about 90 km of the camera, where the systems are gathered).</summary>
     public WeatherCells.Local WeatherAt(Vector2 xz) => force ?? WeatherCells.At(seed, xz, driftNow, systems);
 
     [System.ThreadStatic] static WeatherCells.Systems pastSystems;
-    // The bake under way: the next row to do (-1 none), its corner and the clouds' drift.
     int bakeRow = -1;
     float bakeX0, bakeZ0;
     Vector2 bakeDrift;
-    [System.NonSerialized] Color32[] px, px2; // (not kept over a reload of the scripts: they would come back empty)
+    [System.NonSerialized] Color32[] px, px2;
     float sunIntensity = -1f, sunFelt = -1f;
     Color sunBase = Color.white;
     bool sunBaseKept;
@@ -231,24 +213,16 @@ public partial class Sky : MonoBehaviour, IAirMaker
     float adapt = 1f;
     static float noonHorizon = -1f;
 
-    /// <summary>How much the view is brightened as the light fades (an eye or a camera adjusting): 1 by
-    /// day, more at dusk. The sky, the sun and the ambient light are all scaled by it alike.</summary>
     public float Adapt => adapt;
 
-    /// <summary>The sky's colour along the horizon now (linear), for the fog and the haze.</summary>
     public Color Horizon => new(horizonLight.x, horizonLight.y, horizonLight.z);
 
-    /// <summary>The weather where the camera is now.</summary>
     public WeatherCells.Local Here { get; private set; }
 
-    /// <summary>The weather's own wind where the camera is (m/s, the way it blows toward), before the
-    /// sea takes it in steps.</summary>
     public Vector2 WindHere => windHere;
 
-    /// <summary>The systems and cells gathered round the camera at the last bake.</summary>
     public WeatherCells.Systems Systems => systems;
 
-    /// <summary>The weather where the camera is, in words, for the readout (the sign to read, D2).</summary>
     public string Summary
     {
         get
@@ -388,8 +362,6 @@ public partial class Sky : MonoBehaviour, IAirMaker
     {
         using var cost = Cost.Of("Sky.Update");
         if (material == null) return;
-        // Until the cloud pass runs for a camera this frame, the skybox marches clouds itself (a pass that's
-        // off, or a camera it doesn't serve, never leaves last frame's clouds behind).
         Shader.SetGlobalFloat(FromPassId, 0f);
         Shader.SetGlobalFloat(StepScaleId, 0.35f);
         Apply();
@@ -398,7 +370,6 @@ public partial class Sky : MonoBehaviour, IAirMaker
         FogWall();
         if (Application.isPlaying && probe != null && GameClock.Reached(nextProbe) && !noProbe)
         {
-            // The clouds move slowly: the water's picture of them needn't be fresh every frame.
             var cam = Camera.main;
             if (cam != null) probe.transform.position = cam.transform.position;
             using (Cost.Of("Sky.Probe")) probeRender = probe.RenderProbe();
@@ -503,8 +474,6 @@ public partial class Sky : MonoBehaviour, IAirMaker
         toward = breezeToward, strength = breezeStrength, until = breezeUntil, gustStrikes = gustStrikes, gustStrength = gustStrength, gustLeaves = gustLeaves,
     };
 
-    // The weather and the clock into the shader: how much cloud, how far it has drifted, where the sun is;
-    // and the weather where the player is into the sea, the light and the haze.
     void FillTable()
     {
         if (SkyTable.On && skyTable != null)
@@ -518,18 +487,14 @@ public partial class Sky : MonoBehaviour, IAirMaker
 
     void Apply()
     {
-        // The clouds drift the steering way (the way the pressure systems go, fixed by the seed) at a
-        // steady fresh breeze, so neither a change of wind strength nor a turn of the wind where you are
-        // shifts the whole sky.
         var toward = WeatherCells.Steering(seed) * 8f;
         GameClock.Run();
         double now = Pace.WeatherNow;
         SetF(CoverageId, 0.9f);
         SetF(DensityId, 0.03f);
-        SetF(LightId, 1f); // sunlight on clouds, at full
+        SetF(LightId, 1f);
         SetF(BaseId, cloudBase);
         SetF(TopId, cloudTop);
-        // Drifted with the wind, wrapped at the map's size (the noise repeats evenly inside it) to stay precise.
         var moved = new Vector2((float)(toward.x * drift * now % MapSize), (float)(toward.y * drift * now % MapSize));
         SetV(WindId, new Vector4(-moved.x, (float)(now * 1.5 % 1e5), -moved.y, (float)(now % 1e5)));
         SetV(WindDirId, toward.normalized);
@@ -557,7 +522,6 @@ public partial class Sky : MonoBehaviour, IAirMaker
         }
         if (bakeRow < 0 && GameClock.Reached(nextRegion))
         {
-            // The regional weather round the camera, a kilometre a texel: it changes over minutes.
             nextRegion = GameClock.Next(0.5f);
             bakeSmooth = Application.isPlaying && Mathf.Abs((float)(now - bakeWeather)) <= WeatherJumpSnaps && object.Equals(force, bakeForce) && held == bakeHeld;
             bakeWeather = now;
@@ -568,7 +532,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
             using (Cost.Of("Sky.Cells"))
             {
                 if (held != null) held(at, systems);
-                else WeatherCells.Now(seed, now, Pace.Settings, at, systems);
+                else WeatherCells.Now(seed, now, Pace.Settings, at, systems, hourShift: Shift);
             }
             if (force != null) systems.weatherTime = double.NaN;
             using (Cost.Of("Sky.StartRegion")) StartRegion(at, unwrapped);
@@ -602,8 +566,6 @@ public partial class Sky : MonoBehaviour, IAirMaker
         hereLookKnown = true;
         SetF(CirrusId, hereLook.x);
 
-        // The sun: where the time of day puts it, its light as it is above the air (the sky shader
-        // takes the air's colour off it for each cloud's height).
         if (dayByClock && Application.isPlaying) hour = Warmth.LocalHour((float)(Days % 1.0 * 24.0), at.x);
         this.now.hourByHand = !(dayByClock && Application.isPlaying);
         float baseIntensity = sun != null ? (sunIntensity >= 0f ? sunIntensity : sun.intensity) : 1f;
@@ -611,7 +573,6 @@ public partial class Sky : MonoBehaviour, IAirMaker
         GreenFlash.Set(Here.Seen, FogLook, HourHere, Latitude, Pace.HourSeconds);
         if (Mathf.Abs(Mathf.DeltaAngle(HourHere * 15f, airHour * 15f)) > 0.75f || float.IsNaN(airHour))
         {
-            // The sun moved: the water's picture of the sky and the ambient light catch up now.
             nextProbe = 0f;
         }
         if (GameClock.Reached(nextAir) || Mathf.Abs(Mathf.DeltaAngle(HourHere * 15f, airHour * 15f)) > 0.75f || float.IsNaN(airHour)) Air(dir, lightNow);
@@ -619,7 +580,6 @@ public partial class Sky : MonoBehaviour, IAirMaker
         FireDim = Application.isPlaying && eye != null ? FireDims(FireLights.AtEye(eye.transform.position), SunDirection(HourHere, Latitude).y) : 1f;
         ambient?.Dimmed(FireDim);
         var sunLight = lightNow * (adapt * FireDim);
-        // Under a veil the sun reaching the lower clouds is dimmer.
         SetF(SunDimId, hereLook.y);
         BreezeWater(at);
         SetV(SunDirId, dir);
@@ -639,11 +599,9 @@ public partial class Sky : MonoBehaviour, IAirMaker
         FarHazeNow(fogColor);
         if (Application.isPlaying && sun != null)
         {
-            // The scene's sun is the sun through the air at sea level: white at noon, gold and dim at dusk.
             sun.transform.rotation = Quaternion.LookRotation(-dir);
             var t = Atmosphere.Transmittance(Atmosphere.Ground + 0.001f, dir.y);
             var above = lightNow / Mathf.Max(baseIntensity, 1e-4f);
-            // (And through the cloud over the view: the shadows' own picture, CloudShadows.)
             CloudShadows(at);
             var warm = SunWarmth(dir.y);
             sun.color = (new Color(above.x * t.x * warm.x, above.y * t.y * warm.y, above.z * t.z * warm.z) * shadowHere).gamma;
@@ -661,8 +619,6 @@ public partial class Sky : MonoBehaviour, IAirMaker
         }
     }
 
-    // The air's light, marched on the CPU now and then: the horizon all round (the haze and the fog), the
-    // sky's light on the tops of clouds, and on their bases the sky's light dimmed and the sea's glow.
     void Air(Vector3 dir, Vector4 sunLight)
     {
         nextAir = GameClock.Next(0.5f);
@@ -676,12 +632,9 @@ public partial class Sky : MonoBehaviour, IAirMaker
             foreach (float up in new[] { 0.35f, 0.7f, 1.8f })
                 topSum += Atmosphere.Sky(new Vector3(Mathf.Cos(a), up, Mathf.Sin(a)).normalized, dir);
         }
-        // Adjust to the light: as the horizon dims below its brightness at noon, brighten everything,
-        // but only partly (the square root), so dusk is still dusk.
         if (noonHorizon < 0f) noonHorizon = Luminance(Atmosphere.Sky(new Vector3(1f, 0.035f, 0f).normalized, SunDirection(12f, DefaultLatitude)));
         adapt = Mathf.Clamp(Mathf.Sqrt(noonHorizon / Mathf.Max(Luminance(horizonSum / 8f), 1e-6f)), 1f, 8f);
         s *= adapt;
-        // (By night the sky is never quite black: its own faint glow, more under a moon.)
         var glow = (Vector4)(NightGlow * (Night * (1f + 2f * MoonLit * Mathf.Clamp01(MoonDirection.y * 3f))));
         horizonLight = Scale(horizonSum / 8f * exposure, s) + new Vector3(glow.x, glow.y, glow.z);
         ambientTopLight = Scale(topSum / 24f * (exposure * adapt) * 1.6f, s) + new Vector3(glow.x, glow.y, glow.z) * 0.8f;
@@ -712,7 +665,6 @@ public partial class Sky : MonoBehaviour, IAirMaker
         AirHere = AirHere.Hazed(new Color(mean.x, mean.y, mean.z).gamma, Far);
     }
 
-    // Each setting goes on the skybox's material and out as a global, for the cloud pass (CloudFeature).
     void SetF(int id, float v)
     {
         material.SetFloat(id, v);
@@ -746,15 +698,12 @@ public partial class Sky : MonoBehaviour, IAirMaker
         Shader.SetGlobalTexture(id, t);
     }
 
-    // How much of the sun gets through the veils and sheets above a place.
     static float Veiled(WeatherCells.Local h) =>
         Mathf.Lerp(1f, 0.85f, h.high) * Mathf.Lerp(1f, 0.35f, h.mid) * Mathf.Lerp(1f, 0.5f, h.rainSheet);
 
     static Vector3 Scale(Vector3 a, Vector3 b) => new(a.x * b.x, a.y * b.y, a.z * b.z);
     static float Luminance(Vector3 c) => 0.2126f * c.x + 0.7152f * c.y + 0.0722f * c.z;
 
-    // The weather where the player is, felt: the wind and the sea, the sun dimmed under cloud, the haze
-    // thick in rain.
     void HereNow(Vector2 at, Vector2 drifted, Fog.Amounts bank)
     {
         now.at = at;
@@ -827,10 +776,6 @@ public partial class Sky : MonoBehaviour, IAirMaker
 
     public float SeeHere { get; private set; } = Fog.Clear;
 
-    // A cloud standing over land (D13: a sign of an island past the haze). By day the sun warms an
-    // island more than the sea round it, the air over it rises, and a cloud heaps up there and stays
-    // while the others drift by: taller than the fair-weather clouds, building from mid-morning, gone
-    // after dusk. The bigger the island, the bigger its cloud. From the islands' plans (the seed).
     [Header("A cloud over land")]
     [Tooltip("How tall the cloud over an island builds (as the weather's building cells: 0 none).")]
     public float landCloudTops = 0.75f;
@@ -840,8 +785,6 @@ public partial class Sky : MonoBehaviour, IAirMaker
     readonly Vector4[] landClouds = new Vector4[4];
     static readonly int LandId = Shader.PropertyToID("_CloudLand4");
 
-    // The four islands nearest the view, to the cloud shader: (x, z, 1 / reach squared, how much cloud).
-    // (Not through the regional weather's picture: the clouds read that pushed about by kilometres.)
     void LandClouds(Vector2 at)
     {
         int islands = IslandPlan.FocusSeed;
@@ -914,10 +857,6 @@ public partial class Sky : MonoBehaviour, IAirMaker
         breezing.Sort((a, b) => (a.centre - at).sqrMagnitude.CompareTo((b.centre - at).sqrMagnitude));
     }
 
-    // The clouds' shadows (CloudShadow.hlsl): a picture from above of how much sun gets through to each
-    // place round the view, traced by the cloud shader's third pass. The sea and the land shade
-    // themselves by it; the scene's sun is dimmed by the cloud over the view itself (read back from the
-    // picture's middle), so the boat you stand on darkens as a cloud comes over.
     [Header("Cloud shadows")]
     [Tooltip("The side of the square of shadows round the view (m), and its texels a side.")]
     public float shadowSpan = 9000f;
@@ -927,7 +866,6 @@ public partial class Sky : MonoBehaviour, IAirMaker
     float shadowHere = 1f, shadowWanted = 1f;
     bool readingShadow;
 
-    /// <summary>How much of the sun gets through the clouds to the view now (1 clear, toward 0.12 under thick cloud).</summary>
     public float SunThroughHere => shadowHere;
 
     void CloudShadows(Vector2 at)
@@ -946,7 +884,6 @@ public partial class Sky : MonoBehaviour, IAirMaker
             };
             shadows.Create();
         }
-        // Every other frame is plenty (clouds drift slowly); on whole texels, so the shadows don't swim.
         if (!Application.isPlaying || GameClock.Frame % 2 == 0)
         {
             float texel = shadowSpan / shadowTexels;
@@ -955,7 +892,6 @@ public partial class Sky : MonoBehaviour, IAirMaker
             shadowMaterial.SetVector(CloudShadowsShown.RectId, rect);
             Graphics.Blit(null, shadows, shadowMaterial, 2);
             CloudShadowsShown.Picture(shadows, rect);
-            // The cloud over the view itself, read back from the picture's middle now and then.
             if (!readingShadow && SystemInfo.supportsAsyncGPUReadback)
             {
                 readingShadow = true;
@@ -979,14 +915,12 @@ public partial class Sky : MonoBehaviour, IAirMaker
         if (d.Length > 0) shadowWanted = sum / d.Length;
     }
 
-    [System.NonSerialized] byte[] storms; // (not kept over a reload of the scripts: it would come back empty)
+    [System.NonSerialized] byte[] storms;
     float stormsX0, stormsZ0;
     static readonly int StormsId = Shader.PropertyToID("_SeaStorms"), StormsRectId = Shader.PropertyToID("_SeaStormsRect");
 
-    /// <summary>Whether the storms round the view are known yet.</summary>
     public bool HasStorms => storms != null && storms.Length >= RegionTexels * RegionTexels;
 
-    /// <summary>How much of a storm is over a place (0 to 1), as the regional weather has it: read as the shader reads its picture.</summary>
     public float StormAt(Vector2 xz)
     {
         if (storms == null || storms.Length < RegionTexels * RegionTexels) return Here.storm;
@@ -1061,12 +995,9 @@ public partial class Sky : MonoBehaviour, IAirMaker
         return x * x * (3f - 2f * x);
     }
 
-    // The regional weather textures round a place: r damp, g tops, b storm, a overcast; and the sheets,
-    // r the high veil, g the middle veil, b the rain sheet, a stratus. Started here, baked by Region.
     void StartRegion(Vector2 at, Vector2 drift)
     {
         float texel = MapSize / RegionTexels;
-        // Snapped to whole texels, so the weather doesn't swim as the camera moves.
         bakeX0 = Mathf.Floor((at.x - MapSize * 0.5f) / texel) * texel;
         bakeZ0 = Mathf.Floor((at.y - MapSize * 0.5f) / texel) * texel;
         bakeDrift = drift;
@@ -1076,7 +1007,6 @@ public partial class Sky : MonoBehaviour, IAirMaker
         BreezingNear(at);
     }
 
-    // Some more rows of the bake under way; when it's done, the textures go to the shader.
     void Region(int rows)
     {
         if (region == null)
@@ -1113,7 +1043,6 @@ public partial class Sky : MonoBehaviour, IAirMaker
         ShowWeatherMaps();
         Ceilings();
         SetV(RegionRectId, new Vector4(bakeX0, bakeZ0, 1f / MapSize, 1f));
-        // The storms again for the sea (Sea.Rough): the same picture, and its numbers kept here for the boats.
         if (storms == null || storms.Length != RegionTexels * RegionTexels) storms = new byte[RegionTexels * RegionTexels];
         for (int i = 0; i < storms.Length; i++) storms[i] = px[i].b;
         stormsX0 = bakeX0;
@@ -1155,17 +1084,15 @@ public partial class Sky : MonoBehaviour, IAirMaker
 
     void MakeProbe()
     {
-        // The probe only renders if the quality settings allow realtime probes (they were off: the sea
-        // showed a stale sky).
         QualitySettings.realtimeReflectionProbes = true;
         var go = new GameObject("Sky reflection") { hideFlags = HideFlags.DontSave };
         go.transform.SetParent(transform, false);
         probe = go.AddComponent<ReflectionProbe>();
         probe.mode = UnityEngine.Rendering.ReflectionProbeMode.Realtime;
         probe.refreshMode = UnityEngine.Rendering.ReflectionProbeRefreshMode.ViaScripting;
-        probe.timeSlicingMode = UnityEngine.Rendering.ReflectionProbeTimeSlicingMode.IndividualFaces; // a face a frame: all six at once was an 85 ms hitch every 2 s
+        probe.timeSlicingMode = UnityEngine.Rendering.ReflectionProbeTimeSlicingMode.IndividualFaces;
         probe.clearFlags = UnityEngine.Rendering.ReflectionProbeClearFlags.Skybox;
-        probe.cullingMask = 0; // the sky alone
+        probe.cullingMask = 0;
         probe.size = new Vector3(100000f, 20000f, 100000f);
         probe.resolution = 128;
         probe.hdr = true;

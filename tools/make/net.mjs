@@ -6,7 +6,7 @@ import { freshFolder, here, startGame, stopGames, toolSaves } from '../lib/machi
 import * as reports from '../lib/reports.mjs';
 import { take } from '../lib/lock.mjs';
 
-const usage = `node tools/make/net.mjs <folder> [seconds, default 40] [local|online] [dock|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|trunks|castles|shelf|rest|hands|ashore|sandhands|hurry|sleep|games|chart|fire|villagefire|city|citywalk|citydoors|spar|lash|land|leave|haul|canoe|ship|shiprow|shipwheel|boats|skips|version|washupfar|switches|own|moored|fly|hours|far|farswap|citysail|citytwo|cityaway|meteor|rogue|lightning|iceberg|ice|icelate|hatchlate|harpoon|standins|valley] [--three]
+const usage = `node tools/make/net.mjs <folder> [seconds, default 40] [local|online] [dock|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|trunks|castles|shelf|rest|hands|ashore|sandhands|hurry|sleep|games|chart|fire|villagefire|city|citywalk|citydoors|spar|lash|land|leave|haul|canoe|ship|shiprow|shipwheel|boats|skips|version|washupfar|switches|own|moored|fly|hours|far|farswap|citysail|citytwo|cityaway|meteor|rogue|lightning|iceberg|ice|icelate|hatchlate|harpoon|strike|standins|valley] [--three]
 The joiner takes the tiller and puts it hard over. Printed: how far apart the two have the raft at the same
 moment of the shared clock, whether each sees both players, the host's rudder and each one's blade as drawn.
 The reports, the logs and a few pictures from each are left in the folder. The save folder and the build's
@@ -88,6 +88,7 @@ const flags = {
   ice: { joiner: ['-net-test-ice'], hoster: ['-net-test-ice'], aboard: true },
   hatchlate: { joiner: ['-net-test-hatch'], hoster: ['-net-test-hatch'], aboard: true, joinAfter: 40000 },
   harpoon: { joiner: ['-net-test-harpoon'], hoster: ['-net-test-harpoon'], aboard: true },
+  strike: { joiner: ['-net-test-strike'], hoster: ['-net-test-strike'], aboard: true },
   icelate: { joiner: ['-net-test-ice', '-net-test-ice-late'], hoster: ['-net-test-ice', '-net-test-ice-late'], aboard: true, joinAfter: 60000 },
 }[mode ?? 'undefined'] ?? { joiner: ['-net-test-tiller'], hoster: [], aboard: true };
 
@@ -222,6 +223,20 @@ try {
       const moved = places.length >= 2 && places[0].replace(/.*: \(/, '') !== places[places.length - 1].replace(/.*: \(/, '');
       say(`the berg: ${same ? `both copies raised the same berg and have it in the same place at each of ${places.length} half minutes of its drift${moved ? ', drifting' : ', NOT drifting'}` : `the copies DISAGREE (host ${h.length} lines, joiner ${j.length}; ${shared.length} of ${places.length} places the same)`}`);
       if (!same) code = 1;
+    }
+    if (mode === 'strike') {
+      const said = (log) => reports.linesOf(log).filter((l) => l.includes('NET STRIKE ') || l.includes('BLOW taken') || l.includes('STRIKE oar against player'));
+      const host = said(logs.host), joiner = said(logs.client);
+      for (const l of host.filter((l) => !l.includes(' at '))) say(`the host: ${l}`);
+      for (const l of joiner.filter((l) => l.includes('BLOW taken'))) say(`the joiner: ${l}`);
+      const blows = joiner.filter((l) => l.includes('BLOW taken'));
+      const settings = joiner.filter((l) => l.includes('NET STRIKE joiner at')).map((l) => (l.match(/players hurt players (on|off)/) ?? [])[1]);
+      const firstOn = settings.indexOf('on');
+      const offThenOn = settings[0] === 'off' && firstOn > 0 && settings.slice(firstOn).every((x) => x === 'on');
+      const knocked = joiner.filter((l) => l.includes('NET STRIKE joiner at')).some((l) => l.includes('knocked down'));
+      const good = blows.length === 2 && blows[0].includes('players cannot hurt players') && blows[1].includes('knocked down') && !blows[1].includes('not knocked') && offThenOn && knocked;
+      say(`players hurting players: ${blows.length} blows reached the joiner (${blows.map((b) => b.replace(/.*BLOW taken from a player: /, '')).join('; ')}); the joiner heard the host's setting ${settings[0] ?? '?'} then ${firstOn > 0 ? 'on' : 'NEVER on'}; ${knocked ? 'it lay knocked down after the second' : 'it was NEVER knocked down'}`);
+      if (!good) code = 1;
     }
     if (mode === 'harpoon') {
       const said = (log) => reports.linesOf(log).filter((l) => l.includes('NET HARPOON ') || l.includes('HARPOON Ship'));

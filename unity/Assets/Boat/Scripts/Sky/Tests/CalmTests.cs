@@ -130,6 +130,6 @@ public class CalmTests
         Assert.AreEqual(0, WeatherKinds.Spells(Calm.Weather, Seed, Place("village"), 0.0, 6 * 3600.0, pace).Count);
         var s = new WeatherCells.Systems();
         WeatherCells.Hold(Seed, Place("village"), default, s);
-        Assert.AreEqual(1f, Calm.Factor(Seed, Place("village"), s.weatherTime, PaceSettings.Default, s, 5f));
+        Assert.AreEqual(1f, Calm.Factor(Seed, Place("village"), s.weatherTime, PaceSettings.Default, 0f, s, 5f));
     }
 }

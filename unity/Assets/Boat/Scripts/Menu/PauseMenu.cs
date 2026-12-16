@@ -477,6 +477,8 @@ public class PauseMenu : MonoBehaviour
             GUILayout.Label(net != null ? net.Status : "no session here", note);
             if (net != null && net.Voice != null && together) GUILayout.Label("Voice: " + net.Voice, note);
             GUILayout.Space(8f);
+            if (crew) GUILayout.Label("Players can hurt players: " + (HostRules.PlayersHurtPlayers ? "on" : "off") + " (the host's choice)", note);
+            else items.Add(("Players can hurt players: " + (Settings.PlayersHurtPlayers ? "on" : "off"), () => { Settings.PlayersHurtPlayers = !Settings.PlayersHurtPlayers; Settings.Save(); }));
             if (net != null && together) items.Add(("Leave", net.Leave));
             else if (net != null)
             {

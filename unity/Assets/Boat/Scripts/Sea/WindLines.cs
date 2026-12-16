@@ -29,7 +29,7 @@ public class WindLines : MonoBehaviour
     class Line
     {
         public LineRenderer drawn;
-        public Vector3 head;      // without its loop
+        public Vector3 head;
         public float age, life, above, loopAt, loopSize, side;
         public bool alive;
         public readonly Vector3[] trail = new Vector3[Points];
@@ -65,7 +65,6 @@ public class WindLines : MonoBehaviour
             lr.textureMode = LineTextureMode.Stretch;
             lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             lr.receiveShadows = false;
-            // Thin at both ends, and faint there.
             lr.widthCurve = new AnimationCurve(new Keyframe(0f, 0f), new Keyframe(0.25f, 1f), new Keyframe(0.7f, 0.8f), new Keyframe(1f, 0f));
             lr.widthMultiplier = width;
             lines[i] = new Line { drawn = lr };
@@ -140,7 +139,6 @@ public class WindLines : MonoBehaviour
         float share = Mathf.Clamp01((speed - from) / (full - from));
         int wanted = speed < from ? 0 : Mathf.Max(3, Mathf.RoundToInt(most * Mathf.Sqrt(share)));
 
-        // New lines: upwind of the view mostly, so they come past it.
         int living = 0;
         foreach (var l in lines) if (l.alive) living++;
         owed += dt * wanted / 2.5f;
@@ -157,11 +155,9 @@ public class WindLines : MonoBehaviour
             }
         }
 
-        // The light there is: the lines are as bright as the sky makes things, and gone in the dark.
         var lit = RenderSettings.ambientLight.maxColorComponent > 0.001f ? RenderSettings.ambientLight : Color.white;
         float bright = Mathf.Clamp(lit.maxColorComponent * 2.2f, 0.08f, 1f);
 
-        // The sea's height under every line at once (SeaSampler), as it was a frame ago: near enough.
         if (places == null || places.Length != lines.Length)
         {
             places = new Vector3[lines.Length];
@@ -182,13 +178,11 @@ public class WindLines : MonoBehaviour
                 l.drawn.positionCount = 0;
                 continue;
             }
-            // The head rides the wind where it is, a set height over the sea under it.
             var wind = sea.WindAt(l.head);
             wind.y = 0f;
             l.head += wind * (pace * dt);
             l.head.y = heights[index] + l.above + 0.25f * Mathf.Sin(l.age * 2.3f + l.side * 5f);
             var at = l.head;
-            // The loop: once round, up and over, a little to one side.
             float through = (l.age - l.loopAt) / 0.7f;
             if (through > 0f && through < 1f && wind.sqrMagnitude > 0.01f)
             {
@@ -198,7 +192,6 @@ public class WindLines : MonoBehaviour
                 at += (-along * Mathf.Sin(turn) + Vector3.up * (1f - Mathf.Cos(turn))) * l.loopSize + across * (l.side * l.loopSize * 0.6f * Mathf.Sin(turn * 0.5f));
             }
 
-            // The trail: a point laid every so often, the newest always at the head.
             l.sinceLaid += dt;
             float every = tail * HurryStretch.Of(GameClock.Multiplier) / (Points - 1);
             if (l.laid == 0 || l.sinceLaid >= every)
@@ -211,9 +204,8 @@ public class WindLines : MonoBehaviour
             l.drawn.positionCount = l.laid;
             l.drawn.SetPositions(l.trail);
 
-            // Fading in and out over its life, and fainter far off.
             float fade = Mathf.Clamp01(l.age / 0.4f) * Mathf.Clamp01((l.life - l.age) / 0.6f) * Mathf.Clamp01(1.6f - (l.head - eye).magnitude / reach)
-                * Mathf.Clamp01(((l.head - eye).magnitude - 2.5f) / 4f); // (not across the eye itself)
+                * Mathf.Clamp01(((l.head - eye).magnitude - 2.5f) / 4f);
             var c = new Color(bright, bright, bright, alpha * fade * (0.7f + 0.3f * share));
             l.drawn.colorGradient = Faded(c);
         }
@@ -239,7 +231,6 @@ public class WindLines : MonoBehaviour
     {
         var along = speed > 0.01f ? new Vector3(wind.x, 0f, wind.z).normalized : Vector3.forward;
         var across = Vector3.Cross(Vector3.up, along);
-        // Upwind of the view and to both sides; nearer ones lower.
         float back = (0.15f + 0.85f * Next()) * reach * 0.8f, off = (Next() - 0.5f) * 2f * reach * 0.7f;
         l.head = eye - along * back + across * off + along * (Next() * reach * 0.5f);
         l.above = 0.6f + 6f * Next() * Next();

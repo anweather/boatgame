@@ -198,7 +198,10 @@ The breezes, the calms and the fog read the world's warmth (`World/Warmth`), out
   (`Amounts.deep`, `SeeFar`). Three times from about 4 to 45 km from the wall, 1.0 to 1.5 elsewhere.
 - **Calms:** `Calm.Keeps(site)`: a calm site calms only on half its periods by the wall, all by home (`NorthKeeps` 0.5,
   `Seeded.Calm(...,13)`); `Calm.Slack`: in the belts' slack and the hot south a calm lasts up to `LongerBy` (half)
-  longer; where `Calm.Hot` is half or more it comes at the local noon (`NoonHour` 13) if one fits its period.
+  longer; where `Calm.Hot` is half or more it comes at the local noon (`NoonHour` 13) of the sky's hour if one fits its
+  period. That noon is on the world's clock moved by the sky's hour shift, so it moves with `weatherStart`, `startHour`
+  and the shift, and `Calm.Plan`'s cache keys on the whole pace and the shift (B436, B437; the fog's dawn, fixed on the
+  weather's own clock, lets `Fog.Key` blank `weatherStart`).
 - Checked by `core/Tests.Sky/WeatherByHeatTests.cs`; `HomeWindTests`, the kept wind and the Editor's answers at home
   unchanged. The sheet: `unity/Builds/pictures/W23/for-user.jpg`.
 
@@ -224,10 +227,18 @@ at home unchanged. The sheet: `unity/Builds/pictures/W25/for-user.jpg`.
 from `IceWindFrom` (0, the north) by `IceShare` (whole within `IceFullKm` 3 km of the wall, gone by `IceGoneKm` 18), at
 `IceLevel(localHour)`: `IceDawn` (3.2) at 5 h, the coldest hour, to `IceDay` (1.4) at 14 h, by `Warmth.DayCurve`. The belts'
 slack fades out where either takes over (`SlackShare`). `Blown` takes the place's own hour (`WeatherCells.Wind` from the
-weather's time, the world's hour as W23's calms take it); `Wind(at)` and `Level(at)` without an hour read `MeanHour` (9.5,
+weather's time and the sky's shift, the hour W23's calms and W25's storms take); `Wind(at)` and `Level(at)` without an hour read `MeanHour` (9.5,
 the ice wind's mean). Between 18 and 74 km from the wall, home's 56 with it, every wind is the belts' to the bit
 (`core/Tests.Sky/GreatWindsTests.cs`); in play by the wall the wind comes on average from the north, stronger before dawn
 than in the afternoon, and by the coast from the north-east. Storms born where hot meets cold wait (D57).
+
+**One hour of day for the weather (B437).** The hour by heat is the sky's: the world's hour plus the sky's shift, which
+the village's gong and washing up move and a save keeps. The shift reaches the weather as a value: `WeatherCells.Now`
+keeps it on the `Systems` it fills (`hourShift`) and hands it to `Storms.Gather` and so `AfternoonStorms.Raise`;
+`WeatherCells.Wind` hands it to the ice wind's hour and to `Calm.Factor`, `Calm.Regional` and `Calm.Plan` (the calms'
+plans are kept by it). So the afternoon storms, the ice wind's day and the noon calms keep the sky's day, as the land and
+sea breezes and the weather ahead do; the first hour of play stays the world's. Checked by `core/Tests.Sky/AfternoonStormsTests.cs`,
+`WindBeltsTests` and `NoonCalmShiftTests` (an 8 h shift).
 
 ## Calm (`Calm`, B59)
 
