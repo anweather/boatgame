@@ -43,7 +43,6 @@ Shader "Boat/Bolt"
 
             half4 Frag(Varyings input) : SV_Target
             {
-                // A hot core with a soft glow either side of it.
                 half across = 1.0 - abs(input.uv.y * 2.0 - 1.0);
                 half glow = across * across * 0.25 + smoothstep(0.7, 1.0, across);
                 return half4(half3(0.75, 0.85, 1.0) * input.color.a * glow * 14.0, 1.0);

@@ -257,6 +257,35 @@ shaders in `Assets/Boat/Shaders/`. The day and the night: D15,
   middle (night, dusk with a bolt, day; unlit beside each), and under a great storm's heart a flash 2.5 km
   off (night, day, looking up, a bolt, looking away; unlit). A view's weather holds a flash with
   `flash=<km>@<bearing>` (`bolt=` strikes the sea; `flash=off` holds none), `Lightning.Held`.
+- **A cloud's density (`SkyCommon.hlsl`, `Density`),** after Guerrilla's Nubis (2017, 2022): a cloud is an envelope
+  that noise only carves the outside of.
+  - Where clouds stand is a flat field, the footprints: round cells a few kilometres across (3 km, in groups), cut by
+    how damp the air is. Dry air leaves the cells' middles, separate cumulus; damp air joins them into a deck with
+    cracks (cells of 750 m, pushed about by small noise so they are ragged). A footprint is 1 in a cloud's middle and
+    falls steadily to 0 at its rim, and nothing is cloud outside one (no specks); the thinnest outskirts hold none.
+  - How tall they stand is a flat field too, changing slowly, so a tall cloud is as wide as it is high: a mountain,
+    not a chimney. A cumulus is never taller than it is wide (a sliver a few tens of metres across once stood a
+    hundred metres and more: shards).
+  - The envelope is how far inside the cloud a point is, from its rim, its top and its flat base. For low clouds it
+    rises all the way across and down from the top, so the noise carves the whole outside into billows; a tall cloud
+    takes the depth under its top, over 1.7 km. The 3D noise is taken off the envelope (Nubis 2022's value erosion),
+    which billows the outside and leaves the heart whole.
+  - Level of detail: `dist` is the distance along the view ray, below 0 for the march toward the sun (no edge detail);
+    overhead the edges get a finer octave, far off the edge detail fades out. The march's steps are about 30 m
+    overhead and up to 400 m toward the horizon.
+  - The light: the phase is Henyey-Greenstein scaled so scattering the same way every way is 1; the light that seeps
+    right through, scattered many times, falls off slowly with the cloud above (not exponentially) and takes no phase,
+    so a thin sheet glows white from below and a thick mass is grey.
+- **What the sky's packed inputs hold:** `_CloudRegionRect` x0, z0, 1 over the size; `_CloudLand4` each near island's
+  x, z, 1 over its cloud's reach squared, and how much cloud; `_CloudWind` x and z how far the clouds have drifted (m),
+  y how far they have boiled, w the time (s); `_CloudWindDir` the way they drift; `_SunDim` how much sun gets through
+  the veils over the camera; `_FlashColor` lightning's light now and `_FlashPlace` where (world, m); `_TrueSun` where
+  the sun is, though the light may be the moon's; `_MoonDir` the way to the moon and its radius (radians);
+  `_MoonSmall` the same for its small moon, the radius negative when it is behind the moon; `_CloudTexel` the kept
+  picture's 1 / width, 1 / height, width, height; `_CloudSparse` which pixel of each block is traced this frame and
+  the block's side (1: every pixel); `_CloudShadowRect` corner x, z and 1 over the side. The regional weather's
+  textures: r damp, g tops, b storm, a overcast; and the sheets, r the high veil, g the middle veil, b the rain
+  sheet, a stratus.
 
 ## A storm's tower (B122)
 
