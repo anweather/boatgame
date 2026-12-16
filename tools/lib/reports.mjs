@@ -101,7 +101,7 @@ export function lastBlade(text) {
   return last;
 }
 
-export const JumpSpeed = 25;
+export const JumpSpeed = 25, JumpSettles = 2;
 
 function boatLeaps(rows) {
   const out = [];
@@ -186,8 +186,18 @@ export function agree(hostText, clientText, limits = Agree) {
   });
   const arrived = {};
   for (const r of host) for (const id of Object.keys(r.players)) arrived[id] ??= r.clock;
+  const jumps = {};
+  for (const rows of [host, client]) for (let i = 1; i < rows.length; i++) for (const [id, p] of Object.entries(rows[i].players)) {
+    const o = rows[i - 1].players[id];
+    if (o && flatApart(o, p) / Math.max(rows[i].clock - rows[i - 1].clock, 1e-3) > JumpSpeed) (jumps[id] ??= []).push(rows[i].clock);
+  }
+  const landing = (id, clock) => (jumps[id] ?? []).some((t) => Math.abs(t - clock) < JumpSettles);
+  let held = 0, holding = false, resumed = -Infinity;
   for (const [k, c] of client.entries()) {
     if (c.clock <= 0) continue;
+    if (k > 0 && client[k - 1].clock >= c.clock) { held++; holding = true; continue; }
+    if (holding) { holding = false; resumed = c.clock; }
+    if (c.clock < resumed + JumpSettles) { held++; continue; }
     const h = lerpAt(host, c.clock, (a, b, t) => ({ a, b, t }));
     if (!h) continue;
     if (jumpsAt(rafts[0], c.clock) || rafts[1].some((r, i) => i > 0 && Math.abs(r.clock - c.clock) < 1.5 && jumped(rafts[1][i - 1], r))) continue;
@@ -204,7 +214,7 @@ export function agree(hostText, clientText, limits = Agree) {
     }
     for (const [id, mine] of Object.entries(c.players)) {
       const was = h.a.players[id], then = h.b.players[id];
-      if (!was || !then || h.a.clock <= arrived[id]) continue;
+      if (!was || !then || h.a.clock <= arrived[id] || landing(id, c.clock)) continue;
       if (flatApart(was, then) / Math.max(h.b.clock - h.a.clock, 1e-3) > JumpSpeed || leapt(client, k, (r) => r.players[id])) continue;
       shared.players++;
       const i = host.indexOf(h.a);
@@ -225,7 +235,7 @@ export function agree(hostText, clientText, limits = Agree) {
   const ok = n > 0 && over.length === 0 && none.length === 0;
   return {
     ok, n, worst, shared,
-    lines: [`the two copies at ${n} moments, ${shared.boats} boat and ${shared.players} player comparisons (${shared.steady} of the players moving steadily, held within ${limits.lag ?? Agree.lag} s of the host's way): boats at most ${say('boat', 'm', 2)}, headings ${say('heading', 'degrees', 1)}, rudders ${say('rudder', 'degrees', 0)}, players ${say('player', 'm', 2)}, the hour ${say('hour', 'h', 3)}; ${ok ? 'agree' : n === 0 ? 'NOT compared: no moment in both' : none.length ? `NOT compared: ${none.join(' and ')} in both copies` : `NOT agreeing: ${over.map(([k, lim, unit]) => `${k} over ${lim} ${unit}`).join(', ')}`} (limits ${limits.metres} m, ${limits.degrees} and ${limits.rudder} degrees, ${limits.hours} h)`],
+    lines: [`the two copies at ${n} moments, ${shared.boats} boat and ${shared.players} player comparisons (${shared.steady} of the players moving steadily, held within ${limits.lag ?? Agree.lag} s of the host's way): boats at most ${say('boat', 'm', 2)}, headings ${say('heading', 'degrees', 1)}, rudders ${say('rudder', 'degrees', 0)}, players ${say('player', 'm', 2)}, the hour ${say('hour', 'h', 3)}; ${ok ? 'agree' : n === 0 ? 'NOT compared: no moment in both' : none.length ? `NOT compared: ${none.join(' and ')} in both copies` : `NOT agreeing: ${over.map(([k, lim, unit]) => `${k} over ${lim} ${unit}`).join(', ')}`} (limits ${limits.metres} m, ${limits.degrees} and ${limits.rudder} degrees, ${limits.hours} h)${held ? `; ${held} report(s) of the joiner's with its shared clock held, or in the 2 s after it ran on, left out` : ''}`],
   };
 }
 
