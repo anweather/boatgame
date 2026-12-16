@@ -17,7 +17,7 @@ world seed 1, weather from (0.92, -0.40); the edge's reach D = 20 m, a tree at t
   plants standing in the trail's clearing, the view's or the landing's: before 0, after 0
   the ground read at a point (Read: height, slope, rock, ground) laying all 1296 tiles and the trail: flag off 71668, on 110492 (+54%)
   the skyline from the sea (the highest top in each 4 m column), its mean change in m, by the bearing looked from: 0: 0.0, 45: 0.0, 90: 0.0, 135: 0.0, 180: 0.0, 225: 0.0, 270: 0.0, 315: 0.0
-  drawn from the sea, looking from bearing 0, 1704 m across from -852 m, 0.71 m a pixel (before above, after below): docs/research/experiments/1148-wood-edges/wide-20/jungle-from-sea.png
+  drawn from the sea, looking from bearing 0, 1704 m across from -852 m, 0.71 m a pixel (before above, after below): jungle-from-sea.png (not kept)
   drawn from the sea, looking from bearing 0, 500 m across from -768 m, 0.21 m a pixel (before above, after below): docs/research/experiments/1148-wood-edges/wide-20/jungle-from-sea-close.png
   a section 240 m long and 20 m wide from (-81, -246) toward bearing -158, 1:1, ticks every 10 m, the bar under it green in the wood and tan on open ground: docs/research/experiments/1148-wood-edges/wide-20/jungle-section.png
   from above, 1 m a pixel, north up, before left and after right, each canopy tree a dot from pale yellow (short) to dark green (the tallest, 29 m), the section's line red: docs/research/experiments/1148-wood-edges/wide-20/jungle-plan.png
@@ -39,7 +39,7 @@ world seed 1, weather from (0.92, -0.40); the edge's reach D = 20 m, a tree at t
   plants standing in the trail's clearing, the view's or the landing's: before 0, after 0
   the ground read at a point (Read: height, slope, rock, ground) laying all 2500 tiles and the trail: flag off 55936, on 93834 (+68%)
   the skyline from the sea (the highest top in each 4 m column), its mean change in m, by the bearing looked from: 0: 0.0, 45: 0.0, 90: 0.0, 135: 0.0, 180: 0.0, 225: 0.0, 270: 0.0, 315: 0.0
-  drawn from the sea, looking from bearing 0, 1954 m across from -977 m, 0.81 m a pixel (before above, after below): docs/research/experiments/1148-wood-edges/wide-20/pines-from-sea.png
+  drawn from the sea, looking from bearing 0, 1954 m across from -977 m, 0.81 m a pixel (before above, after below): pines-from-sea.png (not kept)
   drawn from the sea, looking from bearing 0, 500 m across from -1584 m, 0.21 m a pixel (before above, after below): docs/research/experiments/1148-wood-edges/wide-20/pines-from-sea-close.png
   a section 240 m long and 20 m wide from (-466, 89) toward bearing 68, 1:1, ticks every 10 m, the bar under it green in the wood and tan on open ground: docs/research/experiments/1148-wood-edges/wide-20/pines-section.png
   from above, 1 m a pixel, north up, before left and after right, each canopy tree a dot from pale yellow (short) to dark green (the tallest, 21 m), the section's line red: docs/research/experiments/1148-wood-edges/wide-20/pines-plan.png
@@ -61,7 +61,7 @@ world seed 1, weather from (0.92, -0.40); the edge's reach D = 20 m, a tree at t
   plants standing in the trail's clearing, the view's or the landing's: before 0, after 0
   the ground read at a point (Read: height, slope, rock, ground) laying all 900 tiles and the trail: flag off 93078, on 143963 (+55%)
   the skyline from the sea (the highest top in each 4 m column), its mean change in m, by the bearing looked from: 0: 0.0, 45: 0.0, 90: 0.0, 135: 0.2, 180: 0.0, 225: 0.0, 270: 0.0, 315: 0.2
-  drawn from the sea, looking from bearing 315, 1886 m across from -943 m, 0.79 m a pixel (before above, after below): docs/research/experiments/1148-wood-edges/wide-20/fungus-from-sea.png
+  drawn from the sea, looking from bearing 315, 1886 m across from -943 m, 0.79 m a pixel (before above, after below): fungus-from-sea.png (not kept)
   drawn from the sea, looking from bearing 315, 500 m across from 20 m, 0.21 m a pixel (before above, after below): docs/research/experiments/1148-wood-edges/wide-20/fungus-from-sea-close.png
   a section 240 m long and 20 m wide from (392, 248) toward bearing -90, 1:1, ticks every 10 m, the bar under it green in the wood and tan on open ground: docs/research/experiments/1148-wood-edges/wide-20/fungus-section.png
   from above, 1 m a pixel, north up, before left and after right, each canopy tree a dot from pale yellow (short) to dark green (the tallest, 16 m), the section's line red: docs/research/experiments/1148-wood-edges/wide-20/fungus-plan.png
@@ -83,7 +83,7 @@ world seed 1, weather from (0.92, -0.40); the edge's reach D = 20 m, a tree at t
   plants standing in the trail's clearing, the view's or the landing's: before 0, after 0
   the ground read at a point (Read: height, slope, rock, ground) laying all 2809 tiles and the trail: flag off 272351, on 368069 (+35%)
   the skyline from the sea (the highest top in each 4 m column), its mean change in m, by the bearing looked from: 0: 1.7, 45: 1.5, 90: 2.1, 135: 2.2, 180: 1.7, 225: 1.5, 270: 2.1, 315: 2.2
-  drawn from the sea, looking from bearing 135, 2772 m across from -1386 m, 1.15 m a pixel (before above, after below): docs/research/experiments/1148-wood-edges/wide-20/rik-from-sea.png
+  drawn from the sea, looking from bearing 135, 2772 m across from -1386 m, 1.15 m a pixel (before above, after below): rik-from-sea.png (not kept)
   drawn from the sea, looking from bearing 135, 500 m across from 300 m, 0.21 m a pixel (before above, after below): docs/research/experiments/1148-wood-edges/wide-20/rik-from-sea-close.png
   a section 240 m long and 20 m wide from (-561, -161) toward bearing 45, 1:1, ticks every 10 m, the bar under it green in the wood and tan on open ground: docs/research/experiments/1148-wood-edges/wide-20/rik-section.png
   from above, 1 m a pixel, north up, before left and after right, each canopy tree a dot from pale yellow (short) to dark green (the tallest, 23 m), the section's line red: docs/research/experiments/1148-wood-edges/wide-20/rik-plan.png
@@ -105,7 +105,7 @@ world seed 1, weather from (0.92, -0.40); the edge's reach D = 20 m, a tree at t
   plants standing in the trail's clearing, the view's or the landing's: before 0, after 0
   the ground read at a point (Read: height, slope, rock, ground) laying all 2500 tiles and the trail: flag off 180879, on 271144 (+50%)
   the skyline from the sea (the highest top in each 4 m column), its mean change in m, by the bearing looked from: 0: 0.8, 45: 0.5, 90: 0.5, 135: 0.4, 180: 0.8, 225: 0.5, 270: 0.5, 315: 0.4
-  drawn from the sea, looking from bearing 180, 2749 m across from -1375 m, 1.15 m a pixel (before above, after below): docs/research/experiments/1148-wood-edges/wide-20/niras-from-sea.png
+  drawn from the sea, looking from bearing 180, 2749 m across from -1375 m, 1.15 m a pixel (before above, after below): niras-from-sea.png (not kept)
   drawn from the sea, looking from bearing 180, 500 m across from -132 m, 0.21 m a pixel (before above, after below): docs/research/experiments/1148-wood-edges/wide-20/niras-from-sea-close.png
   a section 240 m long and 20 m wide from (495, 47) toward bearing 45, 1:1, ticks every 10 m, the bar under it green in the wood and tan on open ground: docs/research/experiments/1148-wood-edges/wide-20/niras-section.png
   from above, 1 m a pixel, north up, before left and after right, each canopy tree a dot from pale yellow (short) to dark green (the tallest, 18 m), the section's line red: docs/research/experiments/1148-wood-edges/wide-20/niras-plan.png
