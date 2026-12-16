@@ -4,7 +4,7 @@
 
 - **Is:** `Boat.Patches` (R17), below.
 - **Faces:** `PatchShare` (what the network sends of a thing's patches). **May reference:** `Boat.World` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
-- **Shaders:** none (`PatchCells.compute`, which draws them on the kit, is the land's). **Tests:** `core/Tests.Patches/` (1 file, `PatchesTests`, and `PatchCostTests`: the rules alone); the patches on the real boats, huts and weather in `core/Tests.Integration.Patches/` (T141: `PatchCutTests`, `PatchFireTests`, `PatchPackTests`, `PatchRulesTests`, `PatchWeatherTests`, and `PatchPackCostTests` from `Tests/`); its Unity tests in `Tests/`, its own test assembly `Boat.Patches.Tests` (R26): `PatchCostTests`, `PatchPackCostTests`. **Scene part:** none.
+- **Shaders:** none (`PatchCells.compute`, which draws them on the kit, is the land's). **Tests:** `core/Tests.Patches/` (1 file, `PatchesTests`, and `PatchCostTests`: the rules alone); the patches on the real boats, huts and weather in `core/Tests.Integration.Patches/` (T141: `PatchCutTests`, `PatchFireTests`, `PatchPackTests`, `PatchRulesTests`, `PatchWeatherTests`, `HutFireTests`, `VillageKeptTests`, and `PatchPackCostTests` from `Tests/`); its Unity tests in `Tests/`, its own test assembly `Boat.Patches.Tests` (R26): `PatchCostTests`, `PatchPackCostTests`. **Scene part:** none.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`. The rest of this file is its detail and its gotchas.
 
 The patches' rules, plain C# built in the core (`core/World/World.csproj` takes every file here) and tested there
@@ -136,7 +136,7 @@ The study behind it: `docs/design/studies/5e-effects-engine.md`; the user's answ
   the ship her patches when she is laid (`OwnRafts.Update`). Two players (Mac, `make/net.mjs <folder> 170 local fire`,
   `Net/NetFireTest`): a fire the guest lit, the same hash at the same patch step on both 13 of 13 (again after the guest
   dropped its patches and asked 90 s in); 9.3 kB a second sent while 300 to 800 burned, 38.7 kB a second over two
-  minutes up to 5,538 burning; the whole set 18.5 kB before the fire and 45.6 kB with 3,959 burning. Not yet: the save.
+  minutes up to 5,538 burning; the whole set 18.5 kB before the fire and 45.6 kB with 3,959 burning. The save: `PatchThings` (X30, below).
 - **Unity's half (as planned):** one `HostPatchShare` a thing with patches; the host calls `PatchFire.Step` and sends `Due()` to
   every guest (reliable and in order), and `ForJoiner()` to one who joins; a guest calls `Take` on what comes and
   never steps; a guest's torch, lantern and bucket go to the host as the hands' other deeds do (when `WorksThemOut`
@@ -178,8 +178,8 @@ the same numbers. The tables before and after: `docs/design/studies/fire-X20/REA
 - Drawn by the kit's own material (`../../../../docs/building-kit.md`, "Its own material"): a 3D texture of 55 x 104
   x 116 cells of 25 cm in her frame on the graphics card, each patch owning its cell and the empty cells round it
   (worked out once), and only the cells whose patch changed sent each 0.25 s (`KitPatchCells.Scatter`). Flames at up to
-  90 burning patches and smoke or steam at up to 14 smoking or steaming ones every 0.1 s, a point light at the fire's
-  middle. The sail reads the same cells through the kit's fragment (`Sail.shader`), its patches reaching 3 cells round them as the cloth billows. A burnt edge is a ragged char line across a cell (the cells blended, a noise at the edge). A patch burnt through is cut away where something drawn lies past it (`PatchesShown.Openings`, the cell's alpha 160): a deck above her lower deck opens onto the deck or room below, and a sail's cloth; elsewhere (her lower deck over the hold, her hull, her walls) it is a dark charred void, as the hold and her hull are not drawn from inside, so a hole never shows the sea or its bed (X20, the glossary's patch); the soaked deck at 0.36 of the dry's colour. Flames are stretched along their rise, stirred by a noise, white-yellow to orange to dark red as they burn out, two a burning patch shown, jittered by the patch and the moment (the user: "soft round blobs" before).
+  90 burning patches and smoke or steam at up to 10 smoking or steaming ones every 0.1 s, a point light at the fire's
+  middle. The sail reads the same cells through the kit's fragment (`Sail.shader`), its patches reaching 3 cells round them as the cloth billows. A burnt edge is a ragged char line across a cell (the cells blended, a noise at the edge). A patch burnt through is cut away where something drawn lies past it (`PatchesShown.Openings`, the cell's alpha 160): a deck above her lower deck opens onto the deck or room below, and a sail's cloth; elsewhere (her lower deck over the hold, her hull, her walls) it is a dark charred void, as the hold and her hull are not drawn from inside, so a hole never shows the sea or its bed (X20, the glossary's patch); the soaked deck at 0.36 of the dry's colour. Under the game's fire (B, X38) her flames are the baked sheet, a few big masses over her burning decks (`PatchesShown.Masses`) and small tongues down her sides; how they look: `../Land/CLAUDE.md`, "How fire looks".
 - The debug page: "Light a fire on the ship's deck", "Wet the ship's deck", "Put the ship's fire out". The bench's
   `ship-fire` view (named only) lights 500 patches across her decks and holds the fire still (`LightAcrossDeck`).
 - Costs (Mac, Editor, 500 burning): `PatchesShown.Update` 0.12 ms a frame. In a build at 2560x1440 the ship's view
@@ -201,8 +201,8 @@ the same numbers. The tables before and after: `docs/design/studies/fire-X20/REA
   each mast, as set). Each patch is at its place in the hull's frame (+z forward, +x to starboard, +y up), with its
   column and row on its part (`SpotOf`).
 - **`BuildingPatches`** (`Scripts/Land/`): `Hut(HutPlan.Hut)` (the woven wall round, its doorway open, the thatch from
-  the eaves to the peak) and `Dock(walk, length, head, depth)` (the walk and the head; the piles whole). The village
-  has no smokehouse yet.
+  the eaves to the peak) and `Dock(walk, length, head, depth)` (the walk and the head; the piles whole). The smokehouse is cut as a hut (X30,
+  `VillagePatches`).
 - **`ShapeHash`**: a cut's own hash (its skins, places to the millimetre, links); `PatchCutTests` holds that each cut
   twice is the same, and prints each thing's count.
 

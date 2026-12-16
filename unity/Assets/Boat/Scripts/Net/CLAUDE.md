@@ -18,7 +18,7 @@ GameObjects, one player hosting.
   Services (Core, Authentication, Multiplayer), Vivox, Collections and the Input System (push to talk): no other
   assembly lists Netcode but the runs.
 - **Shaders:** none. **Tests:** its Unity tests in `Tests/`, `Boat.Net.Tests`: `VoiceTests`; its core tests in
-  `core/Tests.Net/` (`NetVersionTests`). **Scene parts:** `Editor/NetPart.cs` and `Editor/NetBoatsPart.cs`, the
+  `core/Tests.Net/` (`NetVersionTests`, `HostClockFollowTests`). **Scene parts:** `Editor/NetPart.cs` and `Editor/NetBoatsPart.cs`, the
   Editor's (they name Netcode, which `Boat.Parts` does not list).
 - **Prove a change:** `node tools/work/lint.mjs`, `node tools/make/compile.mjs build`, `node tools/make/build.mjs`,
   then two players (`make/net.mjs <folder> 40 local breeze`, `ashore`, `ship`) and the modes the change touches.
@@ -86,9 +86,9 @@ hosting and one joining (the joiner takes the tiller), and prints whether they
 agree: at each moment of the joiner's report against the host's at the same clock, every boat both name within 2 m,
 its heading within 10 degrees and its rudder within 10 of the host's (the host's between its two reports), every
 player within 2 m of the way the host had it between those two reports (a boarding or a deed's put is a step, not a
-slide), the hour within 0.05 h of the host's span (the gong moves the day on at one shared moment, B276) (`reports.agree`, T55; a moment across a skip or a raft's jump left out);
+slide), the hour within 0.05 h of the host's span (the gong moves the day on at one shared moment, B276) (`reports.agree`, T55; a moment across a skip or a raft's jump left out, a player within 2 s (`JumpSettles`) of a jump either copy shows, and the joiner's reports while its shared clock is held and for 2 s after it runs on, counted in the line (T161); a report the joiner wrote twice is read once (B423));
 one over fails the run (exit 1), as does any printed line saying FAIL (`reports.failing`, B386: a pennant's FAIL
-once exited 0). Before T55 it passed whenever both wrote a report. Each copy writes its report every real second and, while the game is hurried, at every half second of the shared clock (B350; unhurried, a joiner's first frame after taking the host's clock would report its players not yet placed); since T160 a report names another machine's player only once it is placed (`NetSailor.Placed`: before its first `LateUpdate` its eyes stood at the world's middle, and the joiner's first report had the host 14 to 25 m from where the host was, failing `net.mjs` in its first seconds): hurried at 6 to 7 times, a report a real second left the host's rows 6 to 7 game seconds apart, and the raft rolling and yawing in a swell between two of them, taken as a straight line, stood 2.25 m and 11.4 degrees off the joiner's, though the two copies at the same moment were within 1.23 m. It passes `-aboard`, copies the save folder and the settings aside
+once exited 0). Before T55 it passed whenever both wrote a report. Each copy writes its report every real second and, while the game is hurried, at every half second of the shared clock (B350; unhurried, a joiner's first frame after taking the host's clock would report its players not yet placed); since T160 a report names another machine's player only once it is placed (`NetSailor.Placed`: before its first `LateUpdate` its eyes stood at the world's middle, and the joiner's first report had the host 14 to 25 m from where the host was, failing `net.mjs` in its first seconds): hurried at 6 to 7 times, a report a real second left the host's rows 6 to 7 game seconds apart, and the raft rolling and yawing in a swell between two of them, taken as a straight line, stood 2.25 m and 11.4 degrees off the joiner's, though the two copies at the same moment were within 1.23 m. It passes `-aboard` for the modes that begin aboard, copies the save folder and the settings aside
 before and puts them back after, and takes the graphics lock. `stopGames`
 stops only this clone's build, by its path, never another clone's.
 
@@ -98,7 +98,7 @@ stops only this clone's build, by its path, never another clone's.
 - `make/net.mjs <folder> 30`: the everyday check: two players and a rudder at 35
   degrees.
 - `build` (90): the two build the raft together by script
-  (`Net/NetBuildTest`: each carries a part to the frame, one is dropped and
+  (`Net/Runs/NetBuildTest`: each carries a part to the frame, one is dropped and
   taken again, both reach for one part at the same moment, the host lays the
   rest). Prints whether they agreed on every part, how far apart they had a
   part lying still, how near a carried part was to its carrier, that both made
@@ -114,24 +114,24 @@ stops only this clone's build, by its path, never another clone's.
 - `online` alone (45): two players meeting through Relay by a join code, and the voices
   tried (a recording played into the host's, the joiner's level heard).
 - `jump` (70): the host lays the raft alongside the dock's head and ties it;
-  the joiner jumps onto the dock and back (`Net/NetJumpTest`). Prints where the
+  the joiner jumps onto the dock and back (`Net/Runs/NetJumpTest`). Prints where the
   joiner came down each time and how often, at the same moments of the shared
   clock, the host had it where it was (raft, ashore, water), and how far apart.
 - `torch` (120): the host moves the hour on to the night; the joiner takes the
   dock's lit torch, carries it aboard, lets it go over the side, takes a spare,
   lights it at the fire and stands it in the ground; the host saves, puts it
-  out and moves it, and loads (`Net/NetTorchTest`). Prints what each did, the
+  out and moves it, and loads (`Net/Runs/NetTorchTest`). Prints what each did, the
   torches lit and put out, and how often at the same moments of the shared
   clock both machines had every torch in the same state, place and flame.
 - `rest` (90): both aboard the raft at sea; the joiner, then the host, sits on its side's edge, lies back,
-  sits up and walks in (`Net/NetRestTest`). Prints, by the shared clock, how often both machines had each
+  sits up and walks in (`Net/Runs/NetRestTest`). Prints, by the shared clock, how often both machines had each
   player in the same pose and edge and how far apart its eyes' height was; each saves a picture of the other
   sitting and lying in its film folder (`host-sees-the-joiner-*.png`, `joiner-sees-the-host-*.png`).
 - `hurry` (90): both aboard the raft, laid `NetHurryTest.Out` (9 km, C72: the open sea, eight times; 600 m before) off the village's dock facing away; both sit and the game
-  hurries (B131, `Net/NetHurryTest`) for `SitFor` (600 s of game time, C72: long enough for dawn or dusk and a change of wind to be told on both), then the host stands. Run it 200 s. Prints the host's `HURRY` lines and, by the shared
+  hurries (B131, `Net/Runs/NetHurryTest`) for `SitFor` (600 s of game time, C72: long enough for dawn or dusk and a change of wind to be told on both), then the host stands. Run it 200 s. Prints the host's `HURRY` lines and, by the shared
   clock, how often both machines had the same multiplier and how far apart they had the raft, and what each machine told (C72).
 - `sleep` (100, L16): the host moves the hour to 20:00; each player takes a hut's bed by look and hand
-  (`Net/NetSleepTest`, which adds itself on `-net-test-sleep`), the joiner first; once both lie the night passes, and
+  (`Net/Runs/NetSleepTest`, which adds itself on `-net-test-sleep`), the joiner first; once both lie the night passes, and
   150 s of the world on the host stands. Prints the host's `PASSING` lines, how fast the world ran with one lying and
   with both, where each machine's hour was as it stopped, and how far apart the hours ever were (`reports.sleep`).
 - `games` (120, G2, G3): at fixed moments of the shared clock both tie ribbons on the game post, hold it (three
@@ -140,7 +140,7 @@ stops only this clone's build, by its path, never another clone's.
   filming (`hostfilm/race-*.png`, then `stake-notch.png`). Prints each player's steps, the host's `POST` and `BELL`
   lines and both machines' posts at the end (`reports.games`).
 - `chart` (80, H11): each player is set before the village's lectern and takes the chart up by hand
-  (`Net/NetChartTest`); each machine logs each second its chart's text (a hash), its islands, whether it holds it and
+  (`Net/Runs/NetChartTest`); each machine logs each second its chart's text (a hash), its islands, whether it holds it and
   whether it sees the other hold it (`reports.chart`).
 - `city` (90, C40): both copies started with `-city` meet in the city's own scene (`../City/CLAUDE.md`).
 - `citywalk` (260, C40): both copies started with `-city -city-walk-street` walk the same 300 m of the city's route from
@@ -155,51 +155,51 @@ stops only this clone's build, by its path, never another clone's.
 - `fire` (170, X17): the host lays the ship and both board her; the guest lights a fire on her deck (its deed goes to
   the host); each machine logs the patches' hash every second and at every 40th patch step, how many burn and the bytes;
   90 s in the guest drops its patches and asks for the whole set; at 100 s both picture her deck from beside its middle
-  (`Net/NetFireTest`, `reports.fire`).
+  (`Net/Runs/NetFireTest`, `reports.fire`).
 - `villagefire` (180, X18): both stand in the village; the host lights the first hut at its doorway; each machine logs
   that hut's patches' hash every second, how many burn and are burnt and whether its roof is gone; 90 s into the fire the
   guest drops its copy and asks for the whole set (`VillagePatches.AskAgain`) (`Net/Runs/NetVillageFireTest`,
   `reports.villageFire`).
 - `spar` (140, B334): the host breaks the raft's mast and gives it its spare spar; the joiner steps the spar
-  (`Net/NetSparTest`): since B334 a joiner's spar is asked of the host (`ISharedBoat.AskStep`, `NetBoat.StepRpc`)
+  (`Net/Runs/NetSparTest`): since B334 a joiner's spar is asked of the host (`ISharedBoat.AskStep`, `NetBoat.StepRpc`)
   and the mast stands on both 5 s later (before, it stood on the joiner's for a moment and came back broken). Then ten
   times both reach for one bundle on the deck in the same moment and the joiner lets go 0.6 s later: the host keeps
   it 10 of 10 (8 before: the joiner's let-go tore it from the host's hand). The host acts on a drop, lay, put aboard,
   hang, stand, fit, shelve or stamp only for the player who holds the thing (`NetWorld.HeldBySender`, a `NET refused`
   line otherwise). Lashing is shared since B340: `lash` below.
 - `lash` (120, B340): the host lays the first own raft alongside the raft and gives the raft its spare spar; the
-  joiner takes the spar and lets it go looking at the own raft (`Net/NetLashTest`), which asks the host to lash them
+  joiner takes the spar and lets it go looking at the own raft (`Net/Runs/NetLashTest`), which asks the host to lash them
   (`NetBoat.LashRpc`); each machine logs `NET LASH` every 10 s for a minute (lashed, the beams, the own raft's metres
   from where it was lashed in the raft's frame), then the host saves, snaps the beams, loads, and each logs again.
-- `land` (150, L17): things left on land stay there (`Net/NetLandTest`, `../Land/CLAUDE.md`); prints its NET LAND
+- `land` (150, L17): things left on land stay there (`Net/Runs/NetLandTest`, `../Land/CLAUDE.md`); prints its NET LAND
   lines: each beach thing's place laid, 6 km off, back and loaded, and where each machine has the far bundle and sail.
 - `leave` (70, B333): both aboard; the host launches the village's canoe, hurries the world 30 times for 20 s (ten
   minutes) and leaves the session; the joiner, begun with a save of its own (`net.mjs` writes it into the joiner's
   save folder), logs how far its world's clock jumped as the session ended and the canoe's step before and after, then
-  quits by the menu's Quit (`Net/NetLeaveTest`). Prints the jump (0 since B333: `NetWorld.OnNetworkDespawn` keeps the
+  quits by the menu's Quit (`Net/Runs/NetLeaveTest`). Prints the jump (0 since B333: `NetWorld.OnNetworkDespawn` keeps the
   world's time across the switch to this machine's own clock; -6.3 s before) and whether the joiner's own save is the
   same text after (it is since B333: a world that came from a host is never saved over the player's own, `../Play/CLAUDE.md`). The
   agreement of the two copies is printed but not judged (the session is hurried and ends).
 - `prints` (80): both begin wrecked; the joiner walks along the starting
   island's beach above the waves for 14 s, then along the wash for 8 s
-  (`Net/NetPrintsTest`). Prints, by the shared clock, how many of the
+  (`Net/Runs/NetPrintsTest`). Prints, by the shared clock, how many of the
   joiner's footprints each machine had, how far apart the host's were from
   the joiner's own (the same foot, within 0.5 m), and how many the sea took
   on each.
 - `trunks` (60, L15): both begin wrecked; once the islands are raised each machine finds the same two palms nearest the
   raft's site, the joiner walks at the nearest and the host at the next from 3.5 m off, looking at its trunk, for 8 s
-  (`Net/NetTrunksTest`, which adds itself). Prints how near each machine had each player come to its palm's middle.
+  (`Net/Runs/NetTrunksTest`, which adds itself). Prints how near each machine had each player come to its palm's middle.
 - `castles` (70): both begin wrecked; the joiner holds a hand on the sand
   above the waves for 4 s, takes the wreck's mould, lets it go on the mound
-  and walks into the castle (`Net/NetCastleTest`). Prints how high each
+  and walks into the castle (`Net/Runs/NetCastleTest`). Prints how high each
   machine had the mound, whether each saw the castle stamped and knocked
   down, at how many moments of the shared clock both had the same heaps, and
   where each had the mould.
 - `shelf` (60): both aboard off the village; each is set by the shelf of moulds
   and takes one by hand, then the joiner lets its own go at the shelf
-  (`Net/NetShelfTest`, B231). Prints which mould each took and which the other
+  (`Net/Runs/NetShelfTest`, B231). Prints which mould each took and which the other
   saw in its hand, and how many lay on the shelf on each machine.
-- `own` (1000): each player asks for a raft of their own (B182, `Net/NetOwnRaftTest`), the joiner's ask going
+- `own` (1000): each player asks for a raft of their own (B182, `Net/Runs/NetOwnRaftTest`), the joiner's ask going
   to the host; the host sets a fresh wind by hand, runs the game twice over and sails both on opposite beam
   reaches (`Autopilot`) until they are 1 km apart, each player aboard their own, then back until they meet.
   Prints, by the shared clock, how far apart the two machines had each raft, how far the rafts got from each
@@ -213,7 +213,7 @@ stops only this clone's build, by its path, never another clone's.
   joiner's files `client2.txt`, `client2.log`, `client2film` (`--three` works with any mode: a second joiner with
   the joiner's flags, compared with the host as the first is). The first joiner strikes the dock's bell (a raft comes
   to the berth); the second strikes it while the berth is taken (flat), then boards that raft and casts it off; the
-  host sails it off; the first strikes again and boards the second raft (`Net/NetDockTest`). Each machine logs every
+  host sails it off; the first strikes again and boards the second raft (`Net/Runs/NetDockTest`). Each machine logs every
   own raft twice a second: where, tied, resting, kinematic, owner, and over the half second its path frame to frame,
   its largest step and how often it turned back (`reports.dock`: a flicker is 4 or more turns with a step over 5
   cm), how often it heard the bell rung and flat, and films the dock (40 pictures 0.1 s apart from 26 s). A raft of
@@ -223,33 +223,33 @@ stops only this clone's build, by its path, never another clone's.
   many, the ship's post's number and place, the sum of their places); the joiner takes a picture of her from the dock's
   head (`clientfilm/joiner-sees-the-pier.png`) and walks from there along the pier, up the gangway and up the stair to
   her wheel five times (`NetShipTest.Walks`); once the host has seen it aboard for 15 s (or after 420 s) the host casts
-  her off, sets its sails and holds it 100 degrees off the wind, the joiner its own mast's (`Net/NetShipTest`). Prints
+  her off, sets its sails and holds it 100 degrees off the wind, the joiner its own mast's (`Net/Runs/NetShipTest`). Prints
   whether the two machines' posts are the same, what the joiner saw alongside, its walks to the wheel dry, at how many
   moments of the shared clock both had it laid, how far apart, both players aboard it on both machines, and its speed
   under sail.
 - `shiprow` (130, B349): the host lays the ship alongside her pier, casts her off, takes the oars at her rowing station and
-  rows ahead 50 s, then backs every oar 20 s (`Net/NetShipRowTest`, which adds itself on `-net-test-ship-row`); the joiner
+  rows ahead 50 s, then backs every oar 20 s (`Net/Runs/NetShipRowTest`, which adds itself on `-net-test-ship-row`); the joiner
   flies off her starboard side looking at her and films her (`clientfilm/rowed/`). Prints, by the shared clock, how far
   apart the two machines had the oars' efforts, her speed and the first oar's sweep, and her speed ahead on each.
 - `shipwheel` (150, B359): the host lays the ship alongside her pier, furls her and boards her; the joiner boards her,
   takes her wheel and nothing else, presses forward twice (her painter cast off and her sails made on the host), steers
-  her 100 degrees off the wind by A and D for 70 s, presses back twice and lets go (`Net/NetShipWheelTest`, which adds
+  her 100 degrees off the wind by A and D for 70 s, presses back twice and lets go (`Net/Runs/NetShipWheelTest`, which adds
   itself on `-net-test-ship-wheel`). Prints, by the shared clock, how far apart the two machines had her place, heading
   and sails' set, at how many moments their order differed, and the host's orders in turn.
 - `boats` (90, B335): the host lays the canoe 500 m off the village's dock and boards her, the joiner boards her; the
   ship at her pier and the first own raft with the woven sail, her mast broken and her anchor down; a loose thing aboard
   the canoe and one aboard the ship; save, move the canoe 200 m, put the own raft back as she began, jump to the open
-  sea, load (`Net/NetSaveBoatsTest`, which adds itself on `-net-test-save-boats`). Prints each before and after and
+  sea, load (`Net/Runs/NetSaveBoatsTest`, which adds itself on `-net-test-save-boats`). Prints each before and after and
   the canoe's metres from where she was saved.
 - `skips` (130, B336): the host takes each of the Debug page's places in turn, 12 s apart, and says how far the joiner
-  is from it after each and the boat each is aboard (`Net/NetSkipsTest`, which adds itself on `-net-test-skips`); the
+  is from it after each and the boat each is aboard (`Net/Runs/NetSkipsTest`, which adds itself on `-net-test-skips`); the
   forest island and the crossing take the crew aboard the canoe with the host: a crew member's machine follows a jump onto the boat the host is aboard (`Castaway.Follow`, `FollowTheHost`: it waits up to `FollowWaits`, 1.5 s, for the host's deck to come over), not always onto the raft.
 - `version` (30, B336): the joiner says it is another version (`-net-version 0.0.0-older`); the host refuses it with a
   line naming both versions (`NetVersion`, the version sent in the connection's data: `NetSession.GameVersion`,
   `Application.version` unless `-net-version` names another), and both log it as a NET STATUS line.
 - `switches` (60, T49; the `switches` guard): the host lays the raft 600 m off the village's dock and both board it; the
   joiner lashes the autopilot peg, strikes the gong, makes an offering at the storm shrine, touches the calm stone and
-  lets the peg go, six seconds apart (`Net/NetSwitchesTest`, by `WorldSwitch.Work` and `BoatHelm.AskPeg`, as a hand does).
+  lets the peg go, six seconds apart (`Net/Runs/NetSwitchesTest`, by `WorldSwitch.Work` and `BoatHelm.AskPeg`, as a hand does).
   Prints whether the host had the peg lashed and how near it held its heading, how often each machine heard each
   switch, that the host's day moved on and its storm was called and sent on, and how near the joiner's hour kept.
   In a session the gong (and the Debug page's time) moves the day at the next whole second of the shared clock at
@@ -257,7 +257,7 @@ stops only this clone's build, by its path, never another clone's.
   B276); before, the host moved at once and the joiner a network tick later, and the check failed 7 runs in 10.
 - `far` (200, B145): the host moves the shared clock to a great storm of seed 1 25 km south of home and lays the raft
   there; the joiner holds on aboard in it, the host stands on the village's dock (`farswap`: the other way round).
-  `Net/NetFarTest` adds itself from its own file. Each machine logs `NET FAR` every 5 s for 2 minutes;
+  `Net/Runs/NetFarTest` adds itself from its own file. Each machine logs `NET FAR` every 5 s for 2 minutes;
   `node tools/make/far-storm.mjs <folder>` sets them side by side: the raft's height, tilt and place as each has it, the
   wave height each machine's sea has at it, and how far apart.
 - `citytwo` (330, C77): the host alone started with `-made-islands -sail-in bone:13`, the joiner with neither: the joiner
@@ -269,15 +269,20 @@ stops only this clone's build, by its path, never another clone's.
   more home doors, which the host keeps by the city and takes as its doors are made again (`../City/CLAUDE.md`, "Two
   machines"); `reports.cityAway` says whether all ten are open on both.
 - `ice` (120, W07): the joiner casts a meteor at the ice wall's face, the host one at the nearest berg before it
-  (`Net/NetIceTest`); each logs the broken ice it holds (`IceBreaks.Text`), which must be the same text on both, a bite
+  (`Net/Runs/NetIceTest`); each logs the broken ice it holds (`IceBreaks.Text`), which must be the same text on both, a bite
   and a shattered berg.
 - The pennant check (`reports.pennant`) leaves out moments when the two players are over `PennantSameWindWithin` (250 m, `BoatRig.PennantOwnWindPast`) apart (T160): each machine feels the wind at its own place, and since W21 two players 30 km apart read the raft's pennant 81 degrees apart.
 - `hours` (70, W21): the host moves home's hour to 17:00 at one shared moment; the joiner flies 30 km east and hangs
-  30 m over the sea (`Net/NetHoursTest`). Each logs `NET HOURS` every 5 s of the shared clock (home's hour, the hour
+  30 m over the sea (`Net/Runs/NetHoursTest`). Each logs `NET HOURS` every 5 s of the shared clock (home's hour, the hour
   where its eye is, its place, latitude and the sun's height) and pictures its sky at 45 s (`host-hour.png`,
   `joiner-hour.png`); `reports.hours` says whether home's hour stayed the same on both and each saw its own, three
   hours apart. The report's `hour=` is home's hour (the shared one the agreement compares), `here=` the eye's.
-- Other modes: `pull`, `edge`, `tie`.
+- `hatchlate` (90, B417): the host battens the ship's hatch alone; the joiner joins 40 s later and says whether her
+  hatch is battened on its copy and where its cover lies (`Net/Runs/NetHatchTest`).
+- Other modes: `pull`, `edge`, `tie`; `knock`, `hands`, `fly` (`../Play/CLAUDE.md`); `ashore`, `sandhands`, `haul`,
+  `canoe`, `washupfar` (`../Land/CLAUDE.md`); `meteor`, `rogue`, `lightning`, `iceberg` (`../Meteor/CLAUDE.md`);
+  `icelate` (W27); `standins` (`../Boats/CLAUDE.md`); `valley` (`../ValleyChem/CLAUDE.md`); `citysail`
+  (`../City/CLAUDE.md`). `tools/make/net.mjs`'s own top line names every mode.
 - In a session started by hand: the debug panel's buttons (Esc frees the
   mouse).
 - `tools/measure/weather/pace.mjs net`: two players at the host's pace

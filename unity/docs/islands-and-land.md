@@ -360,8 +360,8 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   view (and any within 120 m, for their shadows) with `Scripts/Look/Shaders/ForestTree.shader` from a buffer of their places
   (`Graphics.RenderMeshPrimitives`, `_Trees`; no instancing variants, which a build strips when no material asks
   for them): whole within 240 m (casting the canopy's shadows, so it is dim under it with the sun's patches through
-  the gaps), plain past it; drawn only while the island itself is shown (within 1.2 km, `Islands.TallShown`), past
-  that `ForestBeacon's` far shape carries the canopy. The shader: lit by the sun through the shadows and the clouds'
+  the gaps), plain past it; drawn only while the island itself is shown (within 1.2 km, `Reach.TallNear`), past
+  that the island's far shape (`Far/FarShapes`) carries the canopy. The shader: lit by the sun through the shadows and the clouds'
   shadows and by the sky (less low on the trunk: on the forest's own material, `Islands.forestTrunks`, 0.75 of it at the
   foot since L13, `_FootLight`, where 0.35 made a trunk's foot as dark as the floor round it, so under the canopy at
   noon the trees' feet could not be seen; the thatch and the home and wreck islands' plants, drawn with the same
@@ -569,7 +569,7 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   its sides, a dark line under the grass's edge, a rut, dry cracks in patches of its middle) exactly where the grass
   stops. Its stones are meshes (`PathStones`, plain C#, scattered from the seed, more at the sides, a hand across at
   most; `PathStonesStep`), drawn as rock and casting their shadows. The grass beside the
-  path stands a little taller; a cut bank beside it grows grass. **The village's ways (C149):** the grass's shells read the village's ways' map (`_VillageWays`, set by `GroundLookStep.Shade`) and edge each way as the hill path is (`WayVerge`: `PathVerge` at the way's own distance and half-width), the land's shader drawing its earth to the same edge; the grass keeps off the village's trodden ground but the ways (`VillageGroundMap.grassOff`, `HomeVillageGround.GrassKeptOff`), while the plants and rocks keep off all of it (`bare`). There is no lifted strip of path mesh any more. Hard shadows only, no shadow of its own. `-no-grass` leaves the shells out (to bench
+  path stands a little taller; a cut bank beside it grows grass. **The village's ways (C149, C172):** each way and the trodden ground at every door and seat go to the path kit as worn paths with the hill path (`HomeVillageGround.Paths`, carried by `VillageGroundMap`, `IslandPlan.WornPaths`), so they are edged as the hill path is; the plants and rocks keep off all the trodden ground (`bare`). There is no lifted strip of path mesh any more. Hard shadows only, no shadow of its own; its sky light, as the ground's, takes the screen's shade, a soft pool under logs, stones and wrecks (X46, `World/GroundShade`; `-no-ground-shade` leaves it off). `-no-grass` leaves the shells out (to bench
   without them). At the settings menu's Detail low (`GrassPlan.FewAt`, F64, the user 2026-12-11) the grass is four
   shells each twice as deep (`GrassShells.Few`): about 12% more frames on the grown home's ridge, the near grass a
   little flatter; medium and high draw today's eight (`GrassFewTests`, core; `tools/views/near/f64-grass-settings-views.txt`). `GrassPlanTests` (core). Pictures: `node tools/views/sky.mjs <folder> tools/views/near/grass-views.txt`.
@@ -975,10 +975,12 @@ Pictures and what the swap needs: `docs/design/studies/island-sizes/home/README.
 
 ## The village (`Scripts/Land/`, D6)
 
-**Laid again fresh, not yet in play (C149):** the starting village's new plan, in plain C# in the island maker
+**Laid again fresh (C149):** the starting village's new plan, in plain C# in the island maker
 (`IslandMaker/City/HomeVillage/`), keeps every piece below at its place and replaces the six round huts with nine homes,
-their households, pads, ways, shore and things; its pictures, the exact moves and what the PC must do to swap it in are in
-`docs/design/studies/home-village-new/README.md`. Until then the village is as this section says.
+their households, pads, ways, shore and things; play lays it (`City/Game/HomeVillageLaid`, `HomeVillageDrawn`, filled
+into the land's face `VillageHomes`): its round huts are the huts walked into below, the long houses, the canoe shed and
+the rest drawn round them (`../Assets/Boat/Scripts/Land/CLAUDE.md`, "Resting places"). Left unfilled, `Village` lays the
+six old huts (`HutPlan.Of`). Its pictures and moves: `docs/design/studies/home-village-new/README.md`.
 
 `Village` builds the home village as it looks:
 
@@ -989,9 +991,9 @@ their households, pads, ways, shore and things; its pictures, the exact moves an
   `dockLength`);
 - the fire and the dock's torches are lit from dusk to dawn by the shared
   hour (the torches are loose things a hand takes, with four spares on a rack
-  by the fire: B83, `Assets/Boat/Scripts/Land/CLAUDE.md`); the fire's smoke stands some 140 m over it day and night (prewarmed, so it is there from the first moment)
-  and leans with the wind, more the higher it has risen, hazed half as much as the land so it is seen over the haze
-  from about two kilometres (`Smoke.shader`, B22, D16); the fire's glow by night is as big to the eye from two
+  by the fire: B83, `Assets/Boat/Scripts/Land/CLAUDE.md`); the fire's smoke rises a few metres day and night (prewarmed, so it is there from the first moment)
+  and streams with the wind, thinning as it goes: about 20 m of height in a calm (B128, `Village.Carry`,
+  `Smoke.shader`); the fire's glow by night is as big to the eye from two
   kilometres as from two hundred metres, and its flicker the same on every machine; the fires show on the
   water (`Sea.shader`'s `_FireAt`);
 - the huts walked into (B234, `HutPlan`, core, `HutTests`): six, 6.5 to 8 m across, the wall 2.45 to 2.6 m, the
