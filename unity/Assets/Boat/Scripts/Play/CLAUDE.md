@@ -494,6 +494,18 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
 
 - `save.json`, from the menu's save and load; written on quitting; a backup
   kept. It holds the anchor and the crew's places among the rest.
+- **Continue on launch (B445, the user's ruling of 2026-12-16):** a build started alone with a save loads it by itself
+  once the start is ready (`PauseMenu.Continuing`, a `SAVE continued on launch` line), so quitting saves the game the
+  player had. **New game** (the menu, alone) is the only thing that starts a fresh world over a save: it asks once
+  ("press again") and starts the game again with `-started-new`, whose world the next save or quit writes. The menu's
+  Quit saves when the run has a save to keep (made, loaded or continued, `keeping`) or when there is no save yet; a game
+  started with `-new-game` (every tool's start, `tools/lib/machine.mjs` `startGame`; `-continue` asks for the continue)
+  and quit leaves the save as it was. The Editor never continues by itself.
+- **No save while a load is under way (B446):** `SaveNow` refuses ("Not saved: your game is still loading."), so the
+  menu's Save and Quit and leaving the game write nothing until the load is done.
+- **No save from a test scene (B447):** a scene with no wreck start (`Castaway`, so the city of bone's own scene from the
+  Debug page) offers no Save, Load or New game and writes nothing ("Not saved: this test scene keeps no save.").
+- `node tools/measure/play/save-guards.mjs` checks the four in a build and the load in the Editor.
 - Leaving the game, however it is left, writes a save only once one has been made or loaded this run
   (`PauseMenu.keeping`; alone or the host): a first-time player who quits in the first minute gets no save they never
   asked for. Load asks once: a second press within three seconds loads. A game saved from the wrecked beginning, loaded

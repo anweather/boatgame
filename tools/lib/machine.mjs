@@ -141,7 +141,8 @@ export function startGame(args, { game = here.game, saves } = {}) {
   if (!existsSync(game)) throw new Error(`no build at ${game}: node tools/make/build.mjs first`);
   clearStalePsoLibrary(game);
   const more = (process.env.BOAT_GAME_ARGS ?? '').split(/\s+/).filter(Boolean);
-  return spawn(game, withOwnSaves([...args, ...more], saves), { stdio: 'ignore' });
+  const fresh = args.includes('-continue') ? args.filter((a) => a !== '-continue') : [...args, '-new-game'];
+  return spawn(game, withOwnSaves([...fresh, ...more], saves), { stdio: 'ignore' });
 }
 
 export function runGame(args, { timeoutSeconds, game = here.game, saves } = {}) {
