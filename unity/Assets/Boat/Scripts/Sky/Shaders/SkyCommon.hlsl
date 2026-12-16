@@ -250,9 +250,8 @@ float3 AirMulti(float r, float muS)
 
 // The sky's radiance in a direction, for sunlight of 1, marched through the air; and how
 // much of the view gets through (for the sun's disc).
-float3 AirSky(float3 view, float3 sun, out float3 through)
+float3 AirSkyAt(float r, float3 view, float3 sun, out float3 through)
 {
-    float r = AtmoGround + max(_WorldSpaceCameraPos.y * 0.001, 0.001);
     float mu = view.y;
     float tg = ToGround(r, mu), tt = ToSphere(r, mu, AtmoTop);
     float len = tg > 0.0 ? tg : tt;
@@ -284,6 +283,49 @@ float3 AirSky(float3 view, float3 sun, out float3 through)
     }
     through = tg > 0.0 ? 0.0 : T;
     return L;
+}
+
+float3 AirSky(float3 view, float3 sun, out float3 through)
+{
+    return AirSkyAt(AtmoGround + max(_WorldSpaceCameraPos.y * 0.001, 0.001), view, sun, through);
+}
+
+TEXTURE2D(_SkyTable); SAMPLER(sampler_SkyTable);
+float _SkyTableOn;
+
+float SkyTableAround(float3 view, float3 sun)
+{
+    float2 v = view.xz, s = sun.xz;
+    float lv = length(v), ls = length(s);
+    return lv < 1e-5 || ls < 1e-5 ? 1.0 : dot(v / lv, s / ls);
+}
+
+float2 SkyTablePlace(float3 view, float3 sun)
+{
+    float zenith = acos(saturate(view.y));
+    return float2(sqrt(saturate(0.5 - 0.5 * SkyTableAround(view, sun))), 1.0 - sqrt(saturate(1.0 - zenith / (PI * 0.5))));
+}
+
+float3 SkyTableView(float2 uv, float3 sun)
+{
+    float k = 1.0 - uv.y;
+    float zenith = PI * 0.5 * (1.0 - k * k);
+    float around = acos(clamp(1.0 - 2.0 * uv.x * uv.x, -1.0, 1.0));
+    float ls = length(sun.xz);
+    float2 flat = ls > 1e-5 ? sun.xz / ls : float2(1.0, 0.0);
+    float2 side = float2(flat.y, -flat.x);
+    float2 across = flat * cos(around) + side * sin(around);
+    return float3(across.x * sin(zenith), cos(zenith), across.y * sin(zenith));
+}
+
+float3 AirSkyOrTable(float3 view, float3 sun, out float3 through)
+{
+    [branch] if (_SkyTableOn > 0.5)
+    {
+        through = AirTransmittance(AtmoGround + max(_WorldSpaceCameraPos.y * 0.001, 0.001), view.y);
+        return SAMPLE_TEXTURE2D_LOD(_SkyTable, sampler_SkyTable, SkyTablePlace(view, sun), 0).rgb;
+    }
+    return AirSky(view, sun, through);
 }
 
 static const float SunLowFrom = 0.1, SunLowEdge = 0.99962, SunLowBright = 6.0;
@@ -328,7 +370,7 @@ float3 Atmosphere(float3 d, float3 sun, float disc)
 {
     float3 through;
     float3 air = OverTheHorizon(d);
-    float3 unheld = AirSky(air, sun, through) * _SkyExposure * _SunColor;
+    float3 unheld = AirSkyOrTable(air, sun, through) * _SkyExposure * _SunColor;
     float3 col = UnderWhite(unheld);
     float low = 1.0 - saturate(sun.y / SunLowFrom);
     float nu = saturate(dot(air, sun));

@@ -17,6 +17,8 @@ public partial class Sky : MonoBehaviour, IAirMaker
     Material IAirMaker.Skybox => material;
 
     public ComputeShader ambientCompute;
+    public Shader skyTable;
+    SkyTable table;
     public Light sun;
     public int seed = DefaultSeed;
     [Tooltip("The cloud layer: the bases, and the tallest tower's top (m).")]
@@ -306,6 +308,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         nextRegion = 0f;
         bakeRow = -1;
         Apply();
+        FillTable();
         Gust();
         EnvironmentAsPlayed();
     }
@@ -390,6 +393,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         Shader.SetGlobalFloat(FromPassId, 0f);
         Shader.SetGlobalFloat(StepScaleId, 0.35f);
         Apply();
+        using (Cost.Of("Sky.Table")) FillTable();
         Gust();
         FogWall();
         if (Application.isPlaying && probe != null && GameClock.Reached(nextProbe) && !noProbe)
@@ -501,6 +505,17 @@ public partial class Sky : MonoBehaviour, IAirMaker
 
     // The weather and the clock into the shader: how much cloud, how far it has drifted, where the sun is;
     // and the weather where the player is into the sea, the light and the haze.
+    void FillTable()
+    {
+        if (SkyTable.On && skyTable != null)
+        {
+            table ??= new SkyTable(skyTable);
+            var eye = Camera.main;
+            table.Fill(eye != null ? eye.transform.position.y : 2f);
+        }
+        else SkyTable.Off();
+    }
+
     void Apply()
     {
         // The clouds drift the steering way (the way the pressure systems go, fixed by the seed) at a
