@@ -15,11 +15,11 @@ The boats' plain plans (`BoatDesign`, `HullPlan`, `HullShape`, `HullWater`, `Fin
   land (`../Land/`, which meets every boat through `LandFaces`) or the player (the boats ask the crew's face, below).
 - **Faces:** it wears the land's (`ILandBoat`); its own for the crew are `ICrew`, `ICrewMember`, `IBoards`, and `Crews` in
   `Boat.World`. It names nothing of the game's assembly (0 upward crossings, R20). **May reference:** `Boat.World`,
-  `LandPlan`, `Save`, `Sky`, `Air`, `Far`, `Sea`, `Look`, `Land`, `Patches`, `BoatPlan`; no package (its `.asmdef`, held to
+  `Materials`, `LandPlan`, `Save`, `Sky`, `Air`, `Far`, `Sea`, `Look`, `Land`, `Patches`, `BoatPlan`; no package (its `.asmdef`, held to
   `tools/work/modules.txt` by the lint).
-- **Shaders:** `Shaders/`: `Sail.shader` with `SailSeeThrough.hlsl` (it includes the material library's `KitPatches.hlsl`),
-  `HullMask.shader`. **Tests:** `core/Tests.Boats/` and the ship's `core/Tests.Ship/`; its Unity tests in `Tests/`, its own test assembly `Boat.Boats.Tests` (R26): `GripsTests`, `SeaAndHullTests`, `BoatRideTests`, `HullHoleMarkTests`, `LoomTests`, `MadeSeaTests` (R27: in an empty
-  scene the raft handed a flat sea at 12 m with a fresh wind floats on it and sails 86 m in 30 s; `Boat.theSea`, `Hull.theSea`). **Scene part:** `Editor/`: `BoatsPart`, `BoatPhysicsPart`, `OwnRaftsPart`, in `Boat.Parts` by
+- **Shaders:** `Shaders/`: `Sail.shader` with `SailSeeThrough.hlsl` and `SailCloth.hlsl` (the cloth's panels, C180; it includes the material library's `KitPatches.hlsl`),
+  `HullMask.shader`. **Tests:** `core/Tests.Boats/` and the ship's `core/Tests.Ship/`; its Unity tests in `Tests/`, its own test assembly `Boat.Boats.Tests` (R26): `GripsTests`, `SeaAndHullTests`, `BoatRideTests`, `HullHoleMarkTests`, `HullsAheadTests`, `LoomTests`, `MadeSeaTests` (R27: in an empty
+  scene the raft handed a flat sea at 12 m with a fresh wind floats on it and sails 86 m in 30 s; `Boat.theSea`, `Hull.theSea`). **Scene part:** `Editor/`: `BoatsPart`, `BoatPhysicsPart`, `OwnRaftsPart`, `BoatWorkbenchPart`, in `Boat.Parts` by
   `Editor/Boat.Parts.asmref` (the network's boats' part, `NetBoatsPart`, stays with the network: it names `NetBoat`).
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs
   build`; `node tools/check/sailing.mjs`; the quick scripted run's hash; two players with the ship.
@@ -171,7 +171,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   hull or a kept collider, are counted apart); `kit-shots.mjs <folder> carried` pictures them on the dock's head.
 - **The rowing place (B318, the user: "it's hard to grab them both"):** every boat with oars (the raft, the canoes, the
   ship) has one more handle, `Grip.Rowing`, laid by `BoatGear.BuildHandles` between its two oars' grips at the oars' place
-  (`BoatRowing.Place`; on a raft a small seat beside it, `RowingSeatAft`). One hand closing on it takes both oars at once,
+  (`BoatRowing.Place`; on a raft a small seat beside it, `BoatRowing.SeatAft`). One hand closing on it takes both oars at once,
   the port oar in the left hand and the starboard in the right (`Sailor.TakeTheOars`, only with both hands empty and
   both oars free), and the hands row as before; the oars stay held while that one hand stays closed
   (`Sailor.OarsTakenBy`, `AtTheOars`), and opening it lets both go. One oar alone is still taken by looking at it.
@@ -251,7 +251,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   strain and snapping, the ground's touch and the look; `Boat.Sail`, `Oars`,
   `Rudder`, `Motor`, `Anchor`, `Bilge` and the flight and strain numbers are the
   step's. The mast's limit is the step's `MastStrength`: the design's, or under the woven sail
-  `BoatDesign.MastStrengthUnder(SailCloth.Woven)` (B183; `BoatRig.Fit`, `CoreBoat.Fit`). In the core `core/World/CoreBody.cs` is a plain rigid body (Unity's
+  `BoatDesign.MastStrengthUnder(SailCloth.Woven)` (B183; `BoatRig.Fit`, `CoreBoat.Fit`); the mast feels `Sail.MastFeels` (1.5) of the sail's `Drives` (4) shares of drive along the hull (`Sail.Carried`, B398). In the core `core/World/CoreBody.cs` is a plain rigid body (Unity's
   mass, centre of mass and principal inertia, gravity, PhysX's damping, stepped
   by semi-implicit Euler at the project's 0.0125 s, no collisions; the dry
   inertia from the collider's shell, `HullPlan.Shell(d, 8, 3)`, about the
@@ -361,8 +361,8 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   autopilot, the peg and the debug helm trim every sail. B256, `measure/boats/polar.mjs Ship --wind 2 --masts n` (fresh wind, knots
   from 40 to 180 degrees off it): one sail 2.8 to 5.7; two (the middle and the fore) 5.4 to 7.4, and it pulls off its
   course upwind (the fore sail pushes the bow away); all three 6.6 to 10.4 (before B256 8.1 to 9.3). In the scene stowed (`OwnRafts.ship`, made by the
-  builder, shared as any boat by `NetBoat`); the menu's Debug page lays it off the dock's head on water 2.5 m deep
-  over its keel and boards you (`OwnRafts.ShipForMe`, `LayShip`, `OwnRaftPlan.ShipOff`, host or alone). The dock's bell
+  builder, shared as any boat by `NetBoat`); the menu's Debug page lays it alongside its own pier (B306, below)
+  and boards you (`OwnRafts.ShipForMe`, `LayShip`, `OwnRaftPlan.ShipPier`, host or alone). The dock's bell
   would bring it to the berth first (`OwnRafts.Brings`) once `OwnRafts.ShipUnlocked` is set, which it is not: the berth
   is made for a raft and too small for it. Saved (B257, save version 17: `OwnRafts.SaveShip`, `LoadShip`;
   `measure/land/landing.mjs ship`). `measure/boats/polar.mjs Ship`: in a fresh wind (level 2) 7 to 9.3 knots
@@ -552,7 +552,8 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   and mostly runs off; `Bilge.DeckedShare` (a quarter; `DownTheHatch`) of it goes below (`OverTheSide`), or
   `BattenedShare` (3%) with her hatch battened down (B415, the user's ruling: `Bilge.Battened`; the hatch cover is a
   handle, `Grip.Hatch`, by the hatch: taken, it battens the hatch or opens it, `BoatGear.Batten`, its cover drawn over the
-  hatch or lying beside it, shared as the peg is, `NetBoat.battened`; not saved, and it does not stop a body on the stair).
+  hatch or lying beside it, shared as the peg is, `NetBoat.battened`; saved, B417: `SaveGame.shipBattened`, version 28; battened, it stops a body
+  climbing the stair where its head meets the main deck, `ShipWalk`'s `hatchShut`; `make/net.mjs <folder> 90 local hatchlate`).
   Battened and on her sea anchor bow to the sea she rides a great storm's freak wave over with green water on her deck;
   open, the same wave founders her (`tools/measure/play/freak.mjs --cone [--battened]`). A crest
   breaking aboard (`Broke`) comes in whole, as before, so left beam-on in a great storm with nobody pumping she is still
@@ -893,14 +894,12 @@ knots), not the wheel's. Rowed slower than her rudder grips, the wheel steers th
 The user (2026-11-29): "I just wanna be able to move the damn ship". One hand on her wheel sails her (`WheelOrders`, plain,
 in the core, run by `BoatStep` on a design with `wheel`): A and D steer as before; W and S give her crew an order
 (`SailOrder`: furled, half sail, full sail), the hand's forward and back reaching the host as the wheel holder's
-`ICrew.Throttle` (`Sailor.Work`, `NetSailor`'s work line), one step a press and one more each `RepeatAfter` (0.8 s) held,
-the first from how her sails are set (`WheelOrders.Nearest`). Each physics step `WheelOrders.Work` hauls each sail toward
+`ICrew.Throttle` (`Sailor.Work`, `NetSailor`'s work line), moving how much sail is wanted (B371, below),
+the first move from how her sails are set (`WheelOrders.MostSet`). Each physics step `WheelOrders.Work` hauls each sail toward
 the order's set at `HaulRate` (0.35 a second, the halyard's own) and trims its sheet to `Sail.BestSheet` at `TrimRate`
 (40 degrees a second), skipping a sail whose sheet or halyard a hand holds or a guest trimmed within
-`BoatHelm.HandTrimHolds` (1 s; `BoatStep.SailHeld`, `BoatHelm.TrimmedByHand`). In a calm (under `Calm`, 1.5 m/s) or a foul wind
-(within `FoulWithin`, 50 degrees, of her bow, until she is `FairPast`, 60, off) with sail ordered, her sails come in and
-her crew row (`row` half or whole for half or full sail, so B354's floor and B343's wheel on the oars hold); furled,
-nobody rows. Sail ordered while she is tied casts her painter off (`WheelOrders.CastOffAsked`, `BoatHelm.WorkTheWheel`, a
+`BoatHelm.HandTrimHolds` (1 s; `BoatStep.SailHeld`, `BoatHelm.TrimmedByHand`). The wheel never rows her: her oar place does
+(B371, below). Sail ordered while she is tied casts her painter off (`WheelOrders.CastOffAsked`, `BoatHelm.WorkTheWheel`, a
 `WHEEL ... cast off` line), so the gangway lifts and she sails off her pier. Letting go of the wheel with an order given
 and her untied holds her heading (`BoatHelm.HoldCourse`: the peg's helm, its lashing shown, but it does not let go near land;
 the lashed peg still does). The order is shared (`NetBoat`'s `orders`, `BoatHelm.SailOrdered`, `ShowOrder`) and said in the
@@ -915,9 +914,8 @@ takes its place and it is not drawn. `ShipLineHandsTests`.
 - **Measured (core):** from the wheel at full sail in a fresh wind she makes 9.39, 9.13 and 7.23 knots across, broad and
   running against `ShipPlan.PlannedKnots` 9.4, 8.8 and 7.6 (`QuickRun.ShipFromTheWheel`, 300 s after 600 s; within a
   tenth, `WheelOrdersTests.FromTheWheelSheMakesHerPlansSpeedsWithinATenth`, long); head to a fresh wind with full sail
-  ordered her sails come in and she is rowed (`SheRowsWhereTheWindIsFoul`); tacked from 90 degrees off the wind to -90
-  she is round within 20 degrees in 90 s, rowed through the wind, at 1.34 knots at the least (`QuickRun.ShipTacks`,
-  `FromTheWheelSheTacksThroughTheWindHerCrewRowingHerRound`, long).
+  ordered and nobody at her oar place she is not rowed (`TheHelmNeverRowsHerHerOarPlaceDoes`); tacking through the wind
+  takes a hand at her oar place (B371's "In irons", below).
 - **In play:** `node tools/measure/boats/wheel-sail.mjs [--film <folder>] [--leg 60]`: from her pier in a fresh wind, the
   wheel taken and nothing else, forward twice, a reach, a tack, a run, the wheel let go, furled and a calm rowed, each
   leg's speed, set, trim and oars, the things touched (1), and a film from behind the player. Once her sails are made she
@@ -933,14 +931,13 @@ The user (2026-11-30): "I could never get the sails up". `docs/design/adr/0052-c
   canoe, the raft, the longship) runs `WheelOrders` from its helm, the wheel or the tiller (`BoatHelm.WorkTheWheel`,
   `BoatStep.Step`, `CoreBoat.Tick`): A and D steer, W and S order furled, half or full sail (`Sailor.Work` sends the
   tiller's forward and back as `Throttle`), her sails are hauled and trimmed by themselves, ordering sail casts her
-  painter off, and letting go of the helm holds her course (the peg). Only a boat with a rowing crew
-  (`BoatDesign.crewedOars`: the ship, the canoe) is rowed in a calm or a foul wind (`WheelOrders.Work`'s `crewRow`); the
-  raft keeps her sail set and drifts. The canoe's paddlers steer by her helm while they paddle on her order, at any speed
+  painter off, and letting go of the helm holds her course (the peg). The helm never rows her: her oar place does
+  (B371, below). The canoe's paddlers steer by her helm while they paddle, at any speed
   (`Oars.SteerBy`'s `atAnySpeed`; her rudder alone could not turn her through the wind), and once sail is ordered her crew
   bail when water lies in her (`BoatStep.CrewBail`, over `CrewBailsPast`, a hundredth of her hold): sailed alone at full
   sail in a fresh wind she shipped water with nobody to bail.
 - **No stations for a player:** `WheelOrders.PlayersTake(design, grip)` is false for the sheets and halyards of a boat
-  sailed from her helm and for the oars and rowing place of a crewed boat; `Sailor.FindLookingAt` skips them, so no aim
+  sailed from her helm and for the single oars of a crewed boat (her rowing place is a player's, B371); `Sailor.FindLookingAt` skips them, so no aim
   ring shows there. The raft's oars and rowing place stay a player's (she has no crew). The handles are still built and
   still carry the lines drawn and the crew's work, and a test's `TestGrab` still takes one (the hands' guards measure
   a hand on a line).
@@ -955,8 +952,8 @@ The user (2026-11-30): "I could never get the sails up". `docs/design/adr/0052-c
   `ChartSheet` stands the ship's lectern), one of the wheel deck's places. The chart drawn ends her track with an
   arrowhead the way she goes (`ChartDrawing.WayGoing`), so the navigator reads where she is and which way. A role a
   second player takes by standing there; what more it knows is P7's to find on paper.
-- **Checks:** `WheelOrdersTests` (core): `OnlyTheHelmSailsHerTheLinesAndTheCrewedOarsAreNoPlayersPlace`,
-  `TheRaftAndTheCanoeSailFromTheirTillerAlone` (`QuickRun.FromTheTiller`), `TheCanoesCrewPaddleHerInACalmButNobodyRowsTheRaft`.
+- **Checks:** `WheelOrdersTests` (core): `OnlyTheHelmSailsHerTheLinesAreNoPlayersPlaceAndEveryBoatHasAnOarPlace`,
+  `TheRaftAndTheCanoeSailFromTheirTillerAlone` (`QuickRun.FromTheTiller`), `AtHerOarPlaceTheCanoesCrewPaddleHerAndTheRaftsPlayerRowsHerAlone`.
   In play: `node tools/measure/boats/helm-sail.mjs --boat ship|canoe|raft [--film <folder>] [--leg 60]`: from her
   start, the helm taken and nothing else, full sail, out of harbour away from the land, then in open water a reach, a
   tack, a run, the helm let go, and laid where she left harbour to come in: steered at where she lay and furled near it.
