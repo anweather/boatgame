@@ -3,16 +3,16 @@
 ## As a module (R25)
 
 - **Is:** `Boat.IslandMaker` (T111): islands from recipes and biomes, and the great cities' plans (`City/`), knowing nothing of the game. Its game-facing files are `../MadeIslands/` (`Boat.MadeIslands`).
-- **Faces:** none: the game takes its islands through `../MadeIslands/`. **May reference:** `Boat.World`, `Boat.Materials` (M04: each city look is the material library's, in its kind or under its city's layer, `CityLooks`) (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
-- **Shaders:** none (the city's are in `Assets/Boat/Shaders/` until the city is cut). **Tests:** `core/Tests.Islandmaker/` (88 files), its Unity tests in `Tests/`, its own test assembly `Boat.IslandMaker.Tests` (R26): `MadeIslandStepsCostTests`, `IslandGrowthTests`, `MadeIslandsAsChartedTests`. **Scene part:** none.
+- **Faces:** none: the game takes its islands through `../MadeIslands/`. **May reference:** `Boat.World`, `Boat.Paths` (the worn paths it hands), `Boat.Materials` (M04: each city look is the material library's, in its kind or under its city's layer, `CityLooks`), `Boat.CityKindFaces`, `Boat.Kit` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
+- **Shaders:** none (the city's are in `Assets/Boat/Shaders/` until the city is cut). **Tests:** `core/Tests.Islandmaker/` (92 files), its Unity tests in `Tests/`, its own test assembly `Boat.IslandMaker.Tests` (R26): `MadeIslandStepsCostTests`, `IslandGrowthTests`, `MadeIslandsAsChartedTests`. **Scene part:** none.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`; `dotnet run --project core/Islands -c Release -- <census|sheet|city ...>` (`../../../../../tools/CLAUDE.md`). The rest of this file is its detail and its gotchas.
 
 Plain C# built in the core (`core/World/World.csproj` takes every file here), and in Unity its own assembly,
-`Boat.IslandMaker` (T111), which uses only `Boat.World` (`../World/`: `World`, `Seeded`): the four files that face the
-game (`MadeIslands`, `MadeGround` in it, `Growth`, `NearestCity`, `MadeIslandsInPlay`) are in `../MadeIslands/`, still
-this module's (`tools/work/modules.txt`), in the game's assembly. Tested in
-`core/Tests.Islandmaker/IslandMakerTests.cs`, drawn by `core/Islands`. It uses only the `world` module (`Seeded`, `World`);
-the game uses it only behind the switch (I07, below); otherwise the islands in play are `IslandPlan`'s four kinds.
+`Boat.IslandMaker` (T111), which uses `Boat.World` (`../World/`: `World`, `Seeded`) and the assemblies above: the files that face the
+game (`MadeIslands`, `MadeGround` in it, `Growth`, `NearestCity`, `MadeIslandsInPlay`, the valley isle's) are in `../MadeIslands/`, still
+this module's (`tools/work/modules.txt`), in their own assembly, `Boat.MadeIslands`. Tested in
+`core/Tests.Islandmaker/IslandMakerTests.cs`, drawn by `core/Islands`. The game's made islands and cities come only behind the switch (I07, below); otherwise the islands in play are `IslandPlan`'s
+kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid`) in every game.
 
 ## Its face
 
@@ -25,7 +25,7 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   shore's canoes and racks, the bare ground, and every household's things (the kit's island kinds, `HomeThingKit`);
   `HomeVillageTests`, drawn by `home-village <folder> [seed]`. Its ground (`HomeVillageGround`, `HomeVillageGroundTests`): a half-metre map of trodden, worn, damp and drip, the kit stain's heights (none inside a walled hut or over the sea) and the plants tucked at the huts; the game draws it into the island's ground through `IslandPlan.VillageGround` (`LandPlan/VillageGroundMap`), which takes the village's clearing disc and blanket grass clear away; `home-village` also writes `ground.png`. Drawn in play by the city's `HomeVillageDrawn` (the long houses on posts with
   woven walls, rafters, a ridge bundle and horns, a plank floor and mat, a hearth or a lamp; their rooms and beds handed
-  to the land through `VillageHomes`); its ways drawn ragged by the land's shader (`_VillageWays`); the study's rounds in
+  to the land through `VillageHomes`); its ways and the trodden ground at its doors handed to the path kit as worn paths (`HomeVillageGround.Paths`, `IslandPlan.WornPaths`, C172); the study's rounds in
   `docs/design/studies/home-village-new/README.md` and `unity/Builds/pictures/home-village/`.
 
 - **The ground a settlement's maker is handed** (C162, D56's step 2): `ISettlementGround` (`City/Grounds/SettlementGround.cs`:
@@ -198,7 +198,7 @@ the game uses it only behind the switch (I07, below); otherwise the islands in p
   the plan's own sums, on `OutlineHills` hills along its turn so it stands about as high as the made island will: before I15
   it had none and stood 2.5 m high, under the horizon from 5 km; `MadeIslandsOutlineSeenTests`; since I16 its peak is
   `OutlinePeak`, the highest of its recipe's own shape on a 32 x 32 grid, about 1 ms, so it stands no more than a tenth over
-  its made island and never shrinks as it comes in; under `OutlineLowest` (5 m) it is a dune, and it draws no palm crowns), and queued; `Workers` (1) makes the queued islands whose reach is within `MakeWithin` (9 km)
+  its made island and never shrinks as it comes in; under `OutlineLowest` (5 m) it is a dune, and it draws no palm crowns), and queued; `Workers` (1) makes the queued islands whose reach is within `MakeWithin` (12 km)
   of `IslandPlan.Focus` (the eye, set by `Islands` each frame), nearest first, each with its ground's tiles worked
   out before it is handed over (`MadeGround.Warm`), and say so by `IslandPlan.Changes`. Who asks and what each needs:
   the far view (`Reach.Wanted`) the outline and height, until made (`FarShapes` remakes a shape when its island is

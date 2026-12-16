@@ -2,10 +2,10 @@
 
 The island maker's game-facing files (R18): the made islands handed to the islands' plan (`MadeIslands`,
 `MadeIslandsInPlay`), their growth (`Growth`), the nearest great city (`NearestCity`, handed to `HomeLane` by `HomeLaneFilled` as the game
-loads, R35); the valley isle's dress (`ValleyIsleDress`, I23: its biome, nature, looks outside the valley and a site in each of the user's five circles) and its hand-in as the game loads (`ValleyIsleInPlay`, I24). It is not the island maker (`../IslandMaker/`, which knows nothing of the game) and counts as the `islandmaker` module.
+loads, R35); the valley isle's dress (`ValleyIsleDress`, I23: its biome, nature, looks outside the valley and a site in each of the user's five circles) and its hand-in as the game loads (`ValleyIsleInPlay`, I24); the ground a settlement's maker is handed from the home island's plan (`PlannedSettlementGround`, an `ISettlementGround`, C162; `core/Tests.Islandmaker/SettlementGroundTests`). It is not the island maker (`../IslandMaker/`, which knows nothing of the game) and counts as the `islandmaker` module.
 
 - **Faces:** none of its own; it fills the islands' plan's `IIslandSource` and the world's `INearestCity` (`HomeLaneFilled`).
-- **May reference:** `Boat.World`, `Boat.LandPlan`, `Boat.IslandMaker`.
+- **May reference:** `Boat.World`, `Boat.LandPlan`, `Boat.Paths`, `Boat.IslandMaker`.
 - **Shaders:** none. **Tests:** the islands' plan's and the island maker's projects (`core/Tests.Landplan/MadeIslands*Tests`, `core/Tests.Integration.Islands/MadeIslandsOutlineSeenTests`,
   `core/Tests.Islandmaker/`); its Unity tests in `Tests/`, its own test assembly `Boat.MadeIslands.Tests` (R26): `HomeLaneFoundTests`.
 - **Prove a change:** `picked.mjs --run`, the lint, `compile.mjs`, the quick scripted run's hash.
