@@ -42,6 +42,8 @@ hz-1754-grey          17.9  sea:300,1.7    out     0     60  humidity=0.8,overca
 hz-1754-fog           17.9  sea:300,1.7    out     0     60  fog=0.3                                       -       -
 hz-1754-storm         17.9  sea:300,1.7    0       0     60  humidity=0.3,storm=12@0:0.8,loose=1.6         -       -
 hz-1754-wind4         17.9  sea:300,1.7    out     0     60  wind=4,loose=1.6                              -       -
+# away from the set sun, the sun 3 degrees down: the Earth's shadow on the line and the pink belt over it (#1177)
+hz-1812-east          18.207 sea:300,1.7   sun+180 0     60  humidity=0.3,overcast=0,mid=0,high=0          -       -
 hz-2000-fair          20    sea:300,1.7    out     0     60  -                                             -       -
 hz-2000-grey          20    sea:300,1.7    out     0     60  humidity=0.8,overcast=0.8,mid=0.6             -       -
 hz-2000-fog           20    sea:300,1.7    out     0     60  fog=0.3                                       -       -

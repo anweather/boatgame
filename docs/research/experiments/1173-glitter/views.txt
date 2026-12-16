@@ -1,0 +1,13 @@
+# The sun's glitter by the wind's way (experiment #1173): open sea west of the home island, looking at the sun, the wind held at 3 and 5 and blowing toward the sun (down), across the look (across) or from the sun (up). name hour place yaw pitch fov weather with near
+g3-20-down 16.618 home:-2500,3 sun -14 60 humidity=0.3,overcast=0,mid=0,high=0,wind=3,windto=264.4 - -
+g3-20-across 16.618 home:-2500,3 sun -14 60 humidity=0.3,overcast=0,mid=0,high=0,wind=3,windto=354.4 - -
+g3-20-up 16.618 home:-2500,3 sun -14 60 humidity=0.3,overcast=0,mid=0,high=0,wind=3,windto=84.4 - -
+g3-45-down 14.863 home:-2500,3 sun -38 60 humidity=0.3,overcast=0,mid=0,high=0,wind=3,windto=254.5 - -
+g3-45-across 14.863 home:-2500,3 sun -38 60 humidity=0.3,overcast=0,mid=0,high=0,wind=3,windto=344.5 - -
+g3-45-up 14.863 home:-2500,3 sun -38 60 humidity=0.3,overcast=0,mid=0,high=0,wind=3,windto=74.5 - -
+g5-20-down 16.618 home:-2500,3 sun -14 60 humidity=0.3,overcast=0,mid=0,high=0,wind=5,windto=264.4 - -
+g5-20-across 16.618 home:-2500,3 sun -14 60 humidity=0.3,overcast=0,mid=0,high=0,wind=5,windto=354.4 - -
+g5-20-up 16.618 home:-2500,3 sun -14 60 humidity=0.3,overcast=0,mid=0,high=0,wind=5,windto=84.4 - -
+g5-45-down 14.863 home:-2500,3 sun -38 60 humidity=0.3,overcast=0,mid=0,high=0,wind=5,windto=254.5 - -
+g5-45-across 14.863 home:-2500,3 sun -38 60 humidity=0.3,overcast=0,mid=0,high=0,wind=5,windto=344.5 - -
+g5-45-up 14.863 home:-2500,3 sun -38 60 humidity=0.3,overcast=0,mid=0,high=0,wind=5,windto=74.5 - -

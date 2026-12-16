@@ -608,6 +608,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         this.now.hourByHand = !(dayByClock && Application.isPlaying);
         float baseIntensity = sun != null ? (sunIntensity >= 0f ? sunIntensity : sun.intensity) : 1f;
         var dir = NightSky(SunDirection(HourHere, Latitude), baseIntensity, out var lightNow);
+        GreenFlash.Set(Here.Seen, FogLook, HourHere, Latitude, Pace.HourSeconds);
         if (Mathf.Abs(Mathf.DeltaAngle(HourHere * 15f, airHour * 15f)) > 0.75f || float.IsNaN(airHour))
         {
             // The sun moved: the water's picture of the sky and the ambient light catch up now.
@@ -683,7 +684,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         // (By night the sky is never quite black: its own faint glow, more under a moon.)
         var glow = (Vector4)(NightGlow * (Night * (1f + 2f * MoonLit * Mathf.Clamp01(MoonDirection.y * 3f))));
         horizonLight = Scale(horizonSum / 8f * exposure, s) + new Vector3(glow.x, glow.y, glow.z);
-        ambientTopLight = Scale(topSum / 24f * exposure * 1.6f, s) + new Vector3(glow.x, glow.y, glow.z) * 0.8f;
+        ambientTopLight = Scale(topSum / 24f * (exposure * adapt) * 1.6f, s) + new Vector3(glow.x, glow.y, glow.z) * 0.8f;
         var sea = Atmosphere.Transmittance(Atmosphere.Ground + 0.001f, dir.y) * Mathf.Max(dir.y, 0f) * 0.06f;
         ambientBottomLight = ambientTopLight * 0.4f + Scale(sea, s);
     }
