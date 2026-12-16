@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Loading while an own raft is lashed to the raft (B429), in the open Editor's Play mode and its own save folder (never the player's): the raft in the open sea off the village; three saves are made, one before the first own raft is laid ("none"), one with it laid alongside and not lashed ("apart"), one with the two lashed by 2 beams ("lashed"); then for each the pair is lashed by 2 beams again, the save loaded, and the load is judged: the raft not held still (kinematic) nor stowed, within 0.5 m of where the save had it, and the own raft loose for "none" and "apart", lashed by 2 beams for "lashed".
+// Loading while an own raft is lashed to the raft (B429), in the open Editor's Play mode and its own save folder (never the player's): the raft in the open sea off the village; three saves are made, one before the first own raft is laid ("none"), one with it laid alongside and not lashed ("apart"), one with the two lashed by 2 beams ("lashed"); then for each the pair is lashed by 2 beams again, the save loaded, and the load is judged: the raft not held still (kinematic) nor stowed, within 0.5 m of where the save had it as the load ends, and the own raft loose for "none" and "apart", lashed by 2 beams for "lashed".
 import { copyFileSync } from 'node:fs';
 import path from 'node:path';
 import * as editor from '../../lib/editor.mjs';
@@ -34,10 +34,9 @@ async function begin() {
 }
 
 async function save(name) {
-  await r('menu.SaveNow(); return 1;');
+  const at = (await r('menu.SaveNow(); return string.Format(inv, "{0:0.000}|{1:0.000}|{2:0.000}", raft.transform.position.x, raft.transform.position.y, raft.transform.position.z);')).split('|').map(Number);
   await gameSeconds(1);
   copyFileSync(saved, keep(name));
-  const at = (await r('return string.Format(inv, "{0:0.000}|{1:0.000}|{2:0.000}", raft.transform.position.x, raft.transform.position.y, raft.transform.position.z);')).split('|').map(Number);
   console.log(`saved "${name}" with the raft at (${at.map((v) => v.toFixed(1)).join(', ')})`);
   return at;
 }
@@ -59,8 +58,12 @@ async function run() {
     await gameSeconds(1);
     copyFileSync(keep(name), saved);
     await r('menu.LoadNow(); return 1;');
-    await gameSeconds(4);
-    const [kinematic, stowed, isLashed, beams, x, y, z] = (await r(state)).split('|');
+    let read = '';
+    for (const end = Date.now() + 120000; !read; ) {
+      read = await r(`if (menu.LoadingSave) return ""; ${state.replace(/^return /, 'return ')}`);
+      if (!read && Date.now() > end) throw new Error('the load never ended');
+    }
+    const [kinematic, stowed, isLashed, beams, x, y, z] = read.split('|');
     const off = Math.hypot(Number(x) - at[name][0], Number(z) - at[name][2]);
     const wantLashed = name === 'lashed';
     const good = kinematic === 'False' && stowed === 'False' && off <= Within && (wantLashed ? isLashed === 'True' && Number(beams) === 2 : isLashed === 'False');
