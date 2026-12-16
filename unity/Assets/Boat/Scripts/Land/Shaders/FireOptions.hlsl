@@ -77,6 +77,17 @@ half4 FireOut(Varyings i, float heat, float lick, float soot, float day)
     return half4(rgb * lick * soft, cover * soft);
 }
 
+float TornByDay(float heat, float2 uv, float seed, float tear)
+{
+    float t = _Time.y;
+    float3 p = float3(uv.x * 3.2, uv.y * 2.0 - t * 2.6, seed * 17.0 + t * 0.5);
+    float n = FireFbm(p * 2.2);
+    float fine = FlameNoise(float3(uv.x * 14.0, uv.y * 9.0 - t * 5.5, seed * 5.0));
+    float rim = 1.0 - smoothstep(0.55, 0.95, heat);
+    float bite = saturate((0.5 - n) * 1.8 + (0.5 - fine) * 0.7) * rim * tear * smoothstep(0.0, 0.25, uv.y + 0.05);
+    return heat * (1.0 - bite);
+}
+
 half4 FireFlipbook(Varyings i)
 {
     float2 uv = FlippedUv(i);
@@ -91,12 +102,17 @@ half4 FireFlipbook(Varyings i)
         float hot = lerp(0.35, _FireHot, smoothstep(0.4, 1.0, hs.x)) * cools;
         return half4(FireAt(hot) * licks * soft * (1.0 + DayLift * day) * 0.45, 0.0);
     }
-    float heat = lerp(EdgeHeat, _FireHot * lerp(1.0, _DayCools, day) * cools, pow(saturate(hs.x), 1.8));
+    float tear = _DayTear * day;
+    float core = smoothstep(0.45, 0.85, hs.x) * (1.0 - smoothstep(0.15, 0.45, uv.y));
+    hs.x = TornByDay(hs.x, uv, i.uv.z, tear);
+    float heat = lerp(EdgeHeat, _FireHot * lerp(1.0, _DayCools, day * (1.0 - core * tear)) * cools, pow(saturate(hs.x), 1.8));
+    heat = lerp(heat, max(heat, _FireHot), core * tear);
     float rises = (_Torn + DayTorn * day) * smoothstep(0.3, 1.0, uv.y);
-    float lick = smoothstep(0.07 + eaten + rises, 0.22 + eaten + rises, hs.x);
+    float lick = smoothstep(0.07 + eaten + rises + 0.1 * tear, 0.22 + eaten + rises + 0.02 * tear, hs.x);
     float sooty = saturate(hs.y * (1.0 - heat) * (0.55 + _Soot * 2.5 * smoothstep(0.25, 0.85, uv.y)));
     half3 rgb = FireAt(heat) * (1.0 + DayLift * day) * lick * (1.0 - 0.75 * sooty);
-    float cover = saturate(sooty * (1.0 + 0.3 * day) + lick * _Cover * (1.0 + day) * (0.55 + 0.6 * heat) * lerp(1.0, 0.45, smoothstep(0.5, 0.95, uv.y)));
+    float seeThrough = lerp(1.0, lerp(0.12, 1.0, smoothstep(0.35, 0.9, hs.x)), tear);
+    float cover = saturate(sooty * (1.0 + 0.3 * day) * (1.0 - 0.8 * tear) + lick * _Cover * (1.0 + day) * (0.55 + 0.6 * heat) * lerp(1.0, 0.45, smoothstep(0.5, 0.95, uv.y)) * seeThrough);
     half3 underlit = FireAt(0.25) * 0.25 * sooty * (1.0 - smoothstep(0.4, 0.95, uv.y)) * (1.0 - day) + half3(0.07, 0.06, 0.05) * sooty * day;
     return half4((rgb + underlit) * soft, cover * soft);
 }
