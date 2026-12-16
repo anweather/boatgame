@@ -263,6 +263,7 @@
     <Compile Include="$(Game)Sea/StormSwell.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/Muffle.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/SurfHeard.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/LoopPitch.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/BoatPace.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/CityNames.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/Cost.cs" Link="Game/%(Filename)%(Extension)" />

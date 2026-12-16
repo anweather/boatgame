@@ -592,6 +592,7 @@
     <GameModuleFile Include="$(Game)Play/ScriptedIntent.cs"                              Module="player" />
     <GameModuleFile Include="$(Game)Play/ThirdPerson.cs"                                 Module="player" />
     <GameModuleFile Include="$(Game)Play/ViewClear.cs"                                   Module="player" />
+    <GameModuleFile Include="$(Game)Sound/LoopPitch.cs"                                  Module="sound" />
     <GameModuleFile Include="$(Game)Sound/Muffle.cs"                                     Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SurfHeard.cs"                                  Module="sound" />
     <GameModuleFile Include="$(Game)Net/HostClockFollow.cs"                              Module="net" />
