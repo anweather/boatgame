@@ -361,5 +361,27 @@
   "verdict": "",
   "result": "",
   "path": ""
+ },
+ {
+  "issue": 1140,
+  "theme": "clouds",
+  "question": "can a crew tell a building storm from a dying one by its shape alone (hard rising billows against a sinking, softening tower that leaves its anvil drifting on), where now a storm dies by its growth run backwards?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1141,
+  "theme": "clouds",
+  "question": "should the heaped clouds' base sit lower in damp trade air (about 600 m) and higher in dry, where now every cloud's base is at 1500 m everywhere?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
  }
 ]
