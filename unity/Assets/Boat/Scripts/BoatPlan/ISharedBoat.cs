@@ -4,7 +4,7 @@ public interface ISharedBoat
 {
     bool IsSpawned { get; }
     ulong Id { get; }
-    void AskMoor(int post, float length);
+    void AskMoor(int post, float length, Vector3 top);
     void AskPeg(bool on);
     void AskBatten(bool on);
     void AskStep(ulong spareOn);

@@ -83,6 +83,8 @@ public class OwnRafts : MonoBehaviour
 
     public static Bollard PostNumbered(int number) => number == TiedToHerMooring ? (Instance != null ? Instance.ShipPost() : null) : Bollard.At(number);
 
+    public static Bollard PostNumbered(int number, Vector3 top) => number == TiedToHerMooring ? (Instance != null ? Instance.ShipPost() : null) : Bollard.At(number, top);
+
     OwnRaftPlan.Mooring ShipBerth(float level)
     {
         var plan = IslandPlan.Home(Village.Instance.seed);
