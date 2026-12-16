@@ -39,8 +39,8 @@ public class PlayerBlowsTests
         float soft = PlayerBlows.Blow(pole, new Vector3(2f, 0f, 0f), Vector3.right);
         Assert.GreaterOrEqual(hard, HeldPole.KnocksFrom);
         Assert.Less(soft, HeldPole.KnocksFrom);
-        Assert.IsFalse(PlayerBlows.Knocks(hard, false));
-        Assert.IsTrue(PlayerBlows.Knocks(hard, true));
-        Assert.IsFalse(PlayerBlows.Knocks(soft, true));
+        Assert.IsFalse(PlayerBlows.Knocks(hard, 2, 1, false));
+        Assert.IsTrue(PlayerBlows.Knocks(hard, 2, 1, true));
+        Assert.IsFalse(PlayerBlows.Knocks(soft, 2, 1, true));
     }
 }

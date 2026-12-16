@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 
-// Hurrying a passage in play (B131): on the host (or alone), each frame counts the players aboard the host's boat and those sitting, finds whether the crew must act, only for a real danger (C70, C72: the gust's band, a storm's first signs coming, land, a reef or surf ahead within the safe distance at the boat's speed, another boat under way within Hurry.BoatStops, the hull touching, tipping, water coming aboard, the mast breaking, a sheet parting or a lashing snapping), gives each frame's top (Hurry.TopFor: eight times with no land within Hurry.OpenFrom nor a boat under way within Hurry.BoatSlows, easing to four as either closes; the land looked for every LandEvery of the game's time), steps Hurry and sets the whole game's multiplier from it (its top eased down when this machine's frames cannot keep up, B195); the crew's machines follow the host's clock (NetWorld). What passes is told on every machine seated aboard while the game is hurried, each from its own look at the same world (Hurry.Tell: an ordinary weather's first signs, the light's turning at dawn and dusk, a change of wind looked at each whole WindEvery of the shared world clock, so every machine looks at the same moments, C83): a HURRY told line and its own sound (ToldSounds), and the hurry goes on. HURRY lines in the log say when it is at its top and when and where it stopped, and why. Passing time while resting (L16) is worked out here too when no passage is hurried: every player sitting or lying (ashore, or aboard a boat tied up), those lying on a bed (Sailor.InBed), a storm's first signs at the village looked for every PassingTime.LooksEvery of the world's time, dawn and dusk as the mark; PassingTime gives the world's pace and the host moves the world's time ahead by it (GameClock.MoveAhead), which every crew machine follows (NetWorld's worldAhead). PASSING lines in the log.
+// Hurrying a passage in play (B131): on the host (or alone), each frame counts the players aboard the host's boat and those sitting, finds whether the crew must act, only for a real danger (C70, C72: the gust's band, a storm's first signs coming, land, a reef or surf, drifting ice, the ice wall's face or a whirlpool's pull ahead within the safe distance at the boat's speed (HurryDangers, B496: the ice and the whirlpools looked for every LandEvery of the game's time), another boat under way within Hurry.BoatStops, the hull touching, tipping, water coming aboard, the mast breaking, a sheet parting or a lashing snapping), gives each frame's top (Hurry.TopFor: eight times with no land within Hurry.OpenFrom nor a boat under way within Hurry.BoatSlows, easing to four as either closes; the land looked for every LandEvery of the game's time), steps Hurry and sets the whole game's multiplier from it (its top eased down when this machine's frames cannot keep up, B195); the crew's machines follow the host's clock (NetWorld). What passes is told on every machine seated aboard while the game is hurried, each from its own look at the same world (Hurry.Tell: an ordinary weather's first signs, the light's turning at dawn and dusk, a change of wind looked at each whole WindEvery of the shared world clock, so every machine looks at the same moments, C83): a HURRY told line and its own sound (ToldSounds), and the hurry goes on. HURRY lines in the log say when it is at its top and when and where it stopped, and why. Passing time while resting (L16) is worked out here too when no passage is hurried: every player sitting or lying (ashore, or aboard a boat tied up), those lying on a bed (Sailor.InBed), a storm's first signs at the village looked for every PassingTime.LooksEvery of the world's time, dawn and dusk as the mark; PassingTime gives the world's pace and the host moves the world's time ahead by it (GameClock.MoveAhead), which every crew machine follows (NetWorld's worldAhead). PASSING lines in the log.
 public class Hurrying : MonoBehaviour
 {
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
@@ -37,11 +37,12 @@ public class Hurrying : MonoBehaviour
 
     bool owns, atTop, passingWas, villageSigns, windRead;
     Hurry.Why signsNear;
-    float bilgeLeast = float.PositiveInfinity, nextLook, nextLand, mostWas = Hurry.Top, windLevel, windFrom;
+    float bilgeLeast = float.PositiveInfinity, nextLook, nextLand, nextDangers, mostWas = Hurry.Top, windLevel, windFrom;
     int brokenWas = -1, beamsWas = -1;
     Boat brokenOn;
     double nextWind;
     static readonly List<IslandPlan> near = new();
+    readonly HurryDangers dangers = new();
 
     void OnEnable() => Instance = this;
 
@@ -174,7 +175,8 @@ public class Hurrying : MonoBehaviour
             if (bilge.Water - bilgeLeast > Hurry.WaterTroubles(bilge.Hold)) return Hurry.Why.Water;
         }
         if (Broke(boat)) return Hurry.Why.Breaking;
-        if (LandAhead(boat)) return Hurry.Why.Land;
+        var ahead = DangerAhead(boat);
+        if (ahead != Hurry.Why.None) return ahead;
         if (Hurry.BoatClose(NearestBoat(boat))) return Hurry.Why.Boat;
         return Hurry.Why.None;
     }
@@ -284,7 +286,7 @@ public class Hurrying : MonoBehaviour
         return signsNear;
     }
 
-    static bool LandAhead(Boat boat)
+    Hurry.Why DangerAhead(Boat boat)
     {
         var islands = Islands.Instance;
         int seed = islands != null ? islands.seed : 1;
@@ -294,8 +296,12 @@ public class Hurrying : MonoBehaviour
         if (speed < 0.3f) heading = new Vector2(boat.transform.forward.x, boat.transform.forward.z);
         var at = new Vector2(boat.transform.position.x, boat.transform.position.z);
         IslandPlan.Near(seed, at, Hurry.Ahead(speed) + 600f, near);
-        if (near.Count == 0) return false;
-        return Hurry.LandAhead(Highest, at, heading, speed);
+        if (GameClock.Reached(nextDangers) || dangers.TurnedFrom(heading))
+        {
+            nextDangers = GameClock.Next(LandEvery);
+            dangers.Look(seed, at, heading, Hurry.Ahead(speed), GameClock.World);
+        }
+        return dangers.Ahead(near.Count == 0 ? null : Highest, at, heading, speed);
     }
 
     static float Highest(Vector2 at)
