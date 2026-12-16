@@ -25,7 +25,7 @@ from there.
 
 | Tool | What it proves | Takes |
 |---|---|---|
-| `work/lint.mjs` | no comment on a new or changed line, no direct read of Unity's time (`game-clock.md`), no `TestContext.WriteLine(` in a test, nothing that touches Unity in a MonoBehaviour's or ScriptableObject's field initializer (T33: it leaves the component's other fields empty), one writing class for each shader global (T56, D20: `work/rules/globals.mjs`; `_CloudsFromPass`, `_CloudStepScale` and `_FlashColor`, two writers each, warn until their task), the far field's rules (F02, F05, F06, D20: `work/rules/far.mjs`: `unity_FogColor` read only in `Air.hlsl`, the world's drop written once, no screen read in far or sky shaders, the sea's own listed by function; T62: the screen reads in a shader both near and far, which run on far pixels too, at most `MostFarPixelReads`, 0 since F07: the sea's screen reads are only in its near water's include, `SeaNear.hlsl`, and a screen read anywhere else in the sea's files fails), no new reach across the module map, nor a known one used more times than its line holds (R01, R20, D22: `work/rules/modules.mjs`; the old ones in `work/modules-known.txt` with their uses, the curator's, their count printed; one used fewer times is a note), `Sea.Instance` and `Sky.Instance` named only in their roots, `Sea/SeaInScene.cs` and `Sky/SkyInScene.cs` (R27: `work/rules/handed.mjs`, any line), a great city's id checked only in the catalog (`Scripts/CityKinds/CityKinds.cs`) and its own kit (C102: `work/rules/cityids.mjs`, an error since C103), and a city's kit reached by its type (a type of a kit's own files or a look in its name) outside the catalog, its kit and the kits' folder no more than `work/cityids-known.txt` lists a file (C103; the curator's, only shrinking; `--cityids-known` writes it); no retired development line named outside the history (T137, D54: `work/rules/branchnames.mjs`, any line), no assembly reference whose types nothing in the referencing assembly names (M01: `work/rules/references.mjs`; the old ones in `work/references-known.txt`, the curator's, only shrinking; `--references-known` writes it), a shader's own shadow pass biased by `_LightDirection` that does not also cast for a point light (`_CASTING_PUNCTUAL_LIGHT_SHADOW`, `_LightPosition`; X42: `work/rules/shadowcasters.mjs`); ends "no errors" | seconds |
+| `work/lint.mjs` | no comment on a new or changed line, no direct read of Unity's time or the real clock (`game-clock.md`; `DateTime` and `DateTimeOffset` too, and inside a `$"..."` string's holes: `rules/csharp.mjs` `scanned` keeps a hole's code and blanks only the text around it, which the comment and print rules read too), no `TestContext.WriteLine(` in a test, nothing that touches Unity in a MonoBehaviour's or ScriptableObject's field initializer (T33: it leaves the component's other fields empty), one writing class for each shader global (T56, D20: `work/rules/globals.mjs`; `_CloudsFromPass`, `_CloudStepScale` and `_FlashColor`, two writers each, warn until their task), the far field's rules (F02, F05, F06, D20: `work/rules/far.mjs`: `unity_FogColor` read only in `Air.hlsl`, the world's drop written once, no screen read in far or sky shaders, the sea's own listed by function; T62: the screen reads in a shader both near and far, which run on far pixels too, at most `MostFarPixelReads`, 0 since F07: the sea's screen reads are only in its near water's include, `SeaNear.hlsl`, and a screen read anywhere else in the sea's files fails), no new reach across the module map, nor a known one used more times than its line holds (R01, R20, D22: `work/rules/modules.mjs`; the old ones in `work/modules-known.txt` with their uses, the curator's, their count printed; one used fewer times is a note), `Sea.Instance` and `Sky.Instance` named only in their roots, `Sea/SeaInScene.cs` and `Sky/SkyInScene.cs` (R27: `work/rules/handed.mjs`, any line), a great city's id checked only in the catalog (`Scripts/CityKinds/CityKinds.cs`) and its own kit (C102: `work/rules/cityids.mjs`, an error since C103), and a city's kit reached by its type (a type of a kit's own files or a look in its name) outside the catalog, its kit and the kits' folder no more than `work/cityids-known.txt` lists a file (C103; the curator's, only shrinking; `--cityids-known` writes it); no retired development line named outside the history (T137, D54: `work/rules/branchnames.mjs`, any line), no assembly reference whose types nothing in the referencing assembly names (M01: `work/rules/references.mjs`; the old ones in `work/references-known.txt`, the curator's, only shrinking; `--references-known` writes it), a shader's own shadow pass biased by `_LightDirection` that does not also cast for a point light (`_CASTING_PUNCTUAL_LIGHT_SHADOW`, `_LightPosition`; X42: `work/rules/shadowcasters.mjs`); ends "no errors" | seconds |
 | `work/cities.mjs` | the city compendium (`docs/design/cities/`, C34) holds a folder for every city theme in `CityThemes.cs` (named by its kit id), every file of `_template/` in each, and a `voice.json` that parses with every key (its `murmur` block's numbers too, K32); its test `work/cities.test.mjs` runs with the tools' tests | a second |
 | `work/voices.mjs [--check]` | writes the talk's voices (`unity/Assets/Boat/Scripts/Talk/CityVoices.cs`, D50, and each city's murmur, K32) from the compendium's `voice.json` files; `--check` fails when the file is not what the compendium writes | a second |
 | `work/layers.mjs [base]` | which layers (near, middle, far, sky, shared; `tools/work/layers.txt`, T56, D20) the branch's changes touch since base, and the checks each needs; a file under `unity/Assets/Boat/` in no row fails it; `--all` every script and shader with its layer, `--tasks 10` the last ten task commits | seconds |
@@ -158,7 +158,7 @@ The rest, each in its area's file:
   `work/stack.mjs --unity` sets the backup aside the same way.
 - `work/backlog.mjs`: the backlog, kept as GitHub's issues (T72): `next`, `take`, `show`, `set`, `report`, `add`, `need`,
   `tree`, `check`, `fetch` (`docs/work/how-we-work.md`, "The backlog is GitHub's issues"); `lib/tasks.mjs` reads and writes a
-  task's issue and keeps the copy in `.cache/backlog.json` (not in git); where GraphQL is refused (a cloud session) it reads by REST, and a refused write says what to put in the report instead (T106, `work/backlog-rest.test.mjs`, a stand-in gh by `BACKLOG_GH`, the copy by `BACKLOG_CACHE`). `work/issues.mjs`: the board, the ideas inbox and
+  task's issue and keeps the copy in `.cache/backlog.json` (not in git); where GraphQL is refused (a cloud session) it reads by REST, and a refused write says what to put in the report instead (T106, `work/backlog-rest.test.mjs`, a stand-in gh by `BACKLOG_GH`, the copy by `BACKLOG_CACHE`). Two agents at it at once (`work/backlog-races.test.mjs`, a stand-in gh that keeps its issues and lets a test act as the other agent between two calls): `add` reads the task issues back after making one (by label, not GitHub's lagging search), and when another holds the same id the lower issue number keeps it and the later is renamed to the next free id of its letter, said on stderr; `api()` posts again after a 5xx only a write that is safe to repeat (`again`), and a create (`made`) is first looked for, so a 502 to a post GitHub did make makes no second issue. `add` makes the issue labelled `type:draft-task` (no task to any fetch), puts it under its feature, and only then labels it `type:task`; a failure between says which issue it left and the same add again picks it up. `next`, `take`, `add` and `need` refuse only on a problem of the task in hand (the one named or added, and its needs), print the others as a warning, and `take` and `next` leave a task with a problem out; `check` fails on every one. `take` re-reads the chosen issue alone and skips it if it is no longer `status:ready` or has a `by:` label, adds its own `by:` label (not a replace of the labels), reads the issue back, and when another taker's `by:` is there too, the label the issue's events show went on first keeps it: the later takes its own off and goes on to the next task, never printing one it does not hold. `work/issues.mjs`: the board, the ideas inbox and
   the tree's check.
 - `work/lint-install.mjs`: once a clone, has git refuse a commit that breaks the
   rules, and puts what the agent work behind each commit cost on it (`telemetry/install.mjs`, T103).
@@ -166,11 +166,24 @@ The rest, each in its area's file:
   the share merging and on checks), `telemetry/dev-speed.mjs` (per week from git alone), `telemetry/feature-costs.mjs`
   (by merge, the older one); `telemetry/costs.test.mjs` proves them on a made-up history: `docs/work/how-we-work.md`,
   "What a task costs", and `docs/work/dev-speed-baseline.md`.
-- `make/release.mjs [alpha] [--channel nightly] [--dry-run --feed <folder>]`: packs the Windows build and publishes a
-  GitHub release, the zip and, since T87, the updates (below, "Updates in small steps"); `--dry-run` publishes nothing.
-  Builders never run it but with `--dry-run`. `make/release.sh` is the old zip-only one.
+- `make/release.mjs [alpha] [--channel nightly] [--dry-run [--feed <folder>]]`: packs the Windows build and publishes a
+  GitHub release, the zip and, since T87, the updates (below, "Updates in small steps"). Builders never run it but with
+  `--dry-run`. `make/release.sh` runs it under the old name. **Before it packs** (`lib/release-guards.mjs`, every
+  refusal listed at once with what to do, `lib/release-guards.test.mjs` on stand-in clones and build folders):
+  - the build folder's `build-stamp.json` (written by `make/build.mjs` after a build that worked, removed as one begins:
+    the commit, the version, whether the tree had uncommitted changes) names HEAD, or a commit with HEAD's very files (a
+    `--no-ff` merge of a checked `develop` into `main` ships the build the checks ran on), and the version released (the
+    nightly's: `WindowsBuild.Version`); an old build, a failed one or one never stamped is refused: build again;
+  - nothing uncommitted; HEAD on a branch and on origin's copy of it (fetched first);
+  - for stable, the branch is `main` (D54: a `release/` or `hotfix/` branch is merged into `main` and the merge tagged),
+    and the tag is not on origin already.
+  `--dry-run` makes the same checks against origin as last fetched and says what it would tag and upload; it packs,
+  tags, fetches and uploads nothing. `--dry-run --feed <folder>` is the stand-in's rehearsal (`make/updates.mjs`): no
+  checks, packed into a local feed. The stamp is left out of the zip and the packages.
 - `make/updates.mjs prove [--scale 1]`: the updates measured on a stand-in game (below, T87); `make/updates.test.mjs`
-  holds, lets go, goes back and changes channel (about 70 s on the PC; skipped off Windows).
+  holds, lets go, goes back and changes channel (about 70 s on the PC; skipped off Windows); with no network it judges the
+  launcher by its own clock, the `+N ms` of `updates.log` from `asking the feed` to `starting the game` within its 2 s and
+  500 ms, and the wall clock only for a hang (20 s), so a loaded machine does not fail it.
 
 ## Updates in small steps (T87, D39)
 
@@ -183,7 +196,8 @@ desktop shortcut) or unzipped from `Boat-stable-Portable.zip`, and started by th
   beside it, written by `release.mjs`) for at most 2 s, takes a newer version under 32 MB at once in small steps (the
   delta), restarts into it, and starts `Boat.exe` with `-update-line "<what it did>"`. A bigger one (a channel change, or
   a copy more than ten versions behind) or a late answer is downloaded while the game runs and taken at the next start.
-  No answer, or no network: the game starts as it is. `updates.log` beside it says what each start did.
+  No answer, or no network: the game starts as it is. `updates.log` beside it says what each start did, each line
+  stamped `+N ms` by the launcher's own clock (`asking the feed` when its wait for the feed begins).
 - **Before an update** it keeps the version it is on in `kept\` (its full package), so **going back** needs no network:
   `go back: yes` (or `--back`) starts that version and writes `stay on: <it>`, so the bad one is not fetched again.
   **Held** (`stay on: <version>`, or `--stay`): no check at all. **Let go**: `stay on: no` (or `--let-go`).
@@ -194,7 +208,7 @@ desktop shortcut) or unzipped from `Boat-stable-Portable.zip`, and started by th
   Velopack replaces only `current\`.
 - **Versions:** stable is `WindowsBuild.Version`; nightly is the next patch's `-nightly.<yyyymmdd>.<hhmm>` (UTC), after
   the release before it and before the next.
-- **Packing:** `release.mjs` copies the build (never changes it; `DoNotShip` folders and `.tour-built` left out), puts the
+- **Packing:** `release.mjs` copies the build (never changes it; `DoNotShip` folders, `.tour-built` and `build-stamp.json` left out), puts the
   launcher and `feed.txt` in, and runs `vpk pack` (vpk 1.2.161, installed into `.cache` the first time, never machine-wide; the launcher
   and the stand-in are built into `.cache/update/` by `dotnet publish`, packages into `.cache/nuget`,
   `tools/update/NuGet.config`). For stable it fetches the newest published release's full package on the channel for
@@ -276,8 +290,7 @@ services' connection, engine diagnostics and hardware statistics off in `Project
 times, never its contents; `playersFolderListing` in `machine.mjs`) and `compare <before> <after>` says what changed:
 the proof that a run left it alone, run only with the user's leave (a builder was refused reading it, 2026-11-24).
 `tools/lib/editor.mjs` drives the Editor, always this project's by
-`--project-path`, so another open Editor is never sent a command. Still in
-shell: `make/release.sh`.
+`--project-path`, so another open Editor is never sent a command.
 
 ## One tool driving the Editor (T37)
 
@@ -365,10 +378,14 @@ shows what changed.
   crossing in later weather (B35); its lines go to `Builds/tour-from.txt`.
 - `check/tour.mjs [quick] repeat <n>`: runs it n times and prints, line by line,
   whether they agreed and the spread where not (`tools/check/tour-spread.mjs`; the
-  runs in `Builds/repeat/`); a line or the one number differing exits 2 (B400). The nightly runs `quick repeat 2`
+  runs in `Builds/repeat/`); a line or the one number differing exits 2 (B400), and so does a run with no closing line,
+  whatever the others say (two runs that crashed at the same place agree and still fail). The nightly runs `quick repeat 2`
   on its build, the check `tour twice`.
 - **A run the game did not finish (B400):** one not done in 1500 s of the clock ends "cut short" before its one number
-  and `check/tour.mjs` exits 1; so does line 9 saying "the mast held" (the first trip's gust did not break it, B398).
+  and `check/tour.mjs` exits 1; so does a run the game left without its closing line (`(the tour took ...)`, or
+  `errors in the log` for `-tour-swim` and `-tour-wrap`) or with an exit code not 0, a crash or a quit partway: it ends
+  "the game stopped before the end of the run", its exit code and its last line (`lib/tour.mjs` `closed`, `runEnding`;
+  the `from` and `times` runs too); and so does line 9 saying "the mast held" (the first trip's gust did not break it, B398).
 - `check/tour.mjs quick times <x>`: the whole game x times as fast a frame
   (`Builds/tour-times.txt`).
 - `BOAT_GAME_ARGS` adds its words to every copy of the build a tool starts (`lib/machine.mjs` `startGame`): `BOAT_GAME_ARGS=-home-today node tools/check/guards.mjs arrive` runs a build guard on today's smaller home island for a before and after (C174).

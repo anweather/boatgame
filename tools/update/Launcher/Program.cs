@@ -59,6 +59,7 @@ namespace BoatLauncher
                 updater.WaitExitThenApplyUpdates(pending, true, true, command.Kept.ToArray());
                 return 0;
             }
+            Log($"asking the feed for {choices.Channel}, waiting at most {command.CheckSeconds} s");
             var check = Task.Run(() => updater.CheckForUpdatesAsync());
             UpdateInfo update;
             try

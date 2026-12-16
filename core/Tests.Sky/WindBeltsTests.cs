@@ -145,4 +145,36 @@ public class WindBeltsTests
             Assert.Less(Mathf.Abs(Mathf.DeltaAngle(from, want)), PassageHeadwind);
         }
     }
+    [Test]
+    public void ByTheWallTheWindBlownKeepsTheHourTheWeatherAheadReports()
+    {
+        var pace = PaceSettings.Default;
+        pace[WindBelts.Share] = 1f;
+        const float shift = 8f;
+        var kind = new WindBelts.Belts();
+        var belts = WindBelts.For(Seed, pace);
+        var s = new WeatherCells.Systems();
+        bool Belted(Vector2 at, double world, float hourShift, out float level)
+        {
+            WeatherCells.Now(Seed, pace.Weather(world), pace, at, s, WeatherAhead.Near, hourShift);
+            var wind = WeatherCells.Wind(Seed, at, s, out float still, out float calm);
+            level = WindBelts.LevelOf(wind.magnitude);
+            return still <= 0f && calm <= 0f && WeatherCells.StormAt(at, s) <= 0f && Vector2.Angle(wind, belts.Wind(at, pace.HourAt(world, hourShift, at))) < 1f;
+        }
+        int held = 0, moved = 0;
+        for (int p = 0; p < 12; p++)
+        {
+            var at = new Vector2(p * 37000f, Warmth.WallLine - 1500f);
+            for (double world = 600.0; world < 3.0 * pace.DaySeconds; world += pace.DaySeconds / 7.0)
+            {
+                if (!Belted(at, world, 0f, out float level0) || Mathf.Abs(level0 - kind.Here(Seed, at, world, pace, 0f, s)) > 0.02f || !Belted(at, world, shift, out float level)) continue;
+                float said = kind.Here(Seed, at, world, pace, shift, s);
+                held++;
+                if (Mathf.Abs(said - level0) > 0.3f) moved++;
+                Assert.AreEqual(said, level, 0.02f, $"at {at} {world:0} s with the hour shifted {shift} h");
+            }
+        }
+        Assert.Greater(held, 20);
+        Assert.Greater(moved, 5, "the shift moves the ice wind's level");
+    }
 }

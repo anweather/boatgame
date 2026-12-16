@@ -24,7 +24,7 @@ public static partial class WeatherAhead
     public static Moment At(int seed, Vector2 place, double world, PaceSettings pace, float hourShift, float latitude, WeatherCells.Systems s)
     {
         double weather = pace.Weather(world);
-        WeatherCells.Now(seed, weather, pace, place, s, Near);
+        WeatherCells.Now(seed, weather, pace, place, s, Near, hourShift);
         var drifted = WeatherCells.Steering(seed) * 8f;
         var l = WeatherCells.At(seed, place, new Vector2((float)(drifted.x * weather), (float)(drifted.y * weather)), s);
         var own = WeatherCells.Wind(seed, place, s, out float still, out float calm);

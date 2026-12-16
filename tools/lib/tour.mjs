@@ -8,7 +8,22 @@ export const wallLine = /^\(the tour took /;
 export const slowest = /slowest frame -?\d* ms/;
 export const hashLine = 'the run in one number: ';
 export const cutShort = 'cut short: the game did not finish in';
-export const wasCutShort = (text) => text.split('\n').some((l) => l.startsWith(cutShort));
+export const stoppedEarly = 'the game stopped before the end of the run:';
+export const wasCutShort = (text) => text.split('\n').some((l) => l.startsWith(cutShort) || l.startsWith(stoppedEarly));
+export const swimOrWrapEnd = /^errors in the log: /;
+
+export function closed(text) {
+  const lines = gameLines(text).filter((l) => l.trim() !== '' && !l.startsWith(hashLine));
+  const last = lines.at(-1) ?? '';
+  return wallLine.test(last) || swimOrWrapEnd.test(last);
+}
+
+export function runEnding(runText, code, seconds) {
+  if (code === null) return `${cutShort} ${seconds} s of the clock and was stopped\n`;
+  if (code === 0 && closed(runText)) return '';
+  const last = gameLines(runText).filter((l) => l.trim() !== '').at(-1);
+  return `${stoppedEarly} its exit code ${code}, its last line: ${last ? last.slice(0, 160) : '(none)'}\n`;
+}
 
 export const firstMastHeld = (text) => /^9 the first crossing: .*, the mast held/m.test(text);
 
