@@ -632,10 +632,10 @@
   "question": "would a sail that lifts and stalls as a real one does (its lift greatest near 20 degrees and falling past it) make hauling the sheet in too far slow her and heel her more, where now our flat-plate sail keeps its full push however hard it is hauled in, and could Sail.Drives come down toward 1?",
   "where": "outside",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": ""
+  "status": "answered",
+  "verdict": "Don't",
+  "result": "A sail that stalls slows an over-hauled sheet but does not heel her more, and it gives a player nothing new to hold or read. See the README for the speeds at each sheet setting.",
+  "path": "docs/research/experiments/1174-sail-stall/README.md"
  },
  {
   "issue": 1175,
@@ -742,10 +742,10 @@
   "question": "would a made island's coast read as real if its beaches lay in its bays, each curved as a half-heart bay in the lee of its headland, and its cliffs stood on the points, where now beaches sit on seeded bearings round a smooth ring whatever the shore does there?",
   "where": "outside",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": ""
+  "status": "answered",
+  "verdict": "Take it (without the half-heart bend)",
+  "result": "On 87 made islands, 38% of beaches sit on a headland and 39% of cliff shore lies in a bay. Beaches placed in the bays and cliffs on the points make that 8% and 19%; every island keeps a landing; about a quarter more time to make. Being built behind a flag.",
+  "path": "docs/research/experiments/1207-beaches-in-bays/README.md"
  },
  {
   "issue": 1208,
@@ -753,10 +753,10 @@
   "question": "would a sand spit trailing off a made island's downwind point, and a sandbar tying two close islands together, show a crew the lee and the shallows from the deck, where now every made island's sand ends at its smooth outline?",
   "where": "outside",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": ""
+  "status": "needs-unity",
+  "verdict": "Needs Unity to tell",
+  "result": "137 of 150 small islands take a sand spit off the downwind point (58 m on average); the shallow water then points downwind on 65% of them, against 22% today, for 11% more time. Bars tie a twin's two lobes. Unity must show whether the pale tongue is seen from the deck.",
+  "path": "docs/research/experiments/1208-spits-and-bars/README.md"
  },
  {
   "issue": 1234,
@@ -774,6 +774,28 @@
   "theme": "hydrology",
   "question": "would a stream's mouth on a wave-beaten coast read as real if the waves shaped it (pushed along the shore behind a sand spit, a bar nearly shutting it, a still pond behind), where now a made island's river just cuts through its beach to the sea?",
   "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1247,
+  "theme": "building",
+  "question": "would the starting village's houses set to the steady wind (long side across it, doors, woodpiles and the canoe shed in its lee) let a crew read the steady wind from a village, where now every door is turned to the fire and the lee is taken as away from the sea?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1248,
+  "theme": "building",
+  "question": "would an open-sided house of posts under a domed thatch (the island people's meeting house, blinds rolled up, on a stone platform) at the starting village's heart let a crew see the village's life from the landing, where now every home is walled and the middle is a fire ring?",
+  "where": "unity",
   "batch": "",
   "status": "queued",
   "verdict": "",
