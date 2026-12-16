@@ -31,4 +31,19 @@ surface or the air's sums (it writes the air's inputs, `Boat.Air` sums them).
 - **The tone curve's experiment (#1113):** `ToneCurve` picks how the frame ends by `-tonemap none|neutral|aces|ours` (`ToneCurve.Choose` in the Editor; `boat-fire-look.mjs --tonemap`): ours (the default since the experiment), none as before (each channel cut at white); neutral and aces are URP's own on the glow's volume (`GlowShown.Curve`); ours is `ToneCurveFeature` with `Shaders/ToneCurve.shader` before the post-processing, holding the brightest channel under white from `Knee` with the hue kept and easing what is past white toward cream (`WhiteSpread`), the glow then starting at `GlowFrom`. The answer: `docs/research/experiments/1113-tone-curve/README.md`.
 - **The sky's small table (experiment #1106, the default since X47):** the sky fills a 192 by 108 table of the air's colour once a frame (`SkyTable`, `Shaders/SkyTable.shader`, the cost line `Sky.Table`) and `Atmosphere()` reads it (`AirSkyOrTable`) in place of marching the air for every pixel; `-sky-march` (`SkyTable.MarchFlag`) marches it as before, for comparison. Within 3 of 255 of the march, 5 to 8 per cent more frames at 1440p. The answer: `docs/research/experiments/1106-sky-table/README.md`.
 - **The green flash (#1176, on by default since X48):** `GreenFlash` tints the sinking disc's upper edge a soft emerald (`GreenTinted`: the colour's own brightness kept, held under `bright`, so it reads as light, not a drawn line) as it nears the sea's line; as the last sliver goes its top turns green, and a soft lens of green light (a Gaussian and a wider halo, the sky under it tinted, not painted over) holds over the line for `-green-flash-hold <s>` of play (1 by default; `GreenFlash.SinkingPerSecond`); `-green-flash-bright` (0.12 of the disc's core, times `FlashBright`) sets how bright the green may be; all scaled by the clear air's share (`GreenFlash.Clear`: dry, no veils, no fog), never a roll (D2): the warning is the clear dry evening itself. `-no-green-flash` turns it off. `SkyCommon.hlsl` `GreenFlashed`. Pictures: `tools/views/sky/x48-green-flash-views.txt`. The experiment's answer: `docs/research/experiments/1176-green-flash/README.md`.
+- **The clouds drift** the steering way at a steady fresh breeze, so neither a change of the wind's strength nor a turn
+  of it where you are shifts the whole sky; the drift is wrapped at the clouds' map (120 km), so every noise's size
+  must divide 120 km (the weather's slow noise is 24 km). Higher up a cloud stands downwind of its base, up to 2.5 km
+  at the top of the sky.
+- **Whole texels:** the regional weather's textures and the clouds' shadows' picture move with the camera a whole
+  texel at a time, so nothing swims; the shadows' picture is traced every other frame.
+- **The eye adjusting (`Sky`):** as the horizon dims below its noon brightness everything is brightened, by the square
+  root only, so dusk is still dusk; by night the sky keeps its own faint glow, more under a moon.
+- **The sky's probe** renders a face a frame: all six at once was an 85 ms hitch every 2 s.
+- **A star is never smaller than a pixel or two** (`Sky.shader`): smaller, it flickers as the view turns.
+- **A cell's life (`WeatherCells`):** it builds over the first 40%, is at a storm's peak from 45% to 75% and is gone by
+  the end. The start's tower is the one cell born outside unstable air, in the clearer air ahead of the warm front
+  where no deck hides it, so a new crew has something to read.
+- **Kept off a reload:** `Sky`'s byte and pixel arrays are `NonSerialized`, since a reload of the scripts would bring
+  them back empty; they are made again.
 - **Doc:** `../../../../docs/weather-and-storms.md`, `../../../../docs/sky-and-light.md`.
