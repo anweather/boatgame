@@ -1667,7 +1667,8 @@ and the sailing word follows once in brackets.
 : The launcher (`BoatLauncher.exe`, T87, D39) is what a player starts: it takes an **update** at start, in small steps
   (a **delta**: only what changed since the version the copy is on), then starts the game. **Staying on a version** (held)
   takes no update until the player lets go; **going back** starts the version before, kept on the computer, and stays on
-  it. None of it touches the saves or the settings.
+  it. None of it touches the saves or the settings. A player chooses either by holding Shift as Boat starts (or in
+  `updates.txt`); the launcher's line at the top of the menu says so, and never says "let go" or "feed" to a player.
 
 **Loom**
 : An open frame of poles under the village's shelter (B10). It takes the
