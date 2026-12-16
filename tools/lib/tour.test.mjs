@@ -101,7 +101,8 @@ test('the spread of runs: one cut short where the others went on differs, and so
   const a = ['0 the start: 30 s | slowest frame 150 ms', '9 the first crossing: arrived | slowest frame 210 ms'];
   const write = (name, lines) => { const f = path.join(dir, name); writeFileSync(f, tour.tourFile('abc commit', lines.join('\n') + '\n')); return f; };
   const spread = (...files) => spawnSync(process.execPath, [path.join(tools, 'check', 'tour-spread.mjs'), ...files], { encoding: 'utf8' });
-  const whole = write('1.txt', [...a, '2 away: 60 s | slowest frame 100 ms']);
+  const wall = '(the tour took 101 s of the clock for 452 s of game time)';
+  const whole = write('1.txt', [...a, '2 away: 60 s | slowest frame 100 ms', wall]);
   const short = write('2.txt', [...a, `${tour.cutShort} 1500 s of the clock and was stopped`]);
   const r = spread(whole, short);
   assert.equal(r.status, 2, r.stdout);
@@ -109,7 +110,52 @@ test('the spread of runs: one cut short where the others went on differs, and so
   assert.match(r.stdout, /DIFF  the run in one number/);
   assert.ok(tour.wasCutShort(readFileSync(short, 'utf8')));
   assert.ok(!tour.wasCutShort(readFileSync(whole, 'utf8')));
-  const same = spread(whole, write('3.txt', [...a.map((l) => l.replace(/\d+ ms/, '90 ms')), '2 away: 60 s | slowest frame 300 ms']));
+  const same = spread(whole, write('3.txt', [...a.map((l) => l.replace(/\d+ ms/, '90 ms')), '2 away: 60 s | slowest frame 300 ms', wall.replace('101', '99')]));
   assert.equal(same.status, 0, same.stdout);
   assert.match(same.stdout, /same  the run in one number/);
+});
+
+const crashed = kept('tour-quick-crashed.run.txt');
+const whole = tour.gameLines(kept('tour-quick.txt')).slice(1, -1).join('\n') + '\n';
+
+test('a run is closed by its "(the tour took ...)" line, or -tour-swim\'s and -tour-wrap\'s "errors in the log"; a crashed one is not', () => {
+  assert.equal(tour.closed(kept('tour-quick.txt')), true);
+  assert.equal(tour.closed(kept('tour.txt')), true);
+  assert.equal(tour.closed(whole), true);
+  assert.equal(tour.closed('5 the swim under the raft: 12 s\nerrors in the log: 0\n'), true);
+  assert.equal(tour.closed(crashed), false);
+  assert.equal(tour.closed(tour.tourFile('abc commit', crashed)), false);
+  assert.equal(tour.closed(''), false);
+});
+
+test('a run that ended with its closing line and exit code 0 ends as it is; a crash, a quit partway or a timeout is marked', () => {
+  assert.equal(tour.runEnding(whole, 0, 1500), '');
+  const quit = tour.runEnding(crashed, 0, 1500);
+  assert.match(quit, /^the game stopped before the end of the run: its exit code 0, its last line: 2 away from the wreck island/);
+  const crash = tour.runEnding(whole, -1073741819, 1500);
+  assert.match(crash, /^the game stopped before the end of the run: its exit code -1073741819, its last line: \(the tour took/);
+  assert.match(tour.runEnding(crashed, -1073741819, 1500), /exit code -1073741819, its last line: 2 away/);
+  assert.match(tour.runEnding('', 1, 1500), /exit code 1, its last line: \(none\)\n$/);
+  assert.equal(tour.runEnding(crashed, null, 1500), `${tour.cutShort} 1500 s of the clock and was stopped\n`);
+  const file = tour.tourFile('abc commit', crashed + quit);
+  assert.ok(tour.wasCutShort(file));
+  assert.ok(!tour.wasCutShort(kept('tour-quick.txt')));
+});
+
+test('two runs that crashed at the same place agree line for line and still fail the spread', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'spread-'));
+  const write = (name, text) => { const f = path.join(dir, name); writeFileSync(f, tour.tourFile('abc commit', text)); return f; };
+  const spread = (...files) => spawnSync(process.execPath, [path.join(tools, 'check', 'tour-spread.mjs'), ...files], { encoding: 'utf8' });
+  const one = write('1.txt', crashed), two = write('2.txt', crashed);
+  const r = spread(one, two);
+  assert.equal(r.status, 2, r.stdout);
+  assert.match(r.stdout, /0 not/);
+  assert.match(r.stdout, /STOP  run 1 .*the game stopped before the end of the run; its last line: 2 away from the wreck island/);
+  assert.match(r.stdout, /STOP  run 2 /);
+  const marked = write('3.txt', crashed + tour.runEnding(crashed, 0, 1500));
+  assert.equal(spread(marked, write('4.txt', crashed + tour.runEnding(crashed, 0, 1500))).status, 2);
+  const good = spread(write('5.txt', whole), write('6.txt', whole));
+  assert.equal(good.status, 0, good.stdout);
+  assert.doesNotMatch(good.stdout, /STOP/);
+  assert.equal(spread(write('7.txt', whole), one).status, 2);
 });
