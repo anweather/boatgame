@@ -13,7 +13,7 @@ const flag = (name, d) => { const i = args.indexOf(name); return i >= 0 ? args[i
 const folder = path.resolve(args[0]);
 const film = Number(flag('--film', 0));
 const burn = Number(flag('--burn', 120));
-const fire = flag('--fire', 'a');
+const fire = flag('--fire', 'b');
 const tonemap = flag('--tonemap', 'ours');
 const W = 1920, H = 1080;
 const pre = 'var ps = PatchesShown.Instance; var ship = ps != null ? ps.GetComponent<Boat>() : null; var inv = System.Globalization.CultureInfo.InvariantCulture; var up = UnityEngine.Vector3.up;';

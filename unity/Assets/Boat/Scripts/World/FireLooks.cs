@@ -19,7 +19,7 @@ public static class FireLooks
         {
             if (ramp != null) return ramp;
             ramp = new Texture2D(FireHeat.RampTexels, 1, TextureFormat.RGBAHalf, false, true) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave, name = "Fire ramp" };
-            ramp.SetPixels(FireHeat.Ramp());
+            ramp.SetPixels(FireHeat.LightRamp());
             ramp.Apply(false, true);
             return ramp;
         }

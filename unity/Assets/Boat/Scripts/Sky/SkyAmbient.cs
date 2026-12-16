@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The ambient light from the sky's reflection probe (Sky.cs): its cube projected into spherical harmonics on the graphics card and read back a few frames later, so the main thread never waits for the sky to be drawn again (DynamicGI.UpdateEnvironment did, 100 ms every 5 s). The haze under the horizon counts at Below of its light and the whole is brought back to the brightness it had (Kept), so open shade is lit mostly by the sky above: blue at noon, gold at dawn and dusk, and a room no darker.
+// The ambient light from the sky's reflection probe (Sky.cs): its cube projected into spherical harmonics on the graphics card and read back a few frames later, so the main thread never waits for the sky to be drawn again (DynamicGI.UpdateEnvironment did, 100 ms every 5 s). The haze under the horizon counts at Below of its light and the whole is brought back to the brightness it had (Kept), so open shade is lit mostly by the sky above: blue at noon, gold at dawn and dusk, and a room no darker; dimmed as the eye takes a fire's light (Dimmed, Sky.FireDim, X42).
 public sealed class SkyAmbient : System.IDisposable
 {
     const int Side = 64;
@@ -49,7 +49,20 @@ public sealed class SkyAmbient : System.IDisposable
             sh[1, k] = v[k].y * s;
             sh[2, k] = v[k].z * s;
         }
-        RenderSettings.ambientProbe = sh;
+        last = sh;
+        known = true;
+        RenderSettings.ambientProbe = sh * dim;
+    }
+
+    SphericalHarmonicsL2 last;
+    bool known;
+    float dim = 1f;
+
+    public void Dimmed(float by)
+    {
+        if (Mathf.Abs(by - dim) < 0.005f) return;
+        dim = by;
+        if (known) RenderSettings.ambientProbe = last * dim;
     }
 
     public static float Kept(Vector3 dimmed, Vector3 belowSum)

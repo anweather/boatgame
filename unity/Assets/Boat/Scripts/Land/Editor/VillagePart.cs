@@ -12,5 +12,6 @@ public class VillagePart : ScenePart
         village.earth = library.looks[(int)KitLook.Earth];
         village.flame = Shader.Find("Boat/Flame");
         village.smoke = Shader.Find("Boat/Smoke");
+        village.coals = Shader.Find("Boat/Coals");
     }
 }

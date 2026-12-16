@@ -10,6 +10,12 @@ Shader "Boat/Flame"
         _Cover ("Cover", Float) = 0
         _FireMode ("Fire mode", Float) = 0
         _FireFps ("Fire frames a second", Float) = 16
+        _FireLayer ("Fire layer", Float) = 0
+        _FireHot ("Fire hot", Float) = 1
+        _FireCools ("Fire cools", Float) = 0.7
+        _Soot ("Soot", Float) = 0
+        _TowardEye ("Toward the eye", Float) = 0
+        _Torn ("Torn", Float) = 0
     }
     SubShader
     {
@@ -32,6 +38,12 @@ Shader "Boat/Flame"
         float _Cover;
         float _FireMode;
         float _FireFps;
+        float _FireLayer;
+        float _FireHot;
+        float _FireCools;
+        float _Soot;
+        float _TowardEye;
+        float _Torn;
 
         float FlameHash(float3 p)
         {
@@ -52,6 +64,7 @@ Shader "Boat/Flame"
         {
             Varyings o;
             float3 world = TransformObjectToWorld(v.positionOS.xyz);
+            world += normalize(_WorldSpaceCameraPos - world) * _TowardEye;
             o.positionCS = TransformWorldToHClip(world);
             float far = _FogLook.y * distance(world, _WorldSpaceCameraPos);
             o.color = v.color * _Tint;
