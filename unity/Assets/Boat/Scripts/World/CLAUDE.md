@@ -17,7 +17,9 @@ It is not the weather, the sea or anything drawn: only what everything may use.
   assembly.
 - **Shaders:** `Shaders/KitIndoors.hlsl` (the rooms' light, which the material library's `Kit.shader` and the boats' `Sail.shader` reach by
   a relative include); `Shaders/ValleyCells.hlsl` (I26b: the valley isle's cells as `Land.shader` and `Grass.shader` draw
-  them, from what `GroundCells` sets; nothing where they are 0 or none are set). **Tests:** `core/Tests.World/` (`SeededTests`, `UnityMathTests`, `WarmthTests`, `IceMeltTests`, the save folder, stand-ins, levels, doors); its Unity tests in `Tests/`, its own test assembly `Boat.World.Tests` (R26): `ClockAsksTests`, `SettingsTests`.
+  them, from what `GroundCells` sets; nothing where they are 0 or none are set); `Shaders/FireLight.hlsl` (X32, `FireLights`: up
+  to `Slots` (8) fires' light on the ground, its grass and the smoke); `Shaders/GroundShade.hlsl` (X46, `GroundShade`: the
+  screen's ambient occlusion on the ground's and the grass's sky light). **Tests:** `core/Tests.World/` (`SeededTests`, `UnityMathTests`, `WarmthTests`, `IceMeltTests`, `FireHeatTests`, `HomePlaceTests`, the save folder, stand-ins, levels, doors); its Unity tests in `Tests/`, its own test assembly `Boat.World.Tests` (R26): `ClockAsksTests`, `SettingsTests`.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run` (a world change picks most projects), the lint, `node
   tools/make/compile.mjs`; the quick scripted run (`node tools/check/tour.mjs quick`) when the clock, the hash or the wrap moves.
 - **Gotchas:** a number from the seed comes from `Seeded`, never a new hash, and a replaced variant keeps its old copy in
@@ -51,5 +53,10 @@ It is not the weather, the sea or anything drawn: only what everything may use.
   `MeltwaterLitres(after)` and `MeltwaterPerSecond(wear)` what runs off (a kilogram a litre). The study's worked examples
   are its tests (`core/Tests.World/IceMeltTests.cs`): a bare metre block at home lasts about an hour of play. Nothing reads
   it yet (W24, ice as cargo; W07, the wall growing back, takes its flow from the study's section 4).
+- **The fire's shared sums:** `FireHeat` (X36, X41: a heat 0..1 as a colour and a brightness; `Light` the linear light a
+  glow is judged on), `FlameLife` (X34: a flame born whole and only shrinking as it rises), `FireOption` (X40: `-fire
+  a|b|c|d|e`, B the baked flipbook the default since X38), `FireLights` (X32: the slots of `FireLight.hlsl`), `FireLooks`.
+- **The ground's shade (`GroundShade`, X46):** on by default, the occlusion radius 0.8 m; `-no-ground-shade` leaves it
+  off to measure it.
 - **`Cost.Report`:** each name's milliseconds a frame since the last report, dearest first; it starts the count again.
 - **Doc:** `../../../../docs/game-clock.md`; the assemblies: `../../../../../docs/design/MODULES.md`.

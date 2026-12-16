@@ -100,7 +100,6 @@ public static class SeaSampler
         }
     }
 
-    /// <summary>Lets go of the memory (when the sea is switched off).</summary>
     public static void Release()
     {
         if (a.IsCreated) { a.Dispose(); b.Dispose(); none.Dispose(); noWays.Dispose(); }

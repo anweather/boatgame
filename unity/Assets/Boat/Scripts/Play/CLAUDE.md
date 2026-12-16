@@ -8,12 +8,12 @@
 - **Faces:** another machine's player is an `IMate` (`IMate.cs`: on a boat, its save id, pulled aboard, put back),
   which the network's sailor wears and keeps in `Crews.Shared`; the session is `Peers.Net` (`World/Peers.cs`: together,
   hosting, how many); the menu being open is `MenuRows.Open`. It names nothing of the game's assembly (0 upward
-  crossings). **May reference:** `Boat.World`, `LandPlan`, `Save`, `Sky`, `Air`, `Far`, `Sea`, `Look`, `Land`, `Life`,
+  crossings). **May reference:** `Boat.World`, `Materials`, `LandPlan`, `Save`, `Sky`, `Air`, `Far`, `Sea`, `Look`, `Land`, `Life`,
   `Boats`, `Patches`, `Chart`, `BoatPlan`; the Input System, and the render pipelines' core (`DeviceIntent` turns its
   debug keys off).
 - **Shaders:** `Shaders/ChartSheet.shader` (the building kit carries it so a build has it). **Tests:** `core/Tests.Player/`;
   its Unity tests in `Tests/`, `Boat.Player.Tests` (R26): `BoardingTests`, `FlightTests`, `FootingTests`,
-  `FacesLifecycleTests` (R31: the faces filled before first use, through a scene reload, two test worlds sharing nothing), `FreeHandsTests`, `HurryTests`, `PartsTests`, `RestTests`, `SailorIntentTests`, `ThirdPersonTests`, `ViewClearTests`.
+  `FacesLifecycleTests` (R31: the faces filled before first use, through a scene reload, two test worlds sharing nothing), `FreeHandsTests`, `GustThrowTests`, `HurryTests`, `PartsTests`, `RestTests`, `SailorIntentTests`, `ThirdPersonTests`, `ViewClearTests`.
   **Scene parts:** `Editor/`: `CameraPart`, `RobotKitPart`, `SailorPart`, in `Boat.Parts` by `Editor/Boat.Parts.asmref`;
   the helm's part is the Editor's (`Assets/Boat/Editor/HelmPart.cs`: it adds the measurers too).
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs
@@ -38,7 +38,9 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   wading and jumping or `SailorSwimming.cs` swimming, by the water's depth, each with its pose of the arms and legs),
   `SailorAboard.cs` aboard and at a hold (40). `SailorResting.cs` crouching, sitting and lying, which a way settles
   into; `SailorView.cs` the view apart from moving: kept out of the hulls, the head's lean, first and third person;
-  `SailorHands.cs` keeping room, what the held things do, taking hold and letting go. One class (`partial`). What
+  `SailorHands.cs` keeping room, what the held things do, taking hold and letting go; `SailorClimbing.cs` the ship's
+  rope ladders (B264), `SailorEase.cs` the view eased over a step that would snap it (B312), `SailorKnocked.cs` and
+  `SailorSand.cs` (below). One class (`partial`). What
   reaches another module (the network's crew mates, the settings, the menu) stays in `Sailor.cs`.
 - **What the player means, as data** (B170): each frame `Sailor.Update` reads one `SailorIntent` (move, look, each
   hand, jump, rest, running held or toggled, and from a test a thing to take and a place to look at). The keyboard,
@@ -175,7 +177,8 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   raft tied at the berth and the canoe still where they lay; by the fire from 18:06 (sitting, 4 times) to dawn in 163 s.
   `node tools/measure/play/resting.mjs [--pictures <folder>] [--film <folder>]`; `make/net.mjs <folder> 100 local sleep`.
 - **Taking a resting place** (L16, `SailorResting.TakesRestingPlace`): afoot with both hands empty and not already
-  resting, a spot of the village's resting places (`Sailor.VillagePlaces`, `RestingPlaces.Of` for the seed) within the
+  resting, a spot of the village's resting places (`Sailor.VillagePlaces`, `RestingPlaces.Of` for the seed, made on a worker
+  for a new seed, none until it is ready, B424) within the
   hand's reach and 35 degrees of the look shows the aim ring; an empty hand closing on it puts you there in its pose,
   facing its way (on an edge the legs over it; on a bed lying, the head toward the wall). Moving the feet stands you
   up as any rest does. A `REST took the <kind>` line in the log.
@@ -461,12 +464,12 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   the quit, as before. Not yet: the shaders warmed behind the loading screen, so the fresh library's first frames do
   not compile them (T99's second half). Unity's own switch for one file in place of the
   library (`-force-d3d12-single-pso-disk-cache`) is read only from the command line, not from `boot.config`.
-- `FrameMeter` (`-bench <file>`: the nineteen views of `BenchViews`, each in the weather it names; `glass` and `glass-night` hold the water glass, `CalmWater.held`) and `Cost` (each update's main-thread cost):
+- `FrameMeter` (`-bench <file>`: the views of `BenchViews.All`, 56 today, each in the weather it names; `glass` and `glass-night` hold the water glass, `CalmWater.held`) and `Cost` (each update's main-thread cost):
   `../../../../../tools/CLAUDE.md`, "Frame rate".
 
 ## Saves, settings and playtest notes
 
-Code in `Assets/Boat/Scripts/Play/` (`PauseMenu`, `Settings`, `HelmHud`).
+Code in `Assets/Boat/Scripts/Menu/` (`PauseMenu`, `HelmHud`) and `Scripts/World/Settings.cs`.
 The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` makes it and loads it.
 
 ### Saves (B16)
@@ -531,12 +534,12 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
     "player N" in the save), where before it was "client N", which a new session numbers again.
   - 20: the game's version that wrote it (B337, `game`, `Application.version`), for the line a refused newer save shows at the start ("Saved by Boat 0.0.13; this is 0.0.12"); a save that will not read is set aside as `save.newer.json` or `save.unread.json`, never deleted (`../Save/CLAUDE.md`). At the start, once the island is ready, the menu opens with that line (`PauseMenu.Notice`); `-notice-picture <file>` pictures it 4 s later.
   - 21: the chance moment waiting and the budget's quiet (B289, `chance`: `ChanceShared`); an older save loads
-    with none waiting. Its core half only: nothing in play begins one yet.
+    with none waiting. In play a trailed line's bite is one (B293, `World/ChancesInPlay`, `../Life/CLAUDE.md`).
   - 22: each boat's and building's patches (X17, `SaveGame.patches`: a thing's name, `PatchPack.SaveText` of its
     patches and its dials, `Patches.DialsRecord`); an older save, or a thing with none, loads all dry and unburnt
     (`PatchPack.Load` with no text; `../Patches/CLAUDE.md`).
   - 23: the crew's chart (H12, `SaveGame.chart`: `ChartSaved`'s text, `../Chart/CLAUDE.md`); an older save's is empty,
-    a new chart. Its core half only: the menu does not fill or read it yet (H11).
+    a new chart. The menu fills it from `CrewChart.SaveText` and loads it with `CrewChart.Load` (H11).
   - 24: the islands' seed (`islandsSeed`, `Islands.seed`) and whether a great city was laid where it was saved
     (`cityLaid`, `CitiesInWorld.LaidHere`; C75). A load puts the islands and the sky on that seed
     (`CitiesInWorld.PutOnSeed`, as the sail-in does) and, when a city was laid, holds the player at where they stood
@@ -570,6 +573,9 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
     drifting ice it shattered, read back by `IceBreaks.Read` as the game loads; an older save's is none). The calvings'
     own bites are the seed's and the clock's and are not saved.
     `core/Tests.Integration.Save/OldSavesOnTheGrownHomeTests.cs`.
+  - 27: the freak waves met (B292, `freakWaves`), so a reload brings no second one inside the hour; an older save
+    loads with none.
+  - 28: the ship's hatch battened (B417, `shipBattened`); an older save loads with it open (`../Save/CLAUDE.md`).
 - **A loaded raft is laid on the sea as it is now** (B227, `PauseMenu.OnTheSeaNow`): a load puts the world's
   clock back but not the shared clock the waves run on, so the raft's saved height and tilt meet another
   wave. Over open water (the ground more than `OpenWaterUnder`, 1 m, below the sea) the raft is set afloat

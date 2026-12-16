@@ -1,13 +1,13 @@
 # The sky, the clouds and the light
 
-Code in `Assets/Boat/Scripts/Sea/` (`Sky`, `Atmosphere`, `CloudFeature`),
-shaders in `Assets/Boat/Shaders/`. The day and the night: D15,
+Code in `Assets/Boat/Scripts/Sky/` (`Sky`, `CloudFeature`) and `Assets/Boat/Scripts/Air/` (`Atmosphere`),
+shaders in each one's `Shaders/`. The day and the night: D15,
 `docs/design/adr/0015-the-day-runs-by-the-clock-and-the-night-sky-is-fixed.md`.
 
 ## What is where
 
 - `Atmosphere`: Hillaire 2020 transmittance and multiple-scattering tables,
-  the sky marched per pixel, the sun coloured by the air, the view adjusting
+  the sky marched into a small table once a frame (`SkyTable`, X47; per pixel with `-sky-march`), the sun coloured by the air, the view adjusting
   at dusk.
 - The weather the clouds read (`Sky.StartRegion`, `Region`): 128 by 128
   texels a kilometre across round the camera, baked every 0.5 s of game time
@@ -29,7 +29,7 @@ shaders in `Assets/Boat/Shaders/`. The day and the night: D15,
   20 grey levels in a patch of sky, every bake.
 - The day and the night (D15, in `Sky`): the hour from the shared clock, as
   long a day as the pace says (20 minutes by default, `weather-and-storms.md`);
-  the moon, its small moon and the stars. `9` and `0` move the day on or back.
+  the moon, its small moon and the stars. `9` and `0` move the day back or on half an hour.
   A tool that wants one hour calls `Sky.SetHour`; `Sky.ShiftHour` moves it on.
 - **The sun by place (W21, D57):** the shared clock gives home's hour; the hour where you are is home's and an hour
   more for every 10 km east (`Warmth.LocalHour`, `PaceSettings.HourAt(world, shift, place)`), so night sweeps round
@@ -257,6 +257,35 @@ shaders in `Assets/Boat/Shaders/`. The day and the night: D15,
   middle (night, dusk with a bolt, day; unlit beside each), and under a great storm's heart a flash 2.5 km
   off (night, day, looking up, a bolt, looking away; unlit). A view's weather holds a flash with
   `flash=<km>@<bearing>` (`bolt=` strikes the sea; `flash=off` holds none), `Lightning.Held`.
+- **A cloud's density (`SkyCommon.hlsl`, `Density`),** after Guerrilla's Nubis (2017, 2022): a cloud is an envelope
+  that noise only carves the outside of.
+  - Where clouds stand is a flat field, the footprints: round cells a few kilometres across (3 km, in groups), cut by
+    how damp the air is. Dry air leaves the cells' middles, separate cumulus; damp air joins them into a deck with
+    cracks (cells of 750 m, pushed about by small noise so they are ragged). A footprint is 1 in a cloud's middle and
+    falls steadily to 0 at its rim, and nothing is cloud outside one (no specks); the thinnest outskirts hold none.
+  - How tall they stand is a flat field too, changing slowly, so a tall cloud is as wide as it is high: a mountain,
+    not a chimney. A cumulus is never taller than it is wide (a sliver a few tens of metres across once stood a
+    hundred metres and more: shards).
+  - The envelope is how far inside the cloud a point is, from its rim, its top and its flat base. For low clouds it
+    rises all the way across and down from the top, so the noise carves the whole outside into billows; a tall cloud
+    takes the depth under its top, over 1.7 km. The 3D noise is taken off the envelope (Nubis 2022's value erosion),
+    which billows the outside and leaves the heart whole.
+  - Level of detail: `dist` is the distance along the view ray, below 0 for the march toward the sun (no edge detail);
+    overhead the edges get a finer octave, far off the edge detail fades out. The march's steps are about 30 m
+    overhead and up to 400 m toward the horizon.
+  - The light: the phase is Henyey-Greenstein scaled so scattering the same way every way is 1; the light that seeps
+    right through, scattered many times, falls off slowly with the cloud above (not exponentially) and takes no phase,
+    so a thin sheet glows white from below and a thick mass is grey.
+- **What the sky's packed inputs hold:** `_CloudRegionRect` x0, z0, 1 over the size; `_CloudLand4` each near island's
+  x, z, 1 over its cloud's reach squared, and how much cloud; `_CloudWind` x and z how far the clouds have drifted (m),
+  y how far they have boiled, w the time (s); `_CloudWindDir` the way they drift; `_SunDim` how much sun gets through
+  the veils over the camera; `_FlashColor` lightning's light now and `_FlashPlace` where (world, m); `_TrueSun` where
+  the sun is, though the light may be the moon's; `_MoonDir` the way to the moon and its radius (radians);
+  `_MoonSmall` the same for its small moon, the radius negative when it is behind the moon; `_CloudTexel` the kept
+  picture's 1 / width, 1 / height, width, height; `_CloudSparse` which pixel of each block is traced this frame and
+  the block's side (1: every pixel); `_CloudShadowRect` corner x, z and 1 over the side. The regional weather's
+  textures: r damp, g tops, b storm, a overcast; and the sheets, r the high veil, g the middle veil, b the rain
+  sheet, a stratus.
 
 ## A storm's tower (B122)
 
@@ -382,7 +411,7 @@ so from its heart the low deck ends 15 to 20 degrees up and the fair sky beyond 
 
 ## A storm's own light (B159)
 
-The game has no URP post-processing, so a storm's grade is a screen pass of its own: `StormGradeFeature` (`Sky/`, on each URP
+The glow is the game's only URP post-processing (B420), so a storm's grade is a screen pass of its own: `StormGradeFeature` (`Sky/`, on each URP
 renderer, laid by `CloudsPart`), its shader `Hidden/Boat/Storm Grade` (`Sky/Shaders/StormGrade.shader`). It runs on the game
 camera only, before URP's post step, and is not added at all while `Sky.GradeNow` is under 1/255, so a fair day's picture is
 untouched (the views' fair pictures differ between runs no more than two runs of the same code do). How much: `Sky.StormGrade`
@@ -654,6 +683,15 @@ takes it twice too; before it took it once. At noon `adapt` is 1 and nothing mov
 toward 8 and a small low cloud in the Earth's shadow, lit by the sky alone, went nearly black: (67, 50, 61) against the
 sky's (206, 141, 158) with the sun 3 degrees down. It now reads near the shadow's band behind it: (159, 125, 150).
 Pictures: `tools/views/sky/b428-dusk-cloud-views.txt`.
+
+**The Earth's shadow at dusk (experiment #1177).** Looking away from the set sun, a grey-violet band lies on the line
+with the pink belt over it, rising as the sun sinks, from the air's tables alone; the sky table and `-sky-march` agree
+within 1 of 255 there. `hz-1812-east` in the horizon set keeps it.
+
+**How the frame ends** (each in `../Assets/Boat/Scripts/Sky/CLAUDE.md`): the sky's air from its small table (`SkyTable`,
+X47; `-sky-march` marches it per pixel), our tone curve (`ToneCurve`, #1113; `-tonemap none|neutral|aces|ours`) holding
+the brightest channel under white before the glow, the glow the only post-processing (`GlowShown`, X36, B420;
+`-no-glow`), and the green flash behind `-green-flash` (`GreenFlash`, #1176, off by default).
 
 `AirInPlay` writes the ring with the rest of the air as `_FarHaze` (under the water every bearing is the water's
 colour), and the ring's mean is the scene's fog colour (`Air.Hazed`, `RenderSettings.fogColor`, so `unity_FogColor` is

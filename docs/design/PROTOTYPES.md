@@ -16,11 +16,25 @@ built in Unity. Keep the questions apart: "is sailing fun", "is risk fun",
 | P6 | The loop on the chart | Do asks and coins pull a crew out to sea, or feel like chores? Is the pace right from raft to canoe to ship? Is finding things from lookouts fun? (D25, D34, D36) | `tools/loop/` (a browser page on the generated world; below) |
 | E1 | A computer crew | Pacing in numbers: coins an hour by ask kind, hours of play to the canoe and the ship, where the time goes (K09) | `tools/loop/bot.mjs` on P6's rules (below) |
 | P7 | The ship's roles | With up to four players on one ship, does every role (helm, navigator, lookout, bosun) matter, or does anyone stand idle while the helm plays? (the user, 2026-11-30) | `paper/P7-ship-roles.md` |
+| P8 | The song's verses | Can two players follow the song's verses to a place they have never seen, and how plain must a verse be? (#1124, D8) | `paper/P8-song-verses.md` |
+| P9 | Clues that lead on | Would a crew choose its next crossing for a clue rather than for an ask's pay? (#1125, D25, D28) | `paper/P9-clues.md` |
+| P10 | How dark a moonless night | Would a darker moonless night make the moon's phase something a crew plans round, and is it still sailable by the stars? (#1137) | `paper/P10-dark-night.md`: not paper; a picture sheet, then a two-build play |
+| P11 | A re-dressed village | Is a village turned, mirrored and re-dressed taken for a new one by a player who walked the first? (#1154) | `paper/P11-re-dressed-village.md`: not paper; a picture sheet |
+| P12 | Flax for a sail or for rope | Does flax with two uses (the woven sail, or rope for a lashed pair's beams) give a choice a crew argues over? (#1167, D9) | `paper/P12-flax-sail-or-rope.md` |
+| P13 | Tell-tales | Would yarns on the sail let a player find the best trim by eye? (#1175) | `paper/P13-tell-tales.md`: mostly not paper; a picture sheet, then a two-build play |
+| P14 | A slower dusk | Would a slower dusk and dawn make twilight a moment a crew notices and uses? (#1178) | `paper/P14-slow-dusk.md`: not paper; a picture strip, then a two-build play |
+| P15 | A tall island's wind shadow | Would a crew read an island's lee on the water, shelter in it and be caught by it? (#1183) | `paper/P15-wind-shadow.md` |
 | P5 | The village | Does coming home to a village that worked while you were away pull you back out? Are jobs without micromanaging enough to care about? (D6) | not written |
 
 P1 to P3 need: hex paper (or squared paper), pencils, a few tokens, a screen
 (a book standing up) for the chart holder, and the boat cards in
 `paper/boats.md`. **No dice, no shuffled cards** (D2).
+
+P8 to P15 (P40, 2026-12-16) are kits for the research experiments only players can answer: each is one question,
+its printables (A4, in `paper/print/`), its setup and rules, a one-page record sheet, what would mean take it and
+what would mean don't, and what it can't tell. Each runs in 20 to 30 minutes with two to four people. Where the
+question is how something looks or feels on the screen, the kit says it is not paper and gives the cheapest real
+test instead.
 
 P2 and P3 chain: the chart you make in P3 is the one you sail with in P2.
 That's the loop we most want to feel.
