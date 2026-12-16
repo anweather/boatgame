@@ -57,6 +57,8 @@ public class PauseMenu : MonoBehaviour
 
     public bool LoadingSave => loading;
 
+    public string Said => said;
+
     IEnumerator Start()
     {
         var args = System.Environment.GetCommandLineArgs();
@@ -65,6 +67,8 @@ public class PauseMenu : MonoBehaviour
         if (!start.SaveRefused) MakeTheSavedCityAhead();
         if (start.SaveRefused) Debug.Log("SAVE refused at the start: " + start.Refused);
         if (start.Update != null) Debug.Log("UPDATE the launcher's line at the start: " + start.Update);
+        if (System.Array.IndexOf(args, StartedNew) >= 0) keeping = true;
+        if (!start.SaveRefused && ContinuesOnLaunch(args)) StartCoroutine(Continuing());
         if (start.OpensTheMenu(args))
         {
             float waited = 0f;
@@ -169,9 +173,59 @@ public class PauseMenu : MonoBehaviour
 
     static bool Crew => Peers.Session != null && Peers.Net.Together && !Peers.Net.Hosting;
 
+    public const string NewGame = "-new-game", StartedNew = "-started-new";
+
+    public const string StillLoading = "Not saved: your game is still loading.", NotSavedHere = "Not saved: this test scene keeps no save.";
+
+    public static bool SavesHere => Castaway.Instance != null;
+
+    bool ContinuesOnLaunch(string[] args) => !Application.isEditor && SavesHere && !Crew && System.Array.IndexOf(args, NewGame) < 0 && System.Array.IndexOf(args, StartedNew) < 0 && SaveGame.Saved(Store, SaveName);
+
+    IEnumerator Continuing()
+    {
+        float waited = 0f;
+        while (waited < 60f && (waited < 1f || Sailor.Mine == null || Islands.Instance != null && !Islands.Instance.Ready))
+        {
+            waited += GameClock.FrameTookSeconds;
+            yield return null;
+        }
+        Debug.Log("SAVE continued on launch");
+        LoadNow();
+    }
+
+    float newAsked = -10f;
+
+    void AskNewGame()
+    {
+        if (!SaveGame.Saved(Store, SaveName) || GameClock.RealFrameTime - newAsked < 3f) StartNew();
+        else
+        {
+            newAsked = GameClock.RealFrameTime;
+            Say("New game: press again to start over your saved game");
+        }
+    }
+
+    void StartNew()
+    {
+        if (Application.isEditor)
+        {
+            Say("A new game starts from a build, not the Editor");
+            return;
+        }
+        var args = new List<string>();
+        var given = System.Environment.GetCommandLineArgs();
+        for (int i = 1; i < given.Length; i++)
+            if (given[i] != NewGame && given[i] != StartedNew) args.Add(given[i].Contains(" ") ? "\"" + given[i] + "\"" : given[i]);
+        args.Add(StartedNew);
+        Debug.Log("SAVE a new game asked: starting again over the saved one");
+        System.Diagnostics.Process.Start(given[0], string.Join(" ", args));
+        keeping = false;
+        Application.Quit();
+    }
+
     public void QuitNow()
     {
-        if (!Crew) SaveNow();
+        if (!Crew && (keeping || !SaveGame.Saved(Store, SaveName))) SaveNow();
         keeping = false;
         Application.Quit();
     }
@@ -417,8 +471,9 @@ public class PauseMenu : MonoBehaviour
             if (notice != null) GUILayout.Label("<b>" + notice + "</b>", note);
             items.Add(("Resume", () => Show(false)));
             items.Add(("Play together", () => { page = Page.Together; chosen = 0; }));
-            if (!crew) items.Add(("Save", SaveNow));
-            if (!crew && SaveGame.Saved(Store, SaveName)) items.Add((GameClock.RealFrameTime - loadAsked < 3f ? "Load: press again" : "Load", AskLoad));
+            if (!crew && SavesHere) items.Add(("Save", SaveNow));
+            if (!crew && SavesHere && SaveGame.Saved(Store, SaveName)) items.Add((GameClock.RealFrameTime - loadAsked < 3f ? "Load: press again" : "Load", AskLoad));
+            if (!together && SavesHere) items.Add((GameClock.RealFrameTime - newAsked < 3f ? "New game: press again" : "New game", AskNewGame));
             items.Add(("Settings", () => { page = Page.Settings; chosen = 0; }));
             items.Add(("Keys", () => { page = Page.Keys; chosen = 0; }));
             items.Add(("Debug", () => { page = Page.Debug; chosen = 0; }));
@@ -570,6 +625,18 @@ public class PauseMenu : MonoBehaviour
             Debug.Log("SAVE not written: the world came from a friend's game");
             return;
         }
+        if (loading)
+        {
+            Say(StillLoading);
+            Debug.Log("SAVE not written: a load is under way");
+            return;
+        }
+        if (!SavesHere)
+        {
+            Say(NotSavedHere);
+            Debug.Log("SAVE not written: a test scene");
+            return;
+        }
         try
         {
             var s = Sailor.Mine;
@@ -687,7 +754,7 @@ public class PauseMenu : MonoBehaviour
 
     public void LoadNow()
     {
-        if (loading) return;
+        if (loading || !SavesHere) return;
         var save = SaveGame.Read(Store, SaveName, Format, out string said);
         if (save == null) { Say(said ?? "Nothing saved"); return; }
         Show(false);
