@@ -49,9 +49,9 @@
   "question": "would a small table of the sky's colour (Hillaire's sky-view table) look the same as our per-pixel march of the air and cost much less?",
   "where": "outside",
   "batch": "sky",
-  "status": "needs-unity",
+  "status": "answered",
   "verdict": "Take it",
-  "result": "A small 192 by 108 sky table matches our per-pixel sky to within 2 of 255 near the horizon at every light, with 89 times fewer sums a frame. Next: Unity builds it and times the sky both ways.",
+  "result": "In Unity too: the sky from a small table matches the full march within 3 of 255 in nine views and gives 5-8% more frames at 1440p. Being made the default.",
   "path": "docs/research/experiments/1106-sky-table/README.md"
  },
  {
