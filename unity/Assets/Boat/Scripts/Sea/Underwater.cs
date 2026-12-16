@@ -84,7 +84,7 @@ public class Underwater : MonoBehaviour, IEyeInWater
         main.simulationSpace = ParticleSystemSimulationSpace.World;
         main.maxParticles = most;
         main.startSpeed = 0f;
-        main.gravityModifier = gravity; // (bubbles fall upward)
+        main.gravityModifier = gravity;
         var emission = ps.emission;
         emission.enabled = false;
         var shape = ps.shape;
@@ -109,7 +109,6 @@ public class Underwater : MonoBehaviour, IEyeInWater
         ps.Emit(new ParticleSystem.EmitParams { position = at, velocity = velocity, startLifetime = life, startSize = size, startColor = new Color(0.85f, 0.95f, 1f, alpha) }, 1);
     }
 
-    // After the sailor has moved and the sky has set the air's haze for this frame.
     void LateUpdate()
     {
         using var cost = Cost.Of("Underwater.LateUpdate");
@@ -125,11 +124,9 @@ public class Underwater : MonoBehaviour, IEyeInWater
         float dt = GameClock.StepAtMost(0.05f);
         var eye = cam.transform;
 
-        // The light down here: the day's, less with depth.
         var light = RenderSettings.ambientLight.maxColorComponent > 0.001f ? RenderSettings.ambientLight : Color.gray;
         float day = Mathf.Clamp(light.maxColorComponent * 2.2f, 0.06f, 1f), dim = Mathf.Exp(-under / lightFalls);
         var level = water * (day * dim);
-        // The haze is the water; the sky is the ball.
         Showing = true;
         Level = level;
         cam.clearFlags = CameraClearFlags.SolidColor;
@@ -143,13 +140,11 @@ public class Underwater : MonoBehaviour, IEyeInWater
         Shader.SetGlobalVector(SunId, new Vector4(sun.x, sun.y, sun.z, shafts));
 
         if (bubbles == null) return;
-        // Going under: a burst of bubbles dragged down with you.
         if (was <= 0.05f)
             for (int i = 0; i < 46; i++)
                 Speck(bubbles, eye.position + new Vector3(Next() - 0.5f, Next() * 0.9f - 0.2f, Next() - 0.5f) * 1.3f,
                     new Vector3(Next() - 0.5f, -0.6f * Next(), Next() - 0.5f) * 0.8f, Mathf.Min(0.8f + under / 0.5f, 2.5f) * (0.6f + 0.6f * Next()), 0.012f + 0.03f * Next(), 0.6f);
         was = under;
-        // Your breath: a few bubbles from the mouth now and then, wobbling up until they reach the surface.
         breathIn -= dt;
         if (breathIn <= 0f)
         {
@@ -159,7 +154,6 @@ public class Underwater : MonoBehaviour, IEyeInWater
                 Speck(bubbles, eye.position + eye.forward * 0.4f - eye.up * 0.16f + new Vector3(Next() - 0.5f, Next() - 0.5f, Next() - 0.5f) * 0.1f,
                     eye.forward * 0.3f + new Vector3(Next() - 0.5f, 0.6f, Next() - 0.5f) * 0.3f, Mathf.Clamp(under / 0.45f, 0.4f, 7f), 0.01f + 0.02f * Next(), 0.7f);
         }
-        // Specks adrift in the water all round, so the water has a depth to it and moving shows.
         int short_ = 160 - drift.particleCount;
         for (int i = 0; i < Mathf.Min(short_, 12); i++)
             Speck(drift, eye.position + new Vector3(Next() - 0.5f, Next() - 0.5f, Next() - 0.5f) * 16f + eye.forward * 3f,
@@ -176,7 +170,6 @@ public class Underwater : MonoBehaviour, IEyeInWater
         return sea != null ? Mathf.Max(0f, sea.HeightAt(eye) - eye.y) : 0f;
     }
 
-    // The head is out: the air's haze and the sky again.
     void Above()
     {
         Shader.SetGlobalFloat(UnderId, 0f);

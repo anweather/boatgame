@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 
-// A game post in the world (G2; GLOSSARY: game post, ribbon, notch, round, count-in): a post with a crossbar and a knocker the village lays by VillageLayout. An empty hand closed on it and opened again within StrikeWithin is a strike (ties or unties the player's ribbon); held longer it holds the post, stamped from the moment it closed; opened it lets go. The host (or a lone player) keeps the post's GameRound and steps it on the shared clock; a crew member's strike, hold and let go to the host (Shared.Send.PostDeed) and the host sends the post's whole state when it changes and every SendsEvery seconds (Shared.Send.PostState), which every machine shows the same way: a ribbon in each player's colour on the crossbar in the order tied, a notch under it for each round won, the knocks of the count-in and the falling knocks heard StrikeHeard metres off. The race stake (G3) is a post whose round is a race to the dock's bell (BellRace): its round's start begins the race, DockBell hands it each strike with its stamp, and the bell tolls the winner home; a racer reaching the bell up to LaterFor after the race is won is tolled once and brings no raft.
+// A game post in the world (G2; GLOSSARY: game post, ribbon, notch, round, count-in): a post with a crossbar and a knocker the village lays by VillageLayout. An empty hand closed on it and opened again within StrikeWithin is a strike (ties or unties the player's ribbon); held longer it holds the post, stamped from the moment it closed; opened it lets go. The host (or a lone player) keeps the post's GameRound and steps it on the shared clock, taking out of it anyone no longer in the session (GameRound.KeepOnly), and a strike unties first every ribbon whose owner is more than GameRound.UntieFrom off the post; a crew member's strike, hold and let go to the host (Shared.Send.PostDeed) and the host sends the post's whole state when it changes and every SendsEvery seconds (Shared.Send.PostState), which every machine shows the same way: a ribbon in each player's colour on the crossbar in the order tied, a notch under it for each round won, the knocks of the count-in and the falling knocks heard StrikeHeard metres off. The race stake (G3) is a post whose round is a race to the dock's bell (BellRace): its round's start begins the race, DockBell hands it each strike with its stamp, and the bell tolls the winner home; a racer reaching the bell up to LaterFor after the race is won is tolled once and brings no raft.
 public class GamePost : MonoBehaviour
 {
     public const float Reach = 1.6f, Round = 0.4f, StrikeWithin = 0.35f, SendsEvery = 2f, StrikeHeard = 150f, KnockLevel = 0.8f, LaterFor = 60f;
@@ -30,6 +30,7 @@ public class GamePost : MonoBehaviour
     readonly List<int> players = new(), holding = new(), winners = new();
     readonly Dictionary<int, int> notches = new();
     readonly List<GameObject> drawn = new();
+    readonly List<int> present = new();
     string shown = "";
     bool pointed, wasClosed, holdingHere;
     double closedAt = double.NaN;
@@ -129,16 +130,41 @@ public class GamePost : MonoBehaviour
     {
         if (deed == 0)
         {
-            var struck = round.Strike(player);
+            var struck = round.StrikeAmong(player, Apart);
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "POST {0} struck by player {1}: {2}", name, player, struck));
         }
         else if (deed == 1) round.Hold(player, stamp);
         else round.Let(player);
     }
 
+    float Apart(int player)
+    {
+        foreach (var c in Crews.Shared)
+            if (Crews.Alive(c) && c.IsSpawned && c.Who == player) return Vector3.Distance(c.Feet, Top);
+        return 0f;
+    }
+
+    void Present()
+    {
+        present.Clear();
+        if (!Shared.Joined)
+        {
+            present.Add(Shared.Me);
+            return;
+        }
+        foreach (var c in Crews.Shared)
+            if (Crews.Alive(c) && c.IsSpawned) present.Add(c.Who);
+    }
+
     void Keep()
     {
         double now = GameClock.Now;
+        Present();
+        var phase = round.Phase;
+        int before = round.Players.Count;
+        round.KeepOnly(present, now);
+        if (round.Players.Count < before)
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "POST {0} took out {1} gone from the session: {2} in, the round {3}", name, before - round.Players.Count, round.Players.Count, phase == RoundPhase.Playing && round.Phase == RoundPhase.Over ? "over with no winner" : round.Phase.ToString()));
         var heard = round.Step(now);
         if (heard == RoundHeard.Started)
         {

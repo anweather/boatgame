@@ -42,7 +42,6 @@ public class Wake : MonoBehaviour
 
     static readonly List<Splashed> splashes = new();
 
-    /// <summary>Something hit the water: a round push down of a radius and a depth (m), which runs out in rings.</summary>
     public static void Splash(Vector3 at, float radius, float depth) =>
         splashes.Add(new Splashed { at = at, radius = radius, depth = depth });
 
@@ -83,7 +82,6 @@ public class Wake : MonoBehaviour
         whole = new MaterialPropertyBlock();
         thin = new MaterialPropertyBlock();
         cube = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
-        // A flat square in x and z, a metre on a side.
         quad = new Mesh { hideFlags = HideFlags.DontSave };
         quad.vertices = new[] { new Vector3(-0.5f, 0f, -0.5f), new Vector3(0.5f, 0f, -0.5f), new Vector3(-0.5f, 0f, 0.5f), new Vector3(0.5f, 0f, 0.5f) };
         quad.uv = new[] { new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f) };
@@ -116,7 +114,6 @@ public class Wake : MonoBehaviour
         now = next = bodies = burstNow = burstNext = null;
     }
 
-    // After the boats have moved.
     void LateUpdate()
     {
         using var cost = Cost.Of("Wake.LateUpdate");
@@ -128,7 +125,6 @@ public class Wake : MonoBehaviour
         owed -= steps * StepTime;
         if (GameClock.Reached(nextLook)) Look();
 
-        // The square under the view, on whole texels, so the ripples don't swim as it moves.
         float texel = span / size;
         var middle = new Vector2(Mathf.Round(cam.transform.position.x / texel) * texel, Mathf.Round(cam.transform.position.z / texel) * texel);
         var to = middle - Vector2.one * (span * 0.5f);
@@ -147,7 +143,6 @@ public class Wake : MonoBehaviour
         var rect = new Vector4(corner.x, corner.y, 1f / span, 1f);
         cmd.SetGlobalVector(RectId, rect);
 
-        // The bodies from above: hulls, oar blades, anyone in the water; and this frame's splashes.
         cmd.SetRenderTarget(bodies);
         cmd.ClearRenderTarget(false, true, Color.clear);
         whole.SetFloat(BodyId, 1f);
@@ -160,7 +155,6 @@ public class Wake : MonoBehaviour
             var hull = hulls[h];
             if (!SeaFaces.Gone(hull) && hull.isActiveAndEnabled && hull.Shape != null)
             {
-                // (The faster a hull goes, the whiter the track it leaves: none at a walk, thick at a motor's speed.)
                 if (!churns.TryGetValue(hull, out var mine))
                 {
                     churns[hull] = mine = (new MaterialPropertyBlock(), hull.transform.GetComponentInParent<Rigidbody>());
@@ -189,7 +183,6 @@ public class Wake : MonoBehaviour
         }
         splashes.Clear();
 
-        // The ripples' steps: the first moves the water with the square and takes the bodies' push.
         float run = speed * StepTime / texel;
         cmd.SetGlobalTexture(BodiesId, bodies);
         for (int i = 0; i < steps; i++)
@@ -208,14 +201,12 @@ public class Wake : MonoBehaviour
         }
         Graphics.ExecuteCommandBuffer(cmd);
 
-        // To the sea's shader.
         Shader.SetGlobalTexture(TexId, now);
         Shader.SetGlobalTexture(BurstId, burstNow);
         Shader.SetGlobalVector(RectId, rect);
         Shader.SetGlobalVector(TexelId, new Vector4(1f / size, texel, 0f, 0f));
     }
 
-    // What there is to push the water: looked for now and then.
     void Look()
     {
         nextLook = GameClock.Next(1f);

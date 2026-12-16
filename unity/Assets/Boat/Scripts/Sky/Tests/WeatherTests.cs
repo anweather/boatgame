@@ -39,7 +39,6 @@ public class WeatherTests
             Assert.AreEqual(Fields(a), Fields(b), $"at {at}, {t} s");
             Assert.AreEqual(wa, wb);
         }
-        // And another seed gives other weather.
         int differ = 0;
         for (int k = 0; k < 20; k++)
         {
@@ -68,7 +67,6 @@ public class WeatherTests
         }
     }
 
-    // The first time from t0 on (every 10 s) that a field reaches a level at a place, or -1.
     static double First(System.Func<WeatherCells.Local, float> field, float level, Vector2 at, double t0, double t1)
     {
         for (double t = t0; t <= t1; t += 10)
@@ -79,7 +77,6 @@ public class WeatherTests
     [Test]
     public void AWarmFrontsSignsComeInOrder()
     {
-        // At the start the start's low's warm front passes in the first quarter hour.
         var at = Vector2.zero;
         double high = First(l => l.high, 0.3f, at, 0, 2400);
         double mid = First(l => l.mid, 0.5f, at, 0, 2400);
@@ -88,7 +85,6 @@ public class WeatherTests
         Assert.That(high >= 0 && high < mid && mid < rain && rain < stratus, $"high {high}, mid {mid}, rain {rain}, stratus {stratus}");
         Assert.That(rain - high > 420 && rain - high < 840, $"the veil overhead {(rain - high) / 60:0.0} min before the rain");
         Assert.Greater(First(l => l.cirrus, 0.5f, at, 0, 2400), -1, "cirrus first");
-        // The rain sheet has gone by the time the stratus is in.
         Assert.Less(Weather(stratus + 60, at, out _, storms: false).rainSheet, 0.3f);
     }
 
@@ -101,7 +97,6 @@ public class WeatherTests
         Weather(rain, at, out var inRain, storms: false);
         Assert.Greater(inRain.magnitude, early.magnitude * 1.4f, "rising in the rain");
 
-        // Find the cold front's passage at the start, then compare the wind 5 min before and after.
         var s = new WeatherCells.Systems();
         double passed = -1;
         for (double t = 600; t < 3000 && passed < 0; t += 10)
@@ -114,14 +109,12 @@ public class WeatherTests
         Weather(passed - 300, at, out var before, storms: false);
         Weather(passed + 300, at, out var after, storms: false);
         Assert.Greater(Vector2.Angle(before, after), 45f, $"from {before} to {after}");
-        // Behind it the air is clearer than in the warm sector.
         Assert.Less(Weather(passed + 600, at, out _, storms: false).humidity, Weather(passed - 600, at, out _, storms: false).humidity - 0.2f);
     }
 
     [Test, Category("Long")]
     public void NothingJumps()
     {
-        // Over time at a few places, and across space: neither a field nor the wind leaps between near samples.
         foreach (var at in new[] { Vector2.zero, new Vector2(40000f, -25000f), new Vector2(-70000f, 90000f) })
         {
             var last = Weather(0, at, out var lastWind);
@@ -139,7 +132,6 @@ public class WeatherTests
         for (int k = 0; k < 6; k++)
         {
             double t = 2000 + k * 2500;
-            // Every 200 m: the steepest edge (the warm sector's, over 1.5 km) changes 0.2 in that.
             var last = Weather(t, new Vector2(-100000f, k * 9000f), out var lastWind);
             for (float x = -100000f + 200f; x < 100000f; x += 200f)
             {

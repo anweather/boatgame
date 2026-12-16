@@ -226,6 +226,70 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
   them), not this one.
   Pictures: `tools/views/far/f33-height-views.txt`, `python tools/views/far/repeat.py <picture>` (the strongest repeat).
 
+## How the sea is drawn
+
+`Sea.shader` draws a grid that follows the view, moved by `SeaWaves.hlsl`'s waves. Its surface, near to far:
+
+- **The water's own colour:** the light that goes down into it and is scattered back up, for each of red, green and
+  blue what is scattered back over what is absorbed and scattered. Water absorbs red first, then green, then blue,
+  and scatters blue the most, so deep clear water sends back blue; murk (what a rough sea stirs up, `_SeaMurk`)
+  scatters every colour and absorbs blue too, so the water turns greener, greyer and brighter. It is lit by the sky
+  and by the sun as it stands over the sea, not by each ripple: the light is gathered under a wide patch of surface.
+  Under a cloud's shadow less light goes down into it at all.
+- **What is behind the water,** seen through it and bent by the ripples (never onto something in front of the water):
+  the light crosses the water down from the sun to the thing and back up along the eye's ray, so sand shows pale
+  turquoise under a metre or two, green-blue under five and not at all under twenty, and a low sun or a glancing look
+  reaches less deep.
+- **The sky in the water and the sun's glitter,** both by how rough the water is: GGX, its roughness the slopes the
+  pixel cannot see (the small waves too far or too glancing to see one by one), so the far sea is never a mirror. A
+  rough sea reflects less at a glancing angle than a mirror would (Bruneton's mean Fresnel: the facets you see face
+  you), and what it reflects comes from higher in the sky. The sun is far brighter against the sky than the scene's
+  light is, so its glitter is scaled up to match; on a rough sea it is a field of glints each too small to see and
+  brighter than the picture can hold, which together read as silver, not as water tinted by a dim sun. None where a
+  cloud has the sun. A fire's light lies on the water the same way, fainter the further the water is from the fire.
+- **Things in the water** (an island, its palms, a boat) are found on the screen, where the water is smooth enough and
+  looked at glancingly enough, by a calmer surface than the ripples' (each pixel's own tilt would scatter them to
+  noise).
+- **From below** (a dive) the sky shows through a round window overhead, as light cannot leave the water flatter than
+  about 48 degrees from straight up, nor come in; outside it the surface is a dim mirror of the water under it.
+  `Underwater.hlsl`'s shafts: every line of sight parallel to the sun's way under water (bent toward straight down)
+  looks up one shaft, so they fan out from where the sun stands and drift as the waves over them do.
+- **A layer of the small waves seen from any distance** is laid bigger the further off (each size 5.3 times the last,
+  one fading into the next), so a tile is never small enough on the screen for its repeats to show as a grid; only
+  the nearest size drifts. The foam's bubbles do the same (3.3 times a size).
+- **Too far off to see a crest break** (the mesh there is too coarse to fold), the sea is as white as a sea in that
+  wind is (Monahan's whitecap cover, more of it seen at a glancing look), so the water under a storm some kilometres
+  off is a pale streaked band under its dark cloud.
+
+What the packed inputs hold (each `Rect` is a square round the view: its corner x and z, 1 over its side, and 1 when
+there is one; `_CloudRegionRect` and `_SeaBedRect` the same):
+
+- `Sea.shader`: `_SeaWind` the way the wind blows toward (x, z), its strength (0 calm to 4 a gale) and its speed (m/s);
+  `_SeaDriftA` to `C` how far each layer of ripples has drifted (in tiles); `_SeaSmallSize` each small-waves square's
+  side (m), w 1 when they are there; `_SeaSmallShiftA`, `B` where the sea's mesh is in each square's repeat (tiles);
+  `_SeaSmallOctaves` the octaves of wavelength each holds, w all of them; `_SeaFoamFold` foam from a Jacobian under x,
+  full by x - y; `_SeaSpeedBy7`, `_SeaFoldBy7` the wind's speed and the Jacobian crests break under at each strength;
+  `_SeaFoamRect`'s corner is from the sea mesh's place; `_SeaMurk` how fast light dies against clear water's 1;
+  `_SeaGust` each gust wave's k x, k z, phase and share, `_SeaGusts` how gusty, 0 to 1; `_FireAt` each fire's place
+  and brightness (w 0: none); `_WakeTexel` a texel in uv and in metres; `_SeaUnder` 1 when the view is under the water.
+  The small waves' textures: rg the slope (x, z), b the height, a the squeeze (above 0 at crests); the old ripple
+  texture (`_SeaDetail`) rg a slope and b a height, 0 to 1; the foam's pattern (`Sea.Lace`) r big bubbles and g small,
+  0 on their walls and 1 in their middles.
+- `SeaWaves.hlsl`: `_SeaFine` the fine step, the fine half-width and the growth of the mesh's steps; `_SeaHs` the
+  significant height (m); `_SeaRoughHere` the storm over the view and `_SeaRoughBy9` how many times as high for a storm
+  1 less than the view's to 1 more, by quarters; `_SeaOrigin` the sea mesh's place, which the waves are measured from.
+- `SeaFoam.compute`: `_Window` the square's corner from the mesh's place, a texel (m), texels a side; `_Moved` texels
+  moved since `_Prev`; `_Foaming` as `_SeaFoamFold`, z how much a full fold lays a step, w what is left of old foam;
+  `_SmallAt` 1 over the small square's side, the mesh's place in its repeat, how steep the small waves are.
+- `SmallWaves.compute`: `_KLow`, `_KHigh` each square's wavenumbers (rad/m); `_Wind` the way (unit), z the least
+  wavenumber of all, w the norm; `_Time` the clock within its loop (s); `_Omega0` 2 pi over the loop.
+- `Underwater.hlsl`: `_UnderColor` the water's colour level with the eye, w the eye's depth (m); `_UnderSun` the way
+  to the sun, w how much of it reaches down here.
+- `Wake.shader`: `_WakeStep` how far the square moved (uv), (speed dt / texel)^2, the damping a step; `_WakeStep2` a
+  texel (uv), a body's push (m), the foam kept a step, 1 on a frame's first step; `_WakeChurn` how white a hull leaves
+  the water by its speed; `_WakeBody` how much of the water a body counts for (a hull 1, a blade less); `_WakeSplash`
+  the push at the middle (m). The wake's texture: r the height (m), b foam.
+
 ## The sea reaches the horizon, bent by the world's shape (F05, D20)
 
 The sea's mesh is flat and follows the eye; its drawing is bent: `Sea.shader`'s vertex asks `Air.hlsl`'s `WorldBent`
