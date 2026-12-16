@@ -8,6 +8,8 @@ Shader "Boat/Flame"
         _Shimmer ("Shimmer", Float) = 1
         _Round ("Round glow", Float) = 0
         _Cover ("Cover", Float) = 0
+        _FireMode ("Fire mode", Float) = 0
+        _FireFps ("Fire frames a second", Float) = 16
     }
     SubShader
     {
@@ -19,8 +21,8 @@ Shader "Boat/Flame"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
 
-        struct Attributes { float4 positionOS : POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
-        struct Varyings { float4 positionCS : SV_POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; float3 world : TEXCOORD1; float4 screen : TEXCOORD2; };
+        struct Attributes { float4 positionOS : POSITION; float4 color : COLOR; float4 uv : TEXCOORD0; };
+        struct Varyings { float4 positionCS : SV_POSITION; float4 color : COLOR; float4 uv : TEXCOORD0; float3 world : TEXCOORD1; float4 screen : TEXCOORD2; };
 
         float4 _FogLook;
         float4 _Tint;
@@ -28,6 +30,8 @@ Shader "Boat/Flame"
         float _Shimmer;
         float _Round;
         float _Cover;
+        float _FireMode;
+        float _FireFps;
 
         float FlameHash(float3 p)
         {
@@ -58,16 +62,22 @@ Shader "Boat/Flame"
             return o;
         }
 
-        float3 FlameLocal(Varyings i)
+        void FlameAxes(Varyings i, out float3 alongU, out float3 alongV, out float3 centre)
         {
-            float2 dux = ddx(i.uv), duy = ddy(i.uv);
+            float2 dux = ddx(i.uv.xy), duy = ddy(i.uv.xy);
             float3 dwx = ddx(i.world), dwy = ddy(i.world);
             float det = dux.x * duy.y - dux.y * duy.x;
             det = abs(det) < 1e-12 ? 1e-12 : det;
-            float3 alongU = (dwx * duy.y - dwy * dux.y) / det;
-            float3 alongV = (dwy * dux.x - dwx * duy.x) / det;
+            alongU = (dwx * duy.y - dwy * dux.y) / det;
+            alongV = (dwy * dux.x - dwx * duy.x) / det;
+            centre = i.world - alongU * (i.uv.x - 0.5) - alongV * (i.uv.y - 0.5);
+        }
+
+        float3 FlameLocal(Varyings i)
+        {
+            float3 alongU, alongV, centre;
+            FlameAxes(i, alongU, alongV, centre);
             float metres = max(length(alongU) * 0.5, 0.02);
-            float3 centre = i.world - alongU * (i.uv.x - 0.5) - alongV * (i.uv.y - 0.5);
             return (i.world - centre) / metres + centre * float3(0.8, 0.3, 0.8);
         }
 
@@ -86,6 +96,8 @@ Shader "Boat/Flame"
             float mine = LinearEyeDepth(i.positionCS.z, _ZBufferParams);
             return saturate((scene - mine) / 0.35);
         }
+
+        #include "FireOptions.hlsl"
         ENDHLSL
 
         Pass
@@ -101,7 +113,7 @@ Shader "Boat/Flame"
 
             half4 Frag(Varyings i) : SV_Target
             {
-                float2 c = i.uv - 0.5;
+                float2 c = i.uv.xy - 0.5;
                 float body = saturate(1.0 - length(c) * 2.0) * smoothstep(0.55, 0.85, i.uv.y);
                 float near = saturate(1.0 - distance(i.world, _WorldSpaceCameraPos) / 40.0);
                 float strength = body * body * near * _Shimmer * i.color.a * (1.0 - _Round);
@@ -128,10 +140,11 @@ Shader "Boat/Flame"
             {
                 [branch] if (_Round > 0.5)
                 {
-                    float glow = saturate(1.0 - length(i.uv - 0.5) * 2.0);
+                    float glow = saturate(1.0 - length(i.uv.xy - 0.5) * 2.0);
                     float ga = i.color.a * glow * glow;
                     return half4(i.color.rgb * 2.2 * ga, 0.0);
                 }
+                [branch] if (_FireMode > 0.5) return FireOption(i);
                 float3 p = FlameLocal(i);
                 float t = _Time.y;
                 float y = i.uv.y;

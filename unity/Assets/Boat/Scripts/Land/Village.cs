@@ -716,7 +716,12 @@ public class Village : MonoBehaviour
     void AddFire(Vector3 at, float size)
     {
         var (light, ps) = Flames("Fire", at, size);
-        Bonfire(ps, size);
+        if (FireOption.Big)
+        {
+            FireOption.Bonfire(ps, size);
+            ps.GetComponent<ParticleSystemRenderer>().sharedMaterial = FireOption.For(flameMaterial, "bonfire");
+        }
+        else Bonfire(ps, size);
         sparks = Sparks(at + Vector3.up * 0.4f, size);
         fires.Add((light, ps, size));
     }

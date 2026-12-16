@@ -81,6 +81,11 @@ public class Torch : MonoBehaviour
         r.renderMode = ParticleSystemRenderMode.Stretch;
         r.velocityScale = 0.12f;
         r.lengthScale = 2f;
+        if (FireOption.Big)
+        {
+            FireOption.Torch(t.flames);
+            r.sharedMaterial = FireOption.For(flame, "torch");
+        }
         t.sparks = Sparks(fire.transform, seed);
         t.wisps = Wisps(fire.transform, seed);
         All.Add(t);
@@ -205,12 +210,14 @@ public class Torch : MonoBehaviour
         glow.intensity = (Thing != null && Thing.State == LooseState.Stood && Torches.OnAPost(Thing.Slot) ? Torches.PostLamp : Torches.Lamp) * bright;
         glow.range = 22f * Mathf.Sqrt(Torches.Size) * Mathf.Lerp(0.4f, 1f, Flame);
         var emission = flames.emission;
-        emission.rateOverTimeMultiplier = FlamesRate * Mathf.Lerp(0.3f, 1f, Flame);
+        emission.rateOverTimeMultiplier = (FireOption.Big ? FireOption.TorchRate : FlamesRate) * Mathf.Lerp(0.3f, 1f, Flame);
         var flick = flames.main;
         float sized = Mathf.Lerp(0.25f, 1f, Flame) * (0.55f + 0.6f * bright / Mathf.Max(Flame, 0.01f));
+        if (FireOption.Big) sized *= FireOption.TorchSize;
         flick.startSize = new ParticleSystem.MinMaxCurve(0.15f * sized, 0.25f * sized);
         var wind = theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(Head) * Lean, LeanMost) : Vector3.zero;
-        Carry(flames, wind, Rise * Mathf.Lerp(0.5f, 1f, Flame));
+        if (FireOption.Big) Carry(flames, wind * FireOption.TorchLean, 0f);
+        else Carry(flames, wind, Rise * Mathf.Lerp(0.5f, 1f, Flame));
         Carry(wisps, wind * 1.5f, 0.2f);
         Carry(sparks, wind, 0f);
     }

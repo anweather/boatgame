@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The baked fire's flipbooks (X37): builds core/FireBake, bakes each fire recipe (the torch, the bonfire, the meadow's wall, the ship's fire) into its 8x8 sheets in unity/Assets/Boat/Textures/ ("Fire <name>.png", "Fire <name> motion.png", each with its import settings), and with --preview pictures them by a blackbody ramp onto black and films them with ffmpeg when it is on the path.
+// The baked fire's flipbooks (X37): builds core/FireBake, bakes each fire recipe (the torch, the bonfire, the meadow's wall, the ship's fire) into its 8x8 sheets in unity/Assets/Resources/Fire/ ("Fire <name>.png", "Fire <name> motion.png", each with its import settings), and with --preview pictures them by a blackbody ramp onto black and films them with ffmpeg when it is on the path.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-export const textures = path.join(root, 'unity', 'Assets', 'Boat', 'Textures');
+export const textures = path.join(root, 'unity', 'Assets', 'Resources', 'Fire');
 export const pictures = path.join(root, 'unity', 'Builds', 'pictures', 'X37');
 export const fires = { torch: 2, bonfire: 4, meadow: 3, ship: 4 };
 const dll = path.join(root, 'core', 'FireBake', 'bin', 'Release', 'net8.0', 'firebake.dll');
