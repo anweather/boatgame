@@ -302,6 +302,7 @@ public class Bilge
     public void Pour(float volume) => Water = Mathf.Clamp(Water + volume, 0f, Hold);
 
     public float holed;
+    public float burnt;
     public float ported;
     public float fought;
 
@@ -321,6 +322,7 @@ public class Bilge
     public void Empty()
     {
         holed = 0f;
+        burnt = 0f;
         fought = 0f;
         Water = 0f;
         shift = shiftSpeed = Vector2.zero;

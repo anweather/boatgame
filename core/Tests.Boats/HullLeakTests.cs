@@ -33,7 +33,7 @@ public class HullLeakTests
 
         set.Break(below);
         var (_, leaksBelow, litresBelow) = BoatFire.Leak(set, hull, set.Broken, level);
-        float given = BoatFire.Give(bilge, 0f, litresBelow);
+        BoatFire.Give(bilge, litresBelow);
         TestContext.Out?.WriteLine($"broken {set.PlaceOf(below).y - waterline:+0.00;-0.00} m from her waterline: {leaksBelow} leaking, {litresBelow:0.00} L/s, her bilge holed {bilge.holed:0.00} L/s");
         Assert.AreEqual(1, leaksBelow);
         Assert.That(litresBelow, Is.EqualTo(Bilge.HoledBy(BoatFire.HoleIsABlowOf)).Within(0.01f), "a whole patch under the sea leaks a whole patch's hole");
@@ -41,7 +41,7 @@ public class HullLeakTests
 
         set.Break(above);
         var (holes, leaks, litres) = BoatFire.Leak(set, hull, set.Broken, level);
-        given = BoatFire.Give(bilge, given, litres);
+        BoatFire.Give(bilge, litres);
         TestContext.Out?.WriteLine($"and broken {set.PlaceOf(above).y - waterline:+0.00;-0.00} m from it: {holes} broken, {leaks} leaking, {litres:0.00} L/s");
         Assert.AreEqual(2, holes);
         Assert.AreEqual(1, leaks, "the patch over the sea does not leak upright");
@@ -49,12 +49,12 @@ public class HullLeakTests
 
         var heeled = BoatFire.StillSea(waterline, 25f);
         var (_, leaksHeeled, litresHeeled) = BoatFire.Leak(set, hull, set.Broken, heeled);
-        given = BoatFire.Give(bilge, given, litresHeeled);
+        BoatFire.Give(bilge, litresHeeled);
         TestContext.Out?.WriteLine($"heeled 25 degrees onto them: {leaksHeeled} leaking, {litresHeeled:0.00} L/s, her bilge holed {bilge.holed:0.00} L/s");
         Assert.AreEqual(2, leaksHeeled, "heeled onto it the patch over her waterline goes under and leaks");
         Assert.That(litresHeeled, Is.GreaterThan(litres));
 
-        BoatFire.Give(bilge, given, 0f);
+        BoatFire.Give(bilge, 0f);
         Assert.That(bilge.holed, Is.EqualTo(0f).Within(1e-4f), "out of the sea again it gives back what it gave");
     }
 }
