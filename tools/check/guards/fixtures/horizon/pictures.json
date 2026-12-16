@@ -321,5 +321,32 @@
   "loose": 1.6,
   "without": null,
   "outline": null
+ },
+ {
+  "name": "b427-alt-500m-down30",
+  "view": "b427-alt-500m-down30",
+  "file": "b427-alt-500m-down30.png",
+  "hour": 12,
+  "fov": 60.00003,
+  "pitch": -30,
+  "eye": 500.0,
+  "sun": 0.966,
+  "world": 2000,
+  "rows": [
+   0.0393,
+   0.0255,
+   0.0393
+  ],
+  "sunAt": null,
+  "under": 0.0,
+  "seaHs": 2.16,
+  "layer": "all",
+  "with": "-",
+  "high": false,
+  "flown": true,
+  "loose": 1,
+  "without": null,
+  "outline": null,
+  "nosea": null
  }
 ]
