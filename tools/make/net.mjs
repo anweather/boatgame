@@ -6,7 +6,7 @@ import { freshFolder, here, startGame, stopGames, toolSaves } from '../lib/machi
 import * as reports from '../lib/reports.mjs';
 import { take } from '../lib/lock.mjs';
 
-const usage = `node tools/make/net.mjs <folder> [seconds, default 40] [local|online] [dock|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|trunks|castles|shelf|rest|hands|ashore|sandhands|hurry|sleep|games|chart|fire|villagefire|city|citywalk|citydoors|spar|lash|land|leave|haul|canoe|ship|shiprow|shipwheel|boats|skips|version|washupfar|switches|own|moored|fly|hours|far|farswap|citysail|citytwo|cityaway|meteor|rogue|lightning|iceberg|iceberglate|ice|icelate|hatchlate|harpoon|strike|hold|standins|valley] [--three]
+const usage = `node tools/make/net.mjs <folder> [seconds, default 40] [local|online] [dock|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|trunks|castles|shelf|rest|hands|ashore|sandhands|hurry|sleep|games|chart|fire|villagefire|city|citywalk|citydoors|spar|lash|land|leave|haul|canoe|ship|shiprow|shipwheel|boats|skips|version|washupfar|switches|own|moored|fly|hours|far|farswap|citysail|citytwo|cityaway|meteor|rogue|lightning|iceberg|iceberglate|ice|icelate|hatchlate|harpoon|strike|quaytie|hold|standins|valley] [--three]
 The joiner takes the tiller and puts it hard over. Printed: how far apart the two have the raft at the same
 moment of the shared clock, whether each sees both players, the host's rudder and each one's blade as drawn.
 The reports, the logs and a few pictures from each are left in the folder. The save folder and the build's
@@ -90,6 +90,7 @@ const flags = {
   hatchlate: { joiner: ['-net-test-hatch'], hoster: ['-net-test-hatch'], aboard: true, joinAfter: 40000 },
   harpoon: { joiner: ['-net-test-harpoon'], hoster: ['-net-test-harpoon'], aboard: true },
   strike: { joiner: ['-net-test-strike'], hoster: ['-net-test-strike'], aboard: true },
+  quaytie: { joiner: ['-net-test-quaytie'], hoster: ['-net-test-quaytie'], aboard: true },
   hold: { joiner: ['-net-test-hold'], hoster: ['-net-test-hold'], aboard: true },
   icelate: { joiner: ['-net-test-ice', '-net-test-ice-late'], hoster: ['-net-test-ice', '-net-test-ice-late'], aboard: true, joinAfter: 60000 },
 }[mode ?? 'undefined'] ?? { joiner: ['-net-test-tiller'], hoster: [], aboard: true };
@@ -243,6 +244,31 @@ try {
       const good = !!set && Math.abs(set.rudder) > 5 && joinerHeld.length === 0 && spread(after(h)) <= 2 && spread(after(j)) <= 3 && hornHost && !hornJoiner && yielded;
       say(`one tiller, one hand: the host put it over to ${set ? set.rudder.toFixed(1) : '?'} degrees; the joiner ${joinerHeld.length ? `HELD IT TOO at ${joinerHeld.length} of its half seconds (from ${joinerHeld[0].t} s: ${joinerHeld[0].holds})` : 'never held it'}; the host ${hostKept ? 'kept it' : 'LOST it'}; the rudder after 24 s at most ${spread(after(h)).toFixed(1)} degrees from that on the host, ${spread(after(j)).toFixed(1)} on the joiner`);
       if (!good) code = 1;
+    }
+    if (mode === 'quaytie') {
+      const rows = (log, who) => reports.linesOf(log).filter((l) => l.includes(`NET QUAYTIE ${who} at`)).map((l) => {
+        const raft = l.match(/the raft at \((-?[\d.]+), (-?[\d.]+)\)/) ?? [];
+        const tie = l.match(/tied to post (\d+) \((.*?)\) at \((-?[\d.]+), (-?[\d.]+)\), (-?[\d.]+) m from her bow/);
+        return { x: Number(raft[1]), z: Number(raft[2]), post: tie ? Number(tie[1]) : -1, kind: tie ? tie[2] : 'nothing', px: tie ? Number(tie[3]) : NaN, pz: tie ? Number(tie[4]) : NaN, bow: tie ? Number(tie[5]) : NaN };
+      });
+      for (const l of [...reports.linesOf(logs.host), ...reports.linesOf(logs.client)].filter((l) => l.includes('NET QUAYTIE the') || l.includes('NET MOOR') || l.includes('POST '))) say(l.replace(/.*?(NET QUAYTIE |NET MOOR|POST )/, '$1').replace('NET QUAYTIE ', ''));
+      const city = reports.linesOf(logs.client).map((l) => l.match(/post (\d+) at \((-?[\d.]+), (-?[\d.]+)\) and post (\d+) at \((-?[\d.]+), (-?[\d.]+)\)/)).find(Boolean);
+      const places = city ? { [city[1]]: [Number(city[2]), Number(city[3])], [city[4]]: [Number(city[5]), Number(city[6])] } : {};
+      const judge = (rs, who) => {
+        const from = rs.findIndex((r) => r.post >= 0);
+        if (from < 0) return { good: false, said: `${who}: NEVER tied` };
+        const after = rs.slice(from), settled = after.slice(5), start = settled[0] ?? after[0];
+        const untied = after.filter((r) => r.post < 0).length;
+        const wrong = after.filter((r) => r.post >= 0 && (!places[r.post] || Math.hypot(r.px - places[r.post][0], r.pz - places[r.post][1]) > 2));
+        const moved = Math.max(...settled.map((r) => Math.hypot(r.x - start.x, r.z - start.z)));
+        const farthest = Math.max(...after.filter((r) => r.post >= 0).map((r) => r.bow));
+        const both = new Set(after.filter((r) => r.post >= 0).map((r) => r.post)).size;
+        const good = untied <= 1 && wrong.length === 0 && farthest <= 5 && both === 2 && settled.length > 0;
+        return { good, said: `${who}: tied over ${after.length} seconds, untied at ${untied}, at another place than the joiner's post at ${wrong.length}${wrong.length ? ` (post ${wrong[0].post} at ${wrong[0].px}, ${wrong[0].pz})` : ''}, ${both} of the 2 posts held, her bow at most ${farthest.toFixed(1)} m from the post on a 4 m line, the raft moved at most ${moved.toFixed(2)} m after its first 5 seconds tied` };
+      };
+      const h = judge(rows(logs.host, 'host'), 'the host'), j = judge(rows(logs.client, 'joiner'), 'the joiner');
+      say(`a quay post by its number and its place: ${h.said}; ${j.said}`);
+      if (!city || !h.good || !j.good) code = 1;
     }
     if (mode === 'strike') {
       const said = (log) => reports.linesOf(log).filter((l) => l.includes('NET STRIKE ') || l.includes('BLOW taken') || l.includes('STRIKE oar against player'));
