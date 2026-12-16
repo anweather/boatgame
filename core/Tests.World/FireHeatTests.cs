@@ -75,4 +75,14 @@ public class FireHeatTests
         Assert.That(FireHeat.Bright(1f), Is.EqualTo(FireHeat.CoreBright).Within(1e-5f));
         Assert.That(FireHeat.Bright(0.25f) - FireHeat.Bright(0f), Is.GreaterThan(FireHeat.Bright(1f) - FireHeat.Bright(0.75f)));
     }
+
+    [Test]
+    public void TheLightIsTheSeenColourInLinearSpaceSoTheScreenShowsItOrange()
+    {
+        var seen = FireHeat.Seen(0.5f);
+        var light = FireHeat.Light(0.5f);
+        Assert.That(Mathf.Pow(light.g, 1f / FireHeat.ScreenGamma), Is.EqualTo(seen.g).Within(1e-4f));
+        Assert.That(light.g / light.r, Is.LessThan(seen.g / seen.r));
+        Assert.That(FireHeat.LightRamp().Length, Is.EqualTo(FireHeat.RampTexels));
+    }
 }

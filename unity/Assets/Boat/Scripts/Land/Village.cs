@@ -43,7 +43,7 @@ public class Village : MonoBehaviour
     readonly List<(Light light, ParticleSystem flames, float size)> fires = new();
     public int Hearths => fires.Count;
     public int FireCount => fires.Count + Torch.All.Count;
-    public (Vector3 at, float size) FireAt(int i) => i < fires.Count ? (fires[i].light.transform.position, fires[i].size) : (Torch.All[i - fires.Count].Head, Torches.Size * Torch.All[i - fires.Count].Flame);
+    public (Vector3 at, float size) FireAt(int i) => i < fires.Count ? (fires[i].flames.transform.position, fires[i].size) : (Torch.All[i - fires.Count].Head, Torches.Size * Torch.All[i - fires.Count].Flame);
     Material flameMaterial, smokeMaterial, glowMaterial;
     ParticleSystem smokes;
     Transform glow;
@@ -717,7 +717,10 @@ public class Village : MonoBehaviour
 
     void AddFire(Vector3 at, float size)
     {
-        var (light, ps) = Flames("Fire", at, size);
+        var (light, ps) = Flames("Fire", at, size, BonfireLightUp);
+        light.color = new Color(1f, 0.4f, 0.12f);
+        light.range = BonfireReach * Mathf.Sqrt(size);
+        FireShadow.Cast(light);
         if (FireOption.Big)
         {
             FireOption.Bonfire(ps, size);
@@ -757,7 +760,9 @@ public class Village : MonoBehaviour
 
     public const float FlameCover = 0.35f;
     public const int FlamesQueue = 3010;
-    public const float BonfireRootBelow = 0.3f, BonfireRate = 70f, BonfireReach = 16f, BonfireBright = 9f, BonfireLightUp = 0.7f, SparksRate = 60f, EmberLeast = 0.012f, EmberMost = 0.028f;
+    public const float BonfireRootBelow = 0.3f, BonfireRate = 70f, BonfireReach = 8f, BonfireBright = 5.5f, BonfireLightUp = 0.7f, SparksRate = 60f, EmberLeast = 0.012f, EmberMost = 0.028f;
+
+    public static float Flicker(float t, int i) => 1f + 0.025f * Mathf.Sin(t * 10.7f + i * 2.3f) + 0.015f * Mathf.Sin(t * 23.1f + i * 1.1f) + 0.012f * Mathf.Sin(t * 4.3f + i * 0.7f);
 
     ParticleSystem sparks, licks;
 
@@ -834,12 +839,15 @@ public class Village : MonoBehaviour
         return ps;
     }
 
-    (Light light, ParticleSystem flames) Flames(string name, Vector3 at, float size)
+    (Light light, ParticleSystem flames) Flames(string name, Vector3 at, float size, float lightUp = 0f)
     {
         var go = new GameObject(name);
         go.transform.SetParent(transform, false);
         go.transform.position = at;
-        var light = go.AddComponent<Light>();
+        var lit = new GameObject(name + " light");
+        lit.transform.SetParent(go.transform, false);
+        lit.transform.localPosition = Vector3.up * lightUp;
+        var light = lit.AddComponent<Light>();
         light.type = LightType.Point;
         light.color = new Color(1f, 0.56f, 0.22f);
         light.range = 22f * Mathf.Sqrt(size);
@@ -990,13 +998,17 @@ public class Village : MonoBehaviour
                 wood0.SetFloat(BurningId, lit ? 1f : 0f);
                 bed.SetFloat(BurningId, lit ? 1f : 0.15f);
             }
-            float flicker = 0.78f + 0.12f * Mathf.Sin(t * 10.7f + i * 2.3f) + 0.07f * Mathf.Sin(t * 23.1f + i * 1.1f) + 0.06f * Mathf.Sin(t * 4.3f + i * 0.7f);
+            float flicker = Flicker(t, i);
             light.intensity = size * BonfireBright * flicker;
-            var p = light.transform.position;
+            var p = flames.transform.position;
             if (i < fireAt.Length) fireAt[i] = new Vector4(p.x, p.y, p.z, lit ? size * flicker : 0f);
             if (i == 0)
             {
-                if (lit) FireLights.Hold(FireLights.VillageFire, p + Vector3.up * BonfireLightUp, BonfireReach * Mathf.Sqrt(size), light.color, size * BonfireBright);
+                if (lit)
+                {
+                    FireLights.Hold(FireLights.VillageFire, light.transform.position, BonfireReach * Mathf.Sqrt(size), light.color, size * BonfireBright);
+                    FireLights.ShadowFrom(FireLights.VillageFire, light);
+                }
                 else FireLights.Drop(FireLights.VillageFire);
             }
         }
@@ -1019,12 +1031,7 @@ public class Village : MonoBehaviour
                 else flames.Stop(true, ParticleSystemStopBehavior.StopEmitting);
             }
             light.enabled = lit;
-            if (i == 0 && wood0 != null)
-            {
-                wood0.SetFloat(BurningId, lit ? 1f : 0f);
-                bed.SetFloat(BurningId, lit ? 1f : 0.15f);
-            }
-            float flicker = 0.8f + 0.13f * Mathf.Sin(t * 9.3f + i * 1.7f) + 0.08f * Mathf.Sin(t * 21.1f + i * 0.6f) + 0.05f * Mathf.Sin(t * 4.1f + i);
+            float flicker = Flicker(t, i + 11);
             light.intensity = (size >= HearthSize ? HearthBright : LampBright) * flicker;
         }
         float day = Mathf.Clamp01((hour - DaylightFrom) / DaylightRises) * Mathf.Clamp01((DaylightTo - hour) / DaylightRises);
@@ -1109,8 +1116,8 @@ public class Village : MonoBehaviour
     }
 
     public const int FireSticks = 7;
-    public const float TorchReach = 7f, TorchBright = 2.2f;
-    static readonly Color TorchLight = new(1f, 0.55f, 0.22f);
+    public const float TorchReach = 5f, TorchBright = 2.2f;
+    static readonly Color TorchLight = new(1f, 0.45f, 0.15f);
 
     float Hash(int i) => Seeded.Sine(seed * 131 + i);
 

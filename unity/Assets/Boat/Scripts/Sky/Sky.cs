@@ -599,16 +599,19 @@ public partial class Sky : MonoBehaviour, IAirMaker
             nextProbe = 0f;
         }
         if (GameClock.Reached(nextAir) || Mathf.Abs(Mathf.DeltaAngle(HourHere * 15f, airHour * 15f)) > 0.75f || float.IsNaN(airHour)) Air(dir, lightNow);
-        var sunLight = lightNow * adapt;
+        var eye = Camera.main;
+        FireDim = Application.isPlaying && eye != null ? FireDims(FireLights.AtEye(eye.transform.position)) : 1f;
+        ambient?.Dimmed(FireDim);
+        var sunLight = lightNow * (adapt * FireDim);
         // Under a veil the sun reaching the lower clouds is dimmer.
         SetF(SunDimId, hereLook.y);
         BreezeWater(at);
         SetV(SunDirId, dir);
         SetV(SunColorId, sunLight);
-        SetF(ExposureId, exposure * adapt);
-        SetV(HorizonId, horizonLight);
-        SetV(AmbientTopId, ambientTopLight);
-        SetV(AmbientBottomId, ambientBottomLight);
+        SetF(ExposureId, exposure * adapt * FireDim);
+        SetV(HorizonId, horizonLight * FireDim);
+        SetV(AmbientTopId, ambientTopLight * FireDim);
+        SetV(AmbientBottomId, ambientBottomLight * FireDim);
 
         float gloom = hereLook.z;
         var fog = Horizon.gamma;
@@ -669,6 +672,12 @@ public partial class Sky : MonoBehaviour, IAirMaker
         var sea = Atmosphere.Transmittance(Atmosphere.Ground + 0.001f, dir.y) * Mathf.Max(dir.y, 0f) * 0.06f;
         ambientBottomLight = ambientTopLight * 0.4f + Scale(sea, s);
     }
+
+    public const float FireTakesTheEye = 4f;
+
+    public static float FireDims(float fireAtEye) => 1f / (1f + FireTakesTheEye * Mathf.Sqrt(Mathf.Max(fireAtEye, 0f)));
+
+    public float FireDim { get; private set; } = 1f;
 
     public static float Gloom(WeatherCells.Local l) => Mathf.Max(Mathf.Max(l.Dark, l.overcast * GloomOvercast), Mathf.Max(l.rainSheet * GloomRainSheet, l.stratus * GloomStratus));
 

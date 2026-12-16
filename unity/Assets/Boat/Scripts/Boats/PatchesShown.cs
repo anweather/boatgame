@@ -196,8 +196,8 @@ public class PatchesShown : MonoBehaviour
         lightGo.transform.SetParent(transform, false);
         glow = lightGo.AddComponent<Light>();
         glow.type = LightType.Point;
-        glow.color = new Color(1f, 0.56f, 0.22f);
-        glow.shadows = LightShadows.None;
+        glow.color = new Color(1f, 0.4f, 0.12f);
+        FireShadow.Cast(glow, 0.8f);
         glow.enabled = false;
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "PATCHES the ship: {0} patches in {1} skins, a texture of {2} x {3} x {4} cells", Set.Count, Set.Skins.Count, n.x, n.y, n.z));
     }
@@ -601,6 +601,7 @@ public class PatchesShown : MonoBehaviour
             glow.intensity = Mathf.Min(0.8f + burning * 0.01f, 3f) * grown * grown;
             glow.range = Mathf.Min(5f + burning * 0.02f, 14f) * Mathf.Lerp(1f, grown, 0.8f);
             FireLights.Hold(FireLights.Ship, heart, glow.range * 1.4f, glow.color, glow.intensity * 1.5f);
+            FireLights.ShadowFrom(FireLights.Ship, glow);
             farHeld = new Vector4(heart.x, heart.y, heart.z, Mathf.Min(0.6f + burning * 0.004f, 2f) * grown);
             FireLooks.Far = farHeld;
         }
