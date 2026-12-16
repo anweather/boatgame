@@ -8,13 +8,15 @@ public sealed class WaterfallStep : RaisingStep
     {
         public FallsShape shape;
         public Mesh sheet, pool, stream, mist;
+        public Texture2D parting;
+        public float partingLength;
     }
 
     public const float DrawnWithin = 4000f;
 
     public static bool Hidden = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-no-falls") >= 0;
 
-    static readonly int ClockId = Shader.PropertyToID("_FallsClock"), FootId = Shader.PropertyToID("_FallsFoot"), KindId = Shader.PropertyToID("_Kind");
+    static readonly int ClockId = Shader.PropertyToID("_FallsClock"), FootId = Shader.PropertyToID("_FallsFoot"), KindId = Shader.PropertyToID("_Kind"), PartsId = Shader.PropertyToID("_StreamParts"), PartsMapId = Shader.PropertyToID("_StreamPartsMap"), PartsLengthId = Shader.PropertyToID("_StreamPartsLength");
 
     Material sheet, pool, stream, mist;
 
@@ -54,6 +56,23 @@ public sealed class WaterfallStep : RaisingStep
         g.pool = g.shape.pool.ToMesh("Waterfall pool");
         g.stream = g.shape.stream.ToMesh("Stream");
         g.mist = g.shape.mist.ToMesh("Waterfall mist");
+        if (StreamParting.On && island.plan.tall != null) Parting(island, g);
+    }
+
+    static void Parting(RaisedIsland island, Made g)
+    {
+        var rocks = island.Of<RocksStep.Made>().rocks;
+        if (rocks == null) return;
+        var line = island.plan.tall.stream;
+        float length = 0f;
+        for (int k = 1; k < line.Count; k++) length += (line[k] - line[k - 1]).magnitude;
+        var stones = new List<(Vector2, float)>();
+        foreach (var r in rocks.rocks)
+            if (r.kind == IslandRocks.Kind.Stone) stones.Add((new Vector2(r.at.x, r.at.z) + island.plan.centre, 0.25f * (r.size.x + r.size.z)));
+        var on = StreamParting.OnTheRibbon(line, stones, FallsShape.StreamWide);
+        g.parting = StreamParting.Map(on, length, FallsShape.StreamWide);
+        g.partingLength = length;
+        Debug.Log($"STREAM parting: {on.Count} stones on the ribbon, {length:F0} m, a map {g.parting.width} by {g.parting.height}");
     }
 
     public override void EveryFrame(Islands islands) => Shader.SetGlobalFloat(ClockId, (float)(GameClock.Now % 3600.0));
@@ -67,6 +86,12 @@ public sealed class WaterfallStep : RaisingStep
         if (new Vector2(e.x - foot.x, e.z - foot.z).magnitude > DrawnWithin) return;
         Shader.SetGlobalVector(FootId, new Vector4(foot.x, foot.z, FallsShape.WhiteWater, foot.y));
         var m = island.root.transform.localToWorldMatrix;
+        if (g.parting != null)
+        {
+            stream.SetFloat(PartsId, 1f);
+            stream.SetTexture(PartsMapId, g.parting);
+            stream.SetFloat(PartsLengthId, g.partingLength);
+        }
         Graphics.DrawMesh(g.stream, m, stream, 0, eye, 0, null, false, false);
         Graphics.DrawMesh(g.pool, m, pool, 0, eye, 0, null, false, false);
         Graphics.DrawMesh(g.sheet, m, sheet, 0, eye, 0, null, false, false);
@@ -79,6 +104,8 @@ public sealed class WaterfallStep : RaisingStep
         foreach (var mesh in new[] { g.sheet, g.pool, g.stream, g.mist })
             RaisedIsland.Destroy(mesh);
         g.sheet = g.pool = g.stream = g.mist = null;
+        if (g.parting != null) RaisedIsland.Destroy(g.parting);
+        g.parting = null;
     }
 
     public static float Drawn(RaisedIsland island, Vector2 xz)

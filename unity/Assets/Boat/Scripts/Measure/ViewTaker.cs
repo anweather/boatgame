@@ -658,6 +658,30 @@ public class ViewTaker : MonoBehaviour
                     w.island = new Vector3(lip.x, t.fallsHigh, lip.y);
                     break;
                 }
+            case "stream":
+                {
+                    var plan = IslandPlan.Forest(seed);
+                    var line = plan.tall.stream;
+                    float want = N(n, 0), along = 0f;
+                    Vector2 at = line[0], down = Vector2.up;
+                    for (int k = 1; k < line.Count; k++)
+                    {
+                        float length = (line[k] - line[k - 1]).magnitude;
+                        down = (line[k] - line[k - 1]) / Mathf.Max(length, 1e-4f);
+                        at = line[k];
+                        if (along + length >= want)
+                        {
+                            at = line[k - 1] + down * (want - along);
+                            break;
+                        }
+                        along += length;
+                    }
+                    var eye = at + new Vector2(-down.y, down.x) * (n.Length > 2 ? N(n, 2) : 4f) - down * (n.Length > 3 ? N(n, 3) : 0f);
+                    w.eye = new Vector3(eye.x, 0f, eye.y);
+                    w.eye.y = Ground(plan, w.eye, sea) + N(n, 1);
+                    w.island = new Vector3(at.x, Ground(plan, new Vector3(at.x, 0f, at.y), sea), at.y);
+                    break;
+                }
             case "seacliff":
             case "seacliffunder":
             case "fallsbehind":
