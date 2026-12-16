@@ -691,5 +691,27 @@
   "verdict": "",
   "result": "",
   "path": ""
+ },
+ {
+  "issue": 1182,
+  "theme": "weather",
+  "question": "would the wind's lines rise over the land ahead of them, so the wind shows on an island's slopes and hilltops, where now they ride a set height over sea level and pass under the hillsides?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1183,
+  "theme": "weather",
+  "question": "would a tall island cast a wind shadow (the wind falling off downwind of its high ground, gusty at the edges, the water there smooth), so a crew reads the lee on the water, shelters in it and is caught by it?",
+  "where": "players",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
  }
 ]
