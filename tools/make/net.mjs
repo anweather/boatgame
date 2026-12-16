@@ -6,7 +6,7 @@ import { freshFolder, here, startGame, stopGames, toolSaves } from '../lib/machi
 import * as reports from '../lib/reports.mjs';
 import { take } from '../lib/lock.mjs';
 
-const usage = `node tools/make/net.mjs <folder> [seconds, default 40] [local|online] [dock|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|trunks|castles|shelf|rest|hands|ashore|sandhands|hurry|sleep|games|chart|fire|villagefire|city|citywalk|citydoors|spar|lash|land|leave|haul|canoe|ship|shiprow|shipwheel|boats|skips|version|washupfar|switches|own|moored|fly|hours|far|farswap|citysail|citytwo|cityaway|meteor|rogue|lightning|iceberg|ice|icelate|standins|valley] [--three]
+const usage = `node tools/make/net.mjs <folder> [seconds, default 40] [local|online] [dock|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|trunks|castles|shelf|rest|hands|ashore|sandhands|hurry|sleep|games|chart|fire|villagefire|city|citywalk|citydoors|spar|lash|land|leave|haul|canoe|ship|shiprow|shipwheel|boats|skips|version|washupfar|switches|own|moored|fly|hours|far|farswap|citysail|citytwo|cityaway|meteor|rogue|lightning|iceberg|ice|icelate|hatchlate|standins|valley] [--three]
 The joiner takes the tiller and puts it hard over. Printed: how far apart the two have the raft at the same
 moment of the shared clock, whether each sees both players, the host's rudder and each one's blade as drawn.
 The reports, the logs and a few pictures from each are left in the folder. The save folder and the build's
@@ -86,6 +86,7 @@ const flags = {
   valley: { joiner: ['-net-test-valley'], hoster: ['-net-test-valley'], aboard: false },
   iceberg: { joiner: ['-net-test-iceberg'], hoster: ['-net-test-iceberg'], aboard: true },
   ice: { joiner: ['-net-test-ice'], hoster: ['-net-test-ice'], aboard: true },
+  hatchlate: { joiner: ['-net-test-hatch'], hoster: ['-net-test-hatch'], aboard: true, joinAfter: 40000 },
   icelate: { joiner: ['-net-test-ice', '-net-test-ice-late'], hoster: ['-net-test-ice', '-net-test-ice-late'], aboard: true, joinAfter: 60000 },
 }[mode ?? 'undefined'] ?? { joiner: ['-net-test-tiller'], hoster: [], aboard: true };
 
@@ -220,6 +221,14 @@ try {
       const moved = places.length >= 2 && places[0].replace(/.*: \(/, '') !== places[places.length - 1].replace(/.*: \(/, '');
       say(`the berg: ${same ? `both copies raised the same berg and have it in the same place at each of ${places.length} half minutes of its drift${moved ? ', drifting' : ', NOT drifting'}` : `the copies DISAGREE (host ${h.length} lines, joiner ${j.length}; ${shared.length} of ${places.length} places the same)`}`);
       if (!same) code = 1;
+    }
+    if (mode === 'hatchlate') {
+      const said = (log) => reports.linesOf(log).filter((l) => l.includes('NET HATCH '));
+      const battenedBefore = said(logs.host).some((l) => l.includes('battens her hatch with 1 player'));
+      const last = said(logs.client).filter((l) => l.includes('joiner at')).pop() ?? '';
+      const seen = last.includes('hatch battened') && last.includes('ship laid');
+      say(`the hatch joined late: the host battened her hatch ${battenedBefore ? 'alone, before the joiner came' : 'NOT alone before the joiner came'}; the joiner's copy at the end: ${last.replace(/.*NET HATCH joiner /, '') || 'nothing said'}`);
+      if (!battenedBefore || !seen) code = 1;
     }
     if (mode === 'icelate') {
       for (const l of reports.linesOf(logs.host).filter((l) => l.includes('NET ICE') || l.includes('NET ice') || l.includes('ICE bitten') || l.includes('ICE a '))) say(`the host: ${l}`);
