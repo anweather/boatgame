@@ -559,5 +559,27 @@
   "verdict": "",
   "result": "",
   "path": ""
+ },
+ {
+  "issue": 1167,
+  "theme": "play",
+  "question": "would a stuff with two uses for the boat (flax woven into the bigger sail, or twisted into rope that makes a lashing's beam stronger) give a crew a choice they argue over, where now each stuff gathered makes one thing?",
+  "where": "players",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1168,
+  "theme": "play",
+  "question": "would binding a lashing by hand (alternate pulls, each a turn of rope seen, its strength by the turns) make lashing two hulls a craft the crew is proud of, where now a spar let go across them lashes them at once at a set strength?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
  }
 ]
