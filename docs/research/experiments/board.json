@@ -713,5 +713,27 @@
   "verdict": "",
   "result": "",
   "path": ""
+ },
+ {
+  "issue": 1186,
+  "theme": "light",
+  "question": "would moonbeams (the clouds' shadows lying across the moonlit air, a shaft where the moon breaks through a deck onto the sea) give a moonlit night depth, where now no ray is drawn by moonlight at all?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1187,
+  "theme": "light",
+  "question": "would the eye's night vision (dim light turning bluer and losing its colour, by brightness, at the end of the frame) read truer than our hand-tinted blue moonlight, a red sail at midnight dark grey-blue while a fire's pool keeps its warmth?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
  }
 ]
