@@ -17,6 +17,7 @@ Shader "Boat/Flame"
         _TowardEye ("Toward the eye", Float) = 0
         _Torn ("Torn", Float) = 0
         _DayCools ("Cooler by day", Float) = 0.7
+        _DayTear ("Torn by day", Float) = 0
     }
     SubShader
     {
@@ -46,6 +47,7 @@ Shader "Boat/Flame"
         float _TowardEye;
         float _Torn;
         float _DayCools;
+        float _DayTear;
 
         float FlameHash(float3 p)
         {

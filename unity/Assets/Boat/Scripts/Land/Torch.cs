@@ -92,7 +92,9 @@ public class Torch : MonoBehaviour
         return t;
     }
 
-    public const float FlamesRate = 34f, SparksRate = 2.5f, WispsRate = 5f, Lean = 0.12f, FlameAbove = 0.1f, LeanMost = 0.8f, Rise = 0.9f;
+    public static readonly Color NightSmoke = new(0.32f, 0.3f, 0.28f, 0.5f), DaySmoke = new(0.08f, 0.07f, 0.065f, 0.9f);
+
+    public const float FlamesRate = 34f, SparksRate = 2.5f, WispsRate = 5f, DaySmokes = 2.4f, SmokeAbove = 0.45f, Lean = 0.12f, FlameAbove = 0.1f, LeanMost = 0.8f, Rise = 0.9f;
 
     static ParticleSystem Part(string name, Transform head, uint seed, int most)
     {
@@ -161,11 +163,11 @@ public class Torch : MonoBehaviour
         main.startLifetime = new ParticleSystem.MinMaxCurve(1.6f, 2.6f);
         main.startSpeed = new ParticleSystem.MinMaxCurve(0.5f, 0.9f);
         main.startSize = new ParticleSystem.MinMaxCurve(0.12f, 0.2f);
-        main.startColor = new Color(0.32f, 0.3f, 0.28f, 0.5f);
+        main.startColor = NightSmoke;
         var emission = ps.emission;
         emission.rateOverTime = WispsRate;
         var shape = ps.shape;
-        shape.position = Vector3.up * 0.25f;
+        shape.position = Vector3.forward * SmokeAbove;
         var grow = ps.sizeOverLifetime;
         grow.enabled = true;
         grow.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.6f), new Keyframe(1f, 4.5f)));
@@ -224,6 +226,11 @@ public class Torch : MonoBehaviour
         if (FireOption.Big) Carry(flames, wind * FireOption.TorchLean, 0f);
         else Carry(flames, wind, Rise * Mathf.Lerp(0.5f, 1f, Flame));
         Carry(wisps, wind * 1.5f, 0.2f);
+        float daylight = Torches.Daylight(hour);
+        var smoke = wisps.main;
+        smoke.startColor = Color.Lerp(NightSmoke, DaySmoke, daylight);
+        var smoking = wisps.emission;
+        smoking.rateOverTimeMultiplier = WispsRate * Mathf.Lerp(1f, DaySmokes, daylight) * Mathf.Lerp(0.3f, 1f, Flame);
         Carry(sparks, wind, 0f);
     }
 
