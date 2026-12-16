@@ -41,6 +41,7 @@ namespace BoatLauncher
         {
             var text = new StringBuilder();
             text.Append("How Boat updates itself. Change a word after a colon, save this file, and start Boat again.\n");
+            text.Append("Or hold Shift as Boat starts to choose.\n");
             text.Append("Your saves and settings are elsewhere, and no update, staying or going back touches them.\n\n");
             text.Append("channel: ").Append(Channel).Append("        (stable: the releases; nightly: each night's build that passed its checks)\n");
             text.Append("stay on: ").Append(Held ? StayOn : "no").Append("        (no: take each update at start; a version such as 0.0.12: stay on it, take none)\n");

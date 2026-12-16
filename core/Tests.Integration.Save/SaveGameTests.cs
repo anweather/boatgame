@@ -571,14 +571,14 @@ public class SaveGameTests
         var store = new MemorySaveStore();
         string newer = OldSave(SaveGame.Version).Replace("\"version\": " + SaveGame.Version, "\"version\": " + (SaveGame.Version + 1)).Replace("\"game\": \"0.0.12\"", "\"game\": \"0.0.13\"");
         store.Put("save.json", newer);
-        Assert.AreEqual("Saved by Boat 0.0.13; this is 0.0.12. Saving here keeps it aside as save.newer.json", SaveGame.Refused(store, "save.json", Json, "0.0.12"));
+        Assert.AreEqual("Your save is from Boat 0.0.13, newer than this one (0.0.12). Start Boat again to update and play it. If you save here, a new game is saved and yours is kept beside it as save.newer.json.", SaveGame.Refused(store, "save.json", Json, "0.0.12"));
         var mine = Expected(SaveGame.Version);
         SaveGame.Write(store, "save.json", mine, Json);
         Assert.AreEqual(newer, store.Text("save.newer.json"), "the newer save is kept, character for character");
         Assert.AreEqual(Json.Write(mine), store.Text("save.json"));
         Assert.IsNull(SaveGame.Refused(store, "save.json", Json, "0.0.12"));
         store.Put("save.json", "{ not a save");
-        Assert.AreEqual(SaveGame.WillNotRead + ": saving here keeps it aside as save.unread.json", SaveGame.Refused(store, "save.json", Json, "0.0.12"));
+        Assert.AreEqual(SaveGame.WillNotRead + ", so this is a new game. If you save, the old one is kept beside it as save.unread.json.", SaveGame.Refused(store, "save.json", Json, "0.0.12"));
         SaveGame.Write(store, "save.json", mine, Json);
         Assert.AreEqual("{ not a save", store.Text("save.unread.json"));
         store.Put("save.json", newer.Replace("0.0.13", "0.0.14"));

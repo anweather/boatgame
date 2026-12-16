@@ -4,7 +4,7 @@
 
 - **Is:** `Boat.Save` (R17): the save as plain values, its stores, the loose things' and the flax's records. Not what is saved from play (the player's `Play/`).
 - **Faces:** `ISaveFormat`, `ISaveStore`. **May reference:** `Boat.World` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
-- **Shaders:** none. **Tests:** `core/Tests.Save/` (`ChanceTests`, `StartNoticeTests`) and `core/Tests.Integration.Save/` (`SaveGameTests`, `OldSavesOnTheGrownHomeTests`); its Unity tests in `Tests/`, its own test assembly `Boat.Save.Tests` (R26): `OldSavesTests`. **Scene part:** none.
+- **Shaders:** none. **Tests:** `core/Tests.Save/` (`ChanceTests`, `StartNoticeTests`, `SaveWordsTests`) and `core/Tests.Integration.Save/` (`SaveGameTests`, `OldSavesOnTheGrownHomeTests`); its Unity tests in `Tests/`, its own test assembly `Boat.Save.Tests` (R26): `OldSavesTests`. **Scene part:** none.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`; never touch the kept saves (`unity/Builds/saves-kept-0304/`) or the player's own. The rest of this file is its detail and its gotchas.
 
 The save is `SaveGame`, plain C# built in the core (`core/World/World.csproj`) and tested there
@@ -24,8 +24,9 @@ puts the world back from it.
   number after if one is there (`save.newer.2.json`; `AsideOf`), and a backup that will not read is set aside the
   same way before it is written over (`save.newer.bak`). The save holds the game's version that wrote it (`game`,
   version 20, `Application.version`); `Refused` is the line the menu shows at the start when the save will not read
-  ("Saved by Boat 0.0.13; this is 0.0.12. Saving here keeps it aside as save.newer.json"; `WrittenBy` reads the
-  version from a newer save). `SaveGameTests.ASaveThatWillNotReadIsSetAsideNeverDeleted`. **The start's notice (B337):** `StartNotice` is what the menu says at the start: the refusal and,
+  ("Your save is from Boat 0.0.13, newer than this one (0.0.12). Start Boat again to update and play it. ..."; `WrittenBy`
+  reads the version from a newer save). A save that fails says where and what to do (`NotSaved`: the folder for a
+  file error, the exception to the log only); `SaveWordsTests`. `SaveGameTests.ASaveThatWillNotReadIsSetAsideNeverDeleted`. **The start's notice (B337):** `StartNotice` is what the menu says at the start: the refusal and,
   under it, the launcher's line (`UpdateLine`, the `-update-line` argument the launcher passes, T87; the launcher's
   project links this same file, so it lives here and not in `tools/update/`); the menu opens at the start only for a
   refusal (or to be pictured, `-notice-picture <file>`), the line alone waits for the menu to be opened. `StartNoticeTests`
