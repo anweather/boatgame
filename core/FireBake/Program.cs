@@ -1,4 +1,4 @@
-// The fire baker (X37): bakes each fire recipe into its flipbook sheets for Unity, and pictures them coloured by a blackbody ramp onto black, with each frame for a film.
+// The fire baker (X37): bakes each fire recipe into its flipbook sheets for Unity, and pictures them coloured by the game's ramp (FireHeat) as the flipbook's shader does, clipped onto black, with each frame for a film.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -91,19 +91,16 @@ static class Program
     static Color Colour(FireFrames frames, int f, int i)
     {
         float heat = frames.Heat[f][i], soot = frames.Soot[f][i];
-        var hot = Blackbody(900f + 2100f * heat);
-        float glow = heat * heat * heat * 14f;
-        float r = 1f - Mathf.Exp(-hot.r * glow), g = 1f - Mathf.Exp(-hot.g * glow), b = 1f - Mathf.Exp(-hot.b * glow);
-        float smoke = soot * 0.12f * (1f - Mathf.Clamp(glow, 0f, 1f));
-        return new Color(r + smoke, g + smoke, b + smoke);
+        var seen = FireHeat.Seen(Mathf.Clamp01(heat * 0.95f));
+        float lick = Smooth(0.02f, 0.2f, heat);
+        float smoke = soot * 0.12f * (1f - Mathf.Clamp01(heat * 4f));
+        return new Color(seen.r * lick + smoke, seen.g * lick + smoke, seen.b * lick + smoke);
     }
 
-    static Color Blackbody(float kelvin)
+    static float Smooth(float from, float to, float x)
     {
-        float t = kelvin / 100f;
-        float g = Mathf.Clamp((99.4708f * Mathf.Log(t) - 161.1196f) / 255f, 0f, 1f);
-        float b = t <= 19f ? 0f : Mathf.Clamp((138.5177f * Mathf.Log(t - 10f) - 305.0448f) / 255f, 0f, 1f);
-        return new Color(1f, g, b);
+        float t = Mathf.Clamp01((x - from) / (to - from));
+        return t * t * (3f - 2f * t);
     }
 }
 

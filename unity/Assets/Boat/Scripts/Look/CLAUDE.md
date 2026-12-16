@@ -41,10 +41,14 @@ islands' plan) or what they do (life, the land): only how they are drawn. The pl
   run blended into the first, so frame 63 runs into frame 0 like any other step) and `FireSheet` (the 8x8 sheet: frame
   i at column i % 8, row i / 8 from the top, each frame upright; the fire sheet R heat, G soot, B 0; the motion sheet R
   and G the drift to the next frame, 0.5 still, `MotionRange` 0.25 of a frame at 0 or 1). Baked by
-  `node tools/make/fire-bake.mjs [names] [--preview]` (`core/FireBake`, about a minute for all four with the film) into
-  `Assets/Boat/Textures/Fire <name>.png` and `Fire <name> motion.png` (2048 px, 256 a frame, linear, clamped, the
-  motion at high quality; their `.meta` written once, guid from the name); `--preview` writes
-  `unity/Builds/pictures/X37/preview-<name>.png` (the sheet and four frames by a blackbody ramp onto black) and, with
-  ffmpeg on the path, a GIF and an MP4 of the loop. A loop's seconds are the recipe's `LoopSeconds` (torch 2, bonfire 4,
+  `node tools/make/fire-bake.mjs [names] [--preview]` (`core/FireBake`, about five minutes for all four with the film)
+  into `Assets/Resources/Fire/Fire <name>.png` and `Fire <name> motion.png` (the torch and the bonfire 4096 px, 512 a
+  frame, for drawing near on two to four big cards; the meadow and the ship 2048 px, 256 a frame; linear, clamped, the
+  motion at high quality; their `.meta` rewritten each bake, guid from the name); `--preview` writes
+  `unity/Builds/pictures/X37/preview-<name>.png` (the sheet and four frames coloured by `World/FireHeat`'s ramp as the
+  flipbook's shader does, clipped onto black) and, with ffmpeg on the path, a GIF and an MP4 of the loop. X41 made the
+  bodies bolder: a heat `Contrast` (an S-curve about the middle) so a body reads near-solid with crisp edges, hotter
+  and faster flows, six steps a frame where a fast flow would otherwise leave ripples, and a cooling floor on the
+  torch so its tails die; `docs/backlog/pictures/X41/` has the old against the new and how each was measured. A loop's seconds are the recipe's `LoopSeconds` (torch 2, bonfire 4,
   meadow 3, ship 4), so a sheet plays at 64 / `LoopSeconds` frames a second. Tests `core/Tests.Look/FireBakeTests.cs`.
 - **Doc:** `../../../../docs/islands-and-land.md`.

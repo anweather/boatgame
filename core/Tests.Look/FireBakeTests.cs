@@ -1,4 +1,4 @@
-// The baked fire (X37): its flow the same for a seed, its heat rising, its loop closing without a jump, its tiling fire wrapping side to side, and its sheet laid out frame by frame from the top left.
+// The baked fire (X37, X41): its flow the same for a seed, its heat rising, its loop closing without a jump, its tiling fire wrapping side to side, its heat's contrast sharpened about the middle, the near fires baked at 512 px a frame, and its sheet laid out frame by frame from the top left.
 using NUnit.Framework;
 
 public class FireBakeTests
@@ -135,5 +135,28 @@ public class FireBakeTests
             Assert.AreEqual(0, sheet.Motion[top * 3]);
         }
         Assert.AreEqual(FireSheet.MotionRange, FireSheet.MotionFrom(255), 0.002f);
+    }
+
+    [Test]
+    public void TheContrastSharpensTheHeatAboutItsMiddle()
+    {
+        var plain = new FireRecipe();
+        var sharp = new FireRecipe { Contrast = 1.6f };
+        foreach (float h in new[] { 0f, 0.2f, 0.5f, 0.8f, 1f }) Assert.AreEqual(h, plain.Shaped(h), 1e-6f);
+        Assert.AreEqual(0.5f, sharp.Shaped(0.5f), 1e-5f);
+        Assert.That(sharp.Shaped(0.3f), Is.LessThan(0.3f));
+        Assert.That(sharp.Shaped(0.7f), Is.GreaterThan(0.7f));
+        Assert.AreEqual(0f, sharp.Shaped(-0.2f));
+        Assert.AreEqual(1f, sharp.Shaped(1.3f));
+        for (int i = 1; i <= 100; i++) Assert.That(sharp.Shaped(i / 100f), Is.GreaterThanOrEqualTo(sharp.Shaped((i - 1) / 100f)));
+    }
+
+    [Test]
+    public void TheNearFiresBakeAt512PixelsAFrame()
+    {
+        Assert.AreEqual(512, FireRecipe.Bonfire().Grid);
+        Assert.AreEqual(512, FireRecipe.Torch().Grid);
+        Assert.AreEqual(64, FireRecipe.Bonfire().Frames);
+        Assert.AreEqual(64, FireRecipe.Torch().Frames);
     }
 }
