@@ -603,5 +603,27 @@
   "verdict": "",
   "result": "",
   "path": ""
+ },
+ {
+  "issue": 1172,
+  "theme": "water",
+  "question": "would a boat's wake drawn with water's real dispersion open into a Kelvin wake (the same narrow V of about 19.5 degrees at every speed, feathered arms, waves across the track), where now its V is as wide as the boat is slow?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1173,
+  "theme": "water",
+  "question": "would the sun's glitter on a windy sea read truer if the water were rougher along the wind than across it, so the path of glints stretches along the wind and changes as the boat turns, where now it is the same whichever way the wind blows?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
  }
 ]
