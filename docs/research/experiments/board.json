@@ -416,5 +416,27 @@
   "verdict": "",
   "result": "",
   "path": ""
+ },
+ {
+  "issue": 1145,
+  "theme": "light",
+  "question": "would the island's ground, sand and grass taking the screen's ambient occlusion make a rock, a hut's foot and a beached boat sit on the ground, where now the ground's shade is the sun's shadow alone?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1146,
+  "theme": "light",
+  "question": "does URP's own ambient occlusion shade a boat's and a building's creases where a reference does, and would a horizon-based one with thickness (visibility bitmasks) come closer at the same cost?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
  }
 ]
