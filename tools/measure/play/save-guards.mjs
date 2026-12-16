@@ -5,9 +5,10 @@ import path from 'node:path';
 import * as editor from '../../lib/editor.mjs';
 import { runGame, freshFolder, toolSaves, clearEditorSaves, editorSaves } from '../../lib/machine.mjs';
 
-const usage = `node tools/measure/play/save-guards.mjs [--no-editor]
+const usage = `node tools/measure/play/save-guards.mjs [--no-editor | --no-build]
     a line a check ("ok" or "NOT"), then "save guards: as meant" or "save guards: NOT as meant"
-    --no-editor: the build's cases only`;
+    --no-editor: the build's cases only (close the Editor first, to spare the memory)
+    --no-build: the Editor's case only`;
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
 
@@ -25,7 +26,7 @@ async function run(name, more, seconds) {
   return { code, text, quit: /QUIT BY MENU/.test(text), continued: /SAVE continued on launch/.test(text), loaded: /SAVE loaded/.test(text) };
 }
 
-try {
+if (!args.includes('--no-build')) try {
   let r = await run('first', ['-aboard'], 25);
   const first = read();
   check(r.quit && first !== null, `a first game quit by the menu with no save yet writes one (${first ? first.length : 0} bytes)`);
