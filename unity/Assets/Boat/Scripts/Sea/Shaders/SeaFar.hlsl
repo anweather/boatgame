@@ -130,7 +130,8 @@ static const float FarWhiteCrestFrom = 0.3, FarWhiteCrestFull = 1.1, FarWhiteOnC
 
 float OnFarCrests(float crest)
 {
-    return smoothstep(FarWhiteCrestFrom, FarWhiteCrestFull, crest) * FarWhiteOnCrests;
+    float fromHigh = smoothstep(_SeaFarWaves.y, _SeaFarWaves.z, _WorldSpaceCameraPos.y - _SeaLevel);
+    return lerp(smoothstep(FarWhiteCrestFrom, FarWhiteCrestFull, crest) * FarWhiteOnCrests, 1.0, fromHigh);
 }
 
 float FarWhite(float wind, float lumps, float seenFrom)
