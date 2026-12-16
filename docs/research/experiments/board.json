@@ -302,10 +302,10 @@
   "question": "would a ring of foam where the sea meets a pile, a rock or a still hull, lifting and draining with each wave, make the waterline read, where now the sea meets them with a clean edge?",
   "where": "unity",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": ""
+  "status": "answered",
+  "verdict": "Don't (this form); take the full pass",
+  "result": "The screen-only form draws a white collar on each dock pile, so piles read as standing in water, at no cost. But it can't ring the open water or trail with the current; the issue's pass in the wake's square is the real task.",
+  "path": "docs/research/experiments/1131-still-foam/README.md"
  },
  {
   "issue": 1132,
@@ -423,10 +423,10 @@
   "question": "would the island's ground, sand and grass taking the screen's ambient occlusion make a rock, a hut's foot and a beached boat sit on the ground, where now the ground's shade is the sun's shadow alone?",
   "where": "unity",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": ""
+  "status": "answered",
+  "verdict": "Take it",
+  "result": "The ground and grass take the screen's shade behind -ground-shade: a soft dark foot under planks and barrels, best seen overcast, about 0.1 ms. At 0.3 m it is a crease, not a pool under a hut; a wider reach is being tried as it is made the default.",
+  "path": "docs/research/experiments/1145-ground-shade/README.md"
  },
  {
   "issue": 1146,
