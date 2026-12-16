@@ -654,10 +654,10 @@
   "question": "would a green rim on the last of the sinking sun, and a short green flash as it goes, drawn only in clear dry air, give the island's listed green-flash sight something to see, held long enough to see at our pace?",
   "where": "unity",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": ""
+  "status": "answered",
+  "verdict": "Take it (1 s hold)",
+  "result": "A green rim on the sinking sun, a green last sliver and a green spot on the sea's line, in clear dry air only and nothing in haze. The green reads as a hard outline; softening it is part of making it the default.",
+  "path": "docs/research/experiments/1176-green-flash/README.md"
  },
  {
   "issue": 1177,
