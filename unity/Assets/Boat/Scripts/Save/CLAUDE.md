@@ -59,6 +59,7 @@ puts the world back from it.
 - **The ice the players broke (W07, version 26):** `ice`, the far view's `IceBreaks` text (its own version, 1): the
   meteors' bites out of the ice wall and the drifting ice they shattered; an older save's is empty, none (`IceKept`).
 - **The freak waves met (B292, version 27):** `freakWaves`, each boat's name and the world's time it last met one (`FreakWaves.Met`), so a reload brings no second one inside the hour; an older save loads with none.
+- **The ship's hatch battened (B417, version 28):** `shipBattened`, whether her hatch's tarred cover is on; laid again with her, quietly (no knock, no word); an older save loads with it open.
 - `LooseSaved` (`Save/LooseSaved.cs`) and `FlaxPull` (`Save/FlaxPull.cs`) are in the core too.
 - **An assembly of its own, `Boat.Save` (R17):** on `Boat.World` only. `LooseSaved`, `FlaxPull` (from `Land/`) and
   `OldSaves` (from `Play/`) moved in. `FlaxPull` carries no Netcode marker: the network keeps its list as
