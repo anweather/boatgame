@@ -485,6 +485,7 @@
     <GameModuleFile Include="$(Game)BoatPlan/IBody.cs"                                   Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/LashPlan.cs"                                Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/OwnRaftPlan.cs"                             Module="boatplan" />
+    <GameModuleFile Include="$(Game)BoatPlan/PlayerBlows.cs"                             Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/SailCloth.cs"                               Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/ShipPlan.cs"                                Module="boatplan" />
     <GameModuleFile Include="$(Game)Land/BuildingPatches.cs"                             Module="land" />

@@ -102,6 +102,7 @@ public class PolesHeld : MonoBehaviour
         var tipVelocity = carriedBy + Vector3.ClampMagnitude(moved / dt - carriedBy, FastestTip);
         if ((tipVelocity - carriedBy).magnitude < SwingFrom) return;
         if (struckAt.TryGetValue(x.Id, out double at) && GameClock.Now - at < StrikeEvery) return;
+        if (StrikesAPlayer(x.Id, pole, from, to, tipVelocity - carriedBy, moved)) return;
         var hit = Nearest(from, moved.normalized, moved.magnitude, x.transform, me, holder);
         if (!hit.HasValue && alongPole.HasValue)
         {
@@ -119,6 +120,27 @@ public class PolesHeld : MonoBehaviour
         LastBlow = blow;
         Sounds.Once("Pole: strike", hit.Value.point, Mathf.Clamp01(blow / HeldPole.KnocksFrom), 1f, 2f, 60f + blow);
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "STRIKE {0} against {1}: {2:0} J at {3:0.0} m/s{4}", pole.name, rb.name, blow, tipVelocity.magnitude, blow >= HeldPole.KnocksFrom ? ", enough to knock a body down" : ""));
+    }
+
+    public bool TestSwing(HeldPole pole, Vector3 from, Vector3 to, Vector3 swing) => StrikesAPlayer(-1, pole, from, to, swing, to - from);
+
+    bool StrikesAPlayer(int id, HeldPole pole, Vector3 from, Vector3 to, Vector3 swing, Vector3 moved)
+    {
+        foreach (var p in Crews.Shared)
+        {
+            if (!Crews.Alive(p) || p.IsOwner || !p.IsSpawned) continue;
+            if (!PlayerBlows.Meets(from, to, p.Feet, p.Eyes, out var hitAt)) continue;
+            float blow = PlayerBlows.Blow(pole, swing, moved);
+            var stagger = PlayerBlows.Stagger(pole, swing, moved);
+            struckAt[id] = GameClock.Now;
+            Strikes++;
+            LastBlow = blow;
+            Sounds.Once("Pole: strike", hitAt, Mathf.Clamp01(blow / HeldPole.KnocksFrom), 1f, 2f, 60f + blow);
+            p.Struck(stagger, blow);
+            Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "STRIKE {0} against player {1}: {2:0} J at {3:0.0} m/s, a push of {4:0.00} m/s; players hurt players {5}", pole.name, p.Who, blow, swing.magnitude, stagger.magnitude, HostRules.PlayersHurtPlayers ? "on" : "off"));
+            return true;
+        }
+        return false;
     }
 
     RaycastHit? Nearest(Vector3 from, Vector3 way, float reach, Transform own, Transform me, Boat holder)
