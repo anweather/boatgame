@@ -6,7 +6,7 @@ import { freshFolder, here, startGame, stopGames, toolSaves } from '../lib/machi
 import * as reports from '../lib/reports.mjs';
 import { take } from '../lib/lock.mjs';
 
-const usage = `node tools/make/net.mjs <folder> [seconds, default 40] [local|online] [dock|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|trunks|castles|shelf|rest|hands|ashore|sandhands|hurry|sleep|games|chart|fire|villagefire|city|citywalk|citydoors|spar|lash|land|leave|haul|canoe|ship|shiprow|shipwheel|boats|skips|version|washupfar|switches|own|moored|fly|hours|far|farswap|citysail|citytwo|cityaway|meteor|rogue|lightning|iceberg|iceberglate|ice|icelate|hatchlate|harpoon|strike|quaytie|hold|standins|valley] [--three]
+const usage = `node tools/make/net.mjs <folder> [seconds, default 40] [local|online] [dock|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|trunks|castles|shelf|rest|hands|ashore|sandhands|hurry|sleep|games|chart|fire|villagefire|city|citywalk|citydoors|spar|lash|land|leave|haul|canoe|ship|shiprow|shipwheel|boats|skips|version|washupfar|switches|own|moored|fly|hours|far|farswap|citysail|citytwo|cityaway|meteor|rogue|lightning|iceberg|iceberglate|ice|icelate|hatchlate|harpoon|strike|crewsave|crewload|quaytie|hold|standins|valley] [--three]
 The joiner takes the tiller and puts it hard over. Printed: how far apart the two have the raft at the same
 moment of the shared clock, whether each sees both players, the host's rudder and each one's blade as drawn.
 The reports, the logs and a few pictures from each are left in the folder. The save folder and the build's
@@ -20,6 +20,14 @@ const [folder, secondsArg, howArg, mode] = process.argv.slice(2).filter((a) => a
 if (!folder || folder === '--help' || folder === '-h') { console.log(usage); process.exit(folder ? 0 : 1); }
 const run = Number(secondsArg ?? 40);
 const how = howArg ?? 'local';
+
+function crewFolder(who, fresh) {
+  if (mode !== (fresh ? 'crewsave' : 'crewload')) return '';
+  const dir = path.join(toolSaves, `net-crew-${who}`);
+  if (fresh) return freshFolder(dir);
+  if (!existsSync(dir)) { console.log(`no ${dir}: run crewsave first`); process.exit(1); }
+  return dir;
+}
 
 const flags = {
   undefined: { joiner: ['-net-test-tiller'], hoster: [], aboard: true },
@@ -90,6 +98,8 @@ const flags = {
   hatchlate: { joiner: ['-net-test-hatch'], hoster: ['-net-test-hatch'], aboard: true, joinAfter: 40000 },
   harpoon: { joiner: ['-net-test-harpoon'], hoster: ['-net-test-harpoon'], aboard: true },
   strike: { joiner: ['-net-test-strike'], hoster: ['-net-test-strike'], aboard: true },
+  crewsave: { joiner: ['-net-test-crew', '-save-folder', crewFolder('joiner', true)], hoster: ['-net-test-crew', '-save-folder', crewFolder('host', true)], aboard: true },
+  crewload: { joiner: ['-net-test-crew', '-net-test-crew-load', '-save-folder', crewFolder('joiner', false)], hoster: ['-net-test-crew', '-net-test-crew-load', '-save-folder', crewFolder('host', false)], aboard: true },
   quaytie: { joiner: ['-net-test-quaytie'], hoster: ['-net-test-quaytie'], aboard: true },
   hold: { joiner: ['-net-test-hold'], hoster: ['-net-test-hold'], aboard: true },
   icelate: { joiner: ['-net-test-ice', '-net-test-ice-late'], hoster: ['-net-test-ice', '-net-test-ice-late'], aboard: true, joinAfter: 60000 },
@@ -269,6 +279,30 @@ try {
       const h = judge(rows(logs.host, 'host'), 'the host'), j = judge(rows(logs.client, 'joiner'), 'the joiner');
       say(`a quay post by its number and its place: ${h.said}; ${j.said}`);
       if (!city || !h.good || !j.good) code = 1;
+    }
+    if (mode === 'crewsave' || mode === 'crewload') {
+      const rows = (log, who) => reports.linesOf(log).filter((l) => l.includes(`NET CREW ${who} at`)).map((l) => ({ is: (l.match(/: is (.*?), on /) ?? [])[1], on: (l.match(/, on (.*?) at \(/) ?? [])[1], x: Number((l.match(/at \((-?[\d.]+), (-?[\d.]+)\) on its deck/) ?? [])[1]), z: Number((l.match(/at \((-?[\d.]+), (-?[\d.]+)\) on its deck/) ?? [])[2]), owners: (l.match(/owners: (.*)$/) ?? [])[1] ?? '' }));
+      const h = rows(logs.host, 'host'), j = rows(logs.client, 'joiner');
+      for (const l of [...reports.linesOf(logs.host), ...reports.linesOf(logs.client)].filter((l) => l.includes('NET CREW the') || l.includes('LOAD crew') || l.includes('OWN RAFT'))) say(l.replace(/.*?(NET CREW |LOAD crew|OWN RAFT)/, '$1'));
+      const last = (rs) => rs[rs.length - 1] ?? {};
+      const kept = path.join(toolSaves, 'net-crew-kept.json');
+      if (mode === 'crewsave') {
+        const jl = last(j), hl = last(h);
+        const placed = reports.linesOf(logs.host).map((l) => l.match(/NET CREW saved (.*?) on own raft (\d+) at \((-?[\d.]+), (-?[\d.]+)\)/)).find(Boolean);
+        const saved = placed ? { is: placed[1], on: `own raft ${placed[2]}`, x: Number(placed[3]), z: Number(placed[4]) } : {};
+        writeFileSync(kept, JSON.stringify({ joiner: { ...jl, ...saved }, host: hl }));
+        const good = !!placed && placed[2] !== '0' && saved.is === jl.is && (hl.owners ?? '').includes(jl.is);
+        say(`the save run: the joiner is ${jl.is}, saved as ${saved.is} on ${saved.on} at (${saved.x}, ${saved.z}); the host is ${hl.is}; owners:${hl.owners}`);
+        if (!good) code = 1;
+      } else {
+        const before = existsSync(kept) ? JSON.parse(readFileSync(kept, 'utf8')) : {};
+        const jl = last(j), hl = last(h), was = before.joiner ?? {};
+        const back = jl.on === was.on && Math.hypot(jl.x - was.x, jl.z - was.z) <= 0.3;
+        const same = jl.is === was.is && hl.is === (before.host ?? {}).is;
+        const owns = (hl.owners ?? '').includes(`${was.on?.replace('own ', '')} ${jl.is};`);
+        say(`the load run: the joiner is ${jl.is} (was ${was.is}), the host ${hl.is} (was ${(before.host ?? {}).is}); the joiner ${back ? 'put back' : 'NOT put back'} on ${jl.on} at (${jl.x}, ${jl.z}), saved on ${was.on} at (${was.x}, ${was.z}); its raft ${owns ? 'still its own' : 'NOT its own'}: owners:${hl.owners}`);
+        if (!back || !same || !owns) code = 1;
+      }
     }
     if (mode === 'strike') {
       const said = (log) => reports.linesOf(log).filter((l) => l.includes('NET STRIKE ') || l.includes('BLOW taken') || l.includes('STRIKE oar against player'));
