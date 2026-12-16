@@ -665,10 +665,10 @@
   "question": "does our sky show the Earth's shadow rising as a dark blue band opposite the sunset with the pink Belt of Venus above it, as photographs do, or do the unshadowed multiple scattering, the view's brightening and the sky table wash it out?",
   "where": "unity",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": ""
+  "status": "answered",
+  "verdict": "Don't (it already shows)",
+  "result": "Looking east at dusk, the Earth's shadow (a grey-violet band about a fifth darker) and the pink band above it already show with the sun 1 to 4 degrees down, the same from the table and the march. The band rises about twice as fast as the real one, part of dusk being short (#1178).",
+  "path": "docs/research/experiments/1177-earth-shadow/README.md"
  },
  {
   "issue": 1178,
