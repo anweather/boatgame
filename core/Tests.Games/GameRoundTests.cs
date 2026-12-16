@@ -1,4 +1,4 @@
-// The game post's round (G1): three knocks a second apart while every player in holds, then playing; a let-go stops the count, so no false start; a tie cuts a notch for each; a call-off by all holding again cuts none; a player leaving with one other left ends it with no winner; untying a far player's ribbon.
+// The game post's round (G1): three knocks a second apart while every player in holds, then playing; a let-go stops the count, so no false start; a tie cuts a notch for each; a call-off by all holding again cuts none; a player leaving with one other left ends it with no winner; untying a far player's ribbon; the keeper taking out a player no longer in the session, mid-round and between rounds; a strike untying the far ribbons first.
 using System.Collections.Generic;
 using NUnit.Framework;
 
@@ -148,5 +148,60 @@ public class GameRoundTests
         Assert.IsFalse(playing.Untie(A, B, 500f), "not in play: racers are far off");
         Assert.AreEqual(Struck.ToTheGame, playing.Strike(A));
         Assert.AreEqual(Struck.Nothing, playing.Strike(C));
+    }
+
+    [Test]
+    public void APlayerGoneFromTheSessionMidRoundEndsItAndTheNextCountsIn()
+    {
+        var r = VillageRounds.Playing(A, B);
+        r.KeepOnly(new[] { A, C }, 20.0);
+        Assert.AreEqual(RoundPhase.Over, r.Phase, "one left in play: no round");
+        Assert.AreEqual(0, r.Winners.Count);
+        Assert.IsFalse(r.In(B));
+        Assert.AreEqual(Struck.Untied, r.Strike(A));
+        Assert.AreEqual(Struck.Tied, r.Strike(A));
+        Assert.AreEqual(Struck.Tied, r.Strike(C));
+        r.Hold(A, 30.0);
+        r.Hold(C, 30.0);
+        r.Step(30.0);
+        r.Step(31.0);
+        Assert.AreEqual(RoundHeard.Started, r.Step(32.0));
+    }
+
+    [Test]
+    public void ARibbonOfAPlayerGoneFromTheSessionIsTakenOffBetweenRounds()
+    {
+        var r = Tied(A, B, C);
+        int version = r.Version;
+        r.KeepOnly(new[] { A, C }, 5.0);
+        Assert.IsFalse(r.In(B));
+        CollectionAssert.AreEqual(new[] { A, C }, r.Players);
+        Assert.Greater(r.Version, version, "the post's state is sent again");
+        r.Hold(A, 6.0);
+        r.Hold(C, 6.0);
+        r.Step(6.0);
+        r.Step(7.0);
+        Assert.AreEqual(RoundHeard.Started, r.Step(8.0));
+        version = r.Version;
+        r.KeepOnly(new[] { A, C }, 9.0);
+        Assert.AreEqual(version, r.Version, "everyone still here changes nothing");
+        Assert.AreEqual(RoundPhase.Playing, r.Phase);
+    }
+
+    [Test]
+    public void AStrikeUntiesTheFarRibbonsBeforeItsOwn()
+    {
+        var r = Tied(A, B, C);
+        var apart = new Dictionary<int, float> { [A] = 1f, [B] = GameRound.UntieFrom + 5f, [C] = 2f };
+        Assert.AreEqual(Struck.Untied, r.StrikeAmong(A, p => apart[p]));
+        CollectionAssert.AreEqual(new[] { A, C }, r.Players, "the far one's ribbon off, the striker's own still tied");
+        Assert.AreEqual(Struck.Untied, r.StrikeAmong(A, p => apart[p]));
+        CollectionAssert.AreEqual(new[] { C }, r.Players, "none far: the strike is the striker's own");
+        Assert.AreEqual(Struck.Tied, r.StrikeAmong(A, p => apart[p]));
+        apart[B] = 1f;
+        Assert.AreEqual(Struck.Tied, r.StrikeAmong(B, p => apart[p]));
+        var playing = VillageRounds.Playing(A, B);
+        Assert.AreEqual(Struck.ToTheGame, playing.StrikeAmong(A, p => 500f), "in play racers are far off: nothing untied");
+        Assert.AreEqual(2, playing.Players.Count);
     }
 }
