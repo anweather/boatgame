@@ -812,5 +812,38 @@
   "verdict": "",
   "result": "",
   "path": ""
+ },
+ {
+  "issue": 1272,
+  "theme": "world",
+  "question": "sailing across the sea, how often does a new island come into sight, how long are the stretches with nothing new, and does every island's summit show a next island to sail for?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1273,
+  "theme": "world",
+  "question": "drawn over the chart, where do crews sail in a playtest: island to island by what they see, along one line, or adrift with nothing in reach?",
+  "where": "players",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1274,
+  "theme": "world",
+  "question": "once a crew has seen an island up close, can they pick it out again from 5, 10 and 20 km by its far outline, or do our islands all read as the same low green lump?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
  }
 ]
