@@ -1,9 +1,11 @@
-// The forest island's falling and running water (B151, WaterfallStep): _Kind 0 the falling sheet, thin and broken into ropes that run down it on the world's clock with the world seen between them, a veil of spray between, lit through when the sun is behind it and thicker on the eye from far off; 1 the pool, dark water that mirrors the sky at a low angle, churned white where the fall strikes it, lace of foam carried out from there over a rippled, glinting surface; 2 the stream, the same water running down its bed, streaked white where it runs steep; lit by the sky and the sun as they are now, and hazed with distance.
+// The forest island's falling and running water (B151, WaterfallStep): _Kind 0 the falling sheet, thin and broken into ropes that run down it on the world's clock with the world seen between them, a veil of spray between, lit through when the sun is behind it and thicker on the eye from far off; 1 the pool, dark water that mirrors the sky at a low angle, churned white where the fall strikes it, lace of foam carried out from there over a rippled, glinting surface; 2 the stream, the same water running down its bed, streaked white where it runs steep (with _StreamParts, experiment #1152, -stream-parts: its streaks bent round the stones in its bed from StreamParting's map, white heaped on their upstream faces, a V of foam off their sides, slack dark water behind); lit by the sky and the sun as they are now, and hazed with distance.
 Shader "Boat/Falls Water"
 {
     Properties
     {
         [HideInInspector] _Kind ("", Float) = 0
+        [HideInInspector] _StreamParts ("", Float) = 0
+        [HideInInspector] _StreamPartsLength ("", Float) = 1
     }
     SubShader
     {
@@ -24,7 +26,8 @@ Shader "Boat/Falls Water"
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float4 color : COLOR; float2 uv : TEXCOORD0; float4 more : TEXCOORD1; };
             struct Varyings { float4 positionCS : SV_POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; float4 more : TEXCOORD1; float3 world : TEXCOORD2; float3 normal : TEXCOORD3; };
 
-            float _Kind, _FallsClock;
+            float _Kind, _FallsClock, _StreamParts, _StreamPartsLength;
+            TEXTURE2D(_StreamPartsMap); SAMPLER(sampler_StreamPartsMap);
             float4 _FallsFoot, _SunDirection;
 
             float Hash(float2 p) { return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
@@ -100,6 +103,7 @@ Shader "Boat/Falls Water"
                 half3 deep = half3(0.012, 0.022, 0.02) * (sky + _MainLightColor.rgb * 0.3);
                 float foam;
                 float3 n = float3(0, 1, 0);
+                float slack = 0.0;
                 if (_Kind < 1.5)
                 {
                     float2 off = i.world.xz - _FallsFoot.xy;
@@ -123,13 +127,21 @@ Shader "Boat/Falls Water"
                 else
                 {
                     float run = i.uv.y - clock * 1.6;
-                    float streaks = Noise(float2(i.uv.x * 2.5, run * 0.5)) * Noise(float2(i.uv.x * 5.0 + 7.0, run * 1.3));
+                    float4 part = 0.0;
+                    [branch] if (_StreamParts > 0.5) part = SAMPLE_TEXTURE2D_LOD(_StreamPartsMap, sampler_StreamPartsMap, float2(i.uv.x / 3.8 + 0.5, i.uv.y / max(_StreamPartsLength, 1.0)), 0);
+                    float across = i.uv.x + part.x;
+                    float streaks = Noise(float2(across * 2.5, run * 0.5)) * Noise(float2(across * 5.0 + 7.0, run * 1.3));
                     foam = saturate(streaks * (0.35 + 2.4 * i.more.x) - 0.1 + 0.45 * i.more.x * i.more.x);
+                    float churn = Noise(float2(across * 9.0, run * 3.0 - clock * 2.0));
+                    slack = saturate(part.w);
+                    foam = max(foam * (1.0 - 0.8 * slack), saturate(part.y * (0.65 + 0.6 * churn)));
+                    foam = max(foam, saturate(part.z * (0.3 + 0.9 * churn)));
                 }
                 float3 bounced = reflect(view, n);
                 float fresnel = 0.03 + 0.97 * pow(1.0 - saturate(dot(-view, n)), 5.0);
                 half3 water = lerp(deep, SampleSH(bounced) * 0.7, saturate(fresnel * 0.8));
                 water += _MainLightColor.rgb * pow(saturate(dot(bounced, sun)), 180.0) * 1.5;
+                water *= 1.0 - 0.45 * slack;
                 half3 c = lerp(water, Lit(half3(0.9, 0.93, 0.94), float3(0, 1, 0)), foam);
                 float a = i.color.a * lerp(0.9 + 0.08 * glance, 0.97, foam);
                 return half4(AiredBy(c, far), a);
