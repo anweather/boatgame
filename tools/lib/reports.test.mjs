@@ -477,3 +477,28 @@ test('a printed FAIL line fails the two-player run, whatever printed it (B386)',
   const judged = net.slice(net.indexOf('const r = reports.compare('), net.indexOf('} catch (e) {'));
   assert.ok(judged.length > 0 && !judged.includes('console.log('), 'net.mjs prints its verdicts only through say, which fails the run on a FAIL line');
 });
+
+test("a player's jump is left out until both copies have landed, though the other copy lands rows later (T161)", () => {
+  const tenths = (from, to) => Array.from({ length: Math.round((to - from) * 10) + 1 }, (_, k) => from + k / 10);
+  const host = tenths(3, 8).map((c) => twin(c, null, [[0, c < 4.0 ? 0 : 104000, true], [1, 5, false]])).join('\n');
+  const client = tenths(3.05, 7.95).map((c) => twin(c, null, [[0, c < 4.8 ? 0 : 104000, false], [1, 5, true]])).join('\n');
+  const r = reports.agree(host, client);
+  assert.ok(r.worst.player.v < 1, r.lines[0]);
+  assert.ok(r.shared.players > 0, r.lines[0]);
+  const stuck = tenths(3.05, 7.95).map((c) => twin(c, null, [[0, 0, false], [1, 5, true]])).join('\n');
+  assert.ok(reports.agree(host, stuck).worst.player.v > 1000, 'a copy that never lands is still found');
+});
+
+test("a joiner's report while its shared clock holds is left out, and said (T161)", () => {
+  const walk = (c) => 1.4 * c;
+  const host = Array.from({ length: 20 }, (_, k) => 115 + k * 0.5).map((c) => twin(c, null, [[0, 1, true], [1, walk(c), false]])).join('\n');
+  const rows = [[118, 118], [118.5, 118.5], [119, 119], [119, 119.5], [119, 120], [119, 120.5], [121, 121], [121.5, 121.5], [123.5, 123.5], [124, 124]];
+  const client = rows.map(([clock, t]) => twin(clock, null, [[0, 1, false], [1, walk(t), true]])).join('\n');
+  const r = reports.agree(host, client);
+  assert.ok(r.worst.player.v < 0.5, r.lines[0]);
+  assert.match(r.lines[0], /5 report\(s\) of the joiner's with its shared clock held, or in the 2 s after it ran on, left out/);
+  const lagged = [[118, 118, 1], [119, 119, 1], [119, 119.5, 1], [121.5, 121.5, 0], [122, 122, 1], [124, 124, 1]];
+  const caught = lagged.map(([clock, t, on]) => twin(clock, null, [[0, on ? 1 : -3, false], [1, walk(t), true]])).join('\n');
+  const hostStill = host.replace(/player 0 \(me\) at \(1\.00/g, 'player 0 (me) at (1.00');
+  assert.ok(reports.agree(hostStill, caught).worst.player.v < 0.5, 'the first report after the clock runs on is left out');
+});
