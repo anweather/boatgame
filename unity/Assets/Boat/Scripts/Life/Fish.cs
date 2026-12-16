@@ -26,6 +26,7 @@ public class Fish : MonoBehaviour
         public Shoal shoal;
         public Vector3[] at, going;
         public float[] beat;
+        public FishFlick[] flick;
         public Vector3 middle, was, heading;
         public bool placed, striking;
     }
@@ -43,7 +44,7 @@ public class Fish : MonoBehaviour
             gone.Remove(shoal.seed);
             if (schools.ContainsKey(shoal.seed)) continue;
             int n = shoal.kind.count;
-            schools[shoal.seed] = new School { shoal = shoal, at = new Vector3[n], going = new Vector3[n], beat = new float[n] };
+            schools[shoal.seed] = new School { shoal = shoal, at = new Vector3[n], going = new Vector3[n], beat = new float[n], flick = new FishFlick[n] };
         }
         foreach (int key in gone) schools.Remove(key);
     }
@@ -198,9 +199,10 @@ public class Fish : MonoBehaviour
             float speed = v.magnitude;
             if (speed > fastest) v *= Mathf.Lerp(1f, fastest / speed, 1f - Mathf.Exp(-dt / 0.3f));
             if (speed < kind.cruise * 0.5f) v += (speed > 1e-3f ? v / speed : Vector3.forward) * (kind.cruise * dt);
+            var was = s.going[i];
             s.going[i] = v;
             s.at[i] = p + v * dt;
-            s.beat[i] += dt * (5f + 9f * v.magnitude / kind.cruise);
+            s.beat[i] += dt * (FishFlick.On ? s.flick[i].Step(was, v, kind.cruise, dt) : 5f + 9f * v.magnitude / kind.cruise);
         }
     }
 
@@ -227,9 +229,10 @@ public class Fish : MonoBehaviour
             float speed = v.magnitude;
             if (speed > fastest) v *= fastest / speed;
             v *= 1f - 0.4f * dt;
+            var was = s.going[i];
             s.going[i] = v;
             s.at[i] += v * dt;
-            s.beat[i] += dt * (3f + 7f * v.magnitude / kind.cruise);
+            s.beat[i] += dt * (FishFlick.On ? s.flick[i].Step(was, v, kind.cruise, dt) : 3f + 7f * v.magnitude / kind.cruise);
         }
     }
 
@@ -247,7 +250,7 @@ public class Fish : MonoBehaviour
                     var v = s.going[i];
                     var facing = v.sqrMagnitude > 1e-4f ? Quaternion.LookRotation(v.normalized, Vector3.up) : Quaternion.identity;
                     matrices[n] = Matrix4x4.TRS(s.at[i], facing, Vector3.one * (kind.length * larger * (0.85f + 0.3f * ((i * 37) % 10) / 10f)));
-                    swims[n] = new Vector4(s.beat[i], Mathf.Clamp(0.5f + v.magnitude / kind.cruise * 0.5f, 0.5f, 1.6f), 0f, 0f);
+                    swims[n] = FishFlick.On ? new Vector4(s.beat[i], s.flick[i].strength, s.flick[i].turn, 0f) : new Vector4(s.beat[i], Mathf.Clamp(0.5f + v.magnitude / kind.cruise * 0.5f, 0.5f, 1.6f), 0f, 0f);
                     if (++n == matrices.Length)
                     {
                         Flush(kind, n);
