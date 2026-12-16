@@ -2091,6 +2091,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Boat.Sky::Sky
   material: {fileID: 2100000, guid: 876594abbdce13048a2ba461d2439f9b, type: 2}
   ambientCompute: {fileID: 7200000, guid: 32bd5459a0a9c427c8f046df3eef0f9a, type: 3}
+  skyTable: {fileID: 4800000, guid: 2fc41e819cc6bb8408522d369983893f, type: 3}
   sun: {fileID: 5706853706521002}
   seed: 1
   cloudBase: 1500
