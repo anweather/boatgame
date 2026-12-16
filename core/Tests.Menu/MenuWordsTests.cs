@@ -41,4 +41,21 @@ public class MenuWordsTests
         StringAssert.Contains("triggers", MenuWords.Keys(true));
         StringAssert.DoesNotContain("WASD", MenuWords.Keys(true));
     }
+
+    [Test, Category("Smoke")]
+    public void EachSettingShowsItsValueInWordsOrNumbers()
+    {
+        Assert.AreEqual("70%", MenuWords.Percent(0.7f));
+        Assert.AreEqual("0%", MenuWords.Percent(0f));
+        Assert.AreEqual("100%", MenuWords.Percent(1f));
+        Assert.AreEqual("x1", MenuWords.Times(1f));
+        Assert.AreEqual("x1.25", MenuWords.Times(1.25f));
+        Assert.AreEqual("x0.5", MenuWords.Times(0.5f));
+        Assert.AreEqual("1920 x 1080", MenuWords.ScreenSize(1920, 1080));
+        Assert.AreEqual("", MenuWords.ScreenSize(0, 0));
+        Assert.AreEqual("low", MenuWords.Detail(0f));
+        Assert.AreEqual("middle", MenuWords.Detail(1f));
+        Assert.AreEqual("high", MenuWords.Detail(2f));
+        Assert.AreEqual("75°", MenuWords.Degrees(75f));
+    }
 }

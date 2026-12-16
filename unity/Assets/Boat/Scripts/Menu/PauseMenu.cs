@@ -35,7 +35,8 @@ public class PauseMenu : MonoBehaviour
 
     sealed class Row
     {
-        public string name;
+        public string key, name;
+        public System.Func<float, string> value;
         public System.Func<float> get;
         public System.Action<float> set;
         public float min, max, step;
@@ -112,22 +113,29 @@ public class PauseMenu : MonoBehaviour
         foreach (var r in Screen.resolutions)
             if (!seen.Exists(o => o.width == r.width && o.height == r.height)) seen.Add(r);
         sizes = seen.ToArray();
-        rows.Add(new Row { name = "Sound", get = () => Settings.Sound, set = v => Settings.Sound = v, min = 0f, max = 1f, step = 0.1f });
-        rows.Add(new Row { name = "Voices", get = () => Settings.Voices, set = v => Settings.Voices = v, min = 0f, max = 1f, step = 0.1f });
-        rows.Add(new Row { name = "Mouse", get = () => Settings.Mouse, set = v => Settings.Mouse = v, min = 0.25f, max = 3f, step = 0.25f });
-        rows.Add(new Row { name = "Pad", get = () => Settings.Pad, set = v => Settings.Pad = v, min = 0.25f, max = 3f, step = 0.25f });
-        rows.Add(new Row { name = "Invert", get = () => Settings.InvertY ? 1f : 0f, set = v => Settings.InvertY = v > 0.5f, min = 0f, max = 1f, step = 1f, toggle = true });
-        rows.Add(new Row { name = "Full screen", get = () => Settings.FullScreen ? 1f : 0f, set = v => Settings.FullScreen = v > 0.5f, min = 0f, max = 1f, step = 1f, toggle = true });
-        rows.Add(new Row { name = "Size", get = () => SizeIndex(), set = SetSize, min = 0f, max = Mathf.Max(0, sizes.Length - 1), step = 1f });
-        rows.Add(new Row { name = "Detail", get = () => Settings.Detail, set = v => Settings.Detail = Mathf.RoundToInt(v), min = 0f, max = 2f, step = 1f });
-        rows.Add(new Row { name = "View", get = () => Settings.Fov, set = v => Settings.Fov = Mathf.Round(v), min = 60f, max = 100f, step = 5f });
-        rows.Add(new Row { name = "Third person", get = () => Settings.ThirdPerson ? 1f : 0f, set = v => Settings.ThirdPerson = v > 0.5f, min = 0f, max = 1f, step = 1f, toggle = true });
+        rows.Add(new Row { key = "Sound", name = "Sound", value = MenuWords.Percent, get = () => Settings.Sound, set = v => Settings.Sound = v, min = 0f, max = 1f, step = 0.1f });
+        rows.Add(new Row { key = "Voices", name = "Friends' voices", value = MenuWords.Percent, get = () => Settings.Voices, set = v => Settings.Voices = v, min = 0f, max = 1f, step = 0.1f });
+        rows.Add(new Row { key = "Mouse", name = "Mouse speed", value = MenuWords.Times, get = () => Settings.Mouse, set = v => Settings.Mouse = v, min = 0.25f, max = 3f, step = 0.25f });
+        rows.Add(new Row { key = "Pad", name = "Stick speed", value = MenuWords.Times, get = () => Settings.Pad, set = v => Settings.Pad = v, min = 0.25f, max = 3f, step = 0.25f });
+        rows.Add(new Row { key = "Invert", name = "Invert looking up and down", get = () => Settings.InvertY ? 1f : 0f, set = v => Settings.InvertY = v > 0.5f, min = 0f, max = 1f, step = 1f, toggle = true });
+        rows.Add(new Row { key = "Full screen", name = "Full screen", get = () => Settings.FullScreen ? 1f : 0f, set = v => Settings.FullScreen = v > 0.5f, min = 0f, max = 1f, step = 1f, toggle = true });
+        rows.Add(new Row { key = "Size", name = "Screen size", value = SizeShown, get = () => SizeIndex(), set = SetSize, min = 0f, max = Mathf.Max(0, sizes.Length - 1), step = 1f });
+        rows.Add(new Row { key = "Detail", name = "Detail", value = MenuWords.Detail, get = () => Settings.Detail, set = v => Settings.Detail = Mathf.RoundToInt(v), min = 0f, max = 2f, step = 1f });
+        rows.Add(new Row { key = "View", name = "Field of view", value = MenuWords.Degrees, get = () => Settings.Fov, set = v => Settings.Fov = Mathf.Round(v), min = 60f, max = 100f, step = 5f });
+        rows.Add(new Row { key = "Third person", name = "Third person", get = () => Settings.ThirdPerson ? 1f : 0f, set = v => Settings.ThirdPerson = v > 0.5f, min = 0f, max = 1f, step = 1f, toggle = true });
+    }
+
+    string SizeShown(float index)
+    {
+        if (sizes == null || sizes.Length == 0) return "";
+        var r = sizes[Mathf.Clamp(Mathf.RoundToInt(index), 0, sizes.Length - 1)];
+        return MenuWords.ScreenSize(r.width, r.height);
     }
 
     public void SetRow(string name, float value)
     {
         MakeRows();
-        var row = rows.Find(r => r.name == name);
+        var row = rows.Find(r => r.key == name || r.name == name);
         if (row == null) return;
         row.set(Mathf.Clamp(value, row.min, row.max));
         Settings.Save();
@@ -137,7 +145,7 @@ public class PauseMenu : MonoBehaviour
     void Nudge(Row row, int dir)
     {
         float v = row.toggle ? (row.get() > 0.5f ? 0f : 1f) : row.get() + dir * row.step;
-        SetRow(row.name, v);
+        SetRow(row.key, v);
     }
 
     public const string CodeLetters = "BCDFGHJKLMNPQRTW6789";
@@ -433,7 +441,7 @@ public class PauseMenu : MonoBehaviour
             {
                 var row = rows[i];
                 GUILayout.BeginHorizontal();
-                if (GUILayout.Button(row.name, i == chosen ? itemOn : item, GUILayout.Width(150f))) { chosen = i; if (row.toggle) Nudge(row, 1); }
+                if (GUILayout.Button(row.name, i == chosen ? itemOn : item, GUILayout.Width(row.toggle ? 300f : 170f))) { chosen = i; if (row.toggle) Nudge(row, 1); }
                 if (i == chosen) chosenAt = GUILayoutUtility.GetLastRect();
                 GUILayout.Space(12f);
                 float was = row.get(), now;
@@ -444,9 +452,11 @@ public class PauseMenu : MonoBehaviour
                     GUILayout.Space(16f);
                     now = GUILayout.HorizontalSlider(was, row.min, row.max);
                     GUILayout.EndVertical();
+                    GUILayout.Space(8f);
+                    GUILayout.Label(row.value != null ? row.value(was) : "", note, GUILayout.Width(90f), GUILayout.Height(40f));
                 }
                 GUILayout.EndHorizontal();
-                if (!Mathf.Approximately(now, was)) { chosen = i; SetRow(row.name, row.step >= 1f ? Mathf.Round(now) : now); }
+                if (!Mathf.Approximately(now, was)) { chosen = i; SetRow(row.key, row.step >= 1f ? Mathf.Round(now) : now); }
                 items.Add((row.name, () => { if (row.toggle) Nudge(row, 1); }));
             }
             GUILayout.Space(10f);

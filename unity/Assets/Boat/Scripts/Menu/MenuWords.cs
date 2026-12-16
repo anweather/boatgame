@@ -1,4 +1,4 @@
-// What the menu says that changes with what the player does: the join code screen's title, hint and middle word, the Play together page's Join row, and the Keys page for keys and mouse or for a pad.
+// What the menu says that changes with what the player does: the join code screen's title, hint and middle word, the Play together page's Join row, the Keys page for keys and mouse or for a pad, and each setting's value as the Settings page shows it.
 public static class MenuWords
 {
     public const string CodeTitle = "Your friend's join code";
@@ -44,4 +44,18 @@ public static class MenuWords
           "What you hold decides what WASD does. To throw, close the other, empty hand to wind up, then let go.\n" +
           "Menu  <b>Esc</b>      Mute your voice  <b>M</b>\n" +
           NoteKept("");
+
+    public static string Percent(float v) => $"{System.Math.Round(v * 100.0, System.MidpointRounding.AwayFromZero):0}%";
+
+    public static string Times(float v) => "x" + System.Math.Round(v, 2).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+
+    public static string ScreenSize(int width, int height) => width > 0 && height > 0 ? $"{width} x {height}" : "";
+
+    public static string Detail(float v)
+    {
+        int d = (int)System.Math.Round(v);
+        return d <= 0 ? "low" : d == 1 ? "middle" : "high";
+    }
+
+    public static string Degrees(float v) => $"{System.Math.Round(v, System.MidpointRounding.AwayFromZero):0}°";
 }
