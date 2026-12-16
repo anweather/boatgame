@@ -170,7 +170,9 @@ The rest, each in its area's file:
   GitHub release, the zip and, since T87, the updates (below, "Updates in small steps"); `--dry-run` publishes nothing.
   Builders never run it but with `--dry-run`. `make/release.sh` is the old zip-only one.
 - `make/updates.mjs prove [--scale 1]`: the updates measured on a stand-in game (below, T87); `make/updates.test.mjs`
-  holds, lets go, goes back and changes channel (about 70 s on the PC; skipped off Windows).
+  holds, lets go, goes back and changes channel (about 70 s on the PC; skipped off Windows); with no network it judges the
+  launcher by its own clock, the `+N ms` of `updates.log` from `asking the feed` to `starting the game` within its 2 s and
+  500 ms, and the wall clock only for a hang (20 s), so a loaded machine does not fail it.
 
 ## Updates in small steps (T87, D39)
 
@@ -183,7 +185,8 @@ desktop shortcut) or unzipped from `Boat-stable-Portable.zip`, and started by th
   beside it, written by `release.mjs`) for at most 2 s, takes a newer version under 32 MB at once in small steps (the
   delta), restarts into it, and starts `Boat.exe` with `-update-line "<what it did>"`. A bigger one (a channel change, or
   a copy more than ten versions behind) or a late answer is downloaded while the game runs and taken at the next start.
-  No answer, or no network: the game starts as it is. `updates.log` beside it says what each start did.
+  No answer, or no network: the game starts as it is. `updates.log` beside it says what each start did, each line
+  stamped `+N ms` by the launcher's own clock (`asking the feed` when its wait for the feed begins).
 - **Before an update** it keeps the version it is on in `kept\` (its full package), so **going back** needs no network:
   `go back: yes` (or `--back`) starts that version and writes `stay on: <it>`, so the bad one is not fetched again.
   **Held** (`stay on: <version>`, or `--stay`): no check at all. **Let go**: `stay on: no` (or `--let-go`).
