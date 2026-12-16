@@ -581,5 +581,27 @@
   "verdict": "",
   "result": "",
   "path": ""
+ },
+ {
+  "issue": 1170,
+  "theme": "craft",
+  "question": "would a kept line for each bench view's main-thread time, and a side-by-side of our named parts between two runs, catch the main thread's creep that the frame-rate lines miss while the graphics card sets the pace?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1171,
+  "theme": "craft",
+  "question": "does turning the eye a full circle at each bench place find a bearing much dearer than the one the view holds?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
  }
 ]
