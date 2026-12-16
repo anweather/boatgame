@@ -647,5 +647,38 @@
   "verdict": "",
   "result": "",
   "path": ""
+ },
+ {
+  "issue": 1176,
+  "theme": "sky",
+  "question": "would a green rim on the last of the sinking sun, and a short green flash as it goes, drawn only in clear dry air, give the island's listed green-flash sight something to see, held long enough to see at our pace?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1177,
+  "theme": "sky",
+  "question": "does our sky show the Earth's shadow rising as a dark blue band opposite the sunset with the pink Belt of Venus above it, as photographs do, or do the unshadowed multiple scattering, the view's brightening and the sky table wash it out?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1178,
+  "theme": "sky",
+  "question": "would a slower dusk and dawn (the same 20-minute day, its hours spent unevenly) make twilight a moment a crew notices and uses, the sea's line and the steering stars both out for a few minutes, where now it passes in about 20 seconds?",
+  "where": "players",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
  }
 ]
