@@ -122,8 +122,9 @@ only on the leading edge (`ValleyCells.hlsl`: burning and not yet scorched) at a
 on edge cells (`ValleyCellLook.PickEdge`: burning beside unburnt ground; every cell in its turn, `Stride`): each a
 tongue of the bonfire's sheet (`FireOption` "blaze", 1 to 1.5 m, up to twice that at the head where the edge runs
 downwind, leaning with the wind, set back into the burning band by up to `TongueDepth`, of varied brightness) and now
-and then a low wide card of the meadow's sheet (`ValleyChemShown.Tongue`). Grass in a burning cell stands as black
-stubble in silhouette (`Grass.shader`); the three front lights are dimmer and narrower. The smoke rises from the line
+and then a low wide card of the meadow's sheet (`ValleyChemShown.Tongue`). Within `WallNear` of the eye every edge cell has its tongues each emit, so the near front is one wall.
+Grass in a burning cell stands as black stubble in silhouette, and grass within a few metres of one is lit orange
+(`Grass.shader` `NearFireLights`, `ValleyCellsFireNear`); the three front lights are dimmer and narrower. The smoke rises from the line
 in a few big sheets leaning downwind, pale, lit deep orange only within a few metres over the flames
 (`Smoke.shader` `_LitLow`, `FireLight.hlsl` `FireLightUnder`). By day a flipbook flame is cooler and more torn
 (`FireOptions.hlsl` `DayCools`, `DayTorn`), and the sky no longer dims for a fire once the sun is up (`Sky.FireDims`).

@@ -56,6 +56,23 @@ half4 ValleyCellsAt(float2 xz)
     return cells;
 }
 
+float ValleyCellsFireNear(float2 xz)
+{
+    float near = 0.0;
+    [branch] if (_ValleyCellsRect.z != 0.0)
+    {
+        float2 uv = (xz - _ValleyCellsRect.xy) * _ValleyCellsRect.zw;
+        float2 m = _ValleyCellsRect.zw;
+        [unroll] for (int k = 0; k < 8; k++)
+        {
+            float a = k * 0.785398 + 0.39;
+            float reach = (k & 1) ? 4.5 : 1.8;
+            near += SAMPLE_TEXTURE2D_LOD(_ValleyCells, sampler_LinearClamp, uv + float2(cos(a), sin(a)) * reach * m, 0).r * ((k & 1) ? 0.5 : 1.0);
+        }
+    }
+    return saturate(near * 0.4);
+}
+
 struct ValleyGround
 {
     half3 color;

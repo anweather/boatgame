@@ -15,7 +15,7 @@ float FireFbm(float3 p)
     return FlameNoise(p) * 0.5 + FlameNoise(p * 2.03 + 11.7) * 0.3 + FlameNoise(p * 4.1 + 23.1) * 0.2;
 }
 
-static const float EdgeHeat = 0.26, DayCools = 0.8, DayTorn = 0.2;
+static const float EdgeHeat = 0.26, DayCools = 0.7, DayTorn = 0.2;
 
 float2 SheetAt(float frame, float2 uv)
 {

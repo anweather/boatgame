@@ -35,6 +35,7 @@ public class ValleyChemShown : MonoBehaviour
     readonly Queue<(int cx, int cy)> owed = new();
     readonly HashSet<(int cx, int cy)> owing = new();
     readonly List<(int x, int y)> picked = new();
+    readonly List<(int x, int y)> pickedNear = new();
     readonly List<Vector3> feet = new();
     readonly List<Texture2D> staging = new();
     Texture2D cells;
@@ -566,7 +567,8 @@ public class ValleyChemShown : MonoBehaviour
 
     public const float FrontPivot = 0.44f, FrontScreenMost = 0.35f, BandWide = 1.6f, BandHigh = 1.5f, BandLife = 1.3f;
     public const float TongueHigh = 1.25f, TongueLeast = 0.6f, TongueMost = 1.4f, TongueThin = 0.8f, TongueLife = 1.3f, HeadTaller = 1.2f, LeanMost = 28f, TongueCard = 1.08f, TongueDepth = 1.4f, TongueDimmest = 0.6f;
-    public const int TongueEvery = 2, BandEvery = 8, BlazeMost = 600, LineSmokes = 3;
+    public const float WallNear = 30f;
+    public const int TongueEvery = 2, BandEvery = 8, BlazeMost = 1000, LineSmokes = 3;
     public const float LineSmokeFrom = 1.6f, LineSmokeLean = 3.2f;
 
     void Tongue(ParticleSystem.EmitParams ep, int x, int y, Vector3 foot, int stride, Vector3 drift, Vector3 right)
@@ -704,6 +706,12 @@ public class ValleyChemShown : MonoBehaviour
             ep.startLifetime = 0.5f + 0.3f * u;
             ep.startColor = Color.white;
             flames.Emit(ep, 1);
+        }
+        if (FireOption.Big)
+        {
+            int close = Look.PickEdge(eye, WallNear, FlamesAtOnce, turn, pickedNear);
+            int closeStride = ValleyCellLook.Stride(close, FlamesAtOnce);
+            foreach (var (x, y) in pickedNear) Tongue(ep, x, y, Drawn(x, y), closeStride, drift, right);
         }
         ep.ResetRotation();
         FrontLights(Look.BurningCount);

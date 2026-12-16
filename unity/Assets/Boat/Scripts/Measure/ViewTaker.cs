@@ -302,7 +302,7 @@ public class ViewTaker : MonoBehaviour
 
     readonly List<(int x, int y)> edge = new();
 
-    public const int FrontAlong = 16, FrontLeast = 14;
+    public const int FrontAlongFrom = 24, FrontAlong = 32, FrontLeast = 6, FrontFacing = 12;
 
     bool Front(ViewSpec v, Where w, ref float yaw)
     {
@@ -321,15 +321,26 @@ public class ViewTaker : MonoBehaviour
         {
             int along = 0;
             foreach (var o in edge)
-                if (Mathf.Abs(o.x - c.x) + Mathf.Abs(o.y - c.y) <= FrontAlong) along++;
+            {
+                int apart = Mathf.Max(Mathf.Abs(o.x - c.x), Mathf.Abs(o.y - c.y));
+                if (apart >= FrontAlongFrom && apart <= FrontAlong) along++;
+            }
             if (along < FrontLeast) continue;
             var at = shown.Drawn(c.x, c.y);
             float d = (new Vector2(at.x, at.z) - eye).sqrMagnitude;
             if (d < bestD) { bestD = d; best = c; }
         }
         var foot = shown.Drawn(best.x, best.y);
-        var (dx, dy) = shown.Look.Unburnt(best.x, best.y);
-        var away = shown.Drawn(best.x + dx * 4, best.y + dy * 4) - foot;
+        int dx = 0, dy = 0;
+        foreach (var o in edge)
+            if (Mathf.Max(Mathf.Abs(o.x - best.x), Mathf.Abs(o.y - best.y)) <= FrontFacing)
+            {
+                var (ux, uy) = shown.Look.Unburnt(o.x, o.y);
+                dx += ux;
+                dy += uy;
+            }
+        float most = Mathf.Max(1f, Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dy)));
+        var away = shown.Drawn(best.x + Mathf.RoundToInt(dx / most * 8f), best.y + Mathf.RoundToInt(dy / most * 8f)) - foot;
         away.y = 0f;
         away = away.sqrMagnitude > 1e-4f ? away.normalized : Vector3.forward;
         var (ox, oy) = shown.Valley.CellOf(eye);

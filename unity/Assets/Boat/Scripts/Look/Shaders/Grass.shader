@@ -6,7 +6,7 @@
 // On the forest island (B149, GroundPalette) short and sparse, in the moss's colours.
 // On a generated island (F42) in its ground's toned look at each point, grained as the ground is (MadeTurf).
 // None where the valley isle's ground burnt or water stands on it, darker where it is wet (I26b, ValleyCells.hlsl).
-// Lit by the fires near it, flickering (X32, FireLight.hlsl).
+// Lit by the fires near it, flickering (X32, FireLight.hlsl), and orange by the valley's burning cells a few metres off (X43).
 // The mat of lying grass under the blades (F63) only where the ground is a lawn (dense cover, green ground, not dry or earthy: lawn); on sand, dry ground and thin cover the gaps between blades are the ground.
 // At a worn path (the path kit, C172) each blade decided whole at its root: whether it grows by the verge, how tall its tuft is and how thin it is (thinner toward the edge, so a short blade at the edge never fills its cell to a square), and looked for in the four cells nearest, so a blade leaning or seen low past its own cell is drawn whole and no tuft is cut square where the verge stops.
 // Its yellowed stems few, pale and gathered in clumps (a slow noise over the lawn), never spread evenly as specks.
@@ -56,6 +56,7 @@ Shader "Boat/Grass"
             #include "../../Paths/Shaders/PathKit.hlsl"
             #include "../../World/Shaders/ValleyCells.hlsl"
             #include "../../World/Shaders/FireLight.hlsl"
+            static const float NearFireLights = 1.8;
 
             TEXTURE2D(_PalmShade);
             TEXTURE2D(_GrassOff);
@@ -242,7 +243,7 @@ Shader "Boat/Grass"
                 c *= 1.0 - 0.5 * saturate(cellsHere.g * 2.0);
                 clip(lerp(1.0, 0.3, smoothstep(0.3, 0.7, cellsHere.r)) - saturate(h / best.top) * charred);
                 c = lerp(c, half3(0.018, 0.014, 0.01), charred);
-                half3 lit = light.color * (input.grow.z * light.shadowAttenuation * lerp(0.8, 1.2, GroundNoise(asToday * 0.45 + 2.2))) + input.ambient + FireLightOn(p, float3(0.0, 1.0, 0.0), 0.8, _Time.y) * saturate(0.4 + h / best.top) * (1.0 - 0.9 * charred);
+                half3 lit = light.color * (input.grow.z * light.shadowAttenuation * lerp(0.8, 1.2, GroundNoise(asToday * 0.45 + 2.2))) + input.ambient + FireLightOn(p, float3(0.0, 1.0, 0.0), 0.8, _Time.y) * saturate(0.4 + h / best.top) * (1.0 - 0.9 * charred) + half3(1.0, 0.36, 0.08) * (ValleyCellsFireNear(p.xz) * NearFireLights * saturate(0.3 + h / best.top) * (1.0 - charred));
                 return half4(Aired(c * lit, input.positionWS), 1.0);
             }
             ENDHLSL
