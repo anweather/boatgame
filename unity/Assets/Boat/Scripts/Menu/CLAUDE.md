@@ -19,7 +19,7 @@ shows", "Saves, settings and playtest notes"), where the player's and the menu's
   `Sea`, `Look`, `Land`, `Life`, `Boats`, `Player`, `Sound`, `Patches`, `Chart`, `IslandMaker`, `City`, `CityScene`,
   `BoatPlan`; the Input System and URP (`SettingsApplied`); never `Boat.Net` (the map turned at the network in R23: the
   network uses the menu).
-- **Shaders:** none. **Tests:** its Unity tests in `Tests/`, `Boat.Menu.Tests` (R26): `MarksTests`. No core tests.
+- **Shaders:** none. **Tests:** its Unity tests in `Tests/`, `Boat.Menu.Tests` (R26): `MarksTests`; its core tests in `core/Tests.Menu/` (`MenuWordsTests`: the words that change with what the player does, `MenuWords`).
   **Scene part:** none of its own: the helm's part (`Editor/HelmPart.cs`, the Editor's) puts the menu, the panel and
   the measurers on the helm.
 - **Prove a change:** `node tools/work/lint.mjs`, `node tools/make/compile.mjs build`, `node tools/check/tests.mjs

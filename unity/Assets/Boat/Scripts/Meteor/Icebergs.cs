@@ -141,6 +141,38 @@ public class Icebergs : MonoBehaviour
         }
     }
 
+    public static string Afloat()
+    {
+        if (Instance == null) return "";
+        double tick = TickNow;
+        var lines = new List<string>();
+        foreach (var b in Instance.Bergs)
+            if (b != null && !b.Plan.Gone(tick)) lines.Add(b.Plan.Afloat());
+        return string.Join("\n", lines);
+    }
+
+    public static int TakeAfloat(string text)
+    {
+        if (string.IsNullOrEmpty(text) || !Application.isPlaying) return 0;
+        var here = Here;
+        int raised = 0;
+        foreach (var line in text.Split('\n'))
+        {
+            if (line.Trim().Length == 0) continue;
+            var cast = Iceberg.CastOf(line);
+            var aim = new Vector3((float)cast.AimX, 0f, (float)cast.AimZ);
+            var berg = here.Find(cast.Tick, aim);
+            if (berg == null)
+            {
+                berg = here.Raise(cast, false);
+                raised++;
+            }
+            int blown = berg.Plan.Take(line);
+            Debug.Log($"ICEBERG afloat heard on joining: the berg of tick {cast.Tick} at ({berg.Plan.X:0.0}, {berg.Plan.Z:0.0}), {blown} legs taken, {berg.Plan.Legs} held, calving at tick {berg.Plan.CalvesAt}");
+        }
+        return raised;
+    }
+
     IcebergBody Find(long castTick, Vector3 aim)
     {
         foreach (var b in Bergs)

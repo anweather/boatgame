@@ -2,7 +2,7 @@ using System.Globalization;
 using Unity.Netcode;
 using UnityEngine;
 
-// A test of the iceberg charm playing together (X25, D19; tools/make/net.mjs <folder> 150 local iceberg), on both copies (-net-test-iceberg; it adds itself). The host lays the ship and takes her out to water over 60 m deep for 250 m round (a berg's keel is 40 m), both board her by her wheel, and the host freshens the wind (its own, the keeper's, which the berg drifts by). At 30 s the joiner casts a berg 145 m off her, of sixteen ways round her the one not refused with the most water round it (so it drifts, not aground) (a crew member's cast goes to the host, which checks it and sends it risen, and sends its wind a leg a minute). Each copy logs the berg it raised (NET ICEBERG berg: its cast tick, lumps, long way and spur side) and, ten seconds after every third of the berg's drift steps (30 s), where its plan has it at that step to the millimetre (NET ICEBERG at tick); both copies' lines must be the same. At 50 s each pictures the berg from her deck (iceberg-host.png, iceberg-joiner.png in its film folder).
+// A test of the iceberg charm playing together (X25, D19; tools/make/net.mjs <folder> 150 local iceberg), on both copies (-net-test-iceberg; it adds itself; with -net-test-iceberg-late, mode iceberglate, the host casts alone and the joiner comes 40 s later, B451). The host lays the ship and takes her out to water over 60 m deep for 250 m round (a berg's keel is 40 m), both board her by her wheel, and the host freshens the wind (its own, the keeper's, which the berg drifts by). At 30 s the joiner casts a berg 145 m off her, of sixteen ways round her the one not refused with the most water round it (so it drifts, not aground) (a crew member's cast goes to the host, which checks it and sends it risen, and sends its wind a leg a minute). Each copy logs the berg it raised (NET ICEBERG berg: its cast tick, lumps, long way and spur side) and, ten seconds after every third of the berg's drift steps (30 s), where its plan has it at that step to the millimetre (NET ICEBERG at tick); both copies' lines must be the same. At 50 s each pictures the berg from her deck (iceberg-host.png, iceberg-joiner.png in its film folder).
 public class NetIcebergTest : MonoBehaviour
 {
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
@@ -16,6 +16,8 @@ public class NetIcebergTest : MonoBehaviour
     bool shot;
 
     NetworkManager Net => NetworkManager.Singleton;
+
+    static readonly bool Late = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-net-test-iceberg-late") >= 0;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Join()
@@ -31,7 +33,7 @@ public class NetIcebergTest : MonoBehaviour
         using var cost = Cost.Of("NetIcebergTest.Update");
         var s = Sailor.Mine;
         var berth = OwnRafts.Instance;
-        if (Net == null || !Net.IsListening || s == null || berth == null || berth.ship == null || Net.IsServer && Net.ConnectedClientsIds.Count < 2) return;
+        if (Net == null || !Net.IsListening || s == null || berth == null || berth.ship == null || Net.IsServer && Net.ConnectedClientsIds.Count < 2 && !Late) return;
         bool host = Net.IsServer;
         var ship = berth.ship;
         Report();
@@ -61,7 +63,7 @@ public class NetIcebergTest : MonoBehaviour
         }
         if (step == 3 && GameClock.Time > 30f)
         {
-            if (!host) CastClear(s, ship);
+            if (host == Late) CastClear(s, ship, host);
             step = 4;
             return;
         }
@@ -99,7 +101,7 @@ public class NetIcebergTest : MonoBehaviour
         Debug.Log("NET ICEBERG no deep water found for the ship");
     }
 
-    static void CastClear(Sailor s, Boat ship)
+    static void CastClear(Sailor s, Boat ship, bool host)
     {
         Vector3 best = Vector3.zero;
         double deepest = -1.0;
@@ -124,7 +126,7 @@ public class NetIcebergTest : MonoBehaviour
             return;
         }
         Icebergs.Here.Cast(s.transform.position, best);
-        Debug.Log($"NET ICEBERG the joiner casts a berg {Off:0} m off her where the water is deepest ({deepest:0} m)");
+        Debug.Log($"NET ICEBERG {(host ? "the host, alone," : "the joiner")} casts a berg {Off:0} m off her where the water is deepest ({deepest:0} m)");
     }
 
     void Report()

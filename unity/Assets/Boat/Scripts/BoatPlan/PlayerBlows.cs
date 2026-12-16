@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// A held pole's swing meeting a player's body (D24, B299): the body a rod from the feet to the crown, the blow the pole's (HeldPole.Blow) at the swing's speed, a push always (the tip's rebound shared with a body of a player's weight), and a knock only when the host lets players hurt players.
+// A held pole's swing meeting a player's body (D24, B299): the body a rod from the feet to the crown, the blow the pole's (HeldPole.Blow) at the swing's speed, a push always (the tip's rebound shared with a body of a player's weight), and a knock only when the host lets players hurt players (PlayerHarm).
 public static class PlayerBlows
 {
     public const float BodyRound = 0.28f, AboveEyes = 0.15f, BodyMass = 80f, StaggerFor = 0.3f;
@@ -24,7 +24,7 @@ public static class PlayerBlows
         return way * ((1f + HeldPole.Rebound) * closing * pole.AtTheTip / (pole.AtTheTip + BodyMass));
     }
 
-    public static bool Knocks(float blow, bool playersHurtPlayers) => playersHurtPlayers && blow >= HeldPole.KnocksFrom;
+    public static bool Knocks(float blow, int by, int struck, bool playersHurtPlayers) => PlayerHarm.Hurts(by, struck, playersHurtPlayers) && blow >= HeldPole.KnocksFrom;
 
     public static Vector3 Eased(Vector3 stagger, float dt)
     {
