@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>What the ring holds inside it (B08): a mark for the kind of thing a hand is about to take.</summary>
-public enum Mark { None, Tiller, Oar, Sheet, Halyard, Bucket, Spar, Horn, Anchor, Side, Hand, Plus, Painter, Peg, Rowing, Hatch }
+public enum Mark { None, Tiller, Oar, Sheet, Halyard, Bucket, Spar, Horn, Anchor, Side, Hand, Plus, Painter, Peg, Rowing, Hatch, HarpoonGun }
 
 public static class Marks
 {
@@ -20,6 +20,7 @@ public static class Marks
         Grip.Peg => Mark.Peg,
         Grip.Hatch => Mark.Hatch,
         Grip.Rowing => Mark.Rowing,
+        Grip.HarpoonGun => Mark.HarpoonGun,
         _ => Mark.None,
     };
 
@@ -143,6 +144,14 @@ public static class Marks
                 Line(-0.42f, 0.42f, -0.42f, -0.42f);
                 Line(-0.42f, -0.14f, 0.42f, -0.14f, 0.12f);
                 Line(-0.42f, 0.14f, 0.42f, 0.14f, 0.12f);
+                break;
+            case Mark.HarpoonGun:
+                Line(0f, -0.48f, 0f, 0.46f, 0.1f);
+                Line(-0.46f, 0.08f, 0f, 0.24f);
+                Line(0f, 0.24f, 0.46f, 0.08f);
+                Line(-0.46f, 0.08f, 0f, -0.16f);
+                Line(0f, -0.16f, 0.46f, 0.08f);
+                ArrowHead(new Vector2(0f, 0.5f), new Vector2(0f, 0f));
                 break;
             case Mark.Spar:
                 Line(-0.5f, 0f, 0.5f, 0f, 0.22f);

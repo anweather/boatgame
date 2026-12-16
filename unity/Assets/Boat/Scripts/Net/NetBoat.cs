@@ -24,6 +24,8 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
     readonly NetworkVariable<ulong> lashedTo = new();
     readonly NetworkVariable<int> lashedBeams = new();
     readonly NetworkVariable<Vector2> moor = new(new Vector2(-1f, 0f));
+    readonly NetworkVariable<Vector4> harpoon = new();
+    readonly NetworkVariable<Vector2> harpoonAim = new();
 
     Boat boat;
     readonly float[] sentSheet = { float.NaN, float.NaN, float.NaN }, sentSet = { float.NaN, float.NaN, float.NaN };
@@ -84,6 +86,13 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
             int beams = b.LashedTo != null ? b.LashedTo.Lashing.BeamsTo(b) : 0;
             if (lashedTo.Value != to) lashedTo.Value = to;
             if (lashedBeams.Value != beams) lashedBeams.Value = beams;
+            if (b.Harpoon.Fitted)
+            {
+                var hp = b.Harpoon.Shared;
+                if ((hp - harpoon.Value).sqrMagnitude > 1e-4f) harpoon.Value = hp;
+                var aim = new Vector2(b.Harpoon.Yaw, b.Harpoon.Pitch);
+                if ((aim - harpoonAim.Value).sqrMagnitude > 0.01f) harpoonAim.Value = aim;
+            }
             return;
         }
         var mine = Sailor.Mine;
@@ -121,6 +130,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
         b.Sharing.ShowPeg(pegged.Value);
         b.Sharing.ShowBatten(battened.Value);
         b.Sharing.ShowOrder(orders.Value);
+        if (b.Harpoon.Fitted) b.Harpoon.ShowShared(harpoon.Value, harpoonAim.Value);
 
         b.Anchor.Show(anchor.Value, Mathf.Abs(anchor.Value.w), anchor.Value.w > 0f);
         b.Sharing.ShowCone(cone.Value, Mathf.Abs(cone.Value.w), cone.Value.w > 0f);
@@ -163,6 +173,14 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
     public void Jump(Vector3 to, Quaternion turned)
     {
         if (IsSpawned && IsServer && TryGetComponent(out Unity.Netcode.Components.NetworkTransform moved)) moved.Teleport(to, turned, transform.localScale);
+    }
+
+    public void AskHarpoon(HarpoonAsk ask, Vector2 aim, float seconds) => HarpoonRpc(ask, aim, seconds);
+
+    [Rpc(SendTo.Server)]
+    void HarpoonRpc(HarpoonAsk ask, Vector2 aim, float seconds)
+    {
+        if (Boat.Harpoon.Fitted) Boat.Harpoon.Asked(ask, aim, seconds);
     }
 
     public void AskPeg(bool on) => PegRpc(on);

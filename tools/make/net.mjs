@@ -6,7 +6,7 @@ import { freshFolder, here, startGame, stopGames, toolSaves } from '../lib/machi
 import * as reports from '../lib/reports.mjs';
 import { take } from '../lib/lock.mjs';
 
-const usage = `node tools/make/net.mjs <folder> [seconds, default 40] [local|online] [dock|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|trunks|castles|shelf|rest|hands|ashore|sandhands|hurry|sleep|games|chart|fire|villagefire|city|citywalk|citydoors|spar|lash|land|leave|haul|canoe|ship|shiprow|shipwheel|boats|skips|version|washupfar|switches|own|moored|fly|hours|far|farswap|citysail|citytwo|cityaway|meteor|rogue|lightning|iceberg|ice|icelate|hatchlate|standins|valley] [--three]
+const usage = `node tools/make/net.mjs <folder> [seconds, default 40] [local|online] [dock|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|trunks|castles|shelf|rest|hands|ashore|sandhands|hurry|sleep|games|chart|fire|villagefire|city|citywalk|citydoors|spar|lash|land|leave|haul|canoe|ship|shiprow|shipwheel|boats|skips|version|washupfar|switches|own|moored|fly|hours|far|farswap|citysail|citytwo|cityaway|meteor|rogue|lightning|iceberg|ice|icelate|hatchlate|harpoon|standins|valley] [--three]
 The joiner takes the tiller and puts it hard over. Printed: how far apart the two have the raft at the same
 moment of the shared clock, whether each sees both players, the host's rudder and each one's blade as drawn.
 The reports, the logs and a few pictures from each are left in the folder. The save folder and the build's
@@ -87,6 +87,7 @@ const flags = {
   iceberg: { joiner: ['-net-test-iceberg'], hoster: ['-net-test-iceberg'], aboard: true },
   ice: { joiner: ['-net-test-ice'], hoster: ['-net-test-ice'], aboard: true },
   hatchlate: { joiner: ['-net-test-hatch'], hoster: ['-net-test-hatch'], aboard: true, joinAfter: 40000 },
+  harpoon: { joiner: ['-net-test-harpoon'], hoster: ['-net-test-harpoon'], aboard: true },
   icelate: { joiner: ['-net-test-ice', '-net-test-ice-late'], hoster: ['-net-test-ice', '-net-test-ice-late'], aboard: true, joinAfter: 60000 },
 }[mode ?? 'undefined'] ?? { joiner: ['-net-test-tiller'], hoster: [], aboard: true };
 
@@ -221,6 +222,23 @@ try {
       const moved = places.length >= 2 && places[0].replace(/.*: \(/, '') !== places[places.length - 1].replace(/.*: \(/, '');
       say(`the berg: ${same ? `both copies raised the same berg and have it in the same place at each of ${places.length} half minutes of its drift${moved ? ', drifting' : ', NOT drifting'}` : `the copies DISAGREE (host ${h.length} lines, joiner ${j.length}; ${shared.length} of ${places.length} places the same)`}`);
       if (!same) code = 1;
+    }
+    if (mode === 'harpoon') {
+      const said = (log) => reports.linesOf(log).filter((l) => l.includes('NET HARPOON ') || l.includes('HARPOON Ship'));
+      for (const l of said(logs.client).filter((l) => !l.includes(' at '))) say(`the joiner: ${l}`);
+      const host = said(logs.host), joiner = said(logs.client);
+      const shot = host.find((l) => l.includes('HARPOON Ship fired'));
+      const after = (lines, l) => lines.slice(Math.max(0, lines.indexOf(l)));
+      const states = (lines) => lines.filter((l) => l.includes(' gun ')).map((l) => (l.match(/gun (\w+)/) ?? [])[1]);
+      const hostStates = shot ? states(after(host, shot)) : [];
+      const joinerStates = states(joiner);
+      const out = (xs) => xs.some((x) => x === 'InTheWater' || x === 'Flying' || x === 'Holding');
+      const fires = joiner.find((l) => l.includes('joiner fires at')) ?? '';
+      const joinerYaw = Number((fires.match(/fires at (-?\d+) deg/) ?? [])[1] ?? NaN);
+      const hostYaw = Number(((shot ?? '').match(/fired at (-?\d+) deg/) ?? [])[1] ?? NaN);
+      const good = !!shot && out(hostStates) && hostStates.at(-1) === 'Loaded' && out(joinerStates) && joinerStates.at(-1) === 'Loaded' && Math.abs(hostYaw - joinerYaw) <= 3;
+      say(`the harpoon gun: ${shot ? `the joiner's shot fired on the host (${shot.replace(/.*HARPOON Ship /, '')}, the joiner aimed ${joinerYaw} deg)` : 'NOT fired on the host'}; the host's gun after it ${hostStates.join(' ')}; the joiner's copy ${joinerStates.join(' ')}`);
+      if (!good) code = 1;
     }
     if (mode === 'hatchlate') {
       const said = (log) => reports.linesOf(log).filter((l) => l.includes('NET HATCH '));

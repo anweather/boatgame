@@ -83,7 +83,7 @@ done), `Passed`, `Out` (play the dull thud from that player's drum), `Won`. `Lea
 `Stage` say whose strokes count; others are ignored. A wrong tone, a gap out by more than `GapAllowed` (15% of the
 leader's or 80 ms), or no echo begun within `BeginWithin` (6 s) is out.
 
-### The throw (`Throwing`, G10) and the coconut shy (`CoconutShy`, G11)
+### The throw (`Throwing` in World, shared with the ship's harpoon gun, G10) and the coconut shy (`CoconutShy`, G11)
 
 `Throwing.Share(woundFor)` (over `WindUpFor`, 1 s), `Throws(share)` (under `LeastShare` it is the plain drop),
 `Velocity(share, mass, look)`; `From`, `Fly` and `Lands` step the flight at a fixed step, the same every time. The

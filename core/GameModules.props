@@ -35,6 +35,7 @@
     <GameModuleFile Include="$(Game)World/Seeded.cs"                                     Module="world" />
     <GameModuleFile Include="$(Game)World/SmallLevels.cs"                                Module="world" />
     <GameModuleFile Include="$(Game)World/StandIns.cs"                                   Module="world" />
+    <GameModuleFile Include="$(Game)World/Throwing.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/Warmth.cs"                                     Module="world" />
     <GameModuleFile Include="$(Game)World/WaterFaces.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/World.cs"                                      Module="world" />
@@ -149,7 +150,6 @@
     <GameModuleFile Include="$(Game)Games/Morris.cs"                                     Module="games" />
     <GameModuleFile Include="$(Game)Games/MuTorere.cs"                                   Module="games" />
     <GameModuleFile Include="$(Game)Games/SandcastleContest.cs"                          Module="games" />
-    <GameModuleFile Include="$(Game)Games/Throwing.cs"                                   Module="games" />
     <GameModuleFile Include="$(Game)Games/TugOfWar.cs"                                   Module="games" />
     <GameModuleFile Include="$(Game)Talk/AskGivers.cs"                                   Module="talk" />
     <GameModuleFile Include="$(Game)Talk/CityCrowd.cs"                                   Module="talk" />
@@ -477,6 +477,7 @@
     <GameModuleFile Include="$(Game)BoatPlan/Fin.cs"                                     Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/Grip.cs"                                    Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/Grips.cs"                                   Module="boatplan" />
+    <GameModuleFile Include="$(Game)BoatPlan/HarpoonGun.cs"                              Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/HeldPole.cs"                                Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/HullPlan.cs"                                Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/HullWater.cs"                               Module="boatplan" />
