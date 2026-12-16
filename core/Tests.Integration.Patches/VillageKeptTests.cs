@@ -148,6 +148,23 @@ public class VillageKeptTests
     }
 
     [Test]
+    public void ByTheDockItKeepsOffAWornPathAndWhatIsLaidThere()
+    {
+        var huts = HutPlan.All(1, Vector3.zero, 30f);
+        var dockEnd = Quaternion.Euler(0f, 30f, 0f) * Vector3.forward * 16f;
+        var first = SmokehousePlan.Find(huts, dockEnd, 30f, _ => 2f, null, SmokehousePlan.ByTheDock, SmokehousePlan.OffTheWalk).Value;
+        var across = new Vector2(first.middle.x, first.middle.z);
+        var sideways = new Vector2(dockEnd.x, dockEnd.z) - across;
+        var path = WornPath.Along(new[] { new Vector2(dockEnd.x, dockEnd.z), across - sideways }, 0.8f, 1f, PathGround.Sand, 1);
+        var shelf = (across + new Vector2(sideways.y, -sideways.x).normalized * 3f, 1f);
+        var moved = SmokehousePlan.Find(huts, dockEnd, 30f, _ => 2f, new[] { shelf }, SmokehousePlan.ByTheDock, SmokehousePlan.OffTheWalk, new[] { path }).Value;
+        var at = new Vector2(moved.middle.x, moved.middle.z);
+        Assert.GreaterOrEqual(path.From(at), 0.8f + SmokehousePlan.Radius + SmokehousePlan.Clear - 1e-3f, "off the path");
+        Assert.GreaterOrEqual((at - shelf.Item1).magnitude, 1f + SmokehousePlan.Radius + SmokehousePlan.Clear - 1e-3f, "off the shelf");
+        Assert.LessOrEqual((moved.middle - new Vector3(dockEnd.x, moved.middle.y, dockEnd.z)).magnitude, SmokehousePlan.ByTheDock[^1] + 1e-3f, "still by the dock");
+    }
+
+    [Test]
     public void NoSmokehouseWhereTheGroundIsUnderTheSea()
     {
         var huts = HutPlan.All(1, Vector3.zero, 30f);
