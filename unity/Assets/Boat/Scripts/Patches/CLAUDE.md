@@ -122,8 +122,10 @@ The study behind it: `docs/design/studies/5e-effects-engine.md`; the user's answ
 - **`IPatchShare`** (who works the patches out, and how the others learn; the user: "Host for now, but let's be
   flexible"): `WorksThemOut`, `Due()` each frame (what to send the others, or null), `ForJoiner()`, `Take(message)`.
   **`HostPatchShare(set, host)`** is the one built: the host steps and sends what changed four times a second
-  (`SendsASecond`), the rules and dials when they changed; a guest steps nothing and only takes. A joiner's whole is
-  given after what changed before it is flushed (the next `Due`), so every guest stays on one chain of changes.
+  (`SendsASecond`), the rules and dials when they changed; a guest steps nothing and only takes. The whole set (`ForJoiner`)
+  goes to every crew member (`Shared.Send.Patches`, `ThingPatches`: `SendTo.NotServer`), so it brings them all up to now
+  and what changed since the last send is dropped, not sent after it (B435: a change pack is a difference, and applied on
+  top of the whole it already held it counted twice; `PatchPackTests.AWholeSetSentToEveryCrewMemberIsNotFollowedByTheChangesItAlreadyHolds`).
   Lockstep would be a second `IPatchShare` whose `WorksThemOut` is true on every machine.
 - **The numbers** (`PatchPackCostTests.TheBytesAndTimesSentAndSaved`, on the PC): the ship's whole set 22 bytes dry, 5,034 with her decks
   soaked, 2,548 with 518 burning (about 0.5 ms to pack or unpack); a fire grown from 1 to 500 burning in two minutes,

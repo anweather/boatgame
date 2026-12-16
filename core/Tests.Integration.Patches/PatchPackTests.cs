@@ -68,6 +68,44 @@ public class PatchPackTests
             joinerTakes = new HostPatchShare(joiner, false);
             joinerTakes.Take(sends.ForJoiner());
         }
+
+        public void JoinSentToEveryone()
+        {
+            joiner = BoatPatches.Ship();
+            joinerTakes = new HostPatchShare(joiner, false);
+            var whole = sends.ForJoiner();
+            takes.Take(whole);
+            joinerTakes.Take(whole);
+        }
+    }
+
+    [Test]
+    public void AWholeSetSentToEveryCrewMemberIsNotFollowedByTheChangesItAlreadyHolds()
+    {
+        var run = new Run();
+        var host = run.host;
+        int lit = PatchPackCostTests.MastFoot(host);
+        for (int s = 1; s <= 4 * 20; s++)
+        {
+            run.fire.HoldFlame(lit);
+            run.fire.Step(0f, 0.8f, 4f);
+            run.Send();
+        }
+        Assert.AreEqual(host.Hash(), run.guest.Hash(), "the guest has the host's patches before the join");
+        run.fire.HoldFlame(lit);
+        run.JoinSentToEveryone();
+        run.Send();
+        Assert.AreEqual(host.Hash(), run.guest.Hash(), "the guest already there has the host's patches after the join");
+        Assert.AreEqual(host.Hash(), run.joiner.Hash(), "the one who joined has the host's patches");
+        for (int s = 1; s <= 4 * 30; s++)
+        {
+            run.fire.HoldFlame(lit);
+            run.fire.Step(0f, 0.8f, 4f);
+            run.Send();
+        }
+        Assert.Greater(host.BurningCount, 0, "a fire burns");
+        Assert.AreEqual(host.Hash(), run.guest.Hash(), "30 s on, the guest has the host's patches");
+        Assert.AreEqual(host.Hash(), run.joiner.Hash(), "30 s on, the one who joined has them");
     }
 
     [Test]
