@@ -5,8 +5,9 @@ the sun and height above the line, 192 by 108, its rows bunched toward the horiz
 march of the air (`AirSky` in `SkyCommon.hlsl`, 24 steps, two table reads a step), and cost much less?
 
 **Verdict: take it.** Outside Unity the 192 by 108 table matches the march to within 2.3 of 255 near the line at all
-five lights, under the issue's bar of 3. It does about 89 times fewer marches a frame at 1440p. The GPU time is
-still to be measured in Unity, but nothing in the look stands in the way.
+five lights, under the issue's bar of 3. In the game (the Unity half, below) it holds the same bar in nine views from
+noon to night, and it adds 4 to 8 per cent to the frame rate at 1440p, about 0.3 ms a frame. The next step is the
+real task: the table on by default, the march kept only to fill it.
 
 ## What was built
 
@@ -65,3 +66,42 @@ does not grow with the screen.
    band. Check that the far haze ring (`SkyOver.hlsl`'s Line pass) and its seam with the sea still agree to 6 of
    255 if the ring is read from the table too. Measure the GPU time of the skybox pass both ways at 1440p with the
    frame debugger or the bench.
+
+## The Unity half (the PC builder, 2026-12-16)
+
+**Built**, behind `-sky-table`, the default unchanged (branch `chore/T162-e1106-sky-table`):
+
+- `Scripts/Sky/SkyTable.cs` and `Shaders/SkyTable.shader`: a 192 by 108 half-float table, filled once a frame in
+  `Sky.Update` (the cost line `Sky.Table`) from the main camera's height. The fill runs `AirSkyAt`, the march's own
+  loop, for the table's views (`SkyTableView`, Hillaire's place: across the square root of the turn from the sun's
+  bearing, down bunched at the line). Its quad ignores the camera's matrices, and each texel's place comes from its
+  pixel, so it fills the whole table on every graphics API.
+- `SkyCommon.hlsl`: `AirSky` split into `AirSkyAt(r, ...)`, and `AirSkyOrTable`, which `Atmosphere()` now calls.
+  With the table on, the colour is one bilinear read (`SkyTablePlace`) and `through`, the light let through for the
+  sun's disc, still comes from the transmittance table. The sky, the clouds' pass and the far line's pass all call
+  `Atmosphere()`, so all three read the table, and the seam at the line stays matched.
+- `Sky.skyTable` holds the shader so a build keeps it (`Editor/SkyPart.cs`).
+- Views: `tools/views/far/e1106-sky-views.txt`, nine views, clear sky, at 15.5 (toward the sun, straight up, away),
+  17.3, 17.9, 18.4 and 23.
+
+**The look** (`unity-march-table-difference.jpg`: the march left, the table in the middle, the difference times 10
+right). The two can't be told apart. Per view, 1.5 to 12 per cent of pixels differ at all, by a level of 255 at
+the 99th percentile. The 95th percentile of every row of the picture is at most 3 (golden hour, at the line) and
+2 or less everywhere else. The few large single pixels sit on the clouds' edges and in the sun's glitter on the sea,
+which move between any two runs, not on the sky. The noon ring at the zenith that the table outside Unity showed is
+not visible in the game, so neither the top row as one value nor a larger table is needed.
+
+**The cost** (`tools/measure/bench.mjs` at 2560 by 1440, two rounds each way, taken alternately, fps):
+
+| view | march | table | gain |
+|---|---|---|---|
+| fair-sea | 257, 254 | 275, 277 | +8% |
+| swell-sea | 267, 266 | 288, 288 | +8% |
+| sunset | 206, 203 | 215, 216 | +5% |
+| glass | 277, 276 | 299, 291 | +7% |
+
+That is 0.2 to 0.3 ms a frame. Filling the table costs about the same at any screen size, and the march's cost grows
+with the screen, so the gain is larger on a bigger screen and smaller on a smaller one.
+
+**Not done here:** turning it on by default (that would move the golden views by a level and re-take none of them),
+and filling only when the sun, the moon or the eye has moved past a small step, which would save the fill too.
