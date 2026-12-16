@@ -104,9 +104,9 @@ public static class Voices
         foreach (var v in Loops)
         {
             if (v.source == null) continue;
-            if (v.written < 0f || !Mathf.Approximately(v.source.pitch, v.written)) v.ownPitch = v.source.pitch;
-            float pitch = v.ownPitch * lift;
-            if (!Mathf.Approximately(v.source.pitch, pitch)) v.source.pitch = pitch;
+            float heard = v.source.pitch;
+            LoopPitch.Lift(ref heard, ref v.written, ref v.ownPitch, lift);
+            if (heard != v.source.pitch) v.source.pitch = heard;
             v.written = v.source.pitch;
         }
     }

@@ -1,5 +1,8 @@
+using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
 using NUnit.Framework;
@@ -71,7 +74,7 @@ public class SaveGameTests
 
     const string IceText = "1;b,-105952,30,24,2400.5,77";
     const double FreakMet = 1712.5;
-    const double World = 1234.5, GustAt = 1300.25, LoomSince = 1100.75, PulledAt = 900.5, CanoeLogsAt = 1200.25;
+    const double World = 1234.5, GustAt = 1300.25, LoomSince = 1100.75, PulledAt = 900.5, CanoeLogsAt = 1200.25, CanoeLumpsAt = 1210.75;
     const string When = "2026-11-20T09:15:00";
     const long ChancePlace = 3L;
     const double ChanceBegan = 1220.5;
@@ -79,7 +82,7 @@ public class SaveGameTests
     const string CrewChart = "chart 2\ncrew 120.5 0 0 0\nspan 2 100 -50 0 1 2040\ntrack\n";
     const long Island = 528280977412L;
     static readonly Vector3 RaftAt = new(101.5f, 0.25f, -42.75f), Feet = new(0.3f, 0.02f, -0.4f), Standing = new(5f, 1f, 6f);
-    static readonly Vector3 AnchorStone = new(9f, -3f, 10f), CrewStanding = new(11f, 1f, 12f), NewMastAt = new(20f, 1f, 30f);
+    static readonly Vector3 AnchorStone = new(9f, -3f, 10f), CrewStanding = new(11f, 1f, 12f), CrewFeet = new(0.2f, 0.02f, 0.6f), NewMastAt = new(20f, 1f, 30f);
     static readonly Vector3[] PartAt = { new(7f, 0.5f, 8f), new(7.5f, 0.5f, 8.5f) };
     static readonly Vector3[] LooseAt = { new(3f, 0.4f, -2f), new(-1.25f, 2.1f, 4f), new(0.5f, 0.1f, 0.75f) };
     static readonly Quaternion RaftTurn = new(0f, 0.3420201f, 0f, 0.9396926f), NewMastTurn = new(0f, 0.7071068f, 0f, 0.7071068f);
@@ -116,7 +119,7 @@ public class SaveGameTests
 
     static string OldSave(int version)
     {
-        var castaway = new Node().Add("begun", true).Add("done", false).Add("storm", true).Add("mast", true);
+        var castaway = new Node().Add("begun", true).Add("done", true).Add("storm", true).Add("mast", true);
         if (version >= 4) castaway.Add("breeze", true);
         if (version >= 5) castaway.Add("gusted", true).Add("gustHad", true).Add("gustAt", GustAt).Add("gustPlace", V2(GustPlace));
         castaway.Add("logs", 4).Add("partAt", new object[] { V3(PartAt[0]), V3(PartAt[1]) }).Add("partTurn", new object[] { Q(PartTurn[0]), Q(PartTurn[1]) }).Add("partLaid", new object[] { true, false });
@@ -125,7 +128,7 @@ public class SaveGameTests
             .Add("feet", V3(Feet)).Add("standing", V3(Standing)).Add("yaw", 33.5f).Add("castaway", castaway);
         if (version >= 2)
         {
-            var mate = new Node().Add("id", "abc").Add("aboard", false).Add("feet", V3(Vector3.zero)).Add("standing", V3(CrewStanding)).Add("yaw", 90f);
+            var mate = new Node().Add("id", "abc").Add("aboard", true).Add("feet", V3(CrewFeet)).Add("standing", V3(CrewStanding)).Add("yaw", 90f);
             if (version >= 15) mate.Add("ownRaft", 2);
             if (version >= 17) mate.Add("onShip", true);
             if (version >= 19) mate.Add("boat", "Village canoe");
@@ -140,7 +143,7 @@ public class SaveGameTests
             n.Add("weather", kept.ToArray());
         }
         if (version >= 5)
-            n.Add("mastBroken", true).Add("spareGone", true).Add("newMastUsed", false).Add("newMastMoved", true)
+            n.Add("mastBroken", true).Add("spareGone", true).Add("newMastUsed", true).Add("newMastMoved", true)
                 .Add("newMastAt", V3(NewMastAt)).Add("newMastTurn", Q(NewMastTurn));
         if (version >= 6)
         {
@@ -157,7 +160,7 @@ public class SaveGameTests
             n.Add("loose", loose.ToArray()).Add("pulls", new object[] { new Node().Add("island", Island).Add("stand", 3).Add("at", PulledAt) });
         }
         if (version >= 7) n.Add("raftCloth", 1).Add("loomSince", LoomSince).Add("loomWoven", 5);
-        if (version >= 12) n.Add("canoeLogs", 2).Add("canoeLumps", 3).Add("canoeLogsAt", CanoeLogsAt).Add("canoeLumpsAt", -1.0);
+        if (version >= 12) n.Add("canoeLogs", 2).Add("canoeLumps", 3).Add("canoeLogsAt", CanoeLogsAt).Add("canoeLumpsAt", CanoeLumpsAt);
         if (version >= 13)
         {
             var own = new Node().Add("owner", "client 1").Add("raft", 1).Add("at", V3(OwnRaftAt)).Add("turn", Q(PartTurn[0]));
@@ -206,7 +209,7 @@ public class SaveGameTests
             feet = Feet,
             standing = Standing,
             yaw = 33.5f,
-            castaway = new SaveGame.Beginning { begun = true, storm = true, mast = true, logs = 4, partAt = PartAt, partTurn = PartTurn, partLaid = new[] { true, false } },
+            castaway = new SaveGame.Beginning { begun = true, done = true, storm = true, mast = true, logs = 4, partAt = PartAt, partTurn = PartTurn, partLaid = new[] { true, false } },
         };
         if (version >= 4) e.castaway.breeze = true;
         if (version >= 5)
@@ -220,7 +223,7 @@ public class SaveGameTests
             e.anchorOut = 12.5f;
             e.anchorStone = AnchorStone;
             e.anchorOnBed = true;
-            e.crew.Add(new SaveGame.CrewPlace { id = "abc", standing = CrewStanding, yaw = 90f, ownRaft = version >= 15 ? 2 : -1, onShip = version >= 17 });
+            e.crew.Add(new SaveGame.CrewPlace { id = "abc", aboard = true, feet = CrewFeet, standing = CrewStanding, yaw = 90f, ownRaft = version >= 15 ? 2 : -1, onShip = version >= 17 });
         }
         if (version >= 3)
         {
@@ -241,7 +244,7 @@ public class SaveGameTests
         }
         if (version >= 5)
         {
-            e.mastBroken = e.spareGone = e.newMastMoved = true;
+            e.mastBroken = e.spareGone = e.newMastUsed = e.newMastMoved = true;
             e.newMastAt = NewMastAt;
             e.newMastTurn = NewMastTurn;
         }
@@ -261,6 +264,7 @@ public class SaveGameTests
             e.canoeLogs = 2;
             e.canoeLumps = 3;
             e.canoeLogsAt = CanoeLogsAt;
+            e.canoeLumpsAt = CanoeLumpsAt;
         }
         if (version >= 13) e.ownRafts.Add(new SaveGame.OwnRaft { owner = "client 1", raft = 1, at = OwnRaftAt, turn = PartTurn[0], tiedTo = version >= 16 ? 3 : -1, tieLength = version >= 16 ? 4.5f : 0f, water = version >= 18 ? 0.25f : 0f });
         if (version >= 19)
@@ -411,6 +415,60 @@ public class SaveGameTests
         var again = SaveGame.Parse(Json.Write(today), Json, out _);
         Assert.AreEqual(13, again.islandsSeed);
         Assert.IsTrue(again.cityLaid);
+    }
+
+    static readonly HashSet<Type> Whole = new() { typeof(Vector2), typeof(Vector3), typeof(Quaternion) };
+    static readonly HashSet<string> LoadedElsewhere = new() { "version" };
+
+    static object Blank(Type type) => type.IsValueType ? Activator.CreateInstance(type) : null;
+
+    static object Fresh(Type type) => type.IsValueType ? Activator.CreateInstance(type) : type.GetConstructor(Type.EmptyTypes) != null ? Activator.CreateInstance(type) : null;
+
+    static Type ItemOf(Type type) => type.IsArray ? type.GetElementType() : type.IsGenericType && type.GetGenericTypeDefinition() == typeof(List<>) ? type.GetGenericArguments()[0] : null;
+
+    static bool Unread(object value, object made) => value == null || Equals(value, made) || value is string s && s.Length == 0;
+
+    static void StillAtDefault(Type type, List<object> values, List<object> made, string path, List<string> unset)
+    {
+        if (type.IsPrimitive || type.IsEnum || type == typeof(string) || Whole.Contains(type))
+        {
+            bool any = false;
+            for (int i = 0; i < values.Count; i++) any |= !Unread(values[i], made[i]);
+            if (!any) unset.Add(path);
+            return;
+        }
+        if (ItemOf(type) is Type item)
+        {
+            var items = new List<object>();
+            foreach (var v in values)
+                if (v is IEnumerable e)
+                    foreach (var x in e) items.Add(x);
+            if (items.Count == 0) unset.Add(path + " (no items)");
+            else StillAtDefault(item, items, items.ConvertAll(_ => Blank(item)), path + "[]", unset);
+            return;
+        }
+        var present = values.FindAll(v => v != null);
+        if (present.Count == 0)
+        {
+            unset.Add(path);
+            return;
+        }
+        var fresh = Fresh(type);
+        foreach (var f in type.GetFields(BindingFlags.Instance | BindingFlags.Public))
+        {
+            if (f.IsNotSerialized || f.IsInitOnly) continue;
+            string at = path.Length == 0 ? f.Name : path + "." + f.Name;
+            if (LoadedElsewhere.Contains(at)) continue;
+            StillAtDefault(f.FieldType, present.ConvertAll(v => f.GetValue(v)), present.ConvertAll(_ => fresh == null ? Blank(f.FieldType) : f.GetValue(fresh)), at, unset);
+        }
+    }
+
+    [Test]
+    public void TodaysSaveGivesEveryFieldAValueNotItsDefault()
+    {
+        var unset = new List<string>();
+        StillAtDefault(typeof(SaveGame), new List<object> { Expected(SaveGame.Version) }, new List<object> { new SaveGame() }, "", unset);
+        Assert.IsEmpty(unset, "a field of the save the fixture leaves at its default, so a field that stopped loading would pass: " + string.Join(", ", unset));
     }
 
     [Test]

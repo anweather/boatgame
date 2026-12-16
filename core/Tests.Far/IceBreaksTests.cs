@@ -217,12 +217,35 @@ public class IceBreaksTests
     {
         var a = Bitten(X + 3.3f, 1234.5);
         var b = Bitten(X + 3.3f, 1234.5);
-        Assert.That(b.id, Is.EqualTo(a.id));
+        Assert.That(b, Is.EqualTo(a), "the bite whole");
         var ca = new List<IceDrift.Piece>();
         var cb = new List<IceDrift.Piece>();
         IceBreaks.Chunks(1, a, IceWall.FaceZ(1, a.x), ca);
         IceBreaks.Chunks(1, b, IceWall.FaceZ(1, b.x), cb);
-        for (int i = 0; i < ca.Count; i++) Assert.That(cb[i].u, Is.EqualTo(ca[i].u));
+        Assert.That(ca.Count, Is.GreaterThan(0), "the bite makes chunks");
+        Assert.That(cb.Count, Is.EqualTo(ca.Count), "as many chunks");
+        for (int i = 0; i < ca.Count; i++) Assert.That(cb[i], Is.EqualTo(ca[i]), $"chunk {i} whole");
+    }
+
+    [Test]
+    public void EveryPeerShattersABergTheSameFromTheSameStrike()
+    {
+        var berg = Find(IceDrift.Kind.Berg, 500.0, out _);
+        float x = IceDrift.XAt(berg.u, 500.0);
+        var nearA = new List<IceDrift.Piece>();
+        var nearB = new List<IceDrift.Piece>();
+        IceDrift.Near(1, new Vector2(x, berg.z), 500.0, 200f, null, nearA);
+        IceDrift.Near(1, new Vector2(x, berg.z), 500.0, 200f, null, nearB);
+        Assert.That(IceBreaks.ShattersPiece(x, berg.z, 5f, 500.0, nearA, out var a), Is.True);
+        Assert.That(IceBreaks.ShattersPiece(x, berg.z, 5f, 500.0, nearB, out var b), Is.True);
+        Assert.That(b, Is.EqualTo(a), "the shattering whole");
+        var fa = new List<IceDrift.Piece>();
+        var fb = new List<IceDrift.Piece>();
+        IceBreaks.Fragments(1, a, fa);
+        IceBreaks.Fragments(1, b, fb);
+        Assert.That(fa.Count, Is.GreaterThan(0), "the berg breaks into pieces");
+        Assert.That(fb.Count, Is.EqualTo(fa.Count), "as many pieces");
+        for (int i = 0; i < fa.Count; i++) Assert.That(fb[i], Is.EqualTo(fa[i]), $"piece {i} whole");
     }
 
     [Test]

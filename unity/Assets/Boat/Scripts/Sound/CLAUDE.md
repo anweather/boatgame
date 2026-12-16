@@ -14,7 +14,7 @@ Nobody has listened to it yet: the levels are sane by number only.
   `Patches`, `BoatPlan`; `Unity.Mathematics`.
 - **Shaders:** none. **Tests:** no core tests of its own folder; its Unity tests in `Tests/`, `Boat.Sound.Tests` (R26):
   `AskedSoundsTests`, `MuffleTests`, `SoundTests`, `SurfHeardTests` (the core runs `MuffleTests` and `SurfHeardTests`
-  in `core/Tests.Sound`). **Scene parts:** `Editor/`: `SeaSoundPart`, `SoundPart`, in `Boat.Parts` by
+  in `core/Tests.Sound`, with its own `LoopPitchTests`). **Scene parts:** `Editor/`: `SeaSoundPart`, `SoundPart`, in `Boat.Parts` by
   `Editor/Boat.Parts.asmref`.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs
   build`, `node tools/measure/sound/sound.mjs`, the quick scripted run's hash (its sound line).
@@ -38,7 +38,9 @@ Nobody has listened to it yet: the levels are sane by number only.
 - The land, the boats and the player do not build their sounds: they ask
   `Sounds.Once(name, at, volume, pitch, near, far)` (`Sounds.cs`, the world's
   module in `tools/work/modules.txt`, so any module may ask), and the hurry's lift is
-  `Sounds.Lifted`. The sound module answers (`AskedSounds`, registered at load
+  `Sounds.Lifted` (each loop's pitch is its owner's own times the lift, put on once: `LoopPitch`, B467; an owner that
+  eases its loop, as `SeaSound` does, eases its own pitch with `LoopPitch.Ease`, never the lifted one it hears, or the
+  lift compounds each frame; `core/Tests.Sound/LoopPitchTests`). The sound module answers (`AskedSounds`, registered at load
   in a build and in the Editor): each name's recipe and the voice group it plays
   in (the bell's `Bell: rung` and `Bell: flat`, the switches' `Gong`, `Offering`
   and `Calm stone`, the peg's `Peg: knock`, the hurry's told `Hurry: sign`, `Hurry: light` and `Hurry: wind`, C72; a charm's gather `Charm: swell`, `Charm: chime` and `Charm: fizz`, X28; a door's `Door: baleen`, `mat`, `planks`, `rattle` and `bar`, C64; the boat hook's `Pole: strike` and `Pole: fend`, B294; the ice's `Ice: crack`, `trickle` and `roar`, W05; the chart's `Chart: inked`; a board game's `Game: knock` and `Game: falling knock`), the clip made once on the first ask.

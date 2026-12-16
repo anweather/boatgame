@@ -85,7 +85,7 @@ Read an eval's answer with `--result-only`. More: `docs/editor-driving.md`.
 - **One MonoBehaviour a file, named as the file:** a second one is lost from a
   build, and its scene then will not load ("level0 is corrupted").
 - **Every Update, LateUpdate, FixedUpdate and OnGUI of ours** opens with
-  `using var cost = Cost.Of("Class.Method");`.
+  `using var cost = Cost.Of("Class.Method");` (it counts the main thread only: on a worker it counts nothing, B469).
 - **New code: the plan in plain C#, the Unity part thin** (T12). The numbers,
   the placing and the rules go in a plain class that uses only what
   `core/UnityMath/` gives (`Vector2`, `Vector3`, `Mathf`, `Color`), added to

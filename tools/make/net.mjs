@@ -6,7 +6,7 @@ import { freshFolder, here, startGame, stopGames, toolSaves } from '../lib/machi
 import * as reports from '../lib/reports.mjs';
 import { take } from '../lib/lock.mjs';
 
-const usage = `node tools/make/net.mjs <folder> [seconds, default 40] [local|online] [dock|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|trunks|castles|shelf|rest|hands|ashore|sandhands|hurry|sleep|games|chart|fire|villagefire|city|citywalk|citydoors|spar|lash|land|leave|haul|canoe|ship|shiprow|shipwheel|boats|skips|version|washupfar|switches|own|moored|fly|hours|far|farswap|citysail|citytwo|cityaway|meteor|rogue|lightning|iceberg|ice|icelate|hatchlate|harpoon|strike|standins|valley] [--three]
+const usage = `node tools/make/net.mjs <folder> [seconds, default 40] [local|online] [dock|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|trunks|castles|shelf|rest|hands|ashore|sandhands|hurry|sleep|games|chart|fire|villagefire|city|citywalk|citydoors|spar|lash|land|leave|haul|canoe|ship|shiprow|shipwheel|boats|skips|version|washupfar|switches|own|moored|fly|hours|far|farswap|citysail|citytwo|cityaway|meteor|rogue|lightning|iceberg|ice|icelate|hatchlate|harpoon|strike|hold|standins|valley] [--three]
 The joiner takes the tiller and puts it hard over. Printed: how far apart the two have the raft at the same
 moment of the shared clock, whether each sees both players, the host's rudder and each one's blade as drawn.
 The reports, the logs and a few pictures from each are left in the folder. The save folder and the build's
@@ -89,6 +89,7 @@ const flags = {
   hatchlate: { joiner: ['-net-test-hatch'], hoster: ['-net-test-hatch'], aboard: true, joinAfter: 40000 },
   harpoon: { joiner: ['-net-test-harpoon'], hoster: ['-net-test-harpoon'], aboard: true },
   strike: { joiner: ['-net-test-strike'], hoster: ['-net-test-strike'], aboard: true },
+  hold: { joiner: ['-net-test-hold'], hoster: ['-net-test-hold'], aboard: true },
   icelate: { joiner: ['-net-test-ice', '-net-test-ice-late'], hoster: ['-net-test-ice', '-net-test-ice-late'], aboard: true, joinAfter: 60000 },
 }[mode ?? 'undefined'] ?? { joiner: ['-net-test-tiller'], hoster: [], aboard: true };
 
@@ -223,6 +224,24 @@ try {
       const moved = places.length >= 2 && places[0].replace(/.*: \(/, '') !== places[places.length - 1].replace(/.*: \(/, '');
       say(`the berg: ${same ? `both copies raised the same berg and have it in the same place at each of ${places.length} half minutes of its drift${moved ? ', drifting' : ', NOT drifting'}` : `the copies DISAGREE (host ${h.length} lines, joiner ${j.length}; ${shared.length} of ${places.length} places the same)`}`);
       if (!same) code = 1;
+    }
+    if (mode === 'hold') {
+      const rows = (log, who) => reports.linesOf(log).filter((l) => l.includes(`NET HOLD ${who} at`)).map((l) => ({ t: Number((l.match(/at ([\d.]+) s/) ?? [])[1]), holds: (l.match(/holding (.*?), the rudder/) ?? [])[1] ?? '', rudder: Number((l.match(/rudder (-?[\d.]+) deg/) ?? [])[1]) }));
+      const h = rows(logs.host, 'host'), j = rows(logs.client, 'joiner');
+      for (const l of [...reports.linesOf(logs.host), ...reports.linesOf(logs.client)].filter((l) => l.includes('NET HOLD the'))) say(l.replace(/.*NET HOLD /, ''));
+      const set = h.find((r) => r.t >= 24 && r.holds.includes('tiller'));
+      const joinerHeld = j.filter((r) => r.holds.includes('tiller') || r.holds.includes('steering'));
+      const after = (rs) => rs.filter((r) => r.t >= 24);
+      const spread = (rs) => rs.length ? Math.max(...rs.map((r) => Math.abs(r.rudder - (set ? set.rudder : 0)))) : NaN;
+      const hostKept = after(h).filter((r) => r.t < 34).every((r) => r.holds.includes('tiller'));
+      const late = (rs) => rs.filter((r) => r.t >= 38);
+      const hornHost = late(h).length > 0 && late(h).every((r) => r.holds.includes('speaking horn'));
+      const hornJoiner = late(j).some((r) => r.holds.includes('speaking horn'));
+      const yielded = reports.linesOf(logs.client).some((l) => l.includes('NET HANDS let go of the speaking horn: player 0'));
+      say(`the speaking horn grabbed by both at once: the host ${hornHost ? 'kept it' : 'did NOT keep it'}, the joiner ${hornJoiner ? 'STILL HELD IT' : yielded ? 'let go (player 0 holds it)' : 'never held it'}`);
+      const good = !!set && Math.abs(set.rudder) > 5 && joinerHeld.length === 0 && spread(after(h)) <= 2 && spread(after(j)) <= 3 && hornHost && !hornJoiner && yielded;
+      say(`one tiller, one hand: the host put it over to ${set ? set.rudder.toFixed(1) : '?'} degrees; the joiner ${joinerHeld.length ? `HELD IT TOO at ${joinerHeld.length} of its half seconds (from ${joinerHeld[0].t} s: ${joinerHeld[0].holds})` : 'never held it'}; the host ${hostKept ? 'kept it' : 'LOST it'}; the rudder after 24 s at most ${spread(after(h)).toFixed(1)} degrees from that on the host, ${spread(after(j)).toFixed(1)} on the joiner`);
+      if (!good) code = 1;
     }
     if (mode === 'strike') {
       const said = (log) => reports.linesOf(log).filter((l) => l.includes('NET STRIKE ') || l.includes('BLOW taken') || l.includes('STRIKE oar against player'));

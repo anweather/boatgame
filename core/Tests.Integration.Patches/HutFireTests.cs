@@ -65,4 +65,29 @@ public class HutFireTests
         Assert.Less(dry.roofGone, Hours * 3600f, "and the roof burns through");
         Assert.AreEqual(float.PositiveInfinity, raining.thatchCaught, "a soaked hut in the rain never catches");
     }
+
+    [Test]
+    public void OnceItsThatchIsBurntThroughTheRainPutsOutAndWetsTheWall()
+    {
+        var set = BuildingPatches.Hut(AHut);
+        var weather = new PatchWeather(set);
+        var fire = new PatchFire(weather);
+        var wall = set.Skins.First(s => s.material.name == PatchMaterial.Wattle.name);
+        var thatch = set.Skins.First(s => s.material.name == PatchMaterial.Thatch.name);
+        int sheltered = set.CountOf(i => !weather.OpenToRain(i), wall);
+        Assert.Greater(sheltered, 0, "the thatch keeps the rain off some of the wall");
+        var burnt = new PatchState(0, Wetness.Soaked, false, true, true, 0, 0, 0, false);
+        for (int i = thatch.first; i < thatch.End; i++) set.Put(i, burnt);
+        int lit = Enumerable.Range(wall.first, wall.Count).First(i => !weather.OpenToRain(i));
+        Assert.IsTrue(set.Light(lit));
+        int steps = Mathf.RoundToInt((set.Rules[PatchRule.RainDouses] + 1f) / set.StepSeconds);
+        for (int s = 0; s < steps; s++) fire.Step(1f, 0f, 0f);
+        Assert.IsTrue(weather.OpenToRain(lit), "with the thatch burnt through the wall is open to the sky");
+        Assert.IsFalse(set.Burning(lit), "and the rain put it out");
+        Assert.IsFalse(set.BurntThrough(lit), "before it burnt through");
+        steps = Mathf.RoundToInt(set.Rules[PatchRule.RainDamps] / set.StepSeconds);
+        for (int s = 0; s < steps; s++) fire.Step(1f, 0f, 0f);
+        Assert.AreEqual(0, set.CountOf(i => !set.Open(i) && set.WetnessOf(i) == Wetness.Dry, wall), "every wall patch left is wet");
+        TestContext.Out?.WriteLine($"{sheltered} of the wall's {wall.Count} patches under the thatch; with it burnt through, the lit one put out in {set.Rules[PatchRule.RainDouses]:0} s of rain and the wall wet");
+    }
 }

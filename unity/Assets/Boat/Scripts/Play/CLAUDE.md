@@ -125,6 +125,13 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   and `node tools/measure/play/rest.mjs [--pictures <folder>]` (in play: the raft's roll and middle of weight kneeling,
   sitting and lying; its edge at sea; the tiller sitting; the ground; the water; the dock's end; one's own view
   looking down in each); `make/net.mjs <folder> 90 local rest` with two players.
+- **One handle, one hand across machines** (B439): a handle a crew mate on another machine holds (its index in their
+  `NetSailor` `hands`, read through `IMate.HandleIn`) is not free here: `Sailor.Free` (no `HeldBy` here and no
+  `MateHolding`) gates `FindLookingAt`, the deck's take and `TakeTheOars`. If two take the same handle in one moment,
+  each machine sees the other holding it and the higher player number lets go (`YieldToMates`, each deck frame; the
+  host is 0), logging `NET HANDS let go of the ...`. `HeldByAMateTests`; two players:
+  `node tools/make/net.mjs <folder> 90 local hold` (`Net/Runs/NetHoldTest`: the host holds the tiller hard over and the
+  joiner's hand on it takes nothing; then both grab the speaking horn at once and the joiner lets go).
 - **Players hurting players** (B299, D24; the user, 2026-11-23: off unless the host turns it on): `HostRules.PlayersHurtPlayers`
   (World) is the host's own `Settings.PlayersHurtPlayers` (kept in the settings, off by default; the Play together
   page's "Players can hurt players" row, a label on a joiner's) or, on a joiner's machine, the host's word
@@ -386,6 +393,11 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   shuts the menu first. F2 still opens the panel. A raft of one's own is the dock's bell now (B255). New debug jobs
   (flying, the view) are rows in `DebugMenu.Rows`. `node tools/measure/play/debug-menu.mjs [--film <folder>]` works it with a
   gamepad made by the Input System (`InputSystem.AddDevice<Gamepad>`, no real pad needed) and checks each press.
+- **The menu open keeps the game's keys off (B448, B449):** while `MenuRows.Open` the test helm (`Helm.Update`) reads no
+  keyboard or pad (Backspace sent the raft back to its start, 9 and 0 moved the hour, `.` and `,` took the wind from the
+  weather, all keys a join code or an address is typed with), and M does not mute the voice (`NetVoice.Update`; one join
+  code in four holds an M). `node tools/measure/play/join-keys.mjs` types them on the join code's page and the Play
+  together page with a keyboard made by the Input System and checks nothing moved, then that each works with the menu shut.
 - **Flying** (B243, B317; the Debug page's "Fly", then "Stop flying", or both sticks clicked together, `SailorIntent.flyToggled`,
   which never also toggles the run; `Sailor.Fly`, `Flight`): a debug way of getting about, never in the game proper. It starts
   where you stand (`at` taken from the body when not aboard; B317 measured 0 m moved on the dock, the wrecked island, the
