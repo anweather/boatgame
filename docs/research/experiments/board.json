@@ -757,5 +757,27 @@
   "verdict": "",
   "result": "",
   "path": ""
+ },
+ {
+  "issue": 1234,
+  "theme": "hydrology",
+  "question": "would a reef read as real, and its way in be found, if each stream's mouth had a break in the reef opposite it (fresh silty water keeps coral off), where now the reef's shallow breaks lie on seeded bearings whatever the streams do?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
+ },
+ {
+  "issue": 1235,
+  "theme": "hydrology",
+  "question": "would a stream's mouth on a wave-beaten coast read as real if the waves shaped it (pushed along the shore behind a sand spit, a bar nearly shutting it, a still pond behind), where now a made island's river just cuts through its beach to the sea?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": ""
  }
 ]
