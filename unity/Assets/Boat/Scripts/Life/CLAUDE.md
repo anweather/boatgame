@@ -51,6 +51,12 @@ schooling, bolting from hunters and swimmers; `Fish.shader`, `Look/FishShape`).
 `Square` (the open sea's squares, each of which may hold a school) are metres; `bed` is the ground's world y (far below in
 the open sea); a pack's `every` and `strikeFor` are seconds between strikes and a strike's length.
 
+**Drawn in a build only through a saved material:** fish and birds are drawn by `Graphics.DrawMeshInstanced`, and a
+build strips the instancing variants of a shader no saved material uses (`m_InstancingStripping`), so before
+`bugfix/fish-birds-drawn-in-builds` (found by experiment #1156) no build drew a fish or a bird, only the Editor. The
+scene part saves `Materials/Fish.mat` and `Bird.mat` with instancing on, and `Fish.material` and `Birds.material`
+are copied a kind at a time. A new kind of thing drawn instanced from a run-time material needs the same.
+
 **Which schools are near is found on a worker (B71):** every 2 s `Fish` asks `Shoal.Near` (the island plans' depths
 round each island, 4.5 to 8 ms on the PC, which came every 2 s in every bench view and with the sky's probe made
 the village's frames 18 to 20 ms) on a worker thread into a second list, and takes it up the frame it is done; under

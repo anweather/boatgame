@@ -14,7 +14,7 @@ public class Fish : MonoBehaviour
 {
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
 
-    public Shader shader;
+    public Material material;
     public int seed = 1;
     [Tooltip("Schools whose home water is within this of the view have bodies (m): a little further than the water lets you see, and than you can make out a fish from a boat.")]
     public float within = 70f;
@@ -66,11 +66,11 @@ public class Fish : MonoBehaviour
     {
         Instance = this;
         block = new MaterialPropertyBlock();
-        if (shader == null) return;
+        if (material == null) return;
         foreach (var kind in FishKind.All)
         {
             meshes[kind] = FishShape.Build(kind);
-            var m = new Material(shader) { hideFlags = HideFlags.DontSave, enableInstancing = true };
+            var m = new Material(material) { hideFlags = HideFlags.DontSave, enableInstancing = true };
             m.SetColor(BackId, kind.back);
             m.SetColor(BellyId, kind.belly);
             materials[kind] = m;
